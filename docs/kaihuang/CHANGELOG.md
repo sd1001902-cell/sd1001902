@@ -4,6 +4,10 @@
 
 日期按越南时间（UTC+7）记录。上方保留后续游戏提交，下方是建档前的关键节点。提交链接可用于找回对应版本。
 
+## 2026-12-24 · 低配圣骑士兑换
+
+构建 `2f93200e2bbd`。新增低配圣骑士，支持与中配骑士、低配刺客同存档，保留现有角色与普通建角上限。扩展角色找回和选角布局，新增 `tests/low-paladin-redeem-test.cjs`。未调整职业或首领数值。
+
 ## 2026-12-24 · 队友橙装、英雄蚩尤和王庭两道输出线
 
 构建 `1ac75bb0b30b`。队友橙装：`combat/orange.js` 由只认玩家改为按出手和挨打的单位判断，`guild/equipment.js` 新增 `khBotOrange`，新增 `tests/bot-orange-test.cjs`。倍率：`combat/tuning.js` 蚩尤英雄单列 +12/11/17%，骑士英雄 +54/26/40%，伪王英雄 +40/25/40% 且狂暴 195 → 173 秒；`raid/night-throne.js` 强甲 0.48 → 0.46，坦克、治疗带队龙心再厚一成。更新 `tests/heroic-combat-test.cjs`、`tests/night-throne-test.cjs` 的固定期望。

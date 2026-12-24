@@ -2,6 +2,8 @@
 const KH_HUNTER_GIFT={prefix:'LR',digest:'tg0zRXHS5gg0iH28U1hFDQKIcWyGRytvT4kShJ0S-yo'};
 
 const KH_PALADIN_GIFT={prefix:'QS',digest:'fL1_0ydvSCy8PvFK1V8RoSsOW1RgBOnis2uNtlJk7JQ'};
+// 低配骑士与中配骑士独立领取，共用三系训练和换装。
+const KH_LOW_PALADIN_GIFT={prefix:'DQ',digest:'jjZn6ulx9iMmWzvyAdjLn-QnYAZ-01boyXhTsaQaHgI'};
 
 const KH_ROGUE_GIFT={prefix:'CK',digest:'Gl-KjjHL9J57uw80_EVa40NAqFJte6D6INd0gO4lzAs'};
 
@@ -59,6 +61,7 @@ function khHunterPreset(fac){
 
 async function khRedeemTrial(gift,code,stillOpen){
   const offer=gift===KH_ROGUE_GIFT?{label:'刺客',tier:'低配',flag:'khRogueGift',trial:'khRogueTrial',make:khRoguePreset}:
+    gift===KH_LOW_PALADIN_GIFT?{label:'骑士',tier:'低配',flag:'khLowPaladinGift',trial:'khLowPaladinTrial',make:khLowPaladinPreset}:
     gift===KH_PALADIN_GIFT?{label:'骑士',tier:'中配',flag:'khPaladinGift',trial:'khPaladinTrial',make:khPaladinPreset}:
     gift===KH_HUNTER_GIFT?{label:'猎人',tier:'中配',flag:'khHunterGift',trial:'khHunterTrial',make:khHunterPreset}:null;
   if(!offer)return {error:'兑换码不正确，请检查后重试。'};
@@ -75,19 +78,19 @@ async function khRedeemTrial(gift,code,stillOpen){
     if(KC.active)kcValid();
     if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
       return {error:'请先完成存档同步，再领取'+label+'。'};
-    if(save[flag]||save.chars.some(c=>c[trial]))return {error:'本存档已领取过'+tier+label+'。'};
-    // 已有角色占满四栏时，只允许本次刺客兑换追加一位，不改常规创建上限。
-    const extra=gift===KH_ROGUE_GIFT&&save.chars.length===CHAR_MAX;
+    if(save[flag]||save.chars.some(c=>c[trial]&&(gift!==KH_PALADIN_GIFT||!c.khLowPaladinTrial)))return {error:'本存档已领取过'+tier+label+'。'};
+    // 低配刺客和低配骑士可各自追加一次，仍由存档校验核对具体身份。
+    const extra=gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
     if(!extra&&save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
     const hero=make(ch.fac);
     khAppendTrial(hero,flag);
     if(gift===KH_ROGUE_GIFT)return {rogue:hero,message:'已新增 40 级刺客「'+hero.name+'」，装等 '+charStats(hero).il+'。英雄 T1 无面六件套，橙武和橙装均未升阶。角色页点「奇袭 ▾」可切换淬毒或影遁。'};
-    if(gift===KH_PALADIN_GIFT)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通 T3 六件套，橙武和橙装均未升阶。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
+    if(gift===KH_PALADIN_GIFT||gift===KH_LOW_PALADIN_GIFT)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。'+(hero.khLowPaladinTrial?'英雄 T1 照幽':'普通 T3 ')+'六件套，橙武和橙装均未升阶。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
     return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，橙武和橙装均未升阶。角色页点「精准 ▾」可切换驭兽或游猎。'};
   }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加'+label+'，请检查存档后重试。'}}
 }
 
-// 中配圣骑士以惩戒开局。仅在所有天赋和技能栏校验通过后替换角色的两套技能栏。
+// 圣骑士以惩戒开局。仅在所有天赋和技能栏校验通过后替换角色的两套技能栏。
 function khPaladinTrain(ch,ti){
   if(ch?.khPaladinTrial!==1||ch.cls!=='paladin'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
   const c={cls:ch.cls,lv:ch.lv,tal:{},bar:CLS.paladin.sk.concat(''),barSet:0};
@@ -103,17 +106,24 @@ function khPaladinTrain(ch,ti){
   return true;
 }
 
-function khPaladinPreset(fac){
+function khLowPaladinPreset(fac){return khPaladinPreset(fac,true)}
+function khPaladinPreset(fac,low=false){
   const bad=()=>{throw Error('圣骑士配装与当前版本不兼容，未领取。')};
-  const name=['','一','二','三'].map(s=>'陨光'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+  const name=['','一','二','三','四','五'].map(s=>(low?'曙光':'陨光')+s).find(n=>SAVE.chars.every(c=>c.name!==n));
   if(!name)throw Error('圣骑士角色名已被占用，原角色已保留。');
   const hero=newChar(fac,RAID_RACE[fac].paladin[0],'paladin',name);
   hero.lv=LV_CAP;hero.khPaladinTrial=1;
-  const common={
+  if(low)hero.khLowPaladinTrial=1;
+  const tier=low?1:3,bosses=low?raidBosses('youdu'):null;
+  const common=low?{
+    weapon:KH_LEGEND.paladin,neck:'k6_t_taotie_neck_0',back:'k6_t_yong_back_0',wrist:'k6_t_yong_wrist_2',
+    ring:'rare6_t_hundun',ring2:'r4_ring',trinket:'r4_trk',trinket2:'k6_t_lei_trinket_0'
+  }:{
     weapon:KH_LEGEND.paladin,neck:'nt_dragon_neck',back:'rare6_nt_dragon',wrist:'nt_dragon_wristplate',
     ring:'rare6_nt_king',ring2:'set3_paladin_ring',trinket:'nt_dragon_trinket',trinket2:'nt_king_trinket'
   };
-  for(const s of KH_WEAVE_PARTS)if(s)common[s]='set3_paladin_'+s;
+  for(const s of KH_WEAVE_PARTS)if(s)common[s]='set'+tier+'_paladin_'+s;
+  if(low)for(const s of SLOTS)if(s!=='weapon')common[s]=khHeroItemId(common[s]);
   // 锤盾、权杖和双手战锤共用原始橙武。圣疗与惩戒替换第二饰品。
   const owned=new Set();
   for(const [i,part] of ['wrist','trinket2','trinket2'].entries()){
@@ -121,14 +131,15 @@ function khPaladinPreset(fac){
     hero.eq={};
     for(const slot of SLOTS){
       const id=eq[slot],it=ITEM[id];
-      if(!it||it.heroic||!khCanSlot(hero,it,slot))bad();
+      if(!it||!khCanSlot(hero,it,slot))bad();
+      if(low&&slot!=='weapon'&&slot!==part ? !it.heroic||!bosses.includes(it.from) : it.heroic)bad();
       hero.eq[slot]=id;owned.add(id);
     }
     if(!khPaladinTrain(hero,i)||!khFitSave(hero,i,TREE.paladin[i].n))bad();
     hero.khFits[i].khPaladin=i+1;
     const f=charStats(hero).flags;
     if(f.khLegend!=='paladin'||f.khForm!=='paladin'+i||f.khOrange!=='paladin'+i||f.khOrT!==1||
-      f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
+      f.khSu6!==tier||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,tier)!==6)bad();
   }
   if(owned.size!==17)bad();
   const worn=new Set(Object.values(hero.eq));
@@ -155,7 +166,7 @@ function khRogueTrain(ch,ti){
 
 function khRoguePreset(fac){
   const bad=()=>{throw Error('刺客配装与当前版本不兼容，未领取。')};
-  const name=['','一','二','三','四'].map(s=>'夜刃'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+  const name=['','一','二','三','四','五'].map(s=>'夜刃'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
   if(!name)throw Error('刺客角色名已被占用，原角色已保留。');
   const hero=newChar(fac,BOT_RACE[fac].rogue,'rogue',name);
   hero.lv=LV_CAP;hero.khRogueTrial=1;

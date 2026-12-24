@@ -506,7 +506,7 @@ function khKinValid(W){
   const person=i=>num(i)&&!!W.P[i],obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
   const list=(a,n)=>a===undefined||Array.isArray(a)&&a.length<=n;
   if(!obj(K)||K.visit!==undefined&&K.visit!==1||K.day!==undefined&&!num(K.day)||
-    !list(K.edges,KH_KIN_LIMIT)||!list(K.groups,8)||!list(K.schools,CHAR_MAX+1)||!list(K.plans,CHAR_MAX+1))return false;
+    !list(K.edges,KH_KIN_LIMIT)||!list(K.groups,8)||!list(K.schools,CHAR_MAX+2)||!list(K.plans,CHAR_MAX+2))return false;
   const keys=new Set(),members=new Set(),degree=new Map(),faces={star:0,seal:0};
   for(const e of K.edges||[]){
     if(!obj(e)||!person(e.a)||!person(e.b)||e.a===e.b||W.P[e.a].f!==W.P[e.b].f||

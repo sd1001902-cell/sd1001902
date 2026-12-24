@@ -113,13 +113,14 @@ async function khRestoreButton(){
     const ch=await khArchiveRead(row.k);
     if(!ch||epoch!==khRestoreEpoch||'deleted:'+ch.id!==row.k)return;
     b.textContent='找回 '+ch.name;b.hidden=false;
+    const fits=()=>khTrialSlotsFit([...SAVE.chars,ch]);
     b.onclick=()=>{
-      if(SAVE.chars.length>=CHAR_MAX)return toast('角色栏已满，请先腾出一个空位');
+      if(!fits())return toast('角色栏已满，请先腾出一个空位');
       const raw=khDiskRaw;
       popup('找回角色','<div class="note">'+khSlotInfo(ch)+'<br>删除于 '+new Date(row.t).toLocaleString('zh-CN')+'</div>',
         [{t:'取消',fn:khBackToSlots},{t:'找回',big:1,fn:async()=>{
           try{
-            if(khOtherSave()||khDiskRaw!==raw||KC.leaving||SAVE.chars.length>=CHAR_MAX||SAVE.chars.some(c=>c.id===ch.id))throw Error();
+            if(khOtherSave()||khDiskRaw!==raw||KC.leaving||!fits()||SAVE.chars.some(c=>c.id===ch.id))throw Error();
             const draft=JSON.parse(JSON.stringify(SAVE));draft.chars.push(ch);
             const repaired=khRepair(draft)||draft;khCheckImport(repaired);
             SEL=SAVE.chars.length;SAVE.chars.push(repaired.chars[SEL]);

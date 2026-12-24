@@ -1,3 +1,8 @@
+// 常规建角仍限四位。两类低配体验角色各可多占一位，找回时不要求原来的排列顺序。
+function khTrialSlotsFit(chars){
+  const rogue=chars.some(c=>c?.khRogueTrial===1),knight=chars.some(c=>c?.khLowPaladinTrial===1);
+  return chars.length<=CHAR_MAX+Number(rogue)+Number(knight);
+}
 // 外部档一律先校验 JSON 数据，再交给原有读档迁移。这里不改 SAVE、角色或传入对象。
 function khCheckImport(save,repair=false){
   const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
@@ -39,8 +44,7 @@ function khCheckImport(save,repair=false){
   }
   scan(save,0);
   need(obj(save)&&save.v===1,'不支持这个存档版本');
-  const extra=save.khRogueGift===1&&save.chars?.[CHAR_MAX]?.khRogueTrial===1;
-  need(list(save.chars,CHAR_MAX+(extra?1:0))&&save.chars.length>0,'存档角色数量异常');
+  need(list(save.chars,CHAR_MAX+2)&&save.chars.length>0&&khTrialSlotsFit(save.chars),'存档角色数量异常');
   need(int(save.cur,-1,save.chars.length-1),'当前角色栏位异常');
   if(repair)khRepair(save); // 仅对通过全结构扫描的私有副本做兼容性迁移
   if(save.t!==undefined)need(time(save.t),'存档时间异常');
@@ -63,6 +67,8 @@ function khCheckImport(save,repair=false){
   if(save.khWarriorImported!==undefined)need(save.khWarriorImported===1,'战士导入记录异常');
   if(save.khHunterGift!==undefined)need(save.khHunterGift===1,'猎人兑换记录异常');
   need(save.chars.filter(ch=>ch?.khRogueTrial===1).length<=1,'刺客体验角色重复');
+  need(save.chars.filter(ch=>ch?.khLowPaladinTrial===1).length<=1,'低配骑士体验角色重复');
+  if(save.khLowPaladinGift!==undefined)need(save.khLowPaladinGift===1,'低配骑士兑换记录异常');
   if(save.khPaladinGift!==undefined)need(save.khPaladinGift===1,'骑士兑换记录异常');
   if(save.khRogueGift!==undefined)need(save.khRogueGift===1,'刺客兑换记录异常');
   if(save.khLegendMageGift!==undefined)need(save.khLegendMageGift===1,'赠礼记录异常');
@@ -258,7 +264,8 @@ function khCheckImport(save,repair=false){
     if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
     if(ch.khWarriorTrial!==undefined)need(ch.khWarriorTrial===1&&ch.cls==='warrior'&&ch.lv===LV_CAP,'战士角色记录异常');
     if(ch.khHunterTrial!==undefined)need(ch.khHunterTrial===1&&ch.cls==='hunter'&&ch.lv===LV_CAP&&save.khHunterGift===1,'猎人角色记录异常');
-    if(ch.khPaladinTrial!==undefined)need(ch.khPaladinTrial===1&&ch.cls==='paladin'&&ch.lv===LV_CAP&&save.khPaladinGift===1,'骑士角色记录异常');
+    if(ch.khLowPaladinTrial!==undefined)need(ch.khLowPaladinTrial===1&&ch.khPaladinTrial===1&&save.khLowPaladinGift===1,'低配骑士角色记录异常');
+    if(ch.khPaladinTrial!==undefined)need(ch.khPaladinTrial===1&&ch.cls==='paladin'&&ch.lv===LV_CAP&&(ch.khLowPaladinTrial===1||save.khPaladinGift===1),'骑士角色记录异常');
     if(ch.khRogueTrial!==undefined)need(ch.khRogueTrial===1&&ch.cls==='rogue'&&ch.lv===LV_CAP&&save.khRogueGift===1,'刺客角色记录异常');
     if(ch.khFits!==undefined){
       need(list(ch.khFits,3),'换装方案损坏');
