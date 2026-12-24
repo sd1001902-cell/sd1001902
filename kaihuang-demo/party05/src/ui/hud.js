@@ -65,7 +65,7 @@ function khBurstDial(c,g,t) {
   c.strokeStyle=col;c.lineWidth=1.25;c.stroke();
   drawIcon(c,sk.ic,x,y,r/13.4,active||ready?sk.col:'#6a645a');
   if(active || cd>0){
-    const frac=Math.min(1,active?left/sk.dur:cd/sk.cd);
+    const frac=Math.min(1,active?left/khOrFold(g,p,'dur',sk.dur,id):cd/(khOrFold(g,p,'cd',sk.cd,id)||1));      // 橙装会改爆发的时长和冷却
     c.beginPath();c.moveTo(x,y);c.arc(x,y,r,-PI/2,-PI/2+TAU*(active?1:frac));c.closePath();
     c.fillStyle=active?'rgba(19,10,6,.50)':'rgba(5,6,8,.68)';c.fill();
     c.lineWidth=3;c.lineCap='round';c.strokeStyle=active?sk.col:'#b9ada0';
