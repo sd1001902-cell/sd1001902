@@ -135,6 +135,27 @@ function tal2Events(G) {
       case 'springburst': if (u) ring(u.x, u.y, 20, 470, .7, '150,230,150', 6); if (mine) ftext(u.x, u.y, 96, '春意 ×' + e.n, '#9fe08a', 16, { vx: 0 }); break;
       case 'sealburst': ring(e.x, e.y, 10, 130, .4, '255,214,102', 6); burst(e.x, e.y, 30, 16, 'gold', 160, 5, .45, 40); break;
       case 'corona': if (u) { ring(u.x, u.y, 60, 20, .5, '255,244,200', 5); burst(u.x, u.y, 60, 18, 'gold', 120, 5, .6, 80) } if (mine) banner('日冕——10 秒圣疗不用读条', '#fff4c8', 1.8); break;
+      case 'sunblade': {
+        const x=e.x+400*e.dx,y=e.y+400*e.dy;
+        beam([e.x,e.y,20],[x,y,18],e.hammer?'255,166,65':'255,238,169',.19);
+        if(!FX.low)for(const k of [-1,1])
+          beam([e.x-14*k*e.dy,e.y+14*k*e.dx,18],[x,y,18],'255,199,87',.13);
+        if(e.hammer){
+          beam([e.tx,e.ty,130],[e.tx,e.ty,4],'255,174,61',.25);
+          ring(e.tx,e.ty,4,54,.26,'255,188,72',5);
+          if(mine&&e.refresh)ftext(e.tx,e.ty,84,'天罚重置','#ffe491',15,{vx:0});
+        }
+        burst(e.tx,e.ty,12,e.hammer?13:6,'gold',145,5,.32,35);
+        break;
+      }
+      case 'sunstorm':
+        ring(e.x,e.y,26,135,.32,'255,224,131',5);
+        if(!FX.low)for(let i=0;i<6;i++){
+          const a=i*Math.PI/3;
+          beam([e.x+42*Math.cos(a),e.y+42*Math.sin(a),8],
+            [e.x+122*Math.cos(a+.8),e.y+122*Math.sin(a+.8),16],'255,216,122',.21);
+        }
+        burst(e.x,e.y,6,14,'gold',235,5,.39,26);break;
       case 'ray': beam([e.x, e.y, 520], [e.x, e.y, 0], '255,236,160', .45); ring(e.x, e.y, 10, 110, .4, '255,236,160', 7); burst(e.x, e.y, 4, 20, 'gold', 200, 6, .6, 120); FX.shake = Math.max(FX.shake, mine ? 3 : 1); break;
       case 'hundred': if (mine) { ftext(P.x, P.y, 100, '穿杨', '#9fd8ff', 18, { vx: 0 }); FX.shake = Math.max(FX.shake, 2) } break;
       case 'frenzy': if (u && u.pet) ftext(u.pet.x, u.pet.y, 50, '狂咬', '#ffb040', 14, { vx: 0 }); break;

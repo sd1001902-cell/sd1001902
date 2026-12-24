@@ -208,7 +208,7 @@ function khSetMode(mode){
   G.khBasic=mode===1;
   const id=CLS[p.cls].sk[0];
   const hint=mode===0?'手动 · 技能和走位由你控制':
-    mode===1?(p.sk.includes(id)?'基础自动 · 交战后自动施放「'+SK[id].n+'」':'请先把「'+SK[id].n+'」放上技能栏'):
+    mode===1?(p.sk.includes(id)?'基础自动 · 交战后只施放「'+khBarName(id,SK[id],p.flags)+'」':'请先把「'+SK[id].n+'」放上技能栏'):
     G.five?'全自动 · 自动掷点，满包转待领取':'全自动 · 推动摇杆可暂时接手';
   toast(hint);sfx('click',.65);
   // 全自动不写入存档，下一场回到基础自动。

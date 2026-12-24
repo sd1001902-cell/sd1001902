@@ -6,6 +6,9 @@
 
 ## 本轮验证
 
+- [基础自动](src/combat/skills.js)用 `node tests/basic-only-test.cjs index.html` 检查六职业、十八主修在野外、五人本、团本、秘境、竞技场和战场的基础技白名单。三印审判、满星处决、淬毒和灼魂留给玩家。
+- [惩戒技能](src/combat/talents.js)用 `node tests/ret-attacks-test.cjs index.html` 核对直线、近身范围、斩杀刷新、三印与装备联动。用 `node tests/ret-bar-test.cjs index.html` 检查双栏、旧默认栏迁移、手调保留和切系。
+- [循环对照](tests/rotation-sim.cjs)用 `node tests/rotation-sim.cjs index.html --mode=manual --ret=low --targets=1 --seconds=120 --runs=12`。低配为英雄 T1，mid 用普通 T3，t2 将中配六件替换为普通 T2，high 用原 58.7 英雄毕业样本。三目标用 `--targets=3`。对比旧版时用同一份测试脚本读取两版入口，manual 为脚本主动出招，auto 为游戏全自动。基础自动另测。
 - [队友橙装](src/guild/equipment.js) 用 `node tests/bot-orange-test.cjs index.html` 检查 18 个主修的资格（满级、装等 50）、绑定不改装备记录、换主修与掉档、八种效果由队友触发并各自记账、同主修互不相扰、敌方与竞技场不生效。战斗逻辑在 [combat/orange.js](src/combat/orange.js)，玩家和队友同一套。
 
 - [低配刺客兑换](src/player/hunter-voucher.js) 用 `node tests/rogue-redeem-test.cjs index.html` 核对英雄幽都装备、三系橙装、实战触发、角色追加及防重。四栏已满时只为本次刺客兑换追加一格。正式码用标准输入验证。
@@ -94,7 +97,7 @@ node tests/heroic-weekly-test.cjs index.html
 
 学习天赋时保留已经上栏的主修关键技能。旧冰法如果使用原始单栏且冰刺被副修替换，读档会补回冰刺。两套自选方案都保留，脱战后可在技能页用「补主修」补回当前方案的缺招。仅补已学技能。
 
-[选招入口](src/combat/party-ai.js)先处理打断和机制，再检查玩家的 PvE 主修。按职业查看[法师](src/combat/rotation-mage.js)、[猎人](src/combat/rotation-hunter.js)、[近战](src/combat/rotation-melee.js)和[圣骑士与牧师](src/combat/rotation-holy.js)。基础自动仍只补基础技，十人团本中仍需玩家操作。驭兽三阶「心灵相通」在强化扑咬命中时恢复 30 专注，不改变被动普攻、流血和普通扑咬。
+[选招入口](src/combat/party-ai.js)先处理打断和机制，再检查玩家的 PvE 主修。按职业查看[法师](src/combat/rotation-mage.js)、[猎人](src/combat/rotation-hunter.js)、[近战](src/combat/rotation-melee.js)和[圣骑士与牧师](src/combat/rotation-holy.js)。基础自动在交战、静止且没有手动输入时只使用已装备的职业基础技。移动技能槽位不改变选择，卸下基础技则停用。十人团本中仍需玩家操作。驭兽三阶「心灵相通」在强化扑咬命中时恢复 30 专注，不改变被动普攻、流血和普通扑咬。
 
 ## 主修爆发与永夜王庭
 

@@ -52,7 +52,11 @@ function charStats(ch,pvp=false) {
   if (sets && pvp!==true) khApplySets(o,ch,sets);
   khApplyStats(ch,o,arm/100,rating,armor);
   o.sk = Array(SK_SLOTS + 1).fill('');
-  for (let i = 0; i < SK_SLOTS; i++) { const id = ch.bar[i]; if (SK[id] && SK[id].lv <= ch.lv) o.sk[i] = id }
+  for (let i = 0; i < SK_SLOTS; i++) {
+    const id = ch.bar[i];
+    if (KH_RET_SKILLS.includes(id) && (ch.cls !== 'paladin' || sp?.ti !== 2)) continue;
+    if (SK[id] && SK[id].lv <= ch.lv) o.sk[i] = id;
+  }
   const burst=khBurstId(ch);
   if (burst && SK[burst].lv <= ch.lv) o.sk[SK_SLOTS] = burst;      // 固定爆发。团队增益自动续期。
   return o;
@@ -207,7 +211,11 @@ function talRuleFix(ch) {
   ch.talBack = (ch.talBack || 0) + back; return back;
 }
 /* ch.bar 始终是当前方案，另一套只保存按键位置与手动换下的标记。两套共用等级、天赋和技能冷却。 */
-function skillBarCopy(ch) { return { bar: ch.bar.slice(), lvOff: Object.assign({}, ch.lvOff), tkOff: ch.tkOff || 0 } }
+function skillBarCopy(ch) {
+  const b = { bar: ch.bar.slice(), lvOff: Object.assign({}, ch.lvOff), tkOff: ch.tkOff || 0 };
+  if (ch.cls === 'paladin') b.retSlots = ch.retSlots?.slice() || null;
+  return b;
+}
 function eachSkillBar(ch, fn) {
   fn(ch);
   if (ch.otherBar) {
@@ -221,10 +229,37 @@ function selectSkillBar(ch, idx) {
   if (ch.otherBar) Object.assign(ch, ch.otherBar);
   ch.otherBar = old; ch.barSet = idx; return true;
 }
+// 主修达到五点即学会。旧档两套栏分别判断，只换原样的默认排列，手动换回圣疗、圣佑后不再覆盖。
+const KH_RET_SKILLS = ['pl_blade', 'pl_storm'];
+function khRetBar(c,active) {
+  if (!active) {
+    if (c.bar.some(id => KH_RET_SKILLS.includes(id))) {
+      c.retSlots = KH_RET_SKILLS.map(id => c.bar.indexOf(id));
+      repairSkillBar(c);
+    }
+    return;
+  }
+  // 各自记住换系前的位置，-1 表示该招原先未装备。两招可以独立换下或换位。
+  if (c.retSlots) {
+    KH_RET_SKILLS.forEach((id,i) => {
+      const slot = c.retSlots[i];
+      if (slot >= 0 && !c.bar.includes(id)) c.bar[slot] = id;
+    });
+    return;
+  }
+  if (c.tkOff) return;
+  const old = CLS.paladin.sk.concat(c.tal.l3b ? 'pl_ray' : '');
+  if (c.tal.l34) old[4] = 'pl_judge';
+  if (old.every((id,i) => c.bar[i] === id)) {
+    c.bar[1] = 'pl_blade'; c.bar[5] = 'pl_storm';
+  }
+}
 // 与流派页共用一份关键技能清单。只有已点出的招牌才计入。
 function khMainSkills(ch, main) {
   if (!main) return [];
   const ids = main.d.skills.slice(), cap = TREE[ch.cls][main.ti].t.find(t => t.row === 5);
+  // 队友的临时加点表没有玩家的 barSet，沿用原有圣疗、圣佑配置。
+  if (ch.cls === 'paladin' && main.ti === 2 && ch.barSet !== undefined) ids.push(...KH_RET_SKILLS);
   const extra = cap && (cap.learn || cap.on || (cap.id === 'w3b' && 'w_rage'));
   if (extra && SK[extra] && ch.tal[cap.id] && !ids.includes(extra)) ids.push(extra);
   return ids;
@@ -236,6 +271,7 @@ function khMainBarPlan(ch, main = khSpec(ch), auto = false) {
   const role = roleOfChar(ch);
   if (auto && role === 'heal' && cls === 'priest') ids.push('p_purify');
   const keep = new Set([...ids, ...TAL_CORE[cls], INTR_SK[cls]]);
+  if (ids.includes('pl_blade')) { keep.delete('pl_light'); keep.add('pl_ground') }
   if (ch.tal.w28) keep.add('w_charge');
   if (main.d.id==='m_ice' && ch.tal.m22) keep.add('m_ring');
   if (role === 'tank') keep.add(TANK_TAUNT[cls]);
@@ -244,7 +280,8 @@ function khMainBarPlan(ch, main = khSpec(ch), auto = false) {
   for (const id of ids) {
     if (bar.includes(id) || SK[id].lv > ch.lv || !known.includes(id)) continue;
     const spare = x => !keep.has(x) && learn(x)?.tree !== main.ti;
-    let slot = bar.indexOf('');
+    let slot = id === 'pl_blade' ? bar.indexOf('pl_light') : id === 'pl_storm' ? bar.indexOf('pl_ward') : -1;
+    if (slot < 0) slot = bar.indexOf('');
     // 优先收回被副系顶替的原位，再考虑副系、技能指定的替换位和其他可用格。
     if (slot < 0) slot = bar.findIndex(x => spare(x) && learn(x)?.rep === id);
     if (slot < 0) slot = bar.findLastIndex(x => spare(x) && learn(x));
@@ -258,7 +295,13 @@ function khMainBarPlan(ch, main = khSpec(ch), auto = false) {
 }
 // 首次手调或切换方案都会生成 otherBar。已经分栏时保留两套配置，玩家可以主动补回。
 function khMainBarRefresh(ch) {
-  if (!ch.bar || ch.otherBar) return;
+  if (!ch.bar) return;
+  if (ch.cls === 'paladin' && ch.barSet !== undefined) {
+    const ret = khSpec(ch)?.ti === 2;
+    eachSkillBar(ch, c => khRetBar(c,ret));
+    if (ret) return;
+  }
+  if (ch.otherBar) return;
   tankTaunt(ch); lvLearn(ch);
   for (const {slot,id} of khMainBarPlan(ch,khSpec(ch),true)) ch.bar[slot] = id;
 }
@@ -268,6 +311,8 @@ function talAdd(ch, id) {
   ch.tal[id] = (ch.tal[id] || 0) + 1;
   const main = khSpec(ch), keep = t.learn && khMainSkills(ch, main);
   eachSkillBar(ch, c => {
+    // 点出另一系的深层技能可能同时切走惩戒。先撤下失效技能，避免圣盾、普照占用原本留给圣佑的格子。
+    if (ch.cls === 'paladin' && before === 2 && main?.ti !== 2) khRetBar(c,false);
     if (t.learn && c.bar.indexOf(t.learn) < 0) {
       // 先填空格。输出和治疗仍优先换下挑衅，坦克保留挑衅。
       const empty = c.bar.indexOf(''); let i = c.bar.indexOf(t.rep);
@@ -284,12 +329,23 @@ function talAdd(ch, id) {
   return true;
 }
 /* 职业基础技能 + 等级技能 + 天赋技能（不含固定增益） */
-function knownSkills(ch) { const a = CLS[ch.cls].sk.concat(lvSkills(ch)); for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn); return a }
+function knownSkills(ch) {
+  const a = CLS[ch.cls].sk.concat(lvSkills(ch));
+  if (ch.cls === 'paladin' && khSpec(ch)?.ti === 2) a.push(...KH_RET_SKILLS);
+  for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn);
+  return a;
+}
 function barSwap(ch, slot, id) {
   if (!Number.isInteger(slot) || slot < 0 || slot >= SK_SLOTS || !SK[id] || SK[id].lv > ch.lv || !knownSkills(ch).includes(id)) return false;
   if (!ch.otherBar) ch.otherBar = skillBarCopy(ch);
   lvMark(ch, slot, id); tkMark(ch, slot, id);
-  const j = ch.bar.indexOf(id); if (j >= 0) ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id; return true;
+  const j = ch.bar.indexOf(id); if (j >= 0) ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id;
+  if (ch.cls === 'paladin') {
+    if (khSpec(ch)?.ti === 2) ch.retSlots = KH_RET_SKILLS.map(key => ch.bar.indexOf(key));
+    // 离开惩戒期间手动改过的位置，切回时也保留新的安排。
+    else if (ch.retSlots) ch.retSlots = ch.retSlots.map(i => i === slot || i === j ? -1 : i);
+  }
+  return true;
 }
 function repairSkillBar(c) {
   // 老存档原六格顺序不变，第七格留给玩家自己配。洗点后只补回空缺的基础技能。
@@ -307,6 +363,7 @@ function talFix(ch) {
   if (!ch.otherBar || !Array.isArray(ch.otherBar.bar)) delete ch.otherBar;
   ch.barSet = ch.barSet === 1 && ch.otherBar ? 1 : 0;
   eachSkillBar(ch, repairSkillBar);
+  if (ch.cls === 'paladin' && khSpec(ch)?.ti === 2) eachSkillBar(ch, c => khRetBar(c,true));
   if (back) eachSkillBar(ch, c => { for (const id of CLS[c.cls].sk) { const i = c.bar.indexOf(''); if (i < 0) break; if (!c.bar.includes(id) && SK[id].lv <= c.lv) c.bar[i] = id } });      /* 退掉副系深层技能留下的空格，用没带上的基础技补上 */
   // 仅修正旧版冰系自动生成的原序单栏。曾分栏、换位或其他组合一律不猜。
   if (!ch.otherBar && ch.cls === 'mage' && khSpec(ch)?.ti === 1) {
@@ -325,7 +382,7 @@ const respecCost = ch => 10 * ch.lv;
 function talReset(ch) {
   if (!talSpent(ch) || ch.gold < respecCost(ch)) return false;
   ch.gold -= respecCost(ch); delete ch.khMain; ch.tal = {};
-  eachSkillBar(ch, c => { delete c.tkOff; c.bar = c.bar.map(id => CLS[c.cls].sk.includes(id) ? id : ''); repairSkillBar(c) });
+  eachSkillBar(ch, c => { delete c.tkOff; delete c.retSlots; c.bar = c.bar.map(id => CLS[c.cls].sk.includes(id) ? id : ''); repairSkillBar(c) });
   return true;
 }
 /* —— 任务 —— */

@@ -213,15 +213,8 @@ function buildCity() {
 }
 /* —— 面板：角色、背包、技能、天赋、任务、设置 —— */
 function khBasicHint() {
-  const s=charStats(CH), id=CLS[s.cls].sk[0], has=key=>s.sk.includes(key);
-  let text='基础自动在交战后施放「'+khBarName(id,SK[id],s.flags)+'」';
-  if (s.cls==='rogue') {
-    if (has('r_exec'))text+='，满 5 点用处决';
-    if (s.flags.khBranch===2 && has('r_poison'))text+='，缺毒时补淬毒';
-  }
-  if (has('pl_judge'))text+='，三印用审判';
-  if (s.flags.khBranch===3 && has('p_drain'))text+='，缺灼魂时补上';
-  return text+'。强化、打断、爆发和走位由你控制。';
+  const s=charStats(CH), id=CLS[s.cls].sk[0];
+  return '基础自动在交战后只施放「'+khBarName(id,SK[id],s.flags)+'」。其他技能、强化和走位由你控制。';
 }
 function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }

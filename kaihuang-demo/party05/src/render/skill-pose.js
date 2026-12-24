@@ -1,7 +1,7 @@
 /* 技能姿态跟随渲染事件。普攻也会写 atk/shoot，且会遗留上一次 actId。
    因此只认当前读条与 sk 事件。动作的长短不进入战斗时钟或技能队列。 */
 const khPoseQuick=new Set(['h_quick','h_conc','r_cut','r_kick','w_bash','m_counter','r_step','m_blink']);
-const khPoseHeavy=new Set(['w_quake','w_cleave','w_army','w_wall','pl_ground','pl_ward','pl_hammer','r_exec','h_rain','h_locust','m_meteor','m_pyro','p_prayer','p_bloom']);
+const khPoseHeavy=new Set(['w_quake','w_cleave','w_army','w_wall','pl_ground','pl_storm','pl_ward','pl_hammer','r_exec','h_rain','h_locust','m_meteor','m_pyro','p_prayer','p_bloom']);
 const khPoseMagic=new Set(['pl_light','pl_dawn','pl_corona','pl_ray','pl_bless','pl_ward','w_wall','w_reflect','w_mount','pl_shield','w_shout','w_taunt','pl_taunt','w_rage']);
 function khGestureKind(cls,id){
   return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||khPoseMagic.has(id)?'cast':'slash';

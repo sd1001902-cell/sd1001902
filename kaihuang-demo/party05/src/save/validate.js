@@ -120,6 +120,11 @@ function khCheckImport(save,repair=false){
         need(known.includes(id)&&!used.has(id),'技能栏有重复或未学会的技能');used.add(id);
       }
       if(b.tkOff!==undefined)need(flag(b.tkOff),'技能栏标记异常');
+      if(b.retSlots!==undefined){
+        const a=b.retSlots;
+        need(ch.cls==='paladin'&&(a===null||Array.isArray(a)&&a.length===2&&
+          a.every(i=>int(i,-1,SK_SLOTS-1))&&(a[0]===-1||a[0]!==a[1])),'惩戒技能栏标记异常');
+      }
       if(b.lvOff!==undefined){
         need(obj(b.lvOff),'技能栏记录损坏');
         for(const [id,n] of Object.entries(b.lvOff))need(LV_SK[ch.cls]?.includes(id)&&flag(n),'技能栏标记异常');
@@ -128,7 +133,7 @@ function khCheckImport(save,repair=false){
     bar(ch);
     if(ch.otherBar!==undefined){
       // 切换方案时游戏会将 otherBar 的字段复制到角色上。
-      need(obj(ch.otherBar)&&Object.keys(ch.otherBar).every(k=>['bar','lvOff','tkOff'].includes(k)),'备用技能栏异常');
+      need(obj(ch.otherBar)&&Object.keys(ch.otherBar).every(k=>['bar','lvOff','tkOff','retSlots'].includes(k)),'备用技能栏异常');
       bar(ch.otherBar);
     }
   }

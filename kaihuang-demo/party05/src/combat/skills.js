@@ -56,20 +56,10 @@ function khManualPve(G) {
 function khPlayerControl(G){
   return khManualPve(G) || (typeof G.khBasic==='boolean' && !G.auto && (G.kind==='arena' || G.kind==='bg'));
 }
-// 基础自动仅在已交战、原地、空档时尝试普通收尾。强化保留给玩家。
-function khBasicFinish(G,u,tg) {
-  if (!tg || !khManualPve(G)) return '';
-  if (u.cls==='rogue') {
-    if (u.cp>=5 && u.sk.includes('r_exec')) return 'r_exec';
-    if (u.flags.khBranch===2 && !hasBuff(tg,'poison',u.id)) return 'r_poison';
-  }
-  if (u.cls==='paladin' && hasBuff(tg,'seal')?.n>=3) return 'pl_judge';
-  if (u.cls==='priest' && u.flags.khBranch===3 && !hasBuff(tg,'drain',u.id)) return 'p_drain';
-  return '';
-}
+// 只补职业基础技。换槽不改变选择，卸下后停用，满印和连击点留给玩家。
 function khBasicReady(G, u, id, tid) {
   if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || ((u.mx || u.my)&&!khOrSkate(G,u))) return false;
-  if (G.yd?.gaze || G.yd?.scream || (id !== CLS[u.cls].sk[0] && id !== khBasicFinish(G,u,G.byId[tid])) || !u.sk.includes(id) || tid !== u.target) return false;
+  if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
   if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
   if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
   const tg = G.byId[tid], sk = SK[id];
@@ -135,6 +125,7 @@ function castSk(G, u, id, loud, basic = false) {
   if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
   if(sk.burst)return khBurstOpen(G,u,id,fail);
   if(sk.buff)return 'unknown';
+  if((id==='pl_blade'||id==='pl_storm')&&(u.cls!=='paladin'||u.flags.khBranch!==3))return fail('unknown');
   const use=!basic && u===G.player && G.khProc ? khReady(G,id) : null;
   if (!use?.bypass && (u.cds[id] || 0)>0) return fail('cd');
   const path=u===G.player && khPath(G,u);
@@ -169,6 +160,8 @@ function castSk(G, u, id, loud, basic = false) {
     const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + MELEE_R : sk.range;
     if (d > rg) return !G.raid && !khPlayerControl(G) && sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
+  if(id==='pl_storm'&&!khStormTargets(G,u).length)return fail('notarget');
+  if(id==='pl_blade'&&!khBladeTarget(u,tg))return fail('notarget');
   const streak=u.hot && (id==='m_pyro' || (id==='m_bolt' && khBotStreak(G,u)));
   let ct = skv(u, id, 'cast'); if (streak) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
   if (u.t2) ct = tal2Cast(G, u, id, ct);      /* 天赋第二层以后：哪些时候不用读条（21_tal2.js） */

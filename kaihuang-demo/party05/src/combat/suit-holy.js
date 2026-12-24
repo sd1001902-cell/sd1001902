@@ -282,10 +282,10 @@ const KH_V2_HOLY=(()=>{
     }
   }
   function strike(g,u,s,t,d){
-    if(khV2(u,2,2))gainRes(u,6);
+    if(s.casting==='pl_strike'&&khV2(u,2,2))gainRes(u,6);
     if(s.sun>g.t)khSuQueue(g,u,t,d*.45,4);
     if(!s.charged)return;
-    s.charged=false;gainRes(u,8);
+    s.charged=false;if(s.casting!=='pl_blade')gainRes(u,8);
     if(khV2(u,1,6)){
       const n=live(t,'seal')?.n||0;
       if(n<3&&t.alive){
@@ -626,7 +626,7 @@ const KH_V2_HOLY=(()=>{
         break;
       case 'paladin2':
         if(id==='pl_judge'&&s.directHit)judge(g,u,s,t,s.directHit);
-        if(id==='pl_strike'&&s.directHit)strike(g,u,s,t,s.directHit);
+        if((id==='pl_strike'||(id==='pl_blade'&&(s.charged||s.sun>g.t)))&&s.directHit)strike(g,u,s,t,s.directHit);
         break;
       case 'priest0':
         if(id==='p_bloom'&&khV2(u,3,6))summon(g,u,s,10);
@@ -645,9 +645,9 @@ const KH_V2_HOLY=(()=>{
     if(o.khPeriodic)return 1;
     if(s.key==='paladin0'&&o.khFrom==='pl_strike'&&khV2(u,1,2))o.thr=(o.thr||1)*1.3;
     if(s.key==='paladin2'){
-      if(o.khFrom==='pl_strike'){
+      if(o.khFrom==='pl_strike'||(o.khFrom==='pl_blade'&&s.charged)){
         if(khV2(u,1,2))m*=1.15;
-        if(s.charged)m*=1.35
+        if(s.charged)m*=o.khFrom==='pl_blade'?2.1:1.35
       }
       if(k==='pl_judge'&&khV2(u,2,2))m*=1.2;
       if((k==='pl_judge'||k==='pl_ray'||o.khFrom==='pl_strike')&&khV2(u,3,2))m*=1.18

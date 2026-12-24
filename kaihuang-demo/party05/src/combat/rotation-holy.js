@@ -39,12 +39,18 @@ function khHolyAI(G,u,tg,foes,still){
     const full=!f.seal || !has('pl_strike') || hasBuff(tg,'seal')?.n>=3;
     const judge=ready('pl_judge') ? khSkillCost(G,u,'pl_judge') : 0;
     if(full && u.res>=judge+khSkillCost(G,u,'pl_ray') && use('pl_ray'))return true;
+    // 三印审判优先。烈日内保留裁决，终末宣判期间可用剑光快速补印。
     if((full || khReady(G,'pl_judge')) && judge){
-      if(use('pl_judge') || u.res<judge)return true;
+      if(use('pl_judge')||u.res<judge)return true;
     }
+    if(!full&&u.khSu?.sun>G.t&&khBurstKey(G,u)!=='pl_verdict'&&use('pl_strike'))return true;
+    const storm=ready('pl_storm')?khStormTargets(G,u).length:0;
+    if(storm>=2&&use('pl_storm'))return true;
+    if(!full&&use('pl_blade'))return true;
+    if(storm&&hasBuff(tg,'seal')?.t>0&&use('pl_storm'))return true;
     if(!f.t_holyspring && u.res>=judge+khSkillCost(G,u,'pl_ground') &&
         foes.some(t=>dist(u,t)-t.r<=(f.bigground?137:105)) && use('pl_ground'))return true;
-    use('pl_strike');
+    if(!use('pl_strike')&&!use('pl_blade')&&storm)use('pl_storm');
     return true;
   }
 

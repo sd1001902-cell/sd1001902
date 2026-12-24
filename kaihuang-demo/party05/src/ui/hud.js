@@ -140,7 +140,8 @@ function drawMap(c, G, m, big, t) {
   else txt(c, Z.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
 }
 // 显示当前技能实际生效的变体，沿用原来的槽位、冷却和输入。
-function khBarName(id,sk,f={}){
+function khBarName(id,sk,f={},target){
+  if(id==='pl_blade'&&khHammerPhase(target))return '天罚之锤';
   if(id==='w_taunt'&&f.t_throwtaunt)return '回旋盾';
   if(id==='w_cleave'&&f.t_sweep)return '横岳';
   if(id==='p_bloom'&&f.t_grove)return '灵木';
@@ -154,7 +155,8 @@ function khBarName(id,sk,f={}){
   return sk.n
 }
 // 名字变了的技能，图标和颜色跟着换。没变就用原来的。
-function khBarArt(id,sk,f={}){
+function khBarArt(id,sk,f={},target){
+  if(id==='pl_blade'&&khHammerPhase(target))return {ic:'sunhammer',col:'#ff9e43'};
   if(id==='m_bolt'&&f.t_frostbolt)return {ic:'frostbolt',col:'#8fd0f0'};
   if(id==='m_ring'&&f.t_firering)return {ic:'firering',col:'#f08a3c'};
   if(id==='p_bloom'&&f.t_grove)return {ic:'grove',col:'#98dfad'};
@@ -337,11 +339,15 @@ function drawHud(c, G) {
     const cdMax = skv(P, id, 'cd') || 1, cost = khSkillCost(G,P,id), cd = back?0:P.cds[id] || 0, gcd = sk.gcd ? P.gcd : 0, noRes = P.res < cost, dead = !P.alive, pr = t - HUD.down[i] < .12 ? .93 : 1, sh = HUD.shake && HUD.shake.id === id && t - HUD.shake.t < .25 ? Math.sin((t - HUD.shake.t) * 60) * 3 : 0, x = b.x + sh, y = b.y, r = b.r * pr, ready = cd <= 0 && !noRes && !dead && !lock;
     c.beginPath(); c.arc(x, y, r + 2.5, 0, TAU); c.fillStyle = 'rgba(6,6,6,.78)'; c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = ready ? '#24211d' : '#191715'; c.fill(); c.lineWidth = 2; c.strokeStyle = ready ? '#8f7d58' : '#4a443a'; c.stroke();
-    const art=khBarArt(id,sk,P.flags);
+    const aim=G.byId[P.target],art=khBarArt(id,sk,P.flags,aim);
     if (lock) { c.globalAlpha = .3; drawIcon(c, art.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); continue }
     c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyle = 'rgba(255,240,210,.1)'; c.lineWidth = 1.4; c.stroke();
     c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
-    txt(c, back?'影返':khBarName(id,sk,P.flags), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
+    txt(c, back?'影返':khBarName(id,sk,P.flags,aim), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
+    if(ready&&art.ic==='sunhammer'){
+      c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2;
+      c.strokeStyle='rgba(255,174,66,'+(.7+.25*Math.sin(t*7))+')';c.stroke();
+    }
     if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
     else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
     if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }

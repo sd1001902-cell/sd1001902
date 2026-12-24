@@ -20,7 +20,7 @@ function khProcArena(g) {
   return g.seal?.b || (g.big && g.bossU?.find(b=>b.alive && b.combat && !b.reset)?.id) || 0;
 }
 // 树序与TREE完全相同。存档只记录玩家选定的主修，其余均由投入计算。
-const KH_DAMAGE={warrior:[1,.76,.87],paladin:[1,1,1.06],hunter:[1.03,.87,1.38],rogue:[.92,1.09,1.06],priest:[1,1,1.13],mage:[.82,.76,1.11]};
+const KH_DAMAGE={warrior:[1,.76,.87],paladin:[1,1,1.015],hunter:[1.03,.87,1.38],rogue:[.92,1.09,1.06],priest:[1,1,1.13],mage:[.82,.76,1.11]};
 function khPathPower(u,ti){
   const k=Math.min(1,Math.max(0,((u.lv||1)-15)/25));
   const cls=u.cls;

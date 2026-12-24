@@ -41,6 +41,7 @@ function skpMini(i) {
 }
 /* 还没学会的写什么：基础技能、等级技能写几级；天赋技能写哪一系第几层（主修规矩锁着的加一把锁） */
 function skpNotYet(id) {
+  if (KH_RET_SKILLS.includes(id)) return { s:'主修惩戒', l:'惩戒投入至少 5 点并设为主修后学会', lock:true };
   const t = TAL_LEARN[CH.cls + ':' + id];
   if (t) { const ly = t.row === 5 ? '招牌' : '第' + TAL_LAYER_N[t.row || 0] + '层'; return { s: TREE[CH.cls][t.tree].n + ' ' + ly.replace('第', ''), l: '天赋：' + TREE[CH.cls][t.tree].n + ' ' + ly, lock: (typeof talRuleLock === 'function' ? talRuleLock : () => false)(CH, t) } }
   return { s: SK[id].lv + ' 级', l: SK[id].lv + ' 级学会' };
@@ -49,6 +50,7 @@ function skpLists() {
   const C = CLS[CH.cls], known = knownSkills(CH).filter(id => SK[id].lv <= CH.lv), onBar = CH.bar.slice();
   const spare = known.filter(id => onBar.indexOf(id) < 0);
   const all = C.sk.concat(LV_SK[CH.cls] || []); for (const id in TAL) { const t = TAL[id]; if (t.cls === CH.cls && t.learn && all.indexOf(t.learn) < 0) all.push(t.learn) }
+  if (CH.cls === 'paladin') all.push(...KH_RET_SKILLS);
   const no = all.filter(id => known.indexOf(id) < 0);
   return { onBar, spare, no, known };
 }
@@ -310,7 +312,7 @@ function khPathNeed(main) {
   const list=ids.map(id=>{
     const sk=SK[id], t=TAL_LEARN[CH.cls+':'+id], learnt=sk.lv<=CH.lv && known.includes(id);
     const on=learnt && CH.bar.includes(id);
-    const action=on?'已带':learnt?'去装备':t?'看天赋':sk.lv+' 级';
+    const action=on?'已带':learnt?'去装备':t?'看天赋':KH_RET_SKILLS.includes(id)?'主修惩戒':sk.lv+' 级';
     return {id, t:!learnt && t, on, action, name:khBarName(id,sk,flags)};
   });
   // 跳过第二层核心被动时，单独指出联动依赖，避免装备齐全却仍触发不了。

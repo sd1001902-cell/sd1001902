@@ -192,6 +192,36 @@ function tal2Cast(G, u, id, ct) {
   }
   return ct;
 }
+// 斩杀按命中前的主目标生命判断。共享原槽位的冷却、按键、战报和刷新限制。
+function khHammerPhase(t){return !!t?.alive && t.hp<t.hpMax*.30}
+function khBladeTarget(u,t){
+  return t2ok(u,t)&&!t.fly&&!t.m7down&&!(t.down>0)&&!(t.swal>0)&&!t.def?.sunk;
+}
+function khStormTargets(g,u){
+  return t2foes(g,u,u.x,u.y,135).filter(t=>t.combat&&khBladeTarget(u,t));
+}
+function khRetBlade(g,u,t,m){
+  const hammer=khHammerPhase(t),base=260*m;
+  const dx=t.x-u.x,dy=t.y-u.y,len=Math.hypot(dx,dy);
+  const cx=len?dx/len:dcos(u.face),cy=len?dy/len:dsin(u.face);
+  const dealt=dealDmg(g,u,t,base*(hammer?1.8:1),{khFrom:'pl_blade'});
+  let refresh=false;
+  if(hammer&&dealt<0&&!(u.khHammerUntil>g.t)&&g.rnd()<.35){
+    u.khHammerUntil=g.t+6;u.cds.pl_blade=0;refresh=true;
+  }
+  if(dealt&&khBladeTarget(u,t)){
+    const b=hasBuff(t,'seal'),prev=b?.t>0?b.n:0;
+    const n=Math.min(3,prev+(khBurstKey(g,u)==='pl_verdict'?2:1));
+    addBuff(t,'seal',15,{n});
+    if(prev<3&&n===3)khHolyJudge(g,u);
+  }
+  for(const e of g.units){
+    if(e===t||!e.combat||!khBladeTarget(u,e))continue;
+    const x=e.x-u.x,y=e.y-u.y,h=x*cx+y*cy;
+    if(h>0&&h<=400&&Math.abs(x*cy-y*cx)<=30+e.r)dealDmg(g,u,e,base*.32,{});
+  }
+  ev(g,{k:'t2',e:'sunblade',u:u.id,x:u.x,y:u.y,dx:cx,dy:cy,tx:t.x,ty:t.y,hammer,refresh});
+}
 /* ---------- 放技能：改了用法的、招牌的。返回 true = 这里放完了 ---------- */
 function tal2Do(G, u, id, tg, m, empowered=false) {
   const f = u.flags, S = u.t2s || t2state(u); u.t2sk = id;
@@ -288,6 +318,14 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
       return true;
     }
     case 'pl_corona': addBuff(u, 't_corona', 10); ev(G, { k: 't2', e: 'corona', u: u.id }); return true;
+    case 'pl_blade': khRetBlade(G,u,tg,m);return true;
+    case 'pl_storm': {
+      for(const e of khStormTargets(G,u)){
+        const marked=hasBuff(e,'seal')?.t>0;
+        dealDmg(G,u,e,200*m*(marked?1.4:1),{});
+      }
+      ev(G,{k:'t2',e:'sunstorm',u:u.id,x:u.x,y:u.y});return true;
+    }
     case 'pl_ray': {
       const b = hasBuff(tg, 'seal'), n = b ? b.n : 0, v = (T2K.ray[0] + T2K.ray[1] * n) * m; dealDmg(G, u, tg, v, {});
       for (const e of t2foes(G, u, tg.x, tg.y, 110)) if (e !== tg) dealDmg(G, u, e, v * .5, {});

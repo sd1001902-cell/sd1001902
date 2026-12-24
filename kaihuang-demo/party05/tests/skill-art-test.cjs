@@ -14,7 +14,14 @@ new Script(raw.replace(boundary,'globalThis.art={ICO,SK,TAL,talIc,talCol,khBarNa
   .runInNewContext(env,{timeout:30000});
 const {ICO,SK,TAL,talIc,talCol,khBarName,khBarArt}=env.art;
 const skills=Object.entries(SK).map(([id,{ic,n,col}])=>({id,ic,n,col}));
-check.equal(skills.length,90);check.equal(Object.values(SK).filter(s=>s.burst).length,18);
+check.equal(skills.length,92);check.equal(Object.values(SK).filter(s=>s.burst).length,18);
+const target={alive:true,hp:29,hpMax:100};
+const execute=khBarArt('pl_blade',SK.pl_blade,{},target);
+check.equal(khBarName('pl_blade',SK.pl_blade,{},target),'天罚之锤');
+skills.push({id:'hammerPhase',n:'天罚之锤',ic:execute.ic,col:execute.col});
+target.hp=30;
+check.equal(khBarName('pl_blade',SK.pl_blade,{},target),'圣光之刃');
+check.equal(khBarArt('pl_blade',SK.pl_blade,{},target).ic,SK.pl_blade.ic);
 for(const [id,t,name] of [
   ['w_taunt','w19','回旋盾'],['w_cleave','w29','横岳'],['pl_ground','l29','圣泉'],
   ['p_bloom','p1b','灵木'],['p_prayer','p39','咒焰'],['p_prayer','p29','众护'],['p_ward','p19','春芽'],
@@ -27,7 +34,7 @@ for(const [id,t,name] of [
   skills.push({id:t,n:name,ic:art.ic,col:art.col})
 }
 const talents=Object.values(TAL).map(t=>({id:t.id,n:t.n,ic:talIc(t),col:t.col||talCol(t)}));
-check.equal(skills.length,101);check.equal(talents.length,198);
+check.equal(skills.length,104);check.equal(talents.length,198);
 for(const list of [skills,talents]){
   check.equal(new Set(list.map(e=>e.ic)).size,list.length,'同页出现重复图标编号');
   for(const e of list){
@@ -69,4 +76,4 @@ for(const size of [24,40])for(const dim of [false,true]){
   }
   check.equal(variants.size,11);
 }
-console.log('通过 · 技能 90 项（含 18 项爆发）、11 个变招、198 个天赋节点，24/40 px 正色与灰阶共 '+count+' 次绘图验重');
+console.log('通过 · 技能 92 项（含 18 项爆发）、12 个变招、198 个天赋节点，24/40 px 正色与灰阶共 '+count+' 次绘图验重');

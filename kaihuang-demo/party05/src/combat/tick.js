@@ -25,11 +25,6 @@ function applyInput(G, P, I) {
   if (controlled) {
     // 只补空档。绝不向输入队列塞按键，不抢手动预按，不走按住连放和近战追击。
     if (G.khBasic === true && !requested && !P.queue && !P.cast && !(P.gcd > 0)) {
-      const finish = khBasicFinish(G,P,G.byId[P.target]);
-      if (finish && khBasicReady(G,P,finish,P.target)) {
-        const result = castSk(G,P,finish,false,true);
-        if (result==='ok' || (finish==='r_exec' && result==='res')) return;
-      }
       const id = CLS[P.cls].sk[0];
       if (khBasicReady(G, P, id, P.target)) castSk(G, P, id, false, true);
     }
