@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-24 · [`bd91876d`](https://github.com/sd1001902-cell/sd1001902/commit/bd91876d2b6e698eeed0b374420402c86ee609e8)。05 入口最近改动 [`bd91876d`](https://github.com/sd1001902-cell/sd1001902/commit/bd91876d2b6e698eeed0b374420402c86ee609e8)，文件哈希 `2ca9b87e7806dab8e1edbc0283a97440a63334a0`。
+最近游戏提交 2026-12-24 · [`0c7a7a83`](https://github.com/sd1001902-cell/sd1001902/commit/0c7a7a83929ed79e0ce72e4081f21fc99afd5b26)。05 入口最近改动 [`0c7a7a83`](https://github.com/sd1001902-cell/sd1001902/commit/0c7a7a83929ed79e0ce72e4081f21fc99afd5b26)，文件哈希 `51a59d1a6017463c932f32f793168973c3e0049f`。
 
 05 源码共 340 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 31](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 战士、猎人、圣骑士和刺客按当前角色的满级兑换标记免除「遗迹的门」前置，不改任务记录、普通角色或团本入场限制。
+本次设计记录 · 沿用法师冰系项链的赠礼机制。三系按来源独立限领，满包转入待领取，不替换身上装备或改动升阶、试炼与战斗数值。
 <!-- /kh:auto -->
 
 ## 2026-12-24 · 法师火雷橙装兑换
