@@ -99,7 +99,7 @@ khOrDefine('hunter2',{
   }
 });
 /* —— 通用 · 追风猎氅。玩家放出速射就留下一次机会，窗口内手按速射由这里接走，不碰公共冷却、专注和正在读的条。
-   全自动替玩家补这一箭，基础自动和手动不替。 —— */
+   全自动替玩家补这一箭，基础自动和手动不替。电脑队友只补自己的箭。 —— */
 const khHunBackOn=(g,s)=>s.until>=g.t-1e-6&&g.t>=s.at+KH_OR_HUN.from-1e-6&&!(s.rest>g.t+1e-6);
 // 折返箭找原来的目标。二阶起，原目标倒下或打不到时改找射程内最近的交战敌人
 function khHunBackAim(g,u,s){
@@ -139,7 +139,9 @@ khOrDefine('hunterC',{
     if(id==='h_quick'&&tg){s.at=g.t;s.until=g.t+KH_OR_HUN.to;s.tid=tg.id}
     else if(id==='h_roll'&&s.tier>2&&s.until>=g.t-1e-6)s.until=g.t+KH_OR_HUN.roll
   },
-  tick(g,u,s){if(g.auto&&!g.manual&&u===g.player)khHunBack(g,u,s)},
+  tick(g,u,s){
+    if(u===g.player ? g.auto&&!g.manual : u.kind==='bot'&&u.team===0&&!/^(arena|bg|pvp)$/i.test(g.mode))khHunBack(g,u,s)
+  },
   hud(g,u,s){
     const rest=Math.max(0,(s.rest||0)-g.t),hue='#a8d8c0';
     if(khHunBackOn(g,s)&&khHunBackAim(g,u,s)){

@@ -89,7 +89,27 @@ function khCheckImport(save,repair=false){
       need(item(id)&&khCanSlot({eq,cls,lv},ITEM[id],slot),'装备与栏位或职业不符');
     }
   }
-  function kitHistory(kit){
+  function kitHistory(kit,cls){
+    if(kit.reserve!==undefined){
+      const slots=new Set();
+      need(list(kit.reserve,24)&&kit.reserve.every(id=>{
+        const it=item(id)&&ITEM[id],key=it?.slot+':'+(it?.setTier||0);
+        if(!it||it.q===4||!KH_CREW_PIECES.includes(it.slot)||kit.eq[it.slot]===id||
+          !khCanSlot({cls,lv:LV_CAP,eq:kit.eq},it,it.slot)||slots.has(key))return false;
+        slots.add(key);return true;
+      }),'伙伴备用装备异常');
+    }
+    if(kit.path!==undefined){
+      const h=kit.path,max={core:3,common:3,runs:999999,best:KS_TOP,dry:3,normal:0xffffff,heroic:0xffffff,wk:99999999,kills:0xffffff,gifts:7};
+      need(obj(h)&&Object.entries(h).every(([k,v])=>own(max,k)&&int(v,0,max[k])),'伙伴成长记录异常');
+      // 阶位可以跨换装保留。只核对永久首领记录，不按当前装等追溯。
+      const cleared=h.normal|h.heroic,hero=khCrewCount(h.heroic);
+      if(h.core>=2)need((cleared>>8&255)===255&&(h.core<3||hero>=4),'伙伴核心橙经历异常');
+      if(h.common)need((cleared>>16&255)===255&&(h.common<2||h.best>=12||hero>=8)&&
+        (h.common<3||h.best>=15&&hero>=8),'伙伴通用橙经历异常');
+      need(!h.kills||h.wk&&!(h.kills&~(h.normal|h.heroic)),'伙伴出勤记录异常');
+      for(let n=0;n<3;n++)if(h.gifts&1<<n)need(khCrewCount(h.kills>>(n*8)&255)>=4,'伙伴套装补缺记录异常');
+    }
     if(kit.lv!==undefined)need(int(kit.lv,1,LV_CAP),'伙伴装备等级异常');
     if(kit.past!==undefined)need(list(kit.past)&&kit.past.every(item),"伙伴历史装备异常");
     if(kit.seen!==undefined)need(list(kit.seen)&&kit.seen.every(item)&&new Set(kit.seen).size===kit.seen.length,'伙伴已获装备记录异常');
@@ -168,8 +188,9 @@ function khCheckImport(save,repair=false){
     }
     if(r.khBotAward!==undefined){
       const x=r.rolls[r.win];
-      need(r.khBotAward===true&&r.decided&&!r.won&&!r.claim&&!r.guildAward&&x&&!x.me&&int(x.khBot,-1,4095)&&x.choice==='need','队友获装记录异常');
+      need(r.khBotAward===true&&r.decided&&!r.won&&!r.claim&&!r.guildAward&&x&&!x.me&&int(x.khBot,-1,4095)&&(x.choice==='need'||x.choice==='greed'&&ITEM[r.id].setTier),'队友获装记录异常');
     }
+    if(r.khStored!==undefined)need(r.khStored===true&&(r.khBotAward||r.guildAward)&&!!ITEM[r.id].setTier,'备用套装记录异常');
     if(r.khGuildPending!==undefined){
       const x=r.rolls[r.win];
       need(!wing&&r.khGuildPending===true&&r.decided&&!r.won&&!r.claim&&!r.guildAward&&
@@ -195,13 +216,14 @@ function khCheckImport(save,repair=false){
         need(obj(p.kit)&&list(p.kit.log),'伙伴装备记录异常');
         // 当天已穿上的装备可能高于跨日结算前的 p.L。
         equipment(p.kit.eq,p.c,LV_CAP);
-        kitHistory(p.kit);
+        kitHistory(p.kit,p.c);
       }
       if(p.autoLoot!==undefined){
         week(p.autoLoot?.week);
         if(p.autoLoot.heroWeek!==undefined)heroWeek(p.autoLoot.heroWeek);
       }
-      if(p.train?.ks!==undefined)need(KS_DG.includes(p.train.dg)&&int(p.train.ks,2,4),'秘境训练异常');
+      if(p.train?.ks!==undefined)need(KS_DG.includes(p.train.dg)&&int(p.train.ks,KS_MIN,16),'秘境训练异常');
+      if(p.train?.result!==undefined)need(['限时','超时','未通过'].includes(p.train.result),'秘境训练结果异常');
       if(p.train!==undefined)need(obj(p.train)&&list(p.train.gear)&&p.train.gear.every(x=>item(x?.id)),'训练记录异常');
     }
     need(khSagaValid(W),'山海见闻或人物经历异常');
@@ -238,6 +260,9 @@ function khCheckImport(save,repair=false){
       for(const [k,v] of Object.entries(a.busy))if(k!=='d')need(list(v)&&v.every(member),'公会出勤时段异常');
     }
     if(a.week)week(a.week);
+    if(a.heroWeek)heroWeek(a.heroWeek);
+    if(a.heroic!==undefined)need(typeof a.heroic==='boolean','公会英雄出团规则异常');
+    if(a.heroCleared!==undefined)need(list(a.heroCleared,24)&&a.heroCleared.every(id=>own(DROP_N,id)),'公会英雄进度异常');
     for(const p of a.pending){
       need(obj(p)&&str(p.key)&&/^[a-z0-9-]+$/.test(p.key)&&item(p.id)&&ITEM[p.id].legend&&boss(p.boss),'公会待分配装备异常');
       need(list(p.ids,10)&&p.ids.every(same)&&list(p.roles,10)&&p.ids.length===p.roles.length,'公会分配名单异常');
@@ -343,7 +368,7 @@ function khCheckImport(save,repair=false){
       for(const [key,kit] of Object.entries(ch.khCrewGear)){
         const [cls,race,...parts]=key.split('|');
         need(own(CLS,cls)&&own(RACE,race)&&name(parts.join('|'))&&obj(kit)&&int(kit.lv,1,LV_CAP)&&list(kit.log,16),'固定队装备资料异常');
-        equipment(kit.eq,cls,LV_CAP);kitHistory(kit);
+        equipment(kit.eq,cls,LV_CAP);kitHistory(kit,cls);
       }
     }
     if(ch.khLoot!==undefined){
@@ -395,7 +420,7 @@ function khSerialize(save){
     if(!kit||!Array.isArray(kit.log))return kit;
     const {seen,past,...data}=kit,log=kit.log.slice(0,6);
     // 仅保存已让出的物品中无法从实穿和换装记录还原的那部分，避免重进后再次需求。
-    const known=new Set([...Object.values(data.eq||{}),...log.flatMap(r=>[r?.id,r?.old])]);
+    const known=new Set([...Object.values(data.eq||{}),...(data.reserve||[]),...log.flatMap(r=>[r?.id,r?.old])]);
     const older=(seen||past||[]).filter(id=>!known.has(id));
     return {...data,log,...(older.length?{past:older}:{})};
   };
@@ -435,7 +460,7 @@ function khRepair(save){
   }
   function kit(v,path){
     if(!map(v))return;
-    gear(v.eq,path+'.eq');filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
+    gear(v.eq,path+'.eq');filter(v,'reserve',path);filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
     if(Array.isArray(v.log)){
       const prior=[...arr(v.seen),...arr(v.past),...v.log.flatMap(r=>[r?.id,r?.old])];
       v.log=v.log.slice(0,6);

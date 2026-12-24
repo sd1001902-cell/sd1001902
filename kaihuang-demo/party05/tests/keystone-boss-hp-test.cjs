@@ -19,7 +19,8 @@ function run(){
       function verify(e,boss){
         if(lv){
           const d=lv>=15&&boss?extra[dg][1]:1;
-          assert.equal(ksHitK(g,e,g.player,{}),g.ks.dmgK*d,dg+' '+lv+' '+e.mob+' 伤害');
+          const deep=lv>15&&boss&&dg==='liubo'&&['daxie','kun'].includes(e.mob);
+          assert.equal(ksHitK(g,e,g.player,{}),g.ks.dmgK*d*(deep?1-.022*(lv-15):1),dg+' '+lv+' '+e.mob+' 伤害');
           assert.equal(ksHitK(g,e,g.player,{ksAff:1}),1,'词缀不加成');
           assert.equal(ksHitK(g,e,e,{}),1,'对怪物不加成');
         }

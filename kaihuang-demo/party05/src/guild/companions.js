@@ -68,35 +68,49 @@ function khBotProfile(ch,id,n,c,r,level,source,loan=false){
 // 用实穿、最近换装和训练记录判断。旧版的 seen 只在迁移前读取。
 function khKitKnown(p,kit,id){
   const match=v=>v.id===id||v.old===id;
-  return Object.values(kit.eq).includes(id)||kit.seen?.includes(id)||kit.log.some(match)||!!p.train?.gear?.some(match);
+  return Object.values(kit.eq).includes(id)||kit.reserve?.includes(id)||kit.past?.includes(id)||kit.seen?.includes(id)||kit.log.some(match)||!!p.train?.gear?.some(match);
 }
 function khNextKit(p,kit,eq,record){
-  const seen=new Set(kit.seen||[]);
+  const seen=new Set(kit.seen||kit.past||[]);
   for(const row of [...kit.log,...(p.train?.gear||[]),record]){
     if(ITEM[row.id])seen.add(row.id);
     if(ITEM[row.old])seen.add(row.old);
   }
-  return {...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,6)};
+  const reserve=khCrewKeep(p,kit,eq,record.id);
+  if(reserve.includes(record.id))record={...record,stored:true};
+  const next={...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,6)};
+  if(reserve.length)next.reserve=reserve;else delete next.reserve;
+  if(!kit.path&&khGuildIl(kit.eq)<KH_BOT_ORANGE_IL&&khGuildIl(eq)<KH_BOT_ORANGE_IL)return next;
+  const old=khCrewProgress(kit);
+  next.path={...kit.path,core:old.core,common:old.common};
+  return khCrewPromote(next);
 }
 // 与实际战斗采用同一套伙伴属性。兼顾职业、双戒指/饰品、主修、传说与套装。
 function khBotImprovement(profile,it,role,ti){
   if(!profile||!it)return null;
   const {p,kit,lv}=profile;
   ti=khGuildSpecIndex(p,role,{tree:ti});
-  const who={cls:p.c,eq:kit.eq,lv,role,tree:ti,flags:{khBranch:ti+1}};
+  const start=lv>=LV_CAP?khCrewDress(p,kit,role,ti):kit.eq;
+  const who={cls:p.c,eq:start,lv,role,tree:ti,flags:{khBranch:ti+1}};
   if(khKitKnown(p,kit,it.id))return null;
-  const slot=khEquipSlot(who,it),old=kit.eq[slot]||'',prev=ITEM[old];
+  const slot=khEquipSlot(who,it),old=start[slot]||'',prev=ITEM[old];
   if(!khCanSlot(who,it,slot)||prev?.legend)return null;
-  if(prev?.setTier&&!(it.setTier>prev.setTier)&&khSetLoss(who,it))return null;
   const value=itemScore(it,who)-itemScore(prev,who);
-  if(value<=.001)return null;
-  const eq={...kit.eq,[slot]:it.id};
-  const a=khGuildEffect(p,lv,kit.eq,role,ti),b=khGuildEffect(p,lv,eq,role,ti);
-  if(b.score<=a.score+.00001)return null;
-  return {...profile,role,slot,old,eq,a,b,gain:b.score-a.score,value};
+  const suit=!!(it.setTier||prev?.setTier);
+  if(!it.setTier&&value<=.001)return null;
+  const eq=suit?khCrewDress(p,kit,role,ti,it.id):{...start,[slot]:it.id};
+  const a=khGuildEffect(p,lv,start,role,ti),b=khGuildEffect(p,lv,eq,role,ti);
+  const bonus=khCrewBonus(b.counts)-khCrewBonus(a.counts),gain=b.score-a.score+bonus;
+  if(eq[slot]===it.id&&gain>.00001)
+    return {...profile,role,slot,old,eq,a,b,gain,value:Math.max(.001,value+bonus*1200)};
+  // 还未凑套的低面板单件只走贪婪，不和任何人的需求竞争。
+  if(it.setTier&&khCrewKeep(p,kit,start,it.id).includes(it.id))
+    return {...profile,role,slot,old,eq:start,a,b:a,gain:0,value:.001,stored:true};
+  return null;
 }
 function khBotIntent(x,profile,it){
-  if(khBotImprovement(profile,it,x.guildRole,x.khTi))return 'need';
+  const v=khBotImprovement(profile,it,x.guildRole,x.khTi);
+  if(v)return v.stored?'greed':'need';
   if(profile&&khKitKnown(profile.p,profile.kit,it.id))x.khSkip='owned';
   else if(profile&&mayEquip({cls:x.cls,lv:profile.lv},it))x.khSkip='lower';
   return 'pass';
@@ -105,16 +119,19 @@ function khBotIntent(x,profile,it){
 function khRecheckNeeds(ch,q,r){
   if(!r||r.decided||r.wing)return;
   r.rolls.forEach((x,i)=>{
-    if(x.me||x.choice!=='need'||x.khBot===undefined)return;
+    if(x.me||x.choice==='pass'||x.khBot===undefined)return;
     const profile=khBotProfile(ch,x.khBot===-1?undefined:x.khBot,x.n,x.cls,x.race,x.khLv,q.looks?.[i]?.eq);
     if(x.khLocked||x.khYield)x.choice='pass';
-    else x.choice=khBotIntent(x,profile,ITEM[r.id]);
+    else{
+      const choice=khBotIntent(x,profile,ITEM[r.id]);
+      if(choice!=='need')x.choice=choice;
+    }
   });
 }
 function khRollUpgrade(ch,q,r,x){
   if(!x||x.me||x.khLocked||x.choice==='pass')return null;
   if(x.guildId!==undefined)return khGuildUpgrade(ch,r,x);
-  if(!Number.isInteger(x.khBot)||x.choice!=='need')return null;
+  if(!Number.isInteger(x.khBot)||x.choice!=='need'&&!(x.choice==='greed'&&ITEM[r.id]?.setTier))return null;
   const profile=khBotProfile(ch,x.khBot===-1?undefined:x.khBot,x.n,x.cls,x.race,x.khLv,q.looks?.[r.rolls.indexOf(x)]?.eq);
   return khBotImprovement(profile,ITEM[r.id],x.guildRole,x.khTi);
 }

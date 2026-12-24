@@ -16,6 +16,7 @@ function khQueueLoot(boss,last) {
   if (rolls.length) {
     khGuildTag(CH,G.party,rolls);
     khRelOffer(CH,G,rolls);
+    khCrewCredit(CH,G,boss,heroic,socNow(),rolls);
     // 先为本次整箱掉落确定资格，再锁定会员本周的出勤。领取拖到下周也不会占用新一周。
     if(DROP_N[boss]&&CH.guild)for(const v of rolls[0].rolls){
       const p=khGuildPerson(v.guildId,v.n,v.cls);
@@ -235,6 +236,7 @@ function khRollPanel(q,view) {
   return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+khBagCap(CH)+'</span></div></div>';
 }
 function khLootOutcome(r) {
+  if(r.khStored)return esc(r.rolls[r.win].n)+' 存入备用';
   if(r.khBotAward)return esc(r.rolls[r.win].n)+' 已换上';
   if(r.guildAward)return (r.guildAward.gift?'赠予 ':'')+esc(r.guildAward.n)+' 已换上';
   if(r.claim==='hold')return '已暂存 · 背包待领取';

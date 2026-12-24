@@ -2,7 +2,7 @@
    数值按 [一阶, 二阶, 三阶] 排，改数时同步改 gear/orange.js 里的文字。 */
 const KH_PRI={
   spirit:{sec:10,need:[1,1,.6],rise:[.4,.4,.6],hot:4},      // 灵体几秒；要攒自己的几条命；站起来带几成；二阶抚慰多几秒
-  atone:{sec:15,back:[.4,.4,.6],bell:2,safe:.55},      // 标记几秒；回这一击的几成；二阶每次庇护让金钟早几秒；全队高过几成血才改打圣击
+  atone:{sec:15,back:[.4,.4,.6],bell:2,safe:.55,mana:.6},      // 标记几秒；回这一击的几成；二阶每次庇护让金钟早几秒；安全血线和预留法力比例
   lamp:{cap:2,burn:2,back:[20,20,17],step:.02,max:10,left:3},      // 存几次；烧出双灼剩余伤害的几倍；几秒回一次；二阶每跳加多少、最多几层；自动出招要求双灼至少还剩几秒
   calm:{need:5,sec:[15,20,20],res:10}      // 读完几次条得一次静心；留几秒；二阶用掉时回的法力
 };
@@ -102,16 +102,18 @@ khOrDefine('priest1',{
   },
   want(g,u,s,tg,foes,still){
     if(roleOf(u)!=='heal')return;
-    let low=1,bare=null,n=0;
+    let low=1,bare=null,n=0,wounded=0;
     for(const p of g.party)if(p.alive&&dist(u,p)<=HEAL_RANGE){
-      const h=p.hp/p.hpMax;low=Math.min(low,h);
+      const h=p.hp/p.hpMax;low=Math.min(low,h);if(h<.8)wounded++;
       if(khAtoneOn(g,s,p))n+=h<1;
       else if((!(p.shield>0)||p.shK==='p_prayer')&&h<.95&&(!bare||h<bare.hp/bare.hpMax))bare=p
     }
+    // 需要群疗、驱散或省蓝时，让常规治疗先手。不能先铺标记抢走这次公共冷却。
+    if(wounded>=3||low<KH_PRI.atone.safe||u.res<u.resMax*KH_PRI.atone.mana||
+       u.sk.includes('p_purify')&&!(u.cds.p_purify>0)&&g.party.some(p=>p.alive&&hasBuff(p,'dot')))return;
     // 庇护先套给没标记的伤员，让标记铺开。众护的薄盾可以换掉
     if(bare&&khPriCast(g,u,'p_ward',bare))return true;
-    // 没人危险就用圣击奶。要驱散、法力见底时照常规来
-    if(!n||!still||low<KH_PRI.atone.safe||u.res<u.resMax*.2||u.sk.includes('p_purify')&&!(u.cds.p_purify>0)&&g.party.some(p=>p.alive&&hasBuff(p,'dot')))return;
+    if(!n||!still)return;
     return khPriCast(g,u,'p_smite')||undefined
   },
   hud(g,u,s){

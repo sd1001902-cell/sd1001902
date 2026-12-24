@@ -143,7 +143,7 @@ function m7Fire(G, e, a) {
     }
     case 'fog': {       // 大雾：指南车从场边起步，绕着场子走
       if (M.fog) return false; const A = m7Arena(G, e); if (!A) return false; const an = G.rnd() * TAU, rr = A.r * .55;
-      M.fog = { s: e.id, t: a.t, dur: a.t, r: a.r, cx: A.cx, cy: A.cy, rr, an, w: a.spd / rr * (G.rnd() < .5 ? 1 : -1), x: A.cx + dcos(an) * rr, y: A.cy + dsin(an) * rr, acc: 0, a };
+      M.fog = { s: e.id, t: a.t, dur: a.t, r: a.r+(G.heroic&&e.mob==='tq_chiyou'?14:0), cx: A.cx, cy: A.cy, rr, an, w: a.spd / rr * (G.rnd() < .5 ? 1 : -1), x: A.cx + dcos(an) * rr, y: A.cy + dsin(an) * rr, acc: 0, a };
       go('raise', 'm7fog'); ev(G, { k: 'm7fog', u: e.id, n: a.n, t: a.t }); return true;
     }
     case 'ram': {       // 触柱：挑一根还立着的残柱冲过去（先画出路线）；副坦去柱子前面接
@@ -254,10 +254,27 @@ function m7Passive(G, e, dt, inPh) {
   const rp = D.find(a => a.k === 'ramp'); if (rp && inPh(rp)) { e.m7rp = (e.m7rp || 0) + dt; if (e.m7rp >= rp.iv) { e.m7rp -= rp.iv; const k = rp.pct + rp.grow * (e.m7rn = (e.m7rn || 0) + 1) - rp.grow; ev(G, { k: 'm7ramp', u: e.id, pct: Math.round(k * 1000) / 10 }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * k * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } }
 }
 /* —— 别的每拍结算：熔核、炎吐、焚心、弩车、斩将、大雾、触柱、长啸、天倾的洪水 —— */
+// 预瞄与结算用同一扇形。吐息一旦锁定，坦克可以提前去准备下一颗。
+function m7Burns(B,q){
+  const dx=q.x-B.x,dy=q.y-B.y,d=len2(dx,dy);
+  return B.s===q.s && d<=B.r+q.r && (d<1||Math.abs(angDiff(B.a,datan2(dy,dx)))<=B.half+q.r/Math.max(60,d));
+}
+function m7CoreAim(M,B,u){
+  let best=null,value=Infinity;
+  for(const q of M.cores){
+    if(q.s!==B.id||M.breath.some(z=>z.t<q.t&&m7Burns(z,q)))continue;
+    const dx=q.x-B.x,dy=q.y-B.y,d=len2(dx,dy)||1;
+    // 距离足够时只需转向。远处的核才带着首领靠近，避免拉过头后再折返。
+    const along=clamp(d-180,80,220),x=B.x+dx/d*along,y=B.y+dy/d*along;
+    const cost=q.t*1200+len2(x-u.x,y-u.y)+Math.max(0,d-290);
+    if(cost<value){value=cost;best={x,y,r:u.r,q}}
+  }
+  return best;
+}
 function m7Fire2(G, dt) {
   const M = G.m7, dead = id => { const e = G.byId[id]; return !e || !e.alive || e.reset };
   for (let i = M.breath.length - 1; i >= 0; i--) { const B = M.breath[i]; B.t -= dt; if (B.t > 0) continue; M.breath.splice(i, 1);
-    for (let j = M.cores.length - 1; j >= 0; j--) { const q = M.cores[j], dx = q.x - B.x, dy = q.y - B.y, d = len2(dx, dy); if (d <= B.r + q.r && (d < 1 || Math.abs(angDiff(B.a, datan2(dy, dx))) <= B.half + q.r / Math.max(60, d))) { M.cores.splice(j, 1); ev(G, { k: 'm7coreOk', x: q.x, y: q.y }) } } }
+    for (let j = M.cores.length - 1; j >= 0; j--) { const q = M.cores[j]; if (m7Burns(B,q)) { M.cores.splice(j, 1); ev(G, { k: 'm7coreOk', x: q.x, y: q.y }) } } }
   for (let i = M.cores.length - 1; i >= 0; i--) { const q = M.cores[i]; if (dead(q.s)) { M.cores.splice(i, 1); continue } q.t -= dt; if (q.t > 0) continue; M.cores.splice(i, 1); const e = G.byId[q.s]; e.dmgK *= 1 + q.a.enr;
     ev(G, { k: 'm7coreBoom', u: e.id, x: q.x, y: q.y }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * q.a.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
   for (const p of G.party) { const K = p.m7kin; if (!K) continue; const e = G.byId[K.s]; if (!p.alive || !e || !e.alive) { p.m7kin = null; continue } K.t += dt; K.acc += dt;
@@ -380,8 +397,17 @@ function mech7Duty(G, u) {
   const Du = M.duel; if (Du && u.id !== Du.id) { const dx = u.x - Du.x, dy = u.y - Du.y, d = len2(dx, dy) || 1; if (d < Du.r + u.r + 12) { const g = { x: Du.x + dx / d * (Du.r + 55), y: Du.y + dy / d * (Du.r + 55), r: u.r }; clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } }
   /* 弩车：派到我了就去站着 */
   for (const b of M.balls) if (b.by === u.id) { dutyHold(u); return moveTo(u, b.x, b.y, 14) ? 2 : 1 }
-  /* 熔核：拉着祝融的坦克站到最快要炸的那个熔核后面，让它冲着熔核喷火 */
-  if (M.cores.length && u === G.tank && !late) { const B = G.byId[M.cores[0].s]; if (B && B.alive && B.target === u.id) { let q = M.cores[0]; for (const c of M.cores) if (c.t < q.t) q = c; const dx = q.x - B.x, dy = q.y - B.y, l = len2(dx, dy) || 1, g = { x: q.x + dx / l * 70, y: q.y + dy / l * 70, r: u.r }; clampB(G, g); dutyHold(u); return moveTo(u, g.x, g.y, 12) ? 2 : 1 } }
+  // 主坦倒下或换坦后由当前仇恨目标接手。
+  if(M.cores.length&&tank&&!late){
+    const B=G.byId[M.cores[0].s];
+    if(B?.alive&&B.target===u.id){
+      const goal=m7CoreAim(M,B,u);
+      if(goal){
+        clampB(G,goal);dutyHold(u);
+        return moveTo(u,goal.x,goal.y,9)?2:1;
+      }
+    }
+  }
   /* 羽缚 / 沉锁：金线两个人往中间靠（抵角的时候别靠到冲的路上）；青线离首领远的那个往外走到够远 */
   const pt = m7Partner(M, u); if (pt && !late) { const [T, oid] = pt, o = G.byId[oid];
     if (o && o.alive) { const d = dist(u, o);

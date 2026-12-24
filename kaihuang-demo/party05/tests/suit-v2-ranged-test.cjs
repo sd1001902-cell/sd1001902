@@ -108,7 +108,7 @@ function run(){
     act('h_quick');check.equal(s.venom,1);repeat(2,()=>act('h_aim'));
     check.equal(s.field.n,5);check.equal(got(6),0);
     const opt={khV2Base:true,khFrom:'h_quick',khSkill:'h_quick',phys:true,khThunder:false};
-    const full=k*6*2.25*170*u.pow*(1+skb(u,'h_quick','dmg'))*(1-t.armor)*heroMul(g,u,t,opt);
+    const full=k*6*1.45*170*u.pow*(1+skb(u,'h_quick','dmg'))*(1-t.armor)*heroMul(g,u,t,opt);
     act('h_aim');check.ok(!s.field);
     check.equal(got(6),Math.round(full)+Math.round(full*.5));
     act('h_bomb',trap);check.ok(!s.field);act('h_bomb',trap);check.equal(s.field.n,2);
@@ -130,7 +130,7 @@ function run(){
     const {u,s,g,t,act,got,mul,up}=stage('mage0',3,6,auto);
     close(mul('m_pyro'),up(.18));close(mul('m_bolt'),up(.18));
     check.equal(khV2Cost(g,u,'m_pyro',40),34);check.equal(khV2Cost(g,u,'m_bolt',40),34);
-    u.crit=1;g.rnd=()=>.65;act('m_bolt');check.equal(u.khPyroIcd,6);
+    u.crit=1;g.rnd=()=>.65;act('m_bolt');check.equal(u.khPyroIcd,7);
     repeat(4,i=>{
       const a=khReady(g,'m_pyro');check.equal(a?.data.chain,i+1);khProcTake(g,u,a);
       act('m_pyro',a);check.equal(s.pyros,(i+1)%3);check.equal(got(6)>0,i>=2);
@@ -158,6 +158,14 @@ function run(){
     u.res=u.resMax;check.equal(castSk(g,u,'m_bolt'),'ok');check.equal(s.instant,2);check.ok(!u.cast);
   }
   const charge=u=>{u.stk={id:'charge',n:t2charge(u),t:8};u.t2s.dis=1};
+  // 混穿四件保留放电节奏，第三响不应拿到六件伤害。
+  for(const bot of [false,true]){
+    const {s,u,act,got}=stage('mage2',[3,3,3,3,2,2],6,false,bot);
+    charge(u);act('m_chain');check.equal(u.stk.n,Math.ceil(t2charge(u)/2));
+    charge(u);act('m_chain');check.equal(s.fill,1);
+    act('m_bolt');check.equal(u.stk.n,t2charge(u));
+    act('m_chain');check.equal(s.drum,0);check.equal(got(6),0)
+  }
   {
     const {s,u,g,t,act,mul,got,up}=stage('mage2',1);
     close(mul('m_chain',{khThunder:false}),up(.12));close(mul('m_bolt',{khV2Shot:{rebound:true}}),up(.25));check.equal(khV2Cost(g,u,'m_bolt',40),34);
@@ -168,7 +176,7 @@ function run(){
   {
     const {s,u,t,g,act,mul,got,spawn,up}=stage('mage2',2);
     close(mul('m_chain',{khThunder:true}),up(.18));close(mul('m_chain',{khThunder:false}),1);
-    close(mul('m_discharge'),up(.18));close(mul('m_bolt',{khV2Shot:{spike:true}}),up(.3));
+    close(mul('m_discharge'),up(.18));close(mul('m_bolt',{khV2Shot:{spike:true}}),up(.7));
     spawn(170);repeat(3,()=>act('m_chain'));check.equal(s.nails,3);
     charge(u);act('m_chain');check.equal(s.nails,0);check.equal(s.spike,1);check.ok(got(6)>0);
     const [p]=act('m_bolt');check.ok(p.khV2Shot.spike);

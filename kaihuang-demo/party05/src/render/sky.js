@@ -61,11 +61,19 @@ function drawMech7(c, G, t) {
     c.strokeStyle = M7C.ink; c.lineWidth = 2; c.strokeRect(X - w, Y - h, w * 2, h); c.fillStyle = '#9a7454'; c.beginPath(); c.moveTo(X - w, Y - h); c.lineTo(X - w * .3, Y - h - 14 * Z); c.lineTo(X + w * .2, Y - h - 6 * Z); c.lineTo(X + w, Y - h - 18 * Z); c.lineTo(X + w, Y - h); c.closePath(); c.fill(); c.stroke();
     const R = M.ram; if (R && !R.go && R.p === i) { const e = G.byId[R.s]; if (e) { const dx = e.x - q.x, dy = e.y - q.y, l = Math.hypot(dx, dy) || 1; ringAt(c, q.x + dx / l * 50, q.y + dy / l * 50, 40, 'rgba(' + M7C.gold + ',.15)', 'rgba(' + M7C.gold + ',' + (.6 + .3 * pu) + ')', 2.6); const [TX, TY] = W2S(q.x, q.y); txt(c, '触柱 ' + Math.ceil(R.warn) + ' · 坦克挡在柱前', TX, TY + 22, '700 13px ' + FONT, '#ffe9a8', 'center', 3) } } }
   /* —— 熔核：地上一颗发红的熔岩核，外面一圈倒计时；快炸了闪 —— */
+  const pyreBoss=M.cores.length&&G.byId[M.cores[0].s];
+  const aim=pyreBoss&&pyreBoss.target===G.player.id&&m7CoreAim(M,pyreBoss,G.player);
+  if(aim){
+    ringAt(c,aim.x,aim.y,23,'rgba(90,245,210,.15)','rgba(153,255,211,.92)',2.5,[7,4],t*14);
+    const [ax,ay]=W2S(aim.x,aim.y);
+    txt(c,'引火位',ax,ay-18,'700 12px '+FONT,'#adffdf','center',3);
+  }
   for (const q of M.cores) { const [X, Y] = W2S(q.x, q.y), k = q.t / q.dur, r = q.r * Z, hot = k < .3; c.fillStyle = 'rgba(255,90,30,' + (.18 + .12 * pu) + ')'; c.beginPath(); c.ellipse(X, Y, r * 1.6, r * 1.6 * KY, 0, 0, TAU); c.fill();
     const g = c.createRadialGradient(X, Y - 8 * Z, 2, X, Y - 8 * Z, r); g.addColorStop(0, '#fff0a0'); g.addColorStop(.4, '#ff9a30'); g.addColorStop(1, '#7a1a08'); c.fillStyle = g; c.strokeStyle = M7C.ink; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y - 8 * Z, r * .8, r * .7, 0, 0, TAU); c.fill(); c.stroke();
     c.strokeStyle = 'rgba(40,10,4,.8)'; c.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const a = i * 1.7 + q.x; c.beginPath(); c.moveTo(X + Math.cos(a) * r * .2, Y - 8 * Z + Math.sin(a) * r * .2); c.lineTo(X + Math.cos(a) * r * .7, Y - 8 * Z + Math.sin(a) * r * .6); c.stroke() }
     c.strokeStyle = hot ? 'rgba(255,70,40,' + (.6 + .4 * pu) + ')' : 'rgba(255,190,90,.9)'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y, r * 1.6, r * 1.6 * KY, 0, -PI / 2, -PI / 2 + TAU * k); c.stroke(); LIGHTS.push({ x: X, y: Y - 8 * Z, r: r * 3, c: 'fire', a: .4 + .2 * pu });
-    txt(c, '熔核 ' + Math.ceil(q.t) + ' · 引它的火来烧', X, Y + r * KY * 1.6 + 16, '700 12px ' + FONT, hot ? '#ff8a70' : '#ffd0a0', 'center', 3) }
+    const hit=M.breath.some(z=>z.t<q.t&&m7Burns(z,q));
+    txt(c, hit?'炎吐已覆盖':'熔核 ' + Math.ceil(q.t) + (aim?.q===q?' · 先烧这颗':''), X, Y + r * KY * 1.6 + 16, '700 12px ' + FONT, hit?'#adffdf':hot?'#ff8a70':'#ffd0a0', 'center', 3) }
   /* —— 弩车：场边两架木弩车；铁甲在的时候亮金圈、显示装填多少 —— */
   for (const b of M.balls) { const [X, Y] = W2S(b.x, b.y), e = G.byId[b.s], on = e && e.alive && e.m7arm, s2 = Z;
     c.save(); c.translate(X, Y - 10 * s2); c.strokeStyle = M7C.ink; c.lineWidth = 2; c.fillStyle = '#6a4a2a'; c.fillRect(-26 * s2, -6 * s2, 52 * s2, 12 * s2); c.strokeRect(-26 * s2, -6 * s2, 52 * s2, 12 * s2); c.beginPath(); c.moveTo(-30 * s2, -16 * s2); c.quadraticCurveTo(0, -2 * s2, 30 * s2, -16 * s2); c.strokeStyle = '#3a2a18'; c.lineWidth = 4 * s2; c.stroke(); c.strokeStyle = '#d8c8a0'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-30 * s2, -16 * s2); c.lineTo(0, -4 * s2); c.lineTo(30 * s2, -16 * s2); c.stroke(); c.fillStyle = '#c8c8c0'; c.fillRect(-4 * s2, -24 * s2, 8 * s2, 30 * s2); c.restore();

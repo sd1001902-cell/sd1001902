@@ -5,6 +5,10 @@
      node tests/orange2-sim.cjs dps                 全部，约 2 分钟
      node tests/orange2-sim.cjs dps mage0,priest2   只量几个（职业加第几系，从 0 数）
 
+   同面板套装：node tests/orange2-sim.cjs suits mage2,priest2 --n=16
+   可省略主修列表跑全部输出。每档保持六件实装，只变更激活效果，单体 180 秒。T3 使用旧号武器的静态面板，橙武特效封存。
+   “四到六”按总秒伤比计算，“六件占比”只统计六件独立来源，不含连带的额外施法。
+
    二、团本胜率。每一场都是全新的浏览器环境、全新的一队集合石路人，玩家由电脑代打冰法，和改版前的基线同一套名单和种子：
      node tests/orange2-sim.cjs raid nt_rider --n=24              用当前代码里的数值打 24 场，约 1 分半
      node tests/orange2-sim.cjs raid nt_rider --n=24 --from=24    接着打后面 24 场，换一批队伍
@@ -49,12 +53,15 @@ const BEFORE={warrior1:[23251,23198,34447],warrior2:[25093,24662,37602],paladin2
   rogue0:[17323,16969,23260],rogue1:[17689,17770,31964],rogue2:[16181,15812,25656],priest2:[15125,17821,22143],mage0:[20485,21379,29279],mage1:[20722,22848,29637],mage2:[16533,20373,31714]};
 function dpsOne(arg){
   loadGame();mobAI=()=>{};
-  const ch=outfit('T3',arg.cls,arg.ti);ch.name='检查员';ch.lv=40;addChar(ch);CH=ch;
-  const core=khOrangeId(arg.cls,arg.ti);ch.eq[ITEM[core].slot]=core;
-  if(typeof khOrangeComId==='function'){const com=khOrangeComId(arg.cls);ch.eq[ITEM[com].slot]=com}
-  const stats=charStats(ch);
+  const ch=outfit('T'+(arg.tier||3),arg.cls,arg.ti);ch.name='检查员';ch.lv=40;addChar(ch);CH=ch;
+  if(!arg.tier||arg.dual){
+    const core=khOrangeId(arg.cls,arg.ti);ch.eq[ITEM[core].slot]=core;
+    if(typeof khOrangeComId==='function'){const com=khOrangeComId(arg.cls);ch.eq[ITEM[com].slot]=com}
+  }
+  let stats=charStats(ch),six=0;
   function run(secs,n,seed){
     const g=baseG('field',seed,{auto:false});g.khBasic=false;g.calm=0;g.pull=true;g.manual=true;
+    if(arg.tier)g.led=ledNew();
     const p=mkHero(g,stats,0,0,true),es=[];
     for(let i=0;i<n;i++){
       const e=mkMob(g,i?'tq_panzu':'t_fei',40,i?Math.cos(i*2.1)*45:0,i?Math.sin(i*2.1)*45:0,{face:0});
@@ -69,7 +76,30 @@ function dpsOne(arg){
       soloAI(g,p,TICK);if(g.t>1&&!(p.cds[p.sk[SK_SLOTS]]>0))g.input.press.push(SK_SLOTS);
       g.input.mx=p.mx;g.input.my=p.my;tickG(g);g.ev.length=0
     }
+    if(arg.tier){
+      const d=g.led.m[p.id]?.d||{};
+      assert(Math.abs(p.dmg-Object.values(d).reduce((a,b)=>a+b,0))<.001);
+      six+=(d.khsu6||0)/g.t;
+    }
     return p.dmg/g.t
+  }
+  if(arg.tier){
+    const full=stats;
+    assert.equal(full.flags.khSu6,arg.tier);
+    assert(!full.flags.khLegend);
+    assert.equal(full.flags.khOrT||0,arg.dual?1:0);
+    assert.equal(full.flags.khOrComT||0,arg.dual?1:0);
+    const mean=[0,2,4,6].map(n=>{
+      const counts=[0,0,0,0];counts[arg.tier]=n;
+      stats=charStats(ch,true);khApplySets(stats,ch,counts);
+      assert.equal(stats.flags.khSuC?.[arg.tier]||0,n);
+      assert.equal(stats.power,full.power);assert.equal(stats.crit,full.crit);
+      let total=0;
+      for(let i=0;i<arg.n;i++)total+=run(180,1,45119+1911*i);
+      if(n!==6)assert.equal(six,0);
+      return total/arg.n
+    });
+    return {mean,share:six/arg.n/mean[3]}
   }
   const row=[[180,1],[60,1],[120,3]].map(([secs,n])=>{let d=0;for(let i=0;i<4;i++)d+=run(secs,n,45119+1911*i)/4;return Math.round(d)});
   return {n:TREE[arg.cls][arg.ti].n,row:row.join(',')}
@@ -131,6 +161,18 @@ if(pos[0]==='dps'){
     if(!all.includes(k)){console.log(k+' 不是输出主修，可以量的有 '+all.join(' '));continue}
     const r=play(dpsOne,{cls:k.slice(0,-1),ti:+k.slice(-1)}),row=r.row.split(',').map(Number);
     console.log(k.padEnd(9),r.n,row.map((v,i)=>v+'（'+(v>=BEFORE[k][i]?'+':'')+((v/BEFORE[k][i]-1)*100).toFixed(0)+'%）').join('　'))
+  }
+}else if(pos[0]==='suits'){
+  const n=+(opt.n||16),who=pos[1]?pos[1].split(','):Object.keys(BEFORE);
+  if(!Number.isSafeInteger(n)||n<1)throw Error('需要正整数场次');
+  const pct=x=>(x*100).toFixed(1)+'%';
+  console.log('主修 档位 橙装 关闭 二件 四件 六件 整套增幅 四到六 六件占比（每格 '+n+' 场）');
+  for(const k of who){
+    if(!Object.hasOwn(BEFORE,k))throw Error('未知输出主修 '+k);
+    for(const [tier,dual] of [[1,false],[2,false],[3,false],[3,true]]){
+      const {mean,share}=play(dpsOne,{cls:k.slice(0,-1),ti:+k.slice(-1),tier,dual,n});
+      console.log(k,'T'+tier,dual?'双一阶':'无橙',...mean.map(Math.round),pct(mean[3]/mean[0]-1),pct(mean[3]/mean[2]-1),pct(share))
+    }
   }
 }else if(pos[0]==='raid'&&pos[1]){
   const boss=pos[1],dg=boss.startsWith('nt_')?'night':boss.startsWith('tq_')?'tianqing':'youdu',gear=opt.gear||{night:'T3',tianqing:'T2',youdu:'T1'}[dg];

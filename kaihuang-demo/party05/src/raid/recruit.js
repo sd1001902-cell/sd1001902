@@ -200,7 +200,27 @@ const MEET = (() => {
     if(raid)for(const m of O)m.il=khGuildOutfit(m,L).il;
     q.pool=O;
   }
+  // 职责、职业搭配仍优先。把整套收益、当前目标的熟练度与同行历史都算进来。
+  // 一次补位期间只计算一次同一个人的同一个主修，避免查每个空位都重排备装。
+  function readiness(q,m,cache){
+    const key=khCrewKey(m.n,m.c,m.r)+'|'+m.sp;
+    if(cache.has(key))return cache.get(key);
+    const lv=q.D.lv,ks=!!q.ksDraft,k=khGuildOutfit(m,lv,ks);
+    const bonus=khCrewBonus(khSuitCounts({cls:m.c,lv,eq:k.eq}));
+    const a=khCrewProgress(k,lv);
+    let xp=0;
+    if(ks&&CH.keystone){
+      const stone=CH.keystone, aff=ksAffixes(stone.lv);
+      xp=aff.reduce((n,id)=>n+khCrewLevel(career(m).ksm?.[stone.dg+'_'+id]),0)/Math.max(1,aff.length);
+    }else if(q.D.raid&&q.D.stages){
+      const boss=q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss;
+      if(boss)xp=crewRaidXP(m,boss);
+    }
+    const score=clamp(k.il-lv,-6,20)*.069+bonus*4.5+(a.core?.38:0)+.12*a.core+.13*a.common+xp*.065;
+    cache.set(key,score);return score;
+  }
   function fill(q) {
+    const scores=new Map();
     const B=q.B, S=q.S;
     for(let i=0;i<B.length;i++){
       if(B[i])continue;
@@ -211,7 +231,7 @@ const MEET = (() => {
         if(B.some(m=>same(m,p))||!jobs[r].includes(p.c))continue;
         const m={...p};
         if(role(m)!==r)m.sp=TREE[m.c].findIndex(t=>(t.role||'dps')===r);
-        const score=(m.c===target?2:0)+(CREW_ROLE[m.c]===r?1:0)+(khInviteMine(p)?.65:0)+Math.min(1,(career(p).n||0)*.15)+m.x*.55-count(m.c)*1.35+khLifeWeight(khGuildPerson(m.id,m.n,m.c),together,q.D.raid);
+        const score=(m.c===target?2:0)+(CREW_ROLE[m.c]===r?1:0)+(khInviteMine(p)?.65:0)+Math.min(1,(career(p).n||0)*.15)+(m.x??.58)*.93+readiness(q,m,scores)-count(m.c)*1.35+khLifeWeight(khGuildPerson(m.id,m.n,m.c),together,q.D.raid);
         if(score>rank){best=m;rank=score}
       }
       if(best)B[i]=best;
@@ -369,7 +389,7 @@ const MEET = (() => {
   };
   function drawFaces(q) {
     for(const cv of q.el.querySelectorAll('canvas[data-ms-face]')){
-      const m=q.paint[cv.dataset.msFace],key=m.n+'|'+m.c+'|'+cv.width;
+      const m=q.paint[cv.dataset.msFace],key=m.n+'|'+m.c+'|'+cv.width+'|'+Object.values(m.eq||{}).join(':');
       let f=q.faces.get(key);
       if(!f){
         f=document.createElement('canvas');f.width=cv.width;f.height=cv.height;
@@ -404,6 +424,36 @@ const MEET = (() => {
     return '<section class="ms-recruit"><div class="ms-filter">'+filters+cls+'</div><div class="ms-list">'+(rows||'<div class="ms-none">暂无合适人选<br>可换一批再找</div>')+'</div><div class="ms-page">'+
       button('page',-1,'‹','',!q.page,'上一页')+'<span>'+(q.page+1)+' / '+q.pages+'</span>'+button('page',1,'›','',q.page+1===q.pages,'下一页')+button('refresh','','换一批','ms-refresh')+'</div></section>';
   }
+  function journey(q,m,ks=false){
+    const lv=ks?LV_CAP:q.D.lv,kit=khGuildOutfit(m,lv,ks),a=khCrewProgress(kit,lv);
+    const p=khBotProfile(CH,m.id,m.n,m.c,m.r,lv),h=career(m);
+    const profile=p?.kit,gear=khSuitCounts({cls:m.c,lv,eq:kit.eq});
+    const recent=[...(profile?.log||[]),...(p?.p.train?.gear||[]).map(v=>({...v,by:'solo'}))]
+      .filter(v=>ITEM[v.id]).sort((a,b)=>b.t-a.t).slice(0,4);
+    const by={roll:'掷点',gift:'赠予',auto:'出团',ks:'秘境',solo:'训练',pity:'补缺'};
+    const trail=recent.map(v=>'<li><em>'+ (Object.hasOwn(by,v.by)?by[v.by]:'换装')+'</em> '+esc(ITEM[v.id].n)+(v.stored?'（备用）':'')+' <b>'+ITEM[v.id].il+'</b></li>').join('');
+    const counts=KH_CREW_RAIDS.map((dg,i)=>{
+      const normal=khCrewCount(kit.path?.normal>>8*i&255),hero=khCrewCount(kit.path?.heroic>>8*i&255);
+      const week=kit.path?.wk===weekKey(socNow()),gift=week&&!!(kit.path.gifts&1<<i);
+      const n=week?khCrewCount(kit.path.kills>>8*i&255):0;
+      const xp=socBosses(dg).map(id=>crewRaidXP(m,id));
+      return '<tr><th>'+DUNGEON[dg].n+'</th><td>'+normal+'/8</td><td>'+hero+'/8</td><td>'+
+        (xp.reduce((x,y)=>x+y,0)/xp.length).toFixed(1)+'/12</td><td>'+(gift?'已补':n>=4?'待缺件':n+'/4')+'</td></tr>';
+    }).join('');
+    const best=p&&!p.key&&!p.p.khHost&&ksOn()?ksPeep(SAVE.soc,p.p)?.best:0;
+    return '<div class="ms-mask"><div class="ms-story" role="dialog" aria-label="队友成长"><header><b>'+
+      esc(m.n)+' · '+specName(m)+'</b><span>装等 '+kit.il+'　同行 '+(Number.isSafeInteger(h.n)&&h.n>0?h.n:0)+' 场</span>'+
+      button(ks?'kscancel':'modal','','返回','btn')+'</header><div class="ms-ledger"><section>'+
+      '<b>当前配装</b><p>'+esc(khSuitActive(gear)||'散件')+'</p><p>橙装'+(khBotOrangeTag({...m,...kit},lv)||' · 未激活')+'</p>'+
+      '<p>备装 '+(profile?.reserve?.length||0)+' 件　操作 '+Math.round((m.x??.58)*100)+'/100</p>'+
+      '<p>满级五人通关 '+a.runs+' 次　秘境限时最高 '+(a.best?a.best+' 层':'暂无')+(best?'　世界记录 '+best+' 层':'')+'</p>'+
+      '</section><section><b>近期收获</b><ul>'+(trail||'<li>尚无换装记录</li>')+'</ul></section></div>'+
+      '<table><thead><tr><th>团本</th><th>普通</th><th>英雄</th><th>同行熟练均值</th><th>本周补缺</th></tr></thead><tbody>'+counts+
+      '</tbody></table><small>每周每个团本击败 4 位不同首领，可补 1 件已打过部位的普通套装。普通与英雄共用一次机会。</small>'+
+      '<small>满级后，装等 48 且通关 5 次满级五人本或秘境可激活核心橙，装等 50 直接激活。天倾全通且装等 52 升二阶，再胜 4 位英雄首领且装等 56 升三阶。</small>'+
+      '<small>王庭全通且装等 54 激活通用橙。限时 12 层或击败 8 位英雄首领升二阶，限时 15 层并击败 8 位英雄首领升三阶。</small>'+
+      '<small>随队秘境独立掉落机会　超时 40% · 限时 75% · +2 为 85% · +3 必定。连续未提升 '+a.dry+'/3，满后下次有提升时必得。</small></div></div>';
+  }
   function dossier(q) {
     const i=q.slot,m=q.pick||q.B[i];
     if(!m)return '<section class="ms-none">点选一名候选人<br>可更换专精、查看装备</section>';
@@ -425,7 +475,7 @@ const MEET = (() => {
     else if(i<0)action='<span>'+ROLE_N[r]+'位由队长担任，另选专精</span>';
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
     return '<section class="ms-info">'+title+
-      '<div class="ms-record"><span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+khBotOrangeTag(m,q.D?.lv||LV_CAP)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
+      '<div class="ms-record">'+(m.self?'':button('modal','journey','成长','ms-tale'))+'<span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+khBotOrangeTag(m,q.D?.lv||LV_CAP)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
       '<div class="ms-spec">'+specs+'</div><div class="ms-note">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
@@ -437,6 +487,7 @@ const MEET = (() => {
 /* @include raid/keystone-roster.js */
   function overlay(q){
     if(!q.modal)return '';
+    if(q.modal==='journey')return journey(q,q.pick||q.B[q.slot]);
     const dg=q.modal==='dg';
     const list=dg?DG_LIST.filter(id=>!!DUNGEON[id].raid===(q.kind==='raid')).map(id=>{
       const d=DUNGEON[id],why=locked(id,q.heroic);
@@ -612,6 +663,21 @@ const MEET = (() => {
 .ms-mask header{margin-bottom:10px;gap:15px}
 .ms-mask header span{color:#c2af8a;font-size:12px}
 .ms-mask header button{margin-left:auto}
+.ms-frame .ms-tale{flex:none;height:25px;font-size:12px;border:1px solid #8a7046;padding:0 7px;color:#fbd184;background:#392c19;border-radius:3px}
+.ms-frame .ms-story{max-height:96%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;text-align:left}
+.ms-story header{position:sticky;top:-8px;background:#30271e;padding:4px 0;border-bottom:1px solid #785c32}
+.ms-story header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-story header button{flex:none}
+.ms-ledger{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+.ms-ledger section{background:#13121096;padding:8px 10px;border-left:2px solid #927446;min-width:0}
+.ms-ledger b,.ms-story th{font:600 13px var(--serif);color:#e9c991}
+.ms-ledger ul,.ms-ledger p{margin:4px 0 0;padding:0;font:12px/1.4 var(--serif);color:#dfd5c1}
+.ms-ledger li{list-style:none;line-height:1.7}
+.ms-ledger em{color:#94caac;font-style:normal}
+.ms-story table{width:100%;border-collapse:collapse;margin:8px 0;color:#f1e3ca;font:12px var(--num)}
+.ms-story :is(td,th){padding:4px 2px;text-align:center;border-bottom:1px solid #594a36}
+.ms-story small{display:block;font:12px/1.55 var(--serif);color:#c1b49c;margin-top:4px}
+
 .ms-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .ms-grid button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;height:78px}
 .ms-grid b{font-size:14px}

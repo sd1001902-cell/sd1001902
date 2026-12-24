@@ -193,7 +193,7 @@ function botAI(G, u, dt) {
     const md=mechDuty(G,u);
     if (md) {
       ai.goal=null; ai.dz=0;
-      if (md===1 && u.cast) cancelCast(G,u);
+      if (md===1 && u.cast && !khMgDodge(G,u)) cancelCast(G,u);
       if (md===1 && G.yd && ydGuard(G,u)) return;
       const t0=G.byId[u.target];
       botAct(G,u,t0 && t0.alive && t0.team===1 ? t0 : foes[0],foes,md===2,true);
@@ -205,7 +205,7 @@ function botAI(G, u, dt) {
     if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
     if (u.skill !== undefined && ai.dz === 1) { ai.dz = 2; ai.react = skillReact(G,u,dz) }
     ai.react -= dt;
-    if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false, true); return }
+    if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast && !khMgDodge(G,u)) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false, true); return }
   } else ai.dz = 0;
   // 目标：会加血的怪 > 会读条的怪和召出来的小怪 > 别的 > 首领
   let tg = foes[0], bp = -1; for (const f of foes) { const p = f.prio || f.def.prio || (f.kind === 'boss' ? 0 : 1); if (p > bp) { bp = p; tg = f } }

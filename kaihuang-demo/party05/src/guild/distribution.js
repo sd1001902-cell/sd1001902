@@ -4,11 +4,12 @@ function khAutoNeed(u,it){
   const {p,m,lv,role}=u;
   if(!it||lv<(it.minLv||it.lv||1)||!canUse(p.c,it))return null;
   const up=khBotImprovement({p,kit:p.kit,lv},it,role,u.tree);
-  return up?{p,m,lv,role,old:up.old,slot:up.slot,eq:up.eq,gain:up.value}:null;
+  return up?{p,m,lv,role,old:up.old,slot:up.slot,eq:up.eq,gain:up.value,stored:up.stored}:null;
 }
 function khAutoWear(g,u,it,boss,t,why){
   const {p,m,eq,old,slot}=u;
   p.kit=khNextKit(p,p.kit,eq,{id:it.id,slot,old,boss,t,by:'auto'});
+  if(u.stored)return {id:it.id,i:p.i,old:'',why:'无人需求 · 转存备用'};
   m.lootMiss=0;
   if(g.auto.rule==='fair'&&why.startsWith('综合优先'))delete m.khWait;
   const gain=it.legend?6:['show','trade'].includes(khLifeTrait(p))?3:1;
@@ -68,7 +69,7 @@ function khAutoPick(g,candidates,lead,t,R){
     rule==='lead'?'团长指定':'综合优先';
   return {winner,why:why+(extra?' · 加掷 '+winner.tie+' 点':'')};
 }
-function khAutoLoot(W,g,team,boss,t,lead,R){
+function khAutoLoot(W,g,team,boss,t,lead,R,heroic=false){
   const rule=KH_LOOT_RULE[boss],dg=rule&&DUNGEON[rule.place];
   if(!dg||!g?.auto||SAVE.soc!==W||CH?.guild!==g||!team.length||!Number.isFinite(t))return [];
   const seen=new Set();
@@ -78,7 +79,7 @@ function khAutoLoot(W,g,team,boss,t,lead,R){
     seen.add(p.i);
   }
   const slots=team.map(u=>({cls:u.p.c}));
-  const {picks}=khDrawLoot(boss,slots,slots[Math.floor(R()*slots.length)].cls,R);
+  const {picks}=khDrawLoot(boss,slots,slots[Math.floor(R()*slots.length)].cls,R,heroic);
   for(const {p,m,lv} of team){
     khGuildKit(p,lv);
     m.dkp=Math.min(999,(m.dkp||0)+(dg.raid?5:2));
@@ -87,7 +88,8 @@ function khAutoLoot(W,g,team,boss,t,lead,R){
   // 同一箱先看高品质装备，避免一人连续为同一栏位付两次积分。
   picks.sort((a,b)=>b.q-a.q||b.il-a.il);
   for(const it of picks){
-    const candidates=team.map(u=>khAutoNeed(u,it)).filter(u=>u&&!filled.has(u.p.i+'|'+u.slot));
+    let candidates=team.map(u=>khAutoNeed(u,it)).filter(u=>u&&!filled.has(u.p.i+'|'+u.slot));
+    if(candidates.some(u=>!u.stored))candidates=candidates.filter(u=>!u.stored);
     if(!candidates.length){
       rows.push({id:it.id,i:null,old:'',why:'无人可提升'});
       continue;
@@ -99,6 +101,11 @@ function khAutoLoot(W,g,team,boss,t,lead,R){
       g.auto.pending.push({key,id:it.id,boss,t,ids,roles});
       rows.push({id:it.id,i:null,old:'',why:'待会长分配',key});
       khLifeLog(g,'【'+it.n+'】等待会长分配。',ids,t);
+      continue;
+    }
+    if(candidates[0].stored){
+      // 备装不和即穿奖励竞争、不占积分，也不打断连续落选记录。
+      rows.push(khAutoWear(g,candidates[Math.floor(R()*candidates.length)],it,boss,t,''));
       continue;
     }
     const {winner,why}=khAutoPick(g,candidates,lead,t,R);

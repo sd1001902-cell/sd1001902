@@ -137,6 +137,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include raid/recruit.js */
 /* @include ui/loot.js */
 /* @include gear/distribution.js */
+/* @include guild/progression.js */
 /* @include guild/companions.js */
 /* @include guild/equipment.js */
 /* @include guild/advice.js */

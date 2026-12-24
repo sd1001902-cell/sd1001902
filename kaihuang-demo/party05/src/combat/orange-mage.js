@@ -218,6 +218,10 @@ khOrDefine('mage2',{
   }
 });
 /* ---------- 时空行者护腕：瞬步不断读条，落地后一次读条可以边走边放 ---------- */
+function khMgDodge(g,u){
+  return u.kind==='bot'&&u!==g.player&&u.flags?.khOrCom==='mage'&&
+    (u.mx||u.my)&&!hasBuff(u,'root')&&khOrSkate(g,u,u.cast.id);
+}
 {
   const open=(g,s)=>s.left>0&&s.until>g.t;
   // 这一条读条现在能走：归这次瞬步的，或者刚推摇杆那一小会儿
@@ -228,6 +232,8 @@ khOrDefine('mage2',{
       if(s.left&&!s.cast&&!open(g,s))s.left=0;
     },
     start(g,u,s,id,c){if(open(g,s)){s.cast=c;s.used=0}},
+    // 伙伴保留原来的躲避路线。用瞬步触发护腕时不额外位移，也不触发瞬步天赋。
+    release(g,u,s,id){if(id==='m_blink'&&s.guard)return true},
     after(g,u,s,id){
       if(id==='m_blink'){
         s.left=1;s.more=s.tier>2;s.until=g.t+KH_MG.land[s.tier-1];s.cast=u.cast;s.used=0;
@@ -251,6 +257,17 @@ khOrDefine('mage2',{
         return;
       }
       if(s.cast===c){if(push)s.used=1;return true}
+      if(u.kind==='bot'&&u!==g.player){
+        // 正在移动且这一条确实要被打断才交瞬步。冰面能保住的读条不重复付费。
+        if(s.guard||!push||id!==c.id||hasBuff(u,'root')||/^(arena|bg|pvp)$/i.test(g.mode)||
+           c.sk.tg==='enemy'&&!khOrFoe(g.byId[c.tid])||
+           khMgIce(g,u)&&khMgOnIce(g,u,khOrState(u))||u.res<c.cost+khSkillCost(g,u,'m_blink'))return;
+        s.guard=true;
+        try{
+          if(castSk(g,u,'m_blink')==='ok'){s.used=1;return true}
+        }finally{s.guard=false}
+        return;
+      }
       // 手机上要先推摇杆定方向才能瞬步。瞬步好了，刚推的一小会儿先不打断，每条读条只让一次。
       if(push&&s.pushed!==c&&!(u.cds.m_blink>0)&&u.sk.includes('m_blink')){s.pushed=c;s.hold=g.t+KH_MG.grace}
       if(kept(g,u,s))return true;

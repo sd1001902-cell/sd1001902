@@ -68,6 +68,35 @@ function khBasicReady(G, u, id, tid) {
   return !!(sk?.tg === 'enemy' && tg?.alive && tg.team === 1 && tg.combat && !tg.reset && !tg.fly && !(tg.down > 0) && !tg.m7down &&
     dist(u, tg) - tg.r <= khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id));
 }
+// 仅野外和副本的基础自动。同一目标连续四次才加强基础技的主目标直伤。
+// 爆发、手动用技或停手三秒后重新算，不消耗强化、满印或连击点，也不作用于溅射和持续伤害。
+function khBasicBonus(u){
+  const b=u.flags.khBranch;
+  if(!b||!(u.lv>15))return 0;
+  if(u.cls==='rogue')return 2.5;
+  if(u.cls==='paladin'&&b===3)return 2.55;
+  if(u.cls==='warrior'&&b===2)return .85;
+  if(u.cls==='hunter')return b===2 ? .95 : .22;
+  if(u.cls==='priest'&&b===3)return .18;
+  if(u.cls==='mage'&&b!==3)return .08;
+  return 0
+}
+function khBasicFocus(g,u,id,t){
+  const bonus=khBasicBonus(u);
+  if(!bonus||!g.khBasic||!khManualPve(g)||u!==g.player||!t?.combat||
+     id!==CLS[u.cls].sk[0]||khBurstKey(g,u)||roleOf(u)!=='dps'){
+    u.khFocus=null;
+    return 1
+  }
+  const branch=u.flags.khBranch;
+  let s=u.khFocus;
+  if(!s||s.tid!==t.id||s.branch!==branch||g.t-s.last>3)s=u.khFocus={tid:t.id,branch,n:0};
+  s.last=g.t;
+  if(++s.n<4)return 1;
+  if(id==='r_cut'&&!(u.cp>=5)||id==='pl_strike'&&hasBuff(t,'seal')?.n!==3||id==='w_slash'&&u.res<80)return 1;
+  const add=id==='h_aim'&&u.pet?.tid!==t.id ? .22 : bonus;
+  return 1+add*clamp((u.lv-15)/25,0,1)
+}
 // 炎系主修的两招在野外和副本少耗一成法力。技能页也使用这个静态值。
 function khFireCost(u,id,base){
   if(u.cls!=='mage'||u.flags?.khBranch!==1)return base;
@@ -91,13 +120,13 @@ function khSkillCostBare(G,u,id) {
   return khSkillCost0(G,u,id,a);
 }
 function khLightCostK(u) {
-  return u.cls==='paladin' && u.flags.khBranch===2 ? 1+.17*clamp(((u.lv||1)-15)/25,0,1) : 1;
+  return u.cls==='paladin' && u.flags.khBranch===2 ? 1-.10*clamp(((u.lv||1)-15)/25,0,1) : 1;
 }
 function khSkillCost0(G,u,id,a) {
   let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
   if(u===G.player && u.cls==='mage' && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
     base=khFireCost(u,id,base);
-  const k=id==='pl_light' && u===G.player && khProcActor(G,u) ? khLightCostK(u) : 1;
+  const k=id==='pl_light'&&u===G.player&&(G.kind==='field'||G.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(G.mode) ? khLightCostK(u) : 1;
   const cost=k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
   return khV2Cost(G,u,id,cost,a);
 }
@@ -133,6 +162,11 @@ const T2_HEX = { ...SK.p_prayer, n: '咒焰', tg: 'enemy', range: SK.p_smite.ran
 const T2_FIRE_RING = { ...SK.m_ring, n:'炎环', tg:'enemy', range:460 };
 // 自动读条只剩这么几秒就读完了：强化技等它打出去再接，不白白吃掉一发。
 const KH_LET_FINISH=.35;
+// 只在非基础自动的技能成功起手后清掉连击。失败或仅加入预按队列不算出手。
+function khManualCastResult(u,result){
+  if(result==='ok'&&u.khFocus)u.khFocus=null;
+  return result
+}
 function castSk(G, u, id, loud, basic = false) {
   if(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target]))id='w_execute';
   const execute=id==='w_execute';
@@ -144,7 +178,7 @@ function castSk(G, u, id, loud, basic = false) {
   if (!u.sk.includes(execute?'w_rend':id)) return 'unknown';
   if (u.stun > 0 || u.dash) return fail('stun');
   if (!basic && khOrHas(u)) {      /* 橙装（combat/orange.js）：先问它要不要自己处理 */
-    const r = khOrCall(G, u, 'use', id, !!loud); if (typeof r === 'string') return r;
+    const r = khOrCall(G, u, 'use', id, !!loud); if (typeof r === 'string') return khManualCastResult(u,r);
     if (!loud && u.queue?.id !== id && khOrCall(G, u, 'skip', id) === true) return 'cd';
   }
   if(execute||id==='w_tear'){
@@ -155,7 +189,7 @@ function castSk(G, u, id, loud, basic = false) {
   if (u.kind==='bot' && G.r3 && ydMeleeHold(G,u,id)) return 'moving';
   if (u.kind==='bot' && G.ks?.lv>=15 && G.boss?.mob==='tusk' && ksTuskLeap(G,u,id)) return 'moving';
   if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
-  if(sk.burst)return khBurstOpen(G,u,id,fail);
+  if(sk.burst)return khManualCastResult(u,khBurstOpen(G,u,id,fail));
   if(sk.buff)return 'unknown';
   if((id==='pl_blade'||id==='pl_storm')&&(u.cls!=='paladin'||u.flags.khBranch!==3))return fail('unknown');
   const use=!basic && u===G.player && G.khProc ? khReady(G,id) : null;
@@ -211,6 +245,7 @@ function castSk(G, u, id, loud, basic = false) {
   if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));      /* 橙装（combat/orange.js） */
   const ice=khOrHas(u)&&khOrSkate(G,u,id);
   if (ct > 0 && !ice && (u.mx !== 0 || u.my !== 0)) return fail('moving');
+  if(!basic&&u.khFocus)u.khFocus=null;
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
   if (ct > 0) {
@@ -256,21 +291,22 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     id==='m_chain' && u.stk?.id==='charge' ? 1+.08*(u.flags.t_conduct||0) : 1;
   const burstK=id==='p_ward' && bk==='p_sanctuary'?1.5:id==='pl_judge' && bk==='pl_verdict'?1.55:1;
   u.act = 'skill'; u.actT = 0; u.actId = id; const m = talentK * burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' && u===G.player ? khSpecScale(G,u,'ward') : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
+  const focus=u.khBasicAct?khBasicFocus(G,u,id,tg):1;
   if(empowered?.legacy && id==='h_quick')addProj(G,u,tg,'arrow',735,{dmg:170*m*u.pow,phys:1});
-  if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
+  if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered,focus)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
   switch (id) {
-    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1)); if ((u.flags.sunder || bk==='w_break') && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
+    case 'w_slash': dealDmg(G, u, tg, 180 * m * focus * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1)); if ((u.flags.sunder || bk==='w_break') && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
     case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
     case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
     case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, khWarDirect:1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
     case 'w_wall': addBuff(u, 'wall', 6); break;
     case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20 * (u.rageK || 1)); engage(G, tg, u); break;
-    case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
+    case 'pl_strike': dealDmg(G, u, tg, 190 * m * focus, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
     case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); break;
     case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
     case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
     case 'pl_ward': tg.khWardSource=null; tg.t2ward=0; tg.shU=u.id; tg.shK=id; tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
-    case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow, khDot:u.flags.sear?'sear':null, khDps:70*m*u.pow }); break;
+    case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * focus * u.pow, khDot:u.flags.sear?'sear':null, khDps:70*m*u.pow }); break;
     case 'p_mend': {
       const low=tg.hp<tg.hpMax*.5;
       if(healU(G,u,tg,620*m)>0 && low && u===G.player)khProcOffer(G,u);
@@ -282,7 +318,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
     case 'p_ward': tg.khWardSource=null; tg.t2ward=u.flags.khForm==='priest1'&&khLegendReady(G,u)?u.id:0; tg.shU=u.id; tg.shK=id; tg.shield = 700 * m * u.pow * khSuWardMul(G,u,id); tg.shieldT = 12; tg.wardBy = 0; if (u.flags.wardmend) healU(G, u, tg, tg.hpMax * .08, 1); break;
     case 'p_prayer': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 380 * m); break;
-    case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 560 * m * u.pow, khFrom:id, hs: u.flags.hotstreak ? 1 : 0 }); break;
+    case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 560 * m * focus * u.pow, khFrom:id, hs: u.flags.hotstreak ? 1 : 0 }); break;
     case 'm_counter': tryIntr(G, u, tg); engage(G, tg, u); break;
     case 'm_ice': addProj(G, u, tg, 'ice', 780, { dmg: 190 * m * u.pow, slow: 3, khFrom:empowered?.data?.shatter?'m_shatter':id, khBurst:!!empowered?.data?.burst }); break;
     case 'm_ring': for (const e of foes(150)) { dealDmg(G, u, e, 180 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 3) } break;
@@ -292,12 +328,12 @@ function khBodySkill(G, u, id, tg, empowered=false) {
       const ox = u.x, oy = u.y; u.x += dx * L; u.y += dy * L; clampB(G, u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy, roll: id === 'h_roll' ? 1 : 0 });
     } break;
     case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1250 * m * u.pow }); engage(G, tg, u); break;
-    case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1, khFrom:id }); u.steady = 0; u.act = 'shoot'; break;
+    case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * focus * u.pow, phys: 1, big: 1, khFrom:id }); u.steady = 0; u.act = 'shoot'; break;
     case 'h_quick': addProj(G, u, tg, 'arrow', 950, { dmg: 170 * m * u.pow, phys: 1, khDot:u.flags.venomshot?'poison':null, khDps:80*m*u.pow }); if (u.flags.steady) u.steady = 1; u.act = 'shoot'; break;
     case 'h_trap': G.traps.push({ id: G.nid++, x: u.x, y: u.y, r: 46, t: 20, by: u.id, root: 4 + skb(u, id, 'dur'), dmg: 100 * u.pow, boom: u.flags.boomtrap ? 300 * u.pow : 0 }); break;
     case 'h_conc': dealDmg(G, u, tg, 80 * m, { phys: 1 }); tryIntr(G, u, tg); if (tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', 3); u.act = 'shoot'; break;
     case 'h_rain': G.fz.push({ id: G.nid++, k: 'rain', x: tg.x, y: tg.y, r: 110, t: 3, acc: 0, dmg: 130 * m, thr: 1, by: u.id }); engage(G, tg, u); u.act = 'shoot'; break;
-    case 'r_cut': dealDmg(G, u, tg, 98 * m, { phys: 1, melee: 1, khFrom:id }); khComboAdd(G, u, 1); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1, khPoison:1 }) } break;
+    case 'r_cut': dealDmg(G, u, tg, 98 * m * focus, { phys: 1, melee: 1, khFrom:id }); khComboAdd(G, u, 1); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1, khPoison:1 }) } break;
     case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); khComboAdd(G, u, 1); u.act = 'atk'; break;
     case 'r_kick': dealDmg(G, u, tg, 50 * m, { phys: 1, melee: 1 }); tryIntr(G, u, tg); u.act = 'atk'; break;
     case 'r_step': { if (u.flags.shcrit || u.flags.t_shadowcrit) addBuff(u, 'shcrit', 4); const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;

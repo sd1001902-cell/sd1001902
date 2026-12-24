@@ -246,6 +246,53 @@ function run(){
   }
   botPos=()=>true;
   const mate=(g,ti,x)=>{const r=botTalOf('mage',40,ti,'seal','human'),u=mkHero(g,{...botClone(r),name:'友'+ti,cls:'mage',lv:40,race:'human',fac:'seal',pow:lvK(40),hpMax:9000,armor:.1,crit:.2+r.crit,sk:r.sk.slice()},x,30,false);u.flags={...u.flags,khOrange:'mage'+ti,khOrT:1};u.target=g.boss.id;return u};
+  // 队友躲圈时，护腕借用瞬步的冷却保住读条。仍按原方向走，不能闪进别的区域。
+  function dodge(ti,tier){
+    const {g}=stage(ti),u=mate(g,ti,-240);
+    if(tier)Object.assign(u.flags,{khOrCom:'mage',khOrComT:tier});
+    u.res=500;u.resRegen=0;
+    check.equal(castSk(g,u,'m_bolt'),'ok');
+    const cast=u.cast,x=u.x;
+    addZone(g,{kind:'circle',s:g.boss.id,x:x+20,y:u.y,r:50,t:2,dmg:1});
+    u.ai.dz=2;u.ai.react=0;
+    return {g,u,cast,x};
+  }
+  for(const ti of [0,1,2]){
+    const {g,u,cast,x}=dodge(ti,ti+1);
+    botAI(g,u,TICK);
+    check.equal(u.cast,cast,'躲圈不中断');
+    check.ok(u.mx<0&&u.x===x,'沿原路线躲圈');
+    near(u.cds.m_blink,khOrCd(g,u,'m_blink'),'使用瞬步实际冷却');
+    unitUpdate(g,u,TICK);check.ok(u.x<x&&x-u.x<20,'没有额外位移');
+    check.equal(g.ev.filter(v=>v.kind==='haste').length,1);
+    u.mx=0;while(u.cast)unitUpdate(g,u,TICK);
+    near(u.res,500-cast.cost+(ti?KH_MG.back:0),'只在读完后回蓝');
+    check.equal(C(u).left,ti===2?1:0,'三阶才保留第二次');
+  }
+  for(const why of ['none','cd','bar','mana','arena','bg']){
+    const {g,u,x}=dodge(2,why==='none'?0:2);
+    if(why==='cd')u.cds.m_blink=2;
+    if(why==='bar')u.sk=u.sk.filter(id=>id!=='m_blink');
+    if(why==='mana')u.res=0;
+    if(why==='arena'||why==='bg')g.kind=why;
+    botAI(g,u,TICK);
+    check.ok(!u.cast&&u.mx<0&&u.x===x,'未生效照常取消读条并躲圈 '+why);
+    check.equal(u.cds.m_blink||0,why==='cd'?2:0);
+  }
+  {
+    const {g,u}=dodge(1,3);
+    u.flags.khOrT=2;S(u).list.push({x:u.x,y:u.y,dx:1,dy:0,until:g.t+5});
+    botAI(g,u,TICK);check.ok(u.cast&&!(u.cds.m_blink>0),'冰面已经能走，不交瞬步');
+  }
+  {
+    const {g,u,cast}=dodge(2,3);
+    g.kind='dungeon';unitUpdate(g,u,TICK);
+    check.ok(u.cast===cast&&!(u.cds.m_blink>0),'站着读条不交瞬步');
+    u.mx=-1;u.stun=1;
+    check.ok(!khOrSkate(g,u)&&!(u.cds.m_blink>0),'昏迷期间不能交瞬步');
+    u.stun=0;unitUpdate(g,u,TICK);
+    check.ok(u.cast===cast&&u.cds.m_blink>0,'副本内主动走位同样保留读条');
+  }
   {
     // 两个炎系同场：各攒各的
     const {g,p,e}=stage(0,1,0,{luck:1}),u=mate(g,0,-240);S(u).n=KH_MG.need[0]-1;S(p).n=3;u.res=1000;

@@ -141,6 +141,45 @@ function trial(){
   // 四位旅人从借装起步，40 把真实入场和结算（不模拟耗时战斗）。含坐车与重读。
   const members=[null,['青藤','priest'],['小卯','mage'],['黄钟','hunter'],['点墨','rogue']];
   CH.meetStone={pickKS:0,ks_0:members.map(row=>row&&{...crewPerson(...row),sp:botTree(row[1],row[0])})};
+  // 借装只在秘境有效。无掉落仍记录跟队、限时与保底，个人初装和旧套装都不能被临时装备覆盖。
+  {
+    const previous=CH.khCrewGear;CH.khCrewGear={};
+    const run=G=newDungeon(charStats(CH),'ruins',10,{ks:{lv:8}});
+    check.ok(meetApply(run));
+    const team=run.party.slice(1),personal=u=>khBotProfile(CH,u.soc,u.name,u.cls,u.race,40);
+    const initial=team.map(u=>personal(u).kit.eq);
+    for(const [i,u] of team.entries()){
+      check.ok(u.ksLoan&&u.soc===undefined);
+      check.ok(u.il>=46&&khGuildIl(initial[i])<46)
+    }
+    for(let n=1;n<=3;n++){
+      check.equal(ksCrewDrops(CH,run,8,true,()=>.99).length,0);
+      for(const [i,u] of team.entries()){
+        const {kit}=personal(u);
+        check.deepEqual(kit.eq,initial[i]);check.equal(kit.log.length,0);
+        check.equal(kit.path.runs,n);check.equal(kit.path.dry,n);check.equal(kit.path.best,8);
+        check.deepEqual(khGuildOutfit(CH.meetStone.ks_0[i+1],40).eq,initial[i])
+      }
+    }
+    const awards=ksCrewDrops(CH,run,8,true,()=>.99);check.ok(awards.length>0);
+    for(const x of awards){
+      const i=team.findIndex(u=>u.name===x.name),{kit}=personal(team[i]);
+      check.ok(x.pity);check.equal(kit.path.dry,0);check.equal(kit.log.length,1);
+      check.equal(kit.log[0].old,initial[i][x.slot]);
+      check.deepEqual(kit.eq,{...initial[i],[x.slot]:x.id})
+    }
+    // 旧装备平均已过 46，但仍有低装等的格子。第一格新饰品与第二格借装同名，另一格应补不同款。
+    const mage=team[1],{key}=personal(mage),borrow=heroEq(mage);
+    const old={...borrow,hands:'set1_mage_hands',chest:'set1_mage_chest',
+      weapon:borrow.weapon.replace(/_ks46$/,'_ks59'),trinket:borrow.trinket2.replace(/_ks46$/,'_ks48'),trinket2:initial[1].trinket2};
+    check.ok(khGuildIl(old)>46);CH.khCrewGear[key]={lv:40,eq:{...old},log:[]};
+    const temp=khBotProfile(CH,undefined,mage.name,mage.cls,mage.race,40,null,true).kit.eq;
+    check.deepEqual(temp,{...old,trinket2:borrow.trinket});
+    check.equal(ksCrewDrops(CH,{ks:run.ks,party:[mage]},8,true,()=>.99).length,0);
+    check.deepEqual(personal(mage).kit.eq,old);
+    if(previous)CH.khCrewGear=previous;else delete CH.khCrewGear;
+    G=null;
+  }
   const rolls=mkRng(921),beforeSize=khSerialize(SAVE).length;
   let gear,grants=0;const progression=[];
   for(let i=0;i<40;i++){
@@ -168,6 +207,9 @@ function trial(){
       const kit=khBotProfile(CH,u.soc,u.name,u.cls,u.race,40,null,true).kit;
       const il=khGuildIl(kit.eq);
       check.ok(il>=after[j]&&kit.log.length<=6);
+      const p=CH.meetStone.ks_0[j+1],role=roleOf(u);
+      const score=eq=>khGuildEffect(p,40,eq,role,p.sp).score;
+      check.ok(score(kit.eq)+1e-8>=score(heroEq(u)),'借装后职责评分倒退 '+u.name+' 第 '+(i+1)+' 趟');
       return il;
     });
     check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));

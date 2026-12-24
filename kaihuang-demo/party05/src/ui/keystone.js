@@ -227,7 +227,7 @@ function ksShowResult() {
   if(out.orTrial)html+='<div class="note gold">'+esc(out.orTrial)+'</div>';
   if (out.shard) html += '<div class="note ok">额外得到一块晨星碎片。</div>';
   if(out.crew?.length){
-    const found=out.crew.slice(0,2).map(x=>esc(x.name)+' '+SLOT_N[x.slot]+' '+x.old+' → '+x.il);
+    const found=out.crew.slice(0,2).map(x=>esc(x.name)+(x.pity?' · 保底 ':' ')+SLOT_N[x.slot]+' '+x.old+' → '+x.il);
     html+='<div class="note ok">队友收获　'+found.join('　')+(out.crew.length>2?'　等 '+out.crew.length+' 人':'')+'</div>';
   }
   html+=ksReportView(G,false);

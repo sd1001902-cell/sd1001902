@@ -223,7 +223,7 @@ function khRetBlade(g,u,t,m){
   ev(g,{k:'t2',e:'sunblade',u:u.id,x:u.x,y:u.y,dx:cx,dy:cy,tx:t.x,ty:t.y,hammer,refresh});
 }
 /* ---------- 放技能：改了用法的、招牌的。返回 true = 这里放完了 ---------- */
-function tal2Do(G, u, id, tg, m, empowered=false) {
+function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
   const f = u.flags, S = u.t2s || t2state(u); u.t2sk = id;
   if (id === 'm_blink') { S.bx = u.x; S.by = u.y }
   if (!u.khBasicAct && f.t_windshadow && tg && t2ok(u, tg) && SK[id].range === 'melee' && hasBuff(u, 'flurry') && !behind(u, tg) && !khKnifeFar(u)) t2behind(G, u, tg);      // 风影的绕背位移只跟随手动出招
@@ -232,7 +232,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     case 'w_slash': {
       if (!(f.t_sunder5 || f.t_shatter || f.t_furywave)) return false;
       const cap = t2cap(u), b0 = hasBuff(tg, 'sunder', u.id), n0 = b0 ? b0.n : 0;
-      dealDmg(G, u, tg, 180 * m * (f.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1));
+      dealDmg(G, u, tg, 180 * m * focus * (f.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1));
       if (f.sunder && tg.alive) {
         if (f.t_shatter && n0 >= cap) { b0.n = Math.floor(n0 / 2); dealDmg(G, u, tg, T2K.shatter * n0 * m, { khShatter:1, phys: 1, melee: 1, thr: 2 }); stunMob(tg, 1.5); if (f.t_warpath) addBuff(u, 't_war', 8); ev(G, { k: 't2', e: 'shatter', u: u.id, t: tg.id, n: n0 }) }
         else { khFrontSunder(G, u, tg, 1, cap) }
@@ -338,9 +338,9 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
       const st = u.steady, k = 1 + (st && f.t_steadydmg ? .12 * f.t_steadydmg : 0); S.aimN = (S.aimN || 0) + 1;
       if (f.t_hundred && S.aimN % 3 === 0) {      // 穿杨：打穿一条线，必定暴击
         const a = datan2(tg.y - u.y, tg.x - u.x), cs = dcos(a), sn = dsin(a);
-        for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if (e === tg || (al > 0 && al < 600 && pe < 26 + e.r)) dealDmg(G, u, e, 360 * m * k, { phys: 1, crit: 1, khFrom:e===tg?id:null }) }
+        for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if (e === tg || (al > 0 && al < 600 && pe < 26 + e.r)) dealDmg(G, u, e, 360 * m * k * (e===tg?focus:1), { phys: 1, crit: 1, khFrom:e===tg?id:null }) }
         ev(G, { k: 'pierce', u: u.id, a }); ev(G, { k: 't2', e: 'hundred', u: u.id, a });
-      } else addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * k * u.pow, phys: 1, big: 1, khFrom:id });
+      } else addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * k * focus * u.pow, phys: 1, big: 1, khFrom:id });
       if (st && f.t_chainstring) { u.cds.h_quick = 0; gainRes(u, 10) }
       u.steady = 0; S.rollshot = 0; u.act = 'shoot'; return true;
     }
@@ -365,7 +365,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     case 'r_cut': {
       if (!(f.t_backcut || f.t_windblade)) return false;
       const hit = f.t_windblade ? t2cone(G, u, datan2(tg.y - u.y, tg.x - u.x), u.r + MELEE_R + 30, 1) : [tg]; if (hit.indexOf(tg) < 0) hit.push(tg);
-      const bk = behind(u, tg); for (const e of hit) dealDmg(G, u, e, 98 * m, { phys: 1, melee: 1, khFrom:e===tg?id:null });
+      const bk = behind(u, tg); for (const e of hit) dealDmg(G, u, e, 98 * m * (e===tg?focus:1), { phys: 1, melee: 1, khFrom:e===tg?id:null });
       khComboAdd(G, u, 1 + (f.t_backcut && bk ? 1 : 0)); u.act = 'atk';
       if (f.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1, khPoison:1 }) }
       if (hit.length > 1) ev(G, { k: 't2', e: 'sweep', u: u.id, a: datan2(tg.y - u.y, tg.x - u.x), r: u.r + MELEE_R + 30 }); return true;
@@ -395,7 +395,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     case 'p_smite': {
       if (!f.t_twinsear) return false;
       const s = hasBuff(tg, 'sear', u.id), d = hasBuff(tg, 'drain', u.id), both = !!(s && d);
-      addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow * (both ? 1 + T2K.twinsear : 1), big: both ? 1 : 0, khDot:f.sear?'sear':null, khDps:70*m*u.pow }); return true;
+      addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * focus * u.pow * (both ? 1 + T2K.twinsear : 1), big: both ? 1 : 0, khDot:f.sear?'sear':null, khDps:70*m*u.pow }); return true;
     }
     case 'p_prayer': {
       if (f.t_hexflame) {
@@ -446,9 +446,9 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     /* —— 法师 —— */
     case 'm_bolt': {
-      if (f.t_frostbolt) { addProj(G, u, tg, 'ice', 760, { dmg: 560 * m * u.pow * T2K.frostbolt * (1 + .04 * (f.t_frostrune || 0)), slow: 3, big: 1, khFrom:'m_frostbolt' }); S.hsNow = 0; return true }
+      if (f.t_frostbolt) { addProj(G, u, tg, 'ice', 760, { dmg: 560 * m * focus * u.pow * T2K.frostbolt * (1 + .04 * (f.t_frostrune || 0)), slow: 3, big: 1, khFrom:'m_frostbolt' }); S.hsNow = 0; return true }
       if (!S.hsNow) return false;
-      addProj(G, u, tg, 'fire', 620, { dmg: 560 * m * u.pow, khFrom:id, hs: f.hotstreak ? 1 : 0, t2hs: 1 }); S.hsNow = 0; return true;
+      addProj(G, u, tg, 'fire', 620, { dmg: 560 * m * focus * u.pow, khFrom:id, hs: f.hotstreak ? 1 : 0, t2hs: 1 }); S.hsNow = 0; return true;
     }
     case 'm_pyro': {
       if (!S.hsNow && !(empowered && f.t_chase)) return false;
@@ -692,7 +692,7 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
         if (G.party.length === 1 && u.hp < u.hpMax * .5) { u.ftarget = u.id; if (!hasBuff(u, 'hot') && go('p_hot')) return true; if (still && u.hp < u.hpMax * .35 && go('p_mend')) return true }      // 一个人练级：自己顶一顶
         if (ready('p_soulburn')) { const s = hasBuff(tg, 'sear', u.id), d = hasBuff(tg, 'drain', u.id); if (s && d && d.t < 3.5 && go('p_soulburn')) return true }
         if (has('p_drain') && !hasBuff(tg, 'drain', u.id) && tg.hp > 600 * tg.pow && go('p_drain')) return true;
-        if (f.t_hexflame && still && ready('p_prayer') && go('p_prayer')) return true;
+        if (f.t_hexflame && still && ready('p_prayer') && khHexPack(G,u,tg,foes) && go('p_prayer')) return true;
         if (G.party.length > 1 && hurt(.35) >= 1) { let low = null, lv = 2; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && !hasBuff(low, 'hot')) { u.ftarget = low.id; if (go('p_hot')) return true } }
         if (still || S.fast) go('p_smite');
         return true;

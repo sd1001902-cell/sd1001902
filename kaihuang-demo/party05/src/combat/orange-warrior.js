@@ -6,7 +6,7 @@ const KH_OR_WAR={
   bash:{cut:[3,3,4],wall:[0,0,1],stack:[0,3,3],dmg:.2,rage:4},      // 玄武背甲：盾击缩短铁壁几秒、铁壁多几秒、重斩叠几层、每层盾击增伤和回怒
   axe:{need:[14,14,12],keep:8,cleave:[0,8,8],mate:.6},              // 刑天战纹：几下亮一次猝死、亮几秒、断岳回怒、电脑队友打出的那一记按几成算
   blood:{crit:6,mul:[2.4,2.4,2.8],side:.3,reach:190,half:1.05,rage:[0,40,40]},  // 蚩尤血环：血刃暴击回怒、强化血刃倍数、旁边的人受几成、扇形长和半角、开狂暴回怒
-  heart:{rage:10,heal:.01,low:.35,more:[1,2,2],shield:[0,0,.08],keep:10}        // 战神之心：每几点怒气、回几成生命、低血线、低血倍数、护盾上限、护盾几秒
+  heart:{rage:10,revenge:10,heal:.01,low:.35,more:[1,2,2],shield:[0,0,.08],keep:10}        // 战神之心：每几点怒气、复仇折算、回几成生命、低血线、低血倍数、护盾上限、护盾几秒
 };
 const khOrWarN=(s,v)=>v[s.tier-1];
 function khOrWarMark(s,id,tg){s.now=id;s.aim=tg?.id||0;s.done=false}
@@ -139,20 +139,30 @@ khOrDefine('warrior2',{
   }
 });
 
-/* 战神之心：按实付的怒气回血，零头留到下次。三阶在满血时把多出来的存成护盾。 */
+/* 战神之心：普通技能按实付怒气回血，零头留到下次。三阶在满血时把多出来的存成护盾。 */
+function khHeartHeal(g,u,s,cost){
+  const K=KH_OR_WAR.heart;
+  s.sum+=cost;
+  const n=Math.floor(s.sum/K.rage+1e-7);
+  if(n<1)return;
+  s.sum=Math.max(0,s.sum-n*K.rage);
+  const amt=u.hpMax*K.heal*n*(u.hp<u.hpMax*K.low?khOrWarN(s,K.more):1);
+  const v=u.hp<u.hpMax?khOrHealTo(g,u,u,amt,s):0,cap=khOrWarN(s,K.shield)*u.hpMax;
+  if(!cap||u.hp<u.hpMax||!(amt-v>=1))return;
+  const was=u.khOrShK==='warriorC'&&u.khOrShT>g.t?u.khOrSh:0;
+  khOrShield(g,u,u,Math.min(cap,was+amt-v),K.keep,'warriorC',s);
+  if(!was)khOrPulse(g,u,u,'bulwark',u.khOrSh)
+}
 khOrDefine('warriorC',{
-  spend(g,u,s,id,cost){
-    const K=KH_OR_WAR.heart;
-    s.sum+=cost;
-    const n=Math.floor(s.sum/K.rage+1e-7);
-    if(n<1)return;
-    s.sum=Math.max(0,s.sum-n*K.rage);
-    const amt=u.hpMax*K.heal*n*(u.hp<u.hpMax*K.low?khOrWarN(s,K.more):1);
-    const v=u.hp<u.hpMax?khOrHealTo(g,u,u,amt,s):0,cap=khOrWarN(s,K.shield)*u.hpMax;
-    if(!cap||u.hp<u.hpMax||!(amt-v>=1))return;
-    const was=u.khOrShK==='warriorC'&&u.khOrShT>g.t?u.khOrSh:0;
-    khOrShield(g,u,u,Math.min(cap,was+amt-v),K.keep,'warriorC',s);
-    if(!was)khOrPulse(g,u,u,'bulwark',u.khOrSh)
+  spend(g,u,s,id,cost){khHeartHeal(g,u,s,cost)},
+  // 免费复仇只看首波。命中多个敌人只算一次，三叠浪后两波不再触发，怒气不增不减。
+  before(g,u,s,id,t,emp){s.revenge=id==='w_quake'&&emp?.free&&u.flags.khBranch===1?1:0},
+  hit(g,u,s,t,v,crit,o){
+    if(s.revenge===1&&o.khWarDirect&&v>0&&khWarDirectHit(o))s.revenge=2
+  },
+  after(g,u,s){
+    if(s.revenge===2)khHeartHeal(g,u,s,KH_OR_WAR.heart.revenge);
+    s.revenge=0
   },
   hud(g,u,s){
     const K=KH_OR_WAR.heart,hue='#ff7a4a',cap=khOrWarN(s,K.shield)*u.hpMax;

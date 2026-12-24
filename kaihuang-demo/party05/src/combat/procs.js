@@ -193,7 +193,7 @@ function khProcDirect(g,u,target,key) {
     // 炎弹暴击给焰心有间隔，高暴击时不会每发炎弹都接炎爆。
     if(g.t<(u.khPyroIcd||0))return;
     const a=khArcFire(g,u,1);
-    if(a)u.khPyroIcd=g.t+(khV2Fire4(g,u)?6:KH_PYRO_PROC_ICD);
+    if(a)u.khPyroIcd=g.t+(khV2Fire4(g,u)?KH_V2_FIRE_ICD:KH_PYRO_PROC_ICD);
     return a;
   }
   if((u.cls==='warrior' && key==='w_slash') || (u.cls==='paladin' && key==='pl_strike') ||
@@ -211,7 +211,7 @@ function khOldStreak(g,u,shot){
     let chain=1;
     if(shot?.khFrom==='m_bolt'){
       if(g.t<(u.khPyroIcd||0))return;
-      u.khPyroIcd=g.t+6;
+      u.khPyroIcd=g.t+KH_V2_FIRE_ICD;
     }else if(shot?.khFrom==='m_pyro'){
       const prev=shot.khV2Shot?.chain;
       if(!prev||prev>=4||u.hot||g.rnd()>=.7)return;

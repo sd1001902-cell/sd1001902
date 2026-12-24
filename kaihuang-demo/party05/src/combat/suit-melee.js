@@ -27,7 +27,7 @@ const KH_V2_MELEE=(()=>{
     return Math.max(0,base-less)
   }
   function speed(g,u,s){
-    if(s.key==='warrior2'&&!ready(g,s.until))return up(s,3,.4);
+    if(s.key==='warrior2'&&!ready(g,s.until))return up(s,3,.3);
     return (s.key==='warrior2'||s.key==='rogue2')&&has(s,1,2)?up(s,1,.1):1
   }
   function crit(g,u,s,t,o,k){
@@ -44,14 +44,14 @@ const KH_V2_MELEE=(()=>{
         if(o.khFrom==='w_slash')o.thr=(o.thr||1)*(a?1.25:1)*(b?1.35:1);
         break;
       case 'warrior1':
-        if(o.khShatter)return up(s,3,.2*(s.swords||0));
+        if(o.khShatter)return up(s,3,.85*(s.swords||0));
         if(o.khFrom==='w_slash')return (a?up(s,1,.12):1)*(c?up(s,3,.18):1);
         if(k==='w_cleave')return (b?up(s,2,(hasBuff(t,'sunder',u.id)?.n||0)>=3?.28:.2):1)*(c?up(s,3,.18):1);
         if(c&&(k==='w_rend'||k==='w_execute'))return up(s,3,.18);
         break;
       case 'warrior2':
         if(k==='w_bloodblade'){
-          const charge=has(s,3,4)?(s.furyCrit||0)*.1+(full(u)?.2:0):0;
+          const charge=has(s,3,4)?(s.furyCrit||0)*.2+(full(u)?.35:0):0;
           return (b?up(s,2,.22):1)*(c?up(s,3,.16):1)*up(s,3,charge)
         }
         if(c&&(isAuto(o)||o.khFrom==='w_slash'))return up(s,3,.16);
@@ -241,7 +241,9 @@ const KH_V2_MELEE=(()=>{
   function armsHit(g,u,s,t,d,o,k){
     if(o.khShatter){
       if(has(s,1,6)){
-        khSuQueue(g,u,t,s.slash*1.5,6);add(s,'restore');khV2Proc(g,u,t)
+        khSuQueue(g,u,t,s.slash*1.5,6);
+        if(!count(s,'echo',2))add(s,'restore');
+        khV2Proc(g,u,t)
       }
       if(has(s,2,4))s.riftReady=g.t+10;
       if(has(s,3,4))s.swords=1;
@@ -253,17 +255,17 @@ const KH_V2_MELEE=(()=>{
       }
       const r=s.rifts?.[t.id];
       if(has(s,2,6)&&r&&!ready(g,r.until)){
-        area(g,u,t,r.hit*1.8);delete s.rifts[t.id];khV2Proc(g,u,t)
+        area(g,u,t,r.hit*1.2);delete s.rifts[t.id];khV2Proc(g,u,t)
       }
       if(s.giant){
-        front(g,u,t,s.giant*3.2,.5);
-        if(s.lowTarget)khSuQueue(g,u,t,s.giant*.8,6);
+        front(g,u,t,s.giant*2.35,.5);
+        if(s.lowTarget)khSuQueue(g,u,t,s.giant*.6,6);
         s.giant=0;khV2Proc(g,u,t)
       }
     }else if(k==='w_cleave'&&s.primary===t.id){
       if(has(s,1,4))s.follow=true;
       if(!ready(g,s.riftReady)){
-        s.riftReady=0;khSuQueue(g,u,t,s.column*.45,4);
+        s.riftReady=0;khSuQueue(g,u,t,s.column*1.05,4);
         (s.rifts||(s.rifts={}))[t.id]={until:g.t+6,hit:s.column}
       }
       if(has(s,3,4))s.swords=Math.min(3,(s.swords||0)+1);
@@ -295,7 +297,7 @@ const KH_V2_MELEE=(()=>{
     }
     if(!has(s,3,6))return;
     if(!ready(g,s.until)){
-      if(auto)front(g,u,t,d*.6,1);
+      if(auto)front(g,u,t,d*.45,1);
       return
     }
     if(add(s,'blood',(auto?1:0)+(crit&&o.phys&&!o.raw?1:0))>=12){
@@ -330,7 +332,7 @@ const KH_V2_MELEE=(()=>{
     if(k!=='r_exec')return;
     const n=s.spent;
     if(s.wounds?.[t.id]&&has(s,1,6)){
-      settle(g,u,s,t);khSuQueue(g,u,t,ref(g,u,s,t,'r_cut')*.25*n,6);
+      settle(g,u,s,t);khSuQueue(g,u,t,ref(g,u,s,t,'r_cut')*.32*n,6);
       gainRes(u,n*2);khV2Proc(g,u,t)
     }
     if(has(s,2,2))gainRes(u,n*2);

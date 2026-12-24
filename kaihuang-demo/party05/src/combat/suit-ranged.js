@@ -1,5 +1,6 @@
 /* 六个远程主修。计次按出手保存到弹道，命中以后才发放命中奖励。
    同一次速射的副箭、贯穿的副目标、契兽溅射和追焰都不额外计次。 */
+const KH_V2_FIRE_ICD=7;
 function khV2Fire4(g,u){
   return !!u?.flags?.khSu4 && u.cls==='mage' && khSuKey(u)==='mage0' && khSuOn(g,u) && khV2(u,3,4);
 }
@@ -192,7 +193,7 @@ const KH_V2_RANGED=(()=>{
         if(chain&&a>=2)v*=up(s,1,.12);
         if(bolt&&x?.rebound)v*=up(s,1,.25);
         if((o.khThunder||dis)&&b>=2)v*=up(s,2,.18);
-        if(bolt&&x?.spike)v*=up(s,2,.3);
+        if(bolt&&x?.spike)v*=up(s,2,.7);
         if((bolt||chain||dis)&&c>=2)v*=up(s,3,.18);
         if(o.khThunder&&c>=4&&!o.khV2Base)v*=up(s,3,x?.full?.5:.2);
         break;
@@ -285,7 +286,7 @@ const KH_V2_RANGED=(()=>{
     const l=s.snakes||(s.snakes={});
     const old=l[t.id];
     if(old)khSuQueue(g,u,t,old.dmg*old.left,6);
-    l[t.id]={tid:t.id,next:g.t+1,left:4,dmg:base(g,u,t,'h_quick')*1.1/4};
+    l[t.id]={tid:t.id,next:g.t+1,left:4,dmg:base(g,u,t,'h_quick')*2.1/4};
     khV2Proc(g,u,t);
   }
   function mine(g,u,s,t){
@@ -296,7 +297,7 @@ const KH_V2_RANGED=(()=>{
   function detonate(g,u,s){
     const z=s.field,t=target(g,u,g.byId[z.tid]);
     s.field=null;
-    if(t)burst(g,u,t,base(g,u,t,'h_quick')*2.25*z.n);
+    if(t)burst(g,u,t,base(g,u,t,'h_quick')*1.45*z.n);
   }
   function spear(g,u,s){
     if(s.field&&(g.t>=s.field.end||++s.field.n>=6))detonate(g,u,s);
@@ -333,8 +334,8 @@ const KH_V2_RANGED=(()=>{
     }
     // 双飞两箭落在同一首领时，合起来才是一发速射的伤害；出手时只扣过一次次数。
     if(id==='h_quick'&&x?.id===id&&x.tid===t.id){
-      if(x.hook)khSuQueue(g,u,t,d*.3,4);
-      if(x.venom)khSuQueue(g,u,t,d,4);
+      if(x.hook)khSuQueue(g,u,t,d*.6,4);
+      if(x.venom)khSuQueue(g,u,t,d*2,4);
     }
   }
   // 火法。连爆刷新热浪持续时间，已命中的炎弹数和下一次追加系数保留。
@@ -368,7 +369,7 @@ const KH_V2_RANGED=(()=>{
       waves(g,u,s);
       s.wave={tid:t.id,n:s.wave?.n||0,end:g.t+6};
     }
-    if(x?.giant)burst(g,u,t,d*.6,.5,2);
+    if(x?.giant)burst(g,u,t,d*1.4,.5,2);
     // 手动主修的连爆在 mage-hunter.js；全自动无主修对象，使用同一轮上限。
     if(crit&&g.auto&&u===g.player&&c>=4&&x?.chain>0&&x.chain<4&&!khReady(g,'m_pyro')&&g.rnd()<.7)
       khArcFire(g,u,x.chain+1);
@@ -416,14 +417,15 @@ const KH_V2_RANGED=(()=>{
       }
     }
     if(b>=4){
-      if(b>=6)burst(g,u,t,base(g,u,t,'m_chain')*.9,.5,1+(s.nails||0)+(x.overflow||0));
+      if(b>=6)burst(g,u,t,base(g,u,t,'m_chain')*1.4,.5,1+(s.nails||0)+(x.overflow||0));
       s.nails=0;
     }
-    if(c>=6){
+    // 四件就能进入三次放电一轮的节奏，第三响的追加伤害仍需六件。
+    if(c>=4){
       s.drum=((s.drum||0)+1)%3;
       if(s.drum===1)x.restore=Math.ceil(t2charge(u)/2);
       else if(s.drum===2)s.fill=1;
-      else{
+      else if(c>=6){
         const dmg=x.discharge||T2K.discharge*o.n*u.pow*(u.dmgK||1)*heroMul(g,u,t,{khSkill:'m_discharge'});
         burst(g,u,t,dmg*3.2);
       }

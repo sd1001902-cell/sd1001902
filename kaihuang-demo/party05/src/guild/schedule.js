@@ -3,7 +3,7 @@ const KH_AUTO_TITLES={vice:'副会长',captain:'开荒团长',mentor:'二团团�
 const KH_AUTO_RAIDS=DG_LIST.filter(id=>DUNGEON[id].raid);
 const KH_AUTO_RULES=['fair','roll','dkp','lead'];
 function khAutoState(g){
-  return g.auto||(g.auto={from:socNow(),five:true,raid:true,first:false,legend:false,recruit:true,
+  return g.auto||(g.auto={from:socNow(),five:true,raid:true,heroic:true,first:false,legend:false,recruit:true,
     rule:'fair',pending:[],reports:[],cleared:[],read:0});
 }
 function khAutoUnread(g){
@@ -13,15 +13,18 @@ function khAutoUnread(g){
 function khAutoKnown(ch,b){
   return !!(ch.dg?.[b]>0||ch.khBook?.[b]?.wins>0||ch.raid?.done?.includes(b)||ch.guild.auto?.cleared.includes(b));
 }
+function khAutoHeroKnown(ch,b){
+  return !!(ch.khHeroBook?.[b]?.wins||ch.khHeroWeek?.done?.includes(b)||ch.guild.auto?.heroCleared?.includes(b));
+}
 function khAutoDone(a,t,heroic=false){
   const r=heroic?a.heroWeek:a.week;
   return r?.wk===weekKey(t)?r.done:[];
 }
 function khAutoProgress(g){
-  const done=khAutoDone(khAutoState(g),socNow());
+  const done=khAutoDone(khAutoState(g),socNow()),hero=khAutoDone(g.auto,socNow(),true);
   return KH_AUTO_RAIDS.map(dg=>{
     const list=socBosses(dg);
-    return {dg,n:list.length,known:list.filter(b=>khAutoKnown(CH,b)).length,done:list.filter(b=>done.includes(b)).length};
+    return {dg,n:list.length,hero:list.filter(b=>hero.includes(b)).length,known:list.filter(b=>khAutoKnown(CH,b)).length,done:list.filter(b=>done.includes(b)).length};
   });
 }
 function khAutoPlan(W,g,t,onlyRaid=false){
@@ -48,7 +51,18 @@ function khAutoPlan(W,g,t,onlyRaid=false){
       }
       return q;
     }
-    if(!stop&&!short)stop='本周团本已经打完。';
+    // 优先普通进度。旧会长可自行开启英雄出团，不改旧档的周锁习惯。
+    if(a.heroic){
+      const hd=khAutoDone(a,t,true);
+      for(const dg of KH_AUTO_RAIDS){
+        const bosses=socBosses(dg),boss=bosses.find(b=>!hd.includes(b));
+        if(!boss||!bosses.every(b=>khAutoKnown(CH,b))||!a.first&&!khAutoHeroKnown(CH,boss))continue;
+        const q=plan(dg);
+        if(!q.why&&q.team.every(u=>u.lv>=LV_CAP)&&q.team.reduce((s,u)=>s+khGuildIl(u.eq||u.p.kit?.eq||{}),0)>=57*q.team.length)
+          return {...q,heroic:true};
+      }
+    }
+    if(!stop&&!short)stop='本周可挑战的团本已经打完。';
   }
   if(a.five&&!onlyRaid){
     let small;
@@ -75,7 +89,7 @@ function khAutoReport(g,r){
   const notices=(g.chronicle||[]).filter(x=>x.t<=r.t&&socDayN(x.t)===d&&/固定组队|成了好友|想离会|升到 40 级|有点失落/.test(x.x));
   r.highlights=['集合前有 '+entries.length+' 位会员完成训练，'+geared+' 人在训练中换装。',...notices.slice(0,3).map(x=>x.x)];
   a.reports=[r,...a.reports.filter(x=>socDayN(x.t)!==d)].slice(0,7);
-  const ids=r.team.map(u=>u.i),prefix=r.fights.length?DUNGEON[r.dg].n+' · ':'未成团 · ';
+  const ids=r.team.map(u=>u.i),prefix=r.fights.length?(r.heroic?'英雄 · ':'')+DUNGEON[r.dg].n+' · ':'未成团 · ';
   khLifeLog(g,prefix+r.why,ids,r.t);
   khSagaExpedition(SAVE.soc,r);
 }
@@ -89,15 +103,20 @@ function khAutoRun(W,g,t,q,manual=false){
     r.chat=[socGSay(g,r.lead??-2,note,t)];
     khAutoReport(g,r);return true;
   }
-  const raid=!!DUNGEON[dg].raid;
+  const raid=!!DUNGEON[dg].raid,heroic=!!q.heroic;
+  if(heroic){
+    if(!raid||!a.raid||!a.heroic||!socBosses(dg).every(b=>khAutoKnown(CH,b))||
+      team.some(u=>u.lv<LV_CAP)||team.reduce((s,u)=>s+khGuildIl(u.eq||u.p.kit?.eq||{}),0)<57*team.length)return false;
+    r.heroic=true;
+  }
   const guests=team.filter(u=>u.guest),members=team.filter(u=>!u.guest).map(u=>u.p);
   if(team.length!==(raid?10:5)||new Set(team.map(u=>u.p.i)).size!==team.length||!members.includes(lead.p)||
     !members.every(p=>khGuildOwn(CH,p))||guests.length>(raid?2:0)||guests.some(({p})=>W.P[p.i]!==p||
       p.f!==CH.fac||socInMyGuilds(p.i)||guildCooling(g,p.i,t)||!socOnline(W,p,t)||socLv(W,p,t)<LV_CAP))return false;
   const oldLog=new Set(g.log),say=(p,x)=>socGSay(g,p.i,x,t);
   const R=socR(W.seed,g.d0,d,DG_LIST.indexOf(dg),lead.p.i,24002);
-  const done=khAutoDone(a,t);
-  if(raid)a.week={wk:weekKey(t),done};
+  const done=khAutoDone(a,t,heroic);
+  if(raid)a[heroic?'heroWeek':'week']={wk:weekKey(t),done};
   a.day=d;
   const captain=lead.p;
   const partners=team.reduce((n,u)=>n+khBondBonus(g,u.p,members),0)/team.length;
@@ -113,19 +132,19 @@ function khAutoRun(W,g,t,q,manual=false){
     if(p===captain)m.autoLed=(m.autoLed||0)+1;
     return {i:p.i,role,tree,lv,...(guest?{guest:true}:{}),tier:khGuildIl(kit.eq),dmg:0,heal:0,dead:0};
   });
-  say(captain,(q.fallback?'团本'+q.fallback.replace(/。$/,'')+'。改约':'开组')+DUNGEON[dg].n+'，'+team.length+' 人到齐。'+(guests.length?'外援：'+guests.map(u=>u.p.n).join('、')+'。':''));
+  say(captain,(q.fallback?'团本'+q.fallback.replace(/。$/,'')+'。改约':'开组')+(heroic?'英雄 · ':'')+DUNGEON[dg].n+'，'+team.length+' 人到齐。'+(guests.length?'外援：'+guests.map(u=>u.p.n).join('、')+'。':''));
   const healer=team.find(u=>u.role==='heal'&&u.p!==captain),tank=team.find(u=>u.role==='tank'&&u.p!==captain);
   if(healer)say(healer.p,(healer.tree===botTree(healer.p.c,healer.p.n)?'我来治疗':'我切治疗')+(tank?'，先盯着'+tank.p.n+'。':'，看好血条。'));
   for(const boss of socBosses(dg)){
     if(raid&&done.includes(boss))continue;
-    const name=socShort(MOB[boss].n),first=raid&&!khAutoKnown(CH,boss);
+    const name=socShort(MOB[boss].n),first=raid&&!(heroic?khAutoHeroKnown(CH,boss):khAutoKnown(CH,boss));
     if(first&&!a.first){end=name+'留给会长首杀。';break}
     if(cost>=budget){end='时间到了，下次继续。';break}
     const f={boss,win:false,left:100,first:false,tries:[],loot:[]};
     r.fights.push(f);
     for(let n=0;n<patience;n++){
       for(const u of team)u.practice=u.m.practice?.[boss]||0;
-      const x=khAutoFight(W,team,dg,boss,bossLead,R);
+      const x=khAutoFight(W,team,dg,boss,bossLead,R,heroic);
       cost+=x.seconds+45;
       f.tries.push({left:x.left,seconds:x.seconds,why:x.why});
       f.left=Math.min(f.left,x.left);
@@ -141,12 +160,22 @@ function khAutoRun(W,g,t,q,manual=false){
         f.win=true;f.first=first;
         if(raid){
           done.push(boss);
-          if(!a.cleared.includes(boss))a.cleared.push(boss);
+          const history=heroic?(a.heroCleared??=[]):a.cleared;
+          if(!history.includes(boss))history.push(boss);
         }
         khBondConnect(g,members,t,2,'击败'+name);
-        const eligible=team.filter(({p,guest})=>!guest&&(!raid||!khAutoDone(p.autoLoot||{},t).includes(boss)));
-        f.loot=khAutoLoot(W,g,eligible,boss,t,lead,socR(W.seed,g.d0,d,DG_LIST.indexOf(dg),socBosses(dg).indexOf(boss),24004));
-        if(raid)for(const {p} of eligible)khAutoLock(p,boss,t);
+        const eligible=team.filter(({p,guest})=>!guest&&(!raid||!khAutoDone(p.autoLoot||{},t,heroic).includes(boss)));
+        f.loot=khAutoLoot(W,g,eligible,boss,t,lead,socR(W.seed,g.d0,d,DG_LIST.indexOf(dg),socBosses(dg).indexOf(boss),24004),heroic);
+        for(const {p,role,tree,lv} of eligible){
+          if(raid)khAutoLock(p,boss,t,heroic);
+          if(lv!==LV_CAP||!p.kit)continue;
+          const kit=p.kit;
+          p.kit=khCrewAdvance(p,kit,{boss,heroic,t,role,ti:tree});
+          if(p.kit.log!==kit.log){
+            const {id,old,stored}=p.kit.log[0];
+            f.loot.push({i:p.i,id,old:stored?'':old,why:'本周套装补缺'});
+          }
+        }
         if(first||n>=2)say(captain,name+'倒了！'+(first?'公会自主首杀。':'第 '+(n+1)+' 次总算过了。'));
         break;
       }
@@ -172,7 +201,7 @@ function khAutoRun(W,g,t,q,manual=false){
   return true;
 }
 function khAutoLock(p,boss,t,heroic=false){
-  // 自主出团仍只消耗普通资格。玩家带团的英雄资格另计，不覆盖另一档。
+  // 玩家带团和自主出团共用会员周锁。普通与英雄分别记账。
   const old=p.autoLoot||{week:{wk:weekKey(t),done:[]}}, done=khAutoDone(old,t,heroic).slice();
   if(!done.includes(boss))done.push(boss);
   p.autoLoot={...old,[heroic?'heroWeek':'week']:{wk:weekKey(t),done}};
@@ -286,7 +315,7 @@ function khAutoAction(kind,key,value){
         msg=row.i==null?'分配已结束':W.P[row.i].n+' 已换上'+ITEM[row.id].n;
       }
     }else if(kind==='set'){
-      if(!(key==='rule'?KH_AUTO_RULES.includes(value):['five','raid','first','legend','recruit'].includes(key)&&typeof value==='boolean'))return false;
+      if(!(key==='rule'?KH_AUTO_RULES.includes(value):['five','raid','heroic','first','legend','recruit'].includes(key)&&typeof value==='boolean'))return false;
       g.auto={...a,[key]:value};
     }else if(kind==='office'){
       if(!Object.hasOwn(KH_AUTO_TITLES,value)||!g.mem.some(m=>m.i===key)||!W.P[key])return false;

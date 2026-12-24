@@ -47,7 +47,10 @@ function ksAffixes(lv, t = Date.now()) {
   return out;
 }
 const KS_CROWN='镇石登峰者';
-const ksLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*(lv>=KS_MIN&&lv<=3?1.1:lv===4?1.05:1+.018*clamp((lv||5)-5,0,5)+.024*clamp((lv||5)-10,0,5)));
+// +5 同时开始第二词缀。给首轮磨合留出时间，逐层过渡到原来的 +10 曲线。
+const KS_EARLY_LIMIT = [0,0,1.14,1.14,1.13,1.15,1.14,1.125,1.11,1.10];
+const ksLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*
+  (KS_EARLY_LIMIT[lv] || 1+.018*clamp((lv||5)-5,0,5)+.024*clamp((lv||5)-10,0,5)));
 const ksDgN = dg => DUNGEON[dg] ? DUNGEON[dg].n : dg;
 
 /* —— 角色身上的镇石、周记录 —— */
@@ -320,7 +323,11 @@ function ksHitK(G, src, tg, o) {
   if (tg.team !== 0 || o.ksAff || (src && src.team === 0)) return 1;
   let k = G.ks.dmgK;
   // 只认关卡刷出的首领本体（包括双禽两只），不放大词缀、同模板召唤物或小怪。
-  if(G.ks.lv>=15 && src?.kind==='boss' && src.ksKey && !src.sumBy)k*=KS_HIGH_BOSS[G.ks.dg]?.hit||1;
+  if(G.ks.lv>=15 && src?.kind==='boss' && src.ksKey && !src.sumBy){
+    k*=KS_HIGH_BOSS[G.ks.dg]?.hit||1;
+    // 流波末两战的反伤、潮印叠加。只收窄高层本体伤害，保留词缀、失误惩罚和小怪强度。
+    if(G.ks.dg==='liubo'&&(src.mob==='daxie'||src.mob==='kun'))k*=1-.022*(G.ks.lv-15);
+  }
   if (src) { if (src.ksRage) k *= 1.3; if (src.ksKun) k *= Math.min(2, 1 + .08 * Math.floor((G.t - src.ksBorn) / 4)) }
   if (tg.ksGuardT > G.t) k *= .75;
   return k;
@@ -749,41 +756,54 @@ function ksLearn(G, n) {
 
 // 结算时才更新参战者的个人装备，和玩家掉落、周宝箱、团本需求各自独立。
 // 身份由世界编号或旅人的完整三元组确认；只在当事人的装备池内补低装等的有效提升。
+function ksCrewChance(inTime,up){
+  return !inTime?.40:up>=3?1:up===2?.85:.75;
+}
 function ksCrewDrops(ch,g,layer,inTime,rnd){
   const loot=[],k=g.ks;
   if(!ch||ch!==CH||!KS_BASE[k.dg])return loot;
   for(const u of g.party){
     if(u.kind!=='bot'||!u.name||!u.cls)continue;
-    const won=rnd()<(inTime?.60:.30);
-    const profile=khBotProfile(ch,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u),u.ksLoan&&u.soc===undefined);
+    const won=rnd()<ksCrewChance(inTime,k.res?.up);
+    // 旅人身上的秘境借装只用于本场战斗，结算从本人原装出发。首次参战也不能用借来的整套装备建档。
+    const loan=u.ksLoan&&u.soc===undefined;
+    const profile=khBotProfile(ch,u.soc,u.name,u.cls,u.race,u.lv,loan?null:heroEq(u));
     if(!profile||profile.lv!==LV_CAP)continue;
-    const {p,key,kit,lv}=profile,role=roleOf(u);
-    let best=null;
-    if(won)for(const id of KS_BASE[k.dg]){
+    const {p,key,kit,lv}=profile,role=roleOf(u),ti=khGuildSpecIndex(p,role,u);
+    // 个人装有提升，也要检查下次进本的实际配装，避免覆盖借装后装等或职责评分下降。
+    const fit=eq=>{
+      const worn=khCrewDress(p,{...kit,eq:khWorldEq(p,lv,{eq},null,true)},role,ti);
+      const effect=khGuildEffect(p,lv,worn,role,ti);
+      return {il:khGuildIl(worn),score:effect.score+khCrewBonus(effect.counts)}
+    };
+    let best=null,before;
+    // 连续三次没有提升后，在下次有可用装备时兑现。落后部位优先，不扩大掉落池。
+    const pity=(kit.path?.dry||0)>=3;
+    if(won||pity)for(const id of KS_BASE[k.dg]){
       const it=ITEM[ksItemId(id,layer)];
       if(!it||!canUse(p.c,it))continue;
-      const v=khBotImprovement(profile,it,role,khGuildSpecIndex(p,role,u));
+      const v=khBotImprovement(profile,it,role,ti);
       if(!v)continue;
       const was=ITEM[v.old]?.il||0;
       if(it.il<=was||best&&(was>best.was||was===best.was&&v.gain<=best.gain))continue;
+      if(loan){
+        before??=fit(kit.eq);
+        const after=fit(v.eq);
+        if(after.il<before.il||after.score+1e-8<before.score)continue;
+      }
       best={...v,was,it};
     }
-    if(!best){
-      // 固定队将这次的实装作为下限；围观申请和临时路人不批量写档。
-      if(!key&&kit.eq!==p.kit?.eq&&(p.kit||g.meetTeam)){
-        p.kit=socInMyGuilds(p.i)?kit:{...kit,lv};
-      }
-      continue;
+    const t=socNow();
+    let next=kit;
+    if(best){
+      const {slot,old,eq,it,was}=best;
+      next=khNextKit(p,kit,eq,{id:it.id,slot,old,boss:ksLastBoss(k.dg),layer:k.lv,by:'ks',t});
+      if(!key)khSagaGear(SAVE.soc,p,t,it.id);
+      loot.push({name:u.name,slot,old:was,il:it.il,id:it.id,pity:pity&&!won});
     }
-    const {slot,old,eq,it,was}=best;
-    const record={id:it.id,slot,old,boss:ksLastBoss(k.dg),layer:k.lv,by:'ks',t:socNow()};
-    const next=khNextKit(p,kit,eq,record);
+    next=khCrewAdvance(p,next,{layer:k.lv,timed:inTime,improved:!!best,t,role,ti});
     if(key)(ch.khCrewGear||={})[key]={...next,lv};
-    else{
-      p.kit=socInMyGuilds(p.i)?next:{...next,lv};
-      khSagaGear(SAVE.soc,p,record.t,it.id);
-    }
-    loot.push({name:u.name,slot,old:was,il:it.il,id:it.id});
+    else p.kit=socInMyGuilds(p.i)?next:{...next,lv};
   }
   return loot;
 }

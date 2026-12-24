@@ -325,7 +325,7 @@ function mech3Duty(G, u) {
   return 0;
 }
 /* 疫气（蜚）：驱散后那人脚下冒一圈疫云，过一会儿炸——走开；没驱散到点传给离他最近的两个人 */
-function plagueBurst(G, u, b) { const e = G.byId[b.fei], a = b.a; if (!e || !e.alive) return; addZone(G, { kind: 'circle', x: u.x, y: u.y, r: a.r, t: a.delay, dmg: a.bdmg * e.pow * e.dmgK, s: e.id, n: '疫云', khWave:'cloud', kh: G.player === u ? 'cloud' : '' }); ev(G, { k: 'plagueBurst', t: u.id, x: u.x, y: u.y, r: a.r }) }
+function plagueBurst(G, u, b) { const e = G.byId[b.fei], a = b.a; if (!e || !e.alive) return; addZone(G, { kind: 'circle', x: u.x, y: u.y, r: a.r, t: a.delay + (!G.heroic && e.mob==='t_fei' ? .5 : 0), dmg: a.bdmg * e.pow * e.dmgK, s: e.id, n: '疫云', khWave:'cloud', kh: G.player === u ? 'cloud' : '' }); ev(G, { k: 'plagueBurst', t: u.id, x: u.x, y: u.y, r: a.r }) }
 function plagueSpread(G, u, b) {
   const e = G.byId[b.fei]; if (!e || !e.alive) return; const near = G.party.filter(p => p !== u && p.alive && !(p.swal > 0) && !hasBuff(p, 'dot')).sort((p, q) => dist(p, u) - dist(q, u)).slice(0, 2);
   for (const p of near) addBuff(p, 'dot', b.a.t, { pct: b.pct, acc: 0, fei: b.fei, a: b.a }); ev(G, { k: 'plagueSpread', t: u.id, ids: near.map(p => p.id) });

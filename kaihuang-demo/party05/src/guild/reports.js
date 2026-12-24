@@ -35,16 +35,16 @@ const khAutoDesk=(()=>{
     const kills=r.fights.filter(f=>f.win).length,
       wipes=r.fights.reduce((n,f)=>n+f.tries.length-(f.win?1:0),0),
       got=r.fights.reduce((n,f)=>n+f.loot.filter(x=>x.i!=null).length,0);
-    return kills+' 击杀　'+wipes+' 团灭　'+got+' 件换装';
+    return kills+' 击杀　'+wipes+' 团灭　'+got+' 件收获';
   }
   const outcome=r=>esc((r.why||'').replace(/^击杀 \d+ 个首领，团灭 \d+ 次。/,''));
   function news(W,g,a){
-    const {team,lead,dg,why,fallback}=khAutoPreview(W,g),ready=!!(dg&&lead&&!why);
+    const {team,lead,dg,why,fallback,heroic}=khAutoPreview(W,g),ready=!!(dg&&lead&&!why);
     const active=a.five||a.raid,plan=[a.five?'五人本':'',a.raid?'团本':''].filter(Boolean).join('、');
     let aside='<div class="ao-mast">'+insignia(g,40)+'<div><b>'+(active?'每晚 21:30':'暂停自主出团')+'</b><small>'+(plan||'可在出团规则中开启')+'</small></div></div>';
     if(active)aside+=note((a.raid&&a.five?'优先组团本，22:00 仍缺人就改打五人本。':'没组齐就等到 22:00 再试。')+'每天限一场，离线补记近 14 天。');
     if(active)aside+='<div class="ao-now">'+(ready?
-      '<b>'+esc(DUNGEON[dg].n)+'</b><small>'+name(W,lead.p.i)+' 可带 '+team.length+' 人队</small>'+(fallback?'<small>团本 · '+esc(fallback)+'</small>':''):
+      '<b>'+(heroic?'英雄 · ':'')+esc(DUNGEON[dg].n)+'</b><small>'+name(W,lead.p.i)+' 可带 '+team.length+' 人队</small>'+(fallback?'<small>团本 · '+esc(fallback)+'</small>':''):
       esc(why||'人还没到齐'))+'</div>';
     if(ready)aside+=btn('preview',dg,'现在召集','ao-go');
     else if(!active)aside+=btn('page','policy','调整规则','ao-go');
@@ -62,7 +62,7 @@ const khAutoDesk=(()=>{
         const d=socDayN(r.t),D=DUNGEON[r.dg],last=r.fights.at(-1);
         if(d!==day){body+='<div class="ao-date">'+date(r.t)+'</div>';day=d}
         body+='<button '+act('report',r.t)+' class="ao-entry">'+
-          '<time>'+khLifeClock(r.t)+'</time><span class="ao-expand"><b>'+(D?esc(D.n):'未能出发')+'</b>'+
+          '<time>'+khLifeClock(r.t)+'</time><span class="ao-expand"><b>'+(D?(r.heroic?'英雄 · ':'')+esc(D.n):'未能出发')+'</b>'+
           (last?'　'+summary(r):'')+'<small>'+outcome(r)+'</small></span>'+
           '<span class="ao-flag">'+(last?(last.win?'<span class="ao-ok">击败 '+boss(last.boss)+'</span>':'<em>'+boss(last.boss)+' 剩 '+pct(last.left)+'</em>'):'未成团')+
           '<small>'+(r.lead!=null?name(W,r.lead)+' · ':'')+(r.manual?'会长召集':'自主召集')+'</small></span><span>›</span></button>';
@@ -80,11 +80,11 @@ const khAutoDesk=(()=>{
     body+=sub('成员近况')+updates+(pairs.size?sub('熟人搭档')+note(esc([...pairs].join('　'))):'')+sub('公会日志')+(notes||note('还没有新消息'));
     return grid(aside,body);
   }
-  const roster=q=>[q.dg,q.lead?.p.i,...q.team.map(u=>[u.p.i,u.tree,u.role])].join('|');
+  const roster=q=>[q.dg,!!q.heroic,q.lead?.p.i,...q.team.map(u=>[u.p.i,u.tree,u.role])].join('|');
   function preview(W,g,a,u){
     const q=khAutoPreview(W,g),{team,lead,dg,why}=q;
     if(why||!dg||!lead||u.dg!==dg)return note(esc(why||'可用阵容已变，请回日报重新召集。'));
-    const aside=insignia(g,42)+sub(esc(DUNGEON[dg].n))+note(name(W,lead.p.i)+' 带队 · '+rules[a.rule][0])+
+    const aside=insignia(g,42)+sub((q.heroic?'英雄 · ':'')+esc(DUNGEON[dg].n))+note(name(W,lead.p.i)+' 带队 · '+rules[a.rule][0])+
       note('确认后立即模拟并结算，用掉今日唯一一次机会。会长进度不受影响。')+
       '<button class="btn ao-go" '+act('run',dg)+' data-roster="'+esc(roster(q))+'">确认出发</button>'+btn('page','news','再等等');
     return grid(aside,sub('出发名单　'+team.length+' 人')+team.map(({p,lv,role,tree,guest})=>
@@ -95,7 +95,7 @@ const khAutoDesk=(()=>{
   }
   function detail(W,r,u){
     const last=r.fights.at(-1);
-    let aside='<div class="ao-date">'+date(r.t)+'　'+khLifeClock(r.t)+'</div>'+sub(esc(DUNGEON[r.dg]?.n||'未能出发'));
+    let aside='<div class="ao-date">'+date(r.t)+'　'+khLifeClock(r.t)+'</div>'+sub((r.heroic?'英雄 · ':'')+esc(DUNGEON[r.dg]?.n||'未能出发'));
     if(last)aside+='<div>'+(r.lead!=null?name(W,r.lead)+' 带队':'')+' · '+(rules[r.rule]?.[0]||'')+'</div>'+note(summary(r));
     aside+=note(outcome(r));
     const highlights=(r.highlights||[]).map(x=>note(esc(x))).join('');
@@ -156,13 +156,14 @@ const khAutoDesk=(()=>{
   function policy(g,a){
     const options=[
       ['five','五人本','关闭后暂停成员自行刷本掉装，野外练级照常。'],
-      ['raid','十人团本','周一重置。会员每周每个团本首领只分一轮装备，不占用会长进度。'],
+      ['raid','十人团本','周一重置。普通、英雄分别记会员周锁，不占会长进度。每团本每周击败 4 位不同首领，可补 1 件已击败首领的普通套装。'],
+      ['heroic','英雄出团','普通优先。开启十人团本并打完本团普通八王后，全员满级、平均装等达到 57 可挑战英雄。仍保留会长首杀设置。'],
       ['first','自主首杀','允许成员打尚未击败过的团本首领。首杀记在公会名下。'],
       ['legend','自动分橙装','关闭后新掉落的可用橙装交由会长分配。'],
       ['recruit','招募官推荐','招募官可推荐新成员，入会由你审批。']
     ];
     const aside=sub('装备分配')+'<div class="ao-select ao-rules">'+Object.keys(rules).map(k=>selected('rule',k,a.rule,rules[k][0])).join('')+'</div>'+note(rules[a.rule][1])+
-      sub('团本进度')+khAutoProgress(g).map(({dg,n,known,done})=>'<div class="ao-prog"><b>'+esc(DUNGEON[dg].n)+'</b><small>本周 '+done+'/'+n+' · 已解锁 '+known+'</small></div>').join('');
+      sub('团本进度')+khAutoProgress(g).map(({dg,n,done,hero})=>'<div class="ao-prog"><b>'+esc(DUNGEON[dg].n)+'</b><small>普通 '+done+'/'+n+' · 英雄 '+hero+'/'+n+'</small></div>').join('');
     return grid(aside,options.filter(([k])=>KH_LEGEND_ON||k!=='legend').map(([k,t,s])=>'<button class="ao-row" '+act('toggle',k)+' role="switch" aria-checked="'+!!a[k]+'"><span class="ao-expand"><b>'+t+'</b><small>'+s+'</small></span>'+
       '<span class="ao-switch">'+(a[k]?'开启':'关闭')+'</span></button>').join(''));
   }

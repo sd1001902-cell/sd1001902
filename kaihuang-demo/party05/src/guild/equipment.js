@@ -19,7 +19,7 @@ function khGuildKit(p,lv){
     // 入会时先补齐普通初装，此后沿用公会的离线练级和分装。
     const kit=khCrewGrowth(p,p.kit,lv);
     if(!socInMyGuilds(p.i))return kit;
-    p.kit={eq:kit.eq,log:kit.log,seen:kit.seen};
+    p.kit={...kit};delete p.kit.lv;
   }
   // 入会、训练、分装时落实离线成长。旧会员丢掉的初装逐件找回，保留原来的换装记录。
   const eq=khWorldEq(p,lv,p.kit);
@@ -34,17 +34,17 @@ function khGuildPerson(id,n,c){
 function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
-// 电脑队友的核心橙装：满级、十四件平均装等到 50，就按这一场所打的主修带上那一系核心橙装的一阶效果，没有通用橙装。
-// 不占部位，不改面板、装等和存档；换主修就换成另一件的效果。玩家自己仍靠掉落。
+// 核心和通用橙装只赋予对应的战斗效果，不占装备部位。旧档仍保留满级 50 装等资格。
 const KH_BOT_ORANGE_IL=50;
-function khBotOrange(cls,lv,eq,ti){
-  return lv>=LV_CAP&&eq&&TREE[cls]?.[ti]&&khGuildIl(eq)>=KH_BOT_ORANGE_IL?khOrangeId(cls,ti):'';
+function khBotOrange(cls,lv,eq,ti,path){
+  return eq&&TREE[cls]?.[ti]&&khCrewProgress({eq,path},lv).core?khOrangeId(cls,ti):'';
 }
-// 集合石、秘境名单和队友资料里的橙色小字。m 是名单里的人（带 eq、sp）。自己列出正在生效的核心、通用两件，队友只有核心。
 function khBotOrangeTag(m,lv){
   if(!m||!m.self&&!m.eq)return '';
-  const ids=m.self?[khOrActive(CH),khOrActive(CH,true)]:[khBotOrange(m.c,lv,m.eq,Number.isInteger(m.sp)?m.sp:khChatSpec(m,CLS[m.c].role))];
-  return ids.filter(id=>ITEM[id]).map(id=>' · <span style="color:'+QCOL[4]+'">'+esc(ITEM[id].n)+'</span>').join('');
+  const ti=m.self?null:Number.isInteger(m.sp)?m.sp:botTree(m.c,m.n);
+  const rank=khCrewProgress(m,lv);
+  const ids=m.self?[khOrActive(CH),khOrActive(CH,true)]:[khBotOrange(m.c,lv,m.eq,ti,m.path),rank.common?khOrangeComId(m.c):''];
+  return ids.map((id,i)=>ITEM[id]?' · <span style="color:'+QCOL[4]+'">'+esc(ITEM[id].n)+(m.self?'':' '+(i?rank.common:rank.core)+'阶')+'</span>':'').join('');
 }
 // 满级居民未登记的装备按实绩推算。看名单不建档，实际参战结算、入会才保留提升。
 const KH_WORLD_SETS=new Map();
@@ -53,7 +53,7 @@ function khWorldEq(p,lv,personal,source,loan=false){
   const practice=lv===LV_CAP&&world&&KS_ON?ksPeep(SAVE.soc,p)?.practice:null;
   const old=personal?.eq;
   if(practice==null&&!loan)return old||khBotStarter(p,lv,source).eq;
-  if(old&&practice==null&&khGuildIl(old)>=ksIl(KS_MIN))return old;
+  // 借装按部位补齐。拿到一两件高装等掉落使均值跨过 46 时，其余部位仍可借用。
   const layer=clamp(practice||KS_MIN,KS_MIN,KS_LOOT_TOP),key=p.c+':'+layer;
   if(!KH_WORLD_SETS.has(key)){
     const eq={},pool=Object.values(KS_BASE).flat().map(id=>ITEM[ksItemId(id,layer)]).filter(it=>canUse(p.c,it));
@@ -70,7 +70,10 @@ function khWorldEq(p,lv,personal,source,loan=false){
   const eq={...old},who={cls:p.c,lv:LV_CAP,eq};
   let changed=false;
   for(const slot of SLOTS){
-    const it=ITEM[base[slot]],prev=ITEM[eq[slot]];
+    let it=ITEM[base[slot]];
+    const prev=ITEM[eq[slot]],s=khSlotBase(slot);
+    // 已拿到高层同款时，另一格借不同款，防止双戒指或双饰品有一格从借装掉回初装。
+    if(loan&&(s==='ring'||s==='trinket')&&it&&!khCanSlot(who,it,slot))it=ITEM[base[slot===s?s+'2':s]];
     if(!it||prev&&(prev.legend||prev.setTier||prev.q===4||prev.il>=it.il))continue;
     if(!khCanSlot(who,it,slot)||itemScore(it,who)<=itemScore(prev,who))continue;
     eq[slot]=it.id;changed=true;
@@ -80,11 +83,14 @@ function khWorldEq(p,lv,personal,source,loan=false){
 function khGuildOutfit(m,L,ks=false){
   // 候选名单与实战都按十四个部位取值。旧名单身份失效时不借用同名者的装备。
   const newcomer=khNewRaidRecruit(m,L);
-  let eq=newcomer?khRaidRecruitEq(m):
-    (khBotProfile(CH,m.id,m.n,m.c,m.r,L,null,ks&&m.id===undefined)?.kit || khBotStarter(m,L)).eq;
+  const profile=!newcomer&&khBotProfile(CH,m.id,m.n,m.c,m.r,L,null,ks&&m.id===undefined);
+  const kit=profile?.kit||(newcomer?{eq:khRaidRecruitEq(m)}:khBotStarter(m,L));
+  const ti=TREE[m.c]?.[m.sp]?m.sp:botTree(m.c,m.n);
+  const role=TREE[m.c]?.[ti]?.role||'dps';
+  let eq=L>=LV_CAP?khCrewDress(profile?.p||m,kit,role,ti):kit.eq;
   // 新旅人要到实际入场才登记初装。先模拟同一次借装，避免候选和战斗的装等不同。
   if(newcomer&&ks)eq=khWorldEq(m,L,{eq},null,true);
-  return {eq:{...eq},il:khGuildIl(eq)};
+  return {eq:{...eq},il:khGuildIl(eq),path:kit.path};
 }
 // 实战和集合石跟随这一次上场的主修。旧掷点记录只有职责，用同名队员的惯用主修补足。
 function khGuildSpecIndex(p,role,u){
@@ -130,14 +136,16 @@ function khGuildBind(u,refresh=false){
   if(u.kind!=='bot')return;
   const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u),u.ksLoan&&u.soc===undefined);
   if(!profile)return;
-  const {p,lv,kit,key}=profile,member=key??p.i;
+  const {p,lv,key}=profile,member=key??p.i;
+  const role=roleOf(u),ti=khGuildSpecIndex(p,role,u);
+  const kit=lv>=LV_CAP?{...profile.kit,eq:khCrewDress(p,profile.kit,role,ti)}:profile.kit;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}
   // 重算与入会只读取未穿装的基准。换人时 crewSet 会替换掉前一人的 gear。
   const old=u.gear?.guildBase, race=RACE[u.race]||{};
   const base=old && (refresh||old.member===member)?{...old,member}:{
     member,pow:lvK(u.lv)*(1+(race.pw||0)),
     hp:Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))),crit:u.crit,armor:u.armor};
-  const role=roleOf(u),ti=khGuildSpecIndex(p,role,u),effect=khGuildEffect(p,lv,kit.eq,role,ti);
+  const effect=khGuildEffect(p,lv,kit.eq,role,ti);
   const ratio=u.hp/Math.max(1,u.hpMax);
   // 重新绑定不改天赋模板，装备升级掉档只重置这名成员的计数。
   const flags={...u.flags};
@@ -147,8 +155,11 @@ function khGuildBind(u,refresh=false){
   if(effect.four)flags.khSu4=effect.four;else delete flags.khSu4;
   if(effect.six)flags.khSu6=effect.six;else delete flags.khSu6;
   // 核心橙装跟着这一场的主修走。资格掉了或换了主修，旧进度在 khOrState 里自动作废。
-  if(khBotOrange(u.cls,Math.min(u.lv,lv),kit.eq,ti)){flags.khOrange=u.cls+ti;flags.khOrT=1}
+  const {core,common}=khCrewProgress(kit,Math.min(u.lv,lv));
+  if(core){flags.khOrange=u.cls+ti;flags.khOrT=core}
   else{delete flags.khOrange;delete flags.khOrT}
+  if(common){flags.khOrCom=u.cls;flags.khOrComT=common}
+  else{delete flags.khOrCom;delete flags.khOrComT}
   u.flags=flags;
   u.pow=base.pow*(1+effect.pow)*khGearK(khGuildIl(kit.eq),'bot');      // 队友有自己的装等曲线（gear/stats.js）
   u.hpMax=Math.round(base.hp*(1+effect.hp));
@@ -185,7 +196,7 @@ function khGuildGrant(ch,q,r,x,gift){
   const winner=r.rolls[r.win];
   if(!winner||winner.choice==='pass'||(gift?(!r.won||!winner.me||khSealed(r.id)):(r.won||winner!==x)))return false;
   const info=gift?khGuildUpgrade(ch,r,x):khRollUpgrade(ch,q,r,x);
-  if(!info)return false;
+  if(!info||gift&&info.stored)return false;
   const {p,kit,slot,old,eq,key,lv}=info;
   const record={id:r.id,slot,old,boss:q.boss,kills:r.kills,by:gift?'gift':'roll',t:socNow()};
   if(gift)record.giver=ch.id;
@@ -197,7 +208,8 @@ function khGuildGrant(ch,q,r,x,gift){
   if(member)r.guildAward={i:p.i,n:p.n,slot,old,gift:!!gift};
   else r.khBotAward=true;
   if(gift)r.claim='guild';
-  const undoLife=member&&khLifeGrant(ch,p,ITEM[r.id],gift,info.gain);
+  if(info.stored)r.khStored=true;
+  const undoLife=member&&!info.stored&&khLifeGrant(ch,p,ITEM[r.id],gift,info.gain);
   const undoSaga=!key&&khSagaUndo(SAVE.soc,[p]);
   if(!key)khSagaGear(SAVE.soc,p,record.t,r.id);
   if(!saveGame()){
@@ -205,7 +217,7 @@ function khGuildGrant(ch,q,r,x,gift){
     if(undoLife)undoLife();
     if(key){if(before)ch.khCrewGear=before;else delete ch.khCrewGear}
     else if(before)p.kit=before;else delete p.kit;
-    delete r.guildAward;delete r.khBotAward;if(gift)delete r.claim;
+    delete r.guildAward;delete r.khBotAward;delete r.khStored;if(gift)delete r.claim;
     toast('存档失败，未分配装备');return false;
   }
   if(G?.kind==='dungeon'){
@@ -224,7 +236,7 @@ function khGuildChanges(b,a={pow:0,hp:0,crit:0,armor:0}){
   return out.join('　')||'同级常规装备水平';
 }
 function khGuildChoices(ch,r){
-  return r.rolls.map(x=>({x,v:khGuildUpgrade(ch,r,x)})).filter(t=>t.v).sort((a,b)=>b.v.gain-a.v.gain);
+  return r.rolls.map(x=>({x,v:khGuildUpgrade(ch,r,x)})).filter(t=>t.v&&!t.v.stored).sort((a,b)=>b.v.gain-a.v.gain);
 }
 function khGuildGivePanel(q,r,panel,back,next){
   const choices=khGuildChoices(CH,r), it=ITEM[r.id];
@@ -244,23 +256,32 @@ function khGuildGivePanel(q,r,panel,back,next){
   });
 }
 function khGuildCard(el,p,lv){
-  const kit={eq:socEq(p,lv),log:p.kit?.log||[]}, pc=el.querySelector('.pc');
+  const kit={...p.kit,eq:socEq(p,lv),log:p.kit?.log||[]}, pc=el.querySelector('.pc');
   if(!kit||!pc)return;
   const hero=pc.querySelector('canvas[data-look]');
   if(hero)paintLook(hero,KH_FUSION.companion(WEAR.look(p.c,p.r,p.f,kit.eq),p.n),false);
   const b=document.createElement('button');b.className='btn sm';b.textContent='看装备';
   b.style.cssText='margin-top:9px;min-height:32px';pc.lastElementChild.appendChild(b);
   b.onclick=()=>{
+    const live=G?.party?.find(u=>u.kind==='bot'&&u.soc===p.i&&u.cls===p.c);
+    const role=live?roleOf(live):TREE[p.c][botTree(p.c,p.n)].role||'dps',ti=khGuildSpecIndex(p,role,live);
+    if(lv>=LV_CAP){
+      const eq=khCrewDress(p,kit,role,ti);
+      if(eq!==kit.eq){kit.reserve=khCrewKeep(p,kit,eq);kit.eq=eq}
+    }
     const row=SLOTS.map(s=>{
       const it=ITEM[kit.eq[s]];
       return '<div style="display:flex;gap:6px;align-items:center;padding:3px;border-bottom:1px solid #493d2e;font-size:12px">'+(it?cvs('data-it="'+it.id+'"',27):'')+'<div><small class="dim">'+SLOT_N[s]+(it?' · '+it.il:'')+'</small><br>'+(it?itName(it.id):'空位')+'</div></div>';
     }).join('');
-    const log=kit.log.concat((p.train?.gear||[]).map(a=>({...a,by:'solo'}))).sort((a,b)=>b.t-a.t).map(v=>'<div style="font-size:12px;line-height:1.8">'+esc((MOB[v.boss]?.n||(v.by==='solo'?'野外':'副本')).split('·').pop())+(v.kills?' · 第 '+v.kills+' 次':'')+'　'+(v.by==='gift'?'队长赠予':v.by==='solo'?'自行刷取':v.by==='auto'?'公会出团':v.by==='ks'?'秘境 '+v.layer+' 层':'掷点获得')+'　'+itName(v.id)+'</div>').join('');
-    const live=G?.party?.find(u=>u.kind==='bot'&&u.soc===p.i&&u.cls===p.c);
-    const role=live?roleOf(live):CLS[p.c].role,ti=khGuildSpecIndex(p,role,live);
-    const effect=khGuildEffect(p,lv,kit.eq,role,ti);
-    const suit=khSuitActive(effect.counts),orange=ITEM[khBotOrange(p.c,lv,kit.eq,ti)];
-    el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+(orange?'<div style="font-size:12px;color:'+QCOL[4]+'">核心橙装　'+esc(orange.n)+'　装等满 '+KH_BOT_ORANGE_IL+' 自带，按上场主修生效</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_UP[orange.id][0].d)+'</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
+    const log=kit.log.concat((p.train?.gear||[]).map(a=>({...a,by:'solo'}))).sort((a,b)=>b.t-a.t).map(v=>'<div style="font-size:12px;line-height:1.8">'+esc((MOB[v.boss]?.n||(v.by==='solo'?'野外':'副本')).split('·').pop())+(v.kills?' · 第 '+v.kills+' 次':'')+'　'+(v.by==='pity'?'本周套装补缺':v.by==='gift'?'队长赠予':v.by==='solo'?'自行刷取':v.by==='auto'?'公会出团':v.by==='ks'?'秘境 '+v.layer+' 层':'掷点获得')+'　'+itName(v.id)+(v.stored?' · 存为备用':'')+'</div>').join('');
+    const effect=khGuildEffect(p,lv,kit.eq,role,ti),suit=khSuitActive(effect.counts);
+    const {core,common,runs,best,hero,clears}=khCrewProgress(kit,lv);
+    const kitLine=(id,rank)=>rank?'<div style="font-size:12px;color:'+QCOL[4]+'">'+esc(ITEM[id].n)+' · '+rank+' 阶</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_UP[id][rank-1].d)+'</div>':'';
+    const journey=lv<LV_CAP?'':'<div class="dim">满级五人及秘境 '+runs+' 次 · 最高限时 '+best+' 层<br>团本击杀 '+clears.join(' / ')+' · 英雄 '+hero+' 位</div>'+
+      kitLine(khOrangeId(p.c,ti),core)+kitLine(khOrangeComId(p.c),common)+
+      '<details><summary>橙装成长与备用装备 · '+(kit.reserve?.length||0)+' 件</summary><div class="dim">核心随主修生效。48 装等通关 5 次满级五人本或秘境，或达到 50 装等可激活。52 装等打完天倾八王升二阶，再到 56 装等击败 4 位英雄首领升三阶。<br>54 装等击败王庭八王解锁通用。限时 12 层或击败 8 位英雄首领升二阶，限时 15 层且击败 8 位英雄首领升三阶。<br>每周每团本击败至少 4 位不同首领，可从已击败首领处补 1 件普通套装。</div>'+
+      (kit.reserve||[]).map(id=>'<div>'+itName(id)+'</div>').join('')+'</details>';
+    el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+journey+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
     paintIcons(el);el.querySelector('[data-goback]').onclick=()=>socCard(p.i);
   };
 }

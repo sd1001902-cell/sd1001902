@@ -83,6 +83,23 @@ function run(){
     p.gcd=0;const cd=p.cds.p_drain;act();
     check.equal(used('p_soulburn'),1);check.equal(p.cds.p_drain,cd-2);
   }
+  // 圣疗的圣光在玩家手动和全自动下同耗，队友和对战不变。
+  for(const auto of [false,true]){
+    const {g,p,mate}=make('paladin',1),bot=mate();g.auto=auto;
+    const cost=tal2Cost(g,p,'pl_light');
+    check.equal(khSkillCost(g,p,'pl_light'),Math.round(cost*.9));
+    check.equal(khSkillCost(g,bot,'pl_light'),cost);
+    g.kind='arena';check.equal(khSkillCost(g,p,'pl_light'),cost)
+  }
+  // 咒焰只在可同时命中第二名交战敌人时优先。玩家没带圣击时依旧可用来填充。
+  for(const npc of [false,true])for(const pack of ['single','near','far','idle','noSmite']){
+    const {g,p,b,mate}=make('priest',2),u=npc?mate():p;
+    const other=mkMob(g,'t_fei',40,pack==='far'?400:80,0);other.combat=pack!=='idle';
+    u.target=b.id;u.res=u.resMax;u.cds.p_drain=4;check(u.flags.t_hexflame);
+    if(pack==='noSmite')u.sk[u.sk.indexOf('p_smite')]='';
+    botAct(g,u,b,pack==='single'||pack==='noSmite'?[b]:[b,other],true);
+    check.equal(u.cast?.id,pack==='near'||pack==='noSmite'?'p_prayer':'p_smite',pack+' npc='+npc)
+  }
   {
     const {g,p,b,mate,act,used}=make('priest',2),npc=mate();
     for(const kind of ['arena','bg']){

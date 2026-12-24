@@ -84,8 +84,8 @@ run(function raids(){
     clock.now+=864e5;socDays(W,socDayN(clock.now));
     if(p.train?.ks){zones.add(p.train.dg);levels.add(p.train.ks)}
   }
-  check.equal(zones.size,KS_DG.length);check.deepEqual([...levels].sort(),[2,3,4]);
-  check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));out('8 名会员加 2 名外援成团，轮换 '+zones.size+' 个秘境，2–4 层');
+  check.equal(zones.size,KS_DG.length);check.ok(levels.size>=2&&Math.max(...levels)>4&&[...levels].every(l=>l>=2&&l<=16));
+  check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));out('8 名会员加 2 名外援成团，轮换 '+zones.size+' 个秘境，随装等和历史选层');
 });
 disk.clear();
 run(function turnover(){

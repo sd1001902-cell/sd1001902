@@ -91,7 +91,7 @@ function throne(){
   }
   for(const heroic of [true,false])for(const cls of classes){
     const {g,b,n,p}=battle('nt_dragon',12,heroic,cls);
-    const armored=Math.round(1000/(heroic?1.35*1.30:1.25*1.10));
+    const armored=Math.round(1000/(heroic?1.35*1.28:1.25*1.10));
     assert.equal(ntDamage(g,p,b,1000,{}),armored);
     assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
     assert.equal(ntDamage(g,p,b,b.hpMax,{}),b.hp-Math.ceil(b.hpMax*.7));

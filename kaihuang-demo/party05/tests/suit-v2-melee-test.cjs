@@ -74,21 +74,25 @@ function run(){
     eq(khSkillCost(g,u,'w_rend'),skv(u,'w_rend','cost')-5);
     eq(khSkillCost(g,u,'w_tear'),10);
     addBuff(t,'sunder',12,{by:u.id,n:5});cast('w_cleave');cast('w_slash');
-    eq(hasBuff(t,'sunder',u.id).n,4);eq(u.res,16);eq(bonus(6),R(s.slash*1.5*k))
+    eq(hasBuff(t,'sunder',u.id).n,4);eq(u.res,16);eq(bonus(6),R(s.slash*1.5*k));
+    for(const n of [2,3]){
+      addBuff(t,'sunder',12,{by:u.id,n:5});cast('w_slash');
+      eq(hasBuff(t,'sunder',u.id).n,n,'每隔一次崩甲补一层')
+    }
   }
   {
     const {s,u,t,v,cast,bonus,k,up}=room('warrior1',2);
     addBuff(t,'sunder',12,{by:u.id,n:5});cast('w_slash');u.crit=1;cast('w_cleave');
     const hit=s.rifts[t.id].hit;near(hit,270*1.4*1.10*up(.2));
-    eq(bonus(4),R(hit*.45*k));
+    eq(bonus(4),R(hit*1.05*k));
     cast('w_slash',v);eq(bonus(6),0);
-    t.x=250;cast('w_slash');eq(bonus(6),R(hit*1.8*k))
+    t.x=250;cast('w_slash');eq(bonus(6),R(hit*1.2*k))
   }
   {
     const {s,u,t,cast,bonus,k}=room('warrior1',3);
     cast('w_cleave');eq(s.swords,1);const d=s.giant;
     addBuff(t,'sunder',12,{by:u.id,n:5});cast('w_slash');eq(s.swords,1);
-    eq(bonus(6),both(d*3.2,k));
+    eq(bonus(6),both(d*2.35,k));
     cast('w_cleave');cast('w_cleave');eq(s.giant,0);cast('w_cleave');ok(s.giant)
   }
   {
@@ -110,7 +114,7 @@ function run(){
   {
     const {g,s,u,auto,time,bonus,up}=room('warrior2',3);
     u.crit=1;for(let i=0;i<6;i++)auto();
-    eq(s.until,8);eq(s.furyCrit,3);near(KH_V2_MELEE.speed(g,u,s),up(.4));
+    eq(s.until,8);eq(s.furyCrit,3);near(KH_V2_MELEE.speed(g,u,s),up(.3));
     auto();eq(s.blood,0);const d=bonus(6);ok(d>0);time(8);ok(bonus(6)>d)
   }
   {
@@ -126,7 +130,7 @@ function run(){
     const hit=s.rifts[t.id].hit;near(hit,270*1.4*1.10*up(.2)*1.15);
     finish(a,v);eq(bonus(6),0);ok(s.rifts[t.id]);
     finish(a);ok(!s.rifts[t.id]);
-    const dmg=both(hit*1.8,k);
+    const dmg=both(hit*1.2,k);
     eq(bonus(6),dmg);cast('w_slash');eq(bonus(6),dmg,'裂隙只结算一次')
   }
   {
@@ -134,7 +138,7 @@ function run(){
     cast('w_cleave');const hit=s.giant;
     near(khSuMul(a.g,u,t,{khFrom:'w_execute'}),up(.18));
     finish(a);eq(s.giant,0);
-    const dmg=both(hit*3.2,k)+R(hit*.8*k);
+    const dmg=both(hit*2.35,k)+R(hit*.6*k);
     eq(bonus(6),dmg);eq(s.cleaves,1);cast('w_slash');eq(bonus(6),dmg)
   }
   {

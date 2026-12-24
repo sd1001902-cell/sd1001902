@@ -43,7 +43,9 @@ function run(){
       const battle=kit=>khAutoUnit({seed:12},{p,lv:40,role,tree:ti,eq:kit},{});
       const a=battle(start),b=battle(eq),crit=.15+botTalOf(c,40,ti,p.f,p.r).crit;
       near(b.max/a.max,1+e.hp);
-      near(b.dps/a.dps,(1+e.pow)*(1+.5*(crit+e.crit))/(1+.5*crit));
+      // 自主出团按完整套装与核心折算循环增益，不写回面板。
+      const rotation=1+[0,.102,.157,.232][tier]+(khGuildIl(eq)>=50?.059:0);
+      near(b.dps/a.dps,rotation*(1+e.pow)*(1+.5*(crit+e.crit))/(1+.5*crit));
       check.equal(JSON.stringify(eq),before);
       sets++;
     }
@@ -77,7 +79,7 @@ function run(){
   const [r]=rollLoot(CH,it.from,[{kind:'pc',name:CH.name,cls:CH.cls,race:CH.race,fac:CH.fac},u],()=>.99,true);
   khDrawLoot=draw;
   const x=JSON.parse(JSON.stringify(r.rolls[1]));
-  check.equal(x.khTi,2);check.equal(x.choice,'need');
+  check.equal(x.khTi,2);check.equal(x.choice,'greed','不拆 T2 六件，优先让给当场需要的队员');
   u.tree=1;u.flags.khBranch=2;khGuildBind(u,true);
   check.notDeepEqual(state(),first);
   const v=khRollUpgrade(CH,{looks:[]},r,x);

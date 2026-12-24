@@ -117,7 +117,7 @@ function run(){
     addBuff(t,'seal',15,{n:3});cast('pl_judge',t);check.equal(s.wheel,0);
     // 转火保留日轮。命中当前目标和沿途的旧目标，审判本体只记一次。
     check(s.directHit>0);
-    check.equal(amount(),Math.round(2*s.directHit*k)+Math.round(.8*s.directHit*k))
+    check.equal(amount(),Math.round(1.3*s.directHit*k)+Math.round(.8*s.directHit*k))
   }
   {
     const {u,t,s,cast,amount}=scene('priest',0,1);
@@ -187,13 +187,13 @@ function run(){
   {
     const {u,e,s,cast,step,smite,amount,mob}=scene('priest',2,3);
     check.equal(s.souls,4);smite();cast('p_drain',e);step(1);check.equal(s.souls,5);
-    u.cds.p_soulburn=4;smite();smite();check.equal(u.cds.p_soulburn,3);
+    u.cds.p_soulburn=4;u.res=0;smite();smite();check.equal(u.cds.p_soulburn,3);check.equal(u.res,2);
     const side=mob();u.res=0;
     cast('p_soulburn',e);check.equal(s.souls,0);check(amount()>0&&amount(4)>0);
-    check.equal(u.res,50); // 5 缕加剩余双灼时间，按 10 缕封顶
+    check.equal(u.res,10); // 5 缕加剩余双灼时间，按 10 缕封顶
     check(Math.abs(side.taken-.75*(amount()-side.taken))<=1);
     const prev=amount();cast('p_soulburn',e);
-    check.equal(u.res,50);check(amount()>prev);
+    check.equal(u.res,10);check(amount()>prev);
     check(Math.abs((amount()-prev)/prev-2.4/9.9)<.001)
   }
   {

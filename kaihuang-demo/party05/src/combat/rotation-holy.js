@@ -1,4 +1,10 @@
 /* 打断与机制指令已在 botAct 判断。只调整 PvE 玩家走 AI 时的优先级，保留队友原来的职责。 */
+// 咒焰消耗群愈的法力，单目标留给圣击、灼魂和焚魄。仅按能被同一发扫到的交战目标计算。
+function khHexPack(g,u,t,foes){
+  if(g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return true;
+  if(!u.sk.includes('p_smite'))return true;
+  return foes.some(e=>e!==t&&e.combat&&t2ok(u,e)&&!e.fly&&!(e.down>0)&&!e.m7down&&!e.def?.sunk&&dist(t,e)-e.r<=150);
+}
 function khHolyAI(G,u,tg,foes,still){
   if(u!==G.player || !u.flags.khBranch || (u.cls!=='paladin' && u.cls!=='priest') ||
      (G.kind!=='field' && G.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(G.mode))return false;
@@ -86,7 +92,7 @@ function khHolyAI(G,u,tg,foes,still){
       if(use('p_drain') || (khReady(G,'p_drain') && u.res<khSkillCost(G,u,'p_drain')))return true;
     }
   }
-  if(f.t_hexflame && still && (foes.length>=2 || u.res>u.resMax*.35) && use('p_prayer'))return true;
+  if(f.t_hexflame && still && ready('p_prayer') && khHexPack(G,u,tg,foes) && use('p_prayer'))return true;
   if(still || u.t2s?.fast)use('p_smite');
   return true;
 }

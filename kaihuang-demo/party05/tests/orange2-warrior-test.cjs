@@ -230,6 +230,18 @@ function run(){
 
   // ———— 四、战神之心 ————
   for(const tier of [1,2,3]){
+    // 铁壁免费复仇首波命中多个只回一份，落空不回，后两波也不再回。
+    for(const miss of [false,true]){
+      const {g,p,t,mob,cast}=setup(0,{core:1,com:tier}),side=mob(50);
+      p.hp=Math.round(p.hpMax*.55);p.res=0;const initial=p.hp;
+      if(miss)t.x=side.x=900;
+      khRevenge(g,p,khPath(g,p));ok(khReady(g,'w_quake')?.free);
+      eq(cast('w_quake'),'ok');eq(p.res,0);
+      near(p.hp-initial,miss?0:p.hpMax*D.heal,1);const after=p.hp;
+      t.x=side.x=45;
+      while(p.t2s?.quake)tal2Quake(g,p);
+      eq(p.hp,after);eq(p.res,0)
+    }
     const heart=(hp,o={})=>{const x=setup(1,{core:0,com:tier,...o});x.p.hp=Math.round(x.p.hpMax*hp);return x};
     {
       // 撕裂一次 15 怒：零头留着，三次一共 45 怒回 4 份

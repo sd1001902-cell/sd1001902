@@ -82,6 +82,42 @@ function run(){
     applyInput(g,p,g.input);
     ok(e.hp<e.hpMax&&close.hp<close.hpMax);eq(idle.hp,idle.hpMax);ok(!idle.combat);
   }
+  // 同目标第四次只增强主目标直伤。换目标、手动穿插、停手、爆发或对战不能沿用。
+  for(const mode of ['field','raid','arena','bg']){
+    const {g,p,e}=scene(character('rogue',2),mode);
+    const other=mkMob(g,'t_fei',40,e.x,e.y+5);other.hitBy={};other.combat=true;other.hp=other.hpMax=1e7;
+    p.crit=0;g.rnd=()=>.99;
+    const hit=(manual=false)=>{
+      p.res=p.resMax;p.gcd=p.cds.r_cut=0;g.t++;g.tick++;
+      const was=e.hp,side=other.hp;
+      eq(castSk(g,p,'r_cut',manual,!manual),'ok');eq(p.cp,5);
+      return [was-e.hp,side-other.hp]
+    };
+    const [main,side]=hit();ok(main>0&&side>0);
+    eq(hit()[0],main);eq(hit()[0],main);
+    const [hot,cleave]=hit();eq(cleave,side);
+    if(mode==='arena'||mode==='bg'){eq(hot,main);continue}
+    ok(hot>main*3);p.cds.r_cut=2;
+    eq(castSk(g,p,'r_cut',true),'cd');eq(hit()[0],hot);
+    eq(castSk(g,p,'r_cut',true),'queued');ok(p.khFocus);p.queue=null;
+    eq(hit(true)[0],main);eq(hit()[0],main);
+    hit();hit();eq(hit()[0],hot);g.t+=3;eq(hit()[0],main);
+    hit();hit();p.target=other.id;hit();eq(p.khFocus.n,1);
+    p.target=e.id;eq(hit()[0],main);hit();hit();p.cp=4;eq(hit()[0],main);
+    g.auto=true;eq(hit()[0],main);ok(!p.khFocus);g.auto=false;
+    hit();const burst=p.sk[SK_SLOTS];p.cds[burst]=4;
+    eq(castSk(g,p,burst,true),'cd');ok(p.khFocus);
+    p.cds[burst]=0;eq(castSk(g,p,burst,true),'ok');ok(!p.khFocus);
+    hit();ok(!p.khFocus);
+  }
+  {
+    const {g,p,e}=scene(character('paladin',2),'five');
+    p.crit=0;g.rnd=()=>.99;
+    const hit=()=>{g.t++;g.tick++;p.res=p.resMax;p.gcd=p.cds.pl_strike=0;
+      const hp=e.hp;applyInput(g,p,g.input);return hp-e.hp};
+    const base=hit();hit();hit();ok(hit()>base*3);eq(hasBuff(e,'seal').n,3);
+    hasBuff(e,'seal').n=2;eq(hit(),base);eq(hasBuff(e,'seal').n,3)
+  }
   console.log('基础自动仅使用职业基础技通过，共 '+cases+' 组，含换槽、移动、脱战、满印预按和风刃保护。');
 }
 vm.runInNewContext(raw.replace('/* party05-end */',()=>';('+run.toString()+')();'),{

@@ -63,18 +63,16 @@ const KH_RAID_EXTRA_HP={
 };
 // 相对 66b458 的倍率。顺序为生命、常规伤害、机制伤害。黑龙第一项只调整前两阶段龙甲。
 // 一行可以是整本共用的数组，也可以按首领写；按首领写时 _ 是没单列的首领用的那一行。
-// 英雄蚩尤单列（2026-12-24）：整本那一行让全队 T2 的生人队 72 场只过 15%，按用户要的「九场过两三场」调到约三成。
-// 英雄王庭前七王要有两三个难的（2026-12-24）：女巫考机制（生人队四成），骑士、伪王改成压狂暴线的输出检验，
-// 全队 T3 的生人队约五成，换英雄 T3 约七成。骑士靠加血，伪王加血并把狂暴提前到 173 秒。其余四王不动。
-// 双橙改版（2026-12-25）后队友更耐打、活得久，骑士、女巫、蚩尤加了生命，伪王略减，胜率回到改版前。量法见 tests/orange2-sim.cjs，数见 docs/kaihuang/ORANGE2.md。
+// 英雄王庭保留骑士、伪王的输出检验，放宽四件过渡队的时限。蚩尤看跟车，黑龙看接光。
+// 每个难度在同一批阵容中逐个首领复验，普通与英雄不会因进入者的装备改变倍率。
 const KH_RAID_BALANCE={
   youdu:[[1,1,1],[1.10,1.08,1.15]],
-  tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.44,1.11,1.17]}],
+  tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.38,1.10,1.14]}],
   night:[[1.10,1.08,1.15],{
     nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
     nt_count:[1.15,1.15,1.20],nt_witch:[1.08,1.08,1.08],
     nt_rider:[1.62,1.26,1.40],nt_siren:[1.15,1.15,1.25],
-    nt_king:[1.365,1.25,1.40],nt_dragon:[1.30,1.20,1.30]
+    nt_king:[1.365,1.25,1.40],nt_dragon:[1.28,1.20,1.27]
   }]
 };
 function khRaidBalance(id,heroic){
@@ -98,9 +96,9 @@ const KH_HEROIC = {
     t_fei:190, t_taowu:230, t_tuo:290, t_qiongqi:255,
     t_lei:235, t_hundun:255, t_yong:295, t_taotie:275,
     tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:195, tq_chen:235,
-    tq_zhurong:205, tq_ge:220, tq_chiyou:230, tq_gonggong:250,
+    tq_zhurong:205, tq_ge:220, tq_chiyou:240, tq_gonggong:250,
     nt_gargoyle:185, nt_wolf:200, nt_count:230, nt_witch:220,
-    nt_rider:172, nt_siren:220, nt_king:173, nt_dragon:235
+    nt_rider:191, nt_siren:220, nt_king:184, nt_dragon:243
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };

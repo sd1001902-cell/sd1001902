@@ -32,7 +32,7 @@ const KH_V2_HOLY=(()=>{
         if((id==='pl_light'||id==='pl_dawn')&&khV2(u,3,2))base*=.88;
         break;
       case 'paladin2':
-        if(id==='pl_judge'&&khV2(u,1,2))base-=5;
+        if(id==='pl_judge'&&khV2(u,1,2))base-=2;
         break;
       case 'priest0':
         if(id==='p_mend'&&khV2(u,1,2))base*=.85;
@@ -277,9 +277,9 @@ const KH_V2_HOLY=(()=>{
     }
     if(n!==3)return;
     if(khV2(u,1,4))s.charged=true;
-    if(khV2(u,3,4))s.sun=g.t+6;
+    if(khV2(u,3,4)){s.sun=g.t+6;khSuQueue(g,u,t,d*.35,4)}
     if(khV2(u,3,6)&&count(s,'wheel',2)){
-      khSuQueue(g,u,t,d*2,6);
+      khSuQueue(g,u,t,d*1.3,6);
       for(const e of khOrLine(g,u,t,560,34,t))khSuQueue(g,u,e,d*.8,6);
       khV2Proc(g,u,t,{fx:u.x,fy:u.y})
     }
@@ -295,7 +295,7 @@ const KH_V2_HOLY=(()=>{
         addBuff(t,'seal',15,{n:n+1});
         if(n===2)khHolyJudge(g,u)
       }
-      khSuQueue(g,u,t,d*(n>=3?1.6:1.2),6);
+      khSuQueue(g,u,t,d*(n>=3?1.2:.8),6);
       khV2Proc(g,u,t)
     }
   }
@@ -542,7 +542,7 @@ const KH_V2_HOLY=(()=>{
     if(sear&&drain&&khV2(u,3,4)&&!(s.twinNext>g.t+1e-7)){
       s.twinNext=g.t+1;
       khSuQueue(g,u,t,smiteBase(g,u,s,t)*.5,4);
-      cut(u,'p_soulburn',1)
+      gainRes(u,2);cut(u,'p_soulburn',1)
     }
   }
   function shadowAfter(g,u,s,id,t){
@@ -572,7 +572,7 @@ const KH_V2_HOLY=(()=>{
       const n=Math.min(10,(s.souls??4)+s.extra);
       s.souls=0;
       if(s.dual)delete s.dual[t.id];
-      gainRes(u,5*n);
+      gainRes(u,n);
       splash(g,u,t,smiteBase(g,u,s,t)*(2.4+n*.75),.75)
     }
   }
@@ -650,7 +650,7 @@ const KH_V2_HOLY=(()=>{
     if(s.key==='paladin2'){
       if(o.khFrom==='pl_strike'||(o.khFrom==='pl_blade'&&s.charged)){
         if(khV2(u,1,2))m*=up(s,1,.15);
-        if(s.charged)m*=up(s,1,o.khFrom==='pl_blade'?1.1:.35)
+        if(s.charged)m*=up(s,1,o.khFrom==='pl_blade'?.75:.35)
       }
       if(k==='pl_judge'&&khV2(u,2,2))m*=up(s,2,.2);
       if((k==='pl_judge'||k==='pl_ray'||o.khFrom==='pl_strike')&&khV2(u,3,2))m*=up(s,3,.18)

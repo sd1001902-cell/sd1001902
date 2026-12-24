@@ -9,10 +9,12 @@
 - [中配战士兑换](src/player/warrior-voucher.js)用 `node tests/mid-warrior-redeem-test.cjs index.html 上一版网页路径` 验证旧六人存档追加、满配战士保留、三系预设、战斗、集合石、重复领取和写入失败回滚。省略上一版路径可用当前构建生成样本。
 - [战士斩杀与双流血](src/combat/warrior-rogue.js)用 `node tests/war-attacks-test.cjs index.html` 检查 30% 血线、20 至 50 怒气、预按与猝死、重伤和撕裂。用 `node tests/war-bar-test.cjs index.html` 检查旧栏、切系、补主修和试用角色，可再传上一版入口。用 `node tests/war-fx-test.cjs index.html` 验证触发倒计时、图标和落刃动作。装备联动见 `tests/suit-v2-melee-test.cjs` 与 `tests/legend-forms-test.cjs`。
 - 用 `node tests/rotation-sim.cjs index.html --war=3 --spec=1 --mode=manual --seconds=120 --runs=12 --targets=1` 比较破阵和狂澜。主修序号 1、2，套装阶数 1、2、3。固定战士试用角色的其他装备、专属橙装和英雄橙武，只替换英雄套装六件，按出手前主目标血量低于 30% 分段。改为 `--mode=raid --seconds=180 --runs=48 --details` 复查英雄梼杌受走位和死亡影响的场次。新旧版均使用本版脚本和同一批种子。
-- [基础自动](src/combat/skills.js)用 `node tests/basic-only-test.cjs index.html` 检查六职业、十八主修在野外、五人本、团本、秘境、竞技场和战场的基础技白名单。三印审判、满星处决、淬毒和灼魂留给玩家。
+- [基础自动](src/combat/skills.js)用 `node tests/basic-only-test.cjs index.html` 检查六职业、十八主修在野外、五人本、团本、秘境、竞技场和战场的基础技白名单。三印审判、满星处决、淬毒和灼魂留给玩家。野外和副本中，15 级以上的破阵、惩戒、刺客、猎人、咒牧、火法和冰法从连续第 4 次基础自动起提高主目标直伤，破阵须有 80 怒、惩戒须满印、刺客须满星。切换目标、间隔超过三秒、手动施放或爆发期间重新计数。
 - [惩戒技能](src/combat/talents.js)用 `node tests/ret-attacks-test.cjs index.html` 核对直线、近身范围、斩杀刷新、三印与装备联动。用 `node tests/ret-bar-test.cjs index.html` 检查双栏、旧默认栏迁移、手调保留和切系。
 - [循环对照](tests/rotation-sim.cjs)用 `node tests/rotation-sim.cjs index.html --mode=manual --ret=low --targets=1 --seconds=120 --runs=12`。低配为英雄 T1，mid 用普通 T3，t2 将中配六件替换为普通 T2，high 用原 58.7 英雄毕业样本。三目标用 `--targets=3`。对比旧版时用同一份测试脚本读取两版入口，manual 为脚本主动出招，auto 为游戏全自动。基础自动另测。
-- [队友橙装](src/guild/equipment.js) 用 `node tests/bot-orange-test.cjs index.html` 检查 18 个主修的资格（满级、装等 50）、绑定不改装备记录、换主修与掉档、八种效果由队友触发并各自记账、同主修互不相扰、敌方与竞技场不生效。战斗逻辑在 [combat/orange.js](src/combat/orange.js)，玩家和队友同一套。
+- [同伴成长](src/guild/progression.js) 用 `node tests/crew-progress-test.cjs index.html` 复核同阶配装、贪婪备装、每周套装补缺、双橙进阶、存档和公会英雄出团。集合石的「成长」可以查看个人进度。自主训练按个人实力每天最多挑战一次，不消耗跟队秘境保底。公会出团用独立的战力估算，不计作玩家通关。
+- 用 `node tests/crew-month-sim.cjs index.html 30 4319` 从满级绿装、固定九名普通旅人开始逐日模拟。每天读写内存存档，含整趟五人本和普通团本首领，跳过团本小怪。4319 为可替换的随机种子。末尾加 `--no-orange` 可限制玩家全程不穿橙装。单次结果只代表这一队。
+- [队友橙装](src/guild/equipment.js) 用 `node tests/bot-orange-test.cjs index.html` 检查 18 个主修的资格（满级装等 50，或装等 48 且已通关 5 次满级五人本或秘境）、绑定不改装备记录、换主修与掉档、八种效果由队友触发并各自记账、同主修互不相扰、敌方与竞技场不生效。战斗逻辑在 [combat/orange.js](src/combat/orange.js)，玩家和队友同一套。
 
 - [低配刺客兑换](src/player/hunter-voucher.js) 用 `node tests/rogue-redeem-test.cjs index.html` 核对英雄幽都装备、三系橙装、实战触发、角色追加及防重。四栏已满时只为本次刺客兑换追加一格。正式码用标准输入验证。
 

@@ -46,7 +46,11 @@ const KH_AUTO_TASK={
 function khAutoUnit(W,row,lead){
   const {p,lv,role}=row, c=p.c, tree=khGuildSpecIndex(p,role,row);
   const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
-  const eq=row.eq||p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role,tree);
+  const kit=row.eq?{eq:row.eq,path:p.kit?.path}:p.kit||{eq:khGuildStarter(p,lv)};
+  const eq=lv>=LV_CAP?khCrewDress(p,kit,role,tree):kit.eq,gear=khGuildEffect(p,lv,eq,role,tree);
+  // 自主出团按档位估计循环增益。实战由各自技能结算，不复用这份折算。
+  const {core,common}=khCrewProgress({...kit,eq},lv);
+  const bonus=1+khCrewBonus(gear.counts)+(core ? .059+.016*(core-1) : 0)+common*.025;
   const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp);
   const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
   const crit=.15+gear.crit+T.crit+(race.crit||0)/100;
@@ -54,7 +58,7 @@ function khAutoUnit(W,row,lead){
   const command=(lead.command??50)/100,tactics=(lead.tactics??50)/100;
   const rank=clamp(.69*skill+.16*command+.15*tactics+.05*(lead.teamwork||0),0,1);
   const avoid=clamp(.43+.56*rank+.026*clamp(row.practice||0,0,8),.43,.985);
-  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*(.78+.31*rank)*(1+.5*crit);
+  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*bonus*(.78+.31*rank)*(1+.5*crit);
   const dmg=role==='tank'?274:role==='heal'?79:({
     warrior:[0,663,672],paladin:[0,0,616],priest:[0,0,714],
     rogue:[812,810,797],hunter:[795,789,810],mage:[806,824,799]
@@ -65,7 +69,7 @@ function khAutoUnit(W,row,lead){
     hps:role==='heal'?healing*T.healP*power*(.65+.35*lv/40):0,
     interrupt:SK[INTR_SK[c]]?.lv<=lv};
 }
-function khAutoFight(W,team,dg,boss,lead,R){
+function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
   const D=DUNGEON[dg],M=MOB[boss],k=lvK(D.lv),raid=!!D.raid,nt=NT_CLOCK[boss];
   const units=team.map(x=>khAutoUnit(W,x,lead)),alive=u=>u.hp>0;
   const tanks=units.filter(u=>u.role==='tank'),heals=units.filter(u=>u.role==='heal');
@@ -73,8 +77,8 @@ function khAutoFight(W,team,dg,boss,lead,R){
   // 双禽、三祝分别计血，双生石像鬼共用一条血。
   const spells=[M.abil,M.m4,M.m5,M.m6,M.m7].filter(Boolean).flat();
   const echo=M.twin?MOB[M.twin].hp:boss==='tq_chen'?MOB.tq_xing.hp+MOB.tq_chao.hp:0;
-  // 公会自主出团只打普通。三祝总血一起调，相柳蛇首和其余召唤物仍用原来的 scale。
-  const scale=k*dgTalK(dg),bossK=raid?khRaidBossHpK(boss,false):1;
+  // 三祝总血一起调，相柳蛇首和其余召唤物仍用原来的 scale。
+  const scale=k*dgTalK(dg),bossK=raid?khRaidBossHpK(boss,heroic)*(heroic?KH_HEROIC.boss.hp:1):1;
   const max=Math.round((M.hp+echo)*scale*bossK);
   const head=spells.find(a=>a.k==='heads');
   const tasks=KH_AUTO_TASK[boss].map(([key,mode,text,need])=>{
@@ -85,14 +89,19 @@ function khAutoFight(W,team,dg,boss,lead,R){
   });
   const tail=raid?(D.stages.findIndex(s=>s.boss===boss)/7):0;
   const [tankHit,otherHit]=dgTalD(dg)||[1,1];
-  const melee=M.dmg*k/M.iv*tankHit*(raid?.89:.95);
+  // 自主普通团已有自己的承伤基准，英雄取同首领相对普通的倍率。
+  const factor=heroic?KH_HEROIC.boss.pow*khRaidBalance(boss,true)[1]/khRaidBalance(boss,false)[1]*
+    (dg==='night'?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1):1;
+  const melee=M.dmg*k/M.iv*tankHit*(raid?.89:.95)*factor;
   let hp=max,lowHp=max,step=0,t=0,why='',last='',lost='',next=nt?11:14,slow=0,burst=0,streak=0;
   let adds=head?head.start*MOB[head.mob].hp*scale:0;
   let stage=1,lights=0,marks=0,finish=0,bells=0,heart=0;
   const lightTimes=[5,15,25,35,37];
-  const dragon=boss==='nt_dragon',cap=M.enrage||360;
+  const dragon=boss==='nt_dragon',rage=heroic?KH_HEROIC.enrage[boss]:Infinity;
+  const cap=heroic?rage+KH_HEROIC.grace:M.enrage||360;
+  let bolt=KH_HEROIC.bolt.first+KH_HEROIC.bolt.warning;
   // 黑龙分段结算，额外生命只算在破鳞与折翼，保留胸甲、龙心原有血量和时限。
-  const earlyDmg=dragon?1/khDragonPhaseK(false):1;
+  const earlyDmg=dragon?1/khDragonPhaseK(heroic):1;
   const pick=arr=>{
     if(!arr.length)return null;
     const n=Math.floor(R()*arr.length);
@@ -156,7 +165,12 @@ function khAutoFight(W,team,dg,boss,lead,R){
     if(!tank||!heals.some(alive)||!dps.some(alive)){
       why=lost||last||(!tank?'坦克全部倒下':'治疗或输出全部倒下');break
     }
-    hurt(tank,melee*(1-tank.armor)*dt*(.91+R()*.18),'主坦倒下');
+    hurt(tank,melee*(1-tank.armor)*dt*(.91+R()*.18)*(t>rage?2.5:1),'主坦倒下');
+    if(heroic&&t>=bolt&&!(dragon&&stage>=3)){
+      bolt=t+KH_HEROIC.bolt.interval;
+      const v=pick(units);
+      if(v&&!handles(v,.04))hurt(v,v.max*KH_HEROIC.bolt.pct,'英雄落雷');
+    }
     if(boss==='t_taotie'||boss==='tq_gonggong')stage=1+spells.find(a=>a.k==='phase').at.filter(x=>hp<=max*x).length;
     if(stage===3&&!dragon)pulse(dt*.018,'末阶段持续失血');
     if(stage<3||!dragon)for(const q of tasks)if(t>=q.next){

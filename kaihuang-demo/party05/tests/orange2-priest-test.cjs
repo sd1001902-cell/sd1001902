@@ -163,6 +163,17 @@ function exercise(){
     assert.equal(Object.keys(s().marks).length,2)
   }
 
+  // 有人濒危、多人受伤、缺蓝时让常规治疗先行动，不能为了铺标记先抢走公共冷却。
+  for(const reason of ['critical','many','lowMana']){
+    const {g,p,m,b}=scene(1,{auto:true,mates:3});
+    tickG(g);cancelCast(g,p);p.gcd=p.cds.p_ward=0;g.khBurst=null;
+    p.res=p.resMax*(reason==='lowMana'?.5:1);
+    for(const u of m){u.shield=0;u.hp=u.hpMax*(reason==='many'?.7:1)}
+    m[0].hp=m[0].hpMax*(reason==='critical'?.3:.65);
+    assert.equal(khOrWant(g,p,b,[b],true),false,reason);
+    assert.equal(p.gcd,0);assert.ok(!p.cast&&!m[0].shield)
+  }
+
   // —— 魂灯：两次存量、回充、双灼不消失、倍数 ——
   const burn=(core,sum=0)=>{
     const t=scene(2,{core}),{g,p,b,step}=t;step(.1);

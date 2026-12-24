@@ -261,7 +261,8 @@ function exercise(){
     // 自己排队的速射、按住连放都不算手按
     const S=scene(0,0,1);hand(S)('h_quick');S.go(.5);assert.equal(castSk(S.g,S.u,'h_quick',false),'cd');assert.equal(count(S.g,'return'),0);
     // 晕住时不射，机会还留着
-    S.u.stun=.2;hand(S)('h_quick');assert.equal(count(S.g,'return'),0);S.go(.3);hand(S)('h_quick');assert.equal(count(S.g,'return'),1)
+    S.u.khFocus={n:4};S.u.stun=.2;hand(S)('h_quick');assert.equal(count(S.g,'return'),0);assert.ok(S.u.khFocus);
+    S.go(.3);hand(S)('h_quick');assert.equal(count(S.g,'return'),1);assert.ok(!S.u.khFocus,'手动折返箭成功也要重计基础自动')
   }
   for(const ti of [0,1,2]){
     // 折返箭自己不再触发核心橙、套装和主修强化
@@ -304,7 +305,20 @@ function exercise(){
     S=pair(1);for(let i=0;i<3;i++){releaseSkill(S.g,S.mate,'h_quick',S.b,false);S.wait(.5)}releaseSkill(S.g,S.u,'h_quick',S.b,false);S.wait(.5);
     assert.deepEqual([khHunRoar(S.g,S.u.khOr),khHunRoar(S.g,S.mate.khOr)],[1,3]);
     S=pair(2);releaseSkill(S.g,S.u,'h_bomb',S.b,false);S.wait(1.1);assert.ok(S.u.khOr.eyes[S.b.id]>S.g.t);assert.ok(!S.mate.khOr?.eyes);
-    assert.ok(!S.mate.khOrC,'通用橙只有玩家有');
+    assert.ok(!S.mate.khOrC,'仅核心橙的队友没有折返箭');
+    // 解锁通用橙的队友自动补箭。玩家的手动与基础自动不代射，双方不共享窗口。
+    for(const basic of [false,true])for(const tier of [1,2,3]){
+      S=pair(1);S.g.khBasic=basic;S.g.manual=true;
+      for(const u of [S.u,S.mate]){
+        u.flags={...u.flags,khOrCom:'hunter',khOrComT:tier};u.res=50;u.gcd=5;
+        releaseSkill(S.g,u,'h_quick',S.b,false)
+      }
+      S.wait(.1);assert.equal(count(S.g,'return'),0);S.wait(.5);
+      assert.equal(count(S.g,'return',S.u),0);assert.equal(count(S.g,'return',S.mate),1);
+      assert.ok(S.u.khOrC.until>S.g.t&&S.mate.khOrC.rest>S.g.t);
+      releaseSkill(S.g,S.mate,'h_quick',S.b,false);S.wait(.6);
+      assert.equal(count(S.g,'return',S.mate),1,'队友受折返箭内置冷却限制')
+    }
     botAI=realBot
   }
 
@@ -333,7 +347,7 @@ function exercise(){
         if(ti===1){assert.equal(khHunRoar(G,off.u.khOr||{}),0);assert.ok(on.seen.howl>=1);assert.equal(on.burst.length,off.burst.length)}
         else{assert.ok(on.burst.length>off.burst.length,TREE.hunter[ti].n+' 爆发应更勤');assert.ok(on.burst[1]-on.burst[0]<45)}
         if(ti===2){near(on.burst[1]-on.burst[0],SK.h_gale.cd*.5,'队友游击间隔',.5);assert.ok(on.seen.gale>=2)}
-        assert.ok(!on.seen.return,'队友没有通用橙')
+        assert.ok(!on.seen.return,'仅穿核心的队友没有折返箭')
       }
       // 游击期间队友被迫走位：速射和瞬发的瞄射轮着放，不停手
       const {g,u,b}=fight(2,1),cast=[];
