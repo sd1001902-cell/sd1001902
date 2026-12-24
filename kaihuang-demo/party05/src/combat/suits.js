@@ -50,6 +50,8 @@ function khV2Crit(g,u,t,o){
   return khV2Direct(o)?khV2Call(g,u,'crit',t,o,khV2Source(g,u,o))||0:0
 }
 function khSuHit(g,u,t,d,crit,o){
+  // 套装按比例追加的伤害只看原来那一击，强化血刃的倍数不再放大一遍
+  if(u.khOrK>1&&u.cls==='warrior'&&!o.khPeriodic&&!o.khPoison)d=Math.round(d/u.khOrK);
   if(t.team===1&&d>0&&khV2Direct(o))khV2Call(g,u,'hit',t,d,crit,o,khV2Source(g,u,o))
 }
 function khSuTick(g,u){

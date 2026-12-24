@@ -527,7 +527,7 @@ function tal2After(G, u, id, tg) {
 /* 怒溢：输出战士怒气 80 以上，普攻之后多耗 20 怒气多砍一截（不占公共冷却）。破甲每层多一成，血怒必定暴击 */
 const WAR_K = { rend: 260, rendCrit: .1, blade: 170, bladeN: .1, dump: 90, dumpGap: 70, gap: .5 };      // 裂锋、血刃的伤害（强度 100% 时）、裂锋给狂澜加的暴击、血刃每层血怒加几成；电脑：怒气到 dump 先按裂锋，重斩在冷却时到 dumpGap 就按，重斩还要等 gap 秒以上时裂锋补空档
 function warOverflow(G, u, tg) {
-  u.res -= WAR_OVF.cost; const sd = u.flags.sunder ? hasBuff(tg, 'sunder', u.id) : null, k = 1 + (sd ? .1 * sd.n : 0);
+  u.res -= WAR_OVF.cost; if (khOrHas(u)) khOrCall(G, u, 'spend', 'auto', WAR_OVF.cost); const sd = u.flags.sunder ? hasBuff(tg, 'sunder', u.id) : null, k = 1 + (sd ? .1 * sd.n : 0);
   const ck = u.flags.fury ? .3 : 0; u.crit += ck; dealDmg(G, u, tg, WAR_OVF.dmg * k, { phys: 1, melee: 1 }); u.crit -= ck; ev(G, { k: 't2', e: 'ovf', u: u.id, t: tg.id });
 }
 /* 契兽咬了一口以后：同心叠层、兽王溅射 */
