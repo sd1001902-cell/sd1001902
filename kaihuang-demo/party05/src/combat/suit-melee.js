@@ -441,7 +441,7 @@ const KH_V2_MELEE=(()=>{
       if(s.discs){s.discs--;khSuQueue(g,u,t,d*.45,4)}
       if(s.double){
         s.double--;khSuQueue(g,u,t,d*.8,4);
-        u.cp=Math.min(5,(u.cp||0)+1)
+        khComboAdd(g,u,1)
       }
       if(s.feathers>=4)feathers(g,u,s,t,4);
       return

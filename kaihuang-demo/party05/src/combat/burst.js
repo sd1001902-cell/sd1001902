@@ -123,7 +123,7 @@ function khBurstAfter(g,u,id,t){
       if(id==='h_quick' && u.cds[id]>1)u.cds[id]=1;
       break;
     case 'r_phases':
-      if(id==='r_cut'||id==='r_stab')u.cp=Math.min(5,(u.cp||0)+1);
+      if(id==='r_cut'||id==='r_stab')khComboAdd(g,u,1);
       if(id==='r_exec'){gainRes(u,30);u.cp=Math.max(2,u.cp||0)}
       break;
   }

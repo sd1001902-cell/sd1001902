@@ -170,19 +170,19 @@ khRegister('warrior',[
 ]);
 
 function khFrontExec(g,u,tg,m,n,a) {
-  const shadow=a?.data?.echo && n===5 && tg.hp<tg.hpMax*.25;
-  const hit=dealDmg(g,u,tg,(50+72*n)*m*(tg.hp<tg.hpMax*.35?1.6:1),{phys:1,melee:1});
+  const shadow=a?.data?.echo && n===5 && tg.hp<tg.hpMax*.25, melee=khKnifeFar(u)?0:1;      // 飞刃远处放出的不算近战
+  const hit=dealDmg(g,u,tg,(50+72*n)*m*(tg.hp<tg.hpMax*.35?1.6:1),{phys:1,melee});
   const dmg=hit<0?-hit-1:hit;
   if (dmg>0 && u.alive && (u.flags.t_windblade || u.flags.t_backcut)) {
     let count=0;
     for (const e of t2foes(g,u,tg.x,tg.y,120)) {
       if(e===tg || !khFrontEnemy(u,e))continue;
-      dealDmg(g,u,e,(50+72*n)*m*.5,{phys:1,melee:1,khExtra:1});
+      dealDmg(g,u,e,(50+72*n)*m*.5,{phys:1,melee,khExtra:1});
       if(++count===3)break;
     }
   }
   if (shadow && dmg>0 && tg.alive && u.alive) {
-    dealDmg(g,u,tg,dmg*.3,{raw:1,nocrit:1,khEcho:1,khExtra:1});
+    dealDmg(g,u,tg,dmg*.3,{raw:1,nocrit:1,khEcho:1,khExtra:1,khOr:1});      // 按实际伤害算的，橙装的出手倍数不再乘一遍
   }
 }
 function khAmbush(g,u,p) {
