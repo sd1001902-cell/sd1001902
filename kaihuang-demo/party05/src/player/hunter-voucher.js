@@ -1,4 +1,5 @@
-// 猎人、圣骑士和刺客由本地装备模板生成。每份存档各限领一次，不导入其他角色、财物或副本进度。
+// 体验角色由本地装备模板生成。每份存档各限领一次，不导入其他角色、财物或副本进度。
+const KH_MID_WARRIOR_GIFT={prefix:'ZP',digest:'CZFW0KXJlYTxuDnBFUcBO9vnSG_wxw7awbLtotMDRWI'};
 const KH_HUNTER_GIFT={prefix:'LR',digest:'tg0zRXHS5gg0iH28U1hFDQKIcWyGRytvT4kShJ0S-yo'};
 
 const KH_PALADIN_GIFT={prefix:'QS',digest:'fL1_0ydvSCy8PvFK1V8RoSsOW1RgBOnis2uNtlJk7JQ'};
@@ -60,7 +61,8 @@ function khHunterPreset(fac){
 }
 
 async function khRedeemTrial(gift,code,stillOpen){
-  const offer=gift===KH_ROGUE_GIFT?{label:'刺客',tier:'低配',flag:'khRogueGift',trial:'khRogueTrial',make:khRoguePreset}:
+  const offer=gift===KH_MID_WARRIOR_GIFT?{label:'战士',tier:'中配',flag:'khMidWarriorGift',trial:'khMidWarriorTrial',make:khMidWarriorPreset}:
+    gift===KH_ROGUE_GIFT?{label:'刺客',tier:'低配',flag:'khRogueGift',trial:'khRogueTrial',make:khRoguePreset}:
     gift===KH_LOW_PALADIN_GIFT?{label:'骑士',tier:'低配',flag:'khLowPaladinGift',trial:'khLowPaladinTrial',make:khLowPaladinPreset}:
     gift===KH_PALADIN_GIFT?{label:'骑士',tier:'中配',flag:'khPaladinGift',trial:'khPaladinTrial',make:khPaladinPreset}:
     gift===KH_HUNTER_GIFT?{label:'猎人',tier:'中配',flag:'khHunterGift',trial:'khHunterTrial',make:khHunterPreset}:null;
@@ -79,11 +81,12 @@ async function khRedeemTrial(gift,code,stillOpen){
     if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
       return {error:'请先完成存档同步，再领取'+label+'。'};
     if(save[flag]||save.chars.some(c=>c[trial]&&(gift!==KH_PALADIN_GIFT||!c.khLowPaladinTrial)))return {error:'本存档已领取过'+tier+label+'。'};
-    // 低配刺客和低配骑士可各自追加一次，仍由存档校验核对具体身份。
-    const extra=gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
+    // 中配战士、低配刺客和低配骑士可各自追加一次，仍由存档校验核对具体身份。
+    const extra=gift===KH_MID_WARRIOR_GIFT||gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
     if(!extra&&save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
     const hero=make(ch.fac);
     khAppendTrial(hero,flag);
+    if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，橙武和橙装均未升阶。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
     if(gift===KH_ROGUE_GIFT)return {rogue:hero,message:'已新增 40 级刺客「'+hero.name+'」，装等 '+charStats(hero).il+'。英雄 T1 无面六件套，橙武和橙装均未升阶。角色页点「奇袭 ▾」可切换淬毒或影遁。'};
     if(gift===KH_PALADIN_GIFT||gift===KH_LOW_PALADIN_GIFT)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。'+(hero.khLowPaladinTrial?'英雄 T1 照幽':'普通 T3 ')+'六件套，橙武和橙装均未升阶。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
     return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，橙武和橙装均未升阶。角色页点「精准 ▾」可切换驭兽或游猎。'};

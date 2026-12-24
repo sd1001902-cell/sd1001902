@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b4b295f96ac1">
+<meta name="kh-ver" content="e139424aa72a">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -17189,18 +17189,48 @@ dungeon.bar[3]='w_rend';delete dungeon.lvOff.w_rend;
 if(ti===1)khWarBar({...dungeon,tal:ch.tal},true);
 }
 const KH_WARRIOR_VOUCHER={publicKey:{"kty":"EC","crv":"P-256","x":"H-j6OhMAwBG8WmvUxnxmk_QCxjKdoDzfp2dGvZD-8Q0","y":"Rcy9PPVWb1znqKS2wiSzaRYOHp0nzK0wCKPz8EzPZcM"}};
-function khWarriorPreset(){
+function khWarriorFits(mid){
+const gear=id=>mid?id:khHeroItemId(id);
 const common={
-weapon:'khlegend_warrior_57_hero',neck:'nt_dragon_neck_hero',back:'rare6_nt_dragon_hero',
-wrist:'nt_dragon_wristplate_hero',ring:'rare6_nt_king_hero',ring2:'set3_warrior_ring_hero',
-trinket:'nt_dragon_trinket_hero',trinket2:'nt_king_trinket_hero'
+weapon:mid?KH_LEGEND.warrior:'khlegend_warrior_57_hero',neck:gear('nt_dragon_neck'),back:gear('rare6_nt_dragon'),
+wrist:gear('nt_dragon_wristplate'),ring:gear('rare6_nt_king'),ring2:gear('set3_warrior_ring'),
+trinket:gear('nt_dragon_trinket'),trinket2:gear('nt_king_trinket')
 };
-for(const slot of KH_WEAVE_PARTS)if(slot)common[slot]=khHeroItemId('set3_warrior_'+slot);
-const fits=[
-{...common,back:khOrangeId('warrior',0),wrist:'nt_king_wristplate_hero'},
+for(const slot of KH_WEAVE_PARTS)if(slot)common[slot]=gear('set3_warrior_'+slot);
+return [
+{...common,back:khOrangeId('warrior',0),wrist:gear('nt_king_wristplate')},
 {...common,wrist:khOrangeId('warrior',1)},
 {...common,ring2:khOrangeId('warrior',2)}
 ];
+}
+function khMidWarriorPreset(fac){
+const bad=()=>{throw Error('中配战士配装与当前版本不兼容，未领取。')};
+const name=['','一','二','三','四','五','六'].map(s=>'破军'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+if(!name)throw Error('战士角色名已被占用，原角色已保留。');
+const hero=newChar(fac,fac==='star'?'kuafu':'human','warrior',name),owned=new Set();
+hero.lv=LV_CAP;hero.khWarriorTrial=1;hero.khMidWarriorTrial=1;
+for(const [i,eq] of khWarriorFits(true).entries()){
+hero.eq={};
+for(const slot of SLOTS){
+const id=eq[slot],it=ITEM[id];
+if(!it||it.heroic||!khCanSlot(hero,it,slot))bad();
+hero.eq[slot]=id;owned.add(id);
+}
+if(!khWarriorTrain(hero,i)||!khFitSave(hero,i,TREE.warrior[i].n))bad();
+hero.khFits[i].khWarrior=i+1;
+const f=charStats(hero).flags;
+if(f.khLegend!=='warrior'||f.khForm!=='warrior'+i||f.khOrange!=='warrior'+i||f.khOrT!==1||
+f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
+}
+if(owned.size!==18||!khWarriorTrain(hero,1))bad();
+hero.eq={...hero.khFits[1].eq};
+const worn=new Set(Object.values(hero.eq));
+hero.bag=[...owned].filter(id=>!worn.has(id));
+for(const id of owned)khRemember(hero,id,{source:'中配战士体验装备'});
+return hero;
+}
+function khWarriorPreset(){
+const fits=khWarriorFits(false);
 const tree=TREE.warrior[0],cap=tree.t.find(t=>t.row===5);
 return {name:cap?.n||tree.n,fits}
 }
@@ -17229,6 +17259,7 @@ khAppendTrial(hero,'khWarriorImported');
 return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。在角色页点「铁壁 ▾」切换破阵或狂澜。'}
 }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加战士，请检查存档后重试。'}}
 }
+const KH_MID_WARRIOR_GIFT={prefix:'ZP',digest:'CZFW0KXJlYTxuDnBFUcBO9vnSG_wxw7awbLtotMDRWI'};
 const KH_HUNTER_GIFT={prefix:'LR',digest:'tg0zRXHS5gg0iH28U1hFDQKIcWyGRytvT4kShJ0S-yo'};
 const KH_PALADIN_GIFT={prefix:'QS',digest:'fL1_0ydvSCy8PvFK1V8RoSsOW1RgBOnis2uNtlJk7JQ'};
 const KH_LOW_PALADIN_GIFT={prefix:'DQ',digest:'jjZn6ulx9iMmWzvyAdjLn-QnYAZ-01boyXhTsaQaHgI'};
@@ -17282,7 +17313,8 @@ for(const id of owned)khRemember(hero,id,{source:'猎人体验装备'});
 return hero;
 }
 async function khRedeemTrial(gift,code,stillOpen){
-const offer=gift===KH_ROGUE_GIFT?{label:'刺客',tier:'低配',flag:'khRogueGift',trial:'khRogueTrial',make:khRoguePreset}:
+const offer=gift===KH_MID_WARRIOR_GIFT?{label:'战士',tier:'中配',flag:'khMidWarriorGift',trial:'khMidWarriorTrial',make:khMidWarriorPreset}:
+gift===KH_ROGUE_GIFT?{label:'刺客',tier:'低配',flag:'khRogueGift',trial:'khRogueTrial',make:khRoguePreset}:
 gift===KH_LOW_PALADIN_GIFT?{label:'骑士',tier:'低配',flag:'khLowPaladinGift',trial:'khLowPaladinTrial',make:khLowPaladinPreset}:
 gift===KH_PALADIN_GIFT?{label:'骑士',tier:'中配',flag:'khPaladinGift',trial:'khPaladinTrial',make:khPaladinPreset}:
 gift===KH_HUNTER_GIFT?{label:'猎人',tier:'中配',flag:'khHunterGift',trial:'khHunterTrial',make:khHunterPreset}:null;
@@ -17301,10 +17333,11 @@ if(KC.active)kcValid();
 if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
 return {error:'请先完成存档同步，再领取'+label+'。'};
 if(save[flag]||save.chars.some(c=>c[trial]&&(gift!==KH_PALADIN_GIFT||!c.khLowPaladinTrial)))return {error:'本存档已领取过'+tier+label+'。'};
-const extra=gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
+const extra=gift===KH_MID_WARRIOR_GIFT||gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
 if(!extra&&save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
 const hero=make(ch.fac);
 khAppendTrial(hero,flag);
+if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，橙武和橙装均未升阶。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
 if(gift===KH_ROGUE_GIFT)return {rogue:hero,message:'已新增 40 级刺客「'+hero.name+'」，装等 '+charStats(hero).il+'。英雄 T1 无面六件套，橙武和橙装均未升阶。角色页点「奇袭 ▾」可切换淬毒或影遁。'};
 if(gift===KH_PALADIN_GIFT||gift===KH_LOW_PALADIN_GIFT)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。'+(hero.khLowPaladinTrial?'英雄 T1 照幽':'普通 T3 ')+'六件套，橙武和橙装均未升阶。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
 return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，橙武和橙装均未升阶。角色页点「精准 ▾」可切换驭兽或游猎。'};
@@ -17912,7 +17945,7 @@ async function khRedeemGift(raw,stillOpen){
 const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
 if(/^ZS1-/i.test(signed))return khRedeemWarrior(signed,stillOpen);
 const code=khNormalizeGift(signed);
-const trial=[KH_HUNTER_GIFT,KH_PALADIN_GIFT,KH_LOW_PALADIN_GIFT,KH_ROGUE_GIFT].find(gift=>code.startsWith(gift.prefix));
+const trial=[KH_MID_WARRIOR_GIFT,KH_HUNTER_GIFT,KH_PALADIN_GIFT,KH_LOW_PALADIN_GIFT,KH_ROGUE_GIFT].find(gift=>code.startsWith(gift.prefix));
 if(trial)return khRedeemTrial(trial,code,stillOpen);
 if(code.startsWith(KH_GOLD_GIFT.prefix))return khRedeemGold(code,stillOpen);
 if(code.startsWith(KH_RAID_GIFT.prefix)){
@@ -54069,7 +54102,8 @@ if (typeof afterStage === 'function') { const f = afterStage; afterStage = funct
 if (typeof raidAfterStage === 'function') { const f = raidAfterStage; raidAfterStage = function () { const r = f.apply(this, arguments); meterSnap(); return r } }
 function khTrialSlotsFit(chars){
 const rogue=chars.some(c=>c?.khRogueTrial===1),knight=chars.some(c=>c?.khLowPaladinTrial===1);
-return chars.length<=CHAR_MAX+Number(rogue)+Number(knight);
+const warrior=chars.some(c=>c?.khMidWarriorTrial===1);
+return chars.length<=CHAR_MAX+Number(rogue)+Number(knight)+Number(warrior);
 }
 function khCheckImport(save,repair=false){
 const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
@@ -54110,7 +54144,7 @@ scan(value[key],depth+1);
 }
 scan(save,0);
 need(obj(save)&&save.v===1,'不支持这个存档版本');
-need(list(save.chars,CHAR_MAX+2)&&save.chars.length>0&&khTrialSlotsFit(save.chars),'存档角色数量异常');
+need(list(save.chars,CHAR_MAX+3)&&save.chars.length>0&&khTrialSlotsFit(save.chars),'存档角色数量异常');
 need(int(save.cur,-1,save.chars.length-1),'当前角色栏位异常');
 if(repair)khRepair(save);
 if(save.t!==undefined)need(time(save.t),'存档时间异常');
@@ -54131,6 +54165,8 @@ if(save.khJukunGift!==undefined)need(save.khJukunGift===1,'巨鲲赠礼记录异
 if(save.khRaidResetGift!==undefined)need(save.khRaidResetGift===1,'团本重置码记录异常');
 if(save.khRaidResetGift2!==undefined)need(int(save.khRaidResetGift2,1,5),'团本重置码记录异常');
 if(save.khWarriorImported!==undefined)need(save.khWarriorImported===1,'战士导入记录异常');
+if(save.khMidWarriorGift!==undefined)need(save.khMidWarriorGift===1,'中配战士兑换记录异常');
+need(save.chars.filter(ch=>ch?.khMidWarriorTrial===1).length<=1,'中配战士体验角色重复');
 if(save.khHunterGift!==undefined)need(save.khHunterGift===1,'猎人兑换记录异常');
 need(save.chars.filter(ch=>ch?.khRogueTrial===1).length<=1,'刺客体验角色重复');
 need(save.chars.filter(ch=>ch?.khLowPaladinTrial===1).length<=1,'低配骑士体验角色重复');
@@ -54332,6 +54368,7 @@ if(ch.raid)week(ch.raid);
 if(ch.khHeroWeek!==undefined)heroWeek(ch.khHeroWeek);
 if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
 if(ch.khWarriorTrial!==undefined)need(ch.khWarriorTrial===1&&ch.cls==='warrior'&&ch.lv===LV_CAP,'战士角色记录异常');
+if(ch.khMidWarriorTrial!==undefined)need(ch.khMidWarriorTrial===1&&ch.khWarriorTrial===1&&save.khMidWarriorGift===1,'中配战士角色记录异常');
 if(ch.khHunterTrial!==undefined)need(ch.khHunterTrial===1&&ch.cls==='hunter'&&ch.lv===LV_CAP&&save.khHunterGift===1,'猎人角色记录异常');
 if(ch.khLowPaladinTrial!==undefined)need(ch.khLowPaladinTrial===1&&ch.khPaladinTrial===1&&save.khLowPaladinGift===1,'低配骑士角色记录异常');
 if(ch.khPaladinTrial!==undefined)need(ch.khPaladinTrial===1&&ch.cls==='paladin'&&ch.lv===LV_CAP&&(ch.khLowPaladinTrial===1||save.khPaladinGift===1),'骑士角色记录异常');
@@ -55599,7 +55636,7 @@ function khWarriorDestination(owner,redeem=false){
 const outside=redeem?SCREEN!=='pop'||!CH||SAVE.chars[SAVE.cur]!==CH:SCREEN!=='transfer'||!!CH;
 if(outside||G||khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
 throw Error('请先核对存档并完成同步，再导入角色。');
-if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial))throw Error('这份存档已领取过三系战士，请在选角页查看。');
+if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial&&!c.khMidWarriorTrial))throw Error('这份存档已领取过三系战士，请在选角页查看。');
 if(SAVE.chars.length>=CHAR_MAX)throw Error('角色栏已满，未替换任何角色。');
 const match=SAVE.chars.filter(c=>c.cls==='mage'&&c.lv===40&&c.name===owner);
 if(match.length!==1)throw Error('请核对存档中是否只有一名对应的 40 级法师。');
@@ -63449,7 +63486,7 @@ const K=W?.life?.kin,num=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n
 const person=i=>num(i)&&!!W.P[i],obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const list=(a,n)=>a===undefined||Array.isArray(a)&&a.length<=n;
 if(!obj(K)||K.visit!==undefined&&K.visit!==1||K.day!==undefined&&!num(K.day)||
-!list(K.edges,KH_KIN_LIMIT)||!list(K.groups,8)||!list(K.schools,CHAR_MAX+2)||!list(K.plans,CHAR_MAX+2))return false;
+!list(K.edges,KH_KIN_LIMIT)||!list(K.groups,8)||!list(K.schools,CHAR_MAX+3)||!list(K.plans,CHAR_MAX+3))return false;
 const keys=new Set(),members=new Set(),degree=new Map(),faces={star:0,seal:0};
 for(const e of K.edges||[]){
 if(!obj(e)||!person(e.a)||!person(e.b)||e.a===e.b||W.P[e.a].f!==W.P[e.b].f||

@@ -1,18 +1,49 @@
 // 只保留用于 Web Crypto 验签的公开公钥。签发端不在游戏里；客户端不保存兑换码。
 // 适用于同名法师的单机存档，每份存档只追加一次。昵称匹配并非全服账号认证。
 const KH_WARRIOR_VOUCHER={publicKey:{"kty":"EC","crv":"P-256","x":"H-j6OhMAwBG8WmvUxnxmk_QCxjKdoDzfp2dGvZD-8Q0","y":"Rcy9PPVWb1znqKS2wiSzaRYOHp0nzK0wCKPz8EzPZcM"}};
-function khWarriorPreset(){
+// 两档共用三套部位搭配，满配保留英雄装与升阶武器。橙装按主修选择。
+function khWarriorFits(mid){
+  const gear=id=>mid?id:khHeroItemId(id);
   const common={
-    weapon:'khlegend_warrior_57_hero',neck:'nt_dragon_neck_hero',back:'rare6_nt_dragon_hero',
-    wrist:'nt_dragon_wristplate_hero',ring:'rare6_nt_king_hero',ring2:'set3_warrior_ring_hero',
-    trinket:'nt_dragon_trinket_hero',trinket2:'nt_king_trinket_hero'
+    weapon:mid?KH_LEGEND.warrior:'khlegend_warrior_57_hero',neck:gear('nt_dragon_neck'),back:gear('rare6_nt_dragon'),
+    wrist:gear('nt_dragon_wristplate'),ring:gear('rare6_nt_king'),ring2:gear('set3_warrior_ring'),
+    trinket:gear('nt_dragon_trinket'),trinket2:gear('nt_king_trinket')
   };
-  for(const slot of KH_WEAVE_PARTS)if(slot)common[slot]=khHeroItemId('set3_warrior_'+slot);
-  const fits=[
-    {...common,back:khOrangeId('warrior',0),wrist:'nt_king_wristplate_hero'},
+  for(const slot of KH_WEAVE_PARTS)if(slot)common[slot]=gear('set3_warrior_'+slot);
+  return [
+    {...common,back:khOrangeId('warrior',0),wrist:gear('nt_king_wristplate')},
     {...common,wrist:khOrangeId('warrior',1)},
     {...common,ring2:khOrangeId('warrior',2)}
   ];
+}
+function khMidWarriorPreset(fac){
+  const bad=()=>{throw Error('中配战士配装与当前版本不兼容，未领取。')};
+  const name=['','一','二','三','四','五','六'].map(s=>'破军'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+  if(!name)throw Error('战士角色名已被占用，原角色已保留。');
+  const hero=newChar(fac,fac==='star'?'kuafu':'human','warrior',name),owned=new Set();
+  hero.lv=LV_CAP;hero.khWarriorTrial=1;hero.khMidWarriorTrial=1;
+  for(const [i,eq] of khWarriorFits(true).entries()){
+    hero.eq={};
+    for(const slot of SLOTS){
+      const id=eq[slot],it=ITEM[id];
+      if(!it||it.heroic||!khCanSlot(hero,it,slot))bad();
+      hero.eq[slot]=id;owned.add(id);
+    }
+    if(!khWarriorTrain(hero,i)||!khFitSave(hero,i,TREE.warrior[i].n))bad();
+    hero.khFits[i].khWarrior=i+1;
+    const f=charStats(hero).flags;
+    if(f.khLegend!=='warrior'||f.khForm!=='warrior'+i||f.khOrange!=='warrior'+i||f.khOrT!==1||
+       f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
+  }
+  if(owned.size!==18||!khWarriorTrain(hero,1))bad();
+  hero.eq={...hero.khFits[1].eq};
+  const worn=new Set(Object.values(hero.eq));
+  hero.bag=[...owned].filter(id=>!worn.has(id));
+  for(const id of owned)khRemember(hero,id,{source:'中配战士体验装备'});
+  return hero;
+}
+function khWarriorPreset(){
+  const fits=khWarriorFits(false);
   // 体验角色统一取默认主修的招牌天赋名，重名时由追加流程选后缀。
   const tree=TREE.warrior[0],cap=tree.t.find(t=>t.row===5);
   return {name:cap?.n||tree.n,fits}

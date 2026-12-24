@@ -6,6 +6,7 @@
 
 ## 本轮验证
 
+- [中配战士兑换](src/player/warrior-voucher.js)用 `node tests/mid-warrior-redeem-test.cjs index.html 上一版网页路径` 验证旧六人存档追加、满配战士保留、三系预设、战斗、集合石、重复领取和写入失败回滚。省略上一版路径可用当前构建生成样本。
 - [战士斩杀与双流血](src/combat/warrior-rogue.js)用 `node tests/war-attacks-test.cjs index.html` 检查 30% 血线、20 至 50 怒气、预按与猝死、重伤和撕裂。用 `node tests/war-bar-test.cjs index.html` 检查旧栏、切系、补主修和试用角色，可再传上一版入口。用 `node tests/war-fx-test.cjs index.html` 验证触发倒计时、图标和落刃动作。装备联动见 `tests/suit-v2-melee-test.cjs` 与 `tests/legend-forms-test.cjs`。
 - 用 `node tests/rotation-sim.cjs index.html --war=3 --spec=1 --mode=manual --seconds=120 --runs=12 --targets=1` 比较破阵和狂澜。主修序号 1、2，套装阶数 1、2、3。固定战士试用角色的其他装备、专属橙装和英雄橙武，只替换英雄套装六件，按出手前主目标血量低于 30% 分段。改为 `--mode=raid --seconds=180 --runs=48 --details` 复查英雄梼杌受走位和死亡影响的场次。新旧版均使用本版脚本和同一批种子。
 - [基础自动](src/combat/skills.js)用 `node tests/basic-only-test.cjs index.html` 检查六职业、十八主修在野外、五人本、团本、秘境、竞技场和战场的基础技白名单。三印审判、满星处决、淬毒和灼魂留给玩家。

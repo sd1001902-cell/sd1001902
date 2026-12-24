@@ -4,7 +4,7 @@ function khWarriorDestination(owner,redeem=false){
   const outside=redeem?SCREEN!=='pop'||!CH||SAVE.chars[SAVE.cur]!==CH:SCREEN!=='transfer'||!!CH;
   if(outside||G||khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
     throw Error('请先核对存档并完成同步，再导入角色。');
-  if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial))throw Error('这份存档已领取过三系战士，请在选角页查看。');
+  if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial&&!c.khMidWarriorTrial))throw Error('这份存档已领取过三系战士，请在选角页查看。');
   if(SAVE.chars.length>=CHAR_MAX)throw Error('角色栏已满，未替换任何角色。');
   const match=SAVE.chars.filter(c=>c.cls==='mage'&&c.lv===40&&c.name===owner);
   if(match.length!==1)throw Error('请核对存档中是否只有一名对应的 40 级法师。');
