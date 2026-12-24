@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`191156ae`](https://github.com/sd1001902-cell/sd1001902/commit/191156ae2c5ba202ae7b4d11a9c8dbb225b39583)。05 入口最近改动 [`191156ae`](https://github.com/sd1001902-cell/sd1001902/commit/191156ae2c5ba202ae7b4d11a9c8dbb225b39583)，文件哈希 `8c55e5ebd65f71df8f1f8b64ac725a925521c875`。
+最近游戏提交 2026-12-25 · [`814190a1`](https://github.com/sd1001902-cell/sd1001902/commit/814190a17f2d1adc7d4b22fd416da49177743c72)。05 入口最近改动 [`814190a1`](https://github.com/sd1001902-cell/sd1001902/commit/814190a17f2d1adc7d4b22fd416da49177743c72)，文件哈希 `ddecfbb75967a89f5cf5614a615007a65ebcd891`。
 
 05 源码共 340 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 31](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 破阵、狂澜裂锋同槽斩杀，手动猝死可免费打一次满怒斩杀。破阵新增撕裂和重伤。保留旧天赋点、双栏和基础自动规则，调整六套装备与橙武橙装。
+本次设计记录 · 40 级默认破阵，普通 T3 六件套、初始橙武和三系橙装，独立领取并允许追加到第七位。
 <!-- /kh:auto -->
 
 ## 2026-12-25 · 中配战士兑换
