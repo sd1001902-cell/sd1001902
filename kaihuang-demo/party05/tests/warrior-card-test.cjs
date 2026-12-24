@@ -1,8 +1,9 @@
 'use strict';
-// node tests/warrior-card-test.cjs [index.html]。单角色文件和现有角色均为进程内的虚拟测试数据。
+// node tests/warrior-card-test.cjs [index.html]。单角色文件和现有角色均为进程内的虚拟测试数据。橙武封存和打开各跑一遍。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
+const legend=require('./legend-switch.cjs');
 
 async function trial(){
   loadGame();SND_ON=false;
@@ -97,7 +98,7 @@ async function trial(){
     check.ok(p.sk.includes(id),'实战栏缺少 '+id);
     if(i===0){
       for(let n=0;n<3;n++){khOrHit(g,b,p,100,false,{});khLegendBlock(g,p,b)}
-      khLegendAct(g,p,'w_wall',b);check.ok(p.khShell>0,'传说武器触发护盾');
+      khLegendAct(g,p,'w_wall',b);check.equal(p.khShell>0,KH_LEGEND_ON,'传说武器打开才触发护盾');
     }
     if(i===1)for(let n=0;n<3;n++)khOrAct(g,p,{k:'sk',id,t:b.id});
     if(i===2)p.stk={id:'fury',n:4};
@@ -119,10 +120,10 @@ async function trial(){
       for(const id of ['w_bash',...khMainSkills(ch,khSpec(ch))])check.ok(bar.includes(id),'主修栏缺少 '+id);
     }
     check.ok(ch.otherBar.bar.includes(i?'w_rend':'w_wall'),'副本栏缺少主修技能');
-    check.equal(st.flags.khForm,'warrior'+i);
+    check.equal(khLegendWorn(ch),'warrior'+i);check.equal(st.flags.khForm,KH_LEGEND_ON?'warrior'+i:undefined);
     if(!i)check.ok(st.sk.includes('w_taunt'));
     check.equal(ch.eq.weapon,'khlegend_warrior_57_hero');check.equal(ITEM[ch.eq.weapon].il,61);
-    check.equal(st.flags.khLegend,'warrior');
+    check.equal(st.flags.khLegend,KH_LEGEND_ON?'warrior':undefined);
     check.equal(armor.filter(t=>t.heroic&&t.setTier===3&&t.setCls==='warrior').length,6);
     check.equal(st.flags.khSu4,3);check.equal(st.flags.khSu6,3);
     check.equal(armor.filter(t=>t.khOrange).length,1);
@@ -199,17 +200,20 @@ const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js,'未找到游戏入口');
 
-const nodes=new Map(),node=s=>{
-  if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
-  return nodes.get(s);
-};
-const disk=new Map(),context={
-  check,crypto,TextEncoder,TextDecoder,btoa,atob,
-  window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
-  document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
-  localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
-};
-new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
-  .runInNewContext(context,{timeout:12000});
-context.result.then(()=>console.log('通过 · 战士单角色导入预览、取消、满栏与写入回滚、重进防重、三系换装与技能、英雄套装、武器和橙装实战触发、普通方案、旧输出副本栏迁移与手动布局保留'))
+function play(on){
+  const nodes=new Map(),node=s=>{
+    if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
+    return nodes.get(s);
+  };
+  const disk=new Map(),context={
+    check,crypto,TextEncoder,TextDecoder,btoa,atob,
+    window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
+    document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
+    localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
+  };
+  new Script(legend(js,on).replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
+    .runInNewContext(context,{timeout:12000});
+  return context.result;
+}
+play(false).then(()=>play(true)).then(()=>console.log('通过 · 战士单角色导入预览、取消、满栏与写入回滚、重进防重、三系换装与技能、英雄套装、武器和橙装实战触发、普通方案、旧输出副本栏迁移与手动布局保留'))
   .catch(e=>{console.error(e);process.exitCode=1});

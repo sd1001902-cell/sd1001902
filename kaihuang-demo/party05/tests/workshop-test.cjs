@@ -1,6 +1,6 @@
 'use strict';
-// 新旧背包上限、保护项、兑换与写盘回滚。只用内存角色。
-const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+// 新旧背包上限、保护项、兑换与写盘回滚。只用内存角色。橙武封存和打开各跑一遍。
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),legend=require('./legend-switch.cjs');
 const js=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 function run(){
   loadGame();
@@ -41,6 +41,18 @@ function run(){
   assert.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
   const boss='nt_dragon',party=[{cls:'mage'},{cls:'warrior'},{cls:'priest'}];
   let info=khLootInfo(boss,party,ch.cls,false,ch);
+  if(!KH_LEGEND_ON){
+    // 封存时不掷传说，攒到多少次就停在多少次，攒满了也不触发。
+    for(const n of [undefined,17,40]){
+      if(n)ch.khLegPity=n;else delete ch.khLegPity;
+      for(const roll of [0,.9999])for(const hero of [false,true])
+        assert.ok(khDrawLoot(boss,party,ch.cls,()=>roll,hero,ch).picks.every(x=>!x.legend));
+      assert.equal(ch.khLegPity,n);
+    }
+    assert.equal(info.legend,0);assert.equal(info.legends.length,0);
+    assert.ok(saveGame());loadGame();assert.equal(CH.khLegPity,40);
+    return
+  }
   assert.ok(Math.abs(info.legends.find(x=>ITEM[x.id].setCls==='mage').p/info.legend-.6)<1e-8);
   for(let i=0;i<40;i++)khDrawLoot(boss,party,ch.cls,()=>.9999,false,ch);
   assert.equal(ch.khLegPity,40);
@@ -51,9 +63,11 @@ function run(){
   for(const [k,v] of [['khLegPity',41],['khEssence',-1],['khBagCap',88]]){
     const s=JSON.parse(khReadDisk());s.chars[0][k]=v;assert.throws(()=>khCheckImport(s));
   }
-  console.log('通过 · 96 格回读、乱序/重复/受保护装备、三阶兑换、消费回滚、镇石换本、传说第 41 次保底');
+  console.log('通过 · 96 格回读、乱序/重复/受保护装备、三阶兑换、消费回滚、镇石换本、传说第 41 次保底与封存冻结');
 }
+for(const on of [false,true]){
 const disk=new Map();
 const env={disk,assert,console,window:{addEventListener(){}},document:{querySelectorAll:()=>[],head:{insertAdjacentHTML(){}}},setInterval(){},
   localStorage:{getItem:k=>disk.get(k)??null,setItem(k,v){if(disk.fail)throw Error('quota');disk.set(k,v)},removeItem:k=>disk.delete(k)}};
-new vm.Script(js.replace('/* party05-end */',()=>'('+run+')()'),{filename:'05.js'}).runInNewContext(env);
+new vm.Script(legend(js,on).replace('/* party05-end */',()=>'('+run+')()'),{filename:'05.js'}).runInNewContext(env);
+}

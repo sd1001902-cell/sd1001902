@@ -1,8 +1,9 @@
 'use strict';
-// node tests/ratings-test.cjs [index.html]。仅在可信本地构建上运行。
+// node tests/ratings-test.cjs [index.html]。仅在可信本地构建上运行。橙武封存和打开各跑一遍，可得配装按当时的掉落池取样。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const assert=require('node:assert/strict');
+const legend=require('./legend-switch.cjs');
 
 function run(){
   const close=(got,want)=>check.ok(Math.abs(got-want)<1e-9,got+' ≠ '+want);
@@ -47,6 +48,7 @@ function run(){
       pool.add(id);beforeNight.add(id);
     }
     const gear=[...pool].map(id=>khGearView(ITEM[id],ch)).filter(it=>mayEquip(ch,it));
+    check.equal(gear.some(it=>it.legend),KH_LEGEND_ON,'传说只在打开开关时可得');
     function best(k,tier=0){
       ch.eq={};
       const score=k==='guard'?guard:it=>gain(it,k);
@@ -197,7 +199,7 @@ function run(){
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 主程序');
-new Script(js.replace('/* party05-end */',()=>'('+run.toString()+')()'),{filename:file}).runInNewContext({
+for(const on of [false,true])new Script(legend(js,on).replace('/* party05-end */',()=>'('+run.toString()+')()'),{filename:file}).runInNewContext({
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},
   window:{addEventListener(){}},setInterval(){},check:assert,console
 },{timeout:30000});

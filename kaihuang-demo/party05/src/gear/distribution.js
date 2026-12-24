@@ -55,7 +55,7 @@ function khClaimRoll(ch,r,how,confirmed=false) {
     if(space)return false;
     khStashPut(ch,r);
   } else if (how==='sell') {
-    if(it.q===4&&!confirmed)return false;
+    if(khSealed(it)||it.q===4&&!confirmed)return false;
     ch.gold+=it.price;r.sold=true;
   } else if (how==='wear') {
     if (old===r.id || khGearLocked(ch)) return false;
@@ -74,7 +74,7 @@ function khClaimRoll(ch,r,how,confirmed=false) {
   r.claim=how;
   if(how!=='hold'){
     khRemember(ch,r.id,{boss:r.boss,kills:r.kills,roll:r});
-    if (!r.sold && it.q===3 && !ch.khEpic) { ch.khEpic=it.id; r.firstEpic=true }
+    if (!r.sold && it.q===3 && !it.legend && !ch.khEpic) { ch.khEpic=it.id; r.firstEpic=true }
   }
   // 第一件核心橙装连着给通用橙装，记在这一行，分配结果里一起列出来
   if(it.khOrange){const extra=khOrangeGrant(ch);if(extra)r.orGift=extra}
@@ -226,7 +226,7 @@ function khRollPanel(q,view) {
   const prev=(old?cvs('data-it="'+old.id+'"',19):'')+'<span>'+slotLabel+'　'+(old?itName(old.id):'空位')+'</span>';
   const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'',swap=view===undefined&&r.won&&!r.claim?khOrangeSwapLine(CH,it,slot,-1):'';
   const label=view!==undefined?'掷点时对比':!use?(canUse(CH.cls,it)?'等级不足':'职业不符'):!mayEquip(CH,it)?it.lv+' 级可穿戴':hasItem(CH,it.id)?'已拥有同款':isUp(CH,it.id)?'属性提升':'';
-  const shade=it.legend?' khl-gold':it.khRare?' khl-rare':'';
+  const shade=it.legend&&!khSealed(it)?' khl-gold':it.khRare?' khl-rare':'';
   const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
   const info='<div><div class="khl-itemhead'+shade+'">'+cvs('data-it="'+it.id+'"',48)+'<div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,label].filter(Boolean).join(' · ')+'</small></div>'+tryOn+'</div>'+
     '<div class="khl-line">'+prev+'</div>'+(swap?'<div class="khl-line"><span>'+swap+'</span></div>':'')+khLootCompare(it,old)+(tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
@@ -371,7 +371,7 @@ function khRunLoot(done,boss) {
     for (const b of $('#pbody').querySelectorAll('[data-review]')) b.onclick=guard(()=>panel(khRollPanel(q,+b.dataset.review),[{t:'返回分配结果',fn:recap}]));
   }
   function manage() {
-    const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span>'+(khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
+    const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span>'+(khSealed(id)?'<span class="dim">封存中</span>':khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
     const guard=panel('<div class="khl">'+rows+'</div>',[{t:'返回战利品',fn:draw}]);
     for (const b of $('#pbody').querySelectorAll('[data-sell]')) b.onclick=guard(()=>{
       const idx=+b.dataset.sell, id=CH.bag[idx];
@@ -395,11 +395,11 @@ function khRunLoot(done,boss) {
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
     khRecheckNeeds(CH,q,r);
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=khBagCap(CH);
-    const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend?'原传说装备的特效将失效。':'')||khOrangeCaution(CH,it);
+    const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend&&!khSealed(old)?'原传说装备的特效将失效。':'')||khOrangeCaution(CH,it);
     // 同类橙装已经穿着一件时，看哪件对得上主修，不比属性
     const same=it.khOrange&&khOrangeWorn(CH,it.khOrange.common);
     const gain=use&&!caution&&(same?khOrangeFits(CH,it):itemScore(it,CH)>itemScore(ITEM[old],CH));
-    if(!r.announced&&(it.legend||it.khOrange||r.mount)){
+    if(!r.announced&&(it.legend&&!khSealed(it)||it.khOrange||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
     // 两种模式共用投骰、同点加掷、公会分装与存盘。自动领取后与下一次决定或出队一起保存。
@@ -427,7 +427,7 @@ function khRunLoot(done,boss) {
       const take=how=>{
         if (!khClaimRoll(CH,r,how,how==='sell')) {auto=false;draw();return}
         if (auto&&r.orGift) feed(khOrangeGot(CH,r.orGift),'#ffae4a');      // 全自动不出分配结果页，在这里说
-        if (how!=='sell'&&how!=='hold') khChime(r.firstEpic||it.legend?'relic':'gear',it.q);
+        if (how!=='sell'&&how!=='hold') khChime(r.firstEpic||it.legend&&!khSealed(it)?'relic':'gear',it.q);
         next();
       };
       if(auto)return take(full?'hold':'bag');
@@ -438,10 +438,10 @@ function khRunLoot(done,boss) {
       else {
         btn.push({t:'稍后领取',big:!btn.length,fn:()=>take('hold')});
         btn.push({t:'整理背包',fn:()=>manage()});
-        btn.push({t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
+        if(!khSealed(it))btn.push({t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
       }
       if(canWear&&!gain)btn.push(wear);
-      if(CH.guild&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
+      if(CH.guild&&!khSealed(it)&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
     } else if(auto)return next();
     else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
     const n=skipWeak?0:q.rolls.slice(q.index).filter(x=>khMayPass(CH,x)).length;

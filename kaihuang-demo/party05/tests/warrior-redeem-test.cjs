@@ -1,9 +1,10 @@
 'use strict';
-// node tests/warrior-redeem-test.cjs [index.html]。角色、存档、签名密钥和礼码均为本进程的临时测试数据。
+// node tests/warrior-redeem-test.cjs [index.html]。角色、存档、签名密钥和礼码均为本进程的临时测试数据。橙武封存和打开各跑一遍。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
 const {webcrypto}=require('node:crypto');
+const legend=require('./legend-switch.cjs');
 
 async function trial(){
   loadGame();SND_ON=false;
@@ -84,7 +85,7 @@ async function trial(){
     check.ok(khFitMatch(CH,CH.khFits[i]));check.deepEqual(pack(),items);
     const st=charStats(CH);
     check.equal(st.il,60.1);check.equal(st.role,i?'dps':'tank');check.equal(st.sk[SK_SLOTS],khBurstId(CH,i));
-    check.equal(ITEM[CH.eq.weapon].il,61);check.equal(st.flags.khLegend,'warrior');
+    check.equal(ITEM[CH.eq.weapon].il,61);check.equal(khLegendWorn(CH),'warrior'+i);check.equal(st.flags.khLegend,KH_LEGEND_ON?'warrior':undefined);
     check.equal(st.flags.khSu6,3);check.equal(khOrangeWorn(CH)?.id,khOrangeId('warrior',i));
     check.equal(st.flags.khOrange,'warrior'+i);
   }
@@ -114,17 +115,20 @@ const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js,'未找到游戏入口');
 
-const nodes=new Map(),node=s=>{
-  if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
-  return nodes.get(s);
-};
-const disk=new Map(),context={
-  check,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,
-  window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
-  document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
-  localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
-};
-new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
-  .runInNewContext(context,{timeout:12000});
-context.result.then(()=>console.log('通过 · 战士礼码验签、角色限制、关窗、冲突、满栏、回滚、并发、防重、三系配装、文件互斥及主城选角'))
+function play(on){
+  const nodes=new Map(),node=s=>{
+    if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
+    return nodes.get(s);
+  };
+  const disk=new Map(),context={
+    check,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,
+    window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
+    document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
+    localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
+  };
+  new Script(legend(js,on).replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
+    .runInNewContext(context,{timeout:12000});
+  return context.result;
+}
+play(false).then(()=>play(true)).then(()=>console.log('通过 · 战士礼码验签、角色限制、关窗、冲突、满栏、回滚、并发、防重、三系配装、文件互斥及主城选角'))
   .catch(e=>{console.error(e);process.exitCode=1});

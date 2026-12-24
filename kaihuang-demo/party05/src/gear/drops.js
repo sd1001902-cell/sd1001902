@@ -167,7 +167,8 @@ function khLootInfo(boss,party,cls,heroic=false,ch=null){
   const split=(ids,p)=>ids.map(id=>({id,p:p/ids.length}));
   const mountId=rule?khMountDrop(boss):'',mount=mountId?khMountChance(boss):0;
   const setIds=DROP_N[boss]?classes.map(c=>khSetDrop(boss,c)).filter(id=>ITEM[id]):[];
-  const legIds=rule?.legend&&typeof KH_LEGEND!=='undefined'?classes.map(c=>KH_LEGEND[c]).filter(id=>ITEM[id]):[];
+  // 橙武封存时这一池为空：不掷点，不动保底次数，也不拿别的装备顶替。
+  const legIds=KH_LEGEND_ON&&rule?.legend&&typeof KH_LEGEND!=='undefined'?classes.map(c=>KH_LEGEND[c]).filter(id=>ITEM[id]):[];
   const rare=rule?.rare||0,legend=legIds.length?rule.legend:0;
   const base=(count?DROP[boss]||[]:[]).map(o=>ITEM[o.id]).filter(it=>!it.setTier&&!it.legend&&!it.khRare);
   const mine=base.filter(it=>cls&&canUse(cls,it));
@@ -237,7 +238,7 @@ function khStashTake(ch,row){
   const info={boss:row.boss,kills:row.kills,contestants:row.contestants,partySize:row.partySize};
   if(row.roll)info.roll={rolls:[{me:1,v:row.roll,choice:row.choice,dice:row.dice}]};
   if(addItem2(ch,row.id,info)!=='bag')return false;
-  if(ITEM[row.id].q===3&&!ch.khEpic)ch.khEpic=row.id;
+  if(ITEM[row.id].q===3&&!ITEM[row.id].legend&&!ch.khEpic)ch.khEpic=row.id;
   ch.khStash.splice(i,1);
   if(!ch.khStash.length)delete ch.khStash;
   return true;

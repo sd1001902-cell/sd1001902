@@ -49,7 +49,7 @@ function khHunterPreset(fac){
     if(!khHunterTrain(hero,i)||!khFitSave(hero,i,TREE.hunter[i].n))bad();
     hero.khFits[i].khHunter=i+1;
     const st=charStats(hero),f=st.flags;
-    if(f.khLegend!=='hunter'||f.khForm!=='hunter'+i||f.khOrange!=='hunter'+i||f.khOrT!==1||
+    if(khLegendWorn(hero)!=='hunter'+i||f.khOrange!=='hunter'+i||f.khOrT!==1||
        f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
   }
   if(owned.size!==17||!khHunterTrain(hero,0))bad();
@@ -84,12 +84,12 @@ async function khRedeemTrial(gift,code,stillOpen){
     // 中配战士、低配刺客和低配骑士可各自追加一次，仍由存档校验核对具体身份。
     const extra=gift===KH_MID_WARRIOR_GIFT||gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
     if(!extra&&save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
-    const hero=make(ch.fac);
+    const hero=make(ch.fac),rank=KH_LEGEND_ON?'橙武和橙装均未升阶':'橙装未升阶，橙武本赛季封存';
     khAppendTrial(hero,flag);
-    if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，橙武和橙装均未升阶。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
-    if(gift===KH_ROGUE_GIFT)return {rogue:hero,message:'已新增 40 级刺客「'+hero.name+'」，装等 '+charStats(hero).il+'。英雄 T1 无面六件套，橙武和橙装均未升阶。角色页点「奇袭 ▾」可切换淬毒或影遁。'};
-    if(gift===KH_PALADIN_GIFT||gift===KH_LOW_PALADIN_GIFT)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。'+(hero.khLowPaladinTrial?'英雄 T1 照幽':'普通 T3 ')+'六件套，橙武和橙装均未升阶。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
-    return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，橙武和橙装均未升阶。角色页点「精准 ▾」可切换驭兽或游猎。'};
+    if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，'+rank+'。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
+    if(gift===KH_ROGUE_GIFT)return {rogue:hero,message:'已新增 40 级刺客「'+hero.name+'」，装等 '+charStats(hero).il+'。英雄 T1 无面六件套，'+rank+'。角色页点「奇袭 ▾」可切换淬毒或影遁。'};
+    if(gift===KH_PALADIN_GIFT||gift===KH_LOW_PALADIN_GIFT)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。'+(hero.khLowPaladinTrial?'英雄 T1 照幽':'普通 T3 ')+'六件套，'+rank+'。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
+    return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，'+rank+'。角色页点「精准 ▾」可切换驭兽或游猎。'};
   }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加'+label+'，请检查存档后重试。'}}
 }
 
@@ -141,7 +141,7 @@ function khPaladinPreset(fac,low=false){
     if(!khPaladinTrain(hero,i)||!khFitSave(hero,i,TREE.paladin[i].n))bad();
     hero.khFits[i].khPaladin=i+1;
     const f=charStats(hero).flags;
-    if(f.khLegend!=='paladin'||f.khForm!=='paladin'+i||f.khOrange!=='paladin'+i||f.khOrT!==1||
+    if(khLegendWorn(hero)!=='paladin'+i||f.khOrange!=='paladin'+i||f.khOrT!==1||
       f.khSu6!==tier||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,tier)!==6)bad();
   }
   if(owned.size!==17)bad();
@@ -192,7 +192,7 @@ function khRoguePreset(fac){
     if(!khRogueTrain(hero,i)||!khFitSave(hero,i,TREE.rogue[i].n))bad();
     hero.khFits[i].khRogue=i+1;
     const f=charStats(hero).flags;
-    if(f.khLegend!=='rogue'||f.khForm!=='rogue'+i||f.khOrange!=='rogue'+i||f.khOrT!==1||
+    if(khLegendWorn(hero)!=='rogue'+i||f.khOrange!=='rogue'+i||f.khOrT!==1||
        f.khSu6!==1||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,1)!==6)bad();
   }
   if(owned.size!==17||!khRogueTrain(hero,0))bad();

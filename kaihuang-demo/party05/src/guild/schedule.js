@@ -8,7 +8,7 @@ function khAutoState(g){
 }
 function khAutoUnread(g){
   const a=g?.auto;
-  return !!(a&&(a.pending.length||a.reports[0]?.t>a.read));
+  return !!(a&&(KH_LEGEND_ON&&a.pending.length||a.reports[0]?.t>a.read));
 }
 function khAutoKnown(ch,b){
   return !!(ch.dg?.[b]>0||ch.khBook?.[b]?.wins>0||ch.raid?.done?.includes(b)||ch.guild.auto?.cleared.includes(b));

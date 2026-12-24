@@ -1,9 +1,10 @@
 'use strict';
-// node tests/low-paladin-redeem-test.cjs [index.html]。礼码随机生成，只有内存存档。
+// node tests/low-paladin-redeem-test.cjs [index.html]。礼码随机生成，只有内存存档。橙武封存和打开各跑一遍，礼包内容相同。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
 const {webcrypto,randomBytes}=require('node:crypto');
+const legend=require('./legend-switch.cjs');
 
 async function trial(){
   loadGame();SND_ON=false;sceneRaidMap=()=>{};
@@ -47,7 +48,7 @@ async function trial(){
   check.match(both.find(r=>r.error).error,/重新打开兑换码页面/);
   check.match(await reject(),/已领取/);
   const {paladin:hero,message}=both.find(r=>r.paladin);
-  check.match(message,/英雄 T1/);check.ok(message.includes(String(charStats(hero).il)));
+  check.match(message,/英雄 T1/);check.equal(message.includes('橙武本赛季封存'),!KH_LEGEND_ON);check.ok(message.includes(String(charStats(hero).il)));
   check.equal(CH,host);check.equal(SAVE.cur,0);check.equal(SAVE.chars.length,6);
   check.equal(SAVE.chars[5],hero);check.notEqual(hero.name,medium.name);
   check.equal(hero.cls,'paladin');check.equal(hero.lv,40);check.equal(hero.fac,host.fac);
@@ -93,7 +94,7 @@ async function trial(){
     check.equal(parts.length,12);check.ok(parts.every(it=>it.heroic&&bosses.includes(it.from)));
     const st=charStats(CH),f=st.flags;
     check.equal(khSetCount(CH,1),6);check.equal(f.khSu6,1);
-    check.equal(f.khLegend,'paladin');check.equal(f.khForm,'paladin'+i);
+    check.equal(khLegendWorn(CH),'paladin'+i);check.deepEqual([f.khLegend,f.khForm],KH_LEGEND_ON?['paladin','paladin'+i]:[undefined,undefined]);
     check.equal(f.khOrange,'paladin'+i);check.equal(f.khOrT,1);
     check.equal(st.sk[SK_SLOTS],khBurstId(CH,i));
     for(const bar of [CH.bar,CH.otherBar.bar]){
@@ -138,19 +139,22 @@ async function trial(){
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js,'未找到游戏入口');
-const nodes=new Map(),node=s=>{
-  if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
-  return nodes.get(s);
-};
-const disk=new Map([['kh_party05_tut_raid','1']]),context={
-  nonce:prefix=>prefix+Array.from(randomBytes(16),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join(''),
-  check,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,
-  window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
-  document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
-  localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
-};
-new Script(js.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill,locked,run};')
-  .replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
-  .runInNewContext(context,{timeout:12000});
-context.result.then(()=>console.log('通过 · 低配圣骑与中配、刺客独立，双顺序追加第六人、回滚、防重、选角、三系英雄幽都装备、重载和集合石'))
+function play(on){
+  const nodes=new Map(),node=s=>{
+    if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
+    return nodes.get(s);
+  };
+  const disk=new Map([['kh_party05_tut_raid','1']]),context={
+    nonce:prefix=>prefix+Array.from(randomBytes(16),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join(''),
+    check,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,
+    window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
+    document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
+    localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
+  };
+  new Script(legend(js,on).replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill,locked,run};')
+    .replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
+    .runInNewContext(context,{timeout:12000});
+  return context.result;
+}
+play(false).then(()=>play(true)).then(()=>console.log('通过 · 低配圣骑与中配、刺客独立，双顺序追加第六人、回滚、防重、选角、三系英雄幽都装备、重载和集合石'))
   .catch(e=>{console.error(e);process.exitCode=1});

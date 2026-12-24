@@ -1,7 +1,8 @@
 'use strict';
 // node tests/suit-v2-melee-test.cjs [index.html]
-// 固定种子、零面板暴击和护甲。通过实际技能与伤害入口测试，含副目标、队友及混搭。
+// 固定种子、零面板暴击和护甲。通过实际技能与伤害入口测试，含副目标、队友及混搭。橙武封存和打开各跑一遍。
 const {readFileSync}=require('node:fs'),{Script}=require('node:vm'),check=require('node:assert/strict');
+const legend=require('./legend-switch.cjs');
 function run(){
   loadGame();SND_ON=false;
   const eq=check.equal,ok=check.ok;
@@ -156,7 +157,7 @@ function run(){
     finish(a);eq(orange(),0,'别人的重伤不能触发刑天战纹');ok(bonus(6)>0);
     addBuff(t,'w_deep',6,{by:u.id,n:3});
     const old=weapon(),hit=finish(a);eq(orange(),Math.round(hit*.1));
-    eq(weapon()-old,Math.round(hit*.3)+Math.round(hit*.15));
+    eq(weapon()-old,KH_LEGEND_ON?Math.round(hit*.3)+Math.round(hit*.15):0,'封存时带着标记也没有追加伤害');
     ok(u.khOr.ready,'斩杀保留已就绪的开天');
     g.tick++;cast('w_cleave');ok(!u.khOr.ready);eq(u.khOr.n,0);
     const after=orange();ok(after>Math.round(hit*.1));
@@ -268,5 +269,5 @@ check.ok(js,'未找到游戏入口');
 const context={check,console,window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},requestAnimationFrame(){},
   document:{head:{insertAdjacentHTML(){}},querySelector:()=>({querySelectorAll(){return []},classList:{add(){},remove(){},toggle(){}}}),querySelectorAll:()=>[]},
   localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
-new Script(js.replace('/* party05-end */',()=> '('+run.toString()+')();'),{filename:file}).runInNewContext(context,{timeout:60000});
+for(const on of [false,true])new Script(legend(js,on).replace('/* party05-end */',()=> '('+run.toString()+')();'),{filename:file}).runInNewContext(context,{timeout:60000});
 console.log('通过 · 战士和刺客 18 套触发、伤害、资源、减伤与混穿');

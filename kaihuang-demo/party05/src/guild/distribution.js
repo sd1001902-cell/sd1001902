@@ -118,7 +118,7 @@ function khAutoLoot(W,g,team,boss,t,lead,R){
 function khAutoHeld(W,g,key){
   if(!g?.auto?.pending||g!==CH?.guild||W!==SAVE.soc)return null;
   const q=g.auto.pending.find(x=>x.key===key),it=ITEM[q?.id];
-  if(!q||!it?.legend||!KH_LOOT_RULE[q.boss]?.legend)return null;
+  if(!q||!it?.legend||khSealed(it)||!KH_LOOT_RULE[q.boss]?.legend)return null;      // 封存期间不分也不结束，原样留在待分名单里
   const choices=[];
   q.ids.forEach((i,n)=>{
     const p=W.P[i],m=khLifeMember(g,p);

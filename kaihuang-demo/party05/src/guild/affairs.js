@@ -211,7 +211,7 @@ function khAffResolve(g,a,W,p,m,card,key,t){
       note='谢了会长，我决定留下。';change=[2,3,1];
       khLifeChange(g,m,p,5,'挽留会员',t);
     }else if(key==='leave'&&o.confirm){
-      if(g.auto?.pending?.some(e=>e.ids.includes(p.i))||CH.khLoot?.length){
+      if(KH_LEGEND_ON&&g.auto?.pending?.some(e=>e.ids.includes(p.i))||CH.khLoot?.length){
         toast('请先完成战利品分配');return false;
       }
       g.mem=g.mem.filter(v=>v!==m);
