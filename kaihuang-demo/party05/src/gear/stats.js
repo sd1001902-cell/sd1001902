@@ -1,3 +1,8 @@
+/* 装等越高，技能伤害和治疗越高：43 以上每一点装等多 1.6%。套装减半、橙武封存省下的那一截补在这里，
+   三个团本各档的整队输出跟原来持平。只在野外和副本里算，竞技场、战场不算，面板上的强度也不变。 */
+const KH_GEAR_K={from:43,per:.016};
+const khGearK=il=>1+Math.max(0,(il||0)-KH_GEAR_K.from)*KH_GEAR_K.per;
+const khPveK=(g,il)=>g.kind==='field'||g.kind==='dungeon'?khGearK(il):1;
 /* 装备面板和战斗共用一份换算。只在角色变化时汇总，不在帧循环中查装备表。 */
 function khMainName(cls,role){
   if(role==='heal'||cls==='priest'||cls==='mage')return '智力';

@@ -150,7 +150,7 @@ function khGuildBind(u,refresh=false){
   if(khBotOrange(u.cls,Math.min(u.lv,lv),kit.eq,ti)){flags.khOrange=u.cls+ti;flags.khOrT=1}
   else{delete flags.khOrange;delete flags.khOrT}
   u.flags=flags;
-  u.pow=base.pow*(1+effect.pow);
+  u.pow=base.pow*(1+effect.pow)*khGearK(khGuildIl(kit.eq));      // 队友只在副本里穿自己的装备，和玩家同一条装等曲线
   u.hpMax=Math.round(base.hp*(1+effect.hp));
   u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
   u.crit=clamp(base.crit+effect.crit,0,1);u.armor=clamp(base.armor+effect.armor,0,.6);

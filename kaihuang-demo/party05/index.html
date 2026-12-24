@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="a3888eaa133f">
+<meta name="kh-ver" content="9655f6343afb">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2482,7 +2482,7 @@ p.t -= khPetDelta(G,u,dt)*(khBurstKey(G,u)==='h_pack'?2:1); if (on && d <= stop 
 }
 function mkHero(G, ps, x, y, me) {
 const C = CLS[ps.cls];
-const u = mkUnit(G, { kind: me ? 'pc' : 'bot', cls: ps.cls, name: ps.name, lv: ps.lv, race: ps.race || 'human', fac: ps.fac || 'seal', gear: ps.gear || null, x, y, r: C.r, spd: C.spd * (1 + (ps.spdK || 0)), hp: ps.hpMax, hpMax: ps.hpMax, armor: ps.armor, crit: ps.crit, pow: ps.pow,
+const u = mkUnit(G, { kind: me ? 'pc' : 'bot', cls: ps.cls, name: ps.name, lv: ps.lv, race: ps.race || 'human', fac: ps.fac || 'seal', gear: ps.gear || null, x, y, r: C.r, spd: C.spd * (1 + (ps.spdK || 0)), hp: ps.hpMax, hpMax: ps.hpMax, armor: ps.armor, crit: ps.crit, pow: ps.pow * khPveK(G, ps.gear?.il),
 thr: C.thr, res: C.res ? C.res.start : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (ps.regenK || 0)) : 0, rageK: 1 + (ps.rageK || 0), sk: ps.sk.slice(), mods: ps.mods || {}, flags: ps.flags || {}, pot: ps.pot || 0,
 ai: { dz: 0, react: 0, goal: null, slot: 0, addDelay: .6 + G.rnd() * 1, dsp: 0 } });
 heroExtra(G, u, ps); G.party.push(u); if (me) G.player = u; return u;
@@ -2502,7 +2502,7 @@ if(G.player.flags?.khLegend!==ps.flags?.khLegend||G.player.flags?.khForm!==ps.fl
 if(G.ks?.go&&G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';
 if(['khOrange','khOrT','khOrCom','khOrComT'].some(k=>G.player.flags?.[k]!==ps.flags?.[k]))khOrReset(G);
 if(String(G.player.flags?.khSuC)!==String(ps.flags?.khSuC)||G.player.flags?.khSu4!==ps.flags?.khSu4||G.player.flags?.khSu6!==ps.flags?.khSu6||G.player.flags?.khBranch!==ps.flags?.khBranch)khSuReset(G,G.player);
-const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
+const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow * khPveK(G, ps.gear?.il); u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
 u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
 }
 function mkMob(G, id, lv, x, y, o) {
@@ -19525,6 +19525,9 @@ Object.assign(r,ksRivalPick(ch,W,after,t));
 }
 return dirty;
 }
+const KH_GEAR_K={from:43,per:.016};
+const khGearK=il=>1+Math.max(0,(il||0)-KH_GEAR_K.from)*KH_GEAR_K.per;
+const khPveK=(g,il)=>g.kind==='field'||g.kind==='dungeon'?khGearK(il):1;
 function khMainName(cls,role){
 if(role==='heal'||cls==='priest'||cls==='mage')return '智力';
 return cls==='rogue'||cls==='hunter'?'敏捷':'力量'
@@ -57716,7 +57719,7 @@ function khGuildBind(u,refresh=false){
   if(khBotOrange(u.cls,Math.min(u.lv,lv),kit.eq,ti)){flags.khOrange=u.cls+ti;flags.khOrT=1}
   else{delete flags.khOrange;delete flags.khOrT}
   u.flags=flags;
-  u.pow=base.pow*(1+effect.pow);
+  u.pow=base.pow*(1+effect.pow)*khGearK(khGuildIl(kit.eq));      // 队友只在副本里穿自己的装备，和玩家同一条装等曲线
   u.hpMax=Math.round(base.hp*(1+effect.hp));
   u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
   u.crit=clamp(base.crit+effect.crit,0,1);u.armor=clamp(base.armor+effect.armor,0,.6);
