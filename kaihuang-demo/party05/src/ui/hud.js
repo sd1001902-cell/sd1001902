@@ -333,13 +333,14 @@ function drawHud(c, G) {
       const desc=path.d.note(G,P,path);
       if(desc)txt(c,desc,cx,y-10-sp,'600 10px '+FONT,path.d.color,'center',3);
     }
-    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, khBarName(P.cast.id,P.cast.sk,P.flags), cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
+    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); const own=khOrCastName(P); c.fillStyle = own.alt?'#ff9c3e':khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, own.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
   if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
   // —— 右下：技能盘 ——
   let needIntr = false; if (P.alive) for (const u of G.units) if (u.team === 1 && u.alive && u.bc && u.bc.intr && (u.kind === 'boss' || u.id === P.target || G.kind === 'field')) { needIntr = true; break }
+  const orKeys=khOrKeys(G,P), orBorn=khOrKeyBorn(orKeys,t);      /* 橙装让哪几个键发亮、换名字（ui/orange-states.js） */
   for (let i = 0; i < SK_SLOTS; i++) {
-    const id = G.bar[i], sk = SK[id], b = HUD.btn[i];
+    const id = G.bar[i], sk = SK[id], b = HUD.btn[i], swap = orKeys.swap[id];
     if (!sk) {
       c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(18,16,14,.65)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#695a41'; c.stroke();
       txt(c, '＋', b.x, b.y + 1, '17px ' + FONT, '#af996f', 'center', 2);
@@ -347,7 +348,7 @@ function drawHud(c, G) {
     }
     const lock = !P.sk[i];
     const activeProc=G.khProc && khProcView(G,id),back=activeProc&&id==='r_step';
-    const cdMax = skv(P, id, 'cd') || 1, cost = khSkillCost(G,P,id), cd = back?0:P.cds[id] || 0, gcd = sk.gcd ? P.gcd : 0, noRes = P.res < cost, dead = !P.alive, pr = t - HUD.down[i] < .12 ? .93 : 1, sh = HUD.shake && HUD.shake.id === id && t - HUD.shake.t < .25 ? Math.sin((t - HUD.shake.t) * 60) * 3 : 0, x = b.x + sh, y = b.y, r = b.r * pr, ready = cd <= 0 && !noRes && !dead && !lock;
+    const cdMax = skv(P, id, 'cd') || 1, cost = khSkillCost(G,P,id), cd = back||swap?0:P.cds[id] || 0, gcd = sk.gcd&&!swap ? P.gcd : 0, noRes = P.res < cost && !(swap && P.cds[id]>0), dead = !P.alive, pr = t - HUD.down[i] < .12 ? .93 : 1, sh = HUD.shake && HUD.shake.id === id && t - HUD.shake.t < .25 ? Math.sin((t - HUD.shake.t) * 60) * 3 : 0, x = b.x + sh, y = b.y, r = b.r * pr, ready = cd <= 0 && !noRes && !dead && !lock;
     c.beginPath(); c.arc(x, y, r + 2.5, 0, TAU); c.fillStyle = 'rgba(6,6,6,.78)'; c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = ready ? '#24211d' : '#191715'; c.fill(); c.lineWidth = 2; c.strokeStyle = ready ? '#8f7d58' : '#4a443a'; c.stroke();
     const aim=G.byId[P.target],shown=!lock&&id==='w_rend'&&khWarExecute(G,P,aim)?'w_execute':id;
@@ -355,7 +356,7 @@ function drawHud(c, G) {
     if (lock) { c.globalAlpha = .3; drawIcon(c, art.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); continue }
     c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyle = 'rgba(255,240,210,.1)'; c.lineWidth = 1.4; c.stroke();
     c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
-    txt(c, back?'影返':khBarName(shown,SK[shown],P.flags,aim), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
+    txt(c, back?'影返':swap?swap.n:khBarName(shown,SK[shown],P.flags,aim), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
     if(ready&&art.ic==='sunhammer'){
       c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2;
       c.strokeStyle='rgba(255,174,66,'+(.7+.25*Math.sin(t*7))+')';c.stroke();
@@ -369,6 +370,8 @@ function drawHud(c, G) {
       khProcHalo(c,b,activeProc,t);
       if(activeProc.stacks>1)txt(c,'×'+activeProc.stacks,x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
     }
+    if(!dead&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown]);
+    if(swap)khOrKeyMark(c,b.x,b.y,b.r);
     if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
     if (G.khBasic && !G.auto && id===C.sk[0]) {
       const ax=x-r*.67, ay=y-r*.67;
@@ -396,6 +399,7 @@ function drawHud(c, G) {
     c.fillStyle = '#f4e6c0'; c.fillText(label, x, b.y + 20, b.w - 12);
   }
   khBurstDial(c,G,t);
+  if(P.alive&&orKeys.hot.has(P.sk[SK_SLOTS]))khOrKeyGlow(c,HUD.buff.x,HUD.buff.y,HUD.buff.r+2,t,orBorn[P.sk[SK_SLOTS]]);
   if (G.raid) drawRaidHud(c, G, t);
   if(G.night)drawNightHud(c,G,t);      /* 团本：该你嘲讽了的提示 */
   if (HUD.mapBig && !dg) drawMap(c, G, HUD.bigMap, true, t);
@@ -496,7 +500,7 @@ function khMountBadge(c,g){
 }
 
 // 战斗显示只读取内核事件。传说护盾和普通盾分别计时，队伍框显示合计。
-function khShieldNow(u,g) {return khPathWallNow(g,u)+(u.shield||0)+(u.khUntil>g.t?u.khShell||0:0)}
+function khShieldNow(u,g) {return khPathWallNow(g,u)+(u.shield||0)+(u.khUntil>g.t?u.khShell||0:0)+(u.khOrShT>g.t?u.khOrSh||0:0)}
 function khLegendFX(g,e) {
   const p=g.player,t=g.byId[e.t]||p;
   if(p.flags?.khForm){
@@ -631,7 +635,7 @@ const ST_STUNT = new WeakMap();
 function stCollectMe(G, u, add) {
   if(u.cls==='warrior'&&khWarSudden(G,u))add({k:'khSudden',n:'猝死',ic:'warexec',good:true,t:u.khSuddenUntil-G.t,T:8,
     d:'手动按下斩杀，无视目标血量，按 50 怒气结算且不消耗怒气。'});
-  const orange=khOrStatus(G,u);if(orange)add(orange);
+  for(const common of [false,true]){const orange=khOrStatus(G,u,common);if(orange)add(orange)}
   const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
   if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
   if(khPathWallNow(G,u)>0){const w=u.khPathWall;add({k:'khPathWall',n:w.name,ic:'ward',good:true,t:w.until-G.t,T:w.dur,d:'还能吸收 '+stR(w.amount)+' 点伤害，先于普通护盾结算。'})}
@@ -750,14 +754,17 @@ function stRowTarget(c, G, u, x, y, w) {
 function stRowMe(c, G, P, x, y, w) {
   stBegin(); if (!stOn(G) || !P || !P.alive) return 0;
   const list=stCollect(G,P,'me'),yc=y-3-ST_SZ.me/2;
-  const i=list.findIndex(e=>e.k?.startsWith?.('khOr:'));
-  if(i<0)return stRow(c,G,P,list,x,yc,w,'me');
-  // 宽屏优先使用血条左侧余量，窄屏把其他状态折叠到右侧，保留减益与首领点名。
-  const [orange]=list.splice(i,1),size=Math.min(80,w),left=Math.max(HUD.joy.x+HUD.joy.r+12,x-size-6);
-  const next=left+size+6,space=x+w-next;
-  khOrGauge(c,P,orange,left,yc,size);
-  if(space<3*(ST_SZ.me+ST_GAP))return ST_SZ.me+6+stRow(c,G,P,list,x,yc-ST_SZ.me-6,w,'me');
-  stRow(c,G,P,list,next,yc,space,'me');
+  const bars=list.filter(e=>e.k?.startsWith?.('khOr:')).sort((a,b)=>b.core-a.core);
+  if(!bars.length)return stRow(c,G,P,list,x,yc,w,'me');
+  // 橙装两条排在最前，核心在左。先借血条左侧的余量，窄屏放不下时核心留下，通用那条缩成一个小图标。
+  const lo=HUD.joy.x+HUD.joy.r+12,size=Math.min(80,w);
+  if(bars.length>1&&x+w-Math.max(lo,x-2*size-12)<2*size+6)bars.pop();
+  const rest=list.filter(e=>!bars.includes(e)),left=Math.max(lo,x-bars.length*(size+6));
+  bars.forEach((e,i)=>khOrGauge(c,P,e,left+i*(size+6),yc,size));
+  // 剩下的地方不够放三个状态，就把其他状态挪到上面一行，减益和首领点名不丢。
+  const next=left+bars.length*(size+6),space=x+w-next;
+  if(space<3*(ST_SZ.me+ST_GAP))return ST_SZ.me+6+stRow(c,G,P,rest,x,yc-ST_SZ.me-6,w,'me');
+  stRow(c,G,P,rest,next,yc,space,'me');
   return ST_SZ.me+6;
 }
 /* —— 点一下看说明 —— */
