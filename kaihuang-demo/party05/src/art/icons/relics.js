@@ -408,9 +408,11 @@
     }
   }
 
+/* @include art/icons/orange.js */
   function item(g, it) {
     if(!it.khForm&&(it.heroic||it.ks))it=ITEM[it.baseId];
     const o = c; c = g; DIM = 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+    if(it.khOrange){orangeRelic(it);c.restore();c=o;return}
     const A = ITEM_ART[it.id];
     if((refine||it.khForm)&&showRelic4(it)){c.restore();c=o;return}
     if(refine&&A){

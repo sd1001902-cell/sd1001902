@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ca6c1b9e7227">
+<meta name="kh-ver" content="438296de0795">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -39020,9 +39020,365 @@ if(k==='trinket'){S('M-2.22 8L.33 9L2.16 8L2 10L3.25 13L.27 12.27L-2.6 13L-1.76 
 else {L('M-4.26 6.7L-1.06 8.42L2.46 7.94',light,1.12)}
 }
 }
+function orangeRelic(it){
+const [base,dark,trim,fire]=it.look.pal,tier=CH?.cls===it.setCls?khOrTier(CH,it.id):1;
+const lit=tier>=2,awake=tier===3,white='#fff9dd',ink='#150f1a',line=lit?fire:trim;
+c.scale(.236,.236);
+const grad=(x,y,a,b,...cols)=>{
+const g=c.createLinearGradient(x,y,a,b);
+cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));return g
+};
+const gold=grad(-32,-32,32,26,'#a35821',white,trim,'#9e541e',trim,'#9e541e');
+const enamel=grad(-22,-34,22,34,mix(base,1.5),base,dark,base,mix(dark,.7));
+const edge=grad(-36,-24,30,26,trim,white,'#d3934d',mix(trim,.64),trim);
+const light=grad(-20,-27,24,29,mix(fire,1.55),fire,mix(fire,.65),dark);
+const cut=grad(-22,-18,18,28,'#ffffffb0','#ffffff42','#ffffff00','#ffffff30');
+const both=fn=>{for(const side of [1,-1]){c.save();c.scale(side,1);fn();c.restore()}};
+const halo=(x,y,r,v,a)=>{
+const n=parseInt(v.slice(1),16);
+glow(x,y,r,[n>>16,n>>8&255,n&255].join(','),a)
+};
+const plate=(d,v=enamel,e=edge,w=2.8)=>{S(d,v,w+4.8,ink);L(d,e,w)};
+const gem=(x,y,r,col=fire)=>T(x,y,0,r/10,()=>{
+S('M0 -13L10 -4L8 6L0 13L-8 6L-10 -4Z',dark,3.6,ink);
+L('M0 -13L10 -4L8 6L0 13L-8 6L-10 -4Z',trim,1.9);
+F('M0 -10L8 -3L6 5L0 10L-6 5L-8 -3Z',mix(col,.65));
+F('M-8 -3L0 -10L8 -3L0 1Z',mix(col,1.55));
+F('M-8 -3L0 0L0 10L-6 5Z',col);
+F('M-5 -3L0 -7L5 -3L0 5Z',col);
+if(lit)halo(0,0,19,col,.54);
+F('M-6 -4L0 -9L-2 -4L-4 -2Z',white);
+if(awake)star4(-2,-3,6,white)
+});
+const chain=(drop=0)=>T(0,drop,0,1,()=>both(()=>{
+const d='M34 -38Q34 -13 0 5';LL(d,gold,6);
+L(d,trim,2);for(const [x,y] of [[33,-31],[29,-20],[21,-10],[11,-2]])E(x,y,3.1,3.4,trim,1.6)
+}));
+const hoop=()=>{
+E(0,8,29,33,ink,0);E(0,8,26,30,gold,0);E(0,9,19,21,base,2.5);
+E(0,12,16.5,17,ink,0);
+L('M-23 13Q-17 33 0 34Q18 34 24 13',trim,2.2);
+L('M-10 36L1 37L7 36',white,2.9)
+};
+const wing=(x,y,angle,k,col=gold)=>T(x,y,angle,k,()=>{
+S('M0 5Q17 3 32 -20L29 -6L40 -12Q31 9 6 12L16 15L-2 17Z',col,2.8);
+F('M2 9L30 -12L20 1L33 -5L15 6Z',mix(trim,1.56));
+L('M5 6L22 -6M26 -2L31 -6',white,1.3);
+L('M6 10Q21 7 29 1',dark,2)
+});
+const feather=(x,y,angle,k,col)=>T(x,y,angle,k,()=>{
+S('M-2 22Q-15 10 -9 -7L-7 -3Q-6 -15 3 -27Q14 -10 9 0L5 4L10 3Q8 15 -2 22Z',col,3.4);
+F('M-3 16Q-11 3 2 -21L-1 1Z',mix(trim,1.43));
+L('M-5 25Q3 1 3 -15',dark,2.8);L('M-4 24L1 5',trim,1.6)
+});
+const cuff=()=>{
+plate('M-28 -31Q0 -42 28 -31L22 26L0 40L-22 26Z');
+both(()=>{F('M20 -28L27 -29L20 24L11 30Z',gold);L('M16 -26L11 23',base,3)});
+plate('M-29 -28Q0 -37 29 -28L31 -36Q0 -48 -31 -36Z',gold,trim,1.6)
+};
+halo(0,0,55,fire,lit?.58:.28);
+if(lit)both(()=>{
+L('M-36 -26Q-50 -3 -39 18M-35 26L-30 32',fire,2.4);
+if(awake){
+F('M-40 -14L-50 -25L-42 3L-49 -1L-38 20L-30 23Z',light);
+L('M-47 -16L-39 4',white,1.7)
+}
+});
+switch(it.id){
+case 'khor_warrior_0':
+both(()=>{
+S('M0 -34L28 -29L43 38L17 31L10 44L0 36Z',enamel,4);
+L('M29 -15L37 30L24 24L15 34',gold,3)
+});
+plate('M0 -43L29 -32L35 -5L26 18L0 35L-26 18L-35 -5L-29 -32Z',dark);
+both(()=>{
+plate('M2 -35L25 -28L29 -11L17 -7L2 -19Z',enamel,trim,1.9);
+plate('M29 -7L18 -3L15 9L23 15Z',light,trim,1.8);
+F('M3 18L13 11L20 17L3 27Z',base)
+});
+plate('M0 -22L16 -10L13 9L0 17L-13 9L-16 -10Z');
+F('M0 -21L-15 -10L-13 9L0 17Z',cut);
+L('M-8 1V-9L0 -14L8 -8V4L0 9V-3',line,4);
+both(()=>{L('M6 -29L20 -25L25 -14M21 18L7 26',base,2);E(16,-21,2.3,2.3,line,0)});
+L('M-33 -9L-29 -32L0 -43',white,2.2);
+if(awake)L('M-31 24Q-22 19 -16 26M31 24Q22 19 16 26',fire,3.5);
+break;
+case 'khor_warrior_1':
+T(0,0,.26,.92,cuff);
+both(()=>{
+LL('M-22 34L22 -27',gold,5);
+plate('M7 -36L25 -43L20 -31L41 -18L27 -3L26 -16L11 -26Z',gold,trim,1.7);
+F('M12 -34L20 -37L18 -29L35 -17L29 -12L29 -19Z',dark)
+});
+plate('M-23 -5L0 -16L23 -5L13 15L0 27L-13 15Z');
+F('M-20 -6L-3 0L-9 6ZM20 -6L3 0L9 6Z',fire);
+both(()=>L('M4 21L11 13L15 3M15 -33L21 -32L35 -18',trim,2));
+gem(0,7,8);if(awake)flame(0,-23,1.8,fire,trim,white);
+break;
+case 'khor_warrior_2':
+T(0,3,-.22,1,()=>{
+hoop();
+both(()=>{
+plate('M5 -4L20 -21Q32 -21 39 -41Q46 -13 23 -4L27 11L8 5Z',gold,trim,2);
+F('M19 -11Q34 -15 39 -29Q39 -14 22 -8L19 1Z',dark);
+if(awake)F('M18 -16L28 -39L29 -20Z',fire)
+});
+both(()=>L('M15 6L24 12L20 18M24 -19L34 -29',white,1.8));
+gem(0,-12,18);F('M0 -24Q-13 -6 0 -5Q11 -7 0 -24',lit?white:'#ffd18b');
+L('M-3 -16L-4 -11',white,2.1)
+});break;
+case 'khor_common_warrior':
+chain(-2);
+both(()=>{
+plate('M0 -12C20 -40 51 -15 27 13L0 42L-2 9Z');
+F('M1 -4Q21 -28 29 -9L17 2L26 -1L3 31Z',light);
+L('M5 25L26 3',gold,3)
+});
+L('M-33 -1Q-36 -23 -15 -18M-27 13L-6 35',trim,2);
+both(()=>F('M7 -6Q20 -22 28 -12L20 -11L8 -1Z',cut));
+gem(0,5,12);L('M-30 3H-15L-10 -8L-4 15L4 -7L10 3H26',white,2.7);
+if(awake)flame(0,-21,1.9,fire,trim,white);
+break;
+case 'khor_paladin_0':
+cuff();both(()=>wing(6,-11,-.1,.97));
+plate('M0 -26L23 -13L18 14L0 34L-18 14L-23 -13Z',dark);
+F('M0 -21L19 -10L14 10L0 27Z',gold);
+both(()=>L('M7 -15L17 -9L13 8L4 20',base,2.6));gem(0,-3,10);
+L('M0 7V21M-11 -2H11',white,3);
+if(awake)both(()=>wing(14,9,.2,.75,light));
+break;
+case 'khor_paladin_1':
+burst(0,-6,44,24,12,gold,2.2);
+E(0,-1,25,34,gold,3.7);E(0,-2,21,30,grad(0,-32,0,29,white,'#ffd159','#ef7015','#9a380c'),0);
+halo(-2,-2,26,trim,.7);
+F('M-18 -6Q-13 -32 6 -29Q-10 -23 -18 -6Z',white);
+F('M-13 -7Q-1 0 0 -10Q-5 -18 8 -17L13 -11L7 -12L5 -4L17 -10L8 6L0 9L-8 15L-6 7Z',dark);
+E(5,-14,1.1,1.1,white,0);L('M-6 9L-11 18M0 9L-2 19M5 6L9 15',dark,2.3);
+both(()=>wing(0,26,-.27,.92));
+gem(0,33,7);
+if(awake)star4(-9,-18,10,white);
+break;
+case 'khor_paladin_2':
+T(0,-5,.21,.97,()=>{
+both(()=>{LL('M0 22L14 44',base,5);wing(18,-7,-.2,.71)});
+plate('M0 -43L14 -31L25 -31L25 19L0 37L-25 19V-31L-14 -31Z',gold);
+plate('M0 -34L16 -23V15L0 26L-16 15V-23Z','#762711',trim,1.8);
+L('M-11 -7L0 -19L11 -7M-4 -7H4M-9 0H10L1 9M-6 8L2 15',lit?white:trim,4.2);
+both(()=>L('M20 -23V14L8 23',dark,1.5));F('M-15 -22L0 -32L15 -22V-16L-15 0Z',cut);
+gem(0,-33,5);if(awake)both(()=>wing(15,9,.1,.76))
+});break;
+case 'khor_common_paladin':
+plate('M0 -38L21 -26L38 42L0 25L-38 42L-21 -26Z');
+both(()=>{
+F('M12 -14L31 34L15 26L4 -1Z',trim);
+wing(4,-11,-.24,1.1,white);wing(6,0,.02,.94,gold);
+if(awake)wing(6,13,.1,.95,light)
+});
+L('M0 8V23M-32 34L-16 28M32 34L16 28',trim,2.1);
+burst(0,-8,17,11,8,gold,2.4);gem(0,-8,9);break;
+case 'khor_hunter_0':
+T(-4,5,.36,.88,cuff);
+for(let i=-1;i<=1;i++)feather(6+i*18,-12+Math.abs(i)*6,.46+i*.41,1.27,light);
+plate('M-28 3L0 8L20 22L3 39L-33 18Z');
+F('M-24 6L-9 8L-19 24L-31 16Z',cut);
+L('M-25 11L0 16L12 24',line,3);gem(-6,18,8);
+if(awake)wing(-1,20,-.16,.97,light);
+break;
+case 'khor_hunter_1':
+both(()=>{
+plate('M-4 10Q31 -8 26 -39L42 -29Q42 6 11 24L-3 24Z');
+F('M23 6L29 -5L39 16L27 9L24 20Z',trim);
+for(const [x,y] of [[34,-24],[31,-11],[25,1]])E(x,y,3.5,3.5,gold,1.8);
+if(awake)S('M30 -15L45 -35L41 -12Z',fire,2)
+});
+T(0,18,-.15,1,()=>{
+E(0,3,20,20,gold,3);E(-5,-3,11,9,trim,0);
+E(0,7,5,5,ink,0);L('M0 7V23',ink,3);
+F('M-15 0L-7 -10L-1 -12L-8 1Z',white);
+both(()=>F('M6 17L15 6L9 6Z',base));LL('M-18 2H18',trim,3);gem(0,-17,8)
+});break;
+case 'khor_hunter_2':
+T(0,0,.22,1,()=>{
+plate('M-10 -27H10C5 -8 28 -11 28 13Q27 37 0 41Q-29 37 -28 11C-26 -9 -6 -8 -10 -27Z');
+F('M-22 6Q-15 12 -2 7Q13 2 21 6Q28 30 0 35Q-25 30 -22 6Z',light);
+L('M-21 9Q-23 22 -14 27M-17 -5L-12 -8',white,2.6);
+E(-11,16,4,4,white,0);E(0,22,3,3,white,0);
+LL('M-14 -28L14 -29',gold,7);S('M-8 -33L-10 -42H11L8 -33Z','#a05a34',2.6)
+});
+const coil='M-20 34C33 34 48 -7 18 -10Q-12 -10 -16 -20Q-19 -29 -25 -24';
+LL(coil,trim,9);L(coil,base,5);
+plate('M-11 -20L-23 -31L-39 -21L-34 -5L-18 -12Z',base,trim,2);
+E(-28,-19,3.8,3.8,fire,1.3);if(awake)L('M-33 -5L-39 6L-46 9M-39 6L-36 13',fire,3);
+break;
+case 'khor_common_hunter':
+plate('M-14 -31Q-42 -12 -26 19L-43 32L-13 28L-17 43Q19 26 30 -9L10 -27Z');
+F('M-28 27Q0 8 -12 -25Q22 -15 9 3Q-1 20 -28 27Z',base);
+L('M-23 21Q3 0 -13 -23M-9 36L8 15',trim,3);
+for(let i=0;i<3;i++)wing(3-i*5,4+i*8,-.53+i*.24,1.02,i===0?white:light);
+plate('M-26 -24L-4 -39L16 -36L29 -27L16 -26L10 -14L-1 -17L-11 -9Z',gold);
+L('M-14 -29L-3 -36L11 -35',white,2.5);F('M-18 -24L-3 -32L7 -21L-2 -16Z',base);
+F('M-3 -33L17 -30L5 -25Z',ink);E(6,-29,1.6,1.6,fire,0);
+gem(-10,-9,8);if(awake)L('M-42 1Q-23 19 2 -1Q29 -20 45 -11',fire,3);
+break;
+case 'khor_rogue_0': {
+const mask=(x,y,r,k,v)=>T(x,y,r,k,()=>{
+plate('M0 -19L19 -32L18 -8L22 3L11 26L0 33L-11 26L-22 3L-18 -8L-19 -32Z',v,trim,2.1);
+both(()=>{
+F('M1 3L20 -10L14 7L5 13Z',ink);
+F('M3 5L16 -4L12 5L5 9Z',fire);
+L('M5 22L10 13',trim,2.5);
+F('M4 -2L18 -27L14 -9Z',light)
+})
+});
+both(()=>mask(24,-11,.4,.85,lit?base:dark));
+mask(0,7,0,1.1,enamel);gem(0,-6,7.8);
+if(awake)both(()=>L('M19 36L31 19L28 30L36 25',fire,2.6));break
+}
+case 'khor_rogue_1':
+T(0,6,.27,.91,hoop);
+both(()=>{
+plate('M6 1C28 -28 30 -42 47 -37Q40 -24 42 -11L26 -6L35 1L29 18Q12 11 6 1Z',light,trim,2.2);
+L('M11 1L34 -22M15 2L28 10',dark,3.1);
+L('M4 -20Q7 -39 19 -41',gold,3.6);
+if(awake)star4(35,-32,6,white)
+});
+for(let i=0;i<4;i++)E(0,11-8*i,7+i,7,gold,2.3);
+both(()=>F('M6 1L24 -14L12 2L24 8L13 7Z',fire));
+gem(0,-16,9);E(0,-22,8.2,6,dark,2);
+both(()=>E(4,-22,2,2,fire,0));break;
+case 'khor_rogue_2':
+for(const side of [-1,1])T(side*15,7,side*.28,.93,()=>{
+plate('M-13 -18L8 -29L22 24L0 14L-19 31L-8 0Z',dark,mix(fire,.87),1.8)
+});
+plate('M-25 -12Q-15 -44 5 -43Q25 -33 27 -7Q8 -1 15 13L21 36L5 23L-7 45L-14 28L-32 41Q-6 1 -25 -12Z');
+F('M-23 -11Q-7 -45 3 -39L-1 -26Z',light);L('M10 -33L21 -18M-16 23L-22 32M6 17L12 25',base,2);
+F('M-19 -12Q-1 -28 18 -12L10 0L-1 10L-14 1Z',ink);
+both(()=>{F('M2 -5L13 -12L8 -4L2 -2Z',lit?white:fire);L('M0 14L21 1',trim,2.6)});
+gem(0,11,7.6);
+if(awake)both(()=>L('M24 -26Q38 -7 11 2',fire,3));break;
+case 'khor_common_rogue':
+T(-2,6,-.34,.88,cuff);
+both(()=>{
+plate('M7 10L37 -41L32 -11L23 11Z',gold,trim,2);
+if(awake)plate('M22 8L47 -18L40 4L20 17Z',light,trim,1.6)
+});
+plate('M0 -17L22 -32L17 -10L27 -2L11 5L0 24L-11 5L-27 -2L-17 -10L-22 -32Z',white,trim,2);
+both(()=>{
+F('M8 2L19 -2L9 9Z',fire);
+F('M4 -11L17 -24L13 -11L19 -5L3 5L9 -5Z',base);
+L('M3 -1L16 -7',dark,3)
+});
+S('M-5 11H5L0 16Z',dark,1.5);gem(0,-11,6);break;
+case 'khor_priest_0':
+chain(-3);
+both(()=>{
+for(let i=0;i<2;i++)T(0,26,1.35-i*.55,1,()=>{
+plate('M0 0Q-11 -19 -1 -45Q17 -18 0 0Z',i?enamel:base,trim,2.1);
+F('M0 -3Q-7 -24 -1 -41L3 -22Z',light)
+});
+if(awake)F('M2 30L33 25L45 12Q40 37 2 30',fire)
+});
+plate('M0 24Q-30 2 0 -27Q28 3 0 24Z',light,trim,2.5);
+F('M0 -22L-6 -1L0 11L7 -1Z',white);
+gem(0,6,10);gem(0,34,7);break;
+case 'khor_priest_1':
+T(0,0,.28,1,()=>{
+E(0,-34,9,9,gold,3.6);E(0,-34,4,4,ink,0);
+plate('M-39 25L-27 6Q-30 -28 -7 -29H8Q26 -26 26 -2L8 -9L13 7L-3 16L0 30Z',gold);
+F('M-31 16Q-23 4 -23 -7L-13 -19L-17 2L-26 15Z',white);
+LL('M-23 -14Q-1 -10 19 -15M-31 14L-8 18',dark,4.7);
+L('M-6 -7L-15 1L-8 7L-4 3',base,3);
+plate('M9 32L8 21L23 12L21 1L31 6L41 30Z',gold,trim,2);
+L('M17 23L34 20',base,4);E(-2,38,7,6,trim,2);
+if(awake)L('M12 -15L19 9L2 19L5 34',white,3.8)
+});break;
+case 'khor_priest_2':
+chain(0);LL('M0 18V40',trim,3.5);
+plate('M-24 -12L-19 21L0 32L19 21L24 -12Z',dark);
+F('M-18 -10L-14 15L0 26L14 15L18 -10Z',light);
+plate('M-32 -13L-17 -21L0 -36L17 -21L32 -13L0 -9Z',enamel);
+both(()=>{L('M7 -23L16 -15',trim,1.8);L('M23 -10L26 6',gold,2.2);E(26,7,2.6,4,fire,1)});
+F('M-16 -8L12 -8L-13 12Z',cut);
+gem(0,-25,6);flame(0,7,1.74,fire,white);
+both(()=>{L('M17 -8L12 16',trim,2.3);if(awake)flame(31,9,1.02,fire,trim)});
+gem(0,38,5.6);break;
+case 'khor_common_priest':
+T(0,3,-.16,.89,cuff);
+both(()=>{
+plate('M10 2Q48 4 34 -33L42 -40L28 -35Q24 -20 12 -24L18 -13L29 -16L8 -10Z',gold,trim,2.4);
+S('M5 -4L30 -12L23 1L28 7L7 17Z',trim,3.4);
+if(awake)star4(34,-25,9,white)
+});
+plate('M0 -35L10 -18L18 -12L11 10L0 21L-11 10L-18 -12L-10 -18Z',white,trim,2);
+both(()=>{F('M2 2L14 -5L10 4L4 5Z',dark);L('M15 1L22 -5M17 6L24 3',base,2.1)});
+L('M0 -28V-13',base,2.4);
+E(0,-10,6,8,base,2);E(0,-9,2,5,fire,0);
+L('M-4 12L0 15L4 12',dark,3);gem(0,25,7);break;
+case 'khor_mage_0':
+plate('M0 -35L21 -22Q13 0 32 43L0 25L-41 38Q-19 8 -22 -21Z');
+both(()=>{
+for(let i=0;i<3;i++)T(0,-4+i*6,.12+i*.24,1-i*.08,()=>{
+S('M3 5Q22 -2 43 -38Q43 -15 19 8L27 9Q17 16 6 12Z',i===1?gold:light,2.5);
+F('M5 6Q30 0 40 -24L23 -1L9 11Z','#d62f0a');
+F('M8 5Q30 -8 41 -32Q32 -7 8 5Z',i===1?white:trim)
+});
+if(awake)flame(32,31,1.25,fire,trim)
+});
+feather(-5,21,.14,.93,light);
+plate('M0 15Q-15 -1 -5 -19L-11 -35L5 -28L15 -19L6 -18Q2 -8 11 -5Z',gold,trim,2);
+L('M-15 22L-29 30M11 20L23 32',trim,2);
+F('M-2 -25L7 -22L3 -20Z',dark);gem(0,0,8);break;
+case 'khor_mage_1':
+chain(-3);
+plate('M0 -24L21 -7L15 26L0 46L-15 26L-21 -7Z',light,trim,3);
+F('M0 -22L16 -6L0 40L-5 2Z',base);
+F('M-18 -6L0 -22L-6 1L0 39L-11 23Z',fire);
+F('M-12 6Q-4 -5 9 7L16 4Q9 1 13 -6L19 0L23 -6Q27 2 20 5Q6 23 -12 11Z',dark);
+F('M-12 9Q-4 14 11 9Q4 17 -12 11Z',white);E(-7,7,1.6,1.6,white,0);
+L('M-9 17L0 38L11 18M-14 -6L0 -17',white,1.6);
+for(const [x,y] of [[-34,-4],[-19,-21],[0,-31],[19,-21],[34,-4]]){
+E(x,y,8,8,gold,2);E(x,y,6,6,base,0);E(x-1,y-1,4.5,4.5,fire,0);
+E(x-2,y-3,2,2,white,0)
+}
+if(awake)both(()=>S('M24 7L39 15L20 34Z',light,2.2,trim));
+break;
+case 'khor_mage_2':
+T(0,4,.14,1,hoop);
+both(()=>{
+plate('M28 15Q49 -4 26 -25L37 -40L16 -32L9 -45L6 -24L15 -9L24 -13L30 -3Z',gold,trim,2);
+L('M28 -22L18 -25L16 -19',dark,3.8);
+E(20,-22,2.6,2.1,fire,0);
+if(awake)L('M36 -29L46 -11L40 -13L43 6L30 19',fire,3)
+});
+both(()=>L('M20 -11L26 -17L29 -9L36 -4M16 27L21 19',trim,2));
+E(0,-12,14,14,base,2);halo(0,-12,23,fire,.88);
+S('M3 -37L-16 -6H-5L-11 23L16 -14H5L11 -37Z',lit?white:fire,2.4,dark);break;
+case 'khor_common_mage':
+T(0,1,.59,1,cuff);
+E(0,0,32,32,gold,3.5);E(0,0,27,27,dark,2.5);
+for(let i=0;i<12;i++)T(0,0,i*TAU/12,1,()=>L(i%3?'M0 -25V-21':'M0 -25V-16',i%3?line:white,2.8));
+E(0,0,16,16,enamel,2);
+F('M-16 3Q-18 -17 5 -16L-8 11Z',cut);
+T(0,0,-.48,1,()=>{
+const orbit='M-41 -2C-36 -23 43 -18 43 0S-44 19 -41 -2';
+LL(orbit,fire,2.8);E(-41,-1,5,5,white,2);E(42,-2,5.5,5.5,trim,2)
+});
+LL('M0 -17V1L14 7',white,3.2);gem(0,0,6);
+if(awake)both(()=>F('M-34 -13L-43 -26L-27 -28Z',fire));break
+}
+if(lit){
+halo(-23,-23,17,fire,.62);
+star4(-23,-23,awake?9.2:6.2,white)
+}
+if(awake){
+star4(26,20,7.6,white);star4(34,14,3,fire);
+for(let i=-1;i<=1;i++)T(i*10,i?41:44,0,1,()=>S('M0 -6L5 0L0 6L-5 0Z',i?fire:white,1.8,ink))
+}
+}
 function item(g, it) {
 if(!it.khForm&&(it.heroic||it.ks))it=ITEM[it.baseId];
 const o = c; c = g; DIM = 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+if(it.khOrange){orangeRelic(it);c.restore();c=o;return}
 const A = ITEM_ART[it.id];
 if((refine||it.khForm)&&showRelic4(it)){c.restore();c=o;return}
 if(refine&&A){
@@ -52001,7 +52357,18 @@ case 'pot': drawIcon(c, 'potion', 0, 0, 1, col); break;
 c.restore();
 }
 function paintIcons(root) {
-for (const cv of root.querySelectorAll('canvas[data-it]')) { const base=ITEM[cv.dataset.it], it=cv.dataset.formTi!=null?khLegendFormView(base,+cv.dataset.formTi):khLegendView(base,CH); if (it) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawItemIcon(c, it, cv.width / 2, cv.height / 2, cv.width / 28) } }
+for (const cv of root.querySelectorAll('canvas[data-it]')) {
+const base=ITEM[cv.dataset.it], it=cv.dataset.formTi!=null?khLegendFormView(base,+cv.dataset.formTi):khLegendView(base,CH);
+if(cv.khOrGleam){cv.khOrGleam.cancel();cv.khOrGleam=null}
+if(!it)continue;
+const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
+drawItemIcon(c,it,cv.width/2,cv.height/2,cv.width/28);
+if(it.khOrange&&CH?.cls===it.setCls&&khOrTier(CH,it.id)===3&&cv.width>=56&&cv.animate&&
+!SAVE.set.low&&KH_DETAIL&&!cv.closest?.('.jOrRise')&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+const soft='brightness(1) drop-shadow(0 0 0 transparent)',hot='brightness(1.18) drop-shadow(0 0 3px '+it.look.pal[3]+'88)';
+cv.khOrGleam=cv.animate([{filter:soft},{filter:hot,offset:.38},{filter:soft}],{duration:1750,easing:'ease-in-out',iterations:2});
+}
+}
 for (const cv of root.querySelectorAll('canvas[data-sk]')) { const sk = SK[cv.dataset.sk], c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.art || sk.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || cv.dataset.tone || sk.col) }
 for (const cv of root.querySelectorAll('canvas[data-ic]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || '#e8d8ac') }
 for (const cv of root.querySelectorAll('canvas[data-ui]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawUiIcon(c, cv.dataset.ui, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) }

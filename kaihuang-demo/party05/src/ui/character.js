@@ -76,7 +76,19 @@ function drawUiIcon(c, k, x, y, s, col) {
   c.restore();
 }
 function paintIcons(root) {
-  for (const cv of root.querySelectorAll('canvas[data-it]')) { const base=ITEM[cv.dataset.it], it=cv.dataset.formTi!=null?khLegendFormView(base,+cv.dataset.formTi):khLegendView(base,CH); if (it) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawItemIcon(c, it, cv.width / 2, cv.height / 2, cv.width / 28) } }
+  for (const cv of root.querySelectorAll('canvas[data-it]')) {
+    const base=ITEM[cv.dataset.it], it=cv.dataset.formTi!=null?khLegendFormView(base,+cv.dataset.formTi):khLegendView(base,CH);
+    if(cv.khOrGleam){cv.khOrGleam.cancel();cv.khOrGleam=null}
+    if(!it)continue;
+    const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
+    drawItemIcon(c,it,cv.width/2,cv.height/2,cv.width/28);
+    // 三阶藏器在面板打开时亮两次。小格子、低画质和升阶演出保留静态图。
+    if(it.khOrange&&CH?.cls===it.setCls&&khOrTier(CH,it.id)===3&&cv.width>=56&&cv.animate&&
+      !SAVE.set.low&&KH_DETAIL&&!cv.closest?.('.jOrRise')&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+      const soft='brightness(1) drop-shadow(0 0 0 transparent)',hot='brightness(1.18) drop-shadow(0 0 3px '+it.look.pal[3]+'88)';
+      cv.khOrGleam=cv.animate([{filter:soft},{filter:hot,offset:.38},{filter:soft}],{duration:1750,easing:'ease-in-out',iterations:2});
+    }
+  }
   for (const cv of root.querySelectorAll('canvas[data-sk]')) { const sk = SK[cv.dataset.sk], c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.art || sk.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || cv.dataset.tone || sk.col) }
   for (const cv of root.querySelectorAll('canvas[data-ic]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || '#e8d8ac') }
   for (const cv of root.querySelectorAll('canvas[data-ui]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawUiIcon(c, cv.dataset.ui, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) }
