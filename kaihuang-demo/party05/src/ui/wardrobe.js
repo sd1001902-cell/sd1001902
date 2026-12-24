@@ -1,19 +1,40 @@
 /* 角色衣架、背包、试穿和三套换装方案。只在打开面板或玩家主动选择时读取装备和重画图标。 */
+// 橙装三阶的说明：已有的亮，没升到的暗，最后一行写下一阶要什么
+function khOrangeSteps(ch,it){
+  const n=khOrTier(ch,it.id),rows=KH_ORANGE_UP[it.id],next=rows[n];
+  return rows.map((r,i)=>'<div class="khFEff'+(i<n?'':' off')+'"><b>'+KH_ORANGE_STEP[i]+'</b>　'+esc(r.d)+'</div>').join('')+
+    '<div class="khFSource">只在野外和副本生效'+(next?'<br>升'+KH_ORANGE_STEP[n]+'　晨星碎片 '+next.cost+' · 限时秘境 '+next.lv+' 层'+(next.boss?' · 英雄尾王':''):' · 已升满')+'</div>';
+}
+// 换上这件橙装时别的格子跟着怎么动：替下哪件，那一格补上什么。不牵动别的格子返回空
+function khOrangeSwapLine(ch,it,slot,bi){
+  const from=khOrangeClash(ch,it,slot);if(!from)return '';
+  const plan=khOrangePlan(ch,it.id,slot,bi),at=khFitLabel(from);
+  return '替下'+khOrangeKind(it)+' '+itName(ch.eq[from])+'，'+(!plan?'背包要先腾一格':plan.fill?at+'补上 '+itName(plan.fill):at+'空出来');
+}
+// 身上两件橙装一行带过：名字、阶位，对不上主修的注明没生效
+function khOrangeSummary(ch){
+  if(ch.lv<LV_CAP)return '';
+  const part=common=>{
+    const it=khOrangeWorn(ch,common),on=khOrActive(ch,common);
+    return it?'<span class="'+(on?'q4':'dim')+'">'+esc(it.n)+' '+KH_ORANGE_STEP[khOrTier(ch,it.id)-1]+(on?'':'（未生效）')+'</span>':
+      '<span class="dim">'+(common?'通用':'核心')+'未穿</span>';
+  };
+  return '<button class="khSetLink" data-khf="orange"><b class="gold">橙装</b>　'+part(false)+' · '+part(true)+'　图鉴 ›</button>';
+}
 function khGearInfo(ch,it,opt={}) {
   if(!it)return '';
   it=khGearView(it,ch,opt.formTi);
   const set=khSetInfo(ch,it), tone=it.q>=4?'#ffac54':it.q===3?'#cc94fc':it.q===2?'#78b4ff':QCOL[it.q];
   const typ=it.shape||(it.wt?WT_N[it.wt]:it.at?AT_N[it.at]:'');
-  const role=it.setCls?clsN(it.setCls,ch.fac)+'专用':'';
+  const role=it.khOrange?khOrangeUser(it):it.setCls?clsN(it.setCls,ch.fac)+'专用':'';
   const slot=it.slot==='ring'?'戒指':it.slot==='trinket'?'饰品':SLOT_N[it.slot];
   const req=it.minLv||it.lv||0;
   const drop=it.source||(it.from&&MOB[it.from]?.n.split(' · ').pop())||'';
-  const orTier=it.khOrange?khOrTier(ch,it.id):1;
-  const orStep=orTier>1&&KH_ORANGE_UP[it.id][orTier-1];
-  const desc=orStep?KH_ORANGE_UP[it.id].slice(0,orTier).map(r=>r.d).join('')+'（仅对应主修，野外与副本）':it.effect;
-  const extra=[...new Set([desc,it.legendText])].filter(v=>typeof v==='string'&&v.trim()).map(v=>'<div class="khFEff">'+esc(v)+'</div>').join('');
-  const sub=[QN[it.q],slot,typ,role,req?req+' 级':''].filter(Boolean).join(' · ');
-  let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+(orStep?' · '+orStep.n:'')+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
+  // 图鉴页另有升阶一栏，ranks 为 false 时这里不重复三阶说明
+  const extra=it.khOrange?opt.ranks===false?'':khOrangeSteps(ch,it):
+    [...new Set([it.effect,it.legendText])].filter(v=>typeof v==='string'&&v.trim()).map(v=>'<div class="khFEff">'+esc(v)+'</div>').join('');
+  const sub=[khOrangeKind(it)||QN[it.q],slot,typ,role,req?req+' 级':''].filter(Boolean).join(' · ');
+  let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+(it.khOrange?' · '+KH_ORANGE_STEP[khOrTier(ch,it.id)-1]:'')+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
   h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
   if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · 随主修切换，三系共用升阶进度</div>';
   if(set){
@@ -23,7 +44,7 @@ function khGearInfo(ch,it,opt={}) {
       h+=set.bonuses.map(x=>'<div class="'+(x.on?'ok':x.to?'gold':'dim')+'"><b>'+x.n+' 件 · '+x.name+'</b>　'+x.text+'</div>').join('')+'</div>';
     }else h+='<div class="khFSet">'+khSetTip(ch,it)+'</div>';
   }
-  if(drop)h+='<div class="khFSource">掉落　'+esc(drop)+'</div>';
+  if(drop)h+='<div class="khFSource">'+(it.khOrange?'来源　':'掉落　')+esc(drop)+'</div>';
   if(!opt.brief&&(it.lore||it.d))h+='<div class="khFLore">'+esc(it.lore||it.d)+'</div>';
   return h+'</div>';
 }
@@ -42,7 +63,7 @@ function khFitBadge(ch){
   return i<0?'换装方案':esc(ch.khFits[i].name)+' ▾'
 }
 function khFitActions(){
-  return '<div class="khFActions"><button class="btn sm" data-khf="fits" title="换装方案" aria-label="换装方案">'+khFitBadge(CH)+'</button><button class="btn sm" data-khf="sets">套装</button><button class="btn sm" data-khf="book">图鉴</button><button class="btn sm" data-khf="mount">坐骑</button></div>'
+  return '<div class="khFActions"><button class="btn sm" data-khf="fits" title="换装方案" aria-label="换装方案">'+khFitBadge(CH)+'</button><button class="btn sm" data-khf="sets">套装</button>'+(CH.lv>=LV_CAP?'<button class="btn sm" data-khf="orange">橙装</button>':'')+'<button class="btn sm" data-khf="book">图鉴</button><button class="btn sm" data-khf="mount">坐骑</button></div>'
 }
 function khFitStats(st){
   const pct=khStatPct;
@@ -58,7 +79,8 @@ function khFitStats(st){
   }
   h+='</div>';
   if(s.masterName||s.masterDesc)h+='<div class="khFMaster"><b>'+esc(s.masterName||'精通')+'</b>　'+esc(s.masterDesc||'')+'</div>';
-  if(khSuitTotal(khSuitCounts(CH)))h+='<div class="khFActive">'+khSetSummary(CH)+'</div>';
+  const worn=khSetSummary(CH)+khOrangeSummary(CH);
+  if(worn)h+='<div class="khFActive">'+worn+'</div>';
   h+='<div class="khFStatus"><span class="gold">'+num(CH.gold)+' 金币</span>　'+(CH.lv>=LV_CAP?'已满级':num(CH.xp)+' / '+num(xpNeed(CH.lv))+' 经验')+'</div>';
 
   return h
@@ -72,7 +94,7 @@ function khFitCharPage(st) {
   if(it){
     const full=CH.bag.length>=khBagCap(CH);
     const actions='<button class="btn sm" data-khf="off"'+(lock||full?' disabled':'')+'>'+(lock?'战斗中':full?'背包已满':'卸下')+'</button>'+
-      (it.khOrange?'<button class="btn sm" data-khf="orange">'+(KH_ORANGE_UP[it.id]&&khOrTier(CH,it.id)<3?'升阶':'橙装')+'</button>':'')+
+      (it.khOrange?'<button class="btn sm" data-khf="orange">'+(khOrTier(CH,it.id)<3?'升阶':'橙装')+'</button>':'')+
       (it.legend?'<button class="btn sm" data-khf="legend">'+(KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
       (it.setTier?'<button class="btn sm" data-goset="'+it.setTier+'" data-slotname="'+slot+'">套装</button>':'')+
       '<button class="btn sm" data-khf="reset">属性</button>';
@@ -107,6 +129,16 @@ function khFitDelta(ch,it,old){
   }
   return diffs.join('　')||'<span class="dim">数值相同</span>'
 }
+// 换核心橙装会连带动两格，把换上的、换下的各自加总，对比的就是真正的变化
+function khGearSum(ch,ids){
+  const out={il:0,pow:0,sta:0,arm:0,green:{}};
+  for(const id of ids){
+    const it=khGearView(ITEM[id],ch);if(!it)continue;
+    for(const k of ['il','pow','sta','arm'])out[k]+=it[k]||0;
+    for(const [k,v] of Object.entries(it.green||{}))out.green[k]=(out.green[k]||0)+v;
+  }
+  return out;
+}
 function khFitSelected(){
   const [kind,n,choose]=(ITEM_SEL||'').split(':'), i=kind==='b'?Number(n):-1;
   const id=CH.bag[i],it=ITEM[id],base=it&&khSlotBase(it.slot);
@@ -133,18 +165,20 @@ function khFitBagPage(st,up){
   return h+'</div><section class="khFSide">'+khFitBagDetails()+'</section></div>'
 }
 function khFitBagDetails(){
-  const {id,it,options,slot,old}=khFitSelected(),lock=khGearLocked(CH);
+  const {i,id,it,options,slot,old}=khFitSelected(),lock=khGearLocked(CH);
   let h='';
   if(!it){
     h+='<div class="scroll khFEmptyBag"><b>行囊</b><p>点选装备，查看属性和试穿效果。</p><p><span class="ok">↑</span>　可一键提升<br><span class="gold">藏</span>　换装方案已保护</p><p>换装方案会保留最后一件同款装备。卖掉杂物会保留史诗和传说装备。</p></div>'+khFitActions();
   }else{
-    const use=mayEquip(CH,it),dupe=old?.id===id,can=khCanSlot(CH,it,slot),spare=khFitSpares(CH,id),protect=khFitProtected(CH,id)&&!spare;
-    const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?'同款限一件':lock?'战斗中':'装备';
-    const cmp=can&&!dupe?khFitDelta(CH,it,old):'';
-    const loss=khSetLoss(CH,it);
+    // 同类橙装穿在别的格子：能替下来就算能穿，背包放不下另外写明
+    const from=khOrangeClash(CH,it,slot),plan=from?khOrangePlan(CH,id,slot,i):null;
+    const use=mayEquip(CH,it),dupe=old?.id===id,can=from?!!plan:khCanSlot(CH,it,slot),spare=khFitSpares(CH,id),protect=khFitProtected(CH,id)&&!spare;
+    const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?from?'背包已满':'同款限一件':lock?'战斗中':from?'替换':'装备';
+    const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,it,old);
+    const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
     const compare=use?'<div class="khFCompare">'+
         (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
-        (old?'<div>对比　'+itName(old.id)+'</div>':'')+cmp+(loss?'<div class="bad">'+loss+'</div>':'')+'</div>':'';
+        (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+cmp+(loss?'<div class="bad">'+loss+'</div>':'')+'</div>':'';
     h+='<div class="scroll">'+khGearInfo(CH,it,{allSet:true,brief:true,compare})+
       (protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
       '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
@@ -161,7 +195,7 @@ function khFitNotice(msg,back=khFitBack){
   popup('换装','<div class="note">'+esc(msg)+'</div>',[{t:'返回',fn:back}])
 }
 function khFitPreview(wearer,it,slot){
-  if(!khCanSlot(CH,it,slot))return '';
+  if(!mayEquip(CH,it)||!khCanSlot(wearer,it,slot))return '';
   const before=charStats(CH),after=charStats(wearer);
   const percent=n=>+(n*100).toFixed(2)+'%';
   const diffs=[];
@@ -175,7 +209,11 @@ function khFitPreview(wearer,it,slot){
 function khFitTry(it,slot){
   // 试穿只在局部副本替换槽位，跨职业物品换用相符的纸娃娃。
   const mine=canUse(CH.cls,it),cls=mine?CH.cls:CLS_LIST.find(c=>canUse(c,it))||CH.cls;
-  const eq=mine?{...CH.eq}:{};eq[slot]=it.id;
+  // 同类橙装穿在别的格子时，照真换上以后的样子算
+  const from=mine&&khOrangeClash(CH,it,slot),plan=from&&khOrangePlan(CH,it.id,slot);
+  const eq=mine?{...(plan||CH).eq}:{};
+  if(from&&!plan)delete eq[from];
+  eq[slot]=it.id;
   const wearer={...CH,eq,cls}, a=khSetInfo(wearer,it);
   const h='<div class="khFTry">'+cvs('id="khTrialGear"',124,188)+
     '<div>'+khGearInfo(CH,it,{allSet:true})+khFitPreview(wearer,it,slot)+'<div class="dim">'+(mine?'试穿不会更换身上装备':'试穿职业　'+clsN(cls,CH.fac))+'</div></div></div>';
@@ -223,7 +261,8 @@ function khFitChooser(msg=''){
       if(linked){G.input.press.length=0;G.input.hold.fill(0)}
       syncHero()
     }
-    sfx('loot');khFitBack()
+    sfx('loot');khFitBack();
+    if(r.off)toast('这套方案没存通用橙装，「'+ITEM[r.off].n+'」放回背包了')
   };
   for(const b of $$('#pbody [data-khedit]'))b.onclick=()=>khFitEdit(+b.dataset.khedit)
 }
@@ -285,8 +324,9 @@ function khFitBind(B,scope=B){
       case 'vanity':khVanityPage(khFitBack);break;
       case 'book':khCollectionPage(khFitBack);break;
       case 'orange':{
-        const worn=khOrangeWorn(CH);
-        if(worn)khCollectionPage(khFitBack,'legend',worn.id);
+        // 选中的是橙装就看它，没选就看身上的，都没穿看当前主修那件
+        const cur=ITEM_SEL?.startsWith('e:')?ITEM[CH.eq[ITEM_SEL.slice(2)]]:it;
+        khCollectionPage(khFitBack,'legend',(cur?.khOrange?cur:khOrangeWorn(CH)||khOrangeWorn(CH,true))?.id||khOrangeId(CH.cls,khSpec(CH)?.ti??0));
         break;
       }
       case 'legend':khLegendBook(khFitBack);break;
@@ -320,8 +360,8 @@ function khFitBind(B,scope=B){
         break
       }
       case 'wear':{
-        const loss=khSetLoss(CH,it);
-        if(loss||old?.legend)popup('确认换装','<div class="note">换下 '+itName(old.id)+'，穿上 '+itName(id)+'。<br><span class="bad">'+(loss||'原传说装备的特效将失效。')+'</span></div>',[
+        const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
+        if(loss||old?.legend)popup('确认换装','<div class="note">'+(old?'换下 '+itName(old.id)+'，':'')+'穿上 '+itName(id)+'。<br><span class="bad">'+(loss||'原传说装备的特效将失效。')+'</span></div>',[
           {t:'取消',fn:khFitBack},{t:'确认更换',big:true,fn:take}
         ]);else take();
         break

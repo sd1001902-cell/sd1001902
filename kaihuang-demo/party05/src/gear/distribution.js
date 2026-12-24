@@ -58,9 +58,15 @@ function khClaimRoll(ch,r,how,confirmed=false) {
     if(it.q===4&&!confirmed)return false;
     ch.gold+=it.price;r.sold=true;
   } else if (how==='wear') {
-    if (old===r.id || !khCanSlot(ch,it,slot) || khGearLocked(ch) || old&&!space) return false;
-    if(old)ch.bag.push(old);
-    ch.eq[slot]=r.id;r.worn=true;
+    if (old===r.id || khGearLocked(ch)) return false;
+    if (khOrangeClash(ch,it,slot)) {
+      if(!khOrangeWear(ch,r.id,slot,-1))return false;
+    } else {
+      if(!khCanSlot(ch,it,slot) || old&&!space)return false;
+      if(old)ch.bag.push(old);
+      ch.eq[slot]=r.id;
+    }
+    r.worn=true;
   } else {
     if(!space)return false;
     ch.bag.push(r.id);
@@ -70,6 +76,7 @@ function khClaimRoll(ch,r,how,confirmed=false) {
     khRemember(ch,r.id,{boss:r.boss,kills:r.kills,roll:r});
     if (!r.sold && it.q===3 && !ch.khEpic) { ch.khEpic=it.id; r.firstEpic=true }
   }
+  if(it.khOrange)khOrangeGrant(ch);
   return true;
 }
 function khStashOpen(back) {
@@ -181,7 +188,7 @@ function khLootCompare(it,old) {
     (it.effect?'<div class="khl-hint">'+esc(it.effect)+'</div>':'');
 }
 function khLootRoster(r) {
-  if(r.personal)return '<div class="khl-roster"><h3>个人掉落</h3>'+(ITEM[r.id]?.khOrange?'天赋橙装只为你掉落，直接归你所有，无需掷点。':'精英战利品直接归你所有，无需掷点。')+'</div>';
+  if(r.personal)return '<div class="khl-roster"><h3>个人掉落</h3>'+(ITEM[r.id]?.khOrange?khOrangeKind(ITEM[r.id])+'只为你掉落，直接归你所有，无需掷点。':'精英战利品直接归你所有，无需掷点。')+'</div>';
   const decided=r.decided, win=r.rolls[r.win];
   const title=!decided ? '队伍　·　'+r.rolls.length+' 人' : win ? (win.me?'你':esc(win.n))+' 获得　·　'+KH_CHOICE[win.choice]+' '+win.v+' 点' : '全部放弃　·　无人获得';
   const seats=r.rolls.map((p,i)=>{
@@ -216,12 +223,12 @@ function khRollPanel(q,view) {
   const tryOn=use && ['weapon','head','shoulder','hands','legs','feet','chest','back'].includes(it.slot)?cvs('data-wear="'+it.id+'"',48,54):'';
   const slotLabel=view!==undefined?'原装备':'身上';
   const prev=(old?cvs('data-it="'+old.id+'"',19):'')+'<span>'+slotLabel+'　'+(old?itName(old.id):'空位')+'</span>';
-  const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'';
+  const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'',swap=view===undefined&&r.won&&!r.claim?khOrangeSwapLine(CH,it,slot,-1):'';
   const label=view!==undefined?'掷点时对比':!use?(canUse(CH.cls,it)?'等级不足':'职业不符'):!mayEquip(CH,it)?it.lv+' 级可穿戴':hasItem(CH,it.id)?'已拥有同款':isUp(CH,it.id)?'属性提升':'';
   const shade=it.legend?' khl-gold':it.khRare?' khl-rare':'';
-  const quality=it.khRare?'稀有史诗':QN[it.q];
+  const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
   const info='<div><div class="khl-itemhead'+shade+'">'+cvs('data-it="'+it.id+'"',48)+'<div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,label].filter(Boolean).join(' · ')+'</small></div>'+tryOn+'</div>'+
-    '<div class="khl-line">'+prev+'</div>'+khLootCompare(it,old)+(tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
+    '<div class="khl-line">'+prev+'</div>'+(swap?'<div class="khl-line"><span>'+swap+'</span></div>':'')+khLootCompare(it,old)+(tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
   const msg=view!==undefined?'第 '+(index+1)+' 件　·　'+khLootOutcome(r):!r.decided?it.legend&&use&&!mayEquip(CH,it)?'本职业可以需求。达到 '+it.lv+' 级后即可装备。':'需求优先，贪婪次之。同档掷 1–100 点，最高同点加掷。':
     r.won?(CH.bag.length>=khBagCap(CH)?'背包已满，选择「稍后领取」可在背包中取回。':!mayEquip(CH,it)?'暂时无法穿戴，收下后放入背包。':old?.id===r.id?'身上已有同款，收下后放入背包。':'你赢得了这件装备，可自行决定是否换上。'):khLootOutcome(r);
   return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+khBagCap(CH)+'</span></div></div>';
@@ -386,8 +393,10 @@ function khRunLoot(done,boss) {
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
     khRecheckNeeds(CH,q,r);
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=khBagCap(CH);
-    const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend?'原传说装备的特效将失效。':'');
-    const gain=use&&!caution&&itemScore(it,CH)>itemScore(ITEM[old],CH);
+    const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend?'原传说装备的特效将失效。':'')||khOrangeCaution(CH,it);
+    // 同类橙装已经穿着一件时，看哪件对得上主修，不比属性
+    const same=it.khOrange&&khOrangeWorn(CH,it.khOrange.common);
+    const gain=use&&!caution&&(same?khOrangeFits(CH,it):itemScore(it,CH)>itemScore(ITEM[old],CH));
     if(!r.announced&&(it.legend||it.khOrange||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
@@ -419,8 +428,8 @@ function khRunLoot(done,boss) {
         next();
       };
       if(auto)return take(full?'hold':'bag');
-      const canWear=khCanSlot(CH,it,slot) && !khGearLocked(CH) && old!==r.id && (!full || !old);
-      const wear={t:'换上',big:gain,fn:()=>caution?panel('<div class="note">换下 '+itName(old)+'，穿上 '+itName(r.id)+'。<br><span class="bad">'+caution+'</span></div>',[{t:'取消',fn:draw},{t:'确认更换',big:true,fn:()=>take('wear')}]):take('wear')};
+      const canWear=!khGearLocked(CH) && old!==r.id && (khOrangeClash(CH,it,slot)?!!khOrangePlan(CH,r.id,slot,-1):khCanSlot(CH,it,slot) && (!full || !old));
+      const wear={t:'换上',big:gain,fn:()=>caution?panel('<div class="note">'+(old?'换下 '+itName(old)+'，':'')+'穿上 '+itName(r.id)+'。<br><span class="bad">'+caution+'</span></div>',[{t:'取消',fn:draw},{t:'确认更换',big:true,fn:()=>take('wear')}]):take('wear')};
       if(canWear&&gain)btn.push(wear);
       if (!full) btn.push({t:'收下',big:!btn.length,fn:()=>take('bag')});
       else {

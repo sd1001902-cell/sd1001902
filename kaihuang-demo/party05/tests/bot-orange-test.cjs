@@ -1,5 +1,5 @@
 'use strict';
-// node tests/bot-orange-test.cjs [index.html]。电脑队友的天赋橙装：资格、绑定、战斗触发、同主修互不相扰。只读本地入口，全部用临时角色。
+// node tests/bot-orange-test.cjs [index.html]。电脑队友的核心橙装：资格、绑定、战斗触发、同主修互不相扰。只读本地入口，全部用临时角色。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
@@ -34,13 +34,23 @@ function run(){
       check.equal(khBotOrange(c,40,null,ti),'');check.equal(khBotOrange(c,40,high,3),'');
       specs++;
     }
-    // 名单上的橙色小字：自己不标，不到线不标，到线写这一系橙装的名字。
+    // 名单上的橙色小字：队友不到线不标，到线写这一系核心橙装的名字。自己按身上正在生效的写，没穿就不写。
     const tag=khBotOrangeTag({n:'样板'+c,c,r:'human',eq:high,sp:1},40);
     check.ok(tag.includes(ITEM[khOrangeId(c,1)].n)&&tag.includes(QCOL[4])&&!tag.includes('<b'));
     check.equal(khBotOrangeTag({n:'样板'+c,c,r:'human',eq:low,sp:1},40),'');
     check.equal(khBotOrangeTag({self:true,c,eq:high,sp:1},40),'');
   }
   check.equal(specs,18);
+  {
+    // 自己列出核心、通用两件，队友只有核心
+    const me=newChar('seal','human','mage','双橙');me.lv=40;
+    for(const t of TREE.mage[2].t)while(talSpent(me,2)<5&&talAdd(me,t.id)){}
+    check.ok(khMainSet(me,2));me.eq={ring:'khor_mage_2',wrist:'khor_common_mage'};CH=me;
+    const tag=khBotOrangeTag({self:true,c:'mage'},40);
+    check.ok(tag.includes(ITEM.khor_mage_2.n)&&tag.includes(ITEM.khor_common_mage.n));
+    delete me.eq.ring;check.ok(!khBotOrangeTag({self:true,c:'mage'},40).includes(ITEM.khor_mage_2.n));
+    CH=ch;
+  }
 
   // 二、绑定：只加标记，不动装备记录、装等和面板；换主修换成另一件；装备掉到线下就摘掉。
   {
@@ -51,7 +61,7 @@ function run(){
       role:'dps',alive:true,hp:400,hpMax:800,crit:.1,armor:.2,gear:{eq}};
     const saved=JSON.stringify(kit);
     khGuildBind(u);
-    check.equal(u.flags.khOrange,'warrior2');check.equal(u.flags.khOrT,1);
+    check.equal(u.flags.khOrange,'warrior2');check.equal(u.flags.khOrT,1);check.ok(!('khOrCom' in u.flags),'队友没有通用橙装');
     check.equal(u.il,khGuildIl(eq));check.equal(JSON.stringify(kit),saved);
     check.ok(!Object.values(u.gear.eq).some(id=>ITEM[id]?.khOrange),'橙装不占队友的部位');
     const stats=[u.pow,u.hpMax,u.crit,u.armor];

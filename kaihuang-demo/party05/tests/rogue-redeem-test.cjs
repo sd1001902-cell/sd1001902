@@ -51,16 +51,18 @@ async function trial(){
   loadGame();SCREEN='pop';check.match(await reject(),/已领取/);
   pickChar(n);SCREEN='city';
   const pack=()=>[...Object.values(CH.eq),...CH.bag].sort(),stock=pack();
-  check.equal(stock.length,17);check.equal(new Set(stock).size,17);
+  // 礼包仍是十七件，通用橙装读档时自动补一件，不写进三套预设
+  const common=khOrangeComId('rogue');check.equal(Object.keys(fresh.eq).length+fresh.bag.length,17);check.ok(!hasItem(fresh,common)&&CH.bag.includes(common));
+  check.equal(stock.length,18);check.equal(new Set(stock).size,18);
   const bosses=raidBosses('youdu');
   for(const id of stock){
     const item=ITEM[id];
-    check.ok(item&&khFitProtected(CH,id));
+    check.ok(item&&khFitProtected(CH,id)===(id!==common));
     if(item.legend||item.khOrange)check.ok(!item.heroic);
     else check.ok(item.heroic&&bosses.includes(item.from),'非橙装备必须来自英雄幽都 '+id);
   }
   check.equal(stock.filter(id=>ITEM[id].legend).length,1);
-  check.equal(stock.filter(id=>ITEM[id].khOrange).length,3);
+  check.equal(stock.filter(id=>ITEM[id].khOrange).length,4);
   check.ok(!CH.khShards&&!CH.khOrT&&!CH.khOrTry&&!CH.gold&&!CH.kills&&!CH.raid&&!CH.khHeroWeek);
   check.deepEqual(CH.dg,{});
   check.equal(khSpec(CH).ti,0);check.equal(roleOfChar(CH),'dps');
@@ -85,7 +87,7 @@ async function trial(){
   for(const i of [0,1,2]){
     if(khSpec(CH).ti!==i)check.ok(khFitApply(CH,i).ok);
     check.equal(CH.khFits[i].khRogue,i+1);check.ok(khFitMatch(CH,CH.khFits[i]));
-    check.deepEqual(pack(),stock);check.equal(CH.bag.length,3);
+    check.deepEqual(pack(),stock);check.equal(CH.bag.length,4);
     check.equal(CH.eq.weapon,KH_LEGEND.rogue);check.equal(ITEM[CH.eq.weapon].il,53);
     check.equal(khSetCount(CH,1),6);check.equal(khSpec(CH).ti,i);check.equal(talSpent(CH),39);
     const st=charStats(CH),f=st.flags;

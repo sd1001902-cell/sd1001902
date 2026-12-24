@@ -35,8 +35,8 @@ async function run(){
     addChar(newChar('seal','human','priest','另一角色'));
     check.match((await claim()).error,/已领取/);
   }
-  // 冰系项链与王庭套装独立，在同一份存档中分别限领。
-  const ice=nonce(KH_ICE_GIFT.prefix),id=khOrangeId('mage',1);
+  // 冰系项链与王庭套装独立，在同一份存档中分别限领。第一件核心橙装连着送通用橙装，只送一件。
+  const ice=nonce(KH_ICE_GIFT.prefix),id=khOrangeId('mage',1),common=khOrangeComId('mage');
   KH_ICE_GIFT.digest=digest(ice);
   const take=()=>claim(ice.slice(0,2)+'-'+ice.slice(2).toLowerCase());
   check.match((await take()).error,/法师/);
@@ -58,11 +58,12 @@ async function run(){
     check.equal(JSON.stringify(SAVE),before);
     const both=await Promise.all([take(),take()]);
     check.equal(both.filter(r=>r.message).length,1);
-    check.match(both.find(r=>r.message).message,full?/待领取/:/背包/);
+    check.match(both.find(r=>r.message).message,full?/待领取/:/背包/);check.ok(both.find(r=>r.message).message.includes(ITEM[common].n));
     check.equal(ch.khOrPity,149);check.equal(ch.khShards,7);
+    check.equal(ch.bag.filter(x=>x===common).length,full?0:1);check.equal(ch.khStash?.filter(r=>r.id===common).length||0,full?1:0);
     if(full){
       check.ok(ch.khFinds[id].source.includes('旧收藏'));check.equal(ch.khOrTry[id].lv,8);
-      check.equal(ch.khStash.length,1);ch.bag.pop();check.ok(khStashTake(ch,ch.khStash[0]));
+      check.deepEqual(ch.khStash.map(r=>r.id),[id,common]);ch.bag.pop();check.ok(khStashTake(ch,ch.khStash[0]));
     }
     check.equal(ch.bag.filter(x=>x===id).length,1);check.ok(equip(ch,ch.bag.indexOf(id)));
     check.equal(ch.eq.neck,id);check.equal(khOrActive(ch),id);
@@ -113,7 +114,7 @@ async function run(){
       check.equal(both.filter(r=>r.message).length,1);
       check.match(both.find(r=>r.error).error,/已领取/);
       const msg=both.find(r=>r.message).message;
-      check.ok(msg.includes(ITEM[item].n));check.match(msg,full?/待领取/:/背包/);
+      check.ok(msg.includes(ITEM[item].n)&&!msg.includes(ITEM[common].n));check.match(msg,full?/待领取/:/背包/);
       check.equal(CH.bag.filter(x=>x===item).length,full?0:1);
       check.equal(CH.khStash?.filter(r=>r.id===item).length||0,full?1:0);
       check.equal(progress(),iceBefore);check.equal(khOrActive(CH),id);

@@ -267,7 +267,7 @@ function ksTick(G, dt) {
   // 打完可选小怪、或者小怪厅里只打了一队可选的：回到没开打的状态，门和寻路照常；必打的都死了就让本区照常清场
   if (!G.stage.fork && G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
   if (!G.stage.fork && !fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
-  if (!K.go && fighting) { K.orKey=G.player?.flags?.khOrange; K.go = true; K.t0 = G.t }   // 第一次开怪才开始计时
+  if (!K.go && fighting) { K.orKey=G.player?.flags?.khOrange; K.orCom=G.player?.flags?.khOrCom; K.go = true; K.t0 = G.t }   // 第一次开怪才开始计时
   if(fighting&&K.go){
     const times=ksReview(G).time;
     times[G.stageI]=(times[G.stageI]||0)+dt;

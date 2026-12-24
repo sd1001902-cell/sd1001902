@@ -75,7 +75,9 @@ async function trial(){
   check.throws(()=>khPreviewWarriorCard(card),/已领取/);check.equal(khDraft,null);
   pickChar(used);SCREEN='city';
   const pack=()=>[...SLOTS.map(s=>CH.eq[s]),...CH.bag].sort(),items=pack();
-  check.equal(items.length,18);check.equal(new Set(items).size,18);
+  // 礼包仍是十八件，通用橙装读档时自动补一件
+  check.equal(Object.keys(hero.eq).length+hero.bag.length,18);check.ok(CH.bag.includes(khOrangeComId('warrior'))&&!hasItem(hero,khOrangeComId('warrior')));
+  check.equal(items.length,19);check.equal(new Set(items).size,19);
   for(const i of [0,1,2,0]){
     if(khSpec(CH)?.ti!==i)check.ok(khFitApply(CH,i).ok);
     check.equal(khSpec(CH)?.ti,i);check.equal(talSpent(CH),39);check.equal(talLeft(CH),0);

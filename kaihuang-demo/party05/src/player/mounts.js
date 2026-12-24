@@ -203,6 +203,7 @@ function khEquipmentGift(save,ch,gift){
     if(addItem2(draft,id,{source,hold:true})==='bag')bag++;
     else {khStashPut(draft,{id});khRemember(draft,id,{source})}
   }
+  const extra=orange?khOrangeGrant(draft):'';      // 第一件核心橙装连着送通用橙装，和礼物同一次写盘
   // 已收藏过所有部位时，保留首获来源、日期与掷点，另记一次获赠。
   if(!ids.some(id=>draft.khFinds[id]?.source===source)){
     const row=draft.khFinds[ids[0]];
@@ -213,7 +214,7 @@ function khEquipmentGift(save,ch,gift){
     fields.forEach((k,i)=>{if(old[i]===undefined)delete ch[k];else ch[k]=old[i]});
     return {error:'未能保存，兑换码未使用。请处理存档提示后重试。'}
   }
-  if(orange)return {message:'已领取「'+name+'」，已放入'+(bag?'背包':'待领取')+'。40 级法师主修'+TREE.mage[ti].n+'并穿戴后生效。天赋橙装同时只能穿一件。'};
+  if(orange)return {message:'已领取「'+name+'」，已放入'+(bag?'背包':'待领取')+'。40 级法师主修'+TREE.mage[ti].n+'并穿戴后生效。'+(extra?'通用橙装「'+ITEM[extra].n+'」一并送到，':'')+'核心、通用可以各穿一件。'};
   return {message:'已领取普通 T3「'+KH_PATTERN[ch.cls][2][0]+'」六件套。背包 '+bag+' 件'+(bag<6?'，待领取 '+(6-bag)+' 件':'')+'。'}
 }
 function khLegendClaim(save,ch,gift){

@@ -53,10 +53,12 @@ async function trial(){
   loadGame();SCREEN='pop';check.match(await reject(),/已领取/);
   pickChar(n);SCREEN='city';
   const pack=()=>[...Object.values(CH.eq),...CH.bag].sort(),stock=pack();
-  check.equal(stock.length,17);check.equal(new Set(stock).size,17);
-  check.ok(stock.every(id=>ITEM[id]&&!ITEM[id].heroic&&khFitProtected(CH,id)));
+  // 礼包仍是十七件，通用橙装读档时自动补一件，不写进三套预设
+  const common=khOrangeComId('paladin');check.equal(Object.keys(fresh.eq).length+fresh.bag.length,17);check.ok(!hasItem(fresh,common)&&CH.bag.includes(common));
+  check.equal(stock.length,18);check.equal(new Set(stock).size,18);
+  check.ok(stock.every(id=>ITEM[id]&&!ITEM[id].heroic&&khFitProtected(CH,id)===(id!==common)));
   check.equal(stock.filter(id=>ITEM[id].legend).length,1);
-  check.equal(stock.filter(id=>ITEM[id].khOrange).length,3);
+  check.equal(stock.filter(id=>ITEM[id].khOrange).length,4);
   check.ok(!CH.khShards&&!CH.khOrT&&!CH.khOrTry&&!CH.gold&&!CH.kills&&!CH.raid&&!CH.khHeroWeek);
   check.deepEqual(CH.dg,{});
   check.equal(khSpec(CH).ti,2);check.equal(roleOfChar(CH),'dps');
@@ -81,7 +83,7 @@ async function trial(){
   for(const i of [2,0,1,2,0]){
     if(khSpec(CH).ti!==i)check.ok(khFitApply(CH,i).ok);
     check.equal(CH.khFits[i].khPaladin,i+1);check.ok(khFitMatch(CH,CH.khFits[i]));
-    check.deepEqual(pack(),stock);check.equal(CH.bag.length,3);
+    check.deepEqual(pack(),stock);check.equal(CH.bag.length,4);
     check.equal(CH.eq.weapon,KH_LEGEND.paladin);check.equal(ITEM[CH.eq.weapon].il,53);
     check.equal(khSetCount(CH,3),6);check.equal(khSpec(CH).ti,i);check.equal(talSpent(CH),39);
     const st=charStats(CH),f=st.flags;

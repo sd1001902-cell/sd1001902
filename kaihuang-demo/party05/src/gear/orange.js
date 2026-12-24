@@ -1,8 +1,11 @@
-/* 天赋橙装：每个天赋一件，部位只在项链、披风、护腕、戒指、饰品里选（不占套装和武器）。
-   满级角色击杀同级首领（北极天柜、山海秘境任意层、三个团本）时额外判定：1%，连续 150 次没出第 151 次必出，掉主修那一系的。
-   已有主修那件就给另外两系里没有的，三件都有了给 3 枚晨星碎片。同时只能穿一件；只在主修是这一系、40 级、野外和副本里生效。
-   掉落只归玩家（个人掉落，不进需求贪婪），电脑队友和公会伙伴不参与掉落。效果写在 combat/orange.js。
-   电脑队友不靠掉落：满级、装等 50 就自带当场主修那件的一阶效果，不占部位（guild/equipment.js 的 khBotOrange，2026-12-24）。 */
+/* 橙装：每个主修一件核心橙装，每个职业一件通用橙装，部位只在项链、披风、护腕、戒指、饰品里选（不占套装和武器）。
+   同时最多穿一件核心加一件通用，两个戒指、两个饰品的格子也算在内。换上同类的另一件，旧的自动换下（khOrangePlan）。
+   核心只在主修是这一系时生效，通用三系都生效。都要 40 级，只在野外和副本里生效。
+   核心靠掉落：满级角色击杀同级首领（北极天柜、山海秘境任意层、三个团本）时额外判定：1%，连续 150 次没出第 151 次必出，掉主修那一系的。
+   已有主修那件就给另外两系里没有的，三件都有了给 3 枚晨星碎片。只归玩家（个人掉落，不进需求贪婪），电脑队友和公会伙伴不参与掉落。
+   通用不掉落：满级、拥有过任意一件本职业核心，就自动得到一件（khOrangeGrant），每个角色只给一次。
+   24 件都能升到三阶，阶位、试炼按物品编号记在角色身上，两件各记各的。效果写在 combat/orange.js。
+   电脑队友不靠掉落：满级、装等 50 就自带当场主修那件核心的一阶效果，不占部位，没有通用（guild/equipment.js 的 khBotOrange）。 */
 const KH_ORANGE_RATE=.01, KH_ORANGE_PITY=150, KH_ORANGE_IL=60, KH_ORANGE_SHARDS=3;
 const KH_ORANGE_PLACES=['tiangui','youdu','tianqing','night'];
 // 每件：[名字, 部位, 绿字, 典故, 四色, 一阶效果, [二阶名,二阶效果], [三阶名,三阶效果]]
@@ -111,16 +114,68 @@ for(const cls of CLS_LIST){
     KH_ORANGE[cls+':'+ti]=id;
   });
   const id='khor_common_'+cls;
-  khOrangeAdd(id,KH_ORANGE_COMMON[cls],{setCls:cls,khOrange:{cls,common:1}},'（'+CLS[cls].n+'三系通用、40 级时生效，仅野外及副本）','得到本职业任意一件核心橙装后领取');
+  khOrangeAdd(id,KH_ORANGE_COMMON[cls],{setCls:cls,khOrange:{cls,common:1}},'（'+CLS[cls].n+'三系通用、40 级时生效，仅野外及副本）','拥有本职业任意一件核心橙装后自动获得');
   KH_ORANGE[cls+':C']=id;
 }
 const khOrangeComId=cls=>KH_ORANGE[cls+':C']||'';
 const khOrangeId=(cls,ti)=>KH_ORANGE[cls+':'+ti]||'';
 const khIsOrange=it=>!!(it&&(typeof it==='string'?ITEM[it]:it)?.khOrange);
+// 界面上的叫法：哪一类、给谁用、第几阶
+const KH_ORANGE_STEP=['一阶','二阶','三阶'];
+const khOrangeKind=it=>it?.khOrange?it.khOrange.common?'通用橙装':'核心橙装':'';
+const khOrangeUser=it=>it.khOrange.common?clsN(it.khOrange.cls)+'三系通用':'主修'+TREE[it.khOrange.cls][it.khOrange.ti].n;
 // 身上穿着的橙装：核心、通用各最多一件。common 为真时找通用那件
 function khOrangeWorn(ch,common=false){
   for(const s of SLOTS){const it=ITEM[ch?.eq?.[s]];if(it?.khOrange&&!!it.khOrange.common===!!common)return it}
   return null
+}
+// 穿上能不能生效：核心要是当前主修那件，通用只看职业
+const khOrangeFits=(ch,it)=>!!it?.khOrange&&it.khOrange.cls===ch.cls&&(!!it.khOrange.common||khSpec(ch)?.ti===it.khOrange.ti);
+// 核心、通用各占一个名额：除了 slot 这一格，哪一格已经穿着同一类橙装，没有就是空
+function khOrangeClash(ch,it,slot){
+  if(!it?.khOrange)return '';
+  return SLOTS.find(s=>{const o=s!==slot&&ITEM[ch?.eq?.[s]]?.khOrange;return o&&!o.common===!it.khOrange.common})||'';
+}
+/* 换上一件橙装以后的装备和背包，只算不改。bi 是它在背包第几格，还没进背包的战利品写 -1。
+   穿在别的格子里的同类旧橙装退回背包，空出的那一格用背包里评分最高的补上。穿不上、背包放不下都返回空。 */
+function khOrangePlan(ch,id,slot,bi=ch.bag.indexOf(id)){
+  const it=ITEM[id],from=khOrangeClash(ch,it,slot),eq={...ch.eq},bag=ch.bag.slice(),old=eq[slot],out=from?eq[from]:'';
+  if(from)delete eq[from];
+  if(!it||old===id||!khCanSlot({...ch,eq},it,slot))return null;
+  if(bi>=0)bag.splice(bi,1,...(old?[old]:[]));else if(old)bag.push(old);
+  eq[slot]=id;
+  let fill='';
+  if(from){
+    const who={...ch,eq};let best=-1;
+    bag.forEach((x,i)=>{
+      const v=ITEM[x];
+      if(v&&!v.khOrange&&khCanSlot(who,v,from)&&(best<0||itemScore(v,ch)>itemScore(ITEM[bag[best]],ch)))best=i;
+    });
+    if(best<0)bag.push(out);
+    else{fill=bag[best];bag[best]=out;eq[from]=fill}
+  }
+  if(bag.length>ch.bag.length&&bag.length>khBagCap(ch))return null;
+  return {eq,bag,from,out,fill};
+}
+// 照上面的结果换上。返回那份结果，换不了返回空，角色不变
+function khOrangeWear(ch,id,slot,bi){
+  const p=khOrangePlan(ch,id,slot,bi);
+  if(p){ch.eq=p.eq;ch.bag=p.bag}
+  return p;
+}
+// 正在生效的同类橙装会被一件不生效的换下时，给一句提醒，没有这回事返回空
+function khOrangeCaution(ch,it){
+  const worn=it?.khOrange&&khOrangeWorn(ch,it.khOrange.common);
+  return worn&&worn.id!==it.id&&khOrangeFits(ch,worn)&&!khOrangeFits(ch,it)?
+    '「'+worn.n+'」正在生效，「'+it.n+'」要'+khOrangeUser(it)+'才生效。':'';
+}
+// 换主修以后叫一次：身上的核心对不上新主修、背包里有对得上的就换过去，通用不动。
+// 换了返回 {id}，背包放不下返回 {id,full:1} 并保持原样，不用换返回空。身上本来没穿核心的不代穿
+function khOrangeFollow(ch){
+  const worn=khOrangeWorn(ch),id=khOrangeId(ch.cls,khSpec(ch)?.ti);
+  if(!id||!worn||khOrangeFits(ch,worn)||khGearLocked(ch))return null;
+  const bi=ch.bag.indexOf(id);
+  return bi<0?null:equip(ch,bi)?{id}:{id,full:1};
 }
 function khOrangeEquip(ch,o){
   if(ch.lv<40)return;
@@ -134,7 +189,7 @@ function khOrangeEquip(ch,o){
     o.flags.khOrComT=khOrTier(ch,com.id);
   }
 }
-// 首领能不能判定天赋橙装：满级，北极天柜、三个团本，或者秘境里的任意五人本首领
+// 首领能不能判定核心橙装：满级，北极天柜、三个团本，或者秘境里的任意五人本首领
 function khOrangeEligible(ch,boss,ks){
   const rule=KH_LOOT_RULE[boss];
   if(!ch||ch.lv<40||!rule||rule.kind==='elite')return false;
@@ -142,12 +197,37 @@ function khOrangeEligible(ch,boss,ks){
   return !!ks&&(rule.kind==='party'||rule.kind==='partyEnd');
 }
 function khOrangeHave(ch,id){return !!(ch.khFinds?.[id]||hasItem(ch,id)||ch.khStash?.some(r=>r.id===id))}
-// 掉哪一件：主修那件；已有就挑另外两系里没有的；都有了返回空（换碎片）
+// 掉哪一件核心：主修那件；已有就挑另外两系里没有的；都有了返回空（换碎片）。通用橙装不在里面
 function khOrangePick(ch){
   const sp=typeof khSpec==='function'?khSpec(ch):null;
   const main=sp&&sp.ti>=0?sp.ti:0, order=[main,0,1,2].filter((t,i,a)=>a.indexOf(t)===i);
   for(const ti of order){const id=khOrangeId(ch.cls,ti);if(id&&!khOrangeHave(ch,id))return id}
   return '';
+}
+// 到手时的那句提示：是哪一类、叫什么、在哪
+const khOrangeGot=(ch,id)=>khOrangeKind(ITEM[id])+' · '+ITEM[id].n+(ch.bag.includes(id)?' · 已放进背包':' · 背包满了，在待领取里');
+// 通用橙装：满级、拥有过任意一件本职业核心（首获记录、背包、身上、待领取都算）就给一件，放进背包，满了进待领取。
+// 给的时候就记首获，卖掉、换下以后都不再给。返回新给的编号，没给返回空。读档时补发的先记 khOrNew，进城再提示（khOrangeNews）
+function khOrangeGrant(ch,later=false){
+  const id=khOrangeComId(ch?.cls);
+  if(!id||!(ch.lv>=LV_CAP)||!ch.eq||!Array.isArray(ch.bag)||khOrangeHave(ch,id)||
+    ![0,1,2].some(ti=>khOrangeHave(ch,khOrangeId(ch.cls,ti))))return '';
+  const source='拥有核心橙装后自动获得';
+  if(addItem2(ch,id,{source,hold:true})!=='bag'){khStashPut(ch,{id});khRemember(ch,id,{source})}
+  if(later)ch.khOrNew=1;
+  else if(ch===CH){
+    const text=khOrangeGot(ch,id);
+    if(G&&SCREEN==='play')feed(text,'#ffae4a');else toast(text);
+  }
+  return id;
+}
+// 进城时叫：补一次检查，把还没说过的那句拿出来，只说一次
+function khOrangeNews(ch){
+  khOrangeGrant(ch,true);
+  if(!ch?.khOrNew)return '';
+  delete ch.khOrNew;
+  const id=khOrangeComId(ch.cls);
+  return id?khOrangeGot(ch,id):'';
 }
 // 每次有效击杀调一次。返回 {id} 或 {shards}，没出返回 null；计数写在 ch.khOrPity
 function khOrangeRoll(ch,boss,ks,random=MRND){
@@ -165,16 +245,17 @@ function khOrangeRow(ch,id,boss,kills){
   return {id,boss,kills,rolls:[{n:ch.name,cls:ch.cls,race:ch.race,fac:ch.fac,me:1,choice:'need',v:0,dice:[]}],
     win:0,won:true,decided:true,personal:true,khOrange:true};
 }
-// 山海秘境：首领不走整箱掉落（奖励在结算时给），每打倒一个首领只判定一次天赋橙装，直接放进背包（满了进待领取）
+// 山海秘境：首领不走整箱掉落（奖励在结算时给），每打倒一个首领只判定一次核心橙装，直接放进背包（满了进待领取）
 function khOrangeKsClear(ch,g,boss,random=MRND){
   const K=g?.ks;if(!ch||!K||!boss)return null;
   const paid=K.khOr||(K.khOr={});if(paid[boss])return null;paid[boss]=1;
   const got=khOrangeRoll(ch,boss,true,random);if(!got)return null;
   const kills=(ch.dg?.[boss]||0)+1;
   if(got.id){
-    if(addItem2(ch,got.id,{boss,kills,source:'山海秘境 · 天赋橙装'})!=='bag')khStashPut(ch,{id:got.id,boss,kills});
-    if(typeof feed==='function')feed('天赋橙装 · '+ITEM[got.id].n+(ch.bag.includes(got.id)?' · 已放进背包':' · 背包满了，在待领取里'),'#ffae4a');
-  }else if(typeof feed==='function')feed('天赋橙装三件都有了 · 晨星碎片 +'+got.shards,'#ffae4a');
+    if(addItem2(ch,got.id,{boss,kills,source:'山海秘境 · 核心橙装'})!=='bag')khStashPut(ch,{id:got.id,boss,kills});
+    if(typeof feed==='function')feed(khOrangeGot(ch,got.id),'#ffae4a');
+    khOrangeGrant(ch);
+  }else if(typeof feed==='function')feed('核心橙装三件都有了 · 晨星碎片 +'+got.shards,'#ffae4a');
   if(typeof khChime==='function')khChime('relic',4);
   if(typeof saveGame==='function')saveGame();
   return got;
@@ -182,26 +263,33 @@ function khOrangeKsClear(ch,g,boss,random=MRND){
 
 // 升阶记在藏品编号上，不克隆新物品。24 件都能升到三阶，没升过的从一阶开始。
 const khOrTier=(ch,id)=>KH_ORANGE_UP[id]?.[ch.khOrT?.[id]-1]?ch.khOrT[id]:1;
-function khOrActive(ch){
-  const it=khOrangeWorn(ch);
-  return it&&ch.lv>=40&&it.setCls===ch.cls&&khSpec(ch)?.ti===it.khOrange.ti&&KH_ORANGE_UP[it.id]?it.id:'';
+// 身上正在生效的那件：核心要主修对得上，通用只看职业。common 为真时找通用那件，没有返回空
+function khOrActive(ch,common=false){
+  const it=khOrangeWorn(ch,common);
+  return it&&ch.lv>=40&&khOrangeFits(ch,it)&&KH_ORANGE_UP[it.id]?it.id:'';
 }
 function khOrPassed(ch,id,step){
   const t=ch.khOrTry?.[id];
   return !!step&&t?.lv>=step.lv&&(!step.boss||t.boss===1);
 }
+// 试炼：身上两件各记各的，同一场一起推进。flags 是战斗里真正生效的标记，没生效的那件不记。
 function khOrTrial(ch,lv,boss,flags){
-  const id=khOrActive(ch);
-  if(!id||flags?.khOrange!=='mage'+ITEM[id].khOrange.ti||khOrTier(ch,id)===3)return '';
-  const previous=ch.khOrTry?.[id]||{lv:0,boss:0},rows=KH_ORANGE_UP[id];
-  const done=rows.map(step=>khOrPassed(ch,id,step));
-  const t={lv:Math.max(previous.lv,lv),boss:boss?1:previous.boss};
-  if(previous.lv===t.lv&&previous.boss===t.boss)return '';
-  (ch.khOrTry||(ch.khOrTry={}))[id]=t;
-  const label=rows.slice(1).flatMap((step,i)=>!done[i+1]&&khOrPassed(ch,id,step)?[i?'三阶':'二阶']:[]);
-  return ITEM[id].n+' · '+(label.length?label.join('、')+'试炼完成，去衣橱升阶':boss?'已击败英雄尾王':'已限时完成 '+lv+' 层');
+  const news=new Map();
+  for(const common of [false,true]){
+    const id=khOrActive(ch,common);
+    if(!id||khOrTier(ch,id)===3||(common?flags?.khOrCom!==ch.cls:flags?.khOrange!==ch.cls+ITEM[id].khOrange.ti))continue;
+    const previous=ch.khOrTry?.[id]||{lv:0,boss:0},rows=KH_ORANGE_UP[id];
+    const done=rows.map(step=>khOrPassed(ch,id,step));
+    const t={lv:Math.max(previous.lv,lv),boss:boss?1:previous.boss};
+    if(previous.lv===t.lv&&previous.boss===t.boss)continue;
+    (ch.khOrTry||(ch.khOrTry={}))[id]=t;
+    const label=rows.slice(1).flatMap((step,i)=>!done[i+1]&&khOrPassed(ch,id,step)?[KH_ORANGE_STEP[i+1]]:[]);
+    const text=label.length?label.join('、')+'试炼完成，去衣橱升阶':boss?'已击败英雄尾王':'已限时完成 '+lv+' 层';
+    news.set(text,[...(news.get(text)||[]),ITEM[id].n]);
+  }
+  return [...news].map(([text,names])=>names.join('、')+' · '+text).join('；');
 }
-// 结算锁 ksApply 负责幂等。整趟第一场战斗至尾王保持主修与橙装，搭车同样计算。
+// 结算锁 ksApply 负责幂等。整趟第一场战斗至尾王一直生效才算，搭车同样计算。中途换过的那件不算，另一件照算。
 function khOrKeystone(ch,g,out,wk){
   if(!out.inTime||out.lv<8)return;
   const last=ch.khOrWeek,n=out.lv>=10?2:1;
@@ -211,12 +299,13 @@ function khOrKeystone(ch,g,out,wk){
     ch.khShards=(ch.khShards||0)+out.weekShards;
     ch.khOrWeek={wk:before?Math.max(last.wk,wk):wk,n};
   }
-  if(g.ks.orKey&&g.ks.orKey===g.player?.flags?.khOrange)
-    out.orTrial=khOrTrial(ch,out.lv,false,g.player.flags);
+  const f=g.player?.flags,{orKey,orCom}=g.ks;
+  const kept={khOrange:orKey&&orKey===f?.khOrange?orKey:'',khOrCom:orCom&&orCom===f?.khOrCom?orCom:''};
+  if(kept.khOrange||kept.khOrCom)out.orTrial=khOrTrial(ch,out.lv,false,kept);
 }
 function khOrAscend(ch,id,from,save){
   const step=KH_ORANGE_UP[id]?.[from];
-  if(!step||khOrActive(ch)!==id||khOrTier(ch,id)!==from||!khOrPassed(ch,id,step)||khGearLocked(ch)||
+  if(!step||khOrActive(ch,!!ITEM[id].khOrange.common)!==id||khOrTier(ch,id)!==from||!khOrPassed(ch,id,step)||khGearLocked(ch)||
      !Number.isSafeInteger(ch.khShards)||ch.khShards<step.cost||typeof save!=='function')return false;
   const was=ch.khOrT,shards=ch.khShards;
   ch.khOrT={...was,[id]:from+1};ch.khShards-=step.cost;
