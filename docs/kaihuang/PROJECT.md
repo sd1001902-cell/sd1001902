@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`75a311c2`](https://github.com/sd1001902-cell/sd1001902/commit/75a311c2a18c39aa7e969fd53ca9bc11a15e4885)。05 入口最近改动 [`75a311c2`](https://github.com/sd1001902-cell/sd1001902/commit/75a311c2a18c39aa7e969fd53ca9bc11a15e4885)，文件哈希 `7e545b33a5ff4288b2a72baca100a7657b44a91f`。
+最近游戏提交 2026-12-25 · [`22aa0ca8`](https://github.com/sd1001902-cell/sd1001902/commit/22aa0ca88ec6d7edc23e5cfb55bb8a1b9b585642)。05 入口最近改动 [`22aa0ca8`](https://github.com/sd1001902-cell/sd1001902/commit/22aa0ca88ec6d7edc23e5cfb55bb8a1b9b585642)，文件哈希 `cae4a4208cea7acb37e925a986dfbc34fe5831e4`。
 
 05 源码共 350 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 32](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 28](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 存档只加可选字段，旧版读得进。
+本次设计记录 · 13 个输出主修收到差一成多。战士三成血以下明显领先、以上压低，用户定。难度按真实家底看，不按满配。圣印按人分开，雷环改成攒雷球自己甩，炎冰的连发改成攒够就给。竞技场和战场锁在原来的数。
 <!-- /kh:auto -->
 
 ## 流派平衡（2026-12-25 晚）
