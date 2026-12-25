@@ -226,7 +226,7 @@ function khRollPanel(q,view) {
   const slotLabel=view!==undefined?'原装备':'身上';
   const prev=(old?cvs('data-it="'+old.id+'"',19):'')+'<span>'+slotLabel+'　'+(old?itName(old.id):'空位')+'</span>';
   const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'',swap=view===undefined&&r.won&&!r.claim?khOrangeSwapLine(CH,it,slot,-1):'';
-  const label=view!==undefined?'掷点时对比':!use?(canUse(CH.cls,it)?'等级不足':'职业不符'):!mayEquip(CH,it)?it.lv+' 级可穿戴':hasItem(CH,it.id)?'已拥有同款':isUp(CH,it.id)?'属性提升':'';
+  const label=view!==undefined?'掷点时对比':!use?(canUse(CH.cls,it)?'等级不足':'职业不符'):!mayEquip(CH,it)?it.lv+' 级可穿戴':hasItem(CH,it.id)?'已拥有同款':khSetUp(CH,it.id)?'可凑齐 T'+it.setTier+' 六件':isUp(CH,it.id)?'属性提升':'';
   const shade=it.legend&&!khSealed(it)?' khl-gold':it.khRare?' khl-rare':'';
   const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
   const info='<div><div class="khl-itemhead'+shade+'">'+cvs('data-it="'+it.id+'"',48)+'<div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,label].filter(Boolean).join(' · ')+'</small></div>'+tryOn+'</div>'+

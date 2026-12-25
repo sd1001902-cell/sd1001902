@@ -78,6 +78,37 @@ function khSetDrop(boss,cls,heroic=false) {
   return heroic?khHeroItemId(id):id;
 }
 function khSetCount(ch,tier,cls=ch.cls) {return khSuitCounts(ch,cls)[tier]||0}
+// 换代只用身上和背包里真实可穿的同阶六个部位。掷点时可额外预览当前这件。
+// 同阶普通、英雄可以混穿，每个部位优先保留英雄件。英雄 T2 和普通 T3 可能同装等。
+function khFullSetUpgrade(ch,tier,extra){
+  if(ch.lv<40||!(tier>1))return null;
+  const parts=KH_WEAVE_PARTS.filter(Boolean),best={};
+  if(!parts.some(s=>ITEM[ch.eq[s]]?.setTier<tier))return null;
+  for(const s of parts){
+    const old=ITEM[ch.eq[s]];
+    if(old?.setTier>tier)return null;
+    if(old?.setTier===tier)best[s]=old;
+  }
+  for(const id of [...ch.bag,extra]){
+    const it=ITEM[id];
+    if(it?.setTier!==tier||!khCanSlot(ch,it,it.slot))continue;
+    if(!best[it.slot]||it.il>best[it.slot].il)best[it.slot]=it;
+  }
+  const changes=[];
+  for(const s of parts){
+    const it=best[s],old=ITEM[ch.eq[s]];
+    if(!it)return null;
+    if(it===old)continue;
+    // 散件仍按单件规则保护特殊装备。只豁免跨代换套时的单件掉档与同装等限制。
+    if(old?.setTier?it.il<old.il:!khSingleUp(ch,it.id))return null;
+    changes.push(it.id);
+  }
+  return changes.length?changes:null;
+}
+function khSetUp(ch,id){
+  const tier=ITEM[id]?.setTier;
+  return tier>1&&!!khFullSetUpgrade(ch,tier,id)?.includes(id);
+}
 // 换上 it 以后的件数
 function khSuitAfter(ch,it) {
   const c=khSuitCounts(ch),old=ITEM[ch.eq[it.slot]];

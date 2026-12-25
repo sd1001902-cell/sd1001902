@@ -14,7 +14,13 @@ function compile() {
   assert.ok(js?.includes('function khCloudSync('), '请先构建含云存档的 05 版');
   return new Script(js.replace('/* party05-end */', `
     globalThis.api = {
-      KC, kcHistory, kcRead, kcKeys, kcFormat, kcParse, kcChoose, khInstallSave, khRelTraits,
+      KC, kcHistory, kcParents, kcRead, kcKeys, kcFormat, kcParse, kcChoose, khInstallSave, khRelTraits,
+      async legacy404(){
+        // 旧版写第 404 笔时只留下 403 至 4，漏掉仍可见的第一笔。其余加密与回执均走正式入口。
+        const old=kcParents;
+        try{kcParents=()=>Array.from({length:400},(_,i)=>403-i);await khCloudSync()}
+        finally{kcParents=old}
+      },
       sync:khCloudSync, round:kcSyncRound,
       get save(){return SAVE},
       get packed(){return JSON.parse(khSerialize(SAVE))},
@@ -135,7 +141,7 @@ function rpc(){
       if(server.status)return reply(null,server.status);
       if(fn==='cs_list')return reply(server.badList??server.list(q.p_code));
       if(fn==='cs_get'){
-        const row=rows.find(r=>r.addr===q.p_code&&r.id===q.p_id);
+        const row=rows.find(r=>r?.addr===q.p_code&&r.id===q.p_id);
         return reply(row?{data:row.data}:null);
       }
       if(fn!=='cs_put')throw Error('unexpected RPC');
@@ -166,7 +172,7 @@ function page(server,store=disk(),start=false){
     window:new EventTarget(),
     document:Object.assign(new EventTarget(),{hidden:false,head:{insertAdjacentHTML(){}},querySelectorAll(){return []},
       querySelector(s){
-        if(!nodes.has(s))nodes.set(s,{dataset:{},classList:{toggle(){}},addEventListener(){},getContext(){},remove(){}});
+        if(!nodes.has(s))nodes.set(s,{dataset:{},classList:{toggle(k,on){this[k]=on}},addEventListener(){},getContext(){},remove(){}});
         return nodes.get(s);
       }
     }),
@@ -343,6 +349,9 @@ async function trimmedHistory(){
   assert.equal(stale.reloads(),0);
   assert.deepEqual(stale.store.snapshot(),before);
   assert.equal(server.rows.length,3);
+  await stale.preview(stale.KC.meta.code);
+  assert.doesNotMatch(stale.node('#kcWhich').textContent,/推荐/);
+  assert.equal(stale.node('#kcUse').classList['kh-relic'],false);
 
   const clean=await fixture();
   clean.a.change(931);await clean.a.sync();
@@ -357,6 +366,47 @@ async function trimmedHistory(){
   assert.equal(clean.b.reloads(),1);
   assert.equal(clean.b.gold,933);
   console.log('通过 · 版本缺失时拦截并行分支，正常裁剪后沿父版本继续恢复');
+}
+
+async function longHistory(){
+  const {server,a,b,code}=await fixture();
+  // 列表只保留首份和最近三份。超过 400 笔也只能有一个末端，不能把早期快照挤出去。
+  const first=server.rows[0],visible=[first];
+  for(let id=2;id<=1200;id++){
+    const list=a.kcHistory(visible),parents=a.kcParents(list);
+    assert.equal(list.key,String(id-1));
+    assert.ok(parents.includes(1)&&parents.includes(id-1)&&parents.length<=400);
+    visible.push({id,meta:{...first.meta,parents}});
+    if(visible.length>4)visible.splice(1,1);
+  }
+  // 从已被旧版本卡住的真实密文恢复。只需首笔与第 404 笔，省略已被裁掉的中间行。
+  server.rows.length=403;
+  a.change(1742);await a.legacy404();
+  assert.ok(a.KC.block);assert.equal(a.KC.meta.base,404);
+  const p=a.reopen();await p.sync();assert.ok(p.KC.block);
+  assert.equal(p.gold,1742);assert.equal(p.reloads(),0);
+  await p.preview(code);
+  assert.equal(p.KC.review.row.id,404);
+  assert.match(p.node('#kcWhich').textContent,/上次同步/);
+  assert.doesNotMatch(p.node('#kcWhich').textContent,/推荐/);
+  await p.preview(code,1);
+  assert.equal(p.KC.review.row.id,1);
+  assert.match(p.node('#kcWhich').textContent,/较早上传/);
+  assert.doesNotMatch(p.node('#kcWhich').textContent,/推荐/);
+  assert.equal(p.node('#kcUse').classList['kh-relic'],false);
+  assert.equal(p.node('#kcLocal').classList['kh-relic'],false);
+  assert.match(p.node('#kcWarning').textContent,/早于本机/);
+  p.change(1753);await assert.rejects(p.kcChoose(false),/重新预览/);
+  assert.equal(p.gold,1753);assert.equal(p.reloads(),0);
+  await p.preview(code);await p.kcChoose(true);
+  assert.equal(p.KC.block,false);assert.equal(p.KC.meta.base,405);
+  assert.equal(p.kcHistory(server.list(first.addr)).key,'405');
+  assert.ok(server.rows.at(-1).meta.parents.includes(1));
+  assert.equal((await p.khArchiveList('cloud:')).length,2);
+  p.change(1764);await p.sync();
+  assert.equal(p.KC.meta.base,406);
+  await b.sync();assert.equal(b.gold,1764);
+  console.log('通过 · 1200 笔长历史、旧版 404 假冲突、备份并保留本机、后续跨设备同步');
 }
 
 async function backgroundPull(){
@@ -637,7 +687,7 @@ async function throttle(){
   console.log('通过 · 野外自动 60 秒 0 次、90 秒 1 次，回城、聊天 5 分钟、后台与立即同步');
 }
 async function run(){
-  for(const test of [handoff,throttle,roundTrip,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
+  for(const test of [longHistory,handoff,throttle,roundTrip,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
 process.exitCode=1;

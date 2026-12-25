@@ -176,10 +176,11 @@ function khFitBagDetails(){
     const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?from?'背包已满':'同款限一件':lock?'战斗中':from?'替换':'装备';
     const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,it,old);
     const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
+    const together=khSetUp(CH,id)?'<div class="ok">T'+it.setTier+' 已凑齐，点「换上更好的」可一次穿齐六件。</div>':'';
     const sealed=khSealed(it);
     const compare=use?'<div class="khFCompare">'+
         (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
-        (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+cmp+(loss?'<div class="bad">'+loss+'</div>':'')+'</div>':'';
+        (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
     h+='<div class="scroll">'+khGearInfo(CH,it,{allSet:true,brief:true,compare})+
       (sealed?'':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
       '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="40d1beb16057">
+<meta name="kh-ver" content="dcd3f7a86cf9">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4609,13 +4609,19 @@ const e=ksStarSelect(g);
 if(!e)return true;
 s.pull=e.id;
 const t=g.tank?.alive?g.tank:g.player;
-const dx=e.x-t.x, dy=e.y-t.y, len=len2(dx,dy)||1;
+if(g.stageI>0&&u.y>f.regions[g.stageI].hh-u.r){
+khFiveNav(g,u,0,500,8);
+return true;
+}
 if(u===t){
-if(t.y<=600&&g.party.some(p=>p.alive&&dist(t,p)>235))return true;
+if(g.party.some(p=>p.alive&&dist(t,p)>235))return true;
 ksStarNav(g,u,e.x,e.y,38);
 }else{
+const dx=e.x-t.x,dy=e.y-t.y,len=len2(dx,dy)||1;
 const j=g.party.indexOf(u),trailing=70+(j%2)*37;
-ksStarNav(g,u,t.x-dx/len*trailing+(j<2?-34:34),Math.max(-570,Math.min(600,t.y-dy/len*trailing)),14,1);
+const p={x:t.x-dx/len*trailing+(j<2?-34:34),y:clamp(t.y-dy/len*trailing,-570,600)};
+const goal=ksStarBlocked(ksStarBlocks(g),t,p,0)?t:p;
+ksStarNav(g,u,goal.x,goal.y,14,1);
 }
 return true;
 }
@@ -17254,17 +17260,18 @@ if(!a)return s;if(!b)return alt;
 return itemScore(ITEM[a],ch)<=itemScore(ITEM[b],ch)?s:alt
 }
 const khProtectedPiece=(ch,it)=>!!it&&(it.q===4||it.setTier||it.khRare||it.effect||it.legend||typeof khFitProtected==='function'&&khFitProtected(ch,it.id));
-const isUp=(ch,id)=>{
+const khSingleUp=(ch,id)=>{
 const it=ITEM[id];if(!mayEquip(ch,it))return false;
 const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]],same=it.khOrange&&khOrangeWorn(ch,it.khOrange.common);
 if(same)return same.id!==id&&khOrangeFits(ch,it)&&!khOrangeFits(ch,same)&&!!khOrangePlan(ch,id,slot);
 if(old?.id===id||!khCanSlot(ch,it,slot))return false;
 if(!old)return true;
 if(old.setTier&&khSetLoss(ch,it))return false;
-if(old.q===4||old.khRare||old.effect&&!khSealed(old)||typeof khFitProtected==='function'&&khFitProtected(ch,old.id))return false;
+if(old.q===4||old.khRare||old.effect&&!khSealed(old))return false;
 if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
 return itemScore(it,ch)>itemScore(old,ch)+.001
 };
+const isUp=(ch,id)=>khSingleUp(ch,id)||khSetUp(ch,id);
 const isJunk=(ch,id)=>{
 const it=ITEM[id];if(!it||it.q>=3||khProtectedPiece(ch,it))return false;
 if(!mayEquip(ch,it))return !canUse(ch.cls,it);
@@ -17301,10 +17308,16 @@ ch.bag.push(ch.eq[slot]);delete ch.eq[slot];return true
 function equipBest(ch){
 if(khGearLocked(ch))return 0;
 let count=0;
+const set=khFullSetUpgrade(ch,3)||khFullSetUpgrade(ch,2);
+if(set){
+const next={...ch,eq:{...ch.eq},bag:ch.bag.slice()};
+for(const id of set)if(!equip(next,next.bag.indexOf(id)))return 0;
+ch.eq=next.eq;ch.bag=next.bag;count=set.length;
+}
 for(let pass=0;pass<SLOTS.length;pass++){
 let best=-1,score=-1;
 for(let j=0;j<ch.bag.length;j++){
-const id=ch.bag[j];if(!isUp(ch,id))continue;
+const id=ch.bag[j];if(!khSingleUp(ch,id))continue;
 const s=itemScore(ITEM[id],ch);if(s>score){score=s;best=j}
 }
 if(best<0||!equip(ch,best))break;
@@ -17546,7 +17559,11 @@ return Math.min(xp, Math.round(xpNeed(q.lv) * share / 50) * 50);
 function qTurnIn(ch, id) {
 const Q = QBY[id]; if (qState(ch, Q) !== 'ready') return null; const xp = khQuestXp(ch, Q); delete ch.q[id]; ch.qd[id] = 1; const r = Q.rew, it = qRewardItem(ch, Q), out = { xp: 0, up: 0, gold: r.gold || 0, item: it, pot: r.pot || 0, worn: 0 };
 ch.gold += out.gold; if (r.pot) ch.pot = Math.min(POT_MAX, ch.pot + r.pot);
-if (it) { const got=addItem2(ch,it,{source:'任务 · '+Q.n});if(got==='bag'&&isUp(ch,it)&&equip(ch,ch.bag.lastIndexOf(it)))out.worn=1;else if(got==='sold')out.sold=ITEM[it].price }
+if(it){
+const got=addItem2(ch,it,{source:'任务 · '+Q.n});
+if(got==='bag'&&khSingleUp(ch,it)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,it)])&&equip(ch,ch.bag.lastIndexOf(it)))out.worn=1;
+else if(got==='sold')out.sold=ITEM[it].price;
+}
 const g = gainXp(ch, xp); out.xp = g.v; out.up = g.up; return out;
 }
 function qBump(ch, id, n) { const s = ch.q[id], Q = QBY[id]; if (!s || s.n >= qNeed(Q)) return null; s.n = Math.min(qNeed(Q), s.n + (n || 1)); return { Q, n: s.n, need: qNeed(Q), done: s.n >= qNeed(Q) } }
@@ -18523,6 +18540,37 @@ function khSetDrop(boss,cls,heroic=false) {
   return heroic?khHeroItemId(id):id;
 }
 function khSetCount(ch,tier,cls=ch.cls) {return khSuitCounts(ch,cls)[tier]||0}
+// 换代只用身上和背包里真实可穿的同阶六个部位。掷点时可额外预览当前这件。
+// 同阶普通、英雄可以混穿，每个部位优先保留英雄件。英雄 T2 和普通 T3 可能同装等。
+function khFullSetUpgrade(ch,tier,extra){
+  if(ch.lv<40||!(tier>1))return null;
+  const parts=KH_WEAVE_PARTS.filter(Boolean),best={};
+  if(!parts.some(s=>ITEM[ch.eq[s]]?.setTier<tier))return null;
+  for(const s of parts){
+    const old=ITEM[ch.eq[s]];
+    if(old?.setTier>tier)return null;
+    if(old?.setTier===tier)best[s]=old;
+  }
+  for(const id of [...ch.bag,extra]){
+    const it=ITEM[id];
+    if(it?.setTier!==tier||!khCanSlot(ch,it,it.slot))continue;
+    if(!best[it.slot]||it.il>best[it.slot].il)best[it.slot]=it;
+  }
+  const changes=[];
+  for(const s of parts){
+    const it=best[s],old=ITEM[ch.eq[s]];
+    if(!it)return null;
+    if(it===old)continue;
+    // 散件仍按单件规则保护特殊装备。只豁免跨代换套时的单件掉档与同装等限制。
+    if(old?.setTier?it.il<old.il:!khSingleUp(ch,it.id))return null;
+    changes.push(it.id);
+  }
+  return changes.length?changes:null;
+}
+function khSetUp(ch,id){
+  const tier=ITEM[id]?.setTier;
+  return tier>1&&!!khFullSetUpgrade(ch,tier,id)?.includes(id);
+}
 // 换上 it 以后的件数
 function khSuitAfter(ch,it) {
   const c=khSuitCounts(ch),old=ITEM[ch.eq[it.slot]];
@@ -56940,8 +56988,21 @@ if(state.sig===base.sig)return false;
 return !base.stable||state.stable!==base.stable;
 }
 function kcParents(list){
-const ids=[...new Set([...list.ids,...list.rows.flatMap(r=>r.parents)])];
-return ids.length<=400?ids:ids.sort((a,b)=>b-a).slice(0,400);
+const limit=400,ids=new Set(list.heads.map(r=>r.id));
+if(ids.size>limit)throw Error('并行云档过多，已保留本机进度，请先导出备份');
+for(let i=list.ids.length-1;i>=0&&ids.size<limit;i--)ids.add(list.ids[i]);
+if(ids.size<limit){
+const prior=new Set();
+for(const r of list.rows)for(const id of r.parents)if(!ids.has(id))prior.add(id);
+for(const id of [...prior].sort((a,b)=>b-a)){
+ids.add(id);
+if(ids.size===limit)break;
+}
+}
+return [...ids].sort((a,b)=>b-a);
+}
+function kcContinues(list,base){
+return !!base&&list.heads.length===1&&list.heads[0].id>base&&list.rows.some(r=>r.parents.includes(base));
 }
 function kcCurrent(){return khDiskFailed?khSerialize(SAVE):khDiskRaw}
 function kcAlert(msg='两边进度不同，已暂停同步'){
@@ -57041,12 +57102,12 @@ if(mine)kcSave({...KC.meta,...sent,base:mine.id,sending:null,at:Date.now()});
 }
 const {base,sig:prior}=KC.meta;
 const head=list.heads[0];
-if(list.heads.length>1)return kcAlert('发现同时写入，请选择要继续的进度');
+if(list.heads.length>1)return kcAlert('云端有多份进度，请核对后选择');
 if(!head&&base)return kcAlert('未找到原云档，已暂停上传');
 const rescue=!khDiskFailed&&KC.meta.stale===state.sig&&prior!==state.sig;
 const changed=!rescue&&kcChanged(state,KC.meta);
 if(head&&(head.id!==base||rescue)){
-if(head.id!==base&&(!base||head.id<base||!list.rows.some(r=>r.parents.includes(base))))
+if(head.id!==base&&!kcContinues(list,base))
 return kcAlert('无法确认云端延续了本机进度，请查看后选择');
 if(!kcCanPull())return;
 const incoming=await kcRead(keys,head),remote=await kcStateOf(incoming);
@@ -57144,7 +57205,7 @@ document.body.appendChild(cover);return cover;
 function kcPrompt(){
 if(!KC.prompt||document.hidden||G||KH_AUTO_BUSY||khWorking||KC.review||KC.checking||KC.leaving||
 document.getElementById?.('kh-cloud-conflict'))return;
-const el=kcCover('kh-cloud-conflict','<b>另一台设备有新进度</b><p>同步已暂停。可以先比较两边，再选一份继续玩。</p><button class="btn">去选一份</button> <button class="btn">先接着玩</button>');
+const el=kcCover('kh-cloud-conflict','<b>云存档需要核对</b><p>同步已暂停。云端可能保留了旧进度，请核对角色和装备后再选。</p><button class="btn">比较进度</button> <button class="btn">先接着玩</button>');
 if(!el)return;
 KC.prompt=false;
 const [compare,stay]=el.querySelectorAll('button');
@@ -57199,28 +57260,32 @@ kcValid();
 const keys=await kcKeys(code),list=await kcList(keys);
 if(!list.heads.length)throw Error('未找到这份云档，请核对云存档码及原设备同步状态');
 const same=KC.meta?.code===code;
-if(same)list.heads.sort((a,b)=>Number(a.id===KC.meta.base)-Number(b.id===KC.meta.base));
 const i=idx%list.heads.length,row=list.heads[i],save=await kcRead(keys,row);
 kcValid();
 if(SCREEN!=='transfer')return;
 const multi=list.heads.length>1;
 const base=same&&KC.meta?.mark,raw=kcCurrent();
 const here=base&&kcChanged(await kcStateOf(SAVE),KC.meta),there=base&&kcChanged(await kcStateOf(save),KC.meta);
-const recommend=base&&!!here!==!!there;
+const previous=same&&row.id<KC.meta.base,confirmed=same&&row.id===KC.meta.base;
+const recommend=base&&kcContinues(list,KC.meta.base)&&!!here!==!!there;
 KC.review={code,keys,list,row,save,i,same,raw};
 $('#kcInput').value='';$('#kcCode').value='';$('#kcSecret').hidden=true;
 $('#kcGrid').hidden=true;$('#kcReview').hidden=false;
-$('#kcHere').textContent=kcProfile(SAVE,KC.meta?.at,base,here);
+$('#kcHere').textContent=kcProfile(SAVE,SAVE.t||KC.meta?.at,base,here);
 $('#kcThere').textContent=kcProfile(save,row.stamp,base,there);
 $('#kcHereTitle').textContent='本机进度'+(recommend&&here?' · 推荐':'');
-$('#kcWhich').textContent='另一台设备'+(multi?' '+(i+1)+' / '+list.heads.length:'')+(recommend&&there?' · 推荐':'');
+$('#kcWhich').textContent='云端进度'+(multi?' '+(i+1)+' / '+list.heads.length:'')+
+(previous?' · 较早上传':confirmed?' · 上次同步':recommend&&there?' · 推荐':'');
 $('#kcLocal').classList.toggle('kh-relic',!!(recommend&&here));
-$('#kcUse').classList.toggle('kh-relic',!same||!!(recommend&&there));
-$('#kcWarning').textContent=(SAVE.chars.length?'使用云端会替换本机全部角色，先自动保留本机备份。':'')+
-(multi?'存在并行进度，所选版本将同步到两端。':same?'选择后两端沿用同一份进度。':'确认后自动同步，原云档不会被覆盖。');
+$('#kcUse').classList.toggle('kh-relic',!same&&!multi&&!SAVE.chars.length||!!(recommend&&there));
+$('#kcWarning').textContent=(previous?'这份云档早于本机上次同步，恢复后可能丢失后续进度。':
+multi?'云端有多份进度，请逐份核对。选择后各设备沿用所选进度。':
+same&&!confirmed&&!kcContinues(list,KC.meta.base)?'无法确认哪份进度更新，请仔细核对。':'')+
+(SAVE.chars.length?'使用云端会替换本机全部角色，先自动保留本机备份。':'')+
+(!same&&!multi?'确认后自动同步，原云档不会被覆盖。':'');
 $('#kcNext').hidden=!multi;
 $('#kcLocal').hidden=!same||!SAVE.chars.length;
-$('#kcUse').textContent=same?'使用云端':SAVE.chars.length?'替换并绑定':'确认绑定';
+$('#kcUse').textContent=previous?'恢复较早云档':same?'使用云端':SAVE.chars.length?'替换并绑定':'确认绑定';
 khVaultNotice('');$('.kh-vault').scrollTop=0;
 }
 async function kcChoose(local){
@@ -59566,7 +59631,7 @@ function khRollPanel(q,view) {
   const slotLabel=view!==undefined?'原装备':'身上';
   const prev=(old?cvs('data-it="'+old.id+'"',19):'')+'<span>'+slotLabel+'　'+(old?itName(old.id):'空位')+'</span>';
   const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'',swap=view===undefined&&r.won&&!r.claim?khOrangeSwapLine(CH,it,slot,-1):'';
-  const label=view!==undefined?'掷点时对比':!use?(canUse(CH.cls,it)?'等级不足':'职业不符'):!mayEquip(CH,it)?it.lv+' 级可穿戴':hasItem(CH,it.id)?'已拥有同款':isUp(CH,it.id)?'属性提升':'';
+  const label=view!==undefined?'掷点时对比':!use?(canUse(CH.cls,it)?'等级不足':'职业不符'):!mayEquip(CH,it)?it.lv+' 级可穿戴':hasItem(CH,it.id)?'已拥有同款':khSetUp(CH,it.id)?'可凑齐 T'+it.setTier+' 六件':isUp(CH,it.id)?'属性提升':'';
   const shade=it.legend&&!khSealed(it)?' khl-gold':it.khRare?' khl-rare':'';
   const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
   const info='<div><div class="khl-itemhead'+shade+'">'+cvs('data-it="'+it.id+'"',48)+'<div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,label].filter(Boolean).join(' · ')+'</small></div>'+tryOn+'</div>'+
@@ -62282,10 +62347,11 @@ const use=mayEquip(CH,it),dupe=old?.id===id,can=from?!!plan:khCanSlot(CH,it,slot
 const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?from?'背包已满':'同款限一件':lock?'战斗中':from?'替换':'装备';
 const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,it,old);
 const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
+const together=khSetUp(CH,id)?'<div class="ok">T'+it.setTier+' 已凑齐，点「换上更好的」可一次穿齐六件。</div>':'';
 const sealed=khSealed(it);
 const compare=use?'<div class="khFCompare">'+
 (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
-(old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+cmp+(loss?'<div class="bad">'+loss+'</div>':'')+'</div>':'';
+(old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
 h+='<div class="scroll">'+khGearInfo(CH,it,{allSet:true,brief:true,compare})+
 (sealed?'':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
 '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+

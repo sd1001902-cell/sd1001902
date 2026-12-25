@@ -3,6 +3,7 @@
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const assert=require('node:assert/strict');
+process.env.TZ='Asia/Ho_Chi_Minh';
 
 function exercise(){
   loadGame();
@@ -71,6 +72,33 @@ function exercise(){
     g.party.forEach((u,i)=>{u.x=u.px=(i-2)*20;u.y=u.py=u===g.tank?943:611});
     for(let n=0;n<20/TICK&&!g.pull;n++)step(g);
     check.ok(g.tank.y<600&&g.pull,'坦克应自己走进厅里开怪');
+  }
+  // 毕方周分散后复位。前排在裂隙一侧，后排已绕到另一侧或还没过桥。
+  const monday=Date.parse('2026-12-28T00:00:00+07:00');
+  check.deepEqual(ksAffixes(5,monday-1),['xingtian','jiuying']);
+  check.deepEqual(ksAffixes(5,monday),['bifang','jiuying']);
+  for(const lv of [2,5])for(const auto of [true,false])for(const [name,room,lane,tx,ty,hx,hy] of [
+    ['祭坛',0,0,-470,-90,-235,-42],['大道',0,1,235,-61,466,-133],
+    ['外回廊',2,0,-470,-90,-235,-53],['桥南',2,0,-485,353,-201,930]
+  ]){
+    const g=G=newDungeon(ps,'ruins',2,{auto,ks:{lv,aff:ksAffixes(lv,monday)}});
+    if(room){g.five.done=room;setupStage(g,room)}
+    if(name==='祭坛'||name==='外回廊')for(const e of g.units)
+      if(e.starLane===lane&&e.starPack===0)kill(g,e,g.tank);
+    for(const [j,u] of g.party.entries()){
+      u.x=u.px=j===3?hx:tx;u.y=u.py=j===3?hy:ty;
+    }
+    check.ok(dist(g.tank,g.party[3])>235);
+    if(!auto||g.ks.star.plan[room]!==lane)check.ok(ksStarOrder(g,room,lane));
+    const target=ksStarSelect(g),blocks=ksStarBlocks(g),sup=g.ks.sup;
+    for(let n=0;n<18/TICK&&!g.pull;n++){
+      step(g);
+      for(const u of g.party)check.ok(!ksStarBlocked(blocks,{x:u.px,y:u.py},u,u.r-.5),name+' 不得穿墙');
+    }
+    check.ok(g.pull&&target.combat,name+' 应归队并接战');
+    check.ok(g.party.every(u=>dist(g.tank,u)<250),name+' 不得丢下队员开怪');
+    check.ok(!g.units.some(e=>e.team===1&&e.combat&&e.pack!==target.pack),name+' 不得误开别组');
+    check.equal(g.ks.sup,sup);
   }
   // 玩家三职责的手动和基础自动。指挥首包、拉另一侧首包再转身，队友需能绕崖。
   const saved=CH;

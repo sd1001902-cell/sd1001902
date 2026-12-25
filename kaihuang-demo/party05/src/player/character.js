@@ -134,7 +134,8 @@ function khEquipSlot(ch,it){
  return itemScore(ITEM[a],ch)<=itemScore(ITEM[b],ch)?s:alt
 }
 const khProtectedPiece=(ch,it)=>!!it&&(it.q===4||it.setTier||it.khRare||it.effect||it.legend||typeof khFitProtected==='function'&&khFitProtected(ch,it.id));
-const isUp=(ch,id)=>{
+// 收进换装方案只保护实物不被卖掉。换上新装备时原件退回背包，方案仍可还原。
+const khSingleUp=(ch,id)=>{
  const it=ITEM[id];if(!mayEquip(ch,it))return false;
  const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]],same=it.khOrange&&khOrangeWorn(ch,it.khOrange.common);
  // 已经穿着同类橙装：只有身上那件对不上主修、这件对得上，才算提升
@@ -142,10 +143,11 @@ const isUp=(ch,id)=>{
  if(old?.id===id||!khCanSlot(ch,it,slot))return false;
  if(!old)return true;
  if(old.setTier&&khSetLoss(ch,it))return false;
- if(old.q===4||old.khRare||old.effect&&!khSealed(old)||typeof khFitProtected==='function'&&khFitProtected(ch,old.id))return false;
+ if(old.q===4||old.khRare||old.effect&&!khSealed(old))return false;
  if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
  return itemScore(it,ch)>itemScore(old,ch)+.001
 };
+const isUp=(ch,id)=>khSingleUp(ch,id)||khSetUp(ch,id);
 const isJunk=(ch,id)=>{
  const it=ITEM[id];if(!it||it.q>=3||khProtectedPiece(ch,it))return false;
  if(!mayEquip(ch,it))return !canUse(ch.cls,it);
@@ -182,10 +184,17 @@ function khUnequip(ch,slot){
 function equipBest(ch){
  if(khGearLocked(ch))return 0;
  let count=0;
+ // 整套先试换，六个部位全部可用才落回原角色。未凑齐时仍按单件规则防止拆套。
+ const set=khFullSetUpgrade(ch,3)||khFullSetUpgrade(ch,2);
+ if(set){
+  const next={...ch,eq:{...ch.eq},bag:ch.bag.slice()};
+  for(const id of set)if(!equip(next,next.bag.indexOf(id)))return 0;
+  ch.eq=next.eq;ch.bag=next.bag;count=set.length;
+ }
  for(let pass=0;pass<SLOTS.length;pass++){
   let best=-1,score=-1;
   for(let j=0;j<ch.bag.length;j++){
-   const id=ch.bag[j];if(!isUp(ch,id))continue;
+   const id=ch.bag[j];if(!khSingleUp(ch,id))continue;
    const s=itemScore(ITEM[id],ch);if(s>score){score=s;best=j}
   }
   if(best<0||!equip(ch,best))break;
@@ -449,7 +458,12 @@ function khQuestXp(ch, q) {
 function qTurnIn(ch, id) {
   const Q = QBY[id]; if (qState(ch, Q) !== 'ready') return null; const xp = khQuestXp(ch, Q); delete ch.q[id]; ch.qd[id] = 1; const r = Q.rew, it = qRewardItem(ch, Q), out = { xp: 0, up: 0, gold: r.gold || 0, item: it, pot: r.pot || 0, worn: 0 };
   ch.gold += out.gold; if (r.pot) ch.pot = Math.min(POT_MAX, ch.pot + r.pot);
-  if (it) { const got=addItem2(ch,it,{source:'任务 · '+Q.n});if(got==='bag'&&isUp(ch,it)&&equip(ch,ch.bag.lastIndexOf(it)))out.worn=1;else if(got==='sold')out.sold=ITEM[it].price }      // 任务给的装备比身上好就直接换上
+  if(it){
+    const got=addItem2(ch,it,{source:'任务 · '+Q.n});
+    // 交任务没有主动点换装，沿用原来的方案保护，也不单穿需要成套替换的部件。
+    if(got==='bag'&&khSingleUp(ch,it)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,it)])&&equip(ch,ch.bag.lastIndexOf(it)))out.worn=1;
+    else if(got==='sold')out.sold=ITEM[it].price;
+  }
   const g = gainXp(ch, xp); out.xp = g.v; out.up = g.up; return out;
 }
 function qBump(ch, id, n) { const s = ch.q[id], Q = QBY[id]; if (!s || s.n >= qNeed(Q)) return null; s.n = Math.min(qNeed(Q), s.n + (n || 1)); return { Q, n: s.n, need: qNeed(Q), done: s.n >= qNeed(Q) } }

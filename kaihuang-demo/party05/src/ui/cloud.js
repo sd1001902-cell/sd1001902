@@ -46,7 +46,7 @@ function kcCover(id,content){
 function kcPrompt(){
   if(!KC.prompt||document.hidden||G||KH_AUTO_BUSY||khWorking||KC.review||KC.checking||KC.leaving||
      document.getElementById?.('kh-cloud-conflict'))return;
-  const el=kcCover('kh-cloud-conflict','<b>另一台设备有新进度</b><p>同步已暂停。可以先比较两边，再选一份继续玩。</p><button class="btn">去选一份</button> <button class="btn">先接着玩</button>');
+  const el=kcCover('kh-cloud-conflict','<b>云存档需要核对</b><p>同步已暂停。云端可能保留了旧进度，请核对角色和装备后再选。</p><button class="btn">比较进度</button> <button class="btn">先接着玩</button>');
   if(!el)return;
   KC.prompt=false;
   const [compare,stay]=el.querySelectorAll('button');
@@ -101,28 +101,33 @@ async function kcPreview(code,idx=0){
   const keys=await kcKeys(code),list=await kcList(keys);
   if(!list.heads.length)throw Error('未找到这份云档，请核对云存档码及原设备同步状态');
   const same=KC.meta?.code===code;
-  if(same)list.heads.sort((a,b)=>Number(a.id===KC.meta.base)-Number(b.id===KC.meta.base));
+  // 保持云端写入序号倒序。上次同步的快照也可能是最新一份。
   const i=idx%list.heads.length,row=list.heads[i],save=await kcRead(keys,row);
   kcValid();
   if(SCREEN!=='transfer')return;
   const multi=list.heads.length>1;
   const base=same&&KC.meta?.mark,raw=kcCurrent();
   const here=base&&kcChanged(await kcStateOf(SAVE),KC.meta),there=base&&kcChanged(await kcStateOf(save),KC.meta);
-  const recommend=base&&!!here!==!!there;
+  const previous=same&&row.id<KC.meta.base,confirmed=same&&row.id===KC.meta.base;
+  const recommend=base&&kcContinues(list,KC.meta.base)&&!!here!==!!there;
   KC.review={code,keys,list,row,save,i,same,raw};
   $('#kcInput').value='';$('#kcCode').value='';$('#kcSecret').hidden=true;
   $('#kcGrid').hidden=true;$('#kcReview').hidden=false;
-  $('#kcHere').textContent=kcProfile(SAVE,KC.meta?.at,base,here);
+  $('#kcHere').textContent=kcProfile(SAVE,SAVE.t||KC.meta?.at,base,here);
   $('#kcThere').textContent=kcProfile(save,row.stamp,base,there);
   $('#kcHereTitle').textContent='本机进度'+(recommend&&here?' · 推荐':'');
-  $('#kcWhich').textContent='另一台设备'+(multi?' '+(i+1)+' / '+list.heads.length:'')+(recommend&&there?' · 推荐':'');
+  $('#kcWhich').textContent='云端进度'+(multi?' '+(i+1)+' / '+list.heads.length:'')+
+    (previous?' · 较早上传':confirmed?' · 上次同步':recommend&&there?' · 推荐':'');
   $('#kcLocal').classList.toggle('kh-relic',!!(recommend&&here));
-  $('#kcUse').classList.toggle('kh-relic',!same||!!(recommend&&there));
-  $('#kcWarning').textContent=(SAVE.chars.length?'使用云端会替换本机全部角色，先自动保留本机备份。':'')+
-    (multi?'存在并行进度，所选版本将同步到两端。':same?'选择后两端沿用同一份进度。':'确认后自动同步，原云档不会被覆盖。');
+  $('#kcUse').classList.toggle('kh-relic',!same&&!multi&&!SAVE.chars.length||!!(recommend&&there));
+  $('#kcWarning').textContent=(previous?'这份云档早于本机上次同步，恢复后可能丢失后续进度。':
+    multi?'云端有多份进度，请逐份核对。选择后各设备沿用所选进度。':
+    same&&!confirmed&&!kcContinues(list,KC.meta.base)?'无法确认哪份进度更新，请仔细核对。':'')+
+    (SAVE.chars.length?'使用云端会替换本机全部角色，先自动保留本机备份。':'')+
+    (!same&&!multi?'确认后自动同步，原云档不会被覆盖。':'');
   $('#kcNext').hidden=!multi;
   $('#kcLocal').hidden=!same||!SAVE.chars.length;
-  $('#kcUse').textContent=same?'使用云端':SAVE.chars.length?'替换并绑定':'确认绑定';
+  $('#kcUse').textContent=previous?'恢复较早云档':same?'使用云端':SAVE.chars.length?'替换并绑定':'确认绑定';
   khVaultNotice('');$('.kh-vault').scrollTop=0;
 }
 async function kcChoose(local){

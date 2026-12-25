@@ -353,14 +353,22 @@ function ksStarMarch(g,u){
   if(!e)return true;
   s.pull=e.id;
   const t=g.tank?.alive?g.tank:g.player;
-  const dx=e.x-t.x, dy=e.y-t.y, len=len2(dx,dy)||1;
+  // 桥上和落在上一厅的成员先各自对准桥口，进厅后再整队。隔着桥斜追坦克会撞在门边。
+  if(g.stageI>0&&u.y>f.regions[g.stageI].hh-u.r){
+    khFiveNav(g,u,0,500,8);
+    return true;
+  }
   if(u===t){
-    // 坦克还落在桥上（y>600）时自己走进来，别等人：队友的站位最远只到 600，两边会互相等住。
-    if(t.y<=600&&g.party.some(p=>p.alive&&dist(t,p)>235))return true;
+    if(g.party.some(p=>p.alive&&dist(t,p)>235))return true;
     ksStarNav(g,u,e.x,e.y,38);
   }else{
+    const dx=e.x-t.x,dy=e.y-t.y,len=len2(dx,dy)||1;
     const j=g.party.indexOf(u),trailing=70+(j%2)*37;
-    ksStarNav(g,u,t.x-dx/len*trailing+(j<2?-34:34),Math.max(-570,Math.min(600,t.y-dy/len*trailing)),14,1);
+    const p={x:t.x-dx/len*trailing+(j<2?-34:34),y:clamp(t.y-dy/len*trailing,-570,600)};
+    // 跟随点落进裂隙时，最近的边可能在对岸，队员已就位却离坦克超过 235 码。
+    // 站位被挡就沿可行路线向坦克集合，保留原有碰撞和整队开怪距离。
+    const goal=ksStarBlocked(ksStarBlocks(g),t,p,0)?t:p;
+    ksStarNav(g,u,goal.x,goal.y,14,1);
   }
   return true;
 }

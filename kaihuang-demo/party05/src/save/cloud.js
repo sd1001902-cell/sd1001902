@@ -127,9 +127,25 @@ function kcChanged(state,base){
   return !base.stable||state.stable!==base.stable;
 }
 function kcParents(list){
-  const ids=[...new Set([...list.ids,...list.rows.flatMap(r=>r.parents)])];
-  // 超过上限时先保留本次实际看到的末端，不能让最近的一条变成并行分支。
-  return ids.length<=400?ids:ids.sort((a,b)=>b-a).slice(0,400);
+  // 列表可能同时保留很早的快照和最新几笔。若按序号截断，早期快照会重新变成并行分支。
+  // 先保留本次确认的全部分支，再保留可见快照，剩余位置供短历史跨设备追溯。
+  const limit=400,ids=new Set(list.heads.map(r=>r.id));
+  if(ids.size>limit)throw Error('并行云档过多，已保留本机进度，请先导出备份');
+  // 超长列表优先留住最早的快照，近期连续历史仍可沿着各自的直接父版本回溯。
+  for(let i=list.ids.length-1;i>=0&&ids.size<limit;i--)ids.add(list.ids[i]);
+  if(ids.size<limit){
+    const prior=new Set();
+    for(const r of list.rows)for(const id of r.parents)if(!ids.has(id))prior.add(id);
+    for(const id of [...prior].sort((a,b)=>b-a)){
+      ids.add(id);
+      if(ids.size===limit)break;
+    }
+  }
+  return [...ids].sort((a,b)=>b-a);
+}
+function kcContinues(list,base){
+  // 列表中的父编号严格递减。只有一个末端时，所有可见记录都属于它的历史。
+  return !!base&&list.heads.length===1&&list.heads[0].id>base&&list.rows.some(r=>r.parents.includes(base));
 }
 function kcCurrent(){return khDiskFailed?khSerialize(SAVE):khDiskRaw}
 function kcAlert(msg='两边进度不同，已暂停同步'){
@@ -231,12 +247,12 @@ async function kcSyncRound(keep,automatic=false){
   }
   const {base,sig:prior}=KC.meta;
   const head=list.heads[0];
-  if(list.heads.length>1)return kcAlert('发现同时写入，请选择要继续的进度');
+  if(list.heads.length>1)return kcAlert('云端有多份进度，请核对后选择');
   if(!head&&base)return kcAlert('未找到原云档，已暂停上传');
   const rescue=!khDiskFailed&&KC.meta.stale===state.sig&&prior!==state.sig;
   const changed=!rescue&&kcChanged(state,KC.meta);
   if(head&&(head.id!==base||rescue)){
-    if(head.id!==base&&(!base||head.id<base||!list.rows.some(r=>r.parents.includes(base))))
+    if(head.id!==base&&!kcContinues(list,base))
       return kcAlert('无法确认云端延续了本机进度，请查看后选择');
     if(!kcCanPull())return;
     const incoming=await kcRead(keys,head),remote=await kcStateOf(incoming);
