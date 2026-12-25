@@ -72,7 +72,7 @@ function campWorld(o){
     const g=startRaid(dg,boss,seed,{heroic:h}),b=toBoss(g,boss);pull(g,b);
     for(let i=0;i<60&&!b.combat;i++){tickG(g);crewEvents(g);g.ev.length=0}
     // 第一次面对这个首领时的真实家底，留给 replay.js 反复试数值
-    if(AC.snap&&k===1){const gear={},mem={};for(const m of mates){const p=khBotProfile(CH,m.id,m.n,m.c,m.r,LV_CAP);if(p?.key&&CH.khCrewGear?.[p.key]){const {eq,lv,path}=CH.khCrewGear[p.key];gear[p.key]={eq,lv,path}}if(CH.crewMem?.[m.n]?.master)mem[m.n]=CH.crewMem[m.n].master}
+    if(AC.snap&&k===1){const gear={},mem={};for(const m of mates){const p=khBotProfile(CH,m.id,m.n,m.c,m.r,LV_CAP);if(p?.kit){const {eq,lv,path}=p.kit;gear[khCrewKey(m.n,m.c,m.r)]={eq,lv:lv||LV_CAP,path}}if(CH.crewMem?.[m.n]?.master)mem[m.n]=CH.crewMem[m.n].master}
       out(JSON.stringify({x:'s',w:o.w,wk:week,cls:o.cls,ti:o.ti,dg,h:h?1:0,b:boss,eq:CH.eq,orT:CH.khOrT,team:CH.meetStone['10_0'].map(m=>m&&{n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,src:m.src,raidTier:m.raidTier}),gear,mem}))}
     const bots=g.party.filter(u=>u!==g.player),cil=avg(bots.map(u=>u.il||u.gear?.il||0)),xp=avg(bots.map(u=>khCrewLevel(u.khCrewXP?.[raidCrewId(boss)]))),d0=g.party.reduce((s,u)=>s+u.dmg,0);
     const r=battle(g,b,{});crewRaidFinish(g,r.win,boss);
