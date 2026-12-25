@@ -60,7 +60,7 @@ function drawMechTop(c, G, t) {
 }
 
 /* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标脚下的破甲、圣印。
-   野外和副本里这些数都在血条上方那一排（ui/core-states.js），脚下不再写一遍；竞技场、战场没有那一排，照旧写在脚下 —— */
+   野外和副本用技能键、目标栏和核心格显示，竞技场、战场照旧写在脚下 —— */
 function drawSys(c, G, t) {
   const P = G.player, Z = VIEW.z, feet = !stOn(G); if (!P.alive) return; const [X, Y] = W2S(P.x, P.y);
   if (feet && P.cls === 'rogue') {
@@ -71,7 +71,7 @@ function drawSys(c, G, t) {
   }
   if (feet && P.stk) txt(c, stkName(P.stk.id) + ' ' + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
   for (const [id, s] of [['berserk', '狂暴'], ['flurry', '疾风'], ['shcrit', '影袭'], ['reflect', '盾反'], ['immune', '圣盾']]) if (hasBuff(P, id)) { txt(c, s, X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break }
-  if (P.hot || (G.khProc && khReady(G,'m_pyro'))) txt(c, '炎爆 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
+  if ((P.hot || (G.khProc && khReady(G,'m_pyro'))) && !stKeyShown(G,'m_pyro')) txt(c, '炎爆 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
   const tg = feet && G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder', P.id), sl = hasBuff(tg, 'seal', P.id), b = sd ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
 }
 

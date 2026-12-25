@@ -387,8 +387,8 @@ function drawHud(c, G) {
     if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
     const live=khKeyLive(G,P,shown,G.khProc&&khReady(G,id),swap||back);
     if(activeProc){
-      if(live)khProcHalo(c,b,activeProc,t);else khKeyWait(c,b.x,b.y,b.r,activeProc.color);
-      if(activeProc.stacks>1)txt(c,'×'+activeProc.stacks,x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
+      if(live)khProcHalo(c,b,activeProc,t);else khKeyWait(c,b.x,b.y,b.r,activeProc.color,activeProc.left/activeProc.dur);
+      if(activeProc.stacks>1||id==='m_ice')txt(c,'×'+(activeProc.stacks||1),x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
     }
     if(!dead&&!live&&!activeProc&&(orKeys.hot.has(id)||orKeys.hot.has(shown)))khKeyWait(c,b.x,b.y,b.r,orKeys.hues[id]??orKeys.hues[shown]);
     if(!dead&&live&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown],orKeys.hues[id]??orKeys.hues[shown]);
@@ -636,6 +636,12 @@ const ST_BUFF = {
 const stV = (v, b, u, G) => typeof v === 'function' ? v(b, u, G) : v;
 /* 叠层的状态（u.stk，一个人同时只有一种） */
 const ST_STK = { fury: ['fury', 'flame'], charge: ['charge', 'quick'], glow: ['t_glow', 'dawn'], spring: ['t_spring', 'hot'], bond: ['t_bond', 'paw'] };
+// 只在实际装上且已解锁的键能接管提示时收起副本和野外的重复提示。
+function stKeyShown(g,id){
+  const i=g.bar?.indexOf(id);
+  return i>=0&&i<SK_SLOTS&&g.player.sk?.[i]===id&&!khPvpG(g)
+}
+const stMineStack=e=>e.own&&(e.k.startsWith('sunder:')||e.k.startsWith('seal:'));
 /* —— 收集：一个人身上现在的状态。mode 'tg'（顶上的目标）或 'me'（主角） —— */
 function stCollect(G, u, mode) {
   const P = G.player, L = [], add = e => { if (e.t > 0) e.T = Math.max(e.T || 0, e.t); L.push(e) };
@@ -657,6 +663,8 @@ const ST_STUNT = new WeakMap();
 /* @include ui/orange-states.js */
 /* @include ui/core-states.js */
 function stCollectMe(G, u, add) {
+  if(u.cls==='rogue'&&u.cp>0&&u.lv>=SK.r_exec.lv&&!stKeyShown(G,'r_exec'))
+    add({k:'combo',n:'连击点',ic:'exec',good:true,st:u.cp,stk:1,d:'处决会花光连击点，花得越多伤害越高。'});
   if(u.cls==='warrior'&&khWarSudden(G,u))add({k:'khSudden',n:'猝死',ic:'warexec',good:true,t:u.khSuddenUntil-G.t,T:8,
     d:'手动按下斩杀，无视目标血量，按 50 怒气结算且不消耗怒气。'});
   // 核心增益：两件橙装、套装、主修自己攒的层数。画在血条上方那一条（ui/core-states.js），不进小圆圈
@@ -753,7 +761,7 @@ function stIcon(c, e, x, y, sz, mode) {
   drawSkillTile(c, e.ic || 'gem', x, y, sz / 27, '#e8d8ac');
   const base = e.good ? 'rgba(170,130,50,.95)' : mode === 'me' ? 'rgba(150,40,28,.95)' : 'rgba(10,8,6,.95)', hi = e.good ? '#ffd766' : mode === 'me' ? '#ff6a50' : '#f4ead4';
   c.beginPath(); c.arc(x, y, R, 0, TAU); c.lineWidth = 2; c.strokeStyle = base; c.stroke();
-  if (e.t > 0 && e.T > 0) { const f = Math.max(0, Math.min(1, e.t / e.T)), blink = e.T >= 4 && e.t < 3 && Math.sin(NOW * 14) < 0; if (!blink) { c.beginPath(); c.arc(x, y, R, -PI / 2, -PI / 2 + TAU * f); c.lineWidth = 2; c.strokeStyle = hi; c.stroke() } }
+  if (!e.quiet && e.t > 0 && e.T > 0) { const f = Math.max(0, Math.min(1, e.t / e.T)), blink = e.T >= 4 && e.t < 3 && Math.sin(NOW * 14) < 0; if (!blink) { c.beginPath(); c.arc(x, y, R, -PI / 2, -PI / 2 + TAU * f); c.lineWidth = 2; c.strokeStyle = hi; c.stroke() } }
   else { c.beginPath(); c.arc(x, y, R, 0, TAU); c.lineWidth = 1.2; c.strokeStyle = hi; c.globalAlpha *= .75; c.stroke(); c.globalAlpha = dim ? .5 : 1 }
   const s = e.badge || (e.st > 1 || (e.st > 0 && e.stk) ? String(e.st) : '');
   if (s) txt(c, s, x + sz / 2 + 2, y + sz / 2 + 2, '700 ' + (sz >= 17 ? 10.5 : 9.5) + 'px ' + FONTN, e.good ? '#ffe9a8' : '#fff', 'right', 2.6);
@@ -764,16 +772,23 @@ function stIcon(c, e, x, y, sz, mode) {
 function stRow(c, G, u, L, x, yc, w, mode) {
   const sz = ST_SZ[mode], slot = sz + ST_GAP, longs = L.filter(e => e.long), goods = L.filter(e => e.good && !e.long), bads = L.filter(e => !e.good);
   if (!L.length) return 0;
-  if (mode === 'tg') bads.sort((a, b) => (b.own ? 1 : 0) - (a.own ? 1 : 0));
+  if (mode === 'tg') {
+    const priority=e=>stMineStack(e)?2:e.own?1:0;
+    bads.sort((a,b)=>priority(b)-priority(a))
+  }
   else {
+    const priority=e=>e.mark?2:e.disp?1:0;
+    bads.sort((a,b)=>priority(b)-priority(a));
     // 按实际可见格数居中。长期增益合占一格，溢出折成 +n 后不留半格空隙。
     const slots=Math.min(goods.length+bads.length+(longs.length?1:0),Math.floor((w+ST_GAP)/slot));
     const width=slots*slot-ST_GAP;
     x+=(w-width)/2;w=width;
   }
   const cap = Math.max(2, Math.floor((w + ST_GAP) / slot)) - (longs.length ? 1 : 0), half = Math.ceil(cap / 2);
-  let nb = Math.min(bads.length, Math.max(half, cap - goods.length)), ng = Math.min(goods.length, cap - nb);
-  const hit = (e, hx, list) => HUD.stHit.push({ x: hx, y: yc, r: sz / 2 + 3, e, u: u.id, mode, list });
+  // 点名和可驱散效果排在折叠格之前，优先占用普通增益的位置。
+  const urgent=mode==='me'?bads.filter(e=>e.mark||e.disp).length:0;
+  const nb=Math.min(bads.length,Math.max(half,cap-goods.length,Math.min(cap-(goods.length?1:0),urgent+1))),ng=Math.min(goods.length,cap-nb);
+  const hit = (e, hx, list) => HUD.stHit.push({ x: hx, y: yc, r: sz / 2 + 3, e, u: e.focus??u.id, mode:e.focus!=null?'tg':mode, list });
   let lx = x + sz / 2;
   if (longs.length) {      // 全队长期增益：小一号，右下角写个数
     const e = longs[0], s2 = sz * .78; c.globalAlpha = .9; drawSkillTile(c, e.ic, lx, yc, s2 / 27, '#e8d8ac'); c.beginPath(); c.arc(lx, yc, s2 / 2 + .5, 0, TAU); c.lineWidth = 1.4; c.strokeStyle = 'rgba(216,180,100,.8)'; c.stroke(); c.globalAlpha = 1;
@@ -790,11 +805,32 @@ function stRowTarget(c, G, u, x, y, w) {
   stBegin(); if (!stOn(G) || !u || !u.alive) return 0;
   const h = stRow(c, G, u, stCollect(G, u, 'tg'), x, y + 3 + ST_SZ.tg / 2, w, 'tg'); HUD.stH = Math.max(HUD.stH || 0, h); return h;
 }
+// 完整状态仍供详情和战斗查询，绘制时只留一份。猝死的免费计时只在可按时才画在斩杀键上。
+function stOnDial(g,p,e,used){
+  if(e.k.startsWith('burst:'))return true;
+  if(e.k.startsWith('khProc:'))return stKeyShown(g,e.k.slice(7));
+  if(e.k==='hotstreak')return stKeyShown(g,'m_pyro');
+  if(e.k==='khSudden'){
+    for(const cell of used)if(cell.k==='khOr:warrior1'&&cell.label==='猝死')return true;
+    return stKeyShown(g,'w_rend')&&khWarExecute(g,p,g.byId[p.target])&&khKeyLive(g,p,'w_rend');
+  }
+  return false
+}
 /* 主角状态以血条为中线。核心增益固定贴着血条，日常的小圆圈单独居中排在它上面，圆圈增减不会推走核心。 */
 function stRowMe(c, G, P, x, y, w) {
   stBegin(); if (!stOn(G) || !P || !P.alive) return 0;
   const list=stCollect(G,P,'me'),{up,used}=khCoreStates(c,P,list,x+w/2,y,w);
-  return up+stRow(c,G,P,list.filter(e=>!used.has(e)),x,y-3-ST_SZ.me/2-up,w,'me');
+  const icons=list.filter(e=>!used.has(e)&&!stOnDial(G,P,e,used));
+  // 首领血条固定在顶部时，转火小怪可能看不到自己的破甲、圣印。只补当前目标缺的那一个，点击仍查看该目标。
+  const foe=G.byId[P.target],id=P.cls==='warrior'?'sunder':P.cls==='paladin'?'seal':null;
+  if(id&&foe?.alive&&foe.team!==P.team&&hasBuff(foe,id,P.id)?.t>0){
+    const k=id+':'+P.id;
+    if(!HUD.stHit.some(h=>h.mode==='tg'&&h.u===foe.id&&h.e.k===k)){
+      const e=stCollect(G,foe,'tg').find(e=>e.k===k);
+      if(e)icons.unshift({...e,good:true,focus:foe.id})
+    }
+  }
+  return up+stRow(c,G,P,icons,x,y-3-ST_SZ.me/2-up,w,'me');
 }
 // 只让亮面覆盖实际血量与资源，末端空槽保持暗色。
 function hudMeterFill(c,x,y,w,h,f,color){

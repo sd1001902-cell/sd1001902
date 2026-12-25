@@ -7,13 +7,18 @@ function khOrHud(g,p,common){
   const state=s?.key===key&&s.tier===tier?s:khOrFresh(key,tier);
   return KH_ORX[key].hud(g,p,key==='priest2'&&!state.lit?{...state}:state)||null
 }
+// 这七格平时只报技能冷却。技能键已经在计时，详情保留原值，格内只留名字和独立的蓄力。
+const KH_OR_IDLE_NAME={mageC:'瞬步',warrior0:'铁壁',paladin0:'圣盾',rogue0:'影步',rogue2:'疾风',hunter0:'贯日',hunter2:'游击'};
 // 玩家状态行里的一条。核心和通用各一条，没话说的那件不画
 function khOrStatus(g,p,common=false){
   const h=khOrHud(g,p,common);if(!h)return;
   const key=common?p.flags.khOrCom+'C':p.flags.khOrange,it=ITEM[khOrKeyId(key)];
   if(!it?.khOrange)return;
   const tip=h.tip?String(h.tip):'';
-  return {k:'khOr:'+key,n:it.n,good:true,ic:'gem',core:!common,label:String(h.label??''),value:String(h.value??''),
+  // 疾风生效时名字不变，但五段计的是剩余增伤时间。飞刃期间用刻印的位置显示额外连击点。
+  const quiet=KH_OR_IDLE_NAME[key]===h.label&&(h.value==='就绪'||/^\d+秒$/.test(h.value))&&!(key==='rogue2'&&h.steps>1);
+  const reserve=key==='rogueC'&&h.label==='飞刃'?{n:khComboSpare(g,p),max:khComboRoom(g,p)}:null;
+  return {k:'khOr:'+key,n:it.n,good:true,ic:'gem',core:!common,quiet,reserve,label:String(h.label??''),value:String(h.value??''),
     fraction:Math.max(0,Math.min(1,+h.fraction||0)),steps:Math.max(1,Math.min(16,Math.round(+h.steps||1))),
     t:h.t>0?+h.t:0,tip,swap:!!h.hot?.some(id=>h.swap?.[id]?.n),hue:h.hue||'#e3b470',
     d:tip+KH_ORANGE_UP[it.id].slice(0,common?p.flags.khOrComT||1:p.flags.khOrT||1).map((r,i)=>(i?r.n+'：':'')+r.d).join('')}
@@ -51,8 +56,8 @@ function khCueKeys(g,p,hot,hues){
 // 亮着的键这一刻按不按得动。变招和无视冷却的强化照旧算能按
 const khKeyLive=(g,p,id,proc,swap)=>p.alive&&(swap||(proc?.bypass||!(p.cds[id]>0))&&p.res>=khSkillCost(g,p,id));
 // 亮了却还按不动：只留一圈细线，不转不闪
-function khKeyWait(c,x,y,r,hue){
-  c.save();c.beginPath();c.arc(x,y,r+2.4,0,TAU);c.globalAlpha=.55;c.strokeStyle=hue;c.lineWidth=1.3;c.stroke();c.restore()
+function khKeyWait(c,x,y,r,hue,frac=1){
+  c.save();c.beginPath();c.arc(x,y,r+2.4,-PI/2,-PI/2+TAU*Math.max(0,Math.min(1,frac)));c.globalAlpha=.55;c.strokeStyle=hue;c.lineWidth=1.3;c.stroke();c.restore()
 }
 const khOrHot=(g,p)=>khOrKeys(g,p).hot;
 // 读条上的名字。橙装变招把名字写在 u.cast.sk 上，和技能原名、天赋换过的名字都不同才算变招
@@ -112,21 +117,29 @@ function khOrStrip(c,p,bars,cx,y,w){
 }
 // 一格：刻印、名字、数字，底下一排进度。放不下时先收刻印，再收名字，数字一定留着。橙装的刻印是菱形，套装是六角
 function khOrGauge(c,p,e,x,y,w){
-  const ready=e.value==='就绪',tone=e.swap?'#ffda7e':e.hue,mid=x+w/2,base=y-1.5,pad=w<74?2:5;
+  const ready=e.value==='就绪',tone=e.swap?'#ffda7e':e.hue,mid=x+w/2,pad=w<74?2:5;
+  const track=(!e.quiet||e.steps>1)&&e.k!=='khOr:paladin0',base=track?y-1.5:y;
   c.save();
   if(e.swap||e.hot){
     rr(c,x,y-9,w,18,3);c.fillStyle=e.swap?'rgba(174,91,15,.44)':'rgba(255,240,200,.13)';c.fill();
     c.strokeStyle=tone;c.lineWidth=1.2;c.stroke()
   }
-  const vf='700 11.5px '+FONT,lf='600 11px '+FONT,value=ready?'':e.value;
+  const vf='700 11.5px '+FONT,lf='600 11px '+FONT,value=ready||e.quiet?'':e.value;
   c.font=vf;const vw=value?Math.min(c.measureText(value).width,w-2*pad):0;
   c.font=lf;const own=c.measureText(e.label).width,room=()=>w-2*pad-lead-gap-vw;
-  let lead=ready||w>=74?13:0,gap=vw?w<74?3:7:0,label=e.label;
+  let lead=e.quiet?0:ready||w>=74?13:0,gap=vw?w<74?3:7:0,label=e.label;
+  if(e.reserve)lead=9;
   if(room()<own&&gap)gap=3;
-  if(room()<own)lead=0;
-  if(vw&&room()<own*.75){label='';gap=0;if(room()>=13)lead=13}
+  if(!e.reserve&&room()<own)lead=0;
+  if(!e.reserve&&vw&&room()<own*.75){label='';gap=0;if(room()>=13)lead=13}
   const lw=label?Math.min(own,Math.max(1,room())):0,left=mid-(lead+lw+gap+vw)/2;
-  if(lead){
+  if(e.reserve){
+    const {n,max}=e.reserve;
+    for(let i=0;i<max;i++){
+      c.beginPath();c.arc(left+2.5,base+(i-(max-1)/2)*6,2.1,0,TAU);
+      c.fillStyle=i<n?'#ff9cc8':'#372833';c.fill();c.strokeStyle=e.hue;c.lineWidth=.8;c.stroke()
+    }
+  }else if(lead){
     const a=left+4;
     c.beginPath();
     if(e.suit)for(let i=0;i<6;i++)c.lineTo(a+4.1*Math.sin(i*PI/3),base-4.1*Math.cos(i*PI/3));
@@ -134,14 +147,14 @@ function khOrGauge(c,p,e,x,y,w){
     c.closePath();
     c.fillStyle=e.core||e.k==='khSu6'?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
   }
-  c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=tone;
+  c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=e.quiet?'#b7bccb':tone;
   if(label)c.fillText(label,left+lead,base+3.8,lw);
   if(value){
     c.font=vf;c.fillStyle='#fff8e7';
     c.fillText(value,left+lead+lw+gap,base+4,vw||1)
   }
   const side=w<74?3:6,span=(w-2*side)/e.steps,bar=span-Math.min(1.5,span*.22);
-  for(let i=0;i<e.steps;i++){
+  for(let i=0;track&&i<e.steps;i++){
     const f=Math.min(1,Math.max(0,e.steps*e.fraction-i)),a=x+side+i*span;
     c.fillStyle='#434958';c.fillRect(a,y+5.2,bar,2.4);
     if(f){c.fillStyle=tone;c.fillRect(a,y+5.2,bar*f,2.4)}

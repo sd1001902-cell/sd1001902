@@ -30,9 +30,9 @@ function checkCore(){
   const row=p=>{NOW+=.05;const v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);return HUD.stHit.filter(h=>h.half)};
   const circles=()=>HUD.stHit.filter(h=>!h.half).flatMap(h=>h.list||[h.e]);
   const spot=a=>a.map(h=>h.e.k+'@'+h.x.toFixed(2)+','+h.y.toFixed(2)+','+h.half.toFixed(2)).join(' ');
-  // 主修自己攒什么。没写的三系没有要数的层数，不占地方
-  const MAIN={warrior1:'破甲',warrior2:'血怒',paladin0:'壁垒',paladin1:'光蕴',paladin2:'圣印',hunter1:'狰啸',rogue0:'连击点',rogue1:'连击点',rogue2:'连击点',
-    priest0:'春意',priest1:'神圣屏障',priest2:'共鸣',mage0:'薪火',mage1:'玄霜',mage2:'充能'};
+  // 只为技能键和目标栏以外独立的主修层数保留一行
+  const MAIN={warrior2:'血怒',paladin0:'壁垒',paladin1:'光蕴',hunter1:'狰啸',
+    priest0:'春意',priest1:'神圣屏障',priest2:'共鸣',mage0:'薪火',mage2:'充能'};
   const mobs=mobAI;mobAI=()=>{};
   const out={};
   size(870,400,54);
@@ -136,11 +136,93 @@ function checkCore(){
   assert.equal(khMainStatus(G,hunter).label,'狰啸');G.auto=true;assert.equal(khMainStatus(G,hunter),null);
   // 小号：还没点出主修，按学会的那一样给；什么都没学就不占地方
   const low=(cls,flags)=>khMainStatus({...G,auto:false,khPathState:null},{...hunter,cls,stk:null,flags})?.label;
-  assert.equal(low('warrior',{fury:1}),'血怒');assert.equal(low('warrior',{sunder:1}),'破甲');assert.equal(low('warrior',{}),undefined);
-  assert.equal(low('mage',{charge:1}),'充能');assert.equal(low('paladin',{seal:1}),'圣印');assert.equal(low('priest',{}),undefined);
+  assert.equal(low('warrior',{fury:1}),'血怒');assert.equal(low('warrior',{sunder:1}),undefined);assert.equal(low('warrior',{}),undefined);
+  assert.equal(low('mage',{charge:1}),'充能');assert.equal(low('paladin',{seal:1}),undefined);assert.equal(low('priest',{}),undefined);
   // 换一系以后主修只认自己的，别的树里顺手点出来的血怒、充能留在小圆圈里
   assert.equal(low('warrior',{khBranch:1,fury:1}),undefined);assert.equal(low('mage',{khBranch:2,charge:1}),undefined);
-  out.sum=Object.keys(MAIN).length+' 个主修有层数，'+fours+' 套四件';
+  /* ---------- 消除重复以后，检查技能盘、目标和小屏的实际绘制与点击 ---------- */
+  const make=(cls,ti,gear=true)=>{
+    const a=stage(cls,ti,gear?Array(6).fill(3):[],gear);
+    size(870,400,54);HUD.stF=-1;CV=temp;CX=ctx;afterStage();hudMeta();tickG(G);
+    return a
+  };
+  const onScreen=k=>HUD.stHit.some(h=>h.e.k===k);
+  const draw=()=>{
+    NOW+=.05;words.length=0;
+    const old=txt;txt=(c,s,...args)=>{words.push(String(s));old(c,s,...args)};
+    try{drawHud(ctx,G);drawSys(ctx,G,NOW)}finally{txt=old}
+  };
+  {
+    const {p}=make('mage',1);
+    assert.deepEqual(row(p).map(h=>h.e.label),['寒髓','瞬步','龙息']);
+    const v=HUD.vitals;
+    assert.equal(row(p)[0].y,v.y-2-3-ST_SZ.me/2,'去掉细条也不留空位');
+    const path=khPath(G,p);khArcIce(G,p,path,3);
+    path.s.iceUntil=G.t+5;
+    for(const n of [3,1]){
+      khReady(G,'m_ice').stacks=n;draw();
+      assert.ok(words.includes('×'+n),'技能键显示剩余 '+n+' 发');
+      assert.ok(!onScreen('khMain')&&!circles().some(e=>e.k==='khProc:m_ice'));
+      assert.ok(onScreen('path:ice'),'冰川爆裂另有独立时间');
+    }
+    const id=p.sk[SK_SLOTS];G.khBurst={id,owner:p.id,until:G.t+5};draw();
+    assert.ok(words.includes('生效中'));assert.ok(!circles().some(e=>e.k.startsWith('burst:')));
+    khClear(G,'m_ice');draw();assert.ok(!words.includes('×1'));
+    const plain=make('mage',1,false).p;assert.equal(row(plain).length,0,'没有装备不留一条空底板')
+  }
+  {
+    const {p}=make('mage',0);
+    khOffer(G,p,{id:'m_pyro',reset:true});assert.ok(khReady(G,'m_pyro'));p.hot=1;p.flags.hotstreak=1;
+    draw();assert.ok(!onScreen('khProc:m_pyro')&&!onScreen('hotstreak')&&!words.includes('炎爆 · 瞬发'));
+    G.mode='pvp';words.length=0;ctx.fillText=function(s){words.push(s);return real.apply(this,arguments)};
+    drawSys(ctx,G,NOW);ctx.fillText=real;assert.ok(words.includes('炎爆 · 瞬发'),'对战提示保留')
+  }
+  for(let ti=0;ti<3;ti++){
+    const {p}=make('rogue',ti),path=khPath(G,p),slot=G.bar.indexOf('r_exec');
+    p.cp=4;let count=0;const dial=khComboDial;
+    khComboDial=(...args)=>{count=args[4];dial(...args)};draw();khComboDial=dial;
+    assert.equal(count,4);assert.ok(!onScreen('khMain')&&!onScreen('combo'));
+    if(ti===1){
+      assert.ok(!onScreen('path:seep'));path.s.ticks=4;row(p);assert.ok(onScreen('path:seep'));
+      path.s.ticks=0;row(p);assert.ok(!onScreen('path:seep'))
+    }
+    G.bar[slot]=p.sk[slot]='';row(p);assert.equal(circles().find(e=>e.k==='combo')?.st,4);
+    p.cp=0;row(p);assert.ok(!onScreen('combo'))
+  }
+  for(const [cls,ti,id] of [['warrior',1,'sunder'],['paladin',2,'seal']]){
+    const {p,b}=make(cls,ti),other=G.units.find(u=>u.team===1&&u!==b),k=id+':'+p.id;
+    const paint=()=>{
+      NOW+=.05;stRowTarget(ctx,G,b,350,34,78);
+      const v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);
+      return HUD.stHit.filter(h=>h.e.k===k)
+    };
+    for(let i=0;i<7;i++)addBuff(b,id,9,{by:100+i,n:3});
+    addBuff(b,id,9,{by:p.id,n:2});addBuff(other,id,8,{by:p.id,n:1});
+    let hits=paint();assert.equal(hits.length,1);assert.equal(hits[0].e.st,2);assert.ok(!onScreen('khMain'));
+    p.target=other.id;hits=paint();assert.equal(hits.length,2);
+    const one=hits.find(h=>h.u===other.id);assert.equal(one.e.st,1);assert.ok(statusTap(one));
+    assert.equal(HUD.stTip.u,other.id);drawStatusTip(ctx,G);HUD.stTip=null;
+    other.alive=false;assert.equal(paint().length,1);
+    if(cls==='warrior'){
+      p.target=b.id;p.flags.t_warpath=1;p.khSuddenUntil=G.t+8;p.cds.w_rend=0;
+      draw();assert.ok(words.includes('免费 8'));assert.ok(!onScreen('khSudden'));
+      p.cds.w_rend=3;draw();assert.ok(!onScreen('khSudden')&&HUD.stHit.some(h=>h.e.label==='猝死'));
+      const plain=make('warrior',1,false).p;
+      plain.flags.t_warpath=1;plain.khSuddenUntil=G.t+8;plain.cds.w_rend=3;
+      draw();assert.ok(onScreen('khSudden'),'无橙装且技能冷却挡住免费计时时保留小图标');
+      plain.cds.w_rend=0;draw();assert.ok(!onScreen('khSudden')&&words.includes('免费 8'))
+    }
+  }
+  {
+    const {p}=make('mage',1);size(600,340,34);
+    G.pb.w_shout=500;G.marks=[{id:p.id,t:4,dur:6}];G.r3={gather:{id:p.id,t:3,dur:6}};
+    for(const id of ['wall','immune','burn','scar','gnaw','dot'])addBuff(p,id,6,{n:1,pct:.04});
+    row(p);
+    for(const k of ['mk:marks','mk:gather','more:g','more:b','pblist'])assert.ok(onScreen(k),'窄屏 '+k);
+    assert.ok(circles().some(e=>e.k==='khSu6'),'套装折叠后仍可查看');
+    assert.ok(statusTap(HUD.stHit.find(h=>h.e.k==='mk:gather')));assert.equal(HUD.stTip.k,'mk:gather')
+  }
+  out.sum=Object.keys(MAIN).length+' 个主修有独立层数，'+fours+' 套四件';
   return out
 }
 const src=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
