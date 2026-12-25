@@ -1,10 +1,7 @@
 {
-"title": "真实家底试首领数值 二",
+"title": "真实家底试首领数值 三",
 "shards": 14,
 "versions": {
-"m": {
-"ref": "9840f518eb083f14cdd241ac159e9cfba800a2a7"
-},
 "y": {
 "ref": "9840f518eb083f14cdd241ac159e9cfba800a2a7",
 "diff": "b3.diff"
@@ -12,25 +9,7 @@
 },
 "tasks": [
 {
-"name": "m0",
-"ver": "m",
-"kind": "rp",
-"js": [
-"raid.js",
-"camp.js",
-"replay.js"
-],
-"data": "snap.json",
-"arg": {
-"tag": "m0",
-"rep": 1,
-"set": {}
-},
-"sec": 3,
-"chunk": 10
-},
-{
-"name": "y0",
+"name": "ya",
 "ver": "y",
 "kind": "rp",
 "js": [
@@ -40,13 +19,43 @@
 ],
 "data": "snap.json",
 "arg": {
-"tag": "y0",
+"tag": "ya",
 "rep": 1,
 "set": {
+"youdu": [
+1.06,
+1.06,
+1.1
+],
 "tianqing": [
-1.05,
-1.05,
-1.08
+1.1,
+1.1,
+1.15
+],
+"night": [
+1.12,
+1.1,
+1.17
+],
+"youdu_h": [
+1.15,
+1.11,
+1.19
+],
+"tianqing_h": [
+1.18,
+1.13,
+1.21
+],
+"nt_rider": [
+1.73,
+1.26,
+1.4
+],
+"nt_king": [
+1.45,
+1.25,
+1.4
 ]
 }
 },
@@ -54,7 +63,7 @@
 "chunk": 10
 },
 {
-"name": "y_tq1",
+"name": "yb",
 "ver": "y",
 "kind": "rp",
 "js": [
@@ -64,126 +73,48 @@
 ],
 "data": "snap.json",
 "arg": {
-"tag": "y_tq1",
+"tag": "yb",
 "rep": 1,
 "set": {
+"youdu": [
+1.09,
+1.09,
+1.14
+],
 "tianqing": [
 1.12,
 1.12,
 1.18
-]
-}
-},
-"sec": 3,
-"chunk": 10,
-"only": [
-"tianqing0"
-]
-},
-{
-"name": "y_tq2",
-"ver": "y",
-"kind": "rp",
-"js": [
-"raid.js",
-"camp.js",
-"replay.js"
 ],
-"data": "snap.json",
-"arg": {
-"tag": "y_tq2",
-"rep": 1,
-"set": {
-"tianqing": [
-1.18,
-1.18,
-1.26
-]
-}
-},
-"sec": 3,
-"chunk": 10,
-"only": [
-"tianqing0"
-]
-},
-{
-"name": "y_h1",
-"ver": "y",
-"kind": "rp",
-"js": [
-"raid.js",
-"camp.js",
-"replay.js"
+"night": [
+1.15,
+1.11,
+1.19
 ],
-"data": "snap.json",
-"arg": {
-"tag": "y_h1",
-"rep": 1,
-"set": {
-"nt_king": [
-1.43,
-1.25,
-1.4
+"youdu_h": [
+1.2,
+1.15,
+1.24
+],
+"tianqing_h": [
+1.21,
+1.15,
+1.23
 ],
 "nt_rider": [
-1.7,
+1.75,
 1.26,
 1.4
 ],
-"nt_dragon": [
-1.48,
-1.2,
-1.38
-]
-}
-},
-"sec": 3,
-"chunk": 10,
-"only": [
-"nt_king",
-"nt_rider",
-"nt_dragon"
-]
-},
-{
-"name": "y_h2",
-"ver": "y",
-"kind": "rp",
-"js": [
-"raid.js",
-"camp.js",
-"replay.js"
-],
-"data": "snap.json",
-"arg": {
-"tag": "y_h2",
-"rep": 1,
-"set": {
 "nt_king": [
-1.39,
+1.47,
 1.25,
 1.4
-],
-"nt_rider": [
-1.65,
-1.26,
-1.4
-],
-"nt_dragon": [
-1.38,
-1.2,
-1.32
 ]
 }
 },
 "sec": 3,
-"chunk": 10,
-"only": [
-"nt_king",
-"nt_rider",
-"nt_dragon"
-]
+"chunk": 10
 }
 ]
 }
