@@ -454,6 +454,38 @@ function talReset(ch) {
   eachSkillBar(ch, c => { delete c.tkOff; delete c.retSlots; delete c.tearSlot; c.bar = c.bar.map(id => CLS[c.cls].sk.includes(id) ? id : ''); repairSkillBar(c) });
   return true;
 }
+/* 天赋和两套技能栏合在一起拷一份、放回去。一键点满、撤回、换装方案都用这一份。 */
+const KH_TAL_KEYS = ['tal', 'khMain', 'bar', 'lvOff', 'tkOff', 'retSlots', 'tearSlot', 'barSet', 'otherBar'];
+const khTalCopy = ch => JSON.parse(JSON.stringify(Object.fromEntries(KH_TAL_KEYS.map(k => [k, ch[k]]))));
+function khTalPut(ch, kit) { for (const k of KH_TAL_KEYS) { if (kit[k] === undefined) delete ch[k]; else ch[k] = kit[k] } }
+// 试算用的替身，只带加点和技能栏要看的几样，钱够洗一次
+const khTalDraft = ch => ({ cls: ch.cls, lv: ch.lv, gold: respecCost(ch), ...khTalCopy(ch) });
+// 主修那一系点满，另两系点到第二层，次序和队友的推荐加点一样，点数用完为止。主修技能补进两套技能栏
+function khTalTop(ch, ti) {
+  for (const b of botTrees(ch.cls, ti)) for (const t of TREE[ch.cls][b].t) while (talAdd(ch, t.id));
+  if (!khMainSet(ch, ti)) return false;
+  khMainBarRefresh(ch);
+  eachSkillBar(ch, c => { for (const { slot, id } of khMainBarPlan(c, khSpec(c), true)) c.bar[slot] = id });
+  return true;
+}
+// 点满 ti 系会变成什么样，只算不改。接着往下点就够的不用洗点，cost 是 0；点数还不够当主修时返回空
+function khTalPlan(ch, ti) {
+  if (!TREE[ch.cls]?.[ti]) return null;
+  const keep = khTalDraft(ch), wash = khTalDraft(ch), cost = talSpent(ch) ? respecCost(ch) : 0;
+  if (cost) talReset(wash);
+  if (!khTalTop(wash, ti)) return null;
+  return khTalTop(keep, ti) && talSpent(keep, ti) >= talSpent(wash, ti) ? { kit: khTalCopy(keep), cost: 0 } : { kit: khTalCopy(wash), cost };
+}
+// 减一点，只给刚点满、还没离开天赋页的时候用。后面几层会因此不够点数的不让减
+function talDrop(ch, id) {
+  const t = TAL[id], tal = { ...ch.tal }, sum = [0, 0, 0];
+  if (!t || t.cls !== ch.cls || !tal[id]) return false;
+  if (!--tal[id]) delete tal[id];
+  for (const x of Object.keys(tal).map(k => TAL[k]).sort((a, b) => talNeed(a) - talNeed(b))) { if (sum[x.tree] < talNeed(x)) return false; sum[x.tree] += tal[x.id] }
+  if (sum[khSpec(ch)?.ti ?? 0] < 5) return false;
+  ch.tal = tal; eachSkillBar(ch, repairSkillBar);
+  return true;
+}
 /* —— 任务 —— */
 const QBY = {}; for (const Q of QUEST) QBY[Q.id] = Q;
 const qNeed = Q => Q.obj.n || 1;

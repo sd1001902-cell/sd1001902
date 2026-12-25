@@ -242,7 +242,7 @@ function khBasicHint() {
   const note=khBasicBonus(s)?'野外和副本连续攻击同一目标，第 4 次起'+when+'提高主目标直伤。手动出招、换目标或停手超过 3 秒后重计。':'';
   return '基础自动在交战后只施放「'+khBarName(id,SK[id],s.flags)+'」。'+note+'其他技能、强化和走位由你控制。';
 }
-function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
+function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; KH_TAL_BACK = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 const TAL_IC = { arm: 'st_arm', crit: 'st_crit', thr: 'st_thr', spd: 'st_spd', regen: 'st_regen', rage: 'st_rage', pet: 'paw', exec: 'slash', lifecrit: 'mend', bigground: 'ground', wardheal: 'ward', hotstreak: 'flame', boomtrap: 'trap', venom: 'poison' };
 const talIc = t => ICO.has('tx_'+t.id)?'tx_'+t.id:t.stat === 'pet' ? 'paw' : t.ic || (t.learn ? SK[t.learn].ic : t.sk && SK[t.sk] ? SK[t.sk].ic : TAL_IC[t.stat || t.flag] || 'gem'), talCol = t => t.learn ? SK[t.learn].col : t.sk && SK[t.sk] ? SK[t.sk].col : '#e8d8ac';      // 技能名写错的天赋不至于把整页弄崩
@@ -284,7 +284,8 @@ function buildMenu() {
   for (const b of B.querySelectorAll('.qc')) b.onclick = () => { sfx('click'); Q_SEL = b.dataset.id; buildMenu() };
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
   on('#tadd', () => { if (canSetSkills() && khPathRoleOK('add', TAL_SEL) && talAdd(CH, TAL_SEL)) { khChime('talent'); khFollowOrange(); saveGame(); if (G) syncHero(); buildMenu() } else sfx('fail', .6) });
-  on('#treset',khResetPrompt);
+  on('#tcut', () => { if (KH_TAL_BACK?.ch === CH && canSetSkills() && talDrop(CH, TAL_SEL)) { sfx('click'); khTalDone() } else sfx('fail', .6) });
+  on('#treset',khResetPrompt);on('#tfill',()=>khTalFill(+$('#tfill').dataset.ti));on('#tback',khTalUndo);
   on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
   on('#khGiftMenu',khGiftDialog);
   on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { SAVE.set.quality=(khQuality()+1)%3;SAVE.set.low=Number(SAVE.set.quality===2);khApplyQuality();saveGame();buildMenu() });

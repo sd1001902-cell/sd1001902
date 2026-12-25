@@ -258,6 +258,7 @@ function khPathRoleOK(action,value) {
   if (G?.kind!=='dungeon') return true;
   const trial={cls:CH.cls,tal:CH.tal,khMain:CH.khMain};
   if (action==='reset') {trial.tal={}; delete trial.khMain}
+  else if (action==='fill') Object.assign(trial,{tal:value.tal,khMain:value.khMain});
   else if (action==='add') trial.tal={...CH.tal,[value]:(CH.tal[value]||0)+1};
   else if (!khMainSet(trial,value)) return false;
   return roleOfChar(trial)===roleOf(G.player);
@@ -266,11 +267,40 @@ function khPathPartyTip() {
   if (G?.kind!=='dungeon' || !TREE[CH.cls].some(t=>t.role && t.role!==roleOf(G.player))) return '';
   return '本次副本担任'+ROLE_N[roleOf(G.player)]+'。脱战可切同职责主修，改换职责请先回城。';
 }
+// 刚点满的那一次。没离开菜单前能整个撤回，也能一点点减掉再加，都不另花钱
+let KH_TAL_BACK=null;
+// 看着哪一系就点满哪一系。主修已经点到头了就不出这个键
+function khTalFillButton(main,editable) {
+  if (KH_TAL_BACK?.ch===CH) return '<button id="tback" class="btn sm khSetMain">撤回</button>';
+  const ti=talTreeNow(), plan=khTalPlan(CH,ti);
+  if (!plan || main?.ti===ti && !talLeft(CH) && talSpent({cls:CH.cls,tal:plan.kit.tal},ti)===talSpent(CH,ti)) return '';
+  const lack=plan.cost-CH.gold, ok=editable && lack<=0 && khPathRoleOK('fill',plan.kit);
+  return '<button id="tfill" class="btn sm khSetMain" data-ti="'+ti+'"'+(ok?'':' disabled')+'>一键点满'+TREE[CH.cls][ti].n+
+    (lack>0?' · 差 '+lack+' 金':plan.cost?' · '+plan.cost+' 金':'')+'</button>';
+}
+function khTalFill(ti) {
+  const plan=canSetSkills() && khTalPlan(CH,ti);
+  if (!plan || CH.gold<plan.cost || !khPathRoleOK('fill',plan.kit)) return sfx('fail');
+  const old={ch:CH,cost:plan.cost,kit:khTalCopy(CH)};
+  CH.gold-=plan.cost; khTalPut(CH,plan.kit); KH_TAL_BACK=old;
+  TAL_TREE=ti; TAL_SEL=''; khChime('talent'); khTalDone();
+}
+function khTalUndo() {
+  const old=KH_TAL_BACK;
+  if (old?.ch!==CH || !canSetSkills() || !khPathRoleOK('fill',old.kit)) return sfx('fail');
+  CH.gold+=old.cost; khTalPut(CH,old.kit); KH_TAL_BACK=null;
+  TAL_TREE=-1; TAL_SEL=''; sfx('coin'); khTalDone();
+}
+function khTalDone() {
+  khFollowOrange(); saveGame();
+  if (G) { G.input.press.length=0; G.input.hold.fill(0); syncHero() }
+  buildMenu();
+}
 function khPathHead(main,editable) {
   const role=roleOfChar(CH), cost=respecCost(CH), read=KH_PATH_UI.read, reset=khPathRoleOK('reset');
   return '<div class="khPathHead"><div><button data-khread="0" aria-pressed="'+!read+'">天赋加点</button><button data-khread="1" aria-pressed="'+read+'">主修与爆发</button></div>'+
-    '<span class="role r-'+role+'">'+ROLE_N[role]+'</span><span class="khPathNow">'+(main ? (talDeepTree(CH)>=0?'锁定':main.manual?'指定':'自动')+'主修 · '+TREE[CH.cls][main.ti].n : khPathName(main))+'</span>'+
-    '<span class="gold">余点 <b>'+talLeft(CH)+'</b></span><button id="treset" class="btn sm"'+(editable && reset && talSpent(CH) && CH.gold>=cost?'':' disabled')+'>'+(reset?'洗点 '+cost+' 金':'回城洗点')+'</button></div>';
+    '<span class="role r-'+role+'">'+ROLE_N[role]+'</span><span class="khPathNow">'+(main ? (talDeepTree(CH)>=0?'':main.manual?'指定':'自动')+'主修 · '+TREE[CH.cls][main.ti].n : khPathName(main))+'</span>'+
+    '<span class="gold">余点 <b>'+talLeft(CH)+'</b></span><button id="treset" class="btn sm"'+(editable && reset && talSpent(CH) && CH.gold>=cost?'':' disabled')+'>'+(reset?'洗点 '+cost+' 金':'回城洗点')+'</button>'+khTalFillButton(main,editable)+'</div>';
 }
 function khPathCard(ti,main) {
   const d=khPathDef(CH.cls,ti), on=main?.ti===ti;
@@ -292,6 +322,8 @@ function khPyroTip(ch){
   return '';
 }
 function khPathHint(ti,main) {
+  const back=KH_TAL_BACK?.ch===CH && KH_TAL_BACK;
+  if (back && main) return '<span class="ok">已点满'+TREE[CH.cls][main.ti].n+'系'+(back.cost?'，花了 '+back.cost+' 金':'')+'，技能栏一起换好了。</span><br>想调整就点选天赋减一点再加。离开这页前可以撤回'+(back.cost?'，钱全退':'')+'。';
   const d=khPathDef(CH.cls,ti), n=talSpent(CH,ti), name=TREE[CH.cls][ti].n;
   const intro=CH.lv<2?'2 级起每升一级得 1 点。':'点选天赋，再点「加一点」。';
   const source=main?.ti===ti?'当前主修':'触发预览';

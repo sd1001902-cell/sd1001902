@@ -76,7 +76,7 @@ if(DUNGEON.night){
   }
 }
 
-/* 方案只存穿着的物品 ID，不额外储物。切换先用临时清单核对数量、等级和剩余背包格，全部通过再换。 */
+/* 方案存穿着的物品 ID、主修、天赋和两套技能栏，不额外储物。切换先用临时清单核对数量、等级和剩余背包格，全部通过再换。 */
 const KH_FIT_NAMES=['日常','副本','对战'];
 function khFitProtected(ch,id){return !!id && !!ch?.khFits?.some(p=>p && SLOTS.some(s=>p.eq?.[s]===id))}
 // 配装按物品编号引用，保留最后一件即可。同款多余副本仍允许手动出售。
@@ -89,9 +89,43 @@ function khFitKeep(ch,p){
   const common=id=>!!ITEM[id]?.khOrange?.common;
   return khFitBranch(p)&&!SLOTS.some(s=>common(p.eq?.[s]))?SLOTS.find(s=>common(ch.eq[s]))||'':'';
 }
+// 方案里记着的主修和技能栏。早先存的方案没有，数据不对的当没有，只换装备
+function khFitBuild(ch,p){
+  const b=!khFitBranch(p)&&p?.build,map=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  return map(b)&&b.tv===TAL_VER&&TREE[ch.cls]?.[b.ti]&&map(b.tal)&&Array.isArray(b.bar)?b:null;
+}
+// 只留这个角色现在会的招和认得的记号，空出来的格子补基础技能
+function khFitBar(ch,b){
+  const c={cls:ch.cls,lv:ch.lv,tal:ch.tal,khMain:ch.khMain,bar:Array.isArray(b.bar)?b.bar.slice(0,SK_SLOTS):[],tkOff:b.tkOff?1:0},at=i=>Number.isInteger(i)&&i>=-1&&i<SK_SLOTS;
+  c.lvOff=Object.fromEntries((LV_SK[ch.cls]||[]).filter(id=>b.lvOff?.[id]).map(id=>[id,1]));
+  if(Array.isArray(b.retSlots)&&b.retSlots.length===2&&b.retSlots.every(at)&&(b.retSlots[0]===-1||b.retSlots[0]!==b.retSlots[1]))c.retSlots=b.retSlots.slice();
+  if(at(b.tearSlot))c.tearSlot=b.tearSlot;
+  repairSkillBar(c);
+  return skillBarCopy(c);
+}
+// 换上方案以后天赋和技能栏的样子，只算不改。主修一样就不动天赋，不花钱；换主修照存的那份点，多出来的点按推荐补满
+function khFitTrain(ch,p){
+  const b=khFitBuild(ch,p);if(!b)return null;
+  const c=khTalDraft(ch),swap=khSpec(ch)?.ti!==b.ti,cost=swap&&talSpent(ch)?respecCost(ch):0;
+  if(swap){
+    if(cost)talReset(c);
+    for(const id of Object.keys(b.tal).filter(id=>Object.hasOwn(TAL,id)).sort((x,y)=>talNeed(TAL[x])-talNeed(TAL[y])))
+      for(let n=b.tal[id];n>0&&talAdd(c,id);n--);
+    if(!khTalTop(c,b.ti))return null;
+  }
+  Object.assign(c,khFitBar(c,b));
+  if(b.otherBar)c.otherBar=khFitBar(c,b.otherBar);else delete c.otherBar;
+  c.barSet=b.barSet===1&&c.otherBar?1:0;
+  return {kit:khTalCopy(c),cost,swap};
+}
+// 技能栏也和方案一样。标记不算，只看格子里的招
+function khFitBars(ch,p){
+  const t=khFitTrain(ch,p),line=c=>[c.barSet||0,c.bar,c.otherBar?.bar||0].join();
+  return !t||line(t.kit)===line(ch);
+}
 function khFitMatch(ch,p){
-  const linked=khFitBranch(p),keep=khFitKeep(ch,p);
-  return !!p && (!linked||khSpec(ch)?.ti===linked-1) && SLOTS.every(s=>s===keep||(p.eq?.[s]||'')===(ch.eq[s]||''));
+  const linked=khFitBranch(p),keep=khFitKeep(ch,p),ti=linked?linked-1:khFitBuild(ch,p)?.ti;
+  return !!p && (ti===undefined||khSpec(ch)?.ti===ti) && SLOTS.every(s=>s===keep||(p.eq?.[s]||'')===(ch.eq[s]||''));
 }
 function khFitSave(ch,index,name){
   if(!Number.isInteger(index)||index<0||index>2)return false;
@@ -100,7 +134,8 @@ function khFitSave(ch,index,name){
   for(const s of SLOTS)if(ch.eq[s]&&ITEM[ch.eq[s]])eq[s]=ch.eq[s];
   if(!Object.keys(eq).length)return false;
   const clean=Array.from(khPlain(name||ch.khFits[index]?.name||'').trim()).slice(0,8).join('');
-  ch.khFits[index]={name:clean||KH_FIT_NAMES[index],eq};
+  const main=khSpec(ch);
+  ch.khFits[index]={name:clean||KH_FIT_NAMES[index],eq,...(main?{build:{tv:TAL_VER,ti:main.ti,...khTalCopy(ch)}}:{})};
   return true;
 }
 function khFitApply(ch,index) {
@@ -148,6 +183,16 @@ function khFitApply(ch,index) {
     if(ch.khHunterTrial!==1||p.khHunter!==index+1)return fail('猎人预设无效');
     if(G&&ch===CH&&!canSetSkills())return fail('请在脱战后再切换主修');
     if(!khHunterTrain(ch,index))return fail('未能切换猎人主修，原方案已保留');
+  }else{
+    const t=khFitTrain(ch,p),change=t&&!khFitBars(ch,p);
+    if(t?.swap||change){
+      if(G&&ch===CH){
+        if(!canSetSkills())return fail('请在脱战后再换主修和技能栏');
+        if(G.kind==='dungeon'&&roleOfChar({cls:ch.cls,...t.kit})!==roleOf(G.player))return fail('换职责请先回城');
+      }
+      if(ch.gold<t.cost)return fail('换主修要 '+t.cost+' 金，还差 '+(t.cost-ch.gold)+' 金');
+      ch.gold-=t.cost;khTalPut(ch,t.kit);
+    }
   }
   // 方案里没存通用橙装，原来穿着的那件会回背包，off 交给界面提醒
   const off=worn.find(id=>ITEM[id]?.khOrange?.common&&!khOrangeWorn({eq},true))||'';

@@ -56,7 +56,7 @@ function khResetPrompt(){
   const back=()=>{buildMenu();uiShow('menu')};
   popup('重置天赋？','<div class="note">花费 '+respecCost(ch)+' 金返还 '+talSpent(ch)+' 点天赋，相关技能会从技能栏移除。</div>',[
     {t:'不洗了',big:1,fn:back},{t:'洗点',fn:()=>{
-      if(ch===CH&&canSetSkills()&&khPathRoleOK('reset')&&talReset(ch)){sfx('coin');saveGame();if(G)syncHero()}
+      if(ch===CH&&canSetSkills()&&khPathRoleOK('reset')&&talReset(ch)){KH_TAL_BACK=null;sfx('coin');saveGame();if(G)syncHero()}
       back();
     }}]);
 }
