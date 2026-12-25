@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`55a168fc`](https://github.com/sd1001902-cell/sd1001902/commit/55a168fcd4185c3722d1ab9d37d225100c2d48b3)。05 入口最近改动 [`55a168fc`](https://github.com/sd1001902-cell/sd1001902/commit/55a168fcd4185c3722d1ab9d37d225100c2d48b3)，文件哈希 `b60341930de193a34e6af6f43a2b0c895e5e6d9b`。
+最近游戏提交 2026-12-25 · [`7305caac`](https://github.com/sd1001902-cell/sd1001902/commit/7305caac46e82b855418c2e8db8e4476c2a7b7bb)。05 入口最近改动 [`7305caac`](https://github.com/sd1001902-cell/sd1001902/commit/7305caac46e82b855418c2e8db8e4476c2a7b7bb)，文件哈希 `dbc56ba0097135f71e96b3cd5a19c0d26ce448db`。
 
-05 源码共 352 个文件（含图片），按目录列出数量。
+05 源码共 353 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 28](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 落实 VISUAL.md 11 项和 7 个小修。火凤等效果在首领前局部补画后再描预警，急道深红、后炸淡紫，王印破前金色。补齐普技、披风、图标和处决键连击点，十人队复用角色画面。未调整战斗数值、命中和预警时长。
+本次设计记录 · 用户定的分法。核心增益一直画在血条上方、位置不动，三格依次是核心橙、通用橙、套装，下面一排小格是主修自己攒的层数；护盾、全队增益、爆发、点名等日常的缩成小圆圈。血条下面的连携小字、脚下重复的层数撤掉。只改显示，不改数值和存档。
 <!-- /kh:auto -->
 
 ## 核心增益和日常增益（2026-12-25 晚）
