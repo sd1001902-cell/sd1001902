@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`784b682c`](https://github.com/sd1001902-cell/sd1001902/commit/784b682c39e2ceb688f38b18c14e0f585c7782bc)。05 入口最近改动 [`784b682c`](https://github.com/sd1001902-cell/sd1001902/commit/784b682c39e2ceb688f38b18c14e0f585c7782bc)，文件哈希 `4bb0173a5d8d90f427f2121935f3a8fac9f368f3`。
+最近游戏提交 2026-12-25 · [`55a168fc`](https://github.com/sd1001902-cell/sd1001902/commit/55a168fcd4185c3722d1ab9d37d225100c2d48b3)。05 入口最近改动 [`55a168fc`](https://github.com/sd1001902-cell/sd1001902/commit/55a168fcd4185c3722d1ab9d37d225100c2d48b3)，文件哈希 `b60341930de193a34e6af6f43a2b0c895e5e6d9b`。
 
-05 源码共 350 个文件（含图片），按目录列出数量。
+05 源码共 352 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 32](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 28](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 28](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 主修该按的键没有橙装也亮，冷却没好或资源不够只留细线。基础自动给处决、补毒、咒系强化攒资源。影返对首领至少隔 4 秒。玩家守誓裁决 1.4 秒一下、每下七成，圣誓护腕 4 次裁决让制裁就绪。巨型冰刺留 2 秒给玩家。牧师救人键打断自动圣击。平板技能盘最多手机的 1.35 倍。装备箭头按主修实测权重。流波海墟伤害乘 0.9。
+本次设计记录 · 落实 VISUAL.md 11 项和 7 个小修。火凤等效果在首领前局部补画后再描预警，急道深红、后炸淡紫，王印破前金色。补齐普技、披风、图标和处决键连击点，十人队复用角色画面。未调整战斗数值、命中和预警时长。
 <!-- /kh:auto -->
 
 ## 2026-12-25 · 王庭预警、技能画面与十人队渲染
