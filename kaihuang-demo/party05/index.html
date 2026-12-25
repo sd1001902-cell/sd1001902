@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="cea80a35d680">
+<meta name="kh-ver" content="4fb674dc6750">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2641,7 +2641,7 @@ if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
 khHitPath(G,src,tg,d+abs,crit,o);
 if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
 if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
-ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0 });
+ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
 if (o.av && tg === G.player) G.st.hitZone++;
 if (khOrHas(src) || khOrHas(tg)) khOrHit(G, src, tg, d + abs, crit, o);
 if (src?.flags?.khSu2||src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);
@@ -3143,12 +3143,12 @@ else if (G.raid && a.eff === 'raidShock') {
 G.st.shock++; if (c.khMine) G.st.miss++;
 ev(G, { k:'shock', u:e.id });
 for(const p of G.party) if(p.alive && !(p.swal>0)){
-raidHit(G,e,p,a.pct);
+raidHit(G,e,p,a.pct,a.n);
 if(G.state!=='play')return;
 }
 khAftershock(G,e,a.n+'未打断',a.wave,3,[50,1.03,1.31]);
 }
-else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1 }); e.stacks++; e.dmgK *= 1.08 }
+else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1, khN: a.n }); e.stacks++; e.dmgK *= 1.08 }
 else if (a.eff === 'heal') { let low = null, lv = 1; for (const m of G.units) if (m.team === 1 && m.alive && m.hp / m.hpMax < lv) { lv = m.hp / m.hpMax; low = m } if (low) { const v = Math.min(low.hpMax - low.hp, Math.round(low.hpMax * a.pct)); low.hp += v; ev(G, { k: 'mheal', t: low.id, v }) } }
 } else if (c.id === 'summon') spawnAdds(G, e, a);
 else if (c.id === 'los' || c.id === 'chain') mech2CastDone(G, e, c);
@@ -4093,7 +4093,7 @@ if (G.led) G.led.at(bf.by, bf.lsk);
 if(bf.id==='w_tear'||bf.id==='w_deep'){khWarBleed(G,u,bf,dt);if(!u.alive)return}
 else if (bf.id==='khIgnite') { khIgniteTick(G,u,bf,dt); if(!u.alive)return }
 else if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true,false,'hot') } }
-else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
+else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1, khN: bf.a?.n }); if (!u.alive) return } }
 else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain' || bf.id === 'khEmber') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1, khPoison:bf.id==='poison',khPeriodic:bf.id }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
 if (bf.t <= 0) u.buffs.splice(i, 1);
 }
@@ -4230,7 +4230,7 @@ if (waveKey==='lanes' && src.mob==='tq_xiqu') khAftershock(G,src,'落木震地',
 if (waveKey==='lanes' && src.mob==='tq_gonggong') khAftershock(G,src,'天裂余波',.44);
 }
 const bn = z.star ? hasBuff(u, 'burn') : null, k = (bn ? 1 + bn.n : 1) * dgAvK(G, u, z);
-dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1 }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
+dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1, khN: z.n }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
 }
 if (G.state !== 'play') break;
 }
@@ -4863,7 +4863,7 @@ if (G.khDuty && G.khDuty.heart === tg.id && src === G.player && a > 0) G.khDuty.
 if (tg.habs <= 0) { tg.habs = 0; ev(G, { k: 'habsOff', t: tg.id }) }
 return a >= h ? 0 : raw ? h - a : (h - a) / src.pow;
 }
-const raidHit = (G, src, p, pct) => dealDmg(G, src, p, p.hpMax * pct, { raw: 1 });
+const raidHit = (G, src, p, pct, n) => dealDmg(G, src, p, p.hpMax * pct, { raw: 1, khN: n });
 const liveP = G => G.party.filter(p => p.alive && !(p.swal > 0));
 function mech3Abil(G, e, ab, tg) {
 if (!G.raid || !G.r3) return false;
@@ -4898,7 +4898,7 @@ if (R.gales.length) return false; const F = fightBox(G), pool = G.party.filter(p
 for (let i = 0; i < a.cnt; i++) {
 const t = pool[Math.floor(G.rnd() * pool.length)]; let an = G.rnd() * TAU, L = 0;
 for (let k = 0; k < 9; k++, an += .7) { L = boxReach(F, t.x, t.y, an, a.r); if (L >= 450) break }
-const sx = t.x + dcos(an) * L, sy = t.y + dsin(an) * L, dx = t.x - sx, dy = t.y - sy, l = len2(dx, dy) || 1; R.gales.push({ x: sx, y: sy, px: sx, py: sy, dx: dx / l, dy: dy / l, r: a.r, spd: a.spd, warm: a.warm + i * .35, life: 9, pct: a.pct * e.dmgK, push: a.push, hit: {}, s: e.id });
+const sx = t.x + dcos(an) * L, sy = t.y + dsin(an) * L, dx = t.x - sx, dy = t.y - sy, l = len2(dx, dy) || 1; R.gales.push({ x: sx, y: sy, px: sx, py: sy, dx: dx / l, dy: dy / l, r: a.r, spd: a.spd, warm: a.warm + i * .35, life: 9, pct: a.pct * e.dmgK, push: a.push, hit: {}, s: e.id, n: a.n });
 }
 return go('raise');
 }
@@ -4925,7 +4925,7 @@ return ydAbil(G, e, ab, tg, busy);
 }
 function mech3CastDone(G, e, c) {
 const a = c.ab, R = G.r3; if (!R) return;
-if (c.id === 'gnaw') { const t = G.byId[c.tid]; if (t && t.alive && dist(e, t) - t.r <= e.r + 70) { const b = hasBuff(t, 'gnaw'), n = b ? b.n : 0; e.act = 'atk'; e.actT = 0; dealDmg(G, e, t, a.dmg * (1 + a.stk * n), { phys: 1, melee: 1 }); if (t.alive) addBuff(t, 'gnaw', a.dur, { n: n + 1 }); ev(G, { k: 'gnawHit', u: e.id, t: t.id, n: n + 1 }) } }
+if (c.id === 'gnaw') { const t = G.byId[c.tid]; if (t && t.alive && dist(e, t) - t.r <= e.r + 70) { const b = hasBuff(t, 'gnaw'), n = b ? b.n : 0; e.act = 'atk'; e.actT = 0; dealDmg(G, e, t, a.dmg * (1 + a.stk * n), { phys: 1, melee: 1, khN: a.n }); if (t.alive) addBuff(t, 'gnaw', a.dur, { n: n + 1 }); ev(G, { k: 'gnawHit', u: e.id, t: t.id, n: n + 1 }) } }
 else if (c.id === 'quake3') { R.quake = { left: a.cnt, acc: 1, pct: a.pct * e.dmgK, s: e.id }; e.act = 'spin'; e.actT = 0; if (a.with) ydForce(G, e, a.with) }
 else if (c.id === 'inhale') { R.inhale = null; ev(G, { k: 'inhaleEnd', u: e.id }); if (a.then) ydForce(G, e, a.then) }
 else if (c.id === 'swallow') {
@@ -5004,41 +5004,41 @@ const Hn = e.r3a.hunger; if (Hn && !R.hunger && e.hp <= e.hpMax * Hn.at) { R.hun
 }
 { let me = 0; if (P.alive && isTank(G, P) && !(P.swal > 0) && (!G.auto || G.manual) && B && B.alive && B.combat && !B.fly && B.target !== P.id) { const tt = G.byId[B.target]; me = (R.swap && R.swap.by === P.id) || (R.swal && R.swal.by === P.id) || (tt && tt.alive && !isTank(G, tt)) ? 1 : 0 } if (G.m7 && G.m7.duel) me = 0; if (me && !R.tauntMe) ev(G, { k: 'tauntMe', why: R.swal ? 'swal' : R.swap ? 'swap' : 'loose' }); R.tauntMe = me }
 const S = R.spread; if (S) { const src = G.byId[S.s]; if (!src || !src.alive) R.spread = null; else if ((S.t -= dt) <= 0) {
-R.spread = null; const ps = liveP(G); let bad = 0; for (const u of ps) { let n = 0; for (const v of ps) if (v !== u && len2(v.x - u.x, v.y - u.y) <= S.r) n++; if (n) bad++; raidHit(G, src, u, S.self + S.pct * n) } ev(G, { k: 'spreadBoom', u: S.s, bad }) } }
-const Q = R.quake; if (Q) { const src = G.byId[Q.s]; if (!src || !src.alive || G.state !== 'play') R.quake = null; else if ((Q.acc += dt) >= 1) { Q.acc -= 1; Q.left--; src.act = 'spin'; src.actT = 0; src.actId = 'quake3'; ev(G, { k: 'quakeHit', u: Q.s }); for (const p of liveP(G)) raidHit(G, src, p, Q.pct); if (Q.left <= 0) R.quake = null } }
+R.spread = null; const ps = liveP(G); let bad = 0; for (const u of ps) { let n = 0; for (const v of ps) if (v !== u && len2(v.x - u.x, v.y - u.y) <= S.r) n++; if (n) bad++; raidHit(G, src, u, S.self + S.pct * n, S.n) } ev(G, { k: 'spreadBoom', u: S.s, bad }) } }
+const Q = R.quake; if (Q) { const src = G.byId[Q.s]; if (!src || !src.alive || G.state !== 'play') R.quake = null; else if ((Q.acc += dt) >= 1) { Q.acc -= 1; Q.left--; src.act = 'spin'; src.actT = 0; src.actId = 'quake3'; ev(G, { k: 'quakeHit', u: Q.s }); for (const p of liveP(G)) raidHit(G, src, p, Q.pct, '震狱'); if (Q.left <= 0) R.quake = null } }
 if (R.splits.length) { const m0 = R.splits[0]; if ((m0.t -= dt) <= 0) {
-const src = G.byId[m0.s]; for (const m of R.splits) { const u = G.byId[m.id]; if (!u || !u.alive || !src) continue; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= m.r); ev(G, { k: 'splitBoom', u: u.id, n: ins.length, need: m.need, x: u.x, y: u.y, r: m.r }); if(ins.length<m.need) khAftershock(G,src,'噬义分摊不足',.325,3,[42,.49,.89]); for (const p of ins) raidHit(G, src, p, Math.min(m.cap, m.tot / ins.length) * src.dmgK) }
+const src = G.byId[m0.s]; for (const m of R.splits) { const u = G.byId[m.id]; if (!u || !u.alive || !src) continue; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= m.r); ev(G, { k: 'splitBoom', u: u.id, n: ins.length, need: m.need, x: u.x, y: u.y, r: m.r }); if(ins.length<m.need) khAftershock(G,src,'噬义分摊不足',.325,3,[42,.49,.89]); for (const p of ins) raidHit(G, src, p, Math.min(m.cap, m.tot / ins.length) * src.dmgK, '噬义') }
 R.splits = []; R.splitG = {} } else for (const m of R.splits) m.t = m0.t }
 for (let i = R.gales.length - 1; i >= 0; i--) {
 const w = R.gales[i], src = G.byId[w.s]; w.px = w.x; w.py = w.y; if (!src || !src.alive) { R.gales.splice(i, 1); continue }
 if (w.warm > 0) { w.warm -= dt; continue } w.x += w.dx * w.spd * dt; w.y += w.dy * w.spd * dt; w.life -= dt;
 if (w.life <= 0 || !inBox(fightBox(G), w.x, w.y, -w.r)) { R.gales.splice(i, 1); continue }
-for (const p of liveP(G)) if (!w.hit[p.id] && len2(p.x - w.x, p.y - w.y) <= w.r + p.r) { w.hit[p.id] = 1; const sg = (-(p.x - w.x) * w.dy + (p.y - w.y) * w.dx) >= 0 ? 1 : -1; p.x += -w.dy * sg * w.push + w.dx * 30; p.y += w.dx * sg * w.push + w.dy * 30; clampB(G, p); cancelCast(G, p); ev(G, { k: 'galeHit', t: p.id }); raidHit(G, src, p, w.pct) }
+for (const p of liveP(G)) if (!w.hit[p.id] && len2(p.x - w.x, p.y - w.y) <= w.r + p.r) { w.hit[p.id] = 1; const sg = (-(p.x - w.x) * w.dy + (p.y - w.y) * w.dx) >= 0 ? 1 : -1; p.x += -w.dy * sg * w.push + w.dx * 30; p.y += w.dx * sg * w.push + w.dy * 30; clampB(G, p); cancelCast(G, p); ev(G, { k: 'galeHit', t: p.id }); raidHit(G, src, p, w.pct, w.n) }
 }
 const E = R.eat; if (E) { const u = G.byId[E.id], src = G.byId[E.s];
 if (!src || !src.alive || !u || !u.alive) { if (u) u.habs = 0; R.eat = null }
-else { E.t -= dt; E.acc += dt; if (E.acc >= E.gap) { E.acc -= E.gap; ev(G, { k: 'songHit', u: E.s }); for (const p of liveP(G)) raidHit(G, src, p, E.raid) }
-if (E.t <= 0 || u.habs <= 0) { const left = u.habs; u.habs = 0; R.eat = null; ev(G, { k: 'eatEnd', t: u.id, left: Math.round(left / u.hpMax * 100) }); if (left > 0) dealDmg(G, src, u, left, { raw: 1 }) } } }
+else { E.t -= dt; E.acc += dt; if (E.acc >= E.gap) { E.acc -= E.gap; ev(G, { k: 'songHit', u: E.s }); for (const p of liveP(G)) raidHit(G, src, p, E.raid, E.n) }
+if (E.t <= 0 || u.habs <= 0) { const left = u.habs; u.habs = 0; R.eat = null; ev(G, { k: 'eatEnd', t: u.id, left: Math.round(left / u.hpMax * 100) }); if (left > 0) dealDmg(G, src, u, left, { raw: 1, khN: E.n }) } } }
 const Ga = R.gather; if (Ga) { const u = G.byId[Ga.id], src = G.byId[Ga.s]; if (!u || !u.alive || !src || !src.alive) R.gather = null; else if ((Ga.t -= dt) <= 0) {
-R.gather = null; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= Ga.r); ev(G, { k: 'gatherBoom', u: u.id, n: ins.length, x: u.x, y: u.y, r: Ga.r }); if(ins.length<7) khAftershock(G,src,'坍缩不足七人',.46,3,[49,.64,.99]); for (const p of ins) raidHit(G, src, p, Math.min(Ga.cap, Ga.tot / ins.length) * src.dmgK) } }
+R.gather = null; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= Ga.r); ev(G, { k: 'gatherBoom', u: u.id, n: ins.length, x: u.x, y: u.y, r: Ga.r }); if(ins.length<7) khAftershock(G,src,'坍缩不足七人',.46,3,[49,.64,.99]); for (const p of ins) raidHit(G, src, p, Math.min(Ga.cap, Ga.tot / ins.length) * src.dmgK, Ga.n) } }
 const Da = R.dance; if (Da) { const src = G.byId[Da.s]; if (!src || !src.alive) R.dance = null; else if ((Da.w -= dt) <= 0) {
 let n = 0; for (const p of liveP(G)) if (!danceIn(Da, p.x, p.y)) { n++;
 const hits=Da.hits||(Da.hits={});
 hits[p.id]=(hits[p.id]||0)+1;
 if (hits[p.id]===3) khAftershock(G,src,'乱舞连中三拍',.71);
-ev(G, { k: 'danceHit', t: p.id }); raidHit(G, src, p, Da.pct) } src.act = 'spin'; src.actT = 0; ev(G, { k: 'danceBeat', u: Da.s, i: Da.beat, n, x: Da.x, y: Da.y, q: Da.q });
+ev(G, { k: 'danceHit', t: p.id }); raidHit(G, src, p, Da.pct, Da.n) } src.act = 'spin'; src.actT = 0; ev(G, { k: 'danceBeat', u: Da.s, i: Da.beat, n, x: Da.x, y: Da.y, q: Da.q });
 if (++Da.beat > Da.beats) R.dance = null; else { Da.q = (Da.q + Da.dir + 4) % 4; Da.w = Da.wd = Da.gap } } }
 const I = R.inhale; if (I) { const e = G.byId[I.s];
 if (!e || !e.alive || !e.bc || e.bc.id !== 'inhale') R.inhale = null;
 else if (e.bc.t > I.a.warn) { const ps = liveP(G); for (const p of ps) { const dx = e.x - p.x, dy = e.y - p.y, d = len2(dx, dy); if (d > e.r + p.r + 4) { const st = Math.min(d - e.r - p.r - 4, I.a.pull * dt); p.x += dx / d * st; p.y += dy / d * st; clampB(G, p) } }
-if ((I.acc += dt) >= 1) { I.acc -= 1; for (const p of ps) if (dist(e, p) - p.r <= e.r + I.a.r) { ev(G, { k: 'inhaleHit', t: p.id }); raidHit(G, e, p, I.pct) } } } }
+if ((I.acc += dt) >= 1) { I.acc -= 1; for (const p of ps) if (dist(e, p) - p.r <= e.r + I.a.r) { ev(G, { k: 'inhaleHit', t: p.id }); raidHit(G, e, p, I.pct, I.a.n) } } } }
 const W = R.swal; if (W) { const u = G.byId[W.id], e = G.byId[W.s];
 if (!u || !u.alive) R.swal = null;
 else if (!e || !e.alive || (W.t -= dt) <= 0) { R.swal = null; u.swal = 0; u.stun = .6; const an = e ? e.face : -PI / 2; if (e) { u.x = e.x + dcos(an) * (e.r + u.r + 40); u.y = e.y + dsin(an) * (e.r + u.r + 40) } clampB(G, u); u.px = u.x; u.py = u.y; if (e) { e.act = 'shoot'; e.actT = 0; e.actId = 'spit' } ev(G, { k: 'spit', t: u.id }) }
-else { u.swal = W.t; u.x = e.x; u.y = e.y; u.stun = Math.max(u.stun, .1); if ((W.acc += dt) >= 1) { W.acc -= 1; dealDmg(G, e, u, u.hpMax * W.pct, { raw: 1, swal: 1 }) } } }
+else { u.swal = W.t; u.x = e.x; u.y = e.y; u.stun = Math.max(u.stun, .1); if ((W.acc += dt) >= 1) { W.acc -= 1; dealDmg(G, e, u, u.hpMax * W.pct, { raw: 1, swal: 1, khN: '吞坦' }) } } }
 for (const u of G.party) if (u.alive) { const b = hasBuff(u, 'dot'); if (b && b.fei && !b.sp && b.t <= TICK * 1.5) { b.sp = 1; plagueSpread(G, u, b) } }
 const Hg = R.hunger; if (Hg) { const src = G.byId[Hg.s]; if (!src || !src.alive || G.state !== 'play') R.hunger = null; else if ((Hg.acc += dt) >= Hg.a.gap) {
-Hg.acc -= Hg.a.gap; const p = Math.min(Hg.a.max, Hg.a.pct + Hg.a.ramp * Hg.n++) * src.dmgK; ev(G, { k: 'hungerHit', u: Hg.s, p: Math.round(p * 1000) / 10 }); for (const q of liveP(G)) raidHit(G, src, q, p) } }
+Hg.acc -= Hg.a.gap; const p = Math.min(Hg.a.max, Hg.a.pct + Hg.a.ramp * Hg.n++) * src.dmgK; ev(G, { k: 'hungerHit', u: Hg.s, p: Math.round(p * 1000) / 10 }); for (const q of liveP(G)) raidHit(G, src, q, p, Hg.a.n) } }
 ydTick(G, dt);
 }
 function flyStart(G, e, F) {
@@ -8814,20 +8814,20 @@ const Y = G.yd, a = c.ab; if (!Y) return;
 switch (c.id) {
 case 'twin': { Y.twin = null; const t = G.byId[c.tid]; if (!t || !t.alive) return; e.act = 'atk'; e.actT = 0; e.actId = 'twin';
 const ins = liveP(G).filter(p => len2(p.x - t.x, p.y - t.y) <= a.r + p.r), amt = a.dmg * e.pow * e.dmgK / Math.max(1, ins.length), tk = ins.filter(p => isTank(G, p)).length;
-if(tk<2) khAftershock(G,e,'双首齐啄漏接',.43); ev(G, { k: 'ydTwinHit', u: e.id, t: t.id, n: ins.length, tk, x: t.x, y: t.y, r: a.r }); for (const p of ins) dealDmg(G, e, p, amt, { raw: 1, phys: 1 }); return }
+if(tk<2) khAftershock(G,e,'双首齐啄漏接',.43); ev(G, { k: 'ydTwinHit', u: e.id, t: t.id, n: ins.length, tk, x: t.x, y: t.y, r: a.r }); for (const p of ins) dealDmg(G, e, p, amt, { raw: 1, phys: 1, khN: a.n }); return }
 case 'shelter': { const S = Y.shel; Y.shel = null; if (!S) return; e.act = 'spin'; e.actT = 0; e.actId = 'shelter'; const safe = {};
 for (const f of S.fs) { const ins = liveP(G).filter(p => len2(p.x - f.x, p.y - f.y) <= S.r + p.r).sort((p, q) => len2(p.x - f.x, p.y - f.y) - len2(q.x - f.x, q.y - f.y)); for (let i = 0; i < Math.min(S.cap, ins.length); i++) safe[ins[i].id] = 1 }
-const hit = liveP(G).filter(p => !safe[p.id]); if(hit.length) khAftershock(G,e,'焚风穿透羽阵',hit.length>=2?.69:.46); ev(G, { k: 'ydShelterBoom', u: e.id, me: safe[G.player.id] ? 1 : 0, n: hit.length }); for (const p of hit) { ev(G, { k: 'ydBurn', t: p.id }); raidHit(G, e, p, S.pct) } return }
+const hit = liveP(G).filter(p => !safe[p.id]); if(hit.length) khAftershock(G,e,'焚风穿透羽阵',hit.length>=2?.69:.46); ev(G, { k: 'ydShelterBoom', u: e.id, me: safe[G.player.id] ? 1 : 0, n: hit.length }); for (const p of hit) { ev(G, { k: 'ydBurn', t: p.id }); raidHit(G, e, p, S.pct, a.n) } return }
 case 'flap': { Y.flap = null; e.act = 'spin'; e.actT = 0; e.actId = 'flap'; ev(G, { k: 'ydFlapGo', u: e.id }); for (const p of liveP(G)) ydPush(G, e, p, a.push, a.wall * e.dmgK, a.stun); return }
 case 'gaze': { Y.gaze = null; e.act = 'spin'; e.actT = 0; e.actId = 'gaze'; let n = 0;
-for (const p of liveP(G)) if (Math.abs(angDiff(p.face, datan2(e.y - p.y, e.x - p.x))) < a.half) { n++; ev(G, { k: 'ydGazeHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK) }
+for (const p of liveP(G)) if (Math.abs(angDiff(p.face, datan2(e.y - p.y, e.x - p.x))) < a.half) { n++; ev(G, { k: 'ydGazeHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK, a.n) }
 if(n>=3) khAftershock(G,e,'四目定住多人',.54); ev(G, { k: 'ydGazeEnd', u: e.id, n }); return }
 case 'scream': { Y.scream = null; e.act = 'raise'; e.actT = 0; e.actId = 'scream'; let n = 0;
-for (const p of liveP(G)) if (p.cast) { n++; ev(G, { k: 'ydScreamHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK) }
+for (const p of liveP(G)) if (p.cast) { n++; ev(G, { k: 'ydScreamHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK, a.n) }
 ev(G, { k: 'ydScreamEnd', u: e.id, n }); return }
 case 'phase': { Y.ph = null; e.ph3 = (e.ph3 || 1) + 1; e.act = 'spin'; e.actT = 0; e.actId = 'phase';
 for (const ab of e.abil) if (ab.a.ph && ab.a.ph.indexOf(e.ph3) >= 0) ab.t = ab.a.first;
-for (const p of liveP(G)) { raidHit(G, e, p, a.pct * e.dmgK); ydPush(G, e, p, a.push, 0, 0) }
+for (const p of liveP(G)) { raidHit(G, e, p, a.pct * e.dmgK, c.n); ydPush(G, e, p, a.push, 0, 0) }
 ev(G, { k: 'ydPhaseOn', u: e.id, ph: e.ph3, n: a.n[e.ph3 - 2] }); return }
 }
 }
@@ -8861,20 +8861,20 @@ if (!src || !src.alive) Y.sludge = null;
 else if ((S.t -= dt) <= 0) { Y.sludge = null; const an = datan2(S.y - src.y, S.x - src.x), L = boxReach(fightBox(G), src.x, src.y, an, 8), c = dcos(an), s = dsin(an);
 const ins = liveP(G).filter(p => { const dx = p.x - src.x, dy = p.y - src.y, al = dx * c + dy * s; return al >= 0 && al <= L + p.r && Math.abs(-dx * s + dy * c) <= S.w / 2 + p.r });
 src.act = 'shoot'; src.actT = 0; src.actId = 'sludge'; src.face = an; ev(G, { k: 'ydSludgeBoom', u: src.id, me: ins.includes(G.player) ? 1 : 0, n: ins.length, need: S.need, x: src.x, y: src.y, a: an, len: L, w: S.w });
-if(ins.length<S.need) khAftershock(G,src,'喷泥分摊不足',.41); for (const p of ins) raidHit(G, src, p, Math.min(S.cap, S.tot / ins.length) * src.dmgK) } }
-const D = Y.drum; if (D) { const src = G.byId[D.s]; if (!src || !src.alive) Y.drum = null; else if ((D.acc -= dt) <= 0) { D.acc = 1; D.left--; src.act = 'atk'; src.actT = 0; src.actId = 'drum'; ev(G, { k: 'ydBeat', u: src.id, x: src.x, y: src.y }); for (const p of liveP(G)) raidHit(G, src, p, D.pct * src.dmgK); if (D.left <= 0) Y.drum = null } }
+if(ins.length<S.need) khAftershock(G,src,'喷泥分摊不足',.41); for (const p of ins) raidHit(G, src, p, Math.min(S.cap, S.tot / ins.length) * src.dmgK, '喷泥') } }
+const D = Y.drum; if (D) { const src = G.byId[D.s]; if (!src || !src.alive) Y.drum = null; else if ((D.acc -= dt) <= 0) { D.acc = 1; D.left--; src.act = 'atk'; src.actT = 0; src.actId = 'drum'; ev(G, { k: 'ydBeat', u: src.id, x: src.x, y: src.y }); for (const p of liveP(G)) raidHit(G, src, p, D.pct * src.dmgK, '鼍鼓'); if (D.left <= 0) Y.drum = null } }
 if (Y.shel) { Y.shel.t = Math.max(0, Y.shel.end - G.t); if (!Y.shel.as) shelAssign(G, Y.shel) }
 for (const u of G.party) if (u.kb) { const k = u.kb;
 if (!u.alive) { u.kb = null; continue }
 const x1 = u.x + k.vx * dt, y1 = u.y + k.vy * dt; u.x = x1; u.y = y1; clampB(G, u); k.t -= dt;
-if (len2(u.x - x1, u.y - y1) > 3) { u.kb = null; if (k.wall > 0) { const src = G.byId[k.s]; u.stun = Math.max(u.stun, k.stun); ev(G, { k: 'ydWall', t: u.id, x: u.x, y: u.y }); raidHit(G, src || null, u, k.wall) } }
+if (len2(u.x - x1, u.y - y1) > 3) { u.kb = null; if (k.wall > 0) { const src = G.byId[k.s]; u.stun = Math.max(u.stun, k.stun); ev(G, { k: 'ydWall', t: u.id, x: u.x, y: u.y }); raidHit(G, src || null, u, k.wall, '撞墙') } }
 else if (k.t <= 0) u.kb = null }
 const Dr = Y.dr; if (Dr) { const src = G.byId[Dr.s], a = Dr.a;
 if (!src || !src.alive || !src.combat) { Y.dr = null; Y.springs.length = 0; for (const u of G.party) u.thirst = 0 }
 else {
 if ((Dr.acc += dt) >= a.gap) { Dr.acc -= a.gap; let mx = 0; for (const u of liveP(G)) { u.thirst = (u.thirst || 0) + 1; mx = Math.max(mx, u.thirst) } ev(G, { k: 'ydThirst', n: mx });
 if (mx > 0 && mx % 10 === 0) khAftershock(G,src,'焦渴达到' + mx + '层',mx>=30 ? 1.05 : mx>=20 ? .84 : .64); }
-if ((Dr.sec += dt) >= 1) { Dr.sec -= 1; for (const u of liveP(G)) if (u.thirst > 0) raidHit(G, src, u, a.pct * u.thirst * src.dmgK) }
+if ((Dr.sec += dt) >= 1) { Dr.sec -= 1; for (const u of liveP(G)) if (u.thirst > 0) raidHit(G, src, u, a.pct * u.thirst * src.dmgK, '焦渴') }
 if ((Dr.wave -= dt) <= 0) { Dr.wave = a.wave; for (const g of springSpots(G, src, a.cnt, a.r)) Y.springs.push({ x: g.x, y: g.y, r: a.r, sips: a.sips, max: a.sips, t: a.life, dur: a.life, res: {} }); ev(G, { k: 'ydSprings', n: Y.springs.length }) }
 } }
 for (let i = Y.springs.length - 1; i >= 0; i--) { const s = Y.springs[i];
@@ -9127,7 +9127,7 @@ D.rageBeat=beat;
 const pct=Math.min(.8,.08+.06*(beat-1));
 ev(G,{k:'ydRage',u:b.id,pct:Math.round(pct*100)});
 for (const p of G.party) if (p.alive && !(p.swal>0)) {
-raidHit(G,b,p,pct);
+raidHit(G,b,p,pct,'狂暴');
 if (G.state!=='play') return;
 }
 }
@@ -9333,7 +9333,7 @@ if(g.t<w.at)return;
 w.beats--; w.at+=.85;
 ev(g,{k:'khShockHit',u:boss.id,reason:w.reason,left:w.beats});
 for(const p of g.party) if(p.alive && !(p.swal>0)){
-raidHit(g,boss,p,w.pct);
+raidHit(g,boss,p,w.pct,w.reason);
 if(g.state!=='play')break;
 }
 if(!w.beats)d.wave=null;
@@ -10573,8 +10573,8 @@ function ntBacklash(g,b,pct){
 if(b.alive&&g.state==='play'&&pct>0)
 dealDmg(g,null,b,b.hpMax*(pct*ntRecoilK(g,b)),{raw:1,khEcho:1,nocrit:1,ntMirror:1});
 }
-function ntPulse(g,b,pct){
-for(const u of g.party)if(u.alive && g.state==='play')raidHit(g,b,u,pct);
+function ntPulse(g,b,pct,name){
+for(const u of g.party)if(u.alive && g.state==='play')raidHit(g,b,u,pct,name);
 }
 function ntMinion(g,b,key,p,base,name,extra){
 if(!MOB[key]){
@@ -10718,7 +10718,7 @@ const z=n.zones[i];
 if(g.t>z.until){n.zones.splice(i,1);n.marks=n.marks.filter(m=>m!==z);continue}
 if(g.t>=z.tick){
 z.tick+=1;
-for(const p of g.party)if(p.alive && dist(p,z)<=z.r)raidHit(g,b,p,.12);
+for(const p of g.party)if(p.alive && dist(p,z)<=z.r)raidHit(g,b,p,.12,z.title);
 }
 }
 }
@@ -10837,14 +10837,14 @@ const s=g.byId[n.twin], t=g.t;
 if(!s?.alive)return;
 s.hp=b.hp;
 if(n.shell&&t>=n.shell.until){
-n.shell=null;ntPulse(g,b,g.heroic?.36+.08*(n.cracks-1):.18);
+n.shell=null;ntPulse(g,b,g.heroic?.36+.08*(n.cracks-1):.18,'石甲炸裂');
 ntNote(g,false,'石甲炸裂 · 下轮转火护甲');
 ntFaultWave(g,'stone');
 }
 if(!n.cast&&t>=n.reform&&dist(s,b)<140){
 n.link+=dt;
 if(n.link>=(g.heroic&&n.stage===2?2.5:3)){
-ntPulse(g,b,g.heroic?(n.stage===2?.21:.145):.105);n.link=0;
+ntPulse(g,b,g.heroic?(n.stage===2?.21:.145):.105,'双翼共鸣');n.link=0;
 if(!n.linkWarn)ntSay(g,'双翼共鸣 · 两坦向两侧拉开',t+3);
 n.linkWarn=true;
 }
@@ -10869,7 +10869,7 @@ const pool=g.party.filter(u=>u.alive&&!isTank(g,u));
 if(pool.length){
 const u=pool[(g.rnd()*pool.length)|0];
 n.wound={id:u.id,start:t,tick:t+1,until:t+8};
-raidHit(g,b,u,.41);
+raidHit(g,b,u,.41,'血痕');
 ntSay(g,'血痕 · 抬'+u.name+'到八成',t+8);
 }
 n.maul=Infinity;
@@ -10882,7 +10882,7 @@ n.wound=null;ntNote(g,true,'血痕消退 · 少引一狼');
 }else if(!u?.alive||t>=w.until){
 n.wound=null;bridgeCallPack(g,b,n,1);
 ntNote(g,false,'血腥引狼 · 拦截后排');
-}else if(t>=w.tick){w.tick++;raidHit(g,b,u,.034)}
+}else if(t>=w.tick){w.tick++;raidHit(g,b,u,.034,'血痕')}
 }
 if(t>=n.wave){
 bridgeCallPack(g,b,n,n.stage===1?2:3);
@@ -10893,7 +10893,7 @@ if(n.howl && t>=n.howl){
 const alive=bridgePack(g,n).length;
 n.howl=0;
 if(!g.heroic){
-ntPulse(g,b,.135+.063*alive);
+ntPulse(g,b,.135+.063*alive,'群嚎');
 if(alive>=2)ntFaultWave(g,'wolf');
 ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
 return;
@@ -10902,7 +10902,7 @@ const pct=(n.snared?0:.32)+alive*.135;
 if(pct){
 const k=b.khRaidTune?.[2]||1;
 const hit=pct<=.5?pct*k:lerp(.5*k,.85,clamp((pct-.5)/.35,0,1));
-ntPulse(g,b,hit/k);
+ntPulse(g,b,hit/k,'群嚎');
 }
 if(!n.snared||alive>=2)ntFaultWave(g,'wolf');
 ntNote(g,!pct,alive?'群嚎 · '+alive+'只幼狼助阵':n.snared?'猎索压制 · 狼群已散':'狼王挣脱 · 群嚎');
@@ -11150,14 +11150,14 @@ for(const u of g.party){
 if(!u.alive||u===p||j.swept[u.id])continue;
 const dx=u.x-o.x,dy=u.y-o.y,d=dx*j.dx+dy*j.dy;
 if(d>=last-12&&d<=j.reach+12&&Math.abs(dx*j.dy-dy*j.dx)<=47){
-j.swept[u.id]=true;raidHit(g,main,u,.12);
+j.swept[u.id]=true;raidHit(g,main,u,.12,'俯冲');
 if(g.state!=='play')return;
 }
 }
 const x=p.x-o.x,y=p.y-o.y,along=x*j.dx+y*j.dy;
 if(!j.hit&&along>=last-20&&along<=j.reach+20&&Math.abs(x*j.dy-y*j.dx)<=47){
 j.hit=true;
-raidHit(g,main,p,g.heroic?.48:.28);
+raidHit(g,main,p,g.heroic?.48:.28,'俯冲');
 if(p.alive)ydPush(g,q,p,98,.08,.38);
 if(g.state!=='play')return;
 }
@@ -11256,7 +11256,7 @@ return bridgeFinish(g,b,n,j,true,'狼王倒地 · 猎索反伤 '+(j.snarePct*j.s
 }
 if(age>=j.delay&&dist(p,b)<59&&t>=(j.nextBite||0)){
 b.act='atk';b.actT=0;j.bites++;j.nextBite=t+1.7;
-raidHit(g,b,p,g.heroic?.33:.22);
+raidHit(g,b,p,g.heroic?.33:.22,'追扑');
 if(g.state!=='play')return;
 if(j.bites===2)return bridgeFinish(g,b,n,j,false,'两次被扑 · 狼群赶到');
 ntSay(g,'被扑！拉开距离再穿索',j.until);
@@ -11423,7 +11423,7 @@ if(c.t>=c.dur){
 const count=m.adds.filter(a=>a.u.alive).length;
 if(m.count)feed(b,m,g.heroic?32:26,g.heroic?.024:.009);
 ntResult(g,false,m.count?'虹吸完成 · 血能上升':'回响 · '+count+' 面镜追加震波',m.count?'coffin':'witch');
-ntPulse(g,b,g.heroic?(m.count?.21:.18+.135*count):(m.count?.17:.15+.115*count));
+ntPulse(g,b,g.heroic?(m.count?.21:.18+.135*count):(m.count?.17:.15+.115*count),c.n);
 }else{
 if(m.count)feed(b,m,-14);
 ntResult(g,true,m.count?'虹吸逆流 · 血能下降':'回响已断 · 镜甲开裂',m.count?'coffin':'witch');
@@ -11442,7 +11442,7 @@ const t=g.t;
 for(const id in m.bleeds){
 const h=m.bleeds[id],u=g.byId[id];
 if(!u.alive||h.end<=t){delete m.bleeds[id];continue}
-if(t>=h.next){h.next+=2;raidHit(g,b,u,.034*h.level)}
+if(t>=h.next){h.next+=2;raidHit(g,b,u,.034*h.level,'撕裂')}
 }
 const v=g.byId[b.target];
 if(!v?.alive)return;
@@ -11450,7 +11450,7 @@ if(t>=m.claw&&!b.bc&&dist(v,b)<=b.r+v.r+65){
 const h=m.bleeds[v.id]||{next:t+2,level:0};
 h.level=Math.min(4,h.level+1);h.end=t+15;m.bleeds[v.id]=h;
 m.claw=t+(n.stage===3?7:8.5);
-raidHit(g,b,v,.08+.035*h.level);
+raidHit(g,b,v,.08+.035*h.level,'撕裂');
 if(h.level>=2){
 const off=g.tanks.find(p=>p.alive&&p!==v);
 ntSay(g,off===g.player?'撕裂两层 · 嘲讽接手':n.hero==='heal'?'撕裂加深 · 保住前排':'撕裂两层 · 交接仇恨',t+3);
@@ -11477,7 +11477,7 @@ feed(b,m,38,.031);
 ntResult(g,false,'内圈献血 · 下次越过金线排池','coffin');
 }
 m.pools.push({x:u.x,y:u.y,r:54,end:t+19,next:t+1});
-}else if(t>=a.next){a.next+=1;raidHit(g,b,u,.051)}
+}else if(t>=a.next){a.next+=1;raidHit(g,b,u,.051,'鲜血沸腾')}
 }
 for(let i=m.pools.length-1;i>=0;i--){
 const p=m.pools[i];
@@ -11488,7 +11488,7 @@ if(dist(b,p)<=p.r+b.r*.65){
 feed(b,m,g.heroic?22:18,g.heroic?.015:.01);m.pools.splice(i,1);
 ntResult(g,false,'伯爵吞掉血池 · 拉开首领','coffin');
 }
-for(const u of g.party)if(u.alive&&dist(p,u)<=p.r)raidHit(g,b,u,.095);
+for(const u of g.party)if(u.alive&&dist(p,u)<=p.r)raidHit(g,b,u,.095,'血池');
 }
 }
 function bats(g,b,n,m,dt){
@@ -11513,7 +11513,7 @@ if(!m.adds.length&&b.alive)ntResult(g,true,'血蝠已清 · 血能下降','coffi
 continue;
 }
 if(t>=a.feed&&!a.back){
-if(a.prey.alive)raidHit(g,b,a.prey,.19);
+if(a.prey.alive)raidHit(g,b,a.prey,.19,'血蝠');
 a.back=true;u.act='cast';u.actT=0;
 }
 const dest=a.back?b:a.prey;
@@ -11538,7 +11538,7 @@ m.moon=0;
 if(m.energy<100)ntResult(g,true,'血能已削弱 · 盛宴中止','coffin');
 else{
 m.energy=0;
-ntPulse(g,b,g.heroic?Math.min(.59,.46+.05*m.feasts++):.39);
+ntPulse(g,b,g.heroic?Math.min(.59,.46+.05*m.feasts++):.39,'血月盛宴');
 ntSay(g,g.heroic?'盛宴加深 · 抬起全团':'血月盛宴 · 抬起全团',t+2);
 }
 }
@@ -11623,13 +11623,13 @@ if(!b.alive)return;
 }else if(t>=end){
 ntDismiss(g,u.id);m.adds.splice(i,1);
 ntResult(g,false,'化身迸裂 · 团队受创','witch');
-ntPulse(g,b,g.heroic?.235:.115);
+ntPulse(g,b,g.heroic?.235:.115,'化身迸裂');
 }
 }
 for(const id in m.debt){
 const u=g.byId[id],pct=m.debt[id];
 delete m.debt[id];m.reflect[id]=t+2;
-if(u?.alive)raidHit(g,b,u,pct);
+if(u?.alive)raidHit(g,b,u,pct,'镜甲反伤');
 }
 }
 function damage(g,b,n,src,tg,d,o){
@@ -11849,7 +11849,7 @@ cavalry(g,b,n,a);n.next=g.t+(n.stage===2?24:25);
 }else if(g.t>=n.blow&&!b.bc){
 const tank=g.byId[b.target];
 if(tank?.alive){
-raidHit(g,b,tank,n.stage===2?.22:.17);
+raidHit(g,b,tank,n.stage===2?.22:.17,'重斩');
 if(tank.alive&&tank.hp<tank.hpMax*.5){
 ntNote(g,false,'斩落伤者 · 抬稳当前坦克');
 addZone(g,{s:b.id,kind:'circle',x:tank.x,y:tank.y,r:79,t:1.9,n:'追斩',dmg:1220*b.pow});
@@ -11895,7 +11895,7 @@ const k=clamp((g.t-j.launch)/.44,0,1),path=j.path;
 const travel={...path,x:b.x,y:b.y,len:Math.max(0,path.len*k-dist(path,b))};
 b.x=lerp(path.x,j.end.x,k);b.y=lerp(path.y,j.end.y,k);b.ntPose='dive';
 for(const u of liveP(g))if(!j.hit[u.id]&&inZone(travel,u.x,u.y,4)){
-j.hit[u.id]=1;raidHit(g,b,u,isTank(g,u)?.13:.29);
+j.hit[u.id]=1;raidHit(g,b,u,isTank(g,u)?.13:.29,'冲锋');
 if(g.state!=='play')return;
 }
 if(k<1)return;
@@ -11911,10 +11911,10 @@ ntResult(g,true,'撞柱落马 · 攻击头颅','horse');
 n.goal=n.returnAt?'转火头颅 · 提防折返':'转火头颅 · 伤害 ×2.4';n.until=n.wake;
 if(g.heroic)ntBacklash(g,b,j.tries===1?.045:.024);
 }else if(j.tries===1){
-ntPulse(g,b,.095);
+ntPulse(g,b,.095,'冲锋');
 if(g.state==='play')aim(g,b,n,j);
 }else{
-ntDrop(g);ntHazard(g,b,b,75,'幽火',11);ntPulse(g,b,g.heroic&&n.stage===2?.34:.16);
+ntDrop(g);ntHazard(g,b,b,75,'幽火',11);ntPulse(g,b,g.heroic&&n.stage===2?.34:.16,'冲锋');
 ntResult(g,false,'冲锋未挡 · 避开幽火','horse');
 }
 }
@@ -12014,7 +12014,7 @@ u.ntMuteUntil=g.t+1.05;
 cancelCast(g,u);
 }
 const echo=j.duet&&j.left<=2&&!safe?.13:0;
-raidHit(g,b,u,(.107+.038*j.singers+.029*j.verses)*(safe?.32:1)+(low?.05:0)+echo);
+raidHit(g,b,u,(.107+.038*j.singers+.029*j.verses)*(safe?.32:1)+(low?.05:0)+echo,'合唱');
 if(g.state!=='play')return;
 }
 if(--j.left){
@@ -12177,8 +12177,8 @@ const tank=echo.role==='tank',heal=echo.role==='heal';
 ntResult(g,false,echo.name+(tank?'化作王盾':heal?'治愈了伪王':'重创持星者'),'king');
 if(tank)n.armor=Math.round(b.hpMax*.05*echo.power);
 else if(heal)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038*echo.power));
-else if(p.alive)raidHit(g,b,p,.21*echo.power);
-ntPulse(g,b,g.heroic&&n.streak>1?.46:.26);
+else if(p.alive)raidHit(g,b,p,.21*echo.power,'献星');
+ntPulse(g,b,g.heroic&&n.streak>1?.46:.26,'献星');
 if(g.state==='play'){
 ntHazard(g,b,scar,75,'陨星',12);
 if(g.heroic)ntSay(g,'献星得逞 · 再漏全团重伤',t+4);
@@ -12215,7 +12215,7 @@ function ntBreathTick(g,b,n,j){
 if(g.t<j.until-1e-6)return;
 let hit=0;
 for(const u of liveP(g))if(!j.walls.some(m=>dist(u,m)<=m.r)){
-hit++;raidHit(g,b,u,.64);if(g.state!=='play')return;
+hit++;raidHit(g,b,u,.64,'龙息');if(g.state!=='play')return;
 }
 ntDrop(g);b.ntPose='ground';
 ntResult(g,!hit,hit?'龙息击中 '+hit+' 人':'全员避息 · 反攻','breath');
@@ -12276,7 +12276,7 @@ const left=a?.alive;
 for(const id of Object.values(j.parts))ntDismiss(g,id);
 ntDrop(g);ntResult(g,false,'失去平衡 · 断桥坍塌','wing');
 ntHazard(g,b,left?{x:b.x-182,y:b.y-75}:{x:b.x+182,y:b.y+75},85,'断桥',10);
-n.fractures=(n.fractures||0)+1;n.next=g.t+4;ntPulse(g,b,.36);
+n.fractures=(n.fractures||0)+1;n.next=g.t+4;ntPulse(g,b,.36,'断桥坍塌');
 return;
 }
 if(g.t>=j.sweep){
@@ -12369,7 +12369,7 @@ return;
 }
 }
 if(t>=j.until-1e-6){
-ntDrop(g);ntResult(g,false,'漏接晨光 · 准备补位','bell');ntPulse(g,b,.19);
+ntDrop(g);ntResult(g,false,'漏接晨光 · 准备补位','bell');ntPulse(g,b,.19,'漏接晨光');
 }
 }
 function ntDragon(g,b,n,dt){
@@ -12437,7 +12437,7 @@ if(t>=n.bite&&n.stage<4&&!n.grounded){
 const ts=g.tanks.filter(u=>u.alive);
 const u=ts.find(a=>a.id!==n.lastBite)||ts[0];
 if(u){
-raidHit(g,b,u,n.lastBite===u.id?.46:.22);
+raidHit(g,b,u,n.lastBite===u.id?.46:.22,'噬咬');
 if(u.alive){addBuff(b,'taunt',3,{by:u.id});b.target=u.id}
 n.lastBite=u.id;
 }
@@ -12494,7 +12494,7 @@ const p=liveP(g).reduce((a,u)=>!a||dist(u,b)>dist(a,b)?u:a,null);
 if(p?.alive)addZone(g,{kind:'circle',x:p.x,y:p.y,r:b.hp*2<=b.hpMax?113:87,t:1.85,
 dmg:b.pow*1670,s:b.id,n:'坠星',khWave:'king'});
 }
-ntPulse(g,b,king?.25:n.fury?.24:n.stage>=3?.205:.15);
+ntPulse(g,b,king?.25:n.fury?.24:n.stage>=3?.205:.15,'全团震荡');
 n.beat=g.t+(n.fury?7*NT_FURY_INTERVAL:n.stage>=3?7:12);
 if(g.state!=='play')return;
 }
@@ -12827,7 +12827,7 @@ w.late[u.id]=g.rnd()<.35?99:warn*(.85+g.rnd()*.3);
 }
 function hitUnit(g,b,w,u,k){
 if(!u.alive)return;
-dealDmg(g,b,u,u.hpMax*Math.min(.9,w.pct)*k*(isTank(g,u)?.85:1),{raw:1,khTerror:k===1});
+dealDmg(g,b,u,u.hpMax*Math.min(.9,w.pct)*k*(isTank(g,u)?.85:1),{raw:1,khTerror:k===1,khN:w.name});
 if(!w.hit[u.id]){w.hit[u.id]=1;w.hits++}
 if(u.kind==='bot'){skMis(g,u,'hit');khCrewLearn(g,u,w.key)}
 if(w.key==='rideBack'){cancelCast(g,u);if(u===g.player)ntFaultWave(g,'returnRide')}
@@ -12839,10 +12839,10 @@ if(v.soak){
 for(const s of v.soak){
 const ins=liveP(g).filter(u=>len2(u.x-s.x,u.y-s.y)<=s.r+6);
 s.got=ins.length;
-if(ins.length>=s.need){for(const u of ins)raidHit(g,b,u,w.pct*.55*s.need/ins.length)}
+if(ins.length>=s.need){for(const u of ins)raidHit(g,b,u,w.pct*.55*s.need/ins.length,w.name)}
 else{
 w.fail=1;
-for(const u of liveP(g))raidHit(g,b,u,w.pct*(.7-.12*ins.length));
+for(const u of liveP(g))raidHit(g,b,u,w.pct*(.7-.12*ins.length),w.name);
 if(g.state!=='play')return;
 }
 }
@@ -12859,7 +12859,7 @@ if(inside(s,u.x,u.y,u.r*.4))k++;
 }
 if(w.spread){
 const own=v.shapes.find(s=>s.mark===u.id);
-if(own)raidHit(g,b,u,w.pct*.32);
+if(own)raidHit(g,b,u,w.pct*.32,w.name);
 if(k)hitUnit(g,b,w,u,k);
 }else if(k)hitUnit(g,b,w,u,1);
 if(g.state!=='play')return;
@@ -13667,7 +13667,7 @@ for (const e of M.us) {
 if (!e.alive) { if (!e.m7dd) m7Died(G, e); continue }
 if (e.m7c && e.combat && !e.reset) m7Bond(G, m7Council(G, e).filter(m7Live), e.m7c.c, 1);
 if (!e.combat || e.reset || e.m7down) continue;
-if (!G.heroic && e.enr && e.kind === 'boss') { e.m7enr = (e.m7enr || 0) + dt; if (e.m7enr >= 1.5) { e.m7enr -= 1.5; ev(G, { k: 'm7enrage', u: e.id }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * .3, { raw: 1 }); if (G.state !== 'play') return } } }
+if (!G.heroic && e.enr && e.kind === 'boss') { e.m7enr = (e.m7enr || 0) + dt; if (e.m7enr >= 1.5) { e.m7enr -= 1.5; ev(G, { k: 'm7enrage', u: e.id }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * .3, { raw: 1, khN: '狂暴' }); if (G.state !== 'play') return } } }
 const ram = e.def.m7.find(a => a.k === 'rampage'), fast = ram && e.hp < e.hpMax * ram.at ? ram.cdK : 1;
 const ph = e.m7ph || 1, inPh = a => !a.ph || a.ph.indexOf(ph) >= 0;
 for (const s of e.m7t) if (inPh(s.a)) s.t -= dt / fast;
@@ -13718,7 +13718,7 @@ e.bc = { id: 'm7breath', n: a.n, t: 0, dur: a.warn, intr: 0, hard: 1 }; go('cast
 }
 case 'kindle': {
 const who = pickMarks3(G, e, a.cnt, 'm7kiN').filter(p => !p.m7kin); if (!who.length) return false;
-for (const p of who) { p.m7kin = { s: e.id, t: 0, acc: 0, a }; if (a.hit) dealDmg(G, e, p, p.hpMax * a.hit * m7K(e), { raw: 1 }) } go('raise', 'm7kindle'); ev(G, { k: 'm7kindle', u: e.id, n: a.n, ids: who.map(p => p.id), boss: e.kind === 'boss' ? 1 : 0 }); return true;
+for (const p of who) { p.m7kin = { s: e.id, t: 0, acc: 0, a }; if (a.hit) dealDmg(G, e, p, p.hpMax * a.hit * m7K(e), { raw: 1, khN: a.n }) } go('raise', 'm7kindle'); ev(G, { k: 'm7kindle', u: e.id, n: a.n, ids: who.map(p => p.id), boss: e.kind === 'boss' ? 1 : 0 }); return true;
 }
 case 'armor': {
 if (e.m7arm) return false; e.m7arm = { t: a.t, dur: a.t, a }; e.m7k = a.dr; for (const b of M.balls) b.p = 0;
@@ -13771,8 +13771,8 @@ const t = m7Far(G, e, R.a); if (t) { R.id = t.id; R.tx = t.x; R.ty = t.y } R.x0 
 R.warn -= dt; if (R.warn > 0) return; if (!t) { M.gore = null; return }
 const tk = isTank(G, t), ins = G.party.filter(p => p.alive && p !== t && !(p.swal > 0) && m7GoreIn(R, p, e.r));
 ev(G, { k: 'm7goreHit', u: e.id, t: t.id, tank: tk ? 1 : 0, n: ins.length, x0: R.x0, y0: R.y0, x1: R.tx, y1: R.ty, w: R.a.w, still: R.a.still ? 1 : 0, boss: e.kind === 'boss' ? 1 : 0 });
-if (!tk) ev(G, { k: 'm7hit', t: t.id, w: 'gore' }); dealDmg(G, e, t, t.hpMax * (tk ? R.a.tank : R.a.hit) * m7K(e), { raw: 1 }); if (G.state !== 'play') { M.gore = null; return }
-for (const p of ins) { ev(G, { k: 'm7hit', t: p.id, w: 'gorePath' }); dealDmg(G, e, p, p.hpMax * R.a.path * m7K(e), { raw: 1 }); if (G.state !== 'play') { M.gore = null; return } }
+if (!tk) ev(G, { k: 'm7hit', t: t.id, w: 'gore' }); dealDmg(G, e, t, t.hpMax * (tk ? R.a.tank : R.a.hit) * m7K(e), { raw: 1, khN: R.a.n }); if (G.state !== 'play') { M.gore = null; return }
+for (const p of ins) { ev(G, { k: 'm7hit', t: p.id, w: 'gorePath' }); dealDmg(G, e, p, p.hpMax * R.a.path * m7K(e), { raw: 1, khN: R.a.n }); if (G.state !== 'play') { M.gore = null; return } }
 if (R.a.still) { M.gore = null; return }
 const dx = R.tx - R.x0, dy = R.ty - R.y0, L = len2(dx, dy) || 1, back = Math.min(L, e.r * .8); R.go = { t: 0, dur: clamp(L / 1500, .15, .5), x0: e.x, y0: e.y, x1: R.tx - dx / L * back, y1: R.ty - dy / L * back }; e.act = 'charge'; e.actT = 0;
 }
@@ -13797,7 +13797,7 @@ e.act = 'raise'; e.actT = 0; e.actId = 'm7sink'; for (const p of G.party) p.ai.m
 function m7SinkTick(G, dt) {
 const M = G.m7, S = M.sink; if (!S) return; const e = G.byId[S.s]; if (!e || !e.alive || e.reset) { M.sink = null; return }
 S.t -= dt; if (S.t > 0) return; M.sink = null; M.sea.push(S); let n = 0;
-for (const p of G.party) if (p.alive && m7InSec(S, p.x, p.y, 0)) { n++; ev(G, { k: 'm7hit', t: p.id, w: 'sea' }); p.stun = Math.max(p.stun, S.ab.stun); cancelCast(G, p); dealDmg(G, e, p, p.hpMax * S.ab.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return }
+for (const p of G.party) if (p.alive && m7InSec(S, p.x, p.y, 0)) { n++; ev(G, { k: 'm7hit', t: p.id, w: 'sea' }); p.stun = Math.max(p.stun, S.ab.stun); cancelCast(G, p); dealDmg(G, e, p, p.hpMax * S.ab.pct * m7K(e), { raw: 1, khN: S.ab.n }); if (G.state !== 'play') return }
 if(e.mob==='tq_kunpeng'){
 const p=G.player;
 const safe=p.alive&&len2(p.x-S.cx,p.y-S.cy)<=S.r&&!m7InSec(S,p.x,p.y,0);
@@ -13829,13 +13829,13 @@ const w = st.list[S.i], c = st[w]; S.acc += dt; const t = G.byId[e.target];
 if (S.acc >= c.iv && t && t.alive && !e.bc && !(e.stun > 0) && !M.roar) { S.acc = 0; const ang = datan2(t.y - e.y, t.x - e.x);
 if (w === 'spear') { e.face = ang; addZone(G, { kind: 'line', x: e.x, y: e.y, a: ang, len: c.len, w: c.w, t: c.warn, dmg: c.dmg * e.pow * m7K(e), s: e.id, n: '矛', m7s: 1 }); e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7poke', u: e.id, w }) }
 else if (w === 'axe') { e.face = ang; addZone(G, { kind: 'cone', x: e.x, y: e.y, r: c.r, a: ang, half: c.half, t: c.warn, dmg: c.dmg * e.pow * m7K(e), s: e.id, n: '斧', phys: 1, m7s: 1 }); e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7poke', u: e.id, w }) }
-else { let lo = null, lv = 2; for (const p of G.party) if (p.alive && !isTank(G, p) && !(p.swal > 0) && dist(p, e) < c.r && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; lo = p } if (lo) { e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7chop', u: e.id, t: lo.id }); dealDmg(G, e, lo, lo.hpMax * c.pct * m7K(e), { raw: 1 }) } } } }
+else { let lo = null, lv = 2; for (const p of G.party) if (p.alive && !isTank(G, p) && !(p.swal > 0) && dist(p, e) < c.r && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; lo = p } if (lo) { e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7chop', u: e.id, t: lo.id }); dealDmg(G, e, lo, lo.hpMax * c.pct * m7K(e), { raw: 1, khN: '钺' }) } } } }
 const ar = D.find(a => a.k === 'armor'); if (ar) { const A = m7Arena(G, e); if (A && !M.balls.length) for (const [fx, fy] of ar.balls) M.balls.push({ s: e.id, x: A.cx + fx * A.r, y: A.cy + fy * A.r, p: 0, by: 0 });
 const R = e.m7arm; if (R) { R.t -= dt;
 if(!R.struck && R.dur-R.t>10+1e-6 && e.mob==='tq_ge') {R.struck=1;khAftershock(G,e,'铁甲十秒未破',.86)}
 if (R.t <= 0) { e.m7arm = null; e.m7k = 0; e.dmgK *= 1 + ar.enr; ev(G, { k: 'm7armorEnd', u: e.id }) } } }
 const rm = D.find(a => a.k === 'ram'); if (rm && !M.pillars.length) { const A = m7Arena(G, e); if (A) for (const [fx, fy] of rm.pillars) M.pillars.push({ x: A.cx + fx * A.r, y: A.cy + fy * A.r, alive: 1 }); const tl = D.find(a => a.k === 'tilt'); M.tiltS = e.id; M.tiltDir = tl ? tl.dir : 0; M.tiltA = tl }
-const rp = D.find(a => a.k === 'ramp'); if (rp && inPh(rp)) { e.m7rp = (e.m7rp || 0) + dt; if (e.m7rp >= rp.iv) { e.m7rp -= rp.iv; const k = rp.pct + rp.grow * (e.m7rn = (e.m7rn || 0) + 1) - rp.grow; ev(G, { k: 'm7ramp', u: e.id, pct: Math.round(k * 1000) / 10 }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * k * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } }
+const rp = D.find(a => a.k === 'ramp'); if (rp && inPh(rp)) { e.m7rp = (e.m7rp || 0) + dt; if (e.m7rp >= rp.iv) { e.m7rp -= rp.iv; const k = rp.pct + rp.grow * (e.m7rn = (e.m7rn || 0) + 1) - rp.grow; ev(G, { k: 'm7ramp', u: e.id, pct: Math.round(k * 1000) / 10 }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * k * m7K(e), { raw: 1, khN: rp.n }); if (G.state !== 'play') return } } }
 }
 function m7Burns(B,q){
 const dx=q.x-B.x,dy=q.y-B.y,d=len2(dx,dy);
@@ -13857,11 +13857,11 @@ const M = G.m7, dead = id => { const e = G.byId[id]; return !e || !e.alive || e.
 for (let i = M.breath.length - 1; i >= 0; i--) { const B = M.breath[i]; B.t -= dt; if (B.t > 0) continue; M.breath.splice(i, 1);
 for (let j = M.cores.length - 1; j >= 0; j--) { const q = M.cores[j]; if (m7Burns(B,q)) { M.cores.splice(j, 1); ev(G, { k: 'm7coreOk', x: q.x, y: q.y }) } } }
 for (let i = M.cores.length - 1; i >= 0; i--) { const q = M.cores[i]; if (dead(q.s)) { M.cores.splice(i, 1); continue } q.t -= dt; if (q.t > 0) continue; M.cores.splice(i, 1); const e = G.byId[q.s]; e.dmgK *= 1 + q.a.enr;
-ev(G, { k: 'm7coreBoom', u: e.id, x: q.x, y: q.y }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * q.a.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
+ev(G, { k: 'm7coreBoom', u: e.id, x: q.x, y: q.y }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * q.a.pct * m7K(e), { raw: 1, khN: q.a.n }); if (G.state !== 'play') return } }
 for (const p of G.party) { const K = p.m7kin; if (!K) continue; const e = G.byId[K.s]; if (!p.alive || !e || !e.alive) { p.m7kin = null; continue } K.t += dt; K.acc += dt;
 if (K.t >= K.a.min && p.hp >= p.hpMax * K.a.clear) { p.m7kin = null; ev(G, { k: 'm7kindleOff', t: p.id }); continue }
-if (K.t >= K.a.max) { p.m7kin = null; ev(G, { k: 'm7kindleBoom', t: p.id }); ev(G, { k: 'm7hit', t: p.id, w: 'kindle' }); dealDmg(G, e, p, p.hpMax * K.a.boom * m7K(e), { raw: 1 }); for (const q of G.party) if (q !== p && q.alive && dist(q, p) < 90) dealDmg(G, e, q, q.hpMax * K.a.boom * .5 * m7K(e), { raw: 1 }); if (G.state !== 'play') return; continue }
-if (K.acc >= .5) { K.acc -= .5; dealDmg(G, e, p, p.hpMax * (K.a.base + K.a.grow * K.t) * .5 * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
+if (K.t >= K.a.max) { p.m7kin = null; ev(G, { k: 'm7kindleBoom', t: p.id }); ev(G, { k: 'm7hit', t: p.id, w: 'kindle' }); dealDmg(G, e, p, p.hpMax * K.a.boom * m7K(e), { raw: 1, khN: K.a.n }); for (const q of G.party) if (q !== p && q.alive && dist(q, p) < 90) dealDmg(G, e, q, q.hpMax * K.a.boom * .5 * m7K(e), { raw: 1, khN: K.a.n }); if (G.state !== 'play') return; continue }
+if (K.acc >= .5) { K.acc -= .5; dealDmg(G, e, p, p.hpMax * (K.a.base + K.a.grow * K.t) * .5 * m7K(e), { raw: 1, khN: K.a.n }); if (G.state !== 'play') return } }
 for (const b of M.balls) { const e = G.byId[b.s]; if (!e || !e.alive || !e.m7arm) { b.p = 0; b.by = 0; continue }
 const mine = khBallMine(G), on = G.party.some(p => (!mine || p === G.player) && p.alive && !(p.stun > 0) && len2(p.x - b.x, p.y - b.y) <= 42); if (on) b.p += dt;
 if (b.p >= e.m7arm.a.load) { const a = e.m7arm.a; e.m7arm = null; e.m7k = 0; e.stun = a.stun; e.bc = null; e.swing = null; e.act = 'stag'; e.actT = 0; e.vulnT = a.vt; e.vulnK = a.vuln; for (const q of M.balls) { q.p = 0; q.by = 0 } ev(G, { k: 'm7ballista', u: e.id, x: b.x, y: b.y }); break } }
@@ -13879,7 +13879,7 @@ if (late && G.khDuty?.review) khReviewFault(G,'fog');
 lost++; if (p === G.player && G.khDuty && G.khDuty.fog && F.a.t - F.t > 6 + 1e-6) {
 G.khDuty.fog = 0; khCall(G, 'fog', '掉出亮圈了，尽快追上指南车', -1);
 }
-dealDmg(G, e, p, p.hpMax * F.a.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return }
+dealDmg(G, e, p, p.hpMax * F.a.pct * m7K(e), { raw: 1, khN: F.a.n }); if (G.state !== 'play') return }
 F.lag=lag;
 if(F.lag===8 && !F.second) {F.second=1;khAftershock(G,e,'持续掉队八秒',1.24,3,[75,1.34,1.43])}
 if(!F.struck && lost && F.dur-F.t>6+1e-6) {F.struck=1;khAftershock(G,e,'雾中有人掉队',.68)}
@@ -13889,13 +13889,13 @@ const R = M.ram; if (R) { const e = G.byId[R.s]; if (!e || !e.alive || e.reset) 
 else if (R.go) { const g = R.go; g.t += dt; const f = Math.min(1, g.t / g.dur); e.x = lerp(g.x0, g.x1, f); e.y = lerp(g.y0, g.y1, f); clampB(G, e); if (f >= 1) { e.bc = null; e.act = ''; M.ram = null } }
 else { R.warn -= dt; const P = M.pillars[R.p]; e.face = datan2(P.y - e.y, P.x - e.x); if (R.warn <= 0) { const dx = P.x - e.x, dy = P.y - e.y, d = len2(dx, dy) || 1, gx = P.x - dx / d * 50, gy = P.y - dy / d * 50; let blk = null;
 for (const q of G.party) if (q.alive && isTank(G, q) && (q.id === R.c || q.id !== e.target) && len2(q.x - gx, q.y - gy) < 80) { blk = q; break }
-if (blk) { ev(G, { k: 'm7ramBlock', u: e.id, t: blk.id }); dealDmg(G, e, blk, blk.hpMax * R.a.tank * m7K(e), { raw: 1 }); if (G.state !== 'play') return; const k = Math.max(0, dist(e, blk) - e.r - blk.r - 4) / d; R.go = { t: 0, dur: .35, x0: e.x, y0: e.y, x1: e.x + dx * k, y1: e.y + dy * k } }
+if (blk) { ev(G, { k: 'm7ramBlock', u: e.id, t: blk.id }); dealDmg(G, e, blk, blk.hpMax * R.a.tank * m7K(e), { raw: 1, khN: R.a.n }); if (G.state !== 'play') return; const k = Math.max(0, dist(e, blk) - e.r - blk.r - 4) / d; R.go = { t: 0, dur: .35, x0: e.x, y0: e.y, x1: e.x + dx * k, y1: e.y + dy * k } }
 else { P.alive = 0; M.tilt += R.a.tilt; khAftershock(G,e,'天柱断裂',.735); ev(G, { k: 'm7ramBreak', u: e.id, x: P.x, y: P.y, n: M.pillars.filter(q => q.alive).length }); R.go = { t: 0, dur: .4, x0: e.x, y0: e.y, x1: P.x - dx / d * (e.r + 10), y1: P.y - dy / d * (e.r + 10) } }
 e.act = 'charge'; e.actT = 0 } } }
-const Ro = M.roar; if (Ro) { const e = G.byId[Ro.s]; if (!e || !e.alive || e.reset) M.roar = null; else { Ro.t -= dt; if (Ro.t <= 0) { M.roar = null; if (Ro.ph >= 3) M.tilt += 15; ev(G, { k: 'm7roar', u: e.id, n: Ro.n }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * Ro.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } } }
+const Ro = M.roar; if (Ro) { const e = G.byId[Ro.s]; if (!e || !e.alive || e.reset) M.roar = null; else { Ro.t -= dt; if (Ro.t <= 0) { M.roar = null; if (Ro.ph >= 3) M.tilt += 15; ev(G, { k: 'm7roar', u: e.id, n: Ro.n }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * Ro.pct * m7K(e), { raw: 1, khN: Ro.n }); if (G.state !== 'play') return } } } }
 if (M.tilt > 0) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (!e || !e.alive || !e.combat || e.reset || !A) M.tilt = 0;
 else { M.tiltAcc = (M.tiltAcc || 0) + dt; const ux = dcos(M.tiltDir), uy = dsin(M.tiltDir), lim = A.r - M.tiltA.water, hurt = M.tiltAcc >= 1; if (hurt) M.tiltAcc -= 1;
-for (const p of G.party) if (p.alive && !(p.swal > 0)) { if ((p.x - A.cx) * ux + (p.y - A.cy) * uy > lim && hurt) { ev(G, { k: 'm7flood', t: p.id }); dealDmg(G, e, p, p.hpMax * M.tiltA.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } } }
+for (const p of G.party) if (p.alive && !(p.swal > 0)) { if ((p.x - A.cx) * ux + (p.y - A.cy) * uy > lim && hurt) { ev(G, { k: 'm7flood', t: p.id }); dealDmg(G, e, p, p.hpMax * M.tiltA.pct * m7K(e), { raw: 1, khN: '洪水' }); if (G.state !== 'play') return } } } }
 }
 function m7Teth(G, dt) {
 const M = G.m7; if (!M.teth.length) return;
@@ -13904,7 +13904,7 @@ const T = M.teth[i], A = G.byId[T.a], B = G.byId[T.b], e = G.byId[T.s]; if (!A |
 T.t -= dt; if (T.t > 0) continue; M.teth.splice(i, 1); const d = dist(A, B), ok = T.mode === 'near' ? d <= T.ab.near : d >= T.ab.far;
 ev(G, { k: ok ? 'm7tethOk' : 'm7tethHit', u: e.id, a: A.id, b: B.id, mode: T.mode });
 if(!ok && (e.mob==='tq_kunpeng'||e.mob==='tq_gonggong')) khAftershock(G,e,T.ab.n+'未解',e.mob==='tq_kunpeng'?.68:.52,3,[38,.8,1.02]);
-if (!ok) for (const p of [A, B]) { ev(G, { k: 'm7hit', t: p.id, w: 'teth' }); p.stun = Math.max(p.stun, T.ab.stun); cancelCast(G, p); dealDmg(G, e, p, p.hpMax * T.ab.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return }
+if (!ok) for (const p of [A, B]) { ev(G, { k: 'm7hit', t: p.id, w: 'teth' }); p.stun = Math.max(p.stun, T.ab.stun); cancelCast(G, p); dealDmg(G, e, p, p.hpMax * T.ab.pct * m7K(e), { raw: 1, khN: T.ab.n }); if (G.state !== 'play') return }
 }
 }
 const m7HeadN = (G, e) => e.m7h ? e.m7h.slots.filter(s => { const h = G.byId[s.id]; return h && h.alive }).length : 0;
@@ -13936,7 +13936,7 @@ for (let i = M.stumps.length - 1; i >= 0; i--) {
 const S = M.stumps[i], B = S.s ? G.byId[S.s] : null; if (S.s && (!B || !B.alive || B.reset)) { M.stumps.splice(i, 1); continue }
 const by = G.byId[S.by]; if (!by || !by.alive) { S.khMine = false; const q = m7Sealer(G, S); S.by = q ? q.id : 0 }
 const on = G.party.filter(p => (!S.khMine || G.player === p) && p.alive && len2(p.x - S.x, p.y - S.y) <= S.r + p.r * .5);
-if (on.length) { S.p += dt; if (S.blood) { S.acc += dt; if (S.acc >= .5) { S.acc -= .5; for (const p of on) { dealDmg(G, B, p, p.hpMax * S.blood * .5, { raw: 1 }); if (G.state !== 'play') return } } }
+if (on.length) { S.p += dt; if (S.blood) { S.acc += dt; if (S.acc >= .5) { S.acc -= .5; for (const p of on) { dealDmg(G, B, p, p.hpMax * S.blood * .5, { raw: 1, khN: '断颈毒血' }); if (G.state !== 'play') return } } }
 if (S.p >= S.need) { M.stumps.splice(i, 1); if (B) B.m7h.slots[S.slot].burnt = G.t + 45; ev(G, { k: 'm7sealOk', mine: S.khMine ? 1 : 0, x: S.x, y: S.y, kind: S.kind, by: on[0].id }); continue } }
 S.t -= dt; if (S.t > 0) continue; M.stumps.splice(i, 1);
 if (S.kind === 'neck') { if (!B || !B.m7h) continue; const a = B.m7h.a; let n = m7HeadN(G, B), got = 0; if (n < a.max) { m7Head(G, B, S.slot); n++; got++ } if (n < a.max) { const j = m7FreeSlot(G, B, S.slot); if (j >= 0) { m7Head(G, B, j); got++ } } ev(G, { k: 'm7regrow', mine: S.khMine ? 1 : 0, u: B.id, x: S.x, y: S.y, n: got }) }
@@ -13946,7 +13946,7 @@ else { const e = mkMob(G, S.mob, S.lv, S.x, S.y, { hpK: G.map ? G.map.hpK : 1, d
 function m7Chorus(G, dt) {
 const M = G.m7, S = M.chorus; if (!S) return; const e = G.byId[S.s]; if (!e || !e.alive || e.reset) { M.chorus = null; return }
 S.warn -= dt; if (S.warn > 0) return; M.chorus = null; const h = m7HeadN(G, e), k = (h ? .18 + S.a.pct * h : .07) * m7K(e);
-ev(G, { k: 'm7chorusHit', u: e.id, h }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * k, { raw: 1 }); if (G.state !== 'play') return }
+ev(G, { k: 'm7chorusHit', u: e.id, h }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * k, { raw: 1, khN: S.a.n }); if (G.state !== 'play') return }
 }
 function m7Bond(G, L, b, boss) {
 for (const e of L) { let o = null; for (const q of L) if (q !== e && len2(q.x - e.x, q.y - e.y) < b.near) { o = q; break }
@@ -17589,6 +17589,33 @@ ch.gold -= respecCost(ch); delete ch.khMain; ch.tal = {};
 eachSkillBar(ch, c => { delete c.tkOff; delete c.retSlots; delete c.tearSlot; c.bar = c.bar.map(id => CLS[c.cls].sk.includes(id) ? id : ''); repairSkillBar(c) });
 return true;
 }
+const KH_TAL_KEYS = ['tal', 'khMain', 'bar', 'lvOff', 'tkOff', 'retSlots', 'tearSlot', 'barSet', 'otherBar'];
+const khTalCopy = ch => JSON.parse(JSON.stringify(Object.fromEntries(KH_TAL_KEYS.map(k => [k, ch[k]]))));
+function khTalPut(ch, kit) { for (const k of KH_TAL_KEYS) { if (kit[k] === undefined) delete ch[k]; else ch[k] = kit[k] } }
+const khTalDraft = ch => ({ cls: ch.cls, lv: ch.lv, gold: respecCost(ch), ...khTalCopy(ch) });
+function khTalTop(ch, ti) {
+for (const b of botTrees(ch.cls, ti)) for (const t of TREE[ch.cls][b].t) while (talAdd(ch, t.id));
+if (!khMainSet(ch, ti)) return false;
+khMainBarRefresh(ch);
+eachSkillBar(ch, c => { for (const { slot, id } of khMainBarPlan(c, khSpec(c), true)) c.bar[slot] = id });
+return true;
+}
+function khTalPlan(ch, ti) {
+if (!TREE[ch.cls]?.[ti]) return null;
+const keep = khTalDraft(ch), wash = khTalDraft(ch), cost = talSpent(ch) ? respecCost(ch) : 0;
+if (cost) talReset(wash);
+if (!khTalTop(wash, ti)) return null;
+return khTalTop(keep, ti) && talSpent(keep, ti) >= talSpent(wash, ti) ? { kit: khTalCopy(keep), cost: 0 } : { kit: khTalCopy(wash), cost };
+}
+function talDrop(ch, id) {
+const t = TAL[id], tal = { ...ch.tal }, sum = [0, 0, 0];
+if (!t || t.cls !== ch.cls || !tal[id]) return false;
+if (!--tal[id]) delete tal[id];
+for (const x of Object.keys(tal).map(k => TAL[k]).sort((a, b) => talNeed(a) - talNeed(b))) { if (sum[x.tree] < talNeed(x)) return false; sum[x.tree] += tal[x.id] }
+if (sum[khSpec(ch)?.ti ?? 0] < 5) return false;
+ch.tal = tal; eachSkillBar(ch, repairSkillBar);
+return true;
+}
 const QBY = {}; for (const Q of QUEST) QBY[Q.id] = Q;
 const qNeed = Q => Q.obj.n || 1;
 function qState(ch, Q) { if (ch.qd[Q.id]) return 'done'; const s = ch.q[Q.id]; if (s) return s.n >= qNeed(Q) ? 'ready' : 'on'; if ((Q.pre && !ch.qd[Q.pre]) || ch.lv < Q.lv) return 'locked'; return 'avail' }
@@ -18035,9 +18062,39 @@ function khFitKeep(ch,p){
 const common=id=>!!ITEM[id]?.khOrange?.common;
 return khFitBranch(p)&&!SLOTS.some(s=>common(p.eq?.[s]))?SLOTS.find(s=>common(ch.eq[s]))||'':'';
 }
+function khFitBuild(ch,p){
+const b=!khFitBranch(p)&&p?.build,map=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+return map(b)&&b.tv===TAL_VER&&TREE[ch.cls]?.[b.ti]&&map(b.tal)&&Array.isArray(b.bar)?b:null;
+}
+function khFitBar(ch,b){
+const c={cls:ch.cls,lv:ch.lv,tal:ch.tal,khMain:ch.khMain,bar:Array.isArray(b.bar)?b.bar.slice(0,SK_SLOTS):[],tkOff:b.tkOff?1:0},at=i=>Number.isInteger(i)&&i>=-1&&i<SK_SLOTS;
+c.lvOff=Object.fromEntries((LV_SK[ch.cls]||[]).filter(id=>b.lvOff?.[id]).map(id=>[id,1]));
+if(Array.isArray(b.retSlots)&&b.retSlots.length===2&&b.retSlots.every(at)&&(b.retSlots[0]===-1||b.retSlots[0]!==b.retSlots[1]))c.retSlots=b.retSlots.slice();
+if(at(b.tearSlot))c.tearSlot=b.tearSlot;
+repairSkillBar(c);
+return skillBarCopy(c);
+}
+function khFitTrain(ch,p){
+const b=khFitBuild(ch,p);if(!b)return null;
+const c=khTalDraft(ch),swap=khSpec(ch)?.ti!==b.ti,cost=swap&&talSpent(ch)?respecCost(ch):0;
+if(swap){
+if(cost)talReset(c);
+for(const id of Object.keys(b.tal).filter(id=>Object.hasOwn(TAL,id)).sort((x,y)=>talNeed(TAL[x])-talNeed(TAL[y])))
+for(let n=b.tal[id];n>0&&talAdd(c,id);n--);
+if(!khTalTop(c,b.ti))return null;
+}
+Object.assign(c,khFitBar(c,b));
+if(b.otherBar)c.otherBar=khFitBar(c,b.otherBar);else delete c.otherBar;
+c.barSet=b.barSet===1&&c.otherBar?1:0;
+return {kit:khTalCopy(c),cost,swap};
+}
+function khFitBars(ch,p){
+const t=khFitTrain(ch,p),line=c=>[c.barSet||0,c.bar,c.otherBar?.bar||0].join();
+return !t||line(t.kit)===line(ch);
+}
 function khFitMatch(ch,p){
-const linked=khFitBranch(p),keep=khFitKeep(ch,p);
-return !!p && (!linked||khSpec(ch)?.ti===linked-1) && SLOTS.every(s=>s===keep||(p.eq?.[s]||'')===(ch.eq[s]||''));
+const linked=khFitBranch(p),keep=khFitKeep(ch,p),ti=linked?linked-1:khFitBuild(ch,p)?.ti;
+return !!p && (ti===undefined||khSpec(ch)?.ti===ti) && SLOTS.every(s=>s===keep||(p.eq?.[s]||'')===(ch.eq[s]||''));
 }
 function khFitSave(ch,index,name){
 if(!Number.isInteger(index)||index<0||index>2)return false;
@@ -18046,7 +18103,8 @@ const eq={};
 for(const s of SLOTS)if(ch.eq[s]&&ITEM[ch.eq[s]])eq[s]=ch.eq[s];
 if(!Object.keys(eq).length)return false;
 const clean=Array.from(khPlain(name||ch.khFits[index]?.name||'').trim()).slice(0,8).join('');
-ch.khFits[index]={name:clean||KH_FIT_NAMES[index],eq};
+const main=khSpec(ch);
+ch.khFits[index]={name:clean||KH_FIT_NAMES[index],eq,...(main?{build:{tv:TAL_VER,ti:main.ti,...khTalCopy(ch)}}:{})};
 return true;
 }
 function khFitApply(ch,index) {
@@ -18092,6 +18150,16 @@ if(!khRogueTrain(ch,index))return fail('未能切换刺客主修，原方案已�
 if(ch.khHunterTrial!==1||p.khHunter!==index+1)return fail('猎人预设无效');
 if(G&&ch===CH&&!canSetSkills())return fail('请在脱战后再切换主修');
 if(!khHunterTrain(ch,index))return fail('未能切换猎人主修，原方案已保留');
+}else{
+const t=khFitTrain(ch,p),change=t&&!khFitBars(ch,p);
+if(t?.swap||change){
+if(G&&ch===CH){
+if(!canSetSkills())return fail('请在脱战后再换主修和技能栏');
+if(G.kind==='dungeon'&&roleOfChar({cls:ch.cls,...t.kit})!==roleOf(G.player))return fail('换职责请先回城');
+}
+if(ch.gold<t.cost)return fail('换主修要 '+t.cost+' 金，还差 '+(t.cost-ch.gold)+' 金');
+ch.gold-=t.cost;khTalPut(ch,t.kit);
+}
 }
 const off=worn.find(id=>ITEM[id]?.khOrange?.common&&!khOrangeWorn({eq},true))||'';
 ch.bag=bag.concat(worn);
@@ -21222,16 +21290,31 @@ if(!mayEquip(ch,it))return false;
 const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]];
 return !!old&&itemScore(old,ch)>=itemScore(it,ch);
 }
+function khOtherSuit(ch,id){
+const it=ITEM[id];
+return !!(it?.setTier||it?.legacyWeave)&&it.q===3&&!canUse(ch.cls,it)&&!it.legend&&!it.khRare&&!khFitProtected(ch,id)&&!khWished(ch,id);
+}
+function khOldSuit(ch,id){
+const it=ITEM[id],on=it&&ITEM[ch.eq[khEquipSlot(ch,it)]];
+if(!(it?.setTier||it?.legacyWeave)||it.q!==3||!mayEquip(ch,it)||it.legend||it.khRare||khFitProtected(ch,id)||khWished(ch,id)||isUp(ch,id))return false;
+return it.setTier?on?.setTier>=it.setTier||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id):!!on&&itemScore(on,ch)>=itemScore(it,ch);
+}
 function khMayPass(ch,row){
-return !row.decided&&!row.wing&&!row.mount&&!row.teamMount&&khSafeSpare(ch,row.id);
+return !row.decided&&!row.wing&&!row.mount&&!row.teamMount&&(khSafeSpare(ch,row.id)||khOtherSuit(ch,row.id));
+}
+function khMayGreed(ch,row){
+const it=ITEM[row.id];
+return !!it&&!row.personal&&!row.wing&&!canUse(ch.cls,it)&&(khSafeSpare(ch,row.id)||khOtherSuit(ch,row.id))&&
+(!it.setTier||row.rolls.every(x=>x.me||x.choice==='pass'));
 }
 function khSalvageValue(id){return clamp(Math.floor((ITEM[id].il-30)/6)+1,1,5)}
+const khScrapable=(ch,id)=>ITEM[id]?.q===3&&(khSafeSpare(ch,id)||khOtherSuit(ch,id)||khOldSuit(ch,id));
 function khSpareRows(ch){
-return ch.bag.flatMap((id,i)=>ITEM[id]?.q===3&&khSafeSpare(ch,id)?[{id,i,value:khSalvageValue(id)}]:[]);
+return ch.bag.flatMap((id,i)=>khScrapable(ch,id)?[{id,i,value:khSalvageValue(id),...(khOldSuit(ch,id)?{own:1}:{})}]:[]);
 }
 function khSalvage(ch,rows,sell){
 if(!rows.length||new Set(rows.map(x=>x.i)).size!==rows.length||
-!rows.every(x=>ch.bag[x.i]===x.id&&ITEM[x.id]?.q===3&&khSafeSpare(ch,x.id)))return false;
+!rows.every(x=>ch.bag[x.i]===x.id&&khScrapable(ch,x.id)))return false;
 const gone=new Set(rows.map(x=>x.i));
 ch.bag=ch.bag.filter((_,i)=>!gone.has(i));
 if(sell)ch.gold+=rows.reduce((s,x)=>s+ITEM[x.id].price,0);
@@ -21285,8 +21368,8 @@ const h='<div class="khWork"><div class="row">'+[['tidy','整理紫装'],['set',
 '<div class="note" style="padding:5px">山海精粹 '+ess+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
 let body='',actions=[{t:'返回背包',fn:khFitBack}];
 if(tab==='tidy'){
-body='<div class="dim">仅列出无提升的普通紫装，已排除橙装、换装方案、心愿和特殊装备。</div>'+
-rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'" checked>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
+body='<div class="dim">列出用不上的紫装。自己职业的旧套装默认不勾，橙装、换装方案和心愿不会列进来。</div>'+
+rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'"'+(x.own?'':' checked')+'>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
 if(!rows.length)body+='<div class="note">没有可以批量处理的紫装。</div>';
 else for(const sell of [true,false])actions.push({t:sell?'批量出售':'分解',big:!sell,fn:()=>{
 const selected=new Set(Array.from($$('#pbody [data-scrap]')).filter(b=>b.checked).map(b=>+b.dataset.scrap));
@@ -51582,7 +51665,7 @@ const layers = TAL_NEED.map((g, r) => { const ts = tr.t.filter(t => (t.row || 0)
 return (r ? '<div class="tlk' + (open ? ' on' : '') + '"></div>' : '') + '<div class="tly' + (open ? '' : ' lock') + (r === 5 ? ' top' : '') + '"><h5>第' + TAL_LAYER_N[r] + '层' + (g ? '<i>' + g + '</i>' : '') + '</h5><div class="tns">' + ts.map(node).join('') + '</div>' + (open ? '' : locked ? '<div class="lk">只有主修能点</div>' : '<div class="lk">这一系<br>投满 ' + g + ' 点开</div>') + '</div>' }).join('');
 const per = t => t.max > 1 && t.d.indexOf('每点') < 0 && t.d.indexOf(' / ') < 0 ? '（每点）' : '';
 return head + '<div class="tlayers"><div class="tlh"><b>' + tr.n + '</b><small>' + tr.d + '</small>' + khPathPeek(cur, main) + '</div><div class="tlr">' + layers + '</div></div></div>' +
-'<div id="idet"><div class="tx">' + (T ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + T.n + '</b>　' + (CH.tal[T.id] || 0) + ' / ' + T.max + '　<span class="dim">' + '第' + TAL_LAYER_N[T.row || 0] + '层' + (talRuleLock(CH,T) ? '，只有主修能点' : talNeed(T) ? '，这一系先投 ' + talNeed(T) + ' 点' : '') + '</span><br>' + talText(T) + per(T) + khPathTalentNote(T, main) : khPathHint(cur, main)) + '</div>' + (T ? '<button class="big" id="tadd"' + (editable && talCan(CH, T.id) && khPathRoleOK('add', T.id) ? '' : ' disabled') + '>' + (talRuleLock(CH,T) ? '仅限主修' : !editable ? '脱战后加点' : talCan(CH,T.id) && !khPathRoleOK('add', T.id) ? '回城后加点' : '加一点') + '</button>' : '') + '</div>';
+'<div id="idet"><div class="tx">' + (T ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + T.n + '</b>　' + (CH.tal[T.id] || 0) + ' / ' + T.max + '　<span class="dim">' + '第' + TAL_LAYER_N[T.row || 0] + '层' + (talRuleLock(CH,T) ? '，只有主修能点' : talNeed(T) ? '，这一系先投 ' + talNeed(T) + ' 点' : '') + '</span><br>' + talText(T) + per(T) + khPathTalentNote(T, main) : khPathHint(cur, main)) + '</div>' + (T && KH_TAL_BACK?.ch === CH && CH.tal[T.id] ? '<button class="btn" id="tcut"' + (editable && talDrop({ ...CH, ...khTalCopy(CH) }, T.id) ? '' : ' disabled') + '>减一点</button>' : '') + (T ? '<button class="big" id="tadd"' + (editable && talCan(CH, T.id) && khPathRoleOK('add', T.id) ? '' : ' disabled') + '>' + (talRuleLock(CH,T) ? '仅限主修' : !editable ? '脱战后加点' : talCan(CH,T.id) && !khPathRoleOK('add', T.id) ? '回城后加点' : '加一点') + '</button>' : '') + '</div>';
 }
 function talPageBind(B) { for (const b of B.querySelectorAll('.tcard')) b.onclick = () => { sfx('click'); TAL_TREE = +b.dataset.tree; TAL_SEL = ''; buildMenu() } }
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', '<style id="tal2css">' +
@@ -53360,6 +53443,7 @@ for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); if(b.dataset
 arenaSpot();
 bgSpot();
 ksSpot();
+cityWeek();
 socialCity();
 cityLay();
 paintIcons($('#s-city'));
@@ -53370,7 +53454,7 @@ const when=s.cls==='rogue'?'满星时':s.cls==='paladin'?'三印时':s.cls==='wa
 const note=khBasicBonus(s)?'野外和副本连续攻击同一目标，第 4 次起'+when+'提高主目标直伤。手动出招、换目标或停手超过 3 秒后重计。':'';
 return '基础自动在交战后只施放「'+khBarName(id,SK[id],s.flags)+'」。'+note+'其他技能、强化和走位由你控制。';
 }
-function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
+function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; KH_TAL_BACK = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 const TAL_IC = { arm: 'st_arm', crit: 'st_crit', thr: 'st_thr', spd: 'st_spd', regen: 'st_regen', rage: 'st_rage', pet: 'paw', exec: 'slash', lifecrit: 'mend', bigground: 'ground', wardheal: 'ward', hotstreak: 'flame', boomtrap: 'trap', venom: 'poison' };
 const talIc = t => ICO.has('tx_'+t.id)?'tx_'+t.id:t.stat === 'pet' ? 'paw' : t.ic || (t.learn ? SK[t.learn].ic : t.sk && SK[t.sk] ? SK[t.sk].ic : TAL_IC[t.stat || t.flag] || 'gem'), talCol = t => t.learn ? SK[t.learn].col : t.sk && SK[t.sk] ? SK[t.sk].col : '#e8d8ac';
@@ -53412,7 +53496,8 @@ skPageBind(B);
 for (const b of B.querySelectorAll('.qc')) b.onclick = () => { sfx('click'); Q_SEL = b.dataset.id; buildMenu() };
 const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
 on('#tadd', () => { if (canSetSkills() && khPathRoleOK('add', TAL_SEL) && talAdd(CH, TAL_SEL)) { khChime('talent'); khFollowOrange(); saveGame(); if (G) syncHero(); buildMenu() } else sfx('fail', .6) });
-on('#treset',khResetPrompt);
+on('#tcut', () => { if (KH_TAL_BACK?.ch === CH && canSetSkills() && talDrop(CH, TAL_SEL)) { sfx('click'); khTalDone() } else sfx('fail', .6) });
+on('#treset',khResetPrompt);on('#tfill',()=>khTalFill(+$('#tfill').dataset.ti));on('#tback',khTalUndo);
 on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
 on('#khGiftMenu',khGiftDialog);
 on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { SAVE.set.quality=(khQuality()+1)%3;SAVE.set.low=Number(SAVE.set.quality===2);khApplyQuality();saveGame();buildMenu() });
@@ -53750,6 +53835,13 @@ function cityCss() {
 #s-city.vista:not(.tour) #cbar .btn canvas{position:relative;box-sizing:content-box;padding:2px;background:linear-gradient(#352e24,#14110e);border:1px solid #876d49;border-radius:4px;box-shadow:inset 0 0 0 1px #181510,0 1px 2px #000c;filter:none}
 #s-city.vista:not(.tour) #cbar .meet-gate canvas{border-color:#edbd64;background:linear-gradient(#714428,#321e19);filter:none}
 #s-city.vista:not(.tour) #soc-strip{bottom:calc(58px + var(--safeCity,0px));background:linear-gradient(90deg,#21190ecc,transparent);border:none}
+/* 这周进度：名字下面一排，和右边的「城内」齐平。::before 把能点的范围放大一圈 */
+#khWeek{position:absolute;left:calc(var(--sl,0px) + 14px);top:44px;z-index:2;display:flex;gap:6px}
+#s-city.tour #khWeek{display:none}
+#khWeek button{position:relative;display:flex;align-items:center;gap:4px;height:30px;padding:0 8px 0 5px;font:600 12px var(--serif);color:#fff1d0;background:#241911cc;border:1px solid #d3ac6999;border-radius:3px;text-shadow:0 1px 2px #000;white-space:nowrap}
+#khWeek button::before{content:'';position:absolute;inset:-7px -3px}
+#khWeek b{font:700 13px/1 var(--num);color:#ffdf94}
+#khWeek .due::after{content:'';position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#ed4a3a;box-shadow:0 0 0 1px #ffc394}
 #s-city.vista.slim:not(.tour) #ctop{gap:5px}
 #s-city.vista.slim:not(.tour) #ctop .xp{min-width:48px;font-size:9px}
 #s-city.vista.slim:not(.tour) #ctop .xp em{font-size:9px;letter-spacing:0}
@@ -53757,6 +53849,33 @@ function cityCss() {
 #s-city.vista.slim:not(.tour) #cbar .btn{font-size:10.5px}
 `;
   document.head.appendChild(st);
+}
+// 满级以后这周还差什么：团本打了几个、秘境最好几层、升下一阶的晨星碎片。只读角色记录，不另存
+function khWeekGoals(ch){
+  const raids=[];
+  for(const id of DG_LIST.filter(id=>DUNGEON[id].raid&&!raidNeedWhy(id)).reverse())for(const heroic of [true,false]){
+    const all=raidBosses(id),done=raidWeek(ch,heroic).done,n=all.filter(b=>done.includes(b)).length;
+    if(n||!heroic||all.some(b=>ch.khHeroBook?.[b]))raids.push({id,heroic,n,all:all.length});
+  }
+  // 先接着打到一半的，再挑靠后还没打的，都打完了就显示最靠后那个
+  const raid=raids.find(r=>r.n&&r.n<r.all)||raids.find(r=>!r.n)||raids[0];
+  ksSync(ch);
+  // 身上生效的核心、通用依次看，哪件还能升就攒哪件。都没有就指着主修那件核心
+  const worn=[khOrActive(ch),khOrActive(ch,true)].filter(Boolean),id=worn.find(id=>khOrTier(ch,id)<3)||worn[0]||khOrangeId(ch.cls,khSpec(ch)?.ti??0);
+  const step=worn.length&&KH_ORANGE_UP[id]?.[khOrTier(ch,id)],have=ch.khShards||0;
+  return {raid,ks:ch.ksWeekBest?.lv||0,chest:!!ch.ksChest,orange:{id,have,cost:step?.cost||0,ready:!!step&&have>=step.cost&&khOrPassed(ch,id,step)}};
+}
+function cityWeek(){
+  let box=$('#khWeek');
+  if(!CH||CH.lv<LV_CAP||!dgOpen()){box?.remove?.();return}
+  if(!box){box=document.createElement('div');box.id='khWeek';$('#s-city').insertBefore(box,$('#cbar'))}
+  const back=()=>{buildCity();uiShow('city')},{raid,ks,chest,orange}=khWeekGoals(CH);
+  const rows=[];
+  if(raid)rows.push(['data-ui="five"','团本',raid.n+'/'+raid.all,(raid.heroic?'英雄 · ':'')+DUNGEON[raid.id].n,()=>openMeetStone(raid.id,back,raid.heroic)]);
+  if(ksOpen(CH))rows.push(['data-ui="dg" data-col="#9fd8e0"','秘境',ks?ks+' 层':'未打',chest?'周宝箱可以领了':'这周最好的一层',()=>ksPanel(back),chest]);
+  rows.push(['data-ic="gem"','碎片',orange.cost?orange.have+'/'+orange.cost:String(orange.have),orange.ready?'晨星碎片够了，可以升阶':'晨星碎片',()=>khCollectionPage(back,'legend',orange.id),orange.ready]);
+  box.innerHTML=rows.map(([icon,name,value,title,,due],i)=>'<button data-week="'+i+'" title="'+title+'" aria-label="'+name+' '+value+'，'+title+'"'+(due?' class="due"':'')+'>'+cvs(icon,18)+name+' <b>'+value+'</b></button>').join('');
+  for(const b of box.querySelectorAll('[data-week]'))b.onclick=()=>{sfx('click');rows[+b.dataset.week][4]()};
 }
 /* buildCity 最后叫：换算、排热点牌、记下自己和走动的人的位置 */
 /* 新的两个入口沿用底栏按钮；缩窄时均分宽度，不挤掉聊天或设置。 */
@@ -53829,7 +53948,7 @@ function cityLay() {
 /* 名字不能压的地方（画面坐标）：热点牌、顶栏、底栏的键、消息条、自己。半秒量一次 */
 function cityBlocks() {
   if (NOW - CITY_L.blockT < .5) return CITY_L.block; CITY_L.blockT = NOW; const z = CITY_L.z, B = [];
-  for (const e of $$('#s-city .spot, #s-city #ctop>*, #cbar .btn, #soc-strip')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); B.push([Math.min(a.x, c.x) / z, Math.min(a.y, c.y) / z, Math.max(a.x, c.x) / z, Math.max(a.y, c.y) / z]) }
+  for (const e of $$('#s-city .spot, #s-city #ctop>*, #khWeek, #cbar .btn, #soc-strip')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); B.push([Math.min(a.x, c.x) / z, Math.min(a.y, c.y) / z, Math.max(a.x, c.x) / z, Math.max(a.y, c.y) / z]) }
   const P = CITY_L.hero, w=khRideOf(CH)?62:20;
   if (P) B.push([P.x-w*P.s,P.y-94*P.s,P.x+w*P.s,P.y]);
   return CITY_L.block = B;
@@ -54107,6 +54226,7 @@ function khPathRoleOK(action,value) {
   if (G?.kind!=='dungeon') return true;
   const trial={cls:CH.cls,tal:CH.tal,khMain:CH.khMain};
   if (action==='reset') {trial.tal={}; delete trial.khMain}
+  else if (action==='fill') Object.assign(trial,{tal:value.tal,khMain:value.khMain});
   else if (action==='add') trial.tal={...CH.tal,[value]:(CH.tal[value]||0)+1};
   else if (!khMainSet(trial,value)) return false;
   return roleOfChar(trial)===roleOf(G.player);
@@ -54115,11 +54235,40 @@ function khPathPartyTip() {
   if (G?.kind!=='dungeon' || !TREE[CH.cls].some(t=>t.role && t.role!==roleOf(G.player))) return '';
   return '本次副本担任'+ROLE_N[roleOf(G.player)]+'。脱战可切同职责主修，改换职责请先回城。';
 }
+// 刚点满的那一次。没离开菜单前能整个撤回，也能一点点减掉再加，都不另花钱
+let KH_TAL_BACK=null;
+// 看着哪一系就点满哪一系。主修已经点到头了就不出这个键
+function khTalFillButton(main,editable) {
+  if (KH_TAL_BACK?.ch===CH) return '<button id="tback" class="btn sm khSetMain">撤回</button>';
+  const ti=talTreeNow(), plan=khTalPlan(CH,ti);
+  if (!plan || main?.ti===ti && !talLeft(CH) && talSpent({cls:CH.cls,tal:plan.kit.tal},ti)===talSpent(CH,ti)) return '';
+  const lack=plan.cost-CH.gold, ok=editable && lack<=0 && khPathRoleOK('fill',plan.kit);
+  return '<button id="tfill" class="btn sm khSetMain" data-ti="'+ti+'"'+(ok?'':' disabled')+'>一键点满'+TREE[CH.cls][ti].n+
+    (lack>0?' · 差 '+lack+' 金':plan.cost?' · '+plan.cost+' 金':'')+'</button>';
+}
+function khTalFill(ti) {
+  const plan=canSetSkills() && khTalPlan(CH,ti);
+  if (!plan || CH.gold<plan.cost || !khPathRoleOK('fill',plan.kit)) return sfx('fail');
+  const old={ch:CH,cost:plan.cost,kit:khTalCopy(CH)};
+  CH.gold-=plan.cost; khTalPut(CH,plan.kit); KH_TAL_BACK=old;
+  TAL_TREE=ti; TAL_SEL=''; khChime('talent'); khTalDone();
+}
+function khTalUndo() {
+  const old=KH_TAL_BACK;
+  if (old?.ch!==CH || !canSetSkills() || !khPathRoleOK('fill',old.kit)) return sfx('fail');
+  CH.gold+=old.cost; khTalPut(CH,old.kit); KH_TAL_BACK=null;
+  TAL_TREE=-1; TAL_SEL=''; sfx('coin'); khTalDone();
+}
+function khTalDone() {
+  khFollowOrange(); saveGame();
+  if (G) { G.input.press.length=0; G.input.hold.fill(0); syncHero() }
+  buildMenu();
+}
 function khPathHead(main,editable) {
   const role=roleOfChar(CH), cost=respecCost(CH), read=KH_PATH_UI.read, reset=khPathRoleOK('reset');
   return '<div class="khPathHead"><div><button data-khread="0" aria-pressed="'+!read+'">天赋加点</button><button data-khread="1" aria-pressed="'+read+'">主修与爆发</button></div>'+
-    '<span class="role r-'+role+'">'+ROLE_N[role]+'</span><span class="khPathNow">'+(main ? (talDeepTree(CH)>=0?'锁定':main.manual?'指定':'自动')+'主修 · '+TREE[CH.cls][main.ti].n : khPathName(main))+'</span>'+
-    '<span class="gold">余点 <b>'+talLeft(CH)+'</b></span><button id="treset" class="btn sm"'+(editable && reset && talSpent(CH) && CH.gold>=cost?'':' disabled')+'>'+(reset?'洗点 '+cost+' 金':'回城洗点')+'</button></div>';
+    '<span class="role r-'+role+'">'+ROLE_N[role]+'</span><span class="khPathNow">'+(main ? (talDeepTree(CH)>=0?'':main.manual?'指定':'自动')+'主修 · '+TREE[CH.cls][main.ti].n : khPathName(main))+'</span>'+
+    '<span class="gold">余点 <b>'+talLeft(CH)+'</b></span><button id="treset" class="btn sm"'+(editable && reset && talSpent(CH) && CH.gold>=cost?'':' disabled')+'>'+(reset?'洗点 '+cost+' 金':'回城洗点')+'</button>'+khTalFillButton(main,editable)+'</div>';
 }
 function khPathCard(ti,main) {
   const d=khPathDef(CH.cls,ti), on=main?.ti===ti;
@@ -54141,6 +54290,8 @@ function khPyroTip(ch){
   return '';
 }
 function khPathHint(ti,main) {
+  const back=KH_TAL_BACK?.ch===CH && KH_TAL_BACK;
+  if (back && main) return '<span class="ok">已点满'+TREE[CH.cls][main.ti].n+'系'+(back.cost?'，花了 '+back.cost+' 金':'')+'，技能栏一起换好了。</span><br>想调整就点选天赋减一点再加。离开这页前可以撤回'+(back.cost?'，钱全退':'')+'。';
   const d=khPathDef(CH.cls,ti), n=talSpent(CH,ti), name=TREE[CH.cls][ti].n;
   const intro=CH.lv<2?'2 级起每升一级得 1 点。':'点选天赋，再点「加一点」。';
   const source=main?.ti===ti?'当前主修':'触发预览';
@@ -55656,7 +55807,8 @@ r.progress = (r.gain ? r.gain + ' 人熟练度 +1' : '队友熟练度已满') +
 r.streak++;
 const R = mkRng(skHash([G.seed, id, r.streak, 'crew'].join('|')));
 const advisor = bots[Math.floor(R() * bots.length)];
-const plan = lesson || CREW_FIX[r.issue] || tips[(r.streak - 1) % tips.length];
+const top = G.khWorst?.id && raidCrewId(G.khWorst.id) === id ? G.khWorst : null;
+const plan = (top ? top.n + '一下倒了 ' + top.count + ' 人。' : '') + (lesson || CREW_FIX[r.issue] || tips[(r.streak - 1) % tips.length]);
 r.tip = advisor.name + '「' + plan + '」';
 if (r.streak >= r.nextAsk && R() < .3) {
 let tired = bots.filter(u => u !== advisor && crewVerdict(u, G).k === 'bad');
@@ -55917,7 +56069,8 @@ function khReviewFinish(g,bots,id,win){
 const d=g.khDuty, last=CH.khReview;
 if(win){delete CH.khReview;return ''}
 const faults=raidCrewId(d?.mob)===id&&d?.review;
-const keys=faults ? Object.keys(faults).filter(k=>g.t-faults[k]<=24).sort((a,b)=>faults[b]-faults[a]) : [];
+const worst=faults&&raidCrewId(g.khWorst?.id)===id ? g.khWorst.keys.filter(k=>Object.hasOwn(KH_REVIEW,k)) : [];
+const keys=faults ? [...worst,...Object.keys(faults).filter(k=>!worst.includes(k)&&g.t-faults[k]<=24).sort((a,b)=>faults[b]-faults[a])] : [];
 const practice={};
 if (raidCrewId(d?.mob)===id) for (const u of bots) {
 const seen=khCrewNotes(g,u);
@@ -55928,7 +56081,7 @@ const ids=bots.map(khReviewId);
 const ready=last?.boss===id&&Array.isArray(last.ids)?ids.filter(x=>last.ids.includes(x)):[];
 const key=ready.length&&Array.isArray(last.keys)?keys.find(k=>last.keys.includes(k)):'';
 CH.khReview={boss:id,keys,ids,key:key||'',ready:key?ready:[],practice};
-if(!key)return '';
+if(!key)return worst.length?'下把'+KH_REVIEW[worst[0]][1]+'。':'';
 const [cause,action]=KH_REVIEW[key];
 if(CH.guild&&typeof khLifeLog==='function'){
 const members=bots.filter(u=>ready.includes(khReviewId(u))&&khGuildOwn(CH,khGuildPerson(u.soc,u.name,u.cls)));
@@ -58002,9 +58155,9 @@ const khRaidDiary = (() => {
     const f = g.khFight = {
       id, start: b && Number.isFinite(b.combatT) ? Math.min(g.t,b.combatT) : g.t, low:b ? 100 : null,
       missed:0, stopped:0, hit:0, bad:0, ok:0, dead:0, got:0, dealt:0, healed:0,
-      shots:{}, rows:[], repeats:{}, lastActive:g.t
+      shots:{}, rows:[], repeats:{}, falls:{}, worst:null, lastActive:g.t
     };
-    g.khWipe = null;
+    g.khWipe = g.khWorst = null;
     if (!b) return f;
     const key = bookKey(g.heroic);
     const book = ch[key] || (ch[key] = {});
@@ -58033,12 +58186,15 @@ const khRaidDiary = (() => {
       if (weight < rows[low].weight) return;
       rows.splice(low,1);
     }
-    rows.push({time,text,weight});
+    const row = {time,text,weight};
+    rows.push(row);
+    return row;
   }
   function extract(f) {
     const keep = f.rows.slice().sort((a,b)=>b.weight-a.weight || b.time-a.time).slice(0,5);
-    // 同拍的命中和倒地也要保留原先的先后次序。
-    return f.rows.filter(x=>keep.includes(x)).map(x=>[Math.floor(x.time),String(x.text).slice(0,90)]);
+    // 同拍的命中和倒地也要保留原先的先后次序。一下倒人最多的那一行提到最前面，输多半输在那里。
+    const top = f.worst?.row;
+    return f.rows.filter(x=>keep.includes(x)).sort((a,b)=>(b===top)-(a===top)).map(x=>[Math.floor(x.time),String(x.text).slice(0,90)]);
   }
   const zoneName = {cone:'正面扇形',line:'直线攻击',circle:'地面圆圈'};
   const otherHits = {
@@ -58062,26 +58218,44 @@ const khRaidDiary = (() => {
     }
     if (e.v > 0) {
       const shot = f.shots[e.t] || (f.shots[e.t] = {});
-      shot.v = e.v; shot.from = e.s; shot.tick = g.tick;
+      shot.v = e.v; shot.from = e.s; shot.tick = g.tick; shot.n = e.n;
       if (u === g.player) f.got += e.v;
     }
     if (e.av && !(kind === 'cone' && isTank(g,u))) {
       f.hit++;
       const me = e.t === g.player.id;
       if (me && ((kind==='circle' && duties?.spread) || (kind==='line' && duties?.lanes))) return;
-      line(f,t,who(g,e.t)+'被'+(zoneName[kind] || '范围攻击')+'击中，损失 '+num(e.v)+' 生命',me?6:2,'area'+kind+(me?'me':''));
+      line(f,t,who(g,e.t)+'被'+(e.n && e.n!=='普攻' ? '「'+e.n+'」' : zoneName[kind] || '范围攻击')+'击中，损失 '+num(e.v)+' 生命',me?6:2,'area'+kind+(me?'me':''));
     }
   }
   function down(f,g,e,t) {
     const u = g.byId[e.u]; if (!u || u.team !== 0) return;
     const s = f.shots[u.id], me = u === g.player;
     f.dead++;
+    const move = s && s.tick === g.tick ? s.n : '';
     let msg = who(g,e.u)+'（'+role(u)+'）'+(f.dead===1?'最先倒下':'倒下');
     if (s && s.tick === g.tick) {
-      const src = g.byId[s.from];
-      msg += '，'+(src?.name ? src.name.split(' · ').pop()+'造成 ' : '最后一击 ')+num(s.v)+' 伤害';
+      const src = g.byId[s.from], by = src?.name ? src.name.split(' · ').pop() : '';
+      msg += move && move!=='普攻' ? '，死于「'+move+'」 '+num(s.v)+' 伤害' : '，'+(by ? by+(move||'')+'造成 ' : '最后一击 ')+num(s.v)+' 伤害';
     }
-    line(f,t,msg,me?10:f.dead===1?9:f.dead===g.party.length?4:1);
+    const row = line(f,t,msg,me?10:f.dead===1?9:f.dead===g.party.length?4:1);
+    if (move && move!=='普攻') fall(f,g,u,t,move,row);
+  }
+  // 同一招一秒内倒下两人以上合成一行。记住倒人最多的那一下，复盘也从它说起。
+  // 狂暴和大半队伍已经倒下以后的收尾不算主因。
+  function fall(f,g,u,t,name,row) {
+    let q = f.falls[name];
+    if (!q || t-q.at>1) q = f.falls[name] = {t,ids:[],rows:[],row:null,main:name!=='狂暴' && (g.party.filter(v=>v.alive).length+g.ev.filter(e=>e.k==='die' && g.byId[e.u]?.team===0).length)*2>=g.party.length};
+    q.at = t; q.ids.push(u.id); if (row) q.rows.push(row);
+    const n = q.ids.length;
+    if (n<2) return;
+    f.rows = f.rows.filter(r=>!q.rows.includes(r) && r!==q.row); q.rows = [];
+    q.row = line(f,q.t,name+'一下倒了 '+n+' 人：'+q.ids.map(id=>who(g,id)).join('、'),q.main?20+n:4) || null;
+    if (!q.main || f.worst && f.worst!==q && f.worst.ids.length>=n) return;
+    f.worst = q;
+    // 复盘只留最近一次失误的时间，后面会被盖掉，所以当场记下这一下之前 6 秒错在哪
+    const faults = g.khDuty?.review || {};
+    g.khWorst = {id:f.id,n:name,count:n,keys:Object.keys(faults).filter(k=>g.t-faults[k]<=6).sort((a,b)=>faults[b]-faults[a])};
   }
   function note(f,g,e,t,duties) {
     const k = e.k, me = e.t === g.player.id;
@@ -58218,6 +58392,7 @@ const khRaidDiary = (() => {
   .kr-meter b{margin-left:4px;color:#eac88a;font-size:13px}
   .kr-log{margin:3px 0}
   .kr-log div{min-height:22px;overflow-wrap:anywhere}
+  .kr-log .kr-top span{color:#ffce8a;font-weight:600}
   .kr-log time{flex:none;width:41px;color:#b49a70;text-align:right;font-size:12px}
   .kr-log div:after{content:'';flex:1;border-bottom:1px dotted #493827}
   .kr-book{display:grid;grid-template-columns:26% minmax(0,1fr);gap:13px}
@@ -58246,7 +58421,7 @@ const khRaidDiary = (() => {
   </style>`;
   const bar = n => '<div class="kr-track"><i style="width:'+Math.min(100,Math.max(0,Number(n)||0))+'%"></i></div>';
   const portrait = id => cvs('data-mob="'+id+'"',70,58);
-  const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s])=>'<div><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
+  const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s],i)=>'<div'+(!i && /一下倒了 \d+ 人/.test(s)?' class="kr-top"':'')+'><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
   const label = (s,n) => '<span>'+esc(s)+'<b>'+esc(n)+'</b></span>';
   const rank = (s,n) => '<div><span>'+s+'</span><strong>'+n+'</strong></div>';
   const stats = a => '<div class="kr-title"><strong>关键时刻</strong><small>你的伤害 '+num(a.dealt)+'　治疗 '+num(a.healed)+'　承伤 '+num(a.got)+'</small></div>';
@@ -59798,6 +59973,7 @@ function khLootRecap(q) {
   const wing=q.rolls[0]?.teamMount;
   const team=wing?'<button class="khl-log" data-wing>'+cvs('data-khlride="emberwing"',52,34)+'<strong class="q4">烬翼幼龙</strong><span>'+khLootOutcome(wing)+'</span><span class="dim">查看点数 ›</span></button>':'';
   return khLootStyle()+'<div class="khl">'+khLootHeader(q)+team+steed+khDropCard(kept,q.before||{})+rows+
+    (q.rolls.some(r=>!r.personal&&!canUse(CH.cls,ITEM[r.id])&&r.rolls.find(x=>x.me)?.choice==='greed')?'<div class="khl-hint">职业不符的已自动贪婪。</div>':'')+
     (q.last?'<div class="khl-hint">通关奖励　+40 金币</div>':'')+'</div>';
 }
 // 只保留本趟的战报，避免把整份队员快照或已发放物品再次写入存档。
@@ -59838,7 +60014,7 @@ function khRunLoot(done,boss) {
   PAUSED=true;
   let auto=!!(boss && q.boss===boss && G?.kind==='dungeon' && G.five?.loot===q &&
     G.auto && !G.raid && !q.rolls.some(r=>r.teamMount));
-  let box, page=0,skipWeak=false;
+  let box, page=0,skipWeak=false,halt=null;
   // 每次重画使旧回调失效，连点或已移除的按钮不能再次结算。
   function panel(html,buttons) {
     if(!box){box=$('#s-pop .pop');box.classList.add('khLootBox')}
@@ -59948,34 +60124,37 @@ function khRunLoot(done,boss) {
       r.announced=true;khChime('relic',it.q);
     }
     // 两种模式共用投骰、同点加掷、公会分装与存盘。自动领取后与下一次决定或出队一起保存。
-    const btn=[], next=()=>{ q.index++;if(auto)draw();else commit(draw) };
+    // 职业不符的自动贪婪，赢了收进背包，不停在结果页，最后的分配结果里都看得到。没办成就停下来问
+    const quiet=!auto&&halt!==r&&khMayGreed(CH,r);
+    const btn=[], next=()=>{ q.index++;if(auto||quiet)draw();else commit(draw) };
     if (!r.decided) {
       const choose=choice=>{
         if (!khDecideRoll(CH,r,choice)){
-          if(auto){auto=false;draw()}
+          if(auto||quiet){auto=false;halt=r;draw()}
           return;
         }
         q.before ||= {...CH.eq}; r.gear={...CH.eq}; r.before=old||''; r.slot=slot;
         settle(r,()=>{
           if(G)socialLoot([r],q.boss);
-          if(!auto)sfx('dice');
+          if(!auto&&!quiet)sfx('dice');
           draw();
         });
       };
       if(auto)return choose(use?'need':'greed');
+      if(quiet)return choose('greed');
       if(skipWeak&&khMayPass(CH,r))return choose('pass');
       for (const choice of ['need','greed','pass']) btn.push({
-        t:KH_CHOICE[choice], big:choice===(gain?'need':'greed'), disabled:choice==='need' && !use,
+        t:KH_CHOICE[choice], big:choice===(gain?'need':khOtherSuit(CH,r.id)?'pass':'greed'), disabled:choice==='need' && !use,
         fn:()=>choose(choice)
       });
     } else if (r.won && !r.claim) {
       const take=how=>{
-        if (!khClaimRoll(CH,r,how,how==='sell')) {auto=false;draw();return}
+        if (!khClaimRoll(CH,r,how,how==='sell')) {auto=false;halt=r;draw();return}
         if (auto&&r.orGift) feed(khOrangeGot(CH,r.orGift),'#ffae4a');      // 全自动不出分配结果页，在这里说
         if (how!=='sell'&&how!=='hold') khChime(r.firstEpic||it.legend&&!khSealed(it)?'relic':'gear',it.q);
         next();
       };
-      if(auto)return take(full?'hold':'bag');
+      if(auto||quiet)return take(full?'hold':'bag');
       const canWear=!khGearLocked(CH) && old!==r.id && (khOrangeClash(CH,it,slot)?!!khOrangePlan(CH,r.id,slot,-1):khCanSlot(CH,it,slot) && (!full || !old));
       const wear={t:'换上',big:gain,fn:()=>caution?panel('<div class="note">'+(old?'换下 '+itName(old)+'，':'')+'穿上 '+itName(r.id)+'。<br><span class="bad">'+caution+'</span></div>',[{t:'取消',fn:draw},{t:'确认更换',big:true,fn:()=>take('wear')}]):take('wear')};
       if(canWear&&gain)btn.push(wear);
@@ -59987,11 +60166,11 @@ function khRunLoot(done,boss) {
       }
       if(canWear&&!gain)btn.push(wear);
       if(CH.guild&&!khSealed(it)&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
-    } else if(auto)return next();
+    } else if(auto||quiet||r.rolls.find(x=>x.me)?.choice==='pass')return next();      // 自己放弃的不用再看谁拿了，最后一起列
     else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
-    const n=skipWeak?0:q.rolls.slice(q.index).filter(x=>khMayPass(CH,x)).length;
-    if(n>1)btn.push({t:'放弃无提升 ×'+n,fn:()=>panel('<div class="note">放弃剩下的 '+n+' 件无提升装备？套装、心愿、稀有装备和橙装仍会逐件询问。</div>',
-      [{t:'返回',fn:draw},{t:'确认放弃',fn:()=>{skipWeak=true;draw()}}])});
+    const n=skipWeak?0:q.rolls.slice(q.index).filter(x=>khMayPass(CH,x)&&!khMayGreed(CH,x)).length;
+    // 剩下用不上的一下放弃，别的职业的套装也算。自己职业的套装、心愿、稀有装备和橙装还是逐件问
+    if(n>1)btn.push({t:'放弃用不上的 ×'+n,fn:()=>{skipWeak=true;draw()}});
     panel(rollHtml(q),btn);
   }
   if(khLootUnsaved.has(q))commit(draw);else draw();
@@ -62540,10 +62719,10 @@ const p=CH.khFits?.[i],same=khFitMatch(CH,p);
 const now=p&&SLOTS.filter(s=>p.eq[s]).length||0;
 const saved=p&&SLOTS.filter(s=>p.eq[s]&&hasItem(CH,p.eq[s])).length||0;
 const il=p?Math.round(SLOTS.reduce((n,s)=>n+(ITEM[p.eq[s]]?.il||0),0)/SLOTS.length*10)/10:0;
-const icon=p?cvs('id="khFitPortrait'+i+'"',41,54):'<i>＋</i>';
-return '<div class="khFPlan'+(same?' current':'')+'">'+icon+'<div class="khFPlanText"><b>'+esc(p?.name||title)+(same?'　<em>身上</em>':'')+'</b>'+
-'<span>'+(p?'装等 '+il+'　'+(saved===now?now+' 件':'缺 '+(now-saved)+' 件'):'空方案')+'</span></div>'+
-(p?'<button class="btn sm" data-khapply="'+i+'"'+(same||locked?' disabled':'')+'>换上</button>':'')+
+const icon=p?cvs('id="khFitPortrait'+i+'"',41,54):'<i>＋</i>',build=khFitBuild(CH,p),cost=build&&khFitTrain(CH,p)?.cost;
+return '<div class="khFPlan'+(same?' current':'')+'">'+icon+'<div class="khFPlanText"><b>'+esc(p?.name||title)+(build?' · 主修'+TREE[CH.cls][build.ti].n:'')+(same?'　<em>身上</em>':'')+'</b>'+
+'<span>'+(p?'装等 '+il+'　'+(saved===now?now+' 件':'缺 '+(now-saved)+' 件')+(cost?'　换主修 '+cost+' 金':''):'空方案')+'</span></div>'+
+(p?'<button class="btn sm" data-khapply="'+i+'"'+(same&&khFitBars(CH,p)||locked?' disabled':'')+'>换上</button>':'')+
 '<button class="btn sm" data-khedit="'+i+'">'+(p?'管理':'保存当前')+'</button></div>'
 }).join('');
 const linked=CH.khFits?.some(khFitBranch);
@@ -62551,14 +62730,14 @@ const note=msg||(locked?'战斗中无法切换装备，可以保存当前搭配�
 (CH.khRogueTrial?'刺客预设会一起换上装备、天赋和两套默认技能栏。':
 CH.khPaladinTrial?'骑士预设会一起换上装备、天赋和两套默认技能栏。切换职责请先回城。':
 CH.khHunterTrial?'猎人预设会一起换上装备、天赋和两套默认技能栏。':'战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。'):
-'方案装备不会被自动替换。同款多件时，可手动出售多余的。');
+'换上时主修和技能栏一起换，换主修花一次洗点的钱。');
 popup('换装方案','<div class="khFPlans">'+rows+'<p class="khFStatus">'+esc(note)+'</p></div>',[{t:'返回',fn:khFitBack}]);
 for(let i=0;i<3;i++){
 const p=CH.khFits?.[i],cv=$('#khFitPortrait'+i);
 if(p&&cv?.getContext)khFitPortrait(cv,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,khFitBranch(p)?khLegendFormView(ITEM[p.eq.weapon],i):CH));
 }
 for(const b of $$('#pbody [data-khapply]'))b.onclick=()=>{
-const i=+b.dataset.khapply,linked=khFitBranch(CH.khFits?.[i]);
+const i=+b.dataset.khapply,linked=khFitBranch(CH.khFits?.[i])||khFitBuild(CH,CH.khFits?.[i]);
 const before=linked?{...CH}:null,r=khFitApply(CH,i);
 if(!r.ok){sfx('fail');khFitChooser(r.reason);return}
 if(!saveGame()&&before){
@@ -62580,7 +62759,7 @@ const saved=CH.khFits?.[i],eq=saved?saved.eq:CH.eq;
 const show=SLOTS.filter(s=>eq[s]&&ITEM[eq[s]]);
 const rows=show.map(s=>'<span>'+cvs('data-it="'+eq[s]+'"',22)+itName(eq[s])+'</span>').join('');
 const h='<div class="khFPlans"><label>方案名　<input id="khFitName" maxlength="8" value="'+esc(saved?.name||KH_FIT_NAMES[i])+'"></label>'+
-'<div class="khFStatus">'+(khFitBranch(saved)?clsN(CH.cls)+'预设。覆盖或移除后，此栏将不再联动天赋和技能。':saved?'已保存的装备。覆盖时使用当前身上的整套装备。':'将保存当前身上的 '+show.length+' 件装备。')+'</div>'+
+'<div class="khFStatus">'+(khFitBranch(saved)?clsN(CH.cls)+'预设。覆盖后改记你现在的装备、主修和技能栏。':(saved?'覆盖时记下现在的装备':'记下现在的 '+show.length+' 件装备')+'、主修和技能栏。')+'</div>'+
 '<div class="khFSaved">'+(rows||'<span class="dim">空</span>')+'</div></div>';
 const back=()=>khFitChooser(),buttons=[{t:'取消',fn:back}];
 const name=()=>$('#khFitName').value.trim().slice(0,8)||KH_FIT_NAMES[i];
@@ -68493,7 +68672,7 @@ if(!canSetSkills()||!khPathRoleOK('reset')||!talSpent(ch))return;
 const back=()=>{buildMenu();uiShow('menu')};
 popup('重置天赋？','<div class="note">花费 '+respecCost(ch)+' 金返还 '+talSpent(ch)+' 点天赋，相关技能会从技能栏移除。</div>',[
 {t:'不洗了',big:1,fn:back},{t:'洗点',fn:()=>{
-if(ch===CH&&canSetSkills()&&khPathRoleOK('reset')&&talReset(ch)){sfx('coin');saveGame();if(G)syncHero()}
+if(ch===CH&&canSetSkills()&&khPathRoleOK('reset')&&talReset(ch)){KH_TAL_BACK=null;sfx('coin');saveGame();if(G)syncHero()}
 back();
 }}]);
 }
