@@ -180,6 +180,17 @@ run(function journey(){
   raidFrom(ch,'youdu',false); // 先建本周进度，再检查预览
   const hi={...q.pool.find(m=>m.raidTier===2&&m.c==='mage'),x:.75,sp:0};
   const lo={...hi,n:'素衣',raidTier:undefined};
+  // 英雄自动补位给相同职业的治疗配互补主修；原队、候选和手动搭配不动。
+  for(const sp of [0,1])for(const heroic of [true,false]){
+    const first={...q.pool.find(m=>m.c==='priest'&&m.raidTier===2),sp};
+    const second={...first,n:'新雨'};
+    const group={...q,heroic,S:[{r:'heal',i:0},{r:'heal',i:1}],B:[first,null],pool:[second]};
+    MEET.fill(group);
+    check.equal(group.B[0],first);check.equal(first.sp,sp);
+    check.equal(group.B[1].sp,heroic?1-sp:sp);check.equal(second.sp,sp);
+    group.B[1]=second;MEET.fill(group);
+    check.equal(group.B[1],second);check.equal(second.sp,sp);
+  }
   const before=khSerialize(SAVE);
   const group={...q,pool:[lo,hi],S:[{r:'dps',i:0}],B:[null]};
   MEET.fill(group);check.equal(group.B[0].n,hi.n);

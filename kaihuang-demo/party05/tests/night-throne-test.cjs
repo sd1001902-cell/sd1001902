@@ -91,7 +91,7 @@ function throne(){
   }
   for(const heroic of [true,false])for(const cls of classes){
     const {g,b,n,p}=battle('nt_dragon',12,heroic,cls);
-    const armored=Math.round(1000/(heroic?1.35*1.28:1.25*1.10));
+    const armored=Math.round(1000/(heroic?1.35*1.30:1.25*1.10));
     assert.equal(ntDamage(g,p,b,1000,{}),armored);
     assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
     assert.equal(ntDamage(g,p,b,b.hpMax,{}),b.hp-Math.ceil(b.hpMax*.7));
@@ -212,6 +212,20 @@ function throne(){
     n.hero=hero;
     const active=heroic&&hero==='dps';
     assert.equal(ntRecoilK(g,b),active?.12:1);
+    // 单独测第三阶段接光。主流程测试会把血量设到转阶段下限，反噬被截断。
+    ntAdvance(g,b,n,3);
+    b.hp=Math.ceil(b.hpMax*.35);
+    const before=b.hp;
+    g.t=n.final-39.9;
+    ntBellTick(g,b,n,TICK);
+    const light=n.cast.light,catcher=g.byId[light.by];
+    for(let i=0;i<60&&n.cast;i++){
+      catcher.x=light.x;catcher.y=light.y;
+      g.t+=TICK;ntBellTick(g,b,n,TICK);
+    }
+    assert.equal(n.lights,1);
+    const rate={tank:.029,heal:.023,dps:.020}[hero];
+    assert(Math.abs(before-b.hp-b.hpMax*rate)<=1,hero+' 接光反噬');
     for(const stage of [1,2,3]){
       n.stage=stage;b.hp=Math.ceil(b.hpMax*[0,1,.7,.35][stage]);
       n.faults=0;n.brand=1;

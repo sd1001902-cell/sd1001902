@@ -174,6 +174,23 @@ function exercise(){
     assert.equal(p.gcd,0);assert.ok(!p.cast&&!m[0].shield)
   }
 
+  // 仅英雄大雾的护佑队友恢复跟车时的瞬发盾，玩家、普通和雾外仍走原有救急逻辑。
+  for(const mode of ['hero','normal','clear','player','cooldown','noMana']){
+    const {g,p,m,b,step}=scene(1,{auto:true,mates:3,mateCore:1});
+    step(.1);
+    const q=mode==='player'?p:m[0];
+    cancelCast(g,q);q.gcd=0;q.res=mode==='noMana'?0:q.resMax;
+    q.cds.p_ward=mode==='cooldown'?3:0;
+    g.heroic=mode!=='normal';g.m7={fog:mode==='clear'?null:{s:b.id}};
+    for(const a of g.party){a.hp=a.hpMax*.7;a.shield=0}
+    m[2].hp=m[2].hpMax*.3;
+    const target=q.ftarget;
+    assert.equal(khOrWant(g,q,b,[b],false),mode==='hero',mode);
+    assert.equal(m[2].shield>0,mode==='hero',mode);
+    assert.equal(q.ftarget,target);
+    if(mode==='hero')assert(q.cds.p_ward>0&&q.res<q.resMax);
+  }
+
   // —— 魂灯：两次存量、回充、双灼不消失、倍数 ——
   const burn=(core,sum=0)=>{
     const t=scene(2,{core}),{g,p,b,step}=t;step(.1);

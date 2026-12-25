@@ -10,6 +10,10 @@ function run(){
   const count=(g,k)=>g.ev.filter(e=>e.k===k).length;
   const raids=['youdu','tianqing','night'];
   const limits=KH_HEROIC.enrage;
+  // 这些时限独立于线上表，避免一次整体放宽仍通过计时器测试。
+  for(const [id,seconds] of Object.entries({tq_chiyou:230,nt_rider:172,nt_king:173,nt_dragon:235})){
+    assert.equal(limits[id],seconds,id+' 狂暴时限');
+  }
   assert.equal(KH_HEROIC.grace,8);
   assert.deepEqual(Object.keys(limits).sort(),raids.flatMap(raidBosses).sort());
   function scene(dg,id,heroic=true){
@@ -41,6 +45,11 @@ function run(){
     const normal=scene(dg,id,false);
     assert(!normal.g.khDuty.rage);
     const {g,b}=scene(dg,id);
+    if(id==='tq_chiyou')for(const h of [false,true]){
+      const fight=scene(dg,id,h),fog=fight.b.def.m7.find(a=>a.k==='fog');
+      assert(m7Fire(fight.g,fight.b,fog));
+      assert.equal(fight.g.m7.fog.r,140,'指南车实际安全半径');
+    }
     const d=g.khDuty.rage,initial=b.dmgK;
     assert(d && d.start===b.combatT && d.limit===limits[id],id);
     assert(d.limit>30 && d.limit<=normal.b.def.enrage,id);

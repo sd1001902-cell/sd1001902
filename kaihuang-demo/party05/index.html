@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="019c203ba43b">
+<meta name="kh-ver" content="c883f0270dd6">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -9429,12 +9429,12 @@ nt_rider:[25,22], nt_siren:[15,28], nt_king:[32,30]
 };
 const KH_RAID_BALANCE={
 youdu:[[1,1,1],[1.10,1.08,1.15]],
-tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.38,1.10,1.14]}],
+tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.44,1.11,1.17]}],
 night:[[1.10,1.08,1.15],{
 nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
 nt_count:[1.15,1.15,1.20],nt_witch:[1.08,1.08,1.08],
 nt_rider:[1.62,1.26,1.40],nt_siren:[1.15,1.15,1.25],
-nt_king:[1.365,1.25,1.40],nt_dragon:[1.28,1.20,1.27]
+nt_king:[1.365,1.25,1.40],nt_dragon:[1.30,1.20,1.30]
 }]
 };
 function khRaidBalance(id,heroic){
@@ -9454,9 +9454,9 @@ enrage:{
 t_fei:190, t_taowu:230, t_tuo:290, t_qiongqi:255,
 t_lei:235, t_hundun:255, t_yong:295, t_taotie:275,
 tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:195, tq_chen:235,
-tq_zhurong:205, tq_ge:220, tq_chiyou:240, tq_gonggong:250,
+tq_zhurong:205, tq_ge:220, tq_chiyou:230, tq_gonggong:250,
 nt_gargoyle:185, nt_wolf:200, nt_count:230, nt_witch:220,
-nt_rider:191, nt_siren:220, nt_king:184, nt_dragon:243
+nt_rider:172, nt_siren:220, nt_king:173, nt_dragon:235
 },
 bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };
@@ -12320,7 +12320,7 @@ const delay=1.9;
 addZone(g,{kind:'circle',x:m.x,y:m.y,r:92,dmg:b.pow*1600,t:delay,s:b.id,n:'晨光余焰',ntShock:'fire',khWave:'bell'});
 n.goal='接光成功 · 立刻出红圈';n.until=t+delay;
 }
-ntBacklash(g,b,(n.hero==='tank'?.029:n.hero==='heal'?.023:.020)+(g.heroic?.010:0));
+ntBacklash(g,b,n.hero==='tank'?.029:n.hero==='heal'?.023:.020);
 return;
 }
 }
@@ -13686,7 +13686,7 @@ go('raise', 'm7duel'); ev(G, { k: 'm7duel', u: e.id, n: a.n, t: t.id, dur: a.t }
 }
 case 'fog': {
 if (M.fog) return false; const A = m7Arena(G, e); if (!A) return false; const an = G.rnd() * TAU, rr = A.r * .55;
-M.fog = { s: e.id, t: a.t, dur: a.t, r: a.r+(G.heroic&&e.mob==='tq_chiyou'?14:0), cx: A.cx, cy: A.cy, rr, an, w: a.spd / rr * (G.rnd() < .5 ? 1 : -1), x: A.cx + dcos(an) * rr, y: A.cy + dsin(an) * rr, acc: 0, a };
+M.fog = { s: e.id, t: a.t, dur: a.t, r: a.r, cx: A.cx, cy: A.cy, rr, an, w: a.spd / rr * (G.rnd() < .5 ? 1 : -1), x: A.cx + dcos(an) * rr, y: A.cy + dsin(an) * rr, acc: 0, a };
 go('raise', 'm7fog'); ev(G, { k: 'm7fog', u: e.id, n: a.n, t: a.t }); return true;
 }
 case 'ram': {
@@ -14880,10 +14880,11 @@ const h=p.hp/p.hpMax;low=Math.min(low,h);if(h<.8)wounded++;
 if(khAtoneOn(g,s,p))n+=h<1;
 else if((!(p.shield>0)||p.shK==='p_prayer')&&h<.95&&(!bare||h<bare.hp/bare.hpMax))bare=p
 }
-if(wounded>=3||low<KH_PRI.atone.safe||u.res<u.resMax*KH_PRI.atone.mana||
-u.sk.includes('p_purify')&&!(u.cds.p_purify>0)&&g.party.some(p=>p.alive&&hasBuff(p,'dot')))return;
-if(bare&&khPriCast(g,u,'p_ward',bare))return true;
-if(!n||!still)return;
+const urgent=wounded>=3||low<KH_PRI.atone.safe||u.res<u.resMax*KH_PRI.atone.mana||
+u.sk.includes('p_purify')&&!(u.cds.p_purify>0)&&g.party.some(p=>p.alive&&hasBuff(p,'dot'));
+const escort=g.heroic&&g.m7?.fog&&u.kind==='bot'&&u!==g.player;
+if(bare&&(!urgent||escort)&&khPriCast(g,u,'p_ward',bare))return true;
+if(urgent||!n||!still)return;
 return khPriCast(g,u,'p_smite')||undefined
 },
 hud(g,u,s){
@@ -58281,6 +58282,12 @@ const MEET = (() => {
         if(B.some(m=>same(m,p))||!jobs[r].includes(p.c))continue;
         const m={...p};
         if(role(m)!==r)m.sp=TREE[m.c].findIndex(t=>(t.role||'dps')===r);
+        // 高装等旅人的筛选与默认主修都依赖姓名，容易连续选中同系治疗。
+        // 英雄团补空位时尽量让两位同职业治疗互补。已入队的人和手选主修保持原样。
+        if(q.heroic&&q.D.raid&&r==='heal'&&B.some(o=>o&&o.c===m.c&&o.sp===m.sp&&role(o)===r)){
+          const other=TREE[m.c].findIndex((t,j)=>t.role===r&&j!==m.sp);
+          if(other>=0)m.sp=other;
+        }
         const score=(m.c===target?2:0)+(CREW_ROLE[m.c]===r?1:0)+(khInviteMine(p)?.65:0)+Math.min(1,(career(p).n||0)*.15)+(m.x??.58)*.93+readiness(q,m,scores)-count(m.c)*1.35+khLifeWeight(khGuildPerson(m.id,m.n,m.c),together,q.D.raid);
         if(score>rank){best=m;rank=score}
       }

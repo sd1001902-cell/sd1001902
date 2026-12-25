@@ -279,8 +279,7 @@ function ntBellTick(g,b,n,dt){
         n.goal='接光成功 · 立刻出红圈';n.until=t+delay;
       }
       // 坦克负责牵制龙颚，治疗负责抬血，接光时由另一名队员协击。
-      // 英雄接光成功多削一成龙心血量（首领总血量的 1%），失误不补伤害。
-      ntBacklash(g,b,(n.hero==='tank'?.029:n.hero==='heal'?.023:.020)+(g.heroic?.010:0));
+      ntBacklash(g,b,n.hero==='tank'?.029:n.hero==='heal'?.023:.020);
       return;
     }
   }

@@ -63,16 +63,16 @@ const KH_RAID_EXTRA_HP={
 };
 // 相对 66b458 的倍率。顺序为生命、常规伤害、机制伤害。黑龙第一项只调整前两阶段龙甲。
 // 一行可以是整本共用的数组，也可以按首领写；按首领写时 _ 是没单列的首领用的那一行。
-// 英雄王庭保留骑士、伪王的输出检验，放宽四件过渡队的时限。蚩尤看跟车，黑龙看接光。
-// 每个难度在同一批阵容中逐个首领复验，普通与英雄不会因进入者的装备改变倍率。
+// 英雄蚩尤检验跟车和转火，骑士与伪王检验狂暴前的有效输出。
+// 难度按首领固定，普通和英雄独立。队伍换装、换人、熟练度变化均不改变倍率。
 const KH_RAID_BALANCE={
   youdu:[[1,1,1],[1.10,1.08,1.15]],
-  tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.38,1.10,1.14]}],
+  tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.44,1.11,1.17]}],
   night:[[1.10,1.08,1.15],{
     nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
     nt_count:[1.15,1.15,1.20],nt_witch:[1.08,1.08,1.08],
     nt_rider:[1.62,1.26,1.40],nt_siren:[1.15,1.15,1.25],
-    nt_king:[1.365,1.25,1.40],nt_dragon:[1.28,1.20,1.27]
+    nt_king:[1.365,1.25,1.40],nt_dragon:[1.30,1.20,1.30]
   }]
 };
 function khRaidBalance(id,heroic){
@@ -96,9 +96,9 @@ const KH_HEROIC = {
     t_fei:190, t_taowu:230, t_tuo:290, t_qiongqi:255,
     t_lei:235, t_hundun:255, t_yong:295, t_taotie:275,
     tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:195, tq_chen:235,
-    tq_zhurong:205, tq_ge:220, tq_chiyou:240, tq_gonggong:250,
+    tq_zhurong:205, tq_ge:220, tq_chiyou:230, tq_gonggong:250,
     nt_gargoyle:185, nt_wolf:200, nt_count:230, nt_witch:220,
-    nt_rider:191, nt_siren:220, nt_king:184, nt_dragon:243
+    nt_rider:172, nt_siren:220, nt_king:173, nt_dragon:235
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };

@@ -231,6 +231,12 @@ const MEET = (() => {
         if(B.some(m=>same(m,p))||!jobs[r].includes(p.c))continue;
         const m={...p};
         if(role(m)!==r)m.sp=TREE[m.c].findIndex(t=>(t.role||'dps')===r);
+        // 高装等旅人的筛选与默认主修都依赖姓名，容易连续选中同系治疗。
+        // 英雄团补空位时尽量让两位同职业治疗互补。已入队的人和手选主修保持原样。
+        if(q.heroic&&q.D.raid&&r==='heal'&&B.some(o=>o&&o.c===m.c&&o.sp===m.sp&&role(o)===r)){
+          const other=TREE[m.c].findIndex((t,j)=>t.role===r&&j!==m.sp);
+          if(other>=0)m.sp=other;
+        }
         const score=(m.c===target?2:0)+(CREW_ROLE[m.c]===r?1:0)+(khInviteMine(p)?.65:0)+Math.min(1,(career(p).n||0)*.15)+(m.x??.58)*.93+readiness(q,m,scores)-count(m.c)*1.35+khLifeWeight(khGuildPerson(m.id,m.n,m.c),together,q.D.raid);
         if(score>rank){best=m;rank=score}
       }
