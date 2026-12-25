@@ -137,6 +137,63 @@ function exercise(){
   check.ok(g.ks.paid&&g.ks.done);check.equal(CH.keystone.lv,5,'半路回城不再多扣');
   loadGame();check.equal(CH.keystone.lv,5);
 
+  // 打到一半网页被系统关掉：下次进城退回原层并说一声，同一把只退一次，每周最多两次。只记在这台设备，不进存档。
+  {
+    const says=[],real=toast,now=Date.now,book=()=>JSON.parse(localStorage.getItem(SAVE_KEY+'_ksrun'));
+    toast=x=>says.push(x);
+    const start=(lv=6,dg='xiong')=>{CH.keystone={dg,lv,wk:weekKey(Date.now())};says.length=0;check.ok(ksStart());check.equal(CH.keystone.lv,Math.max(KS_MIN,lv-1))};
+    const tick=()=>{tickG(G);metaEvents();G.ev.length=0};
+    const back=()=>{G=null;PEND=null;loadGame();enterCity();return CH.keystone.lv};      // 网页没了，重新打开进城
+    const reset=()=>localStorage.removeItem(SAVE_KEY+'_ksrun');
+    reset();
+    start();check.ok(!khSerialize(SAVE).includes('ksrun'),'不进云存档');
+    check.equal(back(),6);check.match(says.join(),/网页就关了。镇石退回 6 层/);
+    check.equal(JSON.parse(DISK.get(SAVE_KEY)).chars[SAVE.cur].keystone.lv,6,'退回后写进了存档');
+    says.length=0;check.equal(back(),6,'同一把只退一次');check.equal(says.length,0);
+    // 团灭以后重来，再被关掉，照样算没打完
+    start();
+    for(const u of G.party)if(u.alive)kill(G,u,null);
+    for(let i=0;i<300&&G.state!=='wipe';i++)tick();
+    check.equal(G.state,'wipe');khRegroup();tick();
+    check.equal(back(),6);check.equal(book().n,2);
+    start();check.equal(back(),5,'一周最多两次');check.match(says.join(),/本周已退过 2 次，镇石停在 5 层/);
+    says.length=0;check.equal(back(),5);check.equal(says.length,0);
+    Date.now=()=>now()+7*864e5;
+    start();check.equal(back(),6,'换周重新算');Date.now=now;
+    // 自己离开、团灭放弃、超时、正常结算：都不退
+    const quits={
+      离开副本(){enterCity()},
+      团灭放弃(){showWipe();last.fn[1]()},
+      打过限时(){G.ks.go=true;G.ks.t0=G.t-G.ks.limit-1;tick()},
+      倒地罚时超过限时(){G.ks.go=true;G.ks.t0=G.t;G.ks.deaths=Math.ceil(G.ks.limit/KS_DEATH_S)+1;tick()},
+      超时打通(){G.ks.done=true;G.ks.res={time:G.ks.limit*1.2,inTime:false,up:-1,limit:G.ks.limit,deaths:0,sup:KS_NEED};metaEvents();check.ok(G.ks.paid)},
+    };
+    for(const [n,quit] of Object.entries(quits)){
+      reset();start();tick();quit();says.length=0;
+      check.equal(back(),5,n+'不该退镇石');check.equal(says.length,0,n);
+    }
+    // 限时打通已经升过层，不能再被改回去
+    reset();start();G.ks.done=true;G.ks.res={time:60,inTime:true,up:3,limit:G.ks.limit,deaths:0,sup:KS_NEED};metaEvents();
+    check.equal(back(),9);check.equal(says.length,0);
+    // 去别的设备又打过，镇石已经变了，以那边为准
+    reset();start();CH.keystone={dg:'ruins',lv:8,wk:weekKey(Date.now())};check.ok(saveGame());
+    check.equal(back(),8);check.equal(says.length,0);check.equal(book().run,undefined);
+    // 跨到下一周才回来：先退回再按周降一层
+    reset();start();G=null;PEND=null;Date.now=()=>now()+7*864e5;loadGame();enterCity();
+    check.equal(last.title,'离线挂机');check.equal(says.length,0);last.fn[0]();      // 先收离线奖励，进了城再说
+    check.equal(CH.keystone.lv,5);check.match(says.join(),/镇石退回 5 层/);Date.now=now;
+    // 换个角色进城不算，原来那个回来再退
+    const alt=newChar('star','zhong','mage','另一个');alt.lv=LV_CAP;alt.qd.q11=1;
+    const mine=SAVE.cur;addChar(alt);pickChar(mine);
+    reset();start();G=null;PEND=null;loadGame();pickChar(SAVE.chars.length-1);enterCity();
+    check.equal(SAVE.chars[mine].keystone.lv,5);check.equal(says.length,0);
+    pickChar(mine);enterCity();check.equal(CH.keystone.lv,6);
+    delChar(SAVE.chars.length-1);pickChar(mine);
+    // 坐别人的车、2 层镇石本来就不掉层，不记
+    reset();start(2);check.equal(back(),2);check.equal(says.length,0);
+    toast=real;
+  }
+
   // 旧档不保存战斗现场。试跑低层和顶层，半路换道、团灭、刷新、重新开本和回城。
   for(const id of KS_DG)for(const lv of [KS_MIN,KS_TOP]){
     CH.keystone={dg:id,lv,wk};
@@ -204,4 +261,4 @@ const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},E
   SAVE_KEY_PROBE:()=>[...disk.keys()].find(k=>{try{return Array.isArray(JSON.parse(disk.get(k)).chars)}catch{return false}}),
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},document};
 new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
-console.log('通过 · 秘境碑入口与开关、面板按钮、开本先降层并存档、计时条与地面画、首领不发普通战利品、团灭弹窗、结算升降层、半路回城、秘境里不能换人、普通本结算给镇石、集合石的秘境一类（找队伍、来申请、周宝箱、换类别）');
+console.log('通过 · 秘境碑入口与开关、面板按钮、开本先降层并存档、计时条与地面画、首领不发普通战利品、团灭弹窗、结算升降层、半路回城、秘境里不能换人、普通本结算给镇石、网页被关退回镇石、集合石的秘境一类（找队伍、来申请、周宝箱、换类别）');

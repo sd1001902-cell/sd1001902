@@ -36,9 +36,13 @@ function compile() {
       },
       start(){
         // 只去掉屏幕绘制和声音。保存、后台切换、联网唤醒及启动核对均走正式入口。
-        khAudioBoot=initGlow=bakeVignette=resize=buildTitle=()=>{};
+        khAudioBoot=initGlow=bakeVignette=resize=buildTitle=buildCity=()=>{};
+        popup=(title,html,btns)=>{this.shown=title;uiShow('pop')};
         boot();
       },
+      get working(){return khWorking},get last(){return CH.last},
+      sit(screen){pickChar(SAVE.cur);G=null;this.shown='';uiShow(screen);return CH.gold},
+      touch(n){CH.gold=n;CH.khFinds={...CH.khFinds,note:{at:1,extra:'存盘会精简掉'}}},
       expedition(){
         pickChar(SAVE.cur);
         // 挑装等最低的一位：世界是随机的，碰上满身顶级装备的会员就只剩英雄装和封存橙武能提升，那两样都不能按普通掉落赠出
@@ -149,6 +153,7 @@ function rpc(){
     race(){gate={...Promise.withResolvers(),remaining:2}},
     async fetch(url,opt){
       const fn=url.split('/').pop(), q=JSON.parse(opt.body);
+      if(server.hold)await server.hold.promise;
       calls.push({fn,q,keepalive:opt.keepalive});
       if(server.offline)throw Error('offline');
       if(server.status)return reply(null,server.status);
@@ -174,7 +179,20 @@ function rpc(){
 }
 
 const game=compile();
-function page(server,store=disk(),start=false){
+// 弹窗挂在 body 上。click() 和浏览器一样先过文档的捕获监听，换页 0.14 秒内会被挡掉。
+function screen(document,ver){
+  const kids=[];
+  document.createElement=()=>{
+    const el={innerHTML:'',setAttribute(){},remove(){const i=kids.indexOf(el);if(i>=0)kids.splice(i,1)},
+      querySelectorAll(){return el.buttons??=[...el.innerHTML.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(m=>({textContent:m[1]}))}};
+    return el;
+  };
+  document.body={appendChild:el=>kids.push(el)};
+  document.getElementById=id=>kids.find(el=>el.id===id);
+  document.querySelector('meta[name="kh-ver"]').content=ver;
+  return kids;
+}
+function page(server,store=disk(),start=false,ver=''){
   const timers=new Map(),nodes=new Map();
   let sequence=0, reloads=0;
   let now=Date.now();
@@ -185,7 +203,11 @@ function page(server,store=disk(),start=false){
     window:new EventTarget(),
     document:Object.assign(new EventTarget(),{hidden:false,head:{insertAdjacentHTML(){}},querySelectorAll(){return []},
       querySelector(s){
-        if(!nodes.has(s))nodes.set(s,{dataset:{},classList:{toggle(k,on){this[k]=on}},addEventListener(){},getContext(){},remove(){}});
+        if(!nodes.has(s))nodes.set(s,{dataset:{},classList:{toggle(k,on){this[k]=on}},addEventListener(){},getContext(){},remove(){},setAttribute(){},
+          click(){
+            const e=new Event('click');let stop=false;e.stopPropagation=()=>{stop=true};
+            env.document.dispatchEvent(e);if(!stop)this.onclick?.(e);
+          }});
         return nodes.get(s);
       }
     }),
@@ -193,8 +215,19 @@ function page(server,store=disk(),start=false){
     setTimeout(fn,ms){timers.set(++sequence,{fn,ms});return sequence},
     clearTimeout(id){timers.delete(id)}
   };
+  const covers=ver?screen(env.document,ver):[];
   game.runInNewContext(env,{timeout:5000});
   const a=env.api;
+  a.covers=covers;a.timers=timers;
+  a.press=text=>{
+    const b=covers.flatMap(el=>el.querySelectorAll('button')).find(b=>b.textContent===text);
+    assert.ok(b,'没有按钮 '+text);b.onclick();
+  };
+  a.calm=async()=>{
+    const end=Date.now()+30000;
+    do await new Promise(ok=>setTimeout(ok,2));while((a.KC.busy||a.KC.checking||a.working)&&Date.now()<end);
+    assert.ok(Date.now()<end,'一直没停下来 '+a.KC.notice);
+  };
   if(start)a.start();else a.open();
   a.store=store;
   a.advance=ms=>{now+=ms};
@@ -696,6 +729,87 @@ async function handoff(){
   assert.equal((await both.b.khArchiveList('cloud:')).length,0);
   console.log('通过 · 主城回前台先接档、聊天无假冲突、短历史十次续传、战斗延迟、双端差值和七天备份');
 }
+async function prompts(){
+  const {server,a,b}=await fixture();
+  b.change(845);a.change(811);await a.sync();
+  const p=page(server,b.store,true,'aaaaaaaaaaaa');
+  await p.calm();
+  assert.ok(p.KC.block);assert.equal(p.covers.length,1);
+  assert.match(p.covers[0].innerHTML,/云存档需要核对/);
+  // 弹窗里点「比较进度」要直接开始核对，不能替玩家去点刚换页时会被挡掉的按钮。
+  p.press('比较进度');await p.calm();
+  assert.equal(p.covers.length,0);
+  assert.equal(p.KC.review?.row.id,2,'点了没有反应');
+  assert.match(p.node('#kcHere').textContent,/\+124 金币/);
+  assert.equal(p.gold,845);
+
+  // 另一台换了新版，它存的进度这一页读不了。弹一次说清楚，云端和本机都不动。
+  const c=await fixture();
+  c.a.node('meta[name="kh-ver"]').content='bbbbbbbbbbbb';
+  c.a.change(901);await c.a.sync();
+  c.server.rows[1].data=c.server.rows[1].data.slice(0,-6);
+  const old=page(c.server,c.b.store,true,'aaaaaaaaaaaa');
+  await old.calm();
+  assert.ok(old.KC.upgrade);assert.equal(old.KC.block,false);
+  assert.match(old.covers[0]?.innerHTML||'没有弹窗',/这一页是旧版/);
+  old.press('先接着玩');assert.equal(old.covers.length,0);
+  old.sit('city');old.change(777);
+  for(let i=0;i<3;i++)await old.sync();
+  assert.equal(old.covers.length,0,'只弹一次');
+  assert.equal(c.server.rows.length,2,'读不了的云档不能被旧页盖掉');
+  const again=page(c.server,c.b.store,true,'aaaaaaaaaaaa');
+  await again.calm();again.sit('city');
+  again.store.fail=key;again.touch(790);
+  again.press('换上新版');assert.equal(again.reloads(),0,'没存上就不重开');
+  again.store.fail=null;again.KC.told=false;
+  await again.sync();again.press('换上新版');
+  assert.equal(again.reloads(),1);
+  assert.equal(JSON.parse(again.store.getItem(key)).chars[1].gold,790,'重开前先存眼前的进度');
+  console.log('通过 · 弹窗里直接比较两端进度，旧版页面读不了新档时弹一次、存好再换上新版');
+}
+async function away(){
+  const {server,a,b}=await fixture();
+  const p=page(server,a.store,true,'aaaaaaaaaaaa');
+  await p.calm();
+  const lock=async(screen,hours)=>{
+    const gold=p.sit(screen);
+    p.fire('visibilitychange',true);await p.calm();
+    p.advance(hours*3600000);p.fire('visibilitychange',false);
+    return gold;
+  };
+  for(const screen of ['city','menu','npc','pop','soc','meet','bonds','arena','bg']){
+    const gold=await lock(screen,8);
+    assert.ok([...p.timers.values()].some(t=>t.ms===6000),'先核对云端，再结算');
+    assert.equal(p.gold,gold);
+    await p.calm();
+    assert.ok(p.gold>gold,'开着 '+screen+' 锁屏 8 小时，没有离线奖励');
+    assert.equal(p.shown,'离线挂机');
+  }
+  let gold=await lock('menu',.1);await p.calm();
+  assert.equal(p.gold,gold);assert.equal(p.shown,'','离开 6 分钟不关页面');
+  // 回来还没核对完又锁屏，奖励留到下次。
+  gold=p.sit('menu');p.fire('visibilitychange',true);await p.calm();
+  p.advance(8*3600000);server.hold=Promise.withResolvers();
+  p.fire('visibilitychange',false);assert.ok(p.KC.checking);
+  p.fire('visibilitychange',true);
+  server.hold.resolve();server.hold=null;await p.calm();
+  assert.equal(p.gold,gold);
+  p.advance(60000);p.fire('visibilitychange',false);await p.calm();
+  assert.ok(p.gold>gold,'又锁了一次屏，奖励丢了');
+  // 在后台挂了几小时才关页，上次在线仍是切走那一刻。
+  p.sit('menu');p.touch(5000);p.fire('visibilitychange',true);await p.calm();
+  const left=p.last;
+  p.advance(8*3600000);p.fire('pagehide',true);await p.calm();
+  assert.equal(JSON.parse(p.store.getItem(key)).chars[1].last,left);
+  // 离开期间另一台玩过，先接回那边的进度，不会因为离线奖励变成两边冲突。
+  p.fire('visibilitychange',false);await p.calm();await p.sync();
+  await b.sync();const peer=b.reopen();
+  p.sit('menu');p.fire('visibilitychange',true);await p.calm();
+  peer.change(9100);await peer.sync();
+  p.advance(8*3600000);p.fire('visibilitychange',false);await p.calm();
+  assert.equal(p.reloads(),1);assert.equal(p.KC.block,false);assert.equal(p.gold,9100);
+  console.log('通过 · 九种页面锁屏 8 小时都先核对云端再给离线奖励，中途又锁屏、后台关页不丢，另一台玩过先接档');
+}
 async function throttle(){
   const {a,server}=await fixture();
   a.field();
@@ -715,7 +829,7 @@ async function throttle(){
   console.log('通过 · 野外自动 60 秒 0 次、90 秒 1 次，回城、聊天 5 分钟、后台与立即同步');
 }
 async function run(){
-  for(const test of [longHistory,handoff,throttle,roundTrip,eightSlots,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
+  for(const test of [longHistory,handoff,prompts,away,throttle,roundTrip,eightSlots,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
 process.exitCode=1;

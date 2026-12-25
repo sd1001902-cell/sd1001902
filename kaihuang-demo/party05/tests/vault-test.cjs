@@ -14,11 +14,18 @@ const localStorage={
     disk.set(k,v);
   }
 };
+// 每次打开得到一条新连接。断开的连接再用，和苹果系统一样报 InvalidStateError。
+const links=[],timers=new Map();
 const indexedDB={
   open(name,v){
     assert.equal(name,'kh05-backup');assert.equal(v,1);
-    const request={result:{createObjectStore(){},transaction}};
-    queueMicrotask(()=>{request.onupgradeneeded();request.onsuccess()});
+    const link={closed:!!this.broken,createObjectStore(){},close(){link.closed=true},transaction(){
+      if(link.closed)throw Object.assign(Error('The database connection is closing.'),{name:'InvalidStateError'});
+      return transaction();
+    }};
+    const request={result:link};
+    links.push(Object.assign(link,{request}));
+    if(!this.silent)queueMicrotask(()=>{request.onupgradeneeded();request.onsuccess()});
     return request;
   }
 };
@@ -136,8 +143,55 @@ async function run(){
   }
   console.log('通过 · 四种输入、天赋退款、未知物品逐件隔离、四处独立修复、内容表变动能打包、外部异常文件拒绝');
 }
-const env={indexedDB,localStorage,assert,console,crypto,TextEncoder,TextDecoder,atob,btoa,Blob,CompressionStream,DecompressionStream,
+// 存档忽长忽短，副本会停在上一份。主档是最新时它也要让位，不然从此再也存不进去。
+async function quota(){
+  const main=()=>localStorage.getItem(SAVE_KEY),copy=()=>localStorage.getItem(KH_GUARD_KEY);
+  const grow=n=>{SAVE.khTest='存'.repeat(n);return saveGame()};
+  localStorage.cap=Infinity;assert.ok(grow(0));
+  localStorage.cap=main().length*2+600;
+  assert.ok(grow(400));assert.ok(copy()&&copy()!==main(),'副本写不下，停在上一份');
+  assert.ok(grow(900),'旧副本应给主档让位');
+  assert.equal(copy(),null);assert.ok(!khDiskFailed);
+  assert.equal(JSON.parse(main()).khTest.length,900);
+  // 主档被旧页写坏、副本才是最新一份时，写不下也不能删它。
+  localStorage.cap=Infinity;assert.ok(grow(0));
+  const newest=main(),old=JSON.parse(newest);old.khRev--;
+  localStorage.setItem(SAVE_KEY,JSON.stringify(old));loadGame();
+  assert.equal(khDiskRaw,newest);
+  localStorage.cap=main().length+newest.length+600;
+  assert.equal(grow(900),false);
+  assert.equal(copy(),newest);assert.equal(khReadDisk(),newest);
+  localStorage.cap=Infinity;delete SAVE.khTest;assert.ok(saveGame());
+  console.log('通过 · 存档过半后旧副本给主档让位，主档落后时保住唯一的新副本');
+}
+// 手机切后台太久，备份库的连接会被掐断，或者一直不回话。
+async function reconnect(){
+  const ask=()=>khArchiveList('auto:'),before=(await ask()).length;
+  assert.ok(before>0);
+  let n=links.length;
+  links.at(-1).closed=true;
+  assert.equal((await ask()).length,before,'断了没通知，重连一次读到同样的备份');
+  assert.equal(links.length,++n);
+  links.at(-1).closed=true;links.at(-1).onclose();
+  await khArchivePut('manual:test',{v:1});
+  assert.equal(links.length,++n);assert.equal((await khArchiveRead('manual:test')).v,1);
+  await khArchiveRemove('manual:test');
+  links.at(-1).closed=true;indexedDB.broken=true;
+  await assert.rejects(ask());assert.equal(links.length,++n,'只重连一次');
+  indexedDB.broken=false;indexedDB.silent=true;links.at(-1).onclose();
+  const wait=ask();await Promise.resolve();
+  const [[id,gate]]=timers;assert.equal(gate.ms,6000);assert.equal(timers.size,1);
+  timers.delete(id);gate.fn();
+  await assert.rejects(wait,/没有回应/);
+  const late=links.at(-1);late.request.onsuccess();assert.ok(late.closed,'超时后才打开的连接要关掉');
+  indexedDB.silent=false;
+  assert.equal((await ask()).length,before);assert.equal(timers.size,0);
+  console.log('通过 · 备份库断开后重连一次、一直不回话 6 秒放弃并能再试');
+}
+let timer=0;
+const env={links,timers,setTimeout(fn,ms){timers.set(++timer,{fn,ms});return timer},clearTimeout(id){timers.delete(id)},
+  indexedDB,localStorage,assert,console,crypto,TextEncoder,TextDecoder,atob,btoa,Blob,CompressionStream,DecompressionStream,
   window:{addEventListener(){}},document:{head:{insertAdjacentHTML(){}},hidden:false},setInterval(){}};
-new Script(source.replace('/* party05-end */',()=>`globalThis.test=(${run.toString()});`)).runInNewContext(env,{timeout:5000});
+new Script(source.replace('/* party05-end */',()=>`globalThis.test=async()=>{await (${run})();await (${quota})();await (${reconnect})()};`)).runInNewContext(env,{timeout:5000});
 process.exitCode=1;
 env.test().then(()=>process.exitCode=0).catch(e=>console.error(e.stack?.slice(0,1200)||e.message));

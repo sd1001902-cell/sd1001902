@@ -103,6 +103,26 @@ function ksChestPick(back) {
   };
 }
 
+/* —— 秘境打到一半网页被系统关掉：进本时记下这一把，结算、离开、超时就划掉。下次进城还留着，就把镇石退回原层。
+   只记在这台设备，不进存档。分不清网页是谁关的，所以每周最多退两次 —— */
+const KS_RUN=SAVE_KEY+'_ksrun',KS_BACK_MAX=2;
+function ksRunBook(){try{return JSON.parse(localStorage.getItem(KS_RUN))||{}}catch{return {}}}
+function ksRunNote(wk,n,run){try{localStorage.setItem(KS_RUN,JSON.stringify({wk,n,run}))}catch{}}
+function ksRunEnd(g){
+  if(!g?.ks?.run)return;
+  g.ks.run=false;const b=ksRunBook();ksRunNote(b.wk,b.n);
+}
+function ksRunBack(ch){
+  const b=ksRunBook(),r=b.run,k=ch?.keystone,now=weekKey(Date.now());
+  if(!r||r.id!==ch?.id)return '';
+  const fresh=khWeekChanged(b.wk,now),wk=fresh?now:b.wk,n=fresh?0:b.n;
+  // 镇石还是进本时降过的样子才退。在别的设备上又打过，就以那边为准。
+  if(!k||k.dg!==r.dg||k.wk!==r.wk||k.lv!==r.lv-1){ksRunNote(wk,n);return ''}
+  if(n>=KS_BACK_MAX){ksRunNote(wk,n);return '上一把秘境没打完，网页就关了。本周已退过 '+KS_BACK_MAX+' 次，镇石停在 '+k.lv+' 层'}
+  ksRunNote(wk,n+1);k.lv=r.lv;ksSync(ch);
+  return '上一把秘境没打完，网页就关了。镇石退回 '+k.lv+' 层';
+}
+
 /* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
 // 自组读取角色保存的秘境队，保留旧世界队员编号入口供演练。
 function ksStart(team,again) {
@@ -111,7 +131,10 @@ function ksStart(team,again) {
   const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
   k.lv = Math.max(KS_MIN, lv - 1);
   if (!saveGame()) { k.lv = lv; return false }
+  const b=ksRunBook(),run=k.lv<lv;      // 2 层不会再降，不用记
+  if(run)ksRunNote(b.wk,b.n,{id:CH.id,dg,lv,wk:k.wk});
   ksLaunch(dg, lv, { aff, own: true, pre: true }, Array.isArray(team) ? team : null,again);
+  G.ks.run=run;
   return true;
 }
 function ksLaunch(dg, lv, ks, team,again) {
@@ -195,7 +218,7 @@ function ksEvents(G, e) {
 function ksPayNow(g){
   const k=g?.ks;
   if(!k?.done||!k.res||k.paid||!CH)return k?.out;
-  k.out=ksApply(CH,g);
+  k.out=ksApply(CH,g);ksRunEnd(g);
   try{
     if(k.out){khPalFinish(g);crewAfterRun(g);k.soc=ksSocialAfter(CH,g,k.out)}
   }finally{

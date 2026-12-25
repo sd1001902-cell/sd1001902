@@ -291,6 +291,8 @@ function kcFail(e){
   let msg=/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'网络未连接，将自动重试';
   KC.delay=Math.min(120000,KC.delay?KC.delay*2:6000);
   kcMessage((khDiskFailed?'本机与云端都未保存 · ':'仅本机 · ')+msg,'warn');
+  // 旧版网页读不了新版存的进度，同步从此停住。主城里看不见这行字，弹一次说清楚。
+  if(KC.upgrade&&!KC.told){KC.told=KC.prompt=true;kcPrompt()}
 }
 function khCloudSync(keep=false,automatic=false){
   if(!KC.active||KC.leaving||KC.block||KC.review||khLostFocus)return;

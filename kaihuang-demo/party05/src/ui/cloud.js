@@ -46,17 +46,34 @@ function kcCover(id,content){
 function kcPrompt(){
   if(!KC.prompt||document.hidden||G||KH_AUTO_BUSY||khWorking||KC.review||KC.checking||KC.leaving||
      document.getElementById?.('kh-cloud-conflict'))return;
-  const el=kcCover('kh-cloud-conflict','<b>云存档需要核对</b><p>同步已暂停。云端可能保留了旧进度，请核对角色和装备后再选。</p><button class="btn">比较进度</button> <button class="btn">先接着玩</button>');
+  const old=KC.upgrade&&!KC.block;
+  if(!old&&!KC.block){KC.prompt=false;return}
+  const el=kcCover('kh-cloud-conflict',old?
+    '<b>这一页是旧版</b><p>另一台设备用新版存过进度，这一页读不了，云同步已暂停。接着玩的进度只留在这台设备。</p><button class="btn">换上新版</button> <button class="btn">先接着玩</button>':
+    '<b>云存档需要核对</b><p>同步已暂停。云端可能保留了旧进度，请核对角色和装备后再选。</p><button class="btn">比较进度</button> <button class="btn">先接着玩</button>');
   if(!el)return;
   KC.prompt=false;
-  const [compare,stay]=el.querySelectorAll('button');
-  compare.onclick=()=>{
-    el.remove();khPortalOpen();
-    if(SCREEN==='transfer')$('#kcCompare').click();
+  const [main,stay]=el.querySelectorAll('button');
+  main.onclick=()=>{
+    if(old){
+      el.remove();
+      if(!kcRenew())toast('本机进度没存上，请先重新保存或导出备份');
+      return;
+    }
+    khPortalOpen();
+    if(SCREEN!=='transfer')return;
+    el.remove();kcCompare();
   };
   stay.onclick=()=>el.remove();
 }
-async function kcBeforeResume(resume){
+// 刚换页 0.14 秒内的点击会被挡掉，不能替玩家去点「对比进度」，直接开始核对。
+function kcCompare(){return khVaultRun('正在核对两端进度…',()=>kcPreview(KC.meta.code))}
+// 重开前先把眼前的进度写进本机，写不进就留在这一页。
+function kcRenew(){
+  if(khOtherSave()||khWorking||KH_AUTO_BUSY||CH&&!saveGame()||khDiskFailed)return false;
+  khOfflineCheck(true);location.reload();return true;
+}
+async function kcBeforeResume(resume,wait=3000){
   if(!KC.active||!KC.meta||KC.block||KC.review||khWorking){kcPrompt();resume();return}
   if(KC.checking)return;
   KC.checking=true;
@@ -67,7 +84,7 @@ async function kcBeforeResume(resume){
       if(KC.busy)await KC.busy;
       if(!KC.leaving&&!document.hidden)await khCloudSync(false,true);
     };
-    await Promise.race([check(),new Promise(resolve=>{timer=setTimeout(resolve,3000)})]);
+    await Promise.race([check(),new Promise(resolve=>{timer=setTimeout(resolve,wait)})]);
   }finally{
     clearTimeout(timer);el?.remove();KC.checking=false;
     if(!KC.leaving&&!khOtherSave()){kcPrompt();resume()}
@@ -169,10 +186,7 @@ async function kcChoose(local){
 function kcInit(){
   const bind=(id,fn)=>{$('#'+id).onclick=fn};
   bind('kcBadge',khPortalOpen);
-  bind('kcUpgrade',()=>{
-    if(khOtherSave()||khWorking||khDiskFailed){khVaultNotice('请先保存或导出本机进度。',true);return}
-    khOfflineCheck(true);location.reload();
-  });
+  bind('kcUpgrade',()=>{if(!kcRenew())khVaultNotice('请先保存或导出本机进度。',true)});
   bind('kcCloudTab',()=>kcTab(false));bind('kcTempTab',()=>kcTab(true));
   bind('kcReveal',()=>{
     if(!KC.meta)return;
@@ -190,7 +204,7 @@ function kcInit(){
   });
   bind('kcLink',()=>khVaultRun('正在读取云档…',()=>kcPreview(kcParse($('#kcInput').value))));
   $('#kcInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#kcLink').click()}};
-  bind('kcCompare',()=>khVaultRun('正在核对两端进度…',()=>kcPreview(KC.meta.code)));
+  bind('kcCompare',kcCompare);
   bind('kcNext',()=>khVaultRun('正在读取另一份云档…',()=>kcPreview(KC.review.code,KC.review.i+1)));
   bind('kcUse',()=>khVaultRun('正在保护本机进度…',()=>kcChoose(false)));
   bind('kcLocal',()=>khVaultRun('正在确认云端版本…',()=>kcChoose(true)));
@@ -237,7 +251,7 @@ function kcInit(){
       for(const b of buttons)b.disabled=false;
       if(buttons[0].textContent==='正在核对云存档…')buttons[0].textContent=label;
     };
-    const timer=setTimeout(start,2000);
+    const timer=setTimeout(start,6000);
     Promise.resolve(khCloudSync()).finally(()=>{clearTimeout(timer);if(!KC.leaving)start()});
   }else khCloudSync();
 }

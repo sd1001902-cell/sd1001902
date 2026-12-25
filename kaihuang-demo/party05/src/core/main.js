@@ -233,10 +233,10 @@ function enterCity(after) {
   if(G)kcUrgent();
   if(G?.ks?.done&&G.ks.res)ksPayNow(G);
   if(G)khApplyQuality();
-  if (G && G.ks) ksAbandon(CH, G);      // 山海秘境没打完就回城：这把结束，镇石不升
+  if (G && G.ks) { ksAbandon(CH, G); ksRunEnd(G) }      // 山海秘境没打完就回城：这把结束，镇石不升
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(()=>enterCity(after)))return;
-  news=khOrangeNews(CH);      // 通用橙装补发，进了城说一声（gear/orange.js）
+  news=[ksRunBack(CH),khOrangeNews(CH)].filter(Boolean).join('　');      // 镇石退回（ui/keystone.js）、通用橙装补发（gear/orange.js），进了城说一声
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
   const back = () => {
     buildCity();
@@ -340,6 +340,7 @@ function metaEvents() {
   }
   if (P.pot !== CH.pot) CH.pot = P.pot;
   if(G.ks?.done&&G.ks.res&&!G.ks.paid)ksPayNow(G);
+  if(G.ks?.run&&ksTime(G)>G.ks.limit)ksRunEnd(G);
   if (dirty) { hudMeta(); SAVET = Math.min(SAVET, 1) }
 }
 /* 每隔一小会儿看一眼：旁边有没有能对话的人、遗迹的门、地上的遗物；副本里这一关清完了没有 */
@@ -479,7 +480,8 @@ function khSuspendGame(){
   if(khOtherSave())return;
   if(KH_AUTO_BUSY){khWriteDisk();return}
   if(G?.ks?.done&&G.ks.res&&!G.ks.paid)ksPayNow(G);
-  if(CH)saveGame();
+  // 回来还在核对云档、离线奖励没结算就又锁屏：只存进度，不动上次在线的时间。
+  if(CH)KC.checking?khWriteDisk():saveGame();
   if(live()){khWaitResume=true;PAUSED=true}
   else if($('#khCountdown')?.isConnected&&SCREEN==='pop'){khWaitResume=true;khPauseToken++}
 }
@@ -488,9 +490,12 @@ function khResumeGame(){
   khSuspended=false;khPaintMode='';LAST=performance.now();ACC=0;
   if(khOtherSave()||KH_AUTO_BUSY||!CH)return;
   if(!G){
-    if(SCREEN==='city'){
-      const back=()=>{if(!document.hidden&&!khSuspended&&!G&&CH&&SCREEN==='city')enterCity()};
-      if(Date.now()-khSuspendedAt>=30000)kcBeforeResume(back);else back();
+    // 离开满 9 分钟有离线奖励（idleCalc）。开着背包、商人、好友锁屏也先回主城结算，不然一关页面就把上次在线的时间盖掉了。
+    const due=Date.now()-CH.last>=540000;
+    const inCity=()=>SCREEN==='city'||due&&!['home','title','create','transfer'].includes(SCREEN);
+    if(inCity()){
+      const back=()=>{if(!document.hidden&&!khSuspended&&!G&&CH&&inCity())enterCity()};
+      if(due||Date.now()-khSuspendedAt>=30000)kcBeforeResume(back,due?6000:3000);else back();
     }
     return
   }
@@ -501,13 +506,19 @@ function khResumeGame(){
     if(r)showIdle(r,()=>{saveGame();syncHero();show()});else show();
     return;
   }
-  if(SCREEN!=='menu'&&!live())return;
   const r=idleCalc(CH,Date.now());
   if(!r)return;
   const back=SCREEN;
+  if(back!=='menu'&&back!=='npc'&&!live()){
+    // 正在分战利品、看结算：奖励照给，只提示一句，不盖住眼前这一页。
+    saveGame();syncHero();
+    toast('离线挂机 '+(r.h<1?Math.round(r.h*60)+' 分钟':Math.floor(r.h)+' 小时')+' · 金币 +'+num(r.gold)+(r.xp?' · 经验 +'+num(r.xp):'')+(r.up?' · 升到 '+CH.lv+' 级':''));
+    return;
+  }
   showIdle(r,()=>{
     saveGame();syncHero();
     if(back==='menu'){buildMenu();uiShow('menu')}
+    else if(back==='npc'){buildNpc('');uiShow('npc')}
     else{PAUSED=false;ACC=0;uiShow('')}
   })
 }
@@ -548,7 +559,7 @@ function boot() {
     // 部分浏览器只派发 pagehide。已经存过同一帧时不再推进修订号。
     if(!khSuspended){khSuspendGame();return}
     if(khDiskRaw&&JSON.stringify(SAVE)===khDiskRaw)return;
-    if(KH_AUTO_BUSY)khWriteDisk();else if(CH)saveGame()
+    if(KH_AUTO_BUSY||CH)khWriteDisk() // 上次在线停在切到后台那一刻，挂几小时再关页也不丢离线奖励。
   });
   window.addEventListener('pageshow',khResumeGame);
   let rt = 0; const rz = () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (SCREEN === 'city') buildCity() }, 80) }; window.addEventListener('resize', rz); window.addEventListener('orientationchange', rz);

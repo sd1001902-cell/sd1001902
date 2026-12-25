@@ -70,20 +70,33 @@ function khUseArchive(){return typeof indexedDB!=='undefined'&&!!indexedDB}
 function khArchiveOpen(){
   if(!khArchiveDb)khArchiveDb=new Promise((resolve,reject)=>{
     const request=indexedDB.open('kh05-backup',1);
+    let failed=false;
+    const fail=msg=>{failed=true;clearTimeout(timer);reject(Error(msg))};
+    // 手机切后台太久，备份库可能一直不回话。等 6 秒算打不开，别把云同步一起拖住。
+    const timer=setTimeout(()=>fail('备份库没有回应，请关掉这一页重新打开'),6000);
     request.onupgradeneeded=()=>request.result.createObjectStore('copies',{keyPath:'k'});
-    request.onerror=request.onblocked=()=>reject(Error('备份库暂不可用，请关闭其他游戏页面后重试'));
+    request.onerror=request.onblocked=()=>fail('备份库暂不可用，请关闭其他游戏页面后重试');
     request.onsuccess=()=>{
       const db=request.result;
+      if(failed)return db.close();
+      clearTimeout(timer);
       db.onversionchange=()=>{db.close();khArchiveDb=null};
+      db.onclose=()=>{khArchiveDb=null}; // 系统在后台掐断了连接，下次用时重开。
       resolve(db);
     };
   }).catch(e=>{khArchiveDb=null;throw e});
   return khArchiveDb;
 }
-async function khArchiveTx(action,write=false){
+async function khArchiveTx(action,write=false,again=false){
   const db=await khArchiveOpen();
+  let tx;
+  try{tx=db.transaction('copies',write?'readwrite':'readonly')}
+  catch(e){
+    // 连接断了没通知，旧连接一用就报这个错。这时还没动过数据，重连一次再做。
+    if(again||e?.name!=='InvalidStateError')throw e;
+    khArchiveDb=null;return khArchiveTx(action,write,true);
+  }
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction('copies',write?'readwrite':'readonly');
     // oncomplete 才表示提交成功，request.onsuccess 之后仍可能因配额不足回滚。
     const request=action(tx.objectStore('copies'));
     tx.oncomplete=()=>resolve(request?.result);
@@ -169,9 +182,9 @@ async function khOriginal(k,raw){
   if(!khUseArchive()){localStorage.setItem(k,raw);return}
   if(!await khArchiveTx(s=>s.get(k)))await khArchivePut(k,raw,true);
 }
-// 保护副本最后才腾位置。只允许删除已确认与主档相同的一份。
+// 保护副本最后才腾位置。写盘前已核对过主档是最新一份，副本只会相同或更旧，都可以删。
 function khGuardSpace(){
-  if(khDiskRaw&&localStorage.getItem(SAVE_KEY)===khDiskRaw&&localStorage.getItem(KH_GUARD_KEY)===khDiskRaw){
+  if(khDiskRaw&&localStorage.getItem(SAVE_KEY)===khDiskRaw&&localStorage.getItem(KH_GUARD_KEY)&&khReadDisk()===khDiskRaw){
     localStorage.removeItem(KH_GUARD_KEY);return true;
   }
   return false;

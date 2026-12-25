@@ -69,8 +69,27 @@ async function check(){
   assert.equal(G.five.walk,false);slowTick();
   assert.equal(HUD.ctxOn.s,'自动寻路');HUD.ctxOn.fn();assert.equal(G.five.walk,true);
   G.pull=true;assert.equal(khCanResumeWalk(G),false);
-  G=null;console.log('通过 · 8 级接遗迹的门、每区全物种、五人本门口打断后恢复寻路');
+  console.log('通过 · 8 级接遗迹的门、每区全物种、五人本门口打断后恢复寻路');
   const notices=[];toast=x=>notices.push(x);
+  // 副本、野外停在弹窗或商人页锁屏 8 小时，离线奖励照给。弹窗正等着玩家选，只提示一句，不能盖掉它。
+  {
+    const real=popup;let shown='',take;
+    popup=(title,_,btns)=>{shown=title;take=btns[0].fn;SCREEN='pop'};
+    buildNpc=buildMenu=()=>{};
+    const lock=screen=>{
+      const gold=ch.gold;shown='';SCREEN=screen;PAUSED=true;
+      khSuspendGame();now+=8*3600000;khResumeGame();
+      assert.ok(ch.gold>gold,screen+' 锁屏 8 小时没有离线奖励');
+      const kept=ch.gold;khSuspendGame();khResumeGame();assert.equal(ch.gold,kept,'只结算一次');
+    };
+    lock('pop');
+    assert.equal(SCREEN,'pop');assert.equal(shown,'','不能盖住分战利品、结算');
+    assert.match(notices.pop(),/^离线挂机 8 小时 · 金币 \+/);
+    for(const page of ['npc','menu']){lock(page);assert.equal(shown,'离线挂机');take();assert.equal(SCREEN,page)}
+    assert.equal(notices.length,0);
+    popup=real;PAUSED=false;G=null;
+  }
+  console.log('通过 · 副本弹窗、商人页、菜单锁屏 8 小时都给一次离线奖励，不盖住弹窗');
   assert.equal(khQuality(),0);
   PERF.ema=33;
   for(let i=0;i<300;i++)khPaintCost(2);
@@ -120,12 +139,12 @@ async function check(){
   const meta=kcNew(kcRandom());meta.base=1;localStorage.setItem(KC_META,JSON.stringify(meta));
   khCloudSync=()=>new Promise(()=>{});
   kcInit();assert.ok($('#khGo').disabled);assert.match($('#khGo').textContent,/正在核对云存档/);
-  const gate=[...timeouts.values()].find(t=>t.ms===2000);assert.ok(gate);
+  const gate=[...timeouts.values()].find(t=>t.ms===6000);assert.ok(gate);
   gate.fn();assert.equal($('#khGo').disabled,false);assert.equal($('#khGo').textContent,label);
   khVer=()=> 'new';kcRpc=async()=>KC_TAG+'broken';
   await assert.rejects(kcRead({}, {id:1,ver:'other'}),/换上新版/);
   assert.ok(KC.upgrade);assert.equal(CH,ch);
-  console.log('通过 · 首页等候文案与 2 秒上限、版本不兼容保留进度并提示更新');
+  console.log('通过 · 首页等候文案与 6 秒上限、版本不兼容保留进度并提示更新');
 }
 new Script(source.replace('/* party05-end */',()=>`globalThis.test=(${check.toString()})`)).runInNewContext(env,{timeout:5000});
 process.exitCode=1;
