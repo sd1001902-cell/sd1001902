@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`421c4f36`](https://github.com/sd1001902-cell/sd1001902/commit/421c4f363f7dd3fe8f310dfa2ddf4b260c2b78f1)。05 入口最近改动 [`421c4f36`](https://github.com/sd1001902-cell/sd1001902/commit/421c4f363f7dd3fe8f310dfa2ddf4b260c2b78f1)，文件哈希 `69e0082374e4ce843f7f1dfab5040cc13d5482c9`。
+最近游戏提交 2026-12-25 · [`4140794e`](https://github.com/sd1001902-cell/sd1001902/commit/4140794e01a4d8c07b6d08f0d1318a9491e9200b)。05 入口最近改动 [`4140794e`](https://github.com/sd1001902-cell/sd1001902/commit/4140794e01a4d8c07b6d08f0d1318a9491e9200b)，文件哈希 `d24781f861d9899530701570198c1fbfc7780d03`。
 
 05 源码共 350 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 32](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 28](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 铁壁竞技场两档系数跟着镇岳修好后的规则拉回原位，其余平衡数值不动。
+本次设计记录 · 以前卖掉过的橙装能再得到，手上有就不再给。集合石的“专精”统一叫主修。
 <!-- /kh:auto -->
 
 ## 2026-12-25 · 双橙画面
