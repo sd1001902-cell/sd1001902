@@ -1,0 +1,57 @@
+name: 开荒 · 平衡模拟
+# 只在 kh-sim 分支上跑，读指定版本的游戏网页做模拟，不改游戏，不碰主分支和线上。
+on:
+  push:
+    branches: [kh-sim]
+permissions:
+  contents: read
+concurrency:
+  group: kh-sim
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: sim
+      - run: node sim/shard.cjs ${{ matrix.shard }} 20
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: out-${{ matrix.shard }}
+          path: sim/out
+          retention-days: 3
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+          sparse-checkout: sim
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          path: parts
+      - name: 结果写到 kh-sim-out 分支
+        shell: bash
+        run: |
+          set -euo pipefail
+          node sim/collect.cjs parts result
+          cp sim/plan.json result/plan.json
+          cd result
+          git init -q -b kh-sim-out
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "开荒模拟结果 · ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" kh-sim-out

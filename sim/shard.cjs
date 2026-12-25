@@ -1,0 +1,41 @@
+'use strict';
+/* 一台机器干自己那一份：node shard.cjs 第几台 一共几台。任务清单在 plan.json。 */
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync,spawn}=require('node:child_process');
+const S=+process.argv[2],N=+process.argv[3],root=__dirname,P=JSON.parse(fs.readFileSync(path.join(root,'plan.json'),'utf8')),out=path.join(root,'out'),t0=Date.now();
+fs.mkdirSync(out,{recursive:true});
+// 1. 把任务拆成小份。kind: rv 按格子乘种子拆；ks 按单趟拆；dm 按流派和档位拆；raw 不拆
+const units=[];
+for(const T of P.tasks){
+  const C=T.chunk||12;let L=[];
+  if(T.kind==='rv'){for(const c of T.arg.cells){const [a,b]=c.n;for(let i=a;i<b;i++)L.push({...c,n:[i,i+1]})}
+    for(let k=0;k*C<L.length;k++)units.push({T,arg:{...T.arg,cells:L.filter((_,j)=>j%Math.ceil(L.length/C)===k)},cost:(T.sec||2.2)*C})}
+  else if(T.kind==='ks'){for(const r of T.arg.runs)for(let i=0;i<(T.rep||1);i++)L.push({...r,n:1,from:(r.from||0)+i});
+    for(let k=0;k*C<L.length;k++)units.push({T,arg:{...T.arg,runs:L.filter((_,j)=>j%Math.ceil(L.length/C)===k)},cost:(T.sec||1.4)*C})}
+  else if(T.kind==='dm'){for(const g of T.arg.gear)for(const s of T.specs)units.push({T,arg:{...T.arg,gear:[g],specs:[s]},cost:T.sec||3})}
+  else units.push({T,arg:T.arg,cost:T.sec||20});
+}
+units.forEach((u,i)=>u.id=i);
+// 2. 大的先分，每次给最闲的那台。每台算出来的分法一样，所以不用商量
+const load=Array(N).fill(0),mine=[];
+for(const u of units.filter(u=>u.arg?.cells?.length!==0&&u.arg?.runs?.length!==0).sort((a,b)=>b.cost-a.cost||a.id-b.id)){let k=0;for(let i=1;i<N;i++)if(load[i]<load[k])k=i;load[k]+=u.cost;if(k===S)mine.push(u)}
+// 3. 备好要测的那几版网页
+const V={};
+for(const name of new Set(mine.map(u=>u.T.ver))){
+  const v=P.versions[name],d=path.join(root,'ver',name);fs.mkdirSync(d,{recursive:true});
+  const show=f=>execFileSync('git',['show',v.ref+':kaihuang-demo/party05/'+f],{maxBuffer:1<<28});
+  fs.writeFileSync(path.join(d,'index.html'),show('index.html'));fs.writeFileSync(path.join(d,'heroic-gear-sim.cjs'),show('tests/heroic-gear-sim.cjs'));
+  if(v.diff)execFileSync('patch',['-s',path.join(d,'index.html'),path.join(root,'diff',v.diff)]);
+  let h=fs.readFileSync(path.join(d,'index.html'),'utf8');
+  for(const [a,b] of [['return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill};'],...(v.sub||[])]){if(h.split(a).length!==2)throw Error(name+' 找不到要换的那句：'+a);h=h.replace(a,()=>b)}
+  fs.writeFileSync(path.join(d,'index.html'),h);V[name]=path.join(d,'index.html');
+}
+const t1=Date.now(),cpu=os.availableParallelism?.()||os.cpus().length;let bad=0,busy=0;
+const go=u=>new Promise(r=>{
+  const base=path.join(out,u.T.name+'.'+u.id),af=path.join(os.tmpdir(),'arg'+u.id+'.json');fs.writeFileSync(af,typeof u.arg==='string'?u.arg:JSON.stringify(u.arg??{}));
+  const s=Date.now(),f=fs.openSync(base+'.txt','w');
+  const p=spawn('node',[path.join(root,'run.cjs'),...u.T.js.map(j=>path.join(root,'js',j)),'--html='+V[u.T.ver],...(u.arg===undefined?[]:['--arg=@'+af])],{stdio:['ignore',f,f],timeout:1200000});
+  p.on('close',c=>{fs.closeSync(f);busy+=Date.now()-s;if(c){bad++;fs.appendFileSync(base+'.txt','\n!! 退出码 '+c+'\n')}r()});
+});
+(async()=>{const q=mine.slice();await Promise.all(Array.from({length:cpu},async()=>{for(let u;u=q.shift();)await go(u)}));
+  const info={shard:S,cpu,units:mine.length,bad,prep:(t1-t0)/1000,sec:(Date.now()-t1)/1000,busy:busy/1000,start:t0,end:Date.now()};
+  fs.writeFileSync(path.join(out,'info.'+S+'.json'),JSON.stringify(info));console.log(info)})();
