@@ -126,6 +126,86 @@ function exercise(){
     const left=u.res;assert.equal(castSk(g,u,'h_bite'),'ok');
     assert.ok(!khReady(g,'h_bite'));assert.ok(u.res>left-cost);
   }
+  // 退射：跑动时翻滚一下，同一拍接瞬发瞄射。落点或路上有圈、贴墙、没点退射、专注不够都不滚。
+  {
+    const roll=(set,ti=0)=>{
+      const s=scene(ti),{g,u,b}=s;
+      if(ti===0)assert.ok(u.flags.t_rollshot && u.sk.includes('h_roll'),'精准的推荐加点带退射');
+      g.boss=null;u.my=1;u.togo=400;u.cds.h_rain=9;
+      const hold=set?.(g,u,b);
+      const x=u.x,y=u.y;
+      botAct(g,u,b,[b],false,!!hold);
+      return {...s,x,y,n:s.used('h_roll')};
+    };
+    const zone=(g,x,y,r,o)=>addZone(g,{kind:'circle',x,y,r,t:1,dmg:1,...o});
+    {
+      const {u,used,n,x,y}=roll();
+      assert.equal(n,1);
+      assert.equal(used('h_aim'),1);
+      assert.equal(u.cast,null);
+      assert.ok(!u.t2s.rollshot,'瞬发当场用掉，没有空滚');
+      assert.ok(Math.abs(len2(u.x-x,u.y-y)-KH_ROLL)<1e-6);
+      assert.ok(u.cds.h_roll>0);
+    }
+    const no=(why,set,ti)=>{const {n,used}=roll(set,ti);assert.equal(n,0,why);return used};
+    no('落点有圈',(g,u)=>{zone(g,u.x,u.y+KH_ROLL,40)});
+    no('路上有圈',(g,u)=>{zone(g,u.x,u.y+75,30)});
+    assert.equal(roll((g,u)=>{zone(g,u.x,u.y+KH_ROLL,40,{team:1})}).n,1,'自己人的圈不碍事');
+    no('墙边',(g,u,b)=>{g.bounds={t:'r',w:900,h:600};u.y=b.y=200});
+    no('圆场边上',(g,u,b)=>{g.bounds={t:'c',r:500};u.x=0;u.y=400;b.y=60});
+    no('秘境毒池',(g,u)=>{g.ks={pools:[{x:u.x,y:u.y+KH_ROLL,r:70,t:5}]}});
+    no('太靠近目标',(g,u)=>{u.mx=1;u.my=0});
+    no('翻出射程',(g,u)=>{u.x=-420;u.mx=-1;u.my=0});
+    no('落在首领正面',(g,u,b)=>{b.x-=40;b.face=datan2(u.y+KH_ROLL-b.y,u.x-b.x)});
+    no('没开打的怪旁边',(g,u,b)=>{mkMob(g,'t_fei',40,u.x-60,u.y+KH_ROLL+60)});
+    no('没点退射',(g,u)=>{u.flags.t_rollshot=0});
+    no('没带翻滚',(g,u)=>{u.sk=u.sk.map(id=>id==='h_roll'?null:id)});
+    no('专注不够',(g,u)=>{u.res=khSkillCost(g,u,'h_aim')-1});
+    no('公共冷却',(g,u)=>{u.gcd=.5});
+    no('翻滚没好',(g,u)=>{u.cds.h_roll=2});
+    no('站着',(g,u)=>{u.my=0});
+    no('正在读条',(g,u)=>{u.my=0;assert.equal(castSk(g,u,'h_aim'),'ok');u.my=1});
+    // 做机制时剩的路不到一个翻滚就走过去。躲圈翻得出去才翻
+    no('机制快到位了',(g,u)=>{g.night={zones:[]};u.togo=120;return true});
+    assert.equal(roll((g,u)=>{g.night={zones:[]};return true}).n,1);
+    no('别的机制老实走',()=>true);
+    const flee=r=>(g,u)=>{g.kind='dungeon';zone(g,u.x,u.y-20,r);u.togo=0;u.ai.dz=1;return true};
+    assert.equal(roll(flee(100)).n,1,'一下就离开圈');
+    no('滚完还在圈里',flee(190));
+    // 走位的终点不到一个翻滚远，落点站得住就停在那里
+    {
+      const {u,n}=roll((g,u)=>{u.togo=60;u.ai.goal={x:u.x,y:u.y+60}});
+      assert.equal(n,1);
+      assert.equal(u.ai.goal,null);
+      assert.equal(u.my,0);
+    }
+  }
+  // 翻滚只替全自动的玩家按。电脑队友、基础自动、纯手动都不替。
+  {
+    const {g,u,b}=scene(0,true);
+    const npc=mkHero(g,charStats(newChar('seal','human','hunter','同伴')),-280,60,false);
+    npc.kind='bot';npc.flags={...u.flags};npc.sk=u.sk.slice();npc.t2=u.t2;npc.t2s={};npc.target=b.id;npc.res=npc.resMax=100;
+    npc.my=1;npc.togo=400;
+    botAct(g,npc,b,[b],false);
+    assert.equal(g.ev.filter(e=>e.id==='h_roll').length,0);
+    assert.ok(g.ev.some(e=>e.u===npc.id && e.id==='h_quick'));
+  }
+  for(const basic of [true,false]){
+    const {g,u,used}=scene(0);
+    g.khBasic=basic;
+    for(let i=0;i<90;i++){g.input.my=i<60?1:-1;tickG(g)}
+    assert.equal(used('h_roll'),0);
+    assert.ok(u.sk.includes('h_roll') && !(u.cds.h_roll>0));
+  }
+  // 全自动追目标时会用上
+  {
+    const {g,u,b,used}=scene(0,true);
+    g.bounds={t:'c',r:900};u.x=u.px=-760;
+    for(let i=0;i<120&&!used('h_roll');i++)tickG(g);
+    assert.equal(used('h_roll'),1);
+    assert.ok(used('h_aim')>=1);
+    assert.ok(dist(u,b)>=215);
+  }
   // 玩家手动模式不自动接管，使用未干预的 tickG 推进。
   {
     const {g,u,used}=scene(1);
