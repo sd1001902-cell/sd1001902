@@ -105,7 +105,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
         const on=i<n, req=on||!i?'':'<div class="jOrReq">'+
           [(mine?'晨星碎片 '+have+'/':'晨星碎片 ')+r.cost,'限时 '+r.lv+' 层'+(tr?.lv>=r.lv?' ✓':''),...(r.boss?['英雄尾王'+(tr?.boss?' ✓':'')]:[])].join('　')+'</div>';
         return '<div class="jOrRow"><b class="'+(on?'ok':'gold')+'">'+KH_ORANGE_STEP[i]+(i?' · '+r.n:'')+(on?' ✓':'')+'</b><div>'+r.d+req+'</div></div>'
-      }).join('')+(mine?'<div class="jNote">试炼：'+(common?'全程穿着它':'全程穿着它并'+khOrangeUser(it))+'，搭车也算。身上两件一起推进，各记各的。英雄尾王是饕餮、共工、永夜黑龙，打一个就行。<br>晨星碎片：每周首次限时 8、10 层各 1 枚，本周已领 '+week+'/2。永夜王庭普通、英雄每周各 4 枚。多的可在「背包 → 整理」把普通 T3 升成英雄。</div>':'')+'</section>';
+      }).join('')+(mine?'<div class="jNote">'+(common?'全程穿着':'全程穿着、'+khOrangeUser(it))+'才算，坐别人的车也算。英雄尾王任选一个。<br>本周碎片　秘境 '+week+'/2　王庭普通、英雄各 4 枚。多的去「背包 → 整理」升英雄 T3</div>':'')+'</section>';
   }
   function upgradeOrange(){
     const id=state.id,it=ITEM[id],n=khOrTier(ch,id),next=KH_ORANGE_UP[id]?.[n];
@@ -475,6 +475,10 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khFEff{color:#f3c476}.khFEff b{color:#ffb75e}.khFEff.off,.khFEff.off b{color:#a4957f}
 .khFSet,.khFCompare{border-top:1px solid #524431;padding-top:6px;line-height:1.58}
 .khFSet .dim,.khFLore{color:#a4957f}
+.khSuitRow{display:flex;align-items:center;gap:3px;width:100%;min-height:40px;padding:2px 0;color:inherit;font:inherit;text-align:left}
+.khSuitRow b{margin-right:4px}.khSuitRow span{margin-left:auto;color:#eac770;white-space:nowrap}
+.khSuitRow i{display:grid;place-items:center;width:27px;height:27px;border:1px solid #4b3d2a;border-radius:3px;background:#120f0d}
+.khSuitRow i:not(.on) canvas{opacity:.3;filter:grayscale(1)}.khSuitRow i.on{border-color:#8a6b3f}.khSuitRow i.me{border-color:#ffd766;box-shadow:0 0 5px #ffd76655}
 .khFCompare .bad{color:#f08071}
 .khFCompare>span,.khFPreview span{white-space:nowrap}
 .khFPreview{border-top:1px solid #4d4030;padding-top:6px;margin-top:6px;font-size:11.5px}

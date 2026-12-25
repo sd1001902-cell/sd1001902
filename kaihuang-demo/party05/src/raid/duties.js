@@ -287,7 +287,7 @@ function khAftershockTick(g,d) {
   w.beats--; w.at+=.85;
   ev(g,{k:'khShockHit',u:boss.id,reason:w.reason,left:w.beats});
   for(const p of g.party) if(p.alive && !(p.swal>0)){
-    raidHit(g,boss,p,w.pct,w.reason);
+    raidHit(g,boss,p,w.pct,w.reason.split(' · ')[0]);
     if(g.state!=='play')break;
   }
   if(!w.beats)d.wave=null;

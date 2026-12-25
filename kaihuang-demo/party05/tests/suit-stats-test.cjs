@@ -46,6 +46,13 @@ function trial(){
           }
           check.ok(card.includes(TREE[cls][ti].n+' · 绿字和套装效果随主修切换'));
           check.ok(card.includes(khMainName(cls,role)+' +'+v.pow));
+          // 角色页和背包：六个部位一排图，已生效的只打勾，缺两件时只写下一档
+          const strip=()=>khGearInfo(ch,it,{short:true}),lit=h=>h.split('<i class="on').length-1,said=h=>khSuitLines(cls,ti,tier).filter(x=>h.includes(x.text)).length;
+          let h=strip();check.deepEqual([lit(h),h.split('✓').length-1,said(h)],[6,3,0]);
+          check.ok(h.includes('data-goset="'+tier+'"')&&h.includes('6/6'));
+          const off=parts.filter(p=>p!==s).slice(0,2),kept=off.map(p=>ch.eq[p]);
+          off.forEach(p=>{ch.eq[p]=null});h=strip();check.deepEqual([lit(h),h.split('✓').length-1,said(h)],[4,2,1]);check.ok(h.includes('4/6'));
+          off.forEach((p,i)=>{ch.eq[p]=kept[i]});
           cases++
         }
         stats.push(st.sec.rating);

@@ -118,6 +118,28 @@ function exercise(){
     inspect(CH);same(CH.otherBar,backup);ok(CH.bar.includes('m_ice'));ok(!CH.bar.includes('m_meteor'));
     button.onclick();eq(saved,1);same(roundTrip(CH).bar,CH.bar);
   }
+  // 按常用排：不丢招、主键不动、近手三格是最常按的三招，只动当前这套栏。撤回一字不差，存档不自动挪
+  {
+    saveGame=()=>{};sfx=buildMenu=()=>{};G=null;SKD=null;khPathOwner=()=>{};
+    const html=()=>skPageHtml(charStats(CH));
+    for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
+      CH=fresh(cls);CH.id=cls+ti;invest(CH,ti);invest(CH,(ti+1)%3);invest(CH,(ti+2)%3);
+      const use=KH_SKILL_USE[cls][ti].split(' '),known=knownSkills(CH);
+      ok(new Set(use).size===use.length&&use.slice(0,3).every(id=>SK[id]&&known.includes(id)),cls+ti);
+      ok(html().includes('data-sortbar'));
+      const swaps=[[3,CH.bar[5]],[1,CH.bar[6]]];for(const [i,id] of swaps)ok(barSwap(CH,i,id));
+      const old=copy(CH),bar=CH.bar.slice(),other=copy(CH.otherBar);
+      same(talFix(copy(CH)).bar,bar,'读档不挪');
+      ok(skpSortBar());
+      eq(CH.bar[0],CLS[cls].sk[0]);same(CH.bar.slice().sort(),bar.slice().sort());same(CH.otherBar,other);
+      same(CH.bar.slice(1,4),use.filter(id=>bar.includes(id)).slice(0,3));inspect(CH);
+      ok(!skpSortBar()&&html().includes('data-unsort')&&!html().includes('data-sortbar'));
+      same(talFix(copy(CH)).bar,CH.bar);
+      ok(skpUndoBar());same(copy(CH),old,cls+ti+' 撤回');ok(!html().includes('data-unsort'));
+      ok(skpSortBar());ok(barSwap(CH,2,CH.bar[5]));skpCommit();ok(!skpUndoBar(),'排好以后自己又动过，就不再撤回');
+    }
+    G={kind:'field',state:'play',player:{alive:true},calm:0};ok(!skpSortBar()&&!html().includes('data-sortbar'));G=null;
+  }
   console.log('主修技能栏通过',count,'组主副修、旧栏迁移、手动双栏、升级重置及脱战补位');
 }
 const raw=readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];

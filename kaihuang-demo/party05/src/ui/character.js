@@ -243,7 +243,7 @@ function khBasicHint() {
   const note=khBasicBonus(s)?'野外和副本连续攻击同一目标，第 4 次起'+when+'提高主目标直伤。手动出招、换目标或停手超过 3 秒后重计。':'';
   return '基础自动在交战后只施放「'+khBarName(id,SK[id],s.flags)+'」。'+note+'其他技能、强化和走位由你控制。';
 }
-function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; KH_TAL_BACK = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
+function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; KH_TAL_BACK = SKP.undo = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 const TAL_IC = { arm: 'st_arm', crit: 'st_crit', thr: 'st_thr', spd: 'st_spd', regen: 'st_regen', rage: 'st_rage', pet: 'paw', exec: 'slash', lifecrit: 'mend', bigground: 'ground', wardheal: 'ward', hotstreak: 'flame', boomtrap: 'trap', venom: 'poison' };
 const talIc = t => ICO.has('tx_'+t.id)?'tx_'+t.id:t.stat === 'pet' ? 'paw' : t.ic || (t.learn ? SK[t.learn].ic : t.sk && SK[t.sk] ? SK[t.sk].ic : TAL_IC[t.stat || t.flag] || 'gem'), talCol = t => t.learn ? SK[t.learn].col : t.sk && SK[t.sk] ? SK[t.sk].col : '#e8d8ac';      // 技能名写错的天赋不至于把整页弄崩
@@ -270,7 +270,7 @@ function buildMenu() {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (['自动','正常','省电'][khQuality()]) + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
       '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
-      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 G')+' 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>'+khBasicHint()+'<br>3 级起全队增益自动续期。点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 V')+' 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线挂机每小时获得相当于击杀 ' + IDLE_PER_H + ' 只同级怪的经验。金币和绿装另算，最多积累 ' + IDLE_MAX_H + ' 小时。</div></div>';
+      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>怎么走路、放招、切换自动，看上面的「操作说明」。离线挂机最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
@@ -320,23 +320,23 @@ function showTut(kind, done) {
     ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
     ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与主修。固定队可以保存，下次换人不用重新排全队。'],
-    ['dice','掷点','需求优先于贪婪','逐件决定需求、贪婪或放弃。同档最高者获得，平点加掷。留意新装备与当前装备的属性和套装进度。'],
+    ['dice','掷点','需求优先于贪婪','职业不符的自动贪婪，别的逐件决定需求、贪婪或放弃。同档最高者获得，平点加掷。留意新装备与当前装备的属性和套装进度。'],
     ['arm','职业套装','幽都 T1 · 天倾 T2 · 王庭 T3','头、肩、胸、手、腿、脚可跨阶混穿，2、4、6 件按各自门槛激活。队友也可触发。主城点副本里的职业套装查看每件来源。'],
-    ['skull','开荒册','团灭复盘再试','复盘先看第一个倒下的人、未完成的职责和首领剩余血量。进度按周保存，团灭后可在复活点重整。']
+    ['skull','开荒册','团灭复盘再试','复盘先看哪一招倒的人最多、没完成的职责和首领剩余血量。进度按周保存，团灭后可在复活点重整。']
   ] : kind === 'dg' ? [
     ['five', '五人小队', '沿路向北推进', '一坦、一疗、三输出。治疗和输出可点「坦克开怪」。清完本区，沿石桥向上走或点「自动寻路」。点右上角小地图查看全程。'],
     ['zone', '红圈', '圈满前走出去', '地上的红色范围到点就炸，圈满之前走出去。首领各有各的招：金圈要大家站进去，被盯上要跑，被瞄着躲柱子，水晶要踩——出招时屏幕中间有大字告诉你。'],
     C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面前是扇形横扫，把它的脸转开别对着队友；小怪出来用群体技能和嘲讽拉住。'] : C.role === 'heal' ? ['hp', '治疗', '盯左上血条', '盯着左上的血条。点一下血条能指定加给谁，再点一下取消；不点就自动加给血最少的。'] : ['cast', '打断', '亮了就按', '怪读条时技能键会亮「打断！」，按你的打断技能。首领的大招一半归你断，一半归队友断。'],
-    ['dice', '掷点', '全自动可代掷', '手动和基础自动逐件选。全自动优先需求，不能需求就选贪婪。赢得的物品进背包，满包转待领取。通关可查掷点明细。'],
+    ['dice', '掷点', '全自动可代掷', '手动和基础自动逐件选，职业不符的自动贪婪。全自动优先需求，不能需求就选贪婪。赢得的物品进背包，满包转待领取。通关可查掷点明细。'],
     ['skull', '团灭', '从本区重整', '全队倒下后，可在当前区域入口重新集结。已经清过的区域依然畅通。'],
-    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 G）')+'。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ] : [
-    ['joy', '左手', '拖动走路', '按住屏幕左半边拖动，就是走路；松手就停。'],
+    ['joy', '左手', '拖动走路', '按住屏幕左半边拖动，就是走路；松手就停。有坐骑时点坐骑键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 V）')+'上下马，脱战后跑得更快。'],
     ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启主修爆发。'],
     ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
     ['mark', '任务', '找头上有「！」的人', '营地里头上有「！」的人有任务，走过去点「对话」。右上的小地图上黄点是任务要去的地方。'],
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
-    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 G）')+'。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ];
   popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:'2') } catch (e) { } done() } }]);
   for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };
@@ -404,7 +404,7 @@ function khRegroup() {
   afterStage();
   PAUSED=false; ACC=0; uiShow('');
 }
-function khRetreatPrompt() {
+function khRetreatPrompt(lost=false) {
   if(!live() || !khCanRetreat(G))return;
   const g=G, ch=CH;
   PAUSED=true;
@@ -417,7 +417,8 @@ function khRetreatPrompt() {
     : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');
   const html='<div class="rws" style="justify-content:center"><span class="rw gold">'+esc(name)+'</span>'+
     '<span class="rw">存活 '+alive+' / '+g.party.length+'</span></div>'+
-    '<div class="note">'+hint+'</div><div class="note ok">已获得的奖励保留，放弃不计团灭。</div>';
+    '<div class="note">'+hint+'</div><div class="note ok">已获得的奖励保留，放弃不计团灭。'+
+    (!g.big||!g.khCrew?.target?'':g.t-g.khCrew.start>=60?'已打满 60 秒，队友熟练照涨。':'打满 60 秒再撤，队友熟练才涨。')+'</div>';
   // 弹窗只处理一次。撤退不触发击杀、发装、团灭复盘和队友关系结算。
   let handled=false;
   function choose(action) {
@@ -436,7 +437,13 @@ function khRetreatPrompt() {
     // 全自动若仍开着，刚回到入口就会再次拉怪。只切换本趟的模式。
     if(g.five && g.auto){setAuto(false);g.khBasic=true}
     khRegroup();
+    if(g.big&&g.khCrew?.progress)feed(g.khCrew.progress,'#a8d4b4');
   }
+  if(lost)return popup('撤退重来？',html,[
+    {t:'撤退重来',big:1,fn:()=>choose('regroup')},
+    {t:'继续战斗',fn:()=>choose('continue')},
+    {t:'放弃回城',fn:()=>choose('leave')}
+  ]);
   popup('放弃本次战斗？',html,[
     {t:'继续战斗',big:1,fn:()=>choose('continue')},
     {t:'撤回重整',fn:()=>choose('regroup')},

@@ -371,7 +371,9 @@ const khRaidDiary = (() => {
     const f=g.khFight;
     if(f)finish(f,g,'retreat',Math.max(0,g.t-f.start));
   }
-  return {tick,wipe,book,clear,retreat};
+  // 正在打的首领还剩几成血，没封场返回空
+  const left = g => g.khFight?.rec ? life(g.khFight) : null;
+  return {tick,wipe,book,clear,retreat,left};
 })();
 function khRecordsTick(g,ch){khRaidDiary.tick(g,ch)}
 function khWipeHTML(g){return khRaidDiary.wipe(g)}

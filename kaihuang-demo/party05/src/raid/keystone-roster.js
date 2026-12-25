@@ -168,11 +168,11 @@
     if(!x&&q.ksTab==='find')return sec('<div class="ms-kshead"><b>加入别人的队伍</b></div><div class="ms-note">从中间选择一支队伍。使用对方的镇石，你的镇石和固定队不变。</div>');
     if(!x||x.self){
       const aff=ksAffixes(KS_TOP),on=ksAffixes(k?k.lv:KS_MIN),orange=x?khBotOrangeTag(x):'';
-      return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span>'+(k?ksBossLine(k):'')+(orange?'<span>你的橙装'+orange+'</span>':'')+'</div></div>'+
+      return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span>'+(k?ksBossLine(k):'')+(orange?'<span>你的橙装'+orange+'</span>':'')+'</div></div>'+
         '<div class="ksa">'+aff.map(a=>ksAffChip(a,on.includes(a))).join('')+'</div>'+
-        '<div class="ms-note">'+(k?'进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。':'没有镇石也可以在「找队伍」上别人的车。')+
-        '<br>每周限时 8、10 层各得 1 枚晨星碎片。15 层装等到顶，16 层起限时多给 1 枚，20 层限时获称号「'+KS_CROWN+'」。'+
-        (CH.ksCrown?' · 已获得':'')+'</div>');
+        // 只说下一个奖励是什么，全部奖励在顶上的「秘境分」里
+        '<div class="ms-note">'+(!k?'没有镇石也可以在「找队伍」上别人的车。':'限时过升 1 到 3 层，没过降 1 层<br>'+
+        (k.lv<=10?'每周限时 8、10 层，各 1 枚碎片':k.lv<16?'16 层起，限时多得 1 枚碎片':CH.ksCrown?'每次限时多得 1 枚碎片':'20 层限时，得称号「'+KS_CROWN+'」'))+'</div>');
     }
     if(x.gr){
       const gr=x.gr,L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],fit=gr.miss.includes(mine);

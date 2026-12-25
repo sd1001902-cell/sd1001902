@@ -157,14 +157,36 @@ const CREW_RAID_TIPS = {
   tq_chiyou: ['起雾就跟紧指南车，别在雾里追着打。', '长矛别站坦克身后，遇到大斧绕背。'],
   tq_gonggong: ['触柱让点到的坦克挡在柱前。水锁金线靠，青线分。', '场地倾斜往高处走，三成血留位移躲倾覆。']
 };
+function crewRaidLearn(G, r, bots, id, points) {
+  for (const u of bots) {
+    if (!u.khCrewXP) crewRaidAttach(G, u);
+    const old = khCrewLevel(u.khCrewXP[id]);
+    u.khCrewXP[id] = Math.min(KH_MASTERY_CAP, old + points);
+    if (u.khCrewXP[id] > old) r.gain++;
+  }
+}
+function crewRaidProgress(r, bots, id) {
+  const levels = bots.map(u => u.khCrewXP[id]);
+  const low = Math.min(...levels), high = Math.max(...levels);
+  r.progress = (r.gain ? r.gain + ' 人熟练度 +1' : '队友熟练度已满') +
+    ' · ' + crewBossName(id) + ' ' + (low === high ? '' : low + '–') + crewMasterLabel(high);
+}
 function crewRaidFinish(G, win, mob) {
   const r = G.khCrew;
   if (!r || !CH || r.checked === G.tick) return;
   const id = raidCrewId(mob || r.target || (G.boss && G.boss.mob));
   r.checked = G.tick;
   r.tip = ''; r.ask = 0; r.gain = 0; r.progress = '';
-  // 暂停操作触发撤退时，没有团灭，也不给经验或触发离队。
-  if (G.khRetreat) { r.target = ''; return }
+  // 暂停操作触发撤退时，没有团灭，也不给经验或触发离队。自己撤退、打满 60 秒的，熟练和复盘照给，别的照旧不算。
+  if (G.khRetreat) {
+    if (G.khRetreat === 'manual' && r.target === id && G.t - r.start >= 60 - 1e-7) {
+      const bots = G.party.filter(u => u.kind === 'bot');
+      khReviewFinish(G,bots,id,false); crewRaidLearn(G,r,bots,id,1);
+      crewRaidProgress(r,bots,id);
+      if (typeof SAVET === 'number') SAVET = Math.min(SAVET,.25);
+    }
+    r.target = ''; return;
+  }
   const tips = CREW_RAID_TIPS[id];
   if (!tips) return;
   if (r.focus !== id) { r.focus = id; r.streak = 0; r.nextAsk = 3 }
@@ -179,22 +201,15 @@ function crewRaidFinish(G, win, mob) {
     if (u.ai) { u.ai.sk = null; u.ai.walkIn = null }
     if (!points) continue;
     khRecallFight(G,u,id,win);
-    if (!u.khCrewXP) crewRaidAttach(G, u);
-    const old = khCrewLevel(u.khCrewXP[id]);
-    u.khCrewXP[id] = Math.min(KH_MASTERY_CAP, old + points);
-    if (u.khCrewXP[id] > old) r.gain++;
   }
+  if (points) crewRaidLearn(G,r,bots,id,points);
   r.target = ''; G.khCrewUntil = 0; G.khCrewMisses = 0;
   if (win) {
     r.streak = 0; r.nextAsk = 3;
     if (r.gain && typeof feed === 'function') feed(r.gain + ' 名队友更熟悉这场战斗了', '#a8d4b4');
   } else {
-    if (points) {
-      const levels = bots.map(u => u.khCrewXP[id]);
-      const low = Math.min(...levels), high = Math.max(...levels);
-      r.progress = (r.gain ? r.gain + ' 人熟练度 +1' : '队友熟练度已满') +
-        ' · ' + crewBossName(id) + ' ' + (low === high ? '' : low + '–') + crewMasterLabel(high);
-    } else r.progress = '战斗未满 12 秒，本次不加熟练度';
+    if (points) crewRaidProgress(r,bots,id);
+    else r.progress = '战斗未满 12 秒，本次不加熟练度';
     r.streak++;
     const R = mkRng(skHash([G.seed, id, r.streak, 'crew'].join('|')));
     const advisor = bots[Math.floor(R() * bots.length)];

@@ -19,7 +19,7 @@ function canSetSkills() {
     !G.seal && !G.input.pull && !G.units.some(e => e.team === 1 && e.alive && e.combat);
 }
 function skpCommit() {
-  SKP.sel = null;
+  SKP.sel = SKP.undo = null;
   if (G) { G.input.press.length = 0; G.input.hold.fill(0); syncHero() }
   sfx('quest', .6); saveGame(); buildMenu();
 }
@@ -33,6 +33,34 @@ function skpFillMain() {
   if (!plan.length) return false;
   for (const {slot,id} of plan) barSwap(CH,slot,id);
   SKP.last = plan[0].slot; skpCommit(); return true;
+}
+/* 每个主修手按的招，从最常按的排起。次数照木桩和三目标的出手统计，输出招后面接位移、打断、保命。
+   基础技自己会放，留在主键。近手的是 1、2、3 号格，前三招放那里。 */
+const KH_SKILL_USE = {
+  warrior: ['w_quake w_bash w_taunt w_charge w_mount w_wall w_reflect', 'w_rend w_cleave w_tear w_charge w_bash w_army', 'w_bloodblade w_rend w_quake w_charge w_bash w_rage'],
+  paladin: ['pl_ground pl_hammer pl_light pl_taunt pl_shield pl_ward', 'pl_light pl_dawn pl_ground pl_corona pl_hammer pl_ward', 'pl_judge pl_blade pl_storm pl_ground pl_ray pl_hammer'],
+  hunter: ['h_quick h_pierce h_rain h_roll h_conc h_trap', 'h_quick h_bite h_roll h_rain h_conc h_trap', 'h_quick h_bomb h_roll h_locust h_conc h_trap'],
+  rogue: ['r_exec r_step r_poison r_phantom r_kick r_stab', 'r_exec r_poison r_step r_cloud r_kick r_evade', 'r_step r_exec r_poison r_flurry r_kick r_evade'],
+  priest: ['p_ward p_mend p_prayer p_bloom p_purify p_hot', 'p_ward p_prayer p_mend p_purify p_hot p_bell', 'p_drain p_soulburn p_prayer p_mend p_purify p_hot'],
+  mage: ['m_pyro m_ring m_blink m_phoenix m_counter m_ice', 'm_ice m_freeze m_blink m_abyss m_counter m_ring', 'm_chain m_storm m_blink m_counter m_ice m_ring']
+};
+// 当前这套栏按常用排好的样子，只算不改。表里没有的招跟在后面，空位放最后
+function khBarOrder(ch) {
+  const use = (KH_SKILL_USE[ch.cls]?.[khSpec(ch)?.ti] || '').split(' '), base = CLS[ch.cls].sk[0];
+  if (use.length < 2) return ch.bar.slice();
+  const rank = id => !id ? 99 : id === base ? -1 : use.includes(id) ? use.indexOf(id) : 50;
+  return ch.bar.map((id, i) => [id, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+function skpSortBar() {
+  if (SKD || !canSetSkills()) return false;
+  const want = khBarOrder(CH), old = khTalCopy(CH);
+  if (want.join() === CH.bar.join()) return false;
+  want.forEach((id, i) => { if (id && CH.bar[i] !== id) barSwap(CH, i, id) });
+  SKP.last = -1; skpCommit(); SKP.undo = old; buildMenu(); return true;
+}
+function skpUndoBar() {
+  if (SKD || !canSetSkills() || !SKP.undo) return false;
+  khTalPut(CH, SKP.undo); SKP.last = -1; skpCommit(); return true;
 }
 /* 小轮盘：右边「轮盘上」的技能角上标着它在哪一格 */
 function skpMini(i) {
@@ -134,7 +162,7 @@ function skpDesc(id, st, note, hint) {
 }
 function skPageHtml(st) {
   const C = CLS[CH.cls], { cells, buff } = skpWheel(), L = skpLists(), k = Math.min(skpK(),(LH-234)/197), editable = canSetSkills();
-  if (SKP.owner !== CH.id) { SKP.owner = CH.id; SKP.sel = null; SKP.last = -1 }
+  if (SKP.owner !== CH.id) { SKP.owner = CH.id; SKP.sel = SKP.undo = null; SKP.last = -1 }
   const S = SKP.sel;
   const pickId = editable && S && S.k === 'list' && L.known.indexOf(S.id) >= 0 && !SK[S.id].buff ? S.id : '', slotSel = S && S.k === 'slot' ? S.i : -1;
   /* 轮盘：外框按七格加爆发算出来 */
@@ -146,7 +174,7 @@ function skPageHtml(st) {
   const bid = khBurstId(CH), bd = buff.r * 2 * k;
   const sets = '<div class="sksets">' + ['日常', '副本'].map((name, i) =>
     '<button data-preset="' + i + '" aria-pressed="' + ((CH.barSet || 0) === i) + '"' + (editable ? '' : ' disabled') + '>' + name + '</button>').join('') +
-    '<span>' + (editable ? '技能方案' : '脱战后可调') + '</span></div>';
+    (!editable ? '<span>脱战后可调</span>' : SKP.undo ? '<button data-unsort>撤回</button>' : khBarOrder(CH).join() !== CH.bar.join() ? '<button data-sortbar>按常用排</button>' : '<span>技能方案</span>') + '</div>';
   const wheel = '<div class="whl" style="width:' + W + 'px;height:' + H + 'px">' + cells.map(cell).join('') +
     (bid ? '<button class="whc fix' + (S && S.k === 'buff' ? ' on' : '') + '" data-buff="1" aria-label="主修爆发 · ' + SK[bid].n + '" style="left:' + (px(buff) - bd / 2) + 'px;top:' + (py(buff) - bd / 2) + 'px;width:' + bd + 'px;height:' + bd + 'px">' + cvs('data-sk="' + bid + '"' + (SK[bid].lv <= CH.lv ? '' : ' data-col="#6a645a"'), Math.round(bd)) + '<b>' + (CH.lv<SK[bid].lv?SK[bid].lv+'级':SK[bid].n) + '</b></button>' : '') + '</div>';
   const need = khPathNeed(khSpec(CH));
@@ -160,6 +188,7 @@ function skPageHtml(st) {
   if (S && S.k === 'list' && SK[S.id]) { did = S.id; if (L.known.indexOf(did) < 0) note = skpNotYet(did).l; else hint = '点轮盘上亮的格子放进去，或者直接拖过去' }
   else if (slotSel >= 0) { did = CH.bar[slotSel]; hint = '点右边的技能，换进这一格'; if (SK[did] && SK[did].lv > CH.lv) note = SK[did].lv + ' 级学会' }
   else if (S && S.k === 'buff') { did = bid }
+  else if (SKP.undo) hint = '最常按的三招挪到拇指边上了，不顺手就撤回';
   else if (SKP.last >= 0 && SK[CH.bar[SKP.last]]) { did = CH.bar[SKP.last]; hint = '放好了。接着点右边的技能再点格子，或者直接拖' }
   else hint = '点右边的技能再点格子，或者直接拖过去';
   if (!editable) hint = '战斗中仅可查看，脱战后可调整技能或切换方案';
@@ -178,6 +207,8 @@ function skPageBind(B) {
   const fresh = () => !SKP.t || performance.now() - SKP.t > 200, editable = canSetSkills();
   for (const b of B.querySelectorAll('[data-preset]')) b.onclick = () => { if (fresh()) skpPreset(+b.dataset.preset) };
   for (const b of B.querySelectorAll('[data-fillmain]')) b.onclick = () => { if (fresh()) skpFillMain() };
+  for (const b of B.querySelectorAll('[data-sortbar]')) b.onclick = () => { if (fresh()) skpSortBar() };
+  for (const b of B.querySelectorAll('[data-unsort]')) b.onclick = () => { if (fresh()) skpUndoBar() };
   for (const b of B.querySelectorAll('.whc[data-slot]')) b.onclick = () => { if (!fresh()) return; const i = +b.dataset.slot, S = SKP.sel;
     if (editable && S && S.k === 'list' && SK[S.id] && knownSkills(CH).indexOf(S.id) >= 0 && SK[S.id].lv <= CH.lv && !SK[S.id].buff) { skpPut(i, S.id); return }
     sfx('click'); SKP.last = -1; SKP.sel = S && S.k === 'slot' && S.i === i ? null : { k: 'slot', i }; buildMenu() };
@@ -217,7 +248,7 @@ function skpDragEnd(e) {
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', '<style id="skpcss">' +
   '.skp{flex:1;min-height:0;display:flex;gap:10px}' +
   '.skw{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;border:1px solid #3a342c;border-radius:3px;background:radial-gradient(ellipse at 70% 70%,rgba(184,154,85,.1),rgba(10,9,8,.45) 70%);padding:0 6px}' +
-  '.sksets{display:flex;align-items:center;gap:4px}.sksets span{font-size:10px;margin-left:4px;color:#a89f8c}.sksets button{padding:3px 11px;min-height:28px;background:#171410;border:1px solid #504332;border-radius:3px;color:#bfb29a;font:600 13px var(--serif);letter-spacing:2px}.sksets button[aria-pressed=true]{background:#382b17;border-color:#b89a55;color:#f6d58b}.sksets button:disabled{opacity:.7}.whl .whc.empty{background:#191715;border:1px dashed #695a41}' +
+  '.sksets{display:flex;align-items:center;gap:4px}.sksets span{font-size:10px;margin-left:4px;color:#a89f8c}.sksets button{padding:3px 11px;min-height:28px;background:#171410;border:1px solid #504332;border-radius:3px;color:#bfb29a;font:600 13px var(--serif);letter-spacing:2px}.sksets button[aria-pressed=true]{background:#382b17;border-color:#b89a55;color:#f6d58b}.sksets button:disabled{opacity:.7}.sksets :is([data-sortbar],[data-unsort]){margin-left:4px;padding:3px 8px;font-size:12px;letter-spacing:0;color:#ffdf94;border-color:#af8d4a}.whl .whc.empty{background:#191715;border:1px dashed #695a41}' +
   '.whl{position:relative}.whl .whc{position:absolute;padding:0;border:0;background:none;border-radius:50%;touch-action:none;-webkit-user-select:none;user-select:none}' +
   '.whc canvas{display:block;border-radius:50%;pointer-events:none}.whc b{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 10.5px var(--serif);color:#fff6dc;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none}.whc.big b{font-size:12px;bottom:0}' +
   '.whc i{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 10px var(--num);font-style:normal;color:#d8cdb4;text-shadow:0 0 3px #000;pointer-events:none}' +
@@ -327,9 +358,10 @@ function khPathHint(ti,main) {
   const d=khPathDef(CH.cls,ti), n=talSpent(CH,ti), name=TREE[CH.cls][ti].n;
   const intro=CH.lv<2?'2 级起每升一级得 1 点。':'点选天赋，再点「加一点」。';
   const source=main?.ti===ti?'当前主修':'触发预览';
-  const hint=talDeepTree(CH)>=0 && main?.ti!==ti ? '副修最多点到第二层，洗点后可换主修。' : intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已点满 '+Math.min(4,Math.floor(n/5))*5+' 点。')+
+  const hint=!talLeft(CH) && main?.ti===ti ? '' : talDeepTree(CH)>=0 && main?.ti!==ti ? '副修最多点到第二层，洗点后可换主修。' : intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已点满 '+Math.min(4,Math.floor(n/5))*5+' 点。')+
     '先点到第三层的成为主修，其他两系最多点到第二层。';
-  return (khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH) && intro+khPyroTip(CH))||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
+  const top=khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH) && intro+khPyroTip(CH))||hint;
+  return (top?top+'<br>':'')+'<span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
 }
 /* 副系可能直接改写主系依赖的技能。加点前和换系前都提示影响。 */
 function khPathConflict(d,tal) {

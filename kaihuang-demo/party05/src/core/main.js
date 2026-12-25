@@ -54,6 +54,10 @@ function khDungeonFighting(g) {
 function khCanRetreat(g, fighting=khDungeonFighting(g)) {
   return !!fighting && !HUD.mapBig && !PEND && !CH?.khLoot?.length;
 }
+// 团本倒下三个以上、首领还剩四成多血，这把基本翻不回来，右边给一个「撤退重来」
+function khRaidLost(g) {
+  return !!g?.raid && g.party.filter(u=>!u.alive).length>=3 && khRaidDiary.left(g)>40;
+}
 function press(i) {
   if (!live() || G.state !== 'play') return;
   if (!G.bar[i]) {
@@ -94,6 +98,11 @@ function onDown(e) {
     const b=HUD.retreat;
     if (b && p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h && khCanRetreat(G)) {
       khRetreatPrompt();
+      return;
+    }
+    const f=HUD.fall;
+    if (f && p.x>=f.x-4 && p.x<=f.x+f.w+4 && p.y>=f.y-4 && p.y<=f.y+f.h+4 && khCanRetreat(G) && khRaidLost(G)) {
+      sfx('click');khRetreatPrompt(true);
       return;
     }
     if (khMeterTap(p)) return;

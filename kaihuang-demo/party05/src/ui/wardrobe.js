@@ -21,6 +21,18 @@ function khOrangeSummary(ch){
   };
   return '<button class="khSetLink" data-khf="orange"><b class="gold">橙装</b>　'+part(false)+' · '+part(true)+'　图鉴 ›</button>';
 }
+// 套装进度用图：六个部位一排，穿着的亮、缺的暗，正在看的这件描金边，点了去「套装」看全文。
+// 已生效的几件套只打勾，这件能凑出来的或者下一档才写效果
+function khSuitStrip(ch,it,set){
+  const parts=KH_WEAVE_PARTS.filter(Boolean),on=s=>{const w=ITEM[ch.eq[s]];return w?.setTier===it.setTier&&w.setCls===it.setCls};
+  const icons=parts.map(s=>'<i class="'+(on(s)?'on':'')+(s===it.slot?' me':'')+'">'+cvs('data-it="'+(on(s)?ch.eq[s]:'set'+it.setTier+'_'+it.setCls+'_'+s)+'"',22)+'</i>').join('');
+  const same=set.bonuses.every(x=>x.name===set.bonuses[0].name),name=x=>x.n+' 件'+(same?'':' · '+x.name),done=set.bonuses.filter(x=>x.on);
+  const todo=set.bonuses.filter(x=>!x.on),next=todo.filter(x=>x.to).concat(todo.filter(x=>!x.to).slice(0,1));
+  return '<button class="khSuitRow" data-goset="'+it.setTier+'" data-setcls="'+it.setCls+'" data-slotname="'+it.slot+'" aria-label="套装全文"><b class="gold">T'+set.tier+'</b>'+icons+
+    '<span>'+set.count+(set.next>set.count?' → '+set.next:'')+'/6 ›</span></button>'+
+    (done.length?'<div class="ok">'+done.map(x=>'<nobr>✓ '+(same?x.n+' 件':x.name)+'</nobr>').join('　')+'</div>':'')+
+    next.map(x=>'<div class="'+(x.to?'gold':'dim')+'"><b>'+name(x)+'</b>　'+x.text+'</div>').join('');
+}
 function khGearInfo(ch,it,opt={}) {
   if(!it)return '';
   it=khGearView(it,ch,opt.formTi);
@@ -38,8 +50,10 @@ function khGearInfo(ch,it,opt={}) {
   h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
   if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · '+(khSealed(it)?'外观随主修切换':'随主修切换，三系共用升阶进度')+'</div>';
   if(set){
-    if(it.khSuitTi!=null)h+='<div class="khFSource">'+TREE[it.setCls][it.khSuitTi].n+' · 绿字和套装效果随主修切换 · 各阶独立计件</div>';
-    if(opt.allSet){
+    if(opt.short)h+='<div class="khFSet">'+khSuitStrip(ch,it,set)+'</div>';
+    else if(it.khSuitTi!=null)h+='<div class="khFSource">'+TREE[it.setCls][it.khSuitTi].n+' · 绿字和套装效果随主修切换 · 各阶独立计件</div>';
+    if(opt.short);
+    else if(opt.allSet){
       h+='<div class="khFSet"><b class="gold">T'+set.tier+' · '+set.name+'　'+set.count+(opt.compare&&set.next>set.count?' → '+set.next:'')+'/6</b>';
       h+=set.bonuses.map(x=>'<div class="'+(x.on?'ok':x.to?'gold':'dim')+'"><b>'+x.n+' 件 · '+x.name+'</b>　'+x.text+'</div>').join('')+'</div>';
     }else h+='<div class="khFSet">'+khSetTip(ch,it)+'</div>';
@@ -98,7 +112,7 @@ function khFitCharPage(st) {
       (it.legend?'<button class="btn sm" data-khf="legend">'+(khSealed(it)?'封存中':KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
       (it.setTier?'<button class="btn sm" data-goset="'+it.setTier+'" data-slotname="'+slot+'">套装</button>':'')+
       '<button class="btn sm" data-khf="reset">属性</button>';
-    page+='<section class="khFSide"><div class="scroll">'+khGearInfo(CH,it,{allSet:true})+
+    page+='<section class="khFSide"><div class="scroll">'+khGearInfo(CH,it,{short:true})+
        (khFitProtected(CH,it.id)?'<span class="khFSeal">换装方案已收录</span>':'')+
        '</div><div class="khFActions">'+actions+'</div></section>';
   }else{
@@ -181,7 +195,7 @@ function khFitBagDetails(){
     const compare=use?'<div class="khFCompare">'+
         (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
         (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
-    h+='<div class="scroll">'+khGearInfo(CH,it,{allSet:true,brief:true,compare})+
+    h+='<div class="scroll">'+khGearInfo(CH,it,{short:true,brief:true,compare})+
       (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
       '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
       '<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed||it.khOrange?' disabled':'')+'>'+(sealed?'封存中':it.khOrange?'橙装不能卖':'卖 '+it.price)+'</button></div>'
@@ -313,6 +327,10 @@ function khFitBind(B,scope=B){
   };
   for(const b of scope.querySelectorAll('[data-khpair]'))b.onclick=()=>{
     const {i}=khFitSelected();ITEM_SEL='b:'+i+':'+b.dataset.khpair;sfx('click');inspect();
+  };
+  for(const b of scope.querySelectorAll('[data-goset]'))b.onclick=()=>{
+    const {goset,slotname,setcls}=b.dataset,it=khFitSelected().it||ITEM[CH.eq[slotname]];
+    sfx('click');khSetsPage(khFitBack,+goset,setcls||CH.cls,slotname,!!it?.heroic);
   };
   for(const b of scope.querySelectorAll('[data-khf]'))b.onclick=()=>{
     const {it,slot,i,id,old}=khFitSelected(),command=b.dataset.khf;

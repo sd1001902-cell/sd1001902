@@ -123,6 +123,32 @@ function run(){
     }
   }
   for(const kind of ['field','arena','bg'])check.ok(!khCanRetreat({kind,state:'play',pull:true}));
+  // 倒下三个以上、首领还剩四成多血，右边才给「撤退重来」。打满 60 秒熟练加一，不满和挂机撤回的不加
+  for(const [secs,down,hp,idle,gain] of [[61,3,.6,0,1],[59,4,.6,0,0],[90,3,.41,0,1],[90,2,.6,0,-1],[90,5,.4,0,-1],[90,3,.6,1,0]]){
+    CH.raid=undefined;CH.crewMem={};
+    G=newDungeon(charStats(CH),'youdu',991,{done:[]});G.ev.length=0;G.bar=CH.bar;hudLayout();afterStage();khBeginControls();uiShow('');crewRaidBind(G);
+    check.ok(!khRaidLost(G));
+    const e=fight(),bots=G.party.filter(u=>u.kind==='bot'),xp=()=>bots.map(u=>khCrewLevel(u.khCrewXP?.[e.mob])),old=xp(),mem=JSON.stringify(CH.khRel||0);
+    for(const u of bots.slice(0,down)){u.alive=false;u.hp=0}
+    e.hp=Math.floor(e.hpMax*hp);G.t=G.khCrew.start+secs;
+    check.equal(khRaidLost(G),gain>=0);
+    const b=HUD.fall;options=null;
+    for(const box of [HUD.map,HUD.buff,...HUD.btn]){
+      const x0=box.r?box.x-box.r-5:box.x,y0=box.r?box.y-box.r-5:box.y,x1=box.r?box.x+box.r+5:box.x+box.w,y1=box.r?box.y+box.r+5:box.y+box.h;
+      check.ok(b.x>=x1||b.x+b.w<=x0||b.y>=y1||b.y+b.h<=y0,'撤退键压到技能键或小地图');
+    }
+    if(gain>=0&&!idle){
+      onDown({clientX:b.x+9,clientY:b.y+9,pointerId:6,preventDefault(){}});
+      check.deepEqual(options.map(o=>o.t),['撤退重来','继续战斗','放弃回城']);
+      const book=CH.khBook[e.mob];options[0].fn();
+      check.ok(live()&&!khCanRetreat(G)&&G.party.every(u=>u.alive)&&book.retreats&&!book.wipes);
+      check.equal(FX.feed.some(f=>f.s.includes('熟练度 +1')),!!gain);
+    }else if(idle){G.khDuty.last=G.t-19;G.tick++;khDutyTick(G);crewRaidFinish(G,false)}
+    check.deepEqual(xp(),old.map(n=>n+Math.max(0,gain)),secs+' 秒 '+down+' 人');
+    check.equal(JSON.stringify(CH.khRel||0),mem,'撤退不结算队友关系');
+    uiShow('');PAUSED=false;G=null;
+  }
+  CH.raid=undefined;delete CH.khBook;delete CH.khReview;CH.crewMem={};
   for(const id of DG_LIST){
     const stages=DUNGEON[id].raid?raidBosses(id):DUNGEON[id].stages;
     for(let i=0;i<stages.length;i++)testStage(id,i);

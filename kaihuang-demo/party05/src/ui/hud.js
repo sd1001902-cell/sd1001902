@@ -37,19 +37,21 @@ function hudLayout() {
   HUD.basic = { x: SAFE.l+(dg?102:8), y:g?.kind==='bg'?127:f.y+f.h+6, w:dg?64:88, h:28 };
   // 居中排在统计与战斗模式下方，左边让出聊天气泡，右边让出统计浮窗。
   HUD.retreat = { x:SAFE.l+48, y:HUD.basic.y+35, w:78, h:31 };
+  // 小地图下面、技能盘上面的空处，离技能键远，不容易误按
+  HUD.fall = { x:R-122, y:HUD.map.y+HUD.map.h+22, w:114, h:34 };
 }
-function khRetreatChip(c) {
-  const {x,y,w,h}=HUD.retreat;
+function khRetreatChip(c,box=HUD.retreat,label='放弃') {
+  const {x,y,w,h}=box;
   c.save();
   rr(c,x+.5,y+.5,w-1,h-1,6);
   c.fillStyle='rgba(53,28,24,.94)';c.fill();
-  c.lineWidth=1;c.strokeStyle='#bb8061';c.stroke();
+  c.lineWidth=1;c.strokeStyle=box===HUD.fall?'#f0a878':'#bb8061';c.stroke();
   // 折旗
   c.fillStyle='#edb090';
   c.fillRect(x+15,y+8,1.5,16);
   c.beginPath();c.moveTo(x+16,y+8);c.lineTo(x+29,y+8);c.lineTo(x+25,y+12.5);
   c.lineTo(x+29,y+17);c.lineTo(x+16,y+17);c.fill();
-  txt(c,'放弃',x+50,y+20,'600 13px '+FONT,'#ffcfaa','center',2);
+  txt(c,label,(x+w+(box===HUD.fall?34:22)+x)/2,y+h/2+4.5,'600 13px '+FONT,'#ffcfaa','center',2);
   c.restore();
 }
 // 金色双翼表示可用，流派色外弧与秒数表示生效，灰色遮罩表示冷却。
@@ -417,6 +419,7 @@ function drawHud(c, G) {
   if (!P.alive && G.state === 'play') txt(c, dg ? '你倒下了，看队友能不能打完' : '你倒下了，马上回营地……', LW / 2, LH - 120, '13px ' + FONT, '#d8a090', 'center', 3.5);
   if (dg) drawMeter(c,G,fighting);
   if (retreat) khRetreatChip(c);
+  if (retreat && khRaidLost(G)) khRetreatChip(c,HUD.fall,'撤退重来');
   if (G.five && HUD.mapBig) drawFiveMap(c,G,true);
   if(G.big&&khHasAtlas(G)&&HUD.mapBig)return drawRaidMap(c,G,raidBigMapRect(),true,t);
   drawStatusTip(c, G);      /* 乙：点了状态图标弹的小卡（52_status.js） */
