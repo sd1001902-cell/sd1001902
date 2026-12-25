@@ -3,6 +3,8 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync,spawn}=require('node:child_process');
 const S=+process.argv[2],N=+process.argv[3],root=__dirname,P=JSON.parse(fs.readFileSync(path.join(root,'plan.json'),'utf8')),out=path.join(root,'out'),t0=Date.now();
 fs.mkdirSync(out,{recursive:true});
+// 压缩过的数据先解开
+for(const f of fs.existsSync(path.join(root,'data'))?fs.readdirSync(path.join(root,'data')):[])if(f.endsWith('.gz')&&!fs.existsSync(path.join(root,'data',f.slice(0,-3))))fs.writeFileSync(path.join(root,'data',f.slice(0,-3)),require('node:zlib').gunzipSync(fs.readFileSync(path.join(root,'data',f))));
 // 1. 把任务拆成小份。kind: rv 按格子乘种子拆；ks 按单趟拆；dm 按流派和档位拆；raw 不拆；test 跑游戏自带的测试，一个文件一份
 const units=[];
 for(const T of P.tasks){
