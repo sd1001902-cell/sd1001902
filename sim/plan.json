@@ -1,67 +1,343 @@
 {
-"title": "伯爵女巫加大样本",
+"title": "近战躲圈秘境对照",
 "shards": 14,
 "versions": {
 "m": {
-"ref": "0a0dd9fa36399ae8086ae93641211f6d4592141f"
+"ref": "85f4bba853a10f4fc8fec1210ffb999f703c271f"
 },
 "y": {
-"ref": "e56804f264ce0e5286a6479551619aef45bb965c",
-"sub": [
-[
-"rogue:[1.23,1.23,1.35]",
-"rogue:[1.23,1.23,1.5]"
-]
-]
+"ref": "ea57888e198549f154bf25f7176bf62344aa3932"
 }
 },
 "tasks": [
 {
-"name": "fin_m",
+"name": "m_ks",
 "ver": "m",
-"kind": "rp",
+"kind": "ks",
 "js": [
-"raid.js",
-"camp.js",
-"replay.js"
+"ks3.js"
 ],
-"data": "snap.json",
 "arg": {
-"tag": "fin_m",
-"rep": 8,
-"set": {}
+"runs": [
+{
+"dg": "ruins",
+"lv": 8,
+"gear": "T1"
 },
-"only": [
-"nt_count",
-"nt_witch",
-"nt_king",
-"tq_gonggong"
-],
-"sec": 3,
+{
+"dg": "xiong",
+"lv": 8,
+"gear": "T1"
+},
+{
+"dg": "xuangong",
+"lv": 8,
+"gear": "T1"
+},
+{
+"dg": "liubo",
+"lv": 8,
+"gear": "T1"
+},
+{
+"dg": "tiangui",
+"lv": 8,
+"gear": "T1"
+},
+{
+"dg": "ruins",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "xiong",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "liubo",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "ruins",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "xiong",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "liubo",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "ruins",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "xiong",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "xuangong",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "liubo",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "tiangui",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "ruins",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "xiong",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "xuangong",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "liubo",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "tiangui",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "ruins",
+"lv": 18,
+"gear": "T3"
+},
+{
+"dg": "xiong",
+"lv": 18,
+"gear": "T3"
+},
+{
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3"
+},
+{
+"dg": "liubo",
+"lv": 18,
+"gear": "T3"
+},
+{
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3"
+}
+]
+},
+"rep": 10,
+"sec": 1.6,
 "chunk": 10
 },
 {
-"name": "fin_y",
+"name": "y_ks",
 "ver": "y",
-"kind": "rp",
+"kind": "ks",
 "js": [
-"raid.js",
-"camp.js",
-"replay.js"
+"ks3.js"
 ],
-"data": "snap.json",
 "arg": {
-"tag": "fin_y",
-"rep": 8,
-"set": {}
+"runs": [
+{
+"dg": "ruins",
+"lv": 8,
+"gear": "T1"
 },
-"only": [
-"nt_count",
-"nt_witch",
-"nt_king",
-"tq_gonggong"
-],
-"sec": 3,
+{
+"dg": "xiong",
+"lv": 8,
+"gear": "T1"
+},
+{
+"dg": "xuangong",
+"lv": 8,
+"gear": "T1"
+},
+{
+"dg": "liubo",
+"lv": 8,
+"gear": "T1"
+},
+{
+"dg": "tiangui",
+"lv": 8,
+"gear": "T1"
+},
+{
+"dg": "ruins",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "xiong",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "liubo",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1"
+},
+{
+"dg": "ruins",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "xiong",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "liubo",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2"
+},
+{
+"dg": "ruins",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "xiong",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "xuangong",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "liubo",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "tiangui",
+"lv": 14,
+"gear": "T2"
+},
+{
+"dg": "ruins",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "xiong",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "xuangong",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "liubo",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "tiangui",
+"lv": 16,
+"gear": "T3"
+},
+{
+"dg": "ruins",
+"lv": 18,
+"gear": "T3"
+},
+{
+"dg": "xiong",
+"lv": 18,
+"gear": "T3"
+},
+{
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3"
+},
+{
+"dg": "liubo",
+"lv": 18,
+"gear": "T3"
+},
+{
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3"
+}
+]
+},
+"rep": 10,
+"sec": 1.6,
 "chunk": 10
 }
 ]
