@@ -168,7 +168,7 @@ function khFitBagDetails(){
   const {i,id,it,options,slot,old}=khFitSelected(),lock=khGearLocked(CH);
   let h='';
   if(!it){
-    h+='<div class="scroll khFEmptyBag"><b>行囊</b><p>点选装备，查看属性和试穿效果。</p><p><span class="ok">↑</span>　可一键提升<br><span class="gold">藏</span>　换装方案已保护</p><p>换装方案会保留最后一件同款装备。卖掉杂物会保留史诗和传说装备。</p></div>'+khFitActions();
+    h+='<div class="scroll khFEmptyBag"><b>行囊</b><p>点选装备，查看属性和试穿效果。</p><p><span class="ok">↑</span>　可一键提升<br><span class="gold">藏</span>　换装方案已保护</p><p>换装方案会保留最后一件同款装备。卖掉杂物会保留史诗装备和橙装。</p></div>'+khFitActions();
   }else{
     // 同类橙装穿在别的格子：能替下来就算能穿，背包放不下另外写明
     const from=khOrangeClash(CH,it,slot),plan=from?khOrangePlan(CH,id,slot,i):null;
@@ -182,9 +182,9 @@ function khFitBagDetails(){
         (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
         (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
     h+='<div class="scroll">'+khGearInfo(CH,it,{allSet:true,brief:true,compare})+
-      (sealed?'':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
+      (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
       '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
-      '<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed?' disabled':'')+'>'+(sealed?'封存中':'卖 '+it.price)+'</button></div>'
+      '<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed||it.khOrange?' disabled':'')+'>'+(sealed?'封存中':it.khOrange?'橙装不能卖':'卖 '+it.price)+'</button></div>'
   }
   return h
 }

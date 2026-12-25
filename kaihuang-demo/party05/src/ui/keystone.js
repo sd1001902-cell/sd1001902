@@ -8,7 +8,7 @@ function ksCss() {
   const st = document.createElement('style'); st.id = 'ks-css';
   st.textContent = `
 #s-city.vista.lay:not(.tour) #sp-ks{display:none}
-#s-city.vista.lay.expanded:not(.tour) #sp-ks{display:flex;z-index:3;position:absolute;left:auto!important;right:var(--way);top:228px!important;width:160px;height:43px;border-radius:5px;background:#11111bea;box-shadow:0 2px 8px #0c09166b;padding-left:8px}
+#s-city.vista.lay.expanded:not(.tour) #sp-ks{display:flex;z-index:3;position:absolute;left:auto!important;right:var(--way);top:276px!important;width:160px;height:43px;border-radius:5px;background:#11111bea;box-shadow:0 2px 8px #0c09166b;padding-left:8px}
 .ksa{display:flex;flex-wrap:wrap;gap:6px}
 .ksx{display:flex;align-items:center;gap:6px;flex:1 1 230px;padding:4px 8px 4px 4px;border-radius:5px;background:#16131ccc;border:1px solid #3b3446}
 .ksx i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#14100c;font:700 15px var(--serif);font-style:normal;box-shadow:0 0 6px var(--c)}
@@ -54,12 +54,12 @@ function ksCss() {
 }
 const ksMMSS = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) };
 
-/* —— 自己当坦克又没点群体嘲讽的天赋：进本时提示在哪一排（秘境小怪一波一波来，单体挑衅拉不住） —— */
+/* —— 自己当坦克又没点群体嘲讽的天赋：进本时提示在第几层（秘境小怪一波一波来，单体挑衅拉不住） —— */
 function ksTankTip(G) {
   const P = G && G.player; if (!P || roleOf(P) !== 'tank') return;
   const f = P.flags || {};
-  const tip = P.cls === 'warrior' && !f.t_bashaoe && !f.t_throwtaunt ? '秘境小怪多：铁壁第 3 排「震怒」、第 4 排「回旋盾」能一次拉一群'
-    : P.cls === 'paladin' && !f.t_masstaunt ? '秘境小怪多：守誓第 4 排「号令」能一次拉一群' : '';
+  const tip = P.cls === 'warrior' && !f.t_bashaoe && !f.t_throwtaunt ? '秘境小怪多：点铁壁第四层「震怒」或第五层「回旋盾」，能一次拉一群'
+    : P.cls === 'paladin' && !f.t_masstaunt ? '秘境小怪多：点守誓第五层「号令」，能一次拉一群' : '';
   if (tip) toast(tip, 'kstank');
 }
 
@@ -283,9 +283,16 @@ function ksNormalNote(g) {
   const h = '<div class="note ok">得到一块镇石：' + ksDgN(k.dg) + ' ' + k.lv + ' 层。去主城的秘境碑开启山海秘境。</div>';
   if (b.insertAdjacentHTML) b.insertAdjacentHTML('afterbegin', h); else b.innerHTML = h + (b.innerHTML || '');   // 测试里的假页面没有 insertAdjacentHTML
 }
+// 没打完就走，自己的镇石会怎样。从集合石进的本，进门时已经先降过一层（pre），这里照实说从几层到几层
+function ksLeaveTip(g) {
+  const K = g.ks, k = CH && CH.keystone;
+  if (!K.own || !k) return '用的是' + esc(K.host || '别人') + '的镇石，你的不掉层。';
+  const to = K.pre ? k.lv : Math.max(KS_MIN, k.lv - 1);
+  return to < K.lv ? '镇石从 ' + K.lv + ' 层掉到 ' + to + ' 层。' : KS_MIN + ' 层是最低的，镇石不会再掉。';
+}
 function ksWipe() {
   PAUSED = true; sfx('lose');
-  popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。</div>'+ksReportView(G,true), [{ t: '本区重来', big: 1, fn: khRegroup }, { t: '放弃秘境', fn: enterCity }], 'lose');
+  popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。放弃的话，' + ksLeaveTip(G) + '</div>'+ksReportView(G,true), [{ t: '本区重来', big: 1, fn: khRegroup }, { t: '放弃秘境', fn: enterCity }], 'lose');
 }
 
 // 弹窗重新打开、切号或进入下一局后，旧按钮全部失效。存盘失败仅重试写入。

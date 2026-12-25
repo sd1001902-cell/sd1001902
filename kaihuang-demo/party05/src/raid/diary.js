@@ -327,7 +327,7 @@ const khRaidDiary = (() => {
       '<button data-kr-mode="heroic" aria-pressed="'+heroic+'">英雄</button></div>';
     const html=css+'<section class="kr-root kr-book"><nav>'+modes+cards+'</nav><article id="krPanel"></article></section>';
     popup('开荒册 · '+(heroic?'英雄':'普通')+' · '+DUNGEON[raid].n+'　'+n+'/'+bosses.length,html,[
-      ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id,heroic)})),{t:'传说记录',fn:()=>khLegendBook(()=>book(back,raid,heroic,id))},{t:'返回',fn:back}
+      ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id,heroic)})),{t:'橙装',fn:()=>khLegendBook(()=>book(back,raid,heroic,id))},{t:'返回',fn:back}
     ]);
     for(const b of $$('#pbody [data-kr-mode]')) b.onclick=()=>{
       const next=b.dataset.krMode==='heroic';

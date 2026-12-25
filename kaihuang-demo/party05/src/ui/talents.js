@@ -9,6 +9,11 @@ function talTreeNow() {
   const T = TAL[TAL_SEL] && TAL[TAL_SEL].cls === CH.cls ? TAL[TAL_SEL] : null; if (T) return T.tree;
   if (TAL_TREE >= 0) return TAL_TREE; const main = khSpec(CH); if (main) return main.ti; let best = 0, bn = -1; TREE[CH.cls].forEach((tr, i) => { const n = talSpent(CH, i); if (n > bn) { bn = n; best = i } }); return best;
 }
+// 护印的 200 是强度 1、装等加成 1 时的数，页面上换成自己现在每点实际能挡多少（combat/talents.js 的 pl_judge）
+function talText(t) {
+  if (t.flag !== 't_sealward') return t.d;
+  const st = charStats(CH); return t.d.replace('200', Math.round(200 * st.pow * khGearK(st.il)));
+}
 function talPageHtml() {
   khPathOwner();
   const deep = talDeepTree(CH);
@@ -20,10 +25,10 @@ function talPageHtml() {
   const head = khPathHead(main, editable) + '<div class="tal2 khPaths' + (skpW()<730?' narrow':'') + '"><div class="tcards">' + trs.map(card).join('') + '</div>';
   if (KH_PATH_UI.read) return head + khPathSheet(cur, main, editable);
   const layers = TAL_NEED.map((g, r) => { const ts = tr.t.filter(t => (t.row || 0) === r), locked = deep >= 0 && cur !== deep && r >= TAL_DEEP, open = !locked && got >= g;
-    return (r ? '<div class="tlk' + (open ? ' on' : '') + '"></div>' : '') + '<div class="tly' + (open ? '' : ' lock') + (r === 5 ? ' top' : '') + '"><h5>' + (r === 5 ? '招牌' : '第' + TAL_LAYER_N[r] + '层') + (g ? '<i>' + g + '</i>' : '') + '</h5><div class="tns">' + ts.map(node).join('') + '</div>' + (open ? '' : locked ? '<div class="lk">只有主系能点</div>' : '<div class="lk">这一系<br>投满 ' + g + ' 点开</div>') + '</div>' }).join('');
+    return (r ? '<div class="tlk' + (open ? ' on' : '') + '"></div>' : '') + '<div class="tly' + (open ? '' : ' lock') + (r === 5 ? ' top' : '') + '"><h5>第' + TAL_LAYER_N[r] + '层' + (g ? '<i>' + g + '</i>' : '') + '</h5><div class="tns">' + ts.map(node).join('') + '</div>' + (open ? '' : locked ? '<div class="lk">只有主修能点</div>' : '<div class="lk">这一系<br>投满 ' + g + ' 点开</div>') + '</div>' }).join('');
   const per = t => t.max > 1 && t.d.indexOf('每点') < 0 && t.d.indexOf(' / ') < 0 ? '（每点）' : '';
   return head + '<div class="tlayers"><div class="tlh"><b>' + tr.n + '</b><small>' + tr.d + '</small>' + khPathPeek(cur, main) + '</div><div class="tlr">' + layers + '</div></div></div>' +
-    '<div id="idet"><div class="tx">' + (T ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + T.n + '</b>　' + (CH.tal[T.id] || 0) + ' / ' + T.max + '　<span class="dim">' + (T.row === 5 ? '招牌' : '第' + TAL_LAYER_N[T.row || 0] + '层') + (talRuleLock(CH,T) ? '，只有主系能点' : talNeed(T) ? '，这一系先投 ' + talNeed(T) + ' 点' : '') + '</span><br>' + T.d + per(T) + khPathTalentNote(T, main) : khPathHint(cur, main)) + '</div>' + (T ? '<button class="big" id="tadd"' + (editable && talCan(CH, T.id) && khPathRoleOK('add', T.id) ? '' : ' disabled') + '>' + (talRuleLock(CH,T) ? '仅限主系' : !editable ? '脱战后加点' : talCan(CH,T.id) && !khPathRoleOK('add', T.id) ? '回城后加点' : '加一点') + '</button>' : '') + '</div>';
+    '<div id="idet"><div class="tx">' + (T ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + T.n + '</b>　' + (CH.tal[T.id] || 0) + ' / ' + T.max + '　<span class="dim">' + '第' + TAL_LAYER_N[T.row || 0] + '层' + (talRuleLock(CH,T) ? '，只有主修能点' : talNeed(T) ? '，这一系先投 ' + talNeed(T) + ' 点' : '') + '</span><br>' + talText(T) + per(T) + khPathTalentNote(T, main) : khPathHint(cur, main)) + '</div>' + (T ? '<button class="big" id="tadd"' + (editable && talCan(CH, T.id) && khPathRoleOK('add', T.id) ? '' : ' disabled') + '>' + (talRuleLock(CH,T) ? '仅限主修' : !editable ? '脱战后加点' : talCan(CH,T.id) && !khPathRoleOK('add', T.id) ? '回城后加点' : '加一点') + '</button>' : '') + '</div>';
 }
 function talPageBind(B) { for (const b of B.querySelectorAll('.tcard')) b.onclick = () => { sfx('click'); TAL_TREE = +b.dataset.tree; TAL_SEL = ''; buildMenu() } }
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', '<style id="tal2css">' +

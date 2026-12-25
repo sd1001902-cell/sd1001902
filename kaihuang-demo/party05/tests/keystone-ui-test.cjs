@@ -137,6 +137,7 @@ function exercise(){
   check.ok(g.ks.paid&&g.ks.done);check.equal(CH.keystone.lv,5,'半路回城不再多扣');
   loadGame();check.equal(CH.keystone.lv,5);
 
+<<<<<<< HEAD
   // 打到一半网页被系统关掉：下次进城退回原层并说一声，同一把只退一次，每周最多两次。只记在这台设备，不进存档。
   {
     const says=[],real=toast,now=Date.now,book=()=>JSON.parse(localStorage.getItem(SAVE_KEY+'_ksrun'));
@@ -193,6 +194,51 @@ function exercise(){
     reset();start(2);check.equal(back(),2);check.equal(says.length,0);
     toast=real;
   }
+=======
+  // 没打完就走：离开、放弃、团灭三处照实说镇石会怎样，说的层数就是走了以后的层数。坐别人的车、2 层不掉层
+  {
+    const says=text=>{
+      const saw=[];
+      khAskExit();saw.push(last.html);
+      const pull=khCanRetreat;khCanRetreat=()=>true;PAUSED=false;SCREEN='play';khRetreatPrompt();khCanRetreat=pull;
+      check.equal(last.title,'放弃本次战斗？');saw.push(last.html);
+      showWipe();saw.push(last.html);
+      for(const h of saw)check.ok(h.includes(text)&&!h.includes('不会升层'),text+' ← '+h.slice(0,200));
+    };
+    CH.keystone={dg:'xiong',lv:12,wk};ksStart();says('镇石从 12 层掉到 11 层');enterCity();check.equal(CH.keystone.lv,11);
+    CH.keystone={dg:'xiong',lv:KS_MIN,wk};ksStart();says('2 层是最低的，镇石不会再掉');enterCity();check.equal(CH.keystone.lv,KS_MIN);
+    CH.keystone={dg:'xiong',lv:9,wk};ksLaunch('ruins',6,{aff:ksAffixes(6),own:false,host:'小<雨'});
+    says('用的是小&lt;雨的镇石，你的不掉层');enterCity();check.equal(CH.keystone.lv,9);
+  }
+  // 坦克没点群体嘲讽时提示去哪一层点，层数和天赋页一致
+  {
+    const layer=flag=>'第'+TAL_LAYER_N[Object.values(TAL).find(t=>t.flag===flag).row]+'层',real=toast;let said='';toast=s=>{said=s};
+    ksTankTip({player:{cls:'warrior',role:'tank',flags:{}}});
+    check.ok(said.includes(layer('t_bashaoe')+'「震怒」')&&said.includes(layer('t_throwtaunt')+'「回旋盾」'),said);
+    ksTankTip({player:{cls:'paladin',role:'tank',flags:{}}});check.ok(said.includes(layer('t_masstaunt')+'「号令」'),said);
+    toast=real;
+  }
+  // 主城「城内」展开：六个入口按样式排出来互不重叠，手指点得到，上面让开「收起」键，下面让开工具栏（主城设计高最少 400）
+  {
+    cityCss();ksCss();const box={};
+    for(const [,sel,body] of STYLES.join('').replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+      if(!sel.includes('.expanded')||/::after|canvas|first-gate/.test(sel))continue;
+      for(const [id] of sel.matchAll(/sp-\w+/g))for(const d of body.split(';')){
+        const [k,v='']=d.split(':'),b=box[id]||(box[id]={});
+        if(['top','width','height'].includes(k))b[k]=parseFloat(v);
+        if(k==='right')b.right=+(v.match(/\+ (\d+)px/)?.[1]||0);
+        if(k==='left')check.equal(v,'auto!important',id+' 要脱开街景里的位置');
+      }
+    }
+    const all=Object.entries(box);
+    check.deepEqual(all.map(x=>x[0]).sort(),['sp-arena','sp-bg','sp-dg','sp-gate','sp-ks','sp-shop']);
+    for(const [id,b] of all){
+      check.ok(b.width>=60&&b.height>=40&&b.top>=44+29&&b.top+b.height<=400-56,id+' '+JSON.stringify(b));
+      for(const [other,o] of all)if(other!==id)check.ok(b.top+b.height<=o.top||o.top+o.height<=b.top||b.right+b.width<=o.right||o.right+o.width<=b.right,id+' 压住 '+other);
+    }
+    check.ok(all.every(([id,b])=>/gate|dg/.test(id)||b.top>box['sp-dg'].top),'出城、副本排最上面');
+  }
+>>>>>>> kh-1225-ui
 
   // 旧档不保存战斗现场。试跑低层和顶层，半路换道、团灭、刷新、重新开本和回城。
   for(const id of KS_DG)for(const lv of [KS_MIN,KS_TOP]){
@@ -251,13 +297,13 @@ const disk=new Map(), localStorage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>
 const math=Object.create(Math);let seed=907;
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 // 假页面：热点按 id 记下来，其他节点都是能写属性的空壳
-const ELS=new Map(), NOTES=[];
+const ELS=new Map(), NOTES=[], STYLES=[];
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},textContent:'',innerHTML:'',
   insertBefore(e){if(e.id)ELS.set(e.id,e)},appendChild(){},remove(){ELS.delete(this.id)},querySelector(){return null},querySelectorAll(){return []},
   insertAdjacentHTML(_,h){NOTES.push(h)},getContext(){return null},addEventListener(){}});
-const document={hidden:true,head:{appendChild(){},insertAdjacentHTML(){}},createElement:()=>el(),
-  querySelector:s=>/^#(sp-ks|ks-css)$/.test(s)?ELS.get(s.slice(1))||null:el(),querySelectorAll(){return []}};
-const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},ELS,NOTES,DISK:disk,
+const document={hidden:true,head:{appendChild(e){STYLES.push(e.textContent)},insertAdjacentHTML(){}},createElement:()=>el(),
+  querySelector:s=>/^#(sp-ks|ks-css|city-css)$/.test(s)?ELS.get(s.slice(1))||null:el(),querySelectorAll(){return []}};
+const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},ELS,NOTES,STYLES,DISK:disk,
   SAVE_KEY_PROBE:()=>[...disk.keys()].find(k=>{try{return Array.isArray(JSON.parse(disk.get(k)).chars)}catch{return false}}),
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},document};
 new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});

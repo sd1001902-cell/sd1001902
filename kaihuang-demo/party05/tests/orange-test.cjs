@@ -102,16 +102,22 @@ function run(){
     const take=view.b.find(b=>b.t==='收下');check.ok(take,'能收下：'+view.b.map(b=>b.t));take.fn();
     check.ok(CH.bag.includes('khor_priest_2'),'收进背包');
     check.ok(CH.bag.includes('khor_common_priest'),'收下第一件核心，通用一起到手');
-    // 山海志：传说页列出核心、通用橙装和保底，首领页写掉率
+    // 山海志：橙装页列出核心、通用橙装和保底，首领页写掉率，五人本首领写一句打法
     {
       let html='';const list={querySelector:()=>null},root={isConnected:true,querySelectorAll:()=>[],querySelector:q=>q==='.jList'?list:null};
       const doc=document.querySelector;document.querySelector=q=>q==='#pbody .khJ'?root:q==='#pbody [data-khsetmode]'?{}:null;
       popup=(_,body)=>{html=body};CH.khOrPity=40;
       khCollectionPage(()=>{},'legend','khor_priest_2',false);
-      check.ok(html.includes(ITEM.khor_priest_2.n)&&html.includes('怎么拿')&&html.includes('还差 '+(KH_ORANGE_PITY+1-40)+' 次必出'),'传说页有核心橙装');
+      check.ok(html.includes(ITEM.khor_priest_2.n)&&html.includes('怎么拿')&&html.includes('还差 '+(KH_ORANGE_PITY+1-40)+' 次必出'),'橙装页有核心橙装');
+      check.ok(html.includes('aria-pressed="true">橙装</button>')&&!html.includes('>传说<'),'标签叫橙装');
       check.ok(html.includes('data-jitem="khor_priest_0"')&&html.includes('data-jitem="khor_priest_1"')&&html.includes('data-jitem="khor_common_priest"'),'同职业三件核心加一件通用都列出来');
       khCollectionPage(()=>{},'boss','tg_dashe',false);
       check.ok(html.includes('核心橙装 <b class="q4">'),'北极天柜首领页写了掉率');
+      for(const id of DG_LIST)for(const hero of DUNGEON[id].raid?[false,true]:[false])for(const boss of DUNGEON[id].stages.map(s=>s.boss).filter(Boolean)){
+        khCollectionPage(()=>{},'boss',boss,hero);
+        check.ok(html.includes('data-jdrop=')&&!/\d\.\d{3,}%/.test(html)&&!/[^.\d]0%/.test(html.replace(/队伍缺此职业 · 0%/g,'')),boss+' 掉率写成了长小数或 0%');
+        if(!DUNGEON[id].raid)check.ok(html.includes('打法 · '+KH_FIVE_TIPS[boss]),boss+' 没写打法');
+      }
       document.querySelector=doc;delete CH.khOrPity;
     }
     delete CH.khLoot;CH.khOrPity=999;check.ok(saveGame());

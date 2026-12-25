@@ -448,7 +448,7 @@ function khPalKeyAction(m,key,back){
   const old=ks.own?null:ksGroups().find(g=>g.lead===p.i&&g.lv===ks.lv&&g.dg===ks.dg&&g.miss.includes(roleOfChar(ch)));
   const live=old&&ksApplyTo(old).ok&&ksCanJoin(old);
   const team=live?ksGroupTeam(old):khPalKeyTeam(p,ks,now);
-  if(team.length!==4)return error('当前职责或名额不合适，换个专精再试');
+  if(team.length!==4)return error('当前职责或名额不合适，换个主修再试');
   const go=()=>{
     if(G)return;
     ksSync(ch);

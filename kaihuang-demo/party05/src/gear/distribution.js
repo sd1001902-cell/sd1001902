@@ -56,7 +56,7 @@ function khClaimRoll(ch,r,how,confirmed=false) {
     if(space)return false;
     khStashPut(ch,r);
   } else if (how==='sell') {
-    if(khSealed(it)||it.q===4&&!confirmed)return false;
+    if(khSealed(it)||it.khOrange||it.q===4&&!confirmed)return false;
     ch.gold+=it.price;r.sold=true;
   } else if (how==='wear') {
     if (old===r.id || khGearLocked(ch)) return false;
@@ -88,7 +88,7 @@ function khStashOpen(back) {
     if (!list.length) {back();return}
     const room=Math.max(0,khBagCap(ch)-ch.bag.length);
     const rows=list.map((r,i)=>{
-      const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||'旧藏';
+      const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||ch.khFinds?.[r.id]?.source||'旧藏';
       return '<div class="khl-sell">'+cvs('data-it="'+it.id+'"',36)+'<div>'+itName(it.id)+'　<small class="dim">装等 '+it.il+'</small>'+
         '<br><span class="dim">'+esc(foe)+(r.kills?' · 第 '+r.kills+' 次击杀':'')+(r.roll?'　'+KH_CHOICE[r.choice]+' '+r.roll+' 点':'')+'</span></div>'+
         '<button class="btn sm" data-stash="'+i+'"'+(room?'':' disabled')+'>领取</button></div>';
@@ -373,7 +373,7 @@ function khRunLoot(done,boss) {
     for (const b of $('#pbody').querySelectorAll('[data-review]')) b.onclick=guard(()=>panel(khRollPanel(q,+b.dataset.review),[{t:'返回分配结果',fn:recap}]));
   }
   function manage() {
-    const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span>'+(khSealed(id)?'<span class="dim">封存中</span>':khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
+    const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span>'+(khSealed(id)?'<span class="dim">封存中</span>':khIsOrange(id)?'<button class="btn" disabled>橙装不能卖</button>':khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
     const guard=panel('<div class="khl">'+rows+'</div>',[{t:'返回战利品',fn:draw}]);
     for (const b of $('#pbody').querySelectorAll('[data-sell]')) b.onclick=guard(()=>{
       const idx=+b.dataset.sell, id=CH.bag[idx];
@@ -440,14 +440,14 @@ function khRunLoot(done,boss) {
       else {
         btn.push({t:'稍后领取',big:!btn.length,fn:()=>take('hold')});
         btn.push({t:'整理背包',fn:()=>manage()});
-        if(!khSealed(it))btn.push({t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
+        if(!khSealed(it))btn.push(it.khOrange?{t:'橙装不能卖',disabled:true}:{t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
       }
       if(canWear&&!gain)btn.push(wear);
       if(CH.guild&&!khSealed(it)&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
     } else if(auto)return next();
     else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
     const n=skipWeak?0:q.rolls.slice(q.index).filter(x=>khMayPass(CH,x)).length;
-    if(n>1)btn.push({t:'放弃无提升 ×'+n,fn:()=>panel('<div class="note">放弃剩下的 '+n+' 件无提升装备？套装、心愿、稀有、传说和橙装仍会逐件询问。</div>',
+    if(n>1)btn.push({t:'放弃无提升 ×'+n,fn:()=>panel('<div class="note">放弃剩下的 '+n+' 件无提升装备？套装、心愿、稀有装备和橙装仍会逐件询问。</div>',
       [{t:'返回',fn:draw},{t:'确认放弃',fn:()=>{skipWeak=true;draw()}}])});
     panel(rollHtml(q),btn);
   }

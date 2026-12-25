@@ -188,8 +188,8 @@ async function run(){
     for(let i=0;i<3;i++){reload();check.equal(CH.bag.filter(id=>id===com).length,1);check.equal(CH.khOrNew,1)}
     check.equal(CH.khFinds[com].source,'拥有核心橙装后自动获得');
     check.ok(khOrangeNews(CH).includes(ITEM[com].n));check.equal(khOrangeNews(CH),'','只提示一次');
-    // 卖掉、分解以后不再给
-    check.ok(sellAt(CH,CH.bag.indexOf(com),true)>0);
+    // 首获记录还在，东西不在了也不再给
+    CH.bag.splice(CH.bag.indexOf(com),1);
     for(let i=0;i<2;i++){reload();check.ok(!hasItem(CH,com)&&!CH.khStash&&!CH.khOrNew)}
     // 核心早就不在手里，首获记录还在，也算拥有过
     const late=fresh(hero(cls,0));late.khFinds={[cores(cls)[1]]:{at:1}};
@@ -228,8 +228,32 @@ async function run(){
     khOrangeKsClear(CH,{ks:{}},'qinpi',()=>0);
     check.equal(CH.bag.filter(id=>id==='khor_common_hunter').length,1);good();
   }
-  // 团本个人掉落：收下、换上、出售、待领取，哪种处理都算拿到过核心
-  for(const how of ['bag','wear','sell','hold']){
+  // 橙装不能卖也不能分解：背包、满包时的战利品页、整理页都一样，按钮灰着并写明原因。卖了就再也不掉，所以一件都不放行
+  for(const cls of CLS_LIST)for(const id of [...cores(cls),khOrangeComId(cls)]){
+    const ch=fresh(hero(cls,0));ch.bag=[id,id];ch.gold=7;
+    check.equal(sellAt(ch,0,true),0);check.equal(sellAt(ch,0),0);sellJunk(ch);
+    check.ok(!isJunk(ch,id)&&!khSpareRows(ch).length);
+    for(const sell of [true,false])check.equal(khSalvage(ch,[{id,i:0,value:5}],sell),false);
+    check.ok(!khClaimRoll(ch,khOrangeRow(ch,id,'nt_dragon',1),'sell',true));
+    check.deepEqual(ch.bag,[id,id]);check.equal(ch.gold,7);check.ok(!ch.khEssence);
+    ITEM_SEL='b:0';const side=khFitBagDetails();ITEM_SEL=null;
+    check.ok(/data-khf="sell" disabled>橙装不能卖</.test(side)&&side.includes('不能卖也不能分解'),cls+' 背包里没写原因');
+    check.ok(!side.includes('卖 '+ITEM[id].price));
+  }
+  {
+    const ch=fresh(hero('mage',1)),id=khOrangeId('mage',1),real=popup;let view;
+    ch.bag=[khOrangeId('mage',0),...Array(khBagCap(ch)-1).fill('w_sword')];
+    ch.khLoot=[{boss:'nt_dragon',title:'永夜黑龙',last:true,index:0,rolls:[khOrangeRow(ch,id,'nt_dragon',1)],xp:0}];
+    popup=(_,html,b)=>{view={html,b}};khRunLoot(()=>{});
+    const press=t=>view.b.find(b=>b.t===t);
+    check.ok(press('橙装不能卖').disabled&&!press('出售掉落'));
+    press('橙装不能卖').fn();check.ok(ch.khLoot.length&&press('稍后领取'),'灰按钮点了没有反应');
+    press('整理背包').fn();
+    check.equal(view.html.match(/disabled>橙装不能卖</g)?.length,1);check.equal(view.html.match(/data-sell="/g)?.length,khBagCap(ch)-1);
+    press('返回战利品').fn();press('稍后领取').fn();check.equal(ch.khStash[0].id,id);popup=real;
+  }
+  // 团本个人掉落：收下、换上、待领取，哪种处理都算拿到过核心
+  for(const how of ['bag','wear','hold']){
     const ch=fresh(hero('warrior',1));
     if(how==='hold')ch.bag=Array(khBagCap(ch)).fill('w_sword');
     const r=khOrangeRow(ch,'khor_warrior_1','nt_dragon',1);

@@ -98,6 +98,27 @@ function run(){
     assert.equal(count(g,'enrage'),1);
     assert.equal(count(g,'khRageWarn'),0);
   }
+  // 普通难度狂暴以后怎么灭团，状态图标和屏幕中间的大字都写明，写的数和规则一致
+  {
+    const {g,b}=scene('night','nt_gargoyle',false),shown=[];
+    const icon=G=>{const L=[];stCollectFoe(G,{...b,enr:1},x=>L.push(x));return L.find(x=>x.k==='enr').d};
+    b.enr=1;ntStart(g,b);
+    g.t=b.combatT+b.def.enrage+8;ntTick(g,TICK);assert.equal(g.state,'play');
+    g.t+=TICK;ntTick(g,TICK);assert.equal(g.state,'wipe','普通王庭狂暴 8 秒后全团倒下');
+    const sky=scene('tianqing','tq_xiqu',false),u=sky.g.player;
+    sky.b.enr=1;sky.b.m7t=[];for(const p of sky.g.party){p.hp=p.hpMax;p.shield=0}
+    for(let t=0;t<1.5+TICK;t+=TICK)mech7Tick(sky.g,TICK);
+    assert(Math.abs(u.hp/u.hpMax-.7)<.05,'普通天倾墟每 1.5 秒全团掉三成血');
+    const real=banner;banner=s=>shown.push(s);
+    for(const [id,words] of [['night',['8 秒','全团倒下']],['tianqing',['每 1.5 秒','三成血','半分钟后全团倒下']],['youdu',['每两秒','递增']]]){
+      const G2={dgId:id,heroic:false,byId:{},ev:[{k:'enrage',u:b.id}],party:g.party,player:g.player,units:[],zones:[]};
+      const note=khEnrageNote(G2);assert(words.every(w=>note.includes(w)),id+' '+note);
+      assert(icon(G2).includes('×2.5。'+note));drainEvents(G2);const big=shown.pop();assert.equal(big,'首领狂暴！'+khEnrageNote(G2,true));assert(note.endsWith(big.slice(5))&&big.length<=22,'大字要一行写得下 '+big);
+    }
+    banner=real;
+    assert(khEnrageNote({heroic:true,dgId:'youdu'}).startsWith(KH_HEROIC.grace+' 秒'));
+    assert.equal(khEnrageNote({dgId:'ruins'}),'');assert(!icon({dgId:'ruins',units:[]}).includes('。'));
+  }
   // 允许在硬截止前最后一拍击杀。时间到时不能再伤害队伍或重发掉落。
   {
     const {g,b}=scene('youdu','t_fei');

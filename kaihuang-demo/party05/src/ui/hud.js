@@ -696,10 +696,17 @@ function stMarks(G, u, add) {
   for (const w of G.units) if (w.alive && w.team === 1 && w.def && w.def.orb && w.orbT === id) mk('orb' + w.id, (w.name || '').split(' · ').pop() + '追着你', 0, 0, '它追着你：带到首领身边去打爆，别撞到人群里', 'sx_eye');
   for (const e of G.units) if (e.alive && e.fix && e.fix.id === id) mk('fix' + e.id, (e.fix.a && e.fix.a.n) || '盯上', e.fix.t, e.fix.a && e.fix.a.t, '被' + (e.name || '').split(' · ').pop() + '盯上了：它追着你打——风筝它，别站着挨', 'sx_eye');
 }
+// 狂暴以后多久全团倒下，状态图标和屏幕中间的大字共用。big 为真时给大字用，要一行写得下
+// 规则在：英雄和普通幽都狱 raid/duties.js，普通王庭 raid/night.js，普通天倾墟 raid/sky.js（治疗顶着也就撑半分钟）
+function khEnrageNote(G,big){
+  if(G.heroic)return KH_HEROIC.grace+' 秒内打不死，全团倒下';
+  if(G.dgId==='tianqing')return (big?'':'每 1.5 秒全团掉三成血，')+'约半分钟后全团倒下';
+  return {night:'8 秒内打不死，全团倒下',youdu:'每两秒震伤全团，伤害递增'}[G.dgId]||'';
+}
 /* 首领、精英自己的状态（狂暴、更凶、减伤……）：不在 buffs 里，散在单位的字段和各个机制里 */
 function stCollectFoe(G, e, add) {
   const g = (k, n, ic, d, o) => add(Object.assign({ k, n, ic, good: true, own: true, d }, o || {})), b = (k, n, ic, d, o) => add(Object.assign({ k, n, ic, good: false, own: true, d }, o || {}));
-  if (e.enr) g('enr', '狂暴', 'sx_enrage', '时间到了：打人伤害 ×2.5');
+  if (e.enr) g('enr', '狂暴', 'sx_enrage', '时间到了：打人伤害 ×2.5' + (khEnrageNote(G) ? '。' + khEnrageNote(G) : ''));
   if (e.stacks > 0) g('wail', '震怒', 'sx_wail', e.stacks + ' 层：每层打人 +6%（一共 +' + stR((Math.pow(1.06, e.stacks) - 1) * 100) + '%）', { st: e.stacks, stk: 1 });
   { const k = (e.dmgK || 1) / (e.enr ? 2.5 : 1) / Math.pow(1.06, e.stacks || 0); if (k > 1.005) g('fierce', '更凶', 'sx_fierce', '打人更疼：伤害 ×' + k.toFixed(2) + '（没处理好的机制、倒下的同伴、单挑……让它越打越凶）', { badge: '×' + (k >= 1.95 ? k.toFixed(1) : k.toFixed(2).replace(/0$/, '')) }) }
   if (e.frz) g('frz', '发狂', 'sx_frenzy', '血量到线发狂了：攻击快五成');

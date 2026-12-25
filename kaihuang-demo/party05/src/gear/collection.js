@@ -70,6 +70,25 @@ function khHeldState(ch,id) {
   if (ch.khStash?.some(it=>it.id===id)) return '待领取';
   return ch.khFinds?.[id]?'曾获得':'';
 }
+/* 五人本首领的一句打法，山海志的首领页用。照 abil、m4、m5、m6 里的真实机制写，最要命的一招放前面。
+   「」里是招名，数字和那一招的数据对得上（tests/leveling-test.cjs 逐句核对），改机制时一起改。团本首领按职责写在 KH_DUTIES。 */
+const KH_FIVE_TIPS={
+  badger:'「追猎」盯上你就绕着场子跑，停下来两三下就倒。',
+  tusk:'「冲撞」瞄你就躲到柱子后；「震地」亮金圈，全队一起站进去。',
+  golem:'「充能」亮水晶，每块站 2 秒，漏一块掉四成血；「星骸震荡」要断。',
+  bifang:'「焚天」躲到石柱背后，没躲开必倒；「火引」点你就离开队友。',
+  qinpi:'两只血压平，10 秒内一起打倒，不然又站起来；别打披护羽的。',
+  jiuying:'「水火分界」半边起火，跑到另一半；「九首连啼」三声都要断。',
+  gudiao:'「掠食」叼走人，7 秒内全力打它才松口，不然多半摔死。',
+  jiuweihu:'「媚眼」一定打断；「九尾幻身」只打脚下有狐火的真身。',
+  yayu:'「潜渊」后脚下起圈，马上跑开；「桎梏」锁住两人，往两头拉。',
+  kui:'「雷环」连着三圈，每圈都站进缺口；「雷骨」粘上就碰队友传走。',
+  daxie:'「缩壳」就停手，打壳会伤自己；「吐沫」困住人，先打破水泡。',
+  kun:'「涨潮」站进正中那圈，别泡水里；「潮印」和同色的站一起。',
+  tg_dashe:'「伏听」时站住别动，谁动咬谁；「循迹」盯你就往空地走。',
+  tg_longchi:'「镇龙符」亮了，坦克引它踩上去；其他人站绿色那面打。',
+  tg_jiufeng:'「涅槃」变火茧，15 秒内打碎，不然又活；「九首环顾」时别动。'
+};
 /* 来源索引只供打开书页时查询。保存的是物品 ID，不在存档中复制掉落表或人物数据。 */
 function khJournalPlaces() {
   const places=[],byBoss=Object.create(null);
@@ -132,7 +151,7 @@ function khJournalIndex(ch,g,heroic=!!g?.heroic) {
   return {places,byBoss,sources};
 }
 function khJournalRate(row) {
-  const pct=n=>+(100*n).toFixed(4)+'%';
+  const pct=n=>+(100*n).toFixed(n<.01?2:1)+'%';
   return row.others?pct(row.others)+' ÷ 其他职业数':row.replace?'已持有':row.missing?'队伍缺此职业 · 0%':row.pool?pct(row.pool)+' ÷ 职业数':pct(row.p);
 }
 /* 只在点开没有首领来源的普通、优秀装备和任务奖励时才反查对应等级与任务。 */

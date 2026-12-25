@@ -85,7 +85,7 @@ function khWorkshop(tab='tidy',tier=1){
     '<div class="note" style="padding:5px">山海精粹 '+ess+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
   let body='',actions=[{t:'返回背包',fn:khFitBack}];
   if(tab==='tidy'){
-    body='<div class="dim">仅列出无提升的普通紫装，已排除换装方案、心愿和特殊装备。</div>'+
+    body='<div class="dim">仅列出无提升的普通紫装，已排除橙装、换装方案、心愿和特殊装备。</div>'+
       rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'" checked>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
     if(!rows.length)body+='<div class="note">没有可以批量处理的紫装。</div>';
     else for(const sell of [true,false])actions.push({t:sell?'批量出售':'分解',big:!sell,fn:()=>{

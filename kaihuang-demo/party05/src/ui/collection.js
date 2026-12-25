@@ -13,7 +13,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   // 只建立正在看的难度索引。切换书页保留难度，心愿和首获可直达任一版本。
   const index=hero=>indexes[+hero]??=khJournalIndex(ch,G,hero);
   let {places,byBoss,sources}=index(ITEM[pick]?!!ITEM[pick].heroic:heroic), thisWeek;
-  const sections={boss:'首领',item:'散件',rare:'稀有',set:'套装',legend:'传说',mount:'坐骑',wish:'心愿',found:'首获'};
+  const sections={boss:'首领',item:'散件',rare:'稀有',set:'套装',legend:'橙装',mount:'坐骑',wish:'心愿',found:'首获'};
   const finds={...ch.khFinds};
   for(const id of KH_MOUNT_IDS){
     const m=khMountRecord(SAVE,id);
@@ -66,8 +66,8 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if(khSealed(it))return heading('封存中')+'<div class="jNote">封存期间不掉落、不升阶。团本尾王计数 '+(ch.khLegPity||0)+'/40 原样保留，解封后接着算。</div>';
     const step=KH_ASCEND[it.id],have=ch.khShards||0;
     const status=!step?'已升至最高阶':ch.eq.weapon!==it.id?'穿上此武器后可升阶':khGearLocked(ch)?'脱战后可升阶':
-      have<step.cost?'还差 '+(step.cost-have)+' 枚碎片':'<button data-jgo="ascend" class="btn sm">消耗 '+step.cost+' 枚，升至 '+ITEM[step.next].il+' 级</button>';
-    return '<div class="jNote">未持有本职业传说时，若掉传说且队伍有其他职业，60% 为本职业。连续 '+(ch.khLegPity||0)+'/40 次团本尾王未掉本职业传说，满 40 后下一次团本尾王必掉。掉落仍需掷点。</div>'+heading('晨星升阶 · '+have+' 枚碎片')+'<div class="jNote">'+status+
+      have<step.cost?'还差 '+(step.cost-have)+' 枚晨星碎片':'<button data-jgo="ascend" class="btn sm">消耗 '+step.cost+' 枚，升至 '+ITEM[step.next].il+' 级</button>';
+    return '<div class="jNote">未持有本职业传说时，若掉传说且队伍有其他职业，60% 为本职业。连续 '+(ch.khLegPity||0)+'/40 次团本尾王未掉本职业传说，满 40 后下一次团本尾王必掉。掉落仍需掷点。</div>'+heading('晨星升阶 · '+have+' 枚晨星碎片')+'<div class="jNote">'+status+
       '<br>每种难度每周首次击败唱诗女妖、窃星伪王、永夜黑龙，分别获得 1、1、2 枚。每周首次限时达秘境 8、10 层各得 1 枚。'+
       (it.heroic?'英雄装等 57 → 59 → 61':'普通装等 53 → 55 → 57')+'，两次升阶各需 4 枚、8 枚，保留原特效。</div>';
   }
@@ -97,7 +97,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const id=it.id,rows=KH_ORANGE_UP[id],mine=it.setCls===ch.cls,common=!!it.khOrange.common;
     const got=mine&&khOrangeHave(ch,id),n=got?khOrTier(ch,id):0,next=rows[n],have=ch.khShards||0,tr=mine?ch.khOrTry?.[id]:null;
     const status=!mine?clsN(it.setCls)+'可用':!got?'还没拿到':!next?'已升至三阶':khOrActive(ch,common)!==id?(common?'穿上后可升阶':'穿上并'+khOrangeUser(it)+'后可升阶'):
-      khGearLocked(ch)?'脱战后可升阶':!khOrPassed(ch,id,next)?'等待试炼完成':have<next.cost?'还差 '+(next.cost-have)+' 枚碎片':
+      khGearLocked(ch)?'脱战后可升阶':!khOrPassed(ch,id,next)?'等待试炼完成':have<next.cost?'还差 '+(next.cost-have)+' 枚晨星碎片':
       '<button data-jgo="orangeUp" class="btn sm">升到'+KH_ORANGE_STEP[n]+' · '+next.n+'</button>';
     const week=ch.khOrWeek&&!khWeekChanged(ch.khOrWeek.wk,weekKey(Date.now()))?ch.khOrWeek.n:0;
     return '<section class="jOr"><div class="jOrTitle">'+icon(id,35)+'<div><b class="q4">'+it.n+(n?' · '+KH_ORANGE_STEP[n-1]:'')+'</b><br>'+khOrangeKind(it)+' · '+khOrangeUser(it)+(mine?'　晨星碎片 '+have:'')+'</div><span>'+status+'</span></div>'+
@@ -105,7 +105,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
         const on=i<n, req=on||!i?'':'<div class="jOrReq">'+
           [(mine?'晨星碎片 '+have+'/':'晨星碎片 ')+r.cost,'限时 '+r.lv+' 层'+(tr?.lv>=r.lv?' ✓':''),...(r.boss?['英雄尾王'+(tr?.boss?' ✓':'')]:[])].join('　')+'</div>';
         return '<div class="jOrRow"><b class="'+(on?'ok':'gold')+'">'+KH_ORANGE_STEP[i]+(i?' · '+r.n:'')+(on?' ✓':'')+'</b><div>'+r.d+req+'</div></div>'
-      }).join('')+(mine?'<div class="jNote">试炼：'+(common?'全程穿着它':'全程穿着它并'+khOrangeUser(it))+'，搭车也算。身上两件一起推进，各记各的。英雄尾王是饕餮、共工、永夜黑龙，打一个就行。<br>碎片：每周首次限时 8、10 层各 1 枚，本周已领 '+week+'/2。永夜王庭普通、英雄每周各 4 枚。</div>':'')+'</section>';
+      }).join('')+(mine?'<div class="jNote">试炼：'+(common?'全程穿着它':'全程穿着它并'+khOrangeUser(it))+'，搭车也算。身上两件一起推进，各记各的。英雄尾王是饕餮、共工、永夜黑龙，打一个就行。<br>晨星碎片：每周首次限时 8、10 层各 1 枚，本周已领 '+week+'/2。永夜王庭普通、英雄每周各 4 枚。</div>':'')+'</section>';
   }
   function upgradeOrange(){
     const id=state.id,it=ITEM[id],n=khOrTier(ch,id),next=KH_ORANGE_UP[id]?.[n];
@@ -115,7 +115,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       {t:'取消',fn:()=>{closed=true;draw()}},
       {t:'确认升阶',big:1,fn:()=>{
         if(closed||ch!==CH)return;closed=true;
-        if(!khOrAscend(ch,id,n,saveGame)){draw();toast('升阶未完成，碎片已保留');return}
+        if(!khOrAscend(ch,id,n,saveGame)){draw();toast('升阶未完成，晨星碎片已保留');return}
         khChime('relic',4);if(G)syncHero();
         popup('升阶完成','<div class="jOrRise"><div>'+icon(id,60)+'</div><b>'+it.n+' · '+next.n+'</b><p>'+next.d+'</p></div>',[{t:'返回山海志',big:1,fn:()=>draw()}]);
         if(SAVE.soc&&SOC.rnd&&!(SOC.orNext>socNow())){
@@ -129,7 +129,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   function orangeDetail(it){
     if(!it?.khOrange)return '';
     const both='核心、通用可以各穿一件。竞技场和战场里只有属性。';
-    if(it.khOrange.common)return heading('怎么拿')+'<div class="jNote">满级后，拿到'+clsN(it.setCls)+'任意一件核心橙装，它就自动进背包，背包满了进待领取。每个角色一件，卖掉不补。<br>'+both+'</div>';
+    if(it.khOrange.common)return heading('怎么拿')+'<div class="jNote">满级后，拿到'+clsN(it.setCls)+'任意一件核心橙装，它就自动进背包，背包满了进待领取。每个角色一件，不能卖也不能分解。<br>'+both+'</div>';
     const left=KH_ORANGE_PITY+1-(ch.khOrPity||0);
     return heading('怎么拿')+'<div class="jNote">满级打北极天柜、山海秘境和三个团本的首领，每次有 '+Math.round(KH_ORANGE_RATE*100)+'% 几率掉当前主修那件，只归你，不用掷点。'+
       '连续 '+KH_ORANGE_PITY+' 次没出，下一次必出'+(ch.lv>=40?'（还差 '+left+' 次必出）':'')+'。主修那件有了就掉另外两系，三件都有了给 '+KH_ORANGE_SHARDS+' 枚晨星碎片。<br>'+both+'</div>';
@@ -140,7 +140,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const skills=(mob.abil||[]).flatMap(a=>a.n).filter(Boolean).slice(0,5);
     const preview=place.foes.map(f=>'<button data-jboss="'+f.boss+'" aria-pressed="'+(boss===f.boss)+'">'+esc(f.n)+(chasing(f)?'<i class="jStar"> ★</i>':'')+'</button>').join('');
     const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';
-    const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:skills.join('　');
+    const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:KH_FIVE_TIPS[boss]?'打法 · '+KH_FIVE_TIPS[boss]:skills.join('　');
     const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团掷点':'个人掉落']].filter(([k])=>info[k])
       .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('')+
       (KH_ORANGE_PLACES.includes(place.id)?'<span>核心橙装 <b class="q4">'+khJournalRate({p:KH_ORANGE_RATE})+'</b></span>':'');      // gear/orange.js，秘境里五人本首领也算
@@ -320,7 +320,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
             if(ch!==CH)return;
             const next=khAscend(ch,id,saveGame);
             if(next){state=initial('legend',next,state.heroic);khChime('relic',4);if(G)syncHero()}
-            else toast('升阶失败，碎片已保留');
+            else toast('升阶失败，晨星碎片已保留');
             draw();
           }}]);
         return;

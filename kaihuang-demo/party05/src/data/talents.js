@@ -134,7 +134,7 @@ const TREE_MORE = {
       { id: 'l35', n: '连印', max: 3, row: 1, flag: 't_sealx', ic: 'judge', col: '#f0c060', d: '裁决有 20% 几率一下叠两层圣印' },
       { id: 'l36', n: '速判', max: 3, row: 2, sk: 'pl_judge', cd: -1, dmg: .05, d: '审判的冷却缩短 1 秒、伤害 +5%' },
       { id: 'l37', n: '印爆', max: 1, row: 3, flag: 't_sealburst', ic: 'judge', col: '#ffd766', on: 'pl_judge', d: '审判引爆 3 层圣印时，圣光溅到目标身边的怪（各挨一半），并给它们各叠一层圣印' },
-      { id: 'l38', n: '护印', max: 3, row: 3, flag: 't_sealward', ic: 'ward', col: '#fff0b0', on: 'pl_judge', d: '审判打中时给你套一层护盾，能挡 200 伤害（按强度算），8 秒' },
+      { id: 'l38', n: '护印', max: 3, row: 3, flag: 't_sealward', ic: 'ward', col: '#fff0b0', on: 'pl_judge', d: '审判打中时给自己套一层盾，能挡 200 伤害，持续 8 秒' },
       { id: 'l39', n: '随焰', max: 1, row: 4, flag: 't_followground', ic: 'ground', col: '#ffb060', on: 'pl_ground', d: '灼地改成跟着你走：你走到哪烧到哪' },
       { id: 'l3a', n: '神裁', max: 3, row: 4, flag: 't_judgecrit', ic: 'st_crit', d: '被你审判过的目标（多挨 8% 的那 8 秒），你打它暴击 +12%' },
       { id: 'l3b', n: '陨光', max: 1, row: 5, flag: 't_cap', learn: 'pl_ray', rep: 'pl_ward', d: '学会「陨光」：天上落下一道光柱砸目标（身边的怪挨一半），目标身上每层圣印再疼一截、圣印不用掉；之后 8 秒裁决伤害 +40%、每下叠两层' }],
@@ -225,7 +225,7 @@ const TREE_MORE = {
       { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，瞬步的地方留下一圈火，烧 4 秒' },
       { id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'firering', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，点出连珠后也能触发焰心' },
       { id: 'm1a', n: '焚炽', max: 3, row: 4, flag: 't_scorchlow', ic: 'st_crit', d: '目标血量低于三成时，你的暴击 +7%' },
-      { id: 'm1b', n: '朱雀', max: 1, row: 5, flag: 't_cap', learn: 'm_phoenix', rep: 'm_meteor', d: '学会「朱雀」：召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（炎系四阶时，每次召唤后的首次暴击触发焰心）' }],
+      { id: 'm1b', n: '朱雀', max: 1, row: 5, flag: 't_cap', learn: 'm_phoenix', rep: 'm_meteor', d: '学会「朱雀」：召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（炎系点满 20 点后，每次召唤后的首次暴击触发焰心）' }],
     [ // 冰：冰刺更勤，暴击炸开寒气，炎弹变寒弹，招牌是北冥寒潮
       { id: 'm25', n: '冰棱', max: 3, row: 1, flag: 't_iceshard', ic: 'ice', on: 'm_ice', d: '强化冰刺伤害 +15%' },
       { id: 'm26', n: '凝寒', max: 3, row: 2, sk: 'm_freeze', cd: -2, d: '冰封的冷却缩短 2 秒' },
@@ -258,7 +258,7 @@ Object.assign(SK, {
   h_locust:   TS('飞蝗', 'rain', '#b0e060', { cd: 30, cost: 40, gcd: 1, range: 480, t2: 1 }, '4 秒内朝目标那一片不停放箭（能边走边放）：目标身边 200 码的怪每半秒挨一箭，都中毒。'),
   r_phantom:  TS('无影', 'shadow', '#e0d0ff', { cd: 40, cost: 30, range: 300, t2: 1 }, '连闪三下，在身边三只怪（不够就同一只）背后各刺一刀、必定暴击，最后回到目标背后，连击点攒满。'),
   p_soulburn: TS('焚魄', 'drain', '#d090ff', { cd: 20, cost: 60, range: 440, t2: 1 }, '把目标身上你的灼痕、灼魂剩下的伤害一下全烧出来（两倍半），再给它身边的怪都挂上灼痕。'),
-  m_phoenix:  TS('朱雀', 'pyro', '#ff8040', { cd: 45, cost: 100, tg: 'self', t2: 1 }, '召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（炎系四阶时，每次召唤后的首次暴击触发焰心）。'),
+  m_phoenix:  TS('朱雀', 'pyro', '#ff8040', { cd: 45, cost: 100, tg: 'self', t2: 1 }, '召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（炎系点满 20 点后，每次召唤后的首次暴击触发焰心）。'),
   m_abyss:    TS('北冥', 'freeze', '#9fd8ff', { cd: 40, cost: 90, range: 440, t2: 1 }, '在目标脚下招来 8 秒寒潮（半径 160）：里面的怪每秒挨冻、一直带着寒气，小怪被减速。'),
   m_storm:    TS('九霄', 'chain', '#d0b0ff', { cd: 45, gcd: 0, tg: 'self', t2: 1 }, '10 秒内你每放一个技能，天上落一道雷劈你的目标（充能越多越疼），充能不会散。'),
 });

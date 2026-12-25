@@ -311,13 +311,13 @@ function showTut(kind, done) {
     ['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数。一招中三人算一次关键失误。双坦分拉石像鬼。被盯上就绕到石化那只背后，锁线再侧闪。打狼王先清幼狼，治疗把血痕目标抬到八成血。被追时依次穿过金索，继续跑远。'],
     ['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦，血池放在场边，打断虹吸，先杀血蝠。女巫身边有化身时打本体会反伤。先打化身，或把贯镜光引向它，锁线再躲。'],
     ['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去再挪进刚踩过的道，半血后先横后竖。冲锋点你就绕到金柱后，锁线侧闪，让骑士撞柱，落马后集火头颅。打女妖先打断修女祷词，再杀修女，合唱时进青圈。'],
-    ['arm','窃星伪王','破献星，躲斩星','伪王会偷用你的流派强化。影卫引导时，转火击杀、打断、定身或击晕都能让强化反噬。也能引斩星劈中影卫，锁线后侧闪。半血后要躲两道斩痕。'],
+    ['arm','窃星伪王','破献星，躲斩星','伪王会偷用你的主修强化。影卫引导时，转火击杀、打断、定身或击晕都能让强化反噬。也能引斩星劈中影卫，锁线后侧闪。半血后要躲两道斩痕。'],
     ['hp','断桥决战','破鳞避息，分队折翼','前两阶段龙甲使本体有效生命提高 '+Math.round((khDragonPhaseK(heroicNight)-1)*100)+'%，剩 35% 血时解除。转火击碎颚鳞，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
     ['skull','第十三响','四钟与龙心','黑龙剩 35% 血时，45 秒内接四束光并压到一成血。队友接一、三束，你追二、四束，漏了有第五束。英雄前四束全接可多打 15% 龙心伤害。留好爆发，15 秒内击碎龙心。']
   ] : kind === 'raid' ? [
     ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
-    ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与专精。固定队可以保存，下次换人不用重新排全队。'],
+    ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与主修。固定队可以保存，下次换人不用重新排全队。'],
     ['dice','掷点','需求优先于贪婪','逐件决定需求、贪婪或放弃。同档最高者获得，平点加掷。留意新装备与当前装备的属性和套装进度。'],
     ['arm','职业套装','幽都 T1 · 天倾 T2 · 王庭 T3','头、肩、胸、手、腿、脚可跨阶混穿，2、4、6 件按各自门槛激活。队友也可触发。主城点副本里的职业套装查看每件来源。'],
     ['skull','开荒册','团灭复盘再试','复盘先看第一个倒下的人、未完成的职责和首领剩余血量。进度按周保存，团灭后可在复活点重整。']
@@ -330,7 +330,7 @@ function showTut(kind, done) {
     ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ] : [
     ['joy', '左手', '拖动走路', '按住屏幕左半边拖动，就是走路；松手就停。'],
-    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启流派爆发。'],
+    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启主修爆发。'],
     ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
     ['mark', '任务', '找头上有「！」的人', '营地里头上有「！」的人有任务，走过去点「对话」。右上的小地图上黄点是任务要去的地方。'],
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
@@ -362,7 +362,7 @@ function buildNpc(msg) {
   for (const b of B.querySelectorAll('[data-buy]')) b.onclick = () => { if (buyPot(CH, +b.dataset.buy)) sfx('coin'); buildNpc('') };
   for (const b of B.querySelectorAll('[data-sell]')) b.onclick = () => { const r = sellJunk(CH); sfx('coin'); buildNpc('卖了 ' + r.n + ' 件，得 ' + r.g + ' 金币。') };
 }
-function turnMsg(Q, r) { return '<div class="rws"><span>交了「' + Q.n + '」</span>' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + '+' + num(r.xp) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '+' + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '+' + r.pot + '</span>' : '') + (r.item ? itTile(r.item, 1) + (r.worn ? '<span>已换上</span>' : r.sold?'<span>背包已满，自动出售 +'+r.sold+' 金币</span>':'') : '') + '</div>' + (r.up ? '<b class="gold">升到 ' + CH.lv + ' 级！</b>' + levelNote() : '') }
+function turnMsg(Q, r) { return '<div class="rws"><span>交了「' + Q.n + '」</span>' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + '+' + num(r.xp) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '+' + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '+' + r.pot + '</span>' : '') + (r.item ? itTile(r.item, 1) + (r.worn ? '<span>已换上</span>' : r.held?'<span>背包满了，已放进「待领取」</span>':'')+(r.sold?'<span>背包满了，卖掉一件杂物腾位 +'+r.sold+' 金币</span>':'') : '') + '</div>' + (r.up ? '<b class="gold">升到 ' + CH.lv + ' 级！</b>' + levelNote() : '') }
 function levelNote() {
   const skill=knownSkills(CH).filter(id=>SK[id].lv===CH.lv).map(id=>SK[id].n);
   const burst=SK[khBurstId(CH)], passive=SK[CLS[CH.cls].buff];
@@ -409,7 +409,7 @@ function khRetreatPrompt() {
   const name=(g.heroic?'英雄 · ':'')+(g.boss?.name || g.region?.n || g.stage.n);
   const alive=g.party.filter(u=>u.alive).length;
   const hint=g.ks
-    ? '撤回本区入口重整，计时不停，已经清掉的怪不会回来。<br>放弃回城就结束这把秘境，镇石不会升层。'
+    ? '撤回本区入口重整，计时不停，已经清掉的怪不会回来。<br>放弃回城，这把就不算。'+ksLeaveTip(g)
     : g.big
     ? '撤回本区复活点重整，已击败的敌人不会复活。<br>回城后，本周可在同一难度从未击败的首领继续。'
     : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');

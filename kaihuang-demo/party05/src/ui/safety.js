@@ -43,7 +43,7 @@ function khAskExit(){
     if(g.calm<4&&g.player.alive){$('#sback').textContent='还在打，脱战了再回';sfx('fail');return}
     return enterCity();
   }
-  const tip=g.ks?(g.ks.done?'本次秘境已经结算。':'本次秘境会结束，镇石不会升层。'):
+  const tip=g.ks?(g.ks.done?'本次秘境已经结算。':'没打完就走，这把不算。'+ksLeaveTip(g)):
     g.big?'已击败的首领保留本周进度。':'离开后下次要从头打。';
   popup('离开副本？','<div class="note">'+tip+'</div>',[
     {t:'接着打',big:1,fn:()=>{if(g===G)closeMenu()}},

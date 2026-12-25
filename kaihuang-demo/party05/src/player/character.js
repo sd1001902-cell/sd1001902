@@ -211,8 +211,14 @@ function equipBest(ch){
 }
 function sellAt(ch,bi,confirmed=false){
  const it=ITEM[ch.bag[bi]];
- if(!it||bi<0||!Number.isInteger(bi)||khSealed(it)||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
+ if(!it||bi<0||!Number.isInteger(bi)||khSealed(it)||it.khOrange||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
  ch.bag.splice(bi,1);ch.gold+=it.price;return it.price
+}
+// 腾一格：只卖最便宜的那件杂物，返回卖了多少。没有可卖的返回 0，背包不动
+function sellOneJunk(ch){
+ let at=-1;
+ ch.bag.forEach((id,i)=>{if(isJunk(ch,id)&&(at<0||ITEM[id].price<ITEM[ch.bag[at]].price))at=i});
+ return at<0?0:sellAt(ch,at)
 }
 function sellJunk(ch){let g=0,n=0;for(let i=ch.bag.length-1;i>=0;i--)if(isJunk(ch,ch.bag[i])){const price=sellAt(ch,i);if(price){g+=price;n++}}return {g,n}}
 function buyPot(ch, n) { n = Math.min(n, POT_MAX - ch.pot, Math.floor(ch.gold / POT_PRICE)); if (n <= 0) return 0; ch.pot += n; ch.gold -= n * POT_PRICE; return n }
@@ -466,10 +472,13 @@ function qTurnIn(ch, id) {
   const Q = QBY[id]; if (qState(ch, Q) !== 'ready') return null; const xp = khQuestXp(ch, Q); delete ch.q[id]; ch.qd[id] = 1; const r = Q.rew, it = qRewardItem(ch, Q), out = { xp: 0, up: 0, gold: r.gold || 0, item: it, pot: r.pot || 0, worn: 0 };
   ch.gold += out.gold; if (r.pot) ch.pot = Math.min(POT_MAX, ch.pot + r.pot);
   if(it){
-    const got=addItem2(ch,it,{source:'任务 · '+Q.n});
+    // 任务奖只给一次，不能当废品折价。满包先卖一件杂物腾位，没有可卖的就进待领取。
+    const source='任务 · '+Q.n;
+    if(ch.bag.length>=khBagCap(ch))out.sold=sellOneJunk(ch);
+    const got=addItem2(ch,it,{source,hold:true});
     // 交任务没有主动点换装，沿用原来的方案保护，也不单穿需要成套替换的部件。
     if(got==='bag'&&khSingleUp(ch,it)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,it)])&&equip(ch,ch.bag.lastIndexOf(it)))out.worn=1;
-    else if(got==='sold')out.sold=ITEM[it].price;
+    else if(got==='full'){khStashPut(ch,{id:it});khRemember(ch,it,{source});out.held=1}
   }
   const g = gainXp(ch, xp); out.xp = g.v; out.up = g.up; return out;
 }

@@ -92,7 +92,7 @@ async function kcBeforeResume(resume,wait=3000){
 }
 function kcProfile(s,stamp,baseline,changed){
   if(!s?.chars?.length)return '暂无角色';
-  const names={lv:' 级',gold:' 金币',il:' 装等',bosses:' 个首领',items:' 件收藏',score:' 秘境分',stone:' 层镇石',week:' 个本周首领',shards:' 碎片'};
+  const names={lv:' 级',gold:' 金币',il:' 装等',bosses:' 个首领',items:' 件收藏',score:' 秘境分',stone:' 层镇石',week:' 个本周首领',shards:' 晨星碎片'};
   const lines=s.chars.map(c=>khHeroLine(c)+' · '+(c.gold||0)+' 金');
   if(baseline){
     const mark=kcMark(s),deltas=[];

@@ -419,7 +419,7 @@ function drainEvents(G) {
       break;
     case 'enrage':
       if(G.heroic)feed('首领狂暴 · 伤害 ×2.5','#ff8971');
-      else banner(G.byId[e.u]?.mob==='yayu'?'猰貐狂暴！不死药的回复量开始下降':G.map===RAID_MAP.youdu?'首领狂暴！每两秒震伤全团，伤害递增':'首领狂暴了！', '#ff5a48', 3);
+      else banner(G.byId[e.u]?.mob==='yayu'?'猰貐狂暴！不死药的回复量开始下降':khEnrageNote(G)?'首领狂暴！'+khEnrageNote(G,true):'首领狂暴了！', '#ff5a48', 3);
       sfx('roar', 1); break;
     case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;

@@ -92,10 +92,15 @@ function cityCss() {
 #s-city.vista #khItinerary{right:calc(var(--way) + 144px)}
 #s-city.vista:not(.tour) #khItinerary::before{content:'✥';font-size:17px;line-height:1;color:#ffdc93}
 #s-city.vista.lay.expanded:not(.tour) :is(#sp-shop,#sp-arena,#sp-bg){display:flex;z-index:3;position:absolute;left:auto!important;right:var(--way);width:160px;height:43px;border-radius:5px;background:#11111bea;box-shadow:0 2px 8px #0c09166b;padding-left:8px}
-#s-city.vista.lay.expanded:not(.tour) #sp-shop{top:84px!important}
+#s-city.vista.lay.expanded:not(.tour) #sp-shop{top:132px!important}
 #s-city.vista.lay.expanded:not(.tour) #sp-shop::after{display:none}
-#s-city.vista.lay.expanded:not(.tour) #sp-arena{top:132px!important}
-#s-city.vista.lay.expanded:not(.tour) #sp-bg{top:180px!important}
+#s-city.vista.lay.expanded:not(.tour) #sp-arena{top:180px!important}
+#s-city.vista.lay.expanded:not(.tour) #sp-bg{top:228px!important}
+/* 展开时出城、副本并排挪到这一列最上面，免得留在街景里被下面几张牌盖住。秘境碑排最后，见 ui/keystone.js */
+#s-city.vista.lay.expanded:not(.tour) :is(#sp-gate,#sp-dg){left:auto!important;right:var(--way);top:84px!important;width:77px;height:43px;transform:none;z-index:3;padding:0;gap:5px;border:1px solid var(--edge);border-radius:5px;background:#11111bea!important;box-shadow:0 2px 8px #0c09166b}
+#s-city.vista.lay.expanded:not(.tour) #sp-gate{right:calc(var(--way) + 83px)}
+#s-city.vista.lay.expanded:not(.tour) :is(#sp-gate,#sp-dg)::after,#s-city.expanded .kh-first-gate{display:none}
+#s-city.vista.lay.expanded:not(.tour) :is(#sp-gate,#sp-dg) canvas{display:block}
 #s-city.vista #khApproach{position:absolute;left:50%;transform:translateX(-50%);bottom:58px;min-width:115px;justify-content:center;align-items:center;height:35px;padding:0 16px;border-radius:19px;border:1px solid #e9bb65;color:#ffebb6;background:linear-gradient(#50361ace,#211b17f3);box-shadow:0 2px 5px #0a0713a3;font:600 13px var(--serif);letter-spacing:1px}
 #s-city.vista #khApproach::before{content:'◆';font-size:9px;margin-right:7px;color:#ffd67c}
 #s-city.vista.tour :is(#khItinerary,#khApproach){display:none!important}

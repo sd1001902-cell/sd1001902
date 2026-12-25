@@ -561,7 +561,7 @@ function khTalkDirect({W,chn,x,dg,target,pool,asked,now}){
   if(/公会|入会|加会/.test(x)){
     const g=socGuildOf(p);return say(g?.me?'我们都在「'+g.n+'」呀。':g?'我已经在「'+g.n+'」了。':'还没入会。点我的头像可以邀请我。');
   }
-  if(/职业|几级|等级|专精|天赋|什么系|你玩|你是|能奶|能坦|位置|职责/.test(x)){
+  if(/职业|几级|等级|主修|专精|天赋|什么系|你玩|你是|能奶|能坦|位置|职责/.test(x)){
     const sp=botTree(p.c,p.n),tree=TREE[p.c][sp],jobs=[...new Set(TREE[p.c].map(t=>ROLE_N[t.role||'dps']))];
     return say('我是 '+socLv(W,p,now)+' 级'+clsN(p.c)+'，平时玩'+tree.n+'，可以打'+jobs.join('、')+'。')
   }
