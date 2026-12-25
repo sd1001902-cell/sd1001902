@@ -131,15 +131,15 @@ khOrDefine('paladin2',{
     const t=g.byId[u.target];
     if(g.t<s.next-1e-7||!khPalFoe(u,t))return;
     s.next+=gap;
-    const b=hasBuff(t,'seal'),was=b?.t>0?b.n:0,n=Math.min(3,was+1);
-    addBuff(t,'seal',15,{n});
+    const b=hasBuff(t,'seal',u.id),was=b?.t>0?b.n:0,n=Math.min(3,was+1);
+    addBuff(t,'seal',15,{by:u.id,n});
     if(was<3&&n===3)khHolyJudge(g,u)
   },
   // 审判刚放完就接神圣风暴。风暴放完、窗口快关了，先审判再放别的。审判能放时绝不拿风暴顶它
   want(g,u,s,t){
     const left=s.until-g.t;
     if(!(left>0)||!khPalFoe(u,t))return;
-    const judge=khPalReady(u,'pl_judge')&&(!u.flags.seal||hasBuff(t,'seal')?.n>=3||u===g.player&&!!khReady(g,'pl_judge'));
+    const judge=khPalReady(u,'pl_judge')&&(!u.flags.seal||hasBuff(t,'seal',u.id)?.n>=3||u===g.player&&!!khReady(g,'pl_judge'));
     if(s.last==='pl_judge')return !judge&&khPalReady(u,'pl_storm')&&khStormTargets(g,u).length>0&&castSk(g,u,'pl_storm')==='ok';
     return judge&&left<2*GCD&&khPalCast(g,u,'pl_judge',t)
   },

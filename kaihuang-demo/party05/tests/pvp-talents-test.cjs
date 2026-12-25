@@ -18,6 +18,22 @@ function run(){
     const [self,full]=hit(true);
     check.equal(self,0,'镇岳不能打到自己');check.equal(full,hit(false)[1]);check.ok(full>0);
   }
+  // 招牌天赋和灼地在野外、副本加了力，竞技场、战场必须还是原来的数。
+  {
+    const old={army:200,quake:.6,phantom:235,hex:240,abyss:150,locust:200};
+    check.deepEqual(Object.keys(T2K_PVP).sort(),Object.keys(old).sort());
+    for(const k in old){
+      for(const kind of ['arena','bg'])check.equal(t2v({kind},k),old[k],kind+' '+k);
+      for(const kind of ['field','dungeon'])check.equal(t2v({kind},k),T2K[k]);
+      check.ok(T2K[k]>old[k],k);
+    }
+    check.equal(T2K.quake,1);check.ok(/每下都是满伤害.*竞技场与战场每下六成$/.test(TAL.w39.d),TAL.w39.d);
+    for(const ti of [0,2]){
+      const g=baseG('field',3,{}),u=mkHero(g,charStats(outfit('T3','paladin',ti)),0,0,true);
+      const lay=kind=>{g.kind=kind;g.fz.length=0;doSkill(g,u,'pl_ground',u);return g.fz[0].dmg},was=lay('arena');
+      check.equal(lay('bg'),was);near(lay('field')*55,was*72,'灼地');near(lay('dungeon')*55,was*72,'灼地');
+    }
+  }
   // 战场：十六个人，只留下要测的天赋。side 是挨打的那一边，两边必须一样。
   function field(side){
     const T=bgTeams(outfit('T3','mage',0),mkRng(5)),g=G=newBg(T.a,T.b,7,{}),S=g.bg;
@@ -92,7 +108,7 @@ function run(){
     for(const id of ['pl_blade','pl_storm','w_tear'])for(const [name,n] of [['竞技场',arena[id]],['战场',used[id]]])
       check.equal(n>0,want.includes(id),name+' '+cls+ti+' '+id+' '+(n||0)+' 次');
   }
-  console.log('通过 · 镇岳只替同队挡、战场两边都接上深层天赋、炽壤认自己人、全自动会放惩戒和破阵的专属技能');
+  console.log('通过 · 镇岳只替同队挡、招牌天赋和灼地在对战里照旧数、战场两边都接上深层天赋、炽壤认自己人、全自动会放惩戒和破阵的专属技能');
 }
 const js=readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js,'未找到 05 程序');

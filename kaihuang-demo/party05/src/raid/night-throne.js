@@ -202,7 +202,7 @@ function ntWingTick(g,b,n,j){
 const NT_HEART_HP=1.20,NT_FURY_INTERVAL=.85;
 // 队友带上天赋橙装后（2026-12-24）全队输出约多半成。输出带队靠强甲补回，坦克、治疗带队把英雄龙心再加厚一成。
 const NT_HEART_MATE=1.10;
-// 输出带队时，关键失误让龙甲强化一次。个人追击不触发，坦克和治疗沿用原补偿。
+// 输出带队时，关键失误让胸甲变硬：错一次轻一些，错两次最重。个人追击不触发，坦克和治疗沿用原补偿。
 function ntHardScale(g,n){return g.heroic&&n.hero==='dps'&&n.faults>0}
 function ntDragonFury(g,b,n,dt){
   if(!g.heroic||n.stage<3||b.hp>b.hpMax*.30)return;
@@ -446,7 +446,7 @@ const NT_THRONE={
       if(n.weak>g.t)d*=1.38;
       // 只给前两阶段本体增加等效生命。机制反噬、按实伤结算的追击不再抵扣。
       if(n.stage<=2)d/=khDragonPhaseK(g.heroic);
-      if(n.stage===3)d*=ntHardScale(g,n)?.46:1.22;
+      if(n.stage===3)d*=ntHardScale(g,n)?(n.faults>1?.46:.62):1.22;
       if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1)/(g.heroic?NT_HEART_HP*(n.hero==='dps'?1:NT_HEART_MATE):1);
     }
     return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
@@ -460,7 +460,7 @@ const NT_THRONE={
     }
     if(n.stage===1)return n.shards>=2?'颚鳞已破 · 压到 70%':'颚鳞 '+n.shards+'/2 · 70% 升空';
     if(n.stage===2)return n.split?(n.split[1].includes(g.player.id)?'左队 · 击破左翼根':'右队 · 击破右翼根'):'黑龙已坠地 · 压到 35%';
-    if(n.stage===3)return (ntHardScale(g,n)?'强甲 · ':'')+(n.fury?'狂暴 · ':'')+'晨光 '+n.lights+'/4 · '+Math.ceil(Math.max(0,n.final-g.t))+' 秒内压到 10%';
+    if(n.stage===3)return (ntHardScale(g,n)?'强甲'+(n.faults>1?'两层':'一层')+' · ':'')+(n.fury?'狂暴 · ':'')+'晨光 '+n.lights+'/4 · '+Math.ceil(Math.max(0,n.final-g.t))+' 秒内压到 10%';
     return (n.fury?'狂暴 · ':'')+'龙心 · 剩余 '+Math.ceil(1000*b.hp/b.hpMax)+'%';
   },
   ground(c,g,n,b,t){ntThroneGround(c,g,n,b,t)},

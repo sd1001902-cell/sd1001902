@@ -3,7 +3,9 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function run(){
   const {ok,equal:eq}=assert,execute='w_execute',rend='w_rend',tear='w_tear',deep='w_deep';
-  const early=[1,.94,.96];
+  const phase=ti=>KH_WAR_PHASE[ti+1],early=[1,1-phase(1).early/100,1-phase(2).early/100];      // 数从表里读，调数不用改测试
+  assert.ok(phase(1).early>0&&phase(2).early>0,'斩杀期以外要压低');
+  for(const ti of [1,2])assert.ok(phase(ti).execute.every((v,i,a)=>v>(i?a[i-1]:0)),'血越低斩杀越疼');
   mobAI=()=>{};
   function setup(ti=1,bot=false){
     const c=newChar('seal','human','warrior','试炼');
@@ -97,7 +99,7 @@ function run(){
     const a=sample(20),b=sample(36.5),c=sample(50);
     ok(c>b&&b>a&&a>0);eq(sample(97),c);eq(sample(0,true),c);
     // 猝死只免怒，高血仍按原 50 怒；低血和付费斩杀共用命中前的血线。
-    const tiers=ti===1?[1.15,1.30,1.50]:[1.10,1.20,1.35];
+    const tiers=phase(ti).execute.map(v=>1+v/100);
     for(const bot of [false,true]){
       const base=sample(50,false,3e7-1,'mob',bot);
       eq(sample(50,false,1e7-1,'mob',bot),base);

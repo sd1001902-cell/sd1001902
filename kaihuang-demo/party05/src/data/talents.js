@@ -32,7 +32,7 @@ const TREE = {
       { id: 'l23', n: '快手', max: 1, row: 1, sk: 'pl_light', cast: -.5, d: '圣疗的读条缩短 0.5 秒' }, { id: 'l24', n: '普照', max: 1, row: 2, learn: 'pl_dawn', rep: 'pl_taunt', d: '学会「普照」：立刻给全队加一口血' }] },
     { n: '惩戒', role: 'dps', d: '输出 · 裁决和剑光叠印，风暴群攻，审判引爆', t: [
       { id: 'l31', n: '重裁', max: 3, sk: 'pl_strike', dmg: .08, d: '裁决伤害 +8%' }, { id: 'l32', n: '锐气', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-      { id: 'l33', n: '圣印', max: 1, row: 1, flag: 'seal', sk: 'pl_strike', d: '裁决给目标叠「圣印」（最多 3 层，15 秒）' }, { id: 'l34', n: '审判', max: 1, row: 2, learn: 'pl_judge', rep: 'pl_taunt', d: '学会「审判」：远远一击引爆圣印，每层再加伤害，并让目标 8 秒内多挨 8%' }] },
+      { id: 'l33', n: '圣印', max: 1, row: 1, flag: 'seal', sk: 'pl_strike', d: '裁决给目标叠「圣印」（最多 3 层，15 秒）。每名圣骑士各叠各的，只能引爆自己的' }, { id: 'l34', n: '审判', max: 1, row: 2, learn: 'pl_judge', rep: 'pl_taunt', d: '学会「审判」：远远一击引爆自己的圣印，每层再加伤害，并让目标 8 秒内多挨 8%' }] },
   ],
   hunter: [
     { n: '精准', d: '速射蓄势，瞄射重击', t: [
@@ -40,7 +40,7 @@ const TREE = {
       { id: 'h13', n: '蓄势', max: 1, row: 1, flag: 'steady', sk: 'h_quick', d: '速射出手后，下一发瞄射读条减半' }, { id: 'h14', n: '穿云箭', max: 1, row: 2, learn: 'h_pierce', rep: 'h_trap', d: '学会「穿云箭」：读条 1.5 秒，一箭穿透一条线上所有的怪' }] },
     { n: '驭兽', d: '带一只契兽一起打', t: [
       { id: 'h21', n: '驯养', max: 3, stat: 'pet', v: .12, ic: 'slash', d: '契兽伤害 +12%（这一系点了任意一点就有契兽跟着你）' }, { id: 'h22', n: '协同', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-      { id: 'h23', n: '同猎', max: 1, row: 1, flag: 'pack', ic: 'aim', d: '你和契兽打同一个目标时，你的伤害 +6%' }, { id: 'h24', n: '扑咬', max: 1, row: 2, learn: 'h_bite', rep: 'h_trap', d: '学会「扑咬」：让契兽狠咬一口，目标流血 8 秒' }] },
+      { id: 'h23', n: '同猎', max: 1, row: 1, flag: 'pack', ic: 'aim', d: '你和契兽打同一个目标时，你的伤害 +6%' }, { id: 'h24', n: '扑咬', max: 1, row: 2, learn: 'h_bite', rep: 'h_trap', d: '学会「扑咬」：让契兽狠咬一口，目标流血 8 秒。野外和副本中，目标周围 160 码内的交战敌人各受八成伤害' }] },
     { n: '游猎', d: '毒箭和陷阱，边走边打', t: [
       { id: 'h31', n: '利箭', max: 3, sk: 'h_quick', dmg: .08, d: '速射伤害 +8%' }, { id: 'h32', n: '轻身', max: 2, sk: 'h_roll', cd: -1.5, d: '翻滚的冷却缩短 1.5 秒' },
       { id: 'h33', n: '毒箭', max: 1, row: 1, flag: 'venomshot', ic: 'poison', d: '速射命中后让目标中毒 6 秒，连射的追加箭只造成直接伤害' }, { id: 'h34', n: '爆裂陷阱', max: 1, row: 2, learn: 'h_bomb', rep: 'h_trap', d: '学会「爆裂陷阱」：往目标脚下扔一个陷阱，1 秒后炸开一片' }] },
@@ -73,10 +73,10 @@ const TREE = {
       { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，命中后灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆（每 8 秒最多一次），8 秒内下一发炎爆瞬发，只耗四成法力，直接伤害提高 25%' }] },
     { n: '冰', d: '冻住再打碎', t: [
       { id: 'm21', n: '寒锋', max: 3, sk: 'm_ice', dmg: .15, d: '冰刺伤害 +15%' }, { id: 'm22', n: '霜纹', max: 2, sk: 'm_ring', cd: -2, flag: 't_frostrune', d: '霜环的冷却缩短 2 秒，寒弹伤害 +4%' },
-      { id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气；对带寒气、被减速或定住的目标，暴击率 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
+      { id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气。对带寒气、被减速或定住的目标，冰刺和寒弹暴击率 +40%，其他法术 +15%；主修冰系或对战中全部 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
     { n: '雷', d: '连着出手叠充能', t: [
       { id: 'm31', n: '导能', max: 3, sk: 'm_bolt', cast: -.1, d: '炎弹的读条缩短 0.1 秒' }, { id: 'm32', n: '聚气', max: 2, flag: 't_conduct', ic: 'chain', on: 'm_chain', d: '带有充能时，连环电伤害 +8%' },
-      { id: 'm33', n: '充能', max: 1, row: 1, flag: 'charge', ic: 'quick', d: '每放一个技能叠一层「充能」（最多 4 层，4 秒不出手就散），每层伤害 +5%' }, { id: 'm34', n: '连环电', max: 1, row: 2, learn: 'm_chain', rep: 'm_ice', d: '学会「连环电」：一道电在最多 4 个怪之间跳' }] },
+      { id: 'm33', n: '充能', max: 1, row: 1, flag: 'charge', ic: 'quick', d: '每放一个技能叠一层「充能」（最多 4 层，4 秒不出手就散），每层伤害 +5%' }, { id: 'm34', n: '连环电', max: 1, row: 2, learn: 'm_chain', rep: 'm_ice', d: '学会「连环电」：一道电在最多 4 个怪之间跳，第一下最重' }] },
   ],
 };
 /* ================= 天赋补到满级（2026-12-15，帮手「庚」） =================
@@ -109,7 +109,7 @@ const TREE_MORE = {
       { id: 'w36', n: '怒涛', max: 3, row: 2, sk: 'w_rage', cd: -5, d: '狂暴的冷却缩短 5 秒' },
       { id: 'w37', n: '血刃', max: 1, row: 3, flag: 't_bblade', learn: 'w_bloodblade', rep: 'w_wall', on: 'w_bloodblade', d: '学会「血刃」：耗 20 怒气重砍一刀，血怒每层多打一成、暴击多 5%——血怒越高越狠（冷却 6 秒）' },
       { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
-      { id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下六成伤害、不再晕怪，能边走边震），每下给血怒叠一层' },
+      { id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下都是满伤害、不再晕怪，能边走边震），每下给血怒叠一层。竞技场与战场每下六成' },
       { id: 'w3a', n: '猝死', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '每点提高 3% 暴击伤害。第 1 点起直接攻击有 8% 几率使裂锋变为免费斩杀。8 秒内手动施放一次，无视血量，按 50 怒气结算。每 10 秒最多触发一次。' },
       { id: 'w3b', n: '怒海', max: 1, row: 5, flag: 't_ragesea', ic: 'rage', col: '#ff5030', d: '狂暴期间每暴击一次，狂暴多 0.5 秒（最多多 2.5 秒）；狂暴结束时炸开一圈怒浪，这次狂暴里暴击越多越疼' }],
   ],
@@ -133,11 +133,11 @@ const TREE_MORE = {
     [ // 惩戒：圣印叠得快、审判炸一片，灼地跟着人走，招牌是一道光柱
       { id: 'l35', n: '连印', max: 3, row: 1, flag: 't_sealx', ic: 'judge', col: '#f0c060', d: '裁决有 20% 几率一下叠两层圣印' },
       { id: 'l36', n: '速判', max: 3, row: 2, sk: 'pl_judge', cd: -1, dmg: .05, d: '审判的冷却缩短 1 秒、伤害 +5%' },
-      { id: 'l37', n: '印爆', max: 1, row: 3, flag: 't_sealburst', ic: 'judge', col: '#ffd766', on: 'pl_judge', d: '审判引爆 3 层圣印时，圣光溅到目标身边的怪（各挨一半），并给它们各叠一层圣印' },
+      { id: 'l37', n: '印爆', max: 1, row: 3, flag: 't_sealburst', ic: 'judge', col: '#ffd766', on: 'pl_judge', d: '审判引爆 3 层圣印时，圣光溅到目标身边的怪（各挨不到四成），并给它们各叠一层圣印' },
       { id: 'l38', n: '护印', max: 3, row: 3, flag: 't_sealward', ic: 'ward', col: '#fff0b0', on: 'pl_judge', d: '审判打中时给自己套一层盾，能挡 200 伤害，持续 8 秒' },
       { id: 'l39', n: '随焰', max: 1, row: 4, flag: 't_followground', ic: 'ground', col: '#ffb060', on: 'pl_ground', d: '灼地改成跟着你走：你走到哪烧到哪' },
       { id: 'l3a', n: '神裁', max: 3, row: 4, flag: 't_judgecrit', ic: 'st_crit', d: '被你审判过的目标（多挨 8% 的那 8 秒），你打它暴击 +12%' },
-      { id: 'l3b', n: '陨光', max: 1, row: 5, flag: 't_cap', learn: 'pl_ray', rep: 'pl_ward', d: '学会「陨光」：天上落下一道光柱砸目标（身边的怪挨一半），目标身上每层圣印再疼一截、圣印不用掉；之后 8 秒裁决伤害 +40%、每下叠两层' }],
+      { id: 'l3b', n: '陨光', max: 1, row: 5, flag: 't_cap', learn: 'pl_ray', rep: 'pl_ward', d: '学会「陨光」：天上落下一道光柱砸目标（身边的怪各挨不到四成），你叠的圣印每层再疼一截、不用掉；之后 8 秒裁决伤害 +40%、每下叠两层' }],
   ],
   hunter: [
     [ // 精准：蓄势那一箭更狠、接着速射，翻滚后一箭瞬发，箭雨钉在身上，招牌是第四箭穿杨
@@ -155,7 +155,7 @@ const TREE_MORE = {
       { id: 'h28', n: '护主', max: 3, row: 3, flag: 't_guardian', ic: 'paw', col: '#c0d0e0', d: '契兽替你挡着：受到的伤害 −5%' },
       { id: 'h29', n: '扑断', max: 1, row: 4, flag: 't_petintr', ic: 'conc', col: '#e0b860', on: 'h_conc', d: '震箭改成契兽扑上去打断：伤害翻倍；断成了契兽狂咬 4 秒（咬得快一倍）' },
       { id: 'h2a', n: '同心', max: 3, row: 4, flag: 't_bond', ic: 'paw', col: '#f0d070', d: '契兽每咬一口，你叠一层「同心」（最多 5 层，6 秒），每层伤害 +1%' },
-      { id: 'h2b', n: '兽王', max: 1, row: 5, flag: 't_beastking', ic: 'bite', col: '#ffb040', on: 'h_bite', d: '契兽长大一圈成了「兽王」：伤害 +20%，每咬一口溅到目标身边的怪（各一半），扑咬让身边的怪都流血' }],
+      { id: 'h2b', n: '兽王', max: 1, row: 5, flag: 't_beastking', ic: 'bite', col: '#ffb040', on: 'h_bite', d: '契兽长大一圈成了「兽王」：伤害 +20%，每咬一口，目标身边的怪都挨同样一口（对战中减半），扑咬让身边的怪都流血' }],
     [ // 游猎：中毒的怪更脆，陷阱引爆毒，速射一次两箭，招牌是一阵飞蝗箭
       { id: 'h35', n: '蚀骨', max: 3, row: 1, flag: 't_venomdmg', ic: 'poison', col: '#90d060', d: '中了你的毒的目标，挨你的伤害 +4%' },
       { id: 'h36', n: '连环陷', max: 3, row: 2, sk: 'h_bomb', cd: -2, d: '爆裂陷阱的冷却缩短 2 秒' },
@@ -221,7 +221,7 @@ const TREE_MORE = {
     [ // 炎：没暴击就越来越烫，连珠追一发，霜环变炎环，招牌是朱雀
       { id: 'm15', n: '薪火', max: 3, row: 1, flag: 't_kindling', ic: 'flame', col: '#f0a050', on: 'm_bolt', d: '炎弹没暴击，下一发炎弹暴击 +1%——一直叠到暴击为止' },
       { id: 'm16', n: '烈焰', max: 3, row: 2, sk: 'm_pyro', dmg: .06, d: '炎爆伤害 +6%' },
-      { id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后追加两成伤害。野外和副本中，另对目标周围 130 码内最多 6 个交战敌人各造成 23% 基础伤害，分击不触发点燃' },
+      { id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后追加两成伤害。野外和副本中，另对目标周围 130 码内最多 6 个交战敌人各造成 75% 基础伤害，分击不触发点燃' },
       { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，瞬步的地方留下一圈火，烧 4 秒' },
       { id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'firering', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，点出连珠后也能触发焰心' },
       { id: 'm1a', n: '焚炽', max: 3, row: 4, flag: 't_scorchlow', ic: 'st_crit', d: '目标血量低于三成时，你的暴击 +7%' },
@@ -237,9 +237,9 @@ const TREE_MORE = {
     [ // 雷：充能叠得更高、叠满放电，断咒带雷，招牌是九霄落雷
       { id: 'm35', n: '蓄电', max: 3, row: 1, flag: 't_chargemax', ic: 'quick', col: '#b58cf0', d: '充能最多叠的层数 +1（4 层 → 7 层）' },
       { id: 'm36', n: '多跳', max: 3, row: 2, sk: 'm_chain', cd: -1, d: '连环电的冷却缩短 1 秒' },
-      { id: 'm37', n: '放电', max: 1, row: 3, flag: 't_discharge', ic: 'chain', col: '#d0b0ff', d: '充能叠满以后再出手，放出一道雷：打目标和它身边的怪，充能有几层就有几份；放完充能清零' },
+      { id: 'm37', n: '放电', max: 1, row: 3, flag: 't_discharge', ic: 'chain', col: '#d0b0ff', d: '充能叠满以后再出手，放出一道雷：打目标和它身边的怪，充能有几层就有几份（野外和副本中，身边的各挨六成）；放完充能清零' },
       { id: 'm38', n: '雷遁', max: 3, row: 3, flag: 't_blinkguard', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，并使瞬步后 3 秒内受到的伤害 −8%' },
-      { id: 'm39', n: '雷锁', max: 1, row: 4, flag: 't_thunderlock', ic: 'counter', col: '#b58cf0', on: 'm_counter', d: '断咒改成雷锁：打断的同时劈一道雷，小怪定住 3 秒（首领减速），充能直接叠满' },
+      { id: 'm39', n: '雷锁', max: 1, row: 4, flag: 't_thunderlock', ic: 'counter', col: '#b58cf0', on: 'm_counter', d: '断咒改成雷锁：打断的同时劈一道雷，小怪定住 3 秒（首领减速）。真断掉读条，充能才直接叠满；对战中放出就叠满' },
       { id: 'm3a', n: '雷心', max: 3, row: 4, flag: 't_stormheart', ic: 'st_regen', d: '每点使每层充能再 +1% 伤害，充能延长至 8 秒' },
       { id: 'm3b', n: '九霄', max: 1, row: 5, flag: 't_cap', learn: 'm_storm', rep: 'm_meteor', d: '学会「九霄」：10 秒内你每放一个技能，天上落一道雷劈你的目标（充能越多越疼），充能不会散' }],
   ],
@@ -252,9 +252,9 @@ Object.assign(SK, {
   w_tear:     TS('撕裂', 'wartear', '#ed6151', { cd: 0, cost: 15, range: 'melee', t2: 1 }, '破阵专属。撕开伤口，流血 15 秒，每 3 秒造成一次伤害。可与重伤并存。学会破甲后，命中叠 1 层破甲。'),
   w_execute:  TS('斩杀', 'warexec', '#ff4539', { cd: 0, cost: 20, range: 'melee', t2: 1 }, '主修破阵或狂澜时，目标生命低于 30%，裂锋原位变为斩杀。消耗 20 至 50 怒气，怒气越多伤害越高。学会破甲后，命中叠 1 层破甲。触发猝死后可无视血量，手动免费打出一次 50 怒气的斩杀。'),
   pl_corona:  TS('日冕', 'dawn', '#fff4c8', { cd: 50, gcd: 0, tg: 'self', t2: 1 }, '10 秒内圣疗不用读条、不耗法力，每一下还溅给身边的队友各两成。'),
-  pl_ray:     TS('陨光', 'judge', '#ffe890', { cd: 20, cost: 60, range: 400, t2: 1 }, '天上落下一道光柱砸目标，身边的怪挨一半；目标身上每层圣印再疼一截，圣印不用掉。之后 8 秒裁决伤害 +40%、每下叠两层圣印。'),
+  pl_ray:     TS('陨光', 'judge', '#ffe890', { cd: 20, cost: 60, range: 400, t2: 1 }, '天上落下一道光柱砸目标，身边的怪各挨不到四成；你叠的圣印每层再疼一截，不用掉。之后 8 秒裁决伤害 +40%、每下叠两层圣印。'),
   pl_blade:   TS('圣光之刃', 'sunblade', '#ffcf68', { cd: 6, cost: 12, range: 400, t2: 1 }, '惩戒专属。剑光贯穿前方直线，给主目标叠 1 层圣印。目标生命低于 30% 时变为天罚之锤，对主目标增伤 80%。锤击暴击有 35% 几率立即刷新此招，每 6 秒最多刷新一次。'),
-  pl_storm:   TS('神圣风暴', 'sunstorm', '#fff2a1', { cd: 10, tg: 'self', t2: 1 }, '惩戒专属。挥锤横扫身边 135 码内已交战的敌人。对带圣印的敌人额外造成 40% 伤害，不消耗圣印。'),
+  pl_storm:   TS('神圣风暴', 'sunstorm', '#fff2a1', { cd: 10, tg: 'self', t2: 1 }, '惩戒专属。挥锤横扫身边 135 码内已交战的敌人，主目标以外的怪受七成半。对带着你的圣印的敌人额外造成 40% 伤害，不消耗圣印。'),
   h_locust:   TS('飞蝗', 'rain', '#b0e060', { cd: 30, cost: 40, gcd: 1, range: 480, t2: 1 }, '4 秒内朝目标那一片不停放箭（能边走边放）：目标身边 200 码的怪每半秒挨一箭，都中毒。'),
   r_phantom:  TS('无影', 'shadow', '#e0d0ff', { cd: 40, cost: 30, range: 300, t2: 1 }, '连闪三下，在身边三只怪（不够就同一只）背后各刺一刀、必定暴击，最后回到目标背后，连击点攒满。'),
   p_soulburn: TS('焚魄', 'drain', '#d090ff', { cd: 20, cost: 60, range: 440, t2: 1 }, '把目标身上你的灼痕、灼魂剩下的伤害一下全烧出来（两倍半），再给它身边的怪都挂上灼痕。'),

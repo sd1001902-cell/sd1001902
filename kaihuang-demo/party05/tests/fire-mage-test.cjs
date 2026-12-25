@@ -72,9 +72,14 @@ function run(){
       check.equal(cost('m_pyro'),pve?61:80);
     }
     g.auto=false;
+    // 冰、雷主修在野外和副本里所有法术少耗四分之一，炎系那一成轮不到它们，对战照原价。
     for(const br of [0,2,3]){
       p.flags.khBranch=br;
-      check.equal(cost('m_bolt'),30);check.equal(cost('m_pyro'),br===0?68:80);
+      check.equal(cost('m_bolt'),br?23:30);check.equal(cost('m_pyro'),br?60:68);
+      if(!br)continue;
+      check.equal(cost('m_ice'),15);check.equal(cost('m_ring'),30);
+      for(const k of ['arena','bg']){g.kind=k;check.equal(cost('m_bolt'),30);check.equal(cost('m_pyro'),80);check.equal(cost('m_ice'),20)}
+      g.kind='dungeon';
     }
     p.flags.khBranch=1;p.flags.t_frostbolt=1;
     check.equal(cost('m_bolt'),30);
@@ -108,6 +113,19 @@ function run(){
     khProcDirect(g,p,e,'m_bolt');check.ok(khReady(g,'m_pyro'),'过了 8 秒再暴击又给焰心');
     check.equal(KH_PYRO_PROC_DMG,1.25);check.equal(KH_PYRO_PROC_COST,.4);
     check.equal(SK.m_bolt.cost,30);check.equal(SK.m_pyro.cost,80);
+  }
+  // 冰、雷主修的技能页写的耗蓝就是实战扣的，都是原价的四分之三。
+  for(const ti of [1,2]){
+    const c=Object.assign(newChar('seal','human','mage','省蓝'),{lv:40});
+    for(const t of TREE.mage[ti].t)for(let i=0;i<t.max;i++)talAdd(c,t.id);
+    check.ok(khMainSet(c,ti));CH=c;
+    const ps=charStats(c),g=newDungeon(ps,'ruins',887,{});let n=0;
+    for(const id of knownSkills(c)){
+      const full=skv(ps,id,'cost');if(!full)continue;n++;
+      check.equal(khSkillCost(g,g.player,id),Math.round(full*.75),id);
+      check.ok(skpDesc(id,ps,'','').includes('>'+Math.round(full*.75)+' 法力<'),id+' 详情耗蓝');
+    }
+    check.ok(n>=5);check.ok(khPathDef('mage',ti).steps[0].includes('所有技能耗蓝降低 25%'));
   }
   // 用同一随机值连打两发炎弹。首发未暴击，第二发因薪火提高 3 个百分点而暴击并清层。
   const g=newDungeon(charStats(ch),'ruins',321,{}),u=g.player,e=g.units.find(x=>x.team);

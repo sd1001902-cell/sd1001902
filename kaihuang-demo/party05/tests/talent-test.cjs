@@ -169,6 +169,52 @@ function exercise() {
     assert.equal(events(g,'discharge').length,expired?0:1);
     assert.equal(u.stk?.n||0,expired?1:0);
   }
+  // 雷锁真断掉读条才叠满充能，空放照样劈雷减速。对战里放出就叠满。
+  for (const mode of ['空放','断掉','对战']) {
+    const o=make('mage',2);
+    let {u,v,g}=o;
+    if (mode==='对战') { g=newArena(charStats(character('mage',2)),botSheet('mage',LV_CAP,'star','对手'),37,{}); u=g.player; v=g.units.find(x=>x.team===1); u.target=v.id; u.x=v.x-60; u.y=v.y; g.calm=0; g.state='play' }
+    if (mode==='断掉') v.bc={n:'长嗥',intr:1};
+    const hp=v.hp;
+    assert.equal(castSk(g,u,'m_counter'),'ok',mode);
+    assert.equal(u.stk?.n,mode==='空放'?1:t2charge(u),mode);
+    assert.ok(v.hp<hp && !v.bc,mode);
+  }
+  // 碎冰：主修冰系、冰刺、寒弹暴击 +40%，其他法术 +15%。对战里都是 +40%。
+  {
+    const {u,v,g}=make('mage',0);
+    u.flags={...u.flags,shatter:1};
+    const gain=(khFrom,branch=1)=>{
+      u.flags.khBranch=branch; v.buffs.length=0;
+      const was=critChance(g,u,v,{khFrom}); addBuff(v,'chill',5);
+      return critChance(g,u,v,{khFrom})-was;
+    };
+    for (const id of ['m_bolt','m_pyro','m_ring']) for (const b of [1,3]) near(gain(id,b),.15,id+b);
+    for (const id of ['m_ice','m_frostbolt']) near(gain(id),.4,id);
+    near(gain('m_bolt',2),.4,'主修冰系');
+    for (const k of ['arena','bg']) { g.kind=k; near(gain('m_bolt'),.4,k) }
+  }
+  // 飞蝗、北冥加重只在野外和副本，对战照旧。
+  for (const [k,pvp] of [['locust',200],['abyss',150]]) {
+    for (const kind of ['arena','bg']) assert.equal(t2v({kind},k),pvp,k);
+    for (const kind of ['field','dungeon']) { assert.equal(t2v({kind},k),T2K[k],k); assert.ok(T2K[k]>pvp,k) }
+  }
+  // 扑咬溅到 160 码内交战的敌人，各受本体实际伤害的八成，暴击也算，橙装加成不重复乘。队友没有。兽王每口溅出同样一口。
+  for (const mode of ['平常','暴击','兽鸣','队友']) {
+    const {u,v,g,foe,friend}=make('hunter',1), near=foe(120), far=foe(330), calm=foe(-90);
+    for (const e of [v,near,far]) e.combat=true;
+    const p=mode==='队友'?friend('hunter',1):u;
+    p.target=v.id; p.res=p.resMax; p.crit=0; g.rnd=()=>mode==='暴击'?0:.99; if (mode==='暴击') p.crit=1;
+    if (mode==='兽鸣') { p.flags={...p.flags,khOrange:'hunter1',khOrT:1}; Object.assign(khOrState(p),{n:4,until:g.t+9}) }
+    for (const e of g.units) e.taken=0;
+    doSkill(g,p,'h_bite',v);
+    assert.ok(v.taken>0);
+    assert.equal(near.taken,mode==='队友'?0:Math.round(v.taken*.8),mode);
+    assert.equal(far.taken+calm.taken,0,mode); assert.ok(!calm.combat);
+    near.taken=0; t2petBite(g,p,v); const splash=near.taken;
+    dealDmg(g,p,near,48*p.pet.k,{khSkill:'pet_splash',phys:1,nocrit:1});
+    assert.ok(splash>0); assert.equal(near.taken,splash*2,'兽王');
+  }
   // 薪火仅对炎弹叠层、加暴击和消耗，炎爆以及朱雀的火球不借用加成。
   {
     const {u,v,g}=make('mage',0);

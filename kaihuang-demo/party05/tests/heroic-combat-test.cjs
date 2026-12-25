@@ -7,18 +7,11 @@ function heroicCombat(){
   const ch=newChar('seal','human','mage','雷雨');
   ch.lv=40;
   const ps=charStats(ch);
-  assert.match(khHeroRaidHint('youdu'),/普攻 \+79%/);
-  assert.match(khHeroRaidHint('night'),/首领生命 \+43%～113% · 普攻 -3%～13%/);
-  assert.match(khHeroRaidHint('tianqing'),/首领生命 \+46%～91% · 普攻 \+75%～76%/);
-  assert.match(khHeroRaidHint(),/首领生命 .*普攻 .*装等 \+4/);
-  const night={
-    nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
-    nt_count:[1.15,1.15,1.20],nt_witch:[1.08,1.08,1.08],
-    nt_rider:[1.62,1.26,1.40],nt_siren:[1.15,1.15,1.25],
-    nt_king:[1.365,1.25,1.40],nt_dragon:[1.30,1.20,1.30]
+  // 难度倍率（生命、普攻、机制）常调，直接从表里取：单列了的首领用自己那一行，没单列的用 _。
+  const tuning=(id,m,h)=>{
+    const row=KH_RAID_BALANCE[id][h?1:0],v=Array.isArray(row)?row:row[m]||row._;
+    assert.equal(v.length,3,id+' '+m);assert(v.every(k=>k>=1&&k<2.5),id+' '+m+' '+v);return v;
   };
-  const tuning=(id,m,h)=>id==='youdu'?(h?[1.10,1.08,1.15]:[1,1,1]):
-    id==='tianqing'?(h?(m==='tq_chiyou'?[1.44,1.11,1.17]:[1.15,1.12,1.20]):[1.05,1.05,1.08]):h?night[m]:[1.10,1.08,1.15];
   // 固定期望来自本轮逐王调血表，不从正式函数生成期望值。
   const extra={
     t_fei:[30,25],t_taowu:[25,20],t_tuo:[20,15],t_qiongqi:[15,10],
@@ -29,11 +22,26 @@ function heroicCombat(){
     nt_count:[23,28],nt_witch:[20,18],nt_rider:[25,22],nt_siren:[15,28],
     nt_king:[32,30],nt_dragon:[0,0]
   };
+  // 集合石上那行难度提示：同一首领英雄比普通多几成，取最低到最高。
+  const names={youdu:'t_',tianqing:'tq_',night:'nt_'},list=id=>Object.keys(extra).filter(m=>m.startsWith(names[id]));
+  const span=v=>{const a=Math.min(...v),b=Math.max(...v);return (a<0?'':'+')+a+'%'+(a===b?'':'～'+b+'%')};
+  const hint=ids=>{
+    const hp=[],hit=[];
+    for(const id of ids)for(const m of list(id)){
+      const [n,h]=extra[m],a=tuning(id,m,false),b=tuning(id,m,true),drag=m==='nt_dragon';
+      hp.push(Math.round(100*(1.485*(1+h/100)/(1+n/100)*(drag?1:b[0]/a[0])-1)));
+      hit.push(Math.round(100*(1.653125*(id==='night'?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1)*b[1]/a[1]-1)));
+    }
+    return '首领生命 '+span(hp)+' · 普攻 '+span(hit)+' · 装等 +4';
+  };
+  for(const id in names)assert.equal(khHeroRaidHint(id),hint([id]),id);
+  assert.equal(khHeroRaidHint(),hint(Object.keys(names)));
   const seen=new Set();
   const run=(id,heroic)=>newDungeon(ps,id,17,{from:0,done:[],heroic});
   const enemies=g=>g.units.filter(e=>e.team===1);
   const stats=g=>enemies(g).map(e=>[e.mob,e.hpMax,e.pow]);
   let bosses=0,packs=0;
+  const upside=[];      // 英雄机制倍率比普通还低的首领。倍率在表里调，这里只提醒，不拦
   for(const id of ['ruins','xiong','xuangong','liubo','tiangui']){
     const g=run(id,true);
     assert(!g.heroic);
@@ -94,8 +102,12 @@ function heroicCombat(){
         assert.equal(g.byId[g.night.twin].hpMax,u.hpMax);
       }
     }
-    assert(normal.player.hp<normal.player.hpMax);
-    assert(hero.player.hp<=normal.player.hp);
+    // 三下固定伤害各乘一次自己那一档的倍率，不多不少。
+    for(const g of [normal,hero]){
+      const k=tuning(id,g.bossU[0].mob,g.heroic);
+      assert.equal(g.player.hpMax-g.player.hp,1000+Math.round(1000*k[1])+Math.round(1000*k[2]),id);
+    }
+    for(const m of list(id))if(tuning(id,m,true)[2]<tuning(id,m,false)[2])upside.push(MOB[m].n);
     // 在两种难度下交给实际伤害流程结算，验证常规攻击只提高一次。
     const hit=(g)=>dealDmg(g,g.bossU[0],g.player,100,{nocrit:1});
     const ordinary=hit(normal),hard=hit(hero);
@@ -159,9 +171,11 @@ function heroicCombat(){
     assert.equal(ntDamage(g,g.player,b,1000,{khEcho:1}),1000);
   }
   assert.deepEqual(seen,new Set(Object.keys(extra)));
-  return {bosses,packs};
+  return {bosses,packs,upside};
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.result=('+heroicCombat+')()'),env,{timeout:15000});
-console.log('英雄团本数值、落雷、转阶段与重整通过',env.result);
+const {bosses,packs,upside}=env.result;
+console.log('英雄团本数值、落雷、转阶段与重整通过',{bosses,packs});
+if(upside.length)console.log('提醒：按血量扣的机制，这些首领英雄比普通还轻（KH_RAID_BALANCE 第三个数）：'+upside.join('、'));

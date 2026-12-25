@@ -24,7 +24,7 @@ const KH_BURST = {
   hunter:[
     ['h_focus','鹰眼贯日','aim','#ffdf8c',15,'瞄射读条缩短 40%，伤害提高 25%。命中时距离超过 240，增伤改为 65%。'],
     ['h_pack','兽群奔袭','slash','#9ce376',15,'刷新扑咬，契兽普攻加快一倍。与契兽攻击同一目标时，伤害提高 40%。'],
-    ['h_gale','逐风游击','roll','#81eed3',12,'刷新速射，速射冷却最多 1 秒。移动时瞄射改为瞬发，移动中造成的伤害提高 40%。']
+    ['h_gale','逐风游击','roll','#81eed3',12,'刷新速射，速射冷却最多 1 秒。移动时瞄射改为瞬发。造成的伤害提高 25%，移动中提高 30%。']
   ],
   rogue:[
     ['r_ambush','背影绝杀','exec','#ff987c',12,'刷新影步，背后近战伤害提高 60%，正面近战伤害提高 15%。'],
@@ -146,7 +146,7 @@ function khBurstMul(g,u,t,o){
     case 'p_eclipse':return o.khPeriodic==='sear'||o.khPeriodic==='drain'?1.7:1.2;
     case 'h_focus':return o.khFrom==='h_aim'?dist(u,t)>240?1.65:1.25:1;
     case 'h_pack':return u.pet?.tid===t.id?1.4:1;
-    case 'h_gale':return u.moving||u.mx||u.my?1.4:1;
+    case 'h_gale':{const w=u.moving||u.mx||u.my;return khPvpG(g)?w?1.4:1:w?1.3:1.25}
     case 'r_ambush':return o.melee?behind(u,t)?1.6:1.15:1;
     case 'r_venom':
       if(o.khPoison)return 2;

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="4fb674dc6750">
+<meta name="kh-ver" content="92c56a93e965">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -773,9 +773,9 @@ w_cleave:  TS('断岳', 'exec', '#f0a060', { cd: 6, cost: 35, range: 'melee' }, 
 w_rage:    TS('狂暴', 'flame', '#f0603c', { cd: 45, gcd: 0, tg: 'self' }, '10 秒内暴击率 +30%，普通攻击快三成。'),
 pl_shield: TS('圣盾', 'ward', '#fff0b0', { cd: 60, gcd: 0, tg: 'self' }, '3 秒内不受任何伤害。'),
 pl_dawn:   TS('普照', 'prayer', '#f0e0a0', { cd: 25, cost: 120, tg: 'self' }, '立刻给全队加一口血。'),
-pl_judge:  TS('审判', 'smite', '#f0c060', { cd: 8, cost: 40, range: 360 }, '远远一击，引爆目标身上的圣印（每层再加伤害），并让它 8 秒内多挨 8%。'),
+pl_judge:  TS('审判', 'smite', '#f0c060', { cd: 8, cost: 40, range: 360 }, '远远一击，引爆你叠的圣印（每层再加伤害），并让目标 8 秒内多挨 8%。'),
 h_pierce:  TS('穿云箭', 'aim', '#9fd8ff', { cast: 1.5, cd: 12, cost: 40, range: 480 }, '读条 1.5 秒，一箭穿透一条线上所有的怪。'),
-h_bite:    TS('扑咬', 'slash', '#d8a060', { cd: 10, cost: 20, gcd: 0, range: 480 }, '让契兽扑上去狠咬一口，目标流血 8 秒。'),
+h_bite:    TS('扑咬', 'slash', '#d8a060', { cd: 10, cost: 20, gcd: 0, range: 480 }, '让契兽扑上去狠咬一口，目标流血 8 秒。野外和副本中，目标周围 160 码内的交战敌人各受八成伤害。'),
 h_bomb:    TS('爆裂陷阱', 'trap', '#f0803c', { cd: 14, cost: 30, range: 420 }, '往目标脚下扔一个陷阱，1 秒后炸开一片。'),
 r_stab:    TS('背刺', 'exec', '#e0d0c0', { cd: 4, cost: 40, range: 'melee' }, '狠狠一刺，得 2 个连击点；在目标背后时必定暴击。'),
 r_cloud:   TS('毒雾', 'poison', '#90d060', { cd: 16, cost: 30, range: 300 }, '在目标脚下放一片毒雾 8 秒，里面的怪持续掉血。'),
@@ -785,7 +785,7 @@ p_bell:    TS('金钟', 'ward', '#f0d070', { cd: 30, cost: 60, gcd: 0, tg: 'ally
 p_drain:   TS('灼魂', 'smite', '#c090ff', { cd: 12, cost: 50, range: 440 }, '目标 6 秒内持续掉血，掉的血一半回给你。'),
 m_pyro:    TS('炎爆', 'meteor', '#f0603c', { cast: 2, cd: 8, cost: 80, range: 440 }, '读条 2 秒，命中后灼烧 6 秒。主修炎系时，炎弹暴击可使下一发炎爆瞬发。'),
 m_freeze:  TS('冰封', 'ring', '#9fd8ff', { cd: 14, cost: 70, tg: 'self' }, '把周围的怪冻住 4 秒并造成伤害。'),
-m_chain:   TS('连环电', 'quick', '#b58cf0', { cd: 8, cost: 50, range: 440 }, '一道电在最多 4 个怪之间跳。'),
+m_chain:   TS('连环电', 'quick', '#b58cf0', { cd: 8, cost: 50, range: 440 }, '一道电在最多 4 个怪之间跳。野外和副本中第一下最重，弹到旁边的不到三成。'),
 });
 CLS.warrior.buff = 'w_shout'; CLS.paladin.buff = 'pl_bless'; CLS.priest.buff = 'p_pray'; CLS.mage.buff = 'm_wit'; CLS.hunter.buff = 'h_horn'; CLS.rogue.buff = 'r_oil';
 const PB_DUR = 600, MELEE_R = 52;
@@ -981,7 +981,7 @@ paladin: [
 { id: 'l23', n: '快手', max: 1, row: 1, sk: 'pl_light', cast: -.5, d: '圣疗的读条缩短 0.5 秒' }, { id: 'l24', n: '普照', max: 1, row: 2, learn: 'pl_dawn', rep: 'pl_taunt', d: '学会「普照」：立刻给全队加一口血' }] },
 { n: '惩戒', role: 'dps', d: '输出 · 裁决和剑光叠印，风暴群攻，审判引爆', t: [
 { id: 'l31', n: '重裁', max: 3, sk: 'pl_strike', dmg: .08, d: '裁决伤害 +8%' }, { id: 'l32', n: '锐气', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-{ id: 'l33', n: '圣印', max: 1, row: 1, flag: 'seal', sk: 'pl_strike', d: '裁决给目标叠「圣印」（最多 3 层，15 秒）' }, { id: 'l34', n: '审判', max: 1, row: 2, learn: 'pl_judge', rep: 'pl_taunt', d: '学会「审判」：远远一击引爆圣印，每层再加伤害，并让目标 8 秒内多挨 8%' }] },
+{ id: 'l33', n: '圣印', max: 1, row: 1, flag: 'seal', sk: 'pl_strike', d: '裁决给目标叠「圣印」（最多 3 层，15 秒）。每名圣骑士各叠各的，只能引爆自己的' }, { id: 'l34', n: '审判', max: 1, row: 2, learn: 'pl_judge', rep: 'pl_taunt', d: '学会「审判」：远远一击引爆自己的圣印，每层再加伤害，并让目标 8 秒内多挨 8%' }] },
 ],
 hunter: [
 { n: '精准', d: '速射蓄势，瞄射重击', t: [
@@ -989,7 +989,7 @@ hunter: [
 { id: 'h13', n: '蓄势', max: 1, row: 1, flag: 'steady', sk: 'h_quick', d: '速射出手后，下一发瞄射读条减半' }, { id: 'h14', n: '穿云箭', max: 1, row: 2, learn: 'h_pierce', rep: 'h_trap', d: '学会「穿云箭」：读条 1.5 秒，一箭穿透一条线上所有的怪' }] },
 { n: '驭兽', d: '带一只契兽一起打', t: [
 { id: 'h21', n: '驯养', max: 3, stat: 'pet', v: .12, ic: 'slash', d: '契兽伤害 +12%（这一系点了任意一点就有契兽跟着你）' }, { id: 'h22', n: '协同', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-{ id: 'h23', n: '同猎', max: 1, row: 1, flag: 'pack', ic: 'aim', d: '你和契兽打同一个目标时，你的伤害 +6%' }, { id: 'h24', n: '扑咬', max: 1, row: 2, learn: 'h_bite', rep: 'h_trap', d: '学会「扑咬」：让契兽狠咬一口，目标流血 8 秒' }] },
+{ id: 'h23', n: '同猎', max: 1, row: 1, flag: 'pack', ic: 'aim', d: '你和契兽打同一个目标时，你的伤害 +6%' }, { id: 'h24', n: '扑咬', max: 1, row: 2, learn: 'h_bite', rep: 'h_trap', d: '学会「扑咬」：让契兽狠咬一口，目标流血 8 秒。野外和副本中，目标周围 160 码内的交战敌人各受八成伤害' }] },
 { n: '游猎', d: '毒箭和陷阱，边走边打', t: [
 { id: 'h31', n: '利箭', max: 3, sk: 'h_quick', dmg: .08, d: '速射伤害 +8%' }, { id: 'h32', n: '轻身', max: 2, sk: 'h_roll', cd: -1.5, d: '翻滚的冷却缩短 1.5 秒' },
 { id: 'h33', n: '毒箭', max: 1, row: 1, flag: 'venomshot', ic: 'poison', d: '速射命中后让目标中毒 6 秒，连射的追加箭只造成直接伤害' }, { id: 'h34', n: '爆裂陷阱', max: 1, row: 2, learn: 'h_bomb', rep: 'h_trap', d: '学会「爆裂陷阱」：往目标脚下扔一个陷阱，1 秒后炸开一片' }] },
@@ -1022,10 +1022,10 @@ mage: [
 { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，命中后灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆（每 8 秒最多一次），8 秒内下一发炎爆瞬发，只耗四成法力，直接伤害提高 25%' }] },
 { n: '冰', d: '冻住再打碎', t: [
 { id: 'm21', n: '寒锋', max: 3, sk: 'm_ice', dmg: .15, d: '冰刺伤害 +15%' }, { id: 'm22', n: '霜纹', max: 2, sk: 'm_ring', cd: -2, flag: 't_frostrune', d: '霜环的冷却缩短 2 秒，寒弹伤害 +4%' },
-{ id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气；对带寒气、被减速或定住的目标，暴击率 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
+{ id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气。对带寒气、被减速或定住的目标，冰刺和寒弹暴击率 +40%，其他法术 +15%；主修冰系或对战中全部 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
 { n: '雷', d: '连着出手叠充能', t: [
 { id: 'm31', n: '导能', max: 3, sk: 'm_bolt', cast: -.1, d: '炎弹的读条缩短 0.1 秒' }, { id: 'm32', n: '聚气', max: 2, flag: 't_conduct', ic: 'chain', on: 'm_chain', d: '带有充能时，连环电伤害 +8%' },
-{ id: 'm33', n: '充能', max: 1, row: 1, flag: 'charge', ic: 'quick', d: '每放一个技能叠一层「充能」（最多 4 层，4 秒不出手就散），每层伤害 +5%' }, { id: 'm34', n: '连环电', max: 1, row: 2, learn: 'm_chain', rep: 'm_ice', d: '学会「连环电」：一道电在最多 4 个怪之间跳' }] },
+{ id: 'm33', n: '充能', max: 1, row: 1, flag: 'charge', ic: 'quick', d: '每放一个技能叠一层「充能」（最多 4 层，4 秒不出手就散），每层伤害 +5%' }, { id: 'm34', n: '连环电', max: 1, row: 2, learn: 'm_chain', rep: 'm_ice', d: '学会「连环电」：一道电在最多 4 个怪之间跳，第一下最重' }] },
 ],
 };
 const TAL_NEED = [0, 3, 5, 10, 15, 20];
@@ -1052,7 +1052,7 @@ warrior: [
 { id: 'w36', n: '怒涛', max: 3, row: 2, sk: 'w_rage', cd: -5, d: '狂暴的冷却缩短 5 秒' },
 { id: 'w37', n: '血刃', max: 1, row: 3, flag: 't_bblade', learn: 'w_bloodblade', rep: 'w_wall', on: 'w_bloodblade', d: '学会「血刃」：耗 20 怒气重砍一刀，血怒每层多打一成、暴击多 5%——血怒越高越狠（冷却 6 秒）' },
 { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
-{ id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下六成伤害、不再晕怪，能边走边震），每下给血怒叠一层' },
+{ id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下都是满伤害、不再晕怪，能边走边震），每下给血怒叠一层。竞技场与战场每下六成' },
 { id: 'w3a', n: '猝死', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '每点提高 3% 暴击伤害。第 1 点起直接攻击有 8% 几率使裂锋变为免费斩杀。8 秒内手动施放一次，无视血量，按 50 怒气结算。每 10 秒最多触发一次。' },
 { id: 'w3b', n: '怒海', max: 1, row: 5, flag: 't_ragesea', ic: 'rage', col: '#ff5030', d: '狂暴期间每暴击一次，狂暴多 0.5 秒（最多多 2.5 秒）；狂暴结束时炸开一圈怒浪，这次狂暴里暴击越多越疼' }],
 ],
@@ -1076,11 +1076,11 @@ paladin: [
 [
 { id: 'l35', n: '连印', max: 3, row: 1, flag: 't_sealx', ic: 'judge', col: '#f0c060', d: '裁决有 20% 几率一下叠两层圣印' },
 { id: 'l36', n: '速判', max: 3, row: 2, sk: 'pl_judge', cd: -1, dmg: .05, d: '审判的冷却缩短 1 秒、伤害 +5%' },
-{ id: 'l37', n: '印爆', max: 1, row: 3, flag: 't_sealburst', ic: 'judge', col: '#ffd766', on: 'pl_judge', d: '审判引爆 3 层圣印时，圣光溅到目标身边的怪（各挨一半），并给它们各叠一层圣印' },
+{ id: 'l37', n: '印爆', max: 1, row: 3, flag: 't_sealburst', ic: 'judge', col: '#ffd766', on: 'pl_judge', d: '审判引爆 3 层圣印时，圣光溅到目标身边的怪（各挨不到四成），并给它们各叠一层圣印' },
 { id: 'l38', n: '护印', max: 3, row: 3, flag: 't_sealward', ic: 'ward', col: '#fff0b0', on: 'pl_judge', d: '审判打中时给自己套一层盾，能挡 200 伤害，持续 8 秒' },
 { id: 'l39', n: '随焰', max: 1, row: 4, flag: 't_followground', ic: 'ground', col: '#ffb060', on: 'pl_ground', d: '灼地改成跟着你走：你走到哪烧到哪' },
 { id: 'l3a', n: '神裁', max: 3, row: 4, flag: 't_judgecrit', ic: 'st_crit', d: '被你审判过的目标（多挨 8% 的那 8 秒），你打它暴击 +12%' },
-{ id: 'l3b', n: '陨光', max: 1, row: 5, flag: 't_cap', learn: 'pl_ray', rep: 'pl_ward', d: '学会「陨光」：天上落下一道光柱砸目标（身边的怪挨一半），目标身上每层圣印再疼一截、圣印不用掉；之后 8 秒裁决伤害 +40%、每下叠两层' }],
+{ id: 'l3b', n: '陨光', max: 1, row: 5, flag: 't_cap', learn: 'pl_ray', rep: 'pl_ward', d: '学会「陨光」：天上落下一道光柱砸目标（身边的怪各挨不到四成），你叠的圣印每层再疼一截、不用掉；之后 8 秒裁决伤害 +40%、每下叠两层' }],
 ],
 hunter: [
 [
@@ -1098,7 +1098,7 @@ hunter: [
 { id: 'h28', n: '护主', max: 3, row: 3, flag: 't_guardian', ic: 'paw', col: '#c0d0e0', d: '契兽替你挡着：受到的伤害 −5%' },
 { id: 'h29', n: '扑断', max: 1, row: 4, flag: 't_petintr', ic: 'conc', col: '#e0b860', on: 'h_conc', d: '震箭改成契兽扑上去打断：伤害翻倍；断成了契兽狂咬 4 秒（咬得快一倍）' },
 { id: 'h2a', n: '同心', max: 3, row: 4, flag: 't_bond', ic: 'paw', col: '#f0d070', d: '契兽每咬一口，你叠一层「同心」（最多 5 层，6 秒），每层伤害 +1%' },
-{ id: 'h2b', n: '兽王', max: 1, row: 5, flag: 't_beastking', ic: 'bite', col: '#ffb040', on: 'h_bite', d: '契兽长大一圈成了「兽王」：伤害 +20%，每咬一口溅到目标身边的怪（各一半），扑咬让身边的怪都流血' }],
+{ id: 'h2b', n: '兽王', max: 1, row: 5, flag: 't_beastking', ic: 'bite', col: '#ffb040', on: 'h_bite', d: '契兽长大一圈成了「兽王」：伤害 +20%，每咬一口，目标身边的怪都挨同样一口（对战中减半），扑咬让身边的怪都流血' }],
 [
 { id: 'h35', n: '蚀骨', max: 3, row: 1, flag: 't_venomdmg', ic: 'poison', col: '#90d060', d: '中了你的毒的目标，挨你的伤害 +4%' },
 { id: 'h36', n: '连环陷', max: 3, row: 2, sk: 'h_bomb', cd: -2, d: '爆裂陷阱的冷却缩短 2 秒' },
@@ -1164,7 +1164,7 @@ mage: [
 [
 { id: 'm15', n: '薪火', max: 3, row: 1, flag: 't_kindling', ic: 'flame', col: '#f0a050', on: 'm_bolt', d: '炎弹没暴击，下一发炎弹暴击 +1%——一直叠到暴击为止' },
 { id: 'm16', n: '烈焰', max: 3, row: 2, sk: 'm_pyro', dmg: .06, d: '炎爆伤害 +6%' },
-{ id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后追加两成伤害。野外和副本中，另对目标周围 130 码内最多 6 个交战敌人各造成 23% 基础伤害，分击不触发点燃' },
+{ id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后追加两成伤害。野外和副本中，另对目标周围 130 码内最多 6 个交战敌人各造成 75% 基础伤害，分击不触发点燃' },
 { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，瞬步的地方留下一圈火，烧 4 秒' },
 { id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'firering', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，点出连珠后也能触发焰心' },
 { id: 'm1a', n: '焚炽', max: 3, row: 4, flag: 't_scorchlow', ic: 'st_crit', d: '目标血量低于三成时，你的暴击 +7%' },
@@ -1180,9 +1180,9 @@ mage: [
 [
 { id: 'm35', n: '蓄电', max: 3, row: 1, flag: 't_chargemax', ic: 'quick', col: '#b58cf0', d: '充能最多叠的层数 +1（4 层 → 7 层）' },
 { id: 'm36', n: '多跳', max: 3, row: 2, sk: 'm_chain', cd: -1, d: '连环电的冷却缩短 1 秒' },
-{ id: 'm37', n: '放电', max: 1, row: 3, flag: 't_discharge', ic: 'chain', col: '#d0b0ff', d: '充能叠满以后再出手，放出一道雷：打目标和它身边的怪，充能有几层就有几份；放完充能清零' },
+{ id: 'm37', n: '放电', max: 1, row: 3, flag: 't_discharge', ic: 'chain', col: '#d0b0ff', d: '充能叠满以后再出手，放出一道雷：打目标和它身边的怪，充能有几层就有几份（野外和副本中，身边的各挨六成）；放完充能清零' },
 { id: 'm38', n: '雷遁', max: 3, row: 3, flag: 't_blinkguard', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，并使瞬步后 3 秒内受到的伤害 −8%' },
-{ id: 'm39', n: '雷锁', max: 1, row: 4, flag: 't_thunderlock', ic: 'counter', col: '#b58cf0', on: 'm_counter', d: '断咒改成雷锁：打断的同时劈一道雷，小怪定住 3 秒（首领减速），充能直接叠满' },
+{ id: 'm39', n: '雷锁', max: 1, row: 4, flag: 't_thunderlock', ic: 'counter', col: '#b58cf0', on: 'm_counter', d: '断咒改成雷锁：打断的同时劈一道雷，小怪定住 3 秒（首领减速）。真断掉读条，充能才直接叠满；对战中放出就叠满' },
 { id: 'm3a', n: '雷心', max: 3, row: 4, flag: 't_stormheart', ic: 'st_regen', d: '每点使每层充能再 +1% 伤害，充能延长至 8 秒' },
 { id: 'm3b', n: '九霄', max: 1, row: 5, flag: 't_cap', learn: 'm_storm', rep: 'm_meteor', d: '学会「九霄」：10 秒内你每放一个技能，天上落一道雷劈你的目标（充能越多越疼），充能不会散' }],
 ],
@@ -1194,9 +1194,9 @@ w_army:     TS('破军', 'quake', '#f0a060', { cd: 40, cost: 0, range: 420, t2: 
 w_tear:     TS('撕裂', 'wartear', '#ed6151', { cd: 0, cost: 15, range: 'melee', t2: 1 }, '破阵专属。撕开伤口，流血 15 秒，每 3 秒造成一次伤害。可与重伤并存。学会破甲后，命中叠 1 层破甲。'),
 w_execute:  TS('斩杀', 'warexec', '#ff4539', { cd: 0, cost: 20, range: 'melee', t2: 1 }, '主修破阵或狂澜时，目标生命低于 30%，裂锋原位变为斩杀。消耗 20 至 50 怒气，怒气越多伤害越高。学会破甲后，命中叠 1 层破甲。触发猝死后可无视血量，手动免费打出一次 50 怒气的斩杀。'),
 pl_corona:  TS('日冕', 'dawn', '#fff4c8', { cd: 50, gcd: 0, tg: 'self', t2: 1 }, '10 秒内圣疗不用读条、不耗法力，每一下还溅给身边的队友各两成。'),
-pl_ray:     TS('陨光', 'judge', '#ffe890', { cd: 20, cost: 60, range: 400, t2: 1 }, '天上落下一道光柱砸目标，身边的怪挨一半；目标身上每层圣印再疼一截，圣印不用掉。之后 8 秒裁决伤害 +40%、每下叠两层圣印。'),
+pl_ray:     TS('陨光', 'judge', '#ffe890', { cd: 20, cost: 60, range: 400, t2: 1 }, '天上落下一道光柱砸目标，身边的怪各挨不到四成；你叠的圣印每层再疼一截，不用掉。之后 8 秒裁决伤害 +40%、每下叠两层圣印。'),
 pl_blade:   TS('圣光之刃', 'sunblade', '#ffcf68', { cd: 6, cost: 12, range: 400, t2: 1 }, '惩戒专属。剑光贯穿前方直线，给主目标叠 1 层圣印。目标生命低于 30% 时变为天罚之锤，对主目标增伤 80%。锤击暴击有 35% 几率立即刷新此招，每 6 秒最多刷新一次。'),
-pl_storm:   TS('神圣风暴', 'sunstorm', '#fff2a1', { cd: 10, tg: 'self', t2: 1 }, '惩戒专属。挥锤横扫身边 135 码内已交战的敌人。对带圣印的敌人额外造成 40% 伤害，不消耗圣印。'),
+pl_storm:   TS('神圣风暴', 'sunstorm', '#fff2a1', { cd: 10, tg: 'self', t2: 1 }, '惩戒专属。挥锤横扫身边 135 码内已交战的敌人，主目标以外的怪受七成半。对带着你的圣印的敌人额外造成 40% 伤害，不消耗圣印。'),
 h_locust:   TS('飞蝗', 'rain', '#b0e060', { cd: 30, cost: 40, gcd: 1, range: 480, t2: 1 }, '4 秒内朝目标那一片不停放箭（能边走边放）：目标身边 200 码的怪每半秒挨一箭，都中毒。'),
 r_phantom:  TS('无影', 'shadow', '#e0d0ff', { cd: 40, cost: 30, range: 300, t2: 1 }, '连闪三下，在身边三只怪（不够就同一只）背后各刺一刀、必定暴击，最后回到目标背后，连击点攒满。'),
 p_soulburn: TS('焚魄', 'drain', '#d090ff', { cd: 20, cost: 60, range: 440, t2: 1 }, '把目标身上你的灼痕、灼魂剩下的伤害一下全烧出来（两倍半），再给它身边的怪都挂上灼痕。'),
@@ -2393,7 +2393,7 @@ nt_dragon:['曜黑与熔金','断桥、龙鳞与初升的太阳']
 });
 }
 const TICK = 1 / 30;
-const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
+const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, seal: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
 function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
 function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
 if (b.t>0 && o?.hps<b.hps) return b;
@@ -2455,7 +2455,7 @@ function heroMul(G, src, tg, o) {
 let k = src.dmgP || 1;
 if(src.cls==='warrior')k*=khWarBossMul(G,src,tg,o);
 if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
-if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
+if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
 if(src===G.player&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
 k*=1-.30*clamp((src.lv-15)/25,0,1);
 const sd = hasBuff(tg, 'sunder', src.id); if (sd) k *= 1 + .05 * sd.n;
@@ -2467,13 +2467,14 @@ if (src.t2) k *= tal2Mul(G, src, tg, o);
 if (src.flags?.khSu2||src.khSu) k *= khSuMul(G,src,tg,o);
 return khBurstKey(G,src) ? k*khBurstMul(G,src,tg,o) : k;
 }
+let KH_SHATTER=.15;
 const khShadowCrit = f => (f.shcrit ? .6 : 0) + .05 * (f.t_shadowcrit || 0);
 function critChance(G, src, tg, o) {
 const bk=khBurstKey(G,src);
 if ((bk==='m_winter' && o.khFrom==='m_ice') || o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src))) return 2; const f = src.flags || {};
 const c2 = src.t2 ? tal2Crit(G, src, tg, o) : 0; if (c2 >= 2) return 2;
 const cor=khOrHas(src)?khOrFold(G,src,'crit',0,tg,o,khOrSkill(G,src,o)):0;
-return cor + c2 + src.crit + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
+return cor + c2 + src.crit + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? (f.khBranch===2||o.khFrom==='m_ice'||o.khFrom==='m_shatter'||o.khFrom==='m_frostbolt'||khPvpG(G)?.4:KH_SHATTER) : 0);
 }
 function khShadowOverflow(G,u) {
 if (u.cls!=='rogue' || !hasBuff(u,'shcrit')) return 0;
@@ -2579,7 +2580,7 @@ if (o.melee && src?.alive && hasBuff(tg, 'reflect')) o.khReflected=1;
 if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
 if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);
 if (G.dmgT && tg.team === 0 && !o.ksAff) amt *= dgTalHit(G, tg);
-if (G.night && o.av && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
+if (G.night && (o.av || o.khTerror) && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
 if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
 if (G.ks && tg.team === 0) amt *= ksHitK(G, src, tg, o);
 if (khOrHas(src) && tg.team !== src.team) amt = khOrAmount(G, src, tg, amt, o);
@@ -2627,7 +2628,7 @@ if(tg.team===0)khV2Receive(G,'wounded',src,tg,d,o);
 if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
 G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
 }
-if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1)); if (!tg.combat) engage(G, tg, src) }
+if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1) * (G.raid&&src.kind==='bot'&&src.cls==='paladin'&&isTank(G,src)?1.8:1)); if (!tg.combat) engage(G, tg, src) }
 if(tg.team===0&&G.player?.flags?.khForm&&src?.team!==0)khLegendField(G,tg,d,abs-pathAbs);
 if(src===G.player&&src?.flags?.khForm)khLegendHit(G,src,tg,d+abs,crit,o);
 if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
@@ -2841,11 +2842,13 @@ let s=u.khFocus;
 if(!s||s.tid!==t.id||s.branch!==branch||g.t-s.last>3)s=u.khFocus={tid:t.id,branch,n:0};
 s.last=g.t;
 if(++s.n<4)return 1;
-if(id==='r_cut'&&!(u.cp>=5)||id==='pl_strike'&&hasBuff(t,'seal')?.n!==3||id==='w_slash'&&u.res<80)return 1;
+if(id==='r_cut'&&!(u.cp>=5)||id==='pl_strike'&&hasBuff(t,'seal',u.id)?.n!==3||id==='w_slash'&&u.res<80)return 1;
 const add=id==='h_aim'&&u.pet?.tid!==t.id ? .22 : bonus;
 return 1+add*clamp((u.lv-15)/25,0,1)
 }
+const KH_THRIFT={priest3:.75,paladin3:.75,mage2:.75,mage3:.75};
 function khFireCost(u,id,base){
+const khT=KH_THRIFT[u.cls+(u.flags?.khBranch||0)];if(khT)return Math.round((id==='p_prayer'&&u.flags.t_hexflame?base*4/7:base)*khT);
 if(u.cls!=='mage'||u.flags?.khBranch!==1)return base;
 if(id==='m_pyro'||(id==='m_bolt'&&!u.flags.t_frostbolt))return Math.round(base*.9);
 return base;
@@ -2868,7 +2871,7 @@ return u.cls==='paladin' && u.flags.khBranch===2 ? 1-.10*clamp(((u.lv||1)-15)/25
 }
 function khSkillCost0(G,u,id,a) {
 let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
-if(u===G.player && u.cls==='mage' && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
+if(u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
 base=khFireCost(u,id,base);
 const k=id==='pl_light'&&u===G.player&&(G.kind==='field'||G.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(G.mode) ? khLightCostK(u) : 1;
 const cost=k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
@@ -2925,7 +2928,7 @@ if(basic||!khWarDps(u)||(id==='w_tear'&&u.flags.khBranch!==2))return fail('unkno
 const aim=G.byId[u.target];
 if(!khWarTarget(u,aim)||(execute&&!khWarExecute(G,u,aim)))return fail('notarget');
 }
-if (u.kind==='bot' && G.r3 && ydMeleeHold(G,u,id)) return 'moving';
+if (u.kind==='bot' && G.r3 && (ydMeleeHold(G,u,id) || leapHot(G,u,id))) return 'moving';
 if (u.kind==='bot' && G.ks?.lv>=15 && G.boss?.mob==='tusk' && ksTuskLeap(G,u,id)) return 'moving';
 if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
 if(sk.burst)return khManualCastResult(u,khBurstOpen(G,u,id,fail));
@@ -3039,10 +3042,10 @@ case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx
 case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, khWarDirect:1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
 case 'w_wall': addBuff(u, 'wall', 6); break;
 case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20 * (u.rageK || 1)); engage(G, tg, u); break;
-case 'pl_strike': dealDmg(G, u, tg, 190 * m * focus, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
+case 'pl_strike': dealDmg(G, u, tg, 190 * m * focus, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal', u.id); addBuff(tg, 'seal', 15, { by:u.id, n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
 case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); break;
 case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
-case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
+case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: (khPvpG(G)?55:72) * m, thr: 3, by: u.id }); break;
 case 'pl_ward': tg.khWardSource=null; tg.t2ward=0; tg.shU=u.id; tg.shK=id; tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
 case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * focus * u.pow, khDot:u.flags.sear?'sear':null, khDps:70*m*u.pow }); break;
 case 'p_mend': {
@@ -3082,9 +3085,9 @@ case 'w_cleave': { khFrontCleave(G, u, tg, m, empowered); u.act = 'atk' } break;
 case 'w_rage': addBuff(u, 'berserk', 10); break;
 case 'pl_shield': addBuff(u, 'immune', 3); break;
 case 'pl_dawn': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 420 * m); break;
-case 'pl_judge': { const b = hasBuff(tg, 'seal'), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
+case 'pl_judge': { const b = hasBuff(tg, 'seal', u.id), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
 case 'h_pierce': { const a = datan2(tg.y - u.y, tg.x - u.x), cs = dcos(a), sn = dsin(a); for (const e of G.units) if (e.team === 1 && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if ((empowered && e===tg) || (al > 0 && al < 540 && pe < 26 + e.r)) dealDmg(G, u, e, 450 * m, { phys: 1, crit: empowered?.data?.lethal }) } ev(G, { k: 'pierce', u: u.id, a }); u.act = 'shoot' } break;
-case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
+case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; let khBit=dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if(khBit<0)khBit=-khBit-1; if(u===G.player&&khBit>0&&!khPvpG(G))for(const e of t2foes(G,u,tg.x,tg.y,160))if(e!==tg&&e.combat)dealDmg(G,u,e,khBit*.8,{raw:1,khEcho:1,khExtra:1,khOr:1,nocrit:1}); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
 case 'h_bomb': if(empowered?.data?.trap){khArcTrap(G,u,tg,m,empowered);break} G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: 1, s: u.id, tid: tg.id, dmg: 520 * m * u.pow }); engage(G, tg, u); u.act = 'shoot'; break;
 case 'r_stab': dealDmg(G, u, tg, 235 * m, { phys: 1, melee: 1, crit: behind(u, tg) ? 1 : 0 }); khComboAdd(G, u, 2); u.act = 'atk'; break;
 case 'r_cloud': G.fz.push({ id: G.nid++, k: 'cloud', x: tg.x, y: tg.y, r: 110, t: 8, acc: 0, dmg: 78 * m, thr: 1, by: u.id }); engage(G, tg, u); break;
@@ -3744,7 +3747,7 @@ if(f.t_holyspring && hp<.8 && use('pl_ground',low))return true;
 if(!solo && hp<.8 && still && use('pl_light',low))return true;
 if(!solo && (hp<.8 || u.res<u.resMax*.6))return true;
 }else if(solo && still && u.hp<u.hpMax*.45 && use('pl_light',u))return true;
-const full=!f.seal || !has('pl_strike') || hasBuff(tg,'seal')?.n>=3;
+const full=!f.seal || !has('pl_strike') || hasBuff(tg,'seal',u.id)?.n>=3;
 const judge=ready('pl_judge') ? khSkillCost(G,u,'pl_judge') : 0;
 if(full && u.res>=judge+khSkillCost(G,u,'pl_ray') && use('pl_ray'))return true;
 if((full || khReady(G,'pl_judge')) && judge){
@@ -3754,7 +3757,7 @@ if(!full&&u.khSu?.sun>G.t&&khBurstKey(G,u)!=='pl_verdict'&&use('pl_strike'))retu
 const storm=ready('pl_storm')?khStormTargets(G,u).length:0;
 if(storm>=2&&use('pl_storm'))return true;
 if(!full&&use('pl_blade'))return true;
-if(storm&&hasBuff(tg,'seal')?.t>0&&use('pl_storm'))return true;
+if(storm&&hasBuff(tg,'seal',u.id)?.t>0&&use('pl_storm'))return true;
 if(!f.t_holyspring && u.res>=judge+khSkillCost(G,u,'pl_ground') &&
 foes.some(t=>dist(u,t)-t.r<=(f.bigground?137:105)) && use('pl_ground'))return true;
 if(!use('pl_strike')&&!use('pl_blade')&&storm)use('pl_storm');
@@ -3802,6 +3805,18 @@ if (z.kind === 'circle') {
 if (d < 3) { const b = G.byId[z.s], bx = b ? u.x - b.x : 0, by = b ? u.y - b.y : 0, bd = len2(bx, by), c = len2(u.x, u.y); if (b && b.alive && bd < 170 && bd > 1) { dx = bx / bd; dy = by / bd } else if (c > 2) { dx = -u.x / c; dy = -u.y / c } else { dx = 1; dy = 0 } }
 else { dx /= d; dy /= d }
 } else { const side = angDiff(z.a, datan2(dy, dx)) >= 0 ? 1 : -1; dx = -dsin(z.a) * side; dy = dcos(z.a) * side }
+if (G.raid && G.seal && z.kind === 'circle') {
+const F = fightBox(G), need = z.r + u.r + 14;
+if (!inBox(F, z.x + dx * need, z.y + dy * need, u.r + 2)) {
+const a0 = datan2(dy, dx); let best = null, bd = 1e9;
+for (let k = -7; k <= 7; k++) {
+const a = a0 + k * PI / 8, x = z.x + dcos(a) * need, y = z.y + dsin(a) * need;
+if (!inBox(F, x, y, u.r + 2)) continue;
+const l = len2(x - u.x, y - u.y); if (l < bd) { bd = l; best = [x, y] }
+}
+if (best) { dx = (best[0] - u.x) / (bd || 1); dy = (best[1] - u.y) / (bd || 1) }
+}
+}
 u.mx = dx; u.my = dy;
 }
 function wantIntr(G, u) {
@@ -3880,7 +3895,7 @@ case 'priest': case 'paladin': if(khHolyAI(G,u,target,foes,still))return;break;
 const burst=u.kind==='bot' && u.khBurst && (G.ks?ksExperience(G,u):khCrewMastery(G,u))>=7 ? khBurstKey(G,u) : '';
 const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
 {
-const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal');
+const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal', u.id);
 const want = { w_reflect: () => u === G.tank && u.hp < u.hpMax * .7, w_cleave: () => !u.flags.sunder || (sd && sd.n >= 2) || tg.hp < tg.hpMax * .3, w_rage: () => tg.kind === 'boss' || foes.length > 1, pl_shield: () => u.hp < u.hpMax * .3,
 pl_dawn: () => hurt(.7) >= 2, pl_judge: () => !u.flags.seal || (sl && sl.n >= 3), h_pierce: () => still, h_bite: () => true, h_bomb: () => true, r_stab: () => (u.cp || 0) < 4, r_cloud: () => tg.hp > 900 * tg.pow, r_flurry: () => u.res < 45,
 p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow && (!playerPve || roleOf(u)!=='heal' || G.party.length===1 || (u.res>u.resMax*.6 && !hurt(.82))), m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
@@ -4851,10 +4866,11 @@ G.tank = G.tanks.find(u => u.alive) || G.tanks[0]; for (const u of G.party) { u.
 ydStage(G);
 }
 function mech3Reset(G, e) { const R = G.r3; if (!R) return; for (const u of G.party) { if (u.swal > 0) { u.swal = 0; u.stun = 0 } u.habs = 0 } mech3Stage(G); e.fly = null; ydReset(G, e) }
-function pickMarks3(G, e, n, key) {
+const khMeleeDps=u=>roleOf(u)==='dps'&&!!CLS[u.cls].auto?.melee;
+function pickMarks3(G, e, n, key, soft) {
 const P = G.player, pool = G.party.filter(p => p.alive && !isTank(G, p) && !(p.swal > 0)); n = Math.min(n, pool.length); e[key] = (e[key] || 0) + 1;
 for (let i = 0; i < n; i++) { const j = i + Math.floor(G.rnd() * (pool.length - i)), t = pool[i]; pool[i] = pool[j]; pool[j] = t }
-if (e[key] % 2 === 1 && P.alive && !isTank(G, P) && pool.indexOf(P) >= n) pool[0] = P;
+if (!soft && e[key] % 2 === 1 && P.alive && !isTank(G, P) && pool.indexOf(P) >= n) pool[0] = P;
 pool.length = n; return pool;
 }
 function habsEat(G, src, tg, amt, raw) {
@@ -4969,6 +4985,14 @@ const d = len2(dx, dy), sin = Math.min(1, radius/d) * (Math.sign(side) || dir);
 const cos = Math.sqrt(1 - sin*sin);
 u.mx = (dx*cos - dy*sin)/d;
 u.my = (dy*cos + dx*sin)/d;
+}
+function leapHot(G, u, id) {
+if (id !== 'r_step' && id !== 'r_phantom' && id !== 'w_charge' && id !== 'w_army' || !G.zones.length) return false;
+const t = G.byId[u.target];
+if (!t) return false;
+const d = t.r + u.r + 6, a = id === 'w_charge' ? datan2(u.y - t.y, u.x - t.x) : t.face + PI;
+const x = t.x + dcos(a) * d, y = t.y + dsin(a) * d;
+return G.zones.some(z => z.team === 0 && z.kind !== 'soak' && inZone(z, x, y, 10));
 }
 function ydMeleeHold(G, u, id) {
 const r = G.r3;
@@ -5119,6 +5143,9 @@ if (tank && u !== G.tank) {
 for (const f of G.units) if (f.team === 1 && f.alive && f.combat && f !== B && !f.fly) { const t = G.byId[f.target]; if (t && t.alive && !isTank(G, t) && !hasBuff(f, 'taunt') && G.t - f.combatT > .8) { const k = u.target; u.target = f.id; if (castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt') !== 'ok') u.target = k; return 0 } }
 if (B && B.alive && B.combat && !B.fly && !G.units.some(f => f.team === 1 && f.alive && f !== B && f.target === u.id)) {
 const cx = -dsin(B.face), cy = dcos(B.face), sd = (u.x - B.x) * cx + (u.y - B.y) * cy >= 0 ? 1 : -1, g = { x: B.x + cx * sd * (B.r + u.r + 14), y: B.y + cy * sd * (B.r + u.r + 14), r: u.r }; clampB(G, g); u.target = B.id;
+const hot = (x, y) => G.zones.some(z => z.team === 0 && z.kind !== 'soak' && inZone(z, x, y, 16));
+if (hot(u.x, u.y)) return 0;
+if (hot(g.x, g.y)) return dutyStand(G, u);
 if (len2(g.x - u.x, g.y - u.y) > 22) { moveTo(u, g.x, g.y, 8); return 1 } return dutyStand(G, u);
 }
 }
@@ -5133,19 +5160,21 @@ const ROGUE_KILL_HEAL = .12;
 function fieldKill(G, u, src) {
 if (src && src.team === 0 && src.alive && src.cls === 'rogue' && !u.sumBy) healU(G, null, src, src.hpMax * ROGUE_KILL_HEAL, 1);
 }
+const T2K_PVP={army:200,locust:200,phantom:235,hex:240,abyss:150,quake:.6};
+const khPvpG=G=>G.kind==='arena'||G.kind==='bg'||/^(arena|bg|pvp)$/i.test(G.mode),t2v=(G,k)=>khPvpG(G)?T2K_PVP[k]:T2K[k];
 const T2K = {
 shatter: 55,
-army: 200,
+army: 1200,
 sea: [80, 12],
-quake: .6,
+quake: 1,
 ray: [640, 190],
 sealburst: .5,
-locust: 200,
-phantom: 235,
+locust: 360,
+phantom: 700,
 soulburn: 2.5,
-hex: 240,
+hex: 700,
 phoenix: .25,
-abyss: 150,
+abyss: 300,
 storm: [130, 30],
 discharge: 90,
 firering: 1,
@@ -5158,7 +5187,7 @@ envenom: 1.9, envenomPvP: 1.2,
 wave: .1,
 kindle: .01,
 chase: .2,
-chaseSpread: .23,
+chaseSpread: .75,
 frostbolt: 1.25,
 twinsear: .25,
 searproc: .05,
@@ -5319,9 +5348,9 @@ if(hammer&&dealt<0&&!(u.khHammerUntil>g.t)&&g.rnd()<.35){
 u.khHammerUntil=g.t+6;u.cds.pl_blade=0;refresh=true;
 }
 if(dealt&&khBladeTarget(u,t)){
-const b=hasBuff(t,'seal'),prev=b?.t>0?b.n:0;
+const b=hasBuff(t,'seal',u.id),prev=b?.t>0?b.n:0;
 const n=Math.min(3,prev+(khBurstKey(g,u)==='pl_verdict'?2:1));
-addBuff(t,'seal',15,{n});
+addBuff(t,'seal',15,{by:u.id,n});
 if(prev<3&&n===3)khHolyJudge(g,u);
 }
 for(const e of g.units){
@@ -5372,7 +5401,7 @@ ev(G, { k: 't2', e: 'sweep', u: u.id, a, r: u.r + MELEE_R + 50 }); u.act = 'atk'
 }
 case 'w_army': {
 const ox = u.x, oy = u.y, a = datan2(u.y - tg.y, u.x - tg.x), d = tg.r + u.r + 8; u.x = tg.x + dcos(a) * d; u.y = tg.y + dsin(a) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = a + PI;
-for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, T2K.army * m, { phys: 1, khWarDirect:1, thr: 2 }); if (e.alive && f.sunder) khFrontSunder(G, u, e, 0, t2cap(u)) }
+for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, t2v(G,'army') * m, { phys: 1, khWarDirect:1, thr: 2 }); if (e.alive && f.sunder) khFrontSunder(G, u, e, 0, t2cap(u)) }
 addBuff(u, 't_army', 6); gainRes(u, 20); ev(G, { k: 'blink', u: u.id, ox, oy, roll: 1 }); ev(G, { k: 't2', e: 'army', u: u.id, x: u.x, y: u.y }); u.act = 'atk'; return true;
 }
 case 'w_execute':case 'w_tear': khWarStrike(G,u,id,tg,m);return true;
@@ -5409,7 +5438,7 @@ u.t2z.push({ k:'spring', x:at.x, y:at.y, r, t:8, dur:8, acc:0, v:T2K.spring*m })
 ev(G, { k:'t2', e:'spring', u:u.id, x:at.x, y:at.y });
 return true;
 }
-if (f.t_followground) { G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id, follow: u.id }); S.follow = 1; return true }
+if (f.t_followground) { G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r, t: 8, acc: 0, dmg: (khPvpG(G)?55:72) * m, thr: 3, by: u.id, follow: u.id }); S.follow = 1; return true }
 return false;
 }
 case 'pl_dawn': {
@@ -5420,21 +5449,21 @@ if (n) ev(G, { k: 't2', e: 'glowburst', u: u.id, n }); return true;
 }
 case 'pl_judge': {
 if (!f.t_sealburst) return false;
-const b = hasBuff(tg, 'seal'), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8);
-if (n >= 3) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { dealDmg(G, u, e, (200 + 130 * n) * m * T2K.sealburst, {}); if (e.alive && f.seal) { const c = hasBuff(e, 'seal'), prev=c?.n||0; addBuff(e, 'seal', 15, { n: Math.min(3, prev+1) }); if(prev===2)khHolyJudge(G,u) } } ev(G, { k: 't2', e: 'sealburst', u: u.id, x: tg.x, y: tg.y }) }
+const b = hasBuff(tg, 'seal', u.id), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8);
+if (n >= 3) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { dealDmg(G, u, e, (200 + 130 * n) * m * T2K.sealburst, {}); if (e.alive && f.seal) { const c = hasBuff(e, 'seal', u.id), prev=c?.n||0; addBuff(e, 'seal', 15, { by:u.id, n: Math.min(3, prev+1) }); if(prev===2)khHolyJudge(G,u) } } ev(G, { k: 't2', e: 'sealburst', u: u.id, x: tg.x, y: tg.y }) }
 return true;
 }
 case 'pl_corona': addBuff(u, 't_corona', 10); ev(G, { k: 't2', e: 'corona', u: u.id }); return true;
 case 'pl_blade': khRetBlade(G,u,tg,m);return true;
 case 'pl_storm': {
 for(const e of khStormTargets(G,u)){
-const marked=hasBuff(e,'seal')?.t>0;
+const marked=hasBuff(e,'seal',u.id)?.t>0;
 dealDmg(G,u,e,200*m*(marked?1.4:1),{});
 }
 ev(G,{k:'t2',e:'sunstorm',u:u.id,x:u.x,y:u.y});return true;
 }
 case 'pl_ray': {
-const b = hasBuff(tg, 'seal'), n = b ? b.n : 0, v = (T2K.ray[0] + T2K.ray[1] * n) * m; dealDmg(G, u, tg, v, {});
+const b = hasBuff(tg, 'seal', u.id), n = b ? b.n : 0, v = (T2K.ray[0] + T2K.ray[1] * n) * m; dealDmg(G, u, tg, v, {});
 for (const e of t2foes(G, u, tg.x, tg.y, 110)) if (e !== tg) dealDmg(G, u, e, v * .5, {});
 addBuff(u, 't_ray', 8); ev(G, { k: 't2', e: 'ray', u: u.id, x: tg.x, y: tg.y }); return true;
 }
@@ -5492,7 +5521,7 @@ G.fz.push({ id: G.nid++, k: 'cloud', x: u.x, y: u.y, r: 150, t: 8, acc: 0, dmg: 
 }
 case 'r_phantom': {
 const list = [tg].concat(t2foes(G, u, u.x, u.y, 300).filter(e => e !== tg).sort((a, b) => dist(u, a) - dist(u, b))).slice(0, 3); while (list.length < 3) list.push(tg);
-for (const e of list) if (e.alive) { t2behind(G, u, e); dealDmg(G, u, e, T2K.phantom * m, { phys: 1, melee: 1, crit: 1 }) }
+for (const e of list) if (e.alive) { t2behind(G, u, e); dealDmg(G, u, e, t2v(G,'phantom') * m, { phys: 1, melee: 1, crit: 1 }) }
 if (tg.alive) t2behind(G, u, tg); khComboFill(G, u); ev(G, { k: 't2', e: 'phantom', u: u.id }); u.act = 'atk'; return true;
 }
 case 'p_smite': {
@@ -5506,7 +5535,7 @@ if (!t2ok(u, tg)) return true;
 engage(G, tg, u);
 for (const e of t2foes(G, u, tg.x, tg.y, 150)) {
 if (G.big && e.arena && !e.combat) continue;
-if (khStatusHit(G, u, e, T2K.hex * m, {})) addBuff(e, 'sear', 8, { dps: 70 * (1 + skb(u, 'p_smite', 'dmg')) * u.pow, by: u.id, acc: 0 });
+if (khStatusHit(G, u, e, t2v(G,'hex') * m, {})) addBuff(e, 'sear', 8, { dps: 70 * (1 + skb(u, 'p_smite', 'dmg')) * u.pow, by: u.id, acc: 0 });
 }
 ev(G, { k: 't2', e: 'hexflame', u: u.id, x: tg.x, y: tg.y }); return true;
 }
@@ -5568,17 +5597,17 @@ ev(G, { k: 't2', e: 'firering', u: u.id, x: at.x, y: at.y }); return true;
 }
 case 'm_counter': {
 if (!f.t_thunderlock) return false;
-tryIntr(G, u, tg); engage(G, tg, u); dealDmg(G, u, tg, T2K.thunderlock * m, {}); if (tg.alive) { if (tg.kind === 'mob') addBuff(tg, 'root', 3); else addBuff(tg, 'slow', 3) }
-if (f.charge) u.stk = { id: 'charge', n: t2charge(u), t: f.t_stormheart ? 8 : 4 }; ev(G, { k: 't2', e: 'thunder', u: u.id, x: tg.x, y: tg.y }); return true;
+const khCut = !!tg.bc?.intr; tryIntr(G, u, tg); engage(G, tg, u); dealDmg(G, u, tg, T2K.thunderlock * m, {}); if (tg.alive) { if (tg.kind === 'mob') addBuff(tg, 'root', 3); else addBuff(tg, 'slow', 3) }
+if (f.charge && (khCut||khPvpG(G))) u.stk = { id: 'charge', n: t2charge(u), t: f.t_stormheart ? 8 : 4 }; ev(G, { k: 't2', e: 'thunder', u: u.id, x: tg.x, y: tg.y }); return true;
 }
 case 'm_phoenix': S.phx = { t: 12, acc: .5, m, a: u.face }; ev(G, { k: 't2', e: 'phoenix', u: u.id }); return true;
-case 'm_abyss': u.t2z.push({ k: 'abyss', x: tg.x, y: tg.y, r: 160, t: 8, dur: 8, acc: .5, v: T2K.abyss * m }); engage(G, tg, u); ev(G, { k: 't2', e: 'abyss', u: u.id, x: tg.x, y: tg.y }); return true;
+case 'm_abyss': u.t2z.push({ k: 'abyss', x: tg.x, y: tg.y, r: 160, t: 8, dur: 8, acc: .5, v: t2v(G,'abyss') * m }); engage(G, tg, u); ev(G, { k: 't2', e: 'abyss', u: u.id, x: tg.x, y: tg.y }); return true;
 case 'm_storm': addBuff(u, 't_storm', 10); ev(G, { k: 't2', e: 'storm', u: u.id }); return true;
 }
 return false;
 }
 function tal2Quake(G, u) {
-const Q = u.t2s.quake; for (const e of t2foes(G, u, u.x, u.y, 135)) dealDmg(G, u, e, 260 * Q.m * T2K.quake, { phys: 1, khWarDirect:1, thr: Q.threat || 3 });
+const Q = u.t2s.quake; for (const e of t2foes(G, u, u.x, u.y, 135)) dealDmg(G, u, e, 260 * Q.m * t2v(G,'quake'), { phys: 1, khWarDirect:1, thr: Q.threat || 3 });
 if (u.flags.fury) khFrontFury(G, u, t2fury(u)); ev(G, { k: 't2', e: 'quake', u: u.id, x: u.x, y: u.y });
 Q.n--; Q.t = .6; if (Q.n <= 0) u.t2s.quake = null;
 }
@@ -5589,7 +5618,7 @@ case 'w_bash': if (f.t_bastion) addBuff(u, 't_bastion', 6); break;
 case 'w_charge': if (f.t_chargesunder && f.sunder && foe) { khFrontSunder(G, u, foe, 2, t2cap(u)) } break;
 case 'w_rage': if (f.t_ragesea) { S.bz = 1; S.bzExt = 0; S.bzCrit = 0 } break;
 case 'pl_strike':
-if (foe && f.seal && ((f.t_sealx && G.rnd() < .2 * f.t_sealx) || hasBuff(u, 't_ray'))) { const b = hasBuff(foe, 'seal'); if (b) b.n = Math.min(3, b.n + 1) }
+if (foe && f.seal && ((f.t_sealx && G.rnd() < .2 * f.t_sealx) || hasBuff(u, 't_ray'))) { const b = hasBuff(foe, 'seal', u.id); if (b) b.n = Math.min(3, b.n + 1) }
 if (f.t_holyarmor) { const b = hasBuff(u, 't_harm'); addBuff(u, 't_harm', 10, { n: Math.min(5, (b ? b.n : 0) + 1) }) }
 break;
 case 'pl_judge': if (f.t_sealward) { const v = 200 * f.t_sealward * u.pow; if (u.shield < v) { u.khWardSource=null; u.t2ward=0; u.shU=u.id; u.shK='pl_judge'; u.shield = v; u.shieldT = 8; u.wardBy = 0 } } break;
@@ -5632,7 +5661,7 @@ const ck = u.flags.fury ? .3 : 0; u.crit += ck; dealDmg(G, u, tg, WAR_OVF.dmg * 
 function t2petBite(G, u, tg) {
 const f = u.flags; if (!tg) return;
 if (f.t_bond) addStk(u, 'bond', 5, 6);
-if (f.t_beastking) for (const e of t2foes(G, u, tg.x, tg.y, 90)) if (e !== tg && (e.combat || u !== G.player || !khManualPve(G))) dealDmg(G, u, e, 24 * u.pet.k, { khSkill:'pet_splash', phys: 1, nocrit: 1 });
+if (f.t_beastking) for (const e of t2foes(G, u, tg.x, tg.y, 90)) if (e !== tg && (e.combat || u !== G.player || !khManualPve(G))) dealDmg(G, u, e, (khPvpG(G)?24:48) * u.pet.k, { khSkill:'pet_splash', phys: 1, nocrit: 1 });
 }
 function tal2Proj(G, u, tg, p, r) {
 const f = u.flags, S = u.t2s; u.t2p = null;
@@ -5679,7 +5708,7 @@ if (v > 0) { for (const p of al) healU(G, u, p, v / al.length, 1); for (const e 
 if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);
 if (S.loc) {
 if (!hasBuff(u, 't_locust')) S.loc = null;
-else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (!S.loc || !u.alive) break; if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { khSkill:'h_locust', phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
+else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (!S.loc || !u.alive) break; if (khStatusHit(G, u, e, t2v(G,'locust') * S.loc.m, { khSkill:'h_locust', phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
 }
 if (S.phx) {
 const B = S.phx; B.t -= dt; B.a += dt * 2.2; B.acc -= dt;
@@ -5818,7 +5847,7 @@ return !g.auto || !!(u.cls==='mage' && u.flags?.hotstreak && u.flags.khBranch===
 function khProcArena(g) {
 return g.seal?.b || (g.big && g.bossU?.find(b=>b.alive && b.combat && !b.reset)?.id) || 0;
 }
-const KH_DAMAGE={warrior:[1,.58,.817],paladin:[1,1,1.16],hunter:[1.07,.87,1.44],rogue:[.99,1.13,1.1],priest:[1,1,1.33],mage:[.82,.76,1.2]};
+const KH_DAMAGE={warrior:[1,.60,.817],paladin:[1.8,1.5,1.13],hunter:[1.28,.98,1.36],rogue:[1.23,1.23,1.35],priest:[1,1,1.38],mage:[.93,.76,1.32]};
 function khPathPower(u,ti){
 const k=Math.min(1,Math.max(0,((u.lv||1)-15)/25));
 const cls=u.cls;
@@ -6061,7 +6090,7 @@ mage:[
 hunter:[
 ['h_focus','鹰眼贯日','aim','#ffdf8c',15,'瞄射读条缩短 40%，伤害提高 25%。命中时距离超过 240，增伤改为 65%。'],
 ['h_pack','兽群奔袭','slash','#9ce376',15,'刷新扑咬，契兽普攻加快一倍。与契兽攻击同一目标时，伤害提高 40%。'],
-['h_gale','逐风游击','roll','#81eed3',12,'刷新速射，速射冷却最多 1 秒。移动时瞄射改为瞬发，移动中造成的伤害提高 40%。']
+['h_gale','逐风游击','roll','#81eed3',12,'刷新速射，速射冷却最多 1 秒。移动时瞄射改为瞬发。造成的伤害提高 25%，移动中提高 30%。']
 ],
 rogue:[
 ['r_ambush','背影绝杀','exec','#ff987c',12,'刷新影步，背后近战伤害提高 60%，正面近战伤害提高 15%。'],
@@ -6178,7 +6207,7 @@ case 'w_break':return 1+.1*(hasBuff(t,'sunder',u.id)?.n||0);
 case 'p_eclipse':return o.khPeriodic==='sear'||o.khPeriodic==='drain'?1.7:1.2;
 case 'h_focus':return o.khFrom==='h_aim'?dist(u,t)>240?1.65:1.25:1;
 case 'h_pack':return u.pet?.tid===t.id?1.4:1;
-case 'h_gale':return u.moving||u.mx||u.my?1.4:1;
+case 'h_gale':{const w=u.moving||u.mx||u.my;return khPvpG(g)?w?1.4:1:w?1.3:1.25}
 case 'r_ambush':return o.melee?behind(u,t)?1.6:1.15:1;
 case 'r_venom':
 if(o.khPoison)return 2;
@@ -6329,8 +6358,8 @@ function khWarDps(u){
 return u?.cls==='warrior' && (u.flags.khBranch===2 || u.flags.khBranch===3);
 }
 const KH_WAR_PHASE={
-2:{early:6,execute:[15,30,50]},
-3:{early:4,execute:[10,20,35]}
+2:{early:17,execute:[75,105,140]},
+3:{early:14,execute:[85,110,140]}
 };
 function khWarBossPhase(g,u,t){
 if(t?.kind!=='boss'||t.team!==1||u.team!==0||!khWarDps(u)||
@@ -6667,11 +6696,11 @@ after(g,u,p,id){if(id==='pl_corona' && p.rank===4)khHolyGrace(g,u,p)},
 note(g,u,p){if(p.s.dawn)return '光明降临 '+p.s.dawn+'/3'}
 },
 {name:'神圣裁决',id:'pl_judge',color:'#ffc554',skills:['pl_strike','pl_judge'],
-steps:['圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，最终审判追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
+steps:['野外和副本中，所有技能耗蓝降低 25%。你叠的圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，最终审判追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
 before(g,u,p,id,t,a){
-if(id==='pl_strike')p.s.full=hasBuff(t,'seal')?.n>=3;
+if(id==='pl_strike')p.s.full=hasBuff(t,'seal',u.id)?.n>=3;
 if(id==='pl_judge' && a){
-p.s.seals=hasBuff(t,'seal')?.n||0;
+p.s.seals=hasBuff(t,'seal',u.id)?.n||0;
 p.s.execute=p.rank>=3 && t.hp<t.hpMax*.3?t.id:0;
 p.s.extra=0;
 }
@@ -6682,9 +6711,9 @@ p.s.extra=amount*.5; p.s.execute=0;
 }
 },
 after(g,u,p,id,t,a){
-if(id==='pl_strike' && t.alive && !p.s.full && hasBuff(t,'seal')?.n===3)khHolyJudge(g,u);
+if(id==='pl_strike' && t.alive && !p.s.full && hasBuff(t,'seal',u.id)?.n===3)khHolyJudge(g,u);
 if(id!=='pl_judge' || !a || !t.alive || p.rank<2)return;
-if(p.s.seals)addBuff(t,'seal',15,{n:Math.min(p.s.seals,p.rank===4 && hasBuff(u,'t_ray')?2:1)});
+if(p.s.seals)addBuff(t,'seal',15,{by:u.id,n:Math.min(p.s.seals,p.rank===4 && hasBuff(u,'t_ray')?2:1)});
 if(p.s.extra>0)dealDmg(g,u,t,p.s.extra,{khExtra:1,khEcho:1,nocrit:1,raw:1});
 }
 }
@@ -6782,7 +6811,7 @@ if(other)other.t=Math.max(other.t,5);
 note(g,u,p){if(p.s.bell)return '神圣屏障 '+p.s.bell+'/3'}
 },
 {name:'灵魂共鸣',id:'p_drain',color:'#ca96ff',skills:['p_smite','p_drain'],
-steps:['同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','灵魂收割使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],
+steps:['野外和副本中，所有技能耗蓝降低 25%，咒焰只耗 30 点。同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','灵魂收割使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],
 before(g,u,p,id,t){
 if(id==='p_soulburn' && p.rank===4){
 const b=hasBuff(t,'drain',u.id);
@@ -6814,7 +6843,11 @@ const p=u===g.player && khPath(g,u);
 return p && p.cls==='mage' && p.ti===0 && p.rank>=3 && p.s.embers>=4;
 }
 const KH_ICE={bolt:.6,lance:1.6,shatter:2,auto:4.2,cap:2,burst:5};
-function khIceMul(g,u,o){
+const KH_SIDE={paladin3:.75};
+const KH_THUN={bolt:.7,bolta:.8,chain:2.1,side:.6};
+function khIceMul(g,u,o,t){
+if(u.cls==='mage'&&u.flags?.khBranch===3&&(g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode))return o.khFrom==='m_bolt'?g.auto?KH_THUN.bolta:KH_THUN.bolt:'khThunder' in o?o.khThunder?KH_THUN.chain:KH_THUN.side:o.khSkill==='m_discharge'&&t&&t.id!==u.target?KH_THUN.side:1;
+if(t&&!khPvpG(g)&&KH_SIDE[u.cls+(u.flags?.khBranch||0)]&&t.id!==u.target)return KH_SIDE[u.cls+u.flags.khBranch];
 if(u.cls!=='mage'||u.flags?.khBranch!==2||!u.flags.t_frostbolt||g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return 1;
 return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?g.auto?KH_ICE.auto:KH_ICE.lance:1;
 }
@@ -6841,7 +6874,7 @@ function khArcOverload(g,u,tg,p){
 if(!p){if(u.sk.includes('m_chain'))u.cds.m_chain=0;return}
 const s=p.s;
 if(!khOffer(g,u,{reset:true,data:{echo:p.rank>=2},
-desc:p.rank>=2?'连环电就绪，沿原路线追加 60% 伤害。':'连环电立即就绪。'}))return;
+desc:p.rank>=2?'连环电立即就绪，还会沿原路线再跳一次。':'连环电立即就绪。'}))return;
 if(p.rank>=3){
 const target=tg&&tg!==u?tg:g.byId[u.target];
 if(s.stormUntil>0 && s.stormUntil>=g.t && target && target.combat && !target.reset){
@@ -6852,7 +6885,7 @@ s.stormUntil=0;khArcBurst(g,u,target,false);
 khRegister('mage',[
 {
 name:'焰心',id:'m_pyro',color:'#ff9957',skills:['m_bolt','m_pyro'],
-steps:['野外和副本中，炎弹与炎爆耗蓝降低 10%。炎弹暴击刷新炎爆（每 8 秒最多一次），下一发瞬发，只耗四成法力，直接伤害提高 25%。','连环爆燃。强化炎爆暴击有 50% 几率再获焰心，每轮最多三发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
+steps:['野外和副本中，炎弹与炎爆耗蓝降低 10%。炎弹暴击刷新炎爆（每 8 秒最多一次），下一发瞬发，只耗四成法力，直接伤害提高 25%。','连环爆燃。强化炎爆暴击能再得一发焰心，约每两次给一发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
 after(g,u,p,id){if(id==='m_phoenix'&&p.rank===4)p.s.bird=true},
 hit(g,u,p,src,tg,amount,crit,o){
 if(src!==u || !o.khFrom)return;
@@ -6863,7 +6896,7 @@ else if(p.rank>=3)s.embers=Math.min(4,(s.embers||0)+1);
 }else if(crit && o.khFrom==='m_pyro' && p.rank>=2){
 const n=o.khBoost?.data?.chain;
 const endless=khV2Fire4(g,u);
-if(n && n<(endless?4:3) && !khReady(g,'m_pyro') && g.rnd()<(endless?.7:.5))khArcFire(g,u,n+1);
+if(n && n<(endless?4:3) && !khReady(g,'m_pyro') && (s.luck=(s.luck??.5)+(endless?.7:.5))>=1-1e-9){s.luck-=1;khArcFire(g,u,n+1)}
 }else if(crit && o.khFrom==='m_phoenix' && s.bird){
 s.bird=false;khArcFire(g,u,1);
 }
@@ -6872,7 +6905,7 @@ note(g,u,p){if(p.rank>=3&&p.s.embers)return p.s.embers>=4?'炎弹必暴':'薪火
 },
 {
 name:'寒冰指',id:'m_ice',color:'#8cdcff',skills:['m_ice'],
-steps:['冰刺或寒弹命中有 30% 几率获得寒冰指，冰刺无视冷却。最多两层，首领也能触发。','碎冰。强化冰刺必定暴击，伤害提高 40%。','冰川爆裂。8 秒内连用两层，第二发命中时引发范围冰爆。','施放北冥时立即获得一层寒冰指。'],
+steps:['野外和副本中，所有技能耗蓝降低 25%。冰刺或寒弹约每命中三次得一层寒冰指，冰刺无视冷却。最多两层，首领也能触发。','碎冰。强化冰刺必定暴击，伤害提高 40%。','冰川爆裂。8 秒内连用两层，第二发命中时引发范围冰爆。','施放北冥时立即获得一层寒冰指。'],
 before(g,u,p,id,tg,a){
 if(id!=='m_ice'||p.rank<3)return;
 const s=p.s;
@@ -6883,13 +6916,13 @@ s.iceUntil=a.data.burst?0:g.t+8;
 after(g,u,p,id){if(id==='m_abyss'&&p.rank===4)khArcIce(g,u,p)},
 hit(g,u,p,src,tg,amount,crit,o){
 if(src!==u || o.khFrom!=='m_ice'&&o.khFrom!=='m_frostbolt'&&o.khFrom!=='m_shatter')return;
-if(o.khFrom==='m_frostbolt'&&khBurstKey(g,u)==='m_winter' || g.rnd()<.3)khArcIce(g,u,p);
+if(o.khFrom==='m_frostbolt'&&khBurstKey(g,u)==='m_winter')khArcIce(g,u,p);else if((p.s.fing=(p.s.fing??.4)+.3)>=1-1e-9){p.s.fing-=1;khArcIce(g,u,p)}
 },
 note(g,u,p){if(p.s.iceUntil>g.t)return '冰川爆裂 1/2'}
 },
 {
 name:'雷电过载',id:'m_chain',color:'#c29cff',skills:['m_chain'],
-steps:['充能叠至当前上限，连环电立即就绪。未学放电时，强化连环电会用掉满充。','雷霆万钧。强化连环电沿原路线再跳一次，造成 60% 伤害。','天雷引。8 秒内两次过载，雷击主目标及周围敌人。','九霄持续期间，每次充能多叠一层。'],
+steps:['野外和副本中，所有技能耗蓝降低 25%。充能叠至当前上限，连环电立即就绪。未学放电时，强化连环电会用掉满充。','雷霆万钧。强化连环电沿原路线再跳一次，每个目标再挨一份弹跳伤害。','天雷引。8 秒内两次过载，雷击主目标及周围敌人。','九霄持续期间，每次充能多叠一层。'],
 before(g,u,p,id){
 if(!u.flags.charge||SK[id].buff)return;
 const cap=t2charge(u);
@@ -9005,7 +9038,7 @@ t_taowu: ['碎骨三层换坦，等提示再嘲讽', '碎骨叠高先护坦，�
 t_tuo: ['把鼍拖出泥潭，别让它回血', '喷泥进线分摊，鼍鼓留群疗', '听到鼍鼓就转火小鼍，别让它爬回去'],
 t_qiongqi: ['稳住朝向，腾空后接住小怪', '噬义分两组，分摊后抬血', '噬义分两组，腾空后转火小怪'],
 t_lei: ['双首齐啄靠拢副坦，焚风找羽毛', '双首齐啄保双坦，焚风躲进羽圈', '让开双坦，焚风找最近的羽圈'],
-t_hundun: ['噬心留减伤，乱舞跟安全区转', '噬心集中治疗主坦，坍缩再群疗', '坍缩至少七人分摊，乱舞跟安全区转'],
+t_hundun: ['噬心留减伤，乱舞跟安全区转', '噬心集中治疗主坦，坍缩再群疗', '坍缩全队分摊，乱舞跟安全区转'],
 t_yong: ['背对人群拉怪，四目时自己也要背身', '自号前停读条，焦渴踩泉水', '四目背身，自号停读条，焦渴找泉水'],
 t_taotie: ['吞噬往外跑，吞坦和碎骨要换坦', '吞坦提前保护，留意疫潮和喷泥', '吞噬往外跑，喷泥进线分摊'],
 tq_xiqu: ['抵角让副坦接，撼林躲树影，命中会伤全团', '抵角保接冲的坦克，躲开树影', '抵角别站最远，躲开冲锋路线'],
@@ -9026,6 +9059,7 @@ ev(G, o);
 function khDutyStart(G, e) {
 const role = roleOf(G.player), notes = khDutyNotes(e.mob,G.heroic);
 G.khDuty = { id: e.id, mob: e.mob, role, poll: 0, last: G.t };
+if(e.mob==='tq_chiyou'&&G.heroic){const k=role==='dps'?1:.86;if((e.khMate||1)!==k){const q=e.hp/e.hpMax;e.hpMax=Math.round(e.hpMax*k/(e.khMate||1));e.hp=Math.round(e.hpMax*q);e.khMate=k}}
 if (G.heroic) {
 G.khDuty.nextBolt = G.t + KH_HEROIC.bolt.first;
 G.khDuty.rage = {start:e.combatT,limit:KH_HEROIC.enrage[e.mob],active:false,warn:30};
@@ -9204,7 +9238,7 @@ if (dps) { D.brood = G.t + 5.5; khCall(G, 'brood', '转火小鼍，先打快爬�
 else if (heal) khCall(G, 'drum', '鼍鼓连震三次，准备群疗');
 break;
 case 'ydSludge':
-if (!tk) khCall(G, 'sludge', D.mob === 't_taotie' ? '先分摊喷泥，再散开解疫潮' : o.t === P.id ? '喷泥点你，靠向大队后站稳' : '喷泥至少五人，站进直线分摊');
+if (!tk) khCall(G, 'sludge', D.mob === 't_taotie' ? '先分摊喷泥，再散开解疫潮' : o.t === P.id ? '喷泥点你，靠向大队后站稳' : '喷泥，全队站进直线分摊');
 break;
 case 'ydSludgeBoom':
 if (!tk && !o.me) khCall(G, 'sludge', '喷泥漏分摊，要站进直线', -1);
@@ -9240,7 +9274,7 @@ if (o.left) khCall(G, 'heart', '噬心还剩' + o.left + '%，快补坦血', -1)
 else if (D.mended) khCall(G, 'heart', '噬心已破，补全团血量', 1);
 }
 break;
-case 'gather': if (!tk) khCall(G, 'gather', o.t === P.id ? '坍缩点你，到人群中站稳' : '进' + G.byId[o.t].name + '的圈，至少七人分摊'); break;
+case 'gather': if (!tk) khCall(G, 'gather', o.t === P.id ? '坍缩点你，到人群中站稳' : '进' + G.byId[o.t].name + '的圈，全队分摊'); break;
 case 'gatherBoom': if (!tk && len2(P.x - o.x, P.y - o.y) > o.r) khCall(G, 'gather', '坍缩没进圈，分摊少一人', -1); break;
 case 'dance': D.dance = 1; khCall(G, 'dance', '乱舞，跟安全区转，连中三拍伤全团'); break;
 case 'danceHit': if (o.t === P.id && D.dance) { D.dance = 0; khCall(G, 'dance', '踩到乱舞，跟紧下一块安全区', -1) } break;
@@ -9472,13 +9506,13 @@ nt_gargoyle:[35,40], nt_wolf:[28,35], nt_count:[23,28], nt_witch:[20,18],
 nt_rider:[25,22], nt_siren:[15,28], nt_king:[32,30]
 };
 const KH_RAID_BALANCE={
-youdu:[[1,1,1],[1.10,1.08,1.15]],
-tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.44,1.11,1.17]}],
-night:[[1.10,1.08,1.15],{
+youdu:[[1.06,1.06,1.10],[1.20,1.15,1.24]],
+tianqing:[[1.10,1.10,1.15],{_:[1.21,1.15,1.23],tq_chiyou:[1.47,1.11,1.17]}],
+night:[[1.12,1.10,1.17],{
 nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
 nt_count:[1.15,1.15,1.20],nt_witch:[1.08,1.08,1.08],
-nt_rider:[1.62,1.26,1.40],nt_siren:[1.15,1.15,1.25],
-nt_king:[1.365,1.25,1.40],nt_dragon:[1.30,1.20,1.30]
+nt_rider:[1.73,1.26,1.40],nt_siren:[1.15,1.15,1.25],
+nt_king:[1.45,1.25,1.40],nt_dragon:[1.60,1.20,1.45]
 }]
 };
 function khRaidBalance(id,heroic){
@@ -9507,7 +9541,7 @@ bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 const KH_SKY_NORMAL = { boss: 1 };
 const KH_NIGHT_POW = { normal: 3.4, heroic: 2.0,
 boss: { nt_gargoyle: 1.3, nt_wolf: 1.4, nt_count: .8, nt_witch: .8, nt_rider: 1.4, nt_siren: .8, nt_king: 1.3, nt_dragon: 1.15 } };
-const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
+const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.55], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
 const dgTalHit = (G, u) => u.kind !== 'bot' ? 1 : u === G.tank || (G.tanks && G.tanks.indexOf(u) >= 0) ? G.dmgT[0] : G.boss && G.boss.alive ? G.dmgT[1] : 1;
 const BOT_ROLE = { warrior: 'tank', paladin: 'tank', priest: 'heal', mage: 'dps', hunter: 'dps', rogue: 'dps' };
@@ -9546,7 +9580,7 @@ if (!u || u.kind !== 'bot' || !TREE[u.cls]) return; const s = botTalSheet({ cls:
 u.mods = s.mods; u.flags = s.flags; u.sk = s.sk.slice(); u.crit = s.crit; u.armor = s.armor; u.spd = C.spd * (1 + (s.spdK || 0)); if (C.res) u.resRegen = C.res.regen * (1 + (s.regenK || 0)); u.rageK = 1 + (s.rageK || 0); u.tree = s.tree;
 heroExtra(G, u, s);
 }
-const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: { ruins: .9 }, tald: [1.2, 1.6],
+const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1.04, dmg: 1, dgHp: {}, dgDmg: { ruins: .9 }, tald: [1.2, 1.6],
 limit: { ruins: 361, xiong: 335, xuangong: 345, liubo: 337, tiangui: 327 } };
 function ntGateOpen(g,gate) {
 return gate.r===4 ? ntRegionOpen(g,4) : !!g.gates[gate.r];
@@ -10482,7 +10516,7 @@ nt_gargoyle:['双坦分拉，撞偏就拆甲，半血避余震','照看双坦，
 nt_wolf:['副坦接幼狼，猎索压不住幼狼合嚎','追猎前把血痕目标抬到八成血','被追者穿索跑远，其他人抢杀幼狼'],
 nt_count:['撕裂两层换坦，远离外圈血池','越过金线排池，盛宴逐次加重','越过金线排池，断虹吸，杀回巢血蝠'],
 nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
-nt_rider:['骑阵两波都要躲，引冲锋撞金柱','骑阵前先抬血，落马后还有全场折返','先躲亮红的道再挪，绕到金柱后引撞'],
+nt_rider:['骑阵两波都要躲，引冲锋撞金柱','骑阵前先抬血，落马后还有全场折返','先躲亮红的道再挪，冲锋点你就绕到金柱后'],
 nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
 nt_king:['引斩破王印，提防影卫回斩','进影卫脚下的圈破印，横移躲开回斩','控制影卫或进圈破印，半血后躲回斩'],
 nt_dragon:['分队打本侧翼根，接光蓄满一秒','接光蓄满一秒，先躲余焰再群疗','破鳞折翼，跟光一秒，留爆发打龙心']
@@ -10492,7 +10526,7 @@ return (heroic&&NT_HERO_DUTIES[id])||KH_DUTIES[id];
 }
 DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
-const NT_HEART={dps:1.34,tank:1.44,heal:1.49};
+const NT_HEART={dps:1.34,tank:1.60,heal:1.49};
 const NT_PERFECT_BONUS=15;
 const NT_CLOCK={
 nt_gargoyle:['双生石像鬼', 8,23,.215],
@@ -10566,7 +10600,8 @@ nt_siren:.82,nt_king:.60,nt_dragon:.12
 };
 function ntRecoilK(g,b){
 const n=g.night;
-if(!g.heroic||n?.hero!=='dps'||(b.mob==='nt_dragon'&&n.stage>=3))return 1;
+if(!g.heroic||b.mob==='nt_dragon'&&n.stage>=3)return 1;
+if(n?.hero!=='dps')return b.mob==='nt_dragon'?n.hero==='tank'?1:.55:1;
 return NT_HERO_RECOIL[b.mob]??1;
 }
 function ntBacklash(g,b,pct){
@@ -10779,7 +10814,7 @@ const targets=pickMarks3(g,b,n.stage>1?3:2,'ntFall');
 for(const u of targets)addZone(g,{kind:'circle',s:b.id,n:'崩石',x:u.x,y:u.y,r:61,t:2.2,dmg:b.pow*1370,stun:.45});
 }
 function bridgeGuide(g,skip){
-return g.player.alive && roleOf(g.player)==='dps' && g.player!==skip ? g.player :
+return g.player.alive && roleOf(g.player)==='dps' && !khMeleeDps(g.player) && g.player!==skip ? g.player :
 ntBuddy(g,skip)||liveP(g).find(u=>u!==skip);
 }
 function bridgePair(g,b,n){
@@ -11460,7 +11495,7 @@ ntSay(g,off===g.player?'撕裂两层 · 嘲讽接手':n.hero==='heal'?'撕裂加
 function spill(g,b,n,m){
 const t=g.t;
 if(t>=m.boil&&!m.moon){
-const ids=pickMarks3(g,b,3,'ntBoilN');
+const ids=pickMarks3(g,b,3,'ntBoilN',khMeleeDps(g.player));
 m.boil=t+(n.stage===3?(g.heroic?14:17):23);
 for(const [i,u] of ids.entries()){
 const a=datan2(u.y-b.arena.y,u.x-b.arena.x)+(i-1)*.64;
@@ -11758,7 +11793,7 @@ n.title=n.horse?'铁骑围猎':'安魂咏叹';
 n.head=0;n.next=g.t+(n.horse?7:6);
 n.sisters=[];n.hush=[];n.sweep=0;
 n.blow=g.t+4.5;
-ntSay(g,n.horse?'避开幽骑 · 引冲锋撞金柱':'断祷词，杀修女留静音区',n.next);
+ntSay(g,!n.horse?'断祷词，杀修女留静音区':khMeleeDps(g.player)?'避开幽骑 · 让开冲锋线':'避开幽骑 · 引冲锋撞金柱',n.next);
 }
 function tick(g,b,n,dt){
 if(n.stage===1&&b.hp<=b.hpMax*.5){
@@ -11919,7 +11954,7 @@ ntResult(g,false,'冲锋未挡 · 避开幽火','horse');
 }
 }
 function aim(g,b,n,j){
-let p=g.player.alive?g.player:ntBuddy(g)||liveP(g)[0];
+let p=g.player.alive&&!khMeleeDps(g.player)?g.player:ntBuddy(g)||(g.player.alive?g.player:liveP(g)[0]);
 if(!p)return;
 j.by=p.id;j.tries++;j.path=null;j.lock=false;j.lined=false;
 let score=Infinity;
@@ -12089,7 +12124,12 @@ function status(g,b,n){
 const j=n.cast;
 if(n.head)return j?.wave?'离开红道 · 继续打头':'落马 · 头颅伤害 ×2.4';
 if(!j)return n.horse?'半血以下提防追斩':'抬血过半免失声';
-if(n.horse)return j.wave?'幽骑践踏 · 离开红道':j.lock?'方向锁定 · 横移':j.lined?'已对准 · 保持至锁定':'引到金柱后方';
+if(n.horse){
+if(j.wave)return '幽骑践踏 · 离开红道';
+if(j.lock)return '方向锁定 · 横移';
+if(j.by?j.by!==g.player.id:khMeleeDps(g.player))return '队友在引 · 让开冲锋线';
+return j.lined?'已对准 · 保持至锁定':'引到金柱后方';
+}
 return '合唱 ×'+j.left+' · 修女 '+j.singers+' · 祷词 '+j.verses;
 }
 function reset(g,b,n){
@@ -12525,7 +12565,7 @@ return d;
 if(!o.khEcho){
 if(n.weak>g.t)d*=1.38;
 if(n.stage<=2)d/=khDragonPhaseK(g.heroic);
-if(n.stage===3)d*=ntHardScale(g,n)?.46:1.22;
+if(n.stage===3)d*=ntHardScale(g,n)?(n.faults>1?.46:.62):1.22;
 if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1)/(g.heroic?NT_HEART_HP*(n.hero==='dps'?1:NT_HEART_MATE):1);
 }
 return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
@@ -12539,7 +12579,7 @@ return n.memory?'王冠已记录 · '+n.memory.name:'影卫献星前可打断';
 }
 if(n.stage===1)return n.shards>=2?'颚鳞已破 · 压到 70%':'颚鳞 '+n.shards+'/2 · 70% 升空';
 if(n.stage===2)return n.split?(n.split[1].includes(g.player.id)?'左队 · 击破左翼根':'右队 · 击破右翼根'):'黑龙已坠地 · 压到 35%';
-if(n.stage===3)return (ntHardScale(g,n)?'强甲 · ':'')+(n.fury?'狂暴 · ':'')+'晨光 '+n.lights+'/4 · '+Math.ceil(Math.max(0,n.final-g.t))+' 秒内压到 10%';
+if(n.stage===3)return (ntHardScale(g,n)?'强甲'+(n.faults>1?'两层':'一层')+' · ':'')+(n.fury?'狂暴 · ':'')+'晨光 '+n.lights+'/4 · '+Math.ceil(Math.max(0,n.final-g.t))+' 秒内压到 10%';
 return (n.fury?'狂暴 · ':'')+'龙心 · 剩余 '+Math.ceil(1000*b.hp/b.hpMax)+'%';
 },
 ground(c,g,n,b,t){ntThroneGround(c,g,n,b,t)},
@@ -12773,8 +12813,8 @@ case 'starTower':return {waves:towers(g,a,3,2,82,W(4.4)),pct:1,hard:1};
 case 'dragonSweep':{
 const a1=aimAt(g,b);
 return {waves:[
-{at:g.t+W(2.6),shapes:[{k:'cone',x:b.x,y:b.y,a:a1,half:1.35,len:a.r*2.2}]},
-{at:g.t+W(4),shapes:[{k:'cone',x:b.x,y:b.y,a:a1+PI,half:1.35,len:a.r*2.2}]}
+{at:g.t+W(3),shapes:[{k:'cone',x:b.x,y:b.y,a:a1,half:1.35,len:a.r*2.2}]},
+{at:g.t+W(4.4),shapes:[{k:'cone',x:b.x,y:b.y,a:a1+PI,half:1.35,len:a.r*2.2}]}
 ],pct:1,hard:1.15,anchor:b.id};
 }
 case 'wingStorm':return {waves:volley(g,b,a,ang,120,W(2.8),W(1.05),late&&hero),pct:1,hard:1};
@@ -14258,7 +14298,7 @@ return r } }
 const KH_OR_WAR={
 bash:{cut:[3,3,4],wall:[0,0,1],stack:[0,3,3],dmg:.2,rage:4},
 axe:{need:[14,14,12],keep:8,cleave:[0,8,8],mate:.6},
-blood:{crit:6,mul:[2.4,2.4,2.8],side:.3,reach:190,half:1.05,rage:[0,40,40]},
+blood:{crit:6,mul:[2.4,2.4,2.8],side:.6,reach:190,half:1.05,rage:[0,40,40]},
 heart:{rage:10,revenge:10,heal:.01,low:.35,more:[1,2,2],shield:[0,0,.08],keep:10}
 };
 const khOrWarN=(s,v)=>v[s.tier-1];
@@ -14522,14 +14562,14 @@ if(!s.next){s.next=g.t+gap;return}
 const t=g.byId[u.target];
 if(g.t<s.next-1e-7||!khPalFoe(u,t))return;
 s.next+=gap;
-const b=hasBuff(t,'seal'),was=b?.t>0?b.n:0,n=Math.min(3,was+1);
-addBuff(t,'seal',15,{n});
+const b=hasBuff(t,'seal',u.id),was=b?.t>0?b.n:0,n=Math.min(3,was+1);
+addBuff(t,'seal',15,{by:u.id,n});
 if(was<3&&n===3)khHolyJudge(g,u)
 },
 want(g,u,s,t){
 const left=s.until-g.t;
 if(!(left>0)||!khPalFoe(u,t))return;
-const judge=khPalReady(u,'pl_judge')&&(!u.flags.seal||hasBuff(t,'seal')?.n>=3||u===g.player&&!!khReady(g,'pl_judge'));
+const judge=khPalReady(u,'pl_judge')&&(!u.flags.seal||hasBuff(t,'seal',u.id)?.n>=3||u===g.player&&!!khReady(g,'pl_judge'));
 if(s.last==='pl_judge')return !judge&&khPalReady(u,'pl_storm')&&khStormTargets(g,u).length>0&&castSk(g,u,'pl_storm')==='ok';
 return judge&&left<2*GCD&&khPalCast(g,u,'pl_judge',t)
 },
@@ -15050,7 +15090,6 @@ const KH_MG={
 need:[8,7,7],keep:[16,24,24],read:2,times:4,splash:.2,bird:8,peck:.01,
 cap:5,hold:15,chain:.1,links:4,lances:15,winter:9,spikeRead:1.6,spike:8,len:640,wide:34,side:.4,
 field:6,fields:2,slick:.9,echo:.4,kun:.2,
-dis:.25,mana:1.5,every:4,orb:.6,free:2,
 land:[3,5,5],grace:.4,back:12,again:6
 };
 const khMgDone=c=>!!c&&c.t>=c.dur;
@@ -15209,39 +15248,50 @@ hot:on?['m_bolt']:[],swap:on?{m_bolt:{n:'巨型冰刺'}}:null};
 }
 });
 }
+const KH_BALL={need:[6,6,5],mul:[4.8,5.4,6],side:.4,mate:1.7,free:2};
+const khBallLit=s=>s.n>=KH_BALL.need[s.tier-1];
+const khBallOver=(g,u)=>u===g.player&&!!khReady(g,'m_chain');
 khOrDefine('mage2',{
-tick(g,u,s){khMgFlyTick(g,s)},
-before(g,u,s,id,t){
-s.main=khOrFoe(t)?t.id:u.target;s.shock=null;
+tick(g,u,s){
+khMgFlyTick(g,s);
+if(s.cdWas>0)s.cdWas-=TICK;
+if(khBallLit(s)&&u.cds.m_chain>0){s.cdWas=u.cds.m_chain;u.cds.m_chain=0}
+},
+before(g,u,s,id){
+s.shock=0;
 if(id==='m_bolt'&&s.now){s.now=0;s.free=Math.max(0,s.free-1)}
 },
 ct(g,u,s,x,id){if(id==='m_bolt'&&s.free>0){s.now=1;return 0}},
-mul(g,u,s,x,t,o,k){if(k==='m_discharge'&&t.id===s.main)return x*(1+KH_MG.dis)},
-hit(g,u,s,t,v,crit,o,k){
-if(k!=='m_discharge')return;
-const q=s.shock||(s.shock={n:u.stk?.id==='charge'?u.stk.n:t2charge(u),v:0,tid:0});
-if(!q.v||t.id===s.main){q.v=v;q.tid=t.id}
+cost(g,u,s,x,id){if(id==='m_chain'&&khBallLit(s)&&!khBallOver(g,u))return 0},
+hit(g,u,s,t,v,crit,o,k){if(k==='m_discharge')s.shock=1},
+release(g,u,s,id,t,emp){
+if(id!=='m_chain'||emp||!khBallLit(s))return;
+s.n=0;s.shot=1;
+engage(g,t,u);u.act='skill';u.actT=0;u.actId=id;
+const amt=KH_BALL.mul[s.tier-1]*(u===g.player?1:KH_BALL.mate)*T2K.discharge*t2charge(u);
+const q=khMgFly(g,u,s,t,{hit:(e,main)=>{
+const was=u.dmg,args=[g,u,e,main?amt:amt*KH_BALL.side,{khFrom:'m_chain',khOr:1,khExtra:1}];
+if(g.led)ledRun(g,u,s.id,dealDmg,null,args,0);else dealDmg(...args);
+return u.dmg-was;
+}});
+khOrPulse(g,u,t,'orb',0,{fx:q.x,fy:q.y});
+if(u.flags.charge)addStk(u,'charge',t2charge(u),u.flags.t_stormheart?8:4);
+if(s.tier>1)s.free=KH_BALL.free;
+return true;
 },
 after(g,u,s){
-const q=s.shock;if(!q)return;
-s.shock=null;gainRes(u,KH_MG.mana*q.n);
-if(s.tier<2||++s.n<KH_MG.every)return;
-s.n=0;
-const t=g.byId[q.tid],amt=q.v*KH_MG.orb;
-if(t){
-khMgFly(g,u,s,t,{hit:e=>khOrQueue(g,u,e,amt,{s})});
-khOrPulse(g,u,t,'orb',Math.round(amt),{fx:u.x,fy:u.y});
-}
-if(s.tier>2)s.free=KH_MG.free;
+if(s.shot){s.shot=0;u.cds.m_chain=Math.max(0,s.cdWas||0);s.cdWas=0}
+else if(s.shock){s.shock=0;s.n=Math.min(KH_BALL.need[s.tier-1],s.n+1)}
 },
 want(g,u,s,t,foes,still){
-if(!still&&s.free>0&&(u.cds.m_chain>0||!u.sk.includes('m_chain')))return castSk(g,u,'m_bolt')==='ok';
+if(khBallLit(s)&&!khBallOver(g,u)&&castSk(g,u,'m_chain')==='ok')return true;
+if(!still&&s.free>0&&u.cds.m_chain>0)return castSk(g,u,'m_bolt')==='ok';
 },
 hud(g,u,s){
-const cap=t2charge(u),n=u.stk?.id==='charge'?u.stk.n:0,hue='#c9a8ff';
-if(s.free>0)return {label:'龙醒',value:'瞬发 × '+s.free,fraction:s.free/KH_MG.free,steps:KH_MG.free,hue,tip:'接下来 '+s.free+' 发炎弹瞬发。',hot:['m_bolt']};
-if(s.tier<2)return {label:'雷环',value:n+'/'+cap,fraction:n/cap,steps:cap,hue,tip:'充能叠满后再出手就放电，每耗 1 层回 '+KH_MG.mana+' 点法力。'};
-return {label:'雷球',value:s.n+'/'+KH_MG.every,fraction:s.n/KH_MG.every,steps:KH_MG.every,hue,tip:'再放电 '+(KH_MG.every-s.n)+' 次，甩出一颗雷球。'};
+const n=KH_BALL.need[s.tier-1],on=khBallLit(s),mine=on&&!khBallOver(g,u);
+return {label:'雷球',value:on?'已亮':s.n+'/'+n,fraction:s.n/n,steps:n,hue:'#c9a8ff',
+tip:(on?'连环电已变成雷球，走着也能甩。':'再放电 '+(n-s.n)+' 次，连环电变成雷球。')+(s.free>0?'接下来 '+s.free+' 发炎弹瞬发。':''),
+hot:mine?['m_chain']:s.free>0?['m_bolt']:[],swap:mine?{m_chain:{n:'雷球'}}:null};
 }
 });
 function khMgDodge(g,u){
@@ -16801,9 +16851,9 @@ if(s.sun>g.t)khSuQueue(g,u,t,d*.45,4);
 if(!s.charged)return;
 s.charged=false;if(s.casting!=='pl_blade')gainRes(u,4);
 if(khV2(u,1,6)){
-const n=live(t,'seal')?.n||0;
+const n=live(t,'seal',u.id)?.n||0;
 if(n<3&&t.alive){
-addBuff(t,'seal',15,{n:n+1});
+addBuff(t,'seal',15,{by:u.id,n:n+1});
 if(n===2)khHolyJudge(g,u)
 }
 khSuQueue(g,u,t,d*(n>=3?1.2:.8),6);
@@ -16821,7 +16871,7 @@ q.next++;q.n--
 if(!q.n){burnEnd(g,u,q);delete s.flame[id]}
 }
 if(khV2(u,1,4))khV2Gauge(u,s.charged?1:0,1,'光锤');
-if(khV2(u,2,4))khV2Gauge(u,live(g.byId[u.target],'seal')?.n||0,3,'圣火');
+if(khV2(u,2,4))khV2Gauge(u,live(g.byId[u.target],'seal',u.id)?.n||0,3,'圣火');
 if(khV2(u,3,6))khV2Gauge(u,s.wheel||0,2,'日轮')
 }
 function spring(g,u,s){
@@ -17104,7 +17154,7 @@ case 'paladin1':
 if(id==='pl_light')s.danger=t.hp<t.hpMax*.5;
 break;
 case 'paladin2':
-if(id==='pl_judge')s.seals=live(t,'seal')?.n||0;
+if(id==='pl_judge')s.seals=live(t,'seal',u.id)?.n||0;
 break;
 case 'priest1':
 if(id==='p_bell'||id==='p_ward'||id==='p_prayer')wardBefore(g,s,id);
@@ -18538,7 +18588,7 @@ rogue2:[
 mage0:[
 ["双烛映火", "炎弹耗蓝降低 15%，炎爆直接伤害提高 {10}%。", "施放炎爆后，接下来 2 发炎弹伤害提高 {20}%，每发命中回复 8 点法力。", "每打完 2 发强化炎弹，点亮双烛。下次炎爆消耗双烛，额外喷出两团火，每团造成炎弹 {70}% 的伤害。"],
 ["赤潮回涌", "炎爆伤害提高 {18}%，耗蓝降低 15%。", "炎爆命中后掀起 6 秒热浪。随后 3 发炎弹分别追加炎弹 {25}%、{45}%、{65}% 的伤害。", "打出第 3 发强化炎弹或热浪结束时，热浪回卷一次。主目标受炎爆 {70}% 的伤害，每命中一发强化炎弹再加 {35} 个百分点，近敌各受一半。"],
-["焚天之怒", "炎弹和炎爆伤害提高 {18}%，耗蓝降低 15%。", "无尽燃烧。炎弹暴击触发焰心的内置间隔从 8 秒缩至 7 秒。强化炎爆暴击后再次触发焰心的概率从 50% 提至 70%，每轮最多 4 发。", "每打出 3 发焰心瞬发炎爆，第 3 发另召两颗巨型火球，各造成该次直接伤害的 {140}%，近敌各受一半。次数跨连爆轮次累计。"]
+["焚天之怒", "炎弹和炎爆伤害提高 {18}%，耗蓝降低 15%。", "无尽燃烧。炎弹暴击触发焰心的内置间隔从 8 秒缩至 7 秒。强化炎爆暴击再得焰心，从约每 2 次给 1 发变为约每 3 次给 2 发，每轮最多 4 发。", "每打出 3 发焰心瞬发炎爆，第 3 发另召两颗巨型火球，各造成该次直接伤害的 {140}%，近敌各受一半。次数跨连爆轮次累计。"]
 ],
 mage1:[
 ["双烛凝霜", "冰刺伤害提高 {12}%，寒弹耗蓝降低 15%。", "冰刺命中叠 1 层霜晶，持续 10 秒，上限 3 层。每层使冰刺和寒弹伤害提高 {4}%，自身减伤 {2}%。", "满层后下一发冰刺或寒弹先享受满层加成，再耗尽霜晶，射出 3 枚冰锥，各造成普通冰刺 {45}% 的伤害，回 20 点法力。该发冰刺可开始下一轮。"],
@@ -18568,7 +18618,7 @@ priest2:[
 };
 const KH_SUIT_K={
 _:.5,
-warrior1:[.2,.5,.55], warrior2:[.45,.35,.45], paladin2:[.2,.4,.35],
+warrior1:[.2,.35,.55], warrior2:[.45,.35,.45], paladin2:[.2,.4,.35],
 hunter0:[.6,.6,.6], hunter2:[.7,.5,.5],
 rogue0:[.7,.5,.4], rogue1:[.7,.7,.55], rogue2:[.7,.7,.5],
 priest2:[.3,.5,.35], mage0:[.7,.4,.2], mage1:[.5,.5,.45], mage2:[.7,.7,.35]
@@ -19848,7 +19898,7 @@ warrior:[
 '近战每直接命中 14 下，必定亮起一次猝死：下一记斩杀不花怒气，也不看目标血量。普攻和技能都算。',
 ['舞戚','断岳命中返还 8 点怒气。'],['断首','改为每 12 下。']],
 ['蚩尤血环','ring','crit haste','涿鹿的血渗进铜里，戴久了，指节会跟着战鼓一起跳。','8a1f22 3c0e10 e6b25e ff4d3a',
-'血刃暴击回 6 点怒气。斩杀暴击后，下一记血刃立刻就绪、不花怒气，伤害提高 140%，并扫到身前其他敌人，各受三成。',
+'血刃暴击回 6 点怒气。斩杀暴击后，下一记血刃立刻就绪、不花怒气，伤害提高 140%，并扫到身前其他敌人，各受六成。',
 ['鼓血','开启狂暴时回 40 点怒气，血怒直接叠满。'],['兵主','那一记血刃改为伤害提高 180%。']]
 ],
 paladin:[
@@ -19903,8 +19953,8 @@ mage:[
 '寒冰指最多存 5 层，能留 15 秒。连着放冰刺，每一发比上一发多打 10%，最多四成，放别的技能就断。每放出 15 发冰刺，寒弹变成巨型冰刺：读条 1.6 秒，伤害是普通冰刺的 8 倍，穿透一条直线，其他敌人各受四成。',
 ['凝霜','巨型冰刺留下 6 秒冰面，最多两条。站在冰面上可以边走边读条，读条快 10%。'],['小鲲','巨型冰刺飞出后，小鲲沿原路补刺，打出两成的伤害。凛冬降临期间攒 9 发就亮。']],
 ['九霄雷环','ring','haste mastery','雷龙睡在环里，一敲就醒。','4a3a8a 1a1438 e0d0ff d0b0ff',
-'放电对主目标的伤害提高 25%，每耗 1 层充能回 1.5 点法力。',
-['引雷','每 4 次放电甩出一颗雷球，沿直线穿过敌人，每个受放电 60% 的伤害。'],['龙醒','雷球甩出后，接下来 2 发炎弹瞬发。']]
+'每放电 6 次攒满一颗雷球，连环电变成雷球：不看冷却，不耗法力，伤害是满层放电的 4.8 倍，穿透一条直线，其他敌人各受四成。',
+['引雷','雷球伤害改为 5.4 倍。甩出后，接下来 2 发炎弹瞬发。'],['龙醒','改为每 5 次放电攒满，雷球伤害改为 6 倍。']]
 ]
 };
 const KH_ORANGE_COMMON={
@@ -41554,11 +41604,11 @@ HUD.ctxOn=null;CAM.x=g.player.x;CAM.y=g.player.y-80;sfx('open');
 }
 }
 Object.assign(KH_DUTIES,{
-nt_gargoyle:['双坦分拉，别让两只靠近共鸣','照看双坦，躲开脚下的崩石','绕到石像背后，锁线侧闪引撞'],
+nt_gargoyle:['双坦分拉，别让两只靠近共鸣','照看双坦，躲开脚下的崩石','被盯上就绕到石像背后，锁线侧闪'],
 nt_wolf:['主坦拉狼王，副坦接住幼狼','把血痕目标抬到八成血止血','先杀幼狼，被追时依次穿索跑远'],
 nt_count:['撕裂两层换坦，拉离血池','血池往外放，盛宴前抬满全团','外排血池，打断虹吸，先杀血蝠'],
 nt_witch:['稳住朝向，躲碎片，光线避开队友','留意反伤，回响前补满全团','先打化身，引光穿镜，打断回响'],
-nt_rider:['躲幽骑，冲锋点你就绕到金柱后','避开红道，照顾被冲锋点名的人','引冲锋撞金柱，落马转火头颅'],
+nt_rider:['躲幽骑，冲锋点你就绕到金柱后','避开红道，照顾被冲锋点名的人','冲锋点你就绕到金柱后，落马转火头颅'],
 nt_siren:['拉住修女，打断祷词，合唱进青圈','合唱前抬过半血，进青圈群疗','打断祷词，先杀修女，合唱进青圈'],
 nt_king:['让王斩劈中影卫，锁线就侧闪','躲斩痕，影卫读条时协助打断','先杀影卫，打断或控住它也能破招'],
 nt_dragon:['拉稳龙头，借落鳞避息，打本侧翼根','借鳞避息，接光后群疗，龙心前抬满','先破颚鳞，再打本侧翼根，留爆发打龙心']
@@ -45008,7 +45058,7 @@ for (let i = 0; i < room; i++) gem(30 + i * 9, 4, i < more ? '#ff9cc8' : 'rgba(0
 if (P.stk) txt(c, stkName(P.stk.id) + ' ' + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
 for (const [id, s] of [['berserk', '狂暴'], ['flurry', '疾风'], ['shcrit', '影袭'], ['reflect', '盾反'], ['immune', '圣盾']]) if (hasBuff(P, id)) { txt(c, s, X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break }
 if (P.hot || (G.khProc && khReady(G,'m_pyro'))) txt(c, '炎爆 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
-const tg = G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder', P.id), sl = hasBuff(tg, 'seal'), b = sd ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
+const tg = G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder', P.id), sl = hasBuff(tg, 'seal', P.id), b = sd ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
 }
 function drawTwinHud(c, G) {
 const tw = G.twins, w = Math.min(190, (LW - 470) / 2), y = 8, t = NOW;
@@ -51418,7 +51468,7 @@ switch (e.k) {
 case 'ydMire': banner(P === G.tank ? '沉泥——它躺进泥里了，把它拖出来！' : '沉泥——它躺在泥里只挨四成五、还回血，坦克会把它拖出来', '#e8c890', 3); sfx('quake', .7); burst(e.x, e.y, 4, 16, 'rgba(110,85,50,.8)', 160, 6, .6, 60); return true;
 case 'ydMudIn': if (P === G.tank) toast('它躺进泥里了——往干地上走', 'mud'); return true;
 case 'ydMudOut': return true;
-case 'ydSludge': banner(e.t === P.id ? '喷泥点了你——站到它背后，等大家站进泥浆线' : '喷泥——站进泥浆线一起分摊（要 5 个人）', '#e8c890', 3.4); sfx('warn', .9); return true;
+case 'ydSludge': banner(e.t === P.id ? '喷泥点了你——站到它背后，等大家站进泥浆线' : '喷泥——全队站进泥浆线一起分摊', '#e8c890', 3.4); sfx('warn', .9); return true;
 case 'ydSludgeBoom': { sfx('rush', 1); FX.shake = Math.max(FX.shake, 4); for (let i = 1; i <= 8; i++) { const d = e.len * i / 8; burst(e.x + dcos(e.a) * d, e.y + dsin(e.a) * d, 6, 5, 'rgba(120,90,50,.85)', 110, 6, .55, 50) } if (e.n < e.need) banner('泥浆线上人太少，挨得很疼', '#ff5a48', 2.2) } return true;
 case 'ydBrood': banner('鼍鼓——小鼍从场边爬过来，路上打死它们！', '#ffd0a0', 3.4); sfx('roar', .9); return true;
 case 'ydBeat': sfx('quake', .7); FX.shake = Math.max(FX.shake, 3); ring(e.x, e.y, 30, 520, .5, '170,130,80', 6); return true;
@@ -52591,7 +52641,7 @@ drain: { n: () => stSN('p_drain', '灼魂'), ic: () => stSI('p_drain', 'drain'),
 pyro: { n: '炎爆灼烧', ic: () => stSI('m_pyro', 'pyro'), d: b => '炎爆留下的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
 t_burn: { n: () => stTN('t_firering', '炎环') + '灼烧', ic: 'firering', d: b => '炎环点着的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
 sunder: { n: () => stTN('sunder', '破甲'), ic: 'sx_sunder', st: 1, d: (b, u, G) => b.n + ' 层：' + (G.player && b.by === G.player.id ? '你' : '挂它的人') + '对它的伤害 +' + 5 * b.n + '%；断岳每层再 +20%' },
-seal: { n: () => stTN('seal', '圣印'), ic: 'sx_seal', st: 1, d: b => b.n + ' 层（最多 3 层）：审判把它引爆，每层多打一截' },
+seal: { n: () => stTN('seal', '圣印'), ic: 'sx_seal', st: 1, d: (b, u, G) => b.n + ' 层（最多 3 层）：' + (G.player && b.by === G.player.id ? '你' : '挂它的人') + '用审判引爆，每层多打一截' },
 judged: { n: () => stSN('pl_judge', '审判'), ic: () => stSI('pl_judge', 'judge'), d: '刚挨了审判：受到的伤害 +8%' },
 root: { n: '定身', ic: 'sx_root', d: (b, u) => u.team === 0 ? '脚被缠住，走不动（还能放技能）' : '脚被缠住，走不动' },
 slow: { n: '减速', ic: 'sx_slow', d: (b, u) => u.team === 0 ? '走路慢四成' : '走路慢四成，跑不掉' },
@@ -52810,7 +52860,7 @@ if (M7.gore && M7.gore.c === id) mk('gorec', '接' + ((M7.gore.a && M7.gore.a.n)
 if (M7.duel && M7.duel.id === id) mk('duel', (M7.duel.a && M7.duel.a.n) || '单挑', M7.duel.t, M7.duel.dur, '被拉进圈里单挑：它这会儿更凶');
 }
 const Y = G.yd; if (Y) {
-if (Y.sludge && Y.sludge.id === id) mk('sludge', Y.sludge.n || '喷泥', Y.sludge.t, Y.sludge.dur, '点名了：站开，让够人数的队友过来分摊');
+if (Y.sludge && Y.sludge.id === id) mk('sludge', Y.sludge.n || '喷泥', Y.sludge.t, Y.sludge.dur, '点名了：站到首领背后，等全队进线分摊');
 if (Y.twin && Y.twin.id === id) mk('twin', stAbN(G, Y.twin.s, ['twin'], '点名'), Math.max(0, Y.twin.end - G.t), 0, '两只头冲你来：别站在别人身边');
 }
 for (const w of G.units) if (w.alive && w.team === 1 && w.def && w.def.orb && w.orbT === id) mk('orb' + w.id, (w.name || '').split(' · ').pop() + '追着你', 0, 0, '它追着你：带到首领身边去打爆，别撞到人群里', 'sx_eye');
@@ -53512,16 +53562,16 @@ uiShow('pop');
 function showTut(kind, done) {
 const heroicNight=kind==='night' && G?.heroic;
 const C = CLS[CH.cls], rows = heroicNight ? [
-['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数，带「散开」的圈别贴人。一招中三人也算关键失误。核心失误会招来一次重击并叠永夜烙印，每场只有一次补救，第二次接近团灭，第三次直接团灭。分拉双翼，绕到石像背后引撞。锁线侧闪，半血后再躲余震。打狼王时把血痕目标抬到八成血。被追的人穿完金索继续跑，其他人清幼狼，防止合嚎。'],
+['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数，带「散开」的圈别贴人。一招中三人也算关键失误。核心失误会招来一次重击并叠永夜烙印，每场只有一次补救，第二次接近团灭，第三次直接团灭。分拉双翼，被盯上就绕到石像背后引撞，锁线侧闪，半血后再躲余震。打狼王时把血痕目标抬到八成血。被追的人穿完金索继续跑，其他人清幼狼，防止合嚎。这两战都不盯近战输出。'],
 ['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦。越过金线排池，断虹吸、杀血蝠，盛宴会越来越痛。打女巫时停打本体，引光穿过金镜，锁线再躲。双镜时队友先打银镜。'],
-['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去马上挪进刚踩过的道。半血后先横后竖，再补一波斜冲。绕到金柱后引冲锋，锁线侧闪，落马打头，边打边躲全场折返。女妖战打断祷词，杀修女留青圈。半血后第二次合唱伤害结算，跟着青圈移动。'],
+['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去马上挪进刚踩过的道。半血后先横后竖，再补一波斜冲。冲锋点你就绕到金柱后，锁线侧闪，落马打头，边打边躲全场折返。冲锋不点近战输出。女妖战打断祷词，杀修女留青圈。半血后第二次合唱伤害结算，跟着青圈移动。'],
 ['arm','窃星伪王','破献星，躲斩星','影卫献星时，亲自攻击它或进它脚下的圈破印，再集火。半血后要进圈破印。也可以打断、控制影卫，或引斩星劈中它。破招后留心回斩，横移避开。'],
 ['hp','断桥决战','破鳞避息，分队折翼','前两阶段龙甲使本体有效生命提高 '+Math.round((khDragonPhaseK(heroicNight)-1)*100)+'%，剩 35% 血时解除。转火击碎颚鳞，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
-['skull','第十三响','四钟与龙心','35% 血起，45 秒内接四束光并压到一成血。30% 血时黑龙狂暴，招式间隔缩短 15%，约每 6 秒全团受伤。你接第二、四束，跟圈一秒再躲余焰。漏接可补第五束，前四束全接龙心易伤 15%。英雄龙心有效生命提高 20%，最后 15 秒躲两道裂隙，开爆发打龙心。']
+['skull','第十三响','四钟与龙心','35% 血起，45 秒内接四束光并压到一成血。'+(roleOfChar(CH)==='dps'?'前面有过关键失误，胸甲会变硬：错一次少打一半，错两次少打六成。':'')+'30% 血时黑龙狂暴，招式间隔缩短 15%，约每 6 秒全团受伤。你接第二、四束，跟圈一秒再躲余焰。漏接可补第五束，前四束全接龙心易伤 15%。英雄龙心有效生命提高 20%，最后 15 秒躲两道裂隙，开爆发打龙心。']
 ] : kind === 'night' ? [
-['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数。一招中三人算一次关键失误。双坦分拉石像鬼。被盯上就绕到石化那只背后，锁线再侧闪。打狼王先清幼狼，治疗把血痕目标抬到八成血。被追时依次穿过金索，继续跑远。'],
+['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数。一招中三人算一次关键失误。双坦分拉石像鬼。被盯上就绕到石化那只背后，锁线再侧闪。打狼王先清幼狼，治疗把血痕目标抬到八成血。被追时依次穿过金索，继续跑远。这两战都不盯近战输出。'],
 ['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦，血池放在场边，打断虹吸，先杀血蝠。女巫身边有化身时打本体会反伤。先打化身，或把贯镜光引向它，锁线再躲。'],
-['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去再挪进刚踩过的道，半血后先横后竖。冲锋点你就绕到金柱后，锁线侧闪，让骑士撞柱，落马后集火头颅。打女妖先打断修女祷词，再杀修女，合唱时进青圈。'],
+['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去再挪进刚踩过的道，半血后先横后竖。冲锋点你就绕到金柱后，锁线侧闪，让骑士撞柱，落马后集火头颅。冲锋不点近战输出。打女妖先打断修女祷词，再杀修女，合唱时进青圈。'],
 ['arm','窃星伪王','破献星，躲斩星','伪王会偷用你的主修强化。影卫引导时，转火击杀、打断、定身或击晕都能让强化反噬。也能引斩星劈中影卫，锁线后侧闪。半血后要躲两道斩痕。'],
 ['hp','断桥决战','破鳞避息，分队折翼','前两阶段龙甲使本体有效生命提高 '+Math.round((khDragonPhaseK(heroicNight)-1)*100)+'%，剩 35% 血时解除。转火击碎颚鳞，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
 ['skull','第十三响','四钟与龙心','黑龙剩 35% 血时，45 秒内接四束光并压到一成血。队友接一、三束，你追二、四束，漏了有第五束。英雄前四束全接可多打 15% 龙心伤害。留好爆发，15 秒内击碎龙心。']
@@ -54062,8 +54112,8 @@ function skpSkillText(id,st) {
     case 'p_bell': return d+(f.t_massbell?TAL.p2b.d+'。':'');
     case 'm_pyro': return d+(f.t_chase?TAL.m17.d+'。':'');
     case 'm_ring': if(f.t_firering)return '在 460 码内的目标处引爆炎环，无目标时在脚下施放。范围内敌人灼烧 4 秒。'+(f.hotstreak?'可触发焰心。':'');break;
-    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。伤害不高，主要用来攒寒冰指。';break;
-    case 'm_counter': if(f.t_thunderlock)return '打断并降雷，定住小怪 3 秒，对首领改为减速。'+(f.charge?'立即叠满充能。':'');break;
+    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。伤害不高，主要用来攒寒冰指。';if(f.khBranch===3)return '主修雷系时，野外和副本中伤害只有七成，主要用来叠充能。';break;
+    case 'm_counter': if(f.t_thunderlock)return '打断并降雷，定住小怪 3 秒，对首领改为减速。'+(f.charge?'断掉读条时立即叠满充能。':'');break;
     case 'm_blink': return d+(f.t_firetrail?'原地留火 4 秒。':f.t_blinkguard?'接下来 3 秒减伤 '+8*f.t_blinkguard+'%。':'');
     case 'm_ice': return d+(f.t_frostbolt&&f.khBranch===2?'寒魄让它的伤害提高六成，带着寒冰指时翻倍。':'')+(f.t_iceshard?'强化冰刺伤害提高 '+15*f.t_iceshard+'%。':'')+(f.t_icesplit?TAL.m27.d+'。':'');
     case 'm_chain': return d+(f.t_conduct?'带有充能时伤害提高 '+8*f.t_conduct+'%。':'');
@@ -55733,7 +55783,7 @@ taunt: '换坦前先留好嘲讽，站近一点，接住后再调朝向。',
 mud: '把鼍往干地多带两步，泥潭还会再铺。',
 brood: '留个瞬发给小鼍，最靠近首领的先打。',
 ball: '铁甲一亮就找最近的弩车，站满两秒半再走。',
-sludge: '没被喷泥点到的也进线，五个人一起分。',
+sludge: '没被喷泥点到的也进线，全队一起分。',
 split: '先看分摊点给谁了，咱们四人一组。',
 shelter: '焚风去人少的羽圈，别挤第五个。',
 heart: '噬心的血盾得靠治疗填满，大加留给主坦。',
@@ -55753,7 +55803,7 @@ ram: '接触柱的站柱前金圈，其他人把路线让开。'
 const CREW_RAID_TIPS = {
 t_fei: ['疫潮先散开，驱散后马上走出脚下的云。', '别跟坦克站一面，疫角会扫到。'],
 t_taowu: ['碎骨叠三层就换坦，别等下一口。', '凶顽先散开，震狱前把团血抬满。'],
-t_tuo: ['把它拉出泥潭，有泥它会回血。', '喷泥时五个人站进泥线，小鼍先打掉。'],
+t_tuo: ['把它拉出泥潭，有泥它会回血。', '喷泥时全队站进泥线，小鼍先打掉。'],
 t_qiongqi: ['噬义两个圈各分四个人，别往同一边挤。', '它飞起来就转火小怪，落地前让开。'],
 t_lei: ['一根御火羽只能护四人，满了换旁边的。', '双首齐啄要两坦一起接，振翅前往里走。'],
 t_hundun: ['噬心挂上就给主坦大加，把吸收量补完。', '坍缩往圈里靠，乱舞时每拍看地面。'],
@@ -61021,17 +61071,17 @@ add('t_yong',['颙睁眼的时候记得转身','颙这边泉眼快干了'],[
 add('t_taotie',['饕餮吞坦了副坦接一下','饕餮最后那段掉血越来越快了'],[
 ['饕餮吞坦怎么办',tips.t_taotie[0],'吞坦|吞了|吞掉|吃掉|吞进|副坦|主坦'],
 ['饕餮吸人怎么跑','吞噬时一直往外跑，最后阶段吸完还会点凶顽，互相散开。','吞噬|吸人|往外|凶顽'],
-['饕餮反刍怎么分摊','中疫潮的先离开人群，其他人凑够五个站进喷泥的线里。','反刍|分摊|喷泥|疫潮|二阶段'],
+['饕餮反刍怎么分摊','中疫潮的先离开人群，其他人全部站进喷泥的线里。','反刍|分摊|喷泥|疫潮|二阶段'],
 ['饕餮四目怎么躲',CREW_FIX.gaze,'四目|转身'],
 ['饕餮最后阶段怎么办','剩 35% 血后饥饿越拖越疼，留好爆发和群疗，吸完人分散。','最后|末段|三阶段|饥饿|饿疯']
 ]);
 add('nt_gargoyle',['我先绕到石像后面，你们让开冲撞线','石甲碎了，爆发全开！'],[
-['双生石像鬼怎么破甲','被盯上就绕到石化那只背后，让冲撞线穿过它。锁线再侧闪。英雄半血后接着躲余震，站稳再开爆发。','怎么破甲|破石|冲撞|锁线|侧闪|石化'],
+['双生石像鬼怎么破甲','被盯上就绕到石化那只背后，让冲撞线穿过它，锁线再侧闪。近战输出不会被盯上。英雄半血后接着躲余震，站稳再开爆发。','怎么破甲|破石|冲撞|锁线|侧闪|石化'],
 ['两只石像鬼要拉在一起吗','双坦一人拉一只，离得太近会共鸣。它们共用血量，别让正面扫到人群。','坦|分拉|共鸣|一起|两只|朝向|血量'],
 ['石像鬼撞偏了怎么办','赶紧打碎带甲那只的石甲。英雄连续撞偏会加厚石甲，最多三层，成功相撞就清空。半血后跟着横移的石躯调整冲撞线。','撞偏|撞空|石甲|补救|半血|崩石|碎石|余震']
 ]);
 add('nt_wolf',['狼王跟着我跑，你们先清幼狼','血痕点我了，帮我把血抬过八成'],[
-['蚀月狼王怎么引','被追就顺着箭头穿过两道金索，再往前跑，让狼王踩着脚印入网。半血后有第三道，别急着折返。','猎索|金索|追|脚印|半血|怎么引|折返|入网'],
+['蚀月狼王怎么引','被追就顺着箭头穿过两道金索，再往前跑，让狼王踩着脚印入网。半血后有第三道，别急着折返。近战输出不会被追。','猎索|金索|追|脚印|半血|怎么引|折返|入网'],
 ['狼王的血痕怎么消','治疗尽快把被点名的人抬到八成血，没止住血会多来一只幼狼。','血痕|流血|止血|治疗|点名|奶'],
 ['狼王嚎叫为什么这么疼','副坦拉住幼狼，输出优先清掉，活着的幼狼越多嚎叫越疼。英雄里猎索只能压住狼王，剩下的幼狼照样会合嚎。','嚎叫|幼狼|小狼|副坦|狼群']
 ]);
@@ -61048,7 +61098,7 @@ add('nt_witch',['化身还在，别打女巫本体','贯镜光对准了，锁线
 ['女巫的万镜回响要打断吗','要。活着的化身会追加全团伤害，打断回响还能趁镜甲开裂打一轮爆发。','回响|打断|镜甲|爆发|群伤']
 ]);
 add('nt_rider',['骑阵分两波，先躲亮的道','骑士落马了，别再打马，打头！'],[
-['无头骑士怎么打下马','冲锋点你时绕到金柱背后，让柱子挡在你和骑士之间。等冲锋锁定再侧闪，撞空了还能趁回马补一次。英雄难度撞柱还会反伤骑士。','冲锋|落马|下马|回马|柱|撞空|点名'],
+['无头骑士怎么打下马','冲锋点你时绕到金柱背后，让柱子挡在你和骑士之间。等冲锋锁定再侧闪，撞空了还能趁回马补一次。近战输出不会被点。英雄难度撞柱还会反伤骑士。','冲锋|落马|下马|回马|柱|撞空|点名'],
 ['无头骑士倒下后要换目标吗','撞柱后立刻转火头颅。只有八秒，打头能造成 2.4 倍伤害，别把爆发浪费在身体上。','集火|头颅|骑士之首|转火|换目标|打谁|打不动|几秒|爆发'],
 ['无头骑士的幽骑怎么躲','整个场地切成十来条道，幽骑分两波冲过去：先亮红的道先冲，紫色的是下一波。站在没亮的道里，第一波冲过去马上挪进刚踩过的道。半血后先横后竖，英雄再补一波斜冲，要找横竖都不亮的格子。落马后的折返也是全场两波，边躲边打头，被撞会断读条。','幽骑|横冲|纵冲|红道|半血|夹击|折返']
 ]);

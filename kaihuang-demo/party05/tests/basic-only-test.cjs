@@ -32,7 +32,7 @@ function run(){
     e.hp=e.hpMax=1e7;e.combat=true;
     p.x=e.x-45;p.y=e.y;p.target=e.id;p.res=p.resMax;
     if(p.cls==='rogue')p.cp=5;
-    if(p.cls==='paladin')addBuff(e,'seal',15,{n:3});
+    if(p.cls==='paladin')addBuff(e,'seal',15,{by:p.id,n:3});      // 圣印各记各的
     return {g,p,e};
   }
   let cases=0;
@@ -116,7 +116,11 @@ function run(){
     const hit=()=>{g.t++;g.tick++;p.res=p.resMax;p.gcd=p.cds.pl_strike=0;
       const hp=e.hp;applyInput(g,p,g.input);return hp-e.hp};
     const base=hit();hit();hit();ok(hit()>base*3);eq(hasBuff(e,'seal').n,3);
-    hasBuff(e,'seal').n=2;eq(hit(),base);eq(hasBuff(e,'seal').n,3)
+    hasBuff(e,'seal').n=2;eq(hit(),base);eq(hasBuff(e,'seal').n,3);
+    // 同队圣骑士挂的印不算自己的：他没满不拖后腿，他满了也不顶用
+    p.khFocus=null;e.buffs.length=0;addBuff(e,'seal',99,{by:-9,n:1});addBuff(e,'seal',99,{by:p.id,n:3});
+    hit();hit();hit();ok(hit()>base*3);
+    hasBuff(e,'seal',-9).n=3;hasBuff(e,'seal',p.id).n=1;eq(hit(),base);eq(hasBuff(e,'seal',p.id).n,2)
   }
   console.log('基础自动仅使用职业基础技通过，共 '+cases+' 组，含换槽、移动、脱战、满印预按和风刃保护。');
 }

@@ -93,12 +93,14 @@ function khBasicFocus(g,u,id,t){
   if(!s||s.tid!==t.id||s.branch!==branch||g.t-s.last>3)s=u.khFocus={tid:t.id,branch,n:0};
   s.last=g.t;
   if(++s.n<4)return 1;
-  if(id==='r_cut'&&!(u.cp>=5)||id==='pl_strike'&&hasBuff(t,'seal')?.n!==3||id==='w_slash'&&u.res<80)return 1;
+  if(id==='r_cut'&&!(u.cp>=5)||id==='pl_strike'&&hasBuff(t,'seal',u.id)?.n!==3||id==='w_slash'&&u.res<80)return 1;
   const add=id==='h_aim'&&u.pet?.tid!==t.id ? .22 : bonus;
   return 1+add*clamp((u.lv-15)/25,0,1)
 }
-// 炎系主修的两招在野外和副本少耗一成法力。技能页也使用这个静态值。
+// 炎系主修的两招在野外和副本少耗一成法力，咒、惩戒、冰、雷主修所有技能少耗四分之一，咒焰先按 40 算。技能页也使用这个静态值。
+const KH_THRIFT={priest3:.75,paladin3:.75,mage2:.75,mage3:.75};
 function khFireCost(u,id,base){
+  const khT=KH_THRIFT[u.cls+(u.flags?.khBranch||0)];if(khT)return Math.round((id==='p_prayer'&&u.flags.t_hexflame?base*4/7:base)*khT);
   if(u.cls!=='mage'||u.flags?.khBranch!==1)return base;
   if(id==='m_pyro'||(id==='m_bolt'&&!u.flags.t_frostbolt))return Math.round(base*.9);
   return base;
@@ -124,7 +126,7 @@ function khLightCostK(u) {
 }
 function khSkillCost0(G,u,id,a) {
   let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
-  if(u===G.player && u.cls==='mage' && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
+  if(u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
     base=khFireCost(u,id,base);
   const k=id==='pl_light'&&u===G.player&&(G.kind==='field'||G.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(G.mode) ? khLightCostK(u) : 1;
   const cost=k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
@@ -186,7 +188,7 @@ function castSk(G, u, id, loud, basic = false) {
     const aim=G.byId[u.target];
     if(!khWarTarget(u,aim)||(execute&&!khWarExecute(G,u,aim)))return fail('notarget');
   }
-  if (u.kind==='bot' && G.r3 && ydMeleeHold(G,u,id)) return 'moving';
+  if (u.kind==='bot' && G.r3 && (ydMeleeHold(G,u,id) || leapHot(G,u,id))) return 'moving';
   if (u.kind==='bot' && G.ks?.lv>=15 && G.boss?.mob==='tusk' && ksTuskLeap(G,u,id)) return 'moving';
   if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
   if(sk.burst)return khManualCastResult(u,khBurstOpen(G,u,id,fail));
@@ -305,10 +307,10 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, khWarDirect:1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
     case 'w_wall': addBuff(u, 'wall', 6); break;
     case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20 * (u.rageK || 1)); engage(G, tg, u); break;
-    case 'pl_strike': dealDmg(G, u, tg, 190 * m * focus, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
+    case 'pl_strike': dealDmg(G, u, tg, 190 * m * focus, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal', u.id); addBuff(tg, 'seal', 15, { by:u.id, n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
     case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); break;
     case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
-    case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
+    case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: (khPvpG(G)?55:72) * m, thr: 3, by: u.id }); break;
     case 'pl_ward': tg.khWardSource=null; tg.t2ward=0; tg.shU=u.id; tg.shK=id; tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
     case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * focus * u.pow, khDot:u.flags.sear?'sear':null, khDps:70*m*u.pow }); break;
     case 'p_mend': {
@@ -349,9 +351,9 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'w_rage': addBuff(u, 'berserk', 10); break;
     case 'pl_shield': addBuff(u, 'immune', 3); break;
     case 'pl_dawn': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 420 * m); break;
-    case 'pl_judge': { const b = hasBuff(tg, 'seal'), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
+    case 'pl_judge': { const b = hasBuff(tg, 'seal', u.id), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
     case 'h_pierce': { const a = datan2(tg.y - u.y, tg.x - u.x), cs = dcos(a), sn = dsin(a); for (const e of G.units) if (e.team === 1 && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if ((empowered && e===tg) || (al > 0 && al < 540 && pe < 26 + e.r)) dealDmg(G, u, e, 450 * m, { phys: 1, crit: empowered?.data?.lethal }) } ev(G, { k: 'pierce', u: u.id, a }); u.act = 'shoot' } break;
-    case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
+    case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; let khBit=dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if(khBit<0)khBit=-khBit-1; if(u===G.player&&khBit>0&&!khPvpG(G))for(const e of t2foes(G,u,tg.x,tg.y,160))if(e!==tg&&e.combat)dealDmg(G,u,e,khBit*.8,{raw:1,khEcho:1,khExtra:1,khOr:1,nocrit:1}); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
     case 'h_bomb': if(empowered?.data?.trap){khArcTrap(G,u,tg,m,empowered);break} G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: 1, s: u.id, tid: tg.id, dmg: 520 * m * u.pow }); engage(G, tg, u); u.act = 'shoot'; break;
     case 'r_stab': dealDmg(G, u, tg, 235 * m, { phys: 1, melee: 1, crit: behind(u, tg) ? 1 : 0 }); khComboAdd(G, u, 2); u.act = 'atk'; break;
     case 'r_cloud': G.fz.push({ id: G.nid++, k: 'cloud', x: tg.x, y: tg.y, r: 110, t: 8, acc: 0, dmg: 78 * m, thr: 1, by: u.id }); engage(G, tg, u); break;

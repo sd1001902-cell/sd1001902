@@ -84,11 +84,11 @@ khRegister('paladin',[
    note(g,u,p){if(p.s.dawn)return '光明降临 '+p.s.dawn+'/3'}
   },
   {name:'神圣裁决',id:'pl_judge',color:'#ffc554',skills:['pl_strike','pl_judge'],
-   steps:['圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，最终审判追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
+   steps:['野外和副本中，所有技能耗蓝降低 25%。你叠的圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，最终审判追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
    before(g,u,p,id,t,a){
-     if(id==='pl_strike')p.s.full=hasBuff(t,'seal')?.n>=3;
+     if(id==='pl_strike')p.s.full=hasBuff(t,'seal',u.id)?.n>=3;
      if(id==='pl_judge' && a){
-       p.s.seals=hasBuff(t,'seal')?.n||0;
+       p.s.seals=hasBuff(t,'seal',u.id)?.n||0;
        p.s.execute=p.rank>=3 && t.hp<t.hpMax*.3?t.id:0;
        p.s.extra=0;
      }
@@ -99,9 +99,9 @@ khRegister('paladin',[
      }
    },
    after(g,u,p,id,t,a){
-     if(id==='pl_strike' && t.alive && !p.s.full && hasBuff(t,'seal')?.n===3)khHolyJudge(g,u);
+     if(id==='pl_strike' && t.alive && !p.s.full && hasBuff(t,'seal',u.id)?.n===3)khHolyJudge(g,u);
      if(id!=='pl_judge' || !a || !t.alive || p.rank<2)return;
-     if(p.s.seals)addBuff(t,'seal',15,{n:Math.min(p.s.seals,p.rank===4 && hasBuff(u,'t_ray')?2:1)});
+     if(p.s.seals)addBuff(t,'seal',15,{by:u.id,n:Math.min(p.s.seals,p.rank===4 && hasBuff(u,'t_ray')?2:1)});
      if(p.s.extra>0)dealDmg(g,u,t,p.s.extra,{khExtra:1,khEcho:1,nocrit:1,raw:1});
    }
   }
@@ -203,7 +203,7 @@ khRegister('priest',[
    note(g,u,p){if(p.s.bell)return '神圣屏障 '+p.s.bell+'/3'}
   },
   {name:'灵魂共鸣',id:'p_drain',color:'#ca96ff',skills:['p_smite','p_drain'],
-   steps:['同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','灵魂收割使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],
+   steps:['野外和副本中，所有技能耗蓝降低 25%，咒焰只耗 30 点。同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','灵魂收割使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],
    before(g,u,p,id,t){
      if(id==='p_soulburn' && p.rank===4){
        const b=hasBuff(t,'drain',u.id);

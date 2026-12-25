@@ -149,7 +149,7 @@ function khDutyEvent(G, o) {
       else if (heal) khCall(G, 'drum', '鼍鼓连震三次，准备群疗');
       break;
     case 'ydSludge':
-      if (!tk) khCall(G, 'sludge', D.mob === 't_taotie' ? '先分摊喷泥，再散开解疫潮' : o.t === P.id ? '喷泥点你，靠向大队后站稳' : '喷泥至少五人，站进直线分摊');
+      if (!tk) khCall(G, 'sludge', D.mob === 't_taotie' ? '先分摊喷泥，再散开解疫潮' : o.t === P.id ? '喷泥点你，靠向大队后站稳' : '喷泥，全队站进直线分摊');
       break;
     case 'ydSludgeBoom':
       if (!tk && !o.me) khCall(G, 'sludge', '喷泥漏分摊，要站进直线', -1);
@@ -185,7 +185,7 @@ function khDutyEvent(G, o) {
         else if (D.mended) khCall(G, 'heart', '噬心已破，补全团血量', 1);
       }
       break;
-    case 'gather': if (!tk) khCall(G, 'gather', o.t === P.id ? '坍缩点你，到人群中站稳' : '进' + G.byId[o.t].name + '的圈，至少七人分摊'); break;
+    case 'gather': if (!tk) khCall(G, 'gather', o.t === P.id ? '坍缩点你，到人群中站稳' : '进' + G.byId[o.t].name + '的圈，全队分摊'); break;
     case 'gatherBoom': if (!tk && len2(P.x - o.x, P.y - o.y) > o.r) khCall(G, 'gather', '坍缩没进圈，分摊少一人', -1); break;
     case 'dance': D.dance = 1; khCall(G, 'dance', '乱舞，跟安全区转，连中三拍伤全团'); break;
     case 'danceHit': if (o.t === P.id && D.dance) { D.dance = 0; khCall(G, 'dance', '踩到乱舞，跟紧下一块安全区', -1) } break;

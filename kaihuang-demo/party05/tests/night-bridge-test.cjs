@@ -4,9 +4,13 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const raw=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(raw);
 function bridgeTest(){
-  function scene(mob,cls,heroic,late,start=0,ring=false,seed=45119){
+  function scene(mob,cls,heroic,late,start=0,ring=false,seed=45119,ti=-1){
     const ch=newChar('seal','human',cls,'桥头');
     ch.lv=40;
+    if(ti>=0){
+      for(const tree of botTrees(cls,ti))for(const t of TREE[cls][tree].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
+      assert(khMainSet(ch,ti));
+    }
     const done=mob==='nt_gargoyle'?[]:['nt_gargoyle'];
     const g=newDungeon(charStats(ch),'night',seed,{heroic,from:0,done});
     for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
@@ -65,6 +69,14 @@ function bridgeTest(){
         checks++;
       }
     }
+  }
+  // 十八个主修各开一次：引撞、带狼只点远程输出的玩家。近战输出、坦克、治疗都由队友去引。
+  for(const mob of ['nt_gargoyle','nt_wolf'])for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
+    const {g,p,j}=scene(mob,cls,true,false,0,false,45119,ti),lead=g.byId[j.marks[0].by];
+    const far=roleOf(p)==='dps'&&['hunter','mage','priest'].includes(cls);
+    assert.equal(lead===p,far,mob+' '+cls+ti);
+    if(!far)assert(roleOf(lead)==='dps'&&!CLS[lead.cls].auto?.melee,'优先换远程输出');
+    checks++;
   }
   const wrong=follow(scene('nt_gargoyle','mage',true,false),'idle');
   assert.equal(wrong.n.miss,1);

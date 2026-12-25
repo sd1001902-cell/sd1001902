@@ -79,9 +79,9 @@ Object.assign(SK, {
   w_rage:    TS('狂暴', 'flame', '#f0603c', { cd: 45, gcd: 0, tg: 'self' }, '10 秒内暴击率 +30%，普通攻击快三成。'),
   pl_shield: TS('圣盾', 'ward', '#fff0b0', { cd: 60, gcd: 0, tg: 'self' }, '3 秒内不受任何伤害。'),
   pl_dawn:   TS('普照', 'prayer', '#f0e0a0', { cd: 25, cost: 120, tg: 'self' }, '立刻给全队加一口血。'),
-  pl_judge:  TS('审判', 'smite', '#f0c060', { cd: 8, cost: 40, range: 360 }, '远远一击，引爆目标身上的圣印（每层再加伤害），并让它 8 秒内多挨 8%。'),
+  pl_judge:  TS('审判', 'smite', '#f0c060', { cd: 8, cost: 40, range: 360 }, '远远一击，引爆你叠的圣印（每层再加伤害），并让目标 8 秒内多挨 8%。'),
   h_pierce:  TS('穿云箭', 'aim', '#9fd8ff', { cast: 1.5, cd: 12, cost: 40, range: 480 }, '读条 1.5 秒，一箭穿透一条线上所有的怪。'),
-  h_bite:    TS('扑咬', 'slash', '#d8a060', { cd: 10, cost: 20, gcd: 0, range: 480 }, '让契兽扑上去狠咬一口，目标流血 8 秒。'),
+  h_bite:    TS('扑咬', 'slash', '#d8a060', { cd: 10, cost: 20, gcd: 0, range: 480 }, '让契兽扑上去狠咬一口，目标流血 8 秒。野外和副本中，目标周围 160 码内的交战敌人各受八成伤害。'),
   h_bomb:    TS('爆裂陷阱', 'trap', '#f0803c', { cd: 14, cost: 30, range: 420 }, '往目标脚下扔一个陷阱，1 秒后炸开一片。'),
   r_stab:    TS('背刺', 'exec', '#e0d0c0', { cd: 4, cost: 40, range: 'melee' }, '狠狠一刺，得 2 个连击点；在目标背后时必定暴击。'),
   r_cloud:   TS('毒雾', 'poison', '#90d060', { cd: 16, cost: 30, range: 300 }, '在目标脚下放一片毒雾 8 秒，里面的怪持续掉血。'),
@@ -91,7 +91,7 @@ Object.assign(SK, {
   p_drain:   TS('灼魂', 'smite', '#c090ff', { cd: 12, cost: 50, range: 440 }, '目标 6 秒内持续掉血，掉的血一半回给你。'),
   m_pyro:    TS('炎爆', 'meteor', '#f0603c', { cast: 2, cd: 8, cost: 80, range: 440 }, '读条 2 秒，命中后灼烧 6 秒。主修炎系时，炎弹暴击可使下一发炎爆瞬发。'),
   m_freeze:  TS('冰封', 'ring', '#9fd8ff', { cd: 14, cost: 70, tg: 'self' }, '把周围的怪冻住 4 秒并造成伤害。'),
-  m_chain:   TS('连环电', 'quick', '#b58cf0', { cd: 8, cost: 50, range: 440 }, '一道电在最多 4 个怪之间跳。'),
+  m_chain:   TS('连环电', 'quick', '#b58cf0', { cd: 8, cost: 50, range: 440 }, '一道电在最多 4 个怪之间跳。野外和副本中第一下最重，弹到旁边的不到三成。'),
 });
 CLS.warrior.buff = 'w_shout'; CLS.paladin.buff = 'pl_bless'; CLS.priest.buff = 'p_pray'; CLS.mage.buff = 'm_wit'; CLS.hunter.buff = 'h_horn'; CLS.rogue.buff = 'r_oil';
 const PB_DUR = 600, MELEE_R = 52;      // 近战够得着的距离（原来 34，怪够得着 60，人却够不着，手感很怪）

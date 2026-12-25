@@ -60,7 +60,7 @@ const NT_MANOR=(()=>{
   function spill(g,b,n,m){
     const t=g.t;
     if(t>=m.boil&&!m.moon){
-      const ids=pickMarks3(g,b,3,'ntBoilN');
+      const ids=pickMarks3(g,b,3,'ntBoilN',khMeleeDps(g.player));
       m.boil=t+(n.stage===3?(g.heroic?14:17):23);
       for(const [i,u] of ids.entries()){
         const a=datan2(u.y-b.arena.y,u.x-b.arena.x)+(i-1)*.64;

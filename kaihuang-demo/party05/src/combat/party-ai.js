@@ -7,6 +7,19 @@ function escapeZone(G, u, z) {
     if (d < 3) { const b = G.byId[z.s], bx = b ? u.x - b.x : 0, by = b ? u.y - b.y : 0, bd = len2(bx, by), c = len2(u.x, u.y); if (b && b.alive && bd < 170 && bd > 1) { dx = bx / bd; dy = by / bd } else if (c > 2) { dx = -u.x / c; dy = -u.y / c } else { dx = 1; dy = 0 } }
     else { dx /= d; dy /= d }
   } else { const side = angDiff(z.a, datan2(dy, dx)) >= 0 ? 1 : -1; dx = -dsin(z.a) * side; dy = dcos(z.a) * side }
+  // 团本封场时正外面是墙：沿圆周找最近的场内出口绕出去。
+  if (G.raid && G.seal && z.kind === 'circle') {
+    const F = fightBox(G), need = z.r + u.r + 14;
+    if (!inBox(F, z.x + dx * need, z.y + dy * need, u.r + 2)) {
+      const a0 = datan2(dy, dx); let best = null, bd = 1e9;
+      for (let k = -7; k <= 7; k++) {
+        const a = a0 + k * PI / 8, x = z.x + dcos(a) * need, y = z.y + dsin(a) * need;
+        if (!inBox(F, x, y, u.r + 2)) continue;
+        const l = len2(x - u.x, y - u.y); if (l < bd) { bd = l; best = [x, y] }
+      }
+      if (best) { dx = (best[0] - u.x) / (bd || 1); dy = (best[1] - u.y) / (bd || 1) }
+    }
+  }
   u.mx = dx; u.my = dy;
 }
 function wantIntr(G, u) {
@@ -89,7 +102,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   const burst=u.kind==='bot' && u.khBurst && (G.ks?ksExperience(G,u):khCrewMastery(G,u))>=7 ? khBurstKey(G,u) : '';
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   { // 天赋学到的技能：条件到了就用
-    const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal');
+    const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal', u.id);
     const want = { w_reflect: () => u === G.tank && u.hp < u.hpMax * .7, w_cleave: () => !u.flags.sunder || (sd && sd.n >= 2) || tg.hp < tg.hpMax * .3, w_rage: () => tg.kind === 'boss' || foes.length > 1, pl_shield: () => u.hp < u.hpMax * .3,
       pl_dawn: () => hurt(.7) >= 2, pl_judge: () => !u.flags.seal || (sl && sl.n >= 3), h_pierce: () => still, h_bite: () => true, h_bomb: () => true, r_stab: () => (u.cp || 0) < 4, r_cloud: () => tg.hp > 900 * tg.pow, r_flurry: () => u.res < 45,
       p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow && (!playerPve || roleOf(u)!=='heal' || G.party.length===1 || (u.res>u.resMax*.6 && !hurt(.82))), m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };

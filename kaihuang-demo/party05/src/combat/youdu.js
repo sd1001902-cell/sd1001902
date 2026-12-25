@@ -33,11 +33,12 @@ function mech3Stage(G) {
   ydStage(G);      /* 幽都狱第二步（23_raid2.js） */
 }
 function mech3Reset(G, e) { const R = G.r3; if (!R) return; for (const u of G.party) { if (u.swal > 0) { u.swal = 0; u.stun = 0 } u.habs = 0 } mech3Stage(G); e.fly = null; ydReset(G, e) }
-/* 点 n 个人（不点两个坦克、不点被吞的）；隔一次必点玩家一次 */
-function pickMarks3(G, e, n, key) {
+/* 点 n 个人（不点两个坦克、不点被吞的）；隔一次必点玩家一次，soft 为真时全凭随机 */
+const khMeleeDps=u=>roleOf(u)==='dps'&&!!CLS[u.cls].auto?.melee;
+function pickMarks3(G, e, n, key, soft) {
   const P = G.player, pool = G.party.filter(p => p.alive && !isTank(G, p) && !(p.swal > 0)); n = Math.min(n, pool.length); e[key] = (e[key] || 0) + 1;
   for (let i = 0; i < n; i++) { const j = i + Math.floor(G.rnd() * (pool.length - i)), t = pool[i]; pool[i] = pool[j]; pool[j] = t }
-  if (e[key] % 2 === 1 && P.alive && !isTank(G, P) && pool.indexOf(P) >= n) pool[0] = P;
+  if (!soft && e[key] % 2 === 1 && P.alive && !isTank(G, P) && pool.indexOf(P) >= n) pool[0] = P;
   pool.length = n; return pool;
 }
 /* 噬心：治疗先被吃掉（算在治疗的人头上），吃满了才真的加上 */
@@ -160,6 +161,15 @@ function danceDetour(u, boss, goal, dir) {
   u.my = (dy*cos + dx*sin)/d;
 }
 // 仅在队友已开始应对时留住位移。风影的近战技会自动绕背，落点安全时仍可出手。
+// 影步、幻影、冲锋、千军的落点在没落地的红圈里，就先不放。
+function leapHot(G, u, id) {
+  if (id !== 'r_step' && id !== 'r_phantom' && id !== 'w_charge' && id !== 'w_army' || !G.zones.length) return false;
+  const t = G.byId[u.target];
+  if (!t) return false;
+  const d = t.r + u.r + 6, a = id === 'w_charge' ? datan2(u.y - t.y, u.x - t.x) : t.face + PI;
+  const x = t.x + dcos(a) * d, y = t.y + dsin(a) * d;
+  return G.zones.some(z => z.team === 0 && z.kind !== 'soak' && inZone(z, x, y, 10));
+}
 function ydMeleeHold(G, u, id) {
   const r = G.r3;
   if ((!r.dance && !r.inhale) || (u.cls !== 'warrior' && u.cls !== 'rogue')) return false;
@@ -319,6 +329,10 @@ function mech3Duty(G, u) {
     for (const f of G.units) if (f.team === 1 && f.alive && f.combat && f !== B && !f.fly) { const t = G.byId[f.target]; if (t && t.alive && !isTank(G, t) && !hasBuff(f, 'taunt') && G.t - f.combatT > .8) { const k = u.target; u.target = f.id; if (castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt') !== 'ok') u.target = k; return 0 } }
     if (B && B.alive && B.combat && !B.fly && !G.units.some(f => f.team === 1 && f.alive && f !== B && f.target === u.id)) {
       const cx = -dsin(B.face), cy = dcos(B.face), sd = (u.x - B.x) * cx + (u.y - B.y) * cy >= 0 ? 1 : -1, g = { x: B.x + cx * sd * (B.r + u.r + 14), y: B.y + cy * sd * (B.r + u.r + 14), r: u.r }; clampB(G, g); u.target = B.id;
+      // 脚下有红圈就先放下站位去躲；侧面那个位置有红圈就先原地等。
+      const hot = (x, y) => G.zones.some(z => z.team === 0 && z.kind !== 'soak' && inZone(z, x, y, 16));
+      if (hot(u.x, u.y)) return 0;
+      if (hot(g.x, g.y)) return dutyStand(G, u);
       if (len2(g.x - u.x, g.y - u.y) > 22) { moveTo(u, g.x, g.y, 8); return 1 } return dutyStand(G, u);
     }
   }

@@ -41,16 +41,19 @@ function run(){
     check.equal(used('pl_light'),1);check(t.hp>t.hpMax*.6);check.equal(p.ftarget,p.id);
   }
   {
-    const {g,p,b,act,used}=make('paladin',2);
-    addBuff(b,'seal',15,{n:3});khHolyJudge(g,p);
+    // 圣印按人分开，自动循环只看自己叠的。队友的满印不算，照常先补印
+    const {g,p,b,mate,act,used}=make('paladin',2),ally=mate(),mine=()=>hasBuff(b,'seal',p.id)?.n||0;
+    addBuff(b,'seal',15,{by:ally.id,n:3});act();
+    check.equal(used('pl_ray')+used('pl_judge'),0);check.equal(mine(),1);
+    addBuff(b,'seal',15,{by:p.id,n:3});khHolyJudge(g,p);p.gcd=0;
     act();check.equal(used('pl_ray'),1);check.equal(used('pl_judge'),0);
-    check.equal(hasBuff(b,'seal').n,3);p.gcd=0;act();
-    check.equal(used('pl_judge'),1);check.equal(hasBuff(b,'seal').n,2);
+    check.equal(mine(),3);p.gcd=0;act();
+    check.equal(used('pl_judge'),1);check.equal(mine(),2);check.equal(hasBuff(b,'seal',ally.id).n,3);
     check(!khReady(g,'pl_judge'));
   }
   {
     const {g,p,b,act,used}=make('paladin',2);
-    addBuff(b,'seal',15,{n:3});khHolyJudge(g,p);
+    addBuff(b,'seal',15,{by:p.id,n:3});khHolyJudge(g,p);
     p.res=khSkillCost(g,p,'pl_judge')-1;act();
     check.equal(used('pl_strike'),0);check.equal(used('pl_ray'),0);
     p.res++;act();check.equal(used('pl_judge'),1);
@@ -96,6 +99,20 @@ function run(){
     check.equal(khSkillCost(g,bot,'pl_light'),cost);
     g.kind='arena';check.equal(khSkillCost(g,p,'pl_light'),cost)
   }
+  // 惩戒和咒的主修在野外、副本少耗法力，咒焰另按四十算。队友、竞技场、战场照原价，技能页写的和实战一样。
+  for(const [cls,ids] of [['paladin',['pl_strike','pl_judge','pl_ground','pl_ray']],['priest',['p_smite','p_drain','p_soulburn','p_prayer']]]){
+    const {g,p,mate}=make(cls,2),bot=mate(),k=KH_THRIFT[cls+3];check(k<1);
+    // 流派说明第一条写的就是这两个数
+    const step=khPathDef(cls,2).steps[0];check(step.includes('耗蓝降低 '+Math.round(100-100*k)+'%'),step);
+    if(cls==='priest')check(step.includes('咒焰只耗 '+khSkillCost(g,p,'p_prayer')+' 点'),step);
+    for(const id of ids){
+      const full=tal2Cost(g,p,id),base=id==='p_prayer'?40:full,want=Math.round(base*k),label=SK[id].n;
+      if(id==='p_prayer'){check(p.flags.t_hexflame);check.equal(full,70)}
+      check.equal(khSkillCost(g,p,id),want,label);check.equal(khFireCost(p,id,skv(p,id,'cost')),want,label+' 技能页');
+      check.equal(khSkillCost(g,bot,id),full,label+' 队友');
+      for(const kind of ['arena','bg']){g.kind=kind;check.equal(khSkillCost(g,p,id),full,label+' '+kind);g.kind='field'}
+    }
+  }
   // 咒焰只在可同时命中第二名交战敌人时优先。玩家没带圣击时依旧可用来填充。
   for(const npc of [false,true])for(const pack of ['single','near','far','idle','noSmite']){
     const {g,p,b,mate}=make('priest',2),u=npc?mate():p;
@@ -123,4 +140,4 @@ assert(js);
 vm.runInNewContext(js.replace('/* party05-end */',()=> '('+run.toString()+')()'),{
   check:assert,window:{addEventListener(){}},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},setInterval(){}
 },{timeout:30000});
-console.log('通过 · 圣骑士和牧师六主修循环、预留法力、走位、技能栏及对战隔离');
+console.log('通过 · 圣骑士和牧师六主修循环、预留法力、惩戒和咒的耗蓝、走位、技能栏及对战隔离');

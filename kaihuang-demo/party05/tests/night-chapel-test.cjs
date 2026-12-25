@@ -1,8 +1,13 @@
 'use strict';
 function testChapel(){
-  function fight(mob,cls,heroic,late,edge=0,seed=45119){
+  // ti 不写就是没点天赋：战士是坦克，牧师是治疗，法师、刺客是输出。
+  function fight(mob,cls,heroic,late,edge=0,seed=45119,ti=-1){
     const ch=newChar('seal','human',cls,'教堂演练');
     ch.lv=40;
+    if(ti>=0){
+      for(const tree of botTrees(cls,ti))for(const t of TREE[cls][tree].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
+      assert(khMainSet(ch,ti));
+    }
     const list=raidBosses('night');
     const g=newDungeon(charStats(ch),'night',seed,{from:0,done:list.slice(0,list.indexOf(mob)),heroic});
     if(!g.m7)m7Init(g);
@@ -33,15 +38,17 @@ function testChapel(){
   function step(g){
     g.t+=TICK;ntTick(g,TICK);
   }
+  // 冲锋不点近战输出，改由队友去引，所以全队都按自己的职责走位。miss 是被点的人头几次故意站错。
   function ride({g,p,b,n,j},miss=0){
     const end=g.t+22;
+    function go(u){
+      u.mx=u.my=0;ntDuty(g,u);
+      u.x+=u.spd*u.mx*TICK;u.y+=u.spd*u.my*TICK;
+    }
     while(n.cast&&g.t<end){
-      p.mx=p.my=0;
-      if(!j.pillar||j.tries>miss){
-        ntDuty(g,p);
-        p.x+=p.spd*p.mx*TICK;p.y+=p.spd*p.my*TICK;
-      }else if(j.pillar&&!j.lock){
-        p.x=b.x;p.y=b.y+65;
+      for(const u of g.party)if(u.alive){
+        if(u.id!==j.by||!j.pillar||j.tries>miss)go(u);
+        else if(!j.lock){u.x=b.x;u.y=b.y+65}
       }
       step(g);
     }
@@ -55,6 +62,9 @@ function testChapel(){
         const {g,b,p,n,j}=s;
         const initial=b.hp;
         ride(s);
+        const melee=roleOf(p)==='dps'&&!!CLS[p.cls].auto?.melee,lead=g.byId[j.by];
+        assert.equal(melee,cls==='rogue');assert.equal(lead!==p,melee,cls+' 引冲锋的人');
+        if(melee)assert(roleOf(lead)==='dps'&&!CLS[lead.cls].auto?.melee,'优先点远程输出');
         assert.equal(initial-b.hp,heroic?Math.round(.045*(n.hero==='dps'?.80:1)*b.hpMax):0);
         assert.equal(j.tries,1);
         assert.equal(n.sweep,1+Number(late));
@@ -74,6 +84,23 @@ function testChapel(){
         count++;
       }
     }
+  }
+  // 十八个主修各引一次：只有近战输出不被点。没有别人能引时，近战输出也得上。
+  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
+    const {g,p,b,n,j}=fight('nt_rider',cls,true,false,0,45119,ti);
+    const melee=roleOf(p)==='dps'&&['warrior','paladin','rogue'].includes(cls);
+    assert.equal(khMeleeDps(p),melee);
+    const call=()=>{j.wave=null;j.pillar=null;j.tries=0;b.bc=null;g.ev.length=0;step(g);assert(j.pillar);return g.ev.find(e=>e.k==='khDuty').text};
+    let text=call();assert.equal(j.by===p.id,!melee,cls+ti);
+    assert.equal(text,melee?'让开冲锋线':'拉到金柱背后');
+    assert.equal(NT_CHAPEL.status(g,b,n),melee?'队友在引 · 让开冲锋线':'引到金柱后方');
+    g.ev.length=0;NT_CHAPEL.start(g,b,{...n});
+    assert.equal(g.ev.find(e=>e.k==='khDuty').text,'避开幽骑 · '+(melee?'让开冲锋线':'引冲锋撞金柱'));
+    if(melee){
+      for(const u of g.party)if(u!==p)u.alive=false;
+      text=call();assert.equal(j.by,p.id);assert.equal(text,'拉到金柱背后');
+    }
+    count++;
   }
   for(const miss of [1,2]){
     const s=fight('nt_rider','priest',false,false);

@@ -130,12 +130,29 @@ function run(){
     const {u,s,g,t,act,got,mul,up}=stage('mage0',3,6,auto);
     close(mul('m_pyro'),up(.18));close(mul('m_bolt'),up(.18));
     check.equal(khV2Cost(g,u,'m_pyro',40),34);check.equal(khV2Cost(g,u,'m_bolt',40),34);
-    u.crit=1;g.rnd=()=>.65;act('m_bolt');check.equal(u.khPyroIcd,7);
-    repeat(4,i=>{
-      const a=khReady(g,'m_pyro');check.equal(a?.data.chain,i+1);khProcTake(g,u,a);
-      act('m_pyro',a);check.equal(s.pyros,(i+1)%3);check.equal(got(6)>0,i>=2);
-    });
-    check.ok(!khReady(g,'m_pyro'));act('m_pyro');check.equal(s.pyros,1);
+    // 手动不掷骰子：强化炎爆每次暴击攒七成，攒满再给一发，余数带到下一轮。全自动没有主修对象，仍按七成几率。两边每轮最多四发
+    u.crit=1;act('m_bolt');check.equal(u.khPyroIcd,7);
+    let n=0;
+    const round=()=>{
+      if(n){u.khPyroIcd=0;act('m_bolt')}
+      let k=0;
+      for(let a;a=khReady(g,'m_pyro');){
+        check.equal(a.data.chain,++k);khProcTake(g,u,a);act('m_pyro',a);
+        check.equal(s.pyros,++n%3);check.equal(got(6)>0,n>=3);
+      }
+      return k
+    };
+    for(const luck of [.65,.75]){
+      g.rnd=()=>luck;if(!auto)khPath(g,u).s.luck=undefined;
+      check.equal(Array.from({length:6},round).join(),auto?luck<.7?'4,4,4,4,4,4':'1,1,1,1,1,1':'2,4,1,3,3,4');
+    }
+    act('m_pyro');check.equal(s.pyros,n%3,'没强化的不计数');
+  }
+  {
+    // 没有四件时每次攒一半：每暴击两次再给一发
+    const {u,g,act}=stage('mage0',1);u.crit=1;const give=[];
+    repeat(4,()=>{u.khPyroIcd=0;act('m_bolt');for(let a;a=khReady(g,'m_pyro');){khProcTake(g,u,a);act('m_pyro',a);give.push(+!!khReady(g,'m_pyro'))}});
+    check.equal(give.join(),'1,0,1,0,1,0,1,0');
   }
   {
     const {u,s,g,t,act,mul,got,up}=stage('mage1',1);

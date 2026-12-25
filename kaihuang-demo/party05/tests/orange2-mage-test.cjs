@@ -50,8 +50,9 @@ function run(){
     has(M[1][5],'最多存 '+KH_MG.cap+' 层','留 '+KH_MG.hold+' 秒','多打 '+KH_MG.chain*100+'%','最多'+ten[KH_MG.chain*KH_MG.links*10]+'成','每放出 '+KH_MG.lances+' 发','读条 '+KH_MG.spikeRead+' 秒','普通冰刺的 '+KH_MG.spike+' 倍','各受'+ten[KH_MG.side*10]+'成');
     has(M[1][6][1],KH_MG.field+' 秒冰面','最多'+ten[KH_MG.fields]+'条','快 '+Math.round((1-KH_MG.slick)*100)+'%');
     has(M[1][7][1],'打出'+ten[KH_MG.kun*10]+'成','攒 '+KH_MG.winter+' 发');
-    has(M[2][5],'主目标','提高 '+KH_MG.dis*100+'%','回 '+KH_MG.mana+' 点');
-    has(M[2][6][1],'每 '+KH_MG.every+' 次','放电 '+KH_MG.orb*100+'%');has(M[2][7][1],KH_MG.free+' 发炎弹');
+    const B=KH_BALL;check.equal(B.need[0],B.need[1]);
+    has(M[2][5],'每放电 '+B.need[0]+' 次','满层放电的 '+B.mul[0]+' 倍','各受'+ten[B.side*10]+'成','不看冷却','不耗法力');
+    has(M[2][6][1],B.mul[1]+' 倍',B.free+' 发炎弹');has(M[2][7][1],'每 '+B.need[2]+' 次',B.mul[2]+' 倍');
     const K=KH_ORANGE_COMMON.mage;has(K[5],KH_MG.land[0]+' 秒内');has(K[6][1],KH_MG.land[1]+' 秒','回 '+KH_MG.back+' 点');has(K[7][1],KH_MG.again+' 秒内');
   }
 
@@ -172,22 +173,40 @@ function run(){
   /* ---------- 九霄雷环 ---------- */
   // 充能叠满再出手：放电一次
   const shock=(g,p,e)=>{p.stk={id:'charge',n:t2charge(p),t:8};p.t2s.dis=1;p.res=100;const was=seen.length;releaseSkill(g,p,'m_bolt',e);seen.push(...g.ev);g.ev.length=0;return seen.slice(was).filter(o=>o.k==='dmg').map(o=>[o.t,o.v])};
+  // 等雷球落地。飞的时候充能补满，好和满层放电直接比
+  const fly=(g,u)=>{for(let i=0;i<sec(1);i++){u.stk={id:'charge',n:t2charge(u),t:8};run(g,1)}};
   {
-    const base=stage(2,0),b1=foe(base.g,40,0);run(base.g,1);const old=new Map(shock(base.g,base.p,base.e));near(base.p.res,100,'不穿不回蓝');
+    // 放电本身和不穿一样，不再加伤也不回蓝。打中两个只算一次，没攒满时连环电照旧
+    const base=stage(2,0),b1=foe(base.g,40,0);run(base.g,1);const old=new Map(shock(base.g,base.p,base.e));
     const {g,p,e}=stage(2),b=foe(g,40,0);run(g,1);const hit=new Map(shock(g,p,e));
-    near(hit.get(e.id)/old.get(base.e.id),1+KH_MG.dis,'主目标',.002);near(hit.get(b.id)/old.get(b1.id),1,'旁边的不变',.002);
-    near(p.res,100+KH_MG.mana*t2charge(p),'打中两个也只回一次');
-    for(let i=0;i<5;i++)shock(g,p,e);run(g,30);check.equal(kinds('orb').length,0,'一阶没有雷球');check.equal(khOrStatus(g,p).label,'雷环');
+    near(hit.get(e.id),old.get(base.e.id),'主目标');near(hit.get(b.id),old.get(b1.id),'旁边的');near(p.res,100,'不回蓝');
+    check.equal(S(p).n,1,'打中两个也只算一次');check.match(khOrStatus(g,p).tip,new RegExp('再放电 '+(KH_BALL.need[0]-1)+' 次'));
+    check.ok(khSkillCost(g,p,'m_chain')>0);check.equal(Object.keys(khOrKeys(g,p).swap).length,0);
+  }
+  for(const tier of [1,2,3]){
+    const {g,p,e}=stage(2,tier),b=foe(g,150,0),off=foe(g,0,220),calm=foe(g,280,0,'tq_panzu',false),need=KH_BALL.need[tier-1];run(g,1);
+    let v=0;for(let i=1;i<=need;i++){check.ok(!khOrKeys(g,p).swap.m_chain,'第 '+i+' 次之前没亮');p.cds.m_chain=6;v=new Map(shock(g,p,e)).get(e.id);check.equal(S(p).n,i)}
+    // 亮了不会自己飞出去，再放电也不多攒。不看冷却、不耗法力
+    shock(g,p,e);run(g,sec(1));check.equal(kinds('orb').length,0,'等玩家自己甩');check.equal(S(p).n,need);
+    const h=khOrStatus(g,p);check.equal(h.value,'已亮');check.match(h.tip,/已变成雷球/);check.equal(khOrKeys(g,p).swap.m_chain.n,'雷球');check.ok(khOrHot(g,p).has('m_chain'));
+    check.equal(p.cds.m_chain,0);check.equal(khSkillCost(g,p,'m_chain'),0);
+    // 走着就能甩，甩完把连环电剩下的冷却还回去
+    g.proj.length=0;seen.length=0;p.gcd=0;p.res=0;p.stk=null;p.mx=1;check.equal(castSk(g,p,'m_chain',true),'ok');p.mx=0;
+    check.equal(p.res,0);check.equal(S(p).n,0);check.equal(p.stk.n,1,'照样叠一层充能');near(p.cds.m_chain,5,'剩下的冷却',.1);
+    seen.push(...g.ev);g.ev.length=0;check.equal(kinds('orb').length,1);check.equal(kinds('orb')[0].fx,p.x);check.equal(kinds('orb')[0].t,e.id);
+    fly(g,p);check.equal(dmg(p,e).length,1);near(dmg(p,e)[0]/v,KH_BALL.mul[tier-1],'雷球是满层放电的几倍',.01);near(dmg(p,b)[0]/dmg(p,e)[0],KH_BALL.side,'穿过去的',.001);
+    check.equal(dmg(p,off).length+dmg(p,calm).length,0);check.ok(!calm.combat);check.equal(S(p).n,0,'雷球不算放电');check.ok(g.led.m[p.id].d.khor_mage_2>=dmg(p,e)[0]);
+    // 二阶起，接下来两发炎弹瞬发，走着也能放，之后照常读条
+    check.equal(S(p).free||0,tier>1?KH_BALL.free:0);check.equal(khOrHot(g,p).has('m_bolt'),tier>1);
+    for(let i=S(p).free||0;i>0;i--){free(p);p.mx=1;check.equal(castSk(g,p,'m_bolt',true),'ok');check.ok(!p.cast);check.equal(S(p).free,i-1)}
+    free(p);p.mx=1;check.equal(castSk(g,p,'m_bolt',true),'moving');p.mx=0;check.equal(castSk(g,p,'m_bolt',true),'ok');check.ok(p.cast);
   }
   {
-    const {g,p,e}=stage(2,3),b=foe(g,150,0),off=foe(g,0,220);run(g,1);
-    let v=0;for(let i=1;i<=KH_MG.every;i++){check.equal(kinds('orb').length,0);v=new Map(shock(g,p,e)).get(e.id)}
-    check.equal(kinds('orb').length,1);check.equal(kinds('orb')[0].fx,p.x);check.equal(S(p).free,KH_MG.free);check.ok(khOrHot(g,p).has('m_bolt'));
-    g.proj.length=0;seen.length=0;p.res=100;run(g,sec(1));
-    near(dmg(p,e)[0],v*KH_MG.orb,'雷球',1);near(dmg(p,b)[0],v*KH_MG.orb,'穿过去',1);check.equal(dmg(p,off).length,0);check.equal(S(p).n,0,'雷球不算放电');
-    // 接下来两发炎弹瞬发，走着也能放，之后照常读条
-    for(let i=KH_MG.free;i>0;i--){free(p);p.mx=1;check.equal(castSk(g,p,'m_bolt',true),'ok');check.ok(!p.cast);check.equal(S(p).free,i-1)}
-    free(p);check.equal(castSk(g,p,'m_bolt',true),'moving');p.mx=0;check.equal(castSk(g,p,'m_bolt',true),'ok');check.ok(p.cast);
+    // 过载的连环电在手：先打它，照常耗蓝，雷球还亮着，马上就能接着甩
+    const {g,p,e}=stage(2);run(g,1);S(p).n=KH_BALL.need[0];khArcOverload(g,p,e,khPath(g,p));
+    check.ok(khSkillCost(g,p,'m_chain')>0);check.ok(!khOrKeys(g,p).swap.m_chain);free(p);check.equal(castSk(g,p,'m_chain',true),'ok');check.ok(p.res<p.resMax);
+    seen.length=0;run(g,1);check.equal(kinds('orb').length,0);check.equal(khOrKeys(g,p).swap.m_chain.n,'雷球');
+    free(p);check.equal(castSk(g,p,'m_chain',true),'ok','亮着就按得动');run(g,1);check.equal(kinds('orb').length,1);check.ok(p.cds.m_chain>1,'连环电的冷却还回去');
   }
   /* ---------- 时空行者护腕 ---------- */
   const push=(g,on)=>{g.input.mx=on?-1:0;g.input.my=0};
@@ -242,7 +261,8 @@ function run(){
   for(const kind of ['arena','bg']){
     const {g,p}=stage(1,3,3);S(p).n=99;C(p).left=1;C(p).until=g.t+9;S(p).list=[{x:p.x,y:p.y,dx:1,dy:0,until:g.t+9}];check.ok(khOrSkate(g,p,'m_bolt'));
     g.kind=kind;check.equal(khIceCap(g,p),KH_ICE.cap);check.equal(khIceKeep(g,p),8);check.ok(!khOrSkate(g,p,'m_bolt'));check.equal(khOrCall(g,p,'read','m_bolt'),undefined);check.equal(khOrStatus(g,p),undefined);
-    const f=stage(0,3).g.player;S(f).until=99;const G2=stage(0,3).g;G2.kind=kind;S(G2.player).until=99;check.ok(khSkillCost(G2,G2.player,'m_pyro')>0,'竞技场没有焚天炎爆');
+    const G2=stage(0,3).g;G2.kind=kind;S(G2.player).until=99;check.ok(khSkillCost(G2,G2.player,'m_pyro')>0,'竞技场没有焚天炎爆');
+    const G3=stage(2,3).g;G3.kind=kind;S(G3.player).n=99;check.ok(khSkillCost(G3,G3.player,'m_chain')>0,'竞技场没有雷球');
   }
   botPos=()=>true;
   const mate=(g,ti,x)=>{const r=botTalOf('mage',40,ti,'seal','human'),u=mkHero(g,{...botClone(r),name:'友'+ti,cls:'mage',lv:40,race:'human',fac:'seal',pow:lvK(40),hpMax:9000,armor:.1,crit:.2+r.crit,sk:r.sk.slice()},x,30,false);u.flags={...u.flags,khOrange:'mage'+ti,khOrT:1};u.target=g.boss.id;return u};
@@ -307,8 +327,10 @@ function run(){
     check.ok(kinds('spike').some(o=>o.u===u.id));check.equal(S(p).n,0);check.ok(g.led.m[u.id].d.khor_mage_1>0);
   }
   {
-    // 雷系队友：放电回蓝
-    const {g}=stage(2,1),u=mate(g,2,-240);u.stk={id:'charge',n:t2charge(u),t:8};u.t2s.dis=1;u.res=100;releaseSkill(g,u,'m_bolt',g.boss);near(u.res,100+KH_MG.mana*t2charge(u),'队友回蓝');
+    // 雷系队友：攒满自己甩，雷球另有队友的倍数，不动玩家的进度
+    const {g,e}=stage(2,1),u=mate(g,2,-240),v=new Map(shock(g,u,e)).get(e.id);S(u).n=KH_BALL.need[0];
+    u.gcd=0;g.proj.length=0;seen.length=0;check.ok(khOrWant(g,u,e,[e],true));u.stun=9;fly(g,u);
+    check.equal(kinds('orb').filter(o=>o.u===u.id).length,1);check.equal(S(u).n,0);near(dmg(u,e)[0]/v,KH_BALL.mul[0]*KH_BALL.mate,'队友的雷球',.01);check.equal(S(g.player).n,0);
   }
   botPos=realPos;
   for(const [ti,kind] of [[0,'phoenix'],[1,'spike'],[2,'orb']]){

@@ -67,7 +67,7 @@ function ydEvents(G, e) {
     case 'ydMire': banner(P === G.tank ? '沉泥——它躺进泥里了，把它拖出来！' : '沉泥——它躺在泥里只挨四成五、还回血，坦克会把它拖出来', '#e8c890', 3); sfx('quake', .7); burst(e.x, e.y, 4, 16, 'rgba(110,85,50,.8)', 160, 6, .6, 60); return true;
     case 'ydMudIn': if (P === G.tank) toast('它躺进泥里了——往干地上走', 'mud'); return true;
     case 'ydMudOut': return true;
-    case 'ydSludge': banner(e.t === P.id ? '喷泥点了你——站到它背后，等大家站进泥浆线' : '喷泥——站进泥浆线一起分摊（要 5 个人）', '#e8c890', 3.4); sfx('warn', .9); return true;
+    case 'ydSludge': banner(e.t === P.id ? '喷泥点了你——站到它背后，等大家站进泥浆线' : '喷泥——全队站进泥浆线一起分摊', '#e8c890', 3.4); sfx('warn', .9); return true;
     case 'ydSludgeBoom': { sfx('rush', 1); FX.shake = Math.max(FX.shake, 4); for (let i = 1; i <= 8; i++) { const d = e.len * i / 8; burst(e.x + dcos(e.a) * d, e.y + dsin(e.a) * d, 6, 5, 'rgba(120,90,50,.85)', 110, 6, .55, 50) } if (e.n < e.need) banner('泥浆线上人太少，挨得很疼', '#ff5a48', 2.2) } return true;
     case 'ydBrood': banner('鼍鼓——小鼍从场边爬过来，路上打死它们！', '#ffd0a0', 3.4); sfx('roar', .9); return true;
     case 'ydBeat': sfx('quake', .7); FX.shake = Math.max(FX.shake, 3); ring(e.x, e.y, 30, 520, .5, '170,130,80', 6); return true;

@@ -93,7 +93,8 @@ function throne(){
   }
   for(const heroic of [true,false])for(const cls of classes){
     const {g,b,n,p}=battle('nt_dragon',12,heroic,cls);
-    const armored=Math.round(1000/(heroic?1.35*1.30:1.25*1.10));
+    // 前两段的龙甲倍率还会再调，从表里取
+    const [plain,hard]=KH_RAID_BALANCE.night,armored=Math.round(1000/(heroic?1.35*hard.nt_dragon[0]:1.25*plain[0]));
     assert.equal(ntDamage(g,p,b,1000,{}),armored);
     assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
     assert.equal(ntDamage(g,p,b,b.hpMax,{}),b.hp-Math.ceil(b.hpMax*.7));
@@ -213,9 +214,15 @@ function throne(){
     const {g,b,n,p}=battle('nt_dragon',49,heroic);
     n.hero=hero;
     const active=heroic&&hero==='dps';
-    assert.equal(ntRecoilK(g,b),active?.12:1);
+    // 前两段黑龙被自己招式反伤：输出带队最少，治疗带队打折，坦克带队和普通难度照满。真扣的血和系数一致
+    const recoil=ntRecoilK(g,b),was=b.hp;
+    if(active)assert.equal(recoil,NT_HERO_RECOIL.nt_dragon);
+    else if(heroic&&hero==='heal')assert(recoil>NT_HERO_RECOIL.nt_dragon&&recoil<1,'治疗带队 '+recoil);
+    else assert.equal(recoil,1);
+    ntBacklash(g,b,.02);assert(Math.abs(was-b.hp-b.hpMax*.02*recoil)<=1,hero+' 前两段反噬');
     // 单独测第三阶段接光。主流程测试会把血量设到转阶段下限，反噬被截断。
     ntAdvance(g,b,n,3);
+    assert.equal(ntRecoilK(g,b),1,'第三段起不打折');
     b.hp=Math.ceil(b.hpMax*.35);
     const before=b.hp;
     g.t=n.final-39.9;
@@ -235,10 +242,11 @@ function throne(){
       assert.equal(ntDamage(g,p,b,1000,{}),Math.round(normal),'仅个人追击不强化龙甲');
       for(const count of [1,2]){
         n.faults=count;
-        const expected=active&&stage===3?460:normal;      // 强甲 0.48 → 0.46（队友带橙装后补回的难度）
-        assert.equal(ntDamage(g,p,b,1000,{}),Math.round(expected),'关键失误最多触发一次');
+        const expected=active&&stage===3?[620,460][count-1]:normal;      // 错一次强甲轻一些，错两次最重
+        assert.equal(ntDamage(g,p,b,1000,{}),Math.round(expected),'第 '+count+' 次关键失误后的强甲');
         assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
-        assert.equal(NT_THRONE.status(g,b,n).includes('甲'),active&&stage===3);
+        assert.equal(NT_THRONE.status(g,b,n).includes('强甲'+['一层','两层'][count-1]),active&&stage===3);
+        if(!active)assert(!NT_THRONE.status(g,b,n).includes('强甲'));
       }
     }
   }

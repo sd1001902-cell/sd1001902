@@ -246,8 +246,8 @@ const NT_TERROR=(()=>{
       case 'dragonSweep':{
         const a1=aimAt(g,b);
         return {waves:[
-          {at:g.t+W(2.6),shapes:[{k:'cone',x:b.x,y:b.y,a:a1,half:1.35,len:a.r*2.2}]},
-          {at:g.t+W(4),shapes:[{k:'cone',x:b.x,y:b.y,a:a1+PI,half:1.35,len:a.r*2.2}]}
+          {at:g.t+W(3),shapes:[{k:'cone',x:b.x,y:b.y,a:a1,half:1.35,len:a.r*2.2}]},
+          {at:g.t+W(4.4),shapes:[{k:'cone',x:b.x,y:b.y,a:a1+PI,half:1.35,len:a.r*2.2}]}
         ],pct:1,hard:1.15,anchor:b.id};
       }
       case 'wingStorm':return {waves:volley(g,b,a,ang,120,W(2.8),W(1.05),late&&hero),pct:1,hard:1};

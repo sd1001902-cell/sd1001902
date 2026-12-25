@@ -66,13 +66,13 @@ const KH_RAID_EXTRA_HP={
 // 英雄蚩尤检验跟车和转火，骑士与伪王检验狂暴前的有效输出。
 // 难度按首领固定，普通和英雄独立。队伍换装、换人、熟练度变化均不改变倍率。
 const KH_RAID_BALANCE={
-  youdu:[[1,1,1],[1.10,1.08,1.15]],
-  tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.44,1.11,1.17]}],
-  night:[[1.10,1.08,1.15],{
+  youdu:[[1.06,1.06,1.10],[1.20,1.15,1.24]],
+  tianqing:[[1.10,1.10,1.15],{_:[1.21,1.15,1.23],tq_chiyou:[1.47,1.11,1.17]}],
+  night:[[1.12,1.10,1.17],{
     nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
     nt_count:[1.15,1.15,1.20],nt_witch:[1.08,1.08,1.08],
-    nt_rider:[1.62,1.26,1.40],nt_siren:[1.15,1.15,1.25],
-    nt_king:[1.365,1.25,1.40],nt_dragon:[1.30,1.20,1.30]
+    nt_rider:[1.73,1.26,1.40],nt_siren:[1.15,1.15,1.25],
+    nt_king:[1.45,1.25,1.40],nt_dragon:[1.60,1.20,1.45]
   }]
 };
 function khRaidBalance(id,heroic){
@@ -110,7 +110,7 @@ const KH_HEROIC = {
 const KH_SKY_NORMAL = { boss: 1 };
 const KH_NIGHT_POW = { normal: 3.4, heroic: 2.0,
   boss: { nt_gargoyle: 1.3, nt_wolf: 1.4, nt_count: .8, nt_witch: .8, nt_rider: 1.4, nt_siren: .8, nt_king: 1.3, nt_dragon: 1.15 } };
-const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
+const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.55], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
 /* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。
    别人那个数只在首领战里乘（G.boss 还活着：小副本进了首领那一间、团本封了场）：量下来清小怪时输出、治疗挨的打点不点天赋差不多（×0.9），
@@ -169,5 +169,5 @@ function botTalUnit(G, u) {
    tald 是满级队友点了天赋挨打的系数（同 DG_TALD 的意思：[坦克, 别人]，别人只在首领战乘）。
    limit 以五种地图的五层基准秒数配置。2–3 层延长一成，4 层过渡，高层按实测通关时长缓增，15 层后不再放宽。
    伤害从 1.08 降到 1.07、遗迹伤害再乘 0.9：碎星巨像按血量百分比的机制在高层一失误就全队倒，遗迹团灭次数是别的本的几倍。 */
-const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: { ruins: .9 }, tald: [1.2, 1.6],
+const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1.04, dmg: 1, dgHp: {}, dgDmg: { ruins: .9 }, tald: [1.2, 1.6],
   limit: { ruins: 361, xiong: 335, xuangong: 345, liubo: 337, tiangui: 327 } };      // 加了第二波和三只一队的可选小怪以后重定（原来 375–395）

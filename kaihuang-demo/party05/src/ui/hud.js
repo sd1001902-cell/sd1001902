@@ -581,7 +581,7 @@ const ST_BUFF = {
   pyro: { n: '炎爆灼烧', ic: () => stSI('m_pyro', 'pyro'), d: b => '炎爆留下的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
   t_burn: { n: () => stTN('t_firering', '炎环') + '灼烧', ic: 'firering', d: b => '炎环点着的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
   sunder: { n: () => stTN('sunder', '破甲'), ic: 'sx_sunder', st: 1, d: (b, u, G) => b.n + ' 层：' + (G.player && b.by === G.player.id ? '你' : '挂它的人') + '对它的伤害 +' + 5 * b.n + '%；断岳每层再 +20%' },
-  seal: { n: () => stTN('seal', '圣印'), ic: 'sx_seal', st: 1, d: b => b.n + ' 层（最多 3 层）：审判把它引爆，每层多打一截' },
+  seal: { n: () => stTN('seal', '圣印'), ic: 'sx_seal', st: 1, d: (b, u, G) => b.n + ' 层（最多 3 层）：' + (G.player && b.by === G.player.id ? '你' : '挂它的人') + '用审判引爆，每层多打一截' },
   judged: { n: () => stSN('pl_judge', '审判'), ic: () => stSI('pl_judge', 'judge'), d: '刚挨了审判：受到的伤害 +8%' },
   root: { n: '定身', ic: 'sx_root', d: (b, u) => u.team === 0 ? '脚被缠住，走不动（还能放技能）' : '脚被缠住，走不动' },
   slow: { n: '减速', ic: 'sx_slow', d: (b, u) => u.team === 0 ? '走路慢四成' : '走路慢四成，跑不掉' },
@@ -690,7 +690,7 @@ function stMarks(G, u, add) {
     if (M7.duel && M7.duel.id === id) mk('duel', (M7.duel.a && M7.duel.a.n) || '单挑', M7.duel.t, M7.duel.dur, '被拉进圈里单挑：它这会儿更凶');
   }
   const Y = G.yd; if (Y) {
-    if (Y.sludge && Y.sludge.id === id) mk('sludge', Y.sludge.n || '喷泥', Y.sludge.t, Y.sludge.dur, '点名了：站开，让够人数的队友过来分摊');
+    if (Y.sludge && Y.sludge.id === id) mk('sludge', Y.sludge.n || '喷泥', Y.sludge.t, Y.sludge.dur, '点名了：站到首领背后，等全队进线分摊');
     if (Y.twin && Y.twin.id === id) mk('twin', stAbN(G, Y.twin.s, ['twin'], '点名'), Math.max(0, Y.twin.end - G.t), 0, '两只头冲你来：别站在别人身边');
   }
   for (const w of G.units) if (w.alive && w.team === 1 && w.def && w.def.orb && w.orbT === id) mk('orb' + w.id, (w.name || '').split(' · ').pop() + '追着你', 0, 0, '它追着你：带到首领身边去打爆，别撞到人群里', 'sx_eye');

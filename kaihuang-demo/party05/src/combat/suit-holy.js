@@ -290,9 +290,9 @@ const KH_V2_HOLY=(()=>{
     if(!s.charged)return;
     s.charged=false;if(s.casting!=='pl_blade')gainRes(u,4);
     if(khV2(u,1,6)){
-      const n=live(t,'seal')?.n||0;
+      const n=live(t,'seal',u.id)?.n||0;
       if(n<3&&t.alive){
-        addBuff(t,'seal',15,{n:n+1});
+        addBuff(t,'seal',15,{by:u.id,n:n+1});
         if(n===2)khHolyJudge(g,u)
       }
       khSuQueue(g,u,t,d*(n>=3?1.2:.8),6);
@@ -310,7 +310,7 @@ const KH_V2_HOLY=(()=>{
       if(!q.n){burnEnd(g,u,q);delete s.flame[id]}
     }
     if(khV2(u,1,4))khV2Gauge(u,s.charged?1:0,1,'光锤');
-    if(khV2(u,2,4))khV2Gauge(u,live(g.byId[u.target],'seal')?.n||0,3,'圣火');
+    if(khV2(u,2,4))khV2Gauge(u,live(g.byId[u.target],'seal',u.id)?.n||0,3,'圣火');
     if(khV2(u,3,6))khV2Gauge(u,s.wheel||0,2,'日轮')
   }
 
@@ -602,7 +602,7 @@ const KH_V2_HOLY=(()=>{
         if(id==='pl_light')s.danger=t.hp<t.hpMax*.5;
         break;
       case 'paladin2':
-        if(id==='pl_judge')s.seals=live(t,'seal')?.n||0;
+        if(id==='pl_judge')s.seals=live(t,'seal',u.id)?.n||0;
         break;
       case 'priest1':
         if(id==='p_bell'||id==='p_ward'||id==='p_prayer')wardBefore(g,s,id);

@@ -8,7 +8,7 @@ const NT_HERO_DUTIES={
   nt_wolf:['副坦接幼狼，猎索压不住幼狼合嚎','追猎前把血痕目标抬到八成血','被追者穿索跑远，其他人抢杀幼狼'],
   nt_count:['撕裂两层换坦，远离外圈血池','越过金线排池，盛宴逐次加重','越过金线排池，断虹吸，杀回巢血蝠'],
   nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
-  nt_rider:['骑阵两波都要躲，引冲锋撞金柱','骑阵前先抬血，落马后还有全场折返','先躲亮红的道再挪，绕到金柱后引撞'],
+  nt_rider:['骑阵两波都要躲，引冲锋撞金柱','骑阵前先抬血，落马后还有全场折返','先躲亮红的道再挪，冲锋点你就绕到金柱后'],
   nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
   nt_king:['引斩破王印，提防影卫回斩','进影卫脚下的圈破印，横移躲开回斩','控制影卫或进圈破印，半血后躲回斩'],
   nt_dragon:['分队打本侧翼根，接光蓄满一秒','接光蓄满一秒，先躲余焰再群疗','破鳞折翼，跟光一秒，留爆发打龙心']
@@ -19,7 +19,7 @@ function khDutyNotes(id,heroic){
 DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
 // 龙心只有 15 秒。坦克、治疗由玩家负责时，六个输出皆为 AI，补偿少一名手动爆发的差距。
-const NT_HEART={dps:1.34,tank:1.44,heal:1.49};
+const NT_HEART={dps:1.34,tank:1.60,heal:1.49};
 const NT_PERFECT_BONUS=15;
 const NT_CLOCK={
   nt_gargoyle:['双生石像鬼', 8,23,.215],
@@ -97,7 +97,8 @@ const NT_HERO_RECOIL={
 };
 function ntRecoilK(g,b){
   const n=g.night;
-  if(!g.heroic||n?.hero!=='dps'||(b.mob==='nt_dragon'&&n.stage>=3))return 1;
+  if(!g.heroic||b.mob==='nt_dragon'&&n.stage>=3)return 1;
+  if(n?.hero!=='dps')return b.mob==='nt_dragon'?n.hero==='tank'?1:.55:1;
   return NT_HERO_RECOIL[b.mob]??1;
 }
 // 首领因自身招式受到的伤害只扣首领血量，不给任一队员增加仇恨、伤害统计或吸血。

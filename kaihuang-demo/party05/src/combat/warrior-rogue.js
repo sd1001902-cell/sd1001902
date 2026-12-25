@@ -60,8 +60,8 @@ function khWarDps(u){
 }
 // 百分数。首领高血时只调常规伤害，低血时只调斩杀主击，不叠加各档。
 const KH_WAR_PHASE={
-  2:{early:6,execute:[15,30,50]},
-  3:{early:4,execute:[10,20,35]}
+  2:{early:17,execute:[75,105,140]},
+  3:{early:14,execute:[85,110,140]}
 };
 function khWarBossPhase(g,u,t){
   if(t?.kind!=='boss'||t.team!==1||u.team!==0||!khWarDps(u)||

@@ -14,19 +14,21 @@
      botAct    → tal2Bot       电脑（队友、开自动的玩家、竞技场的对手）怎么用这些技能
    确定性照旧：随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2。
    T2K 是要调的数（每秒伤害对齐用），改了跑 node test/builds.js（README「天赋补到满级」一节）。 */
+const T2K_PVP={army:200,locust:200,phantom:235,hex:240,abyss:150,quake:.6};
+const khPvpG=G=>G.kind==='arena'||G.kind==='bg'||/^(arena|bg|pvp)$/i.test(G.mode),t2v=(G,k)=>khPvpG(G)?T2K_PVP[k]:T2K[k];
 const T2K = {
   shatter: 55,       // 崩甲：每层破甲引爆打多少（重斩是 180）
-  army: 200,         // 破军砸地
+  army: 1200,         // 破军砸地
   sea: [80, 12],     // 怒海：狂暴结束炸开 = 底数 + 每次暴击
-  quake: .6,         // 三叠浪每下是震地的几成
+  quake: 1,         // 三叠浪每下是震地的几成
   ray: [640, 190],   // 陨光：底数 + 每层圣印
   sealburst: .5,     // 印爆溅射几成
-  locust: 200,       // 飞蝗每箭
-  phantom: 235,      // 无影每刀
+  locust: 360,       // 飞蝗每箭
+  phantom: 700,      // 无影每刀
   soulburn: 2.5,       // 焚魄：剩下的持续伤害乘几
-  hex: 240,          // 咒焰
+  hex: 700,          // 咒焰
   phoenix: .25,      // 朱雀每团火是炎弹的几成
-  abyss: 150,        // 北冥每秒
+  abyss: 300,        // 北冥每秒
   storm: [130, 30],  // 九霄每道雷 = 底数 + 每层充能
   discharge: 90,     // 放电每层充能
   firering: 1,     // 炎环比霜环疼多少
@@ -39,7 +41,7 @@ const T2K = {
   wave: .1,          // 血浪：第二刀几成（血浪已撤，w37 改成「血刃」；这段留着不生效）
   kindle: .01,       // 薪火：每点每层多少暴击
   chase: .2,         // 追焰：主目标
-  chaseSpread: .23,  // 追焰：分击不再触发点燃，按本次炎爆的基础伤害结算
+  chaseSpread: .75,  // 追焰：分击不再触发点燃，按本次炎爆的基础伤害结算
   frostbolt: 1.25,      // 寒魄：寒弹是炎弹的几成伤害
   twinsear: .25,     // 双灼：圣击多几成
   searproc: .05,     // 燎魂：每点每秒几率
@@ -211,9 +213,9 @@ function khRetBlade(g,u,t,m){
     u.khHammerUntil=g.t+6;u.cds.pl_blade=0;refresh=true;
   }
   if(dealt&&khBladeTarget(u,t)){
-    const b=hasBuff(t,'seal'),prev=b?.t>0?b.n:0;
+    const b=hasBuff(t,'seal',u.id),prev=b?.t>0?b.n:0;
     const n=Math.min(3,prev+(khBurstKey(g,u)==='pl_verdict'?2:1));
-    addBuff(t,'seal',15,{n});
+    addBuff(t,'seal',15,{by:u.id,n});
     if(prev<3&&n===3)khHolyJudge(g,u);
   }
   for(const e of g.units){
@@ -266,7 +268,7 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
     }
     case 'w_army': {
       const ox = u.x, oy = u.y, a = datan2(u.y - tg.y, u.x - tg.x), d = tg.r + u.r + 8; u.x = tg.x + dcos(a) * d; u.y = tg.y + dsin(a) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = a + PI;
-      for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, T2K.army * m, { phys: 1, khWarDirect:1, thr: 2 }); if (e.alive && f.sunder) khFrontSunder(G, u, e, 0, t2cap(u)) }
+      for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, t2v(G,'army') * m, { phys: 1, khWarDirect:1, thr: 2 }); if (e.alive && f.sunder) khFrontSunder(G, u, e, 0, t2cap(u)) }
       addBuff(u, 't_army', 6); gainRes(u, 20); ev(G, { k: 'blink', u: u.id, ox, oy, roll: 1 }); ev(G, { k: 't2', e: 'army', u: u.id, x: u.x, y: u.y }); u.act = 'atk'; return true;
     }
     case 'w_execute':case 'w_tear': khWarStrike(G,u,id,tg,m);return true;
@@ -304,7 +306,7 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
         ev(G, { k:'t2', e:'spring', u:u.id, x:at.x, y:at.y });
         return true;
       }
-      if (f.t_followground) { G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id, follow: u.id }); S.follow = 1; return true }
+      if (f.t_followground) { G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r, t: 8, acc: 0, dmg: (khPvpG(G)?55:72) * m, thr: 3, by: u.id, follow: u.id }); S.follow = 1; return true }
       return false;
     }
     case 'pl_dawn': {
@@ -315,21 +317,21 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
     }
     case 'pl_judge': {
       if (!f.t_sealburst) return false;
-      const b = hasBuff(tg, 'seal'), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8);
-      if (n >= 3) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { dealDmg(G, u, e, (200 + 130 * n) * m * T2K.sealburst, {}); if (e.alive && f.seal) { const c = hasBuff(e, 'seal'), prev=c?.n||0; addBuff(e, 'seal', 15, { n: Math.min(3, prev+1) }); if(prev===2)khHolyJudge(G,u) } } ev(G, { k: 't2', e: 'sealburst', u: u.id, x: tg.x, y: tg.y }) }
+      const b = hasBuff(tg, 'seal', u.id), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8);
+      if (n >= 3) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { dealDmg(G, u, e, (200 + 130 * n) * m * T2K.sealburst, {}); if (e.alive && f.seal) { const c = hasBuff(e, 'seal', u.id), prev=c?.n||0; addBuff(e, 'seal', 15, { by:u.id, n: Math.min(3, prev+1) }); if(prev===2)khHolyJudge(G,u) } } ev(G, { k: 't2', e: 'sealburst', u: u.id, x: tg.x, y: tg.y }) }
       return true;
     }
     case 'pl_corona': addBuff(u, 't_corona', 10); ev(G, { k: 't2', e: 'corona', u: u.id }); return true;
     case 'pl_blade': khRetBlade(G,u,tg,m);return true;
     case 'pl_storm': {
       for(const e of khStormTargets(G,u)){
-        const marked=hasBuff(e,'seal')?.t>0;
+        const marked=hasBuff(e,'seal',u.id)?.t>0;
         dealDmg(G,u,e,200*m*(marked?1.4:1),{});
       }
       ev(G,{k:'t2',e:'sunstorm',u:u.id,x:u.x,y:u.y});return true;
     }
     case 'pl_ray': {
-      const b = hasBuff(tg, 'seal'), n = b ? b.n : 0, v = (T2K.ray[0] + T2K.ray[1] * n) * m; dealDmg(G, u, tg, v, {});
+      const b = hasBuff(tg, 'seal', u.id), n = b ? b.n : 0, v = (T2K.ray[0] + T2K.ray[1] * n) * m; dealDmg(G, u, tg, v, {});
       for (const e of t2foes(G, u, tg.x, tg.y, 110)) if (e !== tg) dealDmg(G, u, e, v * .5, {});
       addBuff(u, 't_ray', 8); ev(G, { k: 't2', e: 'ray', u: u.id, x: tg.x, y: tg.y }); return true;
     }
@@ -389,7 +391,7 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
     }
     case 'r_phantom': {
       const list = [tg].concat(t2foes(G, u, u.x, u.y, 300).filter(e => e !== tg).sort((a, b) => dist(u, a) - dist(u, b))).slice(0, 3); while (list.length < 3) list.push(tg);
-      for (const e of list) if (e.alive) { t2behind(G, u, e); dealDmg(G, u, e, T2K.phantom * m, { phys: 1, melee: 1, crit: 1 }) }
+      for (const e of list) if (e.alive) { t2behind(G, u, e); dealDmg(G, u, e, t2v(G,'phantom') * m, { phys: 1, melee: 1, crit: 1 }) }
       if (tg.alive) t2behind(G, u, tg); khComboFill(G, u); ev(G, { k: 't2', e: 'phantom', u: u.id }); u.act = 'atk'; return true;
     }
     /* —— 牧师 —— */
@@ -405,7 +407,7 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
         engage(G, tg, u);
         for (const e of t2foes(G, u, tg.x, tg.y, 150)) {
           if (G.big && e.arena && !e.combat) continue;
-          if (khStatusHit(G, u, e, T2K.hex * m, {})) addBuff(e, 'sear', 8, { dps: 70 * (1 + skb(u, 'p_smite', 'dmg')) * u.pow, by: u.id, acc: 0 });
+          if (khStatusHit(G, u, e, t2v(G,'hex') * m, {})) addBuff(e, 'sear', 8, { dps: 70 * (1 + skb(u, 'p_smite', 'dmg')) * u.pow, by: u.id, acc: 0 });
         }
         ev(G, { k: 't2', e: 'hexflame', u: u.id, x: tg.x, y: tg.y }); return true;
       }
@@ -468,17 +470,17 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
     }
     case 'm_counter': {
       if (!f.t_thunderlock) return false;
-      tryIntr(G, u, tg); engage(G, tg, u); dealDmg(G, u, tg, T2K.thunderlock * m, {}); if (tg.alive) { if (tg.kind === 'mob') addBuff(tg, 'root', 3); else addBuff(tg, 'slow', 3) }
-      if (f.charge) u.stk = { id: 'charge', n: t2charge(u), t: f.t_stormheart ? 8 : 4 }; ev(G, { k: 't2', e: 'thunder', u: u.id, x: tg.x, y: tg.y }); return true;
+      const khCut = !!tg.bc?.intr; tryIntr(G, u, tg); engage(G, tg, u); dealDmg(G, u, tg, T2K.thunderlock * m, {}); if (tg.alive) { if (tg.kind === 'mob') addBuff(tg, 'root', 3); else addBuff(tg, 'slow', 3) }
+      if (f.charge && (khCut||khPvpG(G))) u.stk = { id: 'charge', n: t2charge(u), t: f.t_stormheart ? 8 : 4 }; ev(G, { k: 't2', e: 'thunder', u: u.id, x: tg.x, y: tg.y }); return true;
     }
     case 'm_phoenix': S.phx = { t: 12, acc: .5, m, a: u.face }; ev(G, { k: 't2', e: 'phoenix', u: u.id }); return true;
-    case 'm_abyss': u.t2z.push({ k: 'abyss', x: tg.x, y: tg.y, r: 160, t: 8, dur: 8, acc: .5, v: T2K.abyss * m }); engage(G, tg, u); ev(G, { k: 't2', e: 'abyss', u: u.id, x: tg.x, y: tg.y }); return true;
+    case 'm_abyss': u.t2z.push({ k: 'abyss', x: tg.x, y: tg.y, r: 160, t: 8, dur: 8, acc: .5, v: t2v(G,'abyss') * m }); engage(G, tg, u); ev(G, { k: 't2', e: 'abyss', u: u.id, x: tg.x, y: tg.y }); return true;
     case 'm_storm': addBuff(u, 't_storm', 10); ev(G, { k: 't2', e: 'storm', u: u.id }); return true;
   }
   return false;
 }
 function tal2Quake(G, u) {      // 三叠浪：震一下
-  const Q = u.t2s.quake; for (const e of t2foes(G, u, u.x, u.y, 135)) dealDmg(G, u, e, 260 * Q.m * T2K.quake, { phys: 1, khWarDirect:1, thr: Q.threat || 3 });
+  const Q = u.t2s.quake; for (const e of t2foes(G, u, u.x, u.y, 135)) dealDmg(G, u, e, 260 * Q.m * t2v(G,'quake'), { phys: 1, khWarDirect:1, thr: Q.threat || 3 });
   if (u.flags.fury) khFrontFury(G, u, t2fury(u)); ev(G, { k: 't2', e: 'quake', u: u.id, x: u.x, y: u.y });
   Q.n--; Q.t = .6; if (Q.n <= 0) u.t2s.quake = null;
 }
@@ -490,7 +492,7 @@ function tal2After(G, u, id, tg) {
     case 'w_charge': if (f.t_chargesunder && f.sunder && foe) { khFrontSunder(G, u, foe, 2, t2cap(u)) } break;
     case 'w_rage': if (f.t_ragesea) { S.bz = 1; S.bzExt = 0; S.bzCrit = 0 } break;
     case 'pl_strike':
-      if (foe && f.seal && ((f.t_sealx && G.rnd() < .2 * f.t_sealx) || hasBuff(u, 't_ray'))) { const b = hasBuff(foe, 'seal'); if (b) b.n = Math.min(3, b.n + 1) }
+      if (foe && f.seal && ((f.t_sealx && G.rnd() < .2 * f.t_sealx) || hasBuff(u, 't_ray'))) { const b = hasBuff(foe, 'seal', u.id); if (b) b.n = Math.min(3, b.n + 1) }
       if (f.t_holyarmor) { const b = hasBuff(u, 't_harm'); addBuff(u, 't_harm', 10, { n: Math.min(5, (b ? b.n : 0) + 1) }) }
       break;
     case 'pl_judge': if (f.t_sealward) { const v = 200 * f.t_sealward * u.pow; if (u.shield < v) { u.khWardSource=null; u.t2ward=0; u.shU=u.id; u.shK='pl_judge'; u.shield = v; u.shieldT = 8; u.wardBy = 0 } } break;
@@ -535,7 +537,7 @@ function warOverflow(G, u, tg) {
 function t2petBite(G, u, tg) {
   const f = u.flags; if (!tg) return;
   if (f.t_bond) addStk(u, 'bond', 5, 6);
-  if (f.t_beastking) for (const e of t2foes(G, u, tg.x, tg.y, 90)) if (e !== tg && (e.combat || u !== G.player || !khManualPve(G))) dealDmg(G, u, e, 24 * u.pet.k, { khSkill:'pet_splash', phys: 1, nocrit: 1 });
+  if (f.t_beastking) for (const e of t2foes(G, u, tg.x, tg.y, 90)) if (e !== tg && (e.combat || u !== G.player || !khManualPve(G))) dealDmg(G, u, e, (khPvpG(G)?24:48) * u.pet.k, { khSkill:'pet_splash', phys: 1, nocrit: 1 });
 }
 /* ---------- 飞行物打中以后 ---------- */
 function tal2Proj(G, u, tg, p, r) {
@@ -585,7 +587,7 @@ function tal2Tick(G, u, dt) {
   if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.loc) {      // 飞蝗
     if (!hasBuff(u, 't_locust')) S.loc = null;
-    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (!S.loc || !u.alive) break; if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { khSkill:'h_locust', phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
+    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (!S.loc || !u.alive) break; if (khStatusHit(G, u, e, t2v(G,'locust') * S.loc.m, { khSkill:'h_locust', phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
   }
   if (S.phx) {      // 朱雀：绕着飞，每秒吐一团火
     const B = S.phx; B.t -= dt; B.a += dt * 2.2; B.acc -= dt;

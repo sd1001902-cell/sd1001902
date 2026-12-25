@@ -132,7 +132,7 @@ function exercise(){
     u.pet.t=1;petTick(g,u,.1);close(u.pet.t,.8);eq(hit(),140);u.pet.tid=0;eq(hit(),100);
   }
   {
-    const {u,cast,hit}=duel('hunter',2);u.mx=1;cast('h_aim');ok(!u.cast);eq(hit(),140);
+    const {u,cast,hit}=duel('hunter',2);u.mx=1;cast('h_aim');ok(!u.cast);eq(hit(),130);u.mx=0;eq(hit(),125,'站着也有加成');u.mx=1;
     cast('h_quick');eq(u.cds.h_quick,1);
   }
   {

@@ -124,6 +124,23 @@ function testManor(){
       total++;
     }
   assert(draws>1000);
+  // 沸腾一次点三人。单数次必有你，只有近战输出全凭随机，免得每次都要跑开。
+  for(const [cls,ti,melee] of [['rogue',0,1],['warrior',1,1],['paladin',2,1],['mage',1,0],['hunter',0,0],['priest',0,0]]){
+    const ch=newChar('seal','human',cls,'点名');ch.lv=40;
+    for(const tree of botTrees(cls,ti))for(const t of TREE[cls][tree].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
+    assert(khMainSet(ch,ti));
+    const list=raidBosses('night'),g=newDungeon(charStats(ch),'night',77,{from:0,done:list.slice(0,list.indexOf('nt_count')),heroic:true});
+    const b=g.boss=g.bossU.find(u=>u.mob==='nt_count');b.combat=true;g.t=12;b.target=g.tank.id;
+    khDutyStart(g,b);ntStart(g,b);NT_TERROR.mute(g.night);
+    const m=g.night.manor;let mine=0;
+    for(let i=1;i<=80;i++){
+      m.burn.length=m.pools.length=0;m.boil=g.t;m.moon=m.energy=0;m.claw=m.cast=Infinity;
+      ntTick(g,.05);g.t+=.05;assert.equal(m.burn.length,3);
+      if(i%2&&m.burn.some(a=>a.u===g.player))mine++;
+    }
+    assert(melee?mine>0&&mine<40:mine===40,cls+ti+' 单数次点到 '+mine);
+    total++;
+  }
   return total;
 }
 if(require.main===module){

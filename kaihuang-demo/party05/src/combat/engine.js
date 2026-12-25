@@ -5,7 +5,7 @@
 const TICK = 1 / 30;
 /* 各挂各的减益：同一个怪身上，玩家和电脑队友（1.0.2 起也点天赋）的毒、流血、灼痕、灼魂、炎爆灼烧、破甲……各算各的，不互相顶掉（以前后挂的把先挂的整个顶掉，层数、主人都换了）。
    带 by 加上去的这几种按「种类 + 谁挂的」找；hasBuff 不写 by 还是找第一个（谁的都算），写了 by 只找那个人的 */
-const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
+const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, seal: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
 function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
 function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
     if (b.t>0 && o?.hps<b.hps) return b;
@@ -71,7 +71,7 @@ function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
   if(src.cls==='warrior')k*=khWarBossMul(G,src,tg,o);
   if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
-  if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
+  if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
   // 破阵的部分重斩、普攻伤害转给双流血。与主修系数一样从 15 级逐步过渡。
   if(src===G.player&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
     k*=1-.30*clamp((src.lv-15)/25,0,1);
@@ -84,13 +84,14 @@ function heroMul(G, src, tg, o) {
   if (src.flags?.khSu2||src.khSu) k *= khSuMul(G,src,tg,o);      /* 团本套装（combat/suits.js） */
   return khBurstKey(G,src) ? k*khBurstMul(G,src,tg,o) : k;
 }
+let KH_SHATTER=.15;
 const khShadowCrit = f => (f.shcrit ? .6 : 0) + .05 * (f.t_shadowcrit || 0);
 function critChance(G, src, tg, o) {
   const bk=khBurstKey(G,src);
   if ((bk==='m_winter' && o.khFrom==='m_ice') || o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src))) return 2; const f = src.flags || {};
   const c2 = src.t2 ? tal2Crit(G, src, tg, o) : 0; if (c2 >= 2) return 2;      /* 天赋第二层以后的暴击（21_tal2.js） */
   const cor=khOrHas(src)?khOrFold(G,src,'crit',0,tg,o,khOrSkill(G,src,o)):0;      /* 橙装给的暴击率 */
-  return cor + c2 + src.crit + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
+  return cor + c2 + src.crit + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? (f.khBranch===2||o.khFrom==='m_ice'||o.khFrom==='m_shatter'||o.khFrom==='m_frostbolt'||khPvpG(G)?.4:KH_SHATTER) : 0);
 }
 // 满级装备、冷血和残影可能让影步期间的暴击率超过 100%。只转化面板和影步的溢出，不计必暴标记。
 function khShadowOverflow(G,u) {
@@ -207,7 +208,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);
   if (G.dmgT && tg.team === 0 && !o.ksAff) amt *= dgTalHit(G, tg);
   // 王庭首领的地面招和压场招式一个规矩：满血的人踩一下留一口气（坦克不算；带着永夜烙印照样会死）
-  if (G.night && o.av && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
+  if (G.night && (o.av || o.khTerror) && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
   if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
   if (G.ks && tg.team === 0) amt *= ksHitK(G, src, tg, o);      /* 山海秘境：层数、狂怒、小鲲、坦克减伤（raid/keystone.js） */
   if (khOrHas(src) && tg.team !== src.team) amt = khOrAmount(G, src, tg, amt, o);      /* 橙装增伤（combat/orange.js），玩家和电脑队友 */
@@ -256,7 +257,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
     G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
   }
-  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1)); if (!tg.combat) engage(G, tg, src) }      /* 山海秘境：坦克对小怪仇恨加成（raid/keystone.js） */
+  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1) * (G.raid&&src.kind==='bot'&&src.cls==='paladin'&&isTank(G,src)?1.8:1)); if (!tg.combat) engage(G, tg, src) }      /* 山海秘境：坦克对小怪仇恨加成（raid/keystone.js） */
   if(tg.team===0&&G.player?.flags?.khForm&&src?.team!==0)khLegendField(G,tg,d,abs-pathAbs);
   if(src===G.player&&src?.flags?.khForm)khLegendHit(G,src,tg,d+abs,crit,o);
   if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);

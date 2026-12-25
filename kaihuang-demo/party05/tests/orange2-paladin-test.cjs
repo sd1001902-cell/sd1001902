@@ -197,8 +197,8 @@ function exercise(){
   /* ---------- 惩戒 · 金甲神将令 ---------- */
   const span=num('paladin2',1,/后 ([\d.]+) 秒/),pair=[1+num('paladin2',1,/提高 ([\d.]+)%/)/100,0,1+num('paladin2',3,/提高 ([\d.]+)%/)/100];pair[1]=pair[0];
   const gap=num('paladin2',2,/每 ([\d.]+) 秒/);
-  // 三只都回满血、清印，审判前给主目标挂三印
-  const reset=(S,id)=>{S.free();khResetPaths(S.g);for(const e of S.es){e.buffs.length=0;e.hp=1e8}if(id==='pl_judge')addBuff(S.b,'seal',15,{n:3})};
+  // 三只都回满血、清印，审判前给主目标挂三印。圣印按人分开，要写清是谁叠的
+  const reset=(S,id)=>{S.free();khResetPaths(S.g);for(const e of S.es){e.buffs.length=0;e.hp=1e8}if(id==='pl_judge')addBuff(S.b,'seal',15,{by:S.u.id,n:3})};
   // 量一招打在每只身上多少。隔 wait 秒先放 first
   const blow=(tier,id,first,wait=1)=>{
     const S=scene(2,tier,0,{at:[[60,0],[70,40],[70,-40]]});
@@ -221,13 +221,13 @@ function exercise(){
   }
   {
     // 残血终审追加的圣光照这一下的伤害算，不重复乘
-    const go=first=>{const S=scene(2,1),{g,u,b}=S;if(first)S.fire(first);S.free();khResetPaths(g);b.buffs.length=0;b.hp=2e7;addBuff(b,'seal',15,{n:3});khOffer(g,u,{id:'pl_judge'});
+    const go=first=>{const S=scene(2,1),{g,u,b}=S;if(first)S.fire(first);S.free();khResetPaths(g);b.buffs.length=0;b.hp=2e7;addBuff(b,'seal',15,{by:u.id,n:3});khOffer(g,u,{id:'pl_judge'});
       return loss(b,()=>assert.equal(castSk(g,u,'pl_judge',true),'ok'))};
     near(go('pl_storm')/go(''),pair[0],'追加的圣光只乘一遍',3e-3)
   }
   for(const tier of [1,2,3]){
     // 终末宣判里每几秒补一层圣印，补满时审判照常刷新
-    const S=scene(2,tier),{g,u,b}=S,seals=()=>hasBuff(b,'seal')?.n||0;
+    const S=scene(2,tier),{g,u,b}=S,seals=()=>hasBuff(b,'seal',u.id)?.n||0;
     const open=()=>{g.khBurst={id:'pl_verdict',owner:u.id,until:g.t+99,next:g.t+2,hits:0,sum:0}};
     S.go(gap+1);assert.equal(seals(),0,'没开爆发不补');
     open();S.go(gap-.1);assert.equal(seals(),0);S.go(.2);assert.equal(seals(),tier>1?1:0,tier+' 阶补印');
@@ -241,7 +241,7 @@ function exercise(){
   }
   {
     // 自动出招：审判放完接风暴，窗口快关时三印先审判。审判能放时不拿风暴顶它
-    const S=scene(2,1),{g,u,b,es}=S,act=n=>{S.free();khResetPaths(g);b.buffs.length=0;addBuff(b,'seal',15,{n});if(n===3)khHolyJudge(g,u);g.ev.length=0;botAct(g,u,b,es,true);return g.ev.filter(e=>e.k==='sk').map(e=>e.id)[0]};
+    const S=scene(2,1),{g,u,b,es}=S,act=n=>{S.free();khResetPaths(g);b.buffs.length=0;addBuff(b,'seal',15,{by:u.id,n});if(n===3)khHolyJudge(g,u);g.ev.length=0;botAct(g,u,b,es,true);return g.ev.filter(e=>e.k==='sk').map(e=>e.id)[0]};
     S.fire('pl_judge');assert.equal(act(1),'pl_storm');
     S.go(span-1);assert.equal(act(3),'pl_judge');assert.notEqual(act(3),'pl_storm','审判好了就不拿风暴顶');
   }
@@ -252,12 +252,12 @@ function exercise(){
     khOrTick(g);
     for(const v of [a,c])assert.deepEqual(v.sk,bare.map(id=>id==='pl_light'?'pl_storm':id));
     assert.deepEqual(d.sk,bare,'没穿的不改技能栏');
-    const hit=(who,id)=>{b.buffs.length=0;addBuff(b,'seal',15,{n:3});return loss(b,()=>S.fire(id,b,who))};
+    const hit=(who,id)=>{b.buffs.length=0;addBuff(b,'seal',15,{by:who.id,n:3});return loss(b,()=>S.fire(id,b,who))};
     const base=hit(c,'pl_storm');S.go(span+.2);
     hit(a,'pl_judge');near(hit(c,'pl_storm'),base,'别人的审判不给我加',1);near(hit(a,'pl_storm')/base,pair[0],'自己的接上了',2e-3);
     assert.ok(!u.khOr?.last,'玩家的进度不受队友影响');assert.equal(a.khOr.last,'pl_storm');
     // 队友自己会接：审判之后马上风暴
-    S.go(span+.2);hit(a,'pl_judge');a.gcd=0;for(const id of a.sk)a.cds[id]=0;a.target=b.id;b.buffs.length=0;addBuff(b,'seal',15,{n:1});
+    S.go(span+.2);hit(a,'pl_judge');a.gcd=0;for(const id of a.sk)a.cds[id]=0;a.target=b.id;b.buffs.length=0;addBuff(b,'seal',15,{by:a.id,n:1});
     g.ev.length=0;botAct(g,a,b,S.es,true);assert.ok(g.ev.some(e=>e.k==='sk'&&e.u===a.id&&e.id==='pl_storm'));
   }
 

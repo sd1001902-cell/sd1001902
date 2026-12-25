@@ -7,7 +7,9 @@ const legend=require('./legend-switch.cjs');
 
 function trial(){
   const blade='pl_blade',storm='pl_storm';
-  const seals=t=>hasBuff(t,'seal')?.n||0;
+  // 圣印按人分开，不写是谁就算本场主角叠的
+  let hero;
+  const seals=(t,u=hero)=>{const b=hasBuff(t,'seal',u.id);return b?.t>0?b.n:0};
   const ratio=(hit,base,k)=>check.ok(base>0&&Math.abs(hit-base*k)<=2,hit+' / '+base+' 应为 '+k);
   mobAI=()=>{}; // 木桩不移动、不反击，避免自动接敌干扰边界判定。
   function scene(ti=2,mid=false){
@@ -15,7 +17,7 @@ function trial(){
     if(ti!==2)check.ok(khFitApply(ch,ti).ok);
     const g=baseG('field',45119,{auto:false});
     g.khBasic=false;g.manual=true;g.pull=true;g.calm=0;g.led=ledNew();g.respawn=[];
-    const p=mkHero(g,charStats(ch),0,0,true);
+    const p=hero=mkHero(g,charStats(ch),0,0,true);
     p.autoT=999;p.crit=0;g.rnd=()=>.99;
     function mob(x,y=0,combat=true){
       const t=mkMob(g,'t_fei',40,x,y);
@@ -40,8 +42,12 @@ function trial(){
     const ray=(d,w=0,on=true)=>mob(.6*d-.8*w,.8*d+.6*w,on);
     const t=ray(240),r=t.r,a=ray(90),b=ray(395,30+r-.5),outside=ray(160,30+r+.5);
     const back=ray(-100),far=ray(460),idle=ray(140,0,false);
-    p.target=t.id;p.res=11;check.equal(cast(blade),'res');check.ok(!p.cds[blade]&&!p.gcd);
-    p.res=12;g.input.mx=1;g.input.press.push(p.sk.indexOf(blade));
+    // 主修惩戒在野外和副本少耗法力，竞技场、战场照原价
+    const cost=khSkillCost(g,p,blade);
+    check.equal(cost,Math.round(SK[blade].cost*KH_THRIFT.paladin3));check.ok(cost<SK[blade].cost);
+    for(const kind of ['arena','bg']){g.kind=kind;check.equal(khSkillCost(g,p,blade),SK[blade].cost);g.kind='field'}
+    p.target=t.id;p.res=cost-1;check.equal(cast(blade),'res');check.ok(!p.cds[blade]&&!p.gcd);
+    p.res=cost;g.input.mx=1;g.input.press.push(p.sk.indexOf(blade));
     applyInput(g,p,g.input);
     check.equal(p.cds[blade],6);check.equal(p.res,0);check.ok(!p.cast);
     check.equal(cast(blade),'cd');check.equal(seals(t),1);
@@ -107,7 +113,7 @@ function trial(){
     p.target=far.id;p.res=0;
     check.equal(cast(storm),'notarget');check.ok(!p.cds[storm]&&!p.gcd);
     const a=mob(0,135+idle.r),b=mob(-55),c=mob(50,10);
-    addBuff(b,'seal',15,{n:1});addBuff(c,'seal',15,{n:3});
+    addBuff(b,'seal',15,{by:p.id,n:1});addBuff(c,'seal',15,{by:p.id,n:3});
     g.input.my=1;g.input.press.push(p.sk.indexOf(storm));applyInput(g,p,g.input);
     check.equal(p.cds[storm],10);check.equal(cast(storm),'cd');check.equal(p.res,0);check.ok(!p.cast);
     ratio(b.taken,a.taken,1.4);ratio(c.taken,a.taken,1.4);
@@ -119,7 +125,7 @@ function trial(){
   // 满印发光、陨光保印、手动强化审判、橙武天罚与金甲神将，继而打出 T1 光锤或 T3 日光。
   for(const mid of [false,true]){
     const {g,p,mob,cast,wait,damage}=scene(2,mid),t=mob(42);
-    p.target=t.id;addBuff(t,'seal',15,{n:2});p.cds.pl_judge=5;
+    p.target=t.id;addBuff(t,'seal',15,{by:p.id,n:2});p.cds.pl_judge=5;
     check.equal(cast(blade),'ok');check.equal(seals(t),3);check.equal(p.cds.pl_judge,0);
     check.equal(khReady(g,'pl_judge')?.mult,1.4);
     wait(1.5);check.equal(cast(storm),'ok');check.equal(seals(t),3);
@@ -134,7 +140,7 @@ function trial(){
   }
   for(const mid of [false,true]){
     const {g,p,mob,cast,wait,damage}=scene(2,mid),t=mob(42);
-    p.target=t.id;addBuff(t,'seal',15,{n:3});khHolyJudge(g,p);
+    p.target=t.id;addBuff(t,'seal',15,{by:p.id,n:3});khHolyJudge(g,p);
     check.equal(cast('pl_judge'),'ok');wait(1.5);
     check.equal(cast(blade),'ok');check.ok(damage(mid?'khsu4':'khsu6')>0);
     check.equal(seals(t),mid?2:3);
@@ -144,10 +150,55 @@ function trial(){
     p.target=t.id;check.equal(cast('pl_verdict'),'ok');wait(1.5);
     check.equal(cast(blade),'ok');check.equal(seals(t),2);
   }
+  // 两名惩戒打同一个首领：各叠、各引爆、各算加成，谁也不动谁的印。
+  {
+    const {g,p,mob}=scene(),t=mob(42),q=mkHero(g,charStats(khLowPaladinPreset('seal')),0,30,false);
+    q.autoT=999;q.crit=0;q.target=p.target=t.id;
+    // 每招都先清掉金甲神将令的互加窗口，只比圣印
+    const use=(u,id)=>{u.gcd=0;u.cds[id]=0;u.res=u.resMax;u.khOr=null;const was=t.taken;check.equal(castSk(g,u,id),'ok',id);return t.taken-was};
+    for(let i=1;i<=3;i++){use(q,'pl_strike');check.deepEqual([seals(t,q),seals(t,p)],[i,0])}
+    // 队友满印时，自己的风暴、陨光照没有印算，自己有印才加
+    khResetPaths(g);const bare=use(p,storm),ray=use(p,'pl_ray');
+    addBuff(t,'seal',15,{by:p.id,n:1});ratio(use(p,storm),bare,1.4);
+    ratio(use(p,'pl_ray'),ray,(T2K.ray[0]+T2K.ray[1])/T2K.ray[0]);
+    // 自己只有一层，不刷新审判。引爆只吃自己的一层，队友的三层还在
+    p.buffs.length=0;p.cds.pl_judge=5;check.ok(!khReady(g,'pl_judge'));
+    const one=use(p,'pl_judge');check.deepEqual([seals(t,q),seals(t,p)],[3,0]);
+    t.buffs=t.buffs.filter(b=>b.id==='seal'&&b.by===q.id);
+    const none=use(p,'pl_judge');ratio(one,none,(200+130)/200);check.equal(seals(t,q),3);
+    use(p,blade);check.deepEqual([seals(t,q),seals(t,p)],[3,1]);
+    // 目标状态栏两枚各写各的：自己的写「你」，别人的写挂它的人
+    const icons=stCollect(g,t,'tg').filter(e=>e.k.startsWith('seal:')).sort((a,b)=>b.own-a.own);
+    check.deepEqual(icons.map(e=>[e.own,e.st]),[[true,1],[false,3]]);
+    check.ok(icons[0].d.includes('你用审判引爆')&&icons[1].d.includes('挂它的人用审判引爆'));
+    // 基础自动只认自己的满印
+    g.khBasic=true;const focus=()=>{p.khFocus=null;let k;for(let i=0;i<4;i++)k=khBasicFocus(g,p,'pl_strike',t);return k};
+    check.equal(focus(),1);hasBuff(t,'seal',p.id).n=3;check.ok(focus()>1);g.khBasic=false;
+    // 队友引爆自己的三层，主角的印不动。审判溅到旁边时，也只叠出手人的印
+    const side=mob(42,60);use(q,'pl_judge');check.deepEqual([seals(t,q),seals(t,p),seals(side,q),seals(side,p)],[0,3,1,0]);
+    // 主目标以外打七成半，只管主角在野外和副本，队友、竞技场、战场不变
+    const k=KH_SIDE.paladin3;check.ok(k<1);
+    for(const e of [t,side])e.buffs.length=0;
+    for(const [u,want] of [[p,k],[q,1]]){
+      t.taken=side.taken=0;u.gcd=0;u.cds[storm]=0;u.khOr=null;check.equal(castSk(g,u,storm),'ok');ratio(side.taken,t.taken,want);
+    }
+    // 说明里写的成数：风暴主目标以外七成半，印爆、陨光溅到旁边不到四成
+    check.equal(k,.75);check.ok(SK.pl_storm.d.includes('主目标以外的怪受七成半'));
+    for(const [id,seal,texts] of [['pl_judge',3,[TAL.l37.d]],['pl_ray',0,[TAL.l3b.d,SK.pl_ray.d]]]){
+      for(const e of [t,side])e.buffs.length=0;
+      if(seal)addBuff(t,'seal',15,{by:p.id,n:seal});
+      p.gcd=0;p.cds[id]=0;p.res=p.resMax;p.khOr=null;khResetPaths(g);g.ev.length=0;check.equal(castSk(g,p,id),'ok');
+      // 只比技能本身那一下，不算橙武天罚追加的
+      const hit=e=>Math.max(...g.ev.filter(x=>x.k==='dmg'&&x.t===e.id).map(x=>x.v));
+      ratio(hit(side),hit(t),.5*k);check.ok(.5*k<.4&&texts.every(d=>d.includes('不到四成')),id);
+    }
+    check.equal(khIceMul(g,p,{},side),k);
+    for(const kind of ['arena','bg']){g.kind=kind;check.equal(khIceMul(g,p,{},side),1,kind+' 照旧')}
+  }
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js,'未找到游戏入口');
 const env={check,window:{addEventListener(){}},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},setInterval(){}};
 for(const on of [false,true])new Script(legend(js,on).replace('/* party05-end */',()=>'('+trial.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:12000});
-console.log('通过 · 惩戒圣光之刃、天罚之锤和神圣风暴，范围、斩杀、暴击刷新、圣印与 T1/T3 装备联动');
+console.log('通过 · 惩戒圣光之刃、天罚之锤和神圣风暴，范围、斩杀、暴击刷新、圣印各叠各的、耗蓝、旁边七成半与 T1/T3 装备联动');

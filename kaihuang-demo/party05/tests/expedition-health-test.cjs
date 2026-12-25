@@ -41,7 +41,11 @@ function trial(){
       check.ok(Math.abs(damage[3]-expected*.25)<1);
       check.ok(Math.abs(damage[4]-expected*.10)<1);
       // 前两段计入新的有效生命，后段限时和龙心输出要求保持原值。
-      for(const s of [1,2])check.ok(Math.abs(opening[s]-expected*.01/khDragonPhaseK(false))<1);
+      // 段首那一下可能正赶上机制处理成功后的六秒增伤（1.38），两种都算对。
+      for(const s of [1,2]){
+        const plain=expected*.01/khDragonPhaseK(false);
+        check.ok([1,1.38].some(k=>Math.abs(opening[s]-plain*k)<1),'黑龙第 '+s+' 段开头 '+opening[s]);
+      }
       check.ok(Math.abs(opening[4]-expected*.01*NT_HEART.heal)<1);
     }
   }

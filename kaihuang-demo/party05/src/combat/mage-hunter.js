@@ -24,7 +24,12 @@ function khArcKindled(g,u) {
 }
 // 冰系主修学会寒魄以后：寒弹负责攒寒冰指，伤害主要靠冰刺。只管玩家自己的野外和副本，队友和竞技场不变。
 const KH_ICE={bolt:.6,lance:1.6,shatter:2,auto:4.2,cap:2,burst:5};      // auto：全自动没有寒冰指，冰刺本身按强化的算
-function khIceMul(g,u,o){
+const KH_SIDE={paladin3:.75};
+// 雷系主修：炎弹轻，连环电第一下重，弹到和放电溅到旁边的打折。全自动没有过载可按，炎弹少减一点（bolta）。
+const KH_THUN={bolt:.7,bolta:.8,chain:2.1,side:.6};
+function khIceMul(g,u,o,t){
+  if(u.cls==='mage'&&u.flags?.khBranch===3&&(g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode))return o.khFrom==='m_bolt'?g.auto?KH_THUN.bolta:KH_THUN.bolt:'khThunder' in o?o.khThunder?KH_THUN.chain:KH_THUN.side:o.khSkill==='m_discharge'&&t&&t.id!==u.target?KH_THUN.side:1;
+  if(t&&!khPvpG(g)&&KH_SIDE[u.cls+(u.flags?.khBranch||0)]&&t.id!==u.target)return KH_SIDE[u.cls+u.flags.khBranch];
   if(u.cls!=='mage'||u.flags?.khBranch!==2||!u.flags.t_frostbolt||g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return 1;
   return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?g.auto?KH_ICE.auto:KH_ICE.lance:1;
 }
@@ -54,7 +59,7 @@ function khArcOverload(g,u,tg,p){
   if(!p){if(u.sk.includes('m_chain'))u.cds.m_chain=0;return}
   const s=p.s;
   if(!khOffer(g,u,{reset:true,data:{echo:p.rank>=2},
-    desc:p.rank>=2?'连环电就绪，沿原路线追加 60% 伤害。':'连环电立即就绪。'}))return;
+    desc:p.rank>=2?'连环电立即就绪，还会沿原路线再跳一次。':'连环电立即就绪。'}))return;
   if(p.rank>=3){
     const target=tg&&tg!==u?tg:g.byId[u.target];
     if(s.stormUntil>0 && s.stormUntil>=g.t && target && target.combat && !target.reset){
@@ -65,7 +70,7 @@ function khArcOverload(g,u,tg,p){
 khRegister('mage',[
   {
     name:'焰心',id:'m_pyro',color:'#ff9957',skills:['m_bolt','m_pyro'],
-    steps:['野外和副本中，炎弹与炎爆耗蓝降低 10%。炎弹暴击刷新炎爆（每 8 秒最多一次），下一发瞬发，只耗四成法力，直接伤害提高 25%。','连环爆燃。强化炎爆暴击有 50% 几率再获焰心，每轮最多三发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
+    steps:['野外和副本中，炎弹与炎爆耗蓝降低 10%。炎弹暴击刷新炎爆（每 8 秒最多一次），下一发瞬发，只耗四成法力，直接伤害提高 25%。','连环爆燃。强化炎爆暴击能再得一发焰心，约每两次给一发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
     after(g,u,p,id){if(id==='m_phoenix'&&p.rank===4)p.s.bird=true},
     hit(g,u,p,src,tg,amount,crit,o){
       if(src!==u || !o.khFrom)return;
@@ -76,7 +81,7 @@ khRegister('mage',[
       }else if(crit && o.khFrom==='m_pyro' && p.rank>=2){
         const n=o.khBoost?.data?.chain;
         const endless=khV2Fire4(g,u);
-        if(n && n<(endless?4:3) && !khReady(g,'m_pyro') && g.rnd()<(endless?.7:.5))khArcFire(g,u,n+1);
+        if(n && n<(endless?4:3) && !khReady(g,'m_pyro') && (s.luck=(s.luck??.5)+(endless?.7:.5))>=1-1e-9){s.luck-=1;khArcFire(g,u,n+1)}
       }else if(crit && o.khFrom==='m_phoenix' && s.bird){
         s.bird=false;khArcFire(g,u,1);
       }
@@ -85,7 +90,7 @@ khRegister('mage',[
   },
   {
     name:'寒冰指',id:'m_ice',color:'#8cdcff',skills:['m_ice'],
-    steps:['冰刺或寒弹命中有 30% 几率获得寒冰指，冰刺无视冷却。最多两层，首领也能触发。','碎冰。强化冰刺必定暴击，伤害提高 40%。','冰川爆裂。8 秒内连用两层，第二发命中时引发范围冰爆。','施放北冥时立即获得一层寒冰指。'],
+    steps:['野外和副本中，所有技能耗蓝降低 25%。冰刺或寒弹约每命中三次得一层寒冰指，冰刺无视冷却。最多两层，首领也能触发。','碎冰。强化冰刺必定暴击，伤害提高 40%。','冰川爆裂。8 秒内连用两层，第二发命中时引发范围冰爆。','施放北冥时立即获得一层寒冰指。'],
     before(g,u,p,id,tg,a){
       if(id!=='m_ice'||p.rank<3)return;
       const s=p.s;
@@ -96,13 +101,13 @@ khRegister('mage',[
     after(g,u,p,id){if(id==='m_abyss'&&p.rank===4)khArcIce(g,u,p)},
     hit(g,u,p,src,tg,amount,crit,o){
       if(src!==u || o.khFrom!=='m_ice'&&o.khFrom!=='m_frostbolt'&&o.khFrom!=='m_shatter')return;
-      if(o.khFrom==='m_frostbolt'&&khBurstKey(g,u)==='m_winter' || g.rnd()<.3)khArcIce(g,u,p);
+      if(o.khFrom==='m_frostbolt'&&khBurstKey(g,u)==='m_winter')khArcIce(g,u,p);else if((p.s.fing=(p.s.fing??.4)+.3)>=1-1e-9){p.s.fing-=1;khArcIce(g,u,p)}
     },
     note(g,u,p){if(p.s.iceUntil>g.t)return '冰川爆裂 1/2'}
   },
   {
     name:'雷电过载',id:'m_chain',color:'#c29cff',skills:['m_chain'],
-    steps:['充能叠至当前上限，连环电立即就绪。未学放电时，强化连环电会用掉满充。','雷霆万钧。强化连环电沿原路线再跳一次，造成 60% 伤害。','天雷引。8 秒内两次过载，雷击主目标及周围敌人。','九霄持续期间，每次充能多叠一层。'],
+    steps:['野外和副本中，所有技能耗蓝降低 25%。充能叠至当前上限，连环电立即就绪。未学放电时，强化连环电会用掉满充。','雷霆万钧。强化连环电沿原路线再跳一次，每个目标再挨一份弹跳伤害。','天雷引。8 秒内两次过载，雷击主目标及周围敌人。','九霄持续期间，每次充能多叠一层。'],
     before(g,u,p,id){
       if(!u.flags.charge||SK[id].buff)return;
       const cap=t2charge(u);

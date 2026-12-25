@@ -281,7 +281,7 @@ const KH_DUTIES = {
   t_tuo: ['把鼍拖出泥潭，别让它回血', '喷泥进线分摊，鼍鼓留群疗', '听到鼍鼓就转火小鼍，别让它爬回去'],
   t_qiongqi: ['稳住朝向，腾空后接住小怪', '噬义分两组，分摊后抬血', '噬义分两组，腾空后转火小怪'],
   t_lei: ['双首齐啄靠拢副坦，焚风找羽毛', '双首齐啄保双坦，焚风躲进羽圈', '让开双坦，焚风找最近的羽圈'],
-  t_hundun: ['噬心留减伤，乱舞跟安全区转', '噬心集中治疗主坦，坍缩再群疗', '坍缩至少七人分摊，乱舞跟安全区转'],
+  t_hundun: ['噬心留减伤，乱舞跟安全区转', '噬心集中治疗主坦，坍缩再群疗', '坍缩全队分摊，乱舞跟安全区转'],
   t_yong: ['背对人群拉怪，四目时自己也要背身', '自号前停读条，焦渴踩泉水', '四目背身，自号停读条，焦渴找泉水'],
   t_taotie: ['吞噬往外跑，吞坦和碎骨要换坦', '吞坦提前保护，留意疫潮和喷泥', '吞噬往外跑，喷泥进线分摊'],
   tq_xiqu: ['抵角让副坦接，撼林躲树影，命中会伤全团', '抵角保接冲的坦克，躲开树影', '抵角别站最远，躲开冲锋路线'],
@@ -302,6 +302,7 @@ function khCall(G, task, text, status) {
 function khDutyStart(G, e) {
   const role = roleOf(G.player), notes = khDutyNotes(e.mob,G.heroic);
   G.khDuty = { id: e.id, mob: e.mob, role, poll: 0, last: G.t };
+  if(e.mob==='tq_chiyou'&&G.heroic){const k=role==='dps'?1:.86;if((e.khMate||1)!==k){const q=e.hp/e.hpMax;e.hpMax=Math.round(e.hpMax*k/(e.khMate||1));e.hp=Math.round(e.hpMax*q);e.khMate=k}}
   if (G.heroic) {
     G.khDuty.nextBolt = G.t + KH_HEROIC.bolt.first;
     G.khDuty.rage = {start:e.combatT,limit:KH_HEROIC.enrage[e.mob],active:false,warn:30};

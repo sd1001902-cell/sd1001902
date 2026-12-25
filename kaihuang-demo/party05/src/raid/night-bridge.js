@@ -30,7 +30,7 @@ function bridgeFall(g,b,n){
   for(const u of targets)addZone(g,{kind:'circle',s:b.id,n:'崩石',x:u.x,y:u.y,r:61,t:2.2,dmg:b.pow*1370,stun:.45});
 }
 function bridgeGuide(g,skip){
-  return g.player.alive && roleOf(g.player)==='dps' && g.player!==skip ? g.player :
+  return g.player.alive && roleOf(g.player)==='dps' && !khMeleeDps(g.player) && g.player!==skip ? g.player :
     ntBuddy(g,skip)||liveP(g).find(u=>u!==skip);
 }
 function bridgePair(g,b,n){

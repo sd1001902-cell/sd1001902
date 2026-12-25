@@ -94,8 +94,8 @@ function skpSkillText(id,st) {
     case 'p_bell': return d+(f.t_massbell?TAL.p2b.d+'。':'');
     case 'm_pyro': return d+(f.t_chase?TAL.m17.d+'。':'');
     case 'm_ring': if(f.t_firering)return '在 460 码内的目标处引爆炎环，无目标时在脚下施放。范围内敌人灼烧 4 秒。'+(f.hotstreak?'可触发焰心。':'');break;
-    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。伤害不高，主要用来攒寒冰指。';break;
-    case 'm_counter': if(f.t_thunderlock)return '打断并降雷，定住小怪 3 秒，对首领改为减速。'+(f.charge?'立即叠满充能。':'');break;
+    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。伤害不高，主要用来攒寒冰指。';if(f.khBranch===3)return '主修雷系时，野外和副本中伤害只有七成，主要用来叠充能。';break;
+    case 'm_counter': if(f.t_thunderlock)return '打断并降雷，定住小怪 3 秒，对首领改为减速。'+(f.charge?'断掉读条时立即叠满充能。':'');break;
     case 'm_blink': return d+(f.t_firetrail?'原地留火 4 秒。':f.t_blinkguard?'接下来 3 秒减伤 '+8*f.t_blinkguard+'%。':'');
     case 'm_ice': return d+(f.t_frostbolt&&f.khBranch===2?'寒魄让它的伤害提高六成，带着寒冰指时翻倍。':'')+(f.t_iceshard?'强化冰刺伤害提高 '+15*f.t_iceshard+'%。':'')+(f.t_icesplit?TAL.m27.d+'。':'');
     case 'm_chain': return d+(f.t_conduct?'带有充能时伤害提高 '+8*f.t_conduct+'%。':'');

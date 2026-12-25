@@ -97,24 +97,26 @@ function run(){
     check.equal(s.allNext,next)
   }
   {
-    const {u,e,s,cast,amount}=scene('paladin',2,1);
-    addBuff(e,'seal',15,{n:3});cast('pl_judge',e,{mult:1.4});
+    // 圣印按人分开：队友的满印不算满印审判，光锤也只叠自己的印
+    const {u,t,e,s,cast,amount}=scene('paladin',2,1),mine=()=>hasBuff(e,'seal',u.id)?.n||0;
+    addBuff(e,'seal',15,{by:t.id,n:3});cast('pl_judge',e);check(!s.charged);
+    addBuff(e,'seal',15,{by:u.id,n:3});cast('pl_judge',e,{mult:1.4});
     check(s.charged);u.res=0;cast('pl_strike',e);
-    check.equal(hasBuff(e,'seal').n,3);check(!s.charged);check(u.res>=4);check(amount()>0)
+    check.equal(mine(),3);check.equal(hasBuff(e,'seal',t.id).n,3);check(!s.charged);check(u.res>=4);check(amount()>0)
   }
   {
     const {u,e,s,cast,step,amount}=scene('paladin',2,2);
-    addBuff(e,'seal',15,{n:3});cast('pl_judge',e,{mult:1.4});
-    const full=s.flame[e.id].v;check(full>0);check(hasBuff(e,'seal').n<3);
+    addBuff(e,'seal',15,{by:u.id,n:3});cast('pl_judge',e,{mult:1.4});
+    const full=s.flame[e.id].v;check(full>0);check(hasBuff(e,'seal',u.id).n<3);
     cast('pl_judge',e);check(amount()>0);check(amount(4)>0);
     check(s.flame[e.id].v<full);step(4);check(!s.flame[e.id])
   }
   {
-    const {e,s,cast,mob,amount,k}=scene('paladin',2,3,true);
+    const {u,e,s,cast,mob,amount,k}=scene('paladin',2,3,true);
     const t=mob();
-    addBuff(e,'seal',15,{n:3});cast('pl_judge',e);check.equal(s.wheel,1);
+    addBuff(e,'seal',15,{by:u.id,n:3});cast('pl_judge',e);check.equal(s.wheel,1);
     cast('pl_strike',t);check(amount(4)>0);
-    addBuff(t,'seal',15,{n:3});cast('pl_judge',t);check.equal(s.wheel,0);
+    addBuff(t,'seal',15,{by:u.id,n:3});cast('pl_judge',t);check.equal(s.wheel,0);
     // 转火保留日轮。命中当前目标和沿途的旧目标，审判本体只记一次。
     check(s.directHit>0);
     check.equal(amount(),Math.round(1.3*s.directHit*k)+Math.round(.8*s.directHit*k))
@@ -203,7 +205,7 @@ function run(){
   }
   {
     const {u,s,e,cast,amount}=scene('paladin',2,[1,1,1,1,2,2]);
-    addBuff(e,'seal',15,{n:3});cast('pl_judge',e);check(s.charged);
+    addBuff(e,'seal',15,{by:u.id,n:3});cast('pl_judge',e);check(s.charged);
     u.res=0;cast('pl_strike',e);check.equal(u.res,10);check.equal(amount(),0)
   }
   // 走原有选择技能、读条、弹道和持续效果。定期制造伤口并补蓝，仅测效果能否由真实循环触发。

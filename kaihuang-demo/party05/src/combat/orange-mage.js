@@ -7,8 +7,6 @@ const KH_MG={
   cap:5,hold:15,chain:.1,links:4,lances:15,winter:9,spikeRead:1.6,spike:8,len:640,wide:34,side:.4,
   // 冰面留几秒、最多几条、读条打几折。小鲲晚几秒、补几成
   field:6,fields:2,slick:.9,echo:.4,kun:.2,
-  // 九霄雷环：放电对主目标多几成、每层充能回几点法力、几次放电甩一颗雷球、雷球是放电的几成、之后几发炎弹瞬发
-  dis:.25,mana:1.5,every:4,orb:.6,free:2,
   // 时空行者护腕：落地后几秒（按阶位）、刚推摇杆先让几秒、放出后回几点法力、三阶第二次留几秒
   land:[3,5,5],grace:.4,back:12,again:6
 };
@@ -178,43 +176,56 @@ function khMgOnIce(g,u,s){
     }
   });
 }
-/* ---------- 九霄雷环：放电更疼还回法力，隔几次甩一颗雷球 ---------- */
+/* ---------- 九霄雷环：放电攒雷球，攒满了连环电就变成雷球，由玩家自己甩 ---------- */
+// 几次放电攒满、主目标挨满层放电的几倍（都按阶位）、其他人几成、队友甩的再乘几倍、二阶起甩出后几发炎弹瞬发
+const KH_BALL={need:[6,6,5],mul:[4.8,5.4,6],side:.4,mate:1.7,free:2};
+const khBallLit=s=>s.n>=KH_BALL.need[s.tier-1];
+const khBallOver=(g,u)=>u===g.player&&!!khReady(g,'m_chain');      // 过载的连环电在手，先打它，雷球留着
 khOrDefine('mage2',{
-  tick(g,u,s){khMgFlyTick(g,s)},
-  before(g,u,s,id,t){
-    s.main=khOrFoe(t)?t.id:u.target;s.shock=null;
+  tick(g,u,s){
+    khMgFlyTick(g,s);
+    // 雷球不看冷却：亮着的时候，连环电自己的冷却先替它记着，甩出去再还
+    if(s.cdWas>0)s.cdWas-=TICK;
+    if(khBallLit(s)&&u.cds.m_chain>0){s.cdWas=u.cds.m_chain;u.cds.m_chain=0}
+  },
+  before(g,u,s,id){
+    s.shock=0;
     if(id==='m_bolt'&&s.now){s.now=0;s.free=Math.max(0,s.free-1)}
   },
   // 雷球甩出后的炎弹不读条。读条算成 0 就一定当场放出，扣次数在 before
   ct(g,u,s,x,id){if(id==='m_bolt'&&s.free>0){s.now=1;return 0}},
-  mul(g,u,s,x,t,o,k){if(k==='m_discharge'&&t.id===s.main)return x*(1+KH_MG.dis)},
-  // 一次放电会打中好几个，层数和伤害只记一份，放完再结算
-  hit(g,u,s,t,v,crit,o,k){
-    if(k!=='m_discharge')return;
-    const q=s.shock||(s.shock={n:u.stk?.id==='charge'?u.stk.n:t2charge(u),v:0,tid:0});
-    if(!q.v||t.id===s.main){q.v=v;q.tid=t.id}
+  cost(g,u,s,x,id){if(id==='m_chain'&&khBallLit(s)&&!khBallOver(g,u))return 0},
+  // 一次放电会打中好几个，只算一次
+  hit(g,u,s,t,v,crit,o,k){if(k==='m_discharge')s.shock=1},
+  release(g,u,s,id,t,emp){
+    if(id!=='m_chain'||emp||!khBallLit(s))return;
+    s.n=0;s.shot=1;
+    engage(g,t,u);u.act='skill';u.actT=0;u.actId=id;
+    const amt=KH_BALL.mul[s.tier-1]*(u===g.player?1:KH_BALL.mate)*T2K.discharge*t2charge(u);
+    const q=khMgFly(g,u,s,t,{hit:(e,main)=>{
+      const was=u.dmg,args=[g,u,e,main?amt:amt*KH_BALL.side,{khFrom:'m_chain',khOr:1,khExtra:1}];
+      if(g.led)ledRun(g,u,s.id,dealDmg,null,args,0);else dealDmg(...args);
+      return u.dmg-was;
+    }});
+    khOrPulse(g,u,t,'orb',0,{fx:q.x,fy:q.y});
+    if(u.flags.charge)addStk(u,'charge',t2charge(u),u.flags.t_stormheart?8:4);
+    if(s.tier>1)s.free=KH_BALL.free;
+    return true;
   },
   after(g,u,s){
-    const q=s.shock;if(!q)return;
-    s.shock=null;gainRes(u,KH_MG.mana*q.n);
-    if(s.tier<2||++s.n<KH_MG.every)return;
-    s.n=0;
-    const t=g.byId[q.tid],amt=q.v*KH_MG.orb;
-    if(t){
-      khMgFly(g,u,s,t,{hit:e=>khOrQueue(g,u,e,amt,{s})});
-      khOrPulse(g,u,t,'orb',Math.round(amt),{fx:u.x,fy:u.y});
-    }
-    if(s.tier>2)s.free=KH_MG.free;
+    if(s.shot){s.shot=0;u.cds.m_chain=Math.max(0,s.cdWas||0);s.cdWas=0}
+    else if(s.shock){s.shock=0;s.n=Math.min(KH_BALL.need[s.tier-1],s.n+1)}
   },
-  // 走着的时候，连环电在冷却就用瞬发炎弹
   want(g,u,s,t,foes,still){
-    if(!still&&s.free>0&&(u.cds.m_chain>0||!u.sk.includes('m_chain')))return castSk(g,u,'m_bolt')==='ok';
+    if(khBallLit(s)&&!khBallOver(g,u)&&castSk(g,u,'m_chain')==='ok')return true;
+    // 走着的时候，连环电在冷却就用瞬发炎弹
+    if(!still&&s.free>0&&u.cds.m_chain>0)return castSk(g,u,'m_bolt')==='ok';
   },
   hud(g,u,s){
-    const cap=t2charge(u),n=u.stk?.id==='charge'?u.stk.n:0,hue='#c9a8ff';
-    if(s.free>0)return {label:'龙醒',value:'瞬发 × '+s.free,fraction:s.free/KH_MG.free,steps:KH_MG.free,hue,tip:'接下来 '+s.free+' 发炎弹瞬发。',hot:['m_bolt']};
-    if(s.tier<2)return {label:'雷环',value:n+'/'+cap,fraction:n/cap,steps:cap,hue,tip:'充能叠满后再出手就放电，每耗 1 层回 '+KH_MG.mana+' 点法力。'};
-    return {label:'雷球',value:s.n+'/'+KH_MG.every,fraction:s.n/KH_MG.every,steps:KH_MG.every,hue,tip:'再放电 '+(KH_MG.every-s.n)+' 次，甩出一颗雷球。'};
+    const n=KH_BALL.need[s.tier-1],on=khBallLit(s),mine=on&&!khBallOver(g,u);
+    return {label:'雷球',value:on?'已亮':s.n+'/'+n,fraction:s.n/n,steps:n,hue:'#c9a8ff',
+      tip:(on?'连环电已变成雷球，走着也能甩。':'再放电 '+(n-s.n)+' 次，连环电变成雷球。')+(s.free>0?'接下来 '+s.free+' 发炎弹瞬发。':''),
+      hot:mine?['m_chain']:s.free>0?['m_bolt']:[],swap:mine?{m_chain:{n:'雷球'}}:null};
   }
 });
 /* ---------- 时空行者护腕：瞬步不断读条，落地后一次读条可以边走边放 ---------- */

@@ -35,8 +35,15 @@ function run(){
     for(let n=4;n>=2;n--){p.gcd=0;check.equal(castSk(g,p,'m_ice'),'ok');check.equal(stacks(g),n)}
     g.proj.length=0;addBuff(e,'chill',9);p.gcd=0;check.equal(castSk(g,p,'m_bolt'),'ok');check.ok(p.cast?.dur>.5,'爆发里寒弹仍要读条');
     const rnd=g.rnd;g.rnd=()=>.99;const had=stacks(g);dealDmg(g,p,e,1000,{raw:1,khFrom:'m_frostbolt'});check.equal(stacks(g),had+1,'爆发里寒弹必得一层');
-    g.khBurst=null;khClear(g,'m_ice');dealDmg(g,p,e,1000,{raw:1,khFrom:'m_frostbolt'});check.equal(stacks(g),0);
-    g.rnd=()=>0;for(let i=0;i<4;i++)dealDmg(g,p,e,1000,{raw:1,khFrom:'m_frostbolt'});check.equal(stacks(g),2,'平时最多两层');g.rnd=rnd;
+    // 平时不掷骰子：每次命中攒三成，攒满给一层，十次正好三层。最多存两层
+    g.khBurst=null;khClear(g,'m_ice');
+    for(const luck of [.99,0]){
+      g.rnd=()=>luck;khPath(g,p).s.fing=undefined;const at=[];
+      for(let i=1;i<=20;i++){dealDmg(g,p,e,1000,{raw:1,khFrom:i%2?'m_frostbolt':'m_ice'});if(stacks(g)){at.push(i);khClear(g,'m_ice')}}
+      check.equal(at.join(),'2,6,9,12,16,19','攒够就给，和运气无关');
+      for(let i=0;i<20;i++)dealDmg(g,p,e,1000,{raw:1,khFrom:'m_frostbolt'});check.equal(stacks(g),2,'平时最多两层');khClear(g,'m_ice');
+    }
+    g.rnd=rnd;
   }
   // —— 木桩：冰刺占大头，全自动也放冰刺、不比手动强 ——
   const seeds=[45119,47030,48941,50852],sum={};

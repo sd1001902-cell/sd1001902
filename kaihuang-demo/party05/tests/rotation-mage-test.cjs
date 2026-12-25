@@ -12,7 +12,7 @@ function test(){
     return {g,u,b,act:(still=true)=>botAct(g,u,b,[b],still)};
   }
   mobAI=()=>{};
-  // 追焰保留单体追击，分击仅限野外和副本；未交战、脱战、远处目标不受伤。
+  // 追焰保留单体追击（两成），分击（七成半）仅限野外和副本；未交战、脱战、远处目标不受伤。
   for(const kind of ['field','dungeon','arena','bg']){
     const {g,u,b}=scene(0,false);g.kind=kind;
     const mobs=Array.from({length:9},(_,i)=>{
@@ -23,7 +23,7 @@ function test(){
     tal2Proj(g,u,b,p,1000);
     const pve=kind==='field'||kind==='dungeon';
     eq(g.proj.length,pve?7:1);eq(g.proj.filter(q=>q.tid===b.id).length,1);
-    ok(g.proj.every(q=>q.dmg===(q.tid===b.id?200:230)&&!q.t2hs&&q.tid!==mobs[0].id&&q.tid!==mobs[1].id));
+    ok(g.proj.every(q=>q.dmg===(q.tid===b.id?200:750)&&!q.t2hs&&q.tid!==mobs[0].id&&q.tid!==mobs[1].id));
     if(kind==='field'){
       mobs[2].combat=false;
       for(let i=0;i<18;i++)tickG(g);
@@ -70,6 +70,21 @@ function test(){
     const p=khPath(g,u);khArcIce(g,u,p);khArcIce(g,u,p);act();
     eq(khReady(g,'m_ice')?.stacks,1);u.gcd=0;act(false);
     ok(!khReady(g,'m_ice'));eq(g.ev.filter(e=>e.k==='khProcUse').length,2);
+  }
+  // 雷系主修：炎弹七成（全自动八成），连环电第一下 2.1 倍，弹到和放电溅到旁边的六成。对战不分。
+  {
+    const {g,u,b}=scene(2,false),side=mkMob(g,'tq_panzu',40,60,0),list=[[b,{khFrom:'m_bolt'},.7],[b,{khThunder:true},2.1],[side,{khThunder:false},.6],[b,{khSkill:'m_discharge'},1],[side,{khSkill:'m_discharge'},.6]];
+    const k=(t,o)=>heroMul(g,u,t,o)/heroMul(g,u,t,{khFrom:'m_ring'});
+    for(const [t,o,v] of list)ok(Math.abs(k(t,o)-v)<1e-9,JSON.stringify(o));
+    g.auto=true;ok(Math.abs(k(b,{khFrom:'m_bolt'})-.8)<1e-9);g.auto=false;
+    for(const kind of ['arena','bg']){g.kind=kind;for(const [t,o] of list)eq(k(t,o),1)}
+  }
+  // 过载的连环电沿原路线再跳一次，每个目标再挨一份弹跳伤害。
+  {
+    const {g,u,b}=scene(2,false),side=mkMob(g,'t_fei',40,80,0);side.combat=true;side.hpMax=side.hp=1e8;g.rnd=()=>.999;
+    khArcOverload(g,u,b,khPath(g,u));g.ev.length=0;eq(castSk(g,u,'m_chain'),'ok');
+    const [first,hop,...echo]=g.ev.filter(e=>e.k==='dmg').map(e=>e.v);
+    ok(hop/first<.3&&hop/first>.27);eq(echo.length,2);for(const v of echo)ok(Math.abs(v-hop)<=1);
   }
   {
     const {g,u,act}=scene(2,false);ok(khOffer(g,u,{reset:true,data:{echo:true}}));act();

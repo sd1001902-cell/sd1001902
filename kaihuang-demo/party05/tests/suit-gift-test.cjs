@@ -138,8 +138,13 @@ async function run(){
         for(let i=0;i<KH_MG.need[0];i++)khOrCall(g,u,'after','m_pyro',b);
         u.sk=['m_pyro'];check.equal(castSk(g,u,'m_pyro',true),'ok');check.equal(u.cast.sk.n,'焚天炎爆');
       }else{
-        khOrBefore(g,u,'m_chain',b);
-        check.equal(khOrFold(g,u,'mul',100,b,{},'m_discharge'),125);
+        // 放电攒满，连环电变成雷球，手动甩出去
+        for(let i=0;i<KH_BALL.need[0];i++){
+          check.equal(khOrKeys(g,u).swap.m_chain,undefined);
+          khOrBefore(g,u,'m_bolt',b);khOrCall(g,u,'hit',b,100,false,{},'m_discharge');khOrCall(g,u,'after','m_bolt',b);
+        }
+        check.equal(khOrKeys(g,u).swap.m_chain.n,'雷球');
+        u.sk=['m_chain'];check.equal(castSk(g,u,'m_chain',true),'ok');check.ok(g.ev.some(e=>e.k==='khOr'&&e.kind==='orb'));
       }
       check.ok(khUnequip(CH,ITEM[item].slot));
     }

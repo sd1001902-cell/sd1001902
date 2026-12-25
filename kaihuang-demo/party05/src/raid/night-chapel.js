@@ -6,7 +6,7 @@ const NT_CHAPEL=(()=>{
     n.head=0;n.next=g.t+(n.horse?7:6);
     n.sisters=[];n.hush=[];n.sweep=0;
     n.blow=g.t+4.5;
-    ntSay(g,n.horse?'避开幽骑 · 引冲锋撞金柱':'断祷词，杀修女留静音区',n.next);
+    ntSay(g,!n.horse?'断祷词，杀修女留静音区':khMeleeDps(g.player)?'避开幽骑 · 让开冲锋线':'避开幽骑 · 引冲锋撞金柱',n.next);
   }
   function tick(g,b,n,dt){
     if(n.stage===1&&b.hp<=b.hpMax*.5){
@@ -172,7 +172,7 @@ const NT_CHAPEL=(()=>{
     }
   }
   function aim(g,b,n,j){
-    let p=g.player.alive?g.player:ntBuddy(g)||liveP(g)[0];
+    let p=g.player.alive&&!khMeleeDps(g.player)?g.player:ntBuddy(g)||(g.player.alive?g.player:liveP(g)[0]);
     if(!p)return;
     j.by=p.id;j.tries++;j.path=null;j.lock=false;j.lined=false;
     let score=Infinity;
@@ -349,7 +349,13 @@ const NT_CHAPEL=(()=>{
     const j=n.cast;
     if(n.head)return j?.wave?'离开红道 · 继续打头':'落马 · 头颅伤害 ×2.4';
     if(!j)return n.horse?'半血以下提防追斩':'抬血过半免失声';
-    if(n.horse)return j.wave?'幽骑践踏 · 离开红道':j.lock?'方向锁定 · 横移':j.lined?'已对准 · 保持至锁定':'引到金柱后方';
+    if(n.horse){
+      if(j.wave)return '幽骑践踏 · 离开红道';
+      if(j.lock)return '方向锁定 · 横移';
+      // 冲锋不点近战输出，换成队友去引
+      if(j.by?j.by!==g.player.id:khMeleeDps(g.player))return '队友在引 · 让开冲锋线';
+      return j.lined?'已对准 · 保持至锁定':'引到金柱后方';
+    }
     return '合唱 ×'+j.left+' · 修女 '+j.singers+' · 祷词 '+j.verses;
   }
   function reset(g,b,n){
