@@ -192,7 +192,7 @@ function checkOrange2(){
   {
     const {p}=stage('mage',0,2);
     khOrDefine('mage0',{hud:(g,u,s)=>s.on?{label:'凤羽',value:'14 秒',fraction:1,steps:7,hue:'#ff9a55',t:14,tip:'炎爆变成焚天炎爆。',hot:['m_pyro'],swap:{m_pyro:{n:'焚天炎爆'}}}:{label:'焰羽',value:(s.n||0)+'/7',fraction:(s.n||0)/7,steps:7}});
-    khOrDefine('mageC',{hud:(g,u,s)=>s.off?undefined:{label:'错时',value:'3.2秒',fraction:.6,hot:['m_blink']}});
+    khOrDefine('mageC',{hud:(g,u,s)=>s.off?undefined:{label:'时空',value:'3.2秒',fraction:.6,t:3.2,hot:['m_blink']}});
     const slot=5,at=CH.bar.indexOf('m_blink');G.bar=CH.bar.slice();if(at<0||at===slot)G.bar[4]='m_blink';G.bar[slot]='m_pyro';
     p.sk=G.bar.concat(CH.bar.length>SK_SLOTS?[]:p.sk.slice(SK_SLOTS));const burst=p.sk[SK_SLOTS];assert.ok(SK[burst]?.burst);
     const core=khOrStatus(G,p),com=khOrStatus(G,p,true);
@@ -207,8 +207,11 @@ function checkOrange2(){
     assert.ok(swap,'变招改了键上的名字');assert.ok(!text.some(v=>v[0]===SK.m_pyro.n));assert.deepEqual(swap.slice(1),plain.slice(1),'名字的位置和字号不动');
     assert.ok(!text.some(v=>v[0]==='5.0'),'变招亮着就不盖冷却');assert.deepEqual([...khOrHot(G,p)].sort(),['m_blink','m_pyro']);assert.equal(hud.ring,2);
     assert.equal(JSON.stringify([HUD.btn,HUD.buff]),place,'键位不跳');assert.equal(frozen(),was,'界面改了战斗状态');
-    const rows=HUD.stHit.filter(h=>String(h.e.k).startsWith('khOr:'));assert.deepEqual(rows.map(h=>h.e.k),['khOr:mage0','khOr:mageC'],'两条并存，核心在左');
-    assert.ok(rows[0].x+rows[0].half<=rows[1].x-rows[1].half);assert.ok(statusTap({x:rows[1].x,y:rows[1].y}));assert.equal(HUD.stTip.k,'khOr:mageC');HUD.stTip=null;
+    const rows=HUD.stHit.filter(h=>String(h.e.k).startsWith('khOr:'));
+    assert.deepEqual(rows.map(h=>h.e.k),['khOr:mage0','khOr:mageC'],'凤羽和时空均可查看');
+    const [feather,move]=rows;
+    assert.ok(feather.half&&!move.half&&move.y+move.r<=feather.y-feather.r,'时空缩成图标，不占凤羽的触点');
+    assert.ok(statusTap(move));assert.equal(HUD.stTip.k,'khOr:mageC');assert.equal(HUD.stTip.snap.value,'3.2秒');HUD.stTip=null;
     // 读条上写变招的名字
     p.cast={id:'m_pyro',sk:{...SK.m_pyro,n:'焚天炎爆'},t:1,dur:2,cost:0};let name=khOrCastName(p);assert.ok(name.alt&&name.n==='焚天炎爆');
     p.cast.sk=SK.m_pyro;name=khOrCastName(p);assert.ok(!name.alt&&name.n===SK.m_pyro.n);p.cast=null;
@@ -234,4 +237,4 @@ const env={canvas:createCanvas,Path2D,console,assert,window:{addEventListener(){
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(){return createCanvas(1,1)}}};
 new Script(src.replace('/* party05-end */',()=>'globalThis.sheet=('+checkOrange2.toString()+')();'),{filename:'orange2-fx'}).runInNewContext(env,{timeout:180000});
 if(process.argv[3])fs.writeFileSync(process.argv[3],env.sheet.toBuffer('image/png'));
-console.log('通过 · 双橙画面 24 种（两档画质、预警压底、播完和清场不残留、同屏 8 个、队友只留光），冰面与小像，灵体，两条状态条，技能键发亮与变招');
+console.log('通过 · 双橙画面 24 种（两档画质、预警压底、播完和清场不残留、同屏 8 个、队友只留光），冰面与小像，灵体，核心格与时空图标，技能键发亮与变招');

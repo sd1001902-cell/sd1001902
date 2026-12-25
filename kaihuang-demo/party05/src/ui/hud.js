@@ -27,7 +27,7 @@ function hudLayout() {
   // 核心增益那一条和血条一样宽，三格要排得开。居中放得下就到 240，放不下照旧 216
   const w = Math.min(Math.max(216, Math.min(240, LW - 2 * lo, 2 * hi - LW)), hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
   HUD.vitals = { x, y:floor - 46, w };
-  // 操作按钮下沿另有 6px 可点，留出主修小格、核心增益、小圆圈三排的触控范围。提示增减时按钮不跳动。
+  // 操作按钮下沿另有 6px 可点，留出核心格和小图标的触控范围。提示增减时按钮不跳动。
   HUD.ctx = { x:0, y:floor - 141, w:144, h:30 };
   const bh = Math.min(LH - 76, (LW - 40) * ZONE.h / ZONE.w), bw = bh * ZONE.w / ZONE.h;
   HUD.bigMap = { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh };
@@ -667,10 +667,7 @@ function stCollectMe(G, u, add) {
     add({k:'combo',n:'连击点',ic:'exec',good:true,st:u.cp,stk:1,d:'处决会花光连击点，花得越多伤害越高。'});
   if(u.cls==='warrior'&&khWarSudden(G,u))add({k:'khSudden',n:'猝死',ic:'warexec',good:true,t:u.khSuddenUntil-G.t,T:8,
     d:'手动按下斩杀，无视目标血量，按 50 怒气结算且不消耗怒气。'});
-  // 核心增益：两件橙装、套装、主修自己攒的层数。画在血条上方那一条（ui/core-states.js），不进小圆圈
-  for(const common of [false,true]){const orange=khOrStatus(G,u,common);if(orange)add(orange)}
-  for(const e of khSuStates(G,u))add(e);
-  const main=khMainStatus(G,u);if(main)add(main);
+  const main=khCollectCore(G,u,add);
   for(const e of khPathBits(G,u))add(e);
   const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
   if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
@@ -686,7 +683,7 @@ function stCollectMe(G, u, add) {
     const it=ITEM[KH_LEGEND[u.flags.khLegend]];
     add({k:'khRest',n:it.n+' · 冷却',ic:'sx_stun',good:true,t:soul.cd-G.t,T:12,d:it.legendText})
   }
-  if (u.stk && u.stk.n > 0 && main?.label !== stkName(u.stk.id)) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
+  if (u.stk && u.stk.n > 0 && main?.n !== stkName(u.stk.id)) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
   if (u.shield > 0) add({ k: 'shield', n: '护盾', ic: 'ward', good: true, t: u.shieldT, T: stTot(u, u.shieldT, ST_SHT), d: '还能挡约 ' + stR(u.shield) + ' 点伤害' });
   if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstreak', '连珠'), ic: stSI('m_pyro', 'pyro'), good: true, d: '下一发炎爆无需读条。' });
   if (u.steady && u.flags && u.flags.steady) add({ k: 'steady', n: stTN('steady', '蓄势'), ic: 'aim', good: true, d: stTD('steady') });
@@ -850,7 +847,7 @@ function hudMeterFill(c,x,y,w,h,f,color){
 function statusTap(p) {
   if (!stOn(G)) return false;
   for (const h of HUD.stHit || []) if (h.half ? Math.abs(p.x-h.x)<=h.half&&Math.abs(p.y-h.y)<=h.r : Math.hypot(p.x - h.x, p.y - h.y) <= h.r) {
-    const T = HUD.stTip; HUD.stTip = T && T.k === h.e.k && T.u === h.u ? null : { k: h.e.k, u: h.u, mode: h.mode, x: h.x, y: h.tipY || h.y, at: NOW, snap: h.e, list: h.list || null }; sfx('click', .5); return true;
+    const T = HUD.stTip; HUD.stTip = T && T.k === h.e.k && T.u === h.u ? null : { k: h.e.k, u: h.u, mode: h.mode, x: h.x, y: h.y, at: NOW, snap: h.e, list: h.list || null }; sfx('click', .5); return true;
   }
   if (HUD.stTip) { const B = HUD.stTipBox; HUD.stTip = null; if (B && p.x >= B.x && p.x <= B.x + B.w && p.y >= B.y && p.y <= B.y + B.h) return true }
   return false;
@@ -864,7 +861,7 @@ function drawStatusTip(c, G) {
   const u = G.byId[T.u]; let e = T.snap, gone = false;
   if (!T.list) { const L = u && u.alive ? stCollect(G, u, T.mode) : []; const now = L.find(x => x.k === T.k); if (now) { e = now; T.snap = now } else gone = true }
   const W = 214, F1 = '600 12px ' + FONT, F2 = '11px ' + FONT, lines = [];
-  const core=!T.list && (e.k==='khMain' || khCoreCell(e));      // 核心增益的数字写在第二行
+  const core=!T.list && (e.minor || khCoreCell(e));      // 核心增益的数字写在第二行
   let head = e.n; if (!T.list && !core && (e.st > 1 || (e.st > 0 && e.stk))) head += '  ' + e.st + ' 层'; if (e.badge) head += '  ' + e.badge;
   let sub = '';
   if (T.list) { c.font = F2; for (const x of T.list) lines.push(x.n + (x.st > 1 ? ' ' + x.st + ' 层' : '') + (x.t > 0 ? '  ' + stSec(x.t) : '')) }

@@ -16,7 +16,7 @@ function checkOrangeStates(){
     const p=G.player;G.bar=CH.bar;G.units=[p];G.party=[p];G.led=ledNew();
     const b=G.boss=mkMob(G,'jiuying',LV_CAP,145,18);b.combat=true;b.hp=b.hpMax=1e8;p.target=b.id;
     p.x=p.px=-148;p.y=p.py=40;p.face=0;G.byId={[p.id]:p,[b.id]:b};
-    G.ev.length=0;G.t=15;G.state='play';G.pull=true;NOW=1.32;FDT=0;HUD.stTip=null;
+    G.ev.length=0;G.t=15;G.state='play';G.pull=true;NOW=1.32;FDT=0;HUD.stTip=null;HUD.stF=-1;
     assert.equal(p.flags.khOrange,cls+ti);assert.equal(p.flags.khOrT,tier);assert.equal(p.flags.khOrCom,cls);assert.equal(p.flags.khOrComT,tier);
     return {p,b}
   }
@@ -46,71 +46,84 @@ function checkOrangeStates(){
       for(const id in keys.swap)assert.ok(SK[id]&&keys.swap[id].n.length<=5,key+' 变招 '+id)
     }
   }
-  /* ---------- 排布和点击 ---------- */
-  const real=Object.assign(Object.create(null),KH_ORX),{p,b}=stage('mage',1);
-  const own={mage1:{label:'寒髓',value:'7/10',fraction:.7,steps:10,hue:'#8fd8ff',tip:'再放 3 发冰刺，寒弹变成巨型冰刺。'},mageC:{label:'错时',value:'3秒',fraction:.6,hue:'#8aa8ff',t:3}};
-  for(const key in own)khOrDefine(key,{hud:()=>own[key]});
-  size(844,390,47);CV=canvas(LW*PXS,LH*PXS);CX=CV.getContext('2d');bakeVignette();afterStage();hudMeta();VIEW.z=.96;CAM.x=-27;CAM.y=-40;
-  G.zones=[{s:b.id,kind:'circle',x:-30,y:89,dur:2,t:.73,r:86}];
-  render(G,.5);CX.setTransform(PXS,0,0,PXS,0,0);drawHud(CX,G);
-  // 同一条里还有套装，下面还有主修那一排，另见 core-states-test
-  const bars=()=>HUD.stHit.filter(h=>String(h.e.k).startsWith('khOr:')&&h.half),find=key=>HUD.stHit.find(h=>h.e.k==='khOr:'+key);
-  assert.deepEqual(bars().map(h=>h.e.k),['khOr:mage1','khOr:mageC']);
-  for(const key of ['mage1','mageC']){
-    const hit=find(key);assert.equal(hit.e.value,own[key].value);assert.ok(statusTap({x:hit.x-32,y:hit.y}));
-    assert.equal(HUD.stTip.k,hit.e.k);drawStatusTip(CX,G);assert.ok(HUD.stTipBox);HUD.stTip=null
-  }
-  const out=CV;
+  /* ---------- 冰法只留寒髓，瞬步不占格，时空生效时可点图标看说明 ---------- */
+  const bars=()=>HUD.stHit.filter(h=>h.half),find=k=>HUD.stHit.find(h=>h.e.k===k);
+  const positions=p=>{
+    NOW+=.05;const v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);
+    return bars().map(h=>[h.e.k,h.x,h.y,h.half])
+  };
   const centered=(hits,v)=>{
+    assert.ok(hits.length);
     const left=Math.min(...hits.map(h=>h.x-(h.half||h.r))),right=Math.max(...hits.map(h=>h.x+(h.half||h.r)));
     assert.ok(Math.abs((left+right)/2-(v.x+v.w/2))<=1,'状态行与自己的血条共用中线');
   };
-  p.stun=2;p.khSu={key:'mage1',n:7,chain:3,last:G.t};
+  const {p,b}=stage('mage',1);
+  size(844,390,47);CV=canvas(LW*PXS,LH*PXS);CX=CV.getContext('2d');bakeVignette();afterStage();hudMeta();VIEW.z=.96;CAM.x=-27;CAM.y=-40;
+  G.zones=[{s:b.id,kind:'circle',x:-30,y:89,dur:2,t:.73,r:86}];
+  khOrState(p).n=7;
+  render(G,.5);CX.setTransform(PXS,0,0,PXS,0,0);drawHud(CX,G);
+  assert.deepEqual(bars().map(h=>h.e.k),['khOr:mage1']);assert.ok(!find('khOr:mageC'));
+  const out=CV,start=positions(p);centered(bars(),HUD.vitals);
+  p.cds.m_blink=5;
+  assert.deepEqual(positions(p),start);assert.ok(!find('khOr:mageC'));
+  KH_ORX.mageC.after(G,p,khOrCState(p),'m_blink');assert.deepEqual(positions(p),start);
+  for(const common of [false,true]){
+    const row=khOrStatus(G,p,common),hit=find(row.k);
+    assert.ok(hit&&!!hit.half===!common);assert.equal(hit.e.value,row.value);
+    assert.ok(statusTap({x:hit.x-(hit.half?32:0),y:hit.y}));
+    assert.equal(HUD.stTip.k,hit.e.k);drawStatusTip(CX,G);assert.ok(HUD.stTipBox);HUD.stTip=null
+  }
+  assert.equal(find('khOr:mageC').e.label,'时空');
+  G.t=p.khOrC.until+.01;
+  assert.deepEqual(positions(p),start);assert.ok(!find('khOr:mageC'));
+  for(const kind of ['arena','bg'])for(const common of [false,true])assert.equal(khOrStatus({...G,kind},p,common),undefined);
+  delete p.flags.khOrange;assert.equal(khOrStatus(G,p),undefined);assert.deepEqual(positions(p),[]);
+  /* ---------- 雷法的充能和雷球同一行。窄屏仍能查看雷球，增减益和点名不丢 ---------- */
+  const {p:storm}=stage('mage',2);
+  storm.stun=2;storm.stk={id:'charge',n:2,t:3};khOrState(storm).n=1;
   for(const [w,h,safe,two] of [[844,390,47,true],[667,375,0,true],[600,340,34,true],[600,340,38,false],[1180,820,0,true]]){
-    size(w,h,safe);const v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);
-    const row=bars(),core=find('mage1');
-    assert.equal(row[0],core,'核心排在最左');assert.equal(row.length,two?2:1,w+' 宽的屏幕');
+    size(w,h,safe);const v=HUD.vitals;positions(storm);
+    const row=bars(),core=find('khMain');
+    assert.deepEqual(row.map(a=>a.e.label),two?['充能','雷球']:['充能'],w+' 宽的屏幕');
+    assert.equal(row[0],core,'主修排在最左');assert.equal(core.e.value,'2/'+t2charge(storm));
     assert.ok(core.x-core.half>HUD.joy.x+HUD.joy.r);
     for(const a of row)assert.ok(a.x+a.half<HUD.pot.x-HUD.pot.r);
-    if(two)assert.ok(row[1].x-row[1].half>=core.x+core.half);
-    else assert.ok(HUD.stHit.some(h=>h.e.k==='khOr:mageC'||h.list?.some(e=>e.k==='khOr:mageC')),'放不下的通用橙缩成图标，还点得到');
-    assert.ok(HUD.stHit.some(h=>h.e.k==='stun'),'减益不丢');
+    if(two){
+      assert.equal(row[1].y,core.y,'充能不另占一排');assert.ok(row[1].x-row[1].half>=core.x+core.half)
+    }else assert.ok(HUD.stHit.some(h=>h.e.k==='khOr:mage2'||h.list?.some(e=>e.k==='khOr:mage2')),'放不下的雷球缩成图标，还点得到');
+    assert.ok(find('stun'),'减益不丢');
     const icons=HUD.stHit.filter(h=>!h.half);
     centered(row,v);centered(icons,v);
-    for(const hit of icons)for(const a of row)assert.ok(a.y-hit.y>=22,'图标应在双橙上方独立一行');
+    for(const hit of icons)for(const a of row)assert.ok(a.y-hit.y>=22,'图标应在核心格上方独立一行');
     for(const hit of HUD.stHit){
       assert.ok(hit.y-hit.r>HUD.ctx.y+HUD.ctx.h+6,'状态点击区侵入开怪键');
       assert.ok(statusTap(hit));assert.equal(HUD.stTip.k,hit.e.k,'点到相邻状态');HUD.stTip=null;
     }
   }
-  // 只有一件时照旧一条，hud 没话说就一条都不画
-  size(600,340,34);own.mage1=undefined;let v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);assert.deepEqual(bars().map(h=>h.e.k),['khOr:mageC']);
-  centered(bars(),v);
-  own.mageC=undefined;NOW++;stRowMe(ctx,G,p,v.x,v.y-2,v.w);assert.equal(bars().length,0);
-  for(const kind of ['arena','bg'])for(const common of [false,true])assert.equal(khOrStatus({...G,kind},p,common),undefined);
-  own.mage1={label:'寒髓',value:'1/10'};delete p.flags.khOrange;assert.equal(khOrStatus(G,p),undefined);
-  for(const k in KH_ORX)delete KH_ORX[k];Object.assign(KH_ORX,real);
-  // 贯日和折返的触点不随增减益数量、冷却和折返箭窗口变化。
+  /* ---------- 一阶贯日和折返冷却不占格，补箭窗口仍可点开 ---------- */
   const {p:hunter,b:target}=stage('hunter',0);
-  size(870,400,54);v=HUD.vitals;
-  const positions=()=>{NOW++;stRowMe(ctx,G,hunter,v.x,v.y-2,v.w);return bars().map(h=>[h.x,h.y,h.half])};
-  const ready=positions();
-  assert.deepEqual(bars().map(h=>h.e.label),['贯日','折返']);centered(bars(),v);
-  assert.ok(!find('hunterC').e.swap,'就绪时还不能补箭');
+  size(870,400,54);
+  const ready=positions(hunter);
+  assert.deepEqual(ready,[]);assert.ok(!find('khOr:hunter0')&&!find('khOr:hunterC'));
+  assert.ok(!khOrStatus(G,hunter,true).swap,'就绪时还不能补箭');
   hunter.shield=100;hunter.shieldT=2;hunter.cds.h_focus=5;
   hunter.khOrC={...khOrFresh('hunterC',1),at:G.t-.5,until:G.t+1.3,tid:target.id};
-  assert.deepEqual(positions(),ready);assert.equal(find('hunterC').e.value,'1.3秒');
-  assert.ok(find('hunterC').e.swap,'补箭窗口亮起');
+  assert.deepEqual(positions(hunter),ready);assert.ok(!find('khOr:hunter0'));
+  const back=find('khOr:hunterC');assert.ok(back&&!back.half&&back.e.swap,'补箭窗口亮起');
+  assert.equal(back.e.value,'1.3秒');assert.ok(statusTap(back));assert.equal(HUD.stTip.k,back.e.k);HUD.stTip=null;
   hunter.khOrC.rest=G.t+8;hunter.stun=2;
-  assert.deepEqual(positions(),ready);assert.equal(find('hunterC').e.value,'8秒');
-  assert.ok(!find('hunterC').e.swap,'冷却时不提示补箭');
+  assert.deepEqual(positions(hunter),ready);assert.ok(!find('khOr:hunterC'),'冷却时不提示补箭');
+  const rest=khOrStatus(G,hunter,true);assert.equal(rest.value,'8秒');assert.ok(!rest.swap);
   // 单侧状态超过一行，折叠剩余项后整行仍应居中。
-  size(600,340,34);v=HUD.vitals;hunter.shield=0;
+  size(600,340,34);hunter.shield=0;
   G.marks=Array.from({length:7},()=>({id:hunter.id,n:'点名',t:3,dur:5}));
-  positions();const crowded=HUD.stHit.filter(h=>!h.half);
+  positions(hunter);const crowded=HUD.stHit.filter(h=>!h.half);
   assert.ok(crowded.some(h=>h.list?.some(e=>e.mark)),'放不下的点名折叠保留');
-  centered(crowded,v);
-  console.log('通过 · 橙装状态条：'+seen+'/24 件已登记 hud 并逐件读过，双橙居中，窄屏点击，减益不丢，贯日和折返位置稳定');
+  centered(crowded,HUD.vitals);
+  const {p:archer}=stage('hunter',0,2);
+  size(870,400,54);khOrState(archer).n=2;positions(archer);
+  assert.deepEqual(bars().map(h=>h.e.label),['连羽']);centered(bars(),HUD.vitals);
+  console.log('通过 · 橙装状态栏：'+seen+'/24 件逐件读取，充能雷球同排，窄屏点击、时空和折返窗口、点名溢出、连羽');
   return out
 }
 const src=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];

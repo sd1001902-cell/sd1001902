@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="927a27c3b685">
+<meta name="kh-ver" content="f9468cbeeeef">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -53399,7 +53399,7 @@ c.beginPath();
 if(e.suit)for(let i=0;i<6;i++)c.lineTo(a+4.1*Math.sin(i*PI/3),base-4.1*Math.cos(i*PI/3));
 else{c.moveTo(a,base-4.6);c.lineTo(a+3.7,base);c.lineTo(a,base+4.6);c.lineTo(a-3.7,base)}
 c.closePath();
-c.fillStyle=e.core||e.k==='khSu6'?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
+c.fillStyle=e.core||e.k==='khSu6'||e.k==='khMain'?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
 }
 c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=e.quiet?'#b7bccb':tone;
 if(label)c.fillText(label,left+lead,base+3.8,lw);
@@ -53408,10 +53408,11 @@ c.font=vf;c.fillStyle='#fff8e7';
 c.fillText(value,left+lead+lw+gap,base+4,vw||1)
 }
 const side=w<74?3:6,span=(w-2*side)/e.steps,bar=span-Math.min(1.5,span*.22);
+const fading=e.k==='khMain'&&e.t>0&&e.T>=4&&e.t<Math.min(3,e.T*.4)&&Math.sin(NOW*14)<0;
 for(let i=0;track&&i<e.steps;i++){
 const f=Math.min(1,Math.max(0,e.steps*e.fraction-i)),a=x+side+i*span;
 c.fillStyle='#434958';c.fillRect(a,y+5.2,bar,2.4);
-if(f){c.fillStyle=tone;c.fillRect(a,y+5.2,bar*f,2.4)}
+if(f){c.fillStyle=i<e.over?'#fff8db':tone;c.globalAlpha=fading?.35:1;c.fillRect(a,y+5.2,bar*f,2.4);c.globalAlpha=1}
 }
 c.restore();
 HUD.stHit.push({x:mid,y,r:11,half:w/2,e,u:p.id,mode:'me'})
@@ -53475,12 +53476,15 @@ return {rank,s:rank&&q?.owner===p.id&&q.ti===f.khBranch-1&&q.stage===g.stage?q.s
 function khMainStatus(g,p){
 const f=p?.flags;
 if(!f||g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return null;
+const has=id=>p.sk?.includes(id);
 const b=f.khBranch||(p.cls==='warrior'?f.fury?3:0:f.charge?3:0);
 const t=g.byId[p.target],foe=t?.alive&&t.team!==p.team?t:null,{rank,s}=khPathNow(g,p);
 const on=id=>{const z=foe&&hasBuff(foe,id,p.id);return z?.t>0?z:null},stk=id=>p.stk?.id===id?p.stk:null;
 const row=(label,z,max,ic,hue,d,o)=>{
 const n=Math.max(0,Math.min(max,Math.floor(z?.n||0)));
-return {k:'khMain',n:label,label,value:n+'/'+max,good:true,num:n,max,ic,hue,d,t:n&&z.t>0?z.t:0,T:o?.T||0,...o}
+const name=label==='神圣屏障'?'屏障':label==='光明降临'?'降临':label;
+return {k:'khMain',n:label,label:name,value:n+'/'+max,good:true,num:n,max,ic,hue,d,t:n&&z.t>0?z.t:0,
+T:o?.T||0,steps:max,fraction:Math.min(1,(n+(o?.part||0))/max),hot:n===max,st:n,stk:1,...o}
 };
 switch(p.cls){
 case 'warrior':
@@ -53490,21 +53494,21 @@ return row('血怒',stk('fury'),max,stTI('fury','flame'),'#ff8a5c','暴击叠一
 }
 break;
 case 'mage':
-if(b===1&&rank>=3)return row('薪火',{n:s.embers},4,stSI('m_bolt','bolt'),'#ff9957','炎弹没暴击就攒一层，攒满 4 层，下一发炎弹必定暴击。');
+if(b===1&&rank>=3&&has('m_bolt'))return row('薪火',{n:s.embers},4,stSI('m_bolt','bolt'),'#ff9957','炎弹没暴击就攒一层，攒满 4 层，下一发炎弹必定暴击。');
 if(b===3&&f.charge)return row('充能',stk('charge'),t2charge(p),stTI('charge','quick'),'#c29cff','每放一个技能叠一层，每层伤害 +5%，'+(f.t_stormheart?8:4)+' 秒不出手就散。'+(rank?'叠满连环电立即就绪。':''),{T:f.t_stormheart?8:4});
 break;
 case 'hunter':
-if(b===2&&rank)return row('狰啸',{n:foe&&s.prey===foe.id?s.bites:0},5,'paw','#8fe581','契兽连着咬同一个目标 5 口，扑咬立即就绪。换目标重新数。');
+if(b===2&&rank&&has('h_bite'))return row('狰啸',{n:foe&&s.prey===foe.id?s.bites:0},5,'paw','#8fe581','契兽连着咬同一个目标 5 口，扑咬立即就绪。换目标重新数。');
 break;
 case 'paladin':
-if(b===1&&rank)return row('壁垒',{n:s.hits},5,stSI('pl_ground','ground'),'#ffdc73','站在自己的灼地里挨 5 下，下一次圣疗瞬发。');
-if(b===2&&f.t_glow)return row('光蕴',stk('glow'),5,stTI('t_glow','dawn'),'#ffdf91','读完一次圣疗攒一层，普照一次花光，每层让普照多加 '+8*f.t_glow+'%。',{T:30});
-if(b===2&&rank>=3)return row('光明降临',{n:s.dawn},3,stSI('pl_dawn','dawn'),'#ffdf91','放完 3 次强化圣疗，下一次普照治疗提高 40%，法力减半。');
+if(b===1&&rank&&has('pl_ground')&&has('pl_light'))return row('壁垒',{n:s.hits},5,stSI('pl_ground','ground'),'#ffdc73','站在自己的灼地里挨 5 下，下一次圣疗瞬发。');
+if(b===2&&f.t_glow&&has('pl_light')&&has('pl_dawn'))return row('光蕴',stk('glow'),5,stTI('t_glow','dawn'),'#ffdf91','读完一次圣疗攒一层，普照一次花光，每层让普照多加 '+8*f.t_glow+'%。',{T:30});
+if(b===2&&rank>=3&&has('pl_light')&&has('pl_dawn'))return row('光明降临',{n:s.dawn},3,stSI('pl_dawn','dawn'),'#ffdf91','放完 3 次强化圣疗，下一次普照治疗提高 40%，法力减半。');
 break;
 case 'priest':
-if(b===1&&f.t_spring)return row('春意',stk('spring'),10,stTI('t_spring','hot'),'#9fe08a','抚慰、回春每跳一次攒一层，群愈一次花光，每层让群愈多加 '+4*f.t_spring+'%。',{T:30});
-if(b===2&&rank>=3)return row('神圣屏障',{n:s.bell},3,stSI('p_bell','bell'),'#ffeb9d','放完 3 次双重庇护，下一次金钟多撑 2 秒。');
-if(b===3&&rank){
+if(b===1&&f.t_spring&&has('p_prayer'))return row('春意',stk('spring'),10,stTI('t_spring','hot'),'#9fe08a','抚慰、回春每跳一次攒一层，群愈一次花光，每层让群愈多加 '+4*f.t_spring+'%。',{T:30});
+if(b===2&&rank>=3&&has('p_bell')&&has('p_ward'))return row('神圣屏障',{n:s.bell},3,stSI('p_bell','bell'),'#ffeb9d','放完 3 次双重庇护，下一次金钟多撑 2 秒。');
+if(b===3&&rank&&has('p_drain')){
 const d=on('drain'),v=d?d.khReady&&khReady(g,'p_drain')?3:d.khReady?0:d.khDual||0:0;
 return row('共鸣',{n:v+1e-6},3,stSI('p_drain','drain'),'#ca96ff','灼痕和灼魂在目标身上同时烧满 3 秒，下一次灼魂伤害提高 40%。',{part:v%1})
 }
@@ -53527,46 +53531,124 @@ if(p.cls==='paladin'&&p.flags.khBranch===2&&p.flags.t_glow&&rank>=3)
 add('dawn','光明降临',stSI('pl_dawn','dawn'),0,0,'放完 3 次强化圣疗，下一次普照治疗提高 40%，法力减半。',s.dawn);
 return out
 }
-const CORE_CELL=58,CORE_PIPS=8;
-const khCoreCell=e=>e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:');
+const KH_CORE_SUITS={
+warrior0:[[2,3],[1,2,3]], warrior1:[[3],[2,3]], warrior2:[[2,3],[1,3]],
+paladin0:[[1,2],[1,2,3]], paladin1:[[2],[2]],   paladin2:[[1],[1,3]],
+hunter0:[[2,3],[1,3]],    hunter1:[[3],[1,3]],   hunter2:[[1,2,3],[2,3]],
+rogue0:[[1],[1,3]],       rogue1:[[3],[2]],      rogue2:[[1,2,3],[1,3]],
+mage0:[[1,2],[1,2,3]],    mage1:[[1,3],[1,3]],   mage2:[[2,3],[1,2,3]],
+priest0:[[2],[2]],        priest1:[[],[3]],      priest2:[[2],[1,2,3]]
+};
+function khCoreSuit(g,p){
+const f=p.flags,tier=f?.khSu6||f?.khSu4,key=p.khSu?.key;
+if(!tier||!KH_CORE_SUITS[key]?.[f.khSu6?1:0].includes(tier))return;
+if(key==='mage2'&&(tier===2?!p.sk.includes('m_chain'):!f.charge||!f.t_discharge))return;
+if(key==='mage1'&&!p.sk.includes('m_ice')||key==='mage0'&&!p.sk.includes('m_pyro'))return;
+if(key==='hunter2'&&!p.sk.includes('h_bomb')||key==='hunter0'&&tier>1&&!p.sk.includes('h_pierce'))return;
+if(key==='paladin2'&&!p.sk.includes('pl_judge'))return;
+return khSuStates(g,p)[0]
+}
+function khShortCue(e,id,duration){
+e.minor=true;e.ic=SK[id]?.ic||id;
+if(e.t>0)e.T=duration||(e.fraction>0?e.t/e.fraction:e.t);
+return e
+}
+function khOrangeCue(g,p,e){
+if(!e)return;
+const tier=p.flags.khOrT||1,has=id=>p.sk?.includes(id);
+const state=p.khOr?.key===e.k.slice(5)&&p.khOr.tier===tier?p.khOr:null;
+const count=(label,n,max)=>{
+e.label=label;e.value=n+'/'+max;e.st=n;e.stk=1;e.hot=n===max;
+e.quiet=false;e.steps=max;e.fraction=n/max;e.t=0;
+return e
+};
+switch(e.k){
+case 'khOr:mage0':return has('m_pyro')?e:null;
+case 'khOr:mage1':return has('m_ice')&&has('m_bolt')?e:null;
+case 'khOr:mage2':return has('m_chain')&&p.flags.charge&&p.flags.t_discharge?e:null;
+case 'khOr:mageC':return e.label==='时空'?khShortCue(e,'m_blink'):null;
+case 'khOr:warrior0':{
+const cap=KH_OR_WAR.bash.stack[tier-1];
+if(!cap||!has('w_bash')||!has('w_slash'))return;
+e.d='重斩命中蓄一层，下一次盾击命中时消耗。'+e.d.slice(e.tip.length);
+return count('盾击',state?.n||0,cap)
+}
+case 'khOr:warrior1':return has('w_rend')?e:null;
+case 'khOr:warrior2':return state?.gift&&has('w_bloodblade')?khShortCue(e,'w_bloodblade'):null;
+case 'khOr:warriorC':
+if(p.khOrShK==='warriorC'&&p.khOrSh>0&&p.khOrShT>g.t){
+e.t=p.khOrShT-g.t;return khShortCue(e,'ward',KH_OR_WAR.heart.keep)
+}
+return;
+case 'khOr:hunter0':{
+if(tier<2||!has('h_aim')||!has('h_pierce'))return;
+return count('连羽',state?.n||0,KH_OR_HUN.plumes)
+}
+case 'khOr:hunter1':return has('h_quick')?e:null;
+case 'khOr:hunter2':{
+const left=(state?.eyes?.[p.target]||0)-g.t;
+if(tier>1&&left>0){
+e.label='蛇瞳';e.quiet=false;e.value=khHunSec(left);e.t=left;
+return khShortCue(e,'h_bomb',KH_OR_HUN.eyeT)
+}
+return
+}
+case 'khOr:hunterC':return e.swap?khShortCue(e,'h_quick'):null;
+case 'khOr:rogue0':{
+const fill=e.label==='攒满';
+if(!fill&&e.label!=='三影')return;
+const duration=fill?KH_ROG.shade.fill:KH_ROG.shade.wait;
+e.t=e.fraction*duration;
+return khShortCue(e,fill?'r_stab':'r_exec',duration)
+}
+case 'khOr:rogueC':return has('r_exec')?e:null;
+case 'khOr:paladin1':
+if(!has('pl_strike'))return;
+if(!e.t&&!g.pull&&g.kind==='dungeon')e.value='0秒';
+return e;
+case 'khOr:paladin2':return e.t>0?khShortCue(e,e.label==='风暴'?'pl_storm':'pl_judge'):null;
+case 'khOr:paladinC':
+return p.khOrShK==='dawn'&&p.khOrSh>0&&p.khOrShT>g.t?khShortCue(e,'ward'):null;
+case 'khOr:priest0':
+if(e.label==='灵体'){
+e.badge=Math.floor(e.fraction*100)+'%';
+return khShortCue(e,'p_mend',KH_PRI.spirit.sec)
+}
+return;
+case 'khOr:priest1':
+if(e.value==='无')e.value='0人';
+return has('p_smite')&&has('p_ward')?e:null;
+case 'khOr:priest2':return has('p_soulburn')?e:null;
+case 'khOr:priestC':return e;
+}
+}
+function khCollectCore(g,p,add){
+const main=khMainStatus(g,p),suit=khCoreSuit(g,p);
+const core=khOrangeCue(g,p,khOrStatus(g,p)),common=khOrangeCue(g,p,khOrStatus(g,p,true));
+if(main)add(main);
+if(core)add(core);
+if(common){
+if(common.k==='khOr:priestC'&&main&&core&&!core.minor&&suit){
+if(common.t>0)add(khShortCue(common,'p_smite'))
+}else add(common)
+}
+if(suit)add(suit);
+return main
+}
+const CORE_CELL=58;
+const khCoreCell=e=>!e.minor&&(e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:'));
 function khCoreStates(c,p,list,cx,y,w){
-const main=list.find(e=>e.k==='khMain'),fit=Math.max(1,Math.floor(w/CORE_CELL));
+const fit=Math.min(3,Math.max(1,Math.floor(w/CORE_CELL)));
 const cells=list.filter(khCoreCell).slice(0,fit);
-let up=main?CORE_PIPS:0;const bar=y-3-ST_SZ.me/2-up;
-if(main)khCorePips(c,p,main,cx,y-1.5-CORE_PIPS/2,w,cells.length?bar:0);
-if(cells.length){khOrStrip(c,p,cells,cx,bar,w);up+=ST_SZ.me+6}
-const used=new Set(cells);if(main)used.add(main);
-return {up,used}
-}
-function khCorePips(c,p,e,cx,y,w,tipY){
-const x=cx-w/2,h=CORE_PIPS-3,one=w/e.max,pad=one<18?.8:1.2;
-const full=e.num>=e.max,fading=e.t>0&&e.T>=4&&e.t<Math.min(3,e.T*.4)&&Math.sin(NOW*14)<0;
-c.save();
-rr(c,x-2,y-h/2-1.5,w+4,h+3,3);c.fillStyle='rgba(11,14,21,.94)';c.fill();
-c.lineWidth=.8;c.strokeStyle=full?e.hue:'#8b7650';c.stroke();
-for(let i=0;i<e.max;i++){
-const a=x+i*one+pad,b=one-2*pad,on=i<e.num;
-c.fillStyle='#30343f';c.fillRect(a,y-h/2,b,h);
-const part=!on&&i===e.num&&e.part>0?Math.min(1,e.part):0;
-if(on||part){
-c.globalAlpha=on?fading?.35:1:.45;
-c.fillStyle=e.hue;c.fillRect(a,y-h/2,on?b:b*part,h);
-if(on&&i<(e.over||0)){c.fillStyle='rgba(255,250,225,.75)';c.fillRect(a,y-h/2,b,h)}
-else if(on){c.fillStyle='rgba(255,255,255,'+(full?.38:.2)+')';c.fillRect(a,y-h/2,b,h*.42)}
-c.globalAlpha=1
-}
-}
-c.restore();
-HUD.stHit.push({x:cx,y,r:CORE_PIPS/2+1,half:w/2,e,u:p.id,mode:'me',tipY})
+if(cells.length)khOrStrip(c,p,cells,cx,y-3-ST_SZ.me/2,w);
+return {up:cells.length?ST_SZ.me+6:0,used:new Set(cells)}
 }
 function stCollectMe(G, u, add) {
 if(u.cls==='rogue'&&u.cp>0&&u.lv>=SK.r_exec.lv&&!stKeyShown(G,'r_exec'))
 add({k:'combo',n:'连击点',ic:'exec',good:true,st:u.cp,stk:1,d:'处决会花光连击点，花得越多伤害越高。'});
 if(u.cls==='warrior'&&khWarSudden(G,u))add({k:'khSudden',n:'猝死',ic:'warexec',good:true,t:u.khSuddenUntil-G.t,T:8,
 d:'手动按下斩杀，无视目标血量，按 50 怒气结算且不消耗怒气。'});
-for(const common of [false,true]){const orange=khOrStatus(G,u,common);if(orange)add(orange)}
-for(const e of khSuStates(G,u))add(e);
-const main=khMainStatus(G,u);if(main)add(main);
+const main=khCollectCore(G,u,add);
 for(const e of khPathBits(G,u))add(e);
 const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
 if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
@@ -53582,7 +53664,7 @@ if(soul?.cd>G.t&&u.flags?.khLegend){
 const it=ITEM[KH_LEGEND[u.flags.khLegend]];
 add({k:'khRest',n:it.n+' · 冷却',ic:'sx_stun',good:true,t:soul.cd-G.t,T:12,d:it.legendText})
 }
-if (u.stk && u.stk.n > 0 && main?.label !== stkName(u.stk.id)) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
+if (u.stk && u.stk.n > 0 && main?.n !== stkName(u.stk.id)) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
 if (u.shield > 0) add({ k: 'shield', n: '护盾', ic: 'ward', good: true, t: u.shieldT, T: stTot(u, u.shieldT, ST_SHT), d: '还能挡约 ' + stR(u.shield) + ' 点伤害' });
 if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstreak', '连珠'), ic: stSI('m_pyro', 'pyro'), good: true, d: '下一发炎爆无需读条。' });
 if (u.steady && u.flags && u.flags.steady) add({ k: 'steady', n: stTN('steady', '蓄势'), ic: 'aim', good: true, d: stTD('steady') });
@@ -53731,7 +53813,7 @@ c.restore()
 function statusTap(p) {
 if (!stOn(G)) return false;
 for (const h of HUD.stHit || []) if (h.half ? Math.abs(p.x-h.x)<=h.half&&Math.abs(p.y-h.y)<=h.r : Math.hypot(p.x - h.x, p.y - h.y) <= h.r) {
-const T = HUD.stTip; HUD.stTip = T && T.k === h.e.k && T.u === h.u ? null : { k: h.e.k, u: h.u, mode: h.mode, x: h.x, y: h.tipY || h.y, at: NOW, snap: h.e, list: h.list || null }; sfx('click', .5); return true;
+const T = HUD.stTip; HUD.stTip = T && T.k === h.e.k && T.u === h.u ? null : { k: h.e.k, u: h.u, mode: h.mode, x: h.x, y: h.y, at: NOW, snap: h.e, list: h.list || null }; sfx('click', .5); return true;
 }
 if (HUD.stTip) { const B = HUD.stTipBox; HUD.stTip = null; if (B && p.x >= B.x && p.x <= B.x + B.w && p.y >= B.y && p.y <= B.y + B.h) return true }
 return false;
@@ -53745,7 +53827,7 @@ if (NOW - T.at > 6) { HUD.stTip = null; return }
 const u = G.byId[T.u]; let e = T.snap, gone = false;
 if (!T.list) { const L = u && u.alive ? stCollect(G, u, T.mode) : []; const now = L.find(x => x.k === T.k); if (now) { e = now; T.snap = now } else gone = true }
 const W = 214, F1 = '600 12px ' + FONT, F2 = '11px ' + FONT, lines = [];
-const core=!T.list && (e.k==='khMain' || khCoreCell(e));
+const core=!T.list && (e.minor || khCoreCell(e));
 let head = e.n; if (!T.list && !core && (e.st > 1 || (e.st > 0 && e.stk))) head += '  ' + e.st + ' 层'; if (e.badge) head += '  ' + e.badge;
 let sub = '';
 if (T.list) { c.font = F2; for (const x of T.list) lines.push(x.n + (x.st > 1 ? ' ' + x.st + ' 层' : '') + (x.t > 0 ? '  ' + stSec(x.t) : '')) }

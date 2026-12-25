@@ -101,7 +101,7 @@ function khOrKeyBorn(keys,t){
   for(const id of [...keys.hot,...Object.keys(keys.swap)])if(was[id]===undefined){was[id]=t;if(keys.swap[id])sfx('holy',.35)}
   return was
 }
-// 几格共用一条底板：核心橙、通用橙、套装，只有一格时缩短。只给真正可按的变招加金边。
+// 主修、橙装和套装共用一条底板，只有一格时缩短。只给真正可按的变招加金边。
 function khOrStrip(c,p,bars,cx,y,w){
   const n=bars.length,width=n>1?w:Math.min(108,w),x=cx-width/2,one=width/n;
   c.save();
@@ -145,7 +145,7 @@ function khOrGauge(c,p,e,x,y,w){
     if(e.suit)for(let i=0;i<6;i++)c.lineTo(a+4.1*Math.sin(i*PI/3),base-4.1*Math.cos(i*PI/3));
     else{c.moveTo(a,base-4.6);c.lineTo(a+3.7,base);c.lineTo(a,base+4.6);c.lineTo(a-3.7,base)}
     c.closePath();
-    c.fillStyle=e.core||e.k==='khSu6'?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
+    c.fillStyle=e.core||e.k==='khSu6'||e.k==='khMain'?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
   }
   c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=e.quiet?'#b7bccb':tone;
   if(label)c.fillText(label,left+lead,base+3.8,lw);
@@ -154,10 +154,12 @@ function khOrGauge(c,p,e,x,y,w){
     c.fillText(value,left+lead+lw+gap,base+4,vw||1)
   }
   const side=w<74?3:6,span=(w-2*side)/e.steps,bar=span-Math.min(1.5,span*.22);
+  const fading=e.k==='khMain'&&e.t>0&&e.T>=4&&e.t<Math.min(3,e.T*.4)&&Math.sin(NOW*14)<0;
   for(let i=0;track&&i<e.steps;i++){
     const f=Math.min(1,Math.max(0,e.steps*e.fraction-i)),a=x+side+i*span;
     c.fillStyle='#434958';c.fillRect(a,y+5.2,bar,2.4);
-    if(f){c.fillStyle=tone;c.fillRect(a,y+5.2,bar*f,2.4)}
+    // 血怒满层后继续计下一轮。充能等临近消散时只闪格内进度。
+    if(f){c.fillStyle=i<e.over?'#fff8db':tone;c.globalAlpha=fading?.35:1;c.fillRect(a,y+5.2,bar*f,2.4);c.globalAlpha=1}
   }
   c.restore();
   HUD.stHit.push({x:mid,y,r:11,half:w/2,e,u:p.id,mode:'me'})

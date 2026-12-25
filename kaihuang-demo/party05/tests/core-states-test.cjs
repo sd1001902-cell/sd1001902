@@ -1,19 +1,19 @@
 'use strict';
 // node tests/core-states-test.cjs index.html。只用内存里的临时角色。SHOW=1 打印每一套数过哪些数。
-// 玩家 2026-12-25 定的规矩：核心增益（两件橙装、套装、主修自己攒的层数）一直画在血条上方、位置不动，日常增益缩成小圆圈。
+// 玩家 2026-12-25 定的规矩：血条上方只保留一排至多三格，短暂效果不挤占核心格，日常增益缩成小圆圈。
 // 18 个主修 × 三档套装各打一段真战斗，每一小步都看一次排布；再查只有四件时、换屏幕时、点开说明时、竞技场和战场。
 const {createCanvas,Path2D}=require('@napi-rs/canvas'),fs=require('node:fs'),{Script}=require('node:vm'),assert=require('node:assert/strict');
 function checkCore(){
   initGlow();SAVE.set.impact=1;SCREEN='play';SND_ON=false;
   const temp=canvas(1200,400),ctx=temp.getContext('2d'),parts=KH_WEAVE_PARTS.filter(Boolean);
-  function stage(cls,ti,tiers,orange=true){
+  function stage(cls,ti,tiers,orange=true,orangeTier=1){
     CH=newChar('seal','human',cls,'望舒');CH.lv=40;lvLearn(CH);
     for(const branch of botTrees(cls,ti))for(const t of TREE[cls][branch].t)while(talCan(CH,t.id))talAdd(CH,t.id);
     assert.ok(khMainSet(CH,ti));
     for(const s of SLOTS){const id=greenFor(cls,s,19);if(ITEM[id])CH.eq[s]=id}
     tiers.forEach((t,i)=>{if(t)CH.eq[parts[i]]='set'+t+'_'+cls+'_'+parts[i]});
     CH.khOrT={};
-    if(orange)for(const id of [khOrangeId(cls,ti),khOrangeComId(cls)]){CH.eq[ITEM[id].slot]=id;CH.khOrT[id]=1}
+    if(orange)for(const id of [khOrangeId(cls,ti),khOrangeComId(cls)]){CH.eq[ITEM[id].slot]=id;CH.khOrT[id]=orangeTier}
     SAVE.chars=[CH];SAVE.cur=0;
     G=newDungeon(charStats(CH),'ruins',991,{});
     const p=G.player,b=G.boss=mkMob(G,'jiuying',LV_CAP,145,18),pals=G.party.filter(u=>u!==p).slice(0,2);
@@ -30,15 +30,30 @@ function checkCore(){
   const row=p=>{NOW+=.05;const v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);return HUD.stHit.filter(h=>h.half)};
   const circles=()=>HUD.stHit.filter(h=>!h.half).flatMap(h=>h.list||[h.e]);
   const spot=a=>a.map(h=>h.e.k+'@'+h.x.toFixed(2)+','+h.y.toFixed(2)+','+h.half.toFixed(2)).join(' ');
-  // 只为技能键和目标栏以外独立的主修层数保留一行
+  // 只为技能键和目标栏以外独立的主修层数保留格位
   const MAIN={warrior2:'血怒',paladin0:'壁垒',paladin1:'光蕴',hunter1:'狰啸',
     priest0:'春意',priest1:'神圣屏障',priest2:'共鸣',mage0:'薪火',mage2:'充能'};
+  // 一阶双橙的常驻格，套装外的自动效果和普通冷却不允许补空位。
+  const CORE=new Set(['warrior1','paladin1','hunter1','mage0','mage1','mage2','priest1','priest2']);
+  const SIX={warrior0:'123',warrior1:'23',warrior2:'13',paladin0:'123',paladin1:'2',paladin2:'13',
+    hunter0:'13',hunter1:'13',hunter2:'23',rogue0:'13',rogue1:'2',rogue2:'13',
+    mage0:'123',mage1:'13',mage2:'123',priest0:'2',priest1:'3',priest2:'123'};
+  function checkRow(cells,key){
+    const ids=cells.map(h=>h.e.k);
+    assert.ok(cells.length<=3&&new Set(ids).size===ids.length,key+' 超过三格或重复');
+    for(const h of cells){
+      assert.equal(h.y,HUD.vitals.y-2-3-ST_SZ.me/2,key+' 多出一排');
+      assert.ok(!h.e.quiet&&!h.e.minor&&!['没带','就绪','等残血','等斩杀','已用','待发'].includes(h.e.value),key+' 空占格位');
+      assert.ok(Number.isFinite(h.e.fraction)&&h.e.fraction>=0&&h.e.fraction<=1,key+' 进度')
+    }
+    for(const e of circles())if(isCore(e.k))assert.ok(e.minor&&!ids.includes(e.k),key+' 重复或无效提示 '+e.k)
+  }
   const mobs=mobAI;mobAI=()=>{};
   const out={};
   size(870,400,54);
   for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++)for(const tier of [1,2,3]){
     const key=cls+ti,{p,b}=stage(cls,ti,Array(6).fill(tier)),foes=G.units.filter(u=>u.team===1),seen=new Set(),mains=new Set();
-    tickG(G);let first='',hot=0,n=0;
+    tickG(G);let first=null,hot=0,n=0;
     for(let i=0;i<20/TICK;i++){
       b.hp=b.hpMax*(1-i*TICK/28);p.target=b.id;
       // 隔一会儿挨几下、伙伴掉到半血，坦克和治疗的层数才会动
@@ -53,7 +68,7 @@ function checkCore(){
       tickG(G);G.ev.length=0;
       if(i%4)continue;
       const cells=row(p),at=spot(cells);n++;
-      first=first||at;
+      first=first??at;
       assert.equal(at,first,key+' T'+tier+' 第 '+(i*TICK).toFixed(1)+' 秒核心增益的位置跳了');
       for(const h of cells){
         const e=h.e;
@@ -62,11 +77,19 @@ function checkCore(){
         if(e.k==='khMain')mains.add(e.num);else if(e.k==='khSu6'){seen.add(e.value);hot+=!!e.hot}
         assert.ok(h.x-h.half>HUD.joy.x+HUD.joy.r&&h.x+h.half<HUD.pot.x-HUD.pot.r,key+' 挤进摇杆或药瓶')
       }
-      for(const e of circles())assert.ok(!isCore(e.k),key+' 核心增益掉进了小圆圈 '+e.k)
+      checkRow(cells,key);
+      const raw=khSuStates(G,p)[0];assert.ok(raw&&raw.k==='khSu6');seen.add(raw.value);
+      const suit=cells.find(h=>h.e.k==='khSu6');
+      if(suit)assert.equal(suit.e.value,raw.value,'保留原六件读数')
     }
-    const cells=row(p),want=['khOr:'+key,'khOr:'+cls+'C','khSu6'];
-    assert.deepEqual(cells.filter(h=>h.e.k!=='khMain').map(h=>h.e.k),want,key+' T'+tier);
-    assert.equal(cells.find(h=>h.e.k==='khMain')?.e.label,MAIN[key],key+' 主修');
+    const cells=row(p),want=[];
+    if(MAIN[key])want.push('khMain');
+    if(CORE.has(key))want.push('khOr:'+key);
+    const suite=SIX[key].includes(String(tier));
+    if(cls==='rogue'||cls==='priest'&&!(suite&&want.length===2))want.push('khOr:'+cls+'C');
+    if(suite)want.push('khSu6');
+    assert.deepEqual(cells.map(h=>h.e.k),want,key+' T'+tier);
+    assert.equal(cells.find(h=>h.e.k==='khMain')?.e.n,MAIN[key],key+' 主修');
     assert.ok(seen.size>1,key+' T'+tier+' 套装的数一直没动');
     if(MAIN[key])assert.ok(mains.size>1,key+' '+MAIN[key]+' 一直没动');
     out[key+'T'+tier]=[[...seen].join(' '),hot+'/'+n,MAIN[key]?MAIN[key]+' '+[...mains].join(' '):''].join(' | ')
@@ -80,7 +103,7 @@ function checkCore(){
     for(const tier of [1,2,3]){
       const other=tier%3+1,{p,b}=stage(cls,ti,[tier,tier,tier,tier,other,other]),foes=G.units.filter(u=>u.team===1),name=names[tier-1],seen=new Set();
       assert.equal(p.flags.khSu4,tier);assert.ok(!p.flags.khSu6);
-      let first='';
+      let first=null;
       for(let i=0;i<16/TICK;i++){
         b.hp=b.hpMax*(1-i*TICK/28);p.target=b.id;
         if(i%Math.round(.8/TICK)===0){
@@ -88,7 +111,10 @@ function checkCore(){
         }
         if(p.gcd<=0&&!p.cast)botAct(G,p,b,foes,true);
         tickG(G);G.ev.length=0;if(i%4)continue;
-        const cells=row(p),e=cells.find(h=>h.e.suit)?.e;first=first||spot(cells);
+        const cells=row(p),e=khSuStates(G,p)[0];first=first??spot(cells);checkRow(cells,key);
+        const shown=cells.find(h=>h.e.suit)?.e;
+        assert.equal(shown?.label,['双刃','群狼','圣火'].includes(name)?undefined:e?.label,key+' 筛选四件');
+        if(shown)assert.equal(shown.value,e.value);
         assert.equal(spot(cells),first,key+' T'+tier+' 四件时位置跳了');assert.ok(!cells.some(h=>h.e.k==='khSu6'));
         assert.equal(e?.label,name==='.'?undefined:name,key+' T'+tier+' 四件');
         if(e){seen.add(e.value);assert.ok(e.d.includes(khSuitText(key,tier,2)),'说明写的是四件');assert.doesNotMatch(e.value+e.d,/undefined|NaN|[{}]/)}
@@ -97,20 +123,20 @@ function checkCore(){
     }
   }
   mobAI=mobs;
-  /* ---------- 各种屏幕：三格放得下就三格，放不下的退回小圆圈还点得到；三排互不压，也不压开怪键 ---------- */
-  const {p,b}=stage('warrior',2,Array(6).fill(1));
-  tickG(G);p.stk={id:'fury',n:3,t:5};p.shield=900;p.shieldT=5;p.stun=2;
+  /* ---------- 各种屏幕：三格放得下就三格，放不下的退回小圆圈还点得到；两排互不压，也不压开怪键 ---------- */
+  const {p:thunder}=stage('mage',2,Array(6).fill(3));
+  tickG(G);thunder.stk={id:'charge',n:4,t:3};thunder.shield=900;thunder.shieldT=5;thunder.stun=2;
   for(const id of ['w_shout','p_bless','h_horn'])if(SK[id])G.pb[id]=400;
   for(const [w,h,safe,want] of [[870,400,54,3],[866,400,48,3],[711,400,0,3],[640,445,0,3],[600,340,34,2],[600,340,38,1]]){
     size(w,h,safe);
-    const cells=row(p),bar=cells.filter(x=>x.e.k!=='khMain'),main=cells.find(x=>x.e.k==='khMain'),name=w+'×'+h+' ',v=HUD.vitals;
-    assert.equal(bar.length,want,name+'格数');assert.ok(main,name+'主修那一排');
-    const left=['khOr:warrior2','khOr:warriorC','khSu6'].slice(want);
+    const bar=row(thunder),main=bar[0],name=w+'×'+h+' ',v=HUD.vitals;
+    assert.equal(bar.length,want,name+'格数');assert.equal(main.e.label,'充能');assert.equal(main.e.value,'4/7');
+    const left=['khMain','khOr:mage2','khSu6'].slice(want);
     for(const k of left)assert.ok(circles().some(e=>e.k===k),name+k+' 放不下也要点得到');
     const mid=v.x+v.w/2,edge=a=>[Math.min(...a.map(x=>x.x-(x.half||x.r))),Math.max(...a.map(x=>x.x+(x.half||x.r)))];
-    for(const a of [bar,[main],HUD.stHit.filter(x=>!x.half)]){const [l,r]=edge(a);assert.ok(Math.abs((l+r)/2-mid)<=1.1,name+'和血条共用中线')}
+    for(const a of [bar,HUD.stHit.filter(x=>!x.half)]){const [l,r]=edge(a);assert.ok(Math.abs((l+r)/2-mid)<=1.1,name+'和血条共用中线')}
     for(let i=1;i<bar.length;i++)assert.ok(bar[i].x-bar[i].half>=bar[i-1].x+bar[i-1].half,name+'格子叠在一起');
-    assert.ok(main.y-bar[0].y>=13&&v.y-main.y>=5,name+'主修小格夹在底板和血条中间');
+    assert.ok(bar.every(h=>h.y===main.y&&h.r===11),name+'主修和其他格同排');
     for(const hit of HUD.stHit){
       if(!hit.half)assert.ok(bar[0].y-hit.y>=22,name+'小圆圈单独一行');
       assert.ok(hit.y-hit.r>HUD.ctx.y+HUD.ctx.h+6,name+'挤进开怪键');
@@ -121,13 +147,14 @@ function checkCore(){
   }
   /* ---------- 说明卡：第二行写数字和剩余时间，标题不再写「几层」 ---------- */
   size(870,400,54);
+  const {p}=stage('warrior',2,Array(6).fill(1));tickG(G);HUD.stF=-1;p.stk={id:'fury',n:3,t:5};
   const words=[],real=ctx.fillText;ctx.fillText=function(s){words.push(s);return real.apply(this,arguments)};
   for(const [k,want] of [['khMain','现在 3/8 · 还剩 5.0 秒'],['khSu6','双刃 · '+p.khSu.gauge.value+'/5']]){
     const hit=row(p).find(x=>x.e.k===k);assert.ok(statusTap(hit));words.length=0;drawStatusTip(ctx,G);HUD.stTip=null;
     assert.ok(words.includes(want),k+' 说明卡写的是 '+words.join('｜'));assert.ok(!words.some(s=>/ 层$/.test(s)))
   }
   ctx.fillText=real;
-  // 图标行里没有重复：血怒已经在主修那一排，小圆圈里不再有；脚下也不再写一遍
+  // 图标行里没有重复：血怒已经占用核心格，小圆圈里不再有；脚下也不再写一遍
   assert.ok(!circles().some(e=>e.k==='stk:fury'));
   /* ---------- 全自动：靠主修连携数的层数收起来，自己身上和目标身上的照旧；竞技场、战场都不画 ---------- */
   G.auto=true;assert.equal(khMainStatus(G,p).label,'血怒');
@@ -154,7 +181,7 @@ function checkCore(){
   };
   {
     const {p}=make('mage',1);
-    assert.deepEqual(row(p).map(h=>h.e.label),['寒髓','瞬步','龙息']);
+    assert.deepEqual(row(p).map(h=>h.e.label),['寒髓','龙息']);
     const v=HUD.vitals;
     assert.equal(row(p)[0].y,v.y-2-3-ST_SZ.me/2,'去掉细条也不留空位');
     const path=khPath(G,p);khArcIce(G,p,path,3);
@@ -214,7 +241,7 @@ function checkCore(){
     }
   }
   {
-    const {p}=make('mage',1);size(600,340,34);
+    const {p}=make('mage',2);size(600,340,34);
     G.pb.w_shout=500;G.marks=[{id:p.id,t:4,dur:6}];G.r3={gather:{id:p.id,t:3,dur:6}};
     for(const id of ['wall','immune','burn','scar','gnaw','dot'])addBuff(p,id,6,{n:1,pct:.04});
     row(p);
@@ -222,11 +249,56 @@ function checkCore(){
     assert.ok(circles().some(e=>e.k==='khSu6'),'套装折叠后仍可查看');
     assert.ok(statusTap(HUD.stHit.find(h=>h.e.k==='mk:gather')));assert.equal(HUD.stTip.k,'mk:gather')
   }
-  out.sum=Object.keys(MAIN).length+' 个主修有独立层数，'+fours+' 套四件';
+  /* ---------- 三阶橙装、无橙无套装、临时窗口和换下技能 ---------- */
+  size(870,400,54);
+  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
+    const key=cls+ti;
+    for(const tier of [0,1,2,3]){
+      const {p}=stage(cls,ti,tier?Array(6).fill(3):[],!!tier,tier||1);
+      HUD.stF=-1;tickG(G);G.t=Math.ceil(G.t);
+      const frozen=()=>JSON.stringify([p.khOr,p.khOrC,p.cds,p.stk,p.cp,p.res,p.khSu?.gauge]);
+      const before=frozen(),cells=row(p),labels=cells.map(h=>h.e.label);
+      checkRow(cells,key);assert.equal(frozen(),before,key+' 绘制不得修改战斗');
+      if(!tier)assert.ok(cells.every(h=>h.e.k==='khMain')&&!circles().some(e=>isCore(e.k)));
+      if(key==='warrior0'||key==='hunter0'){
+        const tank=cls==='warrior',label=tank?'盾击':'连羽';
+        assert.equal(labels.includes(label),tier>=2,key+' 二阶才有独立蓄力');
+        if(tier>=2){
+          khOrState(p).n=2;p.cds[tank?'w_wall':'h_focus']=8;
+          const full=row(p);assert.equal(spot(cells),spot(full));
+          assert.equal(full.find(h=>h.e.label===label).e.value,tank?'2/3':'2/5');
+          p.sk[p.sk.indexOf(tank?'w_bash':'h_pierce')]='';assert.ok(!row(p).some(h=>h.e.label===label));
+        }
+      }
+      if(!tier)continue;
+      if(key==='mage2'){
+        assert.deepEqual(labels,['充能','雷球','夔鼓']);
+        p.stk={id:'charge',n:4,t:2};khOrState(p).n=3;
+        KH_ORX.mageC.after(G,p,khOrCState(p),'m_blink');
+        const now=row(p);assert.equal(spot(now),spot(cells));assert.ok(circles().some(e=>e.label==='时空'));
+        assert.equal(now[0].e.value,'4/7');assert.ok(!circles().some(e=>e.k==='stk:charge'));
+        p.flags.t_discharge=0;assert.deepEqual(row(p).map(h=>h.e.label),['充能']);
+      }
+      if(key==='rogue0'){
+        const state=khOrState(p);KH_ORX.rogue0.after(G,p,state,'r_step');
+        p.cp=0;G.t+=1;assert.equal(spot(row(p)),spot(cells));
+        const fill=circles().find(e=>e.label==='攒满');assert.equal(fill.t,2);assert.equal(fill.T,3);
+        p.cp=5;assert.equal(spot(row(p)),spot(cells));
+        const wait=circles().find(e=>e.label==='三影');assert.equal(wait.t,5);assert.equal(wait.T,6);
+        G.t+=6;row(p);assert.ok(!circles().some(e=>e.k==='khOr:rogue0'));
+      }
+      if(key==='priest2'||key==='priest1'){
+        assert.equal(cells.length,3);assert.ok(!circles().some(e=>e.k==='khOr:priestC'));
+        khOrCState(p).until=G.t+4;assert.equal(spot(row(p)),spot(cells));
+        assert.ok(circles().some(e=>e.label==='静心'&&e.t===4),'静心只在生效时补图标');
+      }
+    }
+  }
+  out.sum=Object.keys(MAIN).length+' 个主修层数并入同排，'+fours+' 套四件';
   return out
 }
 const src=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 const env={canvas:createCanvas,Path2D,console,assert,window:{addEventListener(){}},setInterval(){},navigator:{connection:{saveData:false}},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(){return createCanvas(1,1)}}};
 new Script(src.replace('/* party05-end */',()=> 'globalThis.result=('+checkCore.toString()+')();'),{filename:'core-states'}).runInNewContext(env,{timeout:170000});
 if(process.env.SHOW)for(const k in env.result)console.log(k.padEnd(12),env.result[k]);
-console.log('通过 · 核心增益：54 套各打 20 秒位置不跳、数字会动，'+env.result.sum+'，六种屏幕排布和点击，说明卡，全自动、小号、竞技场和战场');
+console.log('通过 · 核心增益：54 套各打 20 秒位置不跳、数字会动，'+env.result.sum+'，六种屏幕排布和点击，说明卡，无橙无套装、三阶橙装、全自动、小号、竞技场和战场');

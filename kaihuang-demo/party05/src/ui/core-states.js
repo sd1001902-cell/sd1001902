@@ -1,8 +1,5 @@
-/* 核心增益和日常增益分开画，规矩是玩家 2026-12-25 定的：
-   · 核心：看一眼数字就决定下一下按什么的。全画在血条上方，一直在，位置不动。
-     一条底板分几格，核心橙、通用橙、套装；只有技能键、目标栏都没显示的独立层数才另占一排。
-   · 日常：增减益、护盾、爆发、全队增益、首领点名，缩成小圆圈排在最上面一行。
-   以后新加的状态先想好归哪一边。这里只读，不改战斗状态。 */
+/* 血条上方只有一行，最多三格。优先显示会改变下一次操作的主修层数、变招和套装资源。
+   技能键和目标栏已有的数字不再占格，短暂的增益只在生效时显示小图标。只读战斗状态。 */
 
 /* ---------- 套装 ---------- */
 // 三档套装各一个颜色，和触发时的光圈一致（ui/suits.js）
@@ -77,12 +74,15 @@ function khMainStatus(g,p){
   const f=p?.flags;
   if(!f||g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return null;
   // 等级低、还没点出主修时，看学会了哪一样
+  const has=id=>p.sk?.includes(id);
   const b=f.khBranch||(p.cls==='warrior'?f.fury?3:0:f.charge?3:0);
   const t=g.byId[p.target],foe=t?.alive&&t.team!==p.team?t:null,{rank,s}=khPathNow(g,p);
   const on=id=>{const z=foe&&hasBuff(foe,id,p.id);return z?.t>0?z:null},stk=id=>p.stk?.id===id?p.stk:null;
   const row=(label,z,max,ic,hue,d,o)=>{
     const n=Math.max(0,Math.min(max,Math.floor(z?.n||0)));
-    return {k:'khMain',n:label,label,value:n+'/'+max,good:true,num:n,max,ic,hue,d,t:n&&z.t>0?z.t:0,T:o?.T||0,...o}
+    const name=label==='神圣屏障'?'屏障':label==='光明降临'?'降临':label;
+    return {k:'khMain',n:label,label:name,value:n+'/'+max,good:true,num:n,max,ic,hue,d,t:n&&z.t>0?z.t:0,
+      T:o?.T||0,steps:max,fraction:Math.min(1,(n+(o?.part||0))/max),hot:n===max,st:n,stk:1,...o}
   };
   switch(p.cls){
     case 'warrior':
@@ -92,21 +92,21 @@ function khMainStatus(g,p){
       }
       break;
     case 'mage':
-      if(b===1&&rank>=3)return row('薪火',{n:s.embers},4,stSI('m_bolt','bolt'),'#ff9957','炎弹没暴击就攒一层，攒满 4 层，下一发炎弹必定暴击。');
+      if(b===1&&rank>=3&&has('m_bolt'))return row('薪火',{n:s.embers},4,stSI('m_bolt','bolt'),'#ff9957','炎弹没暴击就攒一层，攒满 4 层，下一发炎弹必定暴击。');
       if(b===3&&f.charge)return row('充能',stk('charge'),t2charge(p),stTI('charge','quick'),'#c29cff','每放一个技能叠一层，每层伤害 +5%，'+(f.t_stormheart?8:4)+' 秒不出手就散。'+(rank?'叠满连环电立即就绪。':''),{T:f.t_stormheart?8:4});
       break;
     case 'hunter':
-      if(b===2&&rank)return row('狰啸',{n:foe&&s.prey===foe.id?s.bites:0},5,'paw','#8fe581','契兽连着咬同一个目标 5 口，扑咬立即就绪。换目标重新数。');
+      if(b===2&&rank&&has('h_bite'))return row('狰啸',{n:foe&&s.prey===foe.id?s.bites:0},5,'paw','#8fe581','契兽连着咬同一个目标 5 口，扑咬立即就绪。换目标重新数。');
       break;
     case 'paladin':
-      if(b===1&&rank)return row('壁垒',{n:s.hits},5,stSI('pl_ground','ground'),'#ffdc73','站在自己的灼地里挨 5 下，下一次圣疗瞬发。');
-      if(b===2&&f.t_glow)return row('光蕴',stk('glow'),5,stTI('t_glow','dawn'),'#ffdf91','读完一次圣疗攒一层，普照一次花光，每层让普照多加 '+8*f.t_glow+'%。',{T:30});
-      if(b===2&&rank>=3)return row('光明降临',{n:s.dawn},3,stSI('pl_dawn','dawn'),'#ffdf91','放完 3 次强化圣疗，下一次普照治疗提高 40%，法力减半。');
+      if(b===1&&rank&&has('pl_ground')&&has('pl_light'))return row('壁垒',{n:s.hits},5,stSI('pl_ground','ground'),'#ffdc73','站在自己的灼地里挨 5 下，下一次圣疗瞬发。');
+      if(b===2&&f.t_glow&&has('pl_light')&&has('pl_dawn'))return row('光蕴',stk('glow'),5,stTI('t_glow','dawn'),'#ffdf91','读完一次圣疗攒一层，普照一次花光，每层让普照多加 '+8*f.t_glow+'%。',{T:30});
+      if(b===2&&rank>=3&&has('pl_light')&&has('pl_dawn'))return row('光明降临',{n:s.dawn},3,stSI('pl_dawn','dawn'),'#ffdf91','放完 3 次强化圣疗，下一次普照治疗提高 40%，法力减半。');
       break;
     case 'priest':
-      if(b===1&&f.t_spring)return row('春意',stk('spring'),10,stTI('t_spring','hot'),'#9fe08a','抚慰、回春每跳一次攒一层，群愈一次花光，每层让群愈多加 '+4*f.t_spring+'%。',{T:30});
-      if(b===2&&rank>=3)return row('神圣屏障',{n:s.bell},3,stSI('p_bell','bell'),'#ffeb9d','放完 3 次双重庇护，下一次金钟多撑 2 秒。');
-      if(b===3&&rank){
+      if(b===1&&f.t_spring&&has('p_prayer'))return row('春意',stk('spring'),10,stTI('t_spring','hot'),'#9fe08a','抚慰、回春每跳一次攒一层，群愈一次花光，每层让群愈多加 '+4*f.t_spring+'%。',{T:30});
+      if(b===2&&rank>=3&&has('p_bell')&&has('p_ward'))return row('神圣屏障',{n:s.bell},3,stSI('p_bell','bell'),'#ffeb9d','放完 3 次双重庇护，下一次金钟多撑 2 秒。');
+      if(b===3&&rank&&has('p_drain')){
         const d=on('drain'),v=d?d.khReady&&khReady(g,'p_drain')?3:d.khReady?0:d.khDual||0:0;
         return row('共鸣',{n:v+1e-6},3,stSI('p_drain','drain'),'#ca96ff','灼痕和灼魂在目标身上同时烧满 3 秒，下一次灼魂伤害提高 40%。',{part:v%1})
       }
@@ -131,39 +131,125 @@ function khPathBits(g,p){
   return out
 }
 
-/* ---------- 画 ---------- */
-const CORE_CELL=58,CORE_PIPS=8;      // 一格最窄多少；主修小格那一排连边框多高
-const khCoreCell=e=>e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:');
-// 核心增益占的高度，小圆圈和开怪键往上让这么多
-function khCoreStates(c,p,list,cx,y,w){
-  const main=list.find(e=>e.k==='khMain'),fit=Math.max(1,Math.floor(w/CORE_CELL));
-  const cells=list.filter(khCoreCell).slice(0,fit);
-  let up=main?CORE_PIPS:0;const bar=y-3-ST_SZ.me/2-up;
-  if(main)khCorePips(c,p,main,cx,y-1.5-CORE_PIPS/2,w,cells.length?bar:0);
-  if(cells.length){khOrStrip(c,p,cells,cx,bar,w);up+=ST_SZ.me+6}
-  const used=new Set(cells);if(main)used.add(main);
-  return {up,used}
+/* ---------- 一行最多三格 ---------- */
+// 只有能提前安排连招、攒资源、错开减伤或治疗的套装进度才占格。
+// 每行依次是四件、六件适用的团本档次。按穿戴选择，进度归零、爆发亮起都不换位置。
+// 例如破阵 T1 刀影等于目标破甲，影遁 T2 飞环、游猎 T1 蛇毒只结算自动追击。
+const KH_CORE_SUITS={
+  warrior0:[[2,3],[1,2,3]], warrior1:[[3],[2,3]], warrior2:[[2,3],[1,3]],
+  paladin0:[[1,2],[1,2,3]], paladin1:[[2],[2]],   paladin2:[[1],[1,3]],
+  hunter0:[[2,3],[1,3]],    hunter1:[[3],[1,3]],   hunter2:[[1,2,3],[2,3]],
+  rogue0:[[1],[1,3]],       rogue1:[[3],[2]],      rogue2:[[1,2,3],[1,3]],
+  mage0:[[1,2],[1,2,3]],    mage1:[[1,3],[1,3]],   mage2:[[2,3],[1,2,3]],
+  priest0:[[2],[2]],        priest1:[[],[3]],      priest2:[[2],[1,2,3]]
+};
+function khCoreSuit(g,p){
+  const f=p.flags,tier=f?.khSu6||f?.khSu4,key=p.khSu?.key;
+  if(!tier||!KH_CORE_SUITS[key]?.[f.khSu6?1:0].includes(tier))return;
+  // 回雷、夔鼓由放电结算，雷钉靠主动连环电。换下所需技能后不留永久为零的格子。
+  if(key==='mage2'&&(tier===2?!p.sk.includes('m_chain'):!f.charge||!f.t_discharge))return;
+  if(key==='mage1'&&!p.sk.includes('m_ice')||key==='mage0'&&!p.sk.includes('m_pyro'))return;
+  if(key==='hunter2'&&!p.sk.includes('h_bomb')||key==='hunter0'&&tier>1&&!p.sk.includes('h_pierce'))return;
+  if(key==='paladin2'&&!p.sk.includes('pl_judge'))return;
+  return khSuStates(g,p)[0]
 }
-// 主修攒的层数。攒一层亮一格，满了整排发亮，快散的时候闪。tipY 让说明卡越过上面那条底板
-function khCorePips(c,p,e,cx,y,w,tipY){
-  const x=cx-w/2,h=CORE_PIPS-3,one=w/e.max,pad=one<18?.8:1.2;
-  const full=e.num>=e.max,fading=e.t>0&&e.T>=4&&e.t<Math.min(3,e.T*.4)&&Math.sin(NOW*14)<0;
-  c.save();
-  rr(c,x-2,y-h/2-1.5,w+4,h+3,3);c.fillStyle='rgba(11,14,21,.94)';c.fill();
-  c.lineWidth=.8;c.strokeStyle=full?e.hue:'#8b7650';c.stroke();
-  for(let i=0;i<e.max;i++){
-    const a=x+i*one+pad,b=one-2*pad,on=i<e.num;
-    c.fillStyle='#30343f';c.fillRect(a,y-h/2,b,h);
-    const part=!on&&i===e.num&&e.part>0?Math.min(1,e.part):0;
-    if(on||part){
-      c.globalAlpha=on?fading?.35:1:.45;
-      c.fillStyle=e.hue;c.fillRect(a,y-h/2,on?b:b*part,h);
-      // 满层以后再攒的那一轮，盖一层亮色
-      if(on&&i<(e.over||0)){c.fillStyle='rgba(255,250,225,.75)';c.fillRect(a,y-h/2,b,h)}
-      else if(on){c.fillStyle='rgba(255,255,255,'+(full?.38:.2)+')';c.fillRect(a,y-h/2,b,h*.42)}
-      c.globalAlpha=1
+// 临时机会有独立时间，放在对应的小图标里。只修改本帧生成的显示项。
+function khShortCue(e,id,duration){
+  e.minor=true;e.ic=SK[id]?.ic||id;
+  if(e.t>0)e.T=duration||(e.fraction>0?e.t/e.fraction:e.t);
+  return e
+}
+function khOrangeCue(g,p,e){
+  if(!e)return;
+  const tier=p.flags.khOrT||1,has=id=>p.sk?.includes(id);
+  const state=p.khOr?.key===e.k.slice(5)&&p.khOr.tier===tier?p.khOr:null;
+  const count=(label,n,max)=>{
+    e.label=label;e.value=n+'/'+max;e.st=n;e.stk=1;e.hot=n===max;
+    e.quiet=false;e.steps=max;e.fraction=n/max;e.t=0;
+    return e
+  };
+  switch(e.k){
+    case 'khOr:mage0':return has('m_pyro')?e:null;
+    case 'khOr:mage1':return has('m_ice')&&has('m_bolt')?e:null;
+    case 'khOr:mage2':return has('m_chain')&&p.flags.charge&&p.flags.t_discharge?e:null;
+    case 'khOr:mageC':return e.label==='时空'?khShortCue(e,'m_blink'):null;
+    case 'khOr:warrior0':{
+      // 铁壁冷却在技能键上；二阶起重斩攒的是盾击层数，没带铁壁也可用。
+      const cap=KH_OR_WAR.bash.stack[tier-1];
+      if(!cap||!has('w_bash')||!has('w_slash'))return;
+      e.d='重斩命中蓄一层，下一次盾击命中时消耗。'+e.d.slice(e.tip.length);
+      return count('盾击',state?.n||0,cap)
     }
+    case 'khOr:warrior1':return has('w_rend')?e:null;
+    case 'khOr:warrior2':return state?.gift&&has('w_bloodblade')?khShortCue(e,'w_bloodblade'):null;
+    case 'khOr:warriorC':
+      if(p.khOrShK==='warriorC'&&p.khOrSh>0&&p.khOrShT>g.t){
+        e.t=p.khOrShT-g.t;return khShortCue(e,'ward',KH_OR_WAR.heart.keep)
+      }
+      return;
+    case 'khOr:hunter0':{
+      if(tier<2||!has('h_aim')||!has('h_pierce'))return;
+      return count('连羽',state?.n||0,KH_OR_HUN.plumes)
+    }
+    case 'khOr:hunter1':return has('h_quick')?e:null;
+    case 'khOr:hunter2':{
+      const left=(state?.eyes?.[p.target]||0)-g.t;
+      if(tier>1&&left>0){
+        e.label='蛇瞳';e.quiet=false;e.value=khHunSec(left);e.t=left;
+        return khShortCue(e,'h_bomb',KH_OR_HUN.eyeT)
+      }
+      return
+    }
+    case 'khOr:hunterC':return e.swap?khShortCue(e,'h_quick'):null;
+    case 'khOr:rogue0':{
+      const fill=e.label==='攒满';
+      if(!fill&&e.label!=='三影')return;
+      const duration=fill?KH_ROG.shade.fill:KH_ROG.shade.wait;
+      e.t=e.fraction*duration;
+      return khShortCue(e,fill?'r_stab':'r_exec',duration)
+    }
+    case 'khOr:rogueC':return has('r_exec')?e:null;
+    case 'khOr:paladin1':
+      if(!has('pl_strike'))return;
+      if(!e.t&&!g.pull&&g.kind==='dungeon')e.value='0秒';
+      return e;
+    case 'khOr:paladin2':return e.t>0?khShortCue(e,e.label==='风暴'?'pl_storm':'pl_judge'):null;
+    case 'khOr:paladinC':
+      return p.khOrShK==='dawn'&&p.khOrSh>0&&p.khOrShT>g.t?khShortCue(e,'ward'):null;
+    case 'khOr:priest0':
+      if(e.label==='灵体'){
+        e.badge=Math.floor(e.fraction*100)+'%';
+        return khShortCue(e,'p_mend',KH_PRI.spirit.sec)
+      }
+      return;
+    case 'khOr:priest1':
+      if(e.value==='无')e.value='0人';
+      return has('p_smite')&&has('p_ward')?e:null;
+    case 'khOr:priest2':return has('p_soulburn')?e:null;
+    case 'khOr:priestC':return e;
+    // 圣盾和疾风已有增益图标，养蛊只减爆发冷却。
   }
-  c.restore();
-  HUD.stHit.push({x:cx,y,r:CORE_PIPS/2+1,half:w/2,e,u:p.id,mode:'me',tipY})
+}
+function khCollectCore(g,p,add){
+  const main=khMainStatus(g,p),suit=khCoreSuit(g,p);
+  const core=khOrangeCue(g,p,khOrStatus(g,p)),common=khOrangeCue(g,p,khOrStatus(g,p,true));
+  if(main)add(main);
+  if(core)add(core);
+  if(common){
+    // 戒律和咒系同时有主修、职业橙和套装时，静心仅在真正可瞬发时提示。
+    if(common.k==='khOr:priestC'&&main&&core&&!core.minor&&suit){
+      if(common.t>0)add(khShortCue(common,'p_smite'))
+    }else add(common)
+  }
+  if(suit)add(suit);
+  return main
+}
+const CORE_CELL=58;
+const khCoreCell=e=>!e.minor&&(e.k==='khMain'||e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:'));
+function khCoreStates(c,p,list,cx,y,w){
+  // 同一排放不下的有效状态保留原点击详情，交给小图标。没有有效状态不预留高度。
+  const fit=Math.min(3,Math.max(1,Math.floor(w/CORE_CELL)));
+  const cells=list.filter(khCoreCell).slice(0,fit);
+  if(cells.length)khOrStrip(c,p,cells,cx,y-3-ST_SZ.me/2,w);
+  return {up:cells.length?ST_SZ.me+6:0,used:new Set(cells)}
 }
