@@ -1,5 +1,5 @@
 /* ---------- 电脑队友（开自动时玩家的角色也走这一套） ---------- */
-function moveTo(u, x, y, stop) { const dx = x - u.x, dy = y - u.y, d = len2(dx, dy); if (d <= (stop || 6)) return true; u.mx = dx / d; u.my = dy / d; return false }
+function moveTo(u, x, y, stop) { const dx = x - u.x, dy = y - u.y, d = len2(dx, dy); if (d <= (stop || 6)) return true; u.mx = dx / d; u.my = dy / d; u.togo = d; return false }
 function escapeZone(G, u, z) {
   if (z.side !== undefined) return escapeSide(G, u, z);      /* 一排连着的圈：往线的侧面躲（16_anim.js） */
   let dx = u.x - z.x, dy = u.y - z.y; const d = len2(dx, dy);
@@ -92,7 +92,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     if(t2ok(u,target) && !target.fly && !(target.down>0) && !target.m7down && !target.def?.sunk){
       switch(u.cls){
         case 'mage': if(khMageAI(G,u,target,foes,still))return;break;
-        case 'hunter': if(khHunterAI(G,u,target,foes,still))return;break;
+        case 'hunter': if(khHunterAI(G,u,target,foes,still,holdPosition))return;break;
         case 'warrior': case 'rogue': if(khMeleeAI(G,u,target,foes,still,holdPosition))return;break;
         case 'priest': case 'paladin': if(khHolyAI(G,u,target,foes,still))return;break;
       }
@@ -187,7 +187,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   }
 }
 function botAI(G, u, dt) {
-  const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = u.togo = 0; if (u.dash || u.stun > 0) return;
   if (u.skill !== undefined && skillAI(G, u, dt)) return;      /* 子：发呆、开怪前乱跑、新来的人从入口跑进来（21_skill.js） */
   const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
   if (G.five && !foes.length) return khFiveWalk(G, u);
@@ -247,7 +247,7 @@ function botAI(G, u, dt) {
 /* 野外的自动战斗。G.autoOpt = {ax, ay, r, mobs, hold}：只在开自动的那个地方附近找怪（不会满地图跑），优先打任务要的怪，
    不主动惹精英和高两级以上的；血少了先歇着；hold（在营地里）时不主动找怪。没有 autoOpt 是测试用的老办法：挑 G.autoMob 里的怪打。 */
 function soloAI(G, u, dt) {
-  const C = CLS[u.cls], O = G.autoOpt; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  const C = CLS[u.cls], O = G.autoOpt; u.mx = u.my = u.togo = 0; if (u.dash || u.stun > 0) return;
   const foes = []; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) foes.push(e);
   if (u.hp < u.hpMax * .35 && foes.length) G.input.pot = 1;
   let dz = null; for (const z of G.zones) if (z.team === 0 && inZone(z, u.x, u.y, 16)) { dz = z; break }
