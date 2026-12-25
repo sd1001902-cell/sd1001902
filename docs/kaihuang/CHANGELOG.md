@@ -273,7 +273,10 @@ ee3679 首轮后补充 12 个种子，精准猎人合计 15 组，英雄王庭�
 
 ## 后续提交
 
-<!-- kh-head:e76264f9ad9fc097817c3be7b3ca9d8db8482bac -->
+<!-- kh-head:d1ef9867120dbcde68cae76b25f23b12cccfd2d2 -->
+
+- 2026-12-25 · [`d1ef9867`](https://github.com/sd1001902-cell/sd1001902/commit/d1ef9867120dbcde68cae76b25f23b12cccfd2d2) 开荒05 · 修复长时间云同步误报、星陨遗迹卡队和套装升级提示
+  - 验证 · 提交未附测试结果，待验证
 
 - 2026-12-25 · [`e76264f9`](https://github.com/sd1001902-cell/sd1001902/commit/e76264f9ad9fc097817c3be7b3ca9d8db8482bac) 开荒05 · 按个人实装体现十人团本装备成长，保留同档开荒机制
   - 验证 · 提交未附测试结果，待验证
