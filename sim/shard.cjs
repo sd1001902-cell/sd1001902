@@ -3,6 +3,8 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync,spawn}=require('node:child_process');
 const S=+process.argv[2],N=+process.argv[3],root=__dirname,P=JSON.parse(fs.readFileSync(path.join(root,'plan.json'),'utf8')),out=path.join(root,'out'),t0=Date.now();
 fs.mkdirSync(out,{recursive:true});
+// 压缩过的数据先解开
+for(const f of fs.existsSync(path.join(root,'data'))?fs.readdirSync(path.join(root,'data')):[])if(f.endsWith('.gz')&&!fs.existsSync(path.join(root,'data',f.slice(0,-3))))fs.writeFileSync(path.join(root,'data',f.slice(0,-3)),require('node:zlib').gunzipSync(fs.readFileSync(path.join(root,'data',f))));
 // 1. 把任务拆成小份。kind: rv 按格子乘种子拆；ks 按单趟拆；dm 按流派和档位拆；raw 不拆；test 跑游戏自带的测试，一个文件一份
 const units=[];
 for(const T of P.tasks){
@@ -12,6 +14,8 @@ for(const T of P.tasks){
   else if(T.kind==='ks'){for(const r of T.arg.runs)for(let i=0;i<(T.rep||1);i++)L.push({...r,n:1,from:(r.from||0)+i});
     for(let k=0;k*C<L.length;k++)units.push({T,arg:{...T.arg,runs:L.filter((_,j)=>j%Math.ceil(L.length/C)===k)},cost:(T.sec||1.4)*C})}
   else if(T.kind==='dm'){for(const g of T.arg.gear)for(const s of T.specs)units.push({T,arg:{...T.arg,gear:[g],specs:[s]},cost:T.sec||3})}
+  else if(T.kind==='rp'){const n=JSON.parse(fs.readFileSync(path.join(root,'data',T.data),'utf8')).map((o,i)=>[o,i]).filter(([o])=>!T.only||T.only.includes(o.dg+o.h)||T.only.includes(o.b)).map(x=>x[1]);
+    for(let k=0;k*C<n.length;k++)units.push({T,arg:{...T.arg,data:path.join(root,'data',T.data),idx:n.filter((_,j)=>j%Math.ceil(n.length/C)===k)},cost:(T.sec||2.6)*C*(T.arg?.rep||1)})}
   else if(T.kind==='test'){for(const f of execFileSync('git',['ls-tree','--name-only',P.versions[T.ver].ref+':kaihuang-demo/party05/tests'],{encoding:'utf8'}).split('\n').filter(f=>/-test\.cjs$/.test(f)))units.push({T,file:f,cost:T.sec||12})}
   else if(T.kind==='cmd')units.push({T,file:T.file,args:T.args||[],cost:T.sec||30});      // 跑仓库里带参数的脚本，原样留下输出
   else units.push({T,arg:T.arg,cost:T.sec||20});

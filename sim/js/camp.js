@@ -1,7 +1,7 @@
 // 从刚满级开始逐周打：真实选人、真实战斗、真实掉落和掷点、队友自己换装、熟练自己涨。要和 raid.js 一起用。
 // ARG={worlds:[{w,cls,ti}],weeks:4,keys:8,tries:4,style:'near'|'best'}。每次开打输出一行，每周末输出一行小结。
 loadGame();SND_ON=false;
-const AC=JSON.parse(ARG),DSKC=[...disk.entries()];
+const AC={worlds:[],...JSON.parse(ARG)},DSKC=[...disk.entries()];
 drivePlayer=function(g,b,o){
   const p=g.player;if(!p.alive||!b.combat)return;
   if(['wolf','stone'].includes(g.night?.cast?.kind))dutyHold(p);
@@ -71,6 +71,9 @@ function campWorld(o){
     const pil=charStats(CH).il,ps=counts(CH.eq),seed=45119+o.w*977+(att++)*1911;reseed(seed);
     const g=startRaid(dg,boss,seed,{heroic:h}),b=toBoss(g,boss);pull(g,b);
     for(let i=0;i<60&&!b.combat;i++){tickG(g);crewEvents(g);g.ev.length=0}
+    // 第一次面对这个首领时的真实家底，留给 replay.js 反复试数值
+    if(AC.snap&&k===1){const gear={},mem={};for(const m of mates){const p=khBotProfile(CH,m.id,m.n,m.c,m.r,LV_CAP);if(p?.kit){const {eq,lv,path}=p.kit;gear[khCrewKey(m.n,m.c,m.r)]={eq,lv:lv||LV_CAP,path}}if(CH.crewMem?.[m.n]?.master)mem[m.n]=CH.crewMem[m.n].master}
+      out(JSON.stringify({x:'s',w:o.w,wk:week,cls:o.cls,ti:o.ti,dg,h:h?1:0,b:boss,eq:CH.eq,orT:CH.khOrT,team:CH.meetStone['10_0'].map(m=>m&&{n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,src:m.src,raidTier:m.raidTier}),gear,mem}))}
     const bots=g.party.filter(u=>u!==g.player),cil=avg(bots.map(u=>u.il||u.gear?.il||0)),xp=avg(bots.map(u=>khCrewLevel(u.khCrewXP?.[raidCrewId(boss)]))),d0=g.party.reduce((s,u)=>s+u.dmg,0);
     const r=battle(g,b,{});crewRaidFinish(g,r.win,boss);
     out(JSON.stringify({x:'b',w:o.w,c:o.cls+o.ti,wk:week,d:day,dg,h:h?1:0,b:boss,k,win:r.win?1:0,t:r.t,hp:r.hp,dead:r.deaths,why:r.reason,pil,cil:+cil.toFixed(1),ps,xp:+xp.toFixed(1),team:Math.round((g.party.reduce((s,u)=>s+u.dmg,0)-d0)/Math.max(1,r.t)),dps:Math.round(g.player.dmg/Math.max(1,r.pdead||r.t)),err:r.err||undefined}));
@@ -85,16 +88,14 @@ function campWorld(o){
       if(day<(AC.keys??8)-7||day<(AC.keys??8))key(day);
       if(day===0&&(AC.keys??8)>7)key(7);
       // 每天打一个团本难度，从易到难。一个首领最多试 tries 次，过不去这周就不打它后面的
-      const [dg,h]=RAIDS[day]||[];if(!dg||dgWhy(dg,h))continue;
-      if(h&&!(CH.dg[raidBosses(dg).at(-1)]>0))continue;      // 先通关普通再打英雄
-      for(let guard=0;guard<8;guard++){
+      const [dg,h]=RAIDS[day]||[],go=dg&&!dgWhy(dg,h)&&!(h&&!(CH.dg[raidBosses(dg).at(-1)]>0));      // 先通关普通再打英雄
+      for(let guard=0;go&&guard<8;guard++){
         const f=raidFrom(CH,dg,h);if(f<0)break;const boss=DUNGEON[dg].stages[f].boss||DUNGEON[dg].stages.slice(f).find(s=>s.boss)?.boss;let ok=false;
         for(let k=1;k<=(AC.tries||4)&&!ok;k++)ok=attempt(dg,h,boss,k);
         if(!ok)break;
       }
       saveGame();clock.now+=864e5;
     }
-    if(day===7&&weekKey(clock.now)===weekKey(clock.now-864e5))clock.now+=864e5;
     const kits=mates.map(m=>khGuildOutfit(m,LV_CAP));
     out(JSON.stringify({x:'w',w:o.w,c:o.cls+o.ti,wk:week,pil:charStats(CH).il,ps:counts(CH.eq),cil:+avg(kits.map(k=>k.il)).toFixed(1),lo:Math.min(...kits.map(k=>k.il)),hi:Math.max(...kits.map(k=>k.il)),cs:[1,2,3].map(t=>+avg(kits.map((k,i)=>khSuitCounts({cls:mates[i].c,lv:LV_CAP,eq:k.eq})[t]||0)).toFixed(1)),core:!!khOrActive(CH),com:!!khOrActive(CH,true),cores:kits.filter(k=>khCrewProgress(k).core).length}));
   }
