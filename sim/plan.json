@@ -1,1355 +1,189 @@
 {
-"title": "留下真实家底",
+"title": "真实家底试首领数值 二",
 "shards": 14,
 "versions": {
 "m": {
 "ref": "9840f518eb083f14cdd241ac159e9cfba800a2a7"
+},
+"y": {
+"ref": "9840f518eb083f14cdd241ac159e9cfba800a2a7",
+"diff": "b3.diff"
 }
 },
 "tasks": [
 {
-"name": "snap",
+"name": "m0",
 "ver": "m",
-"kind": "raw",
+"kind": "rp",
 "js": [
 "raid.js",
-"camp.js"
+"camp.js",
+"replay.js"
 ],
+"data": "snap.json",
 "arg": {
-"worlds": [
-{
-"w": 101,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
+"tag": "m0",
+"rep": 1,
+"set": {}
 },
-"sec": 600
+"sec": 3,
+"chunk": 10
 },
 {
-"name": "snap",
-"ver": "m",
-"kind": "raw",
+"name": "y0",
+"ver": "y",
+"kind": "rp",
 "js": [
 "raid.js",
-"camp.js"
+"camp.js",
+"replay.js"
 ],
+"data": "snap.json",
 "arg": {
-"worlds": [
-{
-"w": 102,
-"cls": "mage",
-"ti": 1
+"tag": "y0",
+"rep": 1,
+"set": {
+"tianqing": [
+1.05,
+1.05,
+1.08
+]
 }
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
 },
-"sec": 600
+"sec": 3,
+"chunk": 10
 },
 {
-"name": "snap",
-"ver": "m",
-"kind": "raw",
+"name": "y_tq1",
+"ver": "y",
+"kind": "rp",
 "js": [
 "raid.js",
-"camp.js"
+"camp.js",
+"replay.js"
 ],
+"data": "snap.json",
 "arg": {
-"worlds": [
-{
-"w": 103,
-"cls": "mage",
-"ti": 1
+"tag": "y_tq1",
+"rep": 1,
+"set": {
+"tianqing": [
+1.12,
+1.12,
+1.18
+]
 }
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
 },
-"sec": 600
+"sec": 3,
+"chunk": 10,
+"only": [
+"tianqing0"
+]
 },
 {
-"name": "snap",
-"ver": "m",
-"kind": "raw",
+"name": "y_tq2",
+"ver": "y",
+"kind": "rp",
 "js": [
 "raid.js",
-"camp.js"
+"camp.js",
+"replay.js"
 ],
+"data": "snap.json",
 "arg": {
-"worlds": [
-{
-"w": 104,
-"cls": "mage",
-"ti": 1
+"tag": "y_tq2",
+"rep": 1,
+"set": {
+"tianqing": [
+1.18,
+1.18,
+1.26
+]
 }
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
 },
-"sec": 600
+"sec": 3,
+"chunk": 10,
+"only": [
+"tianqing0"
+]
 },
 {
-"name": "snap",
-"ver": "m",
-"kind": "raw",
+"name": "y_h1",
+"ver": "y",
+"kind": "rp",
 "js": [
 "raid.js",
-"camp.js"
+"camp.js",
+"replay.js"
 ],
+"data": "snap.json",
 "arg": {
-"worlds": [
-{
-"w": 105,
-"cls": "mage",
-"ti": 0
-}
+"tag": "y_h1",
+"rep": 1,
+"set": {
+"nt_king": [
+1.43,
+1.25,
+1.4
 ],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
+"nt_rider": [
+1.7,
+1.26,
+1.4
+],
+"nt_dragon": [
+1.48,
+1.2,
+1.38
+]
+}
 },
-"sec": 600
+"sec": 3,
+"chunk": 10,
+"only": [
+"nt_king",
+"nt_rider",
+"nt_dragon"
+]
 },
 {
-"name": "snap",
-"ver": "m",
-"kind": "raw",
+"name": "y_h2",
+"ver": "y",
+"kind": "rp",
 "js": [
 "raid.js",
-"camp.js"
+"camp.js",
+"replay.js"
 ],
+"data": "snap.json",
 "arg": {
-"worlds": [
-{
-"w": 106,
-"cls": "mage",
-"ti": 0
+"tag": "y_h2",
+"rep": 1,
+"set": {
+"nt_king": [
+1.39,
+1.25,
+1.4
+],
+"nt_rider": [
+1.65,
+1.26,
+1.4
+],
+"nt_dragon": [
+1.38,
+1.2,
+1.32
+]
 }
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
 },
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 107,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 108,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 109,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 110,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 111,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 112,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 113,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 114,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 115,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 116,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 117,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 118,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 119,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 120,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 121,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 122,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 123,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 124,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 125,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 126,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 127,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 128,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 129,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 130,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 131,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 132,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 133,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 134,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 135,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 136,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 137,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 138,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 139,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 140,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 141,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 142,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 143,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 144,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 145,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 146,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 147,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 148,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 149,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 150,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 151,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 152,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 153,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 154,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 155,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
-},
-{
-"name": "snap",
-"ver": "m",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 156,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 4,
-"keys": 7,
-"tries": 4,
-"style": "near",
-"snap": true
-},
-"sec": 600
+"sec": 3,
+"chunk": 10,
+"only": [
+"nt_king",
+"nt_rider",
+"nt_dragon"
+]
 }
 ]
 }
