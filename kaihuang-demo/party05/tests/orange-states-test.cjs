@@ -1,6 +1,6 @@
 'use strict';
 // node tests/orange-states-test.cjs index.html [状态栏.png]。只使用内存中的临时角色。
-// 两件橙装的状态条：24 件逐件读 hud（还没登记的跳过），四种横屏的排布，点开看说明，减益和首领点名不丢。
+// 两件橙装的状态条：24 件逐件读 hud（还没登记的跳过），多种横屏的排布，点开看说明，减益和首领点名不丢。
 const {createCanvas,Path2D}=require('@napi-rs/canvas'),fs=require('node:fs'),{Script}=require('node:vm'),assert=require('node:assert/strict');
 function checkOrangeStates(){
   initGlow();SAVE.set.impact=1;SCREEN='play';SND_ON=false;
@@ -60,8 +60,12 @@ function checkOrangeStates(){
     assert.equal(HUD.stTip.k,hit.e.k);drawStatusTip(CX,G);assert.ok(HUD.stTipBox);HUD.stTip=null
   }
   const out=CV;
+  const centered=(hits,v)=>{
+    const left=Math.min(...hits.map(h=>h.x-(h.half||h.r))),right=Math.max(...hits.map(h=>h.x+(h.half||h.r)));
+    assert.ok(Math.abs((left+right)/2-(v.x+v.w/2))<=1,'状态行与自己的血条共用中线');
+  };
   p.stun=2;p.khSu={key:'mage1',n:7,chain:3,last:G.t};
-  for(const [w,h,safe,two] of [[844,390,47,true],[667,375,0,true],[600,340,34,false],[1180,820,0,true]]){
+  for(const [w,h,safe,two] of [[844,390,47,true],[667,375,0,true],[600,340,34,true],[600,340,38,false],[1180,820,0,true]]){
     size(w,h,safe);const v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);
     const row=bars(),core=find('mage1');
     assert.equal(row[0],core,'核心排在最左');assert.equal(row.length,two?2:1,w+' 宽的屏幕');
@@ -70,15 +74,42 @@ function checkOrangeStates(){
     if(two)assert.ok(row[1].x-row[1].half>=core.x+core.half);
     else assert.ok(HUD.stHit.some(h=>h.e.k==='khOr:mageC'||h.list?.some(e=>e.k==='khOr:mageC')),'放不下的通用橙缩成图标，还点得到');
     assert.ok(HUD.stHit.some(h=>h.e.k==='stun'),'减益不丢');
-    for(const hit of HUD.stHit)if(!hit.half)for(const a of row)assert.ok(Math.abs(hit.y-a.y)>=22||hit.x-hit.r>a.x+a.half,'图标压住了状态条')
+    const icons=HUD.stHit.filter(h=>!h.half);
+    centered(row,v);centered(icons,v);
+    for(const hit of icons)for(const a of row)assert.ok(a.y-hit.y>=22,'图标应在双橙上方独立一行');
+    for(const hit of HUD.stHit){
+      assert.ok(hit.y-hit.r>HUD.ctx.y+HUD.ctx.h+6,'状态点击区侵入开怪键');
+      assert.ok(statusTap(hit));assert.equal(HUD.stTip.k,hit.e.k,'点到相邻状态');HUD.stTip=null;
+    }
   }
   // 只有一件时照旧一条，hud 没话说就一条都不画
   size(600,340,34);own.mage1=undefined;let v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);assert.deepEqual(bars().map(h=>h.e.k),['khOr:mageC']);
+  centered(bars(),v);
   own.mageC=undefined;NOW++;stRowMe(ctx,G,p,v.x,v.y-2,v.w);assert.equal(bars().length,0);
   for(const kind of ['arena','bg'])for(const common of [false,true])assert.equal(khOrStatus({...G,kind},p,common),undefined);
   own.mage1={label:'寒髓',value:'1/10'};delete p.flags.khOrange;assert.equal(khOrStatus(G,p),undefined);
   for(const k in KH_ORX)delete KH_ORX[k];Object.assign(KH_ORX,real);
-  console.log('通过 · 橙装状态条：'+seen+'/24 件已登记 hud 并逐件读过，四种横屏两条并存或核心优先，点击说明，减益不丢');
+  // 贯日和折返的触点不随增减益数量、冷却和折返箭窗口变化。
+  const {p:hunter,b:target}=stage('hunter',0);
+  size(870,400,54);v=HUD.vitals;
+  const positions=()=>{NOW++;stRowMe(ctx,G,hunter,v.x,v.y-2,v.w);return bars().map(h=>[h.x,h.y,h.half])};
+  const ready=positions();
+  assert.deepEqual(bars().map(h=>h.e.label),['贯日','折返']);centered(bars(),v);
+  assert.ok(!find('hunterC').e.swap,'就绪时还不能补箭');
+  hunter.shield=100;hunter.shieldT=2;hunter.cds.h_focus=5;
+  hunter.khOrC={...khOrFresh('hunterC',1),at:G.t-.5,until:G.t+1.3,tid:target.id};
+  assert.deepEqual(positions(),ready);assert.equal(find('hunterC').e.value,'1.3秒');
+  assert.ok(find('hunterC').e.swap,'补箭窗口亮起');
+  hunter.khOrC.rest=G.t+8;hunter.stun=2;
+  assert.deepEqual(positions(),ready);assert.equal(find('hunterC').e.value,'8秒');
+  assert.ok(!find('hunterC').e.swap,'冷却时不提示补箭');
+  // 单侧状态超过一行，折叠剩余项后整行仍应居中。
+  size(600,340,34);v=HUD.vitals;hunter.shield=0;
+  G.marks=Array.from({length:7},()=>({id:hunter.id,n:'点名',t:3,dur:5}));
+  positions();const crowded=HUD.stHit.filter(h=>!h.half);
+  assert.ok(crowded.some(h=>h.list?.some(e=>e.mark)),'放不下的点名折叠保留');
+  centered(crowded,v);
+  console.log('通过 · 橙装状态条：'+seen+'/24 件已登记 hud 并逐件读过，双橙居中，窄屏点击，减益不丢，贯日和折返位置稳定');
   return out
 }
 const src=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];

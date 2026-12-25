@@ -15,7 +15,7 @@ function khOrStatus(g,p,common=false){
   const tip=h.tip?String(h.tip):'';
   return {k:'khOr:'+key,n:it.n,good:true,ic:'gem',core:!common,label:String(h.label??''),value:String(h.value??''),
     fraction:Math.max(0,Math.min(1,+h.fraction||0)),steps:Math.max(1,Math.min(16,Math.round(+h.steps||1))),
-    t:h.t>0?+h.t:0,tip,hue:h.hue||'#e3b470',
+    t:h.t>0?+h.t:0,tip,swap:!!h.hot?.some(id=>h.swap?.[id]?.n),hue:h.hue||'#e3b470',
     d:tip+KH_ORANGE_UP[it.id].slice(0,common?p.flags.khOrComT||1:p.flags.khOrT||1).map((r,i)=>(i?r.n+'：':'')+r.d).join('')}
 }
 // 技能键上的提示：hot 要发亮的技能，swap 换了名字的技能。两件一起算
@@ -70,33 +70,56 @@ function khOrKeyBorn(keys,t){
   for(const id of [...keys.hot,...Object.keys(keys.swap)])if(was[id]===undefined){was[id]=t;if(keys.swap[id])sfx('holy',.35)}
   return was
 }
-function khOrGauge(c,p,e,x,y,w){
-  const tone=e.hue,h=21;
+// 双橙共用一条底板，单橙缩至一格。只给真正可按的变招加金边。
+function khOrStrip(c,p,bars,cx,y,w){
+  const pair=bars.length===2,width=pair?w:Math.min(108,w),x=cx-width/2;
   c.save();
-  rr(c,x+.5,y-h/2,w-1,h,5);c.fillStyle='rgba(12,16,26,.95)';c.fill();
-  c.strokeStyle=tone;c.lineWidth=1;c.stroke();
-  // 同色的技能键、进度刻度与刻印。核心为实心，通用为空心，色弱也能辨认。
-  c.save();c.clip();c.globalAlpha=.13;c.fillStyle=tone;c.fillRect(x,y-h/2,w*e.fraction,h);
-  c.globalAlpha=.44;c.fillStyle='#fff1c9';c.fillRect(x+5,y-h/2+1,w-10,1);c.restore();
-  c.beginPath();c.moveTo(x+1,y-6);c.lineTo(x+4,y-2);c.lineTo(x+1,y+2);c.lineTo(x-2,y-2);c.closePath();
-  c.fillStyle=e.core?tone:'#171623';c.fill();c.lineWidth=1;c.strokeStyle=e.core?'#271b16':tone;c.stroke();
-  c.textBaseline='alphabetic';
-  // 名字在左、数字在右，挤的时候先缩名字
-  c.font='700 13px '+FONT;const vw=Math.min(c.measureText(e.value).width,w*.56);
-  c.font='600 11.5px '+FONT;const room=w-15-vw,lw=c.measureText(e.label).width,size=lw>room?Math.max(9,11.5*room/lw):11.5;
-  c.font='600 '+size.toFixed(1)+'px '+FONT;c.textAlign='left';c.fillStyle=tone;c.fillText(e.label,x+6,y+2.5,room);
-  c.font='700 13px '+FONT;c.fillStyle='#fff6e6';c.textAlign='right';c.fillText(e.value,x+w-6,y+3,vw+.5);
-  // 一格一层，没有层数的只有一长条
-  const span=(w-9)/e.steps;
-  for(let i=0;i<e.steps;i++){
-    const f=Math.min(1,Math.max(0,e.steps*e.fraction-i));
-    c.fillStyle='#49515f';c.fillRect(x+5+i*span,y+5.5,span-1.5,2.5);
-    if(f){
-      const a=x+5+i*span,d=(span-1.5)*f;
-      c.fillStyle=tone;c.fillRect(a,y+5.5,d,2.5);
-      c.fillStyle='#fff7d3';c.fillRect(a+d-Math.min(d,1),y+5.5,Math.min(d,1),2.5)
+  rr(c,x-2,y-10,width+4,20,4);
+  const bg=c.createLinearGradient(x,y-10,x,y+10);
+  bg.addColorStop(0,'rgba(34,35,43,.94)');bg.addColorStop(1,'rgba(11,14,21,.96)');
+  c.fillStyle=bg;c.fill();
+  c.strokeStyle='#8b7650';c.lineWidth=.8;c.stroke();
+  if(pair){
+    c.fillStyle='rgba(210,186,133,.58)';c.fillRect(cx-.5,y-6,1,12)
+  }
+  c.restore();
+  const size=pair?width/2-1:width;
+  bars.forEach((e,i)=>khOrGauge(c,p,e,i?cx+1:x,y,size))
+}
+function khOrGauge(c,p,e,x,y,w){
+  const ready=e.value==='就绪',tone=e.swap?'#ffda7e':e.hue,mid=x+w/2;
+  c.save();
+  if(e.swap){
+    rr(c,x,y-9,w,18,3);c.fillStyle='rgba(174,91,15,.44)';c.fill();
+    c.strokeStyle=tone;c.lineWidth=1.2;c.stroke()
+  }
+  // 就绪时只保留刻印和名称。冷却、层数、变招保留数字与分段进度。
+  const mark=ready||w>=74,base=y+(ready?0:-1.5),pad=w<74?2:5;
+  const vf='700 11.5px '+FONT,lf='600 11px '+FONT;
+  c.font=vf;
+  const value=ready?'':e.value,vw=Math.min(c.measureText(value).width,w*.54),gap=vw?(w<74?3:7):0;
+  c.font=lf;
+  const lead=mark?13:0,room=Math.max(1,w-2*pad-lead-vw-gap),lw=Math.min(c.measureText(e.label).width,room);
+  const left=mid-(lead+lw+gap+vw)/2;
+  if(mark){
+    const a=left+4;
+    c.beginPath();c.moveTo(a,base-4.6);c.lineTo(a+3.7,base);c.lineTo(a,base+4.6);c.lineTo(a-3.7,base);c.closePath();
+    c.fillStyle=e.core?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
+  }
+  c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=tone;
+  c.fillText(e.label,left+lead,base+3.8,lw||1);
+  if(value){
+    c.font=vf;c.fillStyle='#fff8e7';
+    c.fillText(value,left+lead+lw+gap,base+4,vw||1)
+  }
+  if(!ready){
+    const side=w<74?3:6,span=(w-2*side)/e.steps,bar=span-Math.min(1.5,span*.22);
+    for(let i=0;i<e.steps;i++){
+      const f=Math.min(1,Math.max(0,e.steps*e.fraction-i)),a=x+side+i*span;
+      c.fillStyle='#434958';c.fillRect(a,y+5.4,bar,2);
+      if(f){c.fillStyle=tone;c.fillRect(a,y+5.4,bar*f,2)}
     }
   }
   c.restore();
-  HUD.stHit.push({x:x+w/2,y,r:12,half:w/2,e,u:p.id,mode:'me'});
+  HUD.stHit.push({x:mid,y,r:11,half:w/2,e,u:p.id,mode:'me'})
 }

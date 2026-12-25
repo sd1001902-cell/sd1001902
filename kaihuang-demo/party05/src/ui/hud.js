@@ -24,7 +24,8 @@ function hudLayout() {
   const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
   const w = Math.min(216, hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
   HUD.vitals = { x, y:floor - 46, w };
-  HUD.ctx = { x:0, y:floor - 122, w:144, h:30 };
+  // 操作按钮下沿另有 6px 可点，留出两行状态的触控范围。提示增减时按钮不跳动。
+  HUD.ctx = { x:0, y:floor - 132, w:144, h:30 };
   const bh = Math.min(LH - 76, (LW - 40) * ZONE.h / ZONE.w), bw = bh * ZONE.w / ZONE.h;
   HUD.bigMap = { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh };
   hudCtxLayout(0);
@@ -322,17 +323,21 @@ function drawHud(c, G) {
   }
   if (G.ks) ksHud(c, G, HUD.map);      /* 山海秘境：小地图下面的倒计时、镇压度、词缀（ui/keystone.js） */
   // —— 底下正中：自己的血、能量、读条 ——
-  { const {x,y,w}=HUD.vitals, cx=x+w/2, fr=Math.max(0,P.hp/P.hpMax);
-    rr(c, x - 2, y - 2, w + 4, 24, 4); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = '#5a4f3c'; c.lineWidth = 1; c.stroke();
-    c.fillStyle = '#0a0a0a'; c.fillRect(x, y, w, 12); c.fillStyle = fr > .5 ? '#4e9a48' : fr > .25 ? '#c89a30' : '#c0402e'; c.fillRect(x, y, w * fr, 12); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x, y, w * fr, 4);
-    if (khShieldNow(P,G) > 0) { c.fillStyle = 'rgba(255,240,190,.9)'; c.fillRect(x, y, w * Math.min(1, khShieldNow(P,G) / P.hpMax), 2.5) }
-    txt(c, Math.max(0, Math.ceil(P.hp)) + ' / ' + P.hpMax, cx, y + 10, '700 10px ' + FONTN, '#fff', 'center', 2.2);
-    if (P.resMax) { c.fillStyle = '#0a0a0a'; c.fillRect(x, y + 13.5, w, 7); c.fillStyle = C.res.col; c.fillRect(x, y + 13.5, w * P.res / P.resMax, 7); txt(c, C.res.n + ' ' + Math.floor(P.res), cx, y + 20.5, '700 8.5px ' + FONTN, '#f0ece0', 'center', 2) }
-    const sp = stRowMe(c, G, P, x, y - 2, w);      /* 乙：主角血条上面一行状态栏（52_status.js），读条往上让 */
+  { const {x,y,w}=HUD.vitals, cx=x+w/2, fr=Math.max(0,Math.min(1,P.hp/P.hpMax)),shield=khShieldNow(P,G);
+    rr(c,x-2,y-2,w+4,24,4);c.fillStyle='#101217';c.fill();c.strokeStyle='#9f8656';c.lineWidth=.9;c.stroke();
+    hudMeterFill(c,x,y,w,12,fr,fr>.5?'#45994f':fr>.25?'#c89a30':'#c0402e');
+    if (shield>0) { c.fillStyle='rgba(255,240,190,.9)'; c.fillRect(x,y,w*Math.min(1,shield/P.hpMax),2.5) }
+    txt(c, Math.max(0, Math.ceil(P.hp)) + ' / ' + P.hpMax, cx, y + 9.7, '700 10px ' + FONTN, '#fff', 'center', 2.2);
+    if (P.resMax) {
+      hudMeterFill(c,x,y+13,w,7.5,P.res/P.resMax,C.res.col);
+      txt(c,C.res.n+' '+Math.floor(P.res),cx,y+20,'700 8.5px '+FONTN,'#fff8e6','center',2)
+    }
+    stRowMe(c, G, P, x, y - 2, w);
     const path=G.khPathState;
     if(!P.cast && path?.d.note && P.alive && !G.auto){
       const desc=path.d.note(G,P,path);
-      if(desc)txt(c,desc,cx,y-10-sp,'600 10px '+FONT,path.d.color,'center',3);
+      // 没有读条时借用读条位置，和上方的增减益、开怪键、临时提示错开。
+      if(desc)txt(c,desc,cx,y+33,'600 10px '+FONT,path.d.color,'center',3);
     }
     if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); const own=khOrCastName(P); c.fillStyle = own.alt?'#ff9c3e':khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, own.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
@@ -732,6 +737,12 @@ function stRow(c, G, u, L, x, yc, w, mode) {
   const sz = ST_SZ[mode], slot = sz + ST_GAP, longs = L.filter(e => e.long), goods = L.filter(e => e.good && !e.long), bads = L.filter(e => !e.good);
   if (!L.length) return 0;
   if (mode === 'tg') bads.sort((a, b) => (b.own ? 1 : 0) - (a.own ? 1 : 0));
+  else {
+    // 按实际可见格数居中。长期增益合占一格，溢出折成 +n 后不留半格空隙。
+    const slots=Math.min(goods.length+bads.length+(longs.length?1:0),Math.floor((w+ST_GAP)/slot));
+    const width=slots*slot-ST_GAP;
+    x+=(w-width)/2;w=width;
+  }
   const cap = Math.max(2, Math.floor((w + ST_GAP) / slot)) - (longs.length ? 1 : 0), half = Math.ceil(cap / 2);
   let nb = Math.min(bads.length, Math.max(half, cap - goods.length)), ng = Math.min(goods.length, cap - nb);
   const hit = (e, hx, list) => HUD.stHit.push({ x: hx, y: yc, r: sz / 2 + 3, e, u: u.id, mode, list });
@@ -751,22 +762,29 @@ function stRowTarget(c, G, u, x, y, w) {
   stBegin(); if (!stOn(G) || !u || !u.alive) return 0;
   const h = stRow(c, G, u, stCollect(G, u, 'tg'), x, y + 3 + ST_SZ.tg / 2, w, 'tg'); HUD.stH = Math.max(HUD.stH || 0, h); return h;
 }
-/* 主角那一行：y 是血条框的上沿，画在它上面。返回占的高度（读条往上让） */
+/* 主角状态以血条为中线。橙装固定在下，增减益单独居中，增减图标不会推走橙装。 */
 function stRowMe(c, G, P, x, y, w) {
   stBegin(); if (!stOn(G) || !P || !P.alive) return 0;
-  const list=stCollect(G,P,'me'),yc=y-3-ST_SZ.me/2;
+  const list=stCollect(G,P,'me'),yc=y-3-ST_SZ.me/2,cx=x+w/2;
   const bars=list.filter(e=>e.k?.startsWith?.('khOr:')).sort((a,b)=>b.core-a.core);
-  if(!bars.length)return stRow(c,G,P,list,x,yc,w,'me');
-  // 橙装两条排在最前，核心在左。先借血条左侧的余量，窄屏放不下时核心留下，通用那条缩成一个小图标。
-  const lo=HUD.joy.x+HUD.joy.r+12,size=Math.min(80,w);
-  if(bars.length>1&&x+w-Math.max(lo,x-2*size-12)<2*size+6)bars.pop();
-  const rest=list.filter(e=>!bars.includes(e)),left=Math.max(lo,x-bars.length*(size+6));
-  bars.forEach((e,i)=>khOrGauge(c,P,e,left+i*(size+6),yc,size));
-  // 剩下的地方不够放三个状态，就把其他状态挪到上面一行，减益和首领点名不丢。
-  const next=left+bars.length*(size+6),space=x+w-next;
-  if(space<3*(ST_SZ.me+ST_GAP))return ST_SZ.me+6+stRow(c,G,P,rest,x,yc-ST_SZ.me-6,w,'me');
-  stRow(c,G,P,rest,next,yc,space,'me');
-  return ST_SZ.me+6;
+  if(bars.length>1 && w<116)bars.pop();   // 极窄时通用橙仍在图标行可点
+  if(bars.length)khOrStrip(c,P,bars,cx,yc,w);
+  const rest=bars.length?list.filter(e=>!bars.includes(e)):list,offset=bars.length?ST_SZ.me+6:0;
+  return offset+stRow(c,G,P,rest,x,yc-offset,w,'me');
+}
+// 只让亮面覆盖实际血量与资源，末端空槽保持暗色。
+function hudMeterFill(c,x,y,w,h,f,color){
+  const filled=w*Math.max(0,Math.min(1,f));
+  c.save();
+  rr(c,x,y,w,h,2);c.clip();
+  c.fillStyle='#23232a';c.fillRect(x,y,w,h);
+  c.fillStyle=color;c.fillRect(x,y,filled,h);
+  const light=c.createLinearGradient(x,y,x,y+h);
+  light.addColorStop(0,'rgba(255,255,220,.22)');
+  light.addColorStop(.45,'rgba(255,255,220,.03)');
+  light.addColorStop(1,'rgba(0,0,0,.23)');
+  c.fillStyle=light;c.fillRect(x,y,filled,h);
+  c.restore()
 }
 /* —— 点一下看说明 —— */
 function statusTap(p) {
@@ -790,7 +808,8 @@ function drawStatusTip(c, G) {
   let sub = '';
   if (T.list) { c.font = F2; for (const x of T.list) lines.push(x.n + (x.st > 1 ? ' ' + x.st + ' 层' : '') + (x.t > 0 ? '  ' + stSec(x.t) : '')) }
   else {
-    if (gone) sub = '已经没了'; else if (e.t > 0) sub = '还剩 ' + stSec(e.t);
+    if (gone) sub = '已经没了'; else if (e.k?.startsWith?.('khOr:')) sub = e.label+' · '+e.value;
+    else if (e.t > 0) sub = '还剩 ' + stSec(e.t);
     if (T.mode === 'tg' && e.by !== undefined && !e.good) sub += (sub ? ' · ' : '') + stWho(G, e.by) + '挂的';
     if (e.disp) sub += (sub ? ' · ' : '') + '能驱散';
     c.font = F2; for (const l of stWrap(c, e.d || '', W - 16)) lines.push(l);
