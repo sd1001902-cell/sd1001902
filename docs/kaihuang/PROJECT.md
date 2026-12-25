@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`31b4a40a`](https://github.com/sd1001902-cell/sd1001902/commit/31b4a40ac65480c0dc52b821e813cd2ef51bb2f5)。05 入口最近改动 [`31b4a40a`](https://github.com/sd1001902-cell/sd1001902/commit/31b4a40ac65480c0dc52b821e813cd2ef51bb2f5)，文件哈希 `395d28254cc281104b1a011a9a98ee9a6e084cac`。
+最近游戏提交 2026-12-25 · [`455f61bb`](https://github.com/sd1001902-cell/sd1001902/commit/455f61bbabf0f56b18292bcaf8dab2ab414a1a4e)。05 入口最近改动 [`455f61bb`](https://github.com/sd1001902-cell/sd1001902/commit/455f61bbabf0f56b18292bcaf8dab2ab414a1a4e)，文件哈希 `f994f2b59214960f41964a59254a4e8ff554bdf0`。
 
 05 源码共 353 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 冰刺发数和连击点随技能键显示，破甲和圣印优先跟随目标。保留双橙、套装和独立层数，弱化七类普通冷却，点名优先。战斗逻辑与存档不变。
+本次设计记录 · 移除九个主修的额外细条，充能等重要层数与变招、套装共用血条上方一排。技能冷却不占格，时空、折返、三影等窗口只在生效时显示图标。战斗数值、AI 和存档不变。
 <!-- /kh:auto -->
 
 ## 核心增益和日常增益（2026-12-25 晚）
