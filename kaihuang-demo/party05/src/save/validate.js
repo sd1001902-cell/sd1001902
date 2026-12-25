@@ -71,6 +71,9 @@ function khCheckImport(save,repair=false){
   need(save.chars.filter(ch=>ch?.khMidWarriorTrial===1).length<=1,'中配战士兑换记录重复');
   need(save.chars.filter(ch=>ch?.khWarriorTrial===1&&!ch.khMidWarriorTrial).length<=1,'战士兑换记录重复');
   if(save.khHunterGift!==undefined)need(save.khHunterGift===1,'猎人兑换记录异常');
+  if(save.khLowHunterGift!==undefined)need(save.khLowHunterGift===1,'低配猎人兑换记录异常');
+  need(save.chars.filter(ch=>ch?.khLowHunterTrial===1).length<=1,'低配猎人兑换记录重复');
+  need(save.chars.filter(ch=>ch?.khHunterTrial===1&&!ch.khLowHunterTrial).length<=1,'猎人兑换记录重复');
   need(save.chars.filter(ch=>ch?.khRogueTrial===1).length<=1,'刺客兑换记录重复');
   need(save.chars.filter(ch=>ch?.khLowPaladinTrial===1).length<=1,'低配骑士兑换记录重复');
   need(save.chars.filter(ch=>ch?.khPaladinTrial===1&&!ch.khLowPaladinTrial).length<=1,'骑士兑换记录重复');
@@ -302,7 +305,8 @@ function khCheckImport(save,repair=false){
     if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
     if(ch.khWarriorTrial!==undefined)need(ch.khWarriorTrial===1&&ch.cls==='warrior'&&ch.lv===LV_CAP,'战士角色记录异常');
     if(ch.khMidWarriorTrial!==undefined)need(ch.khMidWarriorTrial===1&&ch.khWarriorTrial===1&&save.khMidWarriorGift===1,'中配战士角色记录异常');
-    if(ch.khHunterTrial!==undefined)need(ch.khHunterTrial===1&&ch.cls==='hunter'&&ch.lv===LV_CAP&&save.khHunterGift===1,'猎人角色记录异常');
+    if(ch.khLowHunterTrial!==undefined)need(ch.khLowHunterTrial===1&&ch.khHunterTrial===1&&save.khLowHunterGift===1,'低配猎人角色记录异常');
+    if(ch.khHunterTrial!==undefined)need(ch.khHunterTrial===1&&ch.cls==='hunter'&&ch.lv===LV_CAP&&(ch.khLowHunterTrial===1||save.khHunterGift===1),'猎人角色记录异常');
     if(ch.khLowPaladinTrial!==undefined)need(ch.khLowPaladinTrial===1&&ch.khPaladinTrial===1&&save.khLowPaladinGift===1,'低配骑士角色记录异常');
     if(ch.khPaladinTrial!==undefined)need(ch.khPaladinTrial===1&&ch.cls==='paladin'&&ch.lv===LV_CAP&&(ch.khLowPaladinTrial===1||save.khPaladinGift===1),'骑士角色记录异常');
     if(ch.khRogueTrial!==undefined)need(ch.khRogueTrial===1&&ch.cls==='rogue'&&ch.lv===LV_CAP&&save.khRogueGift===1,'刺客角色记录异常');

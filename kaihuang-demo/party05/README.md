@@ -22,6 +22,8 @@
 
 - [圣骑士中配兑换](src/player/hunter-voucher.js) 用 `node tests/paladin-redeem-test.cjs index.html` 在内存存档验证双阵营、满栏、防重、惩戒实战与三系配装切换。默认使用临时礼码，正式礼码仅通过标准输入核验。
 
+- [猎人低配兑换](src/player/hunter-voucher.js) 用 `node tests/low-hunter-redeem-test.cjs index.html 上一版网页路径` 核对两档独立领取、八人上限、三系切换、橙弓封存和存档恢复。三系均穿英雄穷奇翼六件、三件普通天倾墟散件、两件英雄幽都散件和一阶核心与通用橙装。默认使用临时码。
+
 - [猎人中配兑换](src/player/hunter-voucher.js) 用 `node tests/hunter-redeem-test.cjs index.html` 验证双阵营追加、满栏与防重、三系普通毕业配装、打桩和重载。测试默认使用随机临时码。请勿将个人礼码写入源码、文档或日志。
 - 团本按[首领与难度](src/combat/tuning.js)分别调整。用 `node tests/boss-hp-test.cjs index.html`、`node tests/night-throne-test.cjs index.html` 和 `node tests/expedition-health-test.cjs index.html` 检查团队生命、黑龙分段与公会自主出团。
 - [秘境首领](src/raid/keystone.js)用 `node tests/keystone-boss-hp-test.cjs index.html` 核对五图 2～20 层、双禽、召唤和团灭重开。用 `node tests/keystone-scale-sim.cjs index.html H3 15 3` 对照 15 层的全自动通关与限时情况。

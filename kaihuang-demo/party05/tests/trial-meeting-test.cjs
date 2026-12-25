@@ -12,11 +12,12 @@ function trial(){
   const templates=[
     [khWarriorFromFits(khWarriorPreset(),CH).hero,'khWarriorImported'],
     [khHunterPreset(CH.fac),'khHunterGift'],
+    [khLowHunterPreset(CH.fac),'khLowHunterGift'],
     [khPaladinPreset(CH.fac),'khPaladinGift'],
     [khRoguePreset(CH.fac),'khRogueGift']
   ];
-  // 通用橙装读档时自动补一件，单独核对，其余财物保持礼包原样
-  const common=c=>c.bag.filter(id=>id===khOrangeComId(c.cls)).length;
+  // 低配猎人已穿通用橙装，其余读档时补发。两种情况都不能重复发。
+  const common=c=>[...Object.values(c.eq),...c.bag].filter(id=>id===khOrangeComId(c.cls)).length;
   const rewards=c=>JSON.stringify([c.q,c.qd,c.xp,c.gold,c.bag.filter(id=>id!==khOrangeComId(c.cls)),c.dg,c.khLoot,c.khShards]);
   const before=templates.map(([c])=>rewards(c));
   for(const [c,flag] of templates){
@@ -57,7 +58,7 @@ function trial(){
     loadGame();pickChar(i+1);socWorld();
     check.notEqual(CH,c);
     check.equal(CH.id,c.id);
-    check.equal(rewards(CH),before[i]);check.equal(common(c),0);check.equal(common(CH),1);
+    check.equal(rewards(CH),before[i]);check.equal(common(c),c.khLowHunterTrial?1:0);check.equal(common(CH),1);
     start('ruins');
     start('youdu');
     start('youdu',true);
@@ -78,7 +79,7 @@ function trial(){
     check.match(MEET.locked('youdu'),/本周打完/);
     check.equal(MEET.locked('youdu',true),'');
   }
-  // 同存档四个领取标记都在，普通满级角色仍须交任务。
+  // 同存档有多个领取标记，普通满级角色仍须交任务。
   pickChar(0);socWorld();
   check.equal(CH.id,host.id);
   start('ruins',false,/遗迹/);

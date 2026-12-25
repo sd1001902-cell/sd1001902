@@ -294,7 +294,7 @@ async function main(){
     const q=open(on);
     q.run(()=>{
       loadGame();const c=newChar('seal','human','mage','主角');c.lv=40;lvLearn(c);check.ok(addChar(c));
-      const packs=[khWarriorFromFits(khWarriorPreset(),CH).hero,khMidWarriorPreset('seal'),khHunterPreset('seal'),khPaladinPreset('seal'),khLowPaladinPreset('seal'),khRoguePreset('seal')];
+      const packs=[khWarriorFromFits(khWarriorPreset(),CH).hero,khMidWarriorPreset('seal'),khHunterPreset('seal'),khLowHunterPreset('seal'),khPaladinPreset('seal'),khLowPaladinPreset('seal'),khRoguePreset('seal')];
       for(const [i,h] of packs.entries()){
         const it=ITEM[h.eq.weapon];
         check.ok(it.legend&&it.il===(i?53:61)&&h.khFits.every(f=>f.eq.weapon===it.id));
