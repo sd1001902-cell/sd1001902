@@ -3,6 +3,7 @@
 // 火法和集合石九人连续跑两条路线，不重置资源。小怪实战，首领实测开场 3.4 秒与封场后模拟击杀。
 // 普通先西，英雄先东。各另跑一次强制团灭，检查原路返回、重开及支线奖励。
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const meetOpen=require('./meet-fill.cjs');
 const file=process.argv[2]||'index.html',root=path.resolve(__dirname,'..');
 let js=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 const src=fs.readFileSync(path.join(root,'tests/heroic-gear-sim.cjs'),'utf8');
@@ -164,7 +165,7 @@ function run(cfg){
   }
   return rows;
 }
-const body=js.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill};')
+const body=js.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))
   .replace('/* party05-end */',()=>suit+';globalThis.run='+run+';');
 assert(body.includes('roster,fill}'),'集合石接口已变化');
 

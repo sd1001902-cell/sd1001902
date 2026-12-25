@@ -6,6 +6,7 @@
 // T3h 为 T2 底子换上三件 T3 套装（头、胸、腿），介于 T2 满身与 T3 满身之间。
 // 每王满状态单独开战，跳过行进和杂兵，不写玩家存档。结果只用于比较版本和装备档，不代表真人胜率。
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const meetOpen=require('./meet-fill.cjs');
 const {parseArgs}=require('node:util');
 const root=path.resolve(__dirname,'..');
 const {values:opt,positionals}=parseArgs({allowPositionals:true,options:{
@@ -103,7 +104,7 @@ assert(['night','tianqing','youdu'].includes(dg));
 assert(cfg.gears.every(k=>['T0','T1','T2','T3h','T3','H3'].includes(k)),'未知装备档');
 assert(Number.isInteger(cfg.master)&&cfg.master>=0&&cfg.master<=12);
 assert(cfg.seeds.every(s=>Number.isInteger(s)&&s>0));
-const body=js.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill};')
+const body=js.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))
   .replace('/* party05-end */',()=>suit+';globalThis.run='+run+';');
 assert(body.includes('roster,fill}'),'集合石接口已变化');
 // 调参用：--pow='{"normal":2.8,"heroic":2.3,"boss":{...}}' 临时替换王庭首领攻击倍率，不改游戏文件。

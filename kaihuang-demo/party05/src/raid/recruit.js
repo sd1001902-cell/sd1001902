@@ -5,7 +5,6 @@ const MEET = (() => {
   const roles = ['tank','heal','dps'], gearSlots = ['weapon','head','shoulder','chest','hands','legs','feet','back'];
   const clr = {tank:'#94bbea',heal:'#93d6ab',dps:'#efa189'};
   const jobs = {tank:['warrior','paladin'], heal:['priest','paladin'], dps:['mage','hunter','rogue','warrior','priest','paladin']};
-  const picks = {tank:['warrior','paladin'],heal:['priest','priest'],dps:['mage','hunter','rogue','mage','hunter','rogue']};
   let session=null, launch=null;
   const specRole = (c,i) => TREE[c][i].role || 'dps', role = m => m.self?roleOfChar(CH):specRole(m.c,m.sp);
   const specName = m => m.sp<0 ? '未专精' : TREE[m.c][m.sp].n;
@@ -200,49 +199,6 @@ const MEET = (() => {
     if(raid)for(const m of O)m.il=khGuildOutfit(m,L).il;
     q.pool=O;
   }
-  // 职责、职业搭配仍优先。把整套收益、当前目标的熟练度与同行历史都算进来。
-  // 一次补位期间只计算一次同一个人的同一个主修，避免查每个空位都重排备装。
-  function readiness(q,m,cache){
-    const key=khCrewKey(m.n,m.c,m.r)+'|'+m.sp;
-    if(cache.has(key))return cache.get(key);
-    const lv=q.D.lv,ks=!!q.ksDraft,k=khGuildOutfit(m,lv,ks);
-    const bonus=khCrewBonus(khSuitCounts({cls:m.c,lv,eq:k.eq}));
-    const a=khCrewProgress(k,lv);
-    let xp=0;
-    if(ks&&CH.keystone){
-      const stone=CH.keystone, aff=ksAffixes(stone.lv);
-      xp=aff.reduce((n,id)=>n+khCrewLevel(career(m).ksm?.[stone.dg+'_'+id]),0)/Math.max(1,aff.length);
-    }else if(q.D.raid&&q.D.stages){
-      const boss=q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss;
-      if(boss)xp=crewRaidXP(m,boss);
-    }
-    const score=clamp(k.il-lv,-6,20)*.069+bonus*4.5+(a.core?.38:0)+.12*a.core+.13*a.common+xp*.065;
-    cache.set(key,score);return score;
-  }
-  function fill(q) {
-    const scores=new Map();
-    const B=q.B, S=q.S;
-    for(let i=0;i<B.length;i++){
-      if(B[i])continue;
-      const r=S[i].r, target=picks[r][S[i].i], count=c=>B.filter(a=>a&&a.c===c).length;
-      let best=null,rank=-1e9;
-      const together=B.map(z=>z&&!z.self&&khGuildPerson(z.id,z.n,z.c)).filter(Boolean);
-      for(const p of q.pool){
-        if(B.some(m=>same(m,p))||!jobs[r].includes(p.c))continue;
-        const m={...p};
-        if(role(m)!==r)m.sp=TREE[m.c].findIndex(t=>(t.role||'dps')===r);
-        // 高装等旅人的筛选与默认主修都依赖姓名，容易连续选中同系治疗。
-        // 英雄团补空位时尽量让两位同职业治疗互补。已入队的人和手选主修保持原样。
-        if(q.heroic&&q.D.raid&&r==='heal'&&B.some(o=>o&&o.c===m.c&&o.sp===m.sp&&role(o)===r)){
-          const other=TREE[m.c].findIndex((t,j)=>t.role===r&&j!==m.sp);
-          if(other>=0)m.sp=other;
-        }
-        const score=(m.c===target?2:0)+(CREW_ROLE[m.c]===r?1:0)+(khInviteMine(p)?.65:0)+Math.min(1,(career(p).n||0)*.15)+(m.x??.58)*.93+readiness(q,m,scores)-count(m.c)*1.35+khLifeWeight(khGuildPerson(m.id,m.n,m.c),together,q.D.raid);
-        if(score>rank){best=m;rank=score}
-      }
-      if(best)B[i]=best;
-    }
-  }
   const teamN = i=>i?'乙队':'甲队';
   const locked = (id,heroic=false) => dgWhy(id,heroic&&!!DUNGEON[id].raid)||(!dgOpen()?'先完成寻找遗迹入口的任务':'');
   const from = m => m.self?'队长':khInviteMine(m)?'本会':m.src==='world'?'世界':career(m).n?'旧识':'旅人';
@@ -378,10 +334,9 @@ const MEET = (() => {
         const i=q.slot,m=q.B[i];if(!m||m.self)return;
         q.B[i]=null;changed(q);selectRow(q,i);q.hint=m.n+' 已离队';break;
       }
-      case 'fill':fill(q);changed(q);selectRow(q,q.S.findIndex(s=>!s.self));q.hint=q.D.raid?'':'已补齐空位，点队员可换人';break;
       case 'save':q.hint=save(q,true)?q.size+' 人'+teamN(q.ix)+'已保存':'存档空间不足，阵容仅本次有效';break;
       case 'go':run(q,false);return;
-      case 'auto':run(q,true);return;
+      case 'auto':if(!q.D.raid)run(q,true);return;
     }
     render(q);
   }
@@ -540,7 +495,7 @@ const MEET = (() => {
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
-      button('save','','保存阵容','btn')+button('fill','','一键补齐','btn',full)+button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入')+
+      button('save','','保存阵容','btn')+(q.D.raid?'':button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入'))+
       button('go','','出发','big',!full||!!why)+'</footer>'+overlay(q)+'</div>';
     drawFaces(q);paintIcons(q.el);
   }
@@ -562,7 +517,7 @@ const MEET = (() => {
     if(letter&&chat.swap>=0&&!q.S[chat.swap]?.self)q.B[chat.swap]=null;
     if(letter&&!chat.ids.length)q.hint='赴约的队友已在阵中，确认阵容后出发';
     else if(chat){const i=khChatSeat(q,chat);if(i>=0){pool(q);selectRow(q,i)}}
-    if(letter&&chat.complete){fill(q);q.hint=enough(q.S,q.B)?'队员已到齐，可以出发':'有位置空着，请补齐队员'}
+    if(letter&&chat.complete)q.hint=enough(q.S,q.B)?'队员已到齐，可以出发':'还有位置空着，再挑几位吧';
     if(kind==='ks'||kind==='ksFind'){setKind(q,'ks');if(kind==='ksFind')ksResetPick(q,'find')}
     e.onclick=ev=>{
       const b=ev.target.closest('[data-ms-act]');if(!b||b.disabled)return;

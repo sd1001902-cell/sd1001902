@@ -1,6 +1,7 @@
 'use strict';
 // node tests/low-paladin-redeem-test.cjs [index.html]。礼码随机生成，只有内存存档。橙武封存和打开各跑一遍，礼包内容相同。
 const {readFileSync}=require('node:fs');
+const meetOpen=require('./meet-fill.cjs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
 const {webcrypto,randomBytes}=require('node:crypto');
@@ -161,7 +162,7 @@ function play(on){
     document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
     localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
   };
-  new Script(legend(js,on).replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill,locked,run};')
+  new Script(legend(js,on).replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill,locked,run'))
     .replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
     .runInNewContext(context,{timeout:12000});
   return context.result;

@@ -11,6 +11,7 @@
    自制满级角色、固定时钟、内存存档。单独接敌，跳过小怪，结果只用于同口径比较。 */
 process.env.TZ='Asia/Ho_Chi_Minh';
 const {readFileSync}=require('node:fs'),{Script}=require('node:vm'),assert=require('node:assert/strict');
+const meetOpen=require('./meet-fill.cjs');
 const {values:opt,positionals}=require('node:util').parseArgs({allowPositionals:true,options:{
   n:{type:'string',default:'1'},from:{type:'string',default:'0'},html:{type:'string',default:'index.html'},
   role:{type:'string',default:'mage1'},gear:{type:'string',default:'T1,H1,T2,H2,T3,H3,T3x,H3x'},
@@ -22,7 +23,7 @@ assert(Number.isSafeInteger(start)&&start>=0&&Number.isSafeInteger(n)&&n>0&&Numb
 assert(groups.every(k=>/^(?:[TSH][123]|[TSH]3x)(?:\/(?:[TSH][123]|[TSH]3x))?$/.test(k))&&new Set(groups).size===groups.length,'请检查 --gear');
 const game=readFileSync(opt.html,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(game?.includes('return {open,apply,replace,chatSlots}'),'未找到游戏或集合石入口');
-const script=new Script(game.replace('return {open,apply,replace,chatSlots}','return {open,apply,replace,chatSlots,roster,fill}')
+const script=new Script(game.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))
   .replace('/* party05-end */',()=> 'globalThis.result=('+simulate.toString()+')(ARG);'),{filename:opt.html});
 
 function play(arg){

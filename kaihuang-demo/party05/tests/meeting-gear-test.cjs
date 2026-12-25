@@ -1,6 +1,7 @@
 'use strict';
 // 两阵营、三个团本与两档难度，使用内存存档走集合石的实际选人和入场流程。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const meetOpen=require('./meet-fill.cjs');
 function check(){
   loadGame();
   const meeting=(id,heroic=true)=>{
@@ -123,6 +124,6 @@ const env={assert,console,Math:math,Date:class extends Date{static now(){return 
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
   document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
   localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}};
-vm.runInNewContext(raw.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill,pool,candidates,page,save,invite,choose,selectRow,recruit};')
+vm.runInNewContext(raw.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill,pool,candidates,page,save,invite,choose,selectRow,recruit'))
   .replace('/* party05-end */',()=>suit+';globalThis.run='+check+';'),env);
 env.run();

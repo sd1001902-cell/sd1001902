@@ -1,6 +1,7 @@
 'use strict';
 // node tests/trial-meeting-test.cjs [index.html]。内存存档，直接使用兑换后的角色模板，不需要礼码。
 const {readFileSync}=require('node:fs');
+const meetOpen=require('./meet-fill.cjs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
 
@@ -105,6 +106,6 @@ const env={check,Math:math,Date:class extends Date{static now(){return Date.pars
   window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
   document:{hidden:true,querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
-new Script(js.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill,locked,run};')
+new Script(js.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill,locked,run'))
   .replace('/* party05-end */',()=>'('+trial.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:30000});
 console.log('通过 · 战士、猎人、骑士、刺客重载与集合石手动出发，五人本、普通和英雄团本，任务奖励、同档普通角色、等级、装等和周进度。');

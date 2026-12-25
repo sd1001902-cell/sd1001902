@@ -3,6 +3,7 @@
 // 真实集合石阵容连续走完全图、实战清小怪。每位首领验证拉怪与封场 3.4 秒后模拟击杀。
 // 普通做支线，英雄直接清场。两条路线各加跑一次每位首领开场强制灭团、复活、原路重开。
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const meetOpen=require('./meet-fill.cjs');
 const js=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 const kits=fs.readFileSync(path.join(__dirname,'heroic-gear-sim.cjs'),'utf8');
 const suit=kits.slice(kits.indexOf('  function outfit('),kits.indexOf('  function fight('));
@@ -116,7 +117,7 @@ function run(id,heroic,wipe){
   assert.equal(kills,planned);
   return {id,heroic,restarts,kills,side,clears,peak:Math.round(peak)};
 }
-const body=js.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill};')
+const body=js.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))
   .replace('/* party05-end */',()=>suit+';globalThis.run='+run+';');
 for(const id of ['youdu','tianqing'])for(const heroic of [false,true])for(const wipe of [false,true]){
   const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};

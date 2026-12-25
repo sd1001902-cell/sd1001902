@@ -2,6 +2,7 @@
 process.env.TZ='UTC';
 // node tests/crew-progress-test.cjs index.html。只用内存存档和假时钟。
 const {readFileSync}=require('node:fs');
+const meetOpen=require('./meet-fill.cjs');
 const {Script}=require('node:vm');
 const assert=require('node:assert/strict');
 
@@ -225,4 +226,4 @@ run(function journey(){
   check.ok(!khTrainRun(40,0,.5,'chat',()=>.999).win);
   check.equal(khTrainRun(58,20,.9,'vet',()=>0).layer,16);
   out('通过 · 团本与秘境成长页、自动补位、秘境保底、自主训练、火核转向');
-},js.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill,dossier,ksDossier,journey,overlay};'));
+},js.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill,dossier,ksDossier,journey,overlay')));

@@ -64,13 +64,6 @@
     const sp=TREE[m.c].findIndex((t,j)=>specRole(m.c,j)===r);
     return sp<0?null:{...m,sp};
   }
-  function ksFill(q){
-    const K=q.K;
-    K.pool=[...ksApps().map(ksMember).filter(Boolean),...ksTravelers(q)];
-    fill(K);
-    ksResetPick(q,'apps');
-    return ksStore(q,'只补空位，点左侧队友可改专精');
-  }
   function ksList(q){
     if(q.ksTab==='find')return ksGroups().map(gr=>({gr}));
     const list=q.ksTab==='apps'?ksApps().map(a=>({a,m:ksMember(a),key:'a'+a.i})):
@@ -132,7 +125,7 @@
     const tabs=[['apps','来申请'],['visitors','旅人'],['find','找队伍']].map(([id,n])=>button('kstab',id,n,id===q.ksTab?'ms-on':'')).join('');
     const list=ksList(q),pages=Math.max(1,Math.ceil(list.length/5));q.ksPage=clamp(q.ksPage||0,0,pages-1);
     const rows=list.slice(q.ksPage*5,q.ksPage*5+5).map(x=>x.gr?ksCarRow(q,x.gr):ksAppRow(q,x)).join('');
-    const other=q.ksTab==='find',empty=other?'暂无队伍，十分钟后再看':'暂无合适人选<br>可选旅人或一键补齐';
+    const other=q.ksTab==='find',empty=other?'暂无队伍，十分钟后再看':'暂无合适人选<br>可以看看旅人';
     const tail=q.ksRole?button('ksslot','',fcol(q.ksRole,'只看'+ROLE_N[q.ksRole])+' ×','ms-refresh'):
       q.ksTab==='visitors'?button('ksrefresh','','换一批','ms-refresh'):'<small>每十分钟换一批</small>';
     return '<section class="ms-recruit"><div class="ms-filter">'+tabs+'</div><div class="ms-list">'+(rows||'<div class="ms-none">'+empty+'</div>')+'</div><div class="ms-page">'+
@@ -201,8 +194,8 @@
     }
     const hint=q.hint||(n<5?'点空位选人，编辑自动保存':'点左侧队员改专精、换人');
     return '<div>我的镇石 · '+teamN(q.K.ix)+' · 已集结 '+n+'/5<small>'+esc(hint)+'</small></div>'+
-      button('kssave','','保存阵容','btn')+button('ksfill','','一键补齐','btn',n===5)+
-      button('ksgo','',k?'开始 · '+k.lv+' 层':'无镇石','big',!k);
+      button('kssave','','保存阵容','btn')+
+      button('ksgo','',k?'开始 · '+k.lv+' 层':'无镇石','big',!k||!enough(q.K.S,q.K.B));
   }
   function ksPrompt(q){
     const kind=q.ksPrompt;if(!kind)return '';
@@ -257,7 +250,6 @@
         if(+v!==K.ix){ksRoster(q,+v);(CH.meetStone||={}).pickKS=+v;if(!saveGame())q.hint='切换未保存'}
         break;
       case 'kssave':ksStore(q,'秘境'+teamN(K.ix)+'已保存');break;
-      case 'ksfill':ksFill(q);break;
       case 'ksimport':q.ksPrompt='import';break;
       case 'kscancel':q.ksPrompt=null;break;
       case 'kscopy':{
@@ -335,10 +327,7 @@
       }
       case 'ksgo':{
         if(q.ksTab==='find'||q.ksSel?.startsWith('c')||!CH.keystone)break;
-        if(!enough(K.S,K.B)){
-          if(ksFill(q))q.hint=enough(K.S,K.B)?'已补齐，请核对阵容后再点开始':'还有空位，请手动选择队友';
-          break;
-        }
+        if(!enough(K.S,K.B)){q.hint='先选满五人再开始';break}
         if(!ksStore(q,''))break;
         if(!ksStart()){q.hint='镇石未写入，请检查存储空间';break}
         close(q);return true;

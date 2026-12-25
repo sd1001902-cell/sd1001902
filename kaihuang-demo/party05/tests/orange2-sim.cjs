@@ -21,6 +21,7 @@
    两个核的机器可以开两个终端，用 --from 错开。胜率的抽样误差不小：24 场约正负十个百分点，定稿前每个首领至少看 48 场。 */
 process.env.TZ=process.env.TZ||'Asia/Ho_Chi_Minh';
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const meetOpen=require('./meet-fill.cjs');
 const opt={},pos=[];
 for(const a of process.argv.slice(2)){const m=/^--([a-z]+)(?:=(.*))?$/.exec(a);if(m)opt[m[1]]=m[2]??'1';else pos.push(a)}
 const file=path.resolve(opt.html||'index.html'),html=fs.readFileSync(file,'utf8');
@@ -29,7 +30,7 @@ if(!found)throw Error('未找到游戏入口');
 const wear=fs.readFileSync(path.join(__dirname,'heroic-gear-sim.cjs'),'utf8');
 const outfit=wear.slice(wear.indexOf('  function outfit('),wear.indexOf('  function fight('));
 // 集合石的选人函数在它自己的闭包里，跑之前露出来
-const source=found[1].replace('return {open,apply,replace,chatSlots}','return {open,apply,replace,chatSlots,roster,fill}');
+const source=found[1].replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'));
 
 // 一个全新的环境，在游戏私有作用域里跑 body，返回它的结果
 function play(body,arg,timeout=600000){

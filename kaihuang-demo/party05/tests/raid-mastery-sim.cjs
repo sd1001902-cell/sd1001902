@@ -3,6 +3,7 @@
 // 独立满状态开怪，不带入其他场的复盘。只统计每次完整结算的队友中招，玩家位由脚本操作。
 // repeat 表示同一人上一次和这一次同招都中，doubles 表示同一次施法内同一人中至少两跳。
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const meetOpen=require('./meet-fill.cjs');
 const root=path.resolve(__dirname,'..');
 const [file='index.html',master='8',boss='t_yong',trials='24',gear='T2',start='4500',crewGear='']=process.argv.slice(2);
 // 最后可附加队友配装 T0、T1、T2、T3 或 H3。未指定时用招募原装。
@@ -91,7 +92,7 @@ function sample(){
  totals.seconds=+totals.seconds.toFixed(2);
  console.log(JSON.stringify(totals));
 }
-const body=js.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill};').replace('/* party05-end */',()=>suit+';globalThis.run='+sample+';');
+const body=js.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill')).replace('/* party05-end */',()=>suit+';globalThis.run='+sample+';');
 const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};let seed=455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const env={boss,master,trials,gear,start,crewGear,assert,console,Math:math,Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}};
 vm.runInNewContext(body,env);

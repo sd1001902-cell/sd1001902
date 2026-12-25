@@ -1,5 +1,7 @@
 'use strict';
 // 固定队与实际入场。独立内存档、模拟时钟。页面重载使用新脚本上下文。
+// 旅人名单跟着本地日期走，固定时区，换台机器跑结果一样。
+process.env.TZ='Asia/Ho_Chi_Minh';
 const fs=require('node:fs'),vm=require('node:vm'),check=require('node:assert/strict');
 function test(mode){
   loadGame();SND_ON=false;LW=CSSW=844;LH=CSSH=390;
@@ -13,6 +15,16 @@ function test(mode){
   const open=()=>openMeetKs(()=>{}), roster=()=>CH.meetStone.ks_0;
   const saved=()=>khCheckImport(JSON.parse(khReadDisk()));
   const view=()=>node.innerHTML;
+  // 空位逐个点开，从旅人里自己挑一位。游戏里没有自动补人。
+  function hire(){
+    for(let j=0;j<5;j++){
+      const s=q().K.S[j];
+      if(s.self||q().K.B[j])continue;
+      const k=MEET.visitors(q()).findIndex(m=>TREE[m.c].some(t=>(t.role||'dps')===s.r)&&!q().K.B.some(v=>v?.n===m.n));
+      check.ok(k>=0,'有旅人可挑');
+      press('ksseat',j);press('kstab','visitors');press('kssel','v'+k);press('kspick');
+    }
+  }
   const snapshot=()=>q().K.B.map(m=>m&&!m.self?[m.n,m.sp,khGuildOutfit(m,LV_CAP,true).il]:null);
   function verify(g,plan){
     check.deepEqual(g.party.map(u=>u.kind==='bot'?[u.name,u.tree,u.il]:null),plan);
@@ -32,7 +44,8 @@ function test(mode){
     const ch=newChar('star','zhong','mage','秘境排查');ch.lv=LV_CAP;ch.qd.q11=1;
     ch.keystone={dg:'ruins',lv:11,wk:weekKey(Date.now())};addChar(ch);socWorld();open();
     check.match(view(),/已集结 1\/5/);
-    press('kind','five');press('fill');press('save');
+    press('kind','five');for(let i=0;i<4;i++)press('invite');press('save');
+    check.equal(CH.meetStone['5_0'].filter(Boolean).length,4,'连点邀请，逐个空位入队');
     const old=JSON.stringify(CH.meetStone['5_0']);
     press('kind','ks');check.match(view(),/已集结 1\/5/);
     press('ksteam',1);press('ksimport');press('kscopy',0);
@@ -51,7 +64,10 @@ function test(mode){
     check.ok(j>=0);check.ok(view().includes('已集结 2/5'));
     const kicked=p.kick;press('kskick',a.i);check.equal(p.kick,kicked);
     press('kscancel');check.equal(p.kick,kicked);
-    press('ksgo');check.ok(!G&&CH.keystone.lv===11&&view().includes('已集结 5/5'),'缺人先预览，不降层');
+    for(const kind of ['five','raid','ks']){press('kind',kind);check.ok(!/一键补齐|"fill"|"ksfill"/.test(view()),'没有自动补人')}
+    check.match(view(),/data-ms-act="ksgo" data-v="" class="big" disabled/);
+    press('ksgo');check.ok(!G&&CH.keystone.lv===11&&view().includes('已集结 2/5')&&view().includes('先选满五人'),'缺人不开、不塞人、不降层');
+    hire();check.ok(view().includes('已集结 5/5'));
     check.equal(roster()[j].id,p.i);if(sp>=0)check.equal(roster()[j].sp,sp);
     const keep=snapshot();
     // 人满后指定替换另一个输出。不能为了收人自动顶掉第一人。
@@ -201,13 +217,13 @@ function test(mode){
   press('kssel','m1');press('kspick',K.B[1].id??'');
   press('kssel','m0');press('ksspec',h);
   check.equal(roster()[0],null);check.equal(roster()[1].sp,h);check.equal(roster()[1].n,'换职责');
-  press('ksfill');check.equal(roster()[1].sp,h);
+  hire();check.equal(roster()[1].sp,h);
   const m=roster()[1];check.equal(m.n,'换职责');
   const namesake=ksApplicants()[0].i;
   const alt=newChar('star','zhong','mage',socWorld().P[namesake].n);alt.lv=40;alt.keystone={...CH.keystone};addChar(alt);open();
   check.ok(!CH.meetStone&&view().includes('已集结 1/5'));
   check.ok(!ksApplicants().some(a=>a.i===namesake)&&!ksGroups().some(g=>g.mem.some(m=>m.i===namesake)),'不能招募与玩家同名的队友');
-  press('ksfill');check.equal(q().K.B.filter(m=>m.self).length,1);
+  hire();check.equal(q().K.B.filter(m=>m.self).length,1);
 }
 const src=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1]
   .replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,current:()=>session,sheet,visitors:ksTravelers};')
