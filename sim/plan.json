@@ -1,1 +1,1 @@
-{"title":"候选版自带测试","shards":4,"versions":{"m":{"ref":"22aa0ca88ec6d7edc23e5cfb55bb8a1b9b585642"}},"tasks":[{"name":"test","ver":"m","kind":"test","sec":12}]}
+{"title":"候选版自带测试","shards":4,"versions":{"m":{"ref":"c2a1c646e499eaa46eb806e481acc04a2a0a9ce9"}},"tasks":[{"name":"test","ver":"m","kind":"test","sec":12}]}
