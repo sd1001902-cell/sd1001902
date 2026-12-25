@@ -1,13 +1,15 @@
 /* 天赋橙装的画面：只读内核报来的 khOr 事件（combat/orange.js），跳字、出声，形状交给 render/orange-effects.js。不改内核，不掷内核随机数。
    每种事件：[光的颜色, 粒子颜色, 短标签, 音效, 字号, 几秒内不重复跳字出声]。 */
 const KH_OR_FX={
-  guardcd:['127,209,176','green','铁壁缩短','clang',12,1.5],wave:['255,86,70','red','血刃横扫','swing',17,.2],bulwark:['255,140,92','gold','战心成盾','shield',12,3],
-  bounce:['255,214,120','gold','制裁弹跳','clang',14,.6],grace:['255,207,98','gold','金乌','holy',12,1.5],duet:['255,198,90','gold','神将令','holy',12,1.5],dawn:['255,214,110','gold','曙光不灭','holy',19,.2],
+  guardcd:['127,209,176','green','铁壁缩短','clang',12,1.5],wave:['255,86,70','red','血刃横扫','swing',14,.2],bulwark:['255,140,92','gold','战心成盾','shield',12,3],
+  bounce:['255,214,120','gold','制裁弹跳','clang',14,.6],grace:['255,207,98','gold','金乌','holy',12,1.5],duet:['255,198,90','gold','神将令','holy',12,1.5],dawn:['255,214,110','gold','曙光不灭','holy',14,.2],
   howl:['255,190,92','gold','兽鸣','taunt',12,1.5],gale:['182,236,124','green','游击延长','blink',12,1.5],return:['168,226,204','cyan','折返箭','bow',14,.2],
-  shadow:['200,150,255','violet','三影','smash',15,.2],venom:['168,224,92','green','蛊毒','poison',12,4],night:['177,149,255','violet','疾风延长','blink',12,1.5],knife:['240,167,187','red','飞刃','swing',14,.2],
-  spirit:['143,240,204','green','化作灵体','holy',16,.2],rise:['190,250,220','green','青莲再生','levelup',18,.2],atone:['255,226,150','gold','钟鸣','heal',12,6],lamp:['200,140,255','violet','魂灯','boom',14,.2],calm:['216,247,234','white','静心','holy',13,1],
-  phoenix:['255,140,60','fire','焚天炎爆','boom',21,.2],spike:['150,215,255','ice','巨型冰刺','ice',19,.2],echo:['135,211,245','ice','小鲲','ice',12,3],orb:['200,160,255','violet','雷球','shock',15,.2],haste:['159,180,255','cyan','读条未断','blink',12,1]
+  shadow:['200,150,255','violet','三影','smash',14,.2],venom:['168,224,92','green','蛊毒','poison',12,4],night:['177,149,255','violet','疾风延长','blink',12,1.5],knife:['240,167,187','red','飞刃','swing',14,.2],
+  spirit:['143,240,204','green','化作灵体','holy',14,.2],rise:['190,250,220','green','青莲再生','levelup',14,.2],atone:['255,226,150','gold','钟鸣','heal',12,6],lamp:['200,140,255','violet','魂灯','boom',14,.2],calm:['216,247,234','white','静心','holy',13,1],
+  phoenix:['255,140,60','fire','焚天炎爆','boom',14,.2],spike:['150,215,255','ice','巨型冰刺','ice',14,.2],echo:['135,211,245','ice','小鲲','ice',12,3],orb:['200,160,255','violet','雷球','shock',14,.2],haste:['159,180,255','cyan','读条未断','blink',12,1]
 };
+// 强调色和音量沿用原来较大的招式，字号单独封顶。
+const KH_OR_EMPHASIS=new Set(['wave','dawn','spirit','rise','phoenix','spike']);
 const KH_OR_SAID=Object.create(null);
 function khOrFX(g,e){
   const P=g.player,t=g.byId[e.t]||P,row=KH_OR_FX[e.kind];
@@ -27,8 +29,9 @@ function khOrFX(g,e){
   let z=foe?u.kind==='boss'?utop(u)*.9:utop(u)+15:utop(P)+(e.kind==='spirit'||e.kind==='rise'?40:17);
   if(e.kind==='phoenix')z=Math.max(z,176);
   z=Math.min(z,(LH/2-(FX.banner?136:98))/Z+(y-CAM.y)*KY);
-  ftext(x,y,z,label,'rgb('+rgb.split(',').map(v=>Math.round(+v+(255-v)*(size>15?.76:.56)))+')',size,{vx:0,vz:size>15?14:30,life:size>15?1.15:.85});
-  if(sound)sfx(sound,size>15?.8:.5)
+  const strong=KH_OR_EMPHASIS.has(e.kind);
+  ftext(x,y,z,label,'rgb('+rgb.split(',').map(v=>Math.round(+v+(255-v)*(strong?.76:.56)))+')',size,{title:true,vx:0,vz:strong?14:30,life:strong?1.15:.85});
+  if(sound)sfx(sound,strong?.8:.5)
 }
 
 // 冰面铺在危险提示下面。跟随小像按天赋、阶位缓存，场上只位移和贴图。
@@ -100,9 +103,9 @@ function khOrCity(c,ch,x,y,z,t,dir,mount){
   if(!ch?.khOrT||ch.lv<40)return;
   const core=khOrActive(ch),com=khOrActive(ch,true),tier=ch.khOrT[core];
   if(core&&(tier===3||tier===2&&ch.cls==='mage'))
-    khOrCompanion(c,ch.cls+ITEM[core].khOrange.ti,tier,x-dir*(mount?56:39)*z,y-(mount?72:50)*z,z,t,dir,true);
+    khOrCompanion(c,ch.cls+ITEM[core].khOrange.ti,tier,x-dir*(mount?46:39)*z,y-(mount?84:50)*z,z,t,dir,true);
   if(com&&ch.khOrT[com]===3&&!FX.low)
-    khOrCompanion(c,ch.cls+'C',3,x+dir*(mount?42:27)*z,y-(mount?54:35)*z,z,t,dir,true)
+    khOrCompanion(c,ch.cls+'C',3,x+dir*(mount?50:27)*z,y-(mount?74:35)*z,z,t,dir,true)
 }
 // 战场仅保留核心器灵。法师冰鲲补刺时由弹道接管，三阶朱雀跟随其真实目标。
 function khOrTrail(c,g,x,y,z,t){
@@ -111,9 +114,8 @@ function khOrTrail(c,g,x,y,z,t){
   if(p.cls!=='mage'&&(FX.low||!KH_DETAIL||!khFxEnabled()||!p.flags.khOrange||p.flags.khOrT!==3))return;
   // 高频提示出现在器灵附近，给图形让出完整轮廓。
   if(khOrCanvas.hasMark()||p.cls==='mage'&&(p.cast===s?.big&&p.cast||s?.key==='mage0'&&s.until>g.t))return;
-  let dx=-34*z,dy=-47*z;
-  const dir=Math.cos(p.face)<0?-1:1;
-  dx*=dir;
+  const dir=Math.cos(p.face)<0?-1:1,mount=khRider(g,p);
+  let dx=dir*(mount?-46:-34)*z,dy=(mount?-84:-47)*z;
   if(s?.bird?.until>g.t){
     const v=g.byId[s.bird.tid];
     if(khOrFoe(v)){

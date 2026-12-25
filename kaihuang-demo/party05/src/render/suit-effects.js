@@ -5,10 +5,10 @@ const khSuCanvas=(()=>{
   const span={pillar:1,halo:.34,sun:.54,herd:.53,kill:.34,debt:.57,soul:.58,spark:.36,embers:.48,dragons:.69,drum:.51,ray:.52};
   const signs={gate:'gate',pillar:'pillar',demon:'arm',lamp:'lamp',dawn:'dawn',sunwheel:'wheel',sun:'arrow',herd:'steed',miasma:'mist',kill:'kill',hydra:'snake',debt:'shade',baize:'baize',veil:'veil',banner:'banner',wings:'wing',dragons:'dragon',drum:'drum'};
   const shots=[],friends=new Map();
-  let scene,stage,owner,remaining=0,steps=0,last=-9;
+  let scene,stage,owner,remaining=0,steps=0,last=-9,under=false,budget=0;
   const full=()=>!FX.low&&KH_DETAIL&&khFxEnabled()&&!(typeof navigator!=='undefined'&&navigator.connection?.saveData);
   function clear(){
-    scene=owner=null;shots.length=remaining=steps=0;friends.clear();last=-9
+    scene=owner=null;shots.length=remaining=steps=budget=0;under=false;friends.clear();last=-9
   }
   function sync(g){
     if(scene!==g||stage!==g.stage||owner!==g.player.khSu){
@@ -180,7 +180,7 @@ const khSuCanvas=(()=>{
     }
   }
   function back(c,g,z,al){
-    remaining=0;
+    remaining=budget=0;
     if(!full()||g.state!=='play'||(g.kind!=='dungeon'&&g.kind!=='field')){if(scene)clear();return}
     sync(g);
     const u=g.player,s=u.khSu,t=g.t;
@@ -190,10 +190,11 @@ const khSuCanvas=(()=>{
       const [wx,wy,h]=khFxAnchor(u,al,0),[x,y]=W2S(wx,wy),d=rs(u).dir||(Math.cos(u.face)<0?-1:1);
       follow(c,g,u,x,y-h*z,z*khFxBodyScale(rs(u),heroLook(u)),d,s)
     }
+    under=khOrWarning(g);budget=remaining;
     for(let i=shots.length-1;i>=0;i--){
       const q=shots[i],p=(t-q.start)/span[q.e.kind];
       if(!u.alive||!s||u.swal||p<0||p>=1){shots.splice(i,1);continue}
-      if(g.zones.length||q.e.kind==='pillar'||q.e.kind==='debt')flight(c,g,z,q,p)
+      if(under)flight(c,g,z,q,p)
     }
     if(typeof khSuVeilNow==='function')for(const v of g.party||[])if(v.alive&&!v.swal&&khSuVeilNow(g,v)>0){
       const [x,y]=W2S(v.x,v.y);
@@ -207,8 +208,18 @@ const khSuCanvas=(()=>{
     }
   }
   function front(c,g,z){
-    if(!remaining||g.zones.length)return;
-    for(const q of shots)if(q.e.kind!=='pillar'&&q.e.kind!=='debt')flight(c,g,z,q,(g.t-q.start)/span[q.e.kind])
+    if(!remaining||under)return;
+    for(const q of shots)flight(c,g,z,q,(g.t-q.start)/span[q.e.kind])
   }
-  return {back,front,body,eyes,skill,shot,pulse,clear,full}
+  function covered(g){return scene===g&&under&&budget&&shots.length}
+  function replay(c,g,z){
+    if(!covered(g))return;
+    // 按下层的顺序、同一份上限重绘，不能挤掉后面的队友标记。
+    const keep=remaining;remaining=budget;
+    for(let i=shots.length-1;i>=0&&remaining;i--){
+      const q=shots[i];flight(c,g,z,q,(g.t-q.start)/span[q.e.kind])
+    }
+    remaining=keep
+  }
+  return {back,front,covered,replay,body,eyes,skill,shot,pulse,clear,full}
 })();

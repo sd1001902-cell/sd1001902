@@ -142,6 +142,11 @@ function khWarCutDraw(c,g,al){
   c.restore();
 }
 const T2_BUFF_N = [['mount', '镇岳'], ['t_corona', '日冕'], ['t_army', '破军'], ['t_storm', '九霄'], ['t_locust', '飞蝗'], ['t_frenzy', '契兽狂咬'], ['t_glide', '掠影']];
+// 私人技能提示不占用首领横幅。起手短字结束后，持续中的效果仍可在头顶查看。
+const KH_TALENT_TITLE={
+  army:['破军','#ffc581'],mount:['镇岳','#ffd766'],corona:['日冕','#fff4c8'],
+  phoenix:['朱雀','#ffaf64'],storm:['九霄','#d0b0ff'],laststand:['不退','#e0eaf4']
+};
 function tal2Events(G) {
   const P = G.player, me = P.id;
   for (const e of G.ev) {
@@ -149,6 +154,10 @@ function tal2Events(G) {
     if (e.k === 'sk' && SK[e.id] && SK[e.id].t2) { const u = G.byId[e.u], v = e.u === me ? 1 : .35; if (u) { const s = { w_mount: 'shield', w_army: 'quake', pl_corona: 'holy', pl_ray: 'holy', h_locust: 'bow', r_phantom: 'blink', w_rend: 'swing', w_bloodblade: 'smash', p_soulburn: 'fire', m_phoenix: 'fire', m_abyss: 'ice', m_storm: 'shock' }[e.id]; if (s) sfx(s, v) } continue }
     if (e.k !== 't2') continue;
     const u = G.byId[e.u], mine = e.u === me, at = (x, y) => [x === undefined ? (u ? u.x : 0) : x, y === undefined ? (u ? u.y : 0) : y];
+    if(mine&&KH_TALENT_TITLE[e.e]){
+      const [name,col]=KH_TALENT_TITLE[e.e];
+      ftext(...khFxAnchor(P,1,102),name,col,14,{title:true,vx:0,vz:23,life:1})
+    }
     switch (e.e) {
       case 'warsudden':
         if(mine){
@@ -177,8 +186,8 @@ function tal2Events(G) {
       case 'bounce': { let a = u; for (const id of e.ids) { const b = G.byId[id]; if (a && b) beam(khFxLink(a,a===u,36), khFxLink(b), '232,208,150', .35); if (b) burst(b.x, b.y, uz(b), 6, 'gold', 80, 4, .3, 0); a = b } sfx('clang', mine ? 1 : .3) } break;
       case 'quake': ring(e.x, e.y, 20, 135, .3, '240,120,80', 5); burst(e.x, e.y, 2, 10, 'rgba(130,120,104,.75)', 130, 4.5, .45, 80); sfx('quake', mine ? .8 : .25); FX.shake = Math.max(FX.shake, mine ? 2.5 : 1); break;
       case 'sweep': if (u) FX.rings.push({ x: u.x, y: u.y, r0: e.r * .4, r1: e.r, t: 0, life: .28, col: '255,190,130', w: 9, a: e.a, half: 1.05 }); break;
-      case 'army': ring(e.x, e.y, 10, 150, .4, '240,160,96', 8); burst(e.x, e.y, 3, 22, 'rgba(130,120,104,.8)', 200, 6, .6, 120); burst(e.x, e.y, 10, 10, 'fire', 150, 6, .4, 60); FX.shake = Math.max(FX.shake, mine ? 6 : 2); if (mine) banner('破军——断岳 6 秒不耗怒气', '#f0a060', 1.8); break;
-      case 'mount': if (u) { ring(u.x, u.y, 20, 160, .6, '255,214,102', 6); if (mine) banner('镇岳——身边队友的伤害三成归你扛', '#ffd766', 2.2) } break;
+      case 'army': ring(e.x, e.y, 10, 150, .4, '240,160,96', 8); burst(e.x, e.y, 3, 22, 'rgba(130,120,104,.8)', 200, 6, .6, 120); burst(e.x, e.y, 10, 10, 'fire', 150, 6, .4, 60); FX.shake = Math.max(FX.shake, mine ? 6 : 2); break;
+      case 'mount': if (u) ring(u.x, u.y, 20, 160, .6, '255,214,102', 6); break;
       case 'masstaunt': if (u) ring(u.x, u.y, 20, 220, .5, '216,88,60', 6); sfx('taunt', mine ? 1 : .3); break;
       case 'rlon': if (u) ring(u.x, u.y, 50, 20, .4, '255,240,176', 4); if (mine) toast('还光：圣盾里挨的伤害都记下来了', 'rl'); break;
       case 'rloff': if (u) { ring(u.x, u.y, 20, 300, .6, '255,232,150', 8); burst(u.x, u.y, 30, 24, 'gold', 220, 6, .7, 100); if (e.v > 0) ftext(u.x, u.y, 96, '还光 ' + e.v, '#ffe890', 18, { vx: 0 }) } sfx('holy', mine ? 1 : .3); break;
@@ -188,7 +197,7 @@ function tal2Events(G) {
       case 'overflow': if (u && mine) ftext(u.x, u.y, 96, '满溢', '#fff4c8', 15, { vx: 0 }); break;
       case 'springburst': if (u) ring(u.x, u.y, 20, 470, .7, '150,230,150', 6); if (mine) ftext(u.x, u.y, 96, '春意 ×' + e.n, '#9fe08a', 16, { vx: 0 }); break;
       case 'sealburst': ring(e.x, e.y, 10, 130, .4, '255,214,102', 6); burst(e.x, e.y, 30, 16, 'gold', 160, 5, .45, 40); break;
-      case 'corona': if (u) { ring(u.x, u.y, 60, 20, .5, '255,244,200', 5); burst(u.x, u.y, 60, 18, 'gold', 120, 5, .6, 80) } if (mine) banner('日冕——10 秒圣疗不用读条', '#fff4c8', 1.8); break;
+      case 'corona': if (u) { ring(u.x, u.y, 60, 20, .5, '255,244,200', 5); burst(u.x, u.y, 60, 18, 'gold', 120, 5, .6, 80) } break;
       case 'sunblade': {
         const x=e.x+400*e.dx,y=e.y+400*e.dy;
         beam([e.x,e.y,20],[x,y,18],e.hammer?'255,166,65':'255,238,169',.19);
@@ -227,11 +236,10 @@ function tal2Events(G) {
       case 'soulburn': burst(e.x, e.y, 30, 26, 'violet', 220, 7, .6, 80); ring(e.x, e.y, 10, 160, .4, '208,144,255', 6); FX.shake = Math.max(FX.shake, mine ? 3 : 1); break;
       case 'firering': ring(e.x, e.y, 10, 150, .4, '255,150,70', 7); burst(e.x, e.y, 6, 20, 'fire', 190, 7, .5, 80); sfx('fire', mine ? .9 : .3); break;
       case 'thunder': case 'bolt': case 'discharge': beam([e.x + 30, e.y, 480], [e.x, e.y, 10], '210,180,255', .3); burst(e.x, e.y, 10, e.e === 'discharge' ? 22 : 12, 'violet', 180, 5, .4, 60); if (e.e === 'discharge') ring(e.x, e.y, 10, 120, .35, '200,170,255', 6); sfx('shock', mine ? .5 : .15); break;
-      case 'phoenix': if (mine) banner('朱雀来了', '#ff9a50', 1.6); break;
-      case 'storm': if (u) ring(u.x, u.y, 60, 20, .5, '208,176,255', 5); if (mine) banner('九霄——放一个技能落一道雷', '#d0b0ff', 1.8); break;
+      case 'storm': if (u) ring(u.x, u.y, 60, 20, .5, '208,176,255', 5); break;
       case 'abyss': ring(e.x, e.y, 10, 160, .5, '150,215,245', 6); sfx('ice', mine ? 1 : .3); break;
       case 'icesplit': burst(e.x, e.y, 20, 16, 'ice', 170, 5, .4, 20); ring(e.x, e.y, 10, 130, .3, '170,225,255', 5); break;
-      case 'laststand': if (u) { ring(u.x, u.y, 20, 90, .5, '200,215,230', 8); if (mine) banner('不退！', '#e0eaf4', 1.6) } sfx('shield', 1); break;
+      case 'laststand': if (u) ring(u.x, u.y, 20, 90, .5, '200,215,230', 8); sfx('shield', 1); break;
       case 'autoward': case 'autobell': case 'vanish': if (u) ftext(u.x, u.y, 96, { autoward: '护持', autobell: '守身', vanish: '遁形' }[e.e], '#e0eaf4', 15, { vx: 0 }); if (mine) sfx('shield', .7); break;
       case 'sprout': if (u) { burst(u.x, u.y, 30, 14, 'green', 90, 5, .6, 70); ftext(u.x, u.y, 70, '春芽', '#9fe08a', 14, { vx: 0 }) } break;
       case 'wardbreak': if (u) burst(u.x, u.y, 30, 6, 'gold', 60, 4, .4, 40); break;
@@ -247,11 +255,12 @@ function tal2Ground(c, G, t) {
   for (const u of G.units) { if (!u.t2z || !u.t2z.length) continue;
     for (const z of u.t2z) {
       const [X, Y] = W2S(z.x, z.y), rx = z.r * Z, ry = rx * KY, fade = Math.min(1, z.t / .5, (z.dur - z.t) / .3 + .2);
-      c.save(); c.globalAlpha = Math.max(0, fade);
+      const ally=u!==G.player&&u.team===G.player.team;
+      c.save(); c.globalAlpha = Math.max(0, fade)*(ally?.4:1);
       if (z.k === 'spring') {
         c.beginPath(); c.ellipse(X, Y, rx, ry, 0, 0, TAU); c.fillStyle = 'rgba(80,170,200,.22)'; c.fill(); c.strokeStyle = 'rgba(160,230,245,.8)'; c.lineWidth = 2; c.stroke();
         for (let i = 0; i < 3; i++) { const k = (t * .6 + i / 3) % 1; c.beginPath(); c.ellipse(X, Y, rx * k, ry * k, 0, 0, TAU); c.strokeStyle = 'rgba(200,245,255,' + (1 - k) * .6 + ')'; c.lineWidth = 1.4; c.stroke() }
-        LIGHTS.push({ x: X, y: Y, r: rx, c: 'ice', a: .25 });
+        LIGHTS.push({ x: X, y: Y, r: rx, c: 'ice', a: ally?.1:.25 });
       } else if (z.k === 'grove') {
         c.beginPath(); c.ellipse(X, Y, rx, ry, 0, 0, TAU); c.fillStyle = 'rgba(90,170,90,.16)'; c.fill(); c.setLineDash([8, 6]); c.strokeStyle = 'rgba(150,230,140,.75)'; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
         const s = Z * 1.1, sw = Math.sin(t * 1.6) * 2;      // 一棵灵木：墨线勾边、平涂两层绿、点几粒金
@@ -259,7 +268,7 @@ function tal2Ground(c, G, t) {
         c.beginPath(); c.moveTo(X - 5 * s, Y); c.quadraticCurveTo(X - 3 * s, Y - 26 * s, X - 2 * s + sw * .3, Y - 46 * s); c.lineTo(X + 3 * s + sw * .3, Y - 46 * s); c.quadraticCurveTo(X + 4 * s, Y - 24 * s, X + 6 * s, Y); c.closePath(); c.fillStyle = '#6a4a30'; c.fill(); c.stroke();
         for (const [dx, dy, r, col] of [[-16, -54, 17, '#3f8a4a'], [15, -56, 16, '#3f8a4a'], [0, -70, 20, '#5aa85a'], [-6, -60, 12, '#78c070']]) { c.beginPath(); c.arc(X + (dx + sw) * s, Y + dy * s, r * s, 0, TAU); c.fillStyle = col; c.fill(); c.stroke() }
         c.fillStyle = '#ffd766'; for (const [dx, dy] of [[-10, -66], [8, -74], [14, -52]]) { c.beginPath(); c.arc(X + (dx + sw) * s, Y + dy * s, 1.8 * s, 0, TAU); c.fill() }
-        LIGHTS.push({ x: X, y: Y - 50 * s, r: 70 * s, c: 'green', a: .35 });
+        LIGHTS.push({ x: X, y: Y - 50 * s, r: 70 * s, c: 'green', a: ally?.14:.35 });
         if (!FX.low && Math.random() < .25) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * z.r; part({ x: z.x + Math.cos(a) * d, y: z.y + Math.sin(a) * d, z: 4, vz: 40 + Math.random() * 30, life: .8, r: 3.5, c: 'green' }) }
       } else if (z.k === 'abyss') {
         c.beginPath(); c.ellipse(X, Y, rx, ry, 0, 0, TAU); c.fillStyle = 'rgba(40,80,130,.3)'; c.fill(); c.strokeStyle = 'rgba(170,225,255,.85)'; c.lineWidth = 2.2; c.stroke();
@@ -300,5 +309,11 @@ function tal2Draw(c, G, t) {
       c.globalAlpha = .55; c.fillStyle = '#7a6a48'; c.strokeStyle = '#17110d'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - 26 * Z, Y + 2); c.lineTo(X - 12 * Z, Y - 22 * Z); c.lineTo(X - 4 * Z, Y - 12 * Z); c.lineTo(X + 8 * Z, Y - 30 * Z); c.lineTo(X + 26 * Z, Y + 2); c.closePath(); c.fill(); c.stroke(); c.restore() }      // 脚下一座山影
   }
   for (const p of G.party) if (p.alive && hasBuff(p, 't_sprout')) { const [X, Y] = W2S(p.x, p.y); c.fillStyle = '#7fe08a'; c.strokeStyle = '#17110d'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(X - 9 * Z, Y - 2, 5 * Z, 2.4 * Z, -.5, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.ellipse(X - 3 * Z, Y - 4, 5 * Z, 2.4 * Z, .5, 0, TAU); c.fill(); c.stroke() }      // 春芽：脚下两片芽
-  if (P.alive && P.t2) { for (const [id, s] of T2_BUFF_N) if (hasBuff(P, id)) { const [X, Y] = W2S(P.x, P.y); txt(c, s, X, Y - (uz(P) + 100) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break } }
+  if (P.alive && P.t2) { for (const [id, s] of T2_BUFF_N) if (hasBuff(P, id)) {
+    if (!FX.texts.some(f=>f.title&&f.s===s)) {
+      const [X, Y] = W2S(P.x, P.y);
+      txt(c, s, X, Y - (uz(P) + 100) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3);
+    }
+    break
+  } }
 }

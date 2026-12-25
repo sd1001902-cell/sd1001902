@@ -62,6 +62,33 @@ function khBrush4(c,x,y,L,o){
   return true
 }
 
+// 十人队里每位队友只在当前场景的渲染记录里留一张小图。身体错帧重绘，
+// 起手、出手、转身、换装、受击立即更新；位置和身体以外的效果仍逐帧绘制。
+function khRaidBrush(c,x,y,L,pose,record,id){
+  const {s,t,act,mv,dir,hit,effects}=pose;
+  if(!KH_BRUSH4||!(s>0&&s<=2.35)||typeof document==='undefined')return false;
+  const low=FX.low,scale=low?1.5:2,w=168,h=144,ox=84,oy=114;
+  let tile=record.mateTile;
+  if(!tile||tile.scale!==scale){
+    const im=mkCv(w*scale,h*scale),g=im.getContext('2d');
+    if(!g)return false;
+    tile=record.mateTile={im,g,scale}
+  }
+  const moving=mv>.13,active=!!(act||hit),phase=act?.p||0;
+  const fps=active?(low?12:16):moving?(low?10:14):(low?5:7);
+  const slot=Math.floor(t*fps+(id*.618033989)%1);
+  if(tile.look!==L||tile.slot!==slot||t<tile.time||dir!==tile.dir||moving!==tile.moving||
+     effects!==tile.effects||!!hit!==tile.hit||tile.kind!==act?.k||tile.skill!==act?.skill||
+     tile.charging!==act?.charging||phase<tile.phase||phase>=.5&&tile.phase<.5){
+    const g=tile.g;
+    g.clearRect(0,0,tile.im.width,tile.im.height);
+    g.save();
+    try{FIG.draw(g,ox*scale,oy*scale,L,{...pose,s:scale})}finally{g.restore()}
+    Object.assign(tile,{look:L,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
+  }
+  c.drawImage(tile.im,x-ox*s,y-oy*s,w*s,h*s);
+  return true
+}
 function drawHuman(c, x, y, L, o) {
   const at = o.at === undefined ? 9 : o.at, a = o.act || '', kind = L.O.act || 'slash', cp = Math.max(0, Math.min(1, o.cp || 0)); let act = null, hit = o.hit || 0;
   if(o.cue&&a!=='die')act=o.cue;
@@ -73,6 +100,7 @@ function drawHuman(c, x, y, L, o) {
     else act = { k: 'slash', p: .18 + at / .45 * .82 };
   }
   const pose = { riding:o.riding, passive:o.passive, t: o.t || 0, s: (o.s || 1) * FIG_K, dir: o.dir || (Math.cos(o.a === undefined ? 0 : o.a) >= 0 ? 1 : -1), mv: o.mv || 0, ph: o.walk || 0, act, hit, noShadow:o.noShadow, battle:true, effects:FX.impact!==false };
+  if(o.raidPose&&khRaidBrush(c,x,y,L,pose,o.raidPose,o.raidId))return;
   if(!khBrush4(c,x,y,L,pose)) FIG.draw(c,x,y,L,pose);
 }
 /* —— 首领：碎星巨像（重画：跟人物一个画法——墨线勾边、平涂、两三层明暗）——

@@ -64,10 +64,54 @@ function khBossPick(u,dx,dy) {
   const r=Math.hypot(dx/Math.max(31,w*.52+6),(dy+h*.5)/(h*.5+8));
   return r<=1 ? 17+14*r : 31+(r-1)*Math.min(w,h)*.5;
 }
+// 只对被首领挡住的大招补一遍。用同一块可复用小画布合成，整张只乘一次 .94，
+// 避免叠了几片翅膀后变成不透明。头顶可画到身外，但背后有预警就收回。
+let khBossPatch;
+function khBossHeadBlocked(g,x,y,w,h,extra){
+  const z=VIEW.z,wx=CAM.x+(x-LW/2-CAM.sx)/z,wy=CAM.y+(y-h-extra/2-LH/2-CAM.sy)/(z*KY);
+  const pad=Math.hypot(w*.53,extra/(2*KY))/z;
+  return g.zones.some(q=>inZone(q,wx,wy,pad))||NT_TERROR.danger(g.night,wx,wy,0,pad,true)||
+    g.night?.marks?.some(m=>m.active&&len2(wx-m.x,wy-m.y)<m.r+pad)
+}
+function khBossReplay(c,g,x,y,w,h){
+  if(!khOrCanvas.covered(g)&&!khSuCanvas.covered(g))return;
+  const z=VIEW.z,extra=Math.min(76*z,h*.46),above=khBossHeadBlocked(g,x,y,w,h,extra)?0:extra;
+  const scale=Math.min(2,PXS),left=x-w*.53,top=y-h-above,width=w*1.06,height=h+above;
+  const W=Math.ceil(width*scale),H=Math.ceil(height*scale);
+  if(!(W>0&&H>0))return;
+  if(!khBossPatch||khBossPatch.width<W||khBossPatch.height<H)
+    khBossPatch=mkCv(Math.max(khBossPatch?.width||0,Math.ceil(W/64)*64),Math.max(khBossPatch?.height||0,Math.ceil(H/64)*64));
+  const ctx=khBossPatch.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.scale(scale,scale);ctx.translate(-left,-top);
+  khSuCanvas.replay(ctx,g,z);
+  khOrCanvas.replay(ctx,g,z);
+  ctx.restore();
+  c.save();c.beginPath();
+  c.ellipse(x,y-h*.5,w*.53,h*.5,0,0,TAU);
+  if(above)c.rect(left,top,width,above+h*.5);
+  c.clip();c.globalAlpha*=.94;
+  c.drawImage(khBossPatch,0,0,width*scale,height*scale,left,top,width,height);
+  c.restore()
+}
 // 大体型遮住地面时，沿原来的预警线补描轮廓，保留原来的分摊颜色。
 function khBossVeil(c,G,x,y,w,h) {
+  khBossReplay(c,G,x,y,w,h);
   c.save();
   c.beginPath(); c.ellipse(x,y-h*.46,w*.53,h*.56,0,0,TAU); c.clip();
+  const n=G.night;
+  if(n){
+    NT_TERROR.ground(c,G,n,G.boss,G.t,true);
+    const edge=(v,col)=>{
+      const [X,Y]=W2S(v.x,v.y),r=v.r*VIEW.z;
+      c.beginPath();c.ellipse(X,Y,r,r*KY,0,0,TAU);
+      c.strokeStyle='rgba(26,9,5,.7)';c.lineWidth=4;c.stroke();
+      c.strokeStyle=col;c.lineWidth=2;c.stroke()
+    };
+    for(const v of n.zones||[])edge(v,'#ff8864');
+    for(const v of n.manor?.pools||[])edge(v,'#ff5c7b');
+    if(n.cast?.sealed&&n.cast.seal)edge(n.cast.seal,'#ffe185')
+  }
   for(const z of G.zones) {
     const soak=z.kind==='soak';
     zonePath(c,z,1);
@@ -92,6 +136,7 @@ function khBossSide(fx,px,f) {
 function rs(u) { let r = RS.get(u.id); if (!r) { r = { a: u.face, mv: 0, dead: 0 }; RS.set(u.id, r) } return r }
 const W2S = (wx, wy) => [(wx - CAM.x) * VIEW.z + LW / 2 + CAM.sx, (wy - CAM.y) * VIEW.z * KY + LH / 2 + CAM.sy];
 /* @include render/suit-effects.js */
+/* @include render/skill-trails.js */
 /* @include render/orange-effects.js */
 function fxReset() { khOrCanvas.clear(); khSuCanvas.clear(); VIEW.z=.9; FX.parts.length = FX.texts.length = FX.decals.length = FX.rings.length = FX.beams.length = FX.feed.length = 0; FX.shake = FX.flash = 0; FX.banner = FX.toast = null; FX.hint = {}; RS.clear(); LIGHTS.length = 0; CAM.sx = CAM.sy = 0; FX.jolt = -1; FX.nextJolt = FX.wave = 0; ANQ.zk.clear(); ANQ.fx.length = ANQ.tall.length = 0 }
 function part(o) { if (FX.parts.length >= (FX.low ? 160 : 420)) return; const p = Object.assign({ z: 0, vx: 0, vy: 0, vz: 0, g: 0, life: .5, r: 3, c: 'white', drag: 0 }, o); p.max = p.life; p.add = !!GLOW[p.c]; FX.parts.push(p) }
@@ -177,16 +222,19 @@ function utop(u) {
 }
 const khFxEnabled = () => typeof khImpactOn !== 'function' || khImpactOn();
 const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1] };
-function khNumber(u, kind, n, allyHeal, tint) {
+function khNumber(u, kind, n, allyHeal, tint, power, showAt=0) {
   // 短时间同类数字合并，暴击和普通伤害分开，保留第一次的起点和寿命。
   const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
-  const lit=tint && !allyHeal && khFxEnabled(), prefix=lit?'✦'+base:base,col=lit?tint:color,size=lit?sz+2:sz;
+  const lit=tint && !allyHeal && khFxEnabled(),prefix=lit?'✦'+base:base,col=lit?tint:color;
+  // 单次出手按自身强度折算分量。普攻和小跳维持原字号，每翻倍大约增四号。
+  const weight=power>0?Math.max(0,Math.log2(n/(235*power))):0;
+  const size=Math.min(36,sz+(lit?2:0)+Math.round(4.5*weight));
   const until = allyHeal ? .38 : kind === 'heal' ? .20 : .14;
   for (let i = a.length-1; i >= 0; i--) {
     const f = a[i];
-    if (f.uid !== u.id || f.type !== kind || !!f.boost!==!!lit) continue;
+    if (f.uid !== u.id || f.type !== kind || !!f.boost!==!!lit || f.showAt!==showAt) continue;
     if (f.t < until) {
-      f.amount += n; f.s = prefix + Math.round(f.amount); return;
+      f.amount += n; f.s = prefix + Math.round(f.amount); f.size=Math.max(f.size,size);return;
     }
     // 团疗一名队友只占一行，避免十人连跳挤走主角的数字。
     if (allyHeal) a.splice(i,1);
@@ -208,9 +256,10 @@ function khNumber(u, kind, n, allyHeal, tint) {
       if (Math.abs((f.y*KY-f.z-f.vz*f.t)*Z + f.dy - y0-dy) < (size+f.size)*.55+3) { busy = true; break }
     }
     if (!busy) break;
-    if (top+dy < 87) dx += side*(size*label.length*.67+9); else dy -= 22;
+    const step=Math.max(22,size+3);
+    if (top+dy < 62+step) dx += side*(size*label.length*.67+9); else dy -= step;
   }
-  ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, boost:!!lit, amount:n, dx, dy, vx:side*12, life:.86});
+  ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, boost:!!lit, amount:n, showAt, dx, dy, vx:side*12, life:.86});
 }
 // 近战只改本地姿势采样，按键、位移和命中判定仍按原时间。落刃停约 50ms，再收势。
 const KH_SWING = new Set(['w_slash','w_rend','w_execute','w_tear','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
@@ -251,6 +300,7 @@ function khCamera(dt) {
 }
 function drainEvents(G) {
   const P = G.player, me = P.id, role = CLS[P.cls].role;
+  const beats=khContactTimes(G);
   FX.impact = khFxEnabled();
   tal2Events(G);      /* 天赋第二层以后的事件（42_tal2fx.js） */
   if (G.kind === 'dungeon') crewEvents(G);      /* 子：队友犯了错头顶冒一句（67_party.js） */
@@ -264,7 +314,7 @@ function drainEvents(G) {
       const t = G.byId[e.t]; if (!t) break;
       const mine = e.s === me, total = e.v + (e.abs || 0);
       if (mine && total > 0) {
-        khNumber(t, e.crit ? 'crit' : 'hit', total,false,e.khTint);
+        khNumber(t,e.crit?'crit':'hit',total,false,e.khTint,P.pow,beats?.get(e));
         if (FX.impact && e.v > 0) khContact(G,t,e);
       }
       if (t === P) {
@@ -288,6 +338,7 @@ function drainEvents(G) {
     case 'sk': {
       const u = G.byId[e.u], t = G.byId[e.t], mine = e.u === me, v = mine ? 1 : .32; if (!u) break;
       khArmCue(G,u,e.id,t);
+      if(mine)khBladeTrail(G,e.id,t);
       if(mine&&u.khSu&&e.id==='pl_light')khSuCanvas.skill(G,u,t,e.id);
       // 天赋已在实际落点发出专属效果。别在施法者脚下再画原技能的范围。
       const f=u.flags||{};
@@ -324,6 +375,7 @@ function drainEvents(G) {
         case 'r_evade': sfx('blink', v * .7); ring(u.x, u.y, 30, 12, .3, '192,208,224', 3); break;
       }
     } break;
+    case 'pierce': khPierceTrail(G,e); break;
     case 'chain': {
       // 九婴的九首连啼也叫 chain，只有玩家技能事件携带实际跳跃顺序。
       if(!Array.isArray(e.ids)){mech2Events(G,e);break}
@@ -394,7 +446,7 @@ function drainEvents(G) {
       const sk=SK[e.id];
       if(e.u!==me || !sk?.burst)break;
       const [x,y,h]=khFxAnchor(P,1,66);
-      ftext(x,y,h,sk.n,sk.col,17,{vx:0,vz:26,life:.88});
+      ftext(x,y,h,sk.n,sk.col,14,{title:true,vx:0,vz:26,life:.88});
       if(FX.impact){
         const rgb=[1,3,5].map(i=>parseInt(sk.col.slice(i,i+2),16)).join(',');
         ring(x,y,12,50,.42,rgb,3);
@@ -551,6 +603,9 @@ function drawUnit(c, G, u, al, t, dt) {
   }else{
     r.rise=0;
     if(u.khSu)o.s*=khSuCanvas.body(G,u);
+    if(G.kind==='dungeon'&&G.party.length>5&&u!==G.player&&u.team===0&&u.kind==='bot'){
+      o.raidPose=r;o.raidId=u.id
+    }
     drawHuman(c,X,Y,L,o)
   }
   c.globalAlpha = 1;
@@ -620,9 +675,10 @@ function render(G, al) {
   // 己方铺在地上的：圣骑士的灼地、猎人的箭雨和冰夹
   for (const f of G.fz) {
     const [X, Y] = W2S(f.x, f.y), rx = f.r * Z, pu = .5 + .5 * Math.sin(t * 7);
+    const ally=f.by!==P.id&&G.byId[f.by]?.team===P.team;
     if(f.k==='cloud'){
       // 毒云和箭雨共用范围判定，毒云显示青绿色雾气，不再飘落箭矢。
-      c.save();c.beginPath();c.ellipse(X,Y,rx,rx*KY,0,0,TAU);
+      c.save();if(ally)c.globalAlpha*=.4;c.beginPath();c.ellipse(X,Y,rx,rx*KY,0,0,TAU);
       c.fillStyle='rgba(127,188,87,.13)';c.fill();c.strokeStyle='rgba(168,211,113,.75)';c.lineWidth=1.5;c.stroke();
       if(!FX.low)for(let j=0;j<5;j++){
         const a=t*.65+j*2.4+f.id,d=rx*(.25+j*.09);
@@ -631,8 +687,23 @@ function render(G, al) {
       }
       c.restore();continue
     }
-    c.beginPath(); c.ellipse(X, Y, rx, rx * KY, 0, 0, TAU); if (f.k === 'holy') { c.fillStyle = 'rgba(255,200,90,' + (.13 + pu * .05) + ')'; c.fill(); c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; c.stroke(); LIGHTS.push({ x: X, y: Y, r: rx * 1.1, c: 'gold', a: .25 }); if (!FX.low && Math.random() < dt * 30) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * f.r; part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 2, vz: 50 + Math.random() * 40, life: .6, r: 4, c: 'gold' }) } } else { c.fillStyle = 'rgba(200,190,150,.1)'; c.fill(); c.strokeStyle = 'rgba(216,200,144,.6)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(220,210,180,.8)'; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const sd = i * 12.9898 + Math.floor(t * 9) * 78.233, a = (Math.sin(sd) * 43758.5453 % 1) * TAU, d = Math.abs(Math.sin(sd * 1.7) * 9731.1 % 1) * f.r, ph = (t * 3 + i * .37) % 1, x2 = X + Math.cos(a) * d * Z, y2 = Y + Math.sin(a) * d * Z * KY - (1 - ph) * 90; c.beginPath(); c.moveTo(x2 + 4, y2 - 16); c.lineTo(x2, y2); c.stroke() } } }
-  for (const tr of G.traps) { const [X, Y] = W2S(tr.x, tr.y); c.strokeStyle = 'rgba(160,225,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, Y, 15 * Z, 15 * Z * KY, 0, 0, TAU); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .3; c.moveTo(X + Math.cos(a) * 9 * Z, Y + Math.sin(a) * 9 * Z * KY); c.lineTo(X + Math.cos(a) * 15 * Z, Y + Math.sin(a) * 15 * Z * KY - 4) } c.stroke(); LIGHTS.push({ x: X, y: Y, r: 22 * Z, c: 'ice', a: .5 }) }
+    c.beginPath(); c.ellipse(X, Y, rx, rx * KY, 0, 0, TAU);
+    if (f.k === 'holy') {
+      c.fillStyle=ally?'rgba(255,200,90,.05)':'rgba(255,200,90,' + (.13 + pu * .05) + ')';c.fill();
+      c.strokeStyle=ally?'rgba(255,220,130,.22)':'rgba(255,220,130,.7)';c.lineWidth=2;c.stroke();
+      LIGHTS.push({ x: X, y: Y, r: rx * 1.1, c: 'gold', a: ally?.1:.25 });
+      if (!FX.low && Math.random() < dt * (ally?12:30)) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * f.r; part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 2, vz: 50 + Math.random() * 40, life: .6, r: 4, c: 'gold' }) }
+    } else {
+      c.save(); if(ally)c.globalAlpha*=.4;
+      c.fillStyle = 'rgba(200,190,150,.1)'; c.fill(); c.strokeStyle = 'rgba(216,200,144,.6)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(220,210,180,.8)'; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const sd = i * 12.9898 + Math.floor(t * 9) * 78.233, a = (Math.sin(sd) * 43758.5453 % 1) * TAU, d = Math.abs(Math.sin(sd * 1.7) * 9731.1 % 1) * f.r, ph = (t * 3 + i * .37) % 1, x2 = X + Math.cos(a) * d * Z, y2 = Y + Math.sin(a) * d * Z * KY - (1 - ph) * 90; c.beginPath(); c.moveTo(x2 + 4, y2 - 16); c.lineTo(x2, y2); c.stroke() }
+      c.restore()
+    }
+  }
+  for (const tr of G.traps) {
+    const ally=tr.by!==P.id&&G.byId[tr.by]?.team===P.team;
+    c.save();if(ally)c.globalAlpha*=.4;
+    const [X, Y] = W2S(tr.x, tr.y); c.strokeStyle = 'rgba(160,225,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, Y, 15 * Z, 15 * Z * KY, 0, 0, TAU); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .3; c.moveTo(X + Math.cos(a) * 9 * Z, Y + Math.sin(a) * 9 * Z * KY); c.lineTo(X + Math.cos(a) * 15 * Z, Y + Math.sin(a) * 15 * Z * KY - 4) } c.stroke(); LIGHTS.push({ x: X, y: Y, r: 22 * Z, c: 'ice', a: ally?.2:.5 });c.restore()
+  }
   // 洪流不铺红色地面，不遮盖首领机制的警示圈。
   const sea=P.khSoul?.surge;
   if(sea&&sea.until>G.t) {
@@ -648,13 +719,22 @@ function render(G, al) {
   if(P.flags?.khOrT>=2)khOrTerrain(c,G,Z);
   khSuCanvas.back(c,G,Z,al);
   khOrCanvas.back(c,G,Z,al);
+  const trailUnder=khOrWarning(G);
+  if(trailUnder){
+    khSkillTrails(c,G,Z,al,true);
+    for(const p of G.proj)if(khIsTrailBolt(p)&&vis(p.x,p.y,150)){
+      const [wx,wy,h,ang]=khFxShot(G,p,al),[x,y]=W2S(wx,wy);
+      khTrailBolt(c,p,x,y-h*Z,ang,Z,true)
+    }
+  }
   tal2Ground(c, G, t);      /* 天赋第二层以后铺在地上的：圣泉、灵木、北冥、火遁的火（42_tal2fx.js） */
   if (G.kind === 'dungeon') drawMech(c, G, t);
   if (G.kind === 'arena') drawArena(c, G, t);      // 竞技场：对手铺在地上的东西描红（65_arena.js）
   if (G.kind === 'bg') drawBg(c, G, t);      /* 战场：据点的圈、对面铺在地上的东西（66_bg.js） */
   if (G.ks) ksDraw(c, G, t);      /* 山海秘境：毒滩、火圈、狂怒红光 */
   // 地上的危险区：全场最显眼的红
-  let inDanger = false;
+  let inDanger = P.alive && NT_TERROR.danger(G.night,pxw,pyw,P.id);
+  const darkEdge=G.boss?.mob==='nt_rider'||G.boss?.mob==='t_yong';
   for (const z of G.zones) {
     const p = 1 - z.t / z.dur, pulse = .5 + .5 * Math.sin(t * 14), hot = p > .72 ? 1 : 0;
     if (z.kind === 'soak') {      // 分摊：金圈，要人站进来
@@ -666,7 +746,9 @@ function render(G, al) {
     if (P.alive && inZone(z, pxw, pyw, 0)) inDanger = true;
     zonePath(c, z, 1); c.fillStyle = 'rgba(215,36,20,' + (.2 + .07 * pulse + hot * .1) + ')'; c.fill();
     zonePath(c, z, Math.max(.05, p)); c.fillStyle = 'rgba(255,84,40,' + (.3 + hot * .14) + ')'; c.fill();
-    zonePath(c, z, 1); c.strokeStyle = 'rgba(255,' + (120 + hot * 90) + ',70,.96)'; c.lineWidth = 2.4 + hot * pulse * 1.4; c.stroke();
+    zonePath(c, z, 1);
+    if(darkEdge){c.strokeStyle='rgba(33,11,9,.76)';c.lineWidth=5+hot*pulse*1.4;c.stroke()}
+    c.strokeStyle = 'rgba(255,' + (120 + hot * 90) + ',70,.96)'; c.lineWidth = 2.4 + hot * pulse * 1.4; c.stroke();
     if (z.star && z.t < .5) { const [X, Y] = W2S(z.x, z.y), h = z.t / .5 * 330 * Z; c.strokeStyle = 'rgba(170,225,255,.9)'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(X + h * .25, Y - h - 60 * Z); c.lineTo(X, Y - h); c.stroke(); LIGHTS.push({ x: X, y: Y - h, r: 46 * Z, c: 'cyan', a: 1 }); LIGHTS.push({ x: X, y: Y - h, r: 18 * Z, c: 'white', a: 1 }) }
   }
   for (let i = FX.rings.length - 1; i >= 0; i--) { const r = FX.rings[i]; r.t += dt; if (r.t >= r.life) { FX.rings.splice(i, 1); continue } const k = r.t / r.life, rr = lerp(r.r0, r.r1, 1 - (1 - k) * (1 - k)) * Z, [X, Y] = W2S(r.x, r.y); c.strokeStyle = 'rgba(' + r.col + ',' + (1 - k) * .85 + ')'; c.lineWidth = r.w * (1 - k * .6); c.beginPath(); if (r.half) c.ellipse(X, Y, rr, rr * KY, 0, r.a - r.half, r.a + r.half); else c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke() }
@@ -705,7 +787,7 @@ function render(G, al) {
         const h=khBossHeight(o), w=khBossWidth(o,1);
         if(focus && o===focus.b)mask={x,y,h,w};
         if(P.alive && !P.swal && pyw<=y && (y-pyw)*KY<h+8 && Math.abs(pxw-x)<w*.55+16)behindBoss=true;
-        if(G.zones.length) {
+        if(khOrWarning(G)) {
           const [bx,by]=W2S(x,y);
           khBossVeil(c,G,bx,by,w*Z,h*Z);
         }
@@ -719,7 +801,9 @@ function render(G, al) {
     else {
       const p = o;
       if (p.k === 'meteor') { const [X, Y] = W2S(p.x, p.y), h = p.t / .5 * 300 * Z; c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X + h * .2, Y - h, 9 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X + h * .2, y: Y - h, r: 60 * Z, c: 'fire', a: 1 }); if (!FX.low) part({ x: p.x + h * .2 / Z, y: p.y, z: h / Z, vz: 60, life: .35, r: 10, c: 'fire' }); continue }
+      if(trailUnder&&khIsTrailBolt(p))continue;
       const [wx,wy,height,ang]=khFxShot(G,p,al),[X,Y0]=W2S(wx,wy),Y=Y0-height*Z;
+      if(khIsTrailBolt(p)){khTrailBolt(c,p,X,Y,ang,Z,false);continue}
       if(p.k==='arrow'&&P.khSu)khSuCanvas.shot(c,G,p,X,Y,ang,Z);
       if(p.k==='fire'&&khOrCanvas.shot(c,G,p,X,Y,ang,Z))continue;
       if (p.k === 'fire') { c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X, Y, 4.2 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 30 * Z, c: 'fire', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: height, vx: (Math.random() - .5) * 20, vz: (Math.random() - .5) * 20, life: .28, r: 6.5, c: 'fire' }) }
@@ -732,6 +816,7 @@ function render(G, al) {
   // 自己站到大个子身后被挡住了：再描一遍自己，不然找不到人
   khSuCanvas.front(c,G,Z);
   khOrCanvas.front(c,G,Z);
+  if(!trailUnder)khSkillTrails(c,G,Z,al,false);
   if(P.cls==='warrior')khWarCutDraw(c,G,al);
   if (G.kind === 'dungeon') drawMechTop(c, G, t);
   if (G.kind === 'arena') drawArenaTop(c, G, t, al);      // 竞技场：对手的护盾和状态、倒计时
@@ -765,6 +850,7 @@ function render(G, al) {
   for (const p of FX.parts) { if (p.add) continue; const [X, Y] = W2S(p.x, p.y), k = p.life / p.max; c.globalAlpha = Math.min(1, k * 1.5); c.fillStyle = p.c; c.beginPath(); c.arc(X, Y - p.z * Z, p.r * Z, 0, TAU); c.fill() }
   c.globalAlpha = 1;
   // 头顶：怪的血条和读条、队友的名字、营地的人、自己的箭头
+  const mateNames=[],occupied=[];
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   for (const [, k, u] of list) {
     if (k === 3) { const [X, Y] = W2S(u.x, u.y), yy = Y - (FIG.height(u.L.B) + FIG.top(u.L) * .3 - 1) * Z * FIG_K; /* 名字和任务记号放在头顶：0.4 换新画法后这里一直按旧的身高算，算出来是空的，名字和 ！？ 都没画出来 */ c.font = '600 10.5px ' + FONT; c.lineWidth = 2.8; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(u.n, X, yy); c.fillStyle = '#e8d8ac'; c.fillText(u.n, X, yy); if (u.mark) { const by = yy - 16 + Math.sin(t * 4) * 2; c.font = '900 27px ' + FONTS; c.lineWidth = 4.5; c.strokeText(u.mark, X, by); c.fillStyle = u.mark === '…' ? '#9a9488' : '#ffd766'; c.fillText(u.mark, X, by); if (u.mark !== '…') LIGHTS.push({ x: X, y: by - 7, r: 22, c: 'gold', a: .5 }) } continue }
@@ -780,11 +866,26 @@ function render(G, al) {
       // 隐去被首领挡住的普通队友姓名，点名、减益等机制标记仍单独绘制。
       const dy=mask?(mask.y-u.y)*KY+76:0;
       const hidden=mask && u.y<mask.y && dy>0 && dy<mask.h && Math.abs(mask.x-u.x)<mask.w*.44;
-      if(!hidden){ c.font = '10px ' + FONT; c.lineWidth = 2.6; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(u.name, X, Y - 76 * Z); c.fillStyle = 'rgba(226,218,200,.82)'; c.fillText(u.name, X, Y - 76 * Z) } if (hasBuff(u, 'dot')) { c.fillStyle = '#b58cf0'; c.fillText('中毒', X, Y - 88 * Z) } }
+      if(!hidden)mateNames.push({id:u.id,name:u.name,x:X,y:Y-76*Z});
+      if(hasBuff(u,'dot')){
+        c.font='10px '+FONT;c.fillStyle='#b58cf0';c.fillText('中毒',X,Y-88*Z);
+        occupied.push({x:X,y:Y-88*Z,half:12})
+      }
+    }
+  }
+  // 按固定人物顺序避让，穿过彼此时不因前后排序变化而反复交换姓名。
+  c.font='10px '+FONT;c.lineWidth=2.6;c.strokeStyle='rgba(0,0,0,.75)';c.fillStyle='rgba(226,218,200,.82)';
+  for(const label of mateNames.sort((a,b)=>a.id-b.id)){
+    const {name,x,y}=label,half=c.measureText(name).width/2+2;
+    if(occupied.some(q=>Math.abs(q.y-y)<14&&Math.abs(q.x-x)<q.half+half))continue;
+    occupied.push({x,y,half});c.strokeText(name,x,y);c.fillText(name,x,y)
   }
   for (let i = FX.texts.length - 1; i >= 0; i--) {
-    const f = FX.texts[i]; f.t += dt; if (f.t >= f.life) { FX.texts.splice(i, 1); continue } const k = f.t / f.life, [X, Y] = W2S(f.x + f.vx * f.t, f.y), pop = k < .12 ? .6 + k / .12 * .55 : 1.15 - Math.min(.15, (k - .12) * .6);
-    c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.font = '700 ' + Math.round(f.size * pop) + 'px ' + FONTN; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.85)'; const yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0), xx = X + (f.dx || 0); c.strokeText(f.s, xx, yy); c.fillStyle = f.col; c.fillText(f.s, xx, yy);
+    const f=FX.texts[i];
+    if(f.showAt>G.t&&G.state==='play')continue;
+    f.t += dt; if (f.t >= f.life) { FX.texts.splice(i, 1); continue } const k = f.t / f.life, [X, Y] = W2S(f.x + f.vx * f.t, f.y), pop = k < .12 ? .6 + k / .12 * .55 : 1.15 - Math.min(.15, (k - .12) * .6);
+    const px=Math.min(f.title?14:36,Math.round(f.size*pop));
+    c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.font = '700 ' + px + 'px ' + FONTN; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.85)'; const yy = Y - (f.z + f.vz * f.t) * Z + (f.dy || 0), xx = X + (f.dx || 0); c.strokeText(f.s, xx, yy); c.fillStyle = f.col; c.fillText(f.s, xx, yy);
   }
   c.globalAlpha = 1;
   if (G.kind === 'dungeon') drawSays(c, G, al);      /* 子：队友头顶的话（67_party.js） */

@@ -15,12 +15,13 @@ function ntThroneGround(c,g,n,b,t){
       const [a,d]=W2S(q.x,q.y);
       const frac=clamp((g.t-j.t0)/(j.until-j.t0),0,1);
       c.save();c.translate(a,d);c.scale(z,z*KY);
-      c.fillStyle='#8d4fa846';c.strokeStyle='#44263e';c.lineWidth=5;
+      const gold=j.sealed;
+      c.fillStyle=gold?'#e4a52b66':'#8d4fa846';c.strokeStyle=gold?'#ffe185':'#b58bd6';c.lineWidth=5;
       c.beginPath();c.arc(0,0,66,0,TAU);c.fill();c.stroke();
       c.beginPath();c.arc(0,0,66,-PI/2,TAU*frac-PI/2);
-      c.strokeStyle=frac>.72?'#ff7859':'#ffce82';c.stroke();
+      c.strokeStyle=gold?'#fff8d1':'#e6ccff';c.lineWidth=3;c.stroke();
       c.rotate(t*.7);
-      for(let i=0;i<8;i++){c.rotate(PI/4);ntThroneGem(c,0,-55,8,'#d28cff')}
+      for(let i=0;i<8;i++){c.rotate(PI/4);ntThroneGem(c,0,-55,8,gold?'#ffc64e':'#d28cff')}
       c.restore();
     }
   }

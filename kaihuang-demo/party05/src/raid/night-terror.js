@@ -537,8 +537,8 @@ const NT_TERROR=(()=>{
   }
   /* ---------------- 画面 ---------------- */
   const COL={
-    lane:['rgba(196,40,52,.24)','rgba(255,92,70,.62)','#ffb28a'],
-    next:['rgba(120,70,160,.14)','rgba(180,130,230,.34)','#cfa9f2'],
+    lane:['rgba(222,40,30,.44)','rgba(255,92,70,.62)','#ffb28a'],
+    next:['rgba(120,70,160,.12)','rgba(180,130,230,.34)','rgba(207,169,242,.5)'],
     soak:['rgba(240,190,70,.20)','rgba(255,216,108,.55)','#ffe08a']
   };
   function path(c,s){
@@ -591,7 +591,12 @@ const NT_TERROR=(()=>{
         [[px*R,py*R],[px*R+cx*d,py*R+sy*d],[-px*R+cx*d,-py*R+sy*d],[-px*R,-py*R]].forEach(([dx,dy],i)=>{const [x,y]=W2S(s.x+dx,s.y+dy);i?c.lineTo(x,y):c.moveTo(x,y)});
         c.closePath();c.fillStyle=col[1];c.globalAlpha=.55;c.fill();c.globalAlpha=1;
       }
-    }else{c.lineWidth=2;c.strokeStyle=col[2];c.stroke()}
+    }else{
+      if(g.night?.type==='nt_rider'&&col===COL.lane){
+        c.strokeStyle='rgba(26,9,5,.62)';c.lineWidth=4;c.stroke()
+      }
+      c.lineWidth=2;c.strokeStyle=col[2];c.stroke()
+    }
     c.restore();
     if(q>0&&s.k!=='half'){
       // 进度：圈和环从中间往外长，长条从起点往终点长。
@@ -608,14 +613,32 @@ const NT_TERROR=(()=>{
       c.restore();
     }
   }
-  function ground(c,g,n,b,t){
+  // 只读当前各招还未结算的第一波。分摊圈是要进去的，自己携带的分散圈也不提示逃离。
+  function danger(n,x,y,id,pad=0,all=false){
+    if(!n)return false;
+    for(const s of n.zones||[])if(len2(x-s.x,y-s.y)<=s.r+pad)return true;
+    for(const s of n.manor?.pools||[])if(len2(x-s.x,y-s.y)<=s.r+pad)return true;
+    for(const w of n.tr?.list||[]){
+      for(const v of w.waves){
+        if(v.done)continue;
+        if(!v.soak)for(const s of v.shapes){
+          if(!all&&w.spread&&s.mark===id)continue;
+          if(inside(s,x,y,pad))return true
+        }
+        if(!all)break
+      }
+    }
+    return false
+  }
+  // 先画余波和后炸的道，再画先炸的道。只换绘制顺序，不动结算、队友选路共用的 waves。
+  function ground(c,g,n,b,t,edgeOnly=false){
     const T=n.tr;if(!T?.list.length)return;
     c.save();c.lineJoin='round';
-    for(const w of T.list){
-      let first=true;
+    for(const urgent of [false,true])for(const w of T.list){
+      const current=w.waves.find(v=>!v.done);
       for(const v of w.waves){
         if(v.done){
-          if(v.flash&&g.t-v.flash<.4){
+          if(!urgent&&!edgeOnly&&v.flash&&g.t-v.flash<.4){
             c.globalAlpha=1-(g.t-v.flash)/.4;
             for(const s of v.shapes)fill(c,s,['rgba(255,236,190,.55)','rgba(255,240,200,.7)','#fff3c8'],0,g);
             if(v.ride)for(const s of v.shapes)rider(c,g,s,(g.t-v.flash)/.4,b);
@@ -623,8 +646,18 @@ const NT_TERROR=(()=>{
           }
           continue;
         }
+        const first=v===current;
+        if(urgent!==first)continue;
         const span=Math.max(.5,v.at-w.t0),q=clamp(1-(v.at-g.t)/span,0,1);
         const col=v.soak?COL.soak:first?COL.lane:COL.next;
+        if(edgeOnly){
+          for(const s of v.soak||v.shapes){
+            path(c,s);
+            if(first){c.strokeStyle='rgba(26,9,5,.62)';c.lineWidth=4;c.stroke()}
+            c.lineWidth=2;c.strokeStyle=col[2];c.stroke()
+          }
+          continue
+        }
         for(const s of v.shapes)fill(c,s,col,first?q:0,g);
         if(v.soak)for(const s of v.soak){
           fill(c,s,COL.soak,q,g);
@@ -638,7 +671,6 @@ const NT_TERROR=(()=>{
           c.font='700 13px '+FONT;c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1a1214';
           c.strokeText('散开',x,y-s.r*VIEW.z*KY-8);c.fillStyle='#ffd27a';c.fillText('散开',x,y-s.r*VIEW.z*KY-8);
         }
-        first=false;
       }
     }
     c.restore();
@@ -659,6 +691,6 @@ const NT_TERROR=(()=>{
   }
   // 单测专门演练原有机制时关掉自动出招（直接 launch 的骑阵不受影响）。
   function mute(n){(n.tr||(n.tr={list:[],next:0,last:'',ver:0})).next=Infinity}
-  return {tick,duty,ground,status,launch,mute,inside,lanes,REVIEW,NAME,MOVES};
+  return {tick,duty,ground,danger,status,launch,mute,inside,lanes,REVIEW,NAME,MOVES};
 })();
 Object.assign(KH_REVIEW,NT_TERROR.REVIEW);

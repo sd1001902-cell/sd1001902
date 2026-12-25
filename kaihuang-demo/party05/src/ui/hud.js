@@ -180,6 +180,20 @@ function khSkAttr(id,f){
   return 'data-sk="'+id+'"'+(a===SK[id]?'':' data-art="'+a.ic+'" data-tone="'+a.col+'"')
 }
 // 斩杀沿用裂锋的按键。猝死的金弧按战斗时间递减，公共冷却期间也能看到免费窗口。
+// 处决键左上方五格是实际可花的连击点。避开右上飞刃刻印，能否出手仍由亮键指示。
+function khComboDial(c,x,y,r,points){
+  const step=.385, radius=r+1, width=Math.max(3.6,r*.15);
+  c.save();c.lineCap='butt';
+  for(let i=0;i<5;i++){
+    const start=-3.08+i*step;
+    c.beginPath();c.arc(x,y,radius,start,start+step-.038);
+    c.strokeStyle='#191319';c.lineWidth=width+2.6;c.stroke();
+    c.beginPath();c.arc(x,y,radius,start+.021,start+step-.059);
+    c.strokeStyle=i<points?(points>=5?'#fff3a6':'#ffc05b'):'#655859';
+    c.lineWidth=width;c.stroke();
+  }
+  c.restore()
+}
 function khExecuteRing(c,x,y,r,ready,left,t,bonus){
   if(!ready)return;
   c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2.5;
@@ -383,6 +397,7 @@ function drawHud(c, G) {
     }
     if(!dead&&!live&&!activeProc&&(orKeys.hot.has(id)||orKeys.hot.has(shown)))khKeyWait(c,b.x,b.y,b.r,orKeys.hues[id]??orKeys.hues[shown]);
     if(!dead&&live&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown],orKeys.hues[id]??orKeys.hues[shown]);
+    if(id==='r_exec'&&P.cls==='rogue'&&!dead)khComboDial(c,b.x,b.y,b.r,P.cp||0);
     if(swap)khOrKeyMark(c,b.x,b.y,b.r);
     if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
     if (G.khBasic && !G.auto && id===C.sk[0]) {

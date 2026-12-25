@@ -112,6 +112,65 @@ function streamers(A){
   },.80+.04*wind+.06*Math.min(3,n),A.riding?.62:.98)
 }
 
+// 橙装披风按最终展示的装备画。上半部让给套装背饰，尾片跟肩线摆动，骑乘时收至鞍后。
+function orangeMantle(A){
+  const b=A.item('back'),id=b?.id;
+  if(id!=='khor_mage_0'&&id!=='khor_common_paladin'&&id!=='khor_warrior_0')return false;
+  const {P,L,E,G,X,low,riding,move,time}=A;
+  const ink='#211829',wind=Math.sin(time*2.1),gold='#ffd378',white='#fff4cb';
+  A.part(b.vanityDye?'back':'');
+  for(const side of [-1,1]){
+    const far=side>0;
+    X(side*24,-150,side*(-.02+.034*wind)-(far?.06:.15)*move,()=>{
+      if(id==='khor_mage_0'){
+        // 朱雀。三枚相叠的长翎在末端翻起，金色羽轴在小尺寸也保持连贯。
+        P('M-18 12Q17 3 39 16L61 98L11 125L-10 62Z','#771934',ink,4);
+        const flame=low?'#dc461e':G(24,4,94,102,'#8a1927','#ec4023','#ff8d22','#c42223');
+        P('M-8 8C42 23 14 87 79 113L62 115L73 125Q16 118 4 78Z',flame,ink,3.5);
+        P('M14 56Q36 99 62 110L49 109L60 118Q27 110 14 56Z',gold,null);
+        P('M-9 4Q37 -7 55 33Q74 80 116 75L99 88L109 90Q71 110 41 78L45 91Q19 70 -9 4Z',flame,ink,4);
+        P('M12 12Q60 21 55 56L48 43Q74 89 100 83Q71 101 42 66L45 77Z','#ffab36',null);
+        P('M7 7Q43 -12 73 19Q90 37 107 27Q98 51 84 51L91 55Q62 63 46 44Z',flame,ink,3);
+        L('M20 12Q39 18 48 41Q61 74 85 84M35 10Q55 8 68 26T95 36',white,3.4);
+        if(!low){
+          P('M55 9L69 4L82 -12L80 11L74 18Z',gold,ink,2);
+          L('M44 81L55 89M65 93L79 95M45 32L37 19',white,2);
+        }
+      }else if(id==='khor_common_paladin'){
+        // 曙光。金边月白双燕尾，一轮初日从披肩的金线中升起。
+        const silk=low?'#f9e2ae':G(28,0,85,115,'#b18460','#fff0cb','#fffbe9','#ecc782');
+        P('M-12 -7Q31 -14 55 26Q74 76 94 109L64 101L50 123L8 85Z','#995025',ink,4);
+        P('M1 1Q32 6 49 39L83 103L60 93L49 113L22 77Z',silk,null);
+        P('M33 21Q64 16 77 46Q93 82 109 90L91 88L94 106Q49 91 33 21Z',silk,ink,3);
+        L('M69 47Q82 79 97 85L85 82L88 95Q73 86 66 69M32 83L47 102L59 84L72 91','#cb8632',3);
+        X(80,42,0,()=>{
+          P('M-9 -13L-6 -23L-2 -18L4 -35L9 -17L23 -25L19 -10L37 -13L25 -1L40 5L21 10L29 22L9 15L-5 21Z',gold,ink,3);
+          E(3,1,17,17,'#f39627','#895029',3);
+          E(3,0,12,12,white);
+          P('M-17 10L25 1L16 12L-8 18Z','#e29e39',ink,2);
+          if(!low)L('M-7 11L18 6M4 -15L5 -25M14 -11L20 -18M20 -5L28 -9',white,2.5);
+        });
+        L('M47 56L57 80L53 72L48 85L41 68',gold,3)
+      }else{
+        // 玄武。龟甲由大到小沿脊线叠压，甲缝透玉，末端露出海潮。
+        const jade=low?'#33736c':G(-21,-18,20,27,'#1a393a','#4a856d','#193b3a');
+        P('M-8 -3L47 0L75 24L93 107L65 99L58 124L16 104Z','#142c36',ink,4);
+        L('M27 104Q32 84 51 99Q60 103 64 89L84 96M39 106L53 113L58 106','#74d5bb',4);
+        for(let j=2;j>=0;j--){
+          X(46+8*j,13+25*j,-.23,()=>{
+            P('M-37 -9L-10 -25L18 -19L34 0L29 22L8 33L-21 25L-31 10Z',jade,ink,4);
+            L('M-23 18L7 28L24 19L29 1L16 -14L-1 -18','#d8be76',3);
+            P('M-11 -7L6 -14L20 0L14 15L-4 19L-17 6Z','#183638','#82ccaa',2.3);
+            if(!low)L('M-7 11L5 12L12 1L3 -6L-8 -1L-3 6L2 4','#7fd1b0',3)
+          },1-.075*j)
+        }
+      }
+    },side*(far?.87:1)*(riding?.87:1),riding?.54:1)
+  }
+  A.part('');
+  return true
+}
+
 // 星河垂野单独绘制，不覆盖已保存的染色和套装。
 function ksMantle(A){
   const {X,P,L,E}=A,wind=Math.sin(A.time*2.1);

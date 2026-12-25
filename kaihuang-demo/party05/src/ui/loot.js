@@ -97,7 +97,7 @@ function khLibrary(back){
  const list=Object.keys(KH_TRACKS);
  const oldSound=SND_ON;
  const draw=()=>{
-  let html='';for(const [n,k0,k1] of [['城镇与野外',0,7],['副本与对战',7,16],['五人首领',16,30],['十人首领',30,46],['永夜王庭',47,50]]){
+  let html='';for(const [n,k0,k1] of [['城镇与野外',0,7],['副本与对战',7,16],['五人首领',16,30],['十人首领',30,46],['永夜王庭',47,list.length]]){
    let ids=list.slice(k0,k1);if(k0===16)ids.push('golem');
    html+='<div class="khLibrary"><div>'+n+'</div>'+ids.map(id=>'<button class="btn sm" data-cue="'+id+'">'+esc(KH_TRACKS[id][0])+'</button>').join('')+'</div>'
   }

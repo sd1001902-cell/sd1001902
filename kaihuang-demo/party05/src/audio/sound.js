@@ -65,6 +65,7 @@ function sfx(n, v) {
 
 /* 每首曲目的名称、速度、每小节拍数与主音 */
 const KH_TRACKS={"title":["开荒·问天",74,4,38],"seal":["钟塔城·炉边",86,3,43],"star":["扶桑营·归雁",76,4,38],"wastes":["陨星荒原·远行",84,4,40],"marsh":["青岚泽·浮萍",68,3,41],"youshan":["幽都山·鬼径",66,4,37],"zhuolu":["涿鹿之野·征旆",114,4,38],"ruins":["星陨遗迹·沉星",82,4,38],"xiong":["凶水泽·瘴",89,3,39],"xuangong":["黑水玄宫·镜下",76,4,41],"liubo":["流波海墟·潮生",96,3,38],"tiangui":["北极天柜·霜",77,4,42],"youdu":["幽都狱·叩门",79,4,36],"tianqing":["天倾墟·逆流",102,4,38],"arena":["竞技场·争鸣",138,3,41],"bg":["战场·点兵",124,4,38],"badger":["朱厌·赤足",110,4,36],"tusk":["诸怀·冲阵",116,3,37],"bifang":["毕方·孤火",132,3,40],"qinpi":["双禽·错翼",118,4,39],"jiuying":["九婴·水火",122,4,38],"gudiao":["蛊雕·夜啼",117,4,37],"jiuweihu":["九尾狐·青丘梦",127,3,41],"yayu":["猰貐·浮沉",102,4,38],"kui":["夔·雷鼓",116,4,36],"daxie":["大蟹·破甲",126,3,39],"kun":["鲲·万里",94,4,38],"tg_dashe":["巴蛇·吞象",121,4,37],"tg_longchi":["龙螭·潜渊",129,3,41],"tg_jiufeng":["九凤·旋天",137,4,40],"t_fei":["蜚·疫潮",108,3,37],"t_taowu":["梼杌·碎骨",114,4,36],"t_tuo":["鼍·泥鼓",119,4,39],"t_qiongqi":["穷奇·逆风",132,3,41],"t_lei":["鸓·双首",139,3,38],"t_hundun":["浑沌·虚无",92,4,36],"t_yong":["颙·焦土",125,4,40],"t_taotie":["饕餮·吞天",116,4,36],"tq_xiqu":["犀渠·撼林",123,4,38],"tq_kunpeng":["鲲鹏·垂天",129,3,43],"tq_xiangliu":["相柳·九声",135,3,39],"tq_chen":["沉渊三祝·归一",112,3,41],"tq_zhurong":["祝融·赤帝",144,4,38],"tq_ge":["叔戈·烬甲",126,4,37],"tq_chiyou":["蚩尤·兵主",132,4,38],"tq_gonggong":["共工·天折",111,4,38],"golem":["碎星巨像·坠星回响",120,4,38],"night":["永夜王庭·夜钟",72,3,38],"nt_hall":["七席·赤宴",128,4,38],"nt_dragon":["黑龙·断桥挽歌",150,4,38]};
+/* @include audio/night-solos.js */
 /* 乐谱的时间全部使用声音设备时钟。游戏帧率只影响转场决策。 */
 const KHS={key:'',desired:'',voice:null,err:0,demo:'',demoPhase:0,route:null,
  t:0,duck:0,next:0,lim:0,cost:0,foot:0,calls:0,token:0,seq:0,ambKey:'',fxTry:0,stage:0,requests:new Map()};
@@ -132,7 +133,10 @@ function khSceneKey(){
  const b=G.boss;
  if(b?.alive&&b.combat&&G.state==='play'){
   const id=G.big?G.khFight?.id||b.mob:G.stage?.boss||b.mob;
-  if(G.dgId==='night')return (id==='nt_dragon'||b.mob==='nt_dragon')?'nt_dragon':'nt_hall';
+  if(G.dgId==='night'){
+   if(b.mob==='nt_dragon'||id==='nt_dragon')return 'nt_dragon';
+   return KH_NIGHT_SOLOS[b.mob]?b.mob:KH_NIGHT_SOLOS[id]?id:'nt_hall'
+  }
   const key=({tq_chao:'tq_chen',tq_xing:'tq_chen',gu:'qinpi',xg_sunk:'yayu'})[id]||id;
   if(KH_TRACKS[key])return key
  }
@@ -143,21 +147,22 @@ function khSceneKey(){
 function khNightScore(id,valid,done){
  const cache=KHS.nightMusic||(KHS.nightMusic=new Map());
  if(cache.has(id))return done(cache.get(id));
- const hall=id==='night',dragon=id==='nt_dragon';
+ const hall=id==='night',dragon=id==='nt_dragon',solo=KH_NIGHT_SOLOS[id];
  const [,bpm,meter,key]=KH_TRACKS[id],sr=22050,beat=60/bpm;
- const roots=hall?[0,-2,-4,-5,-7,-4,-2,-5,0,-4,-7,-5]:
+ const roots=solo?solo.bass:hall?[0,-2,-4,-5,-7,-4,-2,-5,0,-4,-7,-5]:
    dragon?[0,0,1,-5,0,-4,-2,-5,3,-2,-4,-5,-7,1,0,-5]:
    [0,-4,-2,-5,0,3,-7,-5,-4,-2,0,-5];
  const n=Math.round(sr*beat*meter*roots.length);
  const buffer=AC.createBuffer(1,n,sr),out=buffer.getChannelData(0);
  const notes=[];
- const trim=hall?1.46:dragon?1.01:1.12;
+ const trim=hall?2.6:dragon?1.67:1.88;
  const add=(inst,pitch,at,len,gain)=>notes.push([inst,pitch,Math.round(at*beat*sr),Math.round(len*beat*sr),gain*trim]);
  const bells=[[24,31,27],[26],[24,20,27],[23,19],[17,24,27],[32],[31,29,26],[23],[24,26,27],[32,31],[29,24,20],[19,23]];
  const horns=dragon?[[12,19],[24,22,19],[20,17,13],[14,11],[12,19],[20,24],[26,29,22],[23],[27,24,22],[26,22],[24,20,19],[23,14],[17,20,24],[25,20],[19,12,15],[14,11]]:
    [[24,19,15],[20,19],[22,26,29],[23],[24,27],[31,27,24],[29,24,20],[23,19],[20,24,27],[26,22],[24,19,15],[14,11]];
  for(let i=0;i<roots.length;i++){
   const r=roots[i],t=i*meter,minor=r===0||r===-7,third=minor?3:4;
+  if(solo){solo.bar(add,t,r,solo.line[i],i);continue}
   add(0,r,t,meter+.34,hall?.106:.125);
   add(0,r+7,t+.08,meter+.24,.072);
   add(0,r+third+12,t+.15,meter+.21,hall?.062:.052);
@@ -255,7 +260,7 @@ function khNightScore(id,valid,done){
 }
 /* 每次切图取消未完成的请求。只留当前曲目、尾声和必要的阶段声部。 */
 function khRead(id,valid,done){
- if(id==='night'||id==='nt_hall'||id==='nt_dragon')return khNightScore(id,valid,done);
+ if(id==='night'||id==='nt_hall'||id==='nt_dragon'||KH_NIGHT_SOLOS[id])return khNightScore(id,valid,done);
  const s=KHS;
  let req,used=false;
  const finish=v=>{

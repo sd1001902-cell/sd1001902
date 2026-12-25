@@ -260,6 +260,7 @@ const nightOverlay = (()=>{
       }
       return;
     }
+    if(g.night?.type==='nt_rider')arc(c,x,y,r,'rgba(26,9,5,.68)',4.6);
     arc(c,x,y,r,'#ef6243',1.9,1,'rgba(113,27,28,.57)');
     c.setLineDash([6,5]);arc(c,x,y,r*.86,danger,1.5);c.setLineDash([]);
     const d=Math.min(9,r*.5);c.beginPath();
@@ -275,6 +276,7 @@ const nightOverlay = (()=>{
       route(c,x,y,ex,ey,a.col||sun,a.solid,t);
     }
     for(const m of n.marks){
+      if(m.kind==='seal')continue; // 王印由 ntThroneGround 按破印状态统一上色，保留上层文字。
       const [x,y]=W2S(m.x,m.y), r=(m.r||30)*z;
       if(m.kind==='hazard'||m.kind==='scar'){fault(c,m,g,t,x,y,r);continue}
       const on=m.active, me=m.by===g.player.id;

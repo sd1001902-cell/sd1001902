@@ -1,6 +1,11 @@
 /* 战士、圣骑士、牧师的橙装画面：血刃横扫、圣光锤弹跳、免死光盾、灵体与青莲、圣击回光、魂灯。 */
 {
   const ink='#2a1a14',deep='#2b0a12';
+  KH_OR_ART.waveEdge=[176,352,(c,P)=>{
+    c.translate(-124,0);
+    P('M96 -163C226 -82 223 98 67 167C192 93 217 -52 96 -163Z','#ffcf68','#ffe398',2);
+    P('M119 -146C220 -64 217 87 74 164C209 80 215 -67 119 -146Z','#fffce7',null);
+  }];
   // 蚩尤血环。贴图以扇面中心轴前方 124 码为原点，最亮的钢刃在 188 码处。
   KH_OR_ART.wave=[176,352,(c,P)=>{
     c.translate(-124,0);
@@ -200,6 +205,11 @@ KH_OR_DRAW.wave=[.64,(c,g,q,Z,t,low,glow)=>{
   const [x,y]=W2S(q.fx,q.fy),a=len2(q.x-q.fx,q.y-q.fy)>6?Math.atan2(q.y-q.fy,q.x-q.fx):q.face||0;
   const k=khOrOut(t/.24),fade=khOr01((.45-t)*5)*khOr01(t*40),R=.47+.53*k,turn=-.80*(1-k);
   khOrBeat(q,t-.055,3,8,'red',150,60);
+  if(q.under){
+    c.save();c.translate(x,y-(40-21*k)*Z);c.scale(Z,Z*KY);c.rotate(a+turn);
+    khOrStamp(c,'waveEdge',124*R,0,R,fade);
+    c.restore();return
+  }
   c.save();c.translate(x,y);c.scale(Z,Z*KY);c.rotate(a);
   if(t>.055)khOrStamp(c,'rift',114,0,1,khOr01((.64-t)*3.5)*khOr01((t-.055)*12));
   c.restore();
@@ -318,11 +328,11 @@ KH_OR_DRAW.atone=[.74,(c,g,q,Z,t,low,glow)=>{
   c.restore()
 }];
 KH_OR_DRAW.lamp=[1.08,(c,g,q,Z,t,low,glow)=>{
-  const [x,y0]=W2S(q.x,q.y),y=y0-(khOrHigh(g,q)+22)*Z,k=khOr01((t-.28)/.78);
+  const [x,y0]=W2S(q.x,q.y),y=y0-(khOrHigh(g,q)+22)*Z,beat=t-KH_OR_CONTACT.lamp,k=khOr01(beat/.78);
   if(t<.62)khOrStamp(c,'lamp',x,y-12*khOrOut(t/.3)*Z,Z*(.72+.3*khOrOut(t/.45)),khOr01((.62-t)*4)*khOr01(t*14),.18*Math.sin(t*20));
   glow(x,y,96*Z,'violet',.7*khOr01((.6-t)*2.4));
-  if(t<.28)return;
-  khOrBeat(q,t-.28,2.6,10,'violet',150,50,(khOrHigh(g,q)+22));khOrGlint(c,x,y,Z*1.45,k*1.9,.3);
+  if(beat<0)return;
+  khOrBeat(q,beat,2.6,10,'violet',150,50,(khOrHigh(g,q)+22));khOrGlint(c,x,y,Z*1.45,k*1.9,.3);
   for(let i=0,n=low?3:7;i<n;i++){const a=TAU*i/n+k*.5;khOrStamp(c,'soul',x+Math.cos(a)*(40+79*k)*Z,y+(Math.sin(a)*(34+50*k)-14*k)*Z,Z*(.48-.12*k),(1-k)*1.8,a+1.57)}
 }];
 /* 牧师的灵体：人变淡、头顶一朵青莲、脚下一圈光，直到站起来或时间到。青莲由下往上亮，亮满就能站起来，脚下的圈是剩余时间。

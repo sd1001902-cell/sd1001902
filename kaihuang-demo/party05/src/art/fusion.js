@@ -48,9 +48,12 @@ const KH_FUSION=(()=>{
       if(ring>.02)h.castRing(fx,ring,t,look.B.sw,o.riding);
       gesture(A,o.hit);
       if(M.race==='qingqiu')foxTails(A,t);
-      A.specialCape=look.ksCape||A.mantle&&!(gear?.real&&gear.real.back!==gear.back);
+      // 染色会复制一份外观，只有换成另一件披风才收起套装背饰。
+      A.specialCape=look.ksCape||A.mantle&&!(gear?.real&&gear.real.back?.id!==gear.back?.id);
       if(A.mantle)suitBack(A);
-      if(look.ksCape)ksMantle(A);else if(!A.specialCape&&A.stage('back'))streamers(A);
+      if(look.ksCape)ksMantle(A);
+      else if(orangeMantle(A))A.specialCape=true;
+      else if(!A.specialCape&&A.stage('back'))streamers(A);
       paint(A,M.rich('chest'),t,p,(hx,hy,rot)=>{
         A.part('');
         if(A.form.shoulder)suitPauldrons(A,hx,hy);

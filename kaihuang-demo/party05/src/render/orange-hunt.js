@@ -71,7 +71,7 @@ KH_OR_DRAW.return=[.8,(c,g,q,Z,t,low,glow)=>{
   const [a,b0]=W2S(q.fx,q.fy),[x,y0]=W2S(q.x,q.y),b=b0-36*Z,y=y0-Math.min(56,khOrHigh(g,q))*Z;
   const dx=x-a,dy=y-b,d=Math.hypot(dx,dy),rot=Math.atan2(dy,dx),dir=dx<0?-1:1;
   const turn=Math.min(39*Z,Math.max(12*Z,d*.14)),fade=khOr01((.76-t)*7);
-  const out=.17,back=.35,end=.66;
+  const out=KH_OR_CONTACT.return,back=.35,end=.66;
   function at(sec){
     if(sec<out){
       const u=khOr01(sec/out);
@@ -112,7 +112,7 @@ KH_OR_DRAW.return=[.8,(c,g,q,Z,t,low,glow)=>{
 }];
 // 远程处决：飞刃打着转甩过去，拖三条狐尾，落点划开一刀
 KH_OR_DRAW.knife=[.66,(c,g,q,Z,t,low,glow)=>{
-  const [a,b0]=W2S(q.fx,q.fy),[x,y0]=W2S(q.x,q.y),b=b0-38*Z,y=y0-khOrHigh(g,q)*Z,dx=x-a,dy=y-b,rad=Math.atan2(dy,dx),dir=dx<0?-1:1,fly=.15,k=khOr01(t/fly);
+  const [a,b0]=W2S(q.fx,q.fy),[x,y0]=W2S(q.x,q.y),b=b0-38*Z,y=y0-khOrHigh(g,q)*Z,dx=x-a,dy=y-b,rad=Math.atan2(dy,dx),dir=dx<0?-1:1,fly=KH_OR_CONTACT.knife,k=khOr01(t/fly);
   const fade=c.globalAlpha*khOr01((.42-t)*4);
   c.save();c.lineCap='round';
   for(let i=0;i<(low?1:3);i++){
@@ -138,7 +138,7 @@ KH_OR_DRAW.knife=[.66,(c,g,q,Z,t,low,glow)=>{
 KH_OR_DRAW.shadow=[.8,(c,g,q,Z,t,low,glow)=>{
   const [x,y0]=W2S(q.x,q.y),y=y0-Math.min(54,khOrHigh(g,q))*Z;
   const dive=khOrOut((t-.08)/.24),meet=khOr01((t-.31)/.17),fade=khOr01(t*17)*khOr01((.5-t)*7);
-  const reach=(136-46*dive-74*meet*meet)*Z,beat=t-.235;
+  const reach=(136-46*dive-74*meet*meet)*Z,beat=t-KH_OR_CONTACT.shadow;
   for(let i=0;i<3;i++){
     const r=-PI/2+i*TAU/3+.18*(1-dive),cs=Math.cos(r),sn=Math.sin(r),s=cs>.1?-1:1;
     const angle=i===0?1:(i===1?r:r-PI)*.65;

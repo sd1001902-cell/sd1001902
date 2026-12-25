@@ -51,16 +51,17 @@ function khOrBeat(q,t,shake,n,col,sp,up,z=34){
   FX.shake=Math.max(FX.shake,shake);
   burst(q.x,q.y,z,n,col,sp,5,.55,up)
 }
-// 多首领战里，当前目标以外的首领读条也需要让路。
-const khOrWarning=g=>!!(g.zones?.length||g.boss?.bc||g.night?.cast||g.bossU?.some(b=>b.alive&&b.bc));
+// 王庭压场招式、陨星、幽火和血池都不在普通 zones 里。
+const khOrWarning=g=>!!(g.zones?.length||g.boss?.bc||g.bossU?.some(b=>b.alive&&b.bc)||
+  g.night&&(g.night.cast||g.night.tr?.list?.length||g.night.zones?.length||g.night.manor?.pools?.length));
 /* @include render/orange-magic.js */
 /* @include render/orange-guard.js */
 /* @include render/orange-hunt.js */
 /* @include render/orange-marks.js */
 const khOrCanvas=(()=>{
-  const shots=[],MAX=8;
+  const shots=[],plumes=[],MAX=8;
   let scene,stage,core,com,layer,low,flown,soul=0,pace=900;
-  function clear(){scene=stage=core=com=null;shots.length=0;layer=0;flown=-9;soul=0}
+  function clear(){scene=stage=core=com=null;shots.length=plumes.length=0;layer=0;flown=-9;soul=0}
   // 换场景、换关、重打、换装：两件橙装任何一件的进度换了新的一份，画面跟着清掉
   function sync(g){
     const p=g.player,a=p.khOr||null,b=p.khOrC||null;
@@ -105,14 +106,23 @@ const khOrCanvas=(()=>{
     if(shots.length>MAX)shots.splice(Math.max(0,shots.findIndex(s=>KH_OR_DRAW[s.kind][2])),1)
   }
   const glow=(x,y,r,col,a)=>{if(layer===2&&!low&&a>.02)LIGHTS.push({x,y,r,c:col,a})};
-  function paint(c,g,z){
+  function paint(c,g,z,replay=false){
     for(const q of shots){
       c.save();
       q.under=layer===1;
-      if(q.under)c.globalAlpha*=.68;
+      if(q.under&&!replay)c.globalAlpha*=.68;
       KH_OR_DRAW[q.kind][1](c,g,q,z,g.t-q.at,low,glow);
       c.restore()
     }
+  }
+  function rune(c,g,p,z){
+    if(p.flags.khOrange!=='warrior1'||p.khOr?.sud!==p.khSuddenUntil||!khWarSudden(g,p))return;
+    // 仅刑天战纹触发才显示。靠首领另一侧贴近头顶，避免让大体型挡住。
+    const [x,y]=khOrSelf(g,{t:p.id}),left=p.khSuddenUntil-g.t,aim=g.byId[p.target];
+    const b=aim?.kind==='boss'?aim:g.boss,side=b?.alive&&b.x!==p.x?Math.sign(p.x-b.x):Math.cos(p.face)<0?1:-1;
+    const open=khOr01((KH_OR_WAR.axe.keep-left)*4),X=x+side*(32+6*open)*z,Y=y-73*z;
+    khOrStamp(c,'warRune',X,Y,z*(.65+.22*Math.sin(open*PI)),.94,side*.19);
+    if(!low&&layer===2)khOrGlint(c,X+side*8*z,Y-12*z,z*.65,(g.t*1.8)%1,.2)
   }
   function back(c,g,z,al=1){
     const p=g.player;khOrAl=al;
@@ -120,28 +130,29 @@ const khOrCanvas=(()=>{
     sync(g);
     low=FX.low||!KH_DETAIL||!khFxEnabled()||(typeof navigator!=='undefined'&&!!navigator.connection?.saveData);
     for(let i=shots.length-1;i>=0;i--){const age=g.t-shots[i].at;if(age<0||age>=shots[i].life)shots.splice(i,1)}
-    layer=khOrWarning(g)?1:2;
+    plumes.length=0;layer=khOrWarning(g)?1:2;
     if(p.cls==='mage'){
       khOrMageCharge(c,g,z,low||layer===1);
       // 火凤是实弹道，不能等深度排序后再盖住地面预警。
       if(layer===1)for(const proj of g.proj){
         if(proj.s!==p.id||!proj.khBoost?.khPlume||proj.k!=='fire')continue;
         const [wx,wy,h,ang]=khFxShot(g,proj,al),[x,y]=W2S(wx,wy);
+        plumes.push([x,y-h*z,ang]);
         shot(c,g,proj,x,y-h*z,ang,z,true)
       }
     }
-    if(p.flags.khOrange==='warrior1'&&p.khOr?.sud===p.khSuddenUntil&&khWarSudden(g,p)){
-      // 只为刑天战纹的必定触发点亮斧印，不把旧天赋的随机猝死显示成橙装触发。
-      const [x,y]=khOrSelf(g,{t:p.id}),left=p.khSuddenUntil-g.t;
-      const side=Math.cos(p.face)<0?-1:1,open=khOr01((KH_OR_WAR.axe.keep-left)*4);
-      const X=x+side*(34+6*open)*z,Y=y-43*z;
-      khOrStamp(c,'warRune',X,Y,z*(.74+.24*Math.sin(open*PI)),layer===1?.46:.94,side*.19);
-      if(!low&&layer===2)khOrGlint(c,X+side*8*z,Y-12*z,z*.65,(g.t*1.8)%1,.2)
-    }
+    if(layer===1)rune(c,g,p,z);
     khOrGhostRing(c,g,p,z,low);
     if(layer===1){khOrGhostLotus(c,g,p,z,true);paint(c,g,z)}
   }
-  function front(c,g,z){if(scene===g&&layer===2){khOrGhostLotus(c,g,g.player,z,low);paint(c,g,z)}}
+  function front(c,g,z){if(scene===g&&layer===2){khOrGhostLotus(c,g,g.player,z,low);paint(c,g,z);rune(c,g,g.player,z)}}
+  // 仍为下层状态，补画不追加光源、粒子、震屏，也不重复触发弹道事件。
+  function covered(g){return scene===g&&layer===1&&(shots.length||plumes.length)}
+  function replay(c,g,z){
+    if(!covered(g))return;
+    for(const [x,y,a] of plumes)khOrMageFlight(c,g,x,y,a,z,true);
+    paint(c,g,z,true)
+  }
   // 带着凤羽的炎爆飞在路上就是一只火凤，命中后不用再俯冲一次
   function shot(c,g,p,x,y,ang,z,under=false){
     if(!p.khBoost?.khPlume||p.s!==g.player.id)return false;
@@ -156,5 +167,5 @@ const khOrCanvas=(()=>{
     if(!under&&!low)LIGHTS.push({x,y,r:52*z,c:'fire',a:.7});
     return true
   }
-  return {pulse,back,front,shot,clear,has:kind=>shots.some(q=>q.kind===kind),hasMark:()=>shots.some(q=>KH_OR_DRAW[q.kind][2]),spirit:()=>soul}
+  return {pulse,back,front,shot,covered,replay,clear,has:kind=>shots.some(q=>q.kind===kind),hasMark:()=>shots.some(q=>KH_OR_DRAW[q.kind][2]),spirit:()=>soul}
 })();

@@ -83,18 +83,22 @@
         L('M-33 -9L-29 -32L0 -43',white,2.2);
         if(awake)L('M-31 24Q-22 19 -16 26M31 24Q22 19 16 26',fire,3.5);
         break;
-      // 刑天：交叉的干戚、护腕正面的火目。
+      // 刑天。干戚向两边展开，露出护腕上无首战神的火目。
       case 'khor_warrior_1':
-        T(0,0,.26,.92,cuff);
         both(()=>{
-          LL('M-22 34L22 -27',gold,5);
-          plate('M7 -36L25 -43L20 -31L41 -18L27 -3L26 -16L11 -26Z',gold,trim,1.7);
-          F('M12 -34L20 -37L18 -29L35 -17L29 -12L29 -19Z',dark)
+          LL('M-27 36L27 -37',gold,6);
+          plate('M4 -36L25 -44L24 -35L46 -28Q44 -10 31 -2L27 -21Z',gold,trim,1.6);
+          F('M10 -36L21 -39L19 -32L40 -26L33 -14L31 -24Z',dark);
+          L('M43 -26Q43 -16 33 -7',white,3.1)
         });
-        plate('M-23 -5L0 -16L23 -5L13 15L0 27L-13 15Z');
-        F('M-20 -6L-3 0L-9 6ZM20 -6L3 0L9 6Z',fire);
-        both(()=>L('M4 21L11 13L15 3M15 -33L21 -32L35 -18',trim,2));
-        gem(0,7,8);if(awake)flame(0,-23,1.8,fire,trim,white);
+        T(0,8,0,.84,cuff);
+        plate('M-27 -12L0 -3L27 -12L19 14L0 36L-19 14Z',dark);
+        both(()=>{
+          F('M3 3L22 -5L14 7L5 8Z',lit?white:fire);
+          L('M7 15L14 12L11 18',trim,2.5)
+        });
+        F('M0 8L7 21L0 30L-7 21Z',light);
+        if(awake)flame(0,-26,1.8,fire,trim,white);
         break;
       case 'khor_warrior_2':
         T(0,3,-.22,1,()=>{
@@ -109,25 +113,31 @@
           L('M-3 -16L-4 -11',white,2.1)
         });break;
       case 'khor_common_warrior':
-        chain(-2);
+        chain(-6);
+        plate('M0 -10C-24 -41 -54 -7 -31 14L0 43L31 14C54 -7 24 -41 0 -10Z',dark,gold,4);
         both(()=>{
-          plate('M0 -12C20 -40 51 -15 27 13L0 42L-2 9Z');
-          F('M1 -4Q21 -28 29 -9L17 2L26 -1L3 31Z',light);
-          L('M5 25L26 3',gold,3)
+          F('M0 -3C22 -34 43 -6 27 10L0 35Z',light);
+          F('M0 -2L19 -15L12 0L0 31Z','#da3119');
+          F('M15 -10Q29 -22 32 -5L26 -8L19 0Z',cut);
+          L('M8 26L26 10L28 4',trim,2.7)
         });
-        L('M-33 -1Q-36 -23 -15 -18M-27 13L-6 35',trim,2);
-        both(()=>F('M7 -6Q20 -22 28 -12L20 -11L8 -1Z',cut));
-        gem(0,5,12);L('M-30 3H-15L-10 -8L-4 15L4 -7L10 3H26',white,2.7);
-        if(awake)flame(0,-21,1.9,fire,trim,white);
+        S('M-12 -9Q-22 -15 -14 -29L-9 -19Q2 -26 0 -42Q12 -34 10 -19L17 -25Q19 -11 0 -3Z',light,2.6,dark);
+        if(awake)flame(0,-16,2.4,fire,trim,white);
+        both(()=>F('M4 2L20 -5L10 14L0 26Z',cut));
+        star4(0,7,lit?15:12,white);
+        L('M-33 -11Q-27 -22 -17 -20',white,2.6);
         break;
       // 守誓：正面的菱盾和两肩展开的金翅。
       case 'khor_paladin_0':
-        cuff();both(()=>wing(6,-11,-.1,.97));
-        plate('M0 -26L23 -13L18 14L0 34L-18 14L-23 -13Z',dark);
-        F('M0 -21L19 -10L14 10L0 27Z',gold);
-        both(()=>L('M7 -15L17 -9L13 8L4 20',base,2.6));gem(0,-3,10);
-        L('M0 7V21M-11 -2H11',white,3);
-        if(awake)both(()=>wing(14,9,.2,.75,light));
+        T(0,0,.32,.97,()=>{
+          plate('M-29 -30L29 -30L21 32Q0 45 -21 32Z',gold);
+          E(0,-31,31,11,gold,3.4);E(0,-31,24,6,'#482d1b',1.6);
+          L('M-19 -34Q0 -41 19 -34',white,2.4);
+          plate('M-19 -15Q0 -9 19 -15L15 23Q0 33 -15 23Z','#825126');
+          both(()=>wing(8,2,-.1,.99,awake?light:white));
+          F('M0 -11L4 1L14 4L4 7L0 23L-4 7L-14 4L-4 1Z',lit?white:trim);
+          L('M-18 29Q0 39 18 29',white,2.7)
+        });
         break;
       case 'khor_paladin_1':
         burst(0,-6,44,24,12,gold,2.2);
@@ -150,21 +160,22 @@
           gem(0,-33,5);if(awake)both(()=>wing(15,9,.1,.76))
         });break;
       case 'khor_common_paladin':
-        plate('M0 -38L21 -26L38 42L0 25L-38 42L-21 -26Z');
+        plate('M0 -34L23 -21Q25 8 42 36L20 31L12 45L0 36L-12 45L-20 31L-42 36Q-25 8 -23 -21Z',dark);
         both(()=>{
-          F('M12 -14L31 34L15 26L4 -1Z',trim);
-          wing(4,-11,-.24,1.1,white);wing(6,0,.02,.94,gold);
-          if(awake)wing(6,13,.1,.95,light)
+          F('M14 -5Q21 12 35 31L20 25L12 38L6 23Z',white);
+          F('M12 13L20 25L12 36Z',gold);
+          wing(4,-10,-.35,1.02,awake?light:gold)
         });
-        L('M0 8V23M-32 34L-16 28M32 34L16 28',trim,2.1);
-        burst(0,-8,17,11,8,gold,2.4);gem(0,-8,9);break;
+        burst(0,-17,26,15,9,gold,2.5);
+        E(0,-17,15,15,'#ef8f19',2.5);E(0,-17,10,10,lit?white:trim,0);
+        both(()=>wing(0,1,.12,.84,white));
+        gem(0,9,8);if(awake)star4(0,-17,15,white);break;
       case 'khor_hunter_0':
-        T(-4,5,.36,.88,cuff);
-        for(let i=-1;i<=1;i++)feather(6+i*18,-12+Math.abs(i)*6,.46+i*.41,1.27,light);
-        plate('M-28 3L0 8L20 22L3 39L-33 18Z');
-        F('M-24 6L-9 8L-19 24L-31 16Z',cut);
-        L('M-25 11L0 16L12 24',line,3);gem(-6,18,8);
-        if(awake)wing(-1,20,-.16,.97,light);
+        T(-7,6,.55,.86,cuff);
+        for(let i=-1;i<=1;i++)feather(2+i*17,-10+Math.abs(i)*5,.42+i*.65,i?1.14:1.32,light);
+        plate('M-33 -7L-11 3L20 10L9 30L-38 13Z',dark);
+        L('M-32 5L8 19',gold,4);gem(-10,11,10);
+        if(awake)wing(-2,21,-.09,.97,light);
         break;
       case 'khor_hunter_1':
         both(()=>{
@@ -194,28 +205,29 @@
         E(-28,-19,3.8,3.8,fire,1.3);if(awake)L('M-33 -5L-39 6L-46 9M-39 6L-36 13',fire,3);
         break;
       case 'khor_common_hunter':
-        plate('M-14 -31Q-42 -12 -26 19L-43 32L-13 28L-17 43Q19 26 30 -9L10 -27Z');
-        F('M-28 27Q0 8 -12 -25Q22 -15 9 3Q-1 20 -28 27Z',base);
-        L('M-23 21Q3 0 -13 -23M-9 36L8 15',trim,3);
-        for(let i=0;i<3;i++)wing(3-i*5,4+i*8,-.53+i*.24,1.02,i===0?white:light);
-        plate('M-26 -24L-4 -39L16 -36L29 -27L16 -26L10 -14L-1 -17L-11 -9Z',gold);
-        L('M-14 -29L-3 -36L11 -35',white,2.5);F('M-18 -24L-3 -32L7 -21L-2 -16Z',base);
-        F('M-3 -33L17 -30L5 -25Z',ink);E(6,-29,1.6,1.6,fire,0);
-        gem(-10,-9,8);if(awake)L('M-42 1Q-23 19 2 -1Q29 -20 45 -11',fire,3);
+        plate('M-3 -32L25 -24Q24 8 39 26L11 18L17 37L-11 25L-32 41L-28 26L-45 29Q-16 2 -16 -14Z');
+        F('M9 -17Q11 10 26 19L7 13L12 29L-8 14L-24 31Q-9 13 9 -17Z',light);
+        L('M-32 21Q-15 15 -8 -7M-6 17Q7 5 9 -7',trim,2.8);
+        plate('M-22 -17Q-18 -46 7 -42L18 -33L37 -26L11 -22L4 -12Z',dark);
+        F('M-15 -25Q-6 -45 5 -38L12 -31L27 -27L5 -27L-4 -31Z',base);
+        L('M-14 -26Q-6 -37 1 -35',white,2.5);
+        wing(0,-12,-.03,.9,white);gem(-6,-12,8);
+        LL('M-36 -1C-28 13 12 7 38 -9',lit?white:fire,4);
+        S('M-43 -10L-24 -5L-34 0L-40 9Z',lit?white:fire,2,ink);
         break;
-      // 三影：三张不同明暗的面具，共用眉峰，错开视线。
+      // 三影。两名分身分居高处，三对眼睛不重合。
       case 'khor_rogue_0': {
         const mask=(x,y,r,k,v)=>T(x,y,r,k,()=>{
           plate('M0 -19L19 -32L18 -8L22 3L11 26L0 33L-11 26L-22 3L-18 -8L-19 -32Z',v,trim,2.1);
           both(()=>{
-            F('M1 3L20 -10L14 7L5 13Z',ink);
-            F('M3 5L16 -4L12 5L5 9Z',fire);
+            F('M1 2L20 -10L14 8L5 13Z',ink);
+            F('M3 4L17 -5L13 6L5 9Z',lit?white:fire);
             L('M5 22L10 13',trim,2.5);
             F('M4 -2L18 -27L14 -9Z',light)
           })
         });
-        both(()=>mask(24,-11,.4,.85,lit?base:dark));
-        mask(0,7,0,1.1,enamel);gem(0,-6,7.8);
+        both(()=>mask(24,-21,.22,.74,dark));
+        mask(0,15,0,.94,enamel);gem(0,4,7.5);
         if(awake)both(()=>L('M19 36L31 19L28 30L36 25',fire,2.6));break
       }
       case 'khor_rogue_1':
