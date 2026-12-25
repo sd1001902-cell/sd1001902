@@ -22,6 +22,36 @@ function escapeZone(G, u, z) {
   }
   u.mx = dx; u.my = dy;
 }
+// 近战躲圆圈：在圈外一圈里挑仍够得着首领、赶得及、最近的出口，选定就走到底。没有合适的返回 false，照 escapeZone 的老办法躲。
+// 分散类的圈（kh 是 spread）不能带进人堆，坦克要管首领朝向，都不走这里。
+function escapeNear(G, u, z) {
+  const tg = G.byId[u.target], ai = u.ai;
+  if (z.kind !== 'circle' || z.side !== undefined || z.kh === 'spread' || !CLS[u.cls].auto?.melee || u === G.tank || isTank(G, u) ||
+      tg?.kind !== 'boss' || tg.team !== 1 || !tg.alive || tg.fly) return false;
+  const old = ai.out; if (old && old.z === z.id && !old.ok) return false;
+  const zs = G.zones.filter(q => q.team === 0 && q.kind !== 'soak'), bosses = G.units.filter(e => e.kind === 'boss' && e.team === 1 && e.alive && e.combat);
+  const sp = u.spd * (hasBuff(u, 'slow') ? .6 : 1), body = tg.r * .8 + u.r * .6;
+  const hot = (x, y) => zs.some(q => inZone(q, x, y, 16)) || NT_TERROR.danger(G.night, x, y, u.id, u.r + 8);
+  const way = (x, y) => {      // 走过去要多远，不能走的算 1e9
+    const dx = x - u.x, dy = y - u.y, l = len2(dx, dy), tt = l / sp;
+    if (tt > z.t - .15 || len2(x - tg.x, y - tg.y) - tg.r > u.r + MELEE_R - 6) return 1e9;
+    if (G.seal && !inBox(fightBox(G), x, y, u.r + 2)) return 1e9;
+    const g = { x, y, r: u.r, px: u.x, py: u.y }; clampB(G, g); if (len2(g.x - x, g.y - y) > 1) return 1e9;
+    if (hot(x, y)) return 1e9;
+    if (bosses.some(e => len2(x - e.x, y - e.y) < 230 && Math.abs(angDiff(e.face, datan2(y - e.y, x - e.x))) < 1.05)) return 1e9;      // 首领脸前会挨顺劈
+    const k = l > 1 ? clamp(((tg.x - u.x) * dx + (tg.y - u.y) * dy) / (l * l), 0, 1) : 0;
+    if (k > 0 && k < 1 && len2(u.x + dx * k - tg.x, u.y + dy * k - tg.y) < body) return 1e9;      // 不从首领身上穿
+    for (const q of zs) if (q !== z && q.t < tt + .1 && !inZone(q, u.x, u.y, 0)) for (let i = 1; i < 6; i++) if (inZone(q, u.x + dx * i / 6, u.y + dy * i / 6, 4)) return 1e9;      // 路上先炸的圈
+    return l;
+  };
+  let x, y, bd = 1e9;
+  // 半路上只看还安不安全、赶不赶得上。首领转个身就换边，反而会困在圈里。
+  if (old && old.ok && G.t - old.t < .2 && len2(old.x - u.x, old.y - u.y) / sp < z.t && !hot(old.x, old.y)) { x = old.x; y = old.y; bd = 0 }
+  else for (let i = 0; i < 32; i++) { const a = i * TAU / 32, px = z.x + dcos(a) * (z.r + 20), py = z.y + dsin(a) * (z.r + 20), l = way(px, py); if (l < bd) { bd = l; x = px; y = py } }
+  ai.out = { z: z.id, t: G.t, ok: bd < 1e9, x, y };
+  if (!ai.out.ok) return false;
+  moveTo(u, x, y, 2); return true;
+}
 function wantIntr(G, u) {
   const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
   if (u === G.player) return (I.who === 'player' ? fr >= .35 : fr >= .9) ? e : null;
@@ -222,7 +252,7 @@ function botAI(G, u, dt) {
     if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
     if (u.skill !== undefined && ai.dz === 1) { ai.dz = 2; ai.react = skillReact(G,u,dz) }
     ai.react -= dt;
-    if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast && !khMgDodge(G,u)) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false, true); return }
+    if (ai.react <= 0) { if (!escapeNear(G, u, dz)) escapeZone(G, u, dz); ai.goal = null; if (u.cast && !khMgDodge(G,u)) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false, true); return }
   } else ai.dz = 0;
   // 目标：会加血的怪 > 会读条的怪和召出来的小怪 > 别的 > 首领
   let tg = foes[0], bp = -1; for (const f of foes) { const p = f.prio || f.def.prio || (f.kind === 'boss' ? 0 : 1); if (p > bp) { bp = p; tg = f } }
