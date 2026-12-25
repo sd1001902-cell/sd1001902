@@ -1,0 +1,31 @@
+--- /dev/fd/63	2026-12-25 19:47:44.755734328 +0700
++++ kaihuang-demo/party05/index.html	2026-12-25 19:46:57.747731533 +0700
+@@ -10,7 +10,7 @@
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-title" content="开荒">
+-<meta name="kh-ver" content="780d80f4361d">
++<meta name="kh-ver" content="5e460ddab4ea">
+ <style>
+ /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@@ -58790,6 +58790,10 @@
+   const same = (a,b) => !!a && !!b && (a.n===b.n || (a.id!==undefined && a.id===b.id));
+   const career = m => CH.crewMem&&Object.prototype.hasOwnProperty.call(CH.crewMem,m.n)?CH.crewMem[m.n]:{};
+   const readPlans = () => CH.meetStone || {};
++  // 路人挑团：装备早用不上这个本的大佬不来报名，跟你差不多的照来。好友、同门、一起打过的人不看装备
++  const KH_RAID_FIT = {youdu:[45,50],tianqing:[48,53],night:[51,56]};
++  const fits = (q,m) => !q.D?.raid || CH.lv<LV_CAP || !(m.il>Math.max(KH_RAID_FIT[q.id][q.heroic?1:0]+3,charStats(CH).il+1)) ||
++    khInviteMine(m) || !!career(m).n || m.id!==undefined&&khPals(CH).includes(m.id);
+   const manual = m => ({n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,o:m.o,src:m.src,id:m.id,rep:m.rep,guild:m.guild,raidTier:m.raidTier});
+   function clean(m) {
+     if(!m || m.self || !CLS_LIST.includes(m.c) || typeof m.n!=='string' || !m.n || m.n===CH.name || !FAC[CH.fac].races.includes(m.r))return null;
+@@ -58997,7 +59001,7 @@
+   function candidates(q) {
+     const group=q.filter, list=[];
+     for(const p of q.pool) {
+-      if(q.cls&&p.c!==q.cls||q.B.some(m=>same(m,p)))continue;
++      if(q.cls&&p.c!==q.cls||q.B.some(m=>same(m,p))||!fits(q,p))continue;
+       if(group&&!jobs[group].includes(p.c))continue;
+       const m={...p};
+       if(group&&role(m)!==group)m.sp=TREE[m.c].findIndex(t=>(t.role||'dps')===group);
