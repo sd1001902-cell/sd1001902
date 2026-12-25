@@ -18,7 +18,7 @@ function khWarriorFits(mid){
 }
 function khMidWarriorPreset(fac){
   const bad=()=>{throw Error('中配战士配装与当前版本不兼容，未领取。')};
-  const name=['','一','二','三','四','五','六'].map(s=>'破军'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+  const name=khTrialName('破军');
   if(!name)throw Error('战士角色名已被占用，原角色已保留。');
   const hero=newChar(fac,fac==='star'?'kuafu':'human','warrior',name),owned=new Set();
   hero.lv=LV_CAP;hero.khWarriorTrial=1;hero.khMidWarriorTrial=1;

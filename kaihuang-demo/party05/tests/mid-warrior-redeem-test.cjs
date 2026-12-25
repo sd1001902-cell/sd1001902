@@ -15,6 +15,7 @@ function legacy(){
   khAppendTrial(khWarriorFromFits(khWarriorPreset(),CH).hero,'khWarriorImported');
   khAppendTrial(khHunterPreset(CH.fac),'khHunterGift');
   khAppendTrial(khPaladinPreset(CH.fac),'khPaladinGift');
+  check.equal(SAVE.chars.length,4);
   const four=khReadDisk();
   khAppendTrial(khRoguePreset(CH.fac),'khRogueGift');
   khAppendTrial(khLowPaladinPreset(CH.fac),'khLowPaladinGift');
@@ -41,6 +42,12 @@ async function trial(){
   const host=CH;
   check.equal(host.name,'初始法师');check.equal(SAVE.chars.length,6);
   check.equal(ITEM[SAVE.chars[1].eq.weapon].il,61);
+  // 已领取的体验角色保留原位置，新增的两个普通名额仍可正常创建。
+  check.ok(addChar(newChar('seal','human','hunter','普通五')));
+  check.ok(addChar(newChar('seal','human','priest','普通六')));
+  const slot=SAVE.chars.length;
+  check.equal(slot,8);
+  pickChar(0);check.ok(saveGame());
   check.ok(!addChar(newChar('seal','human','mage','普通建角')));
   await reject(key.slice(0,-1)+(key.endsWith('X')?'Y':'X'));
   await reject(key,()=>false);
@@ -58,16 +65,16 @@ async function trial(){
   check.match(await reject(),/已领取/);
   const {warrior:hero,message}=both.find(r=>r.warrior);
   check.match(message,/破阵/);check.equal(message.includes('橙武本赛季封存'),!KH_LEGEND_ON);check.ok(message.includes(String(charStats(hero).il)));
-  check.equal(CH,host);check.equal(SAVE.cur,0);check.equal(SAVE.chars.length,7);
-  check.equal(SAVE.chars[6],hero);check.notEqual(hero.name,SAVE.chars[1].name);
+  check.equal(CH,host);check.equal(SAVE.cur,0);check.equal(SAVE.chars.length,slot+1);
+  check.equal(SAVE.chars[slot],hero);check.notEqual(hero.name,SAVE.chars[1].name);
   check.equal(hero.cls,'warrior');check.equal(hero.lv,40);check.equal(hero.fac,host.fac);
   check.equal(hero.khWarriorTrial,1);check.equal(hero.khMidWarriorTrial,1);
   const raw=khReadDisk(),saved=khCheckImport(JSON.parse(raw));
-  check.deepEqual(saved.chars.slice(0,6),original.chars);check.ok(!raw.includes(key));
+  check.deepEqual(saved.chars.slice(0,slot),original.chars);check.ok(!raw.includes(key));
   for(const f of ['khMidWarriorGift','khWarriorImported','khHunterGift','khPaladinGift','khRogueGift','khLowPaladinGift'])
     check.equal(saved[f],1);
-  for(const corrupt of [s=>delete s.khMidWarriorGift,s=>delete s.chars[6].khMidWarriorTrial,
-    s=>delete s.chars[6].khWarriorTrial,s=>s.chars[1].khMidWarriorTrial=1,
+  for(const corrupt of [s=>delete s.khMidWarriorGift,s=>delete s.chars[slot].khMidWarriorTrial,
+    s=>delete s.chars[slot].khWarriorTrial,s=>s.chars[1].khMidWarriorTrial=1,
     s=>s.chars.push({...s.chars[0],id:'more',name:'越界'})]){
     const s=JSON.parse(raw);corrupt(s);check.throws(()=>khCheckImport(s));
   }
@@ -76,9 +83,9 @@ async function trial(){
   $('#slots').appendChild=d=>cards.push(d);
   document.createElement=()=>({querySelector(){return {}}});paintPortrait=()=>{};SEL=0;
   try{
-    buildTitle();check.equal(cards.length,7);check.ok(cards[6].innerHTML.includes(hero.name));
-    const choose=cards[6].onclick;cards.length=0;choose();check.equal(SEL,6);
-    check.ok(cards[6].className.includes('sel'));
+    buildTitle();check.equal(cards.length,slot+1);check.ok(cards[slot].innerHTML.includes(hero.name));
+    const choose=cards[slot].onclick;cards.length=0;choose();check.equal(SEL,slot);
+    check.ok(cards[slot].className.includes('sel'));
   }finally{paintPortrait=portrait}
   pickChar(SEL);SCREEN='city';
   check.equal(CH.id,hero.id);check.ok(!CH.qd.q11&&!CH.gold&&!CH.khShards&&!CH.khOrT&&!CH.khOrTry);
@@ -129,7 +136,7 @@ async function trial(){
       check.equal(bar.includes('w_tear'),i===1);check.ok(!bar.includes('w_execute'));
     }
     combat(st,i);
-    check.ok(saveGame());loadGame();check.equal(SAVE.cur,6);check.equal(CH.id,hero.id);
+    check.ok(saveGame());loadGame();check.equal(SAVE.cur,slot);check.equal(CH.id,hero.id);
     check.equal(khSpec(CH).ti,i);check.deepEqual(pack(),stock);
   }
   socWorld();check.equal(MEET.locked('ruins'),'');check.equal(MEET.locked('youdu',true),'');
@@ -142,7 +149,7 @@ async function trial(){
   p.x=p.px=boss.x;p.y=p.py=boss.y;
   p.target=G.input.ntPullId=boss.id;G.input.pull=1;
   tickG(G);check.ok(boss.combat);G=null;check.ok(!CH.qd.q11);
-  check.ok(delChar(6));pickChar(0);SCREEN='pop';check.match(await reject(),/已领取/);
+  check.ok(delChar(slot));pickChar(0);SCREEN='pop';check.match(await reject(),/已领取/);
   khCheckImport(JSON.parse(khReadDisk()));
 
   // 反序追加，验证三个额外名额互不占用。
@@ -150,6 +157,12 @@ async function trial(){
   khAppendTrial(khRoguePreset(CH.fac),'khRogueGift');
   khAppendTrial(khLowPaladinPreset(CH.fac),'khLowPaladinGift');
   check.equal(khCheckImport(JSON.parse(khReadDisk())).chars.length,7);
+  check.ok(addChar(newChar('seal','human','mage','普通五')));
+  check.ok(addChar(newChar('seal','human','priest','普通六')));
+  check.ok(!addChar(newChar('seal','human','mage','普通七')));
+  const expanded=khCheckImport(JSON.parse(khReadDisk()));
+  check.equal(expanded.chars.length,9);check.equal(expanded.cur,8);
+  check.equal(expanded.chars[8].name,'普通六');
 
   // 先领中配，在另一个阵营验证满配战士的独立领取资格。
   restore(old.solo);check.ok(addChar(newChar('star','kuafu','warrior','第二角色')));
@@ -185,5 +198,5 @@ const file=process.argv[2]||'index.html';
 // 旧存档由打开橙武的页面生成，再分别交给封存和打开的页面。
 const old=run(process.argv[3]||file,true,legacy);
 run(file,false,trial,old).then(()=>run(file,true,trial,old))
-  .then(()=>console.log('通过 · 中配战士与满配独立、六人档追加、回滚防重、选角换装、三系技能、重载与集合石'))
+  .then(()=>console.log('通过 · 中配战士与满配独立、旧四人档及六人档扩容至九人、回滚防重、选角换装、三系技能、重载与集合石'))
   .catch(e=>{console.error(e);process.exitCode=1});

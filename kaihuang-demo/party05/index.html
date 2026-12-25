@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="47caafbb87a4">
+<meta name="kh-ver" content="eb588de6cd6b">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -42,17 +42,21 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .tt b{font:700 30px var(--serif);letter-spacing:8px;color:#e8d8ac;text-shadow:0 2px 0 #000}
 .tt span{font:13px var(--serif);color:#a89f8c;letter-spacing:1px}
 .ver{position:absolute;right:calc(14px + var(--sr,0px));top:16px;font-size:11px;color:#6a645a}
-#slots{display:flex;gap:10px;flex:1;min-height:0;padding-bottom:4px}
+#slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:6px;flex:1;min-height:0;padding-bottom:4px}
 .card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:8px 6px;border:1px solid #4a4136;border-radius:4px;background:linear-gradient(rgba(30,27,24,.93),rgba(18,16,15,.93));position:relative}
 .card.sel{border-color:#c8a86a;box-shadow:0 0 0 1px #c8a86a,0 0 18px rgba(200,168,106,.22);background:linear-gradient(rgba(44,38,30,.95),rgba(22,19,16,.95))}
 .card .pt{height:170px;width:116px;flex:0 0 auto}
 .card .cn{font:700 17px var(--serif);color:#f0e4c4;letter-spacing:2px;margin-top:2px}
 .card .cs{font-size:11.5px;color:#a89f8c;margin-top:2px;text-align:center}
-#slots:has(>.card:nth-child(5)) .pt{max-width:100%;object-fit:contain}
-#slots:has(>.card:nth-child(5)) .cn{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0}
-#slots:has(>.card:nth-child(6)){gap:5px}
-#slots:has(>.card:nth-child(6)) .card{padding:6px 3px}
-#slots:has(>.card:nth-child(6)) .pt{min-height:0;flex-shrink:1}
+#slots .card{min-height:0;padding:6px 3px;container-type:inline-size;justify-content:center}
+#slots .pt{max-width:100%;min-height:0;flex-shrink:1;object-fit:contain}
+#slots .cn{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0;font-size:clamp(12px,16cqi,17px)}
+/* 普通六格同排。额外体验角色改用两行，窄屏也能直接点到最后一位。 */
+#slots:has(>.card:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+#slots:has(>.card:nth-child(9)){grid-template-columns:repeat(5,minmax(0,1fr))}
+#slots:has(>.card:nth-child(7)) .card{padding:3px;gap:1px}
+#slots:has(>.card:nth-child(7)) .cn{margin-top:0;font-size:14px}
+#slots:has(>.card:nth-child(7)) .cs{margin-top:0;line-height:1.2}
 .card.empty{justify-content:center;gap:8px;border-style:dashed;color:#8a8272;font:15px var(--serif);letter-spacing:2px}
 .card.empty i{font:300 44px/1 var(--serif);font-style:normal;color:#6a5f4a}
 #tbot{display:flex;align-items:center;gap:10px;padding:8px 2px 12px}
@@ -314,11 +318,11 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .khLibrary>div{font:14px var(--serif);color:#d7b87a;margin:9px 0 4px}
 #cbar .meet-gate{border-color:#947346;color:#e7cb91}
 .khLibrary button{margin:2px 4px 2px 0}.khLibrary .khOn{border-color:#f1d796;color:#f1d796;background:#57432b}
-#slots .khNew{padding:0 0 14px;position:relative;overflow:hidden;gap:5px;background:#181410;border-style:solid;border-color:#5e4d39;transition:border-color .15s;justify-content:flex-end}
+#slots .khNew{padding:0 0 12px;position:relative;overflow:hidden;gap:5px;background:#181410;border-style:solid;border-color:#5e4d39;transition:border-color .15s;justify-content:center}
 #slots .khNew:hover,#slots .khNew:focus-visible{border-color:#e6b967}
 .khTitleArt{display:block;width:100%;max-width:255px;flex:1;object-fit:contain;min-height:0;max-height:280px;aspect-ratio:340/374}
-.khNew .khCall{color:#ead29c;font-weight:600;font-size:16px;letter-spacing:2px}
-.khNew small{color:#b6a892;font:12px var(--serif);letter-spacing:2px}
+.khNew .khCall{color:#ead29c;font-weight:600;font-size:clamp(12px,14cqi,16px);letter-spacing:0;white-space:nowrap}
+.khNew small{color:#b6a892;font:12px var(--serif);font-size:clamp(10px,11cqi,12px);letter-spacing:0;white-space:nowrap}
 .ver{color:#b49a6a}.tt span{color:#c5b18e}
 /* 主城视野。固定操作入口沿用旧位置，面板留出中央的城门和天际线。 */
 #s-city.vista{--lacquer:#15233f;--deep:#0d1222;--edge:#be9b5b;--ink:#faf0d5;--sub:#d9def0}
@@ -17158,13 +17162,17 @@ case 'priest2':shadowTick(g,u,s);break
 }
 return {cost,cast,wardMul,before,after,mul,hit,guard,hurt,wounded,absorb,healMul,heal,tick}
 })();
-const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
+const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 6;
 const IDLE_PER_H = 65, IDLE_LOOT_PER_H = 4, IDLE_MAX_H = 12;
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 const xpNeed = L => Math.round((45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20)));
 const mobXp = (m, L) => { const d = m - L; return Math.round((45 + 12 * m) * (d <= -5 ? .1 : d <= -3 ? .5 : d >= 3 ? 1.2 : 1)) };
 const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, TIER_MAX);      // 绿装的档：每两级一档，0–9
 function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
+function khTrialName(base){
+return ['','一','二','三','四','五','六','七','八'].map(s=>base+s)
+.find(n=>n.length<=6&&SAVE.chars.every(c=>c.name!==n));
+}
 function newChar(fac, race, cls, name) {
 const C = CLS[cls];
 return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: C.sk.concat(''), barSet: 0, tv: TAL_VER,
@@ -17827,7 +17835,12 @@ return SAVE
 }
 function tkFix(c) { if (c.tkFix) return; tankTaunt(c); c.tkFix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; if(CH&&typeof khCollectSync==='function')khCollectSync(CH); return CH }
-function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; eachSkillBar(ch, lvLearn); if(typeof khCollectSync==='function')khCollectSync(ch,true); SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
+function addChar(ch) {
+if(khFreeCharSlots(SAVE.chars)<=0)return false;
+eachSkillBar(ch,lvLearn);
+if(typeof khCollectSync==='function')khCollectSync(ch,true);
+SAVE.chars.push(ch);pickChar(SAVE.chars.length-1);saveGame();return true
+}
 function delChar(i){
 if(!SAVE.chars[i])return false;
 const priorStable=SAVE.khStable;
@@ -18114,7 +18127,7 @@ return [
 }
 function khMidWarriorPreset(fac){
 const bad=()=>{throw Error('中配战士配装与当前版本不兼容，未领取。')};
-const name=['','一','二','三','四','五','六'].map(s=>'破军'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+const name=khTrialName('破军');
 if(!name)throw Error('战士角色名已被占用，原角色已保留。');
 const hero=newChar(fac,fac==='star'?'kuafu':'human','warrior',name),owned=new Set();
 hero.lv=LV_CAP;hero.khWarriorTrial=1;hero.khMidWarriorTrial=1;
@@ -18190,7 +18203,7 @@ return true;
 function khHunterPreset(fac){
 const bad=()=>{throw Error('猎人配装与当前版本不兼容，未领取。')};
 const base=TREE.hunter[0].t.find(t=>t.row===5)?.n||'穿杨';
-const name=['','一','二','三'].map(s=>base+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+const name=khTrialName(base);
 if(!name)throw Error('猎人角色名已被占用，原角色已保留。');
 const hero=newChar(fac,BOT_RACE[fac].hunter,'hunter',name);
 hero.lv=LV_CAP;hero.khHunterTrial=1;
@@ -18243,7 +18256,7 @@ if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.act
 return {error:'请先完成存档同步，再领取'+label+'。'};
 if(save[flag]||save.chars.some(c=>c[trial]&&(gift!==KH_PALADIN_GIFT||!c.khLowPaladinTrial)))return {error:'本存档已领取过'+tier+label+'。'};
 const extra=gift===KH_MID_WARRIOR_GIFT||gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
-if(!extra&&save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
+if(!extra&&khFreeCharSlots(save.chars)<=0)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
 const hero=make(ch.fac),rank=KH_LEGEND_ON?'橙武和橙装均未升阶':'橙装未升阶，橙武本赛季封存';
 khAppendTrial(hero,flag);
 if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，'+rank+'。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
@@ -18269,7 +18282,7 @@ return true;
 function khLowPaladinPreset(fac){return khPaladinPreset(fac,true)}
 function khPaladinPreset(fac,low=false){
 const bad=()=>{throw Error('圣骑士配装与当前版本不兼容，未领取。')};
-const name=['','一','二','三','四','五'].map(s=>(low?'曙光':'陨光')+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+const name=khTrialName(low?'曙光':'陨光');
 if(!name)throw Error('圣骑士角色名已被占用，原角色已保留。');
 const hero=newChar(fac,RAID_RACE[fac].paladin[0],'paladin',name);
 hero.lv=LV_CAP;hero.khPaladinTrial=1;
@@ -18322,7 +18335,7 @@ return true;
 }
 function khRoguePreset(fac){
 const bad=()=>{throw Error('刺客配装与当前版本不兼容，未领取。')};
-const name=['','一','二','三','四','五'].map(s=>'夜刃'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+const name=khTrialName('夜刃');
 if(!name)throw Error('刺客角色名已被占用，原角色已保留。');
 const hero=newChar(fac,BOT_RACE[fac].rogue,'rogue',name);
 hero.lv=LV_CAP;hero.khRogueTrial=1;
@@ -53126,7 +53139,9 @@ const KH_TITLE_RIDERS=[
 ['warrior','human','seal','horse','#793f2d','#ffc566'],
 ['mage','zhong','star','kunpeng','#23465f','#80deff'],
 ['hunter','elf','seal','deer','#275043','#e7e39a'],
-['priest','qingqiu','star','fox','#643349','#ffc7c0']
+['priest','qingqiu','star','fox','#643349','#ffc7c0'],
+['paladin','dwarf','seal','baize','#77572c','#ffe09a'],
+['rogue','kuafu','star','nightwolf','#453360','#c9acff']
 ];
 function khTitlePortrait(cv,i) {
 if(!cv?.getContext)return;
@@ -53164,21 +53179,25 @@ c.restore()
 function buildTitle() {
 khRestoreButton();
 const box = $('#slots'); box.innerHTML = ''; if (SEL >= SAVE.chars.length) SEL = Math.max(0, SAVE.chars.length - 1); DEL_ARM = 0;
-const slots=Math.max(CHAR_MAX,SAVE.chars.length);
+const extra=khTrialExtraSlots(SAVE.chars),ordinary=SAVE.chars.length-extra;
+const slots=Math.max(SAVE.chars.length,CHAR_MAX+extra);
+const owned=new Set(SAVE.chars.map(ch=>ch.cls));
+const previews=KH_TITLE_RIDERS.map((_,i)=>i).sort((a,b)=>owned.has(KH_TITLE_RIDERS[a][0])-owned.has(KH_TITLE_RIDERS[b][0]));
 for (let i = 0; i < slots; i++) {
 const ch = SAVE.chars[i], d = document.createElement('button');
 if (ch) { d.className = 'card' + (i === SEL ? ' sel' : ''); d.innerHTML = '<canvas class="pt" width="260" height="380"></canvas><div class="cn">' + esc(ch.name) + '</div><div class="cs">' + ch.lv + ' 级 ' + RACE[ch.race].n + clsN(ch.cls, ch.fac) + '<br><span style="color:' + FAC[ch.fac].col2 + '">' + FAC[ch.fac].n + '</span>' + '</div>'; d.onclick = () => { sndInit(); sfx('click'); SEL = i; buildTitle() } }
 else {
-const [cls,race,fac]=KH_TITLE_RIDERS[i];
+const preview=previews[i-SAVE.chars.length], [cls,race,fac]=KH_TITLE_RIDERS[preview];
 d.className='card empty khNew';
 d.innerHTML='<canvas class="khTitleArt" width="340" height="374"></canvas><span class="khCall">＋ 新建角色</span><small>'+clsN(cls,fac)+' · '+CLS[cls].roleN+'</small>';
-khTitlePortrait(d.querySelector('.khTitleArt'),i);
+khTitlePortrait(d.querySelector('.khTitleArt'),preview);
 d.onclick=()=>{sndInit();sfx('click');Object.assign(NEW,{cls,race,fac});openCreate()}
 }
 box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), heroLook(ch));
 }
 const ch = SAVE.chars[SEL]; $('#tgo').disabled = false; $('#tgo').textContent=ch?'进入游戏':'创建角色'; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删除角色';
-$('#tnote').innerHTML = ch ? (slots>CHAR_MAX?'共 '+slots+' 名角色，含体验角色。备份见右上角。':'云存档与本地备份可在右上角查看。最多 ' + CHAR_MAX + ' 个角色。') : '选择角色后可更换职业。新角色从 1 级开始。';
+$('#tnote').textContent='角色栏 '+ordinary+' / '+CHAR_MAX+(extra?'　另有 '+extra+' 名体验角色':'')+
+(ordinary<CHAR_MAX?'　点空位新建，职业可自选。':'　云存档与备份见右上角。');
 }
 const NAMES = ['阿烈', '苍石', '白鸦', '铁眉', '青禾', '北辰', '霜刃', '乌云', '赤焰', '寒川', '灰羽', '石心', '长风', '夜雨', '星野', '荒牙', '木槿', '断河', '云起', '孤山'];
 function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; buildCreate(); uiShow('create') }
@@ -56091,11 +56110,13 @@ MET.snap[u.id]={joined:u.joinT,dmg:HUD.mBase?.[u.id]??u.dmg,d:{...G.led?.m[u.id]
 }
 if (typeof afterStage === 'function') { const f = afterStage; afterStage = function () { const r = f.apply(this, arguments); meterSnap(); return r } }
 if (typeof raidAfterStage === 'function') { const f = raidAfterStage; raidAfterStage = function () { const r = f.apply(this, arguments); meterSnap(); return r } }
-function khTrialSlotsFit(chars){
+function khTrialExtraSlots(chars){
 const rogue=chars.some(c=>c?.khRogueTrial===1),knight=chars.some(c=>c?.khLowPaladinTrial===1);
 const warrior=chars.some(c=>c?.khMidWarriorTrial===1);
-return chars.length<=CHAR_MAX+Number(rogue)+Number(knight)+Number(warrior);
+return Number(rogue)+Number(knight)+Number(warrior);
 }
+function khFreeCharSlots(chars){return CHAR_MAX+khTrialExtraSlots(chars)-chars.length}
+function khTrialSlotsFit(chars){return khFreeCharSlots(chars)>=0}
 function khCheckImport(save,repair=false){
 const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
 const num=(v,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isFinite(v)&&v>=lo&&v<=hi;
@@ -57670,7 +57691,7 @@ const outside=redeem?SCREEN!=='pop'||!CH||SAVE.chars[SAVE.cur]!==CH:SCREEN!=='tr
 if(outside||G||khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
 throw Error('请先核对存档并完成同步，再导入角色。');
 if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial&&!c.khMidWarriorTrial))throw Error('这份存档已领取过三系战士，请在选角页查看。');
-if(SAVE.chars.length>=CHAR_MAX)throw Error('角色栏已满，未替换任何角色。');
+if(khFreeCharSlots(SAVE.chars)<=0)throw Error('角色栏已满，未替换任何角色。');
 const match=SAVE.chars.filter(c=>c.cls==='mage'&&c.lv===40&&c.name===owner);
 if(match.length!==1)throw Error('请核对存档中是否只有一名对应的 40 级法师。');
 return match[0]
@@ -57686,7 +57707,7 @@ return khWarriorFromFits(card,khWarriorDestination(card.owner))
 function khWarriorFromFits(card,host){
 const bad=()=>{throw Error('战士配装与当前版本不兼容。')};
 if(!card.name.trim()||card.name!==khPlain(card.name).trim()||card.name.length>6)bad();
-const name=[card.name,card.name+'一',card.name+'二',card.name+'三'].find(n=>n.length<=6&&SAVE.chars.every(c=>c.name!==n));
+const name=khTrialName(card.name);
 if(!name)throw Error('同名角色已存在，未修改原角色。');
 const race=host.fac==='star'?'kuafu':'human';
 const hero=newChar(host.fac,race,'warrior',name),owned=new Set();

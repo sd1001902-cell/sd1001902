@@ -20,6 +20,7 @@ function compile(file,giftDigest,kunDigest) {
       trade:(s=SAVE,c=CH)=>khTradeKun(s,c),check:s=>khCheckImport(s),
       wish:()=>khLetterWish(Date.now()),
       pickChar, gift:(...args)=>khRedeemKunpeng(...args),
+      addSlot:(cls,name)=>addChar(newChar('seal','human',cls,name)),delChar,
       owns:id=>khMountOwned(CH,id),choose:id=>khMountChoose(CH,id),ride:()=>khRideOf(CH),
       saveGame, loadGame, khReadDisk, khPackSave, khUnpackSave, khInstallSave,
       khKeys, khNewCode, khNormCode, khPrintCode, khSealSave, khOpenBox,
@@ -207,10 +208,39 @@ async function kunTest(file){
   console.log('通过 · 巨鲲与鲲鹏独立赠礼、心愿、切角、重复领取、两种兑换失败回滚、碎片校验与备份');
 }
 
+async function slotTest(old,now){
+  const a=disk(),legacy=openPage(old,a);
+  for(const cls of ['warrior','mage','priest','hunter'])assert.ok(legacy.addSlot(cls,cls.slice(0,6)));
+  const prior=progress(legacy.save),live=openPage(now,a);
+  assert.deepEqual(progress(live.save),prior);
+  assert.ok(live.addSlot('paladin','骑士'));
+  assert.ok(live.addSlot('rogue','刺客'));
+  const six=JSON.parse(live.khReadDisk());
+  assert.equal(six.cur,5);assert.equal(six.chars.length,6);
+  assert.equal(new Set(six.chars.map(c=>c.cls)).size,6);
+  assert.equal(new Set(six.chars.map(c=>c.id)).size,6);
+  assert.deepEqual(progress(six).chars.slice(0,4),prior.chars);
+  assert.equal(live.addSlot('mage','超额'),false);
+  assert.deepEqual(JSON.parse(live.khReadDisk()),six);
+  assert.throws(()=>live.check({...six,chars:[...six.chars,six.chars[0]]}),/角色数量异常/);
+  const b=disk(),other=openPage(now,b);
+  assert.ok(other.khInstallSave(await other.khUnpackSave(await live.khPackSave(six))));
+  const reload=openPage(now,b);
+  assert.deepEqual(progress(reload.save),progress(six));
+  for(const [i,ch] of six.chars.entries())assert.equal(reload.pickChar(i).id,ch.id);
+  assert.ok(reload.delChar(2));assert.ok(reload.addSlot('mage','新角色'));
+  const replaced=openPage(now,b);
+  assert.deepEqual(progress(replaced.save).chars.slice(0,5),progress(six).chars.filter((_,i)=>i!==2));
+  assert.equal(replaced.hero.name,'新角色');
+  assert.deepEqual(progress(openPage(now,a).save),progress(six));
+  console.log('通过 · 旧四人档扩到六职业、拒绝第七个普通角色、备份换机、切角和删除补位');
+}
+
 async function main() {
   await kunTest(current);
   await giftTest(current);
   const now = compile(current), old = current === previous ? now : compile(previous);
+  await slotTest(old,now);
   const a = disk(), stale = openPage(old,a);
   assert.ok(stale.seed());
   const raw = a.getItem(key);

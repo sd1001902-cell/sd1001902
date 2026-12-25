@@ -109,9 +109,9 @@
 .khLibrary>div{font:14px var(--serif);color:#d7b87a;margin:9px 0 4px}
 #cbar .meet-gate{border-color:#947346;color:#e7cb91}
 .khLibrary button{margin:2px 4px 2px 0}.khLibrary .khOn{border-color:#f1d796;color:#f1d796;background:#57432b}
-#slots .khNew{padding:0 0 14px;position:relative;overflow:hidden;gap:5px;background:#181410;border-style:solid;border-color:#5e4d39;transition:border-color .15s;justify-content:flex-end}
+#slots .khNew{padding:0 0 12px;position:relative;overflow:hidden;gap:5px;background:#181410;border-style:solid;border-color:#5e4d39;transition:border-color .15s;justify-content:center}
 #slots .khNew:hover,#slots .khNew:focus-visible{border-color:#e6b967}
 .khTitleArt{display:block;width:100%;max-width:255px;flex:1;object-fit:contain;min-height:0;max-height:280px;aspect-ratio:340/374}
-.khNew .khCall{color:#ead29c;font-weight:600;font-size:16px;letter-spacing:2px}
-.khNew small{color:#b6a892;font:12px var(--serif);letter-spacing:2px}
+.khNew .khCall{color:#ead29c;font-weight:600;font-size:clamp(12px,14cqi,16px);letter-spacing:0;white-space:nowrap}
+.khNew small{color:#b6a892;font:12px var(--serif);font-size:clamp(10px,11cqi,12px);letter-spacing:0;white-space:nowrap}
 .ver{color:#b49a6a}.tt span{color:#c5b18e}

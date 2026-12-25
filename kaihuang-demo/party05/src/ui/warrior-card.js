@@ -5,7 +5,7 @@ function khWarriorDestination(owner,redeem=false){
   if(outside||G||khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
     throw Error('请先核对存档并完成同步，再导入角色。');
   if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial&&!c.khMidWarriorTrial))throw Error('这份存档已领取过三系战士，请在选角页查看。');
-  if(SAVE.chars.length>=CHAR_MAX)throw Error('角色栏已满，未替换任何角色。');
+  if(khFreeCharSlots(SAVE.chars)<=0)throw Error('角色栏已满，未替换任何角色。');
   const match=SAVE.chars.filter(c=>c.cls==='mage'&&c.lv===40&&c.name===owner);
   if(match.length!==1)throw Error('请核对存档中是否只有一名对应的 40 级法师。');
   return match[0]
@@ -21,7 +21,7 @@ function khReadWarriorCard(raw){
 function khWarriorFromFits(card,host){
   const bad=()=>{throw Error('战士配装与当前版本不兼容。')};
   if(!card.name.trim()||card.name!==khPlain(card.name).trim()||card.name.length>6)bad();
-  const name=[card.name,card.name+'一',card.name+'二',card.name+'三'].find(n=>n.length<=6&&SAVE.chars.every(c=>c.name!==n));
+  const name=khTrialName(card.name);
   if(!name)throw Error('同名角色已存在，未修改原角色。');
   const race=host.fac==='star'?'kuafu':'human';
   const hero=newChar(host.fac,race,'warrior',name),owned=new Set();

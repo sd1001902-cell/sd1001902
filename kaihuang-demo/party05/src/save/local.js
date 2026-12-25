@@ -159,7 +159,12 @@ function loadGame() {
 /* 1.0.2 以前的坦克：点了副系的断岳、狂暴、普照、审判，挑衅被顶掉了。读档时放回来一次（13_talents.js 的 tankTaunt：放进坦克用不上的格子，没有这种格子就不动；记 tkFix，以后不再管） */
 function tkFix(c) { if (c.tkFix) return; tankTaunt(c); c.tkFix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; if(CH&&typeof khCollectSync==='function')khCollectSync(CH); return CH }
-function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; eachSkillBar(ch, lvLearn); if(typeof khCollectSync==='function')khCollectSync(ch,true); SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
+function addChar(ch) {
+  if(khFreeCharSlots(SAVE.chars)<=0)return false;
+  eachSkillBar(ch,lvLearn);
+  if(typeof khCollectSync==='function')khCollectSync(ch,true);
+  SAVE.chars.push(ch);pickChar(SAVE.chars.length-1);saveGame();return true
+}
 function delChar(i){
   if(!SAVE.chars[i])return false;
   const priorStable=SAVE.khStable;

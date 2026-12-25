@@ -25,7 +25,7 @@ function simulate(){
       verify(khCityArt.get(fac)?.width>0,'主城图未就绪');
       draw('city-'+fac,LW,LH,cv=>paintCity(cv.getContext('2d'),fac,1.2,null));
     }
-    for(let i=0;i<4;i++)draw('card-'+i,340,374,cv=>khTitlePortrait(cv,i));
+    for(let i=0;i<CHAR_MAX;i++)draw('card-'+i,340,374,cv=>khTitlePortrait(cv,i));
     for(const m of Object.keys(KH_MOUNTS))draw('mount-'+m,482,268,cv=>khMountPortrait(cv.getContext('2d'),m,241,202,344,1.25,{}));
   }
   const parts=KH_WEAVE_PARTS.filter(Boolean);

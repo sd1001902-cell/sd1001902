@@ -32,6 +32,12 @@ async function trial(){
   const four=khReadDisk();
   check.equal(SAVE.chars.length,4);check.ok((await claim(rogue)).rogue);
   check.equal(SAVE.chars.length,5);
+  // 已领取的体验角色保留原位置，新增的两个普通名额仍可正常创建。
+  check.ok(addChar(newChar('seal','human','hunter','普通五')));
+  check.ok(addChar(newChar('seal','human','priest','普通六')));
+  const slot=SAVE.chars.length;
+  check.equal(slot,7);
+  pickChar(0);check.ok(saveGame());
   check.ok(!addChar(newChar('seal','human','mage','普通建角')));
   await reject(low.slice(0,-1)+(low.endsWith('X')?'Y':'X'));
   await reject(low,()=>false);
@@ -49,29 +55,29 @@ async function trial(){
   check.match(await reject(),/已领取/);
   const {paladin:hero,message}=both.find(r=>r.paladin);
   check.match(message,/英雄 T1/);check.equal(message.includes('橙武本赛季封存'),!KH_LEGEND_ON);check.ok(message.includes(String(charStats(hero).il)));
-  check.equal(CH,host);check.equal(SAVE.cur,0);check.equal(SAVE.chars.length,6);
-  check.equal(SAVE.chars[5],hero);check.notEqual(hero.name,medium.name);
+  check.equal(CH,host);check.equal(SAVE.cur,0);check.equal(SAVE.chars.length,slot+1);
+  check.equal(SAVE.chars[slot],hero);check.notEqual(hero.name,medium.name);
   check.equal(hero.cls,'paladin');check.equal(hero.lv,40);check.equal(hero.fac,host.fac);
   check.equal(hero.khPaladinTrial,1);check.equal(hero.khLowPaladinTrial,1);
   const raw=khReadDisk(),saved=khCheckImport(JSON.parse(raw));
-  check.deepEqual(saved.chars.slice(0,5),original.chars);
+  check.deepEqual(saved.chars.slice(0,slot),original.chars);
   for(const key of [mid,rogue,low])check.ok(!raw.includes(key));
   for(const f of ['khPaladinGift','khRogueGift','khLowPaladinGift'])check.equal(saved[f],1);
-  for(const corrupt of [s=>delete s.khLowPaladinGift,s=>delete s.chars[5].khLowPaladinTrial,
-    s=>delete s.chars[5].khPaladinTrial,s=>s.chars[3].khLowPaladinTrial=1,
+  for(const corrupt of [s=>delete s.khLowPaladinGift,s=>delete s.chars[slot].khLowPaladinTrial,
+    s=>delete s.chars[slot].khPaladinTrial,s=>s.chars[3].khLowPaladinTrial=1,
     s=>s.chars.push({...s.chars[0],id:'more',name:'越界'})]){
     const s=JSON.parse(raw);corrupt(s);check.throws(()=>khCheckImport(s));
   }
   loadGame();SCREEN='pop';
   for(const key of [low,mid,rogue])check.match(await reject(key),/已领取/);
-  // 检查第六个角色的真实选角回调，只省略画布绘制。
+  // 检查第八个角色的真实选角回调，只省略画布绘制。
   const cards=[],portrait=paintPortrait;
   $('#slots').appendChild=d=>cards.push(d);
   document.createElement=()=>({querySelector(){return {}}});paintPortrait=()=>{};SEL=0;
   try{
-    buildTitle();check.equal(cards.length,6);check.ok(cards[5].innerHTML.includes(hero.name));
-    const choose=cards[5].onclick;cards.length=0;choose();check.equal(SEL,5);
-    check.ok(cards[5].className.includes('sel'));
+    buildTitle();check.equal(cards.length,slot+1);check.ok(cards[slot].innerHTML.includes(hero.name));
+    const choose=cards[slot].onclick;cards.length=0;choose();check.equal(SEL,slot);
+    check.ok(cards[slot].className.includes('sel'));
   }finally{paintPortrait=portrait}
   pickChar(SEL);SCREEN='city';
   check.equal(CH.id,hero.id);check.ok(!CH.qd.q11&&!CH.gold&&!CH.khShards&&!CH.khOrT&&!CH.khOrTry);
@@ -102,7 +108,7 @@ async function trial(){
       for(const skill of [INTR_SK.paladin,['pl_taunt','pl_dawn','pl_judge'][i],...khMainSkills(CH,khSpec(CH))])
         check.ok(bar.includes(skill),skill);
     }
-    check.ok(saveGame());loadGame();check.equal(SAVE.cur,5);check.equal(CH.id,hero.id);
+    check.ok(saveGame());loadGame();check.equal(SAVE.cur,slot);check.equal(CH.id,hero.id);
     check.equal(khSpec(CH).ti,i);check.deepEqual(pack(),stock);
   }
   // 未做遗迹任务也可使用集合石，实际进入英雄幽都。
@@ -115,7 +121,7 @@ async function trial(){
   p.x=p.px=boss.x;p.y=p.py=boss.y;
   p.target=G.input.ntPullId=boss.id;G.input.pull=1;
   tickG(G);check.ok(boss.combat);G=null;check.ok(!CH.qd.q11);
-  check.ok(delChar(5));pickChar(0);SCREEN='pop';check.match(await reject(),/已领取/);
+  check.ok(delChar(slot));pickChar(0);SCREEN='pop';check.match(await reject(),/已领取/);
   khCheckImport(JSON.parse(khReadDisk()));
 
   // 四人档反过来先加低配骑士，再加刺客，两个额外名额独立。
@@ -156,5 +162,5 @@ function play(on){
     .runInNewContext(context,{timeout:12000});
   return context.result;
 }
-play(false).then(()=>play(true)).then(()=>console.log('通过 · 低配圣骑与中配、刺客独立，双顺序追加第六人、回滚、防重、选角、三系英雄幽都装备、重载和集合石'))
+play(false).then(()=>play(true)).then(()=>console.log('通过 · 低配圣骑与中配、刺客独立，双顺序追加、六普通加双体验、回滚、防重、选角、三系英雄幽都装备、重载和集合石'))
   .catch(e=>{console.error(e);process.exitCode=1});

@@ -1,9 +1,11 @@
-// 常规建角仍限四位。低配刺客、低配骑士和中配战士各可追加一位，找回时不要求原来的排列顺序。
-function khTrialSlotsFit(chars){
+// 三种独立体验角色各自多开一格，不占普通栏。按身份统计，兑换、删除和找回顺序不影响名额。
+function khTrialExtraSlots(chars){
   const rogue=chars.some(c=>c?.khRogueTrial===1),knight=chars.some(c=>c?.khLowPaladinTrial===1);
   const warrior=chars.some(c=>c?.khMidWarriorTrial===1);
-  return chars.length<=CHAR_MAX+Number(rogue)+Number(knight)+Number(warrior);
+  return Number(rogue)+Number(knight)+Number(warrior);
 }
+function khFreeCharSlots(chars){return CHAR_MAX+khTrialExtraSlots(chars)-chars.length}
+function khTrialSlotsFit(chars){return khFreeCharSlots(chars)>=0}
 // 外部档一律先校验 JSON 数据，再交给原有读档迁移。这里不改 SAVE、角色或传入对象。
 function khCheckImport(save,repair=false){
   const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};

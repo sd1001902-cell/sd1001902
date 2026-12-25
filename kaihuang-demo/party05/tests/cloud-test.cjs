@@ -53,7 +53,11 @@ function compile() {
         g.tick++;khRelBattle(g,boss,true,true);
         // 固定箱内物品和掷点顺序，赠予和领取用正式结算。第二件留给两端处理。
         const member={guildId:p.i,n:p.n,cls:p.c,choice:'pass',v:0,dice:[]};
-        const gift=Object.keys(ITEM).find(id=>!ITEM[id].heroic&&!khSealed(id)&&khGuildUpgrade(CH,{id},member));
+        const gift=Object.keys(ITEM).find(id=>{
+          if(ITEM[id].heroic||khSealed(id))return false;
+          const upgrade=khGuildUpgrade(CH,{id},member);
+          return upgrade&&!upgrade.stored; // 只可留作备用的套装不能由队长赠出。
+        });
         if(!gift)throw Error('找不到会员可用的提升装备');
         const rolls=[gift,'set3_mage_hands'].map(id=>{
           const row={id,boss,kills:1,rolls:[{me:1,n:CH.name,cls:CH.cls,choice:'',v:0,dice:[]},{...member}]};
@@ -90,6 +94,12 @@ function compile() {
         // 先执行一次旧角色技能栏和图鉴迁移，隔离云端往返与本机首次读档的变化。
         if(!saveGame())return false;
         loadGame(); return saveGame();
+      },
+      fillSlots(){
+        for(const cls of ['hunter','priest','paladin','rogue']){
+          if(!addChar(newChar('seal','human',cls,CLS[cls].n)))throw Error('无法创建'+cls);
+        }
+        loadGame();return saveGame()
       },
       dress(active){
         CH=SAVE.chars[SAVE.cur];
@@ -223,6 +233,21 @@ async function fixture(){
   assert.equal(b.KC.meta.base,1);
   assert.deepEqual(clone(b.save.chars),JSON.parse(before).chars);
   return {server,a,b,code};
+}
+
+async function sixSlots(){
+  const {a,b}=await fixture();
+  assert.ok(a.fillSlots());
+  assert.equal(a.save.chars.length,6);assert.equal(a.save.cur,5);
+  await a.sync();await b.sync();
+  const peer=b.reopen();
+  assert.equal(peer.save.cur,5);
+  assert.deepEqual(clone(peer.save.chars),clone(a.save.chars));
+  assert.ok(peer.change(876));await peer.sync();await a.sync();
+  const restored=a.reopen();
+  assert.equal(restored.gold,876);assert.equal(restored.save.cur,5);
+  assert.deepEqual(clone(restored.save.chars),clone(peer.save.chars));
+  console.log('通过 · 六职业双端同步、第六栏进度回传与其余五人隔离');
 }
 
 async function roundTrip(){
@@ -687,7 +712,7 @@ async function throttle(){
   console.log('通过 · 野外自动 60 秒 0 次、90 秒 1 次，回城、聊天 5 分钟、后台与立即同步');
 }
 async function run(){
-  for(const test of [longHistory,handoff,throttle,roundTrip,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
+  for(const test of [longHistory,handoff,throttle,roundTrip,sixSlots,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
 process.exitCode=1;

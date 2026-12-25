@@ -1,6 +1,6 @@
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
-const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
+const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 6;
 const IDLE_PER_H = 65, IDLE_LOOT_PER_H = 4, IDLE_MAX_H = 12;      // 经验与金币、装备分开结算，离线最多 12 小时
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 // 按同级普通怪折算。前期较快，10、20 级各换一次斜率，后期逐级放缓。
@@ -8,6 +8,11 @@ const xpNeed = L => Math.round((45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L
 const mobXp = (m, L) => { const d = m - L; return Math.round((45 + 12 * m) * (d <= -5 ? .1 : d <= -3 ? .5 : d >= 3 ? 1.2 : 1)) };
 const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, TIER_MAX);      // 绿装的档：每两级一档，0–9
 function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
+// 最多六个普通角色加三名独立体验角色，追加时可能已有八个重名候选。
+function khTrialName(base){
+  return ['','一','二','三','四','五','六','七','八'].map(s=>base+s)
+    .find(n=>n.length<=6&&SAVE.chars.every(c=>c.name!==n));
+}
 function newChar(fac, race, cls, name) {
   const C = CLS[cls];
   return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: C.sk.concat(''), barSet: 0, tv: TAL_VER,

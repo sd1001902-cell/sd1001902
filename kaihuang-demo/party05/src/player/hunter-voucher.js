@@ -27,7 +27,7 @@ function khHunterTrain(ch,ti){
 function khHunterPreset(fac){
   const bad=()=>{throw Error('猎人配装与当前版本不兼容，未领取。')};
   const base=TREE.hunter[0].t.find(t=>t.row===5)?.n||'穿杨';
-  const name=['','一','二','三'].map(s=>base+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+  const name=khTrialName(base);
   if(!name)throw Error('猎人角色名已被占用，原角色已保留。');
   const hero=newChar(fac,BOT_RACE[fac].hunter,'hunter',name);
   hero.lv=LV_CAP;hero.khHunterTrial=1;
@@ -83,7 +83,7 @@ async function khRedeemTrial(gift,code,stillOpen){
     if(save[flag]||save.chars.some(c=>c[trial]&&(gift!==KH_PALADIN_GIFT||!c.khLowPaladinTrial)))return {error:'本存档已领取过'+tier+label+'。'};
     // 中配战士、低配刺客和低配骑士可各自追加一次，仍由存档校验核对具体身份。
     const extra=gift===KH_MID_WARRIOR_GIFT||gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
-    if(!extra&&save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
+    if(!extra&&khFreeCharSlots(save.chars)<=0)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
     const hero=make(ch.fac),rank=KH_LEGEND_ON?'橙武和橙装均未升阶':'橙装未升阶，橙武本赛季封存';
     khAppendTrial(hero,flag);
     if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，'+rank+'。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
@@ -112,7 +112,7 @@ function khPaladinTrain(ch,ti){
 function khLowPaladinPreset(fac){return khPaladinPreset(fac,true)}
 function khPaladinPreset(fac,low=false){
   const bad=()=>{throw Error('圣骑士配装与当前版本不兼容，未领取。')};
-  const name=['','一','二','三','四','五'].map(s=>(low?'曙光':'陨光')+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+  const name=khTrialName(low?'曙光':'陨光');
   if(!name)throw Error('圣骑士角色名已被占用，原角色已保留。');
   const hero=newChar(fac,RAID_RACE[fac].paladin[0],'paladin',name);
   hero.lv=LV_CAP;hero.khPaladinTrial=1;
@@ -169,7 +169,7 @@ function khRogueTrain(ch,ti){
 
 function khRoguePreset(fac){
   const bad=()=>{throw Error('刺客配装与当前版本不兼容，未领取。')};
-  const name=['','一','二','三','四','五'].map(s=>'夜刃'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+  const name=khTrialName('夜刃');
   if(!name)throw Error('刺客角色名已被占用，原角色已保留。');
   const hero=newChar(fac,BOT_RACE[fac].rogue,'rogue',name);
   hero.lv=LV_CAP;hero.khRogueTrial=1;
