@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 1
           sparse-checkout: sim
       - id: p
-        run: node -e "const n=Math.min(20,require('./sim/plan.json').shards||20);console.log('n='+n+'\nlist='+JSON.stringify([...Array(n).keys()]))" >> "$GITHUB_OUTPUT"
+        run: node -e "const n=Math.min(process.env.GITHUB_REF_NAME==='kh-sim'?14:4,require('./sim/plan.json').shards||20);console.log('n='+n+'\nlist='+JSON.stringify([...Array(n).keys()]))" >> "$GITHUB_OUTPUT"
   run:
     needs: plan
     runs-on: ubuntu-latest

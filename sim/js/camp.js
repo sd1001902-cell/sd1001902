@@ -1,7 +1,7 @@
 // 从刚满级开始逐周打：真实选人、真实战斗、真实掉落和掷点、队友自己换装、熟练自己涨。要和 raid.js 一起用。
 // ARG={worlds:[{w,cls,ti}],weeks:4,keys:8,tries:4,style:'near'|'best'}。每次开打输出一行，每周末输出一行小结。
 loadGame();SND_ON=false;
-const AC=JSON.parse(ARG),DSKC=[...disk.entries()];
+const AC={worlds:[],...JSON.parse(ARG)},DSKC=[...disk.entries()];
 drivePlayer=function(g,b,o){
   const p=g.player;if(!p.alive||!b.combat)return;
   if(['wolf','stone'].includes(g.night?.cast?.kind))dutyHold(p);
@@ -71,6 +71,9 @@ function campWorld(o){
     const pil=charStats(CH).il,ps=counts(CH.eq),seed=45119+o.w*977+(att++)*1911;reseed(seed);
     const g=startRaid(dg,boss,seed,{heroic:h}),b=toBoss(g,boss);pull(g,b);
     for(let i=0;i<60&&!b.combat;i++){tickG(g);crewEvents(g);g.ev.length=0}
+    // 第一次面对这个首领时的真实家底，留给 replay.js 反复试数值
+    if(AC.snap&&k===1){const gear={},mem={};for(const m of mates){const p=khBotProfile(CH,m.id,m.n,m.c,m.r,LV_CAP);if(p?.key&&CH.khCrewGear?.[p.key]){const {eq,lv,path}=CH.khCrewGear[p.key];gear[p.key]={eq,lv,path}}if(CH.crewMem?.[m.n]?.master)mem[m.n]=CH.crewMem[m.n].master}
+      out(JSON.stringify({x:'s',w:o.w,wk:week,cls:o.cls,ti:o.ti,dg,h:h?1:0,b:boss,eq:CH.eq,orT:CH.khOrT,team:CH.meetStone['10_0'].map(m=>m&&{n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,src:m.src,raidTier:m.raidTier}),gear,mem}))}
     const bots=g.party.filter(u=>u!==g.player),cil=avg(bots.map(u=>u.il||u.gear?.il||0)),xp=avg(bots.map(u=>khCrewLevel(u.khCrewXP?.[raidCrewId(boss)]))),d0=g.party.reduce((s,u)=>s+u.dmg,0);
     const r=battle(g,b,{});crewRaidFinish(g,r.win,boss);
     out(JSON.stringify({x:'b',w:o.w,c:o.cls+o.ti,wk:week,d:day,dg,h:h?1:0,b:boss,k,win:r.win?1:0,t:r.t,hp:r.hp,dead:r.deaths,why:r.reason,pil,cil:+cil.toFixed(1),ps,xp:+xp.toFixed(1),team:Math.round((g.party.reduce((s,u)=>s+u.dmg,0)-d0)/Math.max(1,r.t)),dps:Math.round(g.player.dmg/Math.max(1,r.pdead||r.t)),err:r.err||undefined}));

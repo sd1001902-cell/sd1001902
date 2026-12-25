@@ -12,6 +12,8 @@ for(const T of P.tasks){
   else if(T.kind==='ks'){for(const r of T.arg.runs)for(let i=0;i<(T.rep||1);i++)L.push({...r,n:1,from:(r.from||0)+i});
     for(let k=0;k*C<L.length;k++)units.push({T,arg:{...T.arg,runs:L.filter((_,j)=>j%Math.ceil(L.length/C)===k)},cost:(T.sec||1.4)*C})}
   else if(T.kind==='dm'){for(const g of T.arg.gear)for(const s of T.specs)units.push({T,arg:{...T.arg,gear:[g],specs:[s]},cost:T.sec||3})}
+  else if(T.kind==='rp'){const n=JSON.parse(fs.readFileSync(path.join(root,'data',T.data),'utf8')).map((o,i)=>[o,i]).filter(([o])=>!T.only||T.only.includes(o.dg+o.h)||T.only.includes(o.b)).map(x=>x[1]);
+    for(let k=0;k*C<n.length;k++)units.push({T,arg:{...T.arg,data:path.join(root,'data',T.data),idx:n.filter((_,j)=>j%Math.ceil(n.length/C)===k)},cost:(T.sec||2.6)*C*(T.arg?.rep||1)})}
   else if(T.kind==='test'){for(const f of execFileSync('git',['ls-tree','--name-only',P.versions[T.ver].ref+':kaihuang-demo/party05/tests'],{encoding:'utf8'}).split('\n').filter(f=>/-test\.cjs$/.test(f)))units.push({T,file:f,cost:T.sec||12})}
   else if(T.kind==='cmd')units.push({T,file:T.file,args:T.args||[],cost:T.sec||30});      // 跑仓库里带参数的脚本，原样留下输出
   else units.push({T,arg:T.arg,cost:T.sec||20});
@@ -34,7 +36,9 @@ for(const name of new Set(mine.filter(u=>!u.file).map(u=>u.T.ver))){
   fs.writeFileSync(path.join(d,'index.html'),show('index.html'));fs.writeFileSync(path.join(d,'heroic-gear-sim.cjs'),show('tests/heroic-gear-sim.cjs'));
   if(v.diff)execFileSync('patch',['-s',path.join(d,'index.html'),path.join(root,'diff',v.diff)]);
   let h=fs.readFileSync(path.join(d,'index.html'),'utf8');
-  for(const [a,b] of [['return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill};'],...(v.sub||[])]){if(h.split(a).length!==2)throw Error(name+' 找不到要换的那句：'+a);h=h.replace(a,()=>b)}
+  // 正式版没有自动补人。模拟要快速组队，把补人的代码放回这份网页
+  const seam='return {open,apply,replace,chatSlots};',open=h.includes('function fill(q)')?'return {open,apply,replace,chatSlots,roster,fill};':fs.readFileSync(path.join(root,'js/fill.txt'),'utf8')+'\n  return {open,apply,replace,chatSlots,roster,fill};';
+  for(const [a,b] of [[seam,open],...(v.sub||[])]){if(h.split(a).length!==2)throw Error(name+' 找不到要换的那句：'+a);h=h.replace(a,()=>b)}
   fs.writeFileSync(path.join(d,'index.html'),h);V[name]=path.join(d,'index.html');
 }
 const t1=Date.now(),cpu=os.availableParallelism?.()||os.cpus().length;let bad=0,busy=0;
