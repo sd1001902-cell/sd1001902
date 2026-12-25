@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-26 · [`0a0dd9fa`](https://github.com/sd1001902-cell/sd1001902/commit/0a0dd9fa36399ae8086ae93641211f6d4592141f)。05 入口最近改动 [`0a0dd9fa`](https://github.com/sd1001902-cell/sd1001902/commit/0a0dd9fa36399ae8086ae93641211f6d4592141f)，文件哈希 `c64c2a5bce150f2ff16f1bdeda71c32edda44a57`。
+最近游戏提交 2026-12-26 · [`9e58d1fd`](https://github.com/sd1001902-cell/sd1001902/commit/9e58d1fd18f88f593187cdbc81511778fffb0c51)。05 入口最近改动 [`9e58d1fd`](https://github.com/sd1001902-cell/sd1001902/commit/9e58d1fd18f88f593187cdbc81511778fffb0c51)，文件哈希 `8d56cf5dde7149aabb8b4b62579c04ce4e161918`。
 
 05 源码共 353 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 玩家在野外、五人本和秘境开全自动时，主修强化与手动一致触发和消耗，层数和亮键照常显示。按主修另乘系数，自己按仍强一成。手动、基础自动、团本、竞技场、战场和电脑队友不变。
+本次设计记录 · 点了退射的猎人在全自动里跑动时翻滚，同一拍放掉瞬发瞄射。落点和路上有危险、贴墙、出射程、贴近首领都不滚。基础自动、手动和电脑队友不变。
 <!-- /kh:auto -->
 
 ## 猎人全自动的翻滚（2026-12-26）
