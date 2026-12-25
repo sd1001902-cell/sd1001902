@@ -38,7 +38,8 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const r=finds[id];if(!r)return '';
     if(id==='starstag')return '<div class="jFirst">本存档已达成 1200 秘境分，所有角色均可骑乘。</div>';
     if(!r.at)return '<div class="jFirst">旧存档已收录，首获时间不详。</div>';
-    const fo=byBoss[r.boss], origin=fo?(ITEM[id]?.heroic?'英雄 · ':'')+fo.place.n+' · '+fo.n:MOB[r.boss]?.n||r.source||'';
+    const fo=byBoss[r.boss], origin=fo?(ITEM[id]?.heroic?'英雄 · ':'')+fo.place.n+' · '+fo.n:
+      MOB[r.boss]?.n||String(r.source||'').replace(/体验装备/g,'兑换装备');
     const dice=r.dice?.length>1?'同点加掷 '+r.dice.join(' → '):(r.choice==='greed'?'贪婪':r.choice==='need'?'需求':'掷出')+' '+r.roll;
     return '<div class="jFirst"><div><b>首次获得</b>　'+time(r.at)+'</div>'+
       (origin?esc(origin)+(r.kills?' · 第 '+r.kills+' 次击杀':''):'')+

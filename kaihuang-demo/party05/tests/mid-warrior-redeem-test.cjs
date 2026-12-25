@@ -42,13 +42,18 @@ async function trial(){
   const host=CH;
   check.equal(host.name,'初始法师');check.equal(SAVE.chars.length,6);
   check.equal(ITEM[SAVE.chars[1].eq.weapon].il,61);
-  // 已领取的体验角色保留原位置，新增的两个普通名额仍可正常创建。
-  check.ok(addChar(newChar('seal','human','hunter','普通五')));
-  check.ok(addChar(newChar('seal','human','priest','普通六')));
-  const slot=SAVE.chars.length;
-  check.equal(slot,8);
+  // 旧六人档中已有刺客和低配骑士，再建两人即满。即使此时兑换中配战士，也不能组成新九人档。
+  check.ok(addChar(newChar('seal','human','hunter','第七位')));
+  check.ok(addChar(newChar('seal','human','priest','第八位')));
   pickChar(0);check.ok(saveGame());
-  check.ok(!addChar(newChar('seal','human','mage','普通建角')));
+  check.equal(SAVE.chars.length,8);check.match(await reject(),/已满/);
+  check.ok(!SAVE.khMidWarriorGift);
+  check.ok(!addChar(newChar('seal','human','mage','越界')));
+  const full=khReadDisk();
+  check.throws(()=>khAppendTrial(khMidWarriorPreset(CH.fac),'khMidWarriorGift'),/已满/);
+  check.equal(khReadDisk(),full);check.equal(SAVE.chars.length,8);check.ok(!SAVE.khMidWarriorGift);
+  const slot=7;
+  check.ok(delChar(slot));pickChar(0);check.ok(saveGame());
   await reject(key.slice(0,-1)+(key.endsWith('X')?'Y':'X'));
   await reject(key,()=>false);
   G={kind:'dungeon'};await reject();G=null;
@@ -66,6 +71,7 @@ async function trial(){
   const {warrior:hero,message}=both.find(r=>r.warrior);
   check.match(message,/破阵/);check.equal(message.includes('橙武本赛季封存'),!KH_LEGEND_ON);check.ok(message.includes(String(charStats(hero).il)));
   check.equal(CH,host);check.equal(SAVE.cur,0);check.equal(SAVE.chars.length,slot+1);
+  check.ok(!addChar(newChar('seal','human','mage','越界')));
   check.equal(SAVE.chars[slot],hero);check.notEqual(hero.name,SAVE.chars[1].name);
   check.equal(hero.cls,'warrior');check.equal(hero.lv,40);check.equal(hero.fac,host.fac);
   check.equal(hero.khWarriorTrial,1);check.equal(hero.khMidWarriorTrial,1);
@@ -75,7 +81,7 @@ async function trial(){
     check.equal(saved[f],1);
   for(const corrupt of [s=>delete s.khMidWarriorGift,s=>delete s.chars[slot].khMidWarriorTrial,
     s=>delete s.chars[slot].khWarriorTrial,s=>s.chars[1].khMidWarriorTrial=1,
-    s=>s.chars.push({...s.chars[0],id:'more',name:'越界'})]){
+    s=>s.chars.push({...s.chars[0],id:'ninth',name:'第九位'},{...s.chars[0],id:'tenth',name:'第十位'})]){
     const s=JSON.parse(raw);corrupt(s);check.throws(()=>khCheckImport(s));
   }
   loadGame();SCREEN='pop';check.match(await reject(),/已领取/);
@@ -152,17 +158,16 @@ async function trial(){
   check.ok(delChar(slot));pickChar(0);SCREEN='pop';check.match(await reject(),/已领取/);
   khCheckImport(JSON.parse(khReadDisk()));
 
-  // 反序追加，验证三个额外名额互不占用。
+  // 反序领取三个角色，剩余一格可手动建角。
   restore(old.four);check.ok((await claim()).warrior);
   khAppendTrial(khRoguePreset(CH.fac),'khRogueGift');
   khAppendTrial(khLowPaladinPreset(CH.fac),'khLowPaladinGift');
   check.equal(khCheckImport(JSON.parse(khReadDisk())).chars.length,7);
-  check.ok(addChar(newChar('seal','human','mage','普通五')));
-  check.ok(addChar(newChar('seal','human','priest','普通六')));
-  check.ok(!addChar(newChar('seal','human','mage','普通七')));
+  check.ok(addChar(newChar('seal','human','mage','第八位')));
+  check.ok(!addChar(newChar('seal','human','priest','越界')));
   const expanded=khCheckImport(JSON.parse(khReadDisk()));
-  check.equal(expanded.chars.length,9);check.equal(expanded.cur,8);
-  check.equal(expanded.chars[8].name,'普通六');
+  check.equal(expanded.chars.length,8);check.equal(expanded.cur,7);
+  check.equal(expanded.chars[7].name,'第八位');
 
   // 先领中配，在另一个阵营验证满配战士的独立领取资格。
   restore(old.solo);check.ok(addChar(newChar('star','kuafu','warrior','第二角色')));
@@ -198,5 +203,5 @@ const file=process.argv[2]||'index.html';
 // 旧存档由打开橙武的页面生成，再分别交给封存和打开的页面。
 const old=run(process.argv[3]||file,true,legacy);
 run(file,false,trial,old).then(()=>run(file,true,trial,old))
-  .then(()=>console.log('通过 · 中配战士与满配独立、旧四人档及六人档扩容至九人、回滚防重、选角换装、三系技能、重载与集合石'))
+  .then(()=>console.log('通过 · 中配战士与满配独立、旧四人档及六人档扩容至八人、满栏保护与补位、回滚防重、选角换装、三系技能、重载与集合石'))
   .catch(e=>{console.error(e);process.exitCode=1});

@@ -99,6 +99,9 @@ function compile() {
         for(const cls of ['hunter','priest','paladin','rogue']){
           if(!addChar(newChar('seal','human',cls,CLS[cls].n)))throw Error('无法创建'+cls);
         }
+        khAppendTrial(khRoguePreset('seal'),'khRogueGift');
+        khAppendTrial(khLowPaladinPreset('seal'),'khLowPaladinGift');
+        pickChar(7);if(!saveGame())return false;
         loadGame();return saveGame()
       },
       dress(active){
@@ -235,19 +238,19 @@ async function fixture(){
   return {server,a,b,code};
 }
 
-async function sixSlots(){
+async function eightSlots(){
   const {a,b}=await fixture();
   assert.ok(a.fillSlots());
-  assert.equal(a.save.chars.length,6);assert.equal(a.save.cur,5);
+  assert.equal(a.save.chars.length,8);assert.equal(a.save.cur,7);
   await a.sync();await b.sync();
   const peer=b.reopen();
-  assert.equal(peer.save.cur,5);
+  assert.equal(peer.save.cur,7);
   assert.deepEqual(clone(peer.save.chars),clone(a.save.chars));
   assert.ok(peer.change(876));await peer.sync();await a.sync();
   const restored=a.reopen();
-  assert.equal(restored.gold,876);assert.equal(restored.save.cur,5);
+  assert.equal(restored.gold,876);assert.equal(restored.save.cur,7);
   assert.deepEqual(clone(restored.save.chars),clone(peer.save.chars));
-  console.log('通过 · 六职业双端同步、第六栏进度回传与其余五人隔离');
+  console.log('通过 · 八人双端同步、第八栏兑换角色进度回传与其余七人隔离');
 }
 
 async function roundTrip(){
@@ -712,7 +715,7 @@ async function throttle(){
   console.log('通过 · 野外自动 60 秒 0 次、90 秒 1 次，回城、聊天 5 分钟、后台与立即同步');
 }
 async function run(){
-  for(const test of [longHistory,handoff,throttle,roundTrip,sixSlots,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
+  for(const test of [longHistory,handoff,throttle,roundTrip,eightSlots,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
 process.exitCode=1;

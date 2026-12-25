@@ -21,6 +21,16 @@ function compile(file,giftDigest,kunDigest) {
       wish:()=>khLetterWish(Date.now()),
       pickChar, gift:(...args)=>khRedeemKunpeng(...args),
       addSlot:(cls,name)=>addChar(newChar('seal','human',cls,name)),delChar,
+      max:CHAR_MAX,
+      legacyNine(){
+        for(const [make,flag] of [[khRoguePreset,'khRogueGift'],[khLowPaladinPreset,'khLowPaladinGift'],[khMidWarriorPreset,'khMidWarriorGift']]){
+          const ch=make('seal');
+          // 有上一版入口时走原版追加逻辑。单独测试当前构建时，在内存中还原同结构的旧档。
+          if(CHAR_MAX===6)khAppendTrial(ch,flag);
+          else { SAVE.chars.push(ch);SAVE[flag]=1 }
+        }
+        pickChar(8);return saveGame()
+      },
       owns:id=>khMountOwned(CH,id),choose:id=>khMountChoose(CH,id),ride:()=>khRideOf(CH),
       saveGame, loadGame, khReadDisk, khPackSave, khUnpackSave, khInstallSave,
       khKeys, khNewCode, khNormCode, khPrintCode, khSealSave, khOpenBox,
@@ -215,25 +225,48 @@ async function slotTest(old,now){
   assert.deepEqual(progress(live.save),prior);
   assert.ok(live.addSlot('paladin','骑士'));
   assert.ok(live.addSlot('rogue','刺客'));
-  const six=JSON.parse(live.khReadDisk());
-  assert.equal(six.cur,5);assert.equal(six.chars.length,6);
-  assert.equal(new Set(six.chars.map(c=>c.cls)).size,6);
-  assert.equal(new Set(six.chars.map(c=>c.id)).size,6);
-  assert.deepEqual(progress(six).chars.slice(0,4),prior.chars);
+  assert.ok(live.addSlot('hunter','另一猎人'));
+  assert.ok(live.addSlot('mage','另一法师'));
+  const eight=JSON.parse(live.khReadDisk());
+  assert.equal(eight.cur,7);assert.equal(eight.chars.length,8);
+  assert.equal(new Set(eight.chars.map(c=>c.cls)).size,6);
+  assert.equal(new Set(eight.chars.map(c=>c.id)).size,8);
+  assert.deepEqual(progress(eight).chars.slice(0,4),prior.chars);
   assert.equal(live.addSlot('mage','超额'),false);
-  assert.deepEqual(JSON.parse(live.khReadDisk()),six);
-  assert.throws(()=>live.check({...six,chars:[...six.chars,six.chars[0]]}),/角色数量异常/);
+  assert.deepEqual(JSON.parse(live.khReadDisk()),eight);
+  assert.throws(()=>live.check({...eight,chars:[...eight.chars,eight.chars[0]]}),/角色数量异常/);
   const b=disk(),other=openPage(now,b);
-  assert.ok(other.khInstallSave(await other.khUnpackSave(await live.khPackSave(six))));
+  assert.ok(other.khInstallSave(await other.khUnpackSave(await live.khPackSave(eight))));
   const reload=openPage(now,b);
-  assert.deepEqual(progress(reload.save),progress(six));
-  for(const [i,ch] of six.chars.entries())assert.equal(reload.pickChar(i).id,ch.id);
+  assert.deepEqual(progress(reload.save),progress(eight));
+  for(const [i,ch] of eight.chars.entries())assert.equal(reload.pickChar(i).id,ch.id);
   assert.ok(reload.delChar(2));assert.ok(reload.addSlot('mage','新角色'));
   const replaced=openPage(now,b);
-  assert.deepEqual(progress(replaced.save).chars.slice(0,5),progress(six).chars.filter((_,i)=>i!==2));
+  assert.deepEqual(progress(replaced.save).chars.slice(0,7),progress(eight).chars.filter((_,i)=>i!==2));
   assert.equal(replaced.hero.name,'新角色');
-  assert.deepEqual(progress(openPage(now,a).save),progress(six));
-  console.log('通过 · 旧四人档扩到六职业、拒绝第七个普通角色、备份换机、切角和删除补位');
+  assert.deepEqual(progress(openPage(now,a).save),progress(eight));
+  console.log('通过 · 旧四人档扩到八人、拒绝第九人、备份换机、切角和删除补位');
+
+  const creator=legacy.max===6?old:now,c=disk(),source=openPage(creator,c);
+  for(let i=0;i<6;i++)assert.ok(source.addSlot('mage','旧档'+i));
+  assert.ok(source.legacyNine());
+  // 旧版首次读档也会给有核心橙装的角色补通用橙装。对照同一份原档在两版读入后的结果。
+  const nine=JSON.parse(source.khReadDisk()),baseline=progress(openPage(creator,c).save);
+  const loaded=openPage(now,c);
+  assert.equal(nine.chars.length,9);assert.equal(nine.cur,8);
+  assert.deepEqual(baseline.chars.map(ch=>ch.id),nine.chars.map(ch=>ch.id));
+  assert.deepEqual(progress(loaded.save),baseline);
+  assert.equal(loaded.addSlot('mage','超额'),false);
+  const d=disk(),target=openPage(now,d);
+  assert.ok(target.khInstallSave(await target.khUnpackSave(await loaded.khPackSave(nine))));
+  const restored=openPage(now,d);
+  assert.deepEqual(progress(restored.save),baseline);
+  for(const [i,ch] of nine.chars.entries())assert.equal(restored.pickChar(i).id,ch.id);
+  assert.ok(restored.delChar(0));assert.equal(restored.addSlot('mage','超额'),false);
+  assert.ok(restored.delChar(0));assert.ok(restored.addSlot('mage','补位'));
+  assert.equal(restored.save.chars.length,8);
+  assert.deepEqual(progress(restored.save).chars.slice(0,7),baseline.chars.slice(2));
+  console.log('通过 · 九人旧档原位保留、备份换机、降至八人仍满、七人才能补位');
 }
 
 async function main() {

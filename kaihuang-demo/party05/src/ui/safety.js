@@ -113,7 +113,7 @@ async function khRestoreButton(){
     const ch=await khArchiveRead(row.k);
     if(!ch||epoch!==khRestoreEpoch||'deleted:'+ch.id!==row.k)return;
     b.textContent='找回 '+ch.name;b.hidden=false;
-    const fits=()=>khTrialSlotsFit([...SAVE.chars,ch]);
+    const fits=()=>khFreeCharSlots(SAVE.chars)>0;
     b.onclick=()=>{
       if(!fits())return toast('角色栏已满，请先腾出一个空位');
       const raw=khDiskRaw;

@@ -44,10 +44,11 @@ function khWarriorFromFits(card,host){
   hero.eq={...hero.khFits[0].eq};
   const worn=new Set(Object.values(hero.eq));
   hero.bag=[...owned].filter(id=>!worn.has(id));
-  for(const id of owned)khRemember(hero,id,{source:'战士体验装备'});
+  for(const id of owned)khRemember(hero,id,{source:'战士兑换装备'});
   return {hero,host}
 }
 function khValidateTrialAddition(hero,flag){
+  if(!khFreeCharSlots(SAVE.chars))throw Error('角色栏已满，未替换任何角色。');
   if(SAVE.chars.some(c=>c.id===hero.id||c.name===hero.name))throw Error('角色已存在，未替换原角色。');
   const preview={...SAVE,chars:[...SAVE.chars,hero],[flag]:1,t:Date.now()};
   khCheckImport(JSON.parse(khSerialize(preview)));

@@ -32,13 +32,16 @@ async function trial(){
   const four=khReadDisk();
   check.equal(SAVE.chars.length,4);check.ok((await claim(rogue)).rogue);
   check.equal(SAVE.chars.length,5);
-  // 已领取的体验角色保留原位置，新增的两个普通名额仍可正常创建。
-  check.ok(addChar(newChar('seal','human','hunter','普通五')));
-  check.ok(addChar(newChar('seal','human','priest','普通六')));
-  const slot=SAVE.chars.length;
-  check.equal(slot,7);
+  // 已领取的角色占用栏位。先填满八格，再腾出一格用原码兑换。
+  check.ok(addChar(newChar('seal','human','hunter','第六位')));
+  check.ok(addChar(newChar('seal','human','priest','第七位')));
+  check.ok(addChar(newChar('seal','human','mage','第八位')));
   pickChar(0);check.ok(saveGame());
-  check.ok(!addChar(newChar('seal','human','mage','普通建角')));
+  check.equal(SAVE.chars.length,8);check.match(await reject(),/已满/);
+  check.ok(!SAVE.khLowPaladinGift);
+  check.ok(!addChar(newChar('seal','human','mage','越界')));
+  const slot=7;
+  check.ok(delChar(slot));pickChar(0);check.ok(saveGame());
   await reject(low.slice(0,-1)+(low.endsWith('X')?'Y':'X'));
   await reject(low,()=>false);
   G={kind:'dungeon'};await reject();G=null;
@@ -56,6 +59,7 @@ async function trial(){
   const {paladin:hero,message}=both.find(r=>r.paladin);
   check.match(message,/英雄 T1/);check.equal(message.includes('橙武本赛季封存'),!KH_LEGEND_ON);check.ok(message.includes(String(charStats(hero).il)));
   check.equal(CH,host);check.equal(SAVE.cur,0);check.equal(SAVE.chars.length,slot+1);
+  check.ok(!addChar(newChar('seal','human','mage','越界')));
   check.equal(SAVE.chars[slot],hero);check.notEqual(hero.name,medium.name);
   check.equal(hero.cls,'paladin');check.equal(hero.lv,40);check.equal(hero.fac,host.fac);
   check.equal(hero.khPaladinTrial,1);check.equal(hero.khLowPaladinTrial,1);
@@ -124,7 +128,7 @@ async function trial(){
   check.ok(delChar(slot));pickChar(0);SCREEN='pop';check.match(await reject(),/已领取/);
   khCheckImport(JSON.parse(khReadDisk()));
 
-  // 四人档反过来先加低配骑士，再加刺客，两个额外名额独立。
+  // 四人档反过来先加低配骑士，再加刺客，兑换资格相互独立。
   function restore(data){
     localStorage.setItem(SAVE_KEY,data);localStorage.setItem(KH_GUARD_KEY,data);loadGame();SCREEN='pop';
   }
@@ -162,5 +166,5 @@ function play(on){
     .runInNewContext(context,{timeout:12000});
   return context.result;
 }
-play(false).then(()=>play(true)).then(()=>console.log('通过 · 低配圣骑与中配、刺客独立，双顺序追加、六普通加双体验、回滚、防重、选角、三系英雄幽都装备、重载和集合石'))
+play(false).then(()=>play(true)).then(()=>console.log('通过 · 低配圣骑与中配、刺客独立，双顺序兑换、八人满栏保护与补位、回滚、防重、选角、三系英雄幽都装备、重载和集合石'))
   .catch(e=>{console.error(e);process.exitCode=1});

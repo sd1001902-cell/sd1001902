@@ -39,12 +39,12 @@ function khMidWarriorPreset(fac){
   hero.eq={...hero.khFits[1].eq};
   const worn=new Set(Object.values(hero.eq));
   hero.bag=[...owned].filter(id=>!worn.has(id));
-  for(const id of owned)khRemember(hero,id,{source:'中配战士体验装备'});
+  for(const id of owned)khRemember(hero,id,{source:'中配战士兑换装备'});
   return hero;
 }
 function khWarriorPreset(){
   const fits=khWarriorFits(false);
-  // 体验角色统一取默认主修的招牌天赋名，重名时由追加流程选后缀。
+  // 兑换角色统一取默认主修的招牌天赋名，重名时由追加流程选后缀。
   const tree=TREE.warrior[0],cap=tree.t.find(t=>t.row===5);
   return {name:cap?.n||tree.n,fits}
 }

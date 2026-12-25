@@ -124,7 +124,7 @@ function khFitApply(ch,index) {
     eq[slot]=id
   }
   if(worn.length+bag.length>khBagCap(ch))return fail('需再腾出 '+(worn.length+bag.length-khBagCap(ch))+' 个背包格');
-  // 仅体验角色的原始预设联动主修，所有穿戴和背包检查通过后才写入。
+  // 仅兑换角色的原始预设联动主修，所有穿戴和背包检查通过后才写入。
   if(p.khWarrior){
     if(ch.khWarriorTrial!==1||p.khWarrior!==index+1)return fail('战士预设无效');
     if(G&&ch===CH){

@@ -1,11 +1,10 @@
-// 三种独立体验角色各自多开一格，不占普通栏。按身份统计，兑换、删除和找回顺序不影响名额。
-function khTrialExtraSlots(chars){
-  const rogue=chars.some(c=>c?.khRogueTrial===1),knight=chars.some(c=>c?.khLowPaladinTrial===1);
-  const warrior=chars.some(c=>c?.khMidWarriorTrial===1);
-  return Number(rogue)+Number(knight)+Number(warrior);
+// 旧版允许 6 人加三种指定兑换角色。只有读入整档时兼容这种九人名单，不能据此新增。
+const KH_SAVED_CHAR_MAX=9;
+function khSavedRosterFits(chars){
+  if(chars.length<=CHAR_MAX)return true;
+  return chars.length===KH_SAVED_CHAR_MAX&&chars.some(c=>c?.khRogueTrial===1)&&
+    chars.some(c=>c?.khLowPaladinTrial===1)&&chars.some(c=>c?.khMidWarriorTrial===1);
 }
-function khFreeCharSlots(chars){return CHAR_MAX+khTrialExtraSlots(chars)-chars.length}
-function khTrialSlotsFit(chars){return khFreeCharSlots(chars)>=0}
 // 外部档一律先校验 JSON 数据，再交给原有读档迁移。这里不改 SAVE、角色或传入对象。
 function khCheckImport(save,repair=false){
   const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
@@ -47,7 +46,7 @@ function khCheckImport(save,repair=false){
   }
   scan(save,0);
   need(obj(save)&&save.v===1,'不支持这个存档版本');
-  need(list(save.chars,CHAR_MAX+3)&&save.chars.length>0&&khTrialSlotsFit(save.chars),'存档角色数量异常');
+  need(list(save.chars,KH_SAVED_CHAR_MAX)&&save.chars.length>0&&khSavedRosterFits(save.chars),'存档角色数量异常');
   need(int(save.cur,-1,save.chars.length-1),'当前角色栏位异常');
   if(repair)khRepair(save); // 仅对通过全结构扫描的私有副本做兼容性迁移
   if(save.t!==undefined)need(time(save.t),'存档时间异常');
@@ -69,10 +68,12 @@ function khCheckImport(save,repair=false){
   if(save.khRaidResetGift2!==undefined)need(int(save.khRaidResetGift2,1,5),'团本重置码记录异常');
   if(save.khWarriorImported!==undefined)need(save.khWarriorImported===1,'战士导入记录异常');
   if(save.khMidWarriorGift!==undefined)need(save.khMidWarriorGift===1,'中配战士兑换记录异常');
-  need(save.chars.filter(ch=>ch?.khMidWarriorTrial===1).length<=1,'中配战士体验角色重复');
+  need(save.chars.filter(ch=>ch?.khMidWarriorTrial===1).length<=1,'中配战士兑换记录重复');
+  need(save.chars.filter(ch=>ch?.khWarriorTrial===1&&!ch.khMidWarriorTrial).length<=1,'战士兑换记录重复');
   if(save.khHunterGift!==undefined)need(save.khHunterGift===1,'猎人兑换记录异常');
-  need(save.chars.filter(ch=>ch?.khRogueTrial===1).length<=1,'刺客体验角色重复');
-  need(save.chars.filter(ch=>ch?.khLowPaladinTrial===1).length<=1,'低配骑士体验角色重复');
+  need(save.chars.filter(ch=>ch?.khRogueTrial===1).length<=1,'刺客兑换记录重复');
+  need(save.chars.filter(ch=>ch?.khLowPaladinTrial===1).length<=1,'低配骑士兑换记录重复');
+  need(save.chars.filter(ch=>ch?.khPaladinTrial===1&&!ch.khLowPaladinTrial).length<=1,'骑士兑换记录重复');
   if(save.khLowPaladinGift!==undefined)need(save.khLowPaladinGift===1,'低配骑士兑换记录异常');
   if(save.khPaladinGift!==undefined)need(save.khPaladinGift===1,'骑士兑换记录异常');
   if(save.khRogueGift!==undefined)need(save.khRogueGift===1,'刺客兑换记录异常');

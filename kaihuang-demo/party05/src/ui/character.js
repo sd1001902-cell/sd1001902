@@ -113,7 +113,9 @@ const KH_TITLE_RIDERS=[
  ['hunter','elf','seal','deer','#275043','#e7e39a'],
  ['priest','qingqiu','star','fox','#643349','#ffc7c0'],
  ['paladin','dwarf','seal','baize','#77572c','#ffe09a'],
- ['rogue','kuafu','star','nightwolf','#453360','#c9acff']
+ ['rogue','kuafu','star','nightwolf','#453360','#c9acff'],
+ ['mage','elf','seal','starstag','#244f55','#a0fff3'],
+ ['warrior','kuafu','star','emberwing','#6c332b','#ffa886']
 ];
 function khTitlePortrait(cv,i) {
   if(!cv?.getContext)return;
@@ -153,15 +155,19 @@ function buildTitle() {
   khRestoreButton();
   const box = $('#slots'); box.innerHTML = ''; if (SEL >= SAVE.chars.length) SEL = Math.max(0, SAVE.chars.length - 1); DEL_ARM = 0;
   // 存档中角色的顺序不变。空栏优先展示尚未创建的职业，点开仍可自由选职。
-  const extra=khTrialExtraSlots(SAVE.chars),ordinary=SAVE.chars.length-extra;
-  const slots=Math.max(SAVE.chars.length,CHAR_MAX+extra);
+  const count=SAVE.chars.length,slots=Math.max(count,CHAR_MAX);
   const owned=new Set(SAVE.chars.map(ch=>ch.cls));
-  const previews=KH_TITLE_RIDERS.map((_,i)=>i).sort((a,b)=>owned.has(KH_TITLE_RIDERS[a][0])-owned.has(KH_TITLE_RIDERS[b][0]));
+  const previews=[],alternates=[];
+  KH_TITLE_RIDERS.forEach(([cls],i)=>{
+    (owned.has(cls)?alternates:previews).push(i);
+    owned.add(cls);
+  });
+  previews.push(...alternates);
   for (let i = 0; i < slots; i++) {
     const ch = SAVE.chars[i], d = document.createElement('button');
     if (ch) { d.className = 'card' + (i === SEL ? ' sel' : ''); d.innerHTML = '<canvas class="pt" width="260" height="380"></canvas><div class="cn">' + esc(ch.name) + '</div><div class="cs">' + ch.lv + ' 级 ' + RACE[ch.race].n + clsN(ch.cls, ch.fac) + '<br><span style="color:' + FAC[ch.fac].col2 + '">' + FAC[ch.fac].n + '</span>' + '</div>'; d.onclick = () => { sndInit(); sfx('click'); SEL = i; buildTitle() } }
     else {
-      const preview=previews[i-SAVE.chars.length], [cls,race,fac]=KH_TITLE_RIDERS[preview];
+      const preview=previews[i-count], [cls,race,fac]=KH_TITLE_RIDERS[preview];
       d.className='card empty khNew';
       d.innerHTML='<canvas class="khTitleArt" width="340" height="374"></canvas><span class="khCall">＋ 新建角色</span><small>'+clsN(cls,fac)+' · '+CLS[cls].roleN+'</small>';
       khTitlePortrait(d.querySelector('.khTitleArt'),preview);
@@ -170,8 +176,8 @@ function buildTitle() {
     box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), heroLook(ch));
   }
   const ch = SAVE.chars[SEL]; $('#tgo').disabled = false; $('#tgo').textContent=ch?'进入游戏':'创建角色'; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删除角色';
-  $('#tnote').textContent='角色栏 '+ordinary+' / '+CHAR_MAX+(extra?'　另有 '+extra+' 名体验角色':'')+
-    (ordinary<CHAR_MAX?'　点空位新建，职业可自选。':'　云存档与备份见右上角。');
+  $('#tnote').textContent=count>CHAR_MAX?'已保留旧档全部 '+count+' 人。少于 '+CHAR_MAX+' 人时可再新增。':
+    '角色栏 '+count+' / '+CHAR_MAX+(count<CHAR_MAX?'　点空位新建，职业可自选。':'　角色栏已满。');
 }
 const NAMES = ['阿烈', '苍石', '白鸦', '铁眉', '青禾', '北辰', '霜刃', '乌云', '赤焰', '寒川', '灰羽', '石心', '长风', '夜雨', '星野', '荒牙', '木槿', '断河', '云起', '孤山'];
 function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; buildCreate(); uiShow('create') }

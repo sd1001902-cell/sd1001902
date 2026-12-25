@@ -1,4 +1,4 @@
-// 体验角色由本地装备模板生成。每份存档各限领一次，不导入其他角色、财物或副本进度。
+// 兑换角色由本地装备模板生成。每份存档各限领一次，不导入其他角色、财物或副本进度。
 const KH_MID_WARRIOR_GIFT={prefix:'ZP',digest:'CZFW0KXJlYTxuDnBFUcBO9vnSG_wxw7awbLtotMDRWI'};
 const KH_HUNTER_GIFT={prefix:'LR',digest:'tg0zRXHS5gg0iH28U1hFDQKIcWyGRytvT4kShJ0S-yo'};
 
@@ -56,7 +56,7 @@ function khHunterPreset(fac){
   hero.eq={...hero.khFits[0].eq};
   const worn=new Set(Object.values(hero.eq));
   hero.bag=[...owned].filter(id=>!worn.has(id));
-  for(const id of owned)khRemember(hero,id,{source:'猎人体验装备'});
+  for(const id of owned)khRemember(hero,id,{source:'猎人兑换装备'});
   return hero;
 }
 
@@ -81,9 +81,7 @@ async function khRedeemTrial(gift,code,stillOpen){
     if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
       return {error:'请先完成存档同步，再领取'+label+'。'};
     if(save[flag]||save.chars.some(c=>c[trial]&&(gift!==KH_PALADIN_GIFT||!c.khLowPaladinTrial)))return {error:'本存档已领取过'+tier+label+'。'};
-    // 中配战士、低配刺客和低配骑士可各自追加一次，仍由存档校验核对具体身份。
-    const extra=gift===KH_MID_WARRIOR_GIFT||gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
-    if(!extra&&khFreeCharSlots(save.chars)<=0)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
+    if(!khFreeCharSlots(save.chars))return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
     const hero=make(ch.fac),rank=KH_LEGEND_ON?'橙武和橙装均未升阶':'橙装未升阶，橙武本赛季封存';
     khAppendTrial(hero,flag);
     if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，'+rank+'。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
@@ -147,7 +145,7 @@ function khPaladinPreset(fac,low=false){
   if(owned.size!==17)bad();
   const worn=new Set(Object.values(hero.eq));
   hero.bag=[...owned].filter(id=>!worn.has(id));
-  for(const id of owned)khRemember(hero,id,{source:'圣骑士体验装备'});
+  for(const id of owned)khRemember(hero,id,{source:'圣骑士兑换装备'});
   return hero;
 }
 
@@ -199,6 +197,6 @@ function khRoguePreset(fac){
   hero.eq={...hero.khFits[0].eq};
   const worn=new Set(Object.values(hero.eq));
   hero.bag=[...owned].filter(id=>!worn.has(id));
-  for(const id of owned)khRemember(hero,id,{source:'刺客体验装备'});
+  for(const id of owned)khRemember(hero,id,{source:'刺客兑换装备'});
   return hero;
 }

@@ -138,43 +138,43 @@ async function trial(){
   check.notEqual(rogue.name,fresh.name);check.equal(SAVE.chars[1].name,fresh.name);
   check.equal(SAVE.chars.length,n+1);khCheckImport(JSON.parse(khReadDisk()));
 
-  // 六个普通名额用满后仍允许追加刺客，普通建角不能占用额外位置。
+  // 满八人时不能领取或占用礼码。删除一人，原码可以补上第八格。
   localStorage.setItem(SAVE_KEY,raw);localStorage.setItem(KH_GUARD_KEY,raw);loadGame();
-  check.equal(CHAR_MAX,6);
-  check.ok(addChar(newChar('seal','human','mage','QA3')));
-  check.ok(addChar(newChar('seal','human','paladin','QA4')));
-  check.ok(addChar(newChar('seal','human','hunter','QA5')));
-  check.ok(addChar(newChar('seal','human','priest','QA6')));
+  check.equal(CHAR_MAX,8);
+  for(const cls of ['mage','paladin','hunter','priest','rogue','warrior'])
+    check.ok(addChar(newChar('seal','human',cls,'QA'+(SAVE.chars.length+1))));
   pickChar(0);check.ok(saveGame());SCREEN='pop';
-  check.equal(SAVE.chars.length,6);
-  check.ok(!addChar(newChar('seal','human','rogue','QA7')));
-  const full=JSON.parse(khReadDisk());
-  const slot=CHAR_MAX,extra=(await claim()).rogue;check.ok(extra);
-  check.equal(SAVE.cur,0);check.equal(SAVE.chars[slot],extra);
-  const seven=khCheckImport(JSON.parse(khReadDisk()));
-  check.deepEqual(seven.chars.slice(0,slot),full.chars);
-  check.equal(seven.chars.length,7);check.equal(seven.chars[slot].id,extra.id);
+  check.equal(SAVE.chars.length,8);check.match(await reject(),/已满/);
+  check.ok(!SAVE.khRogueGift);check.ok(!addChar(newChar('seal','human','rogue','QA9')));
+  const slot=CHAR_MAX-1;
+  check.ok(delChar(slot));pickChar(0);check.ok(saveGame());
+  const seven=JSON.parse(khReadDisk()),redeemed=(await claim()).rogue;check.ok(redeemed);
+  check.equal(SAVE.cur,0);check.equal(SAVE.chars[slot],redeemed);
+  const eight=khCheckImport(JSON.parse(khReadDisk()));
+  check.deepEqual(eight.chars.slice(0,slot),seven.chars);
+  check.equal(eight.chars.length,8);check.equal(eight.chars[slot].id,redeemed.id);
   loadGame();
-  // 在选角列表实际生成第七个可选按钮。这里只替换画布绘制，保留选择逻辑。
+  // 第八格显示兑换所得角色，重载后仍可选择。
   const cards=[],box=$('#slots'),portrait=paintPortrait;
   box.appendChild=d=>cards.push(d);
   document.createElement=()=>({querySelector(){return {}}});
   paintPortrait=()=>{};SEL=0;
   try{
-    buildTitle();check.equal(cards.length,7);check.ok(cards[slot].innerHTML.includes(extra.name));
+    buildTitle();check.equal(cards.length,8);check.ok(cards[slot].innerHTML.includes(redeemed.name));
+    check.ok(!$('#tnote').textContent.includes('体验'));
     const choose=cards[slot].onclick;cards.length=0;choose();
     check.equal(SEL,slot);check.ok(cards[slot].className.includes('sel'));
   }finally{paintPortrait=portrait}
-  check.equal(pickChar(SEL).id,extra.id);
+  check.equal(pickChar(SEL).id,redeemed.id);
   check.ok(saveGame());loadGame();check.equal(SAVE.cur,slot);
-  check.equal(CH.id,extra.id);SCREEN='pop';check.match(await reject(),/已领取/);
-  check.ok(!addChar(newChar('seal','human','mage','QA7')));
+  check.equal(CH.id,redeemed.id);SCREEN='pop';check.match(await reject(),/已领取/);
+  check.ok(!addChar(newChar('seal','human','mage','QA9')));
   for(const corrupt of [s=>delete s.khRogueGift,s=>delete s.chars[slot].khRogueTrial,
-    s=>s.chars.push({...s.chars[2],id:'extra8',name:'QA8'})]){
+    s=>s.chars.push({...s.chars[2],id:'extra9',name:'QA9'})]){
     const s=JSON.parse(khReadDisk());corrupt(s);check.throws(()=>khCheckImport(s));
   }
   check.ok(delChar(slot));pickChar(0);SCREEN='pop';check.match(await reject(),/已领取/);
-  check.equal(SAVE.chars.length,6);khCheckImport(JSON.parse(khReadDisk()));
+  check.equal(SAVE.chars.length,7);khCheckImport(JSON.parse(khReadDisk()));
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -198,5 +198,5 @@ function play(on){
     .runInNewContext(context,{timeout:12000});
   return context.result;
 }
-play(false).then(()=>play(true)).then(()=>console.log('通过 · 刺客礼码、双阵营、同名、满栏追加第七人、冲突、并发、防重、选角、三套英雄幽都 T1 配装、技能栏、实战触发与重载'))
+play(false).then(()=>play(true)).then(()=>console.log('通过 · 刺客礼码、双阵营、同名、八人满栏保护与补位、冲突、并发、防重、选角、三套英雄幽都 T1 配装、技能栏、实战触发与重载'))
   .catch(e=>{console.error(e);process.exitCode=1});

@@ -1,4 +1,4 @@
-// 仅给标有体验方案的战士重排天赋和两套技能栏。先在独立对象上点满，失败时保留原技能。
+// 仅给标有兑换方案的战士重排天赋和两套技能栏。先在独立对象上点满，失败时保留原技能。
 function khWarriorTrain(ch,ti){
   if(ch?.khWarriorTrial!==1||ch.cls!=='warrior'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
   const c={cls:ch.cls,lv:ch.lv,tal:{},bar:CLS.warrior.sk.concat(''),barSet:0};
