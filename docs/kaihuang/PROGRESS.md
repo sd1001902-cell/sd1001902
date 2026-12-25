@@ -5,7 +5,7 @@
 ## 最近一次游戏提交
 
 <!-- kh:auto -->
-2026-12-25 · [`605e0b4d`](https://github.com/sd1001902-cell/sd1001902/commit/605e0b4db9fd73fdf981697edaf9d83e5f74ed4c)　开荒05 · 队友实装成长与双橙进阶，调整职业、团本和秘境开荒节奏
+2026-12-25 · [`b925de5a`](https://github.com/sd1001902-cell/sd1001902/commit/b925de5ad643049e9675ce920727d04ab4c80f1d)　开荒05 · 恢复英雄天倾墟与永夜王庭的首领难度
 
 验证记录 · 提交未附测试结果，待验证
 <!-- /kh:auto -->
