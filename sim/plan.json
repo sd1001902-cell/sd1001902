@@ -1,1299 +1,742 @@
 {
-"title": "从刚满级逐周打",
-"shards": 14,
+"title": "按首领血量分段",
+"shards": 5,
 "versions": {
 "r": {
 "ref": "3841b84f57ab03bb0761d8cf07fd62a7c0fa4b02"
+},
+"p": {
+"ref": "b925de5ad643049e9675ce920727d04ab4c80f1d"
 }
 },
 "tasks": [
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"warrior1",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 1,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"warrior2",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 2,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"paladin2",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 3,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter0",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 4,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter1",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 5,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter2",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 6,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue0",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 7,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue1",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 8,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue2",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 9,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"priest2",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 10,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage0",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 11,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage1",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 12,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T1",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage2",
+"--gear=T1",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 13,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"warrior1",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 14,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"warrior2",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 15,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"paladin2",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 16,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter0",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 17,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter1",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 18,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter2",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 19,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue0",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 20,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue1",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 21,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue2",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 22,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"priest2",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 23,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage0",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 24,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage1",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 25,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T2",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage2",
+"--gear=T2",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 26,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"warrior1",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 27,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_near",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"warrior2",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 28,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "near"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"paladin2",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 1,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter0",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 2,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter1",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 3,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter2",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 4,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue0",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 5,
-"cls": "mage",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue1",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 6,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue2",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 7,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"priest2",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 8,
-"cls": "mage",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage0",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 9,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage1",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 10,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_T3",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage2",
+"--gear=T3",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 11,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"warrior1",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 12,
-"cls": "warrior",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"warrior2",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 13,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"paladin2",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 14,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter0",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 15,
-"cls": "warrior",
-"ti": 1
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter1",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 16,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"hunter2",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 17,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue0",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 18,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue1",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 19,
-"cls": "hunter",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"rogue2",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 20,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"priest2",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 21,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage0",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 22,
-"cls": "rogue",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage1",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 23,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 },
 {
-"name": "camp_best",
+"name": "r_ph_H3x",
 "ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
+"kind": "cmd",
+"file": "orange2-sim.cjs",
+"args": [
+"phases",
+"mage2",
+"--gear=H3x",
+"--seconds=180",
+"--n=24"
 ],
-"arg": {
-"worlds": [
-{
-"w": 24,
-"cls": "paladin",
-"ti": 2
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
-},
-{
-"name": "camp_best",
-"ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 25,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
-},
-{
-"name": "camp_best",
-"ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 26,
-"cls": "warrior",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
-},
-{
-"name": "camp_best",
-"ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 27,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
-},
-{
-"name": "camp_best",
-"ver": "r",
-"kind": "raw",
-"js": [
-"raid.js",
-"camp.js"
-],
-"arg": {
-"worlds": [
-{
-"w": 28,
-"cls": "priest",
-"ti": 0
-}
-],
-"weeks": 5,
-"keys": 7,
-"tries": 4,
-"style": "best"
-},
-"sec": 700
+"sec": 30
 }
 ]
 }
