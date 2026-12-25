@@ -5,7 +5,7 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`8b4bad82`](https://github.com/sd1001902-cell/sd1001902/commit/8b4bad826b0da3529bc29c0bf90a7eda3f15a73e)。05 入口最近改动 [`8b4bad82`](https://github.com/sd1001902-cell/sd1001902/commit/8b4bad826b0da3529bc29c0bf90a7eda3f15a73e)，文件哈希 `88e529030da26ea58372ead469129a0c1d6eb282`。
+最近游戏提交 2026-12-25 · [`961b8fd7`](https://github.com/sd1001902-cell/sd1001902/commit/961b8fd7b314364a07935206958a7bbd25b7d04b)。05 入口最近改动 [`961b8fd7`](https://github.com/sd1001902-cell/sd1001902/commit/961b8fd7b314364a07935206958a7bbd25b7d04b)，文件哈希 `bffca28146f61064ea1630183be964669efb2740`。
 
 05 源码共 350 个文件（含图片），按目录列出数量。
 
