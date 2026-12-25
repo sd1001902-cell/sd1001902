@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-26 · [`252a5cef`](https://github.com/sd1001902-cell/sd1001902/commit/252a5cef8ad3eb80fffe5ad5508916e7229cd568)。05 入口最近改动 [`252a5cef`](https://github.com/sd1001902-cell/sd1001902/commit/252a5cef8ad3eb80fffe5ad5508916e7229cd568)，文件哈希 `38089f63685de8669e5172698058867ddc38e42f`。
+最近游戏提交 2026-12-26 · [`99feb210`](https://github.com/sd1001902-cell/sd1001902/commit/99feb21028c75ccce7284b09f9fe75de7251e671)。05 入口最近改动 [`99feb210`](https://github.com/sd1001902-cell/sd1001902/commit/99feb21028c75ccce7284b09f9fe75de7251e671)，文件哈希 `e8cade2f7abcb410bd1dd69a16ff982aaa0a3dc4`。
 
 05 源码共 353 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 游猎瞬爆独立于装备，二阶起蛇瞳跟随目标，折返留在技能键。六件保留蛇牙、风矢、裂伤、飞环、毒牙等有效四件读数，区分存量和触发进度。全职业最多三格，不改数值和存档。
+本次设计记录 · 三个角色分别领取。每个主修保留六件英雄幽都、三件普通天倾墟散件、三阶核心和通用橙装，原始橙武沿用赛季封印。兼容旧码和八栏人数上限。
 <!-- /kh:auto -->
 
 ## 三阶双橙正式角色（2026-12-26）
