@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-26 · [`b6e075e7`](https://github.com/sd1001902-cell/sd1001902/commit/b6e075e746aad1852c6fb2b4c78918e1c52edb69)。05 入口最近改动 [`b6e075e7`](https://github.com/sd1001902-cell/sd1001902/commit/b6e075e746aad1852c6fb2b4c78918e1c52edb69)，文件哈希 `5e82d2f0c7f4999378761ddca2c03780a313e826`。
+最近游戏提交 2026-12-26 · [`0a0dd9fa`](https://github.com/sd1001902-cell/sd1001902/commit/0a0dd9fa36399ae8086ae93641211f6d4592141f)。05 入口最近改动 [`0a0dd9fa`](https://github.com/sd1001902-cell/sd1001902/commit/0a0dd9fa36399ae8086ae93641211f6d4592141f)，文件哈希 `c64c2a5bce150f2ff16f1bdeda71c32edda44a57`。
 
 05 源码共 353 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 影遁在三档英雄团本里比其他输出主修平均低 8% 到 16%，原因是自身伤害低，不是站位。只抬主修输出系数，竞技场和战场不变。
+本次设计记录 · 玩家在野外、五人本和秘境开全自动时，主修强化与手动一致触发和消耗，层数和亮键照常显示。按主修另乘系数，自己按仍强一成。手动、基础自动、团本、竞技场、战场和电脑队友不变。
 <!-- /kh:auto -->
 
 ## 全自动和主修强化（2026-12-26）
