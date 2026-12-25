@@ -392,6 +392,9 @@ function drawHud(c, G) {
     }
     if(!dead&&!live&&!activeProc&&(orKeys.hot.has(id)||orKeys.hot.has(shown)))khKeyWait(c,b.x,b.y,b.r,orKeys.hues[id]??orKeys.hues[shown]);
     if(!dead&&live&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown],orKeys.hues[id]??orKeys.hues[shown]);
+    // 冰法六件的格位看龙息，四件的瞬发库存跟着寒弹键。冰刺次数仍归冰刺键。
+    if(!dead&&id==='m_bolt'&&P.flags.t_frostbolt&&P.flags.khSu6===3&&P.khSu?.key==='mage1'&&P.khSu.instant>0&&khSuOn(G,P))
+      txt(c,'×'+P.khSu.instant,x+r*.45,y-r*.45,'bold 12px '+FONTN,'#a3eaff','center',3);
     if(id==='r_exec'&&P.cls==='rogue'&&!dead)khComboDial(c,b.x,b.y,b.r,P.cp||0);
     if(swap)khOrKeyMark(c,b.x,b.y,b.r);
     if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }

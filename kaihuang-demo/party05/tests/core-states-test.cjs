@@ -22,11 +22,11 @@ function checkCore(){
     b.combat=true;b.hp=b.hpMax=1e9;G.units.push(b);p.target=b.id;
     const near=CLS[cls].auto?.melee;p.x=p.px=near?b.x-b.r-p.r-6:b.x-230;p.y=p.py=b.y;p.face=0;
     G.byId=Object.fromEntries(G.units.map(u=>[u.id,u]));
-    G.ev.length=0;G.t=15;G.state='play';G.pull=true;G.auto=false;G.manual=true;G.khBasic=true;NOW=1.32;FDT=0;HUD.stTip=null;
+    G.ev.length=0;G.t=15;G.state='play';G.pull=true;G.auto=false;G.manual=true;G.khBasic=true;NOW=1.32;FDT=0;HUD.stTip=null;HUD.stF=-1;
     return {p,b}
   }
   const size=(w,h,l=0,r=l)=>{LW=w;LH=h;SAFE.l=l;SAFE.r=r;SAFE.b=0;PXS=2;CSSW=w;CSSH=h;NOW++;hudLayout()};
-  const isCore=k=>k==='khMain'||k==='khSu6'||k==='khSu4'||String(k).startsWith('khOr:');
+  const isCore=k=>k==='khMain'||k==='khSu6'||k==='khSu4'||String(k).startsWith('khOr:')||String(k).startsWith('khHunt:');
   const row=p=>{NOW+=.05;const v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);return HUD.stHit.filter(h=>h.half)};
   const circles=()=>HUD.stHit.filter(h=>!h.half).flatMap(h=>h.list||[h.e]);
   const spot=a=>a.map(h=>h.e.k+'@'+h.x.toFixed(2)+','+h.y.toFixed(2)+','+h.half.toFixed(2)).join(' ');
@@ -35,9 +35,13 @@ function checkCore(){
     priest0:'春意',priest1:'神圣屏障',priest2:'共鸣',mage0:'薪火',mage2:'充能'};
   // 一阶双橙的常驻格，套装外的自动效果和普通冷却不允许补空位。
   const CORE=new Set(['warrior1','paladin1','hunter1','mage0','mage1','mage2','priest1','priest2']);
-  const SIX={warrior0:'123',warrior1:'23',warrior2:'13',paladin0:'123',paladin1:'2',paladin2:'13',
-    hunter0:'13',hunter1:'13',hunter2:'23',rogue0:'13',rogue1:'2',rogue2:'13',
-    mage0:'123',mage1:'13',mage2:'123',priest0:'2',priest1:'3',priest2:'123'};
+  // 每档穿满时预期保留的真实读数。4 表示四件资源，6 表示六件进度，46 表示两者独立展示。
+  const FULL={warrior0:['6','46','46'],warrior1:['','6','46'],warrior2:['6','4','46'],
+    paladin0:['46','6','6'],paladin1:['','6',''],paladin2:['6','6','46'],
+    hunter0:['6','4','6'],hunter1:['6','4','6'],hunter2:['4','6','6'],
+    rogue0:['6','','6'],rogue1:['','6','4'],rogue2:['46','4','46'],
+    mage0:['6','6','6'],mage1:['6','','6'],mage2:['6','6','6'],
+    priest0:['','6','4'],priest1:['','','6'],priest2:['6','6','6']};
   function checkRow(cells,key){
     const ids=cells.map(h=>h.e.k);
     assert.ok(cells.length<=3&&new Set(ids).size===ids.length,key+' 超过三格或重复');
@@ -85,9 +89,10 @@ function checkCore(){
     const cells=row(p),want=[];
     if(MAIN[key])want.push('khMain');
     if(CORE.has(key))want.push('khOr:'+key);
-    const suite=SIX[key].includes(String(tier));
+    if(key==='hunter2')want.push('khHunt:trap');
+    const suite=FULL[key][tier-1];
     if(cls==='rogue'||cls==='priest'&&!(suite&&want.length===2))want.push('khOr:'+cls+'C');
-    if(suite)want.push('khSu6');
+    for(const n of suite)want.push('khSu'+n);
     assert.deepEqual(cells.map(h=>h.e.k),want,key+' T'+tier);
     assert.equal(cells.find(h=>h.e.k==='khMain')?.e.n,MAIN[key],key+' 主修');
     assert.ok(seen.size>1,key+' T'+tier+' 套装的数一直没动');
@@ -95,8 +100,8 @@ function checkCore(){
     out[key+'T'+tier]=[[...seen].join(' '),hot+'/'+n,MAIN[key]?MAIN[key]+' '+[...mains].join(' '):''].join(' | ')
   }
   /* ---------- 只有四件：有数可数的给四件自己的数，没有的不占格，也不冒充六件 ---------- */
-  const FOUR={warrior0:'.石甲护符',warrior1:'..剑气',warrior2:'双刃裂伤赤月',paladin0:'回焰火印.',paladin1:'.灯盏.',paladin2:'光锤圣火.',hunter0:'.风矢月华',hunter1:'.群狼合击',
-    hunter2:'蛇牙猎雷毒箭',rogue0:'割伤..',rogue1:'..毒牙',rogue2:'残风飞环夜羽',priest0:'.甘霖.',priest1:'...',priest2:'.余咒.',mage0:'双烛热浪.',mage1:'霜晶.寒弹',mage2:'.雷钉夔鼓'};
+  const FOUR={warrior0:'.石甲护符',warrior1:'.断岳剑气',warrior2:'双刃裂伤赤月',paladin0:'回焰火印.',paladin1:'.灯盏.',paladin2:'光锤圣火烈日',hunter0:'.风矢月华',hunter1:'.强袭合击',
+    hunter2:'蛇牙猎雷毒箭',rogue0:'割伤..',rogue1:'..毒牙',rogue2:'残风飞环连斩',priest0:'.甘霖愈合',priest1:'...',priest2:'.余咒.',mage0:'双烛热浪.',mage1:'霜晶.寒弹',mage2:'.雷钉夔鼓'};
   let fours=0;
   for(const key in FOUR){
     const names=FOUR[key].match(/\.|[^.]{2}/g),cls=key.slice(0,-1),ti=+key.slice(-1);
@@ -113,7 +118,7 @@ function checkCore(){
         tickG(G);G.ev.length=0;if(i%4)continue;
         const cells=row(p),e=khSuStates(G,p)[0];first=first??spot(cells);checkRow(cells,key);
         const shown=cells.find(h=>h.e.suit)?.e;
-        assert.equal(shown?.label,['双刃','群狼','圣火'].includes(name)?undefined:e?.label,key+' 筛选四件');
+        assert.equal(shown?.label,name==='双刃'?undefined:e?.label,key+' 筛选四件');
         if(shown)assert.equal(shown.value,e.value);
         assert.equal(spot(cells),first,key+' T'+tier+' 四件时位置跳了');assert.ok(!cells.some(h=>h.e.k==='khSu6'));
         assert.equal(e?.label,name==='.'?undefined:name,key+' T'+tier+' 四件');
@@ -121,6 +126,57 @@ function checkCore(){
       }
       if(name!=='.'){fours++;assert.ok(seen.size>1,key+' T'+tier+' 四件的数没动：'+[...seen]);out[key+'T'+tier+'x4']=name+' '+[...seen].join(' ')}
     }
+  }
+  // 升六件后依然由同一个四件库存驱动。手动改变六件进度、开始六件动画均不能污染读数。
+  for(const [cls,ti,tier,field,label,value] of [
+    ['hunter',2,1,'hook','蛇牙','2/2'],['hunter',0,2,'wind','风矢','×7'],
+    ['warrior',2,2,'wounds','裂伤','4秒'],['rogue',2,2,'discs','飞环','2/2'],
+    ['rogue',1,3,'fangs','毒牙','2/2'],['hunter',1,2,'strong','强袭','2/2'],
+    ['priest',0,3,'instant','愈合','瞬发']
+  ]){
+    for(const count of [4,6]){
+      const {p,b}=stage(cls,ti,Array(count).fill(tier),false);tickG(G);
+      const s=p.khSu,cur=()=>row(p).find(h=>h.e.label===label);
+      const prev=cur();assert.ok(prev,label+' '+count+'件，无橙也能看到');
+      s[field]=field==='wounds'?{[b.id]:{left:4}}:field==='wind'?7:field==='instant'?true:2;
+      if(count===6){s.fxUntil=G.t+8;s.fxDur=8;khV2Gauge(p,7,9,'六件')}
+      const before=JSON.stringify(s),h=cur();
+      assert.equal(spot([prev]),spot([h]));assert.equal(h.e.k,'khSu4');
+      assert.equal(h.e.value,value,label);assert.ok(!h.e.t);
+      assert.ok(h.e.d.includes(khSuitText(cls+ti,tier,2)));assert.ok(statusTap(h));assert.equal(HUD.stTip.k,'khSu4');
+      assert.equal(JSON.stringify(s),before,'读数不能写回战斗');
+      if(field==='wounds'){p.target=G.units.find(u=>u!==b&&u.team===1).id;assert.equal(cur().e.value,'没挂')}
+    }
+  }
+  {
+    const full=(cls,ti,tier)=>{const {p}=stage(cls,ti,Array(6).fill(tier),true,3);tickG(G);return p};
+    const find=(p,k)=>row(p).find(h=>h.e.k===k)?.e;
+    let p=full('warrior',0,2);
+    p.khSu.plates=[40,40];p.khSu.broken=1;khSuTick(G,p);
+    assert.deepEqual(row(p).filter(h=>h.e.suit).map(h=>[h.e.label,h.e.value]),[['石甲','2/3'],['石壁','1/3']]);
+    p=full('warrior',1,2);
+    p.khSu.riftReady=G.t+9;
+    assert.equal(find(p,'khSu6').value,'9秒');
+    p.khSu.riftReady=0;p.khSu.rifts={[p.target]:{until:G.t+5}};
+    assert.equal(find(p,'khSu6').label,'裂隙');assert.equal(find(p,'khSu6').value,'5秒');
+    G.t+=6;assert.equal(find(p,'khSu6').value,'—');
+    p=full('rogue',2,3);p.khSu.spent4=3;assert.equal(find(p,'khSu4').value,'3/4');
+    p.khSu.double=2;assert.equal(find(p,'khSu4').value,'×2');
+    p=full('hunter',0,3);p.sk[p.sk.indexOf('h_pierce')]='';
+    assert.equal(find(p,'khSu4').label,'月华');assert.equal(find(p,'khSu4').value,'3/5');
+    p.flags.t_hundred=0;assert.ok(!find(p,'khSu4'));
+    p=full('hunter',2,3);
+    p.khSu.field={n:4,end:G.t+5};p.khSu.fxUntil=G.t+5;p.khSu.fxDur=8;
+    assert.ok(Math.abs(find(p,'khSu6').t-5)<1e-6);
+    p.khSu.field=null;assert.ok(!find(p,'khSu6').t,'猎矛提前引爆时不继续计时');
+  }
+  // 无橙、无套、两件混搭与三阶双橙都按实际装备选格，窄屏另测。
+  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++)for(const n of [2,4,6])for(const tier of n===2?[0]:[1,2,3]){
+    const {p}=stage(cls,ti,n===2?[1,1,2,2,3,3]:Array(n).fill(tier),n!==2,3);
+    tickG(G);const cells=row(p);checkRow(cells,cls+ti+' T'+tier+' ×'+n);
+    assert.ok(cells.every(h=>!h.e.suit||h.e.suit===tier));
+    if(n===2)assert.ok(!cells.some(h=>h.e.k.startsWith('khOr:')));
+    assert.equal(new Set(cells.map(h=>h.e.label)).size,cells.length,'不能同名占两格')
   }
   mobAI=mobs;
   /* ---------- 各种屏幕：三格放得下就三格，放不下的退回小圆圈还点得到；两排互不压，也不压开怪键 ---------- */
@@ -195,6 +251,8 @@ function checkCore(){
     const id=p.sk[SK_SLOTS];G.khBurst={id,owner:p.id,until:G.t+5};draw();
     assert.ok(words.includes('生效中'));assert.ok(!circles().some(e=>e.k.startsWith('burst:')));
     khClear(G,'m_ice');draw();assert.ok(!words.includes('×1'));
+    p.khSu.instant=2;draw();assert.ok(words.includes('×2'),'四件瞬发留在寒弹技能键');
+    assert.deepEqual(row(p).map(h=>h.e.label),['寒髓','龙息']);
     const plain=make('mage',1,false).p;assert.equal(row(plain).length,0,'没有装备不留一条空底板')
   }
   {
@@ -259,7 +317,7 @@ function checkCore(){
       const frozen=()=>JSON.stringify([p.khOr,p.khOrC,p.cds,p.stk,p.cp,p.res,p.khSu?.gauge]);
       const before=frozen(),cells=row(p),labels=cells.map(h=>h.e.label);
       checkRow(cells,key);assert.equal(frozen(),before,key+' 绘制不得修改战斗');
-      if(!tier)assert.ok(cells.every(h=>h.e.k==='khMain')&&!circles().some(e=>isCore(e.k)));
+      if(!tier)assert.ok(cells.every(h=>h.e.k==='khMain'||key==='hunter2'&&h.e.k==='khHunt:trap')&&!circles().some(e=>isCore(e.k)));
       if(key==='warrior0'||key==='hunter0'){
         const tank=cls==='warrior',label=tank?'盾击':'连羽';
         assert.equal(labels.includes(label),tier>=2,key+' 二阶才有独立蓄力');
