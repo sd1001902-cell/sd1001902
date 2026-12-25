@@ -3,6 +3,7 @@ name: 开荒 · 平衡模拟
 on:
   push:
     branches: [kh-sim]
+    paths: ['sim/plan.json']
 permissions:
   contents: read
 concurrency:
