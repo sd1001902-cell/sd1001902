@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-26 · [`9e58d1fd`](https://github.com/sd1001902-cell/sd1001902/commit/9e58d1fd18f88f593187cdbc81511778fffb0c51)。05 入口最近改动 [`9e58d1fd`](https://github.com/sd1001902-cell/sd1001902/commit/9e58d1fd18f88f593187cdbc81511778fffb0c51)，文件哈希 `8d56cf5dde7149aabb8b4b62579c04ce4e161918`。
+最近游戏提交 2026-12-26 · [`ae7249cb`](https://github.com/sd1001902-cell/sd1001902/commit/ae7249cb6b97027687d9902b043edbc2bda2e674)。05 入口最近改动 [`ae7249cb`](https://github.com/sd1001902-cell/sd1001902/commit/ae7249cb6b97027687d9902b043edbc2bda2e674)，文件哈希 `382f537638a5a376fb3141d0a94786c328ce3a0a`。
 
 05 源码共 353 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 点了退射的猎人在全自动里跑动时翻滚，同一拍放掉瞬发瞄射。落点和路上有危险、贴墙、出射程、贴近首领都不滚。基础自动、手动和电脑队友不变。
+本次设计记录 · 近战躲圆圈时优先选仍够得着首领、赶得及、不在别的圈和首领正面的出口，没有再照旧往外跑。坦克、远程、分散圈、扇形和长条不变。团本数值不动。
 <!-- /kh:auto -->
 
 ## 近战躲圈（2026-12-26）
