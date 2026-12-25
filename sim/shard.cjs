@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync,spawn}=require('node:child_process');
 const S=+process.argv[2],N=+process.argv[3],root=__dirname,P=JSON.parse(fs.readFileSync(path.join(root,'plan.json'),'utf8')),out=path.join(root,'out'),t0=Date.now();
 fs.mkdirSync(out,{recursive:true});
-// 1. 把任务拆成小份。kind: rv 按格子乘种子拆；ks 按单趟拆；dm 按流派和档位拆；raw 不拆
+// 1. 把任务拆成小份。kind: rv 按格子乘种子拆；ks 按单趟拆；dm 按流派和档位拆；raw 不拆；test 跑游戏自带的测试，一个文件一份
 const units=[];
 for(const T of P.tasks){
   const C=T.chunk||12;let L=[];
@@ -12,6 +12,7 @@ for(const T of P.tasks){
   else if(T.kind==='ks'){for(const r of T.arg.runs)for(let i=0;i<(T.rep||1);i++)L.push({...r,n:1,from:(r.from||0)+i});
     for(let k=0;k*C<L.length;k++)units.push({T,arg:{...T.arg,runs:L.filter((_,j)=>j%Math.ceil(L.length/C)===k)},cost:(T.sec||1.4)*C})}
   else if(T.kind==='dm'){for(const g of T.arg.gear)for(const s of T.specs)units.push({T,arg:{...T.arg,gear:[g],specs:[s]},cost:T.sec||3})}
+  else if(T.kind==='test'){for(const f of execFileSync('git',['ls-tree','--name-only',P.versions[T.ver].ref+':kaihuang-demo/party05/tests'],{encoding:'utf8'}).split('\n').filter(f=>/-test\.cjs$/.test(f)))units.push({T,file:f,cost:T.sec||12})}
   else units.push({T,arg:T.arg,cost:T.sec||20});
 }
 units.forEach((u,i)=>u.id=i);
@@ -20,7 +21,13 @@ const load=Array(N).fill(0),mine=[];
 for(const u of units.filter(u=>u.arg?.cells?.length!==0&&u.arg?.runs?.length!==0).sort((a,b)=>b.cost-a.cost||a.id-b.id)){let k=0;for(let i=1;i<N;i++)if(load[i]<load[k])k=i;load[k]+=u.cost;if(k===S)mine.push(u)}
 // 3. 备好要测的那几版网页
 const V={};
-for(const name of new Set(mine.map(u=>u.T.ver))){
+for(const name of new Set(mine.filter(u=>u.file).map(u=>u.T.ver))){  // 自带测试要整个目录和一个画布库
+  const d=path.join(root,'ver','full_'+name),git=(...a)=>execFileSync('git',a,{stdio:['ignore','ignore','inherit']});
+  git('worktree','add','-f','--no-checkout','--detach',d,P.versions[name].ref);git('-C',d,'sparse-checkout','set','kaihuang-demo/party05','docs/kaihuang','.github');git('-C',d,'checkout','-q',P.versions[name].ref);
+  V['full_'+name]=path.join(d,'kaihuang-demo/party05');
+  if(!fs.existsSync(path.join(root,'ver/nm')))execFileSync('npm',['i','--silent','--no-audit','--no-fund','--prefix',path.join(root,'ver/nm'),'@napi-rs/canvas'],{stdio:['ignore','ignore','inherit']});
+}
+for(const name of new Set(mine.filter(u=>!u.file).map(u=>u.T.ver))){
   const v=P.versions[name],d=path.join(root,'ver',name);fs.mkdirSync(d,{recursive:true});
   const show=f=>execFileSync('git',['show',v.ref+':kaihuang-demo/party05/'+f],{maxBuffer:1<<28});
   fs.writeFileSync(path.join(d,'index.html'),show('index.html'));fs.writeFileSync(path.join(d,'heroic-gear-sim.cjs'),show('tests/heroic-gear-sim.cjs'));
@@ -30,7 +37,13 @@ for(const name of new Set(mine.map(u=>u.T.ver))){
   fs.writeFileSync(path.join(d,'index.html'),h);V[name]=path.join(d,'index.html');
 }
 const t1=Date.now(),cpu=os.availableParallelism?.()||os.cpus().length;let bad=0,busy=0;
-const go=u=>new Promise(r=>{
+const test=u=>new Promise(r=>{
+  const s=Date.now(),d=V['full_'+u.T.ver];let o='';
+  const p=spawn('node',['tests/'+u.file],{cwd:d,env:{...process.env,NODE_PATH:path.join(root,'ver/nm/node_modules')},stdio:['ignore','pipe','pipe'],timeout:600000});
+  p.stdout.on('data',b=>o=(o+b).slice(-4000));p.stderr.on('data',b=>o=(o+b).slice(-4000));
+  p.on('close',c=>{busy+=Date.now()-s;fs.writeFileSync(path.join(out,u.T.name+'.'+u.id+'.txt'),JSON.stringify({test:u.file,ok:c===0?1:0,sec:+((Date.now()-s)/1000).toFixed(1),...(c===0?{}:{tail:o.slice(-1500)})})+'\n');r()});
+});
+const go=u=>u.file?test(u):new Promise(r=>{
   const base=path.join(out,u.T.name+'.'+u.id),af=path.join(os.tmpdir(),'arg'+u.id+'.json');fs.writeFileSync(af,typeof u.arg==='string'?u.arg:JSON.stringify(u.arg??{}));
   const s=Date.now(),f=fs.openSync(base+'.txt','w');
   const p=spawn('node',[path.join(root,'run.cjs'),...u.T.js.map(j=>path.join(root,'js',j)),'--html='+V[u.T.ver],...(u.arg===undefined?[]:['--arg=@'+af])],{stdio:['ignore',f,f],timeout:1200000});
