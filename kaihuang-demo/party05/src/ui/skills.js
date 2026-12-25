@@ -92,6 +92,7 @@ function skpSkillText(id,st) {
   const pow=st.pow*khGearK(st.il), u={...st,alive:true};
   const ward=(key='p_ward')=>700*(1+skb(st,'p_ward','dmg'))*pow*khSuWardMul({kind:'field',state:'play',player:u,byId:{}},u,key)*(f.khBranch?khPathPower(st,f.khBranch-1).ward:1);
   switch(id){
+    case 'pl_strike': if(f.khBranch===1)return d+'主修守誓时，野外和副本中出手更勤，每下伤害只有七成。';break;
     case 'w_slash': return '近身一刀，涨 '+ +(10*(1+st.rageK)).toFixed(1)+' 点怒气，很招仇恨。'+(f.sunder?'命中叠一层破甲。':'');
     case 'w_charge': return '冲到目标面前，涨 '+ +(20*(1+st.rageK)).toFixed(1)+' 点怒气。'+(f.t_chargesunder&&f.sunder?'撞上后叠两层破甲。':'');
     case 'w_bash': return (f.t_bashaoe?TAL.w17.d+'。':d)+(f.t_bastion?'命中后 6 秒减伤 '+4*f.t_bastion+'%。':'');
@@ -154,7 +155,7 @@ function skpDesc(id, st, note, hint) {
       ' <button class="khSkillRead" data-khfocus="1">查看各系爆发 〉</button></p></div></div>';
   }
   const ct=tal2Cast(null,{flags:st.flags,t2s:{},buffs:[]},id,skv(st,id,'cast'))*(st.sec?.speed||1);
-  const cd=skv(st,id,'cd'), co=khV2MenuCost(st,id,Math.round(khFireCost(st,id,skv(st,id,'cost'))*(id==='pl_light'?khLightCostK(st):1)));
+  const cd=skv(st,id,'cd')-(id==='pl_strike'&&st.flags.khBranch===1?KH_QUICK.cut:0), co=khV2MenuCost(st,id,Math.round(khFireCost(st,id,skv(st,id,'cost'))*(id==='pl_light'?khLightCostK(st):1)));
   return '<div class="skd skpd">' + cvs(khSkAttr(id,st.flags) + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + khBarName(id,sk,st.flags) + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
     '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(2) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
     (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 16) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 16) + '能打断</span>' : '') +

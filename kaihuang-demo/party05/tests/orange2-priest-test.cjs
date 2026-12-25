@@ -258,7 +258,7 @@ function exercise(){
     fill();assert.equal(castSk(g,p,'p_drain',true),'ok');assert.equal(c().n,1,'瞬发不算');
     fill();castSk(g,p,'p_smite',true);step(.3);cancelCast(g,p);step(.1);assert.equal(c().n,1,'没读完不算');
     for(let i=2;i<=4;i++){fill();read('p_smite');assert.equal(c().n,i)}
-    assert.equal(khOrStatus(g,p,true).value,'4/5');assert.equal(khOrHot(g,p).size,0);
+    assert.equal(khOrStatus(g,p,true).value,'4/5');assert.ok(!khOrHot(g,p).has('p_smite'));
     fill();read('p_smite');assert.equal(c().n,0);assert.equal(kinds('calm').length,1);
     near(c().until-g.t,C.sec[tier-1],2.5,'留多久');assert.ok(khOrHot(g,p).has('p_smite'));
     // 存着的时候不再数，查询和放不出来都不消费

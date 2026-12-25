@@ -1,11 +1,11 @@
 /* 圣骑士的三件核心橙装和一件通用橙装。方法表的说明在 combat/orange.js 开头。
-   圣誓护腕：制裁弹到旁边的敌人，每打中一个，圣盾早几秒好。
+   圣誓护腕：几次裁决让制裁立刻就绪。制裁弹到旁边的敌人，每打中一个，圣盾早几秒好。
    金乌之卵：裁决打中后开一段奶量窗口，裁决能在远处打。
    金甲神将令：审判和神圣风暴互相加力，先放一个，几秒内放另一个更疼。
    曙光行者：挨到会死的一击不倒，套一层盾。
    数字集中写在 KH_OR_PAL，和 gear/orange.js 的文字一一对应，按阶位取的写成 [一阶, 二阶, 三阶]。 */
 const KH_OR_PAL={
-  oath:{hop:220,more:[2,4,4],cut:5,dmg:[1,1.5,1.5],ground:[1,1,.95]},      // 弹多远、多弹几个、圣盾早几秒、制裁伤害、站在灼地里挨打
+  oath:{hop:220,more:[2,4,4],need:4,cut:3,dmg:[1,1.5,1.5],ground:[1,1,.95]},      // 弹多远、多弹几个、几次裁决让制裁就绪、圣盾早几秒、制裁伤害、站在灼地里挨打
   egg:{reach:360,keep:[6,6,8],heal:[1.25,1.25,1.35],sip:[0,.3,.3],low:.4}, // 裁决射程、窗口几秒、奶量、回一口是圣疗的几成、有人低于这条血线先救人
   pair:{keep:4,dmg:[1.5,1.5,1.65],seal:[0,3,3]},                           // 互加窗口、伤害、终末宣判里几秒补一层圣印
   dawn:{cd:[180,180,120],self:[.3,.3,.4],ally:[0,.1,.1],near:300,keep:6}   // 冷却、自己的盾、队友的盾、多近算附近、盾几秒
@@ -44,6 +44,12 @@ khOrDefine('paladin0',{
   },
   after(g,u,s,id,t){
     const q=s.cast,K=KH_OR_PAL.oath;s.cast=null;
+    // 攒够了就让制裁就绪。制裁本来就好着时先记着，放掉之后的下一次裁决再补，不白攒
+    if(id==='pl_strike'){
+      s.n=Math.min(K.need,(s.n||0)+1);
+      if(s.n>=K.need){if(u.cds.pl_hammer>0){u.cds.pl_hammer=0;s.n=0}s.lit=1}
+    }
+    if(id==='pl_hammer')s.lit=0;
     if(id!=='pl_hammer'||!q?.v)return;
     const hit=[t];
     for(let from=t,n=khPalN(s,K.more);n>0;n--){
@@ -61,12 +67,12 @@ khOrDefine('paladin0',{
   // 圣盾好得快了，挨着打掉到六成就开，不等到三成
   want(g,u,s,t,foes){
     if(u.hp<u.hpMax*.6&&khPalReady(u,'pl_shield')&&!hasBuff(u,'immune')&&foes.some(e=>e.target===u.id))castSk(g,u,'pl_shield');
-    return khPalReady(u,'pl_hammer')&&khPalFoe(u,t)&&!khPalKeep(g,u,foes)&&khPalCast(g,u,'pl_hammer',t)
+    return khPalReady(u,'pl_hammer')&&khPalFoe(u,t)&&(s.lit||!khPalKeep(g,u,foes))&&khPalCast(g,u,'pl_hammer',t)
   },
   hud(g,u,s){
     const K=KH_OR_PAL.oath,hue='#f0cf7c',cd=Math.max(0,u.cds.pl_shield||0),b=hasBuff(u,'immune'),n=khPalN(s,K.more)+1;
     if(!u.sk.includes('pl_shield'))return {label:'圣盾',value:'没带',hue,tip:'技能栏上没有圣盾，制裁省下的冷却用不上。'};
-    const t=g.byId[u.target],hot=cd>0&&khPalReady(u,'pl_hammer')&&khPalFoe(u,t)&&dist(u,t)-t.r<=SK.pl_hammer.range?['pl_hammer']:[];
+    const t=g.byId[u.target],hot=s.lit&&khPalReady(u,'pl_hammer')&&khPalFoe(u,t)&&dist(u,t)-t.r<=SK.pl_hammer.range?['pl_hammer']:[];
     return {label:'圣盾',value:b?'生效':cd?khPalSec(cd):'就绪',fraction:1-Math.min(1,cd/(khOrCd(g,u,'pl_shield')||1)),hue,hot,
       tip:cd?'圣盾还要 '+Math.ceil(cd)+' 秒。制裁最多打 '+n+' 个敌人，每个再快 '+K.cut+' 秒。':'圣盾好了。'}
   }

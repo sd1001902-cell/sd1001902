@@ -119,8 +119,24 @@ function khCanSlot(ch,it,slot){
  if(s==='ring'||s==='trinket')return !khSameGear(ch.eq?.[slot===s?s+'2':s],it);
  return true
 }
+// 玩家输出主修：一点绿字顶几分，顺序是暴击、急速、精通、全能、破甲。主属性一点算 1.5 分，每点装等的伤害加成算 .7 分。
+// 木桩逐项实测（单体六成、三目标四成，四档装备平均），重量用 kh-sim 分支的 sim/js/sw.js。电脑队友挑装备仍按下面的通用权重。
+const KH_STAT_W={
+  warrior1:[.52,.72,1.01,1.08,.9],  warrior2:[.74,1.08,1.17,1.08,1.03],  paladin2:[.42,.74,1,.99,.07],
+  hunter0:[.25,.91,1.1,1.07,.94],  hunter1:[.4,.02,.85,1.07,.9],  hunter2:[.52,.18,.96,.93,.69],
+  rogue0:[.37,.99,1.17,1.03,.85],  rogue1:[.48,.32,.96,1.01,.26],  rogue2:[.38,.8,1.12,1.07,.87],
+  priest2:[.49,.2,1.09,.95,0],  mage0:[1.04,.82,1.15,1,0],  mage1:[.31,.55,1.04,1.02,0],
+  mage2:[.5,1.15,1.16,1.01,0]
+};
 function itemScore(it,ch){
  if(!it)return -1; it=khGearView(ITEM[it.id]||it,ch);
+ const own=ch?.tal&&KH_STAT_W[ch.cls+khSpec(ch)?.ti];
+ if(own){
+  const a=it.green||{},[crit,haste,mastery,vers,pen]=own;
+  return (it.pow||0)*1.5+(it.sta||0)*.74+Math.min(it.arm||0,it.il*4)*.009+it.il*.7+(it.legend&&KH_LEGEND_ON?it.il*.29:0)
+   +(a.crit||0)*crit+(a.haste||0)*haste+(a.mastery||0)*mastery+(a.vers||0)*vers+(a.pen||0)*pen
+   +((a.dodge||0)+(a.parry||0)+(a.block||0))*.14+(a.leech||0)*.15+(a.mana||0)*.1
+ }
  const role=ch?.tal?roleOfChar(ch):ch?.role||CLS[ch?.cls]?.role||'dps', tank=role==='tank',heal=role==='heal';
  const a=it.green||{};
  const value=(a.crit||0)*.48+(a.haste||0)*.49+(a.mastery||0)*.49+(a.vers||0)*.51

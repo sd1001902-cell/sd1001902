@@ -26,7 +26,33 @@ function khOrKeys(g,p){
     for(const id of h.hot||[]){hot.add(id);hues[id]??=h.hue}
     for(const id in h.swap)if(h.swap[id]?.n){swap[id]=h.swap[id];hues[id]=h.hue}
   }
+  khCueKeys(g,p,hot,hues);
   return {hot,swap,hues}
+}
+// 主修该按的那几下也亮，有没有橙装都算。只在野外和副本，冷却好、资源够、眼前有目标才亮，按下去一定有反应。
+function khCueKeys(g,p,hot,hues){
+  const t=g.byId[p.target],f=p.flags,b=f?.khBranch;
+  if(!b||p!==g.player||khPvpG(g)||!t?.alive||t.team===p.team||t.reset)return;
+  const lit=(id,hue)=>{
+    if(p.sk.includes(id)&&!(p.cds[id]>0)&&p.res>=khSkillCost(g,p,id)){hot.add(id);hues[id]??=hue}
+  };
+  if(p.cls==='rogue'){
+    // 连击点满了收尾，没满先把毒补上。影步好了、上一次的影袭也过了就再影步
+    const next=khRogueNext(p,t);
+    if(next)lit(next,next==='r_exec'?'#dca6ff':'#9fe08a');
+    if(!hasBuff(p,'shcrit'))lit('r_step','#b9a8ff');
+    lit('r_flurry','#c9b8ff');lit('r_cloud','#9fe08a')
+  }else if(p.cls==='hunter'&&b===3){
+    // 游猎的主力是速射、陷阱和飞蝗，瞄射交给基础自动
+    lit('h_quick','#c8e07a');
+    lit('h_bomb','#ffb060');lit('h_locust','#c8e07a')
+  }else if(p.cls==='priest'&&b===3&&!hasBuff(t,'drain',p.id))lit('p_drain','#d09cff')
+}
+// 亮着的键这一刻按不按得动。变招和无视冷却的强化照旧算能按
+const khKeyLive=(g,p,id,proc,swap)=>p.alive&&(swap||(proc?.bypass||!(p.cds[id]>0))&&p.res>=khSkillCost(g,p,id));
+// 亮了却还按不动：只留一圈细线，不转不闪
+function khKeyWait(c,x,y,r,hue){
+  c.save();c.beginPath();c.arc(x,y,r+2.4,0,TAU);c.globalAlpha=.55;c.strokeStyle=hue;c.lineWidth=1.3;c.stroke();c.restore()
 }
 const khOrHot=(g,p)=>khOrKeys(g,p).hot;
 // 读条上的名字。橙装变招把名字写在 u.cast.sk 上，和技能原名、天赋换过的名字都不同才算变招

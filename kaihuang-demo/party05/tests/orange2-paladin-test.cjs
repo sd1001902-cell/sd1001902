@@ -57,6 +57,16 @@ function exercise(){
   const cut=num('paladin0',1,/缩短 ([\d.]+) 秒/),hops=[num('paladin0',1,/在 (\d+) 个敌人/)];
   hops[2]=hops[1]=hops[0]+num('paladin0',2,/多弹 (\d+) 个/);
   const heavy=1+num('paladin0',2,/提高 ([\d.]+)%/)/100;
+  {
+    // 几次裁决让制裁就绪。本来就好着时先记着，放掉以后下一次裁决补上
+    const need=num('paladin0',1,/每打出 (\d+) 次裁决/),S=scene(0,1),{u}=S;
+    u.cds.pl_hammer=9;for(let i=1;i<need;i++)S.fire('pl_strike');
+    assert.equal(u.cds.pl_hammer,9,'差一次不给');S.fire('pl_strike');assert.equal(u.cds.pl_hammer,0,'攒够就绪');
+    for(let i=0;i<need+3;i++)S.fire('pl_strike');
+    S.fire('pl_hammer');u.cds.pl_hammer=9;S.fire('pl_strike');assert.equal(u.cds.pl_hammer,0,'多攒的不白攒');
+    u.cds.pl_hammer=9;S.fire('pl_strike');assert.equal(u.cds.pl_hammer,9,'用掉以后重新数');
+    const N=scene(0,0);N.u.cds.pl_hammer=9;for(let i=0;i<need*2;i++)N.fire('pl_strike');assert.equal(N.u.cds.pl_hammer,9,'不穿没有');
+  }
   // 一条线排七只，相隔 100 码：主目标先挨，再一只一只往外弹
   const row=[[60,0],[160,0],[260,0],[360,0],[460,0],[560,0],[660,0]];
   const plain=(()=>{const S=scene(0,0,0,{at:row});return loss(S.b,()=>S.fire('pl_hammer'))})();
@@ -119,6 +129,7 @@ function exercise(){
     assert.ok(!cast(S=>S.es[1].bc={id:'cast',t:.1,dur:3,intr:1}),'有能断的读条就留着');
     assert.ok(!cast(S=>S.es[1].abil=[spell]),'一个人时下一次读条归自己');
     assert.ok(cast(S=>S.es[1].abil=[{...spell,t:20}]),'冷却转好以后才读的不用留');
+    assert.ok(cast(S=>{S.es[1].abil=[spell];for(let i=0;i<4;i++)S.fire('pl_strike')}),'裁决攒亮的那一发不用留，很快又有');
     const team=n=>S=>{S.join(2,0,0,60);S.g.castN=n;S.es[1].abil=[spell]};
     assert.ok(!cast(team(0)),'组队时单数次归玩家');assert.ok(cast(team(1)),'双数次归队友，不用留');
     assert.ok(!cast(S=>{S.join(2,0,0,60);S.g.castN=1;S.es[1].abil=[{a:{k:'chain',cd:30},t:5}]}),'连着读几声的头一声归玩家');
@@ -339,7 +350,8 @@ function exercise(){
       return KH_ORX[key].hud(S.g,u,s)};
     let S=scene(0,2,2,{at:row});
     assert.equal(look(S).value,'就绪');assert.deepEqual(look(S).hot,[]);
-    S.u.cds.pl_shield=20;assert.equal(look(S).value,'20秒');assert.deepEqual(look(S).hot,['pl_hammer']);
+    S.u.cds.pl_shield=20;assert.equal(look(S).value,'20秒');assert.deepEqual(look(S).hot,[],'没攒够裁决不亮');
+    for(let i=0;i<4;i++)S.fire('pl_strike');assert.deepEqual(look(S).hot,['pl_hammer'],'四次裁决以后亮');
     S.u.cds.pl_hammer=3;assert.deepEqual(look(S).hot,[]);S.u.sk[S.u.sk.indexOf('pl_shield')]='';assert.equal(look(S).value,'没带');
     S=scene(1,3,1);assert.equal(look(S).value,'补裁决');assert.deepEqual(look(S).hot,['pl_strike']);S.fire('pl_strike');assert.equal(look(S).value,keep[2].toFixed(1)+'秒');assert.deepEqual(look(S).hot,[]);
     S=scene(2,1);S.u.sk[S.u.sk.indexOf('pl_storm')]='';assert.equal(look(S).value,'没带');

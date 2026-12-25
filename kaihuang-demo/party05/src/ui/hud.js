@@ -2,7 +2,7 @@
 const FONT = '"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif', FONTN = '"Avenir Next Condensed","DIN Condensed","Arial Narrow","PingFang SC",system-ui,sans-serif', FONTS = '"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif';
 // 右下角双弧，三枚近手键、三枚外圈键，流派爆发在弧顶。技能配置页沿用同一坐标。
 const SK_WHEEL = [[0,0,32], [-76,5,25], [-58,-57,25], [3,-79,25], [-137,-33,23], [-111,-94,24], [-52,-131,24]];
-const SK_BOON = { x:4, y:-143, r:22 };
+const SK_BOON = { x:4, y:-143, r:22 }, SK_GROW = 1.35;      // 技能盘最多按手机的几倍画
 const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, map: null, down: Array(SK_SLOTS+1).fill(0), shake: null, ctxOn: null, track: [], mark: null, xp: null }, SAFE = { l: 0, r: 0, b:0 };
 const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 7, JGRAB = 92;      // 轮盘固定在左下角：只有按在它附近（JGRAB 以内）才算推轮盘，别处点的是怪
 function hudCtxLayout(w) {
@@ -11,11 +11,13 @@ function hudCtxLayout(w) {
   b.x = Math.max(lo, Math.min(hi - b.w, (LW - b.w) / 2));
 }
 function hudLayout() {
-  const R = LW - SAFE.r, floor = LH - Math.max(0, (SAFE.b||0) - 7), mx = R - 45, my = floor - 59;
-  HUD.btn = SK_WHEEL.map(([dx, dy, r]) => ({ x: mx + dx, y: my + dy, r }));
-  HUD.cyc = { x: mx - 132, y:my+24, r:19 };
-  HUD.pot = { x: mx - 183, y:my+8, r:19 };
-  HUD.buff = { x: mx + SK_BOON.x, y:my + SK_BOON.y, r:SK_BOON.r };
+  // 平板上画面放大一倍多，技能盘照样放大拇指就够不着。整个盘朝右下角收，最多比手机大三成半
+  const R = LW - SAFE.r, floor = LH - Math.max(0, (SAFE.b||0) - 7), s = Math.min(1, SK_GROW * LH / CSSH || 1);
+  const mx = R - 45 * s, my = floor - 59 * s, at = (dx, dy, r) => ({ x: mx + dx * s, y: my + dy * s, r: r * s });
+  HUD.btn = SK_WHEEL.map(q => at(...q));
+  HUD.cyc = at(-132, 24, 19);
+  HUD.pot = at(-183, 8, 19);
+  HUD.buff = at(SK_BOON.x, SK_BOON.y, SK_BOON.r);
   HUD.menu = { x:R - 22, y:22, r:16 };
   HUD.map = { x:R - 138, y:6, w:96, h:74 };
   HUD.joy = { x: SAFE.l + 97, y:LH - 92, r:46 };
@@ -356,7 +358,7 @@ function drawHud(c, G) {
     }
     const lock = !P.sk[i];
     const activeProc=G.khProc && khProcView(G,id),back=activeProc&&id==='r_step';
-    const cdMax = skv(P, id, 'cd') || 1, cost = khSkillCost(G,P,id), cd = back||swap?0:P.cds[id] || 0, gcd = sk.gcd&&!swap ? P.gcd : 0, noRes = P.res < cost && !(swap && P.cds[id]>0), dead = !P.alive, pr = t - HUD.down[i] < .12 ? .93 : 1, sh = HUD.shake && HUD.shake.id === id && t - HUD.shake.t < .25 ? Math.sin((t - HUD.shake.t) * 60) * 3 : 0, x = b.x + sh, y = b.y, r = b.r * pr, ready = cd <= 0 && !noRes && !dead && !lock;
+    const cdMax = khOrCd(G, P, id) || 1, cost = khSkillCost(G,P,id), cd = back||swap?0:P.cds[id] || 0, gcd = sk.gcd&&!swap ? P.gcd : 0, noRes = P.res < cost && !(swap && P.cds[id]>0), dead = !P.alive, pr = t - HUD.down[i] < .12 ? .93 : 1, sh = HUD.shake && HUD.shake.id === id && t - HUD.shake.t < .25 ? Math.sin((t - HUD.shake.t) * 60) * 3 : 0, x = b.x + sh, y = b.y, r = b.r * pr, ready = cd <= 0 && !noRes && !dead && !lock;
     c.beginPath(); c.arc(x, y, r + 2.5, 0, TAU); c.fillStyle = 'rgba(6,6,6,.78)'; c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = ready ? '#24211d' : '#191715'; c.fill(); c.lineWidth = 2; c.strokeStyle = ready ? '#8f7d58' : '#4a443a'; c.stroke();
     const aim=G.byId[P.target],shown=!lock&&id==='w_rend'&&khWarExecute(G,P,aim)?'w_execute':id;
@@ -374,11 +376,13 @@ function drawHud(c, G) {
     if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }
     if(shown==='w_execute')khExecuteRing(c,x,y,r,ready,khWarSudden(G,P)?P.khSuddenUntil-G.t:0,t,khWarBossPhase(G,P,aim));
     if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
+    const live=khKeyLive(G,P,shown,G.khProc&&khReady(G,id),swap||back);
     if(activeProc){
-      khProcHalo(c,b,activeProc,t);
+      if(live)khProcHalo(c,b,activeProc,t);else khKeyWait(c,b.x,b.y,b.r,activeProc.color);
       if(activeProc.stacks>1)txt(c,'×'+activeProc.stacks,x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
     }
-    if(!dead&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown],orKeys.hues[id]??orKeys.hues[shown]);
+    if(!dead&&!live&&!activeProc&&(orKeys.hot.has(id)||orKeys.hot.has(shown)))khKeyWait(c,b.x,b.y,b.r,orKeys.hues[id]??orKeys.hues[shown]);
+    if(!dead&&live&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown],orKeys.hues[id]??orKeys.hues[shown]);
     if(swap)khOrKeyMark(c,b.x,b.y,b.r);
     if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
     if (G.khBasic && !G.auto && id===C.sk[0]) {

@@ -140,10 +140,16 @@ function tal2Hit(G, src, tg, d, crit, o, abs) {
   if (crit) {
     if (f.t_lifecrit) healU(G, src, src, src.hpMax * .01 * f.t_lifecrit, 1);
     if (f.t_ragesea && S.bz) { const b = hasBuff(src, 'berserk'); S.bzCrit++; if (b && S.bzExt < 2.5) { b.t += .5; S.bzExt += .5 } }
-    if (f.t_shadowloop && hasBuff(src, 'shcrit')) { if (src.cds.r_step > 0) src.cds.r_step = Math.max(0, src.cds.r_step - 1); gainRes(src, 4) }
+    if (f.t_shadowloop && hasBuff(src, 'shcrit')) { khStepSoon(G, src, tg); gainRes(src, 4) }
     if (f.t_ruthless && o.melee && G.rnd() < .2 * f.t_ruthless) khComboAdd(G, src, 1);
   }
   if (f.t_leech && o.raw && !('phys' in o) && d > 0 && src.cls === 'priest') healU(G, src, src, d * .1 * f.t_leech, 1);      // 饮魂：持续伤害每跳回血
+}
+// 影返：暴击让影步早 1 秒好。影袭本来就管 4 秒，对首领更快没有用，只会白按，所以至少隔 4 秒。小怪和对战不限
+function khStepSoon(G,u,t){
+  const cd=u.cds.r_step;if(!(cd>0))return;
+  const rest=t.kind==='boss'&&!khPvpG(G)&&u.khStepAt!==undefined?Math.max(0,u.khStepAt+4-G.t):0;
+  u.cds.r_step=Math.min(cd,Math.max(rest,cd-1))
 }
 // 蛊身在怪物真正倒下时由毒的主人触发，不要求他打出最后一击。
 function t2Spread(G, tg) {
@@ -509,6 +515,7 @@ function tal2After(G, u, id, tg) {
     case 'h_bite': if (f.t_beastking && foe) for (const e of t2foes(G, u, foe.x, foe.y, 120)) if (e !== foe) addBuff(e, 'bleed', khArcBeastBleed(G,u), { dps: khBiteBleed(u,m), by: u.id, acc: 0 }); break;
     case 'h_bomb': if (f.t_toxicburst && foe && !khArcDetonated(G,u)) u.t2z.push({ k: 'tox', x: foe.x, y: foe.y, r: 95, t: 1, dur: 1 }); break;
     case 'r_step':
+      u.khStepAt=G.t;
       if (f.t_ghost) addBuff(u, 'evade', Math.max(t2n(u, 't_ghost'), (hasBuff(u, 'evade') || { t: 0 }).t));
       if (f.t_daze && foe) stunMob(foe, .3 * f.t_daze);
       if (f.t_shadowenergy) { gainRes(u, 15 * f.t_shadowenergy); addBuff(u, 't_glide', 6) }

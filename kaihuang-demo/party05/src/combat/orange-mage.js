@@ -5,8 +5,8 @@ const KH_MG={
   need:[8,7,7],keep:[16,24,24],read:2,times:4,splash:.2,bird:8,peck:.01,
   // 玄冥寒髓：玄霜存几层留几秒、连放每发多几成最多叠几次、几发冰刺亮一根（三阶凛冬期间几发）、读几秒、是普通冰刺的几倍、长、半宽、副目标几成
   cap:5,hold:15,chain:.1,links:4,lances:15,winter:9,spikeRead:1.6,spike:8,len:640,wide:34,side:.4,
-  // 冰面留几秒、最多几条、读条打几折。小鲲晚几秒、补几成
-  field:6,fields:2,slick:.9,echo:.4,kun:.2,
+  // 刚亮起时基础自动先等几秒。冰面留几秒、最多几条、读条打几折。小鲲晚几秒、补几成
+  wait:2,field:6,fields:2,slick:.9,echo:.4,kun:.2,
   // 时空行者护腕：落地后几秒（按阶位）、刚推摇杆先让几秒、放出后回几点法力、三阶第二次留几秒
   land:[3,5,5],grace:.4,back:12,again:6
 };
@@ -142,9 +142,12 @@ function khMgOnIce(g,u,s){
   khOrDefine('mage1',{
     tick(g,u,s){
       if(s.big&&u.cast!==s.big)s.big=null;
+      s.litAt=lit(g,u,s)?s.litAt||g.t:0;
       khMgFlyTick(g,s);
       if(s.list[0]?.until<=g.t)s.list=s.list.filter(f=>f.until>g.t);
     },
+    // 刚亮起的两秒留给玩家自己按，等不到再由基础自动替他放
+    basic(g,u,s,id){if(id==='m_bolt'&&lit(g,u,s)&&g.t-(s.litAt||g.t)<KH_MG.wait)return false},
     read(g,u,s,id){if(id==='m_bolt'&&lit(g,u,s))return KH_MG.spikeRead},
     start(g,u,s,id,c){if(id==='m_bolt'&&lit(g,u,s)){s.big=c;s.take=need(g,u,s);c.sk={...c.sk,n:'巨型冰刺'}}},
     release(g,u,s,id,t){

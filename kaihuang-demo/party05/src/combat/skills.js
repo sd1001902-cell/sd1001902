@@ -7,7 +7,10 @@ function skv(u, id, k) {
   if (k === 'cost') return Math.floor(v * (1 + (m.cost || 0)) + .5);
   return v;
 }
-function khOrCd(G,u,id){const c=skv(u,id,'cd');return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}      /* 橙装改冷却（combat/orange.js） */
+// 玩家守誓在野外和副本：裁决更勤，每下轻一点，总伤害、仇恨和耗蓝不变
+const KH_QUICK={cut:.6,k:.7};
+const khQuick=(G,u)=>u===G.player&&u.cls==='paladin'&&u.flags?.khBranch===1&&!khPvpG(G);
+function khOrCd(G,u,id){const c=Math.max(0,skv(u,id,'cd')-(id==='pl_strike'&&khQuick(G,u)?KH_QUICK.cut:0));return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}      /* 橙装改冷却（combat/orange.js） */
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
 function pickAlly(G, u, id) {
@@ -57,11 +60,30 @@ function khManualPve(G) {
 function khPlayerControl(G){
   return khManualPve(G) || (typeof G.khBasic==='boolean' && !G.auto && (G.kind==='arena' || G.kind==='bg'));
 }
+// 刺客这会儿该按哪一下：连击点满了收尾，没满先把毒补上。发亮的键和基础自动攒能量都看它
+function khRogueNext(u,t){
+  if(u.cp>=5)return 'r_exec';
+  const z=t&&hasBuff(t,'poison',u.id);
+  return !z||z.t<2||(z.n||1)<t2pcap(u)?'r_poison':''
+}
+// 亮着的强化差多少资源：在它熄掉之前攒得够，才值得让基础技停手
+function khSaveFor(G,u,ids,id){
+  return ids.some(k=>{
+    const cost=khSkillCost(G,u,k),left=khReady(G,k).until-G.t;
+    return u.res<cost+khSkillCost(G,u,id)&&u.res+u.resRegen*1.1*Math.max(0,left)>=cost
+  })
+}
 // 只补职业基础技。换槽不改变选择，卸下后停用，满印和连击点留给玩家。
 function khBasicReady(G, u, id, tid) {
   if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || ((u.mx || u.my)&&!khOrSkate(G,u))) return false;
   if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
   if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
+  // 咒系亮着的强化、刺客攒满的处决：资源不够时先攒着，别让基础技抢走
+  if(u.role==='dps' && u.cls==='priest' && khSaveFor(G,u,['p_drain','p_prayer','p_soulburn'].filter(k=>khReady(G,k)),id))return false;
+  if(u.cls==='rogue'){
+    const k=khRogueNext(u,G.byId[tid]);
+    if(k && !(u.cds[k]>0) && u.sk.includes(k) && u.res<khSkillCost(G,u,k)+khSkillCost(G,u,id))return false
+  }
   if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
   if(khOrHas(u) && khOrCall(G,u,'basic',id,G.byId[tid])===false)return false;      /* 橙装（combat/orange.js） */
   const tg = G.byId[tid], sk = SK[id];
@@ -100,6 +122,7 @@ function khBasicFocus(g,u,id,t){
 // 炎系主修的两招在野外和副本少耗一成法力，咒、惩戒、冰、雷主修所有技能少耗四分之一，咒焰先按 40 算。技能页也使用这个静态值。
 const KH_THRIFT={priest3:.75,paladin3:.75,mage2:.75,mage3:.75};
 function khFireCost(u,id,base){
+  if(id==='pl_strike'&&u.flags?.khBranch===1)return Math.round(base*KH_QUICK.k);
   const khT=KH_THRIFT[u.cls+(u.flags?.khBranch||0)];if(khT)return Math.round((id==='p_prayer'&&u.flags.t_hexflame?base*4/7:base)*khT);
   if(u.cls!=='mage'||u.flags?.khBranch!==1)return base;
   if(id==='m_pyro'||(id==='m_bolt'&&!u.flags.t_frostbolt))return Math.round(base*.9);
@@ -202,6 +225,9 @@ function castSk(G, u, id, loud, basic = false) {
     const target = G.byId[u.target];
     if (!t2ok(u,target) || target.fly || target.down > 0 || target.m7down || target.def?.sunk) return fail('notarget');
   }
+  // 治疗主修按救人的键，正在自动读的那发让路。只剩最后一口气的照样放完
+  if(loud && !basic && u===G.player && u.role==='heal' && u.cast?.khBasic && sk.tg!=='enemy' && !hex && (sk.gcd||sk.cast>0) &&
+     u.cast.dur-u.cast.t>KH_LET_FINISH && u.res>=khSkillCost(G,u,id) && (sk.tg!=='ally'||pickAlly(G,u,id)))cancelCast(G,u);
   // 强化技可以接管自动读条，但仍需遵守公共冷却、目标、距离和资源检查。
   const takeBasic=use && u.cast?.khBasic && !(u.gcd>0) && u.cast.dur-u.cast.t>KH_LET_FINISH;
   // 自动基础技占用的整段读条和公共冷却都接受手动预按。瞬发打断等不占公共冷却的技能仍立即执行。
@@ -307,7 +333,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, khWarDirect:1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
     case 'w_wall': addBuff(u, 'wall', 6); break;
     case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20 * (u.rageK || 1)); engage(G, tg, u); break;
-    case 'pl_strike': dealDmg(G, u, tg, 190 * m * focus, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal', u.id); addBuff(tg, 'seal', 15, { by:u.id, n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
+    case 'pl_strike': dealDmg(G, u, tg, 190 * m * focus * (khQuick(G,u)?KH_QUICK.k:1), { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal', u.id); addBuff(tg, 'seal', 15, { by:u.id, n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
     case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); khLightCure(G,u,tg); break;
     case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
     case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: (khPvpG(G)?55:72) * m, thr: 3, by: u.id }); break;

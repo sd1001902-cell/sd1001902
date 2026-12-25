@@ -185,7 +185,7 @@ const TREE_MORE = {
     [ // 影遁：影步的暴击加成更高、暴击缩影步，撕裂扫一片，招牌是疾风里来去无形
       { id: 'r35', n: '残影', max: 3, row: 1, flag: 't_shadowcrit', ic: 'shadow', col: '#b58cf0', on: 'r_step', d: '影步后 4 秒内暴击率再 +5%' },
       { id: 'r36', n: '御风', max: 3, row: 2, sk: 'r_flurry', cd: -4, d: '疾风的冷却缩短 4 秒' },
-      { id: 'r37', n: '影返', max: 1, row: 3, flag: 't_shadowloop', ic: 'shadow', col: '#d0b0ff', on: 'r_step', d: '影步后的 4 秒内，暴击的伤害再 +20%，每暴击一次影步的冷却 −1 秒、回 4 点能量' },
+      { id: 'r37', n: '影返', max: 1, row: 3, flag: 't_shadowloop', ic: 'shadow', col: '#d0b0ff', on: 'r_step', d: '影步后的 4 秒内，暴击的伤害再 +20%，每暴击一次影步的冷却 −1 秒、回 4 点能量。对首领两次影步至少隔 4 秒' },
       { id: 'r38', n: '遁形', max: 3, row: 3, flag: 't_vanish', ic: 'evade', col: '#c0d0e0', d: '生命掉到四成以下时，自动闪避 3 秒。冷却 90 / 70 / 50 秒（点 1 / 2 / 3 点）' },
       { id: 'r39', n: '风刃', max: 1, row: 4, flag: 't_windblade', ic: 'flurry', col: '#d8c040', on: 'r_cut', d: '撕裂改成风刃：身前的怪一刀全砍到（连击点还是 1 个）。处决溅射附近最多 3 个交战目标，各五成伤害' },
       { id: 'r3a', n: '掠影', max: 3, row: 4, flag: 't_shadowenergy', ic: 'st_regen', on: 'r_step', d: '每次影步回 15 点能量，之后 6 秒伤害 +5%' },

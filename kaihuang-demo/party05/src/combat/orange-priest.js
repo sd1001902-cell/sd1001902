@@ -235,7 +235,7 @@ khOrDefine('priestC',{
   hud(g,u,s){
     const c=KH_PRI.calm,left=s.until-g.t;
     if(left>0)return {label:'静心',value:Math.ceil(left)+'秒',fraction:left/c.sec[s.tier-1],steps:5,t:left,hue:'#c0f0e0',
-      hot:u.sk.filter(id=>id&&khCalmRead(g,u,id)),tip:'下一个读条技能瞬发。'};
+      hot:u.sk.filter(id=>id&&khCalmRead(g,u,id)&&(roleOf(u)==='heal'||id==='p_smite'||id==='p_prayer'&&u.flags.t_hexflame)),tip:'下一个读条技能瞬发。'};
     return {label:'静心',value:s.n+'/'+c.need,fraction:s.n/c.need,steps:c.need,hue:'#a8c8bc',tip:'再读完 '+Math.max(1,c.need-s.n-(s.more||0))+' 次条得到静心。'}
   }
 });
