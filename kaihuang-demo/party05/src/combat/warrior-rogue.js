@@ -58,6 +58,24 @@ function khFrontCleave(g,u,e,m,a,primary=true) {
 function khWarDps(u){
   return u?.cls==='warrior' && (u.flags.khBranch===2 || u.flags.khBranch===3);
 }
+// 百分数。首领高血时只调常规伤害，低血时只调斩杀主击，不叠加各档。
+const KH_WAR_PHASE={
+  2:{early:6,execute:[15,30,50]},
+  3:{early:4,execute:[10,20,35]}
+};
+function khWarBossPhase(g,u,t){
+  if(t?.kind!=='boss'||t.team!==1||u.team!==0||!khWarDps(u)||
+     (g.kind!=='field'&&g.kind!=='dungeon')||/^(pvp|arena|bg)$/i.test(g.mode)||!(t.hpMax>0))return 0;
+  const rule=KH_WAR_PHASE[u.flags.khBranch];
+  if(t.hp>=t.hpMax*.30)return -rule.early;
+  return rule.execute[t.hp<t.hpMax*.10?2:t.hp<t.hpMax*.20?1:0];
+}
+function khWarBossMul(g,u,t,o){
+  if(o.raw||o.khExtra||o.khOr||o.khWeapon||o.khEcho||o.khShatter)return 1;
+  const phase=khWarBossPhase(g,u,t);
+  if(o.khFrom==='w_execute')return phase>0&&khWarDirectHit(o)?1+phase/100:1;
+  return phase<0?1+phase/100:1;
+}
 // 几率亮的猝死要有天赋、手动才能用。刑天战纹亮的那一次全自动和队友也能用，橙装进度一清就作废。
 function khWarSudden(g,u){
   if(!(u.khSuddenUntil>g.t+1e-7)||!u.alive||!khWarDps(u))return false;

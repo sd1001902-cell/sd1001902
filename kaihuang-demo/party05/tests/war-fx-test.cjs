@@ -21,21 +21,26 @@ function check(){
   const oldIcon=drawIcon,oldText=txt;
   drawIcon=(c,ic,x,y,...a)=>{if(x===b.x&&y===b.y)seen.push(ic);oldIcon(c,ic,x,y,...a)};
   txt=(c,s,x,y,...a)=>{if(x===b.x&&Math.abs(y-b.y)<b.r)seen.push(s);oldText(c,s,x,y,...a)};
-  function wheel(execute,left){
+  function wheel(execute,left,bonus){
     seen.length=0;NOW+=.05;
     CX.setTransform(PXS,0,0,PXS,0,0);drawHud(CX,G);
     const sk=SK[execute?'w_execute':'w_rend'];
     assert.ok(seen.includes(sk.n)&&seen.includes(sk.ic),seen.join());
     assert.equal(seen.find(s=>s.startsWith('免费 ')),left?'免费 '+left:undefined);
+    assert.equal(seen.find(s=>/^\+\d+%$/.test(s)),bonus?'+'+bonus+'%':undefined);
     assert.equal(G.bar[slot],'w_rend');
   }
   t.hp=3e7;wheel(false);
-  t.hp--;wheel(true);
+  t.hp--;wheel(true,0,15);
+  t.hp=2e7-1;wheel(true,0,30);
+  t.hp=1e7-1;wheel(true,0,50);
+  t.kind='mob';wheel(true);t.kind='boss';
   p.target=0;wheel(false);
   t.hp=t.hpMax;p.target=t.id;
   G.rnd=()=>.01;
   for(let i=0;i<3;i++)khWarHit(G,p,t,100,true,{melee:1});
   p.res=0;p.gcd=.5;wheel(true,8);
+  t.hp=1e7-1;wheel(true,8,50);t.hp=t.hpMax;
   assert.equal(stCollect(G,p,'me').find(x=>x.n==='猝死')?.t,8);
   G.t+=7.5;wheel(true,1);
   G.t+=.5;wheel(false);
@@ -78,7 +83,7 @@ function check(){
   G.t+=.11;const contact=khSkillPose(G,p,rs(p),0).p;
   G.t+=.04;assert.equal(khSkillPose(G,p,rs(p),0).p,contact);G.t-=.15;
   assert.equal(rs(p).warCut.execute,true);assert.equal(rs(p).warCut.crit,true);
-  G.t+=.18;NOW+=.18;render(G,.5);wheel(true);
+  G.t+=.18;NOW+=.18;render(G,.5);wheel(true,0,50);
   assert.ok(KH_SWING.has('w_execute')&&khPoseHeavy.has('w_execute'));
 }
 const f=process.argv[2]||'index.html';

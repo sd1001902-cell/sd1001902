@@ -1,5 +1,5 @@
 'use strict';
-/* 双橙改版的对照脚本（不是回归测试，不会断言）。只读本地入口，全部用内存里的临时角色。在 kaihuang-demo/party05 目录下运行：
+/* 双橙改版的对照脚本。只断言装备和模拟条件，不对输出或胜率设通过线。只读本地入口，全部用内存里的临时角色。在 kaihuang-demo/party05 目录下运行：
 
    一、毕业整号的总输出（T3 整套、核心橙和通用橙各一阶），13 个输出主修，单体 180 秒、单体 60 秒、三目标 120 秒，后面跟着改版前的数：
      node tests/orange2-sim.cjs dps                 全部，约 2 分钟
@@ -8,6 +8,9 @@
    同面板套装：node tests/orange2-sim.cjs suits mage2,priest2 --n=16
    可省略主修列表跑全部输出。每档保持六件实装，只变更激活效果，单体 180 秒。T3 使用旧号武器的静态面板，橙武特效封存。
    “四到六”按总秒伤比计算，“六件占比”只统计六件独立来源，不含连带的额外施法。
+
+   按首领血量分段：node tests/orange2-sim.cjs phases warrior1,warrior2 --gear=H3x --n=16 --seconds=180
+   T0 五人装、T1/T2/T3 普通六件、H3 英雄六件都不带橙装，H3x 另配双三阶橙。用 --html=旧入口 对照同种子。
 
    二、团本胜率。每一场都是全新的浏览器环境、全新的一队集合石路人，玩家由电脑代打冰法，和改版前的基线同一套名单和种子：
      node tests/orange2-sim.cjs raid nt_rider --n=24              用当前代码里的数值打 24 场，约 1 分半
@@ -53,15 +56,23 @@ const BEFORE={warrior1:[23251,23198,34447],warrior2:[25093,24662,37602],paladin2
   rogue0:[17323,16969,23260],rogue1:[17689,17770,31964],rogue2:[16181,15812,25656],priest2:[15125,17821,22143],mage0:[20485,21379,29279],mage1:[20722,22848,29637],mage2:[16533,20373,31714]};
 function dpsOne(arg){
   loadGame();mobAI=()=>{};
-  const ch=outfit('T'+(arg.tier||3),arg.cls,arg.ti);ch.name='检查员';ch.lv=40;addChar(ch);CH=ch;
-  if(!arg.tier||arg.dual){
+  const ch=outfit('T'+(arg.tier??3),arg.cls,arg.ti);ch.name='检查员';ch.lv=40;addChar(ch);CH=ch;
+  if(arg.phases){
+    if(arg.tier)ch.eq.weapon='set'+arg.tier+'_'+arg.cls+'_weapon';
+    if(arg.heroic)for(const slot of SLOTS)ch.eq[slot]=khHeroItemId(ch.eq[slot]);
+    if(arg.dual)for(const id of [khOrangeId(arg.cls,arg.ti),khOrangeComId(arg.cls)]){
+      ch.eq[ITEM[id].slot]=id;(ch.khOrT||={})[id]=3;
+    }
+    for(const slot of SLOTS)assert(khCanSlot(ch,ITEM[ch.eq[slot]],slot),ch.eq[slot]);
+  }else if(!arg.tier||arg.dual){
     const core=khOrangeId(arg.cls,arg.ti);ch.eq[ITEM[core].slot]=core;
     if(typeof khOrangeComId==='function'){const com=khOrangeComId(arg.cls);ch.eq[ITEM[com].slot]=com}
   }
   let stats=charStats(ch),six=0;
+  const bands=[0,0,0,0];
   function run(secs,n,seed){
     const g=baseG('field',seed,{auto:false});g.khBasic=false;g.calm=0;g.pull=true;g.manual=true;
-    if(arg.tier)g.led=ledNew();
+    if(arg.tier||arg.phases)g.led=ledNew();
     const p=mkHero(g,stats,0,0,true),es=[];
     for(let i=0;i<n;i++){
       const e=mkMob(g,i?'tq_panzu':'t_fei',40,i?Math.cos(i*2.1)*45:0,i?Math.sin(i*2.1)*45:0,{face:0});
@@ -72,16 +83,27 @@ function dpsOne(arg){
     for(const c of CLS_LIST)g.pb[CLS[c].buff]=secs+30;
     const frames=Math.round(secs/TICK);
     for(let i=0;i<frames&&p.alive;i++){
-      for(const e of es)e.hp=Math.round(e.hpMax*(1-i/frames));      // 血量匀着往下掉，斩杀线和残血加成都走得到
+      const hp=1-(arg.phases?i+.5:i)/frames,prev=p.dmg;
+      for(const e of es)e.hp=Math.round(e.hpMax*hp);      // 血量匀着往下掉，斩杀线和残血加成都走得到
       soloAI(g,p,TICK);if(g.t>1&&!(p.cds[p.sk[SK_SLOTS]]>0))g.input.press.push(SK_SLOTS);
-      g.input.mx=p.mx;g.input.my=p.my;tickG(g);g.ev.length=0
+      g.input.mx=p.mx;g.input.my=p.my;tickG(g);g.ev.length=0;
+      if(arg.phases)bands[hp>=.30?0:hp>=.20?1:hp>=.10?2:3]+=p.dmg-prev;
     }
-    if(arg.tier){
+    if(arg.phases)assert(p.alive&&Math.abs(g.t-secs)<.001);
+    if(arg.tier||arg.phases){
       const d=g.led.m[p.id]?.d||{};
       assert(Math.abs(p.dmg-Object.values(d).reduce((a,b)=>a+b,0))<.001);
       six+=(d.khsu6||0)/g.t;
     }
     return p.dmg/g.t
+  }
+  if(arg.phases){
+    const f=stats.flags;
+    assert.equal(f.khSu6||0,arg.tier);assert(!f.khLegend);
+    assert.equal(f.khOrT||0,arg.dual?3:0);assert.equal(f.khOrComT||0,arg.dual?3:0);
+    for(let i=0;i<arg.n;i++)run(arg.seconds,1,45119+1911*i);
+    const [a,b,c,d]=bands.map(v=>v/(arg.seconds*arg.n));
+    return [a+b+c+d,a/.7,(b+c+d)/.3,b/.1,c/.1,d/.1].map(Math.round)
   }
   if(arg.tier){
     const full=stats;
@@ -161,6 +183,15 @@ if(pos[0]==='dps'){
     if(!all.includes(k)){console.log(k+' 不是输出主修，可以量的有 '+all.join(' '));continue}
     const r=play(dpsOne,{cls:k.slice(0,-1),ti:+k.slice(-1)}),row=r.row.split(',').map(Number);
     console.log(k.padEnd(9),r.n,row.map((v,i)=>v+'（'+(v>=BEFORE[k][i]?'+':'')+((v/BEFORE[k][i]-1)*100).toFixed(0)+'%）').join('　'))
+  }
+}else if(pos[0]==='phases'){
+  const n=+(opt.n||16),seconds=+(opt.seconds||180),gear=opt.gear||'T3';
+  if(![seconds,n].every(x=>Number.isSafeInteger(x)&&x>0)||!/^(T[0-3]|H3x?)$/.test(gear))throw Error('请检查秒数、场次和装备档位');
+  console.log('主修 装备 整场 100-30% 30-0% 30-20% 20-10% 10-0%（各段秒伤，'+n+' 场，每场 '+seconds+' 秒）');
+  for(const k of pos[1]?pos[1].split(','):Object.keys(BEFORE)){
+    if(!Object.hasOwn(BEFORE,k))throw Error('未知输出主修 '+k);
+    const row=play(dpsOne,{cls:k.slice(0,-1),ti:+k.slice(-1),phases:true,tier:+gear[1],heroic:gear[0]==='H',dual:gear.endsWith('x'),n,seconds});
+    console.log(k,gear,...row)
   }
 }else if(pos[0]==='suits'){
   const n=+(opt.n||16),who=pos[1]?pos[1].split(','):Object.keys(BEFORE);

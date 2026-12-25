@@ -69,6 +69,7 @@ const hasteK = u => (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (has
 /* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
+  if(src.cls==='warrior')k*=khWarBossMul(G,src,tg,o);
   if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
   if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
   // 破阵的部分重斩、普攻伤害转给双流血。与主修系数一样从 15 级逐步过渡。

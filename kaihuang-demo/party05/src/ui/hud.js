@@ -175,10 +175,11 @@ function khSkAttr(id,f){
   return 'data-sk="'+id+'"'+(a===SK[id]?'':' data-art="'+a.ic+'" data-tone="'+a.col+'"')
 }
 // 斩杀沿用裂锋的按键。猝死的金弧按战斗时间递减，公共冷却期间也能看到免费窗口。
-function khExecuteRing(c,x,y,r,ready,left,t){
+function khExecuteRing(c,x,y,r,ready,left,t,bonus){
   if(!ready)return;
   c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2.5;
   c.strokeStyle='rgba(255,54,64,'+(.8+.2*Math.sin(t*7))+')';c.stroke();
+  if(bonus>0)txt(c,'+'+bonus+'%',x,left>0?y+3:y-r+10,'700 10px '+FONTN,'#ffdf93','center',3);
   if(!(left>0))return;
   c.beginPath();c.arc(x,y,r+2,-PI/2,TAU*Math.min(1,left/8)-PI/2);
   c.strokeStyle='#ffdc7c';c.lineWidth=2;c.stroke();
@@ -364,7 +365,7 @@ function drawHud(c, G) {
     if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
     else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
     if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }
-    if(shown==='w_execute')khExecuteRing(c,x,y,r,ready,khWarSudden(G,P)?P.khSuddenUntil-G.t:0,t);
+    if(shown==='w_execute')khExecuteRing(c,x,y,r,ready,khWarSudden(G,P)?P.khSuddenUntil-G.t:0,t,khWarBossPhase(G,P,aim));
     if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
     if(activeProc){
       khProcHalo(c,b,activeProc,t);

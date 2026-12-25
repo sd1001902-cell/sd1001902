@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="dcd3f7a86cf9">
+<meta name="kh-ver" content="47caafbb87a4">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2452,6 +2452,7 @@ function behind(src, tg) { return dcos(tg.face) * (src.x - tg.x) + dsin(tg.face)
 const hasteK = u => (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);
 function heroMul(G, src, tg, o) {
 let k = src.dmgP || 1;
+if(src.cls==='warrior')k*=khWarBossMul(G,src,tg,o);
 if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
 if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
 if(src===G.player&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
@@ -6319,6 +6320,23 @@ gainRes(u,30);
 }
 function khWarDps(u){
 return u?.cls==='warrior' && (u.flags.khBranch===2 || u.flags.khBranch===3);
+}
+const KH_WAR_PHASE={
+2:{early:6,execute:[15,30,50]},
+3:{early:4,execute:[10,20,35]}
+};
+function khWarBossPhase(g,u,t){
+if(t?.kind!=='boss'||t.team!==1||u.team!==0||!khWarDps(u)||
+(g.kind!=='field'&&g.kind!=='dungeon')||/^(pvp|arena|bg)$/i.test(g.mode)||!(t.hpMax>0))return 0;
+const rule=KH_WAR_PHASE[u.flags.khBranch];
+if(t.hp>=t.hpMax*.30)return -rule.early;
+return rule.execute[t.hp<t.hpMax*.10?2:t.hp<t.hpMax*.20?1:0];
+}
+function khWarBossMul(g,u,t,o){
+if(o.raw||o.khExtra||o.khOr||o.khWeapon||o.khEcho||o.khShatter)return 1;
+const phase=khWarBossPhase(g,u,t);
+if(o.khFrom==='w_execute')return phase>0&&khWarDirectHit(o)?1+phase/100:1;
+return phase<0?1+phase/100:1;
 }
 function khWarSudden(g,u){
 if(!(u.khSuddenUntil>g.t+1e-7)||!u.alive||!khWarDps(u))return false;
@@ -52053,10 +52071,11 @@ function khSkAttr(id,f){
 const a=khBarArt(id,SK[id],f);
 return 'data-sk="'+id+'"'+(a===SK[id]?'':' data-art="'+a.ic+'" data-tone="'+a.col+'"')
 }
-function khExecuteRing(c,x,y,r,ready,left,t){
+function khExecuteRing(c,x,y,r,ready,left,t,bonus){
 if(!ready)return;
 c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2.5;
 c.strokeStyle='rgba(255,54,64,'+(.8+.2*Math.sin(t*7))+')';c.stroke();
+if(bonus>0)txt(c,'+'+bonus+'%',x,left>0?y+3:y-r+10,'700 10px '+FONTN,'#ffdf93','center',3);
 if(!(left>0))return;
 c.beginPath();c.arc(x,y,r+2,-PI/2,TAU*Math.min(1,left/8)-PI/2);
 c.strokeStyle='#ffdc7c';c.lineWidth=2;c.stroke();
@@ -52229,7 +52248,7 @@ c.strokeStyle='rgba(255,174,66,'+(.7+.25*Math.sin(t*7))+')';c.stroke();
 if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
 else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
 if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }
-if(shown==='w_execute')khExecuteRing(c,x,y,r,ready,khWarSudden(G,P)?P.khSuddenUntil-G.t:0,t);
+if(shown==='w_execute')khExecuteRing(c,x,y,r,ready,khWarSudden(G,P)?P.khSuddenUntil-G.t:0,t,khWarBossPhase(G,P,aim));
 if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
 if(activeProc){
 khProcHalo(c,b,activeProc,t);
@@ -53759,9 +53778,12 @@ function skpSkillText(id,st) {
     case 'w_bash': return (f.t_bashaoe?TAL.w17.d+'。':d)+(f.t_bastion?'命中后 6 秒减伤 '+4*f.t_bastion+'%。':'');
     case 'w_taunt': if(f.t_throwtaunt)return TAL.w19.d+'。';break;
     case 'w_quake': if(f.t_tripquake)return TAL.w39.d+'。';break;
-    case 'w_rend': return '近身一刀，只占公共冷却。'+(f.sunder?'叠 1 层破甲。':'')+(f.fury?'暴击率提高 10%。':'')+
-      (f.khBranch===2||f.khBranch===3?SK.w_execute.d:'主修破阵或狂澜后，裂锋可变为斩杀。')+
+    case 'w_rend': {
+      const rule=KH_WAR_PHASE[f.khBranch];
+      return '近身一刀，只占公共冷却。'+(f.sunder?'叠 1 层破甲。':'')+(f.fury?'暴击率提高 10%。':'')+
+      (rule?SK.w_execute.d+'首领生命 ≥30% 时，常规攻击和流血伤害降低 '+rule.early+'%，猝死斩杀不减。低于 30% / 20% / 10% 时，常规伤害恢复，斩杀直接伤害分别提高 '+rule.execute.join('% / ')+'%，只取最高档。':'主修破阵或狂澜后，裂锋可变为斩杀。')+
       (st.role==='dps'&&st.lv>=WAR_OVF.lv?'怒溢在怒气至少 '+WAR_OVF.at+' 时让普攻额外消耗 '+WAR_OVF.cost+' 怒气追加一击。':'');
+    }
     case 'w_cleave': if(f.t_sweep)return TAL.w29.d+'。';break;
     case 'pl_ward': return '给自己或队友一层护盾，吸收 '+Math.round(900*st.pow)+' 伤害，持续 8 秒。';
     case 'pl_light': return d+(f.t_overflow?TAL.l27.d+'。':'');

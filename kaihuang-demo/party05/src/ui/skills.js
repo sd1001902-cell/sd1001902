@@ -67,9 +67,12 @@ function skpSkillText(id,st) {
     case 'w_bash': return (f.t_bashaoe?TAL.w17.d+'。':d)+(f.t_bastion?'命中后 6 秒减伤 '+4*f.t_bastion+'%。':'');
     case 'w_taunt': if(f.t_throwtaunt)return TAL.w19.d+'。';break;
     case 'w_quake': if(f.t_tripquake)return TAL.w39.d+'。';break;
-    case 'w_rend': return '近身一刀，只占公共冷却。'+(f.sunder?'叠 1 层破甲。':'')+(f.fury?'暴击率提高 10%。':'')+
-      (f.khBranch===2||f.khBranch===3?SK.w_execute.d:'主修破阵或狂澜后，裂锋可变为斩杀。')+
+    case 'w_rend': {
+      const rule=KH_WAR_PHASE[f.khBranch];
+      return '近身一刀，只占公共冷却。'+(f.sunder?'叠 1 层破甲。':'')+(f.fury?'暴击率提高 10%。':'')+
+      (rule?SK.w_execute.d+'首领生命 ≥30% 时，常规攻击和流血伤害降低 '+rule.early+'%，猝死斩杀不减。低于 30% / 20% / 10% 时，常规伤害恢复，斩杀直接伤害分别提高 '+rule.execute.join('% / ')+'%，只取最高档。':'主修破阵或狂澜后，裂锋可变为斩杀。')+
       (st.role==='dps'&&st.lv>=WAR_OVF.lv?'怒溢在怒气至少 '+WAR_OVF.at+' 时让普攻额外消耗 '+WAR_OVF.cost+' 怒气追加一击。':'');
+    }
     case 'w_cleave': if(f.t_sweep)return TAL.w29.d+'。';break;
     case 'pl_ward': return '给自己或队友一层护盾，吸收 '+Math.round(900*st.pow)+' 伤害，持续 8 秒。';
     case 'pl_light': return d+(f.t_overflow?TAL.l27.d+'。':'');
