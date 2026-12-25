@@ -5,7 +5,7 @@
 ## 最近一次游戏提交
 
 <!-- kh:auto -->
-2026-12-25 · [`accc06fa`](https://github.com/sd1001902-cell/sd1001902/commit/accc06fa3a901f76b32037b81571ff2fb908595b)　开荒05 · 八格正式角色栏，兑换和手动创建共用名额
+2026-12-25 · [`8b4bad82`](https://github.com/sd1001902-cell/sd1001902/commit/8b4bad826b0da3529bc29c0bf90a7eda3f15a73e)　开荒05 · 新增低配猎人独立兑换，配齐英雄穷奇翼和天倾墟散件
 
 验证记录 · 提交未附测试结果，待验证
 <!-- /kh:auto -->
