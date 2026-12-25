@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`22aa0ca8`](https://github.com/sd1001902-cell/sd1001902/commit/22aa0ca88ec6d7edc23e5cfb55bb8a1b9b585642)。05 入口最近改动 [`22aa0ca8`](https://github.com/sd1001902-cell/sd1001902/commit/22aa0ca88ec6d7edc23e5cfb55bb8a1b9b585642)，文件哈希 `cae4a4208cea7acb37e925a986dfbc34fe5831e4`。
+最近游戏提交 2026-12-25 · [`c8b25880`](https://github.com/sd1001902-cell/sd1001902/commit/c8b2588007dcd216544d154d81ae12badb81ce50)。05 入口最近改动 [`c8b25880`](https://github.com/sd1001902-cell/sd1001902/commit/c8b2588007dcd216544d154d81ae12badb81ce50)，文件哈希 `89fa49ddd02ba980c64e1cb04d7e827062155202`。
 
 05 源码共 350 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 32](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 28](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 13 个输出主修收到差一成多。战士三成血以下明显领先、以上压低，用户定。难度按真实家底看，不按满配。圣印按人分开，雷环改成攒雷球自己甩，炎冰的连发改成攒够就给。竞技场和战场锁在原来的数。
+本次设计记录 · 五只团本坐骑 2%，同一首领 25 次必出。12 枚晨星碎片把一件普通 T3 升成英雄，每角色每周一件。坦克治疗玩家晚上秘境凑得满人。秘境碑加 1900、2200 两档。队友练熟后秘境首领机制少犯错。好友来信少晒多约。圣疗能解疫潮。撞名的技能换成山海经味的名字，效果和编号不变。
 <!-- /kh:auto -->
 
 ## 流派平衡（2026-12-25 晚）
