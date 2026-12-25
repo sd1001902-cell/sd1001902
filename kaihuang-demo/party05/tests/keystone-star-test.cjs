@@ -73,6 +73,16 @@ function exercise(){
     for(let n=0;n<20/TICK&&!g.pull;n++)step(g);
     check.ok(g.tank.y<600&&g.pull,'坦克应自己走进厅里开怪');
   }
+  // 一过桥就点开怪，坦克和一名队友还落在上一间的角落：要先走门洞进来，不能朝怪走直线顶在墙后。
+  for(const dg of KS_DG)for(const auto of [true,false])for(const [x,y] of [[-420,1000],[540,1500],[0,1640]]){
+    const g=G=newDungeon(ps,dg,991,{auto,ks:{lv:5,aff:['taotie','kunhua']}});
+    g.five.done=2;setupStage(g,2);
+    g.party.forEach((u,i)=>{u.x=u.px=(i-2)*30;u.y=u.py=600});
+    for(const u of [g.tank,g.party.find(p=>p!==g.tank&&p!==g.player)]){u.x=u.px=x;u.y=u.py=y}
+    check.ok(ksStarOrder(g,2,0));
+    for(let n=0;n<30/TICK&&!g.pull;n++)step(g);
+    check.ok(g.pull&&g.tank.y<600,dg+' 坦克应穿过门洞进来开怪');
+  }
   // 毕方周分散后复位。前排在裂隙一侧，后排已绕到另一侧或还没过桥。
   const monday=Date.parse('2026-12-28T00:00:00+07:00');
   check.deepEqual(ksAffixes(5,monday-1),['xingtian','jiuying']);

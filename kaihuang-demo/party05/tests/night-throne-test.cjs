@@ -61,6 +61,8 @@ function throne(){
       continue;
     }
     assert(j.sealed&&ntTarget(g,bot,q)===b);
+    // 真圈在影卫脚下，画出来是紫的；旁边那个金圈是坦克的灼地，提示不能写金圈
+    assert(n.goal.includes('影卫脚下的圈')&&!n.goal.includes('金圈'));
     assert.equal(ntDamage(g,bot,q,1000,{}),200);
     if(via==='hit')assert.equal(ntDamage(g,p,q,1000,{}),1000);
     else{

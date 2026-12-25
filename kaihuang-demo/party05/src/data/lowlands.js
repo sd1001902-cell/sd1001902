@@ -122,7 +122,7 @@ ZONES.marsh = {
     { id: 'deer', n: '白鹿坡', mobs: ['fuzhu', 'lushu', 'xianyang'], lv: [12, 14], x: -880, y: 60, r: 380, packs: 10, size: [1, 1] },
     { id: 'bamboo', n: '黑竹林', mobs: ['lei', 'zhujian', 'youyan', 'jufu'], lv: [14, 16], x: 880, y: 20, r: 380, packs: 10, size: [1, 2] },
     { id: 'pearl', n: '珠蟞湾', mobs: ['zhubie', 'heluo', 'shuima', 'lingyu'], lv: [15, 17], x: -560, y: -700, r: 380, packs: 11, size: [1, 1] },      // 何罗鱼会分身、珠蟞鱼会读条，一窝只放一只
-    { id: 'snake', n: '蛇谷', mobs: ['changshe', 'feiyi', 'xuanshe', 'yu'], lv: [17, 19], x: 640, y: -760, r: 400, packs: 11, size: [1, 2] },
+    { id: 'snake', n: '蛇谷', mobs: ['changshe', 'feiyi', 'xuanshe', 'yu'], lv: [17, 19], x: 640, y: -760, r: 400, packs: 11, size: [1, 1] },
   ],
   elites: [{ mob: 'panmu', lv: 12, x: 0, y: 130 }, { mob: 'baisuo', lv: 15, x: 1340, y: -330 }, { mob: 'zhenyuan', lv: 18, x: -1260, y: -1050 }],
   spots: { altar: [20, -1110] }, spotN: { altar: '古祭坛' },                                                                 // 探路任务要走到的地方：北边的古祭坛

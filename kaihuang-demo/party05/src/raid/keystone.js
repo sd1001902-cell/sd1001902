@@ -328,7 +328,8 @@ function ksHitK(G, src, tg, o) {
     // 流波末两战的反伤、潮印叠加。只收窄高层本体伤害，保留词缀、失误惩罚和小怪强度。
     if(G.ks.dg==='liubo'&&(src.mob==='daxie'||src.mob==='kun'))k*=1-.022*(G.ks.lv-15);
   }
-  if (src) { if (src.ksRage) k *= 1.3; if (src.ksKun) k *= Math.min(2, 1 + .08 * Math.floor((G.t - src.ksBorn) / 4)) }
+  // 狂怒的三成只加在普攻上（近战和远程）。点名、读条、地面招多按血量百分比扣，再乘就连坦克也一下倒。
+  if (src) { if (src.ksRage && (o.melee || o.phys && !o.av)) k *= 1.3; if (src.ksKun) k *= Math.min(2, 1 + .08 * Math.floor((G.t - src.ksBorn) / 4)) }
   if (tg.ksGuardT > G.t) k *= .75;
   return k;
 }

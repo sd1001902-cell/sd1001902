@@ -41,7 +41,7 @@ function exercise(){
     check.ok(hp0-u.hp>=u.hpMax*.015 && hp0-u.hp<=u.hpMax*.025,'毒池半秒应掉 2%');
     ksPools(g,6);check.equal(g.ks.pools.length,0);
   }
-  // 刑天：首领、大怪三成血以下狂怒，伤害加三成、攻速加两成；脱战或回血解除
+  // 刑天：首领、大怪三成血以下狂怒，普攻加三成、攻速加两成；脱战或回血解除
   {
     const g=fresh(['xingtian'],5,'xiong');
     while(!g.boss)nextStage(g);
@@ -49,8 +49,10 @@ function exercise(){
     B.hp=Math.round(B.hpMax*.25);ksRage(g);
     check.equal(B.ksRage,1);check.ok(B.atkK>=1.2);
     const tg=g.party.find(p=>p!==g.tank);
-    const k1=ksHitK(g,B,tg,{});B.ksRage=0;const k0=ksHitK(g,B,tg,{});
-    check.ok(Math.abs(k1/k0-1.3)<1e-9);
+    const rage=o=>{B.ksRage=1;const k1=ksHitK(g,B,tg,o);B.ksRage=0;return k1/ksHitK(g,B,tg,o)};
+    for(const o of [{phys:1,melee:1},{phys:1,raw:1,khAuto:true}])check.ok(Math.abs(rage(o)-1.3)<1e-9,'近战、远程普攻都加三成');
+    // 点名、读条、机制按血量百分比扣，地面招带 av：狂怒不再乘一遍，否则高层坦克也一下倒
+    for(const o of [{raw:1},{raw:1,av:1},{raw:1,av:1,phys:1},{raw:1,phys:0}])check.equal(rage(o),1,'狂怒只加普攻');
     B.ksRage=1;B.hp=B.hpMax;ksRage(g);check.equal(B.ksRage,0);
   }
   // 毕方：战斗中每 25 秒点燃一人六秒，五码内队友每半秒掉 2%

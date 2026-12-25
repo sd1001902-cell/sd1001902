@@ -28,7 +28,24 @@ function run(){
     assert(r.xp>0&&r.xp===xp&&r.gold===q.rew.gold);
     assert.equal(qState(ch,q),'done');assert.equal(qTurnIn(ch,id),null);
   }
-  console.log('离线经验、12 小时上限、重复结算、金币和装备数量、双阵营 16/19/29/39 级任务指引与交付通过');
+  // 蛇谷一窝一只。脆的职业穿同级绿装全自动，18、19 级不能打着打着老倒。
+  for(const [cls,tree] of [['mage',0],['mage',1],['hunter',0]])for(const lv of [18,19])for(const seed of [11000,22000]){
+    const ch=newChar('seal','human',cls,'历练');ch.lv=lv;
+    for(const j of botTrees(cls,tree))for(const t of TREE[cls][j].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
+    lvLearn(ch);
+    for(const s of SLOTS){const id=greenFor(cls,s,tierOf(lv));if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id}
+    const a=ZONES.marsh.areas.find(a=>a.id==='snake');
+    const g=newField(charStats(ch),ch.fac,seed+lv,{auto:true,zone:'marsh',at:[a.x,a.y]});
+    g.autoOpt={ax:a.x,ay:a.y,r:AUTO_R,mobs:null,hold:false};
+    let down=0,kills=0;
+    for(let i=0;i<45/TICK;i++){
+      tickG(g);
+      for(const e of g.ev){if(e.k==='kill')kills++;if(e.k==='die'&&e.u===g.player.id)down++}
+      g.ev.length=0;
+    }
+    assert(kills>0);assert.equal(down,0,cls+tree+' '+lv+' 级在蛇谷倒了 '+down+' 次');
+  }
+  console.log('离线经验、12 小时上限、重复结算、金币和装备数量、双阵营 16/19/29/39 级任务指引与交付、蛇谷挂机不倒通过');
 }
 const source=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 const node={querySelectorAll(){return []},classList:{add(){},remove(){}}};

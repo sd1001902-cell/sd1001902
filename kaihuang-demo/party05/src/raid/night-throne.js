@@ -33,7 +33,7 @@ function ntCrownBegin(g,b,n){
   // 半血后需穿过影卫脚下的王印。两阶段均可用控制或引斩直接破解。
   j.sealed=true;
   j.seal=ntMark(g,'seal',q,66,'王印',9,p);
-  ntSay(g,late?'王印 · 进金圈或控制影卫':'王印 · 进金圈或亲自攻击影卫',j.until);
+  ntSay(g,late?'王印 · 进影卫脚下的圈或控制它':'王印 · 进影卫脚下的圈或亲自攻击它',j.until);
 }
 function ntUnsealGuard(g,j){
   j.sealed=false;j.seal.active=false;j.chain.col='#ffe696';
