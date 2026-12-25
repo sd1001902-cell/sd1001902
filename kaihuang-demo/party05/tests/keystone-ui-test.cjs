@@ -137,7 +137,6 @@ function exercise(){
   check.ok(g.ks.paid&&g.ks.done);check.equal(CH.keystone.lv,5,'半路回城不再多扣');
   loadGame();check.equal(CH.keystone.lv,5);
 
-<<<<<<< HEAD
   // 打到一半网页被系统关掉：下次进城退回原层并说一声，同一把只退一次，每周最多两次。只记在这台设备，不进存档。
   {
     const says=[],real=toast,now=Date.now,book=()=>JSON.parse(localStorage.getItem(SAVE_KEY+'_ksrun'));
@@ -194,7 +193,6 @@ function exercise(){
     reset();start(2);check.equal(back(),2);check.equal(says.length,0);
     toast=real;
   }
-=======
   // 没打完就走：离开、放弃、团灭三处照实说镇石会怎样，说的层数就是走了以后的层数。坐别人的车、2 层不掉层
   {
     const says=text=>{
@@ -238,7 +236,6 @@ function exercise(){
     }
     check.ok(all.every(([id,b])=>/gate|dg/.test(id)||b.top>box['sp-dg'].top),'出城、副本排最上面');
   }
->>>>>>> kh-1225-ui
 
   // 旧档不保存战斗现场。试跑低层和顶层，半路换道、团灭、刷新、重新开本和回城。
   for(const id of KS_DG)for(const lv of [KS_MIN,KS_TOP]){

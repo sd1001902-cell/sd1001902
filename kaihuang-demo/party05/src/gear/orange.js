@@ -197,20 +197,22 @@ function khOrangeEligible(ch,boss,ks){
   return !!ks&&(rule.kind==='party'||rule.kind==='partyEnd');
 }
 function khOrangeHave(ch,id){return !!(ch.khFinds?.[id]||hasItem(ch,id)||ch.khStash?.some(r=>r.id===id))}
+// 现在手上真有的。橙装已经不能卖，以前卖掉过的还能再得到
+const khOrangeHold=(ch,id)=>hasItem(ch,id)||!!ch.khStash?.some(r=>r.id===id);
 // 掉哪一件核心：主修那件；已有就挑另外两系里没有的；都有了返回空（换碎片）。通用橙装不在里面
 function khOrangePick(ch){
   const sp=typeof khSpec==='function'?khSpec(ch):null;
   const main=sp&&sp.ti>=0?sp.ti:0, order=[main,0,1,2].filter((t,i,a)=>a.indexOf(t)===i);
-  for(const ti of order){const id=khOrangeId(ch.cls,ti);if(id&&!khOrangeHave(ch,id))return id}
+  for(const ti of order){const id=khOrangeId(ch.cls,ti);if(id&&!khOrangeHold(ch,id))return id}
   return '';
 }
 // 到手时的那句提示：是哪一类、叫什么、在哪
 const khOrangeGot=(ch,id)=>khOrangeKind(ITEM[id])+' · '+ITEM[id].n+(ch.bag.includes(id)?' · 已放进背包':' · 背包满了，在待领取里');
 // 通用橙装：满级、拥有过任意一件本职业核心（首获记录、背包、身上、待领取都算）就给一件，放进背包，满了进待领取。
-// 给的时候就记首获，卖掉、换下以后都不再给。只管给，返回新给的编号，没给返回空，提示由叫它的地方说
+// 手上有就不再给。只管给，返回新给的编号，没给返回空，提示由叫它的地方说
 function khOrangeGrant(ch){
   const id=khOrangeComId(ch?.cls);
-  if(!id||!(ch.lv>=LV_CAP)||!ch.eq||!Array.isArray(ch.bag)||khOrangeHave(ch,id)||
+  if(!id||!(ch.lv>=LV_CAP)||!ch.eq||!Array.isArray(ch.bag)||khOrangeHold(ch,id)||
     ![0,1,2].some(ti=>khOrangeHave(ch,khOrangeId(ch.cls,ti))))return '';
   const source='拥有核心橙装后自动获得';
   if(addItem2(ch,id,{source,hold:true})!=='bag'){khStashPut(ch,{id});khRemember(ch,id,{source})}

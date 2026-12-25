@@ -180,7 +180,7 @@ async function run(){
     }
   }
 
-  // 八、通用橙装自动给：读档、刚拿到核心都检查，只给一次
+  // 八、通用橙装自动给：读档、刚拿到核心都检查，手上有就不再给
   for(const cls of CLS_LIST){
     const com=khOrangeComId(cls),ch=fresh(hero(cls,0));
     reload();check.ok(!hasItem(CH,com)&&!CH.khOrNew,'没有核心就没有');check.equal(khOrangeNews(CH),'');
@@ -188,9 +188,12 @@ async function run(){
     for(let i=0;i<3;i++){reload();check.equal(CH.bag.filter(id=>id===com).length,1);check.equal(CH.khOrNew,1)}
     check.equal(CH.khFinds[com].source,'拥有核心橙装后自动获得');
     check.ok(khOrangeNews(CH).includes(ITEM[com].n));check.equal(khOrangeNews(CH),'','只提示一次');
-    // 首获记录还在，东西不在了也不再给
+    // 以前卖掉过的，首获记录还在，补发一件；卖掉的核心也能再掉
     CH.bag.splice(CH.bag.indexOf(com),1);
-    for(let i=0;i<2;i++){reload();check.ok(!hasItem(CH,com)&&!CH.khStash&&!CH.khOrNew)}
+    for(let i=0;i<2;i++){reload();check.equal(CH.bag.filter(id=>id===com).length,1)}
+    khOrangeNews(CH);const sold=cores(cls)[2];CH.bag.splice(CH.bag.indexOf(sold),1);CH.khFinds[sold]={at:1};
+    for(const id of cores(cls))if(id!==sold&&!hasItem(CH,id))CH.bag.push(id);
+    check.equal(khOrangePick(CH),sold);CH.bag.push(sold);check.equal(khOrangePick(CH),'','三件都在手上才换碎片');
     // 核心早就不在手里，首获记录还在，也算拥有过
     const late=fresh(hero(cls,0));late.khFinds={[cores(cls)[1]]:{at:1}};
     reload();check.ok(CH.bag.includes(com));

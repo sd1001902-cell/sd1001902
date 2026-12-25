@@ -139,7 +139,7 @@ function khCheckImport(save,repair=false){
       spent[r.tree]+=r.points;
     }
     need(talSpent(ch)<=talPoints(ch.lv),'天赋点数超出角色等级');
-    if(ch.khMain!==undefined)need(int(ch.khMain,0,2)&&spent[ch.khMain]>=5,'主专精异常');
+    if(ch.khMain!==undefined)need(int(ch.khMain,0,2)&&spent[ch.khMain]>=5,'主修记录异常');
     if(ch.barSet!==undefined)need(ch.barSet===0||ch.barSet===1&&obj(ch.otherBar),'技能方案异常');
     const known=knownSkills(ch);
     function bar(b){

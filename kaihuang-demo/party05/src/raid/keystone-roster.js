@@ -104,7 +104,7 @@
   function ksTeamCol(q){
     const {S,B,ix}=q.K;
     const head=[0,1].map(i=>button('ksteam',i,teamN(i),ix===i?'ms-on':'')).join('')+
-      button('ksimport','','导入五人队','',false,'选普通五人本甲队或乙队，保留队员和专精');
+      button('ksimport','','导入五人队','',false,'选普通五人本甲队或乙队，保留队员和主修');
     const cards=S.map((s,j)=>{
       const m=B[j],mark=marker(s,5),bar='<i style="background:'+clr[s.r]+'"></i>';
       const id=m?(m.self?'self':'m'+j):'';
@@ -142,9 +142,9 @@
       const it=ITEM[eq[slot]];return it?button('ksgear',i,'<span style="border-color:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',24)+'</span>','',false,it.n+' · 装等 '+it.il):'<i></i>';
     }).join('');
     const available=q.K.S.some(s=>s.r===r&&!s.self);
-    const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换专精':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人按所选专精入场，临时补至装等 46';
+    const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换主修':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人按所选主修入场，临时补至装等 46';
     const action=on?button('ksreplace','','换人','btn')+button('kspick',m.id??'','移出','btn')+(p?button('kskick',m.id,'谢绝','btn',false,'确认后本周不再接收他的申请'):''):
-      button('kspick',m.id??'',!available?'请换专精':seat<0?'指定替换':old?'替换 '+esc(old.n):'收进队伍 · '+marker(q.K.S[seat],5),'big',!available);
+      button('kspick',m.id??'',!available?'请换主修':seat<0?'指定替换':old?'替换 '+esc(old.n):'收进队伍 · '+marker(q.K.S[seat],5),'big',!available);
     return '<section class="ms-info ms-ksinfo ks-bio"><div class="ms-kshead">'+face(q,m)+'<div><b>'+esc(m.n)+' · '+classShort(m)+'</b><span>'+fcol(r,ROLE_N[r])+' · 装等 '+il+khBotOrangeTag({...m,eq,path},LV_CAP)+'</span><span>'+rank+'</span></div></div>'+
       '<div class="ks-xp">'+button('ksjourney','','成长','ms-tale')+'　熟练 · '+aff+'</div><div class="ms-spec">'+specs+'</div><div class="ms-gear">'+gear+'</div>'+
       '<div class="ksq">'+info+'</div><div class="ms-action">'+action+'</div></section>';
@@ -192,7 +192,7 @@
       const g=ksPicked(q)?.gr;
       return '<div>加入'+(g?esc(ksWP(g.lead).n)+'的':'其他')+'队伍 · 不消耗自己的镇石<small>'+esc(q.hint||'选择队伍，在右侧申请或进本')+'</small></div>'+button('kstab','apps','返回自组','btn');
     }
-    const hint=q.hint||(n<5?'点空位选人，编辑自动保存':'点左侧队员改专精、换人');
+    const hint=q.hint||(n<5?'点空位选人，编辑自动保存':'点左侧队员改主修、换人');
     return '<div>我的镇石 · '+teamN(q.K.ix)+' · 已集结 '+n+'/5<small>'+esc(hint)+'</small></div>'+
       button('kssave','','保存阵容','btn')+
       button('ksgo','',k?'开始 · '+k.lv+' 层':'无镇石','big',!k||!enough(q.K.S,q.K.B));
@@ -310,7 +310,7 @@
         const j=ksSeat(q,x.m);
         if(j>=0)ksAssign(q,x,j);
         else if(K.S.some(s=>!s.self&&s.r===role(x.m)))q.ksPrompt='swap';
-        else q.hint='该位置由你担任，请换专精';
+        else q.hint='该位置由你担任，请换主修';
         break;
       }
       case 'ksassign':{

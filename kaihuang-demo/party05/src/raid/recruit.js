@@ -7,7 +7,7 @@ const MEET = (() => {
   const jobs = {tank:['warrior','paladin'], heal:['priest','paladin'], dps:['mage','hunter','rogue','warrior','priest','paladin']};
   let session=null, launch=null;
   const specRole = (c,i) => TREE[c][i].role || 'dps', role = m => m.self?roleOfChar(CH):specRole(m.c,m.sp);
-  const specName = m => m.sp<0 ? '未专精' : TREE[m.c][m.sp].n;
+  const specName = m => m.sp<0 ? '未定主修' : TREE[m.c][m.sp].n;
   const defaultSpec = (c,n) => botTree(c,n);
   const sizeOf = id => DUNGEON[id].raid ? 10 : 5;
   const planKey = (size,p) => size+'_'+p;
@@ -417,7 +417,7 @@ const MEET = (() => {
   }
   function growthHint(q,m) {
     if(!q.D.raid||q.size!==10)return '';
-    // face 已按所选专精刷新队友的实穿装备与成长记录。玩家只计当前专精激活的橙装。
+    // face 已按所选主修刷新队友的实穿装备与成长记录。玩家只计当前主修激活的橙装。
     const stats=m.self?charStats(CH):null;
     const {core,common}=stats?{core:stats.flags?.khOrT||0,common:stats.flags?.khOrComT||0}:khCrewProgress(m,q.D.lv);
     const counts=khSuitCounts(m.self?CH:{cls:m.c,lv:q.D.lv,eq:m.eq});
@@ -429,7 +429,7 @@ const MEET = (() => {
   }
   function dossier(q) {
     const i=q.slot,m=q.pick||q.B[i];
-    if(!m)return '<section class="ms-none">点选一名候选人<br>可更换专精、查看装备</section>';
+    if(!m)return '<section class="ms-none">点选一名候选人<br>可更换主修、查看装备</section>';
     const h=career(m),r=role(m),rep=m.self?'队长':crewRep(m);
     const next=q.D.raid&&!m.self?q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss:null;
     const prof=m.self?'由你亲自操作':next?raidCrewStyle(m.n,m.c,r)[0]:crewRaidProfile({...m,role:r});
@@ -440,12 +440,12 @@ const MEET = (() => {
       const it=ITEM[m.eq[k]];
       return it?button('gear',j,'<span style="border-color:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',25)+'</span>','',false,it.n+' · 装等 '+it.il):'<i></i>';
     }).join('');
-    const specs=m.self?'<div class="ms-own">'+specName(m)+' · 队长专精请在天赋页调整</div>':
+    const specs=m.self?'<div class="ms-own">'+specName(m)+' · 队长主修请在天赋页调整</div>':
       TREE[m.c].map((t,j)=>button('spec',j,'<b>'+t.n+'</b>'+fcol(specRole(m.c,j),ROLE_N[specRole(m.c,j)]),m.sp===j?'ms-on':'',false,t.d)).join('');
     let action='';
     if(m.self)action='<span>队长占 1 个名额</span>';
     else if(!q.pick)action=button('remove','','移出队伍','btn')+button('replace','','换人','btn');
-    else if(i<0)action='<span>'+ROLE_N[r]+'位由队长担任，另选专精</span>';
+    else if(i<0)action='<span>'+ROLE_N[r]+'位由队长担任，另选主修</span>';
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
     return '<section class="ms-info">'+title+
       '<div class="ms-record">'+(m.self?'':button('modal','journey','成长','ms-tale'))+'<span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+khBotOrangeTag(m,q.D?.lv||LV_CAP)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
@@ -466,7 +466,7 @@ const MEET = (() => {
       const d=DUNGEON[id],why=locked(id,q.heroic);
       return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small>',id===q.id?'ms-on':'');
     }):['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
-    return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?(q.kind==='raid'?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>五人副本</span>'):'<span>可在角色详情里调整专精</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
+    return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?(q.kind==='raid'?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>五人副本</span>'):'<span>可在角色详情里调整主修</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
   }
   function render(q) {
     if(q.kind==='ks'){renderKs(q);return}

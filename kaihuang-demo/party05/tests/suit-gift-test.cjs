@@ -101,7 +101,7 @@ async function run(){
     check.ok(khMainSet(mage,1));
     check.ok((await take()).message);check.ok(equip(mage,mage.bag.indexOf(id)));
     mage.khOrPity=149;mage.khShards=7;mage.khOrT={[id]:2};mage.khOrTry={[id]:{lv:8,boss:0}};
-    if(full)mage.bag=Array(khBagCap(mage)).fill('w_sword');
+    if(full){check.ok(equip(mage,mage.bag.indexOf(common)));mage.bag=Array(khBagCap(mage)).fill('w_sword')}      // 通用橙装先穿上，不在手上会补发
     const progress=()=>JSON.stringify([CH.eq,CH.khOrPity,CH.khShards,CH.khOrT,CH.khOrTry,CH.khFinds[id]]);
     const iceBefore=progress();
     for(const {key,item} of gifts){
