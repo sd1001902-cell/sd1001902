@@ -34,7 +34,9 @@ for(const name of new Set(mine.filter(u=>!u.file).map(u=>u.T.ver))){
   fs.writeFileSync(path.join(d,'index.html'),show('index.html'));fs.writeFileSync(path.join(d,'heroic-gear-sim.cjs'),show('tests/heroic-gear-sim.cjs'));
   if(v.diff)execFileSync('patch',['-s',path.join(d,'index.html'),path.join(root,'diff',v.diff)]);
   let h=fs.readFileSync(path.join(d,'index.html'),'utf8');
-  for(const [a,b] of [['return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill};'],...(v.sub||[])]){if(h.split(a).length!==2)throw Error(name+' 找不到要换的那句：'+a);h=h.replace(a,()=>b)}
+  // 正式版没有自动补人。模拟要快速组队，把补人的代码放回这份网页
+  const seam='return {open,apply,replace,chatSlots};',open=h.includes('function fill(q)')?'return {open,apply,replace,chatSlots,roster,fill};':fs.readFileSync(path.join(root,'js/fill.txt'),'utf8')+'\n  return {open,apply,replace,chatSlots,roster,fill};';
+  for(const [a,b] of [[seam,open],...(v.sub||[])]){if(h.split(a).length!==2)throw Error(name+' 找不到要换的那句：'+a);h=h.replace(a,()=>b)}
   fs.writeFileSync(path.join(d,'index.html'),h);V[name]=path.join(d,'index.html');
 }
 const t1=Date.now(),cpu=os.availableParallelism?.()||os.cpus().length;let bad=0,busy=0;
