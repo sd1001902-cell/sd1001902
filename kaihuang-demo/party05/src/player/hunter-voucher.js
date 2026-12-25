@@ -9,6 +9,12 @@ const KH_LOW_PALADIN_GIFT={prefix:'DQ',digest:'jjZn6ulx9iMmWzvyAdjLn-QnYAZ-01boy
 
 const KH_ROGUE_GIFT={prefix:'CK',digest:'Gl-KjjHL9J57uw80_EVa40NAqFJte6D6INd0gO4lzAs'};
 
+// 三阶双橙角色各自记录领取资格。职业预设标记只负责训练、换装和集合石。
+const KH_RAID_WARRIOR_GIFT={prefix:'SZ',digest:'kq8RJn0BG1WpWpg2atd-QhD3NzJBjzEUV-Hm8txU5ew',cls:'warrior',label:'战士',flag:'khRaidWarriorGift',trial:'khWarriorTrial'};
+const KH_RAID_ROGUE_GIFT={prefix:'SC',digest:'PoUsFbpUfQ2Cl6FK74UjkNwMNiMLMIu9GnWlmM3bmug',cls:'rogue',label:'刺客',flag:'khRaidRogueGift',trial:'khRogueTrial'};
+const KH_RAID_PRIEST_GIFT={prefix:'SM',digest:'GfU8D1hvbe3BoRywPQ9qpm2gkZkXdWLU83YqGZ08n4A',cls:'priest',label:'牧师',flag:'khRaidPriestGift',trial:'khPriestTrial'};
+const KH_RAID_CHAR_GIFTS=[KH_RAID_WARRIOR_GIFT,KH_RAID_ROGUE_GIFT,KH_RAID_PRIEST_GIFT];
+
 function khHunterTrain(ch,ti){
   if(ch?.khHunterTrial!==1||ch.cls!=='hunter'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
   const c={cls:'hunter',lv:ch.lv,tal:{},bar:CLS.hunter.sk.concat(''),barSet:0};
@@ -78,7 +84,9 @@ function khHunterPreset(fac,low=false){
 }
 
 async function khRedeemTrial(gift,code,stillOpen){
-  const offer=gift===KH_MID_WARRIOR_GIFT?{label:'战士',tier:'中配',flag:'khMidWarriorGift',trial:'khMidWarriorTrial',make:khMidWarriorPreset}:
+  const raid=KH_RAID_CHAR_GIFTS.includes(gift);
+  const offer=raid?{...gift,tier:'三阶双橙',make:fac=>khRaidPreset(fac,gift.cls)}:
+    gift===KH_MID_WARRIOR_GIFT?{label:'战士',tier:'中配',flag:'khMidWarriorGift',trial:'khMidWarriorTrial',make:khMidWarriorPreset}:
     gift===KH_ROGUE_GIFT?{label:'刺客',tier:'低配',flag:'khRogueGift',trial:'khRogueTrial',make:khRoguePreset}:
     gift===KH_LOW_HUNTER_GIFT?{label:'猎人',tier:'低配',flag:'khLowHunterGift',trial:'khLowHunterTrial',make:khLowHunterPreset}:
     gift===KH_LOW_PALADIN_GIFT?{label:'骑士',tier:'低配',flag:'khLowPaladinGift',trial:'khLowPaladinTrial',make:khLowPaladinPreset}:
@@ -98,12 +106,17 @@ async function khRedeemTrial(gift,code,stillOpen){
     if(KC.active)kcValid();
     if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
       return {error:'请先完成存档同步，再领取'+label+'。'};
-    // 两档共用训练标记，领取资格按配装分别计算。
-    const sameTier=c=>c[trial]&&!(gift===KH_PALADIN_GIFT&&c.khLowPaladinTrial)&&!(gift===KH_HUNTER_GIFT&&c.khLowHunterTrial);
+    // 同职业可以领取不同配装。三阶双橙和旧版领取记录互不占用。
+    const sameTier=c=>raid?c.khRaidTrial===1&&c.cls===gift.cls:
+      !c.khRaidTrial&&c[trial]&&!(gift===KH_PALADIN_GIFT&&c.khLowPaladinTrial)&&!(gift===KH_HUNTER_GIFT&&c.khLowHunterTrial);
     if(save[flag]||save.chars.some(sameTier))return {error:'本存档已领取过'+tier+label+'。'};
     if(!khFreeCharSlots(save.chars))return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
     const hero=make(ch.fac),rank=KH_LEGEND_ON?'橙武和橙装均未升阶':'橙装未升阶，橙武本赛季封存';
     khAppendTrial(hero,flag);
+    if(raid){
+      const weapon=KH_LEGEND_ON?'原始橙武':'原始橙武特效已封印';
+      return {[gift.cls]:hero,message:'已新增 40 级'+label+'「'+hero.name+'」。英雄 T1 六件套、普通 T2 散件 3 件，核心橙和通用橙均为三阶，'+weapon+'。可在角色页切换三系预设。'}
+    }
     if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，'+rank+'。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
     if(gift===KH_ROGUE_GIFT)return {rogue:hero,message:'已新增 40 级刺客「'+hero.name+'」，装等 '+charStats(hero).il+'。英雄 T1 无面六件套，'+rank+'。角色页点「奇袭 ▾」可切换淬毒或影遁。'};
     if(gift===KH_PALADIN_GIFT||gift===KH_LOW_PALADIN_GIFT)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。'+(hero.khLowPaladinTrial?'英雄 T1 照幽':'普通 T3 ')+'六件套，'+rank+'。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
@@ -219,5 +232,75 @@ function khRoguePreset(fac){
   const worn=new Set(Object.values(hero.eq));
   hero.bag=[...owned].filter(id=>!worn.has(id));
   for(const id of owned)khRemember(hero,id,{source:'刺客兑换装备'});
+  return hero;
+}
+
+// 两个治疗主修保留驱散和群愈，咒系的群愈会变为咒焰。校验完成前不改原角色。
+function khPriestTrain(ch,ti){
+  if(ch?.khPriestTrial!==1||ch.khRaidTrial!==1||ch.cls!=='priest'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
+  const c={cls:ch.cls,lv:ch.lv,tal:{},bar:CLS.priest.sk.concat(''),barSet:0};
+  lvLearn(c);
+  if(!khTalTop(c,ti)||talLeft(c)!==0||khSpec(c)?.ti!==ti)return false;
+  const core=['p_smite','p_mend','p_hot','p_purify','p_prayer',ti===2?'p_drain':'p_ward',...khMainSkills(c,khSpec(c))];
+  if(!khBurstId(c)||c.bar.includes('')||new Set(c.bar).size!==SK_SLOTS||!core.every(id=>c.bar.includes(id)))return false;
+  Object.assign(ch,{tal:c.tal,khMain:ti,tv:TAL_VER,barSet:0,otherBar:skillBarCopy(c)},skillBarCopy(c));
+  return true;
+}
+
+// 三个独立的正式角色。每套方案都保留英雄幽都六件、三件普通天倾墟散件、两件英雄幽都散件。
+// 橙武取原始物品，按赛季统一封存。三系核心和职业通用橙装各一件，物品和阶位随角色保存。
+function khRaidPreset(fac,cls){
+  const H=khHeroItemId,core=ti=>khOrangeId(cls,ti);
+  const config={
+    warrior:{base:'逐岳',key:'khWarrior',train:khWarriorTrain,start:1,parts:[
+      {back:core(0),wrist:H('k6_t_fei_wrist_2'),ring2:'rare6_tq_ge',trinket2:H('k6_t_lei_trinket_0')},
+      {wrist:core(1),trinket2:'q4_trk'},
+      {ring2:core(2),wrist:'k6_tq_xiqu_wrist_2',trinket2:H('k6_t_lei_trinket_0')}
+    ]},
+    rogue:{base:'逐影',key:'khRogue',train:khRogueTrain,start:0,parts:[
+      {trinket2:core(0)},{ring2:core(1)},{back:core(2)}
+    ]},
+    priest:{base:'清祈',key:'khPriest',train:khPriestTrain,start:0,parts:[
+      {neck:core(0),trinket2:'rare6_tq_chen'},
+      {neck:'k6_tq_gonggong_neck_0',trinket:'rare6_tq_chen',trinket2:core(1)},
+      {neck:core(2),trinket2:'rare6_tq_zhurong'}
+    ]}
+  }[cls];
+  const bad=()=>{throw Error('英雄 T1 预设与当前版本不兼容，未领取。')};
+  if(!config||!BOT_RACE[fac]?.[cls])bad();
+  const {base,key,train,start,parts}=config,name=khTrialName(base);
+  if(!name)throw Error('角色名已被占用，原角色已保留。');
+  const hero=newChar(fac,BOT_RACE[fac][cls],cls,name),common=khOrangeComId(cls),owned=new Set();
+  hero.lv=LV_CAP;hero.khRaidTrial=1;hero[key+'Trial']=1;hero.khOrT={[common]:3};
+  const gear={weapon:KH_LEGEND[cls],back:H('k6_t_yong_back_0'),ring:'q1_ring',ring2:H('r4_ring'),
+    trinket:'q8_trk',[ITEM[common].slot]:common};
+  if(cls==='rogue')Object.assign(gear,{neck:'k6_tq_gonggong_neck_0',trinket2:H('k6_t_lei_trinket_0')});
+  for(const slot of KH_WEAVE_PARTS)if(slot)gear[slot]=H('set1_'+cls+'_'+slot);
+  const first=raidBosses('youdu'),second=raidBosses('tianqing');
+  for(const [i,part] of parts.entries()){
+    if(!train(hero,i))bad();
+    const eq={...gear,...part};
+    hero.khOrT[core(i)]=3;hero.eq={};
+    let t2=0;
+    for(const slot of SLOTS){
+      const id=eq[slot],it=ITEM[id];
+      if(!it||!khCanSlot(hero,it,slot))bad();
+      if(!it.khOrange&&slot!=='weapon'){
+        if(!it.heroic&&second.includes(it.from))t2++;
+        else if(!it.heroic||!first.includes(it.from))bad();
+      }
+      hero.eq[slot]=id;owned.add(id);
+    }
+    const f=charStats(hero).flags;
+    if(t2!==3||f.khSu6!==1||khSetCount(hero,1)!==6||khLegendWorn(hero)!==cls+i||
+       ITEM[hero.eq.weapon].il!==53||f.khOrange!==cls+i||f.khOrT!==3||f.khOrCom!==cls||f.khOrComT!==3||
+       !khFitSave(hero,i,TREE[cls][i].n))bad();
+    hero.khFits[i][key]=i+1;
+  }
+  if(!train(hero,start))bad();
+  hero.eq={...hero.khFits[start].eq};
+  const worn=new Set(Object.values(hero.eq));
+  hero.bag=[...owned].filter(id=>!worn.has(id));
+  for(const id of owned)khRemember(hero,id,{source:'英雄 T1 兑换装备'});
   return hero;
 }

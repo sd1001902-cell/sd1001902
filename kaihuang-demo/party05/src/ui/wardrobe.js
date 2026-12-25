@@ -256,6 +256,7 @@ function khFitChooser(msg=''){
   const linked=CH.khFits?.some(khFitBranch);
   const note=msg||(locked?'战斗中无法切换装备，可以保存当前搭配。':linked?
     (CH.khRogueTrial?'刺客预设会一起换上装备、天赋和两套默认技能栏。':
+     CH.khPriestTrial?'牧师预设会一起换上装备、天赋和两套默认技能栏。切换职责请先回城。':
      CH.khPaladinTrial?'骑士预设会一起换上装备、天赋和两套默认技能栏。切换职责请先回城。':
      CH.khHunterTrial?'猎人预设会一起换上装备、天赋和两套默认技能栏。':'战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。'):
     '换上时主修和技能栏一起换，换主修花一次洗点的钱。');

@@ -214,7 +214,8 @@ function dgOpen() {
   return (CH.cls === 'warrior' && CH.khWarriorTrial === 1) ||
     (CH.cls === 'hunter' && CH.khHunterTrial === 1) ||
     (CH.cls === 'paladin' && CH.khPaladinTrial === 1) ||
-    (CH.cls === 'rogue' && CH.khRogueTrial === 1);
+    (CH.cls === 'rogue' && CH.khRogueTrial === 1) ||
+    (CH.cls === 'priest' && CH.khPriestTrial === 1);
 }
 const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal', '天赋'], ['quest', '任务'], ['set', '设置']];
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || CH.bag.some(id => isUp(CH, id)) : false }

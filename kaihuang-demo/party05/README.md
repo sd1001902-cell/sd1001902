@@ -8,6 +8,7 @@
 
 - **战士首领战**按命中前生命结算。首领生命至少 30% 时，破阵和狂澜的常规伤害分别降低 17% 和 14%，免费斩杀保留原威力。低于 30% 后常规伤害恢复，低于 30%、20%、10% 时斩杀主击分别提高 75% / 105% / 140%（破阵）或 85% / 110% / 140%（狂澜），各档不叠加。仅限野外和副本首领，普通目标、坦克和玩家对战沿用原规则。
 - 用 `node tests/orange2-sim.cjs phases warrior1,warrior2 --gear=H3x --seconds=180 --n=24` 比较各血量段的个人秒伤。单体木桩匀速降血，模拟手动出手，另加 `--html=旧版入口路径` 可用同一批种子复测。T0 为五人装，T1、T2、T3 和 H3 为无橙六件，H3x 为英雄 T3 六件加双三阶橙。省略主修列表可对比全部输出主修。
+- [战士、刺客、牧师三阶双橙兑换](src/player/hunter-voucher.js) 用 `node tests/raid-gifts-test.cjs index.html` 检查同档追加、八栏保护、旧码独立、两阵营九主修、三阶双橙、英雄 T1 六件、三件普通 T2 散件和原始封印橙武。使用内存存档和随机礼码。
 - [中配战士兑换](src/player/warrior-voucher.js)用 `node tests/mid-warrior-redeem-test.cjs index.html 上一版网页路径` 验证旧六人存档追加、满配战士保留、三系预设、战斗、集合石、重复领取和写入失败回滚。省略上一版路径可用当前构建生成样本。
 - [战士斩杀与双流血](src/combat/warrior-rogue.js)用 `node tests/war-attacks-test.cjs index.html` 检查 30% 血线、20 至 50 怒气、预按与猝死、重伤和撕裂。用 `node tests/war-bar-test.cjs index.html` 检查旧栏、切系、补主修和试用角色，可再传上一版入口。用 `node tests/war-fx-test.cjs index.html` 验证触发倒计时、图标和落刃动作。装备联动见 `tests/suit-v2-melee-test.cjs` 与 `tests/legend-forms-test.cjs`。
 - 用 `node tests/rotation-sim.cjs index.html --war=3 --spec=1 --mode=manual --seconds=120 --runs=12 --targets=1` 比较破阵和狂澜。主修序号 1、2，套装阶数 1、2、3。固定战士试用角色的其他装备、专属橙装和英雄橙武，只替换英雄套装六件，按出手前主目标血量低于 30% 分段。改为 `--mode=raid --seconds=180 --runs=48 --details` 复查英雄梼杌受走位和死亡影响的场次。新旧版均使用本版脚本和同一批种子。

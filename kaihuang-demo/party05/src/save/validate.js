@@ -2,7 +2,7 @@
 const KH_SAVED_CHAR_MAX=9;
 function khSavedRosterFits(chars){
   if(chars.length<=CHAR_MAX)return true;
-  return chars.length===KH_SAVED_CHAR_MAX&&chars.some(c=>c?.khRogueTrial===1)&&
+  return chars.length===KH_SAVED_CHAR_MAX&&chars.some(c=>c?.khRogueTrial===1&&!c.khRaidTrial)&&
     chars.some(c=>c?.khLowPaladinTrial===1)&&chars.some(c=>c?.khMidWarriorTrial===1);
 }
 // 外部档一律先校验 JSON 数据，再交给原有读档迁移。这里不改 SAVE、角色或传入对象。
@@ -66,15 +66,19 @@ function khCheckImport(save,repair=false){
   if(save.khJukunGift!==undefined)need(save.khJukunGift===1,'巨鲲赠礼记录异常');
   if(save.khRaidResetGift!==undefined)need(save.khRaidResetGift===1,'团本重置码记录异常');
   if(save.khRaidResetGift2!==undefined)need(int(save.khRaidResetGift2,1,5),'团本重置码记录异常');
+  for(const {flag,cls,label} of KH_RAID_CHAR_GIFTS){
+    if(save[flag]!==undefined)need(save[flag]===1,'三阶双橙'+label+'领取记录异常');
+    need(save.chars.filter(ch=>ch?.khRaidTrial===1&&ch.cls===cls).length<=1,'三阶双橙'+label+'重复领取')
+  }
   if(save.khWarriorImported!==undefined)need(save.khWarriorImported===1,'战士导入记录异常');
   if(save.khMidWarriorGift!==undefined)need(save.khMidWarriorGift===1,'中配战士兑换记录异常');
   need(save.chars.filter(ch=>ch?.khMidWarriorTrial===1).length<=1,'中配战士兑换记录重复');
-  need(save.chars.filter(ch=>ch?.khWarriorTrial===1&&!ch.khMidWarriorTrial).length<=1,'战士兑换记录重复');
+  need(save.chars.filter(ch=>ch?.khWarriorTrial===1&&!ch.khMidWarriorTrial&&!ch.khRaidTrial).length<=1,'战士兑换记录重复');
   if(save.khHunterGift!==undefined)need(save.khHunterGift===1,'猎人兑换记录异常');
   if(save.khLowHunterGift!==undefined)need(save.khLowHunterGift===1,'低配猎人兑换记录异常');
   need(save.chars.filter(ch=>ch?.khLowHunterTrial===1).length<=1,'低配猎人兑换记录重复');
   need(save.chars.filter(ch=>ch?.khHunterTrial===1&&!ch.khLowHunterTrial).length<=1,'猎人兑换记录重复');
-  need(save.chars.filter(ch=>ch?.khRogueTrial===1).length<=1,'刺客兑换记录重复');
+  need(save.chars.filter(ch=>ch?.khRogueTrial===1&&!ch.khRaidTrial).length<=1,'刺客兑换记录重复');
   need(save.chars.filter(ch=>ch?.khLowPaladinTrial===1).length<=1,'低配骑士兑换记录重复');
   need(save.chars.filter(ch=>ch?.khPaladinTrial===1&&!ch.khLowPaladinTrial).length<=1,'骑士兑换记录重复');
   if(save.khLowPaladinGift!==undefined)need(save.khLowPaladinGift===1,'低配骑士兑换记录异常');
@@ -303,13 +307,18 @@ function khCheckImport(save,repair=false){
     if(ch.raid)week(ch.raid);
     if(ch.khHeroWeek!==undefined)heroWeek(ch.khHeroWeek);
     if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
+    if(ch.khRaidTrial!==undefined){
+      const gift=KH_RAID_CHAR_GIFTS.find(g=>g.cls===ch.cls);
+      need(ch.khRaidTrial===1&&gift&&save[gift.flag]===1&&ch[gift.trial]===1&&!ch.khMidWarriorTrial,'三阶双橙角色记录异常')
+    }
     if(ch.khWarriorTrial!==undefined)need(ch.khWarriorTrial===1&&ch.cls==='warrior'&&ch.lv===LV_CAP,'战士角色记录异常');
     if(ch.khMidWarriorTrial!==undefined)need(ch.khMidWarriorTrial===1&&ch.khWarriorTrial===1&&save.khMidWarriorGift===1,'中配战士角色记录异常');
     if(ch.khLowHunterTrial!==undefined)need(ch.khLowHunterTrial===1&&ch.khHunterTrial===1&&save.khLowHunterGift===1,'低配猎人角色记录异常');
     if(ch.khHunterTrial!==undefined)need(ch.khHunterTrial===1&&ch.cls==='hunter'&&ch.lv===LV_CAP&&(ch.khLowHunterTrial===1||save.khHunterGift===1),'猎人角色记录异常');
     if(ch.khLowPaladinTrial!==undefined)need(ch.khLowPaladinTrial===1&&ch.khPaladinTrial===1&&save.khLowPaladinGift===1,'低配骑士角色记录异常');
     if(ch.khPaladinTrial!==undefined)need(ch.khPaladinTrial===1&&ch.cls==='paladin'&&ch.lv===LV_CAP&&(ch.khLowPaladinTrial===1||save.khPaladinGift===1),'骑士角色记录异常');
-    if(ch.khRogueTrial!==undefined)need(ch.khRogueTrial===1&&ch.cls==='rogue'&&ch.lv===LV_CAP&&save.khRogueGift===1,'刺客角色记录异常');
+    if(ch.khRogueTrial!==undefined)need(ch.khRogueTrial===1&&ch.cls==='rogue'&&ch.lv===LV_CAP&&(ch.khRaidTrial===1||save.khRogueGift===1),'刺客角色记录异常');
+    if(ch.khPriestTrial!==undefined)need(ch.khPriestTrial===1&&ch.cls==='priest'&&ch.lv===LV_CAP&&ch.khRaidTrial===1,'牧师角色记录异常');
     if(ch.khFits!==undefined){
       need(list(ch.khFits,3),'换装方案损坏');
       for(const [index,p] of ch.khFits.entries())if(p!==null){
@@ -318,6 +327,7 @@ function khCheckImport(save,repair=false){
         if(p.khHunter!==undefined)need(ch.khHunterTrial===1&&p.khHunter===index+1,'猎人换装方案异常');
         if(p.khPaladin!==undefined)need(ch.khPaladinTrial===1&&p.khPaladin===index+1,'骑士换装方案异常');
         if(p.khRogue!==undefined)need(ch.khRogueTrial===1&&p.khRogue===index+1,'刺客换装方案异常');
+        if(p.khPriest!==undefined)need(ch.khPriestTrial===1&&p.khPriest===index+1,'牧师换装方案异常');
       }
     }
     if(ch.khWish!==undefined)need(list(ch.khWish)&&ch.khWish.every(id=>str(id)&&khCatalogItem(id)),'收藏心愿异常');

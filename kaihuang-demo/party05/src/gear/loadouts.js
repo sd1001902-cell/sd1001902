@@ -83,7 +83,7 @@ function khFitProtected(ch,id){return !!id && !!ch?.khFits?.some(p=>p && SLOTS.s
 function khFitSpares(ch,id){
   return khFitProtected(ch,id)&&(SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id))
 }
-function khFitBranch(p){return p?.khWarrior||p?.khHunter||p?.khPaladin||p?.khRogue}
+function khFitBranch(p){return p?.khWarrior||p?.khHunter||p?.khPaladin||p?.khRogue||p?.khPriest}
 // 联动主修的预设只换核心橙装：预设里没写通用橙装，身上又穿着一件，那一格就保持不动。返回那一格，没有就是空
 function khFitKeep(ch,p){
   const common=id=>!!ITEM[id]?.khOrange?.common;
@@ -175,6 +175,13 @@ function khFitApply(ch,index) {
       if(G.kind==='dungeon'&&TREE.paladin[index].role!==roleOf(G.player))return fail('切换骑士职责请先回城');
     }
     if(!khPaladinTrain(ch,index))return fail('未能切换骑士主修，原方案已保留');
+  }else if(p.khPriest){
+    if(ch.khPriestTrial!==1||p.khPriest!==index+1)return fail('牧师预设无效');
+    if(G&&ch===CH){
+      if(!canSetSkills())return fail('请在脱战后再切换主修');
+      if(G.kind==='dungeon'&&TREE.priest[index].role!==roleOf(G.player))return fail('切换牧师职责请先回城');
+    }
+    if(!khPriestTrain(ch,index))return fail('未能切换牧师主修，原方案已保留');
   }else if(p.khRogue){
     if(ch.khRogueTrial!==1||p.khRogue!==index+1)return fail('刺客预设无效');
     if(G&&ch===CH&&!canSetSkills())return fail('请在脱战后再切换主修');

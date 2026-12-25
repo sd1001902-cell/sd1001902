@@ -123,7 +123,7 @@ async function khRedeemGift(raw,stillOpen){
   const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
   if(/^ZS1-/i.test(signed))return khRedeemWarrior(signed,stillOpen);
   const code=khNormalizeGift(signed);
-  const trial=[KH_MID_WARRIOR_GIFT,KH_HUNTER_GIFT,KH_LOW_HUNTER_GIFT,KH_PALADIN_GIFT,KH_LOW_PALADIN_GIFT,KH_ROGUE_GIFT].find(gift=>code.startsWith(gift.prefix));
+  const trial=[KH_MID_WARRIOR_GIFT,KH_HUNTER_GIFT,KH_LOW_HUNTER_GIFT,KH_PALADIN_GIFT,KH_LOW_PALADIN_GIFT,KH_ROGUE_GIFT,...KH_RAID_CHAR_GIFTS].find(gift=>code.startsWith(gift.prefix));
   if(trial)return khRedeemTrial(trial,code,stillOpen);
   if(code.startsWith(KH_GOLD_GIFT.prefix))return khRedeemGold(code,stillOpen);
   if(code.startsWith(KH_RAID_GIFT.prefix)){
