@@ -61,7 +61,7 @@
 | 山海秘境（镇石） | [镇石、词缀、队友应对、结算](src/raid/keystone.js)、[层数数值](src/combat/tuning.js) `KH_KEYSTONE`、[计时条和结算界面](src/ui/keystone.js)、[集合石的秘境一类](src/raid/recruit.js)、[找队伍、来申请、频道话术和带人](src/social/keystone.js)；第一期已做完，`KS_ON` 线上默认打开，网址加 `?ks=0` 关掉 |
 | 装备收益与首领血量 | [绿字分段](src/gear/stats.js)、[换装差值](src/ui/wardrobe.js)、[副本倍率](src/combat/tuning.js)、[首领生成](src/combat/engine.js) |
 | 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
-| 竞技场、战场 | [pvp](src/pvp/)、[界面](src/ui/) |
+| 竞技场、战场 | [pvp](src/pvp/)、[界面](src/ui/)、[天赋与全自动出招回归](tests/pvp-talents-test.cjs) |
 | 套装、掉落、分装、坐骑 | [gear](src/gear/)、[坐骑](src/player/mounts.js)、[骑乘画面](src/art/mounts.js) |
 | 天赋橙装（每个天赋一件） | [物品、掉落、150 次保底、秘境判定](src/gear/orange.js)、[18 种效果](src/combat/orange.js)、[画面](src/ui/orange.js)、[回归](tests/orange-test.cjs) |
 | 公会、离线出团、组队和聊天 | [guild](src/guild/)、[social](src/social/) |

@@ -101,17 +101,19 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   }
   switch (u.cls) {
     case 'warrior': case 'paladin': {
-      const W = u.cls === 'warrior';
+      const W = u.cls === 'warrior', duel = G.kind === 'arena' || G.kind === 'bg';      // 野外和副本里玩家的主修有自己的出招表，竞技场、战场走这一段
       if (u === G.tank || G.party.length === 1) for (const f of foes) if (f.target !== u.id && !(f === G.boss && khAwaitTank(G)) && !hasBuff(f, 'taunt') && G.t - f.combatT > .8 && !(G.tanks && G.tanks.indexOf(G.byId[f.target]) >= 0) && !(typeof m7TauntSkip === 'function' && m7TauntSkip(G, u, f))) { const k = u.target; u.target = f.id; castSk(G, u, W ? 'w_taunt' : 'pl_taunt'); u.target = k; break }
       if (W) {
         if ((tg.bc && tg.bc.hard) || u.hp < u.hpMax * .45) castSk(G, u, 'w_wall');
         if (dist(u, tg) - tg.r > u.r + 60) castSk(G, u, 'w_charge');
+        if (duel && !hasBuff(tg, 'w_tear', u.id)) castSk(G, u, 'w_tear');      // 破阵专属：流血断了就补
         if (u.res >= 40 && (near(135) > 1 || u.res >= 78)) castSk(G, u, 'w_quake');
         castSk(G, u, 'w_slash');
       } else {
         if (u.hp < u.hpMax * .5) { u.ftarget = u.id; castSk(G, u, 'pl_ward') }
         if (u.cast || u.gcd > 0) return;
         if (still && u.hp < u.hpMax * .45 && G.party.length === 1) { u.ftarget = u.id; if (castSk(G, u, 'pl_light') === 'ok') return }
+        if (duel && (castSk(G, u, 'pl_storm') === 'ok' || castSk(G, u, 'pl_blade') === 'ok')) return;      // 惩戒专属
         if (near(100) > 0 && castSk(G, u, 'pl_ground') === 'ok') return;
         castSk(G, u, 'pl_strike');
       }

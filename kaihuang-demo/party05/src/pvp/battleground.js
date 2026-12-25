@@ -87,7 +87,8 @@ function bgHealK(G, src) { return BG.healK * (src ? BG.heal[src.cls] || 1 : 1) }
 function bgDmg(G, src, tg, amt, o) {
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if (src && src !== tg && src.side === tg.side) return 0;
-  if (src && src !== tg) amt *= heroMul(G, src, tg, o) * (src.aK || 1);
+  if (src && src !== tg && !o.t2r) amt *= heroMul(G, src, tg, o) * (src.aK || 1);      // 镇岳转过来的三成已经乘过，不再乘一遍
+  if (G.t2on) { amt = tal2Taken(G, src, tg, amt, o); if (!(amt > 0)) return 0 }      /* 天赋第二层以后的减伤、转伤（combat/talents.js） */
   if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   if (hasBuff(tg, 'bell')) amt *= .4;
   if (o.melee && src && src !== tg && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; bgDmg(G, tg, src, amt, { nocrit: 1 }) }
@@ -96,7 +97,7 @@ function bgDmg(G, src, tg, amt, o) {
   if(tg.sec && !(d=khGuard(G,src,tg,d,o)))return 0;
   if (o.phys && tg.armor) d *= 1 - tg.armor * BG.armK;
   if (hasBuff(tg, 'wall')) d *= .5;
-  let crit = false; if (src && src !== tg && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6; crit = true; if (src.flags && src.flags.fury) addStk(src, 'fury', 5, 8) }
+  let crit = false; if (src && src !== tg && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0); crit = true; if (src.flags && src.flags.fury) addStk(src, 'fury', 5 + (src.flags.t_furymax || 0), 8) }
   d = Math.floor(d + .5); let abs = 0;
   if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) wardEnd(G, tg) }
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) { src.dmg += d + abs; if (src !== tg && d + abs > 0) tg.hitBy[src.id] = G.t }
@@ -105,6 +106,7 @@ function bgDmg(G, src, tg, amt, o) {
   if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0 });
+  if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后（combat/talents.js） */
   if (tg.hp <= 0) bgKill(G, tg, src);
   return crit ? -d - 1 : d;
 }
@@ -200,7 +202,9 @@ function bgProj(G, dt) {
     const tg = G.byId[p.tid]; if (!tg || !tg.alive || !src) { G.proj.splice(i, 1); continue }
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
     if (d <= st + tg.r * .6) {
+      if (src.t2) src.t2p = p;      /* 天赋第二层以后：这一下是哪种飞行物（combat/talents.js） */
       G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = khProjectileDamage(G,src,tg,p);
+      if (src.t2) tal2Proj(G, src, tg, p, r);
       if (p.slow && p.khLanded && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); bgCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
       if (p.hs && r < 0) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }

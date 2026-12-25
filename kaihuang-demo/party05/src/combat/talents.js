@@ -101,8 +101,9 @@ function tal2Taken(G, src, tg, amt, o) {
   const S = tg.t2s;
   if (S && S.rl && hasBuff(tg, 'immune')) { S.rl.acc += o.raw ? amt : amt * (src ? src.pow * src.dmgK : 1); return amt }      // 还光：圣盾期间记账（圣盾照样挡掉）
   if (hasBuff(tg, 'immune') || (o.melee && hasBuff(tg, 'evade'))) return amt;
-  if (G.t2mount && !hasBuff(tg, 'mount')) for (const p of G.party) if (p !== tg && p.alive && hasBuff(p, 'mount') && len2(p.x - tg.x, p.y - tg.y) <= 160) {      // 镇岳：三成转给立地的那个人
-    const part = amt * .3; amt -= part; dealDmg(G, src, p, o.raw ? part : part * (src ? src.pow * src.dmgK : 1), { raw: 1, t2r: 1, phys: o.phys }); break;
+  // 镇岳：三成转给立地的那个人，只替同队挡。竞技场、战场轮到谁出手就换边，G.party 可能是出手的那一边。
+  if (G.t2mount && !hasBuff(tg, 'mount')) for (const p of G.bg ? G.bg.sides[tg.side] : G.party) if (p !== tg && p.team === tg.team && p.alive && hasBuff(p, 'mount') && len2(p.x - tg.x, p.y - tg.y) <= 160) {
+    const part = amt * .3; amt -= part; dealDmg(G, src, p, o.raw ? part : part * (src ? src.pow * src.dmgK : 1), { raw: 1, t2r: 1, phys: o.phys, nocrit: 1 }); break;
   }
   const f = tg.flags || {}; let k = 1, b;
   if (f.t_bastion && hasBuff(tg, 't_bastion')) k *= 1 - .04 * f.t_bastion;
@@ -115,8 +116,8 @@ function tal2Taken(G, src, tg, amt, o) {
   if (f.t_blinkguard && hasBuff(tg, 't_bguard')) k *= 1 - .08 * f.t_blinkguard;
   if (f.t_selfhot && hasBuff(tg, 'hot')) k *= 1 - .05 * f.t_selfhot;
   if (f.t_icearmor) { k *= 1 - .03 * f.t_icearmor; if (o.melee && src && src.alive && src.team !== tg.team) addBuff(src, 'chill', 3) }
-  if (src && src.team !== tg.team) {      // 别人的天赋罩着我：炽壤（怪站在灼地里）、虚脱（怪中了毒）
-    for (const z of G.fz) if (z.k === 'holy' && len2(src.x - z.x, src.y - z.y) <= z.r + src.r) { const w = G.byId[z.by]; if (w && w.flags && w.flags.t_scorch) { k *= .85; break } }
+  if (src && src.team !== tg.team) {      // 别人的天赋罩着我：炽壤（怪站在灼地里，战场只认自己这边铺的）、虚脱（怪中了毒）
+    for (const z of G.fz) if (z.k === 'holy' && len2(src.x - z.x, src.y - z.y) <= z.r + src.r) { const w = G.byId[z.by]; if (w && w.flags && w.flags.t_scorch && (!G.bg || w.side === tg.side)) { k *= .85; break } }
     // 毒按施加者共存。虚脱取最高一份，不因上毒顺序漏算或叠加。
     let weaken = 0;
     for (const p of src.buffs) if (p.id === 'poison') weaken = Math.max(weaken, G.byId[p.by]?.flags?.t_weaken || 0);
