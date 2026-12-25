@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`92646868`](https://github.com/sd1001902-cell/sd1001902/commit/926468685a175de37630c8dfa13b0abcf8c37752)。05 入口最近改动 [`92646868`](https://github.com/sd1001902-cell/sd1001902/commit/926468685a175de37630c8dfa13b0abcf8c37752)，文件哈希 `38dba46f50c20d5da0fbe1feaea062faf2c916c0`。
+最近游戏提交 2026-12-25 · [`784b682c`](https://github.com/sd1001902-cell/sd1001902/commit/784b682c39e2ceb688f38b18c14e0f585c7782bc)。05 入口最近改动 [`784b682c`](https://github.com/sd1001902-cell/sd1001902/commit/784b682c39e2ceb688f38b18c14e0f585c7782bc)，文件哈希 `4bb0173a5d8d90f427f2121935f3a8fac9f368f3`。
 
 05 源码共 350 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 32](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 28](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 倒三个以上、首领还剩四成多血时出「撤退重来」，满 60 秒照给熟练和复盘。技能页加「按常用排」，能撤回，不动老存档。套装进度改成六个小图，规则收进该去的页。
+本次设计记录 · 主修该按的键没有橙装也亮，冷却没好或资源不够只留细线。基础自动给处决、补毒、咒系强化攒资源。影返对首领至少隔 4 秒。玩家守誓裁决 1.4 秒一下、每下七成，圣誓护腕 4 次裁决让制裁就绪。巨型冰刺留 2 秒给玩家。牧师救人键打断自动圣击。平板技能盘最多手机的 1.35 倍。装备箭头按主修实测权重。流波海墟伤害乘 0.9。
 <!-- /kh:auto -->
 
 ## 手感规则（2026-12-25 晚）
