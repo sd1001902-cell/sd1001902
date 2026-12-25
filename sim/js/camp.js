@@ -85,16 +85,14 @@ function campWorld(o){
       if(day<(AC.keys??8)-7||day<(AC.keys??8))key(day);
       if(day===0&&(AC.keys??8)>7)key(7);
       // 每天打一个团本难度，从易到难。一个首领最多试 tries 次，过不去这周就不打它后面的
-      const [dg,h]=RAIDS[day]||[];if(!dg||dgWhy(dg,h))continue;
-      if(h&&!(CH.dg[raidBosses(dg).at(-1)]>0))continue;      // 先通关普通再打英雄
-      for(let guard=0;guard<8;guard++){
+      const [dg,h]=RAIDS[day]||[],go=dg&&!dgWhy(dg,h)&&!(h&&!(CH.dg[raidBosses(dg).at(-1)]>0));      // 先通关普通再打英雄
+      for(let guard=0;go&&guard<8;guard++){
         const f=raidFrom(CH,dg,h);if(f<0)break;const boss=DUNGEON[dg].stages[f].boss||DUNGEON[dg].stages.slice(f).find(s=>s.boss)?.boss;let ok=false;
         for(let k=1;k<=(AC.tries||4)&&!ok;k++)ok=attempt(dg,h,boss,k);
         if(!ok)break;
       }
       saveGame();clock.now+=864e5;
     }
-    if(day===7&&weekKey(clock.now)===weekKey(clock.now-864e5))clock.now+=864e5;
     const kits=mates.map(m=>khGuildOutfit(m,LV_CAP));
     out(JSON.stringify({x:'w',w:o.w,c:o.cls+o.ti,wk:week,pil:charStats(CH).il,ps:counts(CH.eq),cil:+avg(kits.map(k=>k.il)).toFixed(1),lo:Math.min(...kits.map(k=>k.il)),hi:Math.max(...kits.map(k=>k.il)),cs:[1,2,3].map(t=>+avg(kits.map((k,i)=>khSuitCounts({cls:mates[i].c,lv:LV_CAP,eq:k.eq})[t]||0)).toFixed(1)),core:!!khOrActive(CH),com:!!khOrActive(CH,true),cores:kits.filter(k=>khCrewProgress(k).core).length}));
   }

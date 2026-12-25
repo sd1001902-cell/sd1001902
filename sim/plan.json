@@ -1,15 +1,38 @@
 {
-"title": "从刚满级逐周打",
-"shards": 14,
+"title": "真实进度 主分支对平衡方案 y0",
+"shards": 20,
 "versions": {
-"r": {
-"ref": "3841b84f57ab03bb0761d8cf07fd62a7c0fa4b02"
+"m": {
+"ref": "96b7fb4db66b65b2834b542f5befc02c736bc34d"
+},
+"y": {
+"ref": "96b7fb4db66b65b2834b542f5befc02c736bc34d",
+"diff": "y0.diff"
+},
+"a": {
+"ref": "96b7fb4db66b65b2834b542f5befc02c736bc34d",
+"sub": [
+[
+"+(m.x??.58)*.93+readiness(q,m,scores)",
+"+m.x*.55"
+]
+]
+},
+"b": {
+"ref": "96b7fb4db66b65b2834b542f5befc02c736bc34d",
+"diff": "y0.diff",
+"sub": [
+[
+"+(m.x??.58)*.93+readiness(q,m,scores)",
+"+m.x*.55"
+]
+]
 }
 },
 "tasks": [
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -28,11 +51,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -51,11 +74,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -74,11 +97,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -97,11 +120,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -112,7 +135,7 @@
 {
 "w": 5,
 "cls": "mage",
-"ti": 1
+"ti": 0
 }
 ],
 "weeks": 5,
@@ -120,11 +143,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -143,11 +166,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -166,11 +189,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -180,8 +203,8 @@
 "worlds": [
 {
 "w": 8,
-"cls": "mage",
-"ti": 0
+"cls": "warrior",
+"ti": 2
 }
 ],
 "weeks": 5,
@@ -189,11 +212,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -212,11 +235,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -235,11 +258,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -250,7 +273,7 @@
 {
 "w": 11,
 "cls": "warrior",
-"ti": 2
+"ti": 1
 }
 ],
 "weeks": 5,
@@ -258,11 +281,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -273,7 +296,7 @@
 {
 "w": 12,
 "cls": "warrior",
-"ti": 2
+"ti": 1
 }
 ],
 "weeks": 5,
@@ -281,11 +304,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -304,11 +327,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -318,8 +341,8 @@
 "worlds": [
 {
 "w": 14,
-"cls": "warrior",
-"ti": 1
+"cls": "hunter",
+"ti": 2
 }
 ],
 "weeks": 5,
@@ -327,11 +350,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -341,8 +364,8 @@
 "worlds": [
 {
 "w": 15,
-"cls": "warrior",
-"ti": 1
+"cls": "hunter",
+"ti": 2
 }
 ],
 "weeks": 5,
@@ -350,11 +373,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -373,11 +396,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -387,8 +410,8 @@
 "worlds": [
 {
 "w": 17,
-"cls": "hunter",
-"ti": 2
+"cls": "rogue",
+"ti": 0
 }
 ],
 "weeks": 5,
@@ -396,11 +419,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -410,8 +433,8 @@
 "worlds": [
 {
 "w": 18,
-"cls": "hunter",
-"ti": 2
+"cls": "rogue",
+"ti": 0
 }
 ],
 "weeks": 5,
@@ -419,11 +442,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -433,8 +456,8 @@
 "worlds": [
 {
 "w": 19,
-"cls": "hunter",
-"ti": 2
+"cls": "rogue",
+"ti": 0
 }
 ],
 "weeks": 5,
@@ -442,11 +465,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -456,8 +479,8 @@
 "worlds": [
 {
 "w": 20,
-"cls": "rogue",
-"ti": 0
+"cls": "paladin",
+"ti": 2
 }
 ],
 "weeks": 5,
@@ -465,11 +488,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -479,8 +502,8 @@
 "worlds": [
 {
 "w": 21,
-"cls": "rogue",
-"ti": 0
+"cls": "paladin",
+"ti": 2
 }
 ],
 "weeks": 5,
@@ -488,11 +511,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -502,8 +525,8 @@
 "worlds": [
 {
 "w": 22,
-"cls": "rogue",
-"ti": 0
+"cls": "paladin",
+"ti": 2
 }
 ],
 "weeks": 5,
@@ -511,11 +534,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -525,8 +548,8 @@
 "worlds": [
 {
 "w": 23,
-"cls": "paladin",
-"ti": 2
+"cls": "warrior",
+"ti": 0
 }
 ],
 "weeks": 5,
@@ -534,11 +557,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -548,8 +571,8 @@
 "worlds": [
 {
 "w": 24,
-"cls": "paladin",
-"ti": 2
+"cls": "warrior",
+"ti": 0
 }
 ],
 "weeks": 5,
@@ -557,11 +580,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -580,11 +603,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -594,7 +617,7 @@
 "worlds": [
 {
 "w": 26,
-"cls": "warrior",
+"cls": "priest",
 "ti": 0
 }
 ],
@@ -603,11 +626,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -626,11 +649,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_near",
-"ver": "r",
+"name": "m_camp",
+"ver": "m",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -649,11 +672,11 @@
 "tries": 4,
 "style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -670,13 +693,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -693,13 +716,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -716,13 +739,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -739,13 +762,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -756,19 +779,19 @@
 {
 "w": 5,
 "cls": "mage",
-"ti": 1
+"ti": 0
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -785,13 +808,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -808,13 +831,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -824,20 +847,20 @@
 "worlds": [
 {
 "w": 8,
-"cls": "mage",
-"ti": 0
+"cls": "warrior",
+"ti": 2
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -854,13 +877,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -877,13 +900,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -894,19 +917,19 @@
 {
 "w": 11,
 "cls": "warrior",
-"ti": 2
+"ti": 1
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -917,19 +940,19 @@
 {
 "w": 12,
 "cls": "warrior",
-"ti": 2
+"ti": 1
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -946,13 +969,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -962,20 +985,20 @@
 "worlds": [
 {
 "w": 14,
-"cls": "warrior",
-"ti": 1
+"cls": "hunter",
+"ti": 2
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -985,20 +1008,20 @@
 "worlds": [
 {
 "w": 15,
-"cls": "warrior",
-"ti": 1
+"cls": "hunter",
+"ti": 2
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1015,13 +1038,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1031,20 +1054,20 @@
 "worlds": [
 {
 "w": 17,
-"cls": "hunter",
-"ti": 2
+"cls": "rogue",
+"ti": 0
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1054,20 +1077,20 @@
 "worlds": [
 {
 "w": 18,
-"cls": "hunter",
-"ti": 2
+"cls": "rogue",
+"ti": 0
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1077,20 +1100,20 @@
 "worlds": [
 {
 "w": 19,
-"cls": "hunter",
-"ti": 2
+"cls": "rogue",
+"ti": 0
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1100,20 +1123,20 @@
 "worlds": [
 {
 "w": 20,
-"cls": "rogue",
-"ti": 0
+"cls": "paladin",
+"ti": 2
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1123,20 +1146,20 @@
 "worlds": [
 {
 "w": 21,
-"cls": "rogue",
-"ti": 0
+"cls": "paladin",
+"ti": 2
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1146,20 +1169,20 @@
 "worlds": [
 {
 "w": 22,
-"cls": "rogue",
-"ti": 0
+"cls": "paladin",
+"ti": 2
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1169,20 +1192,20 @@
 "worlds": [
 {
 "w": 23,
-"cls": "paladin",
-"ti": 2
+"cls": "warrior",
+"ti": 0
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1192,20 +1215,20 @@
 "worlds": [
 {
 "w": 24,
-"cls": "paladin",
-"ti": 2
+"cls": "warrior",
+"ti": 0
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1222,13 +1245,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1238,20 +1261,20 @@
 "worlds": [
 {
 "w": 26,
-"cls": "warrior",
+"cls": "priest",
 "ti": 0
 }
 ],
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1268,13 +1291,13 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
 },
 {
-"name": "camp_best",
-"ver": "r",
+"name": "y_camp",
+"ver": "y",
 "kind": "raw",
 "js": [
 "raid.js",
@@ -1291,9 +1314,2825 @@
 "weeks": 5,
 "keys": 7,
 "tries": 4,
-"style": "best"
+"style": "near"
 },
-"sec": 700
+"sec": 760
+},
+{
+"name": "a_mixn",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"arg": {
+"com": {
+"comt": 0
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+}
+]
+},
+"sec": 2.2,
+"chunk": 10,
+"ver": "a"
+},
+{
+"name": "a_full",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+}
+]
+},
+"sec": 2.2,
+"chunk": 10,
+"ver": "a"
+},
+{
+"name": "a_dragon",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "paladin",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T3"
+}
+]
+},
+"sec": 2.6,
+"chunk": 10,
+"ver": "a"
+},
+{
+"name": "a_chiyou",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "paladin",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T2"
+}
+]
+},
+"sec": 2.4,
+"chunk": 10,
+"ver": "a"
+},
+{
+"name": "b_mixn",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"arg": {
+"com": {
+"comt": 0
+},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+6
+],
+"gear": "T3h"
+}
+]
+},
+"sec": 2.2,
+"chunk": 10,
+"ver": "b"
+},
+{
+"name": "b_full",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "warrior",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "paladin",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "rogue",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+8
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "mage",
+"ti": 2,
+"n": [
+0,
+8
+],
+"gear": "T3"
+}
+]
+},
+"sec": 2.2,
+"chunk": 10,
+"ver": "b"
+},
+{
+"name": "b_dragon",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T3"
+},
+{
+"dg": "night",
+"boss": "nt_dragon",
+"cls": "paladin",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T3"
+}
+]
+},
+"sec": 2.6,
+"chunk": 10,
+"ver": "b"
+},
+{
+"name": "b_chiyou",
+"kind": "rv",
+"js": [
+"raid.js",
+"rv.js"
+],
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "hunter",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "priest",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T2"
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "paladin",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T2"
+}
+]
+},
+"sec": 2.4,
+"chunk": 10,
+"ver": "b"
 }
 ]
 }
