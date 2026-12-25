@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`28627667`](https://github.com/sd1001902-cell/sd1001902/commit/2862766745d5c22efec9d723b59763cef2515116)。05 入口最近改动 [`28627667`](https://github.com/sd1001902-cell/sd1001902/commit/2862766745d5c22efec9d723b59763cef2515116)，文件哈希 `0234afed83dd332dbe39a1215819a5d541e3da79`。
+最近游戏提交 2026-12-25 · [`421c4f36`](https://github.com/sd1001902-cell/sd1001902/commit/421c4f363f7dd3fe8f310dfa2ddf4b260c2b78f1)。05 入口最近改动 [`421c4f36`](https://github.com/sd1001902-cell/sd1001902/commit/421c4f363f7dd3fe8f310dfa2ddf4b260c2b78f1)，文件哈希 `69e0082374e4ce843f7f1dfab5040cc13d5482c9`。
 
 05 源码共 350 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 32](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 28](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 五人本、团本、秘境都不再自动塞人。十人团本同时去掉系统组队，五人本保留，方便升级。秘境没满五人不能开。好友约本只带他喊来的人，空位自己挑。快速组队的代码挪到测试专用文件。
+本次设计记录 · 铁壁竞技场两档系数跟着镇岳修好后的规则拉回原位，其余平衡数值不动。
 <!-- /kh:auto -->
 
 ## 2026-12-25 · 双橙画面
