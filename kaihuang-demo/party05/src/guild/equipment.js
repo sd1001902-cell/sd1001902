@@ -161,11 +161,13 @@ function khGuildBind(u,refresh=false){
   if(common){flags.khOrCom=u.cls;flags.khOrComT=common}
   else{delete flags.khOrCom;delete flags.khOrComT}
   u.flags=flags;
-  u.pow=base.pow*(1+effect.pow)*khGearK(khGuildIl(kit.eq),'bot');      // 队友有自己的装等曲线（gear/stats.js）
+  u.il=khGuildIl(kit.eq);
+  u.pow=base.pow*(1+effect.pow)*khGearK(u.il,'bot');      // 队友有自己的装等曲线（gear/stats.js）
+  if(u.khRaidId)khRaidEquip(u,u.il);
   u.hpMax=Math.round(base.hp*(1+effect.hp));
   u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
   u.crit=clamp(base.crit+effect.crit,0,1);u.armor=clamp(base.armor+effect.armor,0,.6);
-  u.il=khGuildIl(kit.eq);u.gear={look:0,eq:{...kit.eq},guildBase:base};
+  u.gear={look:0,eq:{...kit.eq},guildBase:base};
 }
 function khGuildTag(ch,party,rows){
   if(!ch.guild)return;

@@ -4,6 +4,26 @@
 const KH_GEAR_K={me:[43,.016],bot:[49,.0185]};
 const khGearK=(il,who='me')=>1+Math.max(0,(il||0)-KH_GEAR_K[who][0])*KH_GEAR_K[who][1];
 const khPveK=(g,il)=>g.kind==='field'||g.kind==='dungeon'?khGearK(il):1;
+// 十人团本的固定装备基准。普通同档六件与常见散件仍按原有强度开荒。
+// 高一代的套装与本代英雄装装等接近，按已激活的跨代套装件数补足差距。
+const KH_RAID_GEAR={youdu:[1,49],tianqing:[2,53],night:[3,57]};
+function khRaidGrowth(id,il,counts,core=0,common=0){
+  const ref=KH_RAID_GEAR[id];
+  if(!ref||!(il>ref[1]))return {power:1,taken:1};
+  const gap=il-ref[1];
+  let pieces=0;
+  for(let t=ref[0]+1;t<=3;t++)if(counts?.[t]>=2)pieces+=counts[t]*(t-ref[0]);
+  const pair=Math.min(3,core,common);
+  const extra=.04*gap+.036*Math.max(0,gap-4)+Math.min(1,gap/3)*(.027*pieces+.055*pair);
+  return {power:1+Math.min(1.25,extra),taken:1-Math.min(.45,.52*extra)};
+}
+// 仅在创建、换装或重绑队员时，从未加成的战斗强度计算。转伤和按实伤派生的伤害不再乘。
+function khRaidEquip(u,il){
+  const f=u.flags||{},k=khRaidGrowth(u.khRaidId,il,f.khSuC,f.khOrT,f.khOrComT);
+  u.pow*=k.power;
+  u.khRaidPower=k.power;
+  u.khRaidTaken=k.taken;
+}
 /* 装备面板和战斗共用一份换算。只在角色变化时汇总，不在帧循环中查装备表。 */
 function khMainName(cls,role){
   if(role==='heal'||cls==='priest'||cls==='mage')return '智力';

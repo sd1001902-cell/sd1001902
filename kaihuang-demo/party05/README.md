@@ -129,6 +129,18 @@ node tests/heroic-weekly-test.cjs index.html
 
 用 `node tests/heroic-gear-sim.cjs index.html` 快测三个尾王。加 `--full` 对三本共跑 168 场，另加 `--details` 输出逐场记录。默认使用刺客，每次从满状态单独开战，跳过行进和杂兵。T0 为北极天柜，T1 至 T3 为普通各阶套装配散件，H3 为保留普通黑龙掉落的英雄混装。
 
+### 装备成长与回刷
+
+十人普通和英雄团本按每名成员的实穿装等单独计算。幽都狱、天倾墟、永夜王庭的基准分别为 49、53、57。超过基准后提高战斗强度并降低来自敌人的伤害，强度加成上限 125%，减伤上限 45%。更高一代的套装从两件起逐件计入，双橙按两件中较低的生效阶数计入。集合石点选成员可查看本团加成。首领血量、狂暴时间、强制转阶段和机制失败判定固定。
+
+用 [raid-progression-sim.cjs](tests/raid-progression-sim.cjs) 对照同一阵容与战斗种子。默认冰法由脚本操作，九名队友的首领熟练度固定为 6，单独接敌。脚本核对每人 14 个部位、套装、专精和橙装。T 是普通六件与普通散件，S 只把六个套装部位升为英雄，H 把同档散件和武器也升为英雄。默认玩家无橙，队友依装等激活一阶核心。末尾加 x 表示启用双三阶橙，斜线前后分别表示玩家和队友的配置。这里的 H3 与上方旧脚本的英雄混装不同。
+
+```sh
+node tests/raid-progression-sim.cjs tq_chiyou --gear=T2,H2,T3,S3,H3,S3x,H3x,H3x/T2 --n=12
+node tests/raid-progression-sim.cjs nt_dragon --gear=T3,H3,H3x --role=priest0 --check --details
+node tests/raid-growth-test.cjs index.html
+```
+
 ## 团本队友熟练度
 
 集合石点选队员，查看所选难度下一名首领的熟练度。原有 8 级会保留，最高 12 级。击杀加 2，战斗满 12 秒后团灭加 1，主动撤退不加。普通和英雄共享同一首领经验。重整后点队友头像，可以查看这次重试要重点处理的招式。

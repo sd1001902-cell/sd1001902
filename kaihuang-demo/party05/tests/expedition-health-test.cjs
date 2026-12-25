@@ -12,7 +12,7 @@ function trial(){
   };
   // 消除走位、死亡和误操作，按战报中的实际累计伤害核对生命预算。
   khAutoUnit=(_,role)=>({
-    role,max:1e9,hp:1e9,avoid:.7,armor:.5,interrupt:true,reserve:0,heal:0,
+    role,max:1e9,hp:1e9,avoid:.7,armor:.5,taken:1,interrupt:true,reserve:0,heal:0,
     hps:role==='heal'?1e11:0,dps:per,
     get dmg(){return this.total||0},
     set dmg(v){

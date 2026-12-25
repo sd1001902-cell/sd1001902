@@ -49,6 +49,12 @@ function mkUnit(G, o) {
 /* 天赋带来的：站哪个位置、伤害和治疗的倍率、契兽 */
 function heroExtra(G, u, ps) {
   u.sec=ps.sec||null;
+  // 换人沿用同一个单位，先清除前一人的减伤。队友的真实装备稍后由 khGuildBind 绑定。
+  if(G.raid){
+    u.khRaidId=G.dgId;
+    u.khRaidPower=u.khRaidTaken=1;
+    if(u.kind==='pc')khRaidEquip(u,ps.gear?.il);
+  }
   if(u.kind==='bot' && G.kind==='dungeon' && u.lv>=3){
     u.sk[SK_SLOTS]=khBurstId(u,ps.tree??SK[ps.sk[SK_SLOTS]]?.ti??0);
   }
@@ -181,6 +187,8 @@ function dealDmg(G, src, tg, amt, o) {
     amt *= src.khRaidTune[o.melee||o.khAuto||!o.raw?1:2];
     if(o.khTerror)amt=Math.min(amt,tg.hpMax*.9);
   }
+  const raidTaken=tg.khRaidTaken<1 && src?.team===1 && tg.team===0 && !o.t2r && !o.khEcho?tg.khRaidTaken:1;
+  amt*=raidTaken;
   if (G.t2on && tg.team === 0) { amt = tal2Taken(G, src, tg, amt, o); if (!(amt > 0)) return 0 }      /* 天赋第二层以后的减伤、转伤（21_tal2.js） */
   if (!o.khEcho && tg.m5k) amt = mech5Hit(G, src, tg, amt, o);      /* 第四个小副本：大蟹缩壳（只挨一成，打它的人挨回一半） */
   if (!o.khEcho && tg.m6fl && src && src.team === 0) amt *= m6FlankK(tg, src);      /* 第五个小副本：翻鳞，打在鳞甲上只算三成半（23_mech6.js） */
@@ -252,7 +260,11 @@ function dealDmg(G, src, tg, amt, o) {
   if(src===G.player&&src?.flags?.khForm)khLegendHit(G,src,tg,d+abs,crit,o);
   if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
   if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
-  if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow)) * (tg.rageK || 1));
+  if (tg.cls === 'warrior' && d > 0) {
+    // 超档的强度和减伤都不应降低受击回怒。护甲、吸收等其他减伤仍然有效。
+    const base=tg.pow/(tg.khRaidPower||1);
+    gainRes(tg,(2+d/raidTaken/(60*base))*(tg.rageK||1));
+  }
   if(src?.sec?.leech&&d>0&&tg.team!==src.team&&!o.khWeapon)khLeech(G,src,Math.min(d,tg.hp+d));
   if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
   khHitPath(G,src,tg,d+abs,crit,o);

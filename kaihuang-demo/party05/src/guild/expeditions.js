@@ -43,13 +43,14 @@ const KH_AUTO_TASK={
   nt_dragon:[['scale','light','颚鳞未破，没能及时躲开龙息']]
 };
 // 秒伤按同等级无走位基准估算，乘各角色的实际天赋倍率、种族和装备。治疗量只记有效治疗。
-function khAutoUnit(W,row,lead){
+function khAutoUnit(W,row,lead,dg){
   const {p,lv,role}=row, c=p.c, tree=khGuildSpecIndex(p,role,row);
   const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
   const kit=row.eq?{eq:row.eq,path:p.kit?.path}:p.kit||{eq:khGuildStarter(p,lv)};
   const eq=lv>=LV_CAP?khCrewDress(p,kit,role,tree):kit.eq,gear=khGuildEffect(p,lv,eq,role,tree);
   // 自主出团按档位估计循环增益。实战由各自技能结算，不复用这份折算。
   const {core,common}=khCrewProgress({...kit,eq},lv);
+  const growth=khRaidGrowth(dg,khGuildIl(eq),gear.counts,core,common);
   const bonus=1+khCrewBonus(gear.counts)+(core ? .059+.016*(core-1) : 0)+common*.025;
   const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp);
   const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
@@ -58,20 +59,20 @@ function khAutoUnit(W,row,lead){
   const command=(lead.command??50)/100,tactics=(lead.tactics??50)/100;
   const rank=clamp(.69*skill+.16*command+.15*tactics+.05*(lead.teamwork||0),0,1);
   const avoid=clamp(.43+.56*rank+.026*clamp(row.practice||0,0,8),.43,.985);
-  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*bonus*(.78+.31*rank)*(1+.5*crit);
+  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*bonus*(.78+.31*rank)*(1+.5*crit)*growth.power;
   const dmg=role==='tank'?274:role==='heal'?79:({
     warrior:[0,663,672],paladin:[0,0,616],priest:[0,0,714],
     rogue:[812,810,797],hunter:[795,789,810],mage:[806,824,799]
   })[c][tree];
   const healing=c==='paladin'?466:tree===1?709:723;
-  return {i:p.i,max,hp:max,armor,role,avoid,dmg:0,heal:0,reserve:0,
+  return {i:p.i,max,hp:max,armor,role,avoid,dmg:0,heal:0,reserve:0,taken:growth.taken,
     dps:dmg*T.dmgP*power*(.42+.58*lv/40),
     hps:role==='heal'?healing*T.healP*power*(.65+.35*lv/40):0,
     interrupt:SK[INTR_SK[c]]?.lv<=lv};
 }
 function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
   const D=DUNGEON[dg],M=MOB[boss],k=lvK(D.lv),raid=!!D.raid,nt=NT_CLOCK[boss];
-  const units=team.map(x=>khAutoUnit(W,x,lead)),alive=u=>u.hp>0;
+  const units=team.map(x=>khAutoUnit(W,x,lead,dg)),alive=u=>u.hp>0;
   const tanks=units.filter(u=>u.role==='tank'),heals=units.filter(u=>u.role==='heal');
   const dps=units.filter(u=>u.role==='dps'),kicks=units.filter(u=>u.interrupt);
   // 双禽、三祝分别计血，双生石像鬼共用一条血。
@@ -111,7 +112,7 @@ function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
   const handles=(u,ease=0)=>!!u&&R()<clamp(u.avoid+ease,.1,.99);
   function hurt(u,n,source){
     if(!alive(u))return;
-    u.hp-=n;
+    u.hp-=n*u.taken;
     if(u.hp<=0)lost=source;
   }
   function pulse(f,source){

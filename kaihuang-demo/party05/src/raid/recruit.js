@@ -368,7 +368,7 @@ const MEET = (() => {
       case 'refresh':q.faces.clear();pool(q,true);page(q,0,true);break;
       case 'gear':{
         const m=q.pick||q.B[q.slot],it=m&&ITEM[m.eq[gearSlots[+v]]];
-        if(it){const note=q.el.querySelector('.ms-note');note.textContent=it.n+' · 装等 '+it.il;note.style.color=QCOL[it.q]}
+        if(it){const note=q.el.querySelector('.ms-note .ms-desc');note.textContent=it.n+' · 装等 '+it.il;note.style.color=QCOL[it.q]}
         return;
       }
       case 'guild':khInviteMeet(q,()=>render(q));return;
@@ -460,6 +460,18 @@ const MEET = (() => {
       '<small>王庭全通且装等 54 激活通用橙。限时 12 层或击败 8 位英雄首领升二阶，限时 15 层并击败 8 位英雄首领升三阶。</small>'+
       '<small>随队秘境独立掉落机会　超时 40% · 限时 75% · +2 为 85% · +3 必定。连续未提升 '+a.dry+'/3，满后下次有提升时必得。</small></div></div>';
   }
+  function growthHint(q,m) {
+    if(!q.D.raid||q.size!==10)return '';
+    // face 已按所选专精刷新队友的实穿装备与成长记录。玩家只计当前专精激活的橙装。
+    const stats=m.self?charStats(CH):null;
+    const {core,common}=stats?{core:stats.flags?.khOrT||0,common:stats.flags?.khOrComT||0}:khCrewProgress(m,q.D.lv);
+    const counts=khSuitCounts(m.self?CH:{cls:m.c,lv:q.D.lv,eq:m.eq});
+    const {power,taken}=khRaidGrowth(q.id,stats?.gear?.il??m.il,counts,core,common);
+    const parts=[];
+    if(power>1)parts.push('强度 +'+khStatPct(power-1));
+    if(taken<1)parts.push('承伤 '+khStatPct(taken-1));
+    return parts.length?'<span class="ms-growth">本团'+parts.join(' · ')+'</span>':'';
+  }
   function dossier(q) {
     const i=q.slot,m=q.pick||q.B[i];
     if(!m)return '<section class="ms-none">点选一名候选人<br>可更换专精、查看装备</section>';
@@ -482,7 +494,7 @@ const MEET = (() => {
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
     return '<section class="ms-info">'+title+
       '<div class="ms-record">'+(m.self?'':button('modal','journey','成长','ms-tale'))+'<span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+khBotOrangeTag(m,q.D?.lv||LV_CAP)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
-      '<div class="ms-spec">'+specs+'</div><div class="ms-note">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</div>'+
+      '<div class="ms-spec">'+specs+'</div><div class="ms-note"><span class="ms-desc">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</span>'+growthHint(q,m)+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
   // 两个难度共用甲乙队，切换难度不换候选人，也不改角色存档。
@@ -652,6 +664,8 @@ const MEET = (() => {
 .ms-spec b{color:#f4dfb2}
 .ms-spec span,.ms-own{font-size:11px}
 .ms-note,.ms-own{color:#c5b89e;text-align:center;font-size:11.5px}
+.ms-note:has(.ms-growth){line-height:12px}
+.ms-growth{display:block;color:#a7dfba;font-size:11px}
 .ms-gear{justify-content:space-evenly;gap:2px}
 .ms-gear>*{flex:1}
 .ms-gear span{display:block;margin:auto;width:24px;height:24px;border:1px solid;border-radius:3px;padding:1px;background:#0d0b09}
