@@ -27,6 +27,11 @@ function run(){
     p.hp=p.hpMax*.7;p.gcd=0;act(false);
     check.equal(used('pl_light'),1);check(khPathWallNow(g,p)>0);
     check(!khReady(g,'pl_light'));
+    // 怪打破光墙引出的反击记在天赋名下，伤害统计里没有「其他」
+    g.led=ledNew();p.dmg=0;const hp=b.hp;
+    dealDmg(g,b,p,khPathWallNow(g,p)*2,{raw:1});
+    check(!khPathWallNow(g,p)&&p.dmg>0);check.equal(g.led.m[p.id].d.tal,p.dmg);
+    check(!g.led.m[p.id].d.other);check.equal(hp-b.hp,p.dmg);
   }
   {
     const {g,p,mate,act,used}=make('paladin',1);

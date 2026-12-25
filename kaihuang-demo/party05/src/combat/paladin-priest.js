@@ -28,8 +28,12 @@ function khPathWallNow(g,u){
 function khHolyRevenge(g,u){
   const p=khPath(g,u);
   if(!p || p.cls!=='paladin' || p.ti!==0 || p.rank<3 || u.hp<=0)return;
-  for(const t of g.units)if(t.team!==u.team && t.alive && t.combat && !t.reset && dist(u,t)-t.r<=150)
-    dealDmg(g,u,t,220,{khExtra:1,nocrit:1,thr:4});
+  // 正在结算怪打他的那一下，来源还是怪。这面墙挡下的记在天赋名下，反击跟着记天赋
+  const strike=()=>{
+    for(const t of g.units)if(t.team!==u.team && t.alive && t.combat && !t.reset && dist(u,t)-t.r<=150)
+      dealDmg(g,u,t,220,{khExtra:1,nocrit:1,thr:4});
+  };
+  if(g.led)ledRun(g,u,'tal',strike,null,[],0);else strike();
   ev(g,{k:'t2',e:'sealburst',u:u.id,x:u.x,y:u.y});
 }
 function khHolyWall(g,u,p){

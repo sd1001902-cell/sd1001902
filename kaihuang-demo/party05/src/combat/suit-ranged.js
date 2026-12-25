@@ -132,7 +132,11 @@ const KH_V2_RANGED=(()=>{
         const cap=t2charge(u),full=u.stk?.id==='charge'&&u.stk.n>=cap;
         u.stk={id:'charge',n:cap,t:u.flags.t_stormheart?8:4};
         if(u.flags.t_discharge)u.t2s.dis=1;
-        if(!full)khArcOverload(g,u,t,khPath(g,u));
+        // 这时技能已经放完，来源清掉了。引出的雷暴照旧记在连环电名下
+        if(!full){
+          const p=khPath(g,u);
+          if(g.led)ledRun(g,u,'m_chain',khArcOverload,null,[g,u,t,p],0);else khArcOverload(g,u,t,p);
+        }
       }
     }
   }

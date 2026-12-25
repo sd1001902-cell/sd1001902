@@ -181,6 +181,19 @@ function run(){
     p.cast.t=p.cast.dur;finishCast(g,p);
     eq(g.proj.length,blocked?0:1);counts.raid++
   });
+  // 读条途中把资源花在别的技能上，读满时不够：不出手、不进冷却，要报一声不够。电脑代按的、基础自动的不吭声。
+  for(const [cls,tree,id] of [['hunter',0,'h_aim'],['paladin',1,'pl_light'],['mage',0,'m_bolt']])
+    for(const who of ['手按','全自动','基础自动'])test(id+' 读满不够 '+who,()=>{
+      const {g,u,finish,events}=scene(cls,tree,id),hand=who==='手按';
+      g.auto=who==='全自动';eq(castSk(g,u,id,hand),'ok');
+      if(who==='基础自动')u.cast.khBasic=true;
+      ok(u.cast&&u.cast.cost>0);u.res=0;u.resRegen=0;
+      if(who==='基础自动')finishCast(g,u);else finish();
+      eq(events('sk').length,0);eq(g.proj.length,0);ok(!(u.cds[id]>0));
+      const fail=g.ev.filter(e=>e.k==='fail');
+      eq(fail.length,hand?1:0,'提示次数');if(hand){eq(fail[0].why,'res');eq(fail[0].id,id)}
+      counts.short=(counts.short||0)+1
+    });
   counts.skills=seen.size;
   for(const id in SK)ok(seen.has(id),'未覆盖 '+id);
   return {counts,errors}

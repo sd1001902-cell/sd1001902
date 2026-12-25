@@ -41,15 +41,16 @@ function run(){
     const pc=x=>Math.round(x*100),A=KH_ROG.shade,V=KH_ROG.venom,N=KH_ROG.night,K=KH_ROG.knife;
     const same=(a,b,m)=>eq(JSON.stringify(a),JSON.stringify(b),m);
     same(num(text('khor_rogue_0',1)),[A.fill,A.wait,pc(A.exec[0])],'三影无踪一阶');
-    same(num(text('khor_rogue_0',2)),[A.res]);same(num(text('khor_rogue_0',3)),[pc(A.exec[2])]);
+    same(num(text('khor_rogue_0',2)),[A.res,pc(A.exec[1])]);same(num(text('khor_rogue_0',3)),[pc(A.exec[2])]);
     same(num(text('khor_rogue_1',1)),[pc(V.low),pc(V.add[0])],'金蚕蛊一阶');
     same(num(text('khor_rogue_1',2)),[V.per,V.cut]);same(num(text('khor_rogue_1',3)),[pc(V.add[2])]);
     same(num(text('khor_rogue_2',1)),[pc(N.exec[0]),1,N.sec],'夜行影衣一阶');
-    same(num(text('khor_rogue_2',2)),[]);same(num(text('khor_rogue_2',3)),[pc(N.exec[2])]);
+    same(num(text('khor_rogue_2',2)),[pc(N.exec[1])]);same(num(text('khor_rogue_2',3)),[pc(N.exec[2])]);
     same(num(text('khor_common_rogue',1)),[K.room[0],5,K.dur[0],K.range[0],pc(K.exec[0])],'青丘藏锋一阶');
     same(num(text('khor_common_rogue',2)),[K.room[1],K.dur[1]]);same(num(text('khor_common_rogue',3)),[pc(K.exec[2]),K.range[2]]);
-    // 二阶只多一条，不改一阶的数；三阶样样不比一阶差
-    for(const a of [A.exec,V.add,N.exec,K.exec]){eq(a[0],a[1]);ok(a[2]>a[1])}
+    // 奇袭、影遁的处决加成一阶比一阶高，升二阶立刻看得见；另外两件二阶只多一条，不改一阶的数。三阶样样不比一阶差
+    same(A.exec,[.5,.6,.7]);same(N.exec,[.35,.42,.5]);
+    for(const a of [V.add,K.exec]){eq(a[0],a[1]);ok(a[2]>a[1])}
     for(const a of [K.room,K.dur,K.range])ok(a[1]>=a[0]&&a[2]>=a[1]);
     for(const key of ['rogue0','rogue1','rogue2','rogueC'])ok(KH_ORX[key]?.hud,key+' 没有登记');
   }

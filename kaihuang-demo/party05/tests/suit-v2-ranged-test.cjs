@@ -192,6 +192,15 @@ function run(){
     check.equal(u.stk.n,cap);check.equal(u.t2s.dis,1);act('m_chain');
     check.equal(s.drum,0);check.ok(got(6)>0);
   }
+  {
+    // 返满充能引出的雷暴在技能放完以后才打，照样记在连环电名下，伤害统计里没有「其他」
+    const {s,u,g,t,act}=stage('mage2',3);
+    repeat(2,()=>{charge(u);act('m_chain')});check.equal(s.fill,1);
+    const p=khPath(g,u);p.s.stormUntil=g.t+5;g.led=ledNew();u.dmg=0;
+    doSkill(g,u,'m_bolt',t,false);      // 炎弹还在飞，先只看雷暴
+    check.equal(p.s.stormUntil,0,'返满应引出雷暴');check.ok(u.dmg>0);
+    check.equal(g.led.m[u.id].d.m_chain,u.dmg);check.ok(!g.led.m[u.id].d.other);
+  }
   for(const bot of [false,true]){
     const {u,s,g,t,act,mul}=stage('hunter0',[1,1,2,2,3,3],6,false,bot);
     const at=(tier,v)=>1+v*khSuitK('hunter0',tier);

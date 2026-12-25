@@ -275,7 +275,11 @@ function finishCast(G, u) {
     (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))
   )))) return cancelCast(G, u);
   u.cast = null;
-  if (u.res < c.cost) { u.act = ''; return }
+  if (u.res < c.cost) {      // 读条途中又花掉了，读满才发现不够：自己按的那一下要说一声，不然像按键失灵
+    u.act = '';
+    if (u === G.player && !c.khBasic && !c.khAuto) ev(G, { k: 'fail', why: 'res', id: c.id });
+    return;
+  }
   // 正在读条时刚飞到的炎弹可能点燃下一发，保留刚获得的清冷却。
   u.res -= c.cost; if(c.cost>0&&khOrHas(u))khOrCall(G,u,'spend',c.id,c.cost); u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
 }
