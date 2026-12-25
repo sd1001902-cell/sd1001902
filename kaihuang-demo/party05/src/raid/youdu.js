@@ -65,20 +65,20 @@ function ydCastDone(G, e, c) {
   switch (c.id) {
     case 'twin': { Y.twin = null; const t = G.byId[c.tid]; if (!t || !t.alive) return; e.act = 'atk'; e.actT = 0; e.actId = 'twin';
       const ins = liveP(G).filter(p => len2(p.x - t.x, p.y - t.y) <= a.r + p.r), amt = a.dmg * e.pow * e.dmgK / Math.max(1, ins.length), tk = ins.filter(p => isTank(G, p)).length;
-      if(tk<2) khAftershock(G,e,'双首齐啄漏接',.43); ev(G, { k: 'ydTwinHit', u: e.id, t: t.id, n: ins.length, tk, x: t.x, y: t.y, r: a.r }); for (const p of ins) dealDmg(G, e, p, amt, { raw: 1, phys: 1 }); return }
+      if(tk<2) khAftershock(G,e,'双首齐啄漏接',.43); ev(G, { k: 'ydTwinHit', u: e.id, t: t.id, n: ins.length, tk, x: t.x, y: t.y, r: a.r }); for (const p of ins) dealDmg(G, e, p, amt, { raw: 1, phys: 1, khN: a.n }); return }
     case 'shelter': { const S = Y.shel; Y.shel = null; if (!S) return; e.act = 'spin'; e.actT = 0; e.actId = 'shelter'; const safe = {};
       for (const f of S.fs) { const ins = liveP(G).filter(p => len2(p.x - f.x, p.y - f.y) <= S.r + p.r).sort((p, q) => len2(p.x - f.x, p.y - f.y) - len2(q.x - f.x, q.y - f.y)); for (let i = 0; i < Math.min(S.cap, ins.length); i++) safe[ins[i].id] = 1 }
-      const hit = liveP(G).filter(p => !safe[p.id]); if(hit.length) khAftershock(G,e,'焚风穿透羽阵',hit.length>=2?.69:.46); ev(G, { k: 'ydShelterBoom', u: e.id, me: safe[G.player.id] ? 1 : 0, n: hit.length }); for (const p of hit) { ev(G, { k: 'ydBurn', t: p.id }); raidHit(G, e, p, S.pct) } return }
+      const hit = liveP(G).filter(p => !safe[p.id]); if(hit.length) khAftershock(G,e,'焚风穿透羽阵',hit.length>=2?.69:.46); ev(G, { k: 'ydShelterBoom', u: e.id, me: safe[G.player.id] ? 1 : 0, n: hit.length }); for (const p of hit) { ev(G, { k: 'ydBurn', t: p.id }); raidHit(G, e, p, S.pct, a.n) } return }
     case 'flap': { Y.flap = null; e.act = 'spin'; e.actT = 0; e.actId = 'flap'; ev(G, { k: 'ydFlapGo', u: e.id }); for (const p of liveP(G)) ydPush(G, e, p, a.push, a.wall * e.dmgK, a.stun); return }
     case 'gaze': { Y.gaze = null; e.act = 'spin'; e.actT = 0; e.actId = 'gaze'; let n = 0;
-      for (const p of liveP(G)) if (Math.abs(angDiff(p.face, datan2(e.y - p.y, e.x - p.x))) < a.half) { n++; ev(G, { k: 'ydGazeHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK) }
+      for (const p of liveP(G)) if (Math.abs(angDiff(p.face, datan2(e.y - p.y, e.x - p.x))) < a.half) { n++; ev(G, { k: 'ydGazeHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK, a.n) }
       if(n>=3) khAftershock(G,e,'四目定住多人',.54); ev(G, { k: 'ydGazeEnd', u: e.id, n }); return }
     case 'scream': { Y.scream = null; e.act = 'raise'; e.actT = 0; e.actId = 'scream'; let n = 0;
-      for (const p of liveP(G)) if (p.cast) { n++; ev(G, { k: 'ydScreamHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK) }
+      for (const p of liveP(G)) if (p.cast) { n++; ev(G, { k: 'ydScreamHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK, a.n) }
       ev(G, { k: 'ydScreamEnd', u: e.id, n }); return }
     case 'phase': { Y.ph = null; e.ph3 = (e.ph3 || 1) + 1; e.act = 'spin'; e.actT = 0; e.actId = 'phase';
       for (const ab of e.abil) if (ab.a.ph && ab.a.ph.indexOf(e.ph3) >= 0) ab.t = ab.a.first;
-      for (const p of liveP(G)) { raidHit(G, e, p, a.pct * e.dmgK); ydPush(G, e, p, a.push, 0, 0) }
+      for (const p of liveP(G)) { raidHit(G, e, p, a.pct * e.dmgK, c.n); ydPush(G, e, p, a.push, 0, 0) }
       ev(G, { k: 'ydPhaseOn', u: e.id, ph: e.ph3, n: a.n[e.ph3 - 2] }); return }
   }
 }
@@ -116,16 +116,16 @@ function ydTick(G, dt) {
     else if ((S.t -= dt) <= 0) { Y.sludge = null; const an = datan2(S.y - src.y, S.x - src.x), L = boxReach(fightBox(G), src.x, src.y, an, 8), c = dcos(an), s = dsin(an);
       const ins = liveP(G).filter(p => { const dx = p.x - src.x, dy = p.y - src.y, al = dx * c + dy * s; return al >= 0 && al <= L + p.r && Math.abs(-dx * s + dy * c) <= S.w / 2 + p.r });
       src.act = 'shoot'; src.actT = 0; src.actId = 'sludge'; src.face = an; ev(G, { k: 'ydSludgeBoom', u: src.id, me: ins.includes(G.player) ? 1 : 0, n: ins.length, need: S.need, x: src.x, y: src.y, a: an, len: L, w: S.w });
-      if(ins.length<S.need) khAftershock(G,src,'喷泥分摊不足',.41); for (const p of ins) raidHit(G, src, p, Math.min(S.cap, S.tot / ins.length) * src.dmgK) } }
+      if(ins.length<S.need) khAftershock(G,src,'喷泥分摊不足',.41); for (const p of ins) raidHit(G, src, p, Math.min(S.cap, S.tot / ins.length) * src.dmgK, '喷泥') } }
   // 鼍鼓：一下一下敲
-  const D = Y.drum; if (D) { const src = G.byId[D.s]; if (!src || !src.alive) Y.drum = null; else if ((D.acc -= dt) <= 0) { D.acc = 1; D.left--; src.act = 'atk'; src.actT = 0; src.actId = 'drum'; ev(G, { k: 'ydBeat', u: src.id, x: src.x, y: src.y }); for (const p of liveP(G)) raidHit(G, src, p, D.pct * src.dmgK); if (D.left <= 0) Y.drum = null } }
+  const D = Y.drum; if (D) { const src = G.byId[D.s]; if (!src || !src.alive) Y.drum = null; else if ((D.acc -= dt) <= 0) { D.acc = 1; D.left--; src.act = 'atk'; src.actT = 0; src.actId = 'drum'; ev(G, { k: 'ydBeat', u: src.id, x: src.x, y: src.y }); for (const p of liveP(G)) raidHit(G, src, p, D.pct * src.dmgK, '鼍鼓'); if (D.left <= 0) Y.drum = null } }
   // 焚风：开始时给电脑分好去哪根羽毛；倒数
   if (Y.shel) { Y.shel.t = Math.max(0, Y.shel.end - G.t); if (!Y.shel.as) shelAssign(G, Y.shel) }
   // 被扇飞的人
   for (const u of G.party) if (u.kb) { const k = u.kb;
     if (!u.alive) { u.kb = null; continue }
     const x1 = u.x + k.vx * dt, y1 = u.y + k.vy * dt; u.x = x1; u.y = y1; clampB(G, u); k.t -= dt;
-    if (len2(u.x - x1, u.y - y1) > 3) { u.kb = null; if (k.wall > 0) { const src = G.byId[k.s]; u.stun = Math.max(u.stun, k.stun); ev(G, { k: 'ydWall', t: u.id, x: u.x, y: u.y }); raidHit(G, src || null, u, k.wall) } }
+    if (len2(u.x - x1, u.y - y1) > 3) { u.kb = null; if (k.wall > 0) { const src = G.byId[k.s]; u.stun = Math.max(u.stun, k.stun); ev(G, { k: 'ydWall', t: u.id, x: u.x, y: u.y }); raidHit(G, src || null, u, k.wall, '撞墙') } }
     else if (k.t <= 0) u.kb = null }
   // 大旱：一层层焦渴；泉眼
   const Dr = Y.dr; if (Dr) { const src = G.byId[Dr.s], a = Dr.a;
@@ -133,7 +133,7 @@ function ydTick(G, dt) {
     else {
       if ((Dr.acc += dt) >= a.gap) { Dr.acc -= a.gap; let mx = 0; for (const u of liveP(G)) { u.thirst = (u.thirst || 0) + 1; mx = Math.max(mx, u.thirst) } ev(G, { k: 'ydThirst', n: mx });
         if (mx > 0 && mx % 10 === 0) khAftershock(G,src,'焦渴达到' + mx + '层',mx>=30 ? 1.05 : mx>=20 ? .84 : .64); }
-      if ((Dr.sec += dt) >= 1) { Dr.sec -= 1; for (const u of liveP(G)) if (u.thirst > 0) raidHit(G, src, u, a.pct * u.thirst * src.dmgK) }
+      if ((Dr.sec += dt) >= 1) { Dr.sec -= 1; for (const u of liveP(G)) if (u.thirst > 0) raidHit(G, src, u, a.pct * u.thirst * src.dmgK, '焦渴') }
       if ((Dr.wave -= dt) <= 0) { Dr.wave = a.wave; for (const g of springSpots(G, src, a.cnt, a.r)) Y.springs.push({ x: g.x, y: g.y, r: a.r, sips: a.sips, max: a.sips, t: a.life, dur: a.life, res: {} }); ev(G, { k: 'ydSprings', n: Y.springs.length }) }
     } }
   for (let i = Y.springs.length - 1; i >= 0; i--) { const s = Y.springs[i];

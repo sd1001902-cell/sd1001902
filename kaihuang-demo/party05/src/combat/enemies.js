@@ -44,12 +44,12 @@ function mobCastDone(G, e, c) {
       G.st.shock++; if (c.khMine) G.st.miss++;
       ev(G, { k:'shock', u:e.id });
       for(const p of G.party) if(p.alive && !(p.swal>0)){
-        raidHit(G,e,p,a.pct);
+        raidHit(G,e,p,a.pct,a.n);
         if(G.state!=='play')return;
       }
       khAftershock(G,e,a.n+'未打断',a.wave,3,[50,1.03,1.31]);
     }
-    else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1 }); e.stacks++; e.dmgK *= 1.08 }
+    else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1, khN: a.n }); e.stacks++; e.dmgK *= 1.08 }
     else if (a.eff === 'heal') { let low = null, lv = 1; for (const m of G.units) if (m.team === 1 && m.alive && m.hp / m.hpMax < lv) { lv = m.hp / m.hpMax; low = m } if (low) { const v = Math.min(low.hpMax - low.hp, Math.round(low.hpMax * a.pct)); low.hp += v; ev(G, { k: 'mheal', t: low.id, v }) } }
   } else if (c.id === 'summon') spawnAdds(G, e, a);
   else if (c.id === 'los' || c.id === 'chain') mech2CastDone(G, e, c);

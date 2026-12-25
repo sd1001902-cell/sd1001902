@@ -271,7 +271,7 @@ function dealDmg(G, src, tg, amt, o) {
   khHitPath(G,src,tg,d+abs,crit,o);
   if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
-  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0 });
+  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
   if (o.av && tg === G.player) G.st.hitZone++;
   if (khOrHas(src) || khOrHas(tg)) khOrHit(G, src, tg, d + abs, crit, o);      /* 橙装（combat/orange.js），玩家和电脑队友 */
   if (src?.flags?.khSu2||src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);      /* 团本套装（combat/suits.js） */

@@ -71,7 +71,7 @@ function khDutyTick(G) {
       const pct=Math.min(.8,.08+.06*(beat-1));
       ev(G,{k:'ydRage',u:b.id,pct:Math.round(pct*100)});
       for (const p of G.party) if (p.alive && !(p.swal>0)) {
-        raidHit(G,b,p,pct);
+        raidHit(G,b,p,pct,'狂暴');
         if (G.state!=='play') return;
       }
     }
@@ -282,7 +282,7 @@ function khAftershockTick(g,d) {
   w.beats--; w.at+=.85;
   ev(g,{k:'khShockHit',u:boss.id,reason:w.reason,left:w.beats});
   for(const p of g.party) if(p.alive && !(p.swal>0)){
-    raidHit(g,boss,p,w.pct);
+    raidHit(g,boss,p,w.pct,w.reason);
     if(g.state!=='play')break;
   }
   if(!w.beats)d.wave=null;

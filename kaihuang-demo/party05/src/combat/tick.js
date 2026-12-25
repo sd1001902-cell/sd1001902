@@ -56,7 +56,7 @@ function unitUpdate(G, u, dt) {
     if(bf.id==='w_tear'||bf.id==='w_deep'){khWarBleed(G,u,bf,dt);if(!u.alive)return}
     else if (bf.id==='khIgnite') { khIgniteTick(G,u,bf,dt); if(!u.alive)return }
     else if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true,false,'hot') } }
-    else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
+    else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1, khN: bf.a?.n }); if (!u.alive) return } }
     else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain' || bf.id === 'khEmber') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1, khPoison:bf.id==='poison',khPeriodic:bf.id }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
     if (bf.t <= 0) u.buffs.splice(i, 1);
   }
@@ -202,7 +202,7 @@ function tickG(G) {
       }
       // 坠星：吃一个留「灼伤」30 秒，带着灼伤再吃一个伤害翻倍——失误一次能救回来，连着失误就倒
       const bn = z.star ? hasBuff(u, 'burn') : null, k = (bn ? 1 + bn.n : 1) * dgAvK(G, u, z);      /* 前四个五人本：站在范围里的人挨得更重（24_cost.js） */
-      dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1 }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
+      dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1, khN: z.n }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
     }
     if (G.state !== 'play') break;
   }

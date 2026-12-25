@@ -87,6 +87,31 @@ function run(){
   finish(start('youdu',false),15,true);
   check.equal(JSON.stringify(CH.khHeroBook),heroic);
   check.equal(CH.khBook[raidBosses('youdu')[0]].fast,15);
+  // 一下倒三个人的那一招写清招名、排最前，倒下的人不再逐个占行。狂暴和只剩几个人时的收尾不算主因，复盘从这一下说起
+  {
+    const b=start('youdu',true),bots=G.party.filter(u=>u!==G.player),at=G.t,n=i=>bots[i].name;
+    G.khDuty={mob:b.mob,review:{bolt:at+10,spread:at+39}};
+    const tick=(sec,move,...who)=>{
+      G.tick++;G.t=at+sec;G.ev=[];
+      for(const u of who){G.ev.push({k:'dmg',s:b.id,t:u.id,v:4684,abs:0,av:0,n:move});u.alive=false;u.hp=0;G.ev.push({k:'die',u:u.id})}
+      khRecordsTick(G,CH);
+    };
+    tick(20,'普攻',bots[0]);tick(41,'震狱',bots[1],bots[2]);tick(41.6,'震狱',bots[3]);
+    G.khDuty.review.spread=at+80; // 后来又犯了一次，盖掉了 39 秒那次
+    tick(60,'疫角',bots[4]);tick(70,'疫云',bots[5]);tick(90,'疫云',bots[6],bots[7],bots[8]);
+    tick(120,'狂暴',G.player);G.state='wipe';G.ev=[{k:'wipe'}];G.tick++;khRecordsTick(G,CH);
+    const rows=G.khWipe.rows.map(r=>r.join(' '));
+    check.equal(rows[0],'41 震狱一下倒了 3 人：'+n(1)+'、'+n(2)+'、'+n(3));
+    check.ok(rows.some(r=>r.startsWith('20 '+n(0))&&r.includes('最先倒下')&&r.includes('普攻造成 4,684 伤害')));
+    check.ok(rows.some(r=>r.startsWith('120 你（')&&r.includes('死于「狂暴」')));
+    check.ok(!rows.some(r=>r.includes(n(2)+'（')),'合成一行以后不再单列');
+    check.ok(khWipeHTML(G).includes('class="kr-top"><time>0:41</time>'));
+    check.equal(JSON.stringify(G.khWorst),JSON.stringify({id:b.mob,n:'震狱',count:3,keys:['spread']}));
+    G.khDuty.review={bolt:G.t-2,spread:at+80};
+    check.equal(khReviewFinish(G,bots,b.mob,false),'下把'+KH_REVIEW.spread[1]+'。');
+    check.equal(CH.khReview.keys.join(),'spread,bolt');
+    check.equal(start('youdu',true)&&G.khWorst,null,'重开以后重新算');
+  }
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];

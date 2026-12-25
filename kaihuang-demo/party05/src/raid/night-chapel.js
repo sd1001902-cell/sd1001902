@@ -102,7 +102,7 @@ const NT_CHAPEL=(()=>{
       }else if(g.t>=n.blow&&!b.bc){
         const tank=g.byId[b.target];
         if(tank?.alive){
-          raidHit(g,b,tank,n.stage===2?.22:.17);
+          raidHit(g,b,tank,n.stage===2?.22:.17,'重斩');
           if(tank.alive&&tank.hp<tank.hpMax*.5){
             ntNote(g,false,'斩落伤者 · 抬稳当前坦克');
             addZone(g,{s:b.id,kind:'circle',x:tank.x,y:tank.y,r:79,t:1.9,n:'追斩',dmg:1220*b.pow});
@@ -148,7 +148,7 @@ const NT_CHAPEL=(()=>{
     const travel={...path,x:b.x,y:b.y,len:Math.max(0,path.len*k-dist(path,b))};
     b.x=lerp(path.x,j.end.x,k);b.y=lerp(path.y,j.end.y,k);b.ntPose='dive';
     for(const u of liveP(g))if(!j.hit[u.id]&&inZone(travel,u.x,u.y,4)){
-      j.hit[u.id]=1;raidHit(g,b,u,isTank(g,u)?.13:.29);
+      j.hit[u.id]=1;raidHit(g,b,u,isTank(g,u)?.13:.29,'冲锋');
       if(g.state!=='play')return;
     }
     if(k<1)return;
@@ -164,10 +164,10 @@ const NT_CHAPEL=(()=>{
       n.goal=n.returnAt?'转火头颅 · 提防折返':'转火头颅 · 伤害 ×2.4';n.until=n.wake;
       if(g.heroic)ntBacklash(g,b,j.tries===1?.045:.024);
     }else if(j.tries===1){
-      ntPulse(g,b,.095);
+      ntPulse(g,b,.095,'冲锋');
       if(g.state==='play')aim(g,b,n,j);
     }else{
-      ntDrop(g);ntHazard(g,b,b,75,'幽火',11);ntPulse(g,b,g.heroic&&n.stage===2?.34:.16);
+      ntDrop(g);ntHazard(g,b,b,75,'幽火',11);ntPulse(g,b,g.heroic&&n.stage===2?.34:.16,'冲锋');
       ntResult(g,false,'冲锋未挡 · 避开幽火','horse');
     }
   }
@@ -274,7 +274,7 @@ const NT_CHAPEL=(()=>{
         cancelCast(g,u);
       }
       const echo=j.duet&&j.left<=2&&!safe?.13:0;
-      raidHit(g,b,u,(.107+.038*j.singers+.029*j.verses)*(safe?.32:1)+(low?.05:0)+echo);
+      raidHit(g,b,u,(.107+.038*j.singers+.029*j.verses)*(safe?.32:1)+(low?.05:0)+echo,'合唱');
       if(g.state!=='play')return;
     }
     if(--j.left){

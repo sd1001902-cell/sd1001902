@@ -82,8 +82,8 @@ function ntCrownTick(g,b,n){
     ntResult(g,false,echo.name+(tank?'化作王盾':heal?'治愈了伪王':'重创持星者'),'king');
     if(tank)n.armor=Math.round(b.hpMax*.05*echo.power);
     else if(heal)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038*echo.power));
-    else if(p.alive)raidHit(g,b,p,.21*echo.power);
-    ntPulse(g,b,g.heroic&&n.streak>1?.46:.26);
+    else if(p.alive)raidHit(g,b,p,.21*echo.power,'献星');
+    ntPulse(g,b,g.heroic&&n.streak>1?.46:.26,'献星');
     if(g.state==='play'){
       ntHazard(g,b,scar,75,'陨星',12);
       if(g.heroic)ntSay(g,'献星得逞 · 再漏全团重伤',t+4);
@@ -121,7 +121,7 @@ function ntBreathTick(g,b,n,j){
   if(g.t<j.until-1e-6)return;
   let hit=0;
   for(const u of liveP(g))if(!j.walls.some(m=>dist(u,m)<=m.r)){
-    hit++;raidHit(g,b,u,.64);if(g.state!=='play')return;
+    hit++;raidHit(g,b,u,.64,'龙息');if(g.state!=='play')return;
   }
   ntDrop(g);b.ntPose='ground';
   ntResult(g,!hit,hit?'龙息击中 '+hit+' 人':'全员避息 · 反攻','breath');
@@ -184,7 +184,7 @@ function ntWingTick(g,b,n,j){
     for(const id of Object.values(j.parts))ntDismiss(g,id);
     ntDrop(g);ntResult(g,false,'失去平衡 · 断桥坍塌','wing');
     ntHazard(g,b,left?{x:b.x-182,y:b.y-75}:{x:b.x+182,y:b.y+75},85,'断桥',10);
-    n.fractures=(n.fractures||0)+1;n.next=g.t+4;ntPulse(g,b,.36);
+    n.fractures=(n.fractures||0)+1;n.next=g.t+4;ntPulse(g,b,.36,'断桥坍塌');
     return;
   }
   if(g.t>=j.sweep){
@@ -284,7 +284,7 @@ function ntBellTick(g,b,n,dt){
     }
   }
   if(t>=j.until-1e-6){
-    ntDrop(g);ntResult(g,false,'漏接晨光 · 准备补位','bell');ntPulse(g,b,.19);
+    ntDrop(g);ntResult(g,false,'漏接晨光 · 准备补位','bell');ntPulse(g,b,.19,'漏接晨光');
   }
 }
 function ntDragon(g,b,n,dt){
@@ -355,7 +355,7 @@ function ntDragon(g,b,n,dt){
     const ts=g.tanks.filter(u=>u.alive);
     const u=ts.find(a=>a.id!==n.lastBite)||ts[0];
     if(u){
-      raidHit(g,b,u,n.lastBite===u.id?.46:.22);
+      raidHit(g,b,u,n.lastBite===u.id?.46:.22,'噬咬');
       if(u.alive){addBuff(b,'taunt',3,{by:u.id});b.target=u.id}
       n.lastBite=u.id;
     }
@@ -414,7 +414,7 @@ const NT_THRONE={
           dmg:b.pow*1670,s:b.id,n:'坠星',khWave:'king'});
       }
       // 狂暴时强化原有全团脉冲，避免两个伤害时钟重叠。
-      ntPulse(g,b,king?.25:n.fury?.24:n.stage>=3?.205:.15);
+      ntPulse(g,b,king?.25:n.fury?.24:n.stage>=3?.205:.15,'全团震荡');
       n.beat=g.t+(n.fury?7*NT_FURY_INTERVAL:n.stage>=3?7:12);
       if(g.state!=='play')return;
     }

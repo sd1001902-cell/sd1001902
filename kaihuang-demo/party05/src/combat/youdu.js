@@ -47,7 +47,7 @@ function habsEat(G, src, tg, amt, raw) {
   if (tg.habs <= 0) { tg.habs = 0; ev(G, { k: 'habsOff', t: tg.id }) }
   return a >= h ? 0 : raw ? h - a : (h - a) / src.pow;
 }
-const raidHit = (G, src, p, pct) => dealDmg(G, src, p, p.hpMax * pct, { raw: 1 });
+const raidHit = (G, src, p, pct, n) => dealDmg(G, src, p, p.hpMax * pct, { raw: 1, khN: n });      // n 是招名，战报写死因用
 const liveP = G => G.party.filter(p => p.alive && !(p.swal > 0));
 function mech3Abil(G, e, ab, tg) {
   if (!G.raid || !G.r3) return false;
@@ -82,7 +82,7 @@ function mech3Abil(G, e, ab, tg) {
       for (let i = 0; i < a.cnt; i++) {
         const t = pool[Math.floor(G.rnd() * pool.length)]; let an = G.rnd() * TAU, L = 0;
         for (let k = 0; k < 9; k++, an += .7) { L = boxReach(F, t.x, t.y, an, a.r); if (L >= 450) break }      // 从场地边上起刮：离被瞄的人至少 450，留出躲的时间
-        const sx = t.x + dcos(an) * L, sy = t.y + dsin(an) * L, dx = t.x - sx, dy = t.y - sy, l = len2(dx, dy) || 1; R.gales.push({ x: sx, y: sy, px: sx, py: sy, dx: dx / l, dy: dy / l, r: a.r, spd: a.spd, warm: a.warm + i * .35, life: 9, pct: a.pct * e.dmgK, push: a.push, hit: {}, s: e.id });
+        const sx = t.x + dcos(an) * L, sy = t.y + dsin(an) * L, dx = t.x - sx, dy = t.y - sy, l = len2(dx, dy) || 1; R.gales.push({ x: sx, y: sy, px: sx, py: sy, dx: dx / l, dy: dy / l, r: a.r, spd: a.spd, warm: a.warm + i * .35, life: 9, pct: a.pct * e.dmgK, push: a.push, hit: {}, s: e.id, n: a.n });
       }
       return go('raise');
     }
@@ -109,7 +109,7 @@ function mech3Abil(G, e, ab, tg) {
 }
 function mech3CastDone(G, e, c) {
   const a = c.ab, R = G.r3; if (!R) return;
-  if (c.id === 'gnaw') { const t = G.byId[c.tid]; if (t && t.alive && dist(e, t) - t.r <= e.r + 70) { const b = hasBuff(t, 'gnaw'), n = b ? b.n : 0; e.act = 'atk'; e.actT = 0; dealDmg(G, e, t, a.dmg * (1 + a.stk * n), { phys: 1, melee: 1 }); if (t.alive) addBuff(t, 'gnaw', a.dur, { n: n + 1 }); ev(G, { k: 'gnawHit', u: e.id, t: t.id, n: n + 1 }) } }
+  if (c.id === 'gnaw') { const t = G.byId[c.tid]; if (t && t.alive && dist(e, t) - t.r <= e.r + 70) { const b = hasBuff(t, 'gnaw'), n = b ? b.n : 0; e.act = 'atk'; e.actT = 0; dealDmg(G, e, t, a.dmg * (1 + a.stk * n), { phys: 1, melee: 1, khN: a.n }); if (t.alive) addBuff(t, 'gnaw', a.dur, { n: n + 1 }); ev(G, { k: 'gnawHit', u: e.id, t: t.id, n: n + 1 }) } }
   else if (c.id === 'quake3') { R.quake = { left: a.cnt, acc: 1, pct: a.pct * e.dmgK, s: e.id }; e.act = 'spin'; e.actT = 0; if (a.with) ydForce(G, e, a.with) }
   else if (c.id === 'inhale') { R.inhale = null; ev(G, { k: 'inhaleEnd', u: e.id }); if (a.then) ydForce(G, e, a.then) }      /* 饕餮第三阶段：吸完马上接凶顽 */
   else if (c.id === 'swallow') {
@@ -195,41 +195,41 @@ function mech3Tick(G, dt) {
   // 该你嘲讽了（玩家是坦克、手动）
   { let me = 0; if (P.alive && isTank(G, P) && !(P.swal > 0) && (!G.auto || G.manual) && B && B.alive && B.combat && !B.fly && B.target !== P.id) { const tt = G.byId[B.target]; me = (R.swap && R.swap.by === P.id) || (R.swal && R.swal.by === P.id) || (tt && tt.alive && !isTank(G, tt)) ? 1 : 0 } if (G.m7 && G.m7.duel) me = 0; if (me && !R.tauntMe) ev(G, { k: 'tauntMe', why: R.swal ? 'swal' : R.swap ? 'swap' : 'loose' }); R.tauntMe = me }
   const S = R.spread; if (S) { const src = G.byId[S.s]; if (!src || !src.alive) R.spread = null; else if ((S.t -= dt) <= 0) {      // 凶顽：圈里每多一个别人，多挨一下
-    R.spread = null; const ps = liveP(G); let bad = 0; for (const u of ps) { let n = 0; for (const v of ps) if (v !== u && len2(v.x - u.x, v.y - u.y) <= S.r) n++; if (n) bad++; raidHit(G, src, u, S.self + S.pct * n) } ev(G, { k: 'spreadBoom', u: S.s, bad }) } }
-  const Q = R.quake; if (Q) { const src = G.byId[Q.s]; if (!src || !src.alive || G.state !== 'play') R.quake = null; else if ((Q.acc += dt) >= 1) { Q.acc -= 1; Q.left--; src.act = 'spin'; src.actT = 0; src.actId = 'quake3'; ev(G, { k: 'quakeHit', u: Q.s }); for (const p of liveP(G)) raidHit(G, src, p, Q.pct); if (Q.left <= 0) R.quake = null } }
+    R.spread = null; const ps = liveP(G); let bad = 0; for (const u of ps) { let n = 0; for (const v of ps) if (v !== u && len2(v.x - u.x, v.y - u.y) <= S.r) n++; if (n) bad++; raidHit(G, src, u, S.self + S.pct * n, S.n) } ev(G, { k: 'spreadBoom', u: S.s, bad }) } }
+  const Q = R.quake; if (Q) { const src = G.byId[Q.s]; if (!src || !src.alive || G.state !== 'play') R.quake = null; else if ((Q.acc += dt) >= 1) { Q.acc -= 1; Q.left--; src.act = 'spin'; src.actT = 0; src.actId = 'quake3'; ev(G, { k: 'quakeHit', u: Q.s }); for (const p of liveP(G)) raidHit(G, src, p, Q.pct, '震狱'); if (Q.left <= 0) R.quake = null } }
   if (R.splits.length) { const m0 = R.splits[0]; if ((m0.t -= dt) <= 0) {      // 噬义：两个圈一起结算
-    const src = G.byId[m0.s]; for (const m of R.splits) { const u = G.byId[m.id]; if (!u || !u.alive || !src) continue; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= m.r); ev(G, { k: 'splitBoom', u: u.id, n: ins.length, need: m.need, x: u.x, y: u.y, r: m.r }); if(ins.length<m.need) khAftershock(G,src,'噬义分摊不足',.325,3,[42,.49,.89]); for (const p of ins) raidHit(G, src, p, Math.min(m.cap, m.tot / ins.length) * src.dmgK) }
+    const src = G.byId[m0.s]; for (const m of R.splits) { const u = G.byId[m.id]; if (!u || !u.alive || !src) continue; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= m.r); ev(G, { k: 'splitBoom', u: u.id, n: ins.length, need: m.need, x: u.x, y: u.y, r: m.r }); if(ins.length<m.need) khAftershock(G,src,'噬义分摊不足',.325,3,[42,.49,.89]); for (const p of ins) raidHit(G, src, p, Math.min(m.cap, m.tot / ins.length) * src.dmgK, '噬义') }
     R.splits = []; R.splitG = {} } else for (const m of R.splits) m.t = m0.t }
   for (let i = R.gales.length - 1; i >= 0; i--) {      // 风旋：先停在墙边亮路线，然后一直刮过去
     const w = R.gales[i], src = G.byId[w.s]; w.px = w.x; w.py = w.y; if (!src || !src.alive) { R.gales.splice(i, 1); continue }
     if (w.warm > 0) { w.warm -= dt; continue } w.x += w.dx * w.spd * dt; w.y += w.dy * w.spd * dt; w.life -= dt;
     if (w.life <= 0 || !inBox(fightBox(G), w.x, w.y, -w.r)) { R.gales.splice(i, 1); continue }
-    for (const p of liveP(G)) if (!w.hit[p.id] && len2(p.x - w.x, p.y - w.y) <= w.r + p.r) { w.hit[p.id] = 1; const sg = (-(p.x - w.x) * w.dy + (p.y - w.y) * w.dx) >= 0 ? 1 : -1; p.x += -w.dy * sg * w.push + w.dx * 30; p.y += w.dx * sg * w.push + w.dy * 30; clampB(G, p); cancelCast(G, p); ev(G, { k: 'galeHit', t: p.id }); raidHit(G, src, p, w.pct) }
+    for (const p of liveP(G)) if (!w.hit[p.id] && len2(p.x - w.x, p.y - w.y) <= w.r + p.r) { w.hit[p.id] = 1; const sg = (-(p.x - w.x) * w.dy + (p.y - w.y) * w.dx) >= 0 ? 1 : -1; p.x += -w.dy * sg * w.push + w.dx * 30; p.y += w.dx * sg * w.push + w.dy * 30; clampB(G, p); cancelCast(G, p); ev(G, { k: 'galeHit', t: p.id }); raidHit(G, src, p, w.pct, w.n) }
   }
   const E = R.eat; if (E) { const u = G.byId[E.id], src = G.byId[E.s];      // 噬心：吃治疗的盾；全团每隔一会儿掉血；时间到没吃满的变成伤害
     if (!src || !src.alive || !u || !u.alive) { if (u) u.habs = 0; R.eat = null }
-    else { E.t -= dt; E.acc += dt; if (E.acc >= E.gap) { E.acc -= E.gap; ev(G, { k: 'songHit', u: E.s }); for (const p of liveP(G)) raidHit(G, src, p, E.raid) }
-      if (E.t <= 0 || u.habs <= 0) { const left = u.habs; u.habs = 0; R.eat = null; ev(G, { k: 'eatEnd', t: u.id, left: Math.round(left / u.hpMax * 100) }); if (left > 0) dealDmg(G, src, u, left, { raw: 1 }) } } }
+    else { E.t -= dt; E.acc += dt; if (E.acc >= E.gap) { E.acc -= E.gap; ev(G, { k: 'songHit', u: E.s }); for (const p of liveP(G)) raidHit(G, src, p, E.raid, E.n) }
+      if (E.t <= 0 || u.habs <= 0) { const left = u.habs; u.habs = 0; R.eat = null; ev(G, { k: 'eatEnd', t: u.id, left: Math.round(left / u.hpMax * 100) }); if (left > 0) dealDmg(G, src, u, left, { raw: 1, khN: E.n }) } } }
   const Ga = R.gather; if (Ga) { const u = G.byId[Ga.id], src = G.byId[Ga.s]; if (!u || !u.alive || !src || !src.alive) R.gather = null; else if ((Ga.t -= dt) <= 0) {      // 坍缩：圈里的人平分
-    R.gather = null; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= Ga.r); ev(G, { k: 'gatherBoom', u: u.id, n: ins.length, x: u.x, y: u.y, r: Ga.r }); if(ins.length<7) khAftershock(G,src,'坍缩不足七人',.46,3,[49,.64,.99]); for (const p of ins) raidHit(G, src, p, Math.min(Ga.cap, Ga.tot / ins.length) * src.dmgK) } }
+    R.gather = null; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= Ga.r); ev(G, { k: 'gatherBoom', u: u.id, n: ins.length, x: u.x, y: u.y, r: Ga.r }); if(ins.length<7) khAftershock(G,src,'坍缩不足七人',.46,3,[49,.64,.99]); for (const p of ins) raidHit(G, src, p, Math.min(Ga.cap, Ga.tot / ins.length) * src.dmgK, Ga.n) } }
   const Da = R.dance; if (Da) { const src = G.byId[Da.s]; if (!src || !src.alive) R.dance = null; else if ((Da.w -= dt) <= 0) {      // 乱舞：一拍——不在安全那块的都挨
     let n = 0; for (const p of liveP(G)) if (!danceIn(Da, p.x, p.y)) { n++;
       const hits=Da.hits||(Da.hits={});
       hits[p.id]=(hits[p.id]||0)+1;
       if (hits[p.id]===3) khAftershock(G,src,'乱舞连中三拍',.71);
-      ev(G, { k: 'danceHit', t: p.id }); raidHit(G, src, p, Da.pct) } src.act = 'spin'; src.actT = 0; ev(G, { k: 'danceBeat', u: Da.s, i: Da.beat, n, x: Da.x, y: Da.y, q: Da.q });
+      ev(G, { k: 'danceHit', t: p.id }); raidHit(G, src, p, Da.pct, Da.n) } src.act = 'spin'; src.actT = 0; ev(G, { k: 'danceBeat', u: Da.s, i: Da.beat, n, x: Da.x, y: Da.y, q: Da.q });
     if (++Da.beat > Da.beats) R.dance = null; else { Da.q = (Da.q + Da.dir + 4) % 4; Da.w = Da.wd = Da.gap } } }
   const I = R.inhale; if (I) { const e = G.byId[I.s];      // 吞噬：把人往嘴里拽；嘴边一圈每秒咬一口
     if (!e || !e.alive || !e.bc || e.bc.id !== 'inhale') R.inhale = null;
     else if (e.bc.t > I.a.warn) { const ps = liveP(G); for (const p of ps) { const dx = e.x - p.x, dy = e.y - p.y, d = len2(dx, dy); if (d > e.r + p.r + 4) { const st = Math.min(d - e.r - p.r - 4, I.a.pull * dt); p.x += dx / d * st; p.y += dy / d * st; clampB(G, p) } }
-      if ((I.acc += dt) >= 1) { I.acc -= 1; for (const p of ps) if (dist(e, p) - p.r <= e.r + I.a.r) { ev(G, { k: 'inhaleHit', t: p.id }); raidHit(G, e, p, I.pct) } } } }
+      if ((I.acc += dt) >= 1) { I.acc -= 1; for (const p of ps) if (dist(e, p) - p.r <= e.r + I.a.r) { ev(G, { k: 'inhaleHit', t: p.id }); raidHit(G, e, p, I.pct, I.a.n) } } } }
   const W = R.swal; if (W) { const u = G.byId[W.id], e = G.byId[W.s];      // 吞坦：在肚子里每秒掉血；时间到（或者它死了）吐出来
     if (!u || !u.alive) R.swal = null;
     else if (!e || !e.alive || (W.t -= dt) <= 0) { R.swal = null; u.swal = 0; u.stun = .6; const an = e ? e.face : -PI / 2; if (e) { u.x = e.x + dcos(an) * (e.r + u.r + 40); u.y = e.y + dsin(an) * (e.r + u.r + 40) } clampB(G, u); u.px = u.x; u.py = u.y; if (e) { e.act = 'shoot'; e.actT = 0; e.actId = 'spit' } ev(G, { k: 'spit', t: u.id }) }
-    else { u.swal = W.t; u.x = e.x; u.y = e.y; u.stun = Math.max(u.stun, .1); if ((W.acc += dt) >= 1) { W.acc -= 1; dealDmg(G, e, u, u.hpMax * W.pct, { raw: 1, swal: 1 }) } } }
+    else { u.swal = W.t; u.x = e.x; u.y = e.y; u.stun = Math.max(u.stun, .1); if ((W.acc += dt) >= 1) { W.acc -= 1; dealDmg(G, e, u, u.hpMax * W.pct, { raw: 1, swal: 1, khN: '吞坦' }) } } }
   for (const u of G.party) if (u.alive) { const b = hasBuff(u, 'dot'); if (b && b.fei && !b.sp && b.t <= TICK * 1.5) { b.sp = 1; plagueSpread(G, u, b) } }      // 疫气：没人驱散，到点传给旁边两个人
   const Hg = R.hunger; if (Hg) { const src = G.byId[Hg.s]; if (!src || !src.alive || G.state !== 'play') R.hunger = null; else if ((Hg.acc += dt) >= Hg.a.gap) {      // 饥饿：越来越疼
-    Hg.acc -= Hg.a.gap; const p = Math.min(Hg.a.max, Hg.a.pct + Hg.a.ramp * Hg.n++) * src.dmgK; ev(G, { k: 'hungerHit', u: Hg.s, p: Math.round(p * 1000) / 10 }); for (const q of liveP(G)) raidHit(G, src, q, p) } }
+    Hg.acc -= Hg.a.gap; const p = Math.min(Hg.a.max, Hg.a.pct + Hg.a.ramp * Hg.n++) * src.dmgK; ev(G, { k: 'hungerHit', u: Hg.s, p: Math.round(p * 1000) / 10 }); for (const q of liveP(G)) raidHit(G, src, q, p, Hg.a.n) } }
   ydTick(G, dt);      /* 幽都狱第二步（23_raid2.js） */
 }
 /* 腾空：半血飞上狱墙（打不到），放小怪、扔羽刃；时间到或者小怪死光落回来砸一圈；没杀掉的小怪被它吃了，让它更凶 */

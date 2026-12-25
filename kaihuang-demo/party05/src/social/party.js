@@ -198,7 +198,8 @@ function crewRaidFinish(G, win, mob) {
     r.streak++;
     const R = mkRng(skHash([G.seed, id, r.streak, 'crew'].join('|')));
     const advisor = bots[Math.floor(R() * bots.length)];
-    const plan = lesson || CREW_FIX[r.issue] || tips[(r.streak - 1) % tips.length];
+    const top = G.khWorst?.id && raidCrewId(G.khWorst.id) === id ? G.khWorst : null;
+    const plan = (top ? top.n + '一下倒了 ' + top.count + ' 人。' : '') + (lesson || CREW_FIX[r.issue] || tips[(r.streak - 1) % tips.length]);
     r.tip = advisor.name + '「' + plan + '」';
     if (r.streak >= r.nextAsk && R() < .3) {
       let tired = bots.filter(u => u !== advisor && crewVerdict(u, G).k === 'bad');

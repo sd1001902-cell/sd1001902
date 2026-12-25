@@ -23,7 +23,7 @@ const NT_MANOR=(()=>{
         const count=m.adds.filter(a=>a.u.alive).length;
         if(m.count)feed(b,m,g.heroic?32:26,g.heroic?.024:.009);
         ntResult(g,false,m.count?'虹吸完成 · 血能上升':'回响 · '+count+' 面镜追加震波',m.count?'coffin':'witch');
-        ntPulse(g,b,g.heroic?(m.count?.21:.18+.135*count):(m.count?.17:.15+.115*count));
+        ntPulse(g,b,g.heroic?(m.count?.21:.18+.135*count):(m.count?.17:.15+.115*count),c.n);
       }else{
         if(m.count)feed(b,m,-14);
         ntResult(g,true,m.count?'虹吸逆流 · 血能下降':'回响已断 · 镜甲开裂',m.count?'coffin':'witch');
@@ -42,7 +42,7 @@ const NT_MANOR=(()=>{
     for(const id in m.bleeds){
       const h=m.bleeds[id],u=g.byId[id];
       if(!u.alive||h.end<=t){delete m.bleeds[id];continue}
-      if(t>=h.next){h.next+=2;raidHit(g,b,u,.034*h.level)}
+      if(t>=h.next){h.next+=2;raidHit(g,b,u,.034*h.level,'撕裂')}
     }
     const v=g.byId[b.target];
     if(!v?.alive)return;
@@ -50,7 +50,7 @@ const NT_MANOR=(()=>{
       const h=m.bleeds[v.id]||{next:t+2,level:0};
       h.level=Math.min(4,h.level+1);h.end=t+15;m.bleeds[v.id]=h;
       m.claw=t+(n.stage===3?7:8.5);
-      raidHit(g,b,v,.08+.035*h.level);
+      raidHit(g,b,v,.08+.035*h.level,'撕裂');
       if(h.level>=2){
         const off=g.tanks.find(p=>p.alive&&p!==v);
         ntSay(g,off===g.player?'撕裂两层 · 嘲讽接手':n.hero==='heal'?'撕裂加深 · 保住前排':'撕裂两层 · 交接仇恨',t+3);
@@ -78,7 +78,7 @@ const NT_MANOR=(()=>{
           ntResult(g,false,'内圈献血 · 下次越过金线排池','coffin');
         }
         m.pools.push({x:u.x,y:u.y,r:54,end:t+19,next:t+1});
-      }else if(t>=a.next){a.next+=1;raidHit(g,b,u,.051)}
+      }else if(t>=a.next){a.next+=1;raidHit(g,b,u,.051,'鲜血沸腾')}
     }
     for(let i=m.pools.length-1;i>=0;i--){
       const p=m.pools[i];
@@ -89,7 +89,7 @@ const NT_MANOR=(()=>{
         feed(b,m,g.heroic?22:18,g.heroic?.015:.01);m.pools.splice(i,1);
         ntResult(g,false,'伯爵吞掉血池 · 拉开首领','coffin');
       }
-      for(const u of g.party)if(u.alive&&dist(p,u)<=p.r)raidHit(g,b,u,.095);
+      for(const u of g.party)if(u.alive&&dist(p,u)<=p.r)raidHit(g,b,u,.095,'血池');
     }
   }
   function bats(g,b,n,m,dt){
@@ -114,7 +114,7 @@ const NT_MANOR=(()=>{
         continue;
       }
       if(t>=a.feed&&!a.back){
-        if(a.prey.alive)raidHit(g,b,a.prey,.19);
+        if(a.prey.alive)raidHit(g,b,a.prey,.19,'血蝠');
         a.back=true;u.act='cast';u.actT=0;
       }
       const dest=a.back?b:a.prey;
@@ -139,7 +139,7 @@ const NT_MANOR=(()=>{
         if(m.energy<100)ntResult(g,true,'血能已削弱 · 盛宴中止','coffin');
         else{
           m.energy=0;
-          ntPulse(g,b,g.heroic?Math.min(.59,.46+.05*m.feasts++):.39);
+          ntPulse(g,b,g.heroic?Math.min(.59,.46+.05*m.feasts++):.39,'血月盛宴');
           ntSay(g,g.heroic?'盛宴加深 · 抬起全团':'血月盛宴 · 抬起全团',t+2);
         }
       }
@@ -226,13 +226,13 @@ const NT_MANOR=(()=>{
       }else if(t>=end){
         ntDismiss(g,u.id);m.adds.splice(i,1);
         ntResult(g,false,'化身迸裂 · 团队受创','witch');
-        ntPulse(g,b,g.heroic?.235:.115);
+        ntPulse(g,b,g.heroic?.235:.115,'化身迸裂');
       }
     }
     for(const id in m.debt){
       const u=g.byId[id],pct=m.debt[id];
       delete m.debt[id];m.reflect[id]=t+2;
-      if(u?.alive)raidHit(g,b,u,pct);
+      if(u?.alive)raidHit(g,b,u,pct,'镜甲反伤');
     }
   }
   // 弹道和持续伤害均合并到同一玩家的返伤上限，避免多段技能瞬间致死。

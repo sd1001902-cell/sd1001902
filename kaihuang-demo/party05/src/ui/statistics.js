@@ -31,9 +31,10 @@ function khReviewStart(g,id) {
 function khReviewFinish(g,bots,id,win){
   const d=g.khDuty, last=CH.khReview;
   if(win){delete CH.khReview;return ''}
-  // 保留收尾前 24 秒里的实际失误，重复命中只记一次。时限之外不推测团灭原因。
+  // 倒人最多的那一下排第一，它多半早在收尾之前。其余只看收尾前 24 秒里的实际失误，重复命中只记一次，不推测别的原因。
   const faults=raidCrewId(d?.mob)===id&&d?.review;
-  const keys=faults ? Object.keys(faults).filter(k=>g.t-faults[k]<=24).sort((a,b)=>faults[b]-faults[a]) : [];
+  const worst=faults&&raidCrewId(g.khWorst?.id)===id ? g.khWorst.keys.filter(k=>Object.hasOwn(KH_REVIEW,k)) : [];
+  const keys=faults ? [...worst,...Object.keys(faults).filter(k=>!worst.includes(k)&&g.t-faults[k]<=24).sort((a,b)=>faults[b]-faults[a])] : [];
   // 本人的实际中招可在本战直接纠错，有效团灭后同一队员继续练。与末段团灭原因分开记录。
   const practice={};
   if (raidCrewId(d?.mob)===id) for (const u of bots) {
@@ -45,7 +46,7 @@ function khReviewFinish(g,bots,id,win){
   const ready=last?.boss===id&&Array.isArray(last.ids)?ids.filter(x=>last.ids.includes(x)):[];
   const key=ready.length&&Array.isArray(last.keys)?keys.find(k=>last.keys.includes(k)):'';
   CH.khReview={boss:id,keys,ids,key:key||'',ready:key?ready:[],practice};
-  if(!key)return '';
+  if(!key)return worst.length?'下把'+KH_REVIEW[worst[0]][1]+'。':'';
   const [cause,action]=KH_REVIEW[key];
   if(CH.guild&&typeof khLifeLog==='function'){
     const members=bots.filter(u=>ready.includes(khReviewId(u))&&khGuildOwn(CH,khGuildPerson(u.soc,u.name,u.cls)));

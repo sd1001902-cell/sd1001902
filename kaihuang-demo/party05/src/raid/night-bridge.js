@@ -91,7 +91,7 @@ function bridgeStoneCycle(g,b,n,dt){
   if(!s?.alive)return;
   s.hp=b.hp;
   if(n.shell&&t>=n.shell.until){
-    n.shell=null;ntPulse(g,b,g.heroic?.36+.08*(n.cracks-1):.18);
+    n.shell=null;ntPulse(g,b,g.heroic?.36+.08*(n.cracks-1):.18,'石甲炸裂');
     ntNote(g,false,'石甲炸裂 · 下轮转火护甲');
     ntFaultWave(g,'stone');
   }
@@ -99,7 +99,7 @@ function bridgeStoneCycle(g,b,n,dt){
   if(!n.cast&&t>=n.reform&&dist(s,b)<140){
     n.link+=dt;
     if(n.link>=(g.heroic&&n.stage===2?2.5:3)){
-      ntPulse(g,b,g.heroic?(n.stage===2?.21:.145):.105);n.link=0;
+      ntPulse(g,b,g.heroic?(n.stage===2?.21:.145):.105,'双翼共鸣');n.link=0;
       if(!n.linkWarn)ntSay(g,'双翼共鸣 · 两坦向两侧拉开',t+3);
       n.linkWarn=true;
     }
@@ -124,7 +124,7 @@ function bridgeWolfCycle(g,b,n){
     if(pool.length){
       const u=pool[(g.rnd()*pool.length)|0];
       n.wound={id:u.id,start:t,tick:t+1,until:t+8};
-      raidHit(g,b,u,.41);
+      raidHit(g,b,u,.41,'血痕');
       ntSay(g,'血痕 · 抬'+u.name+'到八成',t+8);
     }
     n.maul=Infinity;
@@ -137,7 +137,7 @@ function bridgeWolfCycle(g,b,n){
     }else if(!u?.alive||t>=w.until){
       n.wound=null;bridgeCallPack(g,b,n,1);
       ntNote(g,false,'血腥引狼 · 拦截后排');
-    }else if(t>=w.tick){w.tick++;raidHit(g,b,u,.034)}
+    }else if(t>=w.tick){w.tick++;raidHit(g,b,u,.034,'血痕')}
   }
   if(t>=n.wave){
     bridgeCallPack(g,b,n,n.stage===1?2:3);
@@ -148,7 +148,7 @@ function bridgeWolfCycle(g,b,n){
     const alive=bridgePack(g,n).length;
     n.howl=0;
     if(!g.heroic){
-      ntPulse(g,b,.135+.063*alive);
+      ntPulse(g,b,.135+.063*alive,'群嚎');
       if(alive>=2)ntFaultWave(g,'wolf');
       ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
       return;
@@ -158,7 +158,7 @@ function bridgeWolfCycle(g,b,n){
       // 群嚎原顶值 85%。超过半血后逐步收回额外加成，保留每少一只幼狼的减伤。
       const k=b.khRaidTune?.[2]||1;
       const hit=pct<=.5?pct*k:lerp(.5*k,.85,clamp((pct-.5)/.35,0,1));
-      ntPulse(g,b,hit/k);
+      ntPulse(g,b,hit/k,'群嚎');
     }
     if(!n.snared||alive>=2)ntFaultWave(g,'wolf');
     ntNote(g,!pct,alive?'群嚎 · '+alive+'只幼狼助阵':n.snared?'猎索压制 · 狼群已散':'狼王挣脱 · 群嚎');
@@ -416,14 +416,14 @@ function ntStoneTick(g,main,n,j,p){
     if(!u.alive||u===p||j.swept[u.id])continue;
     const dx=u.x-o.x,dy=u.y-o.y,d=dx*j.dx+dy*j.dy;
     if(d>=last-12&&d<=j.reach+12&&Math.abs(dx*j.dy-dy*j.dx)<=47){
-      j.swept[u.id]=true;raidHit(g,main,u,.12);
+      j.swept[u.id]=true;raidHit(g,main,u,.12,'俯冲');
       if(g.state!=='play')return;
     }
   }
   const x=p.x-o.x,y=p.y-o.y,along=x*j.dx+y*j.dy;
   if(!j.hit&&along>=last-20&&along<=j.reach+20&&Math.abs(x*j.dy-y*j.dx)<=47){
     j.hit=true;
-    raidHit(g,main,p,g.heroic?.48:.28);
+    raidHit(g,main,p,g.heroic?.48:.28,'俯冲');
     if(p.alive)ydPush(g,q,p,98,.08,.38);
     if(g.state!=='play')return;
   }
@@ -533,7 +533,7 @@ function ntHuntTick(g,b,n,j,p){
   }
   if(age>=j.delay&&dist(p,b)<59&&t>=(j.nextBite||0)){
     b.act='atk';b.actT=0;j.bites++;j.nextBite=t+1.7;
-    raidHit(g,b,p,g.heroic?.33:.22);
+    raidHit(g,b,p,g.heroic?.33:.22,'追扑');
     if(g.state!=='play')return;
     if(j.bites===2)return bridgeFinish(g,b,n,j,false,'两次被扑 · 狼群赶到');
     ntSay(g,'被扑！拉开距离再穿索',j.until);

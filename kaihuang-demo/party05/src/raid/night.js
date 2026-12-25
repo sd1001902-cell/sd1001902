@@ -105,8 +105,8 @@ function ntBacklash(g,b,pct){
   if(b.alive&&g.state==='play'&&pct>0)
     dealDmg(g,null,b,b.hpMax*(pct*ntRecoilK(g,b)),{raw:1,khEcho:1,nocrit:1,ntMirror:1});
 }
-function ntPulse(g,b,pct){
-  for(const u of g.party)if(u.alive && g.state==='play')raidHit(g,b,u,pct);
+function ntPulse(g,b,pct,name){
+  for(const u of g.party)if(u.alive && g.state==='play')raidHit(g,b,u,pct,name);
 }
 
 // 召唤物借用已加载的原画和基础动作，始终归属本场首领，不写入掉落或周进度。
@@ -260,7 +260,7 @@ function ntZones(g,b,n){
     if(g.t>z.until){n.zones.splice(i,1);n.marks=n.marks.filter(m=>m!==z);continue}
     if(g.t>=z.tick){
       z.tick+=1;
-      for(const p of g.party)if(p.alive && dist(p,z)<=z.r)raidHit(g,b,p,.12);
+      for(const p of g.party)if(p.alive && dist(p,z)<=z.r)raidHit(g,b,p,.12,z.title);
     }
   }
 }

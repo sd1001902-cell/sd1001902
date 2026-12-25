@@ -307,7 +307,7 @@ const NT_TERROR=(()=>{
   function hitUnit(g,b,w,u,k){
     if(!u.alive)return;
     // 一下最多打掉九成血：满血吃一下不死，叠圈、带着烙印或残血再吃才会倒。
-    dealDmg(g,b,u,u.hpMax*Math.min(.9,w.pct)*k*(isTank(g,u)?.85:1),{raw:1,khTerror:k===1});
+    dealDmg(g,b,u,u.hpMax*Math.min(.9,w.pct)*k*(isTank(g,u)?.85:1),{raw:1,khTerror:k===1,khN:w.name});
     if(!w.hit[u.id]){w.hit[u.id]=1;w.hits++}
     if(u.kind==='bot'){skMis(g,u,'hit');khCrewLearn(g,u,w.key)}
     if(w.key==='rideBack'){cancelCast(g,u);if(u===g.player)ntFaultWave(g,'returnRide')}
@@ -319,10 +319,10 @@ const NT_TERROR=(()=>{
       for(const s of v.soak){
         const ins=liveP(g).filter(u=>len2(u.x-s.x,u.y-s.y)<=s.r+6);
         s.got=ins.length;
-        if(ins.length>=s.need){for(const u of ins)raidHit(g,b,u,w.pct*.55*s.need/ins.length)}
+        if(ins.length>=s.need){for(const u of ins)raidHit(g,b,u,w.pct*.55*s.need/ins.length,w.name)}
         else{
           w.fail=1;
-          for(const u of liveP(g))raidHit(g,b,u,w.pct*(.7-.12*ins.length));
+          for(const u of liveP(g))raidHit(g,b,u,w.pct*(.7-.12*ins.length),w.name);
           if(g.state!=='play')return;
         }
       }
@@ -340,7 +340,7 @@ const NT_TERROR=(()=>{
       }
       if(w.spread){
         const own=v.shapes.find(s=>s.mark===u.id);
-        if(own)raidHit(g,b,u,w.pct*.32);
+        if(own)raidHit(g,b,u,w.pct*.32,w.name);
         if(k)hitUnit(g,b,w,u,k);
       }else if(k)hitUnit(g,b,w,u,1);
       if(g.state!=='play')return;

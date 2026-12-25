@@ -23,9 +23,9 @@ const khRaidDiary = (() => {
     const f = g.khFight = {
       id, start: b && Number.isFinite(b.combatT) ? Math.min(g.t,b.combatT) : g.t, low:b ? 100 : null,
       missed:0, stopped:0, hit:0, bad:0, ok:0, dead:0, got:0, dealt:0, healed:0,
-      shots:{}, rows:[], repeats:{}, lastActive:g.t
+      shots:{}, rows:[], repeats:{}, falls:{}, worst:null, lastActive:g.t
     };
-    g.khWipe = null;
+    g.khWipe = g.khWorst = null;
     if (!b) return f;
     const key = bookKey(g.heroic);
     const book = ch[key] || (ch[key] = {});
@@ -54,12 +54,15 @@ const khRaidDiary = (() => {
       if (weight < rows[low].weight) return;
       rows.splice(low,1);
     }
-    rows.push({time,text,weight});
+    const row = {time,text,weight};
+    rows.push(row);
+    return row;
   }
   function extract(f) {
     const keep = f.rows.slice().sort((a,b)=>b.weight-a.weight || b.time-a.time).slice(0,5);
-    // 同拍的命中和倒地也要保留原先的先后次序。
-    return f.rows.filter(x=>keep.includes(x)).map(x=>[Math.floor(x.time),String(x.text).slice(0,90)]);
+    // 同拍的命中和倒地也要保留原先的先后次序。一下倒人最多的那一行提到最前面，输多半输在那里。
+    const top = f.worst?.row;
+    return f.rows.filter(x=>keep.includes(x)).sort((a,b)=>(b===top)-(a===top)).map(x=>[Math.floor(x.time),String(x.text).slice(0,90)]);
   }
   const zoneName = {cone:'正面扇形',line:'直线攻击',circle:'地面圆圈'};
   const otherHits = {
@@ -83,26 +86,44 @@ const khRaidDiary = (() => {
     }
     if (e.v > 0) {
       const shot = f.shots[e.t] || (f.shots[e.t] = {});
-      shot.v = e.v; shot.from = e.s; shot.tick = g.tick;
+      shot.v = e.v; shot.from = e.s; shot.tick = g.tick; shot.n = e.n;
       if (u === g.player) f.got += e.v;
     }
     if (e.av && !(kind === 'cone' && isTank(g,u))) {
       f.hit++;
       const me = e.t === g.player.id;
       if (me && ((kind==='circle' && duties?.spread) || (kind==='line' && duties?.lanes))) return;
-      line(f,t,who(g,e.t)+'被'+(zoneName[kind] || '范围攻击')+'击中，损失 '+num(e.v)+' 生命',me?6:2,'area'+kind+(me?'me':''));
+      line(f,t,who(g,e.t)+'被'+(e.n && e.n!=='普攻' ? '「'+e.n+'」' : zoneName[kind] || '范围攻击')+'击中，损失 '+num(e.v)+' 生命',me?6:2,'area'+kind+(me?'me':''));
     }
   }
   function down(f,g,e,t) {
     const u = g.byId[e.u]; if (!u || u.team !== 0) return;
     const s = f.shots[u.id], me = u === g.player;
     f.dead++;
+    const move = s && s.tick === g.tick ? s.n : '';
     let msg = who(g,e.u)+'（'+role(u)+'）'+(f.dead===1?'最先倒下':'倒下');
     if (s && s.tick === g.tick) {
-      const src = g.byId[s.from];
-      msg += '，'+(src?.name ? src.name.split(' · ').pop()+'造成 ' : '最后一击 ')+num(s.v)+' 伤害';
+      const src = g.byId[s.from], by = src?.name ? src.name.split(' · ').pop() : '';
+      msg += move && move!=='普攻' ? '，死于「'+move+'」 '+num(s.v)+' 伤害' : '，'+(by ? by+(move||'')+'造成 ' : '最后一击 ')+num(s.v)+' 伤害';
     }
-    line(f,t,msg,me?10:f.dead===1?9:f.dead===g.party.length?4:1);
+    const row = line(f,t,msg,me?10:f.dead===1?9:f.dead===g.party.length?4:1);
+    if (move && move!=='普攻') fall(f,g,u,t,move,row);
+  }
+  // 同一招一秒内倒下两人以上合成一行。记住倒人最多的那一下，复盘也从它说起。
+  // 狂暴和大半队伍已经倒下以后的收尾不算主因。
+  function fall(f,g,u,t,name,row) {
+    let q = f.falls[name];
+    if (!q || t-q.at>1) q = f.falls[name] = {t,ids:[],rows:[],row:null,main:name!=='狂暴' && (g.party.filter(v=>v.alive).length+g.ev.filter(e=>e.k==='die' && g.byId[e.u]?.team===0).length)*2>=g.party.length};
+    q.at = t; q.ids.push(u.id); if (row) q.rows.push(row);
+    const n = q.ids.length;
+    if (n<2) return;
+    f.rows = f.rows.filter(r=>!q.rows.includes(r) && r!==q.row); q.rows = [];
+    q.row = line(f,q.t,name+'一下倒了 '+n+' 人：'+q.ids.map(id=>who(g,id)).join('、'),q.main?20+n:4) || null;
+    if (!q.main || f.worst && f.worst!==q && f.worst.ids.length>=n) return;
+    f.worst = q;
+    // 复盘只留最近一次失误的时间，后面会被盖掉，所以当场记下这一下之前 6 秒错在哪
+    const faults = g.khDuty?.review || {};
+    g.khWorst = {id:f.id,n:name,count:n,keys:Object.keys(faults).filter(k=>g.t-faults[k]<=6).sort((a,b)=>faults[b]-faults[a])};
   }
   function note(f,g,e,t,duties) {
     const k = e.k, me = e.t === g.player.id;
@@ -239,6 +260,7 @@ const khRaidDiary = (() => {
   .kr-meter b{margin-left:4px;color:#eac88a;font-size:13px}
   .kr-log{margin:3px 0}
   .kr-log div{min-height:22px;overflow-wrap:anywhere}
+  .kr-log .kr-top span{color:#ffce8a;font-weight:600}
   .kr-log time{flex:none;width:41px;color:#b49a70;text-align:right;font-size:12px}
   .kr-log div:after{content:'';flex:1;border-bottom:1px dotted #493827}
   .kr-book{display:grid;grid-template-columns:26% minmax(0,1fr);gap:13px}
@@ -267,7 +289,7 @@ const khRaidDiary = (() => {
   </style>`;
   const bar = n => '<div class="kr-track"><i style="width:'+Math.min(100,Math.max(0,Number(n)||0))+'%"></i></div>';
   const portrait = id => cvs('data-mob="'+id+'"',70,58);
-  const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s])=>'<div><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
+  const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s],i)=>'<div'+(!i && /一下倒了 \d+ 人/.test(s)?' class="kr-top"':'')+'><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
   const label = (s,n) => '<span>'+esc(s)+'<b>'+esc(n)+'</b></span>';
   const rank = (s,n) => '<div><span>'+s+'</span><strong>'+n+'</strong></div>';
   const stats = a => '<div class="kr-title"><strong>关键时刻</strong><small>你的伤害 '+num(a.dealt)+'　治疗 '+num(a.healed)+'　承伤 '+num(a.got)+'</small></div>';
