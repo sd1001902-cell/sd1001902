@@ -63,12 +63,21 @@ function run(mode){
     if(mode==='manual'||mode==='basic'){g.auto=false;g.khBasic=mode==='basic'}
     const boss=raid?'t_fei':'badger',q=queue(boss);
     if(mode==='switched')g.auto=false;
+    // 能用的一定停下来问。前面垫一件职业不符的，只有它自动贪婪
+    const odd=JSON.parse(JSON.stringify(q.rolls[0]));odd.id='d3_bow';
+    for(const r of q.rolls)r.id='d3_staff';
+    q.rolls.unshift(odd);check.ok(khMayGreed(CH,odd)&&!khMayGreed(CH,q.rolls[1]));
     // 同一首领、同一内容，旧箱属于上次存档，不能接管其选择。
     if(mode==='restored')CH.khLoot=JSON.parse(JSON.stringify(CH.khLoot));
     show(mode==='mismatch'?'golem':boss);
     check.equal(done,0);check.equal(panels,1);check.ok(PAUSED);
     check.equal(buttons.map(b=>b.t).join('/'),'需求/贪婪/放弃');
-    check.ok(!CH.khLoot[0].rolls[0].decided&&!q.rolls[0].decided);
+    const box=CH.khLoot[0],[first,next]=box.rolls;
+    check.equal(box.index,1);check.equal(first.rolls.find(x=>x.me).choice,'greed');check.equal(first.claim,'bag');
+    check.ok(!next.decided&&CH.bag.join()==='d3_bow');
+    // 有队友想要的别人的套装照样问，默认是放弃；没人要才自动贪婪。剩下用不上的一下带过
+    const suit={...next,id:'set1_warrior_head'};check.ok(khMayGreed(CH,suit));
+    suit.rolls=suit.rolls.map(x=>x.me?x:{...x,choice:'greed'});check.ok(!khMayGreed(CH,suit)&&khMayPass(CH,suit));
     return;
   }
   if(guild){

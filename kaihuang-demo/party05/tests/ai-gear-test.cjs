@@ -93,11 +93,12 @@ function run(mode){
       check.equal(buttons.map(x=>x.t).join('/'),'需求/贪婪/放弃');
       // 饕餮可以同时掉战士套装和较弱的散件。即便两件最初都有提升，赢第一件后也不能再拿第二件。
       const next=CH.khLoot[0].rolls[1].rolls[0];
-      tap('放弃');tap('下一件');
+      // 别的职业的套装问一句，默认放弃，不停在结果页。后面那件职业不符的散件自动贪婪，直接到分配结果
+      check.ok(buttons.find(x=>x.t==='放弃').big);tap('放弃');
       const disk=JSON.parse(khReadDisk()), box=disk.chars[disk.cur].khLoot[0];
-      khCheckImport(disk);check.equal(box.index,1);
-      check.ok(box.rolls[0].khBotAward&&!box.rolls[1].decided);
-      tap('放弃');tap('分配结果');tap('继续');
+      khCheckImport(disk);check.ok(box.rolls[0].khBotAward);
+      const extra=CH.khLoot[0].rolls[1];
+      check.equal(CH.khLoot[0].index,2);check.equal(extra.rolls.find(x=>x.me).choice,'greed');tap('继续');
       check.equal(next.choice,'pass','同箱前一件已换上更好的胸甲');
       check.equal(next.dice.length,0);
       check.equal(row.rolls.find(x=>x.me).choice,'pass');
@@ -123,7 +124,7 @@ function run(mode){
           check.equal(JSON.stringify(stored.rolls),before);
           once(original,item);
         }
-        tap('分配结果');tap('继续');
+        tap('继续');
         team();
       }else{
         const click=buttons[0].fn;click();click();

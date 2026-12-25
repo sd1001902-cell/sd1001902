@@ -36,6 +36,21 @@ function run(){
   write(()=>khSalvage(ch,rows,false));assert.equal(ch.khEssence,2*khSalvageValue(k));
   assert.equal(khSalvage(ch,rows,false),false);
   assert.ok(ch.bag.includes(i)&&ch.bag.includes(j));delete ch.khFits;delete ch.khWish;
+  // 别的职业的套装和专用散件能分解，默认勾上。自己职业的旧套装列出来但不勾，还用得上的不列
+  {
+    const spare=ch.bag,worn={...ch.eq},own=id=>khSpareRows(ch).find(x=>x.id===id);
+    ch.eq.head='set3_mage_head';ch.eq.ring='set3_mage_ring';ch.eq.ring2='nt_siren_ring';
+    ch.bag=['set1_mage_head','set3_mage_head','set3_mage_chest','set2_warrior_head','set1_warrior_weapon','set1_mage_ring','set3_warrior_hands_hero'].filter(id=>ITEM[id]);
+    assert.equal(own('set1_mage_head').own,1);assert.equal(own('set3_mage_head').own,1);assert.ok(!own('set3_mage_chest'));
+    for(const id of ['set2_warrior_head','set1_warrior_weapon'])assert.ok(own(id)&&!own(id).own,id);
+    assert.equal(own('set1_mage_ring')?.own,1);
+    ch.khWish=['set2_warrior_head'];assert.ok(!own('set2_warrior_head'));delete ch.khWish;
+    ch.khFits=[{eq:{head:'set1_mage_head'}}];assert.ok(!own('set1_mage_head'));delete ch.khFits;
+    const n=ch.khEssence||0,two=khSpareRows(ch).filter(x=>!x.own);
+    assert.ok(khSalvage(ch,two,false));assert.equal(ch.khEssence,n+two.reduce((a,x)=>a+x.value,0));
+    assert.ok(ch.bag.includes('set1_mage_head')&&!ch.bag.includes('set2_warrior_head'));
+    ch.khEssence=n;ch.bag=spare;ch.eq=worn;
+  }
   while(ch.bag.length<96)assert.equal(addItem2(ch,k),'bag');
   assert.equal(addItem2(ch,k),'full');
   assert.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));

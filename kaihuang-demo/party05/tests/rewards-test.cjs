@@ -73,7 +73,7 @@ function fixtures(){
       return khAutoLoot(SAVE.soc,g,team,boss,t,null,()=>0);
     },
     replay:()=>khAwardWing(CH,CH.khLoot[0].rolls[0].teamMount,'need',MRND),
-    get ch(){return CH},get people(){return SAVE.soc.P},
+    get ch(){return CH},get people(){return SAVE.soc.P},usable:id=>canUse(CH.cls,ITEM[id]),
     get buttons(){return buttons},get html(){return content},
     get closed(){return closed},get tosses(){return tosses},
     get wing(){return CH.khLoot[0].rolls[0].teamMount}
@@ -113,10 +113,18 @@ function start(script){
 function skipGear(page){
   page.dice();page.show();
   const q=page.ch.khLoot[0];
-  for(const [i,row] of q.rolls.entries()){
-    assert.equal(q.index,i);
-    if(!row.decided)page.click('放弃');
-    page.click(i===q.rolls.length-1?'坐骑掷点':'下一件');
+  // 能用的逐件问，点了放弃直接翻到下一件，不停在结果页。职业不符的自动贪婪，不出页面
+  let asked=0;
+  while(q.index<q.rolls.length){
+    const row=q.rolls[q.index];
+    assert.ok(!row.decided&&(page.usable(row.id)||page.button('放弃').big),'职业不符的不该再问');
+    page.click('放弃');asked++;
+    assert.ok(row.decided&&!row.won);
+  }
+  assert.ok(asked<=q.rolls.length);
+  for(const r of q.rolls){
+    const me=r.rolls.find(x=>x.me);
+    assert.ok(r.decided);if(page.usable(r.id))assert.equal(me.choice,'pass');
   }
 }
 function blocked(p){
@@ -149,7 +157,7 @@ function wingRoll(script){
   assert.equal(won.ch.khFinds.emberwing.roll,undefined);
   assert.equal(won.ch.khFinds.emberwing.boss,"nt_dragon");
   assert.equal(won.ch.mounts.emberwing.roll,100);
-  assert.equal(won.ch.bag.length,0);
+  assert.ok(won.ch.bag.every(id=>!won.usable(id)),'放弃的没有进包，进包的都是自动贪婪来的');
   assert.ok(!won.replay());assert.equal(won.tosses,0);
   disk.fail=true;won.click('继续');blocked(won);
   assert.equal(won.closed,0);assert.equal(won.ch.khLoot.length,1);
@@ -218,7 +226,8 @@ function guildRoll(script,background=false){
     assert.equal(p.tosses,n);
     assert.equal(r.guildAward.i,i);p.check();
   }
-  const end=open();end.show();end.click('下一件');
+  const end=open();end.show();
+  assert.equal(end.ch.khLoot[0].index,1,'放弃以后直接到下一件');
   assert.equal(end.people[i].kit.log.filter(item=>item.id===r.id).length,1);
 }
 function guild(script){

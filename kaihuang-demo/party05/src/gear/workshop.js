@@ -21,16 +21,35 @@ function khSafeSpare(ch,id){
   const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]];
   return !!old&&itemScore(old,ch)>=itemScore(it,ch);
 }
+// 别的职业专用的普通紫装：套装，和同名的戒指、饰品、武器。稀有、传说、心愿和收进方案的不算
+function khOtherSuit(ch,id){
+  const it=ITEM[id];
+  return !!(it?.setTier||it?.legacyWeave)&&it.q===3&&!canUse(ch.cls,it)&&!it.legend&&!it.khRare&&!khFitProtected(ch,id)&&!khWished(ch,id);
+}
+// 自己职业用旧了的专用紫装：身上那一格的更好，或者包里还有一件一样的
+function khOldSuit(ch,id){
+  const it=ITEM[id],on=it&&ITEM[ch.eq[khEquipSlot(ch,it)]];
+  if(!(it?.setTier||it?.legacyWeave)||it.q!==3||!mayEquip(ch,it)||it.legend||it.khRare||khFitProtected(ch,id)||khWished(ch,id)||isUp(ch,id))return false;
+  return it.setTier?on?.setTier>=it.setTier||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id):!!on&&itemScore(on,ch)>=itemScore(it,ch);
+}
 function khMayPass(ch,row){
-  return !row.decided&&!row.wing&&!row.mount&&!row.teamMount&&khSafeSpare(ch,row.id);
+  return !row.decided&&!row.wing&&!row.mount&&!row.teamMount&&(khSafeSpare(ch,row.id)||khOtherSuit(ch,row.id));
+}
+// 职业不符的掷点时自动贪婪，不用问。套装有队友想要就留给玩家决定，没人要才自动
+function khMayGreed(ch,row){
+  const it=ITEM[row.id];
+  return !!it&&!row.personal&&!row.wing&&!canUse(ch.cls,it)&&(khSafeSpare(ch,row.id)||khOtherSuit(ch,row.id))&&
+    (!it.setTier||row.rolls.every(x=>x.me||x.choice==='pass'));
 }
 function khSalvageValue(id){return clamp(Math.floor((ITEM[id].il-30)/6)+1,1,5)}
+const khScrapable=(ch,id)=>ITEM[id]?.q===3&&(khSafeSpare(ch,id)||khOtherSuit(ch,id)||khOldSuit(ch,id));
+// own：自己职业的旧套装，列出来但默认不勾
 function khSpareRows(ch){
-  return ch.bag.flatMap((id,i)=>ITEM[id]?.q===3&&khSafeSpare(ch,id)?[{id,i,value:khSalvageValue(id)}]:[]);
+  return ch.bag.flatMap((id,i)=>khScrapable(ch,id)?[{id,i,value:khSalvageValue(id),...(khOldSuit(ch,id)?{own:1}:{})}]:[]);
 }
 function khSalvage(ch,rows,sell){
   if(!rows.length||new Set(rows.map(x=>x.i)).size!==rows.length||
-    !rows.every(x=>ch.bag[x.i]===x.id&&ITEM[x.id]?.q===3&&khSafeSpare(ch,x.id)))return false;
+    !rows.every(x=>ch.bag[x.i]===x.id&&khScrapable(ch,x.id)))return false;
   const gone=new Set(rows.map(x=>x.i));
   ch.bag=ch.bag.filter((_,i)=>!gone.has(i));
   if(sell)ch.gold+=rows.reduce((s,x)=>s+ITEM[x.id].price,0);
@@ -85,8 +104,8 @@ function khWorkshop(tab='tidy',tier=1){
     '<div class="note" style="padding:5px">山海精粹 '+ess+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
   let body='',actions=[{t:'返回背包',fn:khFitBack}];
   if(tab==='tidy'){
-    body='<div class="dim">仅列出无提升的普通紫装，已排除橙装、换装方案、心愿和特殊装备。</div>'+
-      rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'" checked>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
+    body='<div class="dim">列出用不上的紫装。自己职业的旧套装默认不勾，橙装、换装方案和心愿不会列进来。</div>'+
+      rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'"'+(x.own?'':' checked')+'>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
     if(!rows.length)body+='<div class="note">没有可以批量处理的紫装。</div>';
     else for(const sell of [true,false])actions.push({t:sell?'批量出售':'分解',big:!sell,fn:()=>{
       const selected=new Set(Array.from($$('#pbody [data-scrap]')).filter(b=>b.checked).map(b=>+b.dataset.scrap));
