@@ -126,6 +126,13 @@ function cityCss() {
 #s-city.vista:not(.tour) #cbar .btn canvas{position:relative;box-sizing:content-box;padding:2px;background:linear-gradient(#352e24,#14110e);border:1px solid #876d49;border-radius:4px;box-shadow:inset 0 0 0 1px #181510,0 1px 2px #000c;filter:none}
 #s-city.vista:not(.tour) #cbar .meet-gate canvas{border-color:#edbd64;background:linear-gradient(#714428,#321e19);filter:none}
 #s-city.vista:not(.tour) #soc-strip{bottom:calc(58px + var(--safeCity,0px));background:linear-gradient(90deg,#21190ecc,transparent);border:none}
+/* 这周进度：名字下面一排，和右边的「城内」齐平。::before 把能点的范围放大一圈 */
+#khWeek{position:absolute;left:calc(var(--sl,0px) + 14px);top:44px;z-index:2;display:flex;gap:6px}
+#s-city.tour #khWeek{display:none}
+#khWeek button{position:relative;display:flex;align-items:center;gap:4px;height:30px;padding:0 8px 0 5px;font:600 12px var(--serif);color:#fff1d0;background:#241911cc;border:1px solid #d3ac6999;border-radius:3px;text-shadow:0 1px 2px #000;white-space:nowrap}
+#khWeek button::before{content:'';position:absolute;inset:-7px -3px}
+#khWeek b{font:700 13px/1 var(--num);color:#ffdf94}
+#khWeek .due::after{content:'';position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#ed4a3a;box-shadow:0 0 0 1px #ffc394}
 #s-city.vista.slim:not(.tour) #ctop{gap:5px}
 #s-city.vista.slim:not(.tour) #ctop .xp{min-width:48px;font-size:9px}
 #s-city.vista.slim:not(.tour) #ctop .xp em{font-size:9px;letter-spacing:0}
@@ -133,6 +140,33 @@ function cityCss() {
 #s-city.vista.slim:not(.tour) #cbar .btn{font-size:10.5px}
 `;
   document.head.appendChild(st);
+}
+// 满级以后这周还差什么：团本打了几个、秘境最好几层、升下一阶的晨星碎片。只读角色记录，不另存
+function khWeekGoals(ch){
+  const raids=[];
+  for(const id of DG_LIST.filter(id=>DUNGEON[id].raid&&!raidNeedWhy(id)).reverse())for(const heroic of [true,false]){
+    const all=raidBosses(id),done=raidWeek(ch,heroic).done,n=all.filter(b=>done.includes(b)).length;
+    if(n||!heroic||all.some(b=>ch.khHeroBook?.[b]))raids.push({id,heroic,n,all:all.length});
+  }
+  // 先接着打到一半的，再挑靠后还没打的，都打完了就显示最靠后那个
+  const raid=raids.find(r=>r.n&&r.n<r.all)||raids.find(r=>!r.n)||raids[0];
+  ksSync(ch);
+  // 身上生效的核心、通用依次看，哪件还能升就攒哪件。都没有就指着主修那件核心
+  const worn=[khOrActive(ch),khOrActive(ch,true)].filter(Boolean),id=worn.find(id=>khOrTier(ch,id)<3)||worn[0]||khOrangeId(ch.cls,khSpec(ch)?.ti??0);
+  const step=worn.length&&KH_ORANGE_UP[id]?.[khOrTier(ch,id)],have=ch.khShards||0;
+  return {raid,ks:ch.ksWeekBest?.lv||0,chest:!!ch.ksChest,orange:{id,have,cost:step?.cost||0,ready:!!step&&have>=step.cost&&khOrPassed(ch,id,step)}};
+}
+function cityWeek(){
+  let box=$('#khWeek');
+  if(!CH||CH.lv<LV_CAP||!dgOpen()){box?.remove?.();return}
+  if(!box){box=document.createElement('div');box.id='khWeek';$('#s-city').insertBefore(box,$('#cbar'))}
+  const back=()=>{buildCity();uiShow('city')},{raid,ks,chest,orange}=khWeekGoals(CH);
+  const rows=[];
+  if(raid)rows.push(['data-ui="five"','团本',raid.n+'/'+raid.all,(raid.heroic?'英雄 · ':'')+DUNGEON[raid.id].n,()=>openMeetStone(raid.id,back,raid.heroic)]);
+  if(ksOpen(CH))rows.push(['data-ui="dg" data-col="#9fd8e0"','秘境',ks?ks+' 层':'未打',chest?'周宝箱可以领了':'这周最好的一层',()=>ksPanel(back),chest]);
+  rows.push(['data-ic="gem"','碎片',orange.cost?orange.have+'/'+orange.cost:String(orange.have),orange.ready?'晨星碎片够了，可以升阶':'晨星碎片',()=>khCollectionPage(back,'legend',orange.id),orange.ready]);
+  box.innerHTML=rows.map(([icon,name,value,title,,due],i)=>'<button data-week="'+i+'" title="'+title+'" aria-label="'+name+' '+value+'，'+title+'"'+(due?' class="due"':'')+'>'+cvs(icon,18)+name+' <b>'+value+'</b></button>').join('');
+  for(const b of box.querySelectorAll('[data-week]'))b.onclick=()=>{sfx('click');rows[+b.dataset.week][4]()};
 }
 /* buildCity 最后叫：换算、排热点牌、记下自己和走动的人的位置 */
 /* 新的两个入口沿用底栏按钮；缩窄时均分宽度，不挤掉聊天或设置。 */
@@ -205,7 +239,7 @@ function cityLay() {
 /* 名字不能压的地方（画面坐标）：热点牌、顶栏、底栏的键、消息条、自己。半秒量一次 */
 function cityBlocks() {
   if (NOW - CITY_L.blockT < .5) return CITY_L.block; CITY_L.blockT = NOW; const z = CITY_L.z, B = [];
-  for (const e of $$('#s-city .spot, #s-city #ctop>*, #cbar .btn, #soc-strip')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); B.push([Math.min(a.x, c.x) / z, Math.min(a.y, c.y) / z, Math.max(a.x, c.x) / z, Math.max(a.y, c.y) / z]) }
+  for (const e of $$('#s-city .spot, #s-city #ctop>*, #khWeek, #cbar .btn, #soc-strip')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); B.push([Math.min(a.x, c.x) / z, Math.min(a.y, c.y) / z, Math.max(a.x, c.x) / z, Math.max(a.y, c.y) / z]) }
   const P = CITY_L.hero, w=khRideOf(CH)?62:20;
   if (P) B.push([P.x-w*P.s,P.y-94*P.s,P.x+w*P.s,P.y]);
   return CITY_L.block = B;

@@ -231,6 +231,7 @@ function buildCity() {
   arenaSpot();      // 竞技场的热点（65_arena.js）
   bgSpot();      /* 战场的热点（66_bg.js） */
   ksSpot();      /* 山海秘境的秘境碑（ui/keystone.js），没开放时不出现 */
+  cityWeek();      /* 左上角的这周进度（ui/city.js） */
   socialCity();      /* 聊天、公会两个键，最新消息那一条（66_social.js） */
   cityLay();      /* 排版：热点牌、自己站哪、大屏不放大（61_city.js） */
   paintIcons($('#s-city'));

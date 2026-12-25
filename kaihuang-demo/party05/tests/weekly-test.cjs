@@ -174,6 +174,27 @@ function trial(){
   check.equal(CH.khLoot.length,25);
   check.equal(CH.khLoot.at(-1).first,false);
   for(const id of raids)enter(id,id===raids[0]?[first]:[]);
+  // 主城左上角：先接着打到一半的，再指靠后还没打的，全打完停在最靠后那个。换周归零
+  hero(40);G=null;
+  const goal=()=>{const r=khWeekGoals(CH).raid;return r.id+(r.heroic?'英雄':'')+' '+r.n+'/'+r.all},mark=(id,n,heroic)=>{for(const b of raidBosses(id).slice(0,n))raidMark(CH,b,heroic)};
+  check.equal(goal(),'youdu 0/8');
+  for(const b of last)CH.dg[b]=1;
+  check.equal(goal(),'night 0/8');
+  mark('tianqing',3);check.equal(goal(),'tianqing 3/8');
+  mark('night',2,true);check.equal(goal(),'night英雄 2/8');
+  mark('night',8,true);mark('night',8);mark('tianqing',8);check.equal(goal(),'youdu 0/8');
+  mark('youdu',8);check.equal(goal(),'night英雄 8/8');
+  CH.ksWeekBest={lv:9,wk:weekKey(clock.now)};
+  check.deepEqual([khWeekGoals(CH).ks,khWeekGoals(CH).chest],[9,false]);
+  clock.now+=7*86400000;
+  check.equal(goal(),'night 0/8');check.deepEqual([khWeekGoals(CH).ks,khWeekGoals(CH).chest],[0,true]);
+  // 碎片照身上生效的橙装算还差多少，没穿就只写有几枚
+  const core=khOrangeId('mage',0);
+  check.deepEqual([khWeekGoals(CH).orange.id,khWeekGoals(CH).orange.cost],[core,0]);
+  for(const t of TREE.mage[0].t)while(talAdd(CH,t.id));
+  CH.eq[ITEM[core].slot]=core;CH.khShards=7;
+  check.deepEqual(khWeekGoals(CH).orange,{id:core,have:7,cost:10,ready:false});
+  CH.khShards=30;CH.khOrT={[core]:2};check.equal(khWeekGoals(CH).orange.cost,24);
 }
 
 const file=process.argv[2]||'index.html';
