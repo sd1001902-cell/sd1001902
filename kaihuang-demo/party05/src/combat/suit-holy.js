@@ -310,7 +310,7 @@ const KH_V2_HOLY=(()=>{
       if(!q.n){burnEnd(g,u,q);delete s.flame[id]}
     }
     if(khV2(u,1,4))khV2Gauge(u,s.charged?1:0,1,'光锤');
-    if(khV2(u,2,4))khV2Gauge(u,live(g.byId[u.target],'seal',u.id)?.n||0,3,'圣火');
+    if(khV2(u,2,4))khV2Gauge(u,s.flame?.[u.target]?.n||0,4,'圣火');      // 圣印几层主修那一排已经有了，这里写火还烧几秒
     if(khV2(u,3,6))khV2Gauge(u,s.wheel||0,2,'日轮')
   }
 
@@ -476,8 +476,9 @@ const KH_V2_HOLY=(()=>{
       c.n--;c.next+=2
     }
     if(khV2(u,1,6)){
-      const q=s.wards?.[u.ftarget];
-      khV2Gauge(u,q?.n||0,2,'修补')
+      // 点着谁就看谁的盾，没点人时看补得最多的那一面
+      const n=q=>{const t=g.byId[q.id];return t?.alive&&t.shield>0&&owns(u,t,q)?q.n:0},w=s.wards||{},q=w[u.ftarget];
+      khV2Gauge(u,q?n(q):Math.max(0,...Object.values(w).map(n)),2,'修补')
     }
     if(khV2(u,2,6))khV2Gauge(u,c?.n||0,4,'钟阵');
     if(khV2(u,3,6))khV2Gauge(u,Math.floor((s.sky||0)/standard(g,u,s)*100),Math.round(300*khSuitK(s.key,3)),'天幕%')

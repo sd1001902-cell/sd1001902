@@ -530,7 +530,7 @@ const KH_V2_MELEE=(()=>{
         if(tier===3)show(s.mountN,5,'山神');
         break;
       case 'warrior1':
-        if(tier===1)show(hasBuff(g.byId[u.target]||u,'sunder',u.id)?.n,t2cap(u),'破甲');
+        if(tier===1)show(hasBuff(g.byId[u.target]||u,'sunder',u.id)?.n,t2cap(u),'刀影');      // 破甲叠满崩开，刀影就出
         if(tier===2)show(!ready(g,s.rifts?.[u.target]?.until)?2:!ready(g,s.riftReady)?1:0,2,'裂隙');
         if(tier===3)show(s.giant?3:((s.cleaves||0)+2)%3,3,'巨剑');
         break;

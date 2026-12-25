@@ -46,7 +46,7 @@ function run(){
     const o=g.ev.at(-1),hud=khSuStates(g,p)[0];
     check.equal(o.kind,kind);check.equal(o.tier,tier);
     check.equal(o.title,khSuitLines(cls,ti,tier)[2].name);
-    check.ok(hud.n.includes(o.title)&&hud.d.includes('2/5'));
+    check.ok(hud.n.includes(o.title)&&hud.label==='测试'&&hud.value==='2/5'&&hud.hot);
     check.equal(khSuMul(g,p,t,{khEcho:1}),1);
     check.equal(khSuMul(g,p,t,{khOr:1}),1);
     check.equal(khSuMul(g,p,t,{khExtra:1}),1);
@@ -70,7 +70,7 @@ function run(){
   for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++)for(const tiers of [[1,1,2,2,3,3],[3,3,3,3,2,2],[2,2,2,2,3,3],[3,3,3,1,1,1]]){
     const {p,g}=stage(cls,ti,{tiers});
     for(const r of [1,2,3])for(const n of [2,4,6])check.equal(khV2(p,r,n),tiers.filter(x=>x===r).length>=n);
-    check.equal(khSuStates(g,p).length,0);
+    check.ok(khSuStates(g,p).every(e=>e.k==='khSu4'),'没凑齐六件，不能显示六件的进度');
     g.led=ledNew();g.kind='dungeon';p.hp=p.hpMax-50;
     for(const n of [4,6]){
       if(p.flags['khSu'+n])continue;

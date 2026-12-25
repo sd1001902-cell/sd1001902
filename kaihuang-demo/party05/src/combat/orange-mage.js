@@ -290,7 +290,7 @@ function khMgDodge(g,u){
     range(g,u,s,x,id){if(u.cast?.id===id&&kept(g,u,s))return x+400},
     hud(g,u,s){
       const on=s.cast&&s.cast===u.cast;
-      if(!on&&!open(g,s))return;
+      if(!on&&!open(g,s))return khOrIdle(g,u,'m_blink','瞬步','#9fb6ff');
       const w=s.more||s.tier<3?KH_MG.land[s.tier-1]:KH_MG.again,left=Math.max(0,s.until-g.t);
       return {label:'时空',value:on?'可以走':Math.ceil(left)+' 秒',fraction:on?1:Math.min(1,left/w),steps:1,hue:'#9fb6ff',t:left,
         tip:on?'这一条读条可以边走边放完。':'下一条读条可以边走边放。'};

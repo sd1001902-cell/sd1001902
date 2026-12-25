@@ -96,55 +96,55 @@ function khOrKeyBorn(keys,t){
   for(const id of [...keys.hot,...Object.keys(keys.swap)])if(was[id]===undefined){was[id]=t;if(keys.swap[id])sfx('holy',.35)}
   return was
 }
-// 双橙共用一条底板，单橙缩至一格。只给真正可按的变招加金边。
+// 几格共用一条底板：核心橙、通用橙、套装，只有一格时缩短。只给真正可按的变招加金边。
 function khOrStrip(c,p,bars,cx,y,w){
-  const pair=bars.length===2,width=pair?w:Math.min(108,w),x=cx-width/2;
+  const n=bars.length,width=n>1?w:Math.min(108,w),x=cx-width/2,one=width/n;
   c.save();
   rr(c,x-2,y-10,width+4,20,4);
   const bg=c.createLinearGradient(x,y-10,x,y+10);
   bg.addColorStop(0,'rgba(34,35,43,.94)');bg.addColorStop(1,'rgba(11,14,21,.96)');
   c.fillStyle=bg;c.fill();
   c.strokeStyle='#8b7650';c.lineWidth=.8;c.stroke();
-  if(pair){
-    c.fillStyle='rgba(210,186,133,.58)';c.fillRect(cx-.5,y-6,1,12)
-  }
+  c.fillStyle='rgba(210,186,133,.58)';
+  for(let i=1;i<n;i++)c.fillRect(x+one*i-.5,y-6,1,12);
   c.restore();
-  const size=pair?width/2-1:width;
-  bars.forEach((e,i)=>khOrGauge(c,p,e,i?cx+1:x,y,size))
+  bars.forEach((e,i)=>khOrGauge(c,p,e,x+one*i+(i?1:0),y,one-(i?1:0)-(i<n-1?1:0)))
 }
+// 一格：刻印、名字、数字，底下一排进度。放不下时先收刻印，再收名字，数字一定留着。橙装的刻印是菱形，套装是六角
 function khOrGauge(c,p,e,x,y,w){
-  const ready=e.value==='就绪',tone=e.swap?'#ffda7e':e.hue,mid=x+w/2;
+  const ready=e.value==='就绪',tone=e.swap?'#ffda7e':e.hue,mid=x+w/2,base=y-1.5,pad=w<74?2:5;
   c.save();
-  if(e.swap){
-    rr(c,x,y-9,w,18,3);c.fillStyle='rgba(174,91,15,.44)';c.fill();
+  if(e.swap||e.hot){
+    rr(c,x,y-9,w,18,3);c.fillStyle=e.swap?'rgba(174,91,15,.44)':'rgba(255,240,200,.13)';c.fill();
     c.strokeStyle=tone;c.lineWidth=1.2;c.stroke()
   }
-  // 就绪时只保留刻印和名称。冷却、层数、变招保留数字与分段进度。
-  const mark=ready||w>=74,base=y+(ready?0:-1.5),pad=w<74?2:5;
-  const vf='700 11.5px '+FONT,lf='600 11px '+FONT;
-  c.font=vf;
-  const value=ready?'':e.value,vw=Math.min(c.measureText(value).width,w*.54),gap=vw?(w<74?3:7):0;
-  c.font=lf;
-  const lead=mark?13:0,room=Math.max(1,w-2*pad-lead-vw-gap),lw=Math.min(c.measureText(e.label).width,room);
-  const left=mid-(lead+lw+gap+vw)/2;
-  if(mark){
+  const vf='700 11.5px '+FONT,lf='600 11px '+FONT,value=ready?'':e.value;
+  c.font=vf;const vw=value?Math.min(c.measureText(value).width,w-2*pad):0;
+  c.font=lf;const own=c.measureText(e.label).width,room=()=>w-2*pad-lead-gap-vw;
+  let lead=ready||w>=74?13:0,gap=vw?w<74?3:7:0,label=e.label;
+  if(room()<own&&gap)gap=3;
+  if(room()<own)lead=0;
+  if(vw&&room()<own*.75){label='';gap=0;if(room()>=13)lead=13}
+  const lw=label?Math.min(own,Math.max(1,room())):0,left=mid-(lead+lw+gap+vw)/2;
+  if(lead){
     const a=left+4;
-    c.beginPath();c.moveTo(a,base-4.6);c.lineTo(a+3.7,base);c.lineTo(a,base+4.6);c.lineTo(a-3.7,base);c.closePath();
-    c.fillStyle=e.core?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
+    c.beginPath();
+    if(e.suit)for(let i=0;i<6;i++)c.lineTo(a+4.1*Math.sin(i*PI/3),base-4.1*Math.cos(i*PI/3));
+    else{c.moveTo(a,base-4.6);c.lineTo(a+3.7,base);c.lineTo(a,base+4.6);c.lineTo(a-3.7,base)}
+    c.closePath();
+    c.fillStyle=e.core||e.k==='khSu6'?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
   }
   c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=tone;
-  c.fillText(e.label,left+lead,base+3.8,lw||1);
+  if(label)c.fillText(label,left+lead,base+3.8,lw);
   if(value){
     c.font=vf;c.fillStyle='#fff8e7';
     c.fillText(value,left+lead+lw+gap,base+4,vw||1)
   }
-  if(!ready){
-    const side=w<74?3:6,span=(w-2*side)/e.steps,bar=span-Math.min(1.5,span*.22);
-    for(let i=0;i<e.steps;i++){
-      const f=Math.min(1,Math.max(0,e.steps*e.fraction-i)),a=x+side+i*span;
-      c.fillStyle='#434958';c.fillRect(a,y+5.4,bar,2);
-      if(f){c.fillStyle=tone;c.fillRect(a,y+5.4,bar*f,2)}
-    }
+  const side=w<74?3:6,span=(w-2*side)/e.steps,bar=span-Math.min(1.5,span*.22);
+  for(let i=0;i<e.steps;i++){
+    const f=Math.min(1,Math.max(0,e.steps*e.fraction-i)),a=x+side+i*span;
+    c.fillStyle='#434958';c.fillRect(a,y+5.2,bar,2.4);
+    if(f){c.fillStyle=tone;c.fillRect(a,y+5.2,bar*f,2.4)}
   }
   c.restore();
   HUD.stHit.push({x:mid,y,r:11,half:w/2,e,u:p.id,mode:'me'})

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e8464dec68ca">
+<meta name="kh-ver" content="663a3eba3a9b">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -6506,10 +6506,6 @@ addBuff(u,'khFrenzy',4); s.one=false;
 },
 after(g,u,p,id,tg,a) {
 if (a && id==='w_bloodblade' && u.alive) healU(g,u,u,u.hpMax*.05,1);
-},
-note(g,u,p) {
-if (p.rank>=2 && u.stk?.id==='fury' && u.stk.n>=t2fury(u)) return '饕血 '+(p.s.gain||0)+'/'+t2fury(u);
-return p.s.one?'狂乱 1/2':'';
 }
 }
 ]);
@@ -6597,8 +6593,7 @@ if (p.s.spread) khPlague(g,u,tg,b.n||1);
 let seconds=p.rank>=2?3:1;
 if (p.rank>=4 && u.flags.t_plaguebody && g.fz.some(z=>z.k==='cloud' && z.follow===u.id && z.t>0 && dist(u,tg)<=z.r+tg.r)) seconds++;
 dealDmg(g,u,tg,b.dps*seconds,{raw:1,nocrit:1,khExtra:1});
-},
-note(g,u,p) { return '渗透 '+(p.s.ticks||0)+'/6' }
+}
 },
 {
 name:'影返', id:'r_step', color:'#bba8ff', skills:['r_step'],
@@ -6634,11 +6629,6 @@ if (++z.n===1) gainRes(u,5);
 if (p.rank<2 || z.locked || (z.n<2 && !(p.rank>=4 && u.flags.t_windshadow && hasBuff(u,'flurry')))) return;
 z.ready=!!khOffer(g,u,{self:true,bypass:true,strict:true,free:true,dur:z.until-g.t,
 desc:'再次点击影步返回残影处。保留原冷却，不会重新获得暴击率加成。'+(p.rank>=3?'影返时恢复 30 能量，残影追击当前目标。':'')});
-},
-note(g,u,p) {
-const z=p.s.shade;
-if (p.s.next>g.t+1e-7) return '影返 '+Math.ceil(p.s.next-g.t)+'秒';
-return z && !z.locked && !z.ready && z.until-g.t>=2 && p.rank>=2?'共鸣 '+z.n+'/2':'';
 }
 }
 ]);
@@ -6736,14 +6726,12 @@ if(p.s.hits===5){p.s.hits=0; khHolyWall(g,u,p)}
 break;
 }
 },
-after(g,u,p,id){if(id==='pl_shield' && p.rank===4 && u.flags.t_returnlight)khHolyWall(g,u,p)},
-note(g,u,p){if(p.s.hits)return '壁垒 '+p.s.hits+'/5'}
+after(g,u,p,id){if(id==='pl_shield' && p.rank===4 && u.flags.t_returnlight)khHolyWall(g,u,p)}
 },
 {name:'圣辉',id:'pl_light',color:'#ffdf91',skills:['pl_strike','pl_light'],
 steps:['裁决暴击或圣疗有效治疗生命低于 40% 的队友，下次圣疗瞬发。','神恩使这次圣疗提高 30%，另为附近生命最低的队友治疗一半。','完成 3 次强化圣疗，下次普照治疗量提高 40%，法力消耗减半。','开启日冕时立即获得圣辉。'],
 hit(g,u,p,src,t,amount,crit,o){if(src===u && crit && o.khFrom==='pl_strike')khHolyGrace(g,u,p)},
-after(g,u,p,id){if(id==='pl_corona' && p.rank===4)khHolyGrace(g,u,p)},
-note(g,u,p){if(p.s.dawn)return '光明降临 '+p.s.dawn+'/3'}
+after(g,u,p,id){if(id==='pl_corona' && p.rank===4)khHolyGrace(g,u,p)}
 },
 {name:'神圣裁决',id:'pl_judge',color:'#ffc554',skills:['pl_strike','pl_judge'],
 steps:['野外和副本中，所有技能耗蓝降低 25%。你叠的圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，獬豸追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
@@ -6857,8 +6845,7 @@ const other=hasBuff(v,'bell');
 if(other)other.t=Math.max(other.t,5);
 }
 }
-},
-note(g,u,p){if(p.s.bell)return '神圣屏障 '+p.s.bell+'/3'}
+}
 },
 {name:'灵魂共鸣',id:'p_drain',color:'#ca96ff',skills:['p_smite','p_drain'],
 steps:['野外和副本中，所有技能耗蓝降低 25%，咒焰只耗 30 点。同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','勾魂使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],
@@ -6950,8 +6937,7 @@ if(n && n<(endless?4:3) && !khReady(g,'m_pyro') && (s.luck=(s.luck??.5)+(endless
 }else if(crit && o.khFrom==='m_phoenix' && s.bird){
 s.bird=false;khArcFire(g,u,1);
 }
-},
-note(g,u,p){if(p.rank>=3&&p.s.embers)return p.s.embers>=4?'炎弹必暴':'薪火 '+p.s.embers+'/4'}
+}
 },
 {
 name:'玄霜',id:'m_ice',color:'#8cdcff',skills:['m_ice'],
@@ -6967,8 +6953,7 @@ after(g,u,p,id){if(id==='m_abyss'&&p.rank===4)khArcIce(g,u,p)},
 hit(g,u,p,src,tg,amount,crit,o){
 if(src!==u || o.khFrom!=='m_ice'&&o.khFrom!=='m_frostbolt'&&o.khFrom!=='m_shatter')return;
 if(o.khFrom==='m_frostbolt'&&khBurstKey(g,u)==='m_winter')khArcIce(g,u,p);else if((p.s.fing=(p.s.fing??.4)+.3)>=1-1e-9){p.s.fing-=1;khArcIce(g,u,p)}
-},
-note(g,u,p){if(p.s.iceUntil>g.t)return '冰川爆裂 1/2'}
+}
 },
 {
 name:'雷电过载',id:'m_chain',color:'#c29cff',skills:['m_chain'],
@@ -6984,8 +6969,7 @@ if(!u.flags.charge||SK[id].buff||u.stk?.id!=='charge'||u.stk.n<t2charge(u))retur
 const s=p.s;
 if(id==='m_chain'&&a&&!u.flags.t_discharge){u.stk=null;return}
 if(!s.full)khArcOverload(g,u,tg,p);
-},
-note(g,u,p){if(p.s.stormUntil>g.t)return '天雷引 1/2'}
+}
 }
 ]);
 function khArcBite(g,u,t){
@@ -7060,9 +7044,7 @@ if(src===u && o.khFrom==='h_bite' && o.khBoost && p.rank>=3){
 p.s.bondUntil=g.t+5;
 gainRes(u,30);
 }
-},
-note(g,u,p){if(p.s.bondUntil>g.t)return '心灵相通 '+Math.ceil(p.s.bondUntil-g.t)+'秒';
-if(p.s.bites&&u.target===p.s.prey)return '狰啸 '+p.s.bites+'/5'}
+}
 },
 {
 name:'狩猎本能',id:'h_bomb',color:'#ffb369',skills:['h_quick','h_bomb'],
@@ -14296,6 +14278,11 @@ if(h?.want?.(g,u,state(u),tg,foes,still)===true)return true
 }
 return false
 }
+function khOrIdle(g,u,id,label,hue){
+if(!u.sk.includes(id))return {label,value:'没带',fraction:0,steps:1,hue,tip:'技能栏上没有'+SK[id].n+'，这件橙装用不出来。'};
+const cd=u.cds[id]||0;
+return {label,value:cd?Math.ceil(cd)+'秒':'就绪',fraction:1-Math.min(1,cd/(khOrCd(g,u,id)||1)),steps:1,hue,tip:''}
+}
 function khOrSrc(g,u){const L=g.led;return L&&L.cu===u.id?L.ck||'':''}
 function khOrSkill(g,u,o){return o.khAuto?'auto':o.khFang?'pet':o.khSkill||o.khFrom||khOrSrc(g,u)}
 function khOrFoe(e){return !!e&&e.team===1&&e.alive&&!e.reset&&!e.fly&&!(e.down>0)}
@@ -14863,7 +14850,8 @@ const K=KH_ROG.shade,fill=s.fill-g.t,wait=s.wait-g.t;
 if(fill>0&&(u.cp||0)<5)return {label:'攒满',value:Math.ceil(fill)+'秒',fraction:fill/K.fill,steps:3,hue:'#d9b8ff',
 hot:['r_cut','r_stab'],tip:'下一次撕裂或背刺直接攒满连击点'+(s.tier>=2?'，并回 '+K.res+' 点能量。':'。')};
 if(wait>0)return {label:'三影',value:Math.ceil(wait)+'秒',fraction:wait/K.wait,steps:3,hue:'#b58cf0',
-hot:(u.cp||0)>=4?['r_exec']:[],tip:'下一次处决伤害提高 '+Math.round(K.exec[s.tier-1]*100)+'%。'}
+hot:(u.cp||0)>=4?['r_exec']:[],tip:'下一次处决伤害提高 '+Math.round(K.exec[s.tier-1]*100)+'%。'};
+return khOrIdle(g,u,'r_step','影步','#b58cf0')
 }
 });
 const khRogVenom=o=>!!o.khPoison||o.khPeriodic==='cloud';
@@ -14886,7 +14874,7 @@ if(n&&u.cds.r_venom>0)u.cds.r_venom=Math.max(0,u.cds.r_venom-n*KH_ROG.venom.cut)
 },
 hud(g,u,s){
 const t=g.byId[u.target],low=khOrFoe(t)&&khRogLow(t),two=s.tier>=2,per=KH_ROG.venom.per;
-if(!low&&!two)return;
+if(!low&&!two)return {label:'蛊发',value:'等残血',fraction:0,steps:1,hue:'#90d060',tip:''};
 const r={label:low?'蛊发':'养蛊',value:low?'+'+Math.round(KH_ROG.venom.add[s.tier-1]*100)+'%':s.sum+'/'+per,
 fraction:two?s.sum/per:1,steps:two?5:1,hue:low?'#c8f07a':'#90d060',hot:[],
 tip:(low?'目标残血，毒伤正在加成。':'')+(two?'再花 '+(per-s.sum)+' 点能量，万毒噬心早 '+KH_ROG.venom.cut+' 秒好。':'')};
@@ -14924,7 +14912,8 @@ hud(g,u,s){
 const b=hasBuff(u,'flurry'),hue='#a797ff';
 if(b)return {label:'疾风',value:Math.ceil(b.t)+'秒',fraction:b.t/Math.max(b.t,s.len||0),steps:5,hue,hot:(u.cp||0)>=4?['r_exec']:[],
 tip:'处决伤害提高 '+Math.round(KH_ROG.night.exec[s.tier-1]*100)+'%。'+(s.more?'这一轮疾风已多续 '+s.more.toFixed(1)+' 秒。':'')};
-if(s.back>g.t&&!(u.cds.r_step>0))return {label:'影步',value:'就绪',fraction:1,steps:1,hue,hot:['r_step'],tip:'疾风结束，影步已就绪。'}
+if(s.back>g.t&&!(u.cds.r_step>0))return {label:'影步',value:'就绪',fraction:1,steps:1,hue,hot:['r_step'],tip:'疾风结束，影步已就绪。'};
+return khOrIdle(g,u,'r_flurry','疾风',hue)
 }
 });
 khOrDefine('rogueC',{
@@ -14952,9 +14941,8 @@ return castSk(g,u,'r_exec')==='ok'
 },
 hud(g,u,s){
 const left=s.until-g.t,on=left>0,n=s.extra||0,i=s.tier-1,K=KH_ROG.knife,t=g.byId[u.target];
-if(!on&&!n)return;
 const far=on&&khOrFoe(t)&&!khRogNear(u,t)&&dist(u,t)-t.r<=K.range[i];
-return {label:on?'飞刃':'藏锋',value:on?Math.ceil(left)+'秒':'+'+n,fraction:on?left/K.dur[i]:n/K.room[i],steps:on?5:K.room[i],hue:'#e89ab0',
+return {label:on?'飞刃':'藏锋',value:on?Math.ceil(left)+'秒':n+'/'+K.room[i],fraction:on?left/K.dur[i]:n/K.room[i],steps:on?5:K.room[i],hue:'#e89ab0',
 tip:(on?'下一次处决能在 '+K.range[i]+' 码内放出。':'')+(n?'多存了 '+n+' 个连击点，处决后补回来。':''),
 hot:on&&(far?u.cp>0:u.cp>=5)?['r_exec']:[],swap:far?{r_exec:{n:'飞刃'}}:undefined}
 }
@@ -15437,7 +15425,7 @@ if(kept(g,u,s))return true;
 range(g,u,s,x,id){if(u.cast?.id===id&&kept(g,u,s))return x+400},
 hud(g,u,s){
 const on=s.cast&&s.cast===u.cast;
-if(!on&&!open(g,s))return;
+if(!on&&!open(g,s))return khOrIdle(g,u,'m_blink','瞬步','#9fb6ff');
 const w=s.more||s.tier<3?KH_MG.land[s.tier-1]:KH_MG.again,left=Math.max(0,s.until-g.t);
 return {label:'时空',value:on?'可以走':Math.ceil(left)+' 秒',fraction:on?1:Math.min(1,left/w),steps:1,hue:'#9fb6ff',t:left,
 tip:on?'这一条读条可以边走边放完。':'下一条读条可以边走边放。'};
@@ -16121,7 +16109,7 @@ if(tier===2)show(s.broken,3,'石甲');
 if(tier===3)show(s.mountN,5,'山神');
 break;
 case 'warrior1':
-if(tier===1)show(hasBuff(g.byId[u.target]||u,'sunder',u.id)?.n,t2cap(u),'破甲');
+if(tier===1)show(hasBuff(g.byId[u.target]||u,'sunder',u.id)?.n,t2cap(u),'刀影');
 if(tier===2)show(!ready(g,s.rifts?.[u.target]?.until)?2:!ready(g,s.riftReady)?1:0,2,'裂隙');
 if(tier===3)show(s.giant?3:((s.cleaves||0)+2)%3,3,'巨剑');
 break;
@@ -16963,7 +16951,7 @@ q.next++;q.n--
 if(!q.n){burnEnd(g,u,q);delete s.flame[id]}
 }
 if(khV2(u,1,4))khV2Gauge(u,s.charged?1:0,1,'光锤');
-if(khV2(u,2,4))khV2Gauge(u,live(g.byId[u.target],'seal',u.id)?.n||0,3,'圣火');
+if(khV2(u,2,4))khV2Gauge(u,s.flame?.[u.target]?.n||0,4,'圣火');
 if(khV2(u,3,6))khV2Gauge(u,s.wheel||0,2,'日轮')
 }
 function spring(g,u,s){
@@ -17124,8 +17112,8 @@ khSuHealTo(g,u,low(g),c.amt,6);
 c.n--;c.next+=2
 }
 if(khV2(u,1,6)){
-const q=s.wards?.[u.ftarget];
-khV2Gauge(u,q?.n||0,2,'修补')
+const n=q=>{const t=g.byId[q.id];return t?.alive&&t.shield>0&&owns(u,t,q)?q.n:0},w=s.wards||{},q=w[u.ftarget];
+khV2Gauge(u,q?n(q):Math.max(0,...Object.values(w).map(n)),2,'修补')
 }
 if(khV2(u,2,6))khV2Gauge(u,c?.n||0,4,'钟阵');
 if(khV2(u,3,6))khV2Gauge(u,Math.floor((s.sky||0)/standard(g,u,s)*100),Math.round(300*khSuitK(s.key,3)),'天幕%')
@@ -45600,17 +45588,17 @@ drawMechTop6(c, G, t);
 drawMechTop7(c, G, t);
 }
 function drawSys(c, G, t) {
-const P = G.player, Z = VIEW.z; if (!P.alive) return; const [X, Y] = W2S(P.x, P.y);
-if (P.cls === 'rogue') {
+const P = G.player, Z = VIEW.z, feet = !stOn(G); if (!P.alive) return; const [X, Y] = W2S(P.x, P.y);
+if (feet && P.cls === 'rogue') {
 const gem = (at, r, col, edge) => { const x = X + at, y = Y + 17 * Z; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * .9, y); c.lineTo(x, y + r); c.lineTo(x - r * .9, y); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = edge; c.lineWidth = 1; c.stroke() };
 const n = P.cp || 0, room = khComboRoom(G, P), more = khComboSpare(G, P);
 for (let i = 0; i < 5; i++) gem((i - 2) * 9, 4, i < n ? (n >= 4 ? '#ff6a48' : '#ffd766') : 'rgba(0,0,0,.5)', 'rgba(0,0,0,.8)');
 for (let i = 0; i < room; i++) gem(30 + i * 9, 4, i < more ? '#ff9cc8' : 'rgba(0,0,0,.5)', i < more ? 'rgba(0,0,0,.8)' : 'rgba(232,154,176,.85)');
 }
-if (P.stk) txt(c, stkName(P.stk.id) + ' ' + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
+if (feet && P.stk) txt(c, stkName(P.stk.id) + ' ' + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
 for (const [id, s] of [['berserk', '狂暴'], ['flurry', '疾风'], ['shcrit', '影袭'], ['reflect', '盾反'], ['immune', '圣盾']]) if (hasBuff(P, id)) { txt(c, s, X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break }
 if (P.hot || (G.khProc && khReady(G,'m_pyro'))) txt(c, '炎爆 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
-const tg = G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder', P.id), sl = hasBuff(tg, 'seal', P.id), b = sd ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
+const tg = feet && G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder', P.id), sl = hasBuff(tg, 'seal', P.id), b = sd ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
 }
 function drawTwinHud(c, G) {
 const tw = G.twins, w = Math.min(190, (LW - 470) / 2), y = 8, t = NOW;
@@ -52706,9 +52694,9 @@ HUD.map = { x:R - 138, y:6, w:96, h:74 };
 HUD.joy = { x: SAFE.l + 97, y:LH - 92, r:46 };
 HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
 const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
-const w = Math.min(216, hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
+const w = Math.min(Math.max(216, Math.min(240, LW - 2 * lo, 2 * hi - LW)), hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
 HUD.vitals = { x, y:floor - 46, w };
-HUD.ctx = { x:0, y:floor - 132, w:144, h:30 };
+HUD.ctx = { x:0, y:floor - 141, w:144, h:30 };
 const bh = Math.min(LH - 76, (LW - 40) * ZONE.h / ZONE.w), bw = bh * ZONE.w / ZONE.h;
 HUD.bigMap = { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh };
 hudCtxLayout(0);
@@ -53008,11 +52996,6 @@ hudMeterFill(c,x,y+13,w,7.5,P.res/P.resMax,C.res.col);
 txt(c,C.res.n+' '+Math.floor(P.res),cx,y+20,'700 8.5px '+FONTN,'#fff8e6','center',2)
 }
 stRowMe(c, G, P, x, y - 2, w);
-const path=G.khPathState;
-if(!P.cast && path?.d.note && P.alive && !G.auto){
-const desc=path.d.note(G,P,path);
-if(desc)txt(c,desc,cx,y+33,'600 10px '+FONT,path.d.color,'center',3);
-}
 if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); const own=khOrCastName(P); c.fillStyle = own.alt?'#ff9c3e':khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, own.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
 if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
 let needIntr = false; if (P.alive) for (const u of G.units) if (u.team === 1 && u.alive && u.bc && u.bc.intr && (u.kind === 'boss' || u.id === P.target || G.kind === 'field')) { needIntr = true; break }
@@ -53367,60 +53350,215 @@ for(const id of [...keys.hot,...Object.keys(keys.swap)])if(was[id]===undefined){
 return was
 }
 function khOrStrip(c,p,bars,cx,y,w){
-const pair=bars.length===2,width=pair?w:Math.min(108,w),x=cx-width/2;
+const n=bars.length,width=n>1?w:Math.min(108,w),x=cx-width/2,one=width/n;
 c.save();
 rr(c,x-2,y-10,width+4,20,4);
 const bg=c.createLinearGradient(x,y-10,x,y+10);
 bg.addColorStop(0,'rgba(34,35,43,.94)');bg.addColorStop(1,'rgba(11,14,21,.96)');
 c.fillStyle=bg;c.fill();
 c.strokeStyle='#8b7650';c.lineWidth=.8;c.stroke();
-if(pair){
-c.fillStyle='rgba(210,186,133,.58)';c.fillRect(cx-.5,y-6,1,12)
-}
+c.fillStyle='rgba(210,186,133,.58)';
+for(let i=1;i<n;i++)c.fillRect(x+one*i-.5,y-6,1,12);
 c.restore();
-const size=pair?width/2-1:width;
-bars.forEach((e,i)=>khOrGauge(c,p,e,i?cx+1:x,y,size))
+bars.forEach((e,i)=>khOrGauge(c,p,e,x+one*i+(i?1:0),y,one-(i?1:0)-(i<n-1?1:0)))
 }
 function khOrGauge(c,p,e,x,y,w){
-const ready=e.value==='就绪',tone=e.swap?'#ffda7e':e.hue,mid=x+w/2;
+const ready=e.value==='就绪',tone=e.swap?'#ffda7e':e.hue,mid=x+w/2,base=y-1.5,pad=w<74?2:5;
 c.save();
-if(e.swap){
-rr(c,x,y-9,w,18,3);c.fillStyle='rgba(174,91,15,.44)';c.fill();
+if(e.swap||e.hot){
+rr(c,x,y-9,w,18,3);c.fillStyle=e.swap?'rgba(174,91,15,.44)':'rgba(255,240,200,.13)';c.fill();
 c.strokeStyle=tone;c.lineWidth=1.2;c.stroke()
 }
-const mark=ready||w>=74,base=y+(ready?0:-1.5),pad=w<74?2:5;
-const vf='700 11.5px '+FONT,lf='600 11px '+FONT;
-c.font=vf;
-const value=ready?'':e.value,vw=Math.min(c.measureText(value).width,w*.54),gap=vw?(w<74?3:7):0;
-c.font=lf;
-const lead=mark?13:0,room=Math.max(1,w-2*pad-lead-vw-gap),lw=Math.min(c.measureText(e.label).width,room);
-const left=mid-(lead+lw+gap+vw)/2;
-if(mark){
+const vf='700 11.5px '+FONT,lf='600 11px '+FONT,value=ready?'':e.value;
+c.font=vf;const vw=value?Math.min(c.measureText(value).width,w-2*pad):0;
+c.font=lf;const own=c.measureText(e.label).width,room=()=>w-2*pad-lead-gap-vw;
+let lead=ready||w>=74?13:0,gap=vw?w<74?3:7:0,label=e.label;
+if(room()<own&&gap)gap=3;
+if(room()<own)lead=0;
+if(vw&&room()<own*.75){label='';gap=0;if(room()>=13)lead=13}
+const lw=label?Math.min(own,Math.max(1,room())):0,left=mid-(lead+lw+gap+vw)/2;
+if(lead){
 const a=left+4;
-c.beginPath();c.moveTo(a,base-4.6);c.lineTo(a+3.7,base);c.lineTo(a,base+4.6);c.lineTo(a-3.7,base);c.closePath();
-c.fillStyle=e.core?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
+c.beginPath();
+if(e.suit)for(let i=0;i<6;i++)c.lineTo(a+4.1*Math.sin(i*PI/3),base-4.1*Math.cos(i*PI/3));
+else{c.moveTo(a,base-4.6);c.lineTo(a+3.7,base);c.lineTo(a,base+4.6);c.lineTo(a-3.7,base)}
+c.closePath();
+c.fillStyle=e.core||e.k==='khSu6'?tone:'#12161b';c.fill();c.lineWidth=1.15;c.strokeStyle=tone;c.stroke()
 }
 c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=tone;
-c.fillText(e.label,left+lead,base+3.8,lw||1);
+if(label)c.fillText(label,left+lead,base+3.8,lw);
 if(value){
 c.font=vf;c.fillStyle='#fff8e7';
 c.fillText(value,left+lead+lw+gap,base+4,vw||1)
 }
-if(!ready){
 const side=w<74?3:6,span=(w-2*side)/e.steps,bar=span-Math.min(1.5,span*.22);
 for(let i=0;i<e.steps;i++){
 const f=Math.min(1,Math.max(0,e.steps*e.fraction-i)),a=x+side+i*span;
-c.fillStyle='#434958';c.fillRect(a,y+5.4,bar,2);
-if(f){c.fillStyle=tone;c.fillRect(a,y+5.4,bar*f,2)}
-}
+c.fillStyle='#434958';c.fillRect(a,y+5.2,bar,2.4);
+if(f){c.fillStyle=tone;c.fillRect(a,y+5.2,bar*f,2.4)}
 }
 c.restore();
 HUD.stHit.push({x:mid,y,r:11,half:w/2,e,u:p.id,mode:'me'})
+}
+const KH_SU_HUE=['','#8fe3b4','#8cc4ff','#ffcf70'];
+const KH_SU_STORE=new Set(['猎雷','火印','灯盏','甘霖','鸦印','钟阵','修补','割伤','裂伤','毒泉','圣火','刀影','石甲','护符','月华']);
+const KH_SU_GO=new Set(['光锤','赤月','剑气','毒牙','寒弹']);
+const KH_SU_SAY={
+'天幕%':(v,m)=>[v+'%',v/m,'天幕'],
+毒泉:(v,m)=>[v?v+'秒':'没开',v/m],
+割伤:(v,m)=>[v?v+'秒':'没挂',v/m],
+裂伤:(v,m)=>[v?v+'秒':'没挂',v/m],
+圣火:(v,m)=>[v?v+'秒':'没点',v/m],
+光锤:v=>[v?'已亮':'未亮',v]
+};
+const KH_SU_FOUR={
+hunter0:{2:s=>[s.wind,3,'风矢'],3:s=>[s.moon,5,'月华']},
+hunter1:{2:s=>[s.strong,2,'群狼'],3:s=>[s.joint,6,'合击']},
+hunter2:{1:s=>[s.hook,2,'蛇牙'],2:s=>[s.mines,2,'猎雷'],3:s=>[s.venom,2,'毒箭']},
+warrior0:{2:s=>[s.plates?.length,3,'石甲'],3:s=>[s.charms,2,'护符']},
+warrior1:{3:s=>[s.swords,3,'剑气']},
+warrior2:{1:(s,g)=>[s.twinEnd>g.t?s.twin:0,2,'双刃'],2:(s,g,u)=>[s.wounds?.[u.target]?.left,6,'裂伤'],3:s=>[s.furyCrit,3,'赤月']},
+rogue0:{1:(s,g,u)=>[s.wounds?.[u.target]?.left,4,'割伤']},
+rogue1:{3:s=>[s.fangs,2,'毒牙']},
+rogue2:{1:s=>[s.wind,3,'残风'],2:s=>[s.discs,2,'飞环'],3:s=>[s.spent4,4,'夜羽']},
+mage0:{1:s=>[s.candles,2,'双烛'],2:s=>[s.wave?.n,3,'热浪']},
+mage1:{1:(s,g)=>[s.crystalEnd>g.t?s.crystal:0,3,'霜晶'],3:s=>[s.instant,3,'寒弹']},
+mage2:{2:s=>[s.nails,3,'雷钉'],3:s=>[s.drum,3,'夔鼓']},
+paladin0:{1:s=>[s.embers,3,'回焰'],2:s=>[s.fire??3,3,'火印']},
+paladin1:{2:s=>[s.lamps,3,'灯盏']},
+paladin2:{1:s=>[s.charged?1:0,1,'光锤'],2:(s,g,u)=>[s.flame?.[u.target]?.n,4,'圣火']},
+priest0:{2:s=>[s.drops,3,'甘霖']},
+priest2:{2:s=>[s.burns,2,'余咒']}
+};
+function khSuStates(g,u){
+const s=u.khSu,f=u.flags||{},six=f.khSu6,tier=six||f.khSu4;
+if(!tier||!s||!khSuOn(g,u))return [];
+const four=!six&&KH_SU_FOUR[s.key]?.[tier]?.(s,g,u);
+if(!six&&!four)return [];
+const r=six?s.gauge:{value:Math.max(0,Math.floor(four[0]||0)),max:four[1],label:four[2]};
+const row=KH_V2_SETS[s.key][tier-1],e={k:six?'khSu6':'khSu4',n:'T'+tier+' · '+row[0]+(six?'':' · 四件'),
+ic:SK[u.sk?.[SK_SLOTS]]?.ic||'gem',good:true,suit:tier,label:row[0].slice(0,2),value:'',fraction:0,steps:1,
+hue:KH_SU_HUE[tier],d:khSuitText(s.key,tier,six?3:2)};
+if(!r)return [e];
+const say=KH_SU_SAY[r.label]?.(r.value,r.max);
+e.label=say?.[2]||r.label;e.value=say?say[0]:r.value>r.max?'×'+r.value:r.value+'/'+r.max;
+e.fraction=Math.min(1,say?say[1]:r.value/r.max);e.steps=say||r.max>16?1:r.max;
+e.st=r.value;
+const left=six?(s.fxUntil||0)-g.t:0;
+e.hot=left>0&&r.label!=='天幕%'||(six?!KH_SU_STORE.has(r.label):KH_SU_GO.has(r.label))&&r.max>0&&r.value>=r.max;
+if(left>0&&s.fxDur>=3){
+e.t=left;e.T=s.fxDur;e.steps=1;e.fraction=Math.min(1,left/s.fxDur);
+if(r.label==='魔血'){e.label='战魔';e.value=Math.ceil(left-1e-6)+'秒'}
+}
+return [e]
+}
+function khPathNow(g,p){
+const f=p.flags,rank=!g.auto&&f.khInvest>=5?Math.min(4,Math.floor(f.khInvest/5)):0,q=g.khPathState;
+return {rank,s:rank&&q?.owner===p.id&&q.ti===f.khBranch-1&&q.stage===g.stage?q.s:{}}
+}
+function khMainStatus(g,p){
+const f=p?.flags;
+if(!f||g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return null;
+const b=f.khBranch||(p.cls==='warrior'?f.fury?3:f.sunder?2:0:f.charge||f.seal?3:0);
+const t=g.byId[p.target],foe=t?.alive&&t.team!==p.team?t:null,{rank,s}=khPathNow(g,p);
+const on=id=>{const z=foe&&hasBuff(foe,id,p.id);return z?.t>0?z:null},stk=id=>p.stk?.id===id?p.stk:null;
+const row=(label,z,max,ic,hue,d,o)=>{
+const n=Math.max(0,Math.min(max,Math.floor(z?.n||0)));
+return {k:'khMain',n:label,label,value:n+'/'+max,good:true,num:n,max,ic,hue,d,t:n&&z.t>0?z.t:0,T:o?.T||0,...o}
+};
+switch(p.cls){
+case 'rogue':{
+const room=khComboRoom(g,p),more=khComboSpare(g,p);
+return row('连击点',{n:p.cp},5,'slash','#ffd766','撕裂、背刺攒连击点，处决一次花光，花得越多越疼。'+(room?'青丘藏锋另外存着 '+more+'/'+room+' 点。':''),{room,more})
+}
+case 'warrior':
+if(b===2&&f.sunder)return row('破甲',on('sunder'),t2cap(p),'sx_sunder','#ffb27a','重斩给目标叠一层，每层让你打它多 5% 伤害，12 秒不续就散。叠满放断岳最疼。',{T:12});
+if(b===3&&f.fury){
+const max=t2fury(p),over=rank>=2&&stk('fury')?.n>=max?s.gain||0:0;
+return row('血怒',stk('fury'),max,stTI('fury','flame'),'#ff8a5c','暴击叠一层，每层伤害 +4%，8 秒不续就散。'+(rank>=2?'叠满立刻送一次血刃，满了以后每再攒一轮又送一次。':'')+(over?'这一轮攒到 '+over+'/'+max+'。':''),{T:8,over})
+}
+break;
+case 'mage':
+if(b===1&&rank>=3)return row('薪火',{n:s.embers},4,stSI('m_bolt','bolt'),'#ff9957','炎弹没暴击就攒一层，攒满 4 层，下一发炎弹必定暴击。');
+if(b===2&&rank){
+const a=khReady(g,'m_ice');
+return row('玄霜',{n:a?.stacks||(a?1:0),t:a?a.until-g.t:0},khIceCap(g,p),stSI('m_ice','ice'),'#8cdcff','冰刺、寒弹约每命中三次存一层，一层换一发无视冷却的冰刺。',{T:khIceKeep(g,p),part:s.fing??.4,same:'khProc:m_ice'})
+}
+if(b===3&&f.charge)return row('充能',stk('charge'),t2charge(p),stTI('charge','quick'),'#c29cff','每放一个技能叠一层，每层伤害 +5%，'+(f.t_stormheart?8:4)+' 秒不出手就散。'+(rank?'叠满连环电立即就绪。':''),{T:f.t_stormheart?8:4});
+break;
+case 'hunter':
+if(b===2&&rank)return row('狰啸',{n:foe&&s.prey===foe.id?s.bites:0},5,'paw','#8fe581','契兽连着咬同一个目标 5 口，扑咬立即就绪。换目标重新数。');
+break;
+case 'paladin':
+if(b===1&&rank)return row('壁垒',{n:s.hits},5,stSI('pl_ground','ground'),'#ffdc73','站在自己的灼地里挨 5 下，下一次圣疗瞬发。');
+if(b===2&&f.t_glow)return row('光蕴',stk('glow'),5,stTI('t_glow','dawn'),'#ffdf91','读完一次圣疗攒一层，普照一次花光，每层让普照多加 '+8*f.t_glow+'%。',{T:30});
+if(b===2&&rank>=3)return row('光明降临',{n:s.dawn},3,stSI('pl_dawn','dawn'),'#ffdf91','放完 3 次强化圣疗，下一次普照治疗提高 40%，法力减半。');
+if(b===3&&f.seal)return row('圣印',on('seal'),3,'sx_seal','#ffc554','裁决给目标叠一层，叠满 3 层放审判引爆，15 秒不续就散。',{T:15});
+break;
+case 'priest':
+if(b===1&&f.t_spring)return row('春意',stk('spring'),10,stTI('t_spring','hot'),'#9fe08a','抚慰、回春每跳一次攒一层，群愈一次花光，每层让群愈多加 '+4*f.t_spring+'%。',{T:30});
+if(b===2&&rank>=3)return row('神圣屏障',{n:s.bell},3,stSI('p_bell','bell'),'#ffeb9d','放完 3 次双重庇护，下一次金钟多撑 2 秒。');
+if(b===3&&rank){
+const d=on('drain'),v=d?d.khReady&&khReady(g,'p_drain')?3:d.khReady?0:d.khDual||0:0;
+return row('共鸣',{n:v+1e-6},3,stSI('p_drain','drain'),'#ca96ff','灼痕和灼魂在目标身上同时烧满 3 秒，下一次灼魂伤害提高 40%。',{part:v%1})
+}
+}
+return null
+}
+function khPathBits(g,p){
+const {rank,s}=khPathNow(g,p),out=[];if(!rank)return out;
+const add=(k,n,ic,end,T,d,st)=>{if(end>g.t||st>0)out.push({k:'path:'+k,n,ic,good:true,t:end>g.t?end-g.t:0,T:T||0,d,...(st>0?{st,stk:1}:{})})};
+add('ice','冰川爆裂',stSI('m_ice','ice'),s.iceUntil,8,'8 秒内再放一发强化冰刺，就在目标身上炸开。');
+add('storm','天雷引',stSI('m_chain','chain'),s.stormUntil,8,'8 秒内充能再满一次，就引下天雷。');
+add('bond','心灵相通','paw',s.bondUntil,5,'你和契兽的普攻都快一成半。');
+if(p.cls==='rogue'){
+if(p.flags.khBranch===2)out.push({k:'path:seep',n:'渗透',ic:'poison',good:true,st:s.ticks||0,stk:1,d:'自己的毒再跳 '+(6-(s.ticks||0))+' 次，下一次淬毒多结算一截毒伤。'});
+const z=s.shade;
+if(z?.until>g.t&&!z.ready&&!z.locked)add('shade','残影','shadow',z.until,6,'残影还在。两次直接暴击以后，再按影步就能回去。',z.n);
+add('back','影返歇着','shadow',s.next,5,'刚回去过，这几秒里再影步不能触发影返。')
+}
+if(p.cls==='paladin'&&p.flags.khBranch===2&&p.flags.t_glow&&rank>=3)
+add('dawn','光明降临',stSI('pl_dawn','dawn'),0,0,'放完 3 次强化圣疗，下一次普照治疗提高 40%，法力减半。',s.dawn);
+return out
+}
+const CORE_CELL=58,CORE_PIPS=8;
+const khCoreCell=e=>e.k==='khSu6'||e.k==='khSu4'||e.k.startsWith('khOr:');
+function khCoreStates(c,p,list,cx,y,w){
+const main=list.find(e=>e.k==='khMain'),fit=Math.max(1,Math.floor(w/CORE_CELL));
+const cells=list.filter(khCoreCell).slice(0,fit);
+let up=main?CORE_PIPS:0;const bar=y-3-ST_SZ.me/2-up;
+if(main)khCorePips(c,p,main,cx,y-1.5-CORE_PIPS/2,w,cells.length?bar:0);
+if(cells.length){khOrStrip(c,p,cells,cx,bar,w);up+=ST_SZ.me+6}
+return {up,used:new Set([...cells,...main?[main,...list.filter(e=>e.k===main.same)]:[]])}
+}
+function khCorePips(c,p,e,cx,y,w,tipY){
+const x=cx-w/2,h=CORE_PIPS-3,extra=e.room||0,gap=extra?5:0,one=(w-gap)/(e.max+extra),pad=one<18?.8:1.2;
+const full=e.num>=e.max,fading=e.t>0&&e.T>=4&&e.t<Math.min(3,e.T*.4)&&Math.sin(NOW*14)<0;
+c.save();
+rr(c,x-2,y-h/2-1.5,w+4,h+3,3);c.fillStyle='rgba(11,14,21,.94)';c.fill();
+c.lineWidth=.8;c.strokeStyle=full?e.hue:'#8b7650';c.stroke();
+for(let i=0;i<e.max+extra;i++){
+const far=i>=e.max,a=x+i*one+(far?gap:0)+pad,b=one-2*pad,on=far?i-e.max<e.more:i<e.num;
+c.fillStyle=far?'#3b2f38':'#30343f';c.fillRect(a,y-h/2,b,h);
+const part=!on&&!far&&i===e.num&&e.part>0?Math.min(1,e.part):0;
+if(on||part){
+c.globalAlpha=on?fading?.35:1:.45;
+c.fillStyle=far?'#ff9cc8':e.hue;c.fillRect(a,y-h/2,on?b:b*part,h);
+if(on&&!far&&i<(e.over||0)){c.fillStyle='rgba(255,250,225,.75)';c.fillRect(a,y-h/2,b,h)}
+else if(on){c.fillStyle='rgba(255,255,255,'+(full?.38:.2)+')';c.fillRect(a,y-h/2,b,h*.42)}
+c.globalAlpha=1
+}
+}
+c.restore();
+HUD.stHit.push({x:cx,y,r:CORE_PIPS/2+1,half:w/2,e,u:p.id,mode:'me',tipY})
 }
 function stCollectMe(G, u, add) {
 if(u.cls==='warrior'&&khWarSudden(G,u))add({k:'khSudden',n:'猝死',ic:'warexec',good:true,t:u.khSuddenUntil-G.t,T:8,
 d:'手动按下斩杀，无视目标血量，按 50 怒气结算且不消耗怒气。'});
 for(const common of [false,true]){const orange=khOrStatus(G,u,common);if(orange)add(orange)}
+for(const e of khSuStates(G,u))add(e);
+const main=khMainStatus(G,u);if(main)add(main);
+for(const e of khPathBits(G,u))add(e);
 const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
 if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
 if(khPathWallNow(G,u)>0){const w=u.khPathWall;add({k:'khPathWall',n:w.name,ic:'ward',good:true,t:w.until-G.t,T:w.dur,d:'还能吸收 '+stR(w.amount)+' 点伤害，先于普通护盾结算。'})}
@@ -53435,12 +53573,11 @@ if(soul?.cd>G.t&&u.flags?.khLegend){
 const it=ITEM[KH_LEGEND[u.flags.khLegend]];
 add({k:'khRest',n:it.n+' · 冷却',ic:'sx_stun',good:true,t:soul.cd-G.t,T:12,d:it.legendText})
 }
-if (u.stk && u.stk.n > 0) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
+if (u.stk && u.stk.n > 0 && main?.label !== stkName(u.stk.id)) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
 if (u.shield > 0) add({ k: 'shield', n: '护盾', ic: 'ward', good: true, t: u.shieldT, T: stTot(u, u.shieldT, ST_SHT), d: '还能挡约 ' + stR(u.shield) + ' 点伤害' });
 if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstreak', '连珠'), ic: stSI('m_pyro', 'pyro'), good: true, d: '下一发炎爆无需读条。' });
 if (u.steady && u.flags && u.flags.steady) add({ k: 'steady', n: stTN('steady', '蓄势'), ic: 'aim', good: true, d: stTD('steady') });
 if (u.cls === 'warrior' && u.role === 'dps' && u.lv >= WAR_OVF.lv && u.res >= WAR_OVF.at) add({ k: 'overflow', n: '怒溢', ic: 'sx_overflow', good: true, d: '怒气 ' + WAR_OVF.at + ' 以上：普通攻击自动多耗 ' + WAR_OVF.cost + ' 怒气、多砍一截' });
-for (const r of khSuStates(G, u)) add(r);
 stMarks(G, u, add);
 const pb = G.pb || {}; for (const k in pb) if (pb[k] > 0 && SK[k]) add({ k: 'pb:' + k, n: SK[k].n, ic: SK[k].ic, good: true, long: true, t: pb[k], T: Math.max(600, pb[k]), d: stSD(k) });
 }
@@ -53541,12 +53678,8 @@ const h = stRow(c, G, u, stCollect(G, u, 'tg'), x, y + 3 + ST_SZ.tg / 2, w, 'tg'
 }
 function stRowMe(c, G, P, x, y, w) {
 stBegin(); if (!stOn(G) || !P || !P.alive) return 0;
-const list=stCollect(G,P,'me'),yc=y-3-ST_SZ.me/2,cx=x+w/2;
-const bars=list.filter(e=>e.k?.startsWith?.('khOr:')).sort((a,b)=>b.core-a.core);
-if(bars.length>1 && w<116)bars.pop();
-if(bars.length)khOrStrip(c,P,bars,cx,yc,w);
-const rest=bars.length?list.filter(e=>!bars.includes(e)):list,offset=bars.length?ST_SZ.me+6:0;
-return offset+stRow(c,G,P,rest,x,yc-offset,w,'me');
+const list=stCollect(G,P,'me'),{up,used}=khCoreStates(c,P,list,x+w/2,y,w);
+return up+stRow(c,G,P,list.filter(e=>!used.has(e)),x,y-3-ST_SZ.me/2-up,w,'me');
 }
 function hudMeterFill(c,x,y,w,h,f,color){
 const filled=w*Math.max(0,Math.min(1,f));
@@ -53564,7 +53697,7 @@ c.restore()
 function statusTap(p) {
 if (!stOn(G)) return false;
 for (const h of HUD.stHit || []) if (h.half ? Math.abs(p.x-h.x)<=h.half&&Math.abs(p.y-h.y)<=h.r : Math.hypot(p.x - h.x, p.y - h.y) <= h.r) {
-const T = HUD.stTip; HUD.stTip = T && T.k === h.e.k && T.u === h.u ? null : { k: h.e.k, u: h.u, mode: h.mode, x: h.x, y: h.y, at: NOW, snap: h.e, list: h.list || null }; sfx('click', .5); return true;
+const T = HUD.stTip; HUD.stTip = T && T.k === h.e.k && T.u === h.u ? null : { k: h.e.k, u: h.u, mode: h.mode, x: h.x, y: h.tipY || h.y, at: NOW, snap: h.e, list: h.list || null }; sfx('click', .5); return true;
 }
 if (HUD.stTip) { const B = HUD.stTipBox; HUD.stTip = null; if (B && p.x >= B.x && p.x <= B.x + B.w && p.y >= B.y && p.y <= B.y + B.h) return true }
 return false;
@@ -53578,11 +53711,12 @@ if (NOW - T.at > 6) { HUD.stTip = null; return }
 const u = G.byId[T.u]; let e = T.snap, gone = false;
 if (!T.list) { const L = u && u.alive ? stCollect(G, u, T.mode) : []; const now = L.find(x => x.k === T.k); if (now) { e = now; T.snap = now } else gone = true }
 const W = 214, F1 = '600 12px ' + FONT, F2 = '11px ' + FONT, lines = [];
-let head = e.n; if (!T.list && (e.st > 1 || (e.st > 0 && e.stk))) head += '  ' + e.st + ' 层'; if (e.badge) head += '  ' + e.badge;
+const core=!T.list && (e.k==='khMain' || khCoreCell(e));
+let head = e.n; if (!T.list && !core && (e.st > 1 || (e.st > 0 && e.stk))) head += '  ' + e.st + ' 层'; if (e.badge) head += '  ' + e.badge;
 let sub = '';
 if (T.list) { c.font = F2; for (const x of T.list) lines.push(x.n + (x.st > 1 ? ' ' + x.st + ' 层' : '') + (x.t > 0 ? '  ' + stSec(x.t) : '')) }
 else {
-if (gone) sub = '已经没了'; else if (e.k?.startsWith?.('khOr:')) sub = e.label+' · '+e.value;
+if (gone) sub = '已经没了'; else if (core) sub = (e.label===e.n?'现在 ':e.label+' · ')+e.value+(e.t>0&&!/秒/.test(e.value)?' · 还剩 '+stSec(e.t):'');
 else if (e.t > 0) sub = '还剩 ' + stSec(e.t);
 if (T.mode === 'tg' && e.by !== undefined && !e.good) sub += (sub ? ' · ' : '') + stWho(G, e.by) + '挂的';
 if (e.disp) sub += (sub ? ' · ' : '') + '能驱散';
@@ -53877,14 +54011,6 @@ if(label||!['spark','fang','soul','baizebeat'].includes(e.kind))burst(x,y,z,labe
 if(khFxEnabled()&&['pillar','sun','debt','dragons'].includes(e.kind))FX.shake=Math.max(FX.shake,3);
 if(label)ftext(x,y,(t?utop(t):30)+15,label,'#ffd27a',14,{life:1.1});
 if(sound)sfx(sound,label?.6:.35)
-}
-function khSuStates(g,u){
-const s=u.khSu,tier=u.flags?.khSu6;
-if(!tier||!s||!khSuOn(g,u))return [];
-const row=KH_V2_SETS[s.key][tier-1],ic=SK[u.sk?.[SK_SLOTS]]?.ic||'gem',r=s.gauge;
-const on=s.fxUntil>g.t, line=r?r.label+' '+r.value+'/'+r.max+'。':'';
-return [{k:'khSu6',n:'T'+tier+' · '+row[0],ic,good:true,d:line+khSuitText(s.key,tier,3),
-...(r?{st:r.value,stk:1}:{}),...(on?{t:s.fxUntil-g.t,T:s.fxDur}:{})}]
 }
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 let UI_T = 0, SCREEN = 'title', SEL = 0, MENU_TAB = 'char', ITEM_SEL = null, SK_SEL = 0, TAL_SEL = '', Q_SEL = '', NPC_ON = null, DEL_ARM = 0;

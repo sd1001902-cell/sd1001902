@@ -184,10 +184,6 @@ khRegister('warrior',[
     },
     after(g,u,p,id,tg,a) {
       if (a && id==='w_bloodblade' && u.alive) healU(g,u,u,u.hpMax*.05,1);
-    },
-    note(g,u,p) {
-      if (p.rank>=2 && u.stk?.id==='fury' && u.stk.n>=t2fury(u)) return '饕血 '+(p.s.gain||0)+'/'+t2fury(u);
-      return p.s.one?'狂乱 1/2':'';
     }
   }
 ]);
@@ -278,8 +274,7 @@ khRegister('rogue',[
       let seconds=p.rank>=2?3:1;
       if (p.rank>=4 && u.flags.t_plaguebody && g.fz.some(z=>z.k==='cloud' && z.follow===u.id && z.t>0 && dist(u,tg)<=z.r+tg.r)) seconds++;
       dealDmg(g,u,tg,b.dps*seconds,{raw:1,nocrit:1,khExtra:1});
-    },
-    note(g,u,p) { return '渗透 '+(p.s.ticks||0)+'/6' }
+    }
   },
   {
     name:'影返', id:'r_step', color:'#bba8ff', skills:['r_step'],
@@ -315,11 +310,6 @@ khRegister('rogue',[
       if (p.rank<2 || z.locked || (z.n<2 && !(p.rank>=4 && u.flags.t_windshadow && hasBuff(u,'flurry')))) return;
       z.ready=!!khOffer(g,u,{self:true,bypass:true,strict:true,free:true,dur:z.until-g.t,
         desc:'再次点击影步返回残影处。保留原冷却，不会重新获得暴击率加成。'+(p.rank>=3?'影返时恢复 30 能量，残影追击当前目标。':'')});
-    },
-    note(g,u,p) {
-      const z=p.s.shade;
-      if (p.s.next>g.t+1e-7) return '影返 '+Math.ceil(p.s.next-g.t)+'秒';
-      return z && !z.locked && !z.ready && z.until-g.t>=2 && p.rank>=2?'共鸣 '+z.n+'/2':'';
     }
   }
 ]);

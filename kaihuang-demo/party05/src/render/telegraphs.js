@@ -59,19 +59,20 @@ function drawMechTop(c, G, t) {
   /* 永夜机关在血条与战斗数字之后、界面之前绘制。 */
 }
 
-/* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标头上的破甲、圣印 —— */
+/* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标脚下的破甲、圣印。
+   野外和副本里这些数都在血条上方那一排（ui/core-states.js），脚下不再写一遍；竞技场、战场没有那一排，照旧写在脚下 —— */
 function drawSys(c, G, t) {
-  const P = G.player, Z = VIEW.z; if (!P.alive) return; const [X, Y] = W2S(P.x, P.y);
-  if (P.cls === 'rogue') {
+  const P = G.player, Z = VIEW.z, feet = !stOn(G); if (!P.alive) return; const [X, Y] = W2S(P.x, P.y);
+  if (feet && P.cls === 'rogue') {
     const gem = (at, r, col, edge) => { const x = X + at, y = Y + 17 * Z; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * .9, y); c.lineTo(x, y + r); c.lineTo(x - r * .9, y); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = edge; c.lineWidth = 1; c.stroke() };
     const n = P.cp || 0, room = khComboRoom(G, P), more = khComboSpare(G, P);
     for (let i = 0; i < 5; i++) gem((i - 2) * 9, 4, i < n ? (n >= 4 ? '#ff6a48' : '#ffd766') : 'rgba(0,0,0,.5)', 'rgba(0,0,0,.8)');
     for (let i = 0; i < room; i++) gem(30 + i * 9, 4, i < more ? '#ff9cc8' : 'rgba(0,0,0,.5)', i < more ? 'rgba(0,0,0,.8)' : 'rgba(232,154,176,.85)');      // 青丘藏锋多存的几点：隔开一点，粉色，空着也留个框
   }
-  if (P.stk) txt(c, stkName(P.stk.id) + ' ' + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
+  if (feet && P.stk) txt(c, stkName(P.stk.id) + ' ' + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
   for (const [id, s] of [['berserk', '狂暴'], ['flurry', '疾风'], ['shcrit', '影袭'], ['reflect', '盾反'], ['immune', '圣盾']]) if (hasBuff(P, id)) { txt(c, s, X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break }
   if (P.hot || (G.khProc && khReady(G,'m_pyro'))) txt(c, '炎爆 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
-  const tg = G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder', P.id), sl = hasBuff(tg, 'seal', P.id), b = sd ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
+  const tg = feet && G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder', P.id), sl = hasBuff(tg, 'seal', P.id), b = sd ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
 }
 
 /* —— 第二个副本「凶水泽」的机制画面：火引的火圈、焚天时石柱背后的安全区、同命鸟的护羽、水火分界、水幕和火婴 —— */

@@ -39,7 +39,8 @@ khOrDefine('rogue0',{
     if(fill>0&&(u.cp||0)<5)return {label:'攒满',value:Math.ceil(fill)+'秒',fraction:fill/K.fill,steps:3,hue:'#d9b8ff',
       hot:['r_cut','r_stab'],tip:'下一次撕裂或背刺直接攒满连击点'+(s.tier>=2?'，并回 '+K.res+' 点能量。':'。')};
     if(wait>0)return {label:'三影',value:Math.ceil(wait)+'秒',fraction:wait/K.wait,steps:3,hue:'#b58cf0',
-      hot:(u.cp||0)>=4?['r_exec']:[],tip:'下一次处决伤害提高 '+Math.round(K.exec[s.tier-1]*100)+'%。'}
+      hot:(u.cp||0)>=4?['r_exec']:[],tip:'下一次处决伤害提高 '+Math.round(K.exec[s.tier-1]*100)+'%。'};
+    return khOrIdle(g,u,'r_step','影步','#b58cf0')
   }
 });
 
@@ -64,7 +65,7 @@ khOrDefine('rogue1',{
   },
   hud(g,u,s){
     const t=g.byId[u.target],low=khOrFoe(t)&&khRogLow(t),two=s.tier>=2,per=KH_ROG.venom.per;
-    if(!low&&!two)return;
+    if(!low&&!two)return {label:'蛊发',value:'等残血',fraction:0,steps:1,hue:'#90d060',tip:''};
     const r={label:low?'蛊发':'养蛊',value:low?'+'+Math.round(KH_ROG.venom.add[s.tier-1]*100)+'%':s.sum+'/'+per,
       fraction:two?s.sum/per:1,steps:two?5:1,hue:low?'#c8f07a':'#90d060',hot:[],
       tip:(low?'目标残血，毒伤正在加成。':'')+(two?'再花 '+(per-s.sum)+' 点能量，万毒噬心早 '+KH_ROG.venom.cut+' 秒好。':'')};
@@ -104,7 +105,8 @@ khOrDefine('rogue2',{
     const b=hasBuff(u,'flurry'),hue='#a797ff';
     if(b)return {label:'疾风',value:Math.ceil(b.t)+'秒',fraction:b.t/Math.max(b.t,s.len||0),steps:5,hue,hot:(u.cp||0)>=4?['r_exec']:[],
       tip:'处决伤害提高 '+Math.round(KH_ROG.night.exec[s.tier-1]*100)+'%。'+(s.more?'这一轮疾风已多续 '+s.more.toFixed(1)+' 秒。':'')};
-    if(s.back>g.t&&!(u.cds.r_step>0))return {label:'影步',value:'就绪',fraction:1,steps:1,hue,hot:['r_step'],tip:'疾风结束，影步已就绪。'}
+    if(s.back>g.t&&!(u.cds.r_step>0))return {label:'影步',value:'就绪',fraction:1,steps:1,hue,hot:['r_step'],tip:'疾风结束，影步已就绪。'};
+    return khOrIdle(g,u,'r_flurry','疾风',hue)
   }
 });
 
@@ -135,9 +137,8 @@ khOrDefine('rogueC',{
   },
   hud(g,u,s){
     const left=s.until-g.t,on=left>0,n=s.extra||0,i=s.tier-1,K=KH_ROG.knife,t=g.byId[u.target];
-    if(!on&&!n)return;
     const far=on&&khOrFoe(t)&&!khRogNear(u,t)&&dist(u,t)-t.r<=K.range[i];
-    return {label:on?'飞刃':'藏锋',value:on?Math.ceil(left)+'秒':'+'+n,fraction:on?left/K.dur[i]:n/K.room[i],steps:on?5:K.room[i],hue:'#e89ab0',
+    return {label:on?'飞刃':'藏锋',value:on?Math.ceil(left)+'秒':n+'/'+K.room[i],fraction:on?left/K.dur[i]:n/K.room[i],steps:on?5:K.room[i],hue:'#e89ab0',
       tip:(on?'下一次处决能在 '+K.range[i]+' 码内放出。':'')+(n?'多存了 '+n+' 个连击点，处决后补回来。':''),
       hot:on&&(far?u.cp>0:u.cp>=5)?['r_exec']:[],swap:far?{r_exec:{n:'飞刃'}}:undefined}
   }

@@ -105,6 +105,12 @@ function khOrWant(g,u,tg,foes,still){
   return false
 }
 /* ---------- 各职业共用的小工具 ---------- */
+// 要等某个技能放出来才起作用的橙装，闲着时状态条写那个技能还有几秒好。格子一直在，位置不跳
+function khOrIdle(g,u,id,label,hue){
+  if(!u.sk.includes(id))return {label,value:'没带',fraction:0,steps:1,hue,tip:'技能栏上没有'+SK[id].n+'，这件橙装用不出来。'};
+  const cd=u.cds[id]||0;
+  return {label,value:cd?Math.ceil(cd)+'秒':'就绪',fraction:1-Math.min(1,cd/(khOrCd(g,u,id)||1)),steps:1,hue,tip:''}
+}
 // 这一下伤害、治疗算哪一招（伤害统计的记账，见 statistics.js）
 function khOrSrc(g,u){const L=g.led;return L&&L.cu===u.id?L.ck||'':''}
 function khOrSkill(g,u,o){return o.khAuto?'auto':o.khFang?'pet':o.khSkill||o.khFrom||khOrSrc(g,u)}

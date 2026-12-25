@@ -1,4 +1,4 @@
-/* 团本套装的画面和状态图标。只读内核报来的 khSu 事件（combat/suits.js），不改内核、不掷内核随机数。
+/* 团本套装触发时的画面，攒到第几下画在 ui/core-states.js。只读内核报来的 khSu 事件（combat/suits.js），不改内核、不掷内核随机数。
    [光的颜色, 粒子, 跳出来的字, 声音, 圈的大小] */
 const KH_SU_FX={
   guard:['255,220,150','gold','','',44],gate:['200,150,90','gold','狱门','shield',150],
@@ -39,13 +39,4 @@ function khSuFX(g,e){
   if(khFxEnabled()&&['pillar','sun','debt','dragons'].includes(e.kind))FX.shake=Math.max(FX.shake,3);
   if(label)ftext(x,y,(t?utop(t):30)+15,label,'#ffd27a',14,{life:1.1});
   if(sound)sfx(sound,label?.6:.35)
-}
-// 只显示本主修真正激活的六件套进度。两件与四件见装备详情。
-function khSuStates(g,u){
-  const s=u.khSu,tier=u.flags?.khSu6;
-  if(!tier||!s||!khSuOn(g,u))return [];
-  const row=KH_V2_SETS[s.key][tier-1],ic=SK[u.sk?.[SK_SLOTS]]?.ic||'gem',r=s.gauge;
-  const on=s.fxUntil>g.t, line=r?r.label+' '+r.value+'/'+r.max+'。':'';
-  return [{k:'khSu6',n:'T'+tier+' · '+row[0],ic,good:true,d:line+khSuitText(s.key,tier,3),
-    ...(r?{st:r.value,stk:1}:{}),...(on?{t:s.fxUntil-g.t,T:s.fxDur}:{})}]
 }

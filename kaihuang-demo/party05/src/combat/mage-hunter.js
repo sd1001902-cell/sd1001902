@@ -85,8 +85,7 @@ khRegister('mage',[
       }else if(crit && o.khFrom==='m_phoenix' && s.bird){
         s.bird=false;khArcFire(g,u,1);
       }
-    },
-    note(g,u,p){if(p.rank>=3&&p.s.embers)return p.s.embers>=4?'炎弹必暴':'薪火 '+p.s.embers+'/4'}
+    }
   },
   {
     name:'玄霜',id:'m_ice',color:'#8cdcff',skills:['m_ice'],
@@ -102,8 +101,7 @@ khRegister('mage',[
     hit(g,u,p,src,tg,amount,crit,o){
       if(src!==u || o.khFrom!=='m_ice'&&o.khFrom!=='m_frostbolt'&&o.khFrom!=='m_shatter')return;
       if(o.khFrom==='m_frostbolt'&&khBurstKey(g,u)==='m_winter')khArcIce(g,u,p);else if((p.s.fing=(p.s.fing??.4)+.3)>=1-1e-9){p.s.fing-=1;khArcIce(g,u,p)}
-    },
-    note(g,u,p){if(p.s.iceUntil>g.t)return '冰川爆裂 1/2'}
+    }
   },
   {
     name:'雷电过载',id:'m_chain',color:'#c29cff',skills:['m_chain'],
@@ -119,8 +117,7 @@ khRegister('mage',[
       const s=p.s;
       if(id==='m_chain'&&a&&!u.flags.t_discharge){u.stk=null;return}
       if(!s.full)khArcOverload(g,u,tg,p);
-    },
-    note(g,u,p){if(p.s.stormUntil>g.t)return '天雷引 1/2'}
+    }
   }
 ]);
 
@@ -199,9 +196,7 @@ khRegister('hunter',[
         p.s.bondUntil=g.t+5;
         gainRes(u,30);
       }
-    },
-    note(g,u,p){if(p.s.bondUntil>g.t)return '心灵相通 '+Math.ceil(p.s.bondUntil-g.t)+'秒';
-      if(p.s.bites&&u.target===p.s.prey)return '狰啸 '+p.s.bites+'/5'}
+    }
   },
   {
     name:'狩猎本能',id:'h_bomb',color:'#ffb369',skills:['h_quick','h_bomb'],

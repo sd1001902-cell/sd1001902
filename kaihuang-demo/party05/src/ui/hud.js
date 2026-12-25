@@ -24,10 +24,11 @@ function hudLayout() {
   HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
   // 血条、状态、读条和开怪键共享中间的可用空间，避让两侧触控区和底部手势条。
   const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
-  const w = Math.min(216, hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
+  // 核心增益那一条和血条一样宽，三格要排得开。居中放得下就到 240，放不下照旧 216
+  const w = Math.min(Math.max(216, Math.min(240, LW - 2 * lo, 2 * hi - LW)), hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
   HUD.vitals = { x, y:floor - 46, w };
-  // 操作按钮下沿另有 6px 可点，留出两行状态的触控范围。提示增减时按钮不跳动。
-  HUD.ctx = { x:0, y:floor - 132, w:144, h:30 };
+  // 操作按钮下沿另有 6px 可点，留出主修小格、核心增益、小圆圈三排的触控范围。提示增减时按钮不跳动。
+  HUD.ctx = { x:0, y:floor - 141, w:144, h:30 };
   const bh = Math.min(LH - 76, (LW - 40) * ZONE.h / ZONE.w), bw = bh * ZONE.w / ZONE.h;
   HUD.bigMap = { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh };
   hudCtxLayout(0);
@@ -351,12 +352,6 @@ function drawHud(c, G) {
       txt(c,C.res.n+' '+Math.floor(P.res),cx,y+20,'700 8.5px '+FONTN,'#fff8e6','center',2)
     }
     stRowMe(c, G, P, x, y - 2, w);
-    const path=G.khPathState;
-    if(!P.cast && path?.d.note && P.alive && !G.auto){
-      const desc=path.d.note(G,P,path);
-      // 没有读条时借用读条位置，和上方的增减益、开怪键、临时提示错开。
-      if(desc)txt(c,desc,cx,y+33,'600 10px '+FONT,path.d.color,'center',3);
-    }
     if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); const own=khOrCastName(P); c.fillStyle = own.alt?'#ff9c3e':khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, own.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
   if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
@@ -660,10 +655,15 @@ function stCollect(G, u, mode) {
 const ST_STUNT = new WeakMap();
 /* 主角：叠层、护盾、天赋触发、怒溢、首领点名、全队长期增益 */
 /* @include ui/orange-states.js */
+/* @include ui/core-states.js */
 function stCollectMe(G, u, add) {
   if(u.cls==='warrior'&&khWarSudden(G,u))add({k:'khSudden',n:'猝死',ic:'warexec',good:true,t:u.khSuddenUntil-G.t,T:8,
     d:'手动按下斩杀，无视目标血量，按 50 怒气结算且不消耗怒气。'});
+  // 核心增益：两件橙装、套装、主修自己攒的层数。画在血条上方那一条（ui/core-states.js），不进小圆圈
   for(const common of [false,true]){const orange=khOrStatus(G,u,common);if(orange)add(orange)}
+  for(const e of khSuStates(G,u))add(e);
+  const main=khMainStatus(G,u);if(main)add(main);
+  for(const e of khPathBits(G,u))add(e);
   const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
   if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
   if(khPathWallNow(G,u)>0){const w=u.khPathWall;add({k:'khPathWall',n:w.name,ic:'ward',good:true,t:w.until-G.t,T:w.dur,d:'还能吸收 '+stR(w.amount)+' 点伤害，先于普通护盾结算。'})}
@@ -678,12 +678,11 @@ function stCollectMe(G, u, add) {
     const it=ITEM[KH_LEGEND[u.flags.khLegend]];
     add({k:'khRest',n:it.n+' · 冷却',ic:'sx_stun',good:true,t:soul.cd-G.t,T:12,d:it.legendText})
   }
-  if (u.stk && u.stk.n > 0) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
+  if (u.stk && u.stk.n > 0 && main?.label !== stkName(u.stk.id)) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
   if (u.shield > 0) add({ k: 'shield', n: '护盾', ic: 'ward', good: true, t: u.shieldT, T: stTot(u, u.shieldT, ST_SHT), d: '还能挡约 ' + stR(u.shield) + ' 点伤害' });
   if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstreak', '连珠'), ic: stSI('m_pyro', 'pyro'), good: true, d: '下一发炎爆无需读条。' });
   if (u.steady && u.flags && u.flags.steady) add({ k: 'steady', n: stTN('steady', '蓄势'), ic: 'aim', good: true, d: stTD('steady') });
   if (u.cls === 'warrior' && u.role === 'dps' && u.lv >= WAR_OVF.lv && u.res >= WAR_OVF.at) add({ k: 'overflow', n: '怒溢', ic: 'sx_overflow', good: true, d: '怒气 ' + WAR_OVF.at + ' 以上：普通攻击自动多耗 ' + WAR_OVF.cost + ' 怒气、多砍一截' });
-  for (const r of khSuStates(G, u)) add(r);      /* 团本套装（ui/suits.js） */
   stMarks(G, u, add);
   const pb = G.pb || {}; for (const k in pb) if (pb[k] > 0 && SK[k]) add({ k: 'pb:' + k, n: SK[k].n, ic: SK[k].ic, good: true, long: true, t: pb[k], T: Math.max(600, pb[k]), d: stSD(k) });
 }
@@ -791,15 +790,11 @@ function stRowTarget(c, G, u, x, y, w) {
   stBegin(); if (!stOn(G) || !u || !u.alive) return 0;
   const h = stRow(c, G, u, stCollect(G, u, 'tg'), x, y + 3 + ST_SZ.tg / 2, w, 'tg'); HUD.stH = Math.max(HUD.stH || 0, h); return h;
 }
-/* 主角状态以血条为中线。橙装固定在下，增减益单独居中，增减图标不会推走橙装。 */
+/* 主角状态以血条为中线。核心增益固定贴着血条，日常的小圆圈单独居中排在它上面，圆圈增减不会推走核心。 */
 function stRowMe(c, G, P, x, y, w) {
   stBegin(); if (!stOn(G) || !P || !P.alive) return 0;
-  const list=stCollect(G,P,'me'),yc=y-3-ST_SZ.me/2,cx=x+w/2;
-  const bars=list.filter(e=>e.k?.startsWith?.('khOr:')).sort((a,b)=>b.core-a.core);
-  if(bars.length>1 && w<116)bars.pop();   // 极窄时通用橙仍在图标行可点
-  if(bars.length)khOrStrip(c,P,bars,cx,yc,w);
-  const rest=bars.length?list.filter(e=>!bars.includes(e)):list,offset=bars.length?ST_SZ.me+6:0;
-  return offset+stRow(c,G,P,rest,x,yc-offset,w,'me');
+  const list=stCollect(G,P,'me'),{up,used}=khCoreStates(c,P,list,x+w/2,y,w);
+  return up+stRow(c,G,P,list.filter(e=>!used.has(e)),x,y-3-ST_SZ.me/2-up,w,'me');
 }
 // 只让亮面覆盖实际血量与资源，末端空槽保持暗色。
 function hudMeterFill(c,x,y,w,h,f,color){
@@ -819,7 +814,7 @@ function hudMeterFill(c,x,y,w,h,f,color){
 function statusTap(p) {
   if (!stOn(G)) return false;
   for (const h of HUD.stHit || []) if (h.half ? Math.abs(p.x-h.x)<=h.half&&Math.abs(p.y-h.y)<=h.r : Math.hypot(p.x - h.x, p.y - h.y) <= h.r) {
-    const T = HUD.stTip; HUD.stTip = T && T.k === h.e.k && T.u === h.u ? null : { k: h.e.k, u: h.u, mode: h.mode, x: h.x, y: h.y, at: NOW, snap: h.e, list: h.list || null }; sfx('click', .5); return true;
+    const T = HUD.stTip; HUD.stTip = T && T.k === h.e.k && T.u === h.u ? null : { k: h.e.k, u: h.u, mode: h.mode, x: h.x, y: h.tipY || h.y, at: NOW, snap: h.e, list: h.list || null }; sfx('click', .5); return true;
   }
   if (HUD.stTip) { const B = HUD.stTipBox; HUD.stTip = null; if (B && p.x >= B.x && p.x <= B.x + B.w && p.y >= B.y && p.y <= B.y + B.h) return true }
   return false;
@@ -833,11 +828,12 @@ function drawStatusTip(c, G) {
   const u = G.byId[T.u]; let e = T.snap, gone = false;
   if (!T.list) { const L = u && u.alive ? stCollect(G, u, T.mode) : []; const now = L.find(x => x.k === T.k); if (now) { e = now; T.snap = now } else gone = true }
   const W = 214, F1 = '600 12px ' + FONT, F2 = '11px ' + FONT, lines = [];
-  let head = e.n; if (!T.list && (e.st > 1 || (e.st > 0 && e.stk))) head += '  ' + e.st + ' 层'; if (e.badge) head += '  ' + e.badge;
+  const core=!T.list && (e.k==='khMain' || khCoreCell(e));      // 核心增益的数字写在第二行
+  let head = e.n; if (!T.list && !core && (e.st > 1 || (e.st > 0 && e.stk))) head += '  ' + e.st + ' 层'; if (e.badge) head += '  ' + e.badge;
   let sub = '';
   if (T.list) { c.font = F2; for (const x of T.list) lines.push(x.n + (x.st > 1 ? ' ' + x.st + ' 层' : '') + (x.t > 0 ? '  ' + stSec(x.t) : '')) }
   else {
-    if (gone) sub = '已经没了'; else if (e.k?.startsWith?.('khOr:')) sub = e.label+' · '+e.value;
+    if (gone) sub = '已经没了'; else if (core) sub = (e.label===e.n?'现在 ':e.label+' · ')+e.value+(e.t>0&&!/秒/.test(e.value)?' · 还剩 '+stSec(e.t):'');
     else if (e.t > 0) sub = '还剩 ' + stSec(e.t);
     if (T.mode === 'tg' && e.by !== undefined && !e.good) sub += (sub ? ' · ' : '') + stWho(G, e.by) + '挂的';
     if (e.disp) sub += (sub ? ' · ' : '') + '能驱散';

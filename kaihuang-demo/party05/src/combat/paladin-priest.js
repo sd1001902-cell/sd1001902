@@ -100,14 +100,12 @@ khRegister('paladin',[
        break;
      }
    },
-   after(g,u,p,id){if(id==='pl_shield' && p.rank===4 && u.flags.t_returnlight)khHolyWall(g,u,p)},
-   note(g,u,p){if(p.s.hits)return '壁垒 '+p.s.hits+'/5'}
+   after(g,u,p,id){if(id==='pl_shield' && p.rank===4 && u.flags.t_returnlight)khHolyWall(g,u,p)}
   },
   {name:'圣辉',id:'pl_light',color:'#ffdf91',skills:['pl_strike','pl_light'],
    steps:['裁决暴击或圣疗有效治疗生命低于 40% 的队友，下次圣疗瞬发。','神恩使这次圣疗提高 30%，另为附近生命最低的队友治疗一半。','完成 3 次强化圣疗，下次普照治疗量提高 40%，法力消耗减半。','开启日冕时立即获得圣辉。'],
    hit(g,u,p,src,t,amount,crit,o){if(src===u && crit && o.khFrom==='pl_strike')khHolyGrace(g,u,p)},
-   after(g,u,p,id){if(id==='pl_corona' && p.rank===4)khHolyGrace(g,u,p)},
-   note(g,u,p){if(p.s.dawn)return '光明降临 '+p.s.dawn+'/3'}
+   after(g,u,p,id){if(id==='pl_corona' && p.rank===4)khHolyGrace(g,u,p)}
   },
   {name:'神圣裁决',id:'pl_judge',color:'#ffc554',skills:['pl_strike','pl_judge'],
    steps:['野外和副本中，所有技能耗蓝降低 25%。你叠的圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，獬豸追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
@@ -225,8 +223,7 @@ khRegister('priest',[
          if(other)other.t=Math.max(other.t,5);
        }
      }
-   },
-   note(g,u,p){if(p.s.bell)return '神圣屏障 '+p.s.bell+'/3'}
+   }
   },
   {name:'灵魂共鸣',id:'p_drain',color:'#ca96ff',skills:['p_smite','p_drain'],
    steps:['野外和副本中，所有技能耗蓝降低 25%，咒焰只耗 30 点。同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','勾魂使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],

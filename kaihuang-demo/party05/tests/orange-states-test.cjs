@@ -53,7 +53,8 @@ function checkOrangeStates(){
   size(844,390,47);CV=canvas(LW*PXS,LH*PXS);CX=CV.getContext('2d');bakeVignette();afterStage();hudMeta();VIEW.z=.96;CAM.x=-27;CAM.y=-40;
   G.zones=[{s:b.id,kind:'circle',x:-30,y:89,dur:2,t:.73,r:86}];
   render(G,.5);CX.setTransform(PXS,0,0,PXS,0,0);drawHud(CX,G);
-  const bars=()=>HUD.stHit.filter(h=>h.half),find=key=>HUD.stHit.find(h=>h.e.k==='khOr:'+key);
+  // 同一条里还有套装，下面还有主修那一排，另见 core-states-test
+  const bars=()=>HUD.stHit.filter(h=>String(h.e.k).startsWith('khOr:')&&h.half),find=key=>HUD.stHit.find(h=>h.e.k==='khOr:'+key);
   assert.deepEqual(bars().map(h=>h.e.k),['khOr:mage1','khOr:mageC']);
   for(const key of ['mage1','mageC']){
     const hit=find(key);assert.equal(hit.e.value,own[key].value);assert.ok(statusTap({x:hit.x-32,y:hit.y}));
