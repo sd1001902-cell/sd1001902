@@ -31,6 +31,8 @@ function khHolyAI(G,u,tg,foes,still){
       let wounded=0;
       for(const t of G.party)if(t.alive && t.hp<t.hpMax*.8 && dist(u,t)<=HEAL_RANGE)wounded++;
       if(hp<.4 || (hp<.6 && wounded>=2))use('pl_corona');
+      const sick=khLightDue(G,u);
+      if(sick && still && use('pl_light',sick))return true;
       if(wounded>=2 && (khReady(G,'pl_dawn') || hp<.7) && use('pl_dawn'))return true;
       const instant=khReady(G,'pl_light') || hasBuff(u,'t_corona') || khBurstKey(G,u)==='pl_beacon'
         || (f.t_overflow && u.stk?.id==='glow' && u.stk.n>=5);

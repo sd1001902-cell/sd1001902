@@ -54,6 +54,32 @@ function run(){
   while(ch.bag.length<96)assert.equal(addItem2(ch,k),'bag');
   assert.equal(addItem2(ch,k),'full');
   assert.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
+  // 碎片升英雄：有普通那件、打倒过英雄首领、12 枚碎片，每周一件。换装方案一起换，写盘失败原样退回。
+  {
+    const [worn,spare]=KH_WEAVE_PARTS.filter(Boolean).map(s=>'set3_mage_'+s).filter(id=>id!==KH_WEAVE_PARTS.filter(Boolean).map(s=>'set3_mage_'+s)[0]);
+    const slot=ITEM[worn].slot,up=id=>khShopWrite(ch,()=>khHeroUp(ch,id)),bag=ch.bag.slice(),eq={...ch.eq};
+    ch.bag=[spare];ch.eq={...ch.eq,[slot]:worn};
+    ch.khFits=[{name:'日常',eq:{[slot]:worn,[ITEM[spare].slot]:spare}},null,{name:'副本',eq:{[slot]:worn}}];
+    ch.khShards=30;assert.equal(khHeroUpWhy(ch,worn),'先打倒英雄'+ITEM[worn].source);assert.equal(up(worn),false);
+    ch.khBook={[ITEM[worn].from]:{wins:3}};assert.equal(up(worn),false,'普通击杀不算');
+    ch.khHeroBook={[ITEM[worn].from]:{wins:1},[ITEM[spare].from]:{wins:1}};
+    ch.khShards=11;assert.equal(khHeroUpWhy(ch,worn),'还差 1 枚碎片');assert.equal(up(worn),false);
+    ch.khShards=30;
+    const before=JSON.stringify([ch.eq,ch.bag,ch.khFits,ch.khShards,ch.khFinds,ch.khHeroUpWk]);
+    disk.fail=true;assert.equal(up(worn),false);disk.fail=false;
+    assert.equal(JSON.stringify([ch.eq,ch.bag,ch.khFits,ch.khShards,ch.khFinds,ch.khHeroUpWk]),before);
+    assert.ok(up(worn));
+    const hero=khHeroItemId(worn);
+    assert.equal(ch.eq[slot],hero);assert.equal(ITEM[hero].il,ITEM[worn].il+KH_HERO_IL_BONUS);assert.equal(ch.khShards,18);
+    assert.ok(ch.khFits[0].eq[slot]===hero&&ch.khFits[2].eq[slot]===hero&&ch.khFits[1]===null&&ch.khFits[0].eq[ITEM[spare].slot]===spare);
+    assert.equal(khHeroUpWhy(ch,worn),'已有英雄款');assert.equal(khHeroUpWhy(ch,spare),'本周已升过一件');assert.equal(up(spare),false);
+    ch.khHeroUpWk-=7;assert.ok(up(spare));                // 上周升的，这周又能升，背包里那件原地换掉
+    assert.equal(ch.bag.join(),khHeroItemId(spare));assert.equal(ch.khFits[0].eq[ITEM[spare].slot],khHeroItemId(spare));assert.equal(ch.khShards,6);
+    for(const id of ['set3_warrior_head','set2_mage_head',hero,'nope'])assert.equal(khHeroUp(ch,id),false);
+    khCheckImport(JSON.parse(khReadDisk()));
+    const bad=JSON.parse(khReadDisk());bad.chars[0].khHeroUpWk='x';assert.throws(()=>khCheckImport(bad),/英雄套装/);
+    Object.assign(ch,{bag,eq,khShards:0});delete ch.khFits;delete ch.khHeroBook;delete ch.khBook;delete ch.khHeroUpWk;
+  }
   const boss='nt_dragon',party=[{cls:'mage'},{cls:'warrior'},{cls:'priest'}];
   let info=khLootInfo(boss,party,ch.cls,false,ch);
   if(!KH_LEGEND_ON){
@@ -78,7 +104,7 @@ function run(){
   for(const [k,v] of [['khLegPity',41],['khEssence',-1],['khBagCap',88]]){
     const s=JSON.parse(khReadDisk());s.chars[0][k]=v;assert.throws(()=>khCheckImport(s));
   }
-  console.log('通过 · 96 格回读、乱序/重复/受保护装备、三阶兑换、消费回滚、镇石换本、传说第 41 次保底与封存冻结');
+  console.log('通过 · 96 格回读、乱序/重复/受保护装备、三阶兑换、碎片升英雄、消费回滚、镇石换本、传说第 41 次保底与封存冻结');
 }
 for(const on of [false,true]){
   const disk=new Map();

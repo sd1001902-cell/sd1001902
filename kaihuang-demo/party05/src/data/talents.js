@@ -105,7 +105,7 @@ const TREE_MORE = {
       { id: 'w2a', n: '猝死', max: 3, row: 4, flag: 't_warpath', ic: 'shout', col: '#f0a060', d: '每点使崩甲后的战意增伤 3%，持续 8 秒。第 1 点起直接攻击有 8% 几率使裂锋变为免费斩杀。8 秒内手动施放一次，无视血量，按 50 怒气结算。每 10 秒最多触发一次。' },
       { id: 'w2b', n: '破军', max: 1, row: 5, flag: 't_cap', learn: 'w_army', rep: 'w_wall', d: '学会「破军」：跳到目标身边砸地，身边的怪全部叠满破甲；之后 6 秒断岳不耗怒气' }],
     [ // 狂澜：血怒叠得更高、叠满了一刀两下，震地连震三下，招牌是狂暴越打越长
-      { id: 'w35', n: '嗜血', max: 3, row: 1, flag: 't_furymax', ic: 'st_rage', d: '血怒最多叠的层数 +1（5 层 → 8 层；多出来的层只加伤害，不加攻速）' },
+      { id: 'w35', n: '赤水', max: 3, row: 1, flag: 't_furymax', ic: 'st_rage', d: '血怒最多叠的层数 +1（5 层 → 8 层；多出来的层只加伤害，不加攻速）' },
       { id: 'w36', n: '怒涛', max: 3, row: 2, sk: 'w_rage', cd: -5, d: '狂暴的冷却缩短 5 秒' },
       { id: 'w37', n: '血刃', max: 1, row: 3, flag: 't_bblade', learn: 'w_bloodblade', rep: 'w_wall', on: 'w_bloodblade', d: '学会「血刃」：耗 20 怒气重砍一刀，血怒每层多打一成、暴击多 5%——血怒越高越狠（冷却 6 秒）' },
       { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
@@ -221,7 +221,7 @@ const TREE_MORE = {
     [ // 炎：没暴击就越来越烫，连珠追一发，霜环变炎环，招牌是朱雀
       { id: 'm15', n: '薪火', max: 3, row: 1, flag: 't_kindling', ic: 'flame', col: '#f0a050', on: 'm_bolt', d: '炎弹没暴击，下一发炎弹暴击 +1%——一直叠到暴击为止' },
       { id: 'm16', n: '烈焰', max: 3, row: 2, sk: 'm_pyro', dmg: .06, d: '炎爆伤害 +6%' },
-      { id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后追加两成伤害。野外和副本中，另对目标周围 130 码内最多 6 个交战敌人各造成 75% 基础伤害，分击不触发点燃' },
+      { id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后追加两成伤害。野外和副本中，另对目标周围 130 码内最多 6 个交战敌人各造成 75% 基础伤害，分击不留余火' },
       { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，瞬步的地方留下一圈火，烧 4 秒' },
       { id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'firering', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，点出连珠后也能触发焰心' },
       { id: 'm1a', n: '焚炽', max: 3, row: 4, flag: 't_scorchlow', ic: 'st_crit', d: '目标血量低于三成时，你的暴击 +7%' },
@@ -231,7 +231,7 @@ const TREE_MORE = {
       { id: 'm26', n: '凝寒', max: 3, row: 2, sk: 'm_freeze', cd: -2, d: '冰封的冷却缩短 2 秒' },
       { id: 'm27', n: '冰裂', max: 1, row: 3, flag: 't_icesplit', ic: 'ice', col: '#c0f0ff', on: 'm_ice', d: '冰刺、寒弹打带寒气的目标打出暴击时，寒气炸开：身边的怪各挨三成，都带上寒气' },
       { id: 'm28', n: '冰甲', max: 3, row: 3, flag: 't_icearmor', ic: 'freeze', col: '#c0d0e0', d: '每点使受到的伤害 −3%，近身打你的怪带上寒气' },
-      { id: 'm29', n: '寒魄', max: 1, row: 4, flag: 't_frostbolt', ic: 'ice', col: '#8fd0f0', on: 'm_bolt', d: '炎弹改成寒弹：读条短 0.2 秒，打中带上寒气（小怪还减速），用来攒寒冰指，伤害是炎弹的七成半。冰刺变成主要伤害：普通冰刺 +60%，强化冰刺翻倍' },
+      { id: 'm29', n: '寒魄', max: 1, row: 4, flag: 't_frostbolt', ic: 'ice', col: '#8fd0f0', on: 'm_bolt', d: '炎弹改成寒弹：读条短 0.2 秒，打中带上寒气（小怪还减速），用来攒玄霜，伤害是炎弹的七成半。冰刺变成主要伤害：普通冰刺 +60%，强化冰刺翻倍' },
       { id: 'm2a', n: '冰心', max: 3, row: 4, flag: 't_frozenheart', ic: 'st_crit', d: '带着寒气的目标挨你的伤害 +6%' },
       { id: 'm2b', n: '北冥', max: 1, row: 5, flag: 't_cap', learn: 'm_abyss', rep: 'm_meteor', d: '学会「北冥」：在目标脚下招来 8 秒寒潮（半径 160），里面的怪每秒挨冻、一直带着寒气，小怪被减速' }],
     [ // 雷：充能叠得更高、叠满放电，断咒带雷，招牌是九霄落雷

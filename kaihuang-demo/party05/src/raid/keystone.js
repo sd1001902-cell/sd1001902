@@ -475,6 +475,8 @@ function ksExperience(g,u){
   for(const a of aff)xp+=ksKnow(g,u,a);
   return Math.floor(xp/aff.length);
 }
+// 首领机制的失误（忘了躲、漏打断）在秘境里也按词缀熟练减，和团本同一张表。普通五人本不变。
+const ksCalm=(g,u)=>g.ks?1-khCrewReduction(ksExperience(g,u))/100:1;
 
 /* —— 队友：熟练度、走位、挑目标 —— */
 // 失误率沿用团本的新规则（mastery.js）：按水平定基础，按这个本这个词缀的熟练减，满级减 76%，最低 0.5%

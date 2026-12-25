@@ -190,7 +190,7 @@ function khOrPhoenix(c,x,y,z,dir,alpha,flap,t,low){
   for(const d of [-1,1])khOrFireWing(c,x+d*4*z,y+8*z,z,d,flap,.93+.1*Math.cos(14*t),alpha);
   khOrStamp(c,'phoenix',x,y,z,alpha,0,dir);
 }
-// 只读玩家实际进度。凤羽过期、读条中断或换系时不再画蓄力。冰晶表示未消耗的寒冰指层数。
+// 只读玩家实际进度。凤羽过期、读条中断或换系时不再画蓄力。冰晶表示未消耗的玄霜层数。
 function khOrMageCharge(c,g,z,low){
   const p=g.player,s=p?.khOr;
   if(!s||s.key!==p.flags?.khOrange||!p.alive||p.swal)return;
@@ -234,7 +234,7 @@ function khOrMageCharge(c,g,z,low){
     }
     if(u>.76)khOrGlint(c,x+dir*19*z,y-42*z,z*1.42,(u-.76)/.24,.42)
   }
-  // 交错摆放，按层数点亮，基础自动也读取同一个寒冰指状态
+  // 交错摆放，按层数点亮，基础自动也读取同一个玄霜状态
   for(let i=0;i<n;i++){
     const a=(i-(n-1)/2)*.55,b=x+Math.sin(a)*39*z,Y=y-(37+Math.cos(a)*35+2*Math.sin(i*2+t*3))*z;
     khOrStamp(c,'frostGem',b,Y,z*.4,cast?.52:.98,a);

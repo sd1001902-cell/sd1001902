@@ -302,8 +302,10 @@ function khLettersTick(W,now=socNow()){
   if(proactive.filter(m=>socDayN(m.t)===day).length>=2||
      proactive.some(m=>now-m.t<75*60000)||mail.some(khLetterPact))return dirty;
   const sent=p=>mail.some(m=>m.i===p.i&&socDayN(m.t)===day);
-  const post=(p,x,kind,dg='',topic='')=>{
-    if(!khPalPost(CH,p,x,kind,dg,now,topic))return dirty;
+  const post=(p,x,kind,dg='',topic='',ks)=>{
+    const m=khPalPost(CH,p,x,kind,dg,now,topic);
+    if(!m)return dirty;
+    if(ks)m.ks=ks;
     if(!khRelPerson(CH,p))khRelChange(CH,p,[0,0,0],'meet','在主城收到了第一封来信。',now);
     return true;
   };
@@ -355,8 +357,10 @@ function khLettersTick(W,now=socNow()){
     if(wish&&khLetterPlan(p,wish.dg,false,now))
       return post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg);
     const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
-    if(gear&&!recent.some(m=>m.i===p.i&&m.kind==='share'))
+    if(gear&&!khPalShared(mail,now))
       return post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share');
+    const car=khLetterKey(W,p,now,mail);
+    if(car)return post(p,car.x,'invite',car.ks.dg,'',car.ks);
     const dg=khLetterTarget(p,now);
     if(dg){
       const place=DUNGEON[dg].n,help=CH.lv>=socLv(W,p,now)+3;
@@ -375,6 +379,19 @@ function khLettersTick(W,now=socNow()){
   return dirty;
 }
 
+// 约你去的地方轮着来：上一次约的是普通本或团本，这次就约秘境。用他的镇石，层数按你的秘境分，不高过他自己打到的。
+function khLetterKey(W,p,now,mail){
+  const last=mail.find(m=>m.dg&&(m.kind==='invite'||m.kind==='help'));
+  const peep=ksOpen(CH)&&!last?.ks?ksPeep(W,p,now):null;
+  if(!peep||!ksNeedRoles().includes(ksRoleP(p))||ksKickedNow(ksSocOf(CH,now),p.i,ksWeekN(now)))return null;
+  const lv=Math.max(KS_MIN,Math.min(peep.best,Math.max(3,Math.round(ksScore(CH)/100)-1)));
+  const dg=KS_DG[Math.floor(socR(W.seed,socDayN(now),p.i,924)()*KS_DG.length)],name='+'+lv+' '+ksDgN(dg);
+  const x=['我有块 '+name+' 的镇石，来不来？',name+' 走一趟？就差你了','今晚打 '+name+'，算你一个？',name+'，一起冲？',
+    '有空吗？陪我打把 '+name,'我开 '+name+'，给你留了位置'].find(x=>khPalMaySend(CH,p,now,x));
+  return x?{x,ks:{dg,lv,own:false}}:null;
+}
+// 晒装备、晒成绩一天最多一封，剩下的留给约队
+const khPalShared=(mail,now)=>mail.some(m=>m.kind==='share'&&!m.gift&&now-m.t<22*3600e3);
 // 只转发确实发生的事。分享附上当时的装备编号，换装后仍能查看。
 function khPalUpdates(W,now,mail){
   for(const u of CH.guild?.mem||[]){
@@ -392,6 +409,8 @@ function khPalUpdates(W,now,mail){
     const m=khPalPost(CH,p,x,'hello','',now);
     if(m){m.issue=a.id;return true}
   }
+  // 上面的急事和下面带人的谢礼不受一天一晒的限制
+  const shared=khPalShared(mail,now);
   const friends=new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)]);
   for(const i of friends){
     const p=W.P[i];if(!p||!khPalMaySend(CH,p,now))continue;
@@ -402,15 +421,21 @@ function khPalUpdates(W,now,mail){
       const m=khPalPost(CH,p,'谢谢带我！这 10 金币你收着','share','',now);
       if(m){m.gift=10;r.thanked=carry.t;return true}
     }
-    const row=[...(p.kit?.log||[]),...(p.train?.gear||[])].filter(x=>ITEM[x.id]&&fresh(x.t)).sort((a,b)=>b.t-a.t)[0];
+    if(shared)continue;
+    const got=[...(p.kit?.log||[]),...(p.train?.gear||[])].filter(x=>ITEM[x.id]&&fresh(x.t)).sort((a,b)=>b.t-a.t);
+    const worn=got.length?Object.values(socEq(p,socLv(W,p,now))):[],row=got.find(x=>worn.includes(x.id));      // 换下来的不晒
     if(row){
-      const m=khPalPost(CH,p,'刚换上【'+ITEM[row.id].n+'】，好看吗？','share','',now);
+      const n='【'+ITEM[row.id].n+'】';
+      const m=khPalPost(CH,p,['刚换上'+n+'，好看吗？',n+'到手，今晚拿它试试。','看我这件'+n+'，配不配？','换了'+n+'，打起来顺手多了。'][(i+socDayN(now))%4],'share','',now);
       if(m){m.item=row.id;return true}
     }
     const cap=W.life?.events?.find(e=>e.i===i&&e.kind==='cap'&&fresh(e.t));
     if(cap&&socLv(W,p,now)===LV_CAP&&khPalPost(CH,p,'我满级了！','share','',now))return true;
     const run=p.train;
-    if(run?.ks&&fresh(run.t)&&khPalPost(CH,p,'我过了 '+run.ks+' 层'+ksDgN(run.dg)+'！','share','',now))return true;
+    if(run?.ks&&run.result!=='未通过'&&fresh(run.t)){
+      const n=run.ks+' 层'+ksDgN(run.dg);
+      if(khPalPost(CH,p,['我过了 '+n+'！',n+'，刚刚打通。',n+'过了，下回一起？'][(i+socDayN(now))%3],'share','',now))return true;
+    }
   }
   return false;
 }

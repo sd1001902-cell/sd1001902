@@ -118,6 +118,30 @@ async function trial(){
   await khInstallSave(await khUnpackSave(packed));loadGame();
   check.deepEqual(rides(),['starstag','horse']);
   for(const c of SAVE.chars)owned(c,...all);
+
+  // 五只团本坐骑：每次 2%，同一个首领打倒 25 次没出，下次必给。旧档按已有的累计击杀接着算。
+  khOrangeRoll=()=>null;
+  const hero=make('mage');hero.lv=LV_CAP;
+  await khInstallSave(legacy([hero]));loadGame();
+  const pc={kind:'pc',name:CH.name,cls:CH.cls,race:CH.race,fac:CH.fac,lv:LV_CAP},mate={kind:'bot',name:'同伴',cls:'warrior',race:'human',fac:CH.fac,lv:LV_CAP};
+  const raidRides={t_qiongqi:'qiongqi',t_taotie:'taotie',tq_kunpeng:'kunpeng',tq_gonggong:'dragon',nt_dragon:'emberwing'};
+  check.deepEqual(KH_MOUNT_RAID.slice().sort(),Object.keys(raidRides).sort());
+  const beat=(boss,roll)=>rollLoot(CH,boss,[pc,mate],()=>roll,false)[0];
+  for(const [boss,id] of Object.entries(raidRides)){
+    check.equal(khMountDrop(boss),id);check.equal(khMountChance(boss),.02);
+    for(let n=1;n<=KH_MOUNT_PITY;n++){const row=beat(boss,.9999);check.ok(!row.mount&&!row.teamMount,id+' 第 '+n+' 次不该出')}
+    check.equal(khLootInfo(boss,null,CH.cls,false,CH).mount,1);
+    const row=beat(boss,.9999);
+    check.equal(row.mount,id,'第 26 次必给');check.ok(!row.teamMount,'保底不再掷点');owned(CH,id);
+    check.equal(CH.mounts[id].kills,KH_MOUNT_PITY+1);
+    check.equal(khMountChance(boss,CH),.02,'有了就不再走保底');
+  }
+  // 没到保底时幼龙照旧全团掷点。旧档攒够次数的，换新版后下一次就给。
+  delete CH.mounts.emberwing;delete CH.khFinds.emberwing;CH.dg.nt_dragon=KH_MOUNT_PITY-1;
+  check.ok(beat('nt_dragon',.0001).teamMount?.wing);check.ok(!khMountOwned(CH,'emberwing'));
+  check.equal(beat('nt_dragon',.9999).mount,'emberwing');
+  check.equal(khMountChance('greymane',CH),.001);check.equal(khMountChance('t_fei',{dg:{t_fei:99}}),.003);
+  reload();owned(CH,...Object.values(raidRides));
 }
 
 const file=process.argv[2]||'index.html';
@@ -133,5 +157,5 @@ const disk=new Map(),context={
 };
 new Script(src.replace('/* party05-end */',()=>'globalThis.done=('+trial.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:12000});
-context.done.then(()=>console.log('通过 · 同档坐骑共享、独立骑乘和进度、重载、掷点、兑换回滚、删除、备份和跨档隔离'))
+context.done.then(()=>console.log('通过 · 同档坐骑共享、独立骑乘和进度、重载、掷点、团本坐骑保底、兑换回滚、删除、备份和跨档隔离'))
   .catch(e=>{console.error(e);process.exitCode=1});

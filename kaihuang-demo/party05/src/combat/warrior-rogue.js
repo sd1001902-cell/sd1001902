@@ -153,27 +153,27 @@ function khFrontDirect(u,src,tg,o) {
 }
 khRegister('warrior',[
   {
-    name:'复仇', id:'w_quake', color:'#ffd46b', skills:['w_quake'],
+    name:'还怒', id:'w_quake', color:'#ffd46b', skills:['w_quake'],
     steps:['成功格挡或盾反后，震地立即就绪，伤害提高 20%。',
-      '盾牌猛击将震地增伤提高至 60%，不耗怒气，仇恨倍率从 3 提至 5。',
+      '撼山将震地增伤提高至 60%，不耗怒气，仇恨倍率从 3 提至 5。',
       '不屈意志在 5 秒内损失 30% 生命后，给予 15% 生命护盾，持续 8 秒，冷却 25 秒。',
-      '施放镇岳时立即获得一次复仇。'],
+      '施放镇岳时立即获得一次还怒。'],
     after(g,u,p,id) { if (p.rank>=4 && id==='w_mount') khRevenge(g,u,p) }
   },
   {
     name:'破绽', id:'w_cleave', color:'#ff9769', skills:['w_slash','w_cleave'],
     steps:['自己的破甲叠满，刷新断岳。破甲引爆后，原目标仍按满层计算。',
-      '毁灭打击使本次断岳免怒气，伤害提高 45%。',
-      '乘胜追击使强化断岳击杀时刷新冲锋、返还 30 怒气，每次施放最多一次。',
+      '触山使本次断岳免怒气，伤害提高 45%。',
+      '追日使强化断岳击杀时刷新冲锋、返还 30 怒气，每次施放最多一次。',
       '破军命中已有满层破甲的敌人，也能触发破绽。'],
     after(g,u,p,id) { if (id==='w_army') p.s.army=null }
   },
   {
-    name:'嗜血', id:'w_bloodblade', color:'#ff674d', skills:['w_bloodblade'],
+    name:'饕血', id:'w_bloodblade', color:'#ff674d', skills:['w_bloodblade'],
     steps:['连续两次直接暴击进入狂乱，普通攻击速度提高 25%，持续 4 秒。',
       '血怒叠满即刷新血刃，伤害提高 40%，恢复 5% 生命。保持满层时每再攒一轮也触发。',
-      '怒火延续使每次嗜血延长狂暴 1 秒，同一轮最多延长 3 秒。',
-      '点出怒海后，狂暴期间每次嗜血为结束时的怒浪多计两次暴击。'],
+      '怒火延续使每次饕血延长狂暴 1 秒，同一轮最多延长 3 秒。',
+      '点出怒海后，狂暴期间每次饕血为结束时的怒浪多计两次暴击。'],
     hit(g,u,p,src,tg,d,crit,o) {
       if (!khFrontDirect(u,src,tg,o)) return;
       const s=p.s;
@@ -186,7 +186,7 @@ khRegister('warrior',[
       if (a && id==='w_bloodblade' && u.alive) healU(g,u,u,u.hpMax*.05,1);
     },
     note(g,u,p) {
-      if (p.rank>=2 && u.stk?.id==='fury' && u.stk.n>=t2fury(u)) return '嗜血 '+(p.s.gain||0)+'/'+t2fury(u);
+      if (p.rank>=2 && u.stk?.id==='fury' && u.stk.n>=t2fury(u)) return '饕血 '+(p.s.gain||0)+'/'+t2fury(u);
       return p.s.one?'狂乱 1/2':'';
     }
   }

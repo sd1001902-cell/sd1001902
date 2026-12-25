@@ -40,6 +40,29 @@ function run(){
     t.hp=t.hpMax*.6;khHolyGrace(g,p,khPath(g,p));act(false);
     check.equal(used('pl_light'),1);check(t.hp>t.hpMax*.6);check.equal(p.ftarget,p.id);
   }
+  // 疫潮：主修圣疗的圣疗落在谁身上就给谁解，每 5 秒一次，脚下照样冒疫云。守誓、惩戒不解，别的持续伤害仍归净化。
+  for(const [ti,cures] of [[0,false],[1,true],[2,false]]){
+    const {g,p,b,mate,act}=make('paladin',ti),a=mate(),c=mate(),ab=MOB.t_fei.abil.find(x=>x.k==='plague');
+    if(!p.sk.includes('pl_light'))p.sk[0]='pl_light';
+    const sick=(u,fei=b.id)=>addBuff(u,'dot',12,{pct:.04,acc:0,fei,a:ab});
+    const heal=u=>{
+      p.gcd=0;p.res=p.resMax;p.ftarget=u.id;check.equal(castSk(g,p,'pl_light'),'ok');
+      if(p.cast){p.cast.t=p.cast.dur;finishCast(g,p)}
+    };
+    const clouds=()=>g.zones.filter(z=>z.khWave==='cloud').length;
+    sick(a);heal(a);check.equal(!hasBuff(a,'dot'),cures);check.equal(clouds(),+cures);
+    if(!cures)continue;
+    sick(c);heal(c);check(hasBuff(c,'dot'),'5 秒内只解一次');
+    g.t+=KH_LIGHT_CURE;heal(c);check(!hasBuff(c,'dot'));check.equal(clouds(),2);
+    g.t+=KH_LIGHT_CURE;sick(a,0);heal(a);check(hasBuff(a,'dot'),'不是疫潮的不解');rmBuff(a,'dot');
+    // 饕餮喷泥要挤在一起分摊，先不解
+    g.khDuty={mob:'t_taotie'};g.yd={sludge:{}};sick(a);heal(a);check(hasBuff(a,'dot'));g.yd=g.khDuty=null;rmBuff(a,'dot');
+    // 代打反应一两秒，满血的也去解
+    for(const u of [p,a,c])u.hp=u.hpMax;
+    sick(c);p.gcd=0;p.res=p.resMax;p.ftarget=p.id;act();check(!p.cast);
+    g.t+=2.2;p.gcd=0;act();if(p.cast){check.equal(p.cast.tid,c.id);p.cast.t=p.cast.dur;finishCast(g,p)}      // 满溢时是瞬发
+    check(!hasBuff(c,'dot'),'代打没有去解');
+  }
   {
     // 圣印按人分开，自动循环只看自己叠的。队友的满印不算，照常先补印
     const {g,p,b,mate,act,used}=make('paladin',2),ally=mate(),mine=()=>hasBuff(b,'seal',p.id)?.n||0;

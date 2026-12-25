@@ -38,7 +38,7 @@ function ksMedalPanel(ch,button){
     const b=ch.ksBest?.[dg];
     return '<div><b>'+esc(ksDgN(dg))+'</b><span>'+(b?b.lv+' 层 · '+(b.inTime?'限时':'超时'):'暂无成绩')+'</span><strong>'+ksDgScore(b,dg)+' 分</strong></div>';
   }).join('');
-  const mark=s>=1700?'碑上留名 · '+esc(ch.name):next?'再得 '+(next[0]-s)+' 分 · '+next[3]:'';
+  const mark=[s>=1700&&'碑上留名 · '+esc(ch.name),next&&'再得 '+(next[0]-s)+' 分 · '+next[3]].filter(Boolean).join('　');
   return '<div class="ms-mask ks-honors"><div><header><b>秘境碑　'+s+' 分</b><span>'+mark+'</span>'+button('kscancel','','返回','btn')+'</header>'+
     '<div class="ks-scroll"><div class="ks-honor-hint">追赶目标　'+ksRecordLine(ch)+'<br>优先补分　'+esc(ksDgN(w.dg))+' · 当前 '+w.n+' 分</div>'+
     '<div class="ks-dg-best">'+scores+'</div><small>每周首通限时　8 层 '+(got>=1?'✓':'○')+'　10 层 '+(got>=2?'✓':'○')+'　各 1 枚晨星碎片，高层可一次领齐。</small>'+rows+'<small>各本只计最好一次。逐月灵鹿全角色共享，其他奖励按个人秘境分解锁。</small></div></div></div>';

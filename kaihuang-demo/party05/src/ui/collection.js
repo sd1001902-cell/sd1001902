@@ -105,7 +105,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
         const on=i<n, req=on||!i?'':'<div class="jOrReq">'+
           [(mine?'晨星碎片 '+have+'/':'晨星碎片 ')+r.cost,'限时 '+r.lv+' 层'+(tr?.lv>=r.lv?' ✓':''),...(r.boss?['英雄尾王'+(tr?.boss?' ✓':'')]:[])].join('　')+'</div>';
         return '<div class="jOrRow"><b class="'+(on?'ok':'gold')+'">'+KH_ORANGE_STEP[i]+(i?' · '+r.n:'')+(on?' ✓':'')+'</b><div>'+r.d+req+'</div></div>'
-      }).join('')+(mine?'<div class="jNote">试炼：'+(common?'全程穿着它':'全程穿着它并'+khOrangeUser(it))+'，搭车也算。身上两件一起推进，各记各的。英雄尾王是饕餮、共工、永夜黑龙，打一个就行。<br>晨星碎片：每周首次限时 8、10 层各 1 枚，本周已领 '+week+'/2。永夜王庭普通、英雄每周各 4 枚。</div>':'')+'</section>';
+      }).join('')+(mine?'<div class="jNote">试炼：'+(common?'全程穿着它':'全程穿着它并'+khOrangeUser(it))+'，搭车也算。身上两件一起推进，各记各的。英雄尾王是饕餮、共工、永夜黑龙，打一个就行。<br>晨星碎片：每周首次限时 8、10 层各 1 枚，本周已领 '+week+'/2。永夜王庭普通、英雄每周各 4 枚。多的可在「背包 → 整理」把普通 T3 升成英雄。</div>':'')+'</section>';
   }
   function upgradeOrange(){
     const id=state.id,it=ITEM[id],n=khOrTier(ch,id),next=KH_ORANGE_UP[id]?.[n];
@@ -141,13 +141,14 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const preview=place.foes.map(f=>'<button data-jboss="'+f.boss+'" aria-pressed="'+(boss===f.boss)+'">'+esc(f.n)+(chasing(f)?'<i class="jStar"> ★</i>':'')+'</button>').join('');
     const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';
     const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:KH_FIVE_TIPS[boss]?'打法 · '+KH_FIVE_TIPS[boss]:skills.join('　');
-    const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团掷点':'个人掉落']].filter(([k])=>info[k])
+    const ride=info.mount===1?'坐骑必给':KH_MOUNTS[khMountDrop(boss)]?.team?'全团掷点':'个人掉落';
+    const rates=[['rare','稀有'],['legend','传说'],['mount',ride]].filter(([k])=>info[k])
       .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('')+
       (KH_ORANGE_PLACES.includes(place.id)?'<span>核心橙装 <b class="q4">'+khJournalRate({p:KH_ORANGE_RATE})+'</b></span>':'');      // gear/orange.js，秘境里五人本首领也算
     const list=rows.filter(x=>!state.mine||usable(x.id)).sort((a,b)=>+(b.id===state.focus)-+(a.id===state.focus)||+wanted(b.id)-+wanted(a.id)||tierOrder[a.kind]-tierOrder[b.kind]);
     const cards=list.map(r=>{
       const item=khCatalogItem(r.id), rate=khJournalRate(r);
-      const label=khCatalogMount(r.id)?(item.team?'全团掷点':'个人掉落'):item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
+      const label=khCatalogMount(r.id)?ride:item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
       return '<button class="jDrop'+(r.id===state.focus?' jMark':'')+'" data-jdrop="'+r.id+'">'+icon(r.id,33)+'<span>'+tag(r.id)+
        '<small>'+esc(label)+(place.raid&&item.il?' · 装等 '+item.il:'')+' · '+rate+'</small></span>'+mark(r.id)+(seen(r.id)?'<i class="jHave">✓</i>':'')+'</button>';
     }).join('');

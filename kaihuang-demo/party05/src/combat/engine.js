@@ -65,7 +65,7 @@ function heroExtra(G, u, ps) {
 const roleOf = u => u.role || CLS[u.cls].role;
 function addStk(u, id, max, dur) { if (!u.stk || u.stk.id !== id) u.stk = { id, n: 0, t: dur }; u.stk.n = Math.min(max, u.stk.n + 1); u.stk.t = dur }
 function behind(src, tg) { return dcos(tg.face) * (src.x - tg.x) + dsin(tg.face) * (src.y - tg.y) < 0 }
-const hasteK = u => (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);      /* 血怒加攻速只算前 5 层（嗜血叠上去的只加伤害） */
+const hasteK = u => (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
 /* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;

@@ -37,6 +37,18 @@ function exercise(){
   const view=heroLook(ch);
   check.ok(view.ksGlint&&view.ksCape);
   check.equal(set(15),1700);check.ok(ksWear(ch,'peak',saveGame));check.equal(ksHonorTitle(ch),'山海问鼎');
+  // 1900、2200 两档称号：五本 17、20 层限时。旧版只认得 trail、peak，所以存成 peak 另记 ksHonor。
+  check.equal(ksWear(ch,'sea',saveGame),false);
+  check.equal(set(17),1900);check.ok(ksWear(ch,'sea',saveGame));
+  check.equal(ksHonorTitle(ch),'横绝四海');check.equal(ch.ksDress.title,'peak');check.ok(ksShows(ch,'sea')&&!ksShows(ch,'peak'));
+  check.equal(set(20),2200);
+  const worn=JSON.stringify([ch.ksDress,ch.ksHonor]);
+  check.equal(ksWear(ch,'lord',()=>false),false);check.equal(JSON.stringify([ch.ksDress,ch.ksHonor]),worn);
+  check.ok(ksWear(ch,'lord',saveGame));check.equal(ksHonorTitle(ch),'山海共主');
+  khCheckImport(JSON.parse(khReadDisk()));
+  check.ok(ksWear(ch,'lord',saveGame));check.equal(ksHonorTitle(ch),'');check.ok(!ch.ksHonor);
+  check.ok(ksWear(ch,'lord',saveGame));check.ok(ksWear(ch,'peak',saveGame));check.equal(ksHonorTitle(ch),'山海问鼎');check.ok(!ch.ksHonor);
+  set(15);
   check.equal(JSON.stringify(ch.eq),before);
   const after=charStats(ch);
   for(const stat of ['pow','hp','crit','armor','il'])check.equal(stats[stat],after[stat]);
@@ -69,7 +81,8 @@ function exercise(){
   check.ok(ksRivalSync(ch,w,t+7*864e5));check.ok(ch.ksRival.lines<=2);
   check.ok(saveGame());const saved=JSON.parse(khReadDisk());khCheckImport(saved);
   const cp=saved.chars[saved.cur];cp.ksRival.lines=3;check.throws(()=>khCheckImport(saved),/秘境对手/);
-  cp.ksRival.lines=1;cp.ksDress.cape=1;check.throws(()=>khCheckImport(saved),/秘境外观/);
+  cp.ksRival.lines=1;cp.ksHonor='x';check.throws(()=>khCheckImport(saved),/秘境称号/);delete cp.ksHonor;
+  cp.ksDress.cape=1;check.throws(()=>khCheckImport(saved),/秘境外观/);
   loadGame();check.ok(khWished(CH,'starstag'));check.equal(khRideOf(CH),'starstag');check.ok(heroLook(CH).ksCape);
   // 统计血量、承伤和成功打断。九婴全团惩罚及被点名者本身不算个人走位错误。
   const g=newDungeon(charStats(CH),'ruins',6702,{ks:{lv:8,aff:['xiangliu','jiuying']}});
@@ -105,4 +118,4 @@ const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},E
   SAVE_KEY_PROBE:()=>[...disk.keys()].find(k=>{try{return Array.isArray(JSON.parse(disk.get(k)).chars)}catch{return false}}),
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},document};
 new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
-console.log('通过 · 秘境碑五档奖励、追分、私有装扮、存档、打断和团灭复盘');
+console.log('通过 · 秘境碑七档奖励、追分、私有装扮、存档、打断和团灭复盘');

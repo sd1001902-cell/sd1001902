@@ -112,10 +112,10 @@ function run(){
   /* ---------- 玄冥寒髓 ---------- */
   const lance=(g,p)=>{khArcIce(g,p,khPath(g,p));free(p);check.equal(castSk(g,p,'m_ice',true),'ok');return shot(g,p,'m_shatter').dmg};
   {
-    // 寒冰指：五层、留十五秒。不穿是两层八秒，凛冬照旧五层
+    // 玄霜：五层、留十五秒。不穿是两层八秒，凛冬照旧五层
     for(const core of [1,0]){
       const {g,p}=stage(1,core);run(g,1);for(let i=0;i<8;i++)khArcIce(g,p,khPath(g,p));
-      check.equal(khReady(g,'m_ice').stacks,core?KH_MG.cap:2);near(khReady(g,'m_ice').until-g.t,core?KH_MG.hold:8,'寒冰指时长');
+      check.equal(khReady(g,'m_ice').stacks,core?KH_MG.cap:2);near(khReady(g,'m_ice').until-g.t,core?KH_MG.hold:8,'玄霜时长');
       khClear(g,'m_ice');check.equal(castSk(g,p,p.sk[SK_SLOTS]),'ok');check.equal(khReady(g,'m_ice').stacks,5);
       g.khBurst=null;khArcIce(g,p,khPath(g,p));check.equal(khReady(g,'m_ice').stacks,core?5:2);
     }
@@ -143,7 +143,7 @@ function run(){
     e.y=140;run(g,sec(1));
     for(const u of [e,back])rmBuff(u,'chill');
     const main=dmg(p,e)[0],side=dmg(p,back)[0];check.equal(dmg(p,e).length,1,'每人只挨一次');check.equal(dmg(p,off).length+dmg(p,calm).length,0);check.ok(!calm.combat);
-    check.equal(S(p).n,n-KH_MG.lances,'不算放了冰刺');check.ok(!khReady(g,'m_ice'),'不给寒冰指');check.equal(S(p).list.length,0,'一阶没有冰面');
+    check.equal(S(p).n,n-KH_MG.lances,'不算放了冰刺');check.ok(!khReady(g,'m_ice'),'不给玄霜');check.equal(S(p).list.length,0,'一阶没有冰面');
     check.ok(g.led.m[p.id].d.khor_mage_1>=main);
     // 和当场打一发普通冰刺比
     p.stk=null;addBuff(e,'chill',5);const one=dealDmg(g,p,e,190*(1+skb(p,'m_ice','dmg')),{khFrom:'m_ice',khExtra:1}),ch=main/one/KH_MG.spike;
@@ -159,7 +159,7 @@ function run(){
     S(p).n=0;p.y=0;free(p);g.input.mx=1;run(g,1);check.equal(castSk(g,p,'m_bolt',true),'ok','冰面上走着起手');
     const fast=p.cast.dur;run(g,8);check.ok(p.cast,'走着读不断');cancelCast(g,p);S(p).list=[];S(p).edge=0;g.input.mx=0;run(g,1);free(p);castSk(g,p,'m_bolt',true);near(fast/p.cast.dur,KH_MG.slick,'读条快一成',1e-9);
     cancelCast(g,p);spike(g,p);S(p).n=0;free(p);castSk(g,p,'m_bolt',true);p.y=90;g.input.mx=1;run(g,10);check.ok(!p.cast,'走出冰面照常打断');g.input.mx=0;
-    p.y=0;khClear(g,'m_ice');g.rnd=()=>0;spike(g,p);run(g,sec(.6));check.ok(dmg(p,g.boss).length>0&&!khReady(g,'m_ice'),'巨型冰刺不给寒冰指');
+    p.y=0;khClear(g,'m_ice');g.rnd=()=>0;spike(g,p);run(g,sec(.6));check.ok(dmg(p,g.boss).length>0&&!khReady(g,'m_ice'),'巨型冰刺不给玄霜');
     run(g,sec(KH_MG.field)+2);check.equal(S(p).list.length,0,'到时间收掉');
   }
   {

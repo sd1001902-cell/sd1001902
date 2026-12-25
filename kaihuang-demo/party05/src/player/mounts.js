@@ -30,9 +30,15 @@ function khMountDrop(boss){
   if(DROP_N[boss])return boss.startsWith('tq_')?'baize':'nightwolf';
   return MOB[boss]?.elite&&!MOB[boss].boss?'wolf':''
 }
-function khMountChance(boss){
+// 五只团本坐骑每次 2%。同一个首领打倒 25 次还没有，下一次必给，幼龙也直接归你，不再掷点。
+// 次数读角色身上原有的累计击杀，旧档接着算，不加新字段。
+const KH_MOUNT_PITY=25, KH_MOUNT_RAID=['t_qiongqi','t_taotie','tq_kunpeng','tq_gonggong','nt_dragon'];
+function khMountDue(ch,boss){
+  return !!ch&&KH_MOUNT_RAID.includes(boss)&&ch.dg?.[boss]>=KH_MOUNT_PITY&&!khMountOwned(ch,khMountDrop(boss))
+}
+function khMountChance(boss,ch){
   if(!khMountDrop(boss))return 0;
-  if(boss==='nt_dragon'||boss==='tq_gonggong'||boss==='t_taotie')return .02;
+  if(KH_MOUNT_RAID.includes(boss))return khMountDue(ch,boss)?1:.02;
   return DROP_N[boss] ? .003 : MOB[boss]?.elite&&!MOB[boss].boss ? .001 : .005
 }
 // 旧档直接读取同一存档下的角色收藏。只有移除角色时才另存其解锁记录，查询不改存档。

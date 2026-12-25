@@ -1,5 +1,5 @@
 'use strict';
-// node tests/ice-mage-test.cjs [index.html]。冰系主修：冰刺是主要伤害，爆发给五层寒冰指、寒弹不再瞬发，全自动不比手动强，队友和对战不变。
+// node tests/ice-mage-test.cjs [index.html]。冰系主修：冰刺是主要伤害，爆发给五层玄霜、寒弹不再瞬发，全自动不比手动强，队友和对战不变。
 // 只用内存里的临时角色，不写真实存档。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
@@ -28,7 +28,7 @@ function run(){
     }
   }
   const stacks=g=>khReady(g,'m_ice')?.stacks||0;
-  // —— 爆发：五层寒冰指，寒弹照常读条，打中必得一层 ——
+  // —— 爆发：五层玄霜，寒弹照常读条，打中必得一层 ——
   {
     const {g,p,e}=stage();tickG(g);check.equal(stacks(g),0);
     check.equal(castSk(g,p,p.sk[SK_SLOTS]),'ok');check.equal(stacks(g),5);
@@ -100,4 +100,4 @@ const context={check,console,Math:math,Date:class extends Date{static now(){retu
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+run.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:120000});
-console.log('通过 · 冰系主修：爆发五层寒冰指、寒弹照常读条、队友独立计件。'+context.result);
+console.log('通过 · 冰系主修：爆发五层玄霜、寒弹照常读条、队友独立计件。'+context.result);

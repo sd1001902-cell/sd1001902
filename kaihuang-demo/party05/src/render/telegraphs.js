@@ -275,7 +275,7 @@ function mech3Events(G, e) {
     case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : '幽都狱打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
     case 'revive': { const u = G.byId[e.u]; if (u) { burst(u.x, u.y, 20, 10, 'gold', 70, 4, .6, 60); if (u === P) toast('被队友扶起来了', 'revive') } } return true;
     case 'respawn3': banner('在「' + e.n + '」的复活点站起来了——再来', '#f0e6d0', 3); sfx('quest', .6); return true;
-    case 'plague': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '你染了疫潮——等治疗驱散，驱散完脚下冒疫云，快走开' : P.cls === 'priest' ? '疫潮——用净化驱散（被驱散的人脚下会冒疫云）' : '疫潮——治疗会驱散，被驱散的人快走开', '#a8e08a', 3.2); sfx('poison', .9) } return true;
+    case 'plague': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '你染了疫潮——等治疗驱散，驱散完脚下冒疫云，快走开' : P.cls === 'priest' ? '疫潮——用净化驱散（被驱散的人脚下会冒疫云）' : khLightCures(P) ? '疫潮——圣疗放在他们身上就能解（解完脚下会冒疫云）' : '疫潮——治疗会驱散，被驱散的人快走开', '#a8e08a', 3.2); sfx('poison', .9) } return true;
     case 'plagueBurst': { const u = G.byId[e.t]; sfx('poison', .7); burst(e.x, e.y, 10, 16, 'green', 120, 6, .6, 60); if (u === P) toast('驱散了——脚下冒疫云，快走开！', 'plague') } return true;
     case 'plagueSpread': banner('疫潮没驱散，传给旁边的人了', '#ff5a48', 2.4); return true;
     case 'hunger': banner('饕餮饿疯了——全团越来越疼，快打死它！', '#ff5a48', 3.6); sfx('roar', 1); FX.shake = 6; return true;

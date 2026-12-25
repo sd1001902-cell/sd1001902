@@ -571,7 +571,7 @@ function stAbN(G, sid, ks, def) { const e = G.byId[sid]; if (e && e.def) for (co
 function stDotN(G) { for (const e of G.units) if (e.alive && e.team === 1 && e.def && e.def.abil) for (const a of e.def.abil) if (a.k === 'dot' && a.n) return a.n; return '剧毒' }
 /* —— 挂在 u.buffs 里的：名字、图标、增益还是减益、一句说明（b 是那一份，u 是身上挂着的人） —— */
 const ST_BUFF = {
-  khIgnite:{n:'点燃',ic:'m_ignite',d:b=>'还将造成约 '+stR(b.pool)+' 点灼烧伤害。再次命中会累加剩余伤害。'},
+  khIgnite:{n:'余火',ic:'m_ignite',d:b=>'还将造成约 '+stR(b.pool)+' 点灼烧伤害。再次命中会累加剩余伤害。'},
   poison: { n: (b, u, G) => { const s = G.byId[b.by]; return s && s.cls === 'rogue' ? stSN('r_poison', '淬毒') : s && s.cls === 'hunter' ? stTN('venomshot', '毒箭') : '中毒' }, ic: 'poison', d: (b, u, G) => '每秒约 ' + stR(b.dps) + ' 点毒伤' + (b.n > 1 ? '（' + b.n + ' 层叠在一起算）' : '') + stPoisonX(G, b) },
   bleed: { n: '流血', ic: 'bite', d: b => '契兽撕开的口子：每秒约 ' + stR(b.dps) + ' 点伤害' },
   w_tear: { n:'撕裂', ic:'wartear', d:'持续流血 15 秒，每 3 秒受到一次物理伤害。可与重伤同时生效。' },
@@ -611,7 +611,7 @@ const ST_BUFF = {
   t_bastion: { n: () => stTN('t_bastion', '砺盾'), ic: 'bash', good: 1, d: (b, u) => '受到的伤害 −' + 4 * ((u.flags && u.flags.t_bastion) || 1) + '%' },
   t_army: { n: () => stSN('w_army', '破军'), ic: () => stSI('w_army', 'army'), good: 1, d: '断岳不耗怒气' },
   t_snake: { n: () => stTN('t_snake', '蛇行'), ic: 'roll', good: 1, d: (b, u) => '受到的伤害 −' + 8 * ((u.flags && u.flags.t_snake) || 1) + '%' },
-  dot: { n: (b, u, G) => (b.a && b.a.n) || stDotN(G), ic: 'sx_plague', disp: 1, d: b => '每秒掉 ' + stPct(b.pct) + ' 的血；牧师的「' + stSN('p_purify', '净化') + '」能驱散' + (b.fei ? '（驱散时会炸开，传给身边的人）' : '') },
+  dot: { n: (b, u, G) => (b.a && b.a.n) || stDotN(G), ic: 'sx_plague', disp: 1, d: b => '每秒掉 ' + stPct(b.pct) + ' 的血；牧师的「' + stSN('p_purify', '净化') + '」' + (b.fei ? '、治疗圣骑士的「' + stSN('pl_light', '圣疗') + '」能解。解完脚下冒疫云，不解会传给身边两人' : '能驱散') },
   burn: { n: '星火灼烧', ic: 'sx_burn', st: 1, d: b => b.n + ' 层：再踩进星火里，挨的伤害 ×' + (1 + b.n) },
   gnaw: { n: '碎骨', ic: 'sx_gnaw', st: 1, d: b => b.n + ' 层：首领每口越咬越疼——层数高了该换另一个坦克接' },
   scar: { n: '破绽', ic: 'sx_scar', st: 1, d: b => b.n + ' 层：一分钟里再吃该躲的，第三下起每多一层多挨一截（60 秒散）' },

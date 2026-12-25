@@ -215,7 +215,7 @@ function skillIntr(G, u, I, e, fr) {
           const ready=khCrewFocused(G,second,'interrupt') || khCrewMastery(G,second)>=8;
           if (G.rnd() < .58 * (1 - raidCrewRate(G, second, 'it')) || ready) I.skB[second.id] = ready ? .76 : .87 + G.rnd() * .07;
         }
-      } else I.skMiss = G.rnd() < (.02 + Math.pow(s.it, 1.5) * .5) * SK_HARD;
+      } else I.skMiss = G.rnd() < (.02 + Math.pow(s.it, 1.5) * .5) * SK_HARD * ksCalm(G, w);
     }
   }
   if (u.id === I.skW) return !I.skMiss && fr >= I.skAt ? e : null;
@@ -266,7 +266,7 @@ function skillDuty(G, u) {
     if (G.raid) {
       raidCrewDecision(G, u, d);
     }
-    else { const e = S.me; if (G.rnd() < (.01 + e * e * .75) * SK_HARD) { d.late = 12; d.wrong = G.rnd() < .5 ? 1 : 0; d.forgot = 1 } else { d.late = e * e * (.6 + G.rnd() * 3) * SK_HARD; d.wrong = 0; d.forgot = 0 } }
+    else { const e = S.me * Math.sqrt(ksCalm(G, u)); if (G.rnd() < (.01 + e * e * .75) * SK_HARD) { d.late = 12; d.wrong = G.rnd() < .5 ? 1 : 0; d.forgot = 1 } else { d.late = e * e * (.6 + G.rnd() * 3) * SK_HARD; d.wrong = 0; d.forgot = 0 } }
   }
   if (G.t - d.t0 >= d.late) return md;
   u.mx = u.my = 0;      // 还没反应过来：照平常打

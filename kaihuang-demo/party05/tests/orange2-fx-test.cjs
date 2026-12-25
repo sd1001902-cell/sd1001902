@@ -58,7 +58,7 @@ function checkOrange2(){
   const cv=canvas(844,390),c=cv.getContext('2d'),log=spy(c);
   const both=()=>{log.reset();khOrCanvas.back(c,G,VIEW.z,1);const under=log.n;khOrCanvas.front(c,G,VIEW.z);return [under,log.n-under]};
   const count=id=>log.im.filter(x=>x===khOrArt(id)).length;
-  // 蓄力与寒冰指逐帧核对，随中断与到期清掉，不写回战斗。
+  // 蓄力与玄霜逐帧核对，随中断与到期清掉，不写回战斗。
   for(const [w,h] of [[844,390],[667,375]])for(const low of [false,true])for(let ti=0;ti<3;ti++)for(const tier of [1,2,3]){
   const o=stage('mage',ti,tier,low),{p,b}=o;
   LW=w;LH=h;

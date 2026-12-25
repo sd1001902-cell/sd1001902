@@ -224,6 +224,22 @@ function exercise(){
     check.equal(ksRate(g,g.player,'bifang'),KH_CREW_MISS_FLOOR);
     g.manual=true;check.equal(ksRate(g,g.player,'bifang'),0);
   }
+  // 首领机制也吃熟练：忘了躲、漏打断都跟着少，不归零。普通五人本没有词缀熟练，还是原来的几率。
+  {
+    const duty=mechDuty,rate=(xp,ks)=>{
+      const g=G=ks?fresh(['xiangliu','jiuying'],15,'xuangong'):newDungeon(ps,'xuangong',17,{auto:true}),bots=g.party.filter(u=>u.kind==='bot');
+      for(const u of bots){u.skill=.62;if(ks){ksBot(u);u.ksXP={xuangong_xiangliu:xp,xuangong_jiuying:xp}}}
+      let forgot=0,miss=0,n=0,m=0;
+      mechDuty=()=>1;
+      try{for(let k=0;k<1500;k++)for(const u of bots){skState(u).d=null;skillDuty(g,u);forgot+=u.ai.sk.d.forgot;n++}}finally{mechDuty=duty}
+      const e=foes(g)[0],kick=bots.filter(u=>INTR_SK[u.cls]);for(const u of kick)if(!u.sk.includes(INTR_SK[u.cls]))u.sk.push(INTR_SK[u.cls]);
+      for(let k=0;k<3000;k++){const I={who:'bots',at:.4};for(const u of kick)u.cds={};skillIntr(g,kick[0],I,e,.5);miss+=I.skMiss?1:0;m++}
+      return [forgot/n,miss/m];
+    };
+    const raw=rate(0,true),half=rate(6,true),full=rate(12,true),plain=rate(0,false);
+    for(const j of [0,1])check.ok(raw[j]>half[j]&&half[j]>full[j]&&full[j]>0&&full[j]<raw[j]*.45,'首领机制失误要随熟练下降：'+[raw[j],half[j],full[j]]);
+    for(const j of [0,1])check.ok(Math.abs(plain[j]-raw[j])<.03,'普通五人本不变');
+  }
   // 整趟对比：同一队人零熟练和满熟练各打一趟五层，满熟练的失误明显少
   {
     const runs={};

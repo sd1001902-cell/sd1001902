@@ -22,8 +22,8 @@ function khArcKindled(g,u) {
   const p=u===g.player && khPath(g,u);
   return p && p.cls==='mage' && p.ti===0 && p.rank>=3 && p.s.embers>=4;
 }
-// 冰系主修学会寒魄以后：寒弹负责攒寒冰指，伤害主要靠冰刺。只管玩家自己的野外和副本，队友和竞技场不变。
-const KH_ICE={bolt:.6,lance:1.6,shatter:2,auto:4.2,cap:2,burst:5};      // auto：全自动没有寒冰指，冰刺本身按强化的算
+// 冰系主修学会寒魄以后：寒弹负责攒玄霜，伤害主要靠冰刺。只管玩家自己的野外和副本，队友和竞技场不变。
+const KH_ICE={bolt:.6,lance:1.6,shatter:2,auto:4.2,cap:2,burst:5};      // auto：全自动没有玄霜，冰刺本身按强化的算
 const KH_SIDE={paladin3:.75};
 // 雷系主修：炎弹轻，连环电第一下重，弹到和放电溅到旁边的打折。全自动没有过载可按，炎弹少减一点（bolta）。
 const KH_THUN={bolt:.7,bolta:.8,chain:2.1,side:.6};
@@ -89,8 +89,8 @@ khRegister('mage',[
     note(g,u,p){if(p.rank>=3&&p.s.embers)return p.s.embers>=4?'炎弹必暴':'薪火 '+p.s.embers+'/4'}
   },
   {
-    name:'寒冰指',id:'m_ice',color:'#8cdcff',skills:['m_ice'],
-    steps:['野外和副本中，所有技能耗蓝降低 25%。冰刺或寒弹约每命中三次得一层寒冰指，冰刺无视冷却。最多两层，首领也能触发。','碎冰。强化冰刺必定暴击，伤害提高 40%。','冰川爆裂。8 秒内连用两层，第二发命中时引发范围冰爆。','施放北冥时立即获得一层寒冰指。'],
+    name:'玄霜',id:'m_ice',color:'#8cdcff',skills:['m_ice'],
+    steps:['野外和副本中，所有技能耗蓝降低 25%。冰刺或寒弹约每命中三次得一层玄霜，冰刺无视冷却。最多两层，首领也能触发。','碎冰。强化冰刺必定暴击，伤害提高 40%。','冰川爆裂。8 秒内连用两层，第二发命中时引发范围冰爆。','施放北冥时立即获得一层玄霜。'],
     before(g,u,p,id,tg,a){
       if(id!=='m_ice'||p.rank<3)return;
       const s=p.s;
@@ -192,7 +192,7 @@ khRegister('hunter',[
     }
   },
   {
-    name:'野性呼唤',id:'h_bite',color:'#8fe581',skills:['h_bite'],
+    name:'狰啸',id:'h_bite',color:'#8fe581',skills:['h_bite'],
     steps:['契兽连续攻击同一目标五次，刷新扑咬。呼应也计数。','狂野撕咬。强化扑咬直接伤害提高 50%，流血延长 4 秒。','心灵相通。强化扑咬命中时恢复 30 点专注，双方普攻速度提高 15%，持续 5 秒。','兽王的强化扑咬也让附近敌人的流血延长 4 秒。'],
     hit(g,u,p,src,tg,amount,crit,o){
       if(src===u && o.khFrom==='h_bite' && o.khBoost && p.rank>=3){
@@ -201,7 +201,7 @@ khRegister('hunter',[
       }
     },
     note(g,u,p){if(p.s.bondUntil>g.t)return '心灵相通 '+Math.ceil(p.s.bondUntil-g.t)+'秒';
-      if(p.s.bites&&u.target===p.s.prey)return '野性呼唤 '+p.s.bites+'/5'}
+      if(p.s.bites&&u.target===p.s.prey)return '狰啸 '+p.s.bites+'/5'}
   },
   {
     name:'狩猎本能',id:'h_bomb',color:'#ffb369',skills:['h_quick','h_bomb'],

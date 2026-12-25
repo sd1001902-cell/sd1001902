@@ -110,6 +110,8 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;      /* 天赋第二层以后学的、改了用法的技能，电脑怎么用（21_tal2.js） */
     if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒暴击率加成
     if (u.flags.shatter && !hasBuff(tg, 'chill') && castSk(G, u, 'm_ice') === 'ok') return;                                   // 碎冰：先让目标挂着寒气
+    const sick = u.kind === 'bot' && u.cls === 'paladin' && khLightDue(G, u);
+    if (sick && still) { u.ftarget = sick.id; if (castSk(G, u, 'pl_light') === 'ok') return }
     if (u.cls === 'paladin' && roleOf(u) === 'heal' && (still || burst==='pl_beacon') && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
   }
   switch (u.cls) {

@@ -480,7 +480,9 @@ const MEET = (() => {
       (q.D.raid?(q.heroic?'英雄 · 躲开落雷红圈':'普通 · 手动走位与开怪'):'五人齐了，可以出发'):'还缺 '+need.join('、');
     let note=q.slot>=0&&q.B[q.slot]&&!q.pick?'点中间候选可直接换人':'点左侧位置选人 · 返回时保存';
     if(full&&q.D.raid){
-      if(q.id==='youdu'&&!q.B.some(m=>m.self?CH.bar.includes('p_purify'):m.c==='priest'&&role(m)==='heal'))note='建议带一位能净化的'+clsN('priest',CH.fac);
+      // 疫潮靠治疗解：牧师用净化，圣骑士用圣疗。电脑治疗都会带上，只怕自己把那一招换下了。
+      const cure=CH.cls==='priest'?'p_purify':'pl_light';
+      if(q.id==='youdu'&&roleOfChar(CH)==='heal'&&!CH.bar.includes(cure))note='疫潮要你来解，先把「'+SK[cure].n+'」放进技能栏';
       else if(!q.B.some(m=>role(m)==='dps'&&!CLS[m.c].auto?.melee))note='全近战输出，转火远处目标较难';
     }
     if(q.D.raid&&q.heroic){

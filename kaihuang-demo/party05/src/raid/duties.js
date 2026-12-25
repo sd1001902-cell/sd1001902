@@ -92,7 +92,7 @@ function khDutyTick(G) {
   if (D.dispel) {
     const q = G.byId[D.dispel];
     if (!q || !q.alive || !hasBuff(q, 'dot')) D.dispel = 0;
-    else if (G.t >= D.dispelEnd) { D.dispel = 0; khCall(G, 'purify', '疫潮还没解，趁扩散前补净化', -1) }
+    else if (G.t >= D.dispelEnd) { D.dispel = 0; khCall(G, 'purify', '疫潮还没解，趁扩散前补上', -1) }
   }
   if (D.taunt) {
     const B = G.byId[D.id];
@@ -110,6 +110,11 @@ function khDutyTick(G) {
     if (G.units.some(e => e.alive && e.mob === 't_tuozi')) khCall(G, 'brood', '没及时转火，先拦小鼍', -1);
   }
 }
+// 分给玩家解的疫潮：牧师用净化，主修圣疗的圣骑士用圣疗
+function khCureSay(G, P) {
+  const who = G.khDuty.dispel === P.id ? '自己' : G.byId[G.khDuty.dispel].name;
+  return P.sk.includes('p_purify') ? '净化' + who : '给' + who + '放圣疗';
+}
 /* 只在出手、点名和机制结算时触发。伤害和治疗的高频事件不进此处。 */
 function khDutyEvent(G, o) {
   const D = G.khDuty, P = G.player;
@@ -126,9 +131,9 @@ function khDutyEvent(G, o) {
       break;
     }
     case 'plague': {
-      if (heal && P.sk.includes('p_purify') && o.ids.length) {
+      if (heal && (P.sk.includes('p_purify') || khLightCures(P)) && o.ids.length) {
         D.dispel = o.ids.includes(P.id) ? P.id : o.ids[0]; D.dispelEnd = G.t + (D.mob === 't_taotie' ? 8.5 : 6.5);
-        if (D.mob !== 't_taotie') khCall(G, 'purify', '净化' + (D.dispel === P.id ? '自己' : G.byId[D.dispel].name) + '，解完躲疫云');
+        if (D.mob !== 't_taotie') khCall(G, 'purify', khCureSay(G, P) + '，解完躲疫云');
       } else if (D.mob !== 't_taotie' && o.ids.includes(P.id)) khCall(G, 'plague', '你中了疫潮，先离队，解掉后躲疫云');
       break;
     }
@@ -154,7 +159,7 @@ function khDutyEvent(G, o) {
     case 'ydSludgeBoom':
       if (!tk && !o.me) khCall(G, 'sludge', '喷泥漏分摊，要站进直线', -1);
       else if (!tk && o.n >= o.need) khCall(G, 'sludge', '喷泥分摊到位', 1);
-      if (D.dispel) khCall(G, 'purify', '现在净化' + (D.dispel === P.id ? '自己' : G.byId[D.dispel].name) + '，解完躲疫云');
+      if (D.dispel) khCall(G, 'purify', '现在' + khCureSay(G, P) + '，解完躲疫云');
       else if (D.mob === 't_taotie' && hasBuff(P, 'dot')) khCall(G, 'plague', '疫潮点你，立刻散开躲疫云');
       break;
     case 'split3':
@@ -294,7 +299,7 @@ const KH_REVIEW={
   front:['没躲开正面','下次提前侧移躲开正面'],
   interrupt:['漏断','轮到我们就提前打断，你盯好自己的读条'],
   cloud:['踩到疫云','净化后立刻出圈'],
-  purify:['疫气传开了','牧师先解队友，你负责的净化仍留给你'],
+  purify:['疫气传开了','治疗先解队友，分给你的那个仍留给你'],
   spread:['凶顽没散开','点名就分散，先离开原地'],
   split:['噬义没站够人','两组提前到位，每圈至少四人'],
   gather:['坍缩没凑齐七人','点名就往圈里靠'],

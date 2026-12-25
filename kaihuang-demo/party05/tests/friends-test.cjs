@@ -143,4 +143,43 @@ run(function seven(){
   check.equal(khPalEdit(W.P.find(p=>p.f===CH.fac&&!ch.khPals.includes(p.i))),false);
   check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
 });
-console.log('通过 · 好友名单迁移、旧版回读、分人已读、分享/赠礼、普通本和两种秘境（含换批）、七天消息及人数上限');
+// 晒装备、晒成绩一天最多一封，换下来的不晒，会员想离会的急信照样到。约队一次普通本、一次秘境，点了真能开。
+run(function rhythm(){
+  loadGame();
+  const ch=CH,W=socWorld();G=null;SND_ON=false;toast=popup=()=>{};sceneFiveMap=buildCity=()=>{};
+  clock.now=new Date(2027,1,3,20,30).getTime();socDays(W,socDayN(clock.now));
+  ch.khRel.mail=[];ch.khRel.phrases=[];ch.khPals=[];ch.khRel.people={};delete ch.guild;
+  const t=()=>clock.now,on=()=>W.P.filter(p=>p.f===ch.fac&&p.n!==ch.name&&socOnline(W,p,t())&&ksPeep(W,p,t())&&ksNeedRoles().includes(ksRoleP(p)));
+  const [a,b,c]=on(),piece=p=>{const eq=socEq(p,LV_CAP),slot='legs',now=eq[slot];
+    const old=Object.values(ITEM).find(i=>i.slot===slot&&i.id!==now&&!i.legend&&canUse(p.c,i)).id;return {eq,slot,now,old}};
+  for(const p of [a,b,c]){delete p.train;ch.khPals.push(p.i);khRelChange(ch,p,[6,2,2],'meet','一起打过本。',t()-864e5)}
+  // 甲晒的那条已经换下来，乙的还穿着
+  const x=piece(a),y=piece(b);
+  a.kit={eq:x.eq,log:[{id:x.old,slot:x.slot,old:'',t:t()-60e3}]};b.kit={eq:y.eq,log:[{id:y.now,slot:y.slot,old:'',t:t()-60e3}]};
+  check.ok(khPalUpdates(W,t(),ch.khRel.mail));
+  let m=ch.khRel.mail[0];check.equal(m.i,b.i,'只晒还穿在身上的');check.equal(m.item,y.now);
+  clock.now+=2*3600e3;c.kit={eq:piece(c).eq,log:[{id:piece(c).now,slot:'legs',old:'',t:t()-60e3}]};
+  check.equal(khPalUpdates(W,t(),ch.khRel.mail),false,'一天只晒一封');
+  guildNew(ch,'急信测试',0,0);ch.guild.mem.push({i:c.i,j:socDayN(t())-9,t:t(),trust:10,warnedAt:t()-1000});
+  check.ok(khPalUpdates(W,t(),ch.khRel.mail));check.ok(ch.khRel.mail[0].issue?.startsWith('mood'),'急信不受限');
+  delete ch.guild;delete a.kit;delete b.kit;delete c.kit;
+  // 连看九天晚上，约队一半是秘境
+  ch.khRel.mail=[];ch.khRel.phrases=[];const kinds=[],where=new Set();
+  for(let d=0;d<9;d++)for(const h of [19,20.5,22]){
+    clock.now=new Date(2027,1,8+d,Math.floor(h),h%1*60).getTime();socDays(W,socDayN(t()));
+    const seen=ch.khRel.mail.slice();khLettersTick(W,t());
+    for(m of ch.khRel.mail)if(!seen.includes(m)&&m.dg&&['invite','help'].includes(m.kind)){
+      kinds.push(m.ks?1:0);
+      if(m.ks){where.add(m.dg);check.ok(!m.ks.own&&m.x.includes('+'+m.ks.lv+' '+ksDgN(m.dg))&&m.ks.lv<=Math.max(KS_MIN,ksPeep(W,W.P[m.i],t()).best))}
+    }
+  }
+  const n=kinds.reduce((s,k)=>s+k,0);
+  check.ok(kinds.length>=6&&Math.abs(2*n-kinds.length)<=1&&where.size>1,'约队轮着来：'+kinds.join(''));
+  check.ok(khLettersValid(ch.khRel,W));check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
+  // 答应下来就能进本，用对方的镇石
+  m=ch.khRel.mail.find(m=>m.ks&&!m.state);clock.now=m.t+60e3;ch.keystone={dg:'ruins',lv:9,wk:weekKey(t())};
+  const stone=JSON.stringify(ch.keystone);khLetterAct(m,'go',()=>{});
+  check.equal(G?.dgId,m.ks.dg);check.equal(G.ks.lv,m.ks.lv);check.ok(G.ks.team.includes(m.i));check.equal(JSON.stringify(ch.keystone),stone);
+  out('九天约队（1 是秘境）',kinds.join(''));
+});
+console.log('通过 · 好友名单迁移、旧版回读、分人已读、分享/赠礼、普通本和两种秘境（含换批）、七天消息、一天一晒、秘境轮着约及人数上限');

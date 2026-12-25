@@ -195,7 +195,9 @@ function khMountPage(back,selected) {
       const type=DROP_N[boss]?'团本':MOB[boss]?.elite?'野外':'五人本';
       chances.add(type+' '+ +(100*khMountChance(boss)).toFixed(2)+'%')
     }
-    let info='<span>'+M.source+(chances.size?(M.team?'<br>全团掉率　':'<br>个人掉率　')+[...chances].join('　'):'')+'</span>';
+    const raid=KH_MOUNT_RAID.find(b=>khMountDrop(b)===id),beat=raid&&CH.dg?.[raid]||0;
+    let info='<span>'+M.source+(chances.size?(M.team?'<br>全团掉率　':'<br>个人掉率　')+[...chances].join('　'):'')+
+      (raid?'<br>已打倒 '+beat+' 次，'+(beat<KH_MOUNT_PITY?'满 '+KH_MOUNT_PITY+' 次没出，':'')+'下次必给':'')+'</span>';
     if(owned)info='<span>'+esc(meta.source||M.source)+(meta.time?'　'+new Date(meta.time).toLocaleDateString('zh-CN'):'')+'</span>';
     else if(id==='horse')info='<span>驿站来信 · '+(CH.lv>=10?'「好马认主，把缰绳交给你了。」':'升到 10 级，来这里领取第一匹马。')+'</span>';
     else if(id==='deer')info='<span>踏遍四野 · '+ZONE_LIST.map(k=>(CH.khTrail?.[k]?'✓':'○')+ZONES[k].n).join('　')+'</span>';

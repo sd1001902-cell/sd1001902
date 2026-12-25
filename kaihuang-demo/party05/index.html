@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="92c56a93e965">
+<meta name="kh-ver" content="28bc771937b9">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1048,7 +1048,7 @@ warrior: [
 { id: 'w2a', n: '猝死', max: 3, row: 4, flag: 't_warpath', ic: 'shout', col: '#f0a060', d: '每点使崩甲后的战意增伤 3%，持续 8 秒。第 1 点起直接攻击有 8% 几率使裂锋变为免费斩杀。8 秒内手动施放一次，无视血量，按 50 怒气结算。每 10 秒最多触发一次。' },
 { id: 'w2b', n: '破军', max: 1, row: 5, flag: 't_cap', learn: 'w_army', rep: 'w_wall', d: '学会「破军」：跳到目标身边砸地，身边的怪全部叠满破甲；之后 6 秒断岳不耗怒气' }],
 [
-{ id: 'w35', n: '嗜血', max: 3, row: 1, flag: 't_furymax', ic: 'st_rage', d: '血怒最多叠的层数 +1（5 层 → 8 层；多出来的层只加伤害，不加攻速）' },
+{ id: 'w35', n: '赤水', max: 3, row: 1, flag: 't_furymax', ic: 'st_rage', d: '血怒最多叠的层数 +1（5 层 → 8 层；多出来的层只加伤害，不加攻速）' },
 { id: 'w36', n: '怒涛', max: 3, row: 2, sk: 'w_rage', cd: -5, d: '狂暴的冷却缩短 5 秒' },
 { id: 'w37', n: '血刃', max: 1, row: 3, flag: 't_bblade', learn: 'w_bloodblade', rep: 'w_wall', on: 'w_bloodblade', d: '学会「血刃」：耗 20 怒气重砍一刀，血怒每层多打一成、暴击多 5%——血怒越高越狠（冷却 6 秒）' },
 { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
@@ -1164,7 +1164,7 @@ mage: [
 [
 { id: 'm15', n: '薪火', max: 3, row: 1, flag: 't_kindling', ic: 'flame', col: '#f0a050', on: 'm_bolt', d: '炎弹没暴击，下一发炎弹暴击 +1%——一直叠到暴击为止' },
 { id: 'm16', n: '烈焰', max: 3, row: 2, sk: 'm_pyro', dmg: .06, d: '炎爆伤害 +6%' },
-{ id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后追加两成伤害。野外和副本中，另对目标周围 130 码内最多 6 个交战敌人各造成 75% 基础伤害，分击不触发点燃' },
+{ id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后追加两成伤害。野外和副本中，另对目标周围 130 码内最多 6 个交战敌人各造成 75% 基础伤害，分击不留余火' },
 { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，瞬步的地方留下一圈火，烧 4 秒' },
 { id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'firering', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，点出连珠后也能触发焰心' },
 { id: 'm1a', n: '焚炽', max: 3, row: 4, flag: 't_scorchlow', ic: 'st_crit', d: '目标血量低于三成时，你的暴击 +7%' },
@@ -1174,7 +1174,7 @@ mage: [
 { id: 'm26', n: '凝寒', max: 3, row: 2, sk: 'm_freeze', cd: -2, d: '冰封的冷却缩短 2 秒' },
 { id: 'm27', n: '冰裂', max: 1, row: 3, flag: 't_icesplit', ic: 'ice', col: '#c0f0ff', on: 'm_ice', d: '冰刺、寒弹打带寒气的目标打出暴击时，寒气炸开：身边的怪各挨三成，都带上寒气' },
 { id: 'm28', n: '冰甲', max: 3, row: 3, flag: 't_icearmor', ic: 'freeze', col: '#c0d0e0', d: '每点使受到的伤害 −3%，近身打你的怪带上寒气' },
-{ id: 'm29', n: '寒魄', max: 1, row: 4, flag: 't_frostbolt', ic: 'ice', col: '#8fd0f0', on: 'm_bolt', d: '炎弹改成寒弹：读条短 0.2 秒，打中带上寒气（小怪还减速），用来攒寒冰指，伤害是炎弹的七成半。冰刺变成主要伤害：普通冰刺 +60%，强化冰刺翻倍' },
+{ id: 'm29', n: '寒魄', max: 1, row: 4, flag: 't_frostbolt', ic: 'ice', col: '#8fd0f0', on: 'm_bolt', d: '炎弹改成寒弹：读条短 0.2 秒，打中带上寒气（小怪还减速），用来攒玄霜，伤害是炎弹的七成半。冰刺变成主要伤害：普通冰刺 +60%，强化冰刺翻倍' },
 { id: 'm2a', n: '冰心', max: 3, row: 4, flag: 't_frozenheart', ic: 'st_crit', d: '带着寒气的目标挨你的伤害 +6%' },
 { id: 'm2b', n: '北冥', max: 1, row: 5, flag: 't_cap', learn: 'm_abyss', rep: 'm_meteor', d: '学会「北冥」：在目标脚下招来 8 秒寒潮（半径 160），里面的怪每秒挨冻、一直带着寒气，小怪被减速' }],
 [
@@ -3043,7 +3043,7 @@ case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1
 case 'w_wall': addBuff(u, 'wall', 6); break;
 case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20 * (u.rageK || 1)); engage(G, tg, u); break;
 case 'pl_strike': dealDmg(G, u, tg, 190 * m * focus, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal', u.id); addBuff(tg, 'seal', 15, { by:u.id, n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
-case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); break;
+case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); khLightCure(G,u,tg); break;
 case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
 case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: (khPvpG(G)?55:72) * m, thr: 3, by: u.id }); break;
 case 'pl_ward': tg.khWardSource=null; tg.t2ward=0; tg.shU=u.id; tg.shK=id; tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
@@ -3052,10 +3052,7 @@ case 'p_mend': {
 const low=tg.hp<tg.hpMax*.5;
 if(healU(G,u,tg,620*m)>0 && low && u===G.player)khProcOffer(G,u);
 } break;
-case 'p_purify': { const pb = hasBuff(tg, 'dot'); rmBuff(tg, 'dot'); if (pb && pb.fei) {
-if (u === G.player && G.khDuty && G.khDuty.dispel === tg.id) khCall(G, 'purify', '疫潮已净化，小心疫云', 1);
-plagueBurst(G, tg, pb)
-} } break;
+case 'p_purify': khCleanse(G, u, tg); break;
 case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
 case 'p_ward': tg.khWardSource=null; tg.t2ward=u.flags.khForm==='priest1'&&khLegendReady(G,u)?u.id:0; tg.shU=u.id; tg.shK=id; tg.shield = 700 * m * u.pow * khSuWardMul(G,u,id); tg.shieldT = 12; tg.wardBy = 0; if (u.flags.wardmend) healU(G, u, tg, tg.hpMax * .08, 1); break;
 case 'p_prayer': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 380 * m); break;
@@ -3738,6 +3735,8 @@ const hp=low.hp/low.hpMax;
 let wounded=0;
 for(const t of G.party)if(t.alive && t.hp<t.hpMax*.8 && dist(u,t)<=HEAL_RANGE)wounded++;
 if(hp<.4 || (hp<.6 && wounded>=2))use('pl_corona');
+const sick=khLightDue(G,u);
+if(sick && still && use('pl_light',sick))return true;
 if(wounded>=2 && (khReady(G,'pl_dawn') || hp<.7) && use('pl_dawn'))return true;
 const instant=khReady(G,'pl_light') || hasBuff(u,'t_corona') || khBurstKey(G,u)==='pl_beacon'
 || (f.t_overflow && u.stk?.id==='glow' && u.stk.n>=5);
@@ -3903,6 +3902,8 @@ for (const id of u.sk) if (id && SK[id].tal && want[id] && want[id]() && castSk(
 if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;
 if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');
 if (u.flags.shatter && !hasBuff(tg, 'chill') && castSk(G, u, 'm_ice') === 'ok') return;
+const sick = u.kind === 'bot' && u.cls === 'paladin' && khLightDue(G, u);
+if (sick && still) { u.ftarget = sick.id; if (castSk(G, u, 'pl_light') === 'ok') return }
 if (u.cls === 'paladin' && roleOf(u) === 'heal' && (still || burst==='pl_beacon') && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
 }
 switch (u.cls) {
@@ -6083,8 +6084,8 @@ priest:[
 ['p_eclipse','蚀魂契约','smite','#d79aff',15,'灼痕和灼魂伤害提高 70%，其他伤害提高 20%。造成伤害时治疗附近伤势最重的一人，治疗量为伤害的 20%。']
 ],
 mage:[
-['m_ignite','点燃','flame','#ff823a',15,'每次直接伤害额外造成 40% 灼烧伤害，分 4 秒结算。连续命中累加余火，持续伤害不再触发。'],
-['m_winter','凛冬降临','ice','#88e8ff',12,'立刻得到 5 层寒冰指。期间寒冰指最多存 5 层，寒弹每打中一发必得一层，冰刺必定暴击。'],
+['m_ignite','十日并出','flame','#ff823a',15,'每次直接伤害额外造成 40% 灼烧伤害，分 4 秒结算。连续命中累加余火，持续伤害不再触发。'],
+['m_winter','凛冬降临','ice','#88e8ff',12,'立刻得到 5 层玄霜。期间玄霜最多存 5 层，寒弹每打中一发必得一层，冰刺必定暴击。'],
 ['m_overload','万雷奔涌','counter','#ca9dff',15,'每三次直接命中召雷，追加这三次总伤害的 40%，并将其中一半传给附近至多两个交战目标。']
 ],
 hunter:[
@@ -6447,27 +6448,27 @@ return src===u && tg.team!==u.team && !o.raw && !o.nocrit && !o.khExtra && (o.me
 }
 khRegister('warrior',[
 {
-name:'复仇', id:'w_quake', color:'#ffd46b', skills:['w_quake'],
+name:'还怒', id:'w_quake', color:'#ffd46b', skills:['w_quake'],
 steps:['成功格挡或盾反后，震地立即就绪，伤害提高 20%。',
-'盾牌猛击将震地增伤提高至 60%，不耗怒气，仇恨倍率从 3 提至 5。',
+'撼山将震地增伤提高至 60%，不耗怒气，仇恨倍率从 3 提至 5。',
 '不屈意志在 5 秒内损失 30% 生命后，给予 15% 生命护盾，持续 8 秒，冷却 25 秒。',
-'施放镇岳时立即获得一次复仇。'],
+'施放镇岳时立即获得一次还怒。'],
 after(g,u,p,id) { if (p.rank>=4 && id==='w_mount') khRevenge(g,u,p) }
 },
 {
 name:'破绽', id:'w_cleave', color:'#ff9769', skills:['w_slash','w_cleave'],
 steps:['自己的破甲叠满，刷新断岳。破甲引爆后，原目标仍按满层计算。',
-'毁灭打击使本次断岳免怒气，伤害提高 45%。',
-'乘胜追击使强化断岳击杀时刷新冲锋、返还 30 怒气，每次施放最多一次。',
+'触山使本次断岳免怒气，伤害提高 45%。',
+'追日使强化断岳击杀时刷新冲锋、返还 30 怒气，每次施放最多一次。',
 '破军命中已有满层破甲的敌人，也能触发破绽。'],
 after(g,u,p,id) { if (id==='w_army') p.s.army=null }
 },
 {
-name:'嗜血', id:'w_bloodblade', color:'#ff674d', skills:['w_bloodblade'],
+name:'饕血', id:'w_bloodblade', color:'#ff674d', skills:['w_bloodblade'],
 steps:['连续两次直接暴击进入狂乱，普通攻击速度提高 25%，持续 4 秒。',
 '血怒叠满即刷新血刃，伤害提高 40%，恢复 5% 生命。保持满层时每再攒一轮也触发。',
-'怒火延续使每次嗜血延长狂暴 1 秒，同一轮最多延长 3 秒。',
-'点出怒海后，狂暴期间每次嗜血为结束时的怒浪多计两次暴击。'],
+'怒火延续使每次饕血延长狂暴 1 秒，同一轮最多延长 3 秒。',
+'点出怒海后，狂暴期间每次饕血为结束时的怒浪多计两次暴击。'],
 hit(g,u,p,src,tg,d,crit,o) {
 if (!khFrontDirect(u,src,tg,o)) return;
 const s=p.s;
@@ -6480,7 +6481,7 @@ after(g,u,p,id,tg,a) {
 if (a && id==='w_bloodblade' && u.alive) healU(g,u,u,u.hpMax*.05,1);
 },
 note(g,u,p) {
-if (p.rank>=2 && u.stk?.id==='fury' && u.stk.n>=t2fury(u)) return '嗜血 '+(p.s.gain||0)+'/'+t2fury(u);
+if (p.rank>=2 && u.stk?.id==='fury' && u.stk.n>=t2fury(u)) return '饕血 '+(p.s.gain||0)+'/'+t2fury(u);
 return p.s.one?'狂乱 1/2':'';
 }
 }
@@ -6669,6 +6670,28 @@ if(next && next.hp<next.hpMax)healU(g,u,next,260*m);
 if(p.rank>=3)khHolyCount(g,u,p.s,'dawn','pl_dawn','光明降临',
 {mult:1.4,data:{costK:.5},desc:'下一次普照治疗量提高 40%，法力消耗减半。'});
 }
+function khCleanse(g,u,t){
+const b=hasBuff(t,'dot');
+rmBuff(t,'dot');
+if(!b?.fei)return;
+if(u===g.player&&g.khDuty?.dispel===t.id)khCall(g,'purify','疫潮已解，小心疫云',1);
+plagueBurst(g,t,b);
+}
+const KH_LIGHT_CURE=5;
+const khLightCures=u=>u.cls==='paladin'&&roleOf(u)==='heal'&&u.sk.includes('pl_light');
+const khLightSick=(g,u,t)=>hasBuff(t,'dot')?.fei&&!(u.khCureAt>g.t)&&
+!(u===g.player?g.khDuty?.mob==='t_taotie'&&g.yd?.sludge:khReserved(g,t));
+function khLightCure(g,u,t){
+if(!khLightCures(u)||!khLightSick(g,u,t))return;
+u.khCureAt=g.t+KH_LIGHT_CURE;
+khCleanse(g,u,t);
+}
+function khLightDue(g,u){
+const t=khLightCures(u)&&g.party.find(p=>p.alive&&dist(u,p)<=HEAL_RANGE&&khLightSick(g,u,p));
+if(!t){u.ai.dsp=0;return null}
+if(!u.ai.dsp)u.ai.dsp=g.t+.9+g.rnd()*1.2;
+return g.t>=u.ai.dsp?t:null;
+}
 function khHolyJudge(g,u){
 if(u!==g.player)return;
 const p=khPath(g,u);
@@ -6696,7 +6719,7 @@ after(g,u,p,id){if(id==='pl_corona' && p.rank===4)khHolyGrace(g,u,p)},
 note(g,u,p){if(p.s.dawn)return '光明降临 '+p.s.dawn+'/3'}
 },
 {name:'神圣裁决',id:'pl_judge',color:'#ffc554',skills:['pl_strike','pl_judge'],
-steps:['野外和副本中，所有技能耗蓝降低 25%。你叠的圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，最终审判追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
+steps:['野外和副本中，所有技能耗蓝降低 25%。你叠的圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，獬豸追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
 before(g,u,p,id,t,a){
 if(id==='pl_strike')p.s.full=hasBuff(t,'seal',u.id)?.n>=3;
 if(id==='pl_judge' && a){
@@ -6811,7 +6834,7 @@ if(other)other.t=Math.max(other.t,5);
 note(g,u,p){if(p.s.bell)return '神圣屏障 '+p.s.bell+'/3'}
 },
 {name:'灵魂共鸣',id:'p_drain',color:'#ca96ff',skills:['p_smite','p_drain'],
-steps:['野外和副本中，所有技能耗蓝降低 25%，咒焰只耗 30 点。同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','灵魂收割使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],
+steps:['野外和副本中，所有技能耗蓝降低 25%，咒焰只耗 30 点。同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','勾魂使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],
 before(g,u,p,id,t){
 if(id==='p_soulburn' && p.rank===4){
 const b=hasBuff(t,'drain',u.id);
@@ -6904,8 +6927,8 @@ s.bird=false;khArcFire(g,u,1);
 note(g,u,p){if(p.rank>=3&&p.s.embers)return p.s.embers>=4?'炎弹必暴':'薪火 '+p.s.embers+'/4'}
 },
 {
-name:'寒冰指',id:'m_ice',color:'#8cdcff',skills:['m_ice'],
-steps:['野外和副本中，所有技能耗蓝降低 25%。冰刺或寒弹约每命中三次得一层寒冰指，冰刺无视冷却。最多两层，首领也能触发。','碎冰。强化冰刺必定暴击，伤害提高 40%。','冰川爆裂。8 秒内连用两层，第二发命中时引发范围冰爆。','施放北冥时立即获得一层寒冰指。'],
+name:'玄霜',id:'m_ice',color:'#8cdcff',skills:['m_ice'],
+steps:['野外和副本中，所有技能耗蓝降低 25%。冰刺或寒弹约每命中三次得一层玄霜，冰刺无视冷却。最多两层，首领也能触发。','碎冰。强化冰刺必定暴击，伤害提高 40%。','冰川爆裂。8 秒内连用两层，第二发命中时引发范围冰爆。','施放北冥时立即获得一层玄霜。'],
 before(g,u,p,id,tg,a){
 if(id!=='m_ice'||p.rank<3)return;
 const s=p.s;
@@ -7003,7 +7026,7 @@ desc:lethal?'穿云箭瞬发，必定暴击，伤害提高 30%。':'穿云箭瞬
 }
 },
 {
-name:'野性呼唤',id:'h_bite',color:'#8fe581',skills:['h_bite'],
+name:'狰啸',id:'h_bite',color:'#8fe581',skills:['h_bite'],
 steps:['契兽连续攻击同一目标五次，刷新扑咬。呼应也计数。','狂野撕咬。强化扑咬直接伤害提高 50%，流血延长 4 秒。','心灵相通。强化扑咬命中时恢复 30 点专注，双方普攻速度提高 15%，持续 5 秒。','兽王的强化扑咬也让附近敌人的流血延长 4 秒。'],
 hit(g,u,p,src,tg,amount,crit,o){
 if(src===u && o.khFrom==='h_bite' && o.khBoost && p.rank>=3){
@@ -7012,7 +7035,7 @@ gainRes(u,30);
 }
 },
 note(g,u,p){if(p.s.bondUntil>g.t)return '心灵相通 '+Math.ceil(p.s.bondUntil-g.t)+'秒';
-if(p.s.bites&&u.target===p.s.prey)return '野性呼唤 '+p.s.bites+'/5'}
+if(p.s.bites&&u.target===p.s.prey)return '狰啸 '+p.s.bites+'/5'}
 },
 {
 name:'狩猎本能',id:'h_bomb',color:'#ffb369',skills:['h_quick','h_bomb'],
@@ -7681,7 +7704,7 @@ const second = c[(c.indexOf(w) + 1) % c.length];
 const ready=khCrewFocused(G,second,'interrupt') || khCrewMastery(G,second)>=8;
 if (G.rnd() < .58 * (1 - raidCrewRate(G, second, 'it')) || ready) I.skB[second.id] = ready ? .76 : .87 + G.rnd() * .07;
 }
-} else I.skMiss = G.rnd() < (.02 + Math.pow(s.it, 1.5) * .5) * SK_HARD;
+} else I.skMiss = G.rnd() < (.02 + Math.pow(s.it, 1.5) * .5) * SK_HARD * ksCalm(G, w);
 }
 }
 if (u.id === I.skW) return !I.skMiss && fr >= I.skAt ? e : null;
@@ -7729,7 +7752,7 @@ d.on = 1; d.t0 = G.t; d.task = task;
 if (G.raid) {
 raidCrewDecision(G, u, d);
 }
-else { const e = S.me; if (G.rnd() < (.01 + e * e * .75) * SK_HARD) { d.late = 12; d.wrong = G.rnd() < .5 ? 1 : 0; d.forgot = 1 } else { d.late = e * e * (.6 + G.rnd() * 3) * SK_HARD; d.wrong = 0; d.forgot = 0 } }
+else { const e = S.me * Math.sqrt(ksCalm(G, u)); if (G.rnd() < (.01 + e * e * .75) * SK_HARD) { d.late = 12; d.wrong = G.rnd() < .5 ? 1 : 0; d.forgot = 1 } else { d.late = e * e * (.6 + G.rnd() * 3) * SK_HARD; d.wrong = 0; d.forgot = 0 } }
 }
 if (G.t - d.t0 >= d.late) return md;
 u.mx = u.my = 0;
@@ -9182,7 +9205,7 @@ if (!P.alive) { D.ball = D.dispel = D.taunt = D.mud = D.brood = 0; return }
 if (D.dispel) {
 const q = G.byId[D.dispel];
 if (!q || !q.alive || !hasBuff(q, 'dot')) D.dispel = 0;
-else if (G.t >= D.dispelEnd) { D.dispel = 0; khCall(G, 'purify', '疫潮还没解，趁扩散前补净化', -1) }
+else if (G.t >= D.dispelEnd) { D.dispel = 0; khCall(G, 'purify', '疫潮还没解，趁扩散前补上', -1) }
 }
 if (D.taunt) {
 const B = G.byId[D.id];
@@ -9200,6 +9223,10 @@ D.brood = 0;
 if (G.units.some(e => e.alive && e.mob === 't_tuozi')) khCall(G, 'brood', '没及时转火，先拦小鼍', -1);
 }
 }
+function khCureSay(G, P) {
+const who = G.khDuty.dispel === P.id ? '自己' : G.byId[G.khDuty.dispel].name;
+return P.sk.includes('p_purify') ? '净化' + who : '给' + who + '放圣疗';
+}
 function khDutyEvent(G, o) {
 const D = G.khDuty, P = G.player;
 khReviewEvent(G,o);
@@ -9215,9 +9242,9 @@ khCall(G, 'taunt', (o.why === 'swap' ? '碎骨换坦' : o.why === 'swal' ? '队�
 break;
 }
 case 'plague': {
-if (heal && P.sk.includes('p_purify') && o.ids.length) {
+if (heal && (P.sk.includes('p_purify') || khLightCures(P)) && o.ids.length) {
 D.dispel = o.ids.includes(P.id) ? P.id : o.ids[0]; D.dispelEnd = G.t + (D.mob === 't_taotie' ? 8.5 : 6.5);
-if (D.mob !== 't_taotie') khCall(G, 'purify', '净化' + (D.dispel === P.id ? '自己' : G.byId[D.dispel].name) + '，解完躲疫云');
+if (D.mob !== 't_taotie') khCall(G, 'purify', khCureSay(G, P) + '，解完躲疫云');
 } else if (D.mob !== 't_taotie' && o.ids.includes(P.id)) khCall(G, 'plague', '你中了疫潮，先离队，解掉后躲疫云');
 break;
 }
@@ -9243,7 +9270,7 @@ break;
 case 'ydSludgeBoom':
 if (!tk && !o.me) khCall(G, 'sludge', '喷泥漏分摊，要站进直线', -1);
 else if (!tk && o.n >= o.need) khCall(G, 'sludge', '喷泥分摊到位', 1);
-if (D.dispel) khCall(G, 'purify', '现在净化' + (D.dispel === P.id ? '自己' : G.byId[D.dispel].name) + '，解完躲疫云');
+if (D.dispel) khCall(G, 'purify', '现在' + khCureSay(G, P) + '，解完躲疫云');
 else if (D.mob === 't_taotie' && hasBuff(P, 'dot')) khCall(G, 'plague', '疫潮点你，立刻散开躲疫云');
 break;
 case 'split3':
@@ -9377,7 +9404,7 @@ bolt:['落雷中招','看到落雷立即出圈'],
 front:['没躲开正面','下次提前侧移躲开正面'],
 interrupt:['漏断','轮到我们就提前打断，你盯好自己的读条'],
 cloud:['踩到疫云','净化后立刻出圈'],
-purify:['疫气传开了','牧师先解队友，你负责的净化仍留给你'],
+purify:['疫气传开了','治疗先解队友，分给你的那个仍留给你'],
 spread:['凶顽没散开','点名就分散，先离开原地'],
 split:['噬义没站够人','两组提前到位，每圈至少四人'],
 gather:['坍缩没凑齐七人','点名就往圈里靠'],
@@ -17734,7 +17761,7 @@ function khCanNeed(p,it) {
 return it?.legend ? p.cls===it.setCls && canUse(p.cls,it) : mayEquip(p,it);
 }
 function rollLoot(ch,boss,party,random=MRND,heroic=false) {
-const {picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic,ch);
+const due=khMountDue(ch,boss),{picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic,ch);
 ch.dg[boss]=(ch.dg[boss]||0)+1;
 const kills=ch.dg[boss];
 const shards=KH_SHARDS[boss]&&!raidWeek(ch,heroic).done.includes(boss)?KH_SHARDS[boss]:0;
@@ -17754,7 +17781,7 @@ return {id:it.id,boss,kills,rolls,win:-1,won:false};
 });
 if(shards&&rows.length){ch.khShards=(ch.khShards||0)+shards;rows[0].shards=shards}
 if(ride&&rows.length){
-if(KH_MOUNTS[ride]?.team)rows[0].teamMount=khWingLot(ch,party,boss,kills);
+if(KH_MOUNTS[ride]?.team&&!due)rows[0].teamMount=khWingLot(ch,party,boss,kills);
 else if(khMountGrant(ch,ride,{boss,kills}))rows[0].mount=ride;
 }
 const orange=typeof khOrangeRoll==='function'?khOrangeRoll(ch,boss,typeof G!=='undefined'&&!!G?.ks,random):null;
@@ -18990,9 +19017,13 @@ if(boss.startsWith('nt_'))return '';
 if(DROP_N[boss])return boss.startsWith('tq_')?'baize':'nightwolf';
 return MOB[boss]?.elite&&!MOB[boss].boss?'wolf':''
 }
-function khMountChance(boss){
+const KH_MOUNT_PITY=25, KH_MOUNT_RAID=['t_qiongqi','t_taotie','tq_kunpeng','tq_gonggong','nt_dragon'];
+function khMountDue(ch,boss){
+return !!ch&&KH_MOUNT_RAID.includes(boss)&&ch.dg?.[boss]>=KH_MOUNT_PITY&&!khMountOwned(ch,khMountDrop(boss))
+}
+function khMountChance(boss,ch){
 if(!khMountDrop(boss))return 0;
-if(boss==='nt_dragon'||boss==='tq_gonggong'||boss==='t_taotie')return .02;
+if(KH_MOUNT_RAID.includes(boss))return khMountDue(ch,boss)?1:.02;
 return DROP_N[boss] ? .003 : MOB[boss]?.elite&&!MOB[boss].boss ? .001 : .005
 }
 function khPersonalMount(ch,id){
@@ -19713,7 +19744,7 @@ const rule=KH_LOOT_RULE[boss],wild=rule?.kind==='elite';
 const count=rule&&!wild?(DROP_N[boss]||2):0;
 const classes=party?.length?[...new Set(party.map(p=>p.cls).filter(c=>CLS[c]))]:CLS_LIST;
 const split=(ids,p)=>ids.map(id=>({id,p:p/ids.length}));
-const mountId=rule?khMountDrop(boss):'',mount=mountId?khMountChance(boss):0;
+const mountId=rule?khMountDrop(boss):'',mount=mountId?khMountChance(boss,ch):0;
 const setIds=DROP_N[boss]?classes.map(c=>khSetDrop(boss,c)).filter(id=>ITEM[id]):[];
 const legIds=KH_LEGEND_ON&&rule?.legend&&typeof KH_LEGEND!=='undefined'?classes.map(c=>KH_LEGEND[c]).filter(id=>ITEM[id]):[];
 const rare=rule?.rare||0,legend=legIds.length?rule.legend:0;
@@ -19950,7 +19981,7 @@ mage:[
 '每打出 8 发瞬发炎爆，攒成一根凤羽，留 16 秒。有凤羽时炎爆变成焚天炎爆：读条 2 秒，不耗法力，伤害是瞬发炎爆的 4 倍。读条被打断，凤羽还在。',
 ['续火','攒羽改为 7 发，凤羽留 24 秒。'],['不灭','焚天炎爆命中时，向最多 2 名近处敌人各溅射两成，并让朱雀跟着你飞 8 秒，每秒啄目标一下。']],
 ['玄冥寒髓','neck','crit mastery','北冥最深处的五颗冰珠，从没化过。','2c5a8a 10243e d8f4ff 8fd0f0',
-'寒冰指最多存 5 层，能留 15 秒。连着放冰刺，每一发比上一发多打 10%，最多四成，放别的技能就断。每放出 15 发冰刺，寒弹变成巨型冰刺：读条 1.6 秒，伤害是普通冰刺的 8 倍，穿透一条直线，其他敌人各受四成。',
+'玄霜最多存 5 层，能留 15 秒。连着放冰刺，每一发比上一发多打 10%，最多四成，放别的技能就断。每放出 15 发冰刺，寒弹变成巨型冰刺：读条 1.6 秒，伤害是普通冰刺的 8 倍，穿透一条直线，其他敌人各受四成。',
 ['凝霜','巨型冰刺留下 6 秒冰面，最多两条。站在冰面上可以边走边读条，读条快 10%。'],['小鲲','巨型冰刺飞出后，小鲲沿原路补刺，打出两成的伤害。凛冬降临期间攒 9 发就亮。']],
 ['九霄雷环','ring','haste mastery','雷龙睡在环里，一敲就醒。','4a3a8a 1a1438 e0d0ff d0b0ff',
 '每放电 6 次攒满一颗雷球，连环电变成雷球：不看冷却，不耗法力，伤害是满层放电的 4.8 倍，穿透一条直线，其他敌人各受四成。',
@@ -19959,7 +19990,7 @@ mage:[
 };
 const KH_ORANGE_COMMON={
 warrior:['战神之心','neck','haste vers','铁匠说，这块铁自己会跳。','8a2a22 3a1210 e8b86a ff7a4a',
-'每花 10 点怒气，回复自身 1% 生命。铁壁的免费复仇震地首波命中也算 10 点，每次施放只计一次。',
+'每花 10 点怒气，回复自身 1% 生命。铁壁还怒的免费震地，首波命中也算 10 点，每次施放只计一次。',
 ['沸血','生命低于 35% 时，回复量翻倍。'],['不竭','满血时多出来的回复变成护盾，最多 8% 生命，持续 10 秒。']],
 paladin:['曙光行者','back','haste vers','走在天亮前面的人，背上先有光。','d8b050 6a4818 fff6d0 ffd070',
 '挨到会死的一击时不倒，留下 1 点生命，并套上 30% 生命的护盾，持续 6 秒。每 180 秒一次。',
@@ -20578,6 +20609,7 @@ let xp=0;
 for(const a of aff)xp+=ksKnow(g,u,a);
 return Math.floor(xp/aff.length);
 }
+const ksCalm=(g,u)=>g.ks?1-khCrewReduction(ksExperience(g,u))/100:1;
 function ksSkill(u) { if (u.skill !== undefined) return skillOf(u); return u.ksSkp || (u.ksSkp = skillOf({ skill: .62, name: u.name, id: u.id })) }
 function ksRate(G, u, aff) {
 if (u.kind !== 'bot') return u === G.player && G.auto && !G.manual ? KH_CREW_MISS_FLOOR : 0;
@@ -20920,27 +20952,38 @@ return {miss,kick,stages,defs,hint,over:r.heals?Math.round(100*r.over/r.heals):n
 }
 const KS_MEDALS=[
 [700,'trail','称号','踏破五关'],[1000,'cape','披风','星河垂野'],[1200,'stag','坐骑','逐月灵鹿'],
-[1400,'glint','武器光效','流星照刃'],[1700,'peak','称号与刻名','山海问鼎']
+[1400,'glint','武器光效','流星照刃'],[1700,'peak','称号与刻名','山海问鼎'],
+[1900,'sea','称号','横绝四海'],[2200,'lord','称号','山海共主']
 ];
+const KS_HONORS=['sea','lord'];
+const ksTitleKey=ch=>{
+const id=ch?.ksDress?.title||'';
+return id==='peak'&&KS_HONORS.includes(ch.ksHonor)?ch.ksHonor:id;
+};
 function ksHonorTitle(ch){
-const id=ch?.ksDress?.title;
+const id=ksTitleKey(ch);
 return id&&KS_MEDALS.find(([n,k])=>k===id&&ksScore(ch)>=n)?.[3]||'';
 }
 function ksShows(ch,k){
 const d=ch?.ksDress;
-return k==='stag'?khRideOf(ch)==='starstag':k==='cape'||k==='glint'?!!d?.[k]:d?.title===k;
+return k==='stag'?khRideOf(ch)==='starstag':k==='cape'||k==='glint'?!!d?.[k]:ksTitleKey(ch)===k;
 }
 function ksWear(ch,k,save){
 const row=KS_MEDALS.find(a=>a[1]===k);
 if(!row||(k==='stag'?!khMountOwned(ch,'starstag'):ksScore(ch)<row[0]))return false;
-const was=ch.ksDress,ride=ch.khMounted;
+const was=ch.ksDress,ride=ch.khMounted,honor=ch.ksHonor;
 const d=ch.ksDress={...was};
 if(k==='stag'){if(khRideOf(ch)==='starstag')ch.khMounted=0;else khMountChoose(ch,'starstag')}
 else if(k==='cape'||k==='glint')d[k]=!d[k];
-else d.title=d.title===k?'':k;
+else {
+const off=ksTitleKey({ksDress:was,ksHonor:honor})===k,high=KS_HONORS.includes(k);
+d.title=off?'':high?'peak':k;
+if(high&&!off)ch.ksHonor=k;else delete ch.ksHonor;
+}
 try{if(save())return true}catch(_){}
 if(was)ch.ksDress=was;else delete ch.ksDress;
 if(ride!==undefined)ch.khMounted=ride;else delete ch.khMounted;
+if(honor!==undefined)ch.ksHonor=honor;else delete ch.ksHonor;
 return false;
 }
 const ksRegaliaCache=new WeakMap();
@@ -21378,6 +21421,27 @@ if(!it||it.heroic||it.setCls!==ch.cls||!KH_TIERS.includes(it.setTier)||!mayEquip
 if(addItem2(ch,id,{source:'山海精粹兑换'})!=='bag')return false;
 ch.khEssence-=cost;return true;
 }
+const KH_HERO_UP_COST=12;
+function khHeroUpWhy(ch,id){
+const it=ITEM[id],next=khHeroItemId(id);
+if(it?.setTier!==3||next===id||!mayEquip(ch,it))return '不能升';
+if(khOrangeHold(ch,next))return '已有英雄款';
+if(!hasItem(ch,id))return '还没有普通款';
+if(!ch.khHeroBook?.[it.from]?.wins&&!ch.khHeroWeek?.done?.includes(it.from))return '先打倒英雄'+it.source;
+if(ch.khHeroUpWk&&!khWeekChanged(ch.khHeroUpWk,weekKey(Date.now())))return '本周已升过一件';
+const lack=KH_HERO_UP_COST-(ch.khShards||0);
+return lack>0?'还差 '+lack+' 枚碎片':'';
+}
+function khHeroUp(ch,id){
+if(khHeroUpWhy(ch,id))return false;
+const next=khHeroItemId(id),swap=eq=>Object.fromEntries(Object.entries(eq).map(([s,x])=>[s,x===id?next:x]));
+if(SLOTS.some(s=>ch.eq[s]===id))ch.eq=swap(ch.eq);
+else ch.bag=ch.bag.map((x,i,a)=>i===a.indexOf(id)?next:x);
+if(ch.khFits)ch.khFits=ch.khFits.map(p=>p?.eq?{...p,eq:swap(p.eq)}:p);
+ch.khShards-=KH_HERO_UP_COST;ch.khHeroUpWk=weekKey(Date.now());
+khRemember(ch,next,{source:'晨星碎片 · 普通 T3 升英雄'});
+return true;
+}
 function khUtility(ch,kind,arg){
 if(kind==='dawn'&&!ch.khDawn&&ch.gold>=30000){ch.khDawn=1;ch.gold-=30000;return true}
 if(kind==='bag'&&khBagCap(ch)===arg&&arg<96){
@@ -21392,7 +21456,7 @@ return false;
 }
 function khShopWrite(ch,fn){
 if(ch!==CH||khGearLocked(ch))return false;
-const keys=['gold','khEssence','khDawn','khBagCap','bag','khFinds','khWish','keystone'];
+const keys=['gold','khEssence','khShards','khDawn','khBagCap','khHeroUpWk','bag','eq','khFits','khFinds','khWish','keystone'];
 const old=new Map(keys.filter(k=>Object.hasOwn(ch,k)).map(k=>[k,ch[k]]));
 ch.bag=ch.bag.slice();
 if(ch.khFinds)ch.khFinds={...ch.khFinds};
@@ -21414,8 +21478,8 @@ ITEM_SEL=null;back();toast(typeof ok==='function'?ok():ok);
 }}]);
 };
 const btn=(k,v,dis=false,on=false)=>'<button class="btn sm" style="margin:3px;min-height:32px;'+(on?'color:#ffe2a0;border-color:#dda854':'')+'" data-forge="'+k+'"'+(dis?' disabled':'')+'>'+v+'</button>';
-const h='<div class="khWork"><div class="row">'+[['tidy','整理紫装'],['set','兑换套装'],['buy','扩容与其他']].map(([k,v])=>btn(k,v,false,k===tab)).join('')+'</div>'+
-'<div class="note" style="padding:5px">山海精粹 '+ess+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
+const h='<div class="khWork"><div class="row">'+[['tidy','整理紫装'],['set','兑换套装'],['hero','升英雄'],['buy','扩容与其他']].map(([k,v])=>btn(k,v,false,k===tab)).join('')+'</div>'+
+'<div class="note" style="padding:5px">'+(tab==='hero'?'晨星碎片 '+(ch.khShards||0):'山海精粹 '+ess)+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
 let body='',actions=[{t:'返回背包',fn:khFitBack}];
 if(tab==='tidy'){
 body='<div class="dim">列出用不上的紫装。自己职业的旧套装默认不勾，橙装、换装方案和心愿不会列进来。</div>'+
@@ -21433,6 +21497,12 @@ KH_WEAVE_PARTS.filter(Boolean).map(s=>{
 const id='set'+tier+'_'+ch.cls+'_'+s;
 return btn(id,SLOT_N[s]+' · '+ITEM[id].n+(hasItem(ch,id)?'（已有）':''),!mayEquip(ch,ITEM[id])||ess<tier*30+30||ch.bag.length>=cap);
 }).join('');
+}else if(tab==='hero'){
+body='<div class="note">普通 T3 花 '+KH_HERO_UP_COST+' 枚晨星碎片升成英雄款，每周一件。换装方案里的一起换。</div>'+
+KH_WEAVE_PARTS.filter(Boolean).map(s=>{
+const id='set3_'+ch.cls+'_'+s,why=khHeroUpWhy(ch,id);
+return btn('up '+id,SLOT_N[s]+' · '+ITEM[id].n+(why?'（'+why+'）':''),!!why);
+}).join('');
 }else{
 const price=cap===48?20000:80000;
 body=btn('bag',cap>=96?'背包已满级':'扩到 '+(cap+24)+' 格 · '+num(price)+' 金',cap>=96||ch.gold<price)+
@@ -21444,13 +21514,17 @@ popup('行囊整理',h+'<div class="scroll" style="max-height:min(158px,38vh);to
 for(const b of $$('#pbody [data-forge]'))b.onclick=()=>{
 const k=b.dataset.forge;
 if(b.disabled||CH!==ch)return;
-if(['tidy','set','buy'].includes(k))return khWorkshop(k,tier);
+if(['tidy','set','hero','buy'].includes(k))return khWorkshop(k,tier);
 if(k.startsWith('tier'))return khWorkshop('set',+k.slice(4));
 if(k==='bag')go('花费 '+(cap===48?'20,000':'80,000')+' 金扩到 '+(cap+24)+' 格？',()=>khUtility(ch,'bag',cap),'背包已扩容');
 else if(k==='dawn')go('花费 30,000 金解锁曙金染色？',()=>khUtility(ch,k),'已解锁曙金');
 else if(k==='stone'){
 const id=ch.keystone.dg;
 go('花费 5,000 金，把 '+esc(ksDgN(id))+' 镇石换到其他随机秘境？',()=>khUtility(ch,k,id),()=> '已换成 '+ksDgN(ch.keystone.dg));
+}else if(k.startsWith('up ')){
+const id=k.slice(3),next=ITEM[khHeroItemId(id)];
+go('花费 '+KH_HERO_UP_COST+' 枚晨星碎片，把 '+itName(id)+' 升成 '+itName(next.id)+'？<br>装等 '+ITEM[id].il+' → '+next.il+'。',()=>khHeroUp(ch,id),
+()=>{khChime('relic',4);if(G)syncHero();return '已升成 '+next.n});
 }else if(ITEM[k])go('花费 '+(tier*30+30)+' 山海精粹兑换 '+itName(k)+'？',()=>khForge(ch,k),'已收入背包');
 };
 }
@@ -45256,7 +45330,7 @@ case 'unseal': return true;
 case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : '幽都狱打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
 case 'revive': { const u = G.byId[e.u]; if (u) { burst(u.x, u.y, 20, 10, 'gold', 70, 4, .6, 60); if (u === P) toast('被队友扶起来了', 'revive') } } return true;
 case 'respawn3': banner('在「' + e.n + '」的复活点站起来了——再来', '#f0e6d0', 3); sfx('quest', .6); return true;
-case 'plague': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '你染了疫潮——等治疗驱散，驱散完脚下冒疫云，快走开' : P.cls === 'priest' ? '疫潮——用净化驱散（被驱散的人脚下会冒疫云）' : '疫潮——治疗会驱散，被驱散的人快走开', '#a8e08a', 3.2); sfx('poison', .9) } return true;
+case 'plague': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '你染了疫潮——等治疗驱散，驱散完脚下冒疫云，快走开' : P.cls === 'priest' ? '疫潮——用净化驱散（被驱散的人脚下会冒疫云）' : khLightCures(P) ? '疫潮——圣疗放在他们身上就能解（解完脚下会冒疫云）' : '疫潮——治疗会驱散，被驱散的人快走开', '#a8e08a', 3.2); sfx('poison', .9) } return true;
 case 'plagueBurst': { const u = G.byId[e.t]; sfx('poison', .7); burst(e.x, e.y, 10, 16, 'green', 120, 6, .6, 60); if (u === P) toast('驱散了——脚下冒疫云，快走开！', 'plague') } return true;
 case 'plagueSpread': banner('疫潮没驱散，传给旁边的人了', '#ff5a48', 2.4); return true;
 case 'hunger': banner('饕餮饿疯了——全团越来越疼，快打死它！', '#ff5a48', 3.6); sfx('roar', 1); FX.shake = 6; return true;
@@ -52631,7 +52705,7 @@ function stPoisonX(G, b) { let x = ''; const a = stFlag(G, b.by, 't_venomdmg'), 
 function stAbN(G, sid, ks, def) { const e = G.byId[sid]; if (e && e.def) for (const key in e.def) { const v = e.def[key]; if (Array.isArray(v)) for (const a of v) if (a && ks.indexOf(a.k) >= 0 && a.n) return a.n } return def }
 function stDotN(G) { for (const e of G.units) if (e.alive && e.team === 1 && e.def && e.def.abil) for (const a of e.def.abil) if (a.k === 'dot' && a.n) return a.n; return '剧毒' }
 const ST_BUFF = {
-khIgnite:{n:'点燃',ic:'m_ignite',d:b=>'还将造成约 '+stR(b.pool)+' 点灼烧伤害。再次命中会累加剩余伤害。'},
+khIgnite:{n:'余火',ic:'m_ignite',d:b=>'还将造成约 '+stR(b.pool)+' 点灼烧伤害。再次命中会累加剩余伤害。'},
 poison: { n: (b, u, G) => { const s = G.byId[b.by]; return s && s.cls === 'rogue' ? stSN('r_poison', '淬毒') : s && s.cls === 'hunter' ? stTN('venomshot', '毒箭') : '中毒' }, ic: 'poison', d: (b, u, G) => '每秒约 ' + stR(b.dps) + ' 点毒伤' + (b.n > 1 ? '（' + b.n + ' 层叠在一起算）' : '') + stPoisonX(G, b) },
 bleed: { n: '流血', ic: 'bite', d: b => '契兽撕开的口子：每秒约 ' + stR(b.dps) + ' 点伤害' },
 w_tear: { n:'撕裂', ic:'wartear', d:'持续流血 15 秒，每 3 秒受到一次物理伤害。可与重伤同时生效。' },
@@ -52671,7 +52745,7 @@ t_bguard: { n: () => stTN('t_blinkguard', '雷遁'), ic: () => stTI('t_blinkguar
 t_bastion: { n: () => stTN('t_bastion', '砺盾'), ic: 'bash', good: 1, d: (b, u) => '受到的伤害 −' + 4 * ((u.flags && u.flags.t_bastion) || 1) + '%' },
 t_army: { n: () => stSN('w_army', '破军'), ic: () => stSI('w_army', 'army'), good: 1, d: '断岳不耗怒气' },
 t_snake: { n: () => stTN('t_snake', '蛇行'), ic: 'roll', good: 1, d: (b, u) => '受到的伤害 −' + 8 * ((u.flags && u.flags.t_snake) || 1) + '%' },
-dot: { n: (b, u, G) => (b.a && b.a.n) || stDotN(G), ic: 'sx_plague', disp: 1, d: b => '每秒掉 ' + stPct(b.pct) + ' 的血；牧师的「' + stSN('p_purify', '净化') + '」能驱散' + (b.fei ? '（驱散时会炸开，传给身边的人）' : '') },
+dot: { n: (b, u, G) => (b.a && b.a.n) || stDotN(G), ic: 'sx_plague', disp: 1, d: b => '每秒掉 ' + stPct(b.pct) + ' 的血；牧师的「' + stSN('p_purify', '净化') + '」' + (b.fei ? '、治疗圣骑士的「' + stSN('pl_light', '圣疗') + '」能解。解完脚下冒疫云，不解会传给身边两人' : '能驱散') },
 burn: { n: '星火灼烧', ic: 'sx_burn', st: 1, d: b => b.n + ' 层：再踩进星火里，挨的伤害 ×' + (1 + b.n) },
 gnaw: { n: '碎骨', ic: 'sx_gnaw', st: 1, d: b => b.n + ' 层：首领每口越咬越疼——层数高了该换另一个坦克接' },
 scar: { n: '破绽', ic: 'sx_scar', st: 1, d: b => b.n + ' 层：一分钟里再吃该躲的，第三下起每多一层多挨一截（60 秒散）' },
@@ -54095,7 +54169,7 @@ function skpSkillText(id,st) {
     }
     case 'w_cleave': if(f.t_sweep)return TAL.w29.d+'。';break;
     case 'pl_ward': return '给自己或队友一层护盾，吸收 '+Math.round(900*pow)+' 伤害，持续 8 秒。';
-    case 'pl_light': return d+(f.t_overflow?TAL.l27.d+'。':'');
+    case 'pl_light': return d+(f.khBranch===2?'每 '+KH_LIGHT_CURE+' 秒一次，顺手解掉目标身上的疫潮。':'')+(f.t_overflow?TAL.l27.d+'。':'');
     case 'pl_ground': if(f.t_holyspring)return '在指定队友或生命比例最低者脚下涌出圣泉，泉中的队友持续回血 8 秒。';if(f.t_followground)return '圣火跟随你移动 8 秒，范围内的敌人持续受伤。';break;
     case 'pl_judge': return d+(f.t_sealburst?TAL.l37.d+'。':'');
     case 'pl_taunt': if(f.t_masstaunt)return '喝令周围敌人和当前目标攻击你 5 秒，仇恨拉到最高。';break;
@@ -54112,10 +54186,10 @@ function skpSkillText(id,st) {
     case 'p_bell': return d+(f.t_massbell?TAL.p2b.d+'。':'');
     case 'm_pyro': return d+(f.t_chase?TAL.m17.d+'。':'');
     case 'm_ring': if(f.t_firering)return '在 460 码内的目标处引爆炎环，无目标时在脚下施放。范围内敌人灼烧 4 秒。'+(f.hotstreak?'可触发焰心。':'');break;
-    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。伤害不高，主要用来攒寒冰指。';if(f.khBranch===3)return '主修雷系时，野外和副本中伤害只有七成，主要用来叠充能。';break;
+    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。伤害不高，主要用来攒玄霜。';if(f.khBranch===3)return '主修雷系时，野外和副本中伤害只有七成，主要用来叠充能。';break;
     case 'm_counter': if(f.t_thunderlock)return '打断并降雷，定住小怪 3 秒，对首领改为减速。'+(f.charge?'断掉读条时立即叠满充能。':'');break;
     case 'm_blink': return d+(f.t_firetrail?'原地留火 4 秒。':f.t_blinkguard?'接下来 3 秒减伤 '+8*f.t_blinkguard+'%。':'');
-    case 'm_ice': return d+(f.t_frostbolt&&f.khBranch===2?'寒魄让它的伤害提高六成，带着寒冰指时翻倍。':'')+(f.t_iceshard?'强化冰刺伤害提高 '+15*f.t_iceshard+'%。':'')+(f.t_icesplit?TAL.m27.d+'。':'');
+    case 'm_ice': return d+(f.t_frostbolt&&f.khBranch===2?'寒魄让它的伤害提高六成，带着玄霜时翻倍。':'')+(f.t_iceshard?'强化冰刺伤害提高 '+15*f.t_iceshard+'%。':'')+(f.t_icesplit?TAL.m27.d+'。':'');
     case 'm_chain': return d+(f.t_conduct?'带有充能时伤害提高 '+8*f.t_conduct+'%。':'');
     case 'h_aim': return d+(f.t_hundred?TAL.h1b.d+'。':'');
     case 'h_quick': if(f.t_twinshot)return TAL.h39.d+'。';break;
@@ -56765,6 +56839,7 @@ need(Object.keys(row).every(k=>k==='id'||k==='dye')&&row.id===clean[slot].id&&ro
 if(ch.mounts!==undefined)need(obj(ch.mounts)&&Object.keys(ch.mounts).every(id=>own(KH_MOUNTS,id)),'坐骑记录异常');
 if(ch.khKunScales!==undefined)need(int(ch.khKunScales,0,KH_KUN_COST),'巨鲲碎片数异常');
 if(ch.khShards!==undefined)need(int(ch.khShards),'晨星碎片异常');
+if(ch.khHeroUpWk!==undefined)need(int(ch.khHeroUpWk),'英雄套装升级记录异常');
 const orange=id=>own(KH_ORANGE_UP,id)&&ITEM[id].setCls===ch.cls;
 if(ch.khOrT!==undefined)
 need(obj(ch.khOrT)&&Object.entries(ch.khOrT).every(([id,n])=>orange(id)&&int(n,1,3)),'橙装阶位异常');
@@ -56793,6 +56868,7 @@ const a=ch.ksDress;
 need(obj(a)&&Object.entries(a).every(([key,v])=>key==='title'?['','trail','peak'].includes(v):
 ['cape','stag','glint','wish'].includes(key)&&typeof v==='boolean'),'秘境外观记录异常');
 }
+if(ch.ksHonor!==undefined)need(KS_HONORS.includes(ch.ksHonor),'秘境称号记录异常');
 if(ch.ksCrown!==undefined)need(typeof ch.ksCrown==='boolean','秘境称号异常');
 if(ch.ksCarry!==undefined)need(int(ch.ksCarry,0,1000000),'带人次数异常');
 if(ch.ksSoc!==undefined)need(ksSocValid(ch.ksSoc,W),'秘境社交记录异常');
@@ -59377,7 +59453,9 @@ return false;
       (q.D.raid?(q.heroic?'英雄 · 躲开落雷红圈':'普通 · 手动走位与开怪'):'五人齐了，可以出发'):'还缺 '+need.join('、');
     let note=q.slot>=0&&q.B[q.slot]&&!q.pick?'点中间候选可直接换人':'点左侧位置选人 · 返回时保存';
     if(full&&q.D.raid){
-      if(q.id==='youdu'&&!q.B.some(m=>m.self?CH.bar.includes('p_purify'):m.c==='priest'&&role(m)==='heal'))note='建议带一位能净化的'+clsN('priest',CH.fac);
+      // 疫潮靠治疗解：牧师用净化，圣骑士用圣疗。电脑治疗都会带上，只怕自己把那一招换下了。
+      const cure=CH.cls==='priest'?'p_purify':'pl_light';
+      if(q.id==='youdu'&&roleOfChar(CH)==='heal'&&!CH.bar.includes(cure))note='疫潮要你来解，先把「'+SK[cure].n+'」放进技能栏';
       else if(!q.B.some(m=>role(m)==='dps'&&!CLS[m.c].auto?.melee))note='全近战输出，转火远处目标较难';
     }
     if(q.D.raid&&q.heroic){
@@ -62454,7 +62532,9 @@ function khMountPage(back,selected) {
       const type=DROP_N[boss]?'团本':MOB[boss]?.elite?'野外':'五人本';
       chances.add(type+' '+ +(100*khMountChance(boss)).toFixed(2)+'%')
     }
-    let info='<span>'+M.source+(chances.size?(M.team?'<br>全团掉率　':'<br>个人掉率　')+[...chances].join('　'):'')+'</span>';
+    const raid=KH_MOUNT_RAID.find(b=>khMountDrop(b)===id),beat=raid&&CH.dg?.[raid]||0;
+    let info='<span>'+M.source+(chances.size?(M.team?'<br>全团掉率　':'<br>个人掉率　')+[...chances].join('　'):'')+
+      (raid?'<br>已打倒 '+beat+' 次，'+(beat<KH_MOUNT_PITY?'满 '+KH_MOUNT_PITY+' 次没出，':'')+'下次必给':'')+'</span>';
     if(owned)info='<span>'+esc(meta.source||M.source)+(meta.time?'　'+new Date(meta.time).toLocaleDateString('zh-CN'):'')+'</span>';
     else if(id==='horse')info='<span>驿站来信 · '+(CH.lv>=10?'「好马认主，把缰绳交给你了。」':'升到 10 级，来这里领取第一匹马。')+'</span>';
     else if(id==='deer')info='<span>踏遍四野 · '+ZONE_LIST.map(k=>(CH.khTrail?.[k]?'✓':'○')+ZONES[k].n).join('　')+'</span>';
@@ -63232,7 +63312,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
         const on=i<n, req=on||!i?'':'<div class="jOrReq">'+
           [(mine?'晨星碎片 '+have+'/':'晨星碎片 ')+r.cost,'限时 '+r.lv+' 层'+(tr?.lv>=r.lv?' ✓':''),...(r.boss?['英雄尾王'+(tr?.boss?' ✓':'')]:[])].join('　')+'</div>';
         return '<div class="jOrRow"><b class="'+(on?'ok':'gold')+'">'+KH_ORANGE_STEP[i]+(i?' · '+r.n:'')+(on?' ✓':'')+'</b><div>'+r.d+req+'</div></div>'
-      }).join('')+(mine?'<div class="jNote">试炼：'+(common?'全程穿着它':'全程穿着它并'+khOrangeUser(it))+'，搭车也算。身上两件一起推进，各记各的。英雄尾王是饕餮、共工、永夜黑龙，打一个就行。<br>晨星碎片：每周首次限时 8、10 层各 1 枚，本周已领 '+week+'/2。永夜王庭普通、英雄每周各 4 枚。</div>':'')+'</section>';
+      }).join('')+(mine?'<div class="jNote">试炼：'+(common?'全程穿着它':'全程穿着它并'+khOrangeUser(it))+'，搭车也算。身上两件一起推进，各记各的。英雄尾王是饕餮、共工、永夜黑龙，打一个就行。<br>晨星碎片：每周首次限时 8、10 层各 1 枚，本周已领 '+week+'/2。永夜王庭普通、英雄每周各 4 枚。多的可在「背包 → 整理」把普通 T3 升成英雄。</div>':'')+'</section>';
   }
   function upgradeOrange(){
     const id=state.id,it=ITEM[id],n=khOrTier(ch,id),next=KH_ORANGE_UP[id]?.[n];
@@ -63268,13 +63348,14 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const preview=place.foes.map(f=>'<button data-jboss="'+f.boss+'" aria-pressed="'+(boss===f.boss)+'">'+esc(f.n)+(chasing(f)?'<i class="jStar"> ★</i>':'')+'</button>').join('');
     const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';
     const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:KH_FIVE_TIPS[boss]?'打法 · '+KH_FIVE_TIPS[boss]:skills.join('　');
-    const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团掷点':'个人掉落']].filter(([k])=>info[k])
+    const ride=info.mount===1?'坐骑必给':KH_MOUNTS[khMountDrop(boss)]?.team?'全团掷点':'个人掉落';
+    const rates=[['rare','稀有'],['legend','传说'],['mount',ride]].filter(([k])=>info[k])
       .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('')+
       (KH_ORANGE_PLACES.includes(place.id)?'<span>核心橙装 <b class="q4">'+khJournalRate({p:KH_ORANGE_RATE})+'</b></span>':'');      // gear/orange.js，秘境里五人本首领也算
     const list=rows.filter(x=>!state.mine||usable(x.id)).sort((a,b)=>+(b.id===state.focus)-+(a.id===state.focus)||+wanted(b.id)-+wanted(a.id)||tierOrder[a.kind]-tierOrder[b.kind]);
     const cards=list.map(r=>{
       const item=khCatalogItem(r.id), rate=khJournalRate(r);
-      const label=khCatalogMount(r.id)?(item.team?'全团掷点':'个人掉落'):item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
+      const label=khCatalogMount(r.id)?ride:item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
       return '<button class="jDrop'+(r.id===state.focus?' jMark':'')+'" data-jdrop="'+r.id+'">'+icon(r.id,33)+'<span>'+tag(r.id)+
        '<small>'+esc(label)+(place.raid&&item.il?' · 装等 '+item.il:'')+' · '+rate+'</small></span>'+mark(r.id)+(seen(r.id)?'<i class="jHave">✓</i>':'')+'</button>';
     }).join('');
@@ -65276,7 +65357,7 @@ const night = ksNight(socHour(t)), n = clamp(Math.round(all.length * .16 * night
 const reserve = new Set(all.filter(x=>held.has(x.p.i)).map(x=>x.p.i)), mine = roleOfChar(CH);
 const wait = all.map(x => ({ i:x.p.i, r:ksRoleP(x.p), friend:!!ksFamiliar(x.p,S,wk,t), order:R() }))
 .sort((a,b) => b.friend-a.friend || a.order-b.order);
-for (const r of ['heal','tank','dps','dps','tank','heal']) {
+for (const r of mine==='dps'?['heal','tank','dps','dps','tank','heal']:['heal','tank','dps','dps','dps','tank','heal']) {
 if (all.length-reserve.size <= Math.max(n,2)) break;
 const x = wait.find(a => a.r===r && !reserve.has(a.i));
 if (x) reserve.add(x.i);
@@ -66966,8 +67047,10 @@ const proactive=mail.filter(m=>m.kind!=='chat');
 if(proactive.filter(m=>socDayN(m.t)===day).length>=2||
 proactive.some(m=>now-m.t<75*60000)||mail.some(khLetterPact))return dirty;
 const sent=p=>mail.some(m=>m.i===p.i&&socDayN(m.t)===day);
-const post=(p,x,kind,dg='',topic='')=>{
-if(!khPalPost(CH,p,x,kind,dg,now,topic))return dirty;
+const post=(p,x,kind,dg='',topic='',ks)=>{
+const m=khPalPost(CH,p,x,kind,dg,now,topic);
+if(!m)return dirty;
+if(ks)m.ks=ks;
 if(!khRelPerson(CH,p))khRelChange(CH,p,[0,0,0],'meet','在主城收到了第一封来信。',now);
 return true;
 };
@@ -67018,8 +67101,10 @@ return post(p,'上回一起打'+khTalkName(loss.boss)+health+'，再试试？','
 if(wish&&khLetterPlan(p,wish.dg,false,now))
 return post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg);
 const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
-if(gear&&!recent.some(m=>m.i===p.i&&m.kind==='share'))
+if(gear&&!khPalShared(mail,now))
 return post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share');
+const car=khLetterKey(W,p,now,mail);
+if(car)return post(p,car.x,'invite',car.ks.dg,'',car.ks);
 const dg=khLetterTarget(p,now);
 if(dg){
 const place=DUNGEON[dg].n,help=CH.lv>=socLv(W,p,now)+3;
@@ -67037,6 +67122,17 @@ if(khPalMaySend(CH,p,now,text))return post(p,text,'hello');
 }
 return dirty;
 }
+function khLetterKey(W,p,now,mail){
+const last=mail.find(m=>m.dg&&(m.kind==='invite'||m.kind==='help'));
+const peep=ksOpen(CH)&&!last?.ks?ksPeep(W,p,now):null;
+if(!peep||!ksNeedRoles().includes(ksRoleP(p))||ksKickedNow(ksSocOf(CH,now),p.i,ksWeekN(now)))return null;
+const lv=Math.max(KS_MIN,Math.min(peep.best,Math.max(3,Math.round(ksScore(CH)/100)-1)));
+const dg=KS_DG[Math.floor(socR(W.seed,socDayN(now),p.i,924)()*KS_DG.length)],name='+'+lv+' '+ksDgN(dg);
+const x=['我有块 '+name+' 的镇石，来不来？',name+' 走一趟？就差你了','今晚打 '+name+'，算你一个？',name+'，一起冲？',
+'有空吗？陪我打把 '+name,'我开 '+name+'，给你留了位置'].find(x=>khPalMaySend(CH,p,now,x));
+return x?{x,ks:{dg,lv,own:false}}:null;
+}
+const khPalShared=(mail,now)=>mail.some(m=>m.kind==='share'&&!m.gift&&now-m.t<22*3600e3);
 function khPalUpdates(W,now,mail){
 for(const u of CH.guild?.mem||[]){
 if(u.warnedAt==null||u.warnedAt>now||khLifeTrust(u)>=36||now-(u.talkedAt||0)<KH_MAIL_DAY)continue;
@@ -67053,6 +67149,7 @@ const x=item?'会长，能聊聊【'+item.n+'】怎么分的吗？':'会长，'+
 const m=khPalPost(CH,p,x,'hello','',now);
 if(m){m.issue=a.id;return true}
 }
+const shared=khPalShared(mail,now);
 const friends=new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)]);
 for(const i of friends){
 const p=W.P[i];if(!p||!khPalMaySend(CH,p,now))continue;
@@ -67063,15 +67160,21 @@ if(carry&&CH.ksSoc?.fav?.[i]===ksWeekN(carry.t)&&r.thanked!==carry.t){
 const m=khPalPost(CH,p,'谢谢带我！这 10 金币你收着','share','',now);
 if(m){m.gift=10;r.thanked=carry.t;return true}
 }
-const row=[...(p.kit?.log||[]),...(p.train?.gear||[])].filter(x=>ITEM[x.id]&&fresh(x.t)).sort((a,b)=>b.t-a.t)[0];
+if(shared)continue;
+const got=[...(p.kit?.log||[]),...(p.train?.gear||[])].filter(x=>ITEM[x.id]&&fresh(x.t)).sort((a,b)=>b.t-a.t);
+const worn=got.length?Object.values(socEq(p,socLv(W,p,now))):[],row=got.find(x=>worn.includes(x.id));
 if(row){
-const m=khPalPost(CH,p,'刚换上【'+ITEM[row.id].n+'】，好看吗？','share','',now);
+const n='【'+ITEM[row.id].n+'】';
+const m=khPalPost(CH,p,['刚换上'+n+'，好看吗？',n+'到手，今晚拿它试试。','看我这件'+n+'，配不配？','换了'+n+'，打起来顺手多了。'][(i+socDayN(now))%4],'share','',now);
 if(m){m.item=row.id;return true}
 }
 const cap=W.life?.events?.find(e=>e.i===i&&e.kind==='cap'&&fresh(e.t));
 if(cap&&socLv(W,p,now)===LV_CAP&&khPalPost(CH,p,'我满级了！','share','',now))return true;
 const run=p.train;
-if(run?.ks&&fresh(run.t)&&khPalPost(CH,p,'我过了 '+run.ks+' 层'+ksDgN(run.dg)+'！','share','',now))return true;
+if(run?.ks&&run.result!=='未通过'&&fresh(run.t)){
+const n=run.ks+' 层'+ksDgN(run.dg);
+if(khPalPost(CH,p,['我过了 '+n+'！',n+'，刚刚打通。',n+'过了，下回一起？'][(i+socDayN(now))%3],'share','',now))return true;
+}
 }
 return false;
 }
@@ -68242,7 +68345,7 @@ const scores=KS_DG.map(dg=>{
 const b=ch.ksBest?.[dg];
 return '<div><b>'+esc(ksDgN(dg))+'</b><span>'+(b?b.lv+' 层 · '+(b.inTime?'限时':'超时'):'暂无成绩')+'</span><strong>'+ksDgScore(b,dg)+' 分</strong></div>';
 }).join('');
-const mark=s>=1700?'碑上留名 · '+esc(ch.name):next?'再得 '+(next[0]-s)+' 分 · '+next[3]:'';
+const mark=[s>=1700&&'碑上留名 · '+esc(ch.name),next&&'再得 '+(next[0]-s)+' 分 · '+next[3]].filter(Boolean).join('　');
 return '<div class="ms-mask ks-honors"><div><header><b>秘境碑　'+s+' 分</b><span>'+mark+'</span>'+button('kscancel','','返回','btn')+'</header>'+
 '<div class="ks-scroll"><div class="ks-honor-hint">追赶目标　'+ksRecordLine(ch)+'<br>优先补分　'+esc(ksDgN(w.dg))+' · 当前 '+w.n+' 分</div>'+
 '<div class="ks-dg-best">'+scores+'</div><small>每周首通限时　8 层 '+(got>=1?'✓':'○')+'　10 层 '+(got>=2?'✓':'○')+'　各 1 枚晨星碎片，高层可一次领齐。</small>'+rows+'<small>各本只计最好一次。逐月灵鹿全角色共享，其他奖励按个人秘境分解锁。</small></div></div></div>';

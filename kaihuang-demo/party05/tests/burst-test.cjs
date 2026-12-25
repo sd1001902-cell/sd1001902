@@ -110,7 +110,7 @@ function exercise(){
   }
   {
     const {u,g,e,cast}=duel('mage',1);
-    // 队友照旧：冰刺冷却 1 秒、寒弹瞬发。玩家自己靠寒冰指，寒弹照常读条。
+    // 队友照旧：冰刺冷却 1 秒、寒弹瞬发。玩家自己靠玄霜，寒弹照常读条。
     cast('m_ice');eq(u.cds.m_ice,bot?1:2.5);ok(critChance(g,u,e,{khFrom:'m_ice'})>1);
     addBuff(e,'chill',4);
     if(bot){u.mx=1;cast('m_bolt');ok(!u.cast);eq(g.proj.length,2)}

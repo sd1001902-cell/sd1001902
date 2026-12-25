@@ -3,7 +3,7 @@
 const KH_MG={
   // 朱雀翎羽：几发瞬发炎爆攒一根凤羽（按阶位）、凤羽留几秒、焚天炎爆读几秒、是瞬发炎爆的几倍、三阶溅射几成、朱雀跟几秒、每秒啄焚天炎爆的几成
   need:[8,7,7],keep:[16,24,24],read:2,times:4,splash:.2,bird:8,peck:.01,
-  // 玄冥寒髓：寒冰指存几层留几秒、连放每发多几成最多叠几次、几发冰刺亮一根（三阶凛冬期间几发）、读几秒、是普通冰刺的几倍、长、半宽、副目标几成
+  // 玄冥寒髓：玄霜存几层留几秒、连放每发多几成最多叠几次、几发冰刺亮一根（三阶凛冬期间几发）、读几秒、是普通冰刺的几倍、长、半宽、副目标几成
   cap:5,hold:15,chain:.1,links:4,lances:15,winter:9,spikeRead:1.6,spike:8,len:640,wide:34,side:.4,
   // 冰面留几秒、最多几条、读条打几折。小鲲晚几秒、补几成
   field:6,fields:2,slick:.9,echo:.4,kun:.2,
@@ -13,7 +13,7 @@ const KH_MG={
 const khMgDone=c=>!!c&&c.t>=c.dur;                                                    // 读完放出去的
 const khMgFire=(g,u)=>u===g.player?!!khReady(g,'m_pyro'):!!u.hot;                     // 焰心瞬发在手
 const khMgIce=(g,u)=>khOrReady(g,u)&&u.flags.khOrange==='mage1';
-// 寒冰指最多存几层、留几秒。凛冬期间取大的那个。
+// 玄霜最多存几层、留几秒。凛冬期间取大的那个。
 function khIceCap(g,u){
   const n=khMgIce(g,u)?KH_MG.cap:KH_ICE.cap;
   return khBurstKey(g,u)==='m_winter'?Math.max(KH_ICE.burst,n):n;
@@ -122,7 +122,7 @@ function khMgOnIce(g,u,s){
   function spike(g,u,s,t){
     engage(g,t,u);
     if(u.flags.charge)addStk(u,'charge',t2charge(u),4);
-    // 按普通冰刺算伤害和暴击。它不算放了一发冰刺，不给寒冰指，也不触发套装。全自动的冰刺本来就按强化的算，这里折回来。
+    // 按普通冰刺算伤害和暴击。它不算放了一发冰刺，不给玄霜，也不触发套装。全自动的冰刺本来就按强化的算，这里折回来。
     const amt=KH_MG.spike*190*(1+skb(u,'m_ice','dmg'))*(g.auto&&u===g.player?KH_ICE.lance/KH_ICE.auto:1);
     const q=khMgFly(g,u,s,t,{hit:(e,main)=>{
       const was=u.dmg,args=[g,u,e,main?amt:amt*KH_MG.side,{khFrom:'m_ice',khOr:1,khExtra:1}];
@@ -163,7 +163,7 @@ function khMgOnIce(g,u,s){
         s.n=Math.min(KH_MG.lances*2-1,s.n+1);      // 亮了以后接着攒，最多差一发到第二根
       }else if(SK[id].gcd)s.run=0;
     },
-    // 手里还有寒冰指、正在连放就先打完，再读巨型冰刺
+    // 手里还有玄霜、正在连放就先打完，再读巨型冰刺
     want(g,u,s,t,foes,still){
       if(!lit(g,u,s)||s.run&&u===g.player&&khReady(g,'m_ice')||!still&&!khOrSkate(g,u,'m_bolt'))return;
       return castSk(g,u,'m_bolt')==='ok';

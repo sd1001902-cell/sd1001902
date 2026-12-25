@@ -213,7 +213,8 @@ function ksGroups(t = socNow()) {
   const reserve = new Set(all.filter(x=>held.has(x.p.i)).map(x=>x.p.i)), mine = roleOfChar(CH);
   const wait = all.map(x => ({ i:x.p.i, r:ksRoleP(x.p), friend:!!ksFamiliar(x.p,S,wk,t), order:R() }))
     .sort((a,b) => b.friend-a.friend || a.order-b.order);
-  for (const r of ['heal','tank','dps','dps','tank','heal']) {
+  // 坦克、治疗玩家自己占了一个位子，要的是三名输出，多留一名。
+  for (const r of mine==='dps'?['heal','tank','dps','dps','tank','heal']:['heal','tank','dps','dps','dps','tank','heal']) {
     if (all.length-reserve.size <= Math.max(n,2)) break;
     const x = wait.find(a => a.r===r && !reserve.has(a.i));
     if (x) reserve.add(x.i);

@@ -230,7 +230,7 @@ function run(){
 
   // ———— 四、战神之心 ————
   for(const tier of [1,2,3]){
-    // 铁壁免费复仇首波命中多个只回一份，落空不回，后两波也不再回。
+    // 铁壁免费还怒首波命中多个只回一份，落空不回，后两波也不再回。
     for(const miss of [false,true]){
       const {g,p,t,mob,cast}=setup(0,{core:1,com:tier}),side=mob(50);
       p.hp=Math.round(p.hpMax*.55);p.res=0;const initial=p.hp;

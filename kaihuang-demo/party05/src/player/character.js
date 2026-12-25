@@ -562,7 +562,7 @@ function khCanNeed(p,it) {
   return it?.legend ? p.cls===it.setCls && canUse(p.cls,it) : mayEquip(p,it);
 }
 function rollLoot(ch,boss,party,random=MRND,heroic=false) {
-  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic,ch);
+  const due=khMountDue(ch,boss),{picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic,ch);
   ch.dg[boss]=(ch.dg[boss]||0)+1;
   const kills=ch.dg[boss];
   const shards=KH_SHARDS[boss]&&!raidWeek(ch,heroic).done.includes(boss)?KH_SHARDS[boss]:0;
@@ -582,7 +582,7 @@ function rollLoot(ch,boss,party,random=MRND,heroic=false) {
   });
   if(shards&&rows.length){ch.khShards=(ch.khShards||0)+shards;rows[0].shards=shards}
   if(ride&&rows.length){
-    if(KH_MOUNTS[ride]?.team)rows[0].teamMount=khWingLot(ch,party,boss,kills);
+    if(KH_MOUNTS[ride]?.team&&!due)rows[0].teamMount=khWingLot(ch,party,boss,kills);
     else if(khMountGrant(ch,ride,{boss,kills}))rows[0].mount=ride;
   }
   // 核心橙装：个人掉落，最后判定，不动前面的掷点顺序（gear/orange.js）

@@ -63,6 +63,30 @@ function khForge(ch,id){
   if(addItem2(ch,id,{source:'山海精粹兑换'})!=='bag')return false;
   ch.khEssence-=cost;return true;
 }
+// 晨星碎片的另一个去处：把已有的普通 T3 升成英雄同款，每周一件，要先打倒过掉它的英雄首领。
+const KH_HERO_UP_COST=12;
+// 不能升的原因，能升返回空
+function khHeroUpWhy(ch,id){
+  const it=ITEM[id],next=khHeroItemId(id);
+  if(it?.setTier!==3||next===id||!mayEquip(ch,it))return '不能升';
+  if(khOrangeHold(ch,next))return '已有英雄款';
+  if(!hasItem(ch,id))return '还没有普通款';
+  if(!ch.khHeroBook?.[it.from]?.wins&&!ch.khHeroWeek?.done?.includes(it.from))return '先打倒英雄'+it.source;
+  if(ch.khHeroUpWk&&!khWeekChanged(ch.khHeroUpWk,weekKey(Date.now())))return '本周已升过一件';
+  const lack=KH_HERO_UP_COST-(ch.khShards||0);
+  return lack>0?'还差 '+lack+' 枚碎片':'';
+}
+// 身上那件优先，没穿就换背包里的。换装方案里写着旧编号的一起换。都换成新对象，写盘失败由 khShopWrite 整份退回。
+function khHeroUp(ch,id){
+  if(khHeroUpWhy(ch,id))return false;
+  const next=khHeroItemId(id),swap=eq=>Object.fromEntries(Object.entries(eq).map(([s,x])=>[s,x===id?next:x]));
+  if(SLOTS.some(s=>ch.eq[s]===id))ch.eq=swap(ch.eq);
+  else ch.bag=ch.bag.map((x,i,a)=>i===a.indexOf(id)?next:x);
+  if(ch.khFits)ch.khFits=ch.khFits.map(p=>p?.eq?{...p,eq:swap(p.eq)}:p);
+  ch.khShards-=KH_HERO_UP_COST;ch.khHeroUpWk=weekKey(Date.now());
+  khRemember(ch,next,{source:'晨星碎片 · 普通 T3 升英雄'});
+  return true;
+}
 function khUtility(ch,kind,arg){
   if(kind==='dawn'&&!ch.khDawn&&ch.gold>=30000){ch.khDawn=1;ch.gold-=30000;return true}
   if(kind==='bag'&&khBagCap(ch)===arg&&arg<96){
@@ -78,7 +102,7 @@ function khUtility(ch,kind,arg){
 // 操作保留原角色对象。背包采用写时复制，写盘失败可恢复首获、金额和镇石。
 function khShopWrite(ch,fn){
   if(ch!==CH||khGearLocked(ch))return false;
-  const keys=['gold','khEssence','khDawn','khBagCap','bag','khFinds','khWish','keystone'];
+  const keys=['gold','khEssence','khShards','khDawn','khBagCap','khHeroUpWk','bag','eq','khFits','khFinds','khWish','keystone'];
   const old=new Map(keys.filter(k=>Object.hasOwn(ch,k)).map(k=>[k,ch[k]]));
   ch.bag=ch.bag.slice();
   if(ch.khFinds)ch.khFinds={...ch.khFinds};
@@ -100,8 +124,8 @@ function khWorkshop(tab='tidy',tier=1){
     }}]);
   };
   const btn=(k,v,dis=false,on=false)=>'<button class="btn sm" style="margin:3px;min-height:32px;'+(on?'color:#ffe2a0;border-color:#dda854':'')+'" data-forge="'+k+'"'+(dis?' disabled':'')+'>'+v+'</button>';
-  const h='<div class="khWork"><div class="row">'+[['tidy','整理紫装'],['set','兑换套装'],['buy','扩容与其他']].map(([k,v])=>btn(k,v,false,k===tab)).join('')+'</div>'+
-    '<div class="note" style="padding:5px">山海精粹 '+ess+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
+  const h='<div class="khWork"><div class="row">'+[['tidy','整理紫装'],['set','兑换套装'],['hero','升英雄'],['buy','扩容与其他']].map(([k,v])=>btn(k,v,false,k===tab)).join('')+'</div>'+
+    '<div class="note" style="padding:5px">'+(tab==='hero'?'晨星碎片 '+(ch.khShards||0):'山海精粹 '+ess)+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
   let body='',actions=[{t:'返回背包',fn:khFitBack}];
   if(tab==='tidy'){
     body='<div class="dim">列出用不上的紫装。自己职业的旧套装默认不勾，橙装、换装方案和心愿不会列进来。</div>'+
@@ -119,6 +143,12 @@ function khWorkshop(tab='tidy',tier=1){
         const id='set'+tier+'_'+ch.cls+'_'+s;
         return btn(id,SLOT_N[s]+' · '+ITEM[id].n+(hasItem(ch,id)?'（已有）':''),!mayEquip(ch,ITEM[id])||ess<tier*30+30||ch.bag.length>=cap);
       }).join('');
+  }else if(tab==='hero'){
+    body='<div class="note">普通 T3 花 '+KH_HERO_UP_COST+' 枚晨星碎片升成英雄款，每周一件。换装方案里的一起换。</div>'+
+      KH_WEAVE_PARTS.filter(Boolean).map(s=>{
+        const id='set3_'+ch.cls+'_'+s,why=khHeroUpWhy(ch,id);
+        return btn('up '+id,SLOT_N[s]+' · '+ITEM[id].n+(why?'（'+why+'）':''),!!why);
+      }).join('');
   }else{
     const price=cap===48?20000:80000;
     body=btn('bag',cap>=96?'背包已满级':'扩到 '+(cap+24)+' 格 · '+num(price)+' 金',cap>=96||ch.gold<price)+
@@ -130,13 +160,17 @@ function khWorkshop(tab='tidy',tier=1){
   for(const b of $$('#pbody [data-forge]'))b.onclick=()=>{
     const k=b.dataset.forge;
     if(b.disabled||CH!==ch)return;
-    if(['tidy','set','buy'].includes(k))return khWorkshop(k,tier);
+    if(['tidy','set','hero','buy'].includes(k))return khWorkshop(k,tier);
     if(k.startsWith('tier'))return khWorkshop('set',+k.slice(4));
     if(k==='bag')go('花费 '+(cap===48?'20,000':'80,000')+' 金扩到 '+(cap+24)+' 格？',()=>khUtility(ch,'bag',cap),'背包已扩容');
     else if(k==='dawn')go('花费 30,000 金解锁曙金染色？',()=>khUtility(ch,k),'已解锁曙金');
     else if(k==='stone'){
       const id=ch.keystone.dg;
       go('花费 5,000 金，把 '+esc(ksDgN(id))+' 镇石换到其他随机秘境？',()=>khUtility(ch,k,id),()=> '已换成 '+ksDgN(ch.keystone.dg));
+    }else if(k.startsWith('up ')){
+      const id=k.slice(3),next=ITEM[khHeroItemId(id)];
+      go('花费 '+KH_HERO_UP_COST+' 枚晨星碎片，把 '+itName(id)+' 升成 '+itName(next.id)+'？<br>装等 '+ITEM[id].il+' → '+next.il+'。',()=>khHeroUp(ch,id),
+        ()=>{khChime('relic',4);if(G)syncHero();return '已升成 '+next.n});
     }else if(ITEM[k])go('花费 '+(tier*30+30)+' 山海精粹兑换 '+itName(k)+'？',()=>khForge(ch,k),'已收入背包');
   };
 }

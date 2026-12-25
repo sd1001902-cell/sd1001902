@@ -165,7 +165,7 @@ function khLootInfo(boss,party,cls,heroic=false,ch=null){
   const count=rule&&!wild?(DROP_N[boss]||2):0;
   const classes=party?.length?[...new Set(party.map(p=>p.cls).filter(c=>CLS[c]))]:CLS_LIST;
   const split=(ids,p)=>ids.map(id=>({id,p:p/ids.length}));
-  const mountId=rule?khMountDrop(boss):'',mount=mountId?khMountChance(boss):0;
+  const mountId=rule?khMountDrop(boss):'',mount=mountId?khMountChance(boss,ch):0;
   const setIds=DROP_N[boss]?classes.map(c=>khSetDrop(boss,c)).filter(id=>ITEM[id]):[];
   // 橙武封存时这一池为空：不掷点，不动保底次数，也不拿别的装备顶替。
   const legIds=KH_LEGEND_ON&&rule?.legend&&typeof KH_LEGEND!=='undefined'?classes.map(c=>KH_LEGEND[c]).filter(id=>ITEM[id]):[];

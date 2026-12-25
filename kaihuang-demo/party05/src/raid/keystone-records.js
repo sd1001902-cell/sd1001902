@@ -39,27 +39,39 @@ function ksDebrief(g){
 // 直接读五本个人最高分。不依赖新增领取标记，既有成绩也可用，没有重复发奖或占包。
 const KS_MEDALS=[
   [700,'trail','称号','踏破五关'],[1000,'cape','披风','星河垂野'],[1200,'stag','坐骑','逐月灵鹿'],
-  [1400,'glint','武器光效','流星照刃'],[1700,'peak','称号与刻名','山海问鼎']
+  [1400,'glint','武器光效','流星照刃'],[1700,'peak','称号与刻名','山海问鼎'],
+  [1900,'sea','称号','横绝四海'],[2200,'lord','称号','山海共主']
 ];
+// 五本 17 层、20 层限时的两个称号另记在 ch.ksHonor，ksDress.title 仍写 peak。没刷新的旧版只认得 peak，照样读得进，显示「山海问鼎」。
+const KS_HONORS=['sea','lord'];
+const ksTitleKey=ch=>{
+  const id=ch?.ksDress?.title||'';
+  return id==='peak'&&KS_HONORS.includes(ch.ksHonor)?ch.ksHonor:id;
+};
 function ksHonorTitle(ch){
-  const id=ch?.ksDress?.title;
+  const id=ksTitleKey(ch);
   return id&&KS_MEDALS.find(([n,k])=>k===id&&ksScore(ch)>=n)?.[3]||'';
 }
 function ksShows(ch,k){
   const d=ch?.ksDress;
-  return k==='stag'?khRideOf(ch)==='starstag':k==='cape'||k==='glint'?!!d?.[k]:d?.title===k;
+  return k==='stag'?khRideOf(ch)==='starstag':k==='cape'||k==='glint'?!!d?.[k]:ksTitleKey(ch)===k;
 }
 function ksWear(ch,k,save){
   const row=KS_MEDALS.find(a=>a[1]===k);
   if(!row||(k==='stag'?!khMountOwned(ch,'starstag'):ksScore(ch)<row[0]))return false;
-  const was=ch.ksDress,ride=ch.khMounted;
+  const was=ch.ksDress,ride=ch.khMounted,honor=ch.ksHonor;
   const d=ch.ksDress={...was};
   if(k==='stag'){if(khRideOf(ch)==='starstag')ch.khMounted=0;else khMountChoose(ch,'starstag')}
   else if(k==='cape'||k==='glint')d[k]=!d[k];
-  else d.title=d.title===k?'':k;
+  else {
+    const off=ksTitleKey({ksDress:was,ksHonor:honor})===k,high=KS_HONORS.includes(k);
+    d.title=off?'':high?'peak':k;
+    if(high&&!off)ch.ksHonor=k;else delete ch.ksHonor;
+  }
   try{if(save())return true}catch(_){}
   if(was)ch.ksDress=was;else delete ch.ksDress;
   if(ride!==undefined)ch.khMounted=ride;else delete ch.khMounted;
+  if(honor!==undefined)ch.ksHonor=honor;else delete ch.ksHonor;
   return false;
 }
 const ksRegaliaCache=new WeakMap();

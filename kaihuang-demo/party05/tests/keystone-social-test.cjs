@@ -410,5 +410,21 @@ function coverage(){
 }
 run(trial);
 run(coverage);
+// 平日周末的晚上七点到十一点，三种职责都能从「来申请」里凑满四个空位。坦克、治疗要三名输出。
+run(function evening(){
+  for(const [cls,role] of [['mage','dps'],['warrior','tank'],['priest','heal']]){
+    clock.now=new Date(2027,0,6,20,30).getTime();
+    CH=newChar('star','zhong',cls,'晚上开组');CH.lv=LV_CAP;SAVE.chars=[CH];SAVE.cur=0;SAVE.soc=null;
+    CH.keystone={dg:'ruins',lv:8,wk:weekKey(clock.now)};
+    check.equal(roleOfChar(CH),role);
+    const W=socWorld();let full=0,n=0;
+    for(let d=0;d<7;d++)for(const h of [19,20,21,22,23]){
+      clock.now=new Date(2027,0,6+d,h,30).getTime();socDays(W,socDayN(clock.now));ksSync(CH);
+      const got=ksApplicants().map(a=>a.r),need=ksNeedRoles();
+      n++;if(need.every(r=>got.filter(x=>x===r).length>=need.filter(x=>x===r).length))full++;
+    }
+    check.equal(full,n,ROLE_N[role]+'玩家晚上能凑满 '+full+'/'+n);
+  }
+});
 if(process.env.KS_MATRIX==='1')run(rosterMatrix);
 console.log('通过 · 山海秘境社交：真实装等、角色与职责隔离、完整补位、旧许可失效、拒绝踢未入队者、频道、私信、带人、称号与存档');

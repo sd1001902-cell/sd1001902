@@ -337,6 +337,7 @@ function khCheckImport(save,repair=false){
     if(ch.mounts!==undefined)need(obj(ch.mounts)&&Object.keys(ch.mounts).every(id=>own(KH_MOUNTS,id)),'坐骑记录异常');
     if(ch.khKunScales!==undefined)need(int(ch.khKunScales,0,KH_KUN_COST),'巨鲲碎片数异常');
     if(ch.khShards!==undefined)need(int(ch.khShards),'晨星碎片异常');
+    if(ch.khHeroUpWk!==undefined)need(int(ch.khHeroUpWk),'英雄套装升级记录异常');
     // 橙装阶位、试炼按物品编号记，本职业三件核心加一件通用都可以有（gear/orange.js）
     const orange=id=>own(KH_ORANGE_UP,id)&&ITEM[id].setCls===ch.cls;
     if(ch.khOrT!==undefined)
@@ -367,6 +368,7 @@ function khCheckImport(save,repair=false){
       need(obj(a)&&Object.entries(a).every(([key,v])=>key==='title'?['','trail','peak'].includes(v):
         ['cape','stag','glint','wish'].includes(key)&&typeof v==='boolean'),'秘境外观记录异常');
     }
+    if(ch.ksHonor!==undefined)need(KS_HONORS.includes(ch.ksHonor),'秘境称号记录异常');
     if(ch.ksCrown!==undefined)need(typeof ch.ksCrown==='boolean','秘境称号异常');
     if(ch.ksCarry!==undefined)need(int(ch.ksCarry,0,1000000),'带人次数异常');
     if(ch.ksSoc!==undefined)need(ksSocValid(ch.ksSoc,W),'秘境社交记录异常');      // social/keystone.js：人情、踢过的人、私信求带的节流

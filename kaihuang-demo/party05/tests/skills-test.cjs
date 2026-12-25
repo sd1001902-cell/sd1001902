@@ -194,6 +194,13 @@ function run(){
       eq(fail.length,hand?1:0,'提示次数');if(hand){eq(fail[0].why,'res');eq(fail[0].id,id)}
       counts.short=(counts.short||0)+1
     });
+  // 给玩家看的名字和说明不和别的游戏的技能撞名。斩杀、撕裂、重伤、猝死、神圣风暴是玩家点名要的，不在此列。
+  test('技能名不撞',()=>{
+    const text=JSON.stringify([Object.values(SK).map(s=>[s.n,s.d]),Object.values(TAL).map(t=>[t.n,t.d]),Object.values(KH_PATHS).flat().map(p=>[p.name,p.steps]),
+      Object.values(ITEM).map(i=>[i.n,i.effect,i.legendText]),KH_ORANGE_UP]);
+    for(const n of ['寒冰指','嗜血','复仇','盾牌猛击','毁灭打击','乘胜追击','最终审判','灵魂收割','野性呼唤'])ok(!text.includes(n),'又出现了旧名 '+n);
+    ok(!Object.values(SK).some(s=>s.n==='点燃'));
+  });
   counts.skills=seen.size;
   for(const id in SK)ok(seen.has(id),'未覆盖 '+id);
   return {counts,errors}

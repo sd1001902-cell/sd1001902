@@ -57,6 +57,32 @@ function khHolyLight(g,u,t,m,a){
   if(p.rank>=3)khHolyCount(g,u,p.s,'dawn','pl_dawn','光明降临',
     {mult:1.4,data:{costK:.5},desc:'下一次普照治疗量提高 40%，法力消耗减半。'});
 }
+// 净化和圣疗共用：解掉以后，疫潮照样在脚下冒疫云
+function khCleanse(g,u,t){
+  const b=hasBuff(t,'dot');
+  rmBuff(t,'dot');
+  if(!b?.fei)return;
+  if(u===g.player&&g.khDuty?.dispel===t.id)khCall(g,'purify','疫潮已解，小心疫云',1);
+  plagueBurst(g,t,b);
+}
+// 主修圣疗的圣骑士，圣疗落在中疫潮的人身上顺手解掉，每 5 秒一次。
+// 饕餮喷泥分摊时先不解，免得疫云在人堆里炸开。队友让着分给玩家的那个。
+const KH_LIGHT_CURE=5;
+const khLightCures=u=>u.cls==='paladin'&&roleOf(u)==='heal'&&u.sk.includes('pl_light');
+const khLightSick=(g,u,t)=>hasBuff(t,'dot')?.fei&&!(u.khCureAt>g.t)&&
+  !(u===g.player?g.khDuty?.mob==='t_taotie'&&g.yd?.sludge:khReserved(g,t));
+function khLightCure(g,u,t){
+  if(!khLightCures(u)||!khLightSick(g,u,t))return;
+  u.khCureAt=g.t+KH_LIGHT_CURE;
+  khCleanse(g,u,t);
+}
+// 代打和队友：看到有人中疫潮，过一两秒反应过来再去解，和牧师的净化一样快
+function khLightDue(g,u){
+  const t=khLightCures(u)&&g.party.find(p=>p.alive&&dist(u,p)<=HEAL_RANGE&&khLightSick(g,u,p));
+  if(!t){u.ai.dsp=0;return null}
+  if(!u.ai.dsp)u.ai.dsp=g.t+.9+g.rnd()*1.2;
+  return g.t>=u.ai.dsp?t:null;
+}
 function khHolyJudge(g,u){
   if(u!==g.player)return;
   const p=khPath(g,u);
@@ -84,7 +110,7 @@ khRegister('paladin',[
    note(g,u,p){if(p.s.dawn)return '光明降临 '+p.s.dawn+'/3'}
   },
   {name:'神圣裁决',id:'pl_judge',color:'#ffc554',skills:['pl_strike','pl_judge'],
-   steps:['野外和副本中，所有技能耗蓝降低 25%。你叠的圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，最终审判追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
+   steps:['野外和副本中，所有技能耗蓝降低 25%。你叠的圣印达到 3 层时，立即刷新审判。','天罚使下次审判伤害提高 40%，引爆后保留 1 层圣印。','目标生命低于 30% 时，獬豸追加本次伤害 50% 的圣光。','陨光强化期间，强化审判引爆后改为保留 2 层圣印。'],
    before(g,u,p,id,t,a){
      if(id==='pl_strike')p.s.full=hasBuff(t,'seal',u.id)?.n>=3;
      if(id==='pl_judge' && a){
@@ -203,7 +229,7 @@ khRegister('priest',[
    note(g,u,p){if(p.s.bell)return '神圣屏障 '+p.s.bell+'/3'}
   },
   {name:'灵魂共鸣',id:'p_drain',color:'#ca96ff',skills:['p_smite','p_drain'],
-   steps:['野外和副本中，所有技能耗蓝降低 25%，咒焰只耗 30 点。同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','灵魂收割使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],
+   steps:['野外和副本中，所有技能耗蓝降低 25%，咒焰只耗 30 点。同一目标身上自己的灼痕和灼魂共存 3 秒，下次灼魂伤害提高 40%。','勾魂使强化灼魂施放时立刻额外结算一跳。','强化灼魂期间目标死亡，剩余伤害转移给附近一名交战敌人，并回复 10% 法力。','焚魄引爆强化灼魂时，灼魂的剩余冷却缩短 2 秒。'],
    before(g,u,p,id,t){
      if(id==='p_soulburn' && p.rank===4){
        const b=hasBuff(t,'drain',u.id);

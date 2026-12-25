@@ -155,7 +155,7 @@ function khHeartHeal(g,u,s,cost){
 }
 khOrDefine('warriorC',{
   spend(g,u,s,id,cost){khHeartHeal(g,u,s,cost)},
-  // 免费复仇只看首波。命中多个敌人只算一次，三叠浪后两波不再触发，怒气不增不减。
+  // 免费还怒只看首波。命中多个敌人只算一次，三叠浪后两波不再触发，怒气不增不减。
   before(g,u,s,id,t,emp){s.revenge=id==='w_quake'&&emp?.free&&u.flags.khBranch===1?1:0},
   hit(g,u,s,t,v,crit,o){
     if(s.revenge===1&&o.khWarDirect&&v>0&&khWarDirectHit(o))s.revenge=2

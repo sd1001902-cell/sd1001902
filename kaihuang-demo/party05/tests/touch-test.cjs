@@ -68,7 +68,7 @@ function run(){
       point('up',10,HUD.joy);verify(!JOY.on&&!PT.size&&!i.mx&&!i.my)
     });
     test('移动时点弧顶爆发，冷却不重放也不抢摇杆',(i,p,m)=>{
-      const id=p.sk[SK_SLOTS];eq(id,khBurstId(CH));eq(SK[id].n,'点燃');
+      const id=p.sk[SK_SLOTS];eq(id,khBurstId(CH));eq(SK[id].n,'十日并出');
       for(const b of HUD.btn)verify(Math.hypot(b.x-HUD.buff.x,b.y-HUD.buff.y)>=b.r+HUD.buff.r+10);
       m.combat=true;push(12);point('down',13,HUD.buff);point('up',13,HUD.buff);
       verify(JOY.on&&i.mx>.99);eq(i.press.length,1);eq(i.press[0],SK_SLOTS);
