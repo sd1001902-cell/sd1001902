@@ -122,8 +122,8 @@ function khMgOnIce(g,u,s){
   function spike(g,u,s,t){
     engage(g,t,u);
     if(u.flags.charge)addStk(u,'charge',t2charge(u),4);
-    // 按普通冰刺算伤害和暴击。它不算放了一发冰刺，不给玄霜，也不触发套装。全自动的冰刺本来就按强化的算，这里折回来。
-    const amt=KH_MG.spike*190*(1+skb(u,'m_ice','dmg'))*(g.auto&&u===g.player?KH_ICE.lance/KH_ICE.auto:1);
+    // 按普通冰刺算伤害和暴击。它不算放了一发冰刺，不给玄霜，也不触发套装。
+    const amt=KH_MG.spike*190*(1+skb(u,'m_ice','dmg'));
     const q=khMgFly(g,u,s,t,{hit:(e,main)=>{
       const was=u.dmg,args=[g,u,e,main?amt:amt*KH_MG.side,{khFrom:'m_ice',khOr:1,khExtra:1}];
       if(g.led)ledRun(g,u,s.id,dealDmg,null,args,0);else dealDmg(...args);

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="99ca70b02435">
+<meta name="kh-ver" content="cc90adacaf7f">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3624,7 +3624,7 @@ const group=foes.length>1 && foes.some(e=>e!==tg && e.alive && e.combat && dist(
 if ((group || (u.res>=80 && tg.kind==='boss')) && go('h_rain')) return true;
 const detonate=poison && poison.t>2 && ready('h_bomb') && dist(u,tg)-tg.r<=SK.h_bomb.range;
 if (detonate && go('h_bomb')) return true;
-if (stationary && (g.auto || !f.t_hundred) && u.res>=60 && go('h_pierce')) return true;
+if (stationary && !f.t_hundred && u.res>=60 && go('h_pierce')) return true;
 if (u.steady && aim && go('h_aim')) return true;
 if ((f.steady || f.t_echo || f.venomshot || !stationary || khReady(g,'h_quick')) && go('h_quick')) return true;
 if ((poison || !f.t_toxicburst || !has('h_quick')) && go('h_bomb')) return true;
@@ -5868,9 +5868,8 @@ rogue:   {id:'r_exec',   name:'绝影', color:'#dca6ff', reset:false, desc:'在�
 for (const x of Object.values(KH_PROCS)) { x.dur=8; x.instant=true; Object.freeze(x) }
 function khProcInfo(cls) { return Object.hasOwn(KH_PROCS,cls) ? KH_PROCS[cls] : null }
 function khProcActor(g,u) {
-if(!g || !u || g.player!==u || !u.alive || g.state!=='play' ||
-(g.kind!=='field' && g.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(g.mode))return false;
-return !g.auto || !!(u.cls==='mage' && u.flags?.hotstreak && u.flags.khBranch===1 && u.sk.includes('m_pyro'));
+return !!g && !!u && g.player===u && u.alive && g.state==='play' &&
+(g.kind==='field' || g.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(g.mode);
 }
 function khProcArena(g) {
 return g.seal?.b || (g.big && g.bossU?.find(b=>b.alive && b.combat && !b.reset)?.id) || 0;
@@ -5917,13 +5916,13 @@ if(g.player?.cls==='warrior')g.player.khSuddenUntil=0;
 if(g.player?.queue?.khProc)g.player.queue=null;
 g.khProc=g.khPathState=g.khGlint=null;
 }
+const KH_AUTO_DMG={warrior:[.99,.89,.905],paladin:[.99,.97,.9],hunter:[.92,.9,1],rogue:[.89,.97,.99],priest:[1,.9,.915],mage:[.925,.9,.955]};
 function khSpecScale(g,u,key){
-if(!g.auto)return khPath(g,u)?.power[key]||1;
-if(!(u.flags?.khInvest>=5)||!u.flags.khBranch||!['field','dungeon'].includes(g.kind)||/^(arena|bg|pvp)$/i.test(g.mode))return 1;
-return khPathPower(u,u.flags.khBranch-1)[key]
+const p=khPath(g,u);
+return p?p.power[key]*(g.auto&&key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1):1
 }
 function khPath(g,u){
-if(g?.auto || !u?.flags?.khBranch || !khProcActor(g,u))return null;
+if(!u?.flags?.khBranch || !khProcActor(g,u))return null;
 const ti=u.flags.khBranch-1,pts=u.flags.khInvest,d=khPathDef(u.cls,ti);
 if(!d||!(pts>=5))return null;
 const ar=khProcArena(g),p=g.khPathState;
@@ -6207,7 +6206,7 @@ case 'p_sanctuary':
 if(id==='p_ward' && u.cds[id]>2)u.cds[id]=2;
 break;
 case 'm_winter':
-if(id==='m_ice' && u.cds[id]>1 && (u!==g.player||g.auto))u.cds[id]=1;
+if(id==='m_ice' && u.cds[id]>1 && u!==g.player)u.cds[id]=1;
 break;
 case 'h_gale':
 if(id==='h_quick' && u.cds[id]>1)u.cds[id]=1;
@@ -6405,7 +6404,7 @@ return phase<0?1+phase/100:1;
 function khWarSudden(g,u){
 if(!(u.khSuddenUntil>g.t+1e-7)||!u.alive||!khWarDps(u))return false;
 if(u.khSuddenOr===u.khSuddenUntil)return u.khOr?.sud===u.khSuddenUntil;
-return !g.auto&&(u.flags.khBranch===2?!!u.flags.t_warpath:!!u.flags.t_critdmg);
+return !(g.auto&&khPvpG(g))&&(u.flags.khBranch===2?!!u.flags.t_warpath:!!u.flags.t_critdmg);
 }
 function khWarDirectHit(o){
 return !!(o.melee||o.khWarDirect)&&!(o.raw||o.khShatter||o.khExtra||o.khOr||o.khWeapon||o.khEcho||o.khPeriodic);
@@ -6424,7 +6423,7 @@ if(arms&&crit&&u.flags.t_sunder5&&t.hp>0){
 const b=hasBuff(t,'w_deep',u.id),n=Math.min(3,(b?.t>0?b.n:0)+1);
 addBuff(t,'w_deep',6,{n,by:u.id,dps:53*n,acc:b?.t>0?b.acc:0}).lsk='w_deep';
 }
-if(g.auto||!(arms?u.flags.t_warpath:u.flags.t_critdmg)||!u.sk.includes('w_rend')||
+if(g.auto&&khPvpG(g)||!(arms?u.flags.t_warpath:u.flags.t_critdmg)||!u.sk.includes('w_rend')||
 u.khSuddenNext>g.t+1e-7||g.rnd()>=.08)return;
 u.khSuddenUntil=g.t+8;u.khSuddenNext=g.t+10;
 ev(g,{k:'t2',e:'warsudden',u:u.id,x:u.x,y:u.y});
@@ -6867,11 +6866,7 @@ ev(g,{k:'khPyroHint',u:u.id});
 }
 return null;
 }
-if(!khPath(g,u)){
-const ready=khProcOffer(g,u);
-if(ready&&khV2Fire4(g,u))g.khProc.data={chain};
-return ready;
-}
+if(!khPath(g,u))return khProcOffer(g,u);
 return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:KH_PYRO_PROC_DMG,chain},
 desc:'第 '+chain+' 发焰心。炎爆瞬发，只耗四成法力，直接伤害提高 25%。'});
 }
@@ -6879,14 +6874,14 @@ function khArcKindled(g,u) {
 const p=u===g.player && khPath(g,u);
 return p && p.cls==='mage' && p.ti===0 && p.rank>=3 && p.s.embers>=4;
 }
-const KH_ICE={bolt:.6,lance:1.6,shatter:2,auto:4.2,cap:2,burst:5};
+const KH_ICE={bolt:.6,lance:1.6,shatter:2,cap:2,burst:5};
 const KH_SIDE={paladin3:.75};
-const KH_THUN={bolt:.7,bolta:.8,chain:2.1,side:.6};
+const KH_THUN={bolt:.7,chain:2.1,side:.6};
 function khIceMul(g,u,o,t){
-if(u.cls==='mage'&&u.flags?.khBranch===3&&(g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode))return o.khFrom==='m_bolt'?g.auto?KH_THUN.bolta:KH_THUN.bolt:'khThunder' in o?o.khThunder?KH_THUN.chain:KH_THUN.side:o.khSkill==='m_discharge'&&t&&t.id!==u.target?KH_THUN.side:1;
+if(u.cls==='mage'&&u.flags?.khBranch===3&&(g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode))return o.khFrom==='m_bolt'?KH_THUN.bolt:'khThunder' in o?o.khThunder?KH_THUN.chain:KH_THUN.side:o.khSkill==='m_discharge'&&t&&t.id!==u.target?KH_THUN.side:1;
 if(t&&!khPvpG(g)&&KH_SIDE[u.cls+(u.flags?.khBranch||0)]&&t.id!==u.target)return KH_SIDE[u.cls+u.flags.khBranch];
 if(u.cls!=='mage'||u.flags?.khBranch!==2||!u.flags.t_frostbolt||g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return 1;
-return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?g.auto?KH_ICE.auto:KH_ICE.lance:1;
+return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?KH_ICE.lance:1;
 }
 function khArcIce(g,u,p,n=1) {
 const cap=khIceCap(g,u);
@@ -15274,7 +15269,7 @@ const lit=(g,u,s)=>s.n>=need(g,u,s);
 function spike(g,u,s,t){
 engage(g,t,u);
 if(u.flags.charge)addStk(u,'charge',t2charge(u),4);
-const amt=KH_MG.spike*190*(1+skb(u,'m_ice','dmg'))*(g.auto&&u===g.player?KH_ICE.lance/KH_ICE.auto:1);
+const amt=KH_MG.spike*190*(1+skb(u,'m_ice','dmg'));
 const q=khMgFly(g,u,s,t,{hit:(e,main)=>{
 const was=u.dmg,args=[g,u,e,main?amt:amt*KH_MG.side,{khFrom:'m_ice',khOr:1,khExtra:1}];
 if(g.led)ledRun(g,u,s.id,dealDmg,null,args,0);else dealDmg(...args);
@@ -16516,8 +16511,6 @@ waves(g,u,s);
 s.wave={tid:t.id,n:s.wave?.n||0,end:g.t+6};
 }
 if(x?.giant)burst(g,u,t,d*1.4,.5,2);
-if(crit&&g.auto&&u===g.player&&c>=4&&x?.chain>0&&x.chain<4&&!khReady(g,'m_pyro')&&g.rnd()<.7)
-khArcFire(g,u,x.chain+1);
 }
 function ice(g,u,s,t,o,x){
 const [,a,b,c]=s.c;
@@ -53572,7 +53565,7 @@ if(r.label==='魔血'){e.label='战魔';e.value=Math.ceil(left-1e-6)+'秒'}
 return [e]
 }
 function khPathNow(g,p){
-const f=p.flags,rank=!g.auto&&f.khInvest>=5?Math.min(4,Math.floor(f.khInvest/5)):0,q=g.khPathState;
+const f=p.flags,rank=f.khInvest>=5?Math.min(4,Math.floor(f.khInvest/5)):0,q=g.khPathState;
 return {rank,s:rank&&q?.owner===p.id&&q.ti===f.khBranch-1&&q.stage===g.stage?q.s:{}}
 }
 function khMainStatus(g,p){
@@ -70088,7 +70081,6 @@ const KH_MODES=['手动','基础自动','全自动'];
 function khMode(g){return g.auto && !g.raid?2:g.khBasic?1:0}
 function setAuto(on) {
 const next=!!on && !G.raid;
-if(G.auto!==next && (G.khPathState||G.khProc))khResetPaths(G);
 G.auto=next;
 G.manual=!next || Math.abs(G.input.mx)>.05 || Math.abs(G.input.my)>.05;
 G.player.pick=0;

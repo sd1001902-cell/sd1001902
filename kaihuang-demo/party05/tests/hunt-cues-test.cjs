@@ -49,7 +49,7 @@ function checkHunt(){
     assert.equal(khHuntCues({...g,kind:'dungeon',pull:false},p)[0].value,'—');
     assert.equal(trap().value,'待毒');
     g.khBasic=true;assert.deepEqual(keys(),stable);g.khBasic=false;
-    g.auto=true;assert.deepEqual(keys(),stable.slice(1));g.auto=false;
+    g.auto=true;assert.deepEqual(keys(),stable);g.auto=false;
     for(const kind of ['arena','bg'])assert.deepEqual(khHuntCues({...g,kind},p),[]);
     assert.deepEqual(khHuntCues({...g,mode:'pvp'},p),[]);
     p.flags.khBranch=2;assert.deepEqual(keys(),[]);p.flags.khBranch=3;

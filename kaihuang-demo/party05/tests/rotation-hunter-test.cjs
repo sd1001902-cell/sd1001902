@@ -49,7 +49,7 @@ function exercise(){
     act(true);
     assert.equal(used('h_bomb'),1);
     assert.equal(u.res,0);
-    assert.ok(!g.khPathState && !g.khProc);
+    assert.ok(g.khPathState && !g.khProc);
   }
   // 穿云箭强化是瞬发，移动中也能接。没强化时保留移动和打断。
   {
@@ -117,11 +117,14 @@ function exercise(){
   }
   {
     const {g,u,b}=scene(1,true);
-    for(let i=0;i<5;i++)khArcBite(g,u,b);
-    assert.ok(!khReady(g,'h_bite'));
+    // 全自动咬满五口同样亮扑咬，强化的那一口照样返专注
     u.res=40;const cost=khSkillCost(g,u,'h_bite');
     assert.equal(castSk(g,u,'h_bite'),'ok');
     assert.equal(u.res,40-cost);
+    u.cds.h_bite=9;for(let i=0;i<5;i++)khArcBite(g,u,b);
+    assert.ok(khReady(g,'h_bite'));assert.equal(u.cds.h_bite,0);
+    const left=u.res;assert.equal(castSk(g,u,'h_bite'),'ok');
+    assert.ok(!khReady(g,'h_bite'));assert.ok(u.res>left-cost);
   }
   // 玩家手动模式不自动接管，使用未干预的 tickG 推进。
   {

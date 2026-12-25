@@ -374,9 +374,6 @@ const KH_V2_RANGED=(()=>{
       s.wave={tid:t.id,n:s.wave?.n||0,end:g.t+6};
     }
     if(x?.giant)burst(g,u,t,d*1.4,.5,2);
-    // 手动主修的连爆在 mage-hunter.js；全自动无主修对象，使用同一轮上限。
-    if(crit&&g.auto&&u===g.player&&c>=4&&x?.chain>0&&x.chain<4&&!khReady(g,'m_pyro')&&g.rnd()<.7)
-      khArcFire(g,u,x.chain+1);
   }
   function ice(g,u,s,t,o,x){
     const [,a,b,c]=s.c;

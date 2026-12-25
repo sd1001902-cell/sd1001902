@@ -35,7 +35,7 @@ function test(){
   }
   {
     const {g,u,act}=scene(0);
-    ok(khArcFire(g,u,1));eq(khPath(g,u),null);
+    ok(khArcFire(g,u,1));eq(khPath(g,u).d.id,'m_pyro','全自动同样走主修连携');
     const need=khSkillCost(g,u,'m_pyro');eq(need,Math.round(72*KH_PYRO_PROC_COST),'焰心炎爆只收四成法力');
     u.res=need-1;act();
     eq(u.res,need-1,'缺一点蓝时不能让副系消耗焰心需要的法力');
@@ -71,12 +71,12 @@ function test(){
     eq(khReady(g,'m_ice')?.stacks,1);u.gcd=0;act(false);
     ok(!khReady(g,'m_ice'));eq(g.ev.filter(e=>e.k==='khProcUse').length,2);
   }
-  // 雷系主修：炎弹七成（全自动八成），连环电第一下 2.1 倍，弹到和放电溅到旁边的六成。对战不分。
+  // 雷系主修：炎弹七成（全自动一样），连环电第一下 2.1 倍，弹到和放电溅到旁边的六成。对战不分。
   {
     const {g,u,b}=scene(2,false),side=mkMob(g,'tq_panzu',40,60,0),list=[[b,{khFrom:'m_bolt'},.7],[b,{khThunder:true},2.1],[side,{khThunder:false},.6],[b,{khSkill:'m_discharge'},1],[side,{khSkill:'m_discharge'},.6]];
     const k=(t,o)=>heroMul(g,u,t,o)/heroMul(g,u,t,{khFrom:'m_ring'});
     for(const [t,o,v] of list)ok(Math.abs(k(t,o)-v)<1e-9,JSON.stringify(o));
-    g.auto=true;ok(Math.abs(k(b,{khFrom:'m_bolt'})-.8)<1e-9);g.auto=false;
+    g.auto=true;for(const [t,o,v] of list)ok(Math.abs(k(t,o)-v)<1e-9,'全自动 '+JSON.stringify(o));g.auto=false;
     for(const kind of ['arena','bg']){g.kind=kind;for(const [t,o] of list)eq(k(t,o),1)}
   }
   // 过载的连环电沿原路线再跳一次，每个目标再挨一份弹跳伤害。

@@ -125,11 +125,12 @@ function run(){
     }
   }
   {
-    // 没点猝死天赋也必亮。全自动能亮、能用，几率那种仍只在手动里有
+    // 没点猝死天赋也必亮。没点天赋时几率那种手动和全自动都不亮，点了两边都能用，对战开自动不算
     const {g,p,t,hits,ready}=setup(1);delete p.flags.t_warpath;
     hits(B.need);ok(khWarSudden(g,p));
     g.auto=true;ok(khWarSudden(g,p));
     p.khSuddenOr=0;ok(!khWarSudden(g,p));g.auto=false;ok(!khWarSudden(g,p));
+    p.flags.t_warpath=1;ok(khWarSudden(g,p));g.auto=true;ok(khWarSudden(g,p));g.kind='arena';ok(!khWarSudden(g,p));g.kind='field';
     const a=setup(1,{auto:true});a.hits(B.need);ok(khWarSudden(a.g,a.p));
     a.ready(a.p);a.p.res=0;botAct(a.g,a.p,a.t,[a.t],true);
     eq(a.g.ev.filter(e=>e.e==='warexec'&&e.free&&e.u===a.p.id).length,1);

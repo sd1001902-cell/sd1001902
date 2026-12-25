@@ -76,11 +76,11 @@ function khWarBossMul(g,u,t,o){
   if(o.khFrom==='w_execute')return phase>0&&khWarDirectHit(o)?1+phase/100:1;
   return phase<0?1+phase/100:1;
 }
-// 几率亮的猝死要有天赋、手动才能用。刑天战纹亮的那一次全自动和队友也能用，橙装进度一清就作废。
+// 几率亮的猝死要有天赋、玩家才能用，对战里开着自动不算。刑天战纹亮的那一次队友也能用，橙装进度一清就作废。
 function khWarSudden(g,u){
   if(!(u.khSuddenUntil>g.t+1e-7)||!u.alive||!khWarDps(u))return false;
   if(u.khSuddenOr===u.khSuddenUntil)return u.khOr?.sud===u.khSuddenUntil;
-  return !g.auto&&(u.flags.khBranch===2?!!u.flags.t_warpath:!!u.flags.t_critdmg);
+  return !(g.auto&&khPvpG(g))&&(u.flags.khBranch===2?!!u.flags.t_warpath:!!u.flags.t_critdmg);
 }
 // 直接攻击和普攻才算一下。反射、装备追击、崩甲、附加和持续伤害都不算。
 function khWarDirectHit(o){
@@ -101,7 +101,7 @@ function khWarHit(g,u,t,amount,crit,o){
     const b=hasBuff(t,'w_deep',u.id),n=Math.min(3,(b?.t>0?b.n:0)+1);
     addBuff(t,'w_deep',6,{n,by:u.id,dps:53*n,acc:b?.t>0?b.acc:0}).lsk='w_deep';
   }
-  if(g.auto||!(arms?u.flags.t_warpath:u.flags.t_critdmg)||!u.sk.includes('w_rend')||
+  if(g.auto&&khPvpG(g)||!(arms?u.flags.t_warpath:u.flags.t_critdmg)||!u.sk.includes('w_rend')||
      u.khSuddenNext>g.t+1e-7||g.rnd()>=.08)return;
   u.khSuddenUntil=g.t+8;u.khSuddenNext=g.t+10;
   ev(g,{k:'t2',e:'warsudden',u:u.id,x:u.x,y:u.y});

@@ -11,9 +11,8 @@ const KH_PROCS = Object.freeze({
 for (const x of Object.values(KH_PROCS)) { x.dur=8; x.instant=true; Object.freeze(x) }
 function khProcInfo(cls) { return Object.hasOwn(KH_PROCS,cls) ? KH_PROCS[cls] : null }
 function khProcActor(g,u) {
-  if(!g || !u || g.player!==u || !u.alive || g.state!=='play' ||
-     (g.kind!=='field' && g.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(g.mode))return false;
-  return !g.auto || !!(u.cls==='mage' && u.flags?.hotstreak && u.flags.khBranch===1 && u.sk.includes('m_pyro'));
+  return !!g && !!u && g.player===u && u.alive && g.state==='play' &&
+    (g.kind==='field' || g.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(g.mode);
 }
 // 开怪第一击可能先于封场落地，首领 ID 在两者之间保持不变。
 function khProcArena(g) {
@@ -62,15 +61,15 @@ function khResetPaths(g){
   if(g.player?.queue?.khProc)g.player.queue=null;
   g.khProc=g.khPathState=g.khGlint=null;
 }
-// 全自动与手动共用主修的基础倍率。自动战斗不伪造玩家专属强化，也不写入手动循环状态。
+/* 全自动照常触发和消耗主修强化，伤害按主修打个折：自己按要比挂机强一成，木桩上全自动约为手动循环的九成。
+   原来就不止九成的主修保持原样。只折玩家的伤害，治疗和护盾不折。 */
+const KH_AUTO_DMG={warrior:[.99,.89,.905],paladin:[.99,.97,.9],hunter:[.92,.9,1],rogue:[.89,.97,.99],priest:[1,.9,.915],mage:[.925,.9,.955]};
 function khSpecScale(g,u,key){
-  if(!g.auto)return khPath(g,u)?.power[key]||1;
-  if(!(u.flags?.khInvest>=5)||!u.flags.khBranch||!['field','dungeon'].includes(g.kind)||/^(arena|bg|pvp)$/i.test(g.mode))return 1;
-  return khPathPower(u,u.flags.khBranch-1)[key]
+  const p=khPath(g,u);
+  return p?p.power[key]*(g.auto&&key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1):1
 }
 function khPath(g,u){
-  // 全自动不代替玩家消耗高阶手动强化，套装在独立的技能和命中事件里结算。
-  if(g?.auto || !u?.flags?.khBranch || !khProcActor(g,u))return null;
+  if(!u?.flags?.khBranch || !khProcActor(g,u))return null;
   const ti=u.flags.khBranch-1,pts=u.flags.khInvest,d=khPathDef(u.cls,ti);
   if(!d||!(pts>=5))return null;
   const ar=khProcArena(g),p=g.khPathState;

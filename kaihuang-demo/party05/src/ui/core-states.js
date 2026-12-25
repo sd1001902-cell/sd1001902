@@ -81,9 +81,9 @@ function khSuStates(g,u,readFour=false){
 }
 
 /* ---------- 主修自己攒的层数 ---------- */
-// 主修连携攒的数在 g.khPathState 里，全自动时不算。返回点到第几层和那一份计数
+// 主修连携攒的数在 g.khPathState 里，全自动也照样攒。返回点到第几层和那一份计数
 function khPathNow(g,p){
-  const f=p.flags,rank=!g.auto&&f.khInvest>=5?Math.min(4,Math.floor(f.khInvest/5)):0,q=g.khPathState;
+  const f=p.flags,rank=f.khInvest>=5?Math.min(4,Math.floor(f.khInvest/5)):0,q=g.khPathState;
   return {rank,s:rank&&q?.owner===p.id&&q.ti===f.khBranch-1&&q.stage===g.stage?q.s:{}}
 }
 // 每个主修最多一种：n 现在几层，max 攒满几层，part 下一层攒了几成，t/T 多久不续就散，

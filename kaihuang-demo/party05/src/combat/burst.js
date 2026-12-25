@@ -117,7 +117,7 @@ function khBurstAfter(g,u,id,t){
       if(id==='p_ward' && u.cds[id]>2)u.cds[id]=2;
       break;
     case 'm_winter':
-      if(id==='m_ice' && u.cds[id]>1 && (u!==g.player||g.auto))u.cds[id]=1;
+      if(id==='m_ice' && u.cds[id]>1 && u!==g.player)u.cds[id]=1;
       break;
     case 'h_gale':
       if(id==='h_quick' && u.cds[id]>1)u.cds[id]=1;

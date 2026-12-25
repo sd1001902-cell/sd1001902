@@ -9,12 +9,7 @@ function khArcFire(g,u,chain) {
     }
     return null;
   }
-  if(!khPath(g,u)){
-    const ready=khProcOffer(g,u);
-    // 全自动没有手动主修对象，连爆轮数仍按本次强化保存。
-    if(ready&&khV2Fire4(g,u))g.khProc.data={chain};
-    return ready;
-  }
+  if(!khPath(g,u))return khProcOffer(g,u);
   return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:KH_PYRO_PROC_DMG,chain},
     desc:'第 '+chain+' 发焰心。炎爆瞬发，只耗四成法力，直接伤害提高 25%。'});
 }
@@ -23,15 +18,15 @@ function khArcKindled(g,u) {
   return p && p.cls==='mage' && p.ti===0 && p.rank>=3 && p.s.embers>=4;
 }
 // 冰系主修学会寒魄以后：寒弹负责攒玄霜，伤害主要靠冰刺。只管玩家自己的野外和副本，队友和竞技场不变。
-const KH_ICE={bolt:.6,lance:1.6,shatter:2,auto:4.2,cap:2,burst:5};      // auto：全自动没有玄霜，冰刺本身按强化的算
+const KH_ICE={bolt:.6,lance:1.6,shatter:2,cap:2,burst:5};
 const KH_SIDE={paladin3:.75};
-// 雷系主修：炎弹轻，连环电第一下重，弹到和放电溅到旁边的打折。全自动没有过载可按，炎弹少减一点（bolta）。
-const KH_THUN={bolt:.7,bolta:.8,chain:2.1,side:.6};
+// 雷系主修：炎弹轻，连环电第一下重，弹到和放电溅到旁边的打折。
+const KH_THUN={bolt:.7,chain:2.1,side:.6};
 function khIceMul(g,u,o,t){
-  if(u.cls==='mage'&&u.flags?.khBranch===3&&(g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode))return o.khFrom==='m_bolt'?g.auto?KH_THUN.bolta:KH_THUN.bolt:'khThunder' in o?o.khThunder?KH_THUN.chain:KH_THUN.side:o.khSkill==='m_discharge'&&t&&t.id!==u.target?KH_THUN.side:1;
+  if(u.cls==='mage'&&u.flags?.khBranch===3&&(g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode))return o.khFrom==='m_bolt'?KH_THUN.bolt:'khThunder' in o?o.khThunder?KH_THUN.chain:KH_THUN.side:o.khSkill==='m_discharge'&&t&&t.id!==u.target?KH_THUN.side:1;
   if(t&&!khPvpG(g)&&KH_SIDE[u.cls+(u.flags?.khBranch||0)]&&t.id!==u.target)return KH_SIDE[u.cls+u.flags.khBranch];
   if(u.cls!=='mage'||u.flags?.khBranch!==2||!u.flags.t_frostbolt||g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return 1;
-  return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?g.auto?KH_ICE.auto:KH_ICE.lance:1;
+  return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?KH_ICE.lance:1;
 }
 function khArcIce(g,u,p,n=1) {
   const cap=khIceCap(g,u);
@@ -54,7 +49,7 @@ function khArcEcho(g,u,ids,m) {
   }
   ev(g,{k:'chain',u:u.id,ids,echo:true});
 }
-// 夔鼓返满与自然叠满共用过载入口。全自动和队友只重置技能冷却。
+// 夔鼓返满与自然叠满共用过载入口。没有主修连携的玩家和队友只重置技能冷却。
 function khArcOverload(g,u,tg,p){
   if(!p){if(u.sk.includes('m_chain'))u.cds.m_chain=0;return}
   const s=p.s;

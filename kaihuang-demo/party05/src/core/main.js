@@ -189,7 +189,6 @@ const KH_MODES=['手动','基础自动','全自动'];
 function khMode(g){return g.auto && !g.raid?2:g.khBasic?1:0}
 function setAuto(on) {
   const next=!!on && !G.raid;
-  if(G.auto!==next && (G.khPathState||G.khProc))khResetPaths(G);
   G.auto=next;
   G.manual=!next || Math.abs(G.input.mx)>.05 || Math.abs(G.input.my)>.05;
   G.player.pick=0;

@@ -27,7 +27,7 @@ function khMageAI(g,u,t,foes,still) {
     if(big && go('m_abyss'))return true;
     if(!chill && go('m_ice'))return true;
   }
-  // 多目标才用副修连环电。没有强化的全自动雷法，满充时也可接连环电放电。
+  // 多目标才用副修连环电。雷法满充时也可接连环电放电。
   if((pack || (branch===3 && u.stk?.id==='charge' && u.stk.n>=t2charge(u))) && go('m_chain'))return true;
   if(pack && dist(u,t)-t.r<=135 && go('m_freeze'))return true;
   if(!f.t_firering && !chill && dist(u,t)-t.r<=120 && t.kind!=='boss' && go('m_ring'))return true;

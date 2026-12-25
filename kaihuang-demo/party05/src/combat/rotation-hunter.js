@@ -19,7 +19,7 @@ function khHunterAI(g,u,tg,foes,still) {
   if ((group || (u.res>=80 && tg.kind==='boss')) && go('h_rain')) return true;
   const detonate=poison && poison.t>2 && ready('h_bomb') && dist(u,tg)-tg.r<=SK.h_bomb.range;
   if (detonate && go('h_bomb')) return true;
-  if (stationary && (g.auto || !f.t_hundred) && u.res>=60 && go('h_pierce')) return true;
+  if (stationary && !f.t_hundred && u.res>=60 && go('h_pierce')) return true;
   // 速射蓄势后接瞄射，移动时用速射触发狩猎本能。
   if (u.steady && aim && go('h_aim')) return true;
   if ((f.steady || f.t_echo || f.venomshot || !stationary || khReady(g,'h_quick')) && go('h_quick')) return true;

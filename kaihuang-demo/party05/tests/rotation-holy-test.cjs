@@ -154,7 +154,7 @@ function run(){
     g.auto=true;p.sk[p.sk.indexOf('p_drain')]='p_ward';
     addBuff(b,'sear',8,{by:p.id,dps:100,acc:0});p.res=100;
     act(false);check(!p.cast);check.equal(used('p_drain'),0);
-    act();check.equal(p.cast?.id,'p_smite');check(!khPath(g,p));
+    act();check.equal(p.cast?.id,'p_smite');check.equal(khPath(g,p).d.id,'p_drain');
   }
 }
 const file=process.argv[2]||'index.html';
