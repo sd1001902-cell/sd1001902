@@ -13,6 +13,7 @@ for(const T of P.tasks){
     for(let k=0;k*C<L.length;k++)units.push({T,arg:{...T.arg,runs:L.filter((_,j)=>j%Math.ceil(L.length/C)===k)},cost:(T.sec||1.4)*C})}
   else if(T.kind==='dm'){for(const g of T.arg.gear)for(const s of T.specs)units.push({T,arg:{...T.arg,gear:[g],specs:[s]},cost:T.sec||3})}
   else if(T.kind==='test'){for(const f of execFileSync('git',['ls-tree','--name-only',P.versions[T.ver].ref+':kaihuang-demo/party05/tests'],{encoding:'utf8'}).split('\n').filter(f=>/-test\.cjs$/.test(f)))units.push({T,file:f,cost:T.sec||12})}
+  else if(T.kind==='cmd')units.push({T,file:T.file,args:T.args||[],cost:T.sec||30});      // 跑仓库里带参数的脚本，原样留下输出
   else units.push({T,arg:T.arg,cost:T.sec||20});
 }
 units.forEach((u,i)=>u.id=i);
@@ -39,14 +40,14 @@ for(const name of new Set(mine.filter(u=>!u.file).map(u=>u.T.ver))){
 const t1=Date.now(),cpu=os.availableParallelism?.()||os.cpus().length;let bad=0,busy=0;
 const test=u=>new Promise(r=>{
   const s=Date.now(),d=V['full_'+u.T.ver];let o='';
-  const p=spawn('node',['tests/'+u.file],{cwd:d,env:{...process.env,NODE_PATH:path.join(root,'ver/nm/node_modules')},stdio:['ignore','pipe','pipe'],timeout:600000});
-  p.stdout.on('data',b=>o=(o+b).slice(-4000));p.stderr.on('data',b=>o=(o+b).slice(-4000));
-  p.on('close',c=>{busy+=Date.now()-s;fs.writeFileSync(path.join(out,u.T.name+'.'+u.id+'.txt'),JSON.stringify({test:u.file,ok:c===0?1:0,sec:+((Date.now()-s)/1000).toFixed(1),...(c===0?{}:{tail:o.slice(-1500)})})+'\n');r()});
+  const p=spawn('node',['tests/'+u.file,...(u.args||[])],{cwd:d,env:{...process.env,NODE_PATH:path.join(root,'ver/nm/node_modules')},stdio:['ignore','pipe','pipe'],timeout:1200000});
+  p.stdout.on('data',b=>o=(o+b).slice(u.args?-200000:-4000));p.stderr.on('data',b=>o=(o+b).slice(u.args?-200000:-4000));
+  p.on('close',c=>{busy+=Date.now()-s;fs.writeFileSync(path.join(out,u.T.name+'.'+u.id+'.txt'),u.args?o+(c?'\n!! 退出码 '+c:'')+'\n':JSON.stringify({test:u.file,ok:c===0?1:0,sec:+((Date.now()-s)/1000).toFixed(1),...(c===0?{}:{tail:o.slice(-1500)})})+'\n');r()});
 });
 const go=u=>u.file?test(u):new Promise(r=>{
   const base=path.join(out,u.T.name+'.'+u.id),af=path.join(os.tmpdir(),'arg'+u.id+'.json');fs.writeFileSync(af,typeof u.arg==='string'?u.arg:JSON.stringify(u.arg??{}));
   const s=Date.now(),f=fs.openSync(base+'.txt','w');
-  const p=spawn('node',[path.join(root,'run.cjs'),...u.T.js.map(j=>path.join(root,'js',j)),'--html='+V[u.T.ver],...(u.arg===undefined?[]:['--arg=@'+af])],{stdio:['ignore',f,f],timeout:1200000});
+  const p=spawn('node',[path.join(root,'run.cjs'),...u.T.js.map(j=>path.join(root,'js',j)),'--html='+V[u.T.ver],...(u.arg===undefined?[]:['--arg=@'+af])],{stdio:['ignore',f,f],timeout:2280000});
   p.on('close',c=>{fs.closeSync(f);busy+=Date.now()-s;if(c){bad++;fs.appendFileSync(base+'.txt','\n!! 退出码 '+c+'\n')}r()});
 });
 (async()=>{const q=mine.slice();await Promise.all(Array.from({length:cpu},async()=>{for(let u;u=q.shift();)await go(u)}));

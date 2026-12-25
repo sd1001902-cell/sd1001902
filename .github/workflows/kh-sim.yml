@@ -2,28 +2,42 @@ name: 开荒 · 平衡模拟
 # 只在 kh-sim 分支上跑，读指定版本的游戏网页做模拟，不改游戏，不碰主分支和线上。
 on:
   push:
-    branches: [kh-sim]
+    branches: [kh-sim, kh-sim-b]
     paths: ['sim/plan.json']
 permissions:
   contents: read
 concurrency:
-  group: kh-sim
+  group: ${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      n: ${{ steps.p.outputs.n }}
+      list: ${{ steps.p.outputs.list }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+          sparse-checkout: sim
+      - id: p
+        run: node -e "const n=Math.min(20,require('./sim/plan.json').shards||20);console.log('n='+n+'\nlist='+JSON.stringify([...Array(n).keys()]))" >> "$GITHUB_OUTPUT"
   run:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        shard: ${{ fromJSON(needs.plan.outputs.list) }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: sim
-      - run: node sim/shard.cjs ${{ matrix.shard }} 20
+      - run: node sim/shard.cjs ${{ matrix.shard }} ${{ needs.plan.outputs.n }}
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
@@ -45,14 +59,14 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           path: parts
-      - name: 结果写到 kh-sim-out 分支
+      - name: 结果写到同名 -out 分支
         shell: bash
         run: |
           set -euo pipefail
           node sim/collect.cjs parts result
           cp sim/plan.json result/plan.json
           cd result
-          git init -q -b kh-sim-out
+          git init -q -b out
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "开荒模拟结果 · ${GITHUB_SHA::7}"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" kh-sim-out
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:refs/heads/${GITHUB_REF_NAME}-out"

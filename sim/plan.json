@@ -1,3030 +1,1299 @@
 {
-"title": "一键补齐两种改法试算",
+"title": "从刚满级逐周打",
+"shards": 14,
 "versions": {
-"v1": {
-"ref": "3841b84f57ab03bb0761d8cf07fd62a7c0fa4b02",
-"sub": [
-[
-"if(B.some(m=>same(m,p))||!jobs[r].includes(p.c))continue;",
-"if(B.some(m=>same(m,p))||!jobs[r].includes(p.c)||q.D.raid&&!q.capOff&&p.il>(q.meIl??=charStats(CH).il)+3)continue;"
-],
-[
-"if(best)B[i]=best;",
-"if(best)B[i]=best;else if(q.D.raid&&!q.capOff){q.capOff=1;i--}"
-]
-]
-},
-"v2": {
-"ref": "3841b84f57ab03bb0761d8cf07fd62a7c0fa4b02",
-"sub": [
-[
-"if(B.some(m=>same(m,p))||!jobs[r].includes(p.c))continue;",
-"if(B.some(m=>same(m,p))||!jobs[r].includes(p.c)||q.D.raid&&!q.capOff&&p.il>(q.meIl??=charStats(CH).il)+3)continue;"
-],
-[
-"if(best)B[i]=best;",
-"if(best)B[i]=best;else if(q.D.raid&&!q.capOff){q.capOff=1;i--}"
-],
-[
-"ring2:'q8_ring',trinket2:'q8_trk'}];",
-"ring2:'q8_ring',trinket2:'q8_trk'},{wrist:'nt_dragon_wrist'+CLS[m.c].at,neck:'nt_dragon_neck',back:'nt_dragon_back',ring2:'rare6_nt_king',trinket2:'nt_rider_trinket'}],KST=(a=>a>=51?1:a<45?-1:0)(khGuildIl(CH.eq));"
-],
-[
-"const tier=i<t2?2:1;",
-"const tier=(i<t2?2:1)+KST;if(!tier)continue;"
-]
-]
-},
-"v3": {
-"ref": "3841b84f57ab03bb0761d8cf07fd62a7c0fa4b02",
-"sub": [
-[
-"if(B.some(m=>same(m,p))||!jobs[r].includes(p.c))continue;",
-"if(B.some(m=>same(m,p))||!jobs[r].includes(p.c)||q.D.raid&&!q.capOff&&p.il>(q.meIl??=charStats(CH).il)+3)continue;"
-],
-[
-"if(best)B[i]=best;",
-"if(best)B[i]=best;else if(q.D.raid&&!q.capOff){q.capOff=1;i--}"
-],
-[
-"ring2:'q8_ring',trinket2:'q8_trk'}];",
-"ring2:'q8_ring',trinket2:'q8_trk'},{wrist:'nt_dragon_wrist'+CLS[m.c].at,neck:'nt_dragon_neck',back:'nt_dragon_back',ring2:'rare6_nt_king',trinket2:'nt_rider_trinket'}],KST=(a=>a>=51?1:a<45?-1:0)(khGuildIl(CH.eq));"
-],
-[
-"const tier=i<t2?2:1;",
-"const tier=(i<t2?2:1)+KST;if(!tier)continue;"
-],
-[
-"tianqing:[[1.05,1.05,1.08],",
-"tianqing:[[1.28,1.28,1.40],"
-]
-]
+"r": {
+"ref": "3841b84f57ab03bb0761d8cf07fd62a7c0fa4b02"
 }
 },
 "tasks": [
 {
-"name": "v1_first_yd",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 0,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "youdu",
-"boss": "t_fei",
+"w": 1,
 "cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
+"ti": 1
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v1"
+"sec": 700
 },
 {
-"name": "v1_first_tq",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 0,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"w": 2,
 "cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
+"ti": 1
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v1"
+"sec": 700
 },
 {
-"name": "v1_first_n",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 1,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "night",
-"boss": "nt_gargoyle",
+"w": 3,
 "cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
+"ti": 1
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v1"
+"sec": 700
 },
 {
-"name": "v1_first_hy",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 0,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "youdu",
-"boss": "t_fei",
+"w": 4,
 "cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
+"ti": 1
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v1"
+"sec": 700
 },
 {
-"name": "v1_first_hq",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 1,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"w": 5,
 "cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
+"ti": 1
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v1"
+"sec": 700
 },
 {
-"name": "v1_first_hn",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 1,
-"comt": 1
-},
-"cells": [
+"worlds": [
 {
-"dg": "night",
-"boss": "nt_gargoyle",
+"w": 6,
 "cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
+"ti": 0
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v1"
+"sec": 700
 },
 {
-"name": "v2_first_yd",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 0,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "youdu",
-"boss": "t_fei",
+"w": 7,
 "cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T0",
-"crew": "",
-"heroic": false
+"ti": 0
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v2"
+"sec": 700
 },
 {
-"name": "v2_first_tq",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 0,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"w": 8,
 "cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
+"ti": 0
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v2"
+"sec": 700
 },
 {
-"name": "v2_first_n",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 1,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
+"w": 9,
 "cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": false
+"ti": 2
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v2"
+"sec": 700
 },
 {
-"name": "v2_first_hy",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 0,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
+"w": 10,
 "cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": true
+"ti": 2
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v2"
+"sec": 700
 },
 {
-"name": "v2_first_hq",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 1,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"w": 11,
 "cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"crew": "",
-"heroic": true
+"ti": 2
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v2"
+"sec": 700
 },
 {
-"name": "v2_first_hn",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 1,
-"comt": 1
-},
-"cells": [
+"worlds": [
 {
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
+"w": 12,
 "cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"crew": "",
-"heroic": true
+"ti": 2
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v2"
+"sec": 700
 },
 {
-"name": "v3_first_tq",
-"kind": "rv",
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
 "js": [
 "raid.js",
-"rv.js"
+"camp.js"
 ],
 "arg": {
-"com": {
-"master": 0,
-"core": 0,
-"comt": 0
-},
-"cells": [
+"worlds": [
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"w": 13,
 "cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"crew": "",
-"heroic": false
+"ti": 1
 }
-]
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
 },
-"sec": 2.2,
-"chunk": 10,
-"ver": "v3"
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 14,
+"cls": "warrior",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 15,
+"cls": "warrior",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 16,
+"cls": "hunter",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 17,
+"cls": "hunter",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 18,
+"cls": "hunter",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 19,
+"cls": "hunter",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 20,
+"cls": "rogue",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 21,
+"cls": "rogue",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 22,
+"cls": "rogue",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 23,
+"cls": "paladin",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 24,
+"cls": "paladin",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 25,
+"cls": "warrior",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 26,
+"cls": "warrior",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 27,
+"cls": "priest",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_near",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 28,
+"cls": "priest",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "near"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 1,
+"cls": "mage",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 2,
+"cls": "mage",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 3,
+"cls": "mage",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 4,
+"cls": "mage",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 5,
+"cls": "mage",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 6,
+"cls": "mage",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 7,
+"cls": "mage",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 8,
+"cls": "mage",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 9,
+"cls": "warrior",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 10,
+"cls": "warrior",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 11,
+"cls": "warrior",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 12,
+"cls": "warrior",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 13,
+"cls": "warrior",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 14,
+"cls": "warrior",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 15,
+"cls": "warrior",
+"ti": 1
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 16,
+"cls": "hunter",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 17,
+"cls": "hunter",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 18,
+"cls": "hunter",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 19,
+"cls": "hunter",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 20,
+"cls": "rogue",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 21,
+"cls": "rogue",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 22,
+"cls": "rogue",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 23,
+"cls": "paladin",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 24,
+"cls": "paladin",
+"ti": 2
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 25,
+"cls": "warrior",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 26,
+"cls": "warrior",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 27,
+"cls": "priest",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
+},
+{
+"name": "camp_best",
+"ver": "r",
+"kind": "raw",
+"js": [
+"raid.js",
+"camp.js"
+],
+"arg": {
+"worlds": [
+{
+"w": 28,
+"cls": "priest",
+"ti": 0
+}
+],
+"weeks": 5,
+"keys": 7,
+"tries": 4,
+"style": "best"
+},
+"sec": 700
 }
 ]
 }
