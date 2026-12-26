@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`9d706808`](https://github.com/sd1001902-cell/sd1001902/commit/9d706808ddd44101da7412925e86cdda88133828)。05 入口最近改动 [`9d706808`](https://github.com/sd1001902-cell/sd1001902/commit/9d706808ddd44101da7412925e86cdda88133828)，文件哈希 `87e65518019fc98a8c3524d534c6baadf4249e4d`。
+最近游戏提交 2026-12-27 · [`e14777c3`](https://github.com/sd1001902-cell/sd1001902/commit/e14777c3e21bc1bdaf46cf0841f8e9666cb63063)。05 入口最近改动 [`e14777c3`](https://github.com/sd1001902-cell/sd1001902/commit/e14777c3e21bc1bdaf46cf0841f8e9666cb63063)，文件哈希 `8f1df521858239891d87a5c016e712c8051e95c7`。
 
 05 源码共 490 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 23](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 五人秘境分层、简化词缀和高层机制，激进坦克按队况连拉，秘境雷法按实装独立过载，刺客显示连击点与毒伤，副本保留 60 场战报。
+本次设计记录 · 五人本与秘境按各自实穿装备计算，同条件同主修循环，熟练度影响操作。按五图实测调生命曲线。保留团本玩法与专用文件。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 五人本自动战斗统一与秘境难度复测
