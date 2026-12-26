@@ -14,4 +14,16 @@ module.exports=function(g,b,s,assert){
   assert(!s.wave);b.hp=b.hpMax*.48;s.plan.tick(g,b,s,TICK);
   assert.equal(s.wave.items.length,6);assert.equal(s.plan.damage(g,b,s,p,b,100),0);
   g.t=s.wave.share;s.plan.tick(g,b,s,TICK);assert(s.wave.parties.length)
+
+  if(g.heroic){
+    // 漏一次只影响分摊。连续漏掉才会反噬本人，回到圈内立即清零。
+    const others=g.party.filter(u=>u!==p&&u.alive),mark=others[0];
+    s.fed={};s.miss={};
+    for(const u of others){u.x=mark.x;u.y=mark.y;u.hp=u.hpMax}
+    p.hp=p.hpMax;p.x=mark.x+180;p.y=mark.y;
+    const share=()=>ydMeatEnd(g,b,s,{parties:[{mark,group:[...others,p],need:others.length+1}]});
+    share();assert.equal(s.miss[p.id],1);assert.equal(p.hp,p.hpMax);
+    share();assert.equal(s.miss[p.id],2);assert(p.hp<p.hpMax);
+    p.x=mark.x;p.hp=p.hpMax;share();assert.equal(s.miss[p.id],0)
+  }
 }

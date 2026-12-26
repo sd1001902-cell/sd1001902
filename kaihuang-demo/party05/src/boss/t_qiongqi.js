@@ -49,7 +49,11 @@ function ydMeatEnd(g,b,s,w){
     for(const u of q.group){
       if(actual.length>=q.need||w.parties.some(t=>dist(u,t.mark)<=95)){s.miss[u.id]=0;continue}
       const n=s.miss[u.id]=(s.miss[u.id]||0)+1;
-      if(n>=2)q.debt=Math.max(q.debt||0,Math.min(2.4,.65*(n-1)))
+      if(n>=2){
+        q.debt=Math.max(q.debt||0,Math.min(2.4,1.14*(n-1)));
+        // 连续漏掉两次才反噬缺席者，正确分摊或按计划吃肉均可清零。
+        if(u.alive)raidHit(g,b,u,n===2?.68:1.05,'噬义反噬')
+      }
     }
     if(q.debt)khCall(g,'shortage','噬义 · 连续缺员，分摊加重')
   }

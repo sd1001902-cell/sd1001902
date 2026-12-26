@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="75cd26892a61">
+<meta name="kh-ver" content="9690beef7474">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -75537,7 +75537,10 @@ const actual=liveP(g).filter(u=>dist(u,q.mark)<=95&&!(s.fed[u.id]>g.t));
 for(const u of q.group){
 if(actual.length>=q.need||w.parties.some(t=>dist(u,t.mark)<=95)){s.miss[u.id]=0;continue}
 const n=s.miss[u.id]=(s.miss[u.id]||0)+1;
-if(n>=2)q.debt=Math.max(q.debt||0,Math.min(2.4,.65*(n-1)))
+if(n>=2){
+q.debt=Math.max(q.debt||0,Math.min(2.4,1.14*(n-1)));
+if(u.alive)raidHit(g,b,u,n===2?.68:1.05,'噬义反噬')
+}
 }
 if(q.debt)khCall(g,'shortage','噬义 · 连续缺员，分摊加重')
 }
