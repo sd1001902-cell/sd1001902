@@ -70,12 +70,15 @@ function bridgeTest(){
       }
     }
   }
-  // 十八个主修各开一次：引撞、带狼只点远程输出的玩家。近战输出、坦克、治疗都由队友去引。
+  // 十八个主修各开一次：石翼首轮点玩家，下轮换队友。猎索仍优先远程输出。
   for(const mob of ['nt_gargoyle','nt_wolf'])for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
     const {g,p,j}=scene(mob,cls,true,false,0,false,45119,ti),lead=g.byId[j.marks[0].by];
     const far=roleOf(p)==='dps'&&['hunter','mage','priest'].includes(cls);
-    assert.equal(lead===p,far,mob+' '+cls+ti);
-    if(!far)assert(roleOf(lead)==='dps'&&!CLS[lead.cls].auto?.melee,'优先换远程输出');
+    assert.equal(lead===p,mob==='nt_gargoyle'||far,mob+' '+cls+ti);
+    if(mob==='nt_gargoyle'){
+      ntDrop(g);ntBridgeBegin(g,g.boss,g.night);
+      assert.notEqual(g.night.cast.marks[0].by,p.id)
+    }else if(!far)assert(roleOf(lead)==='dps'&&!CLS[lead.cls].auto?.melee,'优先换远程输出');
     checks++;
   }
   const wrong=follow(scene('nt_gargoyle','mage',true,false),'idle');
@@ -97,7 +100,7 @@ function bridgeTest(){
   assert(!wrong.g.zones.some(z=>z.n==='碎岩余震'));
   const normal=scene('nt_gargoyle','mage',false,false);
   bridgeFinish(normal.g,normal.b,normal.n,normal.j,false,'撞空');
-  assert.equal(normal.n.shell.hp,Math.round(normal.b.hpMax*.013));
+  assert.equal(normal.n.shell.hp,Math.round(normal.b.hpMax*.021));
   assert.equal(normal.n.shell.until,normal.g.t+11);
   assert.equal(NT_BRIDGE.status(normal.g,normal.b,normal.n),'转火石甲 · '+normal.n.shell.hp);
   const idle=follow(scene('nt_wolf','mage',false,false),'idle');
@@ -152,7 +155,7 @@ function bridgeTest(){
     assert(g.zones.some(z=>z.n==='逆翼斩'&&z.s===q.id));
     g.zones.length=0;
     ntBridgeBegin(g,b,n);
-    assert.equal(n.cast.stone,q.id);
+    assert.equal(n.cast.stone,b.id);assert.equal(n.cast.from.x,q.x);
     follow({...r,j:n.cast});assert.equal(n.won,1);
     assert.equal(n.shell,null);
     assert(n.rise>g.t);
