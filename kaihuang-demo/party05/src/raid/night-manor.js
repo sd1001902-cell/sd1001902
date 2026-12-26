@@ -129,9 +129,9 @@ const NT_MANOR=(()=>{
   }
   function blood(g,b,n,m,dt){
     const t=g.t;
-    if(n.stage===1&&b.hp<=b.hpMax*.7){n.stage=2;n.title='血蝠夜袭';m.spawn=t+1}
+    if(n.stage===1&&b.hp<=b.hpMax*.7){n.stage=2;n.title=NT_PLANS.nt_count?'血怒':'血蝠夜袭';m.spawn=t+1}
     if(n.stage===2&&b.hp<=b.hpMax*.35){n.stage=3;n.title='猩红满月';m.spawn=Math.min(m.spawn,t+5)}
-    tear(g,b,n,m);spill(g,b,n,m);bats(g,b,n,m,dt);
+    tear(g,b,n,m);spill(g,b,n,m);if(!NT_PLANS.nt_count)bats(g,b,n,m,dt);
     if(!b.alive||g.state!=='play')return;
     if(m.moon){
       if(t>=m.moon){
@@ -308,8 +308,8 @@ const NT_MANOR=(()=>{
     c.lineWidth=1.6;
     if(g.heroic&&m.burn.length)disc(b.arena,m.inner,'#b305180f','#ffd975');
     for(const p of m.pools){
-      disc(p,p.r,'#770c2dc9','#ff5c7b');
-      disc(p,p.r*(1-(t%1)*.87),'#af062c79','#de7a898a');
+      disc(p,p.r,NT_PLANS.nt_count?'#410e23ce':'#770c2dc9','#ff5c7b');
+      disc(p,p.r*(1-(t%1)*.87),NT_PLANS.nt_count?'#6615307d':'#af062c79','#de7a898a');
     }
     c.setLineDash([6,4]);
     for(const a of m.burn){
@@ -354,5 +354,5 @@ const NT_MANOR=(()=>{
     if(m.beam&&!m.beam.fixed)label(m.beam.u,'引光','#ffed91');
     c.restore();
   }
-  return {start,tick,damage,target,duty,rest,status,ground,top};
+  return {start,tick,damage,target,duty,rest,status,ground,top,blood,cast,feed};
 })();

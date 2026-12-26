@@ -194,6 +194,8 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include youdu/landscape.js */
 /* @include youdu/atlas.js */
 /* @include youdu/hints.js */
+/* @include boss/common.js */
+/* @include boss/honors.js */
 /* @include core/main.js */
 /* @include render/marsh.js */
 /* @include render/youdu.js */

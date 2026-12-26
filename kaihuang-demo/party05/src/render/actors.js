@@ -100,8 +100,10 @@ function drawHuman(c, x, y, L, o) {
     else act = { k: 'slash', p: .18 + at / .45 * .82 };
   }
   const pose = { riding:o.riding, passive:o.passive, t: o.t || 0, s: (o.s || 1) * FIG_K, dir: o.dir || (Math.cos(o.a === undefined ? 0 : o.a) >= 0 ? 1 : -1), mv: o.mv || 0, ph: o.walk || 0, act, hit, noShadow:o.noShadow, battle:true, effects:FX.impact!==false };
+  if(o.bpWear)bpRegalia(c,x,y,L,pose,o.bpWear,false);
   if(o.raidPose&&khRaidBrush(c,x,y,L,pose,o.raidPose,o.raidId))return;
   if(!khBrush4(c,x,y,L,pose)) FIG.draw(c,x,y,L,pose);
+  if(o.bpWear)bpRegalia(c,x,y,L,pose,o.bpWear,true);
 }
 /* —— 首领：碎星巨像（重画：跟人物一个画法——墨线勾边、平涂、两三层明暗）——
    一尊封印用的石像：碎岩垒成的身子，胸口嵌着一块发光的星骸，裂缝里透着光；肩背上长出晶簇；腕上箍着金环，腰间挂着朱红的封条。

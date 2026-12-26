@@ -264,6 +264,7 @@ function khDutyEvent(G, o) {
 /* 部分首领招式有后续团伤。只依据真实的命中/场地状态，不读取玩家评分。
    每个首领同一轮只结算一次，队伍能用群疗和减伤缓冲；首领倒下或重开即清空。 */
 function khAftershock(g, boss, reason, pct, beats=3, chain=null) {
+  if(g.bp&&g.dgId==='youdu')return;
   const d=g.khDuty;
   if(!g.raid||!d||boss?.id!==d.id||!boss.alive||!boss.combat||boss.reset||g.state!=='play'||d.wave||d.waveCd>g.t)return;
   // 同一种机制短期反复失败，后续余震加剧。按实际成波记录，重叠圈和冷却内不叠。

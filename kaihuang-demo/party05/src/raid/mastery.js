@@ -41,6 +41,7 @@ function khCrewZoneKey(g,z) {
 }
 // 用对象身份区分每一轮任务。只有真正分给这个人的任务能用到纠错，近线与远线分开。
 function khCrewTaskKey(g,task) {
+  if(g.bp?.jobs?.has(task))return g.bp.id;
   if (!task) return '';
   if(g.night){
     if(task===g.night.cast)return task.kind;

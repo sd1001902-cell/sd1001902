@@ -172,16 +172,18 @@ const ntInk = (()=>{
       gem(41,-53,4,type<=1?mint:amber)
     })
   }
-  function gargoyle(t,m,bite,pose,twin){
+  function gargoyle(t,m,bite,pose,twin,broken){
     const stone=pose==='stone',fly=pose==='dive',bob=stone?0:sin(t*2.7)*2,tilt=fly?.14:0;
     const dark=stone?'#464553':twin?'#493c5e':'#28484b',mid=stone?'#7d7c85':twin?'#796392':'#4c7572',hi=stone?'#bbb3ad':twin?'#b09abc':'#86b5a2',clr=stone?yellow:twin?'#e4abff':mint;
     at(0,bob-5*tilt,tilt);
     for(const j of pairs){
+      if(broken?.wing&&j===1)continue;
       at(j*15,-62,j*(stone?.46:.16+.07*sin(3*t)-tilt),j*(stone?.54:.77),.82);
       wing(twin?1:0);end()
     }
-    tile('perch'+mid,-56,-81,113,85,()=>{
+    tile('perch'+mid+(broken?.leg?'broken':''),-56,-81,113,85,()=>{
       for(const j of pairs){
+        if(broken?.leg&&j===1)continue;
         at(0,0,0,j,1);
         p('M1 -12L16 -29L15 -40L33 -48L44 -40L44 -30L31 -17L45 -18L52 -7L44 -1L22 -4L6 -2Z',mid,2.8);
         p('M18 -36L30 -43L40 -38L31 -31L23 -19Z M29 -11L40 -16L47 -9L35 -9Z',hi);
@@ -207,8 +209,8 @@ const ntInk = (()=>{
       });end()
     }
     at(4+bite*6,-79+bob+bite*7,stone?.18:0);
-    tile('ghead'+mid,-48,-45,98,82,()=>{
-      for(const j of pairs){at(0,0,0,j,1);
+    tile('ghead'+mid+(broken?.horn?'broken':''),-48,-45,98,82,()=>{
+      for(const j of pairs){if(broken?.horn&&j===1)continue;at(0,0,0,j,1);
         p('M10 -11L19 -28L36 -40L31 -23L26 -9L44 -17L39 -2L30 5L34 11L18 21L0 24V-14Z',mid,2.5);
         p('M13 -12L21 -24L32 -34L26 -20L20 -12Z M25 -2L40 -13L33 -1L20 6Z',hi);
         p('M10 -21L14 -14L5 -9L7 8L19 15L3 22L0 0Z',dark);end()}
@@ -692,7 +694,7 @@ const ntInk = (()=>{
     if(pose==='down'){c.scale(1,.72);c.rotate(.11)}
     if(dead)c.globalAlpha*=1-dead*.54;
     switch(id){
-      case 'nt_twin':case 'nt_gargoyle':gargoyle(t,mv,bite,pose,id==='nt_twin');break;
+      case 'nt_twin':case 'nt_gargoyle':gargoyle(t,mv,bite,pose,id==='nt_twin',u?.ntBroken);break;
       case 'nt_whelp':case 'nt_wolf':{
         const pup=id==='nt_whelp';if(pup)c.scale(.425,.425);
         wolf(t,mv,bite,pose==='dive'?1:0,pup);break

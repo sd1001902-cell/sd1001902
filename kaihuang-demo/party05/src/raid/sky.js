@@ -481,3 +481,46 @@ if (typeof anSet === 'function') {
   anSet('tq_bingfeng', { atk: '顶角' }); anSet('tq_jufu', { atk: '抡臂', 掷木: '投掷' }); anSet('tq_min', { atk: '啄' }); anSet('tq_manman', { atk: '啄' }); anSet('tq_hui', { atk: '扑咬' }); anSet('tq_xixi', { atk: '扑咬' });
 }
 
+
+// 天倾墟复用的几何、移动与画法。只由具体首领的方案调用。
+const tqPlanKit=(()=>{
+  const alive=u=>u&&u.alive&&!u.reset&&!u.m7down&&!(u.swal>0);
+  const angle=(a,b)=>datan2(b.y-a.y,b.x-a.x);
+  const pt=(a,t,r)=>({x:a.x+dcos(t)*r,y:a.y+dsin(t)*r});
+  const near=(u,list)=>list.reduce((best,q)=>!best||dist(q,u)<dist(best,u)?q:best,null);
+  const walk=(g,u,p,r=10)=>{
+    const goal={x:p.x,y:p.y,r:u.r};clampB(g,goal);dutyHold(u);
+    if(!moveTo(u,goal.x,goal.y,r))return 1;
+    u.mx=u.my=0;return dutyStand(g,u)
+  };
+  const hit=(g,b,p,k,n,stun=0)=>{
+    if(!alive(p)||g.state!=='play')return;
+    if(stun)p.stun=Math.max(p.stun||0,stun);
+    return raidHit(g,b,p,k*m7K(b),n)
+  };
+  const stun=(e,d,k=1,t=d)=>{
+    e.stun=Math.max(e.stun||0,d);e.bc=e.swing=null;e.act='stag';e.actT=0;
+    if(k>1){e.vulnT=t;e.vulnK=k}
+  };
+  const circle=(c,p,r,line,fill,width=2)=>{
+    const [x,y]=W2S(p.x,p.y);r*=VIEW.z;
+    c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);
+    if(fill){c.fillStyle=fill;c.fill()}
+    if(line){c.strokeStyle=line;c.lineWidth=width;c.stroke()}
+  };
+  const line=(c,a,b,color,width=2)=>{
+    c.beginPath();c.moveTo(...W2S(a.x,a.y));c.lineTo(...W2S(b.x,b.y));c.strokeStyle=color;c.lineWidth=width;c.stroke()
+  };
+  const label=(c,p,t,col='#fff3cd',dy=-16)=>{
+    const [x,y]=W2S(p.x,p.y);
+    txt(c,t,x,y+dy,'700 12px '+FONT,col,'center',3);
+  };
+  const sector=(c,p,a,h,r,fill,col,inner=0)=>{
+    const [x,y]=W2S(p.x,p.y);c.save();c.translate(x,y);c.scale(VIEW.z,VIEW.z*KY);
+    c.beginPath();if(!inner)c.moveTo(0,0);c.arc(0,0,r,a-h,a+h);
+    if(inner)c.arc(0,0,inner,a+h,a-h,true);c.closePath();
+    if(fill){c.fillStyle=fill;c.fill()}if(col){c.lineWidth=2/VIEW.z;c.strokeStyle=col;c.stroke()}c.restore()
+  };
+  const sound=(g,key)=>{if(typeof G!=='undefined'&&G===g&&typeof sfx==='function'&&typeof window!=='undefined')sfx(key,.72)};
+  return {alive,angle,pt,near,walk,hit,stun,circle,line,label,sector,sound};
+})();

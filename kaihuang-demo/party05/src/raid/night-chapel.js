@@ -285,6 +285,8 @@ const NT_CHAPEL=(()=>{
     const win=!j.singers&&((!g.heroic&&!g.player.alive)||j.cover>=(j.duet?3:2));
     if(win&&!j.verses){n.weak=g.t+5;n.weakK=1.2}
     for(const q of n.sisters)ntDismiss(g,q.id);
+    // 修女消失后，余下的静音区由下一轮安魂接续使用。
+    if(NT_PLANS[n.type]?.afterChoir)NT_PLANS[n.type].afterChoir(g,n);
     n.hush=[];n.sisters=[];ntDrop(g);
     ntResult(g,win,win?'合唱平息':j.singers?'修女仍在合唱':'合唱时进入青圈','note');
     if(win&&g.heroic)ntBacklash(g,b,(j.duet?.0425:.0525)-.005*j.verses);
@@ -362,5 +364,5 @@ const NT_CHAPEL=(()=>{
     if(b.bc?.id==='ntRide')b.bc=null;
     if(n.head)b.stun=0;
   }
-  return {start,tick,duty,target,damage,ground,status,reset,rest:(g,b,n,e)=>e.id===n.head};
+  return {start,tick,duty,target,damage,ground,status,reset,cavalry,rest:(g,b,n,e)=>e.id===n.head};
 })();

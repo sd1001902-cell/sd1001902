@@ -201,6 +201,8 @@ const khPlaza = (() => {
     const gleam=me&&!kun&&!walk&&!FX.low&&KH_FUSION.progress(look).rank===6;
     const step=kun?Math.floor((t*2.55%TAU)*phases/TAU):walk?1+Math.floor((a.step%TAU)*12/TAU):gleam?13+Math.floor((t%TAU)*16/TAU):0;
     const zoom=FX.low?1.25:clamp(PXS*CITY_L.z*(me?1.28:1.07),1.48,2.55);
+    const bpWear=me?bpTrim(CH):'';
+    if(me&&a.bpWear!==bpWear){a.bpWear=bpWear;a.stamps=null}
     if(me && a.outfit!==look){a.outfit=look;a.stamps=null}
     if(!a.stamps || a.mounted!==ride || a.zoom!==zoom || a.sign!==a.dir){
       a.stamps=[];a.mounted=ride;a.zoom=zoom;a.sign=a.dir
@@ -210,8 +212,8 @@ const khPlaza = (() => {
     if(!frame){
       frame=document.createElement('canvas');frame.width=Math.ceil(w*zoom);frame.height=Math.ceil(h*zoom);
       const cc=frame.getContext('2d');cc.scale(zoom,zoom);
-      if(kun)khDrawRider(cc,w/2,h-18,look,{plaza:true,dir:a.dir,t:step*TAU/phases/2.55,s:1},ride);
-      else if(me)khDrawRider(cc,w/2,h-18,look,{a:a.dir>0?.5:PI-.5,dir:a.dir,walk:walk?(step-1)*TAU/12:0,mv:walk?1:0,t:walk?step*.08:gleam?(step-13)*TAU/16:.4,s:1},ride);
+      if(kun)khDrawRider(cc,w/2,h-18,look,{bpWear,plaza:true,dir:a.dir,t:step*TAU/phases/2.55,s:1},ride);
+      else if(me)khDrawRider(cc,w/2,h-18,look,{bpWear,a:a.dir>0?.5:PI-.5,dir:a.dir,walk:walk?(step-1)*TAU/12:0,mv:walk?1:0,t:walk?step*.08:gleam?(step-13)*TAU/16:.4,s:1},ride);
       else drawHuman(cc,w/2,h-18,a.look,{t:.45+a.idx,s:1,dir:a.dir,noShadow:true,passive:true});
       a.stamps[step]=frame;
     }
@@ -372,7 +374,7 @@ const khPlaza = (() => {
         floor(c,X,Y+2,(id?58:25)*pS,(id?9:6)*pS,'#0b09186d');
         c.save();c.strokeStyle='rgba(255,219,117,'+(.79+.16*Math.sin(t*2.8))+')';c.lineWidth=1.5;c.beginPath();c.ellipse(X,Y+1,(id?49:23)*pS,(id?11:7)*pS,0,0,TAU);c.stroke();c.restore();
         portrait(c,P,X,Y,pS,id,true,t);
-        if(CH.ksDress?.title)txt(c,ksHonorTitle(CH),X,Y-(id?113:94)*pS,'600 11px '+FONT,'#ffe3a0','center',3);
+        if(CH.ksDress?.title||bpLatestTitle(CH))txt(c,CH.ksDress?.title?ksHonorTitle(CH):bpLatestTitle(CH),X,Y-(id?113:94)*pS,'600 11px '+FONT,'#ffe3a0','center',3);
         continue;
       }
       if(a.role==='folk'){

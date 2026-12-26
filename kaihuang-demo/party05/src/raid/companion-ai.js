@@ -225,6 +225,11 @@ function skillIntr(G, u, I, e, fr) {
 }
 /* 副坦侧站、三祝拉位可能持续一整场。用机制实例辨认接踵而来的新分工，跑到一半不重掷。 */
 function raidCrewTask(G, u) {
+  const s=G.bp;
+  if(s?.plan.task){
+    const task=s.plan.task(G,s.boss,s,u);
+    if(task){(s.jobs??=new Set()).add(task);return task}
+  }
   if(G.night&&!G.heroic&&u.kind==='bot')return u.ai.sk?.ntTask||G.night.cast;
   const M = G.m7;
   if (M) {
@@ -263,6 +268,7 @@ function skillDuty(G, u) {
   d.last=G.t;
   if (!d.on || (task && task !== d.task)) {
     d.on = 1; d.t0 = G.t; d.task = task;
+    if(G.bp)d.bpJob=true;
     if (G.raid) {
       raidCrewDecision(G, u, d);
     }

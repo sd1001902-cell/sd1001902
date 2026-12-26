@@ -46,6 +46,11 @@ function mechTick(G, dt) {
 }
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
 function mechDuty(G, u) {
+  const bp=G.bp;
+  if(bp?.plan.duty){
+    if(u.skill!==undefined&&!G.skD)return skillDuty(G,u);
+    const d=bp.plan.duty(G,bp.boss,bp,u);if(d)return d;
+  }
   if(G.night){
     // 压场招式自带一次反应判断。普通王庭其余分工由 skillDuty 统一处理。
     const bot=!G.heroic && u.kind==='bot' && u.skill!==undefined;

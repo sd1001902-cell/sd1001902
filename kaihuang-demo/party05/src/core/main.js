@@ -130,8 +130,11 @@ function onDown(e) {
   if (G.kind === 'dungeon' && crewTap(p)) return;      /* 子：不在打的时候点队友的格子：他的小卡、踢人、招人（67_party.js） */
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
   /* 摇杆又改回「左边按哪儿哪儿就是摇杆」。为了能点到左边的怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
+  const slope=bpAngle(G);
+  const [worldX,worldY]=slope?bpTurn(p.x-LW/2,p.y-LH/2,-slope):[0,0];
+  const touchX=slope?worldX+LW/2:p.x,touchY=slope?worldY+LH/2:p.y;
   const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
-    const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,p.x-X,p.y-Y) : Math.hypot(p.x-X,p.y-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
+    const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,touchX-X,touchY-Y) : Math.hypot(touchX-X,touchY-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
   if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
@@ -303,7 +306,7 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
   const guide=id==='night'?'night':G.big?'raid':'dg';
-  let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?(done===NT_HERO_GUIDE||(!G.heroic&&done===NT_GUIDE)):!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
+  let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?(done===NT_HERO_GUIDE||(!G.heroic&&done===NT_GUIDE)):guide==='raid'?done==='3':!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }      /* 新地图、副本能进了、满级以后干什么（75_zone2.js） */
@@ -451,7 +454,11 @@ function khFrame(now) {
     ACC += dt; let n = 0;
     while (ACC >= TICK && n++ < 6) { ACC -= TICK;      // 先扣时间：抛错以后不会原地重来
       keyInput();
+      const input=G.input, slope=bpAngle(G);
+      const mx=input.mx,my=input.my;
+      if(slope)[input.mx,input.my]=bpTurn(mx,my,-slope);
       try{tickG(G)}catch(e){khFault('tick',e)}
+      finally{if(slope){input.mx=mx;input.my=my}}
       try{metaEvents()}catch(e){khFault('meta',e)}
       try{if(G)drainEvents(G)}catch(e){khFault('fx',e)}finally{if(G)G.ev.length=0}      // 不管成不成，这一拍的事只结算一次
       if(!G||KH_FAULT.open)break;

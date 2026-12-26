@@ -389,6 +389,14 @@ const NT_TERROR=(()=>{
     }
     if(g.t<T.next)return;
     if(!ready(g,b,n))return;
+    const active=NT_PLANS[b.mob];
+    if(active){
+      const list=active.terror||[];
+      if(!list.length||active.pause?.(g,b,n))return;
+      launch(g,b,n,list[0]);
+      T.next=g.t+rule(g).gap[n.stage>=2?1:0];
+      return
+    }
     const plan=PLAN[b.mob];if(!plan)return;
     const pool=plan[n.stage>=2&&(b.mob!=='nt_count'||n.stage>=3||b.hp<=b.hpMax*.5)?1:0].filter(k=>k!==T.last);
     if(!pool.length)return;const key=pool[(g.rnd()*pool.length)|0];

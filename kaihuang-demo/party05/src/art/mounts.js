@@ -464,7 +464,7 @@ const khSteeds=(()=>{
   function body(c,m){back(c,m);saddle(c,m)}
   const bodyBox=[-69,-43,136,80], tailBox=[-85,-55,98,99], wingBox=[-98,-65,118,85], headBox=[-53,-97,116,140];
 /* @include art/jukun.js */
-  function draw(c,m,t,ph,v,run,rise,cache,tiny){
+  function draw(c,m,t,ph,v,run,rise,cache,tiny,trim){
     if(m.id==='jukun')return kunSwim(c,m,t,v,rise,cache,tiny);
     const {id,h}=m, wave=Math.sin(t*2.35),sway=Math.sin(t*2.75+ph*.5);
     c.save();c.lineCap=c.lineJoin='round';
@@ -498,8 +498,15 @@ const khSteeds=(()=>{
     const grazes=id==='horse'||(id==='deer'||id==='starstag'),snout=id==='taotie';
     const turn=((id==='deer'||id==='starstag')?.155:grazes?.082:0)+wave*.037+v*Math.sin(ph)*.078;
     at(c,grazes?42:snout?43:48,rise-h-(grazes?5:id==='kui'||id==='baize'?11:3),turn);
-    piece(c,m,'head',head,headBox,cache);c.restore();
-    if(grazes){
+    if(trim==='nt_rider'){
+      for(let i=0;i<3;i++){
+        const x=6*i-4;
+        c.beginPath();c.moveTo(x-6,3);c.quadraticCurveTo(x-10,-14,x-4,-25+5*dsin(t*4+i));c.lineTo(x+6,-2);
+        c.fillStyle=i===1?'#c9fff3':'#4bc5cd';c.fill()
+      }
+    }else piece(c,m,'head',head,headBox,cache);
+    c.restore();
+    if(grazes&&trim!=='nt_rider'){
       // 缰绳系在口衔或鹿颈佩环上，随坐骑点头，不跨过骑手的靴子。
       const co=Math.cos(turn),si=Math.sin(turn);
       const u=id==='horse'?25:5,b=id==='horse'?-27:5;
@@ -562,6 +569,7 @@ const khSteeds=(()=>{
     draw(c,m,t,ph,v,0,lift(m,t,ph,v),false,false);c.restore()
   }
   function rider(c,x,y,L,o,id){
+    if(o.bpWear==='nt_rider')id='horse';
     const m=info[id];if(!m)return drawHuman(c,x,y,L,o);
     const hero=!o.passive, base=o.s||1, dir=o.dir||(Math.cos(o.a||0)>=0?1:-1);
     const giant=L.race==='kuafu';
@@ -573,9 +581,10 @@ const khSteeds=(()=>{
     at(c,x,y,0,z*dir,z);
     oval(c,0,1,kun?104:72,10,dark);
     // 队友沿用步态图。放大时使用部件原画，避免小尺寸位图拉伸后比骑手模糊。
-    const tile=!kun&&typeof document!=='undefined'&&(hero?(o.world&&(z<=1.2||FX.low)&&closeSprite(c,m,t,ph,v,o.run)):sprite(c,m,ph,v));
+    const tile=!o.bpWear&&!kun&&typeof document!=='undefined'&&(hero?(o.world&&(z<=1.2||FX.low)&&closeSprite(c,m,t,ph,v,o.run)):sprite(c,m,ph,v));
     if(tile)rise=tile.rise;
-    else draw(c,m,t,ph,v,o.run?1:0,rise,!!o.world||kun,!hero&&kun);
+    else draw(c,m,t,ph,v,o.run?1:0,rise,!!o.world||kun,!hero&&kun,o.bpWear);
+    if(o.bpWear)bpSaddle(c,o.bpWear,m.h,rise,t);
     c.restore();
     const s=base*(giant?.773:.837)*(hero?1:.79);
     const high=(m.h+25-rise)*z, leg=FIG.mountLeg(L)*FIG_K*s;

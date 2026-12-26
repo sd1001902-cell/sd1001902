@@ -3,7 +3,7 @@ function cycleTarget(G, P) { const es = G.units.filter(e => e.team === 1 && e.al
 function usePotion(G, P) { if (!P.alive || P.pot <= 0 || P.potCd > 0 || P.hp >= P.hpMax) return false; P.pot--; P.potCd = 45; healU(G, P, P, P.hpMax * .35, 1); ev(G, { k: 'pot', u: P.id }); return true }
 function inputPick(G, P, I, auto) {
   if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) { P.target = t.id; if (auto) P.pick = t.id } I.target = 0 }
-  if (I.cycle) { cycleTarget(G, P); if (auto) P.pick = P.target; I.cycle = 0 }
+  if (I.cycle) { cycleTarget(G, P); if(G.bp)bpSelect(G,G.byId[P.target]); if (auto) P.pick = P.target; I.cycle = 0 }
   if (I.ftarget >= 0) { P.ftarget = P.ftarget === I.ftarget ? 0 : I.ftarget; I.ftarget = -1 }
   if (I.pot) { I.pot = 0; usePotion(G, P) }
 }
@@ -75,6 +75,7 @@ function unitUpdate(G, u, dt) {
       const gap=dist(u,G.player);
       if(gap>545)sp*=1+Math.min(.45,(gap-545)/345);
     }
+    if(G.bp?.plan.speed)sp*=G.bp.plan.speed(G,G.bp.boss,G.bp,u)??1;
     if (hasBuff(u, 'slow')) sp *= .6;
     { const s2 = sp * (u.team === 0 && G.pb.h_horn > 0 ? 1.08 : 1); u.x += u.mx * s2 * dt; u.y += u.my * s2 * dt } u.moving = 1; u.walk += sp * len2(u.mx, u.my) * dt * .11;
     if (u.team === 0 || !u.combat) u.face = datan2(u.my, u.mx);
@@ -120,6 +121,7 @@ function unitUpdate(G, u, dt) {
   if (u.cls === 'warrior' && u.res >= WAR_OVF.at && u.lv >= WAR_OVF.lv && roleOf(u) === 'dps' && tg.alive) warOverflow(G, u, tg);      /* 怒溢：输出战士怒气快满时，这一下普攻多耗怒、多砍一截（21_tal2.js） */
 }
 function tickG(G) {
+  if(G.bp&&G.state!=='play')bpEnd(G,false);
   if (G.raid) { G.auto = false; G.manual = true; G.player.chase = null }
   if(G.state!=='play'&&(G.khProc||G.khPathState))khResetPaths(G);
   if (G.kind === 'arena') return arenaTick(G);                      // 竞技场：自己的一拍（22_arena.js）
@@ -132,6 +134,7 @@ function tickG(G) {
     khHeroRageTick(G);
     if (G.state!=='play') return;
   }
+  if(G.bp)bpTick(G,dt);
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
   khOrTick(G);      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
@@ -320,7 +323,7 @@ function setupStage(G, index, travel) {
   mech6Stage(G);      /* 第五个小副本 */
   if (!travel) ev(G, { k: 'stage', i: G.stageI });
 }
-function retryStage(G) { if(G.tw)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
+function retryStage(G) { if(G.bp)bpEnd(G,false); if(G.tw)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
 function dungeonTick(G, dt) {
   if(G.tw)return twTick(G,dt);
   if (G.big) return raidMapTick(G, dt);      /* 团本大地图 */

@@ -596,6 +596,7 @@ function drawUnit(c, G, u, al, t, dt) {
   const L = heroLook(u), o = { cue:khSkillPose(G,u,r,al), passive:u!==G.player && u.alive,s: Z, a: r.a, dir: r.dir, cp: u.cast ? u.cast.t / u.cast.dur : 0, walk: u.walk, mv: r.mv, t, act: u.act, at, hit: hit ? u.hitT / .2 * .6 : 0 };
   if (!u.alive) { c.save(); c.translate(X, Y); c.rotate(r.dead * PI / 2 * (u.id % 2 ? 1 : -1)); c.globalAlpha = 1 - r.dead * .3; o.act = ''; o.mv = 0; drawHuman(c, 0, -2 * r.dead, L, o); c.restore(); c.globalAlpha = 1; return }
   if (hasBuff(u, 'evade')||khOrGhost(G,u)) c.globalAlpha = .55;      /* 闪避、牧师的灵体（render/orange-guard.js）：人变淡 */
+  if(u===G.player&&CH?.khBossWear)o.bpWear=bpTrim(CH);
   const ride=khRider(G,u);
   if(ride){
     o.world=true;o.run=khRideSpeed(G,u)>1;o.anchor=r;
@@ -669,7 +670,11 @@ function render(G, al) {
   const kf = 1 - Math.exp(-dt * 5); CAM.x += (fx - CAM.x) * kf; CAM.y += (fy - CAM.y) * kf;
   khCamera(dt);
   c.setTransform(PXS, 0, 0, PXS, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#060607'; c.fillRect(0, 0, LW, LH);
-  drawGround(c, hw, hh);
+  const slope=bpAngle(G);
+  if(slope){
+    c.save();c.translate(LW/2,LH/2);c.rotate(slope);c.translate(-LW/2,-LH/2);
+    drawGround(c,hw+hh*Math.abs(dsin(slope)),hh+hw*Math.abs(dsin(slope)));
+  }else drawGround(c, hw, hh);
   const vis = (x, y, m) => { const dx = (x - CAM.x) * Z, dy = (y - CAM.y) * Z * KY; return dx > -LW / 2 - m && dx < LW / 2 + m && dy > -LH / 2 - m * .5 && dy < LH / 2 + m * 1.6 };
   for (let i = FX.decals.length - 1; i >= 0; i--) { const d = FX.decals[i]; d.t += dt; if (d.t >= d.life) { FX.decals.splice(i, 1); continue } const [X, Y] = W2S(d.x, d.y); c.fillStyle = 'rgba(0,0,0,' + .42 * (1 - d.t / d.life) + ')'; c.beginPath(); c.ellipse(X, Y, d.r * Z, d.r * Z * KY, 0, 0, TAU); c.fill() }
   // 己方铺在地上的：圣骑士的灼地、猎人的箭雨和冰夹
@@ -889,6 +894,10 @@ function render(G, al) {
   }
   c.globalAlpha = 1;
   if (G.kind === 'dungeon') drawSays(c, G, al);      /* 子：队友头顶的话（67_party.js） */
+  if(G.bp?.plan.draw){
+    c.save();G.bp.plan.draw(c,G,G.bp.boss,G.bp,t);c.restore();
+  }
+  if(slope)c.restore();
   if (VIG) c.drawImage(VIG, 0, 0, LW, LH);
   if (P.alive && P.hp < P.hpMax * .3) { const a = (.3 - P.hp / P.hpMax) / .3 * (.25 + .12 * Math.sin(t * 6)); const g = c.createRadialGradient(LW / 2, LH / 2, LH * .35, LW / 2, LH / 2, LW * .6); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, 'rgba(160,0,0,' + a + ')'); c.fillStyle = g; c.fillRect(0, 0, LW, LH) }
   if (FX.impact && FX.flash > .01) { FX.flash = Math.min(.14,FX.flash); c.fillStyle = 'rgba(' + FX.flashC + ',' + FX.flash + ')'; c.fillRect(0, 0, LW, LH); FX.flash *= Math.exp(-dt * 10) }

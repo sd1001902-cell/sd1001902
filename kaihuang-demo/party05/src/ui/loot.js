@@ -5,6 +5,7 @@ function khStageEvents(g){
   if(g.dgId==='night'&&ntDistrictRecord(g,CH))SAVET=Math.min(SAVET,1);
   const P=g.player, audible=AC&&SND_ON&&AC.state==='running';
   for(const e of g.ev){
+    if(e.k==='bpHonor')bpHonor(CH,e.boss);
     if(e.k==='khDuty'){
       const color=e.bad?'#ffa68b':e.ok?'#99deb2':'#ffe095';
       if(!e.ok || !g.khNotice || g.khNotice.task===e.task || g.t>=g.khNotice.until)

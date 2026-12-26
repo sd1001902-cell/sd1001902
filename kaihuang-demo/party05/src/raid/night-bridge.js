@@ -70,6 +70,7 @@ function bridgeFinish(g,b,n,j,ok,reason){
     n.howl=t+4;
     bridgeCallPack(g,b,n,1);
   }
+  if(j.parts)NT_PLANS.nt_gargoyle.end(g,b,n,j,ok);
   ntResult(g,ok,reason,stone?'stone':'wolf');
   if(ok&&stone&&b.alive)ntBacklash(g,b,g.heroic?(j.hit?.01:.035):(j.hit?.019:.033));
   if(g.heroic&&stone&&j.late&&b.alive){
@@ -93,7 +94,7 @@ function bridgeStoneCycle(g,b,n,dt){
   if(n.shell&&t>=n.shell.until){
     n.shell=null;ntPulse(g,b,g.heroic?.36+.08*(n.cracks-1):.18,'石甲炸裂');
     ntNote(g,false,'石甲炸裂 · 下轮转火护甲');
-    ntFaultWave(g,'stone');
+    if(!n.broken||n.cracks>=2)ntFaultWave(g,'stone');
   }
   // 双坦各守桥的一侧。俯冲结束有五秒重新拉开的时间。
   if(!n.cast&&t>=n.reform&&dist(s,b)<140){
@@ -320,6 +321,7 @@ const NT_BRIDGE={
 };
 function ntBridgeBegin(g,b,n) {
   const stone=b.mob==='nt_gargoyle', late=b.hp<=b.hpMax*.5;
+  if(stone&&NT_PLANS.nt_gargoyle)return NT_PLANS.nt_gargoyle.begin(g,b,n,late);
   const j=ntJob(g,b,stone?'stone':'wolf',stone?6:late?8:6.8);
   const p=bridgeGuide(g);
   if(!p){ntDrop(g);return}
@@ -372,7 +374,8 @@ function ntStoneTick(g,main,n,j,p){
     b.y=lerp(j.old.y,j.base.y,k)+j.sy*slide;
     q.x=lerp(j.from.x,o.x,k);q.y=lerp(j.from.y,o.y,k);
     const d=dist(b,o)||1;
-    const goal=ntNear(main,b.x+125*(b.x-o.x)/d,b.y+125*(b.y-o.y)/d);
+    const far=j.parts&&CLS[p.cls]?.auto?.melee?78:125;
+    const goal=ntNear(main,b.x+far*(b.x-o.x)/d,b.y+far*(b.y-o.y)/d);
     m.x=goal.x;m.y=goal.y;
     const aim=datan2(p.y-o.y,p.x-o.x);
     q.face=aim;
@@ -423,7 +426,7 @@ function ntStoneTick(g,main,n,j,p){
   const x=p.x-o.x,y=p.y-o.y,along=x*j.dx+y*j.dy;
   if(!j.hit&&along>=last-20&&along<=j.reach+20&&Math.abs(x*j.dy-y*j.dx)<=47){
     j.hit=true;
-    raidHit(g,main,p,g.heroic?.48:.28,'俯冲');
+    raidHit(g,main,p,j.parts?.12:g.heroic?.48:.28,'俯冲');
     if(p.alive)ydPush(g,q,p,98,.08,.38);
     if(g.state!=='play')return;
   }

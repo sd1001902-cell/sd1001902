@@ -66,7 +66,7 @@ function heroExtra(G, u, ps) {
 const roleOf = u => u.role || CLS[u.cls].role;
 function addStk(u, id, max, dur) { if (!u.stk || u.stk.id !== id) u.stk = { id, n: 0, t: dur }; u.stk.n = Math.min(max, u.stk.n + 1); u.stk.t = dur }
 function behind(src, tg) { return dcos(tg.face) * (src.x - tg.x) + dsin(tg.face) * (src.y - tg.y) < 0 }
-const hasteK = u => (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
 /* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
@@ -163,6 +163,7 @@ function engage(G, e, p) {
   if (G.khRegrouping) G.khRegrouping = false;
   if (G.big && e.arena) {
     G.pullT = G.t;
+    if(KH_PLANS[e.mob])bpBegin(G,e);
     // 点「开打」给坦克一个接近的空档，再按正常仇恨结算。主动打首领仍按实际出手者起算。
     if (G.r3.pullT === e.id && p && isTank(G, p)) { e.target = p.id; e.khPull = p.id }
   }
@@ -188,6 +189,11 @@ function dealDmg(G, src, tg, amt, o) {
       (src!==G.player||src.target!==tg.id||ksStarBlocked(ksStarBlocks(G),src,tg,0)))return 0;
   if (tg.down > 0) return 0;      // 垂死的同命鸟打不动（第二个副本）
   if (tg.fly || (tg.swal > 0 && !o.swal)) return 0;      /* 团本：飞上狱墙的穷奇、被饕餮吞进肚子的坦克打不到 */
+  if(G.bp?.plan.damage){
+    const s=G.bp;
+    amt=s.plan.damage(G,s.boss,s,src,tg,amt,o)??amt;
+    if(!(amt>0))return 0
+  }
   if (!o.khEcho && tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
   // 在镇岳转伤前只结算一次。普通攻击包括远程普攻，烙印第三次失误等直接团灭不经过此处。
   if (src?.khRaidTune && tg.team===0 && !o.t2r && !o.khEcho) {
@@ -278,6 +284,11 @@ function dealDmg(G, src, tg, amt, o) {
   if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
+  if(G.bp){
+    const s=G.bp;
+    if(src===G.player&&tg.team===1&&tg.id===src.target&&!o.khEcho&&!o.periodic)bpSelect(G,tg);
+    s.plan.hit?.(G,s.boss,s,src,tg,d+abs,o)
+  }
   if (o.av && tg === G.player) G.st.hitZone++;
   if (khOrHas(src) || khOrHas(tg)) khOrHit(G, src, tg, d + abs, crit, o);      /* 橙装（combat/orange.js），玩家和电脑队友 */
   if (src?.flags?.khSu2||src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);      /* 团本套装（combat/suits.js） */
@@ -292,6 +303,11 @@ function dealDmg(G, src, tg, amt, o) {
   return crit ? -d - 1 : d;
 }
 function healU(G, src, tg, amt, raw, periodic, legend, effect) {
+  if(G.bp?.plan.heal){
+    const s=G.bp;
+    amt=s.plan.heal(G,s.boss,s,src,tg,amt,{raw,periodic,legend,effect:effect||src?.khV2Id||src?.actId})??amt;
+    if(!(amt>0))return 0
+  }
   const suit=!legend&&src&&(src.flags?.khSu2||src.khSu);
   const k=suit&&(effect||src.khV2Id||khOrSrc(G,src));
   if(suit)amt*=khV2Call(G,src,'healMul',tg,raw,periodic,k)??1;
@@ -341,6 +357,7 @@ function kill(G, u, src) {
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
   ev(G, { k: 'die', u: u.id });
   if (G.ks) ksKill(G, u);      /* 山海秘境：镇压度、倒人加时、毒池、饕餮 */
+  if(G.bp?.boss===u)bpEnd(G,true);
   if (G.raid) mech3Kill(G, u, src);      /* 团本 */
   if (u.team === 1) {
     for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === u.id) G.zones.splice(i, 1);

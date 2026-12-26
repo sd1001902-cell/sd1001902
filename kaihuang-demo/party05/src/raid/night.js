@@ -1,7 +1,7 @@
 /* 永夜王庭。地形、召唤物、读条和队员的动作共享战斗时钟。
    战区自行调度多个技能。cast 只描述当前需要避让的读条，不暂停首领常规 AI。 */
 // 2026-12-19 压场招式上线，普通和英雄的远征手记都换新版，进本各弹一次。
-const NT_HERO_GUIDE='7',NT_GUIDE='6';
+const NT_HERO_GUIDE='8',NT_GUIDE='7';
 // 集合石开战、开荒册与收藏页共用同一套英雄职责提示。
 const NT_HERO_DUTIES={
   nt_gargoyle:['双坦分拉，撞偏就拆甲，半血避余震','照看双坦，半血后躲碎岩余震','锁线侧闪再躲余震，撞偏速拆甲'],
@@ -32,7 +32,88 @@ const NT_CLOCK={
   nt_dragon:['永夜黑龙', 6,16,.172]
 };
 
+// 每位首领独立注册。只改本场时钟，不替换共享模板及未启用的王庭战区。
+const NT_PLANS=Object.create(null);
+function ntPlan(id,o){
+  NT_PLANS[id]=o;
+  const area=o.area, start=area.start;
+  area.start=(g,b,n)=>{
+    if(o.remove)b.abil=b.abil.filter(ab=>!o.remove.includes(ab.a.n));
+    start(g,b,n);
+  };
+  NT_HERO_DUTIES[id]=o.notes;
+  const review={nt_siren:"hush",nt_rider:"chase",nt_wolf:"ring",nt_witch:"mirror",nt_count:"sip"}[id];
+  if(review)KH_REVIEW[review]=o.fault;
+  NT_TERROR.MOVES[id]=o.terror?.slice()||[];
+  if(id==='nt_rider')NT_TERROR.MOVES[id].push('rideVolley','rideCross','rideBack');
+  khPlan(id,o);
+}
+function ntWalkTo(g,u,p,r=9){
+  dutyHold(u);u.mx=u.my=0;
+  return moveTo(u,p.x,p.y,r)?2:1;
+}
+// 按事件和队员记一次反应，不能在渲染、每帧或技能冷却检查时重掷。
+function ntReacts(g,u,event){
+  const table=event.reacts??={};
+  if(!table[u.id]){
+    const d=table[u.id]={task:event,late:.22,forgot:false};
+    if(u.kind==='bot')raidCrewDecision(g,u,d);
+  }
+  return table[u.id];
+}
+function ntPlanFail(g,key,msg,hard=true){
+  if(hard&&g.bp)bpFail(g,g.player);
+  khReviewFault(g,key);
+  if(g.night){g.night.miss++;ntNote(g,false,msg)}
+}
+function ntPlanBrand(g,b,key){
+  const n=g.night;if(!n||!b.alive)return;
+  n.brand=Math.min(NT_BLOW.cap,(n.brand||0)+1);
+  n.brandK=(g.heroic?NT_BLOW.heroic:NT_BLOW.normal).brand;
+  ev(g,{k:'ntBrand',u:b.id,n:n.brand,faults:n.faults||0,key});
+}
+function ntDisk(c,p,r,col,fill,w=2){
+  const [x,y]=W2S(p.x,p.y),a=r*VIEW.z;
+  c.beginPath();c.ellipse(x,y,a,a*KY,0,0,TAU);
+  if(fill){c.fillStyle=fill;c.fill()}
+  c.lineWidth=w;c.strokeStyle=col;c.stroke();
+}
+function ntCanCount(id){
+  const sk=SK[id];
+  return !!sk&&!sk.burst&&!sk.buff&&!MOVE_SK[id]&&!sk.intr&&!/taunt|bash|counter|kick|hammer|silence/.test(id)&&(sk.gcd||sk.cast>0);
+}
+// 只在真实起手和正式结算时记账。拒绝施法、预按、读条中断不会让增强泄漏给下一招。
+(()=>{
+  const cast=castSk,release=releaseSkill,project=addProj;
+  castSk=function(g,u,id,loud,basic=false){
+    const n=g.night,o=n&&NT_PLANS[n.type];
+    if(!o||u.team!==0)return cast(g,u,id,loud,basic);
+    const blocked=o.block?.(g,u,id,loud,basic,n);
+    if(blocked)return blocked;
+    const r=cast(g,u,id,loud,basic);
+    if(r==='ok'&&g.night===n)o.used?.(g,u,id,basic,n);
+    return r;
+  };
+  releaseSkill=function(g,u,id,tg,basic,empowered=false){
+    const n=g.night,o=n&&NT_PLANS[n.type];
+    if(!o?.power||u.team!==0)return release(g,u,id,tg,basic,empowered);
+    const old=n.firing;
+    n.firing={src:u,k:o.power(g,u,id,basic,n)||1};
+    try{return release(g,u,id,tg,basic,empowered)}
+    finally{n.firing=old}
+  };
+  addProj=function(g,src,tg,kind,spd,data){
+    const a=g.night?.firing;
+    if(a&&a.src===src&&a.k!==1&&data?.dmg)data={...data,dmg:data.dmg*a.k};
+    return project(g,src,tg,kind,spd,data)
+  };
+})();
+function ntSpokenPower(g,b,s,src,tg,d){
+  const m=g.night?.firing;return m&&m.src===src?d*m.k:d
+}
+
 function ntArea(id){
+  if(NT_PLANS[id])return NT_PLANS[id].area;
   switch(id){
     case 'nt_gargoyle':case 'nt_wolf':return NT_BRIDGE;
     case 'nt_count':case 'nt_witch':return NT_MANOR;
@@ -125,6 +206,8 @@ function ntMinion(g,b,key,p,base,name,extra){
 // 个人追击（本人被余震、折返幽骑、回斩、余焰、裂隙击中）只重击并叠烙印，不计入失误次数。
 // 6.5 秒内的连锁失误只算一次。首领倒下、团灭或重开时 g.night 清空，次数和烙印一并清除。
 const NT_HERO_FAULT={
+  ring:['狼群破阵',.30],sip:['鲜血失守',.38],mirror:['漏收镜片',.30],
+  chase:['骑士逃脱',.22],hush:['第四声',.08],
   stone:['石甲炸裂',.42],wolf:['狼群合嚎',.35],
   coffin:['鲜血失控',.38],witch:['镜阵反噬',.45],
   horse:['冲锋未挡',.46],note:['合唱失守',.42],

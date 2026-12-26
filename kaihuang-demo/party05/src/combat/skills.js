@@ -276,7 +276,7 @@ function castSk(G, u, id, loud, basic = false) {
   if(ct>0&&u.sec)ct*=u.sec.speed;
   if(ct>0 && G.ks)ct*=ksSwift(G);
   if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));      /* 橙装（combat/orange.js） */
-  const ice=khOrHas(u)&&khOrSkate(G,u,id);
+  const ice=(khOrHas(u)||G.night?.chase)&&khOrSkate(G,u,id);
   if (ct > 0 && !ice && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if(!basic&&u.khFocus)u.khFocus=null;
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);

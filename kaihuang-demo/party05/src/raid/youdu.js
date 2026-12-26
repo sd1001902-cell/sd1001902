@@ -332,6 +332,8 @@ function khAwaitTank(G) {
   return !!(D && D.taunt && G.player.alive && G.t < D.taunt && G.tank === G.player);
 }
 function khReserved(G, p) {
+  const job=G.bp&&hasBuff(p,'dot')?.ydJob;
+  if(job&&!job.ready&&G.t-job.start<5)return true;
   const D = G.khDuty; if (!D) return false;
   // 饕餮的喷泥和疫潮同时点名，电脑等喷泥分摊后再解，避免让疫云在整队脚下炸开。
   if (D.mob === 't_taotie' && G.yd.sludge) return true;
@@ -340,4 +342,39 @@ function khReserved(G, p) {
 function khBallMine(G) {
   const D = G.khDuty;
   return !!(D && D.ball && G.player.alive && G.t < D.ball && !(G.m7.duel && G.m7.duel.id === G.player.id));
+}
+
+// 幽都狱的交互物使用真实站位与镜头投影。转场后永远从这次封场的中心计算。
+function ydAim(G,u,q,stop=9,around=null){
+  dutyHold(u);
+  if(moveTo(u,q.x,q.y,stop))return dutyStand(G,u);
+  if(around)danceDetour(u,around,q,u.id%2?1:-1);
+  return 1
+}
+function ydPolar(o,a,r){return {x:o.x+dcos(a)*r,y:o.y+dsin(a)*r}}
+function ydBearing(o,p){return datan2(p.y-o.y,p.x-o.x)}
+function ydVulnerable(b,k,t,stun=0){
+  b.vulnT=t;b.vulnK=k;
+  if(stun){b.stun=Math.max(b.stun,stun);b.wind=0;b.bc=b.swing=null;b.act='hit';b.actT=0}
+}
+function ydDisc(c,q,r,col,fill,th=2){
+  return ringAt(c,q.x,q.y,r,fill,col,th)
+}
+function ydSign(c,q,s,col,y=0,size=14){
+  const [x0,y0]=W2S(q.x,q.y);
+  txt(c,s,x0,y0+y,'700 '+size+'px '+FONT,col,'center',3)
+}
+function ydPathInk(c,ps,col,width=2,fill){
+  c.beginPath();
+  for(let i=0;i<ps.length;i++){
+    const [x,y]=W2S(ps[i].x,ps[i].y);
+    if(i)c.lineTo(x,y);else c.moveTo(x,y)
+  }
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  c.lineWidth=width;c.strokeStyle=col;c.stroke()
+}
+function ydTurnBow(c,q,a,half,r,col,fill){
+  const pts=[q];
+  for(let i=0;i<=22;i++)pts.push(ydPolar(q,a+half*(i/11-1),r));
+  ydPathInk(c,pts,col,1.8,fill)
 }
