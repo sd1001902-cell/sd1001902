@@ -79,11 +79,30 @@ function ydDrumStep(c,q,a){
     c.beginPath();c.ellipse(-6*z,0,3.4*z,3*z,0,0,TAU);c.fill();c.restore()
   }
 }
-function ydDrumDraw(c,g,b,s){
-  const d=s.drum,broken=s.shattered>g.t;if(!d&&!broken)return;
+// 两层共用同一份「现在亮哪面鼓」。
+function ydDrumNow(g,b,s){
+  const d=s.drum,broken=s.shattered>g.t;if(!d&&!broken)return null;
   const q=d||b,dt=d?g.t-d.t0:0,index=d?Math.floor(dt/d.flash):0;
   const show=d&&index<d.seq.length,hit=d&&d.at-g.t<.58;
-  const on=show?d.seq[index]:hit?d.q:-1;
+  return {d,broken,q,dt,index,show,on:show?d.seq[index]:hit?d.q:-1}
+}
+function ydDrumFace(c,q,i,hot,broken){
+  const color=ydDrums[i][0],spot=ydPolar(q,i*PI/2,162),[x,y]=W2S(spot.x,spot.y),r=hot?18:13;
+  c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='#211d29';c.fill();
+  c.lineWidth=hot?3:1.5;c.strokeStyle=color;
+  if(hot){c.shadowBlur=14;c.shadowColor=color}
+  c.stroke();c.shadowBlur=0;
+  c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=hot?color:color+'44';c.fill();
+  if(broken)ydPathInk(c,[{x:spot.x-9,y:spot.y-24},spot,{x:spot.x-6,y:spot.y+5},{x:spot.x+9,y:spot.y+24}],'#17121d',3)
+}
+function ydDrumGround(c,g,b,s){
+  const v=ydDrumNow(g,b,s);if(!v)return;
+  if(v.on!==-1)ydDrumStep(c,v.q,v.on*PI/2);
+  for(let i=0;i<3;i++)ydDrumFace(c,v.q,i,v.on===i,v.broken)
+}
+function ydDrumDraw(c,g,b,s){
+  const v=ydDrumNow(g,b,s);if(!v)return;
+  const {d,broken,q,dt,index,show,on}=v;
   if(on!==-1&&AC&&SND_ON){
     const stamp=show?index:10+d.beat;
     if(ydDrumLast.get(d)!==stamp){
@@ -92,19 +111,11 @@ function ydDrumDraw(c,g,b,s){
     }
   }
   c.save();
-  if(on!==-1)ydDrumStep(c,q,on*PI/2);
-  for(let i=0;i<4;i++){
-    const [color,glyph]=ydDrums[i],a=i*PI/2,hot=on===i;
-    const spot=ydPolar(q,a,162),[x,y]=W2S(spot.x,spot.y);
-    const r=hot?18:13;
-    c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='#211d29';c.fill();
-    c.lineWidth=hot?3:1.5;c.strokeStyle=color;
-    if(hot){c.shadowBlur=14;c.shadowColor=color}
-    c.stroke();c.shadowBlur=0;
-    c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=hot?color:color+'44';c.fill();
-    if(broken){
-      ydPathInk(c,[{x:spot.x-9,y:spot.y-24},spot,{x:spot.x-6,y:spot.y+5},{x:spot.x+9,y:spot.y+24}],'#17121d',3)
-    }else ydSign(c,spot,glyph,hot?'#fff':color,0,hot?21:15)
+  // 正上方那面鼓在鼍的身后，画在地面层会被它挡住，记拍子时就看不见了。
+  ydDrumFace(c,q,3,on===3,broken);
+  if(!broken)for(let i=0;i<4;i++){
+    const [color,glyph]=ydDrums[i],hot=on===i;
+    ydSign(c,ydPolar(q,i*PI/2,162),glyph,hot?'#fff':color,0,hot?21:15)
   }
   if(d&&d.rev)ydSign(c,q,'↶', '#ffe49d',-44,24);
   if(d&&g.player.alive&&(show||dt>=d.seq.length*d.flash))
@@ -128,5 +139,5 @@ khPlan('t_tuo',{
   task(g,b,s){return s.drum?.task},
   damage(g,b,s,src,tg,v){return v*(src===b&&s.anger?1+.08*(g.heroic?s.streak:1):src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
   heal(g,b,s,src,tg,v){return v*(src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
-  draw:ydDrumDraw
+  ground:ydDrumGround,draw:ydDrumDraw
 });

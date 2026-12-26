@@ -105,22 +105,23 @@
      if(!m.side){const l=pt(u,m.a+PI/2,103),r=pt(u,m.a-PI/2,103);m.side=dist(l,d)<dist(r,d)?l:r}
      return walk(g,u,m.side,5)
    },
-   draw(c,g,b,s,t){
+   ground(c,g,b,s){
      const d=s.duel;if(!d)return;
-     c.save();const [x,y]=W2S(d.x,d.y),r=d.r*VIEW.z;
+     const [x,y]=W2S(d.x,d.y),r=d.r*VIEW.z;
      c.beginPath();c.rect(0,0,LW,LH);c.ellipse(x,y,r,r*KY,0,0,TAU);
      c.fillStyle='#07071656';c.fill('evenodd');circle(c,d,d.r,'#f4be63');
-     const m=d.strike,u=g.byId[d.id];
-     if(m){
-       if(!m.type)sector(c,m,m.a,PI/2,150,'#e5463652','#ff9378');
-       if(m.type===1){const q=pt(m,m.a,340);m7Band(c,m.x,m.y,q.x,q.y,60);c.fillStyle='#e44f4259';c.fill();c.strokeStyle='#ffc3aa';c.stroke()}
-       if(m.type===2)circle(c,b,90,'#78e7ae','#47d69630');
-       const a=m.a+(m.type===0?PI/2:m.type===1?0:PI*.8);
-       const p=pt(b,a,85);line(c,b,p,'#382429',10);line(c,b,p,'#ffe9b0',5);
-       if(m.type!==2)line(c,pt(p,a+.6,25),p,'#f9ba58',5);
-       label(c,u||b,['退','闪','追'][m.type],'#ffe59d',-58)
-     }
-     c.restore()
+     const m=d.strike;if(!m)return;
+     if(!m.type)sector(c,m,m.a,PI/2,150,'#e5463652','#ff9378');
+     if(m.type===1){const q=pt(m,m.a,340);m7Band(c,m.x,m.y,q.x,q.y,60);c.fillStyle='#e44f4259';c.fill();c.strokeStyle='#ffc3aa';c.stroke()}
+     if(m.type===2)circle(c,b,90,'#78e7ae','#47d69630')
+   },
+   draw(c,g,b,s){
+     const d=s.duel,m=d?.strike;if(!m)return;
+     const a=m.a+(m.type===0?PI/2:m.type===1?0:PI*.8);
+     const p=pt(b,a,85);line(c,b,p,'#382429',10);line(c,b,p,'#ffe9b0',5);
+     if(m.type!==2)line(c,pt(p,a+.6,25),p,'#f9ba58',5);
+     const [x,y]=W2S((g.byId[d.id]||b).x,(g.byId[d.id]||b).y);
+     txt(c,['退','闪','追'][m.type],x,y-104*VIEW.z,'700 24px '+FONT,'#ffe59d','center',4)
    }
  })
 })();

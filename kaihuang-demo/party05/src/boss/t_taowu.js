@@ -55,32 +55,34 @@ function ydLockFollow(g,b,s){
   const t=s.link;
   return !!(t&&(bpChoice(g)===t||s.direct===t.id||b.hp/b.hpMax<=ydLockLine(s)))
 }
-function ydLockDraw(c,g,b,s){
-  c.save();
+function ydLockChain(c,g,b,q,hot){
+  const d=dist(q,b),n=Math.max(2,Math.round(d/21)),a=ydBearing(q,b);
+  for(let i=0;i<n;i++){
+    const u=ydPolar(q,a,d*i/n),[x,y]=W2S(u.x,u.y),r=VIEW.z;
+    c.save();c.translate(x,y+(hot?dsin(g.t*34+i)*1.7:12*dsin(PI*i/n)));
+    c.rotate(datan2(dsin(a)*KY,dcos(a)));
+    c.beginPath();c.ellipse(0,0,13*r,(i%2?4:7)*r,0,0,TAU);
+    c.lineWidth=3;c.strokeStyle='#1e1726';c.stroke();c.lineWidth=1.6;c.strokeStyle=hot?'#ff6a47':'#9d9897';c.stroke();c.restore()
+  }
+}
+function ydLockGround(c,g,b,s){
   for(const q of s.posts){
-    const hot=q===s.post&&s.link;
-    if(!q.broken){
-      const d=dist(q,b),n=Math.max(2,Math.round(d/21)),a=ydBearing(q,b);
-      for(let i=0;i<n;i++){
-        const u=ydPolar(q,a,d*i/n),[x,y]=W2S(u.x,u.y),r=VIEW.z;
-        c.save();c.translate(x,y+(hot?dsin(g.t*34+i)*1.7:12*dsin(PI*i/n)));
-        c.rotate(datan2(dsin(a)*KY,dcos(a)));
-        c.beginPath();c.ellipse(0,0,13*r,(i%2?4:7)*r,0,0,TAU);
-        c.lineWidth=3;c.strokeStyle='#1e1726';c.stroke();c.lineWidth=1.6;c.strokeStyle=hot?'#ff6a47':'#9d9897';c.stroke();c.restore()
-      }
-    }
+    if(!q.broken&&!(q===s.post&&s.link))ydLockChain(c,g,b,q,false);
     ydDisc(c,q,20,'#d9ae74','#423739');
     const [x,y]=W2S(q.x,q.y);
     c.fillStyle='#604331';c.strokeStyle='#cea975';c.lineWidth=2;
     c.fillRect(x-5,y-22,10,22);c.strokeRect(x-5,y-22,10,22);
-    if(q.broken&&s.spark&&g.t-q.broken<.65)for(let i=0;i<12;i++){
-      const r=128*(g.t-q.broken),a=i*TAU/12;
-      ydPathInk(c,[ydPolar(s.spark,a,r),ydPolar(s.spark,a,r+15)],'#ffe592')
-    }
   }
-  if(g.r3.spread?.scar){
-    const p=g.r3.spread.scar[g.player.id];
-    if(p){ydDisc(c,p,63,'#ff865c','#b833153c');ydSign(c,p,'锁印','#ffb284',16,12)}
+  const p=g.r3.spread?.scar?.[g.player.id];
+  if(p)ydDisc(c,p,63,'#ff865c','#b833153c')
+}
+// 松着的铁链拖在地上。绷紧的那根是要转火的目标，连同「断」圈留在上层，不然会被梼杌的身子压住。
+function ydLockDraw(c,g,b,s){
+  c.save();
+  if(s.link&&s.post&&!s.post.broken)ydLockChain(c,g,b,s.post,true);
+  for(const q of s.posts)if(q.broken&&s.spark&&g.t-q.broken<.65)for(let i=0;i<12;i++){
+    const r=128*(g.t-q.broken),a=i*TAU/12;
+    ydPathInk(c,[ydPolar(s.spark,a,r),ydPolar(s.spark,a,r+15)],'#ffe592')
   }
   if(s.link){ydDisc(c,s.link,31,'#ffbd51','#dc391b55');ydSign(c,s.link,'断','#ffdf81',-22)}
   c.restore()
@@ -150,7 +152,7 @@ khPlan('t_taowu',{
     }
     return src===b?v*(1+s.times.length*(g.heroic?.1:.07)):v
   },
-  draw:ydLockDraw,
+  ground:ydLockGround,draw:ydLockDraw,
   reset(g,b,s){
     if(s.link)s.link.alive=s.link.combat=false;
     for(const a of b.abil)if(a.a.k==='cone')a.a=b.def.abil.find(x=>x.k==='cone')

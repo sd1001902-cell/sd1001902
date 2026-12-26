@@ -362,6 +362,8 @@ function ydDisc(c,q,r,col,fill,th=2){
 }
 function ydSign(c,q,s,col,y=0,size=14){
   const [x0,y0]=W2S(q.x,q.y);
+  // 写在首领头上的字，别钻到顶上的任务条后面。
+  if(q.kind==='boss')y=Math.max(y,136-y0);
   txt(c,s,x0,y0+y,'700 '+size+'px '+FONT,col,'center',3)
 }
 function ydPathInk(c,ps,col,width=2,fill){

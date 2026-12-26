@@ -57,6 +57,26 @@ function test(){
   s.plan.ground=(c,G,B,S,t)=>{assert.equal(B,b);assert.equal(S,s);assert.equal(t,1);seen.push('ground')};
   bpGround(cx,g,1);bpTop(cx,g,1);assert.deepEqual([...seen],['draw','ground','draw']);
   s.plan.draw=draw;if(had)s.plan.ground=had;else delete s.plan.ground;
+  // —— 十六个首领都分了两层，画画不掷随机数、不改战斗状态 ——
+  const state=h=>JSON.stringify([h.units.map(u=>[u.id,u.x,u.y,u.hp,u.stun,u.target]),h.bp.hard,h.bp.rounds,h.bp.next,h.bp.cd]);
+  HUD.vitals||(HUD.vitals={x:300,y:340,w:240,h:30});HUD.map||(HUD.map={x:700,y:5,w:90,h:70});HUD.retreat||(HUD.retreat={x:40,y:160,w:70,h:30});
+  for(const dg of ['youdu','tianqing'])for(const id of raidBosses(dg)){
+    assert(KH_PLANS[id].ground&&KH_PLANS[id].draw,id);
+    const h=newDungeon(charStats(ch),dg,92,{from:0,done:raidBosses(dg).filter(q=>q!==id),heroic:true}),e=h.bossU.find(u=>u.mob===id);
+    G=h;for(const u of h.units)if(u.team===1&&u.kind!=='boss')u.alive=false;
+    h.party.forEach((u,i)=>{u.x=u.px=e.x+(i%5-2)*60;u.y=u.py=e.y+120});h.player.target=e.id;h.input.pull=1;
+    let shown=0;
+    for(let i=0;i<30*80&&h.state==='play';i++){
+      for(const u of h.party)if(u.alive)u.hp=u.hpMax;
+      if(e.combat)botAI(h,h.player,TICK);
+      tickG(h);h.ev.length=0;if(e.hp<e.hpMax*.45)e.hp=e.hpMax*.45;
+      if(!h.bp||i%7)continue;
+      const was=state(h),rnd=h.rnd;h.rnd=()=>{throw Error(id+' 画画时掷了随机数')};
+      bpGround(cx,h,i/30);bpTop(cx,h,i/30);h.rnd=rnd;shown++;
+      assert.equal(state(h),was,id)
+    }
+    assert(shown>100,id+' '+shown)
+  }
   // —— 天倾墟指路：八个首领整场取点都不报错，祝融冷着的砧台不指 ——
   for(const id of raidBosses('tianqing')){
     const h=newDungeon(charStats(ch),'tianqing',91,{from:0,done:[],heroic:true}),e=h.boss=h.bossU.find(u=>u.mob===id);

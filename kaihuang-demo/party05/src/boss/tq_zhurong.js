@@ -30,6 +30,7 @@
      if(++q.hot===2){q.hot=0;q.ready=12;q.cd=30;q.held=0;q.by=null}
    }
  }
+ const tint=q=>q.ready>0?'#ffe177':q.cd>0?'#838ea0':q.hot?'#ff9a46':'#ffcf97';
  khPlan(id,{
    name:'借火铸兵',notes:['引炎吐烧核，兼顾砧台','焚心抬到八成，鼎能灭火','站砧台选兵器，亮起后踩半秒'],
    fault:['熔核爆炸','将熔核置于炎吐扇面，站亮砧取武器'],title:'赤帝火鞍',hardTip:'站砧台旁，一口火烧核又锻兵五次',
@@ -103,19 +104,19 @@
      const offset=s.bias||0;
      return walk(g,u,pt(b,an+offset,clamp(d-130,85,215)),10)
    },
-   draw(c,g,b,s){
-     c.save();
+   ground(c,g,b,s){
      // 选中的砧台外面多一圈，告诉真人主坦会把火引到这儿。
      const pick=chosen(g,b,s);if(pick&&active(pick))circle(c,pick,60,'#fff0b0',null,2);
      for(const q of s.forges){
-       const col=q.ready>0?'#ffe177':q.cd>0?'#838ea0':q.hot?'#ff9a46':'#ffcf97';
+       const col=tint(q);
        circle(c,q,46,col,q.ready>0?'#ff9c2466':'#2c2223cc',3);
        const [x,y]=W2S(q.x,q.y);c.fillStyle=col;
-       c.fillRect(x-16,y-10,32,5);c.fillRect(x-8,y-6,16,11);c.fillRect(x-14,y+4,28,4);
-       label(c,q,q.ready>0?q.name+' '+Math.ceil(q.ready):q.cd>0?Math.ceil(q.cd):q.name+' '+q.hot+'/2',col,-17)
+       c.fillRect(x-16,y-10,32,5);c.fillRect(x-8,y-6,16,11);c.fillRect(x-14,y+4,28,4)
      }
-     const p=s.sparks;if(p&&p.t>0)for(let i=0;i<13;i++)line(c,pt(p,i*2.4,25),pt(p,i*2.4,42+55*(.7-p.t)),'#ffcc65',2);
-     c.restore()
+     const p=s.sparks;if(p&&p.t>0)for(let i=0;i<13;i++)line(c,pt(p,i*2.4,25),pt(p,i*2.4,42+55*(.7-p.t)),'#ffcc65',2)
+   },
+   draw(c,g,b,s){
+     for(const q of s.forges)label(c,q,q.ready>0?q.name+' '+Math.ceil(q.ready):q.cd>0?Math.ceil(q.cd):q.name+' '+q.hot+'/2',tint(q),-17)
    }
  })
 })();

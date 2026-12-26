@@ -128,20 +128,22 @@
      }
      return 0
    },
-   draw(c,g,b,s){
-     c.save();const colors={tq_chen:'#63d98a',tq_xing:'#ec555b',tq_chao:'#5aa2ff'};      // 跟衣服对上：沉祝绿，腥祝红，潮祝蓝
+   ground(c,g,b,s){
+     const colors={tq_chen:'#63d98a',tq_xing:'#ec555b',tq_chao:'#5aa2ff'};      // 跟衣服对上：沉祝绿，腥祝红，潮祝蓝
      if(s.tint)circle(c,b.arena,b.arena.r,null,colors[s.tint]+'15');
      for(const q of s.all)if(alive(q))circle(c,q,49,colors[q.mob],colors[q.mob]+'38',3);
      if(s.back){
        const w=s.back;circle(c,donor(s,'tq_chao')||w,w.r,'#ff9875','#992c261a');
-       for(const p of w.shadows||[]){
-         circle(c,p,21,'#94ddff','#4e94e970');if(p.u===g.player)line(c,p,p.u,'#acf3ff')
-       }
+       for(const p of w.shadows||[])circle(c,p,21,'#94ddff','#4e94e970')
      }
-     if(s.red)for(const n of s.red.ids){const u=g.byId[n];if(alive(u))label(c,u,'染血','#ff877e',-44)}
      const q=s.deep?.mark.get(g.player.id);
-     if(q){circle(c,q,40,'#7fe6a0','#3fbf6a3d');if(q.t>1.2)label(c,g.player,'移开','#c9ffd8',-58)}
-     c.restore()
+     if(q)circle(c,q,40,'#7fe6a0','#3fbf6a3d')
+   },
+   draw(c,g,b,s){
+     const mine=s.back?.shadows?.find(p=>p.u===g.player);
+     if(mine)line(c,mine,mine.u,'#acf3ff');
+     if(s.red)for(const n of s.red.ids){const u=g.byId[n];if(alive(u))label(c,u,'染血','#ff877e',-44)}
+     if(s.deep?.mark.get(g.player.id)?.t>1.2)label(c,g.player,'移开','#c9ffd8',-58)
    }
  })
 })();

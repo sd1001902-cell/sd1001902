@@ -50,7 +50,7 @@ function khObjective(c,g){
   const cx=panel ? Math.max(LW*.5,start+limit/2) : LW*.5;
   const label=limit<236 && m.task==='wave'?m.s:msg;
   const w=Math.min(limit,c.measureText(label).width+30),
-    y=g.boss?.m7c?137:panel?104:FX.banner||g.boss?.def?.m7||g.boss?.bc?98:72;
+    y=g.boss?.m7c?137:panel?104:FX.banner?.tall?116:FX.banner||g.boss?.def?.m7||g.boss?.bc?98:72;
   c.fillStyle='rgba(15,14,13,.88)';rr(c,cx-w/2,y,w,24,4);c.fill();
   c.fillStyle=m.color;c.fillRect(cx-w/2,y+3,2,18);c.fillRect(cx+w/2-2,y+3,2,18);
   c.textAlign='center';c.textBaseline='middle';c.fillText(label,cx,y+12,w-17);

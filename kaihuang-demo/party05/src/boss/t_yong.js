@@ -149,8 +149,7 @@ khPlan('t_yong',{
     if(!g.heroic||!(v.thirst>10))return amt;
     return amt*Math.max(.45,1-.055*(v.thirst-10))
   },
-  draw(c,g,b,s,t){
-    c.save();
+  ground(c,g,b,s,t){
     for(const w of s.wells){
       for(let k=0;k<6;k++){
         const a=k*TAU/6;ydPathInk(c,[ydPolar(w,a,46),ydPolar(w,a+.12,60),ydPolar(w,a-.06,79)],'#4a2d1d8a',2)
@@ -159,6 +158,9 @@ khPlan('t_yong',{
       // 剩几口画成几滴水，不写字。
       for(let i=0;i<3;i++){const q=ydPolar(w,-PI/2,62);q.x+=(i-1)*15;ydDisc(c,q,6,'#d8ffff',i<w.left?'#5fc8f4':'#1c2c38a0',1.4)}
     }
+  },
+  draw(c,g,b,s,t){
+    c.save();
     // 只指最近的一眼泉，三枚同样的小标挤在边上反而看不清。
     const p=g.player;
     if(p.alive&&!s.carry[p.id])ydGuideMarks(c,s.wells.slice().sort((x,y)=>dist(p,x)-dist(p,y)).slice(0,1),'泉','#a0fbff');

@@ -100,6 +100,8 @@ function ydMeatIcon(c,p,h,a){
   c.beginPath();c.ellipse(3,-3,13,10,-.6,0,TAU);c.fillStyle='#bd4020';c.fill();c.strokeStyle='#ffc36a';c.lineWidth=2;c.stroke();
   c.beginPath();c.ellipse(6,-5,5,3,-.6,0,TAU);c.fillStyle='#ffcd8f';c.fill();c.restore()
 }
+// 圈里能分摊的人数，两层都要用。
+const ydMeatFull=(g,s,q)=>liveP(g).filter(p=>dist(p,q.mark)<=95&&!(s.fed[p.id]>g.t)).length;
 khPlan('t_qiongqi',{
   name:'恶赏',title:'来者不拒',hardTip:'每轮自己抢到一份肉，吃完不进分摊圈',
   notes:['它扑人时三秒内嘲讽，副坦不吃肉去分摊','肉增疗35%，盯住被扑的人','吃肉增伤35%会被扑，没吃去分摊，别连续缺席'],
@@ -167,26 +169,32 @@ khPlan('t_qiongqi',{
     const meat=w.items.slice().sort((p,q)=>dist(u,p)-dist(u,q))[0];
     return ydAim(g,u,meat,10,b)
   },
+  ground(c,g,b,s){
+    const w=s.wave,v=s.pounce,prey=v&&g.byId[v.id];
+    // 圈随时间收紧，爪痕和字在上层。
+    if(prey?.alive)ydDisc(c,prey,30+58*(v.end-g.t)/3,'#ff8a5a','#d23a2430',3);
+    if(!w)return;
+    for(const p of w.items){ydDisc(c,p,p.r,'#ffce66','#ed65284a',2);ydMeatIcon(c,p,dsin(g.t*5)*3,1.2)}
+    for(const q of w.parties||[]){
+      const ok=ydMeatFull(g,s,q)>=q.need;
+      ydDisc(c,q.mark,95,ok?'#92f3c5':'#ffc467',ok?'#39937127':'#cf59283b')
+    }
+  },
   draw(c,g,b,s,t){
     const w=s.wave;
     for(const u of liveP(g))if(s.fed[u.id]>g.t)ydMeatIcon(c,u,-78,.65);
     const v=s.pounce,prey=v&&g.byId[v.id];
     if(prey?.alive){
-      // 一条爪痕从它指到猎物，圈随时间收紧。
-      const k=(v.end-g.t)/3;
+      // 一条爪痕从它指到猎物。
       ydPathInk(c,[b,prey],'#ff8a5a',3);
-      ydDisc(c,prey,30+58*k,'#ff8a5a','#d23a2430',3);
       ydSign(c,prey,prey===g.player?'它盯上你 '+Math.ceil(v.end-g.t):'扑食 '+Math.ceil(v.end-g.t),'#ffc09a',-98)
     }
     if(!w)return;
-    for(const p of w.items){ydDisc(c,p,p.r,'#ffce66','#ed65284a',2);ydMeatIcon(c,p,dsin(t*5)*3,1.2)}
     ydGuideMarks(c,w.items,'肉','#ffce73');
     for(const q of w.parties||[]){
-      const n=liveP(g).filter(p=>dist(p,q.mark)<=95&&!(s.fed[p.id]>g.t)).length,ok=n>=q.need;
-      ydDisc(c,q.mark,95,ok?'#92f3c5':'#ffc467',ok?'#39937127':'#cf59283b');
-      const a=q.group.includes(g.player);
-      if(a)ydPathInk(c,[g.player,q.mark],'#ffe3a9');
-      ydSign(c,q.mark,(a?'我 · ':'')+'噬义 '+(w.end-g.t).toFixed(1),'#fff1be',-92);
+      const n=ydMeatFull(g,s,q),a=q.group.includes(g.player);
+      // 只写自己该去的那圈。两圈都写，被点的人站得近时字会叠在一起。
+      if(a){ydPathInk(c,[g.player,q.mark],'#ffe3a9');ydSign(c,q.mark,'我 · 噬义 '+(w.end-g.t).toFixed(1),'#fff1be',-92)}
       for(let i=0;i<q.need;i++)ydDisc(c,{x:q.mark.x+(i-(q.need-1)*.5)*17,y:q.mark.y+65},6,'#ffdda1',i<n?'#72edbc':'#270f0c')
     }
   }

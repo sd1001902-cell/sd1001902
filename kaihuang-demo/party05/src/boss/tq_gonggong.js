@@ -171,9 +171,8 @@
      const q=pt(b,t+(u.id%5-2)*.31,melee?b.r+38:280);
      return walk(g,u,dist(a,q)>inner?pt(a,angle(a,q),inner):q,17)
    },
-   draw(c,g,b,s,t){
-     c.save();const a=b.arena;
-     if(s.eddy){const e=s.eddy;circle(c,e,e.r,'#9cdbff',e.warn>0?'#84cfff27':'#0b548897',3);circle(c,e,e.r*(e.t%1),'#4badce');label(c,e,'水涡','#ade5ff',-18)}
+   ground(c,g,b,s){
+     const a=b.arena,r=s.ram;
      if(s.count){
        const [x,y]=W2S(a.x,a.y),z=VIEW.z;
        c.beginPath();c.ellipse(x,y,a.r*z,a.r*z*KY,0,0,TAU);c.ellipse(x,y,(a.r-s.count*50)*z,(a.r-s.count*50)*z*KY,0,0,TAU);
@@ -184,22 +183,23 @@
          tqPlanKit.sector(c,a,an,.65,a.r,'#56c4ff66','#a6f3ff',a.r-100);
        }
      }
-     for(const q of s.cols){
-       circle(c,q,q.alive?29:58,q.alive?'#c6a77a':'#78e0f1','#283242bd');
-       const [x,y]=W2S(q.x,q.y);const h=q.alive?53:10;
-       c.fillStyle='#514d58';c.fillRect(x-12,y-h,24,h);c.fillStyle='#b5a384';c.fillRect(x-15,y-h-4,30,6);
-       if(s.wave?.places[g.player.id]===q)label(c,q,'避浪','#e9ffff',-29)
-     }
-     const r=s.ram;
-     if(r){
-       circle(c,r.gold,60,'#ffdd82','#f8ad2536');circle(c,r.blue,44,'#8edfff','#328df955');
-       label(c,r.gold,r.release?'让':'挡','#ffdd82',4);label(c,r.blue,'放','#acf1ff',4)
-     }
+     if(s.eddy){const e=s.eddy;circle(c,e,e.r,'#9cdbff',e.warn>0?'#84cfff27':'#0b548897',3);circle(c,e,e.r*(e.t%1),'#4badce')}
+     if(r){circle(c,r.gold,60,'#ffdd82','#f8ad2536');circle(c,r.blue,44,'#8edfff','#328df955')}
      if(s.wave){
        const d=s.wave.dir,t=datan2(d.y,d.x),p=pt(a,t,a.r*(s.wave.t/2-1));
        line(c,pt(p,t+PI/2,a.r),pt(p,t-PI/2,a.r),'#95e9ffb0',12)
      }
-     c.restore()
+     for(const q of s.cols){
+       circle(c,q,q.alive?29:58,q.alive?'#c6a77a':'#78e0f1','#283242bd');
+       const [x,y]=W2S(q.x,q.y);const h=q.alive?53:10;
+       c.fillStyle='#514d58';c.fillRect(x-12,y-h,24,h);c.fillStyle='#b5a384';c.fillRect(x-15,y-h-4,30,6)
+     }
+   },
+   draw(c,g,b,s){
+     const r=s.ram,q=s.wave?.places[g.player.id];
+     if(s.eddy)label(c,s.eddy,'水涡','#ade5ff',-18);
+     if(q)label(c,q,'避浪','#e9ffff',-29);
+     if(r){label(c,r.gold,r.release?'让':'挡','#ffdd82',4);label(c,r.blue,'放','#acf1ff',4)}
    }
  })
 })();

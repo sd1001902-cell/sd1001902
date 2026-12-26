@@ -136,8 +136,8 @@
      if(u.id!==b.target&&on(r,u,18))return walk(g,u,pt(u,r.a+PI/2,108),6);
      return 0
    },
-   draw(c,g,b,s,t){
-     c.save();const a=b.arena,r=s.ram;
+   ground(c,g,b,s){
+     const a=b.arena,r=s.ram;
      for(let i=0;i<8;i++)for(let j=-2;j<=2;j++){
        const p=pt(a,i*PI/4+j*.145,a.r+10),[x,y]=W2S(p.x,p.y);
        c.fillStyle='#553829';c.fillRect(x-3,y-7,6,8);
@@ -151,14 +151,17 @@
        m7Band(c,r.x,r.y,r.to.x,r.to.y,80);c.fillStyle=r.locked?'#fff8d088':'#9bafbf45';c.fill();
        c.strokeStyle=r.locked?'#fff9df':'#adb6c4';c.lineWidth=2;c.stroke();
        if(r.locked)for(let i=0;i<9;i++)circle(c,pt(b,TAU*i/9,45+(r.lock-r.t)*56),6,null,'#e8c78377');
-       const p=g.byId[r.mark];if(p){circle(c,p,30,'#ffcd75');label(c,p,r.locked?'闪':'等白线',r.locked?'#fff':'#d6d9df',-58)}
+       const p=g.byId[r.mark];if(p)circle(c,p,30,'#ffcd75')
      }
      if(s.fall)for(const q of s.fall.ends){
        const end=pt(q,q.a,q.l);m7Band(c,q.x,q.y,end.x,end.y,64);
        c.fillStyle='#ae342a69';c.fill();c.strokeStyle='#ff9371';c.stroke();
        line(c,q,pt(q,q.a,q.l*(1-s.fall.t/2.4)),'#886544',10)
      }
-     c.restore()
+   },
+   draw(c,g,b,s){
+     const r=s.ram,p=r?.to&&!r.from&&g.byId[r.mark];
+     if(p)label(c,p,r.locked?'闪':'等白线',r.locked?'#fff':'#d6d9df',-58)
    }
  })
 })();

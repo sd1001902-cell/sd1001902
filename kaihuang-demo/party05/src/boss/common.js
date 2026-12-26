@@ -162,7 +162,7 @@ function bpTop(c,g,t){
     const [x,y]=W2S(q.u.x,q.u.y);
     c.save();c.globalAlpha=Math.min(1,(2-q.done)*2);
     // 大个子的头顶可能在顶栏后面，压到顶栏下沿。
-    txt(c,'全队转火',x,Math.max(92,y-(utop(q.u)+24)*VIEW.z),'700 15px '+FONT,'#a8ffbf','center',3.5);
+    txt(c,'全队转火',x,Math.max(136,y-(utop(q.u)+24)*VIEW.z),'700 15px '+FONT,'#a8ffbf','center',3.5);
     c.restore()
   }
 }

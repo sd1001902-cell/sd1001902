@@ -123,27 +123,28 @@
      const goal=tank?(dist(b,f)>135?pt(f,angle(b,f),35):pt(f,side,105)):pt(f,side+PI+dsin(u.id*2.4)*.96,52);
      return walk(g,u,goal,24)
    },
-   draw(c,g,b,s){
-     c.save();const f=s.fog;
+   ground(c,g,b,s){
+     const f=s.fog;
      if(f){
+       // 雾只压暗地面。人和蚩尤画在雾上面，圈外也看得见谁掉队、它朝哪边。
        const [x,y]=W2S(f.x,f.y),r=140*VIEW.z;
-       // 首领身上的雾薄一层，圈外也看得见它的轮廓和朝向。
-       const [bx,by]=W2S(b.x,b.y),k=b.r*VIEW.z;
-       const body=()=>c.ellipse(bx,by-2.7*k,2.9*k,3.1*k,0,0,TAU);
-       c.save();c.beginPath();c.rect(0,0,LW,LH);c.ellipse(x,y,r,r*KY,0,0,TAU);c.clip('evenodd');
-       c.beginPath();c.rect(0,0,LW,LH);body();c.fillStyle='#050616bf';c.fill('evenodd');
-       c.beginPath();body();c.fillStyle='#05061652';c.fill();c.restore();
+       c.beginPath();c.rect(0,0,LW,LH);c.ellipse(x,y,r,r*KY,0,0,TAU);c.fillStyle='#050616bf';c.fill('evenodd');
        circle(c,f,140,'#ffe4a3','#ffd46417');
-       if(f.by)line(c,f,f.by,'#f6e5ae',2);
-       c.fillStyle='#41261c';c.fillRect(x-13,y-9,26,17);c.fillStyle='#efbb6a';c.fillRect(x-11,y-7,22,6);
-       for(const k of [-1,1]){c.beginPath();c.arc(x+9*k,y+8,5,0,TAU);c.fillStyle='#724627';c.fill();c.strokeStyle='#f1c58d';c.stroke()}
-       if(f.stop)label(c,f,'拔'+names[f.stop.id]+' '+Math.ceil(4-f.held),'#ffe9a0',-21)
      }
      for(const q of s.posts)if(!s.taken.has(q.id)){
-       circle(c,q,80,'#eabd777a','#fcdf8333');
-       line(c,q,{x:q.x,y:q.y-31},'#eab35b',4);label(c,q,names[q.id],s.posture===q?'#ff846d':'#ffeac3',-25)
+       circle(c,q,80,'#eabd777a','#fcdf8333');line(c,q,{x:q.x,y:q.y-31},'#eab35b',4)
      }
-     c.restore()
+     if(f){
+       const [x,y]=W2S(f.x,f.y);
+       c.fillStyle='#41261c';c.fillRect(x-13,y-9,26,17);c.fillStyle='#efbb6a';c.fillRect(x-11,y-7,22,6);
+       for(const k of [-1,1]){c.beginPath();c.arc(x+9*k,y+8,5,0,TAU);c.fillStyle='#724627';c.fill();c.strokeStyle='#f1c58d';c.stroke()}
+     }
+   },
+   draw(c,g,b,s){
+     const f=s.fog;
+     if(f?.by)line(c,f,f.by,'#f6e5ae',2);
+     for(const q of s.posts)if(!s.taken.has(q.id))label(c,q,names[q.id],s.posture===q?'#ff846d':'#ffeac3',-25);
+     if(f?.stop)label(c,f,'拔'+names[f.stop.id]+' '+Math.ceil(4-f.held),'#ffe9a0',-21)
    }
  })
 })();
