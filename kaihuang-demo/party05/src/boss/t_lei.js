@@ -1,0 +1,131 @@
+// 鸓 · 乘风。预览和实际击飞都使用同一个投影，包含首领碰撞圈和场边裁切。
+MOB.t_lei.abil=MOB.t_lei.abil.filter(a=>a.k==='twin');
+function ydWindLand(g,u,w){
+  const a=ydBearing(w,u),r=Math.max(w.r+u.r+1,dist(w,u)+w.dir*160);
+  const q={...ydPolar(w,a,r),r:u.r};
+  clampB(g,q);return q
+}
+function ydWindBegin(g,b,s,dir,delay=3.4,echo=false){
+  const F=fightBox(g),start=dist(b,{x:F.cx,y:F.cy})>105?datan2(F.cy-b.y,F.cx-b.x):g.rnd()*TAU;
+  const w=s.wind={x:b.x,y:b.y,r:b.r,dir,at:g.t+delay,seats:{},islands:[],echo};
+  for(let i=-1;i<=1;i++){
+    // 首领贴墙时把三座岛转向场内，保证预告的三个落点实际可达。
+    let a=start+i*TAU/3;
+    const want=dir>0?320:310;
+    for(let j=0;j<9&&boxReach(F,b.x,b.y,a,45)<want;j++)a-=i*.14;
+    const d=dir>0?Math.min(340,boxReach(F,b.x,b.y,a,39)):Math.min(162,boxReach(F,b.x,b.y,a,19)-160);
+    w.islands.push({...ydPolar(w,a,d),d,a,n:0})
+  }
+  const order=liveP(g).sort((x,y)=>(y===g.player)-(x===g.player));
+  for(const p of order){
+    let chosen,score=Infinity,pt;
+    for(const f of w.islands){
+      if(f.n>=4)continue;
+      const offset=p===g.player?0:[.145,-.145,.187,-.187][f.n];
+      const angle=f.a+offset*(dir===1?1:2);
+      const r=Math.max(b.r+p.r+8,f.d-dir*160-(dir===1?0:9));
+      const q=ydPolar(w,angle,r),v=dist(q,p)+f.n*26;
+      if(v<score){score=v;chosen=f;pt=q}
+    }
+    if(chosen){chosen.n++;w.seats[p.id]=pt}
+  }
+  b.wind=delay;b.swing=null;b.bc={id:'rideWind',n:dir===1?'赤翅向外':'黑翅向内',t:0,dur:delay,intr:0,hard:1,ab:{}};
+  khCall(g,'rideWind',dir===1?'赤翅外推，把落点对准羽岛':'黑翅内吸，站到羽岛外侧');
+  return w
+}
+function ydWindTick(g,b,s){
+  const w=s.wind;if(!w||g.t+1e-6<w.at)return;
+  if(!w.flying){
+    w.flying=true;w.end=g.t+14*TICK;w.shadows={};
+    for(const u of liveP(g)){
+      const q=w.shadows[u.id]=ydWindLand(g,u,w);
+      u.kb={vx:(q.x-u.x)/(14*TICK),vy:(q.y-u.y)/(14*TICK),t:14*TICK-.001,wall:0,stun:0,s:b.id};
+      u.stun=Math.max(u.stun,14*TICK);cancelCast(g,u);u.dash=null
+    }
+    return
+  }
+  if(g.t+.0001<w.end)return;
+  const safe=new Set(),gold=new Set();
+  s.burns??={};
+  for(const p of liveP(g)){
+    const q=w.shadows[p.id];if(q){p.x=q.x;p.y=q.y;p.kb=null}
+  }
+  for(const f of w.islands){
+    const group=liveP(g).filter(p=>dist(p,f)<=90&&!safe.has(p.id)).sort((p,q)=>dist(p,f)-dist(q,f));
+    for(const p of group.slice(0,4))safe.add(p.id);
+    if(group.length&&dist(group[0],f)<=34)gold.add(group[0].id)
+  }
+  for(const p of liveP(g)){
+    if(!safe.has(p.id)){
+      if(p===g.player)khReviewFault(g,s.id);
+      const burns=s.burns[p.id]=(s.burns[p.id]||0)+1;
+      raidHit(g,b,p,(g.heroic?.45+.44*(burns-1):.30)*b.dmgK,'焚风')
+    }
+    if(safe.has(p.id))s.burns[p.id]=0;
+    if(gold.has(p.id))s.feather[p.id]=g.t+8
+  }
+  if(!w.echo&&!gold.has(g.player.id))s.hard=false;
+  s.wind=null;
+  if(w.again)ydWindBegin(g,b,s,-1,3)
+}
+function ydWindDuty(g,b,s,u){
+  const w=s.wind;
+  if(!w)return 0;
+  if(w.flying||u.kb)return 1;
+  const q=w.seats[u.id];
+  return q?ydAim(g,u,q,6,b):0
+}
+function ydWindDraw(c,g,b,s){
+  const w=s.wind;if(!w)return;
+  const p=g.player,land=w.shadows?.[p.id]||ydWindLand(g,p,w);
+  const col=w.dir===1?'#ff7955':'#b3a2ff';
+  c.save();
+  for(const f of w.islands){
+    ydDisc(c,f,90,'#7ee6ee','#0e9fa64d');
+    ydDisc(c,f,34,'#ffca56','#e8b13c55',1.2);
+    // 羽轴与斜羽枝
+    const a={x:f.x-11,y:f.y+18};
+    ydPathInk(c,[a,{x:f.x+11,y:f.y-18}],'#ffe192',3);
+    for(let i=-1;i<=1;i++){
+      const x=f.x+i*5,y=f.y-i*8;
+      ydPathInk(c,[{x:x-4,y:y-11},{x,y},{x:x+12,y:y-1}],'#ffe192',2)
+    }
+    for(let i=0;i<3;i++){
+      const h=ydPolar(w,f.a,f.d-w.dir*(76-i*18));
+      ydPathInk(c,[ydPolar(h,f.a+2.4,w.dir*13),h,ydPolar(h,f.a-2.4,w.dir*13)],col)
+    }
+  }
+  const k=w.dir,[x,y]=W2S(b.x,b.y);
+  c.save();c.translate(x,y-38);c.scale(k,1);
+  for(let i=0;i<4;i++){
+    c.beginPath();c.moveTo(8,-5);c.quadraticCurveTo(20,-26,31+i*6,-35+i*9);
+    c.quadraticCurveTo(24,-2,8,0);c.fillStyle=k===1?'#cf493b':'#252437';c.fill();
+    c.strokeStyle=col;c.lineWidth=1.7;c.stroke()
+  }
+  c.restore();
+  if(p.alive){
+    const ok=w.islands.some(f=>dist(f,land)<=90);
+    c.setLineDash([5,5]);ydPathInk(c,[p,land],ok?'#8affae':'#ffc39a');c.setLineDash([]);
+    ydDisc(c,land,24,ok?'#91ffb4':'#ffc9b1',ok?'#0db562ad':'#c63732ac',3)
+  }
+  ydGuideMarks(c,w.islands,'羽','#ffd675');
+  c.restore()
+}
+khPlan('t_lei',{
+  name:'乘风',notes:['两坦合接齐啄，乘风看落点','落地先救岛外队友','赤翅外推，黑翅内吸，瞄准金羽'],
+  title:'御风',fault:['落在岛外','落点变绿可清灼伤，每岛至多四人'],
+  init(g,b,s){s.next=s.start+9;s.feather={}},
+  tick(g,b,s){
+    if(!s.wind&&g.t>=s.next&&!b.bc&&!g.yd.twin){
+      const twice=b.hp<=b.hpMax*.5;
+      bpRound(g);s.next=g.t+24;
+      ydWindBegin(g,b,s,twice||s.rounds%2?1:-1).again=twice
+    }
+    ydWindTick(g,b,s)
+  },
+  duty:ydWindDuty,task(g,b,s){return s.wind},
+  damage(g,b,s,src,tg,v){return s.feather[src?.id]>g.t?v*1.25:v},
+  heal(g,b,s,src,tg,v){return s.feather[src?.id]>g.t?v*1.25:v},
+  draw:ydWindDraw
+});
+bpTune('t_lei',[1.71,1.36,1.49],[1.34,1.16,1.27]);

@@ -378,3 +378,38 @@ function ydTurnBow(c,q,a,half,r,col,fill){
   for(let i=0;i<=22;i++)pts.push(ydPolar(q,a+half*(i/11-1),r));
   ydPathInk(c,pts,col,1.8,fill)
 }
+// 交互物真身保留在世界坐标。仅当中心出屏或落进操作区时，在指向它的射线上补一枚小标。
+function ydGuideMarks(c,points,label,color){
+  const h=HUD,v=h.vitals,m=h.map,r=h.retreat;
+  if(!v||!m||!r)return;
+  const buttons=[...h.btn,h.buff,h.cyc,h.pot,h.joy,h.mount,h.menu];
+  const taken=[];
+  function clear(x,y,pad){
+    if(x<SAFE.l+pad||x>LW-SAFE.r-pad||y<pad||y>LH-SAFE.b-pad)return false;
+    if(y<56+pad&&x>LW/2-174-pad&&x<LW/2+207+pad)return false;
+    if(x<SAFE.l+168+pad&&y<r.y+r.h+pad)return false;
+    if(x>m.x-pad&&y<m.y+m.h+pad)return false;
+    if(x>v.x-pad&&x<v.x+v.w+pad&&y>v.y-49-pad)return false;
+    for(const q of buttons)if(q&&(x-q.x)**2+(y-q.y)**2<(q.r+pad)**2)return false;
+    return true
+  }
+  c.save();
+  for(const p of points){
+    const [x,y]=W2S(p.x,p.y);
+    if(clear(x,y,7))continue;
+    const X=LW*.5,Y=LH*.46,dx=x-X,dy=y-Y,d=len2(dx,dy);
+    if(d<1)continue;
+    for(let j=Math.min(d,LW);j>16;j-=6){
+      const a=X+j*dx/d,b=Y+j*dy/d;
+      if(!clear(a,b,17)||taken.some(q=>(q[0]-a)**2+(q[1]-b)**2<31*31))continue;
+      taken.push([a,b]);
+      c.save();c.translate(a,b);c.rotate(datan2(dy,dx));
+      c.fillStyle=color;c.strokeStyle='#191824';c.lineWidth=1.6;
+      c.beginPath();c.moveTo(19,0);c.lineTo(10,-5);c.lineTo(10,5);c.closePath();c.fill();c.stroke();
+      c.fillStyle='#121520ef';c.strokeStyle=color;
+      c.beginPath();c.arc(0,0,10,0,TAU);c.fill();c.stroke();c.restore();
+      txt(c,label,a,b,'700 12px '+FONT,color,'center',2);break
+    }
+  }
+  c.restore()
+}
