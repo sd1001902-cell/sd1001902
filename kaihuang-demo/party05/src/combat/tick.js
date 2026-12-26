@@ -151,7 +151,7 @@ function tickG(G) {
     if (u.team === 1) { if (u.combat) G.calm = 0; mobAI(G, u, dt) } else if (u !== P) botAI(G, u, dt); else if (!manual) { if (G.kind === 'field') soloAI(G, u, dt); else botAI(G, u, dt) }
   }
   for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') {
-    if(G.stage?.fork)ksStarWaypoint(G,u);
+    if(G.tw)twGuide(G,u);else if(G.stage?.fork)ksStarWaypoint(G,u);
     unitUpdate(G, u, dt)
   } }
   // 飞行物
@@ -271,6 +271,7 @@ function newDungeon(ps, id, seed, opts) {
   for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
   if(G.ks)for(const u of G.party)if(u.kind==='bot'){u.ksLoan=true;khGuildBind(u)}
   G.five = khFiveMap(DG);
+  if(G.ks&&DG.trail)twBind(G,opts.ks.trail);
   nextStage(G); return G;
 }
 function nextStage(G) { setupStage(G, G.stageI + 1, false) }
@@ -313,8 +314,9 @@ function setupStage(G, index, travel) {
   mech6Stage(G);      /* 第五个小副本 */
   if (!travel) ev(G, { k: 'stage', i: G.stageI });
 }
-function retryStage(G) { if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
+function retryStage(G) { if(G.tw)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
 function dungeonTick(G, dt) {
+  if(G.tw)return twTick(G,dt);
   if (G.big) return raidMapTick(G, dt);      /* 团本大地图 */
   if (G.ks) { ksTick(G, dt); if(G.state!=='play')return }      /* 山海秘境：毒池、点燃、狂怒、小鲲、九婴啼 */
   if (G.cleared || !G.pull) { if (G.five) khFiveTravel(G); return }

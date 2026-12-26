@@ -41,8 +41,9 @@ const khBestiary=(()=>{
     c.save();c.globalAlpha*=min(1,alpha);c.fillStyle=grad;c.fillRect(x-r,y-r,2*r,2*r);c.restore()
   }
   function tile(key,x,y,w,h,draw){
+if(G?.tw&&(owner.id==="badger"||owner.id==="golem"))draw=twBossArt[owner.id][key]||draw;
     if(!useCache){c.save();draw();c.restore();return}
-    const name=owner.id+'/'+ss+'/'+key;
+    const name=(G?.tw?"ks/":"")+owner.id+'/'+ss+'/'+key;
     let a=layers.get(name);
     if(!a){
       const cv=document.createElement('canvas'),margin=3;
@@ -65,7 +66,8 @@ const khBestiary=(()=>{
     c.save();c.translate(x,y);c.scale(dir*k*(1+.06*o.dead),k*(1-.48*o.dead));
     c.lineJoin=c.lineCap='round';
     try{
-      d.painter(o);
+      if(G?.tw&&(d.id==="badger"||d.id==="golem"))twBossArt.contact(o,d.id);
+d.painter(o);
       if(o.hit&&!o.low&&o.dead<.1){shine(.09*d.w,-.55*d.h,8,white)}
     }finally{c.restore();c=null;owner=null;useCache=false}
   }

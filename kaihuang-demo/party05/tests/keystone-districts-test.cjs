@@ -1,6 +1,6 @@
 'use strict';
 // node tests/keystone-districts-test.cjs [index.html] [--auto] [副本 ID]
-// 默认验证每条分支、首通联动、复活、折返、守卫、碰撞、嘲讽和镇压度。
+// 默认验证每条分支、联动、复活、折返、补怪、碰撞、嘲讽和镇压度，沿导航逐段行走、手动结算击杀。
 // --auto 额外让同装等五人队从入口打到结算，走每一种路线组合。
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
@@ -21,39 +21,63 @@ function tests(){
   };
   const patrol=g=>g.units.filter(e=>e.team===1&&e.alive);
   const step=g=>{tickG(g);g.ev.length=0};
-  function defeat(g,list){
-    assert(list.length);
+  // 通过实地下一步来验证指路。每步最多走 42 码，导航不能隔着深渊直接指向远端。
+  function walk(g){
+    const q=g.tw,p=g.player,index=q.next,room=groups[index][0];
+    const msg=g.dgId+' '+q.a+'/'+q.b+' → '+room+' 组 '+index;
+    for(let n=0;n<900;n++){
+      const h=twHeading(g);
+      assert(h,msg+' 缺少指路');
+      const [dx,dy]=twRadarProject(h.tx,h.ty,h.x,h.y,96,74);
+      assert(Math.abs(Math.atan2(dy,dx)-h.angle)<1e-6,msg+' 雷达箭头反向');
+      if(Math.hypot(h.x-h.gx,h.y-h.gy)<14){
+        assert.equal(q.where,room,msg+' 位置错误');
+        assert.equal(g.stage.n,rooms[room].name);
+        return
+      }
+      const probe={x:p.x,y:p.y};
+      assert(!twMove(g,probe,h.gx,h.gy,3),msg+' 卡在路点 '+JSON.stringify(h));
+      const a=Math.atan2(probe.my*KY,probe.mx);
+      assert(Math.abs(angDiff(a,h.angle))<1e-5,msg+' 行走和导航相反');
+      const step=Math.min(42,probe.togo);
+      p.px=p.x;p.py=p.y;p.x+=probe.mx*step;p.y+=probe.my*step;
+      twClamp(g,p);
+      assert(twFind(g,...plane(p))>=0,msg+' 越出地形');
+      g.t+=.25;dungeonTick(g,TICK);
+      assert.equal(q.next,index,msg+' 未开怪意外切换目标');
+    }
+    assert.fail(msg+' 到不了目标 '+JSON.stringify(twHeading(g)))
+  }
+  function defeat(g){
+    const q=g.tw,index=q.next,s=groups[index],before=g.ks.sup;
+    const list=patrol(g).filter(e=>e.twIdx===index);
+    assert.equal(list.length,s[4].split(' ').length);
     engage(g,list[0],g.tank);
-    for(const e of list)kill(g,e,g.tank);
-    step(g);
-  }
-  function clearLane(g,l){
-    const {lanes,wall}=g.stage.fork;
-    if(wall&&l===1){
-      const boar=patrol(g).find(e=>e.starRam);
-      ksStarCrash(g,boar,{ab:{len:420},ang:-PI/2});assert(g.ks.star.open);
+    assert(!twCanSkip(g)&&!twHeading(g));
+    assert(patrol(g).every(e=>!!e.combat===(e.twIdx===index)),'误拉旁边的怪');
+    const ram=list.find(e=>e.twRam);
+    if(ram){
+      twRamCrash(g,ram,{ab:{len:495,w:90},ang:PI/2});assert(!q.wall.open);
+      twRamCrash(g,ram,{ab:{len:495,w:90},ang:-PI/2});assert(q.wall.open);
     }
-    lanes[l].packs.forEach((pack,p)=>{
-      assert(ksStarOrder(g,g.stageI,l));
-      const list=patrol(g).filter(e=>e.starLane===l&&e.starPack===p);
-      assert.equal(list.length,pack.length);
-      defeat(g,list);
-    });
-    assert(ksStarPassed(g.ks,g.stageI,l));
-    assert(!g.cleared);
-    assert(ksStarSelect(g).ksWave);
+    for(const e of list){kill(g,e,g.tank);if(e.alive&&e.m6egg)kill(g,e,g.tank)}
+    dungeonTick(g,TICK);
+    assert(q.beaten[index]);
+    assert.equal(g.ks.sup,Math.min(KS_NEED,before+s[3]));
   }
-  function inspect(g,i){
-    const f=g.stage.fork;
-    assert.equal(f.lanes.length,i===0?3:2);
-    for(const e of patrol(g))assert(!ksStarBlocked(f.blocks,e,e,e.r),e.mob+' 被卡在地形里');
-    for(const [x0,y0,x1,y1] of f.blocks){
-      const p={px:x0-30,x:x1+30,py:(y0+y1)/2,y:(y0+y1)/2,r:15};
-      ksStarClamp(g,p);assert(p.x<=x0-p.r,'位移穿墙');
-    }
+  function inspect(g){
+    const q=g.tw;
+    assert.equal(rooms.length,11);assert.equal(new Set(rooms.map(r=>r.name)).size,11);
+    assert.deepEqual(rooms.map(r=>r.zone),[2,q.a,6,7,8,q.b,11,12,13,14,15]);
+    assert.equal(groups.filter(s=>!s.extra).reduce((acc,s)=>acc+s[3],0),KS_NEED);
+    assert.equal(groups.filter(s=>s.extra).reduce((acc,s)=>acc+s[3],0),2000);
+    assert(patrol(g).every(e=>twFind(g,...plane(e))>=0),'出生点越界');
+    const p=g.player,probe={px:p.x,py:p.y,x:p.x+2400,y:p.y};
+    twClamp(g,probe);
+    assert(twFind(g,...plane(probe))>=0&&probe.x<p.x+2300,'位移穿墙');
   }
   function taunt(g){
-    const t=g.tank,target=patrol(g).find(e=>e.ksWave),idle=patrol(g).find(e=>e.starLane!=null);
+    const t=g.tank,target=patrol(g).find(e=>e.twIdx===0),idle=patrol(g).find(e=>e.twIdx===1);
     Object.assign(t,{x:target.x,y:target.y});
     Object.assign(idle,{x:target.x+16,y:target.y});
     engage(g,target,t);
@@ -65,28 +89,42 @@ function tests(){
     }
   }
   function verifyLink(g,id,a){
-    const link=ksStarRelay(g.ks,2),stage=g.stage;
-    assert.equal(g.ks.star.relay,a);
-    assert.equal(link,KS_RELAY[id][a]);
-    const live=patrol(g);
-    if(link.cut){
-      assert.equal(ksStarGuards(g.ks,2).length,4);
-      assert.equal(g.ks.req['2:w4'],undefined);
-    }else{
-      const expected=stage.fork.lanes.flatMap(b=>b.packs.flat());
-      assert(expected.includes(link.mob));
-      if(link.swap){
-        assert(!live.some(e=>e.mob===link.mob));
-        assert.equal(live.filter(e=>e.mob===link.swap).length,expected.filter(m=>m===link.swap||m===link.mob).length);
-      }else for(const e of live.filter(e=>e.mob===link.mob)){
-        if(link.burst)assert(MOB[e.mob].burst&&!e.def.burst);
-        if(link.stop){
-          const match=s=>s.k===link.stop||s.eff===link.stop;
-          assert(MOB[e.mob].abil.some(match)&&!e.abil.some(s=>match(s.a)));
-        }
-        assert(!e.def.noauto||e.abil.length,'联动清空了怪物的全部攻击');
+    const link=KS_RELAY[id][a-3];
+    const live=patrol(g).filter(e=>groups[e.twIdx][0]===6&&groups[e.twIdx].pack===1);
+    const guards=id==='ruins'?['zealot','zealot','zealot','acolyte','shard']:KS_FORKS[id][2].guards;
+    const expected=guards.slice(id==='ruins'&&link.cut?1:0,id!=='ruins'&&link.cut?-1:undefined);
+    assert.deepEqual(live.map(e=>e.mob),expected.map(m=>m===link.mob&&link.swap||m),id+' 联动守卫名单');
+    for(const e of live){
+      if(e.mob==='tg_feiyi')assert(e.m6fl,'援军翻鳞未初始化');
+      if(e.mob!==link.mob)continue;
+      if(link.burst)assert(MOB[e.mob].burst&&!e.def.burst);
+      if(link.stop){
+        const match=s=>s.k===link.stop||s.eff===link.stop;
+        assert(MOB[e.mob].abil.some(match)&&!e.abil.some(s=>match(s.a)));
       }
+      assert(!e.def.noauto||e.abil.length,'联动清空了怪物的全部攻击')
     }
+  }
+  function backfill(id,a,b){
+    // 跳掉前两区共25%，侧翼只有20%，需自行找回一组并能重新从远端走到尾王。
+    const g=make(id),q=g.tw;
+    assert(twChoose(g,a,b));
+    while(groups[q.next][0]<2)assert(twSkip(g));
+    let extras=0,back=0;
+    for(let n=0;n<=groups.length&&g.state==='play';n++){
+      const s=groups[q.next];
+      if(s.extra)extras++;
+      if(s[0]<2){
+        assert.equal(extras,4);
+        assert.equal(g.ks.sup,9500);
+        assert(q.skipped[q.next]);
+        back++
+      }
+      walk(g);defeat(g)
+    }
+    assert.equal(back,1);
+    assert.equal(g.result,'win');
+    assert.equal(g.ks.sup,KS_NEED)
   }
   function simulated(id,a,b){
     const g=make(id,true,[KS_WEEK[(a*2+b)%KS_WEEK.length]]);
@@ -99,13 +137,12 @@ function tests(){
       for(const aff of Object.keys(KS_AFF))m[id+'_'+aff]=KH_MASTERY_CAP;
       u.ksName=null;
     }
-    assert(ksStarOrder(g,0,a)&&ksStarOrder(g,2,b));
+    assert(twChoose(g,a,b));
     for(let n=0;n<60000&&!g.result;n++){step(g);if(g.state==='wipe')retryStage(g)}
     const msg=id+' '+a+'→'+b;
     assert.equal(g.result,'win',msg);
     assert.equal(g.ks.sup,10000,msg+' 误拉或漏怪');
-    assert(ksStarPassed(g.ks,0,a)&&ksStarPassed(g.ks,2,b),msg);
-    assert.equal(g.ks.star.relay,a);
+    assert(g.tw.a===a&&g.tw.b===b&&groups.every((s,i)=>s.extra||g.tw.beaten[i]),msg);
     assert.equal(g.ks.res.inTime,g.ks.res.time<=g.ks.limit);
     console.log(msg,g.ks.aff.join(','),Math.round(g.ks.res.time)+'/'+g.ks.limit+'s');
   }
@@ -114,31 +151,48 @@ function tests(){
     if(only&&id!==only)continue;
     const normal=DUNGEON[id],dg=ksDungeonDef(id);
     assert(!normal.star&&!normal.stages.some(s=>s.fork));
-    for(const i of [1,3,4])assert.equal(dg.stages[i],normal.stages[i]);
-    assert.equal(new Set(dg.stages.flatMap(s=>[s.n,...(s.fork?.lanes||[]).map(a=>a.n)])).size,10);
-    for(const a of [0,1,2])for(const b of [0,1]){
-      const g=make(id),k=g.ks;
-      assert.equal(k.star.relay,null);assert(ksStarOrder(g,2,b));assert(!g.pull);
-      inspect(g,0);clearLane(g,a);assert.equal(k.sup,3000);
-      assert.equal(k.star.relay,a);taunt(g);
-      defeat(g,patrol(g).filter(e=>e.ksWave));assert(g.cleared&&k.sup===5000);
-      g.five.done=2;setupStage(g,2);
-      inspect(g,2);verifyLink(g,id,a);
-      g.player.y=g.five.gap/2+10;khFiveTravel(g);assert.equal(g.stageI,1);
-      g.player.y=-g.five.gap/2-10;khFiveTravel(g);assert.equal(g.stageI,2);
-      verifyLink(g,id,a);retryStage(g);verifyLink(g,id,a);
-      clearLane(g,b);assert.equal(k.sup,8000);
-      const guards=patrol(g).filter(e=>e.ksWave);
-      assert.equal(guards.length,ksStarGuards(k,2).length);
-      for(const e of guards)if(e.mob==='tg_feiyi')assert(e.m6fl,'援军翻鳞未初始化');
-      defeat(g,guards);assert(g.cleared&&k.sup===10000);
-      assert(Object.keys(k.req).every(key=>k.dead[key]));
+    assert(dg.trail&&dg.stages.length===1);
+    taunt(make(id));
+    for(const a of [3,4,5])for(const b of [9,10]){
+      const g=make(id),q=g.tw,k=g.ks;
+      assert(twChoose(g,a,b));inspect(g);
+      assert.equal(q.front,3);assert(!twSelectRoom(g,4));
+      // 广场两队都能跳，进支路后折返补一队，另一队用后半程侧翼替代。
+      assert(twSkip(g)&&twSkip(g));assert.equal(k.sup,0);assert(q.skipped[0]&&q.skipped[1]);
+      walk(g);assert(k.go&&twLocked(g,'a'));assert(!twChoose(g,a===5?4:5,b));
+      defeat(g);
+      const score=k.sup;
+      assert(twSelectRoom(g,0));walk(g);assert.equal(k.sup,score);assert.equal(q.next,0);
+      defeat(g);assert.equal(k.sup,score+500);
+      let extra=0,verified=false;
+      for(let n=0;n<=groups.length&&g.state==='play';n++){
+        const i=q.next,s=groups[i],r=s[0];
+        if(twRequired(i))assert(!twSkip(g),'不能跳过首领或破墙守卫');
+        if(k.sup<KS_NEED)assert(!twSelectRoom(g,10),'镇压不足不能直达尾王');
+        if(s.extra)extra++;
+        walk(g);inspect(g);
+        if(r===6&&!verified){
+          verifyLink(g,id,a);
+          const before=k.sup,dead=JSON.stringify(k.dead),start=k.t0;
+          engage(g,patrol(g).find(e=>e.twIdx===i),g.tank);
+          for(const p of g.party)kill(g,p,g.boss);
+          assert.equal(g.state,'wipe');retryStage(g);
+          assert.equal(q.where,6);assert.equal(q.next,i);assert.equal(k.sup,before);
+          assert.equal(k.t0,start);assert.equal(k.deaths,5);assert.equal(JSON.stringify(k.dead),dead);
+          assert(twLocked(g,'a')&&twLocked(g,'b'));verifyLink(g,id,a);walk(g);
+          verified=true
+        }
+        defeat(g);
+      }
+      assert.equal(g.result,'win');assert.equal(k.res.sup,KS_NEED);assert(verified);
+      assert.equal(extra,1,'侧翼组替代广场');assert(!q.beaten[1]&&q.skipped[1]);
+      backfill(id,a,b);
       if(run)simulated(id,a,b);
       cases++;
     }
   }
   assert(cases>0);
-  console.log('通过 · 秘境分区、跨区联动、群嘲隔离、折返与镇压度',cases,'组');
+  console.log('通过 · 秘境分区、跨区联动、群嘲隔离、双向指路、团灭、折返与侧翼补怪',cases,'组');
 }
 const disk=new Map(),math=Object.create(Math);
 let seed=4091;
@@ -147,4 +201,4 @@ const env={run:process.argv[3]==='--auto',only:process.argv[4],assert,console,Ma
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)},
   performance:{now:()=>0},window:{addEventListener(){}},setInterval(){},
   document:{hidden:true,querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
-new Script(js.replace('/* party05-end */',()=>'(()=>{'+suit+'('+tests.toString()+')()})()'),{filename:page}).runInNewContext(env,{timeout:300000});
+new Script(js.replace('/* party05-end */',()=>'(()=>{'+suit+'('+tests.toString()+')()})()'),{filename:page}).runInNewContext(env,{timeout:env.run?1200000:300000});

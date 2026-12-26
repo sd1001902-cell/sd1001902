@@ -91,7 +91,7 @@ function onDown(e) {
   if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
   if (HUD.mapBig) {
     if(khHasAtlas(G))return ntAtlasDown(G,p,e);
-    if(G.ks?.star) ksStarTap(G,p);
+    if(G.tw){if(twMapTap(p))return}else if(G.ks?.star) ksStarTap(G,p);
     HUD.mapBig = false; sfx('click', .6); return
   }
   if (G.kind==='dungeon') {
@@ -211,6 +211,7 @@ function khSetMode(mode){
   if(G.five){G.five.walk=false;G.five.order=false}
   if(G.ks?.star){G.ks.star.order=null;G.ks.star.pull=0}
   p.chase=null;p.queue=null;p.mx=I.mx;p.my=I.my;
+  if(G.tw)twResetAI(p);
   I.hold.fill(0);I.press.length=0;I.pot=0;
   setAuto(mode===2);
   G.khBasic=mode===1;
@@ -230,6 +231,7 @@ function khCycleMode(){
 }
 /* —— 场景 —— */
 function resetPlay() {
+  if(twArtId||twRequest)twReleaseArt();
   // 离开五人本即释放底图、石桥与场景物件的引用，避免回城后占用画布内存。
   if(SCENE.kind==='five'){SCENE.g=null;SCENE.props=[];SCENE.kind=SCENE.key=''}
   HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
@@ -333,6 +335,8 @@ function metaEvents() {
     } break;
     case 'respawn': toast('回到营地了。脱战几秒会自己回血'); CAM.x = P.x; CAM.y = P.y; break;
     case 'stage': afterStage(); break;
+    case 'twBreach':banner(e.by==='charge'?'裂墙崩塌 · 捷径已开':'爆破完成 · 道路已通','#f8cf82',2);break;
+    case 'twEnter':banner(e.place,'#ffe3a9',1.55);break;
     case 'fiveShift':
       // 过桥只切换本区的统计基准，镜头、行走和全程战绩连续。
       khStageStart(); meterSnap();
@@ -361,6 +365,7 @@ function khCanOrderTank(g){
     g.tank !== g.player && g.tank?.alive && g.player.y <= 330 && g.state === 'play' && !PEND;
 }
 function slowTick() {
+  if(G.tw)return twContext(G);
   const P = G.player; HUD.ctxOn = null; if (!P.alive) return;
   if (G.big) { raidCtx(); return }      /* 团本大地图：附近有怪就出「开怪」 */
   if (G.kind === 'field' && G.auto) { const O = G.autoOpt; if (G.manual) autoAnchor(); const inCamp = len2(P.x - G.camp[0], P.y - G.camp[1]) < 340; if (G.manual && inCamp) O.stay = true; if (!inCamp) O.stay = false; O.hold = inCamp && O.stay; autoWiden(G, P, O); O.mobs = []; for (const id in CH.q) { const o = QBY[id].obj, s = CH.q[id]; if ((o.k === 'kill' || o.k === 'collect') && s.n < qNeed(QBY[id])) for (const m of o.mobs) O.mobs.push(m) } }
@@ -537,7 +542,7 @@ function boot() {
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
-  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
+  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape'&&SCREEN==='trail'){twClose();return}if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
     if(k==='escape')ntAtlasClose();
     if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
       ntAtlasStop(G);ntAtlasClose();KEYS[k]=1;e.preventDefault();

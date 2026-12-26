@@ -47,10 +47,12 @@ function ksAffixes(lv, t = Date.now()) {
   return out;
 }
 const KS_CROWN='镇石登峰者';
-// +5 同时开始第二词缀。给首轮磨合留出时间，逐层过渡到原来的 +10 曲线。
+// 成绩未标期限的旧场次仍按当时的五本限时计分，避免更新后凭空改分。
 const KS_EARLY_LIMIT = [0,0,1.14,1.14,1.13,1.15,1.14,1.125,1.11,1.10];
-const ksLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*
+const ksLegacyLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*
   (KS_EARLY_LIMIT[lv] || 1+.018*clamp((lv||5)-5,0,5)+.024*clamp((lv||5)-10,0,5)));
+const KS_TRAIL_LIMIT = 12 * 60;
+const ksLimit = (dg,lv) => KS_DG.includes(dg) ? KS_TRAIL_LIMIT : ksLegacyLimit(dg,lv);
 const ksDgN = dg => DUNGEON[dg] ? DUNGEON[dg].n : dg;
 
 /* —— 角色身上的镇石、周记录 —— */
@@ -101,7 +103,8 @@ function ksEnsure(ch, rnd = MRND) {
 // 每个本只记最好的一次：层数为主（每层 20 分），限时内按剩余时间再加最多 10 分；超时按低一层算，超得越多扣得越多。
 // 五个本都打到 N 层限时，秘境分大约是 100×N+200（八层约一千，十层约一千二），频道里喊的「分 1000 以上」就按这个来。
 function ksDgScore(r, dg) {
-  if (!r || !(r.lv >= KS_MIN)) return 0; const lim = ksLimit(dg,r.lv), f = r.time / lim;
+  if (!r || !(r.lv >= KS_MIN)) return 0;
+  const lim = r.limit===KS_TRAIL_LIMIT ? KS_TRAIL_LIMIT : ksLegacyLimit(dg,r.lv), f = r.time / lim;
   return r.inTime ? Math.round(40 + 20 * r.lv + 10 * clamp(1 - f, 0, 1)) : Math.max(0, Math.round(40 + 20 * (r.lv - 1) - 10 * clamp(f - 1, 0, 1)));
 }
 function ksScore(ch) { let s = 0; for (const dg of KS_DG) s += ksDgScore(ch && ch.ksBest && ch.ksBest[dg], dg); return s }
@@ -153,6 +156,8 @@ function ksChestOpen(ch, slot, rnd = MRND) {
 /* —— 进本：用满级的本，怪按层数缩放 —— */
 function ksDungeonDef(id) {
   const d={ ...DUNGEON[id], lv: LV_CAP, ks: 1 };
+  if(KS_DG.includes(id))return {...d,star:true,trail:1,
+    stages:[{n:twRealmDefs[id].names[2],room:'hall',w:40000,h:40000,mobs:[]}]};
   return ksStarDungeon(d,id);
 }
 // 以天鬼泽（满级五人本）为准，把前四个本的小怪、首领血量换算成同一量级，层数再往上乘
@@ -199,10 +204,11 @@ function ksInit(G, id, o) {
   G.dmgT = K.tald.slice();
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
-  G.ks = { dg: id, lv, wk: weekKey(Date.now()), aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id,lv), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
+  G.ks = { dg: id, lv, wk: weekKey(Date.now()), aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id,lv), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: G.dg.star ? {} : ksReqShare(id),
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {},
     reviewCasts:{kick:0,miss:0}, affDamage:0, affBy:{}, feast:[], feastUntil:0 };
   if(G.dg.star)ksStarInit(G);
+  if(G.dg.trail)G.ks.req={};
 }
 // 「打够多少血才松口」这类门槛：怪的血涨多少，门槛只按开根号涨，不然高层第一下就打不够、一叼一个死
 function ksNeedK(G) {
@@ -218,6 +224,7 @@ function ksMark(G, e, S) {
   e.ksBig = e.kind === 'boss' || MOB[e.mob].hp >= avg * 1.3 ? 1 : 0;
 }
 function ksSpawn(G, index, S) {
+  if(G.tw)return twGenerate(G);
   if(S.fork)return ksStarSpawn(G,index,S);
   const K = G.ks, N = ksNorm(K.dg), hk = (S.hpK || 1) * (S.boss ? N[1] : N[0]);
   S.mobs.forEach(([m, x, y], j) => {
@@ -231,6 +238,7 @@ function ksSpawn(G, index, S) {
 }
 // 可选小怪：清过的厅回来也在（还没打的那几队）
 function ksOptSpawn(G, index) {
+  if(G.tw)return;
   const S = G.dg.stages[index]; if (!S || S.boss) return;
   if(S.fork)return ksStarSpawn(G,index,S);
   const N = ksNorm(G.ks.dg), hk = (S.hpK || 1) * N[0], types = [S.mobs[0][0], S.mobs[Math.floor(S.mobs.length / 2)][0], S.mobs[S.mobs.length - 1][0]];
@@ -268,12 +276,13 @@ function ksTick(G, dt) {
   let fighting = false, boss = null, left = false;
   for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy) boss = u } else if (!u.ksOpt) left = true }
   // 打完可选小怪、或者小怪厅里只打了一队可选的：回到没开打的状态，门和寻路照常；必打的都死了就让本区照常清场
-  if (!G.stage.fork && G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
-  if (!G.stage.fork && !fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
-  if (!K.go && fighting) { K.orKey=G.player?.flags?.khOrange; K.orCom=G.player?.flags?.khOrCom; K.go = true; K.t0 = G.t }   // 第一次开怪才开始计时
+  if (!G.tw && !G.stage.fork && G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
+  if (!G.tw && !G.stage.fork && !fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
+  if (!K.go && (fighting || G.tw&&G.pull)) { K.orKey=G.player?.flags?.khOrange; K.orCom=G.player?.flags?.khOrCom; K.go = true; K.t0 = G.t }   // 首组当拍击杀也启动计时
   if(fighting&&K.go){
-    const times=ksReview(G).time;
-    times[G.stageI]=(times[G.stageI]||0)+dt;
+    const review=ksReview(G),i=G.tw?.where??G.stageI;
+    if(G.tw)(review.names||=[])[i]=rooms[i].name;
+    review.time[i]=(review.time[i]||0)+dt;
   }
   if (K.has.xiangliu) ksPools(G, dt);
   if (K.has.bifang) ksFire(G, dt, fighting);
@@ -291,8 +300,9 @@ function ksKill(G, u) {
   if (u.team === 0) { if (G.party.indexOf(u) >= 0) { K.deaths++; ev(G, { k: 'ksDeath', u: u.id }) } return }
   if (u.ksKey && !K.dead[u.ksKey]) {
     K.dead[u.ksKey] = 1;
-    if(K.star)ksStarLink(K,G.stageI,u.starLane);
-    const bp = u.starBp || (u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0);
+    if(K.star&&!G.tw)ksStarLink(K,G.stageI,u.starLane);
+    // 长图按整组清完计一次镇压，死亡表只负责重试时不复活已杀个体。
+    const bp = G.tw ? 0 : u.starBp || (u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0);
     if (bp) { const was = K.sup; K.sup += bp; ev(G, { k: 'ksSup', v: bp, u: u.id }); if (was < KS_NEED && K.sup >= KS_NEED) ev(G, { k: 'ksFull' }) }
   }
   if (u.kind === 'boss') return;
@@ -418,10 +428,11 @@ function ksRage(G) {
 }
 /* 鲲化：首领在打的时候每 30 秒召两条小鲲，活得越久打人越疼 */
 function ksKun(G, dt, boss) {
-  const K = G.ks; if (!boss) { K.kunT = 0; return }
+  const K = G.ks; if (!boss?.alive||!boss.combat) { K.kunT = 0; return }
   K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
   for (let i = 0; i < 2; i++) {
     const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 80), boss.y + dsin(ang) * (boss.r + 80), { sumBy: boss.id, face: ang });
+    if(G.tw){ad.px=boss.x;ad.py=boss.y}
     clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t;
     const pool = G.party.filter(p => p.alive && p !== G.tank), p = pool.length ? pool[Math.floor(G.rnd() * pool.length) % pool.length] : G.party.find(q => q.alive); if (p) addThreat(ad, p, 150);
   }
@@ -495,6 +506,7 @@ function ksBot(u) {
 // 0–3 级以安全处理为主，4–6 级逐渐读懂战况。7 级起用词缀走位，10 级会等时机，满级补位。
 // 只检查短距离直达的安全点。墙后、预警圈内、需穿过队友的落点都不能用。
 function ksSafeStep(g,u,p,fire){
+  if(g.tw&&!twFree(g,...plane(u),...plane(p)))return false;
   const b=g.bounds;
   if(b.t==='c'?len2(p.x,p.y)>b.r-u.r:Math.abs(p.x)>b.w/2-u.r||Math.abs(p.y)>b.h/2-u.r)return false;
   if(g.stage.fork && ksStarBlocked(ksStarBlocks(g),u,p,u.r))return false;
@@ -613,9 +625,22 @@ function ksTuskSoak(g,u,z){
   }
   return 1;
 }
+// 毒池或火圈靠着桥边时，沿路面找能走出去的方向，不反复朝悬崖外迈步。
+function ksEvade(g,u,o,dx,dy,r,stop){
+  if(g.tw){
+    const a=datan2(dy,dx),from=plane(u);
+    for(let i=0;i<12;i++){
+      const angle=a+(i%2?(i+1):-i)*PI/12;
+      const p={x:o.x+dcos(angle)*r,y:o.y+dsin(angle)*r};
+      if(twFree(g,...from,...plane(p)))return moveTo(u,p.x,p.y,stop)
+    }
+  }
+  moveTo(u,o.x+dx*r,o.y+dy*r,stop)
+}
 // 返回 true：这一拍我替它走了
 function ksMove(G, u, dt, foes) {
   const K = G.ks; if (!K || K.done || (u === G.player && !(G.auto && !G.manual))) return false;
+  if(G.tw&&twRamLure(G,u,foes))return true;
   if(G.stage.fork&&ksStarLure(G,u,foes))return true;
   if (K.fire && K.fire.u === u.id && u.ksRun && G.t >= u.ksRun) {
     let cx = 0, cy = 0, n = 0, near = false;
@@ -623,7 +648,7 @@ function ksMove(G, u, dt, foes) {
     const post=ksKnow(G,u,'bifang')>=7 && !G.party.some(p=>p!==u&&p.alive&&dist(p,u)<=110);
     if (n && near && !post) {
       cx /= n; cy /= n; let dx = u.x - cx, dy = u.y - cy; const d = len2(dx, dy) || 1; dx /= d; dy /= d;
-      moveTo(u, u.x + dx * 60, u.y + dy * 60, 2); clampB(G, u);
+      ksEvade(G,u,u,dx,dy,60,2); clampB(G, u);
       const t0 = G.byId[u.target]; if (t0 && t0.alive && t0.team === 1) botAct(G, u, t0, foes, false, true);
       return true;
     }
@@ -637,7 +662,7 @@ function ksMove(G, u, dt, foes) {
       }
       if (G.t >= u.ksPoolAt) {
         let dx = u.x - p.x, dy = u.y - p.y; const d = len2(dx, dy); if (d < 1) { dx = 1; dy = 0 } else { dx /= d; dy /= d }
-        moveTo(u, p.x + dx * (p.r + u.r + 24), p.y + dy * (p.r + u.r + 24), 3);
+        ksEvade(G,u,p,dx,dy,p.r+u.r+24,3);
         const t0 = G.byId[u.target]; if (t0 && t0.alive && t0.team === 1) botAct(G, u, t0, foes, false, true);
         return true;
       }
@@ -723,7 +748,7 @@ function ksApply(ch, G, rnd = MRND) {
   ksSync(ch);
   const wk = Math.max(weekKey(Date.now()),ch.keystone?.wk||0,ch.ksWeekBest?.wk||0), out = { ...r, lv: K.lv, dg: K.dg, own: K.own };
   out.score0 = ksScore(ch);
-  const rec = { lv: K.lv, time: Math.round(r.time), inTime: r.inTime }, old = ch.ksBest && ch.ksBest[K.dg];
+  const rec = { lv: K.lv, time: Math.round(r.time), inTime: r.inTime, limit: K.limit }, old = ch.ksBest && ch.ksBest[K.dg];
   if (ksDgScore(rec, K.dg) > ksDgScore(old, K.dg)) { (ch.ksBest || (ch.ksBest = {}))[K.dg] = rec; out.best = true }
   out.score1 = ch.ksScore = ksScore(ch);
   if (!ch.ksWeekBest || ch.ksWeekBest.wk !== wk || ch.ksWeekBest.lv < K.lv) ch.ksWeekBest = { wk, lv: K.lv };

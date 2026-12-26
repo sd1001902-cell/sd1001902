@@ -13,6 +13,7 @@ function drawPillar(c, p, t) {
   c.strokeStyle = '#17110d'; c.lineWidth = 1.4; c.fillStyle = '#6e685c'; c.beginPath(); c.ellipse(X, Y - h, r, r * .4, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#857e6e'; c.beginPath(); c.ellipse(X, Y - h - 3 * Z, r * .8, r * .3, 0, 0, TAU); c.fill();
 }
 function drawMech(c, G, t) {
+  if(G.tw)twEncounterDraw(c,G,t);
   drawMech2(c, G, t);      // 第二个副本的（在文件末尾）
   if (G.raid) drawMech3(c, G, t);      /* 团本的（在文件末尾） */
   drawMech4(c, G, t);      /* 第三个小副本（45_mech4.js） */
@@ -22,6 +23,7 @@ function drawMech(c, G, t) {
   if(G.night)drawNightGround(c,G,t);      /* 第二个团本「天倾墟」（45_mech7.js） */
   const Z = VIEW.z;
   for (const p of G.pads) {
+    if(G.tw&&!p.on)continue;
     const [X, Y] = W2S(p.x, p.y), r = p.r * Z, on = p.on > 0;
     c.lineWidth = on ? 2.4 : 1.2; c.strokeStyle = on ? 'rgba(120,225,255,' + (.75 + .25 * Math.sin(t * 8)) + ')' : 'rgba(120,160,180,.22)'; c.beginPath(); c.ellipse(X, Y, r, r * KY, 0, 0, TAU); c.stroke();
     c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + (on ? t * .8 : 0), x = X + Math.cos(a) * r * .62, y = Y + Math.sin(a) * r * .62 * KY; i ? c.lineTo(x, y) : c.moveTo(x, y) } c.closePath(); c.stroke();

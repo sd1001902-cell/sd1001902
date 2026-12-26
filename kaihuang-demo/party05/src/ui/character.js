@@ -392,6 +392,10 @@ function showResult() {
   ksNormalNote(G);      /* 满级打通五人本：第一次给镇石（ui/keystone.js） */
 }
 function khRegroup() {
+  if(G.tw){
+    if(G.ks.done||G.ks.paid)return;
+    PEND=null;HUD.mapBig=false;khReleaseControls();
+  }
   // 撤回时队员可能还活着，不能依赖阵亡来清除北冥等延迟伤害。
   for(const u of G.party){
     if(u.t2s)t2EndEffects(u);
@@ -412,7 +416,7 @@ function khRetreatPrompt(lost=false) {
   const name=(g.heroic?'英雄 · ':'')+(g.boss?.name || g.region?.n || g.stage.n);
   const alive=g.party.filter(u=>u.alive).length;
   const hint=g.ks
-    ? '撤回本区入口重整，计时不停，已经清掉的怪不会回来。<br>放弃回城，这把就不算。'+ksLeaveTip(g)
+    ? '撤回本区入口重整，计时不停，已经清掉的怪不会回来。<br>放弃回城，这把就不算。'+ksLeaveTip(g)+(g.tw&&g.auto?'<br>重整后切回基础自动，等你开怪。':'')
     : g.big
     ? '撤回本区复活点重整，已击败的敌人不会复活。<br>回城后，本周可在同一难度从未击败的首领继续。'
     : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');

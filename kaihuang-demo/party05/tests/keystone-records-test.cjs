@@ -17,7 +17,18 @@ function exercise(){
   popup=(title,html,btns)=>{last={title,html,btns:btns.map(b=>b.t),fn:btns.map(b=>b.fn)};uiShow('pop')};
   const wk=weekKey(Date.now());
 
-  const scores=lv=>Object.fromEntries(KS_DG.map(dg=>[dg,{lv,inTime:true,time:ksLimit(dg,lv)}]));
+  const scores=lv=>Object.fromEntries(KS_DG.map(dg=>[dg,{lv,inTime:true,time:ksLimit(dg,lv),limit:ksLimit(dg,lv)}]));
+  for(const dg of KS_DG)for(const lv of [2,5,8,15,20]){
+    const limit=ksLimit(dg,lv),time=ksLegacyLimit(dg,lv);
+    check.equal(limit,720);
+    const old={lv,inTime:true,time},base=40+20*lv;
+    check.equal(ksDgScore(old,dg),base,'旧成绩不能凭空涨分');
+    check.equal(ksDgScore({...old,limit:99999},dg),base,'不采纳任意限时');
+    check.equal(ksDgScore({...old,limit,time:360},dg),base+5,'新成绩按12分钟计算');
+    check.equal(ksDgScore({lv,inTime:false,time:time*1.5},dg),base-25,'旧超时记录按原期限扣分');
+    check.equal(ksDgScore({lv,inTime:false,time:limit*1.5,limit},dg),base-25,'新超时记录按12分钟扣分');
+  }
+  check.deepEqual([432,432.1,576,576.1,720,720.1].map(time=>ksUp(time,720)),[3,2,2,1,1,-1]);
   const set=lv=>{ch.ksBest=scores(lv);return ksScore(ch)};
   const w=socWorld(),t=socNow();
   check.equal(set(5),700);
@@ -80,7 +91,9 @@ function exercise(){
   set(15);
   check.ok(ksRivalSync(ch,w,t+7*864e5));check.ok(ch.ksRival.lines<=2);
   check.ok(saveGame());const saved=JSON.parse(khReadDisk());khCheckImport(saved);
-  const cp=saved.chars[saved.cur];cp.ksRival.lines=3;check.throws(()=>khCheckImport(saved),/秘境对手/);
+  const cp=saved.chars[saved.cur];check.equal(cp.ksBest.ruins.limit,720);
+  delete cp.ksBest.ruins.limit;khCheckImport(saved);
+  cp.ksRival.lines=3;check.throws(()=>khCheckImport(saved),/秘境对手/);
   cp.ksRival.lines=1;cp.ksHonor='x';check.throws(()=>khCheckImport(saved),/秘境称号/);delete cp.ksHonor;
   cp.ksDress.cape=1;check.throws(()=>khCheckImport(saved),/秘境外观/);
   loadGame();check.ok(khWished(CH,'starstag'));check.equal(khRideOf(CH),'starstag');check.ok(heroLook(CH).ksCape);
@@ -95,7 +108,10 @@ function exercise(){
   ksReviewHurt(g,u,100,{av:1},mob);ksReviewHurt(g,u,80,{ksAff:1},null);
   check.equal(ksReview(g).avoidable,180);check.equal(ksReview(g).tank,180);
   mob.bc={intr:true,n:'祷言'};tryIntr(g,g.player,mob);
-  k.reviewCasts={kick:1,miss:2};ksReview(g).time=[54,90];k.deaths=2;
+  k.reviewCasts={kick:1,miss:2};k.deaths=2;
+  mob.combat=true;mob.bc=null;ksTick(g,54);
+  g.tw.where=1;ksTick(g,90);
+  check.deepEqual(ksDebrief(g).stages,[{name:rooms[1].name,s:90},{name:rooms[0].name,s:54}]);
   check.equal(ksDebrief(g).kick,2);check.equal(ksDebrief(g).miss,2);
   const report=ksReportView(g,true);
   for(const line of ['本趟复盘','走位损血最多','2 / 4','漏断 2','75%','九婴啼','1:30','+10 秒'])check.ok(report.includes(line),line);

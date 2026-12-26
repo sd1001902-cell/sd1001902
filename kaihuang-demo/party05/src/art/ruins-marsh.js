@@ -118,8 +118,9 @@
    }
    at(5+3*bite,-57+sin(2*t)*1.5,.05*pulse+.13*bite-.13*charge);
    tile('mask',-29,-38,60,66,basalt);
+if(G?.tw)twBossArt.eyes(o);
    if(rage)p('M-3 -10L9 -5L10 -1L0 -4Z M22 -10L15 -4L16 -1L22 -6Z',flame);end();
-   glow(3,-16,27+cast*16,color,.3+.12*pulse+cast*.37);shine(3,-16,6+cast*12+2*sin(5*t),rage?sun:snow);
+   if(G?.tw)twBossArt.pulse(o,color);else{glow(3,-16,27+cast*16,color,.3+.12*pulse+cast*.37);shine(3,-16,6+cast*12+2*sin(5*t),rage?sun:snow);}
    fist(1);fist(-1);
    if(charge>.05)for(const d of signs)glow(d*70,-40,22,color,charge*.28);
    if(!o.low)for(let i=0;i<4;i++){const a=t*(.74+cast)+1.57*i;at(89*sin(a),-30+33*cos(a),a,.25+.055*i);quartz(0,0,1,.4);end()}
@@ -209,6 +210,7 @@
      p('M3 15L8 17L3 5Z M19 14L25 13L24 4Z',cream,1)
    });end();
    tile('face',-51,-37,89,70,mane);
+if(G?.tw)twBossArt.gaze(o);
    if(o.rage)glow(6,-5,20,red,.46);end();end()
  });
  // 诸怀。两对不同曲线的牛角，鼻烟、摆尾及交错行步。

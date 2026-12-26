@@ -28,6 +28,7 @@ function ev(G, o) {
 function addThreat(e, u, v) { e.threat[u.id] = (e.threat[u.id] || 0) + v }
 function gainRes(u, v) { u.res = Math.min(u.resMax, u.res + v) }
 function clampB(G, u) {
+  if(G.tw)return twClamp(G,u);
   if(G.stage?.fork)ksStarClamp(G,u);
   if (G.five && u.team === 0) return khFiveClamp(G, u);
   const B = G.bounds;
@@ -179,6 +180,7 @@ function dealDmg(G, src, tg, amt, o) {
   if(src===G.player && G.khPathState?.id && !o.khSkill && !o.khWeapon){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
   if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;   // 待战首领不吃溅射、地面残留和宠物伤害
   if (src?.khBasicAct && tg.team !== src.team && !tg.combat) return 0; // 自动基础技的穿透、顺劈不能拉到旁观怪
+  if(G.tw&&tg.team===1&&!tg.combat&&src?.team===0&&(src!==G.player||src.target!==tg.id||!twFree(G,...plane(src),...plane(tg))))return 0;
   if(G.stage?.fork&&tg.team===1&&!tg.combat&&src?.team===0 &&
       (src!==G.player||src.target!==tg.id||ksStarBlocked(ksStarBlocks(G),src,tg,0)))return 0;
   if (tg.down > 0) return 0;      // 垂死的同命鸟打不动（第二个副本）

@@ -40,6 +40,7 @@ function khFiveClamp(G, u) {
 
 /* 经过另一间场地时先对准门洞，跟随、手动点寻路和全自动共用这条路。 */
 function khFiveNav(G, u, x, y, stop) {
+  if(G.tw)return twMove(G,u,x+SX,y*KY+SY,stop);
   const F = G.five, i = G.stageI;
   const j = clamp(i - Math.round(u.y / F.gap), 0, F.regions.length - 1);
   const center = (i - j) * F.gap, edge = F.regions[j].hh - u.r;
@@ -60,6 +61,7 @@ function khFiveNav(G, u, x, y, stop) {
 }
 
 function khFiveRoute(G) {
+  if(G.tw)return twMarch(G,G.player);
   const F = G.five, P = G.player;
   if(G.stage.fork){
     if(ksStarMarch(G,P))return;
@@ -76,6 +78,7 @@ function khFiveRoute(G) {
 
 /* 进战前玩家领路，手动及基础自动都不会被队友代开怪。全自动等坦克到场再冲锋。 */
 function khFiveWalk(G, u) {
+  if(G.tw)return twMarch(G,u);
   const F = G.five, P = G.player;
   if(G.stage.fork&&ksStarMarch(G,u))return;
   if (F.order || G.auto && !G.manual && !G.cleared && P.y <= 285) {
@@ -102,6 +105,7 @@ function khFiveWalk(G, u) {
 
 /* 指定寻路只走到首个未清区的入口，摇杆和施法都可立即接手。 */
 function khFiveInput(G) {
+  if(G.tw){const i=G.input;if(G.pull||i.press.length||i.pot||Math.hypot(i.mx,i.my)>.05||i.target||i.cycle)G.five.walk=G.five.order=false;return}
   const I = G.input, F = G.five;
   if(G.stage.fork&&G.ks.star.order){
     if(Math.abs(I.mx)<=.05 && Math.abs(I.my)<=.05 && !I.press.length && !I.pot && !G.pull && G.tank?.alive)return;

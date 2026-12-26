@@ -14,8 +14,21 @@ function run(){
     ksBossHpK=boost?bonus:()=>1;
     const g=newDungeon(ps,dg,1234,lv?{ks:{lv,aff:[]}}:{});
     const list=[];
-    for(let i=0;i<g.dg.stages.length;i++){
-      if(i)nextStage(g);
+    assert.equal(!!g.tw,!!lv);
+    const n=g.tw?rooms.length:g.dg.stages.length;
+    for(let i=0;i<n;i++){
+      // 新秘境是一个连续关卡。跳至下一分区的集结点，以正式刷新流程比对各组。
+      if(g.tw&&i){
+        const q=g.tw;
+        q.next=groups.findIndex(s=>s[0]===i);
+        assert.ok(q.next>=0);
+        for(let j=0;j<q.next;j++)q.beaten[j]=true;
+        if(i===n-1)g.ks.sup=KS_NEED;
+        q.where=i;retryStage(g);
+      }else if(i)nextStage(g);
+      const zone=g.tw?rooms[i].zone:0;
+      const original=zone===7?DUNGEON[dg].stages[1]:zone===15?DUNGEON[dg].stages[4]:null;
+      if(g.tw)assert.equal(g.boss?.mob,original?.boss,dg+' 第 '+zone+' 区首领');
       function verify(e,boss){
         if(lv){
           const d=lv>=15&&boss?extra[dg][1]:1;
@@ -27,7 +40,7 @@ function run(){
         return [e.mob,e.hpMax,e.pow];
       }
       const mobs=()=>g.units.filter(u=>u.team===1).map(e=>verify(e,!!MOB[e.mob].boss));
-      const spawned=mobs();
+      const spawned=mobs();assert.ok(spawned.length,dg+' 未刷怪 '+i);
       retryStage(g);assert.deepEqual(mobs(),spawned,'重开不叠加');
       list.push(...spawned);
       if(!g.boss)continue;
@@ -35,10 +48,16 @@ function run(){
       const b=g.boss,m=mkMob(g,b.mob,b.lv,0,0,{sumBy:b.id,hpK:.5});
       verify(m,false);
       list.push(['召唤',m.hpMax,m.pow]);
-      if(lv&&dg==='xuangong'){
-        const base=MOB[b.mob].hp*lvK(b.lv)*(g.stage.hpK||1)*ksNorm(dg)[1]*g.hpT*KH_BOSS_HP[dg];
-        assert.ok(Math.abs(b.hpMax*ksNeedK(g)-base/Math.sqrt(g.ks.sc))<1,'限时伤害要求不变');
+      if(lv){
+        const base=MOB[b.mob].hp*lvK(b.lv)*(original.hpK||1)*ksNorm(dg)[1]*g.hpT*(KH_BOSS_HP[dg]||1);
+        assert.equal(b.hpMax,Math.round(base*(boost?bonus(dg,lv):1)),dg+' '+lv+' '+b.mob+' 原关卡生命');
+        assert.equal(b.pow,lvK(b.lv)*(original.dmgK||1),dg+' '+lv+' '+b.mob+' 原关卡攻击');
+        if(dg==='xuangong')assert.ok(Math.abs(b.hpMax*ksNeedK(g)-base/Math.sqrt(g.ks.sc))<1,'限时伤害要求不变');
       }
+    }
+    if(g.tw){
+      assert.equal(g.ks.limit,720);
+      assert.deepEqual(list.filter(([id])=>MOB[id]?.boss).map(([id])=>id),[1,4].map(i=>DUNGEON[dg].stages[i].boss));
     }
     return {list,clock:g.ks?.limit,power:g.ks?.dmgK};
   }
@@ -71,11 +90,13 @@ function run(){
       });
     }
   }
-  assert.equal(bosses,16*19);assert.ok(ordinary>0);
+  assert.equal(bosses,10*19);assert.ok(ordinary>0);
   ksBossHpK=bonus;
   // 诸怀：高层分摊时坦克补位、刺客留在圈内，点燃不带回人群。
   for(const lv of [14,15,20]){
-    const g=newDungeon(ps,'ruins',1234,{ks:{lv,aff:['bifang']}});
+    // 诸怀已离开长图，保留独立机制回归，用原五人本单独挂上层数规则。
+    const g=newDungeon(ps,'ruins',1234);
+    ksInit(g,'ruins',{lv,aff:['bifang']});
     while(g.stageI<g.dg.stages.length-1&&g.boss?.mob!=='tusk')nextStage(g);
     assert.equal(g.boss.mob,'tusk');
     const tank=g.tank,rogue=g.party.find(u=>u.cls==='rogue');
@@ -103,4 +124,4 @@ function run(){
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(js.replace('/* party05-end */',()=> 'globalThis.result=('+run+')()'),env,{timeout:30000});
-console.log('通过 · 秘境 2–20 层首领生命与伤害、双禽、召唤、门槛、重开及诸怀分摊，普通五人本不变',env.result);
+console.log('通过 · 秘境 2–20 层十首领生命与伤害、召唤、门槛、重开及独立诸怀分摊，普通五人本不变',env.result);

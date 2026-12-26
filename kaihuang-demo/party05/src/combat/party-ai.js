@@ -78,6 +78,7 @@ function botPos(G, u, tg, A) {
     return true;
   }
   const dxb = u.x - A.x, dyb = u.y - A.y, db = len2(dxb, dyb), front = A.kind === 'boss' && db < 310 && Math.abs(angDiff(A.face, datan2(dyb, dxb))) < 1.05;
+  if(G.tw)return twRangedPos(G,u,tg,A,front);
   if (ai.goal && len2(ai.goal.x - u.x, ai.goal.y - u.y) < 14) ai.goal = null;
   if (!ai.goal) {
     if (tg !== A && dist(u, tg) - tg.r > C.rng - 30) { const dx = u.x - tg.x, dy = u.y - tg.y, l = len2(dx, dy) || 1, k = Math.min(l, 300); ai.goal = { x: tg.x + dx / l * k, y: tg.y + dy / l * k } }
@@ -221,7 +222,7 @@ function botAI(G, u, dt) {
   if (u.skill !== undefined && skillAI(G, u, dt)) return;      /* 子：发呆、开怪前乱跑、新来的人从入口跑进来（21_skill.js） */
   const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
   if (G.five && !foes.length) return khFiveWalk(G, u);
-  if (G.five && u !== G.player && u.y > G.five.regions[G.stageI].hh - u.r) {
+  if (!G.tw && G.five && u !== G.player && u.y > G.five.regions[G.stageI].hh - u.r) {
     khFiveNav(G, u, 0, 245, 12);
     return;
   }

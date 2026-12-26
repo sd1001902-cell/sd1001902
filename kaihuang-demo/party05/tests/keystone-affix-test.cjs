@@ -13,6 +13,11 @@ function exercise(){
   SAVE.chars=[CH];SAVE.cur=0;
   const ps=charStats(CH);
   const fresh=(aff,lv=5,id='ruins',seed=17)=>{const g=G=newDungeon(ps,id,seed,{auto:true,ks:{lv,aff}});return g};
+  // 首领在第4区加载。进入首领区时卸载广场，训练用坐标通过实际场地投影得到。
+  const firstBoss=g=>{
+    twSetGoal(g,groups.findIndex(s=>s[0]===3));twVisit(g,3);
+    check.ok(g.boss&&g.boss.mob===DUNGEON[g.dgId].stages[1].boss)
+  };
   const foes=g=>g.units.filter(u=>u.team===1&&u.alive);
   const fight=g=>{for(const e of foes(g)){e.combat=true;e.combatT=g.t}g.pull=true};
 
@@ -44,7 +49,7 @@ function exercise(){
   // 刑天：首领、大怪三成血以下狂怒，普攻加三成、攻速加两成；脱战或回血解除
   {
     const g=fresh(['xingtian'],5,'xiong');
-    while(!g.boss)nextStage(g);
+    firstBoss(g);
     const B=g.boss;fight(g);check.equal(B.ksBig,1);
     B.hp=Math.round(B.hpMax*.25);ksRage(g);
     check.equal(B.ksRage,1);check.ok(B.atkK>=1.2);
@@ -69,7 +74,7 @@ function exercise(){
   // 鲲化：首领在打时每 30 秒召两条小鲲，活得越久打人越疼
   {
     const g=fresh(['bifang','kunhua'],5,'xiong');
-    while(!g.boss)nextStage(g);fight(g);
+    firstBoss(g);fight(g);
     const n0=foes(g).length;ksKun(g,30,g.boss);
     const kun=foes(g).filter(e=>e.ksKun);
     check.equal(kun.length,2);check.equal(foes(g).length,n0+2);
@@ -109,7 +114,7 @@ function exercise(){
     check.ok(Math.abs(u.gcd-GCD*(u.sec?.speed||1)/1.2)<1e-7);
     check.ok(Math.abs(u.cast.dur-skv(u,'m_bolt','cast')*(u.sec?.speed||1)/1.2)<1e-7);
     g.t=until;check.equal(ksSwift(g),1);
-    nextStage(g);check.equal(g.ks.feast.length,0);check.equal(g.ks.feastUntil,0);
+    retryStage(g);check.equal(g.ks.feast.length,0);check.equal(g.ks.feastUntil,0);
   }
   {
     const g=fresh(['xiangliu']);const [a,t,other]=foes(g);
@@ -122,10 +127,10 @@ function exercise(){
     check.equal(other.hp,other.hpMax,'未开怪不吃毒池');check.equal(other.combat,false);
     check.equal(g.player.dmg,base);check.equal(g.ks.affDamage,hp-t.hp);
     check.equal(g.ks.affBy.xiangliu,g.ks.affDamage);
-    nextStage(g);check.equal(g.ks.pools.length,0);check.ok(g.ks.affDamage>0);
+    retryStage(g);check.equal(g.ks.pools.length,0);check.ok(g.ks.affDamage>0);
   }
   {
-    const g=fresh(['xingtian']);nextStage(g);fight(g);
+    const g=fresh(['xingtian']);firstBoss(g);fight(g);
     const b=g.boss,u=g.player;b.hp=Math.floor(b.hpMax*.25);ksRage(g);
     const hp=b.hp,base=u.dmg,v=dealDmg(g,u,b,1000,{raw:1,nocrit:1});
     check.equal(hp-b.hp,v+Math.round(v*.2));check.equal(g.ks.affDamage,Math.round(v*.2));
@@ -151,20 +156,22 @@ function exercise(){
     check.equal(g.ks.affBy.bifang,hp-t.hp);
     // 寻找不穿队友且贴近目标的安全点。墙和预警区域不可穿。
     const u=g.party.find(q=>q.kind==='bot'&&roleOf(q)==='dps');
-    u.x=0;u.y=140;p.x=0;p.y=-145;
+    const center=unproj(740,452);
+    for(const hero of [...g.party,t]){hero.x+=center.x;hero.y+=center.y}
+    u.x=p.x=center.x;u.y=center.y+140;p.y=center.y-145;
     ksBot(u);u.ksXP={ruins_bifang:6};g.ks.fire.u=u.id;u.ksRun=0;
     check.equal(ksPost(g,u,[t]),false);
     u.ksXP.ruins_bifang=7;
     check.equal(ksPost(g,u,[t]),true);
     const pos=u.ksPost.p;
     check.ok(dist(t,pos)<100&&dist(p,pos)>100&&ksSafeStep(g,u,pos,true));
-    check.equal(ksSafeStep(g,u,{x:560,y:140},true),false,'不能穿墙');
+    check.equal(ksSafeStep(g,u,{x:center.x+640,y:center.y+140},true),false,'不能穿墙');
     addZone(g,{kind:'circle',x:pos.x,y:pos.y,r:50,t:1});
     check.equal(ksSafeStep(g,u,pos,true),false,'不能抢危险位置');
-    nextStage(g);check.equal(g.ks.fire,null);check.equal(u.ksPost,null);
+    retryStage(g);check.equal(g.ks.fire,null);check.equal(u.ksPost,null);
   }
   {
-    const g=fresh(['kunhua']);nextStage(g);fight(g);
+    const g=fresh(['kunhua']);firstBoss(g);fight(g);
     const b=g.boss;
     ksKun(g,30,b);const kun=foes(g).filter(m=>m.ksKun);
     const hp=b.hp;kill(g,kun[0],g.player);check.equal(hp-b.hp,Math.round(b.hpMax*.015));
@@ -189,23 +196,29 @@ function exercise(){
   }
   {
     const g=fresh(['xiangliu']),u=g.tank, t=foes(g).find(e=>!e.def.ranged);
-    u.x=0;u.y=180;t.x=0;t.y=-110;t.target=u.id;t.combat=true;
-    const p={x:0,y:0,r:70,t:5,acc:0,id:1};g.ks.pools.push(p);g.ks.poolN=1;
+    const center=unproj(740,452);
+    u.x=t.x=center.x;u.y=center.y+180;t.y=center.y-110;t.target=u.id;t.combat=true;
+    const p={...center,r:70,t:5,acc:0,id:1};g.ks.pools.push(p);g.ks.poolN=1;
     ksBot(u);u.ksXP={ruins_xiangliu:12};
     check.equal(ksPost(g,u,[t]),true);
     check.ok(u.my<0&&dist(u.ksPost.p,p)>p.r+u.r*.4,'坦克牵引但停在毒池外');
   }
-  // 毒池在 dungeonTick 当拍击杀最后一只支线怪，不能跳过守卫并在尾王门口卡住。
+  // 词缀在 dungeonTick 当拍击杀最后一只小怪，镇压只结一次，不漏刷下一队守卫。
   for(const a of ['xiangliu','bifang']){
     const g=fresh([a]);
-    const list=foes(g).filter(e=>e.starLane===0),t=list.pop();
+    const list=foes(g).filter(e=>e.twIdx===0),t=list.pop();
     for(const m of list)kill(g,m,g.player);
     g.ks.pools.length=0;
     g.pull=true;g.pullT=0;g.t=2;t.combat=true;t.hp=1;
     if(a==='xiangliu')g.ks.pools.push({id:1,x:t.x,y:t.y,t:5,r:70,acc:.48});
     else{g.player.x=t.x;g.player.y=t.y;g.ks.fire={u:g.player.id,end:6,acc:.48}}
     dungeonTick(g,TICK);
-    check.ok(!t.alive&&!g.cleared&&g.units.some(e=>e.ksWave),'末次词缀击杀也需清理出口守卫');
+    check.ok(!t.alive&&!g.cleared&&!g.pull&&g.tw.beaten[0]&&g.tw.next===1,'末次词缀击杀应自动推进目标');
+    check.ok(foes(g).some(e=>e.twIdx===1&&!e.combat),'下一组需保留，不能被牵连开怪');
+    dungeonTick(g,TICK);
+    check.equal(g.ks.sup,groups[0][3]);
+    check.equal(g.ev.filter(e=>e.k==='ksSup').length,1);
+    check.ok(!g.units.some(e=>e.ksWave),'长图不能叠加旧波次');
   }
 
   // 熟练度：沿用团本新规则，满熟练大幅少错但不归零

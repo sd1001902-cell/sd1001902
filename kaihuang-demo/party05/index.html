@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="d2520a979325">
+<meta name="kh-ver" content="827273a17a50">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -558,6 +558,19 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   .kp-head .kp-btn{padding-inline:4px}
   .kp-row .kp-avatar canvas{max-width:26px;max-height:26px}
 }
+#s-trail.on{display:grid;place-items:center;background:#080e1b96;font-size:15px}
+.tw-box{background:linear-gradient(155deg,#1a2332f7,#15171ffa);border:1.5px solid #af8d59;box-shadow:0 12px 38px #02050caa,inset 0 0 0 4px #141a24,inset 0 0 0 5px #75624288;border-radius:12px;width:min(572px,98%);max-height:96%;padding:18px 28px;text-align:center;overflow:auto;touch-action:pan-y}
+.tw-box h2{font:700 25px var(--serif);color:#ffe09c;letter-spacing:4px;margin:0 0 8px}
+.tw-desc{font-size:14px;color:#dce2e8}.tw-box p{line-height:1.6;text-align:left;margin:6px 0}.tw-soft{font-size:14px;color:#a9bfcd}
+.tw-actions,.tw-read,.tw-options,.tw-file{display:flex;align-items:center;justify-content:center;gap:12px;margin:13px 0}
+.tw-actions button,.tw-file label{padding:8px 16px;min-height:38px;font-weight:600;font-size:15px;cursor:pointer;border-radius:5px}
+.tw-actions .big{background:linear-gradient(#913e2d,#5d231c);border-color:#e7bd7c}.tw-box small{font-size:12px;color:#a5b2c0}
+
+.tw-plan{width:min(634px,96%);padding:13px 24px}.tw-plan h2{font-size:21px;margin-bottom:4px}.tw-plan h3{font:600 15px var(--serif);color:#cfb98b;margin:8px 0 5px;text-align:left}.tw-plan .tw-actions{margin:11px 0 2px}.tw-plan .tw-desc{font-size:13px}
+.tw-paths{display:flex;gap:7px}.tw-paths button{background:#121a28;border:1px solid #4e5360;color:#cdcfd4;border-radius:6px;min-width:0;flex:1;padding:7px 2px;cursor:pointer;line-height:1.45}.tw-paths b{font-size:16px;display:block}.tw-paths span{font-size:12px;font-weight:400;display:block}.tw-paths button[aria-pressed=true]{background:linear-gradient(155deg,#1e4243,#13282d);border-color:#dfb775;color:#ffeece}.tw-paths button[aria-pressed=true] span{color:#93e6cc}.tw-paths button:disabled{opacity:.5;cursor:default}.tw-paths button:disabled[aria-pressed=true]{opacity:1}
+.tw-actions{flex-wrap:wrap;gap:7px}.tw-actions button{padding:7px 12px}
+
+
 </style>
 </head>
 <body>
@@ -565,6 +578,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="ui">
+    <section class="scr" id="s-trail"></section>
     <div id="khToast" role="status" aria-live="polite"></div>
     <aside id="khDiskIssue" hidden aria-label="本机存档异常">
       <div role="status"><strong>本机保存失败，请勿关闭</strong><span id="khDiskTip">请腾出空间后重试</span></div>
@@ -2416,6 +2430,7 @@ if (G.khDuty && o.k !== 'khDuty' && o.k !== 'dmg' && o.k !== 'heal') khDutyEvent
 function addThreat(e, u, v) { e.threat[u.id] = (e.threat[u.id] || 0) + v }
 function gainRes(u, v) { u.res = Math.min(u.resMax, u.res + v) }
 function clampB(G, u) {
+if(G.tw)return twClamp(G,u);
 if(G.stage?.fork)ksStarClamp(G,u);
 if (G.five && u.team === 0) return khFiveClamp(G, u);
 const B = G.bounds;
@@ -2553,6 +2568,7 @@ if (!tg.alive || G.state !== 'play') return 0; o = o || {};
 if(src===G.player && G.khPathState?.id && !o.khSkill && !o.khWeapon){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
 if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;
 if (src?.khBasicAct && tg.team !== src.team && !tg.combat) return 0;
+if(G.tw&&tg.team===1&&!tg.combat&&src?.team===0&&(src!==G.player||src.target!==tg.id||!twFree(G,...plane(src),...plane(tg))))return 0;
 if(G.stage?.fork&&tg.team===1&&!tg.combat&&src?.team===0 &&
 (src!==G.player||src.target!==tg.id||ksStarBlocked(ksStarBlocks(G),src,tg,0)))return 0;
 if (tg.down > 0) return 0;
@@ -3157,7 +3173,7 @@ if (c.id === 'pcharge') {
 const ox = e.x, oy = e.y, L = Math.max(0, c.len - e.r); e.x += dcos(c.ang) * L; e.y += dsin(c.ang) * L; clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy });
 if (c.pil >= 0) { const p = G.pillars[c.pil]; p.t = 22; e.stun = a.stun; e.vulnT = a.stun; e.vulnK = a.vuln; e.swing = null; e.act = 'stag'; e.actT = 0; ev(G, { k: 'pillar', u: e.id, x: p.x, y: p.y }) }
 }
-else if (c.id === 'line') { if(e.starRam)ksStarCrash(G,e,c); const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
+else if (c.id === 'line') { if(G.tw&&e.twRam)twRamCrash(G,e,c);else if(e.starRam)ksStarCrash(G,e,c); const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
 else if (c.id === 'cast') {
 if (a.eff === 'bolt') { const t = G.byId[c.tid]; if (t && t.alive) addProj(G, e, t, 'vbolt', 560, { dmg: a.dmg * e.pow * e.dmgK }) }
 else if (G.raid && a.eff === 'raidShock') {
@@ -3309,6 +3325,7 @@ let best = null, bd = 1e9; for (const p of G.pillars) if (p.t <= 0) { const d = 
 if (best) { const dx = best.x - e.x, dy = best.y - e.y, l = len2(dx, dy) || 1; return moveTo(u, best.x + dx / l * (best.r + 30), best.y + dy / l * (best.r + 30), 5) ? 2 : 1 }
 }
 if (e.fix && e.fix.id === u.id) {
+if(G.tw&&e.mob==='badger')return twKiteApe(G,e,u);
 const dx = u.x - e.x, dy = u.y - e.y, d = len2(dx, dy) || 1, B = G.bounds, lim = (B.t === 'c' ? B.r : Math.min(B.w, B.h) / 2) - 110, cd = len2(u.x, u.y) || 1; let vx = dx / d, vy = dy / d;
 if (cd > lim) { const tx = -u.y / cd, ty = u.x / cd, sg = tx * vx + ty * vy >= 0 ? 1 : -1; vx = tx * sg - u.x / cd * .6; vy = ty * sg - u.y / cd * .6 }
 const l = len2(vx, vy) || 1; u.mx = vx / l; u.my = vy / l; return 1;
@@ -3519,6 +3536,7 @@ const dx = e.hx - e.x, dy = e.hy - e.y, d = len2(dx, dy); e.hp = Math.min(e.hpMa
 if (d < 12) { e.reset = false; e.hp = e.hpMax } else { e.mx = dx / d * 1.7; e.my = dy / d * 1.7 } return;
 }
 if (!e.combat) {
+if(G.tw)return twMob(G,e);
 if(G.stage?.fork){ksStarIdle(G,e);return}
 if (G.five && (!G.auto || G.manual)) {
 const p = G.player;
@@ -3926,6 +3944,7 @@ if (len2(gx - u.x, gy - u.y) > 24) moveTo(u, gx, gy, 8);
 return true;
 }
 const dxb = u.x - A.x, dyb = u.y - A.y, db = len2(dxb, dyb), front = A.kind === 'boss' && db < 310 && Math.abs(angDiff(A.face, datan2(dyb, dxb))) < 1.05;
+if(G.tw)return twRangedPos(G,u,tg,A,front);
 if (ai.goal && len2(ai.goal.x - u.x, ai.goal.y - u.y) < 14) ai.goal = null;
 if (!ai.goal) {
 if (tg !== A && dist(u, tg) - tg.r > C.rng - 30) { const dx = u.x - tg.x, dy = u.y - tg.y, l = len2(dx, dy) || 1, k = Math.min(l, 300); ai.goal = { x: tg.x + dx / l * k, y: tg.y + dy / l * k } }
@@ -4064,7 +4083,7 @@ const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = u.togo = 0; if (u.dash || u.stun 
 if (u.skill !== undefined && skillAI(G, u, dt)) return;
 const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
 if (G.five && !foes.length) return khFiveWalk(G, u);
-if (G.five && u !== G.player && u.y > G.five.regions[G.stageI].hh - u.r) {
+if (!G.tw && G.five && u !== G.player && u.y > G.five.regions[G.stageI].hh - u.r) {
 khFiveNav(G, u, 0, 245, 12);
 return;
 }
@@ -4281,7 +4300,7 @@ const u = G.units[i]; if (!u.alive) { u.actT += dt; u.deadT += dt; continue }
 if (u.team === 1) { if (u.combat) G.calm = 0; mobAI(G, u, dt) } else if (u !== P) botAI(G, u, dt); else if (!manual) { if (G.kind === 'field') soloAI(G, u, dt); else botAI(G, u, dt) }
 }
 for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') {
-if(G.stage?.fork)ksStarWaypoint(G,u);
+if(G.tw)twGuide(G,u);else if(G.stage?.fork)ksStarWaypoint(G,u);
 unitUpdate(G, u, dt)
 } }
 for (let i = G.proj.length - 1; i >= 0; i--) {
@@ -4763,6 +4782,7 @@ u.y = center + clamp(y, -h, h);
 }
 }
 function khFiveNav(G, u, x, y, stop) {
+if(G.tw)return twMove(G,u,x+SX,y*KY+SY,stop);
 const F = G.five, i = G.stageI;
 const j = clamp(i - Math.round(u.y / F.gap), 0, F.regions.length - 1);
 const center = (i - j) * F.gap, edge = F.regions[j].hh - u.r;
@@ -4781,6 +4801,7 @@ return moveTo(u, 0, center + Math.sign(u.y - center) * (edge - 30), 8);
 return moveTo(u, x, y, stop);
 }
 function khFiveRoute(G) {
+if(G.tw)return twMarch(G,G.player);
 const F = G.five, P = G.player;
 if(G.stage.fork){
 if(ksStarMarch(G,P))return;
@@ -4795,6 +4816,7 @@ if (P.y > 285) khFiveNav(G, P, 0, 275, 8);
 else F.walk = false;
 }
 function khFiveWalk(G, u) {
+if(G.tw)return twMarch(G,u);
 const F = G.five, P = G.player;
 if(G.stage.fork&&ksStarMarch(G,u))return;
 if (F.order || G.auto && !G.manual && !G.cleared && P.y <= 285) {
@@ -4819,6 +4841,7 @@ const y = width === F.half ? behind : clamp(behind, -limit, limit);
 khFiveNav(G, u, x, y, 14);
 }
 function khFiveInput(G) {
+if(G.tw){const i=G.input;if(G.pull||i.press.length||i.pot||Math.hypot(i.mx,i.my)>.05||i.target||i.cycle)G.five.walk=G.five.order=false;return}
 const I = G.input, F = G.five;
 if(G.stage.fork&&G.ks.star.order){
 if(Math.abs(I.mx)<=.05 && Math.abs(I.my)<=.05 && !I.press.length && !I.pot && !G.pull && G.tank?.alive)return;
@@ -4865,6 +4888,7 @@ let si = 0;
 for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
 if(G.ks)for(const u of G.party)if(u.kind==='bot'){u.ksLoan=true;khGuildBind(u)}
 G.five = khFiveMap(DG);
+if(G.ks&&DG.trail)twBind(G,opts.ks.trail);
 nextStage(G); return G;
 }
 function nextStage(G) { setupStage(G, G.stageI + 1, false) }
@@ -4907,8 +4931,9 @@ mech5Stage(G);
 mech6Stage(G);
 if (!travel) ev(G, { k: 'stage', i: G.stageI });
 }
-function retryStage(G) { if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
+function retryStage(G) { if(G.tw)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
 function dungeonTick(G, dt) {
+if(G.tw)return twTick(G,dt);
 if (G.big) return raidMapTick(G, dt);
 if (G.ks) { ksTick(G, dt); if(G.state!=='play')return }
 if (G.cleared || !G.pull) { if (G.five) khFiveTravel(G); return }
@@ -5280,7 +5305,9 @@ const t2n = (u, k) => (u.flags && u.flags[k]) || 0;
 const t2ok = (u, e) => e && e.alive && !e.reset && e.team !== u.team;
 function t2foes(G, u, x, y, r) { const out = []; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && ((!u.khBasicAct && !G.stage?.fork) || e.combat) && len2(e.x - x, e.y - y) - e.r <= r) out.push(e); return out }
 function t2cone(G, u, a, r, half) { const out = []; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, d = len2(dx, dy); if (d - e.r <= r && (d < e.r + u.r || Math.abs(angDiff(a, datan2(dy, dx))) <= half + e.r / Math.max(30, d))) out.push(e) } return out }
-function t2taunt(G, u, e, t) { if (!e.threat) return; addBuff(e, 'taunt', t, { by: u.id }); let mx = 0; for (const k in e.threat) if (e.threat[k] > mx) mx = e.threat[k]; e.threat[u.id] = mx * 1.2 + 400; e.target = u.id; engage(G, e, u) }
+function t2taunt(G, u, e, t) {
+if(G.tw&&e.team===1&&!e.combat&&(u!==G.player||!G.manual||u.target!==e.id))return;
+if (!e.threat) return; addBuff(e, 'taunt', t, { by: u.id }); let mx = 0; for (const k in e.threat) if (e.threat[k] > mx) mx = e.threat[k]; e.threat[u.id] = mx * 1.2 + 400; e.target = u.id; engage(G, e, u) }
 function t2behind(G, u, tg) {
 const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy });
 }
@@ -8249,10 +8276,10 @@ e.stun = a.t + .2; e.swing = null; e.act = 'raise'; e.actT = 0; m4Hold(G, v, a.t
 ev(G, { k: 'm4snatch', u: e.id, t: v.id, n: a.n, dur: a.t }); return true;
 }
 case 'quill': {
-const B = G.bounds, pts = [], ok = (x, y) => { for (const q of pts) if (len2(q[0] - x, q[1] - y) < 90) return false; return len2(x - e.x, y - e.y) > e.r + 120 };
+const field=G.tw?.arena, B=field||G.bounds, pts = [], ok = (x, y) => { if(field && twFind(G,x+SX,y*KY+SY)<0)return false; for (const q of pts) if (len2(q[0] - x, q[1] - y) < 90) return false; return len2(x - e.x, y - e.y) > e.r + 120 };
 const pool = G.party.filter(p => p.alive && p !== G.tank);
 for (let i = 0; i < a.aim && pool.length; i++) { const p = pool.splice(Math.floor(G.rnd() * pool.length), 1)[0]; if (ok(p.x, p.y)) pts.push([p.x, p.y]) }
-for (let k = 0; pts.length < a.cnt && k < 40; k++) { const x = (G.rnd() - .5) * (B.w - 150), y = (G.rnd() - .5) * (B.h - 150); if (ok(x, y)) pts.push([x, y]) }
+for (let k = 0; pts.length < a.cnt && k < 40; k++) { const x=(field?.x||0)+(G.rnd()-.5)*(B.w-150), y=(field?.y||0)+(G.rnd()-.5)*(B.h-150); if (ok(x, y)) pts.push([x, y]) }
 pts.forEach((q, i) => { const d = a.delay + i * .07; addZone(G, { kind: 'circle', x: q[0], y: q[1], r: a.r + 8, t: d, dmg: a.dmg * K, s: e.id, n: a.n }); M.fall.push({ x: q[0], y: q[1], t: d, s: e.id, a }) });
 e.act = 'raise'; e.actT = 0; ev(G, { k: 'm4quill', u: e.id, n: a.n, cnt: pts.length }); return true;
 }
@@ -20435,8 +20462,10 @@ return out;
 }
 const KS_CROWN='镇石登峰者';
 const KS_EARLY_LIMIT = [0,0,1.14,1.14,1.13,1.15,1.14,1.125,1.11,1.10];
-const ksLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*
+const ksLegacyLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*
 (KS_EARLY_LIMIT[lv] || 1+.018*clamp((lv||5)-5,0,5)+.024*clamp((lv||5)-10,0,5)));
+const KS_TRAIL_LIMIT = 12 * 60;
+const ksLimit = (dg,lv) => KS_DG.includes(dg) ? KS_TRAIL_LIMIT : ksLegacyLimit(dg,lv);
 const ksDgN = dg => DUNGEON[dg] ? DUNGEON[dg].n : dg;
 function ksPick(rnd = MRND) { return KS_DG[Math.floor(rnd() * KS_DG.length) % KS_DG.length] }
 function ksOpen(ch) { return KS_ON && !!ch && ch.lv >= LV_CAP }
@@ -20479,7 +20508,8 @@ ch.keystone = { dg: ksPick(rnd), lv: KS_MIN, wk: weekKey(Date.now()) };
 return ch.keystone;
 }
 function ksDgScore(r, dg) {
-if (!r || !(r.lv >= KS_MIN)) return 0; const lim = ksLimit(dg,r.lv), f = r.time / lim;
+if (!r || !(r.lv >= KS_MIN)) return 0;
+const lim = r.limit===KS_TRAIL_LIMIT ? KS_TRAIL_LIMIT : ksLegacyLimit(dg,r.lv), f = r.time / lim;
 return r.inTime ? Math.round(40 + 20 * r.lv + 10 * clamp(1 - f, 0, 1)) : Math.max(0, Math.round(40 + 20 * (r.lv - 1) - 10 * clamp(f - 1, 0, 1)));
 }
 function ksScore(ch) { let s = 0; for (const dg of KS_DG) s += ksDgScore(ch && ch.ksBest && ch.ksBest[dg], dg); return s }
@@ -20526,6 +20556,8 @@ return { id, got };
 }
 function ksDungeonDef(id) {
 const d={ ...DUNGEON[id], lv: LV_CAP, ks: 1 };
+if(KS_DG.includes(id))return {...d,star:true,trail:1,
+stages:[{n:twRealmDefs[id].names[2],room:'hall',w:40000,h:40000,mobs:[]}]};
 return ksStarDungeon(d,id);
 }
 const KS_NORM = {};
@@ -20566,10 +20598,11 @@ G.hpT = K.talK * K.hp * sc;
 G.dmgT = K.tald.slice();
 const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
 for (const a of aff) has[a] = 1;
-G.ks = { dg: id, lv, wk: weekKey(Date.now()), aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id,lv), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
+G.ks = { dg: id, lv, wk: weekKey(Date.now()), aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id,lv), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: G.dg.star ? {} : ksReqShare(id),
 own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {},
 reviewCasts:{kick:0,miss:0}, affDamage:0, affBy:{}, feast:[], feastUntil:0 };
 if(G.dg.star)ksStarInit(G);
+if(G.dg.trail)G.ks.req={};
 }
 function ksNeedK(G) {
 const k=G?.ks;
@@ -20582,6 +20615,7 @@ const avg = S.mobs.reduce((a, [m]) => a + MOB[m].hp, 0) / S.mobs.length;
 e.ksBig = e.kind === 'boss' || MOB[e.mob].hp >= avg * 1.3 ? 1 : 0;
 }
 function ksSpawn(G, index, S) {
+if(G.tw)return twGenerate(G);
 if(S.fork)return ksStarSpawn(G,index,S);
 const K = G.ks, N = ksNorm(K.dg), hk = (S.hpK || 1) * (S.boss ? N[1] : N[0]);
 S.mobs.forEach(([m, x, y], j) => {
@@ -20593,6 +20627,7 @@ if (e.kind === 'boss') G.boss = e;
 ksOptSpawn(G, index);
 }
 function ksOptSpawn(G, index) {
+if(G.tw)return;
 const S = G.dg.stages[index]; if (!S || S.boss) return;
 if(S.fork)return ksStarSpawn(G,index,S);
 const N = ksNorm(G.ks.dg), hk = (S.hpK || 1) * N[0], types = [S.mobs[0][0], S.mobs[Math.floor(S.mobs.length / 2)][0], S.mobs[S.mobs.length - 1][0]];
@@ -20625,12 +20660,13 @@ function ksTick(G, dt) {
 const K = G.ks; if (!K || K.done || G.state !== 'play') return;
 let fighting = false, boss = null, left = false;
 for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy) boss = u } else if (!u.ksOpt) left = true }
-if (!G.stage.fork && G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
-if (!G.stage.fork && !fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
-if (!K.go && fighting) { K.orKey=G.player?.flags?.khOrange; K.orCom=G.player?.flags?.khOrCom; K.go = true; K.t0 = G.t }
+if (!G.tw && !G.stage.fork && G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
+if (!G.tw && !G.stage.fork && !fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
+if (!K.go && (fighting || G.tw&&G.pull)) { K.orKey=G.player?.flags?.khOrange; K.orCom=G.player?.flags?.khOrCom; K.go = true; K.t0 = G.t }
 if(fighting&&K.go){
-const times=ksReview(G).time;
-times[G.stageI]=(times[G.stageI]||0)+dt;
+const review=ksReview(G),i=G.tw?.where??G.stageI;
+if(G.tw)(review.names||=[])[i]=rooms[i].name;
+review.time[i]=(review.time[i]||0)+dt;
 }
 if (K.has.xiangliu) ksPools(G, dt);
 if (K.has.bifang) ksFire(G, dt, fighting);
@@ -20647,8 +20683,8 @@ const K = G.ks; if (!K || K.done) return;
 if (u.team === 0) { if (G.party.indexOf(u) >= 0) { K.deaths++; ev(G, { k: 'ksDeath', u: u.id }) } return }
 if (u.ksKey && !K.dead[u.ksKey]) {
 K.dead[u.ksKey] = 1;
-if(K.star)ksStarLink(K,G.stageI,u.starLane);
-const bp = u.starBp || (u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0);
+if(K.star&&!G.tw)ksStarLink(K,G.stageI,u.starLane);
+const bp = G.tw ? 0 : u.starBp || (u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0);
 if (bp) { const was = K.sup; K.sup += bp; ev(G, { k: 'ksSup', v: bp, u: u.id }); if (was < KS_NEED && K.sup >= KS_NEED) ev(G, { k: 'ksFull' }) }
 }
 if (u.kind === 'boss') return;
@@ -20759,10 +20795,11 @@ if (!miss) tk.ksGuardT = G.t + 8;
 }
 }
 function ksKun(G, dt, boss) {
-const K = G.ks; if (!boss) { K.kunT = 0; return }
+const K = G.ks; if (!boss?.alive||!boss.combat) { K.kunT = 0; return }
 K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
 for (let i = 0; i < 2; i++) {
 const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 80), boss.y + dsin(ang) * (boss.r + 80), { sumBy: boss.id, face: ang });
+if(G.tw){ad.px=boss.x;ad.py=boss.y}
 clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t;
 const pool = G.party.filter(p => p.alive && p !== G.tank), p = pool.length ? pool[Math.floor(G.rnd() * pool.length) % pool.length] : G.party.find(q => q.alive); if (p) addThreat(ad, p, 150);
 }
@@ -20827,6 +20864,7 @@ const M = typeof CH !== 'undefined' && CH && u.name ? CH.crewMem && Object.proto
 u.ksXP = M && M.ksm && typeof M.ksm === 'object' ? M.ksm : {};
 }
 function ksSafeStep(g,u,p,fire){
+if(g.tw&&!twFree(g,...plane(u),...plane(p)))return false;
 const b=g.bounds;
 if(b.t==='c'?len2(p.x,p.y)>b.r-u.r:Math.abs(p.x)>b.w/2-u.r||Math.abs(p.y)>b.h/2-u.r)return false;
 if(g.stage.fork && ksStarBlocked(ksStarBlocks(g),u,p,u.r))return false;
@@ -20936,8 +20974,20 @@ moveTo(u,z.x+(u.id%3-1)*24,z.y+(u.id%2?18:-18),5);
 }
 return 1;
 }
+function ksEvade(g,u,o,dx,dy,r,stop){
+if(g.tw){
+const a=datan2(dy,dx),from=plane(u);
+for(let i=0;i<12;i++){
+const angle=a+(i%2?(i+1):-i)*PI/12;
+const p={x:o.x+dcos(angle)*r,y:o.y+dsin(angle)*r};
+if(twFree(g,...from,...plane(p)))return moveTo(u,p.x,p.y,stop)
+}
+}
+moveTo(u,o.x+dx*r,o.y+dy*r,stop)
+}
 function ksMove(G, u, dt, foes) {
 const K = G.ks; if (!K || K.done || (u === G.player && !(G.auto && !G.manual))) return false;
+if(G.tw&&twRamLure(G,u,foes))return true;
 if(G.stage.fork&&ksStarLure(G,u,foes))return true;
 if (K.fire && K.fire.u === u.id && u.ksRun && G.t >= u.ksRun) {
 let cx = 0, cy = 0, n = 0, near = false;
@@ -20945,7 +20995,7 @@ for (const p of G.party) if (p !== u && p.alive) { cx += p.x; cy += p.y; n++; if
 const post=ksKnow(G,u,'bifang')>=7 && !G.party.some(p=>p!==u&&p.alive&&dist(p,u)<=110);
 if (n && near && !post) {
 cx /= n; cy /= n; let dx = u.x - cx, dy = u.y - cy; const d = len2(dx, dy) || 1; dx /= d; dy /= d;
-moveTo(u, u.x + dx * 60, u.y + dy * 60, 2); clampB(G, u);
+ksEvade(G,u,u,dx,dy,60,2); clampB(G, u);
 const t0 = G.byId[u.target]; if (t0 && t0.alive && t0.team === 1) botAct(G, u, t0, foes, false, true);
 return true;
 }
@@ -20959,7 +21009,7 @@ u.ksPoolAt = G.t + (miss ? 2 + G.rnd() : .3 + G.rnd() * .3);
 }
 if (G.t >= u.ksPoolAt) {
 let dx = u.x - p.x, dy = u.y - p.y; const d = len2(dx, dy); if (d < 1) { dx = 1; dy = 0 } else { dx /= d; dy /= d }
-moveTo(u, p.x + dx * (p.r + u.r + 24), p.y + dy * (p.r + u.r + 24), 3);
+ksEvade(G,u,p,dx,dy,p.r+u.r+24,3);
 const t0 = G.byId[u.target]; if (t0 && t0.alive && t0.team === 1) botAct(G, u, t0, foes, false, true);
 return true;
 }
@@ -21039,7 +21089,7 @@ const K = G.ks, r = K && K.res; if (!r || K.paid) return null; K.paid = true;
 ksSync(ch);
 const wk = Math.max(weekKey(Date.now()),ch.keystone?.wk||0,ch.ksWeekBest?.wk||0), out = { ...r, lv: K.lv, dg: K.dg, own: K.own };
 out.score0 = ksScore(ch);
-const rec = { lv: K.lv, time: Math.round(r.time), inTime: r.inTime }, old = ch.ksBest && ch.ksBest[K.dg];
+const rec = { lv: K.lv, time: Math.round(r.time), inTime: r.inTime, limit: K.limit }, old = ch.ksBest && ch.ksBest[K.dg];
 if (ksDgScore(rec, K.dg) > ksDgScore(old, K.dg)) { (ch.ksBest || (ch.ksBest = {}))[K.dg] = rec; out.best = true }
 out.score1 = ch.ksScore = ksScore(ch);
 if (!ch.ksWeekBest || ch.ksWeekBest.wk !== wk || ch.ksWeekBest.lv < K.lv) ch.ksWeekBest = { wk, lv: K.lv };
@@ -21136,15 +21186,19 @@ const r=ksReview(g),loss=Math.min(u.hp,d);
 r[part]+=loss;r.avoidable+=loss;
 const row=r.byUnit[u.id]||(r.byUnit[u.id]={name:u.name,damage:0,times:0,last:-100,stage:-1});
 row.damage+=loss;
-if(g.t-row.last>1.5||g.stageI!==row.stage||part!==row.part)row.times++;
-row.stage=g.stageI;row.last=g.t;row.part=part;
+const stage=g.tw?.where??g.stageI;
+if(g.t-row.last>1.5||stage!==row.stage||part!==row.part)row.times++;
+row.stage=stage;row.last=g.t;row.part=part;
 if(u===g.tank)r.tank+=loss;
 }
 function ksDebrief(g){
 const k=g.ks,r=ksReview(g),jy=k.reviewCasts||{},miss=r.miss+(jy.miss||0),kick=r.kick+(jy.kick||0);
 const leaks={...r.leaks};if(jy.miss)leaks['九婴啼']=jy.miss;
 const main=Object.keys(leaks).sort((a,b)=>leaks[b]-leaks[a])[0];
-const stages=r.time.map((s,i)=>({name:g.dg.stages[i].boss?(MOB[g.dg.stages[i].boss]?.n||g.dg.stages[i].n):g.dg.stages[i].n,s})).filter(Boolean).sort((a,b)=>b.s-a.s);
+const stages=r.time.map((s,i)=>{
+const stage=g.dg.stages[i];
+return {name:r.names?.[i]||MOB[stage?.boss]?.n||stage?.n||g.dg.n,s};
+}).filter(Boolean).sort((a,b)=>b.s-a.s);
 const defs=k.miss?.xingtian?.bad||0;
 const losses=[['预警区',r.area],['毒池',r.pool],['毕方误伤',r.fire]].sort((a,b)=>b[1]-a[1]);
 const hint=miss?'「'+main+'」漏断 '+leaks[main]+' 次，安排一名队员留打断，其他人接下一轮。':
@@ -45162,6 +45216,7 @@ liubo: ['#394658','#6d9cb4','115,205,247'],
 tiangui: ['#4d4758','#a59ac7','189,167,255']
 };
 function sceneFiveMap(G) {
+if(G.tw){twScene(G);return}
 const M=G.five, rooms=M.regions, first=rooms[0], last=rooms[rooms.length-1];
 const y=rooms[G.stageI].y, w=Math.max(...rooms.map(r=>r.hw))+90;
 STAGE_G=null;
@@ -45231,6 +45286,7 @@ if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:140});
 else window.setTimeout?.(warm,20);
 }
 function drawFiveGround(c,G,hw,hh) {
+if(G.tw)return twGround(c,G);
 const {regions,half,gap,done}=G.five, S=SCENE.g, origin=regions[G.stageI].y;
 const focus=origin+CAM.y, reach=hh+gap/2+8;
 if(S.tiles.size>2)fiveTrim(S,regions,focus,reach,2);
@@ -45330,6 +45386,7 @@ c.restore();
 return {cv,ox,oy,bs};
 }
 function fiveHint(c,G) {
+if(G.tw)return twHint(c,G);
 if(HUD.mapBig || FX.banner || !G.player.alive || G.state!=='play' || G.pull && !G.cleared)return;
 const F=G.five, next=F.regions[G.stageI+1];
 let s='';
@@ -45352,6 +45409,7 @@ else s='靠近敌人或先出手开怪';
 if(s)txt(c,s,LW/2,74,'600 13px '+FONT,'#f0dfb4','center',3);
 }
 function drawFiveMap(c,G,big) {
+if(G.tw)return twMini(c,G,big);
 if(G.ks?.star)return ksStarMap(c,G,big);
 const M=G.five, rooms=M.regions, n=rooms.length;
 const m=big?{x:LW/2-172,y:LH/2-172,w:344,h:344}:HUD.map;
@@ -45680,6 +45738,7 @@ c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1; for (const k of [-.4, 0, .4]
 c.strokeStyle = '#17110d'; c.lineWidth = 1.4; c.fillStyle = '#6e685c'; c.beginPath(); c.ellipse(X, Y - h, r, r * .4, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#857e6e'; c.beginPath(); c.ellipse(X, Y - h - 3 * Z, r * .8, r * .3, 0, 0, TAU); c.fill();
 }
 function drawMech(c, G, t) {
+if(G.tw)twEncounterDraw(c,G,t);
 drawMech2(c, G, t);
 if (G.raid) drawMech3(c, G, t);
 drawMech4(c, G, t);
@@ -45689,6 +45748,7 @@ drawMech7(c, G, t);
 if(G.night)drawNightGround(c,G,t);
 const Z = VIEW.z;
 for (const p of G.pads) {
+if(G.tw&&!p.on)continue;
 const [X, Y] = W2S(p.x, p.y), r = p.r * Z, on = p.on > 0;
 c.lineWidth = on ? 2.4 : 1.2; c.strokeStyle = on ? 'rgba(120,225,255,' + (.75 + .25 * Math.sin(t * 8)) + ')' : 'rgba(120,160,180,.22)'; c.beginPath(); c.ellipse(X, Y, r, r * KY, 0, 0, TAU); c.stroke();
 c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + (on ? t * .8 : 0), x = X + Math.cos(a) * r * .62, y = Y + Math.sin(a) * r * .62 * KY; i ? c.lineTo(x, y) : c.moveTo(x, y) } c.closePath(); c.stroke();
@@ -48407,8 +48467,9 @@ const grad=c.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,col);grad.add
 c.save();c.globalAlpha*=min(1,alpha);c.fillStyle=grad;c.fillRect(x-r,y-r,2*r,2*r);c.restore()
 }
 function tile(key,x,y,w,h,draw){
+if(G?.tw&&(owner.id==="badger"||owner.id==="golem"))draw=twBossArt[owner.id][key]||draw;
 if(!useCache){c.save();draw();c.restore();return}
-const name=owner.id+'/'+ss+'/'+key;
+const name=(G?.tw?"ks/":"")+owner.id+'/'+ss+'/'+key;
 let a=layers.get(name);
 if(!a){
 const cv=document.createElement('canvas'),margin=3;
@@ -48431,6 +48492,7 @@ c=g;owner=d;useCache=cache;ss=o.low?1.25:2;
 c.save();c.translate(x,y);c.scale(dir*k*(1+.06*o.dead),k*(1-.48*o.dead));
 c.lineJoin=c.lineCap='round';
 try{
+if(G?.tw&&(d.id==="badger"||d.id==="golem"))twBossArt.contact(o,d.id);
 d.painter(o);
 if(o.hit&&!o.low&&o.dead<.1){shine(.09*d.w,-.55*d.h,8,white)}
 }finally{c.restore();c=null;owner=null;useCache=false}
@@ -48571,8 +48633,9 @@ tile('spines',-30,-57,72,85,pauldron);end()
 }
 at(5+3*bite,-57+sin(2*t)*1.5,.05*pulse+.13*bite-.13*charge);
 tile('mask',-29,-38,60,66,basalt);
+if(G?.tw)twBossArt.eyes(o);
 if(rage)p('M-3 -10L9 -5L10 -1L0 -4Z M22 -10L15 -4L16 -1L22 -6Z',flame);end();
-glow(3,-16,27+cast*16,color,.3+.12*pulse+cast*.37);shine(3,-16,6+cast*12+2*sin(5*t),rage?sun:snow);
+if(G?.tw)twBossArt.pulse(o,color);else{glow(3,-16,27+cast*16,color,.3+.12*pulse+cast*.37);shine(3,-16,6+cast*12+2*sin(5*t),rage?sun:snow);}
 fist(1);fist(-1);
 if(charge>.05)for(const d of signs)glow(d*70,-40,22,color,charge*.28);
 if(!o.low)for(let i=0;i<4;i++){const a=t*(.74+cast)+1.57*i;at(89*sin(a),-30+33*cos(a),a,.25+.055*i);quartz(0,0,1,.4);end()}
@@ -48661,6 +48724,7 @@ p('M0 10L10 9L19 14L7 14Z','#e05451');
 p('M3 15L8 17L3 5Z M19 14L25 13L24 4Z',cream,1)
 });end();
 tile('face',-51,-37,89,70,mane);
+if(G?.tw)twBossArt.gaze(o);
 if(o.rage)glow(6,-5,20,red,.46);end();end()
 });
 function oxHead(){
@@ -54697,6 +54761,10 @@ khPalWire(G);
 ksNormalNote(G);
 }
 function khRegroup() {
+if(G.tw){
+if(G.ks.done||G.ks.paid)return;
+PEND=null;HUD.mapBig=false;khReleaseControls();
+}
 for(const u of G.party){
 if(u.t2s)t2EndEffects(u);
 u.stk=u.kb=u.chase=u.queue=u.ai.flee=null;
@@ -54716,7 +54784,7 @@ PAUSED=true;
 const name=(g.heroic?'英雄 · ':'')+(g.boss?.name || g.region?.n || g.stage.n);
 const alive=g.party.filter(u=>u.alive).length;
 const hint=g.ks
-? '撤回本区入口重整，计时不停，已经清掉的怪不会回来。<br>放弃回城，这把就不算。'+ksLeaveTip(g)
+? '撤回本区入口重整，计时不停，已经清掉的怪不会回来。<br>放弃回城，这把就不算。'+ksLeaveTip(g)+(g.tw&&g.auto?'<br>重整后切回基础自动，等你开怪。':'')
 : g.big
 ? '撤回本区复活点重整，已击败的敌人不会复活。<br>回城后，本周可在同一难度从未击败的首领继续。'
 : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');
@@ -66265,7 +66333,8 @@ const best = clamp(Math.round(practice * .75 + sk * 4 + kk + trend * Math.min(ag
 const dgs = {}; let score = 0;
 for (const dg of KS_DG) {
 const lv = Math.max(KS_MIN, best - Math.floor(Rw() * 3)), inTime = lv < best || Rw() < .75;
-const r = { lv, time: Math.round(ksLimit(dg,lv) * (inTime ? .7 + Rw() * .28 : 1.03 + Rw() * .15)), inTime };
+const limit=ksLimit(dg,lv);
+const r = { lv, time: Math.round(limit * (inTime ? .7 + Rw() * .28 : 1.03 + Rw() * .15)), inTime, limit };
 dgs[dg] = r; score += ksDgScore(r, dg);
 }
 o = { get il() { return socIl(p, LV_CAP) }, practice, best, score, dgs, sk, k };
@@ -69188,7 +69257,7 @@ function ksHud(c, G, m) {
   if (K.deaths) { txt(c, '倒 ' + K.deaths, x + w - 7, y + 27, '600 10px ' + FONT, '#e8907a', 'right', 2) }
   const fr = Math.min(1, K.sup / KS_NEED), bx = x + 7, by = y + 24, bw = w - (K.deaths ? 44 : 14);
   c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 6); c.fillStyle = fr >= 1 ? '#e8c060' : '#5ab8a8'; c.fillRect(bx, by, bw * fr, 6);
-  txt(c, K.go ? '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%' : '开怪后开始计时', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
+  txt(c, K.go ? '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%' : '开怪或出区计时', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
   if(K.feastUntil>G.t)txt(c,'急速 '+Math.ceil(K.feastUntil-G.t)+'秒',bx+53,by+17,'600 9.5px '+FONT,'#ffe495','left',2);
   let ax = x + w - 10;
   for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
@@ -69306,7 +69375,9 @@ function ksLeaveTip(g) {
 }
 function ksWipe() {
   PAUSED = true; sfx('lose');
-  popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。放弃的话，' + ksLeaveTip(G) + '</div>'+ksReportView(G,true), [{ t: '本区重来', big: 1, fn: khRegroup }, { t: '放弃秘境', fn: enterCity }], 'lose');
+  // 重试和放弃互斥，已处理过的旧按钮不能再把新一局送回城。
+  const show=G.tw?ksResultPopup.bind(null,G):popup;
+  show('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。放弃的话，' + ksLeaveTip(G) + '</div>'+ksReportView(G,true), [{ t: '本区重来', big: 1, fn: khRegroup }, { t: '放弃秘境', fn: enterCity }], 'lose');
 }
 
 // 弹窗重新打开、切号或进入下一局后，旧按钮全部失效。存盘失败仅重试写入。
@@ -69962,6 +70033,1902 @@ khBackToSlots();toast('角色已找回');await khArchiveRemove(row.k).catch(()=>
 };
 }catch{/* 隐私模式可能无法访问本机备份。 */}
 }
+let twRealm='ruins';
+const twRealmDefs={
+ruins:{names:{2:'破碎广场'},fork:['上山','过河'],win:'星台封印'},
+xiong:{names:{2:'焚林隘口',6:'赤羽岭',7:'毕方火巢',8:'镜泽渡口',11:'沉木滩',12:'白芦浅滩',13:'飞瀑潭',14:'九曲汀洲',15:'九婴深泽'},fork:['穿林','渡泽'],win:'凶泽归静'},
+xuangong:{names:{2:'玄水宫门',6:'漆玉石庭',7:'蛊雕殿',8:'幽灯回廊',11:'守药台',12:'沉香别院',13:'照影水榭',14:'长明殿',15:'不死药坛'},fork:['入宫','入内庭'],win:'玄宫解咒'},
+liubo:{names:{2:'残帆滩',6:'听雷礁',7:'夔鼓台',8:'珊瑚浅海',11:'暗流隘口',12:'巨贝湾',13:'断龙骨',14:'蓝渊石阶',15:'鲲游深渊'},fork:['登礁','潜海'],win:'沧海息潮'},
+tiangui:{names:{2:'冰川谷口',6:'冰脊关',7:'巴蛇冰窟',8:'云巅雪道',11:'天门关',12:'玄铁长栈',13:'风雪台',14:'北极天阶',15:'九凤云台'},fork:['过冰谷','登天门'],win:'天门破晓'}
+};
+for(const id of KS_DG){
+const d=twRealmDefs[id],st=DUNGEON[id].stages;
+d.boss=[1,4].map(i=>MOB[st[i].boss].n.split(" · ").pop());
+if(id!=='ruins')for(const z of [3,4,5,9,10])d.names[z]=KS_FORKS[id][z<6?0:2].lanes[z<6?z-3:z-9].n
+}
+function twLane(z){return twRealm==='ruins'?twBranch[z]:twRealmDefs[twRealm].names[z]}
+function twRealmName(){return DUNGEON[twRealm].n}
+const SX=3298,SY=-8900;
+const unproj=(x,y)=>({x:x-SX,y:(y-SY)/KY});
+const plane=u=>[u.x+SX,u.y*KY+SY];
+const rightRibbon=[
+[[179,363],[257,290],[1080,269],[1270,295],[1285,488],[1132,615],[912,673],[580,668],[344,595],[176,471]],
+[[1040,318],[1101,225],[1290,213],[1380,288],[1190,415]],
+[[1110,255],[1215,152],[1338,86],[1404,157],[1272,259],[1163,329]],
+[[1288,121],[1482,29],[1545,15],[1570,99],[1372,177]],
+[[1451,50],[1665,-46],[1769,33],[1600,96],[1458,141]],
+[[1608,-11],[1798,-106],[1842,19],[1736,75],[1650,53]],
+[[1674,-165],[1786,-276],[2071,-291],[2215,-253],[2336,-144],[2266,3],[2128,56],[1772,51],[1687,-64]],
+[[2204,-222],[2690,-298],[2780,-237],[2710,-204],[2263,-146]],
+[[2688,-299],[2803,-450],[3152,-487],[3289,-432],[3321,-349],[3198,-222],[3021,-184],[2835,-190],[2710,-235]],
+[[3064,-435],[3171,-490],[3260,-494],[3332,-480],[3320,-403],[3162,-354]],
+[[3227,-494],[3196,-690],[3395,-690],[3357,-473],[3236,-448]],
+[[3206,-665],[3211,-822],[3384,-822],[3382,-660]],
+[[3182,-916],[3425,-916],[3392,-775],[3202,-775]],
+[[2950,-919],[2966,-1222],[3113,-1312],[3495,-1312],[3660,-1192],[3662,-944],[3434,-835],[3173,-835]],
+[[3150,-1210],[3189,-1438],[3416,-1438],[3452,-1210]],
+[[3208,-1398],[3225,-1677],[3372,-1677],[3394,-1398]],
+[[3075,-1917],[3512,-1917],[3500,-1725],[3396,-1647],[3189,-1647],[3070,-1744]],
+[[2630,-1963],[2720,-2080],[2990,-2114],[3512,-2108],[3776,-2041],[3948,-1950],[3871,-1841],[3592,-1756],[3000,-1762],[2778,-1814]]
+];
+const rightWay=[[730,575],[918,398],[1145,310],[1212,263],[1350,142],[1482,85],[1655,10],[1788,-29],[1970,-107],[2180,-162],[2292,-195],[2545,-236],[2721,-246],[2944,-312],[3135,-394],[3263,-473],[3300,-571],[3298,-692],[3298,-886],[3298,-1120],[3298,-1349],[3298,-1560],[3298,-1770],[3298,-1973]];
+const rightRooms=[
+{name:'破碎广场',art:[0,0,1488,710],at:[744,569],gate:1},
+{name:'悬崖栈道',art:[1632,-630,1743,831],at:[1756,-11],gate:8},
+{name:'残破山门',art:[2798,-1630,1000,1000],at:[3298,-787],gate:14},
+{name:'朱厌巢穴',art:[2510,-2382,1576,752],at:[3298,-1750],gate:17}
+];
+const rightGroups=[
+[0,515,397,500,'zealot zealot zealot acolyte'],
+[0,991,364,500,'shard shard shard zealot'],
+[1,1990,-152,700,'greymane zealot zealot'],
+[1,2960,-320,800,'hook acolyte acolyte'],
+[2,3090,-975,500,'zealot zealot acolyte acolyte'],
+[2,3466,-1192,500,'hook zealot zealot zealot acolyte'],
+[3,3298,-2011,0,'badger']
+];
+const twFootprints=ribbon=>ribbon.map(v=>({v,l:Math.min(...v.map(t=>t[0])),r:Math.max(...v.map(t=>t[0])),a:Math.min(...v.map(t=>t[1])),b:Math.max(...v.map(t=>t[1]))}));
+function twIn(i,x,y){
+const p=footprints[i];
+if(x<p.l-.01||x>p.r+.01||y<p.a-.01||y>p.b+.01)return false;
+const v=p.v;
+for(let k=0,j=v.length-1;k<v.length;j=k++)if((v[k][0]-v[j][0])*(y-v[j][1])-(v[k][1]-v[j][1])*(x-v[j][0])<-.1)return false;
+return true
+}
+function twFind(g,x,y){for(let i=g.tw.last;i>=0;i--)if(twIn(i,x,y))return i;return -1}
+function twFree(g,x,y,X,Y){
+const len=Math.hypot(x-X,y-Y),n=Math.ceil(len/20);
+if(len>1&&twFind(g,x+(X-x)/len,y+(Y-y)/len)<0)return false;
+for(let i=1;i<=n;i++)if(twFind(g,x+(X-x)*i/n,y+(Y-y)*i/n)<0)return false;
+return true
+}
+function twNear(g,x,y){
+let bound=Infinity;
+for(let i=g.tw.last;i>=0;i--){
+if(twIn(i,x,y))return [x,y];
+const a=footprints[i].v[0],q=(x-a[0])**2+(y-a[1])**2;
+if(q<bound)bound=q
+}
+let d=Infinity,rx=x,ry=y;
+for(let i=g.tw.last;i>=0;i--){
+const p=footprints[i],dx=x<p.l?p.l-x:x>p.r?x-p.r:0,dy=y<p.a?p.a-y:y>p.b?y-p.b:0;
+if(dx*dx+dy*dy>bound+1e-7)continue;
+const v=p.v;
+for(let k=0,j=v.length-1;k<v.length;j=k++){
+const a=v[j][0],b=v[j][1],u=v[k][0]-a,w=v[k][1]-b;
+const f=clamp(((x-a)*u+(y-b)*w)/(u*u+w*w),0,1),X=a+f*u,Y=b+f*w,d2=(x-X)**2+(y-Y)**2;
+if(d2<d){d=bound=d2;rx=X;ry=Y}
+}
+}
+return [rx,ry]
+}
+function twClamp(g,u){
+let [X,Y]=plane(u),x=u.px+SX,y=u.py*KY+SY;
+if(!Number.isFinite(x+y)||twFind(g,x,y)<0){[x,y]=twNear(g,X,Y)}
+const n=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)/8)),vx=(X-x)/n,vy=(Y-y)/n;
+for(let j=0;j<n;j++){
+if(twFind(g,x+vx,y+vy)>=0){x+=vx;y+=vy;continue}
+const [a,b]=twNear(g,x+vx,y+vy);
+if((a-x)**2+(b-y)**2<115){x=a;y=b}
+}
+u.x=x-SX;u.y=(y-SY)/KY
+}
+function twNearestWaypoint(g,x,y){
+let d=Infinity,j=0;
+for(let k=0;k<way.length;k++){
+const p=way[k],q=(x-p[0])**2+(y-p[1])**2;
+if(q<d){j=k;d=q}
+}
+if(way.length&&twFree(g,x,y,way[j][0],way[j][1]))return j;
+d=Infinity;j=0;
+for(let k=0;k<way.length;k++){
+const [a,b]=way[k],q=(x-a)**2+(y-b)**2;
+if(q<d&&twFree(g,x,y,a,b)){j=k;d=q}
+}
+return j
+}
+function twStep(g,x,y,X,Y,stop){
+[X,Y]=twNear(g,X,Y);
+if(!twFree(g,x,y,X,Y)){
+let i=twNearestWaypoint(g,x,y),j=twNearestWaypoint(g,X,Y),dir=Math.sign(j-i);
+if(dir)while(i!==j&&twFree(g,x,y,...way[i+dir]))i+=dir;
+[X,Y]=way[i];stop=4
+}
+return {tx:X,ty:Y,stop}
+}
+function twMove(g,u,X,Y,stop=12){
+const step=twStep(g,...plane(u),X,Y,stop);
+return moveTo(u,step.tx-SX,(step.ty-SY)/KY,step.stop)
+}
+function twHeading(g){
+const q=g.tw,s=groups[q.next];
+if(!s||q.beaten[q.next]||g.pull||g.state!=='play'||!g.player.alive||twBlast(g))return null;
+const [x,y]=plane(g.player),[,gx,gy]=s;
+const {tx,ty}=twStep(g,x,y,gx,gy);
+return {x,y,tx,ty,gx,gy,angle:Math.atan2(ty-y,tx-x),distance:Math.hypot(tx-x,ty-y)}
+}
+function twMob(g,u){
+if(!u.alive||u.combat||u.reset||HUD.mapBig&&!g.pull)return;
+const p=g.player,t=g.tank?.alive?g.tank:p,q=g.tw;
+const active=g.five.walk||g.five.order||g.auto&&!g.manual;
+const who=active?t:p;
+if(!who.alive||active&&q.next!==u.twIdx||dist(who,u)>(active?127:106))return;
+if(twFree(g,...plane(who),...plane(u)))engage(g,u,who)
+}
+function twMarch(g,u){
+if(HUD.mapBig)return;
+const p=g.player,t=g.tank?.alive?g.tank:p,q=g.tw,lead=g.five.walk||g.five.order||g.auto&&!g.manual;
+if(lead&&q.next!=null&&!twBlast(g)){
+const pack=groups[q.next],dx=pack[1],dy=pack[2];
+if(u===t||!t.alive){if(dist(t,p)>190&&u!==p&&dist(t,unproj(dx,dy))<dist(p,unproj(dx,dy)))return;twMove(g,u,dx,dy,6);return}
+if(u===p){twMove(g,u,dx,dy,137);return}
+}
+if(u===p)return;
+const k=g.party.indexOf(u),[X,Y]=plane(p),gap=dist(p,u);
+let dx=([0,-62,59,-104,97][k]||-43),dy=k<3?36:52;
+if(gap>180||twFind(g,X+dx,Y+dy)<0||!twFree(g,X,Y,X+dx,Y+dy)){dx*=.2;dy=6}
+twMove(g,u,X+dx,Y+dy,14)
+}
+function twResetAI(u){
+u.ai.goal=u.ai.walkIn=u.ai.out=null;
+u.ai.dz=0;u.pick=0
+}
+function twRangedPos(g,u,t,A,front){
+const range=CLS[u.cls].rng-30,from=plane(u),to=plane(t);
+u.ai.goal=null;
+if(dist(u,t)-t.r>range||!twFree(g,...from,...to)){
+twMove(g,u,...to,18);return false
+}
+if(front&&A.alive&&!u.cast){
+const angle=A.face+PI+u.ai.slot;
+const side={x:A.x+dcos(angle)*265,y:A.y+dsin(angle)*265};
+const at=plane(side);
+if(dist(side,t)-t.r<range&&twFree(g,...from,...at)&&twFree(g,...at,...to)){
+return moveTo(u,side.x,side.y,12)
+}
+}
+return true
+}
+function twGuide(g,u){
+if(!g.pull||u.stun>0||u.dash||u.ai?.dz||u===g.player&&g.manual&&!u.chase)return;
+if(g.boss?.mob==='badger'&&g.boss.fix?.id===u.id)return;
+const t=g.byId[u.target];
+if(!t?.alive||!t.combat&&t.team===1||dist(u,t)<65)return;
+const [x,y]=plane(u),[X,Y]=plane(t);
+if(!twFree(g,x,y,X,Y)&&(!u.cast||dist(u,t)>300))twMove(g,u,X,Y,15);
+}
+function twSpawn(g,i){
+const s=groups[i],ids=s[4].split(' '),n=ids.length,k=g.ks;
+const zone=rooms[s[0]].zone,boss=zone===7||zone===15;
+const id=g.dgId,stage=DUNGEON[id].stages[zone===15?4:boss?1:s[0]>=4?2:0];
+const hp=(stage.hpK||1)*ksNorm(id)[boss?1:0]*(boss?ksBossHpK(id,k.lv):1.13*(id==='tiangui'?1.35:id==='ruins'?1:1.25));
+for(let j=0;j<n;j++){
+const m=ids[j],dx=(j-(n-1)/2)*62,P=unproj(s[1]+dx,s[2]+(n===1?0:j%2?21:-16));
+const key='trail:'+zone+':'+s.pack+':'+j;
+if(!boss&&k.dead[key])continue;
+const e=mkMob(g,m,LV_CAP,P.x,P.y,{hpK:hp,dmgK:stage.dmgK||1,pack:4800+i});
+e.twIdx=i;e.ksKey=key;e.ksOpt=boss?0:1;ksMark(g,e,stage);if(MOB[m].elite)e.ksBig=1;
+if(boss){g.boss=e;g.stage.boss=m}
+twClamp(g,e);e.hx=e.px=e.x;e.hy=e.py=e.y;if(id==='ruins')twEncounterSpawn(g,e,zone,s.pack);else if(boss)twRealmSpawn(g,e,zone,s.pack);else twRealmMob(g,e,zone,s.pack);
+}}
+function twGenerate(g){
+const q=g.tw,where=q.retryRoom??groups[q.next][0];
+if(q.retryRoom==null){q.skipped=groups.map(()=>false);q.reached=0}
+q.where=where;q.retryRoom=null;q.loaded=new Set();q.selectedRoom=null;
+twOpenRoad(g);
+g.stage.n=rooms[where].name;g.stage.boss='';g.ks.wvT=g.stageT;
+g.party.forEach((u,i)=>{twResetAI(u);let [x,y]=rooms[where].at;
+const a=unproj(x+[-26,0,31,-67,66][i],y+[-32,21,2,14,23][i]);u.x=u.px=a.x;u.y=u.py=a.y;twClamp(g,u);u.px=u.x;u.py=u.y;u.ai.walkIn=null;
+if(u.pet)Object.assign(u.pet,{x:u.x,y:u.y,px:u.x,py:u.y,tid:0})});
+if(g.dgId!=='ruins')twRealmClear(g);
+twLoad(g)
+}
+function twTick(g,dt){
+for(const u of g.units)if(u.alive){
+if(twFind(g,...plane(u))<0)twClamp(g,u);
+const pet=u.pet;
+if(pet){
+const recalled=(pet.x===u.x&&pet.y===u.y)||(pet.x===u.px&&pet.y===u.py);
+if(recalled&&(pet.x-pet.px)**2+(pet.y-pet.py)**2>200*200){pet.px=pet.x;pet.py=pet.y}
+twClamp(g,pet)
+}
+}
+const q=g.tw,k=g.ks;ksTick(g,dt);
+if(g.state!=='play')return;
+const waiting=g.dgId==='ruins'&&twEncounterTick(g,dt);
+const left=g.units.filter(e=>e.team===1&&e.alive);
+const fighting=left.some(e=>e.combat);
+if(!fighting){
+if(g.pull){
+g.five.walk=g.five.order=false;
+g.proj.length=g.zones.length=g.fz.length=g.traps.length=0;
+for(const u of g.party){twResetAI(u);rmBuff(u,'dot');u.stun=0}
+}
+for(const u of g.party)if(!u.alive&&(g.pull||u.deadT>=3)){
+twResetAI(u);u.target=0;u.ai.flee=null;u.stun=0;
+u.alive=true;u.hp=Math.round(u.hpMax*.5);u.buffs.length=0;u.act=''
+}
+g.pull=false
+}
+if(waiting){g.five.order=g.five.walk=false;return}
+if(left.some(u=>u.twIdx==null&&u.combat))return;
+let changed=false;
+for(const i of q.loaded){
+if(q.beaten[i]||left.some(u=>u.twIdx===i))continue;
+q.beaten[i]=true;q.skipped[i]=false;changed=true;
+const zone=rooms[groups[i][0]].zone;
+if(zone===7||zone===15)ev(g,{k:'clear',i:zone===7?1:4,boss:groups[i][4],last:zone===15?1:0});
+const earned=Math.min(10000-k.sup,groups[i][3]);
+if(earned>0){k.sup+=earned;ev(g,{k:'ksSup',v:earned});if(k.sup===10000)ev(g,{k:'ksFull'})}
+}
+if(fighting)return;
+if(q.beaten[groups.length-1]&&k.sup===10000&&q.beaten[groups.findIndex(s=>s[0]===3)]){
+g.result='win';g.state='ending';g.endIn=2.5;g.cleared=true;ksFinish(g);return
+}
+if(changed||q.beaten[q.next]){
+const stage=groups[q.next][0];
+twOpenRoad(g);
+if(q.beaten[q.next]||k.sup===10000&&!twRequired(q.next)){
+const j=twNextPack(g);
+if(j>=0){
+twSetGoal(g,j);
+if(stage!==groups[j][0])g.five.readyAt=g.t+.7
+}
+}
+}
+const where=twRoom(g.player);
+if(q.where!==where)twVisit(g,where);
+}
+function twBlast(g){return !!g.tw.wall?.fuse&&!g.tw.wall.open&&!g.pull}
+function twAct(){
+if(!G||G.pull||twBlast(G)||G.state!=='play')return;
+const f=G.five;f.walk=f.order=true;G.player.chase=null;G.player.pick=G.player.target=0;
+}
+function twContext(g){
+HUD.ctxOn=null;
+if(g.pull||twBlast(g)||g.auto||g.state!=='play'||!g.player.alive||PEND||g.five.walk)return;
+const n=g.tw.next;
+HUD.ctxOn={s:groups[n].extra||g.tw.skipped[n]?'补足镇压':twRoom(g.player)!==groups[n][0]?'自动寻路':(g.tank===g.player?'上前开怪':'坦克开怪'),fn:twAct}
+}
+const twRealmTerrain={
+xiong:{
+cut:.31,
+entry:[-555,1580,922,414],
+first:[
+[[-1200,600,830,418,202],[-1030,-185,784,394,176]],
+[[-490,664,948,446,202],[-250,-112,918,438,285]],
+[[80,615,774,418,202],[382,-190,800,390,160]]
+],
+pass:[-165,-998,864,444,216],fire:[0,-1930,1140,550,242],
+crossing:[-430,-2880,866,418,232],
+second:[
+[[-955,-3800,902,380,224],[-505,-4570,786,406,194]],
+[[162,-3870,800,430,224],[478,-4640,920,430,262]]
+],
+watch:[200,-5385,848,434,202],
+ascent:[[805,-6140,854,396,176],[555,-6940,924,430,228],[-180,-7800,942,454,212]],
+crown:260
+},
+xuangong:{
+cut:.11,
+entry:[0,1680,934,410],
+first:[
+[[-640,730,832,394,250],[-640,-115,878,422,182]],
+[[0,714,956,424,250],[0,-145,898,456,296]],
+[[650,690,788,408,250],[470,-182,816,418,170]]
+],
+pass:[0,-960,936,400,238],fire:[0,-1960,1140,540,288],
+crossing:[0,-2910,936,424,256],
+second:[
+[[-645,-3880,836,446,230],[-645,-4650,848,408,226]],
+[[645,-3880,784,408,230],[645,-4650,924,440,166]]
+],
+watch:[0,-5490,936,428,235],
+ascent:[[-495,-6330,844,396,196],[-495,-7100,858,406,256],[0,-7900,950,446,196]],
+crown:290
+},
+liubo:{
+cut:.39,
+entry:[-815,1720,946,438],
+first:[
+[[-1420,732,784,368,192],[-980,-132,876,402,198]],
+[[-650,676,946,408,192],[-275,-210,942,436,284]],
+[[-198,688,816,438,192],[195,-158,786,380,172]]
+],
+pass:[-356,-991,864,454,228],fire:[0,-1920,1140,546,218],
+crossing:[554,-2800,916,448,258],
+second:[
+[[-102,-3850,840,440,190],[-394,-4510,900,394,208]],
+[[1145,-3795,820,386,190],[938,-4525,784,408,158]]
+],
+watch:[298,-5360,926,444,222],
+ascent:[[-350,-6200,854,406,168],[-815,-7015,922,438,216],[-658,-7810,950,456,240]],
+crown:214
+},
+tiangui:{
+cut:.23,
+entry:[-112,1790,888,436],
+first:[
+[[-845,760,792,404,186],[-609,-30,820,428,180]],
+[[-175,730,910,404,186],[260,-74,910,432,258]],
+[[574,742,790,406,186],[938,-43,832,402,174]]
+],
+pass:[285,-895,844,432,176],fire:[0,-1905,1140,562,206],
+crossing:[-638,-2810,842,408,188],
+second:[
+[[-1280,-3770,778,390,176],[-820,-4535,794,396,154]],
+[[60,-3760,864,416,176],[525,-4540,862,424,210]]
+],
+watch:[-155,-5310,870,414,180],
+ascent:[[552,-6060,858,388,174],[821,-6850,916,436,172],[0,-7660,934,456,196]],
+crown:220
+}
+};
+const twRealmPatrols={
+xiong:{
+gate:['bibi bibi shengyu bibi','bibi qitu bibi shengyu','shengyu bibi yonghe shengyu'],
+river:['d_heluo xuangui d_heluo d_ranyi','d_heluo d_shuima d_heluo d_heluo','xuangui d_ranyi d_heluo d_ranyi','xuangui d_heluo d_heluo xuangui'],
+ascent:['d_shuima d_heluo d_shuima xuangui','xuangui d_heluo d_ranyi d_heluo','d_shuima d_heluo d_ranyi d_heluo','d_ranyi xuangui d_heluo d_ranyi','d_heluo d_shuima xuangui d_shuima d_heluo'],
+flank:['d_heluo d_ranyi d_heluo','xuangui d_heluo xuangui','d_heluo d_shuima d_heluo','d_heluo d_ranyi d_ranyi']
+},
+xuangong:{
+gate:['xg_she xg_huashe xg_she xg_she','xg_youyan xg_she xg_huashe xg_she','xg_tuo xg_she xg_huashe xg_she'],
+river:['xg_hu xg_hu xg_huashe xg_hu','xg_hu xg_fei xg_hu xg_huashe','xg_hu xg_hu xg_huashe xg_hu','xg_hu xg_hu xg_hu xg_hu'],
+ascent:['xg_yong xg_hu xg_hu xg_fei','xg_hu xg_hu xg_huashe xg_hu','xg_fei xg_huashe xg_hu xg_hu','xg_hu xg_yong xg_huashe xg_hu','xg_hu xg_fei xg_yong xg_hu xg_hu'],
+flank:['xg_hu xg_hu xg_huashe','xg_fei xg_hu xg_hu','xg_hu xg_hu xg_hu','xg_hu xg_yong xg_hu']
+},
+liubo:{
+gate:['lb_zhu lb_zhu lb_jiao lb_zhu','lb_luo lb_zhu lb_luo lb_zhu','lb_gui lb_zhu lb_zhu lb_jiao'],
+river:['lb_chi lb_ran lb_chi lb_luo','lb_ge lb_chi lb_luo lb_chi','lb_chi lb_luo lb_chi lb_chi','lb_luo lb_luo lb_chi lb_luo'],
+ascent:['lb_ge lb_chi lb_ge lb_chi','lb_luo lb_chi lb_ran lb_chi','lb_chi lb_ge lb_chi lb_luo','lb_ran lb_chi lb_luo lb_chi','lb_ge lb_ran lb_luo lb_chi lb_ge'],
+flank:['lb_chi lb_luo lb_chi','lb_ran lb_chi lb_chi','lb_luo lb_ge lb_luo','lb_chi lb_ran lb_chi']
+},
+tiangui:{
+gate:['tg_lingyu tg_luoyu tg_lingyu tg_lingyu','tg_luoyu tg_chiru tg_lingyu tg_luoyu','tg_changshe tg_lingyu tg_luoyu tg_chiru'],
+river:['tg_mingshe tg_shengyu tg_mingshe tg_qitu','tg_mingshe tg_feiyi tg_shengyu tg_mingshe','tg_shengyu tg_qitu tg_mingshe tg_mingshe','tg_mingshe tg_qitu tg_mingshe tg_mingshe'],
+ascent:['tg_mingshe tg_suanyu tg_qitu tg_mingshe','tg_mingshe tg_feiyi tg_shengyu tg_mingshe','tg_qitu tg_mingshe tg_shengyu tg_qitu','tg_mingshe tg_feiyi tg_mingshe tg_shengyu','tg_qitu tg_suanyu tg_feiyi tg_mingshe tg_shengyu'],
+flank:['tg_qitu tg_mingshe tg_qitu','tg_mingshe tg_shengyu tg_mingshe','tg_mingshe tg_feiyi tg_mingshe','tg_shengyu tg_qitu tg_mingshe']
+}
+};
+function twRealmBridge(start,end,width,fork){
+const points=[start],r=width/2;
+let [x,y]=start;
+if(fork){y-=290;points.push([x,y])}
+const dx=end[0]-x,dy=end[1]-y,side=dx<0?-1:1;
+const via=(u,v,offset=0)=>points.push([x+dx*u+offset,y+dy*v]);
+if(twRealm==='xuangong'&&Math.abs(dx)>280){
+via(0,.35);via(1,.63)
+}else if(twRealm==='xiong'){
+via(.35,.48,side*64);via(.82,.71,side*46)
+}else if(twRealm==='liubo'){
+const bend=side*Math.min(128,Math.abs(dy)*.22);
+via(.25,.25,-bend*.69);via(.5,.5,-bend);via(.75,.75,-bend*.69)
+}else if(twRealm==='tiangui'){
+via(.5,.5,side*56)
+}
+points.push(end);
+twRoads.push({points,width});
+for(let i=1;i<points.length;i++){
+const [a,b]=points[i-1],[c,d]=points[i],k=r/Math.hypot(c-a,d-b);
+const u=(d-b)*k,v=(a-c)*k;
+ribbon.push([[a+u,b+v],[c+u,d+v],[c-u,d-v],[a-u,b-v]]);
+if(i+1<points.length)ribbon.push(Array.from({length:16},(_,j)=>[c+r*Math.cos(TAU*j/16),d+r*Math.sin(TAU*j/16)]))
+}
+way.push(...points)
+}
+function twRealmConfigure(a,b){
+twA=a;twB=b;twPlates=[];twRoads=[];ribbon=[];way=[];rooms=[];groups=[];
+const map=twRealmTerrain[twRealm],troops=twRealmPatrols[twRealm],fork=KS_FORKS[twRealm];
+const rules=KS_RELAY[twRealm][a-3],stages=DUNGEON[twRealm].stages;
+const first=fork[0].lanes[a-3].packs,second=fork[2].lanes[b-9].packs;
+const guards=fork[2].guards.slice(0,rules.cut?-1:undefined).map(id=>rules.swap&&id===rules.mob?rules.swap:id);
+let prev;
+function plate(zone,[dx,y,w,h,width],continuation=false){
+const x=SX+dx,boss=zone===7||zone===15;
+const forkIn=!continuation&&(zone===a||zone===b);
+const entry=[x,y+h/2-(boss?108:70)];
+if(prev)twRealmBridge([prev.x,prev.y-prev.h/2+70],entry,width,forkIn);
+const top=prev?prev.y-prev.h/2:Infinity;
+const line=forkIn?top-34:(top+y+h/2)/2;
+const l=x-w/2,r=x+w/2,n=y-h/2,s=y+h/2;
+const corner=boss?52:w*map.cut/2,edge=boss?44:h*map.cut*.76;
+ribbon.push([[l+corner,n],[r-corner,n],[r,n+edge],[r,s-edge],[r-corner,s],[l+corner,s],[l,s-edge],[l,n+edge]]);
+prev={zone,x,y,w,h};twPlates.push(prev);
+if(!continuation){
+rooms.push({zone,name:twRealmDefs[twRealm].names[zone],at:boss||zone===2?entry:[x,s-30],line});
+if(rooms.length===1)way.push(entry)
+}
+rooms[rooms.length-1].gate=ribbon.length-1;
+way.push([x,y]);
+let count=0;
+return (ox,oy,score,mobs,extra=false)=>{
+const group=[rooms.length-1,x+ox,y+oy,score*100,Array.isArray(mobs)?mobs.join(' '):mobs];
+group.pack=(continuation?1:0)+count++;
+if(extra)group.extra=true;
+groups.push(group)
+}
+}
+let pack=plate(2,map.entry);
+pack(-256,-38,5,troops.gate[0]);pack(256,-72,5,troops.gate[1]);
+pack=plate(a,map.first[a-3][0]);pack(-68,-35,7,first[0]);
+pack=plate(a,map.first[a-3][1],true);pack(80,-42,8,first[1]);
+pack=plate(6,map.pass);pack(-176,18,5,troops.gate[2]);pack(144,-96,5,fork[0].guards);
+pack=plate(7,map.fire);pack(0,0,0,stages[1].boss);
+pack=plate(8,map.crossing);pack(150,48,5,troops.river[0]);pack(-147,-95,5,troops.river[1]);
+pack=plate(b,map.second[b-9][0]);pack(72,-32,7,second.length>1?second[0]:troops.river[2]);
+pack=plate(b,map.second[b-9][1],true);pack(-82,-38,8,second[second.length-1]);
+pack=plate(11,map.watch);pack(-166,20,7,troops.river[3]);pack(130,-95,8,guards);
+const {ascent,flank}=troops;
+pack=plate(12,map.ascent[0]);pack(62,-32,5,ascent[0]);pack(-280,54,5,flank[0],true);
+pack=plate(13,map.ascent[1]);pack(-177,23,5,ascent[1]);pack(84,-98,5,ascent[2]);pack(313,65,5,flank[1],true);
+pack=plate(14,map.ascent[2]);pack(-133,28,5,ascent[3]);pack(92,-108,5,ascent[4]);
+pack(-316,-91,5,flank[2],true);pack(318,73,5,flank[3],true);
+pack=plate(15,[0,SY,1360,820,map.crown]);pack(0,0,0,stages[4].boss);
+footprints=twFootprints(ribbon)
+}
+function twRealmRoom(p){
+const y=plane(p)[1];
+for(let i=rooms.length-1;i>0;i--)if(y<rooms[i].line)return i;
+return 0
+}
+function twRealmMob(g,e,zone,pack){
+if(zone!==11||pack!==1)return;
+const rule=KS_RELAY[twRealm][g.tw.a-3];
+if(rule.stop&&e.mob===rule.mob)e.abil=e.abil.filter(t=>t.a.k!==rule.stop&&t.a.eff!==rule.stop)
+}
+let ribbon,way,rooms,groups,footprints,twPlates,twRoads,twA=5,twB=10;
+const twBranch={3:'古树祭坛',4:'星陨大道',5:'悬崖栈道',9:'水晶矿洞',10:'矿坑吊桥'};
+const twArtSize=[[1488,710],[1743,831],[1000,1000],[1576,752],[1258,710],[1290,740],[1310,768],[1230,690],[1180,660],[1346,790],[1330,746],[1320,806],[1390,736],[1890,1010],[1140,734],[1140,734],[1140,734]];
+function twConfigure(a,b){
+if(twRealm!=='ruins')return twRealmConfigure(a,b);
+twA=a;twB=b;
+const left=a!==5,ox=left?SX-(a===3?230:744):0,oy=left?1490:0;
+const shift=([x,y])=>[x+ox,y+oy];
+const hall=(y,h,w=440,x=SX)=>[[x-w,y-h*.47],[x-w*.65,y-h],[x+w*.65,y-h],[x+w,y-h*.46],[x+w,y+h*.49],[x+w*.61,y+h],[x-w*.63,y+h],[x-w,y+h*.48]];
+const lane=(n,s,r=106,x=SX)=>[[x-r,n],[x+r,n],[x+r,s],[x-r,s]];
+const plate=(tex,y,x=SX)=>{let [w,h]=twArtSize[tex];return {tex,art:[x-w/2,y-h*(tex===13?.51:.53),w,h]}};
+const road=(top,bot,kind=0,width=229,x=SX)=>twRoads.push({x,top,bot,kind,width});
+twPlates=[];twRoads=[];
+ribbon=rightRibbon.slice();way=rightWay.slice();
+rooms=rightRooms.map((r,i)=>({...r,zone:[2,a,6,7][i],tex:i}));
+groups=rightGroups.map(s=>s.slice());
+if(left){
+rooms[0]={...rooms[0],art:[ox,oy,1488,710],at:shift(rooms[0].at),gate:0};
+groups=groups.slice(0,2).map(([r,x,y,...s])=>[r,x+ox,y+oy,...s]);
+ribbon=[rightRibbon[0].map(shift),lane(1150,oy+390,a===3?71:136),hall(1030,188,384),lane(375,905,a===3?84:174),hall(238,216,402),lane(-240,130,a===3?92:173),hall(-334,190,388),...rightRibbon.slice(10)];
+way=[shift([730,575]),shift([561,418]),[SX,oy+351],[SX,oy+194],[SX,1180],[SX,1020],[SX,860],[SX,560],[SX,370],[SX,181],[SX,80],[SX,-160],[SX,-328],[SX,-476],...rightWay.slice(16)];
+rooms[1]={name:twBranch[a],zone:a,at:[SX,1230],gate:6,...plate(a===3?4:5,1030)};
+twPlates.push({...plate(a===3?5:4,238),flip:true},plate(a===3?4:5,-356));
+road(1110,oy+371,0,a===3?160:299);road(324,923,0,a===3?184:370);road(-235,104,0,a===3?199:367);
+rooms[2].gate=11;rooms[3].gate=14;
+const mobs=a===3?['acolyte acolyte zealot zealot','hpriest zealot zealot','hpriest acolyte zealot zealot']:['zealot zealot zealot zealot zealot acolyte','zealot zealot zealot zealot shard shard','zealot zealot zealot zealot acolyte acolyte'];
+groups.push([1,SX-58,1015,500,mobs[0]],[1,SX+59,245,500,mobs[1]],[1,SX,-357,500,mobs[2]],...rightGroups.slice(4).map(s=>s.slice()))
+}
+const zone=(id,name,y,tex,entry,polys,steps,packs)=>{
+const n=rooms.length;
+ribbon.push(...polys);way.push(...steps.map(v=>typeof v==='number'?[SX,v]:[SX+v[0],v[1]]));
+rooms.push({zone:id,name,at:[SX,entry],gate:ribbon.length-1,...plate(tex,y)});
+for(const [dx,cy,pct,m] of packs)groups.push([n,SX+dx,cy,pct*100,m]);
+};
+zone(8,'地下矿道',-2790,6,-2520,[lane(-2590,-2010,92),hall(-2770,247,454)],[-2070,-2340,-2570,[-86,-2660],[86,-2880],-2955],[[-98,-2650,5,'shard shard shard acolyte'],[119,-2895,5,'zealot zealot shard shard']]);
+road(-2605,-2090,1,208);
+const cave=b===9;
+zone(b,twBranch[b],-3500,cave?7:8,-3275,[lane(-3360,-2930,87),hall(-3488,207,379),lane(-4030,-3631,cave?119:65),hall(-4154,208,393)],[-3190,-3360,-3510,-3650,-3830,-4010,-4160,-4330],cave?
+[[-75,-3510,7,'shardmom shard shard shard'],[0,-4158,8,'zealot cboar zealot']]:
+[[-65,-3510,5,'zealot zealot zealot acolyte'],[0,-3830,5,'zealot greymane zealot zealot'],[76,-4168,5,'zealot zealot acolyte acolyte']]);
+twPlates.push(plate(cave?7:8,-4160));road(-3345,-2970,cave?1:2,196);road(-4000,-3653,cave?1:2,cave?251:156);
+zone(11,'地下暗河',-4880,9,-4636,[lane(-4705,-4255,98),hall(-4876,246,470)],[-4520,-4690,[-81,-4765],[114,-4970],-5050],[[-93,-4770,7,'shard shard shard acolyte'],[132,-4986,7,(a===4?'':'zealot ')+'zealot zealot acolyte shard']]);
+road(-4696,-4320,cave?1:2,219);
+zone(12,'诸怀兽栏',-5650,12,-5442,[lane(-5500,-5000,109),hall(-5641,213,364)],[-5330,-5490,-5650,-5810],[[0,-5680,5,'hook cboar greymane']]);road(-5480,-5088,0,237);
+zone(13,'登星长阶',-6500,10,-6269,[lane(-6390,-5755,100),hall(-6490,223,425)],[-6060,-6350,[-78,-6420],[103,-6588],-6660],[[-98,-6410,5,'zealot zealot acolyte acolyte'],[124,-6600,5,'shard shard shard hpriest']]);road(-6320,-5820,0,220);
+zone(14,'观星殿',-7790,11,-7520,[lane(-7640,-6610,130),hall(-7773,252,474)],[-7020,-7410,-7600,[-100,-7670],[100,-7890],-7980],[[-126,-7660,5,'hook zealot zealot acolyte'],[126,-7900,6,'shardmom shard shard hpriest']]);road(-7580,-6675,0,276);
+zone(15,'封印星台',SY,13,SY+208,[lane(SY+222,-7918,116),Array.from({length:40},(_,i)=>[SX+500*Math.cos(TAU*i/40),SY+500*KY*Math.sin(TAU*i/40)])],[-8260,SY+266,SY+147,SY-70*KY],[[0,SY-70*KY,0,'golem']]);road(SY+304,-7990,0,251);
+for(const [room,dx,y,mobs] of [
+[7,-275,-5560,'zealot zealot acolyte'],
+[8,320,-6430,'shard shard shard acolyte'],
+[9,-308,-7850,'zealot zealot hpriest'],
+[9,304,-7640,'acolyte zealot zealot shard']
+]){
+const group=[room,SX+dx,y,500,mobs];group.extra=true;
+groups.splice(groups.findIndex(p=>p[0]>room),0,group)
+}
+let count={};for(const s of groups){s.pack=count[s[0]]||0;count[s[0]]=s.pack+1}
+footprints=twFootprints(ribbon);
+twPlates.push(...rooms);
+}
+twConfigure(5,10);
+function twRoom(p){
+if(twRealm!=='ruins')return twRealmRoom(p);
+const [x,y]=plane(p);
+if(y<-2180){for(let j=rooms.length-1;j>=4;j--)if(y<rooms[j].at[1]+95)return j;return 3}
+return y< -1640?3:y< -661?2:(twA===5?x>1546:y<1550)?1:0
+}
+function twLocked(g,which){
+const q=g.tw,idx=which==='a'?1:5;
+return g.state!=='play'||Math.max(q.where,q.reached||0)>=idx||q.next>groups.findIndex(s=>s[0]===idx)||q.beaten.some((v,i)=>v&&groups[i][0]===idx)
+}
+function twChoose(g,a,b){
+const q=g.tw;
+if(![3,4,5].includes(a)||![9,10].includes(b)||g.pull||g.state!=='play'||(a!==q.a&&twLocked(g,'a'))||(b!==q.b&&twLocked(g,'b')))return false;
+if(q.a===a&&q.b===b)return true;
+const n=groups[q.next][0],old=rooms[0].at,refresh=(n===1&&a!==q.a)||(n===5&&b!==q.b);
+if(refresh){twUnload(g,n);if(n===5)q.wall=null}
+const saved=new Map(groups.map((s,i)=>[rooms[s[0]].zone+'/'+s.pack,[q.beaten[i],q.skipped[i]]]));
+twConfigure(a,b);
+const dx=rooms[0].at[0]-old[0],dy=(rooms[0].at[1]-old[1])/KY;
+q.a=a;q.b=b;q.selectedRoom=null;
+const kept=groups.map(s=>saved.get(rooms[s[0]].zone+'/'+s.pack));
+q.beaten=kept.map(v=>!!v?.[0]);q.skipped=kept.map(v=>!!v?.[1]);
+twOpenRoad(g);
+if(dx||dy){
+CAM.x+=dx;CAM.y+=dy;
+for(const u of new Set([...g.units,...g.party.map(u=>u.pet).filter(Boolean)])){
+u.x+=dx;u.y+=dy;u.px+=dx;u.py+=dy;if(u.hx!=null){u.hx+=dx;u.hy+=dy}
+twClamp(g,u)
+}
+}
+twLoad(g);
+g.five.walk=g.five.order=false;twContext(g);return true
+}
+function twRequired(i){
+const s=groups[i],zone=rooms[s[0]].zone;
+return zone===7||zone===15||twRealm==='ruins'&&zone===9&&s.pack===1
+}
+function twFrontier(g){
+const q=g.tw;
+if(!q.beaten[groups.findIndex(s=>s[0]===3)])return 3;
+if(g.dgId==='ruins'&&q.b===9&&!q.beaten[groups.findIndex(s=>s[0]===5&&s.pack===1)])return 5;
+return g.ks.sup>=10000?10:9
+}
+function twOpenRoad(g){
+const q=g.tw;
+q.front=twFrontier(g);q.last=rooms[q.front].gate
+}
+function twUnload(g,room){
+const q=g.tw;
+for(let j=g.units.length-1;j>=0;j--){
+const e=g.units[j];
+if(e.team!==1||!e.alive||e.twIdx==null||groups[e.twIdx][0]!==room)continue;
+g.units.splice(j,1);delete g.byId[e.id];
+for(const u of g.party)if(u.target===e.id)u.target=0
+}
+for(const i of q.loaded)if(groups[i][0]===room)q.loaded.delete(i);
+if(room===5&&q.wall&&!q.wall.open)q.wall=null;
+if(room===3||room===10){g.boss=null;g.stage.boss='';g.pads=[];g.beam=null;if(g.dgId!=='ruins')twRealmClear(g)}
+}
+function twLoad(g){
+const q=g.tw,stage=groups[q.next][0];
+const wanted=new Set([stage,q.where]);
+const loaded=new Set([...q.loaded].map(i=>groups[i][0]));
+for(const r of loaded)if(!wanted.has(r))twUnload(g,r);
+for(let i=0;i<groups.length;i++){
+const s=groups[i];
+if(!wanted.has(s[0])||s[0]>q.front||q.beaten[i]||q.loaded.has(i))continue;
+twSpawn(g,i);q.loaded.add(i)
+}
+if(g.dgId!=='ruins')twRealmLoaded(g);
+}
+function twNextPack(g,ignore=-1){
+const q=g.tw,k=g.ks;
+let planned=k.sup;
+for(let i=0;i<groups.length;i++)if(i!==ignore&&!q.beaten[i]&&!q.skipped[i]&&!groups[i].extra)planned+=groups[i][3];
+for(let i=0;i<groups.length;i++){
+const s=groups[i];
+if(s[0]>q.front)break;
+if(i===ignore||q.beaten[i]||q.skipped[i])continue;
+if(twRequired(i)||k.sup<10000&&(!s.extra||planned<10000))return i
+}
+let index=-1,best=Infinity;
+const [x,y]=plane(g.player);
+for(let i=0;i<groups.length;i++){
+const [r,X,Y,points]=groups[i];
+if(i===ignore||!points||q.beaten[i]||r>q.front)continue;
+const d=Math.hypot(X-x,Y-y);
+if(d<best){index=i;best=d}
+}
+return index
+}
+function twSetGoal(g,i){
+const q=g.tw;
+q.next=i;q.selectedRoom=null;q.hint=g.t+3.5;
+twLoad(g)
+}
+function twCanChange(g){
+return g.state==='play'&&!g.pull&&!twBlast(g)&&g.player.alive
+}
+function twCanSkip(g){
+const q=g.tw;
+return twCanChange(g)&&!twRequired(q.next)&&twNextPack(g,q.next)>=0
+}
+function twSkip(g){
+if(!twCanSkip(g))return false;
+const q=g.tw,i=q.next,next=twNextPack(g,i);
+q.skipped[i]=true;twSetGoal(g,next);twAct();return true
+}
+function twRoomGoal(g,room){
+const q=g.tw;
+if(!Number.isInteger(room)||room<0||room>q.front)return -1;
+return groups.findIndex((s,i)=>s[0]===room&&!q.beaten[i]&&(twRequired(i)||g.ks.sup<10000))
+}
+function twAimRoom(g,room){
+const q=g.tw,i=twRoomGoal(g,room);
+if(i<0)return false;
+for(let j=0;j<i;j++)if(!q.beaten[j]&&!twRequired(j))q.skipped[j]=true;
+q.skipped[i]=false;
+twSetGoal(g,i);return true
+}
+function twSelectRoom(g,room){
+if(!twCanChange(g)||!twAimRoom(g,room))return false;
+twAct();return true
+}
+function twVisit(g,where){
+const q=g.tw,last=q.where,k=g.ks;
+q.where=where;q.reached=Math.max(q.reached,where);g.stage.n=rooms[where].name;
+if(where>0&&!k.go){
+k.orKey=g.player.flags?.khOrange;k.orCom=g.player.flags?.khOrCom;k.go=true;k.t0=g.t
+}
+if(where>last&&where>groups[q.next][0]&&(!g.auto||g.manual)&&!g.five.walk&&!g.five.order){
+twAimRoom(g,where)
+}
+twLoad(g);
+ev(g,{k:'twEnter',place:g.stage.n+(where===6?g.dgId!=='ruins'?' · '+KS_RELAY[g.dgId][q.a-3].n:[' · 裂片不再分裂',' · 守卫减员',' · 信徒不再发狂'][q.a-3]:'')})
+}
+function twStatus(g){
+const q=g.tw;
+if(q.front===3)return '需先击败'+twRealmDefs[g.dgId].boss[0];
+if(q.front===5)return '需先引并封破墙';
+if(q.front===9)return '还差 '+Math.ceil((10000-g.ks.sup)/100)+'% 镇压';
+return ''
+}
+let twAtlasArt=null;
+const twAtlasPins={
+2:[305,673,1],3:[129,426,1],4:[354,458,-1],5:[556,416,1],
+6:[323,183,-2],7:[682,167,1],8:[895,356,2],9:[765,570,1],10:[1106,500,-1],
+11:[1008,657,1],12:[1360,665,1],13:[1489,452,2],14:[1452,296,-2],15:[1784,188,1]
+};
+const twAtlasRoads=[
+[2,3, 172,629,237,501,129,426],
+[3,6, 192,367,193,259,323,183],
+[2,4, 170,563,403,545,354,458],
+[4,6, 265,389,456,373,346,312, 258,259,425,249,323,183],
+[2,5, 423,605,367,463,556,416],
+[5,6, 665,303,464,216,323,183],
+[6,7, 480,235,570,183,682,167],
+[7,8, 831,188,755,314,895,356],
+[8,9, 745,417,664,443,765,570],
+[8,10, 851,382,757,421,911,442, 977,458,939,502,1106,500],
+[9,11, 844,618,924,550,1008,657],
+[10,11, 1195,506,1238,472,1254,479, 1245,581,1056,568,1008,657],
+[11,12, 1100,756,1238,637,1360,665],
+[12,13, 1422,629,1333,619,1419,582, 1604,513,1282,540,1489,452],
+[13,14, 1676,401,1366,433,1536,374, 1623,341,1462,348,1452,296],
+[14,15, 1545,321,1578,255,1644,267, 1716,270,1697,195,1784,188]
+];
+function twAtlasBadge(c,x,y,boss,here,selected,next,done,missed,active,flip){
+const ink='#142032',gold='#ffda88';
+c.save();c.translate(x,y);
+if(selected)twDisc(c,0,0,boss?11:9,ink,'#ffebad',1.6);
+if(boss&&!done){
+const rim=[[0,-9.5],[9,0],[0,9.5],[-9,0]];
+twPath(c,rim,'#80372f','#efba93',1.15);
+twDisc(c,0,-1,4.3,'#ffedc6');c.fillStyle='#ffedc6';c.fillRect(-2.5,1,5,3);
+for(const dx of [-1.8,1.8])twDisc(c,dx,-.65,1.15,'#421813');
+c.fillStyle='#742820';c.fillRect(-.55,2.4,1.1,1.75)
+}else if(done||missed){
+twDisc(c,0,0,6,done?'#16383d':'#5a361b',done?'#86c6bc':gold,1.15);
+if(done)twPath(c,[[-3.1,-.4],[-.8,2.15],[3.4,-2.35]],null,'#a1ffed',1.85);
+else txt(c,'!',0,3.8,'bold 11px '+FONT,'#fff1bd','center',0)
+}else{
+if(here||selected)twDisc(c,0,0,5.5,gold,ink,1.5);
+else if(next)twDisc(c,0,0,5,ink,gold,1.8);
+else twDisc(c,0,0,active?3.7:3,active?'#ecd8ab':'#aab6c6',ink,1.2)
+}
+if(here){
+if(flip)c.scale(1,-1);
+const d=selected||boss?13:9;
+twPath(c,[[-5,-d-6],[0,-d],[5,-d-6]],gold,ink,1.2)
+}
+c.restore()
+}
+function twOverview(c,g,x,y,w,h){
+const {pins,roads}=twChart(g.dgId);
+const q=g.tw,active=new Map(rooms.map((r,i)=>[r.zone,i])),hits=[];
+const px=t=>x+w*t/1962,py=t=>y+h*t/801;
+const info=rooms.map(()=>({cleared:true,skipped:false}));
+groups.forEach((s,i)=>{
+if(s.extra||q.beaten[i])return;
+info[s[0]].cleared=false;
+if(q.skipped[i])info[s[0]].skipped=true
+});
+c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.lineJoin=c.lineCap='round';
+c.fillStyle='#112237';c.fillRect(x,y,w,h);
+if(twAtlasArt){
+c.save();c.globalAlpha=.48;c.drawImage(twAtlasArt,x,y,w,h);c.restore()
+}
+const draw=(color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke()};
+for(const solid of [false,true])for(const edge of roads){
+const [a,b]=edge,from=active.get(a),to=active.get(b);
+if(solid!==(from!=null&&to!=null))continue;
+const [X,Y]=pins[a],done=info[from]?.cleared&&info[to]?.cleared;
+const chosen=q.selectedRoom,preview=solid&&chosen!=null&&chosen<=q.front&&
+Math.min(q.where,chosen)<=from&&to<=Math.max(q.where,chosen);
+c.beginPath();c.moveTo(px(X),py(Y));
+for(let i=2;i<edge.length;i+=6)c.bezierCurveTo(px(edge[i]),py(edge[i+1]),px(edge[i+2]),py(edge[i+3]),px(edge[i+4]),py(edge[i+5]));
+if(!solid){
+c.setLineDash([4,5]);draw('#bccbd6cf',1.15);c.setLineDash([])
+}else{
+draw('#0f1c2b99',preview?3.9:3.1);
+draw(preview?'#ffebac':done?'#85bbb6':'#e7c684',preview?2.6:1.75)
+}
+}
+const size=clamp(Math.floor(w/48),12,15);
+for(const [key,[X,Y,sign]] of Object.entries(pins)){
+const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where,chosen=on&&q.selectedRoom===i;
+const boss=zone===7||zone===15,done=!!info[i]?.cleared,missed=!!info[i]?.skipped;
+const cx=px(X),cy=py(Y),name=rooms[i]?.name||twLane(zone);
+const sz=on?size:Math.max(11,size-1),bw=Math.min(w*.103,sz*4+12),side=Math.abs(sign)===2;
+const lx=side?cx+Math.sign(sign)*(sz*2+16):cx,ly=cy+(side?-4:sign*(boss?23:20));
+if(on){
+const height=side?34:44;
+const left=side?Math.min(cx-12,lx-bw/2):cx-bw/2;
+hits.push({room:i,x:left,y:(cy+ly-height)/2,w:Math.max(cx+12,lx+bw/2)-left,h:height})
+}
+const col=chosen||here?'#ffe19a':!on?'#bec9d6':done?'#b1d5cd':'#fcf5e6';
+txt(c,name,lx,ly+sz*.34,(here||chosen||boss?'bold ':'500 ')+sz+'px '+FONTS,col,'center',1.35)
+}
+for(const [key,[X,Y]] of Object.entries(pins)){
+const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where;
+twAtlasBadge(c,px(X),py(Y),zone===7||zone===15,here,on&&q.selectedRoom===i,
+i===groups[q.next]?.[0],info[i]?.cleared,info[i]?.skipped,on,pins[zone][2]===-1)
+}
+c.restore();return hits
+}
+const twRealmChart={
+xiong:{
+sites:[[108,281,1],[48,141,1],[158,182,1],[225,146,1],[140,99,-1],[290,55,-1],[359,168,2],[324,224,-2],[451,226,2],[398,271,1],[535,271,1],[605,210,2],[593,144,-2],[713,105,1]],
+turns:[
+[40,227,228,203,112,168,74,157,67,150],[36,121,100,124],
+[159,245,97,234],[150,152,200,143],
+[236,282,141,203],[275,115,180,119],
+[205,104,274,109],[315,90,263,131],
+[346,186,307,194],[383,187,461,193],
+[343,251,369,234],[460,241,416,243],
+[430,296,498,298],[571,259,590,248],
+[622,185,649,160],[651,157,640,108]
+]
+},
+xuangong:{
+sites:[[112,279,1],[52,238,-1],[102,177,-1],[203,137,1],[132,90,-2],[270,57,1],[315,160,2],[321,218,-2],[481,193,2],[387,278,1],[539,267,1],[620,223,2],[604,143,-2],[724,87,1]],
+turns:[
+[77,269,73,259],[17,153,31,125],
+[132,233,58,204],[162,138,223,157,203,137,197,125,159,125],
+[242,278,104,208],[223,122,158,118],
+[169,97,184,52],[353,55,408,91,332,119,303,129,292,150],
+[390,180,318,192],[410,144,352,215],
+[399,223,327,236,366,248,378,252,382,269],[377,218,447,210,419,234,438,252,389,246],
+[457,307,465,271],[607,263,615,252],
+[658,211,593,203,607,182,629,161,650,162],[664,150,683,130]
+]
+},
+liubo:{
+sites:[[95,283,1],[61,193,1],[150,166,-1],[210,188,1],[162,100,-2],[275,63,-1],[378,172,2],[320,218,1],[456,224,2],[392,281,1],[527,273,1],[602,226,2],[603,153,-2],[714,111,1]],
+turns:[
+[11,274,26,223],[94,154,87,134],
+[101,232,96,230],[207,132,186,130],
+[233,320,152,202],[223,160,236,158,200,146,166,135,191,123],
+[286,100,240,84],[332,94,184,80,289,118,310,131,291,142,331,144,373,151,327,166],
+[367,202,297,206],[419,180,525,186],
+[349,243,324,256],[487,252,421,237],
+[404,310,491,279],[569,264,616,255],
+[563,205,687,163],[629,143,695,146]
+]
+},
+tiangui:{
+sites:[[102,287,1],[62,147,1],[137,181,-1],[223,164,1],[130,96,-1],[247,76,-1],[359,162,2],[336,217,1],[467,231,2],[403,277,1],[552,268,1],[627,216,2],[621,137,-2],[728,64,-1]],
+turns:[
+[29,235,191,218,116,172,98,158,82,154],[50,114,95,117],
+[195,242,58,223],[180,146,99,127],
+[234,296,178,209],[272,126,132,145],
+[149,103,232,91],[265,121,180,113,281,139,339,141,348,143],
+[355,190,295,196],[431,170,411,230],
+[410,204,387,242],[453,248,444,246],
+[440,310,536,281],[560,244,633,240],
+[615,182,697,167],[673,138,694,99]
+]
+}
+};
+function twChart(id){
+if(id==='ruins')return {pins:twAtlasPins,roads:twAtlasRoads};
+const def=twRealmChart[id];
+if(def.chart)return def.chart;
+const pins=Object.fromEntries(def.sites.map(([x,y,s],i)=>[i+2,[x*1962/800,y*801/330,s]]));
+const roads=twAtlasRoads.map(([a,b],i)=>{
+const xy=def.turns[i].map((v,j)=>j%2?v*801/330:v*1962/800);
+if(xy.length%6!==4)throw Error('全图路径有误 '+id+' '+a+'-'+b);
+return [a,b,...xy,...pins[b].slice(0,2)]
+});
+return def.chart={pins,roads}
+}
+function twSigil(c,p,t) {
+const [x,y]=W2S(p.x,p.y),z=VIEW.z;
+if(x<-64||x>LW+64||y<-56||y>LH+56)return;
+const on=p.on>0,lit=on?'#ffdf93':'#aa925e',rim=on?'#f7d18d':'#958373';
+c.save();c.translate(x,y);c.scale(z,z*KY);
+const polygon=(points,fill,edge,w=1)=>{
+c.beginPath();points.forEach(([u,v],i)=>i?c.lineTo(u,v):c.moveTo(u,v));c.closePath();
+if(fill){c.fillStyle=fill;c.fill()}
+if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke()}
+};
+const oct=(r,dy=0)=>Array.from({length:8},(_,i)=>{
+const a=Math.PI/8+i*Math.PI/4;return [r*Math.cos(a),r*Math.sin(a)+dy]
+});
+const start=oct(p.r+5,1),base=oct(p.r+5,10);
+polygon(oct(p.r+9,11),'#11142960');
+polygon(base,'#302d41','#1b1c32',3);
+for(let i=0;i<4;i++)polygon([start[i],start[i+1],base[i+1],base[i]],['#625965','#484054','#332f44','#2e2a3d'][i],'#231c2e',1.6);
+const stone=c.createLinearGradient(-40,-35,24,34);
+stone.addColorStop(0,'#a29581');stone.addColorStop(.55,'#58566a');stone.addColorStop(1,'#393849');
+polygon(start,stone,'#221c2d',2.4);
+polygon(oct(p.r+4),null,rim,2.2);
+polygon(oct(p.r-3),on?'#51474a':'#30334c','#312635',1.5);
+polygon(oct(p.r-5),null,lit,1.2);
+if(on){
+const flare=c.createRadialGradient(0,0,0,0,0,p.r*1.7);
+flare.addColorStop(0,'#fff2ac');flare.addColorStop(.58,'#ffa64391');flare.addColorStop(1,'#ffb95500');
+c.fillStyle=flare;c.globalAlpha=.78+.13*Math.sin(t*6);c.fillRect(-80,-80,160,160);c.globalAlpha=1;
+}
+c.beginPath();c.arc(0,0,16,0,TAU);c.strokeStyle=on?'#ffe9a3':'#766854';c.lineWidth=1.4;c.stroke();
+for(let i=0;i<4;i++){
+c.rotate(Math.PI/2);
+polygon([[0,0],[-6,-6],[0,-31]],on?'#fff6bb':'#958063');
+polygon([[0,0],[6,-6],[0,-31]],on?'#fffcd9':'#62585a');
+polygon([[0,0],[10,14],[16,16],[14,10]],on?'#ffdf8a':'#7f6b58');
+}
+polygon([[0,-9],[8,0],[0,9],[-8,0]],on?'#583f33':'#51536b',lit,1.5);
+c.restore()
+}
+function twEncounterDraw(c,g,t){
+for(const p of g.pads)twSigil(c,p,t);
+const wall=g.tw.wall;
+if(wall)twWallDraw(c,g,wall,t)
+}
+function twRamCrash(g,e,cast){
+const w=g.tw.wall;
+if(!w||w.open||w.id!==e.id)return;
+const dx=dcos(cast.ang),dy=dsin(cast.ang),forward=dx*w.nx+dy*w.ny;
+if(forward<=.001)return;
+const len=((w.x-e.x)*w.nx+(w.y-e.y)*w.ny)/forward;
+if(len<0||len>cast.ab.len)return;
+const side=(e.x+dx*len-w.x)*w.ny-(e.y+dy*len-w.y)*w.nx;
+if(Math.abs(side)<=w.half+cast.ab.w*.5)twBreakWall(g,w,'charge')
+}
+function twBreakWall(g,w,by){
+if(w.open)return;
+w.open=true;w.by=by;w.broke=g.t;
+ev(g,{k:'twBreach',x:w.x,y:w.y,by})
+}
+function twRamLure(g,u,foes){
+const w=g.tw.wall;
+if(!w||w.open||u!==g.tank||u.stun>0||u.dash)return false;
+const ram=g.byId[w.id];
+if(!ram?.alive||!ram.combat||ram.bc||ram.twRam.t>3.1)return false;
+const gap=(w.x-ram.x)*w.nx+(w.y-ram.y)*w.ny;
+if(gap<39)return false;
+const side=clamp((ram.x-w.x)*w.ny-(ram.y-w.y)*w.nx, -w.half*.6,w.half*.6);
+const x=w.x-w.nx*30+w.ny*side,y=w.y-w.ny*30-w.nx*side;
+u.target=ram.id;
+const arrived=moveTo(u,x,y,6);
+botAct(g,u,ram,foes,arrived,true);
+return true
+}
+function twWallDraw(c,g,w,t){
+const [X,Y]=W2S(w.x,w.y),z=VIEW.z;
+if(X<-220||Y<-190||X>LW+220||Y>LH+190)return;
+const open=w.open,age=open?g.t-w.broke:0,ram=g.byId[w.id];
+c.save();c.translate(X,Y);c.scale(z,z);c.lineJoin='round';
+const pt=(h,d,up)=>[h*-w.ny+d*w.nx,(h*w.nx+d*w.ny)*KY-up];
+const poly=(pts,color,line='#272433',width=1.6)=>{
+c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill();c.strokeStyle=line;c.lineWidth=width;c.stroke()
+};
+const block=(a,b,l,h,f,salt)=>{
+const d=-10-f*2,o=12+f*2,colors=['#545164','#615b65','#585664','#474353','#6b6268'];
+const cap=['#858399','#857b83','#90848a','#696679','#827789'];
+const front=colors[salt%5],bright=cap[salt%5],n=1+salt%3;
+const dark=c.createLinearGradient(0,-h,0,-l+6);
+dark.addColorStop(0,front);dark.addColorStop(.68,front);dark.addColorStop(1,'#393844');
+poly([pt(a,d,l),pt(b,d,l),pt(b,d,h-2),pt(b-2,d,h),pt(a+n,d,h),pt(a,d,h-n)],dark);
+poly([pt(a,d,h-n),pt(a+n,d,h),pt(b-2,d,h),pt(b,d,h-2),pt(b,o-3,h),pt(b-3,o,h),pt(a+3,o,h),pt(a,o-3,h)],bright);
+poly([pt(a+1,d,l+2),pt(a+1,d,h-n),pt(a+6,d,h-2),pt(a+3,d,h-6)],'#ffffff1f','#ffffff05',.3);
+poly([pt(a+8,d,h-2),pt(a+5,d,h-4),pt(b-4,d,h-6),pt(b-9,d,h-3)],'#1011282b','#1b192006',.5);
+c.beginPath();c.moveTo(...pt(a+1,d,h-n));c.lineTo(...pt(a+5,d,h));c.lineTo(...pt(b-4,d,h));c.strokeStyle='#b3a49a';c.lineWidth=1.2;c.stroke()
+};
+const a=w.half,b=a*.66;
+c.beginPath();c.ellipse(0,3,a+6,18,Math.atan2(w.nx*KY,-w.ny),0,TAU);c.fillStyle=open?'#12152224':'#10132270';c.fill();
+const post=sign=>{
+const left=sign<0?-a:b,right=sign<0?-b:a,u=(left+right)*.5;
+block(left,right,0,15,1,3);block(left+2,right-2,15,49,0,0);block(left,right,49,58,1,1);
+const metal=(top)=>poly([[left+2,top],[right-2,top],[right-2,top+3],[left+2,top+3]],'#987558','#423338',1.3);
+metal(-39);metal(-14);
+c.save();c.translate(u,-24);
+poly([[-10,0],[0,-11],[10,0],[0,11]],'#be9359','#352834',2);
+poly([[-7,0],[0,-8],[7,0],[0,8]],'#4b3f44','#e7c68c',1.2);
+poly([[-3,0],[0,-5],[3,0],[0,5]],'#62d6e8','#2f6066',1.1);
+c.restore()
+};
+if(open){
+for(let k=0;k<12;k++){
+const tx=(k%2?1:-1)*(b-(k*13%33)),ty=(k*17%31)-14;
+const u=Math.min(1,age*2.4),[x,y]=pt(tx*u,ty+u*13,(1-u)*(k*11%36)+Math.sin(u*PI)*31);
+const r=3+k%5;
+poly([[x-r,y],[x-r*.53,y-r],[x+r*.5,y-r*.7],[x+r,y+r*.4],[x,y+r*.6]],k%2?'#686371':'#7d7479','#332f40',1.1)
+}
+if(age<.52){c.globalAlpha=(1-age/.52)*.75;c.fillStyle='#ffdd89';c.beginPath();c.ellipse(0,-17,b+22,21,0,0,TAU);c.fill()}
+}else{
+const per=b*.5;
+for(let row=0;row<3;row++){
+const dx=row%2?per*.5:0;
+for(let j=0;j<4+(row%2);j++){
+const left=Math.max(-b,-b+per*j-dx),right=Math.min(b,-b+per*(j+1)-dx);
+block(left,right,row*16,row*16+16-(row===2?[2,6,3,0][j]:0),0,row+j+1)
+}
+}
+const flash=c.createRadialGradient(0,-21,0,0,-21,39);
+flash.addColorStop(0,'#ffb4358c');flash.addColorStop(1,'#ffac3500');
+c.fillStyle=flash;c.fillRect(-40,-60,80,80);
+for(const [size,fracture] of [
+[1,[[-2,56],[-7,45],[-5,33],[5,29],[-3,21],[2,14],[1,10],[6,1]]],
+[.65,[[-5,33],[-19,38],[-22,33],[-40,31]]],
+[.52,[[3,26],[18,24],[24,14],[38,9]]],
+[.42,[[-3,21],[-18,17],[-23,7]]]]){
+for(const [width,color] of [[6,'#4a2c25'],[3.4,'#ffb643'],[1.4,'#fff4bb']]){
+c.beginPath();for(const [u,v] of fracture)c.lineTo(...pt(u,-11,v));
+c.lineWidth=width*size;c.strokeStyle=color;c.stroke()
+}
+}
+const msg=w.fuse?'炸药破壁 · '+Math.max(1,Math.ceil(w.fuse-g.t))+'秒':
+ram?.bc?.id==='line'?'红线已锁定 · 横移':ram?.combat&&g.tank===g.player&&!g.auto?'站在并封与裂墙之间':'引并封撞开裂墙';
+txt(c,msg,0,-72,'700 14px '+FONTS,'#ffe2aa','center',3)
+}
+post(-1);post(1);
+c.restore()
+}
+function twKiteApe(g,e,u){
+const floor=footprints[rooms[3].gate];
+const [px,py]=plane(u),cx=(floor.l+floor.r)*.5,cy=(floor.a+floor.b)*.5;
+const rx=(floor.r-floor.l)*.32,ry=(floor.b-floor.a)*.36;
+const ax=(px-cx)/rx,ay=(py-cy)/ry;
+const theta=ax*ax+ay*ay<.01?Math.atan2((u.y-e.y)*KY/ry,(u.x-e.x)/rx):Math.atan2(ay,ax);
+if(!e.fix.orbit){
+const test=dir=>unproj(cx+rx*Math.cos(theta+dir*.55),cy+ry*Math.sin(theta+dir*.55));
+e.fix.orbit=dist(test(1),e)>dist(test(-1),e)?1:-1
+}
+const a=theta+e.fix.orbit*.4;
+twMove(g,u,cx+rx*Math.cos(a),cy+ry*Math.sin(a),4);
+return 1
+}
+function twEncounterSpawn(g,e,zone,pack){
+const q=g.tw;
+if(e.mob==='golem'){
+const s=DUNGEON.ruins.stages.find(a=>a.boss==='golem');
+g.pads=s.pads.map(([x,y],i)=>({i,x,y,r:38,on:0,dur:1,p:0,need:2,by:0,me:0}));
+g.beam=null
+}
+if(zone===9&&e.mob==='cboar'){
+const line=e.abil.find(a=>a.a.k==='line');
+line.a={...line.a,n:'破壁冲撞',first:3.5,cd:6,len:495,wind:1.5};
+line.t=line.a.first;e.twRam=line;
+e.hp=e.hpMax=Math.round(e.hpMax*2.25);
+if(!q.wall?.open)q.wall={...unproj(SX,-4370),nx:0,ny:-1,half:119,pack:e.twIdx,id:e.id,open:false,fuse:0}
+}
+if(zone===10&&pack===1){
+const i=g.units.filter(u=>u!==e&&u.pack===e.pack&&u.twPatrol).length;
+e.twPatrol={...unproj(SX+(i%2?22:-22),-3830+(i<2?-22:22))};
+e.x=e.px=e.hx=e.twPatrol.x;e.y=e.py=e.hy=e.twPatrol.y;
+twClamp(g,e);e.px=e.hx=e.x;e.py=e.hy=e.y
+}
+if(zone===11){
+const rule=KS_RELAY.ruins[q.a-3];
+if(rule?.mob===e.mob){
+if(rule.stop)e.abil=e.abil.filter(t=>t.a.k!==rule.stop&&t.a.eff!==rule.stop);
+if(rule.burst)e.def={...e.def,burst:null}
+}
+}
+}
+function twEncounterTick(g,dt){
+const w=g.tw.wall;
+for(const e of g.units)if(e.twPatrol&&e.alive&&!e.combat&&!e.reset){
+const p=e.twPatrol;
+const target=p.y+Math.sin((g.t-g.stageT)*.56)*166;
+const dy=clamp(target-e.y,-e.spd*dt,e.spd*dt);
+e.y+=dy;e.face=dy<0?-PI/2:PI/2;e.walk+=Math.abs(dy)*.04;e.moving=true;
+twClamp(g,e)
+}
+if(g.boss?.mob==='golem'&&!g.boss.alive){
+for(const p of g.pads)p.on=p.by=0;
+g.beam=null
+}
+if(!w||w.open)return false;
+const stop=u=>{
+const limit=w.y+11+(u.r||8);
+if(u.y>=limit||Math.abs(u.x-w.x)>w.half+(u.r||8))return;
+u.y=limit;
+twClamp(g,u)
+};
+for(const u of g.units)if(u.alive){stop(u);if(u.pet)stop(u.pet)}
+const boar=g.byId[w.id];
+if(!boar?.alive){
+if(!w.fuse)w.fuse=g.t+6;
+if(g.t>=w.fuse){twBreakWall(g,w,'blast');return false}
+return !g.units.some(a=>a.team===1&&a.alive&&a.twIdx===w.pack)
+}
+return false
+}
+function twRealmClear(g){
+if(g.dgId==='ruins')return;
+if(g.intr?.eid===g.tw.arena?.id)g.intr=null;
+g.tw.arena=null;
+g.pillars=[];g.marks=[];g.half=null;
+g.m4=g.m5=g.m6=null;
+delete g.stage.wu;delete g.stage.tideAt;
+for(const p of g.party){
+p.ai.flee=p.ai.m6flee=null;
+p.ai.m6fire=p.ai.m6ft=p.ai.m6r=0
+}
+}
+function twRealmSpawn(g,e,zone){
+const first=zone===7,s=DUNGEON[g.dgId].stages[first?1:4];
+const center=first?unproj(...groups[e.twIdx].slice(1,3)):{x:0,y:0};
+g.tw.arena={...center,id:e.id,w:s.w||1160,h:s.h||800};
+if(s.pillars){
+const [,bx,by]=s.mobs.find(m=>m[0]===e.mob);
+g.pillars=s.pillars.map(([x,y])=>({x:center.x+x-bx,y:center.y+y-by,r:26,t:0}))
+}
+if(s.wu)g.stage.wu=s.wu.map(([x,y])=>[center.x+x,center.y+y]);
+if(s.tideAt)g.stage.tideAt=[center.x+s.tideAt[0],center.y+s.tideAt[1]]
+}
+function twRealmLoaded(g){
+if(g.pull)return;
+const active={units:g.units.filter(e=>e.team===1&&e.alive),stage:g.stage,party:g.party};
+mech4Stage(active);mech5Stage(active);mech6Stage(active);
+g.m4=active.m4;g.m5=active.m5;g.m6=active.m6
+}
+const twBossArt=(()=>{
+const {p,at,end,oval,glow,shine}=khBestiary;
+const ink='#151529',line='#28263c',steel='#657096',lit='#cdd6f3',cream='#ffefbc',aqua='#8dfcff';
+const side=[-1,1],sin=Math.sin;
+function grad(x,y,X,Y,...colors){
+const g=khBestiary.ctx.createLinearGradient(x,y,X,Y);
+colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g
+}
+const gold=(w=22)=>grad(-w,-10,w,7,'#ab7443','#f2c970','#fff2bc','#bb8458','#6b4840');
+const rock=(y=-24,h=35)=>grad(-6,y,6,y+h,'#858fb8','#555d83','#393e61','#20223c');
+function edge(d,c='#c3cbf1',w=.83){p(d,null,w,c)}
+function gem(x,y,k=1,a=0){
+at(x,y,a,k);
+p('M0 -10L7 0L0 10L-7 0Z',gold(8),1.4);
+p('M0 -7L4.6 0L0 7.4L-4.7 0Z','#126896',1.2);
+p('M0 -6L3.9 0L0 5L-3.8 0Z','#59dffb');p('M0 -6L.8 -.5L-3.8 0Z M.8 -.5L0 5L3 0Z','#edffff');end()
+}
+function brass(x,y,r=1.7){
+oval(x,y,r,r,'#b88551',.7,'#30232c');oval(x-r*.24,y-r*.36,r*.56,r*.43,cream)
+}
+function contact(o,id){
+if(!o.actor||o.dead>.85)return;
+const k=id==='golem'?1:.91;
+khBestiary.tile("tw-contact",-72,-19,145,42,()=>{
+at(1,-.7,0,k,k*.235);
+glow(0,0,71,'#0a0717',.6);
+for(const s of side)glow(22*s+2,-3-4*s,32,'#100916',.72);
+end()
+})
+}
+function pulse(o,color){
+const a=(1+sin(o.t*3.4))*.5,b=o.cast;
+glow(3,-16,23+a*4+16*b,color,.21+.09*a+.48*b);
+if(!o.low&&b>.05)glow(3,-16,10+b*8,'#8ffbff',b*.63);
+shine(3,-16,4.4+a*2+9*b,o.rage?'#ffde8b':'#f1ffff')
+}
+function eyes(o){
+if(o.low||o.dead||o.rage)return;
+for(const [x,y] of [[3,-6],[19,-5]])glow(x,y,6+o.cast*5,'#43f1ff',.45+.33*o.cast)
+}
+function gaze(o){
+if(o.low||o.dead)return;
+if(o.cast||o.bite)glow(3,-4,10,'#ff9624',.16+.26*o.cast);
+if(o.cast>.68)shine(-1,-4,2.7,'#ffefae')
+}
+const golem={
+mask(){
+p('M-24 -27L-18 -19L-10 -28L4 -33L13 -29L21 -21L29 -33L27 -9L23 0L20 11L10 24L-7 16L-20 4L-25 -7Z',rock(-31,47),2.5);
+p('M-24 -20L-11 -10L4 -23L12 -28L22 -14L24 -3L19 10L10 22L-3 13L-11 0Z',ink);
+p('M-23 -13L-18 -18L-6 -11L-1 3L-2 9L8 20L-5 15L-19 5Z',rock(-20,37),1.2);
+p('M-16 -16L-11 -26L4 -32L-2 -20L0 -11Z','#616b96');
+p('M-16 -16L-11 -26L4 -32L-8 -24L-10 -17Z',lit);
+p('M-7 -16L-1 -24L4 -32L10 -29L7 -18L0 -11Z','#3a4266');
+p('M-23 -3L-24 -22L-14 -12L-5 4L-12 -4L-10 8Z','#252640');
+p('M-20 -8L-20 2L-7 12L-13 4L-16 -4Z','#8d94ba');
+p('M-18 -5L-13 5L-7 12L-14 7Z',gold(13));
+p('M-14 -13L2 -12L11 -4L21 -14L24 -13L19 -3L13 0L9 -1L-2 -6Z','#10283b');
+p('M-3 -10L8 -5L6 -2L1 -4Z M15 -4L22 -10L19 -4L15 -2Z','#39c5ea',.7,'#92faff');
+p('M-1 -9L7 -5L5 -4Z M16 -4L21 -9L18 -5Z','#edffff');
+p('M3 1L10 -5L12 0L18 1L16 10L10 19L0 8Z',rock(-5,20),1.2);
+p('M10 -4L11 14L15 8L17 1Z','#232441');
+p('M4 3L8 2L9 15L2 7Z','#707ba7');edge('M1 6L8 15L8 6 M15 4L15 7L11 14');
+p('M-13 -14L-5 -26L4 -31L-3 -23L-6 -17L3 -12L-3 -12Z',gold(20),1.1);
+p('M-27 -35L-18 -22L-8 -18L2 -15L12 -5L7 -6L-15 -14L-23 -13Z',rock(-35,26),1.5);
+p('M-27 -35L-24 -18L-11 -16L5 -9L10 -6L2 -8L-18 -13L-23 -11Z',gold(17),1);
+p('M-26 -32L-23 -20L-19 -19Z M-12 -16L0 -11L-9 -13Z',cream);
+p('M12 -6L16 -18L23 -21L29 -33L26 -14L21 -13Z',gold(),1.1);
+edge('M17 -16L23 -19L28 -28',cream);
+p('M2 -19L10 -35L16 -23L12 -8Z',gold(15),1.5);
+gem(10,-22,.78,-.08);edge('M-12 -18L-10 -20M-6 -16L-5 -17M-16 1L-14 0',lit,.69)
+},
+spines(){
+p('M-21 -10L-15 -30L-5 -22L13 -31L22 -38L26 -25L31 -30L32 -15L38 -9L30 0L29 12L15 22L-8 19L-18 8Z','#22243b',2.5);
+p('M8 -18L20 -35L24 -22L28 -25L31 -14L26 -5Z','#626c92');
+edge('M10 -21L20 -35L24 -25M28 -24L30 -20');
+p('M-19 -3L-4 -24L23 -17L32 5L25 13L11 22L-10 16Z',rock(-26,43),2);
+p('M-10 0L4 12L30 1L26 12L8 21L-10 12Z','#262940');
+p('M-10 12L6 17L23 12L30 4L29 10L21 17L6 23L-6 17Z',gold(30),1.35);
+edge('M-8 13L6 18L14 16 M21 13L27 9',cream,.95);
+p('M-23 -4L-15 -28L-1 -35L14 -29L29 -18L37 -2L28 -3L13 4L-6 10L-17 3Z',rock(-34,40),2.55);
+p('M-21 -6L-14 -27L-2 -34L13 -28L22 -21L12 -23L0 -25L-9 -21L-16 -5Z','#727da1');
+p('M-20 -7L-17 -21L-15 -28L-2 -34L8 -30L-1 -31L-10 -26L-14 -19Z',lit);
+p('M-13 -9L-5 -24L3 -24L20 -20L26 -12L6 -20L4 -16L-3 -18Z','#a1accc');
+p('M-25 -3L-17 -24L-2 -31L14 -27L30 -17L38 -1L27 -8L12 -14L-4 -14L-14 -6L-21 8Z',gold(29),1.48);
+p('M-19 -13L-13 -22L-2 -27L18 -21L29 -14L34 -6L19 -13L6 -18L-5 -18L-11 -15Z','#66483e');
+p('M-16 -15L-11 -22L-1 -26L18 -20L26 -14L10 -20L-4 -21Z','#343a5a');
+edge('M-19 -14L-15 -23L-2 -29L9 -27L20 -22 M-12 -10L-4 -15L6 -15',cream,1.05);
+p('M-17 -5L-6 -15L13 -14L26 -9L30 -1L16 3L-6 12L-20 5Z',rock(-17,27),1.7);
+p('M-16 -4L-6 -14L7 -13L-5 -10L-11 0Z','#8e99bc');
+p('M-15 4L-5 8L20 -1L29 -1L20 4L-5 14L-18 9Z',gold(27),1.3);
+edge('M-14 5L-5 9L9 4',cream,1);
+p('M3 -13L16 -8L15 1L7 6L-2 2L-5 -5Z',line,1);
+gem(6,-4,.78,.22);
+brass(-13,-4);brass(22,-5,1.3);
+edge('M-9 -28L-12 -22M-8 -25L-10 -19M26 -19L24 -15L26 -16M11 -10L13 -11','#3c3347',.85)
+},
+core(){
+p('M-39 -35L-20 -48L5 -43L24 -45L40 -27L30 3L13 20L-11 23L-31 9L-40 -9Z',rock(-50,69),2.7);
+p('M-36 -33L-20 -46L-7 -39L-13 -36L-22 -38L-32 -28Z',lit);
+p('M-22 -35L-13 -35L4 -23L18 -31L28 -29L24 -4L8 12L-13 5Z','#223150',2);
+for(const d of side){
+at(3,-1,0,d,1);
+p('M4 18L20 9L31 -9L27 9L9 21Z',rock(0,20),1.45);
+p('M8 16L21 8L28 0L24 7L12 15Z','#8797bc');
+p('M5 10L26 -9L33 -21L28 -4L16 9L6 15Z',gold(28),1.35);
+edge('M8 9L18 2L27 -10',cream,.94);
+p('M3 -18L21 -40L35 -41L30 -27L15 -21L7 0Z',gold(35),1.5);
+p('M12 -20L23 -36L32 -39L25 -30Z',rock(-39,22));
+p('M8 -20L20 -37L29 -40L21 -35Z',cream);
+end()
+}
+p('M3 -37L12 -25L24 -16L11 -6L4 6L-6 -6L-19 -16L-5 -25Z','#112139',1.6);
+p('M3 -36L10 -23L24 -16L10 -9L3 5L-4 -9L-18 -16L-4 -23Z',gold(),1.2);
+p('M3 -32L8 -21L20 -16L8 -11L3 1L-3 -11L-14 -16L-3 -21Z','#2d70c1',1,'#1c5d87');
+p('M3 -32L3 -16L-14 -16L-3 -21Z M20 -16L3 -16L3 1L8 -11Z',aqua);
+p('M3 -16L8 -21L20 -16Z M3 -16L-3 -11L3 1Z','#38cfe4');
+p('M3 -26L6 -19L13 -16L6 -13L3 -6L0 -13L-7 -16L0 -19Z','#f5ffff');
+edge('M-14 -16L3 -16L3 -30M3 -16L14 -16',aqua,1.3)
+},
+fist(){
+p('M-18 -19L-8 -26L15 -25L23 -11L20 -5L22 10L15 22L4 28L-14 25L-25 13L-23 -6Z','#292941',2.5);
+p('M-22 -6L-17 -17L-4 -23L18 -20L22 -6L9 -6L-10 2Z',rock(-22,26),1.5);
+p('M-20 -9L-15 -18L-6 -23L12 -22L-5 -19Z',lit);
+p('M-23 -4L-12 -11L4 -13L17 -16L22 -12L20 -6L1 -5L-18 2L-23 6Z',gold(17),1.7);
+p('M-21 -1L-12 -9L4 -12L14 -13L0 -9L-11 -6Z',cream);
+p('M-20 1L3 -7L19 -8L17 -3L4 -2L-19 5Z',rock(-7,12),1.1);
+edge('M-19 3L2 -5L15 -6',aqua);
+for(let i=-1;i<2;i++){
+at(i*12-4,14-4*i,-.12);
+p('M-7 -7L-1 -11L6 -10L8 -5L6 7L2 11L-5 9L-8 4Z',rock(-12,22),1.6);
+p('M-6 -7L-1 -10L5 -9L2 -6L-3 -4L-5 4Z','#b2badb');
+p('M0 -4L6 -8L6 1L2 8L-3 6Z','#464869');
+edge('M-6 -6L0 -10L4 -9M-5 1L-5 4',lit);
+edge('M1 2L4 -1L1 -1','#25273b',.8);
+end()
+}
+p('M17 -5L26 0L25 14L17 18L8 13L7 6Z',rock(-7,22),1.8);
+p('M10 5L17 -3L24 0L17 1L13 7Z','#a2b3da');
+edge('M11 6L17 -3L22 -1 M11 10L12 13L16 15');
+edge('M-10 -7L-7 -10M-9 -4L-4 -11M15 -12L12 -10','#594347',.9);
+brass(17,-11);brass(-15,-5,1.25)
+},
+boot(){
+p('M-17 -40L-8 -51L10 -49L15 -36L12 -21L21 -14L28 -5L26 0L-14 0L-20 -8L-17 -23Z',rock(-47,46),2.3);
+p('M-17 -40L-9 -47L10 -43L7 -29L-4 -20L-14 -29Z','#42476e',1.35);
+edge('M-16 -38L-13 -30L-4 -24L11 -37',lit,1);
+p('M-16 -28L-4 -20L12 -33L13 -25L-3 -15L-18 -22Z',gold(),1.45);
+gem(-4,-30,.62);
+p('M-17 -17L-7 -20L14 -18L22 -13L27 -5L-11 -4L-19 -9Z',rock(-20,18),1.8);
+edge('M-15 -15L-7 -18L14 -16L21 -12 M-14 -9L-11 -6L8 -7',lit);
+edge('M5 -17L13 -10L13 -6M-2 -17L4 -10L4 -6',ink,1.2)
+},
+hip(){
+p('M-32 -18L-5 -29L32 -20L34 -4L20 13L1 21L-25 13L-34 -1Z',rock(-22,40),2);
+p('M-33 -17L3 -10L33 -19L33 -12L7 -3L-33 -9Z',gold(28),1.5);
+edge('M-29 -15L1 -10L27 -16',cream,.9);
+p('M-11 -9L3 -15L15 -10L11 8L4 21L-5 12Z',rock(-14,36),1.6);
+gem(3,1,.95);brass(-22,-7);brass(22,-8)
+}
+};
+const fur=(y=-24,h=48)=>grad(-5,y,9,y+h,'#d08751','#955037','#632e2b','#371f29','#281925');
+const frost=(y=-30,h=44)=>grad(-3,y,6,y+h,'#fff7d4','#eddbbc','#c6a28b','#86605d');
+const flame=(y=-10,h=26)=>grad(0,y,5,y+h,'#ffa259','#e54c27','#a72b28','#5b1b28');
+const badger={
+jaw(){
+p('M-7 -4Q5 -10 23 -5L29 4L27 13L20 21L7 21L-5 16L-10 6Z','#461c2c',1.65);
+p('M-5 2L4 5L20 8L27 3L20 14L3 16L-4 12Z','#220f1c');
+p('M0 11Q7 6 19 14Q5 17 0 11Z','#ce514d');
+p('M-8 5L4 14L16 15L24 10L29 4L29 12L19 23L8 20L4 23L-3 17L-8 12Z',frost(7,19),1.6);
+p('M-5 7L8 16L18 16L28 8L23 15L13 19L8 17L8 21Z','#b35838');
+p('M1 11L5 6L7 15L3 13Z M19 14L25 12L24 5Z',cream,1.15)
+},
+face(){
+p('M-18 -11Q-31 -14 -40 -29L-36 -14L-47 -18Q-45 -9 -36 -5L-47 2Q-39 5 -33 3L-38 13L-27 11L-29 22L-20 16L-18 27L-11 23L-5 31L1 26L15 26L21 17L28 9L25 -4L33 -9L24 -17L29 -25L14 -24L10 -34L-3 -27L-13 -32L-11 -26Q-18 -31 -30 -33Z',frost(-30,52),2.3);
+p('M-45 -15L-31 -9L-37 -23L-26 -14L-22 -17L-26 -28L-8 -21L-11 -26L0 -22L9 -32L8 -24L15 -21L26 -23L17 -11L-9 -2L-30 5L-29 -1L-39 1L-33 -7Z','#fff3cf');
+p('M-41 -12L-29 -7L-33 -17L-24 -11L-21 -14L-20 -12L-10 -18L-17 -18L-25 -25L-3 -17L5 -22L2 -16L18 -21L14 -14L4 -8L-19 -4L-28 -5L-33 -1L-31 -5Z','#ac7a6a');
+p('M-46 1L-32 -4L-37 0L-26 -3L-33 10L-21 5L-26 16L-19 10L-13 15L-15 22L-10 18L-3 25L-3 21L9 25L5 18L16 22L8 4L-17 1L-29 -7L-26 -2L-35 -3Z','#e1c4a2');
+p('M-23 7L-34 11L-29 6L-38 7L-31 2L-28 -7L-19 1L-16 11L-7 15L-10 9L-2 15L-5 10L12 15L7 21L1 20L-3 26L-7 19L-12 22L-14 15L-22 20Z',frost(-9,32),1.12,'#6a443e');
+p('M-13 2L-12 9L-9 7L-10 13L-5 10L-6 15L0 12L1 7L-2 1L-7 -3Z','#fff5d9');
+edge('M-27 -27L-14 -21L-19 -23L-14 -23 M-29 -14L-20 -10L-18 -16 M-29 2L-37 4M-16 13L-16 17L-12 13 M-6 -25L-1 -24L7 -30M14 -19L19 -21','#fffcec',1.07);
+p('M-15 -9Q-5 -20 10 -17L21 -19L27 -9L23 -2L29 5L20 14L8 18L0 14L-11 8L-14 1Z',grad(-10,-15,7,13,'#bc6542','#8b3528','#42232c'),1.6);
+p('M-14 -7L-9 -14L2 -16L10 -11L13 -15L21 -18L19 -11L14 -6L10 -2L7 -7L-2 -9Z',flame(-16,17));
+p('M-13 -8L-3 -10L8 -6L11 -1L14 -4L23 -11L24 -6L20 3L12 7L1 4L-7 -1Z',ink,1.16);
+p('M-5 -7L6 -4L3 -1L-1 -2Z M16 -4L22 -8L20 -4L16 -2Z','#ffc846',.56,'#f5932b');
+p('M-4 -6L2 -4L-1 -3Z M17 -4L20 -6L19 -4Z','#fffcbe');
+p('M-16 -14Q-4 -14 3 -11L9 -3L3 -7L-8 -9Z M12 -4L17 -14L26 -17L21 -11Z','#bb3425',1.05);
+p('M-13 -13L0 -11L5 -7L-3 -10Z M15 -9L17 -14L23 -15Z','#ff9956');
+p('M-10 -3L-6 1L2 4L4 7L-4 5L-9 1Z M17 2L21 -3L22 1L19 4Z','#d28659');
+p('M-5 7L1 4L7 5L15 1L24 1L31 5L29 10L23 10L19 15L9 11L2 13Z',grad(10,2,11,14,'#ffb777','#d7774c','#8d4538'),1.35);
+p('M10 6L14 2L23 1L28 4L25 8L19 10L14 8Z',ink,1);
+p('M13 4L19 2L23 2L26 4L21 4L19 7L17 4Z','#805953');
+p('M-2 9L4 10L4 20Q-2 16 -2 9Z M23 10L28 9L26 17L24 14Z',cream,1.2);
+p('M-13 -5Q-22 -16 -28 -7Q-31 3 -19 7L-14 3Z','#924031',1.7);
+p('M-25 -6Q-22 -10 -16 -3L-21 -4L-20 3Q-27 -1 -25 -6Z','#472333');
+edge('M-27 -5Q-24 -12 -17 -5M-4 7L2 6L8 7M7 1L13 -1','#f6a369',1.15);
+oval(-21,8,3.5,5.5,null,3.45,ink);oval(-21,8,3.5,5.5,null,2,gold(27));edge('M-24 7L-23 5M-21 13L-19 12',cream,1.14);
+},
+arm(){
+p('M-23 -9L-13 -23L0 -25L13 -22L26 -13L24 -8L30 9L25 5L29 19L23 16L24 29L14 41L-4 44L-18 27L-15 20L-21 25L-18 12L-24 14L-20 1L-25 4Z',fur(-23,58),2.35);
+p('M-21 -9L-13 -22L1 -24L14 -21L24 -13L22 -12L25 0L16 -6L16 -1L9 -9L6 -6L-4 -11L-6 -7L-12 -10L-16 -5Z','#b86742');
+p('M-19 -13L-10 -22L0 -24L14 -20L22 -13L10 -17L12 -14L2 -17L-3 -13L-2 -18L-12 -13L-9 -17Z','#e3a56a');
+p('M-20 -2L-11 -10L-6 -3L-3 -7L6 5L4 1L16 10L14 4L25 11L20 1L27 9L25 -5L28 6L29 18L23 13L23 21L14 17L15 21L5 15L4 23L-5 16L-10 20L-9 13L-17 16L-14 7L-22 10Z','#6c312e');
+p('M-15 1L-9 -6L-11 -2L-4 -6L-6 -2L2 5L-1 -2L8 4L19 8L18 12L13 10L13 14L6 10L4 15L-2 8L-4 12L-10 5L-16 8L-11 1Z','#a55433');
+p('M-14 14L-5 19L-5 16L5 23L6 17L13 22L10 17L21 21L19 27L7 35L-7 34Z','#38202d');
+edge('M-17 -13L-9 -20L0 -21M3 -19L12 -17L10 -18L17 -15 M-12 -9L-7 -12 M-5 -1L-2 4M1 6L5 10M11 3L13 5','#f3b275',1.07);
+edge('M14 -12L21 -6L22 0M17 -7L20 -2M-12 2L-12 6L-10 4M-5 13L1 19L1 14L6 19','#51282b',1)
+},
+wrist(){
+p('M-22 -16L-13 -24L12 -25L22 -14L20 -6L26 7L20 19L9 25L-11 29L-23 20L-26 9Z','#4e2027',2.3);
+p('M-24 -14L-18 -21L3 -26L15 -23L22 -12L18 0L-6 9L-22 7Z',rock(-21,27),1.8);
+p('M-24 -14L-20 -21L-2 -26L11 -25L15 -22L-10 -17L-21 -12Z',gold(16),1.32);
+p('M-21 -12L3 -19L19 -17L18 -8L-4 -3L-20 2Z','#34344a');
+p('M-22 -9L-12 -13L6 -18L20 -17L21 -11L10 -10L-6 -5L-22 1Z',gold(),1.15);
+edge('M-20 -8L-5 -13L7 -16M-17 -20L-4 -24L5 -24',cream,1.1);
+edge('M-15 -11L-14 -7L-12 -9 M-10 -13L-9 -10 M8 -14L11 -11 M1 -22L0 -20','#63392c',.95);
+for(let i=0;i<3;i++)brass(-16+14*i,-6-3.1*i,1.36);
+p('M-22 1L-4 -4L17 -9L19 -3L-1 3L-21 8Z',gold(29),1.2);
+at(-2,-9,.14,.86);
+p('M0 -10L7 0L0 10L-7 0Z',gold(8),1.65);
+p('M0 -7L4.5 0L0 7L-4.5 0Z','#a22821',1.4);
+p('M0 -6L4 0L0 5L-4 0Z','#ff7528');p('M0 -6L1 0L-3 0Z','#ffefa7');end();
+for(let j=0;j<3;j++){
+at(-11+j*11,16-j*2,.14);
+p('M-7 -7L-4 -11L3 -12L7 -6L6 7L1 11L-5 8L-8 1Z',flame(-10,21),1.65);
+p('M-6 -5L-3 -10L2 -11L5 -7L1 -7L-3 -4L-5 1Z','#ff9d65');
+p('M-5 3L1 4L4 2L5 5L2 8L-4 7Z','#741f28');
+edge('M-3 0L0 1L4 0M-2 3L3 3','#a73623',.7);end()
+}
+p('M11 5L19 -2L25 4L24 15L15 20L9 17L8 10Z',flame(2,18),1.65);
+edge('M10 9L18 1L22 4','#feac76',1.35)
+},
+chest(){
+p('M-45 -24L-36 -26L-42 -41L-22 -33L-21 -46L-6 -38L5 -46L16 -36L29 -43L29 -35L42 -36L40 -23L45 -16L36 9L24 38L15 34L9 46L-7 41L-16 46L-26 33L-38 26L-42 5L-34 -5Z',fur(-29,68),2.1);
+p('M-32 -15Q-3 -2 3 -1L16 -7L33 -13L23 13L19 31L1 38L-17 26Z',grad(-12,-10,6,41,'#71402d','#be7248','#74352d','#381f2a'),1.2);
+p('M-24 1L-5 4L10 11L27 3L20 12L3 16L-15 12Z M-10 20L6 21L20 18L7 25L-5 24Z','#e39259');
+p('M-29 5L-17 13L-2 17L10 17L22 13L14 21L2 21L-17 16Z M-20 20L-9 27L8 29L18 25L13 30L-3 34L-14 28Z','#602c27');
+p('M-38 -13L-41 -21L-35 -23L-42 -41L-21 -32L-21 -46L-6 -37L6 -46L20 -35L29 -42L30 -33L42 -36L35 -18L40 -15L29 -5L24 -10L7 6L2 1L-6 8L-16 -1L-18 3L-32 -10L-35 -6Z',frost(-40,42),1.72);
+p('M-34 -21L-39 -37L-18 -27L-20 -42L-5 -31L0 -35L-2 -24L18 -27L12 -13L28 -12L17 -4L22 -12L6 -4L1 -9L-9 -3L-7 -10L-20 -11L-14 -9Z','#fff2cf');
+p('M-37 -20L-26 -16L-34 -30L-21 -20L-20 -26L-10 -12L-18 -16L-11 -9L-23 -15L-22 -11Z','#aa7f69');
+p('M-36 -13L0 6L33 -11L29 -2L4 16L-13 10L-36 -6Z',gold(28),1.7);
+edge('M-27 -7L-17 -2L-4 5L2 7L14 0M18 -2L26 -6',cream,1.36);
+at(3,11,0,1.2);p('M-11 -3L0 -11L10 -4L1 12Z',ink,1);
+p('M-9 -3L0 -10L8 -4L1 10Z',gold(9));p('M-6 -2L0 -8L5 -3L1 7Z',flame(-10,18),1.23);
+p('M-5 -2L0 -6L-1 1Z',cream);end()
+},
+foot(){
+p('M-17 -10L-17 -27L-10 -43L12 -41L17 -28L11 -14L24 -8L26 0L-13 2Z',fur(),2);
+p('M-15 -28L-8 -34L6 -28L-3 -23L-3 -27L-12 -21Z','#9c4d35');
+p('M-15 -17L-6 -20L10 -18L13 -12L2 -12L-15 -10Z',gold(),1.5);
+p('M-14 -10L-5 -14L11 -13L24 -7L25 0L-12 1Z',flame(-14,19),1.5);
+edge('M-9 -10L-3 -12L11 -10L19 -7','#ffa573',1.1);
+edge('M-1 -9L4 -6L4 0M7 -10L13 -7L14 0M16 -7L20 -5L21 -1','#51202b',1.3)
+}
+};
+return {badger,golem,contact,pulse,eyes,gaze}
+})();
+function twBakeRoad(img,i){
+const w=1140,h=734,t=mkCv(w,h),c=t.getContext('2d');
+c.drawImage(img,0,0,w,h);
+c.globalCompositeOperation='destination-out';
+const band=(lo,hi,from,to)=>{
+const a=c.createLinearGradient(0,0,0,h);
+for(const [p,col] of [[0,'#000'],[from,'#000'],[to,'#0000'],[1-to,'#0000'],[1-from,'#000'],[1,'#000']])a.addColorStop(p,col);
+c.fillStyle=a;c.fillRect(lo,0,hi-lo,h)
+};
+const r=[.174,.17,.173][i-14];
+for(let x=0;x<w;x+=2){
+const edge=clamp((Math.abs(x-w/2)/w-r)/.09,0,1);
+band(x,x+2,.001+.105*edge,.117+.237*edge)
+}
+let a=c.createLinearGradient(0,0,w,0);
+for(const [p,col] of [[0,'#000'],[.085,'#0000'],[.915,'#0000'],[1,'#000']])a.addColorStop(p,col);
+c.fillStyle=a;c.fillRect(0,0,w,h);twTiles[i]=t
+}
+function twDress(c,g,L,T,R,B){
+for(const r of twRoads){
+let w=r.width/[.21,.219,.235][r.kind],x=r.x-w/2;
+if(r.top>B||r.bot<T||x>R||x+w<L)continue;
+if(r.bot===-2090&&!g.tw.beaten[groups.findIndex(t=>t[0]===3)])continue;
+c.drawImage(twTiles[14+r.kind],x,r.top,w,r.bot-r.top)
+}
+if(!FX.low){
+const sky=T<-6250,leaf=T>270&&twA===3,cave=T<-2090&&T>-5900;
+if(leaf||sky||cave){
+c.save();
+for(let i=0;i<36;i++){
+const a=NOW*(leaf?.45:.22)+i*1.9;
+const x=SX-748+i*263%1493+Math.cos(a)*(leaf?54:14);
+const y=T-46+((i*139+(leaf?27:-13)*NOW-T)%772+772)%772;
+if(x<L||x>R||y>B)continue;
+c.globalAlpha=(.34+.27*Math.sin(a*3))*(g.pull?.34:1);
+c.fillStyle=leaf?'#ffd479':sky?'#fff3c6':'#72ffed';c.beginPath();c.ellipse(x,y,leaf?5:1.9,leaf?2:1.2,a,0,TAU);c.fill()
+}c.restore()
+}
+}
+}
+const twArt=[],twTiles=[];
+let twMist=null;
+function twBake(img,i){
+if(i>=14)return twBakeRoad(img,i);
+const [w,h]=twArtSize[i],k=i<4?1:Math.min(1,img.width/w);
+const cv=mkCv(w*k,h*k),c=cv.getContext('2d');
+c.scale(cv.width/w,cv.height/h);
+c.drawImage(img,0,0,w,h);
+const fade=(x,y,X,Y,a,b,W,H)=>{let m=c.createLinearGradient(x,y,X,Y);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.55,'rgba(0,0,0,.36)');m.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=m;c.fillRect(a,b,W,H)};
+c.globalCompositeOperation='destination-out';
+fade(0,0,95,0,0,0,95,h);fade(w,0,w-98,0,w-98,0,98,h);
+fade(0,0,0,90,0,0,w,90);fade(0,h,0,h-89,0,h-89,w,89);
+if(i===2){
+c.fillStyle='#000';c.beginPath();c.moveTo(311,849);c.lineTo(689,849);c.lineTo(757,1000);c.lineTo(243,1000);c.closePath();c.fill()
+}
+c.globalCompositeOperation='source-over';twTiles[i]=cv;twJoin(i,img);
+if(i===1){
+const bg=mkCv(1050,580),d=bg.getContext('2d');
+d.drawImage(img,318,2,680,261,0,0,1050,580);d.fillStyle='#0f1b37ac';d.fillRect(0,0,1050,580);
+let gr=d.createLinearGradient(0,0,0,580);gr.addColorStop(0,'#152342b5');gr.addColorStop(.48,'#1b2c4c22');gr.addColorStop(1,'#101831a8');d.fillStyle=gr;d.fillRect(0,0,1050,580);twMist=bg
+}
+}
+function twPath(c,pts,fill,s,w=1){
+c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(fill){c.closePath();c.fillStyle=fill;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}
+}
+let twJoins=[];
+function twJoin(i,img){
+if(i===1){
+const t=mkCv(608,450),c=t.getContext('2d');
+c.translate(86,240);c.transform(1.01,-.254,.032,1.02,0,0);c.translate(-680,-360);
+c.beginPath();
+const clip=[[673,353],[670,329],[670,314],[695,314],[698,329],[777,318],[777,296],[804,296],[805,312],[887,302],[887,283],[916,283],[917,298],[980,288],[980,271],[1011,271],[1011,284],[1030,279],[1033,301],[1054,309],[1120,417],[1108,447],[1090,453],[1090,492],[1071,500],[1071,454],[1013,470],[1008,481],[986,481],[986,472],[934,481],[913,499],[897,500],[891,489],[835,495],[834,502],[815,503],[811,498],[784,501],[731,489],[713,456]];
+clip.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.clip();
+c.drawImage(img,0,0,1743,831);twJoins[0]=[t,1239,-161]
+}else if(i===2){
+const strip=(w,h,top,bot,src,sw,dx,dy,stone=false)=>{const d=mkCv(w,h),c=d.getContext('2d');
+for(let j=0;j<h;j++){
+const [v,srcw]=src(j),a=lerp(top,bot,j/(h-1)),b=sw(j);
+c.drawImage(img,(500-srcw/2)*img.width/1000,v*img.height/1000,srcw*img.width/1000,img.height/1000*b,(w-a)/2, j,a,1);
+}
+if(stone){const a=c.createLinearGradient(0,0,0,h);a.addColorStop(0,"#000");a.addColorStop(.13,"#0000");a.addColorStop(.7,"#0000");a.addColorStop(1,"#000");c.globalCompositeOperation="destination-out";c.fillStyle=a;c.fillRect(0,0,w,h)}twJoins.push([d,dx,dy])};
+strip(438,297,353,173,j=>{const y=847+j*.99%151;return [y,338+(y-847)*.65]},()=>1,3079,-783);
+strip(340,198,226,268,j=>{const y=3+j*.7;return [y,219+y*.48]},()=>.8,3128,-1724,true)
+}
+}
+function twGround(c,g){
+const z=VIEW.z,[X,Y]=W2S(-SX,-SY/KY),L=-X/z,R=(LW-X)/z,T=-Y/z,B=(LH-Y)/z;
+c.save();c.translate(X,Y);c.scale(z,z);
+c.lineCap=c.lineJoin='round';
+if(twArtId!==g.dgId)twFallback(c,g,L,T,R,B);
+else if(g.dgId!=='ruins')twRealmGround(c,g,L,T,R,B);else{
+c.fillStyle='#23314b';c.fillRect(L-1,T-1,R-L+3,B-T+3);
+if(twMist){
+const xx=(L+R)*.5*.84-840,yy=(T+B)*.5*.93-570;
+for(let j=-1;j<3;j++)for(let k=-1;k<3;k++){
+const x=xx+k*1680,y=yy+j*1140;if(x>R||x+1680<L||y>B||y+1140<T)continue;
+c.save();c.translate(x+(k%2?1680:0),y+(j%2?1140:0));c.scale(k%2?-1:1,j%2?-1:1);c.drawImage(twMist,0,0,1682,1141);c.restore()
+}}
+for(let {tex:i,art,flip} of twPlates){
+let [x,y,w,h]=art;if(x>R||x+w<L||y>B||y+h<T)continue;
+if(flip){c.save();c.translate(2*x+w,0);c.scale(-1,1)}
+c.drawImage(twTiles[i],x,y,w,h);if(flip)c.restore()
+}
+c.lineCap=c.lineJoin='round';
+for(let [t,x,y] of twJoins)if((twA===5||x>2600)&&x<R&&x+t.width>L&&y<B&&y+t.height>T)c.drawImage(t,x,y);
+twDress(c,g,L,T,R,B);
+}
+const guide=twHeading(g);
+if(guide&&guide.distance>4&&Math.hypot(guide.gx-guide.x,guide.gy-guide.y)>242){
+const {x,y,angle:rad}=guide,step=93+Math.sin(NOW*3)*4;
+c.save();c.translate(x+Math.cos(rad)*step,y+Math.sin(rad)*step);c.rotate(rad);
+for(let i of [-7,3]){for(let [s,w] of [['#35231d99',6],['#ffdf94',3.4]])twPath(c,[[i-6,-10],[i,0],[i-6,10]],null,s,w)}
+c.restore()
+}
+c.restore()
+}
+function twHint(c,g){
+if(g.pull||twBlast(g)||HUD.mapBig||g.state!=='play'||FX.banner)return;
+let q=g.tw,stage=groups[q.next][0];
+const goal=rooms[stage].name;
+if(q.where===stage&&(stage===3||stage===10)&&g.boss)return;
+let t=q.where===stage?goal+' · 第'+(groups[q.next].pack+1)+'组':('前往'+goal);
+if(groups[q.next].extra||q.skipped[q.next])t='补足镇压 · '+goal;
+if(g.five.walk)t+=' · 寻路中';
+else if((q.where===0||q.where===4)&&!g.auto)t+='　·　点小地图选路';
+txt(c,t,LW/2,74,'600 13px '+FONTS,'#f3e5bc','center',3)
+}
+let twRealmArt=null;
+const twSkin={
+xiong:{deck:[.36,.36],at:[0,1,2,1,2,3,4,5,6,4,5,6,4,7],tint:['#361c16','#112e32']},
+xuangong:{deck:[.34,.33],at:[0,1,0,2,2,3,4,5,6,4,5,6,4,7],tint:['#0e2331','#20192e']},
+liubo:{deck:[.36,.37],at:[0,1,2,0,1,3,4,4,5,6,4,5,6,7],tint:['#102e3b','#092238']},
+tiangui:{deck:[.32,.34],at:[0,1,2,2,1,3,4,5,6,4,5,6,4,7],tint:['#122139','#1d293e']}
+};
+function twFadeRect(c,w,h,wx,wy){
+c.save();c.globalCompositeOperation='destination-out';
+for(const [x,y,d] of [[w,0,wx],[0,h,wy]])if(d){
+const a=c.createLinearGradient(0,0,x,y);
+for(const [u,v] of [[0,1],[d*.58,.34],[d,0],[1-d,0],[1-d*.58,.34],[1,1]])a.addColorStop(u,'rgba(0,0,0,'+v+')');
+c.fillStyle=a;c.fillRect(0,0,w,h)
+}
+c.restore()
+}
+function twPaintRealm(id,images){
+const m=twSkin[id],src=images[8],w=src.width/2,h=src.height/2;
+const floors=images.slice(0,8).map((im,i)=>{
+const out=mkCv(im.width,im.height),c=out.getContext('2d');
+c.drawImage(im,0,0);
+if(id==='liubo'&&i<3){c.fillStyle='#18263232';c.fillRect(0,0,out.width,out.height)}
+twFadeRect(c,out.width,out.height,.081,.098);return out
+});
+const spans=[],sky=[];
+for(let k=0;k<2;k++){
+const back=mkCv(648,562),c=back.getContext('2d');
+c.drawImage(src,w*k+6,h+6,w-12,h-12,0,0,648,562);
+c.fillStyle=m.tint[k]+'6e';c.fillRect(0,0,648,562);sky.push(back);
+const sheet=mkCv(w-12,h-12),s=sheet.getContext('2d');
+s.drawImage(src,w*k+6,6,w-12,h-12,0,0,w-12,h-12);
+twFadeRect(s,sheet.width,sheet.height,(1-m.deck[k]*1.45)*.5,0);spans.push(sheet)
+}
+return {id,floors,spans,sky}
+}
+async function twFreezeSpans(art){
+if(typeof createImageBitmap==='function'){
+for(let i=0;i<art.spans.length;i++){
+try{art.spans[i]=await createImageBitmap(art.spans[i])}catch(_){}
+}
+}
+return art
+}
+function twRoadSprite(road,k){
+const pts=road.points,span=twRealmArt.spans[k],width=road.width/twSkin[twRealm].deck[k];
+const knots=[0],last=pts.length-1;
+for(let i=1;i<=last;i++)knots.push(knots[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+const len=knots[last],loops=Math.max(1,Math.round(len/width));
+const pos=s=>{
+let j=1;while(j<last&&s>knots[j])j++;
+const t=(s-knots[j-1])/(knots[j]-knots[j-1]),a=pts[j-1],b=pts[j];
+return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+};
+const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+const x=Math.min(...xs)-width/2,y=Math.min(...ys)-width/2;
+const w=Math.max(...xs)-x+width/2,h=Math.max(...ys)-y+width/2;
+const scale=.82,frame=mkCv(w*scale,h*scale),c=frame.getContext('2d');
+c.scale(scale,scale);c.translate(-x,-y);
+for(let s=0;s<len;s+=1.8){
+const [X,Y]=pos(s),[l,t]=pos(s-85),[r,b]=pos(s+85);
+const progress=s/len*loops,v=(Math.floor(progress)%2?1-progress%1:progress%1);
+const a=Math.min(1,s/75,(len-s)/78);
+c.save();c.translate(X,Y);c.rotate(Math.atan2(r-l,t-b));
+c.globalAlpha=a*a;c.drawImage(span,0,clamp((1-v)*(span.height-4),0,span.height-4),span.width,4,-width/2,-2.35,width,4.8);
+c.restore()
+}
+return {x,y,w,h,frame}
+}
+function twRealmGround(c,g,L,T,R,B){
+const art=twRealmArt;
+if(!art||art.id!==g.dgId)return;
+const m=twSkin[g.dgId],z=(T+B)/2,blend=clamp((-z-1980)/818,0,1);
+for(let k=0;k<2;k++){
+if(k===0&&blend===1||k===1&&!blend)continue;
+const bg=art.sky[k],w=1280,h=916,dx=L*.21,dy=T*.18;
+for(let j=Math.floor((T-dy)/h);j*h+dy<B;j++)for(let i=Math.floor((L-dx)/w);i*w+dx<R;i++){
+c.save();if(k)c.globalAlpha=blend;
+c.translate(dx+(i+(i&1))*w,dy+(j+(j&1))*h);
+c.scale(i&1?-1:1,j&1?-1:1);c.drawImage(bg,0,0,w+1,h+1);c.restore()
+}
+}
+for(const [i,p] of twPlates.entries()){
+const boss=p.zone===7||p.zone===15;
+const w=p.w*(boss?1.25:1.26),h=p.h*(boss?1.34:1.39),x=p.x-w/2,y=p.y-h*.51;
+if(x+w<L||x>R||y+h<T||y>B)continue;
+const second=twPlates[i-1]?.zone===p.zone;
+const tile=second?(p.zone<6?(m.at[p.zone-2]+1)%3:4+(m.at[p.zone-2]-3)%3):m.at[p.zone-2];
+c.save();
+if(second||p.zone===12||p.zone===14){c.translate(2*p.x,0);c.scale(-1,1)}
+c.drawImage(art.floors[tile],x,y,w,h);c.restore()
+}
+for(const [i,r] of twRoads.entries()){
+const a=r.points[0],b=r.points[r.points.length-1];
+if(a[1]<T-340||b[1]>B+340)continue;
+if(i===4&&g.tw.front<4||i===11&&g.tw.front<10)continue;
+const {x,y,w,h,frame}=r.sprite||(r.sprite=twRoadSprite(r,i<4?0:1));
+if(x+w>=L&&x<=R&&y+h>=T&&y<=B)c.drawImage(frame,x,y,w,h)
+}
+if(!FX.low&&!g.pull){
+const cold=g.dgId==='tiangui',fire=g.dgId==='xiong'&&blend<.5;
+c.save();c.fillStyle=cold?'#dcf6ff':fire?'#ffc06b':'#a4fff4';
+for(let i=0;i<18;i++){
+const a=NOW*.48+i*2.3,x=L+(i*196.8-L*.9+16280+Math.cos(a)*19)%(R-L+22),y=T+((i*291+NOW*(cold?22:-11)-T*.86)%(B-T+28)+B-T+28)%(B-T+28)-12;
+c.globalAlpha=.3+.2*Math.cos(a*2);c.beginPath();c.ellipse(x,y,fire?3:1.75,1.1,a,0,TAU);c.fill()
+}c.restore()
+}
+}
+let twMapButtons=[];
+function twRadarProject(x,y,anchorX,anchorY,w,h){
+const k=Math.min(w/96,h/74)/21;
+return [(x-anchorX)*k,(y-anchorY)*k]
+}
+function twDisc(c,x,y,r,fill,edge,line=1){
+c.beginPath();c.arc(x,y,r,0,TAU);
+if(fill){c.fillStyle=fill;c.fill()}
+if(edge){c.strokeStyle=edge;c.lineWidth=line;c.stroke()}
+}
+function twRadar(c,g,x,y,w,h,big){
+const q=g.tw,[px,py]=plane(g.player),cx=x+w/2,cy=y+h/2,z=big?1.7:1;
+const point=([a,b])=>{
+const [dx,dy]=twRadarProject(a,b,px,py,w,h);
+return [cx+dx,cy+dy]
+};
+const [right,bottom]=twRadarProject(px+1,py+1,px,py,w,h);
+const rx=w/(2*right),ry=h/(2*bottom);
+c.save();rr(c,x+1,y+1,w-2,h-2,big?7:5);c.clip();
+const open=[],closed=[];
+for(let i=0;i<footprints.length;i++){
+const f=footprints[i];
+if(f.r<px-rx||f.l>px+rx||f.b<py-ry||f.a>py+ry)continue;
+(i<=q.last?open:closed).push(f.v.map(point))
+}
+for(const [list,edge,fill] of [[closed,'#46526a','#212d41'],[open,'#86b4b1','#284852']]){
+c.beginPath();
+for(const v of list){c.moveTo(...v[0]);for(let i=1;i<v.length;i++)c.lineTo(...v[i]);c.closePath()}
+c.strokeStyle=edge;c.lineWidth=1.55*z;c.stroke();c.fillStyle=fill;c.fill()
+}
+const guide=twHeading(g),gold='#ffcf71',ring='#101421';
+if(guide){
+const end=point([guide.tx,guide.ty]);
+twPath(c,[[cx,cy],end],null,'#18222f',3*z);
+twPath(c,[[cx,cy],end],null,gold,1.45*z)
+}
+for(let i=0;i<groups.length;i++){
+const [stage,a,b]=groups[i],[u,v]=point([a,b]);
+if(u<x-5||u>x+w+5||v<y-5||v>y+h+5)continue;
+const done=q.beaten[i],boss=[7,15].includes(rooms[stage].zone);
+if(done){twDisc(c,u,v,1.4*z,'#6eafa6',ring,.55*z);continue}
+if(i===q.next&&guide)twDisc(c,u,v,4.15*z,'#2e2926',gold,.85*z);
+const col=i===q.next?'#ff9b6f':groups[i].extra?'#93e0cc':q.skipped[i]?'#d8ac6c':'#c8786b';
+if(boss){const d=3.1*z;twPath(c,[[u,v-d],[u+d,v],[u,v+d],[u-d,v]],col,ring,.7*z)}
+else twDisc(c,u,v,2.15*z,col,ring,.65*z)
+}
+if(guide&&guide.distance>4){
+const d=clamp(guide.distance*right/z-5,8,13)*z;
+c.save();c.translate(cx,cy);c.rotate(guide.angle);
+twPath(c,[[d+3*z,0],[d-2.7*z,3.5*z],[d-1.3*z,0],[d-2.7*z,-3.5*z]],'#ffe395',ring,.7*z);
+c.restore()
+}
+twDisc(c,cx,cy,3.8*z,ring,gold,.95*z);
+twDisc(c,cx,cy,2.1*z,'#fff9df');
+c.restore()
+}
+function twItinerary(c,g,x,y,w,h,next){
+const row=h/rooms.length,here=g.tw.where;
+for(let i=0;i<rooms.length;i++){
+const r=rooms[i],cy=y+(i+.5)*row,boss=r.zone===7||r.zone===15;
+const done=groups.every((s,j)=>s[0]!==i||s.extra||g.tw.beaten[j]),me=i===here;
+const col=me?'#fff0bf':done?'#86c8bf':boss?'#f4a387':'#b5c2d3';
+if(me){rr(c,x,cy-row*.47,w,row*.94,4);c.fillStyle='#354241';c.fill()}
+txt(c,String(i+1).padStart(2,'0'),x+18,cy+4,'600 11px '+FONT,me?'#f7d389':'#8598a8','center',0);
+txt(c,r.name,x+37,cy+4,(me?'bold ':'')+'13px '+FONTS,col,'left',1);
+if(done)twPath(c,[[x+w-21,cy],[x+w-18,cy+3],[x+w-12,cy-3]],null,'#7fd7b8',1.65);
+else if(i===next)twDisc(c,x+w-16,cy,3.25,'#e8bd70',null)
+}
+}
+function twMini(c,g,big){
+const m=HUD.map,q=g.tw;
+c.save();c.lineJoin=c.lineCap='round';
+if(!big){
+rr(c,m.x,m.y,m.w,m.h,6);c.fillStyle='#0e1523ee';c.fill();c.strokeStyle='#aa966d';c.lineWidth=1;c.stroke();
+twRadar(c,g,m.x,m.y,m.w,m.h,false);c.restore();return
+}
+const active=rooms.map(r=>r.zone),next=groups[q.next]?.[0]??active.length;
+const l=Math.max(10,SAFE.l||0),r=Math.max(10,SAFE.r||0),bottom=Math.max(10,SAFE.b||0);
+const w=Math.min(LW-l-r,840),h=Math.min(LH-10-bottom,Math.max(365,w*.42+90)),x=l+(LW-l-r-w)/2,y=10+(LH-10-bottom-h)/2;
+twMapButtons=[];c.fillStyle='#060a14ad';c.fillRect(0,0,LW,LH);
+rr(c,x,y,w,h,10);c.fillStyle='#101827fa';c.fill();c.strokeStyle='#aa966d';c.lineWidth=1;c.stroke();
+for(const [id,full,label,X] of [['near',false,'附近',x+9],['all',true,'全图',x+71]]){
+const on=full===!!q.overview;
+twMapButtons.push({id:on?'stay':'toggle',x:X,y:y+1,w:61,h:36});
+if(on){rr(c,X,y+6,60,26,4);c.fillStyle='#384342';c.fill();twPath(c,[[X+6,y+32],[X+54,y+32]],null,'#f6c77c',1.8)}
+txt(c,label,X+30,y+24,'bold 15px '+FONTS,on?'#ffe1a4':'#cdd5e0','center',1)
+}
+txt(c,(q.overview?twRealmName()+'  ·  ':'')+rooms[q.where].name,x+w/2,y+24,'bold 15px '+FONTS,'#fbedc6','center',1);
+txt(c,'镇压 '+Math.round(g.ks.sup/100)+'%',x+w-47,y+24,'600 14px '+FONT,'#71d3c7','right',1);
+twMapButtons.push({id:'close',x:x+w-38,y,w:38,h:36});
+for(const k of [-1,1])twPath(c,[[x+w-26,y+18-5*k],[x+w-16,y+18+5*k]],null,'#e6d8bc',1.85);
+for(const Y of [y+37,y+h-53])twPath(c,[[x+12,Y],[x+w-12,Y]],null,'#695939',.9);
+const side=clamp(w*.31,129,174),field=w-side-38;
+if(q.overview){
+const hits=twOverview(c,g,x+1,y+38,w-2,h-92);
+if(twCanChange(g))for(const a of hits)twMapButtons.push({...a,id:'room'});
+}else{
+rr(c,x+12,y+43,field,h-119,7);c.fillStyle='#0b1220';c.fill();c.strokeStyle='#334253';c.stroke();
+twRadar(c,g,x+12,y+43,field,h-119,true);
+twItinerary(c,g,x+w-side-13,y+42,side,h-117,next)
+}
+const button=(id,X,width,title,main)=>{
+const b={id,x:X,y:y+h-44,w:width,h:34};twMapButtons.push(b);
+rr(c,b.x,b.y,b.w,b.h,5);c.fillStyle=main?'#783827':'#273244';c.fill();c.strokeStyle=main?'#e0b47a':'#a49673';c.lineWidth=1;c.stroke();
+txt(c,title,b.x+b.w/2,b.y+22,'bold 14px '+FONTS,main?'#ffebbf':'#e3d5b5','center',1)
+};
+let note=q.overview?(w<580?'点地名选目的地':'点地名选目的地，虚线为其他路线'):'跳怪不计镇压，尾王前的三个区域可补 20%';
+if(!twCanChange(g)){
+note=twBlast(g)?'等待炸开裂墙':g.pull?'交战中，脱战后可跳怪':'';
+button('close',q.overview?x+w-147:x+w/2-67,134,'返回',false)
+}else{
+const pick=q.overview?q.selectedRoom:null,valid=pick!=null&&twRoomGoal(g,pick)>=0;
+if(pick!=null){
+if(valid){
+const aim=twRoomGoal(g,pick),losing=groups.reduce((v,s,i)=>v+(i<aim&&!s.extra&&!q.beaten[i]&&!q.skipped[i]?s[3]:0),0);
+note='前往'+rooms[pick].name+(losing?' · 将绕过 '+losing/100+'% 镇压':' · '+(groups[aim].extra?'补足镇压':'沿路寻怪'))
+}else note=pick>q.front?twStatus(g):'此区域已清理'
+}else if(groups[q.next].extra||q.skipped[q.next]){
+note='镇压还差 '+(10000-g.ks.sup)/100+'% · '+(groups[q.next].extra?'前往侧翼补怪':'返回漏掉的怪组')
+}else if(twRequired(q.next))note=active[next]===9?'引并封撞开裂墙后通行':'首领战不可跳过';
+const opts=[];
+if(!twLocked(g,'b')||!twLocked(g,'a'))opts.push(['route',88,'选路线']);
+if(twCanSkip(g)&&pick==null)opts.push(['skip',93,'跳过这组']);
+const challenge=active[next]===7?'挑战'+twRealmDefs[g.dgId].boss[0]:active[next]===15?'挑战'+twRealmDefs[g.dgId].boss[1]:groups[q.next].extra||q.skipped[q.next]?'前往补怪':'前往下一组';
+if(valid)opts.push(['walk',139,'前往'+rooms[pick].name,true]);
+else if(pick!=null)opts.push(['clear',119,'取消选择']);
+else if(!g.auto)opts.push(['walk',138,next===q.where?challenge:'前往'+rooms[next].name,true]);
+else opts.push(['close',109,'返回战斗',true]);
+const remaining=w-opts.reduce((v,t)=>v+t[1],0)-9*(opts.length-1);
+let left=x+(q.overview?remaining-13:remaining/2);
+for(const [id,width,title,main] of opts){button(id,left,width,title,main);left+=width+9}
+}
+if(q.overview)txt(c,note,x+16,y+h-22,'600 13px '+FONTS,'#e6d9bd','left',1);
+else txt(c,note,x+w/2,y+h-60,'12px '+FONTS,'#d3cbb6','center',1);
+c.restore()
+}
+function twMapTap(p){
+const b=twMapButtons.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);
+twMapButtons=[];
+if(!G)return false;
+if(b?.id==='stay')return true;
+const q=G.tw,chosen=q.selectedRoom;q.selectedRoom=null;
+if(!b)return false;
+if(b.id==='toggle'){q.overview=!q.overview;return true}
+if(!twCanChange(G))return false;
+if(b.id==='room'){q.selectedRoom=chosen===b.room?null:b.room;return true}
+if(b.id==='clear')return true;
+if(b.id==='route'&&(!twLocked(G,'a')||!twLocked(G,'b')))twPanel('route');
+if(b.id==='skip')twSkip(G);
+if(b.id==='walk'){
+if(chosen!=null&&q.overview)twSelectRoom(G,chosen);
+else if(!G.auto)twAct()
+}
+return false
+}
+function twClose(){
+$('#s-trail').onclick=null;$('#s-trail').innerHTML='';uiShow('');PAUSED=false;LAST=performance.now();ACC=0;SLOWT=0;khReleaseControls()
+}
+function twPanel(mode){
+const g=G,q=g?.tw,holder=$('#s-trail');
+if(!q||mode!=='route'||!twCanChange(g))return;
+HUD.mapBig=false;khReleaseControls();PAUSED=true;
+const d=twRealmDefs[g.dgId],label=twRealmName();
+const act=(id,t,big=false)=>'<button class="'+(big?'big':'btn')+'" data-tw="'+id+'">'+t+'</button>';
+if(mode==='route'){
+let a=q.a,b=q.b;
+const line=(v,s)=>'<button data-path="'+v+'" '+(twLocked(g,v<=5?'a':'b')?'disabled':'')+' aria-pressed="'+(v===a||v===b)+'"><b>'+twLane(v)+'</b><span>'+s+'</span></button>';
+const option=(z,sub)=>{
+if(g.dgId==='ruins')return line(z,sub);
+const lane=KS_FORKS[g.dgId][z<6?0:2].lanes[z<6?z-3:z-9];
+return line(z,lane.sub+(z<6?'<br>'+KS_RELAY[g.dgId][z-3].n.split('，').pop():''))
+};
+const redraw=()=>{
+holder.innerHTML='<div class="tw-box tw-plan"><h2>'+label+' · 选路线</h2><div class="tw-desc">进入各自支路前可改选，选路时计时暂停。</div><h3>'+d.fork[0]+(twLocked(g,'a')?' · 已锁定':'')+'</h3><div class="tw-paths">'+
+option(3,'打断治疗 · 暗河裂片不分裂')+option(4,'成群清怪 · 暗河少一名信徒')+option(5,'单点精英 · 暗河信徒不发狂')+
+'</div><h3>'+d.fork[1]+(twLocked(g,'b')?' · 已锁定':'')+'</h3><div class="tw-paths">'+option(9,'引并封冲撞裂墙，抄近路')+option(10,'走吊桥，留意桥上的巡逻队')+
+'</div><div class="tw-actions">'+act('close','返回')+act('confirm','按此路线出发',true)+'</div></div>'
+};
+redraw();uiShow('trail');
+holder.onclick=e=>{
+const btn=e.target.closest('button');if(!btn||btn.disabled||G!==g||SCREEN!=='trail')return;
+const id=btn.dataset.tw,v=Number(btn.dataset.path);
+if(v){if(v<=5)a=v;else b=v;redraw();return}
+if(id==='close')twClose();
+if(id==='confirm'&&twChoose(g,a,b)){twClose();twAct()}
+};return
+}
+}
+function twRetryStage(g){
+if(g.ks.done || g.ks.paid)return;
+const q=g.tw;
+q.retryRoom=q.where;
+if(g.state==='wipe')q.wipes=(q.wipes||0)+1;
+g.result='';g.endIn=0;
+g.five.done=0;
+g.ks.kunT=0;
+g.ks.fireT=Math.min(g.ks.fireT,15);
+g.ks.castT=Math.min(g.ks.castT,4);
+setupStage(g,0,false);
+}
+const twUrls={
+"ruins": {
+"0": "maps/ed21148ca5bfa9ab8c3b.webp",
+"1": "maps/4782e463ce17e8d4eeb3.webp",
+"10": "maps/c8af16e06967afe7a7da.webp",
+"11": "maps/4657404f16e5d4c98794.webp",
+"12": "maps/b345a2c0966b54c47d1b.webp",
+"13": "maps/021e7028253f59f3794a.webp",
+"14": "maps/2e76f3cc34cf351278ce.webp",
+"15": "maps/2f12203719d1bde4d530.webp",
+"16": "maps/54abdd3186d0c5383310.webp",
+"2": "maps/b198d1e9f2abc4aa7dd2.webp",
+"3": "maps/020602d784f5ed59a0e6.webp",
+"4": "maps/93d28ffd670504efb544.webp",
+"5": "maps/1a6113567157ad49fb4a.webp",
+"6": "maps/b4bea9bace8ea60ef225.webp",
+"7": "maps/588766f665fa38119f6c.webp",
+"8": "maps/7e120c493c60b5e722d3.webp",
+"9": "maps/fd3be4625bb487b92ebc.webp",
+"atlas": "maps/f6bd59fbdf0537b2d45d.webp"
+},
+"xiong": {
+"0": "maps/11db104db16f76fe931e.webp",
+"1": "maps/54cd7a964e1510386372.webp",
+"2": "maps/6c044798391939d53d30.webp",
+"3": "maps/481350e1df235116ccf8.webp",
+"4": "maps/3b86baf5b9a04fbec970.webp",
+"5": "maps/56914ce8d6bb5d05f5b0.webp",
+"6": "maps/3688c43f6bc63141e5ae.webp",
+"7": "maps/5466fab756905120563a.webp",
+"atlas": "maps/787bbb82fe24eedfaa62.webp",
+"roads": "maps/e0837b6499a72c565d7a.webp"
+},
+"xuangong": {
+"0": "maps/e9b01d04442fb4f1b28f.webp",
+"1": "maps/9b5fa864e4faa15088c5.webp",
+"2": "maps/5319f28e56cfc4d03569.webp",
+"3": "maps/c06af19d628ee75f775c.webp",
+"4": "maps/8c58736efbca251ad11c.webp",
+"5": "maps/dc8bdea8af99cf6c4598.webp",
+"6": "maps/f1cd1d0b4d3feab9801f.webp",
+"7": "maps/7ca0ceb3c864ea3824ce.webp",
+"atlas": "maps/11b47601f3cfd57e014e.webp",
+"roads": "maps/74733c6046506531d65f.webp"
+},
+"liubo": {
+"0": "maps/9d74c60c1641ae764d5a.webp",
+"1": "maps/7ba762153750187d51ed.webp",
+"2": "maps/c6d87dadf3f28552ebc0.webp",
+"3": "maps/d27ef41a90ba99c68226.webp",
+"4": "maps/ffed99dcd11df48b3880.webp",
+"5": "maps/1b7c8c17f049b83eb86d.webp",
+"6": "maps/3c2ca0afae85ac1efec1.webp",
+"7": "maps/1c0b87cda6da2e8ad6aa.webp",
+"atlas": "maps/ce788809e736dc1a9ef1.webp",
+"roads": "maps/c361858ff6ee8dba9848.webp"
+},
+"tiangui": {
+"0": "maps/6afc241e83df589a74c8.webp",
+"1": "maps/8d1e9550b4b4f11360af.webp",
+"2": "maps/1e511eed2710436cfefe.webp",
+"3": "maps/4722baeaabb7a98d7026.webp",
+"4": "maps/813d3cbaebe85e5c0f46.webp",
+"5": "maps/6846b327209501c9d1c7.webp",
+"6": "maps/a2bcc9f4bdf211fae5dd.webp",
+"7": "maps/d94af4c4301e1af831e2.webp",
+"atlas": "maps/c3ca48d0d5161b7f16f5.webp",
+"roads": "maps/bf5a4bcc7747eb934401.webp"
+}
+};
+function twBind(g,path){
+const a=[3,4,5].includes(path?.[0])?path[0]:5,b=[9,10].includes(path?.[1])?path[1]:10;
+twRealm=g.dgId;twConfigure(a,b);
+g.tw={a,b,last:1,next:0,beaten:Array(groups.length).fill(false),where:0};
+twMapButtons=[];
+}
+let twArtId='',twRequest=null;
+function twPicture(id,key){
+return new Promise((resolve,reject)=>{
+const im=new Image();
+im.onload=()=>resolve(im);im.onerror=reject;im.src=twUrls[id][key]
+})
+}
+function twReleaseArt(){
+twRequest=null;twArtId='';twAtlasArt=null;
+if(twRealmArt)for(const span of twRealmArt.spans)span.close?.();
+twRealmArt=null;twMist=null;
+twTiles.length=twJoins.length=twArt.length=0
+}
+async function twLoadArt(id){
+if(twArtId===id||twRequest?.id===id||typeof Image==='undefined')return;
+const task=twRequest={id};
+if(twArtId!==id)twAtlasArt=null;
+const star=id==='ruins';
+try{
+const names=star?twArtSize.map((_,i)=>i):[0,1,2,3,4,5,6,7,'roads'];
+const pics=await Promise.all(names.map(key=>twPicture(id,key)));
+if(twRequest!==task)return;
+const art=star?null:await twFreezeSpans(twPaintRealm(id,pics));
+if(twRequest!==task){if(art)for(const span of art.spans)span.close?.();return}
+twReleaseArt();twRequest=task;
+if(star)pics.forEach(twBake);
+twArtId=id;twRealmArt=art;
+const atlas=await twPicture(id,'atlas');
+if(twRequest===task)twAtlasArt=atlas
+}catch{
+if(twRequest===task)twRequest=null
+}
+}
+function twScene(g){
+STAGE_G=null;SCENE.kind='five';SCENE.key='five_'+g.dgId;
+SCENE.g={};SCENE.props=[];SCENE.lim={x0:-3670,x1:2020,y0:-1120,y1:19700};
+twLoadArt(g.dgId)
+}
+function twFallback(c,g,L,T,R,B){
+c.fillStyle='#13202e';c.fillRect(L-2,T-2,R-L+4,B-T+4);
+for(const open of [false,true]){
+c.beginPath();
+for(const [i,p] of footprints.entries()){
+if((i<=g.tw.last)!==open||p.l>R||p.r<L||p.b<T||p.a>B)continue;
+c.moveTo(...p.v[0]);for(let j=1;j<p.v.length;j++)c.lineTo(...p.v[j]);c.closePath()
+}
+c.strokeStyle=open?'#a79976':'#485764';c.lineWidth=5;c.stroke();
+c.fillStyle=open?'#444953':'#202b39';c.fill()
+}
+if(!g.tw.artRetry||NOW>=g.tw.artRetry){g.tw.artRetry=NOW+12;twLoadArt(g.dgId)}
+}
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function khQuality(){
@@ -70049,7 +72016,7 @@ e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.in
 if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
 if (HUD.mapBig) {
 if(khHasAtlas(G))return ntAtlasDown(G,p,e);
-if(G.ks?.star) ksStarTap(G,p);
+if(G.tw){if(twMapTap(p))return}else if(G.ks?.star) ksStarTap(G,p);
 HUD.mapBig = false; sfx('click', .6); return
 }
 if (G.kind==='dungeon') {
@@ -70163,6 +72130,7 @@ if(G.ntRoute)ntAtlasStop(G);
 if(G.five){G.five.walk=false;G.five.order=false}
 if(G.ks?.star){G.ks.star.order=null;G.ks.star.pull=0}
 p.chase=null;p.queue=null;p.mx=I.mx;p.my=I.my;
+if(G.tw)twResetAI(p);
 I.hold.fill(0);I.press.length=0;I.pot=0;
 setAuto(mode===2);
 G.khBasic=mode===1;
@@ -70180,6 +72148,7 @@ function khCycleMode(){
 if(G)khSetMode((khMode(G)+1)%(G.raid?2:3));
 }
 function resetPlay() {
+if(twArtId||twRequest)twReleaseArt();
 if(SCENE.kind==='five'){SCENE.g=null;SCENE.props=[];SCENE.kind=SCENE.key=''}
 HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
 function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
@@ -70280,6 +72249,8 @@ if (r.up) onLevelUp();
 } break;
 case 'respawn': toast('回到营地了。脱战几秒会自己回血'); CAM.x = P.x; CAM.y = P.y; break;
 case 'stage': afterStage(); break;
+case 'twBreach':banner(e.by==='charge'?'裂墙崩塌 · 捷径已开':'爆破完成 · 道路已通','#f8cf82',2);break;
+case 'twEnter':banner(e.place,'#ffe3a9',1.55);break;
 case 'fiveShift':
 khStageStart(); meterSnap();
 break;
@@ -70306,6 +72277,7 @@ return g.five && !g.auto && !g.pull && !g.cleared && !g.five.order && !g.five.wa
 g.tank !== g.player && g.tank?.alive && g.player.y <= 330 && g.state === 'play' && !PEND;
 }
 function slowTick() {
+if(G.tw)return twContext(G);
 const P = G.player; HUD.ctxOn = null; if (!P.alive) return;
 if (G.big) { raidCtx(); return }
 if (G.kind === 'field' && G.auto) { const O = G.autoOpt; if (G.manual) autoAnchor(); const inCamp = len2(P.x - G.camp[0], P.y - G.camp[1]) < 340; if (G.manual && inCamp) O.stay = true; if (!inCamp) O.stay = false; O.hold = inCamp && O.stay; autoWiden(G, P, O); O.mobs = []; for (const id in CH.q) { const o = QBY[id].obj, s = CH.q[id]; if ((o.k === 'kill' || o.k === 'collect') && s.n < qNeed(QBY[id])) for (const m of o.mobs) O.mobs.push(m) } }
@@ -70472,7 +72444,7 @@ function boot() {
 CV = $('#cv'); CX = CV.getContext('2d'); loadGame();khAudioBoot(); CH = null; SND_ON = SAVE.set.snd !== 0; FX.low = khQuality()===2; initGlow(); bakeVignette(); resize(); SEL = Math.max(0, SAVE.cur); buildTitle(); uiShow('title');
 document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
-window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
+window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape'&&SCREEN==='trail'){twClose();return}if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
 if(k==='escape')ntAtlasClose();
 if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
 ntAtlasStop(G);ntAtlasClose();KEYS[k]=1;e.preventDefault();

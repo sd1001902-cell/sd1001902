@@ -72,6 +72,7 @@ function mechDuty(G, u) {
       if (best) { const dx = best.x - e.x, dy = best.y - e.y, l = len2(dx, dy) || 1; return moveTo(u, best.x + dx / l * (best.r + 30), best.y + dy / l * (best.r + 30), 5) ? 2 : 1 }
     }
     if (e.fix && e.fix.id === u.id) {      // 被追：背着它跑，快到墙了就贴着墙切过去
+      if(G.tw&&e.mob==='badger')return twKiteApe(G,e,u);
       const dx = u.x - e.x, dy = u.y - e.y, d = len2(dx, dy) || 1, B = G.bounds, lim = (B.t === 'c' ? B.r : Math.min(B.w, B.h) / 2) - 110, cd = len2(u.x, u.y) || 1; let vx = dx / d, vy = dy / d;
       if (cd > lim) { const tx = -u.y / cd, ty = u.x / cd, sg = tx * vx + ty * vy >= 0 ? 1 : -1; vx = tx * sg - u.x / cd * .6; vy = ty * sg - u.y / cd * .6 }
       const l = len2(vx, vy) || 1; u.mx = vx / l; u.my = vy / l; return 1;
@@ -295,6 +296,7 @@ function mobAI(G, e, dt) {
     if (d < 12) { e.reset = false; e.hp = e.hpMax } else { e.mx = dx / d * 1.7; e.my = dy / d * 1.7 } return;
   }
   if (!e.combat) {
+    if(G.tw)return twMob(G,e);
     if(G.stage?.fork){ksStarIdle(G,e);return}
     if (G.five && (!G.auto || G.manual)) {
       const p = G.player;

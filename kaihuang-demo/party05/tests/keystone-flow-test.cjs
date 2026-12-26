@@ -56,12 +56,15 @@ function exercise(){
 
   // 五个本两层各跑一次：镇压度满了才进最后一区，通关结算
   KS_DG.forEach((id,i)=>{
-    const g=G=newDungeon(ps,id,991,{auto:true,ks:{lv:2,aff:[KS_WEEK[i%4]]}}), K=g.ks, last=g.dg.stages.length-1;
-    let wipes=0, deaths=0, entered=-1, gates=0, clears=[], waves=0;
+    const g=G=newDungeon(ps,id,991,{auto:true,ks:{lv:2,aff:[KS_WEEK[i%4]]}}), K=g.ks, q=g.tw;
+    check.ok(q&&rooms.length===11,id+" 未启用十一分区长图");
+    let wipes=0, deaths=0, entered=-1;
+    const clears=[],visited=new Set();
     for(let n=0;n<120000 && !g.result;n++){
       tickG(g);
-      if(g.stageI===last && entered<0)entered=K.sup;
-      for(const e of g.ev){if(e.k==='ksDeath')deaths++;if(e.k==='ksGate')gates++;if(e.k==='clear')clears.push(e.i);if(e.k==='ksWave')waves++}
+      visited.add(q.where);
+      if(q.front===10 && entered<0)entered=K.sup;
+      for(const e of g.ev){if(e.k==='ksDeath')deaths++;if(e.k==='clear')clears.push(e.boss)}
       if(g.state==='wipe'){wipes++;retryStage(g)}
       if(n%60===0)check.ok(g.units.every(u=>[u.x,u.y,u.hp].every(Number.isFinite)),id+' 数值异常');
       g.ev.length=0;
@@ -69,35 +72,42 @@ function exercise(){
     check.equal(g.result,'win',id+' 两层没打通');
     check.ok(K.done && K.res,id+' 没出结算');
     check.ok(entered>=KS_NEED,id+' 镇压度不够就进了最后一区');
-    check.ok(K.sup>=KS_NEED && K.sup<=KS_REQ_BP+KS_OPT_MOB*12);
-    check.ok(waves>=2,id+' 两个小怪厅都放了第二波');
-    for(const k in K.req)check.ok(K.dead[k],id+' 必经小怪（含第二波）都打掉了 '+k);
+    check.equal(K.sup,KS_NEED);
+    check.equal(visited.size,rooms.length,id+' 漏掉分区');
+    const score=groups.reduce((n,s,i)=>n+(q.beaten[i]?s[3]:0),0);
+    check.equal(Math.min(score,KS_NEED),K.sup,id+' 按已击杀怪组结算镇压');
+    check.equal(!!q.beaten[groups.length-1],true,id+' 击败尾王才通关');
     check.equal(K.deaths,deaths);
     check.ok(Math.abs(K.res.time-(g.t-K.t0+KS_DEATH_S*K.deaths))<.5,id+' 计时没算上倒地加时');
     check.equal(K.res.inTime,K.res.time<=K.limit);
     check.equal(K.res.up,ksUp(K.res.time,K.limit));
-    check.deepEqual([...new Set(clears)],[0,1,2,3,4]);
-    console.log(id,'两层',Math.round(K.res.time),'/',K.limit,'秒','镇压度',K.sup,'倒地',K.deaths,'团灭',wipes,'第二波',waves,'词缀',K.aff.join(','));
+    check.deepEqual(clears,[1,4].map(i=>DUNGEON[id].stages[i].boss),id+' 每位首领恰好结算一次');
+    console.log(id,'两层',Math.round(K.res.time),'/',K.limit,'秒','镇压度',K.sup,'倒地',K.deaths,'团灭',wipes,'分区',visited.size,'词缀',K.aff.join(','));
   });
 
-  // 封门：镇压度没满挡在最后一区外面
-  {
-    const g=G=newDungeon(ps,'ruins',5,{auto:true,ks:{lv:2}}), F=g.five;
-    check.ok(F && F.gap>0);
-    g.stageI=g.dg.stages.length-2;
-    const p=g.player;p.y=-F.gap/2-40;
-    check.equal(ksGate(g,1),true);
-    check.ok(p.y>-F.gap/2);
-    check.equal(ksGate(g,-1),false);
-    g.ks.sup=KS_NEED;
-    check.equal(ksGate(g,1),false);
+  // 未击败首领一、镇压未满：终点寻路和实际道路都关闭。
+  for(const id of KS_DG){
+    const g=G=newDungeon(ps,id,5,{auto:true,ks:{lv:2}}), q=g.tw;
+    check.ok(twChoose(g,5,10));
+    const closed=()=>{
+      check.equal(twRoomGoal(g,10),-1);
+      check.equal(twFind(g,...rooms[10].at),-1);
+    };
+    g.ks.sup=KS_NEED;twOpenRoad(g);
+    check.equal(q.front,3);closed();
+    q.beaten[groups.findIndex(s=>s[0]===3)]=true;
+    g.ks.sup=KS_NEED-1;twOpenRoad(g);
+    check.equal(q.front,9);closed();
+    g.ks.sup++;twOpenRoad(g);
+    check.equal(q.front,10);
+    check.ok(twRoomGoal(g,10)>=0&&twFind(g,...rooms[10].at)>=0);
   }
 
   // 团灭：回本区入口，计时不停，已打掉的小怪不再刷，首领照常回满
   {
     const g=G=newDungeon(ps,'xiong',33,{auto:true,ks:{lv:2}}), K=g.ks;
     let n=0;
-    while(n++<40000 && !Object.keys(K.dead).some(k=>!k.includes(':o')))tickG(g),g.ev.length=0;
+    while(n++<40000 && !Object.keys(K.dead).length)tickG(g),g.ev.length=0;
     const dead=Object.keys(K.dead), t=g.t, d0=K.deaths;
     check.ok(dead.length);
     for(const u of g.party)if(u.alive)kill(g,u,null);

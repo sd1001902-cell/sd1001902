@@ -9,6 +9,7 @@ const FIVE_INLAY = {
   tiangui: ['#4d4758','#a59ac7','189,167,255']
 };
 function sceneFiveMap(G) {
+  if(G.tw){twScene(G);return}
   const M=G.five, rooms=M.regions, first=rooms[0], last=rooms[rooms.length-1];
   const y=rooms[G.stageI].y, w=Math.max(...rooms.map(r=>r.hw))+90;
   STAGE_G=null;
@@ -84,6 +85,7 @@ function fiveWarm(g,S,r) {
   else window.setTimeout?.(warm,20);
 }
 function drawFiveGround(c,G,hw,hh) {
+  if(G.tw)return twGround(c,G);
   const {regions,half,gap,done}=G.five, S=SCENE.g, origin=regions[G.stageI].y;
   const focus=origin+CAM.y, reach=hh+gap/2+8;
   if(S.tiles.size>2)fiveTrim(S,regions,focus,reach,2);
@@ -187,6 +189,7 @@ function bakeFiveBridge(w,h,pal) {
 }
 
 function fiveHint(c,G) {
+  if(G.tw)return twHint(c,G);
   if(HUD.mapBig || FX.banner || !G.player.alive || G.state!=='play' || G.pull && !G.cleared)return;
   const F=G.five, next=F.regions[G.stageI+1];
   let s='';
@@ -210,6 +213,7 @@ function fiveHint(c,G) {
 }
 // 竖向缩略图保持上北下南。放大后显示队伍、守敌和每道封印，不改变战斗节奏。
 function drawFiveMap(c,G,big) {
+  if(G.tw)return twMini(c,G,big);
   if(G.ks?.star)return ksStarMap(c,G,big);
   const M=G.five, rooms=M.regions, n=rooms.length;
   const m=big?{x:LW/2-172,y:LH/2-172,w:344,h:344}:HUD.map;

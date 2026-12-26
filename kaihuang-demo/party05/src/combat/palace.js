@@ -42,10 +42,10 @@ function m4Fire(G, e, a) {
       ev(G, { k: 'm4snatch', u: e.id, t: v.id, n: a.n, dur: a.t }); return true;
     }
     case 'quill': {       // 角羽：两根照着人落，其余撒在场地里；离首领太近的不落（近战和坦克的地方留干净）
-      const B = G.bounds, pts = [], ok = (x, y) => { for (const q of pts) if (len2(q[0] - x, q[1] - y) < 90) return false; return len2(x - e.x, y - e.y) > e.r + 120 };
+      const field=G.tw?.arena, B=field||G.bounds, pts = [], ok = (x, y) => { if(field && twFind(G,x+SX,y*KY+SY)<0)return false; for (const q of pts) if (len2(q[0] - x, q[1] - y) < 90) return false; return len2(x - e.x, y - e.y) > e.r + 120 };
       const pool = G.party.filter(p => p.alive && p !== G.tank);
       for (let i = 0; i < a.aim && pool.length; i++) { const p = pool.splice(Math.floor(G.rnd() * pool.length), 1)[0]; if (ok(p.x, p.y)) pts.push([p.x, p.y]) }
-      for (let k = 0; pts.length < a.cnt && k < 40; k++) { const x = (G.rnd() - .5) * (B.w - 150), y = (G.rnd() - .5) * (B.h - 150); if (ok(x, y)) pts.push([x, y]) }
+      for (let k = 0; pts.length < a.cnt && k < 40; k++) { const x=(field?.x||0)+(G.rnd()-.5)*(B.w-150), y=(field?.y||0)+(G.rnd()-.5)*(B.h-150); if (ok(x, y)) pts.push([x, y]) }
       pts.forEach((q, i) => { const d = a.delay + i * .07; addZone(G, { kind: 'circle', x: q[0], y: q[1], r: a.r + 8, t: d, dmg: a.dmg * K, s: e.id, n: a.n }); M.fall.push({ x: q[0], y: q[1], t: d, s: e.id, a }) });
       e.act = 'raise'; e.actT = 0; ev(G, { k: 'm4quill', u: e.id, n: a.n, cnt: pts.length }); return true;
     }

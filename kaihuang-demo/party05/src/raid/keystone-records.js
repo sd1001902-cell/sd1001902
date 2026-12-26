@@ -18,15 +18,19 @@ function ksReviewHurt(g,u,d,o,src){
   r[part]+=loss;r.avoidable+=loss;
   const row=r.byUnit[u.id]||(r.byUnit[u.id]={name:u.name,damage:0,times:0,last:-100,stage:-1});
   row.damage+=loss;
-  if(g.t-row.last>1.5||g.stageI!==row.stage||part!==row.part)row.times++;
-  row.stage=g.stageI;row.last=g.t;row.part=part;
+  const stage=g.tw?.where??g.stageI;
+  if(g.t-row.last>1.5||stage!==row.stage||part!==row.part)row.times++;
+  row.stage=stage;row.last=g.t;row.part=part;
   if(u===g.tank)r.tank+=loss;
 }
 function ksDebrief(g){
   const k=g.ks,r=ksReview(g),jy=k.reviewCasts||{},miss=r.miss+(jy.miss||0),kick=r.kick+(jy.kick||0);
   const leaks={...r.leaks};if(jy.miss)leaks['九婴啼']=jy.miss;
   const main=Object.keys(leaks).sort((a,b)=>leaks[b]-leaks[a])[0];
-  const stages=r.time.map((s,i)=>({name:g.dg.stages[i].boss?(MOB[g.dg.stages[i].boss]?.n||g.dg.stages[i].n):g.dg.stages[i].n,s})).filter(Boolean).sort((a,b)=>b.s-a.s);
+  const stages=r.time.map((s,i)=>{
+    const stage=g.dg.stages[i];
+    return {name:r.names?.[i]||MOB[stage?.boss]?.n||stage?.n||g.dg.n,s};
+  }).filter(Boolean).sort((a,b)=>b.s-a.s);
   const defs=k.miss?.xingtian?.bad||0;
   const losses=[['预警区',r.area],['毒池',r.pool],['毕方误伤',r.fire]].sort((a,b)=>b[1]-a[1]);
   const hint=miss?'「'+main+'」漏断 '+leaks[main]+' 次，安排一名队员留打断，其他人接下一轮。':
