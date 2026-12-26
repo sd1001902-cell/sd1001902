@@ -11,6 +11,7 @@ let ERR8=0,R8=()=>0,MIS8=new WeakMap(),WHO8=null;
  const r0=ntReacts;ntReacts=function(g,u,e){const d=r0.apply(this,arguments);if(u===WHO8&&ERR8&&!d.h8){d.h8=1;if(R8()<ERR8){d.forgot=true;d.late=9}}return d}}
 drivePlayer=function(g,b,o){
   const p=g.player;if(!p.alive||!b.combat)return;
+  {const j=g.night?.cast;if(ERR8&&j?.kind==='king'&&!j.h9){j.h9=1;if(R8()<ERR8)Object.defineProperty(j,'mine',{get:()=>false,set(){}})}}
   if(['wolf','stone'].includes(g.night?.cast?.kind))dutyHold(p);
   botAI(g,p,TICK);if(g.tick%30===0&&g.khDuty)khRaidActive(g);const n=g.night;
   if(g.t-b.combatT>1&&!(p.cds[p.sk[SK_SLOTS]]>0)&&(b.mob!=='nt_dragon'||roleOf(p)==='tank'||n?.stage===1&&b.hp>b.hpMax*.86||n?.stage===4))g.input.press.push(SK_SLOTS);
