@@ -1,1 +1,6548 @@
-{"title":"候选版自带测试","shards":4,"versions":{"m":{"ref":"05224e27cb1ade5f4f2970d551391d10abf14e04"}},"tasks":[{"name":"test","ver":"m","kind":"test","sec":12}]}
+{
+"title": "改动复查 新旧逐项比较",
+"shards": 4,
+"versions": {
+"n": {
+"ref": "05224e2"
+},
+"o": {
+"ref": "d4e7959"
+}
+},
+"tasks": [
+{
+"name": "n_raid_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "rogue",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "paladin",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "warrior",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "mage",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "paladin",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "hunter",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "mage",
+"ti": 2,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_3",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "mage",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "priest",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "rogue",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "hunter",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "paladin",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "rogue",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_6",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "paladin",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "hunter",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_7",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "priest",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "paladin",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "paladin",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "mage",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "priest",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_9",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "hunter",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "mage",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "paladin",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_10",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "hunter",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "paladin",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_11",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "rogue",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_12",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "rogue",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_13",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "paladin",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_14",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "rogue",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "hunter",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "paladin",
+"ti": 0,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_15",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "rogue",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "mage",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_16",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "paladin",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_raid_17",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "paladin",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "rogue",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "n_arena_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 0,
+"fc": "paladin",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 1,
+"fc": "mage",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 2,
+"fc": "rogue",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 0,
+"fc": "priest",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 1,
+"fc": "hunter",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 2,
+"fc": "warrior",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 0,
+"fc": "mage",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 1,
+"fc": "rogue",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 2,
+"fc": "paladin",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 0,
+"fc": "hunter",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 1,
+"fc": "warrior",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 2,
+"fc": "priest",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 0,
+"fc": "rogue",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 1,
+"fc": "paladin",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 2,
+"fc": "mage",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 0,
+"fc": "warrior",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 1,
+"fc": "priest",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 2,
+"fc": "hunter",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 8
+},
+{
+"name": "n_arena_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 0,
+"fc": "priest",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 1,
+"fc": "rogue",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 2,
+"fc": "paladin",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 0,
+"fc": "mage",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 1,
+"fc": "warrior",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 2,
+"fc": "priest",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 0,
+"fc": "hunter",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 1,
+"fc": "paladin",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 2,
+"fc": "mage",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 0,
+"fc": "rogue",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 1,
+"fc": "priest",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 2,
+"fc": "hunter",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 0,
+"fc": "warrior",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 1,
+"fc": "mage",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 2,
+"fc": "rogue",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 0,
+"fc": "paladin",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 1,
+"fc": "hunter",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 2,
+"fc": "warrior",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+}
+]
+},
+"sec": 8
+},
+{
+"name": "n_arena_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 0,
+"fc": "hunter",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 1,
+"fc": "warrior",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 2,
+"fc": "mage",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 0,
+"fc": "rogue",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 1,
+"fc": "paladin",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 2,
+"fc": "hunter",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 0,
+"fc": "warrior",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 1,
+"fc": "priest",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 2,
+"fc": "rogue",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 0,
+"fc": "paladin",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 1,
+"fc": "mage",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 2,
+"fc": "warrior",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 0,
+"fc": "priest",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 1,
+"fc": "hunter",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 2,
+"fc": "paladin",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 0,
+"fc": "mage",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 1,
+"fc": "rogue",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 2,
+"fc": "priest",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+}
+]
+},
+"sec": 8
+},
+{
+"name": "n_arena_3",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 0,
+"fc": "warrior",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 1,
+"fc": "priest",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 2,
+"fc": "hunter",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 0,
+"fc": "paladin",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 1,
+"fc": "mage",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 2,
+"fc": "rogue",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 0,
+"fc": "priest",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 1,
+"fc": "hunter",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 2,
+"fc": "warrior",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 0,
+"fc": "mage",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 1,
+"fc": "rogue",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 2,
+"fc": "paladin",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 0,
+"fc": "hunter",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 1,
+"fc": "warrior",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 2,
+"fc": "priest",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 0,
+"fc": "rogue",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 1,
+"fc": "paladin",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 2,
+"fc": "mage",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+}
+]
+},
+"sec": 8
+},
+{
+"name": "n_bg_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"drive": "press"
+},
+{
+"m": "bg",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "bg",
+"cls": "hunter",
+"ti": 0,
+"s": 0,
+"drive": "press"
+}
+]
+},
+"sec": 12
+},
+{
+"name": "n_bg_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "warrior",
+"ti": 1,
+"s": 1,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "priest",
+"ti": 1,
+"s": 3,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 12
+},
+{
+"name": "n_bg_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"drive": "auto"
+},
+{
+"m": "bg",
+"cls": "priest",
+"ti": 2,
+"s": 0,
+"drive": "auto"
+},
+{
+"m": "bg",
+"cls": "hunter",
+"ti": 2,
+"s": 2,
+"drive": "auto"
+}
+]
+},
+"sec": 12
+},
+{
+"name": "n_bg_3",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "paladin",
+"ti": 0,
+"s": 3,
+"drive": "press",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"drive": "press",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "rogue",
+"ti": 0,
+"s": 3,
+"drive": "press",
+"or": 1
+}
+]
+},
+"sec": 12
+},
+{
+"name": "n_bg_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "paladin",
+"ti": 1,
+"s": 0,
+"drive": "auto"
+},
+{
+"m": "bg",
+"cls": "mage",
+"ti": 1,
+"s": 2,
+"drive": "auto"
+},
+{
+"m": "bg",
+"cls": "rogue",
+"ti": 1,
+"s": 0,
+"drive": "auto"
+}
+]
+},
+"sec": 12
+},
+{
+"name": "n_bg_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "paladin",
+"ti": 2,
+"s": 1,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "mage",
+"ti": 2,
+"s": 3,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 12
+},
+{
+"name": "n_field_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "warrior",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+}
+]
+},
+"sec": 14
+},
+{
+"name": "n_field_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "warrior",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+}
+]
+},
+"sec": 14
+},
+{
+"name": "n_field_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 14
+},
+{
+"name": "n_field_3",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "warrior",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+}
+]
+},
+"sec": 14
+},
+{
+"name": "n_field_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+}
+]
+},
+"sec": 14
+},
+{
+"name": "n_field_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+}
+]
+},
+"sec": 14
+},
+{
+"name": "n_field_6",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 14
+},
+{
+"name": "n_field_7",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+}
+]
+},
+"sec": 14
+},
+{
+"name": "o_raid_0",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "rogue",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_1",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "paladin",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "warrior",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "mage",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "priest",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_2",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "paladin",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "hunter",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "mage",
+"ti": 2,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_3",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "mage",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "priest",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "rogue",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "hunter",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_4",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "paladin",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_5",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 0,
+"gear": "T1",
+"cls": "rogue",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 1,
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 1,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 0,
+"gear": "T3",
+"cls": "paladin",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 1,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_6",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "paladin",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "hunter",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_7",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "priest",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "paladin",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "paladin",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_8",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "mage",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "priest",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_9",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "hunter",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "mage",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "paladin",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_10",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "hunter",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "paladin",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_11",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_fei",
+"h": 1,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 0,
+"gear": "T1",
+"cls": "rogue",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_kunpeng",
+"h": 1,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_count",
+"h": 1,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 0,
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_12",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "rogue",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_13",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "paladin",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_14",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "rogue",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "hunter",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "paladin",
+"ti": 0,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_15",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "rogue",
+"ti": 1,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "mage",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"s": 0,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_16",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "paladin",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "warrior",
+"ti": 1,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"drive": "bot"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_raid_17",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_qiongqi",
+"h": 0,
+"gear": "T1",
+"cls": "priest",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "youdu",
+"boss": "t_hundun",
+"h": 1,
+"gear": "T1",
+"cls": "paladin",
+"ti": 1,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_ge",
+"h": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"h": 1,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_king",
+"h": 0,
+"gear": "T3",
+"cls": "rogue",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "raid",
+"dg": "night",
+"boss": "nt_dragon",
+"h": 1,
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"s": 2,
+"drive": "press"
+}
+]
+},
+"sec": 16
+},
+{
+"name": "o_arena_0",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 0,
+"fc": "paladin",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 1,
+"fc": "mage",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 2,
+"fc": "rogue",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 0,
+"fc": "priest",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 1,
+"fc": "hunter",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 2,
+"fc": "warrior",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 0,
+"fc": "mage",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 1,
+"fc": "rogue",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 2,
+"fc": "paladin",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 0,
+"fc": "hunter",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 1,
+"fc": "warrior",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 2,
+"fc": "priest",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 0,
+"fc": "rogue",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 1,
+"fc": "paladin",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 2,
+"fc": "mage",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 0,
+"fc": "warrior",
+"ft": 0,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 1,
+"fc": "priest",
+"ft": 1,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 2,
+"fc": "hunter",
+"ft": 2,
+"s": 0,
+"lv": 40,
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 8
+},
+{
+"name": "o_arena_1",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 0,
+"fc": "priest",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 1,
+"fc": "rogue",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 2,
+"fc": "paladin",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 0,
+"fc": "mage",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 1,
+"fc": "warrior",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 2,
+"fc": "priest",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 0,
+"fc": "hunter",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 1,
+"fc": "paladin",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 2,
+"fc": "mage",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 0,
+"fc": "rogue",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 1,
+"fc": "priest",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 2,
+"fc": "hunter",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 0,
+"fc": "warrior",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 1,
+"fc": "mage",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 2,
+"fc": "rogue",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 0,
+"fc": "paladin",
+"ft": 2,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 1,
+"fc": "hunter",
+"ft": 0,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 2,
+"fc": "warrior",
+"ft": 1,
+"s": 1,
+"lv": 40,
+"drive": "press",
+"or": 1
+}
+]
+},
+"sec": 8
+},
+{
+"name": "o_arena_2",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 0,
+"fc": "hunter",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 1,
+"fc": "warrior",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 2,
+"fc": "mage",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 0,
+"fc": "rogue",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 1,
+"fc": "paladin",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 2,
+"fc": "hunter",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 0,
+"fc": "warrior",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 1,
+"fc": "priest",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 2,
+"fc": "rogue",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 0,
+"fc": "paladin",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 1,
+"fc": "mage",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 2,
+"fc": "warrior",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 0,
+"fc": "priest",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 1,
+"fc": "hunter",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 2,
+"fc": "paladin",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 0,
+"fc": "mage",
+"ft": 1,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 1,
+"fc": "rogue",
+"ft": 2,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 2,
+"fc": "priest",
+"ft": 0,
+"s": 2,
+"lv": 25,
+"drive": "auto"
+}
+]
+},
+"sec": 8
+},
+{
+"name": "o_arena_3",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 0,
+"fc": "warrior",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 1,
+"fc": "priest",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "warrior",
+"ti": 2,
+"fc": "hunter",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 0,
+"fc": "paladin",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 1,
+"fc": "mage",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "paladin",
+"ti": 2,
+"fc": "rogue",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 0,
+"fc": "priest",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 1,
+"fc": "hunter",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "priest",
+"ti": 2,
+"fc": "warrior",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 0,
+"fc": "mage",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 1,
+"fc": "rogue",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "mage",
+"ti": 2,
+"fc": "paladin",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 0,
+"fc": "hunter",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 1,
+"fc": "warrior",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "hunter",
+"ti": 2,
+"fc": "priest",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 0,
+"fc": "rogue",
+"ft": 0,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 1,
+"fc": "paladin",
+"ft": 1,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+},
+{
+"m": "arena",
+"cls": "rogue",
+"ti": 2,
+"fc": "mage",
+"ft": 2,
+"s": 3,
+"lv": 15,
+"drive": "auto"
+}
+]
+},
+"sec": 8
+},
+{
+"name": "o_bg_0",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"drive": "press"
+},
+{
+"m": "bg",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"drive": "press"
+},
+{
+"m": "bg",
+"cls": "hunter",
+"ti": 0,
+"s": 0,
+"drive": "press"
+}
+]
+},
+"sec": 12
+},
+{
+"name": "o_bg_1",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "warrior",
+"ti": 1,
+"s": 1,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "priest",
+"ti": 1,
+"s": 3,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 12
+},
+{
+"name": "o_bg_2",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"drive": "auto"
+},
+{
+"m": "bg",
+"cls": "priest",
+"ti": 2,
+"s": 0,
+"drive": "auto"
+},
+{
+"m": "bg",
+"cls": "hunter",
+"ti": 2,
+"s": 2,
+"drive": "auto"
+}
+]
+},
+"sec": 12
+},
+{
+"name": "o_bg_3",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "paladin",
+"ti": 0,
+"s": 3,
+"drive": "press",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"drive": "press",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "rogue",
+"ti": 0,
+"s": 3,
+"drive": "press",
+"or": 1
+}
+]
+},
+"sec": 12
+},
+{
+"name": "o_bg_4",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "paladin",
+"ti": 1,
+"s": 0,
+"drive": "auto"
+},
+{
+"m": "bg",
+"cls": "mage",
+"ti": 1,
+"s": 2,
+"drive": "auto"
+},
+{
+"m": "bg",
+"cls": "rogue",
+"ti": 1,
+"s": 0,
+"drive": "auto"
+}
+]
+},
+"sec": 12
+},
+{
+"name": "o_bg_5",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "bg",
+"cls": "paladin",
+"ti": 2,
+"s": 1,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "mage",
+"ti": 2,
+"s": 3,
+"drive": "auto",
+"or": 1
+},
+{
+"m": "bg",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 12
+},
+{
+"name": "o_field_0",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "warrior",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+}
+]
+},
+"sec": 14
+},
+{
+"name": "o_field_1",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "warrior",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+}
+]
+},
+"sec": 14
+},
+{
+"name": "o_field_2",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "warrior",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 14
+},
+{
+"name": "o_field_3",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "warrior",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+}
+]
+},
+"sec": 14
+},
+{
+"name": "o_field_4",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 1,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 0,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 2,
+"s": 0,
+"lv": 12,
+"zone": "wastes",
+"drive": "auto"
+}
+]
+},
+"sec": 14
+},
+{
+"name": "o_field_5",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 1,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 0,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 2,
+"s": 1,
+"lv": 28,
+"zone": "marsh",
+"drive": "auto"
+}
+]
+},
+"sec": 14
+},
+{
+"name": "o_field_6",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 1,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 0,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 2,
+"s": 2,
+"lv": 40,
+"zone": "marsh",
+"drive": "auto",
+"or": 1
+}
+]
+},
+"sec": 14
+},
+{
+"name": "o_field_7",
+"ver": "o",
+"kind": "raw",
+"js": [
+"raid.js",
+"code_cmp.js"
+],
+"arg": {
+"cells": [
+{
+"m": "field",
+"cls": "warrior",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "paladin",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "priest",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "mage",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "hunter",
+"ti": 1,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 0,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+},
+{
+"m": "field",
+"cls": "rogue",
+"ti": 2,
+"s": 3,
+"lv": 40,
+"zone": "marsh",
+"drive": "press",
+"or": 1
+}
+]
+},
+"sec": 14
+}
+]
+}
