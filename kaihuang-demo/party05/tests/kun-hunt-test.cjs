@@ -1,5 +1,5 @@
 'use strict';
-// node tests/kun-hunt-test.cjs [index.html]，临时角色，真实入本、坠海、死亡、清场和读写。
+// node tests/kun-hunt-test.cjs [index.html]，临时角色，真实入本、乘浪和坠海、死亡、清场和读写。
 // 仅控制血线、站位、掉落随机数与时间，跳过场景绘图和教程。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
@@ -7,6 +7,7 @@ const assert=require('node:assert/strict');
 
 function hunt(){
   const bird='tq_kunpeng',last='tq_gonggong';
+  const uses=id=>typeof KH_PLANS!=='undefined'&&KH_PLANS[id];
   sceneRaidMap=()=>{};
   loadGame();
   const blank=JSON.stringify(SAVE);
@@ -34,6 +35,28 @@ function hunt(){
   }
   function wave(n,who){
     const b=G.bossU[0];
+    if(uses(bird)){
+      if(!G.m7)m7Init(G);
+      bpBegin(G,b);
+      const st=G.bp,a=b.arena,place=(u,t,r)=>Object.assign(u,tqPlanKit.pt(a,t,r));
+      check.equal(st.leaps,n-1);
+      for(const p of G.party)place(p,0,210);
+      const step=()=>{G.t+=TICK;bpTick(G,TICK)};
+      for(let i=0;i<730&&!st.dive;i++)step();
+      check.equal(st.dive.q.i,0,'影子游向人最多的冰');
+      check.ok(!st.dive.locked&&st.dive.t>=4.9);
+      for(let i=0;i<66&&!st.dive.locked;i++)step();
+      check.ok(st.dive.locked);
+      for(const p of G.party)if(p!==who)place(p,PI/4+.18,205);
+      const hp=who?.hp;
+      for(let i=0;i<97&&st.dive;i++)step();
+      check.equal(st.dive,null);check.equal(st.leaps,n);
+      check.equal(G.m7.sea.length,1,'裂冰成为海');
+      check.equal(st.ride[G.player.id]>G.t,who!==G.player);
+      if(who)check.ok(who.stun>0&&who.hp<hp,'留在冰上的人坠海');
+      G.ev.length=0;
+      return
+    }
     b.hp=b.hpMax*(n===1?.69:.39);
     mech7Tick(G,TICK);
     const s=G.m7.sink;
@@ -72,9 +95,35 @@ function hunt(){
     return calls;
   }
   enter();m7Init(G);
+  function full(){if(uses(bird))wave(3)}
   for(const id of [bird,last]){
     const b=G.bossU.find(u=>u.mob===id),a=b.def.m7.find(a=>a.k==='collapse');
     const {x,y}=b.arena;
+    if(uses(id)){
+      bpBegin(G,b);
+      const st=G.bp;
+      check.ok(!a,'不应再按血线触发坠海');
+      if(id===last){
+        const p=G.player,pole=st.cols[0];
+        p.x=pole.x;p.y=pole.y;
+        st.cd=0;st.plan.tick(G,b,st,TICK);
+        check.equal(st.ram.pole,pole,'冲击玩家最近的天柱');
+      }else{
+        const all=G.party;
+        for(const p of all){p.x=x;p.y=y}
+        G.player.x=x-200;
+        for(const p of all.filter(u=>u!==G.player&&u!==G.tank).slice(0,2))p.x=x+200;
+        st.cd=0;st.plan.tick(G,b,st,TICK);
+        check.equal(st.dive.q.i,2,'玩家权重三人，先引向西区');
+        G.player.x=x;st.dive.next=0;st.plan.tick(G,b,st,TICK);
+        check.equal(st.dive.q.i,0,'冰心的人不再影响选冰');
+        G.tank.y=y+200;st.dive.next=0;st.plan.tick(G,b,st,TICK);
+        check.equal(st.dive.q.i,1,'主坦权重三人');
+        G.m7.sea.push(st.dive.q);st.dive.next=0;st.plan.tick(G,b,st,TICK);
+        check.equal(st.dive.q.i,0,'已坠落的冰不能再选');
+      }
+      continue
+    }
     G.party.forEach((u,i)=>{u.x=x+(u===G.player?-200:i<6?200:0);u.y=y+(u!==G.player&&i>=6?200:0)});
     m7Sink(G,b,a);
     check.equal(G.m7.sink.a,0,id+'第一次选人数最多的东区');check.equal(G.m7.sink.t,5);
@@ -85,7 +134,7 @@ function hunt(){
     }
     G.m7.sea.length=0;G.m7.sink=null;
   }
-  enter();wave(1,G.party.find(p=>p!==G.player));wave(2);
+  enter();wave(1,G.party.find(p=>p!==G.player));wave(2);full();
   const paid=finish(bird,2,true);
   check.ok(!khMountOwned(CH,'jukun'));
   check.ok(khLootHeader(CH.khLoot[0]).includes('鲲鹏'));
@@ -103,7 +152,7 @@ function hunt(){
   clock.now+=7*864e5;
   pull();
   check.equal(CH.khKunScales,3,'跨周进度遗失');
-  wave(1);wave(2);finish(bird,2,true);finish(last,1);
+  wave(1);wave(2);full();finish(bird,2,true);finish(last,1);
   G=null;loadGame();
   check.equal(CH.khKunScales,6);
   check.equal(khTradeKun(SAVE,CH),'');
@@ -114,18 +163,23 @@ function hunt(){
   check.ok(!SAVE.khJukunGift);
   khCheckImport(JSON.parse(khReadDisk()));
   enter();finish(bird,1);
-  enter();wave(1,G.player);wave(2);finish(bird,1);
-  enter();wave(1);wave(2,G.player);finish(bird,1);
-  enter();wave(1);wave(2);kill(G,G.player,G.bossU[0]);G.calm=4;finish(bird,1);
+  enter();wave(1,G.player);wave(2);full();finish(bird,1);
+  enter();wave(1);wave(2,G.player);full();finish(bird,1);
+  enter();wave(1);wave(2);full();kill(G,G.player,G.bossU[0]);G.calm=4;finish(bird,1);
   check.ok(G.player.alive,'需覆盖结算前自动复活');
+  if(uses(bird)){
+    enter();wave(1);wave(2);finish(bird,1);
+    enter();wave(1);wave(2);wave(3,G.player);finish(bird,1);
+  }
   enter();wave(1);raidRespawn(G);G.bossU[0].combat=true;
   check.equal(G.m7.kunSteps,undefined,'团灭未清除挑战记录');
+  if(uses(bird)){check.ok(!G.bp);check.ok(!G.m7.kunEcho);check.equal(G.m7.sea.length,0)}
   wave(1);finish(bird,1);
-  enter(5);wave(1);wave(2);finish(bird,1,true);
+  enter(5);wave(1);wave(2);full();finish(bird,1,true);
   check.ok(khLootHeader(CH.khLoot.at(-1)).includes('坐骑页兑换'));
   finish(last,0);
   check.equal(CH.khKunScales,KH_KUN_COST);
-  enter(0,true);wave(1,G.party.find(p=>p!==G.player));wave(2);
+  enter(0,true);wave(1,G.party.find(p=>p!==G.player));wave(2);full();
   check.equal(finish(bird,0),paid,'挑战意外改变掉落随机数用量');
   finish(last,0);
   check.ok(!Object.hasOwn(CH,'khKunScales'));
@@ -134,9 +188,9 @@ function hunt(){
   const alt=newChar('seal','human','mage','QA'+(++trial));
   alt.lv=40;alt.qd.q11=1;alt.dg.t_taotie=1;alt.khKunScales=3;
   check.ok(addChar(alt));check.ok(khMountOwned(CH,'jukun'));
-  pull();wave(1);wave(2);finish(bird,0);finish(last,0);
+  pull();wave(1);wave(2);full();finish(bird,0);finish(last,0);
   check.equal(CH.khKunScales,3);
-  enter();wave(1);wave(2);
+  enter();wave(1);wave(2);full();
   disk.fail=true;finish(bird,2,true);
   check.ok(khLootUnsaved.has(CH.khLoot[0]));
   disk.fail=false;
@@ -149,7 +203,7 @@ function hunt(){
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到游戏程序');
-const map=new Map([['kh_party05_tut_raid','1']]);
+const map=new Map([['kh_party05_tut_raid','3']]);
 const disk={getItem:k=>map.get(k)??null,setItem(k,v){if(this.fail)throw Error('空间不足');map.set(k,v)},removeItem:k=>map.delete(k)};
 const clock={now:new Date(2027,0,4,12).getTime()};
 const math=Object.create(Math);
