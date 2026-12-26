@@ -197,7 +197,17 @@ function test(){
       assert(b.combat);
       raidMapTick(g,3.1);
       assert(g.seal?.closed&&g.party.every(p=>p.sealIn&&dist(p,g.seal)<=g.seal.r-p.r+.01));
-      b.hp=0;b.alive=false;raidMapTick(g,TICK);
+      // 直接开怪也会创建三祝。沉祝先倒仍锁在本区，三祝全灭才能使用云渡。
+      if(b.mob==='tq_chen'&&g.bp?.id==='tq_chen'){
+        const council=m7Council(g,b);
+        assert.equal(council.length,3);
+        kill(g,b,g.player);raidMapTick(g,TICK);
+        assert(b.m7down&&g.seal&&!khLandAction(g));
+        for(const u of council.slice(1))kill(g,u,g.player);
+        mech7Tick(g,TICK);
+      }else kill(g,b,g.player);
+      assert(!b.alive);
+      raidMapTick(g,TICK);
       assert(!g.seal);assert(khLandFlags(g)[b.mob]);
       assert.equal(!!g.gates[r.id],k%2===1);
       if(k===7){assert.equal(g.result,'win');continue}
