@@ -38,8 +38,13 @@ function run(){
     check.equal(pv.power,base.power);check.equal(pv.sta,base.sta);
     for(const mode of ['arena','bg','pvp']){g.mode=mode;check.ok(!khSuOn(g,p))}
     g.mode='';g.kind='dungeon';g.auto=true;g.led=ledNew();
-    check.equal(khSpecScale(g,p,'dmg'),khPathPower(p,ti).dmg*KH_AUTO_DMG[cls][ti]);
+    // 六件套不改变主修自身的自动系数。只折伤害，治疗和护盾不折。
+    const basePower=khPathPower(p,ti),autoK=KH_AUTO_DMG[cls][ti];
+    check.ok(autoK>0&&autoK<=1);
+    check.equal(khSpecScale(g,p,'dmg'),basePower.dmg*autoK);
+    for(const key of ['heal','ward'])check.equal(khSpecScale(g,p,key),basePower[key]);
     g.auto=false;g.t=10;p.hp=p.hpMax;p.res=0;
+    check.equal(khSpecScale(g,p,'dmg'),basePower.dmg);
     check.equal(pv.flags.khSu2,undefined);
     for(const r of [1,2,3])for(const n of [2,4,6])check.equal(khV2(p,r,n),r===tier);
     khV2Gauge(p,2,5,'测试');khV2Proc(g,p,t);

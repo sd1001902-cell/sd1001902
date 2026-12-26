@@ -57,13 +57,11 @@ function check(){
   }
   {
     const {g,p,b,act,cast}=scene('rogue',1,true);
-    assert.equal(khPath(g,p).d.id,'r_poison');
+    const path=khPath(g,p);
+    assert.equal(path.owner,p.id);assert.equal(path.ti,1);
     t2poison(g,p,b,t2pcap(p));p.cp=1;p.cds.r_cloud=2;act();
     assert(cast('r_exec'));assert(!g.khProc);
-    // 全自动也会亮，也会自己用掉
-    p.gcd=0;p.res=p.resMax;for(let i=0;i<6;i++)khHitPath(g,p,b,100,false,{khPoison:1});
-    assert(khReady(g,'r_poison'));act();assert(!khReady(g,'r_poison'));
-    g.mode='pvp';assert.equal(khMeleeAI(g,p,b,[b],true),false);
+    g.mode='pvp';assert.equal(khPath(g,p),null);assert.equal(khMeleeAI(g,p,b,[b],true),false);
     g.mode='';assert.equal(khMeleeAI(g,{...p},b,[b],true),false);
   }
   {

@@ -450,7 +450,7 @@ async function run(){
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js,'未找到游戏入口');
-const disk=new Map([['kh_party05_tut_raid','1']]);
+const disk=new Map([['kh_party05_tut_raid','3']]);
 const node=()=>({querySelectorAll(){return []},classList:{add(){},remove(){},toggle(){}},style:{},dataset:{}});
 const context={check,console,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,CompressionStream,DecompressionStream,Blob,Response,
   Date:class extends Date{constructor(...a){super(...(a.length?a:[1797408000000]))}static now(){return 1797408000000}},

@@ -98,7 +98,7 @@ function trial(){
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js);
-const disk=new Map([['kh_party05_tut_raid','1'],['kh_party05_tut_dg','1']]);
+const disk=new Map([['kh_party05_tut_raid','3'],['kh_party05_tut_dg','1']]);
 let seed=441;
 const math=Object.create(Math);
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);

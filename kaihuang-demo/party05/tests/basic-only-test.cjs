@@ -104,7 +104,8 @@ function run(){
     hit();hit();eq(hit()[0],hot);g.t+=3;eq(hit()[0],main);
     hit();hit();p.target=other.id;hit();eq(p.khFocus.n,1);
     p.target=e.id;eq(hit()[0],main);hit();hit();p.cp=4;eq(hit()[0],main);
-    g.auto=true;ok(Math.abs(hit()[0]-main*KH_AUTO_DMG.rogue[p.flags.khBranch-1])<=1);ok(!p.khFocus);g.auto=false;
+    // 同一击在全自动按主修伤害系数结算，两次分别取整，相差最多 1。
+    g.auto=true;ok(Math.abs(hit()[0]-main*KH_AUTO_DMG.rogue[2])<=1);ok(!p.khFocus);g.auto=false;
     hit();const burst=p.sk[SK_SLOTS];p.cds[burst]=4;
     eq(castSk(g,p,burst,true),'cd');ok(p.khFocus);
     p.cds[burst]=0;eq(castSk(g,p,burst,true),'ok');ok(!p.khFocus);

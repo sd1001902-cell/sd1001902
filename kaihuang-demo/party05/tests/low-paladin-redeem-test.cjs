@@ -155,7 +155,7 @@ function play(on){
     if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
     return nodes.get(s);
   };
-  const disk=new Map([['kh_party05_tut_raid','1']]),context={
+  const disk=new Map([['kh_party05_tut_raid','3']]),context={
     nonce:prefix=>prefix+Array.from(randomBytes(16),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join(''),
     check,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,
     window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},

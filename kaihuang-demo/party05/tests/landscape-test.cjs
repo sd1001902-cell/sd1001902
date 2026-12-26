@@ -12,11 +12,11 @@ if(!district){
       {env:{...process.env,KH_TEST_AREA:id},encoding:'utf8'});
     count+=Number(n);
   }
-  assert.equal(count,82);
-  console.log('两团本、五秘境共 82 张地形实绘，8 个地标交互前后与贴图缓存通过');
+  assert.equal(count,90);
+  console.log('两团本、五秘境共 90 张地形实绘，8 个地标交互前后与贴图缓存通过');
   process.exit(0);
 }
-const {createCanvas,Path2D,Image:NativeImage,GlobalFonts}=require('@napi-rs/canvas');
+const {createCanvas,Path2D,Image:NativeImage,GlobalFonts,loadImage}=require('@napi-rs/canvas');
 const root=process.argv[3];
 if(root)fs.mkdirSync(root,{recursive:true});
 // 用实际发布目录的独立 WebP 模拟网页相对路径，缺图或指纹不一致立即失败。
@@ -136,20 +136,30 @@ async function run(){
   }
   for(const dg of KS_DG){
     if(dg!==district)continue;
-    for(let i=0;i<5;i++){
-      prepare(dg,true,i);
-      const p=G.player;await draw(i+1,p.x,p.y,'spawn'+i);
-      move(-99,-60);await draw(i+1,p.x,p.y);
-      const f=G.stage.fork;
-      if(f)for(let j=0;j<f.lanes.length;j++){
-        move(f.lanes[j].x,-80);await draw((i===0?6:9)+j,p.x,p.y);
-      }
+    // 秘境使用连续地形，按正式加载器逐张校验哈希及解码，再实绘全部分区。
+    resetPlay();await twLoadArt(dg);
+    assert.equal(twArtId,dg);assert(twAtlasArt?.naturalWidth>0);
+    for(const url of Object.values(twUrls[dg]))unique.add(url);
+    const g=G=newDungeon(charStats(CH),dg,45119,{ks:{lv:2,aff:['taotie'],trail:[5,10]}});
+    g.bar=CH.bar;khMountSync(g,CH);hudLayout();g.ev.length=0;afterStage();hudMeta();khBeginControls();
+    assert(g.tw);
+    const pins=rooms.map(r=>r.at);
+    for(const [i,pos] of pins.entries()){
+      const q=unproj(pos[0],pos[1]);move(q.x,q.y);
+      CAM.x=q.x;CAM.y=q.y-62;VIEW.z=.9;
+      FX.banner=null;FX.shake=0;HUD.mapBig=false;NOW=g.t;FDT=.05;
+      render(g,1);drawHud(CX,g);
+      assert.equal(CX.getImageData(CV.width/2,CV.height/2,1,1).data[3],255);
+      save(dg+'-'+i,CV);
     }
+    assert(pins.length>=8);twReleaseArt();assert(!twArtId&&!twAtlasArt&&!twRealmArt);
   }
-  assert.equal(unique.size,['youdu','tianqing'].includes(district)?16:10);
+  assert.equal(unique.size,['youdu','tianqing'].includes(district)?16:district==='ruins'?18:10);
   return unique.size;
 }
-const env={district,Math,Date,assert,canvas:createCanvas,Path2D,Image,window:{addEventListener(){}},setInterval(){},
+// 与浏览器一致，让桥面反复切片时读取静态位图，避免每个切片复制一次原生离屏画布。
+const env={district,Math,Date,assert,canvas:createCanvas,Path2D,Image,
+  createImageBitmap:c=>loadImage(c.toBuffer('image/png')),window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(tag){assert.equal(tag,'canvas');return createCanvas(1,1)}},
   save:(name,img)=>{if(root)fs.writeFileSync(require('node:path').join(root,name+'.png'),img.toBuffer('image/png'))}};
 const js=raw.replace('/* party05-end */',()=> 'globalThis.test='+run.toString()+';');

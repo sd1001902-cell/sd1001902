@@ -212,12 +212,18 @@ function checkCore(){
   ctx.fillText=real;
   // 图标行里没有重复：血怒已经占用核心格，小圆圈里不再有；脚下也不再写一遍
   assert.ok(!circles().some(e=>e.k==='stk:fury'));
-  /* ---------- 全自动：层数和手动一样照画；竞技场、战场都不画 ---------- */
+  /* ---------- 全自动仍有主修连携，面板保留当前目标对应的层数。竞技场、战场都不画 ---------- */
   G.auto=true;assert.equal(khMainStatus(G,p).label,'血怒');
   for(const kind of ['arena','bg'])assert.equal(khMainStatus({...G,kind},p),null);
   const hunter=stage('hunter',1,Array(6).fill(1)).p;tickG(G);
-  assert.equal(khMainStatus(G,hunter).label,'狰啸');G.khPathState.s.bites=3;G.khPathState.s.prey=G.player.target;
-  const seen=khMainStatus(G,hunter).value;assert.equal(seen,'3/5');setAuto(true);assert.ok(G.auto);assert.equal(khMainStatus(G,hunter).label,'狰啸');assert.equal(khMainStatus(G,hunter).value,seen,'切到全自动层数不清');
+  const chain=khPath(G,hunter).s;
+  chain.prey=hunter.target;chain.bites=3;
+  const shown=khMainStatus(G,hunter);
+  assert.equal(shown.label,'狰啸');assert.equal(shown.value,'3/5');
+  G.auto=true;assert.deepEqual(khMainStatus(G,hunter),shown);
+  hunter.target=0;assert.equal(khMainStatus(G,hunter).value,'0/5');
+  hunter.target=chain.prey;assert.equal(khMainStatus(G,hunter).value,'3/5');
+  for(const kind of ['arena','bg'])assert.equal(khMainStatus({...G,kind},hunter),null);
   // 小号：还没点出主修，按学会的那一样给；什么都没学就不占地方
   const low=(cls,flags)=>khMainStatus({...G,auto:false,khPathState:null},{...hunter,cls,stk:null,flags})?.label;
   assert.equal(low('warrior',{fury:1}),'血怒');assert.equal(low('warrior',{sunder:1}),undefined);assert.equal(low('warrior',{}),undefined);

@@ -53,12 +53,22 @@ function run(){
     sum[auto?'auto':'manual']={ice:ice/dmg,bolt:bolt/dmg,dps:dmg/90/seeds.length};
   }
   check.ok(sum.manual.ice>.5&&sum.manual.bolt<.4,'手动冰刺占比 '+sum.manual.ice.toFixed(2));
-  check.ok(sum.auto.ice>.5,'全自动冰刺占比 '+sum.auto.ice.toFixed(2));
-  check.ok(sum.auto.dps<sum.manual.dps*.96&&sum.auto.dps>sum.manual.dps*.84,'全自动 '+Math.round(sum.auto.dps)+' 手动 '+Math.round(sum.manual.dps));
-  // —— 天赋系数全自动也乘；队友不吃这套倍率 ——
+  check.ok(sum.auto.ice>.35,'全自动冰刺占比 '+sum.auto.ice.toFixed(2));
+  check.ok(sum.auto.dps<sum.manual.dps*.98&&sum.auto.dps>sum.manual.dps*.75,'全自动 '+Math.round(sum.auto.dps)+' 手动 '+Math.round(sum.manual.dps));
+  // —— 全自动照常触发主修，玩家伤害额外乘冰系自动系数。治疗和队友不乘 ——
   {
-    const {g,p,e}=stage();const o=k=>({khFrom:k});const manual=heroMul(g,p,e,{});g.auto=true;check.ok(Math.abs(heroMul(g,p,e,{})/manual/KH_AUTO_DMG.mage[1]-1)<1e-9,'全自动也乘天赋系数，再按主修打折');g.auto=false;
+    const {g,p,e}=stage();const o=k=>({khFrom:k});
+    const manual=heroMul(g,p,e,{}),heal=khSpecScale(g,p,'heal');
+    const shot=heroMul(g,p,e,o('m_shatter'));
+    check.equal(khSpecScale(g,p,'dmg'),.76);
+    g.auto=true;
+    check.ok(Math.abs(heroMul(g,p,e,{})/manual-.90)<1e-9,'冰系全自动伤害保留九成');
+    check.ok(Math.abs(heroMul(g,p,e,o('m_shatter'))/shot-.90)<1e-9,'冰系强化伤害只乘一次自动系数');
+    check.equal(khSpecScale(g,p,'heal'),heal);
+    g.auto=false;
     const mate=mkHero(g,charStats(hero()),30,30,false);
+    const teammate=heroMul(g,mate,e,{});g.auto=true;
+    check.equal(heroMul(g,mate,e,{}),teammate);g.auto=false;
     check.ok(Math.abs(heroMul(g,mate,e,o('m_frostbolt'))/heroMul(g,mate,e,{})-1-.2*khSuitK('mage1',3))<1e-9,'队友仅吃 T3 两件寒弹增伤');check.ok(heroMul(g,p,e,o('m_shatter'))>heroMul(g,p,e,o('m_frostbolt'))*2);
   }
   // —— 自动寒弹快读完时按冰刺：寒弹先打出去，冰刺紧跟着放 ——

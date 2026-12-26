@@ -130,7 +130,7 @@ function run(){
     const {u,s,g,t,act,got,mul,up}=stage('mage0',3,6,auto);
     close(mul('m_pyro'),up(.18));close(mul('m_bolt'),up(.18));
     check.equal(khV2Cost(g,u,'m_pyro',40),34);check.equal(khV2Cost(g,u,'m_bolt',40),34);
-    // 不掷骰子：强化炎爆每次暴击攒七成，攒满再给一发，余数带到下一轮，每轮最多四发。全自动和手动一样
+    // 手动和全自动共用焰心计数。强化炎爆每次暴击攒七成，攒满再给一发，余数带到下一轮。每轮最多四发
     u.crit=1;act('m_bolt');check.equal(u.khPyroIcd,7);
     let n=0;
     const round=()=>{
@@ -144,7 +144,7 @@ function run(){
     };
     for(const luck of [.65,.75]){
       g.rnd=()=>luck;khPath(g,u).s.luck=undefined;
-      check.equal(Array.from({length:6},round).join(),'2,4,1,3,3,4');
+      check.equal(Array.from({length:6},round).join(),'2,4,1,3,3,4','全自动='+auto+'，随机数='+luck);
     }
     act('m_pyro');check.equal(s.pyros,n%3,'没强化的不计数');
   }

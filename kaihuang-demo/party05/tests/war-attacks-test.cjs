@@ -152,10 +152,14 @@ function run(){
       g.input.press.push(p.sk.indexOf(rend));step(40);eq(used(execute),1);
     }
     {
-      const {g,p,t,trigger}=setup(ti);g.auto=true;
-      // 野外全自动照常亮猝死，对战里开着自动不亮
-      g.kind='arena';trigger();ok(!p.khSuddenUntil);g.kind='field';trigger();ok(khWarSudden(g,p));
-      g.auto=false;delete p.flags[ti===1?'t_warpath':'t_critdmg'];trigger();ok(!khWarSudden(g,p));
+      // 野外和副本的全自动也能触发猝死。对战自动仍须隔离。
+      const {g,p,t,trigger}=setup(ti);g.auto=true;trigger();
+      eq(p.khSuddenUntil,g.t+8);ok(khWarSudden(g,p));
+      for(const kind of ['arena','bg']){
+        const duel=setup(ti);duel.g.auto=true;duel.g.kind=kind;duel.trigger();
+        ok(!duel.p.khSuddenUntil&&!khWarSudden(duel.g,duel.p))
+      }
+      g.auto=false;g.t+=11;delete p.flags[ti===1?'t_warpath':'t_critdmg'];trigger();ok(!khWarSudden(g,p));
       p.sk[p.sk.indexOf(rend)]='';t.hp=2e7;ok(!khWarExecute(g,p,t));
     }
     for(const state of [{reset:true},{fly:true},{down:1},{swal:1},{m7down:1},{def:{sunk:true}}]){

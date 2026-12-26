@@ -1,11 +1,11 @@
 module.exports=function(g,b,s,assert){
   const n=g.night,o=s.plan,m=n.manor,u=g.player;
   assert(!b.abil.some(v=>v.a.n==='血蔷薇'));
-  m.returnAt=g.t;o.area.tick(g,b,n,.01);assert.equal(m.drops.length,7);
+  m.returnAt=g.t;o.area.tick(g,b,n,.01);assert.equal(m.drops.length,g.heroic?7:5);
   const z=m.drops[0];z.fly=g.t-1;u.x=z.x;u.y=z.y;u.hp=u.hpMax*.5;
   for(const a of g.party)if(a!==u)a.x=u.x+70;
   m.energy=12;o.area.tick(g,b,n,.01);
-  assert.equal(m.drops.length,6);assert.equal(m.rage[u.id].k,1);assert(u.hp>u.hpMax*.54);
+  assert.equal(m.drops.length,g.heroic?6:4);assert.equal(m.rage[u.id].k,1);assert(u.hp>u.hpMax*.54);
   assert.equal(o.damage(g,b,s,u,b,100),104);assert.equal(o.heal(g,b,s,u,u,100),104);
   m.rage[u.id].end=g.t;assert.equal(o.damage(g,b,s,u,b,100),100);
   m.drops=[{x:b.x,y:b.y,fly:g.t-1}];for(const a of g.party)a.x=b.x+85;

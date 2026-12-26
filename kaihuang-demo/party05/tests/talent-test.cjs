@@ -2,7 +2,7 @@
 // node tests/talent-test.cjs [index.html]。只在本地内存中创建临时角色。
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
-const {join} = require('node:path');
+const {join,dirname} = require('node:path');
 const {Script} = require('node:vm');
 
 function exercise() {
@@ -304,11 +304,12 @@ function exercise() {
   for (const blocked of [false,true]) {
     const g=newDungeon(charStats(character('priest',2)),'youdu',13,{auto:false,from:0,done:[]});
     const u=g.player, v=g.bossU.find(x=>x.alive);
-    u.x=v.x; u.y=v.y+90; u.target=v.id;
+    // 开场直接摆到首领身旁，要同步上帧位置，否则幽都狱会把它视为穿墙移动。
+    u.x=u.px=v.x; u.y=u.py=v.y+90; u.target=v.id;
     assert.ok(!v.combat && raidCanPull(g,v,u));
     assert.equal(castSk(g,u,'p_prayer',true),'ok');
     if (blocked) u.target=0;
-    update(g,u,58);
+    update(g,u,58);assert.ok(dist(u,v)<100);
     if (blocked) {
       assert.ok(!v.combat && !u.cds.p_prayer && !hasBuff(v,'sear',u.id));
       assert.equal(v.hp,v.hpMax);
@@ -341,7 +342,7 @@ function exercise() {
   }
   console.log('talent-test OK',seen.size,'talents',points,'ranks',learned.size,'skills');
 }
-const path=process.argv[2]||join(__dirname,'..','index.html');
+const path=process.argv[2]||join(dirname(process.argv[1]),'..','index.html');
 const js=readFileSync(path,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 new Script(js.replace('/* party05-end */',()=>';('+exercise.toString()+')()')).runInNewContext({
   assert,console,window:{addEventListener(){}},document:{head:{insertAdjacentHTML(){}}},setInterval(){}
