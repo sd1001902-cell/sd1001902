@@ -1,1304 +1,7696 @@
 {
-"title": "秘境删怪试验",
+"title": "小怪强度和新词缀",
 "shards": 14,
 "versions": {
 "m": {
-"ref": "6f89381d3313c224d5c68323998481493044b889"
+"ref": "ca99dd41335904b955ac6e3ad134bdbb0c88ad57"
 }
 },
 "tasks": [
 {
-"name": "m_lv",
+"name": "md",
 "ver": "m",
 "kind": "ks",
 "js": [
 "ks3.js",
-"ks4.js"
+"af.js",
+"ks5.js"
 ],
 "arg": {
 "big": 1,
 "runs": [
 {
-"tag": "lv",
-"dg": "ruins",
-"lv": 2,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "ruins",
-"lv": 2,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 2,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 2,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 2,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 2,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 2,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 2,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 2,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 2,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 5,
 "gear": "T0",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 5,
 "gear": "T0",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 5,
 "gear": "T0",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 5,
 "gear": "T0",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 5,
 "gear": "T0",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 5,
 "gear": "T0",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 5,
 "gear": "T0",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 5,
 "gear": "T0",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 5,
 "gear": "T0",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 5,
 "gear": "T0",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
-"dg": "ruins",
-"lv": 8,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "ruins",
-"lv": 8,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 8,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 8,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 8,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 8,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 8,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 8,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 8,
-"gear": "T0",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 8,
-"gear": "T0",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "ruins",
-"lv": 8,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "ruins",
-"lv": 8,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 8,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 8,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 8,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 8,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 8,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 8,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 8,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 8,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 10,
 "gear": "T1",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 10,
 "gear": "T1",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 10,
 "gear": "T1",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 10,
 "gear": "T1",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 10,
 "gear": "T1",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 10,
 "gear": "T1",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 10,
 "gear": "T1",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 10,
 "gear": "T1",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 10,
 "gear": "T1",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 10,
 "gear": "T1",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
-"dg": "ruins",
-"lv": 12,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "ruins",
-"lv": 12,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 12,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 12,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 12,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 12,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 12,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 12,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 12,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 12,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "ruins",
-"lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "ruins",
-"lv": 10,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 10,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 10,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 12,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 12,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 12,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 12,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 12,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 12,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 12,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 12,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 15,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 15,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 15,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 15,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 15,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 15,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 15,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 15,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 15,
 "gear": "T2",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 15,
 "gear": "T2",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
-"dg": "ruins",
-"lv": 15,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "ruins",
-"lv": 15,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 15,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xiong",
-"lv": 15,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 15,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "liubo",
-"lv": 15,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "lv",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 18,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 18,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 18,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 18,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 18,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 18,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 18,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 18,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 18,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 18,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 20,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "ruins",
 "lv": 20,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 20,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xiong",
 "lv": 20,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 20,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "xuangong",
 "lv": 20,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 20,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "liubo",
 "lv": 20,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 20,
 "gear": "T3",
 "cls": "mage",
-"ti": 1
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1
+}
 },
 {
-"tag": "lv",
+"mt": "md1",
 "dg": "tiangui",
 "lv": 20,
 "gear": "T3",
 "cls": "warrior",
-"ti": 2
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md1.6",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md2.2",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 2.2
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 5,
+"gear": "T0",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 5,
+"gear": "T0",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 3
+}
+},
+{
+"mt": "md3",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 3
+}
 }
 ]
 },
-"rep": 8,
-"sec": 2.2,
+"rep": 4,
+"sec": 2.6,
 "chunk": 6
 },
 {
-"name": "m_rt",
+"name": "af",
 "ver": "m",
 "kind": "ks",
 "js": [
 "ks3.js",
-"ks4.js"
+"af.js",
+"ks5.js"
 ],
 "arg": {
 "big": 1,
 "runs": [
 {
-"tag": "rt",
+"mt": "none",
 "dg": "ruins",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 3,
-"b": 9
+"aff": [],
+"mod": {
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "none",
 "dg": "ruins",
 "lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 3,
-"b": 10
+"aff": [],
+"mod": {
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "none",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "none",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
 "dg": "ruins",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 4,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "bolster",
 "dg": "ruins",
 "lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 4,
-"b": 10
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "bolster",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "bolster",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"bolster": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
 "dg": "ruins",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 5,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "burst",
 "dg": "ruins",
 "lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"a": 5,
-"b": 10
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "burst",
 "dg": "xiong",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 3,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "burst",
 "dg": "xiong",
 "lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 3,
-"b": 10
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "burst",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "burst",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"burst": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
 "dg": "xiong",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 4,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "sang",
 "dg": "xiong",
 "lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 4,
-"b": 10
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "sang",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "sang",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"sang": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
 "dg": "xiong",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 5,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "rage",
 "dg": "xiong",
 "lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"a": 5,
-"b": 10
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "rage",
 "dg": "xuangong",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 3,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "rage",
 "dg": "xuangong",
 "lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 3,
-"b": 10
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "rage",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "rage",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"rage": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
 "dg": "xuangong",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 4,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "quake",
 "dg": "xuangong",
 "lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 4,
-"b": 10
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "quake",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "quake",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"quake": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
 "dg": "xuangong",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 5,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "volc",
 "dg": "xuangong",
 "lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"a": 5,
-"b": 10
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "volc",
 "dg": "liubo",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 3,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "volc",
 "dg": "liubo",
 "lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 3,
-"b": 10
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "volc",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "volc",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"volc": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
 "dg": "liubo",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 4,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "ghost",
 "dg": "liubo",
 "lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 4,
-"b": 10
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "ghost",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "ghost",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"ghost": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
 "dg": "liubo",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 5,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "chi",
 "dg": "liubo",
 "lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"a": 5,
-"b": 10
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "chi",
 "dg": "tiangui",
 "lv": 10,
-"gear": "T2",
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"a": 3,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
+"mt": "chi",
 "dg": "tiangui",
 "lv": 10,
-"gear": "T2",
-"cls": "mage",
-"ti": 1,
-"a": 3,
-"b": 10
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
-"dg": "tiangui",
-"lv": 10,
+"mt": "chi",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 4,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
-"dg": "tiangui",
-"lv": 10,
+"mt": "chi",
+"dg": "ruins",
+"lv": 15,
 "gear": "T2",
-"cls": "mage",
-"ti": 1,
-"a": 4,
-"b": 10
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
-"dg": "tiangui",
-"lv": 10,
+"mt": "chi",
+"dg": "xiong",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 5,
-"b": 9
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
 },
 {
-"tag": "rt",
-"dg": "tiangui",
-"lv": 10,
+"mt": "chi",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xuangong",
+"lv": 15,
 "gear": "T2",
 "cls": "mage",
 "ti": 1,
-"a": 5,
-"b": 10
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "chi",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"a": {
+"chi": 1
+},
+"md": 1.6
+}
+},
+{
+"mt": "shan",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "shan",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"mh": 1.2,
+"md": 2.08
+}
+},
+{
+"mt": "wang",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
+},
+{
+"mt": "wang",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 2,
+"aff": [],
+"mod": {
+"bh": 1.3,
+"bd": 1.15,
+"md": 1.6
+}
 }
 ]
 },
-"rep": 8,
-"sec": 2.2,
+"rep": 4,
+"sec": 2.6,
 "chunk": 6
 }
 ]
