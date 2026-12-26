@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-26 · [`ae7249cb`](https://github.com/sd1001902-cell/sd1001902/commit/ae7249cb6b97027687d9902b043edbc2bda2e674)。05 入口最近改动 [`ae7249cb`](https://github.com/sd1001902-cell/sd1001902/commit/ae7249cb6b97027687d9902b043edbc2bda2e674)，文件哈希 `382f537638a5a376fb3141d0a94786c328ce3a0a`。
+最近游戏提交 2026-12-26 · [`bfcfcc22`](https://github.com/sd1001902-cell/sd1001902/commit/bfcfcc22c8855aa36da068a786673cd95c36eb18)。05 入口最近改动 [`bfcfcc22`](https://github.com/sd1001902-cell/sd1001902/commit/bfcfcc22c8855aa36da068a786673cd95c36eb18)，文件哈希 `f6d1528bb4a019e46c5ff45a182a63e413da66c4`。
 
-05 源码共 353 个文件（含图片），按目录列出数量。
+05 源码共 429 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 219](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 18](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 近战躲圆圈时优先选仍够得着首领、赶得及、不在别的圈和首领正面的出口，没有再照旧往外跑。坦克、远程、分散圈、扇形和长条不变。团本数值不动。
+本次设计记录 · 仅镇石秘境使用新场景。每局十一分区、两处分岔、六种路线、双首领，限时十二分钟。尾王需镇压满额，侧翼可补两成。保留历史计分、正式队伍、掉落与周宝箱，普通本、团本和镜头不变。
 <!-- /kh:auto -->
 
 ## 近战躲圈（2026-12-26）
