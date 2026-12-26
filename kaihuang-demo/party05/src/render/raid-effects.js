@@ -1,5 +1,5 @@
 /* ================= 幽都狱第二步的画面（帮手「乙」，2026-12-15） =================
-   drawYd：地上的提示（drawMech3 转过来）——泥潭、泥浆线、小鼍往哪爬、双首齐啄的圈、御火羽、振翅时的封墙、泉眼、首领身边的泥水 / 火星 / 热浪；
+   drawYd：地上的提示（drawMech3 转过来）——泥潭、泥浆线、小鼍往哪爬、双首齐啄的圈、御火羽、振翅时发红的墙边、泉眼、首领身边的泥水 / 火星 / 热浪；
    drawYdTop：头顶的字（drawMechTop3 转过来）；ydEvents：出招的大字、声音、特效（mech3Events 认不得的转过来）；
    bossPose：放大了当首领的凶兽换个姿态（drawUnit 里 art[4]：tilt 抬头、lift 离地、bob 飘着上下浮）。 */
 function bossPose(c, P, X, Y, dir, t) { const Z = VIEW.z, lift = (P.lift || 0) + (P.bob ? Math.sin(t * 2.2) * 4 : 0); c.save(); c.translate(X, Y - lift * Z); if (P.tilt) c.rotate(P.tilt * dir); c.translate(-X, -Y) }
@@ -30,12 +30,11 @@ function drawYd(c, G, t) {
   // 双首齐啄：主坦脚下一圈，写着几个人一起挨
   const Tw = Y.twin; if (Tw) { const u = G.byId[Tw.id]; if (u && u.alive) { const n = G.party.filter(p => p.alive && len2(p.x - u.x, p.y - u.y) <= Tw.r + p.r).length, [X, Y0] = ringAt(c, u.x, u.y, Tw.r, 'rgba(230,60,40,' + (.12 + .08 * pu) + ')', n >= 2 ? 'rgba(170,240,150,.95)' : 'rgba(255,110,80,.95)', 2.6, [8, 5], t * 20); txt(c, n + ' 人', X, Y0 + 5, '700 14px ' + FONTN, n >= 2 ? '#b8ffb0' : '#ffb0a0', 'center', 3) } }
   // 焚风：三根御火羽，每根一圈，写着几个人（多过 4 个变黄）
-  const Sh = Y.shel; if (Sh) { const k = 1 - Sh.t / Sh.dur, F = fightBox(G);
-    if (F.r) ringAt(c, F.cx, F.cy, F.r - 6, null, 'rgba(255,90,40,' + (.35 + .4 * k * pu) + ')', 3, [14, 8], -t * 30);
+  const Sh = Y.shel; if (Sh) {
     for (const f of Sh.fs) { const n = G.party.filter(p => p.alive && len2(p.x - f.x, p.y - f.y) <= Sh.r + p.r).length, full = n > Sh.cap, [X, Y0] = ringAt(c, f.x, f.y, Sh.r, 'rgba(120,230,160,' + (.1 + .06 * pu) + ')', full ? 'rgba(255,214,102,.95)' : 'rgba(160,245,170,.95)', 2.6);
       txt(c, n + '/' + Sh.cap, X, Y0 + 18 * Z, '700 13px ' + FONTN, full ? '#ffd0a0' : '#b8ffb0', 'center', 3) } }
-  // 振翅：封墙一圈发红，地上一圈圈往外的箭头
-  const Fl = Y.flap; if (Fl) { const b = G.byId[Fl.s], F = fightBox(G); if (b) { if (F.r) ringAt(c, F.cx, F.cy, F.r - 4, null, 'rgba(255,70,50,' + (.5 + .4 * pu) + ')', 4); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + t * .3, r0 = b.r + 40 + ((t * 1.5 + i * .1) % 1) * 160, [x0, y0] = W2S(b.x + dcos(a) * r0, b.y + dsin(a) * r0), [x1, y1] = W2S(b.x + dcos(a) * (r0 + 34), b.y + dsin(a) * (r0 + 34)); c.strokeStyle = 'rgba(255,190,150,.7)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() } } }
+  // 振翅：墙边一圈发红，地上一圈圈往外的箭头
+  const Fl = Y.flap; if (Fl) { const b = G.byId[Fl.s], F = fightBox(G); if (b) { if (F.r) { arenaPath(c, F, 6); c.strokeStyle = 'rgba(255,70,50,' + (.5 + .4 * pu) + ')'; c.lineWidth = 4; c.stroke() } for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + t * .3, r0 = b.r + 40 + ((t * 1.5 + i * .1) % 1) * 160, [x0, y0] = W2S(b.x + dcos(a) * r0, b.y + dsin(a) * r0), [x1, y1] = W2S(b.x + dcos(a) * (r0 + 34), b.y + dsin(a) * (r0 + 34)); c.strokeStyle = 'rgba(255,190,150,.7)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() } } }
   // 泉眼：一汪清水，几个小点是还剩几口
   for (const s of Y.springs) { const k = Math.min(1, s.t / 2.5), [X, Y0] = W2S(s.x, s.y); c.globalAlpha = k; ringAt(c, s.x, s.y, s.r, 'rgba(90,180,235,' + (.4 + .1 * pu) + ')', 'rgba(190,240,255,.95)', 2.4); for (let i = 0; i < 2; i++) { const ph = (t * .8 + i * .5) % 1; ringAt(c, s.x, s.y, s.r * (.3 + ph * .7), null, 'rgba(220,250,255,' + (.6 * (1 - ph)) + ')', 1.4) }
     for (let i = 0; i < s.max; i++) { c.fillStyle = i < s.sips ? '#bff0ff' : 'rgba(40,60,70,.7)'; c.beginPath(); c.arc(X + (i - (s.max - 1) / 2) * 11 * Z, Y0 - (s.r * KY + 12) * Z, 4 * Z, 0, TAU); c.fill() } c.globalAlpha = 1 }
@@ -77,9 +76,9 @@ function ydEvents(G, e) {
     case 'ydShelter': banner('焚风——躲到御火羽旁边，每根只护得住四个人！', '#ff8a70', 3.4); sfx('alarm', 1); return true;
     case 'ydShelterBoom': sfx('boom', 1); FX.shake = 8; FX.flash = Math.max(FX.flash, .3); FX.flashC = '255,110,40'; if (e.n) banner(e.n + ' 个人没躲到羽毛旁，被烧了', '#ff5a48', 2.6); return true;
     case 'ydBurn': { const u = G.byId[e.t]; if (u) burst(u.x, u.y, 20, 12, 'fire', 120, 6, .6, 70); if (e.t === P.id) toast('被焚风烧到了', 'burn') } return true;
-    case 'ydFlap': banner('振翅——往它身边靠，别被扇到封墙上！', '#ffb090', 3); sfx('warn', .9); return true;
+    case 'ydFlap': banner('振翅——往它身边靠，别被扇到墙上！', '#ffb090', 3); sfx('warn', .9); return true;
     case 'ydFlapGo': { const u = G.byId[e.u]; sfx('rush', 1); FX.shake = 6; if (u) ring(u.x, u.y, 40, 420, .5, '255,190,150', 8) } return true;
-    case 'ydWall': sfx('smash', .7); burst(e.x, e.y, 30, 10, 'gold', 120, 5, .5, 60); if (e.t === P.id) toast('撞到封墙上了，晕了', 'wall'); return true;
+    case 'ydWall': sfx('smash', .7); burst(e.x, e.y, 30, 10, 'gold', 120, 5, .5, 60); if (e.t === P.id) toast('撞到墙上了，晕了', 'wall'); return true;
     case 'ydGaze': banner('四目——背过身去（往外走）！', '#fff0a0', 3); sfx('alarm', .9); return true;
     case 'ydGazeHit': { const u = G.byId[e.t]; if (u) burst(u.x, u.y, 60, 8, 'gold', 90, 4, .45, 40); if (e.t === P.id) toast('被四目盯住了', 'gaze') } return true;
     case 'ydGazeEnd': return true;

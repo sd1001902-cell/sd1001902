@@ -109,11 +109,13 @@ function check(name){
       }
       if(g.seal?.closed){
         const s=u.belly||g.seal;
-        if(!u.sealIn||dist(u,s)>s.r-u.r+.01)assert.fail(where(u)+' 穿过封场');
+        if(!u.sealIn||(s.court?!ntRoomHas(s.court,u.x,u.y,u.r-.01):dist(u,s)>s.r-u.r+.01))assert.fail(where(u)+' 穿过封场');
         // 玩家入腹后仍须检查外场。任意同场两人之间不得超过两脚点的最大距离。
         for(const v of g.party)if(v!==u&&!!u.belly===!!v.belly){
           const gap=dist(v,u);
-          assert(gap<=s.r*2-v.r-u.r+.02,where(u)+' 与 '+v.name+' 超出场地直径');
+          const edges=s.court?.edges;
+          const limit=edges?Math.hypot(edges[1].h+edges[3].h,edges[0].h+edges[2].h):s.r*2-v.r-u.r+.02;
+          assert(gap<=limit,where(u)+' 与 '+v.name+' 超出场地直径');
           if(v===p)sealPeak=Math.max(sealPeak,gap);
         }
         if(route)assert(dist(p,u)<770,'封场开场队距过大');
@@ -192,7 +194,7 @@ function check(name){
   }
   if(!route&&typeof ydTaoEnter==='function')assert(bellyFrames>0,'饕餮全程没有入腹');
   assert(g.party.every(u=>!u.belly),'战后仍有人被困在胃里');
-  assert.equal(g.result,'win');assert.equal(seals.length,8);
+  assert.equal(g.result,'win');assert.equal(seals.length,wipe?16:8);
   assert.equal(restarts,wipe?8:0);
   if(route){
     assert.equal(g.st.deaths,restarts*10);

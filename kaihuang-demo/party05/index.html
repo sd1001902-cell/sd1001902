@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="205b08bc5141">
+<meta name="kh-ver" content="53b6eca18935">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -7484,6 +7484,7 @@ if(G.dgId==='night'||G.khLand){const pt=G.khLand?ntIslandPath(G,u,x,y):ntTerrain
 return moveTo(u, x, y, stop);
 }
 const raidFighting = G => G.units.some(e => e.team === 1 && e.alive && e.combat);
+const raidInRoom = (a, p) => a.edges ? ntRoomHas(a, p.x, p.y, 0) : dist(p, a) < a.r;
 function raidPullTarget(G) {
 const P = G.player;
 if (!P.alive || P.swal > 0 || G.seal || raidFighting(G)) return null;
@@ -7495,7 +7496,7 @@ if(e.pk?.life&&!ntLifeCanEngage(G,e)||e.pk?.land&&!khLandCanEngage(G,e))continue
 const d = dist(P, e);
 if(G.ydRaid&&(d>(e.arena?650:465)||ydLockedMob(G,e)||!ydFree(P.x,P.y,e.x,e.y,0)))continue;
 if (e.arena) {
-if(e.arena.reg!==r.id)continue;
+if(e.arena.reg!==r.id||!raidInRoom(e.arena,P))continue;
 if(G.dgId==='night'){
 if(!ntUnlocked(G,e))continue;
 if(d<=bd){best=e;bd=d}
@@ -7514,7 +7515,7 @@ const P = G.player;
 if(G.ydRaid&&(ydLockedMob(G,e)||dist(P,e)>650||!ydFree(P.x,P.y,e.x,e.y,0)))return false;
 if (G.seal || !P.alive || P.swal > 0 || (G.r3.pullT !== e.id && !(u === P && P.target === e.id))) return false;
 const r = regionAt(G.map, P.x, P.y);
-return r && r.id === e.arena.reg && !raidFighting(G);
+return r && r.id === e.arena.reg && raidInRoom(e.arena, P) && !raidFighting(G);
 }
 function raidFollow(G, u, L) {
 const R = G.r3; if (L.moving) R.head = L.face; const h = R.head === undefined ? -PI / 2 : R.head, fol = G.party.filter(p => p.alive && p !== L && !(p.swal > 0)), i = fol.indexOf(u), S = RAID_FORM[Math.max(0, i) % RAID_FORM.length];
@@ -7537,7 +7538,7 @@ const M = G.map, R = G.r3, P = G.player, I = G.input;
 { const r = regionAt(M, P.x, P.y); if (r && r !== G.region) { G.region = r; G.stage.n = r.n;
 const [x,y]=G.dgId==='night'?ntCheckPoint(G,r):G.khLand?khLandCheckPoint(G,r):G.ydRaid?G.ydCPxy:r.cp; G.door={x,y}; if(G.dgId!=='night'&&!G.khLand)ev(G, { k: 'region', n: r.n, id: r.id }) } }
 for (const e of G.bossU) {
-if (e.alive && e.combat && !G.seal) { G.seal = { x: e.arena.x, y: e.arena.y, r: e.arena.r, b: e.id, t: 3, closed: 0 }; if(e.arena.edges)G.seal.court=e.arena; G.boss = e; R.pullT = 0; for (const p of G.party) p.sealIn = 0; ev(G, { k: 'seal', u: e.id, t: 3 }); khDutyStart(G, e) }
+if (e.alive && e.combat && !G.seal) { G.seal = { x: e.arena.x, y: e.arena.y, r: e.arena.r, b: e.id, closed: 0 }; if(e.arena.edges)G.seal.court=e.arena; G.boss = e; R.pullT = 0; for (const p of G.party) p.sealIn = 0; ev(G, { k: 'seal', u: e.id }); khDutyStart(G, e) }
 if (!e.alive && !e.r3done) {
 e.r3done = 1; const reg = e.arena.reg, left = G.bossU.filter(b => b.alive).length; G.stage.boss = e.mob; if (G.boss === e) G.boss = null; G.seal = null;
 if (G.bossU.filter(b => b.arena.reg === reg).every(b => !b.alive) && !G.gates[reg]) { G.gates[reg] = 1; ev(G, { k: 'gateOpen', r: reg }) }
@@ -7549,7 +7550,7 @@ if(G.dgId==='night'){ntLifeTick(G,dt);ntDistrictTick(G,dt);ntAtlasTick(G)}
 else if(G.khLand){khLandTick(G);ntAtlasTick(G)}
 const S = G.seal; if (S) { const e = G.byId[S.b];
 if (!e || !e.alive || e.reset) { G.seal = null; if (G.boss === e) G.boss = null; ev(G, { k: 'unseal' }) }
-else if (!S.closed && (S.t -= dt) <= 0) { S.closed = 1;
+else if (!S.closed) { S.closed = 1;
 for (const p of G.party) if (p.alive) { const dx = p.x - S.x, dy = p.y - S.y, d = len2(dx, dy) || 1; if (S.court?ntRoomHas(S.court,p.x,p.y,p.r):d <= S.r - p.r) p.sealIn = 1; else if (S.court || G.khLand || G.ydRaid || d < S.r + 900) { const ox = p.x, oy = p.y, k = (S.r - 50) / d;
 if(S.court){ntRoomClip(S.court,p,50);p.px=p.x;p.py=p.y}
 else{p.x = p.px = S.x + dx * k; p.y = p.py = S.y + dy * k} p.sealIn = 1; p.dash = null; ev(G, { k: 'blink', u: p.id, ox, oy }) } }
@@ -42327,10 +42328,22 @@ else { c.fillStyle = dw[0]; c.fillRect(X - 10, Y - hw2 - 30 * Z, 20, hw2 * 2 + 3
 if(G.khLand)return khLandSigns(c,G);
 for (const r of M.regions) { const [X, Y] = W2S(r.cp[0], r.cp[1]); if (X < -60 || X > LW + 60 || Y < -60 || Y > LH + 60) continue; c.strokeStyle = 'rgba(255,214,120,.5)'; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.ellipse(X, Y, 70 * Z, 70 * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }
 }
-function drawSeal(c, G, t) {
-const S = G.seal; if (!S) return; const [X, Y] = W2S(S.x, S.y), Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 8);
-c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = S.closed ? 'rgba(255,170,90,' + (.55 + .25 * pu) + ')' : 'rgba(255,214,120,' + (.4 + .4 * pu) + ')'; c.lineWidth = S.closed ? 5 : 3; if (!S.closed) c.setLineDash([14, 10]); c.beginPath(); if(S.court)ntArenaPath(c,S.court,X,Y,Z,Z*KY);else c.ellipse(X, Y, S.r * Z, S.r * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); c.restore();
-if (!S.closed) { const P = G.player; if (P.alive && (S.court?!ntRoomHas(S.court,P.x,P.y,P.r):len2(P.x-S.x,P.y-S.y)>S.r)) txt(c, '进场！' + Math.ceil(S.t), X, Y + S.r * Z * KY + 18, '700 15px ' + FONT, '#ffd766', 'center', 3) }
+const SEAL_NEAR = 70;
+function sealGap(S, p) {
+if (!S.court) return S.r - p.r - len2(p.x - S.x, p.y - S.y);
+let gap = Infinity; for (const e of S.court.edges) gap = Math.min(gap, e.h - p.r - e.nx * (p.x - S.x) - e.ny * (p.y - S.y));
+return gap;
+}
+function arenaPath(c, F, inset = 0) {
+const [X, Y] = W2S(F.cx, F.cy), Z = VIEW.z, k = Z * (1 - inset / F.r);
+c.beginPath(); if (F.court) ntArenaPath(c, F.court, X, Y, k, k * KY); else c.ellipse(X, Y, F.r * k, F.r * k * KY, 0, 0, TAU);
+}
+function drawSeal(c, G) {
+const S = G.seal, P = G.player; if (!S?.closed || !P.alive || P.swal > 0) return;
+const gap = sealGap(S, P); if (gap >= SEAL_NEAR) return;
+const [x, y] = W2S(P.x, P.y), Z = VIEW.z, k = .7 * (1 - clamp(gap / SEAL_NEAR, 0, 1)), g = c.createRadialGradient(x, y, 0, x, y, 170 * Z);
+g.addColorStop(0, 'rgba(255,190,120,' + k + ')'); g.addColorStop(.45, 'rgba(255,190,120,' + k * .8 + ')'); g.addColorStop(1, 'rgba(255,190,120,0)');
+c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = g; c.lineWidth = 4; arenaPath(c, fightBox(G)); c.stroke(); c.restore();
 }
 function drawRaidMap(c, G, m, big, t) {
 if(G.ydRaid)return ydAtlasDraw(c,G,m,big,t);
@@ -46225,8 +46238,8 @@ function ringAt(c, x, y, r, fill, stroke, lw, dash, off) { const [X, Y] = W2S(x,
 function drawMech3(c, G, t) {
 const R = G.r3, S = G.stage, Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 9), P = G.player; if (S.tint3 && TINT3[S.tint3]) { c.fillStyle = TINT3[S.tint3]; c.fillRect(0, 0, LW, LH) } if (!R) return;
 for (const e of G.units) if (e.team === 1 && e.alive && e.def.aura === 'plague' && Math.abs(e.x - CAM.x) < 900 && Math.abs(e.y - CAM.y) < 700) { const [X, Y] = W2S(e.x, e.y), g = c.createRadialGradient(X, Y, 0, X, Y, (e.r + 90) * Z); g.addColorStop(0, 'rgba(150,210,90,.22)'); g.addColorStop(1, 'rgba(150,210,90,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(X, Y, (e.r + 90) * Z, (e.r + 90) * Z * KY, 0, 0, TAU); c.fill(); if (!FX.low && Math.random() < .25) part({ x: e.x + (Math.random() - .5) * 120, y: e.y + (Math.random() - .5) * 60, z: 4, vz: 22 + Math.random() * 20, life: 1.2, r: 5, c: 'green' }) }
-const F = fightBox(G), clipRoom = () => { c.save(); c.beginPath(); if (F.r) { const [X, Y] = W2S(F.cx, F.cy); c.ellipse(X, Y, F.r * Z, F.r * Z * KY, 0, 0, TAU) } else { const a = W2S(F.cx - F.hw, F.cy - F.hh), b = W2S(F.cx + F.hw, F.cy + F.hh); c.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]) } c.clip() };
-if (G.big) drawSeal(c, G, t);
+const F = fightBox(G), clipRoom = () => { c.save(); c.beginPath(); if (F.r) arenaPath(c, F); else { const a = W2S(F.cx - F.hw, F.cy - F.hh), b = W2S(F.cx + F.hw, F.cy + F.hh); c.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]) } c.clip() };
+if (G.big) drawSeal(c, G);
 drawYd(c, G, t);
 const D = R.dance; if (D) {
 clipRoom(); const k = 1 - D.w / D.wd;
@@ -46317,8 +46330,8 @@ case 'swallow': sfx('growl', 1); return true;
 case 'swallowed': { const u = G.byId[e.t]; sfx('smash', 1); FX.shake = 6; if (u) burst(u.x, u.y, 30, 14, 'red', 120, 5, .5, 60); if (e.t === P.id) banner('你被吞进肚子了——撑住 7 秒', '#ff5a48', 3); else if (e.by !== P.id) banner('它吞了' + nm(e.t) + '——副坦接手', '#ffb040', 2.6); else if (G.auto && !G.manual) banner('它吞了主坦——你来接手（自动）', '#ffd766', 2.4) } return true;
 case 'spit': { const u = G.byId[e.t]; sfx('rush', .8); if (u) burst(u.x, u.y, 20, 16, 'rgba(130,120,104,.75)', 160, 5, .5, 80); if (e.t === P.id) toast('被吐出来了', 'spit') } return true;
 case 'region': banner(G.dg.n + ' · ' + e.n, '#f0e6d0', 2.4); sfx('open', .6); return true;
-case 'seal': banner('首领开打了——3 秒内进场，场地要封住！', '#ffd766', 2.6); sfx('alarm', .8); return true;
-case 'sealClose': sfx('shield', 1); FX.shake = Math.max(FX.shake, 3); return true;
+case 'seal': sfx('alarm', .8); return true;
+case 'sealClose':
 case 'unseal': return true;
 case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : '幽都狱打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
 case 'revive': { const u = G.byId[e.u]; if (u) { burst(u.x, u.y, 20, 10, 'gold', 70, 4, .6, 60); if (u === P) toast('被队友扶起来了', 'revive') } } return true;
@@ -52518,11 +52531,10 @@ const pts = [[-sn * hw, cs * hw], [cs * Ln.L - sn * hw, sn * Ln.L + cs * hw], [c
 c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = 'rgba(140,105,55,' + (.16 + .3 * k + (k > .8 ? .1 * pu : 0)) + ')'; c.fill(); c.setLineDash([10, 7]); c.lineDashOffset = -t * 40; c.strokeStyle = ok ? 'rgba(170,240,150,.95)' : 'rgba(255,214,102,.95)'; c.lineWidth = 2.4; c.stroke(); c.setLineDash([]);
 const [mx, my] = W2S(Ln.b.x + cs * Ln.L * .55, Ln.b.y + sn * Ln.L * .55); txt(c, n + '/' + S.need + ' 人  ' + Math.ceil(S.t), mx, my, '700 14px ' + FONTN, ok ? '#b8ffb0' : '#ffd0a0', 'center', 3) } }
 const Tw = Y.twin; if (Tw) { const u = G.byId[Tw.id]; if (u && u.alive) { const n = G.party.filter(p => p.alive && len2(p.x - u.x, p.y - u.y) <= Tw.r + p.r).length, [X, Y0] = ringAt(c, u.x, u.y, Tw.r, 'rgba(230,60,40,' + (.12 + .08 * pu) + ')', n >= 2 ? 'rgba(170,240,150,.95)' : 'rgba(255,110,80,.95)', 2.6, [8, 5], t * 20); txt(c, n + ' 人', X, Y0 + 5, '700 14px ' + FONTN, n >= 2 ? '#b8ffb0' : '#ffb0a0', 'center', 3) } }
-const Sh = Y.shel; if (Sh) { const k = 1 - Sh.t / Sh.dur, F = fightBox(G);
-if (F.r) ringAt(c, F.cx, F.cy, F.r - 6, null, 'rgba(255,90,40,' + (.35 + .4 * k * pu) + ')', 3, [14, 8], -t * 30);
+const Sh = Y.shel; if (Sh) {
 for (const f of Sh.fs) { const n = G.party.filter(p => p.alive && len2(p.x - f.x, p.y - f.y) <= Sh.r + p.r).length, full = n > Sh.cap, [X, Y0] = ringAt(c, f.x, f.y, Sh.r, 'rgba(120,230,160,' + (.1 + .06 * pu) + ')', full ? 'rgba(255,214,102,.95)' : 'rgba(160,245,170,.95)', 2.6);
 txt(c, n + '/' + Sh.cap, X, Y0 + 18 * Z, '700 13px ' + FONTN, full ? '#ffd0a0' : '#b8ffb0', 'center', 3) } }
-const Fl = Y.flap; if (Fl) { const b = G.byId[Fl.s], F = fightBox(G); if (b) { if (F.r) ringAt(c, F.cx, F.cy, F.r - 4, null, 'rgba(255,70,50,' + (.5 + .4 * pu) + ')', 4); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + t * .3, r0 = b.r + 40 + ((t * 1.5 + i * .1) % 1) * 160, [x0, y0] = W2S(b.x + dcos(a) * r0, b.y + dsin(a) * r0), [x1, y1] = W2S(b.x + dcos(a) * (r0 + 34), b.y + dsin(a) * (r0 + 34)); c.strokeStyle = 'rgba(255,190,150,.7)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() } } }
+const Fl = Y.flap; if (Fl) { const b = G.byId[Fl.s], F = fightBox(G); if (b) { if (F.r) { arenaPath(c, F, 6); c.strokeStyle = 'rgba(255,70,50,' + (.5 + .4 * pu) + ')'; c.lineWidth = 4; c.stroke() } for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + t * .3, r0 = b.r + 40 + ((t * 1.5 + i * .1) % 1) * 160, [x0, y0] = W2S(b.x + dcos(a) * r0, b.y + dsin(a) * r0), [x1, y1] = W2S(b.x + dcos(a) * (r0 + 34), b.y + dsin(a) * (r0 + 34)); c.strokeStyle = 'rgba(255,190,150,.7)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() } } }
 for (const s of Y.springs) { const k = Math.min(1, s.t / 2.5), [X, Y0] = W2S(s.x, s.y); c.globalAlpha = k; ringAt(c, s.x, s.y, s.r, 'rgba(90,180,235,' + (.4 + .1 * pu) + ')', 'rgba(190,240,255,.95)', 2.4); for (let i = 0; i < 2; i++) { const ph = (t * .8 + i * .5) % 1; ringAt(c, s.x, s.y, s.r * (.3 + ph * .7), null, 'rgba(220,250,255,' + (.6 * (1 - ph)) + ')', 1.4) }
 for (let i = 0; i < s.max; i++) { c.fillStyle = i < s.sips ? '#bff0ff' : 'rgba(40,60,70,.7)'; c.beginPath(); c.arc(X + (i - (s.max - 1) / 2) * 11 * Z, Y0 - (s.r * KY + 12) * Z, 4 * Z, 0, TAU); c.fill() } c.globalAlpha = 1 }
 }
@@ -52562,9 +52574,9 @@ case 'ydTwinHit': { sfx('smash', 1); FX.shake = Math.max(FX.shake, 4); burst(e.x
 case 'ydShelter': banner('焚风——躲到御火羽旁边，每根只护得住四个人！', '#ff8a70', 3.4); sfx('alarm', 1); return true;
 case 'ydShelterBoom': sfx('boom', 1); FX.shake = 8; FX.flash = Math.max(FX.flash, .3); FX.flashC = '255,110,40'; if (e.n) banner(e.n + ' 个人没躲到羽毛旁，被烧了', '#ff5a48', 2.6); return true;
 case 'ydBurn': { const u = G.byId[e.t]; if (u) burst(u.x, u.y, 20, 12, 'fire', 120, 6, .6, 70); if (e.t === P.id) toast('被焚风烧到了', 'burn') } return true;
-case 'ydFlap': banner('振翅——往它身边靠，别被扇到封墙上！', '#ffb090', 3); sfx('warn', .9); return true;
+case 'ydFlap': banner('振翅——往它身边靠，别被扇到墙上！', '#ffb090', 3); sfx('warn', .9); return true;
 case 'ydFlapGo': { const u = G.byId[e.u]; sfx('rush', 1); FX.shake = 6; if (u) ring(u.x, u.y, 40, 420, .5, '255,190,150', 8) } return true;
-case 'ydWall': sfx('smash', .7); burst(e.x, e.y, 30, 10, 'gold', 120, 5, .5, 60); if (e.t === P.id) toast('撞到封墙上了，晕了', 'wall'); return true;
+case 'ydWall': sfx('smash', .7); burst(e.x, e.y, 30, 10, 'gold', 120, 5, .5, 60); if (e.t === P.id) toast('撞到墙上了，晕了', 'wall'); return true;
 case 'ydGaze': banner('四目——背过身去（往外走）！', '#fff0a0', 3); sfx('alarm', .9); return true;
 case 'ydGazeHit': { const u = G.byId[e.t]; if (u) burst(u.x, u.y, 60, 8, 'gold', 90, 4, .45, 40); if (e.t === P.id) toast('被四目盯住了', 'gaze') } return true;
 case 'ydGazeEnd': return true;
@@ -59784,7 +59796,7 @@ const khRaidDiary = (() => {
   const zoneName = {cone:'正面扇形',line:'直线攻击',circle:'地面圆圈'};
   const otherHits = {
     galeHit:'被风旋击中',danceHit:'没跟上乱舞的安全区',inhaleHit:'被吞噬拉到嘴边',
-    ydBurn:'没躲进御火羽',ydWall:'被振翅推到封墙上',ydGazeHit:'未背对四目',ydScreamHit:'读条时被自号打断',
+    ydBurn:'没躲进御火羽',ydWall:'被振翅推到墙上',ydGazeHit:'未背对四目',ydScreamHit:'读条时被自号打断',
     m7flood:'陷入洪水',m7kindleBoom:'身上的火焰未及时熄灭'
   };
   const m7Hits = {gore:'站到最远处，承受了冲击',gorePath:'站在冲击路径上',sea:'没有及时离开塌陷区域'};
@@ -72588,8 +72600,9 @@ packs.push(...ydOutposts());
 const regions=[[-3360,-2360,3340,3000],[-3360,-8000,3340,-2360],[3340,-8000,10800,-2360],[3340,-2360,10800,3000]]
 .map(([x0,y0,x1,y1],i)=>({id:i+1,n:RAID_MAP.youdu.regions[i].n,x0,y0,x1,y1,scene:'jitan',cp:ydNodes[ydStarts[i]].slice(0,2)}));
 const arenas=RAID_MAP.youdu.arenas.map(({boss,reg,r,o})=>{
-const {x,y,key,n}=ydRooms.find(h=>h.boss===boss);
-return {boss,reg,x,y,r,o,key,n}
+const {x,y,key,n,box:[x0,y0,x1,y1]}=ydRooms.find(h=>h.boss===boss);
+return {boss,reg,x,y,r,o,key,n,rim:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],
+edges:[{nx:0,ny:-1,h:-y0},{nx:1,ny:0,h:x1},{nx:0,ny:1,h:y1},{nx:-1,ny:0,h:-x0}]}
 });
 return {w:22000,h:16200,hpK:4.5,dmgK:1.5,entry:ydEntry,regions,walls:[],islands:[],packs,arenas}
 }

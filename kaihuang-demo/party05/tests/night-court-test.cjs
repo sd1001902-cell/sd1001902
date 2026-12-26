@@ -94,10 +94,7 @@ function run(){
       raidMapTick(g,TICK);
       assert.equal(g.region.id,a.reg);
       assert.equal(raidPullTarget(g),b);
-      g.input.pull=1;raidMapTick(g,TICK);raidMapTick(g,TICK);
-      assert(g.seal&&g.seal.b===b.id);
-      assert(!ntTravel(g,g.map.regions[3]));
-      // 两个落后的队友留在来路上，既在封场外，又不越过未解锁的路障。
+      // 两个落后的队友留在来路上，既在屋外，又不越过未解锁的路障。
       const back=a.reg===2?1:-1;
       for(const [j,lag] of [[1,720],[2,1820]]){
         const u=g.party[j];
@@ -105,7 +102,9 @@ function run(){
         validPoint(g,u.x,u.y,u.r);
         assert(!ntRoomHas(a,u.x,u.y,u.r));
       }
-      raidMapTick(g,3.1);
+      g.input.pull=1;raidMapTick(g,TICK);raidMapTick(g,TICK);
+      assert(g.seal&&g.seal.b===b.id);
+      assert(!ntTravel(g,g.map.regions[3]));
       assert.equal(g.seal.court,a);
       assert(g.party.every(u=>u.sealIn&&ntRoomHas(a,u.x,u.y,u.r)));
       for(let k=0;k<48;k++){
