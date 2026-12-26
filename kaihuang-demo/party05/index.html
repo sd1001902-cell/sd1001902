@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="4fc65f15483a">
+<meta name="kh-ver" content="2d7c09b68a4a">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -74981,6 +74981,199 @@ damage:ntSpokenPower,heal:ntSpokenPower
 })
 })();
 bpTune('nt_siren',[1.34,1.34,1.47],[1.2,1.20,1.3]);
+(()=>{
+const half=160,r=200,lap=4*half+TAU*r;
+function track(a,d){
+d=(d%lap+lap)%lap;
+if(d<2*half)return {x:a.x-half+d,y:a.y+r,f:0};
+d-=2*half;
+if(d<PI*r){
+const t=PI/2-d/r;
+return {x:a.x+half+dcos(t)*r,y:a.y+dsin(t)*r,f:t-PI/2,bend:true}
+}
+d-=PI*r;
+if(d<2*half)return {x:a.x+half-d,y:a.y-r,f:PI};
+const t=-PI/2-(d-2*half)/r;
+return {x:a.x-half+dcos(t)*r,y:a.y+dsin(t)*r,f:t-PI/2,bend:true}
+}
+function local(b,u){
+const dx=u.x-b.x,dy=u.y-b.y,c=dcos(b.face),s=dsin(b.face);
+return {f:dx*c+dy*s,l:dy*c-dx*s,d:len2(dx,dy)}
+}
+function start(g,b,n){
+n.horse=true;n.head=0;n.sweep=0;n.blow=g.t+4.5;n.next=g.t+7;n.title='铁骑围猎';
+ntSay(g,'躲亮起的道，再贴身追击',n.next)
+}
+function begin(g,b,n){
+const j=n.cast;
+j.wave=null;j.kind='chase';
+let d=0,best=Infinity;
+for(let a=0;a<lap;a+=32){
+const t=dist(track(b.arena,a),b);
+if(t<best){d=a;best=t}
+}
+const go=g.t+1.5;
+n.chase={d,t:g.t,from:{x:b.x,y:b.y},go,end:go+14,hp:100,next:go+2.2,icd:go+1,
+intercepts:0,run:0,by:0,stop:0,slow:{},fire:{},side:{},last:0};
+b.swing=null;b.ntHorse=true;
+b.bc={id:'ntRide',n:'纵马狂奔',dur:16,t:0,intr:0,hard:1};
+j.until=go+14;ntSay(g,'贴侧面追击 · 坦克截马',j.until);
+bpRound(g)
+}
+function finish(g,b,n,ok){
+const cuts=n.chase.intercepts;
+if(cuts>=3)g.bp.triple=true;
+n.chase=null;b.bc=null;delete b.ntHorse;b.ntPose='';ntDrop(g);n.blow=g.t+4;
+if(!ok){
+ntPulse(g,b,.22,'甩开');ntPlanFail(g,'chase','甩开 · 跟紧内圈',false);return
+}
+const h=ntSpawn(g,b,'nt_head',ntNear(b,(b.x+b.arena.x)*.5,(b.y+b.arena.y)*.5,30));
+h.hp=h.hpMax=b.hpMax;
+n.head=h.id;n.wake=g.t+8;b.ntPose='down';b.stun=8;
+if(g.heroic&&n.stage===2)n.returnAt=g.t+1.8;
+ntMark(g,'head',h,37,'转火',8);ntResult(g,true,'截停 · 打头','horse');
+ntBacklash(g,b,cuts>=2?.045:.024)
+}
+function chase(g,b,n,dt){
+const q=n.chase;
+b.swing=null;b.ntPose='dive';b.mx=b.my=0;
+for(const a of b.abil)a.t=Math.max(a.t,2.5);
+const prev=track(b.arena,q.d);
+if(g.t<q.go){
+const k=clamp((g.t-q.t)/1.5,0,1);
+b.x=lerp(q.from.x,prev.x,k);b.y=lerp(q.from.y,prev.y,k);b.face=prev.f;return
+}
+q.v=g.t<q.stop?0:prev.bend?150:205;
+q.d+=q.v*dt;
+const next=track(b.arena,q.d);
+b.x=next.x;b.y=next.y;b.face=next.f;b.moving=1;
+let front;
+for(const u of liveP(g)){
+const z=local(b,u);
+if(z.d<=220)q.hp-=.75*dt;
+if(z.d<190&&z.f>0&&Math.abs(z.l)<z.f*.62&&(!front||u.id===q.by||isTank(g,u)&&!isTank(g,front)))front=u;
+if(z.f<0&&Math.abs(z.l)<-z.f*.45&&z.d<200&&g.t>=(q.fire[u.id]||0)){
+q.fire[u.id]=g.t+1;raidHit(g,b,u,.05,'蹄火')
+}
+}
+q.run=front&&q.v&&front.id===q.by?q.run+dt:0;q.by=front?.id||0;
+if(q.run>=.4&&g.t>=q.icd){
+q.hp-=14;q.stop=g.t+.9;q.icd=g.t+4.5;q.intercepts++;q.run=0;
+raidHit(g,b,front,isTank(g,front)?.10:.18,'截马')
+}
+if(!q.blade&&g.t>=q.next){
+const side=q.last&&q.rep?-q.last:g.rnd()<.5?1:-1;
+q.rep=side===q.last;q.last=side;
+q.blade={side,t:g.t,at:g.t+(g.heroic?1.3:1.6)};q.next=g.t+3.6;
+for(const u of liveP(g))ntReacts(g,u,q.blade)
+}
+if(q.blade&&g.t>=q.blade.at){
+for(const u of liveP(g)){
+const z=local(b,u);
+if(z.d<=230&&z.l*q.blade.side>0){
+raidHit(g,b,u,.34,'马上斩');q.slow[u.id]=g.t+1.2;
+if(u===g.player)khReviewFault(g,'chase')
+}
+if(g.state!=='play')return
+}
+q.blade=null
+}
+if(q.hp<=0||g.t>=q.end)finish(g,b,n,q.hp<=0)
+}
+function tick(g,b,n,dt){
+if(n.chase)return chase(g,b,n,dt);
+const wave=n.cast?.wave;
+if(wave&&!wave.back&&g.t>=wave.end)return begin(g,b,n);
+const noJob=!n.cast;
+NT_CHAPEL.tick(g,b,n,dt);
+if(noJob&&n.cast?.wave&&!n.cast.wave.back)n.next=g.t+24
+}
+function duty(g,b,n,u){
+const q=n.chase;
+if(!q)return NT_CHAPEL.duty(g,b,n,u);
+u.target=b.id;dutyHold(u);u.mx=u.my=0;
+if(q.blade&&g.t>=q.blade.t+ntReacts(g,u,q.blade).late)q.side[u.id]=-q.blade.side;
+const side=q.side[u.id]||-1,z=local(b,u),i=g.party.indexOf(u);
+const tanks=g.tanks.filter(p=>p.alive),first=tanks[q.intercepts%tanks.length],second=tanks[(q.intercepts+1)%tanks.length];
+const turn=g.t>=q.icd-1.55&&u===first||u===second&&g.t>=q.icd+2;
+let f,l;
+if(turn){f=131;l=0}
+else if(z.l*side<-10&&z.d<275){f=isTank(g,u)?128:-111;l=side*50}
+else{
+const melee=CLS[u.cls]?.auto?.melee;
+f=(melee?[-28,9,-40,18]:[-50,12,-68,27])[i%4];
+l=side*(melee?65:[116,141,154][i%3])
+}
+f+=.23*(q.v||0);
+const c=dcos(b.face),s=dsin(b.face),to=ntNear(b,b.x+c*f-s*l,b.y+s*f+c*l,23);
+const d=dist(to,u);
+if(d>7){u.mx=(to.x-u.x)/Math.max(d,45);u.my=(to.y-u.y)/Math.max(d,45);u.togo=d}
+return 2
+}
+function ground(c,g,n,b,t){
+const q=n.chase;if(!q)return;
+c.lineJoin='round';c.setLineDash([8,7]);c.beginPath();
+for(let i=0;i<=80;i++){
+const p=track(b.arena,i*lap/80),[x,y]=W2S(p.x,p.y);
+if(!i)c.moveTo(x,y);else c.lineTo(x,y)
+}
+c.lineWidth=2;c.strokeStyle='#ffdea296';c.stroke();c.setLineDash([]);
+if(!q.blade)return;
+const a=b.face,k=q.blade.side;
+c.beginPath();c.moveTo(...W2S(b.x,b.y));
+for(let i=0;i<=28;i++)c.lineTo(...W2S(b.x+230*dcos(a+k*i*PI/28),b.y+230*dsin(a+k*i*PI/28)));
+c.closePath();c.fillStyle='#f1354578';c.strokeStyle='#ff776e';c.fill();c.stroke()
+}
+function top(c,g,n,b){
+const q=n.chase;if(!q)return;
+const [px,py]=W2S(b.x,b.y);
+c.translate(px,py);c.scale(VIEW.z,VIEW.z*KY);c.rotate(b.face);
+c.beginPath();c.moveTo(132,-16);c.lineTo(150,0);c.lineTo(132,16);
+c.lineWidth=6;c.strokeStyle='#fbe3a2';c.stroke()
+}
+ntPlan('nt_rider',{
+name:'上马追',title:'无头马',notes:['绕到马头前，另一坦迟到就补截','跟着内圈跑，马上能读条','贴侧面输出，抬刀换边，落马打头'],
+fault:['没跟上骑士','贴身走内圈，换边避刀，双坦轮流截停'],
+area:{...NT_CHAPEL,start,tick,duty,ground,top,
+reset(g,b,n){delete b.ntHorse;n.chase=null;NT_CHAPEL.reset(g,b,n)},
+status(g,b,n){return n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
+},
+reset(g,b,s){if(!s.triple)s.hard=false},
+task:g=>g.night?.chase?.blade||g.night?.cast,
+damage(g,b,s,src,tg,d){
+if(!g.night?.chase||tg!==b||src?.team!==0)return d;
+return d*(dist(src,b)>220?.35:1)*(src.cls==='mage'?.90:src.cls==='rogue'?1.1:1)
+}
+});
+const hud=drawHud;
+drawHud=function(c,g){
+const q=g.night?.chase,b=g.boss,cast=b?.bc;
+if(!q||cast?.id!=='ntRide')return hud(c,g);
+const action=q.blade?'抬刀换边':g.t<q.stop?'截停 · 贴身打':isTank(g,g.player)?'绕到马头截停':'贴近马侧追击';
+b.bc={...cast,t:cast.dur*clamp(q.hp/100,0,1),n:g.khDuty?.wave?'马力 '+Math.ceil(q.hp)+' · '+action:'纵马狂奔'};
+try{return hud(c,g)}finally{b.bc=cast}
+};
+const riding=(g,u)=>g?.bp?.id==='nt_rider'&&g.night?.chase&&u?.alive&&u.team===0;
+const skate=khOrSkate,ride=khRideSpeed,mount=khRider,paint=khDrawRider,back=behind,input=applyInput;
+khOrSkate=(g,u,id)=>riding(g,u)?!(u.stun>0||u.kb||u.dash):skate(g,u,id);
+khRideSpeed=(g,u)=>riding(g,u)?1.7*(g.night.chase.slow[u.id]>g.t?.55:1):ride(g,u);
+khRider=(g,u)=>riding(g,u)?u===g.player?(g.khRide||'horse'):u.khSteed||KH_RIDE_COMPANIONS[u.id%KH_RIDE_COMPANIONS.length]:mount(g,u);
+khDrawRider=function(c,x,y,L,o,id){
+if(!G?.night?.chase||!o.world||o.anchor===rs(G.player))return paint(c,x,y,L,o,id);
+c.save();c.globalAlpha*=.44;
+try{return paint(c,x,y,L,o,id)}finally{c.restore()}
+};
+behind=(u,b)=>b.ntHorse&&u.team===0?local(b,u).f<.56*dist(u,b):back(u,b);
+applyInput=function(g,p,I){
+input(g,p,I);
+if(!riding(g,p))return;
+const b=g.bp.boss,q=g.night.chase;
+if(dist(p,b)>220||g.t<q.go||p.mx*dcos(b.face)+p.my*dsin(b.face)<dcos(50*PI/180))return;
+const k=(q.v||0)/Math.max(1,p.spd*khRideSpeed(g,p));
+p.mx=dcos(b.face)*k;p.my=dsin(b.face)*k
+}
+})();
+bpTune('nt_rider',[1.35,1.22,1.32],[1.65,1.26,1.4]);
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function khQuality(){

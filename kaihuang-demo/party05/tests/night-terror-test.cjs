@@ -13,10 +13,8 @@ function run(){
   },set(o,k,v){o[k]=v;return true}});
   LW=844;LH=400;hudLayout();
   const PLAN={
-    nt_gargoyle:['stoneRain','stoneGale','stoneCross'],nt_wolf:['wolfRun','wolfPounce','wolfHowl'],
-    nt_count:['bloodTide','batDive','bloodRose'],nt_witch:['mirrorHalf','prism','shardRain'],
-    nt_rider:['rideVolley','rideCross','rideBack','ghostFire','skullScream'],
-    nt_siren:['soundWave','wail','hymnLane'],nt_king:['starFall','starTrail','starTower'],
+    nt_gargoyle:['stoneGale'],nt_wolf:[],nt_count:[],nt_witch:['prism'],
+    nt_rider:['rideVolley','rideCross','rideBack'],nt_siren:[],nt_king:[],
     nt_dragon:['dragonSweep','wingStorm','dragonStar']
   };
   function scene(id,heroic,seed=45119){
@@ -79,8 +77,8 @@ function run(){
       }
     }
     khTalkReply=reply;
-    for(const [x,word] of [['石雨怎么躲','落石圈'],['血蔷薇怎么办','红圈要躲开'],['碎镜怎么躲','离开脚下的红圈']]){
-      assert(socMechA(SOC_MECH[khAskBoss(x)],x,true)[0].includes(word),x);
+    for(const [id,key] of [['nt_gargoyle','拆石翼'],['nt_count','拦血'],['nt_witch','倒影']]){
+      assert(socMechA(SOC_MECH[id],key+'怎么做',true)[0].includes(KH_PLANS[id].notes[2]),key);
     }
   }
   // 避息圈临时离开、重新接手，同一轮只判一次。新任务能重新判，英雄仍直接响应。
@@ -217,15 +215,18 @@ function run(){
     assert(r0>r12*2.5&&r12>0,'熟练 0 漏看 '+r0.toFixed(3)+'，12 级 '+r12.toFixed(3));
     count++;
   }
-  // 自动出招：按阶段轮换，原有读条时不出，一招放完前原有机制顺延。
-  {
-    const {g,b,n}=scene('nt_wolf',false);
+  // 仅保留的压场招式可以自动出招。原有读条时不出，放完前原有机制顺延。
+  for(const id of ['nt_gargoyle','nt_wolf','nt_count','nt_king']){
+    const {g,b,n}=scene(id,false);
     n.tr.next=g.t;n.cast={kind:'wolf'};
     NT_TERROR.tick(g,b,n);assert.equal(n.tr.list.length,0,'原有读条时不出');
     n.cast=null;n.next=g.t+30;
-    NT_TERROR.tick(g,b,n);assert.equal(n.tr.list.length,1);
-    const w=n.tr.list[0];n.next=g.t+1;
-    NT_TERROR.tick(g,b,n);assert(n.next>=w.end,'原有机制顺延到招式放完');
+    NT_TERROR.tick(g,b,n);
+    assert.equal(n.tr.list.length,id==='nt_gargoyle'?1:0,id);
+    if(id==='nt_gargoyle'){
+      const w=n.tr.list[0];n.next=g.t+1;
+      NT_TERROR.tick(g,b,n);assert(n.next>=w.end,'原有机制顺延到招式放完');
+    }
     count++;
   }
   return count;

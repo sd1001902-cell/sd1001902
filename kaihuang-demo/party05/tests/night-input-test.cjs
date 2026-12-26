@@ -2,6 +2,25 @@
 // 使用 @napi-rs/canvas 实绘十人战斗，再让指针经过正常的 onDown 和 onUp。
 // 可选的第二个位置参数为本地截图目录，不写入存档。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+// 画布的原生像素缓存不在 V8 堆内。按屏幕尺寸和每四场分批串行，
+// 不同时保留三十二组高分辨率战斗和地图画面。
+const sizes=[[568,320],[844,390],[390,844],[640,400]];
+if(!process.env.KH_NIGHT_INPUT_CASE){
+  const {spawnSync}=require('node:child_process');
+  let total=0;
+  for(let i=0;i<sizes.length;i++)for(const start of [0,4]){
+    const child=spawnSync(process.execPath,[__filename,...process.argv.slice(2)],{
+      env:{...process.env,KH_NIGHT_INPUT_CASE:i+','+start},encoding:'utf8'
+    });
+    if(child.error)throw child.error;
+    assert.equal(child.status,0,'屏宽 '+sizes[i][0]+'，第 '+(start+1)+' 场起 '+(child.signal||'')+'\n'+child.stderr);
+    assert.equal(child.stdout.trim(),'4');
+    total+=4
+  }
+  console.log('永夜 8 战画面、战斗触控、统计避让及爆发按键通过',total,'组');
+  return
+}
+const [screenIndex,startAt]=process.env.KH_NIGHT_INPUT_CASE.split(',').map(Number);
 const {createCanvas,Path2D,GlobalFonts}=require('@napi-rs/canvas');
 const root=process.argv[3];
 for(const file of ['NotoSansCJK-Regular','NotoSansCJK-Bold']){
@@ -13,12 +32,12 @@ function scenes(){
   SND_ON=false;SAVE.set.impact=1;SAVE.set.snd=0;
   initGlow();bakeVignette();
   let count=0;
-  for(const [w,h] of [[568,320],[844,390],[390,844],[640,400]]){
+  for(const [w,h] of [screenSize]){
     window.innerWidth=w;window.innerHeight=h;ROT=w<h;CSSW=ROT?h:w;CSSH=ROT?w:h;
     const k=Math.min(CSSW/640,CSSH/400);
     LW=CSSW/k;LH=CSSH/k;PXS=2*k;
     SAFE.l=w===844?44:0;SAFE.b=w===844?21:0;
-    for(const mob of raidBosses('night')){
+    for(const mob of raidBosses('night').slice(startAt,startAt+4)){
       resetPlay();CH=newChar('seal','human','mage','演练者');CH.lv=40;lvLearn(CH);
       // 英雄八王触控使用实际 T3 套装。裸体法师会在按键演练前被压场招式击倒。
       CH.eq={weapon:KH_LEGEND.mage,trinket:'nt_dragon_trinket',trinket2:'nt_rider_trinket',ring2:'rare6_nt_king',
@@ -92,9 +111,9 @@ function scenes(){
   }
   return count;
 }
-const env={Math,Date,assert,canvas:createCanvas,Path2D,window:{addEventListener(){}},setInterval(){},
+const env={Math,Date,assert,screenSize:sizes[screenIndex],startAt,canvas:createCanvas,Path2D,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(tag){assert.equal(tag,'canvas');return createCanvas(1,1)}},
   save:(name,img)=>{if(root)fs.writeFileSync(require('node:path').join(root,name+'.png'),img.toBuffer('image/png'))}};
 const js=raw.replace('/* party05-end */',()=> 'globalThis.test='+scenes.toString()+';');
 new vm.Script(js+'\nglobalThis.checks=test();',{filename:'index.html'}).runInNewContext(env,{timeout:90000});
-console.log('永夜 8 战画面、战斗触控、统计避让及爆发按键通过',env.checks,'组');
+console.log(env.checks);
