@@ -121,7 +121,9 @@ function run(){
     const sky=scene('tianqing','tq_xiqu',false),u=sky.g.player;
     sky.b.enr=1;sky.b.m7t=[];for(const p of sky.g.party){p.hp=p.hpMax;p.shield=0}
     for(let t=0;t<1.5+TICK;t+=TICK)mech7Tick(sky.g,TICK);
-    assert(Math.abs(u.hp/u.hpMax-.7)<.05,'普通天倾墟每 1.5 秒全团掉三成血');
+    // 三成是账面数，跟着这个首领自己的机制倍率走。
+    const rageHit=.3*khRaidBalance('tq_xiqu',false)[2];
+    assert(Math.abs(u.hp/u.hpMax-(1-rageHit))<.05,'普通天倾墟每 1.5 秒全团掉三成血 '+u.hp/u.hpMax);
     const real=banner;banner=s=>shown.push(s);
     for(const [id,words] of [['night',['8 秒','全团倒下']],['tianqing',['每 1.5 秒','三成血','半分钟后全团倒下']],['youdu',['每两秒','递增']]]){
       const G2={dgId:id,heroic:false,byId:{},ev:[{k:'enrage',u:b.id}],party:g.party,player:g.player,units:[],zones:[]};
