@@ -16,7 +16,8 @@ function test(){
     return {g,b,u};
   }
   for(const heroic of [false,true]){
-    for(const id of ['t_yong','t_taotie']){
+    const echo=MOB.t_taotie.abil.some(a=>a.k==='gaze');
+    for(const id of echo?['t_yong','t_taotie']:['t_yong']){
       const {g,b,u}=prepare(heroic,id),ab=b.abil.find(a=>a.a.k==='gaze');
       assert(ydAbil(g,b,ab,u,false));
       const end=g.yd.gaze.end;
@@ -51,6 +52,16 @@ function test(){
     ydCastDone(g,b,b.bc);assert(!g.ev.some(e=>e.k==='ydScreamHit'&&e.t===u.id));
     assert(!ydGuard(g,u));
     const P=g.player,other=g.party.at(-1);
+    if(!b.abil.some(a=>a.a.k==='drought')){
+      bpBegin(g,b);const s=g.bp;
+      s.wave={at:g.t,done:{}};s.wells=[{x:0,y:0,left:1},{x:100,y:0,left:1}];
+      P.x=P.y=0;P.thirst=3;u.thirst=5;other.thirst=9;other.khCrewXP={t_yong:8};
+      ydWaterSeats(g,s);assert(!s.wave.seats[u.id]);
+      assert.equal(s.wave.seats[P.id],s.wells[0]);assert.equal(s.wave.seats[other.id],s.wells[1]);
+      other.thirst=0;ydWaterSeats(g,s);assert.equal(s.wave.seats[u.id],s.wells[1]);
+      assert.equal(s.wells[0].left+s.wells[1].left,2);assert.equal(P.thirst,3);
+      continue
+    }
     const spring=(x,sips)=>({x,y:0,t:12,dur:20,res:{},sips});
     const near=spring(0,1),far=spring(100,1);
     g.yd.dr={a:b.abil.find(a=>a.a.k==='drought').a};g.yd.springs=[near,far];

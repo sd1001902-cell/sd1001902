@@ -40,19 +40,27 @@ function positions(){
     g.r3.dance=null;
     const t=g.boss=g.bossU.find(p=>p.mob==='t_taotie');
     t.combat=true; khDutyStart(g,t); u.target=t.id; u.gcd=0;
-    g.r3.inhale={s:t.id,a:t.def.abil.find(a=>a.k==='inhale')};
+    const leg=t.def.abil.find(a=>a.k==='inhale');
+    if(leg)g.r3.inhale={s:t.id,a:leg};
+    else{
+      bpBegin(g,t);ydTaoInhale(g,t,g.bp);
+      // 未分配入腹的人留在外圈，避免影步误入。
+      assert.equal(g.bp.go.crew.length,2);
+      g.bp.go.crew=g.bp.go.crew.filter(p=>p!==u);
+      assert(!t.def.abil.some(a=>a.k==='gaze'))
+    }
     u.x=u.px=t.x+240; u.y=u.py=t.y; u.mx=u.my=0;
     u.khCrewXP[t.mob]=5;
     assert(!ydMeleeHold(g,u,'r_step'));
     khCrewLearn(g,u,'inhale');
-    assert.equal(mech3Duty(g,u),2);
+    assert.equal(leg?mech3Duty(g,u):g.bp.plan.duty(g,t,g.bp,u),2);
     assert.equal(castSk(g,u,'r_step'),'moving');
     assert(!ydMeleeHold(g,g.player,'r_step'));
     const w=g.tank;
     w.khCrewXP={[t.mob]:12};
     assert(ydMeleeHold(g,w,'w_charge')&&ydMeleeHold(g,w,'w_army'));
     assert(!ydMeleeHold(g,w,'w_taunt'));
-    g.r3.inhale=null;
+    g.r3.inhale=null;if(!leg)g.bp.go=null;
     assert(!ydMeleeHold(g,u,'r_step')&&!ydMeleeHold(g,w,'w_charge'));
   }
 }
