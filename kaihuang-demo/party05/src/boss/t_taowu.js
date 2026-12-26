@@ -15,12 +15,12 @@ function ydLockEnd(g,b,s,cut){
   if(s.link){s.link.alive=false;s.link.combat=false;s.link.hp=0;s.link=null}
   post.broken=g.t;s.spark=ydPolar(b,ydBearing(b,post),90);
   s.times.push(g.t);s.post=null;s.next=g.t+8;
-  if(cut)ydVulnerable(b,1.5,6,6);
-  else{
-    s.hard=false;
-    for(const p of liveP(g))raidHit(g,b,p,.15*b.dmgK,'挣断')
-  }
-  if(s.times.length===4&&g.t-s.times[0]>40)s.hard=false;
+  // 抢在队友跟手的血线之前断掉才算早断：易伤更重、多两秒，代价是它提早加伤。拖到最后只拿原来的易伤。
+  if(cut)ydVulnerable(b,post.early?1.8:1.5,post.early?8:6,6);
+  else for(const p of liveP(g))raidHit(g,b,p,.25*b.dmgK,'挣断');
+  // 狠打法：四根都由真人亲手打过，前后不超过五十秒。
+  if(!cut||!post.mine)s.miss=true;
+  if(s.times.length===4)s.hard=!s.miss&&g.t-s.times[0]<=50;
   for(const ab of b.abil)if(ab.a.k==='cone')ab.a={...ab.a,range:190+25*s.times.length};
   if(g.player.alive&&!g.byId[g.player.target]?.alive)g.player.target=b.id;
   s.task=null
@@ -28,10 +28,12 @@ function ydLockEnd(g,b,s,cut){
 function ydLockPoint(g,b,post){
   const q=ydPolar(b,ydBearing(b,post),90);q.r=18;clampB(g,q);return q
 }
+// 队友自己动手断链的血线。
+function ydLockLine(s){return .83-.2*s.times.length}
 function ydLockTight(g,b,s){
   const post=s.post,taut=!g.r3.spread&&dist(b,post)>430;
   let t=s.link;
-  if(t&&!t.alive){ydLockEnd(g,b,s,true);return}
+  if(t&&!t.alive){post.early=b.hp/b.hpMax>ydLockLine(s);ydLockEnd(g,b,s,true);return}
   if(!taut){
     if(t){
       post.hp=t.hp;t.alive=t.combat=false;s.link=null;
@@ -51,7 +53,7 @@ function ydLockTight(g,b,s){
 }
 function ydLockFollow(g,b,s){
   const t=s.link;
-  return !!(t&&(bpChoice(g)===t||s.direct===t.id||b.hp/b.hpMax<=.83-.2*s.times.length))
+  return !!(t&&(bpChoice(g)===t||s.direct===t.id||b.hp/b.hpMax<=ydLockLine(s)))
 }
 function ydLockDraw(c,g,b,s){
   c.save();
@@ -84,10 +86,10 @@ function ydLockDraw(c,g,b,s){
   c.restore()
 }
 khPlan('t_taowu',{
-  name:'断链',title:'脱缰',notes:['背向铁桩拉直，碎骨三层换坦','早断链后注意坦克血量','转火红链，别让它自己挣断'],
-  fault:['铁链挣断','每掉两成血前断链，凶顽时离开锁印'],
+  name:'断链',title:'脱缰',hardTip:'四根铁链都亲手打过，五十秒内全断',notes:['背向铁桩拉直，碎骨三层换坦','早断链后注意坦克血量','早点转火红链，易伤更高'],
+  fault:['铁链挣断','每掉两成血前断链，凶顽时走开再散'],
   init(g,b,s){
-    s.times=[];s.next=g.t+12;s.scars={};
+    s.times=[];s.next=g.t+12;s.scars={};s.hard=false;
     s.posts=Array.from({length:4},(_,i)=>ydPolar(b.arena,PI/4+i*PI/2,b.arena.r-38))
   },
   tick(g,b,s){
@@ -144,7 +146,7 @@ khPlan('t_taowu',{
   damage(g,b,s,src,tg,v){
     if(s.link&&tg===s.link&&src?.team===0){
       if(src.target!==tg.id)return 0;
-      if(src===g.player)s.direct=tg.id
+      if(src===g.player){s.direct=tg.id;s.post.mine=true}
     }
     return src===b?v*(1+s.times.length*(g.heroic?.1:.07)):v
   },

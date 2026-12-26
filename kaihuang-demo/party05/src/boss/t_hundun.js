@@ -66,18 +66,19 @@ function ydFaceEnd(g,b,s){
     }
     raidHit(g,b,p,n,name)
   };
+  // 扑空、砸空只顿一下。原来晕太久，留着鼻窍和耳窍等于白送控制，先凿哪个都一样。
   if(v.k==='eye'){
     for(const p of liveP(g))if(Math.abs(angDiff(v.angle,ydBearing(v,p)))<=PI/3)hit(p,.4,'怒视')
   }else if(v.k==='ear'){
     const hurt=liveP(g).filter(p=>dist(v,p)<=90);
     if(hurt.length)for(const p of hurt)hit(p,.6,'闻声');
-    else ydVulnerable(b,1,1.5,1.5)
+    else ydVulnerable(b,1,.8,.8)
   }else if(v.k==='nose'){
     const p=liveP(g).sort((x,y)=>x.hp/x.hpMax-y.hp/y.hpMax)[0];
     if(p&&p.hp<=.7*p.hpMax){
       const q=ydPolar(p,ydBearing(p,b),b.r+p.r+3);
       b.x=q.x;b.y=q.y;clampB(g,b);hit(p,.45,'嗅血')
-    }else ydVulnerable(b,1,2.5,2.5)
+    }else ydVulnerable(b,1,1,1)
   }else if(v.mark?.alive)hit(v.mark,.65,'张口')
 }
 function ydFaceDraw(c,g,b,s,t){
@@ -108,7 +109,7 @@ function ydFaceDraw(c,g,b,s,t){
   c.restore()
 }
 khPlan('t_hundun',{
-  name:'凿窍',title:'七窍成',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
+  name:'凿窍',title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
   fault:['凿窍或躲避失误','集火一侧，躲开闻声和怒视'],
   init(g,b,s){Object.assign(s,{hard:false,open:{},noise:{},log:[],old:{},sample:g.t})},
   tick(g,b,s,dt){
