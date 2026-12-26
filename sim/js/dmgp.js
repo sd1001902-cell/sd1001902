@@ -1,0 +1,2 @@
+const DP={};const dd0=dealDmg;let CURZ=null;
+dealDmg=function(G,src,tg,amt,o){const h=tg.hp,s0=tg.shield||0;const r=dd0(G,src,tg,amt,o);if(G.ks&&tg.team===0&&tg.kind!=='pet'){const l=(h-tg.hp+Math.max(0,s0-(tg.shield||0)))/tg.hpMax;const boss=src?.kind==='boss'||src?.sumBy&&G.byId[src.sumBy]?.kind==='boss';const k=(boss?'王':src?'怪':'场')+'|'+(tg===G.tank?'坦':'其他')+'|'+((o&&o.melee)?'普攻':(o&&o.phys)&&!(o&&o.av)?'远程普攻':'招');DP[k]=(DP[k]||0)+l;const q='max'+k;DP[q]=Math.max(DP[q]||0,l)}return r};

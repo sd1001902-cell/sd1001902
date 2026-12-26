@@ -3,8 +3,11 @@ let MOD={};
 const AFC={bolster:.2,burst:.012,burstT:4,sang:.04,sangHurt:.03,rage:1.5,quake:20,quakeP:.16,volc:7,volcP:.28,ghost:8,ghostP:.13,chi:2000};
 {
  const hit0=ksHitK,kill0=ksKill,tick0=ksTick,move0=ksMove,spawn0=twSpawn,pools0=ksPools,targ0=ksTarget;
- ksHitK=function(G,src,tg,o){let k=hit0(G,src,tg,o);if(tg.team===0&&!o.ksAff&&src&&src.team===1){if(src.kind==='boss')k*=MOD.bd||1;else{k*=MOD.md||1;if(src.afN)k*=1+AFC.bolster*src.afN;if(src.afRage)k*=AFC.rage}}return k};
- twSpawn=function(g,i){const n0=g.units.length;spawn0(g,i);for(const e of g.units.slice(n0))if(e.team===1){const m=e.kind==='boss'?MOD.bh:MOD.mh;if(m){e.hpMax=Math.round(e.hpMax*m);e.hp=e.hpMax}}};
+ ksHitK=function(G,src,tg,o){Object.assign(AFC,MOD.c||{});let k=hit0(G,src,tg,o);if(tg.team===0&&!o.ksAff&&src&&src.team===1){if(src.kind==='boss')k*=MOD.bd||1;else{k*=MOD.md||1;if(!o.melee&&!(o.phys&&!o.av))k*=tg===G.tank?(MOD.skT||1):(MOD.sk||1);if(src.afN)k*=1+AFC.bolster*src.afN;if(src.afRage)k*=AFC.rage}}return k};
+ twSpawn=function(g,i){const n0=g.units.length;spawn0(g,i);for(const e of g.units.slice(n0))if(e.team===1){let m=e.kind==='boss'?MOD.bh:MOD.mh;const j=+(e.ksKey||'').split(':')[3];
+  if(MOD.ld&&e.kind!=='boss'){if(j===0){m=(m||1)*1.6;e.afLead=1;e.ksBig=1;e.dmgK*=1.25;
+    if(!e.abil.some(t=>t.a.eff==='shock'))e.abil=[...e.abil,{a:{k:'cast',n:'怒号',eff:'shock',cast:2.6,pct:.12,cd:15,first:4.5,intr:1},t:4.5}]}else m=(m||1)*.82}
+  if(m){e.hpMax=Math.round(e.hpMax*m);e.hp=e.hpMax}}};
  const S=G=>G.ks.af||(G.ks.af={b:0,bT:0,bA:0,q:0,qE:0,v:0,ch:0,st:{}});
  const add=(G,k,n=1)=>{const s=S(G).st;s[k]=(s[k]||0)+n};
  const hurt=(G,u,p,k)=>{if(!u.alive)return;const h=u.hp;ksAffHit(G,null,u,p);add(G,k,(h-u.hp)/u.hpMax);if(!u.alive)add(G,k+'死')};
