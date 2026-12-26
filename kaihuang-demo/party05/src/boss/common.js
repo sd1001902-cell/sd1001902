@@ -1,16 +1,22 @@
 // 只有已经注册的十人首领使用本表。每次拉怪创建一份状态，不存储战斗中的引用。
 const KH_PLANS=Object.create(null);
+const BP_HOLD=3;      // 真人选满三秒，队友才跟着转火
+const bpName=id=>MOB[id].n.split('·').pop().trim();
 function khPlan(id,plan){
   if(id==='nt_dragon'||!MOB[id]||KH_PLANS[id])throw Error('首领方案重复或未知 '+id);
   KH_PLANS[id]=plan;
   if(plan.notes){
     KH_DUTIES[id]=plan.notes;
     if(id.startsWith('nt_'))NT_HERO_DUTIES[id]=plan.heroNotes||plan.notes;
-    const label=plan.name, n=plan.notes, boss=MOB[id].n.split('·').pop().trim();
+    const label=plan.name, n=plan.notes, boss=bpName(id);
     const qa=[[boss+'的'+label+'怎么打',plan.tip||n[2],label+'|机制|走位'],
       ['坦克要做什么',n[0],'坦克|主坦|副坦|拉怪|换坦'],
       ['治疗怎么看',n[1],'奶|治疗|加血'],['没做好怎么办',plan.fault?.[1]||n[2],'躲|失误|失败']];
-    SOC_MECH[id]={qa,moves:qa,c:[n[2],n[0],n[1]]};
+    // 王庭的队友支招直接取自问答，挑战条件不能混进去。
+    if(plan.hardTip&&!id.startsWith('nt_'))qa.push([boss+'的「'+plan.title+'」怎么拿',plan.hardTip,plan.title+'|称号|挑战']);
+    SOC_MECH[id]={qa,moves:qa,c:[boss+'那场，'+n[2],boss+'的坦克听好，'+n[0],boss+'的治疗注意，'+n[1]]};
+    // 团灭后队友出的主意跟着方案走，招式改了不会再教旧打法。
+    CREW_RAID_TIPS[id]=[...new Set([plan.fault?.[1]||n[2],n[2],'坦克'+n[0],'治疗'+n[1]])];
   }
   if(plan.fault)KH_REVIEW[id]=plan.fault;
 }
@@ -28,6 +34,9 @@ function bpChoice(g){
 function bpSelect(g,tg){
   const s=g.bp;
   if(!s||!tg||!tg.alive||tg.team!==1||tg.reset||tg.m7down||s.focus===tg.id)return;
+  // 开场本来就在打首领，不必画。从小怪叫回首领时才画进度。
+  const old=bpChoice(g);
+  s.calling=tg!==s.boss||!!old&&old!==s.boss;
   s.focus=tg.id;s.since=g.t;
 }
 function bpRound(g){
@@ -66,7 +75,7 @@ function bpTick(g,dt){
   else{
     const i=g.input;
     if(i.target)bpSelect(g,g.byId[i.target]);
-    if(s.focus&&g.t-s.since>=3-1e-7)s.choice=s.focus;
+    if(s.focus&&g.t-s.since>=BP_HOLD-1e-7)s.choice=s.focus;
   }
   s.plan.tick?.(g,b,s,dt);
   if(s.plan.haste&&g.bp===s)for(const u of g.party)u.bpHaste=s.plan.haste(g,b,s,u)||1;
@@ -90,7 +99,7 @@ function bpHonor(ch,id){
   const plan=KH_PLANS[id];
   if(!ch||!plan?.title||ch.khBossHonors?.[id])return;
   (ch.khBossHonors??={})[id]=1;
-  SAVET=Math.min(SAVET,1);toast('挑战达成 · '+(BP_TRIM[id]||plan.title));
+  SAVET=Math.min(SAVET,1);toast('挑战达成 · '+(BP_TRIM[id]||plan.title)+'。开荒册或坐骑页点「团本挑战」换上');
 }
 function bpLatestTitle(ch){
   if(!ch?.khBossHonors||ch.khBossTitle==='')return '';
@@ -108,4 +117,100 @@ function bpTune(id,normal,heroic){
     if(Array.isArray(rows[i]))rows[i]={_:rows[i]};
     rows[i][id]=v;
   });
+}
+
+/* 方案的画面分两层，写法都是 (c,g,b,s,t)：
+   ground 画在人和首领下面：圈、扇面、直线、地上的物件；
+   draw 画在人和首领上面：头顶的字、罩住全屏的雾、举在手里的东西。
+   没写 ground 的首领，draw 照旧整个画在上面。 */
+function bpFootRing(c,u,pad,col,width,k=1,dash){
+  const [x,y]=W2S(u.x,u.y),r=(u.r+pad)*VIEW.z;
+  c.beginPath();c.ellipse(x,y,r,r*KY,0,-PI/2,-PI/2+TAU*k);
+  if(dash)c.setLineDash(dash);
+  c.strokeStyle=col;c.lineWidth=width;c.stroke();c.setLineDash([])
+}
+// 真人正在叫的目标。k 是三秒进度，done 是满了以后过去的秒数。
+function bpCall(g){
+  const s=g.bp,u=s?.calling&&g.byId[s.focus];
+  if(!u||!g.player.alive||!u.alive||u.reset||u.m7down)return null;
+  const held=g.t-s.since;
+  return {u,k:clamp(held/BP_HOLD,0,1),done:held-BP_HOLD+1e-7}
+}
+function bpGround(c,g,t){
+  const s=g.bp;if(!s)return;
+  if(s.plan.ground){c.save();s.plan.ground(c,g,s.boss,s,t);c.restore()}
+  c.save();
+  // 破绽圈套在首领脚下，原先画在上层会横穿人和首领。
+  for(const e of g.units)if(e.team===1&&e.alive&&e.vulnT>0)
+    bpFootRing(c,e,30,'rgba(255,214,102,'+(.75+.2*dsin(t*9))+')',3,1,[8,6]);
+  const q=bpCall(g);if(q&&q.u===s.boss)bpCallRing(c,q);
+  c.restore()
+}
+function bpCallRing(c,q){
+  if(q.done<0){
+    bpFootRing(c,q.u,26,'#120f0cc9',8);
+    bpFootRing(c,q.u,26,'#ffe07a',5,Math.max(.02,q.k))
+  }else bpFootRing(c,q.u,26,'#8effb0',q.done<.4?7:3)
+}
+function bpTop(c,g,t){
+  const s=g.bp;if(!s)return;
+  if(s.plan.draw){c.save();s.plan.draw(c,g,s.boss,s,t);c.restore()}
+  const q=bpCall(g);
+  // 铁链、蛇头常被首领的身子压住，小目标的进度圈放在上层才看得见。
+  if(q&&q.u!==s.boss){c.save();bpCallRing(c,q);c.restore()}
+  if(q&&q.done>=0&&q.done<2){
+    const [x,y]=W2S(q.u.x,q.u.y);
+    c.save();c.globalAlpha=Math.min(1,(2-q.done)*2);
+    // 大个子的头顶可能在顶栏后面，压到顶栏下沿。
+    txt(c,'全队转火',x,Math.max(92,y-(utop(q.u)+24)*VIEW.z),'700 15px '+FONT,'#a8ffbf','center',3.5);
+    c.restore()
+  }
+}
+/* 出屏的交互物在屏边补一枚指路小标。幽都狱的首领在 draw 里自己画；
+   天倾墟查下表，方案里写了 guide(g,b,s) 的以方案为准。每项是 [地点,一个字,颜色]，只指这个人此刻该去的地方。 */
+const BP_GUIDES={
+  tq_xiqu(g,b,s){return s.ram?.to&&!s.ram.from?[[[b],'牛','#ffcd75']]:[]},
+  tq_kunpeng(g,b,s){
+    const q=s.dive?.locked&&s.dive.q;if(!q)return [];
+    const a=b.arena,p=[-1,1].map(k=>tqPlanKit.pt(a,q.a+k*(q.half+.21),215)).filter(p=>!m7InSea(g.m7,p.x,p.y,12));
+    return [[p,'浪','#7afad2']]
+  },
+  tq_xiangliu(g,b,s){
+    const h=s.song?.lead;
+    return h?.alive?[[[h],'唱','#ffdb58']]:[[s.necks||[],'颈','#a6fb7a']]
+  },
+  tq_chen(g,b,s){
+    return [['tq_chao','潮','#4de6da'],['tq_xing','腥','#ff8086'],['tq_chen','沉','#86b0ff']]
+      .map(([k,n,col])=>[(s.all||[]).filter(u=>u.mob===k&&tqPlanKit.alive(u)),n,col])
+  },
+  tq_zhurong(g,b,s){
+    const all=s.forges||[],hot=all.filter(q=>q.ready>0);
+    if(hot.length)return [[hot,'兵','#ffe177']];
+    return g.player.id===b.target&&g.m7?.cores.length?[[g.m7.cores,'核','#ff9a46']]:[[all.filter(q=>!(q.cd>0)),'砧','#ffcf97']]
+  },
+  tq_ge(g,b){return b.m7arm?[[g.m7.balls.filter(q=>q.s===b.id),'弩','#ffd766']]:[]},
+  tq_chiyou(g,b,s){
+    const f=s.fog,p=g.player;if(!f)return [];
+    return f.by===p&&dist(p,f)<=140?[[(s.posts||[]).filter(q=>!s.taken.has(q.id)),'兵','#ffeac3']]:[[[f],'车','#ffe4a3']]
+  },
+  tq_gonggong(g,b,s){
+    const r=s.ram,seat=s.wave?.places?.[g.player.id];
+    if(seat)return [[[seat],'避','#e9ffff']];
+    return r?[isTank(g,g.player)?[[r.gold],'挡','#ffdd82']:[[r.blue],'放','#acf1ff']]:[]
+  }
+};
+function bpGuides(c,g,slope){
+  const s=g.bp;if(!s||!g.player.alive||g.player.swal>0)return;
+  const list=s.plan.guide||BP_GUIDES[s.id];if(!list)return;
+  // 共工那场整个画面是斜的，按键不斜。先换算成斜过去以后在屏幕上的位置。
+  const far=p=>dist(p,g.player)>90;      // 已经走到跟前的不再指
+  const z=VIEW.z,at=p=>{
+    if(!slope)return p;
+    const [x,y]=W2S(p.x,p.y),[dx,dy]=bpTurn(x-LW/2,y-LH/2,slope);
+    return {x:CAM.x+(dx-CAM.sx)/z,y:CAM.y+(dy-CAM.sy)/(z*KY)}
+  };
+  for(const [points,label,color] of list(g,s.boss,s)){
+    const p=points.filter(far);
+    if(p.length)ydGuideMarks(c,p.map(at),label,color)
+  }
 }

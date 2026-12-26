@@ -345,10 +345,10 @@ function showTut(kind, done) {
       const keep=rows.filter(r=>/黑龙|第十三响|断桥决战/.test(r[1]));
       rows.splice(0,rows.length,...keep)
     }
-    rows.unshift(['zone','带队诀窍','点目标，带队友转火','打中目标或点头像，三秒后队友跟进。站位决定的机关看你的脚下。至少完成三轮，满足首领挑战条件可获称号或外观。'],
+    rows.unshift(['zone','带队诀窍','点目标，带队友转火','打中目标或点头像，三秒后队友跟进，目标脚下的金圈就是进度。站位决定的机关看你的脚下。至少完成三轮，满足首领挑战条件可获称号或外观，条件写在开荒册的「团本挑战」里。'],
       ...ids.map(id=>{const a=KH_PLANS[id];return ['skull',MOB[id].n.split('·').pop().trim(),a.name,(a.heroNotes&&G.heroic?a.heroNotes:a.notes).join('。')]}))
   }
-  popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:kind==='raid'?'3':'2') } catch (e) { } done() } }]);
+  popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid'+(rows.length>7?' many':'')+'">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:kind==='raid'?'3':'2') } catch (e) { } done() } }]);
   for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };
 }
 /* —— 营地里的人：任务、买卖 —— */
