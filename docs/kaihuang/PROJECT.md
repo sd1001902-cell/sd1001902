@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-26 · [`535bb114`](https://github.com/sd1001902-cell/sd1001902/commit/535bb1141469ea8a9ef4215612d65aa14a3f2fd4)。05 入口最近改动 [`535bb114`](https://github.com/sd1001902-cell/sd1001902/commit/535bb1141469ea8a9ef4215612d65aa14a3f2fd4)，文件哈希 `2c6436cba1c79c12c75a55f585af6924790d8d9c`。
+最近游戏提交 2026-12-26 · [`76f79249`](https://github.com/sd1001902-cell/sd1001902/commit/76f7924961e1b66f3f4ec4cc9ebcb9885cbf8da8)。05 入口最近改动 [`76f79249`](https://github.com/sd1001902-cell/sd1001902/commit/76f7924961e1b66f3f4ec4cc9ebcb9885cbf8da8)，文件哈希 `acdcf478f528a1079954c5739962e1de5613c91f`。
 
 05 源码共 429 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 219](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 18](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 沿用十一分区长图、原视角、岔路和十二分钟限时，第4、8、11区为首领战。诸怀、钦䲹与鼓、九尾狐、大蟹、龙螭回归。双禽同命仅算一场，二号后可补20%镇压，满镇压开尾王。逐场判定核心橙装，重整不重复。
+本次设计记录 · 跳怪、回补与导航按连续可走边界检验整段路线，消除斜桥边反复折返。凶水泽、黑水玄宫、流波海墟、北极天柜共用平台真实边界裁切桥侧背景。保持视角、可走范围、三场首领、镇压和限时不变。
 <!-- /kh:auto -->
 
 ## 近战躲圈（2026-12-26）
