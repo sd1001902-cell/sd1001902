@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-26 · [`1b91b94b`](https://github.com/sd1001902-cell/sd1001902/commit/1b91b94b201bc27b0b24c7bec39458b295195010)。05 入口最近改动 [`1b91b94b`](https://github.com/sd1001902-cell/sd1001902/commit/1b91b94b201bc27b0b24c7bec39458b295195010)，文件哈希 `e8148d017c9c5da57d22916f840cab18c612d6be`。
+最近游戏提交 2026-12-27 · [`0e86ca4b`](https://github.com/sd1001902-cell/sd1001902/commit/0e86ca4bc98e7210256490729d2504e40f7f6c9d)。05 入口最近改动 [`0e86ca4b`](https://github.com/sd1001902-cell/sd1001902/commit/0e86ca4bc98e7210256490729d2504e40f7f6c9d)，文件哈希 `e872a84d26c826d61cb4aa6c5707a7f2bc8917ea`。
 
-05 源码共 458 个文件（含图片），按目录列出数量。
+05 源码共 484 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 18](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 18](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 人进首领屋子才能开打，开打当拍全队到位，出口关上。幽都狱场地由圆改成整间屋子，天倾墟和永夜王庭大小不变。光圈、倒计时和进场大字去掉，贴边时亮出身边一小段。
+本次设计记录 · 在 KH&#95;RAID&#95;BALANCE 收束各王生命、攻击和机制倍率。永夜黑龙维持原值，保留低配成长和分工差异。
 <!-- /kh:auto -->
 
 ## 首领战场（2026-12-26）
