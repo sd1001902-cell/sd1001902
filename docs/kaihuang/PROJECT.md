@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`35a2dbe1`](https://github.com/sd1001902-cell/sd1001902/commit/35a2dbe18058f4bacb857f4dec1bc14efb69e769)。05 入口最近改动 [`35a2dbe1`](https://github.com/sd1001902-cell/sd1001902/commit/35a2dbe18058f4bacb857f4dec1bc14efb69e769)，文件哈希 `7d63379c8334fa8307dd238aaa05301b91623dec`。
+最近游戏提交 2026-12-27 · [`9d706808`](https://github.com/sd1001902-cell/sd1001902/commit/9d706808ddd44101da7412925e86cdda88133828)。05 入口最近改动 [`9d706808`](https://github.com/sd1001902-cell/sd1001902/commit/9d706808ddd44101da7412925e86cdda88133828)，文件哈希 `87e65518019fc98a8c3524d534c6baadf4249e4d`。
 
-05 源码共 486 个文件（含图片），按目录列出数量。
+05 源码共 490 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 20](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 23](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 按复测报告改 23 个首领，黑龙不动。做对机制有收益，做错主要罚做错的人。难度集中到 balance.js 一张表，首领画面分脚下和头顶两层，转火有三秒进度圈，挑战页写明条件。
+本次设计记录 · 五人秘境分层、简化词缀和高层机制，激进坦克按队况连拉，秘境雷法按实装独立过载，刺客显示连击点与毒伤，副本保留 60 场战报。
 <!-- /kh:auto -->
 
 ## 逐场统计与五人秘境战斗反馈（2026-12-27）
