@@ -12,7 +12,7 @@ function testManor(){
       const g=newDungeon(charStats(ch),'night',21+total,{from:0,done:list.slice(0,list.indexOf(key)),heroic});
       const b=g.boss=g.bossU.find(u=>u.mob===key);
       b.combat=true;g.t=12;b.target=g.tank.id;
-      khDutyStart(g,b);
+      khDutyStart(g,b);bpBegin(g,b);
       for(const u of g.party){u.x=b.x+45;u.y=b.y}
       ntStart(g,b);NT_TERROR.mute(g.night);
       const n=g.night,m=n.manor;
@@ -26,7 +26,7 @@ function testManor(){
       const step=(dt=.05)=>{
         g.t+=dt;
         ntTick(g,.05);
-        assert(!ntRest(g,b));assert(!n.cast);
+        assert(!ntRest(g,b));assert(!n.cast||n.cast.kind==="mirror");
         NT_MANOR.ground(c,g,n,b,g.t);NT_MANOR.top(c,g,n,b,g.t);
         assert(NT_MANOR.status(g,b,n));
       };
@@ -59,65 +59,43 @@ function testManor(){
         if(!good)assert(heroic?m.energy>=90:m.energy<1);
         assert.equal(m.bleeds[b.target].level,2);
         step(1.1);assert.equal(m.pools.length,good?3:0);
-        m.energy=35;m.moon=0;b.hp=b.hpMax;interrupt();
-        if(good)assert.equal(b.hp,b.hpMax-Math.round(b.hpMax*(heroic?.017:.014)*k));
-        assert(good?m.energy<25:m.energy>=61);
+        m.energy=35;m.moon=0;b.hp=b.hpMax;m.cast=g.t;
         b.hp=b.hpMax*.67;step();assert.equal(n.stage,2);
-        step(1.1);assert.equal(m.adds.length,2);
-        for(const {u} of m.adds){
-          assert(ntRest(g,u));
-          if(good)kill(g,u,g.player);
-          else{u.x=b.x;u.y=b.y}
-        }
-        // 此用例跳过治疗时钟，满血进入盛宴，比较清蝠和放回巢两种结果。
+        step(1.1);assert.equal(m.adds.length,0);assert(!b.bc&&!m.read);
+        m.returnAt=g.t;step();assert(m.drops.length);assert(!b.abil.some(a=>a.a.n==='血蔷薇'));
+        const drop=m.drops.at(-1);drop.fly=g.t-1;
+        for(const u of g.party){u.x=b.x-190;u.y=b.y}
+        drop.x=b.x+175;drop.y=b.y;
+        if(good){g.player.x=drop.x;g.player.y=drop.y}else drop.x=b.x;
+        m.energy=35;m.drain=0;const e=m.energy;step();
+        if(good){assert(m.rage[g.player.id]);assert(m.energy<e)}
+        else assert(m.energy>=e+7);
         for(const p of g.party)if(p.alive)p.hp=p.hpMax;
-        m.energy=100;m.moon=g.t+1;
-        step(4.6);
-        assert(!m.moon&&!m.adds.length);
-        assert(good?m.energy===84:m.energy===0);
-        assert.equal(m.feasts,heroic?(good?0:1):undefined);
+        m.drops.length=0;m.energy=100;m.moon=g.t+1;
+        step(4.6);assert(!m.moon&&!m.adds.length);assert.equal(m.energy,0);
+        assert.equal(m.feasts,heroic?1:undefined);
         b.hp=b.hpMax*.3;step();assert.equal(n.stage,3);
       }else{
-        const circle=b.abil.find(a=>a.a.k==='circleT');
-        circle.t=3;
-        const hazard=addZone(g,{kind:'circle',s:b.id,x:b.x,y:b.y,r:91,t:.1});
-        step(7.1);assert.equal(m.adds.length,heroic?0:1);
-        g.zones.splice(g.zones.indexOf(hazard),1);
-        step();assert.equal(m.adds.length,1);
-        assert(circle.t>m.beam.fire-g.t);
-        if(heroic&&m.beam.u===g.player)assert(g.khDuty.nextBolt>m.beam.fire);
+        assert(!b.abil.some(a=>a.a.n==='碎镜'));
+        step(14.1);assert.equal(m.adds.length,1);
+        assert.equal(n.cast.kind,'mirror');assert(!m.beam);
         const v=m.adds[0].u,p=g.player;
         const dps=g.party.find(u=>!isTank(g,u));
         assert.equal(ntTarget(g,dps,b),v);
-        assert.equal(ntDamage(g,p,v,1000),heroic?140:1000);
+        assert.equal(ntDamage(g,p,v,1000),1000);
         for(let i=0;i<8;i++)assert.equal(ntDamage(g,p,b,7777),7777);
         assert.equal(m.debt[p.id],.065);
         step();ntDamage(g,p,b,7777);assert(!m.debt[p.id]);
-        assert(ntDuty(g,m.beam.u));
-        const u=m.beam.u;
-        u.x=good?v.x:2*b.x-v.x;u.y=good?v.y:2*b.y-v.y;
-        step(4);assert(m.beam.fixed);
-        if(good&&heroic)n.armor=1000;
-        u.x=b.x;u.y=b.y+120;
-        step(1.7);assert(!m.beam);assert.equal(v.alive,!good);
-        assert.equal(n.armor,heroic&&!good?Math.round(b.hpMax*.04):0);
-        assert.equal(!!g.khDuty.wave,heroic&&!good);
-        if(good)assert(b.hp<=b.hpMax-Math.round(b.hpMax*((heroic?.024:.021)+(heroic?.009:.005))*k));
-        else assert.equal(ntDamage(g,p,v,1000),1000);
+        step(.26);assert(ntDuty(g,p));
+        if(good){
+          for(const q of n.cast.shards){p.x=q.pt.x;p.y=q.pt.y;step();assert(q.done)}
+          assert(n.weak>g.t);assert.equal(n.weakK,1.3)
+        }else{step(9);assert.equal(n.brand,1);assert(n.miss)}
+        assert(!n.cast&&!v.alive);
         interrupt();assert.equal(n.weak>g.t,good);
-        if(!good){
-          assert(n.miss);kill(g,v,g.player);step();assert(n.weak>g.t);
-        }
         b.hp=b.hpMax*.45;step();assert.equal(n.stage,2);
-        step(4.1);assert.equal(m.adds.length,2);
-        const [gold,plain]=m.adds;
-        assert.equal(ntTarget(g,dps,b),heroic?plain.u:gold.u);
-        assert.equal(ntDamage(g,p,plain.u,1000),1000);
-        assert.equal(ntDamage(g,p,gold.u,1000),heroic?140:1000);
-        kill(g,plain.u,g.player);step();assert.equal(n.zones.length,1);
-        const tagged=m.beam.u;
-        tagged.x=gold.u.x;tagged.y=gold.u.y;
-        step(4);step(1.7);assert.equal(n.armor,0);assert(!m.adds.length);
+        n.next=g.t;step();assert.equal(n.cast.both,heroic);
+        assert.equal(n.cast.holes.length,heroic?2:1);
       }
       ntReset(g);assert(!g.night);
       assert(!g.units.some(u=>u.alive&&u.ntOwner===b.id));
@@ -131,7 +109,7 @@ function testManor(){
     assert(khMainSet(ch,ti));
     const list=raidBosses('night'),g=newDungeon(charStats(ch),'night',77,{from:0,done:list.slice(0,list.indexOf('nt_count')),heroic:true});
     const b=g.boss=g.bossU.find(u=>u.mob==='nt_count');b.combat=true;g.t=12;b.target=g.tank.id;
-    khDutyStart(g,b);ntStart(g,b);NT_TERROR.mute(g.night);
+    khDutyStart(g,b);bpBegin(g,b);ntStart(g,b);NT_TERROR.mute(g.night);
     const m=g.night.manor;let mine=0;
     for(let i=1;i<=80;i++){
       m.burn.length=m.pools.length=0;m.boil=g.t;m.moon=m.energy=0;m.claw=m.cast=Infinity;
