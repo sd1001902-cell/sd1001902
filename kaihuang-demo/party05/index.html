@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b303be5f540d">
+<meta name="kh-ver" content="4fc65f15483a">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -10834,6 +10834,15 @@ if(review)KH_REVIEW[review]=o.fault;
 NT_TERROR.MOVES[id]=o.terror?.slice()||[];
 if(id==='nt_rider')NT_TERROR.MOVES[id].push('rideVolley','rideCross','rideBack');
 khPlan(id,o);
+const guide=SOC_MECH[id];
+for(const key of NT_TERROR.MOVES[id]){
+const name=NT_TERROR.NAME[key];
+guide.qa.unshift([name+'怎么躲',name+'，'+NT_TERROR.REVIEW[key][1]+'。',name])
+}
+guide.moves=guide.qa.slice(0,NT_TERROR.MOVES[id].length);
+const signature=guide.qa[guide.moves.length];signature[2]=o.name;
+guide.moves.push(signature);
+CREW_RAID_TIPS[id]=guide.qa.map(q=>q[1]);
 }
 function ntWalkTo(g,u,p,r=9){
 dutyHold(u);u.mx=u.my=0;
@@ -74859,6 +74868,119 @@ c.restore()
 })
 })();
 bpTune('tq_gonggong',[1.3,1.23,1.32],null);
+(()=>{
+const active=(n,t)=>n.cast?.kind==='hush'&&t>=n.cast.go&&t<n.cast.until;
+const zone=(n,u)=>n.quiet.find(q=>q.left>0&&dist(u,q)<=q.r);
+function voice(g,u,n){
+const j=n.cast,p=j.parts[u.id]??={num:0,spoken:0};
+const q=zone(n,u);
+p.spoken++;
+if(q){q.left--;return 1.6}
+if(++p.num<=3)return 1.6;
+if(u.kind==='bot')j.blunders++;
+j.over++;u.ntMuteUntil=g.t+2.5;
+ntPulse(g,g.byId[n.b],.08,'破音');
+if(j.over===3)ntPlanBrand(g,g.byId[n.b],'hush');
+if(u===g.player)ntPlanFail(g,'hush','破音 · 禁声 2.5 秒');
+return 1
+}
+function start(g,b,n){
+NT_CHAPEL.start(g,b,n);
+n.next=g.t+1.5;n.quiet=[];n.silence=(g.bp?.start??g.t)+16;n.pending={};
+}
+function tick(g,b,n,dt){
+if(n.cast?.kind==='hush'){
+const j=n.cast;
+if(g.t>=j.until){
+if(j.parts[g.player.id]?.spoken!==1)g.bp.hard=false;
+if(!j.over){
+n.weakK=1.25;n.weak=g.t+6;
+n.next=n.silence+15.5;
+ntNote(g,true,'女妖失声 · 易伤');
+}else n.next=g.t+6.5;
+n.quiet=[];ntDrop(g);
+}else if(g.t>=j.go&&n.goal!=='每人三声 · 青圈免计'){
+n.goal='每人三声 · 青圈免计';n.until=j.until;
+}
+return
+}
+if(!n.cast&&g.t>=n.silence){
+const j=ntJob(g,b,'hush',9);
+j.go=g.t+3;j.parts={};j.over=j.blunders=0;
+n.silence=g.t+30;
+ntSay(g,'安魂将至 · 留好三声',j.go);bpRound(g);
+for(const u of liveP(g))ntReacts(g,u,j);
+return
+}
+if(!n.cast&&g.t>=n.next&&n.silence-g.t<14)return;
+NT_CHAPEL.tick(g,b,n,dt)
+}
+function duty(g,b,n,u){
+const j=n.cast;
+if(j?.kind!=='hush')return NT_CHAPEL.duty(g,b,n,u);
+if((j.parts[u.id]?.num||0)>=3&&u!==g.player)return dutyStand(g,u);
+return 0
+}
+function ground(c,g,n,b,t){
+if(n.cast?.kind!=='hush')NT_CHAPEL.ground(c,g,n,b,t);
+for(const q of n.quiet)if(q.left){
+ntDisk(c,q,q.r,'#6df5e5','#20b8ac42');
+ntDisk(c,q,q.r-8,'#57baa7',null,1);
+const [x,y]=W2S(q.x,q.y);
+for(let i=0;i<q.left;i++){c.fillStyle='#abfff6';c.fillRect(x-17+i*3.6,y-q.r*VIEW.z*KY-4,2.5,4)}
+}
+}
+function top(c,g,n,b){
+if(n.cast?.kind!=='hush')return;
+const j=n.cast,p=g.player,amount=j.parts[p.id]?.num||0;
+if(g===G&&typeof AC!=='undefined'&&AC&&KHS.music)khDuck(.24);
+c.fillStyle='rgba(8,7,28,.18)';c.fillRect(0,0,LW,LH);
+const [x,y]=W2S(p.x,p.y);c.translate(x,Math.max(74,y-85*VIEW.z));
+c.lineCap='round';c.lineWidth=2.2;
+for(let i=0;i<3;i++){
+c.save();c.translate((i-1)*15,0);
+c.fillStyle=c.strokeStyle=i<amount?'#5c5c72':zone(n,p)?'#75ffeb':'#ffe69f';
+c.shadowColor='#140923';c.shadowBlur=3;
+c.beginPath();c.ellipse(-2,2,4,3,-.55,0,TAU);c.fill();
+c.beginPath();c.moveTo(1,2);c.lineTo(1,-11);c.lineTo(6,-7);c.stroke();c.restore()
+}
+}
+ntPlan('nt_siren',{
+name:'安魂',title:'哑者',remove:['失声回音'],
+notes:['断祷词，三声留一次减伤','提前铺恢复，青圈施法免计','先杀修女，安魂只出三声'],
+fault:['安魂时出第四声','安魂六秒只放三招，进静音区免计'],
+area:{...NT_CHAPEL,start,tick,duty,ground,top,status(g,b,n){
+return n.cast?.kind==='hush'?'安魂 · '+Math.max(0,3-(n.cast.parts[g.player.id]?.num||0))+' 声':NT_CHAPEL.status(g,b,n)
+}},
+task:g=>g.night?.cast,
+afterChoir(g,n){n.quiet=n.hush.map(h=>({...h,left:10}));n.next=n.silence+15.5},
+block(g,u,id,loud,basic,n){
+if(!ntCanCount(id))return;
+if(u.ntMuteUntil>g.t)return 'mute';
+if(!active(n,g.t))return;
+if(basic)return 'mute';
+const j=n.cast;
+if(u.kind==='bot'&&(j.parts[u.id]?.num||0)>=3){
+const d=ntReacts(g,u,j);
+if(j.blunders>=2||!(d.forgot||d.late>1.1)||j.parts[u.id].num>3||zone(n,u))return 'mute'
+}
+},
+used(g,u,id,basic,n){
+if(u.cast?.id===id){
+delete n.pending[u.id];
+if(!basic&&ntCanCount(id)&&active(n,g.t))n.pending[u.id]={id,k:voice(g,u,n),end:g.t+u.cast.dur+.1}
+}
+},
+power(g,u,id,basic,n){
+if(basic||!ntCanCount(id))return 1;
+const a=n.pending[u.id];delete n.pending[u.id];
+if(a?.id===id&&g.t<=a.end)return a.k;
+return active(n,g.t)?voice(g,u,n):1
+},
+damage:ntSpokenPower,heal:ntSpokenPower
+})
+})();
+bpTune('nt_siren',[1.34,1.34,1.47],[1.2,1.20,1.3]);
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function khQuality(){

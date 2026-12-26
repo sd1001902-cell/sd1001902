@@ -47,6 +47,16 @@ function ntPlan(id,o){
   NT_TERROR.MOVES[id]=o.terror?.slice()||[];
   if(id==='nt_rider')NT_TERROR.MOVES[id].push('rideVolley','rideCross','rideBack');
   khPlan(id,o);
+  const guide=SOC_MECH[id];
+  for(const key of NT_TERROR.MOVES[id]){
+    const name=NT_TERROR.NAME[key];
+    guide.qa.unshift([name+'怎么躲',name+'，'+NT_TERROR.REVIEW[key][1]+'。',name])
+  }
+  // 具名匹配会遍历八个首领。通用词「躲、坦克、治疗」不能抢走后面的首领。
+  guide.moves=guide.qa.slice(0,NT_TERROR.MOVES[id].length);
+  const signature=guide.qa[guide.moves.length];signature[2]=o.name;
+  guide.moves.push(signature);
+  CREW_RAID_TIPS[id]=guide.qa.map(q=>q[1]);
 }
 function ntWalkTo(g,u,p,r=9){
   dutyHold(u);u.mx=u.my=0;

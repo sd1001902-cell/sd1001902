@@ -38,19 +38,16 @@ function testChapel(){
   function step(g){
     g.t+=TICK;ntTick(g,TICK);
   }
-  // 冲锋不点近战输出，改由队友去引，所以全队都按自己的职责走位。miss 是被点的人头几次故意站错。
-  function ride({g,p,b,n,j},miss=0){
-    const end=g.t+22;
-    function go(u){
-      u.mx=u.my=0;ntDuty(g,u);
-      u.x+=u.spd*u.mx*TICK;u.y+=u.spd*u.my*TICK;
-    }
+  // 整团出骑阵后追马，脚下跟速和斩击减速与正式移动一致。
+  function ride({g,p,b,n,j}){
+    const end=g.t+24;
     while(n.cast&&g.t<end){
       for(const u of g.party)if(u.alive){
-        if(u.id!==j.by||!j.pillar||j.tries>miss)go(u);
-        else if(!j.lock){u.x=b.x;u.y=b.y+65}
+        u.mx=u.my=0;ntDuty(g,u);
+        const k=n.chase?khRideSpeed(g,u):1;
+        u.x+=k*u.spd*u.mx*TICK;u.y+=k*u.spd*u.my*TICK;
       }
-      step(g);
+      step(g)
     }
     assert(!n.cast);
   }
@@ -62,12 +59,8 @@ function testChapel(){
         const {g,b,p,n,j}=s;
         const initial=b.hp;
         ride(s);
-        const melee=roleOf(p)==='dps'&&!!CLS[p.cls].auto?.melee,lead=g.byId[j.by];
-        assert.equal(melee,cls==='rogue');assert.equal(lead!==p,melee,cls+' 引冲锋的人');
-        if(melee)assert(roleOf(lead)==='dps'&&!CLS[lead.cls].auto?.melee,'优先点远程输出');
-        assert.equal(initial-b.hp,heroic?Math.round(.045*(n.hero==='dps'?.80:1)*b.hpMax):0);
-        assert.equal(j.tries,1);
-        assert.equal(n.sweep,1+Number(late));
+        assert(!j.pillar);assert.equal(j.kind,'chase');
+        assert(initial>b.hp);assert.equal(n.sweep,1);
         assert.equal(n.won,1);
         const h=g.byId[n.head];
         assert.equal(h.mob,'nt_head');assert(ntRest(g,h));assert(dist(h,b.arena)<b.arena.r);
@@ -85,29 +78,14 @@ function testChapel(){
       }
     }
   }
-  // 十八个主修各引一次：只有近战输出不被点。没有别人能引时，近战输出也得上。
+  // 每个主修都能上马、贴身输出和拦截，落后超时必须付出团伤。
   for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
     const {g,p,b,n,j}=fight('nt_rider',cls,true,false,0,45119,ti);
-    const melee=roleOf(p)==='dps'&&['warrior','paladin','rogue'].includes(cls);
-    assert.equal(khMeleeDps(p),melee);
-    const call=()=>{j.wave=null;j.pillar=null;j.tries=0;b.bc=null;g.ev.length=0;step(g);assert(j.pillar);return g.ev.find(e=>e.k==='khDuty').text};
-    let text=call();assert.equal(j.by===p.id,!melee,cls+ti);
-    assert.equal(text,melee?'让开冲锋线':'拉到金柱背后');
-    assert.equal(NT_CHAPEL.status(g,b,n),melee?'队友在引 · 让开冲锋线':'引到金柱后方');
-    g.ev.length=0;NT_CHAPEL.start(g,b,{...n});
-    assert.equal(g.ev.find(e=>e.k==='khDuty').text,'避开幽骑 · '+(melee?'让开冲锋线':'引冲锋撞金柱'));
-    if(melee){
-      for(const u of g.party)if(u!==p)u.alive=false;
-      text=call();assert.equal(j.by,p.id);assert.equal(text,'拉到金柱背后');
-    }
-    count++;
-  }
-  for(const miss of [1,2]){
-    const s=fight('nt_rider','priest',false,false);
-    ride(s,miss);
-    assert.equal(s.j.tries,2);
-    assert.equal(s.n.won,miss===1?1:0);
-    assert.equal(s.n.zones.length,miss-1);
+    g.t=j.wave.end;step(g);
+    assert.equal(j.kind,'chase');assert.equal(khRideSpeed(g,p),1.7);
+    assert.equal(n.chase.hp,100);assert.equal(n.chase.end-n.chase.go,14);
+    g.t=n.chase.end;step(g);
+    assert(!n.chase&&!n.head&&!n.cast);assert(n.miss>0);assert(p.hp<p.hpMax);
     count++;
   }
   for(const late of [false,true])for(const heroic of [false,true]){
@@ -162,20 +140,15 @@ function testChapel(){
   }
 
   for(const heroic of [false,true]){
-    // 同一固定的首轮扫过整圈，英雄的金柱不应自动出现在当前冲锋线上。
     {
-      const {g,p,b,j}=fight('nt_rider','mage',heroic,false);
-      let aligned=0;
-      j.wave=null;
-      for(let i=0;i<72;i++){
-        p.x=b.x+dcos(i*TAU/72)*250;p.y=b.y+dsin(i*TAU/72)*250;
-        b.bc=null;j.pillar=null;j.tries=0;
-        step(g);
-        assert(j.pillar&&j.at-g.t>=dist(p,j.behind)/Math.max(120,p.spd)+1);
-        step(g);
-        if(j.lined)aligned++;
-      }
-      assert.equal(aligned,heroic?0:71);
+      const {g,b,n,p,j}=fight('nt_rider','mage',heroic,false);
+      g.t=j.wave.end;step(g);
+      const q=n.chase;assert(q);
+      g.t=q.go;step(g);assert(Number.isFinite(b.face));
+      q.icd=g.t;q.run=.39;const t=g.tank;q.by=t.id;
+      t.x=b.x+dcos(b.face)*120;t.y=b.y+dsin(b.face)*120;
+      step(g);step(g);assert.equal(q.intercepts,1);assert(q.hp<=86);
+      assert(q.stop>g.t);assert(q.icd>g.t+4);
       count++;
     }
     {
@@ -198,7 +171,7 @@ function testChapel(){
       while(g.t<n.wake&&!n.cast)step(g);
       if(!heroic){
         assert(!n.head&&!n.cast&&!n.returnAt,JSON.stringify({h:n.head,c:n.cast?.kind,t:g.t,w:n.wake,nx:n.next,r:n.returnAt}));
-        assert.equal(n.sweep,2);
+        assert.equal(n.sweep,1);
         count++;
         continue;
       }
@@ -231,7 +204,9 @@ function testChapel(){
       assert.equal(!!g.khDuty.wave,heroic);
       assert.equal(n.miss,heroic?1:0);
       assert(n.hush.length===0&&p.alive);
-      assert(heroic?p.hp<p.hpMax*.6:p.hp>p.hpMax*.8);
+      // 伤害层按当前调参表还原。全程在圈内只承受四拍的 32%，漏两拍会多受两次回响。
+      const loss=(1-p.hp/p.hpMax)/g.boss.khRaidTune[2];
+      assert(heroic?loss>.40:loss>.10&&loss<.20,JSON.stringify({heroic,loss}));
       count++;
     }
   }
