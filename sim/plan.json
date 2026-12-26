@@ -1,1196 +1,11398 @@
 {
-"title": "团本 玩家和同配置队友差多少",
+"title": "队友装备差别 和整队熟练度",
 "shards": 4,
 "versions": {
 "new": {
 "ref": "05224e27cb1ade5f4f2970d551391d10abf14e04"
+},
+"old": {
+"ref": "d4e7959f0a9b89b87cd270d6c499722c20789fbf"
 }
 },
 "tasks": [
 {
-"name": "raid",
+"name": "gear",
 "ver": "new",
-"kind": "rv",
+"kind": "ks",
 "js": [
-"raid.js",
-"par10.js"
+"par5.js"
 ],
 "arg": {
-"com": {},
-"cells": [
+"runs": [
 {
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "warrior",
 "ti": 1,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
 ]
 },
 {
-"dg": "youdu",
-"boss": "t_taowu",
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T1无橙",
 "gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
 "or": [
 1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "warrior",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
 ]
 },
 {
-"dg": "youdu",
-"boss": "t_taowu",
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T1无橙",
 "gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
 "or": [
 1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "paladin",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
 ]
 },
 {
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "paladin",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
 {
-"dg": "youdu",
-"boss": "t_qiongqi",
+"n": "T1无橙",
 "gear": "T1",
 "or": [
-1,
-1
-],
-"cls": "hunter",
-"ti": 0,
-"n": [
 0,
-6
+0
 ]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
+}
 ],
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
+[
+"paladin",
+2,
+6,
 {
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"gear": "T1",
-"or": [
-1,
-1
-],
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
+"n": "T2衣服换T3套",
 "gear": "T2",
 "or": [
-2,
+1,
 1
 ],
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-6
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
 ]
 },
 {
-"dg": "tianqing",
-"boss": "tq_kunpeng",
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
 "gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
 "cls": "paladin",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
 ]
 },
 {
-"dg": "tianqing",
-"boss": "tq_kunpeng",
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
 "gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
 "cls": "paladin",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
 {
-"dg": "tianqing",
-"boss": "tq_chiyou",
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
 "gear": "T2",
 "or": [
-2,
+1,
 1
 ],
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-6
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
 ]
 },
 {
-"dg": "tianqing",
-"boss": "tq_chiyou",
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
 "gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"gear": "T2",
-"or": [
-2,
-1
-],
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"or": [
-3,
-1
-],
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"or": [
-3,
-1
-],
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-6
-]
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"or": [
-3,
-1
-],
 "cls": "paladin",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
 ]
 },
 {
-"dg": "night",
-"boss": "nt_count",
-"gear": "T3",
-"or": [
-3,
-1
-],
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "hunter",
 "ti": 0,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
 {
-"dg": "night",
-"boss": "nt_count",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "hunter",
 "ti": 1,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
 {
-"dg": "night",
-"boss": "nt_count",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "hunter",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
 {
-"dg": "night",
-"boss": "nt_count",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "rogue",
 "ti": 0,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
 {
-"dg": "night",
-"boss": "nt_count",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "rogue",
 "ti": 1,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
 {
-"dg": "night",
-"boss": "nt_count",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "rogue",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
 {
-"dg": "night",
-"boss": "nt_count",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "priest",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
 {
-"dg": "night",
-"boss": "nt_count",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "mage",
 "ti": 0,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
 {
-"dg": "night",
-"boss": "nt_count",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "mage",
 "ti": 1,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
 {
-"dg": "night",
-"boss": "nt_count",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
 "cls": "mage",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "warrior",
 "ti": 1,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "warrior",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "paladin",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "hunter",
 "ti": 0,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "hunter",
 "ti": 1,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "hunter",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "rogue",
 "ti": 0,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "rogue",
 "ti": 1,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "rogue",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "priest",
 "ti": 2,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "mage",
 "ti": 0,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
 1
 ],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "mage",
 "ti": 1,
-"n": [
+"crew": [
+[
+"warrior",
 0,
 6
-]
-},
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
 {
-"dg": "night",
-"boss": "nt_king",
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T3双橙3阶",
 "gear": "T3",
 "or": [
 3,
-1
-],
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
 "cls": "mage",
-"ti": 2,
-"n": [
+"ti": 1,
+"crew": [
+[
+"warrior",
 0,
 6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"warrior",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"paladin",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+0,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"hunter",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+0,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"rogue",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"priest",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+0,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+1,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T0无橙",
+"gear": "T0",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T3双橙3阶",
+"gear": "T3",
+"or": [
+3,
+3
+]
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T1无橙",
+"gear": "T1",
+"or": [
+0,
+0
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2衣服换T3套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T3",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T1核心1阶",
+"gear": "T1",
+"or": [
+1,
+0
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2衣服换T1套",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest",
+"hands",
+"legs",
+"feet"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T1双橙1阶",
+"gear": "T1",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2拆成3件T1+3件T2",
+"gear": "T2",
+"or": [
+1,
+1
+],
+"mix": {
+"g": "T1",
+"s": [
+"head",
+"shoulder",
+"chest"
+]
+}
+}
+]
+]
+},
+{
+"tag": "gear",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2双橙1阶",
+"gear": "T2",
+"or": [
+1,
+1
+]
+}
+],
+[
+"mage",
+2,
+6,
+{
+"n": "T2双橙3阶",
+"gear": "T2",
+"or": [
+3,
+3
+]
+}
+]
 ]
 }
 ]
 },
-"sec": 2.8,
+"rep": 2,
+"sec": 2.4,
+"chunk": 6
+},
+{
+"name": "mas_new",
+"ver": "new",
+"kind": "ks",
+"js": [
+"par5.js"
+],
+"arg": {
+"runs": [
+{
+"tag": "all0",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+}
+]
+},
+"rep": 4,
+"sec": 2.4,
+"chunk": 6
+},
+{
+"name": "mas_old",
+"ver": "old",
+"kind": "ks",
+"js": [
+"par5.js"
+],
+"arg": {
+"runs": [
+{
+"tag": "all0",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "all0",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+0
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "all12",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+12
+],
+[
+"mage",
+1,
+12
+]
+]
+}
+]
+},
+"rep": 4,
+"sec": 2.4,
 "chunk": 6
 }
 ]

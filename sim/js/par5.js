@@ -14,6 +14,7 @@ function five(o,i){
   [[khOrangeId(cls,ti),or[0]],[khOrangeComId(cls),or[1]]].forEach(([id,t])=>{if(t){ch.eq[khEquipSlot(ch,ITEM[id])]=id;ch.khOrT[id]=t}});
   const role=roleOfChar(CH),mine=RS.indexOf(role),used=new Set([CH.name]),plan=[],info=[];
   // crew：五个位置里除自己以外依次放谁 [职业,主修,熟练,{装备变化}]
+  if(o.real)return real(o,i,{ch,ks,wk,role,mine});
   const crew=o.crew.map(x=>x.slice());
   RS.forEach((r,j)=>{if(j===mine){plan.push(null);info.push(null);return}
     const k=crew.findIndex(x=>RL(x[0],x[1])===r);if(k<0)throw Error('没有 '+r);const [c,sp,mas,v]=crew.splice(k,1)[0];
@@ -27,7 +28,7 @@ function five(o,i){
   g.party.forEach((u,j)=>{if(u.kind!=='bot')return;if(ks){const m=crewMem(u.name).ksm={};for(const d of KS_DG)for(const x of Object.keys(KS_AFF))m[d+'_'+x]=info[j].mas;u.ksName=null}});
   // 面板核对：同主修同装备的队友和玩家
   const p=g.player,sheetDiff=[];
-  g.party.forEach((u,j)=>{if(u===p||info[j].v||u.cls!==p.cls||u.tree!==p.tree)return;for(const k of ['hpMax','pow','crit','armor','dmgP','healP','resMax','spd'])if(Math.abs((u[k]||0)-(p[k]||0))>1e-6)sheetDiff.push(k+':'+(+u[k]).toFixed(3)+'/'+(+p[k]).toFixed(3))});
+  g.party.forEach((u,j)=>{if(u===p||info[j].v||info[j].c!==cls||info[j].sp!==ti)return;for(const k of ['hpMax','pow','crit','armor','dmgP','healP','resMax','spd'])if(Math.abs((u[k]||0)-(p[k]||0))>1e-6)sheetDiff.push(k+':'+(+u[k]).toFixed(3)+'/'+(+p[k]).toFixed(3))});
   reseed(seed);const lim=ks?ksLimit(dg,lv):900,cap=ks?lim*2.2:1500,T=()=>ks?ksTime(g):g.t;let wipe=0,F=0,still=0,px=0,py=0;
   const N=g.party.length,near=Array(N).fill(0),down=Array(N).fill(0),dead=Array(N).fill(0),lastA=Array(N).fill(1),burst=Array(N).fill(0),casts=Array(N).fill(0);
   for(let k=0;k<30*cap*1.4&&!g.result&&T()<cap;k++){tickG(g);
@@ -40,4 +41,19 @@ function five(o,i){
   return {dg,lv,g:gear,k:cls+ti,i,tag:o.tag||'',done:g.result==='win'?1:0,t:Math.round(T()),F:Math.round(F),in:ks&&g.ks.res?.inTime?1:0,wipe,sd:sheetDiff.length?sheetDiff:undefined,
     pt:g.party.map((u,j)=>({k:u.cls+(info[j]?info[j].sp:ti),me:u===p?1:0,m:info[j]?.mas,v:info[j]?.v?.n,il:+(u.il||u.gear?.il||0).toFixed(1),d:Math.round(u.dmg),h:Math.round(u.heal),tk:Math.round(u.taken||0),dn:Math.round(down[j]),x:dead[j],b:burst[j],c:casts[j],or:(u.flags?.khOrT||0)+'/'+(u.flags?.khOrComT||0)+'/'+(u.flags?.khSu4||0)+(u.flags?.khSu6||0)}))};
 }
+function real(o,i,{ch,wk,mine}){
+  const {dg,lv,gear}=o;clock.now=NOW0+i*864e5;ch.keystone={dg,lv,wk:weekKey(Date.now())};socWorld();
+  const apps=ksApplicants(),W=socWorld(),plan=[],usedI=new Set();
+  RS.forEach((r,j)=>{if(j===mine){plan.push(null);return}
+    const a=apps.find(a=>!usedI.has(a.i)&&TREE[W.P[a.i].c].some(t=>(t.role||'dps')===r)&&(r!=='dps'||a.r==='dps')&&(r==='dps'||a.r===r))||apps.find(a=>!usedI.has(a.i)&&TREE[W.P[a.i].c].some(t=>(t.role||'dps')===r));
+    if(!a)throw Error('申请里没有 '+r);usedI.add(a.i);const p=W.P[a.i];
+    let sp=ksRoleP(p)===r?khChatSpec(p,r):-1;if(!(sp>=0)||RL(p.c,sp)!==r)sp=TREE[p.c].findIndex(t=>(t.role||'dps')===r);
+    plan.push({n:p.n,c:p.c,r:p.r,x:socSkill(p),id:p.i,sp})});
+  const seed=51001+i*1777+wk*97,g=G=newDungeon(charStats(CH),dg,seed,{auto:true,ks:{lv,aff:ksAffixes(lv,WK0+wk*6048e5),trail:[[5,3,4][(i+wk)%3],(i+wk)%2?9:10]}});if(CH.bar)g.bar=CH.bar;
+  if(!meetApply(g,plan))throw Error('没组上');
+  reseed(seed);const lim=ksLimit(dg,lv);let wipe=0;
+  for(let k=0;k<30*lim*3&&!g.result&&ksTime(g)<lim*2.2;k++){tickG(g);g.ev.length=0;if(g.state==='wipe'){if(++wipe>=8)break;retryStage(g);g.auto=true;g.manual=false}}
+  return {dg,lv,g:gear,k:o.cls+o.ti,i,tag:o.tag,done:g.result==='win'?1:0,t:Math.round(ksTime(g)),in:g.ks.res?.inTime?1:0,wipe,pt:g.party.map((u,j)=>({k:u.cls+u.tree,me:u===g.player?1:0,il:+(u.il||u.gear?.il||0).toFixed(1),d:Math.round(u.dmg),h:Math.round(u.heal),tk:Math.round(u.taken||0),m:u.kind==='bot'?ksExperience(g,u):12,or:(u.flags?.khOrT||0)+'/'+(u.flags?.khOrComT||0)+'/'+(u.flags?.khSu4||0)+(u.flags?.khSu6||0)}))};
+}
+const NOW0=clock.now;
 for(const o of A.runs)for(let i=o.from||0;i<(o.from||0)+(o.n||1);i++){try{out(JSON.stringify(five(o,i)))}catch(e){out(JSON.stringify({fail:1,...o,i,e:String(e.stack||e).slice(0,400)}))}}
