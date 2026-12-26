@@ -45,3 +45,8 @@ const AFC={bolster:.2,burst:.012,burstT:4,sang:.04,sangHurt:.03,rage:1.5,quake:2
   if(s.gh)for(const q of s.gh)if(q.t===u.id&&G.t>=q.at){const dx=u.x-q.x,dy=u.y-q.y,d=len2(dx,dy)||1;if(d<120){ksEvade(G,u,u,dx/d,dy/d,70,2);clampB(G,u);const t0=G.byId[u.target];if(t0?.alive&&t0.team===1)botAct(G,u,t0,foes,false,true);return true}}
  }return move0(G,u,dt,foes)};
 }
+// 小怪单招封顶：满血的输出、治疗吃一招最多掉九成
+{const dd=dealDmg;dealDmg=function(G,src,tg,amt,o){
+  if(MOD.cap&&G.ks&&src?.team===1&&src.kind!=='boss'&&tg.team===0&&tg!==G.tank&&!(o&&o.melee)&&!(o&&o.ksAff)){
+    const e=amt*ksHitK(G,src,tg,o||{})*(o?.raw?1:src.pow*src.dmgK)*(G.dmgT?dgTalHit(G,tg):1),m=tg.hpMax*.9;if(e>m)amt*=m/e}
+  return dd(G,src,tg,amt,o)}}
