@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="81873309963b">
+<meta name="kh-ver" content="c3c72d64acda">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -53674,15 +53674,23 @@ c.textAlign='center'; c.fillStyle=col; c.fillText(s,LW/2,y+12.5,w-10);
 function khSkyHint(c,G){
 const B=G.boss,M=G.m7,main=B&&(B.m7c?B:B.m7main?G.byId[B.m7main]:null);
 if (!B || !B.alive || !B.combat || !B.def.m7) return; let s = '', col = '#ffd766';
-if (B.m7h) { const n = m7HeadN(G, B); s = '九首 · ' + n + ' 头（减伤 ' + Math.round((1 - Math.max(B.m7h.a.floor, 1 - B.m7h.a.cut * n)) * 100) + '%）· 砍头封颈'; col = n >= 4 ? '#ff8a70' : '#c8f0a0' }
-else if (M.chorus) s = '九首齐啸 · 全团要掉血了';
-else if (B.def.m7.some(a => a.k === 'gore')) s = '副坦最远接角 · 躲倒树';
-else if (main && main.m7c) s = '拉开双祝 · 先潮祝、再腥祝、最后沉祝';
-else if (B.def.m7.some(a => a.k === 'pyre')) s = '引火烧核 · 焚心奶到八成' + (M.cores.length ? '（地上 ' + M.cores.length + ' 个熔核）' : '');
-else if (B.def.m7.some(a => a.k === 'armor')) s = B.m7arm ? '铁甲 · 十秒内破甲，超时全团受击' : '斩将：圈里的人撑住，坦克接亲卫';
-else if (B.def.m7.some(a => a.k === 'stance')) s = M.fog ? '大雾 · 跟紧指南车，持续掉队八秒会重创全团' : '矛避坦背 · 斧避正面 · 钺奶低血';
-else if (B.def.m7.some(a => a.k === 'ram')) { const n = M.pillars.filter(q => q.alive).length; s = (B.m7ph || 1) + ' 阶段 · 残柱还剩 ' + n + ' 根' + (M.tilt ? ' · 西北滑' + Math.round(M.tilt) + ' 码/秒' : '') + ((B.m7ph || 1) >= 3 ? ' · 洪荒加重' : ''); col = (B.m7ph || 1) >= 3 ? '#ff9a80' : '#ffd766' }
-else if (B.def.m7.some(a => a.k === 'collapse')) s = '七四坠海 · 金聚青分' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
+const phase=G.bp;
+if (B.m7h && phase?.id==='tq_xiangliu') {
+const n=m7HeadN(G,B),lead=phase.song?.lead;
+const cue=lead?.alive?'先杀金色领唱':lead?'领唱已断 · 齐啸减半':
+phase.necks.length?'踩断颈封头 · 离开养头':B.hp<=Math.ceil(B.hpMax*.25)?'转火本体':'砍头削血';
+s=n+' 头 · '+cue;col=lead?.alive?'#ffe578':n>=4?'#ff8a70':'#c8f0a0';
+} else if (phase?.id==='tq_chen' && main?.m7c) {
+const cues=[];
+if(phase.back)cues.push('回流离坛');
+if(phase.red)cues.push('染血用群疗');
+if(phase.deep)cues.push('沉水走动');
+s=cues.join(' · ')||(phase.lost.size?'留意承咒':'分开拉 · 选目标集火');
+} else if (phase?.id==='tq_ge') {
+if(B.m7arm)s='铁甲 · 装弩破甲 '+Math.ceil(B.m7arm.t)+'秒';
+else if(phase.duel)s=phase.duel.id===G.player.id?'横扫退 · 直刺闪 · 后撤追':'保护单挑者 · 坦克接亲卫';
+else if(phase.armor>0)s='准备装弩';
+}
 if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);
 }
 function drawRaidHud(c, G, t) {
