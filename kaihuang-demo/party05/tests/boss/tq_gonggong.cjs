@@ -1,5 +1,6 @@
 module.exports=function(g,b,s,assert){
  const k=s.plan,p=g.player;
+ assert(!/水涡|换边浪/.test(k.notes.concat(k.fault).join()),'普通没有的招不在通用提示里');
  assert.equal(s.cols.length,4);assert.equal(k.angle(g,b,s),0);
  Object.assign(p,{x:s.cols[0].x,y:s.cols[0].y});s.cd=0;k.tick(g,b,s,TICK);
  assert.equal(s.ram.pole,s.cols[0]);
@@ -22,5 +23,14 @@ module.exports=function(g,b,s,assert){
    if(i===2)assert(!s.dir,'对角恢复水平')
  }
  assert.equal(s.count,4);assert.equal(s.blocked,0);
+ // 水涡压在首领脚边时，近战绕到首领另一面，仍在出手距离内。
+ const m=g.party.find(u=>CLS[u.cls].auto?.melee&&u.id!==b.target&&!isTank(g,u));
+ if(m){
+   const a=b.arena;s.ram=s.jump=s.wave=null;s.cd=20;
+   Object.assign(b,{x:a.x,y:a.y});Object.assign(m,{x:a.x+b.r+34,y:a.y});
+   s.eddy={x:m.x,y:m.y,r:76,warn:1.7,t:5};
+   for(let i=0;i<60&&k.duty(g,b,s,m)===1;i++){m.x+=m.mx*5;m.y+=m.my*5}
+   assert(dist(m,s.eddy)>s.eddy.r);assert(dist(m,b)-b.r<=m.r+MELEE_R);s.eddy=null
+ }
  k.reset(g,b,s);assert(s.hard)
 }

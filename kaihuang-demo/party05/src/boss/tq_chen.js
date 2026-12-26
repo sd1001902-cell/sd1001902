@@ -33,7 +33,7 @@
  }
  khPlan(id,{
    name:'三水承咒',notes:['两坦分开拉祝，回流先离坛','染血改群疗，别点名加血','先打要的水色，沉水时走两步'],
-   fault:['没顶或回流入坛','沉水每次移动四十码，回流前先去外圈留影'],title:'三水环',
+   fault:['没顶或回流入坛','沉水每次移动四十码，回流前先去外圈留影'],title:'三水环',hardTip:'后两个祝八秒内一起放倒',
    init(g,b,s){
      if(!g.m7)m7Init(g);
      Object.assign(s,{all:m7Council(g,b),lost:new Set(),clocks:{tq_chao:7,tq_chen:10,tq_xing:14},
@@ -129,7 +129,7 @@
      return 0
    },
    draw(c,g,b,s){
-     c.save();const colors={tq_chen:'#649dfe',tq_xing:'#ec555b',tq_chao:'#4de6da'};
+     c.save();const colors={tq_chen:'#63d98a',tq_xing:'#ec555b',tq_chao:'#5aa2ff'};      // 跟衣服对上：沉祝绿，腥祝红，潮祝蓝
      if(s.tint)circle(c,b.arena,b.arena.r,null,colors[s.tint]+'15');
      for(const q of s.all)if(alive(q))circle(c,q,49,colors[q.mob],colors[q.mob]+'38',3);
      if(s.back){
@@ -140,7 +140,7 @@
      }
      if(s.red)for(const n of s.red.ids){const u=g.byId[n];if(alive(u))label(c,u,'染血','#ff877e',-44)}
      const q=s.deep?.mark.get(g.player.id);
-     if(q){circle(c,q,40,'#86b8ff','#3894ed42');if(q.t>1.5)label(c,g.player,'移开','#bfefff',24)}
+     if(q){circle(c,q,40,'#7fe6a0','#3fbf6a3d');if(q.t>1.2)label(c,g.player,'移开','#c9ffd8',-58)}
      c.restore()
    }
  })
