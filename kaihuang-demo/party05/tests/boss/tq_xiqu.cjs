@@ -17,6 +17,7 @@ module.exports=function(g,b,s,assert){
    s.ram.t=0;plan.tick(g,b,s,TICK);assert(s.ram.crash);
    for(let j=0;j<12;j++)plan.tick(g,b,s,TICK);
    assert.equal(s.fall.ends.length,g.heroic?4:3);
+   assert.equal(b.vulnK,g.heroic?1.30:1.20);
    assert.equal(s.hard,i===4);
  }
 }

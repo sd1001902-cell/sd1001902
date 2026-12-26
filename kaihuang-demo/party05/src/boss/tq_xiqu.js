@@ -65,7 +65,10 @@
          if(k===1){
            s.ram=null;
            if(r.crash){
-             s.bare[r.key]=true;stun(b,Math.min(6,3+s.streak),1.20,8);
+             s.bare[r.key]=true;
+             // 非坦克主动去最远处引牛需要停手跑位，英雄成功闪开后多给一档破绽。
+             const bait=g.byId[r.mark];
+             stun(b,Math.min(6,3+s.streak),g.heroic&&alive(bait)&&!isTank(g,bait)?1.30:1.20,8);
              const n=g.heroic?4:3;
              s.fall={t:2.4,steps:{},ends:Array.from({length:n},(_,i)=>{
                // 中间一棵向冲撞路线倒，另外几棵向两侧展开。每根树干有单独的落点。
