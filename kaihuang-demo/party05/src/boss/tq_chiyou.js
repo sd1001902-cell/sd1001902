@@ -10,8 +10,8 @@
    if(q.id==='spear'||q.id==='axe'){
      // 近身刺击和劈斧沿用普攻扇形，避免再放跨场的长条。
      const axe=q.id==='axe';b.face=a;
-     addZone(g,{kind:'cone',x:b.x,y:b.y,r:axe?178:354,a,half:axe?.93:.46,
-       t:axe?1.1:1,dmg:(axe?1600:2450)*k,s:b.id,n:names[q.id],phys:1});
+     addZone(g,{kind:'cone',x:b.x,y:b.y,r:axe?178:306,a,half:axe?.93:.38,
+       t:axe?1.1:1.2,dmg:(axe?1600:1750)*k,s:b.id,n:names[q.id],phys:1});
    }else if(q.id==='hook'){
      const p=m7Far(g,b,{});
      if(p){p.x=p.px=b.x+50;p.y=p.py=b.y;clampB(g,p);hit(g,b,p,.25*(1+.15*s.taken.size),'勾戈')}
