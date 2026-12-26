@@ -71,7 +71,11 @@
        for(const u of g.party)if(alive(u)&&dist(q,u)<=q.r){
          const old=s.poison[u.id],n=g.heroic&&old?.until>g.t?Math.min(3,old.n+1):1;
          s.poison[u.id]={until:g.t+18,n};
-         hit(g,b,u,.26*n,'毒涎');if(u===g.player)khReviewFault(g,id);
+         // 同一毒滩从落地到消退都没离开才触发末跳；短暂误踩仍可救。
+         const seen=(q.touched||={});
+         seen[u.id]=(seen[u.id]||0)+1;
+         const full=seen[u.id]===3;
+         hit(g,b,u,full?1.06:.26*n,full?'毒涎侵心':'毒涎');if(u===g.player)khReviewFault(g,id);
          if(n>=3&&old?.n<3)khAftershock(g,b,'蛇毒入血',.45,3,[24,.7,1.06])
        }
      }
@@ -111,8 +115,17 @@
    duty(g,b,s,u){
      const spit=s.spits.find(q=>dist(u,q)<q.r+9);
      if(spit){
-       const p=tqPlanKit.pt(spit,tqPlanKit.angle(spit,u),93);
-       return walk(g,u,p,7)
+       // 躲开重叠的毒圈，避免在两圈相交处来回跑。
+       const a=tqPlanKit.angle(spit,u);
+       let best,score=Infinity;
+       for(let i=0;i<12;i++){
+         const p=tqPlanKit.pt(spit,a+i*TAU/12,93);
+         p.r=u.r;clampB(g,p);
+         const cost=dist(p,u)+s.spits.reduce((v,q)=>v+Math.max(0,q.r+18-dist(p,q))*8,0);
+         if(cost<score){score=cost;best=p}
+         if(i===0&&cost===dist(p,u))break
+       }
+       return walk(g,u,best,7)
      }
      const q=s.necks.find(q=>q.by===u.id);if(q)return walk(g,u,q,19);
      if(u===g.tanks.find(v=>alive(v)&&v.id!==b.target)&&s.guard)return walk(g,u,s.guard,28);
