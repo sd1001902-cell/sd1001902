@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`e14777c3`](https://github.com/sd1001902-cell/sd1001902/commit/e14777c3e21bc1bdaf46cf0841f8e9666cb63063)。05 入口最近改动 [`e14777c3`](https://github.com/sd1001902-cell/sd1001902/commit/e14777c3e21bc1bdaf46cf0841f8e9666cb63063)，文件哈希 `8f1df521858239891d87a5c016e712c8051e95c7`。
+最近游戏提交 2026-12-27 · [`7e2b1f54`](https://github.com/sd1001902-cell/sd1001902/commit/7e2b1f54e1e5cf2af0a3347df8bf90473ea78a7e)。05 入口最近改动 [`7e2b1f54`](https://github.com/sd1001902-cell/sd1001902/commit/7e2b1f54e1e5cf2af0a3347df8bf90473ea78a7e)，文件哈希 `1315448c463b8038320b316c8686feba4cee08df`。
 
-05 源码共 490 个文件（含图片），按目录列出数量。
+05 源码共 491 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 23](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 五人本与秘境按各自实穿装备计算，同条件同主修循环，熟练度影响操作。按五图实测调生命曲线。保留团本玩法与专用文件。
+本次设计记录 · 普通本固定走 11 个分区，沿用原两波小怪和三场首领的等级、机制及结算。寻路到入口停下，清场后自动赶路提速。计时、镇压和词缀限镇石模式。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 升级五人本改用秘境地图
