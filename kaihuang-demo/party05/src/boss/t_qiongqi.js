@@ -83,7 +83,7 @@ khPlan('t_qiongqi',{
     }
     if(!w.closed&&g.t>=w.until){
       w.closed=true;
-      b.hp=Math.min(b.hpMax,b.hp+b.hpMax*w.items.length*(g.heroic?.005:.003));
+      b.hp=Math.min(b.hpMax,b.hp+b.hpMax*w.items.length*(g.heroic?.004:.003));
       w.items=[];if(w.eat<3)s.lost=true;
       s.hard=!s.lost
     }
@@ -101,9 +101,9 @@ khPlan('t_qiongqi',{
   damage(g,b,s,u,v,amt){
     if(v===b&&s.wave?.fly&&g.t<s.wave.share)return 0;
     if(isTank(g,v)&&s.fed[v.id]>g.t)return amt*.85;
-    return u?.team===0&&u.cls&&roleOf(u)==='dps'&&s.fed[u.id]>g.t?amt*1.3:amt
+    return u?.team===0&&u.cls&&roleOf(u)==='dps'&&s.fed[u.id]>g.t?amt*1.25:amt
   },
-  heal(g,b,s,u,v,amt){return u?.cls&&roleOf(u)==='heal'&&s.fed[u.id]>g.t?amt*1.3:amt},
+  heal(g,b,s,u,v,amt){return u?.cls&&roleOf(u)==='heal'&&s.fed[u.id]>g.t?amt*1.25:amt},
   task(g,b,s){return s.wave?.parties||s.wave},
   duty(g,b,s,u){
     const w=s.wave;if(!w||u===g.tank)return 0;
