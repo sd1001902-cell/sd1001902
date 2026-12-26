@@ -121,7 +121,7 @@
          if(inEddy){
            const soaked=pool.wet??={};
            soaked[u.id]=(soaked[u.id]||0)+1;
-           if(soaked[u.id]===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
+           if(soaked[u.id]===3&&(pool.bad=(pool.bad||0)+1)===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
          }
        }
      }
@@ -187,4 +187,3 @@
    }
  })
 })();
-bpTune('tq_gonggong',[1.3,1.23,1.32],null);

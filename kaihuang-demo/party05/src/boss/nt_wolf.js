@@ -161,4 +161,3 @@
       status(g,b,n){return n.cast?.kind==='ring'?'结阵 · 漏守 '+n.cast.misses+'/3':NT_BRIDGE.status(g,b,n)}}
   })
 })();
-bpTune('nt_wolf',[1.28,1.17,1.32],[1.24,1.15,1.22]);

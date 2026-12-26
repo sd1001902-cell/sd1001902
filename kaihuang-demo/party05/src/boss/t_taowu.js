@@ -154,4 +154,3 @@ khPlan('t_taowu',{
     for(const a of b.abil)if(a.a.k==='cone')a.a=b.def.abil.find(x=>x.k==='cone')
   }
 });
-bpTune('t_taowu',[1.16,1.08,1.15],[1.28,1.16,1.25]);

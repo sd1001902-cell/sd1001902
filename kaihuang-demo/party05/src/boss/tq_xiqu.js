@@ -26,7 +26,7 @@
    const last=s.trapped[u.id];
    if(last&&g.t-last>4&&g.t-last<34){
      hit(g,b,u,.36,'旧伤崩裂');
-     khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
+     if(Object.entries(s.trapped).some(([k,t])=>+k!==u.id&&g.t-t<34))khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
    }
    s.trapped[u.id]=g.t
  }

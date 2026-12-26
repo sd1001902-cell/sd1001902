@@ -35,6 +35,11 @@ function ydWaterCarry(g,b,s,u,c){
     delete s.carry[u.id];if(u===g.player)khReviewFault(g,s.id);return
   }
   if(g.t<c.until-11.65)return;
+  const drink=t=>{delete s.carry[u.id];ev(g,{k:'ydDrink',t:t.id,n:t.thirst,x:u.x,y:u.y});t.thirst=0;if(t===g.player)s.hard=false};
+  if(u===a.feeder&&u!==g.player&&g.tank?.alive){
+    if(g.tank.thirst>0&&dist(g.tank,u)<=g.tank.r+u.r+18)drink(g.tank);
+    return
+  }
   if(dist(u,b)<=b.r+u.r+12){
     delete s.carry[u.id];
     s.stacks=Math.min(3,(s.steam>g.t?s.stacks:0)+1);s.steam=g.t+8;s.puff=g.t+1.1;

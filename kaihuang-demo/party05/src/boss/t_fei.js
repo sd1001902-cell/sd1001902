@@ -135,4 +135,3 @@ khPlan('t_fei',{
   task(g,b,s,u){return hasBuff(u,'dot')?.ydJob||s.task},
   duty:ydFeiDuty,draw:ydFeiDraw
 });
-bpTune('t_fei',null,[1.14,1.12,1.22]);

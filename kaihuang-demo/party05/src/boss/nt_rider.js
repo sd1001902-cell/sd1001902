@@ -192,4 +192,3 @@
     p.mx=dcos(b.face)*k;p.my=dsin(b.face)*k
   }
 })();
-bpTune('nt_rider',[1.35,1.22,1.32],[1.65,1.26,1.4]);

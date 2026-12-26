@@ -128,4 +128,3 @@ khPlan('t_lei',{
   heal(g,b,s,src,tg,v){return s.feather[src?.id]>g.t?v*1.25:v},
   draw:ydWindDraw
 });
-bpTune('t_lei',[1.71,1.36,1.49],[1.34,1.16,1.27]);

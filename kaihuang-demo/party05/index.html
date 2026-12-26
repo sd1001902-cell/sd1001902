@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="fad226500f8f">
+<meta name="kh-ver" content="8c6f935763fa">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -74742,7 +74742,6 @@ damage(g,b,s,src,tg,v){return v*(src===b&&s.anger?1+.08*(g.heroic?s.streak:1):sr
 heal(g,b,s,src,tg,v){return v*(src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
 draw:ydDrumDraw
 });
-bpTune('t_tuo',[1.42,1.33,1.55],[1.76,1.16,1.26]);
 MOB.t_lei.abil=MOB.t_lei.abil.filter(a=>a.k==='twin');
 function ydWindLand(g,u,w){
 const a=ydBearing(w,u),r=Math.max(w.r+u.r+1,dist(w,u)+w.dir*160);
@@ -74870,7 +74869,6 @@ damage(g,b,s,src,tg,v){return s.feather[src?.id]>g.t?v*1.25:v},
 heal(g,b,s,src,tg,v){return s.feather[src?.id]>g.t?v*1.25:v},
 draw:ydWindDraw
 });
-bpTune('t_lei',[1.71,1.36,1.49],[1.34,1.16,1.27]);
 (()=>{
 const {alive,angle,pt,walk,hit,stun,circle,line,label,sound}=tqPlanKit;
 const id='tq_xiqu';
@@ -74898,7 +74896,7 @@ if(!g.heroic)return;
 const last=s.trapped[u.id];
 if(last&&g.t-last>4&&g.t-last<34){
 hit(g,b,u,.36,'旧伤崩裂');
-khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
+if(Object.entries(s.trapped).some(([k,t])=>+k!==u.id&&g.t-t<34))khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
 }
 s.trapped[u.id]=g.t
 }
@@ -75149,7 +75147,7 @@ hit(g,b,u,.118,'洪水');if(u===p)khReviewFault(g,id);
 if(inEddy){
 const soaked=pool.wet??={};
 soaked[u.id]=(soaked[u.id]||0)+1;
-if(soaked[u.id]===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
+if(soaked[u.id]===3&&(pool.bad=(pool.bad||0)+1)===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
 }
 }
 }
@@ -75214,7 +75212,6 @@ c.restore()
 }
 })
 })();
-bpTune('tq_gonggong',[1.3,1.23,1.32],null);
 (()=>{
 const active=(n,t)=>n.cast?.kind==='hush'&&t>=n.cast.go&&t<n.cast.until;
 const zone=(n,u)=>n.quiet.find(q=>q.left>0&&dist(u,q)<=q.r);
@@ -75331,7 +75328,6 @@ return active(n,g.t)?voice(g,u,n):1
 damage:ntSpokenPower,heal:ntSpokenPower
 })
 })();
-bpTune('nt_siren',[1.34,1.34,1.47],[1.2,1.20,1.3]);
 (()=>{
 const half=160,r=200,lap=4*half+TAU*r;
 function track(a,d){
@@ -75524,7 +75520,6 @@ const k=(q.v||0)/Math.max(1,p.spd*khRideSpeed(g,p));
 p.mx=dcos(b.face)*k;p.my=dsin(b.face)*k
 }
 })();
-bpTune('nt_rider',[1.35,1.22,1.32],[1.65,1.26,1.4]);
 function ydFeiCover(s,p,pad=0,early=false){
 return s.fields.some(f=>(early||f.dead)&&dist(f,p)<f.r+pad)
 }
@@ -75660,7 +75655,6 @@ ydFeiJobs(g,b,s)
 task(g,b,s,u){return hasBuff(u,'dot')?.ydJob||s.task},
 duty:ydFeiDuty,draw:ydFeiDraw
 });
-bpTune('t_fei',null,[1.14,1.12,1.22]);
 MOB.t_taowu.abil=MOB.t_taowu.abil.filter(a=>a.k!=='quake3');
 MOB.yd_link={n:'绷紧的铁链',art:['shard'],hp:1,dmg:0,iv:999,spd:0,r:18,aggro:0,noauto:1,abil:[]};
 function ydLockSpread(g,b,s){
@@ -75814,7 +75808,6 @@ if(s.link)s.link.alive=s.link.combat=false;
 for(const a of b.abil)if(a.a.k==='cone')a.a=b.def.abil.find(x=>x.k==='cone')
 }
 });
-bpTune('t_taowu',[1.16,1.08,1.15],[1.28,1.16,1.25]);
 MOB.t_qiongqi.abil=[];
 function ydMeatWave(g,b,s,fly){
 bpRound(g);s.hard=false;
@@ -75961,7 +75954,6 @@ for(let i=0;i<q.need;i++)ydDisc(c,{x:q.mark.x+(i-(q.need-1)*.5)*17,y:q.mark.y+65
 }
 }
 });
-bpTune('t_qiongqi',[1.21,1.2,1.27],[1.34,1.16,1.26]);
 MOB.t_yong.abil=MOB.t_yong.abil.filter(a=>a.k==='gaze'||a.k==='scream');
 function ydWaterWave(g,b,s){
 bpRound(g);
@@ -75998,6 +75990,11 @@ if(!u.alive||u.stun>0||g.t>=c.until){
 delete s.carry[u.id];if(u===g.player)khReviewFault(g,s.id);return
 }
 if(g.t<c.until-11.65)return;
+const drink=t=>{delete s.carry[u.id];ev(g,{k:'ydDrink',t:t.id,n:t.thirst,x:u.x,y:u.y});t.thirst=0;if(t===g.player)s.hard=false};
+if(u===a.feeder&&u!==g.player&&g.tank?.alive){
+if(g.tank.thirst>0&&dist(g.tank,u)<=g.tank.r+u.r+18)drink(g.tank);
+return
+}
 if(dist(u,b)<=b.r+u.r+12){
 delete s.carry[u.id];
 s.stacks=Math.min(3,(s.steam>g.t?s.stacks:0)+1);s.steam=g.t+8;s.puff=g.t+1.1;
@@ -76267,7 +76264,6 @@ c.restore()
 }
 })
 })();
-bpTune('tq_xiangliu',[1.10,1.1,1.15],[1.73,1.15,1.23]);
 (()=>{
 const {alive,angle,pt,walk,hit,circle,label,line}=tqPlanKit;
 const id='tq_chen',order=['tq_chao','tq_xing',id];
@@ -76370,6 +76366,7 @@ d.t-=dt;
 for(const u of g.party)if(alive(u)){
 const q=d.mark.get(u.id);if(!q)continue;
 if(dist(u,q)>=40){q.x=u.x;q.y=u.y;q.t=0;q.depth=0}
+if(u.stun>0)continue;
 if((q.t+=dt)>=2.5){
 q.depth=(q.depth||0)+1;
 hit(g,donor(s,id)||b,u,.35*(g.heroic?q.depth:1),'沉水',2);
@@ -76389,9 +76386,10 @@ if(dist(u,from)>w.r+16)return 2;
 const a=angle(from,b.arena)+(u.id%5-2)*.28;
 return walk(g,u,pt(from,a,w.r+33),5)
 }
-if(q&&q.t>1.65){
-const a=angle(b.arena,u)+(dist(u,b.arena)>b.arena.r-90?PI:PI/2);
-return walk(g,u,pt(q,a,66),6)
+if(q&&q.t<=.1)q.go=null;
+if(q&&q.t>1.2){
+q.go??=pt(q,angle(b.arena,u)+(dist(u,b.arena)>b.arena.r-90?PI:PI/2),66);
+return walk(g,u,q.go,6)
 }
 return 0
 },
@@ -76626,7 +76624,6 @@ c.restore()
 }
 })
 })();
-bpTune('tq_ge',[1.1,1.1,1.15],[1.31,1.17,1.24]);
 (()=>{
 const {alive,near,angle,pt,walk,hit,line,label,circle}=tqPlanKit;
 const id='tq_chiyou',names={spear:'矛',axe:'斧',yue:'钺',hook:'戈'};
@@ -76761,7 +76758,6 @@ c.restore()
 }
 })
 })();
-bpTune('tq_chiyou',null,[1.79,1.11,1.17]);
 (()=>{
 const pieces=['wing','horn','leg'],color={wing:'#87e8c2',horn:'#ffb765',leg:'#aea9ff'};
 function start(g,b,n){
@@ -76853,7 +76849,6 @@ speed(g,b,s,u){return g.night?.broken?.leg&&(u===b||u.id===g.night.twin)?.7:1},
 reset(g,b,s,won){if(won&&!g.night?.broken?.leg)s.hard=false;delete b.ntBroken}
 })
 })();
-bpTune('nt_gargoyle',[1.31,1.19,1.36],[1.22,1.15,1.24]);
 (()=>{
 function start(g,b,n){
 NT_MANOR.start(g,b,n);
@@ -76986,7 +76981,6 @@ return NT_MANOR.status(g,b,n)+(a?.end>g.t?' · 血怒 '+a.k+'/5':'')
 }}
 })
 })();
-bpTune('nt_count',[1.23,1.32,1.36],[1.19,1.16,1.22]);
 (()=>{
 const key=id=>id==='w_execute'?'w_rend':id;
 function stealable(p,id){
@@ -77015,8 +77009,8 @@ Object.assign(j,{guard:q.id,id,gift,chain:ntLine(g,q,b,'#dd9bfe'),age:0});
 n.lock={id,until:j.until};
 ntSay(g,'你的'+SK[id].n+'被偷了 · 控制或击杀影卫',j.until);
 if(gift)n.fury=g.t+9;
-else if(isTank(g,p))n.armor=Math.round(b.hpMax*.05);
-else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
+else if(isTank(g,p))j.toll='armor';
+else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)j.toll='heal';
 else {n.echo=g.t;n.shots=2}
 }
 function tick(g,b,n,dt){
@@ -77048,6 +77042,8 @@ g.bp.claimed=true
 ntNote(g,true,SK[j.id].n+(j.gift?'归还 · 持续翻倍':'归还 · 下一发强化'))
 }else{
 n.lock.until=t+8;
+if(j.toll==='armor')n.armor=Math.round(b.hpMax*.05);
+if(j.toll==='heal')b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
 ntPlanFail(g,'king','献星 · 技能继续封锁 8 秒',!!j.gift);
 ntPulse(g,b,++n.streak>=2?.46:.26,'献星');
 if(g.state==='play')ntHazard(g,b,scar,75,'陨星',12)
@@ -77062,7 +77058,7 @@ const a=datan2(b.y-q.y,b.x-q.x);
 return ntWalkTo(g,u,ntNear(b,b.x+dcos(a)*151,b.y+dsin(a)*151),14)
 }
 const r=ntReacts(g,u,j);
-if(!r.forgot&&g.t>=j.t0+r.late){
+if(!r.forgot&&g.t>=j.t0+(u===g.player?r.late:Math.max(r.late,4.2+u.id%3*.3))){
 u.target=q.id;
 const intr=u.sk.find(k=>SK[k]?.intr&&!u.cds[k]);
 if(intr)castSk(g,u,intr);
@@ -77105,7 +77101,7 @@ reset(g,b,s){if(!s.claimed)s.hard=false},
 area:{
 start(g,b,n){n.next=g.t+25;n.beat=g.t+12;n.title='偷招'},
 tick,duty,top,rest:(g,b,n,e)=>!!e.ntPart,
-target(g,b,n,u){return u===g.tank?b:g.byId[n.cast?.guard]||b},
+target(g,b,n,u){return u===g.tank||u!==g.player&&n.cast&&g.t<n.cast.t0+3?b:g.byId[n.cast?.guard]||b},
 status(g,b,n){
 if(n.cast)return '献星 '+Math.max(0,9-n.cast.age).toFixed(1)+'秒 · 破影卫';
 if(n.prize?.until>g.t)return SK[n.prize.id].n+' ×2.2 · '+Math.ceil(n.prize.until-g.t)+'秒';
@@ -77132,7 +77128,6 @@ c.fillStyle='#f9ba4d';c.fill();c.stroke();txt(c,Math.ceil(a.until-g.t)+'秒',0,1
 c.restore();return r
 }
 })();
-bpTune('nt_king',[1,1.1,1.17],[0.88,1.25,1.4]);
 (()=>{
 function arrange(g,j,live){
 const c=j.center,L=live.length;
@@ -77293,7 +77288,6 @@ area:{...NT_BRIDGE,start(g,b,n){NT_BRIDGE.start(g,b,n);n.ring=g.t+20;n.next=g.t+
 status(g,b,n){return n.cast?.kind==='ring'?'结阵 · 漏守 '+n.cast.misses+'/3':NT_BRIDGE.status(g,b,n)}}
 })
 })();
-bpTune('nt_wolf',[1.28,1.17,1.32],[1.24,1.15,1.22]);
 (()=>{
 function image(j,u){
 const x=j.x-u.x,y=j.both?j.y-u.y:0,d=len2(x,y);
@@ -77466,7 +77460,6 @@ const mx=I.mx;I.mx=-mx;
 try{return input(g,p,I)}finally{I.mx=mx}
 }
 })();
-bpTune('nt_witch',[1.28,1.26,1.35],[1.28,1.16,1.22]);
 MOB.t_hundun.abil=[];
 const ydFaceList=['eye','mouth','ear','nose'];
 const ydFaceInfo={eye:['眼',14,'#82ecff'],ear:['耳',12,'#e9a7fa'],nose:['鼻',11,'#8ef2ba'],mouth:['口',15,'#ff9d76']};
@@ -78148,27 +78141,29 @@ if(typeof ydFeiDraw==='function')ydFeiDraw(c,g,b,s,t)
 },
 reset(g,b,s){if(s.belly)ydTaoLeave(g,b,s,true);g.ydPots=null}
 });
-bpTune('t_tuo',[1.4, 2.11, 2.12],null);
-bpTune('t_lei',[1.71, 1.36, 1.49],[1.37, 1.16, 1.27]);
-bpTune('t_taowu',[1.21, 1.58, 1.67],[1.55, 1.16, 1.25]);
+bpTune('t_fei',null,[1.14, 1.12, 1.22]);
+bpTune('t_taowu',[1.21, 1.7, 1.8],[1.45, 1.2, 1.3]);
+bpTune('t_tuo',[1.2, 2.15, 2.15],[1.55, 1.2, 1.3]);
 bpTune('t_qiongqi',[1.28, 1.36, 1.38],[1.43, 1.16, 1.26]);
-bpTune('t_yong',null,[1.65, 1.16, 1.25]);
-bpTune('t_hundun',[1.43, 2.32, 2.26],[1.8, 1.15, 1.25]);
-bpTune('tq_gonggong',[1.21, 1.72, 1.88],[1.32, 1.15, 1.23]);
-bpTune('tq_chen',null,[1.43, 1.15, 1.23]);
-bpTune('tq_zhurong',[1.14, 1.68, 1.75],[1.65, 1.15, 1.23]);
-bpTune('nt_count',[1.1, 2.13, 2.06],[1.245, 1.16, 1.22]);
-bpTune('nt_siren',[1.27, 2.11, 2.15],null);
-bpTune('nt_gargoyle',[1.35, 1.91, 1.98],[1.32, 1.15, 1.24]);
-bpTune('nt_king',[0.87, 1.58, 1.66],[1.06, 1.25, 1.4]);
-bpTune('t_taotie',[1.14, 1.42, 1.49],[1.56, 1.15, 1.24]);
-bpTune('nt_rider',[1.35, 1.24, 1.35],null);
-bpTune('tq_chiyou',null,[1.96, 1.11, 1.17]);
-bpTune('tq_xiangliu',null,[2.24, 1.15, 1.23]);
-bpTune('nt_witch',[1.53, 1.68, 1.79],[1.31, 1.16, 1.22]);
+bpTune('t_lei',[1.5, 1.65, 1.78],[1.37, 1.16, 1.27]);
+bpTune('t_hundun',[1.2, 2.4, 2.35],[1.45, 1.3, 1.4]);
+bpTune('t_yong',null,[1.3, 1.3, 1.4]);
+bpTune('t_taotie',[1.05, 1.5, 1.57],[1.35, 1.2, 1.3]);
+bpTune('tq_xiqu',[1.15, 1.35, 1.45],[1.37, 1.105, 1.17]);
 bpTune('tq_kunpeng',[1.16, 1.41, 1.56],[1.235, 1.15, 1.23]);
-bpTune('tq_xiqu',null,[1.37, 1.105, 1.17]);
-bpTune('nt_wolf',[1.28, 1.24, 1.37],null);
+bpTune('tq_xiangliu',[1.1, 1.1, 1.15],[2.24, 1.15, 1.23]);
+bpTune('tq_chen',null,[1.36, 1.17, 1.26]);
+bpTune('tq_zhurong',[1.12, 1.45, 1.5],[1.5, 1.2, 1.3]);
+bpTune('tq_ge',[1.1, 1.1, 1.15],[1.31, 1.17, 1.24]);
+bpTune('tq_chiyou',null,[1.92, 1.11, 1.17]);
+bpTune('tq_gonggong',[1.21, 1.72, 1.88],[1.32, 1.15, 1.23]);
+bpTune('nt_gargoyle',[1.3, 1.8, 1.85],[1.32, 1.15, 1.24]);
+bpTune('nt_wolf',[1.28, 1.24, 1.37],[1.24, 1.15, 1.22]);
+bpTune('nt_count',[1.1, 2.06, 2],[1.245, 1.16, 1.22]);
+bpTune('nt_witch',[1.53, 1.68, 1.79],[1.31, 1.16, 1.22]);
+bpTune('nt_rider',[1.35, 1.24, 1.35],[1.65, 1.26, 1.4]);
+bpTune('nt_siren',[1.27, 2.11, 2.15],[1.2, 1.2, 1.3]);
+bpTune('nt_king',[0.83, 1.58, 1.66],[0.93, 1.3, 1.45]);
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function khQuality(){

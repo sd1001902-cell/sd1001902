@@ -109,4 +109,3 @@ khPlan('t_tuo',{
   heal(g,b,s,src,tg,v){return v*(src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
   draw:ydDrumDraw
 });
-bpTune('t_tuo',[1.42,1.33,1.55],[1.76,1.16,1.26]);

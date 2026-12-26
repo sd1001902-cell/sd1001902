@@ -91,4 +91,3 @@
     reset(g,b,s,won){if(won&&!g.night?.broken?.leg)s.hard=false;delete b.ntBroken}
   })
 })();
-bpTune('nt_gargoyle',[1.31,1.19,1.36],[1.22,1.15,1.24]);

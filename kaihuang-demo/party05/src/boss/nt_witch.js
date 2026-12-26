@@ -172,4 +172,3 @@
     try{return input(g,p,I)}finally{I.mx=mx}
   }
 })();
-bpTune('nt_witch',[1.28,1.26,1.35],[1.28,1.16,1.22]);

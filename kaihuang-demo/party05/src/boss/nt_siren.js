@@ -119,4 +119,3 @@
     damage:ntSpokenPower,heal:ntSpokenPower
   })
 })();
-bpTune('nt_siren',[1.34,1.34,1.47],[1.2,1.20,1.3]);
