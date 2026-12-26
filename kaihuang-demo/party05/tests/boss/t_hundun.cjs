@@ -1,0 +1,16 @@
+module.exports=function(g,b,s,assert){
+  const p=g.player;for(const u of g.party){u.x=b.x+150;u.y=b.y}
+  p.x=b.x+50;assert.equal(pickTarget(g,b).id,p.id);assert.equal(s.plan.damage(g,b,s,b,p,100,{melee:true}),60);
+  for(const hp of [1,.7,.4]){
+    b.stun=0;b.hp=b.hpMax*hp;g.t=s.start+15;s.plan.tick(g,b,s,TICK);
+    assert.equal(s.dig.list.length,2);
+    if(!g.heroic&&hp===1)assert.deepEqual(s.dig.list,['eye','eye']);
+    const k=s.dig.list[0];p.x=b.x-90;s.plan.hit(g,b,s,p,b,b.hpMax*.013);
+    assert(s.open[k]);assert.equal(b.stun,4)
+  }
+  assert.equal(Object.keys(s.open).length,3);assert(!s.hard);
+  b.stun=0;b.hp=.2*b.hpMax;s.plan.tick(g,b,s,TICK);p.x=s.last.x;p.y=s.last.y;
+  s.plan.tick(g,b,s,.75);s.plan.hit(g,b,s,p,b,b.hpMax*.02);assert(s.hard);assert.equal(Object.keys(s.open).length,4);
+  g.t++;s.plan.tick(g,b,s,TICK);assert(Math.abs(b.hp/b.hpMax-.195)<.001);
+  b.stun=0;ydFaceCast(g,b,s,'ear');for(const u of g.party)u.y+=170;ydFaceEnd(g,b,s);assert.equal(b.stun,1.5)
+}

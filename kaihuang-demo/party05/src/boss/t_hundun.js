@@ -1,0 +1,169 @@
+// 浑沌 · 凿窍。开眼前只凭距离找人；各窍的独立时钟共用一个读条，避免互相覆盖。
+MOB.t_hundun.abil=[];
+const ydFaceList=['eye','mouth','ear','nose'];
+const ydFaceInfo={eye:['眼',14,'#82ecff'],ear:['耳',12,'#e9a7fa'],nose:['鼻',11,'#8ef2ba'],mouth:['口',15,'#ff9d76']};
+{
+  const old=pickTarget;
+  pickTarget=function(g,e){
+    const s=g.bp;
+    if(s?.id!=='t_hundun'||e!==s.boss||s.open.eye)return old(g,e);
+    let best=null,d=Infinity;
+    for(const p of liveP(g)){const r=dist(e,p);if(r<d){d=r;best=p}}
+    if(best)e.target=best.id;
+    return best
+  }
+}
+function ydFaceStart(g,b,s,extra=false){
+  const pool=ydFaceList.filter(k=>!s.open[k]);
+  if(!pool.length)return;
+  const pull=()=>pool.splice((g.rnd()*pool.length)|0,1)[0];
+  const fixed=!s.rounds&&!g.heroic;
+  const list=extra?[pool[0]]:fixed?['eye','eye']:[pull(),pull()];
+  const q=s.dig={at:g.t,until:g.t+9,list,extra,dmg:[0,0],need:b.hpMax*.012};
+  if(!extra)bpRound(g);
+  b.swing=null;b.bc={id:'dig',n:'凿窍 · '+list.map(k=>ydFaceInfo[k][0]).join(' / '),t:0,dur:9,intr:0,hard:1,ab:{}};b.wind=9;
+  khCall(g,'dig',extra?'最后一窍 · 凿开会流血':'站在想凿的一侧打')
+}
+function ydFaceOpen(g,b,s,i,win){
+  const q=s.dig,k=q.list[i];
+  b.wind=0;b.bc=null;s.dig=null;
+  if(q.extra&&!win)return;
+  s.open[k]=g.t+ydFaceInfo[k][1];
+  if(win)ydVulnerable(b,1,4,4);
+  else khReviewFault(g,s.id);
+  if(q.extra){s.hard=true;s.bleed=g.t+1}
+  khCall(g,'faceOpen','开'+ydFaceInfo[k][0]+'窍'+(win?' · 晕四秒':''))
+}
+function ydFaceSelect(g,b,s,u){
+  const a=s.dig.list;
+  if(a.length===1)return 0;
+  if(!g.player.alive)return ydFaceList.indexOf(a[0])<ydFaceList.indexOf(a[1])?0:1;
+  if(s.strategy&&a.includes(s.strategy)&&a[0]!==a[1])return a[0]===s.strategy?1:0;
+  return g.player.x>=b.x?1:0
+}
+function ydFaceCast(g,b,s,k){
+  const alive=liveP(g);
+  if(!alive.length)return;
+  s.open[k]=g.t+ydFaceInfo[k][1];
+  const v=s.cast={k,at:g.t,end:g.t+2,angle:b.face,x:b.x,y:b.y};
+  const rank=p=>p.dmg+p.heal-(s.old[p.id]||0);
+  if(k==='ear'){
+    const u=alive.sort((x,y)=>rank(y)-rank(x))[0];v.x=u.x;v.y=u.y;v.mark=u
+  }else if(k==='nose'){
+    v.mark=alive.sort((x,y)=>x.hp/x.hpMax-y.hp/y.hpMax)[0]
+  }else if(k==='mouth')v.mark=g.tank?.alive?g.tank:pickTarget(g,b);
+  b.swing=null;b.bc={id:'sense',n:{eye:'怒视',ear:'闻声',nose:'嗅血',mouth:'张口'}[k],t:0,dur:2,intr:0,hard:1,ab:{}};b.wind=2
+}
+function ydFaceEnd(g,b,s){
+  const v=s.cast;s.cast=null;b.wind=0;b.bc=null;
+  const hit=(p,n,name)=>{
+    if(p===g.player&&p!==g.tank)khReviewFault(g,s.id);
+    // 闻声未躲开又站在原处，下一次听得更准。主动换位可消掉追声。
+    if(g.heroic&&v.k==='ear'){
+      const old=s.noise[p.id],chain=old&&g.t-old.at<27&&dist(p,old)<=90?old.chain+1:1;
+      s.noise[p.id]={x:p.x,y:p.y,at:g.t,chain};
+      if(chain>1){n+=Math.min(1,.48*(chain-1));khCall(g,'noise','闻声 · 原地再中伤害加重')}
+    }
+    raidHit(g,b,p,n,name)
+  };
+  if(v.k==='eye'){
+    for(const p of liveP(g))if(Math.abs(angDiff(v.angle,ydBearing(v,p)))<=PI/3)hit(p,.4,'怒视')
+  }else if(v.k==='ear'){
+    const hurt=liveP(g).filter(p=>dist(v,p)<=90);
+    if(hurt.length)for(const p of hurt)hit(p,.6,'闻声');
+    else ydVulnerable(b,1,1.5,1.5)
+  }else if(v.k==='nose'){
+    const p=liveP(g).sort((x,y)=>x.hp/x.hpMax-y.hp/y.hpMax)[0];
+    if(p&&p.hp<=.7*p.hpMax){
+      const q=ydPolar(p,ydBearing(p,b),b.r+p.r+3);
+      b.x=q.x;b.y=q.y;clampB(g,b);hit(p,.45,'嗅血')
+    }else ydVulnerable(b,1,2.5,2.5)
+  }else if(v.mark?.alive)hit(v.mark,.65,'张口')
+}
+function ydFaceDraw(c,g,b,s,t){
+  c.save();
+  const [x,y]=W2S(b.x,b.y);
+  // 用随场上首领移动的墨面盖住面部，再随开启的窍绘制眼、耳、鼻和口。
+  const scale=khBossHeight(b)*VIEW.z/155;
+  c.save();c.translate(x,y-85*scale+dsin(t*3)*2);c.scale(1.35*scale,1.35*scale);
+  const oval=(x,y,w,h,color,angle=0)=>{c.beginPath();c.ellipse(x,y,w,h,angle,0,TAU);c.fillStyle=color;c.fill()};
+  oval(0,1,25,20,'#281528db');oval(-1,0,23,19,'#622135b0');
+  for(const side of [-1,1]){
+    if(s.open.ear){oval(side*23,-2,6,11,'#e98cba',side*.42);oval(side*23,-2,3,7,'#52203e',side*.42)}
+    if(s.open.eye){oval(side*10,-6,7,4,'#d6ffff',-side*.27);oval(side*10,-6,2,4,'#23647f')}
+    if(s.open.nose)oval(side*3,2,2,3,'#abedbd',side*.5)
+  }
+  if(s.open.mouth){oval(0,11,10,6,'#e46557');oval(0,10,8,4,'#270c21');oval(0,8,6,1.5,'#ffe9bb')}
+  c.restore();
+  if(s.last&&!s.extra&&!s.dig){ydDisc(c,s.last,36,'#ffd671','#df83334b');ydSign(c,s.last,'站稳开末窍','#ffe099',-30)}
+  if(s.dig)s.dig.list.forEach((k,i)=>{
+    const v=ydPolar(b,i?0:PI,86),co=ydFaceInfo[k][2],n=Math.floor(Math.min(1,s.dig.dmg[i]/s.dig.need)*100);
+    ydDisc(c,v,34,co,'#321d37c2');ydSign(c,v,ydFaceInfo[k][0]+' '+n+'%',co,-3,13)
+  });
+  const v=s.cast;
+  if(v?.k==='eye')ydTurnBow(c,v,v.angle,PI/3,660,'#ff8355','#d641273b');
+  if(v?.k==='ear'){ydDisc(c,v,90,'#ff8074','#e24e4255');ydDisc(c,v,90*(v.end-g.t)/2,'#ffb96a',null)}
+  if(v?.k==='nose'&&v.mark){ydPathInk(c,[b,v.mark],'#9ef5ac',3);ydSign(c,v.mark,'嗅血 · 抬过七成','#9dfda8',-82)}
+  if(v?.k==='mouth'){ydTurnBow(c,b,v.angle,PI/3,135,'#ffda85','#d9882f42');ydSign(c,b,'正面伤害 ×1.5','#ffdf89',-109)}
+  c.restore()
+}
+khPlan('t_hundun',{
+  name:'凿窍',title:'七窍成',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
+  fault:['凿窍或躲避失误','集火一侧，躲开闻声和怒视'],
+  init(g,b,s){Object.assign(s,{hard:false,open:{},noise:{},log:[],old:{},sample:g.t})},
+  tick(g,b,s,dt){
+    if(g.t>=s.sample){
+      s.sample=g.t+.25;
+      const now={};for(const u of g.party)now[u.id]=u.dmg+u.heal;s.log.push({at:g.t,v:now});
+      while(s.log.length&&s.log[0].at<=g.t-4)s.old=s.log.shift().v
+    }
+    if(s.bleed&&g.t>=s.bleed){b.hp=Math.max(1,b.hp-.005*b.hpMax);s.bleed++}
+    if(s.dig){
+      if(g.t>=s.dig.until)ydFaceOpen(g,b,s,(g.rnd()*s.dig.list.length)|0,false);
+      return
+    }
+    if(s.cast){if(g.t>=s.cast.end)ydFaceEnd(g,b,s);return}
+    if(b.stun>0)return;
+    if(!s.rounds&&g.t>=s.start+15||s.rounds===1&&b.hp<=b.hpMax*.7||s.rounds===2&&b.hp<=b.hpMax*.4){ydFaceStart(g,b,s);return}
+    if(!s.extra&&s.rounds===3&&b.hp<=b.hpMax*.2){
+      if(!s.last){s.last=ydPolar(b,PI,172);s.last.r=36;clampB(g,s.last);khCall(g,'last','可选 · 踩金印凿开末窍')}
+      s.hold=g.player.alive&&dist(g.player,s.last)<36?(s.hold||0)+dt:0;
+      if(s.hold>=.7){s.extra=true;ydFaceStart(g,b,s,true);return}
+    }
+    const k=ydFaceList.filter(k=>s.open[k]<=g.t).sort((x,y)=>s.open[x]-s.open[y])[0];
+    if(k)ydFaceCast(g,b,s,k)
+  },
+  hit(g,b,s,u,v,amt){
+    if(!s.dig||v!==b||u?.team!==0||!amt)return;
+    const i=s.dig.extra?0:+(u.x>=b.x);
+    if((s.dig.dmg[i]+=amt)>=s.dig.need)ydFaceOpen(g,b,s,i,true)
+  },
+  damage(g,b,s,u,v,amt,o){
+    if(!s.open.eye&&u===b&&o.melee)return amt*.6;
+    if(v===b&&s.cast?.k==='mouth'&&u&&Math.abs(angDiff(s.cast.angle,ydBearing(b,u)))<=PI/3)return amt*1.5;
+    return amt
+  },
+  task(g,b,s){return s.dig||s.cast},
+  duty(g,b,s,u){
+    if(s.dig){
+      if(u!==g.player&&g.t<s.dig.at+.45)return 0;
+      const i=ydFaceSelect(g,b,s,u),q=ydPolar(b,(i?0:PI)+((u.id%7)-3)*.17,CLS[u.cls].auto?.melee?75:152);
+      q.r=u.r;clampB(g,q);return ydAim(g,u,q,17,b)
+    }
+    const v=s.cast;
+    if(v?.k==='ear'&&dist(u,v)<108){
+      const q=ydPolar(v,ydBearing(v,u),132);q.r=u.r;clampB(g,q);return ydAim(g,u,q,8)
+    }
+    if(v?.k==='eye'&&u!==g.tank&&Math.abs(angDiff(v.angle,ydBearing(b,u)))<1.16)return ydAim(g,u,ydPolar(b,v.angle+PI,94),16,b);
+    if(v?.k==='mouth'&&u!==g.tank&&roleOf(u)==='dps'&&Math.abs(angDiff(v.angle,ydBearing(b,u)))>PI/3){
+      const q=ydPolar(b,v.angle+((u.id%5)-2)*.24,CLS[u.cls].auto?.melee?77:122);
+      if(dist(q,u)<(v.end-g.t)*128)return ydAim(g,u,q,16,b)
+    }
+    if(!s.open.eye){
+      if(u===g.tank)return ydAim(g,u,b,b.r+u.r+2);
+      if(CLS[u.cls].auto?.melee&&dist(u,b)<b.r+u.r+18)return ydAim(g,u,ydPolar(b,ydBearing(b,u),b.r+u.r+23),3)
+    }
+    return 0
+  },
+  draw:ydFaceDraw
+});
