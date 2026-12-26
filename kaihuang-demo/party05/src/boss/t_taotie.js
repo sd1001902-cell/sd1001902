@@ -58,7 +58,7 @@ function ydTaoSide(g,inner,units,fn){
 }
 // 仅在饕餮战中启用两套寻敌名单。所有调用返回后恢复全团，用真实全团判断胜负。
 {
-  const map=clampMap,bound=clampB,clip=ydClamp,ai=mobAI,crew=botAI,tick=mech3Tick,
+  const map=clampMap,bound=clampB,clip=ydClamp,ai=mobAI,crew=botAI,pick=pickTarget,reset=mobReset,
     raid=ydRaidTick,draw=drawYd,ground=drawBigGround,hold=ydMeleeHold;
   ydMeleeHold=function(g,u,id){
     const r=g.r3;
@@ -69,19 +69,31 @@ function ydTaoSide(g,inner,units,fn){
   clampMap=function(g,u){return u.belly?ydTaoBound(u):map(g,u)};
   clampB=function(g,u){return u.belly?ydTaoBound(u):bound(g,u)};
   ydClamp=function(g,u,m){return u.belly?ydTaoBound(u):clip(g,u,m)};
+  // 只在首领选仇恨时隐藏腹内成员。普攻、饥饿结算死亡时必须看到全团。
+  let outerBoss=null;
   mobAI=function(g,u,dt){
     if(u.mob==='yd_stomach'){u.mx=u.my=0;return}
     if(!g.bp?.belly||u!==g.bp.boss)return ai(g,u,dt);
+    outerBoss=u;
+    try{return ai(g,u,dt)}finally{outerBoss=null}
+  };
+  pickTarget=function(g,u){
+    if(u!==outerBoss)return pick(g,u);
     if(g.byId[u.target]?.belly)u.target=0;
-    return ydTaoSide(g,false,false,()=>ai(g,u,dt))
+    if(g.byId[hasBuff(u,'taunt')?.by]?.belly)rmBuff(u,'taunt');
+    if(g.byId[u.khPull]?.belly)u.khPull=0;
+    return ydTaoSide(g,false,false,()=>pick(g,u))
+  };
+  mobReset=function(g,u){
+    // 最后一名外场成员也可能在本拍选目标前被普攻击倒。只拦截此次无目标脱战。
+    if(u===outerBoss&&g.bp?.belly&&g.party.some(p=>p.alive&&p.belly===g.bp.belly)){
+      u.target=u.mx=u.my=u.wind=0;u.swing=u.bc=null;return
+    }
+    return reset(g,u)
   };
   botAI=function(g,u,dt){
     if(!g.bp?.belly)return crew(g,u,dt);
     return ydTaoSide(g,!!u.belly,true,()=>crew(g,u,dt))
-  };
-  mech3Tick=function(g,dt){
-    if(!g.bp?.belly)return tick(g,dt);
-    return ydTaoSide(g,false,false,()=>tick(g,dt))
   };
   ydRaidTick=function(g,dt){raid(g,dt);ydTaoPots(g,dt)};
   drawYd=function(c,g,t){draw(c,g,t);ydTaoDrawPots(c,g,t)};
