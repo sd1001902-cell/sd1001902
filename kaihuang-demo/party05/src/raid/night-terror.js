@@ -73,13 +73,21 @@ const NT_TERROR=(()=>{
   const rule=g=>g.heroic?RULE.heroic:RULE.normal;
   const arenaOf=b=>b.arena||{x:b.x,y:b.y,r:480};
   /* ---------------- 形状 ---------------- */
+  // 棱光根部细，贴着女巫也有缝可站，过了标准宽度再慢慢变宽，远程不能站远了就不动。没写 taper 的长条一律等宽。
+  const beam=(s,al)=>s.taper?Math.min(Math.max(0,al)*s.taper,s.hw+Math.max(0,al-s.hw/s.taper)*.1):s.hw;
+  // 长条的外框，画面和判定用同一组边。
+  function strip(s,len=s.len){
+    if(!s.taper)return [[0,-s.hw],[len,-s.hw],[len,s.hw],[0,s.hw]];
+    const k=Math.min(len,s.hw/s.taper),w=beam(s,k),e=beam(s,len);
+    return [[0,0],[k,-w],[len,-e],[len,e],[k,w]];
+  }
   function inside(s,x,y,pad=0){
     switch(s.k){
       case 'circle':return len2(x-s.x,y-s.y)<=s.r+pad;
       case 'ring':{const d=len2(x-s.x,y-s.y);return d>=s.r0-pad&&d<=s.r1+pad}
       case 'strip':{
         const dx=x-s.x,dy=y-s.y,c=dcos(s.a),sn=dsin(s.a),al=dx*c+dy*sn,pe=Math.abs(-dx*sn+dy*c);
-        return al>=-pad&&al<=s.len+pad&&pe<=s.hw+pad;
+        return al>=-pad&&al<=s.len+pad&&pe<=beam(s,al)+pad;
       }
       case 'cone':{
         const d=len2(x-s.x,y-s.y);
@@ -109,9 +117,9 @@ const NT_TERROR=(()=>{
     }
     return out;
   }
-  function spokes(c,ang,count,len,hw){
+  function spokes(c,ang,count,len,hw,taper=0){
     const out=[];
-    for(let i=0;i<count;i++)out.push({k:'strip',x:c.x,y:c.y,a:ang+i*TAU/count,len,hw});
+    for(let i=0;i<count;i++)out.push({k:'strip',x:c.x,y:c.y,a:ang+i*TAU/count,len,hw,taper});
     return out;
   }
   function randIn(g,a,pad=60){
@@ -221,10 +229,11 @@ const NT_TERROR=(()=>{
         ],pct:.95,hard:1.15};
       }
       case 'prism':{
-        const c={x:b.x,y:b.y},cnt=hero?8:6;
+        // 英雄原来 8 道，离女巫 170 码内没有安全缝，近战整招够不着，人堆也最容易一次中三个。
+        const c={x:b.x,y:b.y},cnt=6,hw=hero?42:50,taper=hero?.25:0;
         return {waves:[
-          {at:g.t+W(2.6),shapes:spokes(c,ang,cnt,a.r*2,50)},
-          {at:g.t+W(3.8),shapes:spokes(c,ang+PI/cnt,cnt,a.r*2,50)}
+          {at:g.t+W(2.6),shapes:spokes(c,ang,cnt,a.r*2,hw,taper)},
+          {at:g.t+W(3.8),shapes:spokes(c,ang+PI/cnt,cnt,a.r*2,hw,taper)}
         ],pct:.95,hard:1.1};
       }
       case 'shardRain':{
@@ -449,11 +458,14 @@ const NT_TERROR=(()=>{
     for(const s of list)if(inside(s,x,y,pad))return true;
     return false;
   }
+  // 棱光的缝越靠近女巫越窄。近战少留几码余量，就能站在够得着她的地方，免得每招都跑出去。
+  const snug=(st,u)=>st.first?.v.shapes[0]?.taper&&CLS[u.cls]?.auto?.melee;
+  const room=(st,u,extra)=>snug(st,u)?u.r+(extra>6?8:4):u.r+extra;
   function score(g,b,u,st,x,y){
     const a=arenaOf(b);
     if(len2(x-a.x,y-a.y)>a.r-34||a.edges&&!ntRoomHas(a,x,y,22))return 1e9;
     let v=len2(x-u.x,y-u.y)/Math.max(110,u.spd||150);
-    if(unsafe(st.danger,x,y,u.r+16))v+=40;
+    if(unsafe(st.danger,x,y,room(st,u,16)))v+=40;
     if(unsafe(st.next,x,y,u.r+10))v+=2.2;
     // 原有的地面招（斩星、回斩、点名圈）还没落地的，也一起躲。
     for(const z of g.zones)if(z.team===0&&z.kind!=='soak'&&z.t>0&&inZone(z,x,y,u.r+12)&&!(isTank(g,u)&&z.kind==='cone'))v+=30;
@@ -466,6 +478,7 @@ const NT_TERROR=(()=>{
       return v+len2(x-u.x,y-u.y)*.004;
     }
     const melee=CLS[u.cls]?.auto?.melee,d=len2(x-b.x,y-b.y);
+    if(snug(st,u))v+=Math.max(0,d-b.r-u.r-MELEE_R)*.02;
     if(melee)v+=Math.max(0,d-150)*.0035;
     else if(roleOf(u)==='heal')v+=Math.max(0,d-420)*.002;
     else v+=Math.max(0,d-330)*.0025;
@@ -520,7 +533,7 @@ const NT_TERROR=(()=>{
       (khCrewMastery(g,u)>=10||(g.khDuty?.plan?.key===keyNow&&khCrewFocused(g,u,keyNow)));
     const mirror=prepared&&keyNow==='mirrorHalf',prism=prepared&&keyNow==='prism';
     if(mirror||prism)dutyHold(u);
-    if(!unsafe(st.danger,u.x,u.y,u.r+10)&&!crowd&&!zoned){
+    if(!unsafe(st.danger,u.x,u.y,room(st,u,10))&&!crowd&&!zoned){
       if(mirror&&st.next.length){
         const h=st.danger[0],c=dcos(h.a),s=dsin(h.a);
         const margin=-((u.x-h.x)*c+(u.y-h.y)*s);
@@ -535,7 +548,7 @@ const NT_TERROR=(()=>{
     }
     const T=n.tr,key=u.id;
     let d=T.plans?.[key];
-    if(!d||d.ver!==T.ver||g.t-d.t>.35||zoned||unsafe(st.danger,d.x,d.y,u.r+6)){
+    if(!d||d.ver!==T.ver||g.t-d.t>.35||zoned||unsafe(st.danger,d.x,d.y,room(st,u,6))){
       const p=plan(g,b,n,u,st);
       if(!p)return 0;
       d=(T.plans||(T.plans={}))[key]={x:p.x,y:p.y,ver:T.ver,t:g.t};
@@ -562,8 +575,7 @@ const NT_TERROR=(()=>{
       }
       case 'strip':{
         const c0=dcos(s.a),s0=dsin(s.a);
-        const pts=[[0,-s.hw],[s.len,-s.hw],[s.len,s.hw],[0,s.hw]];
-        pts.forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
+        strip(s).forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
         c.closePath();break;
       }
       case 'cone':{
@@ -612,7 +624,7 @@ const NT_TERROR=(()=>{
       if(s.k==='strip'){
         const c0=dcos(s.a),s0=dsin(s.a),L=s.len*q;
         c.beginPath();
-        [[0,-s.hw],[L,-s.hw],[L,s.hw],[0,s.hw]].forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
+        strip(s,L).forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
         c.closePath();c.fillStyle=col[1];c.fill();
       }else{
         const [x,y]=W2S(s.x,s.y),z=VIEW.z,r=(s.k==='circle'?s.r:s.k==='ring'?s.r1:s.len)*q;

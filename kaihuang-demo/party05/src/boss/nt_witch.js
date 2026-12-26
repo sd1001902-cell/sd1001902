@@ -164,6 +164,8 @@
   }
   ntPlan('nt_witch',{
     name:'倒影',title:'镜外人',hardTip:'每面镜子亲自集齐三片，并穿过一次镜心',remove:['碎镜'],terror:['prism'],
+    // 回响该读了就让它先读。原来镜子一收，棱光和回响同一拍出来，要躲光又要断法。
+    pause:(g,b,n)=>n.manor.cast<=g.t+.1||n.next-g.t<4.5,
     notes:['将女巫拉离镜面，防止多出黑镜洞','预留团疗应对漏片，打断万镜回响','自己绕开黑洞，倒影拾取银色镜片。其他人优先打银镜'],
     fault:['镜片未收齐','倒影和自己左右相反，英雄半血后上下也反'],
     task:g=>g.night?.cast,reset(g,b,s){if(!s.swapped)s.hard=false},
