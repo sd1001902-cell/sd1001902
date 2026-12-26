@@ -1,4 +1,6 @@
 // 蜚 · 枯地。只让中心被疫云盖住的草地复原，绝不按剩余时间删地。
+// 牢房半径四百，枯地太小就永远不缺落脚处，站位和清地都没有意义。
+const YD_FEI_R=125,YD_CLOUD_MAX=.6;
 function ydFeiCover(s,p,pad=0,early=false){
   return s.fields.some(f=>(early||f.dead)&&dist(f,p)<f.r+pad)
 }
@@ -6,7 +8,7 @@ function ydFeiPull(g,b,s){
   const F=fightBox(g),c={x:F.cx,y:F.cy};let best,low=Infinity;
   for(const r of [F.r-65,F.r-220,55]){
     for(let i=0;i<24;i++){
-      const p=ydPolar(c,i*TAU/24,r),d=dist(b,p);if(d<148)continue;
+      const p=ydPolar(c,i*TAU/24,r),d=dist(b,p);if(d<YD_FEI_R+56)continue;
       const gap=Math.min(...s.fields.map(f=>dist(f,p)-f.r));
       const v=d+(F.r-r)*.95+Math.max(0,90-gap)*15+Math.max(0,gap-100)*.2;
       if(v<low){best=p;low=v}
@@ -36,7 +38,7 @@ function ydFeiJobs(g,b,s){
 }
 function ydFeiCloud(g,b,s,z){
   // 英雄疫云的携带者原地再中，会留下新的病根。及时离开便能截断传染。
-  const u=g.player;
+  const u=g.player,mine=z.kh==='cloud';
   if(g.heroic&&s.id==='t_fei'&&z.kh==='cloud'&&u.alive){
     if(dist(u,z)>z.r)s.relapse=0;
     else{
@@ -46,20 +48,30 @@ function ydFeiCloud(g,b,s,z){
         plagueSpread(g,u,{fei:b.id,a,pct:a.pct*b.dmgK});
         khCall(g,'relapse','反复沾疫 · 传染两人')
       }
-      s.blight={x:z.x,y:z.y,r:92,dead:true,at:g.t}
+      s.blight={x:z.x,y:z.y,r:YD_FEI_R,dead:true,at:g.t}
     }
   }
   if(dist(b,z)<=z.r+b.r)ydVulnerable(b,1.25,8);
   const old=s.fields;
   s.fields=old.filter(f=>{
     if(f.dead&&dist(z,f)<=z.r){
-      s.hard=false;s.green.push({...f,until:g.t+1.4});return false
+      // 狠打法只看真人自己的疫云，队友清地不算在真人头上。
+      if(mine)s.hard=false;
+      s.green.push({...f,until:g.t+1.4});return false
     }
     return true
   })
   if(s.blight){
     s.fields.push(s.blight);s.blight=null
   }
+}
+// 疫云最多炸掉六成血。几朵同时炸开也合起来算，满血的人不会被一下带走。
+// 团本倍率和队友的天赋补正在这之后才乘，先除掉，封顶才是真正掉的血。
+function ydCloudCap(g,b,s,u,amt,o){
+  const top=u.hpMax*YD_CLOUD_MAX/((b.khRaidTune?.[o.raw?2:1]||1)*(g.dmgT?dgTalHit(g,u):1)),q=s.burst[u.id];
+  const used=q&&g.t-q.at<.6?q.sum:0,v=Math.min(amt,top-used);
+  s.burst[u.id]={at:used?q.at:g.t,sum:used+Math.max(0,v)};
+  return v
 }
 function ydFeiDuty(g,b,s,u){
   if(u===g.tank&&s.pull){
@@ -84,16 +96,19 @@ function ydFeiDuty(g,b,s,u){
   if(!melee)u.ai.goal=best;
   return ydAim(g,u,best,7,b)
 }
-function ydFeiDraw(c,g,b,s,t){
-  c.save();
+function ydFeiGround(c,g,b,s){
   for(const f of s.fields.concat(s.green)){
     const color=f.until?'#86f495':f.dead?'#bd9861':'#ffda58';
     ydDisc(c,f,f.r,color,f.until?'#3cc75a50':f.dead?'#130f18a8':'#f8ca365e',1.8);
-    for(let i=0;i<23;i++){
-      const q=ydPolar(f,i*2.4,f.r*Math.sqrt(i/24)),d=f.until?1-(f.until-g.t)/1.4:1;
+    for(let i=0;i<32;i++){
+      const q=ydPolar(f,i*2.4,f.r*Math.sqrt(i/33)),d=f.until?1-(f.until-g.t)/1.4:1;
       ydPathInk(c,[{x:q.x-6,y:q.y-6*d},q,{x:q.x+3,y:q.y-14*d}],color+'a3',1.3)
     }
   }
+}
+// 病气冒在人头上，枯地铺在脚下。
+function ydFeiDraw(c,g,b,s,t){
+  c.save();
   for(const u of liveP(g))if(hasBuff(u,'dot')?.fei===b.id){
     const [x,y]=W2S(u.x,u.y);
     for(let i=0;i<5;i++){
@@ -104,15 +119,17 @@ function ydFeiDraw(c,g,b,s,t){
   c.restore()
 }
 khPlan('t_fei',{
-  name:'枯地',title:'寸草不生',notes:['贴边拖，黄地变黑前离开','等疫潮站好再净化','近战疫云炸蜚，远程炸枯地中心'],
+  name:'枯地',title:'寸草不生',hardTip:'英雄，疫云不清枯地也不久站，主坦别让它踩枯地',notes:['贴边拖，黄地变黑前离开','等疫潮站好再净化','近战疫云炸蜚，远程炸枯地中心'],
   fault:['久站枯地','离开疫云，久站枯地伤害会加重'],
   init(g,b,s){
-    s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={}
+    s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={};s.burst={}
   },
   tick(g,b,s){
     if(g.t>=s.next){
       bpRound(g);s.next+=g.heroic?8:9;
-      s.task={x:b.x,y:b.y,r:ydFeiCover(s,b)?124.2:92,at:g.t+3.5};
+      // 疫潮不点主坦，主坦的狠打法看拉位：新枯地冒出来时，蜚不能还踩在旧的里面。
+      if(g.player===g.tank&&ydFeiCover(s,b))s.hard=false;
+      s.task={x:b.x,y:b.y,r:YD_FEI_R*(ydFeiCover(s,b)?1.35:1),at:g.t+3.5};
       s.fields.push(s.task);s.pull=ydFeiPull(g,b,s)
     }
     for(const f of s.fields)if(g.t>=f.at)f.dead=true;
@@ -122,6 +139,8 @@ khPlan('t_fei',{
         if(!ydFeiCover(s,u)){s.stay[u.id]=0;continue}
         const dwell=s.stay[u.id]=(s.stay[u.id]||0)+1;
         if(u===g.player&&dwell===2)khReviewFault(g,s.id);
+        // 第四秒起枯地才加重，狠打法也从这一下算久站。
+        if(u===g.player&&dwell>3)s.hard=false;
         const rot=g.heroic?Math.max(0,dwell-3)*.018:0;
         raidHit(g,b,u,((g.heroic?.025:.02)+rot)*b.dmgK,'枯地')
       }
@@ -133,6 +152,6 @@ khPlan('t_fei',{
     ydFeiJobs(g,b,s)
   },
   task(g,b,s,u){return hasBuff(u,'dot')?.ydJob||s.task},
-  duty:ydFeiDuty,draw:ydFeiDraw
+  damage(g,b,s,u,v,amt,o){return u===b&&v.team===0&&o.khN==='疫云'?ydCloudCap(g,b,s,v,amt,o):amt},
+  duty:ydFeiDuty,ground:ydFeiGround,draw:ydFeiDraw
 });
-bpTune('t_fei',null,[1.14,1.12,1.22]);

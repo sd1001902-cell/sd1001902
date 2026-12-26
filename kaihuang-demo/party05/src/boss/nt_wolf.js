@@ -1,5 +1,9 @@
 /* 蚀月狼王。位置按极角顺序分配，再试所有循环偏移以缩短全团跑路。 */
 (()=>{
+  // 自己那格画大一圈，守得也宽一点。扑下来的判定仍按原来的大小，不会多挨打。
+  const OWN=40;
+  const limit=g=>g.heroic?2:3;
+  const seat=(g,j,z,u)=>dist(z,u)<=(z===j.main&&u===g.player?OWN:31);
   function arrange(g,j,live){
     const c=j.center,L=live.length;
     const seats=live.map(u=>({u,a:datan2(u.y-c.y,u.x-c.x)})).sort((a,b)=>a.a-b.a);
@@ -27,7 +31,8 @@
   function show(g,j){
     const gold=++j.wave===j.count;
     const w=j.attack={gold,t:g.t,end:g.t+1.2,cells:[]};
-    if(gold||j.wave===1)w.cells.push(j.main);
+    // 英雄第三爪仍落在自己这格。只守一爪的话，站不站位都一样。
+    if(gold||j.wave===1||g.heroic&&j.wave===3)w.cells.push(j.main);
     if(!gold){
       const count=Math.min(j.cells.length,g.heroic||j.wave%2?3:2);
       while(w.cells.length<count){
@@ -36,21 +41,24 @@
       }
     }
     j.next+=7.8/(j.count-1);
-    if(w.cells.includes(j.main))ntSay(g,gold?'金狼头 · 让开！':'红爪 · 按任意技能',w.end)
+    if(w.cells.includes(j.main))ntSay(g,gold?'金狼头 · 引来就让开':'红爪 · 按任意技能',w.end)
   }
   function defend(g,u,n){
     const w=n.cast?.attack;
     if(!w||w.gold||w.end<g.t||!u.alive||u.stun>0)return;
-    const z=w.cells.find(p=>!p.guarded&&dist(p,u)<=31);
+    const z=w.cells.find(p=>!p.guarded&&seat(g,n.cast,p,u));
     if(z)z.guarded=u.id
   }
   function resolve(g,b,n,j){
     const w=j.attack,L=j.cells.length;
     for(const p of w.cells){
+      if(!w.gold&&p===j.main&&p.guarded!==g.player.id)g.bp.hard=false;
       if(w.gold){
         const hit=g.party.find(u=>u.alive&&dist(p,u)<=31);
+        if(w.bait!==g.player.id||hit===g.player)g.bp.hard=false;
         ntDrop(g);
         if(hit){raidHit(g,b,hit,.45,'金狼扑击');if(g.state==='play')ntPlanFail(g,'ring','金狼扑击 · 下次让开')}
+        else if(!w.bait){n.miss++;khReviewFault(g,'ring');ntNote(g,false,'金格没人引 · 狼王没扑空')}
         else{
           b.x=j.center.x;b.y=j.center.y;b.act='down';b.stun=2;b.swing=null;
           n.weak=g.t+8;n.weakK=1.4;ntNote(g,true,'狼王栽倒 · 易伤八秒')
@@ -74,9 +82,10 @@
     }
     for(const p of w.cells)delete p.guarded;
     j.attack=null;
-    if(j.misses>=3){
-      ntDrop(g);ntPlanFail(g,'ring','漏守三格 · 群嚎');
-      n.howl=g.t;n.snared=false;bridgeWolfCycle(g,b,n)
+    if(j.misses>=limit(g)){
+      ntDrop(g);ntPlanFail(g,'ring','漏守'+(g.heroic?'两':'三')+'格 · 群嚎',false);
+      // 英雄只漏两格就嚎，伤害照挨，但不记关键失误。不然一个人站错三轮就团灭。
+      n.lone=g.heroic;n.howl=g.t;n.snared=false;bridgeWolfCycle(g,b,n);n.lone=false
     }
   }
   function tick(g,b,n,dt){
@@ -95,6 +104,11 @@
     // 伤亡发生在扑击过程中时，先结算亮出的格子再重排，预警与命中判定不能错位。
     if(!j.attack&&j.cells.length!==live.length)arrange(g,j,live);
     if(!j.attack&&g.t>=j.next-1e-6)show(g,j);
+    // 金爪要有人在格里引，落下前再走开，狼王才会扑空栽倒。
+    if(j.attack?.gold&&!j.attack.bait){
+      const p=g.player,z=j.main,u=p.alive&&seat(g,j,z,p)?p:g.party.find(u=>u.alive&&dist(z,u)<=31);
+      if(u)j.attack.bait=u.id
+    }
     if(j.attack&&g.t>=j.attack.end-1e-6)resolve(g,b,n,j)
   }
   function duty(g,b,n,u){
@@ -124,7 +138,7 @@
     for(const z of j.cells){
       const lit=j.attack?.cells.includes(z),own=z===j.main;
       const col=z.guarded?'#7dffd1':lit?(j.attack.gold?'#ffcf54':'#ff5654'):own?'#e2ffff':'#96bee3';
-      ntDisk(c,z,29,col,col+(lit?'86':'42'),own?4:2)
+      ntDisk(c,z,own?OWN:29,col,col+(lit?'86':own?'55':'2c'),own?5:1.5)
     }
   }
   function glyph(c,gold,x,y){
@@ -148,17 +162,22 @@
       if(z.guarded)txt(c,'✓',x,y+10,'bold 16px '+FONT,'#9bffc3','center',2);
       else glyph(c,j.attack.gold,x,y+8)
     }
-    if(!j.attack?.cells.includes(j.main))ntDisk(c,j.main,30,'#e4fff9',null,2.6)
+    // 自己那格头上悬一个箭头，十个格子里一眼找到。
+    if(g.player.alive&&j.main.id===g.player.id&&!j.main.guarded){
+      const [x,y]=W2S(j.main.x,j.main.y),h=y-(j.attack?.cells.includes(j.main)?30:16)-3*dsin(t*6);
+      c.beginPath();c.moveTo(x-9,h-13);c.lineTo(x+9,h-13);c.lineTo(x,h);c.closePath();
+      c.fillStyle='#e4fff9';c.fill();c.lineWidth=2;c.strokeStyle='#1c2a3a';c.stroke()
+    }
+    if(!j.attack?.cells.includes(j.main))ntDisk(c,j.main,OWN,'#e4fff9',null,3)
   }
   ntPlan('nt_wolf',{
-    name:'结阵',title:'驯狼人',remove:['追迹'],
-    notes:['结阵各守一格，挡红爪能震晕幼狼','血痕抬过八成，红爪按治疗也算','亮格守红爪按技能，金狼头让开，猎索从中间穿'],
-    fault:['狼群破阵','红爪按任意技能，金狼头让开。漏守三格触发群嚎'],
+    name:'结阵',title:'驯狼人',hardTip:'自己格的红爪全守住，金爪引来再躲开',remove:['追迹'],
+    notes:['结阵各守一格，挡红爪能震晕幼狼','血痕抬过八成，红爪按治疗也算','守住自己的格，红爪按技能，金狼头引来再让开'],
+    fault:['狼群破阵','红爪按任意技能。金狼头先站着引，落下前让开'],
     task:g=>g.night?.cast?.attack||g.night?.cast,
     block(g,u,id,loud,basic,n){if(loud&&!basic&&u===g.player)defend(g,u,n)},
     used(g,u,id,basic,n){if(!basic&&u===g.player&&khPlayerControl(g))defend(g,u,n)},
     area:{...NT_BRIDGE,start(g,b,n){NT_BRIDGE.start(g,b,n);n.ring=g.t+20;n.next=g.t+35},tick,duty,top,ground,
-      status(g,b,n){return n.cast?.kind==='ring'?'结阵 · 漏守 '+n.cast.misses+'/3':NT_BRIDGE.status(g,b,n)}}
+      status(g,b,n){return n.cast?.kind==='ring'?'结阵 · 漏守 '+n.cast.misses+'/'+limit(g):NT_BRIDGE.status(g,b,n)}}
   })
 })();
-bpTune('nt_wolf',[1.28,1.17,1.32],[1.24,1.15,1.22]);

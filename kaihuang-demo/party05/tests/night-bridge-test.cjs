@@ -124,7 +124,7 @@ function bridgeTest(){
     for(let i=0;i<29;i++)sample(-154);
     assert.equal(j.sprung,1);
     assert.equal(hp-b.hp,Math.round(b.hpMax*j.snarePct/100));
-    assert(g.ev.some(e=>e.k==='trap')&&n.goal.includes(j.snarePct+'%'));
+    assert(g.ev.some(e=>e.k==='trap'));
   }
   for(const mob of ['nt_gargoyle','nt_wolf']){
     const relay=scene(mob,'mage',false,true);

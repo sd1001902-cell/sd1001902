@@ -3,6 +3,8 @@
  const {alive,angle,pt,walk,hit,stun,circle,line,label,sound}=tqPlanKit;
  const id='tq_xiqu';
  MOB[id].m7=MOB[id].m7.filter(a=>a.k==='rampage');
+ // 每个新招只在本场头一次出现时说一句。
+ const tip=(g,s,k,t)=>{const m=s.told??={};if(!m[k]){m[k]=1;khCall(g,'bpTip',t)}};
  function aim(g,b,s,r){
    const a=b.arena,p=m7Far(g,b,{})||bpLeader(g);if(!p)return;
    r.mark=p.id;r.a=angle(b,p);r.x=b.x;r.y=b.y;
@@ -26,7 +28,7 @@
    const last=s.trapped[u.id];
    if(last&&g.t-last>4&&g.t-last<34){
      hit(g,b,u,.36,'旧伤崩裂');
-     khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
+     if(Object.entries(s.trapped).some(([k,t])=>+k!==u.id&&g.t-t<34))khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
    }
    s.trapped[u.id]=g.t
  }
@@ -46,7 +48,7 @@
  }
  khPlan(id,{
    name:'斗牛',notes:['副坦站远接角，白线再闪','看住引牛的人，躲倒树','站最远引牛，线白再侧闪'],
-   fault:['被犀渠撞倒','等线变白再横移，避开倒树'],title:'斗牛士',reward:'红绸角饰',
+   fault:['被犀渠撞倒','等线变白再横移，避开倒树'],title:'斗牛士',hardTip:'亲自引牛，连闪五次不断',reward:'红绸角饰',
    init(g,b,s){Object.assign(s,{cd:12,trapped:{},bare:[],streak:0,combo:0,best:0,hard:false})},
    task(g,b,s,u){return s.fall||s.ram},
    tick(g,b,s,dt){
@@ -54,8 +56,9 @@
      if(s.cd<=0&&!s.ram){
        bpRound(g);s.cd+=24;
        const c=g.tanks.find(u=>alive(u)&&u.id!==b.target)||g.tanks.find(alive)||bpLeader(g);
-       s.ram={steps:{},c:c?.id,t:3,lock:s.streak>=2?.8:g.heroic?.9:1.1,mark:0};
+       s.ram={steps:{},c:c?.id,t:3,lock:s.streak>=2?.95:g.heroic?1.05:1.1,mark:0};
        b.bc={id:'tqAim',t:0,dur:3,n:'抵角',hard:1};b.swing=null;
+       tip(g,s,'ram','抵角 · 最远的人引牛，线变白就横闪');
      }
      const r=s.ram;
      if(r){
@@ -70,6 +73,7 @@
              const bait=g.byId[r.mark];
              stun(b,Math.min(6,3+s.streak),g.heroic&&alive(bait)&&!isTank(g,bait)?1.30:1.20,8);
              const n=g.heroic?4:3;
+             tip(g,s,'fall','撞树 · 躲开红色倒树，趁它晕着打');
              s.fall={t:2.4,steps:{},ends:Array.from({length:n},(_,i)=>{
                // 中间一棵向冲撞路线倒，另外几棵向两侧展开。每根树干有单独的落点。
                const center=angle(r.to,b.arena),axis=bpLeader(g)||b.arena;
@@ -132,8 +136,8 @@
      if(u.id!==b.target&&on(r,u,18))return walk(g,u,pt(u,r.a+PI/2,108),6);
      return 0
    },
-   draw(c,g,b,s,t){
-     c.save();const a=b.arena,r=s.ram;
+   ground(c,g,b,s){
+     const a=b.arena,r=s.ram;
      for(let i=0;i<8;i++)for(let j=-2;j<=2;j++){
        const p=pt(a,i*PI/4+j*.145,a.r+10),[x,y]=W2S(p.x,p.y);
        c.fillStyle='#553829';c.fillRect(x-3,y-7,6,8);
@@ -147,14 +151,17 @@
        m7Band(c,r.x,r.y,r.to.x,r.to.y,80);c.fillStyle=r.locked?'#fff8d088':'#9bafbf45';c.fill();
        c.strokeStyle=r.locked?'#fff9df':'#adb6c4';c.lineWidth=2;c.stroke();
        if(r.locked)for(let i=0;i<9;i++)circle(c,pt(b,TAU*i/9,45+(r.lock-r.t)*56),6,null,'#e8c78377');
-       const p=g.byId[r.mark];if(p){circle(c,p,30,'#ffcd75');label(c,p,r.locked?'闪':'等白线',r.locked?'#fff':'#d6d9df',24)}
+       const p=g.byId[r.mark];if(p)circle(c,p,30,'#ffcd75')
      }
      if(s.fall)for(const q of s.fall.ends){
        const end=pt(q,q.a,q.l);m7Band(c,q.x,q.y,end.x,end.y,64);
        c.fillStyle='#ae342a69';c.fill();c.strokeStyle='#ff9371';c.stroke();
        line(c,q,pt(q,q.a,q.l*(1-s.fall.t/2.4)),'#886544',10)
      }
-     c.restore()
+   },
+   draw(c,g,b,s){
+     const r=s.ram,p=r?.to&&!r.from&&g.byId[r.mark];
+     if(p)label(c,p,r.locked?'闪':'等白线',r.locked?'#fff':'#d6d9df',-58)
    }
  })
 })();

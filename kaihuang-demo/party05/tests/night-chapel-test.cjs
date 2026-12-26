@@ -148,7 +148,7 @@ function testChapel(){
       q.icd=g.t;q.run=.39;const t=g.tank;q.by=t.id;
       t.x=b.x+dcos(b.face)*120;t.y=b.y+dsin(b.face)*120;
       step(g);step(g);assert.equal(q.intercepts,1);assert(q.hp<=86);
-      assert(q.stop>g.t);assert(q.icd>g.t+4);
+      assert(q.stop>g.t);assert(q.icd>g.t+3&&q.icd<g.t+3.3);
       count++;
     }
     {

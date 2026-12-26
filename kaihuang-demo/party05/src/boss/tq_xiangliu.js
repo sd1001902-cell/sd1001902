@@ -3,6 +3,16 @@
  const {alive,near,walk,hit,stun,circle,label,line}=tqPlanKit;
  const id='tq_xiangliu',head=MOB[id].m7.find(a=>a.k==='heads');
  MOB[id].m7=[];
+ // 每个新招只在本场头一次出现时说一句。
+ const tip=(g,s,k,t)=>{const m=s.told??={};if(!m[k]){m[k]=1;khCall(g,'bpTip',t)}};
+ // 蛇头一死，挂在它身上的持续伤害顺着断颈流回本体，不然靠毒和咒打伤害的人每砍一个头就白挂一轮。
+ function flow(b,dots){
+   for(const q of dots||[]){
+     const old=hasBuff(b,q.id,q.by);
+     if(!old)b.buffs.push({...q});
+     else if(old.t<q.t)old.t=q.t
+   }
+ }
  function grow(g,b,s,i){
    const slots=b.m7h.slots;
    if(i<0||slots[i].id||s.necks.some(n=>n.i===i)||s.heads.length>=6)return;
@@ -31,7 +41,7 @@
  khPlan(id,{
    name:'养头封颈',title:'九首颈环',
    notes:['副坦挡咬首，踩毒血封颈','看金色领唱，齐啸前抬血','先杀金头，养到五头再封或直接踩颈'],
-   fault:['领唱未断','金色蛇头先杀，踩颈能阻止再生'],
+   fault:['领唱未断','金色蛇头先杀，踩颈能阻止再生'],hardTip:'养到六个头，十秒内全部斩光',
    init(g,b,s){
      Object.assign(s,{hard:false,serial:0,spits:[],poison:{},heads:[],necks:[],cd:6,grow:40,six:null});
      b.m7h={a:head,slots:Array.from({length:9},(_,i)=>{
@@ -42,14 +52,18 @@
    },
    task(g,b,s,u){return s.spits.find(q=>dist(q,u)<q.r+9)||s.necks.find(q=>q.by===u.id)||s.song||s.guard},
    tick(g,b,s,dt){
+     // 一个头都没有时只能打本体，这时选中它不算「不养了」。
+     if(!s.heads.length&&g.bp.focus===b.id&&s.choice!==b.id)s.since=g.t;
      for(const h of s.heads.slice()){
+       if(alive(h))h.bpDots=h.buffs.filter(q=>q.dps>0&&OWN_BUFF[q.id]).map(q=>({...q}));
        if(!alive(h)){
          const slot=b.m7h.slots[h.m7slot];slot.id=0;
          s.heads.splice(s.heads.indexOf(h),1);
          if(h.reset||h.m7dd)continue;
-         h.m7dd=1;
+         h.m7dd=1;flow(b,h.bpDots);tip(g,s,'neck','断颈 · 踩满一秒半封住，不踩就长两个头');
          s.necks.push({i:h.m7slot,x:slot.x,y:slot.y,t:10,r:50,p:0,acc:0,by:0});
-         if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*.06));
+         // 头养得越多，每砍一个越伤本体，齐啸也越疼：想快就多养，想稳就早封。
+         if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*(.045+.005*(s.heads.length+1))));
          if(s.six!==null&&!s.heads.length&&g.t-s.six<=10){
            stun(b,12,1.3);s.hard=true;s.six=null
          }
@@ -104,6 +118,9 @@
      if((s.grow-=dt)<=0){s.grow+=40;grow(g,b,s,spare(g,b,s))}
      if((s.cd-=dt)<=0){
        bpRound(g);s.cd+=26;
+       // 没有头就没人领唱，齐啸前补到三个。
+       while(s.heads.length<3){const i=spare(g,b,s);if(i<0)break;grow(g,b,s,i)}
+       tip(g,s,'song','齐啸 · 八秒内斩掉金色领唱头');
        s.song={lead:s.heads[Math.floor(g.rnd()*s.heads.length)],t:8}
      }
      if(s.song&&(s.song.t-=dt)<=0){
@@ -133,33 +150,38 @@
    },
    target(g,b,s,u,tg){
      if(isTank(g,u)||roleOf(u)==='heal')return null;
-     if(alive(s.song?.lead))return s.song.lead;
+     // 领唱的前四秒留给真人先断，队友四秒后再补。
+     const lead=s.song?.lead;
+     if(alive(lead)&&(u===g.player||s.song.t<=4))return lead;
+     // 四分之一血以下砍头不再伤到本体，全队转火本体。
+     if(b.hp<=b.hpMax*.25)return b;
      const focus=bpChoice(g);
      if(focus===b||s.heads.includes(focus))return focus;
-     return near(u,s.heads.filter(alive))||b
+     return near(u,s.heads.filter(h=>alive(h)&&h!==lead))||b
    },
-   draw(c,g,b,s,t){
-     c.save();
+   ground(c,g,b,s,t){
+     for(const v of b.m7h?.slots||[])circle(c,v,34,'#5d9381','#214b4944',1);
      for(const q of s.spits){
        circle(c,q,q.r,'#acfb68','#5792236a');circle(c,q,q.r*(1-q.t/2),'#ecff98');
-       if(q.dose){circle(c,q,q.r,'#adff77','#577f35a8');continue}
-       const f=q.t/2;if(alive(q.h))circle(c,{x:q.x+(q.h.x-q.x)*f,y:q.y+(q.h.y-q.y)*f-140*f*(1-f)},10,'#d3ffd1','#77c738')
+       if(q.dose)circle(c,q,q.r,'#adff77','#577f35a8')
      }
-     for(const v of b.m7h?.slots||[])circle(c,v,34,'#5d9381','#214b4944',1);
      for(const h of s.heads){
        const lead=h===s.song?.lead;
-       circle(c,h,lead?45+5*dsin(t*6):28,lead?'#ffdb58':h.bite?'#ff996a':'#79e5b1',lead?'#eab84144':null,lead?4:2);
-       if(lead)label(c,h,'领唱 '+Math.ceil(s.song.t),'#ffe37b',-47);
-       else if(h.bite){
-         for(const d of [-1,1])line(c,{x:h.x+d*21,y:h.y+18},{x:h.x+d*13,y:h.y+36},'#ffeed4',3)
-       }
+       circle(c,h,lead?45+5*dsin(t*6):28,lead?'#ffdb58':h.bite?'#ff996a':'#79e5b1',lead?'#eab84144':null,lead?4:2)
      }
-     for(const q of s.necks){
-       circle(c,q,q.r,'#a6fb7a','#759c3a65');circle(c,q,q.r*(1-q.p/1.5),'#efffb2');
-       label(c,q,Math.ceil(q.t),'#daff95',4)
+     for(const q of s.necks){circle(c,q,q.r,'#a6fb7a','#759c3a65');circle(c,q,q.r*(1-q.p/1.5),'#efffb2')}
+   },
+   draw(c,g,b,s){
+     // 半空中的毒涎和咬首的牙留在上层。
+     for(const q of s.spits)if(!q.dose&&alive(q.h)){
+       const f=q.t/2;
+       circle(c,{x:q.x+(q.h.x-q.x)*f,y:q.y+(q.h.y-q.y)*f-140*f*(1-f)},10,'#d3ffd1','#77c738')
      }
-     c.restore()
+     for(const h of s.heads){
+       if(h===s.song?.lead)label(c,h,'领唱 '+Math.ceil(s.song.t),'#ffe37b',-47);
+       else if(h.bite)for(const d of [-1,1])line(c,{x:h.x+d*21,y:h.y+18},{x:h.x+d*13,y:h.y+36},'#ffeed4',3)
+     }
+     for(const q of s.necks)label(c,q,Math.ceil(q.t),'#daff95',4)
    }
  })
 })();
-bpTune('tq_xiangliu',[1.10,1.1,1.15],[1.73,1.15,1.23]);

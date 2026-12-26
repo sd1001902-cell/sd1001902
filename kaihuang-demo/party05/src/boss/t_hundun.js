@@ -66,19 +66,29 @@ function ydFaceEnd(g,b,s){
     }
     raidHit(g,b,p,n,name)
   };
+  // 扑空、砸空只顿一下。原来晕太久，留着鼻窍和耳窍等于白送控制，先凿哪个都一样。
   if(v.k==='eye'){
     for(const p of liveP(g))if(Math.abs(angDiff(v.angle,ydBearing(v,p)))<=PI/3)hit(p,.4,'怒视')
   }else if(v.k==='ear'){
     const hurt=liveP(g).filter(p=>dist(v,p)<=90);
     if(hurt.length)for(const p of hurt)hit(p,.6,'闻声');
-    else ydVulnerable(b,1,1.5,1.5)
+    else ydVulnerable(b,1,.8,.8)
   }else if(v.k==='nose'){
     const p=liveP(g).sort((x,y)=>x.hp/x.hpMax-y.hp/y.hpMax)[0];
     if(p&&p.hp<=.7*p.hpMax){
       const q=ydPolar(p,ydBearing(p,b),b.r+p.r+3);
       b.x=q.x;b.y=q.y;clampB(g,b);hit(p,.45,'嗅血')
-    }else ydVulnerable(b,1,2.5,2.5)
+    }else ydVulnerable(b,1,1,1)
   }else if(v.mark?.alive)hit(v.mark,.65,'张口')
+}
+const ydFaceSide=(b,i)=>ydPolar(b,i?0:PI,86);
+function ydFaceGround(c,g,b,s){
+  if(s.last&&!s.extra&&!s.dig)ydDisc(c,s.last,36,'#ffd671','#df83334b');
+  if(s.dig)s.dig.list.forEach((k,i)=>ydDisc(c,ydFaceSide(b,i),34,ydFaceInfo[k][2],'#321d37c2'));
+  const v=s.cast;
+  if(v?.k==='eye')ydTurnBow(c,v,v.angle,PI/3,660,'#ff8355','#d641273b');
+  if(v?.k==='ear'){ydDisc(c,v,90,'#ff8074','#e24e4255');ydDisc(c,v,90*(v.end-g.t)/2,'#ffb96a',null)}
+  if(v?.k==='mouth')ydTurnBow(c,b,v.angle,PI/3,135,'#ffda85','#d9882f42')
 }
 function ydFaceDraw(c,g,b,s,t){
   c.save();
@@ -95,20 +105,18 @@ function ydFaceDraw(c,g,b,s,t){
   }
   if(s.open.mouth){oval(0,11,10,6,'#e46557');oval(0,10,8,4,'#270c21');oval(0,8,6,1.5,'#ffe9bb')}
   c.restore();
-  if(s.last&&!s.extra&&!s.dig){ydDisc(c,s.last,36,'#ffd671','#df83334b');ydSign(c,s.last,'站稳开末窍','#ffe099',-30)}
+  if(s.last&&!s.extra&&!s.dig)ydSign(c,s.last,'站稳开末窍','#ffe099',-30);
   if(s.dig)s.dig.list.forEach((k,i)=>{
-    const v=ydPolar(b,i?0:PI,86),co=ydFaceInfo[k][2],n=Math.floor(Math.min(1,s.dig.dmg[i]/s.dig.need)*100);
-    ydDisc(c,v,34,co,'#321d37c2');ydSign(c,v,ydFaceInfo[k][0]+' '+n+'%',co,-3,13)
+    const v=ydFaceSide(b,i),co=ydFaceInfo[k][2],n=Math.floor(Math.min(1,s.dig.dmg[i]/s.dig.need)*100);
+    ydSign(c,v,ydFaceInfo[k][0]+' '+n+'%',co,-3,13)
   });
   const v=s.cast;
-  if(v?.k==='eye')ydTurnBow(c,v,v.angle,PI/3,660,'#ff8355','#d641273b');
-  if(v?.k==='ear'){ydDisc(c,v,90,'#ff8074','#e24e4255');ydDisc(c,v,90*(v.end-g.t)/2,'#ffb96a',null)}
   if(v?.k==='nose'&&v.mark){ydPathInk(c,[b,v.mark],'#9ef5ac',3);ydSign(c,v.mark,'嗅血 · 抬过七成','#9dfda8',-82)}
-  if(v?.k==='mouth'){ydTurnBow(c,b,v.angle,PI/3,135,'#ffda85','#d9882f42');ydSign(c,b,'正面伤害 ×1.5','#ffdf89',-109)}
+  if(v?.k==='mouth')ydSign(c,b,'正面伤害 ×1.5','#ffdf89',-109);
   c.restore()
 }
 khPlan('t_hundun',{
-  name:'凿窍',title:'七窍成',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
+  name:'凿窍',title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
   fault:['凿窍或躲避失误','集火一侧，躲开闻声和怒视'],
   init(g,b,s){Object.assign(s,{hard:false,open:{},noise:{},log:[],old:{},sample:g.t})},
   tick(g,b,s,dt){
@@ -165,5 +173,5 @@ khPlan('t_hundun',{
     }
     return 0
   },
-  draw:ydFaceDraw
+  ground:ydFaceGround,draw:ydFaceDraw
 });

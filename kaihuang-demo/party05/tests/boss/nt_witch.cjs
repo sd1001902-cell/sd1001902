@@ -3,6 +3,7 @@ module.exports=function(g,b,s,assert){
   n.next=g.t;o.area.tick(g,b,n,.01);
   const j=n.cast;
   assert.equal(j.kind,'mirror');assert.equal(j.shards.length,3);assert.equal(j.holes.length,g.heroic?2:1);
+  assert(j.holes.every(z=>z.next>g.t));
   for(const q of j.shards){
     assert(Math.abs(2*j.x-q.pt.x-q.x)<.001);assert.equal(q.pt.y,q.y);
     p.x=q.pt.x;p.y=q.pt.y;o.area.tick(g,b,n,.01);assert(q.done)
@@ -11,5 +12,8 @@ module.exports=function(g,b,s,assert){
   n.next=g.t;b.hp=b.hpMax*.45;o.area.tick(g,b,n,.01);
   assert.equal(n.cast.both,!!g.heroic);p.x=n.cast.x;p.y=n.cast.y;o.area.tick(g,b,n,.01);
   assert(n.reverse>g.t);
-  g.t+=9.1;o.area.tick(g,b,n,.01);assert.equal(n.brand,1)
+  g.t+=9.1;o.area.tick(g,b,n,.01);assert.equal(n.brand,1);
+  // 回响到点、镜子快来时，棱光都让路。
+  const m=n.manor;n.next=g.t+20;m.cast=g.t+9;assert(!o.pause(g,b,n));
+  m.cast=g.t;assert(o.pause(g,b,n));m.cast=g.t+9;n.next=g.t+4;assert(o.pause(g,b,n))
 };

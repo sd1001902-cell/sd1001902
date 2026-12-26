@@ -118,7 +118,7 @@ function drawMechTop7(c, G, t) {
     if (!mine && m7InSea(M, P.x, P.y, -4)) { mine = 1; m7Mark(c, P, '这是海 · 站不上去', '#a8d8f0', 0) }
     const pt = m7Partner(M, P); if (pt && !mine) { const [T, oid] = pt, o = G.byId[oid]; if (o) { mine = 1; m7Mark(c, P, T.mode === 'near' ? '跟' + o.name + '连着金线 · 靠过去 ' + Math.ceil(T.t) : '跟' + o.name + '连着青线 · 离他 ' + T.ab.far + ' 码以外 ' + Math.ceil(T.t), T.mode === 'near' ? '#ffe9a8' : '#a8f0f8', 1) } }
     if (!mine && P.m7kin) { mine = 1; m7Mark(c, P, '你身上起火了 · 等治疗奶回八成就灭', '#ffb080', 1) }
-    if (!mine && M.duel && M.duel.id === P.id) { mine = 1; m7Mark(c, P, '单挑 · 撑住 ' + Math.ceil(M.duel.t) + ' 秒', '#ffc090', 1) }
+    if (!mine && !G.bp && M.duel && M.duel.id === P.id) { mine = 1; m7Mark(c, P, '单挑 · 撑住 ' + Math.ceil(M.duel.t) + ' 秒', '#ffc090', 1) }
     if (!mine && M.fog && len2(P.x - M.fog.x, P.y - M.fog.y) > M.fog.r) { mine = 1; const lag=M.fog.away?.[P.id]||0; m7Mark(c, P, lag && !M.fog.second ? '快回亮圈 · ' + (8-lag) + '秒后重创全团' : '在雾里掉血 · 进指南车的光', '#ff8a70', 1) }
     if (!mine && M.ram && !M.ram.go && M.ram.c === P.id) { mine = 1; m7Mark(c, P, '你去接触柱 · 站到金圈里', '#ffd766', 1) }
     if (!mine && M.tilt > 0 && M.tiltA) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (A && (P.x - A.cx) * Math.cos(M.tiltDir) + (P.y - A.cy) * Math.sin(M.tiltDir) > A.r - M.tiltA.water - 40) { mine = 1; m7Mark(c, P, '快滑进洪水了 · 往东南走', '#a8d8f0', 1) } }

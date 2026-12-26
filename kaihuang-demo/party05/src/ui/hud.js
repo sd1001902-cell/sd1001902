@@ -903,6 +903,7 @@ function khBannerText(c,g,b,sc) {
     const split=[...b.s.matchAll(/：|——|，| · |！/g)].map(m=>m.index+m[0].length).filter(i=>i>=2&&i<b.s.length-1).sort((x,y)=>Math.abs(x-b.s.length/2)-Math.abs(y-b.s.length/2))[0]||Math.ceil(b.s.length/2);
     lines=[b.s.slice(0,split),b.s.slice(split)];
   }
+  b.tall=lines.length>1;
   const w0=Math.max(1,...lines.map(x=>c.measureText(x).width));
   size=Math.min(size*sc,19*max/w0,lines.length>1?17:21);
   c.font='700 '+size.toFixed(2)+'px '+FONTS;

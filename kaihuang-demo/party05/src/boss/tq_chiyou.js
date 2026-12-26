@@ -28,7 +28,10 @@
  function take(g,b,s,f,q){
    s.taken.add(q.id);
    if(s.taken.has('spear')&&s.taken.size<=3)khCall(g,'chiSpear','矛 · 全团增伤 '+2*s.taken.size+'%');
-   f.n++;if(f.n>=2)s.hard=true;
+   f.n++;
+   // 称号只认真人自己牵着车拔的，队友拔走一件就不算。
+   if(f.by===g.player)s.mine++;
+   s.hard=s.mine===s.posts.length;
    if(s.posture===q)advance(s);
    s.change=Math.min(s.change,12);
    f.stop=null;f.want=null;f.held=0;
@@ -36,7 +39,8 @@
  function drive(g,b,s,f,dt){
    const p=g.player,d=dist(f,p);
    if(f.by===p){
-     f.away=d>200?f.away+dt:0;
+     // 和亮圈同一个范围：出了圈三秒，车就交给队友。
+     f.away=d>140?f.away+dt:0;
      if(f.away>=3||!alive(p))f.by=null
    }else{
      f.back=alive(p)&&d<85?f.back+dt:0;
@@ -71,14 +75,14 @@
    if((f.t-=dt)<=0)s.fog=null
  }
  khPlan(id,{
-   name:'牵车夺兵',title:'指南车',
+   name:'牵车夺兵',title:'指南车',hardTip:'亲自牵车，拔完全部兵器',
    notes:['把蚩尤拉回亮圈，跟着车转','注意低血钺击，留技能接落雾','车跟你走，在兵器前停四秒'],
    fault:['雾中掉队','离车不要超过一百四十码，到兵器旁停稳'],
    init(g,b,s){
      const base=g.rnd()*TAU,ids=g.heroic?Object.keys(names):['spear','axe','yue'];
      // 兵器摆位与起手姿态独立抽取，避免每次起雾固定撞上同一件兵器。
      for(let i=ids.length-1;i>0;i--){const j=Math.floor(g.rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
-     Object.assign(s,{hard:false,cd:20,taken:new Set(),posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.72*b.arena.r),id:k}))});
+     Object.assign(s,{hard:false,mine:0,cd:20,taken:new Set(),posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.72*b.arena.r),id:k}))});
      s.posture=s.posts[Math.floor(g.rnd()*s.posts.length)];advance(s)
    },
    damage(g,b,s,src,tg,n){
@@ -119,23 +123,28 @@
      const goal=tank?(dist(b,f)>135?pt(f,angle(b,f),35):pt(f,side,105)):pt(f,side+PI+dsin(u.id*2.4)*.96,52);
      return walk(g,u,goal,24)
    },
-   draw(c,g,b,s){
-     c.save();const f=s.fog;
+   ground(c,g,b,s){
+     const f=s.fog;
      if(f){
+       // 雾只压暗地面。人和蚩尤画在雾上面，圈外也看得见谁掉队、它朝哪边。
        const [x,y]=W2S(f.x,f.y),r=140*VIEW.z;
        c.beginPath();c.rect(0,0,LW,LH);c.ellipse(x,y,r,r*KY,0,0,TAU);c.fillStyle='#050616bf';c.fill('evenodd');
        circle(c,f,140,'#ffe4a3','#ffd46417');
-       if(f.by)line(c,f,f.by,'#f6e5ae',2);
-       c.fillStyle='#41261c';c.fillRect(x-13,y-9,26,17);c.fillStyle='#efbb6a';c.fillRect(x-11,y-7,22,6);
-       for(const k of [-1,1]){c.beginPath();c.arc(x+9*k,y+8,5,0,TAU);c.fillStyle='#724627';c.fill();c.strokeStyle='#f1c58d';c.stroke()}
-       if(f.stop)label(c,f,'拔'+names[f.stop.id]+' '+Math.ceil(4-f.held),'#ffe9a0',-21)
      }
      for(const q of s.posts)if(!s.taken.has(q.id)){
-       circle(c,q,80,'#eabd777a','#fcdf8333');
-       line(c,q,{x:q.x,y:q.y-31},'#eab35b',4);label(c,q,names[q.id],s.posture===q?'#ff846d':'#ffeac3',-25)
+       circle(c,q,80,'#eabd777a','#fcdf8333');line(c,q,{x:q.x,y:q.y-31},'#eab35b',4)
      }
-     c.restore()
+     if(f){
+       const [x,y]=W2S(f.x,f.y);
+       c.fillStyle='#41261c';c.fillRect(x-13,y-9,26,17);c.fillStyle='#efbb6a';c.fillRect(x-11,y-7,22,6);
+       for(const k of [-1,1]){c.beginPath();c.arc(x+9*k,y+8,5,0,TAU);c.fillStyle='#724627';c.fill();c.strokeStyle='#f1c58d';c.stroke()}
+     }
+   },
+   draw(c,g,b,s){
+     const f=s.fog;
+     if(f?.by)line(c,f,f.by,'#f6e5ae',2);
+     for(const q of s.posts)if(!s.taken.has(q.id))label(c,q,names[q.id],s.posture===q?'#ff846d':'#ffeac3',-25);
+     if(f?.stop)label(c,f,'拔'+names[f.stop.id]+' '+Math.ceil(4-f.held),'#ffe9a0',-21)
    }
  })
 })();
-bpTune('tq_chiyou',null,[1.79,1.11,1.17]);

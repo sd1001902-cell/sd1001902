@@ -9,11 +9,17 @@
     if(g.t>=n.next-2&&g.t<n.next&&SK[id]?.burst){
       const a=g.khBurst;
       if(a?.id===id){n.gift={...a,duration:a.until-g.t};a.until=g.t}
-    }else if(stealable(u,key(id)))n.recent=key(id)
+    }else if(stealable(u,key(id))){n.recent=key(id);n.log[key(id)]=g.t}
+  }
+  // 专挑 12 秒内用过、冷却最长的那招。总偷两三秒冷却的小招，被锁了也没感觉。
+  function favourite(g,n){
+    let best='';
+    for(const id in n.log)if(g.t-n.log[id]<=12&&(!best||SK[id].cd>SK[best].cd||SK[id].cd===SK[best].cd&&n.log[id]>n.log[best]))best=id;
+    return best
   }
   function take(g,b,n){
     const p=g.player,gift=n.gift;
-    const id=gift?.id||n.recent||(p.sk.includes('r_exec')?'r_exec':p.sk.find(k=>stealable(p,k)))||
+    const id=gift?.id||favourite(g,n)||n.recent||(p.sk.includes('r_exec')?'r_exec':p.sk.find(k=>stealable(p,k)))||
       p.sk.find(k=>k!==CLS[p.cls].sk[0]&&ntCanCount(k));
     if(!id){n.next=g.t+18;return}
     bpRound(g);
@@ -23,17 +29,17 @@
     const q=ntThronePart(g,b,'nt_star_guard',spot,'影卫',g.heroic?.035:.023);
     q.bc={id:'shadow',t:0,dur:9,intr:1,n:'献星 · '+SK[id].n};q.act='cast';q.actT=0;
     const j=ntJob(g,b,'king',9);
-    Object.assign(j,{guard:q.id,id,gift,chain:ntLine(g,q,b,'#dd9bfe'),age:0});
+    Object.assign(j,{guard:q.id,id,gift,chain:ntLine(g,q,b,'#dd9bfe'),age:0,mine:false});
     n.lock={id,until:j.until};
     ntSay(g,'你的'+SK[id].n+'被偷了 · 控制或击杀影卫',j.until);
     if(gift)n.fury=g.t+9;
-    else if(isTank(g,p))n.armor=Math.round(b.hpMax*.05);
-    else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
+    else if(isTank(g,p))j.toll='armor';
+    else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)j.toll='heal';
     else {n.echo=g.t;n.shots=2}
   }
   function tick(g,b,n,dt){
     const p=g.player,t=g.t;
-    if(t>=n.beat){n.beat=t+12;ntPulse(g,b,.25,'全团震荡');if(g.state!=='play')return}
+    if(t>=n.beat){n.beat=t+12;ntPulse(g,b,.2,'全团震荡');if(g.state!=='play')return}
     if(!n.ready&&t>=n.next-2){n.ready=true;ntSay(g,'伪王抬手 · 下一招将被窃取',n.next)}
     if(!n.cast&&t>=n.next)take(g,b,n);
     if(n.shots>0&&t>=n.echo){
@@ -45,23 +51,29 @@
     const q=g.byId[j.guard];
     j.chain.ex=b.x;j.chain.ey=b.y;
     j.age+=dt*(dist(q,b)<118?1.65:1);
+    if(p.alive&&p.target===q.id)j.mine=true;
     if(q.bc)q.bc.t=Math.min(j.age,9);
     const ok=!q.alive||!q.bc||q.stun>0||hasBuff(q,'root');
     if(!ok&&j.age<9&&t<j.until-1e-6)return;
     const scar={x:q.x,y:q.y};
     ntDismiss(g,j.guard);ntDrop(g);
     if(ok){
+      if(!j.mine)g.bp.hard=false;
       n.lock=null;n.streak=0;n.won++;n.flash={id:j.id,until:t+1.5};
       p.cds[j.id]=0;
       if(j.gift){
         g.khBurst={...j.gift,until:t+2*j.gift.duration,next:t+2};
         g.bp.claimed=true
       }else n.prize={id:j.id,until:t+8};
-      ntNote(g,true,SK[j.id].n+(j.gift?'归还 · 持续翻倍':'归还 · 下一发强化'))
+      ntNote(g,true,SK[j.id].n+(j.gift?'归还 · 持续翻倍':'归还 · 下一发强化'));
+      // 抢回来首领也要疼一下，不然夺不夺只有自己知道。
+      ntBacklash(g,b,.03)
     }else{
       n.lock.until=t+8;
+      if(j.toll==='armor')n.armor=Math.round(b.hpMax*.05);
+      if(j.toll==='heal')b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
       ntPlanFail(g,'king','献星 · 技能继续封锁 8 秒',!!j.gift);
-      ntPulse(g,b,++n.streak>=2?.46:.26,'献星');
+      ntPulse(g,b,++n.streak>=2?.42:.22,'献星');
       if(g.state==='play')ntHazard(g,b,scar,75,'陨星',12)
     }
   }
@@ -74,7 +86,7 @@
       return ntWalkTo(g,u,ntNear(b,b.x+dcos(a)*151,b.y+dsin(a)*151),14)
     }
     const r=ntReacts(g,u,j);
-    if(!r.forgot&&g.t>=j.t0+r.late){
+    if(!r.forgot&&g.t>=j.t0+(u===g.player?r.late:Math.max(r.late,4.2+u.id%3*.3))){
       u.target=q.id;
       const intr=u.sk.find(k=>SK[k]?.intr&&!u.cds[k]);
       if(intr)castSk(g,u,intr);
@@ -86,6 +98,7 @@
     return 1
   }
   function damage(g,b,s,src,tg,d,o){
+    if(src===g.player&&g.night?.cast?.guard===tg.id)g.night.cast.mine=true;
     if(src===b&&tg.team===0){
       if(o.khN==='窃星回响')d=tg.hpMax*.30;
       if(g.night?.fury>g.t)d*=1.5
@@ -94,6 +107,11 @@
   }
   function top(c,g,n,b){
     const j=n.cast;
+    // 贴脸打的人，脚下圈会被首领的身子盖住。边线和倒数在身子上面再描一遍。
+    for(const z of g.zones)if(z.s===b.id&&z.n==='窃星回响'){
+      ntDisk(c,z,z.r,'#2b1020',null,5);ntDisk(c,z,z.r,'#ff7a5c','#ff3b3b1c',2.5);
+      ntDisk(c,z,z.r*clamp(z.t/1.6,0,1),'#ffd9a0',null,1.5)
+    }
     const flash=n.flash?.until>g.t?n.flash:null;
     if(!j&&!n.ready&&!flash)return;
     const [cx,y]=W2S(b.x,b.y),h=Math.max(102,y-b.r*VIEW.z*2.5-19);
@@ -108,16 +126,16 @@
     c.restore()
   }
   ntPlan('nt_king',{
-    name:'偷招',title:'碎冠',
+    name:'偷招',title:'碎冠',hardTip:'每次亲手打影卫夺回，并献出过一次大招',
     notes:['把伪王拖离影卫，拖近会加快献星','治疗技能被窃会让伪王回血，迅速打断影卫','躲两次脚下圈，打断或击杀影卫抢回技能'],
     fault:['影卫献星','转火影卫，眩晕、定身或打断即可拿回技能'],
     used,power,damage,heal:ntSpokenPower,task:g=>g.night?.cast,
     block(g,u,id,loud,basic,n){if(u===g.player&&n.lock?.id===key(id)&&n.lock.until>g.t)return 'cd'},
     reset(g,b,s){if(!s.claimed)s.hard=false},
     area:{
-      start(g,b,n){n.next=g.t+25;n.beat=g.t+12;n.title='偷招'},
+      start(g,b,n){n.next=g.t+25;n.beat=g.t+12;n.title='偷招';n.log={}},
       tick,duty,top,rest:(g,b,n,e)=>!!e.ntPart,
-      target(g,b,n,u){return u===g.tank?b:g.byId[n.cast?.guard]||b},
+      target(g,b,n,u){return u===g.tank||u!==g.player&&n.cast&&g.t<n.cast.t0+3?b:g.byId[n.cast?.guard]||b},
       status(g,b,n){
         if(n.cast)return '献星 '+Math.max(0,9-n.cast.age).toFixed(1)+'秒 · 破影卫';
         if(n.prize?.until>g.t)return SK[n.prize.id].n+' ×2.2 · '+Math.ceil(n.prize.until-g.t)+'秒';
@@ -144,4 +162,3 @@
     c.restore();return r
   }
 })();
-bpTune('nt_king',[1,1.1,1.17],[0.88,1.25,1.4]);

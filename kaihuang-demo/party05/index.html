@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="fad226500f8f">
+<meta name="kh-ver" content="965856933040">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -282,6 +282,24 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .tg{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;background:rgba(18,16,14,.8);border:1px solid #3a342c;border-radius:3px;color:#cfc6b2;font-size:11px;line-height:1.3}
 .tg.on{border-color:#d8b464;background:rgba(72,58,30,.55);box-shadow:0 0 0 1px #d8b464 inset}
 .tg b{font:700 14px var(--serif);color:#e8d8ac;letter-spacing:2px}
+/* 团本手记十几格：排成能换行的小格，图标收掉，留出下面的说明 */
+.tgrid.many{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.tgrid.many .tg{padding:6px 5px;gap:1px;justify-content:center}.tgrid.many .tg canvas{display:none}.tgrid.many .tg b{letter-spacing:1px}
+#s-pop .pop:has(.tgrid.many){width:100%}
+/* 团本挑战：二十三张卡按团本分三组，每张至少 118 像素宽，整页上下滑 */
+#s-pop .pop:has(.hbook){width:100%;max-width:780px;padding:10px 12px 11px}
+#s-pop .pop:has(.hbook) #pbtns{margin-top:8px}
+.hbook .note{margin:0 0 4px}
+.hbook h3{display:flex;align-items:baseline;gap:9px;margin:9px 2px 5px;font:700 15px var(--serif);letter-spacing:2px;color:#e8d8ac}
+.hbook h3 small{font:600 12px var(--num);color:#a89f8c;letter-spacing:0}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:7px}
+.hcard{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:118px;padding:7px 8px 8px;text-align:left;background:rgba(18,16,14,.8);border:1px solid #3a342c;border-radius:4px;color:#b9b09c;font-size:12px;line-height:1.4}
+.hcard small{display:flex;justify-content:space-between;gap:4px;font-size:12px;color:#c9bfa9}
+.hcard em{font-style:normal;color:#8a8272;white-space:nowrap}
+.hcard b{font:700 15px var(--serif);letter-spacing:1px;color:#a89f8c}
+.hcard i{font-style:normal;font-size:11px;color:#a39674}
+.hcard.have{border-color:#8f7854}.hcard.have b{color:#ffe0a0}.hcard.have em{color:#99c894}
+.hcard.on{border-color:#d8b464;background:rgba(72,58,30,.55);box-shadow:0 0 0 1px #d8b464 inset}.hcard.on em{color:#ffd766}
 .tdesc{margin-top:9px;min-height:38px;font-size:12.5px;line-height:1.5;color:#cfc6b2;text-align:center;padding:0 10px}
 .tr canvas{flex:0 0 auto}
 .tr b{flex:0 0 34px;color:#e8d8ac;font-family:var(--serif);letter-spacing:1px}
@@ -9359,6 +9377,7 @@ return ringAt(c,q.x,q.y,r,fill,col,th)
 }
 function ydSign(c,q,s,col,y=0,size=14){
 const [x0,y0]=W2S(q.x,q.y);
+if(q.kind==='boss')y=Math.max(y,136-y0);
 txt(c,s,x0,y0+y,'700 '+size+'px '+FONT,col,'center',3)
 }
 function ydPathInk(c,ps,col,width=2,fill){
@@ -9727,7 +9746,7 @@ coffin:['伯爵吸到了鲜血','血池排在外圈，拦下回巢血蝠，留�
 witch:['镜甲还在','转火银镜化身，引光穿过化身，锁定后横移'],
 horse:['骑士没落马','引到金柱背后，锁定后侧移，落马时转火头颅'],
 note:['合唱压垮了团队','打断祷词，杀修女留青圈，进圈扛合唱，抬血过半'],
-king:['影卫献星成功','打断或击杀影卫，引斩星穿过影卫后横移'],
+king:['影卫献星成功','转火影卫，打断、眩晕、定身或击杀都能拿回技能'],
 scale:['颚鳞未破','转火亮起的颚鳞，破鳞后找掩体避龙息'],
 wing:['双翼未断','按左右队转火本侧翼根，躲开风刃'],
 bell:['漏接晨光','队友接一三束，你接二四束，漏接还有一次补救'],
@@ -10851,7 +10870,7 @@ nt_count:['撕裂两层换坦，远离外圈血池','越过金线排池，盛宴
 nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
 nt_rider:['骑阵两波都要躲，引冲锋撞金柱','骑阵前先抬血，落马后还有全场折返','先躲亮红的道再挪，冲锋点你就绕到金柱后'],
 nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
-nt_king:['引斩破王印，提防影卫回斩','进影卫脚下的圈破印，横移躲开回斩','控制影卫或进圈破印，半血后躲回斩'],
+nt_king:['把伪王拖离影卫，拖近会加快献星','治疗技能被偷会让伪王回血，盯紧影卫','打断、控制或击杀影卫，抢回技能'],
 nt_dragon:['分队打本侧翼根，接光蓄满一秒','接光蓄满一秒，先躲余焰再群疗','破鳞折翼，跟光一秒，留爆发打龙心']
 };
 function khDutyNotes(id,heroic){
@@ -10880,7 +10899,7 @@ if(o.remove)b.abil=b.abil.filter(ab=>!o.remove.includes(ab.a.n));
 start(g,b,n);
 };
 NT_HERO_DUTIES[id]=o.notes;
-const review={nt_siren:"hush",nt_rider:"chase",nt_wolf:"ring",nt_witch:"mirror",nt_count:"sip"}[id];
+const review={nt_siren:"hush",nt_rider:"chase",nt_wolf:"ring",nt_witch:"mirror",nt_count:"sip",nt_king:"king"}[id];
 if(review)KH_REVIEW[review]=o.fault;
 NT_TERROR.MOVES[id]=o.terror?.slice()||[];
 if(id==='nt_rider')NT_TERROR.MOVES[id].push('rideVolley','rideCross','rideBack');
@@ -10996,10 +11015,22 @@ const tk=g.tanks.find(u=>u!==g.tank && u.alive)||g.tank;
 if(tk){q.target=tk.id;addThreat(q,tk,4500)}
 return q;
 }
+function ntFresh(g,key,max=2){
+const n=g.night;
+if(!n||n.type==='nt_dragon')return true;
+const said=n.said??={};
+return (said[key]=(said[key]||0)+1)<=max;
+}
+{
+const call=khCall;
+khCall=function(g,task,text,status){
+if(status!==-1&&!ntFresh(g,task==='heroBolt'?task:text,status===1?1:2))return false;
+return call(g,task,text,status);
+};
+}
 function ntSay(g,text,time){
 const n=g.night;
-n.goal=text;n.until=time;
-khCall(g,'night'+n.b,text);
+n.goal=khCall(g,'night'+n.b,text)===false?'':text;n.until=time;
 }
 function ntNote(g,yes,text) {
 const n=g.night;
@@ -11327,7 +11358,7 @@ if(pool.length){
 const u=pool[(g.rnd()*pool.length)|0];
 n.wound={id:u.id,start:t,tick:t+1,until:t+8};
 raidHit(g,b,u,.41,'血痕');
-ntSay(g,'血痕 · 抬'+u.name+'到八成',t+8);
+if(n.hero==='heal')ntSay(g,'血痕 · 抬'+u.name+'到八成',t+8);
 }
 n.maul=Infinity;
 }
@@ -11335,7 +11366,7 @@ const w=n.wound;
 if(w){
 const u=g.byId[w.id];
 if(u?.alive&&t-w.start>=1.5&&u.hp>=u.hpMax*.8){
-n.wound=null;ntNote(g,true,'血痕消退 · 少引一狼');
+n.wound=null;
 }else if(!u?.alive||t>=w.until){
 n.wound=null;bridgeCallPack(g,b,n,1);
 ntNote(g,false,'血腥引狼 · 拦截后排');
@@ -11351,7 +11382,7 @@ const alive=bridgePack(g,n).length;
 n.howl=0;
 if(!g.heroic){
 ntPulse(g,b,.135+.063*alive,'群嚎');
-if(alive>=2)ntFaultWave(g,'wolf');
+if(alive>=2&&!n.lone)ntFaultWave(g,'wolf');
 ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
 return;
 }
@@ -11361,8 +11392,8 @@ const k=b.khRaidTune?.[2]||1;
 const hit=pct<=.5?pct*k:lerp(.5*k,.85,clamp((pct-.5)/.35,0,1));
 ntPulse(g,b,hit/k,'群嚎');
 }
-if(!n.snared||alive>=2)ntFaultWave(g,'wolf');
-ntNote(g,!pct,alive?'群嚎 · '+alive+'只幼狼助阵':n.snared?'猎索压制 · 狼群已散':'狼王挣脱 · 群嚎');
+if((!n.snared||alive>=2)&&!n.lone)ntFaultWave(g,'wolf');
+if(pct)ntNote(g,false,alive?'群嚎 · '+alive+'只幼狼助阵':'狼王挣脱 · 群嚎');
 n.snared=false;
 }
 }
@@ -11657,13 +11688,14 @@ j.last={x:p.x,y:p.y};j.trail=[];j.delay=1.38;
 ntHuntGuide(g,j);
 }
 function ntHuntGuide(g,j){
+const n0=g.night;
 const gate=j.gates[j.i],m=j.marks[0];
 if(gate){
 m.x=gate.x+gate.dx*25;m.y=gate.y+gate.dy*25;
-ntSay(g,m.by!==g.player.id?'队友带索 · 掩护后排':'穿过第 '+(j.i+1)+' 道金索 · 别回头',j.until);
+ntSay(g,m.by!==g.player.id?'队友带索 · 掩护后排':'按序号穿过金索 · 别回头',j.until);
 }else{
 m.x=j.exit.x;m.y=j.exit.y;
-ntSay(g,m.by!==g.player.id?'队友带索 · 准备集火':'跑出猎索 · 等狼入网',j.until);
+n0.goal='';n0.until=j.until;
 }
 }
 function ntHuntTick(g,b,n,j,p){
@@ -11707,10 +11739,9 @@ dest.trigger.sprung=t;j.sprung++;
 ev(g,{k:'trap',x:b.x,y:b.y});
 ntBacklash(g,b,j.snarePct/100);
 if(!b.alive||g.state!=='play')return;
-n.goal='猎索反伤 '+j.snarePct+'% · '+(j.i===j.gates.length?'跑开':'穿第 '+(j.i+1)+' 索');
 if(j.sprung===j.gates.length){
 j.marks[0].x=b.x;j.marks[0].y=b.y;
-return bridgeFinish(g,b,n,j,true,'狼王倒地 · 猎索反伤 '+(j.snarePct*j.sprung).toFixed(1)+'%');
+return bridgeFinish(g,b,n,j,true,'狼王入网 · 倒地易伤');
 }
 }
 if(age>=j.delay&&dist(p,b)<59&&t>=(j.nextBite||0)){
@@ -11912,7 +11943,7 @@ m.claw=t+(n.stage===3?7:8.5);
 raidHit(g,b,v,.08+.035*h.level,'撕裂');
 if(h.level>=2){
 const off=g.tanks.find(p=>p.alive&&p!==v);
-ntSay(g,off===g.player?'撕裂两层 · 嘲讽接手':n.hero==='heal'?'撕裂加深 · 保住前排':'撕裂两层 · 交接仇恨',t+3);
+if(n.hero!=='dps')ntSay(g,off===g.player?'撕裂两层 · 嘲讽接手':n.hero==='heal'?'撕裂加深 · 保住前排':'撕裂两层 · 交接仇恨',t+3);
 }
 }
 }
@@ -11925,7 +11956,8 @@ for(const [i,u] of ids.entries()){
 const a=datan2(u.y-b.arena.y,u.x-b.arena.x)+(i-1)*.64;
 m.burn.push({u,end:t+4.5,next:t+.6,x:b.arena.x+dcos(a)*b.arena.r*.78,y:b.arena.y+dsin(a)*b.arena.r*.78});
 }
-ntSay(g,ids.includes(g.player)?(g.heroic?'沸腾点你 · 越过金线排池':'沸腾点你 · 到外圈排血池'):n.hero==='tank'?'远离血池 · 别让伯爵汲血':'鲜血沸腾 · 分散保命',t+4.5);
+if(ids.includes(g.player))ntSay(g,g.heroic?'沸腾点你 · 越过金线排池':'沸腾点你 · 到外圈排血池',t+4.5);
+else if(n.hero==='tank')ntSay(g,'远离血池 · 别让伯爵汲血',t+4.5);
 }
 for(let i=m.burn.length-1;i>=0;i--){
 const a=m.burn[i],u=a.u;
@@ -12195,7 +12227,9 @@ c.save();
 c.font='700 11px '+FONT;c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1e1121';
 function label(u,txt,col){
 if(!u?.alive)return;
-const [x,y]=W2S(u.x,u.y),h=Math.min(y+22*VIEW.z,(HUD.vitals?.y||LH)-54);
+const [x,y]=W2S(u.x,u.y);
+const h=u===g.player?Math.max(64,y-92*VIEW.z):Math.min(y+22*VIEW.z,(HUD.vitals?.y||LH)-54);
+c.font=(u===g.player?'700 14px ':'700 11px ')+FONT;
 c.strokeText(txt,x,h);c.fillStyle=col;c.fillText(txt,x,h);
 }
 for(const id in m.bleeds)label(g.byId[id],'撕裂 ×'+m.bleeds[id].level,'#ff978b');
@@ -12279,7 +12313,7 @@ const key=n.head?'rideBack':n.stage>=2?'rideCross':'rideVolley';
 const w=NT_TERROR.launch(g,b,n,key);
 n.sweep++;
 j.wave={terror:w,end:(w?w.end:g.t)+.15,back:!!n.head};
-ntSay(g,(j.wave.back?'折返':n.stage>=2?'交叉骑阵':'铁骑围猎')+' · 先躲亮的道，冲过去再挪',j.wave.end);
+n.goal='';n.until=j.wave.end;
 }
 function rider(g,b,n,dt){
 const j=n.cast;
@@ -12323,7 +12357,7 @@ if(q){
 if(g.t<q.end)return;
 if(q.back){
 ntDrop(g);
-ntSay(g,'继续转火头颅',n.wake);
+n.until=n.wake;
 return;
 }
 j.wave=null;
@@ -13069,13 +13103,19 @@ dragonStar:['坠星圈叠在一起','点名就散开']
 const TERROR_HARD=1.8;
 const rule=g=>g.heroic?RULE.heroic:RULE.normal;
 const arenaOf=b=>b.arena||{x:b.x,y:b.y,r:480};
+const beam=(s,al)=>s.taper?Math.min(Math.max(0,al)*s.taper,s.hw+Math.max(0,al-s.hw/s.taper)*.1):s.hw;
+function strip(s,len=s.len){
+if(!s.taper)return [[0,-s.hw],[len,-s.hw],[len,s.hw],[0,s.hw]];
+const k=Math.min(len,s.hw/s.taper),w=beam(s,k),e=beam(s,len);
+return [[0,0],[k,-w],[len,-e],[len,e],[k,w]];
+}
 function inside(s,x,y,pad=0){
 switch(s.k){
 case 'circle':return len2(x-s.x,y-s.y)<=s.r+pad;
 case 'ring':{const d=len2(x-s.x,y-s.y);return d>=s.r0-pad&&d<=s.r1+pad}
 case 'strip':{
 const dx=x-s.x,dy=y-s.y,c=dcos(s.a),sn=dsin(s.a),al=dx*c+dy*sn,pe=Math.abs(-dx*sn+dy*c);
-return al>=-pad&&al<=s.len+pad&&pe<=s.hw+pad;
+return al>=-pad&&al<=s.len+pad&&pe<=beam(s,al)+pad;
 }
 case 'cone':{
 const d=len2(x-s.x,y-s.y);
@@ -13104,9 +13144,9 @@ out.push({k:'strip',x:a.x+px*off-c*half,y:a.y+py*off-s*half,a:ang,len:half*2,hw:
 }
 return out;
 }
-function spokes(c,ang,count,len,hw){
+function spokes(c,ang,count,len,hw,taper=0){
 const out=[];
-for(let i=0;i<count;i++)out.push({k:'strip',x:c.x,y:c.y,a:ang+i*TAU/count,len,hw});
+for(let i=0;i<count;i++)out.push({k:'strip',x:c.x,y:c.y,a:ang+i*TAU/count,len,hw,taper});
 return out;
 }
 function randIn(g,a,pad=60){
@@ -13213,10 +13253,10 @@ return {waves:[
 ],pct:.95,hard:1.15};
 }
 case 'prism':{
-const c={x:b.x,y:b.y},cnt=hero?8:6;
+const c={x:b.x,y:b.y},cnt=6,hw=hero?42:50,taper=hero?.25:0;
 return {waves:[
-{at:g.t+W(2.6),shapes:spokes(c,ang,cnt,a.r*2,50)},
-{at:g.t+W(3.8),shapes:spokes(c,ang+PI/cnt,cnt,a.r*2,50)}
+{at:g.t+W(2.6),shapes:spokes(c,ang,cnt,a.r*2,hw,taper)},
+{at:g.t+W(3.8),shapes:spokes(c,ang+PI/cnt,cnt,a.r*2,hw,taper)}
 ],pct:.95,hard:1.1};
 }
 case 'shardRain':{
@@ -13260,7 +13300,7 @@ spread:p.waves.some(v=>v.spread),late:{},dest:{},hit:{},hits:0,end:p.waves[p.wav
 for(const v of w.waves){v.done=false;if(v.soak)v.assign=assign(g,v.soak)}
 T.list.push(w);T.ver++;
 decide(g,w);
-if(g.khDuty)ev(g,{k:'khDuty',task:'ntTerror',boss:g.khDuty.mob,u:g.player.id,text:w.name+' · '+(REVIEW[key]?.[1]||'看清地面再走'),dur:w.end-g.t+.3});
+if(g.khDuty&&ntFresh(g,key))ev(g,{k:'khDuty',task:'ntTerror',boss:g.khDuty.mob,u:g.player.id,text:w.name+' · '+(REVIEW[key]?.[1]||'看清地面再走'),dur:w.end-g.t+.3});
 ev(g,{k:'ntTerror',key,u:b.id});
 return w;
 }
@@ -13427,11 +13467,13 @@ function unsafe(list,x,y,pad){
 for(const s of list)if(inside(s,x,y,pad))return true;
 return false;
 }
+const snug=(st,u)=>st.first?.v.shapes[0]?.taper&&CLS[u.cls]?.auto?.melee;
+const room=(st,u,extra)=>snug(st,u)?u.r+(extra>6?8:4):u.r+extra;
 function score(g,b,u,st,x,y){
 const a=arenaOf(b);
 if(len2(x-a.x,y-a.y)>a.r-34||a.edges&&!ntRoomHas(a,x,y,22))return 1e9;
 let v=len2(x-u.x,y-u.y)/Math.max(110,u.spd||150);
-if(unsafe(st.danger,x,y,u.r+16))v+=40;
+if(unsafe(st.danger,x,y,room(st,u,16)))v+=40;
 if(unsafe(st.next,x,y,u.r+10))v+=2.2;
 for(const z of g.zones)if(z.team===0&&z.kind!=='soak'&&z.t>0&&inZone(z,x,y,u.r+12)&&!(isTank(g,u)&&z.kind==='cone'))v+=30;
 if(st.mark){
@@ -13442,6 +13484,7 @@ for(const t of g.tanks)if(t!==u&&t.alive&&len2(t.x-x,t.y-y)<300)v+=(300-len2(t.x
 return v+len2(x-u.x,y-u.y)*.004;
 }
 const melee=CLS[u.cls]?.auto?.melee,d=len2(x-b.x,y-b.y);
+if(snug(st,u))v+=Math.max(0,d-b.r-u.r-MELEE_R)*.02;
 if(melee)v+=Math.max(0,d-150)*.0035;
 else if(roleOf(u)==='heal')v+=Math.max(0,d-420)*.002;
 else v+=Math.max(0,d-330)*.0025;
@@ -13490,7 +13533,7 @@ const prepared=(keyNow==='mirrorHalf'||keyNow==='prism')&&u.kind==='bot'&&
 (khCrewMastery(g,u)>=10||(g.khDuty?.plan?.key===keyNow&&khCrewFocused(g,u,keyNow)));
 const mirror=prepared&&keyNow==='mirrorHalf',prism=prepared&&keyNow==='prism';
 if(mirror||prism)dutyHold(u);
-if(!unsafe(st.danger,u.x,u.y,u.r+10)&&!crowd&&!zoned){
+if(!unsafe(st.danger,u.x,u.y,room(st,u,10))&&!crowd&&!zoned){
 if(mirror&&st.next.length){
 const h=st.danger[0],c=dcos(h.a),s=dsin(h.a);
 const margin=-((u.x-h.x)*c+(u.y-h.y)*s);
@@ -13504,7 +13547,7 @@ return unsafe(st.next,u.x,u.y,u.r)||isTank(g,u)?0:dutyStand(g,u);
 }
 const T=n.tr,key=u.id;
 let d=T.plans?.[key];
-if(!d||d.ver!==T.ver||g.t-d.t>.35||zoned||unsafe(st.danger,d.x,d.y,u.r+6)){
+if(!d||d.ver!==T.ver||g.t-d.t>.35||zoned||unsafe(st.danger,d.x,d.y,room(st,u,6))){
 const p=plan(g,b,n,u,st);
 if(!p)return 0;
 d=(T.plans||(T.plans={}))[key]={x:p.x,y:p.y,ver:T.ver,t:g.t};
@@ -13530,8 +13573,7 @@ break;
 }
 case 'strip':{
 const c0=dcos(s.a),s0=dsin(s.a);
-const pts=[[0,-s.hw],[s.len,-s.hw],[s.len,s.hw],[0,s.hw]];
-pts.forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
+strip(s).forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
 c.closePath();break;
 }
 case 'cone':{
@@ -13577,7 +13619,7 @@ c.save();path(c,s);c.clip('evenodd');c.globalAlpha=.85;
 if(s.k==='strip'){
 const c0=dcos(s.a),s0=dsin(s.a),L=s.len*q;
 c.beginPath();
-[[0,-s.hw],[L,-s.hw],[L,s.hw],[0,s.hw]].forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
+strip(s,L).forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
 c.closePath();c.fillStyle=col[1];c.fill();
 }else{
 const [x,y]=W2S(s.x,s.y),z=VIEW.z,r=(s.k==='circle'?s.r:s.k==='ring'?s.r1:s.len)*q;
@@ -22580,14 +22622,6 @@ SOC_MECH.gu = SOC_MECH.qinpi;
 SOC_MECH.gudiao = { h: '叫起来跟小孩哭一样 还会把人叼走', qa: [['蛊雕叼人怎么办', '全队一起打它 打够血它就松口', '叼|掠食|抓'], ['蛊雕满地的羽刺咋躲', '看地上插的羽毛 别踩 绕着走', '羽|刺|角羽']], c: ['被蛊雕叼走了 队友半天打不下来😭', '角羽插了一地 根本没地方站', '蛊雕叫起来跟小孩哭似的'] };
 SOC_MECH.jiuweihu = { h: '会分出四只 只有脚下带九点狐火的是真的', qa: [['九尾狐分身哪个是真的', '脚下有九点狐火的是真身 别打幻象', '分身|幻|真'], ['九尾狐媚眼怎么办', '它读条就断 没断掉就去把被迷的人拉住', '媚|迷|魅']], c: ['九尾狐分出四只 打了半天打的是幻象', '媚眼没断 治疗被迷了 全倒', '狐火看不清啊'] };
 SOC_MECH.yayu = { h: '有巫像给它灌不死药 要站药光里挡着', qa: [['猰貐一直回血怎么回事', '巫像在给它灌不死药 站到药光里挡住', '回血|不死药|药'], ['桎梏锁住了咋办', '两个人赶紧往反方向拉开', '桎梏|锁|链'], ['猰貐钻水里了', '会从某个人脚下冒出来 看到水花就躲', '潜|钻|水']], c: ['猰貐的不死药没人挡 又满血了', '被桎梏锁一起 队友往我这边跑😅', '潜渊从我脚下冒出来 直接没了'] };
-SOC_MECH.tq_xiqu = { h: '冲最远的人 不是坦克直接没了', qa: [['犀渠冲人那下怎么扛', '它冲离它最远的人 副坦跑到场子最远那头去接 别人别比副坦远', '冲|抵角|远|接'], ['犀渠倒树怎么躲', '看地上那几条倒影 往两边让开就行 砸到会晕', '树|倒|撼林|躲']], c: ['抵角又冲到奶妈头上了 谁站那么远😭', '站在犀渠和副坦中间的又被顶飞', '犀渠狂暴了 输出不够啊 装等还得再堆堆', '天倾墟第一个就卡住了 蓝装真打不动'] };
-SOC_MECH.tq_kunpeng = { h: '打着打着场地塌进海里 越打越挤', qa: [['鲲鹏坠海怎么办', '七成四成血各塌一块 地上红的那块赶紧出来 塌了就站不上去了', '塌|坠海|海|掉'], ['金线青线啥区别', '金线比翼要两个人靠一起 青线分飞要离开三百多码 场地塌了以后青线最难', '金线|青线|线|比翼|分飞']], c: ['青线还往一起跑 两个人一起晕😂', '坠海那块没出来 半血没了还晕着', '塌了两块以后分飞根本跑不开', '鲲鹏的翅膀一扇 屏幕都是羽毛'] };
-SOC_MECH.tq_xiangliu = { h: '头砍了还会长 越长越多', qa: [['相柳怎么打得动', '先砍头 头越多它越硬 断颈要有人站上去封住', '打不动|头|砍'], ['断颈不封会怎样', '十秒不封长出两个头 齐啸按头数掉血 越拖越疼', '断颈|封|长']], c: ['断颈没人封 一下长了俩头', '九首齐啸六个头 全团半血', '相柳头砍完了才开始掉血', '封颈那点血不疼 快去站'] };
-SOC_MECH.tq_chen = { h: '三个祝一起打 挨着就互相加血', qa: [['三祝怎么打', '先打潮祝 再打腥祝 最后沉祝 两个坦克把两个祝拉开别挨着 逆潮副坦去接', '怎么打|顺序|先打'], ['为啥祝打不动还回血', '两个祝挨着就同源 减伤还回血 坦克拉开', '打不动|回血|同源'], ['祝死了另一个更凶', '承咒 死的那个的咒传给剩下的 最后一个三样咒都会', '更凶|承咒']], c: ['两个祝挨一起打半天不掉血', '最后沉祝三样咒全会 太乱了', '三祝打到狂暴 输出再加把劲', '沉锁锁住了赶紧靠一起'] };
-SOC_MECH.tq_zhurong = { h: '地上冒熔核 只有它自己的火能烧掉', qa: [['祝融熔核怎么处理', '坦克把祝融的脸转向熔核 它喷火就烧掉了 别让熔核炸', '熔核|核|炸'], ['焚心怎么灭', '治疗把身上起火的人奶回八成就灭了 拖久了会炸', '焚心|起火|火']], c: ['熔核又炸了 祝融越打越凶', '坦克不转脸 熔核全炸了😭', '焚心三个人一起起火 奶妈手都搓冒烟了', '祝融喷火那一下好帅'] };
-SOC_MECH.tq_ge = { h: '披上铁甲打不动 要去场边射弩车', qa: [['叛将铁甲打不动咋办', '场边有两架弩车 站上去两秒半射一箭 铁甲就碎了还会晕', '铁甲|打不动|弩'], ['斩将单挑怎么办', '被拉进圈的人撑十秒 治疗在圈外奶他 坦克去接亲卫', '斩将|单挑|圈']], c: ['铁甲没人去射弩车 叔戈又凶了', '被拉去单挑 十秒跟十分钟一样长', '亲卫冲出来坦克没接 奶妈被砍死了'] };
-SOC_MECH.tq_chiyou = { h: '大雾里只有指南车边上不掉血', qa: [['蚩尤五兵怎么站', '拿矛别站坦克身后 拿斧别站它前面 拿钺血最少的挨斩 奶满', '五兵|矛|斧|钺'], ['大雾怎么办', '跟着指南车走 车边那圈亮的不掉血 坦克把蚩尤也带进来', '雾|指南车|车']], c: ['大雾里跟丢了指南车 掉了半管血', '蚩尤换斧子了还站它脸上😂', '钺砍血最少的 奶妈先奶满啊'] };
-SOC_MECH.tq_gonggong = { h: '撞一根柱子天就斜一截 人一直往洪水里滑', qa: [['共工触柱怎么挡', '副坦站到柱子前面那个金圈里接住 柱子就不断', '触柱|柱|挡'], ['天倾一直滑怎么办', '往东南走 别滑进西北的洪水 柱子断得越多滑得越快', '滑|天倾|洪水|斜'], ['共工三阶段好难', '最后洪荒越来越疼 前面打快点 别拖', '阶段|洪荒|最后']], c: ['柱子全断了 整个人往洪水里溜', '三阶段又塌一块 地方都不够站了', '天倾墟终于通了！！共工好帅', '共工那一撞 屏幕都在抖'] };
 const SOC_MECH0 = { qa: [['{boss}有啥技巧吗', '看屏幕中间的大字 让你干嘛就干嘛', ''], ['{boss}怎么打', '别站红圈里 打断别漏', '']], c: ['{boss}好难', '{boss}那几下根本躲不开', '{boss}打了一晚上'] };
 const socNamedMove = (M,x) => M?.moves?.find(q=>new RegExp(q[2]).test(x));
 const socMechA = (M, x, strict) => { const hit = x && (socNamedMove(M,x)||M.qa.find(q => q[2] && new RegExp(q[2]).test(x))); return hit ? [hit[1]] : strict ? null : [socPick(M.qa)[1]] };
@@ -43107,6 +43141,16 @@ const z=VIEW.z, h=khBossHeight(u)*z, w=khBossWidth(u,z);
 const r=Math.hypot(dx/Math.max(31,w*.52+6),(dy+h*.5)/(h*.5+8));
 return r<=1 ? 17+14*r : 31+(r-1)*Math.min(w,h)*.5;
 }
+function khSmallPick(g,x,y){
+if(!g.raid)return null;
+const z=VIEW.z;let best=null,low=Infinity;
+for(const u of g.units){
+if(u.team!==1||!u.alive||u.reset||u.kind==='boss'||u.def.sunk||!u.sumBy&&!u.combat)continue;
+const [X,Y]=W2S(u.x,u.y),d=Math.hypot(x-X,y-clamp(y,Y-utop(u)*z,Y));
+if(d<=Math.max(34,(u.r+8)*z)&&d<low){low=d;best=u}
+}
+return best
+}
 let khBossPatch;
 function khBossHeadBlocked(g,x,y,w,h,extra){
 const z=VIEW.z,wx=CAM.x+(x-LW/2-CAM.sx)/z,wy=CAM.y+(y-h-extra/2-LH/2-CAM.sy)/(z*KY);
@@ -45958,6 +46002,7 @@ if (G.kind === 'dungeon') drawMech(c, G, t);
 if (G.kind === 'arena') drawArena(c, G, t);
 if (G.kind === 'bg') drawBg(c, G, t);
 if (G.ks) ksDraw(c, G, t);
+if(G.bp)bpGround(c,G,t);
 let inDanger = P.alive && NT_TERROR.danger(G.night,pxw,pyw,P.id);
 const darkEdge=G.boss?.mob==='nt_rider'||G.boss?.mob==='t_yong';
 for (const z of G.zones) {
@@ -46107,10 +46152,9 @@ c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.font = '700 ' + px + 'px ' + FONTN;
 }
 c.globalAlpha = 1;
 if (G.kind === 'dungeon') drawSays(c, G, al);
-if(G.bp?.plan.draw){
-c.save();G.bp.plan.draw(c,G,G.bp.boss,G.bp,t);c.restore();
-}
+if(G.bp)bpTop(c,G,t);
 if(slope)c.restore();
+if(G.bp)bpGuides(c,G,slope);
 if (VIG) c.drawImage(VIG, 0, 0, LW, LH);
 if (P.alive && P.hp < P.hpMax * .3) { const a = (.3 - P.hp / P.hpMax) / .3 * (.25 + .12 * Math.sin(t * 6)); const g = c.createRadialGradient(LW / 2, LH / 2, LH * .35, LW / 2, LH / 2, LW * .6); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, 'rgba(160,0,0,' + a + ')'); c.fillStyle = g; c.fillRect(0, 0, LW, LH) }
 if (FX.impact && FX.flash > .01) { FX.flash = Math.min(.14,FX.flash); c.fillStyle = 'rgba(' + FX.flashC + ',' + FX.flash + ')'; c.fillRect(0, 0, LW, LH); FX.flash *= Math.exp(-dt * 10) }
@@ -46168,7 +46212,7 @@ if (e.fix) { const f = G.byId[e.fix.id]; if (f && f.alive) { const [X1, Y1] = W2
 if (e.bc && e.bc.id === 'pcharge') { const f = G.byId[e.bc.tid]; if (f && f.alive) mark(f, f === G.player ? '瞄着你 · 躲柱子' : '被瞄', '#ffb040') }
 if (e.kind !== 'boss') continue;
 if (e.guardK > 0 && !e.def.twin && !e.veil) { c.strokeStyle = 'rgba(120,190,255,' + (.6 + .3 * pu) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y - 30 * Z, (e.r + 44) * Z, (e.r + 56) * Z, 0, 0, TAU); c.stroke(); txt(c, '帮手活着 · 打不动', X, Y - (e.r * 2 + 96) * Z, '700 12px ' + FONT, '#9fd0ff', 'center', 3) }
-if (e.vulnT > 0 && !e.def.twin) { c.strokeStyle = 'rgba(255,214,102,' + (.55 + .4 * pu) + ')'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.ellipse(X, Y, (e.r + 30) * Z, (e.r + 30) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); txt(c, '破绽 ' + Math.ceil(e.vulnT), X, Y - (e.r * 2 + 96) * Z, '700 14px ' + FONT, '#ffd766', 'center', 3) }
+if (e.vulnT > 0 && !e.def.twin) { if (!G.bp) { c.strokeStyle = 'rgba(255,214,102,' + (.55 + .4 * pu) + ')'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.ellipse(X, Y, (e.r + 30) * Z, (e.r + 30) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) } /* 团本首领的破绽圈在 bpGround，画在人下面 */ txt(c, '破绽 ' + Math.ceil(e.vulnT), X, Math.max(G.bp ? G.khDuty?.wave ? 158 : 136 : 0, Y - (e.r * 2 + 96) * Z), '700 14px ' + FONT, '#ffd766', 'center', 3) }
 }
 drawMechTop2(c, G, t);
 if (G.raid) drawMechTop3(c, G, t);
@@ -46386,7 +46430,7 @@ case 'unseal': return true;
 case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : '幽都狱打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
 case 'revive': { const u = G.byId[e.u]; if (u) { burst(u.x, u.y, 20, 10, 'gold', 70, 4, .6, 60); if (u === P) toast('被队友扶起来了', 'revive') } } return true;
 case 'respawn3': banner('在「' + e.n + '」的复活点站起来了——再来', '#f0e6d0', 3); sfx('quest', .6); return true;
-case 'plague': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '你染了疫潮——等治疗驱散，驱散完脚下冒疫云，快走开' : P.cls === 'priest' ? '疫潮——用净化驱散（被驱散的人脚下会冒疫云）' : khLightCures(P) ? '疫潮——圣疗放在他们身上就能解（解完脚下会冒疫云）' : '疫潮——治疗会驱散，被驱散的人快走开', '#a8e08a', 3.2); sfx('poison', .9) } return true;
+case 'plague': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '你染了疫潮——离开人群，等驱散' : P.cls === 'priest' ? '疫潮——等人站到位再净化' : khLightCures(P) ? '疫潮——等人站到位再用圣疗解' : '疫潮——治疗会驱散，被驱散的人快走开', '#a8e08a', 3.2); sfx('poison', .9) } return true;
 case 'plagueBurst': { const u = G.byId[e.t]; sfx('poison', .7); burst(e.x, e.y, 10, 16, 'green', 120, 6, .6, 60); if (u === P) toast('驱散了——脚下冒疫云，快走开！', 'plague') } return true;
 case 'plagueSpread': banner('疫潮没驱散，传给旁边的人了', '#ff5a48', 2.4); return true;
 case 'hunger': banner('饕餮饿疯了——全团越来越疼，快打死它！', '#ff5a48', 3.6); sfx('roar', 1); FX.shake = 6; return true;
@@ -52256,7 +52300,7 @@ const Ks = M.sink; if (Ks && !mine && m7InSec(Ks, P.x, P.y, P.r)) { mine = 1; m7
 if (!mine && m7InSea(M, P.x, P.y, -4)) { mine = 1; m7Mark(c, P, '这是海 · 站不上去', '#a8d8f0', 0) }
 const pt = m7Partner(M, P); if (pt && !mine) { const [T, oid] = pt, o = G.byId[oid]; if (o) { mine = 1; m7Mark(c, P, T.mode === 'near' ? '跟' + o.name + '连着金线 · 靠过去 ' + Math.ceil(T.t) : '跟' + o.name + '连着青线 · 离他 ' + T.ab.far + ' 码以外 ' + Math.ceil(T.t), T.mode === 'near' ? '#ffe9a8' : '#a8f0f8', 1) } }
 if (!mine && P.m7kin) { mine = 1; m7Mark(c, P, '你身上起火了 · 等治疗奶回八成就灭', '#ffb080', 1) }
-if (!mine && M.duel && M.duel.id === P.id) { mine = 1; m7Mark(c, P, '单挑 · 撑住 ' + Math.ceil(M.duel.t) + ' 秒', '#ffc090', 1) }
+if (!mine && !G.bp && M.duel && M.duel.id === P.id) { mine = 1; m7Mark(c, P, '单挑 · 撑住 ' + Math.ceil(M.duel.t) + ' 秒', '#ffc090', 1) }
 if (!mine && M.fog && len2(P.x - M.fog.x, P.y - M.fog.y) > M.fog.r) { mine = 1; const lag=M.fog.away?.[P.id]||0; m7Mark(c, P, lag && !M.fog.second ? '快回亮圈 · ' + (8-lag) + '秒后重创全团' : '在雾里掉血 · 进指南车的光', '#ff8a70', 1) }
 if (!mine && M.ram && !M.ram.go && M.ram.c === P.id) { mine = 1; m7Mark(c, P, '你去接触柱 · 站到金圈里', '#ffd766', 1) }
 if (!mine && M.tilt > 0 && M.tiltA) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (A && (P.x - A.cx) * Math.cos(M.tiltDir) + (P.y - A.cy) * Math.sin(M.tiltDir) > A.r - M.tiltA.water - 40) { mine = 1; m7Mark(c, P, '快滑进洪水了 · 往东南走', '#a8d8f0', 1) } }
@@ -52594,7 +52638,7 @@ const mark = (u, s, col, big) => { const [X, Y0] = W2S(u.x, u.y), y = Y0 - (uz(u
 const live = P.alive && !(P.swal > 0), B = G.boss;
 if (Y.sludge) { const u = G.byId[Y.sludge.id]; if (u && u.alive) mark(u, u === P ? '喷泥点了你 · 站到它背后 ' + Math.ceil(Y.sludge.t) : '喷泥 · 站进泥浆线 ' + Math.ceil(Y.sludge.t), '#e8c890', u === P) }
 if (Y.twin) { const u = G.byId[Y.twin.id]; if (u && u.alive) mark(u, u === P ? '双首齐啄 · 等副坦过来' : isTank(G, P) && live ? '站到主坦身边！' : '双首齐啄 · 别站这儿', '#ff9070', u === P || isTank(G, P)) }
-if (live && P.thirst > 0) { const [X, Y0] = W2S(P.x, P.y), n = P.thirst; txt(c, '焦渴 ×' + n + (n >= 4 && Y.springs.length ? '  去喝泉水！' : ''), X, Y0 + 22 * Z, '700 ' + (n >= 4 ? 14 : 12) + 'px ' + FONT, n >= 6 ? '#ff6a50' : n >= 4 ? '#ffb060' : '#f0d8a0', 'center', 3) }
+if (live && P.thirst > 0) { const [X, Y0] = W2S(P.x, P.y), n = P.thirst; txt(c, '焦渴 ×' + n, X + 25 * Z, Y0 - 66 * Z, '700 ' + (n >= 4 ? 14 : 12) + 'px ' + FONT, n >= 6 ? '#ff6a50' : n >= 4 ? '#ffb060' : '#f0d8a0', 'left', 3) }
 if (Y.shel) for (const f of Y.shel.fs) { const [X, Y0] = W2S(f.x, f.y), h = 74 * Z, w = 15 * Z; c.save(); c.translate(X + 30 * Z, Y0 + 4 * Z); { const g = c.createRadialGradient(0, 0, 0, 0, 0, 26 * Z); g.addColorStop(0, 'rgba(255,120,60,.55)'); g.addColorStop(1, 'rgba(255,120,60,0)'); c.fillStyle = g; c.fillRect(-26 * Z, -26 * Z, 52 * Z, 52 * Z) }
 c.rotate(-.18 + Math.sin(t * 3 + f.x) * .05); c.fillStyle = '#17110e'; c.strokeStyle = 'rgba(255,120,70,.95)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -4 * Z); c.bezierCurveTo(-w * 1.3, -h * .35, -w * .7, -h * .8, 0, -h); c.bezierCurveTo(w * .9, -h * .75, w * 1.2, -h * .3, 0, -4 * Z); c.fill(); c.stroke();
 c.strokeStyle = 'rgba(255,140,90,.75)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 6 * Z); c.lineTo(0, -h + 4 * Z); for (let i = 1; i < 6; i++) { const y = -h * i / 6.5; c.moveTo(0, y); c.lineTo(-w * .75, y - 7 * Z); c.moveTo(0, y); c.lineTo(w * .75, y - 7 * Z) } c.stroke(); c.restore() }      // 御火羽：插在圈边上，画在人上面免得被挡住
@@ -54528,6 +54572,7 @@ if(c.measureText(b.s).width>max || b.s.length>22) {
 const split=[...b.s.matchAll(/：|——|，| · |！/g)].map(m=>m.index+m[0].length).filter(i=>i>=2&&i<b.s.length-1).sort((x,y)=>Math.abs(x-b.s.length/2)-Math.abs(y-b.s.length/2))[0]||Math.ceil(b.s.length/2);
 lines=[b.s.slice(0,split),b.s.slice(split)];
 }
+b.tall=lines.length>1;
 const w0=Math.max(1,...lines.map(x=>c.measureText(x).width));
 size=Math.min(size*sc,19*max/w0,lines.length>1?17:21);
 c.font='700 '+size.toFixed(2)+'px '+FONTS;
@@ -55087,17 +55132,9 @@ uiShow('pop');
 function showTut(kind, done) {
 const heroicNight=kind==='night' && G?.heroic;
 const C = CLS[CH.cls], rows = heroicNight ? [
-['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数，带「散开」的圈别贴人。一招中三人也算关键失误。核心失误会招来一次重击并叠永夜烙印，每场只有一次补救，第二次接近团灭，第三次直接团灭。分拉双翼，被盯上就绕到石像背后引撞，锁线侧闪，半血后再躲余震。打狼王时把血痕目标抬到八成血。被追的人穿完金索继续跑，其他人清幼狼，防止合嚎。这两战都不盯近战输出。'],
-['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦。越过金线排池，断虹吸、杀血蝠，盛宴会越来越痛。打女巫时停打本体，引光穿过金镜，锁线再躲。双镜时队友先打银镜。'],
-['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去马上挪进刚踩过的道。半血后先横后竖，再补一波斜冲。冲锋点你就绕到金柱后，锁线侧闪，落马打头，边打边躲全场折返。冲锋不点近战输出。女妖战打断祷词，杀修女留青圈。半血后第二次合唱伤害结算，跟着青圈移动。'],
-['arm','窃星伪王','破献星，躲斩星','影卫献星时，亲自攻击它或进它脚下的圈破印，再集火。半血后要进圈破印。也可以打断、控制影卫，或引斩星劈中它。破招后留心回斩，横移避开。'],
 ['hp','断桥决战','破鳞避息，分队折翼','前两阶段龙甲使本体有效生命提高 '+Math.round((khDragonPhaseK(heroicNight)-1)*100)+'%，剩 35% 血时解除。转火击碎颚鳞，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
 ['skull','第十三响','四钟与龙心','35% 血起，45 秒内接四束光并压到一成血。'+(roleOfChar(CH)==='dps'?'前面有过关键失误，胸甲会变硬：错一次少打一半，错两次少打六成。':'')+'30% 血时黑龙狂暴，招式间隔缩短 15%，约每 6 秒全团受伤。你接第二、四束，跟圈一秒再躲余焰。漏接可补第五束，前四束全接龙心易伤 15%。英雄龙心有效生命提高 20%，最后 15 秒躲两道裂隙，开爆发打龙心。']
 ] : kind === 'night' ? [
-['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数。一招中三人算一次关键失误。双坦分拉石像鬼。被盯上就绕到石化那只背后，锁线再侧闪。打狼王先清幼狼，治疗把血痕目标抬到八成血。被追时依次穿过金索，继续跑远。这两战都不盯近战输出。'],
-['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦，血池放在场边，打断虹吸，先杀血蝠。女巫身边有化身时打本体会反伤。先打化身，或把贯镜光引向它，锁线再躲。'],
-['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去再挪进刚踩过的道，半血后先横后竖。冲锋点你就绕到金柱后，锁线侧闪，让骑士撞柱，落马后集火头颅。冲锋不点近战输出。打女妖先打断修女祷词，再杀修女，合唱时进青圈。'],
-['arm','窃星伪王','破献星，躲斩星','伪王会偷用你的主修强化。影卫引导时，转火击杀、打断、定身或击晕都能让强化反噬。也能引斩星劈中影卫，锁线后侧闪。半血后要躲两道斩痕。'],
 ['hp','断桥决战','破鳞避息，分队折翼','前两阶段龙甲使本体有效生命提高 '+Math.round((khDragonPhaseK(heroicNight)-1)*100)+'%，剩 35% 血时解除。转火击碎颚鳞，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
 ['skull','第十三响','四钟与龙心','黑龙剩 35% 血时，45 秒内接四束光并压到一成血。队友接一、三束，你追二、四束，漏了有第五束。英雄前四束全接可多打 15% 龙心伤害。留好爆发，15 秒内击碎龙心。']
 ] : kind === 'raid' ? [
@@ -55124,14 +55161,10 @@ C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面�
 ];
 if(kind==='night'||kind==='raid'){
 const ids=raidBosses(kind==='night'?'night':G.dgId).filter(id=>KH_PLANS[id]);
-if(kind==='night'&&ids.length){
-const keep=rows.filter(r=>/黑龙|第十三响|断桥决战/.test(r[1]));
-rows.splice(0,rows.length,...keep)
-}
-rows.unshift(['zone','带队诀窍','点目标，带队友转火','打中目标或点头像，三秒后队友跟进。站位决定的机关看你的脚下。至少完成三轮，满足首领挑战条件可获称号或外观。'],
+rows.unshift(['zone','带队诀窍','点目标，带队友转火','打中目标或点头像，三秒后队友跟进，目标脚下的金圈就是进度。站位决定的机关看你的脚下。至少完成三轮，满足首领挑战条件可获称号或外观，条件写在开荒册的「团本挑战」里。'],
 ...ids.map(id=>{const a=KH_PLANS[id];return ['skull',MOB[id].n.split('·').pop().trim(),a.name,(a.heroNotes&&G.heroic?a.heroNotes:a.notes).join('。')]}))
 }
-popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:kind==='raid'?'3':'2') } catch (e) { } done() } }]);
+popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid'+(rows.length>7?' many':'')+'">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:kind==='raid'?'3':'2') } catch (e) { } done() } }]);
 for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };
 }
 function openNpc(n) { NPC_ON = n; PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0); buildNpc(''); uiShow('npc'); sfx('open') }
@@ -57352,50 +57385,17 @@ G.khCrew = { target: '', start: 0, focus: '', streak: 0, tip: '', gain: 0, progr
 }
 const CREW_FIX = {
 interrupt: '轮到咱们断法时，留住打断，别把它交在上一轮。',
-spread: '凶顽先散开，余震落地前走出脚下的红圈。',
-lanes: '长条一出来就往侧面走，别顺着它的方向跑。',
+spread: '凶顽先走出脚下的锁印，再散开，别叠圈。',
 twin: '双首齐啄让两坦站在一起，其他人散开。',
-fog: '指南车会绕圈走，往亮圈前沿靠，别跟在车尾。',
-purify: '等疫潮点完人，先解分给你的那个，再抬血。',
+purify: '疫潮点的人站到位了再净化，先解分给你的那个。',
 taunt: '换坦前先留好嘲讽，站近一点，接住后再调朝向。',
-mud: '把鼍往干地多带两步，泥潭还会再铺。',
-brood: '留个瞬发给小鼍，最靠近首领的先打。',
-ball: '铁甲一亮就找最近的弩车，站满两秒半再走。',
-sludge: '没被喷泥点到的也进线，全队一起分。',
-split: '先看分摊点给谁了，咱们四人一组。',
-shelter: '焚风去人少的羽圈，别挤第五个。',
-heart: '噬心的血盾得靠治疗填满，大加留给主坦。',
-gather: '坍缩先靠到点名人的圈里，读条可以等一等。',
-dance: '乱舞第一拍躲过去后，跟着下一块空地走。',
 gaze: '四目快读完时往外走，背对着它别回头。',
 scream: '自号快结束时停读条，留个瞬发接上。',
-inhale: '吞噬先往外跑，离开嘴边也别急着停。',
-gore: '抵角留给接招的坦克，咱们其他人往旁边靠。',
-sea: '先撤回中间，别在快塌下去的地方读条。',
-tether: '金线两人都往中间靠，青线往两边分开。',
-neck: '断颈别只踩一下，站够一秒半才能封住。',
 core: '坦克绕到熔核后面，让炎吐正好扫过去。',
 kindle: '焚心要抬到八成血，点名的别跑出治疗范围。',
-ram: '接触柱的站柱前金圈，其他人把路线让开。'
+ball: '铁甲一亮就找最近的弩车，站满两秒半再走。'
 };
-const CREW_RAID_TIPS = {
-t_fei: ['疫潮先散开，驱散后马上走出脚下的云。', '别跟坦克站一面，疫角会扫到。'],
-t_taowu: ['碎骨叠三层就换坦，别等下一口。', '凶顽先散开，震狱前把团血抬满。'],
-t_tuo: ['把它拉出泥潭，有泥它会回血。', '喷泥时全队站进泥线，小鼍先打掉。'],
-t_qiongqi: ['噬义两个圈各分四个人，别往同一边挤。', '它飞起来就转火小怪，落地前让开。'],
-t_lei: ['一根御火羽只能护四人，满了换旁边的。', '双首齐啄要两坦一起接，振翅前往里走。'],
-t_hundun: ['噬心挂上就给主坦大加，把吸收量补完。', '坍缩往圈里靠，乱舞时每拍看地面。'],
-t_yong: ['四目要背对它，自号快结束时别读条。', '泉水分着喝，口渴叠高的人先去。'],
-t_taotie: ['主坦被吞副坦接住，别让它回头咬后排。', '吞噬往外跑，喷泥再回来站进线里。'],
-tq_xiqu: ['抵角让副坦站最远，其他人让开冲锋路线。', '撼林看地上的树影，往侧面走。'],
-tq_kunpeng: ['金线靠近，青线拉开，别跟着对方折返。', '坠海先退回中央，站稳再读条。'],
-tq_xiangliu: ['断颈十秒就会再生，站满一秒半再走。', '头越多齐啸越疼，先集火蛇头。'],
-tq_chen: ['三祝分开拉，先打潮祝，再打腥祝。', '沉锁连上的两人靠拢，别把首领拉到一起。'],
-tq_zhurong: ['让炎吐对准熔核，其余人躲开正面。', '焚心点名优先抬血，别拖到炸团。'],
-tq_ge: ['铁甲一开就去弩车，站满两秒半。', '单挑时其他人出圈，两只亲卫让坦克接。'],
-tq_chiyou: ['起雾就跟紧指南车，别在雾里追着打。', '长矛别站坦克身后，遇到大斧绕背。'],
-tq_gonggong: ['触柱让点到的坦克挡在柱前。水锁金线靠，青线分。', '场地倾斜往高处走，三成血留位移躲倾覆。']
-};
+const CREW_RAID_TIPS = {};
 function crewRaidLearn(G, r, bots, id, points) {
 for (const u of bots) {
 if (!u.khCrewXP) crewRaidAttach(G, u);
@@ -60136,7 +60136,7 @@ const khRaidDiary = (() => {
       '<button data-kr-mode="heroic" aria-pressed="'+heroic+'">英雄</button></div>';
     const html=css+'<section class="kr-root kr-book"><nav>'+modes+cards+'</nav><article id="krPanel"></article></section>';
     popup('开荒册 · '+(heroic?'英雄':'普通')+' · '+DUNGEON[raid].n+'　'+n+'/'+bosses.length,html,[
-      ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id,heroic)})),{t:'橙装',fn:()=>khLegendBook(()=>book(back,raid,heroic,id))},{t:'返回',fn:back}
+      ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id,heroic)})),{t:'团本挑战',fn:()=>bpHonorBook(()=>book(back,raid,heroic,id))},{t:'橙装',fn:()=>khLegendBook(()=>book(back,raid,heroic,id))},{t:'返回',fn:back}
     ]);
     for(const b of $$('#pbody [data-kr-mode]')) b.onclick=()=>{
       const next=b.dataset.krMode==='heroic';
@@ -61319,7 +61319,7 @@ const limit=panel ? Math.min(365,edge-start) : khRaidNoteWidth();
 const cx=panel ? Math.max(LW*.5,start+limit/2) : LW*.5;
 const label=limit<236 && m.task==='wave'?m.s:msg;
 const w=Math.min(limit,c.measureText(label).width+30),
-y=g.boss?.m7c?137:panel?104:FX.banner||g.boss?.def?.m7||g.boss?.bc?98:72;
+y=g.boss?.m7c?137:panel?104:FX.banner?.tall?116:FX.banner||g.boss?.def?.m7||g.boss?.bc?98:72;
 c.fillStyle='rgba(15,14,13,.88)';rr(c,cx-w/2,y,w,24,4);c.fill();
 c.fillStyle=m.color;c.fillRect(cx-w/2,y+3,2,18);c.fillRect(cx+w/2-2,y+3,2,18);
 c.textAlign='center';c.textBaseline='middle';c.fillText(label,cx,y+12,w-17);
@@ -62650,84 +62650,6 @@ add('tg_jiufeng',['九凤化火茧了快打','九凤的火迹越铺越多了'],[
 ['九凤环顾时能动吗','环顾前先走出脚下的火，等九个头看完再动。','环顾|盯|能动|不动'],
 ['九凤的火迹怎么处理','坦克别一直原地拉，脚下起火就把它牵到干净的地方。','火迹|火圈|满地|坦克']
 ]);
-const tips = CREW_RAID_TIPS;
-add('t_fei',['蜚的疫云刚好落在脚下','蜚的疫角又扫到后排了'],[
-['蜚的疫潮怎么办',tips.t_fei[0],'疫潮|疫云|驱散|解毒|解掉'],
-['蜚的疫角打谁',tips.t_fei[1],'疫角|站哪|正面|坦克']
-]);
-add('t_taowu',['梼杌碎骨叠到三层了','梼杌震狱那几下真疼'],[
-['梼杌碎骨几层换坦',tips.t_taowu[0],'碎骨|几层|换坦|嘲讽'],
-['梼杌凶顽怎么躲',tips.t_taowu[1],'凶顽|震狱|散开|脚下|治疗']
-]);
-add('t_tuo',['鼍泡在泥里又回满了','鼍鼓一响先看小怪'],[
-['鼍怎么一直回血',tips.t_tuo[0],'沉泥|泥潭|回血|打不动|减伤'],
-['鼍喷泥要躲吗',tips.t_tuo[1],'喷泥|泥线|分摊|几个人'],
-['鼍鼓一响先打谁',CREW_FIX.brood,'小鼍|鼍鼓|小怪|小的']
-]);
-add('t_qiongqi',['穷奇的噬义有一边人不够','穷奇落地那下差点没躲开'],[
-['穷奇噬义怎么分',tips.t_qiongqi[0],'噬义|分摊|圈|分组'],
-['穷奇飞起来打谁',tips.t_qiongqi[1],'飞|腾空|落地|小怪|转火'],
-['穷奇的风旋往哪躲','看从墙边过来的旋风，提前往侧面让，别往退路上引怪。','风旋|旋风']
-]);
-add('t_lei',['鸓那根御火羽站满了','鸓振翅把我吹墙上去了'],[
-['鸓的焚风怎么躲',tips.t_lei[0],'焚风|羽|护住|几个人'],
-['鸓的双首齐啄怎么接',tips.t_lei[1],'齐啄|双首|振翅|吹|撞墙|坦克']
-]);
-add('t_hundun',['浑沌噬心一出咱们分开奶','浑沌乱舞最后一拍又踩火了'],[
-['浑沌的噬心怎么奶',tips.t_hundun[0],'噬心|盾|吸收|加血|治疗|奶'],
-['浑沌坍缩怎么站',CREW_FIX.gather,'坍缩|分摊|集合|点名'],
-['浑沌乱舞怎么躲','乱舞连跳四拍，每拍找没起火的那一块，安全区会换。','乱舞|拍|起火|安全区']
-]);
-add('t_yong',['颙睁眼的时候记得转身','颙这边泉眼快干了'],[
-['颙的四目怎么躲',CREW_FIX.gaze,'四目|睁眼|转身|背对'],
-['颙自号能断吗',CREW_FIX.scream,'自号|打断|读条|叫声'],
-['颙的焦渴怎么消','一眼泉水只够喝三口，按焦渴层数排，层高的先喝。','大旱|焦渴|喝|泉|口渴']
-]);
-add('t_taotie',['饕餮吞坦了副坦接一下','饕餮最后那段掉血越来越快了'],[
-['饕餮吞坦怎么办',tips.t_taotie[0],'吞坦|吞了|吞掉|吃掉|吞进|副坦|主坦'],
-['饕餮吸人怎么跑','吞噬时一直往外跑，最后阶段吸完还会点凶顽，互相散开。','吞噬|吸人|往外|凶顽'],
-['饕餮反刍怎么分摊','中疫潮的先离开人群，其他人全部站进喷泥的线里。','反刍|分摊|喷泥|疫潮|二阶段'],
-['饕餮四目怎么躲',CREW_FIX.gaze,'四目|转身'],
-['饕餮最后阶段怎么办','剩 35% 血后饥饿越拖越疼，留好爆发和群疗，吸完人分散。','最后|末段|三阶段|饥饿|饿疯']
-]);
-add('nt_gargoyle',['我先绕到石像后面，你们让开冲撞线','石甲碎了，爆发全开！'],[
-['双生石像鬼怎么破甲','被盯上就绕到石化那只背后，让冲撞线穿过它，锁线再侧闪。近战输出不会被盯上。英雄半血后接着躲余震，站稳再开爆发。','怎么破甲|破石|冲撞|锁线|侧闪|石化'],
-['两只石像鬼要拉在一起吗','双坦一人拉一只，离得太近会共鸣。它们共用血量，别让正面扫到人群。','坦|分拉|共鸣|一起|两只|朝向|血量'],
-['石像鬼撞偏了怎么办','赶紧打碎带甲那只的石甲。英雄连续撞偏会加厚石甲，最多三层，成功相撞就清空。半血后跟着横移的石躯调整冲撞线。','撞偏|撞空|石甲|补救|半血|崩石|碎石|余震']
-]);
-add('nt_wolf',['狼王跟着我跑，你们先清幼狼','血痕点我了，帮我把血抬过八成'],[
-['蚀月狼王怎么引','被追就顺着箭头穿过两道金索，再往前跑，让狼王踩着脚印入网。半血后有第三道，别急着折返。近战输出不会被追。','猎索|金索|追|脚印|半血|怎么引|折返|入网'],
-['狼王的血痕怎么消','治疗尽快把被点名的人抬到八成血，没止住血会多来一只幼狼。','血痕|流血|止血|治疗|点名|奶'],
-['狼王嚎叫为什么这么疼','副坦拉住幼狼，输出优先清掉，活着的幼狼越多嚎叫越疼。英雄里猎索只能压住狼王，剩下的幼狼照样会合嚎。','嚎叫|幼狼|小狼|副坦|狼群']
-]);
-add('nt_count',['血池放外圈，我把伯爵拉走','血蝠要飞回去了，先杀它！'],[
-['猩红伯爵怎么打','撕裂两层就换坦。鲜血沸腾点你就去场边放池。英雄要越过金线，否则伯爵会回血、涨血能。坦克也要把它拉离血池。','撕裂|几层|换坦|血池|沸腾|汲血|站位|金线|排池'],
-['血蔷薇要站进去吗','血蔷薇的红圈要躲开。蔷薇血宴才需要进金圈分担。','血蔷薇'],
-['伯爵的血蝠要先杀吗','伯爵剩七成血就会放出血蝠。它吸完后排的血会飞回去给伯爵回血，赶在回巢前杀掉还能降血能。','蝙蝠|血蝠|回巢|转火|后排|七成|回血'],
-['伯爵放血月盛宴怎么保命','血能满后，赶在盛宴读条结束前打断虹吸或击杀血蝠，压下血能。英雄盛宴会逐次加重，提前抬满全团，开减伤。','虹吸|打断|血能|盛宴|血月|35%|减伤']
-]);
-add('nt_witch',['化身还在，别打女巫本体','贯镜光对准了，锁线就躲'],[
-['镜中女巫为什么反伤','场上有银镜化身时打本体会反伤，先集火化身。半血后有两面镜。英雄被点名的人引光穿金镜，其他人先打无甲的银镜，再躲碎片。','化身|反伤|掉血|本体|转火|半血|碎片|封路'],
-['碎镜怎么躲','离开脚下的红圈。如果是裂镜齐落点名，和队友拉开距离。','碎镜'],
-['女巫的贯镜光怎么躲','引光穿过化身，锁线再侧闪。英雄要穿金镜。引偏了补打化身、打断回响，下次穿金镜能消掉女巫的盾。','贯镜光|点名|锁线|光路|穿镜|侧闪|引光|金镜|镜盾'],
-['女巫的万镜回响要打断吗','要。活着的化身会追加全团伤害，打断回响还能趁镜甲开裂打一轮爆发。','回响|打断|镜甲|爆发|群伤']
-]);
-add('nt_rider',['骑阵分两波，先躲亮的道','骑士落马了，别再打马，打头！'],[
-['无头骑士怎么打下马','冲锋点你时绕到金柱背后，让柱子挡在你和骑士之间。等冲锋锁定再侧闪，撞空了还能趁回马补一次。近战输出不会被点。英雄难度撞柱还会反伤骑士。','冲锋|落马|下马|回马|柱|撞空|点名'],
-['无头骑士倒下后要换目标吗','撞柱后立刻转火头颅。只有八秒，打头能造成 2.4 倍伤害，别把爆发浪费在身体上。','集火|头颅|骑士之首|转火|换目标|打谁|打不动|几秒|爆发'],
-['无头骑士的幽骑怎么躲','整个场地切成十来条道，幽骑分两波冲过去：先亮红的道先冲，紫色的是下一波。站在没亮的道里，第一波冲过去马上挪进刚踩过的道。半血后先横后竖，英雄再补一波斜冲，要找横竖都不亮的格子。落马后的折返也是全场两波，边躲边打头，被撞会断读条。','幽骑|横冲|纵冲|红道|半血|夹击|折返']
-]);
-add('nt_siren',['我来断祷词，先杀修女','合唱要来了，进青圈！'],[
-['唱诗女妖的合唱怎么躲','先打断修女的祷词，再杀掉她。修女倒下会留下青色静音区，合唱时站进去。英雄半血后第二次伤害一过，按箭头跟紧青圈，最后两次在圈外会多受伤害。','合唱|静音|青圈|怎么躲|站位|脉冲|跟圈'],
-['女妖为什么让我失声','在青圈外挨到合唱，血量不足一半就会额外受伤、短暂失声。治疗提前把伤者抬过半血，别等合唱结束。','失声|沉默|治疗|抬血|奶|低血'],
-['女妖半血后先打谁','半血后会有两名修女，合唱也多一轮。先集火杀一名，坦克把另一名拖进静音区也能打断祷词。','半血|先打谁|修女|祷词|打断|转火'],
-['英雄女妖怎么触发反噬','清掉修女，或把剩下的都拉进青圈。自己要在圈里扛住至少两次歌声，双重合唱时至少三次。漏断祷词会降低反噬伤害。','反噬|反伤|英雄']
-]);
-add('nt_king',['影卫在献星，谁还有打断？','斩星对着我，我去影卫后面'],[
-['窃星伪王怎么反噬','九秒内击杀、打断、击晕或定身影卫，也可引斩星劈中它。英雄可进影卫脚下的圈破印，让全队集火，前半场你直接攻击也能破印。','影卫|献星|偷|复制|反噬|打断|控制|定身|击晕|王印|金圈'],
-['伪王的斩星怎么躲','先站到影卫背后，让斩星的红线穿过它，锁定再横移。斩中影卫也能破招。英雄半血后提前破招也要提防影卫脚下的回斩，横移躲开。','斩星|王斩|斩痕|站位|半血|两刀|锁线|回斩'],
-['伪王为什么突然回血','没拦住献星时要看被复制的强化。治疗强化给伪王回血，坦克强化给它护盾，输出强化会重创你。','回血|护盾|加血|套盾|强化|重创']
-]);
 add('nt_dragon',['落鳞那边有掩体，快进圈！','龙心只有十五秒，留好爆发'],[
 ['永夜黑龙流程是什么','先打颚鳞，躲过吐息，再分队打翼根。接完四束晨光、打破胸甲后，龙心露出来再开爆发。','流程|顺序|开荒|注意什么'],
 ['永夜黑龙怎么破鳞','左颚鳞、右颚鳞会先后出现，直接转火打碎。两片都破了，再把黑龙打到七成血，就会升空断桥。','颚鳞|破鳞|龙鳞|一阶段|第一阶段|七成|70%'],
@@ -62741,7 +62663,7 @@ add('nt_dragon',['落鳞那边有掩体，快进圈！','龙心只有十五秒�
 const short = {
 golem:['碎星巨象','巨像'],qinpi:['双禽','钦丕','鵕鸟'],jiuweihu:['九尾狐','青丘妖狐'],
 kui:['流波雷兽','夔牛'],daxie:['巨蟹','大螃蟹'],kun:['归墟巨鲲','巨鲲'],
-t_fei:['疫主'],t_tuo:['小鼍','鼍鼓'],t_lei:['双首齐啄'],t_hundun:['混沌'],t_yong:['大旱之颙'],
+t_fei:['疫主'],t_lei:['双首齐啄'],t_hundun:['混沌'],t_yong:['大旱之颙'],
 tq_chen:['三祝','潮祝','腥祝','沉祝'],tq_ge:['烬甲叔戈'],
 nt_gargoyle:['石像鬼','双生石翼'],nt_wolf:['狼王'],nt_count:['伯爵','血蝠'],
 nt_witch:['女巫','银镜化身'],nt_rider:['骑士之首'],nt_siren:['女妖','缄默修女'],nt_king:['伪王','窃星影卫'],nt_dragon:['黑龙']
@@ -62761,15 +62683,19 @@ else if(n)one.push([n,id]);
 byName.sort((a,b)=>b[0].length-a[0].length);
 const mechanics=[
 [/九首连啼|水火分界/,'jiuying'],[/媚眼|九点狐火/,'jiuweihu'],
-[/断颈|封颈/,'tq_xiangliu'],[/焚心|熔核/,'tq_zhurong'],[/斩将单挑|叛将铁甲/,'tq_ge'],
-[/天倾.*滑|触柱/,'tq_gonggong'],[/指南车|五兵/,'tq_chiyou'],
-[/噬义/,'t_qiongqi'],[/焦渴|四目|自号/,'t_yong'],[/噬心|坍缩/,'t_hundun'],
+[/鼓点|红鼓|错拍/,'t_tuo'],[/枯地|疫潮|疫云/,'t_fei'],[/断链|铁链|红链|锁印|凶顽/,'t_taowu'],
+[/噬义|恶赏|吃肉|抢肉/,'t_qiongqi'],[/羽岛|金羽|赤翅|黑翅|齐啄/,'t_lei'],[/凿窍|开窍|闻声|嗅血/,'t_hundun'],
+[/焦渴|四目|自号|端水|泼水|泉水/,'t_yong'],[/胃结|入腹|踩鼎|反刍/,'t_taotie'],
+[/抵角|撼林|引牛|倒树/,'tq_xiqu'],[/乘浪|裂冰|坠海|抖翅|同翼|分翼/,'tq_kunpeng'],
+[/断颈|封颈|领唱|养头|齐啸/,'tq_xiangliu'],[/染血|回流|沉水|承咒/,'tq_chen'],
+[/焚心|熔核|砧/,'tq_zhurong'],[/斩将|单挑|退闪追|弩车|叛将铁甲/,'tq_ge'],
+[/天倾.*滑|触柱|水涡|换边浪|洪荒/,'tq_gonggong'],[/指南车|五兵|夺兵|牵车/,'tq_chiyou'],
 [/裂岩翼|石化冲撞|双翼共鸣|碎岩余震/,'nt_gargoyle'],[/血痕|猎索|金索|幼狼/,'nt_wolf'],
 [/血蔷薇|鲜血沸腾|鲜血虹吸|撕裂之爪|血月盛宴|血池|越线排池/,'nt_count'],[/碎镜|贯镜光|万镜回响|银镜|金镜|镜盾/,'nt_witch'],
 [/夺首冲锋|撞金柱|幽骑/,'nt_rider'],[/静音区|祷词|修女|合唱/,'nt_siren'],
 [/窃星令|斩星|献星|影卫|王印|回斩/,'nt_king'],[/龙心|颚鳞|四塔缺光|折翼|第十三响|翼根|避息|断桥余震|晨光余焰|碎心裂隙/,'nt_dragon'],
 [/雷环|雷骨/,'kui'],[/镇龙符/,'tg_longchi'],[/九首环顾/,'tg_jiufeng'],
-[/伏听|循迹/,'tg_dashe'],[/潮印/,'kun'],[/御火羽/,'t_lei']
+[/伏听|循迹/,'tg_dashe'],[/潮印/,'kun']
 ];
 return text => {
 const x=String(text||'').replace(/【[^】]*】/g,'').replace(/[@＠][^\s，,：:？?]+[\s，,：:]+/g,'').replace(/[\s·]/g,'');
@@ -64023,7 +63949,7 @@ function khKunRoute(ch){
   return '<section class="khKunMap"><div class="khKunRow"><b class="q5">巨鲲碎片　'+esc(ch.khKunScales||0)+' / '+KH_KUN_COST+'</b>天倾墟 · 十人</div>'+
     '<table class="khKunWeek"><thead><tr><th>首领</th><th>普通</th><th>英雄</th></tr></thead><tbody>'+
     row('tq_kunpeng','鲲鹏')+row('tq_gonggong','共工')+'</tbody></table>'+
-    '<div class="khKunHint"><b>北冥回响 · 隐藏挑战</b><br>'+(KH_PLANS.tq_kunpeng?'每轮亲自乘浪，至少三次':'同一场战斗亲自躲过两次「坠海」')+'，击杀鲲鹏时存活，该难度本周首杀额外获得 1 枚。</div>'+
+    '<div class="khKunHint"><b>北冥回响 · 隐藏挑战</b><br>'+(KH_PLANS.tq_kunpeng?bpHonorTip('tq_kunpeng'):'同一场战斗亲自躲过两次「坠海」')+'，击杀鲲鹏时存活，该难度本周首杀额外获得 1 枚。</div>'+
     (ready?'已集齐，可在主城「坐骑」兑换。':'两种难度的首杀分别在周一重置。碎片按角色累积，集齐 '+KH_KUN_COST+' 枚回主城「坐骑」兑换。')+'</section>';
 }
 function khKunDialog(back){
@@ -64099,7 +64025,7 @@ function khMountPage(back,selected) {
     btn.push({t:SAVE.set.muteRiders?'显示队友坐骑':'隐藏队友坐骑',fn:()=>{
       SAVE.set.muteRiders=SAVE.set.muteRiders?0:1;khMountSync(G,CH);saveGame();draw()
     }});
-    if(CH.khBossHonors)btn.push({t:'团本挑战',fn:()=>bpHonorBook(draw)});
+    btn.push({t:'团本挑战',fn:()=>bpHonorBook(draw)});
     btn.push({t:'返回',fn:back});
     popup(title,body,btn);
     for(const tile of $$('#pbody [data-stable]'))tile.onclick=()=>{if(id===tile.dataset.stable)return;sfx('click',.7);id=tile.dataset.stable;draw()};
@@ -74432,17 +74358,21 @@ c.lineWidth=5;c.strokeStyle='#19151ab0';c.stroke();c.lineWidth=2.8;c.strokeStyle
 c.restore()
 }
 const KH_PLANS=Object.create(null);
+const BP_HOLD=3;
+const bpName=id=>MOB[id].n.split('·').pop().trim();
 function khPlan(id,plan){
 if(id==='nt_dragon'||!MOB[id]||KH_PLANS[id])throw Error('首领方案重复或未知 '+id);
 KH_PLANS[id]=plan;
 if(plan.notes){
 KH_DUTIES[id]=plan.notes;
 if(id.startsWith('nt_'))NT_HERO_DUTIES[id]=plan.heroNotes||plan.notes;
-const label=plan.name, n=plan.notes, boss=MOB[id].n.split('·').pop().trim();
+const label=plan.name, n=plan.notes, boss=bpName(id);
 const qa=[[boss+'的'+label+'怎么打',plan.tip||n[2],label+'|机制|走位'],
 ['坦克要做什么',n[0],'坦克|主坦|副坦|拉怪|换坦'],
 ['治疗怎么看',n[1],'奶|治疗|加血'],['没做好怎么办',plan.fault?.[1]||n[2],'躲|失误|失败']];
-SOC_MECH[id]={qa,moves:qa,c:[n[2],n[0],n[1]]};
+if(plan.hardTip&&!id.startsWith('nt_'))qa.push([boss+'的「'+plan.title+'」怎么拿',plan.hardTip,plan.title+'|称号|挑战']);
+SOC_MECH[id]={qa,moves:qa,c:[boss+'那场，'+n[2],boss+'的坦克听好，'+n[0],boss+'的治疗注意，'+n[1]]};
+CREW_RAID_TIPS[id]=[...new Set([plan.fault?.[1]||n[2],n[2],'坦克'+n[0],'治疗'+n[1]])];
 }
 if(plan.fault)KH_REVIEW[id]=plan.fault;
 }
@@ -74460,6 +74390,8 @@ return g.player.alive&&!g.player.swal&&u?.alive&&!u.reset&&!u.m7down&&u.combat?u
 function bpSelect(g,tg){
 const s=g.bp;
 if(!s||!tg||!tg.alive||tg.team!==1||tg.reset||tg.m7down||s.focus===tg.id)return;
+const old=bpChoice(g);
+s.calling=tg!==s.boss||!!old&&old!==s.boss;
 s.focus=tg.id;s.since=g.t;
 }
 function bpRound(g){
@@ -74498,7 +74430,7 @@ if(!p.alive){s.focus=s.choice=0;s.hard=false}
 else{
 const i=g.input;
 if(i.target)bpSelect(g,g.byId[i.target]);
-if(s.focus&&g.t-s.since>=3-1e-7)s.choice=s.focus;
+if(s.focus&&g.t-s.since>=BP_HOLD-1e-7)s.choice=s.focus;
 }
 s.plan.tick?.(g,b,s,dt);
 if(s.plan.haste&&g.bp===s)for(const u of g.party)u.bpHaste=s.plan.haste(g,b,s,u)||1;
@@ -74522,7 +74454,7 @@ function bpHonor(ch,id){
 const plan=KH_PLANS[id];
 if(!ch||!plan?.title||ch.khBossHonors?.[id])return;
 (ch.khBossHonors??={})[id]=1;
-SAVET=Math.min(SAVET,1);toast('挑战达成 · '+(BP_TRIM[id]||plan.title));
+SAVET=Math.min(SAVET,1);toast('挑战达成 · '+(BP_TRIM[id]||plan.title)+'。开荒册或坐骑页点「团本挑战」换上');
 }
 function bpLatestTitle(ch){
 if(!ch?.khBossHonors||ch.khBossTitle==='')return '';
@@ -74540,6 +74472,90 @@ if(Array.isArray(rows[i]))rows[i]={_:rows[i]};
 rows[i][id]=v;
 });
 }
+function bpFootRing(c,u,pad,col,width,k=1,dash){
+const [x,y]=W2S(u.x,u.y),r=(u.r+pad)*VIEW.z;
+c.beginPath();c.ellipse(x,y,r,r*KY,0,-PI/2,-PI/2+TAU*k);
+if(dash)c.setLineDash(dash);
+c.strokeStyle=col;c.lineWidth=width;c.stroke();c.setLineDash([])
+}
+function bpCall(g){
+const s=g.bp,u=s?.calling&&g.byId[s.focus];
+if(!u||!g.player.alive||!u.alive||u.reset||u.m7down)return null;
+const held=g.t-s.since;
+return {u,k:clamp(held/BP_HOLD,0,1),done:held-BP_HOLD+1e-7}
+}
+function bpGround(c,g,t){
+const s=g.bp;if(!s)return;
+if(s.plan.ground){c.save();s.plan.ground(c,g,s.boss,s,t);c.restore()}
+c.save();
+for(const e of g.units)if(e.team===1&&e.alive&&e.vulnT>0)
+bpFootRing(c,e,30,'rgba(255,214,102,'+(.75+.2*dsin(t*9))+')',3,1,[8,6]);
+const q=bpCall(g);if(q&&q.u===s.boss)bpCallRing(c,q);
+c.restore()
+}
+function bpCallRing(c,q){
+if(q.done<0){
+bpFootRing(c,q.u,26,'#120f0cc9',8);
+bpFootRing(c,q.u,26,'#ffe07a',5,Math.max(.02,q.k))
+}else bpFootRing(c,q.u,26,'#8effb0',q.done<.4?7:3)
+}
+function bpTop(c,g,t){
+const s=g.bp;if(!s)return;
+if(s.plan.draw){c.save();s.plan.draw(c,g,s.boss,s,t);c.restore()}
+const q=bpCall(g);
+if(q&&q.u!==s.boss){c.save();bpCallRing(c,q);c.restore()}
+if(q&&q.done>=0&&q.done<2){
+const [x,y]=W2S(q.u.x,q.u.y);
+c.save();c.globalAlpha=Math.min(1,(2-q.done)*2);
+txt(c,'全队转火',x,Math.max(136,y-(utop(q.u)+24)*VIEW.z),'700 15px '+FONT,'#a8ffbf','center',3.5);
+c.restore()
+}
+}
+const BP_GUIDES={
+tq_xiqu(g,b,s){return s.ram?.to&&!s.ram.from?[[[b],'牛','#ffcd75']]:[]},
+tq_kunpeng(g,b,s){
+const q=s.dive?.locked&&s.dive.q;if(!q)return [];
+const a=b.arena,p=[-1,1].map(k=>tqPlanKit.pt(a,q.a+k*(q.half+.21),215)).filter(p=>!m7InSea(g.m7,p.x,p.y,12));
+return [[p,'浪','#7afad2']]
+},
+tq_xiangliu(g,b,s){
+const h=s.song?.lead;
+return h?.alive?[[[h],'唱','#ffdb58']]:[[s.necks||[],'颈','#a6fb7a']]
+},
+tq_chen(g,b,s){
+return [['tq_chao','潮','#4de6da'],['tq_xing','腥','#ff8086'],['tq_chen','沉','#86b0ff']]
+.map(([k,n,col])=>[(s.all||[]).filter(u=>u.mob===k&&tqPlanKit.alive(u)),n,col])
+},
+tq_zhurong(g,b,s){
+const all=s.forges||[],hot=all.filter(q=>q.ready>0);
+if(hot.length)return [[hot,'兵','#ffe177']];
+return g.player.id===b.target&&g.m7?.cores.length?[[g.m7.cores,'核','#ff9a46']]:[[all.filter(q=>!(q.cd>0)),'砧','#ffcf97']]
+},
+tq_ge(g,b){return b.m7arm?[[g.m7.balls.filter(q=>q.s===b.id),'弩','#ffd766']]:[]},
+tq_chiyou(g,b,s){
+const f=s.fog,p=g.player;if(!f)return [];
+return f.by===p&&dist(p,f)<=140?[[(s.posts||[]).filter(q=>!s.taken.has(q.id)),'兵','#ffeac3']]:[[[f],'车','#ffe4a3']]
+},
+tq_gonggong(g,b,s){
+const r=s.ram,seat=s.wave?.places?.[g.player.id];
+if(seat)return [[[seat],'避','#e9ffff']];
+return r?[isTank(g,g.player)?[[r.gold],'挡','#ffdd82']:[[r.blue],'放','#acf1ff']]:[]
+}
+};
+function bpGuides(c,g,slope){
+const s=g.bp;if(!s||!g.player.alive||g.player.swal>0)return;
+const list=s.plan.guide||BP_GUIDES[s.id];if(!list)return;
+const far=p=>dist(p,g.player)>90;
+const z=VIEW.z,at=p=>{
+if(!slope)return p;
+const [x,y]=W2S(p.x,p.y),[dx,dy]=bpTurn(x-LW/2,y-LH/2,slope);
+return {x:CAM.x+(dx-CAM.sx)/z,y:CAM.y+(dy-CAM.sy)/(z*KY)}
+};
+for(const [points,label,color] of list(g,s.boss,s)){
+const p=points.filter(far);
+if(p.length)ydGuideMarks(c,p.map(at),label,color)
+}
+}
 const BP_TRIM={
 tq_xiqu:'红绸角饰',tq_xiangliu:'九首颈环',tq_chen:'三水环',tq_zhurong:'赤帝火鞍',
 tq_ge:'断戟旗',tq_chiyou:'指南车',tq_gonggong:'补天石',nt_gargoyle:'石墩挂件',
@@ -74549,25 +74565,31 @@ function bpTrim(ch){
 const id=ch?.khBossWear;
 return id&&ch.khBossHonors?.[id]===1&&Object.hasOwn(BP_TRIM,id)?id:''
 }
-function bpHonorBook(back){
-const items=Object.entries(KH_PLANS).filter(([,p])=>p.title);
-const card=([id,plan])=>{
-const have=CH.khBossHonors?.[id]===1,art=BP_TRIM[id];
-const wear=art?bpTrim(CH)===id:CH.khBossTitle===id;
-return '<button class="tg'+(wear?' on':'')+'" data-honor="'+id+'" '+(have?'':'disabled')+'><b>'+
-esc(art||plan.title)+'</b><span>'+esc(MOB[id].n.split('·').pop().trim())+' · '+
-(wear?'使用中':have?'可使用':esc(plan.name))+'</span></button>'
+const BP_WEAR={nt_count:'披风',nt_king:'头饰',nt_rider:'坐骑外观'};
+const bpHonorTip=id=>KH_PLANS[id].hardTip||KH_PLANS[id].notes?.[2]||KH_PLANS[id].name;
+function bpHonorBook(back,keep=0){
+const all=Object.keys(KH_PLANS).filter(id=>KH_PLANS[id].title),got=id=>CH.khBossHonors?.[id]===1;
+const card=id=>{
+const plan=KH_PLANS[id],have=got(id),art=BP_TRIM[id],title=!art||id==='tq_xiqu';
+const on=art&&bpTrim(CH)===id||title&&have&&CH.khBossTitle===id;
+const gift=[title?'称号':'',art?(BP_WEAR[id]||'坐骑装饰')+(title?'「'+art+'」':''):''].filter(Boolean).join(' + ');
+return '<button class="hcard'+(have?' have':'')+(on?' on':'')+'" data-honor="'+id+'"'+(have?' aria-pressed="'+!!on+'"':' aria-disabled="true"')+'>'+
+'<small>'+esc(bpName(id))+'<em>'+(on?'使用中':have?'点击使用':'未达成')+'</em></small>'+
+'<b>'+esc(title?plan.title:art)+'</b><i>'+esc(gift)+'</i><span>'+esc(bpHonorTip(id))+'</span></button>'
 };
-popup('团本挑战 · '+items.filter(([id])=>CH.khBossHonors?.[id]===1).length+' / '+items.length,
-'<div class="note">每轮完成挑战，至少三轮并存活击杀。点已收藏的奖励切换，坐骑装饰不改变速度。</div>'+
-'<div class="tgrid" style="max-height:48vh;overflow:auto">'+items.map(card).join('')+'</div>',
+const groups=DG_LIST.filter(dg=>DUNGEON[dg].raid).map(dg=>[dg,raidBosses(dg).filter(id=>all.includes(id))]).filter(q=>q[1].length);
+popup('团本挑战 · '+all.filter(got).length+' / '+all.length,
+'<div class="hbook"><div class="note">每轮都亲自做到，至少三轮，并活着打赢。外观不加属性。</div>'+
+groups.map(([dg,ids])=>'<h3>'+esc(DUNGEON[dg].n)+'<small>'+ids.filter(got).length+' / '+ids.length+'</small></h3><div class="hgrid">'+ids.map(card).join('')+'</div>').join('')+'</div>',
 [{t:'收起外观',fn:()=>{delete CH.khBossWear;CH.khBossTitle='';saveGame();bpHonorBook(back)}},{t:'返回',fn:back}]);
-for(const el of document.querySelectorAll('[data-honor]'))el.onclick=()=>{
+const body=$('#pbody');body.scrollTop=keep;
+for(const el of $$('#pbody [data-honor]'))el.onclick=()=>{
 const id=el.dataset.honor;
-if(CH.khBossHonors?.[id]!==1||!KH_PLANS[id])return;
+if(!KH_PLANS[id])return;
+if(!got(id)){toast(bpName(id)+' · '+bpHonorTip(id));return}
 if(BP_TRIM[id])CH.khBossWear=bpTrim(CH)===id?'':id;
 if(!BP_TRIM[id]||id==='tq_xiqu')CH.khBossTitle=CH.khBossTitle===id?'':id;
-saveGame();bpHonorBook(back)
+sfx('click');saveGame();bpHonorBook(back,body.scrollTop)
 }
 }
 function bpRegalia(c,x,y,L,pose,id,front){
@@ -74658,10 +74680,11 @@ const d=s.drum;if(!d||g.t+1e-6<d.at)return;
 for(const p of liveP(g)){
 d.total++;
 if(!danceIn(d,p.x,p.y)){
+const mine=p===g.player;
 d.miss++;d.bad[p.id]=(d.bad[p.id]||0)+1;
-if(!d.echo){s.hard=false;if(p===g.player)khReviewFault(g,s.id)}
+if(!d.echo&&mine){s.hard=false;khReviewFault(g,s.id)}
 const repeated=g.heroic&&!d.echo&&s.offbeat?.[p.id]>0;
-const wrong=d.bad[p.id]-1;
+const wrong=mine?d.bad[p.id]-1:0;
 raidHit(g,b,p,(g.heroic?.35+wrong*(repeated?.47:.22):.25)*b.dmgK,'错拍')
 }
 }
@@ -74672,7 +74695,7 @@ d.at+=d.gap;d.task={};d.q=d.seq[d.rev?d.seq.length-1-d.beat:d.beat];return
 }
 s.drum=null;
 if(d.echo)return;
-s.anger=d.miss*10>d.total;
+s.anger=d.miss*20>d.total*3;
 s.offbeat=d.bad;
 s.streak=s.anger?Math.min(3,(s.streak||0)+1):0;
 if(!s.anger){s.shattered=g.t+6;ydVulnerable(b,g.heroic?1.25:1.35,6,6)}
@@ -74693,11 +74716,45 @@ return 2
 const pos=ydPolar(d,d.q*PI/2+clamp(u.ai.slot||0,-1,1)*.21,b.r+u.r+7);
 return ydAim(g,u,pos,9,b)
 }
-function ydDrumDraw(c,g,b,s){
-const d=s.drum,broken=s.shattered>g.t;if(!d&&!broken)return;
+function ydDrumStep(c,q,a){
+const pts=[q];
+for(let i=0;i<=22;i++)pts.push(ydPolar(q,a+PI/4*(i/11-1),215));
+c.beginPath();c.rect(-LW,-LH,LW*3,LH*3);
+for(let i=0;i<pts.length;i++){const [x,y]=W2S(pts[i].x,pts[i].y);if(i)c.lineTo(x,y);else c.moveTo(x,y)}
+c.closePath();c.fillStyle='#0a081470';c.fill('evenodd');
+ydPathInk(c,[...pts,q],'#f4ffe6',2.4,'#e9ffd42e');
+const turn=datan2(dsin(a)*KY,dcos(a)),z=VIEW.z;
+c.fillStyle='#fbffef';
+for(let i=0;i<8;i++){
+const m=ydPolar(q,a,62+(i>>1)*40+(i&1)*20),[x,y]=W2S(m.x+dcos(a+PI/2)*(i&1?15:-15),m.y+dsin(a+PI/2)*(i&1?15:-15));
+c.save();c.translate(x,y);c.rotate(turn);
+c.beginPath();c.ellipse(4*z,0,6*z,3.8*z,0,0,TAU);c.fill();
+c.beginPath();c.ellipse(-6*z,0,3.4*z,3*z,0,0,TAU);c.fill();c.restore()
+}
+}
+function ydDrumNow(g,b,s){
+const d=s.drum,broken=s.shattered>g.t;if(!d&&!broken)return null;
 const q=d||b,dt=d?g.t-d.t0:0,index=d?Math.floor(dt/d.flash):0;
 const show=d&&index<d.seq.length,hit=d&&d.at-g.t<.58;
-const on=show?d.seq[index]:hit?d.q:-1;
+return {d,broken,q,dt,index,show,on:show?d.seq[index]:hit?d.q:-1}
+}
+function ydDrumFace(c,q,i,hot,broken){
+const color=ydDrums[i][0],spot=ydPolar(q,i*PI/2,162),[x,y]=W2S(spot.x,spot.y),r=hot?18:13;
+c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='#211d29';c.fill();
+c.lineWidth=hot?3:1.5;c.strokeStyle=color;
+if(hot){c.shadowBlur=14;c.shadowColor=color}
+c.stroke();c.shadowBlur=0;
+c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=hot?color:color+'44';c.fill();
+if(broken)ydPathInk(c,[{x:spot.x-9,y:spot.y-24},spot,{x:spot.x-6,y:spot.y+5},{x:spot.x+9,y:spot.y+24}],'#17121d',3)
+}
+function ydDrumGround(c,g,b,s){
+const v=ydDrumNow(g,b,s);if(!v)return;
+if(v.on!==-1)ydDrumStep(c,v.q,v.on*PI/2);
+for(let i=0;i<3;i++)ydDrumFace(c,v.q,i,v.on===i,v.broken)
+}
+function ydDrumDraw(c,g,b,s){
+const v=ydDrumNow(g,b,s);if(!v)return;
+const {d,broken,q,dt,index,show,on}=v;
 if(on!==-1&&AC&&SND_ON){
 const stamp=show?index:10+d.beat;
 if(ydDrumLast.get(d)!==stamp){
@@ -74706,26 +74763,19 @@ tone(f,f*.36,.24,'sine',.27);tone(f*2,f,.075,'triangle',.08)
 }
 }
 c.save();
-for(let i=0;i<4;i++){
-const [color,glyph]=ydDrums[i],a=i*PI/2,hot=on===i;
-const spot=ydPolar(q,a,162),[x,y]=W2S(spot.x,spot.y);
-if(hot)ydTurnBow(c,q,a,PI/4,215,color,color+'40');
-const r=hot?18:13;
-c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='#211d29';c.fill();
-c.lineWidth=hot?3:1.5;c.strokeStyle=color;
-if(hot){c.shadowBlur=14;c.shadowColor=color}
-c.stroke();c.shadowBlur=0;
-c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=hot?color:color+'44';c.fill();
-if(broken){
-ydPathInk(c,[{x:spot.x-9,y:spot.y-24},spot,{x:spot.x-6,y:spot.y+5},{x:spot.x+9,y:spot.y+24}],'#17121d',3)
-}else ydSign(c,spot,glyph,hot?'#fff':color,0,hot?21:15)
+ydDrumFace(c,q,3,on===3,broken);
+if(!broken)for(let i=0;i<4;i++){
+const [color,glyph]=ydDrums[i],hot=on===i;
+ydSign(c,ydPolar(q,i*PI/2,162),glyph,hot?'#fff':color,0,hot?21:15)
 }
 if(d&&d.rev)ydSign(c,q,'↶', '#ffe49d',-44,24);
+if(d&&g.player.alive&&(show||dt>=d.seq.length*d.flash))
+ydSign(c,g.player,show?'记 '+(index+1)+'/'+d.seq.length:'第 '+(d.beat+1)+'/'+d.seq.length+' 拍',show?'#ffe49d':'#f4ffe6',-96,15);
 c.restore()
 }
 khPlan('t_tuo',{
 name:'记鼓点',notes:['拉回场心，红鼓前开减伤','红鼓前一拍护住主坦','跟鼓点走，连错加重，半血后倒序'],
-fault:['错拍','提前靠近场心，半血后倒着走'],title:'一拍不漏',
+fault:['错拍','提前靠近场心，半血后倒着走'],title:'一拍不漏',hardTip:'每一轮鼓点，自己拍拍都踩对',
 init(g,b,s){s.next=s.start+14},
 tick(g,b,s){
 if(g.t>=s.next&&!s.drum&&!b.bc){
@@ -74740,9 +74790,8 @@ return ydDrumDuty(g,b,s,u)
 task(g,b,s){return s.drum?.task},
 damage(g,b,s,src,tg,v){return v*(src===b&&s.anger?1+.08*(g.heroic?s.streak:1):src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
 heal(g,b,s,src,tg,v){return v*(src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
-draw:ydDrumDraw
+ground:ydDrumGround,draw:ydDrumDraw
 });
-bpTune('t_tuo',[1.42,1.33,1.55],[1.76,1.16,1.26]);
 MOB.t_lei.abil=MOB.t_lei.abil.filter(a=>a.k==='twin');
 function ydWindLand(g,u,w){
 const a=ydBearing(w,u),r=Math.max(w.r+u.r+1,dist(w,u)+w.dir*160);
@@ -74788,7 +74837,7 @@ u.stun=Math.max(u.stun,14*TICK);cancelCast(g,u);u.dash=null
 return
 }
 if(g.t+.0001<w.end)return;
-const safe=new Set(),gold=new Set();
+const safe=new Set(),gold=new Set(),me=g.player;
 s.burns??={};
 for(const p of liveP(g)){
 const q=w.shadows[p.id];if(q){p.x=q.x;p.y=q.y;p.kb=null}
@@ -74807,7 +74856,7 @@ raidHit(g,b,p,(g.heroic?.45+.44*(burns-1):.30)*b.dmgK,'焚风')
 if(safe.has(p.id))s.burns[p.id]=0;
 if(gold.has(p.id))s.feather[p.id]=g.t+8
 }
-if(!w.echo&&!gold.has(g.player.id))s.hard=false;
+if(!w.echo&&!(me.alive&&w.islands.some(f=>dist(me,f)<=34)))s.hard=false;
 s.wind=null;
 if(w.again)ydWindBegin(g,b,s,-1,3)
 }
@@ -74816,13 +74865,12 @@ const w=s.wind;
 if(!w)return 0;
 if(w.flying||u.kb)return 1;
 const q=w.seats[u.id];
+if(q&&u!==g.player&&CLS[u.cls].auto?.melee&&w.at-g.t>dist(u,q)/u.spd+1.5)return 0;
 return q?ydAim(g,u,q,6,b):0
 }
-function ydWindDraw(c,g,b,s){
+function ydWindGround(c,g,b,s){
 const w=s.wind;if(!w)return;
-const p=g.player,land=w.shadows?.[p.id]||ydWindLand(g,p,w);
-const col=w.dir===1?'#ff7955':'#b3a2ff';
-c.save();
+const p=g.player,col=w.dir===1?'#ff7955':'#b3a2ff';
 for(const f of w.islands){
 ydDisc(c,f,90,'#7ee6ee','#0e9fa64d');
 ydDisc(c,f,34,'#ffca56','#e8b13c55',1.2);
@@ -74837,6 +74885,16 @@ const h=ydPolar(w,f.a,f.d-w.dir*(76-i*18));
 ydPathInk(c,[ydPolar(h,f.a+2.4,w.dir*13),h,ydPolar(h,f.a-2.4,w.dir*13)],col)
 }
 }
+if(p.alive){
+const land=w.shadows?.[p.id]||ydWindLand(g,p,w),ok=w.islands.some(f=>dist(f,land)<=90);
+ydDisc(c,land,24,ok?'#91ffb4':'#ffc9b1',ok?'#0db562ad':'#c63732ac',3)
+}
+}
+function ydWindDraw(c,g,b,s){
+const w=s.wind;if(!w)return;
+const p=g.player,land=w.shadows?.[p.id]||ydWindLand(g,p,w);
+const col=w.dir===1?'#ff7955':'#b3a2ff';
+c.save();
 const k=w.dir,[x,y]=W2S(b.x,b.y);
 c.save();c.translate(x,y-38);c.scale(k,1);
 for(let i=0;i<4;i++){
@@ -74847,15 +74905,14 @@ c.strokeStyle=col;c.lineWidth=1.7;c.stroke()
 c.restore();
 if(p.alive){
 const ok=w.islands.some(f=>dist(f,land)<=90);
-c.setLineDash([5,5]);ydPathInk(c,[p,land],ok?'#8affae':'#ffc39a');c.setLineDash([]);
-ydDisc(c,land,24,ok?'#91ffb4':'#ffc9b1',ok?'#0db562ad':'#c63732ac',3)
+c.setLineDash([5,5]);ydPathInk(c,[p,land],ok?'#8affae':'#ffc39a');c.setLineDash([])
 }
 ydGuideMarks(c,w.islands,'羽','#ffd675');
 c.restore()
 }
 khPlan('t_lei',{
 name:'乘风',notes:['两坦合接齐啄，乘风看落点','落地先救岛外队友','赤翅外推，黑翅内吸，瞄准金羽'],
-title:'御风',fault:['落在岛外','落点变绿可清灼伤，每岛至多四人'],
+title:'御风',hardTip:'每次乘风，自己都落在岛心金圈里',fault:['落在岛外','落点变绿可清灼伤，每岛至多四人'],
 init(g,b,s){s.next=s.start+9;s.feather={}},
 tick(g,b,s){
 if(!s.wind&&g.t>=s.next&&!b.bc&&!g.yd.twin){
@@ -74868,13 +74925,13 @@ ydWindTick(g,b,s)
 duty:ydWindDuty,task(g,b,s){return s.wind},
 damage(g,b,s,src,tg,v){return s.feather[src?.id]>g.t?v*1.25:v},
 heal(g,b,s,src,tg,v){return s.feather[src?.id]>g.t?v*1.25:v},
-draw:ydWindDraw
+ground:ydWindGround,draw:ydWindDraw
 });
-bpTune('t_lei',[1.71,1.36,1.49],[1.34,1.16,1.27]);
 (()=>{
 const {alive,angle,pt,walk,hit,stun,circle,line,label,sound}=tqPlanKit;
 const id='tq_xiqu';
 MOB[id].m7=MOB[id].m7.filter(a=>a.k==='rampage');
+const tip=(g,s,k,t)=>{const m=s.told??={};if(!m[k]){m[k]=1;khCall(g,'bpTip',t)}};
 function aim(g,b,s,r){
 const a=b.arena,p=m7Far(g,b,{})||bpLeader(g);if(!p)return;
 r.mark=p.id;r.a=angle(b,p);r.x=b.x;r.y=b.y;
@@ -74898,7 +74955,7 @@ if(!g.heroic)return;
 const last=s.trapped[u.id];
 if(last&&g.t-last>4&&g.t-last<34){
 hit(g,b,u,.36,'旧伤崩裂');
-khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
+if(Object.entries(s.trapped).some(([k,t])=>+k!==u.id&&g.t-t<34))khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
 }
 s.trapped[u.id]=g.t
 }
@@ -74918,7 +74975,7 @@ r.time=.34;b.act='charge';b.actT=0;
 }
 khPlan(id,{
 name:'斗牛',notes:['副坦站远接角，白线再闪','看住引牛的人，躲倒树','站最远引牛，线白再侧闪'],
-fault:['被犀渠撞倒','等线变白再横移，避开倒树'],title:'斗牛士',reward:'红绸角饰',
+fault:['被犀渠撞倒','等线变白再横移，避开倒树'],title:'斗牛士',hardTip:'亲自引牛，连闪五次不断',reward:'红绸角饰',
 init(g,b,s){Object.assign(s,{cd:12,trapped:{},bare:[],streak:0,combo:0,best:0,hard:false})},
 task(g,b,s,u){return s.fall||s.ram},
 tick(g,b,s,dt){
@@ -74926,8 +74983,9 @@ s.cd-=dt/(b.hp<.3*b.hpMax?.65:1);
 if(s.cd<=0&&!s.ram){
 bpRound(g);s.cd+=24;
 const c=g.tanks.find(u=>alive(u)&&u.id!==b.target)||g.tanks.find(alive)||bpLeader(g);
-s.ram={steps:{},c:c?.id,t:3,lock:s.streak>=2?.8:g.heroic?.9:1.1,mark:0};
+s.ram={steps:{},c:c?.id,t:3,lock:s.streak>=2?.95:g.heroic?1.05:1.1,mark:0};
 b.bc={id:'tqAim',t:0,dur:3,n:'抵角',hard:1};b.swing=null;
+tip(g,s,'ram','抵角 · 最远的人引牛，线变白就横闪');
 }
 const r=s.ram;
 if(r){
@@ -74941,6 +74999,7 @@ s.bare[r.key]=true;
 const bait=g.byId[r.mark];
 stun(b,Math.min(6,3+s.streak),g.heroic&&alive(bait)&&!isTank(g,bait)?1.30:1.20,8);
 const n=g.heroic?4:3;
+tip(g,s,'fall','撞树 · 躲开红色倒树，趁它晕着打');
 s.fall={t:2.4,steps:{},ends:Array.from({length:n},(_,i)=>{
 const center=angle(r.to,b.arena),axis=bpLeader(g)||b.arena;
 const delta=clamp(angDiff(center,angle(r.to,axis)),-.91,.91);
@@ -75002,8 +75061,8 @@ return walk(g,u,pt(b.arena,a,rad),8)
 if(u.id!==b.target&&on(r,u,18))return walk(g,u,pt(u,r.a+PI/2,108),6);
 return 0
 },
-draw(c,g,b,s,t){
-c.save();const a=b.arena,r=s.ram;
+ground(c,g,b,s){
+const a=b.arena,r=s.ram;
 for(let i=0;i<8;i++)for(let j=-2;j<=2;j++){
 const p=pt(a,i*PI/4+j*.145,a.r+10),[x,y]=W2S(p.x,p.y);
 c.fillStyle='#553829';c.fillRect(x-3,y-7,6,8);
@@ -75017,14 +75076,17 @@ if(r?.to&&!r.from){
 m7Band(c,r.x,r.y,r.to.x,r.to.y,80);c.fillStyle=r.locked?'#fff8d088':'#9bafbf45';c.fill();
 c.strokeStyle=r.locked?'#fff9df':'#adb6c4';c.lineWidth=2;c.stroke();
 if(r.locked)for(let i=0;i<9;i++)circle(c,pt(b,TAU*i/9,45+(r.lock-r.t)*56),6,null,'#e8c78377');
-const p=g.byId[r.mark];if(p){circle(c,p,30,'#ffcd75');label(c,p,r.locked?'闪':'等白线',r.locked?'#fff':'#d6d9df',24)}
+const p=g.byId[r.mark];if(p)circle(c,p,30,'#ffcd75')
 }
 if(s.fall)for(const q of s.fall.ends){
 const end=pt(q,q.a,q.l);m7Band(c,q.x,q.y,end.x,end.y,64);
 c.fillStyle='#ae342a69';c.fill();c.strokeStyle='#ff9371';c.stroke();
 line(c,q,pt(q,q.a,q.l*(1-s.fall.t/2.4)),'#886544',10)
 }
-c.restore()
+},
+draw(c,g,b,s){
+const r=s.ram,p=r?.to&&!r.from&&g.byId[r.mark];
+if(p)label(c,p,r.locked?'闪':'等白线',r.locked?'#fff':'#d6d9df',-58)
 }
 })
 })();
@@ -75032,6 +75094,7 @@ c.restore()
 const {alive,angle,pt,near,walk,hit,stun,circle,line,label}=tqPlanKit;
 const id='tq_gonggong',ram=MOB[id].m7.find(a=>a.k==='ram');
 MOB[id].m7=[];
+const tip=(g,s,k,t)=>{const m=s.told??={};if(!m[k]){m[k]=1;khCall(g,'bpTip',t)}};
 function height(a,u){return u.x*a.x+u.y*a.y}
 function choose(g,b,s){
 const p=g.player,left=s.cols.filter(q=>q.alive);
@@ -75043,6 +75106,7 @@ const stacks=u=>s.bruise[u.id]?.until>g.t?s.bruise[u.id].n:0;
 const tank=off&&stacks(off)>=2?tanks.find(u=>!stacks(u))||off:off;
 const dur=Math.max(3.6,tank?(dist(tank,gold)-35)/Math.max(65,tank.spd-s.rate)+.74:0);
 b.bc={id:'tqRam',n:'触柱',dur,t:0,hard:1};b.swing=null;b.face=angle(b,pole);
+tip(g,s,'ram','触柱 · 坦克站金圈挡，站蓝圈一秒就放它撞断');
 bpRound(g);s.ram={pole,gold,blue,tank,t:dur,held:0};
 }
 function resolve(g,b,s,r){
@@ -75070,6 +75134,7 @@ const q=near(u,broken.filter(v=>room.get(v)>0));if(!q)break;
 places[u.id]=q;room.set(q,room.get(q)-1)
 }
 s.wave={t:4,dir,places};
+tip(g,s,'wave','换边浪 · 站上断柱石墩，一墩四人');
 }
 khAftershock(g,b,'天柱断裂',.36);
 }
@@ -75080,8 +75145,8 @@ return s.count&&(dist(u,b.arena)>b.arena.r-50*s.count||
 s.dir&&height(s.dir,u)-height(s.dir,b.arena)>b.arena.r-100)
 }
 khPlan(id,{
-name:'天倾',notes:['金圈拦柱，撞伤高了换人','撞伤会叠，留群疗接洪荒','站蓝圈放倒柱子，沿上坡输出，洪荒时离开水涡'],
-fault:['陷入洪水','往上坡和内圈走，换边浪时上石墩'],title:'补天石',
+name:'天倾',notes:['金圈拦柱，撞伤高了换人','撞伤会叠，留群疗接洪荒','站蓝圈放倒柱子，沿上坡输出，洪荒往里靠'],
+fault:['陷入洪水','往上坡和内圈走，别踩外圈的水'],title:'补天石',hardTip:'一次不挡，四根天柱全撞断',
 init(g,b,s){
 Object.assign(s,{cd:12,ph:1,bruise:{},count:0,blocked:0,dir:null,rate:0,slope:0,tilt:0,destTilt:0,water:1,ramp:5,pressure:0});
 const a=b.arena;
@@ -75107,7 +75172,7 @@ s.ramp+=5;
 for(const u of g.party)hit(g,b,u,.145+s.pressure,'洪荒');
 s.pressure+=s.count===4?.032:.016;
 const lead=bpLeader(g);
-if(g.heroic&&lead)s.eddy={x:lead.x,y:lead.y,r:76,warn:1.7,t:5}
+if(g.heroic&&lead){s.eddy={x:lead.x,y:lead.y,r:76,warn:1.7,t:5};tip(g,s,'eddy','水涡 · 脚下变蓝就挪开')}
 }
 s.cd-=dt;
 if(!s.roar&&!s.jump&&!s.ram&&s.cd<=0){s.cd+=24;choose(g,b,s)}
@@ -75149,7 +75214,7 @@ hit(g,b,u,.118,'洪水');if(u===p)khReviewFault(g,id);
 if(inEddy){
 const soaked=pool.wet??={};
 soaked[u.id]=(soaked[u.id]||0)+1;
-if(soaked[u.id]===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
+if(soaked[u.id]===3&&(pool.bad=(pool.bad||0)+1)===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
 }
 }
 }
@@ -75168,7 +75233,18 @@ if(u===r.tank&&!r.release)return walk(g,u,r.gold,8);
 if(isTank(g,u)&&r.release&&dist(u,r.gold)<85)return walk(g,u,a,20)
 }
 const shelter=s.wave?.places[u.id];if(shelter)return walk(g,u,shelter,24);
+const melee=CLS[u.cls].auto?.melee;
 if(s.eddy&&dist(u,s.eddy)<s.eddy.r+8){
+if(melee&&u.id!==b.target){
+let best,cost=Infinity;
+for(let i=0;i<16;i++){
+const q=pt(b,i*PI/8,b.r+34);
+if(dist(q,s.eddy)<s.eddy.r+u.r+8||wet(b,s,q)||dist(q,a)>a.r-u.r)continue;
+const v=dist(u,q)+(s.dir&&height(s.dir,q)>height(s.dir,b)-18?60:0);
+if(v<cost){cost=v;best=q}
+}
+if(best)return walk(g,u,best,10)
+}
 const dir=angle(s.eddy,a);
 return walk(g,u,pt(s.eddy,dir+((u.id%5)-2)*.48,s.eddy.r+55),12)
 }
@@ -75179,12 +75255,11 @@ if(!s.dir)return 0;
 const t=datan2(-s.dir.y,-s.dir.x);
 if(b.target===u.id)return walk(g,u,pt(a,t,Math.min(180,inner-30)),22);
 if(height(s.dir,u)<height(s.dir,b)-38||g.zones.some(z=>z.team===0&&inZone(z,u.x,u.y,14)))return 0;
-const melee=CLS[u.cls].auto?.melee,q=pt(b,t+(u.id%5-2)*.31,melee?b.r+38:280);
+const q=pt(b,t+(u.id%5-2)*.31,melee?b.r+38:280);
 return walk(g,u,dist(a,q)>inner?pt(a,angle(a,q),inner):q,17)
 },
-draw(c,g,b,s,t){
-c.save();const a=b.arena;
-if(s.eddy){const e=s.eddy;circle(c,e,e.r,'#9cdbff',e.warn>0?'#84cfff27':'#0b548897',3);circle(c,e,e.r*(e.t%1),'#4badce');label(c,e,'水涡','#ade5ff',-18)}
+ground(c,g,b,s){
+const a=b.arena,r=s.ram;
 if(s.count){
 const [x,y]=W2S(a.x,a.y),z=VIEW.z;
 c.beginPath();c.ellipse(x,y,a.r*z,a.r*z*KY,0,0,TAU);c.ellipse(x,y,(a.r-s.count*50)*z,(a.r-s.count*50)*z*KY,0,0,TAU);
@@ -75195,35 +75270,36 @@ tqPlanKit.sector(c,a,an+PI,.85,a.r-s.count*50,'#ffe09b25','#ffdf99',a.r-s.count*
 tqPlanKit.sector(c,a,an,.65,a.r,'#56c4ff66','#a6f3ff',a.r-100);
 }
 }
-for(const q of s.cols){
-circle(c,q,q.alive?29:58,q.alive?'#c6a77a':'#78e0f1','#283242bd');
-const [x,y]=W2S(q.x,q.y);const h=q.alive?53:10;
-c.fillStyle='#514d58';c.fillRect(x-12,y-h,24,h);c.fillStyle='#b5a384';c.fillRect(x-15,y-h-4,30,6);
-if(s.wave?.places[g.player.id]===q)label(c,q,'避浪','#e9ffff',-29)
-}
-const r=s.ram;
-if(r){
-circle(c,r.gold,60,'#ffdd82','#f8ad2536');circle(c,r.blue,44,'#8edfff','#328df955');
-label(c,r.gold,r.release?'让':'挡','#ffdd82',4);label(c,r.blue,'放','#acf1ff',4)
-}
+if(s.eddy){const e=s.eddy;circle(c,e,e.r,'#9cdbff',e.warn>0?'#84cfff27':'#0b548897',3);circle(c,e,e.r*(e.t%1),'#4badce')}
+if(r){circle(c,r.gold,60,'#ffdd82','#f8ad2536');circle(c,r.blue,44,'#8edfff','#328df955')}
 if(s.wave){
 const d=s.wave.dir,t=datan2(d.y,d.x),p=pt(a,t,a.r*(s.wave.t/2-1));
 line(c,pt(p,t+PI/2,a.r),pt(p,t-PI/2,a.r),'#95e9ffb0',12)
 }
-c.restore()
+for(const q of s.cols){
+circle(c,q,q.alive?29:58,q.alive?'#c6a77a':'#78e0f1','#283242bd');
+const [x,y]=W2S(q.x,q.y);const h=q.alive?53:10;
+c.fillStyle='#514d58';c.fillRect(x-12,y-h,24,h);c.fillStyle='#b5a384';c.fillRect(x-15,y-h-4,30,6)
+}
+},
+draw(c,g,b,s){
+const r=s.ram,q=s.wave?.places[g.player.id];
+if(s.eddy)label(c,s.eddy,'水涡','#ade5ff',-18);
+if(q)label(c,q,'避浪','#e9ffff',-29);
+if(r){label(c,r.gold,r.release?'让':'挡','#ffdd82',4);label(c,r.blue,'放','#acf1ff',4)}
 }
 })
 })();
-bpTune('tq_gonggong',[1.3,1.23,1.32],null);
 (()=>{
+const LOUD=1.9;
 const active=(n,t)=>n.cast?.kind==='hush'&&t>=n.cast.go&&t<n.cast.until;
 const zone=(n,u)=>n.quiet.find(q=>q.left>0&&dist(u,q)<=q.r);
 function voice(g,u,n){
 const j=n.cast,p=j.parts[u.id]??={num:0,spoken:0};
 const q=zone(n,u);
 p.spoken++;
-if(q){q.left--;return 1.6}
-if(++p.num<=3)return 1.6;
+if(q){q.left--;return LOUD}
+if(++p.num<=3)return LOUD;
 if(u.kind==='bot')j.blunders++;
 j.over++;u.ntMuteUntil=g.t+2.5;
 ntPulse(g,g.byId[n.b],.08,'破音');
@@ -75245,7 +75321,13 @@ n.weakK=1.25;n.weak=g.t+6;
 n.next=n.silence+15.5;
 ntNote(g,true,'女妖失声 · 易伤');
 }else n.next=g.t+6.5;
+const calm=!j.over;
 n.quiet=[];ntDrop(g);
+if(calm&&g.heroic){
+const L=liveP(g);let x=0,y=0;for(const u of L){x+=u.x/L.length;y+=u.y/L.length}
+n.quiet=[{...ntNear(b,x,y,125),r:115,left:10}];
+ntBacklash(g,b,.055)
+}
 }else if(g.t>=j.go&&n.goal!=='每人三声 · 青圈免计'){
 n.goal='每人三声 · 青圈免计';n.until=j.until;
 }
@@ -75293,7 +75375,7 @@ c.beginPath();c.moveTo(1,2);c.lineTo(1,-11);c.lineTo(6,-7);c.stroke();c.restore(
 }
 }
 ntPlan('nt_siren',{
-name:'安魂',title:'哑者',remove:['失声回音'],
+name:'安魂',title:'哑者',hardTip:'每次安魂，自己只出一声',remove:['失声回音'],
 notes:['断祷词，三声留一次减伤','提前铺恢复，青圈施法免计','先杀修女，安魂只出三声'],
 fault:['安魂时出第四声','安魂六秒只放三招，进静音区免计'],
 area:{...NT_CHAPEL,start,tick,duty,ground,top,status(g,b,n){
@@ -75331,7 +75413,6 @@ return active(n,g.t)?voice(g,u,n):1
 damage:ntSpokenPower,heal:ntSpokenPower
 })
 })();
-bpTune('nt_siren',[1.34,1.34,1.47],[1.2,1.20,1.3]);
 (()=>{
 const half=160,r=200,lap=4*half+TAU*r;
 function track(a,d){
@@ -75365,7 +75446,7 @@ if(t<best){d=a;best=t}
 }
 const go=g.t+1.5;
 n.chase={d,t:g.t,from:{x:b.x,y:b.y},go,end:go+14,hp:100,next:go+2.2,icd:go+1,
-intercepts:0,run:0,by:0,stop:0,slow:{},fire:{},side:{},last:0};
+intercepts:0,mine:0,run:0,by:0,stop:0,slow:{},fire:{},side:{},last:0};
 b.swing=null;b.ntHorse=true;
 b.bc={id:'ntRide',n:'纵马狂奔',dur:16,t:0,intr:0,hard:1};
 j.until=go+14;ntSay(g,'贴侧面追击 · 坦克截马',j.until);
@@ -75373,7 +75454,8 @@ bpRound(g)
 }
 function finish(g,b,n,ok){
 const cuts=n.chase.intercepts;
-if(cuts>=3)g.bp.triple=true;
+if(cuts>=3&&n.chase.mine)g.bp.triple=true;
+if(!ok||!n.chase.mine)g.bp.hard=false;
 n.chase=null;b.bc=null;delete b.ntHorse;b.ntPose='';ntDrop(g);n.blow=g.t+4;
 if(!ok){
 ntPulse(g,b,.22,'甩开');ntPlanFail(g,'chase','甩开 · 跟紧内圈',false);return
@@ -75402,14 +75484,15 @@ let front;
 for(const u of liveP(g)){
 const z=local(b,u);
 if(z.d<=220)q.hp-=.75*dt;
-if(z.d<190&&z.f>0&&Math.abs(z.l)<z.f*.62&&(!front||u.id===q.by||isTank(g,u)&&!isTank(g,front)))front=u;
+if(z.d<190&&z.f>0&&Math.abs(z.l)<z.f*.62&&(!front||front!==g.player&&(u===g.player||u.id===q.by||isTank(g,u)&&!isTank(g,front))))front=u;
 if(z.f<0&&Math.abs(z.l)<-z.f*.45&&z.d<200&&g.t>=(q.fire[u.id]||0)){
 q.fire[u.id]=g.t+1;raidHit(g,b,u,.05,'蹄火')
 }
 }
 q.run=front&&q.v&&front.id===q.by?q.run+dt:0;q.by=front?.id||0;
 if(q.run>=.4&&g.t>=q.icd){
-q.hp-=14;q.stop=g.t+.9;q.icd=g.t+4.5;q.intercepts++;q.run=0;
+q.hp-=14;q.stop=g.t+.9;q.icd=g.t+3.2;q.intercepts++;q.run=0;
+if(front===g.player)q.mine++;
 raidHit(g,b,front,isTank(g,front)?.10:.18,'截马')
 }
 if(!q.blade&&g.t>=q.next){
@@ -75446,7 +75529,8 @@ u.target=b.id;dutyHold(u);u.mx=u.my=0;
 if(q.blade&&g.t>=q.blade.t+ntReacts(g,u,q.blade).late)q.side[u.id]=-q.blade.side;
 const side=q.side[u.id]||-1,z=local(b,u),i=g.party.indexOf(u);
 const tanks=g.tanks.filter(p=>p.alive),first=tanks[q.intercepts%tanks.length],second=tanks[(q.intercepts+1)%tanks.length];
-const turn=g.t>=q.icd-1.55&&u===first||u===second&&g.t>=q.icd+2;
+const me=local(b,g.player),yours=u!==g.player&&g.player.alive&&me.f>60&&me.d<230&&Math.abs(me.l)<me.f*.62;
+const turn=!yours&&(g.t>=q.icd-1.55&&u===first||u===second&&g.t>=q.icd+2);
 let f,l;
 if(turn){f=131;l=0}
 else if(z.l*side<-10&&z.d<275){f=isTank(g,u)?128:-111;l=side*50}
@@ -75483,13 +75567,20 @@ c.beginPath();c.moveTo(132,-16);c.lineTo(150,0);c.lineTo(132,16);
 c.lineWidth=6;c.strokeStyle='#fbe3a2';c.stroke()
 }
 ntPlan('nt_rider',{
-name:'上马追',title:'无头马',notes:['绕到马头前，另一坦迟到就补截','跟着内圈跑，马上能读条','贴侧面输出，抬刀换边，落马打头'],
+name:'上马追',title:'无头马',hardTip:'每次追马亲自截一回，并打出一次三截',notes:['绕到马头前，另一坦迟到就补截','跟着内圈跑，马上能读条','贴侧面输出，抬刀换边，落马打头'],
 fault:['没跟上骑士','贴身走内圈，换边避刀，双坦轮流截停'],
 area:{...NT_CHAPEL,start,tick,duty,ground,top,
 reset(g,b,n){delete b.ntHorse;n.chase=null;NT_CHAPEL.reset(g,b,n)},
 status(g,b,n){return n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
 },
 reset(g,b,s){if(!s.triple)s.hard=false},
+haste(g,b,s,u){
+const n=g.night,q=n?.chase;
+if(roleOf(u)!=='dps'||!CLS[u.cls].auto?.melee)return 1;
+const tear=u.cls==='warrior'&&u.flags?.khBranch===2;
+if(n?.head)return tear?1.45:1;
+return q&&g.t>=q.go&&dist(u,b)<=220?tear?1.45:1.12:1
+},
 task:g=>g.night?.chase?.blade||g.night?.cast,
 damage(g,b,s,src,tg,d){
 if(!g.night?.chase||tg!==b||src?.team!==0)return d;
@@ -75519,12 +75610,12 @@ applyInput=function(g,p,I){
 input(g,p,I);
 if(!riding(g,p))return;
 const b=g.bp.boss,q=g.night.chase;
-if(dist(p,b)>220||g.t<q.go||p.mx*dcos(b.face)+p.my*dsin(b.face)<dcos(50*PI/180))return;
+if(dist(p,b)>220||g.t<q.go||!q.v||p.mx*dcos(b.face)+p.my*dsin(b.face)<dcos(28*PI/180)*len2(p.mx,p.my))return;
 const k=(q.v||0)/Math.max(1,p.spd*khRideSpeed(g,p));
 p.mx=dcos(b.face)*k;p.my=dsin(b.face)*k
 }
 })();
-bpTune('nt_rider',[1.35,1.22,1.32],[1.65,1.26,1.4]);
+const YD_FEI_R=125,YD_CLOUD_MAX=.6;
 function ydFeiCover(s,p,pad=0,early=false){
 return s.fields.some(f=>(early||f.dead)&&dist(f,p)<f.r+pad)
 }
@@ -75532,7 +75623,7 @@ function ydFeiPull(g,b,s){
 const F=fightBox(g),c={x:F.cx,y:F.cy};let best,low=Infinity;
 for(const r of [F.r-65,F.r-220,55]){
 for(let i=0;i<24;i++){
-const p=ydPolar(c,i*TAU/24,r),d=dist(b,p);if(d<148)continue;
+const p=ydPolar(c,i*TAU/24,r),d=dist(b,p);if(d<YD_FEI_R+56)continue;
 const gap=Math.min(...s.fields.map(f=>dist(f,p)-f.r));
 const v=d+(F.r-r)*.95+Math.max(0,90-gap)*15+Math.max(0,gap-100)*.2;
 if(v<low){best=p;low=v}
@@ -75561,7 +75652,7 @@ if(dist(j.q,u)<25)j.ready=true
 }
 }
 function ydFeiCloud(g,b,s,z){
-const u=g.player;
+const u=g.player,mine=z.kh==='cloud';
 if(g.heroic&&s.id==='t_fei'&&z.kh==='cloud'&&u.alive){
 if(dist(u,z)>z.r)s.relapse=0;
 else{
@@ -75571,20 +75662,27 @@ if(s.relapse>=2){
 plagueSpread(g,u,{fei:b.id,a,pct:a.pct*b.dmgK});
 khCall(g,'relapse','反复沾疫 · 传染两人')
 }
-s.blight={x:z.x,y:z.y,r:92,dead:true,at:g.t}
+s.blight={x:z.x,y:z.y,r:YD_FEI_R,dead:true,at:g.t}
 }
 }
 if(dist(b,z)<=z.r+b.r)ydVulnerable(b,1.25,8);
 const old=s.fields;
 s.fields=old.filter(f=>{
 if(f.dead&&dist(z,f)<=z.r){
-s.hard=false;s.green.push({...f,until:g.t+1.4});return false
+if(mine)s.hard=false;
+s.green.push({...f,until:g.t+1.4});return false
 }
 return true
 })
 if(s.blight){
 s.fields.push(s.blight);s.blight=null
 }
+}
+function ydCloudCap(g,b,s,u,amt,o){
+const top=u.hpMax*YD_CLOUD_MAX/((b.khRaidTune?.[o.raw?2:1]||1)*(g.dmgT?dgTalHit(g,u):1)),q=s.burst[u.id];
+const used=q&&g.t-q.at<.6?q.sum:0,v=Math.min(amt,top-used);
+s.burst[u.id]={at:used?q.at:g.t,sum:used+Math.max(0,v)};
+return v
 }
 function ydFeiDuty(g,b,s,u){
 if(u===g.tank&&s.pull){
@@ -75609,16 +75707,18 @@ if(!best)return 0;
 if(!melee)u.ai.goal=best;
 return ydAim(g,u,best,7,b)
 }
-function ydFeiDraw(c,g,b,s,t){
-c.save();
+function ydFeiGround(c,g,b,s){
 for(const f of s.fields.concat(s.green)){
 const color=f.until?'#86f495':f.dead?'#bd9861':'#ffda58';
 ydDisc(c,f,f.r,color,f.until?'#3cc75a50':f.dead?'#130f18a8':'#f8ca365e',1.8);
-for(let i=0;i<23;i++){
-const q=ydPolar(f,i*2.4,f.r*Math.sqrt(i/24)),d=f.until?1-(f.until-g.t)/1.4:1;
+for(let i=0;i<32;i++){
+const q=ydPolar(f,i*2.4,f.r*Math.sqrt(i/33)),d=f.until?1-(f.until-g.t)/1.4:1;
 ydPathInk(c,[{x:q.x-6,y:q.y-6*d},q,{x:q.x+3,y:q.y-14*d}],color+'a3',1.3)
 }
 }
+}
+function ydFeiDraw(c,g,b,s,t){
+c.save();
 for(const u of liveP(g))if(hasBuff(u,'dot')?.fei===b.id){
 const [x,y]=W2S(u.x,u.y);
 for(let i=0;i<5;i++){
@@ -75629,15 +75729,16 @@ c.fillStyle='#a2ff89';c.globalAlpha=.78-a*.68;c.fill()
 c.restore()
 }
 khPlan('t_fei',{
-name:'枯地',title:'寸草不生',notes:['贴边拖，黄地变黑前离开','等疫潮站好再净化','近战疫云炸蜚，远程炸枯地中心'],
+name:'枯地',title:'寸草不生',hardTip:'英雄，疫云不清枯地也不久站，主坦别让它踩枯地',notes:['贴边拖，黄地变黑前离开','等疫潮站好再净化','近战疫云炸蜚，远程炸枯地中心'],
 fault:['久站枯地','离开疫云，久站枯地伤害会加重'],
 init(g,b,s){
-s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={}
+s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={};s.burst={}
 },
 tick(g,b,s){
 if(g.t>=s.next){
 bpRound(g);s.next+=g.heroic?8:9;
-s.task={x:b.x,y:b.y,r:ydFeiCover(s,b)?124.2:92,at:g.t+3.5};
+if(g.player===g.tank&&ydFeiCover(s,b))s.hard=false;
+s.task={x:b.x,y:b.y,r:YD_FEI_R*(ydFeiCover(s,b)?1.35:1),at:g.t+3.5};
 s.fields.push(s.task);s.pull=ydFeiPull(g,b,s)
 }
 for(const f of s.fields)if(g.t>=f.at)f.dead=true;
@@ -75647,6 +75748,7 @@ for(const u of liveP(g)){
 if(!ydFeiCover(s,u)){s.stay[u.id]=0;continue}
 const dwell=s.stay[u.id]=(s.stay[u.id]||0)+1;
 if(u===g.player&&dwell===2)khReviewFault(g,s.id);
+if(u===g.player&&dwell>3)s.hard=false;
 const rot=g.heroic?Math.max(0,dwell-3)*.018:0;
 raidHit(g,b,u,((g.heroic?.025:.02)+rot)*b.dmgK,'枯地')
 }
@@ -75658,9 +75760,9 @@ while(s.green.length&&s.green[0].until<=g.t)s.green.shift();
 ydFeiJobs(g,b,s)
 },
 task(g,b,s,u){return hasBuff(u,'dot')?.ydJob||s.task},
-duty:ydFeiDuty,draw:ydFeiDraw
+damage(g,b,s,u,v,amt,o){return u===b&&v.team===0&&o.khN==='疫云'?ydCloudCap(g,b,s,v,amt,o):amt},
+duty:ydFeiDuty,ground:ydFeiGround,draw:ydFeiDraw
 });
-bpTune('t_fei',null,[1.14,1.12,1.22]);
 MOB.t_taowu.abil=MOB.t_taowu.abil.filter(a=>a.k!=='quake3');
 MOB.yd_link={n:'绷紧的铁链',art:['shard'],hp:1,dmg:0,iv:999,spd:0,r:18,aggro:0,noauto:1,abil:[]};
 function ydLockSpread(g,b,s){
@@ -75676,12 +75778,10 @@ if(!post)return;
 if(s.link){s.link.alive=false;s.link.combat=false;s.link.hp=0;s.link=null}
 post.broken=g.t;s.spark=ydPolar(b,ydBearing(b,post),90);
 s.times.push(g.t);s.post=null;s.next=g.t+8;
-if(cut)ydVulnerable(b,1.5,6,6);
-else{
-s.hard=false;
-for(const p of liveP(g))raidHit(g,b,p,.15*b.dmgK,'挣断')
-}
-if(s.times.length===4&&g.t-s.times[0]>40)s.hard=false;
+if(cut)ydVulnerable(b,post.early?1.8:1.5,post.early?8:6,6);
+else for(const p of liveP(g))raidHit(g,b,p,.25*b.dmgK,'挣断');
+if(!cut||!post.mine)s.miss=true;
+if(s.times.length===4)s.hard=!s.miss&&g.t-s.times[0]<=50;
 for(const ab of b.abil)if(ab.a.k==='cone')ab.a={...ab.a,range:190+25*s.times.length};
 if(g.player.alive&&!g.byId[g.player.target]?.alive)g.player.target=b.id;
 s.task=null
@@ -75689,10 +75789,11 @@ s.task=null
 function ydLockPoint(g,b,post){
 const q=ydPolar(b,ydBearing(b,post),90);q.r=18;clampB(g,q);return q
 }
+function ydLockLine(s){return .83-.2*s.times.length}
 function ydLockTight(g,b,s){
 const post=s.post,taut=!g.r3.spread&&dist(b,post)>430;
 let t=s.link;
-if(t&&!t.alive){ydLockEnd(g,b,s,true);return}
+if(t&&!t.alive){post.early=b.hp/b.hpMax>ydLockLine(s);ydLockEnd(g,b,s,true);return}
 if(!taut){
 if(t){
 post.hp=t.hp;t.alive=t.combat=false;s.link=null;
@@ -75712,13 +75813,9 @@ t.x=t.px=q.x;t.y=t.py=q.y
 }
 function ydLockFollow(g,b,s){
 const t=s.link;
-return !!(t&&(bpChoice(g)===t||s.direct===t.id||b.hp/b.hpMax<=.83-.2*s.times.length))
+return !!(t&&(bpChoice(g)===t||s.direct===t.id||b.hp/b.hpMax<=ydLockLine(s)))
 }
-function ydLockDraw(c,g,b,s){
-c.save();
-for(const q of s.posts){
-const hot=q===s.post&&s.link;
-if(!q.broken){
+function ydLockChain(c,g,b,q,hot){
 const d=dist(q,b),n=Math.max(2,Math.round(d/21)),a=ydBearing(q,b);
 for(let i=0;i<n;i++){
 const u=ydPolar(q,a,d*i/n),[x,y]=W2S(u.x,u.y),r=VIEW.z;
@@ -75728,27 +75825,32 @@ c.beginPath();c.ellipse(0,0,13*r,(i%2?4:7)*r,0,0,TAU);
 c.lineWidth=3;c.strokeStyle='#1e1726';c.stroke();c.lineWidth=1.6;c.strokeStyle=hot?'#ff6a47':'#9d9897';c.stroke();c.restore()
 }
 }
+function ydLockGround(c,g,b,s){
+for(const q of s.posts){
+if(!q.broken&&!(q===s.post&&s.link))ydLockChain(c,g,b,q,false);
 ydDisc(c,q,20,'#d9ae74','#423739');
 const [x,y]=W2S(q.x,q.y);
 c.fillStyle='#604331';c.strokeStyle='#cea975';c.lineWidth=2;
 c.fillRect(x-5,y-22,10,22);c.strokeRect(x-5,y-22,10,22);
-if(q.broken&&s.spark&&g.t-q.broken<.65)for(let i=0;i<12;i++){
+}
+const p=g.r3.spread?.scar?.[g.player.id];
+if(p)ydDisc(c,p,63,'#ff865c','#b833153c')
+}
+function ydLockDraw(c,g,b,s){
+c.save();
+if(s.link&&s.post&&!s.post.broken)ydLockChain(c,g,b,s.post,true);
+for(const q of s.posts)if(q.broken&&s.spark&&g.t-q.broken<.65)for(let i=0;i<12;i++){
 const r=128*(g.t-q.broken),a=i*TAU/12;
 ydPathInk(c,[ydPolar(s.spark,a,r),ydPolar(s.spark,a,r+15)],'#ffe592')
-}
-}
-if(g.r3.spread?.scar){
-const p=g.r3.spread.scar[g.player.id];
-if(p){ydDisc(c,p,63,'#ff865c','#b833153c');ydSign(c,p,'锁印','#ffb284',16,12)}
 }
 if(s.link){ydDisc(c,s.link,31,'#ffbd51','#dc391b55');ydSign(c,s.link,'断','#ffdf81',-22)}
 c.restore()
 }
 khPlan('t_taowu',{
-name:'断链',title:'脱缰',notes:['背向铁桩拉直，碎骨三层换坦','早断链后注意坦克血量','转火红链，别让它自己挣断'],
-fault:['铁链挣断','每掉两成血前断链，凶顽时离开锁印'],
+name:'断链',title:'脱缰',hardTip:'四根铁链都亲手打过，五十秒内全断',notes:['背向铁桩拉直，碎骨三层换坦','早断链后注意坦克血量','早点转火红链，易伤更高'],
+fault:['铁链挣断','每掉两成血前断链，凶顽时走开再散'],
 init(g,b,s){
-s.times=[];s.next=g.t+12;s.scars={};
+s.times=[];s.next=g.t+12;s.scars={};s.hard=false;
 s.posts=Array.from({length:4},(_,i)=>ydPolar(b.arena,PI/4+i*PI/2,b.arena.r-38))
 },
 tick(g,b,s){
@@ -75804,22 +75906,22 @@ return b
 damage(g,b,s,src,tg,v){
 if(s.link&&tg===s.link&&src?.team===0){
 if(src.target!==tg.id)return 0;
-if(src===g.player)s.direct=tg.id
+if(src===g.player){s.direct=tg.id;s.post.mine=true}
 }
 return src===b?v*(1+s.times.length*(g.heroic?.1:.07)):v
 },
-draw:ydLockDraw,
+ground:ydLockGround,draw:ydLockDraw,
 reset(g,b,s){
 if(s.link)s.link.alive=s.link.combat=false;
 for(const a of b.abil)if(a.a.k==='cone')a.a=b.def.abil.find(x=>x.k==='cone')
 }
 });
-bpTune('t_taowu',[1.16,1.08,1.15],[1.28,1.16,1.25]);
 MOB.t_qiongqi.abil=[];
 function ydMeatWave(g,b,s,fly){
-bpRound(g);s.hard=false;
+bpRound(g);
 const n=fly?6:3,off=g.rnd()*TAU;
-s.wave={at:g.t,fly,items:[],eat:0,until:g.t+8,share:g.t+(fly?12:10),assigned:{}};
+s.wave={at:g.t,fly,items:[],eat:0,until:g.t+8,share:g.t+(fly?12:10),assigned:{},
+mine:s.fed[g.player.id]>g.t+6};
 for(let i=0;i<n;i++){
 const p=ydPolar(b,off+TAU*i/n,fly?212:157);
 p.r=38;p.hold={};clampB(g,p);s.wave.items.push(p)
@@ -75828,7 +75930,7 @@ if(fly){
 s.flew=true;s.wave.feather=g.t+1;
 b.swing=null;b.bc={id:'wingFeast',n:'腾空',t:0,dur:12,intr:0,hard:1,ab:{}};b.wind=12
 }
-khCall(g,'meat',fly?'腾空 · 六份肉，落地分摊':'抢肉增伤，吃过不能分摊')
+khCall(g,'meat',fly?'腾空 · 六份肉，落地分摊':'抢肉增伤，吃了会被它扑')
 }
 function ydMeatShare(g,b,s,w){
 const list=liveP(g).filter(p=>p!==g.tank&&!(s.fed[p.id]>g.t));
@@ -75848,11 +75950,38 @@ w.end=g.t+6;
 for(const q of parties)q.need=q.group.length;
 khCall(g,'mercy','噬义 · 没吃肉的分两圈')
 }
+function ydMeatPounce(g,b,s,w){
+w.pounced=true;
+const u=liveP(g).filter(p=>s.fed[p.id]>g.t&&!isTank(g,p)).sort((x,y)=>(s.ate[y.id]||0)-(s.ate[x.id]||0)||s.fed[y.id]-s.fed[x.id])[0];
+if(!u)return;
+const t=g.tank,bot=t?.kind==='bot';
+s.pounce={id:u.id,at:g.t,end:g.t+3,react:g.t+.6+g.rnd()*.9,skip:bot&&g.rnd()<Math.max(.05,.26-.018*khCrewMastery(g,t))};
+if(!w.fly){b.swing=null;b.bc={id:'pounce',n:'扑食',t:0,dur:3,intr:0,hard:1,ab:{}};b.wind=3}
+if(g.player===t)khCall(g,'pounce','它要扑人，快嘲讽');
+else if(u===g.player)khCall(g,'pounce','它盯上你了，等主坦嘲讽')
+}
+function ydMeatPounceTick(g,b,s){
+const v=s.pounce,u=g.byId[v.id],t=g.tank;
+const by=g.byId[hasBuff(b,'taunt')?.by],held=by?.alive&&isTank(g,by);
+if(!held&&t?.alive){
+if(t===g.player){if(u.alive)b.target=u.id}
+else if(!v.skip&&g.t>=v.react){const k=t.target;t.target=b.id;castSk(g,t,TANK_TAUNT[t.cls]);t.target=k}
+}
+if(!held&&u.alive&&g.t<v.end)return;
+s.pounce=null;
+if(b.bc?.id==='pounce'){b.bc=null;b.wind=0}
+if(held){ev(g,{k:'buff',t:by.id,n:'接住扑食'});return}
+if(!u.alive)return;
+const q=ydPolar(u,ydBearing(u,b),b.r+u.r+3);
+b.x=q.x;b.y=q.y;clampB(g,b);
+if(t===g.player)khReviewFault(g,s.id);
+raidHit(g,b,u,.45/(b.khRaidTune?.[2]||1),'扑食')
+}
 function ydMeatHits(g,b,s,w){
 const hits=[];
 for(const q of w.parties){
 const near=liveP(g).filter(u=>dist(u,q.mark)<=95),n=near.filter(u=>!(s.fed[u.id]>g.t)).length;
-if(q.group.includes(g.player)&&!near.includes(g.player)||s.fed[g.player.id]>g.t&&near.includes(g.player))khReviewFault(g,s.id);
+if(q.group.includes(g.player)&&!near.includes(g.player)||s.fed[g.player.id]>g.t&&near.includes(g.player)){khReviewFault(g,s.id);s.hard=false}
 for(const p of near)hits.push([p,(1.6+(q.debt||0))/Math.max(n,1)])
 }
 return hits
@@ -75880,16 +76009,19 @@ c.strokeStyle='#fff2cc';c.lineWidth=5;c.stroke();
 c.beginPath();c.ellipse(3,-3,13,10,-.6,0,TAU);c.fillStyle='#bd4020';c.fill();c.strokeStyle='#ffc36a';c.lineWidth=2;c.stroke();
 c.beginPath();c.ellipse(6,-5,5,3,-.6,0,TAU);c.fillStyle='#ffcd8f';c.fill();c.restore()
 }
+const ydMeatFull=(g,s,q)=>liveP(g).filter(p=>dist(p,q.mark)<=95&&!(s.fed[p.id]>g.t)).length;
 khPlan('t_qiongqi',{
-name:'恶赏',title:'来者不拒',notes:['主坦拉稳，副坦不吃肉去分摊','肉增疗25%，少一人分摊','吃肉增伤25%，没吃去分摊，别连续缺席'],
+name:'恶赏',title:'来者不拒',hardTip:'每轮自己抢到一份肉，吃完不进分摊圈',
+notes:['它扑人时三秒内嘲讽，副坦不吃肉去分摊','肉增疗35%，盯住被扑的人','吃肉增伤35%会被扑，没吃去分摊，别连续缺席'],
 fault:['噬义错位','没吃的各分一圈，吃过的避开两圈'],
-init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.base=g.st.deaths;s.hard=false},
+init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.ate={}},
 tick(g,b,s,dt){
 const fly=!s.flew&&b.hp<=b.hpMax*.5;
 if(!s.wave&&(fly||g.t>=s.next)){ydMeatWave(g,b,s,fly);s.next=g.t+30}
 const w=s.wave;
-if(g.st.deaths!==s.base||g.party.some(u=>!u.alive)){s.lost=true;s.hard=false}
+if(s.pounce)ydMeatPounceTick(g,b,s);
 if(!w)return;
+if(!w.pounced&&g.t>=w.share-3.1)ydMeatPounce(g,b,s,w);
 if(w.fly&&g.t<w.share&&g.t>=w.feather){
 w.feather+=4.5;
 const list=liveP(g);
@@ -75901,15 +76033,13 @@ addZone(g,{kind:'circle',x:p.x,y:p.y,r:62,t:1.6,dmg:1400*b.pow*b.dmgK,s:b.id,n:'
 if(!w.closed&&g.t>=w.until){
 w.closed=true;
 b.hp=Math.min(b.hpMax,b.hp+b.hpMax*w.items.length*(g.heroic?.001:.00075));
-w.items=[];if(w.eat<3)s.lost=true;
-s.hard=!s.lost
+w.items=[];if(!w.mine)s.hard=false
 }
 for(const p of [...w.items])for(const u of liveP(g)){
 if(s.fed[u.id]>g.t||dist(u,p)>p.r){p.hold[u.id]=0;continue}
 if((p.hold[u.id]=(p.hold[u.id]||0)+dt)<.5-1e-7)continue;
-w.items.splice(w.items.indexOf(p),1);s.fed[u.id]=g.t+20;w.eat++;s.miss[u.id]=0;
-if(u!==g.player)w.helpers=(w.helpers||0)+1;
-if(w.eat>=3)s.hard=!s.lost;
+w.items.splice(w.items.indexOf(p),1);s.fed[u.id]=g.t+20;w.eat++;s.miss[u.id]=0;s.ate[u.id]=(s.ate[u.id]||0)+1;
+if(u===g.player)w.mine=true;else w.helpers=(w.helpers||0)+1;
 ev(g,{k:'buff',t:u.id,n:'恶赏'});break
 }
 if(!w.parties&&g.t>=w.share)ydMeatShare(g,b,s,w);
@@ -75918,9 +76048,9 @@ if(w.parties&&g.t>=w.end)ydMeatEnd(g,b,s,w)
 damage(g,b,s,u,v,amt){
 if(v===b&&s.wave?.fly&&g.t<s.wave.share)return 0;
 if(isTank(g,v)&&s.fed[v.id]>g.t)return amt*.85;
-return u?.team===0&&u.cls&&roleOf(u)==='dps'&&s.fed[u.id]>g.t?amt*1.25:amt
+return u?.team===0&&u.cls&&roleOf(u)==='dps'&&s.fed[u.id]>g.t?amt*1.35:amt
 },
-heal(g,b,s,u,v,amt){return u?.cls&&roleOf(u)==='heal'&&s.fed[u.id]>g.t?amt*1.25:amt},
+heal(g,b,s,u,v,amt){return u?.cls&&roleOf(u)==='heal'&&s.fed[u.id]>g.t?amt*1.35:amt},
 task(g,b,s){return s.wave?.parties||s.wave},
 duty(g,b,s,u){
 const w=s.wave;if(!w||u===g.tank)return 0;
@@ -75932,38 +76062,53 @@ return 0
 }
 if(!w.items.length||s.fed[u.id]>g.t||isTank(g,u))return 0;
 const limit=s.strategy!=null?Number(s.strategy):2;
-if(w.eat>=limit)return 0;
+if(w.eat>=limit+(s.strategy==null&&w.mine?1:0))return 0;
 const auto=liveP(g).filter(p=>p!==g.player&&!isTank(g,p)&&!(s.fed[p.id]>g.t)&&roleOf(p)==='dps');
 const count=auto.some(p=>khCrewMastery(g,p)>=8)&&liveP(g).every(p=>p.hp>=.8*p.hpMax)?2:1;
 const self=u===g.player;
 if(self){
 if(s.strategy==null||!limit||limit===3&&w.eat<2&&g.t-w.at<5.6)return 0
 }else{
-const helpers=s.strategy!=null?Math.min(2,Math.max(0,limit-1)):Math.max(0,count-(s.fed[g.player.id]>g.t?1:0));
+const helpers=s.strategy!=null?Math.min(2,Math.max(0,limit-1)):count;
 if(g.t-w.at<2||(w.helpers||0)>=helpers||u!==auto[0])return 0
 }
 const meat=w.items.slice().sort((p,q)=>dist(u,p)-dist(u,q))[0];
 return ydAim(g,u,meat,10,b)
 },
+ground(c,g,b,s){
+const w=s.wave,v=s.pounce,prey=v&&g.byId[v.id];
+if(prey?.alive)ydDisc(c,prey,30+58*(v.end-g.t)/3,'#ff8a5a','#d23a2430',3);
+if(!w)return;
+for(const p of w.items){ydDisc(c,p,p.r,'#ffce66','#ed65284a',2);ydMeatIcon(c,p,dsin(g.t*5)*3,1.2)}
+for(const q of w.parties||[]){
+const ok=ydMeatFull(g,s,q)>=q.need;
+ydDisc(c,q.mark,95,ok?'#92f3c5':'#ffc467',ok?'#39937127':'#cf59283b')
+}
+},
 draw(c,g,b,s,t){
 const w=s.wave;
 for(const u of liveP(g))if(s.fed[u.id]>g.t)ydMeatIcon(c,u,-78,.65);
+const v=s.pounce,prey=v&&g.byId[v.id];
+if(prey?.alive){
+ydPathInk(c,[b,prey],'#ff8a5a',3);
+ydSign(c,prey,prey===g.player?'它盯上你 '+Math.ceil(v.end-g.t):'扑食 '+Math.ceil(v.end-g.t),'#ffc09a',-98)
+}
 if(!w)return;
-for(const p of w.items){ydDisc(c,p,p.r,'#ffce66','#ed65284a',2);ydMeatIcon(c,p,dsin(t*5)*3,1.2)}
 ydGuideMarks(c,w.items,'肉','#ffce73');
 for(const q of w.parties||[]){
-const n=liveP(g).filter(p=>dist(p,q.mark)<=95&&!(s.fed[p.id]>g.t)).length,ok=n>=q.need;
-ydDisc(c,q.mark,95,ok?'#92f3c5':'#ffc467',ok?'#39937127':'#cf59283b');
-const a=q.group.includes(g.player);
-if(a)ydPathInk(c,[g.player,q.mark],'#ffe3a9');
-ydSign(c,q.mark,(a?'我 · ':'')+'噬义 '+(w.end-g.t).toFixed(1),'#fff1be',-92);
+const n=ydMeatFull(g,s,q),a=q.group.includes(g.player);
+if(a){ydPathInk(c,[g.player,q.mark],'#ffe3a9');ydSign(c,q.mark,'我 · 噬义 '+(w.end-g.t).toFixed(1),'#fff1be',-92)}
 for(let i=0;i<q.need;i++)ydDisc(c,{x:q.mark.x+(i-(q.need-1)*.5)*17,y:q.mark.y+65},6,'#ffdda1',i<n?'#72edbc':'#270f0c')
 }
 }
 });
-bpTune('t_qiongqi',[1.21,1.2,1.27],[1.34,1.16,1.26]);
 MOB.t_yong.abil=MOB.t_yong.abil.filter(a=>a.k==='gaze'||a.k==='scream');
+function ydWaterDone(g,s){
+const a=s.wave;
+if(a&&!a.mine&&(g.player!==g.tank||a.ruined))s.hard=false
+}
 function ydWaterWave(g,b,s){
+ydWaterDone(g,s);
 bpRound(g);
 s.wells=springSpots(g,b,3,46);
 const F=fightBox(g);
@@ -75974,47 +76119,58 @@ if(dist(p,b)>180&&!s.wells.some(q=>dist(p,q)<155))s.wells.push(p)
 for(const w of s.wells)Object.assign(w,{left:3,hold:{},at:g.t});
 const carriers=liveP(g).filter(u=>u!==g.player&&u!==g.tank&&roleOf(u)==='dps').sort((x,y)=>khCrewMastery(g,y)-khCrewMastery(g,x));
 s.wave={at:g.t,feeder:carriers[0],assist:carriers[1],pour:0,done:{},seats:{}};
-khCall(g,'water','踏泉喝水，站稳端水喂主坦')
+if(s.rounds<3)khCall(g,'water','踩泉喝水，站稳端给主坦')
 }
+const ydWaterKeep=(g,s,u)=>u===g.player&&!s.wave.mine&&g.t-s.wave.at<10;
+const ydWaterFeeds=(g,a,u)=>u!==g.player&&(u===a.feeder||u===a.assist&&g.tank?.thirst>=8);
 function ydWaterSeats(g,s){
 const a=s.wave;if(!a)return;
 const seats=a.seats={},stock=s.wells.map(w=>w.left);
-const need=liveP(g).filter(u=>u!==g.tank&&!s.carry[u.id]&&!a.done[u.id]&&(u.thirst>=2||u===a.feeder||a.help&&u===a.assist));
+const need=liveP(g).filter(u=>u!==g.tank&&!s.carry[u.id]&&!a.done[u.id]&&(u.thirst>=2||u===a.feeder||a.help&&u===a.assist||ydWaterKeep(g,s,u)));
 const priority=u=>(u===a.feeder?100:u===g.player?25:u===a.assist&&a.help?50:0)+u.thirst-u.hp/u.hpMax;
 need.sort((p,q)=>priority(q)-priority(p));
 for(const u of need){
-const count=(u===a.feeder||u===a.assist&&a.help)&&u.thirst>=2?2:1;
-let j=-1,low=Infinity;
-for(let k=0;k<stock.length;k++)if(stock[k]>=count){
+const count=(u===a.feeder||u===a.assist&&a.help||ydWaterKeep(g,s,u))&&u.thirst>=2?2:1;
+let j=-1,low=Infinity,take=count;
+const look=()=>{
+for(let k=0;k<stock.length;k++)if(stock[k]>=take){
 const w=s.wells[k],v=dist(u,w);
 if(v<low){j=k;low=v}
 }
-if(j>=0){seats[u.id]=s.wells[j];stock[j]-=count}
+};
+look();
+if(j<0&&take>1&&u===g.player){take=1;look()}
+if(j>=0){seats[u.id]=s.wells[j];stock[j]-=take}
 }
 }
 function ydWaterCarry(g,b,s,u,c){
 const a=s.wave;
 if(!u.alive||u.stun>0||g.t>=c.until){
-delete s.carry[u.id];if(u===g.player)khReviewFault(g,s.id);return
+delete s.carry[u.id];if(u===g.player){khReviewFault(g,s.id);s.hard=false}
+return
 }
 if(g.t<c.until-11.65)return;
+const drink=t=>{delete s.carry[u.id];ev(g,{k:'ydDrink',t:t.id,n:t.thirst,x:u.x,y:u.y});t.thirst=0;if(u===g.player)a.mine=true};
+if(ydWaterFeeds(g,a,u)&&g.tank?.alive){
+if(g.tank.thirst>0&&dist(g.tank,u)<=g.tank.r+u.r+18)drink(g.tank);
+return
+}
 if(dist(u,b)<=b.r+u.r+12){
 delete s.carry[u.id];
 s.stacks=Math.min(3,(s.steam>g.t?s.stacks:0)+1);s.steam=g.t+8;s.puff=g.t+1.1;
 if(++a.pour===3){s.nextThirst+=12;khCall(g,'waterStop','三捧满 · 焦渴暂停十二秒')}
+if(u===g.player)a.mine=true;
 if(u===g.player&&a.assist){a.help=true;delete a.done[a.assist.id]}
 return
 }
 const ally=liveP(g).filter(p=>p!==u&&p.thirst>0&&dist(p,u)<=p.r+u.r+5).sort((x,y)=>y.thirst-x.thirst)[0];
-if(ally){
-delete s.carry[u.id];ev(g,{k:'ydDrink',t:ally.id,n:ally.thirst,x:u.x,y:u.y});ally.thirst=0;if(ally===g.player)s.hard=false
-}
+if(ally)drink(ally)
 }
 function ydWaterDuty(g,b,s,u){
 if(g.yd.gaze||g.yd.scream)return 0;
 const a=s.wave;if(!a||u===g.tank)return 0;
 if(s.carry[u.id]){
-const dest=u===a.feeder&&g.tank?.alive?g.tank:b;
+const dest=ydWaterFeeds(g,a,u)&&g.tank?.alive?g.tank:b;
 return ydAim(g,u,dest,dest.r+u.r-1)
 }
 const seat=a.seats[u.id];
@@ -76022,7 +76178,7 @@ if(seat&&seat.left&&g.t-a.at<20)return ydAim(g,u,seat,20,b);
 return 0
 }
 khPlan('t_yong',{
-name:'端水',title:'滴水不沾',notes:['离泉一百六十，队友会端水过来','自号停读条，四目转身，十层后治疗变弱','踩泉喝水，站稳一秒二端水，喂人或泼颙'],
+name:'端水',title:'滴水不漏',hardTip:'每轮亲手送到一捧水不洒，主坦护住泉眼',notes:['离泉一百六十，队友会端水过来','自号停读条，四目转身，十层后治疗变弱','踩泉喝水，站稳一秒二端水，喂人或泼颙'],
 fault:['焦渴或洒水','四目背身，自号停手，高层焦渴及时踩泉'],
 init(g,b,s){
 Object.assign(s,{next:g.t+12,nextThirst:g.t+6,pulse:g.t+1,carry:{},wells:[],seat:g.t});
@@ -76032,7 +76188,7 @@ tick(g,b,s,dt){
 if(g.t>=s.nextThirst){
 s.nextThirst+=6;let n=0;
 for(const u of liveP(g))n=Math.max(n,++u.thirst);
-ev(g,{k:'ydThirst',n})
+if(g.player.thirst%4===0)ev(g,{k:'ydThirst',n})
 }
 if(g.t>=s.next){ydWaterWave(g,b,s);s.next+=30}
 if(g.t>=s.pulse){
@@ -76048,8 +76204,13 @@ if(u===g.player&&!dry)s.warned=false
 }
 for(const u of g.party)if(s.carry[u.id])ydWaterCarry(g,b,s,u,s.carry[u.id]);
 const a=s.wave;if(!a)return;
+if(!a.feeder?.alive&&a.assist?.alive)a.feeder=a.assist;
+if(!a.help&&a.assist&&g.tank?.thirst>=8){a.help=true;delete a.done[a.assist.id]}
 for(const w of s.wells){
-if(dist(b,w)<=160||g.t-w.at>=20)w.left=0;
+if(dist(b,w)<=160||g.t-w.at>=20){
+if(g.t-w.at<20)a.ruined=true;
+w.left=0
+}
 for(const u of g.party){
 if(!w.left)break;
 if(!u.alive||u.stun>0||s.carry[u.id]||dist(w,u)>46){delete w.hold[u.id];continue}
@@ -76057,10 +76218,11 @@ if(w.hold[u.id]==null){
 w.hold[u.id]=0;
 if(u.thirst>=2){
 ev(g,{k:'ydDrink',t:u.id,n:u.thirst,x:w.x,y:w.y});
-u.thirst=0;w.left--;if(u===g.player)s.hard=false;
+u.thirst=0;w.left--;
 if(u!==a.feeder&&!(a.help&&u===a.assist))a.done[u.id]=true
 }
 }
+if(u.kind==='bot'&&u!==a.feeder&&!(a.help&&u===a.assist))continue;
 if(w.left&&(w.hold[u.id]+=dt)>=1.2-1e-7){
 w.left--;s.carry[u.id]={until:g.t+12};a.done[u.id]=true
 }
@@ -76075,7 +76237,7 @@ speed(g,b,s,u){return s.carry[u.id]?.until>g.t?.8:1},
 damage(g,b,s,u,v,amt,o){
 if(u===b&&v.team===0&&(o?.khN==='四目'||o?.khN==='自号')){
 if(g.heroic)v.thirst=(v.thirst||0)+3;
-if(s.carry[v.id]){delete s.carry[v.id];if(v===g.player)khReviewFault(g,s.id)}
+if(s.carry[v.id]){delete s.carry[v.id];if(v===g.player){khReviewFault(g,s.id);s.hard=false}}
 }
 return v===b&&s.steam>g.t?amt*(1+.1*s.stacks):amt
 },
@@ -76083,34 +76245,52 @@ heal(g,b,s,u,v,amt){
 if(!g.heroic||!(v.thirst>10))return amt;
 return amt*Math.max(.45,1-.055*(v.thirst-10))
 },
-draw(c,g,b,s,t){
-c.save();
+ground(c,g,b,s,t){
 for(const w of s.wells){
 for(let k=0;k<6;k++){
 const a=k*TAU/6;ydPathInk(c,[ydPolar(w,a,46),ydPolar(w,a+.12,60),ydPolar(w,a-.06,79)],'#4a2d1d8a',2)
 }
 ydDisc(c,w,46,'#9bf6ff','#379fd27d',2);ydDisc(c,w,26+dsin(t*4)*7,'#dcffffac',null,1);
-ydSign(c,w,'泉 · '+w.left,'#bdffff',-27,13)
+for(let i=0;i<3;i++){const q=ydPolar(w,-PI/2,62);q.x+=(i-1)*15;ydDisc(c,q,6,'#d8ffff',i<w.left?'#5fc8f4':'#1c2c38a0',1.4)}
 }
-ydGuideMarks(c,s.wells,'泉','#a0fbff');
+},
+draw(c,g,b,s,t){
+c.save();
+const p=g.player;
+if(p.alive&&!s.carry[p.id])ydGuideMarks(c,s.wells.slice().sort((x,y)=>dist(p,x)-dist(p,y)).slice(0,1),'泉','#a0fbff');
 for(const u of liveP(g))if(s.carry[u.id]){
 const q={x:u.x+18,y:u.y-38};ydDisc(c,q,10,'#bff8ff','#329fe6cc');
 for(let i=0;i<4;i++){const d=(i*.25+t*1.4)%1;ydDisc(c,{x:q.x+dsin(i*7)*6,y:q.y+d*40},3-d*2,'#9bffff','#aeeaff')}
-if(u===g.player)ydSign(c,u,'捧水 '+Math.ceil(s.carry[u.id].until-g.t),'#b4f3ff',-85)
+if(u===g.player){
+const [x,y]=W2S(q.x,q.y);
+c.beginPath();c.arc(x,y,15,-PI/2,-PI/2+TAU*clamp((s.carry[u.id].until-g.t)/12,0,1));
+c.lineWidth=3;c.strokeStyle='#e6ffff';c.stroke()
 }
-if(s.steam>g.t)ydSign(c,b,'泼水 ×'+s.stacks,'#b7ffff',-108);
+}
+if(s.steam>g.t)for(let i=0;i<s.stacks;i++)ydDisc(c,{x:b.x+(i-(s.stacks-1)/2)*18,y:b.y-150},7,'#e4ffff','#5fc8f4',1.6);
 if(s.puff>g.t)for(let i=0;i<9;i++){
 const d=1-(s.puff-g.t)/1.1,p={x:b.x+dsin(i*3.2+d)*41,y:b.y-90*d-i*4};
 c.globalAlpha=1-d;ydDisc(c,p,10+20*d,'#ffffff48','#fdfdfd80')
 }
 c.restore()
 },
-reset(g,b,s){for(const u of g.party)u.thirst=0}
+reset(g,b,s){
+if(s.wave&&g.t-s.wave.at>=20&&!s.carry[g.player.id])ydWaterDone(g,s);
+for(const u of g.party)u.thirst=0
+}
 });
 (()=>{
 const {alive,near,walk,hit,stun,circle,label,line}=tqPlanKit;
 const id='tq_xiangliu',head=MOB[id].m7.find(a=>a.k==='heads');
 MOB[id].m7=[];
+const tip=(g,s,k,t)=>{const m=s.told??={};if(!m[k]){m[k]=1;khCall(g,'bpTip',t)}};
+function flow(b,dots){
+for(const q of dots||[]){
+const old=hasBuff(b,q.id,q.by);
+if(!old)b.buffs.push({...q});
+else if(old.t<q.t)old.t=q.t
+}
+}
 function grow(g,b,s,i){
 const slots=b.m7h.slots;
 if(i<0||slots[i].id||s.necks.some(n=>n.i===i)||s.heads.length>=6)return;
@@ -76139,7 +76319,7 @@ return 4
 khPlan(id,{
 name:'养头封颈',title:'九首颈环',
 notes:['副坦挡咬首，踩毒血封颈','看金色领唱，齐啸前抬血','先杀金头，养到五头再封或直接踩颈'],
-fault:['领唱未断','金色蛇头先杀，踩颈能阻止再生'],
+fault:['领唱未断','金色蛇头先杀，踩颈能阻止再生'],hardTip:'养到六个头，十秒内全部斩光',
 init(g,b,s){
 Object.assign(s,{hard:false,serial:0,spits:[],poison:{},heads:[],necks:[],cd:6,grow:40,six:null});
 b.m7h={a:head,slots:Array.from({length:9},(_,i)=>{
@@ -76150,14 +76330,16 @@ for(const i of [0,3,6])grow(g,b,s,i)
 },
 task(g,b,s,u){return s.spits.find(q=>dist(q,u)<q.r+9)||s.necks.find(q=>q.by===u.id)||s.song||s.guard},
 tick(g,b,s,dt){
+if(!s.heads.length&&g.bp.focus===b.id&&s.choice!==b.id)s.since=g.t;
 for(const h of s.heads.slice()){
+if(alive(h))h.bpDots=h.buffs.filter(q=>q.dps>0&&OWN_BUFF[q.id]).map(q=>({...q}));
 if(!alive(h)){
 const slot=b.m7h.slots[h.m7slot];slot.id=0;
 s.heads.splice(s.heads.indexOf(h),1);
 if(h.reset||h.m7dd)continue;
-h.m7dd=1;
+h.m7dd=1;flow(b,h.bpDots);tip(g,s,'neck','断颈 · 踩满一秒半封住，不踩就长两个头');
 s.necks.push({i:h.m7slot,x:slot.x,y:slot.y,t:10,r:50,p:0,acc:0,by:0});
-if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*.06));
+if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*(.045+.005*(s.heads.length+1))));
 if(s.six!==null&&!s.heads.length&&g.t-s.six<=10){
 stun(b,12,1.3);s.hard=true;s.six=null
 }
@@ -76210,6 +76392,8 @@ if(q.p<1.5){grow(g,b,s,q.i);grow(g,b,s,spare(g,b,s))}
 if((s.grow-=dt)<=0){s.grow+=40;grow(g,b,s,spare(g,b,s))}
 if((s.cd-=dt)<=0){
 bpRound(g);s.cd+=26;
+while(s.heads.length<3){const i=spare(g,b,s);if(i<0)break;grow(g,b,s,i)}
+tip(g,s,'song','齐啸 · 八秒内斩掉金色领唱头');
 s.song={lead:s.heads[Math.floor(g.rnd()*s.heads.length)],t:8}
 }
 if(s.song&&(s.song.t-=dt)<=0){
@@ -76238,36 +76422,38 @@ return 0
 },
 target(g,b,s,u,tg){
 if(isTank(g,u)||roleOf(u)==='heal')return null;
-if(alive(s.song?.lead))return s.song.lead;
+const lead=s.song?.lead;
+if(alive(lead)&&(u===g.player||s.song.t<=4))return lead;
+if(b.hp<=b.hpMax*.25)return b;
 const focus=bpChoice(g);
 if(focus===b||s.heads.includes(focus))return focus;
-return near(u,s.heads.filter(alive))||b
+return near(u,s.heads.filter(h=>alive(h)&&h!==lead))||b
 },
-draw(c,g,b,s,t){
-c.save();
+ground(c,g,b,s,t){
+for(const v of b.m7h?.slots||[])circle(c,v,34,'#5d9381','#214b4944',1);
 for(const q of s.spits){
 circle(c,q,q.r,'#acfb68','#5792236a');circle(c,q,q.r*(1-q.t/2),'#ecff98');
-if(q.dose){circle(c,q,q.r,'#adff77','#577f35a8');continue}
-const f=q.t/2;if(alive(q.h))circle(c,{x:q.x+(q.h.x-q.x)*f,y:q.y+(q.h.y-q.y)*f-140*f*(1-f)},10,'#d3ffd1','#77c738')
+if(q.dose)circle(c,q,q.r,'#adff77','#577f35a8')
 }
-for(const v of b.m7h?.slots||[])circle(c,v,34,'#5d9381','#214b4944',1);
 for(const h of s.heads){
 const lead=h===s.song?.lead;
-circle(c,h,lead?45+5*dsin(t*6):28,lead?'#ffdb58':h.bite?'#ff996a':'#79e5b1',lead?'#eab84144':null,lead?4:2);
-if(lead)label(c,h,'领唱 '+Math.ceil(s.song.t),'#ffe37b',-47);
-else if(h.bite){
-for(const d of [-1,1])line(c,{x:h.x+d*21,y:h.y+18},{x:h.x+d*13,y:h.y+36},'#ffeed4',3)
+circle(c,h,lead?45+5*dsin(t*6):28,lead?'#ffdb58':h.bite?'#ff996a':'#79e5b1',lead?'#eab84144':null,lead?4:2)
 }
+for(const q of s.necks){circle(c,q,q.r,'#a6fb7a','#759c3a65');circle(c,q,q.r*(1-q.p/1.5),'#efffb2')}
+},
+draw(c,g,b,s){
+for(const q of s.spits)if(!q.dose&&alive(q.h)){
+const f=q.t/2;
+circle(c,{x:q.x+(q.h.x-q.x)*f,y:q.y+(q.h.y-q.y)*f-140*f*(1-f)},10,'#d3ffd1','#77c738')
 }
-for(const q of s.necks){
-circle(c,q,q.r,'#a6fb7a','#759c3a65');circle(c,q,q.r*(1-q.p/1.5),'#efffb2');
-label(c,q,Math.ceil(q.t),'#daff95',4)
+for(const h of s.heads){
+if(h===s.song?.lead)label(c,h,'领唱 '+Math.ceil(s.song.t),'#ffe37b',-47);
+else if(h.bite)for(const d of [-1,1])line(c,{x:h.x+d*21,y:h.y+18},{x:h.x+d*13,y:h.y+36},'#ffeed4',3)
 }
-c.restore()
+for(const q of s.necks)label(c,q,Math.ceil(q.t),'#daff95',4)
 }
 })
 })();
-bpTune('tq_xiangliu',[1.10,1.1,1.15],[1.73,1.15,1.23]);
 (()=>{
 const {alive,angle,pt,walk,hit,circle,label,line}=tqPlanKit;
 const id='tq_chen',order=['tq_chao','tq_xing',id];
@@ -76302,7 +76488,7 @@ s.deep={t:8,from:q,miss:[],mark:new Map(g.party.filter(alive).map(u=>[u.id,{x:u.
 }
 khPlan(id,{
 name:'三水承咒',notes:['两坦分开拉祝，回流先离坛','染血改群疗，别点名加血','先打要的水色，沉水时走两步'],
-fault:['没顶或回流入坛','沉水每次移动四十码，回流前先去外圈留影'],title:'三水环',
+fault:['没顶或回流入坛','沉水每次移动四十码，回流前先去外圈留影'],title:'三水环',hardTip:'后两个祝八秒内一起放倒',
 init(g,b,s){
 if(!g.m7)m7Init(g);
 Object.assign(s,{all:m7Council(g,b),lost:new Set(),clocks:{tq_chao:7,tq_chen:10,tq_xing:14},
@@ -76370,6 +76556,7 @@ d.t-=dt;
 for(const u of g.party)if(alive(u)){
 const q=d.mark.get(u.id);if(!q)continue;
 if(dist(u,q)>=40){q.x=u.x;q.y=u.y;q.t=0;q.depth=0}
+if(u.stun>0)continue;
 if((q.t+=dt)>=2.5){
 q.depth=(q.depth||0)+1;
 hit(g,donor(s,id)||b,u,.35*(g.heroic?q.depth:1),'沉水',2);
@@ -76389,26 +76576,29 @@ if(dist(u,from)>w.r+16)return 2;
 const a=angle(from,b.arena)+(u.id%5-2)*.28;
 return walk(g,u,pt(from,a,w.r+33),5)
 }
-if(q&&q.t>1.65){
-const a=angle(b.arena,u)+(dist(u,b.arena)>b.arena.r-90?PI:PI/2);
-return walk(g,u,pt(q,a,66),6)
+if(q&&q.t<=.1)q.go=null;
+if(q&&q.t>1.2){
+q.go??=pt(q,angle(b.arena,u)+(dist(u,b.arena)>b.arena.r-90?PI:PI/2),66);
+return walk(g,u,q.go,6)
 }
 return 0
 },
-draw(c,g,b,s){
-c.save();const colors={tq_chen:'#649dfe',tq_xing:'#ec555b',tq_chao:'#4de6da'};
+ground(c,g,b,s){
+const colors={tq_chen:'#63d98a',tq_xing:'#ec555b',tq_chao:'#5aa2ff'};
 if(s.tint)circle(c,b.arena,b.arena.r,null,colors[s.tint]+'15');
 for(const q of s.all)if(alive(q))circle(c,q,49,colors[q.mob],colors[q.mob]+'38',3);
 if(s.back){
 const w=s.back;circle(c,donor(s,'tq_chao')||w,w.r,'#ff9875','#992c261a');
-for(const p of w.shadows||[]){
-circle(c,p,21,'#94ddff','#4e94e970');if(p.u===g.player)line(c,p,p.u,'#acf3ff')
+for(const p of w.shadows||[])circle(c,p,21,'#94ddff','#4e94e970')
 }
-}
-if(s.red)for(const n of s.red.ids){const u=g.byId[n];if(alive(u))label(c,u,'染血','#ff877e',-44)}
 const q=s.deep?.mark.get(g.player.id);
-if(q){circle(c,q,40,'#86b8ff','#3894ed42');if(q.t>1.5)label(c,g.player,'移开','#bfefff',24)}
-c.restore()
+if(q)circle(c,q,40,'#7fe6a0','#3fbf6a3d')
+},
+draw(c,g,b,s){
+const mine=s.back?.shadows?.find(p=>p.u===g.player);
+if(mine)line(c,mine,mine.u,'#acf3ff');
+if(s.red)for(const n of s.red.ids){const u=g.byId[n];if(alive(u))label(c,u,'染血','#ff877e',-44)}
+if(s.deep?.mark.get(g.player.id)?.t>1.2)label(c,g.player,'移开','#c9ffd8',-58)
 }
 })
 })();
@@ -76432,17 +76622,19 @@ q.ready=0;q.held=0;q.by=null;
 hit(g,b,u,.12,'烫手');s.sparks={x:q.x,y:q.y,t:.7};s.used++
 }
 function active(q){return q.cd<=0&&q.ready<=0}
+function chosen(g,b,s){return s.pick&&s.pick.until>g.t&&alive(g.player)?s.pick.q:null}
 function onFire(g,b,s,flame){
 const both=g.m7.cores.some(p=>m7Burns(flame,p));
 for(const q of s.forges)if(active(q)&&m7Burns(flame,q)){
 s.sparks={x:q.x,y:q.y,t:.55};
-if(both){s.dual++;s.hard=s.dual>=3}
+if(both&&alive(g.player)&&(g.player.id===b.target||chosen(g,b,s)===q)){s.dual++;s.hard=s.dual>=5}
 if(++q.hot===2){q.hot=0;q.ready=12;q.cd=30;q.held=0;q.by=null}
 }
 }
+const tint=q=>q.ready>0?'#ffe177':q.cd>0?'#838ea0':q.hot?'#ff9a46':'#ffcf97';
 khPlan(id,{
 name:'借火铸兵',notes:['引炎吐烧核，兼顾砧台','焚心抬到八成，鼎能灭火','站砧台选兵器，亮起后踩半秒'],
-fault:['熔核爆炸','将熔核置于炎吐扇面，站亮砧取武器'],title:'赤帝火鞍',
+fault:['熔核爆炸','将熔核置于炎吐扇面，站亮砧取武器'],title:'赤帝火鞍',hardTip:'站砧台旁，一口火烧核又锻兵五次',
 init(g,b,s){
 if(!g.m7)m7Init(g);
 Object.assign(s,{cd:4,core:10,fire:15,used:0,dual:0,hard:false});
@@ -76452,14 +76644,18 @@ task(g,b,s,u){
 return s.forges.find(q=>q.by===u)||s.next||g.m7.cores[0]
 },
 tick(g,b,s,dt){
+const I=g.intr;
+if(I&&!I.done&&I.eid===b.id&&I.who==='player'&&g.player.id===b.target)I.who='bots';
 if(s.sparks)s.sparks.t-=dt;
+if(alive(g.player)){const q=s.forges.find(q=>active(q)&&dist(q,g.player)<110);if(q)s.pick={q,until:g.t+8}}
 if((s.core-=dt)<=0){
 s.core+=26;bpRound(g);
 const a=art.find(a=>a.k==='pyre');
 const q=near(g.player,s.forges.filter(active))||s.forges[0];
 for(let i=0;i<a.cnt;i++){
-const f=s.forges[(q.i+i)%3],d=i===0?.49:.43+g.rnd()*.18;
-g.m7.cores.push({...pt(b.arena,angle(b.arena,f),b.arena.r*d),s:b.id,t:a.t,dur:a.t,r:a.r,a,forge:f})
+const far=i===1,f=far?null:s.forges[(q.i+(i?1+Math.floor(g.rnd()*2):0))%3];
+const an=far?angle(b.arena,q)+PI+(g.rnd()-.5)*.4:angle(b.arena,f),d=i===0?.49:.43+g.rnd()*.18;
+g.m7.cores.push({...pt(b.arena,an,b.arena.r*d),s:b.id,t:a.t,dur:a.t,r:a.r,a,forge:f})
 }
 ev(g,{k:'m7pyre',u:b.id,n:a.cnt,t:a.t})
 }
@@ -76488,7 +76684,16 @@ duty(g,b,s,u){
 const item=s.forges.find(q=>q.ready>0&&(q.by===u||u===g.player&&dist(q,u)<100));
 if(item)return walk(g,u,item,26);
 if(!isTank(g,u)||u.id!==b.target)return 0;
-const forge=s.forges.find(q=>active(q)&&alive(g.player)&&g.player!==u&&dist(q,g.player)<90);
+const f=s.next?.flame;
+if(f&&f.t>0){
+const d=Math.max(70,dist(f,u)),off=angDiff(f.a,angle(f,u)),out=f.half+(u.r+16)/d;
+if(d<f.r+u.r&&Math.abs(off)<out){
+const to=near(u,g.m7.cores.filter(q=>!m7Burns(f,q)));
+f.side??=(to?angDiff(f.a,angle(f,to)):off)<0?-1:1;
+return walk(g,u,pt(f,f.a+f.side*(out+.06),d),6)
+}
+}
+const pick=g.player!==u&&chosen(g,b,s),forge=pick&&active(pick)?pick:null;
 const cores=g.m7.cores.filter(q=>!g.m7.breath.some(f=>m7Burns(f,q)));
 const core=cores.find(q=>q.forge===forge)||near(b,cores);
 const dest=core||forge||near(b,s.forges.filter(active));if(!dest)return 0;
@@ -76497,17 +76702,18 @@ if(s.bias==null&&s.cd<2)s.bias=u!==g.player&&khCrewMastery(g,u)<6&&g.rnd()<raidC
 const offset=s.bias||0;
 return walk(g,u,pt(b,an+offset,clamp(d-130,85,215)),10)
 },
-draw(c,g,b,s){
-c.save();
+ground(c,g,b,s){
+const pick=chosen(g,b,s);if(pick&&active(pick))circle(c,pick,60,'#fff0b0',null,2);
 for(const q of s.forges){
-const col=q.ready>0?'#ffe177':q.cd>0?'#838ea0':q.hot?'#ff9a46':'#ffcf97';
+const col=tint(q);
 circle(c,q,46,col,q.ready>0?'#ff9c2466':'#2c2223cc',3);
 const [x,y]=W2S(q.x,q.y);c.fillStyle=col;
-c.fillRect(x-16,y-10,32,5);c.fillRect(x-8,y-6,16,11);c.fillRect(x-14,y+4,28,4);
-label(c,q,q.ready>0?q.name+' '+Math.ceil(q.ready):q.cd>0?Math.ceil(q.cd):q.name+' '+q.hot+'/2',col,-17)
+c.fillRect(x-16,y-10,32,5);c.fillRect(x-8,y-6,16,11);c.fillRect(x-14,y+4,28,4)
 }
-const p=s.sparks;if(p&&p.t>0)for(let i=0;i<13;i++)line(c,pt(p,i*2.4,25),pt(p,i*2.4,42+55*(.7-p.t)),'#ffcc65',2);
-c.restore()
+const p=s.sparks;if(p&&p.t>0)for(let i=0;i<13;i++)line(c,pt(p,i*2.4,25),pt(p,i*2.4,42+55*(.7-p.t)),'#ffcc65',2)
+},
+draw(c,g,b,s){
+for(const q of s.forges)label(c,q,q.ready>0?q.name+' '+Math.ceil(q.ready):q.cd>0?Math.ceil(q.cd):q.name+' '+q.hot+'/2',tint(q),-17)
 }
 })
 })();
@@ -76519,12 +76725,12 @@ function open(g,b,s){
 const u=bpLeader(g);if(!u)return;
 bpRound(g);
 const a=b.arena,c=pt(a,angle(a,u),Math.min(a.r-190,dist(a,u)));
-const d=g.m7.duel={...c,r:170,s:b.id,id:u.id,t:12.2,dur:12.2,dk0:b.dmgK,a:{win:1.1}};
+const d=g.m7.duel={...c,r:170,s:b.id,id:u.id,t:13.7,dur:13.7,dk0:b.dmgK,a:{win:1.1}};
 Object.assign(d,{n:0,ok:0,elapsed:0,next:.35});s.duel=d;
 const t=angle(c,a);
 const v=pt(c,t,88);b.x=b.px=v.x;b.y=b.py=v.y;
 const p=pt(c,t+PI,32);u.x=u.px=p.x;u.y=u.py=p.y;u.dash=null;
-b.bc={id:'tqDuel',t:0,dur:12,n:'斩将',hard:1};b.swing=null;
+b.bc={id:'tqDuel',t:0,dur:13.5,n:'斩将',hard:1};b.swing=null;
 const off=g.tanks.find(q=>q!==u&&alive(q))||g.tank;
 for(const k of [-1,1]){
 const z=pt(c,t+k*.93,220);
@@ -76533,7 +76739,10 @@ clampB(g,guard);engage(g,guard,off||u)
 }
 }
 function begin(g,b,s,d,u){
-const type=(d.n+s.rounds-1)%3;
+let type=Math.floor(g.rnd()*3);
+const [x,y]=s.last;
+if(x===type&&y===type)type=(type+1+Math.floor(g.rnd()*2))%3;
+s.last=[y,type];
 d.n++;d.next+=2.2;
 const t=g.heroic?(s.rounds>=3?.8:.9):1.1;
 d.strike={type,t,a:angle(b,u),x:b.x,y:b.y};
@@ -76542,21 +76751,22 @@ sound(g,['swing','clang','bow'][type])
 }
 function finish(g,b,s,d,u,m,ok){
 s.moves++;d.strike=null;
+if(m.type===2)d.next=Math.max(d.next,d.elapsed+.5);
 if(!ok){
 hit(g,b,u,[.30,.35,.25][m.type]*(isTank(g,u)?.5:1),['横扫','直刺','追箭'][m.type]);
 bpFail(g,u);return
 }
 d.ok++;
-if(isTank(g,u)){u.shield=(u.shield||0)+u.hpMax*.1;u.shieldT=Math.max(8,u.shieldT||0)}
-else if(roleOf(u)==='heal'){for(const v of g.party)if(alive(v))healU(g,u,v,v.hpMax*.05,true,false,true)}
+if(isTank(g,u)){u.shield=(u.shield||0)+u.hpMax*.2;u.shieldT=Math.max(8,u.shieldT||0)}
+else if(roleOf(u)==='heal'){for(const v of g.party)if(alive(v))healU(g,u,v,v.hpMax*.1,true,false,true)}
 else b.hp=Math.max(1,b.hp-Math.round(.008*b.hpMax))
 }
 khPlan(id,{
-name:'退闪追',title:'断戟旗',
+name:'退闪追',title:'断戟旗',hardTip:'至少单挑三轮，招招都拆对',
 notes:['横扫退，直刺侧闪，后撤追','单挑者仍能加血，留意亲卫','看刀、枪、后仰，结束后装弩'],
 fault:['单挑拆招失败','横刀退出半圆，枪尖侧闪，后仰贴近'],
 init(g,b,s){
-if(!g.m7)m7Init(g);Object.assign(s,{cd:20,moves:0,armor:0})},
+if(!g.m7)m7Init(g);Object.assign(s,{cd:20,moves:0,armor:0,last:[-1,-1]})},
 reset(g,b,s){s.hard=s.hard&&s.moves>=15;g.m7.duel=null},
 damage(g,b,s,src,tg,n){return s.duel&&tg===b&&src?.id!==s.duel.id?n*.5:n},
 task(g,b,s,u){return s.duel?.strike||s.duel||b.m7arm},
@@ -76570,10 +76780,11 @@ u=bpLeader(g);s.hard=false;if(!u)return;
 d.id=u.id;g.m7.duel=d
 }
 d.elapsed+=dt;
-if(d.elapsed>=12){
+if(d.elapsed>=12&&d.n>=5&&!d.strike||d.elapsed>=13.5){
 g.m7.duel=s.duel=null;b.bc=null;s.armor=4;
 if(d.ok>=4)stun(b,d.ok===5?8:4,d.ok===5?1.30:1);
 else b.dmgK*=1.1;
+if(d.ok<=2)for(const v of g.party)hit(g,b,v,.25,'斩将失手');
 return
 }
 if(!d.strike&&d.n<5&&d.elapsed>=d.next)begin(g,b,s,d,u);
@@ -76604,29 +76815,29 @@ if(!m.type){
 const goal=pt(d,angle(b,d),d.r-u.r-4);
 return walk(g,u,goal,5)
 }
-const l=pt(u,m.a+PI/2,103),r=pt(u,m.a-PI/2,103);
-return walk(g,u,dist(l,d)<dist(r,d)?l:r,5)
+if(!m.side){const l=pt(u,m.a+PI/2,103),r=pt(u,m.a-PI/2,103);m.side=dist(l,d)<dist(r,d)?l:r}
+return walk(g,u,m.side,5)
 },
-draw(c,g,b,s,t){
+ground(c,g,b,s){
 const d=s.duel;if(!d)return;
-c.save();const [x,y]=W2S(d.x,d.y),r=d.r*VIEW.z;
+const [x,y]=W2S(d.x,d.y),r=d.r*VIEW.z;
 c.beginPath();c.rect(0,0,LW,LH);c.ellipse(x,y,r,r*KY,0,0,TAU);
 c.fillStyle='#07071656';c.fill('evenodd');circle(c,d,d.r,'#f4be63');
-const m=d.strike;
-if(m){
+const m=d.strike;if(!m)return;
 if(!m.type)sector(c,m,m.a,PI/2,150,'#e5463652','#ff9378');
 if(m.type===1){const q=pt(m,m.a,340);m7Band(c,m.x,m.y,q.x,q.y,60);c.fillStyle='#e44f4259';c.fill();c.strokeStyle='#ffc3aa';c.stroke()}
-if(m.type===2)circle(c,b,90,'#78e7ae','#47d69630');
+if(m.type===2)circle(c,b,90,'#78e7ae','#47d69630')
+},
+draw(c,g,b,s){
+const d=s.duel,m=d?.strike;if(!m)return;
 const a=m.a+(m.type===0?PI/2:m.type===1?0:PI*.8);
 const p=pt(b,a,85);line(c,b,p,'#382429',10);line(c,b,p,'#ffe9b0',5);
 if(m.type!==2)line(c,pt(p,a+.6,25),p,'#f9ba58',5);
-label(c,b,['退','闪','追'][m.type],'#ffe59d',27)
-}
-c.restore()
+const [x,y]=W2S((g.byId[d.id]||b).x,(g.byId[d.id]||b).y);
+txt(c,['退','闪','追'][m.type],x,y-104*VIEW.z,'700 24px '+FONT,'#ffe59d','center',4)
 }
 })
 })();
-bpTune('tq_ge',[1.1,1.1,1.15],[1.31,1.17,1.24]);
 (()=>{
 const {alive,near,angle,pt,walk,hit,line,label,circle}=tqPlanKit;
 const id='tq_chiyou',names={spear:'矛',axe:'斧',yue:'钺',hook:'戈'};
@@ -76655,7 +76866,9 @@ s.posture=next;s.change=s.taken.size?12:16;s.strike=next?.id==='hook'?7:3
 function take(g,b,s,f,q){
 s.taken.add(q.id);
 if(s.taken.has('spear')&&s.taken.size<=3)khCall(g,'chiSpear','矛 · 全团增伤 '+2*s.taken.size+'%');
-f.n++;if(f.n>=2)s.hard=true;
+f.n++;
+if(f.by===g.player)s.mine++;
+s.hard=s.mine===s.posts.length;
 if(s.posture===q)advance(s);
 s.change=Math.min(s.change,12);
 f.stop=null;f.want=null;f.held=0;
@@ -76663,7 +76876,7 @@ f.stop=null;f.want=null;f.held=0;
 function drive(g,b,s,f,dt){
 const p=g.player,d=dist(f,p);
 if(f.by===p){
-f.away=d>200?f.away+dt:0;
+f.away=d>140?f.away+dt:0;
 if(f.away>=3||!alive(p))f.by=null
 }else{
 f.back=alive(p)&&d<85?f.back+dt:0;
@@ -76698,13 +76911,13 @@ if(!f.punished&&lost>=3&&f.t<12){f.punished=true;khAftershock(g,b,'雾中掉队'
 if((f.t-=dt)<=0)s.fog=null
 }
 khPlan(id,{
-name:'牵车夺兵',title:'指南车',
+name:'牵车夺兵',title:'指南车',hardTip:'亲自牵车，拔完全部兵器',
 notes:['把蚩尤拉回亮圈，跟着车转','注意低血钺击，留技能接落雾','车跟你走，在兵器前停四秒'],
 fault:['雾中掉队','离车不要超过一百四十码，到兵器旁停稳'],
 init(g,b,s){
 const base=g.rnd()*TAU,ids=g.heroic?Object.keys(names):['spear','axe','yue'];
 for(let i=ids.length-1;i>0;i--){const j=Math.floor(g.rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
-Object.assign(s,{hard:false,cd:20,taken:new Set(),posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.72*b.arena.r),id:k}))});
+Object.assign(s,{hard:false,mine:0,cd:20,taken:new Set(),posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.72*b.arena.r),id:k}))});
 s.posture=s.posts[Math.floor(g.rnd()*s.posts.length)];advance(s)
 },
 damage(g,b,s,src,tg,n){
@@ -76742,32 +76955,36 @@ const side=angle(b.arena,f)+PI/2;
 const goal=tank?(dist(b,f)>135?pt(f,angle(b,f),35):pt(f,side,105)):pt(f,side+PI+dsin(u.id*2.4)*.96,52);
 return walk(g,u,goal,24)
 },
-draw(c,g,b,s){
-c.save();const f=s.fog;
+ground(c,g,b,s){
+const f=s.fog;
 if(f){
 const [x,y]=W2S(f.x,f.y),r=140*VIEW.z;
 c.beginPath();c.rect(0,0,LW,LH);c.ellipse(x,y,r,r*KY,0,0,TAU);c.fillStyle='#050616bf';c.fill('evenodd');
 circle(c,f,140,'#ffe4a3','#ffd46417');
-if(f.by)line(c,f,f.by,'#f6e5ae',2);
-c.fillStyle='#41261c';c.fillRect(x-13,y-9,26,17);c.fillStyle='#efbb6a';c.fillRect(x-11,y-7,22,6);
-for(const k of [-1,1]){c.beginPath();c.arc(x+9*k,y+8,5,0,TAU);c.fillStyle='#724627';c.fill();c.strokeStyle='#f1c58d';c.stroke()}
-if(f.stop)label(c,f,'拔'+names[f.stop.id]+' '+Math.ceil(4-f.held),'#ffe9a0',-21)
 }
 for(const q of s.posts)if(!s.taken.has(q.id)){
-circle(c,q,80,'#eabd777a','#fcdf8333');
-line(c,q,{x:q.x,y:q.y-31},'#eab35b',4);label(c,q,names[q.id],s.posture===q?'#ff846d':'#ffeac3',-25)
+circle(c,q,80,'#eabd777a','#fcdf8333');line(c,q,{x:q.x,y:q.y-31},'#eab35b',4)
 }
-c.restore()
+if(f){
+const [x,y]=W2S(f.x,f.y);
+c.fillStyle='#41261c';c.fillRect(x-13,y-9,26,17);c.fillStyle='#efbb6a';c.fillRect(x-11,y-7,22,6);
+for(const k of [-1,1]){c.beginPath();c.arc(x+9*k,y+8,5,0,TAU);c.fillStyle='#724627';c.fill();c.strokeStyle='#f1c58d';c.stroke()}
+}
+},
+draw(c,g,b,s){
+const f=s.fog;
+if(f?.by)line(c,f,f.by,'#f6e5ae',2);
+for(const q of s.posts)if(!s.taken.has(q.id))label(c,q,names[q.id],s.posture===q?'#ff846d':'#ffeac3',-25);
+if(f?.stop)label(c,f,'拔'+names[f.stop.id]+' '+Math.ceil(4-f.held),'#ffe9a0',-21)
 }
 })
 })();
-bpTune('tq_chiyou',null,[1.79,1.11,1.17]);
 (()=>{
-const pieces=['wing','horn','leg'],color={wing:'#87e8c2',horn:'#ffb765',leg:'#aea9ff'};
+const pieces=['horn','leg','wing'],color={wing:'#87e8c2',horn:'#ffb765',leg:'#aea9ff'};
 function start(g,b,n){
 NT_BRIDGE.start(g,b,n);
 n.debris=[];n.facing=b.face;b.ntBroken=n.broken={};
-n.half=false;n.misses=0;n.missedBy={};n.plan={part:'wing'};
+n.half=false;n.misses=0;n.missedBy={};n.plan={part:pieces[0]};
 }
 function begin(g,b,n,late){
 const q=g.byId[n.twin],turn=++n.bridgeTurns;
@@ -76786,6 +77003,7 @@ bpRound(g);ntSay(g,p===g.player?'让石躯挡住俯冲':'让开俯冲线',j.lock
 }
 function end(g,b,n,j,ok){
 const id=j.marks[0].by;
+if(id===g.player.id&&(!ok||j.hit))g.bp.hard=false;
 if(!ok){
 const miss=n.missedBy[id]=(n.missedBy[id]||0)+1;
 const layer=Math.min(3,Math.max(++n.misses,miss));
@@ -76808,7 +77026,7 @@ if(n.broken.leg){b.stun=q.stun=3.85;n.rise=g.t+3.85}
 function tick(g,b,n,dt){
 if(!n.half&&b.hp<=b.hpMax*.5){
 n.half=true;
-if(!pieces.every(k=>n.broken[k]))g.bp.hard=false;
+if(pieces.filter(k=>n.broken[k]).length<(g.heroic?3:2))g.bp.hard=false;
 }
 NT_BRIDGE.tick(g,b,n,dt);
 }
@@ -76822,7 +77040,7 @@ return ntWalkTo(g,u,{x:a.x-72,y:a.y},20)
 }
 u.target=q.id;
 if(q.target!==u.id&&!hasBuff(q,'taunt'))castSk(g,u,TANK_TAUNT[u.cls]);
-const part=n.plan.part||'wing',face=b.face+(part==='wing'?PI:part==='horn'?0:PI/2);
+const part=n.plan.part||pieces[0],face=b.face+(part==='wing'?PI:part==='horn'?0:PI/2);
 const dest=ntNear(b,b.x+317*dcos(face),b.y+317*dsin(face),36);
 return ntWalkTo(g,u,dest,12)
 }
@@ -76844,26 +77062,28 @@ c.restore()
 }
 }
 ntPlan('nt_gargoyle',{
-name:'拆石翼',title:'石墩挂件',notes:['副坦控石翼方向，主坦控石躯朝向','照看双坦共鸣，被点也要引撞','让石躯挡在中间，锁线后横移'],
+name:'拆石翼',title:'石墩挂件',hardTip:'半血前拆三块（普通两块），自己引撞不失手',notes:['副坦控石翼方向，主坦控石躯朝向','照看双坦共鸣，被点也要引撞','让石躯挡在中间，锁线后横移'],
 fault:['俯冲撞偏','对准三色弧，锁线后侧闪，撞空先拆石甲'],
 area:{...NT_BRIDGE,start,tick,duty,ground,reset(g,b,n){delete b.ntBroken}},
 begin,end,terror:['stoneGale'],pause:(g,b,n)=>n.broken.wing,
 task:g=>g.night?.cast||g.night?.plan,
 speed(g,b,s,u){return g.night?.broken?.leg&&(u===b||u.id===g.night.twin)?.7:1},
-reset(g,b,s,won){if(won&&!g.night?.broken?.leg)s.hard=false;delete b.ntBroken}
+reset(g,b){delete b.ntBroken}
 })
 })();
-bpTune('nt_gargoyle',[1.31,1.19,1.36],[1.22,1.15,1.24]);
 (()=>{
 function start(g,b,n){
 NT_MANOR.start(g,b,n);
-Object.assign(n.manor,{rage:{},drops:[],returnAt:g.t+10,casts:0,drain:0});
+Object.assign(n.manor,{rage:{},drops:[],returnAt:g.t+10,casts:0,drain:0,fat:false});
 n.title='拦血';
 }
+const busy=(g,m)=>g.player.alive&&m.drops.some(z=>z.id===g.player.id);
 function launch(g,b,n,m){
-bpRound(g);
 const prey=liveP(g).sort((a,c)=>dist(b,c)-dist(b,a));
 if(!prey.length)return;
+const wait=m.burn.find(h=>h.u===g.player&&h.u.alive);
+if(wait){m.returnAt=wait.end+.3;return}
+bpRound(g);
 m.warn=g.t;m.returnAt=g.t+(n.stage===3?17:22);
 m.batch={};m.taken={};m.failed=0;
 const reserved=bpLeader(g),count=g.heroic?7:5;
@@ -76878,7 +77098,7 @@ const take=i<2?reserved:list[0];
 if(take){z.id=take.id;seats[z.id]=(seats[z.id]||0)+1}
 m.drops.push(z)
 }
-if(!m.burn.some(h=>h.u===g.player))ntSay(g,g.heroic?'迎向亮血滴 · 拦血得血怒':'接两滴 · 全队接齐压血能',g.t+4);
+ntSay(g,g.heroic?'迎向亮血滴 · 拦血得血怒':'接两滴 · 全队接齐压血能',g.t+4);
 }
 function caught(g,b,m,z,u){
 const a=m.rage[u.id]??={end:0};
@@ -76902,6 +77122,7 @@ let nearest=null,best=28;
 for(const u of g.party){
 if(!u.alive||u.kind==='bot'&&m.taken[u.id]>=3)continue;
 if(z.from===u.id&&g.t-z.fly<.4)continue;
+if(z.id===g.player.id&&u!==g.player&&g.player.alive&&d>b.r+62)continue;
 const reach=dist(u,z);
 if(reach<=best){nearest=u;best=reach}
 }
@@ -76909,15 +77130,20 @@ if(nearest)caught(g,b,m,z,nearest);
 else if(d-s<=21||g.t-z.fly>12){NT_MANOR.feed(b,m,7);m.failed++}
 else continue;
 m.drops.splice(i,1);
-if(!m.drops.length&&m.failed){
-ntPlanFail(g,'sip','漏血 '+m.failed+' 滴 · 血能 +'+7*m.failed,false)
+if(!m.drops.length){
+if(!(m.taken[g.player.id]>=2))g.bp.hard=false;
+if(m.failed>2)ntPlanFail(g,'sip','漏血 '+m.failed+' 滴 · 血能 +'+7*m.failed,false);
+else if(m.failed){n.miss++;khReviewFault(g,'sip')}
 }
 }
 }
 function tick(g,b,n,dt){
 const m=n.manor,old=m.claw,e=m.energy;
+if(g.t>=m.boil&&busy(g,m))m.boil=g.t+.5;
+const mine=m.burn.find(h=>h.u===g.player),pools=m.pools.length;
 NT_MANOR.blood(g,b,n,m,dt);
 if(!b.alive||g.state!=='play')return;
+if(mine&&!m.burn.includes(mine)&&m.pools.length>=pools&&dist(b.arena,g.player)<b.arena.r*.64)g.bp.hard=false;
 if(m.drain>0&&!m.moon&&m.energy>=e&&m.energy-e<=dt*4.36){
 const k=Math.min(m.drain,m.energy-e);m.drain-=k;m.energy-=k;
 }
@@ -76925,11 +77151,11 @@ if(m.bite&&old!==m.claw){
 const u=g.byId[m.bite];m.bite=0;
 if(u?.alive&&m.rage[u.id].end>g.t)raidHit(g,b,u,.25,'血怒撕咬')
 }
-if(m.energy>50)g.bp.hard=false;
+if(m.energy>50)m.fat=true;
 if(g.t>=m.returnAt)launch(g,b,n,m);
 advance(g,b,n,m,dt);
-if(m.energy>50)g.bp.hard=false;
-if(!m.starved&&n.stage===3&&g.bp.hard){
+if(m.energy>50)m.fat=true;
+if(!m.starved&&n.stage===3&&g.bp.hard&&!m.fat){
 m.starved=b.def;b.def={...b.def,iv:b.def.iv/1.2};ntSay(g,'饥饿狂暴 · 伯爵攻速提升',g.t+2.6)
 }
 }
@@ -76955,18 +77181,22 @@ NT_MANOR.top(c,g,n,b);
 const m=n.manor;
 c.save();
 for(const z of m.drops){
-const [x,y]=W2S(z.x,z.y),a=datan2((b.y-z.y)*KY,b.x-z.x),r=clamp(12*VIEW.z,6.4,12.8);
+const own=z.id===g.player.id;
+const [x,y]=W2S(z.x,z.y),a=datan2((b.y-z.y)*KY,b.x-z.x),r=clamp(12*VIEW.z,6.4,12.8)*(own?1.55:1);
+if(own){ntDisk(c,z,28,'#3a1210',null,6);ntDisk(c,z,28,'#ffe671','#ffcf4a33',3)}
+c.globalAlpha=own?1:.62;
 c.strokeStyle='#ffd3ab90';c.lineWidth=1.4;
 if(z.fly>g.t){c.setLineDash([4,5]);c.beginPath();c.moveTo(x,y);c.lineTo(...W2S(b.x,b.y));c.stroke();c.setLineDash([])}
 c.save();c.translate(x,y);c.rotate(a);
 c.strokeStyle='#ff53628a';c.lineWidth=.66*r;c.lineCap='round';
 c.beginPath();c.moveTo(-2.25*r,0);c.lineTo(-.6*r,0);c.stroke();
-c.fillStyle='#e82346';c.strokeStyle=z.id===g.player.id?'#ffe671':'#ffdfc4';c.lineWidth=1.7;
+c.fillStyle='#e82346';c.strokeStyle=own?'#ffe671':'#ffdfc4';c.lineWidth=own?3:1.7;
 c.beginPath();c.arc(0,0,r*.87,0,TAU);c.fill();c.stroke();
 c.fillStyle='#ffe9d6';c.beginPath();c.arc(.3*r,-r*.29,r*.22,0,TAU);c.fill();
 c.beginPath();c.moveTo(1.03*r,-.52*r);c.lineTo(1.74*r,0);c.lineTo(1.03*r,.52*r);
 c.lineWidth=2;c.stroke();c.restore()
 }
+c.globalAlpha=1;
 for(const id in m.rage){
 const a=m.rage[id],k=1-(g.t-a.hit)/.42;if(k<=0)continue;
 const u=g.byId[id];ntDisk(c,u,39*k,'#ffbeb4','#ff264859')
@@ -76974,7 +77204,7 @@ const u=g.byId[id];ntDisk(c,u,39*k,'#ffbeb4','#ff264859')
 c.restore()
 }
 ntPlan('nt_count',{
-name:'拦血',title:'血月披风',remove:['血蔷薇'],
+name:'拦血',title:'血月披风',hardTip:'每轮亲手接两滴血，自己的血池排到外圈',remove:['血蔷薇'],
 notes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，盛宴读条时抬满血','外圈排池，接两滴且全队不漏能压血能'],
 heroNotes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，满五层会吃撕咬','越过金线排血池，走到亮血滴上拦血'],
 fault:['鲜血失守','接血滴压住血能，血池要排外圈'],
@@ -76986,7 +77216,6 @@ return NT_MANOR.status(g,b,n)+(a?.end>g.t?' · 血怒 '+a.k+'/5':'')
 }}
 })
 })();
-bpTune('nt_count',[1.23,1.32,1.36],[1.19,1.16,1.22]);
 (()=>{
 const key=id=>id==='w_execute'?'w_rend':id;
 function stealable(p,id){
@@ -76997,11 +77226,16 @@ if(u!==g.player||basic)return;
 if(g.t>=n.next-2&&g.t<n.next&&SK[id]?.burst){
 const a=g.khBurst;
 if(a?.id===id){n.gift={...a,duration:a.until-g.t};a.until=g.t}
-}else if(stealable(u,key(id)))n.recent=key(id)
+}else if(stealable(u,key(id))){n.recent=key(id);n.log[key(id)]=g.t}
+}
+function favourite(g,n){
+let best='';
+for(const id in n.log)if(g.t-n.log[id]<=12&&(!best||SK[id].cd>SK[best].cd||SK[id].cd===SK[best].cd&&n.log[id]>n.log[best]))best=id;
+return best
 }
 function take(g,b,n){
 const p=g.player,gift=n.gift;
-const id=gift?.id||n.recent||(p.sk.includes('r_exec')?'r_exec':p.sk.find(k=>stealable(p,k)))||
+const id=gift?.id||favourite(g,n)||n.recent||(p.sk.includes('r_exec')?'r_exec':p.sk.find(k=>stealable(p,k)))||
 p.sk.find(k=>k!==CLS[p.cls].sk[0]&&ntCanCount(k));
 if(!id){n.next=g.t+18;return}
 bpRound(g);
@@ -77011,17 +77245,17 @@ const spot=ntNear(b,b.x+214*dcos(aim),b.y+214*dsin(aim));
 const q=ntThronePart(g,b,'nt_star_guard',spot,'影卫',g.heroic?.035:.023);
 q.bc={id:'shadow',t:0,dur:9,intr:1,n:'献星 · '+SK[id].n};q.act='cast';q.actT=0;
 const j=ntJob(g,b,'king',9);
-Object.assign(j,{guard:q.id,id,gift,chain:ntLine(g,q,b,'#dd9bfe'),age:0});
+Object.assign(j,{guard:q.id,id,gift,chain:ntLine(g,q,b,'#dd9bfe'),age:0,mine:false});
 n.lock={id,until:j.until};
 ntSay(g,'你的'+SK[id].n+'被偷了 · 控制或击杀影卫',j.until);
 if(gift)n.fury=g.t+9;
-else if(isTank(g,p))n.armor=Math.round(b.hpMax*.05);
-else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
+else if(isTank(g,p))j.toll='armor';
+else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)j.toll='heal';
 else {n.echo=g.t;n.shots=2}
 }
 function tick(g,b,n,dt){
 const p=g.player,t=g.t;
-if(t>=n.beat){n.beat=t+12;ntPulse(g,b,.25,'全团震荡');if(g.state!=='play')return}
+if(t>=n.beat){n.beat=t+12;ntPulse(g,b,.2,'全团震荡');if(g.state!=='play')return}
 if(!n.ready&&t>=n.next-2){n.ready=true;ntSay(g,'伪王抬手 · 下一招将被窃取',n.next)}
 if(!n.cast&&t>=n.next)take(g,b,n);
 if(n.shots>0&&t>=n.echo){
@@ -77033,23 +77267,28 @@ const j=n.cast;if(!j)return;
 const q=g.byId[j.guard];
 j.chain.ex=b.x;j.chain.ey=b.y;
 j.age+=dt*(dist(q,b)<118?1.65:1);
+if(p.alive&&p.target===q.id)j.mine=true;
 if(q.bc)q.bc.t=Math.min(j.age,9);
 const ok=!q.alive||!q.bc||q.stun>0||hasBuff(q,'root');
 if(!ok&&j.age<9&&t<j.until-1e-6)return;
 const scar={x:q.x,y:q.y};
 ntDismiss(g,j.guard);ntDrop(g);
 if(ok){
+if(!j.mine)g.bp.hard=false;
 n.lock=null;n.streak=0;n.won++;n.flash={id:j.id,until:t+1.5};
 p.cds[j.id]=0;
 if(j.gift){
 g.khBurst={...j.gift,until:t+2*j.gift.duration,next:t+2};
 g.bp.claimed=true
 }else n.prize={id:j.id,until:t+8};
-ntNote(g,true,SK[j.id].n+(j.gift?'归还 · 持续翻倍':'归还 · 下一发强化'))
+ntNote(g,true,SK[j.id].n+(j.gift?'归还 · 持续翻倍':'归还 · 下一发强化'));
+ntBacklash(g,b,.03)
 }else{
 n.lock.until=t+8;
+if(j.toll==='armor')n.armor=Math.round(b.hpMax*.05);
+if(j.toll==='heal')b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
 ntPlanFail(g,'king','献星 · 技能继续封锁 8 秒',!!j.gift);
-ntPulse(g,b,++n.streak>=2?.46:.26,'献星');
+ntPulse(g,b,++n.streak>=2?.42:.22,'献星');
 if(g.state==='play')ntHazard(g,b,scar,75,'陨星',12)
 }
 }
@@ -77062,7 +77301,7 @@ const a=datan2(b.y-q.y,b.x-q.x);
 return ntWalkTo(g,u,ntNear(b,b.x+dcos(a)*151,b.y+dsin(a)*151),14)
 }
 const r=ntReacts(g,u,j);
-if(!r.forgot&&g.t>=j.t0+r.late){
+if(!r.forgot&&g.t>=j.t0+(u===g.player?r.late:Math.max(r.late,4.2+u.id%3*.3))){
 u.target=q.id;
 const intr=u.sk.find(k=>SK[k]?.intr&&!u.cds[k]);
 if(intr)castSk(g,u,intr);
@@ -77074,6 +77313,7 @@ if(u===g.player&&!basic&&n.prize?.id===key(id)&&n.prize.until>g.t){n.prize=null;
 return 1
 }
 function damage(g,b,s,src,tg,d,o){
+if(src===g.player&&g.night?.cast?.guard===tg.id)g.night.cast.mine=true;
 if(src===b&&tg.team===0){
 if(o.khN==='窃星回响')d=tg.hpMax*.30;
 if(g.night?.fury>g.t)d*=1.5
@@ -77082,6 +77322,10 @@ return ntSpokenPower(g,b,s,src,tg,d)
 }
 function top(c,g,n,b){
 const j=n.cast;
+for(const z of g.zones)if(z.s===b.id&&z.n==='窃星回响'){
+ntDisk(c,z,z.r,'#2b1020',null,5);ntDisk(c,z,z.r,'#ff7a5c','#ff3b3b1c',2.5);
+ntDisk(c,z,z.r*clamp(z.t/1.6,0,1),'#ffd9a0',null,1.5)
+}
 const flash=n.flash?.until>g.t?n.flash:null;
 if(!j&&!n.ready&&!flash)return;
 const [cx,y]=W2S(b.x,b.y),h=Math.max(102,y-b.r*VIEW.z*2.5-19);
@@ -77096,16 +77340,16 @@ else txt(c,'!',x,h+6,'bold 18px '+FONT,'#ffcb6b','center',2);
 c.restore()
 }
 ntPlan('nt_king',{
-name:'偷招',title:'碎冠',
+name:'偷招',title:'碎冠',hardTip:'每次亲手打影卫夺回，并献出过一次大招',
 notes:['把伪王拖离影卫，拖近会加快献星','治疗技能被窃会让伪王回血，迅速打断影卫','躲两次脚下圈，打断或击杀影卫抢回技能'],
 fault:['影卫献星','转火影卫，眩晕、定身或打断即可拿回技能'],
 used,power,damage,heal:ntSpokenPower,task:g=>g.night?.cast,
 block(g,u,id,loud,basic,n){if(u===g.player&&n.lock?.id===key(id)&&n.lock.until>g.t)return 'cd'},
 reset(g,b,s){if(!s.claimed)s.hard=false},
 area:{
-start(g,b,n){n.next=g.t+25;n.beat=g.t+12;n.title='偷招'},
+start(g,b,n){n.next=g.t+25;n.beat=g.t+12;n.title='偷招';n.log={}},
 tick,duty,top,rest:(g,b,n,e)=>!!e.ntPart,
-target(g,b,n,u){return u===g.tank?b:g.byId[n.cast?.guard]||b},
+target(g,b,n,u){return u===g.tank||u!==g.player&&n.cast&&g.t<n.cast.t0+3?b:g.byId[n.cast?.guard]||b},
 status(g,b,n){
 if(n.cast)return '献星 '+Math.max(0,9-n.cast.age).toFixed(1)+'秒 · 破影卫';
 if(n.prize?.until>g.t)return SK[n.prize.id].n+' ×2.2 · '+Math.ceil(n.prize.until-g.t)+'秒';
@@ -77132,8 +77376,10 @@ c.fillStyle='#f9ba4d';c.fill();c.stroke();txt(c,Math.ceil(a.until-g.t)+'秒',0,1
 c.restore();return r
 }
 })();
-bpTune('nt_king',[1,1.1,1.17],[0.88,1.25,1.4]);
 (()=>{
+const OWN=40;
+const limit=g=>g.heroic?2:3;
+const seat=(g,j,z,u)=>dist(z,u)<=(z===j.main&&u===g.player?OWN:31);
 function arrange(g,j,live){
 const c=j.center,L=live.length;
 const seats=live.map(u=>({u,a:datan2(u.y-c.y,u.x-c.x)})).sort((a,b)=>a.a-b.a);
@@ -77161,7 +77407,7 @@ ntSay(g,'结阵 · 守住亮格，红爪按技能',j.next)
 function show(g,j){
 const gold=++j.wave===j.count;
 const w=j.attack={gold,t:g.t,end:g.t+1.2,cells:[]};
-if(gold||j.wave===1)w.cells.push(j.main);
+if(gold||j.wave===1||g.heroic&&j.wave===3)w.cells.push(j.main);
 if(!gold){
 const count=Math.min(j.cells.length,g.heroic||j.wave%2?3:2);
 while(w.cells.length<count){
@@ -77170,21 +77416,24 @@ w.cells.push(j.queue.splice(Math.floor(g.rnd()*j.queue.length),1)[0])
 }
 }
 j.next+=7.8/(j.count-1);
-if(w.cells.includes(j.main))ntSay(g,gold?'金狼头 · 让开！':'红爪 · 按任意技能',w.end)
+if(w.cells.includes(j.main))ntSay(g,gold?'金狼头 · 引来就让开':'红爪 · 按任意技能',w.end)
 }
 function defend(g,u,n){
 const w=n.cast?.attack;
 if(!w||w.gold||w.end<g.t||!u.alive||u.stun>0)return;
-const z=w.cells.find(p=>!p.guarded&&dist(p,u)<=31);
+const z=w.cells.find(p=>!p.guarded&&seat(g,n.cast,p,u));
 if(z)z.guarded=u.id
 }
 function resolve(g,b,n,j){
 const w=j.attack,L=j.cells.length;
 for(const p of w.cells){
+if(!w.gold&&p===j.main&&p.guarded!==g.player.id)g.bp.hard=false;
 if(w.gold){
 const hit=g.party.find(u=>u.alive&&dist(p,u)<=31);
+if(w.bait!==g.player.id||hit===g.player)g.bp.hard=false;
 ntDrop(g);
 if(hit){raidHit(g,b,hit,.45,'金狼扑击');if(g.state==='play')ntPlanFail(g,'ring','金狼扑击 · 下次让开')}
+else if(!w.bait){n.miss++;khReviewFault(g,'ring');ntNote(g,false,'金格没人引 · 狼王没扑空')}
 else{
 b.x=j.center.x;b.y=j.center.y;b.act='down';b.stun=2;b.swing=null;
 n.weak=g.t+8;n.weakK=1.4;ntNote(g,true,'狼王栽倒 · 易伤八秒')
@@ -77208,9 +77457,9 @@ bridgeCallPack(g,b,n,1);j.misses++;
 }
 for(const p of w.cells)delete p.guarded;
 j.attack=null;
-if(j.misses>=3){
-ntDrop(g);ntPlanFail(g,'ring','漏守三格 · 群嚎');
-n.howl=g.t;n.snared=false;bridgeWolfCycle(g,b,n)
+if(j.misses>=limit(g)){
+ntDrop(g);ntPlanFail(g,'ring','漏守'+(g.heroic?'两':'三')+'格 · 群嚎',false);
+n.lone=g.heroic;n.howl=g.t;n.snared=false;bridgeWolfCycle(g,b,n);n.lone=false
 }
 }
 function tick(g,b,n,dt){
@@ -77228,6 +77477,10 @@ bridgeWolfCycle(g,b,n);
 const live=liveP(g);if(!live.length)return;
 if(!j.attack&&j.cells.length!==live.length)arrange(g,j,live);
 if(!j.attack&&g.t>=j.next-1e-6)show(g,j);
+if(j.attack?.gold&&!j.attack.bait){
+const p=g.player,z=j.main,u=p.alive&&seat(g,j,z,p)?p:g.party.find(u=>u.alive&&dist(z,u)<=31);
+if(u)j.attack.bait=u.id
+}
 if(j.attack&&g.t>=j.attack.end-1e-6)resolve(g,b,n,j)
 }
 function duty(g,b,n,u){
@@ -77256,7 +77509,7 @@ ntDisk(c,j.center,105,'#84cce7ad','#34538738',1.5);
 for(const z of j.cells){
 const lit=j.attack?.cells.includes(z),own=z===j.main;
 const col=z.guarded?'#7dffd1':lit?(j.attack.gold?'#ffcf54':'#ff5654'):own?'#e2ffff':'#96bee3';
-ntDisk(c,z,29,col,col+(lit?'86':'42'),own?4:2)
+ntDisk(c,z,own?OWN:29,col,col+(lit?'86':own?'55':'2c'),own?5:1.5)
 }
 }
 function glyph(c,gold,x,y){
@@ -77280,20 +77533,24 @@ const [x,y]=W2S(z.x,z.y);
 if(z.guarded)txt(c,'✓',x,y+10,'bold 16px '+FONT,'#9bffc3','center',2);
 else glyph(c,j.attack.gold,x,y+8)
 }
-if(!j.attack?.cells.includes(j.main))ntDisk(c,j.main,30,'#e4fff9',null,2.6)
+if(g.player.alive&&j.main.id===g.player.id&&!j.main.guarded){
+const [x,y]=W2S(j.main.x,j.main.y),h=y-(j.attack?.cells.includes(j.main)?30:16)-3*dsin(t*6);
+c.beginPath();c.moveTo(x-9,h-13);c.lineTo(x+9,h-13);c.lineTo(x,h);c.closePath();
+c.fillStyle='#e4fff9';c.fill();c.lineWidth=2;c.strokeStyle='#1c2a3a';c.stroke()
+}
+if(!j.attack?.cells.includes(j.main))ntDisk(c,j.main,OWN,'#e4fff9',null,3)
 }
 ntPlan('nt_wolf',{
-name:'结阵',title:'驯狼人',remove:['追迹'],
-notes:['结阵各守一格，挡红爪能震晕幼狼','血痕抬过八成，红爪按治疗也算','亮格守红爪按技能，金狼头让开，猎索从中间穿'],
-fault:['狼群破阵','红爪按任意技能，金狼头让开。漏守三格触发群嚎'],
+name:'结阵',title:'驯狼人',hardTip:'自己格的红爪全守住，金爪引来再躲开',remove:['追迹'],
+notes:['结阵各守一格，挡红爪能震晕幼狼','血痕抬过八成，红爪按治疗也算','守住自己的格，红爪按技能，金狼头引来再让开'],
+fault:['狼群破阵','红爪按任意技能。金狼头先站着引，落下前让开'],
 task:g=>g.night?.cast?.attack||g.night?.cast,
 block(g,u,id,loud,basic,n){if(loud&&!basic&&u===g.player)defend(g,u,n)},
 used(g,u,id,basic,n){if(!basic&&u===g.player&&khPlayerControl(g))defend(g,u,n)},
 area:{...NT_BRIDGE,start(g,b,n){NT_BRIDGE.start(g,b,n);n.ring=g.t+20;n.next=g.t+35},tick,duty,top,ground,
-status(g,b,n){return n.cast?.kind==='ring'?'结阵 · 漏守 '+n.cast.misses+'/3':NT_BRIDGE.status(g,b,n)}}
+status(g,b,n){return n.cast?.kind==='ring'?'结阵 · 漏守 '+n.cast.misses+'/'+limit(g):NT_BRIDGE.status(g,b,n)}}
 })
 })();
-bpTune('nt_wolf',[1.28,1.17,1.32],[1.24,1.15,1.22]);
 (()=>{
 function image(j,u){
 const x=j.x-u.x,y=j.both?j.y-u.y:0,d=len2(x,y);
@@ -77305,13 +77562,15 @@ function begin(g,b,n){
 const p=guide(g);if(!p)return;
 bpRound(g);n.next=g.t+30;
 const j=ntJob(g,b,'mirror',9),s=b.arena.x>=p.x?1:-1,h=g.rnd()<.5?1:-1;
-const mirror=ntNear(b,p.x+s*130,p.y,202);
+const melee=CLS[p.cls].auto?.melee;
+const mirror=melee?ntNear(b,b.x+s*156,b.y+clamp(p.y-b.y,-40,40),202):ntNear(b,p.x+s*130,p.y,202);
 Object.assign(j,mirror,{owner:p.id,both:g.heroic&&n.stage===2,found:0,swapped:false});
 const local=(x,y)=>({x:j.x+x*s,y:j.y+y*h});
-j.shards=[local(-21,127),local(-138,-52),local(-9,-133)].map(pt=>({...image(j,pt),pt}));
-j.holes=[local(-82,73)];if(g.heroic)j.holes.push(local(-71,-65));
+j.shards=[local(-20,106),local(-128,-40),local(-12,-112)].map(pt=>({...image(j,pt),pt}));
+j.holes=[local(-84,62)];if(g.heroic)j.holes.push(local(-64,-62));
+for(const z of j.holes)z.next=g.t+1;
 j.extra=local(-51,7);j.check=g.t+2;
-const spot=ntNear(b,b.x+185*s,b.y-h*127);
+const spot=ntNear(b,b.x-84*s,b.y-h*72);
 const u=ntMinion(g,b,'nt_image',spot,'nt_choir','银镜',{hpK:g.heroic?4.1:3.1});
 u.def={...u.def,art:['dyb','nt_witch',.52],ranged:900,spd:0};
 u.spd=0;u.r=22;u.prio=4;
@@ -77320,6 +77579,7 @@ n.manor.adds=[{u,end:j.until}];
 ntSay(g,j.both?'上下左右都反 · 倒影踩镜片':'左右相反 · 倒影踩镜片',j.until);
 }
 function finish(g,b,n,j){
+if(j.found<3||j.owner!==g.player.id)g.bp.hard=false;
 for(const a of n.manor.adds)if(a.u.alive)ntDismiss(g,a.u.id);
 n.manor.adds=[];ntDrop(g);
 if(j.found===3){
@@ -77437,13 +77697,20 @@ drawHuman(c,x,y,heroLook(u),{s:VIEW.z*1.25,a:PI-u.face,walk:u.walk,mv:u.moving,t
 c.restore();ntDisk(c,v,26,'#f0fbff','#b5fbff42',2);
 for(const q of j.shards)if(!q.done){
 const [a,h]=W2S(q.x,q.y);
+const low=(HUD.vitals?.y||LH)-16,ex=clamp(a,26,LW-26),ey=clamp(h,70,low);
+if(ex!==a||ey!==h){
+c.save();c.translate(ex,ey);c.rotate(Math.atan2(h-ey,a-ex));
+c.beginPath();c.moveTo(-9,-9);c.lineTo(8,0);c.lineTo(-9,9);c.lineTo(-4,0);c.closePath();
+c.fillStyle='#7aefff';c.fill();c.lineWidth=2;c.strokeStyle='#123';c.stroke();c.restore()
+}
 c.save();c.translate(a,h);c.fillStyle='#7aefff';c.strokeStyle='#f8ffff';c.lineWidth=2;c.shadowColor='#76ceff';c.shadowBlur=6;
 c.beginPath();c.moveTo(-8,-4);c.lineTo(5,-11);c.lineTo(8,1);c.lineTo(-4,12);c.closePath();c.fill();c.stroke();c.restore()
 }
 c.restore()
 }
 ntPlan('nt_witch',{
-name:'倒影',title:'镜外人',remove:['碎镜'],terror:['prism'],
+name:'倒影',title:'镜外人',hardTip:'每面镜子亲自集齐三片，并穿过一次镜心',remove:['碎镜'],terror:['prism'],
+pause:(g,b,n)=>n.manor.cast<=g.t+.1||n.next-g.t<4.5,
 notes:['将女巫拉离镜面，防止多出黑镜洞','预留团疗应对漏片，打断万镜回响','自己绕开黑洞，倒影拾取银色镜片。其他人优先打银镜'],
 fault:['镜片未收齐','倒影和自己左右相反，英雄半血后上下也反'],
 task:g=>g.night?.cast,reset(g,b,s){if(!s.swapped)s.hard=false},
@@ -77466,7 +77733,6 @@ const mx=I.mx;I.mx=-mx;
 try{return input(g,p,I)}finally{I.mx=mx}
 }
 })();
-bpTune('nt_witch',[1.28,1.26,1.35],[1.28,1.16,1.22]);
 MOB.t_hundun.abil=[];
 const ydFaceList=['eye','mouth','ear','nose'];
 const ydFaceInfo={eye:['眼',14,'#82ecff'],ear:['耳',12,'#e9a7fa'],nose:['鼻',11,'#8ef2ba'],mouth:['口',15,'#ff9d76']};
@@ -77538,14 +77804,23 @@ for(const p of liveP(g))if(Math.abs(angDiff(v.angle,ydBearing(v,p)))<=PI/3)hit(p
 }else if(v.k==='ear'){
 const hurt=liveP(g).filter(p=>dist(v,p)<=90);
 if(hurt.length)for(const p of hurt)hit(p,.6,'闻声');
-else ydVulnerable(b,1,1.5,1.5)
+else ydVulnerable(b,1,.8,.8)
 }else if(v.k==='nose'){
 const p=liveP(g).sort((x,y)=>x.hp/x.hpMax-y.hp/y.hpMax)[0];
 if(p&&p.hp<=.7*p.hpMax){
 const q=ydPolar(p,ydBearing(p,b),b.r+p.r+3);
 b.x=q.x;b.y=q.y;clampB(g,b);hit(p,.45,'嗅血')
-}else ydVulnerable(b,1,2.5,2.5)
+}else ydVulnerable(b,1,1,1)
 }else if(v.mark?.alive)hit(v.mark,.65,'张口')
+}
+const ydFaceSide=(b,i)=>ydPolar(b,i?0:PI,86);
+function ydFaceGround(c,g,b,s){
+if(s.last&&!s.extra&&!s.dig)ydDisc(c,s.last,36,'#ffd671','#df83334b');
+if(s.dig)s.dig.list.forEach((k,i)=>ydDisc(c,ydFaceSide(b,i),34,ydFaceInfo[k][2],'#321d37c2'));
+const v=s.cast;
+if(v?.k==='eye')ydTurnBow(c,v,v.angle,PI/3,660,'#ff8355','#d641273b');
+if(v?.k==='ear'){ydDisc(c,v,90,'#ff8074','#e24e4255');ydDisc(c,v,90*(v.end-g.t)/2,'#ffb96a',null)}
+if(v?.k==='mouth')ydTurnBow(c,b,v.angle,PI/3,135,'#ffda85','#d9882f42')
 }
 function ydFaceDraw(c,g,b,s,t){
 c.save();
@@ -77561,20 +77836,18 @@ if(s.open.nose)oval(side*3,2,2,3,'#abedbd',side*.5)
 }
 if(s.open.mouth){oval(0,11,10,6,'#e46557');oval(0,10,8,4,'#270c21');oval(0,8,6,1.5,'#ffe9bb')}
 c.restore();
-if(s.last&&!s.extra&&!s.dig){ydDisc(c,s.last,36,'#ffd671','#df83334b');ydSign(c,s.last,'站稳开末窍','#ffe099',-30)}
+if(s.last&&!s.extra&&!s.dig)ydSign(c,s.last,'站稳开末窍','#ffe099',-30);
 if(s.dig)s.dig.list.forEach((k,i)=>{
-const v=ydPolar(b,i?0:PI,86),co=ydFaceInfo[k][2],n=Math.floor(Math.min(1,s.dig.dmg[i]/s.dig.need)*100);
-ydDisc(c,v,34,co,'#321d37c2');ydSign(c,v,ydFaceInfo[k][0]+' '+n+'%',co,-3,13)
+const v=ydFaceSide(b,i),co=ydFaceInfo[k][2],n=Math.floor(Math.min(1,s.dig.dmg[i]/s.dig.need)*100);
+ydSign(c,v,ydFaceInfo[k][0]+' '+n+'%',co,-3,13)
 });
 const v=s.cast;
-if(v?.k==='eye')ydTurnBow(c,v,v.angle,PI/3,660,'#ff8355','#d641273b');
-if(v?.k==='ear'){ydDisc(c,v,90,'#ff8074','#e24e4255');ydDisc(c,v,90*(v.end-g.t)/2,'#ffb96a',null)}
 if(v?.k==='nose'&&v.mark){ydPathInk(c,[b,v.mark],'#9ef5ac',3);ydSign(c,v.mark,'嗅血 · 抬过七成','#9dfda8',-82)}
-if(v?.k==='mouth'){ydTurnBow(c,b,v.angle,PI/3,135,'#ffda85','#d9882f42');ydSign(c,b,'正面伤害 ×1.5','#ffdf89',-109)}
+if(v?.k==='mouth')ydSign(c,b,'正面伤害 ×1.5','#ffdf89',-109);
 c.restore()
 }
 khPlan('t_hundun',{
-name:'凿窍',title:'七窍成',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
+name:'凿窍',title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
 fault:['凿窍或躲避失误','集火一侧，躲开闻声和怒视'],
 init(g,b,s){Object.assign(s,{hard:false,open:{},noise:{},log:[],old:{},sample:g.t})},
 tick(g,b,s,dt){
@@ -77631,13 +77904,14 @@ if(CLS[u.cls].auto?.melee&&dist(u,b)<b.r+u.r+18)return ydAim(g,u,ydPolar(b,ydBea
 }
 return 0
 },
-draw:ydFaceDraw
+ground:ydFaceGround,draw:ydFaceDraw
 });
 (()=>{
 const {alive,near,pt,angle,walk,hit,circle,line,label,sector}=tqPlanKit;
 const id='tq_kunpeng',inner=130;
 MOB[id].m7=[];
 MOB[id].abil=MOB[id].abil.filter(a=>a.k!=='cast');
+const tip=(g,s,k,t)=>{const m=s.told??={};if(!m[k]){m[k]=1;khCall(g,'bpTip',t)}};
 const wing=(a,u)=>u.x>=a.x?1:-1;
 const on=(q,u)=>m7InSec(q,u.x,u.y,0);
 const board=(g,b,s)=>s.ice.filter(q=>!g.m7.sea.some(v=>v.i===q.i));
@@ -77655,6 +77929,18 @@ const d=dist(a,u);
 if(d<inner||on(q,u))return false;
 const gap=Math.abs(angDiff(q.a,angle(a,u)))-q.half;
 return gap<PI/2&&d*dsin(gap)<=90&&d*dcos(gap)>=inner-1
+}
+function perch(g,b,u){
+const a=b.arena,front=q=>Math.abs(angDiff(b.face,angle(b,q)))<1.05;
+const d=dist(u,b);if(d>200&&d<330&&!front(u))return {x:u.x,y:u.y};
+let best={x:u.x,y:u.y},cost=Infinity;
+for(let i=0;i<20;i++){
+const q=pt(b,i*PI/10+u.id%5*.06,275),v=dist(u,q);
+if(v>=cost||dist(a,q)>a.r-u.r-6||front(q))continue;
+if([.2,.4,.6,.8,1].some(k=>m7InSea(g.m7,u.x+(q.x-u.x)*k,u.y+(q.y-u.y)*k,u.r+4)))continue;
+cost=v;best=q
+}
+return best
 }
 function frost(g,b,s,u,k,name,stun=0,fall=false){
 const x=s.frost[u.id],n=g.t<x?.until?Math.min(x.n+1,3):1;
@@ -77702,6 +77988,7 @@ const v=options.length?pool.splice(pool.indexOf(options[Math.floor(g.rnd()*optio
 const side=wing(a,v);pairs.push({u,v,same,left:same?side:-side,right:side})
 }
 s.chain={pairs,t:6.5};
+tip(g,s,'chain','连线 · 金线站同一边翅膀，青线分两边');
 }
 function wings(g,b,s,dt){
 const a=b.arena,fast=g.heroic&&b.hp<=b.hpMax*.25;
@@ -77719,6 +78006,7 @@ s.chain=null;
 if(fast)s.shakeCd=2
 }
 if(!s.chain&&!s.shake&&s.shakeCd<=0){
+tip(g,s,'shake','抖翅 · 离开发红的那边翅膀');
 s.shakeCd=26;s.shake={t:3,k:g.rnd()<.5?-1:1}
 }
 if(s.shake&&(s.shake.t-=dt)<=0){
@@ -77731,8 +78019,13 @@ surge(g,b,s,n,'抖翅余震');
 s.shake=null
 }
 }
+const surf=(g,a,q)=>[-1,1].map(k=>pt(a,q.a+k*(q.half+.21),215)).filter(p=>!m7InSea(g.m7,p.x,p.y,12));
+const shore=(g,a,s,u)=>{
+const p=m7SeaOut(s.drift[u.id].q,u,85);
+return m7InSea(g.m7,p.x,p.y,18)?pt(a,angle(a,u),45):p
+};
 khPlan(id,{
-name:'乘浪比翼',title:'北冥回响',
+name:'乘浪比翼',title:'北冥回响',hardTip:'每次坠海都亲自乘浪，至少三次',
 notes:['把影子引到外冰，裂冰锁定再让开','抬坠海和断线的人，抖翅换边','裂冰外贴边乘浪，金线同翼，青线分翼'],
 fault:['掉进裂冰或断羽','坠海后离开碎冰，乘浪清霜，金同翼青分翼'],
 init(g,b,s){
@@ -77776,6 +78069,7 @@ s.beach=null
 }
 if((s.cd-=dt)<=0){
 bpRound(g);s.cd+=24;b.m7k=.5;b.swing=null;
+tip(g,s,'dive','坠海 · 站在裂冰外沿能乘浪，别站上去');
 s.dive={t:5,next:0,q:pick(g,b,s),dir:angle(a,b)}
 }
 const d=s.dive;if(!d)return;
@@ -77810,17 +78104,18 @@ const q=near(u,opts);if(q&&dist(u,q)<d.t*u.spd+64)return walk(g,u,q,12);
 if(on(d.q,u))return walk(g,u,a,85);
 return 0
 }
+if(s.beach&&!CLS[u.cls].auto?.melee&&!isTank(g,u))return walk(g,u,(s.beach.spots??={})[u.id]??=perch(g,b,u),14);
 if(s.shake&&wing(a,u)===s.shake.k)return walk(g,u,{x:a.x-s.shake.k*66,y:u.y},24);
 const pair=w?.pairs.find(q=>q.u===u||q.v===u);
 if(pair){
 const side=pair.u===u?pair.left:pair.right;
 if(side!==wing(a,u))return walk(g,u,{x:a.x+side*68,y:a.y+clamp(u.y-a.y,-195,195)},15);
-if(w.t<1.2)return 2
+if(w.t<1.2||dist(u,b)-b.r<(CLS[u.cls].auto?.melee?u.r+MELEE_R:CLS[u.cls].rng)-10)return dutyStand(g,u)
 }
 return 0
 },
-draw(c,g,b,s,t){
-c.save();const a=b.arena,d=s.dive;
+ground(c,g,b,s){
+const a=b.arena,d=s.dive;
 if(!s.flying){
 for(const q of board(g,b,s)){
 const hot=d?.q===q&&d.locked;
@@ -77833,10 +78128,7 @@ const [x,y]=W2S(b.x,b.y);c.save();c.translate(x,y);c.scale(VIEW.z,VIEW.z*KY);c.r
 c.beginPath();c.ellipse(49,0,127,54,0,0,TAU);c.moveTo(-65,0);c.lineTo(-132,60);c.lineTo(-111,0);c.lineTo(-132,-60);c.closePath();
 c.fillStyle='#07163283';c.fill();c.restore();
 if(d.locked){
-for(const sign of [-1,1]){
-const an=q.a+sign*(q.half+.21),p=pt(a,an,215);
-if(!m7InSea(g.m7,p.x,p.y,12)){circle(c,p,32,'#7afad2','#61d8d744');label(c,p,'乘浪','#aaffdd',4)}
-}
+for(const p of surf(g,a,q))circle(c,p,32,'#7afad2','#61d8d744');
 for(let i=-2;i<=2;i++){
 let p=pt(a,q.a+.2*i,inner);
 for(let j=1;j<=5;j++){
@@ -77844,7 +78136,6 @@ const z=pt(a,q.a+.2*i+.06*(j%2),inner+(a.r-inner)*j/5);line(c,p,z,'#e4ffffca',3)
 }
 }
 }
-label(c,pt(a,q.a,a.r*.74),d.locked?'冰裂 '+Math.ceil(d.t):'冰下黑影','#ffede0')
 }
 if(s.foam)sector(c,a,s.foam.q.a,PI/4,inner+(a.r-inner)*(1-s.foam.t/.63),'#cbffff70','#d6ffff',inner)
 }else{
@@ -77856,31 +78147,37 @@ const p=pt(a,an+i*.23,a.r*(1-.006*i*i));
 line(c,pt(a,an+i*.23,91),p,'#c7e0ff48',8);
 line(c,p,pt(p,an+PI-.54,48),'#cad9ee59',5)
 }
-if(danger)label(c,pt(a,an,a.r*.56),'抖翅 '+Math.ceil(s.shake.t),'#ffcf84')
 }
+for(const q of s.chain?.pairs||[])if(alive(q.u)&&alive(q.v))for(const p of [q.u,q.v])circle(c,p,25,q.same?'#ffcf4b':'#53fff3')
+}
+for(const u of g.party)if(alive(u)&&s.drift[u.id]){
+circle(c,u,29,'#a2e8ff','#65d2ef4c',2);
+if(u===g.player)circle(c,shore(g,a,s,u),18,'#80ffc9','#53eebe4d',3)
+}
+},
+draw(c,g,b,s,t){
+c.save();const a=b.arena,d=s.dive,p=g.player;
+if(!s.flying&&d?.locked)for(const q of surf(g,a,d.q))label(c,q,'乘浪 '+Math.ceil(d.t),'#aaffdd',4);
+if(s.flying){
+if(s.shake)label(c,pt(a,s.shake.k<0?PI:0,a.r*.56),'抖翅 '+Math.ceil(s.shake.t),'#ffcf84');
 for(const q of s.chain?.pairs||[]){
 if(!alive(q.u)||!alive(q.v))continue;
 const col=q.same?'#ffcf4b':'#53fff3';
 c.setLineDash(q.same?[]:[10,5]);line(c,q.u,q.v,col,3);c.setLineDash([]);
-for(const p of [q.u,q.v])circle(c,p,25,col);
-if(q.u===g.player||q.v===g.player)label(c,g.player,(q.same?'同翼 ':'分翼 ')+Math.ceil(s.chain.t),col,28)
+if(q.u===p||q.v===p)label(c,p,(q.same?'同翼 ':'分翼 ')+Math.ceil(s.chain.t),col,-58)
 }
 }
-for(const u of g.party)if(alive(u)&&s.drift[u.id]){
-circle(c,u,29,'#a2e8ff','#65d2ef4c',2);
-if(u===g.player){
-const v=s.drift[u.id],shore=m7SeaOut(v.q,u,85);
-const goal=m7InSea(g.m7,shore.x,shore.y,18)?pt(a,angle(a,u),45):shore;
-const bearing=angle(u,goal),tip=pt(u,bearing,62+5*dsin(t*7));
-circle(c,goal,18,'#80ffc9','#53eebe4d',3);
-line(c,pt(u,bearing,23),tip,'#98ffd4',4);
+const v=alive(p)&&s.drift[p.id];
+if(v){
+const bearing=angle(p,shore(g,a,s,p)),tip=pt(p,bearing,62+5*dsin(t*7));
+line(c,pt(p,bearing,23),tip,'#98ffd4',4);
 for(const sign of [-1,1])line(c,tip,pt(tip,bearing+PI+sign*.58,18),'#98ffd4',4);
-label(c,u,v.hits?'离开碎冰':('离开碎冰 '+Math.ceil(v.next-v.t)+'秒'),'#defbff',27)
+label(c,p,v.hits?'离开碎冰':('离开碎冰 '+Math.ceil(v.next-v.t)+'秒'),'#defbff',-58)
 }
-}
-const f=s.frost[g.player.id];
-if(!s.drift[g.player.id]&&f?.until>g.t)label(c,g.player,'霜痕 '+f.n+'层 · '+Math.ceil(f.until-g.t)+'秒','#b5eeff',45);
-if(s.ride[g.player.id]>g.t)label(c,g.player,'乘浪 '+Math.ceil(s.ride[g.player.id]-g.t),'#79ffe1',30);
+const f=s.frost[p.id];
+const ride=s.ride[p.id]-g.t;
+if(ride>0)label(c,p,'乘浪 '+Math.ceil(ride),'#79ffe1',-73);
+else if(!v&&f?.until>g.t)label(c,p,'霜痕 '+f.n+'层 · '+Math.ceil(f.until-g.t)+'秒','#b5eeff',-73);
 c.restore()
 }
 })
@@ -78002,9 +78299,9 @@ const go=s.go;s.go=null;
 const list=liveP(g).filter(p=>dist(p,go)<=80).sort((p,q)=>dist(p,go)-dist(q,go)).slice(0,4);
 if(!list.length&&g.tank?.alive)list.push(g.tank);
 if(!list.length)return;
-const c=s.belly={x:b.arena.x-1600,y:b.arena.y-4000,r:150,at:g.t,end:g.t+16,pulse:g.t+1,people:list};
+const c=s.belly={x:b.arena.x-1600,y:b.arena.y+4000,r:150,at:g.t,end:g.t+16,pulse:g.t+1,people:list};
 const m=c.mob=mkMob(g,'yd_stomach',b.lv,c.x,c.y,{sumBy:b.id,face:0});
-m.hp=m.hpMax=Math.round(b.hpMax*.011);m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
+m.hp=m.hpMax=Math.round(b.hpMax*.008);m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
 for(const [i,u] of list.entries())ydTaoWarp(g,u,c,ydPolar(c,.5+i*1.2,82),m);
 if(list.includes(g.tank)){
 const next=g.tanks.find(u=>u.alive&&!u.belly);
@@ -78018,11 +78315,13 @@ khCall(g,'inside',g.player.belly?'入腹 · 十六秒打破胃结':'入腹 '+lis
 }
 function ydTaoLeave(g,b,s,reset=false){
 const c=s.belly;if(!c)return;
-const ok=!c.mob.alive;c.mob.hp=0;c.mob.alive=c.mob.combat=false;c.mob.belly=null;
+const ok=!c.mob.alive;
+if(!reset&&(!ok||!c.people.includes(g.player)))s.hard=false;c.mob.hp=0;c.mob.alive=c.mob.combat=false;c.mob.belly=null;
 for(const u of c.people)if(u.belly)ydTaoWarp(g,u,null,ydPolar(b,b.face+PI+((u.id%4)-1.5)*.52,133),b);
 if(c.tank?.alive&&reset)g.tank=c.tank;
 s.belly=null;
 if(reset)return;
+for(const u of c.people)if(u.alive)s.full[u.id]=g.t+8;
 if(ok){
 ydVulnerable(b,1.4,8,5);
 if(g.r3.hunger)g.r3.hunger.n=0;
@@ -78085,11 +78384,11 @@ c.beginPath();c.moveTo(0,-22);c.bezierCurveTo(34,-51,46,1,0,24);c.bezierCurveTo(
 c.restore()
 }
 khPlan('t_taotie',{
-name:'入腹',title:'一具不烧',notes:['躲开嘴，主坦被吞时副坦接手','腹内外互相奶不到，进腹盯胃酸','踩鼎可烧两首，进嘴打胃结，打破重置饥饿'],
+name:'入腹',title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',notes:['躲开嘴，主坦被吞时副坦接手','腹内外互相奶不到，进腹盯胃酸','进嘴打破胃结，出来增伤八秒，饥饿重置'],
 fault:['胃结未破','靠嘴八十内入腹，十六秒内集火胃结'],
 init(g,b,s){
 s.echo=ydTaoHeads.map(a=>a[0]).filter(id=>!g.ydPots?.some(p=>p.id===id&&p.burn));
-Object.assign(s,{hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},fields:[],green:[]})
+Object.assign(s,{hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},full:{},fields:[],green:[]})
 },
 tick(g,b,s,dt){
 if(s.belly)ydTaoInside(g,b,s);
@@ -78127,11 +78426,9 @@ return 0
 },
 target(g,b,s,u){return u.belly?.mob||b},
 heal(g,b,s,u,v,amt){return u&&!!u.belly!==!!v.belly?0:amt},
-damage(g,b,s,u,v,amt,o){return u&&!!u.belly!==!!v.belly&&o.khN!=='胃酸'?0:amt},
-draw(c,g,b,s,t){
-if(g.player.belly){
-const v=s.belly;ydSign(c,v,'胃结 · '+Math.ceil(v.end-g.t)+'秒','#ffdfab',-82,15);return
-}
+damage(g,b,s,u,v,amt,o){return u&&!!u.belly!==!!v.belly&&o.khN!=='胃酸'?0:u?.team===0&&s.full[u.id]>g.t?amt*1.15:amt},
+ground(c,g,b,s,t){
+if(g.player.belly)return;
 if(s.go){
 const w=s.go;
 ydDisc(c,w,80,'#ffb76a','#ef81343d',3);
@@ -78139,8 +78436,16 @@ for(let i=0;i<16;i++){
 const a=TAU*i/16,d=88+((i*.27-t*.8)%1+1)%1*181;
 ydPathInk(c,[ydPolar(w,a,d),ydPolar(w,a+.05,d+30),ydPolar(w,a+.14,d+57)],'#ffe3bd86',2)
 }
-ydSign(c,w,'进嘴 · '+Math.ceil(w.until-g.t),'#fed58c',-68)
 }
+if(s.drum)ydDrumGround(c,g,b,s);
+if(s.wind)ydWindGround(c,g,b,s);
+ydFeiGround(c,g,b,s)
+},
+draw(c,g,b,s,t){
+if(g.player.belly){
+const v=s.belly;ydSign(c,v,'胃结 · '+Math.ceil(v.end-g.t)+'秒','#ffdfab',-82,15);return
+}
+if(s.go)ydSign(c,s.go,'进嘴 · '+Math.ceil(s.go.until-g.t),'#fed58c',-68);
 if(s.belly)ydSign(c,b,'腹内 '+s.belly.people.length+' · '+Math.ceil(s.belly.end-g.t)+'秒','#ffd3ad',-103);
 if(s.drum)ydDrumDraw(c,g,b,s);
 if(s.wind)ydWindDraw(c,g,b,s);
@@ -78148,27 +78453,29 @@ if(typeof ydFeiDraw==='function')ydFeiDraw(c,g,b,s,t)
 },
 reset(g,b,s){if(s.belly)ydTaoLeave(g,b,s,true);g.ydPots=null}
 });
-bpTune('t_tuo',[1.4, 2.11, 2.12],null);
-bpTune('t_lei',[1.71, 1.36, 1.49],[1.37, 1.16, 1.27]);
-bpTune('t_taowu',[1.21, 1.58, 1.67],[1.55, 1.16, 1.25]);
+bpTune('t_fei',null,[1.14, 1.12, 1.22]);
+bpTune('t_taowu',[1.21, 1.7, 1.8],[1.45, 1.2, 1.3]);
+bpTune('t_tuo',[1.2, 2.15, 2.15],[1.55, 1.2, 1.3]);
 bpTune('t_qiongqi',[1.28, 1.36, 1.38],[1.43, 1.16, 1.26]);
-bpTune('t_yong',null,[1.65, 1.16, 1.25]);
-bpTune('t_hundun',[1.43, 2.32, 2.26],[1.8, 1.15, 1.25]);
-bpTune('tq_gonggong',[1.21, 1.72, 1.88],[1.32, 1.15, 1.23]);
-bpTune('tq_chen',null,[1.43, 1.15, 1.23]);
-bpTune('tq_zhurong',[1.14, 1.68, 1.75],[1.65, 1.15, 1.23]);
-bpTune('nt_count',[1.1, 2.13, 2.06],[1.245, 1.16, 1.22]);
-bpTune('nt_siren',[1.27, 2.11, 2.15],null);
-bpTune('nt_gargoyle',[1.35, 1.91, 1.98],[1.32, 1.15, 1.24]);
-bpTune('nt_king',[0.87, 1.58, 1.66],[1.06, 1.25, 1.4]);
-bpTune('t_taotie',[1.14, 1.42, 1.49],[1.56, 1.15, 1.24]);
-bpTune('nt_rider',[1.35, 1.24, 1.35],null);
-bpTune('tq_chiyou',null,[1.96, 1.11, 1.17]);
-bpTune('tq_xiangliu',null,[2.24, 1.15, 1.23]);
-bpTune('nt_witch',[1.53, 1.68, 1.79],[1.31, 1.16, 1.22]);
-bpTune('tq_kunpeng',[1.16, 1.41, 1.56],[1.235, 1.15, 1.23]);
-bpTune('tq_xiqu',null,[1.37, 1.105, 1.17]);
-bpTune('nt_wolf',[1.28, 1.24, 1.37],null);
+bpTune('t_lei',[1.45, 1.65, 1.78],[1.33, 1.16, 1.27]);
+bpTune('t_hundun',[1.2, 2.4, 2.35],[1.45, 1.3, 1.4]);
+bpTune('t_yong',null,[1.2, 1.32, 1.42]);
+bpTune('t_taotie',[1.05, 1.5, 1.57],[1.28, 1.22, 1.34]);
+bpTune('tq_xiqu',[1.15, 1.35, 1.45],[1.37, 1.105, 1.17]);
+bpTune('tq_kunpeng',[1.16, 1.41, 1.56],[1.25, 1.2, 1.32]);
+bpTune('tq_xiangliu',[1.7, 1, 1.08],[3, 1.18, 1.28]);
+bpTune('tq_chen',null,[1.28, 1.22, 1.36]);
+bpTune('tq_zhurong',[1.12, 1.45, 1.5],[1.45, 1.25, 1.42]);
+bpTune('tq_ge',[1.1, 1.1, 1.15],[1.31, 1.17, 1.24]);
+bpTune('tq_chiyou',null,[1.92, 1.11, 1.17]);
+bpTune('tq_gonggong',[1.21, 1.65, 1.8],[1.32, 1.22, 1.4]);
+bpTune('nt_gargoyle',[1.25, 1.5, 1.58],[1.32, 1.2, 1.32]);
+bpTune('nt_wolf',[1.28, 1.24, 1.37],[1.24, 1.15, 1.22]);
+bpTune('nt_count',[1.1, 2.06, 2],[1.245, 1.16, 1.22]);
+bpTune('nt_witch',[1.53, 1.68, 1.79],[1.42, 1.8, 2.4]);
+bpTune('nt_rider',[1.35, 1.24, 1.35],[1.65, 1.26, 1.4]);
+bpTune('nt_siren',[1.27, 2, 2.05],[1.28, 1.3, 1.45]);
+bpTune('nt_king',[0.9, 1.5, 1.6],[1.17, 1.9, 1.95]);
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function khQuality(){
@@ -78299,6 +78606,7 @@ const [worldX,worldY]=slope?bpTurn(p.x-LW/2,p.y-LH/2,-slope):[0,0];
 const touchX=slope?worldX+LW/2:p.x,touchY=slope?worldY+LH/2:p.y;
 const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
 const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,touchX-X,touchY-Y) : Math.hypot(touchX-X,touchY-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
+best=khSmallPick(G,touchX,touchY)||best;
 if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
 if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }

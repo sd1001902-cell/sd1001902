@@ -9,7 +9,11 @@ module.exports=function(g,b,s,assert){
     g.t+=TICK;p.x=b.arena.x-160+q.d+120;p.y=b.arena.y+200;
     o.tick(g,b,n,TICK)
   }
-  assert.equal(q.intercepts,1);assert(q.hp<87);
+  assert.equal(q.intercepts,1);assert.equal(q.mine,1);assert(q.hp<87);assert(q.icd-g.t>2.5&&q.icd-g.t<3.21);
+  // 坦克见真人已在马头前就不抢。近战输出贴着马才有加速。
+  const w={alive:true,cls:'warrior',flags:{khBranch:2},x:b.x+60,y:b.y};
+  if(roleOf(w)==='dps'){assert.equal(s.plan.haste(g,b,s,w),1.45);w.x=b.x+300;assert.equal(s.plan.haste(g,b,s,w),1)}
+  assert.equal(s.plan.haste(g,b,s,p),1);
   q.intercepts=3;q.hp=0;o.tick(g,b,n,TICK);
   assert(s.triple);assert(n.head);assert.equal(n.chase,null);assert.equal(khRideSpeed(g,p),1)
 };
