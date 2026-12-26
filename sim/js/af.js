@@ -2,7 +2,7 @@
 let MOD={};
 const AFC={bolster:.2,burst:.012,burstT:4,sang:.04,sangHurt:.03,rage:1.5,quake:20,quakeP:.16,volc:7,volcP:.28,ghost:8,ghostP:.13,chi:2000};
 {
- const hit0=ksHitK,kill0=ksKill,tick0=ksTick,move0=ksMove,spawn0=twSpawn,pools0=ksPools,targ0=ksTarget;
+ const hit0=ksHitK,kill0=ksKill,tick0=ksTick,move0=ksMove,spawn0=twSpawn,pools0=ksPools,targ0=ksTarget,post0=ksPost;
  ksHitK=function(G,src,tg,o){Object.assign(AFC,MOD.c||{});let k=hit0(G,src,tg,o);if(tg.team===0&&!o.ksAff&&src&&src.team===1){if(src.kind==='boss')k*=MOD.bd||1;else{k*=MOD.md||1;if(!o.melee&&!(o.phys&&!o.av))k*=tg===G.tank?(MOD.skT||1):(MOD.sk||1);if(src.afN)k*=1+AFC.bolster*src.afN;if(src.afRage)k*=AFC.rage}}return k};
  twSpawn=function(g,i){const n0=g.units.length;spawn0(g,i);for(const e of g.units.slice(n0))if(e.team===1){let m=e.kind==='boss'?MOD.bh:MOD.mh;const j=+(e.ksKey||'').split(':')[3];
   if(MOD.ld&&e.kind!=='boss'){if(j===0){m=(m||1)*1.6;e.afLead=1;e.ksBig=1;e.dmgK*=1.25;
@@ -17,7 +17,7 @@ const AFC={bolster:.2,burst:.012,burstT:4,sang:.04,sangHurt:.03,rage:1.5,quake:2
   if(a.bolster)for(const m of G.units)if(m.team===1&&m.alive&&m!==u&&m.kind!=='boss'&&m.combat&&dist(m,u)<=300){m.afN=(m.afN||0)+1;add(G,'壮')}
   if(a.burst){const s=S(G);s.b=G.t<s.bT?s.b+1:1;s.bT=G.t+AFC.burstT;s.bMax=Math.max(s.bMax||0,s.b)}
   if(a.ghost&&u.ksKey&&!u.sumBy){const pool=G.party.filter(p=>p.alive&&p!==G.tank);if(pool.length&&G.units.filter(e=>e.afGhost&&e.alive).length<4)(S(G).gh||=[]).push({x:u.x,y:u.y,t:pool[Math.floor(G.rnd()*pool.length)].id,at:G.t+1,end:G.t+1+AFC.ghost,sp:118,cd:0})}
-  if(u.afChi){S(G).chiT=G.t+30;add(G,'怒影倒')}
+  if(u.afChi){K.feastUntil=G.t+25;add(G,'怒影倒')}
  };
  ksPools=function(G,dt){const K=G.ks;if(!(MOD.a||{}).sang)return pools0(G,dt);
   for(let i=K.pools.length-1;i>=0;i--){const p=K.pools[i];p.t-=dt;if(p.t<=0){K.pools.splice(i,1);continue}p.acc+=dt;if(p.acc<.5)continue;p.acc-=.5;
@@ -38,7 +38,9 @@ const AFC={bolster:.2,burst:.012,burstT:4,sang:.04,sangHurt:.03,rage:1.5,quake:2
    if(s.chP&&!fight&&G.tw){s.chP=0;const p=G.player,c=G.units.filter(e=>e.team===1);const id=(groups.find(q=>rooms[q[0]].zone===6)||groups[0])[4].split(' ')[0],e=mkMob(G,id,LV_CAP,p.x,p.y-150,{hpK:ksNorm(G.ks.dg)[0]*8*(MOBNORM(id)),dmgK:1.6});clampB(G,e);e.px=e.x;e.py=e.y;e.hx=e.x;e.hy=e.y;e.afSum=0;e.afChi=1;e.ksBig=1;e.sumBy=0;e.twIdx=-1;engage(G,e,G.tank?.alive?G.tank:p);add(G,'怒影')}}
  };
  const MOBNORM=id=>2600/(MOB[id].hp||2600);
+ ksPost=function(g,u,foes){return (MOD.a||{}).sang?false:post0(g,u,foes)};
  ksMove=function(G,u,dt,foes){const s=G.ks?.af;if(s){
+  if((MOD.a||{}).sang&&u===G.tank)for(const p of G.ks.pools){if(p.t<1||dist(u,p)>p.r+95)continue;if(!foes.some(m=>m.kind!=='boss'&&m.target===u.id&&!m.def.ranged&&dist(m,p)<=p.r+m.r*.4))continue;const dx=u.x-p.x,dy=u.y-p.y,d=len2(dx,dy)||1;ksEvade(G,u,p,dx/d,dy/d,p.r+110,6);clampB(G,u);const t0=G.byId[u.target];if(t0?.alive&&t0.team===1)botAct(G,u,t0,foes,false,true);return true}
   if(s.qE&&G.t>s.qE-2.6+(u.afLate||.4)){let v=null,b=112;for(const p of G.party)if(p!==u&&p.alive){const d=dist(p,u);if(d<b){b=d;v=p}}if(v&&(u!==G.tank)){let dx=u.x-v.x,dy=u.y-v.y;const d=len2(dx,dy)||1;ksEvade(G,u,u,dx/d||1,dy/d,60,2);clampB(G,u);return true}}
   if(s.gh)for(const q of s.gh)if(q.t===u.id&&G.t>=q.at){const dx=u.x-q.x,dy=u.y-q.y,d=len2(dx,dy)||1;if(d<120){ksEvade(G,u,u,dx/d,dy/d,70,2);clampB(G,u);const t0=G.byId[u.target];if(t0?.alive&&t0.team===1)botAct(G,u,t0,foes,false,true);return true}}
  }return move0(G,u,dt,foes)};
