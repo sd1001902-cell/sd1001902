@@ -46,7 +46,7 @@ for(const name of new Set(mine.filter(u=>!u.file).map(u=>u.T.ver))){
 const t1=Date.now(),cpu=os.availableParallelism?.()||os.cpus().length;let bad=0,busy=0;
 const test=u=>new Promise(r=>{
   const s=Date.now(),d=V['full_'+u.T.ver];let o='';
-  const p=spawn('node',['tests/'+u.file,...(u.args||[])],{cwd:d,env:{...process.env,NODE_PATH:path.join(root,'ver/nm/node_modules')},stdio:['ignore','pipe','pipe'],timeout:1200000});
+  const p=spawn('node',['tests/'+u.file,...(u.args||[])],{cwd:d,env:{...process.env,NODE_PATH:path.join(root,'ver/nm/node_modules'),...(u.T.env||{})},stdio:['ignore','pipe','pipe'],timeout:1200000});
   p.stdout.on('data',b=>o=(o+b).slice(u.args?-200000:-4000));p.stderr.on('data',b=>o=(o+b).slice(u.args?-200000:-4000));
   p.on('close',c=>{busy+=Date.now()-s;fs.writeFileSync(path.join(out,u.T.name+'.'+u.id+'.txt'),u.args?o+(c?'\n!! 退出码 '+c:'')+'\n':JSON.stringify({test:u.file,ok:c===0?1:0,sec:+((Date.now()-s)/1000).toFixed(1),...(c===0?{}:{tail:o.slice(-1500)})})+'\n');r()});
 });
