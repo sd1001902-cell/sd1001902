@@ -14,6 +14,8 @@ drivePlayer=function(g,b,o){
   if(g.tick%30===0&&g.khDuty)khRaidActive(g);
   const n=g.night;
   if(PLAY3!=='walk'&&g.t-b.combatT>1&&!(p.cds[p.sk[SK_SLOTS]]>0)&&(b.mob!=='nt_dragon'||roleOf(p)==='tank'||n?.stage===1&&b.hp>b.hpMax*.86||n?.stage===4))g.input.press.push(SK_SLOTS);
+  // 站桩：够不着才往首领跟前走，别的一概不躲、不管
+  if(PLAY3==='still'){p.mx=p.my=0;const R=CLS[p.cls].auto?.melee?p.r+MELEE_R-6:CLS[p.cls].rng-20;if(dist(p,b)-b.r>R&&!p.cast)moveTo(p,b.x,b.y,b.r+R-4)}
   g.input.mx=p.mx;g.input.my=p.my;
 };
 function one3(o){
