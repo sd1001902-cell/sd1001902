@@ -23,114 +23,12 @@
 "set": {}
 },
 "only": [
-"tq_zhurong",
-"nt_count",
-"nt_gargoyle",
-"t_hundun",
-"t_lei",
-"t_tuo",
-"t_taowu",
-"tq_xiqu",
-"t_yong",
-"t_taotie",
-"tq_chiyou",
 "nt_king",
 "tq_chen",
-"tq_gonggong"
+"t_taotie"
 ],
 "sec": 3,
 "chunk": 8
-},
-{
-"name": "y_ro_tianqing_0",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv.js"
-],
-"arg": {
-"com": {
-"core": 1,
-"comt": 1
-},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": false
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": false
-}
-]
-},
-"sec": 2.2,
-"chunk": 10,
-"ver": "y"
 },
 {
 "name": "y_ro_tianqing_1",
@@ -147,156 +45,12 @@
 "cells": [
 {
 "dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
 "boss": "tq_chen",
 "cls": "warrior",
 "ti": 0,
 "n": [
 0,
-8
+10
 ],
 "gear": "T2",
 "heroic": true
@@ -308,7 +62,7 @@
 "ti": 0,
 "n": [
 0,
-8
+10
 ],
 "gear": "T2",
 "heroic": true
@@ -320,7 +74,7 @@
 "ti": 0,
 "n": [
 0,
-8
+10
 ],
 "gear": "T2",
 "heroic": true
@@ -332,7 +86,7 @@
 "ti": 1,
 "n": [
 0,
-8
+10
 ],
 "gear": "T2",
 "heroic": true
@@ -344,7 +98,7 @@
 "ti": 1,
 "n": [
 0,
-8
+10
 ],
 "gear": "T2",
 "heroic": true
@@ -356,460 +110,21 @@
 "ti": 1,
 "n": [
 0,
-8
+10
 ],
 "gear": "T2",
 "heroic": true
 },
 {
 "dg": "tianqing",
-"boss": "tq_gonggong",
+"boss": "tq_chen",
 "cls": "warrior",
-"ti": 0,
+"ti": 2,
 "n": [
 0,
-8
+10
 ],
 "gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"heroic": true
-}
-]
-},
-"sec": 2.2,
-"chunk": 10,
-"ver": "y"
-},
-{
-"name": "y_ro_youdu_1",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv.js"
-],
-"arg": {
-"com": {
-"core": 1,
-"comt": 1
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"heroic": true
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
 "heroic": true
 }
 ]
@@ -838,7 +153,7 @@
 "ti": 0,
 "n": [
 0,
-8
+10
 ],
 "gear": "T3",
 "heroic": true
@@ -850,7 +165,7 @@
 "ti": 0,
 "n": [
 0,
-8
+10
 ],
 "gear": "T3",
 "heroic": true
@@ -862,7 +177,7 @@
 "ti": 0,
 "n": [
 0,
-8
+10
 ],
 "gear": "T3",
 "heroic": true
@@ -874,7 +189,7 @@
 "ti": 1,
 "n": [
 0,
-8
+10
 ],
 "gear": "T3",
 "heroic": true
@@ -886,7 +201,7 @@
 "ti": 1,
 "n": [
 0,
-8
+10
 ],
 "gear": "T3",
 "heroic": true
@@ -898,288 +213,10 @@
 "ti": 1,
 "n": [
 0,
-8
+10
 ],
 "gear": "T3",
 "heroic": true
-}
-]
-},
-"sec": 2.2,
-"chunk": 10,
-"ver": "y"
-},
-{
-"name": "y_st_youdu",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv.js"
-],
-"arg": {
-"com": {
-"core": 1,
-"comt": 1
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T1",
-"heroic": true,
-"play": "still"
-}
-]
-},
-"sec": 2.2,
-"chunk": 10,
-"ver": "y"
-},
-{
-"name": "y_st_tianqing",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv.js"
-],
-"arg": {
-"com": {
-"core": 2,
-"comt": 1
-},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"heroic": true,
-"play": "still"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-12
-],
-"gear": "T2",
-"heroic": true,
-"play": "still"
-}
-]
-},
-"sec": 2.2,
-"chunk": 10,
-"ver": "y"
-},
-{
-"name": "y_st_night",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv.js"
-],
-"arg": {
-"com": {
-"core": 3,
-"comt": 1
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-12
-],
-"gear": "T3",
-"heroic": true,
-"play": "still"
 },
 {
 "dg": "night",
@@ -1188,11 +225,10 @@
 "ti": 2,
 "n": [
 0,
-12
+10
 ],
 "gear": "T3",
-"heroic": true,
-"play": "still"
+"heroic": true
 }
 ]
 },
