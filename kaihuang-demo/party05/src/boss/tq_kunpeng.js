@@ -22,19 +22,35 @@
    const gap=Math.abs(angDiff(q.a,angle(a,u)))-q.half;
    return gap<PI/2&&d*dsin(gap)<=90&&d*dcos(gap)>=inner-1
  }
+ // 只把连续犯错的伤害记在本人身上。28 秒没失误即化冰，乘浪可立即清除。
+ function frost(g,b,s,u,k,name,stun=0){
+   const x=s.frost[u.id],n=g.t<x?.until?Math.min(x.n+1,3):1;
+   s.frost[u.id]={n,until:g.t+28};
+   hit(g,b,u,k*(1+.85*(n-1)),name,stun);
+   if(u===g.player)khReviewFault(g,id)
+ }
+ function surge(g,b,s,n,name){
+   if(!n)return;
+   // 算有冰霜的不同队员。同一个人连续中招不会被算成三个人。
+   const frozen=g.party.filter(u=>alive(u)&&s.frost[u.id]?.until>g.t);
+   if(n>=3||frozen.length>=3)khAftershock(g,b,name,.96)
+ }
  function splash(g,b,s,d){
    const a=b.arena,q=d.q,p=g.player;
    b.m7k=0;s.dive=null;s.beach={t:15,q};s.leaps++;
    let n=0;
    for(const u of g.party)if(alive(u)){
-     if(on(q,u)){n++;hit(g,b,u,.75,'裂冰坠海',2);if(u===p)khReviewFault(g,id)}
+     if(on(q,u)){
+       n++;frost(g,b,s,u,.75,'裂冰坠海',2);
+       if(alive(u))s.drift[u.id]={q,next:3.6,t:0,hits:0}
+     }
      else if(dist(a,u)<inner){
        const end=pt(a,angle(a,u),inner+58);
        hit(g,b,u,.30,'冰心震荡');u.x=end.x;u.y=end.y;clampB(g,u)
-     }else if(edge(a,q,u))s.ride[u.id]=g.t+10
+     }else if(edge(a,q,u)){s.ride[u.id]=g.t+10;delete s.frost[u.id]}
    }
    if(s.ride[p.id]===g.t+10&&alive(p))s.waves++;else s.hard=false;
-   if(n>=3)khAftershock(g,b,'坠海巨浪',.96);
+   surge(g,b,s,n,'坠海巨浪');
    const sea=g.m7.sea;
    if(sea.length>=2)sea.shift();
    sea.push(q);s.foam={q,t:.63};
@@ -47,7 +63,10 @@
    if(alive(p))pool.push(p);
    const gold=g.rnd()<.5;
    for(let i=0;i<(g.heroic?3:2)&&pool.length>=2;i++){
-     const u=i===0&&alive(p)?pool.pop():draw(),v=draw(),same=i%2?!gold:gold;
+     const u=i===0&&alive(p)?pool.pop():draw(),same=i%2?!gold:gold;
+     // 优先让连线需要换边；可选目标不足时仍能连线。
+     const options=pool.filter(v=>(wing(a,u)===wing(a,v))!==same);
+     const v=options.length?pool.splice(pool.indexOf(options[Math.floor(g.rnd()*options.length)]),1)[0]:draw();
      const side=wing(a,v);pairs.push({u,v,same,left:same?side:-side,right:side})
    }
    s.chain={pairs,t:6.5};
@@ -61,9 +80,9 @@
    if(w&&(w.t-=dt)<=0){
      let n=0;
      for(const q of w.pairs)if(alive(q.u)&&alive(q.v)&&(wing(a,q.u)===wing(a,q.v))!==q.same){
-       for(const u of [q.u,q.v]){hit(g,b,u,.6,'断羽',1.5);n++;if(u===g.player)khReviewFault(g,id)}
+       for(const u of [q.u,q.v]){frost(g,b,s,u,.6,'断羽',1.5);n++}
      }
-     if(n>=3)khAftershock(g,b,'断羽余震',.96);
+     surge(g,b,s,n,'断羽余震');
      s.chain=null;
      if(fast)s.shakeCd=2
    }
@@ -74,19 +93,19 @@
      let n=0;
      for(const u of g.party)if(alive(u)&&wing(a,u)===s.shake.k){
        u.x=a.x-s.shake.k*Math.max(45,Math.abs(u.x-a.x));clampB(g,u);n++;
-       hit(g,b,u,.45,'抖翅');if(u===g.player)khReviewFault(g,id)
+       frost(g,b,s,u,.45,'抖翅')
      }
-     if(n>=3)khAftershock(g,b,'抖翅余震',.96);
+     surge(g,b,s,n,'抖翅余震');
      s.shake=null
    }
  }
  khPlan(id,{
    name:'乘浪比翼',title:'北冥回响',
    notes:['把影子引到外冰，裂冰锁定再让开','抬坠海和断线的人，抖翅换边','裂冰外贴边乘浪，金线同翼，青线分翼'],
-   fault:['掉进裂冰或断羽','等影子锁定再跨过冰缝，认清金青两线'],
+   fault:['掉进裂冰或断羽','坠海后离开碎冰，乘浪清霜，金同翼青分翼'],
    init(g,b,s){
      if(!g.m7)m7Init(g);
-     Object.assign(s,{cd:10,leaps:0,waves:0,ride:{},linkCd:5,shakeCd:16});
+     Object.assign(s,{cd:10,leaps:0,waves:0,ride:{},frost:{},drift:{},linkCd:5,shakeCd:16});
      const a=b.arena;
      s.ice=Array.from({length:4},(_,i)=>({i,a:i*PI/2,half:PI/4,cx:a.x,cy:a.y,r:a.r,r0:inner,s:b.id}));
      delete g.m7.kunSteps;delete g.m7.kunEcho
@@ -97,13 +116,24 @@
      if(won&&s.hard)g.m7.kunEcho=1
    },
    damage(g,b,s,src,tg,n){return tg===b&&s.ride[src?.id]>g.t?n*1.25:n},
-   task(g,b,s,u){return s.shake||s.chain||s.dive?.locked&&s.dive||s.dive?.q},
+   task(g,b,s,u){return s.drift[u.id]||s.shake||s.chain||s.dive?.locked&&s.dive||s.dive?.q},
    tick(g,b,s,dt){
      const a=b.arena;
      if(!s.flying&&b.hp<=b.hpMax*.5&&!s.dive){
-       s.flying=true;s.beach=null;s.foam=null;b.m7k=0;g.m7.sea.length=0
+       s.flying=true;s.beach=null;s.foam=null;s.drift={};b.m7k=0;g.m7.sea.length=0
      }
      if(s.flying){wings(g,b,s,dt);return}
+     // m7Moves 只负责把脚点推回岸线。跌进海里的人仍须挪出碎冰，晕完后有 1.6 秒上岸。
+     for(const u of g.party){
+       const v=s.drift[u.id];if(!v)continue;
+       if(!alive(u)||!g.m7.sea.includes(v.q)||!m7InSec(v.q,u.x,u.y,58)){
+         delete s.drift[u.id];continue
+       }
+       if((v.t+=dt)>=v.next){
+         v.next+=1;
+         hit(g,b,u,Math.min(.52,.17+.09*v.hits++),'碎冰溺水')
+       }
+     }
      if(s.foam&&(s.foam.t-=dt)<=0)s.foam=null;
      const h=s.beach;
      if(h){
@@ -134,6 +164,7 @@
    },
    duty(g,b,s,u){
      const a=b.arena,d=s.dive,w=s.chain;
+     if(s.drift[u.id])return walk(g,u,a,48);
      if(d){
        if(!d.locked){
          if(u===g.tank||u===g.player)return walk(g,u,pt(a,d.q.a,183),24);
@@ -205,6 +236,20 @@
          if(q.u===g.player||q.v===g.player)label(c,g.player,(q.same?'同翼 ':'分翼 ')+Math.ceil(s.chain.t),col,28)
        }
      }
+     for(const u of g.party)if(alive(u)&&s.drift[u.id]){
+       circle(c,u,29,'#a2e8ff','#65d2ef4c',2);
+       if(u===g.player){
+         const v=s.drift[u.id],shore=m7SeaOut(v.q,u,85);
+         const goal=m7InSea(g.m7,shore.x,shore.y,18)?pt(a,angle(a,u),45):shore;
+         const bearing=angle(u,goal),tip=pt(u,bearing,62+5*dsin(t*7));
+         circle(c,goal,18,'#80ffc9','#53eebe4d',3);
+         line(c,pt(u,bearing,23),tip,'#98ffd4',4);
+         for(const sign of [-1,1])line(c,tip,pt(tip,bearing+PI+sign*.58,18),'#98ffd4',4);
+         label(c,u,v.hits?'离开碎冰':('离开碎冰 '+Math.ceil(v.next-v.t)+'秒'),'#defbff',27)
+       }
+     }
+     const f=s.frost[g.player.id];
+     if(!s.drift[g.player.id]&&f?.until>g.t)label(c,g.player,'霜痕 '+f.n+'层 · '+Math.ceil(f.until-g.t)+'秒','#b5eeff',45);
      if(s.ride[g.player.id]>g.t)label(c,g.player,'乘浪 '+Math.ceil(s.ride[g.player.id]-g.t),'#79ffe1',30);
      c.restore()
    }

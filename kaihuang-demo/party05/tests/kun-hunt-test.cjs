@@ -53,7 +53,17 @@ function hunt(){
       check.equal(st.dive,null);check.equal(st.leaps,n);
       check.equal(G.m7.sea.length,1,'裂冰成为海');
       check.equal(st.ride[G.player.id]>G.t,who!==G.player);
-      if(who)check.ok(who.stun>0&&who.hp<hp,'留在冰上的人坠海');
+      if(who){
+        check.ok(who.stun>0&&who.hp<hp,'留在冰上的人坠海');
+        if(st.drift){
+          m7Moves(G,TICK);
+          check.ok(st.drift[who.id],'自动上岸仍需离开碎冰');
+          const before=who.hp;
+          for(let i=0;i<75;i++)step();
+          check.equal(who.hp,before,'昏迷结束后应留出自救时间');
+          place(who,0,45);step();check.ok(!st.drift[who.id]);
+        }
+      }
       G.ev.length=0;
       return
     }
