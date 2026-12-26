@@ -23,9 +23,11 @@
    return gap<PI/2&&d*dsin(gap)<=90&&d*dcos(gap)>=inner-1
  }
  // 只把连续犯错的伤害记在本人身上。28 秒没失误即化冰，乘浪可立即清除。
- function frost(g,b,s,u,k,name,stun=0){
+ function frost(g,b,s,u,k,name,stun=0,fall=false){
    const x=s.frost[u.id],n=g.t<x?.until?Math.min(x.n+1,3):1;
    s.frost[u.id]={n,until:g.t+28};
+   // 普通无霜痕的首次坠海按 75% 血结算，抵消额外机制加成，保留狂暴和角色减伤。
+   if(fall&&!g.heroic&&n===1)k/=Math.max(1,b.khRaidTune?.[2]||1);
    hit(g,b,u,k*(1+.85*(n-1)),name,stun);
    if(u===g.player)khReviewFault(g,id)
  }
@@ -41,7 +43,7 @@
    let n=0;
    for(const u of g.party)if(alive(u)){
      if(on(q,u)){
-       n++;frost(g,b,s,u,.75,'裂冰坠海',2);
+       n++;frost(g,b,s,u,.75,'裂冰坠海',2,true);
        if(alive(u))s.drift[u.id]={q,next:3.6,t:0,hits:0}
      }
      else if(dist(a,u)<inner){

@@ -56,6 +56,9 @@ function hunt(){
       if(who){
         check.ok(who.stun>0&&who.hp<hp,'留在冰上的人坠海');
         if(st.drift){
+          if(who===G.player&&!G.heroic){
+            check.ok(who.alive&&Math.abs(hp-who.hp-who.hpMax*.75)<=1,'普通无霜痕坠海应扣 75% 最大生命');
+          }
           m7Moves(G,TICK);
           check.ok(st.drift[who.id],'自动上岸仍需离开碎冰');
           const before=who.hp;
@@ -209,6 +212,25 @@ function hunt(){
   check.equal(CH.khKunScales,2);
   check.equal(CH.khLoot.length,1);
   khCheckImport(JSON.parse(khReadDisk()));
+  // 普通首次坠海保留自救机会，不提供锁血。残血和带霜痕复犯依然会死。
+  if(uses(bird))for(const repeat of [false,true]){
+    enter();
+    const b=G.bossU[0],p=G.player;
+    bpBegin(G,b);
+    const st=G.bp;
+    if(repeat){
+      wave(1,p);
+      check.ok(st.frost[p.id].until>G.t);
+      p.hp=p.hpMax;
+    }else p.hp=Math.floor(p.hpMax*.50);
+    const q=st.ice[1];
+    for(const u of G.party)Object.assign(u,tqPlanKit.pt(b.arena,u===p?q.a:PI,210));
+    st.dive={q,t:TICK/2,locked:true,dir:q.a};
+    bpTick(G,TICK);
+    check.equal(st.frost[p.id].n,repeat?2:1);
+    check.ok(!p.alive,repeat?'带霜痕复犯仍会被击杀':'残血坠海仍会被击杀');
+    check.ok(!st.drift[p.id],'阵亡没有自救状态');
+  }
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
