@@ -150,16 +150,18 @@ function socLastLine(m, gk) { const w = socWho(m); return '<div class="ln' + (gk
 function socLatest(n) { const W = SAVE.soc; if (!W || !CH) return []; const a = (W.log[CH.fac] || []).slice(-n).map(m => [m, 0]).concat(CH.guild ? CH.guild.log.slice(-n).map(m => [m, 1]) : []); a.sort((x, y) => x[0].t - y[0].t); return a.slice(-n) }
 /* ================= 主城：左下角两个键 + 一条最新消息 + 点人看资料卡 ================= */
 function socialCity() {
+  // 世界推进出错时，聊天、好友、公会的入口也要照常出来。
+  const step=fn=>{try{return fn()}catch(e){console.error(e)}};
   try {
-    socCss(); socEnsure(); const bar = $('#cbar'); if (!bar || !CH) return;
+    socCss(); step(socEnsure); const bar = $('#cbar'); if (!bar || !CH) return;
     const g = CH.guild, dot = khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow());
     const mk = (k, n, cls, dt) => { const b = document.createElement('button'); b.className = 'btn cb ' + cls + (dt ? ' dot' : ''); b.innerHTML = '<canvas data-soc="' + k + '" width="44" height="44" style="width:22px;height:22px"></canvas>' + n; b.onclick = () => { sfx('click'); openSoc(k === 'chat' ? 'w' : 'g') }; return b };
     for (const e of bar.querySelectorAll('.socb,.socb2')) e.remove();
     bar.insertBefore(mk('guild', '公会', 'socb2', dot), bar.firstChild); bar.insertBefore(mk('chat', '聊天', 'socb', 0), bar.firstChild); paintSocIcons(bar);
     let s = $('#soc-strip'); if (!s) { s = document.createElement('button'); s.id = 'soc-strip'; $('#s-city').appendChild(s); s.onclick = () => { sfx('click'); openSoc('w') } }
-    khRelTick(SAVE.soc,socNow());
+    step(()=>khRelTick(SAVE.soc,socNow()));
     khRelGate(bar);
-    socStrip();
+    step(socStrip);
     const sc = $('#s-city'); if (!sc.dataset.soc) { sc.dataset.soc = '1'; sc.addEventListener('click', e => { if (e.target !== sc || khCityArt.tour.on) return; const p = toLog(e), h = SOCU.folkHit.find(f => p.x >= f.x0 && p.x <= f.x1 && p.y >= f.y0 && p.y <= f.y1); if (h) { sfx('click'); socCard(h.i) } }) }
   } catch (e) { console.error(e) }
 }

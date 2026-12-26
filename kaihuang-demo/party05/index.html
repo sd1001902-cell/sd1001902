@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e4fef981aff7">
+<meta name="kh-ver" content="7d40152845fc">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -22565,7 +22565,7 @@ rows(g.mem);rows(g.app?.list);rows(g.ev);rows(g.aff?.cases);rows([g.aff?.offer])
 for(const r of g.chronicle||[])add(r.ids);
 for(const r of g.auto?.reports||[]){keep.add(r.lead);rows(r.team);rows(r.chat)}
 for(const a of g.auto?.pending||[])add(a.ids);
-for(const ids of Object.values(g.auto?.busy||{}))add(ids);
+for(const ids of Object.values(g.auto?.busy||{}))if(Array.isArray(ids))add(ids);
 }
 for(const log of channels)rows(log);
 if(W===SAVE.soc){
@@ -22595,7 +22595,10 @@ if (W.d >= today) return; if (today - W.d > SOC_CATCH) W.d = today - SOC_CATCH;
 const used = new Set(W.P.map(p => p.n));
 const inGuild = new Set(SAVE.chars.flatMap(ch=>ch.guild?.mem.map(m=>m.i)||[]));
 until=Math.min(today,Math.max(W.d+1,until));
+let at=W.d;
+try {
 for (let d = W.d + 1; d <= until; d++) {
+at = d;
 const live = d === today; SOC_AT = d - 1;
 if(d>today-14)khLifeDay(W,d-1);
 if(d>today-7)khJourneyDay(W,d-1);
@@ -22620,7 +22623,8 @@ if(d>W.d0&&W.P.length>=SOC_MAX)socNewFaces(W,d,used);
 if (d > W.d0 && W.P.length < SOC_MAX) { const R = socR(W.seed, d, 31), n = 2 + Math.floor(R() * 3); for (let k = 0; k < n && W.P.length < SOC_MAX; k++) W.P.push(socNew(W, W.P.length, d, 1, used)) }
 if (d > W.d0) socTopUp(W, d, used); SOC_AT = d;
 }
-W.d = until; SOC_AT = -1;
+at = until;
+} finally { W.d = at; SOC_AT = -1 }
 }
 function socEv(W, d, today, e) { if (d === today) W.ev.push(e); else if (d === today - 1 && e.k !== 'kick') socSys(W, e) }
 function socSys(W, e) { khSagaMilestone(W,e); if(e.k==='fk'&&socInMyGuilds(e.i))return; const p = W.P[e.i], g = p.u >= 0 ? '【' + SOC_GUILDS[p.f][p.u] + '】' : ''; socPush(W.log[p.f], { t: e.t, s: -2, x: e.k === 'cap' ? '恭喜 ' + g + p.n + ' 升到了 ' + e.lv + ' 级' : '恭喜 ' + g + p.n + ' 首次击败了 ' + socShort(MOB[e.b].n) }); if (e.t > socNow() - 90e3 && SOC.rnd() < .55) socFollow(W, p.f, 'w', e.k === 'cap' ? SOC_T.capR : SOC_T.fkR, { name: p.n, boss: socShort(MOB[e.b] ? MOB[e.b].n : '') }, 1 + Math.floor(SOC.rnd() * 2), p.i) }
@@ -57063,16 +57067,18 @@ function socLastLine(m, gk) { const w = socWho(m); return '<div class="ln' + (gk
 function socLatest(n) { const W = SAVE.soc; if (!W || !CH) return []; const a = (W.log[CH.fac] || []).slice(-n).map(m => [m, 0]).concat(CH.guild ? CH.guild.log.slice(-n).map(m => [m, 1]) : []); a.sort((x, y) => x[0].t - y[0].t); return a.slice(-n) }
 /* ================= 主城：左下角两个键 + 一条最新消息 + 点人看资料卡 ================= */
 function socialCity() {
+  // 世界推进出错时，聊天、好友、公会的入口也要照常出来。
+  const step=fn=>{try{return fn()}catch(e){console.error(e)}};
   try {
-    socCss(); socEnsure(); const bar = $('#cbar'); if (!bar || !CH) return;
+    socCss(); step(socEnsure); const bar = $('#cbar'); if (!bar || !CH) return;
     const g = CH.guild, dot = khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow());
     const mk = (k, n, cls, dt) => { const b = document.createElement('button'); b.className = 'btn cb ' + cls + (dt ? ' dot' : ''); b.innerHTML = '<canvas data-soc="' + k + '" width="44" height="44" style="width:22px;height:22px"></canvas>' + n; b.onclick = () => { sfx('click'); openSoc(k === 'chat' ? 'w' : 'g') }; return b };
     for (const e of bar.querySelectorAll('.socb,.socb2')) e.remove();
     bar.insertBefore(mk('guild', '公会', 'socb2', dot), bar.firstChild); bar.insertBefore(mk('chat', '聊天', 'socb', 0), bar.firstChild); paintSocIcons(bar);
     let s = $('#soc-strip'); if (!s) { s = document.createElement('button'); s.id = 'soc-strip'; $('#s-city').appendChild(s); s.onclick = () => { sfx('click'); openSoc('w') } }
-    khRelTick(SAVE.soc,socNow());
+    step(()=>khRelTick(SAVE.soc,socNow()));
     khRelGate(bar);
-    socStrip();
+    step(socStrip);
     const sc = $('#s-city'); if (!sc.dataset.soc) { sc.dataset.soc = '1'; sc.addEventListener('click', e => { if (e.target !== sc || khCityArt.tour.on) return; const p = toLog(e), h = SOCU.folkHit.find(f => p.x >= f.x0 && p.x <= f.x1 && p.y >= f.y0 && p.y <= f.y1); if (h) { sfx('click'); socCard(h.i) } }) }
   } catch (e) { console.error(e) }
 }
@@ -58725,6 +58731,10 @@ function chat(log){for(const m of arr(log))plain(m,'x')}
 if(W?.life!==undefined&&!check(()=>khSagaValid(W))){
 delete W.life;
 for(const c of arr(save.chars))if(c)delete c.khSagaSeen;
+}
+if(Array.isArray(W?.ev)&&Number.isInteger(W.d)&&W.ev.some(e=>e?.t>=socT(W.d+1,8))){
+W.ev=W.ev.filter(e=>!(e?.t>=socT(W.d+1,0)));
+for(const p of arr(W.P))if(p?.wk>W.d-W.d0+1)p.wk=1;
 }
 chat(W?.log?.seal);chat(W?.log?.star);
 for(const p of arr(W?.P)){

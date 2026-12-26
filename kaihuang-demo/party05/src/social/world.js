@@ -193,7 +193,8 @@ function socNewFaces(W,d,used){
     for(const r of g.chronicle||[])add(r.ids);
     for(const r of g.auto?.reports||[]){keep.add(r.lead);rows(r.team);rows(r.chat)}
     for(const a of g.auto?.pending||[])add(a.ids);
-    for(const ids of Object.values(g.auto?.busy||{}))add(ids);
+    // busy 里除了各时段名单，还有一个记日期的数字 d。
+    for(const ids of Object.values(g.auto?.busy||{}))if(Array.isArray(ids))add(ids);
   }
   for(const log of channels)rows(log);
   if(W===SAVE.soc){
@@ -224,7 +225,11 @@ function socDays(W, today, until=today) {
   const used = new Set(W.P.map(p => p.n));
   const inGuild = new Set(SAVE.chars.flatMap(ch=>ch.guild?.mem.map(m=>m.i)||[]));
   until=Math.min(today,Math.max(W.d+1,until));
+  let at=W.d;
+  // 中途出错也要把日期往前记。否则下次又从同一天算起，居民等级和事件会越滚越多。
+  try {
   for (let d = W.d + 1; d <= until; d++) {
+    at = d;
     const live = d === today; SOC_AT = d - 1;
     if(d>today-14)khLifeDay(W,d-1);
     // 上一日的作息尚未被覆盖。离线见闻仅补最近七天，保留更早的师门、等级和交情。
@@ -252,7 +257,8 @@ function socDays(W, today, until=today) {
     if (d > W.d0 && W.P.length < SOC_MAX) { const R = socR(W.seed, d, 31), n = 2 + Math.floor(R() * 3); for (let k = 0; k < n && W.P.length < SOC_MAX; k++) W.P.push(socNew(W, W.P.length, d, 1, used)) }      // 每天有几个新人进来
     if (d > W.d0) socTopUp(W, d, used); SOC_AT = d;
   }
-  W.d = until; SOC_AT = -1;
+  at = until;
+  } finally { W.d = at; SOC_AT = -1 }
 }
 /* 公告：今天的排进 W.ev 等时间到了再出；之前的直接写进频道（带当时的时间） */
 function socEv(W, d, today, e) { if (d === today) W.ev.push(e); else if (d === today - 1 && e.k !== 'kick') socSys(W, e) }

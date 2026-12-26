@@ -493,6 +493,11 @@ function khRepair(save){
     delete W.life;
     for(const c of arr(save.chars))if(c)delete c.khSagaSeen;
   }
+  // 旧版跨日出错时每秒重推一次，明天的事件会重复堆进来。世界还没走到的那天，事件全部作废，由新版重排。
+  if(Array.isArray(W?.ev)&&Number.isInteger(W.d)&&W.ev.some(e=>e?.t>=socT(W.d+1,8))){
+    W.ev=W.ev.filter(e=>!(e?.t>=socT(W.d+1,0)));
+    for(const p of arr(W.P))if(p?.wk>W.d-W.d0+1)p.wk=1;       // 差评一天最多记一次，超过天数的是重推出来的
+  }
   chat(W?.log?.seal);chat(W?.log?.star);
   for(const p of arr(W?.P)){
     kit(p?.kit,'soc.'+p?.i);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
