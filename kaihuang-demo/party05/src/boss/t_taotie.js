@@ -250,10 +250,8 @@ khPlan('t_taotie',{
   target(g,b,s,u){return u.belly?.mob||b},
   heal(g,b,s,u,v,amt){return u&&!!u.belly!==!!v.belly?0:amt},
   damage(g,b,s,u,v,amt,o){return u&&!!u.belly!==!!v.belly&&o.khN!=='胃酸'?0:u?.team===0&&s.full[u.id]>g.t?amt*1.15:amt},
-  draw(c,g,b,s,t){
-    if(g.player.belly){
-      const v=s.belly;ydSign(c,v,'胃结 · '+Math.ceil(v.end-g.t)+'秒','#ffdfab',-82,15);return
-    }
+  ground(c,g,b,s,t){
+    if(g.player.belly)return;
     if(s.go){
       const w=s.go;
       ydDisc(c,w,80,'#ffb76a','#ef81343d',3);
@@ -261,8 +259,17 @@ khPlan('t_taotie',{
         const a=TAU*i/16,d=88+((i*.27-t*.8)%1+1)%1*181;
         ydPathInk(c,[ydPolar(w,a,d),ydPolar(w,a+.05,d+30),ydPolar(w,a+.14,d+57)],'#ffe3bd86',2)
       }
-      ydSign(c,w,'进嘴 · '+Math.ceil(w.until-g.t),'#fed58c',-68)
     }
+    // 反刍出来的鼓、风和枯地，两层都用原首领的画法。
+    if(s.drum)ydDrumGround(c,g,b,s);
+    if(s.wind)ydWindGround(c,g,b,s);
+    ydFeiGround(c,g,b,s)
+  },
+  draw(c,g,b,s,t){
+    if(g.player.belly){
+      const v=s.belly;ydSign(c,v,'胃结 · '+Math.ceil(v.end-g.t)+'秒','#ffdfab',-82,15);return
+    }
+    if(s.go)ydSign(c,s.go,'进嘴 · '+Math.ceil(s.go.until-g.t),'#fed58c',-68);
     if(s.belly)ydSign(c,b,'腹内 '+s.belly.people.length+' · '+Math.ceil(s.belly.end-g.t)+'秒','#ffd3ad',-103);
     if(s.drum)ydDrumDraw(c,g,b,s);
     if(s.wind)ydWindDraw(c,g,b,s);

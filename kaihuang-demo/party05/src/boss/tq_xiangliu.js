@@ -159,27 +159,29 @@
      if(focus===b||s.heads.includes(focus))return focus;
      return near(u,s.heads.filter(h=>alive(h)&&h!==lead))||b
    },
-   draw(c,g,b,s,t){
-     c.save();
+   ground(c,g,b,s,t){
+     for(const v of b.m7h?.slots||[])circle(c,v,34,'#5d9381','#214b4944',1);
      for(const q of s.spits){
        circle(c,q,q.r,'#acfb68','#5792236a');circle(c,q,q.r*(1-q.t/2),'#ecff98');
-       if(q.dose){circle(c,q,q.r,'#adff77','#577f35a8');continue}
-       const f=q.t/2;if(alive(q.h))circle(c,{x:q.x+(q.h.x-q.x)*f,y:q.y+(q.h.y-q.y)*f-140*f*(1-f)},10,'#d3ffd1','#77c738')
+       if(q.dose)circle(c,q,q.r,'#adff77','#577f35a8')
      }
-     for(const v of b.m7h?.slots||[])circle(c,v,34,'#5d9381','#214b4944',1);
      for(const h of s.heads){
        const lead=h===s.song?.lead;
-       circle(c,h,lead?45+5*dsin(t*6):28,lead?'#ffdb58':h.bite?'#ff996a':'#79e5b1',lead?'#eab84144':null,lead?4:2);
-       if(lead)label(c,h,'领唱 '+Math.ceil(s.song.t),'#ffe37b',-47);
-       else if(h.bite){
-         for(const d of [-1,1])line(c,{x:h.x+d*21,y:h.y+18},{x:h.x+d*13,y:h.y+36},'#ffeed4',3)
-       }
+       circle(c,h,lead?45+5*dsin(t*6):28,lead?'#ffdb58':h.bite?'#ff996a':'#79e5b1',lead?'#eab84144':null,lead?4:2)
      }
-     for(const q of s.necks){
-       circle(c,q,q.r,'#a6fb7a','#759c3a65');circle(c,q,q.r*(1-q.p/1.5),'#efffb2');
-       label(c,q,Math.ceil(q.t),'#daff95',4)
+     for(const q of s.necks){circle(c,q,q.r,'#a6fb7a','#759c3a65');circle(c,q,q.r*(1-q.p/1.5),'#efffb2')}
+   },
+   draw(c,g,b,s){
+     // 半空中的毒涎和咬首的牙留在上层。
+     for(const q of s.spits)if(!q.dose&&alive(q.h)){
+       const f=q.t/2;
+       circle(c,{x:q.x+(q.h.x-q.x)*f,y:q.y+(q.h.y-q.y)*f-140*f*(1-f)},10,'#d3ffd1','#77c738')
      }
-     c.restore()
+     for(const h of s.heads){
+       if(h===s.song?.lead)label(c,h,'领唱 '+Math.ceil(s.song.t),'#ffe37b',-47);
+       else if(h.bite)for(const d of [-1,1])line(c,{x:h.x+d*21,y:h.y+18},{x:h.x+d*13,y:h.y+36},'#ffeed4',3)
+     }
+     for(const q of s.necks)label(c,q,Math.ceil(q.t),'#daff95',4)
    }
  })
 })();

@@ -96,8 +96,7 @@ function ydFeiDuty(g,b,s,u){
   if(!melee)u.ai.goal=best;
   return ydAim(g,u,best,7,b)
 }
-function ydFeiDraw(c,g,b,s,t){
-  c.save();
+function ydFeiGround(c,g,b,s){
   for(const f of s.fields.concat(s.green)){
     const color=f.until?'#86f495':f.dead?'#bd9861':'#ffda58';
     ydDisc(c,f,f.r,color,f.until?'#3cc75a50':f.dead?'#130f18a8':'#f8ca365e',1.8);
@@ -106,6 +105,10 @@ function ydFeiDraw(c,g,b,s,t){
       ydPathInk(c,[{x:q.x-6,y:q.y-6*d},q,{x:q.x+3,y:q.y-14*d}],color+'a3',1.3)
     }
   }
+}
+// 病气冒在人头上，枯地铺在脚下。
+function ydFeiDraw(c,g,b,s,t){
+  c.save();
   for(const u of liveP(g))if(hasBuff(u,'dot')?.fei===b.id){
     const [x,y]=W2S(u.x,u.y);
     for(let i=0;i<5;i++){
@@ -150,5 +153,5 @@ khPlan('t_fei',{
   },
   task(g,b,s,u){return hasBuff(u,'dot')?.ydJob||s.task},
   damage(g,b,s,u,v,amt,o){return u===b&&v.team===0&&o.khN==='疫云'?ydCloudCap(g,b,s,v,amt,o):amt},
-  duty:ydFeiDuty,draw:ydFeiDraw
+  duty:ydFeiDuty,ground:ydFeiGround,draw:ydFeiDraw
 });
