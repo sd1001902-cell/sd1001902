@@ -24,4 +24,12 @@ module.exports=function(g,b,s,assert){
  k.tick(g,b,s,TICK);assert(s.drift[p.id]);
  assert.equal(k.duty(g,b,s,p),1);
  Object.assign(p,pt(a,0,65));k.tick(g,b,s,TICK);assert(!s.drift[p.id]);
+ // 首领搁浅时，站位点落在海里的远程就地站住，不顶着岸边走。
+ const u=g.party.find(u=>!CLS[u.cls].auto?.melee&&roleOf(u)==='dps');
+ if(u){
+   s.beach={t:9,q:s.ice[0]};s.dive=s.chain=s.shake=null;g.zones.length=0;Object.assign(b,pt(a,0,102));
+   g.m7.sea=[s.ice[0]];Object.assign(u,pt(a,PI/4+.12,300));b.face=PI;u.mx=u.my=0;
+   for(let i=0;i<150&&k.duty(g,b,s,u)===1;i++){u.x+=u.mx*5;u.y+=u.my*5;assert(!m7InSea(g.m7,u.x,u.y,0));u.mx=u.my=0}
+   assert.equal(k.duty(g,b,s,u),2);assert(!u.mx&&!u.my);assert(dist(u,b)-b.r<CLS[u.cls].rng)
+ }
 }

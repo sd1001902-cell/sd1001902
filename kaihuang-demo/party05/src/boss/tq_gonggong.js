@@ -3,6 +3,8 @@
  const {alive,angle,pt,near,walk,hit,stun,circle,line,label}=tqPlanKit;
  const id='tq_gonggong',ram=MOB[id].m7.find(a=>a.k==='ram');
  MOB[id].m7=[];
+ // 每个新招只在本场头一次出现时说一句。
+ const tip=(g,s,k,t)=>{const m=s.told??={};if(!m[k]){m[k]=1;khCall(g,'bpTip',t)}};
  function height(a,u){return u.x*a.x+u.y*a.y}
  function choose(g,b,s){
    const p=g.player,left=s.cols.filter(q=>q.alive);
@@ -14,6 +16,7 @@
    const tank=off&&stacks(off)>=2?tanks.find(u=>!stacks(u))||off:off;
    const dur=Math.max(3.6,tank?(dist(tank,gold)-35)/Math.max(65,tank.spd-s.rate)+.74:0);
    b.bc={id:'tqRam',n:'触柱',dur,t:0,hard:1};b.swing=null;b.face=angle(b,pole);
+   tip(g,s,'ram','触柱 · 坦克站金圈挡，站蓝圈一秒就放它撞断');
    bpRound(g);s.ram={pole,gold,blue,tank,t:dur,held:0};
  }
  function resolve(g,b,s,r){
@@ -41,6 +44,7 @@
          places[u.id]=q;room.set(q,room.get(q)-1)
        }
        s.wave={t:4,dir,places};
+       tip(g,s,'wave','换边浪 · 站上断柱石墩，一墩四人');
      }
      khAftershock(g,b,'天柱断裂',.36);
    }
@@ -51,8 +55,8 @@
      s.dir&&height(s.dir,u)-height(s.dir,b.arena)>b.arena.r-100)
  }
  khPlan(id,{
-   name:'天倾',notes:['金圈拦柱，撞伤高了换人','撞伤会叠，留群疗接洪荒','站蓝圈放倒柱子，沿上坡输出，洪荒时离开水涡'],
-   fault:['陷入洪水','往上坡和内圈走，换边浪时上石墩'],title:'补天石',
+   name:'天倾',notes:['金圈拦柱，撞伤高了换人','撞伤会叠，留群疗接洪荒','站蓝圈放倒柱子，沿上坡输出，洪荒往里靠'],
+   fault:['陷入洪水','往上坡和内圈走，别踩外圈的水'],title:'补天石',hardTip:'一次不挡，四根天柱全撞断',
    init(g,b,s){
      Object.assign(s,{cd:12,ph:1,bruise:{},count:0,blocked:0,dir:null,rate:0,slope:0,tilt:0,destTilt:0,water:1,ramp:5,pressure:0});
      const a=b.arena;
@@ -79,7 +83,7 @@
        s.pressure+=s.count===4?.032:.016;
        // 洪荒退潮在领队脚下留下低洼水涡；一拍预警后按洪水结算，连续浸泡会冲垮防线。
        const lead=bpLeader(g);
-       if(g.heroic&&lead)s.eddy={x:lead.x,y:lead.y,r:76,warn:1.7,t:5}
+       if(g.heroic&&lead){s.eddy={x:lead.x,y:lead.y,r:76,warn:1.7,t:5};tip(g,s,'eddy','水涡 · 脚下变蓝就挪开')}
      }
      s.cd-=dt;
      if(!s.roar&&!s.jump&&!s.ram&&s.cd<=0){s.cd+=24;choose(g,b,s)}
@@ -141,7 +145,19 @@
        if(isTank(g,u)&&r.release&&dist(u,r.gold)<85)return walk(g,u,a,20)
      }
      const shelter=s.wave?.places[u.id];if(shelter)return walk(g,u,shelter,24);
+     const melee=CLS[u.cls].auto?.melee;
      if(s.eddy&&dist(u,s.eddy)<s.eddy.r+8){
+       // 水涡总在首领脚边，近战绕着首领换一面站就行，不用退到场中间。
+       if(melee&&u.id!==b.target){
+         let best,cost=Infinity;
+         for(let i=0;i<16;i++){
+           const q=pt(b,i*PI/8,b.r+34);
+           if(dist(q,s.eddy)<s.eddy.r+u.r+8||wet(b,s,q)||dist(q,a)>a.r-u.r)continue;
+           const v=dist(u,q)+(s.dir&&height(s.dir,q)>height(s.dir,b)-18?60:0);
+           if(v<cost){cost=v;best=q}
+         }
+         if(best)return walk(g,u,best,10)
+       }
        const dir=angle(s.eddy,a);
        return walk(g,u,pt(s.eddy,dir+((u.id%5)-2)*.48,s.eddy.r+55),12)
      }
@@ -152,7 +168,7 @@
      const t=datan2(-s.dir.y,-s.dir.x);
      if(b.target===u.id)return walk(g,u,pt(a,t,Math.min(180,inner-30)),22);
      if(height(s.dir,u)<height(s.dir,b)-38||g.zones.some(z=>z.team===0&&inZone(z,u.x,u.y,14)))return 0;
-     const melee=CLS[u.cls].auto?.melee,q=pt(b,t+(u.id%5-2)*.31,melee?b.r+38:280);
+     const q=pt(b,t+(u.id%5-2)*.31,melee?b.r+38:280);
      return walk(g,u,dist(a,q)>inner?pt(a,angle(a,q),inner):q,17)
    },
    draw(c,g,b,s,t){
