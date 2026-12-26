@@ -63,13 +63,16 @@
          if(u){h.target=u.id;hit(g,b,u,isTank(g,u)?.12:.35,'蛇噬')}
        }
      }
+     // 英雄毒涎落地有短暂残留。首击仍可治疗，连续留在同一滩毒里才会叠层。
      for(const q of s.spits.slice())if((q.t-=dt)<=0){
-       s.spits.splice(s.spits.indexOf(q),1);
+       q.dose=(q.dose||0)+1;
+       if(g.heroic&&q.dose<3)q.t=1.5;
+       else s.spits.splice(s.spits.indexOf(q),1);
        for(const u of g.party)if(alive(u)&&dist(q,u)<=q.r){
          const old=s.poison[u.id],n=g.heroic&&old?.until>g.t?Math.min(3,old.n+1):1;
          s.poison[u.id]={until:g.t+18,n};
          hit(g,b,u,.26*n,'毒涎');if(u===g.player)khReviewFault(g,id);
-         if(n>=3)khAftershock(g,b,'蛇毒入血',.45,3,[24,.7,1.06])
+         if(n>=3&&old?.n<3)khAftershock(g,b,'蛇毒入血',.45,3,[24,.7,1.06])
        }
      }
      if(s.six!==null&&g.t-s.six>10)s.six=null;
@@ -108,7 +111,7 @@
    duty(g,b,s,u){
      const spit=s.spits.find(q=>dist(u,q)<q.r+9);
      if(spit){
-       const p=tqPlanKit.pt(spit,tqPlanKit.angle(spit,b.arena),93);
+       const p=tqPlanKit.pt(spit,tqPlanKit.angle(spit,u),93);
        return walk(g,u,p,7)
      }
      const q=s.necks.find(q=>q.by===u.id);if(q)return walk(g,u,q,19);
@@ -126,6 +129,7 @@
      c.save();
      for(const q of s.spits){
        circle(c,q,q.r,'#acfb68','#5792236a');circle(c,q,q.r*(1-q.t/2),'#ecff98');
+       if(q.dose){circle(c,q,q.r,'#adff77','#577f35a8');continue}
        const f=q.t/2;if(alive(q.h))circle(c,{x:q.x+(q.h.x-q.x)*f,y:q.y+(q.h.y-q.y)*f-140*f*(1-f)},10,'#d3ffd1','#77c738')
      }
      for(const v of b.m7h?.slots||[])circle(c,v,34,'#5d9381','#214b4944',1);
