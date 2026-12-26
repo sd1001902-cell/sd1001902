@@ -26,7 +26,9 @@
    s.posture=next;s.change=s.taken.size?12:16;s.strike=next?.id==='hook'?7:3
  }
  function take(g,b,s,f,q){
-   s.taken.add(q.id);f.n++;if(f.n>=2)s.hard=true;
+   s.taken.add(q.id);
+   if(s.taken.has('spear')&&s.taken.size<=3)khCall(g,'chiSpear','矛 · 全团增伤 '+2*s.taken.size+'%');
+   f.n++;if(f.n>=2)s.hard=true;
    if(s.posture===q)advance(s);
    s.change=Math.min(s.change,12);
    f.stop=null;f.want=null;f.held=0;
@@ -81,7 +83,11 @@
    },
    damage(g,b,s,src,tg,n){
      if(tg.team===0)return s.taken.has('axe')?n*.94:n;
-     if(tg===b&&src?.team===0)return n*(s.taken.has('spear')?1.06:1)*(s.taken.has('yue')&&b.hp<b.hpMax*.30?1.1:1);
+     if(tg===b&&src?.team===0){
+       // 先夺矛有起手收益，后续夺兵叠满；不让第一轮就锁死全场最优解。
+       const spear=s.taken.has('spear')?1+.02*Math.min(3,s.taken.size):1;
+       return n*spear*(s.taken.has('yue')&&b.hp<b.hpMax*.30?1.12:1)
+     }
      return n
    },
    speed(g,b,s,u){return u.team===0&&s.taken.has('hook')?1.1:1},

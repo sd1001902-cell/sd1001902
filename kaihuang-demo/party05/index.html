@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="53a1a5720093">
+<meta name="kh-ver" content="620d84b2615e">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -76301,7 +76301,9 @@ const i=s.posts.indexOf(s.posture),next=s.posts.slice(i+1).concat(s.posts.slice(
 s.posture=next;s.change=s.taken.size?12:16;s.strike=next?.id==='hook'?7:3
 }
 function take(g,b,s,f,q){
-s.taken.add(q.id);f.n++;if(f.n>=2)s.hard=true;
+s.taken.add(q.id);
+if(s.taken.has('spear')&&s.taken.size<=3)khCall(g,'chiSpear','矛 · 全团增伤 '+2*s.taken.size+'%');
+f.n++;if(f.n>=2)s.hard=true;
 if(s.posture===q)advance(s);
 s.change=Math.min(s.change,12);
 f.stop=null;f.want=null;f.held=0;
@@ -76355,7 +76357,10 @@ s.posture=s.posts[Math.floor(g.rnd()*s.posts.length)];advance(s)
 },
 damage(g,b,s,src,tg,n){
 if(tg.team===0)return s.taken.has('axe')?n*.94:n;
-if(tg===b&&src?.team===0)return n*(s.taken.has('spear')?1.06:1)*(s.taken.has('yue')&&b.hp<b.hpMax*.30?1.1:1);
+if(tg===b&&src?.team===0){
+const spear=s.taken.has('spear')?1+.02*Math.min(3,s.taken.size):1;
+return n*spear*(s.taken.has('yue')&&b.hp<b.hpMax*.30?1.12:1)
+}
 return n
 },
 speed(g,b,s,u){return u.team===0&&s.taken.has('hook')?1.1:1},
