@@ -27,8 +27,8 @@
     n.lock={id,until:j.until};
     ntSay(g,'你的'+SK[id].n+'被偷了 · 控制或击杀影卫',j.until);
     if(gift)n.fury=g.t+9;
-    else if(isTank(g,p))n.armor=Math.round(b.hpMax*.05);
-    else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
+    else if(isTank(g,p))j.toll='armor';
+    else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)j.toll='heal';
     else {n.echo=g.t;n.shots=2}
   }
   function tick(g,b,n,dt){
@@ -60,6 +60,8 @@
       ntNote(g,true,SK[j.id].n+(j.gift?'归还 · 持续翻倍':'归还 · 下一发强化'))
     }else{
       n.lock.until=t+8;
+      if(j.toll==='armor')n.armor=Math.round(b.hpMax*.05);
+      if(j.toll==='heal')b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
       ntPlanFail(g,'king','献星 · 技能继续封锁 8 秒',!!j.gift);
       ntPulse(g,b,++n.streak>=2?.46:.26,'献星');
       if(g.state==='play')ntHazard(g,b,scar,75,'陨星',12)
@@ -74,7 +76,7 @@
       return ntWalkTo(g,u,ntNear(b,b.x+dcos(a)*151,b.y+dsin(a)*151),14)
     }
     const r=ntReacts(g,u,j);
-    if(!r.forgot&&g.t>=j.t0+r.late){
+    if(!r.forgot&&g.t>=j.t0+(u===g.player?r.late:Math.max(r.late,4.2+u.id%3*.3))){
       u.target=q.id;
       const intr=u.sk.find(k=>SK[k]?.intr&&!u.cds[k]);
       if(intr)castSk(g,u,intr);
@@ -117,7 +119,7 @@
     area:{
       start(g,b,n){n.next=g.t+25;n.beat=g.t+12;n.title='偷招'},
       tick,duty,top,rest:(g,b,n,e)=>!!e.ntPart,
-      target(g,b,n,u){return u===g.tank?b:g.byId[n.cast?.guard]||b},
+      target(g,b,n,u){return u===g.tank||u!==g.player&&n.cast&&g.t<n.cast.t0+3?b:g.byId[n.cast?.guard]||b},
       status(g,b,n){
         if(n.cast)return '献星 '+Math.max(0,9-n.cast.age).toFixed(1)+'秒 · 破影卫';
         if(n.prize?.until>g.t)return SK[n.prize.id].n+' ×2.2 · '+Math.ceil(n.prize.until-g.t)+'秒';

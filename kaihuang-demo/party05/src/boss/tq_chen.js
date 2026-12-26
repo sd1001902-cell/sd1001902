@@ -101,6 +101,7 @@
        for(const u of g.party)if(alive(u)){
          const q=d.mark.get(u.id);if(!q)continue;
          if(dist(u,q)>=40){q.x=u.x;q.y=u.y;q.t=0;q.depth=0}
+         if(u.stun>0)continue;
          if((q.t+=dt)>=2.5){
            q.depth=(q.depth||0)+1;
            hit(g,donor(s,id)||b,u,.35*(g.heroic?q.depth:1),'沉水',2);
@@ -120,9 +121,10 @@
        const a=angle(from,b.arena)+(u.id%5-2)*.28;
        return walk(g,u,pt(from,a,w.r+33),5)
      }
-     if(q&&q.t>1.65){
-       const a=angle(b.arena,u)+(dist(u,b.arena)>b.arena.r-90?PI:PI/2);
-       return walk(g,u,pt(q,a,66),6)
+     if(q&&q.t<=.1)q.go=null;
+     if(q&&q.t>1.2){
+       q.go??=pt(q,angle(b.arena,u)+(dist(u,b.arena)>b.arena.r-90?PI:PI/2),66);
+       return walk(g,u,q.go,6)
      }
      return 0
    },

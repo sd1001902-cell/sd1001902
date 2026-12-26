@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="a9be9b16691d">
+<meta name="kh-ver" content="99dbb1818af1">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -74574,7 +74574,7 @@ if(!g.heroic)return;
 const last=s.trapped[u.id];
 if(last&&g.t-last>4&&g.t-last<34){
 hit(g,b,u,.36,'旧伤崩裂');
-khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
+if(Object.entries(s.trapped).some(([k,t])=>+k!==u.id&&g.t-t<34))khAftershock(g,b,'落木震地',.61,3,[55,1.10,1.64]);
 }
 s.trapped[u.id]=g.t
 }
@@ -74825,7 +74825,7 @@ hit(g,b,u,.118,'洪水');if(u===p)khReviewFault(g,id);
 if(inEddy){
 const soaked=pool.wet??={};
 soaked[u.id]=(soaked[u.id]||0)+1;
-if(soaked[u.id]===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
+if(soaked[u.id]===3&&(pool.bad=(pool.bad||0)+1)===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
 }
 }
 }
@@ -75674,6 +75674,11 @@ if(!u.alive||u.stun>0||g.t>=c.until){
 delete s.carry[u.id];if(u===g.player)khReviewFault(g,s.id);return
 }
 if(g.t<c.until-11.65)return;
+const drink=t=>{delete s.carry[u.id];ev(g,{k:'ydDrink',t:t.id,n:t.thirst,x:u.x,y:u.y});t.thirst=0;if(t===g.player)s.hard=false};
+if(u===a.feeder&&u!==g.player&&g.tank?.alive){
+if(g.tank.thirst>0&&dist(g.tank,u)<=g.tank.r+u.r+18)drink(g.tank);
+return
+}
 if(dist(u,b)<=b.r+u.r+12){
 delete s.carry[u.id];
 s.stacks=Math.min(3,(s.steam>g.t?s.stacks:0)+1);s.steam=g.t+8;s.puff=g.t+1.1;
@@ -76046,6 +76051,7 @@ d.t-=dt;
 for(const u of g.party)if(alive(u)){
 const q=d.mark.get(u.id);if(!q)continue;
 if(dist(u,q)>=40){q.x=u.x;q.y=u.y;q.t=0;q.depth=0}
+if(u.stun>0)continue;
 if((q.t+=dt)>=2.5){
 q.depth=(q.depth||0)+1;
 hit(g,donor(s,id)||b,u,.35*(g.heroic?q.depth:1),'沉水',2);
@@ -76065,9 +76071,10 @@ if(dist(u,from)>w.r+16)return 2;
 const a=angle(from,b.arena)+(u.id%5-2)*.28;
 return walk(g,u,pt(from,a,w.r+33),5)
 }
-if(q&&q.t>1.65){
-const a=angle(b.arena,u)+(dist(u,b.arena)>b.arena.r-90?PI:PI/2);
-return walk(g,u,pt(q,a,66),6)
+if(q&&q.t<=.1)q.go=null;
+if(q&&q.t>1.2){
+q.go??=pt(q,angle(b.arena,u)+(dist(u,b.arena)>b.arena.r-90?PI:PI/2),66);
+return walk(g,u,q.go,6)
 }
 return 0
 },
@@ -76691,8 +76698,8 @@ Object.assign(j,{guard:q.id,id,gift,chain:ntLine(g,q,b,'#dd9bfe'),age:0});
 n.lock={id,until:j.until};
 ntSay(g,'你的'+SK[id].n+'被偷了 · 控制或击杀影卫',j.until);
 if(gift)n.fury=g.t+9;
-else if(isTank(g,p))n.armor=Math.round(b.hpMax*.05);
-else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
+else if(isTank(g,p))j.toll='armor';
+else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)j.toll='heal';
 else {n.echo=g.t;n.shots=2}
 }
 function tick(g,b,n,dt){
@@ -76724,6 +76731,8 @@ g.bp.claimed=true
 ntNote(g,true,SK[j.id].n+(j.gift?'归还 · 持续翻倍':'归还 · 下一发强化'))
 }else{
 n.lock.until=t+8;
+if(j.toll==='armor')n.armor=Math.round(b.hpMax*.05);
+if(j.toll==='heal')b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
 ntPlanFail(g,'king','献星 · 技能继续封锁 8 秒',!!j.gift);
 ntPulse(g,b,++n.streak>=2?.46:.26,'献星');
 if(g.state==='play')ntHazard(g,b,scar,75,'陨星',12)
@@ -76738,7 +76747,7 @@ const a=datan2(b.y-q.y,b.x-q.x);
 return ntWalkTo(g,u,ntNear(b,b.x+dcos(a)*151,b.y+dsin(a)*151),14)
 }
 const r=ntReacts(g,u,j);
-if(!r.forgot&&g.t>=j.t0+r.late){
+if(!r.forgot&&g.t>=j.t0+(u===g.player?r.late:Math.max(r.late,4.2+u.id%3*.3))){
 u.target=q.id;
 const intr=u.sk.find(k=>SK[k]?.intr&&!u.cds[k]);
 if(intr)castSk(g,u,intr);
@@ -76781,7 +76790,7 @@ reset(g,b,s){if(!s.claimed)s.hard=false},
 area:{
 start(g,b,n){n.next=g.t+25;n.beat=g.t+12;n.title='偷招'},
 tick,duty,top,rest:(g,b,n,e)=>!!e.ntPart,
-target(g,b,n,u){return u===g.tank?b:g.byId[n.cast?.guard]||b},
+target(g,b,n,u){return u===g.tank||u!==g.player&&n.cast&&g.t<n.cast.t0+3?b:g.byId[n.cast?.guard]||b},
 status(g,b,n){
 if(n.cast)return '献星 '+Math.max(0,9-n.cast.age).toFixed(1)+'秒 · 破影卫';
 if(n.prize?.until>g.t)return SK[n.prize.id].n+' ×2.2 · '+Math.ceil(n.prize.until-g.t)+'秒';
@@ -77845,6 +77854,18 @@ bpTune('nt_witch',[1.53, 1.68, 1.79],[1.31, 1.16, 1.22]);
 bpTune('tq_kunpeng',[1.16, 1.41, 1.56],[1.235, 1.15, 1.23]);
 bpTune('tq_xiqu',null,[1.37, 1.105, 1.17]);
 bpTune('nt_wolf',[1.28, 1.24, 1.37],null);
+bpTune('tq_zhurong',[1.12, 1.45, 1.5],[1.5, 1.2, 1.3]);
+bpTune('nt_count',[1.1, 2.06, 2.0],null);
+bpTune('nt_gargoyle',[1.3, 1.8, 1.85],null);
+bpTune('t_hundun',[1.2, 2.4, 2.35],[1.45, 1.3, 1.4]);
+bpTune('t_lei',[1.5, 1.65, 1.78],null);
+bpTune('t_tuo',[1.2, 2.15, 2.15],[1.55, 1.2, 1.3]);
+bpTune('t_taowu',[1.21, 1.7, 1.8],[1.45, 1.2, 1.3]);
+bpTune('tq_xiqu',[1.15, 1.35, 1.45],null);
+bpTune('t_yong',null,[1.3, 1.3, 1.4]);
+bpTune('t_taotie',null,[1.35, 1.2, 1.3]);
+bpTune('tq_chiyou',null,[1.92, 1.11, 1.17]);
+bpTune('nt_king',null,[1.0, 1.25, 1.4]);
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function khQuality(){
