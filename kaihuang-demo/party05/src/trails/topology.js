@@ -56,6 +56,7 @@ function twConfigure(a,b){
    const group=[room,SX+dx,y,500,mobs];group.extra=true;
    groups.splice(groups.findIndex(p=>p[0]>room),0,group)
  }
+ twThin();
  let count={};for(const s of groups){s.pack=count[s[0]]||0;count[s[0]]=s.pack+1}
  footprints=twFootprints(ribbon);
  twPlates.push(...rooms);

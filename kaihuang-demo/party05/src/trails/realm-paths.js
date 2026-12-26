@@ -135,6 +135,16 @@ function twRealmBridge(start,end,width,fork){
  way.push(...points)
 }
 
+function twThin(){
+ const drop={2:1,6:0,8:1,11:0,13:0,14:0},seen={};
+ groups=groups.filter(q=>{
+  if(q.extra||!q[3])return true;
+  const z=rooms[q[0]].zone,k=seen[z]=(seen[z]??-1)+1;
+  return drop[z]!==k
+ });
+ const main=groups.filter(q=>!q.extra&&q[3]>0),each=Math.floor(10000/main.length);
+ main.forEach((q,i)=>q[3]=i===main.length-1?10000-each*i:each)
+}
 function twRealmConfigure(a,b){
  twA=a;twB=b;twPlates=[];twRoads=[];ribbon=[];way=[];rooms=[];groups=[];
  const map=twRealmTerrain[twRealm],troops=twRealmPatrols[twRealm],fork=KS_FORKS[twRealm];
@@ -189,6 +199,7 @@ function twRealmConfigure(a,b){
  pack=plate(14,map.ascent[2]);pack(-133,28,5,ascent[2]);pack(92,-108,5,ascent[3]);
  pack(-316,-91,5,flank[2],true);pack(318,73,5,flank[3],true);
  pack=plate(15,[0,SY,1360,820,map.crown]);pack(0,0,0,stages[4].boss);
+ twThin();
  footprints=twFootprints(ribbon)
 }
 
