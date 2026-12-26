@@ -12,7 +12,7 @@ module.exports=function(g,b,s,assert){
   g.t=s.pounce.react;s.plan.tick(g,b,s,TICK);s.plan.tick(g,b,s,TICK);
   assert(!s.pounce);assert(!b.bc);assert.equal(p.hp,p.hpMax);assert.equal(hasBuff(b,'taunt').by,tk.id);
   rmBuff(b,'taunt');w.pounced=false;g.rnd=()=>0;g.t=w.share-3;s.plan.tick(g,b,s,TICK);assert(s.pounce.skip);
-  g.t=s.pounce.end;s.plan.tick(g,b,s,TICK);assert(!s.pounce);assert(p.hp<p.hpMax);assert(dist(p,b)<b.r+p.r+9);
+  g.t=s.pounce.end;s.plan.tick(g,b,s,TICK);assert(!s.pounce);assert(g.ev.some(e=>e.k==='dmg'&&e.n==='扑食'&&e.t===p.id));assert(dist(p,b)<b.r+p.r+9);
   p.hp=p.hpMax;
   g.t=w.share;s.plan.tick(g,b,s,TICK);
   assert.equal(w.parties.length,2);assert(!w.parties.some(q=>q.group.includes(p)));
