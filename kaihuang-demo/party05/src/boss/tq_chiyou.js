@@ -10,8 +10,8 @@
    if(q.id==='spear'||q.id==='axe'){
      // 近身刺击和劈斧沿用普攻扇形，避免再放跨场的长条。
      const axe=q.id==='axe';b.face=a;
-     addZone(g,{kind:'cone',x:b.x,y:b.y,r:axe?220:354,a,half:axe?1.45:.46,
-       t:axe?1.1:1,dmg:(axe?2100:2510)*k,s:b.id,n:names[q.id],phys:1});
+     addZone(g,{kind:'cone',x:b.x,y:b.y,r:axe?178:354,a,half:axe?.93:.46,
+       t:axe?1.1:1,dmg:(axe?1600:2450)*k,s:b.id,n:names[q.id],phys:1});
    }else if(q.id==='hook'){
      const p=m7Far(g,b,{});
      if(p){p.x=p.px=b.x+50;p.y=p.py=b.y;clampB(g,p);hit(g,b,p,.25*(1+.15*s.taken.size),'勾戈')}
@@ -19,7 +19,7 @@
      const p=g.party.filter(p=>alive(p)&&!isTank(g,p)&&dist(p,b)<520).sort((u,v)=>u.hp/u.hpMax-v.hp/v.hpMax)[0];
      if(p)hit(g,b,p,.55*(1+.15*s.taken.size),'钺')
    }
-   s.strike={spear:3.2,axe:3.6,yue:6,hook:7}[q.id];
+   s.strike={spear:3.2,axe:4.1,yue:6,hook:7}[q.id];
  }
  function advance(s){
    const i=s.posts.indexOf(s.posture),next=s.posts.slice(i+1).concat(s.posts.slice(0,i+1)).find(q=>!s.taken.has(q.id));
@@ -74,8 +74,10 @@
    fault:['雾中掉队','离车不要超过一百四十码，到兵器旁停稳'],
    init(g,b,s){
      const base=g.rnd()*TAU,ids=g.heroic?Object.keys(names):['spear','axe','yue'];
+     // 兵器摆位与起手姿态独立抽取，避免每次起雾固定撞上同一件兵器。
+     for(let i=ids.length-1;i>0;i--){const j=Math.floor(g.rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
      Object.assign(s,{hard:false,cd:20,taken:new Set(),posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.72*b.arena.r),id:k}))});
-     advance(s)
+     s.posture=s.posts[Math.floor(g.rnd()*s.posts.length)];advance(s)
    },
    damage(g,b,s,src,tg,n){
      if(tg.team===0)return s.taken.has('axe')?n*.94:n;
@@ -87,6 +89,8 @@
    tick(g,b,s,dt){
      if((s.change-=dt)<=0)advance(s);
      if((s.strike-=dt)<=0)weapon(g,b,s);
+     // 普通队伍若在第三轮之前就打进斩杀期，留足两轮间的恢复时间，提前开第三轮。
+     if(!g.heroic&&s.rounds===2&&!s.fog&&s.cd<=16&&b.hp<=b.hpMax*.25)s.cd=0;
      if((s.cd-=dt)<=0){
        bpRound(g);s.cd+=42;
        const a=b.arena,q=near(b,s.posts.filter(q=>!s.taken.has(q.id)))||near(b,s.posts);
@@ -104,7 +108,9 @@
      }
      const tank=u.id===b.target;
      if(dist(u,f)<95&&!tank&&dist(u,b)<=b.r+95)return 0;
-     const goal=tank?pt(f,angle(b,f),53):pt(f,u.id*2.4,46);
+     // 坦克先把首领带回亮圈，再从侧面接住正面招，队伍留在另一侧。
+     const side=angle(b.arena,f)+PI/2;
+     const goal=tank?(dist(b,f)>135?pt(f,angle(b,f),35):pt(f,side,105)):pt(f,side+PI+dsin(u.id*2.4)*.96,52);
      return walk(g,u,goal,24)
    },
    draw(c,g,b,s){

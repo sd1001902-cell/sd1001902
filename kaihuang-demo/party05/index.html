@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="53b6eca18935">
+<meta name="kh-ver" content="e67455546220">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -76281,8 +76281,8 @@ if(!q||!alive(t)||b.bc||b.stun>0)return;
 const k=(1+.15*s.taken.size)*b.pow*m7K(b),a=angle(b,t);
 if(q.id==='spear'||q.id==='axe'){
 const axe=q.id==='axe';b.face=a;
-addZone(g,{kind:'cone',x:b.x,y:b.y,r:axe?220:354,a,half:axe?1.45:.46,
-t:axe?1.1:1,dmg:(axe?2100:2510)*k,s:b.id,n:names[q.id],phys:1});
+addZone(g,{kind:'cone',x:b.x,y:b.y,r:axe?178:354,a,half:axe?.93:.46,
+t:axe?1.1:1,dmg:(axe?1600:2450)*k,s:b.id,n:names[q.id],phys:1});
 }else if(q.id==='hook'){
 const p=m7Far(g,b,{});
 if(p){p.x=p.px=b.x+50;p.y=p.py=b.y;clampB(g,p);hit(g,b,p,.25*(1+.15*s.taken.size),'勾戈')}
@@ -76290,7 +76290,7 @@ if(p){p.x=p.px=b.x+50;p.y=p.py=b.y;clampB(g,p);hit(g,b,p,.25*(1+.15*s.taken.size
 const p=g.party.filter(p=>alive(p)&&!isTank(g,p)&&dist(p,b)<520).sort((u,v)=>u.hp/u.hpMax-v.hp/v.hpMax)[0];
 if(p)hit(g,b,p,.55*(1+.15*s.taken.size),'钺')
 }
-s.strike={spear:3.2,axe:3.6,yue:6,hook:7}[q.id];
+s.strike={spear:3.2,axe:4.1,yue:6,hook:7}[q.id];
 }
 function advance(s){
 const i=s.posts.indexOf(s.posture),next=s.posts.slice(i+1).concat(s.posts.slice(0,i+1)).find(q=>!s.taken.has(q.id));
@@ -76345,8 +76345,9 @@ notes:['把蚩尤拉回亮圈，跟着车转','注意低血钺击，留技能接
 fault:['雾中掉队','离车不要超过一百四十码，到兵器旁停稳'],
 init(g,b,s){
 const base=g.rnd()*TAU,ids=g.heroic?Object.keys(names):['spear','axe','yue'];
+for(let i=ids.length-1;i>0;i--){const j=Math.floor(g.rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
 Object.assign(s,{hard:false,cd:20,taken:new Set(),posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.72*b.arena.r),id:k}))});
-advance(s)
+s.posture=s.posts[Math.floor(g.rnd()*s.posts.length)];advance(s)
 },
 damage(g,b,s,src,tg,n){
 if(tg.team===0)return s.taken.has('axe')?n*.94:n;
@@ -76358,6 +76359,7 @@ task(g,b,s,u){return s.fog?.want||s.fog},
 tick(g,b,s,dt){
 if((s.change-=dt)<=0)advance(s);
 if((s.strike-=dt)<=0)weapon(g,b,s);
+if(!g.heroic&&s.rounds===2&&!s.fog&&s.cd<=16&&b.hp<=b.hpMax*.25)s.cd=0;
 if((s.cd-=dt)<=0){
 bpRound(g);s.cd+=42;
 const a=b.arena,q=near(b,s.posts.filter(q=>!s.taken.has(q.id)))||near(b,s.posts);
@@ -76375,7 +76377,8 @@ return walk(g,u,pt(f.want,angle(f,f.want),27),12)
 }
 const tank=u.id===b.target;
 if(dist(u,f)<95&&!tank&&dist(u,b)<=b.r+95)return 0;
-const goal=tank?pt(f,angle(b,f),53):pt(f,u.id*2.4,46);
+const side=angle(b.arena,f)+PI/2;
+const goal=tank?(dist(b,f)>135?pt(f,angle(b,f),35):pt(f,side,105)):pt(f,side+PI+dsin(u.id*2.4)*.96,52);
 return walk(g,u,goal,24)
 },
 draw(c,g,b,s){
