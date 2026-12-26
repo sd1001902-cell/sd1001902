@@ -32,7 +32,7 @@
     }
     const go=g.t+1.5;
     n.chase={d,t:g.t,from:{x:b.x,y:b.y},go,end:go+14,hp:100,next:go+2.2,icd:go+1,
-      intercepts:0,run:0,by:0,stop:0,slow:{},fire:{},side:{},last:0};
+      intercepts:0,mine:0,run:0,by:0,stop:0,slow:{},fire:{},side:{},last:0};
     b.swing=null;b.ntHorse=true;
     b.bc={id:'ntRide',n:'纵马狂奔',dur:16,t:0,intr:0,hard:1};
     j.until=go+14;ntSay(g,'贴侧面追击 · 坦克截马',j.until);
@@ -40,7 +40,9 @@
   }
   function finish(g,b,n,ok){
     const cuts=n.chase.intercepts;
-    if(cuts>=3)g.bp.triple=true;
+    // 只认真人自己截的。每次追马都要亲自截到，整场还要凑出一回三截。
+    if(cuts>=3&&n.chase.mine)g.bp.triple=true;
+    if(!ok||!n.chase.mine)g.bp.hard=false;
     n.chase=null;b.bc=null;delete b.ntHorse;b.ntPose='';ntDrop(g);n.blow=g.t+4;
     if(!ok){
       ntPulse(g,b,.22,'甩开');ntPlanFail(g,'chase','甩开 · 跟紧内圈',false);return
@@ -69,14 +71,15 @@
     for(const u of liveP(g)){
       const z=local(b,u);
       if(z.d<=220)q.hp-=.75*dt;
-      if(z.d<190&&z.f>0&&Math.abs(z.l)<z.f*.62&&(!front||u.id===q.by||isTank(g,u)&&!isTank(g,front)))front=u;
+      if(z.d<190&&z.f>0&&Math.abs(z.l)<z.f*.62&&(!front||front!==g.player&&(u===g.player||u.id===q.by||isTank(g,u)&&!isTank(g,front))))front=u;
       if(z.f<0&&Math.abs(z.l)<-z.f*.45&&z.d<200&&g.t>=(q.fire[u.id]||0)){
         q.fire[u.id]=g.t+1;raidHit(g,b,u,.05,'蹄火')
       }
     }
     q.run=front&&q.v&&front.id===q.by?q.run+dt:0;q.by=front?.id||0;
     if(q.run>=.4&&g.t>=q.icd){
-      q.hp-=14;q.stop=g.t+.9;q.icd=g.t+4.5;q.intercepts++;q.run=0;
+      q.hp-=14;q.stop=g.t+.9;q.icd=g.t+3.2;q.intercepts++;q.run=0;
+      if(front===g.player)q.mine++;
       raidHit(g,b,front,isTank(g,front)?.10:.18,'截马')
     }
     if(!q.blade&&g.t>=q.next){
@@ -113,7 +116,9 @@
     if(q.blade&&g.t>=q.blade.t+ntReacts(g,u,q.blade).late)q.side[u.id]=-q.blade.side;
     const side=q.side[u.id]||-1,z=local(b,u),i=g.party.indexOf(u);
     const tanks=g.tanks.filter(p=>p.alive),first=tanks[q.intercepts%tanks.length],second=tanks[(q.intercepts+1)%tanks.length];
-    const turn=g.t>=q.icd-1.55&&u===first||u===second&&g.t>=q.icd+2;
+    // 真人已经跑到马头前，坦克就让开，不抢这一截。
+    const me=local(b,g.player),yours=u!==g.player&&g.player.alive&&me.f>60&&me.d<230&&Math.abs(me.l)<me.f*.62;
+    const turn=!yours&&(g.t>=q.icd-1.55&&u===first||u===second&&g.t>=q.icd+2);
     let f,l;
     if(turn){f=131;l=0}
     else if(z.l*side<-10&&z.d<275){f=isTank(g,u)?128:-111;l=side*50}
@@ -150,13 +155,22 @@
     c.lineWidth=6;c.strokeStyle='#fbe3a2';c.stroke()
   }
   ntPlan('nt_rider',{
-    name:'上马追',title:'无头马',notes:['绕到马头前，另一坦迟到就补截','跟着内圈跑，马上能读条','贴侧面输出，抬刀换边，落马打头'],
+    name:'上马追',title:'无头马',hardTip:'每次追马亲自截一回，并打出一次三截',notes:['绕到马头前，另一坦迟到就补截','跟着内圈跑，马上能读条','贴侧面输出，抬刀换边，落马打头'],
     fault:['没跟上骑士','贴身走内圈，换边避刀，双坦轮流截停'],
     area:{...NT_CHAPEL,start,tick,duty,ground,top,
       reset(g,b,n){delete b.ntHorse;n.chase=null;NT_CHAPEL.reset(g,b,n)},
       status(g,b,n){return n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
     },
     reset(g,b,s){if(!s.triple)s.hard=false},
+    // 追马时近战跟着跑，出手总被拉断，给一段加速补回来。
+    // 破阵吃亏最多：流血挂在马上，落马打头又要从头叠，所以落马那八秒也加速。
+    haste(g,b,s,u){
+      const n=g.night,q=n?.chase;
+      if(roleOf(u)!=='dps'||!CLS[u.cls].auto?.melee)return 1;
+      const tear=u.cls==='warrior'&&u.flags?.khBranch===2;
+      if(n?.head)return tear?1.45:1;
+      return q&&g.t>=q.go&&dist(u,b)<=220?tear?1.45:1.12:1
+    },
     task:g=>g.night?.chase?.blade||g.night?.cast,
     damage(g,b,s,src,tg,d){
       if(!g.night?.chase||tg!==b||src?.team!==0)return d;
@@ -187,7 +201,8 @@
     input(g,p,I);
     if(!riding(g,p))return;
     const b=g.bp.boss,q=g.night.chase;
-    if(dist(p,b)>220||g.t<q.go||p.mx*dcos(b.face)+p.my*dsin(b.face)<dcos(50*PI/180))return;
+    // 摇杆顺着马跑才帮着贴速。斜着推、或马被截停时放手，不然真人永远跑不到马头前，截不了。
+    if(dist(p,b)>220||g.t<q.go||!q.v||p.mx*dcos(b.face)+p.my*dsin(b.face)<dcos(28*PI/180)*len2(p.mx,p.my))return;
     const k=(q.v||0)/Math.max(1,p.spd*khRideSpeed(g,p));
     p.mx=dcos(b.face)*k;p.my=dsin(b.face)*k
   }

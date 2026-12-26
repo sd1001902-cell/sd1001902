@@ -24,6 +24,8 @@ function testManor(){
       assert.deepEqual(g.party.map(u=>u.dmg),damage);
       b.hp=hp;
       const step=(dt=.05)=>{
+        // 单测没有治疗。伯爵伤害加高后坦克撑不到第二层撕裂，每步之间替治疗把坦克抬满，层数和落点照查。
+        for(const u of g.tanks)if(u.alive)u.hp=u.hpMax;
         g.t+=dt;
         ntTick(g,.05);
         assert(!ntRest(g,b));assert(!n.cast||n.cast.kind==="mirror");

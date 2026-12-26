@@ -1,10 +1,11 @@
 /* 双生石像鬼。冲撞角度以升空时石翼相对本体的实际方位为准。 */
 (()=>{
-  const pieces=['wing','horn','leg'],color={wing:'#87e8c2',horn:'#ffb765',leg:'#aea9ff'};
+  // 队友先拆角和腿，翅膀留到最后。翅膀一掉石翼风暴就停，先拆它后半场没事做。
+  const pieces=['horn','leg','wing'],color={wing:'#87e8c2',horn:'#ffb765',leg:'#aea9ff'};
   function start(g,b,n){
     NT_BRIDGE.start(g,b,n);
     n.debris=[];n.facing=b.face;b.ntBroken=n.broken={};
-    n.half=false;n.misses=0;n.missedBy={};n.plan={part:'wing'};
+    n.half=false;n.misses=0;n.missedBy={};n.plan={part:pieces[0]};
   }
   function begin(g,b,n,late){
     const q=g.byId[n.twin],turn=++n.bridgeTurns;
@@ -24,6 +25,7 @@
   function end(g,b,n,j,ok){
     // 不让别人引对一次就清掉自己累计的失误。连续三次撞空或同一引导者连错三次均触发一次。
     const id=j.marks[0].by;
+    if(id===g.player.id&&(!ok||j.hit))g.bp.hard=false;
     if(!ok){
       const miss=n.missedBy[id]=(n.missedBy[id]||0)+1;
       const layer=Math.min(3,Math.max(++n.misses,miss));
@@ -46,7 +48,8 @@
   function tick(g,b,n,dt){
     if(!n.half&&b.hp<=b.hpMax*.5){
       n.half=true;
-      if(!pieces.every(k=>n.broken[k]))g.bp.hard=false;
+      // 普通一轮 24 秒，半血前只来得及拆两块。
+      if(pieces.filter(k=>n.broken[k]).length<(g.heroic?3:2))g.bp.hard=false;
     }
     NT_BRIDGE.tick(g,b,n,dt);
   }
@@ -60,7 +63,7 @@
     }
     u.target=q.id;
     if(q.target!==u.id&&!hasBuff(q,'taunt'))castSk(g,u,TANK_TAUNT[u.cls]);
-    const part=n.plan.part||'wing',face=b.face+(part==='wing'?PI:part==='horn'?0:PI/2);
+    const part=n.plan.part||pieces[0],face=b.face+(part==='wing'?PI:part==='horn'?0:PI/2);
     const dest=ntNear(b,b.x+317*dcos(face),b.y+317*dsin(face),36);
     return ntWalkTo(g,u,dest,12)
   }
@@ -82,12 +85,12 @@
     }
   }
   ntPlan('nt_gargoyle',{
-    name:'拆石翼',title:'石墩挂件',notes:['副坦控石翼方向，主坦控石躯朝向','照看双坦共鸣，被点也要引撞','让石躯挡在中间，锁线后横移'],
+    name:'拆石翼',title:'石墩挂件',hardTip:'半血前拆三块（普通两块），自己引撞不失手',notes:['副坦控石翼方向，主坦控石躯朝向','照看双坦共鸣，被点也要引撞','让石躯挡在中间，锁线后横移'],
     fault:['俯冲撞偏','对准三色弧，锁线后侧闪，撞空先拆石甲'],
     area:{...NT_BRIDGE,start,tick,duty,ground,reset(g,b,n){delete b.ntBroken}},
     begin,end,terror:['stoneGale'],pause:(g,b,n)=>n.broken.wing,
     task:g=>g.night?.cast||g.night?.plan,
     speed(g,b,s,u){return g.night?.broken?.leg&&(u===b||u.id===g.night.twin)?.7:1},
-    reset(g,b,s,won){if(won&&!g.night?.broken?.leg)s.hard=false;delete b.ntBroken}
+    reset(g,b){delete b.ntBroken}
   })
 })();

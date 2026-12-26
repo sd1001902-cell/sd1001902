@@ -10,7 +10,7 @@ const NT_HERO_DUTIES={
   nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
   nt_rider:['骑阵两波都要躲，引冲锋撞金柱','骑阵前先抬血，落马后还有全场折返','先躲亮红的道再挪，冲锋点你就绕到金柱后'],
   nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
-  nt_king:['引斩破王印，提防影卫回斩','进影卫脚下的圈破印，横移躲开回斩','控制影卫或进圈破印，半血后躲回斩'],
+  nt_king:['把伪王拖离影卫，拖近会加快献星','治疗技能被偷会让伪王回血，盯紧影卫','打断、控制或击杀影卫，抢回技能'],
   nt_dragon:['分队打本侧翼根，接光蓄满一秒','接光蓄满一秒，先躲余焰再群疗','破鳞折翼，跟光一秒，留爆发打龙心']
 };
 function khDutyNotes(id,heroic){
@@ -42,7 +42,7 @@ function ntPlan(id,o){
     start(g,b,n);
   };
   NT_HERO_DUTIES[id]=o.notes;
-  const review={nt_siren:"hush",nt_rider:"chase",nt_wolf:"ring",nt_witch:"mirror",nt_count:"sip"}[id];
+  const review={nt_siren:"hush",nt_rider:"chase",nt_wolf:"ring",nt_witch:"mirror",nt_count:"sip",nt_king:"king"}[id];
   if(review)KH_REVIEW[review]=o.fault;
   NT_TERROR.MOVES[id]=o.terror?.slice()||[];
   if(id==='nt_rider')NT_TERROR.MOVES[id].push('rideVolley','rideCross','rideBack');
@@ -162,10 +162,25 @@ function ntSpawn(g,b,key,p,extra){
   if(tk){q.target=tk.id;addThreat(q,tk,4500)}
   return q;
 }
+// 王庭一场原来要喊三四十句，没人读得完。同一句只说头两遍，成功只报一遍，之后看地上的圈、头顶的标记和状态条。
+// 失误每次都说，队友复练也靠它。黑龙不走这里，保持原样。
+function ntFresh(g,key,max=2){
+  const n=g.night;
+  if(!n||n.type==='nt_dragon')return true;
+  const said=n.said??={};
+  return (said[key]=(said[key]||0)+1)<=max;
+}
+{
+  const call=khCall;
+  khCall=function(g,task,text,status){
+    if(status!==-1&&!ntFresh(g,task==='heroBolt'?task:text,status===1?1:2))return false;
+    return call(g,task,text,status);
+  };
+}
 function ntSay(g,text,time){
   const n=g.night;
-  n.goal=text;n.until=time;
-  khCall(g,'night'+n.b,text);
+  // 说过两遍就把位置让给状态条，倒数照走。
+  n.goal=khCall(g,'night'+n.b,text)===false?'':text;n.until=time;
 }
 function ntNote(g,yes,text) {
   const n=g.night;
