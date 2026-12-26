@@ -47,7 +47,7 @@ const AFC={bolster:.2,burst:.012,burstT:4,sang:.04,sangHurt:.03,rage:1.5,quake:2
  }return move0(G,u,dt,foes)};
 }
 // 小怪单招封顶：满血的输出、治疗吃一招最多掉九成
-{const dd=dealDmg;dealDmg=function(G,src,tg,amt,o){
+{const S0=G=>G.ks.af||(G.ks.af={b:0,bT:0,bA:0,q:0,qE:0,v:0,ch:0,st:{}});const dd=dealDmg;dealDmg=function(G,src,tg,amt,o){
   if(MOD.cap&&G.ks&&src?.team===1&&src.kind!=='boss'&&tg.team===0&&tg!==G.tank&&!(o&&o.melee)&&!(o&&o.ksAff)){
-    const e=amt*ksHitK(G,src,tg,o||{})*(o?.raw?1:src.pow*src.dmgK)*(G.dmgT?dgTalHit(G,tg):1),m=tg.hpMax*.9;if(e>m)amt*=m/e}
+    const e=amt*ksHitK(G,src,tg,o||{})*(o?.raw?1:src.pow*src.dmgK)*(G.dmgT?dgTalHit(G,tg):1),m=tg.hpMax*.9;if(!(MOD.scar&&tg.afW>G.t)){if(e>m)amt*=m/e}else S0(G).st['胆寒']=(S0(G).st['胆寒']||0)+1;if(MOD.scar&&e>tg.hpMax*.2)tg.afW=Math.max(tg.afW||0,G.t+MOD.scar)}
   return dd(G,src,tg,amt,o)}}
