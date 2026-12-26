@@ -1,2910 +1,7601 @@
 {
-"title": "改动复查 乱来测试和分工",
+"title": "玩家和队友秘境对照 坦克治疗 五人本",
 "shards": 4,
 "versions": {
-"n": {
-"ref": "05224e2"
-},
-"o": {
-"ref": "d4e7959"
+"new": {
+"ref": "05224e27cb1ade5f4f2970d551391d10abf14e04"
 }
 },
 "tasks": [
 {
-"name": "n_duty_0",
-"ver": "n",
-"kind": "raw",
+"name": "kss",
+"ver": "new",
+"kind": "ks",
 "js": [
-"code_lib.js",
-"code_duty.js"
+"par5.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
+"tag": "s_me",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "mage",
+"cls": "warrior",
 "ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
+"crew": [
 [
 "priest",
-0
+0,
+6
 ],
 [
-"rogue",
-1
+"mage",
+1,
+12
 ],
 [
 "hunter",
-1
-]
-]
-},
-{
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
+1,
+6
 ],
 [
 "rogue",
-1
-],
-[
-"hunter",
-1
+1,
+6
 ]
 ]
 },
 {
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_1",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s0",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
 "cls": "mage",
-"ti": 0,
-"mates": [
+"ti": 1,
+"sp": "warrior0",
+"crew": [
 [
 "warrior",
+0,
 0
 ],
 [
 "priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
 0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
+6
 ],
 [
 "hunter",
-1
-]
-]
-},
-{
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
+1,
+6
 ],
 [
 "rogue",
-1
-],
-[
-"hunter",
-1
+1,
+6
 ]
-]
-}
 ]
 },
-"sec": 36
-},
 {
-"name": "n_duty_2",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s6",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
 0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
+6
 ],
 [
-"paladin",
-1
+"priest",
+0,
+6
 ],
 [
 "hunter",
-0
+1,
+6
 ],
 [
-"mage",
-2
+"rogue",
+1,
+6
 ]
 ]
 },
 {
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_3",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s12",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
 0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
+12
 ],
 [
-"paladin",
-1
+"priest",
+0,
+6
 ],
 [
 "hunter",
-0
+1,
+6
 ],
 [
-"mage",
-2
+"rogue",
+1,
+6
 ]
 ]
 },
 {
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s_me",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
+"cls": "paladin",
+"ti": 0,
+"crew": [
 [
 "priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
 0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
+6
 ],
 [
-"priest",
-1
+"mage",
+1,
+12
 ],
 [
-"warrior",
-2
+"hunter",
+1,
+6
 ],
 [
-"paladin",
-2
+"rogue",
+1,
+6
 ]
 ]
 },
 {
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s0",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
 "cls": "mage",
-"ti": 0,
-"mates": [
+"ti": 1,
+"sp": "paladin0",
+"crew": [
 [
-"warrior",
+"paladin",
+0,
 0
 ],
 [
 "priest",
-0
+0,
+6
+],
+[
+"hunter",
+1,
+6
 ],
 [
 "rogue",
-1
-],
-[
-"hunter",
-1
+1,
+6
 ]
 ]
 },
 {
-"dg": "liubo",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "auto",
-"x": 0.6,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "liubo",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "nokick",
-"x": 0.6,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-},
-{
-"dg": "liubo",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "auto",
-"x": 0.6,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_9",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-},
-{
-"dg": "liubo",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "nokick",
-"x": 0.6,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_10",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "liubo",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "auto",
-"x": 0.6,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "n_duty_11",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "liubo",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "nokick",
-"x": 0.6,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_0",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s6",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
 "cls": "mage",
-"ti": 0,
-"mates": [
+"ti": 1,
+"sp": "paladin0",
+"crew": [
 [
-"warrior",
-0
+"paladin",
+0,
+6
 ],
 [
 "priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
 0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
+6
 ],
 [
 "hunter",
-1
-]
-]
-},
-{
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
+1,
+6
 ],
 [
 "rogue",
-1
-],
-[
-"hunter",
-1
+1,
+6
 ]
-]
-}
 ]
 },
-"sec": 36
-},
 {
-"name": "o_duty_1",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s12",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
 "cls": "mage",
-"ti": 0,
-"mates": [
+"ti": 1,
+"sp": "paladin0",
+"crew": [
 [
-"warrior",
-0
+"paladin",
+0,
+12
 ],
 [
 "priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
 0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
+6
 ],
 [
 "hunter",
-1
-]
-]
-},
-{
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
+1,
+6
 ],
 [
 "rogue",
-1
-],
-[
-"hunter",
-1
+1,
+6
 ]
-]
-}
 ]
 },
-"sec": 36
-},
 {
-"name": "o_duty_2",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s_me",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
 0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
+6
 ],
 [
 "mage",
-2
-]
-]
-},
-{
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
+1,
+12
 ],
 [
 "hunter",
-0
+1,
+6
 ],
 [
-"mage",
-2
+"rogue",
+1,
+6
 ]
 ]
 },
 {
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_3",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s0",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
 0,
-2
+6
 ],
-"cls": "hunter",
-"ti": 0,
-"mates": [
 [
 "paladin",
+1,
 0
-],
-[
-"paladin",
-1
 ],
 [
 "hunter",
-0
+1,
+6
 ],
 [
-"mage",
-2
+"rogue",
+1,
+6
 ]
 ]
 },
 {
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_4",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s6",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
 0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
+6
 ],
 [
 "paladin",
-2
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
 ]
 ]
 },
 {
-"dg": "xuangong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_5",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
+"tag": "s12",
 "dg": "ruins",
 "lv": 12,
 "gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
 0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
+6
 ],
 [
 "paladin",
-2
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
 ]
 ]
 },
 {
+"tag": "s_me",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "ruins",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
 "dg": "xuangong",
 "lv": 12,
 "gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_6",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "mage",
+"cls": "warrior",
 "ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
+"crew": [
 [
 "priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "liubo",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
 0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "auto",
-"x": 0.6,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_7",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "liubo",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "nokick",
-"x": 0.6,
-"n": [
-0,
-2
-],
-"cls": "mage",
-"ti": 0,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-0
-],
-[
-"rogue",
-1
-],
-[
-"hunter",
-1
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_8",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
+6
 ],
 [
 "mage",
-2
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
 ]
 ]
 },
 {
+"tag": "s0",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
 "dg": "liubo",
 "lv": 12,
 "gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "hunter",
+"cls": "warrior",
 "ti": 0,
-"mates": [
+"crew": [
 [
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
+"priest",
+0,
+6
 ],
 [
 "mage",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "auto",
-"x": 0.6,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
+1,
+12
 ],
 [
 "hunter",
-0
+1,
+6
 ],
 [
-"mage",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_9",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
-],
-[
-"paladin",
-1
-],
-[
-"hunter",
-0
-],
-[
-"mage",
-2
+"rogue",
+1,
+6
 ]
 ]
 },
 {
+"tag": "s0",
 "dg": "liubo",
 "lv": 12,
 "gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
 [
-"paladin",
+"warrior",
+0,
 0
 ],
 [
-"paladin",
-1
+"priest",
+0,
+6
 ],
 [
 "hunter",
-0
+1,
+6
 ],
 [
-"mage",
-2
+"rogue",
+1,
+6
 ]
 ]
 },
 {
-"dg": "tiangui",
-"gear": "T1",
-"mode": "nokick",
-"x": 0.6,
-"n": [
+"tag": "s6",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
 0,
-2
-],
-"cls": "hunter",
-"ti": 0,
-"mates": [
-[
-"paladin",
-0
+6
 ],
 [
-"paladin",
-1
+"priest",
+0,
+6
 ],
 [
 "hunter",
-0
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
 ],
 [
 "mage",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_10",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
+1,
+12
 ],
 [
-"priest",
-1
+"hunter",
+1,
+6
 ],
 [
-"warrior",
-2
-],
-[
-"paladin",
-2
+"rogue",
+1,
+6
 ]
 ]
 },
 {
+"tag": "s0",
 "dg": "liubo",
 "lv": 12,
 "gear": "T2",
-"mode": "auto",
-"mas": 12,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
 [
-"warrior",
+"paladin",
+0,
 0
 ],
 [
 "priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "auto",
-"x": 0.6,
-"n": [
 0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
+6
 ],
 [
-"priest",
-1
+"hunter",
+1,
+6
 ],
 [
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-}
-]
-},
-"sec": 36
-},
-{
-"name": "o_duty_11",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_duty.js"
-],
-"arg": {
-"cells": [
-{
-"dg": "xiong",
-"lv": 12,
-"gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
-],
-[
-"priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
+"rogue",
+1,
+6
 ]
 ]
 },
 {
+"tag": "s6",
 "dg": "liubo",
 "lv": 12,
 "gear": "T2",
-"mode": "nokick",
-"mas": 5,
-"n": [
-0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
 [
-"warrior",
-0
+"paladin",
+0,
+6
 ],
 [
 "priest",
-1
-],
-[
-"warrior",
-2
-],
-[
-"paladin",
-2
-]
-]
-},
-{
-"dg": "tiangui",
-"gear": "T1",
-"mode": "nokick",
-"x": 0.6,
-"n": [
 0,
-2
-],
-"cls": "rogue",
-"ti": 2,
-"mates": [
-[
-"warrior",
-0
+6
 ],
 [
-"priest",
-1
+"hunter",
+1,
+6
 ],
 [
-"warrior",
-2
-],
-[
-"paladin",
-2
+"rogue",
+1,
+6
 ]
 ]
-}
-]
-},
-"sec": 36
 },
 {
-"name": "n_fzks_0",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
-],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
-],
-"lv": 5,
-"sec": 200,
-"from": 0,
-"n": 10
-},
-"sec": 32
-},
-{
-"name": "n_fzks_1",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
-],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
-],
+"tag": "s12",
+"dg": "liubo",
 "lv": 12,
-"sec": 200,
-"from": 10,
-"n": 10
-},
-"sec": 32
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
 },
 {
-"name": "n_fzks_2",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
+"tag": "s_me",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
 ],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
+[
+"mage",
+1,
+12
 ],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "liubo",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 12,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "ruins",
 "lv": 18,
-"sec": 200,
-"from": 20,
-"n": 10
-},
-"sec": 32
-},
-{
-"name": "n_fzks_3",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
 ],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
+[
+"mage",
+1,
+12
 ],
-"lv": 5,
-"sec": 200,
-"from": 30,
-"n": 10
-},
-"sec": 32
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
 },
 {
-"name": "n_fzks_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
-],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
-],
-"lv": 12,
-"sec": 200,
-"from": 40,
-"n": 10
-},
-"sec": 32
-},
-{
-"name": "n_fzks_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
-],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
-],
+"tag": "s0",
+"dg": "ruins",
 "lv": 18,
-"sec": 200,
-"from": 50,
-"n": 10
-},
-"sec": 32
-},
-{
-"name": "n_fzks_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+0
 ],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
+[
+"priest",
+0,
+6
 ],
-"lv": 5,
-"sec": 200,
-"from": 60,
-"n": 10
-},
-"sec": 32
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
 },
 {
-"name": "n_fzks_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
-],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
-],
-"lv": 12,
-"sec": 200,
-"from": 70,
-"n": 10
-},
-"sec": 32
-},
-{
-"name": "n_fzks_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
-],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
-],
+"tag": "s6",
+"dg": "ruins",
 "lv": 18,
-"sec": 200,
-"from": 80,
-"n": 10
-},
-"sec": 32
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
 },
 {
-"name": "n_fz5_0",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
+"tag": "s12",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
 ],
-"arg": {
-"fz": 1,
-"dg": [
-"tiangui"
+[
+"priest",
+0,
+6
 ],
-"sec": 200,
-"from": 0,
-"n": 18
-},
-"sec": 30
-},
-{
-"name": "n_fz5_1",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
+[
+"hunter",
+1,
+6
 ],
-"arg": {
-"fz": 1,
-"dg": [
-"tiangui"
-],
-"sec": 200,
-"from": 18,
-"n": 18
-},
-"sec": 30
+[
+"rogue",
+1,
+6
+]
+]
 },
 {
-"name": "n_fz5_2",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
+"tag": "s_me",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
 ],
-"arg": {
-"fz": 1,
-"dg": [
-"tiangui"
+[
+"mage",
+1,
+12
 ],
-"sec": 200,
-"from": 36,
-"n": 18
-},
-"sec": 30
-},
-{
-"name": "n_fz5_3",
-"ver": "n",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
+[
+"hunter",
+1,
+6
 ],
-"arg": {
-"fz": 1,
-"dg": [
-"tiangui"
-],
-"sec": 200,
-"from": 54,
-"n": 18
-},
-"sec": 30
+[
+"rogue",
+1,
+6
+]
+]
 },
 {
-"name": "o_fzks_0",
-"ver": "o",
-"kind": "raw",
-"js": [
-"code_lib.js",
-"code_fuzz.js"
+"tag": "s0",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+0
 ],
-"arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
+[
+"priest",
+0,
+6
 ],
-"lv": 12,
-"sec": 150,
-"from": 0,
-"n": 18
-},
-"sec": 30
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
 },
 {
-"name": "o_fzks_1",
-"ver": "o",
-"kind": "raw",
+"tag": "s6",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "ruins",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xiong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "xuangong",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "liubo",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "warrior",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 18,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+}
+]
+},
+"rep": 2,
+"sec": 2.4,
+"chunk": 6
+},
+{
+"name": "fd",
+"ver": "new",
+"kind": "ks",
 "js": [
-"code_lib.js",
-"code_fuzz.js"
+"par5.js"
 ],
 "arg": {
-"fz": 1,
-"dg": [
-"ruins",
-"xiong",
-"xuangong",
-"liubo",
-"tiangui"
+"runs": [
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
 ],
-"lv": 12,
-"sec": 150,
-"from": 18,
-"n": 18
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+12
+],
+[
+"warrior",
+1,
+0
+]
+]
 },
-"sec": 30
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+1,
+6
+],
+[
+"warrior",
+1,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+12
+],
+[
+"warrior",
+2,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"warrior",
+2,
+6
+],
+[
+"warrior",
+2,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+12
+],
+[
+"paladin",
+2,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"paladin",
+2,
+6
+],
+[
+"paladin",
+2,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+12
+],
+[
+"hunter",
+0,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+0,
+6
+],
+[
+"hunter",
+0,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+12
+],
+[
+"hunter",
+1,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"hunter",
+1,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+12
+],
+[
+"hunter",
+2,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "hunter",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+2,
+6
+],
+[
+"hunter",
+2,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+12
+],
+[
+"rogue",
+0,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+0,
+6
+],
+[
+"rogue",
+0,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+12
+],
+[
+"rogue",
+1,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+1,
+6
+],
+[
+"rogue",
+1,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+12
+],
+[
+"rogue",
+2,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "rogue",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"rogue",
+2,
+6
+],
+[
+"rogue",
+2,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+12
+],
+[
+"priest",
+2,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"priest",
+2,
+6
+],
+[
+"priest",
+2,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+12
+],
+[
+"mage",
+0,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+0,
+6
+],
+[
+"mage",
+0,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"mage",
+1,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+6
+],
+[
+"mage",
+1,
+12
+]
+]
+},
+{
+"tag": "d12_0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+12
+],
+[
+"mage",
+2,
+0
+]
+]
+},
+{
+"tag": "d6_12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 2,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+2,
+6
+],
+[
+"mage",
+2,
+12
+]
+]
+}
+]
+},
+"rep": 6,
+"sec": 0.8,
+"chunk": 6
+},
+{
+"name": "fs",
+"ver": "new",
+"kind": "ks",
+"js": [
+"par5.js"
+],
+"arg": {
+"runs": [
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "warrior",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "warrior0",
+"crew": [
+[
+"warrior",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 0,
+"crew": [
+[
+"priest",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+0
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin0",
+"crew": [
+[
+"paladin",
+0,
+12
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "paladin",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "paladin1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"paladin",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 0,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest0",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+0,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s_me",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "priest",
+"ti": 1,
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"mage",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s0",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+0
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s6",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+6
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+},
+{
+"tag": "s12",
+"dg": "tiangui",
+"lv": 0,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"sp": "priest1",
+"crew": [
+[
+"warrior",
+0,
+6
+],
+[
+"priest",
+1,
+12
+],
+[
+"hunter",
+1,
+6
+],
+[
+"rogue",
+1,
+6
+]
+]
+}
+]
+},
+"rep": 6,
+"sec": 0.8,
+"chunk": 6
 }
 ]
 }
