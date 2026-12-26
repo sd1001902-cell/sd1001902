@@ -50,6 +50,8 @@
    task(g,b,s,u){return s.duel?.strike||s.duel||b.m7arm},
    tick(g,b,s,dt){
      if(s.armor>0&&(s.armor-=dt)<=0)m7Fire(g,b,armor);
+     // 普通队伍若在第三轮之前就打进斩杀期，留足两轮间的恢复时间，提前开第三轮。
+     if(!g.heroic&&s.rounds===2&&!s.duel&&s.cd<=18&&b.hp<=b.hpMax*.25)s.cd=0;
      if((s.cd-=dt)<=0&&!s.duel){s.cd+=44;open(g,b,s)}
      const d=s.duel;if(!d)return;
      let u=g.byId[d.id];if(!alive(u)){

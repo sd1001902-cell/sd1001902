@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e67455546220">
+<meta name="kh-ver" content="b18c6a280182">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -76207,6 +76207,7 @@ damage(g,b,s,src,tg,n){return s.duel&&tg===b&&src?.id!==s.duel.id?n*.5:n},
 task(g,b,s,u){return s.duel?.strike||s.duel||b.m7arm},
 tick(g,b,s,dt){
 if(s.armor>0&&(s.armor-=dt)<=0)m7Fire(g,b,armor);
+if(!g.heroic&&s.rounds===2&&!s.duel&&s.cd<=18&&b.hp<=b.hpMax*.25)s.cd=0;
 if((s.cd-=dt)<=0&&!s.duel){s.cd+=44;open(g,b,s)}
 const d=s.duel;if(!d)return;
 let u=g.byId[d.id];if(!alive(u)){
