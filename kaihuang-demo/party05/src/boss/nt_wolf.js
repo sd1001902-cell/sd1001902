@@ -25,7 +25,7 @@
     let x=0,y=0;for(const u of L){x+=u.x/L.length;y+=u.y/L.length}
     j.center=ntNear(b,x,y,168);arrange(g,j,L);
     j.wave=0;j.count=g.heroic?4:3;j.next=g.t+3;j.misses=0;
-    bpRound(g);n.ring=g.t+42;
+    bpRound(g);n.ring=g.t+38;
     ntSay(g,'结阵 · 守住亮格，红爪按技能',j.next)
   }
   function show(g,j){
@@ -95,7 +95,7 @@
     if(j?.kind!=='ring'){
       NT_BRIDGE.tick(g,b,n,dt);
       if(!j&&n.cast?.kind==='wolf'){
-        n.next=g.t+42;n.maul=n.next-10;n.wave=n.next-6
+        n.next=g.t+38;n.maul=n.next-10;n.wave=n.next-6
       }
       return
     }
@@ -177,7 +177,7 @@
     task:g=>g.night?.cast?.attack||g.night?.cast,
     block(g,u,id,loud,basic,n){if(loud&&!basic&&u===g.player)defend(g,u,n)},
     used(g,u,id,basic,n){if(!basic&&u===g.player&&khPlayerControl(g))defend(g,u,n)},
-    area:{...NT_BRIDGE,start(g,b,n){NT_BRIDGE.start(g,b,n);n.ring=g.t+20;n.next=g.t+35},tick,duty,top,ground,
+    area:{...NT_BRIDGE,start(g,b,n){NT_BRIDGE.start(g,b,n);n.ring=g.t+16;n.next=g.t+31},tick,duty,top,ground,
       status(g,b,n){return n.cast?.kind==='ring'?'结阵 · 漏守 '+n.cast.misses+'/'+limit(g):NT_BRIDGE.status(g,b,n)}}
   })
 })();

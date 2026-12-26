@@ -7,7 +7,7 @@ const RAID_SLOT = { melee: [.45, -.45, .9, -.9], range: [.85, -.85, .45, -.45, 1
 function raidSheet(cls, lv, fac, k) { const s = botSheet(cls, lv, fac, RAID_NAME[cls][k % 2]); s.name = RAID_NAME[cls][k % 2]; s.race = (RAID_RACE[fac] || RAID_RACE.seal)[cls][k % 2]; return s }
 /* 十人队伍：按玩家的位置补齐两坦（战士 + 圣骑士）、两治疗（牧师）、六输出（法师、猎人、刺客各两个，玩家占掉自己那一个） */
 function newRaid(ps, id, seed, opts) {
-  const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv, cnt = {}; G.dg = DG; G.dgId = id; G.raid = 1; G.auto = false; G.manual = true; G.hpT = dgTalK(id); G.dmgT = dgTalD(id);
+  const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv, cnt = {}; G.dg = DG; G.dgId = id; G.raid = 1; G.auto = false; G.manual = true; G.hpT = dgTalK(id);
   G.heroic = !!DG.raid && opts?.heroic === true;
   cnt[ps.cls] = 1; const bs = c => { cnt[c] = (cnt[c] || 0) + 1; return raidSheet(c, L, ps.fac, cnt[c] - 1) };
   const tanks = role === 'tank' ? [ps, bs(ps.cls === 'warrior' ? 'paladin' : 'warrior')] : [bs('warrior'), bs('paladin')];
@@ -16,7 +16,9 @@ function newRaid(ps, id, seed, opts) {
   const dps = (role === 'dps' ? [ps] : []).concat(pool.map(bs));
   G.tanks = []; G.heals = []; let mi = 0, ri = 0;
   for (const s of tanks.concat(heals, dps)) {
-    const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto;
+    const u = mkHero(G, s, 0, 0, s === ps);
+    if(s!==ps){u.tree=s.tree;khGuildBind(u)}
+    const r = roleOf(u), A = CLS[u.cls].auto;
     if (r === 'tank') G.tanks.push(u); else if (r === 'heal') { u.ai.heal = G.heals.length ? 'raid' : 'tank'; G.heals.push(u) }
     u.ai.slot = r === 'tank' ? 0 : A && A.melee ? RAID_SLOT.melee[mi++ % 4] : RAID_SLOT.range[ri++ % 8];
   }
@@ -26,8 +28,13 @@ function newRaid(ps, id, seed, opts) {
 const isTank = (G, u) => !!G.tanks && G.tanks.indexOf(u) >= 0;
 function mech3Stage(G) {
   if(G.dgId==='night')ntReset(G);
-  khResetPaths(G);G.khBurst=null;
-  for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
+  for(const u of G.party){
+    khResetPaths(G,u);
+    khOwner(G,u).khBurst=null;
+    u.queue=u.stk=u.khWardSource=u.khPathWall=null;
+    u.cp=u.hot=u.steady=0;
+    if(u.t2s)t2EndEffects(u);
+  }
   G.r3 = { spread: null, splits: [], splitG: {}, gales: [], quake: null, eat: null, gather: null, dance: null, inhale: null, swal: null, hunger: null, swap: null, tauntMe: 0, hold: 0 };
   G.tank = G.tanks.find(u => u.alive) || G.tanks[0]; for (const u of G.party) { u.swal = 0; u.habs = 0; u.ai.tq = 0 }
   ydStage(G);      /* 幽都狱第二步（23_raid2.js） */

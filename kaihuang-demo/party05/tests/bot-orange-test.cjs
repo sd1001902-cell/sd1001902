@@ -62,8 +62,8 @@ function run(){
     const saved=JSON.stringify(kit);
     khGuildBind(u);
     check.equal(u.flags.khOrange,'warrior2');check.equal(u.flags.khOrT,1);check.ok(!('khOrCom' in u.flags),'队友没有通用橙装');
-    check.equal(u.il,khGuildIl(eq));check.equal(JSON.stringify(kit),saved);
-    check.ok(!Object.values(u.gear.eq).some(id=>ITEM[id]?.khOrange),'橙装不占队友的部位');
+    check.equal(u.il,khGuildIl(u.gear.eq));check.deepEqual(u.gear.guildBase.eq,eq);check.equal(JSON.stringify(kit),saved);
+    check.deepEqual(Object.values(u.gear.eq).filter(id=>ITEM[id]?.khOrange),[khOrangeId('warrior',2)],'橙装必须实穿且只占一格');
     const stats=[u.pow,u.hpMax,u.crit,u.armor];
     u.tree=1;u.flags.khBranch=2;khGuildBind(u,true);
     check.equal(u.flags.khOrange,'warrior1');

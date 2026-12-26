@@ -34,7 +34,7 @@ function khGuildPerson(id,n,c){
 function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
-// 旧档仍保留满级 50 装等资格。五人本实穿已解锁的橙装，团本沿用原效果。
+// 旧档仍保留满级 50 装等资格。进入副本后按主修实穿已解锁的橙装。
 const KH_BOT_ORANGE_IL=50;
 function khBotOrange(cls,lv,eq,ti,path){
   return eq&&TREE[cls]?.[ti]&&khCrewProgress({eq,path},lv).core?khOrangeId(cls,ti):'';
@@ -80,7 +80,7 @@ function khWorldEq(p,lv,personal,source,loan=false){
   }
   return changed?eq:old;
 }
-function khGuildOutfit(m,L,ks=false){
+function khGuildOutfit(m,L,ks=false,raid=false){
   // 候选名单与实战都按十四个部位取值。旧名单身份失效时不借用同名者的装备。
   const newcomer=khNewRaidRecruit(m,L);
   const profile=!newcomer&&khBotProfile(CH,m.id,m.n,m.c,m.r,L,null,ks&&m.id===undefined);
@@ -90,8 +90,12 @@ function khGuildOutfit(m,L,ks=false){
   let eq=L>=LV_CAP?khCrewDress(profile?.p||m,kit,role,ti):kit.eq;
   // 新旅人要到实际入场才登记初装。先模拟同一次借装，避免候选和战斗的装等不同。
   if(newcomer&&ks)eq=khWorldEq(m,L,{eq},null,true);
-  // 秘境预览只在临时角色换装。保留个人原装和进阶记录，避免重复打开时累加属性。
-  if(ks)eq=khPartyEquip({cls:m.c,lv:L},ti,{...kit,eq},profile?.lv??L).eq;
+  // 秘境与团本预览只在临时角色换装。保留个人原装和进阶记录，避免重复打开时累加属性。
+  // 成对的饰品与戒指使用主修绿字权重选替换槽，和进场的同一张角色表一致。
+  if(ks||raid){
+    const ranks=khCrewProgress({...kit,eq},Math.min(L,profile?.lv??L));
+    if(ranks.core||ranks.common)eq=khPartyChar({cls:m.c,lv:L,race:m.r,fac:CH?.fac,name:m.n},ti,{...kit,eq},profile?.lv??L).eq;
+  }
   return {eq:{...eq},il:khGuildIl(eq),path:kit.path};
 }
 // 实战和集合石跟随这一次上场的主修。旧掷点记录只有职责，用同名队员的惯用主修补足。
@@ -104,9 +108,7 @@ function khGuildSpecIndex(p,role,u){
   const fallback=khChatSpec(p,role||CLS[p.c].role);
   return fallback>=0?fallback:0;
 }
-/* 沿用自动队友的等级、天赋及种族基准。以同等级普通绿装为零点，
-   折算装备本身的主属性、绿字与护甲差；不把玩家的传说武器特效或整套倍率复制给九名队友。
-   核心橙装另算：达标的队友在 khGuildBind 里带上当场主修那件的效果（khBotOrange）。 */
+/* 仅供离线远征、装备评分与掉落比较。实时战斗统一通过 khPartyChar → charStats。 */
 function khGuildEffect(p,lv,eq,role,ti){
   ti=khGuildSpecIndex(p,role,{tree:ti});
   function values(kit){
@@ -134,7 +136,7 @@ function khGuildEffect(p,lv,eq,role,ti){
   const score=pow+crit*.7+(role==='tank'?1.35:.65)*(hp+armor);
   return {pow,hp,armor,crit,score,two,four,six,counts};
 }
-// 五人本和秘境用临时配装穿上本人已解锁的橙装。占用真实部位，替换规则与玩家一致。
+// 五人本、秘境和团本均用临时配装穿上本人已解锁的橙装。占用真实部位，替换规则与玩家一致。
 // 双戒、双饰品中已经穿上的那件保留原位，不能把模拟换装写回公会仓库。
 function khPartyChar(u,ti,kit,lv=u.lv){
   const ch=botTalChar(u.cls,u.lv,null,u.fac,u.race);
@@ -190,52 +192,23 @@ function khPartyBind(u,kit,ti,lv,member,p){
   u.il=ps.il;
   ps.gear.eq=ch.eq;
   ps.gear.guildBase={member,ti,eq:{...kit.eq}};
-  khApplyHeroStats({kind:'dungeon'},u,ps);
+  khApplyHeroStats({kind:'dungeon',raid:!!u.khRaidId,dgId:u.khRaidId},u,ps);
 }
-function khGuildBind(u,refresh=false){
+function khGuildBind(u){
   if(u.kind!=='bot')return;
-  const party=u.khFive&&!u.khRaidId, loan=u.ksLoan&&u.soc===undefined;
-  const source=party&&u.gear?.guildBase?.eq||heroEq(u);
+  const loan=!u.khRaidId&&u.ksLoan&&u.soc===undefined;
+  const source=u.gear?.guildBase?.eq||heroEq(u);
   let profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,source,loan);
-  if(!profile&&party){
+  if(!profile){
     // 无存档的临时队伍或已失效的社交编号不借用同名居民的个人档。
     const p={n:u.name,c:u.cls,r:u.race}, lv=u.lv;
     profile={p,lv,key:khCrewKey(p.n,p.c,p.r),kit:{eq:khWorldEq(p,lv,null,source,loan)}};
   }
-  if(!profile)return;
   const {p,lv,key}=profile,member=key??p.i;
   const role=roleOf(u),ti=khGuildSpecIndex(p,role,u);
   const kit=lv>=LV_CAP?{...profile.kit,eq:khCrewDress(p,profile.kit,role,ti)}:profile.kit;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}
-  if(party)return khPartyBind(u,kit,ti,lv,member,p);
-  // 重算与入会只读取未穿装的基准。换人时 crewSet 会替换掉前一人的 gear。
-  const old=u.gear?.guildBase, race=RACE[u.race]||{};
-  const base=old && (refresh||old.member===member)?{...old,member}:{
-    member,pow:lvK(u.lv)*(1+(race.pw||0)),
-    hp:Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))),crit:u.crit,armor:u.armor};
-  const effect=khGuildEffect(p,lv,kit.eq,role,ti);
-  const ratio=u.hp/Math.max(1,u.hpMax);
-  // 重新绑定不改天赋模板，装备升级掉档只重置这名成员的计数。
-  const flags={...u.flags};
-  if(String(flags.khSuC||'')!==String(effect.two?effect.counts:''))u.khSu=null;
-  if(effect.two){flags.khSu2=effect.two;if(String(flags.khSuC)!==String(effect.counts))flags.khSuC=effect.counts.slice()}
-  else{delete flags.khSu2;delete flags.khSuC}
-  if(effect.four)flags.khSu4=effect.four;else delete flags.khSu4;
-  if(effect.six)flags.khSu6=effect.six;else delete flags.khSu6;
-  // 核心橙装跟着这一场的主修走。资格掉了或换了主修，旧进度在 khOrState 里自动作废。
-  const {core,common}=khCrewProgress(kit,Math.min(u.lv,lv));
-  if(core){flags.khOrange=u.cls+ti;flags.khOrT=core}
-  else{delete flags.khOrange;delete flags.khOrT}
-  if(common){flags.khOrCom=u.cls;flags.khOrComT=common}
-  else{delete flags.khOrCom;delete flags.khOrComT}
-  u.flags=flags;
-  u.il=khGuildIl(kit.eq);
-  u.pow=base.pow*(1+effect.pow)*khGearK(u.il,'bot');      // 队友有自己的装等曲线（gear/stats.js）
-  if(u.khRaidId)khRaidEquip(u,u.il);
-  u.hpMax=Math.round(base.hp*(1+effect.hp));
-  u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
-  u.crit=clamp(base.crit+effect.crit,0,1);u.armor=clamp(base.armor+effect.armor,0,.6);
-  u.gear={look:0,eq:{...kit.eq},guildBase:base};
+  khPartyBind(u,kit,ti,lv,member,p);
 }
 function khGuildTag(ch,party,rows){
   if(!ch.guild)return;
@@ -293,7 +266,7 @@ function khGuildGrant(ch,q,r,x,gift){
   if(G?.kind==='dungeon'){
     const live=G.party.find(u=>u.kind==='bot'&&u.name===x.n&&u.cls===p.c&&u.race===p.r&&
       (u.soc===p.i||(u.soc===undefined&&ch.id&&p.khHost===ch.id)));
-    if(live)khGuildBind(live,true);
+    if(live)khGuildBind(live);
   }
   return true;
 }
@@ -490,7 +463,7 @@ function khInviteCommit(m,code,q){
       (x.soc===p.i||(x.soc===undefined&&p.khHost===CH.id)));
     if(u){
       u.soc=p.i;u.name=p.n;u.rep=socRep(p);
-      khGuildBind(u,true);
+      khGuildBind(u);
       const run=SOC.run||(SOC.run={dg:G.dgId,ids:[],loot:{}});
       if(!run.ids.includes(p.i))run.ids.push(p.i);
     }
@@ -568,7 +541,7 @@ function khInviteCard(e,p){
 }
 function khInviteCrew(u){
   if(u.kind!=='bot'||G?.kind!=='dungeon')return [];
-  const m={id:u.soc,n:u.name,c:u.cls,f:u.fac,r:u.race,lv:u.lv,x:u.skill,eq:u.gear?.eq};
+  const m={id:u.soc,n:u.name,c:u.cls,f:u.fac,r:u.race,lv:u.lv,x:u.skill,eq:u.gear?.guildBase?.eq||u.gear?.eq};
   return [{t:khInviteInfo(m).label,fn:()=>khInviteAsk(m,()=>openCrewCard(u))}];
 }
 function khInviteMeetButton(m,n){
@@ -579,6 +552,7 @@ function khInviteMeetButton(m,n){
 function khInviteMeet(q,rerender){
   const t=q.pick||q.B[q.slot];if(!t||t.self)return;
   const m={...t,lv:q.D.lv};
+  if(q.D.raid)m.eq=khGuildOutfit(t,q.D.lv).eq;
   khInviteAsk(m,p=>{q.hint=p.n+' 已入会，队伍不变';q.faces.clear();rerender()},q);
 }
 

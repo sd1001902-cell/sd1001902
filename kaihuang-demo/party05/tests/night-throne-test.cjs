@@ -70,7 +70,7 @@ function throne(){
   for(const heroic of [true,false])for(const cls of classes){
     const {g,b,n,p}=battle('nt_dragon',12,heroic,cls);
     // 前两段的龙甲倍率还会再调，从表里取
-    const [plain,hard]=KH_RAID_BALANCE.night,armored=Math.round(1000/(heroic?1.35*hard.nt_dragon[0]:1.25*(plain._||plain)[0]));
+    const [plain,hard]=KH_RAID_BALANCE.night,armored=Math.round(1000/(heroic?1.35*hard.nt_dragon[0]:1.25*plain.nt_dragon[0]));
     assert.equal(ntDamage(g,p,b,1000,{}),armored);
     assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
     assert.equal(ntDamage(g,p,b,b.hpMax,{}),b.hp-Math.ceil(b.hpMax*.7));

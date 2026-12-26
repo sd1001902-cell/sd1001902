@@ -41,7 +41,15 @@ function heroicCombat(){
   const enemies=g=>g.units.filter(e=>e.team===1);
   const stats=g=>enemies(g).map(e=>[e.mob,e.hpMax,e.pow]);
   let bosses=0,packs=0;
-  const upside=[];      // 英雄机制倍率比普通还低的首领。倍率在表里调，这里只提醒，不拦
+  // 每位首领都有独立参数和狂暴时限。三祝的两位副首领跟主首领同步。
+  const ids=Object.keys(names).flatMap(id=>list(id)).filter(m=>!['tq_chao','tq_xing'].includes(m));
+  assert.equal(ids.length,24);
+  assert.deepEqual(Object.keys(KH_HEROIC.enrage).sort(),ids.slice().sort());
+  for(const m of ids)assert(Number.isInteger(KH_HEROIC.enrage[m])&&KH_HEROIC.enrage[m]>0,m);
+  for(const row of KH_RAID_BALANCE.tianqing){
+    assert.deepEqual(row.tq_xing,row.tq_chen);
+    assert.deepEqual(row.tq_chao,row.tq_chen);
+  }
   for(const id of ['ruins','xiong','xuangong','liubo','tiangui']){
     const g=run(id,true);
     assert(!g.heroic);
@@ -114,7 +122,12 @@ function heroicCombat(){
       const k=tuning(id,g.bossU[0].mob,g.heroic);
       assert.equal(g.player.hpMax-g.player.hp,1000+Math.round(1000*k[1])+Math.round(1000*k[2]),id);
     }
-    for(const m of list(id))if(tuning(id,m,true)[2]<tuning(id,m,false)[2])upside.push(MOB[m].n);
+    for(const m of list(id)){
+      for(const row of KH_RAID_BALANCE[id])assert(Object.hasOwn(row,m),m+' 不应回退到副本默认值');
+      const low=tuning(id,m,false),high=tuning(id,m,true);
+      assert(high[2]>=low[2],m+' 英雄机制伤害倒挂');
+      assert(high[1]*1.653125*(id==='night'?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1)>low[1],m+' 英雄普攻倒挂');
+    }
     // 在两种难度下交给实际伤害流程结算，验证常规攻击只提高一次。
     const hit=(g)=>dealDmg(g,g.bossU[0],g.player,100,{nocrit:1});
     const ordinary=hit(normal),hard=hit(hero);
@@ -135,7 +148,10 @@ function heroicCombat(){
   }
   assert.equal(pull(false).zones.length,0);
   for(const dodge of [false,true]){
-    const g=pull(true),p=g.player,z=g.khDuty.bolt,hp=p.hp;
+    const g=pull(true),p=g.player,z=g.khDuty.bolt;
+    const hp=Math.min(...g.party.filter(u=>u.alive).map(u=>u.hpMax));
+    assert.equal(z.dmg,hp*.20);
+    const cap=Math.ceil(hp*.20*tuning('youdu',g.boss.mob,true)[2]);
     assert(g.ev.some(e=>e.task==='heroBolt' && e.text.includes('2.6')));
     assert.equal(z.t,2.6);
     assert.equal(g.khDuty.nextBolt,37);
@@ -147,7 +163,7 @@ function heroicCombat(){
     assert(!g.zones.includes(z));
     // 牧师可能在这帧套盾，连同吸收量一起验证命中。
     const hit=g.ev.find(e=>e.k==='dmg' && e.t===p.id && e.s===z.s);
-    assert(dodge?!hit:hit && hit.v+hit.abs>0 && hit.v+hit.abs<=hp*.231);
+    assert(dodge?!hit:hit && hit.v+hit.abs>0 && hit.v+hit.abs<=cap);
   }
   const g=pull(true),b=g.boss,hp=b.hpMax;
   g.r3.gather={};g.t+=.2;khDutyTick(g);
@@ -178,11 +194,10 @@ function heroicCombat(){
     assert.equal(ntDamage(g,g.player,b,1000,{khEcho:1}),1000);
   }
   assert.deepEqual(seen,new Set(Object.keys(extra)));
-  return {bosses,packs,upside};
+  return {bosses,packs};
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.result=('+heroicCombat+')()'),env,{timeout:15000});
-const {bosses,packs,upside}=env.result;
+const {bosses,packs}=env.result;
 console.log('英雄团本数值、落雷、转阶段与重整通过',{bosses,packs});
-if(upside.length)console.log('提醒：按血量扣的机制，这些首领英雄比普通还轻（KH_RAID_BALANCE 第三个数）：'+upside.join('、'));

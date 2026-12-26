@@ -54,9 +54,9 @@ function heroExtra(G, u, ps) {
   if(G.raid){
     u.khRaidId=G.dgId;
     u.khRaidPower=u.khRaidTaken=1;
-    if(u.kind==='pc')khRaidEquip(u,ps.gear?.il);
+    khRaidEquip(u,ps.gear?.il);
   }
-  if(u.kind==='bot' && !u.khFive && G.kind==='dungeon' && u.lv>=3){
+  if(u.kind==='bot' && !G.raid && !u.khFive && G.kind==='dungeon' && u.lv>=3){
     u.sk[SK_SLOTS]=khBurstId(u,ps.tree??SK[ps.sk[SK_SLOTS]]?.ti??0);
   }
   const C = CLS[u.cls]; u.role = ps.role || C.role; u.thr = (u.role === 'tank' ? C.thr : 1) * (1 + (ps.thrK || 0)); u.dmgP = ps.dmgP || 1; u.healP = ps.healP || 1;
@@ -231,7 +231,6 @@ function dealDmg(G, src, tg, amt, o) {
   }      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);
-  if (G.dmgT && tg.team === 0 && !o.ksAff) amt *= dgTalHit(G, tg);
   // 王庭首领的地面招和压场招式一个规矩：满血的人踩一下留一口气（坦克不算；带着永夜烙印照样会死）
   if (G.night && (o.av || o.khTerror) && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
   if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
@@ -282,7 +281,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
     G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
   }
-  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1) * (G.raid&&src.kind==='bot'&&src.cls==='paladin'&&isTank(G,src)?1.8:1)); if (!tg.combat) engage(G, tg, src) }      /* 山海秘境：坦克对小怪仇恨加成（raid/keystone.js） */
+  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1)); if (!tg.combat) engage(G, tg, src) }      /* 山海秘境：坦克对小怪仇恨加成（raid/keystone.js） */
   if(tg.team===0&&G.player?.flags?.khForm&&src?.team!==0)khLegendField(G,tg,d,abs-pathAbs);
   if(src===G.player&&src?.flags?.khForm)khLegendHit(G,src,tg,d+abs,crit,o);
   if ((tg === G.player || khPartyUnit(G,tg)) && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
@@ -369,7 +368,7 @@ function kill(G, u, src) {
   if (u.t2s) t2EndEffects(u);
   if (u.stk) u.stk = null;
   if (u.team === 1 && G.t2on && u.buffs.length) t2Spread(G,u);
-  if(u.team===1 && (G.player?.cls==='priest'||khFiveParty(G)))khHolyShatter(G,u);
+  if(u.team===1 && (G.player?.cls==='priest'||khPveParty(G)))khHolyShatter(G,u);
   if(u.team===0){if(u.khSu)khSuReset(G,u);u.khSuVeils=null}
   u.khWardSource=null;u.khPathWall=null;
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;

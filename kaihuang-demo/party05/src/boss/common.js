@@ -110,12 +110,14 @@ function bpLatestTitle(ch){
 }
 // 数组保留为副本默认值，只有本次注册的首领写入单独的普通和英雄倍率。
 function bpTune(id,normal,heroic){
-  if(!KH_PLANS[id])throw Error('未注册首领 '+id);
+  if(!KH_PLANS[id]&&id!=='nt_dragon')throw Error('未注册首领 '+id);
   const rows=KH_RAID_BALANCE[id.startsWith('nt_')?'night':id.startsWith('tq_')?'tianqing':'youdu'];
   [normal,heroic].forEach((v,i)=>{
     if(!v)return;
     if(Array.isArray(rows[i]))rows[i]={_:rows[i]};
     rows[i][id]=v;
+    // 三祝共战时两位副首领走同档，召唤物不读这张表。
+    if(id==='tq_chen')rows[i].tq_xing=rows[i].tq_chao=v;
   });
 }
 

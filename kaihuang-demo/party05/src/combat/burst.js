@@ -93,9 +93,9 @@ function khBurstTick(g,manual){
     if(!khBurstLeft(g,member))owner.khBurst=null;
     else if(a.id==='p_tide' && g.t>=a.next-1e-7){a.next+=2;khBurstWave(g,member,a)}
   }
-  // 基础自动只补普通技能，绝不代按爆发。五人本在 botAct 中统一选择爆发时机。
+  // 基础自动只补普通技能，绝不代按爆发。组队副本在 botAct 中统一选择爆发时机。
   const id=u.sk[SK_SLOTS];
-  if(!manual && !g.raid && !khFiveParty(g) && !g.khBurst && u.alive && SK[id]?.burst && !(u.cds[id]>1e-7) && !ksPullHoldDps(g,u) &&
+  if(!manual && !g.raid && !khPveParty(g) && !g.khBurst && u.alive && SK[id]?.burst && !(u.cds[id]>1e-7) && !ksPullHoldDps(g,u) &&
      g.units.some(e=>e.team===1 && e.alive && e.combat && !e.reset && !e.fly && !(e.down>0)))castSk(g,u,id);
 }
 function khBurstCast(g,u,id,t,ct){
@@ -207,11 +207,11 @@ function khBurstHit(g,u,t,d,crit,o){
 
 // 接入自动战斗的正常出手点，打断和机制优先。只观察此刻的战况，不读取后续招式表。
 function khBotBurst(g,u,t,still){
-  if(g.kind!=='dungeon'||(u.kind!=='bot'&&!khFiveAuto(g,u))||!t?.alive||!t.combat||t.reset||t.team!==1)return;
+  if(g.kind!=='dungeon'||(u.kind!=='bot'&&!khPartyAuto(g,u))||!t?.alive||!t.combat||t.reset||t.team!==1)return;
   const id=u.sk[SK_SLOTS];
   if(!SK[id]?.burst||u.cds[id]>0||u.stun>0||u.swal>0||u.dash||u.kb)return;
   const boss=g.boss?.alive && g.boss.combat?g.boss:t;
-  const xp=khFiveParty(g)?khPartyFamiliarity(g,u):g.raid?khCrewMastery(g,u):4, skill=xp/KH_MASTERY_CAP;
+  const xp=khPartyFamiliarity(g,u), skill=xp/KH_MASTERY_CAP;
   const role=roleOf(u), hp=u.hp/u.hpMax;
   // 五人本也能在精英战和小怪群使用。团本保留给首领战。
   if(g.raid && boss.kind!=='boss' && !g.khDuty)return;

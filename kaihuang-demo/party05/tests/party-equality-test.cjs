@@ -1,12 +1,13 @@
 'use strict';
 // node tests/party-equality-test.cjs [index.html]
+// QA_RAID=1 覆盖三座团本的普通和英雄难度，同时检查橙装占槽、成长和换人重置。
 // QA_BASE=1 仅输出旧包差异。默认追加进战前各技能的实际资源消耗、冷却和基础读条。
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const file=process.argv[2]||path.join(__dirname,'../index.html');
 const js=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 const gear=fs.readFileSync(path.join(__dirname,'heroic-gear-sim.cjs'),'utf8');
 const suit=gear.slice(gear.indexOf('  function outfit('),gear.indexOf('  function fight('));
-const disk=new Map(),now=Date.UTC(2027,0,6,5),math=Object.create(Math),out={cast:process.env.QA_CAST!=='0'};
+const disk=new Map(),now=Date.UTC(2027,0,6,5),math=Object.create(Math),out={raid:process.env.QA_RAID==='1',cast:process.env.QA_CAST!=='0'};
 let seed=45119;
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const code=suit+';('+run.toString()+')()';
@@ -60,16 +61,18 @@ function run(){
     assert.equal(ps.flags.khSu6||0,tier);
     return {ch,m,kit,ps};
   }
+  let raid,heroic;
   function enter(ch,ks){
     CH=ch;SAVE.chars=[ch];SAVE.cur=0;
-    G=newDungeon(charStats(ch),ks?'ruins':'tiangui',45119,ks?{auto:true,ks:{lv:8,trail:[5,10]}}:{auto:true});
-    G.bar=ch.bar;assert.equal(G.party.length,5);
+    G=newDungeon(charStats(ch),raid||(ks?'ruins':'tiangui'),45119,raid?{heroic}:ks?{auto:true,ks:{lv:8,trail:[5,10]}}:{auto:true});
+    G.bar=ch.bar;assert.equal(G.party.length,raid?10:5);
     return G;
   }
   function seat(g,m,role){
     // 坦克和治疗各只有一个位置，另开一队由法师领队。用集合石选定同一主修，顺序换人复用座位。
-    const team=['warrior','priest','mage','hunter','rogue'].map(c=>({c,n:'候补'+c,r:'human',sp:0,x:1}));
-    team[{tank:0,heal:1,dps:3}[role]]=m;
+    const slots=raid?['warrior','paladin','priest','priest','mage','hunter','rogue','mage','hunter','rogue']:['warrior','priest','mage','hunter','rogue'];
+    const team=slots.map((c,i)=>({c,n:'候补'+c+i,r:'human',sp:0,x:1}));
+    team[(raid?{tank:0,heal:2,dps:5}:{tank:0,heal:1,dps:3})[role]]=m;
     assert(meetApply(g,team),'集合石 '+m.n);
     const u=g.party.find(u=>u.name===m.n);
     assert(u&&u.kind==='bot'&&u.tree===m.sp,m.n);
@@ -84,6 +87,13 @@ function run(){
     checks++;
     for(const slot of SLOTS)check('装备.'+slot,u.gear.eq[slot],ch.eq[slot]);
     check('装等',u.il,p.gear.il);
+    if(raid){
+      for(const k of ['khRaidId','khRaidPower','khRaidTaken'])check(k,u[k],p[k]);
+      check('团本身份',khPartyUnit(g,u),true);
+      check('原装',u.gear.guildBase.eq,saved.eq);
+      const m={c:u.cls,n:u.name,r:u.race,sp:u.tree};
+      check('集合石预览',khGuildOutfit(m,LV_CAP,false,true).eq,u.gear.eq);
+    }
     check('队友存档',kit,saved);
     for(const k of ['cls','lv','race','fac','role','sk','mods','flags','hpMax','armor','crit','pow','dmgK','dmgP','healP','resMax','resRegen','rageK','thr','spd','t2'])
       check(k,u[k],p[k]);
@@ -95,10 +105,12 @@ function run(){
       for(const id of Object.keys(expectedSpells))check('消耗/冷却/读条.'+id,actual[id],expectedSpells[id]);
     }
   }
-  for(const ks of [false,true]){
+  const modes=out.raid?['youdu','tianqing','night'].flatMap(id=>[false,true].map(h=>[id,h,false])):[[null,false,false],[null,false,true]];
+  for(const mode of modes){
+    const ks=mode[2];[raid,heroic]=mode;
     const host=outfitPair('mage',2,1,ks).ch,g=enter(host,ks);
     for(const cls in TREE)for(const ti of [0,1,2]){
-      sample=(ks?'秘境':'五人本')+' '+cls+ti;cases.push(sample);
+      sample=(raid?raid+(heroic?'英雄':'普通'):ks?'秘境':'五人本')+' '+cls+ti;cases.push(sample);
       let u;
       for(const tier of [1,0,3]){
         stage='T'+tier;
@@ -124,9 +136,20 @@ function run(){
         check('重绑生命',u.hp,hp);
         compare(g,u,p,ch,host.khCrewGear[key],saved,expectedSpells);
       }
+      if(raid){
+        const id=raidCrewId(raidBosses(raid)[0]);
+        g.khDuty={mob:raidBosses(raid)[0]};u.khCrewXP={[id]:12};
+        assert.equal(khPartyFamiliarity(g,u),12);
+        g.khDuty.mob=raidBosses(raid)[1];assert.equal(khPartyFamiliarity(g,u),0);
+        g.khDuty=null;
+        u.khBurst=u.khProc=u.khPathState=u.queue={owner:u.id};u.cp=5;
+        g.state='wipe';retryStage(g);
+        assert(!u.khProc&&!u.khPathState&&!u.khBurst&&!u.queue&&!u.cp);
+        assert.equal(g.auto,false);assert.equal(g.manual,true);
+      }
     }
   }
-  assert.equal(cases.length,36);
-  assert.equal(checks,216);
+  assert.equal(cases.length,out.raid?108:36);
+  assert.equal(checks,out.raid?648:216);
   Object.assign(out,{cases:cases.length,checks,failed:Object.keys(counts).length,issues,examples});
 }

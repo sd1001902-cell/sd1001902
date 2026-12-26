@@ -43,9 +43,7 @@ function dgRageEv(G, e) { const B = G.byId[e.u], u = G.byId[e.t], P = G.player; 
    这个数先用 node test/talk.js 量（同一份代码里天赋关 / 开，不犯错的队伍、六个职业的玩家各打一遍：「点了天赋的全队首领战秒伤 ÷ 没点的」），
    再按 node test/skill.js 的通关时长微调到跟原来（队友没天赋，1.0）差不多。各系输出调过以后（甲拉平输出系）要重新量一次。
    BOT_TAL_ON 关掉 = 跟原来一样（队友不点天赋、怪血和挨打都不乘），测试对照用。
-   电脑队友挨的打也乘 DG_TALD = [坦克, 别人]（dealDmg 里乘 G.dmgT，机制也算；玩家自己不乘）：坦克系的减伤、护佑的盾、输出系的「要命时不倒」「减伤」点上以后，
-   首领战里全队挨的打少了三到六成，光加血量的话经常犯错的队伍也不倒人了（北极天柜 6/12 → 12/12）。talk.js 给一个起点（原来每秒挨的打 ÷ 点了天赋以后的），
-   但护盾挡掉的不算在挨的打里，起点偏大，最后按 skill.js 四种队伍的通关率、团灭次数对到原来那张表。 */
+   实战中同一伤害一视同仁。DG_TALD 仅用于公会离线远征的估算。 */
 let BOT_TAL_ON = 1;
 const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.2, tiangui: 2.16, youdu: 2.32, tianqing: 2.25 };
 // 绿字只提高穿戴者的属性。按队伍实测增幅微调副本首领，保留原有小怪和召唤物血量。
@@ -61,19 +59,11 @@ const KH_RAID_EXTRA_HP={
   nt_gargoyle:[35,40], nt_wolf:[28,35], nt_count:[23,28], nt_witch:[20,18],
   nt_rider:[25,22], nt_siren:[15,28], nt_king:[32,30]
 };
-// 相对 66b458 的倍率。顺序为生命、常规伤害、机制伤害。黑龙第一项只调整前两阶段龙甲。
-// 一行可以是整本共用的数组，也可以按首领写；按首领写时 _ 是没单列的首领用的那一行。
-// 英雄蚩尤检验跟车和转火，骑士与伪王检验狂暴前的有效输出。
-// 难度按首领固定，普通和英雄独立。队伍换装、换人、熟练度变化均不改变倍率。
+// 副本兜底值。三座团本全部首领的普通与英雄参数统一在 boss/balance.js 登记。
 const KH_RAID_BALANCE={
   youdu:[[1.06,1.06,1.10],[1.20,1.15,1.24]],
-  tianqing:[[1.10,1.10,1.15],{_:[1.21,1.15,1.23],tq_chiyou:[1.47,1.11,1.17]}],
-  night:[[1.12,1.10,1.17],{
-    nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
-    nt_count:[1.15,1.15,1.20],nt_witch:[1.08,1.08,1.08],
-    nt_rider:[1.73,1.26,1.40],nt_siren:[1.15,1.15,1.25],
-    nt_king:[1.45,1.25,1.40],nt_dragon:[1.60,1.20,1.45]
-  }]
+  tianqing:[[1.10,1.10,1.15],[1.21,1.15,1.23]],
+  night:[[1.12,1.10,1.17],[1.15,1.15,1.20]]
 };
 function khRaidBalance(id,heroic){
   const dg=id.startsWith('nt_')?'night':id.startsWith('tq_')?'tianqing':'youdu';
@@ -93,12 +83,12 @@ const KH_HEROIC = {
   // 接战起算，单位为战斗秒。含转阶段和强制走位，换装不会改变本场时限。
   grace:8,
   enrage:{
-    t_fei:190, t_taowu:230, t_tuo:290, t_qiongqi:255,
-    t_lei:235, t_hundun:255, t_yong:295, t_taotie:275,
-    tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:195, tq_chen:235,
-    tq_zhurong:205, tq_ge:220, tq_chiyou:230, tq_gonggong:250,
-    nt_gargoyle:185, nt_wolf:200, nt_count:230, nt_witch:220,
-    nt_rider:172, nt_siren:220, nt_king:173, nt_dragon:235
+    t_fei:204, t_taowu:230, t_tuo:215, t_qiongqi:205,
+    t_lei:230, t_hundun:216, t_yong:214, t_taotie:230,
+    tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:185, tq_chen:221,
+    tq_zhurong:195, tq_ge:205, tq_chiyou:230, tq_gonggong:216,
+    nt_gargoyle:197, nt_wolf:177, nt_count:230, nt_witch:185,
+    nt_rider:172, nt_siren:197, nt_king:173, nt_dragon:235
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };
@@ -112,10 +102,6 @@ const KH_NIGHT_POW = { normal: 3.4, heroic: 2.0,
   boss: { nt_gargoyle: 1.3, nt_wolf: 1.4, nt_count: .8, nt_witch: .8, nt_rider: 1.4, nt_siren: .8, nt_king: 1.3, nt_dragon: 1.15 } };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.55], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
-/* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。
-   别人那个数只在首领战里乘（G.boss 还活着：小副本进了首领那一间、团本封了场）：量下来清小怪时输出、治疗挨的打点不点天赋差不多（×0.9），
-   天赋让他们少挨的打主要在首领战（护盾、减伤、免死），小怪也乘的话不犯错的队伍在小怪堆里就倒人 */
-const dgTalHit = (G, u) => u.kind !== 'bot' ? 1 : u === G.tank || (G.tanks && G.tanks.indexOf(u) >= 0) ? G.dmgT[0] : G.boss && G.boss.alive ? G.dmgT[1] : 1;
 const BOT_ROLE = { warrior: 'tank', paladin: 'tank', priest: 'heal', mage: 'dps', hunter: 'dps', rogue: 'dps' };
 const BOT_TAL_SUB = { rogue: { 0: 2 }, mage: { 0: 2 } };      // 跟 builds.js 的 SUB 一样：奇袭的副系挑影遁、炎的副系挑雷
 function botHash(s) { let h = 0x811c9dc5; s = String(s || ''); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return h >>> 0 }

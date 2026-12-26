@@ -120,10 +120,11 @@ function one(o){
  let seed=45119+i*1911;
  if(o.snap){
    const snaps=pool.map((a,j)=>[a,j]).filter(([a])=>a.b===id&&!!a.h===heroic);
+   assert(snaps.length,'缺少对照阵容 '+id+(heroic?' 英雄':' 普通'));
    const [a,j]=snaps[i%snaps.length];
    const ch=outfit('T0',a.cls,a.ti);ch.name='检查员';ch.lv=LV_CAP;ch.qd.q11=1;ch.eq={...a.eq};addChar(ch);CH=ch;socWorld();
    CH.khOrT={...a.orT};CH.khCrewGear={};for(const [k,v] of Object.entries(a.gear))CH.khCrewGear[k]={log:[],seen:[],...v};
-   CH.crewMem={};for(const [n,m] of Object.entries(a.mem))crewMem(n).master={...m};CH.meetStone={'10_0':a.team.map(x=>({...x})),pick10:0};
+   CH.crewMem={};for(const [n,m] of Object.entries(a.mem))crewMem(n).master={...m};CH.meetStone={'10_0':a.team.map(x=>x&&({...x})),pick10:0};
    seed=61001+j*1777+Math.floor(i/snaps.length)*977;
  }else{
    reseed(1000+i*37);team(dg,{heroic,gear,crewGear:gear,cls,ti});
@@ -135,6 +136,10 @@ function one(o){
  if(o.sub&&g.tanks.includes(g.player)){
    g.tanks=[g.tanks.find(u=>u!==g.player),g.player];g.tank=g.tanks[0];
  }
+ // 验证同种子两次确实抽到了同一批人、同一批初装。签名不含实战换装后才生效的临时橙装。
+ const audit=o.audit?{dg,gear:o.snap?'progress':gear,seed,name:b.name,order:raidBosses(dg).indexOf(id)+1,
+   roster:skHash(JSON.stringify(CH.meetStone['10_0'].map(m=>!m||m.self?[CH.cls,khSpec(CH)?.ti,CH.eq]:[m.n,m.c,m.r,m.sp,m.x,khBotProfile(CH,m.id,m.n,m.c,m.r,40).kit.eq]))),
+   hpMax:b.hpMax,core:g.party.filter(u=>u.flags.khOrange).length,common:g.party.filter(u=>u.flags.khOrCom).length}:null;
  const role=g.tank===g.player?'main':isTank(g,g.player)?'sub':roleOf(g.player);
  if(o.trim)g.units=g.units.filter(u=>u.alive||u.kind==='boss'||!u.pk);
  pull(g,b);for(let k=0;k<60&&!b.combat;k++){tickG(g);crewEvents(g);g.ev.length=0}
@@ -151,8 +156,25 @@ function one(o){
  if(o.dead)kill(g,g.player,b);
  if(o.behind){const p=g.player;p.x=p.px=b.arena.x-b.arena.r+40;p.y=p.py=b.arena.y;}
  const R=battle(g,b,{});if(R.err||R.nan)throw Error(R.err||R.nan);
- return {id,i,heroic,play,role,scenario:o.dead?"dead":o.behind?"behind":o.sub?"sub":play,master:o.snap?'replay':master,policy:o.policy,win:+R.win,t:R.t,hp:R.hp,deaths:R.deaths,reason:R.reason,rounds:s?.rounds,first:s?.first,hard:s?.hard,cls:g.player.cls,dead:R.pdead}
+ if(audit){
+   audit.dps=Math.round(g.party.reduce((sum,u)=>sum+u.dmg,0)/Math.max(1,R.t));
+   audit.hps=Math.round(g.party.reduce((sum,u)=>sum+u.heal,0)/Math.max(1,R.t));
+   audit.standing=R.alive;
+ }
+ return {id,i,heroic,play,role,...audit,scenario:o.dead?"dead":o.behind?"behind":o.sub?"sub":play,master:o.snap?'replay':master,policy:o.policy,win:+R.win,t:R.t,hp:R.hp,deaths:R.deaths,reason:R.reason,rounds:s?.rounds,first:s?.first,hard:s?.hard,cls:g.player.cls,dead:R.pdead}
 }
-for(const o of ARGS.jobs||Object.keys(KH_PLANS).map(boss=>({boss,unit:true}))){
+// node tests/boss-run.cjs --arg='{"matrix":6,"master":12}'。可传 --html=旧版网页，或 lower:true 穿前一档。
+// 传入 data 指向逐周模拟产出的阵容 JSON 数组，以当时装备、队友和熟练度回放。from 从零起算。
+function matrix(){
+ const jobs=[],start=ARGS.from??0;
+ assert(Number.isInteger(start)&&start>=0);
+ for(let i=start;i<start+ARGS.matrix;i++)for(const heroic of [false,true]){
+   for(const [tier,dg] of ['youdu','tianqing','night'].entries())for(const boss of raidBosses(dg)){
+     jobs.push({boss,i,heroic,snap:!!ARGS.data,master:ARGS.master??12,gear:'T'+(tier+(ARGS.lower?0:1)),base:boss==='nt_dragon',audit:true});
+   }
+ }
+ return jobs.filter((_,i)=>i%(ARGS.parts||1)===(ARGS.part||0));
+}
+for(const o of ARGS.jobs||(ARGS.matrix?matrix():null)||Object.keys(KH_PLANS).map(boss=>({boss,unit:true}))){
  try{out(JSON.stringify(one(o)))}catch(e){out(JSON.stringify({id:o.boss,err:e.stack?.slice(0,550)}));throw e}
 }

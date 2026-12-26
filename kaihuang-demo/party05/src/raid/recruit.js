@@ -52,31 +52,10 @@ const MEET = (() => {
   }
   function sheet(m,L) {
     const {eq,il}=khGuildOutfit(m,L);
-    const c=m.c, C=CLS[c], R=RACE[m.r]||{};
-    // 沿用队友主副系加点。先用玩家的七格栏与天赋规则，避免旧补位队把输出和治疗的技能挤成嘲讽。
-    const ch={cls:c,lv:L,tal:{},bar:C.sk.slice(),eq:{},race:m.r,fac:CH.fac,name:m.n,pot:0};
-    while(ch.bar.length<SK_SLOTS)ch.bar.push('');
-    const base=charStats(ch);
-    for(const j of botTrees(c,m.sp))for(const t of TREE[c][j].t)
-      for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
-    if(role(m)==='tank')tankTaunt(ch);
-    // 保护职责技能；填空时优先留住群疗、净化、打断与输出战士的怒气技。
-    const wanted=role(m)==='heal'?(c==='priest'?['p_purify','p_mend']:['pl_light','pl_dawn']):[];
-    if(INTR_SK[c])wanted.push(INTR_SK[c]);
-    if(c==='warrior'&&role(m)==='dps')wanted.push('w_rend');
-    const known=knownSkills(ch);
-    for(const id of wanted){
-      if(!known.includes(id)||ch.bar.includes(id)||SK[id].lv>L)continue;
-      let j=ch.bar.indexOf('');
-      if(j<0)j=ch.bar.findIndex(s=>{const t=TAL_LEARN[c+':'+s];return t&&t.tree!==m.sp&&!wanted.includes(s)});
-      if(j>=0)ch.bar[j]=id;
-    }
-    const T=charStats(ch);
-    return {name:m.n,cls:c,race:m.r,fac:CH.fac,lv:L,tree:m.sp,role:role(m),skill:m.x,il,soc:m.id,
-      hpMax:Math.round(C.hp*lvK(L)*(1+(R.sta||0))),pow:lvK(L)*(1+(R.pw||0)),
-      armor:Math.min(.6,BOT_ARM[c]+T.armor-base.armor+(R.arm||0)/100),crit:.15+T.crit-base.crit+(R.crit||0)/100,
-      gear:{eq,look:0},mods:T.mods,flags:T.flags,sk:T.sk,pet:T.pet,dmgP:T.dmgP,healP:T.healP,
-      dmgK:T.dmgK,thrK:T.thrK,spdK:T.spdK,regenK:T.regenK,rageK:T.rageK};
+    // 初次入队只登记原装，khGuildBind 再按本人进度穿橙装，不能将临时橙装写回仓库。
+    const ch=khPartyChar({cls:m.c,lv:L,fac:CH.fac,race:m.r,name:m.n},m.sp,{eq});
+    return {...charStats(ch),name:m.n,cls:m.c,race:m.r,fac:CH.fac,lv:L,tree:m.sp,role:role(m),
+      skill:m.x,il,soc:m.id,gear:{eq,il,look:0}};
   }
   function storeTeam(size,ix,B,id){
     const a=CH.meetStone||(CH.meetStone={});
@@ -196,7 +175,7 @@ const MEET = (() => {
         if(push(m))added++;
       }
     }
-    if(raid)for(const m of O)m.il=khGuildOutfit(m,L).il;
+    if(raid)for(const m of O)m.il=khGuildOutfit(m,L,false,true).il;
     q.pool=O;
   }
   const teamN = i=>i?'乙队':'甲队';
@@ -344,7 +323,7 @@ const MEET = (() => {
     '<button data-ms-act="'+cmd+'" data-v="'+val+'" class="'+cls+'"'+(disabled?' disabled':'')+(title?' title="'+esc(title)+'"':'')+'>'+html+'</button>';
   const fcol = (r,s) => '<span style="color:'+clr[r]+'">'+s+'</span>';
   const face = (q,m,large=false) => {
-    if(!m.self)Object.assign(m,khGuildOutfit(m,q.kind==='ks'?LV_CAP:q.D.lv,q.kind==='ks'));
+    if(!m.self)Object.assign(m,khGuildOutfit(m,q.kind==='ks'?LV_CAP:q.D.lv,q.kind==='ks',q.D.raid));
     const k=q.paint.push(m)-1;
     return cvs('data-ms-face="'+k+'"',large?99:36,large?107:36,large?'ms-hero':'ms-face');
   };
@@ -386,7 +365,7 @@ const MEET = (() => {
       button('page',-1,'‹','',!q.page,'上一页')+'<span>'+(q.page+1)+' / '+q.pages+'</span>'+button('page',1,'›','',q.page+1===q.pages,'下一页')+button('refresh','','换一批','ms-refresh')+'</div></section>';
   }
   function journey(q,m,ks=false){
-    const lv=ks?LV_CAP:q.D.lv,kit=khGuildOutfit(m,lv,ks),a=khCrewProgress(kit,lv);
+    const lv=ks?LV_CAP:q.D.lv,kit=khGuildOutfit(m,lv,ks,q.D.raid),a=khCrewProgress(q.D.raid&&!ks?khGuildOutfit(m,lv):kit,lv);
     const p=khBotProfile(CH,m.id,m.n,m.c,m.r,lv),h=career(m);
     const profile=p?.kit,gear=khSuitCounts({cls:m.c,lv,eq:kit.eq});
     const recent=[...(profile?.log||[]),...(p?.p.train?.gear||[]).map(v=>({...v,by:'solo'}))]
@@ -419,7 +398,7 @@ const MEET = (() => {
     if(!q.D.raid||q.size!==10)return '';
     // face 已按所选主修刷新队友的实穿装备与成长记录。玩家只计当前主修激活的橙装。
     const stats=m.self?charStats(CH):null;
-    const {core,common}=stats?{core:stats.flags?.khOrT||0,common:stats.flags?.khOrComT||0}:khCrewProgress(m,q.D.lv);
+    const {core,common}=stats?{core:stats.flags?.khOrT||0,common:stats.flags?.khOrComT||0}:khCrewProgress(khGuildOutfit(m,q.D.lv),q.D.lv);
     const counts=khSuitCounts(m.self?CH:{cls:m.c,lv:q.D.lv,eq:m.eq});
     const {power,taken}=khRaidGrowth(q.id,stats?.gear?.il??m.il,counts,core,common);
     const parts=[];

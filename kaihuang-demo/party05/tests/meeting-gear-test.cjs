@@ -10,6 +10,7 @@ function check(){
     return q;
   };
   const gear=m=>khGuildOutfit(m,40);
+  const combat=m=>khGuildOutfit(m,40,false,true);
   const band=m=>gear(m).il>=50?2:gear(m).il>=44?1:0;
   function inspect(q){
     const list=q.pool,counts=[0,0,0];
@@ -40,7 +41,7 @@ function check(){
       if(!key||key==='dps')assert.equal(new Set(q.rows.map(m=>m.c)).size,5);
       assert.deepEqual(new Set(q.rows.map(band)),new Set([0,1,2]),key+' 首屏缺少梯度');
       q.paint=[];const html=MEET.recruit(q);
-      for(const m of q.rows)assert(html.includes('>'+gear(m).il+'</b>'));
+      for(const m of q.rows)assert(html.includes('>'+combat(m).il+'</b>'));
     }
     return counts;
   }
@@ -96,8 +97,9 @@ function check(){
     assert(meetApply(g));tickG(g);
     for(const [m,kit] of selected){
       const u=g.party.find(b=>b.name===m.n);
-      assert.equal(u.il,kit.il);assert.deepEqual(heroEq(u),kit.eq);
-      khGuildBind(u);assert.equal(u.il,kit.il);
+      const actual=combat(m);
+      assert.equal(u.il,actual.il);assert.deepEqual(heroEq(u),actual.eq);
+      khGuildBind(u);assert.equal(u.il,actual.il);
       const p=khRelFighter(g,u,true);
       assert.deepEqual(p.kit.eq,kit.eq);
     }

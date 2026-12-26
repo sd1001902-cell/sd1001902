@@ -73,7 +73,7 @@ function run(){
   khGuildBind(u);const first=state();
   khGuildBind(u,true);check.deepEqual(state(),first);
   check.ok(Math.abs(u.hp/u.hpMax-.5)<.001);
-  check.ok(!u.sec);
+  check.deepEqual(u.sec,charStats(khPartyChar(u,2,kit)).sec);
   const it=ITEM.set3_warrior_head_hero,draw=khDrawLoot;
   khDrawLoot=()=>({picks:[it]});
   const [r]=rollLoot(CH,it.from,[{kind:'pc',name:CH.name,cls:CH.cls,race:CH.race,fac:CH.fac},u],()=>.99,true);

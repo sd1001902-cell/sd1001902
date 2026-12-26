@@ -82,7 +82,7 @@
      const base=g.rnd()*TAU,ids=g.heroic?Object.keys(names):['spear','axe','yue'];
      // 兵器摆位与起手姿态独立抽取，避免每次起雾固定撞上同一件兵器。
      for(let i=ids.length-1;i>0;i--){const j=Math.floor(g.rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
-     Object.assign(s,{hard:false,mine:0,cd:20,taken:new Set(),posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.72*b.arena.r),id:k}))});
+     Object.assign(s,{hard:false,mine:0,cd:16,taken:new Set(),posts:ids.map((k,i)=>({...pt(b.arena,base+i*TAU/ids.length,.72*b.arena.r),id:k}))});
      s.posture=s.posts[Math.floor(g.rnd()*s.posts.length)];advance(s)
    },
    damage(g,b,s,src,tg,n){
@@ -102,7 +102,7 @@
      // 普通队伍若在第三轮之前就打进斩杀期，留足两轮间的恢复时间，提前开第三轮。
      if(!g.heroic&&s.rounds===2&&!s.fog&&s.cd<=16&&b.hp<=b.hpMax*.25)s.cd=0;
      if((s.cd-=dt)<=0){
-       bpRound(g);s.cd+=42;
+       bpRound(g);s.cd+=g.heroic?40:36;
        const a=b.arena,q=near(b,s.posts.filter(q=>!s.taken.has(q.id)))||near(b,s.posts);
        const start=pt(a,angle(a,q),a.r*.25);
        s.fog={...start,by:bpLeader(g),t:18,n:0,pulse:1,away:0,back:0,held:0}

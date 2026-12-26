@@ -50,7 +50,7 @@
    notes:['横扫退，直刺侧闪，后撤追','单挑者仍能加血，留意亲卫','看刀、枪、后仰，结束后装弩'],
    fault:['单挑拆招失败','横刀退出半圆，枪尖侧闪，后仰贴近'],
    init(g,b,s){
-     if(!g.m7)m7Init(g);Object.assign(s,{cd:20,moves:0,armor:0,last:[-1,-1]})},
+     if(!g.m7)m7Init(g);Object.assign(s,{cd:16,moves:0,armor:0,last:[-1,-1]})},
    reset(g,b,s){s.hard=s.hard&&s.moves>=15;g.m7.duel=null},
    damage(g,b,s,src,tg,n){return s.duel&&tg===b&&src?.id!==s.duel.id?n*.5:n},
    task(g,b,s,u){return s.duel?.strike||s.duel||b.m7arm},
@@ -58,7 +58,7 @@
      if(s.armor>0&&(s.armor-=dt)<=0)m7Fire(g,b,armor);
      // 普通队伍若在第三轮之前就打进斩杀期，留足两轮间的恢复时间，提前开第三轮。
      if(!g.heroic&&s.rounds===2&&!s.duel&&s.cd<=18&&b.hp<=b.hpMax*.25)s.cd=0;
-     if((s.cd-=dt)<=0&&!s.duel){s.cd+=44;open(g,b,s)}
+     if((s.cd-=dt)<=0&&!s.duel){s.cd+=38;open(g,b,s)}
      const d=s.duel;if(!d)return;
      let u=g.byId[d.id];if(!alive(u)){
        u=bpLeader(g);s.hard=false;if(!u)return;

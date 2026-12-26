@@ -17,7 +17,8 @@
    const slots=b.m7h.slots;
    if(i<0||slots[i].id||s.necks.some(n=>n.i===i)||s.heads.length>=6)return;
    const h=m7Head(g,b,i);
-   h.hp=h.hpMax=Math.round(h.hpMax*.5);
+   // 断颈按本体生命比例结算。提高蛇头耐久，避免只延长最后四分之一血量的站桩时间。
+   h.hp=h.hpMax=Math.round(h.hpMax*(g.heroic?.84:.72));
    h.bite=(s.serial++%2===1);
    if(h.bite){h.def={...h.def,n:'噬咬首',noauto:1};h.name='噬咬首';h.biteIn=4}
    else {h.def={...h.def,n:'吐毒首',noauto:1};h.name='吐毒首';h.spitIn=1.6+i*.16}
@@ -117,7 +118,7 @@
      }
      if((s.grow-=dt)<=0){s.grow+=40;grow(g,b,s,spare(g,b,s))}
      if((s.cd-=dt)<=0){
-       bpRound(g);s.cd+=26;
+       bpRound(g);s.cd+=23;
        // 没有头就没人领唱，齐啸前补到三个。
        while(s.heads.length<3){const i=spare(g,b,s);if(i<0)break;grow(g,b,s,i)}
        tip(g,s,'song','齐啸 · 八秒内斩掉金色领唱头');
