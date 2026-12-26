@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-26 · [`bfcfcc22`](https://github.com/sd1001902-cell/sd1001902/commit/bfcfcc22c8855aa36da068a786673cd95c36eb18)。05 入口最近改动 [`bfcfcc22`](https://github.com/sd1001902-cell/sd1001902/commit/bfcfcc22c8855aa36da068a786673cd95c36eb18)，文件哈希 `f6d1528bb4a019e46c5ff45a182a63e413da66c4`。
+最近游戏提交 2026-12-26 · [`535bb114`](https://github.com/sd1001902-cell/sd1001902/commit/535bb1141469ea8a9ef4215612d65aa14a3f2fd4)。05 入口最近改动 [`535bb114`](https://github.com/sd1001902-cell/sd1001902/commit/535bb1141469ea8a9ef4215612d65aa14a3f2fd4)，文件哈希 `2c6436cba1c79c12c75a55f585af6924790d8d9c`。
 
 05 源码共 429 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 219](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 18](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 仅镇石秘境使用新场景。每局十一分区、两处分岔、六种路线、双首领，限时十二分钟。尾王需镇压满额，侧翼可补两成。保留历史计分、正式队伍、掉落与周宝箱，普通本、团本和镜头不变。
+本次设计记录 · 沿用十一分区长图、原视角、岔路和十二分钟限时，第4、8、11区为首领战。诸怀、钦䲹与鼓、九尾狐、大蟹、龙螭回归。双禽同命仅算一场，二号后可补20%镇压，满镇压开尾王。逐场判定核心橙装，重整不重复。
 <!-- /kh:auto -->
 
 ## 近战躲圈（2026-12-26）
