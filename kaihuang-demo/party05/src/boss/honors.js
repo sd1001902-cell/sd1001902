@@ -8,25 +8,33 @@ function bpTrim(ch){
   const id=ch?.khBossWear;
   return id&&ch.khBossHonors?.[id]===1&&Object.hasOwn(BP_TRIM,id)?id:''
 }
-function bpHonorBook(back){
-  const items=Object.entries(KH_PLANS).filter(([,p])=>p.title);
-  const card=([id,plan])=>{
-    const have=CH.khBossHonors?.[id]===1,art=BP_TRIM[id];
-    const wear=art?bpTrim(CH)===id:CH.khBossTitle===id;
-    return '<button class="tg'+(wear?' on':'')+'" data-honor="'+id+'" '+(have?'':'disabled')+'><b>'+
-      esc(art||plan.title)+'</b><span>'+esc(MOB[id].n.split('·').pop().trim())+' · '+
-      (wear?'使用中':have?'可使用':esc(plan.name))+'</span></button>'
+const BP_WEAR={nt_count:'披风',nt_king:'头饰',nt_rider:'坐骑外观'};
+// 条件优先用方案里写明的 hardTip，还没写的先用输出那条打法。
+const bpHonorTip=id=>KH_PLANS[id].hardTip||KH_PLANS[id].notes?.[2]||KH_PLANS[id].name;
+function bpHonorBook(back,keep=0){
+  const all=Object.keys(KH_PLANS).filter(id=>KH_PLANS[id].title),got=id=>CH.khBossHonors?.[id]===1;
+  const card=id=>{
+    const plan=KH_PLANS[id],have=got(id),art=BP_TRIM[id],title=!art||id==='tq_xiqu';
+    const on=art&&bpTrim(CH)===id||title&&have&&CH.khBossTitle===id;
+    const gift=[title?'称号':'',art?(BP_WEAR[id]||'坐骑装饰')+(title?'「'+art+'」':''):''].filter(Boolean).join(' + ');
+    return '<button class="hcard'+(have?' have':'')+(on?' on':'')+'" data-honor="'+id+'"'+(have?' aria-pressed="'+!!on+'"':' aria-disabled="true"')+'>'+
+      '<small>'+esc(bpName(id))+'<em>'+(on?'使用中':have?'点击使用':'未达成')+'</em></small>'+
+      '<b>'+esc(title?plan.title:art)+'</b><i>'+esc(gift)+'</i><span>'+esc(bpHonorTip(id))+'</span></button>'
   };
-  popup('团本挑战 · '+items.filter(([id])=>CH.khBossHonors?.[id]===1).length+' / '+items.length,
-    '<div class="note">每轮完成挑战，至少三轮并存活击杀。点已收藏的奖励切换，坐骑装饰不改变速度。</div>'+
-    '<div class="tgrid" style="max-height:48vh;overflow:auto">'+items.map(card).join('')+'</div>',
+  const groups=DG_LIST.filter(dg=>DUNGEON[dg].raid).map(dg=>[dg,raidBosses(dg).filter(id=>all.includes(id))]).filter(q=>q[1].length);
+  popup('团本挑战 · '+all.filter(got).length+' / '+all.length,
+    '<div class="hbook"><div class="note">每轮都亲自做到，至少三轮，并活着打赢。外观不加属性。</div>'+
+    groups.map(([dg,ids])=>'<h3>'+esc(DUNGEON[dg].n)+'<small>'+ids.filter(got).length+' / '+ids.length+'</small></h3><div class="hgrid">'+ids.map(card).join('')+'</div>').join('')+'</div>',
     [{t:'收起外观',fn:()=>{delete CH.khBossWear;CH.khBossTitle='';saveGame();bpHonorBook(back)}},{t:'返回',fn:back}]);
-  for(const el of document.querySelectorAll('[data-honor]'))el.onclick=()=>{
+  const body=$('#pbody');body.scrollTop=keep;
+  for(const el of $$('#pbody [data-honor]'))el.onclick=()=>{
     const id=el.dataset.honor;
-    if(CH.khBossHonors?.[id]!==1||!KH_PLANS[id])return;
+    if(!KH_PLANS[id])return;
+    if(!got(id)){toast(bpName(id)+' · '+bpHonorTip(id));return}
     if(BP_TRIM[id])CH.khBossWear=bpTrim(CH)===id?'':id;
     if(!BP_TRIM[id]||id==='tq_xiqu')CH.khBossTitle=CH.khBossTitle===id?'':id;
-    saveGame();bpHonorBook(back)
+    // 换完留在原来的位置，不用从头再滑一遍。
+    sfx('click');saveGame();bpHonorBook(back,body.scrollTop)
   }
 }
 function bpRegalia(c,x,y,L,pose,id,front){

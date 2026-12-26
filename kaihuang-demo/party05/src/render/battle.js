@@ -64,6 +64,18 @@ function khBossPick(u,dx,dy) {
   const r=Math.hypot(dx/Math.max(31,w*.52+6),(dy+h*.5)/(h*.5+8));
   return r<=1 ? 17+14*r : 31+(r-1)*Math.min(w,h)*.5;
 }
+// 团本里首领召出来的小目标（铁链、蛇头、影卫……）常贴着首领。手指离它三十四像素以内就算点它，
+// 从脚下到头顶都行，不和首领的大身子比远近。
+function khSmallPick(g,x,y){
+  if(!g.raid)return null;
+  const z=VIEW.z;let best=null,low=Infinity;
+  for(const u of g.units){
+    if(u.team!==1||!u.alive||u.reset||u.kind==='boss'||u.def.sunk||!u.sumBy&&!u.combat)continue;
+    const [X,Y]=W2S(u.x,u.y),d=Math.hypot(x-X,y-clamp(y,Y-utop(u)*z,Y));
+    if(d<=Math.max(34,(u.r+8)*z)&&d<low){low=d;best=u}
+  }
+  return best
+}
 // 只对被首领挡住的大招补一遍。用同一块可复用小画布合成，整张只乘一次 .94，
 // 避免叠了几片翅膀后变成不透明。头顶可画到身外，但背后有预警就收回。
 let khBossPatch;
@@ -737,6 +749,7 @@ function render(G, al) {
   if (G.kind === 'arena') drawArena(c, G, t);      // 竞技场：对手铺在地上的东西描红（65_arena.js）
   if (G.kind === 'bg') drawBg(c, G, t);      /* 战场：据点的圈、对面铺在地上的东西（66_bg.js） */
   if (G.ks) ksDraw(c, G, t);      /* 山海秘境：毒滩、火圈、狂怒红光 */
+  if(G.bp)bpGround(c,G,t);      // 团本首领画在地上的圈和物件（boss/common.js）
   // 地上的危险区：全场最显眼的红
   let inDanger = P.alive && NT_TERROR.danger(G.night,pxw,pyw,P.id);
   const darkEdge=G.boss?.mob==='nt_rider'||G.boss?.mob==='t_yong';
@@ -894,10 +907,9 @@ function render(G, al) {
   }
   c.globalAlpha = 1;
   if (G.kind === 'dungeon') drawSays(c, G, al);      /* 子：队友头顶的话（67_party.js） */
-  if(G.bp?.plan.draw){
-    c.save();G.bp.plan.draw(c,G,G.bp.boss,G.bp,t);c.restore();
-  }
+  if(G.bp)bpTop(c,G,t);
   if(slope)c.restore();
+  if(G.bp)bpGuides(c,G,slope);
   if (VIG) c.drawImage(VIG, 0, 0, LW, LH);
   if (P.alive && P.hp < P.hpMax * .3) { const a = (.3 - P.hp / P.hpMax) / .3 * (.25 + .12 * Math.sin(t * 6)); const g = c.createRadialGradient(LW / 2, LH / 2, LH * .35, LW / 2, LH / 2, LW * .6); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, 'rgba(160,0,0,' + a + ')'); c.fillStyle = g; c.fillRect(0, 0, LW, LH) }
   if (FX.impact && FX.flash > .01) { FX.flash = Math.min(.14,FX.flash); c.fillStyle = 'rgba(' + FX.flashC + ',' + FX.flash + ')'; c.fillRect(0, 0, LW, LH); FX.flash *= Math.exp(-dt * 10) }

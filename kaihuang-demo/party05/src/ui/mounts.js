@@ -149,7 +149,7 @@ function khKunRoute(ch){
   return '<section class="khKunMap"><div class="khKunRow"><b class="q5">巨鲲碎片　'+esc(ch.khKunScales||0)+' / '+KH_KUN_COST+'</b>天倾墟 · 十人</div>'+
     '<table class="khKunWeek"><thead><tr><th>首领</th><th>普通</th><th>英雄</th></tr></thead><tbody>'+
     row('tq_kunpeng','鲲鹏')+row('tq_gonggong','共工')+'</tbody></table>'+
-    '<div class="khKunHint"><b>北冥回响 · 隐藏挑战</b><br>'+(KH_PLANS.tq_kunpeng?'每轮亲自乘浪，至少三次':'同一场战斗亲自躲过两次「坠海」')+'，击杀鲲鹏时存活，该难度本周首杀额外获得 1 枚。</div>'+
+    '<div class="khKunHint"><b>北冥回响 · 隐藏挑战</b><br>'+(KH_PLANS.tq_kunpeng?bpHonorTip('tq_kunpeng'):'同一场战斗亲自躲过两次「坠海」')+'，击杀鲲鹏时存活，该难度本周首杀额外获得 1 枚。</div>'+
     (ready?'已集齐，可在主城「坐骑」兑换。':'两种难度的首杀分别在周一重置。碎片按角色累积，集齐 '+KH_KUN_COST+' 枚回主城「坐骑」兑换。')+'</section>';
 }
 function khKunDialog(back){
@@ -225,7 +225,7 @@ function khMountPage(back,selected) {
     btn.push({t:SAVE.set.muteRiders?'显示队友坐骑':'隐藏队友坐骑',fn:()=>{
       SAVE.set.muteRiders=SAVE.set.muteRiders?0:1;khMountSync(G,CH);saveGame();draw()
     }});
-    if(CH.khBossHonors)btn.push({t:'团本挑战',fn:()=>bpHonorBook(draw)});
+    btn.push({t:'团本挑战',fn:()=>bpHonorBook(draw)});
     btn.push({t:'返回',fn:back});
     popup(title,body,btn);
     for(const tile of $$('#pbody [data-stable]'))tile.onclick=()=>{if(id===tile.dataset.stable)return;sfx('click',.7);id=tile.dataset.stable;draw()};
