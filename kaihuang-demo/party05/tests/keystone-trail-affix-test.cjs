@@ -12,7 +12,32 @@ function exercise(){
   for(const part of KH_WEAVE_PARTS.filter(Boolean)) CH.eq[part]='set'+KH_TIERS.at(-1)+'_mage_'+part;
   SAVE.chars=[CH];SAVE.cur=0;
   const ps=charStats(CH);
+  // 曲线只作用于本次五人秘境的小怪，不改普通本、召唤、首领和共用模板。
+  const spell=Object.freeze({k:'line',dmg:100,cd:10,wind:2});
+  const enemy=()=>({kind:'mob',ksKey:'trail:2:0:0',hp:1000,hpMax:1000,abil:[{a:spell,t:4}]});
+  const high={tw:{},ks:{lv:20},dgId:'ruins'};
+  for(const plain of [{},{ks:{lv:20}},{tw:{}},{...high,raid:1}]){
+    const e=enemy();twTuneMob(plain,e);check.deepEqual(e,enemy())
+  }
+  for(const special of [{kind:'boss'},{sumBy:17},{ksKey:null}]){
+    const e={...enemy(),...special};twTuneMob(high,e);check.deepEqual(e,{...enemy(),...special})
+  }
+  let prev=null;
+  for(let lv=2;lv<=20;lv++){
+    const e=enemy();twTuneMob({...high,ks:{lv}},e);
+    const a=e.abil[0].a;
+    check.equal(a.wind,spell.wind,'不能缩短预警');
+    if(!prev)check.deepEqual(e,enemy(),'二层保留原强度');
+    else check(e.hpMax>=prev.hpMax&&a.dmg>=prev.abil[0].a.dmg&&a.cd<=prev.abil[0].a.cd,'逐层过渡');
+    prev=e
+  }
+  check(prev.hpMax>1000&&prev.abil[0].a.dmg>100&&prev.abil[0].a.cd<10);
 
+  for(const lv of [14,15,18,20]){
+    const e=enemy();twTuneMob({tw:{},ks:{lv},dgId:'tiangui'},e);
+    const adjust=lv<15?1:1.035+.005*(lv-15);
+    check.equal(e.hpMax,Math.round(1000*twPressure(lv)[1]*adjust),'天柜只调高层小怪血量')
+  }
   const alive=g=>g.units.filter(e=>e.team===1&&e.alive);
   const place=(g,x,y)=>{
     for (const u of g.party){
@@ -28,17 +53,21 @@ function exercise(){
     const current=newDungeon(ps,dg,107,{auto:true,ks:{lv:8}});
     check.deepEqual(current.ks.aff,ksAffixes(8));
     check.ok(!current.ks.go&&current.tw.a===5&&current.tw.b===10);
-    // 最后一组已脱战，残留毒池才把玩家烧倒。不能让自动队伍永远等在原地。
+    // 脱战清理毒池和点燃。保留和词缀无关的倒地恢复检查。
     const late=G=newDungeon(ps,dg,107,{auto:true,ks:{lv:8,aff:['xiangliu']}});
     const p=late.player;
     p.hp=1;late.ks.go=true;
     late.ks.pools.push({x:p.x,y:p.y,id:1,r:70,t:6,acc:0});
     dungeonTick(late,.5);
-    check.ok(!p.alive&&!late.pull&&late.state==='play');
-    p.deadT=3;
+    check.ok(p.alive&&p.hp===1&&!late.pull&&late.state==='play'&&!late.ks.pools.length);
+    check.equal(late.ks.deaths,0);
+    kill(late,p,alive(late)[0]);
+    p.deadT=3;p.x=p.px=-6100;
+    check.equal(twFind(late,...plane(p)),-1);
     dungeonTick(late,TICK);
     check.ok(p.alive&&p.hp===Math.round(p.hpMax*.5),'脱战后倒地应能半血起身');
     check.equal(late.ks.deaths,1);
+    check.ok(twFind(late,...plane(p))>=0&&p.x===p.px&&p.y===p.py,'复活这一拍就要回到可走区域');
     for(const a of [3,4,5])for(const b of [9,10]){
       // 同时注入六个词缀，覆盖跨区、未开怪不受影响、召唤与假死判定。
       const g=G=newDungeon(ps,dg,107,{auto:true,ks:{lv:8,aff:Object.keys(KS_AFF),trail:[a,b]}});
@@ -94,7 +123,7 @@ function exercise(){
             const adds=alive(g).filter(x=>x.ksKun&&x.sumBy===e.id);
             check.equal(adds.length,2);
             check.ok(adds.every(x=>x.sumBy===e.id&&x.combat&&twFind(g,...plane(x))>=0&&dist(e,x)<e.r+81));
-            const before=e.hp;kill(g,adds[0],g.player);check.ok(e.hp<before);
+            const before=e.hp;kill(g,adds[0],g.player);check.equal(e.hp,before);
             check.equal(k.sup,total);
           }
           kill(g,e,g.player);

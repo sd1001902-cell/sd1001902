@@ -273,7 +273,7 @@ khRegister('rogue',[
       if (p.s.spread) khPlague(g,u,tg,b.n||1);
       let seconds=p.rank>=2?3:1;
       if (p.rank>=4 && u.flags.t_plaguebody && g.fz.some(z=>z.k==='cloud' && z.follow===u.id && z.t>0 && dist(u,tg)<=z.r+tg.r)) seconds++;
-      dealDmg(g,u,tg,b.dps*seconds,{raw:1,nocrit:1,khExtra:1});
+      dealDmg(g,u,tg,b.dps*seconds,{raw:1,nocrit:1,khExtra:1,khPoisonText:1});
     }
   },
   {

@@ -1,9 +1,11 @@
 'use strict';
-// 对已生成的 index.html 整场跑真实 tickG，全自动，不替换战斗、词缀或掉落算法。
-// node tests/ks-trail-runs.cjs [smoke|weeks|levels|new|entry|top|top-weeks|all|routes|xiangliu]。默认 all，标准输出为逐局 JSONL。
+// 对已生成的 index.html 整场跑真实 tickG，默认全自动，不替换战斗、词缀或掉落算法。
+// node tests/ks-trail-runs.cjs [smoke|weeks|levels|new|entry|top|top-weeks|balance|all|routes|xiangliu|pulls]。默认 all，标准输出为逐局 JSONL。
 // QA_PARTS=5 node tests/ks-trail-runs.cjs all    40 场八层轮换 + 每图各一场 2 层、15 层和低熟练 8 层
 // TRACE=1 node tests/ks-trail-runs.cjs '[{"id":"ruins","wk":2,"a":3,"b":9,"lv":8}]'
 // 也可设 QA_CLASS、QA_TI、QA_SEED、QA_GEAR、QA_XP、QA_HTML。每局独立 VM，仅读写内存存档。
+// QA_PILOT=1 QA_GEAR=T3 QA_PARTS=5 node tests/ks-trail-runs.cjs top-weeks   炎法手动按键模拟，非真人测量。
+const pilot=process.env.QA_PILOT==='1';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),{createHash}=require('node:crypto');
 const file=process.env.QA_HTML||path.join(root,'index.html');
@@ -17,6 +19,11 @@ const ids=['ruins','xiong','xuangong','liubo','tiangui'],name=process.argv[2]||'
 const weeks=Array.from({length:8},(_,wk)=>({wk,lv:8}));
 const sets={weeks,smoke:[weeks[0]],levels:[{lv:2,wk:2},{lv:15,wk:5}],new:[{lv:8,wk:6,xp:0}],top:[{lv:20,wk:3}]};
 sets.entry=[{gear:"T0",wk:2,lv:2,xp:0},{gear:"T0",wk:3,lv:2,xp:0}];
+// 普通套装各阶段。top-weeks 另跑 20 层，方便把同样的路线与种子交给两种输入策略。
+sets.balance=weeks.flatMap(({wk})=>[['T0',5],['T1',12],['T2',12],['T2',15],['T3',18]].map(([gear,lv])=>({wk,gear,lv})));
+// 固定团员和种子。姓名仅用于选择现有拉怪性格，仍然走正常装备、熟练度和开怪流程。
+sets.pulls=[[4,'T2',12,12],[1,'T1',12,0],[3,'T2',12,12],[3,'T2',12,0],[5,'T3',20,12]]
+  .map(([wk,gear,lv,xp])=>({wk,gear,lv,xp,cls:'mage',ti:0,tank:'铁山'}));
 sets.all=weeks.concat(sets.levels,sets.new);
 sets['top-weeks']=weeks.map(({wk})=>({wk,lv:20}));
 sets.routes=weeks.flatMap(w=>[3,4,5].flatMap(a=>[9,10].map(b=>({...w,a,b}))));
@@ -25,9 +32,13 @@ const list=name==="ape"?sets.routes.map(t=>({...t,id:"ruins"})):Object.hasOwn(se
 const tests=list.map(t=>{
   const wk=t.wk??0;
   // 按周变换支路，同时覆盖六种组合，两种高级词缀都能走到星陨矿洞。
-  return {cls:process.env.QA_CLASS||'hunter',ti:+(process.env.QA_TI??2),gear:process.env.QA_GEAR||'T2',xp:+(process.env.QA_XP??12),
-    seed:+(process.env.QA_SEED??45119)+1911*wk,lv:8,wk,a:[5,3,4][wk%3],b:wk%2?9:10,...t,build};
+  return {cls:process.env.QA_CLASS||(pilot?'mage':'hunter'),ti:+(process.env.QA_TI??(pilot?0:2)),gear:process.env.QA_GEAR||'T2',xp:+(process.env.QA_XP??12),
+    seed:+(process.env.QA_SEED??45119)+1911*wk,lv:8,wk,a:[5,3,4][wk%3],b:wk%2?9:10,...t,build,mode:pilot?'pilot-fire':'auto'};
 });
+if(pilot)for(const t of tests){
+  assert(t.cls==='mage'&&[0,2].includes(t.ti),'主动模拟仅支持炎法 mage 0 与雷法 mage 2');
+  if(t.ti===2)t.mode='pilot-thunder';
+}
 const workers=Math.min(tests.length,+process.env.QA_PARTS||1);
 assert(Number.isInteger(workers)&&workers>0&&workers<=12,'QA_PARTS 取 1 至 12');
 const rows=[];
@@ -44,7 +55,8 @@ if(workers>1&&process.env.QA_PART===undefined){
     child.on('exit',status=>{if(status!==0)process.exitCode=1});
   }
 }else{
-  const program=new vm.Script(js.replace('/* party05-end */',()=>';(function(){'+suit+'('+simulate.toString()+')()})();'),{filename:file});
+  const driver=pilot?require('./ks-pilot.cjs').toString():'';
+  const program=new vm.Script(js.replace('/* party05-end */',()=>';(function(){'+suit+driver+';('+simulate.toString()+')()})();'),{filename:file});
   for(const [i,t] of tests.entries()){
     if(i%workers!==+(process.env.QA_PART||0))continue;
     const disk=new Map(),r={...t};
@@ -90,9 +102,16 @@ function simulate(){
   SAVE.chars=[CH];SAVE.cur=0;CH.crewMem={};CH.khCrewGear={};
   CH.keystone={dg:id,lv,wk:weekKey(Date.now())};
   // 不传 aff，必须由正式进本函数读当前周数据。
-  const g=G=newDungeon(charStats(CH),id,seed,{auto:true,ks:{lv,trail:[a,b]}}),k=g.ks,q=g.tw;
+  const active=r.mode==='pilot-fire'||r.mode==='pilot-thunder';
+  const g=G=newDungeon(charStats(CH),id,seed,{auto:!active,ks:{lv,trail:[a,b]}}),k=g.ks,q=g.tw;
   g.bar=CH.bar;
-  assert(q&&g.auto&&!g.manual&&k.own&&!k.go&&!k.sup);
+  if(r.tank){
+    assert.equal(g.tank.kind,'bot');
+    g.tank.name=r.tank;
+    r.style=ksTankStyle(g.tank);
+  }
+  if(active)g.khBasic=false;
+  assert(q&&g.auto===!active&&!g.manual&&k.own&&!k.go&&!k.sup);
   assert.deepEqual([g.dgId,k.dg,k.lv,q.a,q.b,k.limit],[id,id,lv,a,b,720]);
   r.aff=k.aff.slice();
   assert.deepEqual(k.aff,ksAffixes(lv));
@@ -129,11 +148,14 @@ function simulate(){
   const per=team.map(u=>({dmg:u.dmg,gap:0,lag:0,petLag:0}));
   let travel=0,combat=0,stale=0,prior=0,phaseAt=0,idx=0;
   r.pulls=[];
+  const pilot=active?ksPilot(g,r):null;
   let last=null;
+  r.kicks=0;r.highPassed=0;
   const cap=k.limit*3;
   const members=()=>team.forEach((u,j)=>Object.assign(r.members[j],{dmg:Math.round(u.dmg),heal:Math.round(u.heal),taken:Math.round(u.taken)}));
   try{
     for(let tick=0;tick<cap/TICK&&g.state!=='done';tick++){
+      if(pilot)pilot.act();
       tickG(g);
       const ch=q.chain;
       if(g.boss?.mob==='tg_dashe'&&g.m6?.trail&&!g.m6.trail.go){
@@ -160,6 +182,9 @@ function simulate(){
         }
       }
       for(const e of g.ev){
+        if(pilot)pilot.event(e);
+        if(e.k==='intr')r.kicks++;
+        if(e.k==='ksHighResult'&&e.ok)r.highPassed++;
         if(e.k==='sk'){
           const j=team.findIndex(u=>u.id===e.u);
           if(j>=0)r.members[j].casts++;
@@ -244,8 +269,30 @@ function simulate(){
     assert.deepEqual(r.clears,stages.map((i,j)=>[i,expected[j],+(i===4)]),'首领奖励事件缺失或重复');
     assert.equal(r.events.ksFull,1);
     assert.equal(r.events.ksDone,1);
-    assert(groups.every((s,i)=>s.extra||q.beaten[i]),'主路有未清怪组');
+    // 手动脱战时持续中的朱雀可能引到侧翼。只承认真实击杀和实际获得的镇压，保留耗时与减员。
+    const missed=[],side=[];
+    groups.forEach((s,i)=>{
+      if(s.extra&&q.beaten[i])side.push(i);
+      if(!s.extra&&!q.beaten[i])missed.push(i);
+    });
+    if(active&&side.length){
+      const points=ids=>ids.reduce((n,i)=>n+groups[i][3],0);
+      assert(missed.every(i=>!twRequired(i)&&groups[i][3]>0),'不得跳过必经组');
+      assert(points(side)>=points(missed)&&k.sup===KS_NEED,'侧翼镇压不足');
+      assert(side.every(i=>groups[i][4].split(' ').every((_,j)=>k.dead['trail:'+rooms[groups[i][0]].zone+':'+groups[i].pack+':'+j])),'侧翼有存活怪');
+      r.sideRoute={missed,side,points:points(side)};
+    }else assert.equal(missed.length,0,'主路有未清怪组');
     assert.equal(new Set(r.visits).size,rooms.length,'漏过分区');
+    if(typeof ledRuns!=='undefined'){
+      const log=ledRuns.get(g);
+      assert(log&&!log.live&&log.history.length>3,'通关时应封存逐场统计');
+      r.fights=log.history.map(f=>[f.n,f.name,f.reason,round(f.end-f.at)]);
+      assert.equal(r.fights.filter(f=>f[2]==='团灭').length,r.wipes.length);
+      for(const u of team){
+        const total=log.history.reduce((sum,f)=>sum+f.view.byId[u.id].dmg-f.base[u.id].dmg,0);
+        assert(Math.abs(total-u.dmg)<.5,'逐场伤害之和与整趟不一致 '+u.name+' '+total+'/'+u.dmg);
+      }
+    }
     const summary=ksDebrief(g);
     r.roomTimes=summary.stages.map(s=>[s.name,round(s.s)]);
     assert.deepEqual(summary.stages.map(s=>s.name).sort(),rooms.map(s=>s.name).sort(),'复盘未按 11 区记录');
@@ -257,5 +304,13 @@ function simulate(){
     assert(team.every((u,i)=>r.members[i].casts&&(roleOf(u)!=='dps'||u.dmg>0)),'存在无施法或输出');
     r.inTime=out.inTime;r.up=out.up;
   }catch(err){r.debug=snapshot();throw err}
-  finally{members();Object.assign(r,{time:round(ksTime(g)),combat:round(combat),deaths:k.deaths,sup:k.sup,review:k.reviewCasts,affDamage:k.affBy})}
+  finally{
+    members();
+    // 按游戏复盘口径合计普通可断条、头领与九婴啼。被击杀或重置打断的读条不算漏断。
+    r.missedKicks=(k.review?.miss||0)+(k.reviewCasts?.miss||0);
+    r.guardCasts=r.events.ksGuardCast||0;r.guardHits=r.events.ksGuardHit||0;
+    r.highCasts=r.events.ksHigh||0;r.highResults=r.events.ksHighResult||0;
+    r.highFailed=r.highResults-r.highPassed;
+    Object.assign(r,{time:round(ksTime(g)),combat:round(combat),deaths:k.deaths,sup:k.sup,review:k.reviewCasts,affDamage:k.affBy});
+  }
 }

@@ -7,14 +7,14 @@ function ksReviewCast(g,name,success){
   if(success)r.kick++;
   else {r.miss++;r.leaks[name]=(r.leaks[name]||0)+1}
 }
-function ksReviewHurt(g,u,d,o,src){
+function ksReviewHurt(g,u,d,o,src,hp=u.hp){
   const k=g.ks;
   if(!k.go||k.done||d<=0||u.team!==0||!(o.av||o.ksAff)||!g.party.includes(u))return;
   // 毕方自身灼烧和九婴全屏伤害不算个人走位失误。
   const part=o.av?'area':src?'':o.ksAff&&k.has.xiangliu?'pool':
     o.ksAff&&k.has.bifang&&k.fire&&k.fire.u!==u.id?'fire':'';
   if(!part)return;
-  const r=ksReview(g),loss=Math.min(u.hp,d);
+  const r=ksReview(g),loss=Math.min(hp,d);
   r[part]+=loss;r.avoidable+=loss;
   const row=r.byUnit[u.id]||(r.byUnit[u.id]={name:u.name,damage:0,times:0,last:-100,stage:-1});
   row.damage+=loss;
@@ -33,9 +33,9 @@ function ksDebrief(g){
   }).filter(Boolean).sort((a,b)=>b.s-a.s);
   const defs=k.miss?.xingtian?.bad||0;
   const losses=[['预警区',r.area],['毒池',r.pool],['毕方误伤',r.fire]].sort((a,b)=>b[1]-a[1]);
-  const hint=miss?'「'+main+'」漏断 '+leaks[main]+' 次，安排一名队员留打断，其他人接下一轮。':
+  const hint=miss?'「'+main+'」漏断 '+leaks[main]+' 次，留好打断，优先拦下这次读条。':
     defs?'狂怒时有 '+defs+' 次没开减伤。首领剩三成血之前把坦克的减伤留好。':
-    r.avoidable>0?({毒池:'把怪拉到毒池边，人站在池外，给近战留一侧落脚。',毕方误伤:'被毕方点名后先离开人群，再从怪堆外侧靠近。',预警区:'走位损血主要来自地面预警。提前向圈外移动，站稳再读条。'})[losses[0][0]]:
+    r.avoidable>0?({毒池:'离开毒池，给近战留出落脚的位置。',毕方误伤:'被毕方点名后远离队友，等火圈消失再归队。',预警区:'走位损血主要来自地面预警。按提示进金圈或避开危险区，站稳再读条。'})[losses[0][0]]:
     k.deaths?'下一趟优先保命，每少倒下一次就省 '+KS_DEATH_S+' 秒罚时。':
     k.res&&!k.res.inTime?'没人倒下，试着把爆发留给耗时最长的战斗。':'继续保持，优先挑战五本中分数最低的一座。';
   return {miss,kick,stages,defs,hint,over:r.heals?Math.round(100*r.over/r.heals):null,losses};

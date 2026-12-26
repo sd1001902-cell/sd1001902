@@ -57,8 +57,8 @@ function khReviewFinish(g,bots,id,win){
 
 /* 副本战斗统计。默认只画队伍框下的一枚开关，名单与个人详情共用同一块区域。
    24_led.js 负责记账。这里只读数，既不暂停，也不改变选中目标。 */
-const MET = { g: null, open: false, combat: false, det: 0, page: 0, snap: {}, segment: null, hits: [] };
-const MET_TAB = ['本关', '全程', '治疗', '失误'];
+const MET = { g: null, open: false, combat: false, selected: 0, byFight: false, det: 0, page: 0, snap: {}, segment: null, hits: [] };
+const MET_TAB = ['本场', '全程', '治疗', '失误'];
 const MET_MISS = [['hit','吃招'], ['intr','漏断'], ['die','倒下'], ['gap','发呆']];
 const MET_NM = { w_deep: '重伤', auto: '普攻', pet: '契兽', tal: '天赋', pot: '药水', other: '其他', rest: '其余', khsu2: '套装 2 件', khsu4: '套装 4 件', khsu6: '套装 6 件' };
 /* 护盾吸收（算挂盾那个人的治疗） */
@@ -66,43 +66,63 @@ function ledAb(G, u) { const A = G.led && G.led.m[u.id]; return A ? A.ab : 0 }
 const metFmt = v => v < 1e4 ? String(Math.round(v)) : v < 1e6 ? (v / 1e4).toFixed(1) + '万' : Math.round(v / 1e4) + '万';
 // 清零只截取读数。通关战报、队友评价及还在生效的技能仍使用整场原始数据。
 function khMeterReset(g) {
-  const base = {};
-  for (const u of g.party) {
-    const a = g.led?.m[u.id];
-    base[u.id] = { joined:u.joinT, dmg:u.dmg, heal:u.heal, ab:a?.ab||0,
-      d:{...a?.d}, h:{...a?.h}, mis:{...u.mis} };
-  }
-  if(g.ks)base.affDamage=g.ks.affDamage;
-  MET.segment = { at:g.t, base };
+  const base=ledSnapshot(g), log=ledRuns.get(g);
+  MET.segment = { at:g.t, base, live:log?.live?.n, after:log?.seq };
+  MET.selected=0;
   MET.snap = base;
 }
-function khMeterTime(g,mode) {
-  const start = MET.segment?.at ?? 0;
-  return Math.max(1,g.t-(mode===0 ? Math.max(g.stageT||0,start) : start));
+// 默认跟随最新战斗。手动翻到旧记录时，姓名、读数和技能明细都取自当时的队伍。
+function khMeterFight(g) {
+  const log=ledRuns.get(g);
+  if (!log) return null;
+  if (MET.selected) {
+    const old=log.history.find(f=>f.n===MET.selected);
+    if(old)return old;
+  }
+  if(!log.live&&MET.segment?.after===log.seq&&!MET.segment.live)return null;
+  return log.live||log.history[log.history.length-1];
 }
-function khMeterBase(u,mode) {
-  const b = (mode===0 ? MET.snap : MET.segment?.base)?.[u.id];
+// 治疗与失误跟随最后选择的范围。浅金色下划线标明当前查看的是单场还是全程。
+const khMeterSingle=mode=>mode===0||mode>=2&&MET.byFight;
+const khMeterView=(g,mode)=>khMeterSingle(mode)&&khMeterFight(g)?.view||g;
+function khMeterStart(g,mode) {
+  if(!khMeterSingle(mode))return MET.segment;
+  const f=khMeterFight(g);
+  if (!f) return {base:MET.snap,at:Math.max(g.stageT||0,MET.segment?.at||0)};
+  return f.end==null&&MET.segment?.live===f.n ? MET.segment : f;
+}
+function khMeterTime(g,mode) {
+  const end=khMeterSingle(mode)?khMeterFight(g)?.end:null;
+  return Math.max(1,(end??g.t)-(khMeterStart(g,mode)?.at??0));
+}
+function khMeterBase(g,u,mode) {
+  const b=khMeterStart(g,mode)?.base?.[u.id];
   // 补位会复用队伍框和单位 id，不能扣掉上一个队员的读数。
   return b && b.joined===u.joinT ? b : null;
 }
 function khMeterTotal(g,u,mode) {
-  const b=khMeterBase(u,mode);
-  return mode===2 ? Math.max(0,u.heal-(b?.heal||0))+Math.max(0,ledAb(g,u)-(b?.ab||0))
+  const view=khMeterView(g,mode);
+  u=view.byId[u.id]||u;
+  const b=khMeterBase(g,u,mode);
+  return mode===2 ? Math.max(0,u.heal-(b?.heal||0))+Math.max(0,ledAb(view,u)-(b?.ab||0))
     : Math.max(0,u.dmg-(b?.dmg||0));
 }
 function khMeterMis(g,u) {
-  const before=khMeterBase(u,3)?.mis;
+  u=khMeterView(g,3).byId[u.id]||u;
+  const before=khMeterBase(g,u,3)?.mis;
   if(!before)return u.mis||{};
   const mis={};
   for(const k in u.mis)mis[k]=Math.max(0,u.mis[k]-(before[k]||0));
   return mis;
 }
 function khMeterMember(g,u) {
-  return MET.segment ? {mis:khMeterMis(g,u),joinT:Math.max(u.joinT||0,MET.segment.at)} : u;
+  const start=khMeterStart(g,3);
+  return start?{mis:khMeterMis(g,u),joinT:Math.max(u.joinT||0,start.at)}:u;
 }
 /* 明细和排名共用总量与计时。治疗包含护盾吸收，未记来源的部分归入其他。 */
 function metRows(G,u,mode) {
-  const key=mode===2?'h':'d', source=G.led?.m[u.id]?.[key], base=khMeterBase(u,mode)?.[key];
+  const view=khMeterView(G,mode);
+  const key=mode===2?'h':'d', source=view.led?.m[u.id]?.[key], base=khMeterBase(G,view.byId[u.id]||u,mode)?.[key];
   const tot=khMeterTotal(G,u,mode), rows=[];
   let sum=0;
   for (const k in source) {
@@ -125,9 +145,9 @@ function metIcon(c, k, x, y, sz, f) {
   drawUiIcon(c, k === 'auto' ? 'pow' : k === 'tal' ? 'tal' : k === 'pot' ? 'pot' : 'mark', x, y, sz / 30, k === 'auto' ? '#e8dcc0' : k === 'tal' ? '#c0a0f0' : k === 'pot' ? '#e06a58' : '#8a8272');
 }
 function khMeterClose(reset) {
-  MET.open = false; MET.det = 0; MET.page = 0; MET.hits.length = 0;
+  MET.open = false; MET.selected=0; MET.det = 0; MET.page = 0; MET.hits.length = 0;
   HUD.meterBox = null; HUD.mRows = [];
-  if (reset) HUD.meter = 0;
+  if (reset) { HUD.meter = 0; MET.byFight=false }
 }
 /* 底边取真实队伍框。左下给聊天和摇杆，右边给基础操作键。 */
 function khMeterButton(G) {
@@ -183,7 +203,11 @@ function meterTabs(c, x, y, w, mode) {
       rr(c, xx+1, y+4, cw-2, 22, 4); c.fillStyle = i === 3 ? '#59342d' : i === 2 ? '#244633' : '#554126'; c.fill();
       c.fillStyle = accent; c.fillRect(xx+9, y+25, cw-18, 1.5);
     }
-    const label=i===1&&MET.segment?'本段':MET_TAB[i];
+    if(mode>=2&&i===(MET.byFight?0:1)){
+      c.fillStyle='#b9955b';c.fillRect(xx+8,y+25,cw-16,1.5);
+    }
+    const f=i===0&&khMeterFight(MET.g);
+    const label=f?.end!=null?(MET.selected?'回看':f.reason==='团灭'?'团灭':'上场'):i===1&&MET.segment?'本段':MET_TAB[i];
     khMeterText(c,label,xx+cw/2,y+19,cw-3,on?accent:'#cec3ae',narrow?11:12,'center');
     khMeterHit({ x:xx, y, w:cw, h:29 }, 'tab', i);
   }
@@ -200,32 +224,50 @@ function meterTabs(c, x, y, w, mode) {
 }
 function khMeterRanking(c, G, m, mode, T) {
   const {x,y,w,count,rh} = m, miss = mode === 3, heal = mode === 2;
-  const list = G.party.map(u => {
+  const f=khMeterSingle(mode)&&khMeterFight(G), view=f?.view||G;
+  const list = view.party.map(u => {
     const member=miss?khMeterMember(G,u):u;
-    return {u,member,v:miss?crewScore(member,G):khMeterTotal(G,u,mode)};
+    return {u,member,v:miss?crewScore(member,view):khMeterTotal(G,u,mode)};
   }).sort((a,b)=>b.v-a.v);
   const pages = Math.ceil(list.length/count), small = w<196, gap = small ? 26 : 31;
   if (MET.page >= pages) MET.page = 0;
   const first = MET.page * count, visible = list.slice(first,first+count);
   const hi = Math.max(1,list[0].v), col = '#c2b9a7', labelY = y+43, right = x+w-10;
   HUD.mRows = visible.map(r=>r.u.id);
-  const aff=G.ks && mode<2 ? G.ks.affDamage-((mode===0 ? MET.snap : MET.segment?.base)?.affDamage||0):0;
-  if (pages > 1) {
+  const aff=view.ks && mode<2 ? view.ks.affDamage-(khMeterStart(G,mode)?.base?.affDamage||0):0;
+  // 记录翻页只占原有标题栏，窄屏十人榜仍可点右侧切换成员。
+  if (f&&!miss) {
+    const log=ledRuns.get(G), cur=log.seq, left=x+3, width=w-(pages>1?55:81);
+    const prev=f.n>(log.history[0]?.n??f.n), next=f.n<cur;
+    for(const [back,on] of [[true,prev],[false,next]]){
+      const bx=back?left:left+width-23;
+      if(on){
+        khMeterText(c,back?'‹':'›',bx+11,labelY+1,18,'#ffdf92',18,'center');
+        khMeterHit({x:bx,y:y+29,w:23,h:20},'fight',back?f.n-1:f.n+1);
+      }
+    }
+    const caption='#'+f.n+' '+(f.reason==='团灭'?'灭 · ':'')+f.name;
+    khMeterText(c,caption,left+width/2,labelY,width-42,'#ffdf92',10.5,'center');
+    if(pages>1){
+      khMeterText(c,(MET.page+1)+'/'+pages+'  ›',right,labelY,44,'#ead3a9',11,'right');
+      khMeterHit({x:left+width,y:y+29,w:50,h:20},'page',(MET.page+1)%pages);
+    }
+  } else if (pages > 1) {
     const pw = small ? 46 : 61;
     rr(c,x+6,y+31,pw,16,4); c.fillStyle = '#443520'; c.fill();
-    const label = small ? (MET.page+1)+'/'+pages+'  ›' : (first+1)+'–'+(first+visible.length)+' 名  ›';
+    const label = f ? '#'+f.n+'  '+(MET.page+1)+'/'+pages+' ›' : small ? (MET.page+1)+'/'+pages+'  ›' : (first+1)+'–'+(first+visible.length)+' 名  ›';
     txt(c, label, x+6+pw/2, labelY, '700 11px '+FONT, '#ffe0a2', 'center');
     khMeterHit({x,y:y+29,w:pw+11,h:20},'page', (MET.page+1)%pages);
   } else if(aff>0)khMeterText(c,'词缀 '+metFmt(aff),x+10,labelY,w-104,'#b4e7c0',10.5);
-  else txt(c, miss ? '成员' : '成员  ›', x+11, labelY, '10.5px '+FONT, col);
+  else txt(c, f?'#'+f.n:miss ? '成员' : '成员  ›', x+11, labelY, '10.5px '+FONT, col);
   if (miss) {
     MET_MISS.forEach((a,j)=>txt(c,a[1],right-10-(3-j)*gap,labelY,'10.5px '+FONT,col,'center'));
-  } else {
-    txt(c,heal ? '治疗与吸收' : '伤害',right-49,labelY,'10.5px '+FONT,col,'right');
+  } else if (!f||pages===1) {
+    txt(c,heal ? f?'治疗':'治疗与吸收' : '伤害',right-49,labelY,'10.5px '+FONT,col,'right');
     txt(c,'每秒',right,labelY,'10.5px '+FONT,col,'right');
   }
   visible.forEach(({u,member,v},i)=>{
-    const yy = y+49+i*rh, cy = yy+(rh-2)/2, me = u===G.player, role = roleOf(u);
+    const yy = y+49+i*rh, cy = yy+(rh-2)/2, me = u===view.player, role = roleOf(u);
     const color = role==='tank'?'#466486':role==='heal'?'#886c30':'#924632';
     rr(c,x+5,yy,w-10,rh-2,3); c.fillStyle = me ? '#3a3020' : i%2?'#201e1a':'#29251f'; c.fill();
     if (!miss) {
@@ -234,7 +276,7 @@ function khMeterRanking(c, G, m, mode, T) {
     if (me) { c.strokeStyle = '#dbaf62'; c.lineWidth = 1; c.stroke() }
     const nm = me ? '你' : u.name;
     if (miss) {
-      const verdict = crewVerdict(member,G);
+      const verdict = crewVerdict(member,view);
       c.fillStyle = verdict.k==='bad' ? verdict.col : ROLE_COL[role] || '#aaa';
       c.fillRect(x+8,yy+3,2.5,rh-8);
       khMeterText(c,nm,x+15,cy+4,w-27-4*gap,me?'#ffe2a1':'#f4ead7');
@@ -255,9 +297,9 @@ function drawMeterDet(c,G,m,u,mode,T) {
   const {x,y,w,h} = m, small = w<196, right = x+w-9, heal = mode===2;
   HUD.mRows = [];
   khMeterHit({x,y:y+29,w,h:h-29},'back');
-  const who = '‹ '+(u===G.player?'你':u.name)+(small?'':' · '+clsN(u.cls,u.fac));
+  const who = '‹ '+(u.id===G.player.id?'你':u.name)+(small?'':' · '+clsN(u.cls,u.fac));
   if (mode===3) {
-    const member=khMeterMember(G,u), verdict=crewVerdict(member,G);
+    const member=khMeterMember(G,u), verdict=crewVerdict(member,khMeterView(G,mode));
     khMeterText(c,who,x+9,y+45,w-80,'#ffdc96',12);
     khMeterText(c,verdict.n,right,y+45,62,verdict.col,11,'right');
     const rh = (h-53)/5;
@@ -301,7 +343,7 @@ function khMeterYield(g){
   return !!(n?.cast||n?.tr?.list?.length||n?.manor?.beam||n?.manor?.burn.length||n?.head);
 }
 function drawMeter(c,G,fighting=khDungeonFighting(G)) {
-  if (MET.g !== G) { MET.g = G; MET.snap = {}; MET.segment = null; MET.combat = false; khMeterClose(true) }
+  if (MET.g !== G) { MET.g = G; MET.selected=0; MET.snap = {}; MET.segment = null; MET.combat = false; khMeterClose(true) }
   if (MET.combat && !fighting) khMeterClose(false);
   MET.combat = fighting;
   if (HUD.mapBig) { HUD.meterToggle = null; khMeterClose(false); return }
@@ -315,13 +357,14 @@ function drawMeter(c,G,fighting=khDungeonFighting(G)) {
   } else if (MET.open) {
     const m = HUD.meterBox = khMeterLayout(G), {x,y,w,h} = m, mode = HUD.meter || 0;
     const T = khMeterTime(G,mode);
-    const u = MET.det && G.byId[MET.det];
+    const view=khMeterView(G,mode);
+    const u = MET.det && view.byId[MET.det];
     MET.hits.length = 0;
     rr(c,x,y,w,h,7); c.fillStyle = 'rgba(17,16,14,.96)'; c.fill();
     c.strokeStyle = '#97774a'; c.lineWidth = 1; c.stroke();
     c.fillStyle = '#5d4b34'; c.fillRect(x+6,y+28,w-12,1);
     meterTabs(c,x,y,w,mode);
-    if (u && G.party.includes(u)) drawMeterDet(c,G,m,u,mode,T);
+    if (u && view.party.includes(u)) drawMeterDet(c,G,m,u,mode,T);
     else { MET.det = 0; khMeterRanking(c,G,m,mode,T) }
   }
   c.restore();
@@ -342,9 +385,15 @@ function khMeterTap(p) {
   if (hit.k==='reset') khMeterReset(G);
   if (hit.k==='close') khMeterClose(false);
   if (hit.k==='tab') {
-    HUD.meter = hit.value===HUD.meter ? (hit.value+1)%4 : hit.value;
+    if(HUD.meter<2)MET.byFight=HUD.meter===0&&!!khMeterFight(G);
+    HUD.meter=hit.value;
+    if(HUD.meter<2)MET.selected=0;
     if (HUD.meter===3) MET.det = 0;
     if (!MET.det) MET.page = 0;
+  }
+  if (hit.k==='fight') {
+    MET.selected=hit.value===ledRuns.get(G)?.seq?0:hit.value;
+    MET.page=MET.det=0;
   }
   if (hit.k==='page') MET.page = hit.value;
   if (hit.k==='detail') MET.det = hit.value;
@@ -353,10 +402,10 @@ function khMeterTap(p) {
   sfx('click',.6); return true;
 }
 function missMeterTap(p) { return khMeterTap(p) }
-/* 只在进入新关时更新本关的伤害起点，不在折叠或脱战时清账。 */
+/* 换区与复活只更新未开战时的读数，保留本趟战斗记录。 */
 function meterSnap() {
   if(MET.g!==G)MET.segment=null;
-  MET.g = G; MET.combat = false; MET.snap = {}; HUD.meterToggle = null;
+  MET.g = G; MET.selected=0; MET.combat = false; MET.snap = {}; HUD.meterToggle = null;
   khMeterClose(true);
   if (!G) return;
   if(G.ks)MET.snap.affDamage=G.ks.affDamage;
@@ -367,3 +416,29 @@ function meterSnap() {
 if (typeof afterStage === 'function') { const f = afterStage; afterStage = function () { const r = f.apply(this, arguments); meterSnap(); return r } }
 if (typeof raidAfterStage === 'function') { const f = raidAfterStage; raidAfterStage = function () { const r = f.apply(this, arguments); meterSnap(); return r } }
 
+
+// 结算和团灭共用同一份封存记录。整趟战报保留原本的计时及统计口径。
+function khMeterReport(g,wipe=false) {
+  const history=ledRuns.get(g)?.history;
+  if(!history?.length)return '';
+  const fights=history.slice().reverse();
+  const block=(f,open)=>{
+    const v=f.view, seconds=Math.max(1,f.end-f.at);
+    const rows=v.party.map(u=>{
+      const b=f.base[u.id]?.joined===u.joinT?f.base[u.id]:null;
+      const damage=Math.max(0,u.dmg-(b?.dmg||0));
+      const healing=Math.max(0,u.heal-(b?.heal||0))+Math.max(0,ledAb(v,u)-(b?.ab||0));
+      const name=(u===v.player?'你':u.name)+' · '+clsN(u.cls,u.fac);
+      return {name,damage,healing,me:u===v.player};
+    }).sort((a,b)=>b.damage-a.damage);
+    const aff=(v.ks?.affDamage||0)-(f.base.affDamage||0);
+    const caption='#'+f.n+'　'+f.name+' · '+Math.round(seconds)+' 秒'+(f.reason==='脱战'?'':' · '+f.reason);
+    return '<details class="kh-fight"'+(open?' open':'')+'><summary>'+esc(caption)+'</summary>'+
+      '<table><thead><tr><th>队员</th><th>总伤害</th><th>秒伤</th><th>治疗含盾</th><th>秒疗</th></tr></thead><tbody>'+
+      rows.map(r=>'<tr'+(r.me?' class="gold"':'')+'><td>'+esc(r.name)+'</td><td>'+metFmt(r.damage)+'</td><td>'+Math.round(r.damage/seconds)+'</td><td>'+metFmt(r.healing)+'</td><td>'+Math.round(r.healing/seconds)+'</td></tr>').join('')+
+      '</tbody></table>'+(aff>0?'<small>词缀伤害 '+metFmt(aff)+'</small>':'')+'</details>';
+  };
+  const latest=wipe?block(fights.shift(),true):'';
+  return latest+(fights.length?'<details class="kh-fight"><summary>'+(wipe?'此前战斗':'逐场统计')+' · '+fights.length+' 场</summary>'+
+    fights.map((f,i)=>block(f,!i)).join('')+'</details>':'');
+}

@@ -31,6 +31,7 @@ function mech5Tick(G, dt) {
     if (e.stun > 0 || e.bc || e.swing || e.lock > 0) continue;
     for (const s of e.m5t) if (s.t <= 0 && m5Fire(G, e, s.a)) { s.t = s.a.cd + G.rnd() * 2; e.lock = 1; break }
   }
+  if(G.tw&&G.ks?.lv>=15)twHighTail(G,dt);
   m5Ring(G, dt); m5Bone(G, dt); m5Shell(G, dt); m5Foam(G, dt); m5Tide(G, dt); m5Mark(G, dt);
 }
 /* 出招。返回 true = 出了；false = 这会儿不合适（别的机制正在走），下一拍再问 */
@@ -70,15 +71,17 @@ function m5Fire(G, e, a) {
       ev(G, { k: 'm5tide', u: e.id, n: a.n, r: M.tide.R1 }); return true;
     }
     case 'mark': {        // 潮印：除了坦克每人一个金印或青印，两两一样
-      if (M.mark) return false; const pool = G.party.filter(p => p.alive && p !== G.tank); if (pool.length < 2) return false;
+      if (M.mark || (G.tw&&G.ks?.lv>=15&&G.zones.some(z=>z.twTail))) return false; const pool = G.party.filter(p => p.alive && p !== G.tank); if (pool.length < 2) return false;
       for (let i = 0; i < pool.length; i++) { const j = i + Math.floor(G.rnd() * (pool.length - i)), t = pool[i]; pool[i] = pool[j]; pool[j] = t }
       const col = {}; pool.forEach((p, i) => { col[p.id] = i % 2 });
       M.mark = { e: e.id, t: a.warm, dur: a.warm, col, a }; go('raise', 'mark');
       ev(G, { k: 'm5mark', u: e.id, n: a.n, me: col[P.id] === undefined ? -1 : col[P.id] }); return true;
     }
     case 'tail': {        // 摆尾：身后一大片扇形（站在它两侧）
+      if(G.tw&&G.ks?.lv>=15&&M.mark)return false;
       e.wind = a.wind; e.bc = { id: 'm5tail', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1, ab: a };
-      addZone(G, { kind: 'cone', x: e.x, y: e.y, r: a.range, a: e.face + PI, half: a.half, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n }); go('spin', 'tail');
+      const z = addZone(G, { kind: 'cone', x: e.x, y: e.y, r: a.range, a: e.face + PI, half: a.half, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n }); go('spin', 'tail');
+      if(G.tw&&G.ks?.lv>=15)z.twTail=1;
       ev(G, { k: 'mcast', id: 'tail', u: e.id, n: a.n, eff: '', intr: 0 }); return true;
     }
   }
@@ -96,7 +99,11 @@ function m5Ring(G, dt) {
     for (const u of G.party) if (u.alive && !w.hit[u.id]) {
       const d = len2(u.x - R.x, u.y - R.y); if (Math.abs(d - w.R) > 15 + u.r * .6) continue; w.hit[u.id] = 1;
       if (Math.abs(angDiff(w.g, datan2(u.y - R.y, u.x - R.x))) <= a.half + u.r / Math.max(d, 40)) continue;      // 站在缺口里
-      w.n++; R.hits++; ev(G, { k: 'm5ringHit', t: u.id, i }); dealDmg(G, e, u, u.hpMax * a.pct * e.dmgK, { raw: 1, av: 1 }); if (u.alive) { u.stun = Math.max(u.stun, a.stun); if (u.cast) cancelCast(G, u) }
+      w.n++; R.hits++; ev(G, { k: 'm5ringHit', t: u.id, i });
+      // 高层雷环每圈单算，不再把百分比乘上层数、队友倍率和旧破绽。
+      if(G.tw&&G.ks?.lv>=15)twHighHit(G,e,u,twHighWavePct(G));
+      else dealDmg(G, e, u, u.hpMax * a.pct * e.dmgK, { raw: 1, av: 1 });
+      if (u.alive) { u.stun = Math.max(u.stun, a.stun); if (u.cast) cancelCast(G, u) }
     }
   });
   if (!live) { M.ring = null; ev(G, { k: 'm5ringEnd', u: e.id, hits: R.hits }) }

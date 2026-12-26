@@ -49,6 +49,34 @@ function check(){
     G.t=10+delay-.01;FDT=.01;render(G,0);assert.equal(f.t,0,kind+' 跳早了');
     G.t+=.02;render(G,0);assert.ok(f.t>0,kind+' 到命中帧还没跳');assert.equal(t.hp,hp)
   }
+  // 处决本体和蚀心毒伤在同一拍，开关特效都要分色。淬毒每跳、毒雾、毒刺也走绿色，暴击单列。
+  for(const impact of [0,1]){
+    const {p,t}=stage('rogue',1);
+    SAVE.set.impact=impact;p.x=p.px=65;p.flags.t_envenom=1;tal2Init(G,p,{});G.rnd=()=>0;
+    releaseSkill(G,p,'r_poison',t);p.cp=5;releaseSkill(G,p,'r_exec',t);
+    const events=G.ev.filter(e=>e.k==='dmg');
+    assert.deepEqual(events.map(e=>[e.crit,e.khPoisonText]),[[true,false],[true,true]]);
+    drainEvents(G);
+    const numbers=()=>FX.texts.filter(f=>f.uid===t.id);
+    assert.deepEqual(numbers().map(f=>f.col),['#ffd766','#a4ff56']);
+    G.rnd=()=>.99;unitUpdate(G,t,1);
+    dealDmg(G,p,t,80,{khPeriodic:'cloud',nocrit:1});
+    dealDmg(G,p,t,61,{khPeriodic:'bleed',nocrit:1});
+    const ticks=G.ev.filter(e=>e.k==='dmg');
+    assert.deepEqual(ticks.map(e=>e.khPoisonText),[true,true,false]);
+    drainEvents(G);
+    assert.deepEqual(numbers().slice(2).map(f=>[f.col,f.amount]),
+      [['#a4ff56',ticks[0].v+ticks[1].v],['#f4efe4',ticks[2].v]]);
+    Object.assign(p.flags,{khSuC:[0,6,0,0],khSu2:1,khSu4:1,khSu6:1});
+    khSuState(p).stings=2;releaseSkill(G,p,'r_poison',t);
+    assert.ok(G.ev.some(e=>e.k==='dmg'&&e.khPoisonText),'蛇牙透骨追加的毒刺');
+    G.ev.length=0;
+    const path=khPath(G,p),ticksBefore=path.s.ticks;
+    releaseSkill(G,p,'r_poison',t,false,khOffer(G,p));
+    assert.ok(G.ev.some(e=>e.k==='dmg'&&e.khPoisonText),'剧毒渗透的额外伤害');
+    assert.equal(path.s.ticks,ticksBefore,'附加毒伤只分色，不攒渗透次数');
+    SAVE.set.impact=1
+  }
   {
     const {p,t}=stage('mage');
     releaseSkill(G,p,'m_bolt',t);releaseSkill(G,p,'m_pyro',t);releaseSkill(G,p,'m_ice',t);
@@ -108,4 +136,4 @@ const f=process.argv[2]||'index.html';
 const raw=readFileSync(f,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 const env={canvas:createCanvas,Path2D,assert,window:{addEventListener(){}},setInterval(){},navigator:{connection:{saveData:false}},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(){return createCanvas(1,1)}}};
 new Script(raw.replace('/* party05-end */',()=>';('+check.toString()+')();'),{filename:f}).runInNewContext(env,{timeout:30000});
-console.log('通过 · 穿云箭、炎爆、冰刺、近战刀光、六种头顶提示、伤害字号与四种橙装的数字时机');
+console.log('通过 · 穿云箭、炎爆、冰刺、近战刀光、毒伤分色、六种头顶提示、伤害字号与四种橙装的数字时机');

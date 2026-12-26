@@ -82,13 +82,28 @@
 
 电脑坦克按[队况和熟练度](src/trails/pull-plan.js)选一到三组，沿[当前路线](src/trails/pull-chain.js)逐组接怪。组队时能看拉怪性格。进本选全自动，或在手动、基础自动下点原有的「坦克开怪」。摇杆、选目标和手动技能能随时接管，玩家当坦克时不会代选组数。
 
+5 层起，每个首领前的指定怪群有一名[头领](src/trails/guardians.js)，打断怒号后集火。15 层起按地图加入[首领走位](src/trails/high-boss.js)，18 层尾王低于 55% 再尝试一次。小怪曲线在 [difficulty.js](src/trails/difficulty.js)。队友按当前秘境的词缀熟练度自行处理。
+
+`balance` 按八周跑 T0 的 5 层、T1 的 12 层、T2 的 12 和 15 层、T3 的 18 层，每档五图共 40 局。`top-weeks` 单列 20 层。两组 20 层的周次、路线、配装和初始种子相同。`QA_PILOT=1` 支持炎法（`QA_TI=0`）和雷法（`QA_TI=2`），按手动模式走原本的摇杆、选择目标、开怪和技能输入，借用游戏站位算法，结果不能当作真人胜率。
+
+`pulls` 固定炎法与激进战士铁山，在五图覆盖初见与熟练、12 与 20 层，共 25 局。新入口额外检查逐场伤害和整趟读数相符。雷法对照招募同族同专精队友，双方穿相同六件套和双橙，按整趟时间计算秒伤。`QA_SWEEP=1` 跑五图两档，旧入口对照增加 `QA_BASE=1` 并把文件名换成旧版入口。
+
 以下模拟只用内存角色。每局的 `pulls` 记录预计组数、实际接战组数、聚怪时间和战斗时长。按 `count` 统计，`end=packed` 表示已聚好，`hold` 包含单组和中途收手。看限时结果用 `inTime`，超时也可能通关。
 
 ```sh
+node tests/keystone-affix-test.cjs index.html
+node tests/keystone-trail-affix-test.cjs index.html
+node tests/keystone-guardians-test.cjs index.html
+node tests/keystone-high-boss-test.cjs index.html
 node tests/keystone-pull-plan-test.cjs index.html
 node tests/keystone-pull-combat-test.cjs index.html
+QA_PARTS=3 node tests/ks-trail-runs.cjs pulls
+QA_SWEEP=1 QA_PILOT=1 node tests/keystone-thunder-test.cjs index.html
+QA_SWEEP=1 node tests/keystone-thunder-test.cjs index.html
 QA_PARTS=5 QA_CLASS=mage QA_TI=0 node tests/ks-trail-runs.cjs all
+QA_PARTS=5 QA_CLASS=mage QA_TI=0 node tests/ks-trail-runs.cjs balance
 QA_PARTS=5 QA_CLASS=mage QA_TI=0 QA_GEAR=T3 node tests/ks-trail-runs.cjs top-weeks
+QA_PILOT=1 QA_PARTS=5 QA_CLASS=mage QA_TI=0 QA_GEAR=T3 node tests/ks-trail-runs.cjs top-weeks
 QA_PARTS=5 QA_CLASS=priest QA_TI=0 node tests/ks-trail-runs.cjs smoke
 QA_PARTS=5 QA_CLASS=warrior QA_TI=0 node tests/ks-trail-runs.cjs smoke
 ```
@@ -253,6 +268,7 @@ node tests/rewards-test.cjs index.html
 node tests/kun-hunt-test.cjs index.html
 node tests/five-map-test.cjs index.html
 node tests/meter-test.cjs index.html
+node tests/meter-fights-test.cjs index.html
 node tests/retreat-test.cjs index.html
 node tests/gift-settings-test.cjs index.html
 node tests/heroic-combat-test.cjs index.html
@@ -318,9 +334,15 @@ node tests/heroic-gear-sim.cjs index.html --night --full --gear=H3 --class=mage 
 
 交战时点队伍左侧操作区的「放弃」暂停，可选继续战斗、撤回重整或放弃回城。重整后团本回本区复活点，五人本回本区入口。回城重进时团本保留本周首领进度，五人本从头开始。已获奖励保留。见[确认弹窗](src/ui/character.js)、[复活点警戒](src/raid/navigation.js)和[放弃回归](tests/retreat-test.cjs)。
 
+## 刺客战斗提示
+
+处决解锁后，连击点常驻核心第一格，零点也保留。淬毒六件 T1 显示毒刺进度，短时状态另用小图标。直接、持续、暴击和套装毒伤都使用独立绿字。显示标记不参与伤害计算。用 `node tests/core-states-test.cjs index.html` 和 `node tests/visual-skills-test.cjs index.html` 核对三格布局和跳字。
+
 ## 副本实时统计
 
-五人和十人本点「统计 → 清零」，「全程」切为「本段」。[统计表](src/ui/statistics.js)只保存点击时的时间和各队员读数，名单、来源明细与每秒数值共用起点。切关只刷新「本关」。结算和队友评价继续读整趟记录。用 [meter-test.cjs](tests/meter-test.cjs) 复测连续清零、跨关、替补、重进与战报。
+[战斗记录](src/combat/fight-log.js)从第一只怪接敌起计，连拉合算，脱战、团灭或撤退时停表。单位、技能来源和失误只保留本趟最近 60 场。五人和十人本在[统计表](src/ui/statistics.js)点场次左右箭头翻看，点队员看技能。治疗与失误沿用最后选的单场或全程范围。团灭窗口默认展开刚才的战斗，结束后可看逐场战报。
+
+点「清零」只截取当前读数，「全程」切为「本段」。已封存的记录、结算和队友评价仍使用原始数据。用 [meter-test.cjs](tests/meter-test.cjs) 与 [meter-fights-test.cjs](tests/meter-fights-test.cjs) 复测远程开怪、连拉、翻页、清零、团灭、重试与换人。
 
 ## 五人本与配装平衡
 

@@ -279,15 +279,26 @@ function newDungeon(ps, id, seed, opts) {
   const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs('rogue')] : role === 'heal' ? [bs('warrior'), ps, bs('mage'), bs('hunter'), bs('rogue')] : [bs('warrior'), bs('priest'), ps, bs(dps[0]), bs(dps[1])];
   let si = 0;
   for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
-  if(G.ks)for(const u of G.party)if(u.kind==='bot'){u.ksLoan=true;khGuildBind(u)}
   G.five = khFiveMap(DG);
   if(G.ks&&DG.trail)twBind(G,opts.ks.trail);
+  // 先确定长图再绑定装备。招募换人沿用席位，重绑时也能识别本场的装备规则。
+  if(G.ks)for(const u of G.party)if(u.kind==='bot'){
+    u.ksLoan=true;
+    if(G.tw)u.ksTrail=true;
+    khGuildBind(u);
+  }
   nextStage(G); return G;
 }
 function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
   khResetPaths(G);G.khBurst=null;
-  for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
+  for(const u of G.party)if(u.kind==='bot'){
+    u.khBurst=null;
+    // 主动撤退也会重建同一关。活着的雷法不经过死亡清理，不能把上一轮过载带回来。
+    if(G.tw && G.ks && u.t2s?.ksThunder){
+      delete u.t2s.ksThunder;u.t2s.dis=0;u.stk=null;
+    }
+  }
   if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); if(typeof khSuReset==='function')khSuReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
   if(G.ks){

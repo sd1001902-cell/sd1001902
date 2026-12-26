@@ -11,7 +11,7 @@ function ksReportView(g,open=false){
     ...(worst?[['走位损血最多',worst.name+' · '+worst.times+' 次 · '+n(worst.damage)]]:[]),
     ['战斗治疗溢出',d.over===null?'无直接治疗':d.over+'%'],
     ...(k.has?.xingtian?[['坦克狂怒漏减伤',d.defs+' 次']]:[]),
-    ...Object.entries(k.affBy||{}).filter(([,v])=>v>0).map(([a,v])=>['词缀伤害 · '+KS_AFF[a].n,n(v)]),
+    ...Object.entries(k.affBy||{}).filter(([,v])=>v>0).map(([a,v])=>[a==='guard'?'打断怒号 · 易伤':'词缀伤害 · '+(KS_AFF[a]?.n||a),n(v)]),
     ...d.stages.map(s=>[s.name+' · 交战',ksMMSS(s.s)])
   ];
   return '<details class="ks-report"'+(open?' open':'')+'><summary>本趟复盘'+(top?'　最久 · '+esc(top.name)+' '+ksMMSS(top.s):'')+'</summary>'+

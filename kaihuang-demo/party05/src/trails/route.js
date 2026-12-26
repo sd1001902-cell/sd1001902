@@ -1,3 +1,6 @@
+/* @include trails/difficulty.js */
+/* @include trails/guardians.js */
+/* @include trails/high-boss.js */
 // 五座秘境共用投影坐标，进入内核时做一次反投影。
 const SX=3298,SY=-8900;
 const unproj=(x,y)=>({x:x-SX,y:(y-SY)/KY});
@@ -240,6 +243,8 @@ function twSpawn(g,i){
  e.twIdx=i;e.ksKey=key;e.ksOpt=boss?0:1;ksMark(g,e,stage);if(MOB[m].elite)e.ksBig=1;
  if(boss&&m===stage.boss){g.boss=e;g.stage.boss=m}
  twClamp(g,e);e.hx=e.px=e.x;e.hy=e.py=e.y;if(id==='ruins'&&zone!==12)twEncounterSpawn(g,e,zone,s.pack);else if(boss)twRealmSpawn(g,e,zone,s.pack);else twRealmMob(g,e,zone,s.pack);
+ if(boss)twHighSpawn(g,e,zone);
+ else {twTuneMob(g,e);twGuardSpawn(g,e,i,j)}
  }}
 function twGenerate(g){
  twDropChain(g);
@@ -265,7 +270,10 @@ function twTick(g,dt){
      twClamp(g,pet)
    }
  }
- const q=g.tw,k=g.ks;ksTick(g,dt);
+ const q=g.tw,k=g.ks;
+ twGuardTick(g,dt);twHighTick(g,dt);
+ if(g.state!=='play')return;
+ ksTick(g,dt);
  if(g.state!=='play')return;
  const waiting=g.dgId==='ruins'&&twEncounterTick(g,dt);
  const left=g.units.filter(e=>e.team===1&&e.alive);
@@ -277,10 +285,11 @@ function twTick(g,dt){
      g.proj.length=g.zones.length=g.fz.length=g.traps.length=0;
      for(const u of g.party){twResetAI(u);rmBuff(u,'dot');u.stun=0}
    }
-   // 已离开战斗才被残留的毒池或点燃击倒，也按原秘境规则起身，保留死亡罚时。
+   // 同一拍阵亡者仍按原秘境规则起身，保留死亡罚时。
    for(const u of g.party)if(!u.alive&&(g.pull||u.deadT>=3)){
      twResetAI(u);u.target=0;u.ai.flee=null;u.stun=0;
-     u.alive=true;u.hp=Math.round(u.hpMax*.5);u.buffs.length=0;u.act=''
+     u.alive=true;u.hp=Math.round(u.hpMax*.5);u.buffs.length=0;u.act='';
+     twClamp(g,u);u.px=u.x;u.py=u.y
    }
    g.pull=false
  }

@@ -72,7 +72,7 @@ function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
   if(src.cls==='warrior')k*=khWarBossMul(G,src,tg,o);
   if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
-  if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
+  if((src===G.player&&src.flags?.khBranch)||khKsThunder(G,src))k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
   // 破阵的部分重斩、普攻伤害转给双流血。与主修系数一样从 15 级逐步过渡。
   if(src===G.player&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
     k*=1-.30*clamp((src.lv-15)/25,0,1);
@@ -292,7 +292,9 @@ function dealDmg(G, src, tg, amt, o) {
   khHitPath(G,src,tg,d+abs,crit,o);
   if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
-  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
+  // 渗透和套装追加只给跳字标色。不能补写 o.khPoison，否则会重复触发天赋和增伤。
+  const khPoisonText=src?.cls==='rogue'&&(khRogVenom(o)||!!o.khPoisonText);
+  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khPoisonText, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
   if(G.bp){
     const s=G.bp;
     if(src===G.player&&tg.team===1&&tg.id===src.target&&!o.khEcho&&!o.periodic)bpSelect(G,tg);

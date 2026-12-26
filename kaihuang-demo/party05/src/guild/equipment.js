@@ -132,6 +132,22 @@ function khGuildEffect(p,lv,eq,role,ti){
   const score=pow+crit*.7+(role==='tank'?1.35:.65)*(hp+armor);
   return {pow,hp,armor,crit,score,two,four,six,counts};
 }
+// 长图秘境雷法按自己的种族、主修和实穿装备算施法面板。保留队友的装等曲线和防御，
+// 不叠加旧的进攻绿字折算，不复制角色武器、套装、橙装资格或任何被动。
+function khKsMageStats(u,ti){
+  if(u.sec?.ksMage){
+    u.dmgP=u.sec.ksMage.dmgP;u.resRegen=u.sec.ksMage.regen;u.sec=null;
+  }
+  if(u.cls!=='mage'||ti!==2||u.flags.khBranch!==3)return;
+  const ch=botTalChar(u.cls,u.lv,ti,u.fac,u.race);
+  ch.eq=u.gear.eq;
+  const st=charStats(ch),{haste,speed,mastery,pen}=st.sec;
+  u.sec={...KH_SU_GUARD,heal:1,haste,speed,mastery,pen,ksMage:{dmgP:u.dmgP,regen:u.resRegen}};
+  u.pow=st.pow*khGearK(st.il,'bot');
+  u.crit=st.crit;
+  u.dmgP=st.dmgP;
+  u.resRegen=CLS[u.cls].res.regen*(1+st.regenK);
+}
 function khGuildBind(u,refresh=false){
   if(u.kind!=='bot')return;
   const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u),u.ksLoan&&u.soc===undefined);
@@ -168,6 +184,13 @@ function khGuildBind(u,refresh=false){
   u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
   u.crit=clamp(base.crit+effect.crit,0,1);u.armor=clamp(base.armor+effect.armor,0,.6);
   u.gear={look:0,eq:{...kit.eq},guildBase:base};
+  if(u.ksTrail&&!u.khRaidId){
+    // 同席位换人时，不能继承前一名雷法的过载、待放电和飞行中的雷球。
+    if(u.t2s?.ksThunder&&old?.member!==member){
+      delete u.t2s.ksThunder;u.t2s.dis=0;u.khOr=u.khOrC=null;
+    }
+    khKsMageStats(u,ti);
+  }
 }
 function khGuildTag(ch,party,rows){
   if(!ch.guild)return;

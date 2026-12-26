@@ -22,12 +22,12 @@ function ksWave(S) {
 }
 const KS_OPT_AT = [[-430, 40], [430, -40]];                      // 每个小怪厅左右各一队可选小怪，离进门和主路都远，不会顺带拉到
 const KS_AFF = {
-  taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '小怪死后附近同伴回血15%。2.5秒内连杀3只，全队急速提高20%，持续8秒' },
-  xiangliu: { n: '相柳', col: '#7fbf4a', k: 're', d: '怪死留毒池，躲开并引怪入池。小怪每秒掉3%血，首领0.3%，多池不叠加' },
-  xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '首领和大怪三成血时狂怒，受伤也增加20%。留爆发抢杀' },
-  bifang: { n: '毕方', col: '#f08a2a', k: 're', d: '被点燃先离队，安全时贴怪群外沿。火圈内无队友时灼烧敌人' },
-  kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '首领每30秒召两条小鲲，越拖越凶。击杀每条反噬首领1.5%生命' },
-  jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '九婴啼会让全队掉血。打断使小怪晕3秒，5秒内受伤提高30%' },
+  taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '小怪死亡给附近同伴回复6%生命。压平血线，一起击杀。' },
+  xiangliu: { n: '相柳', col: '#7fbf4a', k: 're', d: '小怪死亡留下6秒毒池。离开绿圈，毒池伤害不叠加。' },
+  xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '大怪和首领剩三成血时狂怒。留好减伤，集中火力。' },
+  bifang: { n: '毕方', col: '#f08a2a', k: 're', d: '被点燃后远离队友，6秒后归队。' },
+  kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '首领每30秒召两只小鲲。先杀小鲲，越拖越危险。' },
+  jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '小怪读九婴啼时打断，抓住5秒易伤集火。' },
 };
 const KS_WEEK = ['taotie', 'xiangliu', 'xingtian', 'bifang'], KS_HARD = ['kunhua', 'jiuying'];
 const KS_ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
@@ -284,12 +284,11 @@ function ksTick(G, dt) {
     if(G.tw)(review.names||=[])[i]=rooms[i].name;
     review.time[i]=(review.time[i]||0)+dt;
   }
-  if (K.has.xiangliu) ksPools(G, dt);
+  // 脱战立即收起场地效果。击杀最后一只怪的这一拍也不再多扣一次血。
+  if(!fighting){K.pools.length=0;K.fire=null}
+  if (K.has.xiangliu && fighting) ksPools(G, dt);
   if (K.has.bifang) ksFire(G, dt, fighting);
   if(G.state!=='play')return;
-  // 毒池和火圈可能在本拍杀死一队的最后一只。先重判战斗，再结算岔路和出口守卫。
-  if(fighting && (K.has.xiangliu || K.has.bifang))
-    fighting=G.units.some(e=>e.team===1 && e.alive && e.combat);
   if(G.stage.fork)ksStarTick(G,fighting);
   if (K.has.xingtian) ksRage(G);
   if (K.has.kunhua) ksKun(G, dt, boss);
@@ -306,25 +305,19 @@ function ksKill(G, u) {
     if (bp) { const was = K.sup; K.sup += bp; ev(G, { k: 'ksSup', v: bp, u: u.id }); if (was < KS_NEED && K.sup >= KS_NEED) ev(G, { k: 'ksFull' }) }
   }
   if (u.kind === 'boss') return;
-  if (u.ksKun && K.has.kunhua) {
-    // 只反噬召唤者。首领倒地清掉剩余小鲲时不转给同场的另一只首领。
-    const b=G.byId[u.sumBy];
-    if(b?.alive && b.kind==='boss' && ksBacklash(G,b,'kunhua',b.hpMax*.015))ev(G,{k:'ksRecoil',u:b.id});
-  }
-  if (K.has.xiangliu) { K.pools.push({ id: ++K.poolN || (K.poolN = 1), x: u.x, y: u.y, r: 70, t: 6, acc: 0 }); ev(G, { k: 'ksPool', x: u.x, y: u.y }) }
-  if (K.has.taotie && !u.ksKun) {      // 饕餮只喂小怪：首领不回血，小鲲倒下也不算（不然鲲化周首领永远打不死）
-    // 三只一组，不重复使用前一轮的击杀，不把召唤物和未交战的单位计入。
-    if(u.ksKey && !u.sumBy && !u.ksFed){
-      u.ksFed=1;
-      K.feast=K.feast.filter(t=>G.t-t<=2.5+1e-7);
-      K.feast.push(G.t);
-      if(K.feast.length===3){
-        K.feast.length=0;K.feastUntil=G.t+8;
-        ev(G,{k:'ksHaste'});
-      }
+  // 只有主路或可选小怪触发死亡词缀。召唤物不参与，也不再反伤首领。
+  if(u.sumBy||u.ksKun||!u.ksKey)return;
+  if (K.has.xiangliu) {
+    // 同一位置只留一滩，桥上缩小半径，给近战留出走位空间。
+    const narrow=G.tw&&u.twIdx!=null&&!twIn(rooms[groups[u.twIdx][0]].gate,...plane(u));
+    if(!K.pools.some(p=>dist(p,u)<p.r)){
+      K.pools.push({id:K.poolN=(K.poolN||0)+1,x:u.x,y:u.y,r:narrow?43:70,t:6,acc:0});
+      ev(G,{k:'ksPool',x:u.x,y:u.y})
     }
+  }
+  if (K.has.taotie) {
     let n = 0;
-    for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.kind !== 'boss' && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) { m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * .15)); n++; ev(G, { k: 'ksHeal', u: m.id }) }
+    for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.kind !== 'boss' && !m.sumBy && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) { m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * .06)); n++; ev(G, { k: 'ksHeal', u: m.id }) }
     if (n) ev(G, { k: 'ksFeast', u: u.id, n });
   }
 }
@@ -346,29 +339,20 @@ function ksHitK(G, src, tg, o) {
 function ksAffHit(G, src, u, pct) { if (u.alive) dealDmg(G, src, u, u.hpMax * pct, { raw: 1, ksAff: 1, nocrit: 1 }) }
 function ksCountMiss(G, aff, u, miss) { const m = G.ks.miss[aff] || (G.ks.miss[aff] = { n: 0, bad: 0 }); m.n++; if (miss) { m.bad++; if (u.kind === 'bot') ev(G, { k: 'ksMiss', u: u.id, a: aff }) } }
 
-// 词缀额外伤害没有英雄来源，不暴击，不触发职业连锁，不在非战斗时拉怪。
-// 用结算过的伤害算刑天/九婴的增量，环境攻击只取基础生命比。首领留一口气给正常阶段判定。
-function ksBacklash(g,e,key,amount){
-  const k=g.ks;
-  if(!k||k.done||g.state!=='play'||!e?.alive||!e.combat||e.reset||e.team!==1||
-     e.down>0||e.fly||e.def?.sunk||e.def?.orb||e.swal>0||e.hp<1)return 0;
-  if(key==='xiangliu'||key==='bifang'||key==='kunhua'){
-    if(e.m5k>0)amount*=Math.min(1,e.m5k);
-    if(e.guardK>0)amount*=Math.min(1,e.guardK);
-    if(hasBuff(e,'wall'))amount*=.5;
-  }
-  const d=Math.min(e.hp-(e.kind==='boss'?1:0), Math.round(amount));
-  if(d<=0)return 0;
-  const dealt=dealDmg(g,null,e,d,{raw:1,ksAff:1,nocrit:1,khEcho:1});
-  if(dealt>0){k.affDamage+=dealt;k.affBy[key]=(k.affBy[key]||0)+dealt}
-  return dealt;
-}
+// 打断后的易伤按实际命中追加，不给角色叠面板，不触发职业连锁。
 function ksExploit(g,e,d){
-  // 两个易伤窗口若同时出现，取强的一项，按初次命中的实际伤害追加。
-  if(e.ksSoftUntil>g.t)ksBacklash(g,e,'jiuying',d*.3);
-  else if(e.ksRage)ksBacklash(g,e,'xingtian',d*.2);
+  const k=g.ks;
+  if(!(e.ksSoftUntil>g.t)||!e.alive||!e.combat||e.kind==='boss'||e.reset||e.team!==1||k.done||g.state!=='play')return;
+  const v=Math.min(e.hp,Math.round(d*.3));
+  if(v<=0)return;
+  const hit=dealDmg(g,null,e,v,{raw:1,ksAff:1,nocrit:1,khEcho:1});
+  if(hit>0){
+    const key=e.twGuard?'guard':'jiuying';
+    k.affDamage+=hit;k.affBy[key]=(k.affBy[key]||0)+hit;
+  }
 }
-const ksSwift=g=>g.ks?.feastUntil>g.t?1/1.2:1;
+// 公共施法流程会查询秘境急速倍率。饕餮不再给玩家加速。
+const ksSwift=()=>1;
 
 /* 相柳：毒池六秒，站里面每半秒掉 2% 最大生命 */
 function ksPools(G, dt) {
@@ -376,11 +360,9 @@ function ksPools(G, dt) {
   for (let i = K.pools.length - 1; i >= 0; i--) {
     const p = K.pools[i]; p.t -= dt; if (p.t <= 0) { K.pools.splice(i, 1); continue }
     p.acc += dt; if (p.acc < .5) continue; p.acc -= .5;
-    for (const u of G.party) if (u.alive && len2(u.x - p.x, u.y - p.y) <= p.r + u.r * .4) ksAffHit(G, null, u, .02);
-    for(const m of G.units)if(m.team===1 && m.alive && m.combat &&
-        !(m.ksVenomAt>G.t+1e-7) && dist(m,p)<=p.r+m.r*.4){
-      m.ksVenomAt=G.t+.5;
-      ksBacklash(G,m,'xiangliu',m.hpMax*(m.kind==='boss'?.0015:.015));
+    for(const u of G.party)if(u.alive&&dist(u,p)<=p.r+u.r*.4&&!(u.ksVenomAt>G.t+1e-7)){
+      u.ksVenomAt=G.t+.5;
+      ksAffHit(G,null,u,.02)
     }
   }
 }
@@ -393,14 +375,14 @@ function ksFire(G, dt, fighting) {
     if (!u || !u.alive || G.t >= F.end) { K.fire = null; return }
     F.acc += dt; if (F.acc < .5) return; F.acc -= .5;
     ksAffHit(G, null, u, .01);
-    let clear=true;
-    for (const p of G.party) if (p !== u && p.alive && dist(p,u)<=100) { clear=false;ksAffHit(G, null, p, .02); F.hit = (F.hit || 0) + 1 }
-    if(clear && u.alive)for(const m of G.units)if(m.team===1&&m.alive&&m.combat&&dist(m,u)<=100)
-      ksBacklash(G,m,'bifang',m.hpMax*(m.kind==='boss'?.001:.01));
+    for(const p of G.party)if(p!==u&&p.alive&&dist(p,u)<=100){ksAffHit(G,null,p,.02);F.hit=(F.hit||0)+1}
     return;
   }
   if (!fighting) { K.fireT = Math.min(K.fireT, 15); return }
-  K.fireT += dt; if (K.fireT < 25) return; K.fireT = 0;
+  K.fireT += dt;
+  // 点燃要离队，聚星和回潮要靠近。同拍首领先出招时，点燃等走位结算后再放。
+  if (K.fireT < 25 || G.tw&&G.boss?.twHigh&&(G.boss.twHigh.cast||G.m6?.still)) return;
+  K.fireT = 0;
   const pool = G.party.filter(p => p.alive); if (pool.length < 2) return;
   const u = pool[Math.floor(G.rnd() * pool.length) % pool.length];
   K.fire = { u: u.id, end: G.t + 6, acc: 0, hit: 0 };
@@ -415,9 +397,15 @@ function ksFire(G, dt, fighting) {
 function ksRage(G) {
   for (const e of G.units) {
     if (e.team !== 1 || !e.alive || !e.ksBig) continue;
-    if (e.ksRage) { if (e.hp > e.hpMax * .3 || !e.combat) e.ksRage = 0; else if (e.atkK < 1.2) e.atkK = 1.2; continue }
+    if (e.ksRage) {
+      if (e.hp > e.hpMax * .3 || !e.combat) {
+        e.ksRage=0;
+        if(e.atkK===1.2)e.atkK=e.ksPreRage??1
+      }else if(e.atkK<1.2)e.atkK=1.2;
+      continue
+    }
     if (!e.combat || e.hp > e.hpMax * .3) continue;
-    e.ksRage = 1; e.atkK = Math.max(e.atkK, 1.2); G.ks.rages++;
+    e.ksPreRage=e.atkK; e.ksRage = 1; e.atkK = Math.max(e.atkK, 1.2); G.ks.rages++;
     ev(G, { k: 'ksRage', u: e.id });
     const tk = G.tank;
     if (tk && tk.alive && (tk.kind === 'bot' || (tk === G.player && G.auto && !G.manual))) {
@@ -440,6 +428,8 @@ function ksKun(G, dt, boss) {
 }
 /* 九婴：小怪隔一阵读三秒「九婴啼」，没打断全队掉两成生命 */
 function ksJiuying(G, dt, fighting) {
+  // 头领组用怒号代替九婴啼，绝不叠两次必断。
+  if(G.tw&&G.units.some(e=>e.twGuard&&e.alive&&e.combat))return;
   const K = G.ks; if (!fighting) { K.castT = Math.min(K.castT, 4); return }
   K.castT += dt; if (K.castT < 10) return;
   const pool = G.units.filter(e => e.team === 1 && e.alive && e.combat && e.kind !== 'boss' && !e.sumBy && !e.bc && !(e.stun > 0));
@@ -449,6 +439,7 @@ function ksJiuying(G, dt, fighting) {
   setIntrDuty(G, e); ev(G, { k: 'ksCast', u: e.id });
 }
 function ksCastDone(G, e, c) {
+  if(c.twGuard)return twGuardHit(G,e,c);
   G.ks.reviewCasts.miss++;
   ev(G, { k: 'ksScream', u: e.id });
   for (const u of G.party) ksAffHit(G, e, u, .2);
@@ -456,15 +447,17 @@ function ksCastDone(G, e, c) {
 // 九婴啼的打断：派一个能断的队友，按他对这个本这个词缀的熟练决定会不会漏
 function ksIntr(G, u, I, e, fr) {
   // 普通队友沿用分工。精通后看距离和冷却，给主断留足时间，最后一刻才补位。
-  const backup=fr>=.81 && ksKnow(G,u,'jiuying')>=12 && ksReadyKick(u,e);
+  const guard=!!e.bc?.twGuard;
+  const xp=p=>guard?ksExperience(G,p):ksKnow(G,p,'jiuying');
+  const backup=fr>=.81 && xp(u)>=12 && ksReadyKick(u,e);
   if (I.who !== 'bots') return backup || (I.backup > 0 && fr >= I.backup) ? e : null;
   if (I.ksW === undefined) {
     const c = G.party.filter(p => p.alive && p.kind === 'bot' && INTR_SK[p.cls] && p.sk.indexOf(INTR_SK[p.cls]) >= 0 && !(p.cds[INTR_SK[p.cls]] > 0));
-    const near=c.filter(p=>ksKnow(G,p,'jiuying')>=7 && ksReadyKick(p,e)), candidates=near.length?near:c;
+    const near=c.filter(p=>xp(p)>=7 && ksReadyKick(p,e)), candidates=near.length?near:c;
     const w=candidates.length?candidates[Math.floor(G.rnd()*candidates.length)]:null;
     I.ksW = w ? w.id : 0; I.ksAt = .3 + G.rnd() * .35;
-    I.ksMiss = w ? G.rnd() < ksRate(G, w, 'jiuying') : true;
-    if (w) ksCountMiss(G, 'jiuying', w, I.ksMiss);
+    I.ksMiss = !w || G.rnd() < (guard?khCrewRateBase(ksSkill(w),'it',w.ksStyle,xp(w),false):ksRate(G,w,'jiuying'));
+    if (w&&!guard) ksCountMiss(G,'jiuying',w,I.ksMiss);
   }
   if(u.id!==I.ksW)return backup?e:null;
   return !I.ksMiss && fr>=I.ksAt?e:null;
@@ -526,79 +519,23 @@ function ksSafeStep(g,u,p,fire){
   for(const a of g.ks.pools)if(gap(a)<a.r+u.r*.4+4)return false;
   return true;
 }
-function ksFindPost(g,u,foes,fire,xp){
-  let best=null,cost=Infinity;
-  const test=(p,weight)=>{
-    const d=dist(u,p);
-    if(d>(fire?(xp>=10?265:155):160)||d+weight>=cost||!ksSafeStep(g,u,p,fire))return;
-    best=p;cost=d+weight;
-  };
-  if(fire){
-    // 近战优先维持攻击距离，坦克不拖着首领乱跑。没有安全点就保持原本的离队行为。
-    if(roleOf(u)==='heal' && g.party.some(a=>a.alive&&a.hp<a.hpMax*.65))return null;
-    for(const e of foes){
-      if(e.reset||e.fly||e.down>0||e.def.orb||dist(u,e)>360||e.kind==='boss'&&u===g.tank)continue;
-      const reach=CLS[u.cls].auto?.melee ? Math.min(93,u.r+e.r+MELEE_R-5) : 88;
-      const start=datan2(u.y-e.y,u.x-e.x);
-      for(let j=0;j<12;j++){
-        const a=start+j*PI/6,p={x:e.x+dcos(a)*reach,y:e.y+dsin(a)*reach};
-        if(e.kind==='boss' && Math.abs(angDiff(e.face,a))<1.25)continue;
-        let extra=0;
-        if(xp>=10)for(const b of foes)if(b!==e&&dist(b,p)<92)extra++;
-        test(p,-28*extra);
-      }
-    }
-  }else{
-    // 让追着自己的近战怪站在池内，自己贴外缘。跳过远程、首领和断壁引撞。
-    for(const pool of g.ks.pools){
-      if(pool.t<1.15||dist(u,pool)>245)continue;
-      for(const m of foes){
-        if(m.target!==u.id||m.def.ranged||m.kind==='boss'||m.starRam||dist(m,pool)>190)continue;
-        const a=datan2(u.y-pool.y,u.x-pool.x),r=pool.r+u.r*.4+15;
-        for(const off of [0,.55,-.55,1.1,-1.1]){
-          const p={x:pool.x+dcos(a+off)*r,y:pool.y+dsin(a+off)*r};
-          // 从怪的方向算出追击结束时的位置。已在毒池内则无需额外移动。
-          const d=dist(p,m)||1, step=clamp(1-(m.r+u.r+22)/d,0,1);
-          const x=m.x+(p.x-m.x)*step,y=m.y+(p.y-m.y)*step;
-          if(len2(x-pool.x,y-pool.y)<=pool.r+m.r*.4)test(p,0);
-        }
-      }
-    }
-  }
-  return best;
-}
-// 在优先完成机制、逃离危险、救人和选目标之后，才可主动寻找词缀站位。
+// 熟练队友被点燃时在安全距离内继续输出。毒池不会伤怪，不再主动拉怪进池。
 function ksPost(g,u,foes){
-  if(u.kind!=='bot'||u.ai.dz)return false;
-  const k=g.ks,fire=k.fire?.u===u.id;
-  if(fire){
-    if(!(u.ksRun<=g.t)||k.fire.end-g.t<.45||u===g.tank&&g.stage.boss)return false;
-  }else if(u!==g.tank||!k.pools.length||g.stage.boss)return false;
-  const xp=ksKnow(g,u,fire?'bifang':'xiangliu');
-  if(xp<7)return false;
-  const tag=fire?k.fire.end:-k.poolN;
-  let cache=u.ksPost;
-  if(!cache||cache.tag!==tag||cache.until<=g.t){
-    const p=ksFindPost(g,u,foes,fire,xp);
-    cache=u.ksPost={tag,p,until:g.t+.3};
-  }
-  const p=cache.p;
-  if(!p||!ksSafeStep(g,u,p,fire))return false;
-  u.ai.goal=null;u.mx=u.my=0;
-  if(dist(u,p)>8)moveTo(u,p.x,p.y,6);
-  return true;
+  if(u.kind!=='bot'||u.ai.dz||g.ks.fire?.u!==u.id||!(u.ksRun<=g.t)||
+    g.ks.fire.end-g.t<.45||u===g.tank||ksKnow(g,u,'bifang')<7||!ksSafeStep(g,u,u,true))return false;
+  if(roleOf(u)==='heal'&&g.party.some(a=>a.alive&&a.hp<a.hpMax*.65))return false;
+  return foes.some(e=>!e.reset&&!e.fly&&!(e.down>0)&&
+    dist(u,e)<e.r+(CLS[u.cls].auto?.melee?u.r+MELEE_R:CLS[u.cls].rng-30))
 }
 // 只为已出现或即将到来的窗口短暂留爆发。高压期、进入斩杀或等待到点都立即放行。
 function ksBurstPlan(g,u,t){
   const k=g.ks;
-  if((t.ksSoftUntil>g.t&&ksKnow(g,u,'jiuying')>=7)||
+  if((t.ksSoftUntil>g.t&&(t.twGuard?ksExperience(g,u):ksKnow(g,u,'jiuying'))>=7)||
       (t.ksRage&&ksKnow(g,u,'xingtian')>=7)||
-      (k.feastUntil>g.t&&ksKnow(g,u,'taotie')>=7)||
       (t.ksKun&&ksKnow(g,u,'kunhua')>=10))return 1;
   const ratio=t.hp/t.hpMax;
   if((t.ksBig&&ratio>.30&&ratio<.39&&ksKnow(g,u,'xingtian')>=10)||
      (!g.stage.boss && ksKnow(g,u,'jiuying')>=10 && (k.castT>=8||g.byId[g.intr?.eid]?.bc?.ks))||
-     (k.feast.length&&g.t-k.feast[0]<2.5&&ksKnow(g,u,'taotie')>=10)||
      (g.stage.boss&&k.kunT>27&&ksKnow(g,u,'kunhua')>=12)){
     if(!(u.ksHoldLock>g.t)){u.ksHoldEnd=g.t+3.2;u.ksHoldLock=g.t+10}
     if(u.ksHoldEnd>g.t)return -1;
@@ -640,13 +577,13 @@ function ksEvade(g,u,o,dx,dy,r,stop){
 // 返回 true：这一拍我替它走了
 function ksMove(G, u, dt, foes) {
   const K = G.ks; if (!K || K.done || (u === G.player && !(G.auto && !G.manual))) return false;
+  if(G.tw&&G.ks.lv>=15&&twHighMove(G,u,foes))return true;
   if(G.tw&&twRamLure(G,u,foes))return true;
   if(G.stage.fork&&ksStarLure(G,u,foes))return true;
   if (K.fire && K.fire.u === u.id && u.ksRun && G.t >= u.ksRun) {
     let cx = 0, cy = 0, n = 0, near = false;
     for (const p of G.party) if (p !== u && p.alive) { cx += p.x; cy += p.y; n++; if (len2(p.x - u.x, p.y - u.y) < 135) near = true }
-    const post=ksKnow(G,u,'bifang')>=7 && !G.party.some(p=>p!==u&&p.alive&&dist(p,u)<=110);
-    if (n && near && !post) {
+    if (n && near) {
       cx /= n; cy /= n; let dx = u.x - cx, dy = u.y - cy; const d = len2(dx, dy) || 1; dx /= d; dy /= d;
       ksEvade(G,u,u,dx,dy,60,2); clampB(G, u);
       const t0 = G.byId[u.target]; if (t0 && t0.alive && t0.team === 1) botAct(G, u, t0, foes, false, true);
@@ -674,7 +611,7 @@ function ksTarget(G, u, tg, foes) {
   const K = G.ks; if (!K || u === G.tank) return null;
   // 被困的队友、真假首领与引爆火婴优先，处理完才转小鲲。
   if(G.m4?.mir||G.m5?.foam?.length||tg?.def?.orb)return null;
-  if(K.has.jiuying && ksKnow(G,u,'jiuying')>=7){
+  if(ksExperience(G,u)>=7||ksKnow(G,u,'jiuying')>=7){
     const open=foes.find(f=>f.ksSoftUntil>G.t);
     if(open)return open;
   }
@@ -698,14 +635,9 @@ function ksTarget(G, u, tg, foes) {
     const pack = foes.filter(f => f.kind !== 'boss' && !f.sumBy);
     if (pack.length > 1) {
       if (!(u.ksFeastT > G.t)) { const miss = G.rnd() < ksRate(G, u, 'taotie'); ksCountMiss(G, 'taotie', u, miss); u.ksFeastMiss = miss; u.ksFeastT = G.t + 6 }
-      // 压到一起后优先收掉三只。第一只死后只追残血，别让新进场的大怪把窗口拖过。
-      if(!u.ksFeastMiss && ksKnow(G,u,'taotie')>=7){
-        if(K.feast.length && G.t-K.feast[0]<=2.5)return pack.reduce((a,b)=>a.hp<=b.hp?a:b);
-        if(pack.length>=3){
-          const trio=pack.sort((a,b)=>a.hp-b.hp).slice(0,3);
-          return trio[2].hp<trio[2].hpMax*.16?trio[0]:trio[2];
-        }
-      }
+      // 血线接近时集中收残，不为追求连杀保留技能。
+      if(!u.ksFeastMiss&&ksKnow(G,u,'taotie')>=7&&pack.every(p=>p.hp/p.hpMax<.18))
+        return pack.reduce((a,b)=>a.hp<=b.hp?a:b);
       let best = null; for (const f of pack) { const v = f.hp / f.hpMax; if (!best || (u.ksFeastMiss ? v < best.hp / best.hpMax : v > best.hp / best.hpMax)) best = f }
       return best;
     }

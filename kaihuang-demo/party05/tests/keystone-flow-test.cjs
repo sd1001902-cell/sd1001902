@@ -50,7 +50,10 @@ function exercise(){
   check.ok(Math.abs(g6.ks.sc-hg**4)<1e-9&&Math.abs(ksNeedK(g6)-hg**-2)<1e-9,'打够多少血的门槛按层数开根号涨');
   check.equal(ksNeedK(newDungeon(ps,'xiong',7,{})),1,'普通本门槛不变');
   const hp=g=>g.units.filter(u=>u.team===1).map(u=>u.hpMax);
-  hp(g6).forEach((v,i)=>check.ok(Math.abs(v/hp(g2)[i]-hg**4)<.01,'第 '+i+' 只怪血量没按层数涨'));
+  // 6 层小怪在原曲线上叠加 5 至 10 层的第一档插值，2 层不变。
+  const extra=1.01+(1.04-1.01)/5;
+  check.equal(twPressure(6)[1],extra);
+  hp(g6).forEach((v,i)=>check.ok(Math.abs(v/hp(g2)[i]-hg**4*extra)<.001,'第 '+i+' 只怪血量没按层数涨'));
   check.equal(g2.dg.lv,LV_CAP);check.ok(!DUNGEON.xiong.ks,'不改原来的五人本');
   for(const id of KS_DG)check.ok(ksLimit(id)>0);
 

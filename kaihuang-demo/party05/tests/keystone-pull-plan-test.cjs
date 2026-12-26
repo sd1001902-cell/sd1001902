@@ -14,10 +14,10 @@ const env={assert,console,Math:math,performance:{now:()=>0},window:{addEventList
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
 function trial(){
   loadGame();socWorld();
-  function party(dg='xiong',gear='T2',aff=['xiangliu','kunhua'],a=3,c='mage'){
+  function party(dg='xiong',gear='T2',aff=['xiangliu','kunhua'],a=3,c='mage',lv=15){
     CH=outfit(gear,c,0);lvLearn(CH);khMainBarRefresh(CH);
     SAVE.chars=[CH];SAVE.cur=0;CH.crewMem={};CH.khCrewGear={};
-    const g=G=newDungeon(charStats(CH),dg,45119,{auto:true,ks:{lv:15,aff,trail:[a,10]}});
+    const g=G=newDungeon(charStats(CH),dg,45119,{auto:true,ks:{lv,aff,trail:[a,10]}});
     for(const u of g.party)if(u.kind==='bot'){
       const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,LV_CAP);
       const kit={eq:outfit(gear,u.cls,u.tree|0).eq,lv:LV_CAP,log:[],seen:[]};
@@ -97,6 +97,47 @@ function trial(){
     g.ks.go=true;g.t=g.ks.t0+50;assert.equal(plan(),3,'健康时可适度追赶');
     g.player.hp*=.4;assert.equal(plan(),1,'进度压力不能绕过安全条件');
   }
+  {
+    const {g,tank,heal,plan,xp,packs}=party();
+    tank.name='铁山';xp(0);
+    assert.equal(plan(),2,'激进型初见词缀，队伍健康可试拉邻近两组');
+    heal.res=heal.resMax*.5;assert.equal(plan(),1,'新手激进型缺蓝不能试拉');
+    heal.res=heal.resMax;xp(12);
+    const wave=opts=>ksPullFeedback(g,{count:1,seconds:28,minTank:.8,minParty:.75,deaths:0,...opts});
+    wave({});assert.equal(plan(),3,'上波单打头领耗时长、血线稳，不应锁死下一波');
+    wave({count:2,seconds:34});assert.equal(plan(),2,'上波双拉平稳但偏慢，维持双拉');
+    wave({minParty:.35});assert.equal(plan(),1,'血线危险仍然单拉');
+    wave({deaths:1});assert.equal(plan(),1,'减员仍然单拉');
+    wave({wipe:true});assert.equal(plan(),1,'重整后不得贪拉');
+    wave({});
+    const double=distance=>ksPullPlan(g,tank,packs.slice(0,2),[0,distance]).count;
+    assert.equal(double(9),2,'有余力时可以接中距离第二组');
+    assert.equal(double(12),1,'不能为了双拉跨越太长的桥');
+    heal.res=heal.resMax*.5;assert.equal(double(9),1,'缺蓝不跨桥');
+    heal.res=heal.resMax;
+    twPlanPull(g);
+    assert.equal(g.tw.chain.ids.length,3,'激进型按真实路线可考虑长图第三组');
+    assert(g.tw.chain.eta>15);
+    const guards=groups.map((s,i)=>i).filter(i=>twGuardIndex(g,i)>=0);
+    assert.equal(guards.length,3);
+    for(const i of guards){
+      const guard=twPullPack(g,i);
+      assert.equal(ksPullPlan(g,tank,[packs[0],guard],[0,2]).count,1,'不把头领并进上一波');
+      assert.equal(ksPullPlan(g,tank,[guard,packs[0]],[0,2]).count,1,'头领波不能继续往前拉');
+    }
+    for(const u of g.party)u.cds[INTR_SK[u.cls]]=30;
+    assert.equal(plan(),1,'激进型缺打断时也不能连拉治疗怪');
+  }
+  {
+    const {tank,plan,xp}=party('xuangong','T3',['xiangliu','jiuying'],4,'mage',20);
+    tank.name='铁山';xp(12);
+    assert.equal(plan(),2,'高层绞身密集，不把危险的第三组也拖进来');
+  }
+  {
+    const {tank,plan,xp}=party('xiong','T0');
+    tank.name='铁山';xp(0);
+    assert.equal(plan(),1,'初见词缀而且装备过低，激进型也应单拉');
+  }
   assert.equal(party('xiong','T0').plan(),2,'装备偏低不贪第三组');
   assert.equal(party('xiong','T2',['taotie','jiuying']).plan(),2,'高压力词缀降低组数');
   assert.equal(party('ruins','T2',['xiangliu','kunhua'],5).plan(),2,'精英单打');
@@ -109,6 +150,16 @@ function trial(){
     }
     assert.fail(g.dgId+' 未按时抵达 '+JSON.stringify(g.tw.chain))
   };
+  for(const mastery of [0,12]){
+    const {g,tank,xp}=party('liubo','T2',['xiangliu','kunhua'],5);
+    tank.name='铁山';xp(mastery);
+    const target=mastery?3:2;
+    stepUntil(g,()=>ksPullGathering(g));
+    assert.equal(g.tw.chain.ids.length,target);
+    stepUntil(g,()=>!ksPullGathering(g));
+    assert.equal(g.tw.chain.count,target,'接战组数与计划一致');
+    assert.equal(g.tw.chain.phase,'packed','怪群实际跟到才发就位提示');
+  }
   const open=(manual=false)=>{
     const {g,tank,heal}=party('xiong','T2',['xiangliu','kunhua'],4);
     if(manual){g.auto=false;g.khBasic=true;twAct()}

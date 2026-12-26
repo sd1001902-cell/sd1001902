@@ -108,7 +108,8 @@ const khSuUp=(s,tier,v)=>1+v*khSuitK(s.key,tier);
 function khSuQueue(g,u,t,amt,n,thr,tier){
   amt=khSuScale(u,amt,n,tier);
   if(!(amt>=1)||!khOrFoe(t)||!khSuUnlocked(u,n))return;
-  (g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),thr:thr||1,led:'khsu'+n})
+  // 淬毒系的套装追击包括毒刺、毒泉、毒牙和毒鸦。保留跳字类别，不改变追加伤害的结算。
+  (g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),thr:thr||1,led:'khsu'+n,khPoisonText:u.khSu?.key==='rogue1'})
 }
 function khSuHealTo(g,u,v,amt,n){
   amt=khSuScale(u,amt,n);

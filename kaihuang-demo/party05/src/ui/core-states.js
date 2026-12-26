@@ -1,5 +1,5 @@
 /* 血条上方只有一行，最多三格。优先显示会改变下一次操作的主修层数、变招和套装资源。
-   技能键和目标栏已有的数字不再占格，短暂的增益只在生效时显示小图标。只读战斗状态。 */
+   连击点和处决键同步，其他键位和目标栏已有的数字不再占格。短暂增益只在生效时显示小图标。 */
 
 /* ---------- 套装 ---------- */
 // 三档套装各一个颜色，和触发时的光圈一致（ui/suits.js）
@@ -103,6 +103,9 @@ function khMainStatus(g,p){
       T:o?.T||0,steps:max,fraction:Math.min(1,(n+(o?.part||0))/max),hot:n===max,st:n,stk:1,...o}
   };
   switch(p.cls){
+    case 'rogue':
+      if(p.lv>=SK.r_exec.lv)return row('连击点',{n:p.cp},5,stSI('r_exec','exec'),'#ffcb72','处决会花光连击点，花得越多伤害越高。');
+      break;
     case 'warrior':
       if(b===3&&f.fury){
         const max=t2fury(p),over=rank>=2&&stk('fury')?.n>=max?s.gain||0:0;
@@ -189,7 +192,7 @@ const KH_CORE_SUITS={
   warrior0:['6','4+6','4+6'], warrior1:['','4/6','4+6'],  warrior2:['6','4','4+6'],
   paladin0:['4+6','4/6','6'], paladin1:['','4/6',''],    paladin2:['4/6','4/6','4+6'],
   hunter0:['6','4','4/6'],    hunter1:['6','4','4/6'],    hunter2:['4','4/6','4/6'],
-  rogue0:['4/6','','6'],      rogue1:['','6','4'],        rogue2:['4+6','4','4+6'],
+  rogue0:['4/6','','6'],      rogue1:['6','6','4'],       rogue2:['4+6','4','4+6'],
   mage0:['4/6','4/6','6'],    mage1:['4/6','','4/6'],     mage2:['6','4/6','4/6'],
   priest0:['','4/6','4'],     priest1:['','','6'],        priest2:['6','4/6','6']
 };
@@ -270,6 +273,12 @@ function khOrangeCue(g,p,e){
       e.t=e.fraction*duration;
       return khShortCue(e,fill?'r_stab':'r_exec',duration)
     }
+    case 'khOr:rogue1':{
+      const t=g.byId[p.target];
+      if(!khOrFoe(t)||!khRogLow(t))return;
+      e.badge='蛊';
+      return khShortCue(e,'r_poison')
+    }
     case 'khOr:rogueC':return has('r_exec')?e:null;
     case 'khOr:paladin1':
       if(!has('pl_strike'))return;
@@ -305,6 +314,10 @@ function khCollectCore(g,p,add){
     if(common.k==='khOr:priestC'&&main&&core&&!core.minor&&suits.length){
       if(common.t>0)add(khShortCue(common,'p_smite'))
     }else add(common)
+  }
+  // 影遁同时有两种套装进度和藏锋时，保留残风或连斩，刀阵或夜羽缩成可点的图标。
+  if(main&&common?.k==='khOr:rogueC'&&suits.length===2){
+    suits[1].minor=true;suits[1].stk=1
   }
   for(const e of suits)add(e);
   return main

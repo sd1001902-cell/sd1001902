@@ -151,7 +151,7 @@ function khLightCostK(u) {
 }
 function khSkillCost0(G,u,id,a) {
   let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
-  if(u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
+  if((u===G.player || khKsThunder(G,u)) && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
     base=khFireCost(u,id,base);
   const k=id==='pl_light'&&u===G.player&&(G.kind==='field'||G.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(G.mode) ? khLightCostK(u) : 1;
   const cost=k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
@@ -223,7 +223,7 @@ function castSk(G, u, id, loud, basic = false) {
   if(sk.burst)return khManualCastResult(u,khBurstOpen(G,u,id,fail));
   if(sk.buff)return 'unknown';
   if((id==='pl_blade'||id==='pl_storm')&&(u.cls!=='paladin'||u.flags.khBranch!==3))return fail('unknown');
-  const use=!basic && u===G.player && G.khProc ? khReady(G,id) : null;
+  const use=!basic && (u===G.player && G.khProc || id==='m_chain' && khKsThunder(G,u)) ? khReady(G,id,u) : null;
   if (!use?.bypass && (u.cds[id] || 0)>0) return fail('cd');
   const path=u===G.player && khPath(G,u);
   if(path && path.d.check?.(G,u,path,id,use)===false)return fail('notarget');
@@ -297,7 +297,7 @@ function castSk(G, u, id, loud, basic = false) {
       u.khSpent=cost;
       if(!cost)u.khSuddenUntil=0;
     }
-    u.res-=cost; if(cost>0&&khOrHas(u))khOrCall(G,u,'spend',id,cost); if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:khOrCd(G,u,id); releaseSkill(G,u,id,tg,basic,use||false);
+    u.res-=cost; if(cost>0&&khOrHas(u))khOrCall(G,u,'spend',id,cost); if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id,u)?0:khOrCd(G,u,id); releaseSkill(G,u,id,tg,basic,use||false);
     if(execute)u.khSpent=0;
   }
   return 'ok';

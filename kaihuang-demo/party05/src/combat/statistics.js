@@ -15,6 +15,7 @@
    - 来源的键：技能 id；'auto' 普攻；'pet' 契兽；'tal' 天赋；'pot' 药水；'other' 其他（团本机制的反伤、对不上的）。
    - 换人（踢人招人把单位整个换成另一个人，dmg / heal 清零）：记账时发现合计比账上少，账也清掉。
    界面（点伤害统计表上的名字看详细）在 52_meter.js。 */
+/* @include combat/fight-log.js */
 let LED_G = null;      /* 现在在跑的那一局（addBuff 没有 G，从这里拿） */
 /* 持续伤害的「本家」技能：会这一招的人挂上的这种减益，不管是哪一招、哪个天赋续上的，都算这一招（毒算淬毒……）；不会这一招的按挂它的那一招算 */
 const LED_HOME = { poison: 'r_poison', bleed: 'h_bite', sear: 'p_smite', pyro: 'm_pyro', drain: 'p_drain' };
@@ -61,7 +62,10 @@ function ledClean(G, fn, self, args) { const L = G.led; if (!L) return fn.apply(
 /* —— 包内核的函数（没有的就不包：node 里有的测试只装了一部分文件） —— */
 if (typeof baseG === 'function') { const f = baseG; baseG = function (kind, seed, opts) { const G = f(kind, seed, opts); if (kind === 'dungeon') G.led = ledNew(); return G } }
 if (typeof ev === 'function') { const f = ev; ev = function (G, o) { if (G.led && (o.k === 'dmg' || o.k === 'heal')) ledBook(G, o); return f(G, o) } }
-if (typeof tickG === 'function') { const f = tickG; tickG = function (G) { LED_G = G.led ? G : null; if (G.led) G.led.cu = 0; return f.apply(this, arguments) } }
+if (typeof tickG === 'function') { const f = tickG; tickG = function (G) { LED_G = G.led ? G : null; if (G.led) G.led.cu = 0;
+  const r=f.apply(this,arguments);
+  if (G.led) ledAfterTick(G);
+  return r } }
 if (typeof doSkill === 'function') { const f = doSkill; doSkill = function (G, u, id) { return ledRun(G, u, id, f, this, arguments, 1) } }
 if (typeof petTick === 'function') { const f = petTick; petTick = function (G, u) { return ledRun(G, u, 'pet', f, this, arguments, 0) } }
 if (typeof tal2Tick === 'function') { const f = tal2Tick; tal2Tick = function (G, u) { const r = ledRun(G, u, 'tal', f, this, arguments, 1); if (G.led && u.t2s && !u.t2s.bz) u.t2s.bzK = 0; return r } }
@@ -70,6 +74,14 @@ if (typeof t2petBite === 'function') { const f = t2petBite; t2petBite = function
 if (typeof usePotion === 'function') { const f = usePotion; usePotion = function (G, P) { return ledRun(G, P, 'pot', f, this, arguments, 0) } }
 if (typeof wardEnd === 'function') { const f = wardEnd; wardEnd = function (G, u) { if (!G.led || !u.wardBy) return f.apply(this, arguments); return ledRun(G, G.byId[u.wardBy] || null, u.shU === u.wardBy && u.shK ? u.shK : 'tal', f, this, arguments, 0) } }
 if (typeof dealDmg === 'function') { const f = dealDmg; dealDmg = function (G, src, tg, amt, o) {      /* 盾反：挨打的战士把一半弹回去，那时候的来源是打他的怪的 */
+  // 远程开怪在 engage 之前就会累加伤害，需保留命中前的读数。未命中则丢弃。
+  if (G.led && src?.team===0 && tg?.team===1 && tg.alive && !tg.combat && !ledRuns.get(G)?.live) {
+    const log=ledRunLog(G);
+    if (!log.opening) {
+      log.opening=ledSnapshot(G);
+      try { return f.apply(this,arguments) } finally { log.opening=null }
+    }
+  }
   if (G.led && o && o.thr === 2 && o.nocrit && src && G.led.cu !== src.id && ledHero(src)) { const b = hasBuff(src, 'reflect'); if (b) return ledRun(G, src, b.lsk || 'w_reflect', f, this, arguments, 0) }
   return f.apply(this, arguments) } }
 if (typeof tal2Hit === 'function') { const f = tal2Hit; tal2Hit = function (G, src, tg, d, crit, o, abs) {      /* 反哺：盾被打破，挂盾的人给他回一点（那时候的来源是打人的怪的） */

@@ -675,11 +675,11 @@ const ST_STUNT = new WeakMap();
 /* @include ui/orange-states.js */
 /* @include ui/core-states.js */
 function stCollectMe(G, u, add) {
-  if(u.cls==='rogue'&&u.cp>0&&u.lv>=SK.r_exec.lv&&!stKeyShown(G,'r_exec'))
-    add({k:'combo',n:'连击点',ic:'exec',good:true,st:u.cp,stk:1,d:'处决会花光连击点，花得越多伤害越高。'});
   if(u.cls==='warrior'&&khWarSudden(G,u))add({k:'khSudden',n:'猝死',ic:'warexec',good:true,t:u.khSuddenUntil-G.t,T:8,
     d:'手动按下斩杀，无视目标血量，按 50 怒气结算且不消耗怒气。'});
   const main=khCollectCore(G,u,add);
+  if(!main&&u.cls==='rogue'&&u.cp>0&&u.lv>=SK.r_exec.lv&&!stKeyShown(G,'r_exec'))
+    add({k:'combo',n:'连击点',ic:'exec',good:true,st:u.cp,stk:1,d:'处决会花光连击点，花得越多伤害越高。'});
   for(const e of khPathBits(G,u))add(e);
   const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
   if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});

@@ -143,7 +143,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
      tg?.id===u.target&&khOrFoe(tg)&&khSuOn(G,u)&&u.flags.t_frostbolt&&castSk(G,u,'m_bolt')==='ok')return;
   // 正式游戏只有野外/五人本全自动会替玩家选招。手动团本的离线验收也可显式调用 botAI。
   const playerPve = u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode);
-  if(playerPve && u.flags.khBranch){
+  if((playerPve && u.flags.khBranch) || khKsThunder(G,u)){
     if(u.queue || !u.alive || u.stun>0 || u.dash || u.swal>0 || u.kb)return;
     const target=G.byId[u.target];
     if(t2ok(u,target) && !target.fly && !(target.down>0) && !target.m7down && !target.def?.sunk){

@@ -572,6 +572,7 @@ function t2EndEffects(u) {
   u.t2z.length = 0;
   S.quake = S.phx = S.rl = S.loc = null;
   S.bz = S.dis = 0;
+  if(S.ksThunder)delete S.ksThunder;
 }
 function tal2Tick(G, u, dt) {
   const f = u.flags, S = u.t2s, C = u.t2c;

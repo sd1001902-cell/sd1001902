@@ -11,6 +11,7 @@ function twPullPack(g,i){
   for(const [slot,mob] of s[4].split(' ').entries()){
     if(g.ks.dead['trail:'+zone+':'+s.pack+':'+slot])continue;
     const def=MOB[mob],e={mob,def,kind:'mob',elite:def.elite,abil:(def.abil||[]).map(a=>({a}))};
+    if(slot===twGuardIndex(g,i))e.elite=1;
     ksMark(g,e,stage);if(g.dgId!=='ruins')twRealmMob(g,e,zone,s.pack);
     pack.push(e)
   }
@@ -33,13 +34,15 @@ function twPlanPull(g){
   if(q.chain||g.pull||t?.kind!=='bot'||!t.alive||t===g.player||twRequired(i)||
      groups[i].extra||q.skipped[i]||q.beaten[i]||g.ks.sup>=KS_NEED)return;
   const packs=[],eta=[],ids=[];
+  // 部分线路首两组相邻，走完第三组正好需要 15–16.5 秒。激进型可多看这一小段。
+  const aggressive=ksTankStyle(t)==='激进',limit=aggressive?16.5:15;
   let amount=g.ks.sup,travel=0;
   for(let j=i;j<Math.min(groups.length,i+3);j++){
     const s=groups[j];
     if(amount>=KS_NEED||s.extra||s[0]>q.front||twRequired(j)||q.beaten[j]||q.skipped[j])break;
     if(j>i){
       travel+=twPullDistance(g,twPackPoint(g,j-1),twPackPoint(g,j))/t.spd;
-      if(travel>15)break
+      if(travel>limit)break
     }
     const pack=twPullPack(g,j);
     if(!pack.length)break;
@@ -47,7 +50,7 @@ function twPlanPull(g){
   }
   if(!ids.length)return;
   const plan=ksPullPlan(g,t,packs,eta);
-  q.chain={phase:'plan',tank:t.id,ids:ids.slice(0,plan.count),count:0,eta:eta[plan.count-1],at:g.t,
+  q.chain={phase:'plan',tank:t.id,aggressive,ids:ids.slice(0,plan.count),count:0,eta:eta[plan.count-1],at:g.t,
     durations:eta,minTank:1,minParty:1,follow:!g.auto&&!!g.five.order};
   if(plan.count>1)ksPullCue(g,t,'plan',plan.count)
 }
@@ -123,13 +126,16 @@ function twPullTick(g,fighting){
     const pos=c.ids.indexOf(e.twIdx);
     if(pos<0||pos>=c.count)return twPullStop(g,c);
     alive++;
-    if(dist(e,g.tank)<(e.def.ranged||180)&&twFree(g,...plane(e),...plane(g.tank)))nearby++
+    // 远程怪一进射程就会站定开火，和实战一样从坦克碰撞圈边缘起算。
+    const d=dist(e,g.tank),inRange=e.def.ranged?d-g.tank.r<=e.def.ranged:d<180;
+    if(inRange&&twFree(g,...plane(e),...plane(g.tank)))nearby++
   }
   if(!c.joinedAt)return;
   // 最后一组接敌后稍等追过来的近战。散得太开则只宣布停拉，不谎报「聚好了」。
+  const wait=c.aggressive&&c.eta>5.5?4:2.6;
   if(alive&&nearby>=alive*.7&&g.t-c.joinedAt>=.35){
     c.phase='packed';ksPullCue(g,g.tank,'ready',c.count)
-  }else if(g.t-c.joinedAt>2.6)twPullStop(g,c)
+  }else if(g.t-c.joinedAt>wait)twPullStop(g,c)
 }
 function ksPullMove(g,u){
   if(!ksPullGathering(g))return false;

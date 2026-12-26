@@ -30,8 +30,9 @@ function checkCore(){
   const row=p=>{NOW+=.05;const v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);return HUD.stHit.filter(h=>h.half)};
   const circles=()=>HUD.stHit.filter(h=>!h.half).flatMap(h=>h.list||[h.e]);
   const spot=a=>a.map(h=>h.e.k+'@'+h.x.toFixed(2)+','+h.y.toFixed(2)+','+h.half.toFixed(2)).join(' ');
-  // 只为技能键和目标栏以外独立的主修层数保留格位
+  // 刺客的连击点和技能键同步，其他主修保留独立层数。
   const MAIN={warrior2:'血怒',paladin0:'壁垒',paladin1:'光蕴',hunter1:'狰啸',
+    rogue0:'连击点',rogue1:'连击点',rogue2:'连击点',
     priest0:'春意',priest1:'神圣屏障',priest2:'共鸣',mage0:'薪火',mage2:'充能'};
   // 一阶双橙的常驻格，套装外的自动效果和普通冷却不允许补空位。
   const CORE=new Set(['warrior1','paladin1','hunter1','mage0','mage1','mage2','priest1','priest2']);
@@ -39,7 +40,7 @@ function checkCore(){
   const FULL={warrior0:['6','46','46'],warrior1:['','6','46'],warrior2:['6','4','46'],
     paladin0:['46','6','6'],paladin1:['','6',''],paladin2:['6','6','46'],
     hunter0:['6','4','6'],hunter1:['6','4','6'],hunter2:['4','6','6'],
-    rogue0:['6','','6'],rogue1:['','6','4'],rogue2:['46','4','46'],
+    rogue0:['6','','6'],rogue1:['6','6','4'],rogue2:['4','4','4'],
     mage0:['6','6','6'],mage1:['6','','6'],mage2:['6','6','6'],
     priest0:['','6','4'],priest1:['','','6'],priest2:['6','6','6']};
   function checkRow(cells,key){
@@ -273,13 +274,35 @@ function checkCore(){
     const {p}=make('rogue',ti),path=khPath(G,p),slot=G.bar.indexOf('r_exec');
     p.cp=4;let count=0;const dial=khComboDial;
     khComboDial=(...args)=>{count=args[4];dial(...args)};draw();khComboDial=dial;
-    assert.equal(count,4);assert.ok(!onScreen('khMain')&&!onScreen('combo'));
+    assert.equal(count,4);assert.equal(HUD.stHit.find(h=>h.e.k==='khMain').e.value,'4/5');
+    assert.ok(!onScreen('combo'));
     if(ti===1){
       assert.ok(!onScreen('path:seep'));path.s.ticks=4;row(p);assert.ok(onScreen('path:seep'));
       path.s.ticks=0;row(p);assert.ok(!onScreen('path:seep'))
     }
-    G.bar[slot]=p.sk[slot]='';row(p);assert.equal(circles().find(e=>e.k==='combo')?.st,4);
-    p.cp=0;row(p);assert.ok(!onScreen('combo'))
+    G.bar[slot]=p.sk[slot]='';assert.equal(row(p)[0].e.value,'4/5');assert.ok(!onScreen('combo'));
+    p.cp=0;assert.equal(row(p)[0].e.value,'0/5');assert.ok(!onScreen('combo'))
+  }
+  for(let ti=0;ti<3;ti++){
+    const {p,b}=stage('rogue',ti,Array(6).fill(1));tickG(G);
+    const start=row(p);
+    assert.deepEqual(start.map(h=>h.e.label),['连击点','藏锋',['割伤','毒刺','残风'][ti]]);
+    if(ti===2)assert.ok(circles().some(e=>e.label==='刀阵'));
+    if(ti===1){
+      b.hp=b.hpMax*.35;row(p);assert.ok(!onScreen('khOr:rogue1'));
+      b.hp--;assert.equal(spot(row(p)),spot(start));assert.equal(circles().find(e=>e.k==='khOr:rogue1')?.value,'+70%');
+      p.target=0;row(p);assert.ok(!onScreen('khOr:rogue1'));p.target=b.id
+    }
+    p.cp=0;khComboFill(G,p);const full=row(p);
+    assert.equal(full[0].e.value,'5/5');assert.ok(full[0].e.hot);assert.equal(full[1].e.value,'1/1');
+    assert.equal(spot(full),spot(start));assert.ok(statusTap(full[0]));assert.equal(HUD.stTip.snap.n,'连击点');HUD.stTip=null;
+    for(const [safe,n] of [[34,2],[38,1]]){
+      size(600,340,safe);const narrow=row(p);
+      assert.equal(narrow.length,n);assert.equal(narrow[0].e.value,'5/5');assert.ok(!onScreen('combo'));
+      assert.ok(narrow[0].x-narrow[0].half>HUD.joy.x+HUD.joy.r);
+      assert.ok(narrow.at(-1).x+narrow.at(-1).half<HUD.pot.x-HUD.pot.r)
+    }
+    size(870,400,54)
   }
   for(const [cls,ti,id] of [['warrior',1,'sunder'],['paladin',2,'seal']]){
     const {p,b}=make(cls,ti),other=G.units.find(u=>u.team===1&&u!==b),k=id+':'+p.id;

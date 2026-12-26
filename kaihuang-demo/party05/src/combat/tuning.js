@@ -139,14 +139,18 @@ function botKeep(ch) {
 const BOT_TAL_C = {};
 /* 主系、副系、第三系：第三层以上被规则锁住，后两系自然停在两层 */
 const botTrees = (cls, ti) => { const a = botSub(cls, ti); return [ti, a, 3 - ti - a] };
-function botTalOf(cls, lv, ti, fac, race) {
-  const key = cls + '|' + lv + '|' + ti; if (BOT_TAL_C[key]) return BOT_TAL_C[key];
-  const mk = () => ({ cls, lv, tal: {}, bar: CLS[cls].sk.slice(), eq: {}, race: race || 'human', fac: fac || 'seal', name: '', pot: 0 }), ch = mk();
+function botTalChar(cls, lv, ti, fac, race) {
+  const ch = { cls, lv, tal: {}, bar: CLS[cls].sk.slice(), eq: {}, race: race || 'human', fac: fac || 'seal', name: '', pot: 0 };
+  if(ti==null)return ch;
   // 和集合石使用同样的七格技能栏，防止天赋挤掉铁壁、圣佑与净化。
   while (ch.bar.length < SK_SLOTS) ch.bar.push('');
   for (const j of botTrees(cls, ti)) for (const t of TREE[cls][j].t) for (let i = 0; i < t.max; i++) talAdd(ch, t.id);
   botKeep(ch);
-  const o = charStats(ch), b = charStats(mk());
+  return ch;
+}
+function botTalOf(cls, lv, ti, fac, race) {
+  const key = cls + '|' + lv + '|' + ti; if (BOT_TAL_C[key]) return BOT_TAL_C[key];
+  const o = charStats(botTalChar(cls,lv,ti,fac,race)), b = charStats(botTalChar(cls,lv,null,fac,race));
   return BOT_TAL_C[key] = { tree: ti, mods: o.mods, flags: o.flags, sk: o.sk, thrK: o.thrK, dmgK: o.dmgK, petK: o.petK, spdK: o.spdK - b.spdK, regenK: o.regenK - b.regenK, rageK: o.rageK - b.rageK, role: o.role, dmgP: o.dmgP, healP: o.healP, pet: o.pet, crit: o.crit - b.crit, armor: o.armor - b.armor };
 }
 const botClone = o => JSON.parse(JSON.stringify(o));

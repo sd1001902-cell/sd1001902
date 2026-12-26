@@ -62,26 +62,42 @@ function khResetPaths(g){
   g.khProc=g.khPathState=g.khGlint=null;
 }
 /* 全自动照常触发和消耗主修强化，伤害按主修打个折：自己按要比挂机强一成，木桩上全自动约为手动循环的九成。
-   原来就不止九成的主修保持原样。只折玩家的伤害，治疗和护盾不折。 */
+   原来就不止九成的主修保持原样。只折伤害，治疗和护盾不折。秘境雷法队友始终按自动算。 */
 const KH_AUTO_DMG={warrior:[.99,.89,.905],paladin:[.99,.97,.9],hunter:[.92,.9,1],rogue:[.89,.97,.99],priest:[1,.9,.915],mage:[.925,.9,.955]};
 function khSpecScale(g,u,key){
   const p=khPath(g,u);
-  return p?p.power[key]*(g.auto&&key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1):1
+  return p?p.power[key]*((g.auto||u!==g.player)&&key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1):1
+}
+// 只让五人秘境的雷法队友沿用雷电过载的 before / after。强化状态跟着各自的天赋，
+// 不占用玩家的提示、预按或强化栏。死亡由 t2EndEffects 清理，整队重试由 setupStage 清理。
+function khKsThunder(g,u){
+  return !!g?.tw && !!g.ks && !g.raid && g.kind==='dungeon' && g.state==='play' &&
+    u?.kind==='bot' && u.team===0 && u.alive && u.cls==='mage' && u.flags?.khBranch===3 &&
+    u.flags.khInvest>=5 && !!u.t2s && !/^(arena|bg|pvp)$/i.test(g.mode);
 }
 function khPath(g,u){
-  if(!u?.flags?.khBranch || !khProcActor(g,u))return null;
+  if(!u?.flags?.khBranch)return null;
+  const bot=khKsThunder(g,u);
+  if(!bot && !khProcActor(g,u))return null;
   const ti=u.flags.khBranch-1,pts=u.flags.khInvest,d=khPathDef(u.cls,ti);
   if(!d||!(pts>=5))return null;
-  const ar=khProcArena(g),p=g.khPathState;
+  const ar=khProcArena(g),p=bot?u.t2s.ksThunder:g.khPathState;
   if(p && p.owner===u.id && p.d===d && p.pts===pts && p.arena===ar && p.stage===g.stage)return p;
-  khResetPaths(g);
-  return g.khPathState={owner:u.id,d,ti,cls:u.cls,pts,rank:Math.min(4,Math.floor(pts/5)),arena:ar,stage:g.stage,s:{},power:khPathPower(u,ti),active:Object.create(null)};
+  if(!bot)khResetPaths(g);
+  const path={owner:u.id,d,ti,cls:u.cls,pts,rank:Math.min(4,Math.floor(pts/5)),arena:ar,stage:g.stage,s:{},power:khPathPower(u,ti),active:Object.create(null)};
+  if(bot)u.t2s.ksThunder=path;
+  else g.khPathState=path;
+  return path;
 }
 function khValid(g,a){
   return a && a.until-g.t>1e-7 && a.stage===g.stage && a.owner===g.player?.id &&
     khProcActor(g,g.player) && a.arena===khProcArena(g) && g.player.sk.includes(a.info.id);
 }
-function khReady(g,id){
+function khReady(g,id,u=g?.player){
+  if(u!==g?.player){
+    const a=khKsThunder(g,u)&&khPath(g,u)?.active[id];
+    return a && a.until-g.t>1e-7 && u.sk.includes(id)?a:null;
+  }
   const a=g?.khPathState?.active[id]||g?.khProc;
   return a && a.info.id===id && khValid(g,a)?a:null;
 }
@@ -115,10 +131,12 @@ function khOffer(g,u,o={}){
   if(o.reset)u.cds[id]=0;
   const fixed=o.strict||o.bypass, dur=Math.max(o.dur||8,fixed?0:(u.cds[id]||0)+1);
   const info={id,name:o.name||d.name,color:o.color||d.color,desc:o.desc||d.steps.slice(0,p.rank).join('。'),dur,instant:o.instant!==false,reset:!!o.reset};
-  const prev=khReady(g,id);
+  const prev=khReady(g,id,u);
   const a=Object.assign(prev||{},{info,dur,until:g.t+dur,owner:u.id,stage:g.stage,arena:p.arena,
     self:!!o.self,bypass:!!o.bypass,data:o.data||{},mult:o.mult||1,stacks:o.stacks||1,free:!!o.free});
-  g.khProc=p.active[id]=a;
+  p.active[id]=a;
+  if(u!==g.player)return a;
+  g.khProc=a;
   khProcEmit(g,u,info,'khProc',!!prev);
   return a;
 }
@@ -132,6 +150,11 @@ function khTickPaths(g,dt){
   }else if(g.khPathState||(g.khProc&&!khProcCurrent(g)))khResetPaths(g);
 }
 function khProcTake(g,u,a){
+  if(u!==g.player){
+    const p=khPath(g,u);
+    if(p?.active[a.info.id]===a)delete p.active[a.info.id];
+    return;
+  }
   if(g.night)ntSteal(g,u,a);
   if(a.stacks>1){
     // 上一枚冰刺可能尚未命中。余下的层数独立保存，后续按键不能改写空中的弹道。
@@ -159,7 +182,7 @@ function khHealPath(g,u,tg,v,before,periodic){
 function doSkill(g,u,id,tg,a=false){
   // 开怪技能也要在本场的状态上执行，保留影步起点与首发充能。
   if(g.big && u===g.player && tg?.arena && !tg.combat && SK[id].tg==='enemy' && raidCanPull(g,tg,u))engage(g,tg,u);
-  const p=u===g.player&&khPath(g,u);
+  const p=khPath(g,u);
   if(!p)return khBodySkill(g,u,id,tg,a);
   const keep=p.id,old=p.a;
   p.id=id;p.a=a;

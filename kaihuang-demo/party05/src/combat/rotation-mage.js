@@ -5,7 +5,7 @@ function khMageAI(g,u,t,foes,still) {
   const go=id=>castSk(g,u,id)==='ok';
   const pack=foes.length>1, big=t.kind==='boss'||t.elite||pack;
   const chill=hasBuff(t,'chill');
-  const pyro=khReady(g,'m_pyro');
+  const pyro=khReady(g,'m_pyro',u);
   if(pyro){
     // 暂时不够蓝时，普通技能不能抢走下一发焰心。已无法在时限内回够则继续输出。
     const need=khSkillCost(g,u,'m_pyro')-u.res;
@@ -16,7 +16,8 @@ function khMageAI(g,u,t,foes,still) {
   if(branch===2 && (khReady(g,'m_ice')||f.t_frostbolt) && go('m_ice'))return true;
   if(branch===3){
     if(big && t.combat)go('m_storm');
-    if((khReady(g,'m_chain') || !still || pack) && go('m_chain'))return true;
+    // 秘境单体站桩也先用已就绪的连环电，随后满充仍能再打一次，避免被过载覆盖。
+    if(((g.tw && g.ks) || khReady(g,'m_chain',u) || !still || pack) && go('m_chain'))return true;
     // 单体站定后再穿插已装备的副系炎爆，留出下一次连环电的法力。
     if(still && u.sk.includes('m_pyro') && u.res>=khSkillCost(g,u,'m_pyro')+khSkillCost(g,u,'m_chain') && go('m_pyro'))return true;
   }

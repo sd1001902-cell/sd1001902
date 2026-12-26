@@ -183,7 +183,7 @@ function khMgOnIce(g,u,s){
 // 几次放电攒满、主目标挨满层放电的几倍（都按阶位）、其他人几成、队友甩的再乘几倍、二阶起甩出后几发炎弹瞬发
 const KH_BALL={need:[6,6,5],mul:[4.8,5.4,6],side:.4,mate:1.7,free:2};
 const khBallLit=s=>s.n>=KH_BALL.need[s.tier-1];
-const khBallOver=(g,u)=>u===g.player&&!!khReady(g,'m_chain');      // 过载的连环电在手，先打它，雷球留着
+const khBallOver=(g,u)=>!!khReady(g,'m_chain',u);      // 过载的连环电在手，先打它，雷球留着
 khOrDefine('mage2',{
   tick(g,u,s){
     khMgFlyTick(g,s);

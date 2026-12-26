@@ -234,17 +234,19 @@ function utop(u) {
 }
 const khFxEnabled = () => typeof khImpactOn !== 'function' || khImpactOn();
 const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1] };
-function khNumber(u, kind, n, allyHeal, tint, power, showAt=0) {
-  // 短时间同类数字合并，暴击和普通伤害分开，保留第一次的起点和寿命。
+const KH_POISON_TEXT='#a4ff56';
+function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false) {
+  // 短时间同类数字合并，毒伤和物理伤害分开，暴击单列，保留第一次的起点和寿命。
   const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
-  const lit=tint && !allyHeal && khFxEnabled(),prefix=lit?'✦'+base:base,col=lit?tint:color;
+  const lit=tint && !allyHeal && khFxEnabled(),prefix=lit?'✦'+base:base;
+  const col=poison?KH_POISON_TEXT:lit?tint:color;
   // 单次出手按自身强度折算分量。普攻和小跳维持原字号，每翻倍大约增四号。
   const weight=power>0?Math.max(0,Math.log2(n/(235*power))):0;
   const size=Math.min(36,sz+(lit?2:0)+Math.round(4.5*weight));
   const until = allyHeal ? .38 : kind === 'heal' ? .20 : .14;
   for (let i = a.length-1; i >= 0; i--) {
     const f = a[i];
-    if (f.uid !== u.id || f.type !== kind || !!f.boost!==!!lit || f.showAt!==showAt) continue;
+    if (f.uid !== u.id || f.type !== kind || f.poison!==poison || !!f.boost!==!!lit || f.showAt!==showAt) continue;
     if (f.t < until) {
       f.amount += n; f.s = prefix + Math.round(f.amount); f.size=Math.max(f.size,size);return;
     }
@@ -271,7 +273,7 @@ function khNumber(u, kind, n, allyHeal, tint, power, showAt=0) {
     const step=Math.max(22,size+3);
     if (top+dy < 62+step) dx += side*(size*label.length*.67+9); else dy -= step;
   }
-  ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, boost:!!lit, amount:n, showAt, dx, dy, vx:side*12, life:.86});
+  ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, poison, boost:!!lit, amount:n, showAt, dx, dy, vx:side*12, life:.86});
 }
 // 近战只改本地姿势采样，按键、位移和命中判定仍按原时间。落刃停约 50ms，再收势。
 const KH_SWING = new Set(['w_slash','w_rend','w_execute','w_tear','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
@@ -326,7 +328,7 @@ function drainEvents(G) {
       const t = G.byId[e.t]; if (!t) break;
       const mine = e.s === me, total = e.v + (e.abs || 0);
       if (mine && total > 0) {
-        khNumber(t,e.crit?'crit':'hit',total,false,e.khTint,P.pow,beats?.get(e));
+        khNumber(t,e.crit?'crit':'hit',total,false,e.khTint,P.pow,beats?.get(e),e.khPoisonText);
         if (FX.impact && e.v > 0) khContact(G,t,e);
       }
       if (t === P) {
