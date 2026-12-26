@@ -45,7 +45,7 @@ function ydWindTick(g,b,s){
     return
   }
   if(g.t+.0001<w.end)return;
-  const safe=new Set(),gold=new Set();
+  const safe=new Set(),gold=new Set(),me=g.player;
   s.burns??={};
   for(const p of liveP(g)){
     const q=w.shadows[p.id];if(q){p.x=q.x;p.y=q.y;p.kb=null}
@@ -64,7 +64,8 @@ function ydWindTick(g,b,s){
     if(safe.has(p.id))s.burns[p.id]=0;
     if(gold.has(p.id))s.feather[p.id]=g.t+8
   }
-  if(!w.echo&&!gold.has(g.player.id))s.hard=false;
+  // 金羽一岛只给一人，队友抢先半步不该算真人没踩准，按自己离岛心多远算。
+  if(!w.echo&&!(me.alive&&w.islands.some(f=>dist(me,f)<=34)))s.hard=false;
   s.wind=null;
   if(w.again)ydWindBegin(g,b,s,-1,3)
 }
@@ -73,6 +74,8 @@ function ydWindDuty(g,b,s,u){
   if(!w)return 0;
   if(w.flying||u.kb)return 1;
   const q=w.seats[u.id];
+  // 近战算好路程再走，多打一两秒。队友一见预告就全散开，普通难度就是这样被拖长的。
+  if(q&&u!==g.player&&CLS[u.cls].auto?.melee&&w.at-g.t>dist(u,q)/u.spd+1.5)return 0;
   return q?ydAim(g,u,q,6,b):0
 }
 function ydWindDraw(c,g,b,s){
@@ -113,7 +116,7 @@ function ydWindDraw(c,g,b,s){
 }
 khPlan('t_lei',{
   name:'乘风',notes:['两坦合接齐啄，乘风看落点','落地先救岛外队友','赤翅外推，黑翅内吸，瞄准金羽'],
-  title:'御风',fault:['落在岛外','落点变绿可清灼伤，每岛至多四人'],
+  title:'御风',hardTip:'每次乘风，自己都落在岛心金圈里',fault:['落在岛外','落点变绿可清灼伤，每岛至多四人'],
   init(g,b,s){s.next=s.start+9;s.feather={}},
   tick(g,b,s){
     if(!s.wind&&g.t>=s.next&&!b.bc&&!g.yd.twin){

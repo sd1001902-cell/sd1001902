@@ -12,5 +12,6 @@ module.exports=function(g,b,s,assert){
   b.stun=0;b.hp=.2*b.hpMax;s.plan.tick(g,b,s,TICK);p.x=s.last.x;p.y=s.last.y;
   s.plan.tick(g,b,s,.75);s.plan.hit(g,b,s,p,b,b.hpMax*.02);assert(s.hard);assert.equal(Object.keys(s.open).length,4);
   g.t++;s.plan.tick(g,b,s,TICK);assert(Math.abs(b.hp/b.hpMax-.195)<.001);
-  b.stun=0;ydFaceCast(g,b,s,'ear');for(const u of g.party)u.y+=170;ydFaceEnd(g,b,s);assert.equal(b.stun,1.5)
+  b.stun=0;ydFaceCast(g,b,s,'ear');for(const u of g.party)u.y+=170;ydFaceEnd(g,b,s);assert.equal(b.stun,.8);
+  b.stun=0;for(const u of g.party)u.hp=u.hpMax;ydFaceCast(g,b,s,'nose');ydFaceEnd(g,b,s);assert.equal(b.stun,1)
 }

@@ -4,12 +4,23 @@ module.exports=function(g,b,s,assert){
   for(const u of g.party){u.x=b.x;u.y=b.y}
   Object.assign(p,{x:w.items[0].x,y:w.items[0].y});
   s.plan.tick(g,b,s,.5);assert.equal(w.eat,1);assert(s.fed[p.id]>g.t);
+  assert(w.mine);assert.equal(s.plan.damage(g,b,s,p,b,100),roleOf(p)==='dps'?135:100);
+  // 分摊前扑向叼肉的人。电脑主坦接得住就转去扑主坦，漏了那人挨一口。
+  g.rnd=()=>.99;g.t=w.share-3;b.bc=null;b.wind=0;rmBuff(b,'taunt');s.plan.tick(g,b,s,TICK);
+  assert.equal(s.pounce.id,p.id);assert.equal(b.bc.id,'pounce');assert(!s.pounce.skip);
+  const tk=g.tank;Object.assign(tk,{x:b.x+60,y:b.y,stun:0});tk.cds[TANK_TAUNT[tk.cls]]=0;p.hp=p.hpMax;
+  g.t=s.pounce.react;s.plan.tick(g,b,s,TICK);s.plan.tick(g,b,s,TICK);
+  assert(!s.pounce);assert(!b.bc);assert.equal(p.hp,p.hpMax);assert.equal(hasBuff(b,'taunt').by,tk.id);
+  rmBuff(b,'taunt');w.pounced=false;g.rnd=()=>0;g.t=w.share-3;s.plan.tick(g,b,s,TICK);assert(s.pounce.skip);
+  g.t=s.pounce.end;s.plan.tick(g,b,s,TICK);assert(!s.pounce);assert(p.hp<p.hpMax);assert(dist(p,b)<b.r+p.r+9);
+  p.hp=p.hpMax;
   g.t=w.share;s.plan.tick(g,b,s,TICK);
   assert.equal(w.parties.length,2);assert(!w.parties.some(q=>q.group.includes(p)));
   const q=w.parties[0];
   for(const h of w.parties)for(const u of h.group)Object.assign(u,{x:h.home.x,y:h.home.y});
   Object.assign(p,{x:q.home.x,y:q.home.y});g.t=w.end;
   const dmg=ydMeatHits(g,b,s,w).find(h=>h[0]===p);assert(dmg);assert.equal(dmg[1],1.6/q.group.length);
+  assert(s.hard===false,'吃过又闯进分摊圈');s.hard=true;
   s.plan.tick(g,b,s,TICK);
   assert(!s.wave);b.hp=b.hpMax*.48;s.plan.tick(g,b,s,TICK);
   assert.equal(s.wave.items.length,6);assert.equal(s.plan.damage(g,b,s,p,b,100),0);

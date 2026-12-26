@@ -24,10 +24,12 @@ function ydDrumTick(g,b,s){
   for(const p of liveP(g)){
     d.total++;
     if(!danceIn(d,p.x,p.y)){
+      const mine=p===g.player;
       d.miss++;d.bad[p.id]=(d.bad[p.id]||0)+1;
-      if(!d.echo){s.hard=false;if(p===g.player)khReviewFault(g,s.id)}
+      if(!d.echo&&mine){s.hard=false;khReviewFault(g,s.id)}
+      // 连错加重只罚真人自己。队友连错还照样加重，真人全踩对也会被拖垮。
       const repeated=g.heroic&&!d.echo&&s.offbeat?.[p.id]>0;
-      const wrong=d.bad[p.id]-1;
+      const wrong=mine?d.bad[p.id]-1:0;
       raidHit(g,b,p,(g.heroic?.35+wrong*(repeated?.47:.22):.25)*b.dmgK,'错拍')
     }
   }
@@ -38,7 +40,7 @@ function ydDrumTick(g,b,s){
   }
   s.drum=null;
   if(d.echo)return;
-  s.anger=d.miss*10>d.total;
+  s.anger=d.miss*20>d.total*3;
   s.offbeat=d.bad;
   s.streak=s.anger?Math.min(3,(s.streak||0)+1):0;
   if(!s.anger){s.shattered=g.t+6;ydVulnerable(b,g.heroic?1.25:1.35,6,6)}
@@ -60,6 +62,23 @@ function ydDrumDuty(g,b,s,u){
   const pos=ydPolar(d,d.q*PI/2+clamp(u.ai.slot||0,-1,1)*.21,b.r+u.r+7);
   return ydAim(g,u,pos,9,b)
 }
+// 亮的那面是落脚处。场外压暗，扇内踩一串脚印，用浅色而不用鼓色，免得红鼓看着像危险。
+function ydDrumStep(c,q,a){
+  const pts=[q];
+  for(let i=0;i<=22;i++)pts.push(ydPolar(q,a+PI/4*(i/11-1),215));
+  c.beginPath();c.rect(-LW,-LH,LW*3,LH*3);
+  for(let i=0;i<pts.length;i++){const [x,y]=W2S(pts[i].x,pts[i].y);if(i)c.lineTo(x,y);else c.moveTo(x,y)}
+  c.closePath();c.fillStyle='#0a081470';c.fill('evenodd');
+  ydPathInk(c,[...pts,q],'#f4ffe6',2.4,'#e9ffd42e');
+  const turn=datan2(dsin(a)*KY,dcos(a)),z=VIEW.z;
+  c.fillStyle='#fbffef';
+  for(let i=0;i<8;i++){
+    const m=ydPolar(q,a,62+(i>>1)*40+(i&1)*20),[x,y]=W2S(m.x+dcos(a+PI/2)*(i&1?15:-15),m.y+dsin(a+PI/2)*(i&1?15:-15));
+    c.save();c.translate(x,y);c.rotate(turn);
+    c.beginPath();c.ellipse(4*z,0,6*z,3.8*z,0,0,TAU);c.fill();
+    c.beginPath();c.ellipse(-6*z,0,3.4*z,3*z,0,0,TAU);c.fill();c.restore()
+  }
+}
 function ydDrumDraw(c,g,b,s){
   const d=s.drum,broken=s.shattered>g.t;if(!d&&!broken)return;
   const q=d||b,dt=d?g.t-d.t0:0,index=d?Math.floor(dt/d.flash):0;
@@ -73,10 +92,10 @@ function ydDrumDraw(c,g,b,s){
     }
   }
   c.save();
+  if(on!==-1)ydDrumStep(c,q,on*PI/2);
   for(let i=0;i<4;i++){
     const [color,glyph]=ydDrums[i],a=i*PI/2,hot=on===i;
     const spot=ydPolar(q,a,162),[x,y]=W2S(spot.x,spot.y);
-    if(hot)ydTurnBow(c,q,a,PI/4,215,color,color+'40');
     const r=hot?18:13;
     c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='#211d29';c.fill();
     c.lineWidth=hot?3:1.5;c.strokeStyle=color;
@@ -88,11 +107,13 @@ function ydDrumDraw(c,g,b,s){
     }else ydSign(c,spot,glyph,hot?'#fff':color,0,hot?21:15)
   }
   if(d&&d.rev)ydSign(c,q,'↶', '#ffe49d',-44,24);
+  if(d&&g.player.alive&&(show||dt>=d.seq.length*d.flash))
+    ydSign(c,g.player,show?'记 '+(index+1)+'/'+d.seq.length:'第 '+(d.beat+1)+'/'+d.seq.length+' 拍',show?'#ffe49d':'#f4ffe6',-96,15);
   c.restore()
 }
 khPlan('t_tuo',{
   name:'记鼓点',notes:['拉回场心，红鼓前开减伤','红鼓前一拍护住主坦','跟鼓点走，连错加重，半血后倒序'],
-  fault:['错拍','提前靠近场心，半血后倒着走'],title:'一拍不漏',
+  fault:['错拍','提前靠近场心，半血后倒着走'],title:'一拍不漏',hardTip:'每一轮鼓点，自己拍拍都踩对',
   init(g,b,s){s.next=s.start+14},
   tick(g,b,s){
     if(g.t>=s.next&&!s.drum&&!b.bc){

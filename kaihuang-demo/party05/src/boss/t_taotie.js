@@ -119,9 +119,10 @@ function ydTaoEnter(g,b,s){
   const list=liveP(g).filter(p=>dist(p,go)<=80).sort((p,q)=>dist(p,go)-dist(q,go)).slice(0,4);
   if(!list.length&&g.tank?.alive)list.push(g.tank);
   if(!list.length)return;
-  const c=s.belly={x:b.arena.x-1600,y:b.arena.y-4000,r:150,at:g.t,end:g.t+16,pulse:g.t+1,people:list};
+  // 肚子放在地图正下方，往上放会跨进无面廊的分区，走动时误报地名。
+  const c=s.belly={x:b.arena.x-1600,y:b.arena.y+4000,r:150,at:g.t,end:g.t+16,pulse:g.t+1,people:list};
   const m=c.mob=mkMob(g,'yd_stomach',b.lv,c.x,c.y,{sumBy:b.id,face:0});
-  m.hp=m.hpMax=Math.round(b.hpMax*.011);m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
+  m.hp=m.hpMax=Math.round(b.hpMax*.008);m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
   for(const [i,u] of list.entries())ydTaoWarp(g,u,c,ydPolar(c,.5+i*1.2,82),m);
   if(list.includes(g.tank)){
     const next=g.tanks.find(u=>u.alive&&!u.belly);
@@ -135,11 +136,14 @@ function ydTaoEnter(g,b,s){
 }
 function ydTaoLeave(g,b,s,reset=false){
   const c=s.belly;if(!c)return;
-  const ok=!c.mob.alive;c.mob.hp=0;c.mob.alive=c.mob.combat=false;c.mob.belly=null;
+  const ok=!c.mob.alive;
+  if(!reset&&(!ok||!c.people.includes(g.player)))s.hard=false;c.mob.hp=0;c.mob.alive=c.mob.combat=false;c.mob.belly=null;
   for(const u of c.people)if(u.belly)ydTaoWarp(g,u,null,ydPolar(b,b.face+PI+((u.id%4)-1.5)*.52,133),b);
   if(c.tank?.alive&&reset)g.tank=c.tank;
   s.belly=null;
   if(reset)return;
+  // 进肚要少打它十来秒，出来补一段增伤，进去才不亏。
+  for(const u of c.people)if(u.alive)s.full[u.id]=g.t+8;
   if(ok){
     ydVulnerable(b,1.4,8,5);
     if(g.r3.hunger)g.r3.hunger.n=0;
@@ -203,11 +207,11 @@ function ydTaoGround(c,v,t){
   c.restore()
 }
 khPlan('t_taotie',{
-  name:'入腹',title:'一具不烧',notes:['躲开嘴，主坦被吞时副坦接手','腹内外互相奶不到，进腹盯胃酸','踩鼎可烧两首，进嘴打胃结，打破重置饥饿'],
+  name:'入腹',title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',notes:['躲开嘴，主坦被吞时副坦接手','腹内外互相奶不到，进腹盯胃酸','进嘴打破胃结，出来增伤八秒，饥饿重置'],
   fault:['胃结未破','靠嘴八十内入腹，十六秒内集火胃结'],
   init(g,b,s){
     s.echo=ydTaoHeads.map(a=>a[0]).filter(id=>!g.ydPots?.some(p=>p.id===id&&p.burn));
-    Object.assign(s,{hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},fields:[],green:[]})
+    Object.assign(s,{hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},full:{},fields:[],green:[]})
   },
   tick(g,b,s,dt){
     if(s.belly)ydTaoInside(g,b,s);
@@ -245,7 +249,7 @@ khPlan('t_taotie',{
   },
   target(g,b,s,u){return u.belly?.mob||b},
   heal(g,b,s,u,v,amt){return u&&!!u.belly!==!!v.belly?0:amt},
-  damage(g,b,s,u,v,amt,o){return u&&!!u.belly!==!!v.belly&&o.khN!=='胃酸'?0:amt},
+  damage(g,b,s,u,v,amt,o){return u&&!!u.belly!==!!v.belly&&o.khN!=='胃酸'?0:u?.team===0&&s.full[u.id]>g.t?amt*1.15:amt},
   draw(c,g,b,s,t){
     if(g.player.belly){
       const v=s.belly;ydSign(c,v,'胃结 · '+Math.ceil(v.end-g.t)+'秒','#ffdfab',-82,15);return
