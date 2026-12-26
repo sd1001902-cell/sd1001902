@@ -10,13 +10,17 @@
     const p=guide(g);if(!p)return;
     bpRound(g);n.next=g.t+30;
     const j=ntJob(g,b,'mirror',9),s=b.arena.x>=p.x?1:-1,h=g.rnd()<.5?1:-1;
-    const mirror=ntNear(b,p.x+s*130,p.y,202);
+    // 近战照镜时镜子贴着女巫立，隔开 156 码：再近会多开一个黑洞，坦克还得把她拖走，近战就够不着了。
+    const melee=CLS[p.cls].auto?.melee;
+    const mirror=melee?ntNear(b,b.x+s*156,b.y+clamp(p.y-b.y,-40,40),202):ntNear(b,p.x+s*130,p.y,202);
     Object.assign(j,mirror,{owner:p.id,both:g.heroic&&n.stage===2,found:0,swapped:false});
     const local=(x,y)=>({x:j.x+x*s,y:j.y+y*h});
-    j.shards=[local(-21,127),local(-138,-52),local(-9,-133)].map(pt=>({...image(j,pt),pt}));
-    j.holes=[local(-82,73)];if(g.heroic)j.holes.push(local(-71,-65));
+    // 上下收紧到一百出头。原来的 130 多，靠下那片会落到血条后面。
+    j.shards=[local(-20,106),local(-128,-40),local(-12,-112)].map(pt=>({...image(j,pt),pt}));
+    j.holes=[local(-84,62)];if(g.heroic)j.holes.push(local(-64,-62));
     j.extra=local(-51,7);j.check=g.t+2;
-    const spot=ntNear(b,b.x+185*s,b.y-h*127);
+    // 银镜立在女巫另一侧、伸手就到的地方。原来隔两百多码，近战来回跑掉一成多输出。
+    const spot=ntNear(b,b.x-84*s,b.y-h*72);
     const u=ntMinion(g,b,'nt_image',spot,'nt_choir','银镜',{hpK:g.heroic?4.1:3.1});
     u.def={...u.def,art:['dyb','nt_witch',.52],ranged:900,spd:0};
     u.spd=0;u.r=22;u.prio=4;
@@ -25,6 +29,7 @@
     ntSay(g,j.both?'上下左右都反 · 倒影踩镜片':'左右相反 · 倒影踩镜片',j.until);
   }
   function finish(g,b,n,j){
+    if(j.found<3||j.owner!==g.player.id)g.bp.hard=false;
     for(const a of n.manor.adds)if(a.u.alive)ntDismiss(g,a.u.id);
     n.manor.adds=[];ntDrop(g);
     if(j.found===3){
@@ -143,13 +148,20 @@
     c.restore();ntDisk(c,v,26,'#f0fbff','#b5fbff42',2);
     for(const q of j.shards)if(!q.done){
       const [a,h]=W2S(q.x,q.y);
+      // 镜片落到屏幕外或血条后面时，在边上画个箭头指过去。
+      const low=(HUD.vitals?.y||LH)-16,ex=clamp(a,26,LW-26),ey=clamp(h,70,low);
+      if(ex!==a||ey!==h){
+        c.save();c.translate(ex,ey);c.rotate(Math.atan2(h-ey,a-ex));
+        c.beginPath();c.moveTo(-9,-9);c.lineTo(8,0);c.lineTo(-9,9);c.lineTo(-4,0);c.closePath();
+        c.fillStyle='#7aefff';c.fill();c.lineWidth=2;c.strokeStyle='#123';c.stroke();c.restore()
+      }
       c.save();c.translate(a,h);c.fillStyle='#7aefff';c.strokeStyle='#f8ffff';c.lineWidth=2;c.shadowColor='#76ceff';c.shadowBlur=6;
       c.beginPath();c.moveTo(-8,-4);c.lineTo(5,-11);c.lineTo(8,1);c.lineTo(-4,12);c.closePath();c.fill();c.stroke();c.restore()
     }
     c.restore()
   }
   ntPlan('nt_witch',{
-    name:'倒影',title:'镜外人',remove:['碎镜'],terror:['prism'],
+    name:'倒影',title:'镜外人',hardTip:'每面镜子亲自集齐三片，并穿过一次镜心',remove:['碎镜'],terror:['prism'],
     notes:['将女巫拉离镜面，防止多出黑镜洞','预留团疗应对漏片，打断万镜回响','自己绕开黑洞，倒影拾取银色镜片。其他人优先打银镜'],
     fault:['镜片未收齐','倒影和自己左右相反，英雄半血后上下也反'],
     task:g=>g.night?.cast,reset(g,b,s){if(!s.swapped)s.hard=false},

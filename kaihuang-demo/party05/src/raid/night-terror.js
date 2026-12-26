@@ -270,7 +270,7 @@ const NT_TERROR=(()=>{
     T.list.push(w);T.ver++;
     decide(g,w);
     // 提示条一直挂到最后一波落地（普通提示只挂 3.5 秒，长招会提前消失）。
-    if(g.khDuty)ev(g,{k:'khDuty',task:'ntTerror',boss:g.khDuty.mob,u:g.player.id,text:w.name+' · '+(REVIEW[key]?.[1]||'看清地面再走'),dur:w.end-g.t+.3});
+    if(g.khDuty&&ntFresh(g,key))ev(g,{k:'khDuty',task:'ntTerror',boss:g.khDuty.mob,u:g.player.id,text:w.name+' · '+(REVIEW[key]?.[1]||'看清地面再走'),dur:w.end-g.t+.3});
     ev(g,{k:'ntTerror',key,u:b.id});
     return w;
   }

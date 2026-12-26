@@ -2,13 +2,17 @@
 (()=>{
   function start(g,b,n){
     NT_MANOR.start(g,b,n);
-    Object.assign(n.manor,{rage:{},drops:[],returnAt:g.t+10,casts:0,drain:0});
+    Object.assign(n.manor,{rage:{},drops:[],returnAt:g.t+10,casts:0,drain:0,fat:false});
     n.title='拦血';
   }
+  // 一次只叫真人做一件事：身上在沸腾就等血池落地再飞血，血滴还在飞就先不点沸腾。
+  const busy=(g,m)=>g.player.alive&&m.drops.some(z=>z.id===g.player.id);
   function launch(g,b,n,m){
-    bpRound(g);
     const prey=liveP(g).sort((a,c)=>dist(b,c)-dist(b,a));
     if(!prey.length)return;
+    const wait=m.burn.find(h=>h.u===g.player&&h.u.alive);
+    if(wait){m.returnAt=wait.end+.3;return}
+    bpRound(g);
     m.warn=g.t;m.returnAt=g.t+(n.stage===3?17:22);
     m.batch={};m.taken={};m.failed=0;
     const reserved=bpLeader(g),count=g.heroic?7:5;
@@ -23,7 +27,7 @@
       if(take){z.id=take.id;seats[z.id]=(seats[z.id]||0)+1}
       m.drops.push(z)
     }
-    if(!m.burn.some(h=>h.u===g.player))ntSay(g,g.heroic?'迎向亮血滴 · 拦血得血怒':'接两滴 · 全队接齐压血能',g.t+4);
+    ntSay(g,g.heroic?'迎向亮血滴 · 拦血得血怒':'接两滴 · 全队接齐压血能',g.t+4);
   }
   function caught(g,b,m,z,u){
     const a=m.rage[u.id]??={end:0};
@@ -57,15 +61,22 @@
       else if(d-s<=21||g.t-z.fly>12){NT_MANOR.feed(b,m,7);m.failed++}
       else continue;
       m.drops.splice(i,1);
-      if(!m.drops.length&&m.failed){
-        ntPlanFail(g,'sip','漏血 '+m.failed+' 滴 · 血能 +'+7*m.failed,false)
+      if(!m.drops.length){
+        if(!(m.taken[g.player.id]>=2))g.bp.hard=false;
+        // 漏一两滴很平常，血能条自己会涨。漏三滴以上才出声。
+        if(m.failed>2)ntPlanFail(g,'sip','漏血 '+m.failed+' 滴 · 血能 +'+7*m.failed,false);
+        else if(m.failed){n.miss++;khReviewFault(g,'sip')}
       }
     }
   }
   function tick(g,b,n,dt){
     const m=n.manor,old=m.claw,e=m.energy;
+    if(g.t>=m.boil&&busy(g,m))m.boil=g.t+.5;
+    const mine=m.burn.find(h=>h.u===g.player),pools=m.pools.length;
     NT_MANOR.blood(g,b,n,m,dt);
     if(!b.alive||g.state!=='play')return;
+    // 自己的池子排在里圈，挑战就断了。普通没有金线，按同样远近算。
+    if(mine&&!m.burn.includes(mine)&&m.pools.length>=pools&&dist(b.arena,g.player)<b.arena.r*.64)g.bp.hard=false;
     if(m.drain>0&&!m.moon&&m.energy>=e&&m.energy-e<=dt*4.36){
       const k=Math.min(m.drain,m.energy-e);m.drain-=k;m.energy-=k;
     }
@@ -73,11 +84,11 @@
       const u=g.byId[m.bite];m.bite=0;
       if(u?.alive&&m.rage[u.id].end>g.t)raidHit(g,b,u,.25,'血怒撕咬')
     }
-    if(m.energy>50)g.bp.hard=false;
+    if(m.energy>50)m.fat=true;
     if(g.t>=m.returnAt)launch(g,b,n,m);
     advance(g,b,n,m,dt);
-    if(m.energy>50)g.bp.hard=false;
-    if(!m.starved&&n.stage===3&&g.bp.hard){
+    if(m.energy>50)m.fat=true;
+    if(!m.starved&&n.stage===3&&g.bp.hard&&!m.fat){
       m.starved=b.def;b.def={...b.def,iv:b.def.iv/1.2};ntSay(g,'饥饿狂暴 · 伯爵攻速提升',g.t+2.6)
     }
   }
@@ -103,19 +114,24 @@
     const m=n.manor;
     c.save();
     for(const z of m.drops){
-      const [x,y]=W2S(z.x,z.y),a=datan2((b.y-z.y)*KY,b.x-z.x),r=clamp(12*VIEW.z,6.4,12.8);
+      const own=z.id===g.player.id;
+      const [x,y]=W2S(z.x,z.y),a=datan2((b.y-z.y)*KY,b.x-z.x),r=clamp(12*VIEW.z,6.4,12.8)*(own?1.55:1);
+      // 自己那两滴画大、套金圈，别人的压暗。圈的大小就是接得到的范围。
+      if(own){ntDisk(c,z,28,'#3a1210',null,6);ntDisk(c,z,28,'#ffe671','#ffcf4a33',3)}
+      c.globalAlpha=own?1:.62;
       c.strokeStyle='#ffd3ab90';c.lineWidth=1.4;
       if(z.fly>g.t){c.setLineDash([4,5]);c.beginPath();c.moveTo(x,y);c.lineTo(...W2S(b.x,b.y));c.stroke();c.setLineDash([])}
       c.save();c.translate(x,y);c.rotate(a);
       c.strokeStyle='#ff53628a';c.lineWidth=.66*r;c.lineCap='round';
       c.beginPath();c.moveTo(-2.25*r,0);c.lineTo(-.6*r,0);c.stroke();
-      c.fillStyle='#e82346';c.strokeStyle=z.id===g.player.id?'#ffe671':'#ffdfc4';c.lineWidth=1.7;
+      c.fillStyle='#e82346';c.strokeStyle=own?'#ffe671':'#ffdfc4';c.lineWidth=own?3:1.7;
       c.beginPath();c.arc(0,0,r*.87,0,TAU);c.fill();c.stroke();
       c.fillStyle='#ffe9d6';c.beginPath();c.arc(.3*r,-r*.29,r*.22,0,TAU);c.fill();
       // 亮面和短箭头朝向伯爵，尾焰留在远端，避免被误解成往外跑。
       c.beginPath();c.moveTo(1.03*r,-.52*r);c.lineTo(1.74*r,0);c.lineTo(1.03*r,.52*r);
       c.lineWidth=2;c.stroke();c.restore()
     }
+    c.globalAlpha=1;
     for(const id in m.rage){
       const a=m.rage[id],k=1-(g.t-a.hit)/.42;if(k<=0)continue;
       const u=g.byId[id];ntDisk(c,u,39*k,'#ffbeb4','#ff264859')
@@ -123,7 +139,7 @@
     c.restore()
   }
   ntPlan('nt_count',{
-    name:'拦血',title:'血月披风',remove:['血蔷薇'],
+    name:'拦血',title:'血月披风',hardTip:'每轮亲手接两滴血，自己的血池排到外圈',remove:['血蔷薇'],
     notes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，盛宴读条时抬满血','外圈排池，接两滴且全队不漏能压血能'],
     heroNotes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，满五层会吃撕咬','越过金线排血池，走到亮血滴上拦血'],
     fault:['鲜血失守','接血滴压住血能，血池要排外圈'],

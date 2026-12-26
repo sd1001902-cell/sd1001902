@@ -1,13 +1,15 @@
 /* 唱诗女妖。三次发声按角色分别计数，静音区按实际施法者所在的位置扣次数。 */
 (()=>{
+  // 只剩三声可用，一声要顶平时近两声，瞬发多的人停手才不亏。
+  const LOUD=1.9;
   const active=(n,t)=>n.cast?.kind==='hush'&&t>=n.cast.go&&t<n.cast.until;
   const zone=(n,u)=>n.quiet.find(q=>q.left>0&&dist(u,q)<=q.r);
   function voice(g,u,n){
     const j=n.cast,p=j.parts[u.id]??={num:0,spoken:0};
     const q=zone(n,u);
     p.spoken++;
-    if(q){q.left--;return 1.6}
-    if(++p.num<=3)return 1.6;
+    if(q){q.left--;return LOUD}
+    if(++p.num<=3)return LOUD;
     if(u.kind==='bot')j.blunders++;
     j.over++;u.ntMuteUntil=g.t+2.5;
     ntPulse(g,g.byId[n.b],.08,'破音');
@@ -29,7 +31,14 @@
           n.next=n.silence+15.5;
           ntNote(g,true,'女妖失声 · 易伤');
         }else n.next=g.t+6.5;
+        const calm=!j.over;
         n.quiet=[];ntDrop(g);
+        if(calm&&g.heroic){
+          // 停手会把合唱往后推，少吃一次合唱反噬。把这份补回来，再留一圈给下轮安魂用。
+          const L=liveP(g);let x=0,y=0;for(const u of L){x+=u.x/L.length;y+=u.y/L.length}
+          n.quiet=[{...ntNear(b,x,y,125),r:115,left:10}];
+          ntBacklash(g,b,.055)
+        }
       }else if(g.t>=j.go&&n.goal!=='每人三声 · 青圈免计'){
         n.goal='每人三声 · 青圈免计';n.until=j.until;
       }
@@ -78,7 +87,7 @@
     }
   }
   ntPlan('nt_siren',{
-    name:'安魂',title:'哑者',remove:['失声回音'],
+    name:'安魂',title:'哑者',hardTip:'每次安魂，自己只出一声',remove:['失声回音'],
     notes:['断祷词，三声留一次减伤','提前铺恢复，青圈施法免计','先杀修女，安魂只出三声'],
     fault:['安魂时出第四声','安魂六秒只放三招，进静音区免计'],
     area:{...NT_CHAPEL,start,tick,duty,ground,top,status(g,b,n){

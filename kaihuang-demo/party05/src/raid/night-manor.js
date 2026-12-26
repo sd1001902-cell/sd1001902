@@ -53,7 +53,8 @@ const NT_MANOR=(()=>{
       raidHit(g,b,v,.08+.035*h.level,'撕裂');
       if(h.level>=2){
         const off=g.tanks.find(p=>p.alive&&p!==v);
-        ntSay(g,off===g.player?'撕裂两层 · 嘲讽接手':n.hero==='heal'?'撕裂加深 · 保住前排':'撕裂两层 · 交接仇恨',t+3);
+        // 输出帮不上换坦，只告诉坦克和治疗。层数写在坦克脚下。
+        if(n.hero!=='dps')ntSay(g,off===g.player?'撕裂两层 · 嘲讽接手':n.hero==='heal'?'撕裂加深 · 保住前排':'撕裂两层 · 交接仇恨',t+3);
       }
     }
   }
@@ -66,7 +67,9 @@ const NT_MANOR=(()=>{
         const a=datan2(u.y-b.arena.y,u.x-b.arena.x)+(i-1)*.64;
         m.burn.push({u,end:t+4.5,next:t+.6,x:b.arena.x+dcos(a)*b.arena.r*.78,y:b.arena.y+dsin(a)*b.arena.r*.78});
       }
-      ntSay(g,ids.includes(g.player)?(g.heroic?'沸腾点你 · 越过金线排池':'沸腾点你 · 到外圈排血池'):n.hero==='tank'?'远离血池 · 别让伯爵汲血':'鲜血沸腾 · 分散保命',t+4.5);
+      // 没点到你就不出声，看别人脚下的红圈就够了。
+      if(ids.includes(g.player))ntSay(g,g.heroic?'沸腾点你 · 越过金线排池':'沸腾点你 · 到外圈排血池',t+4.5);
+      else if(n.hero==='tank')ntSay(g,'远离血池 · 别让伯爵汲血',t+4.5);
     }
     for(let i=m.burn.length-1;i>=0;i--){
       const a=m.burn[i],u=a.u;
@@ -340,8 +343,10 @@ const NT_MANOR=(()=>{
     c.font='700 11px '+FONT;c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1e1121';
     function label(u,txt,col){
       if(!u?.alive)return;
-      const [x,y]=W2S(u.x,u.y),h=Math.min(y+22*VIEW.z,(HUD.vitals?.y||LH)-54);
-
+      const [x,y]=W2S(u.x,u.y);
+      // 点到自己的字画在头顶，脚下会被血条挡住。
+      const h=u===g.player?Math.max(64,y-92*VIEW.z):Math.min(y+22*VIEW.z,(HUD.vitals?.y||LH)-54);
+      c.font=(u===g.player?'700 14px ':'700 11px ')+FONT;
       c.strokeText(txt,x,h);c.fillStyle=col;c.fillText(txt,x,h);
     }
     for(const id in m.bleeds)label(g.byId[id],'撕裂 ×'+m.bleeds[id].level,'#ff978b');

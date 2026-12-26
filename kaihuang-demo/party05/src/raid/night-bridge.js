@@ -126,7 +126,8 @@ function bridgeWolfCycle(g,b,n){
       const u=pool[(g.rnd()*pool.length)|0];
       n.wound={id:u.id,start:t,tick:t+1,until:t+8};
       raidHit(g,b,u,.41,'血痕');
-      ntSay(g,'血痕 · 抬'+u.name+'到八成',t+8);
+      // 血痕在那人脚下有红圈和字，只提醒要抬血的人。
+      if(n.hero==='heal')ntSay(g,'血痕 · 抬'+u.name+'到八成',t+8);
     }
     n.maul=Infinity;
   }
@@ -134,7 +135,7 @@ function bridgeWolfCycle(g,b,n){
   if(w){
     const u=g.byId[w.id];
     if(u?.alive&&t-w.start>=1.5&&u.hp>=u.hpMax*.8){
-      n.wound=null;ntNote(g,true,'血痕消退 · 少引一狼');
+      n.wound=null;
     }else if(!u?.alive||t>=w.until){
       n.wound=null;bridgeCallPack(g,b,n,1);
       ntNote(g,false,'血腥引狼 · 拦截后排');
@@ -150,7 +151,7 @@ function bridgeWolfCycle(g,b,n){
     n.howl=0;
     if(!g.heroic){
       ntPulse(g,b,.135+.063*alive,'群嚎');
-      if(alive>=2)ntFaultWave(g,'wolf');
+      if(alive>=2&&!n.solo)ntFaultWave(g,'wolf');
       ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
       return;
     }
@@ -161,8 +162,8 @@ function bridgeWolfCycle(g,b,n){
       const hit=pct<=.5?pct*k:lerp(.5*k,.85,clamp((pct-.5)/.35,0,1));
       ntPulse(g,b,hit/k,'群嚎');
     }
-    if(!n.snared||alive>=2)ntFaultWave(g,'wolf');
-    ntNote(g,!pct,alive?'群嚎 · '+alive+'只幼狼助阵':n.snared?'猎索压制 · 狼群已散':'狼王挣脱 · 群嚎');
+    if((!n.snared||alive>=2)&&!n.solo)ntFaultWave(g,'wolf');
+    if(pct)ntNote(g,false,alive?'群嚎 · '+alive+'只幼狼助阵':'狼王挣脱 · 群嚎');
     n.snared=false;
   }
 }
@@ -472,14 +473,16 @@ function ntHuntSet(g,b,n,j,p){
   ntHuntGuide(g,j);
 }
 function ntHuntGuide(g,j){
+  const n0=g.night;
   const gate=j.gates[j.i],m=j.marks[0];
   if(gate){
     // 路标在索后，避免 AI 到索前就停下。
     m.x=gate.x+gate.dx*25;m.y=gate.y+gate.dy*25;
-    ntSay(g,m.by!==g.player.id?'队友带索 · 掩护后排':'穿过第 '+(j.i+1)+' 道金索 · 别回头',j.until);
+    // 金索上有序号，第几道不用念。
+    ntSay(g,m.by!==g.player.id?'队友带索 · 掩护后排':'按序号穿过金索 · 别回头',j.until);
   }else{
     m.x=j.exit.x;m.y=j.exit.y;
-    ntSay(g,m.by!==g.player.id?'队友带索 · 准备集火':'跑出猎索 · 等狼入网',j.until);
+    n0.goal='';n0.until=j.until;
   }
 }
 function ntHuntTick(g,b,n,j,p){
@@ -528,10 +531,9 @@ function ntHuntTick(g,b,n,j,p){
     // 只在狼身踏过时反伤一次；按血量上限结算，不吃暴击、易伤及爆发倍率。
     ntBacklash(g,b,j.snarePct/100);
     if(!b.alive||g.state!=='play')return;
-    n.goal='猎索反伤 '+j.snarePct+'% · '+(j.i===j.gates.length?'跑开':'穿第 '+(j.i+1)+' 索');
     if(j.sprung===j.gates.length){
       j.marks[0].x=b.x;j.marks[0].y=b.y;
-      return bridgeFinish(g,b,n,j,true,'狼王倒地 · 猎索反伤 '+(j.snarePct*j.sprung).toFixed(1)+'%');
+      return bridgeFinish(g,b,n,j,true,'狼王入网 · 倒地易伤');
     }
   }
   if(age>=j.delay&&dist(p,b)<59&&t>=(j.nextBite||0)){

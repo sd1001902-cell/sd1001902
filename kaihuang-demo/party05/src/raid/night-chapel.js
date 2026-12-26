@@ -72,7 +72,8 @@ const NT_CHAPEL=(()=>{
     const w=NT_TERROR.launch(g,b,n,key);
     n.sweep++;
     j.wave={terror:w,end:(w?w.end:g.t)+.15,back:!!n.head};
-    ntSay(g,(j.wave.back?'折返':n.stage>=2?'交叉骑阵':'铁骑围猎')+' · 先躲亮的道，冲过去再挪',j.wave.end);
+    // 压场招式自己会喊一遍躲法，这里只给状态条倒数。
+    n.goal='';n.until=j.wave.end;
   }
   function rider(g,b,n,dt){
     const j=n.cast;
@@ -117,7 +118,7 @@ const NT_CHAPEL=(()=>{
       if(g.t<q.end)return;
       if(q.back){
         ntDrop(g);
-        ntSay(g,'继续转火头颅',n.wake);
+        n.until=n.wake;
         return;
       }
       j.wave=null;

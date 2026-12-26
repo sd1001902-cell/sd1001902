@@ -31,7 +31,9 @@ function throne(){
       const j=n.cast,q=g.byId[j.guard];
       assert(!j.sealed&&!j.ray);assert(q.alive&&ntRest(g,q)&&q.bc.intr);
       assert.equal(n.next-j.t0,late?18:24);
-      assert.equal(ntTarget(g,g.party.find(u=>!isTank(g,u)),b),q);
+      // 影卫先留给真人三秒，队友之后才转火。
+      const mate=g.party.find(u=>u!==p&&!isTank(g,u));
+      assert.equal(ntTarget(g,mate,b),b);g.t+=3.01;assert.equal(ntTarget(g,mate,b),q);
       assert.equal(n.lock.id,j.id);
       assert.equal(castSk(g,p,j.id,false),'cd');
       if(seed===1)kill(g,q,p);
@@ -52,10 +54,12 @@ function throne(){
     n.recent=cls==='priest'?'p_ward':cls==='warrior'?'w_quake':'m_ice';
     b.hp=Math.round(b.hpMax*.38);const hp=b.hp;
     tick(g,b,n,n.next);const j=n.cast;
-    if(cls==='warrior')assert(n.armor>0);
-    else if(cls==='priest')assert(b.hp>hp);
-    else{tick(g,b,n,g.t+2.1);assert.equal(g.zones.filter(z=>z.n==='窃星回响').length,2)}
+    // 偷到手的当下不给盾也不回血，九秒没夺回才给。
+    assert(!(n.armor>0));assert.equal(b.hp,hp);
+    if(cls==='mage'){tick(g,b,n,g.t+2.1);assert.equal(g.zones.filter(z=>z.n==='窃星回响').length,2)}
     tick(g,b,n,j.until);
+    if(cls==='warrior')assert(n.armor>0);
+    if(cls==='priest')assert(b.hp>hp);
     assert(n.miss===1&&!n.cast&&n.zones.length===1);
     assert.equal(n.lock.until,g.t+8);
     assert(dist(n.zones[0],b)<250);
