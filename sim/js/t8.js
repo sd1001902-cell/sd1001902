@@ -31,6 +31,6 @@ function one8(o){
   pull(g,b);for(let k=0;k<60&&!b.combat;k++){tickG(g);crewEvents(g);g.ev.length=0}
   if(o.rage&&g.khDuty?.rage)g.khDuty.rage.limit*=o.rage;
   let str=[],enr=0;const r=battle(g,b,{play:o.play||'bot',onEv:e=>{if(e.k==='khShockWarning'||e.k==='bpWipe')str.push((e.reason||e.why).split(' · ')[0]+'@'+Math.round(g.t-b.combatT))}});
-  return {tag:o.tag||'',b:boss,h:heroic?1:0,k:cls+ti,g:gear,i,m:master,w:r.win?1:0,t:r.t,hp:r.hp,d:r.deaths,why:r.reason==='团灭'&&g.khDuty?.reason||r.reason,s:g.bp?.strikes||0,str:str.slice(0,4),pd:r.pdead,left:Math.round((g.khDuty?.rage?.limit||0)-r.t),dead:r.dead.length,err:r.err||undefined,nan:r.nan||undefined,cil:+avg(g.party.filter(u=>u!==g.player).map(u=>u.il||0)).toFixed(1),up:g.party.filter(u=>u.flags?.khOrT>=2).length};
+  return {tag:o.tag||'',b:boss,h:heroic?1:0,k:cls+ti,g:gear,i,m:master,w:r.win?1:0,t:r.t,hp:r.hp,d:r.deaths,why:r.reason==='团灭'&&g.bpWhy||r.reason,s:g.bp?.strikes||0,str:str.slice(0,4),pd:r.pdead,left:Math.round((g.khDuty?.rage?.limit||0)-r.t),dead:r.dead.length,err:r.err||undefined,nan:r.nan||undefined,cil:+avg(g.party.filter(u=>u!==g.player).map(u=>u.il||0)).toFixed(1),up:g.party.filter(u=>u.flags?.khOrT>=2).length};
 }
 for(const c0 of A8.cells){const c={...A8.com,...c0},[f,e]=c.n||[0,1];for(let i=f;i<e;i++){try{out(JSON.stringify(one8({...c,i})))}catch(x){out(JSON.stringify({tag:c.tag,b:c.boss,i,fail:String(x.stack||x).slice(0,400)}))}}}
