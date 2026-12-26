@@ -135,7 +135,7 @@ function onDown(e) {
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
   if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
-function startJoy(id, p) { if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
+function startJoy(id, p) { if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
   if (!live()) return; const r = PT.get(e.pointerId);
   if(r?.role==='ntMap'){
@@ -159,7 +159,7 @@ function onUp(e) {
 // 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
 function khReleaseControls(){
   if(G?.ntRoute)ntAtlasStop(G);
-  if(HUD.ntAtlas)ntAtlasClose();
+  if(HUD.ntAtlas||G?.ydRaid&&HUD.mapBig)ntAtlasClose();
   for(const k of Object.keys(KEYS))delete KEYS[k];
   for(const id of PT.keys()){
     try{if(CV?.hasPointerCapture?.(id))CV.releasePointerCapture(id)}catch{}
@@ -208,6 +208,7 @@ function khSetMode(mode){
   if(p.cast?.khBasic || (G.auto && p.cast?.khAuto))cancelCast(G,p);
   // 停止旧模式的走位、排队与自动前进，保留实际冷却、当前目标和正在操作的摇杆。
   if(G.ntRoute)ntAtlasStop(G);
+  if(G.ydRaid)G.ydPath=G.ydDest=null;
   if(G.five){G.five.walk=false;G.five.order=false}
   if(G.ks?.star){G.ks.star.order=null;G.ks.star.pull=0}
   p.chase=null;p.queue=null;p.mx=I.mx;p.my=I.my;
@@ -232,6 +233,7 @@ function khCycleMode(){
 /* —— 场景 —— */
 function resetPlay() {
   if(twArtId||twRequest)twReleaseArt();
+  if(ydPending.size||ydArt.abyss||SCENE.key==='big_youdu')ydReleaseArt();
   // 离开五人本即释放底图、石桥与场景物件的引用，避免回城后占用画布内存。
   if(SCENE.kind==='five'){SCENE.g=null;SCENE.props=[];SCENE.kind=SCENE.key=''}
   HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
@@ -480,6 +482,7 @@ function khFrame(now) {
   drawHud(CX, G);
   if(!(khHasAtlas(G)&&HUD.mapBig)){
     if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
+    if(G.ydRaid)ydInfo(CX,G);
     drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   }
   if(drawStart!==null)khPaintCost(performance.now()-drawStart);

@@ -155,6 +155,7 @@ function mkMob(G, id, lv, x, y, o) {
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
 function engage(G, e, p) {
+  if(G.ydRaid&&ydLockedMob(G,e))return;
   if(e.pk?.life&&!ntLifeCanEngage(G,e))return;
   if(G.khLand&&e.pk?.land&&!khLandCanEngage(G,e))return;
   if (G.big && e.arena && !e.combat && !raidCanPull(G, e, p)) return;
@@ -180,6 +181,8 @@ function dealDmg(G, src, tg, amt, o) {
   if(src===G.player && G.khPathState?.id && !o.khSkill && !o.khWeapon){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
   if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;   // 待战首领不吃溅射、地面残留和宠物伤害
   if (src?.khBasicAct && tg.team !== src.team && !tg.combat) return 0; // 自动基础技的穿透、顺劈不能拉到旁观怪
+  if(G.ydRaid&&tg.team===1&&(ydLockedMob(G,tg)||tg.pk&&!tg.combat&&src?.team===0&&
+      (src!==G.player||src.target!==tg.id||!ydFree(src.x,src.y,tg.x,tg.y,0))))return 0;
   if(G.tw&&tg.team===1&&!tg.combat&&src?.team===0&&(src!==G.player||src.target!==tg.id||!twFree(G,...plane(src),...plane(tg))))return 0;
   if(G.stage?.fork&&tg.team===1&&!tg.combat&&src?.team===0 &&
       (src!==G.player||src.target!==tg.id||ksStarBlocked(ksStarBlocks(G),src,tg,0)))return 0;

@@ -192,6 +192,10 @@ function khManualCastResult(u,result){
   if(result==='ok'&&u.khFocus)u.khFocus=null;
   return result
 }
+// 冲锋、箭雨等技能会先拉怪再结算伤害。已选中的守卫在起手和读条结束时都需可达。
+function ydPullBlocked(G,u,tg){
+  return G.ydRaid&&tg.pk&&!tg.combat&&(ydLockedMob(G,tg)||!ydFree(u.x,u.y,tg.x,tg.y,0));
+}
 function castSk(G, u, id, loud, basic = false) {
   if(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target]))id='w_execute';
   const execute=id==='w_execute';
@@ -251,7 +255,8 @@ function castSk(G, u, id, loud, basic = false) {
   else if (sk.tg === 'enemy') {
     if(use && u.target && !khPreValid(G,u,{tid:u.target}))return fail('notarget');
     tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }      /* 团本大地图：不去追墙那边、别的首领场地里的怪（21_raidmap.js） */
-    if (!tg || (use && (tg.down>0 || tg.m7down || tg.fly || tg.reset)) || (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))) return fail('notarget');
+    if (!tg || (use && (tg.down>0 || tg.m7down || tg.fly || tg.reset)) || ydPullBlocked(G,u,tg) ||
+        (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))) return fail('notarget');
     const d = dist(u, tg) - tg.r, rg = khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id);
     if (d > rg) return !G.raid && !khPlayerControl(G) && sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
@@ -300,7 +305,7 @@ function finishCast(G, u) {
   // 读条锁定起手目标。结算前敌人可能回位、潜入或转阶段，不能改打新目标。
   if (c.tid && (!tg?.alive || (c.sk.tg === 'enemy' && (
     tg.team === u.team || tg.reset || tg.fly || tg.down > 0 || tg.m7down || tg.def?.sunk ||
-    (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))
+    ydPullBlocked(G,u,tg) || (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))
   )))) return cancelCast(G, u);
   u.cast = null;
   if (u.res < c.cost) {      // 读条途中又花掉了，读满才发现不够：自己按的那一下要说一声，不然像按键失灵

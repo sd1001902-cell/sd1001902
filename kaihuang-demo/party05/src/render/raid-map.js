@@ -23,6 +23,7 @@ function bakeRaidTile(th, BS) {
 }
 /* 换到大地图：烤四种地皮、摆景物（只在进团本时做一次） */
 function sceneRaidMap(G) {
+  if(G.ydRaid)return ydScene(G);
   if(G.dgId==='night')return ntScene(G);
   if(G.khLand)return khLandscapeStart(G);
   const M = G.map, [BS] = sceneBS(), key = 'big_' + G.dgId + '_' + BS; if (SCENE.key === key) return;
@@ -46,6 +47,7 @@ function sceneRaidMap(G) {
 }
 /* 地皮、路、首领场地的圈、墙和门、复活点（画在人和怪下面） */
 function drawBigGround(c, hw, hh) {
+  if(G.ydRaid)return ydGround(c,G,hw,hh);
   if(G.dgId==='night')return ntGround(c,G,hw,hh);
   const M = G.map, Z = VIEW.z, TW = RM_TW, t = NOW;
   if(G.khLand)khLandscapeGround(c,G,hw,hh);else{
@@ -85,6 +87,7 @@ function drawSeal(c, G, t) {
 }
 /* 小地图：区域、墙和门、主路、首领场地（倒了灰掉）、小怪、复活点、队友、自己 */
 function drawRaidMap(c, G, m, big, t) {
+  if(G.ydRaid)return ydAtlasDraw(c,G,m,big,t);
   if(khHasAtlas(G))return ntAtlasDraw(c,G,m,big);
   const M = G.map, P = G.player, kx = m.w / M.w, ky = m.h / M.h, mp = (x, y) => [m.x + (x + M.w / 2) * kx, m.y + (y + M.h / 2) * ky], k = big ? 1.7 : 1;
   if (big) { c.fillStyle = 'rgba(6,5,4,.6)'; c.fillRect(0, 0, LW, LH) }
@@ -140,6 +143,16 @@ function raidCtx() {
       g.input.pull=1;sfx('click');
     }};
     return;
+  }
+  if(g.ydRaid){
+   const available=()=>g===G&&g.state==='play'&&g.player.alive&&!g.seal&&!raidFighting(g)&&!raidPullTarget(g);
+   const action=available()&&ydAction(g);
+   if(action)HUD.ctxOn={s:action.label,fn:()=>{
+    const current=available()&&ydAction(g);
+    if(!current||current.label!==action.label)return;
+    HUD.ctxOn=null;current.run()
+   }};
+   return
   }
   const jump=ntShortcut(g);
   if(jump&&g.party.every(u=>u.alive)){

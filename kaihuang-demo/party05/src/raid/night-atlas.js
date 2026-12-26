@@ -12,7 +12,7 @@ const NT_ATLAS_SIDE = {
   15:['vault','到禁卫区东北角，挑战宝库守卫。']
 };
 const NT_ATLAS_PATHS = [[1,2,3,4],[4,5,6,7,8,9],[4,10,11,12,13,14],[5,15],[10,15,16,17]];
-function khHasAtlas(g){return !!g&&(g.dgId==='night'||!!g.khLand)}
+function khHasAtlas(g){return !!g&&(g.dgId==='night'||!!g.khLand||!!g.ydRaid)}
 function ntAtlasHere(g){
   if(g.khLand)return khLandAt(g.map,g.player.x,g.player.y);
   return ntZoneAt(g.map,g.player.x,g.player.y);
@@ -122,8 +122,12 @@ function ntAtlasLayout(g){
 function ntAtlasOpen(g){
   if(ntAtlasBusy(g)){toast('脱战后可展开团本地图','ntMap');return}
   if(JOY.on)return;
+  if(g.ydRaid){
+    khReleaseControls();
+    g.ydMapReg=g.ydMapMode=g.ydAtlas=g.ydMapHint=null;
+  }
   HUD.mapBig=true;
-  HUD.ntAtlas={id:g.ntRoute?.zone.id||ntAtlasHere(g)?.id||1};
+  HUD.ntAtlas=g.ydRaid?{yd:true}:{id:g.ntRoute?.zone.id||ntAtlasHere(g)?.id||1};
   sfx('open');
 }
 // 关闭叉下方是菜单，确认按钮下方是技能栏。只拦住相同位置的第二次点击，开战立即放行。
@@ -132,6 +136,7 @@ function ntAtlasRepeat(g,p){
   return q&&g.t<q.until&&Math.hypot(p.x-q.x,p.y-q.y)<24&&!ntAtlasBusy(g);
 }
 function ntAtlasHit(g,p){
+  if(g.ydRaid)return ydAtlasHit(g,p);
   const m=ntAtlasLayout(g);
   const hit=b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
   if(hit(m.close)||!hit(m))return 'close';
@@ -140,8 +145,8 @@ function ntAtlasHit(g,p){
 }
 function ntAtlasDown(g,p,e){
   const hit=ntAtlasHit(g,p);
-  if(!hit||!HUD.ntAtlas)return;
   for(const q of PT.values())if(q.role==='ntMap'){q.cancel=true;return}
+  if(!hit||!HUD.ntAtlas)return;
   PT.set(e.pointerId,{role:'ntMap',x:p.x,y:p.y,hit,view:HUD.ntAtlas});
   try{CV.setPointerCapture(e.pointerId)}catch{}
 }
@@ -150,6 +155,15 @@ function ntAtlasUp(r,e){
       e.type==='pointercancel'||e.type==='lostpointercapture'||!Number.isFinite(e.clientX))return;
   const p=toLog(e);
   if(Math.hypot(p.x-r.x,p.y-r.y)>13||ntAtlasHit(G,p)!==r.hit)return;
+  if(G.ydRaid){
+    if(ntAtlasBusy(G)){ntAtlasClose();return}
+    ydAtlasDown(G,p);
+    if(!HUD.mapBig){
+      G.ntAtlasTap={x:p.x,y:p.y,until:G.t+.23};
+      ntAtlasClose();sfx('click',.6)
+    }
+    return
+  }
   if(typeof r.hit==='number'){HUD.ntAtlas={id:r.hit};sfx('click',.5);return}
   if(r.hit==='go'){
     const z=G.map.zones[r.view.id-1];

@@ -10,7 +10,7 @@ const regionAt = (M, x, y) => { for (const r of M.regions) if (x >= r.x0 && x <=
 const gateBetween = (M, a, b) => M.walls.find(w => w.gate && w.gate.r === Math.min(a.id, b.id));
 const RAID_FORM = [[-70, -60], [-70, 60], [-140, -100], [-140, 0], [-140, 100], [-210, -70], [-210, 70], [-280, -40], [-280, 40]];      // 跟着走的队形（领队身后几排：往后多远、往旁边多远）
 function raidMapInit(G, DG, opts) {
-  const M = RAID_MAP[DG.map], done = (opts && opts.done) || []; G.big = 1; G.map = M; G.bounds = { t: 'm', w: M.w, h: M.h }; G.gates = {}; G.seal = null; G.bossU = []; G.objs = [];
+  const M = DG.map==='youdu'?YD_MAP:RAID_MAP[DG.map], done = (opts && opts.done) || []; G.big = 1; G.map = M; G.bounds = { t: 'm', w: M.w, h: M.h }; G.gates = {}; G.seal = null; G.bossU = []; G.objs = [];
   for (const r of M.regions) { const bs = M.arenas.filter(a => a.reg === r.id); if (bs.length && bs.every(a => done.indexOf(a.boss) >= 0)) G.gates[r.id] = 1 }
   let pid = 0;
   for (const pk of M.packs) {
@@ -24,10 +24,12 @@ function raidMapInit(G, DG, opts) {
   const [ex, ey] = M.entry; G.party.forEach((u, i) => { u.x = u.px = ex + ((i % 5) - 2) * 60; u.y = u.py = ey - 40 + Math.floor(i / 5) * 60; u.face = -PI / 2; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax });
   mech2Stage(G); mech3Stage(G); G.r3.head = -PI / 2; G.door = { x: ex, y: ey - 40 };
   if(G.dgId==='night'){ntResume(G,done);ntLifeInit(G,done);ntDistrictInit(G,opts?.ntVisit)}
+  else if(G.dgId==='youdu')ydInit(G,done,opts?.khLandVisit);
   else if(M.zones)khLandInit(G,done,opts?.khLandVisit);      /* 中途换人从这儿跑进来（子的 crewDoor） */
 }
 /* 走不出地图、穿不过关着的门和墙；首领场地封住以后，里面的出不去、外面的进不来（没有 team 的点——机制算的落脚点——当成在里面） */
 function clampMap(G, u) {
+  if(G.ydRaid)ydClamp(G,u);
   const M = G.map, hw = M.w / 2 - u.r, hh = M.h / 2 - u.r;
   if (u.x < -hw) u.x = -hw; else if (u.x > hw) u.x = hw; if (u.y < -hh) u.y = -hh; else if (u.y > hh) u.y = hh;
   for (const W of M.walls) {
@@ -66,11 +68,13 @@ function boxReach(F, x, y, an, m) {
 const inBox = (F, x, y, m) => F.court?ntRoomHas(F.court,x,y,m): F.r ? len2(x - F.cx, y - F.cy) <= F.r - m : Math.abs(x - F.cx) <= F.hw - m && Math.abs(y - F.cy) <= F.hh - m;
 /* 不在打的怪：远的睡着；巡逻的在两个点之间来回走；有人走近整窝冲过来（首领等玩家开怪） */
 function raidIdle(G, e, dt) {
-  if (e.arena || G.seal&&(G.dgId==='night'||G.khLand)) return;
+  if (e.arena || G.seal&&(G.dgId==='night'||G.khLand||G.ydRaid)) return;
   if(e.pk?.life&&ntLifeIdle(G,e,dt))return;
   const P = G.player; if (Math.abs(e.x - P.x) > 1700 || Math.abs(e.y - P.y) > 1300) return;
   // 部分复活点在巡逻范围内。主动重整后继续巡逻，等玩家行动再恢复警戒。
-  if(G.khLand&&e.pk?.land){
+  if(G.ydRaid){
+    if(!G.khRegrouping&&P.alive&&!(P.swal>0)&&dist(P,e)<e.aggro&&!ydLockedMob(G,e)&&ydFree(P.x,P.y,e.x,e.y,0)){engage(G,e,P);return}
+  }else if(G.khLand&&e.pk?.land){
     // 绕行由带队玩家的脚点决定，后排的扇形队形不能替玩家引来邻组。
     if(!G.khRegrouping&&P.alive&&!(P.swal>0)&&dist(P,e)<e.aggro&&khLandCanEngage(G,e)){engage(G,e,P);return}
   }else if (!G.khRegrouping) for (const p of G.party) if (p.alive && !(p.swal > 0) && dist(p, e) < e.aggro && (G.dgId!=='night'||regionAt(G.map,p.x,p.y)?.id===e.pk?.reg)) { engage(G, e, p); return }
@@ -80,6 +84,7 @@ function raidIdle(G, e, dt) {
 function raidLeader(G) { const P = G.player; if (P.alive && !(P.swal > 0)) return P; return G.tank && G.tank.alive ? G.tank : G.party.find(p => p.alive) }
 /* 往 (x, y) 走；不在一个区域就先走到两个区域之间的门口，再穿过去 */
 function navTo(G, u, x, y, stop) {
+  if(G.ydRaid)return ydFollow(G,u,x,y,stop);
   const M = G.map, ra = regionAt(M, u.x, u.y), rb = regionAt(M, x, y);
   if(G.khLand&&ra===rb){
     if(len2(x-u.x,y-u.y)<=(stop||6))return true;
@@ -127,6 +132,7 @@ function raidPullTarget(G) {
     if (e.team !== 1 || !e.alive || e.combat || e.reset || e.m7main) continue;
     if(e.pk?.life&&!ntLifeCanEngage(G,e)||e.pk?.land&&!khLandCanEngage(G,e))continue;
     const d = dist(P, e);
+    if(G.ydRaid&&(d>(e.arena?650:465)||ydLockedMob(G,e)||!ydFree(P.x,P.y,e.x,e.y,0)))continue;
     if (e.arena) {
       if(e.arena.reg!==r.id)continue;
       if(G.dgId==='night'){
@@ -144,6 +150,7 @@ function raidCanPull(G, e, u) {
   if(G.dgId==='night'&&!ntUnlocked(G,e))return false;
   if(G.khLand&&khLandLock(G,G.map.zones[e.arena.zone-1]))return false;
   const P = G.player;
+  if(G.ydRaid&&(ydLockedMob(G,e)||dist(P,e)>650||!ydFree(P.x,P.y,e.x,e.y,0)))return false;
   if (G.seal || !P.alive || P.swal > 0 || (G.r3.pullT !== e.id && !(u === P && P.target === e.id))) return false;
   const r = regionAt(G.map, P.x, P.y);
   return r && r.id === e.arena.reg && !raidFighting(G);
@@ -158,6 +165,8 @@ function raidFollow(G, u, L) {
     const m=u.r+23;
     g.x=clamp(g.x,r.x0+m,r.x1-m);g.y=clamp(g.y,r.y0+m,r.y1-m);
   }
+  // 狭窄桥口优先追上领队，过弯后再恢复队形。队形点可能仍在弯道另一侧。
+  if(G.ydRaid&&(dist(u,L)>400||!ydFree(u.x,u.y,g.x,g.y,u.r))){navTo(G,u,L.x,L.y,35);return}
   if (len2(g.x - u.x, g.y - u.y) > 26) navTo(G, u, g.x, g.y, 10);
 }
 /* 开怪前队友只跟随，绝不替玩家寻路或启动下一场。 */
@@ -169,7 +178,7 @@ function raidWalk(G, u, dt) {
 function raidMapTick(G, dt) {
   const M = G.map, R = G.r3, P = G.player, I = G.input;
   { const r = regionAt(M, P.x, P.y); if (r && r !== G.region) { G.region = r; G.stage.n = r.n;
-    const [x,y]=G.dgId==='night'?ntCheckPoint(G,r):G.khLand?khLandCheckPoint(G,r):r.cp; G.door={x,y}; if(G.dgId!=='night'&&!G.khLand)ev(G, { k: 'region', n: r.n, id: r.id }) } }
+    const [x,y]=G.dgId==='night'?ntCheckPoint(G,r):G.khLand?khLandCheckPoint(G,r):G.ydRaid?G.ydCPxy:r.cp; G.door={x,y}; if(G.dgId!=='night'&&!G.khLand)ev(G, { k: 'region', n: r.n, id: r.id }) } }
   for (const e of G.bossU) {
     if (e.alive && e.combat && !G.seal) { G.seal = { x: e.arena.x, y: e.arena.y, r: e.arena.r, b: e.id, t: 3, closed: 0 }; if(e.arena.edges)G.seal.court=e.arena; G.boss = e; R.pullT = 0; for (const p of G.party) p.sealIn = 0; ev(G, { k: 'seal', u: e.id, t: 3 }); khDutyStart(G, e) }
     if (!e.alive && !e.r3done) {
@@ -184,7 +193,7 @@ function raidMapTick(G, dt) {
   const S = G.seal; if (S) { const e = G.byId[S.b];
     if (!e || !e.alive || e.reset) { G.seal = null; if (G.boss === e) G.boss = null; ev(G, { k: 'unseal' }) }
     else if (!S.closed && (S.t -= dt) <= 0) { S.closed = 1;
-      for (const p of G.party) if (p.alive) { const dx = p.x - S.x, dy = p.y - S.y, d = len2(dx, dy) || 1; if (S.court?ntRoomHas(S.court,p.x,p.y,p.r):d <= S.r - p.r) p.sealIn = 1; else if (S.court || G.khLand || d < S.r + 900) { const ox = p.x, oy = p.y, k = (S.r - 50) / d;
+      for (const p of G.party) if (p.alive) { const dx = p.x - S.x, dy = p.y - S.y, d = len2(dx, dy) || 1; if (S.court?ntRoomHas(S.court,p.x,p.y,p.r):d <= S.r - p.r) p.sealIn = 1; else if (S.court || G.khLand || G.ydRaid || d < S.r + 900) { const ox = p.x, oy = p.y, k = (S.r - 50) / d;
           if(S.court){ntRoomClip(S.court,p,50);p.px=p.x;p.py=p.y}
           else{p.x = p.px = S.x + dx * k; p.y = p.py = S.y + dy * k} p.sealIn = 1; p.dash = null; ev(G, { k: 'blink', u: p.id, ox, oy }) } }
       ev(G, { k: 'sealClose', u: e.id }) } }
@@ -203,14 +212,19 @@ function raidMapTick(G, dt) {
   }
   I.pull = 0;
   if(I.ntPullId)I.ntPullId=0;
+  if(G.ydRaid)ydRaidTick(G,dt);
 }
 /* 团灭：在这个区域的复活点站起来；正在打的怪回家回满血（首领从头来），倒下的首领和清掉的小怪不复活 */
 function raidRespawn(G) {
   if(G.dgId==='night'||G.khLand){G.ntRoute=null;G.input.ntPullId=0}
   G.khRegrouping = G.khRetreat==='manual';
-  G.auto = false; G.manual = true; G.khDuty = G.khNotice = null; G.khRetreat = G.khSwingUntil = 0; if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); if(typeof khSuReset==='function')khSuReset(G); G.input.pull = 0;
+  if(G.ydRaid){
+    G.input.ntPullId=0;G.ydPath=G.ydDest=G.ydBrief=null;G.ydWipes++;
+    G.ydStop=G.t+1.35;G.ydNextFix=0;G.manual=!G.auto;
+  }else{G.auto=false;G.manual=true}
+  G.khDuty = G.khNotice = null; G.khRetreat = G.khSwingUntil = 0; if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); if(typeof khSuReset==='function')khSuReset(G); G.input.pull = 0;
   G.input.press.length = 0; G.input.hold.fill(0); G.player.chase = G.player.queue = null;
-  const M = G.map, r = G.region || M.regions[0], [cx, cy] = G.dgId==='night'?ntCheckPoint(G,r):G.khLand?khLandCheckPoint(G,r):r.cp;
+  const M = G.map, r = G.region || M.regions[0], [cx, cy] = G.dgId==='night'?ntCheckPoint(G,r):G.khLand?khLandCheckPoint(G,r):G.ydRaid?G.ydCPxy:r.cp;
   for (const e of G.units) if (e.team === 1 && e.alive && (e.combat || e.reset)) {
     mobReset(G, e); if (!e.alive) continue; e.reset = false; e.x = e.px = e.hx; e.y = e.py = e.hy; e.hp = e.hpMax; e.stun = 0; e.bc = null; e.swing = null; e.act = '';
     if (e.kind === 'boss') { e.khPull = 0; e.dmgK = 1; e.enr = 0; e.stacks = 0; e.flyDone = 0; e.fly = null; e.r3a = null; e.face = PI / 2; e.guardK = 0; ydReset(G, e) }
@@ -220,17 +234,27 @@ function raidRespawn(G) {
   if (!G.khRegrouping) for (const u of G.party) for (const id in u.cds) u.cds[id] = 0;      // 真团灭才清冷却，主动放弃不清
   G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = cx + ((i % 5) - 2) * 55; u.y = u.py = cy + (Math.floor(i / 5) - .5) * 55; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.swal = 0; u.habs = 0; u.sealIn = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   mech3Stage(G); G.state = 'play'; G.calm = 9;
-  if(G.dgId==='night')ntDistrictTick(G,0,true);
+  if(G.ydRaid){
+    ydElitesInit(G);
+    G.region=regionAt(M,cx,cy)||r;G.door={x:cx,y:cy};
+    ydFace(G,cx,cy);
+    G.stage.n=ydRoomName(G.player);G.stage.boss='';
+    for(const u of G.party){
+      delete u.ydTrail;ydClamp(G,u);u.px=u.x;u.py=u.y;
+      if(u.pet)Object.assign(u.pet,{x:u.x,y:u.y,px:u.x,py:u.y,tid:0});
+    }
+  }else if(G.dgId==='night')ntDistrictTick(G,0,true);
   else if(G.khLand){
     khLandFace(G,r,cx,cy);khLandDistrict(G,true);G.door={x:cx,y:cy};
     for(const c of G.khLand.calls)c.time=0;
   }
-  ev(G, { k: 'respawn3', n: G.dgId==='night'||G.khLand?G.stage.n:r.n });
+  ev(G, { k: 'respawn3', n: G.dgId==='night'||G.khLand||G.ydRaid?G.stage.n:r.n });
 }
 /* 放技能时手上没有目标（也没有在打的怪）：只挑够得着的——离得不远（600 以内）、同一个区域或门开着、首领要人已经站进它的场地 */
 function raidNear(G, u) {
   const M = G.map, ra = regionAt(M, u.x, u.y); let best = null, bd = 600;
   for (const e of G.units) { if (e.team === u.team || !e.alive || e.reset) continue; if(e.pk?.life&&!ntLifeCanEngage(G,e)||e.pk?.land&&!khLandCanEngage(G,e))continue; const d = dist(u, e) - e.r; if (d >= bd) continue;
+    if(G.ydRaid&&(ydLockedMob(G,e)||!ydFree(u.x,u.y,e.x,e.y,0)))continue;
     if (e.arena && (G.dgId==='night'?(!ntUnlocked(G,e)||!ntRoomHas(e.arena,u.x,u.y)):dist(u,e.arena)>e.arena.r)) continue; const rb = regionAt(M, e.x, e.y); if (ra && rb && ra !== rb && (G.dgId==='night'||G.khLand||!G.gates[Math.min(ra.id, rb.id)])) continue; bd = d; best = e }
   return best;
 }

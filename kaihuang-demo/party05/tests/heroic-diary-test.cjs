@@ -10,7 +10,7 @@ function run(){
   ch.lv=LV_CAP;addChar(ch);
   const raids=['youdu','tianqing','night'];
   const labels=[],noop=()=>{},panel={};
-  const c=new Proxy({fillText:s=>labels.push(s)},{get:(o,k)=>o[k]??noop});
+  const c=new Proxy({createLinearGradient:()=>({addColorStop:noop}),fillText:s=>labels.push(s)},{get:(o,k)=>o[k]??noop});
   let popupTitle,html,actions,modes;
   sceneRaidMap=paintIcons=sfx=noop;
   banner=s=>labels.push(s);
@@ -38,7 +38,7 @@ function run(){
     drawRaidMap(c,G,{x:10,y:10,w:96,h:74},false,0);
     drawRaidMap(c,G,{x:10,y:10,w:420,h:260},true,0);
     const prefix=heroic?'英雄 · ':'';
-    const start={night:'边境关卡',youdu:'押解狱门',tianqing:'伐木营'}[G.dgId];
+    const start={night:'边境关卡',youdu:'黑山入口',tianqing:'伐木营'}[G.dgId];
     check.ok(labels.includes(prefix+G.dg.n+' · '+start));
     if(start){
       check.ok(labels.includes(prefix+start)&&labels.includes(G.dg.n));

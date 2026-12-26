@@ -35,6 +35,78 @@ function check(){
     for(dg of ['youdu','tianqing'])for(const heroic of [true,false]){
       const g=fresh([],heroic),p=g.player;
       tap(HUD.map);assert(HUD.mapBig);
+      if(dg==='youdu'){
+        const draw=()=>{
+          assert(HUD.mapBig);
+          drawRaidMap(CX,g,raidBigMapRect(),true,0);
+          const {X,Y,R,B,hits}=g.ydAtlas;
+          assert(X>=SAFE.l&&R<=LW-SAFE.r&&Y>=0&&B<=LH);
+          assert(hits.every(h=>h.x>=X&&h.x+h.w<=R&&h.y>=Y&&h.y+h.h<=B),'地图点击区越界');
+        };
+        const find=key=>{draw();const q=g.ydAtlas.hits.find(h=>h.key===key);assert(q,'缺触控点 '+key);return q};
+        const choose=key=>tap(find(key));
+        draw();if(heroic)save(dg+'-atlas-'+w,CV);
+        choose('reg4');choose('banquet');assert(HUD.mapBig&&!g.ydDest);
+        choose('zone');choose('wind');assert(HUD.mapBig&&!g.ydDest);
+        const go=find('bypass'),close=find('close'),e=event(go);
+        onDown(e);onMove(event(close));onUp(e);assert(!g.ydPath&&HUD.mapBig);
+        onDown(e);onUp({...e,type:'pointercancel'});assert(!g.ydPath&&HUD.mapBig);
+        onDown(e);onDown(event(close,93));onUp(e);onUp(event(close,93));assert(!g.ydPath&&HUD.mapBig);
+        tap(go);assert(!HUD.mapBig&&g.ydDest==='plague'&&g.ydPath.includes('bypass'));
+        tap(go);assert(!g.input.press.length&&g.ydDest==='plague'&&!JOY.on,'重复确认穿透战斗层');
+        for(let i=0;i<3;i++)tickG(g);
+        assert((p.x!==p.px||p.y!==p.py)&&!g.auto&&!g.input.mx);
+        const joy={x:LW*.28,y:LH*.62,w:0,h:0};
+        onDown(event(joy));onMove(event({...joy,x:joy.x+52}));
+        assert(JOY.on&&!g.ydPath&&g.input.mx>.9);onUp(event(joy));
+        tap(HUD.map);choose('zone');choose('bypass');assert(g.ydPath);
+        tap(HUD.map);choose('stop');assert(!g.ydPath&&!HUD.mapBig);
+        tap(HUD.map);choose('close');assert(!HUD.mapBig);
+        tap(close);assert(!HUD.mapBig&&SCREEN==='play'&&!PAUSED,'重复关闭误开菜单');
+        tap(HUD.map);assert(HUD.mapBig);choose('zone');choose('bypass');
+        for(let j=0;j<1800&&g.ydPath;j++)tickG(g);
+        assert(!g.ydPath&&!g.seal&&!raidFighting(g)&&dist(p,g.bossU[0])<=285,'绕行未抵达或自动开怪');
+        walks++;
+        // 续打时全图、附近和分区使用同一套坐标。每一处目的地都要可触控。
+        for(const reg of [1,2,3,4]){
+          const run=fresh(raidBosses(dg).slice(0,(reg-1)*2),heroic);
+          // 检查小地图上的玩家标记沿世界坐标向右、向下移动。纵轴只应用一次 KY。
+          const marker=(x,y)=>{
+            const player=run.player,prev=[player.x,player.y],arc=CX.arc;
+            let result;
+            CX.arc=function(a,b,r,...args){
+              if(r===4.5)result=[a,b];
+              return arc.call(this,a,b,r,...args);
+            };
+            player.x=x;player.y=y;
+            drawRaidMap(CX,run,HUD.map,false,0);
+            [player.x,player.y]=prev;CX.arc=arc;
+            const m=HUD.map;
+            assert(result&&result[0]>=m.x&&result[0]<=m.x+m.w&&result[1]>=m.y&&result[1]<=m.y+m.h-14,'玩家位置越界');
+            return result;
+          };
+          const open=key=>{
+            drawRaidMap(CX,run,raidBigMapRect(),true,0);
+            const h=run.ydAtlas.hits.find(h=>h.key===key);assert(h,'缺目的地 '+key);
+            assert(h.x>=SAFE.l&&h.x+h.w<=LW-SAFE.r&&h.w>=36&&h.h>=32,key+' 热区过小或越界');
+            tap(h);
+          };
+          for(const room of ydRooms.filter(r=>r.reg===reg)){
+            const [x0,y0]=marker(room.x,room.y),[x1,y1]=marker(room.x+30,room.y+30);
+            assert(x1>x0&&y1>y0&&Math.abs((y1-y0)/(x1-x0)-KY)<1e-6,'小地图投影错误 '+room.n);
+            tap(HUD.map);open('near');assert.equal(run.ydMapMode,'near');
+            open('all');open('reg'+reg);assert.equal(run.ydMapReg,reg);
+            open(room.key);assert(!HUD.mapBig&&run.ydDest===room.key&&run.ydPath.length,room.key);
+            assert(!run.input.pull&&!JOY.on&&!run.input.press.length);
+            tap(HUD.map);open('stop');assert(!run.ydDest&&!run.ydPath);
+            maps++;
+          }
+          const [key,via]=[['plague','bypass'],['nest','eye'],['dance','mirror'],['banquet','eastCart']][reg-1];
+          tap(HUD.map);open('zone');open(reg===1?'bypass':'detour'+reg);
+          assert.equal(run.ydDest,key);assert(run.ydPath.includes(via));
+        }
+        continue;
+      }
       const l=ntAtlasLayout(g);
       assert.equal(l.points.length,16);
       for(const pt of l.points){

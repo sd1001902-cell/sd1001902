@@ -69,9 +69,54 @@ async function run(){
   function move(x,y){
     const dx=x-G.player.x,dy=y-G.player.y;
     for(const u of G.party){u.x=u.px=u.x+dx;u.y=u.py=u.y+dy}
-    if(G.big)khLandDistrict(G,true);
+    if(G.khLand)khLandDistrict(G,true);
   }
-  for(const dg of ['youdu','tianqing']){
+  if(district==='youdu'){
+    prepare(district);assert(G.ydRaid&&G.map===YD_MAP);
+    assert.equal(new Set(Object.values(ydUrls)).size,20);
+    // 正式加载器发起请求，用上面的本地 Image 适配器校验 WebP 指纹。
+    await Promise.all(Array.from(ydPending.values(),img=>img.decode()));
+    assert.equal(ydPending.size,0);
+    for(const key of Object.keys(ydUrls))assert(ydArt[key]?.naturalWidth>0,'未解码 '+key);
+    for(let r=1;r<=4;r++)G.gates[r]=true;
+    function prisonShot(name){
+      CAM.x=G.player.x;CAM.y=G.player.y-62;VIEW.z=.9;
+      FX.banner=null;FX.shake=0;HUD.mapBig=false;NOW=G.t;FDT=.05;
+      render(G,1);drawHud(CX,G);
+      assert(ydRoomCache.size<=5&&ydTiles.size<=16,'幽都狱贴图缓存越界');
+      save('youdu-'+name,CV);
+    }
+    prisonShot('entry');
+    for(const [i,h] of ydRooms.entries()){
+      move(h.x,h.y);raidMapTick(G,TICK);
+      assert.equal(G.stage.n,h.n);
+      prisonShot(String(i+1).padStart(2,'0'));
+      const cv=ydRoomCache.get(h.key)?.cv;
+      assert(cv&&cv.width>=550&&cv.height>=400,'房间没有使用素材 '+h.key);
+      // 房间分层素材允许羽化，最终合成的地面在房间中心和四周均须不透明。
+      for(const dx of [-140,0,140])for(const dy of [-120,0,120]){
+        const x=h.x+dx,y=(h.y+dy)*KY,i=Math.floor(x/640),j=Math.floor(y/448);
+        const tile=ydTiles.get(i+','+j);assert(tile,'缺地面图块 '+h.key);
+        const rgba=tile.getContext('2d').getImageData((x-i*640+2)*1.25,(y-j*448+2)*1.25,1,1).data;
+        assert.equal(rgba[3],255,h.key+' 地面漏底');
+      }
+      unique.add(ydUrls[h.key]);
+      const s=RAID_MAP.youdu.spots.find(s=>s.id===i+1);
+      if(!s)continue;
+      // 前三处由清守军触发。面具生效后粮仓已撤兵，仍要亲自斩断粮索。
+      const flag=ydVisitFlags[s.key];assert(!G[flag]);prisonShot(s.key);
+      for(const k of s.guards)for(const u of G.ydElites.groups[k])u.alive=false;
+      raidMapTick(G,TICK);
+      if(s.key==='supply'){
+        raidCtx();assert.equal(HUD.ctxOn?.s,s.label);HUD.ctxOn.fn();
+      }
+      assert(G[flag]);assert(G.ydElites.groups[s.withdraw].every(u=>!u.alive));
+      prisonShot(s.key+'-done');
+    }
+    resetPlay();
+    assert(!ydRoomCache.size&&!ydTiles.size&&!ydPending.size&&!Object.keys(ydArt).length,'退本仍持有贴图');
+  }
+  for(const dg of ['tianqing']){
     if(dg!==district)continue;
     prepare(dg);
     await draw(1,G.player.x,G.player.y,'entry');

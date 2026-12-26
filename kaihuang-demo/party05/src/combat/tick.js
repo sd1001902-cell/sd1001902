@@ -70,7 +70,12 @@ function unitUpdate(G, u, dt) {
     else { const dx = tg.x - u.x, dy = tg.y - u.y, d = len2(dx, dy), stop = tg.r + u.r + 8; if (d <= stop + 2) u.dash = null; else { const st = Math.min(1500 * dt, d - stop); u.x += dx / d * st; u.y += dy / d * st; u.face = datan2(dy, dx); u.moving = 1; u.walk += st * .11 } }
   } else if ((u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
     if (u.cast&&!khOrSkate(G,u,u.cast.id)) cancelCast(G, u);
-    let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1); if (hasBuff(u, 'slow')) sp *= .6;
+    let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1);
+    if(G.ydRaid&&u.team===0&&u!==G.player&&!G.seal&&G.calm>2&&!raidFighting(G)){
+      const gap=dist(u,G.player);
+      if(gap>545)sp*=1+Math.min(.45,(gap-545)/345);
+    }
+    if (hasBuff(u, 'slow')) sp *= .6;
     { const s2 = sp * (u.team === 0 && G.pb.h_horn > 0 ? 1.08 : 1); u.x += u.mx * s2 * dt; u.y += u.my * s2 * dt } u.moving = 1; u.walk += sp * len2(u.mx, u.my) * dt * .11;
     if (u.team === 0 || !u.combat) u.face = datan2(u.my, u.mx);
   }
@@ -152,6 +157,7 @@ function tickG(G) {
   }
   for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') {
     if(G.tw)twGuide(G,u);else if(G.stage?.fork)ksStarWaypoint(G,u);
+    if(G.ydRaid&&u===P)ydStep(G);
     unitUpdate(G, u, dt)
   } }
   // 飞行物

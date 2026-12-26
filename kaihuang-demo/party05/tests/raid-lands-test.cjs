@@ -8,7 +8,144 @@ function test(){
   const ch=newChar('seal','human','mage','巡使');ch.lv=40;
   const ps=charStats(ch);
   const put=(p,x,y)=>{p.x=p.px=x;p.y=p.py=y};
+  function prison(heroic){
+    const id='youdu',bosses=raidBosses(id);
+    const make=(done=[],khLandVisit)=>newDungeon(ps,id,517,{heroic,done,khLandVisit});
+    const g=make(),m=g.map;
+    assert(g.ydRaid&&!g.khLand&&m===YD_MAP);
+    assert.equal(g.heroic,heroic);assert.equal(g.party.length,10);
+    assert.equal(g.tanks.length,2);assert.equal(g.heals.length,2);
+    assert.equal(m.arenas.length,8);assert.equal(m.regions.length,4);
+    assert.equal(new Set(ydRooms.map(h=>h.n)).size,16);
+    assert.equal(new Set(m.packs.map(p=>p.o)).size,m.packs.length);
+    assert(m.packs.length>=28&&m.packs.filter(p=>p.march).length>=13);
+    for(const [i,h] of ydRooms.entries()){
+      assert.equal(ydRoomName(h),h.n);assert.equal(h.reg,1+(i>>2));
+      assert.equal(ydRegion(h.x,h.y),h.reg);
+      if(i%2){
+        const a=m.arenas[i>>1];
+        assert.equal(h.boss,bosses[i>>1]);assert.equal(a.boss,h.boss);
+        assert.equal(a.x,h.x);assert.equal(a.y,h.y);
+        for(let j=0;j<72;j++)assert(ydInside(h.x+a.r*dcos(j*PI/36),h.y+a.r*dsin(j*PI/36)));
+      }else assert(m.packs.some(pk=>pk.reg===h.reg&&dist(h,{x:(pk.at||pk.pat[0])[0],y:(pk.at||pk.pat[0])[1]})<650));
+      if(h.reg>1){ydStartPath(g,h.key);assert(!g.ydDest&&!g.ydPath)}
+    }
+    for(const e of g.units.filter(u=>u.team===1)){
+      assert(ydInside(e.x,e.y),e.name);assert(dist(g.player,e)>e.aggro);
+      for(const [x,y] of e.pk?.pat||[])assert(ydInside(x+e.pkOff[0],y+e.pkOff[1]));
+      assert.equal(ydLockedMob(g,e),e.pk?.o===8||(e.pk||e.arena).reg>1);
+      if(ydLockedMob(g,e)){
+        const hp=e.hp;engage(g,e,g.player);assert(!e.combat);
+        assert.equal(dealDmg(g,g.player,e,1,{}),0);assert.equal(e.hp,hp);
+      }
+    }
+    function facing(run){
+      const b=run.bossU.find(e=>e.alive&&e.arena.reg===run.region.id);
+      const angle=run.ydCP==='entry'?-PI/2:datan2(b.y-run.door.y,b.x-run.door.x);
+      assert(run.party.every(u=>u.face===run.r3.head));
+      assert(Math.abs(angDiff(angle,run.r3.head))<.001,'队伍朝向与复活点不符 '+run.ydCP);
+    }
+    // 首领既可正序也可反序。复用旧周记录，其他团本的击杀不能混入计数。
+    for(let k=0;k<8;k++)for(const reverse of [false,true]){
+      const order=bosses.map((b,i)=>bosses[reverse?i^1:i]),done=order.slice(0,k);
+      const save=newChar('seal','human','mage','守门人');
+      for(const b of [raidBosses('tianqing')[0],...done])raidMark(save,b,heroic);
+      const ch2=JSON.parse(JSON.stringify(save));
+      assert.equal(raidWeek(ch2,!heroic).done.length,0);
+      assert.equal(DUNGEON[id].stages[raidFrom(ch2,id,heroic)].boss,bosses.find(b=>!done.includes(b)));
+      const r=1+(k>>1),run=make(raidWeek(ch2,heroic).done),p=run.player;
+      const cp=k%2?m.arenas.find(a=>a.boss===done[k-1]).key:ydStarts[r-1];
+      assert.equal(run.ydCP,cp);assert.deepEqual(run.ydCPxy,ydNodes[cp].slice(0,2));
+      assert.deepEqual(run.ydKills,done);assert.equal(run.bossU.length,8-k);
+      assert.equal(run.region.id,r);assert(run.party.every(u=>dist(u,run.door)<=155));facing(run);
+      assert(run.units.every(e=>!e.pk||e.pk.reg>=r));
+      for(let j=1;j<=4;j++)assert.equal(!!run.gates[j],j<r);
+      const b=run.bossU.find(e=>e.mob===order[k]);put(p,b.x,b.y);
+      assert.equal(raidPullTarget(run),b);
+      run.input.ntPullId=b.id+1;run.input.pull=1;raidMapTick(run,TICK);assert(!raidFighting(run));
+      run.input.ntPullId=b.id;run.input.pull=1;raidMapTick(run,TICK);assert(b.combat);
+      raidMapTick(run,3.1);
+      assert(run.seal?.closed&&run.party.every(u=>u.sealIn&&dist(u,run.seal)<=run.seal.r-u.r+.01));
+      b.hp=0;b.alive=false;raidMapTick(run,TICK);
+      assert(!run.seal);assert.deepEqual(run.ydKills,order.slice(0,k+1));
+      assert.equal(!!run.gates[r],k%2===1);
+      const clear=run.ev.filter(e=>e.k==='clear');
+      assert.equal(clear.length,1);assert.equal(clear[0].boss,b.mob);assert.equal(!!clear[0].last,k===7);
+      if(k===7){assert.equal(run.result,'win');continue}
+      assert.equal(run.ydCP,b.arena.key);
+      if(k%2){
+        put(p,...ydNodes[ydStarts[r]]);raidMapTick(run,TICK);
+        assert.equal(run.ydCP,ydStarts[r]);assert.equal(run.region.id,r+1);
+      }
+      ydStartPath(run,cp);assert(run.ydPath?.length);run.input.ntPullId=b.id;
+      run.state='wipe';retryStage(run);
+      assert.equal(run.state,'play');assert(!run.ydPath&&!run.ydDest&&!run.input.ntPullId);
+      assert(run.party.every(u=>u.alive&&dist(u,run.door)<125&&ydInside(u.x,u.y)));
+      assert.equal(run.door.x,run.ydCPxy[0]);assert.equal(run.door.y,run.ydCPxy[1]);
+      assert(!b.alive&&run.ydKills.includes(b.mob));facing(run);
+    }
+    // 三处清守卫撤兵，最后一处需要亲自斩断粮索。重登不重复撤兵或串周。
+    const visit=RAID_MAP.youdu.spots;assert.equal(visit.length,4);
+    for(const s of visit){
+      const done=bosses.slice(0,(s.reg-1)*2),run=make(done),flag=ydVisitFlags[s.key];
+      const {groups}=run.ydElites,targets=groups[s.withdraw],guards=groups[s.guards[0]];
+      const save=newChar('seal','human','mage','访客'),week=raidWeek(save,heroic);
+      week.khLandVisit={tianqing:{sentinel:true}};
+      assert(guards.length&&targets.length&&!run[flag]);assert(!ydRecord(run,save));
+      put(run.player,...ydNodes[ydRooms[s.id-1].key]);assert(!ydAction(run));
+      for(const e of guards){e.alive=false;e.hp=0}
+      targets[0].combat=true;ydElitesTick(run,TICK);
+      if(s.key==='supply'){
+        assert(!ydAction(run));targets[0].combat=false;
+        const a=ydAction(run);assert.equal(a?.label,s.label);
+        const {x,y}=run.player;put(run.player,x+240,y);assert(!a.run());
+        put(run.player,x,y);assert(a.run());assert(!a.run());
+      }else{
+        assert(targets.every(e=>e.alive));targets[0].combat=false;ydElitesTick(run,TICK);
+      }
+      assert(run[flag]&&targets.every(e=>!e.alive));assert(ydRecord(run,save));assert(!ydRecord(run,save));
+      assert(week.khLandVisit.tianqing.sentinel&&week.khLandVisit.youdu[s.key]);
+      assert(!raidWeek(save,!heroic).khLandVisit);
+      const replay=make(done,JSON.parse(JSON.stringify(week.khLandVisit.youdu)));
+      assert(replay[flag]&&replay.ydElites.groups[s.withdraw].every(e=>!e.alive));
+      assert(!make(done)[flag]);
+    }
+    for(const mode of ['live','dead','stun']){
+      const run=make(),{gate,patrol}=run.ydElites;
+      put(run.player,gate.x,gate.y);engage(run,gate,run.player);ydElitesTick(run,TICK);
+      run.t+=10;ydElitesTick(run,TICK);assert(!patrol.some(e=>e.combat));
+      if(mode==='dead')gate.alive=false;
+      if(mode==='stun')gate.stun=3;
+      run.t+=2.1;ydElitesTick(run,TICK);assert.equal(patrol.every(e=>e.combat),mode==='live');
+    }
+    // 三道门朝向不同，沿法线用位移技能跨门。未解锁要截断，解锁后也不能穿出石桥。
+    const open=make(bosses);
+    for(const q of ydLocks){
+      const [dx,dy]=[[0,-1],[1,0],[0,1]][q.reg-1];
+      for(const run of [g,open]){
+        const u={r:18,team:0,dash:{}};
+        put(u,q.x-100*dx,q.y-100*dy);u.x+=200*dx;u.y+=200*dy;
+        clampMap(run,u);assert.equal((u.x-q.x)*dx+(u.y-q.y)*dy>0,run===open);
+        if(run===g)assert(!u.dash);
+        put(u,q.x-dx*100,q.y-dy*100);u.x+=dy*400;u.y-=dx*400;
+        clampMap(run,u);assert(!u.dash&&ydInside(u.x,u.y));
+      }
+    }
+    // 每条路线实际移动到终点。测试角色禁用全自动，避免到达后自行选择下一目标。
+    const p=open.player;
+    for(const a of ydRooms)for(const b of ydRooms)if(a!==b){
+      put(p,...ydNodes[a.key]);ydStartPath(open,b.key);assert(open.ydPath?.length);
+      const tag=a.n+'→'+b.n;
+      for(let i=0;i<5000&&open.ydPath;i++){
+        p.mx=p.my=0;ydStep(open);open.t+=TICK;
+        p.px=p.x;p.py=p.y;p.x+=p.mx*8;p.y+=p.my*8;clampMap(open,p);
+        assert(len2(p.x-p.px,p.y-p.py)<8.1&&ydInside(p.x,p.y),tag);
+      }
+      const [x,y]=ydNodes[b.key];assert(!open.ydPath&&len2(p.x-x,p.y-y)<=44,tag+' 卡在 '+[p.x,p.y]);
+    }
+  }
   for(const heroic of [false,true])for(const id of ['youdu','tianqing']){
+    if(id==='youdu'){prison(heroic);continue}
     const make=(done=[],khLandVisit)=>newRaid(ps,id,517,{heroic,done,khLandVisit});
     const bosses=raidBosses(id),start=make(),m=start.map;
     assert.equal(bosses.length,8);
@@ -135,5 +272,5 @@ function test(){
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
-vm.runInNewContext(raw.replace('/* party05-end */',()=> '('+test+')()'),env,{timeout:30000});
+vm.runInNewContext(raw.replace('/* party05-end */',()=> '('+test+')()'),env,{timeout:180000});
 console.log('幽都狱、天倾墟普通与英雄通过，32 区、960 条有向路线、门锁、支线、呼援、封场、灭团及周进度。');

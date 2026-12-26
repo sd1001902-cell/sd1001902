@@ -60,6 +60,10 @@ function heroicCombat(){
     assert.deepEqual(team(hero),initial);
     const a=enemies(normal),b=enemies(hero);
     assert.equal(b.length,a.length);
+    // 幽都狱八名守卫在难度系数生效、生命取整后单独强化。两个难度都按确切名称和倍率校验。
+    const guards=id==='youdu'?{'哨兵·孟槐':2.61,'狱吏·马腹':2.05,'逆风卫·土蝼':2.65,'覆面匠·孟槐':2.35,
+      '押粮官·那父':2.45,'擂鼓将·马腹':1.7,'照影师·合窳':3.6,'监火官·那父':2.5}:{};
+    for(const name of Object.keys(guards))assert.equal(b.filter(e=>e.name===name).length,1,name);
     for(let i=0;i<b.length;i++){
       const e=b[i],boss=!!e.def.boss;
       assert.equal(a[i].mob,e.mob);
@@ -72,11 +76,14 @@ function heroicCombat(){
         assert.deepEqual(a[i].khRaidTune,tuning(id,e.mob,false));
       }else assert(!e.khRaidTune);
       const delta=h=>boss&&e.mob!=='nt_dragon'?tuning(id,e.mob,h)[0]:1;
-      assert.equal(a[i].hpMax,Math.round(hp*((1+n/100)*delta(false))),e.mob);
-      assert.equal(e.hpMax,Math.round(hp*(boss?1.485:1.1)*((1+h/100)*delta(true))),e.mob);
+      const mult=guards[e.name]||1;
+      const scaled=hp=>Math.round(Math.round(hp)*mult);
+      assert.equal(a[i].hpMax,scaled(hp*((1+n/100)*delta(false))),e.mob);
+      assert.equal(e.hpMax,scaled(hp*(boss?1.485:1.1)*((1+h/100)*delta(true))),e.mob);
       // 永夜王庭首领另有一套攻击倍率：普通乘 normal，英雄乘 heroic，同一首领系数两边相同，约掉。
       const nk=id==='night'&&boss?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1;
-      if(nk===1)assert.equal(e.pow,a[i].pow*(boss?1.653125:1.1),e.mob);
+      if(mult!==1)assert(Math.abs(e.pow/(a[i].pow*1.1)-1)<1e-12,e.mob);
+      else if(nk===1)assert.equal(e.pow,a[i].pow*(boss?1.653125:1.1),e.mob);
       else assert(Math.abs(e.pow/(a[i].pow*1.653125*nk)-1)<1e-12,e.mob);
       if(boss){
         assert(e.hpMax>a[i].hpMax,e.mob);

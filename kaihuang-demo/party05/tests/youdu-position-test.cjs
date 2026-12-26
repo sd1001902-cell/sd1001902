@@ -17,12 +17,13 @@ function positions(){
     khDutyStart(g,b);
     // 站在正对面。换区时按战斗节拍从碰撞圈旁边绕过，不穿过首领。
     const D=g.r3.dance={s:b.id,x:b.x,y:b.y,q:0,dir:1};
-    u.x=b.x-115; u.y=b.y;
+    // 直接定位到战场要同步上一帧，否则位移检测会判定从入口穿越三道闸。
+    u.x=u.px=b.x-115; u.y=u.py=b.y;
     for(const q of [0,1,2]){
       D.q=q;
       for(let j=0;j<72;j++){
         u.mx=u.my=0;
-        const {x,y}=u;
+        const {x,y}=u;u.px=x;u.py=y;
         mech3Duty(g,u);
         unitUpdate(g,u,TICK);
         assert(dist(u,{x,y})<=u.spd*TICK+.001);
@@ -40,7 +41,7 @@ function positions(){
     const t=g.boss=g.bossU.find(p=>p.mob==='t_taotie');
     t.combat=true; khDutyStart(g,t); u.target=t.id; u.gcd=0;
     g.r3.inhale={s:t.id,a:t.def.abil.find(a=>a.k==='inhale')};
-    u.x=t.x+240; u.y=t.y; u.mx=u.my=0;
+    u.x=u.px=t.x+240; u.y=u.py=t.y; u.mx=u.my=0;
     u.khCrewXP[t.mob]=5;
     assert(!ydMeleeHold(g,u,'r_step'));
     khCrewLearn(g,u,'inhale');

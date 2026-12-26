@@ -1,7 +1,7 @@
 'use strict';
 // node tests/raid-lands-sim.cjs index.html
 // 真实集合石阵容连续走完全图、实战清小怪。每位首领验证拉怪与封场 3.4 秒后模拟击杀。
-// 普通做支线，英雄直接清场。两条路线各加跑一次每位首领开场强制灭团、复活、原路重开。
+// 天倾墟普通做支线，英雄直接清场。幽都狱前三处由击杀自动触发，普通额外断粮。两条路线各加跑一次每位首领开场强制灭团、复活、原路重开。
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const meetOpen=require('./meet-fill.cjs');
 const js=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -119,7 +119,10 @@ function run(id,heroic,wipe){
 }
 const body=js.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))
   .replace('/* party05-end */',()=>suit+';globalThis.run='+run+';');
-for(const id of ['youdu','tianqing'])for(const heroic of [false,true])for(const wipe of [false,true]){
+// 幽都狱走连续地形与正式集合石入口，保留两种难度的守军全清和八次强制重整。
+require('node:child_process').execFileSync(process.execPath,
+  [path.join(__dirname,'youdu-release-test.cjs'),process.argv[2]||'index.html','route','wipe','heroic-route','heroic-wipe'],{stdio:'inherit'});
+for(const id of ['tianqing'])for(const heroic of [false,true])for(const wipe of [false,true]){
   const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
   let seed=455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const env={assert,Math:math,reseed:s=>{seed=s>>>0},Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
