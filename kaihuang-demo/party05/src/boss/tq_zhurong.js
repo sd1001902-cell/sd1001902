@@ -19,13 +19,14 @@
    hit(g,b,u,.12,'烫手');s.sparks={x:q.x,y:q.y,t:.7};s.used++
  }
  function active(q){return q.cd<=0&&q.ready<=0}
+ // 真人站到哪座砧台旁，就算选了哪座。两口火隔六秒，火又会扫过砧台，离开后八秒内都算数，踩一下就能退开。
+ function chosen(g,b,s){return s.pick&&s.pick.until>g.t&&alive(g.player)?s.pick.q:null}
  function onFire(g,b,s,flame){
    const both=g.m7.cores.some(p=>m7Burns(flame,p));
    for(const q of s.forges)if(active(q)&&m7Burns(flame,q)){
      s.sparks={x:q.x,y:q.y,t:.55};
-     // 只算真人选的砧台：站在它旁边，或者自己当主坦把火引过去。
-     const p=g.player;
-     if(both&&alive(p)&&(p.id===b.target||dist(p,q)<90)){s.dual++;s.hard=s.dual>=5}
+     // 只算真人选的砧台，或者真人自己当主坦把火引过去。
+     if(both&&alive(g.player)&&(g.player.id===b.target||chosen(g,b,s)===q)){s.dual++;s.hard=s.dual>=5}
      if(++q.hot===2){q.hot=0;q.ready=12;q.cd=30;q.held=0;q.by=null}
    }
  }
@@ -45,6 +46,7 @@
      const I=g.intr;
      if(I&&!I.done&&I.eid===b.id&&I.who==='player'&&g.player.id===b.target)I.who='bots';
      if(s.sparks)s.sparks.t-=dt;
+     if(alive(g.player)){const q=s.forges.find(q=>active(q)&&dist(q,g.player)<90);if(q)s.pick={q,until:g.t+8}}
      if((s.core-=dt)<=0){
        s.core+=26;bpRound(g);
        const a=art.find(a=>a.k==='pyre');
@@ -87,12 +89,12 @@
      if(f&&f.t>0){
        const d=Math.max(70,dist(f,u)),off=angDiff(f.a,angle(f,u)),out=f.half+(u.r+16)/d;
        if(d<f.r+u.r&&Math.abs(off)<out){
-         const to=s.forges.find(q=>active(q)&&dist(q,g.player)<90)||near(u,g.m7.cores.filter(q=>!m7Burns(f,q)));
+         const to=near(u,g.m7.cores.filter(q=>!m7Burns(f,q)));
          f.side??=(to?angDiff(f.a,angle(f,to)):off)<0?-1:1;
          return walk(g,u,pt(f,f.a+f.side*(out+.06),d),6)
        }
      }
-     const forge=s.forges.find(q=>active(q)&&alive(g.player)&&g.player!==u&&dist(q,g.player)<90);
+     const pick=g.player!==u&&chosen(g,b,s),forge=pick&&active(pick)?pick:null;
      const cores=g.m7.cores.filter(q=>!g.m7.breath.some(f=>m7Burns(f,q)));
      const core=cores.find(q=>q.forge===forge)||near(b,cores);
      const dest=core||forge||near(b,s.forges.filter(active));if(!dest)return 0;

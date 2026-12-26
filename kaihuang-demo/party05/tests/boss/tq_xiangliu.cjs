@@ -12,7 +12,7 @@ module.exports=function(g,b,s,assert){
  s.plan.tick(g,b,s,TICK);h.buffs.length=0;
  h.alive=false;h.hp=0;s.plan.tick(g,b,s,TICK);
  assert.equal(s.necks.length,1);assert(b.buffs.some(q=>q.id==='poison'&&q.by===ally.id));
- assert.equal(b.hp,hp-Math.round(.06*b.hpMax));
+ assert.equal(b.hp,hp-Math.round(.06*b.hpMax),'三个头时一刀百分之六');
  s.necks[0].t=0;s.plan.tick(g,b,s,TICK);
  assert.equal(s.heads.length,4);
  for(let i=0;i<2;i++){

@@ -62,7 +62,8 @@
          if(h.reset||h.m7dd)continue;
          h.m7dd=1;flow(b,h.bpDots);tip(g,s,'neck','断颈 · 踩满一秒半封住，不踩就长两个头');
          s.necks.push({i:h.m7slot,x:slot.x,y:slot.y,t:10,r:50,p:0,acc:0,by:0});
-         if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*.06));
+         // 头养得越多，每砍一个越伤本体，齐啸也越疼：想快就多养，想稳就早封。
+         if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*(.045+.005*(s.heads.length+1))));
          if(s.six!==null&&!s.heads.length&&g.t-s.six<=10){
            stun(b,12,1.3);s.hard=true;s.six=null
          }

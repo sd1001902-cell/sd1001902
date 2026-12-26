@@ -7,12 +7,12 @@
    const u=bpLeader(g);if(!u)return;
    bpRound(g);
    const a=b.arena,c=pt(a,angle(a,u),Math.min(a.r-190,dist(a,u)));
-   const d=g.m7.duel={...c,r:170,s:b.id,id:u.id,t:12.2,dur:12.2,dk0:b.dmgK,a:{win:1.1}};
+   const d=g.m7.duel={...c,r:170,s:b.id,id:u.id,t:13.7,dur:13.7,dk0:b.dmgK,a:{win:1.1}};
    Object.assign(d,{n:0,ok:0,elapsed:0,next:.35});s.duel=d;
    const t=angle(c,a);
    const v=pt(c,t,88);b.x=b.px=v.x;b.y=b.py=v.y;
    const p=pt(c,t+PI,32);u.x=u.px=p.x;u.y=u.py=p.y;u.dash=null;
-   b.bc={id:'tqDuel',t:0,dur:12,n:'斩将',hard:1};b.swing=null;
+   b.bc={id:'tqDuel',t:0,dur:13.5,n:'斩将',hard:1};b.swing=null;
    const off=g.tanks.find(q=>q!==u&&alive(q))||g.tank;
    for(const k of [-1,1]){
      const z=pt(c,t+k*.93,220);
@@ -34,6 +34,8 @@
  }
  function finish(g,b,s,d,u,m,ok){
    s.moves++;d.strike=null;
+   // 刚追到身前，紧接一刀横扫要退开一百码，多给半秒看招。
+   if(m.type===2)d.next=Math.max(d.next,d.elapsed+.5);
    if(!ok){
      hit(g,b,u,[.30,.35,.25][m.type]*(isTank(g,u)?.5:1),['横扫','直刺','追箭'][m.type]);
      bpFail(g,u);return
@@ -63,7 +65,7 @@
        d.id=u.id;g.m7.duel=d
      }
      d.elapsed+=dt;
-     if(d.elapsed>=12){
+     if(d.elapsed>=12&&d.n>=5&&!d.strike||d.elapsed>=13.5){
        g.m7.duel=s.duel=null;b.bc=null;s.armor=4;
        if(d.ok>=4)stun(b,d.ok===5?8:4,d.ok===5?1.30:1);
        else b.dmgK*=1.1;

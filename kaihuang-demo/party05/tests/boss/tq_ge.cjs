@@ -5,7 +5,7 @@ module.exports=function(g,b,s,assert){
  for(let round=1;round<=3;round++){
    if(round>1){s.cd=0;s.armor=0;s.plan.tick(g,b,s,TICK)}
    const w=s.duel;
-   for(let i=0;i<365;i++){
+   for(let i=0;i<405&&s.duel===w;i++){
      const m=w.strike;
      if(m&&!m.seen){m.seen=1;seq.push(m.type)}
      if(m){
@@ -28,7 +28,7 @@ module.exports=function(g,b,s,assert){
  Object.assign(u,side);s.plan.duty(g,b,s,u);assert.equal(w.strike.side,side);
  // 五招只对两招，全团挨一下；对三招不挨。
  for(const ok of [3,2]){
-   s.duel=g.m7.duel=Object.assign(w,{n:5,ok,elapsed:11.99,strike:null});
+   s.duel=g.m7.duel=Object.assign(w,{n:5,ok,elapsed:13.49,strike:null});
    for(const v of g.party){v.hp=v.hpMax;v.shield=0}
    const other=g.party.find(v=>v!==u&&v.alive);
    s.plan.tick(g,b,s,TICK);assert.equal(other.hp<other.hpMax,ok===2)
