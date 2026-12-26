@@ -272,6 +272,8 @@ function mech2Duty(G, u) {
 /* 该打谁。返回 null = 照平常的来 */
 function mech2Target(G, u, tg, foes) {
   const tw = G.twins;
+  // 长图可能已预载双禽，但队伍还在补打前一组守卫。
+  if (G.tw && tw && !tw.some(e => e.combat)) return null;
   if (tw) {
     const a = tw[0], b = tw[1], ok = e => e.alive && !(e.down > 0); if (!ok(a)) return ok(b) ? b : null; if (!ok(b)) return a;
     const open = a.guardK > 0 ? b : a, shut = open === a ? b : a, fo = open.hp / open.hpMax, fs = shut.hp / shut.hpMax, wait = fo < .1 && fs > fo + .1;

@@ -45,7 +45,14 @@ function m6Fire(G, e, s) {
     case 'seal': {       // 镇龙符：在它侧面（离队伍远的那一边）亮一道符
       const tk = G.tank && G.tank.alive ? G.tank : null, ba = tk ? datan2(tk.y - e.y, tk.x - e.x) : e.face; let best = null, bs = -1e9;
       for (const sg of [1, -1]) for (const da of [PI / 2, PI / 3, PI * 2 / 3]) {
-        const ang = ba + sg * da, q = { x: e.x + dcos(ang) * a.dist, y: e.y + dsin(ang) * a.dist, r: a.r + 60 }; clampB(G, q); const d = len2(q.x - e.x, q.y - e.y); if (d < a.dist * .6) continue;
+        const ang = ba + sg * da, q = { x: e.x + dcos(ang) * a.dist, y: e.y + dsin(ang) * a.dist, r: a.r + 60 };
+        // 长图的通用边界还包括入口桥。镇龙符限定在螭蟠台内，和独立房间一样给坦克留出符后站位。
+        const arena = G.tw?.arena;
+        if (arena?.id === e.id) {
+          q.x = clamp(q.x, arena.x - arena.w / 2 + q.r, arena.x + arena.w / 2 - q.r);
+          q.y = clamp(q.y, arena.y - arena.h / 2 + q.r, arena.y + arena.h / 2 - q.r);
+        }
+        clampB(G, q); const d = len2(q.x - e.x, q.y - e.y); if (d < a.dist * .6) continue;
         let near = 1e9; for (const p of G.party) if (p.alive && p !== tk) near = Math.min(near, len2(p.x - q.x, p.y - q.y)); const sc = near + d * .3 + G.rnd() * 40; if (sc > bs) { bs = sc; best = q } }
       if (!best) return false; M.seal = { s: e.id, x: best.x, y: best.y, r: a.r, t: a.t, dur: a.t, a };
       e.act = 'raise'; e.actT = 0; e.actId = 'seal'; react(); ev(G, { k: 'm6seal', u: e.id, n: a.n, x: best.x, y: best.y, t: a.t }); return true;

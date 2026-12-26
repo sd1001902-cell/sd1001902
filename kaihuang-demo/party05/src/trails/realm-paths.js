@@ -17,7 +17,7 @@ const twRealmTerrain={
      [[162,-3870,800,430,224],[478,-4640,920,430,262]]
    ],
    watch:[200,-5385,848,434,202],
-   ascent:[[805,-6140,854,396,176],[555,-6940,924,430,228],[-180,-7800,942,454,212]],
+   ascent:[[805,-6140,1130,548,176],[555,-6940,924,430,228],[-180,-7800,942,454,212]],
    crown:260
  },
  xuangong:{
@@ -36,7 +36,7 @@ const twRealmTerrain={
      [[645,-3880,784,408,230],[645,-4650,924,440,166]]
    ],
    watch:[0,-5490,936,428,235],
-   ascent:[[-495,-6330,844,396,196],[-495,-7100,858,406,256],[0,-7900,950,446,196]],
+   ascent:[[-495,-6330,1130,548,196],[-495,-7100,858,406,256],[0,-7900,950,446,196]],
    crown:290
  },
  liubo:{
@@ -55,7 +55,7 @@ const twRealmTerrain={
      [[1145,-3795,820,386,190],[938,-4525,784,408,158]]
    ],
    watch:[298,-5360,926,444,222],
-   ascent:[[-350,-6200,854,406,168],[-815,-7015,922,438,216],[-658,-7810,950,456,240]],
+   ascent:[[-350,-6200,1130,548,168],[-815,-7015,922,438,216],[-658,-7810,950,456,240]],
    crown:214
  },
  tiangui:{
@@ -74,7 +74,7 @@ const twRealmTerrain={
      [[60,-3760,864,416,176],[525,-4540,862,424,210]]
    ],
    watch:[-155,-5310,870,414,180],
-   ascent:[[552,-6060,858,388,174],[821,-6850,916,436,172],[0,-7660,934,456,196]],
+   ascent:[[552,-6060,1130,548,174],[821,-6850,916,436,172],[0,-7660,934,456,196]],
    crown:220
  }
 };
@@ -84,25 +84,25 @@ const twRealmPatrols={
  xiong:{
    gate:['bibi bibi shengyu bibi','bibi qitu bibi shengyu','shengyu bibi yonghe shengyu'],
    river:['d_heluo xuangui d_heluo d_ranyi','d_heluo d_shuima d_heluo d_heluo','xuangui d_ranyi d_heluo d_ranyi','xuangui d_heluo d_heluo xuangui'],
-   ascent:['d_shuima d_heluo d_shuima xuangui','xuangui d_heluo d_ranyi d_heluo','d_shuima d_heluo d_ranyi d_heluo','d_ranyi xuangui d_heluo d_ranyi','d_heluo d_shuima xuangui d_shuima d_heluo'],
+   ascent:['xuangui d_heluo d_ranyi d_heluo','d_shuima d_heluo d_ranyi d_heluo','d_ranyi xuangui d_heluo d_ranyi','d_heluo d_shuima xuangui d_shuima d_heluo'],
    flank:['d_heluo d_ranyi d_heluo','xuangui d_heluo xuangui','d_heluo d_shuima d_heluo','d_heluo d_ranyi d_ranyi']
  },
  xuangong:{
    gate:['xg_she xg_huashe xg_she xg_she','xg_youyan xg_she xg_huashe xg_she','xg_tuo xg_she xg_huashe xg_she'],
    river:['xg_hu xg_hu xg_huashe xg_hu','xg_hu xg_fei xg_hu xg_huashe','xg_hu xg_hu xg_huashe xg_hu','xg_hu xg_hu xg_hu xg_hu'],
-   ascent:['xg_yong xg_hu xg_hu xg_fei','xg_hu xg_hu xg_huashe xg_hu','xg_fei xg_huashe xg_hu xg_hu','xg_hu xg_yong xg_huashe xg_hu','xg_hu xg_fei xg_yong xg_hu xg_hu'],
+   ascent:['xg_hu xg_hu xg_huashe xg_hu','xg_fei xg_huashe xg_hu xg_hu','xg_hu xg_yong xg_huashe xg_hu','xg_hu xg_fei xg_yong xg_hu xg_hu'],
    flank:['xg_hu xg_hu xg_huashe','xg_fei xg_hu xg_hu','xg_hu xg_hu xg_hu','xg_hu xg_yong xg_hu']
  },
  liubo:{
    gate:['lb_zhu lb_zhu lb_jiao lb_zhu','lb_luo lb_zhu lb_luo lb_zhu','lb_gui lb_zhu lb_zhu lb_jiao'],
    river:['lb_chi lb_ran lb_chi lb_luo','lb_ge lb_chi lb_luo lb_chi','lb_chi lb_luo lb_chi lb_chi','lb_luo lb_luo lb_chi lb_luo'],
-   ascent:['lb_ge lb_chi lb_ge lb_chi','lb_luo lb_chi lb_ran lb_chi','lb_chi lb_ge lb_chi lb_luo','lb_ran lb_chi lb_luo lb_chi','lb_ge lb_ran lb_luo lb_chi lb_ge'],
+   ascent:['lb_luo lb_chi lb_ran lb_chi','lb_chi lb_ge lb_chi lb_luo','lb_ran lb_chi lb_luo lb_chi','lb_ge lb_ran lb_luo lb_chi lb_ge'],
    flank:['lb_chi lb_luo lb_chi','lb_ran lb_chi lb_chi','lb_luo lb_ge lb_luo','lb_chi lb_ran lb_chi']
  },
  tiangui:{
    gate:['tg_lingyu tg_luoyu tg_lingyu tg_lingyu','tg_luoyu tg_chiru tg_lingyu tg_luoyu','tg_changshe tg_lingyu tg_luoyu tg_chiru'],
    river:['tg_mingshe tg_shengyu tg_mingshe tg_qitu','tg_mingshe tg_feiyi tg_shengyu tg_mingshe','tg_shengyu tg_qitu tg_mingshe tg_mingshe','tg_mingshe tg_qitu tg_mingshe tg_mingshe'],
-   ascent:['tg_mingshe tg_suanyu tg_qitu tg_mingshe','tg_mingshe tg_feiyi tg_shengyu tg_mingshe','tg_qitu tg_mingshe tg_shengyu tg_qitu','tg_mingshe tg_feiyi tg_mingshe tg_shengyu','tg_qitu tg_suanyu tg_feiyi tg_mingshe tg_shengyu'],
+   ascent:['tg_mingshe tg_feiyi tg_shengyu tg_mingshe','tg_qitu tg_mingshe tg_shengyu tg_qitu','tg_mingshe tg_feiyi tg_mingshe tg_shengyu','tg_qitu tg_suanyu tg_feiyi tg_mingshe tg_shengyu'],
    flank:['tg_qitu tg_mingshe tg_qitu','tg_mingshe tg_shengyu tg_mingshe','tg_mingshe tg_feiyi tg_mingshe','tg_shengyu tg_qitu tg_mingshe']
  }
 };
@@ -143,7 +143,7 @@ function twRealmConfigure(a,b){
  const guards=fork[2].guards.slice(0,rules.cut?-1:undefined).map(id=>rules.swap&&id===rules.mob?rules.swap:id);
  let prev;
  function plate(zone,[dx,y,w,h,width],continuation=false){
-   const x=SX+dx,boss=zone===7||zone===15;
+   const x=SX+dx,boss=!!TW_BOSS_STAGE[zone];
    const forkIn=!continuation&&(zone===a||zone===b);
    const entry=[x,y+h/2-(boss?108:70)];
    if(prev)twRealmBridge([prev.x,prev.y-prev.h/2+70],entry,width,forkIn);
@@ -182,9 +182,10 @@ function twRealmConfigure(a,b){
  pack=plate(11,map.watch);pack(-166,20,7,troops.river[3]);pack(130,-95,8,guards);
  // 主路 100%，山脚到终点前另有四组侧翼，供玩家替换之前跳过的镇压。
  const {ascent,flank}=troops;
- pack=plate(12,map.ascent[0]);pack(62,-32,5,ascent[0]);pack(-280,54,5,flank[0],true);
- pack=plate(13,map.ascent[1]);pack(-177,23,5,ascent[1]);pack(84,-98,5,ascent[2]);pack(313,65,5,flank[1],true);
- pack=plate(14,map.ascent[2]);pack(-133,28,5,ascent[3]);pack(92,-108,5,ascent[4]);
+ pack=plate(12,map.ascent[0]);pack(0,0,0,stages[3].boss);
+ pack=plate(13,map.ascent[1]);pack(-177,23,7,ascent[0]);pack(84,-98,8,ascent[1]);
+ pack(-310,-70,5,flank[0],true);pack(313,65,5,flank[1],true);
+ pack=plate(14,map.ascent[2]);pack(-133,28,5,ascent[2]);pack(92,-108,5,ascent[3]);
  pack(-316,-91,5,flank[2],true);pack(318,73,5,flank[3],true);
  pack=plate(15,[0,SY,1360,820,map.crown]);pack(0,0,0,stages[4].boss);
  footprints=twFootprints(ribbon)

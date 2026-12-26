@@ -1,6 +1,6 @@
 'use strict';
 // 对已生成的 index.html 整场跑真实 tickG，全自动，不替换战斗、词缀或掉落算法。
-// node tests/ks-trail-runs.cjs [smoke|weeks|levels|new|top|all|routes|xiangliu]。默认 all，标准输出为逐局 JSONL。
+// node tests/ks-trail-runs.cjs [smoke|weeks|levels|new|entry|top|all|routes|xiangliu]。默认 all，标准输出为逐局 JSONL。
 // QA_PARTS=5 node tests/ks-trail-runs.cjs all    40 场八层轮换 + 每图各一场 2 层、15 层和低熟练 8 层
 // TRACE=1 node tests/ks-trail-runs.cjs '[{"id":"ruins","wk":2,"a":3,"b":9,"lv":8}]'
 // 也可设 QA_CLASS、QA_TI、QA_SEED、QA_GEAR、QA_XP、QA_HTML。每局独立 VM，仅读写内存存档。
@@ -71,7 +71,7 @@ if(!process.send)process.once('beforeExit',()=>{
     const done=rows.filter(r=>r.id===id&&r.lv===8&&r.xp===+(process.env.QA_XP??12)&&r.aff);
     assert.equal(new Set(done.map(r=>r.aff.join('+'))).size,8,'未覆盖全部周词缀 '+id);
     assert.equal(new Set(done.map(r=>r.a+','+r.b)).size,6,'未覆盖 6 条路线 '+id);
-    const mechanics={ruins:['padOk','beam','twBreach'],xiong:['losDone','chainEnd','half'],xuangong:['m4snatch','m4elixir'],liubo:['m5ring','m5tide'],tiangui:['m6still','m6scorch']};
+    const mechanics={ruins:['soaked','padOk','beam','twBreach'],xiong:['losDone','twinDown','swap','chainEnd','half'],xuangong:['m4snatch','m4mirror','m4elixir'],liubo:['m5ring','m5shell','m5tide'],tiangui:['m6still','m6seal','m6scorch']};
     for(const e of ['ksPool','ksRage','ksKun','ksCast','ksFire','ksFeast',...mechanics[id]]){
       assert(done.some(r=>r.events[e]),id+' 未触发 '+e);
     }
@@ -110,20 +110,22 @@ function simulate(){
   assert.equal(team.length,5);
   for(const u of team){
     assert.equal(u.lv,40);
-    if(gear==='T0')assert([1,2,3].every(t=>!(u.flags.khSuC?.[t]>=2))&&!u.flags.khOrange&&!u.flags.khOrCom,'入门样本不能带套装加成或橙装');
+    if(gear==='T0')assert([1,2,3].every(t=>!(u.flags.khSuC?.[t]>=2))&&!khOrHas(u),'入门样本不能带套装加成或橙装');
     else assert.equal(u.flags.khSuC[+gear[1]],6,'全队六件套未生效');
   }
   assert.equal(team.filter(u=>roleOf(u)==='heal').length,1);assert.equal(team.filter(u=>roleOf(u)==='tank').length,1);
   assert.deepEqual(rooms.map(o=>o.zone),[2,a,6,7,8,b,11,12,13,14,15]);
   r.bosses=[];r.wipes=[];r.down=[];r.events={};r.warnings=[];r.visits=[];r.clears=[];
-  r.members=team.map(u=>({name:u.name,cls:u.cls,role:roleOf(u),casts:0,gap:0,lag:0,petLag:0}));
-  const expected=[1,4].map(i=>DUNGEON[id].stages[i].boss);
+  r.members=team.map(u=>({name:u.name,cls:u.cls,role:roleOf(u),core:u.flags.khOrange||null,common:u.flags.khOrCom||null,casts:0,gap:0,lag:0,petLag:0}));
+  const stages=[1,3,4],expected=stages.map(i=>DUNGEON[id].stages[i].boss);
+  const pressure=[3500,id==='ruins'?7400:7500,KS_NEED];
+  r.bossKills=[];
   const warn=s=>{if(!r.warnings.includes(s))r.warnings.push(s)};
   const snapshot=()=>({state:g.state,where:q.where,next:q.next,sup:k.sup,pull:g.pull,t:round(g.t),dead:k.deaths,
     team:team.map(u=>[u.name,...pos(u),u.target,Math.round(u.hp),u.pet&&pos(u.pet)]),
     foes:g.units.filter(u=>u.team===1&&u.alive).map(u=>[u.mob,...pos(u),u.twIdx,Math.round(u.hp),!!u.combat])});
   const per=team.map(u=>({dmg:u.dmg,gap:0,lag:0,petLag:0}));
-  let travel=0,combat=0,stale=0,prior=0,roomAt=0,idx=0;
+  let travel=0,combat=0,stale=0,prior=0,phaseAt=0,idx=0;
   const cap=k.limit*3;
   const members=()=>team.forEach((u,j)=>Object.assign(r.members[j],{dmg:Math.round(u.dmg),heal:Math.round(u.heal),taken:Math.round(u.taken)}));
   try{
@@ -134,11 +136,16 @@ function simulate(){
           const j=team.findIndex(u=>u.id===e.u);
           if(j>=0)r.members[j].casts++;
         }
-        if(e.k==='kill'&&!e.sum&&expected.includes(e.mob))r.bosses.push([e.mob,round(ksTime(g)),k.sup]);
+        if(e.k==='kill'&&!e.sum&&e.boss){
+          r.bossKills.push(e.mob);
+          if(expected.includes(e.mob))r.bosses.push([e.mob,round(ksTime(g)),k.sup]);
+        }
         if(e.k==='clear'&&e.boss)r.clears.push([e.i,e.boss,e.last]);
+        // 九凤复生会重新进入本体战。每轮单独检查停滞，整场计时和复盘仍含全部阶段。
+        if(e.k==='m6reborn'&&g.boss?.mob==='tg_jiufeng')phaseAt=g.t;
         if(e.k==='ksDone')assert.equal(k.res.time,g.t-k.t0+KS_DEATH_S*k.deaths,'计时错误');
         if(e.k==='ksDeath')r.down.push([round(g.t),rooms[q.where].name,g.byId[e.u]?.name]);
-        if(/^(ks|m[456]|twBreach|losDone|chainEnd|beam|padOk|padBoom|wipe|half|soaked|interrupt)/.test(e.k)){
+        if(/^(ks|m[456]|twBreach|losDone|swap|twinDown|chainEnd|beam|padOk|padBoom|wipe|half|soaked|interrupt)/.test(e.k)){
           r.events[e.k]=(r.events[e.k]||0)+1;
         }
       }
@@ -149,6 +156,8 @@ function simulate(){
         assert.equal(k.sup,Math.min(KS_NEED,groups.reduce((s,v,i)=>s+(q.beaten[i]?v[3]:0),0)),'镇压重复或漏算');
         prior=k.sup;
       }
+      if(q.front>3)assert(r.clears.length>=1,'未过一王先开路');
+      if(q.front>7)assert(r.clears.length>=2,'未过二王先开路');
       if(k.sup<KS_NEED)assert(q.front<10&&!g.cleared&&!k.done,'未满镇压进入尾王');
       if(g.state==='wipe'){
         const saved=[q.where,q.next,k.sup,k.deaths,k.t0,g.t,...q.beaten];
@@ -157,7 +166,7 @@ function simulate(){
         retryStage(g);
         assert.deepEqual([q.where,q.next,k.sup,k.deaths,k.t0,g.t,...q.beaten],saved,'重整进度或计时错误');
         assert(g.state==='play'&&!g.pull&&team.every(u=>u.alive),'重整未恢复全队');
-        stale=travel=0;roomAt=g.t;
+        stale=travel=0;phaseAt=g.t;
         for(const x of per)x.gap=x.lag=x.petLag=0;
       }
       if(g.pull)combat+=TICK;
@@ -169,11 +178,12 @@ function simulate(){
           if(target?.alive&&twRoom(target)<3)warn('追猎目标离开巢穴');
         }
         if(trace&&tick%30===0)console.error(JSON.stringify(snapshot()));
-        if(q.next!==idx){idx=q.next;roomAt=g.t}
+        if(q.next!==idx){idx=q.next;phaseAt=g.t}
         travel=!g.pull?travel+dt:0;
         stale=g.pull&&team.every((u,j)=>u.dmg<=per[j].dmg)?stale+dt:0;
         assert(stale<35,'交战 35 秒全队未打出伤害');
-        assert(travel<65&&g.t-roomAt<270,'脱战寻路或战斗进度停滞');
+        assert(travel<65,'脱战寻路停滞达 65 秒');
+        assert(g.t-phaseAt<270,'同一阶段持续 270 秒仍未完成');
         for(const u of g.units)if(u.alive){
           assert(Number.isFinite(u.hp+u.x+u.y),'坐标或生命非数值');
           assert(twFind(g,...plane(u))>=0,'越界 '+(u.name||u.mob));
@@ -200,8 +210,10 @@ function simulate(){
     assert.equal(out.inTime,out.time<=k.limit);
     assert.equal(out.up,ksUp(out.time,k.limit));
     assert.equal(k.deaths,r.down.length);
-    assert.deepEqual(r.bosses.map(b=>b[0]),expected,'首尾王击杀缺失或重复');
-    assert.deepEqual(r.clears,[[1,expected[0],0],[4,expected[1],1]],'首领奖励事件缺失或重复');
+    assert.deepEqual(r.bosses.map(b=>b[0]),expected,'三场首领击杀缺失或重复');
+    assert.deepEqual(r.bosses.map(b=>b[2]),pressure,'默认路线击杀首领时镇压错误');
+    assert.deepEqual(r.bossKills.slice().sort(),stages.flatMap(i=>DUNGEON[id].stages[i].mobs.map(([m])=>m)).sort(),'首领本体应各击杀一次');
+    assert.deepEqual(r.clears,stages.map((i,j)=>[i,expected[j],+(i===4)]),'首领奖励事件缺失或重复');
     assert.equal(r.events.ksFull,1);
     assert.equal(r.events.ksDone,1);
     assert(groups.every((s,i)=>s.extra||q.beaten[i]),'主路有未清怪组');

@@ -1,12 +1,13 @@
 // 通行、导航目标和已获得的镇压分别记录，跳过绝不等于击杀。
 function twRequired(i){
  const s=groups[i],zone=rooms[s[0]].zone;
- return zone===7||zone===15||twRealm==='ruins'&&zone===9&&s.pack===1
+ return !!TW_BOSS_STAGE[zone]||twRealm==='ruins'&&zone===9&&s.pack===1
 }
 function twFrontier(g){
  const q=g.tw;
  if(!q.beaten[groups.findIndex(s=>s[0]===3)])return 3;
  if(g.dgId==='ruins'&&q.b===9&&!q.beaten[groups.findIndex(s=>s[0]===5&&s.pack===1)])return 5;
+ if(!q.beaten[groups.findIndex(s=>s[0]===7)])return 7;
  return g.ks.sup>=10000?10:9
 }
 function twOpenRoad(g){
@@ -23,7 +24,10 @@ function twUnload(g,room){
  }
  for(const i of q.loaded)if(groups[i][0]===room)q.loaded.delete(i);
  if(room===5&&q.wall&&!q.wall.open)q.wall=null;
- if(room===3||room===10){g.boss=null;g.stage.boss='';g.pads=[];g.beam=null;if(g.dgId!=='ruins')twRealmClear(g)}
+ // 点选下一位首领可提前载入，离开上一场时不能连新场地一起清掉。
+ if(TW_BOSS_STAGE[rooms[room].zone]&&(!g.boss||groups[g.boss.twIdx]?.[0]===room)){
+   g.boss=null;g.stage.boss='';g.pads=[];g.beam=null;twRealmClear(g)
+ }
 }
 function twLoad(g){
  const q=g.tw,stage=groups[q.next][0];
@@ -36,7 +40,7 @@ function twLoad(g){
    if(!wanted.has(s[0])||s[0]>q.front||q.beaten[i]||q.loaded.has(i))continue;
    twSpawn(g,i);q.loaded.add(i)
  }
- if(g.dgId!=='ruins')twRealmLoaded(g);
+ twRealmLoaded(g);
 }
 function twNextPack(g,ignore=-1){
  const q=g.tw,k=g.ks;
@@ -109,6 +113,7 @@ function twStatus(g){
  const q=g.tw;
  if(q.front===3)return '需先击败'+twRealmDefs[g.dgId].boss[0];
  if(q.front===5)return '需先引并封破墙';
+ if(q.front===7)return '需先击败'+twRealmDefs[g.dgId].boss[1];
  if(q.front===9)return '还差 '+Math.ceil((10000-g.ks.sup)/100)+'% 镇压';
  return ''
 }

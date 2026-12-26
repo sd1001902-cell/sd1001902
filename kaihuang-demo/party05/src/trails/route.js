@@ -118,10 +118,17 @@ function twMove(g,u,X,Y,stop=12){
  const step=twStep(g,...plane(u),X,Y,stop);
  return moveTo(u,step.tx-SX,(step.ty-SY)/KY,step.stop)
 }
+// 二号场地保留原来的站位。自动开怪和箭头都指向第一只真身，避免停在空场中心。
+function twPackPoint(g,i){
+ const [room,x,y]=groups[i];
+ if(rooms[room].zone!==12)return [x,y];
+ const [,dx,dy]=DUNGEON[g.dgId].stages[3].mobs[0];
+ return [x+dx,y+dy*KY]
+}
 function twHeading(g){
  const q=g.tw,s=groups[q.next];
  if(!s||q.beaten[q.next]||g.pull||g.state!=='play'||!g.player.alive||twBlast(g))return null;
- const [x,y]=plane(g.player),[,gx,gy]=s;
+ const [x,y]=plane(g.player),[gx,gy]=twPackPoint(g,q.next);
  const {tx,ty}=twStep(g,x,y,gx,gy);
  return {x,y,tx,ty,gx,gy,angle:Math.atan2(ty-y,tx-x),distance:Math.hypot(tx-x,ty-y)}
 }
@@ -137,7 +144,7 @@ function twMarch(g,u){
  if(HUD.mapBig)return;
  const p=g.player,t=g.tank?.alive?g.tank:p,q=g.tw,lead=g.five.walk||g.five.order||g.auto&&!g.manual;
  if(lead&&q.next!=null&&!twBlast(g)){
- const pack=groups[q.next],dx=pack[1],dy=pack[2];
+ const [dx,dy]=twPackPoint(g,q.next);
  if(u===t||!t.alive){if(dist(t,p)>190&&u!==p&&dist(t,unproj(dx,dy))<dist(p,unproj(dx,dy)))return;twMove(g,u,dx,dy,6);return}
  if(u===p){twMove(g,u,dx,dy,137);return}
  }
@@ -177,18 +184,20 @@ function twGuide(g,u){
  if(!twFree(g,x,y,X,Y)&&(!u.cast||dist(u,t)>300))twMove(g,u,X,Y,15);
 }
 function twSpawn(g,i){
- const s=groups[i],ids=s[4].split(' '),n=ids.length,k=g.ks;
- const zone=rooms[s[0]].zone,boss=zone===7||zone===15;
- const id=g.dgId,stage=DUNGEON[id].stages[zone===15?4:boss?1:s[0]>=4?2:0];
+ const s=groups[i],k=g.ks,zone=rooms[s[0]].zone,slot=TW_BOSS_STAGE[zone],boss=!!slot;
+ const id=g.dgId,stage=DUNGEON[id].stages[slot??(s[0]>=4?2:0)];
+ const ids=zone===12?stage.mobs.map(m=>m[0]):s[4].split(' '),n=ids.length;
  const hp=(stage.hpK||1)*ksNorm(id)[boss?1:0]*(boss?ksBossHpK(id,k.lv):1.13*(id==='tiangui'?1.35:id==='ruins'?1:1.25));
  for(let j=0;j<n;j++){
- const m=ids[j],dx=(j-(n-1)/2)*62,P=unproj(s[1]+dx,s[2]+(n===1?0:j%2?21:-16));
+ const m=ids[j],dx=(j-(n-1)/2)*62;
+ const P=zone===12?unproj(s[1],s[2]):unproj(s[1]+dx,s[2]+(n===1?0:j%2?21:-16));
+ if(zone===12){P.x+=stage.mobs[j][1];P.y+=stage.mobs[j][2]}
  const key='trail:'+zone+':'+s.pack+':'+j;
  if(!boss&&k.dead[key])continue;
  const e=mkMob(g,m,LV_CAP,P.x,P.y,{hpK:hp,dmgK:stage.dmgK||1,pack:4800+i});
  e.twIdx=i;e.ksKey=key;e.ksOpt=boss?0:1;ksMark(g,e,stage);if(MOB[m].elite)e.ksBig=1;
- if(boss){g.boss=e;g.stage.boss=m}
- twClamp(g,e);e.hx=e.px=e.x;e.hy=e.py=e.y;if(id==='ruins')twEncounterSpawn(g,e,zone,s.pack);else if(boss)twRealmSpawn(g,e,zone,s.pack);else twRealmMob(g,e,zone,s.pack);
+ if(boss&&m===stage.boss){g.boss=e;g.stage.boss=m}
+ twClamp(g,e);e.hx=e.px=e.x;e.hy=e.py=e.y;if(id==='ruins'&&zone!==12)twEncounterSpawn(g,e,zone,s.pack);else if(boss)twRealmSpawn(g,e,zone,s.pack);else twRealmMob(g,e,zone,s.pack);
  }}
 function twGenerate(g){
  const q=g.tw,where=q.retryRoom??groups[q.next][0];
@@ -199,7 +208,7 @@ function twGenerate(g){
  g.party.forEach((u,i)=>{twResetAI(u);let [x,y]=rooms[where].at;
  const a=unproj(x+[-26,0,31,-67,66][i],y+[-32,21,2,14,23][i]);u.x=u.px=a.x;u.y=u.py=a.y;twClamp(g,u);u.px=u.x;u.py=u.y;u.ai.walkIn=null;
  if(u.pet)Object.assign(u.pet,{x:u.x,y:u.y,px:u.x,py:u.y,tid:0})});
- if(g.dgId!=='ruins')twRealmClear(g);
+ twRealmClear(g);
  twLoad(g)
 }
 function twTick(g,dt){
@@ -240,12 +249,13 @@ function twTick(g,dt){
    q.beaten[i]=true;q.skipped[i]=false;changed=true;
    // 与原五人本共用首领奖励事件。按区域确认击败，不在击杀回调里处理召唤物和假死。
    const zone=rooms[groups[i][0]].zone;
-   if(zone===7||zone===15)ev(g,{k:'clear',i:zone===7?1:4,boss:groups[i][4],last:zone===15?1:0});
+   const slot=TW_BOSS_STAGE[zone];
+   if(slot)ev(g,{k:'clear',i:slot,boss:DUNGEON[g.dgId].stages[slot].boss,last:zone===15?1:0});
    const earned=Math.min(10000-k.sup,groups[i][3]);
    if(earned>0){k.sup+=earned;ev(g,{k:'ksSup',v:earned});if(k.sup===10000)ev(g,{k:'ksFull'})}
  }
  if(fighting)return;
- if(q.beaten[groups.length-1]&&k.sup===10000&&q.beaten[groups.findIndex(s=>s[0]===3)]){
+ if(q.beaten[groups.length-1]&&k.sup===10000&&[3,7].every(r=>q.beaten[groups.findIndex(s=>s[0]===r)])){
    g.result='win';g.state='ending';g.endIn=2.5;g.cleared=true;ksFinish(g);return
  }
  if(changed||q.beaten[q.next]){

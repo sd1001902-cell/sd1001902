@@ -38,9 +38,9 @@ function twRadar(c,g,x,y,w,h,big){
  }
  // 怪组用实际刷新位置。已清掉的组不会重新标成目标。
  for(let i=0;i<groups.length;i++){
-   const [stage,a,b]=groups[i],[u,v]=point([a,b]);
+   const stage=groups[i][0],[u,v]=point(twPackPoint(g,i));
    if(u<x-5||u>x+w+5||v<y-5||v>y+h+5)continue;
-   const done=q.beaten[i],boss=[7,15].includes(rooms[stage].zone);
+   const done=q.beaten[i],boss=!!TW_BOSS_STAGE[rooms[stage].zone];
    if(done){twDisc(c,u,v,1.4*z,'#6eafa6',ring,.55*z);continue}
    if(i===q.next&&guide)twDisc(c,u,v,4.15*z,'#2e2926',gold,.85*z);
    const col=i===q.next?'#ff9b6f':groups[i].extra?'#93e0cc':q.skipped[i]?'#d8ac6c':'#c8786b';
@@ -62,7 +62,7 @@ function twRadar(c,g,x,y,w,h,big){
 function twItinerary(c,g,x,y,w,h,next){
  const row=h/rooms.length,here=g.tw.where;
  for(let i=0;i<rooms.length;i++){
-   const r=rooms[i],cy=y+(i+.5)*row,boss=r.zone===7||r.zone===15;
+   const r=rooms[i],cy=y+(i+.5)*row,boss=!!TW_BOSS_STAGE[r.zone];
    const done=groups.every((s,j)=>s[0]!==i||s.extra||g.tw.beaten[j]),me=i===here;
    const col=me?'#fff0bf':done?'#86c8bf':boss?'#f4a387':'#b5c2d3';
    if(me){rr(c,x,cy-row*.47,w,row*.94,4);c.fillStyle='#354241';c.fill()}
@@ -109,7 +109,7 @@ function twMini(c,g,big){
    rr(c,b.x,b.y,b.w,b.h,5);c.fillStyle=main?'#783827':'#273244';c.fill();c.strokeStyle=main?'#e0b47a':'#a49673';c.lineWidth=1;c.stroke();
    txt(c,title,b.x+b.w/2,b.y+22,'bold 14px '+FONTS,main?'#ffebbf':'#e3d5b5','center',1)
  };
- let note=q.overview?(w<580?'点地名选目的地':'点地名选目的地，虚线为其他路线'):'跳怪不计镇压，尾王前的三个区域可补 20%';
+ let note=q.overview?(w<580?'点地名选目的地':'点地名选目的地，虚线为其他路线'):'跳怪不计镇压，二王后的两个区域可补 20%';
  if(!twCanChange(g)){
    note=twBlast(g)?'等待炸开裂墙':g.pull?'交战中，脱战后可跳怪':'';
    button('close',q.overview?x+w-147:x+w/2-67,134,'返回',false)
@@ -126,7 +126,7 @@ function twMini(c,g,big){
    const opts=[];
    if(!twLocked(g,'b')||!twLocked(g,'a'))opts.push(['route',88,'选路线']);
    if(twCanSkip(g)&&pick==null)opts.push(['skip',93,'跳过这组']);
-   const challenge=active[next]===7?'挑战'+twRealmDefs[g.dgId].boss[0]:active[next]===15?'挑战'+twRealmDefs[g.dgId].boss[1]:groups[q.next].extra||q.skipped[q.next]?'前往补怪':'前往下一组';
+   const challenge=TW_BOSS_STAGE[active[next]]?'挑战'+twBossName(g.dgId,active[next]):groups[q.next].extra||q.skipped[q.next]?'前往补怪':'前往下一组';
    if(valid)opts.push(['walk',139,'前往'+rooms[pick].name,true]);
    else if(pick!=null)opts.push(['clear',119,'取消选择']);
    else if(!g.auto)opts.push(['walk',138,next===q.where?challenge:'前往'+rooms[next].name,true]);

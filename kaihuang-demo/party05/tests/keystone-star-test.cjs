@@ -58,6 +58,11 @@ function exercise(){
   check(!w.open&&g.ks.sup===4500,'引信计时结束前不能开门');
   for(let i=0;i<18;i++)tick(g);
   check(w.open&&w.by==='blast'&&g.ks.sup===6000);
+  g=fresh(12);
+  check.equal(g.ks.sup,7400);
+  check.deepEqual(g.units.filter(e=>e.team===1).map(e=>e.mob),['tusk']);
+  check.equal(g.boss.mob,'tusk');
+  check(!twCanSkip(g)&&twRoomGoal(g,8)<0,'诸怀未死不能上长阶');
   g=fresh(15);check(g.pads.length===4&&g.boss.mob==='golem');
   for(let i=0;i<30*28&&!g.pads.some(p=>p.on);i++)tick(g);
   check(g.pads.some(p=>p.on));
@@ -96,6 +101,7 @@ assert.equal(runs.length,6);
 for(const r of runs){
   assert.equal(r.status,'win');assert.equal(r.sup,10000);
   assert.equal(r.events.twBreach||0,r.b===9?1:0);
-  assert.ok(r.events.padOk&&r.events.beam);
+  assert.ok(r.events.soaked&&r.events.padOk&&r.events.beam);
+  assert.deepEqual(r.clears,[[1,'badger',0],[3,'tusk',0],[4,'golem',1]]);
   console.log('星陨遗迹',r.a,r.b,r.time,'秒',r.deaths,'次倒地');
 }

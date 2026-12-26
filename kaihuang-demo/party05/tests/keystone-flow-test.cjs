@@ -81,14 +81,21 @@ function exercise(){
     check.ok(Math.abs(K.res.time-(g.t-K.t0+KS_DEATH_S*K.deaths))<.5,id+' 计时没算上倒地加时');
     check.equal(K.res.inTime,K.res.time<=K.limit);
     check.equal(K.res.up,ksUp(K.res.time,K.limit));
-    check.deepEqual(clears,[1,4].map(i=>DUNGEON[id].stages[i].boss),id+' 每位首领恰好结算一次');
+    check.deepEqual(clears,[1,3,4].map(i=>DUNGEON[id].stages[i].boss),id+' 每位首领恰好结算一次');
     console.log(id,'两层',Math.round(K.res.time),'/',K.limit,'秒','镇压度',K.sup,'倒地',K.deaths,'团灭',wipes,'分区',visited.size,'词缀',K.aff.join(','));
   });
 
-  // 未击败首领一、镇压未满：终点寻路和实际道路都关闭。
+  // 即使镇压已满，首领一、破墙和首领二也必须依次通过。
   for(const id of KS_DG){
     const g=G=newDungeon(ps,id,5,{auto:true,ks:{lv:2}}), q=g.tw;
-    check.ok(twChoose(g,5,10));
+    check.ok(twChoose(g,5,id==='ruins'?9:10));
+    check.equal(groups.filter(s=>!s.extra).reduce((n,s)=>n+s[3],0),KS_NEED,id+' 主路镇压');
+    check.equal(groups.filter(s=>s.extra).reduce((n,s)=>n+s[3],0),2000,id+' 可选镇压');
+    for(const room of [3,7,10]){
+      const i=groups.findIndex(s=>s[0]===room);
+      check.ok(i>=0&&twRequired(i)&&!groups[i][3]&&!groups[i].extra,id+' 首领应必打且不提供镇压');
+      check.equal(groups.filter(s=>s[0]===room).length,1,id+' 首领区无额外怪组');
+    }
     const closed=()=>{
       check.equal(twRoomGoal(g,10),-1);
       check.equal(twFind(g,...rooms[10].at),-1);
@@ -96,6 +103,17 @@ function exercise(){
     g.ks.sup=KS_NEED;twOpenRoad(g);
     check.equal(q.front,3);closed();
     q.beaten[groups.findIndex(s=>s[0]===3)]=true;
+    if(id==='ruins'){
+      twOpenRoad(g);
+      check.equal(q.front,5);closed();
+      q.beaten[groups.findIndex(s=>s[0]===5&&s.pack===1)]=true;
+    }
+    twOpenRoad(g);
+    check.equal(q.front,7);closed();
+    check.equal(twRoomGoal(g,8),-1);
+    check.equal(twFind(g,...rooms[8].at),-1);
+    check.equal(twNextPack(g),groups.findIndex(s=>s[0]===7));
+    q.beaten[groups.findIndex(s=>s[0]===7)]=true;
     g.ks.sup=KS_NEED-1;twOpenRoad(g);
     check.equal(q.front,9);closed();
     g.ks.sup++;twOpenRoad(g);

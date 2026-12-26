@@ -51,7 +51,8 @@ function tests(){
   function defeat(g){
     const q=g.tw,index=q.next,s=groups[index],before=g.ks.sup;
     const list=patrol(g).filter(e=>e.twIdx===index);
-    assert.equal(list.length,s[4].split(' ').length);
+    if(s[0]===7)assert.deepEqual(list.map(e=>e.mob),DUNGEON[g.dgId].stages[3].mobs.map(m=>m[0]));
+    else assert.equal(list.length,s[4].split(' ').length);
     engage(g,list[0],g.tank);
     assert(!twCanSkip(g)&&!twHeading(g));
     assert(patrol(g).every(e=>!!e.combat===(e.twIdx===index)),'误拉旁边的怪');
@@ -71,10 +72,29 @@ function tests(){
     assert.deepEqual(rooms.map(r=>r.zone),[2,q.a,6,7,8,q.b,11,12,13,14,15]);
     assert.equal(groups.filter(s=>!s.extra).reduce((acc,s)=>acc+s[3],0),KS_NEED);
     assert.equal(groups.filter(s=>s.extra).reduce((acc,s)=>acc+s[3],0),2000);
+    assert.deepEqual(groups.filter(s=>s.extra).map(s=>s[0]),[8,8,9,9],'四组替代怪只能在二王后');
     assert(patrol(g).every(e=>twFind(g,...plane(e))>=0),'出生点越界');
     const p=g.player,probe={px:p.x,py:p.y,x:p.x+2400,y:p.y};
     twClamp(g,probe);
     assert(twFind(g,...plane(probe))>=0&&probe.x<p.x+2300,'位移穿墙');
+  }
+  function gates(g){
+    const q=g.tw,k=g.ks;
+    const cleared=room=>q.beaten[groups.findIndex(s=>s[0]===room)];
+    const wall=g.dgId==='ruins'&&q.b===9&&!q.beaten[groups.findIndex(s=>s[0]===5&&s.pack===1)];
+    const locked=!cleared(3)?3:wall?5:!cleared(7)?7:0;
+    const last=locked||(k.sup<KS_NEED?9:10);
+    assert.equal(q.front,last,g.dgId+' 实际通行边界不符');
+    for(const room of [3,7,10]){
+      const i=groups.findIndex(s=>s[0]===room);
+      assert(twRequired(i),'首领不可跳过');
+      assert.equal(twRoomGoal(g,room),room<=last&&!cleared(room)?i:-1,'不能跨首领选路');
+    }
+    if(last<10)assert(!twSelectRoom(g,last+1),'不能绕过前置门槛');
+    // 独立验证满镇压也不能代替击杀首领或破墙，随后恢复真实进度。
+    const earned=k.sup;
+    k.sup=KS_NEED;assert.equal(twFrontier(g),locked||10);
+    k.sup=earned;
   }
   function taunt(g){
     const t=g.tank,target=patrol(g).find(e=>e.twIdx===0),idle=patrol(g).find(e=>e.twIdx===1);
@@ -126,6 +146,21 @@ function tests(){
     assert.equal(g.result,'win');
     assert.equal(g.ks.sup,KS_NEED)
   }
+  function directBoss(id){
+    // 一王房内远点二王，切换回沿路小怪后再次选择二王。离开一王房不能误卸预载的二王。
+    const g=make(id),q=g.tw,boss=DUNGEON[id].stages[3].boss;
+    assert(twChoose(g,4,10)&&twSelectRoom(g,3));walk(g);defeat(g);
+    assert.equal(g.ks.sup,0);assert.equal(q.where,3);assert.equal(q.front,7);
+    assert(twSelectRoom(g,7));assert.equal(g.boss?.mob,boss);
+    assert(twSelectRoom(g,4));assert(!g.boss&&!g.twins&&!g.tw.arena,'改选小怪时应卸载二王');
+    assert(twSelectRoom(g,7));
+    const ready=g.boss;
+    walk(g);
+    assert(ready&&g.boss===ready&&g.stage.boss===boss,id+' 跨区误卸首领');
+    if(boss==='qinpi')assert.equal(g.twins?.length,2,'双禽同命丢失');
+    defeat(g);
+    assert.equal(g.ks.sup,0);assert.equal(q.front,9);assert(!twSelectRoom(g,10));
+  }
   function simulated(id,a,b){
     const g=make(id,true,[KS_WEEK[(a*2+b)%KS_WEEK.length]]);
     for(const u of g.party)if(u.kind==='bot'){
@@ -153,10 +188,11 @@ function tests(){
     assert(!normal.star&&!normal.stages.some(s=>s.fork));
     assert(dg.trail&&dg.stages.length===1);
     taunt(make(id));
+    directBoss(id);
     for(const a of [3,4,5])for(const b of [9,10]){
       const g=make(id),q=g.tw,k=g.ks;
       assert(twChoose(g,a,b));inspect(g);
-      assert.equal(q.front,3);assert(!twSelectRoom(g,4));
+      gates(g);
       // 广场两队都能跳，进支路后折返补一队，另一队用后半程侧翼替代。
       assert(twSkip(g)&&twSkip(g));assert.equal(k.sup,0);assert(q.skipped[0]&&q.skipped[1]);
       walk(g);assert(k.go&&twLocked(g,'a'));assert(!twChoose(g,a===5?4:5,b));
@@ -167,8 +203,8 @@ function tests(){
       let extra=0,verified=false;
       for(let n=0;n<=groups.length&&g.state==='play';n++){
         const i=q.next,s=groups[i],r=s[0];
+        gates(g);
         if(twRequired(i))assert(!twSkip(g),'不能跳过首领或破墙守卫');
-        if(k.sup<KS_NEED)assert(!twSelectRoom(g,10),'镇压不足不能直达尾王');
         if(s.extra)extra++;
         walk(g);inspect(g);
         if(r===6&&!verified){
@@ -192,7 +228,7 @@ function tests(){
     }
   }
   assert(cases>0);
-  console.log('通过 · 秘境分区、跨区联动、群嘲隔离、双向指路、团灭、折返与侧翼补怪',cases,'组');
+  console.log('通过 · 秘境三王门禁、跨区联动、群嘲隔离、双向指路、团灭、折返与侧翼补怪',cases,'组');
 }
 const disk=new Map(),math=Object.create(Math);
 let seed=4091;

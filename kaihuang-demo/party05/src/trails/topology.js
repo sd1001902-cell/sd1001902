@@ -42,13 +42,13 @@ function twConfigure(a,b){
  twPlates.push(plate(cave?7:8,-4160));road(-3345,-2970,cave?1:2,196);road(-4000,-3653,cave?1:2,cave?251:156);
  zone(11,'地下暗河',-4880,9,-4636,[lane(-4705,-4255,98),hall(-4876,246,470)],[-4520,-4690,[-81,-4765],[114,-4970],-5050],[[-93,-4770,7,'shard shard shard acolyte'],[132,-4986,7,(a===4?'':'zealot ')+'zealot zealot acolyte shard']]);
  road(-4696,-4320,cave?1:2,219);
- zone(12,'诸怀兽栏',-5650,12,-5442,[lane(-5500,-5000,109),hall(-5641,213,364)],[-5330,-5490,-5650,-5810],[[0,-5680,5,'hook cboar greymane']]);road(-5480,-5088,0,237);
- zone(13,'登星长阶',-6500,10,-6269,[lane(-6390,-5755,100),hall(-6490,223,425)],[-6060,-6350,[-78,-6420],[103,-6588],-6660],[[-98,-6410,5,'zealot zealot acolyte acolyte'],[124,-6600,5,'shard shard shard hpriest']]);road(-6320,-5820,0,220);
+ zone(12,'诸怀兽栏',-5650,12,-5442,[lane(-5500,-5000,109),hall(-5650,258,455)],[-5330,-5490,-5650,-5810],[[0,-5650,0,'tusk']]);road(-5480,-5088,0,237);
+ zone(13,'登星长阶',-6500,10,-6269,[lane(-6390,-5755,100),hall(-6490,223,425)],[-6060,-6350,[-78,-6420],[103,-6588],-6660],[[-98,-6410,7,'zealot zealot acolyte acolyte'],[124,-6600,8,'shard shard shard hpriest']]);road(-6320,-5820,0,220);
  zone(14,'观星殿',-7790,11,-7520,[lane(-7640,-6610,130),hall(-7773,252,474)],[-7020,-7410,-7600,[-100,-7670],[100,-7890],-7980],[[-126,-7660,5,'hook zealot zealot acolyte'],[126,-7900,6,'shardmom shard shard hpriest']]);road(-7580,-6675,0,276);
  zone(15,'封印星台',SY,13,SY+208,[lane(SY+222,-7918,116),Array.from({length:40},(_,i)=>[SX+500*Math.cos(TAU*i/40),SY+500*KY*Math.sin(TAU*i/40)])],[-8260,SY+266,SY+147,SY-70*KY],[[0,SY-70*KY,0,'golem']]);road(SY+304,-7990,0,251);
  // 正常主路正好 100%。侧翼守卫可替换被绕开的小怪，不计入默认清怪路线。
  for(const [room,dx,y,mobs] of [
-   [7,-275,-5560,'zealot zealot acolyte'],
+   [8,-302,-6540,'zealot zealot acolyte'],
    [8,320,-6430,'shard shard shard acolyte'],
    [9,-308,-7850,'zealot zealot hpriest'],
    [9,304,-7640,'acolyte zealot zealot shard']

@@ -131,6 +131,24 @@ function scenes(){
     assert(g.tw.skipped[0]&&!g.tw.beaten[0]&&!g.ks.sup);
   }
   size(844,390);
+  // 用分区重整快照验证全图的点选门槛。未打二王不能提前越过，二王后仍需满镇压。
+  for(const [a,b] of routes){
+    const g=start(a,b),q=g.tw;
+    for(const [room,limit] of [[7,7],[8,9],[10,10]]){
+      q.where=q.reached=room;
+      q.next=groups.findIndex(s=>s[0]===room);
+      q.beaten=groups.map((s,i)=>i<q.next&&!s.extra);
+      g.ks.sup=groups.reduce((v,s,i)=>v+(q.beaten[i]?s[3]:0),0);
+      retryStage(g);slowTick();tap(HUD.map);
+      if(!q.overview)click('toggle');
+      for(let i=7;i<=10;i++){
+        click('room',i);twMini(CX,g,true);
+        assert.equal(!!find('walk'),room<=i&&i<=limit,'首领区点选错误 '+[district,a,b,room,i]);
+        checks++;
+      }
+      click('close');
+    }
+  }
   for(const [a,b] of routes){
     const g=start(a,b,0),[ox,oy]=rooms[0].art||[];
     // 每张图用摇杆直接走出起点。星陨三条岔道分别绕左、中、右。

@@ -274,7 +274,7 @@ function ksOptAlive(G) {
 function ksTick(G, dt) {
   const K = G.ks; if (!K || K.done || G.state !== 'play') return;
   let fighting = false, boss = null, left = false;
-  for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy) boss = u } else if (!u.ksOpt) left = true }
+  for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy && !(G.tw && (u.m4of || u.down > 0))) boss = u } else if (!u.ksOpt) left = true }
   // 打完可选小怪、或者小怪厅里只打了一队可选的：回到没开打的状态，门和寻路照常；必打的都死了就让本区照常清场
   if (!G.tw && !G.stage.fork && G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
   if (!G.tw && !G.stage.fork && !fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);

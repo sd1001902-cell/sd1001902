@@ -91,11 +91,13 @@ function sim(){
       u.ksName=null;
     }
     let wipes=0,deaths=0,enr=0,st=g.t,room=q.where,progress=g.t,next=q.next,stalled=false;
-    const at=[],segs=[],segment=()=>segs.push(rooms[room].name+':'+Math.round(g.t-st));
+    const clears=[],at=[],segs=[],segment=()=>segs.push(rooms[room].name+':'+Math.round(g.t-st));
     const cap=K.limit*3;
     for(let n=0;n<400000&&!g.result;n++){
       tickG(g);
-      if(DIAG)for(const e of g.ev){
+      for(const e of g.ev){
+        if(e.k==='clear'&&e.boss)clears.push([e.i,e.boss,e.last]);
+        if(!DIAG)continue;
         if(e.k==='enrage')enr++;
         if(e.k==='soaked')console.log('震地分摊',seed,lv,Math.round(g.t),'秒',e.n,'人');
       }
@@ -113,10 +115,11 @@ function sim(){
     deaths=K.deaths;const bots=g.party.filter(u=>u.kind==='bot'),bil=+(bots.reduce((a,u)=>a+(u.il||0),0)/bots.length).toFixed(1);
     if(DIAG){
       segment();
-      console.log('  ',gear,dg,lv,aff.join('+'),Math.round(ksTime(g)),g.result||(stalled?'脱战停滞':'没打完'),'路线',q.a,q.b,'镇压',K.sup/100+'%','灭',wipes,'在',at.join(','),'倒地',K.deaths,'狂暴',enr,'分段',segs.join(' '));
+      console.log('  ',gear,dg,lv,aff.join('+'),Math.round(ksTime(g)),g.result||(stalled?'脱战停滞':'没打完'),'路线',q.a,q.b,'镇压',K.sup/100+'%','灭',wipes,'在',at.join(','),'倒地',K.deaths,'狂暴',enr,'已过首领',clears.map(c=>c[1]).join('/'),'分段',segs.join(' '));
     }
     if(g.result!=='win'||!K.res)return {win:false,wipes,deaths,time:ksTime(g),inTime:false,up:-1,bil,stalled};
     assert.equal(K.res.sup,KS_NEED);
+    assert.deepEqual(clears,[1,3,4].map(i=>[i,DUNGEON[dg].stages[i].boss,+(i===4)]),dg+' 三场首领顺序或结算错误');
     return {win:true,wipes,deaths,time:K.res.time,inTime:K.res.inTime,up:K.res.up,bil};
   }
 }

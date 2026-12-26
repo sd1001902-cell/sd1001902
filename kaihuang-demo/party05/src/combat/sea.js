@@ -202,8 +202,9 @@ function m5RingSpot(G, R, u) {
 }
 /* 往哪躲：背着 (x, y) 跑，快到墙了贴着墙切过去 */
 function m5Away(G, u, x, y) {
-  const dx = u.x - x, dy = u.y - y, d = len2(dx, dy) || 1, B = G.bounds, hw = B.w / 2 - 90, hh = B.h / 2 - 90; let vx = dx / d, vy = dy / d;
-  if (Math.abs(u.x) > hw && vx * u.x > 0) { vx = 0; vy = vy >= 0 ? 1 : -1 } if (Math.abs(u.y) > hh && vy * u.y > 0) { vy = 0; vx = vx >= 0 ? 1 : -1 }
+  const dx = u.x - x, dy = u.y - y, d = len2(dx, dy) || 1, B = G.tw?.arena || G.bounds, hw = B.w / 2 - 90, hh = B.h / 2 - 90; let vx = dx / d, vy = dy / d;
+  const rx = u.x - (B.x || 0), ry = u.y - (B.y || 0);
+  if (Math.abs(rx) > hw && vx * rx > 0) { vx = 0; vy = vy >= 0 ? 1 : -1 } if (Math.abs(ry) > hh && vy * ry > 0) { vy = 0; vx = vx >= 0 ? 1 : -1 }
   u.mx = vx; u.my = vy;
 }
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了站着打；0 = 没活 */

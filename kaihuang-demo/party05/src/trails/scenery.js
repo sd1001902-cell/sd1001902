@@ -21,7 +21,7 @@ function twDress(c,g,L,T,R,B){
  for(const r of twRoads){
    let w=r.width/[.21,.219,.235][r.kind],x=r.x-w/2;
    if(r.top>B||r.bot<T||x>R||x+w<L)continue;
-   if(r.bot===-2090&&!g.tw.beaten[groups.findIndex(t=>t[0]===3)])continue;
+   if(r.bot===-2090&&g.tw.front<4||r.bot===-5820&&g.tw.front<8||r.bot===-7990&&g.tw.front<10)continue;
    c.drawImage(twTiles[14+r.kind],x,r.top,w,r.bot-r.top)
  }
  if(!FX.low){

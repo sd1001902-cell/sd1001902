@@ -112,6 +112,7 @@ function exercise(){
     }
   }
   check.equal(G.state,'done','二层以上的本能打完');
+  check.deepEqual(Object.keys(G.ks.khOr||{}),['badger','tusk','golem'],'星陨实战三场首领都应进入橙装判定');
   check.ok(!CH.khLoot||!CH.khLoot.length,'秘境首领不进普通战利品');
   check.ok(G.ks.res,'有结算');check.ok(G.ks.go&&G.ks.res.time>60,'开怪以后才开始计时');
   const res=G.ks.res;

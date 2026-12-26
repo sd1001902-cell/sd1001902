@@ -18,6 +18,12 @@ function exercise(){
     check.ok(b,modal.title+' 缺少 '+label);return b.fn;
   };
   const step=g=>{tickG(g);metaEvents();g.ev.length=0};
+  // 观察实际掉落判定，保留真实概率、保底和背包逻辑。
+  const roll=khOrangeRoll,rolls=[];
+  khOrangeRoll=(who,boss,ks,random)=>{
+    if(ks){check.ok(khOrangeEligible(who,boss,ks),boss+' 缺少秘境橙装资格');rolls.push(boss)}
+    return roll(who,boss,ks,random)
+  };
   const loaded=(g,i)=>g.units.filter(e=>e.team===1&&e.alive&&e.twIdx===i);
   const fresh=(g,where)=>{
     check.ok(G===g);check.equal(g.state,'play');check.equal(g.tw.where,where);
@@ -42,6 +48,7 @@ function exercise(){
     check.ok(G===g,'旧放弃按钮不应带走新进度');check.equal(g.nid,id,'只重试一次');
   };
   for(const id of KS_DG){
+    rolls.length=0;
     CH.keystone={dg:id,lv:6,wk:weekKey(Date.now())};
     check.ok(ksStart());
     const g=G,k=g.ks,q=g.tw;
@@ -69,39 +76,55 @@ function exercise(){
     engage(g,loaded(g,0)[0],g.tank);step(g);khRetreatPrompt();
     button('撤回重整')();fresh(g,0);check.ok(!g.khBasic&&!g.auto,'手动玩家撤退后仍为手动');
     check.equal(k.sup,groups[1][3]);check.ok(!loaded(g,1).length);
-    // 两处首领战分别团灭。保留路线、计时和已打进度，首领与机制回到开战前。
-    for(const room of [3,10]){
-      const i=groups.findIndex(s=>s[0]===room),boss=groups[i][4];
+    // 三处首领战分别团灭。保留路线、计时和已打进度，首领与机制回到开战前。
+    const cleared=[];
+    for(const [room,stage] of [[3,1],[7,3],[10,4]]){
+      const i=groups.findIndex(s=>s[0]===room),boss=DUNGEON[id].stages[stage].boss;
       q.where=q.reached=room;q.next=i;q.beaten=groups.map((s,j)=>j>0&&j<i);q.skipped[0]=true;
-      k.sup=room===3?3000:KS_NEED;
+      k.sup=room===10?KS_NEED:groups.slice(1,i).reduce((sum,s)=>sum+s[3],0);
       khRegroup();fresh(g,room);
-      check.equal(g.boss.mob,boss);
-      const old=g.boss;engage(g,old,g.tank);step(g);old.hp=1;
+      check.equal(g.stage.boss,boss);
+      const old=g.boss;engage(g,old,g.tank);step(g);
+      if(boss==='qinpi'){
+        kill(g,old,g.player);step(g);
+        check.ok(old.down>0&&!q.beaten[i]&&!k.khOr?.[boss],'双禽垂死不能提前结算');
+      }else old.hp=1;
       g.zones.push({});k.pools.push({});k.fire={};
       setAuto(true);wipe(g);
       check.ok(q.skipped[0]&&!q.beaten[0]);check.equal(q.next,i);
       check.ok(g.auto);check.ok(!g.byId[old.id]);check.notEqual(g.boss,old);
       check.equal(g.boss.hp,g.boss.hpMax);check.equal(g.boss.hp,old.hpMax);
       check.ok(!k.khOr?.[boss],'团灭不应触发橙装判定');
+      check.deepEqual(rolls,cleared,'重试时不能重复判定之前的首领');
+      check.ok(loaded(g,i).every(e=>e.hp===e.hpMax&&!e.down),'重试要重置所有首领');
       const enemy=g.boss;engage(g,enemy,g.tank);kill(g,enemy,g.player);
       step(g);
+      if(boss==='qinpi'){
+        check.ok(enemy.down>0&&enemy.alive&&!q.beaten[i]&&!k.done&&!k.khOr?.[boss]);
+        const other=loaded(g,i).find(e=>e!==enemy);
+        check.ok(other&&other.combat);kill(g,other,g.player);step(g);
+        check.ok(!enemy.alive&&!other.alive);
+      }
       if(boss==='tg_jiufeng'){
         check.ok(enemy.m6egg&&enemy.alive&&!q.beaten[i]&&!k.done&&!k.khOr?.[boss],'涅槃化茧时不能提前结算');
         kill(g,enemy,g.player);step(g);
       }
       check.ok(q.beaten[i]);check.equal(k.khOr?.[boss],1,'每个首领都应进入正式橙装判定');
+      cleared.push(boss);check.deepEqual(rolls,cleared);
+      check.equal(khOrangeKsClear(CH,g,boss),null,'同一首领重复上报必须无效');
+      check.deepEqual(rolls,cleared);
       check.ok(!CH.khLoot?.length,'不发普通本战利品');
-      if(room===3)check.ok(!k.done&&!k.paid);
+      if(room!==10)check.ok(!k.done&&!k.paid);
     }
-    check.equal(q.wipes,2);check.equal(k.deaths,10);
+    check.equal(q.wipes,3);check.equal(k.deaths,15);
     check.equal(g.result,'win');check.ok(k.done&&k.paid&&k.out&&k.saved);
-    check.equal(k.res.deaths,10);check.equal(CH.ksBest[id].lv,6);
-    check.equal(Object.keys(k.khOr).length,2);
+    check.equal(k.res.deaths,15);check.equal(CH.ksBest[id].lv,6);
+    check.deepEqual(Object.keys(k.khOr),cleared);
     const bag=CH.bag.length,score=CH.ksScore,key={...CH.keystone};
     retryStage(g);khRegroup();check.equal(g.result,'win');
     check.equal(ksPayNow(g),k.out);check.equal(CH.bag.length,bag);check.equal(CH.ksScore,score);
     for(let j=0;j<300&&g.state!=='done';j++)step(g);
-    check.equal(g.state,'done');ksShowResult();
+    check.equal(g.state,'done');check.deepEqual(rolls,cleared);ksShowResult();
     const again=button('下一把'),home=button('回城');
     again();if(modal.title==='临时补位')button('继续出发')();
     home();again();
@@ -110,7 +133,7 @@ function exercise(){
     const drop=Math.max(KS_MIN,key.lv-1);check.equal(CH.keystone.lv,drop);
     enterCity();loadGame();check.equal(CH.keystone.lv,drop);
     check.equal(CH.ksBest[id].lv,6);check.equal(CH.bag.length,bag);
-    console.log(id,'重整、两次首领团灭、正式结算与下一把通过');
+    console.log(id,'重整、三次首领团灭、逐场橙装判定、正式结算与下一把通过');
   }
   // 分区快照只测重生位置。分支按 3×2 切换，避免只测默认路线。
   let stations=0;

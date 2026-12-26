@@ -83,7 +83,7 @@ function twHint(c,g){
  if(g.pull||twBlast(g)||HUD.mapBig||g.state!=='play'||FX.banner)return;
  let q=g.tw,stage=groups[q.next][0];
  const goal=rooms[stage].name;
- if(q.where===stage&&(stage===3||stage===10)&&g.boss)return;
+ if(q.where===stage&&TW_BOSS_STAGE[rooms[stage].zone]&&g.boss)return;
  let t=q.where===stage?goal+' · 第'+(groups[q.next].pack+1)+'组':('前往'+goal);
  if(groups[q.next].extra||q.skipped[q.next])t='补足镇压 · '+goal;
  if(g.five.walk)t+=' · 寻路中';

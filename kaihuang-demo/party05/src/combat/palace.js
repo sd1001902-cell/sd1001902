@@ -52,10 +52,11 @@ function m4Fire(G, e, a) {
     case 'mirror': {      // 九尾幻身：化烟，真身随机落在四个点里的一个，另外三个点是幻象
       const spots = G.stage.foxAt; if (!spots || M.mir || M.cc || M.charm) return false;
       const ri = Math.floor(G.rnd() * spots.length), fakes = [], ox = e.x, oy = e.y;
-      e.x = e.px = spots[ri][0]; e.y = e.py = spots[ri][1]; e.face = datan2(160 - e.y, -e.x); e.swing = null; e.act = 'raise'; e.actT = 0; e.stun = .6;
+      const cx = G.tw?.arena?.x || 0, cy = (G.tw?.arena?.y || 0) + 160;
+      e.x = e.px = spots[ri][0]; e.y = e.py = spots[ri][1]; e.face = datan2(cy - e.y, cx - e.x); e.swing = null; e.act = 'raise'; e.actT = 0; e.stun = .6;
       spots.forEach((q, i) => {
         if (i === ri) return; const f = mkMob(G, 'xg_huan', e.lv, q[0], q[1], {}); f.kind = 'boss'; f.combat = true; f.combatT = G.t; f.pow = e.pow; f.m4of = e.id; f.m4bolt = 1.2 + G.rnd() * 1.5;
-        f.face = datan2(160 - q[1], -q[0]); f.act = 'raise'; f.actT = 0; if (G.tank && G.tank.alive) addThreat(f, G.tank, 1e9); fakes.push(f.id);      // 幻象只盯着坦克（坦克就不会去嘲讽它们）
+        f.face = datan2(cy - q[1], cx - q[0]); f.act = 'raise'; f.actT = 0; if (G.tank && G.tank.alive) addThreat(f, G.tank, 1e9); fakes.push(f.id);      // 幻象只盯着坦克（坦克就不会去嘲讽它们）
       });
       M.mir = { e: e.id, t: a.t, dur: a.t, hp0: e.hp, need: e.hpMax * a.need * ksNeedK(G), a, fakes, pops: 0, ri };
       const onFake = z => spots.some((q, j) => j !== ri && len2(q[0] - z.x, q[1] - z.y) <= z.r + 50);      // 化烟把幻象脚下已经铺着的灼地、箭雨、毒雾、兽夹吹散（不然幻象一落地就挨打，算不到谁头上）

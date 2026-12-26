@@ -27,7 +27,7 @@ function run(){
         q.where=i;retryStage(g);
       }else if(i)nextStage(g);
       const zone=g.tw?rooms[i].zone:0;
-      const original=zone===7?DUNGEON[dg].stages[1]:zone===15?DUNGEON[dg].stages[4]:null;
+      const original=DUNGEON[dg].stages[({7:1,12:3,15:4})[zone]];
       if(g.tw)assert.equal(g.boss?.mob,original?.boss,dg+' 第 '+zone+' 区首领');
       function verify(e,boss){
         if(lv){
@@ -49,15 +49,19 @@ function run(){
       verify(m,false);
       list.push(['召唤',m.hpMax,m.pow]);
       if(lv){
-        const base=MOB[b.mob].hp*lvK(b.lv)*(original.hpK||1)*ksNorm(dg)[1]*g.hpT*(KH_BOSS_HP[dg]||1);
-        assert.equal(b.hpMax,Math.round(base*(boost?bonus(dg,lv):1)),dg+' '+lv+' '+b.mob+' 原关卡生命');
-        assert.equal(b.pow,lvK(b.lv)*(original.dmgK||1),dg+' '+lv+' '+b.mob+' 原关卡攻击');
-        if(dg==='xuangong')assert.ok(Math.abs(b.hpMax*ksNeedK(g)-base/Math.sqrt(g.ks.sc))<1,'限时伤害要求不变');
+        const bodies=g.units.filter(e=>e.team===1&&!e.sumBy);
+        assert.deepEqual(bodies.map(e=>e.mob),original.mobs.map(([id])=>id),dg+' 首领阵容');
+        for(const body of bodies){
+          const base=MOB[body.mob].hp*lvK(body.lv)*(original.hpK||1)*ksNorm(dg)[1]*g.hpT*(KH_BOSS_HP[dg]||1);
+          assert.equal(body.hpMax,Math.round(base*(boost?bonus(dg,lv):1)),dg+' '+lv+' '+body.mob+' 原关卡生命');
+          assert.equal(body.pow,lvK(body.lv)*(original.dmgK||1),dg+' '+lv+' '+body.mob+' 原关卡攻击');
+          if(dg==='xuangong')assert.ok(Math.abs(body.hpMax*ksNeedK(g)-base/Math.sqrt(g.ks.sc))<1,'限时伤害要求不变');
+        }
       }
     }
     if(g.tw){
       assert.equal(g.ks.limit,720);
-      assert.deepEqual(list.filter(([id])=>MOB[id]?.boss).map(([id])=>id),[1,4].map(i=>DUNGEON[dg].stages[i].boss));
+      assert.deepEqual(list.filter(([id])=>MOB[id]?.boss).map(([id])=>id),[1,3,4].flatMap(i=>DUNGEON[dg].stages[i].mobs.map(([id])=>id)));
     }
     return {list,clock:g.ks?.limit,power:g.ks?.dmgK};
   }
@@ -90,19 +94,23 @@ function run(){
       });
     }
   }
-  assert.equal(bosses,10*19);assert.ok(ordinary>0);
+  assert.equal(bosses,16*19);assert.ok(ordinary>0);
   ksBossHpK=bonus;
   // 诸怀：高层分摊时坦克补位、刺客留在圈内，点燃不带回人群。
   for(const lv of [14,15,20]){
-    // 诸怀已离开长图，保留独立机制回归，用原五人本单独挂上层数规则。
-    const g=newDungeon(ps,'ruins',1234);
-    ksInit(g,'ruins',{lv,aff:['bifang']});
-    while(g.stageI<g.dg.stages.length-1&&g.boss?.mob!=='tusk')nextStage(g);
+    const g=newDungeon(ps,'ruins',1234,{ks:{lv,aff:['bifang']}}),q=g.tw;
+    q.where=7;q.next=groups.findIndex(s=>s[0]===q.where);
+    assert.ok(q.next>=0);
+    q.beaten=groups.map((s,i)=>i<q.next&&!s.extra);
+    g.ks.sup=groups.reduce((n,s,i)=>n+(q.beaten[i]?s[3]:0),0);
+    retryStage(g);
+    assert.equal(g.ks.sup,7400);
     assert.equal(g.boss.mob,'tusk');
     const tank=g.tank,rogue=g.party.find(u=>u.cls==='rogue');
-    g.zones.push({s:g.boss.id,kind:'soak',x:0,y:0,r:95,t:3});
-    tank.x=300;tank.y=0;tank.mx=0;
-    rogue.x=20;rogue.y=0;rogue.cds.r_step=0;
+    const {x,y}=g.boss;
+    g.zones.push({s:g.boss.id,kind:'soak',x,y,r:95,t:3});
+    tank.x=x+300;tank.y=y;tank.mx=0;
+    rogue.x=x+20;rogue.y=y;rogue.cds.r_step=0;
     assert.equal(mechDuty(g,tank),lv>=15?1:0);
     assert.equal(tank.mx<0,lv>=15);
     assert.equal(mechDuty(g,rogue),2);
@@ -124,4 +132,4 @@ function run(){
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(js.replace('/* party05-end */',()=> 'globalThis.result=('+run+')()'),env,{timeout:30000});
-console.log('通过 · 秘境 2–20 层十首领生命与伤害、召唤、门槛、重开及独立诸怀分摊，普通五人本不变',env.result);
+console.log('通过 · 秘境 2–20 层十五场首领（十六个本体）生命与伤害、召唤、门槛、重开及诸怀分摊，普通五人本不变',env.result);

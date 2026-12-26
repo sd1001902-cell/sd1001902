@@ -84,7 +84,7 @@ function twRealmGround(c,g,L,T,R,B){
    }
  }
  for(const [i,p] of twPlates.entries()){
-   const boss=p.zone===7||p.zone===15;
+   const boss=!!TW_BOSS_STAGE[p.zone];
    const w=p.w*(boss?1.25:1.26),h=p.h*(boss?1.34:1.39),x=p.x-w/2,y=p.y-h*.51;
    if(x+w<L||x>R||y+h<T||y>B)continue;
    // 岔路有两个不同落脚点，汇合后复用该地貌的地表。
@@ -97,7 +97,7 @@ function twRealmGround(c,g,L,T,R,B){
  for(const [i,r] of twRoads.entries()){
    const a=r.points[0],b=r.points[r.points.length-1];
    if(a[1]<T-340||b[1]>B+340)continue;
-   if(i===4&&g.tw.front<4||i===11&&g.tw.front<10)continue;
+   if(i===4&&g.tw.front<4||i===9&&g.tw.front<8||i===11&&g.tw.front<10)continue;
    const {x,y,w,h,frame}=r.sprite||(r.sprite=twRoadSprite(r,i<4?0:1));
    if(x+w>=L&&x<=R&&y+h>=T&&y<=B)c.drawImage(frame,x,y,w,h)
  }

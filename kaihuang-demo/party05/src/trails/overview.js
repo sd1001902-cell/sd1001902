@@ -86,7 +86,7 @@ function twOverview(c,g,x,y,w,h){
  const size=clamp(Math.floor(w/48),12,15);
  for(const [key,[X,Y,sign]] of Object.entries(pins)){
    const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where,chosen=on&&q.selectedRoom===i;
-   const boss=zone===7||zone===15,done=!!info[i]?.cleared,missed=!!info[i]?.skipped;
+   const boss=!!TW_BOSS_STAGE[zone],done=!!info[i]?.cleared,missed=!!info[i]?.skipped;
    const cx=px(X),cy=py(Y),name=rooms[i]?.name||twLane(zone);
    const sz=on?size:Math.max(11,size-1),bw=Math.min(w*.103,sz*4+12),side=Math.abs(sign)===2;
    const lx=side?cx+Math.sign(sign)*(sz*2+16):cx,ly=cy+(side?-4:sign*(boss?23:20));
@@ -100,7 +100,7 @@ function twOverview(c,g,x,y,w,h){
  }
  for(const [key,[X,Y]] of Object.entries(pins)){
    const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where;
-   twAtlasBadge(c,px(X),py(Y),zone===7||zone===15,here,on&&q.selectedRoom===i,
+   twAtlasBadge(c,px(X),py(Y),!!TW_BOSS_STAGE[zone],here,on&&q.selectedRoom===i,
       i===groups[q.next]?.[0],info[i]?.cleared,info[i]?.skipped,on,pins[zone][2]===-1)
  }
  c.restore();return hits

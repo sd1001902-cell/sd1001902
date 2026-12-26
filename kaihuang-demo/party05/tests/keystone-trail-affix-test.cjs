@@ -23,6 +23,8 @@ function exercise(){
   for(const dg of KS_DG){
     const plain=newDungeon(ps,dg,107,{auto:true});
     check.ok(!plain.tw&&!plain.ks&&plain.dg.stages.length>1);
+    const stages=[1,3,4],expected=stages.map(i=>[i,DUNGEON[dg].stages[i].boss,i===4?1:0]);
+    check.deepEqual(plain.dg.stages.flatMap((s,i)=>s.boss?[i]:[]),stages,'普通本三场首领顺序不变');
     const current=newDungeon(ps,dg,107,{auto:true,ks:{lv:8}});
     check.deepEqual(current.ks.aff,ksAffixes(8));
     check.ok(!current.ks.go&&current.tw.a===5&&current.tw.b===10);
@@ -65,13 +67,23 @@ function exercise(){
       check.ok(!alive(g).some(e=>e.ksKey===one.ksKey));
       check.ok(!k.fire&&!k.pools.length&&!k.feast.length);
       const allKeys=new Set([one.ksKey]);
-      let total=0;
+      let total=0,clears=0;
       for(let count=0;count<=groups.length&&g.state==='play';count++){
         const i=q.next,[room,X,Y,bp]=groups[i],point=unproj(X,Y);
         place(g,point.x,point.y);
         if(q.where!==room)twVisit(g,room);
         const pack=alive(g).filter(e=>e.twIdx===i);
         check.ok(pack.length,label+' 目标组 '+i+' 应有活怪');
+        const encounter=[3,7,10].includes(room);
+        if(encounter){
+          check.equal(total,[3500,dg==='ruins'?7400:7500,KS_NEED][clears],label+' 首领前主路镇压');
+          check.equal(g.stage.boss,expected[clears][1]);
+          check.ok(pack.every(e=>e.kind==='boss'&&!e.ksOpt));
+          if(g.stage.boss==='qinpi'){
+            check.deepEqual(pack.map(e=>e.mob).sort(),['gu','qinpi']);
+            if(b===9)pack.reverse(); // 两种击杀顺序都只算一场
+          }else check.equal(pack.length,1);
+        }
         engage(g,pack[0],g.tank);
         g.t+=2;dungeonTick(g,TICK);
         for(const e of pack){
@@ -79,13 +91,18 @@ function exercise(){
           if(e.kind==='boss'){
             e.hp=Math.round(e.hpMax*.2);ksRage(g);check.equal(e.ksRage,1);
             ksKun(g,31,e);
-            const adds=alive(g).filter(x=>x.ksKun);
+            const adds=alive(g).filter(x=>x.ksKun&&x.sumBy===e.id);
             check.equal(adds.length,2);
             check.ok(adds.every(x=>x.sumBy===e.id&&x.combat&&twFind(g,...plane(x))>=0&&dist(e,x)<e.r+81));
             const before=e.hp;kill(g,adds[0],g.player);check.ok(e.hp<before);
             check.equal(k.sup,total);
           }
           kill(g,e,g.player);
+          if(e.down>0){
+            dungeonTick(g,TICK);
+            check.ok(e.alive&&!q.beaten[i]&&!k.done&&e.hp===1,'双禽垂死不能提前结算');
+            check.equal(g.ev.filter(x=>x.k==='clear').length,clears);
+          }
           if(e.alive&&e.m6egg){
             dungeonTick(g,TICK);
             check.ok(!q.beaten[i]&&!k.done,'九凤火茧不能提前结算');
@@ -100,13 +117,21 @@ function exercise(){
         check.equal(k.sup,total,label+' 清组 '+i+' 计分');
         check.ok(q.beaten[i]);dungeonTick(g,TICK);
         check.equal(k.sup,total);
-        if(room===3)retryStage(g); // 首领倒地后重试，不可重复给首领奖。
+        if(encounter){
+          clears++;
+          if(room!==10){
+            check.ok(!k.done&&!g.result);
+            retryStage(g);dungeonTick(g,TICK);
+            check.ok(!alive(g).some(e=>e.twIdx===i),'重试不可复活已击败首领');
+          }
+          check.deepEqual(g.ev.filter(e=>e.k==='clear').map(e=>[e.i,e.boss,e.last]),expected.slice(0,clears));
+        }
       }
+      check.equal(clears,3);
       check.equal(g.result,'win',label);check.equal(k.res.sup,KS_NEED);
       check.equal(g.ev.filter(e=>e.k==='ksFull').length,1);
       check.equal(g.ev.filter(e=>e.k==='ksDone').length,1);
-      check.deepEqual(g.ev.filter(e=>e.k==='clear').map(e=>[e.i,e.boss,e.last]),
-        [1,4].map(i=>[i,DUNGEON[dg].stages[i].boss,i===4?1:0]));
+      check.deepEqual(g.ev.filter(e=>e.k==='clear').map(e=>[e.i,e.boss,e.last]),expected);
       check.ok(!g.ev.some(e=>e.k==='ksWave'));
       check.equal(ksDebrief(g).stages.length,11);
     }
@@ -123,4 +148,4 @@ math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},
   window:{addEventListener(){}},setInterval(){},document:{hidden:true,querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
-console.log('通过 · 五秘境 30 条路线逐组镇压、重试、双王奖励事件、六词缀与复盘');
+console.log('通过 · 五秘境 30 条路线逐组镇压、重试、三王奖励事件、六词缀与复盘');
