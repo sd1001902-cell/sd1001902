@@ -80,6 +80,7 @@
     }
   }
   function tick(g,b,n,dt){
+    if(!g.heroic&&g.bp.rounds===2&&b.hp<=b.hpMax*.25&&n.ring-g.t<=16)n.ring=g.t;
     if(!n.cast&&g.t>=n.ring-1e-6)begin(g,b,n);
     const j=n.cast;
     if(j?.kind!=='ring'){

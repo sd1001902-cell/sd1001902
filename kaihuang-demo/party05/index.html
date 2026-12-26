@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="abeb3f2168bd">
+<meta name="kh-ver" content="e22703e06005">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -76857,6 +76857,7 @@ n.howl=g.t;n.snared=false;bridgeWolfCycle(g,b,n)
 }
 }
 function tick(g,b,n,dt){
+if(!g.heroic&&g.bp.rounds===2&&b.hp<=b.hpMax*.25&&n.ring-g.t<=16)n.ring=g.t;
 if(!n.cast&&g.t>=n.ring-1e-6)begin(g,b,n);
 const j=n.cast;
 if(j?.kind!=='ring'){
