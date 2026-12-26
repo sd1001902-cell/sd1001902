@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="6f0321434640">
+<meta name="kh-ver" content="d9cfcf593a8c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -74670,10 +74670,11 @@ const d=s.drum;if(!d||g.t+1e-6<d.at)return;
 for(const p of liveP(g)){
 d.total++;
 if(!danceIn(d,p.x,p.y)){
+const mine=p===g.player;
 d.miss++;d.bad[p.id]=(d.bad[p.id]||0)+1;
-if(!d.echo){s.hard=false;if(p===g.player)khReviewFault(g,s.id)}
+if(!d.echo&&mine){s.hard=false;khReviewFault(g,s.id)}
 const repeated=g.heroic&&!d.echo&&s.offbeat?.[p.id]>0;
-const wrong=d.bad[p.id]-1;
+const wrong=mine?d.bad[p.id]-1:0;
 raidHit(g,b,p,(g.heroic?.35+wrong*(repeated?.47:.22):.25)*b.dmgK,'错拍')
 }
 }
@@ -74684,7 +74685,7 @@ d.at+=d.gap;d.task={};d.q=d.seq[d.rev?d.seq.length-1-d.beat:d.beat];return
 }
 s.drum=null;
 if(d.echo)return;
-s.anger=d.miss*10>d.total;
+s.anger=d.miss*20>d.total*3;
 s.offbeat=d.bad;
 s.streak=s.anger?Math.min(3,(s.streak||0)+1):0;
 if(!s.anger){s.shattered=g.t+6;ydVulnerable(b,g.heroic?1.25:1.35,6,6)}
@@ -74705,6 +74706,22 @@ return 2
 const pos=ydPolar(d,d.q*PI/2+clamp(u.ai.slot||0,-1,1)*.21,b.r+u.r+7);
 return ydAim(g,u,pos,9,b)
 }
+function ydDrumStep(c,q,a){
+const pts=[q];
+for(let i=0;i<=22;i++)pts.push(ydPolar(q,a+PI/4*(i/11-1),215));
+c.beginPath();c.rect(-LW,-LH,LW*3,LH*3);
+for(let i=0;i<pts.length;i++){const [x,y]=W2S(pts[i].x,pts[i].y);if(i)c.lineTo(x,y);else c.moveTo(x,y)}
+c.closePath();c.fillStyle='#0a081470';c.fill('evenodd');
+ydPathInk(c,[...pts,q],'#f4ffe6',2.4,'#e9ffd42e');
+const turn=datan2(dsin(a)*KY,dcos(a)),z=VIEW.z;
+c.fillStyle='#fbffef';
+for(let i=0;i<8;i++){
+const m=ydPolar(q,a,62+(i>>1)*40+(i&1)*20),[x,y]=W2S(m.x+dcos(a+PI/2)*(i&1?15:-15),m.y+dsin(a+PI/2)*(i&1?15:-15));
+c.save();c.translate(x,y);c.rotate(turn);
+c.beginPath();c.ellipse(4*z,0,6*z,3.8*z,0,0,TAU);c.fill();
+c.beginPath();c.ellipse(-6*z,0,3.4*z,3*z,0,0,TAU);c.fill();c.restore()
+}
+}
 function ydDrumDraw(c,g,b,s){
 const d=s.drum,broken=s.shattered>g.t;if(!d&&!broken)return;
 const q=d||b,dt=d?g.t-d.t0:0,index=d?Math.floor(dt/d.flash):0;
@@ -74718,10 +74735,10 @@ tone(f,f*.36,.24,'sine',.27);tone(f*2,f,.075,'triangle',.08)
 }
 }
 c.save();
+if(on!==-1)ydDrumStep(c,q,on*PI/2);
 for(let i=0;i<4;i++){
 const [color,glyph]=ydDrums[i],a=i*PI/2,hot=on===i;
 const spot=ydPolar(q,a,162),[x,y]=W2S(spot.x,spot.y);
-if(hot)ydTurnBow(c,q,a,PI/4,215,color,color+'40');
 const r=hot?18:13;
 c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='#211d29';c.fill();
 c.lineWidth=hot?3:1.5;c.strokeStyle=color;
@@ -74733,11 +74750,13 @@ ydPathInk(c,[{x:spot.x-9,y:spot.y-24},spot,{x:spot.x-6,y:spot.y+5},{x:spot.x+9,y
 }else ydSign(c,spot,glyph,hot?'#fff':color,0,hot?21:15)
 }
 if(d&&d.rev)ydSign(c,q,'↶', '#ffe49d',-44,24);
+if(d&&g.player.alive&&(show||dt>=d.seq.length*d.flash))
+ydSign(c,g.player,show?'记 '+(index+1)+'/'+d.seq.length:'第 '+(d.beat+1)+'/'+d.seq.length+' 拍',show?'#ffe49d':'#f4ffe6',-96,15);
 c.restore()
 }
 khPlan('t_tuo',{
 name:'记鼓点',notes:['拉回场心，红鼓前开减伤','红鼓前一拍护住主坦','跟鼓点走，连错加重，半血后倒序'],
-fault:['错拍','提前靠近场心，半血后倒着走'],title:'一拍不漏',
+fault:['错拍','提前靠近场心，半血后倒着走'],title:'一拍不漏',hardTip:'每一轮鼓点，自己拍拍都踩对',
 init(g,b,s){s.next=s.start+14},
 tick(g,b,s){
 if(g.t>=s.next&&!s.drum&&!b.bc){
@@ -74799,7 +74818,7 @@ u.stun=Math.max(u.stun,14*TICK);cancelCast(g,u);u.dash=null
 return
 }
 if(g.t+.0001<w.end)return;
-const safe=new Set(),gold=new Set();
+const safe=new Set(),gold=new Set(),me=g.player;
 s.burns??={};
 for(const p of liveP(g)){
 const q=w.shadows[p.id];if(q){p.x=q.x;p.y=q.y;p.kb=null}
@@ -74818,7 +74837,7 @@ raidHit(g,b,p,(g.heroic?.45+.44*(burns-1):.30)*b.dmgK,'焚风')
 if(safe.has(p.id))s.burns[p.id]=0;
 if(gold.has(p.id))s.feather[p.id]=g.t+8
 }
-if(!w.echo&&!gold.has(g.player.id))s.hard=false;
+if(!w.echo&&!(me.alive&&w.islands.some(f=>dist(me,f)<=34)))s.hard=false;
 s.wind=null;
 if(w.again)ydWindBegin(g,b,s,-1,3)
 }
@@ -74827,6 +74846,7 @@ const w=s.wind;
 if(!w)return 0;
 if(w.flying||u.kb)return 1;
 const q=w.seats[u.id];
+if(q&&u!==g.player&&CLS[u.cls].auto?.melee&&w.at-g.t>dist(u,q)/u.spd+1.5)return 0;
 return q?ydAim(g,u,q,6,b):0
 }
 function ydWindDraw(c,g,b,s){
@@ -74866,7 +74886,7 @@ c.restore()
 }
 khPlan('t_lei',{
 name:'乘风',notes:['两坦合接齐啄，乘风看落点','落地先救岛外队友','赤翅外推，黑翅内吸，瞄准金羽'],
-title:'御风',fault:['落在岛外','落点变绿可清灼伤，每岛至多四人'],
+title:'御风',hardTip:'每次乘风，自己都落在岛心金圈里',fault:['落在岛外','落点变绿可清灼伤，每岛至多四人'],
 init(g,b,s){s.next=s.start+9;s.feather={}},
 tick(g,b,s){
 if(!s.wind&&g.t>=s.next&&!b.bc&&!g.yd.twin){
@@ -75566,6 +75586,7 @@ const k=(q.v||0)/Math.max(1,p.spd*khRideSpeed(g,p));
 p.mx=dcos(b.face)*k;p.my=dsin(b.face)*k
 }
 })();
+const YD_FEI_R=125,YD_CLOUD_MAX=.6;
 function ydFeiCover(s,p,pad=0,early=false){
 return s.fields.some(f=>(early||f.dead)&&dist(f,p)<f.r+pad)
 }
@@ -75573,7 +75594,7 @@ function ydFeiPull(g,b,s){
 const F=fightBox(g),c={x:F.cx,y:F.cy};let best,low=Infinity;
 for(const r of [F.r-65,F.r-220,55]){
 for(let i=0;i<24;i++){
-const p=ydPolar(c,i*TAU/24,r),d=dist(b,p);if(d<148)continue;
+const p=ydPolar(c,i*TAU/24,r),d=dist(b,p);if(d<YD_FEI_R+56)continue;
 const gap=Math.min(...s.fields.map(f=>dist(f,p)-f.r));
 const v=d+(F.r-r)*.95+Math.max(0,90-gap)*15+Math.max(0,gap-100)*.2;
 if(v<low){best=p;low=v}
@@ -75602,7 +75623,7 @@ if(dist(j.q,u)<25)j.ready=true
 }
 }
 function ydFeiCloud(g,b,s,z){
-const u=g.player;
+const u=g.player,mine=z.kh==='cloud';
 if(g.heroic&&s.id==='t_fei'&&z.kh==='cloud'&&u.alive){
 if(dist(u,z)>z.r)s.relapse=0;
 else{
@@ -75612,20 +75633,27 @@ if(s.relapse>=2){
 plagueSpread(g,u,{fei:b.id,a,pct:a.pct*b.dmgK});
 khCall(g,'relapse','反复沾疫 · 传染两人')
 }
-s.blight={x:z.x,y:z.y,r:92,dead:true,at:g.t}
+s.blight={x:z.x,y:z.y,r:YD_FEI_R,dead:true,at:g.t}
 }
 }
 if(dist(b,z)<=z.r+b.r)ydVulnerable(b,1.25,8);
 const old=s.fields;
 s.fields=old.filter(f=>{
 if(f.dead&&dist(z,f)<=z.r){
-s.hard=false;s.green.push({...f,until:g.t+1.4});return false
+if(mine)s.hard=false;
+s.green.push({...f,until:g.t+1.4});return false
 }
 return true
 })
 if(s.blight){
 s.fields.push(s.blight);s.blight=null
 }
+}
+function ydCloudCap(g,b,s,u,amt,o){
+const top=u.hpMax*YD_CLOUD_MAX/((b.khRaidTune?.[o.raw?2:1]||1)*(g.dmgT?dgTalHit(g,u):1)),q=s.burst[u.id];
+const used=q&&g.t-q.at<.6?q.sum:0,v=Math.min(amt,top-used);
+s.burst[u.id]={at:used?q.at:g.t,sum:used+Math.max(0,v)};
+return v
 }
 function ydFeiDuty(g,b,s,u){
 if(u===g.tank&&s.pull){
@@ -75655,8 +75683,8 @@ c.save();
 for(const f of s.fields.concat(s.green)){
 const color=f.until?'#86f495':f.dead?'#bd9861':'#ffda58';
 ydDisc(c,f,f.r,color,f.until?'#3cc75a50':f.dead?'#130f18a8':'#f8ca365e',1.8);
-for(let i=0;i<23;i++){
-const q=ydPolar(f,i*2.4,f.r*Math.sqrt(i/24)),d=f.until?1-(f.until-g.t)/1.4:1;
+for(let i=0;i<32;i++){
+const q=ydPolar(f,i*2.4,f.r*Math.sqrt(i/33)),d=f.until?1-(f.until-g.t)/1.4:1;
 ydPathInk(c,[{x:q.x-6,y:q.y-6*d},q,{x:q.x+3,y:q.y-14*d}],color+'a3',1.3)
 }
 }
@@ -75670,15 +75698,16 @@ c.fillStyle='#a2ff89';c.globalAlpha=.78-a*.68;c.fill()
 c.restore()
 }
 khPlan('t_fei',{
-name:'枯地',title:'寸草不生',notes:['贴边拖，黄地变黑前离开','等疫潮站好再净化','近战疫云炸蜚，远程炸枯地中心'],
+name:'枯地',title:'寸草不生',hardTip:'英雄，疫云不清枯地也不久站，主坦别让它踩枯地',notes:['贴边拖，黄地变黑前离开','等疫潮站好再净化','近战疫云炸蜚，远程炸枯地中心'],
 fault:['久站枯地','离开疫云，久站枯地伤害会加重'],
 init(g,b,s){
-s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={}
+s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={};s.burst={}
 },
 tick(g,b,s){
 if(g.t>=s.next){
 bpRound(g);s.next+=g.heroic?8:9;
-s.task={x:b.x,y:b.y,r:ydFeiCover(s,b)?124.2:92,at:g.t+3.5};
+if(g.player===g.tank&&ydFeiCover(s,b))s.hard=false;
+s.task={x:b.x,y:b.y,r:YD_FEI_R*(ydFeiCover(s,b)?1.35:1),at:g.t+3.5};
 s.fields.push(s.task);s.pull=ydFeiPull(g,b,s)
 }
 for(const f of s.fields)if(g.t>=f.at)f.dead=true;
@@ -75688,6 +75717,7 @@ for(const u of liveP(g)){
 if(!ydFeiCover(s,u)){s.stay[u.id]=0;continue}
 const dwell=s.stay[u.id]=(s.stay[u.id]||0)+1;
 if(u===g.player&&dwell===2)khReviewFault(g,s.id);
+if(u===g.player&&dwell>3)s.hard=false;
 const rot=g.heroic?Math.max(0,dwell-3)*.018:0;
 raidHit(g,b,u,((g.heroic?.025:.02)+rot)*b.dmgK,'枯地')
 }
@@ -75699,6 +75729,7 @@ while(s.green.length&&s.green[0].until<=g.t)s.green.shift();
 ydFeiJobs(g,b,s)
 },
 task(g,b,s,u){return hasBuff(u,'dot')?.ydJob||s.task},
+damage(g,b,s,u,v,amt,o){return u===b&&v.team===0&&o.khN==='疫云'?ydCloudCap(g,b,s,v,amt,o):amt},
 duty:ydFeiDuty,draw:ydFeiDraw
 });
 MOB.t_taowu.abil=MOB.t_taowu.abil.filter(a=>a.k!=='quake3');
@@ -75716,12 +75747,10 @@ if(!post)return;
 if(s.link){s.link.alive=false;s.link.combat=false;s.link.hp=0;s.link=null}
 post.broken=g.t;s.spark=ydPolar(b,ydBearing(b,post),90);
 s.times.push(g.t);s.post=null;s.next=g.t+8;
-if(cut)ydVulnerable(b,1.5,6,6);
-else{
-s.hard=false;
-for(const p of liveP(g))raidHit(g,b,p,.15*b.dmgK,'挣断')
-}
-if(s.times.length===4&&g.t-s.times[0]>40)s.hard=false;
+if(cut)ydVulnerable(b,post.early?1.8:1.5,post.early?8:6,6);
+else for(const p of liveP(g))raidHit(g,b,p,.25*b.dmgK,'挣断');
+if(!cut||!post.mine)s.miss=true;
+if(s.times.length===4)s.hard=!s.miss&&g.t-s.times[0]<=50;
 for(const ab of b.abil)if(ab.a.k==='cone')ab.a={...ab.a,range:190+25*s.times.length};
 if(g.player.alive&&!g.byId[g.player.target]?.alive)g.player.target=b.id;
 s.task=null
@@ -75729,10 +75758,11 @@ s.task=null
 function ydLockPoint(g,b,post){
 const q=ydPolar(b,ydBearing(b,post),90);q.r=18;clampB(g,q);return q
 }
+function ydLockLine(s){return .83-.2*s.times.length}
 function ydLockTight(g,b,s){
 const post=s.post,taut=!g.r3.spread&&dist(b,post)>430;
 let t=s.link;
-if(t&&!t.alive){ydLockEnd(g,b,s,true);return}
+if(t&&!t.alive){post.early=b.hp/b.hpMax>ydLockLine(s);ydLockEnd(g,b,s,true);return}
 if(!taut){
 if(t){
 post.hp=t.hp;t.alive=t.combat=false;s.link=null;
@@ -75752,7 +75782,7 @@ t.x=t.px=q.x;t.y=t.py=q.y
 }
 function ydLockFollow(g,b,s){
 const t=s.link;
-return !!(t&&(bpChoice(g)===t||s.direct===t.id||b.hp/b.hpMax<=.83-.2*s.times.length))
+return !!(t&&(bpChoice(g)===t||s.direct===t.id||b.hp/b.hpMax<=ydLockLine(s)))
 }
 function ydLockDraw(c,g,b,s){
 c.save();
@@ -75785,10 +75815,10 @@ if(s.link){ydDisc(c,s.link,31,'#ffbd51','#dc391b55');ydSign(c,s.link,'断','#ffd
 c.restore()
 }
 khPlan('t_taowu',{
-name:'断链',title:'脱缰',notes:['背向铁桩拉直，碎骨三层换坦','早断链后注意坦克血量','转火红链，别让它自己挣断'],
-fault:['铁链挣断','每掉两成血前断链，凶顽时离开锁印'],
+name:'断链',title:'脱缰',hardTip:'四根铁链都亲手打过，五十秒内全断',notes:['背向铁桩拉直，碎骨三层换坦','早断链后注意坦克血量','早点转火红链，易伤更高'],
+fault:['铁链挣断','每掉两成血前断链，凶顽时走开再散'],
 init(g,b,s){
-s.times=[];s.next=g.t+12;s.scars={};
+s.times=[];s.next=g.t+12;s.scars={};s.hard=false;
 s.posts=Array.from({length:4},(_,i)=>ydPolar(b.arena,PI/4+i*PI/2,b.arena.r-38))
 },
 tick(g,b,s){
@@ -75844,7 +75874,7 @@ return b
 damage(g,b,s,src,tg,v){
 if(s.link&&tg===s.link&&src?.team===0){
 if(src.target!==tg.id)return 0;
-if(src===g.player)s.direct=tg.id
+if(src===g.player){s.direct=tg.id;s.post.mine=true}
 }
 return src===b?v*(1+s.times.length*(g.heroic?.1:.07)):v
 },
@@ -75856,9 +75886,10 @@ for(const a of b.abil)if(a.a.k==='cone')a.a=b.def.abil.find(x=>x.k==='cone')
 });
 MOB.t_qiongqi.abil=[];
 function ydMeatWave(g,b,s,fly){
-bpRound(g);s.hard=false;
+bpRound(g);
 const n=fly?6:3,off=g.rnd()*TAU;
-s.wave={at:g.t,fly,items:[],eat:0,until:g.t+8,share:g.t+(fly?12:10),assigned:{}};
+s.wave={at:g.t,fly,items:[],eat:0,until:g.t+8,share:g.t+(fly?12:10),assigned:{},
+mine:s.fed[g.player.id]>g.t+6};
 for(let i=0;i<n;i++){
 const p=ydPolar(b,off+TAU*i/n,fly?212:157);
 p.r=38;p.hold={};clampB(g,p);s.wave.items.push(p)
@@ -75867,7 +75898,7 @@ if(fly){
 s.flew=true;s.wave.feather=g.t+1;
 b.swing=null;b.bc={id:'wingFeast',n:'腾空',t:0,dur:12,intr:0,hard:1,ab:{}};b.wind=12
 }
-khCall(g,'meat',fly?'腾空 · 六份肉，落地分摊':'抢肉增伤，吃过不能分摊')
+khCall(g,'meat',fly?'腾空 · 六份肉，落地分摊':'抢肉增伤，吃了会被它扑')
 }
 function ydMeatShare(g,b,s,w){
 const list=liveP(g).filter(p=>p!==g.tank&&!(s.fed[p.id]>g.t));
@@ -75887,11 +75918,38 @@ w.end=g.t+6;
 for(const q of parties)q.need=q.group.length;
 khCall(g,'mercy','噬义 · 没吃肉的分两圈')
 }
+function ydMeatPounce(g,b,s,w){
+w.pounced=true;
+const u=liveP(g).filter(p=>s.fed[p.id]>g.t&&!isTank(g,p)).sort((x,y)=>(s.ate[y.id]||0)-(s.ate[x.id]||0)||s.fed[y.id]-s.fed[x.id])[0];
+if(!u)return;
+const t=g.tank,bot=t?.kind==='bot';
+s.pounce={id:u.id,at:g.t,end:g.t+3,react:g.t+.6+g.rnd()*.9,skip:bot&&g.rnd()<Math.max(.05,.26-.018*khCrewMastery(g,t))};
+if(!w.fly){b.swing=null;b.bc={id:'pounce',n:'扑食',t:0,dur:3,intr:0,hard:1,ab:{}};b.wind=3}
+if(g.player===t)khCall(g,'pounce','它要扑人，快嘲讽');
+else if(u===g.player)khCall(g,'pounce','它盯上你了，等主坦嘲讽')
+}
+function ydMeatPounceTick(g,b,s){
+const v=s.pounce,u=g.byId[v.id],t=g.tank;
+const by=g.byId[hasBuff(b,'taunt')?.by],held=by?.alive&&isTank(g,by);
+if(!held&&t?.alive){
+if(t===g.player){if(u.alive)b.target=u.id}
+else if(!v.skip&&g.t>=v.react){const k=t.target;t.target=b.id;castSk(g,t,TANK_TAUNT[t.cls]);t.target=k}
+}
+if(!held&&u.alive&&g.t<v.end)return;
+s.pounce=null;
+if(b.bc?.id==='pounce'){b.bc=null;b.wind=0}
+if(held){ev(g,{k:'buff',t:by.id,n:'接住扑食'});return}
+if(!u.alive)return;
+const q=ydPolar(u,ydBearing(u,b),b.r+u.r+3);
+b.x=q.x;b.y=q.y;clampB(g,b);
+if(t===g.player)khReviewFault(g,s.id);
+raidHit(g,b,u,.45/(b.khRaidTune?.[2]||1),'扑食')
+}
 function ydMeatHits(g,b,s,w){
 const hits=[];
 for(const q of w.parties){
 const near=liveP(g).filter(u=>dist(u,q.mark)<=95),n=near.filter(u=>!(s.fed[u.id]>g.t)).length;
-if(q.group.includes(g.player)&&!near.includes(g.player)||s.fed[g.player.id]>g.t&&near.includes(g.player))khReviewFault(g,s.id);
+if(q.group.includes(g.player)&&!near.includes(g.player)||s.fed[g.player.id]>g.t&&near.includes(g.player)){khReviewFault(g,s.id);s.hard=false}
 for(const p of near)hits.push([p,(1.6+(q.debt||0))/Math.max(n,1)])
 }
 return hits
@@ -75920,15 +75978,17 @@ c.beginPath();c.ellipse(3,-3,13,10,-.6,0,TAU);c.fillStyle='#bd4020';c.fill();c.s
 c.beginPath();c.ellipse(6,-5,5,3,-.6,0,TAU);c.fillStyle='#ffcd8f';c.fill();c.restore()
 }
 khPlan('t_qiongqi',{
-name:'恶赏',title:'来者不拒',notes:['主坦拉稳，副坦不吃肉去分摊','肉增疗25%，少一人分摊','吃肉增伤25%，没吃去分摊，别连续缺席'],
+name:'恶赏',title:'来者不拒',hardTip:'每轮自己抢到一份肉，吃完不进分摊圈',
+notes:['它扑人时三秒内嘲讽，副坦不吃肉去分摊','肉增疗35%，盯住被扑的人','吃肉增伤35%会被扑，没吃去分摊，别连续缺席'],
 fault:['噬义错位','没吃的各分一圈，吃过的避开两圈'],
-init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.base=g.st.deaths;s.hard=false},
+init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.ate={}},
 tick(g,b,s,dt){
 const fly=!s.flew&&b.hp<=b.hpMax*.5;
 if(!s.wave&&(fly||g.t>=s.next)){ydMeatWave(g,b,s,fly);s.next=g.t+30}
 const w=s.wave;
-if(g.st.deaths!==s.base||g.party.some(u=>!u.alive)){s.lost=true;s.hard=false}
+if(s.pounce)ydMeatPounceTick(g,b,s);
 if(!w)return;
+if(!w.pounced&&g.t>=w.share-3.1)ydMeatPounce(g,b,s,w);
 if(w.fly&&g.t<w.share&&g.t>=w.feather){
 w.feather+=4.5;
 const list=liveP(g);
@@ -75940,15 +76000,13 @@ addZone(g,{kind:'circle',x:p.x,y:p.y,r:62,t:1.6,dmg:1400*b.pow*b.dmgK,s:b.id,n:'
 if(!w.closed&&g.t>=w.until){
 w.closed=true;
 b.hp=Math.min(b.hpMax,b.hp+b.hpMax*w.items.length*(g.heroic?.001:.00075));
-w.items=[];if(w.eat<3)s.lost=true;
-s.hard=!s.lost
+w.items=[];if(!w.mine)s.hard=false
 }
 for(const p of [...w.items])for(const u of liveP(g)){
 if(s.fed[u.id]>g.t||dist(u,p)>p.r){p.hold[u.id]=0;continue}
 if((p.hold[u.id]=(p.hold[u.id]||0)+dt)<.5-1e-7)continue;
-w.items.splice(w.items.indexOf(p),1);s.fed[u.id]=g.t+20;w.eat++;s.miss[u.id]=0;
-if(u!==g.player)w.helpers=(w.helpers||0)+1;
-if(w.eat>=3)s.hard=!s.lost;
+w.items.splice(w.items.indexOf(p),1);s.fed[u.id]=g.t+20;w.eat++;s.miss[u.id]=0;s.ate[u.id]=(s.ate[u.id]||0)+1;
+if(u===g.player)w.mine=true;else w.helpers=(w.helpers||0)+1;
 ev(g,{k:'buff',t:u.id,n:'恶赏'});break
 }
 if(!w.parties&&g.t>=w.share)ydMeatShare(g,b,s,w);
@@ -75957,9 +76015,9 @@ if(w.parties&&g.t>=w.end)ydMeatEnd(g,b,s,w)
 damage(g,b,s,u,v,amt){
 if(v===b&&s.wave?.fly&&g.t<s.wave.share)return 0;
 if(isTank(g,v)&&s.fed[v.id]>g.t)return amt*.85;
-return u?.team===0&&u.cls&&roleOf(u)==='dps'&&s.fed[u.id]>g.t?amt*1.25:amt
+return u?.team===0&&u.cls&&roleOf(u)==='dps'&&s.fed[u.id]>g.t?amt*1.35:amt
 },
-heal(g,b,s,u,v,amt){return u?.cls&&roleOf(u)==='heal'&&s.fed[u.id]>g.t?amt*1.25:amt},
+heal(g,b,s,u,v,amt){return u?.cls&&roleOf(u)==='heal'&&s.fed[u.id]>g.t?amt*1.35:amt},
 task(g,b,s){return s.wave?.parties||s.wave},
 duty(g,b,s,u){
 const w=s.wave;if(!w||u===g.tank)return 0;
@@ -75971,14 +76029,14 @@ return 0
 }
 if(!w.items.length||s.fed[u.id]>g.t||isTank(g,u))return 0;
 const limit=s.strategy!=null?Number(s.strategy):2;
-if(w.eat>=limit)return 0;
+if(w.eat>=limit+(s.strategy==null&&w.mine?1:0))return 0;
 const auto=liveP(g).filter(p=>p!==g.player&&!isTank(g,p)&&!(s.fed[p.id]>g.t)&&roleOf(p)==='dps');
 const count=auto.some(p=>khCrewMastery(g,p)>=8)&&liveP(g).every(p=>p.hp>=.8*p.hpMax)?2:1;
 const self=u===g.player;
 if(self){
 if(s.strategy==null||!limit||limit===3&&w.eat<2&&g.t-w.at<5.6)return 0
 }else{
-const helpers=s.strategy!=null?Math.min(2,Math.max(0,limit-1)):Math.max(0,count-(s.fed[g.player.id]>g.t?1:0));
+const helpers=s.strategy!=null?Math.min(2,Math.max(0,limit-1)):count;
 if(g.t-w.at<2||(w.helpers||0)>=helpers||u!==auto[0])return 0
 }
 const meat=w.items.slice().sort((p,q)=>dist(u,p)-dist(u,q))[0];
@@ -75987,6 +76045,13 @@ return ydAim(g,u,meat,10,b)
 draw(c,g,b,s,t){
 const w=s.wave;
 for(const u of liveP(g))if(s.fed[u.id]>g.t)ydMeatIcon(c,u,-78,.65);
+const v=s.pounce,prey=v&&g.byId[v.id];
+if(prey?.alive){
+const k=(v.end-g.t)/3;
+ydPathInk(c,[b,prey],'#ff8a5a',3);
+ydDisc(c,prey,30+58*k,'#ff8a5a','#d23a2430',3);
+ydSign(c,prey,prey===g.player?'它盯上你 '+Math.ceil(v.end-g.t):'扑食 '+Math.ceil(v.end-g.t),'#ffc09a',-98)
+}
 if(!w)return;
 for(const p of w.items){ydDisc(c,p,p.r,'#ffce66','#ed65284a',2);ydMeatIcon(c,p,dsin(t*5)*3,1.2)}
 ydGuideMarks(c,w.items,'肉','#ffce73');
@@ -76001,7 +76066,12 @@ for(let i=0;i<q.need;i++)ydDisc(c,{x:q.mark.x+(i-(q.need-1)*.5)*17,y:q.mark.y+65
 }
 });
 MOB.t_yong.abil=MOB.t_yong.abil.filter(a=>a.k==='gaze'||a.k==='scream');
+function ydWaterDone(g,s){
+const a=s.wave;
+if(a&&!a.mine&&(g.player!==g.tank||a.ruined))s.hard=false
+}
 function ydWaterWave(g,b,s){
+ydWaterDone(g,s);
 bpRound(g);
 s.wells=springSpots(g,b,3,46);
 const F=fightBox(g);
@@ -76012,32 +76082,39 @@ if(dist(p,b)>180&&!s.wells.some(q=>dist(p,q)<155))s.wells.push(p)
 for(const w of s.wells)Object.assign(w,{left:3,hold:{},at:g.t});
 const carriers=liveP(g).filter(u=>u!==g.player&&u!==g.tank&&roleOf(u)==='dps').sort((x,y)=>khCrewMastery(g,y)-khCrewMastery(g,x));
 s.wave={at:g.t,feeder:carriers[0],assist:carriers[1],pour:0,done:{},seats:{}};
-khCall(g,'water','踏泉喝水，站稳端水喂主坦')
+if(s.rounds<3)khCall(g,'water','踩泉喝水，站稳端给主坦')
 }
+const ydWaterKeep=(g,s,u)=>u===g.player&&!s.wave.mine&&g.t-s.wave.at<10;
+const ydWaterFeeds=(g,a,u)=>u!==g.player&&(u===a.feeder||u===a.assist&&g.tank?.thirst>=8);
 function ydWaterSeats(g,s){
 const a=s.wave;if(!a)return;
 const seats=a.seats={},stock=s.wells.map(w=>w.left);
-const need=liveP(g).filter(u=>u!==g.tank&&!s.carry[u.id]&&!a.done[u.id]&&(u.thirst>=2||u===a.feeder||a.help&&u===a.assist));
+const need=liveP(g).filter(u=>u!==g.tank&&!s.carry[u.id]&&!a.done[u.id]&&(u.thirst>=2||u===a.feeder||a.help&&u===a.assist||ydWaterKeep(g,s,u)));
 const priority=u=>(u===a.feeder?100:u===g.player?25:u===a.assist&&a.help?50:0)+u.thirst-u.hp/u.hpMax;
 need.sort((p,q)=>priority(q)-priority(p));
 for(const u of need){
-const count=(u===a.feeder||u===a.assist&&a.help)&&u.thirst>=2?2:1;
-let j=-1,low=Infinity;
-for(let k=0;k<stock.length;k++)if(stock[k]>=count){
+const count=(u===a.feeder||u===a.assist&&a.help||ydWaterKeep(g,s,u))&&u.thirst>=2?2:1;
+let j=-1,low=Infinity,take=count;
+const look=()=>{
+for(let k=0;k<stock.length;k++)if(stock[k]>=take){
 const w=s.wells[k],v=dist(u,w);
 if(v<low){j=k;low=v}
 }
-if(j>=0){seats[u.id]=s.wells[j];stock[j]-=count}
+};
+look();
+if(j<0&&take>1&&u===g.player){take=1;look()}
+if(j>=0){seats[u.id]=s.wells[j];stock[j]-=take}
 }
 }
 function ydWaterCarry(g,b,s,u,c){
 const a=s.wave;
 if(!u.alive||u.stun>0||g.t>=c.until){
-delete s.carry[u.id];if(u===g.player)khReviewFault(g,s.id);return
+delete s.carry[u.id];if(u===g.player){khReviewFault(g,s.id);s.hard=false}
+return
 }
 if(g.t<c.until-11.65)return;
-const drink=t=>{delete s.carry[u.id];ev(g,{k:'ydDrink',t:t.id,n:t.thirst,x:u.x,y:u.y});t.thirst=0;if(t===g.player)s.hard=false};
-if(u===a.feeder&&u!==g.player&&g.tank?.alive){
+const drink=t=>{delete s.carry[u.id];ev(g,{k:'ydDrink',t:t.id,n:t.thirst,x:u.x,y:u.y});t.thirst=0;if(u===g.player)a.mine=true};
+if(ydWaterFeeds(g,a,u)&&g.tank?.alive){
 if(g.tank.thirst>0&&dist(g.tank,u)<=g.tank.r+u.r+18)drink(g.tank);
 return
 }
@@ -76045,19 +76122,18 @@ if(dist(u,b)<=b.r+u.r+12){
 delete s.carry[u.id];
 s.stacks=Math.min(3,(s.steam>g.t?s.stacks:0)+1);s.steam=g.t+8;s.puff=g.t+1.1;
 if(++a.pour===3){s.nextThirst+=12;khCall(g,'waterStop','三捧满 · 焦渴暂停十二秒')}
+if(u===g.player)a.mine=true;
 if(u===g.player&&a.assist){a.help=true;delete a.done[a.assist.id]}
 return
 }
 const ally=liveP(g).filter(p=>p!==u&&p.thirst>0&&dist(p,u)<=p.r+u.r+5).sort((x,y)=>y.thirst-x.thirst)[0];
-if(ally){
-delete s.carry[u.id];ev(g,{k:'ydDrink',t:ally.id,n:ally.thirst,x:u.x,y:u.y});ally.thirst=0;if(ally===g.player)s.hard=false
-}
+if(ally)drink(ally)
 }
 function ydWaterDuty(g,b,s,u){
 if(g.yd.gaze||g.yd.scream)return 0;
 const a=s.wave;if(!a||u===g.tank)return 0;
 if(s.carry[u.id]){
-const dest=u===a.feeder&&g.tank?.alive?g.tank:b;
+const dest=ydWaterFeeds(g,a,u)&&g.tank?.alive?g.tank:b;
 return ydAim(g,u,dest,dest.r+u.r-1)
 }
 const seat=a.seats[u.id];
@@ -76065,7 +76141,7 @@ if(seat&&seat.left&&g.t-a.at<20)return ydAim(g,u,seat,20,b);
 return 0
 }
 khPlan('t_yong',{
-name:'端水',title:'滴水不沾',notes:['离泉一百六十，队友会端水过来','自号停读条，四目转身，十层后治疗变弱','踩泉喝水，站稳一秒二端水，喂人或泼颙'],
+name:'端水',title:'滴水不漏',hardTip:'每轮亲手送到一捧水不洒，主坦护住泉眼',notes:['离泉一百六十，队友会端水过来','自号停读条，四目转身，十层后治疗变弱','踩泉喝水，站稳一秒二端水，喂人或泼颙'],
 fault:['焦渴或洒水','四目背身，自号停手，高层焦渴及时踩泉'],
 init(g,b,s){
 Object.assign(s,{next:g.t+12,nextThirst:g.t+6,pulse:g.t+1,carry:{},wells:[],seat:g.t});
@@ -76075,7 +76151,7 @@ tick(g,b,s,dt){
 if(g.t>=s.nextThirst){
 s.nextThirst+=6;let n=0;
 for(const u of liveP(g))n=Math.max(n,++u.thirst);
-ev(g,{k:'ydThirst',n})
+if(g.player.thirst%4===0)ev(g,{k:'ydThirst',n})
 }
 if(g.t>=s.next){ydWaterWave(g,b,s);s.next+=30}
 if(g.t>=s.pulse){
@@ -76091,8 +76167,13 @@ if(u===g.player&&!dry)s.warned=false
 }
 for(const u of g.party)if(s.carry[u.id])ydWaterCarry(g,b,s,u,s.carry[u.id]);
 const a=s.wave;if(!a)return;
+if(!a.feeder?.alive&&a.assist?.alive)a.feeder=a.assist;
+if(!a.help&&a.assist&&g.tank?.thirst>=8){a.help=true;delete a.done[a.assist.id]}
 for(const w of s.wells){
-if(dist(b,w)<=160||g.t-w.at>=20)w.left=0;
+if(dist(b,w)<=160||g.t-w.at>=20){
+if(g.t-w.at<20)a.ruined=true;
+w.left=0
+}
 for(const u of g.party){
 if(!w.left)break;
 if(!u.alive||u.stun>0||s.carry[u.id]||dist(w,u)>46){delete w.hold[u.id];continue}
@@ -76100,10 +76181,11 @@ if(w.hold[u.id]==null){
 w.hold[u.id]=0;
 if(u.thirst>=2){
 ev(g,{k:'ydDrink',t:u.id,n:u.thirst,x:w.x,y:w.y});
-u.thirst=0;w.left--;if(u===g.player)s.hard=false;
+u.thirst=0;w.left--;
 if(u!==a.feeder&&!(a.help&&u===a.assist))a.done[u.id]=true
 }
 }
+if(u.kind==='bot'&&u!==a.feeder&&!(a.help&&u===a.assist))continue;
 if(w.left&&(w.hold[u.id]+=dt)>=1.2-1e-7){
 w.left--;s.carry[u.id]={until:g.t+12};a.done[u.id]=true
 }
@@ -76118,7 +76200,7 @@ speed(g,b,s,u){return s.carry[u.id]?.until>g.t?.8:1},
 damage(g,b,s,u,v,amt,o){
 if(u===b&&v.team===0&&(o?.khN==='四目'||o?.khN==='自号')){
 if(g.heroic)v.thirst=(v.thirst||0)+3;
-if(s.carry[v.id]){delete s.carry[v.id];if(v===g.player)khReviewFault(g,s.id)}
+if(s.carry[v.id]){delete s.carry[v.id];if(v===g.player){khReviewFault(g,s.id);s.hard=false}}
 }
 return v===b&&s.steam>g.t?amt*(1+.1*s.stacks):amt
 },
@@ -76133,22 +76215,30 @@ for(let k=0;k<6;k++){
 const a=k*TAU/6;ydPathInk(c,[ydPolar(w,a,46),ydPolar(w,a+.12,60),ydPolar(w,a-.06,79)],'#4a2d1d8a',2)
 }
 ydDisc(c,w,46,'#9bf6ff','#379fd27d',2);ydDisc(c,w,26+dsin(t*4)*7,'#dcffffac',null,1);
-ydSign(c,w,'泉 · '+w.left,'#bdffff',-27,13)
+for(let i=0;i<3;i++){const q=ydPolar(w,-PI/2,62);q.x+=(i-1)*15;ydDisc(c,q,6,'#d8ffff',i<w.left?'#5fc8f4':'#1c2c38a0',1.4)}
 }
-ydGuideMarks(c,s.wells,'泉','#a0fbff');
+const p=g.player;
+if(p.alive&&!s.carry[p.id])ydGuideMarks(c,s.wells.slice().sort((x,y)=>dist(p,x)-dist(p,y)).slice(0,1),'泉','#a0fbff');
 for(const u of liveP(g))if(s.carry[u.id]){
 const q={x:u.x+18,y:u.y-38};ydDisc(c,q,10,'#bff8ff','#329fe6cc');
 for(let i=0;i<4;i++){const d=(i*.25+t*1.4)%1;ydDisc(c,{x:q.x+dsin(i*7)*6,y:q.y+d*40},3-d*2,'#9bffff','#aeeaff')}
-if(u===g.player)ydSign(c,u,'捧水 '+Math.ceil(s.carry[u.id].until-g.t),'#b4f3ff',-85)
+if(u===g.player){
+const [x,y]=W2S(q.x,q.y);
+c.beginPath();c.arc(x,y,15,-PI/2,-PI/2+TAU*clamp((s.carry[u.id].until-g.t)/12,0,1));
+c.lineWidth=3;c.strokeStyle='#e6ffff';c.stroke()
 }
-if(s.steam>g.t)ydSign(c,b,'泼水 ×'+s.stacks,'#b7ffff',-108);
+}
+if(s.steam>g.t)for(let i=0;i<s.stacks;i++)ydDisc(c,{x:b.x+(i-(s.stacks-1)/2)*18,y:b.y-150},7,'#e4ffff','#5fc8f4',1.6);
 if(s.puff>g.t)for(let i=0;i<9;i++){
 const d=1-(s.puff-g.t)/1.1,p={x:b.x+dsin(i*3.2+d)*41,y:b.y-90*d-i*4};
 c.globalAlpha=1-d;ydDisc(c,p,10+20*d,'#ffffff48','#fdfdfd80')
 }
 c.restore()
 },
-reset(g,b,s){for(const u of g.party)u.thirst=0}
+reset(g,b,s){
+if(s.wave&&g.t-s.wave.at>=20&&!s.carry[g.player.id])ydWaterDone(g,s);
+for(const u of g.party)u.thirst=0
+}
 });
 (()=>{
 const {alive,near,walk,hit,stun,circle,label,line}=tqPlanKit;
@@ -77668,13 +77758,13 @@ for(const p of liveP(g))if(Math.abs(angDiff(v.angle,ydBearing(v,p)))<=PI/3)hit(p
 }else if(v.k==='ear'){
 const hurt=liveP(g).filter(p=>dist(v,p)<=90);
 if(hurt.length)for(const p of hurt)hit(p,.6,'闻声');
-else ydVulnerable(b,1,1.5,1.5)
+else ydVulnerable(b,1,.8,.8)
 }else if(v.k==='nose'){
 const p=liveP(g).sort((x,y)=>x.hp/x.hpMax-y.hp/y.hpMax)[0];
 if(p&&p.hp<=.7*p.hpMax){
 const q=ydPolar(p,ydBearing(p,b),b.r+p.r+3);
 b.x=q.x;b.y=q.y;clampB(g,b);hit(p,.45,'嗅血')
-}else ydVulnerable(b,1,2.5,2.5)
+}else ydVulnerable(b,1,1,1)
 }else if(v.mark?.alive)hit(v.mark,.65,'张口')
 }
 function ydFaceDraw(c,g,b,s,t){
@@ -77704,7 +77794,7 @@ if(v?.k==='mouth'){ydTurnBow(c,b,v.angle,PI/3,135,'#ffda85','#d9882f42');ydSign(
 c.restore()
 }
 khPlan('t_hundun',{
-name:'凿窍',title:'七窍成',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
+name:'凿窍',title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
 fault:['凿窍或躲避失误','集火一侧，躲开闻声和怒视'],
 init(g,b,s){Object.assign(s,{hard:false,open:{},noise:{},log:[],old:{},sample:g.t})},
 tick(g,b,s,dt){
@@ -78150,9 +78240,9 @@ const go=s.go;s.go=null;
 const list=liveP(g).filter(p=>dist(p,go)<=80).sort((p,q)=>dist(p,go)-dist(q,go)).slice(0,4);
 if(!list.length&&g.tank?.alive)list.push(g.tank);
 if(!list.length)return;
-const c=s.belly={x:b.arena.x-1600,y:b.arena.y-4000,r:150,at:g.t,end:g.t+16,pulse:g.t+1,people:list};
+const c=s.belly={x:b.arena.x-1600,y:b.arena.y+4000,r:150,at:g.t,end:g.t+16,pulse:g.t+1,people:list};
 const m=c.mob=mkMob(g,'yd_stomach',b.lv,c.x,c.y,{sumBy:b.id,face:0});
-m.hp=m.hpMax=Math.round(b.hpMax*.011);m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
+m.hp=m.hpMax=Math.round(b.hpMax*.008);m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
 for(const [i,u] of list.entries())ydTaoWarp(g,u,c,ydPolar(c,.5+i*1.2,82),m);
 if(list.includes(g.tank)){
 const next=g.tanks.find(u=>u.alive&&!u.belly);
@@ -78166,11 +78256,13 @@ khCall(g,'inside',g.player.belly?'入腹 · 十六秒打破胃结':'入腹 '+lis
 }
 function ydTaoLeave(g,b,s,reset=false){
 const c=s.belly;if(!c)return;
-const ok=!c.mob.alive;c.mob.hp=0;c.mob.alive=c.mob.combat=false;c.mob.belly=null;
+const ok=!c.mob.alive;
+if(!reset&&(!ok||!c.people.includes(g.player)))s.hard=false;c.mob.hp=0;c.mob.alive=c.mob.combat=false;c.mob.belly=null;
 for(const u of c.people)if(u.belly)ydTaoWarp(g,u,null,ydPolar(b,b.face+PI+((u.id%4)-1.5)*.52,133),b);
 if(c.tank?.alive&&reset)g.tank=c.tank;
 s.belly=null;
 if(reset)return;
+for(const u of c.people)if(u.alive)s.full[u.id]=g.t+8;
 if(ok){
 ydVulnerable(b,1.4,8,5);
 if(g.r3.hunger)g.r3.hunger.n=0;
@@ -78233,11 +78325,11 @@ c.beginPath();c.moveTo(0,-22);c.bezierCurveTo(34,-51,46,1,0,24);c.bezierCurveTo(
 c.restore()
 }
 khPlan('t_taotie',{
-name:'入腹',title:'一具不烧',notes:['躲开嘴，主坦被吞时副坦接手','腹内外互相奶不到，进腹盯胃酸','踩鼎可烧两首，进嘴打胃结，打破重置饥饿'],
+name:'入腹',title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',notes:['躲开嘴，主坦被吞时副坦接手','腹内外互相奶不到，进腹盯胃酸','进嘴打破胃结，出来增伤八秒，饥饿重置'],
 fault:['胃结未破','靠嘴八十内入腹，十六秒内集火胃结'],
 init(g,b,s){
 s.echo=ydTaoHeads.map(a=>a[0]).filter(id=>!g.ydPots?.some(p=>p.id===id&&p.burn));
-Object.assign(s,{hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},fields:[],green:[]})
+Object.assign(s,{hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},full:{},fields:[],green:[]})
 },
 tick(g,b,s,dt){
 if(s.belly)ydTaoInside(g,b,s);
@@ -78275,7 +78367,7 @@ return 0
 },
 target(g,b,s,u){return u.belly?.mob||b},
 heal(g,b,s,u,v,amt){return u&&!!u.belly!==!!v.belly?0:amt},
-damage(g,b,s,u,v,amt,o){return u&&!!u.belly!==!!v.belly&&o.khN!=='胃酸'?0:amt},
+damage(g,b,s,u,v,amt,o){return u&&!!u.belly!==!!v.belly&&o.khN!=='胃酸'?0:u?.team===0&&s.full[u.id]>g.t?amt*1.15:amt},
 draw(c,g,b,s,t){
 if(g.player.belly){
 const v=s.belly;ydSign(c,v,'胃结 · '+Math.ceil(v.end-g.t)+'秒','#ffdfab',-82,15);return
