@@ -1,0 +1,1 @@
+{"title":"候选版自带测试","shards":4,"versions":{"m":{"ref":"c1075edbf036f50a13438947839ac57401e10eb5"}},"tasks":[{"name":"test","ver":"m","kind":"test","sec":12}]}
