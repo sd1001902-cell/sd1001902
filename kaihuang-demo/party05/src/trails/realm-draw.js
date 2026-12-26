@@ -68,6 +68,19 @@ function twRoadSprite(road,k){
    c.globalAlpha=a*a;c.drawImage(span,0,clamp((1-v)*(span.height-4),0,span.height-4),span.width,4,-width/2,-2.35,width,4.8);
    c.restore()
  }
+ // 斜桥的切片还带着两侧海水或悬崖。整桥烘焙完再沿实际可走平台裁掉，
+ // 连续的两块同名平台也各用自己的边界。只在平台外缘做短渐变。
+ c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='destination-out';
+ c.lineJoin='round';c.fillStyle=c.strokeStyle='#000';
+ for(const p of twPlates){
+   if(p.y+p.h/2<y||p.y-p.h/2>y+h||p.x+p.w/2<x||p.x-p.w/2>x+w)continue;
+   c.beginPath();for(const [a,b] of p.rim)c.lineTo((a-x)*scale,(b-y)*scale);c.closePath();
+   c.fill();
+   for(let i=6;i>=1;i--){
+     c.lineWidth=i*5*scale;c.globalAlpha=1/i;c.stroke()
+   }
+   c.globalAlpha=1
+ }
  return {x,y,w,h,frame}
 }
 function twRealmGround(c,g,L,T,R,B){

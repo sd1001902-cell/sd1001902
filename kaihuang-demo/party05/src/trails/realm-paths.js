@@ -152,8 +152,9 @@ function twRealmConfigure(a,b){
    const line=forkIn?top-34:(top+y+h/2)/2;
    const l=x-w/2,r=x+w/2,n=y-h/2,s=y+h/2;
    const corner=boss?52:w*map.cut/2,edge=boss?44:h*map.cut*.76;
-   ribbon.push([[l+corner,n],[r-corner,n],[r,n+edge],[r,s-edge],[r-corner,s],[l+corner,s],[l,s-edge],[l,n+edge]]);
-   prev={zone,x,y,w,h};twPlates.push(prev);
+   const rim=[[l+corner,n],[r-corner,n],[r,n+edge],[r,s-edge],[r-corner,s],[l+corner,s],[l,s-edge],[l,n+edge]];
+   ribbon.push(rim);
+   prev={zone,x,y,w,h,rim};twPlates.push(prev);
    if(!continuation){
      // 复活点靠近南沿，身后仍能容纳队友，避免刚重试就进入前哨的仇恨范围。
      rooms.push({zone,name:twRealmDefs[twRealm].names[zone],at:boss||zone===2?entry:[x,s-30],line});

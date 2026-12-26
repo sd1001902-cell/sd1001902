@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="df3173f9ab8e">
+<meta name="kh-ver" content="67ca21592a4c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -70112,10 +70112,33 @@ return true
 }
 function twFind(g,x,y){for(let i=g.tw.last;i>=0;i--)if(twIn(i,x,y))return i;return -1}
 function twFree(g,x,y,X,Y){
-const len=Math.hypot(x-X,y-Y),n=Math.ceil(len/20);
-if(len>1&&twFind(g,x+(X-x)/len,y+(Y-y)/len)<0)return false;
-for(let i=1;i<=n;i++)if(twFind(g,x+(X-x)*i/n,y+(Y-y)*i/n)<0)return false;
-return true
+const dx=X-x,dy=Y-y;
+let t=0;
+for(let step=0;step<=g.tw.last;step++){
+const px=x+dx*t,py=y+dy*t;
+let far=t;
+for(let i=g.tw.last;i>=0;i--){
+const p=footprints[i];
+if(px<p.l-.01||px>p.r+.01||py<p.a-.01||py>p.b+.01)continue;
+const v=p.v;
+let exit=1;
+for(let k=0,j=v.length-1;k<v.length;j=k++){
+const ax=v[j][0],ay=v[j][1],ex=v[k][0]-ax,ey=v[k][1]-ay;
+const a=ex*(py-ay)-ey*(px-ax)+.1;
+if(a<0){exit=t;break}
+const b=ex*(Y-ay)-ey*(X-ax)+.1;
+if(b<0){
+exit=Math.min(exit,t+(1-t)*a/(a-b));
+if(exit<=far)break
+}
+}
+if(exit>=1)return true;
+if(exit>far)far=exit
+}
+if(far<=t)return false;
+t=far
+}
+return false
 }
 function twNear(g,x,y){
 let bound=Infinity;
@@ -70476,8 +70499,9 @@ const top=prev?prev.y-prev.h/2:Infinity;
 const line=forkIn?top-34:(top+y+h/2)/2;
 const l=x-w/2,r=x+w/2,n=y-h/2,s=y+h/2;
 const corner=boss?52:w*map.cut/2,edge=boss?44:h*map.cut*.76;
-ribbon.push([[l+corner,n],[r-corner,n],[r,n+edge],[r,s-edge],[r-corner,s],[l+corner,s],[l,s-edge],[l,n+edge]]);
-prev={zone,x,y,w,h};twPlates.push(prev);
+const rim=[[l+corner,n],[r-corner,n],[r,n+edge],[r,s-edge],[r-corner,s],[l+corner,s],[l,s-edge],[l,n+edge]];
+ribbon.push(rim);
+prev={zone,x,y,w,h,rim};twPlates.push(prev);
 if(!continuation){
 rooms.push({zone,name:twRealmDefs[twRealm].names[zone],at:boss||zone===2?entry:[x,s-30],line});
 if(rooms.length===1)way.push(entry)
@@ -71596,6 +71620,17 @@ const a=Math.min(1,s/75,(len-s)/78);
 c.save();c.translate(X,Y);c.rotate(Math.atan2(r-l,t-b));
 c.globalAlpha=a*a;c.drawImage(span,0,clamp((1-v)*(span.height-4),0,span.height-4),span.width,4,-width/2,-2.35,width,4.8);
 c.restore()
+}
+c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='destination-out';
+c.lineJoin='round';c.fillStyle=c.strokeStyle='#000';
+for(const p of twPlates){
+if(p.y+p.h/2<y||p.y-p.h/2>y+h||p.x+p.w/2<x||p.x-p.w/2>x+w)continue;
+c.beginPath();for(const [a,b] of p.rim)c.lineTo((a-x)*scale,(b-y)*scale);c.closePath();
+c.fill();
+for(let i=6;i>=1;i--){
+c.lineWidth=i*5*scale;c.globalAlpha=1/i;c.stroke()
+}
+c.globalAlpha=1
 }
 return {x,y,w,h,frame}
 }

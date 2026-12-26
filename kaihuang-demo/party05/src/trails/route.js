@@ -49,12 +49,35 @@ function twIn(i,x,y){
 }
 function twFind(g,x,y){for(let i=g.tw.last;i>=0;i--)if(twIn(i,x,y))return i;return -1}
 function twFree(g,x,y,X,Y){
- // 贴着平台边沿转上斜桥时，等距采样的第一点可能已在桥上。
- // 先确认起步方向可走，避免贴墙的队员在两个路点间反复换向。
- const len=Math.hypot(x-X,y-Y),n=Math.ceil(len/20);
- if(len>1&&twFind(g,x+(X-x)/len,y+(Y-y)/len)<0)return false;
- for(let i=1;i<=n;i++)if(twFind(g,x+(X-x)*i/n,y+(Y-y)*i/n)<0)return false;
- return true
+ // 桥面与平台都是凸多边形。只走相互覆盖的线段，不能隔着桥边的窄缝“看见”目标。
+ // 每次从已走到的点向前延伸到最远的出边。通常一个面就能走完，无需按距离逐点采样。
+ const dx=X-x,dy=Y-y;
+ let t=0;
+ for(let step=0;step<=g.tw.last;step++){
+   const px=x+dx*t,py=y+dy*t;
+   let far=t;
+   for(let i=g.tw.last;i>=0;i--){
+     const p=footprints[i];
+     if(px<p.l-.01||px>p.r+.01||py<p.a-.01||py>p.b+.01)continue;
+     const v=p.v;
+     let exit=1;
+     for(let k=0,j=v.length-1;k<v.length;j=k++){
+       const ax=v[j][0],ay=v[j][1],ex=v[k][0]-ax,ey=v[k][1]-ay;
+       const a=ex*(py-ay)-ey*(px-ax)+.1;
+       if(a<0){exit=t;break}
+       const b=ex*(Y-ay)-ey*(X-ax)+.1;
+       if(b<0){
+         exit=Math.min(exit,t+(1-t)*a/(a-b));
+         if(exit<=far)break
+       }
+     }
+     if(exit>=1)return true;
+     if(exit>far)far=exit
+   }
+   if(far<=t)return false;
+   t=far
+ }
+ return false
 }
 function twNear(g,x,y){
  // 先确认目标是否已在路面上。每块地的任一顶点都能给出最近距离的上界。
