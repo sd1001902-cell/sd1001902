@@ -71,6 +71,8 @@ function unitUpdate(G, u, dt) {
   } else if ((u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
     if (u.cast&&!khOrSkate(G,u,u.cast.id)) cancelCast(G, u);
     let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1);
+    // 普通本的六段过渡区域没有守卫。清场后只加快队伍自动赶路，进场或摇杆接管即恢复。
+    if(G.tw&&!G.ks&&G.cleared&&!G.pull&&u.team===0&&(G.five.walk||G.auto&&!G.manual))sp*=2;
     if(G.ydRaid&&u.team===0&&u!==G.player&&!G.seal&&G.calm>2&&!raidFighting(G)){
       const gap=dist(u,G.player);
       if(gap>545)sp*=1+Math.min(.45,(gap-545)/345);
@@ -283,7 +285,7 @@ function newDungeon(ps, id, seed, opts) {
   let si = 0;
   for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
   G.five = khFiveMap(DG);
-  if(G.ks&&DG.trail)twBind(G,opts.ks.trail);
+  if(G.ks?DG.trail:twRealmDefs[id])twBind(G,opts?.ks?.trail);
   // 五人本和秘境使用同样的面板。换人只替换成员资料，席位保留副本类型与借装资格。
   for(const u of G.party)if(u.kind==='bot'){
     u.khFive=true;
@@ -328,7 +330,8 @@ function setupStage(G, index, travel) {
     const sy = S.fork ? 480 : S.room === 'seal' ? 250 : 230, pos = G.party.length > 5 ? G.party.map((u, i) => [-240 + (i % 5) * 120, sy - 40 + Math.floor(i / 5) * 80]) : [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
     G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   }
-  if (!G.cleared && G.five?.idle) {
+  if (G.tw && !G.ks) twLevelSpawn(G,S,travel);
+  else if (!G.cleared && G.five?.idle) {
     for (const e of G.five.idle) { G.units.push(e); G.byId[e.id] = e; if (e.kind === 'boss') G.boss = e }
     G.five.idle = null;
   } else if (G.ks) { if (!G.cleared) ksSpawn(G, index, S); else ksOptSpawn(G, index) }      /* 山海秘境：打掉的小怪不再刷，可选小怪留着 */
@@ -340,16 +343,21 @@ function setupStage(G, index, travel) {
   mech6Stage(G);      /* 第五个小副本 */
   if (!travel) ev(G, { k: 'stage', i: G.stageI });
 }
-function retryStage(G) { if(G.bp)bpEnd(G,false); if(G.tw)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
+function retryStage(G) { if(G.bp)bpEnd(G,false); if(G.tw&&G.ks)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
 function dungeonTick(G, dt) {
-  if(G.tw)return twTick(G,dt);
+  if(G.tw){
+    twClampUnits(G);
+    if(G.ks)return twTick(G,dt);
+    twLevelTravel(G);
+  }
   if (G.big) return raidMapTick(G, dt);      /* 团本大地图 */
   if (G.ks) { ksTick(G, dt); if(G.state!=='play')return }      /* 山海秘境：毒池、点燃、狂怒、小鲲、九婴啼 */
-  if (G.cleared || !G.pull) { if (G.five) khFiveTravel(G); return }
+  if (G.cleared || !G.pull) { if (G.five && !G.tw) khFiveTravel(G); return }
   for (const u of G.units) if (u.team === 1 && u.alive && !(u.ksOpt && !u.combat)) return;
   G.cleared = true; G.zones.length = 0; const last = G.stageI >= G.dg.stages.length - 1;
   for (const u of G.party) if (!u.alive) { u.alive = true; u.hp = Math.round(u.hpMax * .5); u.act = ''; u.buffs.length = 0 }
   if (G.five) khFiveClear(G);
+  if (G.tw) twLevelRoad(G);
   ev(G, { k: 'clear', i: G.stageI, boss: G.stage.boss || '', last: last ? 1 : 0 });
   if (last) { G.result = 'win'; G.state = 'ending'; G.endIn = 2.8; if (G.ks) ksFinish(G) }
 }

@@ -15,7 +15,7 @@ function exercise(){
   check.equal(ids.length,5);
   function runWhile(g,condition,n){
     for(let k=0;k<n && condition();k++)tickG(g);
-    check.ok(!condition(),g.dgId+' '+g.stage.n+' 行走超时');
+    check.ok(!condition(),g.dgId+' '+g.stage.n+' 行走超时 '+[g.stageI,g.tw.where,g.tw.front,plane(g.player),plane(g.tank),g.pull,g.five.walk]);
   }
   // 黑水玄宫药光若无人拦截，两秒后换人。六职业按开放等级实打尾王。
   const keep=CH, times=[];
@@ -34,107 +34,96 @@ function exercise(){
     times.push(cls+' '+Math.round(g.t)+'秒 '+(g.state==='wipe'?'团灭':'打通'));
   }
   console.log('猰貐',times.join(' · '));CH=keep;
-  // 手动和基础自动待命，指挥坦克开怪时站定。这里使用真实上下文按钮。
-  for(const basic of [false,true]){
-    const g=G=newDungeon(ps,'ruins',991,{}), p=g.player, F=g.five;
-    g.khBasic=basic; g.bar=CH.bar;
-    const start=p.y;
-    for(let k=0;k<160;k++)tickG(g);
-    check.ok(!g.pull && !g.cleared && p.y===start);
-    const button=text=>{
-      slowTick();
-      check.equal(HUD.ctxOn?.s,text);
-      HUD.ctxOn.fn();
-    };
-    button('坦克开怪');
-    check.ok(F.order);
-    runWhile(g,()=>!g.pull,150);
-    check.ok(!F.order && p.y===start);
-    const clear=()=>{
-      for(const e of g.units) if(e.team===1 && e.alive)kill(g,e,p);
-      dungeonTick(g,TICK);
-      check.ok(g.cleared && !g.pull);
-    };
-    clear();
-    check.equal(F.done,1);
-    button('自动寻路');
-    tickG(g);
-    check.ok(F.walk && p.y<start);
-    g.input.mx=1;tickG(g);g.input.mx=0;
-    check.ok(!F.walk);
-    // 北侧墙不能从侧面穿过，桥面不能横穿。
-    p.x=360;p.y=-355;g.input.my=-1;
-    for(let i=0;i<25;i++)tickG(g);
-    check.equal(p.y,-400+p.r);
-    p.x=0;
-    runWhile(g,()=>p.y>-470,30);
-    g.input.my=0;g.input.mx=1;
-    for(let i=0;i<40;i++)tickG(g);
-    check.equal(p.x,F.half-p.r);
-    g.input.mx=0;
-    // 贴桥栏跑进下一间，左右两侧队员都要跟上，不能在前一区桥口折返。
-    g.input.my=-1;
-    const party=g.party.slice();
-    const worldY=u=>u.y+F.regions[g.stageI].y;
-    while(g.stageI===0 && g.t<30){
-      const before=party.map(worldY);tickG(g);
-      for(const [i,u] of party.entries()) check.ok(Math.abs(worldY(u)-before[i])<12,'过桥时队员跳位');
+  // 手动与基础自动使用真实上下文按钮。寻路每次停在入口，另点开怪才会接敌。
+  const button=text=>{
+    slowTick();
+    check.equal(HUD.ctxOn?.s,text,G.dgId+' '+G.stage.n+' 按钮 '+HUD.ctxOn?.s);
+    HUD.ctxOn.fn()
+  };
+  const clear=g=>{
+    for(const e of g.units)if(e.team===1&&e.alive)kill(g,e,g.player);
+    if(g.boss?.m6egg&&g.boss.alive)kill(g,g.boss,g.player);  // 九凤化茧后才可真正击杀。
+    dungeonTick(g,TICK);
+    check.ok(g.cleared&&!g.pull,[g.dgId,g.stageI,g.pull,g.units.filter(u=>u.alive&&u.team).map(u=>u.mob)])
+  };
+  for(const id of ids)for(const basic of [false,true]){
+    const g=G=newDungeon(ps,id,991,{}),p=g.player,F=g.five,q=g.tw;
+    g.khBasic=basic;g.bar=CH.bar;
+    check.ok(q&&!g.ks&&!g.big);
+    check.equal(rooms.length,11);check.equal(groups.length,5);
+    check.deepEqual(groups.map(s=>rooms[s[0]].zone),[2,7,10,12,15]);
+    check.equal(twFind(g,...rooms[3].at),-1,'未开门不能绕过前哨');
+    const template=JSON.stringify(g.dg.stages);
+    for(let i=0;i<5;i++){
+      if(i){
+        button('自动寻路');
+        if(i===1){
+          tickG(g);check.ok(F.walk&&!F.order);
+          g.input.mx=1;tickG(g);g.input.mx=0;
+          check.ok(!F.walk);
+          button('自动寻路')
+        }
+        runWhile(g,()=>F.walk,2200);
+        check.equal(q.where,groups[i][0]);
+        check.ok(!g.pull&&!F.order&&!g.cleared);
+        check.ok(dist(p,unproj(...rooms[q.where].at))<18,'寻路要停在入口');
+      }
+      const start={x:p.x,y:p.y};
+      for(let k=0;k<100;k++)tickG(g);
+      check.ok(!g.pull&&!g.cleared&&dist(start,p)<.01&&g.party.every(u=>dist(u,p)<190),id+' 队友未到场或抢开怪');
+      check.equal(g.stageI,i);
+      const S=g.dg.stages[i],foes=g.units.filter(u=>u.team===1);
+      check.deepEqual(foes.map(u=>u.mob),S.mobs.map(row=>row[0]));
+      check.ok(foes.every(e=>!e.ksKey&&!e.twGuard&&!e.twHigh&&twFind(g,...plane(e))>=0));
+      check.equal(g.boss?.mob,S.boss);
+      if(i===1){
+        // 沿路返回，场地不会重新刷怪。折返后指向同一个首领。
+        const first=g.boss;
+        for(let k=0;k<400&&q.where===q.front;k++){
+          const to=twStep(g,...plane(p),...rooms[q.front-1].at);
+          const t=unproj(to.tx,to.ty),len=dist(t,p)||1;
+          g.input.mx=(t.x-p.x)/len;g.input.my=(t.y-p.y)/len;tickG(g)
+        }
+        g.input.mx=g.input.my=0;
+        check.ok(q.where<q.front&&!g.pull,'未接敌允许回访');
+        button('自动寻路');runWhile(g,()=>F.walk,640);check.equal(g.boss,first)
+      }
+      const pos={x:p.x,y:p.y};
+      button('坦克开怪');check.ok(F.order);
+      runWhile(g,()=>!g.pull,400);
+      check.ok(!F.order&&dist(p,pos)<.01,'开怪时输出留在原地');
+      if(i===1){
+        // 强制位移不应把场内成员带回桥上。
+        const floor=q.floor,origin=unproj(...twPackPoint(g,i));
+        p.px=origin.x;p.py=origin.y;p.x=origin.x;p.y=origin.y+900;
+        clampB(g,p);check.ok(twIn(floor,...plane(p)));
+        for(const u of g.party)kill(g,u,g.boss);
+        check.equal(g.state,'wipe');retryStage(g);
+        check.equal(g.stageI,i);check.equal(F.done,i);
+        check.ok(g.boss.alive&&!g.pull&&!F.walk&&!F.order);
+        check.equal(g.boss.hp,g.boss.hpMax);check.ok(g.party.every(u=>u.alive&&u.hp===u.hpMax));
+        button('坦克开怪');runWhile(g,()=>!g.pull,400)
+      }
+      clear(g);check.equal(F.done,i+1);
+      if(id==='ruins'&&i===1){
+        const xp=CH.xp,kills=CH.dg.badger||0,boxes=CH.khLoot?.length||0;
+        khQueueLoot('badger',false);khQueueLoot('badger',false);
+        check.equal(CH.dg.badger,kills+1);check.equal(CH.khLoot.length,boxes+1);
+        check.equal(CH.khLoot.at(-1).first,kills===0);check.equal(CH.xp,xp)
+      }
     }
-    check.equal(g.stageI,1);
-    runWhile(g,()=>p.y>285,160);
-    g.input.my=0;
-    for(let k=0;k<90;k++)tickG(g);
-    check.ok(!g.pull && p.y<=285 && g.party.every(u=>dist(u,p)<180),'队友未到场或抢开怪');
-    const first=g.boss;
-    // 接敌之前可原路返回。再走回来仍是同一个守卫。
-    g.input.my=1;
-    runWhile(g,()=>g.stageI===1,130);
-    check.ok(g.cleared && !g.boss && !g.units.some(u=>u.team===1));
-    g.input.my=0;
-    button('自动寻路');
-    runWhile(g,()=>F.walk,170);
-    check.equal(g.boss,first);
-    button('坦克开怪');
-    runWhile(g,()=>!g.pull,150);
-    check.equal(g.stageI,1);
-    const h=400-p.r;
-    // 已交战，强制位移也不能倒退到桥上或绕去后区。
-    for(const y of [900,-900]){
-      p.y=y;clampB(g,p);check.equal(p.y,Math.sign(y)*h);
-    }
-    for(const u of g.party)kill(g,u,g.boss);
-    check.equal(g.state,'wipe');
-    retryStage(g);
-    check.equal(g.stageI,1);check.equal(F.done,1);
-    check.ok(g.boss.alive && !g.pull && !F.walk && !F.order);
-    check.equal(g.boss.hp,g.boss.hpMax);
-    check.ok(g.party.every(u=>u.alive && u.hp===u.hpMax));
-    button('坦克开怪');runWhile(g,()=>!g.pull,150);
-    clear();
-    const xp=CH.xp, kills=CH.dg.badger||0, boxes=CH.khLoot?.length||0;
-    khQueueLoot('badger',false);
-    khQueueLoot('badger',false);
-    check.equal(CH.dg.badger,kills+1);check.equal(CH.khLoot.length,boxes+1);
-    check.equal(CH.khLoot.at(-1).first,kills===0);check.equal(CH.xp,xp);
-    check.equal(F.done,2);
-    g.input.my=1; p.x=0;
-    runWhile(g,()=>g.stageI===1,200);
-    g.input.my=0;
-    button('自动寻路');
-    runWhile(g,()=>F.walk,430);
-    check.equal(g.stageI,2);
-    check.equal(g.ev.filter(e=>e.k==='clear' && e.boss==='badger').length,1);
-    check.equal(CH.dg.badger,kills+1);
-    check.ok(!g.units.some(u=>u.mob==='badger'));
+    check.equal(g.result,'win');
+    check.equal(g.ev.filter(e=>e.k==='clear').length,5);
+    check.equal(JSON.stringify(g.dg.stages),template,'场地平移不能改写掉落用的原关卡表');
   }
   khCheckImport(JSON.parse(khReadDisk()));
-  // 每本完整跑进五区，不改怪血或伤害，逐拍核对战斗和世界坐标。
+  // 每本完整跑过十一分区，不改怪血或伤害，逐拍核对战斗和世界坐标。
   for(const id of ids){
     const g=G=newDungeon(ps,id,991,{auto:true}), F=g.five, clear=[], crossed=[];
-    let wipes=0;
+    let wipes=0;const path=new Set([0]);
     for(let k=0;k<30*1000 && g.state!=='done';k++){
-      const prev=g.stageI;
-      tickG(g);
+      const prev=g.stageI,old=g.party.map(u=>({x:u.x,y:u.y}));
+      tickG(g);path.add(g.tw.where);
       if(g.state==='wipe'){
         check.equal(F.done,g.stageI);
         check.ok(++wipes<=3,id+' 多次团灭');
@@ -142,8 +131,8 @@ function exercise(){
       }
       if(prev!==g.stageI){
         check.equal(g.stageI,prev+1);
-        check.ok(g.player.y>570 && g.player.y<601);
-        check.equal(g.ev.filter(e=>e.k==='fiveShift' && e.dy===F.gap).length,1);
+        check.ok(g.party.every((u,j)=>dist(u,old[j])<20),'进场不能瞬移');
+        check.equal(g.ev.filter(e=>e.k==='fiveShift' && e.dy===0).length,1);
         check.ok(!g.ev.some(e=>e.k==='stage'));
         check.equal(F.done,g.stageI);
         crossed.push(g.stageI);
@@ -154,6 +143,10 @@ function exercise(){
     }
     check.equal(g.result,'win',id+' 未通关');
     check.deepEqual(crossed,[1,2,3,4]);
+    check.deepEqual([...path],rooms.map((r,i)=>i));
+    check.ok(!g.ks&&!g.tw.chain);
+    const ks=G=newDungeon(ps,id,991,{ks:{lv:8,trail:[5,10]}});
+    check.ok(ks.ks&&ks.tw&&groups.length>5,'切回秘境应重建完整怪组');
     check.deepEqual(clear.map(e=>e.i),[0,1,2,3,4]);
     check.deepEqual(clear.map(e=>e.boss),g.dg.stages.map(s=>s.boss||''));
     check.equal(clear.filter(e=>e.last).length,1);
@@ -162,7 +155,7 @@ function exercise(){
   }
   for(const id of DG_LIST.filter(id=>DUNGEON[id].raid)){
     const g=newDungeon(ps,id,991,{auto:true,done:[]});
-    check.ok(g.big && g.raid && !g.five && !g.auto);
+    check.ok(g.big && g.raid && !g.five && !g.tw && !g.auto);
   }
 }
 
@@ -176,4 +169,4 @@ math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},
   window:{addEventListener(){}},setInterval(){},document:{hidden:true,querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:90000});
-console.log('通过 · 五人本五区连续走图、跟随、指令、封门、回访、重试、分装去重、全自动通关与十人本分流');
+console.log('通过 · 五人本十一分区五场战斗、跟随、指令、封门、回访、重试、分装去重、全自动通关与十人本分流');

@@ -14,21 +14,21 @@ function run(){
     ksBossHpK=boost?bonus:()=>1;
     const g=newDungeon(ps,dg,1234,lv?{ks:{lv,aff:[]}}:{});
     const list=[];
-    assert.equal(!!g.tw,!!lv);
-    const n=g.tw?rooms.length:g.dg.stages.length;
+    assert.ok(g.tw);assert.equal(!!g.ks,!!lv);
+    const n=g.ks?rooms.length:g.dg.stages.length;
     for(let i=0;i<n;i++){
       // 新秘境是一个连续关卡。跳至下一分区的集结点，以正式刷新流程比对各组。
-      if(g.tw&&i){
+      if(g.ks&&i){
         const q=g.tw;
         q.next=groups.findIndex(s=>s[0]===i);
         assert.ok(q.next>=0);
         for(let j=0;j<q.next;j++)q.beaten[j]=true;
         if(i===n-1)g.ks.sup=KS_NEED;
         q.where=i;retryStage(g);
-      }else if(i)nextStage(g);
-      const zone=g.tw?rooms[i].zone:0;
+      }else if(i){g.five.done=i;nextStage(g)}
+      const zone=rooms[g.ks?i:groups[i][0]].zone;
       const original=DUNGEON[dg].stages[({7:1,12:3,15:4})[zone]];
-      if(g.tw)assert.equal(g.boss?.mob,original?.boss,dg+' 第 '+zone+' 区首领');
+      assert.equal(g.boss?.mob,original?.boss,dg+' 第 '+zone+' 区首领');
       function verify(e,boss){
         if(lv){
           const d=lv>=15&&boss?extra[dg][1]:1;
@@ -59,7 +59,7 @@ function run(){
         }
       }
     }
-    if(g.tw){
+    if(g.ks){
       assert.equal(g.ks.limit,720);
       assert.deepEqual(list.filter(([id])=>MOB[id]?.boss).map(([id])=>id),[1,3,4].flatMap(i=>DUNGEON[dg].stages[i].mobs.map(([id])=>id)));
     }

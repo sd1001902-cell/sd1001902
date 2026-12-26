@@ -82,17 +82,17 @@ function twFree(g,x,y,X,Y){
  }
  return false
 }
-function twNear(g,x,y){
+function twNear(g,x,y,first=0,last=g.tw.last){
  // 先确认目标是否已在路面上。每块地的任一顶点都能给出最近距离的上界。
  let bound=Infinity;
- for(let i=g.tw.last;i>=0;i--){
+ for(let i=last;i>=first;i--){
    if(twIn(i,x,y))return [x,y];
    const a=footprints[i].v[0],q=(x-a[0])**2+(y-a[1])**2;
    if(q<bound)bound=q
  }
  // 包围盒到目标的最短距离仍超过上界时，整块地都不用投影。保留原遍历次序处理等距接缝。
  let d=Infinity,rx=x,ry=y;
- for(let i=g.tw.last;i>=0;i--){
+ for(let i=last;i>=first;i--){
    const p=footprints[i],dx=x<p.l?p.l-x:x>p.r?x-p.r:0,dy=y<p.a?p.a-y:y>p.b?y-p.b:0;
    if(dx*dx+dy*dy>bound+1e-7)continue;
    const v=p.v;
@@ -107,6 +107,11 @@ function twNear(g,x,y){
 function twClamp(g,u){
  let [X,Y]=plane(u),x=u.px+SX,y=u.py*KY+SY;
  if(!Number.isFinite(x+y)||twFind(g,x,y)<0){[x,y]=twNear(g,X,Y)}
+ // 普通本开战后封住当前场地。还在桥上的队员仍可进场。
+ const floor=g.tw.floor;
+ if(g.pull&&floor>=0&&twIn(floor,x,y)&&!twIn(floor,X,Y)){
+   [X,Y]=twNear(g,X,Y,floor,floor)
+ }
  const n=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)/8)),vx=(X-x)/n,vy=(Y-y)/n;
  for(let j=0;j<n;j++){
   if(twFind(g,x+vx,y+vy)>=0){x+=vx;y+=vy;continue}
@@ -169,7 +174,7 @@ function twMob(g,u){
    }
    return
  }
- const active=g.five.walk||g.five.order||g.auto&&!g.manual;
+ const active=(g.ks&&g.five.walk)||g.five.order||g.auto&&!g.manual;
  const who=active?t:p;
  if(!who.alive||active&&q.next!==u.twIdx||dist(who,u)>(active?127:106))return;
  if(twFree(g,...plane(who),...plane(u))){
@@ -182,11 +187,24 @@ function twMob(g,u){
 function twMarch(g,u){
  if(HUD.mapBig)return;
  const p=g.player,t=g.tank?.alive?g.tank:p,q=g.tw,lead=g.five.walk||g.five.order||g.auto&&!g.manual;
- if(lead&&q.next!=null&&!twBlast(g)){
- const [dx,dy]=twPackPoint(g,q.next);
- if(u===t&&!q.chain&&dist(t,unproj(dx,dy))<480)twPlanPull(g);
- if(u===t||!t.alive){if(dist(t,p)>190&&u!==p&&dist(t,unproj(dx,dy))<dist(p,unproj(dx,dy)))return;twMove(g,u,dx,dy,6);return}
- if(u===p){twMove(g,u,dx,dy,137);return}
+ // 普通本的寻路停在入口，只有开怪指令或全自动才会让坦克接敌。
+ const approach=!g.ks&&g.five.walk&&!g.five.order;
+ if(approach&&u===p){
+   const at=rooms[q.front].at;
+   if(dist(p,unproj(...at))<15)g.five.walk=false;
+   else twMove(g,p,...at,8);
+   return
+ }
+ const order=!g.ks&&g.five.order;
+ if(order&&u===p&&t!==p)return;
+ if(lead&&!approach&&(g.ks||order||g.t>=g.five.readyAt)&&q.next!=null&&!twBlast(g)){
+   const [dx,dy]=twPackPoint(g,q.next),target=unproj(dx,dy);
+   if(u===t&&!q.chain&&dist(t,target)<480)twPlanPull(g);
+   if(u===t||!t.alive){
+     if(!order&&dist(t,p)>190&&u!==p&&dist(t,target)<dist(p,target))return;
+     twMove(g,u,dx,dy,6);return
+   }
+   if(u===p){twMove(g,u,dx,dy,137);return}
  }
  if(u===p)return;
  const k=g.party.indexOf(u),[X,Y]=plane(p),gap=dist(p,u);
@@ -253,13 +271,16 @@ function twGenerate(g){
  q.where=where;q.retryRoom=null;q.loaded=new Set();q.selectedRoom=null;
  twOpenRoad(g);
  g.stage.n=rooms[where].name;g.stage.boss='';g.ks.wvT=g.stageT;
- g.party.forEach((u,i)=>{twResetAI(u);let [x,y]=rooms[where].at;
- const a=unproj(x+[-26,0,31,-67,66][i],y+[-32,21,2,14,23][i]);u.x=u.px=a.x;u.y=u.py=a.y;twClamp(g,u);u.px=u.x;u.py=u.y;u.ai.walkIn=null;
- if(u.pet)Object.assign(u.pet,{x:u.x,y:u.y,px:u.x,py:u.y,tid:0})});
+ twPlaceParty(g,where);
  twRealmClear(g);
  twLoad(g)
 }
-function twTick(g,dt){
+function twPlaceParty(g,where){
+ g.party.forEach((u,i)=>{twResetAI(u);let [x,y]=rooms[where].at;
+ const a=unproj(x+[-26,0,31,-67,66][i],y+[-32,21,2,14,23][i]);u.x=u.px=a.x;u.y=u.py=a.y;twClamp(g,u);u.px=u.x;u.py=u.y;u.ai.walkIn=null;
+ if(u.pet)Object.assign(u.pet,{x:u.x,y:u.y,px:u.x,py:u.y,tid:0})});
+}
+function twClampUnits(g){
  for(const u of g.units)if(u.alive){
    if(twFind(g,...plane(u))<0)twClamp(g,u);
    const pet=u.pet;
@@ -270,6 +291,8 @@ function twTick(g,dt){
      twClamp(g,pet)
    }
  }
+}
+function twTick(g,dt){
  const q=g.tw,k=g.ks;
  twGuardTick(g,dt);twHighTick(g,dt);
  if(g.state!=='play')return;
@@ -328,7 +351,7 @@ function twTick(g,dt){
 function twBlast(g){return !!g.tw.wall?.fuse&&!g.tw.wall.open&&!g.pull}
 function twAct(){
  if(!G||G.pull||twBlast(G)||G.state!=='play')return;
- const f=G.five;f.walk=f.order=true;G.player.chase=null;G.player.pick=G.player.target=0;
+ const f=G.five;f.walk=true;f.order=!!G.ks||G.tw.where===G.tw.front;G.player.chase=null;G.player.pick=G.player.target=0;
 }
 function twContext(g){
  HUD.ctxOn=null;

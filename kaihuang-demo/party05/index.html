@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="1c7674d815a2">
+<meta name="kh-ver" content="e4fef981aff7">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -4357,6 +4357,7 @@ else { const dx = tg.x - u.x, dy = tg.y - u.y, d = len2(dx, dy), stop = tg.r + u
 } else if ((u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
 if (u.cast&&!khOrSkate(G,u,u.cast.id)) cancelCast(G, u);
 let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1);
+if(G.tw&&!G.ks&&G.cleared&&!G.pull&&u.team===0&&(G.five.walk||G.auto&&!G.manual))sp*=2;
 if(G.ydRaid&&u.team===0&&u!==G.player&&!G.seal&&G.calm>2&&!raidFighting(G)){
 const gap=dist(u,G.player);
 if(gap>545)sp*=1+Math.min(.45,(gap-545)/345);
@@ -5037,7 +5038,7 @@ const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs(
 let si = 0;
 for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
 G.five = khFiveMap(DG);
-if(G.ks&&DG.trail)twBind(G,opts.ks.trail);
+if(G.ks?DG.trail:twRealmDefs[id])twBind(G,opts?.ks?.trail);
 for(const u of G.party)if(u.kind==='bot'){
 u.khFive=true;
 if(G.ks)u.ksLoan=true;
@@ -5080,7 +5081,8 @@ if (!travel) {
 const sy = S.fork ? 480 : S.room === 'seal' ? 250 : 230, pos = G.party.length > 5 ? G.party.map((u, i) => [-240 + (i % 5) * 120, sy - 40 + Math.floor(i / 5) * 80]) : [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
 G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
 }
-if (!G.cleared && G.five?.idle) {
+if (G.tw && !G.ks) twLevelSpawn(G,S,travel);
+else if (!G.cleared && G.five?.idle) {
 for (const e of G.five.idle) { G.units.push(e); G.byId[e.id] = e; if (e.kind === 'boss') G.boss = e }
 G.five.idle = null;
 } else if (G.ks) { if (!G.cleared) ksSpawn(G, index, S); else ksOptSpawn(G, index) }
@@ -5092,16 +5094,21 @@ mech5Stage(G);
 mech6Stage(G);
 if (!travel) ev(G, { k: 'stage', i: G.stageI });
 }
-function retryStage(G) { if(G.bp)bpEnd(G,false); if(G.tw)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
+function retryStage(G) { if(G.bp)bpEnd(G,false); if(G.tw&&G.ks)return twRetryStage(G); if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
 function dungeonTick(G, dt) {
-if(G.tw)return twTick(G,dt);
+if(G.tw){
+twClampUnits(G);
+if(G.ks)return twTick(G,dt);
+twLevelTravel(G);
+}
 if (G.big) return raidMapTick(G, dt);
 if (G.ks) { ksTick(G, dt); if(G.state!=='play')return }
-if (G.cleared || !G.pull) { if (G.five) khFiveTravel(G); return }
+if (G.cleared || !G.pull) { if (G.five && !G.tw) khFiveTravel(G); return }
 for (const u of G.units) if (u.team === 1 && u.alive && !(u.ksOpt && !u.combat)) return;
 G.cleared = true; G.zones.length = 0; const last = G.stageI >= G.dg.stages.length - 1;
 for (const u of G.party) if (!u.alive) { u.alive = true; u.hp = Math.round(u.hpMax * .5); u.act = ''; u.buffs.length = 0 }
 if (G.five) khFiveClear(G);
+if (G.tw) twLevelRoad(G);
 ev(G, { k: 'clear', i: G.stageI, boss: G.stage.boss || '', last: last ? 1 : 0 });
 if (last) { G.result = 'win'; G.state = 'ending'; G.endIn = 2.8; if (G.ks) ksFinish(G) }
 }
@@ -55287,7 +55294,7 @@ const C = CLS[CH.cls], rows = heroicNight ? [
 ['arm','职业套装','幽都 T1 · 天倾 T2 · 王庭 T3','头、肩、胸、手、腿、脚可跨阶混穿，2、4、6 件按各自门槛激活。队友也可触发。主城点副本里的职业套装查看每件来源。'],
 ['skull','开荒册','团灭复盘再试','复盘先看哪一招倒的人最多、没完成的职责和首领剩余血量。进度按周保存，团灭后可在复活点重整。']
 ] : kind === 'dg' ? [
-['five', '五人小队', '沿路向北推进', '一坦、一疗、三输出。治疗和输出可点「坦克开怪」。清完本区，沿石桥向上走或点「自动寻路」。点右上角小地图查看全程。'],
+['five', '五人小队', '跟着金色箭头走', '一坦、一疗、三输出。清场后点「自动寻路」，小队会停在下一处入口。治疗和输出可点「坦克开怪」。点右上角小地图查看路线和进度。'],
 ['zone', '红圈', '圈满前走出去', '地上的红色范围到点就炸，圈满之前走出去。首领各有各的招：金圈要大家站进去，被盯上要跑，被瞄着躲柱子，水晶要踩——出招时屏幕中间有大字告诉你。'],
 C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面前是扇形横扫，把它的脸转开别对着队友；小怪出来用群体技能和嘲讽拉住。'] : C.role === 'heal' ? ['hp', '治疗', '盯左上血条', '盯着左上的血条。点一下血条能指定加给谁，再点一下取消；不点就自动加给血最少的。'] : ['cast', '打断', '亮了就按', '怪读条时技能键会亮「打断！」，按你的打断技能。首领的大招一半归你断，一半归队友断。'],
 ['dice', '掷点', '全自动可代掷', '手动和基础自动逐件选，职业不符的自动贪婪。全自动优先需求，不能需求就选贪婪。赢得的物品进背包，满包转待领取。通关可查掷点明细。'],
@@ -55357,7 +55364,7 @@ ksNormalNote(G);
 }
 function khRegroup() {
 if(G.tw){
-if(G.ks.done||G.ks.paid)return;
+if(G.ks?.done||G.ks?.paid)return;
 PEND=null;HUD.mapBig=false;khReleaseControls();
 }
 for(const u of G.party){
@@ -71104,15 +71111,15 @@ t=far
 }
 return false
 }
-function twNear(g,x,y){
+function twNear(g,x,y,first=0,last=g.tw.last){
 let bound=Infinity;
-for(let i=g.tw.last;i>=0;i--){
+for(let i=last;i>=first;i--){
 if(twIn(i,x,y))return [x,y];
 const a=footprints[i].v[0],q=(x-a[0])**2+(y-a[1])**2;
 if(q<bound)bound=q
 }
 let d=Infinity,rx=x,ry=y;
-for(let i=g.tw.last;i>=0;i--){
+for(let i=last;i>=first;i--){
 const p=footprints[i],dx=x<p.l?p.l-x:x>p.r?x-p.r:0,dy=y<p.a?p.a-y:y>p.b?y-p.b:0;
 if(dx*dx+dy*dy>bound+1e-7)continue;
 const v=p.v;
@@ -71127,6 +71134,10 @@ return [rx,ry]
 function twClamp(g,u){
 let [X,Y]=plane(u),x=u.px+SX,y=u.py*KY+SY;
 if(!Number.isFinite(x+y)||twFind(g,x,y)<0){[x,y]=twNear(g,X,Y)}
+const floor=g.tw.floor;
+if(g.pull&&floor>=0&&twIn(floor,x,y)&&!twIn(floor,X,Y)){
+[X,Y]=twNear(g,X,Y,floor,floor)
+}
 const n=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)/8)),vx=(X-x)/n,vy=(Y-y)/n;
 for(let j=0;j<n;j++){
 if(twFind(g,x+vx,y+vy)>=0){x+=vx;y+=vy;continue}
@@ -71186,7 +71197,7 @@ engage(g,u,t);if(u.combat)twPullJoin(g,u.twIdx)
 }
 return
 }
-const active=g.five.walk||g.five.order||g.auto&&!g.manual;
+const active=(g.ks&&g.five.walk)||g.five.order||g.auto&&!g.manual;
 const who=active?t:p;
 if(!who.alive||active&&q.next!==u.twIdx||dist(who,u)>(active?127:106))return;
 if(twFree(g,...plane(who),...plane(u))){
@@ -71199,10 +71210,22 @@ if(start&&u.combat)twPullJoin(g,u.twIdx)
 function twMarch(g,u){
 if(HUD.mapBig)return;
 const p=g.player,t=g.tank?.alive?g.tank:p,q=g.tw,lead=g.five.walk||g.five.order||g.auto&&!g.manual;
-if(lead&&q.next!=null&&!twBlast(g)){
-const [dx,dy]=twPackPoint(g,q.next);
-if(u===t&&!q.chain&&dist(t,unproj(dx,dy))<480)twPlanPull(g);
-if(u===t||!t.alive){if(dist(t,p)>190&&u!==p&&dist(t,unproj(dx,dy))<dist(p,unproj(dx,dy)))return;twMove(g,u,dx,dy,6);return}
+const approach=!g.ks&&g.five.walk&&!g.five.order;
+if(approach&&u===p){
+const at=rooms[q.front].at;
+if(dist(p,unproj(...at))<15)g.five.walk=false;
+else twMove(g,p,...at,8);
+return
+}
+const order=!g.ks&&g.five.order;
+if(order&&u===p&&t!==p)return;
+if(lead&&!approach&&(g.ks||order||g.t>=g.five.readyAt)&&q.next!=null&&!twBlast(g)){
+const [dx,dy]=twPackPoint(g,q.next),target=unproj(dx,dy);
+if(u===t&&!q.chain&&dist(t,target)<480)twPlanPull(g);
+if(u===t||!t.alive){
+if(!order&&dist(t,p)>190&&u!==p&&dist(t,target)<dist(p,target))return;
+twMove(g,u,dx,dy,6);return
+}
 if(u===p){twMove(g,u,dx,dy,137);return}
 }
 if(u===p)return;
@@ -71269,13 +71292,16 @@ if(q.retryRoom==null){q.skipped=groups.map(()=>false);q.reached=0}
 q.where=where;q.retryRoom=null;q.loaded=new Set();q.selectedRoom=null;
 twOpenRoad(g);
 g.stage.n=rooms[where].name;g.stage.boss='';g.ks.wvT=g.stageT;
-g.party.forEach((u,i)=>{twResetAI(u);let [x,y]=rooms[where].at;
-const a=unproj(x+[-26,0,31,-67,66][i],y+[-32,21,2,14,23][i]);u.x=u.px=a.x;u.y=u.py=a.y;twClamp(g,u);u.px=u.x;u.py=u.y;u.ai.walkIn=null;
-if(u.pet)Object.assign(u.pet,{x:u.x,y:u.y,px:u.x,py:u.y,tid:0})});
+twPlaceParty(g,where);
 twRealmClear(g);
 twLoad(g)
 }
-function twTick(g,dt){
+function twPlaceParty(g,where){
+g.party.forEach((u,i)=>{twResetAI(u);let [x,y]=rooms[where].at;
+const a=unproj(x+[-26,0,31,-67,66][i],y+[-32,21,2,14,23][i]);u.x=u.px=a.x;u.y=u.py=a.y;twClamp(g,u);u.px=u.x;u.py=u.y;u.ai.walkIn=null;
+if(u.pet)Object.assign(u.pet,{x:u.x,y:u.y,px:u.x,py:u.y,tid:0})});
+}
+function twClampUnits(g){
 for(const u of g.units)if(u.alive){
 if(twFind(g,...plane(u))<0)twClamp(g,u);
 const pet=u.pet;
@@ -71285,6 +71311,8 @@ if(recalled&&(pet.x-pet.px)**2+(pet.y-pet.py)**2>200*200){pet.px=pet.x;pet.py=pe
 twClamp(g,pet)
 }
 }
+}
+function twTick(g,dt){
 const q=g.tw,k=g.ks;
 twGuardTick(g,dt);twHighTick(g,dt);
 if(g.state!=='play')return;
@@ -71340,7 +71368,7 @@ if(q.where!==where)twVisit(g,where);
 function twBlast(g){return !!g.tw.wall?.fuse&&!g.tw.wall.open&&!g.pull}
 function twAct(){
 if(!G||G.pull||twBlast(G)||G.state!=='play')return;
-const f=G.five;f.walk=f.order=true;G.player.chase=null;G.player.pick=G.player.target=0;
+const f=G.five;f.walk=true;f.order=!!G.ks||G.tw.where===G.tw.front;G.player.chase=null;G.player.pick=G.player.target=0;
 }
 function twContext(g){
 HUD.ctxOn=null;
@@ -71746,6 +71774,59 @@ if(q.front===7)return '需先击败'+twRealmDefs[g.dgId].boss[1];
 if(q.front===9)return '还差 '+Math.ceil((10000-g.ks.sup)/100)+'% 镇压';
 return ''
 }
+function twLevelGroups(){
+const stops=[2,7,twB,12,15].map(zone=>groups.find(s=>rooms[s[0]].zone===zone&&!s.extra));
+const [x,y]=rooms[0].at;
+stops[0][1]=x;stops[0][2]=y-145;
+return stops
+}
+function twLevelRoad(g){
+const q=g.tw;
+q.beaten=groups.map((s,i)=>i<g.five.done);
+q.next=Math.min(g.five.done,groups.length-1);
+q.front=groups[q.next][0];
+q.last=rooms[q.front].gate;
+}
+function twLevelSpawn(g,stage,travel){
+const q=g.tw,i=g.stageI,[room,x,y]=groups[i],zone=rooms[room].zone;
+twLevelRoad(g);
+q.skipped=groups.map(()=>false);
+if(!travel){
+q.where=room;
+g.five.readyAt=0;
+twPlaceParty(g,room)
+}
+q.reached=Math.max(q.reached||0,q.where);
+g.stage={...stage,n:rooms[q.where].name};
+q.arena=null;
+q.floor=twFind(g,x,y);
+if(g.cleared)return;
+stage.mobs.forEach(([mob,dx,dy],j)=>{
+const offset=(j-(stage.mobs.length-1)/2)*62;
+const p=zone===12?unproj(x+dx,y+dy*KY):unproj(x+offset,y+(stage.boss?0:j%2?21:-16));
+const e=mkMob(g,mob,g.dg.lv,p.x,p.y,{hpK:stage.hpK||1,dmgK:stage.dmgK||1});
+e.twIdx=i;
+twClamp(g,e);e.hx=e.px=e.x;e.hy=e.py=e.y;
+if(mob===stage.boss){g.boss=e;twRealmSpawn(g,e,zone)}
+})
+}
+function twLevelTravel(g){
+const q=g.tw,where=twRoom(g.player);
+if(q.where===where)return;
+q.where=where;q.reached=Math.max(q.reached,where);
+g.stage.n=rooms[where].name;
+if(g.cleared&&where===q.front&&g.five.done<groups.length){
+for(const u of g.party){
+twResetAI(u);u.ai.flee=u.chase=u.queue=u.dash=null;u.target=0
+}
+setupStage(g,g.five.done,true);
+ev(g,{k:'fiveShift',i:g.stageI,dy:0})
+}else ev(g,{k:'twEnter',place:g.stage.n})
+}
+function twLevelDone(g,i){
+const j=groups.findIndex(s=>s[0]===i);
+return j<0?i<g.tw.reached:g.tw.beaten[j]
+}
 function ksTankStyle(npc){
 const key=raidCrewStyle(npc.n??npc.name,npc.c??npc.cls,'tank')[1];
 return key==='tk'?'稳健':key==='me'?'激进':'均衡';
@@ -71849,6 +71930,7 @@ x=tx;y=ty
 return Infinity
 }
 function twPlanPull(g){
+if(!g.ks)return;
 const q=g.tw,t=g.tank,i=q.next;
 if(q.chain||g.pull||t?.kind!=='bot'||!t.alive||t===g.player||twRequired(i)||
 groups[i].extra||q.skipped[i]||q.beaten[i]||g.ks.sup>=KS_NEED)return;
@@ -72015,7 +72097,7 @@ function twOverview(c,g,x,y,w,h){
 const {pins,roads}=twChart(g.dgId);
 const q=g.tw,active=new Map(rooms.map((r,i)=>[r.zone,i])),hits=[];
 const px=t=>x+w*t/1962,py=t=>y+h*t/801;
-const info=rooms.map(()=>({cleared:true,skipped:false}));
+const info=rooms.map((r,i)=>({cleared:g.ks?true:twLevelDone(g,i),skipped:false}));
 groups.forEach((s,i)=>{
 if(s.extra||q.beaten[i])return;
 info[s[0]].cleared=false;
@@ -72029,7 +72111,7 @@ c.save();c.globalAlpha=.48;c.drawImage(twAtlasArt,x,y,w,h);c.restore()
 const draw=(color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke()};
 for(const solid of [false,true])for(const edge of roads){
 const [a,b]=edge,from=active.get(a),to=active.get(b);
-if(solid!==(from!=null&&to!=null))continue;
+if((!solid&&!g.ks)||solid!==(from!=null&&to!=null))continue;
 const [X,Y]=pins[a],done=info[from]?.cleared&&info[to]?.cleared;
 const chosen=q.selectedRoom,preview=solid&&chosen!=null&&chosen<=q.front&&
 Math.min(q.where,chosen)<=from&&to<=Math.max(q.where,chosen);
@@ -72045,6 +72127,7 @@ draw(preview?'#ffebac':done?'#85bbb6':'#e7c684',preview?2.6:1.75)
 const size=clamp(Math.floor(w/48),12,15);
 for(const [key,[X,Y,sign]] of Object.entries(pins)){
 const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where,chosen=on&&q.selectedRoom===i;
+if(!g.ks&&!on)continue;
 const boss=!!TW_BOSS_STAGE[zone],done=!!info[i]?.cleared,missed=!!info[i]?.skipped;
 const cx=px(X),cy=py(Y),name=rooms[i]?.name||twLane(zone);
 const sz=on?size:Math.max(11,size-1),bw=Math.min(w*.103,sz*4+12),side=Math.abs(sign)===2;
@@ -72059,6 +72142,7 @@ txt(c,name,lx,ly+sz*.34,(here||chosen||boss?'bold ':'500 ')+sz+'px '+FONTS,col,'
 }
 for(const [key,[X,Y]] of Object.entries(pins)){
 const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where;
+if(!g.ks&&!on)continue;
 twAtlasBadge(c,px(X),py(Y),!!TW_BOSS_STAGE[zone],here,on&&q.selectedRoom===i,
 i===groups[q.next]?.[0],info[i]?.cleared,info[i]?.skipped,on,pins[zone][2]===-1)
 }
@@ -72756,11 +72840,11 @@ function twHint(c,g){
 if(g.pull||twBlast(g)||HUD.mapBig||g.state!=='play'||FX.banner)return;
 let q=g.tw,stage=groups[q.next][0];
 const goal=rooms[stage].name;
-if(q.where===stage&&TW_BOSS_STAGE[rooms[stage].zone]&&g.boss)return;
+if(q.where===stage&&(!g.ks||TW_BOSS_STAGE[rooms[stage].zone]&&g.boss))return;
 let t=q.where===stage?goal+' · 第'+(groups[q.next].pack+1)+'组':('前往'+goal);
 if(groups[q.next].extra||q.skipped[q.next])t='补足镇压 · '+goal;
 if(g.five.walk)t+=' · 寻路中';
-else if((q.where===0||q.where===4)&&!g.auto)t+='　·　点小地图选路';
+else if(g.ks&&(q.where===0||q.where===4)&&!g.auto)t+='　·　点小地图选路';
 txt(c,t,LW/2,74,'600 13px '+FONTS,'#f3e5bc','center',3)
 }
 let twRealmArt=null;
@@ -72941,7 +73025,7 @@ function twItinerary(c,g,x,y,w,h,next){
 const row=h/rooms.length,here=g.tw.where;
 for(let i=0;i<rooms.length;i++){
 const r=rooms[i],cy=y+(i+.5)*row,boss=!!TW_BOSS_STAGE[r.zone];
-const done=groups.every((s,j)=>s[0]!==i||s.extra||g.tw.beaten[j]),me=i===here;
+const done=g.ks?groups.every((s,j)=>s[0]!==i||s.extra||g.tw.beaten[j]):twLevelDone(g,i),me=i===here;
 const col=me?'#fff0bf':done?'#86c8bf':boss?'#f4a387':'#b5c2d3';
 if(me){rr(c,x,cy-row*.47,w,row*.94,4);c.fillStyle='#354241';c.fill()}
 txt(c,String(i+1).padStart(2,'0'),x+18,cy+4,'600 11px '+FONT,me?'#f7d389':'#8598a8','center',0);
@@ -72955,7 +73039,12 @@ const m=HUD.map,q=g.tw;
 c.save();c.lineJoin=c.lineCap='round';
 if(!big){
 rr(c,m.x,m.y,m.w,m.h,6);c.fillStyle='#0e1523ee';c.fill();c.strokeStyle='#aa966d';c.lineWidth=1;c.stroke();
-twRadar(c,g,m.x,m.y,m.w,m.h,false);c.restore();return
+twRadar(c,g,m.x,m.y,m.w,m.h,false);
+if(!g.ks){
+const label=rooms[q.where].name+'  '+g.five.done+'/'+groups.length;
+txt(c,label,m.x+m.w/2,m.y+m.h+14,'600 11px '+FONTS,'#ffebbf','center',3)
+}
+c.restore();return
 }
 const active=rooms.map(r=>r.zone),next=groups[q.next]?.[0]??active.length;
 const l=Math.max(10,SAFE.l||0),r=Math.max(10,SAFE.r||0),bottom=Math.max(10,SAFE.b||0);
@@ -72969,14 +73058,14 @@ if(on){rr(c,X,y+6,60,26,4);c.fillStyle='#384342';c.fill();twPath(c,[[X+6,y+32],[
 txt(c,label,X+30,y+24,'bold 15px '+FONTS,on?'#ffe1a4':'#cdd5e0','center',1)
 }
 txt(c,(q.overview?twRealmName()+'  ·  ':'')+rooms[q.where].name,x+w/2,y+24,'bold 15px '+FONTS,'#fbedc6','center',1);
-txt(c,'镇压 '+Math.round(g.ks.sup/100)+'%',x+w-47,y+24,'600 14px '+FONT,'#71d3c7','right',1);
+txt(c,g.ks?'镇压 '+Math.round(g.ks.sup/100)+'%':'进度 '+g.five.done+'/'+groups.length,x+w-47,y+24,'600 14px '+FONT,'#71d3c7','right',1);
 twMapButtons.push({id:'close',x:x+w-38,y,w:38,h:36});
 for(const k of [-1,1])twPath(c,[[x+w-26,y+18-5*k],[x+w-16,y+18+5*k]],null,'#e6d8bc',1.85);
 for(const Y of [y+37,y+h-53])twPath(c,[[x+12,Y],[x+w-12,Y]],null,'#695939',.9);
 const side=clamp(w*.31,129,174),field=w-side-38;
 if(q.overview){
 const hits=twOverview(c,g,x+1,y+38,w-2,h-92);
-if(twCanChange(g))for(const a of hits)twMapButtons.push({...a,id:'room'});
+if(g.ks&&twCanChange(g))for(const a of hits)twMapButtons.push({...a,id:'room'});
 }else{
 rr(c,x+12,y+43,field,h-119,7);c.fillStyle='#0b1220';c.fill();c.strokeStyle='#334253';c.stroke();
 twRadar(c,g,x+12,y+43,field,h-119,true);
@@ -72988,7 +73077,12 @@ rr(c,b.x,b.y,b.w,b.h,5);c.fillStyle=main?'#783827':'#273244';c.fill();c.strokeSt
 txt(c,title,b.x+b.w/2,b.y+22,'bold 14px '+FONTS,main?'#ffebbf':'#e3d5b5','center',1)
 };
 let note=q.overview?(w<580?'点地名选目的地':'点地名选目的地，虚线为其他路线'):'跳怪不计镇压，二王后的两个区域可补 20%';
-if(!twCanChange(g)){
+if(!g.ks){
+const walk=twCanChange(g)&&!g.auto;
+note=g.pull?'交战中':next!==q.where?'下一站 · '+rooms[next].name:g.boss?'击败'+twBossName(g.dgId,active[next]):'清理守卫';
+const label=!walk?'返回':next!==q.where?'自动寻路':g.tank===g.player?'上前开怪':'坦克开怪';
+button(walk?'walk':'close',q.overview?x+w-147:x+w/2-67,134,label,walk)
+}else if(!twCanChange(g)){
 note=twBlast(g)?'等待炸开裂墙':g.pull?'交战中，脱战后可跳怪':'';
 button('close',q.overview?x+w-147:x+w/2-67,134,'返回',false)
 }else{
@@ -73156,6 +73250,7 @@ const twUrls={
 function twBind(g,path){
 const a=[3,4,5].includes(path?.[0])?path[0]:5,b=[9,10].includes(path?.[1])?path[1]:10;
 twRealm=g.dgId;twConfigure(a,b);
+if(!g.ks)groups=twLevelGroups();
 g.tw={a,b,last:1,next:0,beaten:Array(groups.length).fill(false),where:0};
 twMapButtons=[];
 }

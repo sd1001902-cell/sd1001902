@@ -63,7 +63,7 @@ function twItinerary(c,g,x,y,w,h,next){
  const row=h/rooms.length,here=g.tw.where;
  for(let i=0;i<rooms.length;i++){
    const r=rooms[i],cy=y+(i+.5)*row,boss=!!TW_BOSS_STAGE[r.zone];
-   const done=groups.every((s,j)=>s[0]!==i||s.extra||g.tw.beaten[j]),me=i===here;
+   const done=g.ks?groups.every((s,j)=>s[0]!==i||s.extra||g.tw.beaten[j]):twLevelDone(g,i),me=i===here;
    const col=me?'#fff0bf':done?'#86c8bf':boss?'#f4a387':'#b5c2d3';
    if(me){rr(c,x,cy-row*.47,w,row*.94,4);c.fillStyle='#354241';c.fill()}
    txt(c,String(i+1).padStart(2,'0'),x+18,cy+4,'600 11px '+FONT,me?'#f7d389':'#8598a8','center',0);
@@ -77,7 +77,12 @@ function twMini(c,g,big){
  c.save();c.lineJoin=c.lineCap='round';
  if(!big){
    rr(c,m.x,m.y,m.w,m.h,6);c.fillStyle='#0e1523ee';c.fill();c.strokeStyle='#aa966d';c.lineWidth=1;c.stroke();
-   twRadar(c,g,m.x,m.y,m.w,m.h,false);c.restore();return
+   twRadar(c,g,m.x,m.y,m.w,m.h,false);
+   if(!g.ks){
+     const label=rooms[q.where].name+'  '+g.five.done+'/'+groups.length;
+     txt(c,label,m.x+m.w/2,m.y+m.h+14,'600 11px '+FONTS,'#ffebbf','center',3)
+   }
+   c.restore();return
  }
  const active=rooms.map(r=>r.zone),next=groups[q.next]?.[0]??active.length;
  const l=Math.max(10,SAFE.l||0),r=Math.max(10,SAFE.r||0),bottom=Math.max(10,SAFE.b||0);
@@ -91,14 +96,14 @@ function twMini(c,g,big){
    txt(c,label,X+30,y+24,'bold 15px '+FONTS,on?'#ffe1a4':'#cdd5e0','center',1)
  }
  txt(c,(q.overview?twRealmName()+'  ·  ':'')+rooms[q.where].name,x+w/2,y+24,'bold 15px '+FONTS,'#fbedc6','center',1);
- txt(c,'镇压 '+Math.round(g.ks.sup/100)+'%',x+w-47,y+24,'600 14px '+FONT,'#71d3c7','right',1);
+ txt(c,g.ks?'镇压 '+Math.round(g.ks.sup/100)+'%':'进度 '+g.five.done+'/'+groups.length,x+w-47,y+24,'600 14px '+FONT,'#71d3c7','right',1);
  twMapButtons.push({id:'close',x:x+w-38,y,w:38,h:36});
  for(const k of [-1,1])twPath(c,[[x+w-26,y+18-5*k],[x+w-16,y+18+5*k]],null,'#e6d8bc',1.85);
  for(const Y of [y+37,y+h-53])twPath(c,[[x+12,Y],[x+w-12,Y]],null,'#695939',.9);
  const side=clamp(w*.31,129,174),field=w-side-38;
  if(q.overview){
    const hits=twOverview(c,g,x+1,y+38,w-2,h-92);
-   if(twCanChange(g))for(const a of hits)twMapButtons.push({...a,id:'room'});
+   if(g.ks&&twCanChange(g))for(const a of hits)twMapButtons.push({...a,id:'room'});
  }else{
    rr(c,x+12,y+43,field,h-119,7);c.fillStyle='#0b1220';c.fill();c.strokeStyle='#334253';c.stroke();
    twRadar(c,g,x+12,y+43,field,h-119,true);
@@ -110,7 +115,12 @@ function twMini(c,g,big){
    txt(c,title,b.x+b.w/2,b.y+22,'bold 14px '+FONTS,main?'#ffebbf':'#e3d5b5','center',1)
  };
  let note=q.overview?(w<580?'点地名选目的地':'点地名选目的地，虚线为其他路线'):'跳怪不计镇压，二王后的两个区域可补 20%';
- if(!twCanChange(g)){
+ if(!g.ks){
+   const walk=twCanChange(g)&&!g.auto;
+   note=g.pull?'交战中':next!==q.where?'下一站 · '+rooms[next].name:g.boss?'击败'+twBossName(g.dgId,active[next]):'清理守卫';
+   const label=!walk?'返回':next!==q.where?'自动寻路':g.tank===g.player?'上前开怪':'坦克开怪';
+   button(walk?'walk':'close',q.overview?x+w-147:x+w/2-67,134,label,walk)
+ }else if(!twCanChange(g)){
    note=twBlast(g)?'等待炸开裂墙':g.pull?'交战中，脱战后可跳怪':'';
    button('close',q.overview?x+w-147:x+w/2-67,134,'返回',false)
  }else{

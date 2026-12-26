@@ -30,6 +30,7 @@ function twPullDistance(g,from,to){
   return Infinity
 }
 function twPlanPull(g){
+  if(!g.ks)return;
   const q=g.tw,t=g.tank,i=q.next;
   if(q.chain||g.pull||t?.kind!=='bot'||!t.alive||t===g.player||twRequired(i)||
      groups[i].extra||q.skipped[i]||q.beaten[i]||g.ks.sup>=KS_NEED)return;

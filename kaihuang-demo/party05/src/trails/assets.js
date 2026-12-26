@@ -69,10 +69,11 @@ const twUrls={
  }
 };
 
-// 只在镇石挑战中绑定新地图，普通五人本及团本仍走自己的区域定义。
+// 五人本共用长图。每次进本先重建完整路线，再按模式取战斗点。
 function twBind(g,path){
  const a=[3,4,5].includes(path?.[0])?path[0]:5,b=[9,10].includes(path?.[1])?path[1]:10;
  twRealm=g.dgId;twConfigure(a,b);
+ if(!g.ks)groups=twLevelGroups();
  g.tw={a,b,last:1,next:0,beaten:Array(groups.length).fill(false),where:0};
  twMapButtons=[];
 }

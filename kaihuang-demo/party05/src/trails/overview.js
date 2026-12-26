@@ -56,7 +56,7 @@ function twOverview(c,g,x,y,w,h){
  const {pins,roads}=twChart(g.dgId);
  const q=g.tw,active=new Map(rooms.map((r,i)=>[r.zone,i])),hits=[];
  const px=t=>x+w*t/1962,py=t=>y+h*t/801;
- const info=rooms.map(()=>({cleared:true,skipped:false}));
+ const info=rooms.map((r,i)=>({cleared:g.ks?true:twLevelDone(g,i),skipped:false}));
  groups.forEach((s,i)=>{
    if(s.extra||q.beaten[i])return;
    info[s[0]].cleared=false;
@@ -70,7 +70,7 @@ function twOverview(c,g,x,y,w,h){
  const draw=(color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke()};
  for(const solid of [false,true])for(const edge of roads){
    const [a,b]=edge,from=active.get(a),to=active.get(b);
-   if(solid!==(from!=null&&to!=null))continue;
+   if((!solid&&!g.ks)||solid!==(from!=null&&to!=null))continue;
    const [X,Y]=pins[a],done=info[from]?.cleared&&info[to]?.cleared;
    const chosen=q.selectedRoom,preview=solid&&chosen!=null&&chosen<=q.front&&
       Math.min(q.where,chosen)<=from&&to<=Math.max(q.where,chosen);
@@ -86,6 +86,7 @@ function twOverview(c,g,x,y,w,h){
  const size=clamp(Math.floor(w/48),12,15);
  for(const [key,[X,Y,sign]] of Object.entries(pins)){
    const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where,chosen=on&&q.selectedRoom===i;
+   if(!g.ks&&!on)continue;
    const boss=!!TW_BOSS_STAGE[zone],done=!!info[i]?.cleared,missed=!!info[i]?.skipped;
    const cx=px(X),cy=py(Y),name=rooms[i]?.name||twLane(zone);
    const sz=on?size:Math.max(11,size-1),bw=Math.min(w*.103,sz*4+12),side=Math.abs(sign)===2;
@@ -100,6 +101,7 @@ function twOverview(c,g,x,y,w,h){
  }
  for(const [key,[X,Y]] of Object.entries(pins)){
    const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where;
+   if(!g.ks&&!on)continue;
    twAtlasBadge(c,px(X),py(Y),!!TW_BOSS_STAGE[zone],here,on&&q.selectedRoom===i,
       i===groups[q.next]?.[0],info[i]?.cleared,info[i]?.skipped,on,pins[zone][2]===-1)
  }

@@ -49,7 +49,9 @@ function exercise(){
   };
   for(const dg of KS_DG){
     const plain=newDungeon(ps,dg,107,{auto:true});
-    check.ok(!plain.tw&&!plain.ks&&plain.dg.stages.length>1);
+    check.ok(plain.tw&&!plain.ks&&plain.dg.stages.length===5);
+    check.equal(groups.length,5);
+    check.ok(alive(plain).every(e=>!e.twGuard&&!e.ksKey&&!e.twHigh&&e.lv===DUNGEON[dg].lv));
     const stages=[1,3,4],expected=stages.map(i=>[i,DUNGEON[dg].stages[i].boss,i===4?1:0]);
     check.deepEqual(plain.dg.stages.flatMap((s,i)=>s.boss?[i]:[]),stages,'普通本三场首领顺序不变');
     const current=newDungeon(ps,dg,107,{auto:true,ks:{lv:8}});
