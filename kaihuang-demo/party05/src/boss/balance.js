@@ -32,3 +32,6 @@ bpTune('t_yong',null,[1.3, 1.3, 1.4]);
 bpTune('t_taotie',null,[1.35, 1.2, 1.3]);
 bpTune('tq_chiyou',null,[1.92, 1.11, 1.17]);
 bpTune('nt_king',null,[1.0, 1.25, 1.4]);
+bpTune('nt_king',[0.83,1.58,1.66],[0.93,1.3,1.45]);
+bpTune('tq_chen',null,[1.36,1.17,1.26]);
+bpTune('t_taotie',[1.05,1.5,1.57],null);
