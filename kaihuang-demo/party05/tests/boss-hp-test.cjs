@@ -12,9 +12,17 @@ function checkBossHealth(){
   let bosses=0,packs=0,summons=0;
   for(const [id,scale] of Object.entries(factors)){
     const g=newDungeon(ps,id,17,{from:0,done:[]});
+    // 幽都狱的八个精英在普通守卫血量取整后再乘各自的倍率，不应被当作首领。
+    const elites=id==='youdu'?{'哨兵·孟槐':2.61,'狱吏·马腹':2.05,'逆风卫·土蝼':2.65,'覆面匠·孟槐':2.35,
+      '押粮官·那父':2.45,'擂鼓将·马腹':1.7,'照影师·合窳':3.6,'监火官·那父':2.5}:{};
+    for(const name of Object.keys(elites)){
+      const guards=g.units.filter(e=>e.pk&&e.name===name);
+      assert.equal(guards.length,1,name);assert(guards[0].elite&&!guards[0].def.boss&&!guards[0].khRaidTune,name);
+    }
     const check=(e,hpK=1,k=1)=>{
       const base=MOB[e.mob].hp*lvK(e.lv)*hpK*dgTalK(id);
-      assert.equal(e.hpMax,Math.round(base*k),id+' '+e.mob);
+      const scaled=Math.round(base*k);
+      assert.equal(e.hpMax,e.pk?Math.round(scaled*(elites[e.name]||1)):scaled,id+' '+e.mob);
       assert.equal(e.hp,e.hpMax);
     };
     if(g.raid){

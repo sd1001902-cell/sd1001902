@@ -22,7 +22,7 @@ function check(name){
     if(profile.key)(CH.khCrewGear||={})[profile.key]=kit;else profile.p.kit=kit;
   }
   CH.meetStone={'10_0':q.B,pick10:0};CH.crewMem={};
-  localStorage.setItem('kh_party05_tut_raid','1');
+  localStorage.setItem('kh_party05_tut_raid','3');
   function launch(mode){
     assert.equal(dgWhy(dg,mode),'');
     enterDungeon(dg,mode);
@@ -64,7 +64,7 @@ function check(name){
   }
   const g=launch(heroic),p=g.player;
   const clears=[],seals=[],packs=g.units.filter(e=>e.pk);
-  let peak=0,sealPeak=0,restarts=0,kills=0;
+  let peak=0,sealPeak=0,restarts=0,kills=0,bellyFrames=0;
   function frame(walk=false){
     assert.equal(g.state,'play',name+' '+g.stage.n+' '+g.state+' '+g.t);
     if(!walk)g.input.mx=g.input.my=0;
@@ -87,18 +87,38 @@ function check(name){
     }
     g.ev.length=0;
     const where=u=>u.name+' 在 '+g.stage.n+' ('+Math.round(u.x)+','+Math.round(u.y)+')，第 '+g.t.toFixed(2)+' 秒';
+    // 饕餮入腹期间存在两个相互隔离的真实战场。逐组验边界和直径，另验两场确实隔开。
+    const stomach=g.bp?.belly;
+    if(stomach){
+      bellyFrames++;
+      assert(g.seal?.closed&&g.bp.id==='t_taotie'&&g.boss?.id===g.seal.b,'只能在饕餮封场后入腹');
+      assert.equal(stomach.r,150);assert(stomach.people.length>0&&stomach.people.length<=4);
+      assert(stomach.mob.belly===stomach&&stomach.mob.mob==='yd_stomach');
+      assert(dist(stomach.mob,stomach)<=stomach.r-stomach.mob.r+.01,'胃结超出内场');
+      assert(dist(g.seal,stomach)>g.seal.r+stomach.r,'内外场地相交');
+      assert(stomach.people.every(u=>!u.alive||u.belly===stomach),'入腹名单与实际所在不符');
+    }
     for(const u of g.party){
-      assert(Number.isFinite(u.x+u.y+u.hp)&&ydInside(u.x,u.y),u.name+' 离开地面 '+[u.x,u.y]);
-      assert(ydUnlocked(g,ydRegion(u.x,u.y)),u.name+' 提前过门');
-      // 路上保留 770 的跟队要求。封场后按实际碰撞圈检查，饕餮分散时两人可合法站在场地两端。
-      const gap=dist(p,u);
-      if(g.seal?.closed){
-        const s=g.seal;
-        if(!u.sealIn||dist(u,s)>s.r-u.r+.01)assert.fail(where(u)+' 穿过封场');
-        assert(gap<=s.r*2-p.r-u.r+.02,'超出场地直径');
-        sealPeak=Math.max(sealPeak,gap);
-        if(route)assert(gap<770,'封场开场队距过大');
+      assert(Number.isFinite(u.x+u.y+u.hp),where(u)+' 非法坐标或血量');
+      if(u.belly){
+        assert(stomach&&u.belly===stomach&&stomach.people.includes(u)&&u.sealIn,where(u)+' 非法入腹');
+        assert(dist(u,stomach)<=stomach.r-u.r+.01,where(u)+' 穿过胃壁');
       }else{
+        assert(ydInside(u.x,u.y),u.name+' 离开地面 '+[u.x,u.y]);
+        assert(ydUnlocked(g,ydRegion(u.x,u.y)),u.name+' 提前过门');
+      }
+      if(g.seal?.closed){
+        const s=u.belly||g.seal;
+        if(!u.sealIn||dist(u,s)>s.r-u.r+.01)assert.fail(where(u)+' 穿过封场');
+        // 玩家入腹后仍须检查外场。任意同场两人之间不得超过两脚点的最大距离。
+        for(const v of g.party)if(v!==u&&!!u.belly===!!v.belly){
+          const gap=dist(v,u);
+          assert(gap<=s.r*2-v.r-u.r+.02,where(u)+' 与 '+v.name+' 超出场地直径');
+          if(v===p)sealPeak=Math.max(sealPeak,gap);
+        }
+        if(route)assert(dist(p,u)<770,'封场开场队距过大');
+      }else{
+        const gap=dist(p,u);
         if(gap>=770)assert.fail(where(u)+' 掉队，距离 '+Math.round(gap));
         peak=Math.max(peak,gap);
       }
@@ -170,6 +190,8 @@ function check(name){
       assert.deepEqual(clears,order.slice(0,i+1));
     }
   }
+  if(!route&&typeof ydTaoEnter==='function')assert(bellyFrames>0,'饕餮全程没有入腹');
+  assert(g.party.every(u=>!u.belly),'战后仍有人被困在胃里');
   assert.equal(g.result,'win');assert.equal(seals.length,8);
   assert.equal(restarts,wipe?8:0);
   if(route){
@@ -183,7 +205,7 @@ function check(name){
   }
   reload();assert.deepEqual(raidWeek(CH,heroic).done,order);assert.equal(raidFrom(CH,dg,heroic),-1);
   assert.equal(raidFrom(CH,dg,!heroic),0);
-  return {name,clears:clears.length,restarts,seconds:Math.round(g.t),guards:kills,peak:Math.round(peak),sealPeak:Math.round(sealPeak)};
+  return {name,clears:clears.length,restarts,bellyFrames,seconds:Math.round(g.t),guards:kills,peak:Math.round(peak),sealPeak:Math.round(sealPeak)};
 }
 const body=raw.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))
   .replace('/* party05-end */',()=>suit+';globalThis.check='+check+';');

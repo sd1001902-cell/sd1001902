@@ -10,8 +10,16 @@ function trial(){
   let tutorial=0;
   popup=(title,html,actions)=>{
     check.match(title,/英雄永夜王庭/);
-    check.match(html,/借力破石/);
-    check.match(html,/余震/);
+    check.match(html,/点目标，带队友转火/);
+    check.match(html,/三秒后队友跟进/);
+    const active=raidBosses('night').filter(id=>KH_PLANS[id]);
+    if(!active.length)check.match(html,/借力破石/);
+    for(const id of active){
+      const name=MOB[id].n.split('·').pop().trim();
+      check.ok(html.includes('<b>'+name+'</b><span>'+KH_PLANS[id].name+'</span>'),id+' 新版首领指引未显示');
+    }
+    check.match(html,/破鳞避息，分队折翼/);
+    check.match(html,/四钟与龙心/);
     tutorial++;
     actions[0].fn();
   };
@@ -43,7 +51,7 @@ function trial(){
           check.equal(tutorial,h?1:0);
           check.equal(khDutyNotes(boss,h),h?NT_HERO_DUTIES[boss]:KH_DUTIES[boss]);
           check.equal(khDutyNotes(boss,h).length,3);
-          check.equal(localStorage.getItem('kh_party05_tut_night'),h?'7':'6');
+          check.equal(localStorage.getItem('kh_party05_tut_night'),h?'8':'7');
           check.equal(PAUSED,false);
         }
         check.equal(G.party.length,10);
@@ -123,7 +131,7 @@ const file=process.argv[2]||'index.html';
 const html=readFileSync(file,'utf8');
 const js=html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 版程序');
-const disk=new Map([['kh_party05_tut_raid','1'],['kh_party05_tut_night','6']]);
+const disk=new Map([['kh_party05_tut_raid','3'],['kh_party05_tut_night','7']]);
 const clock={now:new Date(2027,0,4).getTime()-1};
 const math=Object.create(Math);
 let seed=291;

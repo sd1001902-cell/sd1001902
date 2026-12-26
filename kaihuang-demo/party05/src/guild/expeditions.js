@@ -70,13 +70,20 @@ function khAutoUnit(W,row,lead,dg){
     hps:role==='heal'?healing*T.healP*power*(.65+.35*lv/40):0,
     interrupt:SK[INTR_SK[c]]?.lv<=lv};
 }
+// 自主团离线按两秒切片计算；保留初始化时的职责时钟，不依赖实战动态替换后的招式数组。
+const KH_AUTO_CLOCK=Object.fromEntries(Object.keys(KH_AUTO_TASK).map(id=>{
+  const m=MOB[id];
+  return [id,[m.abil,m.m4,m.m5,m.m6,m.m7].filter(Boolean).flat().map(a=>({...a}))];
+}));
 function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
   const D=DUNGEON[dg],M=MOB[boss],k=lvK(D.lv),raid=!!D.raid,nt=NT_CLOCK[boss];
   const units=team.map(x=>khAutoUnit(W,x,lead,dg)),alive=u=>u.hp>0;
   const tanks=units.filter(u=>u.role==='tank'),heals=units.filter(u=>u.role==='heal');
   const dps=units.filter(u=>u.role==='dps'),kicks=units.filter(u=>u.interrupt);
   // 双禽、三祝分别计血，双生石像鬼共用一条血。
-  const spells=[M.abil,M.m4,M.m5,M.m6,M.m7].filter(Boolean).flat();
+  const spells=KH_AUTO_CLOCK[boss];
+  const plan=raid?KH_PLANS[boss]:null;
+  const phases=plan&&boss==='t_taotie'?[.7,.35]:plan&&boss==='tq_gonggong'?[.7,.4]:spells.find(a=>a.k==='phase')?.at;
   const echo=M.twin?MOB[M.twin].hp:boss==='tq_chen'?MOB.tq_xing.hp+MOB.tq_chao.hp:0;
   // 三祝总血一起调，相柳蛇首和其余召唤物仍用原来的 scale。
   const scale=k*dgTalK(dg),bossK=raid?khRaidBossHpK(boss,heroic)*(heroic?KH_HEROIC.boss.hp:1):1;
@@ -86,7 +93,7 @@ function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
     const a=spells.find(x=>x.k===key);
     const swap=key==='gnaw'?a.swap:1;
     const cd=nt?.[2]||M.swap?.t||(a?.cd||a?.t||27)*swap;
-    return {key,mode,text,need,a,next:nt?.[1]||((a?.first||12)+cd*(1-1/swap)),cd};
+    return {key,mode,text:plan?.fault?.[0]||text,need,a,next:nt?.[1]||((a?.first||12)+cd*(1-1/swap)),cd};
   });
   const tail=raid?(D.stages.findIndex(s=>s.boss===boss)/7):0;
   const [tankHit,otherHit]=dgTalD(dg)||[1,1];
@@ -172,7 +179,7 @@ function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
       const v=pick(units);
       if(v&&!handles(v,.04))hurt(v,v.max*KH_HEROIC.bolt.pct,'英雄落雷');
     }
-    if(boss==='t_taotie'||boss==='tq_gonggong')stage=1+spells.find(a=>a.k==='phase').at.filter(x=>hp<=max*x).length;
+    if(boss==='t_taotie'||boss==='tq_gonggong')stage=1+phases.filter(x=>hp<=max*x).length;
     if(stage===3&&!dragon)pulse(dt*.018,'末阶段持续失血');
     if(stage<3||!dragon)for(const q of tasks)if(t>=q.next){
       q.next+=q.cd;
