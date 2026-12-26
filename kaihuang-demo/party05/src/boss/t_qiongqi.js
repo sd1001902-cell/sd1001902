@@ -64,7 +64,7 @@ function ydMeatIcon(c,p,h,a){
   c.beginPath();c.ellipse(6,-5,5,3,-.6,0,TAU);c.fillStyle='#ffcd8f';c.fill();c.restore()
 }
 khPlan('t_qiongqi',{
-  name:'恶赏',title:'来者不拒',notes:['主坦拉稳，副坦不吃肉去分摊','肉增疗三成，少一人分摊','吃肉增伤三成，没吃去分摊，别连续缺席'],
+  name:'恶赏',title:'来者不拒',notes:['主坦拉稳，副坦不吃肉去分摊','肉增疗25%，少一人分摊','吃肉增伤25%，没吃去分摊，别连续缺席'],
   fault:['噬义错位','没吃的各分一圈，吃过的避开两圈'],
   init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.base=g.st.deaths;s.hard=false},
   tick(g,b,s,dt){
@@ -83,7 +83,7 @@ khPlan('t_qiongqi',{
     }
     if(!w.closed&&g.t>=w.until){
       w.closed=true;
-      b.hp=Math.min(b.hpMax,b.hp+b.hpMax*w.items.length*(g.heroic?.004:.003));
+      b.hp=Math.min(b.hpMax,b.hp+b.hpMax*w.items.length*(g.heroic?.001:.00075));
       w.items=[];if(w.eat<3)s.lost=true;
       s.hard=!s.lost
     }

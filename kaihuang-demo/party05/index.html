@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e22703e06005">
+<meta name="kh-ver" content="53a1a5720093">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -75540,7 +75540,7 @@ c.beginPath();c.ellipse(3,-3,13,10,-.6,0,TAU);c.fillStyle='#bd4020';c.fill();c.s
 c.beginPath();c.ellipse(6,-5,5,3,-.6,0,TAU);c.fillStyle='#ffcd8f';c.fill();c.restore()
 }
 khPlan('t_qiongqi',{
-name:'恶赏',title:'来者不拒',notes:['主坦拉稳，副坦不吃肉去分摊','肉增疗三成，少一人分摊','吃肉增伤三成，没吃去分摊，别连续缺席'],
+name:'恶赏',title:'来者不拒',notes:['主坦拉稳，副坦不吃肉去分摊','肉增疗25%，少一人分摊','吃肉增伤25%，没吃去分摊，别连续缺席'],
 fault:['噬义错位','没吃的各分一圈，吃过的避开两圈'],
 init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.base=g.st.deaths;s.hard=false},
 tick(g,b,s,dt){
@@ -75559,7 +75559,7 @@ addZone(g,{kind:'circle',x:p.x,y:p.y,r:62,t:1.6,dmg:1400*b.pow*b.dmgK,s:b.id,n:'
 }
 if(!w.closed&&g.t>=w.until){
 w.closed=true;
-b.hp=Math.min(b.hpMax,b.hp+b.hpMax*w.items.length*(g.heroic?.004:.003));
+b.hp=Math.min(b.hpMax,b.hp+b.hpMax*w.items.length*(g.heroic?.001:.00075));
 w.items=[];if(w.eat<3)s.lost=true;
 s.hard=!s.lost
 }
