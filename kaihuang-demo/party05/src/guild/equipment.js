@@ -84,7 +84,7 @@ function khGuildOutfit(m,L,ks=false){
   // 候选名单与实战都按十四个部位取值。旧名单身份失效时不借用同名者的装备。
   const newcomer=khNewRaidRecruit(m,L);
   const profile=!newcomer&&khBotProfile(CH,m.id,m.n,m.c,m.r,L,null,ks&&m.id===undefined);
-  const kit=profile?.kit||(newcomer?{eq:khRaidRecruitEq(m)}:khBotStarter(m,L));
+  const kit=khFitKit(profile?.p||m,L,profile?.kit||(newcomer?{eq:khRaidRecruitEq(m)}:khBotStarter(m,L)));
   const ti=TREE[m.c]?.[m.sp]?m.sp:botTree(m.c,m.n);
   const role=TREE[m.c]?.[ti]?.role||'dps';
   let eq=L>=LV_CAP?khCrewDress(profile?.p||m,kit,role,ti):kit.eq;
@@ -164,8 +164,8 @@ function khPartyEquip(ch,ti,kit,lv){
   }
   return ch;
 }
-function khPartyBind(u,kit,ti,lv,member){
-  const ch=khPartyChar(u,ti,kit,lv), ps=charStats(ch);
+function khPartyBind(u,kit,ti,lv,member,p){
+  const ch=khPartyChar(u,ti,khFitKit(p,u.lv,kit),lv), ps=charStats(ch);
   const old=u.gear?.guildBase, changed=!old||old.member!==member||old.ti!==ti;
   // 换人沿用席位和单位编号，不能沿用前一人的特效、强化技能、契兽或放在地上的法术。
   if(changed){
@@ -207,7 +207,7 @@ function khGuildBind(u,refresh=false){
   const role=roleOf(u),ti=khGuildSpecIndex(p,role,u);
   const kit=lv>=LV_CAP?{...profile.kit,eq:khCrewDress(p,profile.kit,role,ti)}:profile.kit;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}
-  if(party)return khPartyBind(u,kit,ti,lv,member);
+  if(party)return khPartyBind(u,kit,ti,lv,member,p);
   // 重算与入会只读取未穿装的基准。换人时 crewSet 会替换掉前一人的 gear。
   const old=u.gear?.guildBase, race=RACE[u.race]||{};
   const base=old && (refresh||old.member===member)?{...old,member}:{

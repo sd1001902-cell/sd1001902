@@ -10,6 +10,20 @@ function khBotStarter(p,lv,source){
   }
   return {eq,log:[]};
 }
+// 高等级伙伴进低等级副本时，穿不上的部位换成同级初装。名单和实战共用，本人的装备档案不动。
+function khFitKit(p,lv,kit){
+  if(lv>=LV_CAP||!kit?.eq)return kit;
+  const eq={...kit.eq},who={cls:p.c,lv,eq};
+  const off=SLOTS.filter(s=>ITEM[eq[s]]&&!mayEquip(who,ITEM[eq[s]]));
+  if(!off.length)return kit;
+  for(const s of off)eq[s]='';
+  const base=khBotStarter(p,lv).eq;
+  for(const s of off){
+    const b=khSlotBase(s),twin=s===b?b+'2':b;      // 双戒指、双饰品撞了同款就借另一格的
+    eq[s]=[base[s],base[twin]].find(id=>khCanSlot(who,ITEM[id],s))||'';
+  }
+  return {...kit,eq};
+}
 // 团本新旅人的初装按身份固定，和玩家装等、目标副本、所选专精无关。
 // 有世界身份或已换过装的人始终读原档，不能用初装覆盖后来的掉落。
 function khNewRaidRecruit(m,lv){
