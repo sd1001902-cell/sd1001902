@@ -35,7 +35,7 @@ const AFC={bolster:.2,burst:.012,burstT:4,sang:.04,sangHurt:.03,rage:1.5,quake:2
   if(s.vz)for(let i=s.vz.length-1;i>=0;i--){const z=s.vz[i];if(G.t<z.at)continue;s.vz.splice(i,1);for(const u of G.party)if(u.alive&&len2(u.x-z.x,u.y-z.y)<=z.r+u.r*.4)hurt(G,u,AFC.volcP,'柱')}
   if(s.gh)for(let i=s.gh.length-1;i>=0;i--){const q=s.gh[i];const t=G.byId[q.t];if(G.t>=q.end||!t?.alive){s.gh.splice(i,1);continue}if(G.t<q.at)continue;const dx=t.x-q.x,dy=t.y-q.y,d=len2(dx,dy)||1;q.x+=dx/d*q.sp*dt;q.y+=dy/d*q.sp*dt;if(d<=30&&G.t>=q.cd){q.cd=G.t+1.2;hurt(G,t,AFC.ghostP,'怨')}}
   if(a.chi&&G.tw){const need=(s.ch+1)*AFC.chi;if(K.sup>=need&&s.ch<4){s.ch++;s.chP=1}
-   if(s.chP&&!fight&&G.tw){s.chP=0;const p=G.player,c=G.units.filter(e=>e.team===1);const id=(groups.find(q=>rooms[q[0]].zone===6)||groups[0])[4].split(' ')[0],e=mkMob(G,id,LV_CAP,p.x,p.y-150,{hpK:ksNorm(G.ks.dg)[0]*8*(MOBNORM(id)),dmgK:1.6});clampB(G,e);e.px=e.x;e.py=e.y;e.hx=e.x;e.hy=e.y;e.afSum=0;e.afChi=1;e.ksBig=1;e.sumBy=0;e.twIdx=-1;engage(G,e,G.tank?.alive?G.tank:p);add(G,'怒影')}}
+   if(s.chP&&!fight&&G.tw){s.chP=0;const p=G.player,c=G.units.filter(e=>e.team===1);const id=(groups.find(q=>rooms[q[0]].zone===6)||groups[0])[4].split(' ')[0],e=mkMob(G,id,LV_CAP,p.x,p.y-150,{hpK:ksNorm(G.ks.dg)[0]*(AFC.chiH||8)*(MOBNORM(id)),dmgK:1.6});clampB(G,e);e.px=e.x;e.py=e.y;e.hx=e.x;e.hy=e.y;e.afSum=0;e.afChi=1;e.ksBig=1;e.sumBy=0;e.twIdx=-1;engage(G,e,G.tank?.alive?G.tank:p);add(G,'怒影')}}
  };
  const MOBNORM=id=>2600/(MOB[id].hp||2600);
  ksPost=function(g,u,foes){return (MOD.a||{}).sang?false:post0(g,u,foes)};
