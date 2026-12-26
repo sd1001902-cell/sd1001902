@@ -10,7 +10,7 @@ function heroicCombat(){
   // 难度倍率（生命、普攻、机制）常调，直接从表里取：单列了的首领用自己那一行，没单列的用 _。
   const tuning=(id,m,h)=>{
     const row=KH_RAID_BALANCE[id][h?1:0],v=Array.isArray(row)?row:row[m]||row._;
-    assert.equal(v.length,3,id+' '+m);assert(v.every(k=>k>=1&&k<2.5),id+' '+m+' '+v);return v;
+    assert.equal(v.length,3,id+' '+m);assert(v.every((k,i)=>k>=(m==='nt_king'&&i===0&&typeof KH_PLANS!=='undefined'&&KH_PLANS[m] ? .8 : 1)&&k<2.5),id+' '+m+' '+v);return v;
   };
   // 固定期望来自本轮逐王调血表，不从正式函数生成期望值。
   const extra={

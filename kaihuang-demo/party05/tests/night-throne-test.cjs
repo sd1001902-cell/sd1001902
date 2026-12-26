@@ -18,75 +18,46 @@ function throne(){
     ntStart(g,b);NT_TERROR.mute(g.night);return {g,b,p,n:g.night};
   }
   const classes=['warrior','mage','priest','rogue','paladin','hunter'];
-  const tick=(g,b,n,t)=>{g.t=t;NT_THRONE.tick(g,b,n,TICK)};
+  const tick=(g,b,n,t)=>{g.t=t;ntArea(b.mob).tick(g,b,n,TICK)};
   for(const heroic of [true,false])for(const late of [true,false])for(const cls of classes){
     for(let seed=1;seed<=4;seed++){
       const {g,b,n,p}=battle('nt_king',seed,heroic,cls);
       if(late)b.hp=Math.round(b.hpMax*.46);
-      ntSteal(g,p,{info:{name:'追焰',id:'m_pyro'},mult:1.5,stacks:2});
+      const plan=g.bp.plan;
+      const k={hunter:'h_quick',mage:'m_ice',rogue:'r_exec',priest:'p_ward',warrior:'w_quake',paladin:'pl_ward'}[cls];
+      plan.used(g,p,k,false,n);
+      tick(g,b,n,n.next-2);assert(n.ready);
       tick(g,b,n,n.next);
-      const j=n.cast,q=g.byId[j.guard],hp=b.hp;
-      assert(!n.memory&&j.echo.name==='追焰'&&j.echo.power>1.5&&j.late===late);
-      assert(q.alive&&ntRest(g,q)&&ntTarget(g,p,b)===q&&q.bc.intr);
-      if(seed===1)assert(tryIntr(g,p,q));
-      if(seed===2)addBuff(q,'root',3);
-      if(seed===3){
-        if(heroic&&late){p.x=q.x;p.y=q.y}
-        dealDmg(g,p,q,q.hpMax*2,{raw:1,nocrit:1});
-      }
-      if(seed===4){
-        p.x=q.x;p.y=q.y;
-        tick(g,b,n,j.slash+.01);assert(inZone(j.ray,q.x,q.y,q.r));
-        p.x=b.x+135;p.y=b.y-125;g.t=j.land+.01;
-      }
-      tick(g,b,n,g.t+TICK);
-      assert(!n.cast&&!q.alive&&n.won===1&&b.hp<(heroic?hp:hp*.95)&&n.weak>g.t);
-      assert(!n.lines.length&&ntDamage(g,p,b,1000,{})===1380);
-      rounds++;
+      const j=n.cast,q=g.byId[j.guard];
+      assert(!j.sealed&&!j.ray);assert(q.alive&&ntRest(g,q)&&q.bc.intr);
+      assert.equal(n.next-j.t0,late?18:24);
+      assert.equal(ntTarget(g,g.party.find(u=>!isTank(g,u)),b),q);
+      assert.equal(n.lock.id,j.id);
+      assert.equal(castSk(g,p,j.id,false),'cd');
+      if(seed===1)kill(g,q,p);
+      else if(seed===2)q.stun=1;
+      else if(seed===3)addBuff(q,'root',1);
+      else assert(tryIntr(g,p,q));
+      tick(g,b,n,g.t+.1);
+      assert(!n.cast&&!q.alive&&!n.lock&&n.prize);
+      assert.equal(p.cds[j.id],0);assert.equal(n.prize.until,g.t+8);
+      assert.equal(plan.power(g,p,j.id,false,n),2.2);
+      assert.equal(plan.power(g,p,j.id,false,n),1);
+      assert(!g.zones.some(z=>['坠星','斩星','回斩'].includes(z.n)));
+      ntReset(g);assert(!g.night);rounds++;
     }
   }
-  for(const heroic of [false,true])for(const via of ['hit','near']){
-    const {g,b,n,p}=battle('nt_king',21,heroic);
-    b.hp=Math.floor(b.hpMax*(via==='hit'?.89:.42));
-    tick(g,b,n,n.next);
-    const j=n.cast,q=g.byId[j.guard],x=q.x,y=q.y,bot=g.party.find(u=>u!==p&&u!==g.tank);
-    if(!heroic){
-      assert(!j.sealed&&!j.seal&&q.prio===3&&ntTarget(g,bot,b)===b);      // 前 4.6 秒留给玩家自己打断
-      {const at=g.t;g.t=j.t0+4.7;assert(ntTarget(g,bot,b)===q);g.t=at}
-      assert.equal(ntDamage(g,bot,q,1000,{}),1000);
-      assert(tryIntr(g,p,q));tick(g,b,n,g.t+TICK);
-      assert.equal(n.weak,g.t+9);
-      assert.equal(n.next,j.t0+(j.late?21:24));
-      assert(!g.zones.some(z=>z.n==='回斩'));
-      continue;
-    }
-    assert(j.sealed&&ntTarget(g,bot,q)===b);
-    // 真圈在影卫脚下，画出来是紫的；旁边那个金圈是坦克的灼地，提示不能写金圈
-    assert(n.goal.includes('影卫脚下的圈')&&!n.goal.includes('金圈'));
-    assert.equal(ntDamage(g,bot,q,1000,{}),200);
-    if(via==='hit')assert.equal(ntDamage(g,p,q,1000,{}),1000);
-    else{
-      assert.equal(ntDamage(g,p,q,1000,{}),200);
-      assert(j.seal.active&&j.seal.x===q.x&&ntDuty(g,p)>0);
-      p.x=q.x;p.y=q.y;tick(g,b,n,g.t+TICK);
-    }
-    assert(!j.seal.active);
-    assert(!j.sealed&&ntTarget(g,bot,b)===q);
-    assert.equal(ntDamage(g,bot,q,1000,{}),1000);
-    assert(tryIntr(g,p,q));tick(g,b,n,g.t+TICK);
-    const z=g.zones.find(z=>z.n==='回斩');
-    if(j.late)assert(z&&z.t>=1.8&&z.x===x&&z.y===y&&n.goal.includes('横移'));
-    else assert(!z);
-  }
-  for(const role of ['tank','heal','dps']){
-    const {g,b,n,p}=battle('nt_king',47,true);
-    n.memory={name:'窃取',role,power:2};b.hp=Math.round(b.hpMax*.38);
-    tick(g,b,n,n.next);
-    const j=n.cast,hp=b.hp;
-    g.t=j.until;ntCrownTick(g,b,n);
+  for(const cls of ['warrior','priest','mage']){
+    const {g,b,n,p}=battle('nt_king',47,true,cls);
+    n.recent=cls==='priest'?'p_ward':cls==='warrior'?'w_quake':'m_ice';
+    b.hp=Math.round(b.hpMax*.38);const hp=b.hp;
+    tick(g,b,n,n.next);const j=n.cast;
+    if(cls==='warrior')assert(n.armor>0);
+    else if(cls==='priest')assert(b.hp>hp);
+    else{tick(g,b,n,g.t+2.1);assert.equal(g.zones.filter(z=>z.n==='窃星回响').length,2)}
+    tick(g,b,n,j.until);
     assert(n.miss===1&&!n.cast&&n.zones.length===1);
-    assert.equal(g.khDuty.wave.reason,'献星完成 · 仅此一次补救');
-    assert(role==='tank'?n.armor>0:role==='heal'?b.hp>hp:p.hp<p.hpMax*.5);
+    assert.equal(n.lock.until,g.t+8);
     assert(dist(n.zones[0],b)<250);
     g.khRetreat='manual';retryStage(g);
     assert(!g.night&&!g.seal);
@@ -94,7 +65,7 @@ function throne(){
   for(const heroic of [true,false])for(const cls of classes){
     const {g,b,n,p}=battle('nt_dragon',12,heroic,cls);
     // 前两段的龙甲倍率还会再调，从表里取
-    const [plain,hard]=KH_RAID_BALANCE.night,armored=Math.round(1000/(heroic?1.35*hard.nt_dragon[0]:1.25*plain[0]));
+    const [plain,hard]=KH_RAID_BALANCE.night,armored=Math.round(1000/(heroic?1.35*hard.nt_dragon[0]:1.25*(plain._||plain)[0]));
     assert.equal(ntDamage(g,p,b,1000,{}),armored);
     assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
     assert.equal(ntDamage(g,p,b,b.hpMax,{}),b.hp-Math.ceil(b.hpMax*.7));
