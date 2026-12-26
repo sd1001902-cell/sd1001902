@@ -50,6 +50,8 @@ function testManor(){
           assert(ntDuty(g,a.u));
           if(good){a.u.x=a.x;a.u.y=a.y}
         }
+        // 各子场景独立验证，单测没有治疗 AI。保留流血与血池，仅模拟场景之间的抬血。
+        for(const u of g.party)if(u.alive)u.hp=u.hpMax;
         const bloodHP=b.hp=b.hpMax*.9;
         step(4.6);assert.equal(m.pools.length,3);
         assert.equal(n.miss,heroic&&!good?3:0);
@@ -58,10 +60,13 @@ function testManor(){
         assert(heroic&&!good?b.hp>bloodHP:b.hp===bloodHP);
         if(!good)assert(heroic?m.energy>=90:m.energy<1);
         assert.equal(m.bleeds[b.target].level,2);
+        for(const u of g.party)if(u.alive)u.hp=u.hpMax;
         step(1.1);assert.equal(m.pools.length,good?3:0);
         m.energy=35;m.moon=0;b.hp=b.hpMax;m.cast=g.t;
         b.hp=b.hpMax*.67;step();assert.equal(n.stage,2);
         step(1.1);assert.equal(m.adds.length,0);assert(!b.bc&&!m.read);
+        for(const u of g.party)if(u.alive)u.hp=u.hpMax;
+        if(good)assert(g.player.alive,'成功拦血场景中玩家必须存活');
         m.returnAt=g.t;step();assert(m.drops.length);assert(!b.abil.some(a=>a.a.n==='血蔷薇'));
         const drop=m.drops.at(-1);drop.fly=g.t-1;
         for(const u of g.party){u.x=b.x-190;u.y=b.y}

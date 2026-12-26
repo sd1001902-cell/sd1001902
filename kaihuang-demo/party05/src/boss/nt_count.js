@@ -23,7 +23,7 @@
       if(take){z.id=take.id;seats[z.id]=(seats[z.id]||0)+1}
       m.drops.push(z)
     }
-    if(!m.burn.some(h=>h.u===g.player))ntSay(g,'迎向亮血滴 · 拦血得血怒',g.t+4);
+    if(!m.burn.some(h=>h.u===g.player))ntSay(g,g.heroic?'迎向亮血滴 · 拦血得血怒':'接两滴 · 全队接齐压血能',g.t+4);
   }
   function caught(g,b,m,z,u){
     const a=m.rage[u.id]??={end:0};
@@ -32,8 +32,12 @@
     if(a.k===5&&!m.bite)m.bite=u.id;
     m.taken[u.id]=(m.taken[u.id]||0)+1;
     u.hp=Math.min(u.hpMax,u.hp+Math.round(u.hpMax*.05));
-    // 自然增速保持原值。血能溢出扣减最多抵掉下一轮前 36 点自然增长，不能抵扣漏血或血池。
-    const cost=g.heroic?11:13;
+    // 一轮五滴散接也能回血、叠血怒。只有带队者接到两滴且全队零漏才给整轮的压能奖励。
+    // 第五滴仍在数组里，按这一刻的全队接取数结算，与带队者第几滴接到无关。
+    if(!g.heroic&&m.moon)return;
+    const full=!g.heroic&&m.drops.length===1&&!m.failed&&m.taken[bpLeader(g)?.id]>=2;
+    const cost=g.heroic?11:full?61:1;
+    // 溢出最多抵掉 36 点自然增长，不能抵扣漏血或血池。
     m.drain=Math.min(36,m.drain+Math.max(0,cost-m.energy));
     NT_MANOR.feed(b,m,-cost)
   }
@@ -120,7 +124,8 @@
   }
   ntPlan('nt_count',{
     name:'拦血',title:'血月披风',remove:['血蔷薇'],
-    notes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，满五层会吃撕咬','越过金线排血池，走到亮血滴上拦血'],
+    notes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，盛宴读条时抬满血','外圈排池，接两滴且全队不漏能压血能'],
+    heroNotes:['撕裂两层换坦，拖离血池，贴脸拦血','接血增疗，满五层会吃撕咬','越过金线排血池，走到亮血滴上拦血'],
     fault:['鲜血失守','接血滴压住血能，血池要排外圈'],
     task:g=>g.night?.manor?.batch,damage:boost,heal:boost,
     area:{...NT_MANOR,start,tick,duty,top,reset(g,b,n){if(n.manor.starved)b.def=n.manor.starved},
