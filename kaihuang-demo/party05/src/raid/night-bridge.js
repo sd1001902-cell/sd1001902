@@ -151,7 +151,7 @@ function bridgeWolfCycle(g,b,n){
     n.howl=0;
     if(!g.heroic){
       ntPulse(g,b,.135+.063*alive,'群嚎');
-      if(alive>=2&&!n.solo)ntFaultWave(g,'wolf');
+      if(alive>=2&&!n.lone)ntFaultWave(g,'wolf');
       ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
       return;
     }
@@ -162,7 +162,7 @@ function bridgeWolfCycle(g,b,n){
       const hit=pct<=.5?pct*k:lerp(.5*k,.85,clamp((pct-.5)/.35,0,1));
       ntPulse(g,b,hit/k,'群嚎');
     }
-    if((!n.snared||alive>=2)&&!n.solo)ntFaultWave(g,'wolf');
+    if((!n.snared||alive>=2)&&!n.lone)ntFaultWave(g,'wolf');
     if(pct)ntNote(g,false,alive?'群嚎 · '+alive+'只幼狼助阵':'狼王挣脱 · 群嚎');
     n.snared=false;
   }

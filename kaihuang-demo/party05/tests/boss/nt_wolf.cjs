@@ -23,5 +23,7 @@ module.exports=function(g,b,s,assert){
   n.ring=g.t;o.area.tick(g,b,n,.01);const f=n.cast;f.misses=g.heroic?1:2;g.t=f.next;o.area.tick(g,b,n,.01);
   assert(f.attack.cells.includes(f.main));f.attack.cells=[f.main];
   for(const u of g.party){u.hp=u.hpMax;u.x=f.center.x;u.y=f.center.y}
-  g.t+=1.21;o.area.tick(g,b,n,.01);assert(n.cast!==f)
+  n.faults=0;const from=g.ev.length;g.t+=1.21;o.area.tick(g,b,n,.01);assert(n.cast!==f);
+  assert(g.ev.slice(from).some(e=>e.k==='khDuty'&&e.bad&&/^群嚎|^狼王挣脱/.test(e.text)));
+  if(g.heroic)assert.equal(n.faults||0,0)
 };

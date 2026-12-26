@@ -54,6 +54,8 @@
       for(const u of g.party){
         if(!u.alive||u.kind==='bot'&&m.taken[u.id]>=3)continue;
         if(z.from===u.id&&g.t-z.fly<.4)continue;
+        // 真人那两滴一路要从人堆里穿过，队友不抢，快到伯爵跟前了才补接。
+        if(z.id===g.player.id&&u!==g.player&&g.player.alive&&d>b.r+62)continue;
         const reach=dist(u,z);
         if(reach<=best){nearest=u;best=reach}
       }

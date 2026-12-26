@@ -18,6 +18,8 @@
     // 上下收紧到一百出头。原来的 130 多，靠下那片会落到血条后面。
     j.shards=[local(-20,106),local(-128,-40),local(-12,-112)].map(pt=>({...image(j,pt),pt}));
     j.holes=[local(-84,62)];if(g.heroic)j.holes.push(local(-64,-62));
+    // 黑洞离女巫近了，可能正好开在脚下，先给一秒走开。
+    for(const z of j.holes)z.next=g.t+1;
     j.extra=local(-51,7);j.check=g.t+2;
     // 银镜立在女巫另一侧、伸手就到的地方。原来隔两百多码，近战来回跑掉一成多输出。
     const spot=ntNear(b,b.x-84*s,b.y-h*72);

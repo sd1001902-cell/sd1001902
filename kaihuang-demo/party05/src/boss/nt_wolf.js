@@ -24,7 +24,7 @@
     const j=ntJob(g,b,'ring',12);
     let x=0,y=0;for(const u of L){x+=u.x/L.length;y+=u.y/L.length}
     j.center=ntNear(b,x,y,168);arrange(g,j,L);
-    j.wave=0;j.count=g.heroic?4:3;j.next=g.t+3;j.misses=0;j.lost=[];
+    j.wave=0;j.count=g.heroic?4:3;j.next=g.t+3;j.misses=0;
     bpRound(g);n.ring=g.t+42;
     ntSay(g,'结阵 · 守住亮格，红爪按技能',j.next)
   }
@@ -77,16 +77,15 @@
         const u=g.byId[across.id];
         if(u.alive)raidHit(g,b,u,.30,'漏守穿阵');
         if(g.state!=='play')return;
-        bridgeCallPack(g,b,n,1);j.misses++;j.lost.push(p.id);
+        bridgeCallPack(g,b,n,1);j.misses++;
       }
     }
     for(const p of w.cells)delete p.guarded;
     j.attack=null;
     if(j.misses>=limit(g)){
-      // 漏的全是同一个人的格，群嚎照挨，但不算全团的关键失误，免得一个人站错就团灭。
-      const solo=j.lost.every(id=>id===j.lost[0]);
       ntDrop(g);ntPlanFail(g,'ring','漏守'+(g.heroic?'两':'三')+'格 · 群嚎',false);
-      n.solo=solo;n.howl=g.t;n.snared=false;bridgeWolfCycle(g,b,n);n.solo=false
+      // 英雄只漏两格就嚎，伤害照挨，但不记关键失误。不然一个人站错三轮就团灭。
+      n.lone=g.heroic;n.howl=g.t;n.snared=false;bridgeWolfCycle(g,b,n);n.lone=false
     }
   }
   function tick(g,b,n,dt){
