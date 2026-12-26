@@ -50,6 +50,21 @@ function run(){
     assert.equal(NT_TERROR.duty(g,b,n,u),1);
     assert(u.mx*c+u.my*s>0);
   }
+  // 英雄棱光两波里，近战够得着女巫的一圈都有缝：不用跑出去，转半格就行。
+  {
+    const {g,b,n}=scene('nt_witch',true);
+    const u=g.party.find(p=>CLS[p.cls].auto?.melee)||g.party[0],w=NT_TERROR.launch(g,b,n,'prism');
+    assert.equal(w.waves.length,2);
+    for(const v of w.waves){
+      assert.equal(v.shapes.length,6);assert.equal(v.shapes[0].hw,42);
+      const r=b.r+u.r+MELEE_R-12;let safe=0,lit=0;
+      for(let i=0;i<360;i++){
+        const x=b.x+dcos(i*TAU/360)*r,y=b.y+dsin(i*TAU/360)*r;
+        if(v.shapes.some(s=>NT_TERROR.inside(s,x,y,u.r*.4+4)))lit++;else safe++;
+      }
+      assert(safe>=90&&lit>=90,'贴身的缝 '+safe);
+    }
+  }
   // 场地里均匀取点，看形状盖住多少。
   function grid(a){
     const pts=[];
