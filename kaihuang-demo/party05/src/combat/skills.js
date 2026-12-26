@@ -7,9 +7,9 @@ function skv(u, id, k) {
   if (k === 'cost') return Math.floor(v * (1 + (m.cost || 0)) + .5);
   return v;
 }
-// 玩家守誓在野外和副本：裁决更勤，每下轻一点，总伤害、仇恨和耗蓝不变
+// 守誓在野外和副本：裁决更勤，每下轻一点，总伤害、仇恨和耗蓝不变
 const KH_QUICK={cut:.6,k:.7};
-const khQuick=(G,u)=>u===G.player&&u.cls==='paladin'&&u.flags?.khBranch===1&&!khPvpG(G);
+const khQuick=(G,u)=>(u===G.player||khPartyUnit(G,u))&&u.cls==='paladin'&&u.flags?.khBranch===1&&!khPvpG(G);
 function khOrCd(G,u,id){const c=Math.max(0,skv(u,id,'cd')-(id==='pl_strike'&&khQuick(G,u)?KH_QUICK.cut:0));return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}      /* 橙装改冷却（combat/orange.js） */
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
@@ -141,7 +141,7 @@ function khSkillCost(G,u,id) {
 function khSkillCostBare(G,u,id) {
   if(id==='w_execute'||(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target])))
     return khWarSudden(G,u)?0:Math.max(20,Math.min(50,Math.floor(u.res)));
-  const a=u===G.player && G.khProc && khReady(G,id);
+  const a=khReady(G,id,u);
   if(a?.free||hasBuff(u, 'flurry'))return 0;
   if(a && id==='m_pyro' && u.cls==='mage')return Math.round(khSkillCost0(G,u,id,a)*KH_PYRO_PROC_COST);
   return khSkillCost0(G,u,id,a);
@@ -151,9 +151,9 @@ function khLightCostK(u) {
 }
 function khSkillCost0(G,u,id,a) {
   let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
-  if((u===G.player || khKsThunder(G,u)) && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
+  if((u===G.player || khPartyUnit(G,u)) && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
     base=khFireCost(u,id,base);
-  const k=id==='pl_light'&&u===G.player&&(G.kind==='field'||G.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(G.mode) ? khLightCostK(u) : 1;
+  const k=id==='pl_light'&&(u===G.player||khPartyUnit(G,u))&&(G.kind==='field'||G.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(G.mode) ? khLightCostK(u) : 1;
   const cost=k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
   return khV2Cost(G,u,id,cost,a);
 }
@@ -223,9 +223,9 @@ function castSk(G, u, id, loud, basic = false) {
   if(sk.burst)return khManualCastResult(u,khBurstOpen(G,u,id,fail));
   if(sk.buff)return 'unknown';
   if((id==='pl_blade'||id==='pl_storm')&&(u.cls!=='paladin'||u.flags.khBranch!==3))return fail('unknown');
-  const use=!basic && (u===G.player && G.khProc || id==='m_chain' && khKsThunder(G,u)) ? khReady(G,id,u) : null;
+  const use=basic?null:khReady(G,id,u);
   if (!use?.bypass && (u.cds[id] || 0)>0) return fail('cd');
-  const path=u===G.player && khPath(G,u);
+  const path=khPath(G,u);
   if(path && path.d.check?.(G,u,path,id,use)===false)return fail('notarget');
   if (hex || fireLock) {
     const target = G.byId[u.target];
@@ -316,7 +316,7 @@ function finishCast(G, u) {
     return;
   }
   // 正在读条时刚飞到的炎弹可能点燃下一发，保留刚获得的清冷却。
-  u.res -= c.cost; if(c.cost>0&&khOrHas(u))khOrCall(G,u,'spend',c.id,c.cost); u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
+  u.res -= c.cost; if(c.cost>0&&khOrHas(u))khOrCall(G,u,'spend',c.id,c.cost); u.cds[c.id] = khReady(G,c.id,u)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
 }
 function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function khBodySkill(G, u, id, tg, empowered=false) {
@@ -329,7 +329,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     id==='m_ice' && empowered ? 1+.15*(u.flags.t_iceshard||0) :
     id==='m_chain' && u.stk?.id==='charge' ? 1+.08*(u.flags.t_conduct||0) : 1;
   const burstK=id==='p_ward' && bk==='p_sanctuary'?1.5:id==='pl_judge' && bk==='pl_verdict'?1.55:1;
-  u.act = 'skill'; u.actT = 0; u.actId = id; const m = talentK * burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' && u===G.player ? khSpecScale(G,u,'ward') : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
+  u.act = 'skill'; u.actT = 0; u.actId = id; const m = talentK * burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' ? khSpecScale(G,u,'ward') : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
   const focus=u.khBasicAct?khBasicFocus(G,u,id,tg):1;
   if(empowered?.legacy && id==='h_quick')addProj(G,u,tg,'arrow',735,{dmg:170*m*u.pow,phys:1});
   if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered,focus)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
@@ -348,7 +348,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * focus * u.pow, khDot:u.flags.sear?'sear':null, khDps:70*m*u.pow }); break;
     case 'p_mend': {
       const low=tg.hp<tg.hpMax*.5;
-      if(healU(G,u,tg,620*m)>0 && low && u===G.player)khProcOffer(G,u);
+      if(healU(G,u,tg,620*m)>0 && low)khProcOffer(G,u);
     } break;
     case 'p_purify': khCleanse(G, u, tg); break;
     case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
@@ -383,7 +383,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'pl_dawn': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 420 * m); break;
     case 'pl_judge': { const b = hasBuff(tg, 'seal', u.id), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
     case 'h_pierce': { const a = datan2(tg.y - u.y, tg.x - u.x), cs = dcos(a), sn = dsin(a); for (const e of G.units) if (e.team === 1 && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if ((empowered && e===tg) || (al > 0 && al < 540 && pe < 26 + e.r)) dealDmg(G, u, e, 450 * m, { phys: 1, crit: empowered?.data?.lethal }) } ev(G, { k: 'pierce', u: u.id, a }); u.act = 'shoot' } break;
-    case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; let khBit=dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if(khBit<0)khBit=-khBit-1; if(u===G.player&&khBit>0&&!khPvpG(G))for(const e of t2foes(G,u,tg.x,tg.y,160))if(e!==tg&&e.combat)dealDmg(G,u,e,khBit*.8,{raw:1,khEcho:1,khExtra:1,khOr:1,nocrit:1}); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
+    case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; let khBit=dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if(khBit<0)khBit=-khBit-1; if((u===G.player||khPartyUnit(G,u))&&khBit>0&&!khPvpG(G))for(const e of t2foes(G,u,tg.x,tg.y,160))if(e!==tg&&e.combat)dealDmg(G,u,e,khBit*.8,{raw:1,khEcho:1,khExtra:1,khOr:1,nocrit:1}); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
     case 'h_bomb': if(empowered?.data?.trap){khArcTrap(G,u,tg,m,empowered);break} G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: 1, s: u.id, tid: tg.id, dmg: 520 * m * u.pow }); engage(G, tg, u); u.act = 'shoot'; break;
     case 'r_stab': dealDmg(G, u, tg, 235 * m, { phys: 1, melee: 1, crit: behind(u, tg) ? 1 : 0 }); khComboAdd(G, u, 2); u.act = 'atk'; break;
     case 'r_cloud': G.fz.push({ id: G.nid++, k: 'cloud', x: tg.x, y: tg.y, r: 110, t: 8, acc: 0, dmg: 78 * m, thr: 1, by: u.id }); engage(G, tg, u); break;

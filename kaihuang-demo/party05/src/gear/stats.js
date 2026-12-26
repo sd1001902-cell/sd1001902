@@ -1,5 +1,5 @@
 /* 装等越高，技能伤害和治疗越高。套装减半、橙武封存省下的那一截补在这里，三个团本各档的整队输出跟原来持平。
-   玩家从 43 起每一点装等多 1.6%；电脑队友打不出套装的全部效果，减半后少得也少，从 49 起每点多 1.85%（T2 约 5%、T3 约 13%）。
+   玩家与五人本队友从 43 起每一点装等多 1.6%。十人队友保留从 49 起每点多 1.85% 的原有曲线。
    只在野外和副本里算，竞技场、战场不算，面板上的强度也不变。 */
 const KH_GEAR_K={me:[43,.016],bot:[49,.0185]};
 const khGearK=(il,who='me')=>1+Math.max(0,(il||0)-KH_GEAR_K[who][0])*KH_GEAR_K[who][1];
@@ -96,7 +96,7 @@ function khAttackMultiplier(u,tg,o){
   }
 }
 // 同一次近战只掷一次，招架、闪避和格挡互斥。范围机制、点名和持续伤害不能被躲掉。
-// 电脑同伴的绿字已折入其基础属性。
+// 五人本按实穿装备判定，其他场景保留原来的折算。
 const KH_SU_GUARD={taken:1,phys:1,dodge:0,parry:0,block:0};
 function khGuard(g,src,tg,d,o){
   const s=tg.sec||KH_SU_GUARD;
@@ -110,7 +110,7 @@ function khGuard(g,src,tg,d,o){
     return 0
   }
   if(r<s.dodge+s.parry+s.block){
-    if((tg===g.player||tg.flags?.khSu2||tg.flags?.khSu6)&&tg.cls==='warrior'&&!o.khReflected&&d>0)khFrontBlock(g,tg,src);
+    if((tg===g.player||khPartyUnit(g,tg)||tg.flags?.khSu2||tg.flags?.khSu6)&&tg.cls==='warrior'&&!o.khReflected&&d>0)khFrontBlock(g,tg,src);
     if(tg.flags?.khLegend==='warrior')khLegendBlock(g,tg,src);
     return d*.65
   }

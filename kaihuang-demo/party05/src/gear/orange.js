@@ -5,7 +5,7 @@
    已有主修那件就给另外两系里没有的，三件都有了给 3 枚晨星碎片。只归玩家（个人掉落，不进需求贪婪），电脑队友和公会伙伴不参与掉落。
    通用不掉落：满级、拥有过任意一件本职业核心，就自动得到一件（khOrangeGrant），每个角色只给一次。
    24 件都能升到三阶，阶位、试炼按物品编号记在角色身上，两件各记各的。效果写在 combat/orange.js。
-   电脑队友按通关、装等和英雄经历解锁核心与通用，不占部位（guild/progression.js 的 khCrewProgress）。 */
+   电脑队友按通关、装等和英雄经历解锁核心与通用。五人本临时穿在真实部位，十人战沿用原效果。 */
 const KH_ORANGE_RATE=.01, KH_ORANGE_PITY=150, KH_ORANGE_IL=60, KH_ORANGE_SHARDS=3;
 const KH_ORANGE_PLACES=['tiangui','youdu','tianqing','night'];
 // 每件：[名字, 部位, 绿字, 典故, 四色, 一阶效果, [二阶名,二阶效果], [三阶名,三阶效果]]

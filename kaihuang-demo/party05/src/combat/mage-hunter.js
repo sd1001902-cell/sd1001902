@@ -1,23 +1,25 @@
-/* 法师、猎人的主修连携。只在玩家命中和切换状态时工作。额外弹道沿用技能的伤害账本。 */
+/* 法师、猎人的主修连携。每个角色独立记录连携。额外弹道沿用技能的伤害账本。 */
 // 炎弹、炎环、朱雀与连环爆燃只点亮同一枚炎爆。未装备、非炎主系都不回退到炎弹。
 function khArcFire(g,u,chain) {
   if(!khProcActor(g,u) || u.cls!=='mage' || (u.flags.khBranch && u.flags.khBranch!==1))return null;
   if(!u.sk.includes('m_pyro')){
-    if(!g.khPyroHint && (u.flags.hotstreak || u.flags.khBranch===1)){
+    if(u===g.player && !g.khPyroHint && (u.flags.hotstreak || u.flags.khBranch===1)){
       g.khPyroHint=true;
       ev(g,{k:'khPyroHint',u:u.id});
     }
     return null;
   }
   if(!khPath(g,u))return khProcOffer(g,u);
-  return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:KH_PYRO_PROC_DMG,chain},
+  // 五人队友的炎系三阶套装已在命中时结算焰心，不能在弹道上再乘一次。
+  const pyroOnHit=khPartyUnit(g,u)&&khV2Fire4(g,u);
+  return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:pyroOnHit?1:KH_PYRO_PROC_DMG,pyroOnHit,chain},
     desc:'第 '+chain+' 发焰心。炎爆瞬发，只耗四成法力，直接伤害提高 25%。'});
 }
 function khArcKindled(g,u) {
-  const p=u===g.player && khPath(g,u);
+  const p=khPath(g,u);
   return p && p.cls==='mage' && p.ti===0 && p.rank>=3 && p.s.embers>=4;
 }
-// 冰系主修学会寒魄以后：寒弹负责攒玄霜，伤害主要靠冰刺。只管玩家自己的野外和副本，队友和竞技场不变。
+// 冰系主修学会寒魄以后：寒弹负责攒玄霜，伤害主要靠冰刺。五人队友与玩家共用同一套倍率。
 const KH_ICE={bolt:.6,lance:1.6,shatter:2,cap:2,burst:5};
 const KH_SIDE={paladin3:.75};
 // 雷系主修：炎弹轻，连环电第一下重，弹到和放电溅到旁边的打折。
@@ -30,7 +32,7 @@ function khIceMul(g,u,o,t){
 }
 function khArcIce(g,u,p,n=1) {
   const cap=khIceCap(g,u);
-  const stacks=Math.min(cap,(khReady(g,'m_ice')?.stacks||0)+n), shatter=p.rank>=2;
+  const stacks=Math.min(cap,(khReady(g,'m_ice',u)?.stacks||0)+n), shatter=p.rank>=2;
   return khOffer(g,u,{reset:true,stacks,dur:khIceKeep(g,u),mult:shatter?1.4:1,data:{shatter},
     desc:shatter?'冰刺无视冷却，必定暴击，伤害提高 40%。':'冰刺无视冷却。'});
 }
@@ -76,7 +78,7 @@ khRegister('mage',[
       }else if(crit && o.khFrom==='m_pyro' && p.rank>=2){
         const n=o.khBoost?.data?.chain;
         const endless=khV2Fire4(g,u);
-        if(n && n<(endless?4:3) && !khReady(g,'m_pyro') && (s.luck=(s.luck??.5)+(endless?.7:.5))>=1-1e-9){s.luck-=1;khArcFire(g,u,n+1)}
+        if(n && n<(endless?4:3) && !khReady(g,'m_pyro',u) && (s.luck=(s.luck??.5)+(endless?.7:.5))>=1-1e-9){s.luck-=1;khArcFire(g,u,n+1)}
       }else if(crit && o.khFrom==='m_phoenix' && s.bird){
         s.bird=false;khArcFire(g,u,1);
       }
@@ -118,7 +120,6 @@ khRegister('mage',[
 
 // 只有契兽自身的命中与呼应计数。兽王溅射、不命中和强化扑咬不刷下一次扑咬。
 function khArcBite(g,u,t){
-  if(u!==g.player)return;
   const p=khPath(g,u);
   if(!p||p.cls!=='hunter'||p.ti!==1)return;
   const s=p.s;
@@ -129,7 +130,7 @@ function khArcBite(g,u,t){
   khOffer(g,u,{reset:true,data:{bite,beast:p.rank===4},desc:bite?'扑咬直接伤害提高 50%，流血延长 4 秒。':'扑咬立即就绪。'});
 }
 function khPetDelta(g,u,dt) {
-  return u===g.player && g.khPathState?.s.bondUntil>g.t ? dt*1.15 : dt;
+  return khPathOf(g,u)?.s.bondUntil>g.t ? dt*1.15 : dt;
 }
 // 记录放箭时已经有的毒，避免双飞两箭命中同一目标时第一箭刚上的毒也能触发。
 function khArcQuick(g,u,p,id,tg) {
@@ -139,10 +140,10 @@ function khArcQuick(g,u,p,id,tg) {
   }
 }
 function khArcBeastBleed(g,u){
-  return u===g.player && g.khPathState?.a?.data?.beast?12:8;
+  return khPathOf(g,u)?.a?.data?.beast?12:8;
 }
 function khArcDetonated(g,u){
-  return u===g.player && g.khPathState?.a?.data?.trap;
+  return khPathOf(g,u)?.a?.data?.trap;
 }
 function khArcTrap(g,u,t,m,a) {
   engage(g,t,u);u.act='shoot';

@@ -24,7 +24,9 @@ function exercise(){
   }
   let prev=null;
   for(let lv=2;lv<=20;lv++){
-    const e=enemy();twTuneMob({...high,ks:{lv}},e);
+    // 先计入进本时的基础生命，再测小怪分层调整。两者合计应一路增长。
+    const e=enemy();e.hp=e.hpMax=Math.round(e.hpMax*twLevelHp(lv));
+    twTuneMob({...high,ks:{lv}},e);
     const a=e.abil[0].a;
     check.equal(a.wind,spell.wind,'不能缩短预警');
     if(!prev)check.deepEqual(e,enemy(),'二层保留原强度');
@@ -33,10 +35,10 @@ function exercise(){
   }
   check(prev.hpMax>1000&&prev.abil[0].a.dmg>100&&prev.abil[0].a.cd<10);
 
-  for(const lv of [14,15,18,20]){
-    const e=enemy();twTuneMob({tw:{},ks:{lv},dgId:'tiangui'},e);
-    const adjust=lv<15?1:1.035+.005*(lv-15);
-    check.equal(e.hpMax,Math.round(1000*twPressure(lv)[1]*adjust),'天柜只调高层小怪血量')
+  for(const [dgId,bonus] of Object.entries({ruins:0,xiong:0,xuangong:.09,liubo:.045,tiangui:.15}))for(const lv of [2,10,14,15,18,20]){
+    const e=enemy();twTuneMob({tw:{},ks:{lv},dgId},e);
+    const adjust=1+bonus*Math.max(0,lv-10)/10;
+    check.equal(e.hpMax,Math.round(1000*twPressure(lv)[1]*adjust),dgId+' 分图调整只影响十层以上小怪血量')
   }
   const alive=g=>g.units.filter(e=>e.team===1&&e.alive);
   const place=(g,x,y)=>{

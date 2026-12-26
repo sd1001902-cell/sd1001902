@@ -29,11 +29,11 @@ function khFrontSunder(g,u,e,inc,cap) {
   if(inc===1 && khBurstKey(g,u)==='w_break')inc++;
   const prev=hasBuff(e,'sunder',u.id)?.n||0, n=inc?Math.min(cap,prev+inc):cap;
   addBuff(e,'sunder',12,{n,by:u.id});
-  if (u!==g.player || n<cap) return;
+  if (n<cap) return;
   const p=khPath(g,u);
   if (p?.ti!==1 || p.cls!=='warrior' || (prev>=cap && (inc || p.rank<4))) return;
   // 破军一次命中多名目标，储存各自的满层收益，但只送一次断岳。
-  const a=khReady(g,'w_cleave'), same=!inc && p.s.army===a && a;
+  const a=khReady(g,'w_cleave',u), same=!inc && p.s.army===a && a;
   const data=a?.data||{full:{}};
   data.full[e.id]=n;
   if (same) return;
@@ -76,7 +76,7 @@ function khWarBossMul(g,u,t,o){
   if(o.khFrom==='w_execute')return phase>0&&khWarDirectHit(o)?1+phase/100:1;
   return phase<0?1+phase/100:1;
 }
-// 几率亮的猝死要有天赋、玩家才能用，对战里开着自动不算。刑天战纹亮的那一次队友也能用，橙装进度一清就作废。
+// 玩家和五人队友靠天赋触发猝死，对战里开着自动不算。刑天战纹亮的那一次队友也能用，橙装进度一清就作废。
 function khWarSudden(g,u){
   if(!(u.khSuddenUntil>g.t+1e-7)||!u.alive||!khWarDps(u))return false;
   if(u.khSuddenOr===u.khSuddenUntil)return u.khOr?.sud===u.khSuddenUntil;
@@ -95,7 +95,7 @@ function khWarExecute(g,u,t){
 }
 function khWarHit(g,u,t,amount,crit,o){
   // 只收直接攻击和普攻，反射、装备追击、溢怒、持续伤害不能再触发。
-  if(!khWarDps(u)||u!==g.player||!u.alive||u.team===t.team||!(amount>0)||!khWarDirectHit(o))return;
+  if(!khWarDps(u)||(u!==g.player&&!khPartyUnit(g,u))||!u.alive||u.team===t.team||!(amount>0)||!khWarDirectHit(o))return;
   const arms=u.flags.khBranch===2;
   if(arms&&crit&&u.flags.t_sunder5&&t.hp>0){
     const b=hasBuff(t,'w_deep',u.id),n=Math.min(3,(b?.t>0?b.n:0)+1);
@@ -135,7 +135,7 @@ function khWarStrike(g,u,id,t,m){
 function khFrontFury(g,u,max) {
   const prev=u.stk?.id==='fury'?u.stk.n:0;
   addStk(u,'fury',max,8);
-  if (u!==g.player || u.cls!=='warrior') return;
+  if (u.cls!=='warrior') return;
   const p=khPath(g,u);
   if (p?.ti!==2 || p.rank<2) return;
   const s=p.s;
@@ -230,10 +230,10 @@ function khPlague(g,u,tg,layers) {
   ev(g,{k:'t2',e:'spread',x:tg.x,y:tg.y,ids:list.map(e=>e.id)});
 }
 // 影步原地标记。不改变当前技能冷却；影返消失后仍按原影步的冷却继续。
-function khShade(g) {
-  const p=g?.khPathState;
-  const z=p?.cls==='rogue' && p.ti===2 && p.owner===g.player?.id && p.stage===g.stage &&
-    p.arena===khProcArena(g) && khProcActor(g,g.player) && p.s.shade;
+function khShade(g,u=g?.player) {
+  const p=khPathOf(g,u);
+  const z=p?.cls==='rogue' && p.ti===2 && p.owner===u.id && p.stage===g.stage &&
+    p.arena===khProcArena(g) && khProcActor(g,u) && p.s.shade;
   return z && z.until>g.t+1e-7?z:null;
 }
 khRegister('rogue',[
@@ -284,7 +284,7 @@ khRegister('rogue',[
       '点出风影后，疾风期间只需一次直接暴击即可激活影返。'],
     check(g,u,p,id,a) {
       if (id!=='r_step' || !a?.self) return;
-      return !!khShade(g)?.ready && !(u.kb || u.swal>0 || hasBuff(u,'root'));
+      return !!khShade(g,u)?.ready && !(u.kb || u.swal>0 || hasBuff(u,'root'));
     },
     before(g,u,p,id,tg,a) {
       if (id!=='r_step') return;

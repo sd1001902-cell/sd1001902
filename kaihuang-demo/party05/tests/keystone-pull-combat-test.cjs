@@ -31,7 +31,7 @@ function exercise(){
   };
   {
     const {g,e,p,u,foes}=make();
-    khBurstTick(g,false);khBotBurst(g,u,e,true);
+    khBurstTick(g,false);for(const v of [p,u])khBotBurst(g,v,e,true);
     for(const v of [p,u]) {
       botAct(g,v,e,foes,true);
       check.equal(khBurstLeft(g,v),0,'聚怪时不自动开爆发');
@@ -43,7 +43,7 @@ function exercise(){
     e.bc={id:'cast',n:'危急读条',t:1.6,dur:2,intr:1};g.intr={who:'player',eid:e.id};
     botAct(g,p,e,foes,false);check.ok(g.intr.done,'留爆发时打断照常');
     g.tw.chain.phase='packed';e.combatT=g.t;
-    khBurstTick(g,false);khBotBurst(g,u,e,true);
+    khBurstTick(g,false);for(const v of [p,u])khBotBurst(g,v,e,true);
     check.ok(khBurstLeft(g,p)>0&&khBurstLeft(g,u)>0,'聚齐后可以对新接战的小怪直接爆发');
     unitUpdate(g,u,TICK);check.equal(u.pet.tid,e.id);check.ok(u.dmg>0,'契兽恢复随目标攻击');
   }
@@ -91,9 +91,11 @@ function exercise(){
   }
   {
     const {g,p,e,u}=make();g.tw.chain=null;e.combatT=g.t;
-    khBurstTick(g,false);khBotBurst(g,u,e,true);
-    check.ok(khBurstLeft(g,p)>0,'单组仍沿用全自动起手');
+    khBurstTick(g,false);for(const v of [p,u])khBotBurst(g,v,e,true);
+    check.equal(khBurstLeft(g,p),0,'全自动也遵守相同的单拉起手延迟');
     check.equal(khBurstLeft(g,u),0,'单拉小怪仍遵守队友起手延迟');
+    g.t+=4;for(const v of [p,u])botAct(g,v,e,g.units.filter(q=>q.team===1&&q.combat),true);
+    check.ok(khBurstLeft(g,p)>0&&khBurstLeft(g,u)>0,'单拉起手结束后双方都走同一爆发调度');
   }
   console.log('秘境连拉战斗通过：留爆发、补断、普攻与契兽、保护和治疗、聚齐、手动及单拉');
 }

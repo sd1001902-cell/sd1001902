@@ -79,9 +79,9 @@ khOrDefine('hunter2',{
     if(s.tier>1)(s.eyes||(s.eyes={}))[t.id]=g.t+KH_OR_HUN.eyeT;
     if(s.tier>2&&trap.tid===t.id)gainRes(u,KH_OR_HUN.trap)
   },
-  // 队友在游击期间走位时也接着打：陷阱、飞蝗先放，再用速射和瞬发的瞄射轮着来
+  // 五人队友与玩家一起走猎人循环，只给旧循环补移动施法。
   want(g,u,s,t,foes,still){
-    if(u===g.player||still||!khHunBurst(g,u,'h_gale'))return;
+    if(!khOrLegacyBot(g,u)||still||!khHunBurst(g,u,'h_gale'))return;
     for(const id of ['h_bomb','h_locust',...u.steady?['h_aim','h_quick']:['h_quick','h_aim']])
       if(u.sk.includes(id)&&castSk(g,u,id)==='ok')return true
   },

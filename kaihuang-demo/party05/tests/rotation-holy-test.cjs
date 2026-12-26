@@ -150,7 +150,9 @@ function run(){
     for(const kind of ['arena','bg']){
       g.kind=kind;check.equal(khHolyAI(g,p,b,[b],true),false);
     }
-    g.kind='dungeon';check.equal(khHolyAI(g,npc,b,[b],true),false);
+    g.kind='dungeon';g.raid=true;check.equal(khHolyAI(g,npc,b,[b],true),false);
+    g.raid=false;npc.target=b.id;
+    check.equal(khHolyAI(g,npc,b,[b],true),true,'五人队友共用主修循环');
     g.auto=true;p.sk[p.sk.indexOf('p_drain')]='p_ward';
     addBuff(b,'sear',8,{by:p.id,dps:100,acc:0});p.res=100;
     act(false);check(!p.cast);check.equal(used('p_drain'),0);
@@ -158,7 +160,8 @@ function run(){
     // 玩家全自动保留暗牧主修，卸掉的主动技能仍不能施放。
     const path=khPath(g,p);
     check.equal(path.owner,p.id);check.equal(path.ti,2);check.equal(used('p_drain'),0);
-    check.equal(khPath(g,npc),null);
+    const other=khPath(g,npc);check(other&&other!==path);
+    check.equal(other.owner,npc.id);check.equal(other.ti,2);
   }
 }
 const file=process.argv[2]||'index.html';

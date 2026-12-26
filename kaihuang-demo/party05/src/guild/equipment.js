@@ -34,7 +34,7 @@ function khGuildPerson(id,n,c){
 function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
-// 核心和通用橙装只赋予对应的战斗效果，不占装备部位。旧档仍保留满级 50 装等资格。
+// 旧档仍保留满级 50 装等资格。五人本实穿已解锁的橙装，团本沿用原效果。
 const KH_BOT_ORANGE_IL=50;
 function khBotOrange(cls,lv,eq,ti,path){
   return eq&&TREE[cls]?.[ti]&&khCrewProgress({eq,path},lv).core?khOrangeId(cls,ti):'';
@@ -90,6 +90,8 @@ function khGuildOutfit(m,L,ks=false){
   let eq=L>=LV_CAP?khCrewDress(profile?.p||m,kit,role,ti):kit.eq;
   // 新旅人要到实际入场才登记初装。先模拟同一次借装，避免候选和战斗的装等不同。
   if(newcomer&&ks)eq=khWorldEq(m,L,{eq},null,true);
+  // 秘境预览只在临时角色换装。保留个人原装和进阶记录，避免重复打开时累加属性。
+  if(ks)eq=khPartyEquip({cls:m.c,lv:L},ti,{...kit,eq},profile?.lv??L).eq;
   return {eq:{...eq},il:khGuildIl(eq),path:kit.path};
 }
 // 实战和集合石跟随这一次上场的主修。旧掷点记录只有职责，用同名队员的惯用主修补足。
@@ -132,30 +134,80 @@ function khGuildEffect(p,lv,eq,role,ti){
   const score=pow+crit*.7+(role==='tank'?1.35:.65)*(hp+armor);
   return {pow,hp,armor,crit,score,two,four,six,counts};
 }
-// 长图秘境雷法按自己的种族、主修和实穿装备算施法面板。保留队友的装等曲线和防御，
-// 不叠加旧的进攻绿字折算，不复制角色武器、套装、橙装资格或任何被动。
-function khKsMageStats(u,ti){
-  if(u.sec?.ksMage){
-    u.dmgP=u.sec.ksMage.dmgP;u.resRegen=u.sec.ksMage.regen;u.sec=null;
+// 五人本和秘境用临时配装穿上本人已解锁的橙装。占用真实部位，替换规则与玩家一致。
+// 双戒、双饰品中已经穿上的那件保留原位，不能把模拟换装写回公会仓库。
+function khPartyChar(u,ti,kit,lv=u.lv){
+  const ch=botTalChar(u.cls,u.lv,null,u.fac,u.race);
+  ch.name=u.name;ch.barSet=0;
+  // 先设定标准玩家技能栏，再按主副系投入点数，避免给输出和治疗强塞嘲讽。
+  if(BOT_TAL_ON&&ti!=null){
+    while(ch.bar.length<SK_SLOTS)ch.bar.push('');
+    for(const i of botTrees(ch.cls,ti))for(const t of TREE[ch.cls][i].t){
+      for(let n=0;n<t.max;n++)if(!talAdd(ch,t.id))break;
+    }
+    khMainSet(ch,ti);
+    khMainBarRefresh(ch);
   }
-  if(u.cls!=='mage'||ti!==2||u.flags.khBranch!==3)return;
-  const ch=botTalChar(u.cls,u.lv,ti,u.fac,u.race);
-  ch.eq=u.gear.eq;
-  const st=charStats(ch),{haste,speed,mastery,pen}=st.sec;
-  u.sec={...KH_SU_GUARD,heal:1,haste,speed,mastery,pen,ksMage:{dmgP:u.dmgP,regen:u.resRegen}};
-  u.pow=st.pow*khGearK(st.il,'bot');
-  u.crit=st.crit;
-  u.dmgP=st.dmgP;
-  u.resRegen=CLS[u.cls].res.regen*(1+st.regenK);
+  return khPartyEquip(ch,ti,kit,lv);
+}
+function khPartyEquip(ch,ti,kit,lv){
+  ch.eq={...kit.eq};
+  const {core,common}=khCrewProgress(kit,Math.min(ch.lv,lv));
+  if(core||common){
+    ch.khOrT={};
+    ch.bag=(kit.reserve||[]).slice();
+    for(const [id,tier] of [[khOrangeId(ch.cls,ti),core],[khOrangeComId(ch.cls),common]]){
+      if(!tier||!ITEM[id])continue;
+      const slot=khEquipSlot(ch,ITEM[id]);
+      if(ch.eq[slot]===id||khOrangeWear(ch,id,slot,-1))ch.khOrT[id]=tier;
+    }
+  }
+  return ch;
+}
+function khPartyBind(u,kit,ti,lv,member){
+  const ch=khPartyChar(u,ti,kit,lv), ps=charStats(ch);
+  const old=u.gear?.guildBase, changed=!old||old.member!==member||old.ti!==ti;
+  // 换人沿用席位和单位编号，不能沿用前一人的特效、强化技能、契兽或放在地上的法术。
+  if(changed){
+    khResetPaths(null,u);
+    u.khPyroIcd=u.cp=u.hot=u.steady=0;
+    u.queue=null;
+    u.khBurst=u.stk=u.pet=u.t2s=u.t2c=u.t2z=null;
+    u.khSuVeils=u.khWardSource=u.khPathWall=null;
+  }
+  const flags=u.flags||{}, different=k=>flags[k]!==ps.flags[k];
+  if(changed||String(flags.khSuC)!==String(ps.flags.khSuC))u.khSu=null;
+  if(changed||['khOrange','khOrT','khOrCom','khOrComT'].some(different)){
+    u.khOr=u.khOrC=null;
+    u.khOrK=u.khOrKeep=u.khOrSh=0;
+  }
+  if(changed||['khLegend','khForm','khWeapon'].some(different)){
+    u.khSoul=null;
+    u.khShell=u.khUntil=u.khCaster=0;
+  }
+  // charStats 给外观只保留可见部位。队友资料页要展示全身，重绑则从换装前的个人装备开始。
+  u.tree=ti;
+  u.il=ps.il;
+  ps.gear.eq=ch.eq;
+  ps.gear.guildBase={member,ti,eq:{...kit.eq}};
+  khApplyHeroStats({kind:'dungeon'},u,ps);
 }
 function khGuildBind(u,refresh=false){
   if(u.kind!=='bot')return;
-  const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u),u.ksLoan&&u.soc===undefined);
+  const party=u.khFive&&!u.khRaidId, loan=u.ksLoan&&u.soc===undefined;
+  const source=party&&u.gear?.guildBase?.eq||heroEq(u);
+  let profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,source,loan);
+  if(!profile&&party){
+    // 无存档的临时队伍或已失效的社交编号不借用同名居民的个人档。
+    const p={n:u.name,c:u.cls,r:u.race}, lv=u.lv;
+    profile={p,lv,key:khCrewKey(p.n,p.c,p.r),kit:{eq:khWorldEq(p,lv,null,source,loan)}};
+  }
   if(!profile)return;
   const {p,lv,key}=profile,member=key??p.i;
   const role=roleOf(u),ti=khGuildSpecIndex(p,role,u);
   const kit=lv>=LV_CAP?{...profile.kit,eq:khCrewDress(p,profile.kit,role,ti)}:profile.kit;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}
+  if(party)return khPartyBind(u,kit,ti,lv,member);
   // 重算与入会只读取未穿装的基准。换人时 crewSet 会替换掉前一人的 gear。
   const old=u.gear?.guildBase, race=RACE[u.race]||{};
   const base=old && (refresh||old.member===member)?{...old,member}:{
@@ -184,13 +236,6 @@ function khGuildBind(u,refresh=false){
   u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
   u.crit=clamp(base.crit+effect.crit,0,1);u.armor=clamp(base.armor+effect.armor,0,.6);
   u.gear={look:0,eq:{...kit.eq},guildBase:base};
-  if(u.ksTrail&&!u.khRaidId){
-    // 同席位换人时，不能继承前一名雷法的过载、待放电和飞行中的雷球。
-    if(u.t2s?.ksThunder&&old?.member!==member){
-      delete u.t2s.ksThunder;u.t2s.dis=0;u.khOr=u.khOrC=null;
-    }
-    khKsMageStats(u,ti);
-  }
 }
 function khGuildTag(ch,party,rows){
   if(!ch.guild)return;

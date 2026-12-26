@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="3604d05c88ef">
+<meta name="kh-ver" content="1c7674d815a2">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2481,7 +2481,7 @@ u.khRaidId=G.dgId;
 u.khRaidPower=u.khRaidTaken=1;
 if(u.kind==='pc')khRaidEquip(u,ps.gear?.il);
 }
-if(u.kind==='bot' && G.kind==='dungeon' && u.lv>=3){
+if(u.kind==='bot' && !u.khFive && G.kind==='dungeon' && u.lv>=3){
 u.sk[SK_SLOTS]=khBurstId(u,ps.tree??SK[ps.sk[SK_SLOTS]]?.ti??0);
 }
 const C = CLS[u.cls]; u.role = ps.role || C.role; u.thr = (u.role === 'tank' ? C.thr : 1) * (1 + (ps.thrK || 0)); u.dmgP = ps.dmgP || 1; u.healP = ps.healP || 1;
@@ -2496,8 +2496,8 @@ function heroMul(G, src, tg, o) {
 let k = src.dmgP || 1;
 if(src.cls==='warrior')k*=khWarBossMul(G,src,tg,o);
 if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
-if((src===G.player&&src.flags?.khBranch)||khKsThunder(G,src))k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
-if(src===G.player&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
+if(src.flags?.khBranch && (src===G.player||khPartyUnit(G,src)))k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
+if((src===G.player||khPartyUnit(G,src))&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
 k*=1-.30*clamp((src.lv-15)/25,0,1);
 const sd = hasBuff(tg, 'sunder', src.id); if (sd) k *= 1 + .05 * sd.n;
 if (hasBuff(tg, 'judged')) k *= 1.08;
@@ -2557,9 +2557,12 @@ khClear(G,'m_pyro');
 }
 if(G.player.flags?.khLegend!==ps.flags?.khLegend||G.player.flags?.khForm!==ps.flags?.khForm||G.player.flags?.khWeapon!==ps.flags?.khWeapon)khLegendReset(G);
 if(G.ks?.go){if(G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';if(G.ks.orCom!==ps.flags?.khOrCom)G.ks.orCom=''}
-if(['khOrange','khOrT','khOrCom','khOrComT'].some(k=>G.player.flags?.[k]!==ps.flags?.[k]))khOrReset(G);
+if(['khOrange','khOrT','khOrCom','khOrComT'].some(k=>G.player.flags?.[k]!==ps.flags?.[k]))khOrReset(G,G.player);
 if(String(G.player.flags?.khSuC)!==String(ps.flags?.khSuC)||G.player.flags?.khSu4!==ps.flags?.khSu4||G.player.flags?.khSu6!==ps.flags?.khSu6||G.player.flags?.khBranch!==ps.flags?.khBranch)khSuReset(G,G.player);
-const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow * khPveK(G, ps.gear?.il); u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
+khApplyHeroStats(G,G.player,ps);
+}
+function khApplyHeroStats(G,u,ps) {
+const C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow * khPveK(G, ps.gear?.il); u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
 u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
 }
 function mkMob(G, id, lv, x, y, o) {
@@ -2601,7 +2604,8 @@ function dealDmg(G, src, tg, amt, o) {
 if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);
 if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);
 if (!tg.alive || G.state !== 'play') return 0; o = o || {};
-if(src===G.player && G.khPathState?.id && !o.khSkill && !o.khWeapon){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
+const path=khPathOf(G,src);
+if(path?.id && !o.khSkill && !o.khWeapon){o.khSkill=path.id;o.khBoost=path.a||null}
 if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;
 if (src?.khBasicAct && tg.team !== src.team && !tg.combat) return 0;
 if(G.ydRaid&&tg.team===1&&(ydLockedMob(G,tg)||tg.pk&&!tg.combat&&src?.team===0&&
@@ -2650,7 +2654,7 @@ if (!o.khEcho && hasBuff(tg, 'wall')) d *= .5;
 if (o.khReflected && d>0) {
 const incoming=Math.round(d); d=Math.round(incoming/2);
 const bounced=dealDmg(G,tg,src,incoming-d,{raw:1,khEcho:1,nocrit:1,thr:2});
-if ((tg===G.player||tg.flags?.khSu2||tg.flags?.khSu6) && tg.cls==='warrior' && bounced>0) khFrontBlock(G,tg,src);
+if ((tg===G.player||khPartyUnit(G,tg)||tg.flags?.khSu2||tg.flags?.khSu6) && tg.cls==='warrior' && bounced>0) khFrontBlock(G,tg,src);
 }
 let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0) + khShadowOverflow(G,src); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
 d = Math.floor(d + .5); let abs = 0;
@@ -2690,7 +2694,7 @@ G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
 if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1) * (G.raid&&src.kind==='bot'&&src.cls==='paladin'&&isTank(G,src)?1.8:1)); if (!tg.combat) engage(G, tg, src) }
 if(tg.team===0&&G.player?.flags?.khForm&&src?.team!==0)khLegendField(G,tg,d,abs-pathAbs);
 if(src===G.player&&src?.flags?.khForm)khLegendHit(G,src,tg,d+abs,crit,o);
-if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
+if ((tg === G.player || khPartyUnit(G,tg)) && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
 if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
 if (tg.cls === 'warrior' && d > 0) {
 const base=tg.pow/(tg.khRaidPower||1);
@@ -2702,7 +2706,7 @@ khHitPath(G,src,tg,d+abs,crit,o);
 if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
 if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
 const khPoisonText=src?.cls==='rogue'&&(khRogVenom(o)||!!o.khPoisonText);
-ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khPoisonText, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
+ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khPoisonText, khTint:o.khBoost?.info?.color||(o.khExtra&&path?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
 if(G.bp){
 const s=G.bp;
 if(src===G.player&&tg.team===1&&tg.id===src.target&&!o.khEcho&&!o.periodic)bpSelect(G,tg);
@@ -2737,7 +2741,7 @@ const bk=khBurstKey(G,src);
 if(bk==='p_tide' && (!raw||periodic))amt*=1.35;
 if (src && src.healP > 1 && !raw) amt *= src.healP;
 if(periodic&&src?.sec)amt*=src.sec.heal;
-if(src===G.player&&src?.flags?.khBranch&&(!raw||periodic))amt*=khSpecScale(G,src,'heal');
+if(src?.flags?.khBranch&&(!raw||periodic))amt*=khSpecScale(G,src,'heal');
 const crit=!!(!raw&&src?.sec&&tg.alive&&tg.hp<tg.hpMax&&G.rnd()<src.crit);
 if(crit)amt*=1.6;
 if (!legend && src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);
@@ -2748,10 +2752,10 @@ const r=ksReview(G),full=Math.max(0,Math.round(raw?amt:amt*src.pow));
 r.heals+=full;r.over+=Math.max(0,full-v);
 }
 if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
-if(!legend && src===G.player && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
+if(!legend && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
 if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;
 if (!legend && src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);
-ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player && G.khPathState?.a?.info?.color });
+ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:khPathOf(G,src)?.a?.info?.color });
 if(legend)return v;
 if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
 if(!periodic&&src?.flags?.khForm==='paladin1')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
@@ -2764,12 +2768,14 @@ function kill(G, u, src) {
 if (u.team === 1 && u.def.twin && twinDown(G, u)) return;
 if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;
 if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;
-if(u===G.player){khResetPaths(G);G.khBurst=null}
-else if(u.kind==='bot')u.khBurst=null;
+if(u===G.player||khPartyUnit(G,u)){
+khResetPaths(G,u);
+khOwner(G,u).khBurst=null;
+}else if(u.kind==='bot')u.khBurst=null;
 if (u.t2s) t2EndEffects(u);
 if (u.stk) u.stk = null;
 if (u.team === 1 && G.t2on && u.buffs.length) t2Spread(G,u);
-if(u.team===1 && G.player?.cls==='priest')khHolyShatter(G,u);
+if(u.team===1 && (G.player?.cls==='priest'||khFiveParty(G)))khHolyShatter(G,u);
 if(u.team===0){if(u.khSu)khSuReset(G,u);u.khSuVeils=null}
 u.khWardSource=null;u.khPathWall=null;
 u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
@@ -2822,7 +2828,8 @@ return r;
 function addProj(G, src, tg, kind, spd, o) {
 const p = Object.assign({ id: G.nid++, k: kind, x: src.x, y: src.y, px: src.x, py: src.y, tid: tg.id, s: src.id, spd, dmg: 0, phys: 0, slow: 0 }, o);
 if (src.khOrK && p.dmg) p.dmg *= src.khOrK;
-if(src===G.player && G.khPathState?.id){p.khSkill=G.khPathState.id;p.khBoost=G.khPathState.a||null}
+const path=khPathOf(G,src);
+if(path?.id){p.khSkill=path.id;p.khBoost=path.a||null}
 if (src.khBasicAct) p.khBasic = true;
 G.proj.push(p);
 }
@@ -2835,7 +2842,7 @@ if (k === 'cost') return Math.floor(v * (1 + (m.cost || 0)) + .5);
 return v;
 }
 const KH_QUICK={cut:.6,k:.7};
-const khQuick=(G,u)=>u===G.player&&u.cls==='paladin'&&u.flags?.khBranch===1&&!khPvpG(G);
+const khQuick=(G,u)=>(u===G.player||khPartyUnit(G,u))&&u.cls==='paladin'&&u.flags?.khBranch===1&&!khPvpG(G);
 function khOrCd(G,u,id){const c=Math.max(0,skv(u,id,'cd')-(id==='pl_strike'&&khQuick(G,u)?KH_QUICK.cut:0));return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
@@ -2952,7 +2959,7 @@ return khOrHas(u)?Math.max(0,Math.round(khOrFold(G,u,'cost',c,id))):c;
 function khSkillCostBare(G,u,id) {
 if(id==='w_execute'||(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target])))
 return khWarSudden(G,u)?0:Math.max(20,Math.min(50,Math.floor(u.res)));
-const a=u===G.player && G.khProc && khReady(G,id);
+const a=khReady(G,id,u);
 if(a?.free||hasBuff(u, 'flurry'))return 0;
 if(a && id==='m_pyro' && u.cls==='mage')return Math.round(khSkillCost0(G,u,id,a)*KH_PYRO_PROC_COST);
 return khSkillCost0(G,u,id,a);
@@ -2962,9 +2969,9 @@ return u.cls==='paladin' && u.flags.khBranch===2 ? 1-.10*clamp(((u.lv||1)-15)/25
 }
 function khSkillCost0(G,u,id,a) {
 let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
-if((u===G.player || khKsThunder(G,u)) && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
+if((u===G.player || khPartyUnit(G,u)) && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
 base=khFireCost(u,id,base);
-const k=id==='pl_light'&&u===G.player&&(G.kind==='field'||G.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(G.mode) ? khLightCostK(u) : 1;
+const k=id==='pl_light'&&(u===G.player||khPartyUnit(G,u))&&(G.kind==='field'||G.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(G.mode) ? khLightCostK(u) : 1;
 const cost=k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
 return khV2Cost(G,u,id,cost,a);
 }
@@ -3028,9 +3035,9 @@ if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
 if(sk.burst)return khManualCastResult(u,khBurstOpen(G,u,id,fail));
 if(sk.buff)return 'unknown';
 if((id==='pl_blade'||id==='pl_storm')&&(u.cls!=='paladin'||u.flags.khBranch!==3))return fail('unknown');
-const use=!basic && (u===G.player && G.khProc || id==='m_chain' && khKsThunder(G,u)) ? khReady(G,id,u) : null;
+const use=basic?null:khReady(G,id,u);
 if (!use?.bypass && (u.cds[id] || 0)>0) return fail('cd');
-const path=u===G.player && khPath(G,u);
+const path=khPath(G,u);
 if(path && path.d.check?.(G,u,path,id,use)===false)return fail('notarget');
 if (hex || fireLock) {
 const target = G.byId[u.target];
@@ -3116,7 +3123,7 @@ u.act = '';
 if (u === G.player && !c.khBasic && !c.khAuto) ev(G, { k: 'fail', why: 'res', id: c.id });
 return;
 }
-u.res -= c.cost; if(c.cost>0&&khOrHas(u))khOrCall(G,u,'spend',c.id,c.cost); u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
+u.res -= c.cost; if(c.cost>0&&khOrHas(u))khOrCall(G,u,'spend',c.id,c.cost); u.cds[c.id] = khReady(G,c.id,u)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
 }
 function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function khBodySkill(G, u, id, tg, empowered=false) {
@@ -3128,7 +3135,7 @@ const talentK=(id==='r_cut'||id==='r_stab') ? 1+.04*(u.flags.t_cutpower||0) :
 id==='m_ice' && empowered ? 1+.15*(u.flags.t_iceshard||0) :
 id==='m_chain' && u.stk?.id==='charge' ? 1+.08*(u.flags.t_conduct||0) : 1;
 const burstK=id==='p_ward' && bk==='p_sanctuary'?1.5:id==='pl_judge' && bk==='pl_verdict'?1.55:1;
-u.act = 'skill'; u.actT = 0; u.actId = id; const m = talentK * burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' && u===G.player ? khSpecScale(G,u,'ward') : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
+u.act = 'skill'; u.actT = 0; u.actId = id; const m = talentK * burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' ? khSpecScale(G,u,'ward') : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
 const focus=u.khBasicAct?khBasicFocus(G,u,id,tg):1;
 if(empowered?.legacy && id==='h_quick')addProj(G,u,tg,'arrow',735,{dmg:170*m*u.pow,phys:1});
 if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered,focus)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }
@@ -3147,7 +3154,7 @@ case 'pl_ward': tg.khWardSource=null; tg.t2ward=0; tg.shU=u.id; tg.shK=id; tg.sh
 case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * focus * u.pow, khDot:u.flags.sear?'sear':null, khDps:70*m*u.pow }); break;
 case 'p_mend': {
 const low=tg.hp<tg.hpMax*.5;
-if(healU(G,u,tg,620*m)>0 && low && u===G.player)khProcOffer(G,u);
+if(healU(G,u,tg,620*m)>0 && low)khProcOffer(G,u);
 } break;
 case 'p_purify': khCleanse(G, u, tg); break;
 case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
@@ -3181,7 +3188,7 @@ case 'pl_shield': addBuff(u, 'immune', 3); break;
 case 'pl_dawn': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 420 * m); break;
 case 'pl_judge': { const b = hasBuff(tg, 'seal', u.id), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
 case 'h_pierce': { const a = datan2(tg.y - u.y, tg.x - u.x), cs = dcos(a), sn = dsin(a); for (const e of G.units) if (e.team === 1 && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if ((empowered && e===tg) || (al > 0 && al < 540 && pe < 26 + e.r)) dealDmg(G, u, e, 450 * m, { phys: 1, crit: empowered?.data?.lethal }) } ev(G, { k: 'pierce', u: u.id, a }); u.act = 'shoot' } break;
-case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; let khBit=dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if(khBit<0)khBit=-khBit-1; if(u===G.player&&khBit>0&&!khPvpG(G))for(const e of t2foes(G,u,tg.x,tg.y,160))if(e!==tg&&e.combat)dealDmg(G,u,e,khBit*.8,{raw:1,khEcho:1,khExtra:1,khOr:1,nocrit:1}); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
+case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; let khBit=dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if(khBit<0)khBit=-khBit-1; if((u===G.player||khPartyUnit(G,u))&&khBit>0&&!khPvpG(G))for(const e of t2foes(G,u,tg.x,tg.y,160))if(e!==tg&&e.combat)dealDmg(G,u,e,khBit*.8,{raw:1,khEcho:1,khExtra:1,khOr:1,nocrit:1}); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
 case 'h_bomb': if(empowered?.data?.trap){khArcTrap(G,u,tg,m,empowered);break} G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: 1, s: u.id, tid: tg.id, dmg: 520 * m * u.pow }); engage(G, tg, u); u.act = 'shoot'; break;
 case 'r_stab': dealDmg(G, u, tg, 235 * m, { phys: 1, melee: 1, crit: behind(u, tg) ? 1 : 0 }); khComboAdd(G, u, 2); u.act = 'atk'; break;
 case 'r_cloud': G.fz.push({ id: G.nid++, k: 'cloud', x: tg.x, y: tg.y, r: 110, t: 8, acc: 0, dmg: 78 * m, thr: 1, by: u.id }); engage(G, tg, u); break;
@@ -3667,7 +3674,7 @@ const regen=u.resRegen*(g.pb.r_oil>0?1.1:1);
 if(need<=0 && go('m_pyro'))return true;
 if(need>0 && need<=regen*(pyro.until-g.t-TICK))return true;
 }
-if(branch===2 && (khReady(g,'m_ice')||f.t_frostbolt) && go('m_ice'))return true;
+if(branch===2 && (khReady(g,'m_ice',u)||f.t_frostbolt) && go('m_ice'))return true;
 if(branch===3){
 if(big && t.combat)go('m_storm');
 if(((g.tw && g.ks) || khReady(g,'m_chain',u) || !still || pack) && go('m_chain'))return true;
@@ -3720,7 +3727,7 @@ if (d<215 || d>Math.max(395,dist(u,e)) || e.kind==='boss' && d<310 && Math.abs(a
 return true;
 }
 function khHunterAI(g,u,tg,foes,still,hold=false) {
-if (u!==g.player || u.cls!=='hunter' || (g.kind!=='field' && g.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(g.mode)) return false;
+if (!khProcActor(g,u) || u.cls!=='hunter') return false;
 if (!t2ok(u,tg) || u.target!==tg.id || tg.fly || tg.down>0 || tg.m7down || tg.def?.sunk) return true;
 const has=id=>u.sk.includes(id), ready=id=>has(id) && !(u.cds[id]>0);
 const go=id=>ready(id) && castSk(g,u,id)==='ok';
@@ -3730,8 +3737,8 @@ if (!tg.alive || u.cast || u.gcd>0) return true;
 const stationary=still && !u.mx && !u.my;
 const aim=stationary || u.t2s?.rollshot || ((u.mx||u.my) && khBurstKey(g,u)==='h_gale');
 const poison=f.t_toxicburst && hasBuff(tg,'poison',u.id);
-if (khReady(g,'h_bomb') && go('h_bomb')) return true;
-if (khReady(g,'h_pierce') && go('h_pierce')) return true;
+if (khReady(g,'h_bomb',u) && go('h_bomb')) return true;
+if (khReady(g,'h_pierce',u) && go('h_pierce')) return true;
 if (go('h_locust')) return true;
 const group=foes.length>1 && foes.some(e=>e!==tg && e.alive && e.combat && dist(tg,e)-e.r<=110);
 if ((group || (u.res>=80 && tg.kind==='boss')) && go('h_rain')) return true;
@@ -3745,7 +3752,7 @@ go('h_aim');
 return true;
 }
 if (u.steady && aim && go('h_aim')) return true;
-if ((f.steady || f.t_echo || f.venomshot || !stationary || khReady(g,'h_quick')) && go('h_quick')) return true;
+if ((f.steady || f.t_echo || f.venomshot || !stationary || khReady(g,'h_quick',u)) && go('h_quick')) return true;
 if ((poison || !f.t_toxicburst || !has('h_quick')) && go('h_bomb')) return true;
 if (stationary && (!f.t_chainstring || group) && go('h_pierce')) return true;
 if (detonate && u.res<khSkillCost(g,u,'h_bomb')) return true;
@@ -3754,8 +3761,7 @@ if (!go('h_quick') && !go('h_rain') && stationary) go('h_pierce');
 return true;
 }
 function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
-if (u!==G.player || (u.cls!=='warrior' && u.cls!=='rogue') ||
-(G.kind!=='field' && G.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(G.mode)) return false;
+if (!khProcActor(G,u) || (u.cls!=='warrior' && u.cls!=='rogue')) return false;
 if (!u.alive || u.cast || u.dash || u.stun>0 || u.kb || u.swal>0) return true;
 if (!khFrontEnemy(u,tg) || tg.def?.sunk || u.target!==tg.id) {
 return !(G.kind==='field' && !tg?.combat);
@@ -3763,7 +3769,8 @@ return !(G.kind==='field' && !tg?.combat);
 const gap=dist(u,tg)-tg.r, close=gap<=u.r+MELEE_R, big=tg.kind==='boss'||foes.length>1;
 const has=id=>u.sk.includes(id);
 const go=id=>has(id) && castSk(G,u,id)==='ok';
-const shift=!holdPosition && !hasBuff(u,'root');
+const gathering=G.tw && u===G.tank && ksPullGathering(G) && !G.tw.chain.joinedAt;
+const shift=!holdPosition && !gathering && !hasBuff(u,'root');
 const anchor=G.kind==='field' && G.autoOpt;
 const safe=(x,y)=>(!anchor || len2(x-anchor.ax,y-anchor.ay)<=anchor.r) &&
 !G.zones.some(z=>z.team===u.team && inZone(z,x,y,u.r));
@@ -3781,15 +3788,16 @@ if (loose) { u.target=loose.id; go('w_taunt'); u.target=tg.id }
 }
 }
 if (!tg.alive || u.gcd>0) return true;
-if (gap<=135 && khReady(G,'w_quake') && go('w_quake')) return true;
+if (gathering){if(close)go('w_slash');return true}
+if (gap<=135 && khReady(G,'w_quake',u) && go('w_quake')) return true;
 if (!close) {
 if (gap>u.r+60 && shift && !G.zones.length && safe(tg.x,tg.y)) go('w_charge');
 return true;
 }
 if (big) go('w_rage');
 if(khWarSudden(G,u)&&go('w_rend'))return true;
-if (khReady(G,'w_cleave') && go('w_cleave')) return true;
-if (khReady(G,'w_bloodblade')) {
+if (khReady(G,'w_cleave',u) && go('w_cleave')) return true;
+if (khReady(G,'w_bloodblade',u)) {
 if (!go('w_bloodblade')) go('w_slash');
 return true;
 }
@@ -3812,9 +3820,9 @@ return true;
 }
 if (u.hp<u.hpMax*.85 && tg.target===u.id) go('r_evade');
 const d=tg.r+u.r+6, backSafe=shift && safe(tg.x-dcos(tg.face)*d,tg.y-dsin(tg.face)*d);
-const ret=khReady(G,'r_step');
+const ret=khReady(G,'r_step',u);
 if (ret) {
-const z=khShade(G);
+const z=khShade(G,u);
 if (shift && z && dist(z,tg)-tg.r<=u.r+MELEE_R && behind(z,tg) && safe(z.x,z.y) &&
 (u.res<=u.resMax-30 || z.until-G.t<2 || hasBuff(u,'flurry') || u.flags.t_shadowloop)) go('r_step');
 } else if (backSafe && gap<300 && (u.flags.shcrit || u.flags.t_poisonstep || !behind(u,tg))) go('r_step');
@@ -3826,7 +3834,7 @@ return true;
 if (backSafe && (u.res<45 || (u.flags.t_windshadow && big))) go('r_flurry');
 if (u.gcd>0) return true;
 if (!backSafe && u.flags.t_windshadow && hasBuff(u,'flurry') && !behind(u,tg)) return true;
-const cp=u.cp||0, proc=khReady(G,'r_poison'), fin=khReady(G,'r_exec');
+const cp=u.cp||0, proc=khReady(G,'r_poison',u), fin=khReady(G,'r_exec',u);
 if (proc && go('r_poison')) return true;
 if (tg.hp>900*tg.pow && go('r_cloud')) return true;
 const poison=hasBuff(tg,'poison',u.id);
@@ -3851,8 +3859,7 @@ if(!u.sk.includes('p_smite'))return true;
 return foes.some(e=>e!==t&&e.combat&&t2ok(u,e)&&!e.fly&&!(e.down>0)&&!e.m7down&&!e.def?.sunk&&dist(t,e)-e.r<=150);
 }
 function khHolyAI(G,u,tg,foes,still){
-if(u!==G.player || !u.flags.khBranch || (u.cls!=='paladin' && u.cls!=='priest') ||
-(G.kind!=='field' && G.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(G.mode))return false;
+if(!khProcActor(G,u) || !u.flags.khBranch || (u.cls!=='paladin' && u.cls!=='priest'))return false;
 const role=roleOf(u), solo=G.party.length===1, f=u.flags;
 const has=id=>u.sk.includes(id), ready=id=>has(id)&&!(u.cds[id]>0);
 const use=(id,t)=>{
@@ -3867,7 +3874,7 @@ if(u.cls==='paladin'){
 if(u.hp<u.hpMax*.3)use('pl_shield');
 if(u.hp<u.hpMax*.5 && u.shield<=0)use('pl_ward',u);
 if(u.gcd>0 || u.cast)return false;
-if(role==='tank')return u.hp<u.hpMax*.98 && !!khReady(G,'pl_light') && use('pl_light',u);
+if(role==='tank')return u.hp<u.hpMax*.98 && !!khReady(G,'pl_light',u) && use('pl_light',u);
 if(role==='heal'){
 const low=khHolyLow(G,u);
 if(!low)return false;
@@ -3877,8 +3884,8 @@ for(const t of G.party)if(t.alive && t.hp<t.hpMax*.8 && dist(u,t)<=HEAL_RANGE)wo
 if(hp<.4 || (hp<.6 && wounded>=2))use('pl_corona');
 const sick=khLightDue(G,u);
 if(sick && still && use('pl_light',sick))return true;
-if(wounded>=2 && (khReady(G,'pl_dawn') || hp<.7) && use('pl_dawn'))return true;
-const instant=khReady(G,'pl_light') || hasBuff(u,'t_corona') || khBurstKey(G,u)==='pl_beacon'
+if(wounded>=2 && (khReady(G,'pl_dawn',u) || hp<.7) && use('pl_dawn'))return true;
+const instant=khReady(G,'pl_light',u) || hasBuff(u,'t_corona') || khBurstKey(G,u)==='pl_beacon'
 || (f.t_overflow && u.stk?.id==='glow' && u.stk.n>=5);
 if(!solo && hp<.95 && instant && use('pl_light',low))return true;
 if(hp<.55 && still && use('pl_light',low))return true;
@@ -3889,7 +3896,7 @@ if(!solo && (hp<.8 || u.res<u.resMax*.6))return true;
 const full=!f.seal || !has('pl_strike') || hasBuff(tg,'seal',u.id)?.n>=3;
 const judge=ready('pl_judge') ? khSkillCost(G,u,'pl_judge') : 0;
 if(full && u.res>=judge+khSkillCost(G,u,'pl_ray') && use('pl_ray'))return true;
-if((full || khReady(G,'pl_judge')) && judge){
+if((full || khReady(G,'pl_judge',u)) && judge){
 if(use('pl_judge')||u.res<judge)return true;
 }
 if(!full&&u.khSu?.sun>G.t&&khBurstKey(G,u)!=='pl_verdict'&&use('pl_strike'))return true;
@@ -3904,11 +3911,11 @@ return true;
 }
 if(u.cast || u.gcd>0)return false;
 if(role==='heal'){
-if(solo || !G.khProc)return false;
+if(solo || !khProcCurrent(G,u))return false;
 const low=khHolyLow(G,u);
 if(!low || low.hp>=low.hpMax*.95)return false;
-if(khReady(G,'p_ward') && !low.shield && use('p_ward',low))return true;
-if(khReady(G,'p_prayer') && !f.t_hexflame){
+if(khReady(G,'p_ward',u) && !low.shield && use('p_ward',low))return true;
+if(khReady(G,'p_prayer',u) && !f.t_hexflame){
 let wounded=0;
 for(const t of G.party)if(t.alive && t.hp<t.hpMax*.95 && dist(u,t)<=HEAL_RANGE)wounded++;
 if(wounded>=3 && use('p_prayer'))return true;
@@ -3929,7 +3936,7 @@ if(s && d && (d.khShatter || !d.khOwner || d.khReady) && use('p_soulburn'))retur
 const durable=tg.kind==='boss' || tg.hp>600*tg.pow;
 if(durable && !d && ready('p_drain')){
 if(s || !f.sear || !has('p_smite') || !still || G.proj.some(p=>p.s===u.id && p.tid===tg.id && p.khDot==='sear')){
-if(use('p_drain') || (khReady(G,'p_drain') && u.res<khSkillCost(G,u,'p_drain')))return true;
+if(use('p_drain') || (khReady(G,'p_drain',u) && u.res<khSkillCost(G,u,'p_drain')))return true;
 }
 }
 if(f.t_hexflame && still && ready('p_prayer') && khHexPack(G,u,tg,foes) && use('p_prayer'))return true;
@@ -3987,6 +3994,14 @@ moveTo(u, x, y, 2); return true;
 }
 function wantIntr(G, u) {
 const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
+if (khFiveAuto(G,u) && !e.bc.ks) {
+if(!ksReadyKick(u,e))return null;
+const xp=khPartyFamiliarity(G,u);
+const mine=(u===G.player)===(I.who==='player');
+if(!mine)return (xp>=10 && fr>=.82 || I.backup>0 && fr>=I.backup)?e:null;
+const ready=.32+(KH_MASTERY_CAP-xp)*.035;
+return fr>=ready?e:null;
+}
 if (u === G.player) return (I.who === 'player' ? fr >= .35 : fr >= .9) ? e : null;
 if (G.raid && I.who === 'player') return null;
 if (G.ks && e.bc.ks) return ksIntr(G, u, I, e, fr);
@@ -4024,6 +4039,14 @@ if (l >= 200 && len2(g.x - u.x, g.y - u.y) > 40) ai.goal = g;
 if (ai.goal) { moveTo(u, ai.goal.x, ai.goal.y, 8); return false }
 return true;
 }
+function khFiveAuto(g,u){
+return khPartyUnit(g,u) || (u===g.player && g.auto && !g.manual && khFiveParty(g));
+}
+function khPartyFamiliarity(g,u){
+if(u===g.player)return KH_MASTERY_CAP;
+if(g.ks)return ksExperience(g,u);
+return u.skill===undefined?4:Math.round(KH_MASTERY_CAP*skillOf(u).k);
+}
 function ksPullHoldDps(g,u) {
 return !!g.tw && ksPullGathering(g) && u!==g.tank && roleOf(u)==='dps' &&
 (u.kind==='bot' || u===g.player && g.auto && !g.manual);
@@ -4041,10 +4064,10 @@ let id;
 if(u.cls==='mage'&&!f.t_icesplit&&!hasBuff(e,'slow')&&dist(g.tank,e)<165)id='m_ice';
 if(u.cls==='hunter'&&!f.t_twinshot&&!f.t_beastking&&!f.venomshot)id='h_quick';
 if(u.cls==='rogue'&&!f.t_windblade&&!f.t_windshadow&&u.cp<4&&u.res>=60)id='r_cut';
-if(id && !(u===g.player && khReady(g,id)))castSk(g,u,id);
+if(id && !khReady(g,id,u))castSk(g,u,id);
 }
 function botAct(G, u, tg, foes, still, holdPosition=false) {
-if (u.skill !== undefined && skillHold(G, u)) return;
+if (u.skill !== undefined && !khFiveParty(G) && skillHold(G, u)) return;
 if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
 const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
 if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
@@ -4052,6 +4075,10 @@ if (ksPullHoldDps(G,u)) {
 if(!holdPosition && !ce && tg.id===u.target)ksPullLight(G,u,tg);
 return;
 }
+const pullTank=G.ks && u===G.tank && khFiveAuto(G,u);
+if(pullTank)khBotBurst(G,u,tg,still);
+if(G.ks && u===G.tank && !u.cast && !u.queue && !u.kb && !u.dash &&
+tal2KsPull(G,u,tg,foes,u.flags,id=>u.sk.includes(id)&&!(u.cds[id]>0),id=>castSk(G,u,id)==='ok'))return;
 if (!ce && u.cls==='warrior' && roleOf(u)==='tank' && u.flags?.t_bastion &&
 (G.kind==='field'||G.kind==='dungeon') && !u.queue && !u.cast && !u.kb &&
 !(u.cds.w_bash>0) && !hasBuff(u,'t_bastion') && khFrontEnemy(u,tg) && tg.id===u.target &&
@@ -4061,7 +4088,7 @@ u.flags.t_bashaoe && dist(e,u)-e.r<=(G.ks?KS_TANK.bashR:120)))) {
 castSk(G,u,'w_bash');
 if(!tg.alive)return;
 }
-if(u.kind==='bot')khBotBurst(G,u,tg,still);
+if(!pullTank&&(u.kind==='bot'||khFiveAuto(G,u)))khBotBurst(G,u,tg,still);
 if(khOrHas(u)&&khOrWant(G,u,tg,foes,still))return;
 if((u.kind==='bot'||G.auto)&&u.cls==='mage'&&u.flags.khSu4&&khSuKey(u)==='mage1'&&
 !u.queue&&!u.cast&&!u.kb&&!u.dash&&!(u.gcd>0||u.swal>0||u.stun>0||u.cds.m_ice>0)&&
@@ -4069,8 +4096,8 @@ tg?.id===u.target&&khOrFoe(tg)&&khSuOn(G,u)&&castSk(G,u,'m_ice')==='ok')return;
 if(!still&&(u.kind==='bot'||G.auto)&&u.cls==='mage'&&u.khSu?.instant>0&&
 !u.queue&&!u.cast&&!u.kb&&!u.dash&&!(u.gcd>0||u.swal>0||u.stun>0)&&
 tg?.id===u.target&&khOrFoe(tg)&&khSuOn(G,u)&&u.flags.t_frostbolt&&castSk(G,u,'m_bolt')==='ok')return;
-const playerPve = u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode);
-if((playerPve && u.flags.khBranch) || khKsThunder(G,u)){
+const shared=khProcActor(G,u);
+if(shared && u.flags.khBranch){
 if(u.queue || !u.alive || u.stun>0 || u.dash || u.swal>0 || u.kb)return;
 const target=G.byId[u.target];
 if(t2ok(u,target) && !target.fly && !(target.down>0) && !target.m7down && !target.def?.sunk){
@@ -4082,18 +4109,18 @@ case 'priest': case 'paladin': if(khHolyAI(G,u,target,foes,still))return;break;
 }
 }else if(roleOf(u)==='dps')return;
 }
-const burst=u.kind==='bot' && u.khBurst && (G.ks?ksExperience(G,u):khCrewMastery(G,u))>=7 ? khBurstKey(G,u) : '';
+const burst=khFiveParty(G) || (u.kind==='bot' && u.khBurst && khCrewMastery(G,u)>=7) ? khBurstKey(G,u) : '';
 const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
 {
 const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal', u.id);
 const want = { w_reflect: () => u === G.tank && u.hp < u.hpMax * .7, w_cleave: () => !u.flags.sunder || (sd && sd.n >= 2) || tg.hp < tg.hpMax * .3, w_rage: () => tg.kind === 'boss' || foes.length > 1, pl_shield: () => u.hp < u.hpMax * .3,
 pl_dawn: () => hurt(.7) >= 2, pl_judge: () => !u.flags.seal || (sl && sl.n >= 3), h_pierce: () => still, h_bite: () => true, h_bomb: () => true, r_stab: () => (u.cp || 0) < 4, r_cloud: () => tg.hp > 900 * tg.pow, r_flurry: () => u.res < 45,
-p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow && (!playerPve || roleOf(u)!=='heal' || G.party.length===1 || (u.res>u.resMax*.6 && !hurt(.82))), m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
+p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow && (!shared || roleOf(u)!=='heal' || G.party.length===1 || (u.res>u.resMax*.6 && !hurt(.82))), m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
 for (const id of u.sk) if (id && SK[id].tal && want[id] && want[id]() && castSk(G, u, id) === 'ok') { if (SK[id].gcd || SK[id].cast) return; break }
 if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;
 if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');
 if (u.flags.shatter && !hasBuff(tg, 'chill') && castSk(G, u, 'm_ice') === 'ok') return;
-const sick = u.kind === 'bot' && u.cls === 'paladin' && khLightDue(G, u);
+const sick = (u.kind === 'bot' || khFiveAuto(G,u)) && u.cls === 'paladin' && khLightDue(G, u);
 if (sick && still) { u.ftarget = sick.id; if (castSk(G, u, 'pl_light') === 'ok') return }
 if (u.cls === 'paladin' && roleOf(u) === 'heal' && (still || burst==='pl_beacon') && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
 }
@@ -4171,7 +4198,7 @@ castSk(G, u, 'r_cut');
 }
 function botAI(G, u, dt) {
 const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = u.togo = 0; if (u.dash || u.stun > 0) return;
-if (u.skill !== undefined && skillAI(G, u, dt)) return;
+if (u.skill !== undefined && (!khFiveParty(G) || ai.walkIn) && skillAI(G, u, dt)) return;
 const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
 if (G.five && !foes.length) return khFiveWalk(G, u);
 if (!G.tw && G.five && u !== G.player && u.y > G.five.regions[G.stageI].hh - u.r) {
@@ -4201,14 +4228,18 @@ return;
 }
 let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.kind !== 'soak' && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
 if (dz && !(u === G.tank && dz.kind === 'cone')) {
-if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
+if (!ai.dz && khFiveAuto(G,u)) {
+ai.dz=2;
+const practice=khPartyFamiliarity(G,u)/KH_MASTERY_CAP;
+ai.react=.16+.1*G.rnd()+(1-practice)*(.36+.32*G.rnd());
+}else if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
 if (u.skill !== undefined && ai.dz === 1) { ai.dz = 2; ai.react = skillReact(G,u,dz) }
 ai.react -= dt;
 if (ai.react <= 0) { if (!escapeNear(G, u, dz)) escapeZone(G, u, dz); ai.goal = null; if (u.cast && !khMgDodge(G,u)) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false, true); return }
 } else ai.dz = 0;
 let tg = foes[0], bp = -1; for (const f of foes) { const p = f.prio || f.def.prio || (f.kind === 'boss' ? 0 : 1); if (p > bp) { bp = p; tg = f } }
 if (u === G.tank) tg = boss || tg;
-else if (tg.sumBy && G.t - (G.addsT || 0) < ai.addDelay) tg = boss || tg;
+else if (tg.sumBy && G.t - (G.addsT || 0) < (khFiveAuto(G,u) ? .15+ai.addDelay*(1-khPartyFamiliarity(G,u)/KH_MASTERY_CAP):ai.addDelay)) tg = boss || tg;
 if (G.kind === 'dungeon') tg = mech2Target(G, u, tg, foes) || tg;
 if (G.raid) tg = mech3Target(G, u, tg, foes) || tg;
 if (G.kind === 'dungeon') tg = mech4Target(G, u, tg, foes) || tg;
@@ -4228,10 +4259,10 @@ if(d<best && (u===G.tank || ksPullSafe(G,u,e))){best=d;tg=e}
 if (u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.team === 1 && pk.combat) tg = pk; else u.pick = 0 }
 u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
 if (!gathering && u !== G.tank && G.t - G.pullT < .9) return;
-if ((u === G.player || u.meetSpec ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { if(gathering)twMove(G,u,...plane(low),300);else moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
+if ((u === G.player || u.meetSpec || khPartyUnit(G,u) ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { if(gathering)twMove(G,u,...plane(low),300);else moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
 const guided=gathering && ksPullMove(G,u,foes);
 let still = guided || G.ks && !dz && ksPost(G,u,foes) ? !u.mx&&!u.my : botPos(G, u, tg, A);
-if (u.skill !== undefined) still = skillPos(G, u, tg, A, still);
+if (u.skill !== undefined && !khFiveParty(G)) still = skillPos(G, u, tg, A, still);
 if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
 botAct(G, u, tg, foes, still && u.mx === 0 && u.my === 0);
 }
@@ -4305,7 +4336,7 @@ if (u.pet && u.alive) petTick(G, u, dt);
 if (u.t2 && u.alive) tal2Tick(G, u, dt);
 for (let i = u.buffs.length - 1; i >= 0; i--) {
 const bf = u.buffs[i];
-if(bf.id==='drain' && bf.khDual!==undefined && !bf.khReady && bf.by===G.player?.id)khHolyDual(G,u,bf,dt);
+if(bf.id==='drain' && bf.khDual!==undefined && !bf.khReady && (bf.by===G.player?.id||khPartyUnit(G,G.byId[bf.by])))khHolyDual(G,u,bf,dt);
 bf.t -= dt;
 if (G.led) G.led.at(bf.by, bf.lsk);
 if(bf.id==='w_tear'||bf.id==='w_deep'){khWarBleed(G,u,bf,dt);if(!u.alive)return}
@@ -4338,7 +4369,7 @@ if (u.team === 0 || !u.combat) u.face = datan2(u.my, u.mx);
 clampB(G, u);
 const b = G.boss; if (b && u !== b && b.alive) { const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy), min = b.r * .8 + u.r * .6; if (d < min) { if (d < .01) u.y += min; else { u.x = b.x + dx / d * min; u.y = b.y + dy / d * min } } }
 if (u.team !== 0) return;
-if(u.queue?.khProc && u.queue.khProc!==khReady(G,u.queue.id))u.queue=null;
+if(u.queue?.khProc && u.queue.khProc!==khReady(G,u.queue.id,khPartyUnit(G,u)?u:G.player))u.queue=null;
 if (u.queue?.khPre && !khPreValid(G,u,u.queue)) {
 ev(G,{k:'fail',why:'notarget',id:u.queue.id}); u.queue=null;
 }
@@ -4361,7 +4392,7 @@ if (G.raid && u === G.player && (!(G.khSwingUntil > G.t) || (G.yd && G.yd.gaze))
 if (u.cast || u.stun > 0 || u.dash || u.autoT > 0) return;
 const tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || !tg.combat) return;
 if (ksPullHoldDps(G,u) && (!u.moving || !ksPullSafe(G,u,tg))) return;
-if (u.kind === 'bot' && u !== G.tank && G.t - G.pullT < .9) return;
+if ((u.kind === 'bot' || khFiveParty(G)&&u===G.player&&G.auto&&!G.manual) && u !== G.tank && G.t - G.pullT < .9) return;
 const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
 if (!A.melee && u.moving) return;
 const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
@@ -4375,7 +4406,10 @@ if (u.cls === 'warrior' && u.res >= WAR_OVF.at && u.lv >= WAR_OVF.lv && roleOf(u
 function tickG(G) {
 if(G.bp&&G.state!=='play')bpEnd(G,false);
 if (G.raid) { G.auto = false; G.manual = true; G.player.chase = null }
-if(G.state!=='play'&&(G.khProc||G.khPathState))khResetPaths(G);
+if(G.state!=='play'){
+if(G.khProc||G.khPathState)khResetPaths(G);
+for(const u of G.party)if(u.khFive&&(u.khProc||u.khPathState||u.khGlint))khResetPaths(G,u);
+}
 if (G.kind === 'arena') return arenaTick(G);
 if (G.kind === 'bg') return bgTick(G);
 const dt = TICK; if (G.state === 'done') return;
@@ -4996,7 +5030,7 @@ ev(G, { k: 'fiveShift', i: G.stageI, dy });
 }
 function newDungeon(ps, id, seed, opts) {
 if (DUNGEON[id].size > 5) return newRaid(ps, id, seed, opts);
-const G = baseG('dungeon', seed, opts), DG = opts?.ks ? ksDungeonDef(id) : DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1; G.hpT = dgTalK(id); G.dmgT = dgTalD(id);
+const G = baseG('dungeon', seed, opts), DG = opts?.ks ? ksDungeonDef(id) : DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1; G.hpT = dgTalK(id);
 if (opts?.ks) ksInit(G, id, opts.ks);
 const dps = ['mage', 'hunter', 'rogue'].filter(c => c !== ps.cls), bs = c => botSheet(c, L, ps.fac);
 const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs('rogue')] : role === 'heal' ? [bs('warrior'), ps, bs('mage'), bs('hunter'), bs('rogue')] : [bs('warrior'), bs('priest'), ps, bs(dps[0]), bs(dps[1])];
@@ -5004,20 +5038,22 @@ let si = 0;
 for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
 G.five = khFiveMap(DG);
 if(G.ks&&DG.trail)twBind(G,opts.ks.trail);
-if(G.ks)for(const u of G.party)if(u.kind==='bot'){
-u.ksLoan=true;
-if(G.tw)u.ksTrail=true;
+for(const u of G.party)if(u.kind==='bot'){
+u.khFive=true;
+if(G.ks)u.ksLoan=true;
 khGuildBind(u);
 }
 nextStage(G); return G;
 }
 function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
-khResetPaths(G);G.khBurst=null;
-for(const u of G.party)if(u.kind==='bot'){
-u.khBurst=null;
-if(G.tw && G.ks && u.t2s?.ksThunder){
-delete u.t2s.ksThunder;u.t2s.dis=0;u.stk=null;
+for(const u of G.party){
+if(u===G.player||u.khFive)khResetPaths(G,u);
+khOwner(G,u).khBurst=null;
+if(khFiveParty(G)&&!travel){
+u.stk=u.khWardSource=u.khPathWall=u.queue=null;
+u.cp=u.hot=u.steady=0;
+if(u.t2s)t2EndEffects(u);
 }
 }
 if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); if(typeof khSuReset==='function')khSuReset(G);
@@ -5780,7 +5816,7 @@ if (khStatusHit(G, u, e, t2v(G,'hex') * m, {})) addBuff(e, 'sear', 8, { dps: 70 
 ev(G, { k: 't2', e: 'hexflame', u: u.id, x: tg.x, y: tg.y }); return true;
 }
 if (f.t_prayershield) {
-const ids=[],v=700*khSuWardMul(G,u,id)*(1+skb(u,'p_ward','dmg'))*(u===G.player?khSpecScale(G,u,'ward'):1)*u.pow*.4*(empowered?.legacy?1.25:empowered?.mult||1);
+const ids=[],v=700*khSuWardMul(G,u,id)*(1+skb(u,'p_ward','dmg'))*khSpecScale(G,u,'ward')*u.pow*.4*(empowered?.legacy?1.25:empowered?.mult||1);
 for(const p of G.party)if(p.alive&&dist(u,p)<=HEAL_RANGE&&p.shield<v){
 p.khWardSource=null;p.shU=u.id;p.shK=id;p.shield=v;p.shieldT=12;p.wardBy=0;p.t2ward=u.id;ids.push(p.id)
 }
@@ -5830,7 +5866,7 @@ const at = tg || u;
 if (at !== u) engage(G, at, u);
 for (const e of t2foes(G, u, at.x, at.y, 150)) { if (khStatusHit(G, u, e, 180 * m * T2K.firering, {})) addBuff(e, 't_burn', 4, { dps: T2K.burn * m * u.pow, by: u.id, acc: 0 }) }
 if (f.hotstreak) {
-if (u===G.player && (G.kind==='field' || G.kind==='dungeon')) khArcFire(G,u,1);
+if (khProcActor(G,u)) khArcFire(G,u,1);
 else khOldStreak(G,u);
 }
 ev(G, { k: 't2', e: 'firering', u: u.id, x: at.x, y: at.y }); return true;
@@ -5908,12 +5944,13 @@ function tal2Proj(G, u, tg, p, r) {
 const f = u.flags, S = u.t2s; u.t2p = null;
 if (f.t_kindling && p.khFrom === 'm_bolt' && r) S.kin = r < 0 ? 0 : (S.kin || 0) + 1;
 if (p.t2hs && f.t_chase && p.khLanded && tg.alive) {
-const dmg=p.dmg*T2K.chase;
+const base=p.khBoost?.data?.pyroOnHit?p.dmg*KH_PYRO_PROC_DMG:p.dmg;
+const dmg=base*T2K.chase;
 addProj(G,u,tg,'fire',720,{dmg,t2sub:1});
 if(p.khFrom==='m_pyro'&&(G.kind==='field'||G.kind==='dungeon')){
 let n=0;
 for(const e of t2foes(G,u,tg.x,tg.y,130))if(e!==tg&&e.combat){
-addProj(G,u,e,'fire',720,{dmg:p.dmg*T2K.chaseSpread,t2sub:1,khExtra:1,khBasic:1});
+addProj(G,u,e,'fire',720,{dmg:base*T2K.chaseSpread,t2sub:1,khExtra:1,khBasic:1});
 if(++n===6)break;
 }
 }
@@ -5925,7 +5962,6 @@ const S = u.t2s;
 u.t2z.length = 0;
 S.quake = S.phx = S.rl = S.loc = null;
 S.bz = S.dis = 0;
-if(S.ksThunder)delete S.ksThunder;
 }
 function tal2Tick(G, u, dt) {
 const f = u.flags, S = u.t2s, C = u.t2c;
@@ -6016,7 +6052,6 @@ if (ready('w_rend') && (u.cds.w_slash || 0) > WAR_K.gap && u.res >= 30 + keep &&
 if (ready('w_mount') && big && (u === G.tank || G.party.length === 1) && (u.hp < u.hpMax * .6 || hurt(.6) >= 2)) go('w_mount');
 if (ready('w_army') && big && dist(u, tg) - tg.r < 400 && go('w_army')) return true;
 if (f.t_tripquake && !S.quake && u.res >= 40 && near(135) >= 1 && go('w_quake')) return true;
-if (G.ks && u === G.tank && tal2KsPull(G, u, tg, foes, f, ready, go)) return true;
 if (f.t_throwtaunt && (u === G.tank) && ready('w_taunt')) { let loose = 0; for (const e of foes) if (e.target !== u.id && e.kind === 'mob') loose++; if (loose >= 2) { go('w_taunt') } }
 break;
 case 'paladin': {
@@ -6029,7 +6064,6 @@ if (f.t_glow && ready('pl_dawn') && u.stk && u.stk.id === 'glow' && u.stk.n >= 5
 if (f.t_overflow && still && u.stk && u.stk.id === 'glow' && u.stk.n >= 5 && hurt(.75) >= 1) { let low = null, lv = 2; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } u.ftarget = low.id; if (go('pl_light')) return true }
 }
 if (ready('pl_ray') && go('pl_ray')) return true;
-if (G.ks && u === G.tank && tal2KsPull(G, u, tg, foes, f, ready, go)) return true;
 if (f.t_masstaunt && u === G.tank && ready('pl_taunt')) { let loose = 0; for (const e of foes) if (e.target !== u.id && e.kind === 'mob') loose++; if (loose >= (G.ks ? 1 : 2)) go('pl_taunt') }
 break;
 }
@@ -6082,7 +6116,7 @@ rogue:   {id:'r_exec',   name:'绝影', color:'#dca6ff', reset:false, desc:'在�
 for (const x of Object.values(KH_PROCS)) { x.dur=8; x.instant=true; Object.freeze(x) }
 function khProcInfo(cls) { return Object.hasOwn(KH_PROCS,cls) ? KH_PROCS[cls] : null }
 function khProcActor(g,u) {
-return !!g && !!u && g.player===u && u.alive && g.state==='play' &&
+return !!g && !!u && (g.player===u || khPartyUnit(g,u)) && u.alive && g.state==='play' &&
 (g.kind==='field' || g.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(g.mode);
 }
 function khProcArena(g) {
@@ -6125,60 +6159,68 @@ ch.khMain=ti;
 if(ch.bar && khSpec(ch)?.ti!==before)khMainBarRefresh(ch);
 return true;
 }
-function khResetPaths(g){
-if(g.player?.cls==='warrior')g.player.khSuddenUntil=0;
-if(g.player?.queue?.khProc)g.player.queue=null;
-g.khProc=g.khPathState=g.khGlint=null;
+function khFiveParty(g){
+return !!g && g.kind==='dungeon' && !g.raid && !g.big && !/^(arena|bg|pvp)$/i.test(g.mode);
+}
+function khPartyUnit(g,u){
+return u?.kind==='bot' && u.team===0 && khFiveParty(g) && g.byId?.[u.id]===u;
+}
+function khOwner(g,u){
+return u===g?.player?g:u;
+}
+function khResetPaths(g,u=g?.player){
+const owner=khOwner(g,u);
+if(u?.cls==='warrior')u.khSuddenUntil=0;
+if(u && khFiveParty(g))u.khPyroIcd=0;
+if(u?.queue?.khProc)u.queue=null;
+if(owner)owner.khProc=owner.khPathState=owner.khGlint=null;
 }
 const KH_AUTO_DMG={warrior:[.99,.89,.905],paladin:[.99,.97,.9],hunter:[.92,.9,1],rogue:[.89,.97,.99],priest:[1,.9,.915],mage:[.925,.9,.955]};
 function khSpecScale(g,u,key){
 const p=khPath(g,u);
-return p?p.power[key]*((g.auto||u!==g.player)&&key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1):1
+if(!p)return 1;
+const scale=g.auto && !khFiveParty(g) && key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1;
+return p.power[key]*scale;
 }
-function khKsThunder(g,u){
-return !!g?.tw && !!g.ks && !g.raid && g.kind==='dungeon' && g.state==='play' &&
-u?.kind==='bot' && u.team===0 && u.alive && u.cls==='mage' && u.flags?.khBranch===3 &&
-u.flags.khInvest>=5 && !!u.t2s && !/^(arena|bg|pvp)$/i.test(g.mode);
+function khPathOf(g,u){
+if(!u?.flags?.khBranch || !khProcActor(g,u))return null;
+const p=khOwner(g,u).khPathState;
+return p && p.owner===u.id && p.cls===u.cls && p.ti===u.flags.khBranch-1 &&
+p.pts===u.flags.khInvest && p.stage===g.stage && p.arena===khProcArena(g)?p:null;
 }
 function khPath(g,u){
-if(!u?.flags?.khBranch)return null;
-const bot=khKsThunder(g,u);
-if(!bot && !khProcActor(g,u))return null;
+if(!u?.flags?.khBranch||!khProcActor(g,u))return null;
+const found=khPathOf(g,u);
+if(found)return found;
 const ti=u.flags.khBranch-1,pts=u.flags.khInvest,d=khPathDef(u.cls,ti);
 if(!d||!(pts>=5))return null;
-const ar=khProcArena(g),p=bot?u.t2s.ksThunder:g.khPathState;
-if(p && p.owner===u.id && p.d===d && p.pts===pts && p.arena===ar && p.stage===g.stage)return p;
-if(!bot)khResetPaths(g);
-const path={owner:u.id,d,ti,cls:u.cls,pts,rank:Math.min(4,Math.floor(pts/5)),arena:ar,stage:g.stage,s:{},power:khPathPower(u,ti),active:Object.create(null)};
-if(bot)u.t2s.ksThunder=path;
-else g.khPathState=path;
-return path;
+khResetPaths(g,u);
+return khOwner(g,u).khPathState={owner:u.id,d,ti,cls:u.cls,pts,rank:Math.min(4,Math.floor(pts/5)),
+arena:khProcArena(g),stage:g.stage,s:{},power:khPathPower(u,ti),active:Object.create(null)};
 }
-function khValid(g,a){
-return a && a.until-g.t>1e-7 && a.stage===g.stage && a.owner===g.player?.id &&
-khProcActor(g,g.player) && a.arena===khProcArena(g) && g.player.sk.includes(a.info.id);
+function khValid(g,a,u=g?.player){
+return a && khProcActor(g,u) && a.until-g.t>1e-7 && a.stage===g.stage && a.owner===u.id &&
+a.arena===khProcArena(g) && u.sk.includes(a.info.id) && (a.legacy||khPathOf(g,u)?.active[a.info.id]===a);
 }
 function khReady(g,id,u=g?.player){
-if(u!==g?.player){
-const a=khKsThunder(g,u)&&khPath(g,u)?.active[id];
-return a && a.until-g.t>1e-7 && u.sk.includes(id)?a:null;
+const owner=khOwner(g,u);
+const a=owner?.khPathState?.active[id]||owner?.khProc;
+return a && a.info.id===id && khValid(g,a,u)?a:null;
 }
-const a=g?.khPathState?.active[id]||g?.khProc;
-return a && a.info.id===id && khValid(g,a)?a:null;
-}
-function khProcCurrent(g){
-if(!g?.khProc)return null;
-if(khValid(g,g.khProc))return g.khProc;
-const bag=g.khPathState?.active;
-if(bag)for(const k in bag)if(khValid(g,bag[k]))return bag[k];
+function khProcCurrent(g,u=g?.player){
+const owner=khOwner(g,u);
+if(!owner?.khProc)return null;
+if(khValid(g,owner.khProc,u))return owner.khProc;
+const bag=owner.khPathState?.active;
+if(bag)for(const k in bag)if(khValid(g,bag[k],u))return bag[k];
 return null;
 }
-function khClear(g,id){
-const bag=g.khPathState?.active;
+function khClear(g,id,u=g?.player){
+const owner=khOwner(g,u),bag=owner?.khPathState?.active;
 if(bag)delete bag[id];
-if(g.khProc?.info.id===id){
-g.khProc=null;
-if(bag)for(const k in bag)if(khValid(g,bag[k]))g.khProc=bag[k];
+if(owner?.khProc?.info.id===id){
+owner.khProc=null;
+if(bag)for(const k in bag)if(khValid(g,bag[k],u))owner.khProc=bag[k];
 }
 }
 function khProcView(g,id){
@@ -6186,6 +6228,7 @@ const a=id?khReady(g,id):khProcCurrent(g);
 return a&&{...a.info,dur:a.dur,left:Math.min(a.dur,a.until-g.t),stacks:a.stacks};
 }
 function khProcEmit(g,u,d,k,refresh){
+if(u!==g.player)return;
 ev(g,{k,u:u.id,id:d.id,cls:u.cls,name:d.name,color:d.color,refresh:!!refresh});
 if(k==='khProc'&&!refresh)g.khGlint={id:d.id,color:d.color,t:g.t};
 }
@@ -6200,38 +6243,41 @@ const prev=khReady(g,id,u);
 const a=Object.assign(prev||{},{info,dur,until:g.t+dur,owner:u.id,stage:g.stage,arena:p.arena,
 self:!!o.self,bypass:!!o.bypass,data:o.data||{},mult:o.mult||1,stacks:o.stacks||1,free:!!o.free});
 p.active[id]=a;
-if(u!==g.player)return a;
-g.khProc=a;
+khOwner(g,u).khProc=a;
 khProcEmit(g,u,info,'khProc',!!prev);
 return a;
 }
 function khTickPaths(g,dt){
-const u=g.player;
-if(!khProcActor(g,u)){if(g.khProc||g.khPathState)khResetPaths(g);return}
+khTickPath(g,g.player,dt);
+if(khFiveParty(g))for(const u of g.party)if(khPartyUnit(g,u))khTickPath(g,u,dt);
+}
+function khTickPath(g,u,dt){
+const owner=khOwner(g,u);
+if(!khProcActor(g,u)){if(owner?.khProc||owner?.khPathState)khResetPaths(g,u);return}
 const p=khPath(g,u);
 if(p){
-if(g.khProc)for(const k in p.active)if(!khValid(g,p.active[k]))khClear(g,k);
+for(const k in p.active)if(!khValid(g,p.active[k],u))khClear(g,k,u);
 if(p.d.tick)p.d.tick(g,u,p,dt);
-}else if(g.khPathState||(g.khProc&&!khProcCurrent(g)))khResetPaths(g);
+}else if(owner.khPathState||(owner.khProc&&!khProcCurrent(g,u)))khResetPaths(g,u);
 }
 function khProcTake(g,u,a){
-if(u!==g.player){
-const p=khPath(g,u);
-if(p?.active[a.info.id]===a)delete p.active[a.info.id];
-return;
-}
+const owner=khOwner(g,u);
+if(!a||a.owner!==u.id)return;
 if(g.night)ntSteal(g,u,a);
 if(a.stacks>1){
 const next={...a,data:{...a.data},stacks:a.stacks-1};
-g.khPathState.active[a.info.id]=next;
-if(g.khProc===a)g.khProc=next;
-}else khClear(g,a.info.id);
+owner.khPathState.active[a.info.id]=next;
+if(owner.khProc===a)owner.khProc=next;
+}else khClear(g,a.info.id,u);
 if(u.queue?.khProc===a)u.queue=null;
 khProcEmit(g,u,a.info,'khProcUse');
 }
 function khHitPath(g,src,tg,n,crit,o){
-const u=g.player;
-if(!(src===u||tg===u)||!u?.flags?.khBranch||n<=0||o.khExtra||o.khEcho)return;
+if(n<=0||o.khExtra||o.khEcho)return;
+if(src?.flags?.khBranch)khHitFor(g,src,src,tg,n,crit,o);
+if(tg!==src&&tg?.flags?.khBranch)khHitFor(g,tg,src,tg,n,crit,o);
+}
+function khHitFor(g,u,src,tg,n,crit,o){
 const p=khPath(g,u);
 if(!p?.d.hit||p.busy)return;
 p.busy=true;
@@ -6263,16 +6309,16 @@ function khProcOffer(g,u) {
 if(!khProcActor(g,u)||khPath(g,u))return false;
 const d=khProcInfo(u.cls);
 if(!d || !u.sk.includes(d.id))return false;
-const prev=khProcCurrent(g);
+const prev=khProcCurrent(g,u);
 if(d.reset)u.cds[d.id]=0;
 const dur=Math.max(d.dur,(u.cds[d.id]||0)+1), until=g.t+dur;
 if(prev){prev.until=until;prev.dur=dur}
-else g.khProc={legacy:true,stacks:1,info:d,owner:u.id,stage:g.stage,arena:khProcArena(g),dur,until};
+else khOwner(g,u).khProc={legacy:true,stacks:1,info:d,owner:u.id,stage:g.stage,arena:khProcArena(g),dur,until};
 khProcEmit(g,u,d,'khProc',!!prev);
 return true;
 }
 function khProcDirect(g,u,target,key) {
-if(!key || u!==g.player)return;
+if(!key || !khProcActor(g,u))return;
 if(u.cls==='mage' && key==='m_bolt'){
 if(g.t<(u.khPyroIcd||0))return;
 const a=khArcFire(g,u,1);
@@ -6287,7 +6333,7 @@ function khOldStreak(g,u,shot){
 if(!u.alive)return;
 if(g.kind==='arena'||g.kind==='bg'){
 if(!u.sk.includes('m_pyro'))return;
-}else if(u===g.player)return;
+}else if(u===g.player||khPartyUnit(g,u))return;
 if(khV2Fire4(g,u)&&u.sk.includes('m_pyro')){
 const s=khSuState(u);
 let chain=1;
@@ -6306,7 +6352,7 @@ u.hot=1;
 ev(g,{k:'proc',u:u.id});
 }
 function khBotStreak(g,u){
-return u!==g.player && g.kind!=='arena' && g.kind!=='bg' && !(khV2Fire4(g,u)&&u.sk.includes('m_pyro'));
+return u!==g.player && !khPartyUnit(g,u) && g.kind!=='arena' && g.kind!=='bg' && !(khV2Fire4(g,u)&&u.sk.includes('m_pyro'));
 }
 function khProcQueue(g,u,id,use) {
 const q={id,t:.7};
@@ -6398,7 +6444,7 @@ if(reset && u.sk.includes(reset))u.cds[reset]=0;
 if(id==='w_break')gainRes(u,60);
 if(id==='r_phases')gainRes(u,u.resMax);
 if(id==='p_tide')khBurstWave(g,u,a);
-if(id==='m_winter'&&u===g.player){const p=khPath(g,u);if(p?.d.id==='m_ice')khArcIce(g,u,p,KH_ICE.burst)}
+if(id==='m_winter'&&(u===g.player||khPartyUnit(g,u))){const p=khPath(g,u);if(p?.d.id==='m_ice')khArcIce(g,u,p,KH_ICE.burst)}
 if(u===g.player && g.khDuty)khRaidActive(g);
 ev(g,{k:'khBurst',u:u.id,id});
 return 'ok';
@@ -6419,13 +6465,13 @@ if(!khBurstLeft(g,member))owner.khBurst=null;
 else if(a.id==='p_tide' && g.t>=a.next-1e-7){a.next+=2;khBurstWave(g,member,a)}
 }
 const id=u.sk[SK_SLOTS];
-if(!manual && !g.raid && !g.khBurst && u.alive && SK[id]?.burst && !(u.cds[id]>1e-7) && !ksPullHoldDps(g,u) &&
+if(!manual && !g.raid && !khFiveParty(g) && !g.khBurst && u.alive && SK[id]?.burst && !(u.cds[id]>1e-7) && !ksPullHoldDps(g,u) &&
 g.units.some(e=>e.team===1 && e.alive && e.combat && !e.reset && !e.fly && !(e.down>0)))castSk(g,u,id);
 }
 function khBurstCast(g,u,id,t,ct){
 const key=khBurstKey(g,u);
 if((key==='pl_beacon' && id==='pl_light') ||
-(key==='m_winter' && u!==g.player && id==='m_bolt' && t && hasBuff(t,'chill')))return 0;
+(key==='m_winter' && u!==g.player && !khPartyUnit(g,u) && id==='m_bolt' && t && hasBuff(t,'chill')))return 0;
 if(id==='h_aim'){
 if(key==='h_focus')return ct*.6;
 if(key==='h_gale' && (u.mx||u.my))return 0;
@@ -6441,7 +6487,7 @@ case 'p_sanctuary':
 if(id==='p_ward' && u.cds[id]>2)u.cds[id]=2;
 break;
 case 'm_winter':
-if(id==='m_ice' && u.cds[id]>1 && u!==g.player)u.cds[id]=1;
+if(id==='m_ice' && u.cds[id]>1 && u!==g.player && !khPartyUnit(g,u))u.cds[id]=1;
 break;
 case 'h_gale':
 if(id==='h_quick' && u.cds[id]>1)u.cds[id]=1;
@@ -6526,11 +6572,11 @@ else khBurstThunder(g,u,t,amount);
 }
 }
 function khBotBurst(g,u,t,still){
-if(g.kind!=='dungeon'||u.kind!=='bot'||!t?.alive||!t.combat||t.reset||t.team!==1)return;
+if(g.kind!=='dungeon'||(u.kind!=='bot'&&!khFiveAuto(g,u))||!t?.alive||!t.combat||t.reset||t.team!==1)return;
 const id=u.sk[SK_SLOTS];
 if(!SK[id]?.burst||u.cds[id]>0||u.stun>0||u.swal>0||u.dash||u.kb)return;
 const boss=g.boss?.alive && g.boss.combat?g.boss:t;
-const xp=g.raid?khCrewMastery(g,u):g.ks?ksExperience(g,u):4, skill=xp/12;
+const xp=khFiveParty(g)?khPartyFamiliarity(g,u):g.raid?khCrewMastery(g,u):4, skill=xp/KH_MASTERY_CAP;
 const role=roleOf(u), hp=u.hp/u.hpMax;
 if(g.raid && boss.kind!=='boss' && !g.khDuty)return;
 const elapsed=g.t-(boss.combatT??g.t);
@@ -6593,10 +6639,10 @@ function khFrontSunder(g,u,e,inc,cap) {
 if(inc===1 && khBurstKey(g,u)==='w_break')inc++;
 const prev=hasBuff(e,'sunder',u.id)?.n||0, n=inc?Math.min(cap,prev+inc):cap;
 addBuff(e,'sunder',12,{n,by:u.id});
-if (u!==g.player || n<cap) return;
+if (n<cap) return;
 const p=khPath(g,u);
 if (p?.ti!==1 || p.cls!=='warrior' || (prev>=cap && (inc || p.rank<4))) return;
-const a=khReady(g,'w_cleave'), same=!inc && p.s.army===a && a;
+const a=khReady(g,'w_cleave',u), same=!inc && p.s.army===a && a;
 const data=a?.data||{full:{}};
 data.full[e.id]=n;
 if (same) return;
@@ -6652,7 +6698,7 @@ return !!(khWarDps(u)&&u.sk?.includes('w_rend')&&
 (khWarSudden(g,u)||(khWarTarget(u,t)&&t.hp<t.hpMax*.30)));
 }
 function khWarHit(g,u,t,amount,crit,o){
-if(!khWarDps(u)||u!==g.player||!u.alive||u.team===t.team||!(amount>0)||!khWarDirectHit(o))return;
+if(!khWarDps(u)||(u!==g.player&&!khPartyUnit(g,u))||!u.alive||u.team===t.team||!(amount>0)||!khWarDirectHit(o))return;
 const arms=u.flags.khBranch===2;
 if(arms&&crit&&u.flags.t_sunder5&&t.hp>0){
 const b=hasBuff(t,'w_deep',u.id),n=Math.min(3,(b?.t>0?b.n:0)+1);
@@ -6691,7 +6737,7 @@ ev(g,{k:'t2',e:execute?'warexec':'wartear',u:u.id,t:t.id,x:t.x,y:t.y,fx:u.x,fy:u
 function khFrontFury(g,u,max) {
 const prev=u.stk?.id==='fury'?u.stk.n:0;
 addStk(u,'fury',max,8);
-if (u!==g.player || u.cls!=='warrior') return;
+if (u.cls!=='warrior') return;
 const p=khPath(g,u);
 if (p?.ti!==2 || p.rank<2) return;
 const s=p.s;
@@ -6783,10 +6829,10 @@ if (!list.length) return;
 for (const e of list) t2poison(g,u,e,layers);
 ev(g,{k:'t2',e:'spread',x:tg.x,y:tg.y,ids:list.map(e=>e.id)});
 }
-function khShade(g) {
-const p=g?.khPathState;
-const z=p?.cls==='rogue' && p.ti===2 && p.owner===g.player?.id && p.stage===g.stage &&
-p.arena===khProcArena(g) && khProcActor(g,g.player) && p.s.shade;
+function khShade(g,u=g?.player) {
+const p=khPathOf(g,u);
+const z=p?.cls==='rogue' && p.ti===2 && p.owner===u.id && p.stage===g.stage &&
+p.arena===khProcArena(g) && khProcActor(g,u) && p.s.shade;
 return z && z.until>g.t+1e-7?z:null;
 }
 khRegister('rogue',[
@@ -6837,7 +6883,7 @@ steps:['影步在原地留下 6 秒残影。4 秒内首次直接暴击回复 5 �
 '点出风影后，疾风期间只需一次直接暴击即可激活影返。'],
 check(g,u,p,id,a) {
 if (id!=='r_step' || !a?.self) return;
-return !!khShade(g)?.ready && !(u.kb || u.swal>0 || hasBuff(u,'root'));
+return !!khShade(g,u)?.ready && !(u.kb || u.swal>0 || hasBuff(u,'root'));
 },
 before(g,u,p,id,tg,a) {
 if (id!=='r_step') return;
@@ -6874,7 +6920,7 @@ best=t; hp=t.hp/t.hpMax;
 return best;
 }
 function khHolyCount(g,u,s,key,id,name,opts){
-if(!u.sk.includes(id) || khReady(g,id))return;
+if(!u.sk.includes(id) || khReady(g,id,u))return;
 s[key]=(s[key]||0)+1;
 if(s[key]===3){
 s[key]=0;
@@ -6887,7 +6933,7 @@ const old=khPathWallNow(g,u);
 p.s.wall=u.khPathWall={amount:Math.max(Math.round(amount*khV2Shield(g,u,u)),old),until:g.t+dur,dur,name};
 }
 function khPathWallNow(g,u){
-const w=u.khPathWall, p=g.khPathState;
+const w=u.khPathWall, p=khPathOf(g,u);
 return w && w.amount>0 && w.until>g.t && p?.s.wall===w && p.owner===u.id &&
 p.stage===g.stage && khProcActor(g,u) && p.arena===khProcArena(g) ? w.amount : 0;
 }
@@ -6909,7 +6955,6 @@ khOffer(g,u,{mult:p.rank>=2?1.3:1,desc:p.rank>=2?'圣疗瞬发，治疗量提高
 }
 function khHolyLight(g,u,t,m,a){
 const low=t.hp<t.hpMax*.4, v=healU(g,u,t,520*m);
-if(u!==g.player)return;
 const p=khPath(g,u);
 if(!p)return;
 if(p.ti===0 && a?.data?.wall && p.rank>=2)khPathShield(g,u,p,v*.5);
@@ -6944,7 +6989,6 @@ if(!u.ai.dsp)u.ai.dsp=g.t+.9+g.rnd()*1.2;
 return g.t>=u.ai.dsp?t:null;
 }
 function khHolyJudge(g,u){
-if(u!==g.player)return;
 const p=khPath(g,u);
 if(p?.ti===2 && u.cls==='paladin')khOffer(g,u,{reset:true,mult:p.rank>=2?1.4:1,
 desc:p.rank>=2?'审判已就绪，伤害提高 40%，引爆后保留圣印。':'审判已就绪。'});
@@ -6994,7 +7038,7 @@ function khHolyWardEnd(g,t,src){
 const marker=t.khWardSource;
 t.khWardSource=null;
 if(!marker || !src || src.team===t.team)return;
-const u=g.player, p=khPath(g,u);
+const u=g.byId[t.shU], p=u&&khPathOf(g,u);
 if(p?.s!==marker)return;
 khOffer(g,u,{reset:true,mult:p.rank>=2?1.3:1,
 desc:p.rank>=2?'庇护已刷新，吸收量提高 30%，并给另一名队友一半强度的护盾。':'庇护已刷新，强化盾不会再次触发。'});
@@ -7020,7 +7064,7 @@ if(u.alive)healU(g,u,u,b.dps*b.leech,1);
 }
 }
 function khHolyDual(g,t,b,dt){
-const u=g.player,p=khPath(g,u);
+const u=g.byId[b.by],p=u&&khPathOf(g,u);
 if(!p || b.khOwner!==p.s || b.khReady || b.t<=0)return;
 const sear=hasBuff(t,'sear',u.id);
 if(!sear || sear.t<=0){b.khDual=0;return}
@@ -7031,8 +7075,13 @@ khOffer(g,u,{mult:1.4,desc:p.rank>=2?'下次灼魂提高 40%，施放时立即�
 }
 }
 function khHolyShatter(g,t){
-const u=g.player, b=hasBuff(t,'drain',u.id);
-if(!b?.khShatter || b.t<=0 || b.khShatter!==khPath(g,u)?.s)return;
+for(const b of t.buffs){
+if(b.id!=='drain' || !b.khShatter || b.t<=0)continue;
+const u=g.byId[b.by];
+if(u && b.khShatter===khPathOf(g,u)?.s)khHolyTransfer(g,u,t,b);
+}
+}
+function khHolyTransfer(g,u,t,b){
 b.khShatter=null;
 gainRes(u,Math.round(u.resMax*.1));
 let best=null,d=201;
@@ -7095,18 +7144,19 @@ after(g,u,p,id,t,a){if(id==='p_drain')khHolyDrain(g,u,p,t,a)}
 function khArcFire(g,u,chain) {
 if(!khProcActor(g,u) || u.cls!=='mage' || (u.flags.khBranch && u.flags.khBranch!==1))return null;
 if(!u.sk.includes('m_pyro')){
-if(!g.khPyroHint && (u.flags.hotstreak || u.flags.khBranch===1)){
+if(u===g.player && !g.khPyroHint && (u.flags.hotstreak || u.flags.khBranch===1)){
 g.khPyroHint=true;
 ev(g,{k:'khPyroHint',u:u.id});
 }
 return null;
 }
 if(!khPath(g,u))return khProcOffer(g,u);
-return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:KH_PYRO_PROC_DMG,chain},
+const pyroOnHit=khPartyUnit(g,u)&&khV2Fire4(g,u);
+return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:pyroOnHit?1:KH_PYRO_PROC_DMG,pyroOnHit,chain},
 desc:'第 '+chain+' 发焰心。炎爆瞬发，只耗四成法力，直接伤害提高 25%。'});
 }
 function khArcKindled(g,u) {
-const p=u===g.player && khPath(g,u);
+const p=khPath(g,u);
 return p && p.cls==='mage' && p.ti===0 && p.rank>=3 && p.s.embers>=4;
 }
 const KH_ICE={bolt:.6,lance:1.6,shatter:2,cap:2,burst:5};
@@ -7120,7 +7170,7 @@ return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatte
 }
 function khArcIce(g,u,p,n=1) {
 const cap=khIceCap(g,u);
-const stacks=Math.min(cap,(khReady(g,'m_ice')?.stacks||0)+n), shatter=p.rank>=2;
+const stacks=Math.min(cap,(khReady(g,'m_ice',u)?.stacks||0)+n), shatter=p.rank>=2;
 return khOffer(g,u,{reset:true,stacks,dur:khIceKeep(g,u),mult:shatter?1.4:1,data:{shatter},
 desc:shatter?'冰刺无视冷却，必定暴击，伤害提高 40%。':'冰刺无视冷却。'});
 }
@@ -7163,7 +7213,7 @@ else if(p.rank>=3)s.embers=Math.min(4,(s.embers||0)+1);
 }else if(crit && o.khFrom==='m_pyro' && p.rank>=2){
 const n=o.khBoost?.data?.chain;
 const endless=khV2Fire4(g,u);
-if(n && n<(endless?4:3) && !khReady(g,'m_pyro') && (s.luck=(s.luck??.5)+(endless?.7:.5))>=1-1e-9){s.luck-=1;khArcFire(g,u,n+1)}
+if(n && n<(endless?4:3) && !khReady(g,'m_pyro',u) && (s.luck=(s.luck??.5)+(endless?.7:.5))>=1-1e-9){s.luck-=1;khArcFire(g,u,n+1)}
 }else if(crit && o.khFrom==='m_phoenix' && s.bird){
 s.bird=false;khArcFire(g,u,1);
 }
@@ -7203,7 +7253,6 @@ if(!s.full)khArcOverload(g,u,tg,p);
 }
 ]);
 function khArcBite(g,u,t){
-if(u!==g.player)return;
 const p=khPath(g,u);
 if(!p||p.cls!=='hunter'||p.ti!==1)return;
 const s=p.s;
@@ -7214,7 +7263,7 @@ const bite=p.rank>=2;
 khOffer(g,u,{reset:true,data:{bite,beast:p.rank===4},desc:bite?'扑咬直接伤害提高 50%，流血延长 4 秒。':'扑咬立即就绪。'});
 }
 function khPetDelta(g,u,dt) {
-return u===g.player && g.khPathState?.s.bondUntil>g.t ? dt*1.15 : dt;
+return khPathOf(g,u)?.s.bondUntil>g.t ? dt*1.15 : dt;
 }
 function khArcQuick(g,u,p,id,tg) {
 if(id==='h_quick'){
@@ -7223,10 +7272,10 @@ p.s.arrow=g.proj.length;
 }
 }
 function khArcBeastBleed(g,u){
-return u===g.player && g.khPathState?.a?.data?.beast?12:8;
+return khPathOf(g,u)?.a?.data?.beast?12:8;
 }
 function khArcDetonated(g,u){
-return u===g.player && g.khPathState?.a?.data?.trap;
+return khPathOf(g,u)?.a?.data?.trap;
 }
 function khArcTrap(g,u,t,m,a) {
 engage(g,t,u);u.act='shoot';
@@ -14826,6 +14875,7 @@ const khOrKeyId=k=>k.endsWith('C')?'khor_common_'+k.slice(0,-1):'khor_'+k.slice(
 function khOrReady(g,u){
 return !!u&&(u===g.player||u.kind==='bot'&&u.team===0)&&u.alive&&!!(u.flags?.khOrange||u.flags?.khOrCom)&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')
 }
+const khOrLegacyBot=(g,u)=>u.kind==='bot'&&u!==g.player&&!khPartyUnit(g,u);
 function khOrFresh(key,tier){return {key,id:khOrKeyId(key),tier,n:0,sum:0,list:[]}}
 function khOrState(u){
 const k=u.flags.khOrange,t=u.flags.khOrT||1;
@@ -14941,7 +14991,8 @@ return al>0&&al<len&&Math.abs(x*dy-y*dx)<e.r+w
 }
 function khOrShield(g,u,t,amount,dur,kind,s){
 if(!t?.alive||!(amount>=1))return;
-if(t.khOrShT>g.t&&t.khOrSh>=amount&&t.khOrShK!==kind)return;
+const other=g.kind==='dungeon'&&!g.raid&&t.khOrShBy!==u.id;
+if(t.khOrShT>g.t&&t.khOrSh>=amount&&(other||t.khOrShK!==kind))return;
 t.khOrSh=Math.round(amount);t.khOrShT=g.t+dur;t.khOrShK=kind;t.khOrShBy=u.id;t.khOrShAbs=0;t.khOrShId=s?.id||''
 }
 function khOrAbsorb(g,src,tg,d){
@@ -14969,9 +15020,16 @@ khOrCall(g,u,'tick')
 }
 khOrFlush(g)
 }
-function khOrReset(g){
-if(g.khOrQ)g.khOrQ.length=0;
-for(const u of g.party){u.khOr=null;u.khOrC=null;u.khOrK=0;u.khOrKeep=0;u.khOrSh=0}
+function khOrReset(g,who){
+if(g.raid||g.kind!=='dungeon')who=null;
+if(g.khOrQ){
+if(who)g.khOrQ=g.khOrQ.filter(q=>q.u!==who);
+else g.khOrQ.length=0;
+}
+for(const u of g.party){
+if(!who||u===who){u.khOr=null;u.khOrC=null;u.khOrK=0;u.khOrKeep=0}
+if(!who||u.khOrShBy===who.id)u.khOrSh=0;
+}
 }
 if (typeof dealDmg === 'function') { const f = dealDmg; dealDmg = function (G) {
 G.khOrDepth=(G.khOrDepth||0)+1;
@@ -15035,7 +15093,7 @@ before(g,u,s,id,tg){
 khOrWarMark(s,id,tg);
 if(id!=='w_execute'||u.khSpent||!s.sud)return;
 s.sud=0;
-if(u!==g.player)return KH_OR_WAR.axe.mate
+if(khOrLegacyBot(g,u))return KH_OR_WAR.axe.mate
 },
 hit(g,u,s,t,v,crit,o){
 if(!khWarDirectHit(o))return;
@@ -15094,7 +15152,7 @@ else{u.stk={id:'fury',n:max-1,t:8};khFrontFury(g,u,max)}
 want(g,u,s,tg){
 if(!khOrWarNear(u,tg))return;
 if(s.gift)return castSk(g,u,'w_bloodblade')==='ok';
-return u.kind==='bot'&&u.res>=40&&khWarExecute(g,u,tg)&&castSk(g,u,'w_rend')==='ok'
+return khOrLegacyBot(g,u)&&u.res>=40&&khWarExecute(g,u,tg)&&castSk(g,u,'w_rend')==='ok'
 },
 hud(g,u,s){
 const K=KH_OR_WAR.blood,hue='#ff4d3a',mul=khOrWarN(s,K.mul);
@@ -15200,7 +15258,7 @@ tip:cd?'圣盾还要 '+Math.ceil(cd)+' 秒。制裁最多打 '+n+' 个敌人，�
 }
 });
 function khPalLight(g,u){
-return 520*(1+skb(u,'pl_light','dmg'))*u.pow*(u.healP||1)*(u===g.player?khSpecScale(g,u,'heal'):1)
+return 520*(1+skb(u,'pl_light','dmg'))*u.pow*(u.healP||1)*khSpecScale(g,u,'heal')
 }
 khOrDefine('paladin1',{
 range(g,u,s,x,id){if(id==='pl_strike')return Math.max(x,KH_OR_PAL.egg.reach)},
@@ -15243,7 +15301,7 @@ khOrPulse(g,u,id==='pl_judge'?t:g.byId[u.target],'duet',Math.round((k-1)*100));
 return k
 },
 tick(g,u,s){
-if(u.kind==='bot'&&!u.sk.includes('pl_storm')){const i=u.sk.indexOf('pl_light');if(i>=0)u.sk[i]='pl_storm'}
+if(khOrLegacyBot(g,u)&&!u.sk.includes('pl_storm')){const i=u.sk.indexOf('pl_light');if(i>=0)u.sk[i]='pl_storm'}
 const gap=khPalN(s,KH_OR_PAL.pair.seal);
 if(!gap)return;
 if(khBurstKey(g,u)!=='pl_verdict'){s.next=0;return}
@@ -15258,7 +15316,7 @@ if(was<3&&n===3)khHolyJudge(g,u)
 want(g,u,s,t){
 const left=s.until-g.t;
 if(!(left>0)||!khPalFoe(u,t))return;
-const judge=khPalReady(u,'pl_judge')&&(!u.flags.seal||hasBuff(t,'seal',u.id)?.n>=3||u===g.player&&!!khReady(g,'pl_judge'));
+const judge=khPalReady(u,'pl_judge')&&(!u.flags.seal||hasBuff(t,'seal',u.id)?.n>=3||!!khReady(g,'pl_judge',u));
 if(s.last==='pl_judge')return !judge&&khPalReady(u,'pl_storm')&&khStormTargets(g,u).length>0&&castSk(g,u,'pl_storm')==='ok';
 return judge&&left<2*GCD&&khPalCast(g,u,'pl_judge',t)
 },
@@ -15363,7 +15421,7 @@ if(s.tier>1)(s.eyes||(s.eyes={}))[t.id]=g.t+KH_OR_HUN.eyeT;
 if(s.tier>2&&trap.tid===t.id)gainRes(u,KH_OR_HUN.trap)
 },
 want(g,u,s,t,foes,still){
-if(u===g.player||still||!khHunBurst(g,u,'h_gale'))return;
+if(!khOrLegacyBot(g,u)||still||!khHunBurst(g,u,'h_gale'))return;
 for(const id of ['h_bomb','h_locust',...u.steady?['h_aim','h_quick']:['h_quick','h_aim']])
 if(u.sk.includes(id)&&castSk(g,u,id)==='ok')return true
 },
@@ -15738,7 +15796,7 @@ function khCalmRead(g,u,id){
 let c=SK[id]&&!SK[id].burst?skv(u,id,'cast'):0;
 if(c>0&&u.t2)c=tal2Cast(g,u,id,c);
 if(c>0&&khSuOn(g,u))c=khSuCast(g,u,id,c);
-return c>0&&!(u===g.player&&khReady(g,id))
+return c>0&&!khReady(g,id,u)
 }
 khOrDefine('priestC',{
 tick(g,u,s){s.cast=u.cast;if(s.until&&s.until<=g.t)s.until=0},
@@ -15783,7 +15841,7 @@ wait:2,field:6,fields:2,slick:.9,echo:.4,kun:.2,
 land:[3,5,5],grace:.4,back:12,again:6
 };
 const khMgDone=c=>!!c&&c.t>=c.dur;
-const khMgFire=(g,u)=>u===g.player?!!khReady(g,'m_pyro'):!!u.hot;
+const khMgFire=(g,u)=>khOrLegacyBot(g,u)?!!u.hot:!!khReady(g,'m_pyro',u);
 const khMgIce=(g,u)=>khOrReady(g,u)&&u.flags.khOrange==='mage1';
 function khIceCap(g,u){
 const n=khMgIce(g,u)?KH_MG.cap:KH_ICE.cap;
@@ -15837,7 +15895,7 @@ if(!counts(g,u,id))return;
 s.read=c;
 if(id==='m_pyro'&&plume(g,s)){s.big=c;c.sk={...c.sk,n:'焚天炎爆'}}
 },
-before(g,u,s,id){if(id==='m_pyro'&&khMgDone(s.big))return KH_MG.times*(u===g.player||khV2Fire4(g,u)?KH_PYRO_PROC_DMG:1)},
+before(g,u,s,id){if(id==='m_pyro'&&khMgDone(s.big))return KH_MG.times*(!khOrLegacyBot(g,u)||khV2Fire4(g,u)?KH_PYRO_PROC_DMG:1)},
 after(g,u,s,id){
 if(!counts(g,u,id))return;
 const c=s.read;s.read=null;
@@ -15929,7 +15987,7 @@ s.n=Math.min(KH_MG.lances*2-1,s.n+1);
 }else if(SK[id].gcd)s.run=0;
 },
 want(g,u,s,t,foes,still){
-if(!lit(g,u,s)||s.run&&u===g.player&&khReady(g,'m_ice')||!still&&!khOrSkate(g,u,'m_bolt'))return;
+if(!lit(g,u,s)||s.run&&khReady(g,'m_ice',u)||!still&&!khOrSkate(g,u,'m_bolt'))return;
 return castSk(g,u,'m_bolt')==='ok';
 },
 hud(g,u,s){
@@ -15960,7 +16018,7 @@ release(g,u,s,id,t,emp){
 if(id!=='m_chain'||emp||!khBallLit(s))return;
 s.n=0;s.shot=1;
 engage(g,t,u);u.act='skill';u.actT=0;u.actId=id;
-const amt=KH_BALL.mul[s.tier-1]*(u===g.player?1:KH_BALL.mate)*T2K.discharge*t2charge(u);
+const amt=KH_BALL.mul[s.tier-1]*(khOrLegacyBot(g,u)?KH_BALL.mate:1)*T2K.discharge*t2charge(u);
 const q=khMgFly(g,u,s,t,{hit:(e,main)=>{
 const was=u.dmg,args=[g,u,e,main?amt:amt*KH_BALL.side,{khFrom:'m_chain',khOr:1,khExtra:1}];
 if(g.led)ledRun(g,u,s.id,dealDmg,null,args,0);else dealDmg(...args);
@@ -15987,7 +16045,9 @@ hot:mine?['m_chain']:s.free>0?['m_bolt']:[],swap:mine?{m_chain:{n:'雷球'}}:nul
 }
 });
 function khMgDodge(g,u){
-return u.kind==='bot'&&u!==g.player&&u.flags?.khOrCom==='mage'&&
+const party=g.kind==='dungeon'&&!g.raid&&khProcActor(g,u);
+return (party&&(u.flags?.khOrange==='mage1'||u.flags?.khOrCom==='mage')||
+khOrLegacyBot(g,u)&&u.flags?.khOrCom==='mage')&&
 (u.mx||u.my)&&!hasBuff(u,'root')&&khOrSkate(g,u,u.cast.id);
 }
 {
@@ -16021,7 +16081,7 @@ if(open(g,s)&&(id||!(u.khOr?.key==='mage0'&&u.khOr.until>g.t)))return true;
 return;
 }
 if(s.cast===c){if(push)s.used=1;return true}
-if(u.kind==='bot'&&u!==g.player){
+if(khOrLegacyBot(g,u)||khFiveAuto(g,u)){
 if(s.guard||!push||id!==c.id||hasBuff(u,'root')||/^(arena|bg|pvp)$/i.test(g.mode)||
 c.sk.tg==='enemy'&&!khOrFoe(g.byId[c.tid])||
 khMgIce(g,u)&&khMgOnIce(g,u,khOrState(u))||u.res<c.cost+khSkillCost(g,u,'m_blink'))return;
@@ -17315,7 +17375,7 @@ if(s.key!=='priest1')return 1;
 return (id==='p_ward'&&khV2(u,1,2)?up(s,1,.12):1)*(khV2(u,2,2)?up(s,2,.16):1)*(khV2(u,3,2)?up(s,3,.22):1)
 }
 const base=(u,id,v)=>v*(1+skb(u,id,'dmg'))*u.pow;
-const standard=(g,u,s)=>base(u,'p_ward',700)*wardMul(g,u,s,'p_ward')*(u===g.player?khSpecScale(g,u,'ward'):1);
+const standard=(g,u,s)=>base(u,'p_ward',700)*wardMul(g,u,s,'p_ward')*((u===g.player||khPartyUnit(g,u))?khSpecScale(g,u,'ward'):1);
 function healing(u,s,id){
 let m=1;
 if(s.key==='paladin1'){
@@ -17344,7 +17404,7 @@ return m
 function spell(g,u,s,id){
 const hot=id==='hot',n=hot?120:id==='p_mend'?620:520;
 return base(u,hot?'p_hot':id,n)*healing(u,s,id)*(hot?u.sec?.heal||1:u.healP||1)*
-(u===g.player?khSpecScale(g,u,'heal'):1)*(khBurstKey(g,u)==='p_tide'?1.35:1)
+((u===g.player||khPartyUnit(g,u))?khSpecScale(g,u,'heal'):1)*(khBurstKey(g,u)==='p_tide'?1.35:1)
 }
 function damage(g,u,t,v,periodic){
 const boss=t.kind==='boss'?(t.guardK>0?t.guardK:1)*(t.vulnT>0?t.vulnK:1):1;
@@ -17777,7 +17837,7 @@ if(drain)drain.t+=2;
 else if(t.alive){
 const b=addBuff(t,'drain',6,{by:u.id,dps:base(u,'p_drain',150),acc:0,leech:.5,lsk:'p_drain',
 khShatter:null,khReady:false,khDual:0,khOwner:null});
-const p=u===g.player&&khPath(g,u);
+const p=(u===g.player||khPartyUnit(g,u))&&khPath(g,u);
 if(p&&p.ti===2)b.khOwner=p.s
 }
 splash(g,u,t,smiteBase(g,u,s,t)*1.8)
@@ -21107,8 +21167,7 @@ const pct=level<=5?level+3:level<=15?8+(target-8)*(level-5)/10:target+(6-target)
 return (1+pct/100)*(level>=15?KS_HIGH_BOSS[dg]?.hp||1:1);
 }
 function ksBossHpRatio(dg,lv){
-const base=KH_KEYSTONE.hpGrow||KH_KEYSTONE.grow;
-return Math.pow(base,clamp(lv,KS_MIN,KS_TOP)-KS_MIN)*ksBossHpK(dg,lv)/ksBossHpK(dg,KS_MIN);
+return twLevelHp(lv)*ksBossHpK(dg,lv)/ksBossHpK(dg,KS_MIN);
 }
 function ksReqShare(id) {
 const out = {}, list = []; let W = 0;
@@ -21122,9 +21181,8 @@ list.forEach(([k, w], n) => { const v = n === list.length - 1 ? left : Math.roun
 return out;
 }
 function ksInit(G, id, o) {
-const K = KH_KEYSTONE, lv = clamp(o.lv | 0, KS_MIN, KS_TOP), sc = Math.pow(K.hpGrow || K.grow, lv - KS_MIN), dk = Math.pow(K.grow, lv - KS_MIN);
+const K = KH_KEYSTONE, lv = clamp(o.lv | 0, KS_MIN, KS_TOP), sc = twLevelHp(lv), dk = Math.pow(K.grow, lv - KS_MIN);
 G.hpT = K.talK * K.hp * sc;
-G.dmgT = K.tald.slice();
 const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
 for (const a of aff) has[a] = 1;
 G.ks = { dg: id, lv, wk: weekKey(Date.now()), aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id,lv), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: G.dg.star ? {} : ksReqShare(id),
@@ -21360,11 +21418,14 @@ return !!s && u.sk.includes(id) && !(u.cds[id]>0) && u.res>=s.cost && !(u.stun>0
 dist(u,e)-e.r<=(s.range==='melee'?u.r+MELEE_R:s.range);
 }
 function ksKnow(g,u,a){
-if(u.kind!=='bot'||!g.ks?.has[a])return 0;
+if(!g.ks?.has[a])return 0;
+if(u===g.player && khFiveAuto(g,u))return KH_MASTERY_CAP;
+if(u.kind!=='bot')return 0;
 if(u.ksName!==u.name)ksBot(u);
 return khCrewLevel(u.ksXP[g.ks.dg+'_'+a]);
 }
 function ksExperience(g,u){
+if(u===g.player && khFiveAuto(g,u))return KH_MASTERY_CAP;
 const aff=g.ks.aff;
 if(!aff.length)return 4;
 let xp=0;
@@ -21405,7 +21466,7 @@ for(const a of g.ks.pools)if(gap(a)<a.r+u.r*.4+4)return false;
 return true;
 }
 function ksPost(g,u,foes){
-if(u.kind!=='bot'||u.ai.dz||g.ks.fire?.u!==u.id||!(u.ksRun<=g.t)||
+if(!khFiveAuto(g,u)||u.ai.dz||g.ks.fire?.u!==u.id||!(u.ksRun<=g.t)||
 g.ks.fire.end-g.t<.45||u===g.tank||ksKnow(g,u,'bifang')<7||!ksSafeStep(g,u,u,true))return false;
 if(roleOf(u)==='heal'&&g.party.some(a=>a.alive&&a.hp<a.hpMax*.65))return false;
 return foes.some(e=>!e.reset&&!e.fly&&!(e.down>0)&&
@@ -21871,7 +21932,7 @@ ev(g,{k:'miss',t:tg.id,khGuard:r<s.dodge?'dodge':'parry'});
 return 0
 }
 if(r<s.dodge+s.parry+s.block){
-if((tg===g.player||tg.flags?.khSu2||tg.flags?.khSu6)&&tg.cls==='warrior'&&!o.khReflected&&d>0)khFrontBlock(g,tg,src);
+if((tg===g.player||khPartyUnit(g,tg)||tg.flags?.khSu2||tg.flags?.khSu6)&&tg.cls==='warrior'&&!o.khReflected&&d>0)khFrontBlock(g,tg,src);
 if(tg.flags?.khLegend==='warrior')khLegendBlock(g,tg,src);
 return d*.65
 }
@@ -62284,7 +62345,7 @@ function khGuildPerson(id,n,c){
 function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
-// 核心和通用橙装只赋予对应的战斗效果，不占装备部位。旧档仍保留满级 50 装等资格。
+// 旧档仍保留满级 50 装等资格。五人本实穿已解锁的橙装，团本沿用原效果。
 const KH_BOT_ORANGE_IL=50;
 function khBotOrange(cls,lv,eq,ti,path){
   return eq&&TREE[cls]?.[ti]&&khCrewProgress({eq,path},lv).core?khOrangeId(cls,ti):'';
@@ -62340,6 +62401,8 @@ function khGuildOutfit(m,L,ks=false){
   let eq=L>=LV_CAP?khCrewDress(profile?.p||m,kit,role,ti):kit.eq;
   // 新旅人要到实际入场才登记初装。先模拟同一次借装，避免候选和战斗的装等不同。
   if(newcomer&&ks)eq=khWorldEq(m,L,{eq},null,true);
+  // 秘境预览只在临时角色换装。保留个人原装和进阶记录，避免重复打开时累加属性。
+  if(ks)eq=khPartyEquip({cls:m.c,lv:L},ti,{...kit,eq},profile?.lv??L).eq;
   return {eq:{...eq},il:khGuildIl(eq),path:kit.path};
 }
 // 实战和集合石跟随这一次上场的主修。旧掷点记录只有职责，用同名队员的惯用主修补足。
@@ -62382,30 +62445,80 @@ function khGuildEffect(p,lv,eq,role,ti){
   const score=pow+crit*.7+(role==='tank'?1.35:.65)*(hp+armor);
   return {pow,hp,armor,crit,score,two,four,six,counts};
 }
-// 长图秘境雷法按自己的种族、主修和实穿装备算施法面板。保留队友的装等曲线和防御，
-// 不叠加旧的进攻绿字折算，不复制角色武器、套装、橙装资格或任何被动。
-function khKsMageStats(u,ti){
-  if(u.sec?.ksMage){
-    u.dmgP=u.sec.ksMage.dmgP;u.resRegen=u.sec.ksMage.regen;u.sec=null;
+// 五人本和秘境用临时配装穿上本人已解锁的橙装。占用真实部位，替换规则与玩家一致。
+// 双戒、双饰品中已经穿上的那件保留原位，不能把模拟换装写回公会仓库。
+function khPartyChar(u,ti,kit,lv=u.lv){
+  const ch=botTalChar(u.cls,u.lv,null,u.fac,u.race);
+  ch.name=u.name;ch.barSet=0;
+  // 先设定标准玩家技能栏，再按主副系投入点数，避免给输出和治疗强塞嘲讽。
+  if(BOT_TAL_ON&&ti!=null){
+    while(ch.bar.length<SK_SLOTS)ch.bar.push('');
+    for(const i of botTrees(ch.cls,ti))for(const t of TREE[ch.cls][i].t){
+      for(let n=0;n<t.max;n++)if(!talAdd(ch,t.id))break;
+    }
+    khMainSet(ch,ti);
+    khMainBarRefresh(ch);
   }
-  if(u.cls!=='mage'||ti!==2||u.flags.khBranch!==3)return;
-  const ch=botTalChar(u.cls,u.lv,ti,u.fac,u.race);
-  ch.eq=u.gear.eq;
-  const st=charStats(ch),{haste,speed,mastery,pen}=st.sec;
-  u.sec={...KH_SU_GUARD,heal:1,haste,speed,mastery,pen,ksMage:{dmgP:u.dmgP,regen:u.resRegen}};
-  u.pow=st.pow*khGearK(st.il,'bot');
-  u.crit=st.crit;
-  u.dmgP=st.dmgP;
-  u.resRegen=CLS[u.cls].res.regen*(1+st.regenK);
+  return khPartyEquip(ch,ti,kit,lv);
+}
+function khPartyEquip(ch,ti,kit,lv){
+  ch.eq={...kit.eq};
+  const {core,common}=khCrewProgress(kit,Math.min(ch.lv,lv));
+  if(core||common){
+    ch.khOrT={};
+    ch.bag=(kit.reserve||[]).slice();
+    for(const [id,tier] of [[khOrangeId(ch.cls,ti),core],[khOrangeComId(ch.cls),common]]){
+      if(!tier||!ITEM[id])continue;
+      const slot=khEquipSlot(ch,ITEM[id]);
+      if(ch.eq[slot]===id||khOrangeWear(ch,id,slot,-1))ch.khOrT[id]=tier;
+    }
+  }
+  return ch;
+}
+function khPartyBind(u,kit,ti,lv,member){
+  const ch=khPartyChar(u,ti,kit,lv), ps=charStats(ch);
+  const old=u.gear?.guildBase, changed=!old||old.member!==member||old.ti!==ti;
+  // 换人沿用席位和单位编号，不能沿用前一人的特效、强化技能、契兽或放在地上的法术。
+  if(changed){
+    khResetPaths(null,u);
+    u.khPyroIcd=u.cp=u.hot=u.steady=0;
+    u.queue=null;
+    u.khBurst=u.stk=u.pet=u.t2s=u.t2c=u.t2z=null;
+    u.khSuVeils=u.khWardSource=u.khPathWall=null;
+  }
+  const flags=u.flags||{}, different=k=>flags[k]!==ps.flags[k];
+  if(changed||String(flags.khSuC)!==String(ps.flags.khSuC))u.khSu=null;
+  if(changed||['khOrange','khOrT','khOrCom','khOrComT'].some(different)){
+    u.khOr=u.khOrC=null;
+    u.khOrK=u.khOrKeep=u.khOrSh=0;
+  }
+  if(changed||['khLegend','khForm','khWeapon'].some(different)){
+    u.khSoul=null;
+    u.khShell=u.khUntil=u.khCaster=0;
+  }
+  // charStats 给外观只保留可见部位。队友资料页要展示全身，重绑则从换装前的个人装备开始。
+  u.tree=ti;
+  u.il=ps.il;
+  ps.gear.eq=ch.eq;
+  ps.gear.guildBase={member,ti,eq:{...kit.eq}};
+  khApplyHeroStats({kind:'dungeon'},u,ps);
 }
 function khGuildBind(u,refresh=false){
   if(u.kind!=='bot')return;
-  const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u),u.ksLoan&&u.soc===undefined);
+  const party=u.khFive&&!u.khRaidId, loan=u.ksLoan&&u.soc===undefined;
+  const source=party&&u.gear?.guildBase?.eq||heroEq(u);
+  let profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,source,loan);
+  if(!profile&&party){
+    // 无存档的临时队伍或已失效的社交编号不借用同名居民的个人档。
+    const p={n:u.name,c:u.cls,r:u.race}, lv=u.lv;
+    profile={p,lv,key:khCrewKey(p.n,p.c,p.r),kit:{eq:khWorldEq(p,lv,null,source,loan)}};
+  }
   if(!profile)return;
   const {p,lv,key}=profile,member=key??p.i;
   const role=roleOf(u),ti=khGuildSpecIndex(p,role,u);
   const kit=lv>=LV_CAP?{...profile.kit,eq:khCrewDress(p,profile.kit,role,ti)}:profile.kit;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}
+  if(party)return khPartyBind(u,kit,ti,lv,member);
   // 重算与入会只读取未穿装的基准。换人时 crewSet 会替换掉前一人的 gear。
   const old=u.gear?.guildBase, race=RACE[u.race]||{};
   const base=old && (refresh||old.member===member)?{...old,member}:{
@@ -62434,13 +62547,6 @@ function khGuildBind(u,refresh=false){
   u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
   u.crit=clamp(base.crit+effect.crit,0,1);u.armor=clamp(base.armor+effect.armor,0,.6);
   u.gear={look:0,eq:{...kit.eq},guildBase:base};
-  if(u.ksTrail&&!u.khRaidId){
-    // 同席位换人时，不能继承前一名雷法的过载、待放电和飞行中的雷球。
-    if(u.t2s?.ksThunder&&old?.member!==member){
-      delete u.t2s.ksThunder;u.t2s.dis=0;u.khOr=u.khOrC=null;
-    }
-    khKsMageStats(u,ti);
-  }
 }
 function khGuildTag(ch,party,rows){
   if(!ch.guild)return;
@@ -70628,13 +70734,16 @@ if(id!=='ruins')for(const z of [3,4,5,9,10])d.names[z]=KS_FORKS[id][z<6?0:2].lan
 }
 function twLane(z){return twRealm==='ruins'?twBranch[z]:twRealmDefs[twRealm].names[z]}
 function twRealmName(){return DUNGEON[twRealm].n}
+function twLevelHp(lv){
+return Math.pow(1.069,clamp(lv,KS_MIN,KS_TOP)-KS_MIN);
+}
 const TW_PRESSURE=[
 [2, 1,    1,   1],
-[5, 1.01, .94, 1.15],
-[10,1.04, .84, 1.45],
-[15,1.12, .72, 1.75],
-[18,1.18, .68, 1.90],
-[20,1.26, .64, 2.05]
+[5, 1.04, .94, 1.15],
+[10,1.16, .84, 1.45],
+[15,1.35, .72, 1.75],
+[18,1.30, .68, 1.90],
+[20,1.29, .64, 2.05]
 ];
 function twPressure(lv){
 const b=TW_PRESSURE.findIndex(row=>row[0]>=lv);
@@ -70642,12 +70751,13 @@ if(b<=0)return TW_PRESSURE[b===0?0:TW_PRESSURE.length-1];
 const lo=TW_PRESSURE[b-1],hi=TW_PRESSURE[b],t=(lv-lo[0])/(hi[0]-lo[0]);
 return lo.map((v,i)=>v+t*(hi[i]-v))
 }
+const TW_GROUP_HP={xuangong:.09,liubo:.045,tiangui:.15};
 function twTuneMob(g,e){
 if(!g.tw||!g.ks||g.raid||e.kind==='boss'||!e.ksKey||e.sumBy)return;
 const [,hp,pace,base]=twPressure(g.ks.lv);
 const power=g.dgId==='xuangong'?1+(base-1)*.70:base;
-const vault=g.dgId==='tiangui'&&g.ks.lv>=15?1.035+.005*(g.ks.lv-15):1;
-e.hp=e.hpMax=Math.round(e.hpMax*hp*vault);
+const area=1+(TW_GROUP_HP[g.dgId]||0)*clamp((g.ks.lv-10)/10,0,1);
+e.hp=e.hpMax=Math.round(e.hpMax*hp*area);
 for(const ab of e.abil){
 const a=ab.a;
 if(e.twRam||a.eff==='heal'||a.k==='dot'||(!a.dmg&&a.eff!=='shock'))continue;
@@ -70833,9 +70943,9 @@ const others=live.filter(p=>p!==focus).sort((p,q)=>dist(q,focus)-dist(p,focus));
 a.points=[focus,...others.slice(0,round)].map(p=>({x:p.x,y:p.y}))
 }else if(key==='xuangong')a.x=focus.x;
 for(const p of live){
-const xp=p.kind==='bot'?ksExperience(g,p):6;
+const xp=khFiveAuto(g,p)?khPartyFamiliarity(g,p):6;
 a.react[p.id]=g.t+.85-.05*xp+g.rnd()*.4;
-if(p.kind==='bot'&&g.rnd()<.19*ksCalm(g,p))a.react[p.id]=a.end+1
+if(khFiveAuto(g,p)&&g.rnd()<.19*(1-khCrewReduction(xp)/100))a.react[p.id]=a.end+1
 }
 for(const m of g.twins||[e]){
 m.bc={id:'twHigh',n:TW_HIGH_RULES[key][0],t:0,dur,intr:0,hard:1};

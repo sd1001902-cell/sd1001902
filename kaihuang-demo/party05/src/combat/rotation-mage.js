@@ -13,7 +13,7 @@ function khMageAI(g,u,t,foes,still) {
     if(need<=0 && go('m_pyro'))return true;
     if(need>0 && need<=regen*(pyro.until-g.t-TICK))return true;
   }
-  if(branch===2 && (khReady(g,'m_ice')||f.t_frostbolt) && go('m_ice'))return true;
+  if(branch===2 && (khReady(g,'m_ice',u)||f.t_frostbolt) && go('m_ice'))return true;
   if(branch===3){
     if(big && t.combat)go('m_storm');
     // 秘境单体站桩也先用已就绪的连环电，随后满充仍能再打一次，避免被过载覆盖。

@@ -112,9 +112,9 @@ function twHighStart(g,e,h){
     a.points=[focus,...others.slice(0,round)].map(p=>({x:p.x,y:p.y}))
   }else if(key==='xuangong')a.x=focus.x;
   for(const p of live){
-    const xp=p.kind==='bot'?ksExperience(g,p):6;
+    const xp=khFiveAuto(g,p)?khPartyFamiliarity(g,p):6;
     a.react[p.id]=g.t+.85-.05*xp+g.rnd()*.4;
-    if(p.kind==='bot'&&g.rnd()<.19*ksCalm(g,p))a.react[p.id]=a.end+1
+    if(khFiveAuto(g,p)&&g.rnd()<.19*(1-khCrewReduction(xp)/100))a.react[p.id]=a.end+1
   }
   // 普通读条共用引擎计时，预警不覆盖原机制。双禽只结算一次。
   for(const m of g.twins||[e]){

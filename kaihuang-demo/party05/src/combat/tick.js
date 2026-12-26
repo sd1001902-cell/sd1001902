@@ -50,7 +50,7 @@ function unitUpdate(G, u, dt) {
   if (u.t2 && u.alive) tal2Tick(G, u, dt);      /* 天赋第二层以后每一拍的事（21_tal2.js） */
   for (let i = u.buffs.length - 1; i >= 0; i--) {
     const bf = u.buffs[i];
-    if(bf.id==='drain' && bf.khDual!==undefined && !bf.khReady && bf.by===G.player?.id)khHolyDual(G,u,bf,dt);
+    if(bf.id==='drain' && bf.khDual!==undefined && !bf.khReady && (bf.by===G.player?.id||khPartyUnit(G,G.byId[bf.by])))khHolyDual(G,u,bf,dt);
     bf.t -= dt;
     if (G.led) G.led.at(bf.by, bf.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if(bf.id==='w_tear'||bf.id==='w_deep'){khWarBleed(G,u,bf,dt);if(!u.alive)return}
@@ -84,7 +84,7 @@ function unitUpdate(G, u, dt) {
   const b = G.boss; if (b && u !== b && b.alive) { const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy), min = b.r * .8 + u.r * .6; if (d < min) { if (d < .01) u.y += min; else { u.x = b.x + dx / d * min; u.y = b.y + dy / d * min } } }
   if (u.team !== 0) return;
   // 强化过期时不把原来的预按降为一次昂贵的普通读条。
-  if(u.queue?.khProc && u.queue.khProc!==khReady(G,u.queue.id))u.queue=null;
+  if(u.queue?.khProc && u.queue.khProc!==khReady(G,u.queue.id,khPartyUnit(G,u)?u:G.player))u.queue=null;
   if (u.queue?.khPre && !khPreValid(G,u,u.queue)) {
     ev(G,{k:'fail',why:'notarget',id:u.queue.id}); u.queue=null;
   }
@@ -110,7 +110,7 @@ function unitUpdate(G, u, dt) {
   if (u.cast || u.stun > 0 || u.dash || u.autoT > 0) return;
   const tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || !tg.combat) return;
   if (ksPullHoldDps(G,u) && (!u.moving || !ksPullSafe(G,u,tg))) return;
-  if (u.kind === 'bot' && u !== G.tank && G.t - G.pullT < .9) return;
+  if ((u.kind === 'bot' || khFiveParty(G)&&u===G.player&&G.auto&&!G.manual) && u !== G.tank && G.t - G.pullT < .9) return;
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;
   const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
@@ -124,7 +124,10 @@ function unitUpdate(G, u, dt) {
 function tickG(G) {
   if(G.bp&&G.state!=='play')bpEnd(G,false);
   if (G.raid) { G.auto = false; G.manual = true; G.player.chase = null }
-  if(G.state!=='play'&&(G.khProc||G.khPathState))khResetPaths(G);
+  if(G.state!=='play'){
+    if(G.khProc||G.khPathState)khResetPaths(G);
+    for(const u of G.party)if(u.khFive&&(u.khProc||u.khPathState||u.khGlint))khResetPaths(G,u);
+  }
   if (G.kind === 'arena') return arenaTick(G);                      // 竞技场：自己的一拍（22_arena.js）
   if (G.kind === 'bg') return bgTick(G);                            /* 战场：自己的一拍（23_bg.js） */
   const dt = TICK; if (G.state === 'done') return;
@@ -273,7 +276,7 @@ function fieldTick(G, dt) {
 /* ---------- 副本 ---------- */
 function newDungeon(ps, id, seed, opts) {
   if (DUNGEON[id].size > 5) return newRaid(ps, id, seed, opts);      /* 十人团本（首领的机制（三）一段） */
-  const G = baseG('dungeon', seed, opts), DG = opts?.ks ? ksDungeonDef(id) : DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1; G.hpT = dgTalK(id); G.dmgT = dgTalD(id);
+  const G = baseG('dungeon', seed, opts), DG = opts?.ks ? ksDungeonDef(id) : DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1; G.hpT = dgTalK(id); // 五人本全队同等承伤，不加载十人战的队友修正。
   if (opts?.ks) ksInit(G, id, opts.ks);      /* 山海秘境：满级的本，按层数缩放（raid/keystone.js） */
   const dps = ['mage', 'hunter', 'rogue'].filter(c => c !== ps.cls), bs = c => botSheet(c, L, ps.fac);
   const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs('rogue')] : role === 'heal' ? [bs('warrior'), ps, bs('mage'), bs('hunter'), bs('rogue')] : [bs('warrior'), bs('priest'), ps, bs(dps[0]), bs(dps[1])];
@@ -281,22 +284,24 @@ function newDungeon(ps, id, seed, opts) {
   for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
   G.five = khFiveMap(DG);
   if(G.ks&&DG.trail)twBind(G,opts.ks.trail);
-  // 先确定长图再绑定装备。招募换人沿用席位，重绑时也能识别本场的装备规则。
-  if(G.ks)for(const u of G.party)if(u.kind==='bot'){
-    u.ksLoan=true;
-    if(G.tw)u.ksTrail=true;
+  // 五人本和秘境使用同样的面板。换人只替换成员资料，席位保留副本类型与借装资格。
+  for(const u of G.party)if(u.kind==='bot'){
+    u.khFive=true;
+    if(G.ks)u.ksLoan=true;
     khGuildBind(u);
   }
   nextStage(G); return G;
 }
 function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
-  khResetPaths(G);G.khBurst=null;
-  for(const u of G.party)if(u.kind==='bot'){
-    u.khBurst=null;
-    // 主动撤退也会重建同一关。活着的雷法不经过死亡清理，不能把上一轮过载带回来。
-    if(G.tw && G.ks && u.t2s?.ksThunder){
-      delete u.t2s.ksThunder;u.t2s.dis=0;u.stk=null;
+  for(const u of G.party){
+    if(u===G.player||u.khFive)khResetPaths(G,u);
+    khOwner(G,u).khBurst=null;
+    // 主动撤退也会重建同一关，所有存活成员按同一规则清理。
+    if(khFiveParty(G)&&!travel){
+      u.stk=u.khWardSource=u.khPathWall=u.queue=null;
+      u.cp=u.hot=u.steady=0;
+      if(u.t2s)t2EndEffects(u);
     }
   }
   if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); if(typeof khSuReset==='function')khSuReset(G);

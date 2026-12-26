@@ -34,7 +34,12 @@ function test(mode){
       check.equal(u.meetSpec,TREE[m.c][m.sp].n);
       check.equal(roleOf(u),TREE[m.c][m.sp].role||'dps');
       if(roleOf(u)==='tank')check.equal(ksTankStyle(u),ksTankStyle(m),'集合石的拉怪风格与实际进本一致');
-      check.deepEqual(u.sk,MEET.sheet(m,LV_CAP).sk);
+      // 进本技能按玩家默认栏核对，集合石旧版的强制补位栏仍供团本使用。
+      const ch=newChar(CH.fac,m.r,m.c,'技能对照');ch.lv=LV_CAP;
+      for(const j of botTrees(m.c,m.sp))for(const t of TREE[m.c][j].t)
+        for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
+      khMainSet(ch,m.sp);lvLearn(ch);khMainBarRefresh(ch);
+      check.deepEqual(u.sk,charStats(ch).sk,'五人本使用本主修的玩家默认栏');
       check.equal(u.il,khGuildIl(heroEq(u)));
       check.deepEqual(heroEq(u),khGuildOutfit(m,LV_CAP,true).eq,'申请页与进本后的装备逐件一致');
       if(m.id===undefined)check.ok(u.il>=46,'临时旅人至少46装等');

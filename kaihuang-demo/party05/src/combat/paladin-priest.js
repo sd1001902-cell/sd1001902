@@ -7,7 +7,7 @@ function khHolyLow(g,u,skip){
   return best;
 }
 function khHolyCount(g,u,s,key,id,name,opts){
-  if(!u.sk.includes(id) || khReady(g,id))return;
+  if(!u.sk.includes(id) || khReady(g,id,u))return;
   s[key]=(s[key]||0)+1;
   if(s[key]===3){
     s[key]=0;
@@ -21,7 +21,7 @@ function khPathShield(g,u,p,amount,dur=8,name='圣光壁垒'){
   p.s.wall=u.khPathWall={amount:Math.max(Math.round(amount*khV2Shield(g,u,u)),old),until:g.t+dur,dur,name};
 }
 function khPathWallNow(g,u){
-  const w=u.khPathWall, p=g.khPathState;
+  const w=u.khPathWall, p=khPathOf(g,u);
   return w && w.amount>0 && w.until>g.t && p?.s.wall===w && p.owner===u.id &&
     p.stage===g.stage && khProcActor(g,u) && p.arena===khProcArena(g) ? w.amount : 0;
 }
@@ -45,7 +45,6 @@ function khHolyGrace(g,u,p){
 // 仅采样圣疗主目标的直接有效治疗，避免满溢、日冕和传说装备的额外治疗重复触发。
 function khHolyLight(g,u,t,m,a){
   const low=t.hp<t.hpMax*.4, v=healU(g,u,t,520*m);
-  if(u!==g.player)return;
   const p=khPath(g,u);
   if(!p)return;
   if(p.ti===0 && a?.data?.wall && p.rank>=2)khPathShield(g,u,p,v*.5);
@@ -84,7 +83,6 @@ function khLightDue(g,u){
   return g.t>=u.ai.dsp?t:null;
 }
 function khHolyJudge(g,u){
-  if(u!==g.player)return;
   const p=khPath(g,u);
   if(p?.ti===2 && u.cls==='paladin')khOffer(g,u,{reset:true,mult:p.rank>=2?1.4:1,
     desc:p.rank>=2?'审判已就绪，伤害提高 40%，引爆后保留圣印。':'审判已就绪。'});
@@ -136,7 +134,7 @@ function khHolyWardEnd(g,t,src){
   const marker=t.khWardSource;
   t.khWardSource=null;
   if(!marker || !src || src.team===t.team)return;
-  const u=g.player, p=khPath(g,u);
+  const u=g.byId[t.shU], p=u&&khPathOf(g,u);
   if(p?.s!==marker)return;
   khOffer(g,u,{reset:true,mult:p.rank>=2?1.3:1,
     desc:p.rank>=2?'庇护已刷新，吸收量提高 30%，并给另一名队友一半强度的护盾。':'庇护已刷新，强化盾不会再次触发。'});
@@ -163,7 +161,7 @@ function khHolyDrain(g,u,p,t,a){
   }
 }
 function khHolyDual(g,t,b,dt){
-  const u=g.player,p=khPath(g,u);
+  const u=g.byId[b.by],p=u&&khPathOf(g,u);
   if(!p || b.khOwner!==p.s || b.khReady || b.t<=0)return;
   const sear=hasBuff(t,'sear',u.id);
   if(!sear || sear.t<=0){b.khDual=0;return}
@@ -174,8 +172,14 @@ function khHolyDual(g,t,b,dt){
   }
 }
 function khHolyShatter(g,t){
-  const u=g.player, b=hasBuff(t,'drain',u.id);
-  if(!b?.khShatter || b.t<=0 || b.khShatter!==khPath(g,u)?.s)return;
+  // 同一个目标身上的每道强化灼魂独立结算，只转移当前施法者留下的余烬。
+  for(const b of t.buffs){
+    if(b.id!=='drain' || !b.khShatter || b.t<=0)continue;
+    const u=g.byId[b.by];
+    if(u && b.khShatter===khPathOf(g,u)?.s)khHolyTransfer(g,u,t,b);
+  }
+}
+function khHolyTransfer(g,u,t,b){
   b.khShatter=null;
   gainRes(u,Math.round(u.resMax*.1));
   let best=null,d=201;

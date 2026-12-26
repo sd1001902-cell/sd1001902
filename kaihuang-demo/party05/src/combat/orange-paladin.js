@@ -81,7 +81,7 @@ khOrDefine('paladin0',{
 /* —— 圣疗 · 金乌之卵。直接治疗和持续治疗算进窗口。双生圣光、药水这类照已经加好的数再给一份，不重复加。 —— */
 // 一次不暴击的普通圣疗能加多少
 function khPalLight(g,u){
-  return 520*(1+skb(u,'pl_light','dmg'))*u.pow*(u.healP||1)*(u===g.player?khSpecScale(g,u,'heal'):1)
+  return 520*(1+skb(u,'pl_light','dmg'))*u.pow*(u.healP||1)*khSpecScale(g,u,'heal')
 }
 khOrDefine('paladin1',{
   range(g,u,s,x,id){if(id==='pl_strike')return Math.max(x,KH_OR_PAL.egg.reach)},
@@ -128,8 +128,8 @@ khOrDefine('paladin2',{
     return k
   },
   tick(g,u,s){
-    // 队友的技能栏没有神圣风暴，占掉他们组队时用不上的圣疗那一格
-    if(u.kind==='bot'&&!u.sk.includes('pl_storm')){const i=u.sk.indexOf('pl_light');if(i>=0)u.sk[i]='pl_storm'}
+    // 只给旧技能栏补神圣风暴，五人队友保留入场时的技能栏。
+    if(khOrLegacyBot(g,u)&&!u.sk.includes('pl_storm')){const i=u.sk.indexOf('pl_light');if(i>=0)u.sk[i]='pl_storm'}
     const gap=khPalN(s,KH_OR_PAL.pair.seal);
     if(!gap)return;
     if(khBurstKey(g,u)!=='pl_verdict'){s.next=0;return}
@@ -145,7 +145,7 @@ khOrDefine('paladin2',{
   want(g,u,s,t){
     const left=s.until-g.t;
     if(!(left>0)||!khPalFoe(u,t))return;
-    const judge=khPalReady(u,'pl_judge')&&(!u.flags.seal||hasBuff(t,'seal',u.id)?.n>=3||u===g.player&&!!khReady(g,'pl_judge'));
+    const judge=khPalReady(u,'pl_judge')&&(!u.flags.seal||hasBuff(t,'seal',u.id)?.n>=3||!!khReady(g,'pl_judge',u));
     if(s.last==='pl_judge')return !judge&&khPalReady(u,'pl_storm')&&khStormTargets(g,u).length>0&&castSk(g,u,'pl_storm')==='ok';
     return judge&&left<2*GCD&&khPalCast(g,u,'pl_judge',t)
   },

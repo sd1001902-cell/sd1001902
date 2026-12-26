@@ -354,7 +354,8 @@ function exercise(){
       g.proj.length=0;u.khBurst={id:'h_gale',owner:u.id,until:g.t+15,next:0,hits:0,sum:0};u.steady=0;
       for(let i=0;i<6;i++){
         u.gcd=0;u.cast=null;u.res=100;u.mx=1;u.my=0;u.target=b.id;for(const id of u.sk)if(id&&id!=='h_gale')u.cds[id]=id==='h_quick'?0:9;u.cds.h_aim=0;
-        g.ev.length=0;assert.equal(khOrWant(g,u,b,[b],false),true);assert.equal(u.cast,null,'走位时不读条');cast.push(...g.ev.filter(e=>e.k==='sk'&&e.u===u.id).map(e=>e.id))
+        g.ev.length=0;assert.equal(khOrWant(g,u,b,[b],false),false,'五人本不走旧队友分支');
+        assert.equal(khHunterAI(g,u,b,[b],false),true);assert.equal(u.cast,null,'走位时不读条');cast.push(...g.ev.filter(e=>e.k==='sk'&&e.u===u.id).map(e=>e.id))
       }
       assert.deepEqual(cast,['h_quick','h_aim','h_quick','h_aim','h_quick','h_aim']);u.gcd=0;assert.equal(khOrWant(g,u,b,[b],true),false,'站定时照原来的顺序')
     }finally{BOT_NAME.hunter=name}

@@ -4,7 +4,7 @@
    「直接命中」用 khWarDirectHit（warrior-rogue.js），流血、崩甲、反射、装备追击和橙装自己的伤害都不算。 */
 const KH_OR_WAR={
   bash:{cut:[3,3,4],wall:[0,0,1],stack:[0,3,3],dmg:.2,rage:4},      // 玄武背甲：盾击缩短铁壁几秒、铁壁多几秒、重斩叠几层、每层盾击增伤和回怒
-  axe:{need:[14,14,12],keep:8,cleave:[0,8,8],mate:.6},              // 刑天战纹：几下亮一次猝死、亮几秒、断岳回怒、电脑队友打出的那一记按几成算
+  axe:{need:[14,14,12],keep:8,cleave:[0,8,8],mate:.6},              // 刑天战纹：几下亮一次猝死、亮几秒、断岳回怒、旧循环使用的斩杀倍率
   blood:{crit:6,mul:[2.4,2.4,2.8],side:.6,reach:190,half:1.05,rage:[0,40,40]},  // 蚩尤血环：血刃暴击回怒、强化血刃倍数、旁边的人受几成、扇形长和半角、开狂暴回怒
   heart:{rage:10,revenge:10,heal:.01,low:.35,more:[1,2,2],shield:[0,0,.08],keep:10}        // 战神之心：每几点怒气、复仇折算、回几成生命、低血线、低血倍数、护盾上限、护盾几秒
 };
@@ -54,7 +54,7 @@ khOrDefine('warrior0',{
 
 /* 刑天战纹：直接命中攒够数就亮一次猝死，玩家手动、全自动和电脑队友都能用出去。
    已经亮着的先留着，数攒满等它用掉再亮。几率触发的猝死照旧，不清这里的数。
-   电脑队友没有主修强化，整条循环打得低，同样一记斩杀占的分量大一倍多，所以按六成算，增幅才和玩家一致。 */
+   五人队友已能触发主修强化，斩杀使用与玩家相同的倍率。 */
 function khOrWarLight(g,u,s){
   const K=KH_OR_WAR.axe;
   if(s.n<khOrWarN(s,K.need)||khWarSudden(g,u)||!u.sk.includes('w_rend'))return;
@@ -66,7 +66,7 @@ khOrDefine('warrior1',{
     khOrWarMark(s,id,tg);
     if(id!=='w_execute'||u.khSpent||!s.sud)return;
     s.sud=0;
-    if(u!==g.player)return KH_OR_WAR.axe.mate
+    if(khOrLegacyBot(g,u))return KH_OR_WAR.axe.mate
   },
   hit(g,u,s,t,v,crit,o){
     if(!khWarDirectHit(o))return;
@@ -126,11 +126,11 @@ khOrDefine('warrior2',{
     if(u.stk?.id==='fury'&&u.stk.n>=max)u.stk.t=8;
     else{u.stk={id:'fury',n:max-1,t:8};khFrontFury(g,u,max)}
   },
-  // 强化血刃亮了就先砍。电脑队友在斩杀线下攒到 40 怒也先斩杀，好换血刃
+  // 强化血刃亮了就先砍。五人队友的斩杀顺序由近战循环决定。
   want(g,u,s,tg){
     if(!khOrWarNear(u,tg))return;
     if(s.gift)return castSk(g,u,'w_bloodblade')==='ok';
-    return u.kind==='bot'&&u.res>=40&&khWarExecute(g,u,tg)&&castSk(g,u,'w_rend')==='ok'
+    return khOrLegacyBot(g,u)&&u.res>=40&&khWarExecute(g,u,tg)&&castSk(g,u,'w_rend')==='ok'
   },
   hud(g,u,s){
     const K=KH_OR_WAR.blood,hue='#ff4d3a',mul=khOrWarN(s,K.mul);

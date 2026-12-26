@@ -98,6 +98,13 @@ node tests/keystone-high-boss-test.cjs index.html
 node tests/keystone-pull-plan-test.cjs index.html
 node tests/keystone-pull-combat-test.cjs index.html
 QA_PARTS=3 node tests/ks-trail-runs.cjs pulls
+# 216 项面板和施法检查。下方四种组合共 288 对单体和三目标战斗。
+node tests/party-equality-test.cjs index.html
+for gear in T1 T3; do
+  for ks in 0 1; do
+    QA_KS=$ks QA_GEAR=$gear QA_ROUNDS=2 node tests/party-auto-test.cjs index.html
+  done
+done
 QA_SWEEP=1 QA_PILOT=1 node tests/keystone-thunder-test.cjs index.html
 QA_SWEEP=1 node tests/keystone-thunder-test.cjs index.html
 QA_PARTS=5 QA_CLASS=mage QA_TI=0 node tests/ks-trail-runs.cjs all
@@ -137,7 +144,7 @@ node tests/heroic-weekly-test.cjs index.html
 
 学习天赋时保留已经上栏的主修关键技能。旧冰法如果使用原始单栏且冰刺被副修替换，读档会补回冰刺。两套自选方案都保留，脱战后可在技能页用「补主修」补回当前方案的缺招。仅补已学技能。
 
-[选招入口](src/combat/party-ai.js)先处理打断和机制，再检查玩家的 PvE 主修。按职业查看[法师](src/combat/rotation-mage.js)、[猎人](src/combat/rotation-hunter.js)、[近战](src/combat/rotation-melee.js)和[圣骑士与牧师](src/combat/rotation-holy.js)。基础自动在交战、静止且没有手动输入时只使用已装备的职业基础技。移动技能槽位不改变选择，卸下基础技则停用。十人团本中仍需玩家操作。驭兽三阶「心灵相通」在强化扑咬命中时恢复 30 专注，不改变被动普攻、流血和普通扑咬。
+[选招入口](src/combat/party-ai.js)先处理打断和机制，再检查施法者的 PvE 主修。普通五人本和五座秘境里，玩家全自动和队友共用主修循环、强化与爆发时机。手动仍可接管。熟练度影响反应与判断，满熟练为 12。按职业查看[法师](src/combat/rotation-mage.js)、[猎人](src/combat/rotation-hunter.js)、[近战](src/combat/rotation-melee.js)和[圣骑士与牧师](src/combat/rotation-holy.js)。基础自动在交战、静止且没有手动输入时只使用已装备的职业基础技。移动技能槽位不改变选择，卸下基础技则停用。十人团本中仍需玩家操作。驭兽三阶「心灵相通」在强化扑咬命中时恢复 30 专注，不改变被动普攻、流血和普通扑咬。
 
 ## 主修爆发与永夜王庭
 
@@ -350,7 +357,7 @@ node tests/heroic-gear-sim.cjs index.html --night --full --gear=H3 --class=mage 
 
 满级角色在集合石选十人团本，金色装等表示 50 及以上。每批每个职业有一位 50+ 新旅人和一至两位过渡装旅人。点「换一批」更新人选。用 [meeting-gear-test.cjs](tests/meeting-gear-test.cjs) 检查筛选、重登、进场、换装和入会。
 
-五人本和三个团本中，玩家换装只影响自己。队友按本人 14 栏装备计算装等。战斗、掉落判断和公会离线出团使用同一套装备收益。玩家回低级本保留装备属性。用 [independent-gear-test.cjs](tests/independent-gear-test.cjs) 检查换装、替补、重整和固定技能伤害。
+五人本和三个团本中，玩家换装只影响自己。队友按本人 14 栏装备计算装等。五人本及秘境用各自的实穿装备生成玩家面板，临时换上已解锁的核心和通用橙装，不覆盖伙伴原装。团本、公会出团与掉落各自沿用原有规则。玩家回低级本保留装备属性。用 [independent-gear-test.cjs](tests/independent-gear-test.cjs) 检查换装、替补、重整和固定技能伤害。
 
 用 `node tests/raid-mastery-sim.cjs index.html 12 t_taotie 12 T2 4500 T1` 指定测试队友装备。最后一项可选 T0、T1、T2、T3、H3，省略时使用招募原装。前面的 T2 只给玩家穿。
 

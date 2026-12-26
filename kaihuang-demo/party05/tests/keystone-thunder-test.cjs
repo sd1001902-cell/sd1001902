@@ -33,24 +33,23 @@ function probe(g,u){
   // 同一个人反复换装、重绑，不叠加强度或进攻绿字，也不拿玩家的面板补齐。
   const snap=()=>[u.pow,u.crit,u.resRegen,u.dmgP,u.sec?.speed,u.sec?.mastery,u.armor,u.hpMax];
   const original=snap(),npc=socWorld().P[u.soc],kit=npc.kit;
-  const ordinary={...u,sec:null,ksTrail:false};
-  khGuildBind(ordinary,true);
-  assert(!ordinary.sec);assert.deepEqual([ordinary.armor,ordinary.hpMax],[u.armor,u.hpMax]);
-  assert([u.sec.taken,u.sec.phys,u.sec.heal].every(x=>x===1));
-  assert(!u.sec.dodge&&!u.sec.block&&!u.sec.leech&&!u.sec.weapon);
+  assert.deepEqual(u.sec,p.sec);
+  assert.deepEqual([u.armor,u.hpMax,u.pow],[p.armor,p.hpMax,p.pow]);
   khGuildBind(u,true);khGuildBind(u);assert.deepEqual(snap(),original);
-  const other=outfit('T3','mage',2),st=charStats(other);
+  const other=outfit('T3','mage',2);
   npc.kit={...kit,eq:other.eq};
   khGuildBind(u,true);
-  assert.equal(u.pow,st.pow*khGearK(st.il,'bot'));
+  const st=charStats(khPartyChar(u,2,npc.kit));
+  assert.equal(u.pow,st.pow*khPveK(g,st.il));
   assert.equal(u.crit,st.crit);assert.equal(u.sec.speed,st.sec.speed);
   assert.notEqual(u.sec.speed,p.sec.speed);
   npc.kit=kit;khGuildBind(u,true);assert.deepEqual(snap(),original);
   const attack=()=>khSpecScale(g,u,'dmg');
-  const k=khPathPower(u,2).dmg*KH_AUTO_DMG.mage[2];
+  const k=khPathPower(u,2).dmg;
   g.auto=false;assert.equal(attack(),k);
   g.auto=true;assert.equal(attack(),k);
-  for(const o of [{tw:null},{ks:null},{raid:true},{kind:'field'},{kind:'arena'},{mode:'pvp'}])
+  assert.equal(khPath({...g,tw:null,ks:null},u).owner,u.id);
+  for(const o of [{big:true},{raid:true},{kind:'field'},{kind:'arena'},{mode:'pvp'}])
     assert.equal(khPath({...g,...o},u),null);
   assert.equal(khPath(g,{...u,flags:{...u.flags,khBranch:2}}),null);
   e.combat=true;e.hp=e.hpMax=1e8;
@@ -75,7 +74,7 @@ function probe(g,u){
   assert(u.cds.m_chain>0,'玩家也有过载时不能让队友无限刷新');
   assert.equal(khReady(g,'m_chain'),mine);assert.equal(g.khGlint,glint);
   khArcOverload(g,u,e,khPath(g,u));assert(ready());
-  t2EndEffects(u);assert(!ready());
+  khResetPaths(g,u);assert(!ready());assert.equal(khReady(g,'m_chain'),mine);
   khArcOverload(g,u,e,khPath(g,u));g.t=ready().until;assert(!ready());
   khArcOverload(g,u,e,khPath(g,u));assert(ready());
   u.stk={id:'charge',n:t2charge(u),t:4};u.t2s.dis=1;
@@ -85,7 +84,7 @@ function probe(g,u){
   khArcOverload(g,u,null,khPath(g,u));assert(ready());
   khOrState(u).n=3;
   assert.equal(ksTeamApply(g,[next.i]),1);assert.equal(u.soc,next.i);
-  assert(!u.sec&&!u.t2s.ksThunder&&!u.khOr&&!ready());
+  assert(u.sec&&u.cls==='rogue'&&!u.khPathState&&!u.khOr&&!ready());
   assert.equal(ksTeamApply(g,[npc.i]),1);assert.equal(u.soc,npc.i);
   assert.deepEqual(snap(),original);assert(!ready());
 }
@@ -117,9 +116,9 @@ function run(){
   assert.equal(m.lv,p.lv);assert.equal(m.race,p.race);assert.deepEqual(m.gear.eq,CH.eq);
   assert.deepEqual(m.sk,p.sk);assert.deepEqual(m.flags,p.flags);
   if(!opt.base){
-    assert.equal(m.pow,charStats(CH).pow*khGearK(m.il,'bot'));
+    assert.equal(m.pow,p.pow);
     assert.deepEqual([m.crit,m.dmgP,m.resRegen,m.sec.speed,m.sec.mastery],[p.crit,p.dmgP,p.resRegen,p.sec.speed,p.sec.mastery]);
-    assert(g.party.every(u=>u===m||u===p||!u.sec?.ksMage));
+    assert(g.party.every(u=>u.sec));
   }
   if(opt.check)return probe(g,m);
   const team=[p,m],driver=pilot?ksPilot(g,{}):null;

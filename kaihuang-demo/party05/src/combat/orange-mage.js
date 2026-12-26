@@ -11,7 +11,7 @@ const KH_MG={
   land:[3,5,5],grace:.4,back:12,again:6
 };
 const khMgDone=c=>!!c&&c.t>=c.dur;                                                    // 读完放出去的
-const khMgFire=(g,u)=>u===g.player?!!khReady(g,'m_pyro'):!!u.hot;                     // 焰心瞬发在手
+const khMgFire=(g,u)=>khOrLegacyBot(g,u)?!!u.hot:!!khReady(g,'m_pyro',u);                     // 焰心瞬发在手
 const khMgIce=(g,u)=>khOrReady(g,u)&&u.flags.khOrange==='mage1';
 // 玄霜最多存几层、留几秒。凛冬期间取大的那个。
 function khIceCap(g,u){
@@ -50,7 +50,7 @@ function khMgFlyTick(g,s){
 {
   const need=s=>KH_MG.need[s.tier-1];
   const plume=(g,s)=>s.until>g.t||!!s.big;      // 读到一半凤羽到时间也让它读完
-  // 电脑队友的焰心多半用在炎弹上，瞬发炎弹三发抵一发，不然整场攒不出一根
+  // 只有旧循环才把三发瞬发炎弹折算为一次进度。
   const counts=(g,u,id)=>id==='m_pyro'||id==='m_bolt'&&khBotStreak(g,u);
   khOrDefine('mage0',{
     tick(g,u,s){
@@ -70,8 +70,8 @@ function khMgFlyTick(g,s){
       s.read=c;
       if(id==='m_pyro'&&plume(g,s)){s.big=c;c.sk={...c.sk,n:'焚天炎爆'}}
     },
-    // 队友的瞬发炎爆没有焰心那两成半，倍数跟着各自的瞬发走
-    before(g,u,s,id){if(id==='m_pyro'&&khMgDone(s.big))return KH_MG.times*(u===g.player||khV2Fire4(g,u)?KH_PYRO_PROC_DMG:1)},
+    // 五人队友与玩家均有焰心的 25% 加成。
+    before(g,u,s,id){if(id==='m_pyro'&&khMgDone(s.big))return KH_MG.times*(!khOrLegacyBot(g,u)||khV2Fire4(g,u)?KH_PYRO_PROC_DMG:1)},
     after(g,u,s,id){
       if(!counts(g,u,id))return;
       const c=s.read;s.read=null;
@@ -168,7 +168,7 @@ function khMgOnIce(g,u,s){
     },
     // 手里还有玄霜、正在连放就先打完，再读巨型冰刺
     want(g,u,s,t,foes,still){
-      if(!lit(g,u,s)||s.run&&u===g.player&&khReady(g,'m_ice')||!still&&!khOrSkate(g,u,'m_bolt'))return;
+      if(!lit(g,u,s)||s.run&&khReady(g,'m_ice',u)||!still&&!khOrSkate(g,u,'m_bolt'))return;
       return castSk(g,u,'m_bolt')==='ok';
     },
     hud(g,u,s){
@@ -180,7 +180,7 @@ function khMgOnIce(g,u,s){
   });
 }
 /* ---------- 九霄雷环：放电攒雷球，攒满了连环电就变成雷球，由玩家自己甩 ---------- */
-// 几次放电攒满、主目标挨满层放电的几倍（都按阶位）、其他人几成、队友甩的再乘几倍、二阶起甩出后几发炎弹瞬发
+// 几次放电攒满、主目标挨满层放电的几倍（都按阶位）、其他人几成、旧循环的雷球倍率、二阶起甩出后几发炎弹瞬发
 const KH_BALL={need:[6,6,5],mul:[4.8,5.4,6],side:.4,mate:1.7,free:2};
 const khBallLit=s=>s.n>=KH_BALL.need[s.tier-1];
 const khBallOver=(g,u)=>!!khReady(g,'m_chain',u);      // 过载的连环电在手，先打它，雷球留着
@@ -204,7 +204,7 @@ khOrDefine('mage2',{
     if(id!=='m_chain'||emp||!khBallLit(s))return;
     s.n=0;s.shot=1;
     engage(g,t,u);u.act='skill';u.actT=0;u.actId=id;
-    const amt=KH_BALL.mul[s.tier-1]*(u===g.player?1:KH_BALL.mate)*T2K.discharge*t2charge(u);
+    const amt=KH_BALL.mul[s.tier-1]*(khOrLegacyBot(g,u)?KH_BALL.mate:1)*T2K.discharge*t2charge(u);
     const q=khMgFly(g,u,s,t,{hit:(e,main)=>{
       const was=u.dmg,args=[g,u,e,main?amt:amt*KH_BALL.side,{khFrom:'m_chain',khOr:1,khExtra:1}];
       if(g.led)ledRun(g,u,s.id,dealDmg,null,args,0);else dealDmg(...args);
@@ -233,7 +233,9 @@ khOrDefine('mage2',{
 });
 /* ---------- 时空行者护腕：瞬步不断读条，落地后一次读条可以边走边放 ---------- */
 function khMgDodge(g,u){
-  return u.kind==='bot'&&u!==g.player&&u.flags?.khOrCom==='mage'&&
+  const party=g.kind==='dungeon'&&!g.raid&&khProcActor(g,u);
+  return (party&&(u.flags?.khOrange==='mage1'||u.flags?.khOrCom==='mage')||
+    khOrLegacyBot(g,u)&&u.flags?.khOrCom==='mage')&&
     (u.mx||u.my)&&!hasBuff(u,'root')&&khOrSkate(g,u,u.cast.id);
 }
 {
@@ -246,7 +248,7 @@ function khMgDodge(g,u){
       if(s.left&&!s.cast&&!open(g,s))s.left=0;
     },
     start(g,u,s,id,c){if(open(g,s)){s.cast=c;s.used=0}},
-    // 伙伴保留原来的躲避路线。用瞬步触发护腕时不额外位移，也不触发瞬步天赋。
+    // 全自动用瞬步保护读条，保持已选定的避险路线。手动瞬步仍按摇杆方向移动。
     release(g,u,s,id){if(id==='m_blink'&&s.guard)return true},
     after(g,u,s,id){
       if(id==='m_blink'){
@@ -271,7 +273,7 @@ function khMgDodge(g,u){
         return;
       }
       if(s.cast===c){if(push)s.used=1;return true}
-      if(u.kind==='bot'&&u!==g.player){
+      if(khOrLegacyBot(g,u)||khFiveAuto(g,u)){
         // 正在移动且这一条确实要被打断才交瞬步。冰面能保住的读条不重复付费。
         if(s.guard||!push||id!==c.id||hasBuff(u,'root')||/^(arena|bg|pvp)$/i.test(g.mode)||
            c.sk.tg==='enemy'&&!khOrFoe(g.byId[c.tid])||

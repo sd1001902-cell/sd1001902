@@ -108,7 +108,7 @@ khOrDefine('priest1',{
       if(khAtoneOn(g,s,p))n+=h<1;
       else if((!(p.shield>0)||p.shK==='p_prayer')&&h<.95&&(!bare||h<bare.hp/bare.hpMax))bare=p
     }
-    // 通常先群疗、救急或省蓝。英雄蚩尤的大雾会频繁打断读条，跟车的护佑队友先用瞬发庇护。
+    // 通常先群疗、救急或省蓝。英雄蚩尤大雾的跟车瞬发盾保留原判定。
     const urgent=wounded>=3||low<KH_PRI.atone.safe||u.res<u.resMax*KH_PRI.atone.mana||
        u.sk.includes('p_purify')&&!(u.cds.p_purify>0)&&g.party.some(p=>p.alive&&hasBuff(p,'dot'));
     const escort=g.heroic&&g.m7?.fog&&u.kind==='bot'&&u!==g.player;
@@ -198,7 +198,7 @@ function khCalmRead(g,u,id){
   let c=SK[id]&&!SK[id].burst?skv(u,id,'cast'):0;
   if(c>0&&u.t2)c=tal2Cast(g,u,id,c);
   if(c>0&&khSuOn(g,u))c=khSuCast(g,u,id,c);
-  return c>0&&!(u===g.player&&khReady(g,id))
+  return c>0&&!khReady(g,id,u)
 }
 khOrDefine('priestC',{
   tick(g,u,s){s.cast=u.cast;if(s.until&&s.until<=g.t)s.until=0},

@@ -1,8 +1,7 @@
-/* 接在打断之后。只替代玩家的 PvE 出手顺序，目标、走位和是否开启自动由上层决定。
+/* 接在打断之后。使用共用 PvE 出手顺序，目标、走位和是否开启自动由上层决定。
    机制站位和避险期间 holdPosition 为真，即使影返能越过影步冷却也不能移位。 */
 function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
-  if (u!==G.player || (u.cls!=='warrior' && u.cls!=='rogue') ||
-      (G.kind!=='field' && G.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(G.mode)) return false;
+  if (!khProcActor(G,u) || (u.cls!=='warrior' && u.cls!=='rogue')) return false;
   if (!u.alive || u.cast || u.dash || u.stun>0 || u.kb || u.swal>0) return true;
   if (!khFrontEnemy(u,tg) || tg.def?.sunk || u.target!==tg.id) {
     // 野外主动寻怪、开怪沿用原来的接敌逻辑。
@@ -11,7 +10,8 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
   const gap=dist(u,tg)-tg.r, close=gap<=u.r+MELEE_R, big=tg.kind==='boss'||foes.length>1;
   const has=id=>u.sk.includes(id);
   const go=id=>has(id) && castSk(G,u,id)==='ok';
-  const shift=!holdPosition && !hasBuff(u,'root');
+  const gathering=G.tw && u===G.tank && ksPullGathering(G) && !G.tw.chain.joinedAt;
+  const shift=!holdPosition && !gathering && !hasBuff(u,'root');
   const anchor=G.kind==='field' && G.autoOpt;
   const safe=(x,y)=>(!anchor || len2(x-anchor.ax,y-anchor.ay)<=anchor.r) &&
     !G.zones.some(z=>z.team===u.team && inZone(z,x,y,u.r));
@@ -30,7 +30,9 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
       }
     }
     if (!tg.alive || u.gcd>0) return true;
-    if (gap<=135 && khReady(G,'w_quake') && go('w_quake')) return true;
+    // 连拉途中不能把追兵晕在桥上，也不应反向冲回上一组。
+    if (gathering){if(close)go('w_slash');return true}
+    if (gap<=135 && khReady(G,'w_quake',u) && go('w_quake')) return true;
     if (!close) {
       if (gap>u.r+60 && shift && !G.zones.length && safe(tg.x,tg.y)) go('w_charge');
       return true;
@@ -38,8 +40,8 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
     if (big) go('w_rage');
     if(khWarSudden(G,u)&&go('w_rend'))return true;
     // 满破甲即使已被重斩引爆，也保留这次强化。不要让普通耗怒技抢走血刃。
-    if (khReady(G,'w_cleave') && go('w_cleave')) return true;
-    if (khReady(G,'w_bloodblade')) {
+    if (khReady(G,'w_cleave',u) && go('w_cleave')) return true;
+    if (khReady(G,'w_bloodblade',u)) {
       if (!go('w_bloodblade')) go('w_slash');
       return true;
     }
@@ -63,9 +65,9 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
 
   if (u.hp<u.hpMax*.85 && tg.target===u.id) go('r_evade');
   const d=tg.r+u.r+6, backSafe=shift && safe(tg.x-dcos(tg.face)*d,tg.y-dsin(tg.face)*d);
-  const ret=khReady(G,'r_step');
+  const ret=khReady(G,'r_step',u);
   if (ret) {
-    const z=khShade(G);
+    const z=khShade(G,u);
     if (shift && z && dist(z,tg)-tg.r<=u.r+MELEE_R && behind(z,tg) && safe(z.x,z.y) &&
         (u.res<=u.resMax-30 || z.until-G.t<2 || hasBuff(u,'flurry') || u.flags.t_shadowloop)) go('r_step');
   } else if (backSafe && gap<300 && (u.flags.shcrit || u.flags.t_poisonstep || !behind(u,tg))) go('r_step');
@@ -78,7 +80,7 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
   if (u.gcd>0) return true;
   // 风影会让普通近战也强制绕背。机制站位时不要被它拖出安全点。
   if (!backSafe && u.flags.t_windshadow && hasBuff(u,'flurry') && !behind(u,tg)) return true;
-  const cp=u.cp||0, proc=khReady(G,'r_poison'), fin=khReady(G,'r_exec');
+  const cp=u.cp||0, proc=khReady(G,'r_poison',u), fin=khReady(G,'r_exec',u);
   if (proc && go('r_poison')) return true;
   if (tg.hp>900*tg.pow && go('r_cloud')) return true;
   // 满层时蚀心每次都额外结算 1.9 秒毒伤，至少有一星就可收割。

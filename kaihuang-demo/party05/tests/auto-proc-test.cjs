@@ -1,5 +1,5 @@
 'use strict';
-// node tests/auto-proc-test.cjs [index.html]。全自动照常触发主修强化，伤害约为手动循环的九成。
+// node tests/auto-proc-test.cjs [index.html]。全自动照常触发主修强化，野外维持原有倍率，五人本与秘境按本人面板。
 // 18 个主修各打一段木桩。手动、基础自动、团本、竞技场、战场和电脑队友不吃全自动的折扣。只用内存里的临时角色。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
@@ -61,17 +61,19 @@ function run(){
     check.ok(Math.abs(k-want[cls][ti])<=.06&&k<1.03,cls+ti+' 全自动是手动的 '+k.toFixed(3)+'，应在 '+want[cls][ti]+' 上下');
     lines.push(cls+ti+' '+k.toFixed(2));
   }
-  // —— 只折玩家在野外和五人本全自动的伤害，治疗、护盾和别的模式照旧 ——
+  // —— 野外保留原倍率。普通五人本和秘境使用相同的自动与手动伤害倍率 ——
   for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
-    const {g,p,b}=stage(cls,ti,'manual'),mate=mkHero(g,charStats(hero(cls,ti)),30,30,false);
+    const {g,p,b}=stage(cls,ti,'manual'),mate=mkHero(g,charStats(hero(cls,ti)),p.x,p.y,false);
+    mate.target=p.target; // 惩戒区分主副目标，猎人按距离计算。
     for(const kind of ['field','dungeon','arena','bg']){
       g.kind=kind;g.auto=false;const pve=kind==='field'||kind==='dungeon';
       const read=()=>[khSpecScale(g,p,'dmg'),khSpecScale(g,p,'heal'),khSpecScale(g,p,'ward'),heroMul(g,mate,b,{})],hand=read();
       const own=heroMul(g,p,b,{});g.auto=true;const now=read();
       check.deepEqual(now.slice(1),hand.slice(1),cls+ti+' '+kind+' 治疗、护盾或队友变了');
-      check.ok(Math.abs(now[0]/hand[0]-(pve?KH_AUTO_DMG[cls][ti]:1))<1e-9);
-      check.ok(Math.abs(heroMul(g,p,b,{})/own-(pve?KH_AUTO_DMG[cls][ti]:1))<1e-9);
-      check.equal(khProcActor(g,p),pve);check.ok(!khProcActor(g,mate));
+      check.ok(Math.abs(now[0]/hand[0]-(kind==='field'?KH_AUTO_DMG[cls][ti]:1))<1e-9);
+      check.ok(Math.abs(heroMul(g,p,b,{})/own-(kind==='field'?KH_AUTO_DMG[cls][ti]:1))<1e-9);
+      check.equal(khProcActor(g,p),pve);check.equal(khProcActor(g,mate),kind==='dungeon');
+      if(kind==='dungeon')check.equal(heroMul(g,mate,b,{}),heroMul(g,p,b,{}),cls+ti);
     }
   }
   // 折扣改成一半：手动、基础自动、竞技场、战场、团本一点不变，只有全自动跟着变

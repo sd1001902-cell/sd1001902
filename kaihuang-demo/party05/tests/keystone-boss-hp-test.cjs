@@ -71,7 +71,7 @@ function run(){
     const base=sample(dg,0,false);assert.deepEqual(sample(dg,0,true),base);
     for(let lv=2;lv<=20;lv++){
       const k=bonus(dg,lv);
-      const factor=1.045**(lv-2)*k;
+      const factor=1.069**(lv-2)*k;
       const before=lv<=5?lv+3:lv<=15?8+(cap[dg]-8)*(lv-5)/10:cap[dg]+(6-cap[dg])*(lv-15)/5;
       assert.equal(k,(1+before/100)*(lv>=15?extra[dg][0]:1));
       assert.ok(factor>last&&k>1&&k<=1.23);last=factor;
@@ -88,7 +88,9 @@ function run(){
         assert.equal(other,id);assert.equal(power,pow);
         if(MOB[id]?.boss){
           assert.ok(Math.abs(health-hp*k)<1.2,dg+' '+id+' '+lv);
-          assert.ok(Math.abs(health-baseMobs[i][1]*ksBossHpRatio(dg,lv))<2,dg+' 实战与预览倍率');
+          // 两端生命分别取整，二层的半点舍入误差也会随预览倍率放大。
+          const ratio=ksBossHpRatio(dg,lv);
+          assert.ok(Math.abs(health-baseMobs[i][1]*ratio)<=.5*(1+ratio)+1e-8,dg+' 实战与预览倍率');
           bosses++;
         }else{assert.equal(health,hp);ordinary++}
       });

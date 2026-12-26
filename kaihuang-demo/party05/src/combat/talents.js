@@ -420,7 +420,7 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
         ev(G, { k: 't2', e: 'hexflame', u: u.id, x: tg.x, y: tg.y }); return true;
       }
       if (f.t_prayershield) {
-        const ids=[],v=700*khSuWardMul(G,u,id)*(1+skb(u,'p_ward','dmg'))*(u===G.player?khSpecScale(G,u,'ward'):1)*u.pow*.4*(empowered?.legacy?1.25:empowered?.mult||1);
+        const ids=[],v=700*khSuWardMul(G,u,id)*(1+skb(u,'p_ward','dmg'))*khSpecScale(G,u,'ward')*u.pow*.4*(empowered?.legacy?1.25:empowered?.mult||1);
         for(const p of G.party)if(p.alive&&dist(u,p)<=HEAL_RANGE&&p.shield<v){
           p.khWardSource=null;p.shU=u.id;p.shK=id;p.shield=v;p.shieldT=12;p.wardBy=0;p.t2ward=u.id;ids.push(p.id)
         }
@@ -471,7 +471,7 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
       if (at !== u) engage(G, at, u);
       for (const e of t2foes(G, u, at.x, at.y, 150)) { if (khStatusHit(G, u, e, 180 * m * T2K.firering, {})) addBuff(e, 't_burn', 4, { dps: T2K.burn * m * u.pow, by: u.id, acc: 0 }) }
       if (f.hotstreak) {
-        if (u===G.player && (G.kind==='field' || G.kind==='dungeon')) khArcFire(G,u,1);
+        if (khProcActor(G,u)) khArcFire(G,u,1);
         else khOldStreak(G,u);
       }
       ev(G, { k: 't2', e: 'firering', u: u.id, x: at.x, y: at.y }); return true;
@@ -553,13 +553,15 @@ function tal2Proj(G, u, tg, p, r) {
   const f = u.flags, S = u.t2s; u.t2p = null;
   if (f.t_kindling && p.khFrom === 'm_bolt' && r) S.kin = r < 0 ? 0 : (S.kin || 0) + 1;
   if (p.t2hs && f.t_chase && p.khLanded && tg.alive) {
-    const dmg=p.dmg*T2K.chase;
+    // 追焰不经过套装的直伤结算，按本次出手完整的焰心伤害分击。
+    const base=p.khBoost?.data?.pyroOnHit?p.dmg*KH_PYRO_PROC_DMG:p.dmg;
+    const dmg=base*T2K.chase;
     addProj(G,u,tg,'fire',720,{dmg,t2sub:1});
     // 炎系副修不再能学连环电。追焰额外分击已交战目标，脱战时取消，不再触发强化。
     if(p.khFrom==='m_pyro'&&(G.kind==='field'||G.kind==='dungeon')){
       let n=0;
       for(const e of t2foes(G,u,tg.x,tg.y,130))if(e!==tg&&e.combat){
-        addProj(G,u,e,'fire',720,{dmg:p.dmg*T2K.chaseSpread,t2sub:1,khExtra:1,khBasic:1});
+        addProj(G,u,e,'fire',720,{dmg:base*T2K.chaseSpread,t2sub:1,khExtra:1,khBasic:1});
         if(++n===6)break;
       }
     }
@@ -572,7 +574,6 @@ function t2EndEffects(u) {
   u.t2z.length = 0;
   S.quake = S.phx = S.rl = S.loc = null;
   S.bz = S.dis = 0;
-  if(S.ksThunder)delete S.ksThunder;
 }
 function tal2Tick(G, u, dt) {
   const f = u.flags, S = u.t2s, C = u.t2c;
@@ -669,7 +670,6 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
       if (ready('w_mount') && big && (u === G.tank || G.party.length === 1) && (u.hp < u.hpMax * .6 || hurt(.6) >= 2)) go('w_mount');
       if (ready('w_army') && big && dist(u, tg) - tg.r < 400 && go('w_army')) return true;
       if (f.t_tripquake && !S.quake && u.res >= 40 && near(135) >= 1 && go('w_quake')) return true;
-      if (G.ks && u === G.tank && tal2KsPull(G, u, tg, foes, f, ready, go)) return true;      /* 山海秘境：开怪、第二波、可选小怪先群嘲 */
       if (f.t_throwtaunt && (u === G.tank) && ready('w_taunt')) { let loose = 0; for (const e of foes) if (e.target !== u.id && e.kind === 'mob') loose++; if (loose >= 2) { go('w_taunt') } }
       break;
     case 'paladin': {
@@ -682,7 +682,6 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
         if (f.t_overflow && still && u.stk && u.stk.id === 'glow' && u.stk.n >= 5 && hurt(.75) >= 1) { let low = null, lv = 2; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } u.ftarget = low.id; if (go('pl_light')) return true }
       }
       if (ready('pl_ray') && go('pl_ray')) return true;
-      if (G.ks && u === G.tank && tal2KsPull(G, u, tg, foes, f, ready, go)) return true;      /* 山海秘境：跑掉一只就号令，瞄跑得最远的 */
       if (f.t_masstaunt && u === G.tank && ready('pl_taunt')) { let loose = 0; for (const e of foes) if (e.target !== u.id && e.kind === 'mob') loose++; if (loose >= (G.ks ? 1 : 2)) go('pl_taunt') }      /* 山海秘境：跑掉一只就号令 */
       break;
     }

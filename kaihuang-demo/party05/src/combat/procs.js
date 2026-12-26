@@ -1,4 +1,4 @@
-/* PvE 的一次性强化。只挂在本局 G，不进人物存档、队友档案和跨图状态。
+/* PvE 的一次性强化。只挂在本局的施法者身上，玩家沿用 G，不进人物存档、队友档案和跨图状态。
    普攻、装备追击、持续伤害、额外弹道没有 khFrom，不会递归触发。 */
 const KH_PROCS = Object.freeze({
   mage:    {id:'m_pyro',   name:'焰心', color:'#ff9957', reset:true,  desc:'炎弹暴击后，炎爆立即就绪，每 8 秒最多一次。下一发炎爆瞬发，只耗四成法力，直接伤害提高 25%。'},
@@ -11,7 +11,7 @@ const KH_PROCS = Object.freeze({
 for (const x of Object.values(KH_PROCS)) { x.dur=8; x.instant=true; Object.freeze(x) }
 function khProcInfo(cls) { return Object.hasOwn(KH_PROCS,cls) ? KH_PROCS[cls] : null }
 function khProcActor(g,u) {
-  return !!g && !!u && g.player===u && u.alive && g.state==='play' &&
+  return !!g && !!u && (g.player===u || khPartyUnit(g,u)) && u.alive && g.state==='play' &&
     (g.kind==='field' || g.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(g.mode);
 }
 // 开怪第一击可能先于封场落地，首领 ID 在两者之间保持不变。
@@ -56,64 +56,70 @@ function khMainSet(ch,ti){
   if(ch.bar && khSpec(ch)?.ti!==before)khMainBarRefresh(ch);
   return true;
 }
-function khResetPaths(g){
-  if(g.player?.cls==='warrior')g.player.khSuddenUntil=0;
-  if(g.player?.queue?.khProc)g.player.queue=null;
-  g.khProc=g.khPathState=g.khGlint=null;
+function khFiveParty(g){
+  return !!g && g.kind==='dungeon' && !g.raid && !g.big && !/^(arena|bg|pvp)$/i.test(g.mode);
 }
-/* 全自动照常触发和消耗主修强化，伤害按主修打个折：自己按要比挂机强一成，木桩上全自动约为手动循环的九成。
-   原来就不止九成的主修保持原样。只折伤害，治疗和护盾不折。秘境雷法队友始终按自动算。 */
+function khPartyUnit(g,u){
+  return u?.kind==='bot' && u.team===0 && khFiveParty(g) && g.byId?.[u.id]===u;
+}
+function khOwner(g,u){
+  return u===g?.player?g:u;
+}
+function khResetPaths(g,u=g?.player){
+  const owner=khOwner(g,u);
+  if(u?.cls==='warrior')u.khSuddenUntil=0;
+  if(u && khFiveParty(g))u.khPyroIcd=0;
+  if(u?.queue?.khProc)u.queue=null;
+  if(owner)owner.khProc=owner.khPathState=owner.khGlint=null;
+}
+// 野外及原有非五人场景保留既有自动倍率。五人本与秘境同一次出招只看主修与投入。
 const KH_AUTO_DMG={warrior:[.99,.89,.905],paladin:[.99,.97,.9],hunter:[.92,.9,1],rogue:[.89,.97,.99],priest:[1,.9,.915],mage:[.925,.9,.955]};
 function khSpecScale(g,u,key){
   const p=khPath(g,u);
-  return p?p.power[key]*((g.auto||u!==g.player)&&key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1):1
+  if(!p)return 1;
+  const scale=g.auto && !khFiveParty(g) && key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1;
+  return p.power[key]*scale;
 }
-// 只让五人秘境的雷法队友沿用雷电过载的 before / after。强化状态跟着各自的天赋，
-// 不占用玩家的提示、预按或强化栏。死亡由 t2EndEffects 清理，整队重试由 setupStage 清理。
-function khKsThunder(g,u){
-  return !!g?.tw && !!g.ks && !g.raid && g.kind==='dungeon' && g.state==='play' &&
-    u?.kind==='bot' && u.team===0 && u.alive && u.cls==='mage' && u.flags?.khBranch===3 &&
-    u.flags.khInvest>=5 && !!u.t2s && !/^(arena|bg|pvp)$/i.test(g.mode);
+// 只读入口不会创建状态。重绑、切换主修、跨场和死亡时不允许延用旧的强化。
+function khPathOf(g,u){
+  if(!u?.flags?.khBranch || !khProcActor(g,u))return null;
+  const p=khOwner(g,u).khPathState;
+  return p && p.owner===u.id && p.cls===u.cls && p.ti===u.flags.khBranch-1 &&
+    p.pts===u.flags.khInvest && p.stage===g.stage && p.arena===khProcArena(g)?p:null;
 }
 function khPath(g,u){
-  if(!u?.flags?.khBranch)return null;
-  const bot=khKsThunder(g,u);
-  if(!bot && !khProcActor(g,u))return null;
+  if(!u?.flags?.khBranch||!khProcActor(g,u))return null;
+  const found=khPathOf(g,u);
+  if(found)return found;
   const ti=u.flags.khBranch-1,pts=u.flags.khInvest,d=khPathDef(u.cls,ti);
   if(!d||!(pts>=5))return null;
-  const ar=khProcArena(g),p=bot?u.t2s.ksThunder:g.khPathState;
-  if(p && p.owner===u.id && p.d===d && p.pts===pts && p.arena===ar && p.stage===g.stage)return p;
-  if(!bot)khResetPaths(g);
-  const path={owner:u.id,d,ti,cls:u.cls,pts,rank:Math.min(4,Math.floor(pts/5)),arena:ar,stage:g.stage,s:{},power:khPathPower(u,ti),active:Object.create(null)};
-  if(bot)u.t2s.ksThunder=path;
-  else g.khPathState=path;
-  return path;
+  khResetPaths(g,u);
+  return khOwner(g,u).khPathState={owner:u.id,d,ti,cls:u.cls,pts,rank:Math.min(4,Math.floor(pts/5)),
+    arena:khProcArena(g),stage:g.stage,s:{},power:khPathPower(u,ti),active:Object.create(null)};
 }
-function khValid(g,a){
-  return a && a.until-g.t>1e-7 && a.stage===g.stage && a.owner===g.player?.id &&
-    khProcActor(g,g.player) && a.arena===khProcArena(g) && g.player.sk.includes(a.info.id);
+function khValid(g,a,u=g?.player){
+  return a && khProcActor(g,u) && a.until-g.t>1e-7 && a.stage===g.stage && a.owner===u.id &&
+    a.arena===khProcArena(g) && u.sk.includes(a.info.id) && (a.legacy||khPathOf(g,u)?.active[a.info.id]===a);
 }
 function khReady(g,id,u=g?.player){
-  if(u!==g?.player){
-    const a=khKsThunder(g,u)&&khPath(g,u)?.active[id];
-    return a && a.until-g.t>1e-7 && u.sk.includes(id)?a:null;
-  }
-  const a=g?.khPathState?.active[id]||g?.khProc;
-  return a && a.info.id===id && khValid(g,a)?a:null;
+  const owner=khOwner(g,u);
+  const a=owner?.khPathState?.active[id]||owner?.khProc;
+  return a && a.info.id===id && khValid(g,a,u)?a:null;
 }
-function khProcCurrent(g){
-  if(!g?.khProc)return null;
-  if(khValid(g,g.khProc))return g.khProc;
-  const bag=g.khPathState?.active;
-  if(bag)for(const k in bag)if(khValid(g,bag[k]))return bag[k];
+function khProcCurrent(g,u=g?.player){
+  const owner=khOwner(g,u);
+  if(!owner?.khProc)return null;
+  if(khValid(g,owner.khProc,u))return owner.khProc;
+  const bag=owner.khPathState?.active;
+  if(bag)for(const k in bag)if(khValid(g,bag[k],u))return bag[k];
   return null;
 }
-function khClear(g,id){
-  const bag=g.khPathState?.active;
+function khClear(g,id,u=g?.player){
+  const owner=khOwner(g,u),bag=owner?.khPathState?.active;
   if(bag)delete bag[id];
-  if(g.khProc?.info.id===id){
-    g.khProc=null;
-    if(bag)for(const k in bag)if(khValid(g,bag[k]))g.khProc=bag[k];
+  if(owner?.khProc?.info.id===id){
+    owner.khProc=null;
+    if(bag)for(const k in bag)if(khValid(g,bag[k],u))owner.khProc=bag[k];
   }
 }
 function khProcView(g,id){
@@ -121,6 +127,8 @@ function khProcView(g,id){
   return a&&{...a.info,dur:a.dur,left:Math.min(a.dur,a.until-g.t),stacks:a.stacks};
 }
 function khProcEmit(g,u,d,k,refresh){
+  // 闪光和提示音只通知操作者。队友的强化留在本人状态，伤害与技能事件照常记录。
+  if(u!==g.player)return;
   ev(g,{k,u:u.id,id:d.id,cls:u.cls,name:d.name,color:d.color,refresh:!!refresh});
   if(k==='khProc'&&!refresh)g.khGlint={id:d.id,color:d.color,t:g.t};
 }
@@ -135,39 +143,42 @@ function khOffer(g,u,o={}){
   const a=Object.assign(prev||{},{info,dur,until:g.t+dur,owner:u.id,stage:g.stage,arena:p.arena,
     self:!!o.self,bypass:!!o.bypass,data:o.data||{},mult:o.mult||1,stacks:o.stacks||1,free:!!o.free});
   p.active[id]=a;
-  if(u!==g.player)return a;
-  g.khProc=a;
+  khOwner(g,u).khProc=a;
   khProcEmit(g,u,info,'khProc',!!prev);
   return a;
 }
 function khTickPaths(g,dt){
-  const u=g.player;
-  if(!khProcActor(g,u)){if(g.khProc||g.khPathState)khResetPaths(g);return}
+  khTickPath(g,g.player,dt);
+  if(khFiveParty(g))for(const u of g.party)if(khPartyUnit(g,u))khTickPath(g,u,dt);
+}
+function khTickPath(g,u,dt){
+  const owner=khOwner(g,u);
+  if(!khProcActor(g,u)){if(owner?.khProc||owner?.khPathState)khResetPaths(g,u);return}
   const p=khPath(g,u);
   if(p){
-    if(g.khProc)for(const k in p.active)if(!khValid(g,p.active[k]))khClear(g,k);
+    for(const k in p.active)if(!khValid(g,p.active[k],u))khClear(g,k,u);
     if(p.d.tick)p.d.tick(g,u,p,dt);
-  }else if(g.khPathState||(g.khProc&&!khProcCurrent(g)))khResetPaths(g);
+  }else if(owner.khPathState||(owner.khProc&&!khProcCurrent(g,u)))khResetPaths(g,u);
 }
 function khProcTake(g,u,a){
-  if(u!==g.player){
-    const p=khPath(g,u);
-    if(p?.active[a.info.id]===a)delete p.active[a.info.id];
-    return;
-  }
+  const owner=khOwner(g,u);
+  if(!a||a.owner!==u.id)return;
   if(g.night)ntSteal(g,u,a);
   if(a.stacks>1){
     // 上一枚冰刺可能尚未命中。余下的层数独立保存，后续按键不能改写空中的弹道。
     const next={...a,data:{...a.data},stacks:a.stacks-1};
-    g.khPathState.active[a.info.id]=next;
-    if(g.khProc===a)g.khProc=next;
-  }else khClear(g,a.info.id);
+    owner.khPathState.active[a.info.id]=next;
+    if(owner.khProc===a)owner.khProc=next;
+  }else khClear(g,a.info.id,u);
   if(u.queue?.khProc===a)u.queue=null;
   khProcEmit(g,u,a.info,'khProcUse');
 }
 function khHitPath(g,src,tg,n,crit,o){
-  const u=g.player;
-  if(!(src===u||tg===u)||!u?.flags?.khBranch||n<=0||o.khExtra||o.khEcho)return;
+  if(n<=0||o.khExtra||o.khEcho)return;
+  if(src?.flags?.khBranch)khHitFor(g,src,src,tg,n,crit,o);
+  if(tg!==src&&tg?.flags?.khBranch)khHitFor(g,tg,src,tg,n,crit,o);
+}
+function khHitFor(g,u,src,tg,n,crit,o){
   const p=khPath(g,u);
   if(!p?.d.hit||p.busy)return;
   p.busy=true;
@@ -200,17 +211,17 @@ function khProcOffer(g,u) {
   if(!khProcActor(g,u)||khPath(g,u))return false;
   const d=khProcInfo(u.cls);
   if(!d || !u.sk.includes(d.id))return false;
-  const prev=khProcCurrent(g);
+  const prev=khProcCurrent(g,u);
   if(d.reset)u.cds[d.id]=0;
   // 不给治疗无限重置群愈，若此前群愈仍在冷却，至少留出一秒操作。
   const dur=Math.max(d.dur,(u.cds[d.id]||0)+1), until=g.t+dur;
   if(prev){prev.until=until;prev.dur=dur}
-  else g.khProc={legacy:true,stacks:1,info:d,owner:u.id,stage:g.stage,arena:khProcArena(g),dur,until};
+  else khOwner(g,u).khProc={legacy:true,stacks:1,info:d,owner:u.id,stage:g.stage,arena:khProcArena(g),dur,until};
   khProcEmit(g,u,d,'khProc',!!prev);
   return true;
 }
 function khProcDirect(g,u,target,key) {
-  if(!key || u!==g.player)return;
+  if(!key || !khProcActor(g,u))return;
   if(u.cls==='mage' && key==='m_bolt'){
     // 炎弹暴击给焰心有间隔，高暴击时不会每发炎弹都接炎爆。
     if(g.t<(u.khPyroIcd||0))return;
@@ -222,12 +233,12 @@ function khProcDirect(g,u,target,key) {
      (u.cls==='hunter' && key==='h_aim') ||
      (u.cls==='rogue' && key==='r_cut' && behind(u,target)))khProcOffer(g,u);
 }
-// 对战双方沿用连珠的瞬发效果，不套用冒险中的增伤。副本队友保留自己的施法节奏。
+// 对战和原有十人战保留连珠。五人队友与玩家使用同一个焰心入口。
 function khOldStreak(g,u,shot){
   if(!u.alive)return;
   if(g.kind==='arena'||g.kind==='bg'){
     if(!u.sk.includes('m_pyro'))return;
-  }else if(u===g.player)return;
+  }else if(u===g.player||khPartyUnit(g,u))return;
   if(khV2Fire4(g,u)&&u.sk.includes('m_pyro')){
     const s=khSuState(u);
     let chain=1;
@@ -246,7 +257,7 @@ function khOldStreak(g,u,shot){
   ev(g,{k:'proc',u:u.id});
 }
 function khBotStreak(g,u){
-  return u!==g.player && g.kind!=='arena' && g.kind!=='bg' && !(khV2Fire4(g,u)&&u.sk.includes('m_pyro'));
+  return u!==g.player && !khPartyUnit(g,u) && g.kind!=='arena' && g.kind!=='bg' && !(khV2Fire4(g,u)&&u.sk.includes('m_pyro'));
 }
 function khProcQueue(g,u,id,use) {
   const q={id,t:.7};

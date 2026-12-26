@@ -88,11 +88,16 @@ function trial(){
     result(12,{deaths:1});assert.equal(plan(),1);
     result(12,{wipe:true});assert.equal(plan(),1);
     result(12);assert.equal(plan(),3,'正常清怪后恢复');
-    tank.name='墨云';xp(8);assert.equal(ksTankStyle(tank),'稳健');assert.equal(plan(),2);
+    tank.name='墨云';xp(8);assert.equal(ksTankStyle(tank),'稳健');
+    // 橙装实穿后平均装等跨过三拉线。先验证高装等，再固定在旧临界值对比性格。
+    assert.equal(plan(),3,'已穿橙装且上一波顺利时可以多拉');
+    for(const u of g.party)u.gear.il=51.9;
+    assert.equal(plan(),2);
     tank.name='铁山';xp(8);assert.equal(ksTankStyle(tank),'激进');assert.equal(plan(),3);
   }
   {
     const {g,plan,xp}=party();
+    for(const u of g.party)u.gear.il=51.9;
     xp(8);assert.equal(plan(),2);
     g.ks.go=true;g.t=g.ks.t0+50;assert.equal(plan(),3,'健康时可适度追赶');
     g.player.hp*=.4;assert.equal(plan(),1,'进度压力不能绕过安全条件');

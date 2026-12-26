@@ -110,11 +110,11 @@ function exercise(){
   }
   {
     const {u,g,e,cast}=duel('mage',1);
-    // 队友照旧：冰刺冷却 1 秒、寒弹瞬发。玩家自己靠玄霜，寒弹照常读条。
-    cast('m_ice');eq(u.cds.m_ice,bot?1:2.5);ok(critChance(g,u,e,{khFrom:'m_ice'})>1);
+    // 五人本双方靠玄霜强化冰刺，寒弹照常读条。
+    cast('m_ice');eq(u.cds.m_ice,2.5);ok(critChance(g,u,e,{khFrom:'m_ice'})>1);
     addBuff(e,'chill',4);
-    if(bot){u.mx=1;cast('m_bolt');ok(!u.cast);eq(g.proj.length,2)}
-    else{u.gcd=0;eq(castSk(g,u,'m_bolt'),'ok');ok(u.cast)}
+    u.mx=1;u.gcd=0;u.res=u.resMax;eq(castSk(g,u,'m_bolt'),'moving');
+    u.mx=0;cast('m_bolt');ok(u.cast);
   }
   {
     const {u,g,e,hit}=duel('mage',2);

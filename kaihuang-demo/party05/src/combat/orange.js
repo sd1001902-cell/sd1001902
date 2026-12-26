@@ -36,6 +36,8 @@ const khOrKeyId=k=>k.endsWith('C')?'khor_common_'+k.slice(0,-1):'khor_'+k.slice(
 function khOrReady(g,u){
   return !!u&&(u===g.player||u.kind==='bot'&&u.team===0)&&u.alive&&!!(u.flags?.khOrange||u.flags?.khOrCom)&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')
 }
+// 五人副本的队友使用玩家的主修和自动循环，其余队友沿用原有的橙装补偿。
+const khOrLegacyBot=(g,u)=>u.kind==='bot'&&u!==g.player&&!khPartyUnit(g,u);
 function khOrFresh(key,tier){return {key,id:khOrKeyId(key),tier,n:0,sum:0,list:[]}}
 function khOrState(u){
   const k=u.flags.khOrange,t=u.flags.khOrT||1;
@@ -163,7 +165,8 @@ function khOrLine(g,a,b,len,w,skip){
 // 橙装护盾：先于普通护盾挡伤害，挡下的算挂盾人的治疗。同一个人身上只留一层，新的更厚才换
 function khOrShield(g,u,t,amount,dur,kind,s){
   if(!t?.alive||!(amount>=1))return;
-  if(t.khOrShT>g.t&&t.khOrSh>=amount&&t.khOrShK!==kind)return;
+  const other=g.kind==='dungeon'&&!g.raid&&t.khOrShBy!==u.id;
+  if(t.khOrShT>g.t&&t.khOrSh>=amount&&(other||t.khOrShK!==kind))return;
   t.khOrSh=Math.round(amount);t.khOrShT=g.t+dur;t.khOrShK=kind;t.khOrShBy=u.id;t.khOrShAbs=0;t.khOrShId=s?.id||''
 }
 function khOrAbsorb(g,src,tg,d){
@@ -192,9 +195,17 @@ function khOrTick(g){
   }
   khOrFlush(g)
 }
-function khOrReset(g){
-  if(g.khOrQ)g.khOrQ.length=0;
-  for(const u of g.party){u.khOr=null;u.khOrC=null;u.khOrK=0;u.khOrKeep=0;u.khOrSh=0}
+function khOrReset(g,who){
+  // 五人副本换装只清自己的进度、追击和给队友的盾。整队重试时全部清掉。
+  if(g.raid||g.kind!=='dungeon')who=null;
+  if(g.khOrQ){
+    if(who)g.khOrQ=g.khOrQ.filter(q=>q.u!==who);
+    else g.khOrQ.length=0;
+  }
+  for(const u of g.party){
+    if(!who||u===who){u.khOr=null;u.khOrC=null;u.khOrK=0;u.khOrKeep=0}
+    if(!who||u.khOrShBy===who.id)u.khOrSh=0;
+  }
 }
 // 一次伤害结算完（含击杀）再打出排着的追加伤害
 // 嵌套的伤害（溅射、反弹）里不打，等最外层那一下结算完再打。

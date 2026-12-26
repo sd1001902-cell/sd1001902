@@ -32,9 +32,9 @@ function khRollSafe(g,u,tg,hold) {
   }
   return true;
 }
-// 玩家在 PvE 交由 AI 出手时的猎人循环。走位、转火、打断仍由调用方决定。
+// PvE 共用猎人循环。走位、转火、打断仍由调用方决定。
 function khHunterAI(g,u,tg,foes,still,hold=false) {
-  if (u!==g.player || u.cls!=='hunter' || (g.kind!=='field' && g.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(g.mode)) return false;
+  if (!khProcActor(g,u) || u.cls!=='hunter') return false;
   if (!t2ok(u,tg) || u.target!==tg.id || tg.fly || tg.down>0 || tg.m7down || tg.def?.sunk) return true;
   const has=id=>u.sk.includes(id), ready=id=>has(id) && !(u.cds[id]>0);
   const go=id=>ready(id) && castSk(g,u,id)==='ok';
@@ -46,8 +46,8 @@ function khHunterAI(g,u,tg,foes,still,hold=false) {
   const aim=stationary || u.t2s?.rollshot || ((u.mx||u.my) && khBurstKey(g,u)==='h_gale');
   const poison=f.t_toxicburst && hasBuff(tg,'poison',u.id);
   // 两种强化都能移动施放。爆裂陷阱在飞蝗结束前打出才能获得单体返还。
-  if (khReady(g,'h_bomb') && go('h_bomb')) return true;
-  if (khReady(g,'h_pierce') && go('h_pierce')) return true;
+  if (khReady(g,'h_bomb',u) && go('h_bomb')) return true;
+  if (khReady(g,'h_pierce',u) && go('h_pierce')) return true;
   if (go('h_locust')) return true;
   const group=foes.length>1 && foes.some(e=>e!==tg && e.alive && e.combat && dist(tg,e)-e.r<=110);
   if ((group || (u.res>=80 && tg.kind==='boss')) && go('h_rain')) return true;
@@ -62,7 +62,7 @@ function khHunterAI(g,u,tg,foes,still,hold=false) {
   }
   // 速射蓄势后接瞄射，移动时用速射触发狩猎本能。
   if (u.steady && aim && go('h_aim')) return true;
-  if ((f.steady || f.t_echo || f.venomshot || !stationary || khReady(g,'h_quick')) && go('h_quick')) return true;
+  if ((f.steady || f.t_echo || f.venomshot || !stationary || khReady(g,'h_quick',u)) && go('h_quick')) return true;
   if ((poison || !f.t_toxicburst || !has('h_quick')) && go('h_bomb')) return true;
   if (stationary && (!f.t_chainstring || group) && go('h_pierce')) return true;
   // 游猎的毒爆已就绪时先攒到能引爆，避免连续瞄射耗尽专注。

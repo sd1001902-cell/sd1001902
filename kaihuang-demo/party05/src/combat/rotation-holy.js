@@ -1,4 +1,4 @@
-/* 打断与机制指令已在 botAct 判断。只调整 PvE 玩家走 AI 时的优先级，保留队友原来的职责。 */
+/* 打断与机制指令已在 botAct 判断。五人本按主修与实际职责选择技能。 */
 // 咒焰消耗群愈的法力，单目标留给圣击、灼魂和焚魄。仅按能被同一发扫到的交战目标计算。
 function khHexPack(g,u,t,foes){
   if(g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return true;
@@ -6,8 +6,7 @@ function khHexPack(g,u,t,foes){
   return foes.some(e=>e!==t&&e.combat&&t2ok(u,e)&&!e.fly&&!(e.down>0)&&!e.m7down&&!e.def?.sunk&&dist(t,e)-e.r<=150);
 }
 function khHolyAI(G,u,tg,foes,still){
-  if(u!==G.player || !u.flags.khBranch || (u.cls!=='paladin' && u.cls!=='priest') ||
-     (G.kind!=='field' && G.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(G.mode))return false;
+  if(!khProcActor(G,u) || !u.flags.khBranch || (u.cls!=='paladin' && u.cls!=='priest'))return false;
   const role=roleOf(u), solo=G.party.length===1, f=u.flags;
   const has=id=>u.sk.includes(id), ready=id=>has(id)&&!(u.cds[id]>0);
   const use=(id,t)=>{
@@ -23,7 +22,7 @@ function khHolyAI(G,u,tg,foes,still){
     if(u.hp<u.hpMax*.5 && u.shield<=0)use('pl_ward',u);
     if(u.gcd>0 || u.cast)return false;
     // 壁垒只按有效治疗量给盾，满血时保留机会。喝令仍由坦克逻辑分配。
-    if(role==='tank')return u.hp<u.hpMax*.98 && !!khReady(G,'pl_light') && use('pl_light',u);
+    if(role==='tank')return u.hp<u.hpMax*.98 && !!khReady(G,'pl_light',u) && use('pl_light',u);
     if(role==='heal'){
       const low=khHolyLow(G,u);
       if(!low)return false;
@@ -33,8 +32,8 @@ function khHolyAI(G,u,tg,foes,still){
       if(hp<.4 || (hp<.6 && wounded>=2))use('pl_corona');
       const sick=khLightDue(G,u);
       if(sick && still && use('pl_light',sick))return true;
-      if(wounded>=2 && (khReady(G,'pl_dawn') || hp<.7) && use('pl_dawn'))return true;
-      const instant=khReady(G,'pl_light') || hasBuff(u,'t_corona') || khBurstKey(G,u)==='pl_beacon'
+      if(wounded>=2 && (khReady(G,'pl_dawn',u) || hp<.7) && use('pl_dawn'))return true;
+      const instant=khReady(G,'pl_light',u) || hasBuff(u,'t_corona') || khBurstKey(G,u)==='pl_beacon'
         || (f.t_overflow && u.stk?.id==='glow' && u.stk.n>=5);
       if(!solo && hp<.95 && instant && use('pl_light',low))return true;
       if(hp<.55 && still && use('pl_light',low))return true;
@@ -48,7 +47,7 @@ function khHolyAI(G,u,tg,foes,still){
     const judge=ready('pl_judge') ? khSkillCost(G,u,'pl_judge') : 0;
     if(full && u.res>=judge+khSkillCost(G,u,'pl_ray') && use('pl_ray'))return true;
     // 三印审判优先。烈日内保留裁决，终末宣判期间可用剑光快速补印。
-    if((full || khReady(G,'pl_judge')) && judge){
+    if((full || khReady(G,'pl_judge',u)) && judge){
       if(use('pl_judge')||u.res<judge)return true;
     }
     if(!full&&u.khSu?.sun>G.t&&khBurstKey(G,u)!=='pl_verdict'&&use('pl_strike'))return true;
@@ -65,11 +64,11 @@ function khHolyAI(G,u,tg,foes,still){
   if(u.cast || u.gcd>0)return false;
   if(role==='heal'){
     // 让常规驱散、单体治疗、坦克维持照常执行。强化群愈留给实际伤员。
-    if(solo || !G.khProc)return false;
+    if(solo || !khProcCurrent(G,u))return false;
     const low=khHolyLow(G,u);
     if(!low || low.hp>=low.hpMax*.95)return false;
-    if(khReady(G,'p_ward') && !low.shield && use('p_ward',low))return true;
-    if(khReady(G,'p_prayer') && !f.t_hexflame){
+    if(khReady(G,'p_ward',u) && !low.shield && use('p_ward',low))return true;
+    if(khReady(G,'p_prayer',u) && !f.t_hexflame){
       let wounded=0;
       for(const t of G.party)if(t.alive && t.hp<t.hpMax*.95 && dist(u,t)<=HEAL_RANGE)wounded++;
       if(wounded>=3 && use('p_prayer'))return true;
@@ -91,7 +90,7 @@ function khHolyAI(G,u,tg,foes,still){
   const durable=tg.kind==='boss' || tg.hp>600*tg.pow;
   if(durable && !d && ready('p_drain')){
     if(s || !f.sear || !has('p_smite') || !still || G.proj.some(p=>p.s===u.id && p.tid===tg.id && p.khDot==='sear')){
-      if(use('p_drain') || (khReady(G,'p_drain') && u.res<khSkillCost(G,u,'p_drain')))return true;
+      if(use('p_drain') || (khReady(G,'p_drain',u) && u.res<khSkillCost(G,u,'p_drain')))return true;
     }
   }
   if(f.t_hexflame && still && ready('p_prayer') && khHexPack(G,u,tg,foes) && use('p_prayer'))return true;

@@ -205,11 +205,14 @@ function trial(){
     grants+=out.crew.length;
     gear=team.map((u,j)=>{
       const kit=khBotProfile(CH,u.soc,u.name,u.cls,u.race,40,null,true).kit;
-      const il=khGuildIl(kit.eq);
-      check.ok(il>=after[j]&&kit.log.length<=6);
       const p=CH.meetStone.ks_0[j+1],role=roleOf(u);
+      const il=khGuildOutfit(p,40,true).il;
+      // 原装和实穿橙装分别对比。换下的个人装备仍可升级，不能被临时橙装写回。
+      check.ok(il>=after[j]&&kit.log.length<=6);
+      check.ok(khGuildIl(kit.eq)>=khGuildIl(u.gear.guildBase.eq));
+      check.ok(!Object.values(kit.eq).some(khIsOrange));
       const score=eq=>khGuildEffect(p,40,eq,role,p.sp).score;
-      check.ok(score(kit.eq)+1e-8>=score(heroEq(u)),'借装后职责评分倒退 '+u.name+' 第 '+(i+1)+' 趟');
+      check.ok(score(kit.eq)+1e-8>=score(u.gear.guildBase.eq),'借装后职责评分倒退 '+u.name+' 第 '+(i+1)+' 趟');
       return il;
     });
     check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));

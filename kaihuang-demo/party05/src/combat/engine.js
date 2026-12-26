@@ -56,7 +56,7 @@ function heroExtra(G, u, ps) {
     u.khRaidPower=u.khRaidTaken=1;
     if(u.kind==='pc')khRaidEquip(u,ps.gear?.il);
   }
-  if(u.kind==='bot' && G.kind==='dungeon' && u.lv>=3){
+  if(u.kind==='bot' && !u.khFive && G.kind==='dungeon' && u.lv>=3){
     u.sk[SK_SLOTS]=khBurstId(u,ps.tree??SK[ps.sk[SK_SLOTS]]?.ti??0);
   }
   const C = CLS[u.cls]; u.role = ps.role || C.role; u.thr = (u.role === 'tank' ? C.thr : 1) * (1 + (ps.thrK || 0)); u.dmgP = ps.dmgP || 1; u.healP = ps.healP || 1;
@@ -72,9 +72,9 @@ function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
   if(src.cls==='warrior')k*=khWarBossMul(G,src,tg,o);
   if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
-  if((src===G.player&&src.flags?.khBranch)||khKsThunder(G,src))k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
+  if(src.flags?.khBranch && (src===G.player||khPartyUnit(G,src)))k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
   // 破阵的部分重斩、普攻伤害转给双流血。与主修系数一样从 15 级逐步过渡。
-  if(src===G.player&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
+  if((src===G.player||khPartyUnit(G,src))&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
     k*=1-.30*clamp((src.lv-15)/25,0,1);
   const sd = hasBuff(tg, 'sunder', src.id); if (sd) k *= 1 + .05 * sd.n;
   if (hasBuff(tg, 'judged')) k *= 1.08;
@@ -139,9 +139,13 @@ function refreshHero(G, ps) {
   if(G.player.flags?.khLegend!==ps.flags?.khLegend||G.player.flags?.khForm!==ps.flags?.khForm||G.player.flags?.khWeapon!==ps.flags?.khWeapon)khLegendReset(G);
   // 秘境试炼两件各看各的，中途换过的那件这趟不算
   if(G.ks?.go){if(G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';if(G.ks.orCom!==ps.flags?.khOrCom)G.ks.orCom=''}
-  if(['khOrange','khOrT','khOrCom','khOrComT'].some(k=>G.player.flags?.[k]!==ps.flags?.[k]))khOrReset(G);
+  if(['khOrange','khOrT','khOrCom','khOrComT'].some(k=>G.player.flags?.[k]!==ps.flags?.[k]))khOrReset(G,G.player);
   if(String(G.player.flags?.khSuC)!==String(ps.flags?.khSuC)||G.player.flags?.khSu4!==ps.flags?.khSu4||G.player.flags?.khSu6!==ps.flags?.khSu6||G.player.flags?.khBranch!==ps.flags?.khBranch)khSuReset(G,G.player);
-  const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow * khPveK(G, ps.gear?.il); u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
+  khApplyHeroStats(G,G.player,ps);
+}
+// 换装和换队友使用同一张角色面板，生命按原比例保留。
+function khApplyHeroStats(G,u,ps) {
+  const C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow * khPveK(G, ps.gear?.il); u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
   u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
 }
 function mkMob(G, id, lv, x, y, o) {
@@ -188,7 +192,8 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);      // 竞技场：两边都是英雄，另算（22_arena.js）
   if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);            /* 战场：十六个英雄，另算（23_bg.js） */
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
-  if(src===G.player && G.khPathState?.id && !o.khSkill && !o.khWeapon){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
+  const path=khPathOf(G,src);
+  if(path?.id && !o.khSkill && !o.khWeapon){o.khSkill=path.id;o.khBoost=path.a||null}
   if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;   // 待战首领不吃溅射、地面残留和宠物伤害
   if (src?.khBasicAct && tg.team !== src.team && !tg.combat) return 0; // 自动基础技的穿透、顺劈不能拉到旁观怪
   if(G.ydRaid&&tg.team===1&&(ydLockedMob(G,tg)||tg.pk&&!tg.combat&&src?.team===0&&
@@ -240,7 +245,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (o.khReflected && d>0) {
     const incoming=Math.round(d); d=Math.round(incoming/2);
     const bounced=dealDmg(G,tg,src,incoming-d,{raw:1,khEcho:1,nocrit:1,thr:2});
-    if ((tg===G.player||tg.flags?.khSu2||tg.flags?.khSu6) && tg.cls==='warrior' && bounced>0) khFrontBlock(G,tg,src);
+    if ((tg===G.player||khPartyUnit(G,tg)||tg.flags?.khSu2||tg.flags?.khSu6) && tg.cls==='warrior' && bounced>0) khFrontBlock(G,tg,src);
   }
   let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0) + khShadowOverflow(G,src); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
   d = Math.floor(d + .5); let abs = 0;
@@ -280,7 +285,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1) * (G.raid&&src.kind==='bot'&&src.cls==='paladin'&&isTank(G,src)?1.8:1)); if (!tg.combat) engage(G, tg, src) }      /* 山海秘境：坦克对小怪仇恨加成（raid/keystone.js） */
   if(tg.team===0&&G.player?.flags?.khForm&&src?.team!==0)khLegendField(G,tg,d,abs-pathAbs);
   if(src===G.player&&src?.flags?.khForm)khLegendHit(G,src,tg,d+abs,crit,o);
-  if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
+  if ((tg === G.player || khPartyUnit(G,tg)) && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
   if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
   if (tg.cls === 'warrior' && d > 0) {
     // 超档的强度和减伤都不应降低受击回怒。护甲、吸收等其他减伤仍然有效。
@@ -294,7 +299,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   // 渗透和套装追加只给跳字标色。不能补写 o.khPoison，否则会重复触发天赋和增伤。
   const khPoisonText=src?.cls==='rogue'&&(khRogVenom(o)||!!o.khPoisonText);
-  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khPoisonText, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
+  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khPoisonText, khTint:o.khBoost?.info?.color||(o.khExtra&&path?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
   if(G.bp){
     const s=G.bp;
     if(src===G.player&&tg.team===1&&tg.id===src.target&&!o.khEcho&&!o.periodic)bpSelect(G,tg);
@@ -329,7 +334,7 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
   if(bk==='p_tide' && (!raw||periodic))amt*=1.35;
   if (src && src.healP > 1 && !raw) amt *= src.healP;
   if(periodic&&src?.sec)amt*=src.sec.heal;
-  if(src===G.player&&src?.flags?.khBranch&&(!raw||periodic))amt*=khSpecScale(G,src,'heal');
+  if(src?.flags?.khBranch&&(!raw||periodic))amt*=khSpecScale(G,src,'heal');
   const crit=!!(!raw&&src?.sec&&tg.alive&&tg.hp<tg.hpMax&&G.rnd()<src.crit);
   if(crit)amt*=1.6;
   if (!legend && src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);      /* 天赋第二层以后的治疗加成（21_tal2.js） */
@@ -340,10 +345,10 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
     r.heals+=full;r.over+=Math.max(0,full-v);
   }
   if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
-  if(!legend && src===G.player && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
+  if(!legend && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
   if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;
   if (!legend && src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);      /* 天赋第二层以后：加血攒层、给自己回一点（21_tal2.js） */
-  ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player && G.khPathState?.a?.info?.color });
+  ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:khPathOf(G,src)?.a?.info?.color });
   if(legend)return v;
   if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
   if(!periodic&&src?.flags?.khForm==='paladin1')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
@@ -356,13 +361,15 @@ function kill(G, u, src) {
   if (u.team === 1 && u.def.twin && twinDown(G, u)) return;      // 同命：先垂死，另一只也倒了才真死（第二个副本）
   if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;      /* 天倾墟：沉祝先倒了就沉进水里，等另两个祝也倒了才真死（23_mech7.js） */
-  if(u===G.player){khResetPaths(G);G.khBurst=null}
-  else if(u.kind==='bot')u.khBurst=null;
+  if(u===G.player||khPartyUnit(G,u)){
+    khResetPaths(G,u);
+    khOwner(G,u).khBurst=null;
+  }else if(u.kind==='bot')u.khBurst=null;
   // 同关重试不换关卡编号。仅在确认死亡后撤掉旧战斗的持续效果和临时层数。
   if (u.t2s) t2EndEffects(u);
   if (u.stk) u.stk = null;
   if (u.team === 1 && G.t2on && u.buffs.length) t2Spread(G,u);
-  if(u.team===1 && G.player?.cls==='priest')khHolyShatter(G,u);
+  if(u.team===1 && (G.player?.cls==='priest'||khFiveParty(G)))khHolyShatter(G,u);
   if(u.team===0){if(u.khSu)khSuReset(G,u);u.khSuVeils=null}
   u.khWardSource=null;u.khPathWall=null;
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
@@ -418,7 +425,8 @@ function khProjectileDamage(G,src,tg,p){
 function addProj(G, src, tg, kind, spd, o) {
   const p = Object.assign({ id: G.nid++, k: kind, x: src.x, y: src.y, px: src.x, py: src.y, tid: tg.id, s: src.id, spd, dmg: 0, phys: 0, slow: 0 }, o);
   if (src.khOrK && p.dmg) p.dmg *= src.khOrK;      /* 橙装的出手倍数跟着弹道走 */
-  if(src===G.player && G.khPathState?.id){p.khSkill=G.khPathState.id;p.khBoost=G.khPathState.a||null}
+  const path=khPathOf(G,src);
+  if(path?.id){p.khSkill=path.id;p.khBoost=path.a||null}
   if (src.khBasicAct) p.khBasic = true;
   G.proj.push(p);
 }

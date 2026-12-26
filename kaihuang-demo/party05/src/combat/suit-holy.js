@@ -56,7 +56,7 @@ const KH_V2_HOLY=(()=>{
     return (id==='p_ward'&&khV2(u,1,2)?up(s,1,.12):1)*(khV2(u,2,2)?up(s,2,.16):1)*(khV2(u,3,2)?up(s,3,.22):1)
   }
   const base=(u,id,v)=>v*(1+skb(u,id,'dmg'))*u.pow;
-  const standard=(g,u,s)=>base(u,'p_ward',700)*wardMul(g,u,s,'p_ward')*(u===g.player?khSpecScale(g,u,'ward'):1);
+  const standard=(g,u,s)=>base(u,'p_ward',700)*wardMul(g,u,s,'p_ward')*((u===g.player||khPartyUnit(g,u))?khSpecScale(g,u,'ward'):1);
   function healing(u,s,id){
     let m=1;
     if(s.key==='paladin1'){
@@ -86,7 +86,7 @@ const KH_V2_HOLY=(()=>{
   function spell(g,u,s,id){
     const hot=id==='hot',n=hot?120:id==='p_mend'?620:520;
     return base(u,hot?'p_hot':id,n)*healing(u,s,id)*(hot?u.sec?.heal||1:u.healP||1)*
-      (u===g.player?khSpecScale(g,u,'heal'):1)*(khBurstKey(g,u)==='p_tide'?1.35:1)
+      ((u===g.player||khPartyUnit(g,u))?khSpecScale(g,u,'heal'):1)*(khBurstKey(g,u)==='p_tide'?1.35:1)
   }
   function damage(g,u,t,v,periodic){
     const boss=t.kind==='boss'?(t.guardK>0?t.guardK:1)*(t.vulnT>0?t.vulnK:1):1;
@@ -535,7 +535,7 @@ const KH_V2_HOLY=(()=>{
       else if(t.alive){
         const b=addBuff(t,'drain',6,{by:u.id,dps:base(u,'p_drain',150),acc:0,leech:.5,lsk:'p_drain',
           khShatter:null,khReady:false,khDual:0,khOwner:null});
-        const p=u===g.player&&khPath(g,u);
+        const p=(u===g.player||khPartyUnit(g,u))&&khPath(g,u);
         if(p&&p.ti===2)b.khOwner=p.s
       }
       splash(g,u,t,smiteBase(g,u,s,t)*1.8)

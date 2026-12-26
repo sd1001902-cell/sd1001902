@@ -169,7 +169,7 @@ function ksNorm(id) {
   return KS_NORM[id] = [r[0] / s[0] * o[0], r[1] / s[1] * o[1]];
 }
 // 只提高秘境首领本体的生命。2 层 +5%，5 层 +8%，之后按每座秘境的限时余量逐层增加。
-// 15 层后时限不再增加。额外部分逐步收至 6%，叠加原本的每层 4.5% 后，生命仍逐层增加。
+// 15 层后时限不再增加。额外部分逐步收至 6%，叠加每层生命成长后，生命仍逐层增加。
 const KS_BOSS_15={ruins:18,xiong:17,xuangong:12,liubo:12,tiangui:16};
 // 15 层起，分别在原曲线上调整首领生命、伤害。低层、星陨遗迹和各地图时限不变。
 const KS_HIGH_BOSS={
@@ -183,8 +183,7 @@ function ksBossHpK(dg,lv) {
 }
 // 集合石显示相同首领相对 2 层的总倍率，避免后五层只显示新增部分产生误解。
 function ksBossHpRatio(dg,lv){
-  const base=KH_KEYSTONE.hpGrow||KH_KEYSTONE.grow;
-  return Math.pow(base,clamp(lv,KS_MIN,KS_TOP)-KS_MIN)*ksBossHpK(dg,lv)/ksBossHpK(dg,KS_MIN);
+  return twLevelHp(lv)*ksBossHpK(dg,lv)/ksBossHpK(dg,KS_MIN);
 }
 // 必经小怪分走 86% 镇压度，按血量分
 function ksReqShare(id) {
@@ -199,9 +198,9 @@ function ksReqShare(id) {
   return out;
 }
 function ksInit(G, id, o) {
-  const K = KH_KEYSTONE, lv = clamp(o.lv | 0, KS_MIN, KS_TOP), sc = Math.pow(K.hpGrow || K.grow, lv - KS_MIN), dk = Math.pow(K.grow, lv - KS_MIN);
+  const K = KH_KEYSTONE, lv = clamp(o.lv | 0, KS_MIN, KS_TOP), sc = twLevelHp(lv), dk = Math.pow(K.grow, lv - KS_MIN);
   G.hpT = K.talK * K.hp * sc;
-  G.dmgT = K.tald.slice();
+  // 五人本的层数伤害只用 dmgK，全队按本人防御结算。
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
   G.ks = { dg: id, lv, wk: weekKey(Date.now()), aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id,lv), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: G.dg.star ? {} : ksReqShare(id),
@@ -468,11 +467,15 @@ function ksReadyKick(u,e){
     dist(u,e)-e.r<=(s.range==='melee'?u.r+MELEE_R:s.range);
 }
 function ksKnow(g,u,a){
-  if(u.kind!=='bot'||!g.ks?.has[a])return 0;
+  if(!g.ks?.has[a])return 0;
+  // 秘境中玩家全自动以满熟练执行，实际手动输入不代办，队友读各自词缀记录。
+  if(u===g.player && khFiveAuto(g,u))return KH_MASTERY_CAP;
+  if(u.kind!=='bot')return 0;
   if(u.ksName!==u.name)ksBot(u);
   return khCrewLevel(u.ksXP[g.ks.dg+'_'+a]);
 }
 function ksExperience(g,u){
+  if(u===g.player && khFiveAuto(g,u))return KH_MASTERY_CAP;
   const aff=g.ks.aff;
   if(!aff.length)return 4;
   let xp=0;
@@ -521,7 +524,7 @@ function ksSafeStep(g,u,p,fire){
 }
 // 熟练队友被点燃时在安全距离内继续输出。毒池不会伤怪，不再主动拉怪进池。
 function ksPost(g,u,foes){
-  if(u.kind!=='bot'||u.ai.dz||g.ks.fire?.u!==u.id||!(u.ksRun<=g.t)||
+  if(!khFiveAuto(g,u)||u.ai.dz||g.ks.fire?.u!==u.id||!(u.ksRun<=g.t)||
     g.ks.fire.end-g.t<.45||u===g.tank||ksKnow(g,u,'bifang')<7||!ksSafeStep(g,u,u,true))return false;
   if(roleOf(u)==='heal'&&g.party.some(a=>a.alive&&a.hp<a.hpMax*.65))return false;
   return foes.some(e=>!e.reset&&!e.fly&&!(e.down>0)&&
