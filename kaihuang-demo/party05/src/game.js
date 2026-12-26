@@ -173,6 +173,8 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include trails/realm-paths.js */
 /* @include trails/topology.js */
 /* @include trails/travel.js */
+/* @include trails/pull-plan.js */
+/* @include trails/pull-chain.js */
 /* @include trails/overview.js */
 /* @include trails/realm-atlas.js */
 /* @include trails/encounter.js */

@@ -178,10 +178,13 @@ function m6FireOut(G, u) {      // 从火里出来往哪走：一圈圈找最近
 }
 function m6FarSpot(G, u) {      // 离队友和首领都远、又不贴墙角的地方
   let best = null, bs = -1e9; const B = G.boss, g = { x: 0, y: 0, r: 60 };
+  // 长图的入口桥也能走。巴蛇循迹只在首领平台内引开，避免把蛇带回上一间。
+  const gate=G.tw&&B?.mob==='tg_dashe'?rooms[groups[B.twIdx][0]].gate:null;
   for (let i = 0; i < 16; i++) for (const k of [1, 1.8]) { const a = i * TAU / 16; g.x = u.x + dcos(a) * 160 * k; g.y = u.y + dsin(a) * 160 * k; clampB(G, g);
+    if(gate!=null&&(!twIn(gate,...plane(g))||!twFree(G,...plane(u),...plane(g))))continue;
     let md = 1e9; for (const p of G.party) if (p.alive && p !== u) md = Math.min(md, len2(p.x - g.x, p.y - g.y)); if (B && B.alive) md = Math.min(md, len2(B.x - g.x, B.y - g.y) * 1.2);
     const sc = md - len2(g.x - u.x, g.y - u.y) * .15; if (sc > bs) { bs = sc; best = { x: g.x, y: g.y } } }
-  return best;
+  return best||{x:u.x,y:u.y};
 }
 function m6CleanSpot(G, e) {      // 首领该挪到哪：离它 230 码左右、首领落脚的地方和坦克站的地方（再往外 70 码，首领追到跟前正好停在落脚处）都离火远、离队友远
   const M = G.m6, tk = G.tank; let best = null, bs = -1e9; const g = { x: 0, y: 0, r: 110 }, q = { x: 0, y: 0, r: 20 };

@@ -101,12 +101,21 @@ function khShadowOverflow(G,u) {
 }
 /* 契兽：跟着主人，咬主人的目标；不会挨打，伤害算主人的 */
 function petTick(G, u, dt) {
-  const p = u.pet; p.px = p.x; p.py = p.y; p.actT += dt; const tg = G.byId[u.target], on = tg && tg.alive && tg.team === 1 && !tg.reset && (tg.combat || ((u.cast || u.act === 'shoot') && !(u === G.player && khManualPve(G))));
+  const p = u.pet; p.px = p.x; p.py = p.y; p.actT += dt;
+  const tg = G.byId[u.target], on = tg && tg.alive && tg.team === 1 && !tg.reset &&
+    (!ksPullHoldDps(G,u) || (u.mx||u.my) && !u.flags.t_beastking && ksPullSafe(G,u,tg)) &&
+    (tg.combat || ((u.cast || u.act === 'shoot') && !(u === G.player && khManualPve(G))));
   let gx = u.x - dcos(u.face) * 34 + 14, gy = u.y - dsin(u.face) * 34 + 16, stop = 10; p.tid = 0;
   if (on) { gx = tg.x; gy = tg.y; stop = tg.r + 26; p.tid = tg.id }
-  const dx = gx - p.x, dy = gy - p.y, d = len2(dx, dy);
-  if (d > 420 && !on) { p.x = u.x; p.y = u.y } else if (d > stop) { const st = Math.min(d - stop, 215 * dt); p.x += dx / d * st; p.y += dy / d * st; p.walk += st * .11; p.mv = 1; p.face = datan2(dy, dx) } else p.mv = 0;
-  p.t -= khPetDelta(G,u,dt)*(khBurstKey(G,u)==='h_pack'?2:1); if (on && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1, khFang:1 })) khArcBite(G,u,tg) }
+  let dx = gx - p.x, dy = gy - p.y, d = len2(dx, dy);
+  // 栈道转角直线不通才绕桥。途中停在拐点不能算已经贴到目标。
+  const recall = d > 420 && !on, detour = G.tw && !recall && !twFree(G,...plane(p),gx+SX,gy*KY+SY);
+  if (detour) {
+    const step=twStep(G,...plane(p),gx+SX,gy*KY+SY,stop);
+    dx=step.tx-SX-p.x;dy=(step.ty-SY)/KY-p.y;d=len2(dx,dy);stop=step.stop;
+  }
+  if (recall) { p.x = u.x; p.y = u.y } else if (d > stop) { const st = Math.min(d - stop, 215 * dt); p.x += dx / d * st; p.y += dy / d * st; p.walk += st * .11; p.mv = 1; p.face = datan2(dy, dx) } else p.mv = 0;
+  p.t -= khPetDelta(G,u,dt)*(khBurstKey(G,u)==='h_pack'?2:1); if (on && !detour && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1, khFang:1 })) khArcBite(G,u,tg) }
 }
 function mkHero(G, ps, x, y, me) {
   const C = CLS[ps.cls];

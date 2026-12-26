@@ -109,6 +109,7 @@ function unitUpdate(G, u, dt) {
   if (G.raid && u === G.player && (!(G.khSwingUntil > G.t) || (G.yd && G.yd.gaze))) return;
   if (u.cast || u.stun > 0 || u.dash || u.autoT > 0) return;
   const tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || !tg.combat) return;
+  if (ksPullHoldDps(G,u) && (!u.moving || !ksPullSafe(G,u,tg))) return;
   if (u.kind === 'bot' && u !== G.tank && G.t - G.pullT < .9) return;
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;

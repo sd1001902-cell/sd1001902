@@ -75,6 +75,8 @@ function khSaveFor(G,u,ids,id){
 }
 // 只补职业基础技。换槽不改变选择，卸下后停用，满印和连击点留给玩家。
 function khBasicReady(G, u, id, tid) {
+  // 点「坦克开怪」后的短途跟随不能因自动读条而掉队。手动输入已在 khFiveInput 交还控制权。
+  if(G.tw?.chain?.follow&&ksPullGathering(G))return false;
   if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || ((u.mx || u.my)&&!khOrSkate(G,u))) return false;
   if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
   if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;

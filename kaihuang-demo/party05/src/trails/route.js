@@ -158,16 +158,30 @@ function twHeading(g){
 function twMob(g,u){
  if(!u.alive||u.combat||u.reset||HUD.mapBig&&!g.pull)return;
  const p=g.player,t=g.tank?.alive?g.tank:p,q=g.tw;
+ if(ksPullGathering(g)){
+   const c=q.chain;
+   if(c.count<c.ids.length&&c.ids[c.count]===u.twIdx&&dist(t,u)<=127&&twFree(g,...plane(t),...plane(u))){
+     if(twPullRisk(g,c))return twPullStop(g,c);
+     engage(g,u,t);if(u.combat)twPullJoin(g,u.twIdx)
+   }
+   return
+ }
  const active=g.five.walk||g.five.order||g.auto&&!g.manual;
  const who=active?t:p;
  if(!who.alive||active&&q.next!==u.twIdx||dist(who,u)>(active?127:106))return;
- if(twFree(g,...plane(who),...plane(u)))engage(g,u,who)
+ if(twFree(g,...plane(who),...plane(u))){
+   const start=active&&!g.pull&&who===t;
+   if(start)twPlanPull(g);
+   engage(g,u,who);
+   if(start&&u.combat)twPullJoin(g,u.twIdx)
+ }
 }
 function twMarch(g,u){
  if(HUD.mapBig)return;
  const p=g.player,t=g.tank?.alive?g.tank:p,q=g.tw,lead=g.five.walk||g.five.order||g.auto&&!g.manual;
  if(lead&&q.next!=null&&!twBlast(g)){
  const [dx,dy]=twPackPoint(g,q.next);
+ if(u===t&&!q.chain&&dist(t,unproj(dx,dy))<480)twPlanPull(g);
  if(u===t||!t.alive){if(dist(t,p)>190&&u!==p&&dist(t,unproj(dx,dy))<dist(p,unproj(dx,dy)))return;twMove(g,u,dx,dy,6);return}
  if(u===p){twMove(g,u,dx,dy,137);return}
  }
@@ -199,6 +213,11 @@ function twRangedPos(g,u,t,A,front){
  return true
 }
 function twGuide(g,u){
+ if(u.team===0&&ksPullGathering(g)){
+   if(u===g.player&&g.manual&&g.tw.chain.follow&&!u.cast&&!u.dash&&!u.stun)
+     twMove(g,u,...plane(g.tank),106);
+   return
+ }
  if(!g.pull||u.stun>0||u.dash||u.ai?.dz||u===g.player&&g.manual&&!u.chase)return;
  if(g.boss?.mob==='badger'&&g.boss.fix?.id===u.id)return;
  const t=g.byId[u.target];
@@ -223,6 +242,7 @@ function twSpawn(g,i){
  twClamp(g,e);e.hx=e.px=e.x;e.hy=e.py=e.y;if(id==='ruins'&&zone!==12)twEncounterSpawn(g,e,zone,s.pack);else if(boss)twRealmSpawn(g,e,zone,s.pack);else twRealmMob(g,e,zone,s.pack);
  }}
 function twGenerate(g){
+ twDropChain(g);
  const q=g.tw,where=q.retryRoom??groups[q.next][0];
  if(q.retryRoom==null){q.skipped=groups.map(()=>false);q.reached=0}
  q.where=where;q.retryRoom=null;q.loaded=new Set();q.selectedRoom=null;
@@ -250,6 +270,7 @@ function twTick(g,dt){
  const waiting=g.dgId==='ruins'&&twEncounterTick(g,dt);
  const left=g.units.filter(e=>e.team===1&&e.alive);
  const fighting=left.some(e=>e.combat);
+ twPullTick(g,fighting);
  if(!fighting){
    if(g.pull){
      g.five.walk=g.five.order=false;

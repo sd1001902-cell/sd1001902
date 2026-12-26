@@ -95,7 +95,7 @@ function khBurstTick(g,manual){
   }
   // 基础自动只补普通技能，绝不代按爆发。五人本和野外全自动等接敌才用。
   const id=u.sk[SK_SLOTS];
-  if(!manual && !g.raid && !g.khBurst && u.alive && SK[id]?.burst && !(u.cds[id]>1e-7) &&
+  if(!manual && !g.raid && !g.khBurst && u.alive && SK[id]?.burst && !(u.cds[id]>1e-7) && !ksPullHoldDps(g,u) &&
      g.units.some(e=>e.team===1 && e.alive && e.combat && !e.reset && !e.fly && !(e.down>0)))castSk(g,u,id);
 }
 function khBurstCast(g,u,id,t,ct){
@@ -235,7 +235,7 @@ function khBotBurst(g,u,t,still){
        !(xp>=10 && active && urgent && hp<.9) && !(danger && active && hp<.8))return;
     if(xp>=7 && hp>.35 && (hasBuff(u,'wall')||hasBuff(u,'immune')))return;
   }else{
-    if(t.fly||t.down>0||t.m7down||t.def?.sunk)return;
+    if(t.fly||t.down>0||t.m7down||t.def?.sunk||ksPullHoldDps(g,u))return;
     const melee=CLS[u.cls].auto?.melee;
     if(dist(u,t)-t.r-u.r>(melee?70:460))return;
     if(xp>=4 && !urgent && ((t.guardK>0 && t.guardK<1) || g.r3?.inhale || g.r3?.dance))return;
@@ -243,7 +243,8 @@ function khBotBurst(g,u,t,still){
     if(xp>=9 && !urgent && elapsed<5 && id==='r_ambush' && !behind(u,t))return;
     const plan=g.ks?ksBurstPlan(g,u,t):0;
     if(!urgent && plan<0)return;
-    if(!urgent && !plan && !(xp>=6 && t.vulnT>0) && elapsed<3.8-3.5*skill)return;
+    // 聚怪已经花过时间。新接战目标不再重新等起手，仍尊重上面的词缀留招和距离检查。
+    if(!urgent && !plan && !(xp>=6 && t.vulnT>0) && elapsed<3.8-3.5*skill && !(g.tw && ksPullPacked(g)))return;
   }
   castSk(g,u,id);
 }

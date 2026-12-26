@@ -33,6 +33,7 @@ function test(mode){
       const m=q()?.K.B[j]||roster()[j];
       check.equal(u.meetSpec,TREE[m.c][m.sp].n);
       check.equal(roleOf(u),TREE[m.c][m.sp].role||'dps');
+      if(roleOf(u)==='tank')check.equal(ksTankStyle(u),ksTankStyle(m),'集合石的拉怪风格与实际进本一致');
       check.deepEqual(u.sk,MEET.sheet(m,LV_CAP).sk);
       check.equal(u.il,khGuildIl(heroEq(u)));
       check.deepEqual(heroEq(u),khGuildOutfit(m,LV_CAP,true).eq,'申请页与进本后的装备逐件一致');
@@ -68,6 +69,11 @@ function test(mode){
     check.match(view(),/data-ms-act="ksgo" data-v="" class="big" disabled/);
     press('ksgo');check.ok(!G&&CH.keystone.lv===11&&view().includes('已集结 2/5')&&view().includes('先选满五人'),'缺人不开、不塞人、不降层');
     hire();check.ok(view().includes('已集结 5/5'));
+    const style=ksTankStyle(roster()[0])+'型';
+    check.match(style,/^(稳健|均衡|激进)型$/);
+    check.ok(view().split('class="ms-recruit"')[0].includes(style),'固定队列表显示坦克风格');
+    press('kssel','m0');check.ok(view().includes('拉怪 · '+style),'选中固定队坦克查看风格');
+    press('kssel','m1');check.ok(!view().includes('拉怪 · '),'治疗不显示拉怪风格');
     check.equal(roster()[j].id,p.i);if(sp>=0)check.equal(roster()[j].sp,sp);
     const keep=snapshot();
     // 人满后指定替换另一个输出。不能为了收人自动顶掉第一人。
@@ -183,6 +189,13 @@ function test(mode){
   }
   if(mode==='join'){
     press('kstab','find');check.ok(!view().includes('"ksgo"'));
+    const withTank=ksGroups().slice(0,5).find(g=>g.mem.some(m=>m.r==='tank'));
+    if(withTank){
+      const p=socWorld().P[withTank.mem.find(m=>m.r==='tank').i];
+      press('kssel','c'+withTank.id);
+      check.ok(view().includes('拉怪 · '+ksTankStyle(p)+'型'),'别人的队伍按在队坦克显示风格');
+      press('kssel','c'+withTank.id);
+    }
     const g=ksGroups().find(g=>g.low);check.ok(g);
     const i=ksGroups().indexOf(g);if(i>=5)press('kspage',1);
     press('kssel','c'+g.id);press('ksapply');

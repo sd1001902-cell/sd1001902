@@ -105,7 +105,12 @@ function khFiveWalk(G, u) {
 
 /* 指定寻路只走到首个未清区的入口，摇杆和施法都可立即接手。 */
 function khFiveInput(G) {
-  if(G.tw){const i=G.input;if(G.pull||i.press.length||i.pot||Math.hypot(i.mx,i.my)>.05||i.target||i.cycle)G.five.walk=G.five.order=false;return}
+  if(G.tw){
+    const i=G.input,control=i.press.length||i.pot||Math.hypot(i.mx,i.my)>.05||i.target||i.cycle||i.ftarget>=0;
+    if(control&&G.tw.chain)G.tw.chain.follow=false;
+    if(G.pull||control)G.five.walk=G.five.order=false;
+    return
+  }
   const I = G.input, F = G.five;
   if(G.stage.fork&&G.ks.star.order){
     if(Math.abs(I.mx)<=.05 && Math.abs(I.my)<=.05 && !I.press.length && !I.pot && !G.pull && G.tank?.alive)return;

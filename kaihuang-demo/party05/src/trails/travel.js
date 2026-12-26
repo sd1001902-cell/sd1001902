@@ -64,6 +64,7 @@ function twNextPack(g,ignore=-1){
  return index
 }
 function twSetGoal(g,i){
+ twDropChain(g);
  const q=g.tw;
  q.next=i;q.selectedRoom=null;q.hint=g.t+3.5;
  twLoad(g)

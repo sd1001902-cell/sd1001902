@@ -90,6 +90,34 @@ function exercise(){
   ksHud(ctx,G,HUD.map);ksDraw(ctx,G,1);
   G.ks.pools.length=0;G.ks.fire=null;
 
+  // 坦克气泡跟队伍框，不挤目标条。用单独的战斗时钟检验连续提示和立即改口。
+  {
+    const g={...G,tw:{},t:0},tank=g.tank,left=SAFE.l,width=LW;
+    const seen=[];
+    ctx.measureText=s=>({width:[...s].length*12});
+    ctx.fillText=(s,x,y,w)=>{
+      const f=HUD.frames[g.party.indexOf(tank)];
+      check.ok(x-w/2>f.x+f.w&&x+w/2<LW/2-97,'气泡让开队伍和目标血条');
+      seen.push(s);
+    };
+    const draw=()=>{seen.length=0;ksDrawPullCue(ctx,g);return seen.join('')};
+    ksPullCue(g,tank,'plan',1);check.equal(draw(),'');
+    ksPullCue(g,g.player,'plan',3);check.equal(draw(),'');
+    for(const [w,safe] of [[844,36],[640,54]]){
+      LW=w;SAFE.l=safe;hudLayout();
+      ksPullCue(g,tank,'plan',3);ksPullCue(g,tank,'gather',3);
+      check.match(draw(),/拉三组/);
+      g.t+=1.1;check.match(draw(),/聚怪中/);
+      ksPullCue(g,tank,'ready',3);check.match(draw(),/聚好了/);
+      ksPullCue(g,tank,'stop',1);check.match(draw(),/原地打/);
+      g.t+=2.1;check.equal(draw(),'');
+    }
+    LW=width;SAFE.l=left;hudLayout();
+    ksPullCue(g,tank,'plan',2);check.match(draw(),/拉两组/);
+    g.state='wipe';check.equal(draw(),'');
+    ksPullCue(g,tank,'clear');g.state='play';check.equal(draw(),'');
+  }
+
   // 打一遍：首领不发普通战利品，团灭弹的是秘境的弹窗
   let wipes=0,guard=0,atKill=null,counts=0;
   const priorCrew=crewAfterRun;

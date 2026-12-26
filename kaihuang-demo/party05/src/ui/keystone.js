@@ -164,9 +164,49 @@ const KS_ROLE_C = { tank: '#7fa8e0', heal: '#8fe08a', dps: '#e09070' }, KS_ROLE_
 const ksRoleChip = (r, cls) => '<i class="ksr' + (cls ? ' ' + cls : '') + '" style="--c:' + KS_ROLE_C[r] + '">' + KS_ROLE_G[r] + '</i>';
 const ksAffDots = aff => '<span class="ksdots">' + aff.map(a => '<i style="--c:' + KS_AFF[a].col + '" title="' + KS_AFF[a].n + '"></i>').join('') + '</span>';
 
+// 不写聊天记录，也不抢机制大字。每次合拉只占坦克队伍框旁一个气泡。
+function ksPullCue(g,tank,stage,count){
+  const q=g.tw;
+  if(!q||!g.ks)return;
+  if(stage==='clear'){q.pullCue=null;return}
+  if(tank!==g.tank||tank?.kind!=='bot'||!tank.alive||g.state!=='play')return;
+  const prev=q.pullCue,now=g.t;
+  if(stage!=='stop'&&!(count>=2))return;
+  if(prev?.stage===stage&&prev.count===count&&prev.until>now)return;
+  // 第一只怪过近时，仍给玩家留一秒看组数。停拉和就位应立即盖掉旧提示。
+  const show=stage==='gather'&&prev?.stage==='plan'?Math.max(now,prev.show+1):now;
+  const p=g.player,id=p.sk?.[SK_SLOTS];
+  const burst=roleOf(p)==='dps'&&SK[id]?.burst&&!(p.cds[id]>0)&&!khBurstLeft(g);
+  const life=stage==='gather'?(q.chain?.eta??5)+5:stage==='plan'?4:2;
+  q.pullCue={id:tank.id,stage,count,show,burst,until:show+life};
+}
+function ksDrawPullCue(c,g){
+  const a=g.tw?.pullCue,tank=g.tank;
+  if(!a||g.t>=a.until||g.state!=='play'||HUD.mapBig||!tank?.alive||tank.id!==a.id||g.boss?.alive&&g.boss.combat)return;
+  const f=HUD.frames[g.party.indexOf(tank)];
+  if(!f)return;
+  const stage=g.t<a.show?'plan':a.stage;
+  const x=f.x+f.w+8,y=f.y+f.h/2,maxW=LW/2-100-x;
+  if(maxW<36)return;
+  const n=a.count===3?'三':'两',col=stage==='ready'?'#a6f2bd':stage==='stop'?'#ffbd97':stage==='gather'?'#ffdc91':'#b9e2ff';
+  const short=stage==='plan'?'拉'+n+'组':stage==='gather'?'聚怪中':stage==='stop'?'原地打':'聚好了';
+  const full=stage==='plan'?'这波拉'+n+'组，跟上':stage==='gather'?'聚怪中，先留爆发':
+    stage==='stop'?'不再拉了，原地打':a.burst?'聚好了，开爆发':'聚好了，集火';
+  c.save();
+  c.font='600 12px '+FONT;
+  const msg=c.measureText(full).width+14<=maxW?full:short;
+  const w=Math.min(maxW,Math.ceil(c.measureText(msg).width)+14);
+  c.globalAlpha=Math.min(1,(a.until-g.t)/.25);
+  rr(c,x,y-11,w,22,6);c.fillStyle='rgba(12,20,26,.94)';c.fill();
+  c.strokeStyle=col;c.lineWidth=1;c.stroke();
+  c.fillStyle=col;c.beginPath();c.moveTo(x-5,y);c.lineTo(x+1,y-4);c.lineTo(x+1,y+4);c.fill();
+  c.textAlign='center';c.fillText(msg,x+w/2,y+4,w-8);c.restore();
+}
+
 /* —— 右上角小地图下面：倒计时、死亡、镇压度、词缀 —— */
 function ksHud(c, G, m) {
   const K = G.ks; if (!K) return;
+  ksDrawPullCue(c,G);
   const x = m.x, y = m.y + m.h + 6, w = Math.min(132, LW - SAFE.r - 6 - x), h = 52, left = K.limit - ksTime(G), over = left < 0;
   rr(c, x, y, w, h, 5); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = over ? '#b84a3a' : '#4f6f6a'; c.lineWidth = 1; c.stroke();
   txt(c, (over ? '+' : '') + ksMMSS(Math.abs(left)), x + 7, y + 17, '700 15px ' + FONTN, over ? '#ff8a70' : left < K.limit * .2 ? '#f0c060' : '#e8f4ec', 'left', 2);

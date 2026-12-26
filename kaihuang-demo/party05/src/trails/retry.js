@@ -3,6 +3,7 @@
 function twRetryStage(g){
   if(g.ks.done || g.ks.paid)return;
   const q=g.tw;
+  twPullFinish(g,true);
   q.retryRoom=q.where;
   if(g.state==='wipe')q.wipes=(q.wipes||0)+1;
   g.result='';g.endIn=0;

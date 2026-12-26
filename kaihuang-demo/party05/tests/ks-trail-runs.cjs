@@ -1,6 +1,6 @@
 'use strict';
 // 对已生成的 index.html 整场跑真实 tickG，全自动，不替换战斗、词缀或掉落算法。
-// node tests/ks-trail-runs.cjs [smoke|weeks|levels|new|entry|top|all|routes|xiangliu]。默认 all，标准输出为逐局 JSONL。
+// node tests/ks-trail-runs.cjs [smoke|weeks|levels|new|entry|top|top-weeks|all|routes|xiangliu]。默认 all，标准输出为逐局 JSONL。
 // QA_PARTS=5 node tests/ks-trail-runs.cjs all    40 场八层轮换 + 每图各一场 2 层、15 层和低熟练 8 层
 // TRACE=1 node tests/ks-trail-runs.cjs '[{"id":"ruins","wk":2,"a":3,"b":9,"lv":8}]'
 // 也可设 QA_CLASS、QA_TI、QA_SEED、QA_GEAR、QA_XP、QA_HTML。每局独立 VM，仅读写内存存档。
@@ -18,6 +18,7 @@ const weeks=Array.from({length:8},(_,wk)=>({wk,lv:8}));
 const sets={weeks,smoke:[weeks[0]],levels:[{lv:2,wk:2},{lv:15,wk:5}],new:[{lv:8,wk:6,xp:0}],top:[{lv:20,wk:3}]};
 sets.entry=[{gear:"T0",wk:2,lv:2,xp:0},{gear:"T0",wk:3,lv:2,xp:0}];
 sets.all=weeks.concat(sets.levels,sets.new);
+sets['top-weeks']=weeks.map(({wk})=>({wk,lv:20}));
 sets.routes=weeks.flatMap(w=>[3,4,5].flatMap(a=>[9,10].map(b=>({...w,a,b}))));
 sets.xiangliu=sets.routes.filter(t=>t.wk===1||t.wk===5);
 const list=name==="ape"?sets.routes.map(t=>({...t,id:"ruins"})):Object.hasOwn(sets,name)?sets[name].flatMap(opt=>ids.map(id=>({...opt,id}))):JSON.parse(name);
@@ -67,8 +68,9 @@ if(!process.send)process.once('beforeExit',()=>{
     assert.equal(new Set(rows.map(r=>[r.id,r.a,r.b,...r.aff].join('/'))).size,tests.length,'支路或周词缀重复');
     if(name==='xiangliu')assert(rows.every(r=>r.aff.includes('xiangliu')&&r.events.ksPool),'相柳毒池回归未触发');
   }
-  if(['weeks','all','routes'].includes(name))for(const id of ids){
-    const done=rows.filter(r=>r.id===id&&r.lv===8&&r.xp===+(process.env.QA_XP??12)&&r.aff);
+  if(['weeks','all','routes','top-weeks'].includes(name))for(const id of ids){
+    const lv=name==='top-weeks'?20:8;
+    const done=rows.filter(r=>r.id===id&&r.lv===lv&&r.xp===+(process.env.QA_XP??12)&&r.aff);
     assert.equal(new Set(done.map(r=>r.aff.join('+'))).size,8,'未覆盖全部周词缀 '+id);
     assert.equal(new Set(done.map(r=>r.a+','+r.b)).size,6,'未覆盖 6 条路线 '+id);
     const mechanics={ruins:['soaked','padOk','beam','twBreach'],xiong:['losDone','twinDown','swap','chainEnd','half'],xuangong:['m4snatch','m4mirror','m4elixir'],liubo:['m5ring','m5shell','m5tide'],tiangui:['m6still','m6seal','m6scorch']};
@@ -126,11 +128,37 @@ function simulate(){
     foes:g.units.filter(u=>u.team===1&&u.alive).map(u=>[u.mob,...pos(u),u.twIdx,Math.round(u.hp),!!u.combat])});
   const per=team.map(u=>({dmg:u.dmg,gap:0,lag:0,petLag:0}));
   let travel=0,combat=0,stale=0,prior=0,phaseAt=0,idx=0;
+  r.pulls=[];
+  let last=null;
   const cap=k.limit*3;
   const members=()=>team.forEach((u,j)=>Object.assign(r.members[j],{dmg:Math.round(u.dmg),heal:Math.round(u.heal),taken:Math.round(u.taken)}));
   try{
     for(let tick=0;tick<cap/TICK&&g.state!=='done';tick++){
       tickG(g);
+      const ch=q.chain;
+      if(g.boss?.mob==='tg_dashe'&&g.m6?.trail&&!g.m6.trail.go){
+        const mark=g.byId[g.m6.trail.id],goal=mark?.ai.m6flee;
+        if(goal&&mark.alive&&twIn(rooms[3].gate,...plane(mark)))
+          assert(twIn(rooms[3].gate,...plane(goal)),'循迹不能引回入口桥');
+      }
+      if(ch!==last){
+        if(last?.count)r.pulls.at(-1).seconds=round(g.t-last.at);
+        if(ch)r.pulls.push({first:ch.ids[0],plan:ch.ids.length,eta:round(ch.eta)});
+        last=ch;
+      }
+      if(ch?.count){
+        const info=r.pulls.at(-1);
+        info.count=ch.count;
+        if(!info.end&&ch.phase!=='gather'){info.end=ch.phase;info.gather=round(g.t-ch.at)}
+        assert(ch.count<=3);
+        assert(ch.ids.every(i=>!twRequired(i)&&!groups[i].extra&&!q.skipped[i]),'连拉越过必停点');
+        if(ch.phase==='gather'){
+          assert(g.tank!==g.player&&g.tank.kind==='bot');
+          assert(g.t-ch.at<=ch.eta+5+TICK,'聚怪超时');
+          if(id==='tiangui')for(const e of g.units)if(e.team===1&&e.alive&&e.def.m6)
+            assert(g.m6?.us.includes(e)&&e.m6t?.length,'连拉不得丢失伏听或翻鳞');
+        }
+      }
       for(const e of g.ev){
         if(e.k==='sk'){
           const j=team.findIndex(u=>u.id===e.u);

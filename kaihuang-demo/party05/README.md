@@ -80,6 +80,19 @@
 
 ## 秘境组队和地图回归
 
+电脑坦克按[队况和熟练度](src/trails/pull-plan.js)选一到三组，沿[当前路线](src/trails/pull-chain.js)逐组接怪。组队时能看拉怪性格。进本选全自动，或在手动、基础自动下点原有的「坦克开怪」。摇杆、选目标和手动技能能随时接管，玩家当坦克时不会代选组数。
+
+以下模拟只用内存角色。每局的 `pulls` 记录预计组数、实际接战组数、聚怪时间和战斗时长。按 `count` 统计，`end=packed` 表示已聚好，`hold` 包含单组和中途收手。看限时结果用 `inTime`，超时也可能通关。
+
+```sh
+node tests/keystone-pull-plan-test.cjs index.html
+node tests/keystone-pull-combat-test.cjs index.html
+QA_PARTS=5 QA_CLASS=mage QA_TI=0 node tests/ks-trail-runs.cjs all
+QA_PARTS=5 QA_CLASS=mage QA_TI=0 QA_GEAR=T3 node tests/ks-trail-runs.cjs top-weeks
+QA_PARTS=5 QA_CLASS=priest QA_TI=0 node tests/ks-trail-runs.cjs smoke
+QA_PARTS=5 QA_CLASS=warrior QA_TI=0 node tests/ks-trail-runs.cjs smoke
+```
+
 在 05 目录执行以下命令。触控脚本使用 `@napi-rs/canvas`，可在 `index.html` 后追加临时目录保存画面。社交抽查覆盖两个阵营、三种职责和各时段。王庭路线测试覆盖普通和英雄、两种通关顺序、周进度、门和近路，首领技能另由各分区测试和 `night-crew-sim.cjs` 验证。
 
 ```sh

@@ -91,11 +91,37 @@ function botPos(G, u, tg, A) {
   if (ai.goal) { moveTo(u, ai.goal.x, ai.goal.y, 8); return false }
   return true;
 }
+// 聚怪期间只让电脑输出收手。玩家亲自按键、摇杆接管、基础自动都走原先的输入路径。
+function ksPullHoldDps(g,u) {
+  return !!g.tw && ksPullGathering(g) && u!==g.tank && roleOf(u)==='dps' &&
+    (u.kind==='bot' || u===g.player && g.auto && !g.manual);
+}
+// 长途连拉才边跑边打。必须是跟着坦克的已交战小怪，给普攻、瞬发和在途弹道留出仇恨余量。
+function ksPullSafe(g,u,e,margin=360) {
+  const t=g.tank,c=g.tw.chain;
+  return g.t-c.at>1.5 && !c.joinedAt && t.alive && e?.combat && khOrFoe(e) && e.target===t.id &&
+    c.ids.includes(e.twIdx) && (e.threat[t.id]||0)-(e.threat[u.id]||0)>margin*u.pow*u.thr &&
+    dist(t,e)<260 && dist(t,u)<240 && twFree(g,...plane(u),...plane(e));
+}
+function ksPullLight(g,u,e) {
+  if (!(u.mx||u.my)||u.queue||u.cast||u.gcd>0||u.kb||u.swal>0||!ksPullSafe(g,u,e,650)) return;
+  // 双飞、碎冰、风刃会波及旁边的怪。冰刺不反复减速落后的怪，防止追不上坦克。
+  const f=u.flags;
+  let id;
+  if(u.cls==='mage'&&!f.t_icesplit&&!hasBuff(e,'slow')&&dist(g.tank,e)<165)id='m_ice';
+  if(u.cls==='hunter'&&!f.t_twinshot&&!f.t_beastking&&!f.venomshot)id='h_quick';
+  if(u.cls==='rogue'&&!f.t_windblade&&!f.t_windshadow&&u.cp<4&&u.res>=60)id='r_cut';
+  if(id && !(u===g.player && khReady(g,id)))castSk(g,u,id);
+}
 function botAct(G, u, tg, foes, still, holdPosition=false) {
   if (u.skill !== undefined && skillHold(G, u)) return;      /* 子：发呆的时候不出手（21_skill.js） */
   if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
+  if (ksPullHoldDps(G,u)) {
+    if(!holdPosition && !ce && tg.id===u.target)ksPullLight(G,u,tg);
+    return;
+  }
   // 砺盾主动覆盖，打断职责优先。避开有预告的读条与未交战的小怪群。
   if (!ce && u.cls==='warrior' && roleOf(u)==='tank' && u.flags?.t_bastion &&
       (G.kind==='field'||G.kind==='dungeon') && !u.queue && !u.cast && !u.kb &&
@@ -151,9 +177,11 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
       if (u === G.tank || G.party.length === 1) for (const f of foes) if (f.target !== u.id && !(f === G.boss && khAwaitTank(G)) && !hasBuff(f, 'taunt') && G.t - f.combatT > .8 && !(G.tanks && G.tanks.indexOf(G.byId[f.target]) >= 0) && !(typeof m7TauntSkip === 'function' && m7TauntSkip(G, u, f))) { const k = u.target; u.target = f.id; castSk(G, u, W ? 'w_taunt' : 'pl_taunt'); u.target = k; break }
       if (W) {
         if ((tg.bc && tg.bc.hard) || u.hp < u.hpMax * .45) castSk(G, u, 'w_wall');
-        if (dist(u, tg) - tg.r > u.r + 60) castSk(G, u, 'w_charge');
+        // 别冲回去找后排，也别在过桥时用震地把追兵全晕在原地。震怒、回旋盾、嘲讽和减伤照常。
+        const gathering=G.tw && ksPullGathering(G);
+        if (!gathering && dist(u, tg) - tg.r > u.r + 60) castSk(G, u, 'w_charge');
         if (duel && !hasBuff(tg, 'w_tear', u.id)) castSk(G, u, 'w_tear');      // 破阵专属：流血断了就补
-        if (u.res >= 40 && (near(135) > 1 || u.res >= 78)) castSk(G, u, 'w_quake');
+        if ((!gathering||G.tw.chain.joinedAt) && u.res >= 40 && (near(135) > 1 || u.res >= 78)) castSk(G, u, 'w_quake');
         castSk(G, u, 'w_slash');
       } else {
         if (u.hp < u.hpMax * .5) { u.ftarget = u.id; castSk(G, u, 'pl_ward') }
@@ -267,11 +295,22 @@ function botAI(G, u, dt) {
   if(G.night)tg=ntTarget(G,u,tg)||tg;      /* 天倾墟：三祝的击杀顺序、相柳先砍头（23_mech7.js） */
   if(G.bp)tg=bpTarget(G,u,tg,foes);
   if (G.ks) tg = ksTarget(G, u, tg, foes) || tg;      /* 山海秘境：转火小鲲、饕餮周压血线 */
+  // 原本优先打后排读条怪，跨桥时它可能落后整座桥。坦克照看身边的怪，输出只跟打已经拉稳的。
+  const gathering=G.tw && ksPullGathering(G);
+  if(gathering && !u.pick && (u===G.tank || ksPullHoldDps(G,u))){
+    let best=u===G.tank?u.r+MELEE_R:Infinity;
+    for(const e of foes){
+      const d=dist(u,e)-e.r;
+      if(d<best && (u===G.tank || ksPullSafe(G,u,e))){best=d;tg=e}
+    }
+  }
   if (u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.team === 1 && pk.combat) tg = pk; else u.pick = 0 }      // 开着自动时玩家自己点了一个怪：先打它
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
-  if (u !== G.tank && G.t - G.pullT < .9) return;
-  if ((u === G.player || u.meetSpec ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
-  let still = G.ks && !dz && ksPost(G,u,foes) ? !u.mx&&!u.my : botPos(G, u, tg, A);
+  // 躲圈和词缀避险优先。连拉时从第一拍跟上坦克，不能再按上一组的目标回头找站位。
+  if (!gathering && u !== G.tank && G.t - G.pullT < .9) return;
+  if ((u === G.player || u.meetSpec ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { if(gathering)twMove(G,u,...plane(low),300);else moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
+  const guided=gathering && ksPullMove(G,u,foes);
+  let still = guided || G.ks && !dz && ksPost(G,u,foes) ? !u.mx&&!u.my : botPos(G, u, tg, A);
   if (u.skill !== undefined) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */
   if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
   botAct(G, u, tg, foes, still && u.mx === 0 && u.my === 0);

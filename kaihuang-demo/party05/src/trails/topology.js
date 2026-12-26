@@ -75,6 +75,7 @@ function twChoose(g,a,b){
  const q=g.tw;
  if(![3,4,5].includes(a)||![9,10].includes(b)||g.pull||g.state!=='play'||(a!==q.a&&twLocked(g,'a'))||(b!==q.b&&twLocked(g,'b')))return false;
  if(q.a===a&&q.b===b)return true;
+ twDropChain(g);
  const n=groups[q.next][0],old=rooms[0].at,refresh=(n===1&&a!==q.a)||(n===5&&b!==q.b);
  if(refresh){twUnload(g,n);if(n===5)q.wall=null}
  const saved=new Map(groups.map((s,i)=>[rooms[s[0]].zone+'/'+s.pack,[q.beaten[i],q.skipped[i]]]));
