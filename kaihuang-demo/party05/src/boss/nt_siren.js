@@ -100,9 +100,14 @@
     },
     // 瞬发在 releaseSkill 里结算，读条在成功起手时扣声，完成时再使用该次倍率。
     used(g,u,id,basic,n){
-      if(u.cast?.id===id){
+      const cast=u.cast;
+      if(cast&&cast.id===id){
         delete n.pending[u.id];
-        if(!basic&&ntCanCount(id)&&active(n,g.t))n.pending[u.id]={id,k:voice(g,u,n),end:g.t+u.cast.dur+.1}
+        if(!basic&&ntCanCount(id)&&active(n,g.t)){
+          // 第四声会立刻造成团伤，可能让施法者倒地或中断，不能把倍率留给下次读条。
+          const k=voice(g,u,n);
+          if(u.alive&&u.cast===cast&&g.night===n)n.pending[u.id]={id,k,end:g.t+cast.dur+.1}
+        }
       }
     },
     power(g,u,id,basic,n){

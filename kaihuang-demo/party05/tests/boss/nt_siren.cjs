@@ -14,4 +14,9 @@ module.exports=function(g,b,s,assert){
   for(let i=0;i<10;i++)assert.equal(o.power(g,p,id,false,n),1.6);
   assert.equal(n.quiet[0].left,0);assert.equal(n.cast.over,0);
   assert.equal(o.power(g,p,id,false,n),1);assert.equal(n.cast.over,1);assert(p.ntMuteUntil>g.t);
+  // 低血量施法者的第四声触发破音，死亡会同步清空读条。
+  u.cast={id,dur:2,t:0};u.hp=1;u.shield=0;
+  n.cast.parts[u.id].num=3;
+  o.used(g,u,id,false,n);
+  assert.equal(n.cast.over,2);assert(!u.alive);assert(!n.pending[u.id]);
 };
