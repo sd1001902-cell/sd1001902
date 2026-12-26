@@ -1,539 +1,942 @@
 {
-"title": "乱序压力",
+"title": "团本坦克仇恨",
 "shards": 4,
 "versions": {
 "n": {
 "ref": "bf156083780b4a4710a5e046f408b6e5dd8d396b"
+},
+"o": {
+"ref": "47039ef6e4d13986dd2d1b1667c4437287f2b401"
 }
 },
 "tasks": [
 {
-"name": "C00",
+"name": "tankn",
 "ver": "n",
-"kind": "raw",
+"kind": "rv",
 "js": [
 "raid.js",
-"t7chaos.js"
+"t7mech.js"
 ],
+"chunk": 6,
+"sec": 3.5,
 "arg": {
-"runs": [
+"com": {},
+"cells": [
 {
-"dg": "youdu",
-"heroic": false,
-"gear": "T1",
-"cls": "mage",
-"ti": 0,
-"i": 0
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C01",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "youdu",
-"heroic": false,
-"gear": "T1",
+"dg": "night",
+"gear": "T3",
+"boss": "nt_count",
 "cls": "warrior",
 "ti": 0,
-"i": 1
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C02",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
+"n": [
+0,
+4
 ],
-"arg": {
-"runs": [
-{
-"dg": "youdu",
-"heroic": false,
-"gear": "T1",
-"cls": "priest",
-"ti": 1,
-"i": 2
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C03",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "youdu",
-"heroic": false,
-"gear": "T1",
-"cls": "hunter",
-"ti": 1,
-"i": 3
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C04",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "youdu",
 "heroic": true,
-"gear": "T1",
-"cls": "rogue",
-"ti": 2,
-"i": 0
-}
-]
-},
-"sec": 60
+"play": "bot",
+"tag": "tankn"
 },
 {
-"name": "C05",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "youdu",
-"heroic": true,
-"gear": "T1",
-"cls": "paladin",
-"ti": 1,
-"i": 1
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C06",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "youdu",
-"heroic": true,
-"gear": "T1",
-"cls": "mage",
-"ti": 2,
-"i": 2
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C07",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "youdu",
-"heroic": true,
-"gear": "T1",
+"dg": "night",
+"gear": "T3",
+"boss": "nt_count",
 "cls": "paladin",
 "ti": 0,
-"i": 3
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C08",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
+"n": [
+0,
+4
 ],
-"arg": {
-"runs": [
-{
-"dg": "tianqing",
-"heroic": false,
-"gear": "T2",
-"cls": "mage",
-"ti": 0,
-"i": 0
-}
-]
-},
-"sec": 60
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
 },
 {
-"name": "C09",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "tianqing",
-"heroic": false,
-"gear": "T2",
+"dg": "night",
+"gear": "T3",
+"boss": "nt_dragon",
 "cls": "warrior",
 "ti": 0,
-"i": 1
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C10",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
+"n": [
+0,
+4
 ],
-"arg": {
-"runs": [
-{
-"dg": "tianqing",
-"heroic": false,
-"gear": "T2",
-"cls": "priest",
-"ti": 1,
-"i": 2
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C11",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "tianqing",
-"heroic": false,
-"gear": "T2",
-"cls": "hunter",
-"ti": 1,
-"i": 3
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C12",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "tianqing",
 "heroic": true,
-"gear": "T2",
-"cls": "rogue",
-"ti": 2,
-"i": 0
-}
-]
+"play": "bot",
+"tag": "tankn"
 },
-"sec": 60
-},
-{
-"name": "C13",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "tianqing",
-"heroic": true,
-"gear": "T2",
-"cls": "paladin",
-"ti": 1,
-"i": 1
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C14",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "tianqing",
-"heroic": true,
-"gear": "T2",
-"cls": "mage",
-"ti": 2,
-"i": 2
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C15",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "tianqing",
-"heroic": true,
-"gear": "T2",
-"cls": "paladin",
-"ti": 0,
-"i": 3
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C16",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
 {
 "dg": "night",
-"heroic": false,
 "gear": "T3",
-"cls": "mage",
+"boss": "nt_dragon",
+"cls": "paladin",
 "ti": 0,
-"i": 0
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C17",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
+"n": [
+0,
+4
 ],
-"arg": {
-"runs": [
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
 {
 "dg": "night",
-"heroic": false,
 "gear": "T3",
+"boss": "nt_gargoyle",
 "cls": "warrior",
 "ti": 0,
-"i": 1
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C18",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
+"n": [
+0,
+4
 ],
-"arg": {
-"runs": [
-{
-"dg": "night",
-"heroic": false,
-"gear": "T3",
-"cls": "priest",
-"ti": 1,
-"i": 2
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C19",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "night",
-"heroic": false,
-"gear": "T3",
-"cls": "hunter",
-"ti": 1,
-"i": 3
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C20",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "night",
 "heroic": true,
-"gear": "T3",
-"cls": "rogue",
-"ti": 2,
-"i": 0
-}
-]
+"play": "bot",
+"tag": "tankn"
 },
-"sec": 60
-},
-{
-"name": "C21",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
 {
 "dg": "night",
-"heroic": true,
 "gear": "T3",
-"cls": "paladin",
-"ti": 1,
-"i": 1
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C22",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "night",
-"heroic": true,
-"gear": "T3",
-"cls": "mage",
-"ti": 2,
-"i": 2
-}
-]
-},
-"sec": 60
-},
-{
-"name": "C23",
-"ver": "n",
-"kind": "raw",
-"js": [
-"raid.js",
-"t7chaos.js"
-],
-"arg": {
-"runs": [
-{
-"dg": "night",
-"heroic": true,
-"gear": "T3",
+"boss": "nt_gargoyle",
 "cls": "paladin",
 "ti": 0,
-"i": 3
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_witch",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_witch",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_wolf",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_wolf",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_hundun",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_hundun",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_lei",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_lei",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_taotie",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_taotie",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_taowu",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_taowu",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_yong",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_yong",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_chiyou",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_chiyou",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_gonggong",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_gonggong",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_kunpeng",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_kunpeng",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_xiqu",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_xiqu",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+4
+],
+"heroic": true,
+"play": "bot",
+"tag": "tankn"
 }
 ]
+}
 },
-"sec": 60
+{
+"name": "tanko",
+"ver": "o",
+"kind": "rv",
+"js": [
+"raid.js",
+"t7mech.js"
+],
+"chunk": 6,
+"sec": 3.5,
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_count",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_count",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_dragon",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_dragon",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_gargoyle",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_witch",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_witch",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_wolf",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "night",
+"gear": "T3",
+"boss": "nt_wolf",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_hundun",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_hundun",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_lei",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_lei",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_taotie",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_taotie",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_taowu",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_taowu",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_yong",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "youdu",
+"gear": "T1",
+"boss": "t_yong",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_chiyou",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_chiyou",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_gonggong",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_gonggong",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_kunpeng",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_kunpeng",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_xiqu",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+},
+{
+"dg": "tianqing",
+"gear": "T2",
+"boss": "tq_xiqu",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+3
+],
+"heroic": true,
+"play": "bot",
+"tag": "tanko"
+}
+]
+}
 }
 ]
 }
