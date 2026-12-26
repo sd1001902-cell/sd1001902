@@ -7,6 +7,7 @@ const AFC={bolster:.2,burst:.012,burstT:4,sang:.04,sangHurt:.03,rage:1.5,quake:2
  twSpawn=function(g,i){const n0=g.units.length;spawn0(g,i);for(const e of g.units.slice(n0))if(e.team===1){let m=e.kind==='boss'?MOD.bh:MOD.mh;const j=+(e.ksKey||'').split(':')[3];
   if(MOD.ld&&e.kind!=='boss'){if(j===0){m=(m||1)*1.6;e.afLead=1;e.ksBig=1;e.dmgK*=1.25;
     if(!e.abil.some(t=>t.a.eff==='shock'))e.abil=[...e.abil,{a:{k:'cast',n:'怒号',eff:'shock',cast:2.6,pct:.12,cd:15,first:4.5,intr:1},t:4.5}]}else m=(m||1)*.82}
+  if(MOD.cd&&e.kind!=='boss')e.abil=e.abil.map(t=>t.a.cd?{a:{...t.a,cd:t.a.cd*MOD.cd},t:t.t*(.5+MOD.cd/2)}:t);
   if(m){e.hpMax=Math.round(e.hpMax*m);e.hp=e.hpMax}}};
  const S=G=>G.ks.af||(G.ks.af={b:0,bT:0,bA:0,q:0,qE:0,v:0,ch:0,st:{}});
  const add=(G,k,n=1)=>{const s=S(G).st;s[k]=(s[k]||0)+n};
