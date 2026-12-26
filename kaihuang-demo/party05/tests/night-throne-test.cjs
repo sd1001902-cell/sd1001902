@@ -57,10 +57,11 @@ function throne(){
     // 偷到手的当下不给盾也不回血，九秒没夺回才给。
     assert(!(n.armor>0));assert.equal(b.hp,hp);
     if(cls==='mage'){tick(g,b,n,g.t+2.1);assert.equal(g.zones.filter(z=>z.n==='窃星回响').length,2)}
+    for(const u of g.party)u.hp=u.hpMax;      // 这一局没人加血，先抬满：第一次没夺回来不该把满血的团打光
     tick(g,b,n,j.until);
     if(cls==='warrior')assert(n.armor>0);
     if(cls==='priest')assert(b.hp>hp);
-    assert(n.miss===1&&!n.cast&&n.zones.length===1);
+    assert(n.miss===1&&!n.cast&&n.zones.length===1,[cls,n.miss,!n.cast,n.zones.length,g.state,JSON.stringify(g.party.map(u=>Math.round(100*u.hp/u.hpMax)))].join(" "));
     assert.equal(n.lock.until,g.t+8);
     assert(dist(n.zones[0],b)<250);
     g.khRetreat='manual';retryStage(g);

@@ -39,7 +39,7 @@
   }
   function tick(g,b,n,dt){
     const p=g.player,t=g.t;
-    if(t>=n.beat){n.beat=t+12;ntPulse(g,b,.25,'全团震荡');if(g.state!=='play')return}
+    if(t>=n.beat){n.beat=t+12;ntPulse(g,b,.2,'全团震荡');if(g.state!=='play')return}
     if(!n.ready&&t>=n.next-2){n.ready=true;ntSay(g,'伪王抬手 · 下一招将被窃取',n.next)}
     if(!n.cast&&t>=n.next)take(g,b,n);
     if(n.shots>0&&t>=n.echo){
@@ -73,7 +73,7 @@
       if(j.toll==='armor')n.armor=Math.round(b.hpMax*.05);
       if(j.toll==='heal')b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
       ntPlanFail(g,'king','献星 · 技能继续封锁 8 秒',!!j.gift);
-      ntPulse(g,b,++n.streak>=2?.46:.26,'献星');
+      ntPulse(g,b,++n.streak>=2?.42:.22,'献星');
       if(g.state==='play')ntHazard(g,b,scar,75,'陨星',12)
     }
   }

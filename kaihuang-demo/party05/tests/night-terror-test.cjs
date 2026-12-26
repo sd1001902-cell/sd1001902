@@ -207,7 +207,7 @@ function run(){
   {
     const {g,b,n}=scene('nt_king',true);
     for(const u of g.party)u.x=b.arena.x+b.arena.r*.9,u.y=b.arena.y;
-    const w=NT_TERROR.launch(g,b,n,'starTower');w.pct=.3;      // 三个塔全空会直接团灭，走不到计失误那一步
+    const w=NT_TERROR.launch(g,b,n,'starTower');w.pct=.15;     // 三个塔全空会直接团灭，走不到计失误那一步
     while(g.t<w.end+.7&&g.state==='play'){g.t+=TICK;NT_TERROR.tick(g,b,n)}
     assert(w.fail&&n.faults===1);
     count++;
