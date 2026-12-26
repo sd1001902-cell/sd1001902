@@ -46,7 +46,7 @@
      const I=g.intr;
      if(I&&!I.done&&I.eid===b.id&&I.who==='player'&&g.player.id===b.target)I.who='bots';
      if(s.sparks)s.sparks.t-=dt;
-     if(alive(g.player)){const q=s.forges.find(q=>active(q)&&dist(q,g.player)<90);if(q)s.pick={q,until:g.t+8}}
+     if(alive(g.player)){const q=s.forges.find(q=>active(q)&&dist(q,g.player)<110);if(q)s.pick={q,until:g.t+8}}
      if((s.core-=dt)<=0){
        s.core+=26;bpRound(g);
        const a=art.find(a=>a.k==='pyre');
@@ -105,6 +105,8 @@
    },
    draw(c,g,b,s){
      c.save();
+     // 选中的砧台外面多一圈，告诉真人主坦会把火引到这儿。
+     const pick=chosen(g,b,s);if(pick&&active(pick))circle(c,pick,60,'#fff0b0',null,2);
      for(const q of s.forges){
        const col=q.ready>0?'#ffe177':q.cd>0?'#838ea0':q.hot?'#ff9a46':'#ffcf97';
        circle(c,q,46,col,q.ready>0?'#ff9c2466':'#2c2223cc',3);
