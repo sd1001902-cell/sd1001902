@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-26 · [`a8972c3b`](https://github.com/sd1001902-cell/sd1001902/commit/a8972c3bd16048ce34eb90790f623df070b1e34e)。05 入口最近改动 [`a8972c3b`](https://github.com/sd1001902-cell/sd1001902/commit/a8972c3bd16048ce34eb90790f623df070b1e34e)，文件哈希 `ecc9f9a130cab31a128ecdce0e44f7d48ac29638`。
+最近游戏提交 2026-12-26 · [`1b91b94b`](https://github.com/sd1001902-cell/sd1001902/commit/1b91b94b201bc27b0b24c7bec39458b295195010)。05 入口最近改动 [`1b91b94b`](https://github.com/sd1001902-cell/sd1001902/commit/1b91b94b201bc27b0b24c7bec39458b295195010)，文件哈希 `e8148d017c9c5da57d22916f840cab18c612d6be`。
 
 05 源码共 458 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 18](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 幽都狱沿用视角与八王机制，四区十六场景、28 组守军、四条支线。地图和脚点共用通路，修正隔墙拉怪、脱战折返与封场推挤，复用普通和英雄周记录、掉落与重整。
+本次设计记录 · 人进首领屋子才能开打，开打当拍全队到位，出口关上。幽都狱场地由圆改成整间屋子，天倾墟和永夜王庭大小不变。光圈、倒计时和进场大字去掉，贴边时亮出身边一小段。
 <!-- /kh:auto -->
 
 ## 首领战场（2026-12-26）
