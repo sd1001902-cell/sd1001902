@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`c62b2b99`](https://github.com/sd1001902-cell/sd1001902/commit/c62b2b99ff7a78f3d6f979ced10f4254dba27572)。05 入口最近改动 [`c62b2b99`](https://github.com/sd1001902-cell/sd1001902/commit/c62b2b99ff7a78f3d6f979ced10f4254dba27572)，文件哈希 `9406c722922189a5fa4c74b79e54591cd58d4995`。
+最近游戏提交 2026-12-27 · [`47039ef6`](https://github.com/sd1001902-cell/sd1001902/commit/47039ef6e4d13986dd2d1b1667c4437287f2b401)。05 入口最近改动 [`47039ef6`](https://github.com/sd1001902-cell/sd1001902/commit/47039ef6e4d13986dd2d1b1667c4437287f2b401)，文件哈希 `08e5562ab731231e31a450fc3aa50794994505ae`。
 
 05 源码共 491 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 读公会占用名单时跳过日期数字；世界推进出错也记下日期，不再每秒重推；三个入口与世界推进分开显示；读档时清掉重复堆入的事件。战斗、装备、掉落不变。
+本次设计记录 · 满级队友进低等级五人本，穿不上的部位换成同级初装，名单与进场共用一套结果，个人装备档案不动。40 级副本、秘境和团本不经过这段。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 升级五人本改用秘境地图
