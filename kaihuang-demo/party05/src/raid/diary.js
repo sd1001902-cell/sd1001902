@@ -67,7 +67,7 @@ const khRaidDiary = (() => {
   const zoneName = {cone:'正面扇形',line:'直线攻击',circle:'地面圆圈'};
   const otherHits = {
     galeHit:'被风旋击中',danceHit:'没跟上乱舞的安全区',inhaleHit:'被吞噬拉到嘴边',
-    ydBurn:'没躲进御火羽',ydWall:'被振翅推到封墙上',ydGazeHit:'未背对四目',ydScreamHit:'读条时被自号打断',
+    ydBurn:'没躲进御火羽',ydWall:'被振翅推到墙上',ydGazeHit:'未背对四目',ydScreamHit:'读条时被自号打断',
     m7flood:'陷入洪水',m7kindleBoom:'身上的火焰未及时熄灭'
   };
   const m7Hits = {gore:'站到最远处，承受了冲击',gorePath:'站在冲击路径上',sea:'没有及时离开塌陷区域'};

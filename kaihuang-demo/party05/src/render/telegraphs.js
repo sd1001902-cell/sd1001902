@@ -179,8 +179,8 @@ function ringAt(c, x, y, r, fill, stroke, lw, dash, off) { const [X, Y] = W2S(x,
 function drawMech3(c, G, t) {
   const R = G.r3, S = G.stage, Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 9), P = G.player; if (S.tint3 && TINT3[S.tint3]) { c.fillStyle = TINT3[S.tint3]; c.fillRect(0, 0, LW, LH) } if (!R) return;
   for (const e of G.units) if (e.team === 1 && e.alive && e.def.aura === 'plague' && Math.abs(e.x - CAM.x) < 900 && Math.abs(e.y - CAM.y) < 700) { const [X, Y] = W2S(e.x, e.y), g = c.createRadialGradient(X, Y, 0, X, Y, (e.r + 90) * Z); g.addColorStop(0, 'rgba(150,210,90,.22)'); g.addColorStop(1, 'rgba(150,210,90,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(X, Y, (e.r + 90) * Z, (e.r + 90) * Z * KY, 0, 0, TAU); c.fill(); if (!FX.low && Math.random() < .25) part({ x: e.x + (Math.random() - .5) * 120, y: e.y + (Math.random() - .5) * 60, z: 4, vz: 22 + Math.random() * 20, life: 1.2, r: 5, c: 'green' }) }      /* 蜚身边一团疫雾 */
-  const F = fightBox(G), clipRoom = () => { c.save(); c.beginPath(); if (F.r) { const [X, Y] = W2S(F.cx, F.cy); c.ellipse(X, Y, F.r * Z, F.r * Z * KY, 0, 0, TAU) } else { const a = W2S(F.cx - F.hw, F.cy - F.hh), b = W2S(F.cx + F.hw, F.cy + F.hh); c.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]) } c.clip() };
-  if (G.big) drawSeal(c, G, t);      /* 大地图：首领场地封住的光墙 */
+  const F = fightBox(G), clipRoom = () => { c.save(); c.beginPath(); if (F.r) arenaPath(c, F); else { const a = W2S(F.cx - F.hw, F.cy - F.hh), b = W2S(F.cx + F.hw, F.cy + F.hh); c.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]) } c.clip() };
+  if (G.big) drawSeal(c, G);      /* 大地图：首领场地的边，平时不画 */
   drawYd(c, G, t);      /* 幽都狱第二步：泥潭、泥浆线、御火羽、泉眼……（46_raid2.js） */
   const D = R.dance; if (D) {      // 乱舞：三块红、一块绿，绿块边上一支箭头指着下一拍往哪转
     clipRoom(); const k = 1 - D.w / D.wd;
@@ -272,8 +272,8 @@ function mech3Events(G, e) {
     case 'swallowed': { const u = G.byId[e.t]; sfx('smash', 1); FX.shake = 6; if (u) burst(u.x, u.y, 30, 14, 'red', 120, 5, .5, 60); if (e.t === P.id) banner('你被吞进肚子了——撑住 7 秒', '#ff5a48', 3); else if (e.by !== P.id) banner('它吞了' + nm(e.t) + '——副坦接手', '#ffb040', 2.6); else if (G.auto && !G.manual) banner('它吞了主坦——你来接手（自动）', '#ffd766', 2.4) } return true;
     case 'spit': { const u = G.byId[e.t]; sfx('rush', .8); if (u) burst(u.x, u.y, 20, 16, 'rgba(130,120,104,.75)', 160, 5, .5, 80); if (e.t === P.id) toast('被吐出来了', 'spit') } return true;
     case 'region': banner(G.dg.n + ' · ' + e.n, '#f0e6d0', 2.4); sfx('open', .6); return true;
-    case 'seal': banner('首领开打了——3 秒内进场，场地要封住！', '#ffd766', 2.6); sfx('alarm', .8); return true;
-    case 'sealClose': sfx('shield', 1); FX.shake = Math.max(FX.shake, 3); return true;
+    case 'seal': sfx('alarm', .8); return true;
+    case 'sealClose':
     case 'unseal': return true;
     case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : '幽都狱打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
     case 'revive': { const u = G.byId[e.u]; if (u) { burst(u.x, u.y, 20, 10, 'gold', 70, 4, .6, 60); if (u === P) toast('被队友扶起来了', 'revive') } } return true;

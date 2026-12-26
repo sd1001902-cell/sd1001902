@@ -14,6 +14,14 @@
 本次设计记录 · 幽都狱沿用视角与八王机制，四区十六场景、28 组守军、四条支线。地图和脚点共用通路，修正隔墙拉怪、脱战折返与封场推挤，复用普通和英雄周记录、掉落与重整。
 <!-- /kh:auto -->
 
+## 首领战场（2026-12-26）
+
+- 首领战场就是首领那间屋子，不画圈、不倒计时。人进屋才能开打（`src/raid/navigation.js` 的 `raidInRoom`），开打当拍 `G.seal.closed=1`，屋外的队友直接到位，打完或团灭才开门。
+- 场地形状写在 `arena.rim` 和 `arena.edges`（凸多边形）。幽都狱取整间屋子的四边，永夜王庭用原来的多边形，天倾墟还没有，仍按半径算圆。
+- 招式要用场地大小时走 `fightBox`、`boxReach`、`inBox`、`ntRoomClip`。`arena.r` 只当落点远近的尺子，别拿它当墙。
+- `src/render/raid-map.js` 的 `drawSeal` 只在玩家离边不到 `SEAL_NEAR`（70）时亮出身边一小段。振翅蓄力时墙边照旧发红。
+- 改封场规则后跑 `tests/seal-line-test.cjs` 和 `tests/youdu-release-test.cjs`。
+
 ## 近战躲圈（2026-12-26）
 
 - `src/combat/party-ai.js` 的 `escapeNear` 管近战躲圆圈：在圈外一圈取 32 个点，挑仍够得着首领、赶得及、路最短的，选定就走到底。避开别的圈、王庭预警、首领正面和首领身体。

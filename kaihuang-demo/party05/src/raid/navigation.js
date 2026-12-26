@@ -1,6 +1,6 @@
 /* ================= 团本大地图（帮手「乙」）：幽都狱像野外那样一张大图，十个人一路跑过去 =================
    G.kind 还是 'dungeon'（首领机制、电脑队友、掉落、团灭那一套照用），另加 G.big = 1、G.map（RAID_MAP 里的一张）、G.bounds = { t: 'm' }（clampB 转到 clampMap）。
-   · 区域之间是墙，墙上的门（gate）在这个区域的首领都倒了以后才开（G.gates[区域号]）；首领在自己的圆场地里，开打 3 秒后场地封住（G.seal），场外的人卷进来，打完或团灭才开。
+   · 区域之间是墙，墙上的门（gate）在这个区域的首领都倒了以后才开（G.gates[区域号]）；首领各有一间屋子，人进了屋才能开打。开打后整间屋子都是战场（G.seal），出口关上，落在后面的队友直接到位，打完或团灭才开。
    · 小怪一窝一窝的（pack）：站桩的、巡逻的；走近了整窝冲过来（engage 在大地图里按窝拉，不再整张图一起上）；离镜头远的睡着不算。
    · 不在打的时候，九个队友跟着玩家走。小怪照常警戒，首领只在玩家明确开打或主动出手时接战。
    · 团灭：在这个区域的复活点站起来（raidRespawn，retryStage 转过来）；倒下的首领、清掉的小怪不复活。打完一场，死了的队友被扶起来（三成血）。
@@ -122,6 +122,8 @@ function navTo(G, u, x, y, stop) {
   return moveTo(u, x, y, stop);
 }
 const raidFighting = G => G.units.some(e => e.team === 1 && e.alive && e.combat);
+/* 人进了首领的屋子才能开打 */
+const raidInRoom = (a, p) => a.edges ? ntRoomHas(a, p.x, p.y, 0) : dist(p, a) < a.r;
 /* 按钮和实际拉怪共用一个判定，隔墙、锁场、清小怪期间均不能另开首领。 */
 function raidPullTarget(G) {
   const P = G.player;
@@ -134,7 +136,7 @@ function raidPullTarget(G) {
     const d = dist(P, e);
     if(G.ydRaid&&(d>(e.arena?650:465)||ydLockedMob(G,e)||!ydFree(P.x,P.y,e.x,e.y,0)))continue;
     if (e.arena) {
-      if(e.arena.reg!==r.id)continue;
+      if(e.arena.reg!==r.id||!raidInRoom(e.arena,P))continue;
       if(G.dgId==='night'){
         if(!ntUnlocked(G,e))continue;
         if(d<=bd){best=e;bd=d}
@@ -153,7 +155,7 @@ function raidCanPull(G, e, u) {
   if(G.ydRaid&&(ydLockedMob(G,e)||dist(P,e)>650||!ydFree(P.x,P.y,e.x,e.y,0)))return false;
   if (G.seal || !P.alive || P.swal > 0 || (G.r3.pullT !== e.id && !(u === P && P.target === e.id))) return false;
   const r = regionAt(G.map, P.x, P.y);
-  return r && r.id === e.arena.reg && !raidFighting(G);
+  return r && r.id === e.arena.reg && raidInRoom(e.arena, P) && !raidFighting(G);
 }
 function raidFollow(G, u, L) {
   const R = G.r3; if (L.moving) R.head = L.face; const h = R.head === undefined ? -PI / 2 : R.head, fol = G.party.filter(p => p.alive && p !== L && !(p.swal > 0)), i = fol.indexOf(u), S = RAID_FORM[Math.max(0, i) % RAID_FORM.length];
@@ -180,7 +182,7 @@ function raidMapTick(G, dt) {
   { const r = regionAt(M, P.x, P.y); if (r && r !== G.region) { G.region = r; G.stage.n = r.n;
     const [x,y]=G.dgId==='night'?ntCheckPoint(G,r):G.khLand?khLandCheckPoint(G,r):G.ydRaid?G.ydCPxy:r.cp; G.door={x,y}; if(G.dgId!=='night'&&!G.khLand)ev(G, { k: 'region', n: r.n, id: r.id }) } }
   for (const e of G.bossU) {
-    if (e.alive && e.combat && !G.seal) { G.seal = { x: e.arena.x, y: e.arena.y, r: e.arena.r, b: e.id, t: 3, closed: 0 }; if(e.arena.edges)G.seal.court=e.arena; G.boss = e; R.pullT = 0; for (const p of G.party) p.sealIn = 0; ev(G, { k: 'seal', u: e.id, t: 3 }); khDutyStart(G, e) }
+    if (e.alive && e.combat && !G.seal) { G.seal = { x: e.arena.x, y: e.arena.y, r: e.arena.r, b: e.id, closed: 0 }; if(e.arena.edges)G.seal.court=e.arena; G.boss = e; R.pullT = 0; for (const p of G.party) p.sealIn = 0; ev(G, { k: 'seal', u: e.id }); khDutyStart(G, e) }
     if (!e.alive && !e.r3done) {
       e.r3done = 1; const reg = e.arena.reg, left = G.bossU.filter(b => b.alive).length; G.stage.boss = e.mob; if (G.boss === e) G.boss = null; G.seal = null;
       if (G.bossU.filter(b => b.arena.reg === reg).every(b => !b.alive) && !G.gates[reg]) { G.gates[reg] = 1; ev(G, { k: 'gateOpen', r: reg }) }
@@ -192,7 +194,7 @@ function raidMapTick(G, dt) {
   else if(G.khLand){khLandTick(G);ntAtlasTick(G)}
   const S = G.seal; if (S) { const e = G.byId[S.b];
     if (!e || !e.alive || e.reset) { G.seal = null; if (G.boss === e) G.boss = null; ev(G, { k: 'unseal' }) }
-    else if (!S.closed && (S.t -= dt) <= 0) { S.closed = 1;
+    else if (!S.closed) { S.closed = 1;      // 开打就是整间屋子，没有倒计时。落在后面的队友直接到位
       for (const p of G.party) if (p.alive) { const dx = p.x - S.x, dy = p.y - S.y, d = len2(dx, dy) || 1; if (S.court?ntRoomHas(S.court,p.x,p.y,p.r):d <= S.r - p.r) p.sealIn = 1; else if (S.court || G.khLand || G.ydRaid || d < S.r + 900) { const ox = p.x, oy = p.y, k = (S.r - 50) / d;
           if(S.court){ntRoomClip(S.court,p,50);p.px=p.x;p.py=p.y}
           else{p.x = p.px = S.x + dx * k; p.y = p.py = S.y + dy * k} p.sealIn = 1; p.dash = null; ev(G, { k: 'blink', u: p.id, ox, oy }) } }

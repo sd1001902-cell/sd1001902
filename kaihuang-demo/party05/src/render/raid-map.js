@@ -79,11 +79,23 @@ function drawBigGround(c, hw, hh) {
   if(G.khLand)return khLandSigns(c,G);
   for (const r of M.regions) { const [X, Y] = W2S(r.cp[0], r.cp[1]); if (X < -60 || X > LW + 60 || Y < -60 || Y > LH + 60) continue; c.strokeStyle = 'rgba(255,214,120,.5)'; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.ellipse(X, Y, 70 * Z, 70 * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }      // 复活点
 }
-/* 首领场地封住：一圈光墙（还没封的时候虚线闪、写着几秒） */
-function drawSeal(c, G, t) {
-  const S = G.seal; if (!S) return; const [X, Y] = W2S(S.x, S.y), Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 8);
-  c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = S.closed ? 'rgba(255,170,90,' + (.55 + .25 * pu) + ')' : 'rgba(255,214,120,' + (.4 + .4 * pu) + ')'; c.lineWidth = S.closed ? 5 : 3; if (!S.closed) c.setLineDash([14, 10]); c.beginPath(); if(S.court)ntArenaPath(c,S.court,X,Y,Z,Z*KY);else c.ellipse(X, Y, S.r * Z, S.r * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); c.restore();
-  if (!S.closed) { const P = G.player; if (P.alive && (S.court?!ntRoomHas(S.court,P.x,P.y,P.r):len2(P.x-S.x,P.y-S.y)>S.r)) txt(c, '进场！' + Math.ceil(S.t), X, Y + S.r * Z * KY + 18, '700 15px ' + FONT, '#ffd766', 'center', 3) }
+/* 首领屋子的边：平时不画。快贴到边上才亮出身边一小段，免得撞上看不见的墙。 */
+const SEAL_NEAR = 70;
+function sealGap(S, p) {      // 离边还有多远
+  if (!S.court) return S.r - p.r - len2(p.x - S.x, p.y - S.y);
+  let gap = Infinity; for (const e of S.court.edges) gap = Math.min(gap, e.h - p.r - e.nx * (p.x - S.x) - e.ny * (p.y - S.y));
+  return gap;
+}
+function arenaPath(c, F, inset = 0) {      // F 是 fightBox：屋子四边，或圆场
+  const [X, Y] = W2S(F.cx, F.cy), Z = VIEW.z, k = Z * (1 - inset / F.r);
+  c.beginPath(); if (F.court) ntArenaPath(c, F.court, X, Y, k, k * KY); else c.ellipse(X, Y, F.r * k, F.r * k * KY, 0, 0, TAU);
+}
+function drawSeal(c, G) {
+  const S = G.seal, P = G.player; if (!S?.closed || !P.alive || P.swal > 0) return;
+  const gap = sealGap(S, P); if (gap >= SEAL_NEAR) return;
+  const [x, y] = W2S(P.x, P.y), Z = VIEW.z, k = .7 * (1 - clamp(gap / SEAL_NEAR, 0, 1)), g = c.createRadialGradient(x, y, 0, x, y, 170 * Z);
+  g.addColorStop(0, 'rgba(255,190,120,' + k + ')'); g.addColorStop(.45, 'rgba(255,190,120,' + k * .8 + ')'); g.addColorStop(1, 'rgba(255,190,120,0)');
+  c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = g; c.lineWidth = 4; arenaPath(c, fightBox(G)); c.stroke(); c.restore();
 }
 /* 小地图：区域、墙和门、主路、首领场地（倒了灰掉）、小怪、复活点、队友、自己 */
 function drawRaidMap(c, G, m, big, t) {

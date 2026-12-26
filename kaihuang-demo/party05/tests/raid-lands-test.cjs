@@ -65,7 +65,7 @@ function test(){
       run.input.ntPullId=b.id+1;run.input.pull=1;raidMapTick(run,TICK);assert(!raidFighting(run));
       run.input.ntPullId=b.id;run.input.pull=1;raidMapTick(run,TICK);assert(b.combat);
       raidMapTick(run,3.1);
-      assert(run.seal?.closed&&run.party.every(u=>u.sealIn&&dist(u,run.seal)<=run.seal.r-u.r+.01));
+      assert(run.seal?.closed&&run.party.every(u=>u.sealIn&&ntRoomHas(run.seal.court,u.x,u.y,u.r-.01)));
       b.hp=0;b.alive=false;raidMapTick(run,TICK);
       assert(!run.seal);assert.deepEqual(run.ydKills,order.slice(0,k+1));
       assert.equal(!!run.gates[r],k%2===1);

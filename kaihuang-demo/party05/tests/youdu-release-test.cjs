@@ -90,12 +90,12 @@ function check(name){
     for(const u of g.party){
       assert(Number.isFinite(u.x+u.y+u.hp)&&ydInside(u.x,u.y),u.name+' 离开地面 '+[u.x,u.y]);
       assert(ydUnlocked(g,ydRegion(u.x,u.y)),u.name+' 提前过门');
-      // 路上保留 770 的跟队要求。封场后按实际碰撞圈检查，饕餮分散时两人可合法站在场地两端。
+      // 路上保留 770 的跟队要求。封场后按实际碰撞圈检查，战场是整间屋子，两人可以站在对角。
       const gap=dist(p,u);
       if(g.seal?.closed){
         const s=g.seal;
-        if(!u.sealIn||dist(u,s)>s.r-u.r+.01)assert.fail(where(u)+' 穿过封场');
-        assert(gap<=s.r*2-p.r-u.r+.02,'超出场地直径');
+        if(!u.sealIn||!ntRoomHas(s.court,u.x,u.y,u.r-.01))assert.fail(where(u)+' 穿过封场');
+        assert(gap<=Math.hypot(s.court.edges[1].h+s.court.edges[3].h,s.court.edges[0].h+s.court.edges[2].h),'超出屋子对角');
         sealPeak=Math.max(sealPeak,gap);
         if(route)assert(gap<770,'封场开场队距过大');
       }else{
@@ -170,7 +170,7 @@ function check(name){
       assert.deepEqual(clears,order.slice(0,i+1));
     }
   }
-  assert.equal(g.result,'win');assert.equal(seals.length,8);
+  assert.equal(g.result,'win');assert.equal(seals.length,wipe?16:8);
   assert.equal(restarts,wipe?8:0);
   if(route){
     assert.equal(g.st.deaths,restarts*10);

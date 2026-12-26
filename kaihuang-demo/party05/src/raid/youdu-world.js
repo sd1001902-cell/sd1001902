@@ -118,8 +118,10 @@ function ydCreateMap(){
  const regions=[[-3360,-2360,3340,3000],[-3360,-8000,3340,-2360],[3340,-8000,10800,-2360],[3340,-2360,10800,3000]]
   .map(([x0,y0,x1,y1],i)=>({id:i+1,n:RAID_MAP.youdu.regions[i].n,x0,y0,x1,y1,scene:'jitan',cp:ydNodes[ydStarts[i]].slice(0,2)}));
  const arenas=RAID_MAP.youdu.arenas.map(({boss,reg,r,o})=>{
-  const {x,y,key,n}=ydRooms.find(h=>h.boss===boss);
-  return {boss,reg,x,y,r,o,key,n}
+  const {x,y,key,n,box:[x0,y0,x1,y1]}=ydRooms.find(h=>h.boss===boss);
+  // 整间屋子都是战场，四边就是石栏。r 只给羽岛、泉眼这类落点当远近的尺子。
+  return {boss,reg,x,y,r,o,key,n,rim:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],
+   edges:[{nx:0,ny:-1,h:-y0},{nx:1,ny:0,h:x1},{nx:0,ny:1,h:y1},{nx:-1,ny:0,h:-x0}]}
  });
  return {w:22000,h:16200,hpK:4.5,dmgK:1.5,entry:ydEntry,regions,walls:[],islands:[],packs,arenas}
 }
