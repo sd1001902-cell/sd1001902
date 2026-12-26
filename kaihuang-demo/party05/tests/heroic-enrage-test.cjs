@@ -47,8 +47,21 @@ function run(){
     const {g,b}=scene(dg,id);
     if(id==='tq_chiyou')for(const h of [false,true]){
       const fight=scene(dg,id,h),fog=fight.b.def.m7.find(a=>a.k==='fog');
-      assert(m7Fire(fight.g,fight.b,fog));
-      assert.equal(fight.g.m7.fog.r,140,'指南车实际安全半径');
+      if(typeof KH_PLANS!=='undefined'&&KH_PLANS[id]){
+        const {g,b}=fight,s=g.bp;
+        s.cd=0;s.plan.tick(g,b,s,TICK);
+        const f=s.fog;
+        assert(f&&f.by===g.player);
+        const near=g.party.find(p=>p!==g.player),far=g.party.find(p=>p!==near&&p!==g.player);
+        for(const p of [near,far]){p.x=f.x+(p===near?140:141);p.y=f.y;p.hp=p.hpMax;p.shield=0}
+        g.player.x=f.x;g.player.y=f.y;f.pulse=0;
+        s.plan.tick(g,b,s,TICK);
+        assert.equal(near.hp,near.hpMax,'140 码应安全');
+        assert(far.hp<far.hpMax,'141 码已在雾中');
+      }else{
+        assert(m7Fire(fight.g,fight.b,fog));
+        assert.equal(fight.g.m7.fog.r,140,'指南车实际安全半径');
+      }
     }
     const d=g.khDuty.rage,initial=b.dmgK;
     assert(d && d.start===b.combatT && d.limit===limits[id],id);
