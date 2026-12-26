@@ -206,6 +206,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include boss/t_taowu.js */
 /* @include boss/t_qiongqi.js */
 /* @include boss/t_yong.js */
+/* @include boss/tq_xiangliu.js */
 /* @include core/main.js */
 /* @include render/marsh.js */
 /* @include render/youdu.js */

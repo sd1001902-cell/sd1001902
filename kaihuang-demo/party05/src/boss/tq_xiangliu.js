@@ -1,0 +1,148 @@
+// 相柳。九个槽位共享旧的头部实体和仇恨，仅断颈、养头选择和齐啸由新方案结算。
+(()=>{
+ const {alive,near,walk,hit,stun,circle,label,line}=tqPlanKit;
+ const id='tq_xiangliu',head=MOB[id].m7.find(a=>a.k==='heads');
+ MOB[id].m7=[];
+ function grow(g,b,s,i){
+   const slots=b.m7h.slots;
+   if(i<0||slots[i].id||s.necks.some(n=>n.i===i)||s.heads.length>=6)return;
+   const h=m7Head(g,b,i);
+   h.hp=h.hpMax=Math.round(h.hpMax*.5);
+   h.bite=(s.serial++%2===1);
+   if(h.bite){h.def={...h.def,n:'噬咬首',noauto:1};h.name='噬咬首';h.biteIn=4}
+   else {h.def={...h.def,n:'吐毒首',noauto:1};h.name='吐毒首';h.spitIn=1.6+i*.16}
+   s.heads.push(h);
+   if(s.heads.length===6&&s.six===null)s.six=g.t
+ }
+ function spare(g,b,s){
+   const a=b.m7h.slots.map((v,i)=>i).filter(i=>!b.m7h.slots[i].id&&!s.necks.some(q=>q.i===i));
+   if(!a.length)return -1;
+   return a[Math.floor(g.rnd()*a.length)]
+ }
+ function style(g,b,s){
+   const target=bpChoice(g);
+   if(s.necks.some(q=>alive(g.player)&&dist(g.player,q)<q.r))s.sealedUntil=g.t+4;
+   if(s.sealedUntil>g.t)return 0;
+   if(s.strategy==='farm'||s.strategy==='seal')return s.strategy==='farm'?5:0;
+   if(target?.sumBy===b.id)return 5;
+   if(target===b)return 0;
+   return 4
+ }
+ khPlan(id,{
+   name:'养头封颈',title:'九首颈环',
+   notes:['副坦挡咬首，踩毒血封颈','看金色领唱，齐啸前抬血','先杀金头，养到五头再封或直接踩颈'],
+   fault:['领唱未断','金色蛇头先杀，踩颈能阻止再生'],
+   init(g,b,s){
+     Object.assign(s,{hard:false,serial:0,spits:[],poison:{},heads:[],necks:[],cd:6,grow:40,six:null});
+     b.m7h={a:head,slots:Array.from({length:9},(_,i)=>{
+       const t=i*TAU/9+.17;
+       return {x:b.x+dcos(t)*head.ring,y:b.y+dsin(t)*head.ring*.9,id:0,burnt:0}
+     })};
+     for(const i of [0,3,6])grow(g,b,s,i)
+   },
+   task(g,b,s,u){return s.spits.find(q=>dist(q,u)<q.r+9)||s.necks.find(q=>q.by===u.id)||s.song||s.guard},
+   tick(g,b,s,dt){
+     for(const h of s.heads.slice()){
+       if(!alive(h)){
+         const slot=b.m7h.slots[h.m7slot];slot.id=0;
+         s.heads.splice(s.heads.indexOf(h),1);
+         if(h.reset||h.m7dd)continue;
+         h.m7dd=1;
+         s.necks.push({i:h.m7slot,x:slot.x,y:slot.y,t:10,r:50,p:0,acc:0,by:0});
+         if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*.06));
+         if(s.six!==null&&!s.heads.length&&g.t-s.six<=10){
+           stun(b,12,1.3);s.hard=true;s.six=null
+         }
+       }else if(!h.bite&&(h.spitIn-=dt)<=0){
+         h.spitIn+=5;
+         const p=bpLeader(g),far=m7Far(g,h,{});
+         const u=alive(p)&&dist(h,p)>145&&h===s.heads.find(q=>!q.bite)?p:far;
+         if(u){s.spits.push({x:u.x,y:u.y,r:66,t:2,h});h.target=u.id}
+       }else if(h.bite&&(h.biteIn-=dt)<=0){
+         h.biteIn+=4;const u=near(h,g.party.filter(alive));
+         if(u){h.target=u.id;hit(g,b,u,isTank(g,u)?.12:.35,'蛇噬')}
+       }
+     }
+     for(const q of s.spits.slice())if((q.t-=dt)<=0){
+       s.spits.splice(s.spits.indexOf(q),1);
+       for(const u of g.party)if(alive(u)&&dist(q,u)<=q.r){
+         const old=s.poison[u.id],n=g.heroic&&old?.until>g.t?Math.min(3,old.n+1):1;
+         s.poison[u.id]={until:g.t+18,n};
+         hit(g,b,u,.26*n,'毒涎');if(u===g.player)khReviewFault(g,id);
+         if(n>=3)khAftershock(g,b,'蛇毒入血',.45,3,[24,.7,1.06])
+       }
+     }
+     if(s.six!==null&&g.t-s.six>10)s.six=null;
+     const off=g.tanks.find(u=>alive(u)&&u.id!==b.target);
+     s.guard=off&&near(off,s.heads.filter(u=>u.bite));
+     const seal=s.heads.length>=style(g,b,s);
+     for(const q of s.necks.slice()){
+       const by=g.byId[q.by];
+       if(!seal)q.by=0;
+       else if(!alive(by)){
+         const candidates=g.party.filter(u=>alive(u)&&u!==g.player&&u.id!==b.target&&!s.necks.some(v=>v.by===u.id));
+         const cost=u=>dist(u,q)+(roleOf(u)==='heal'?300:isTank(g,u)?-75:0);
+         q.by=candidates.sort((a,b)=>cost(a)-cost(b))[0]?.id||0
+       }
+       const on=g.party.filter(u=>alive(u)&&dist(u,q)<=q.r);
+       if(on.length){
+         q.p+=dt*(on.some(u=>isTank(g,u))?1.5:1);
+         if((q.acc+=dt)>=.5){q.acc-=.5;for(const u of on)hit(g,b,u,isTank(g,u)?.02:.04,'断颈毒血')}
+       }else q.p=0;
+       if(q.p>=1.5||(q.t-=dt)<=0){
+         s.necks.splice(s.necks.indexOf(q),1);
+         if(q.p<1.5){grow(g,b,s,q.i);grow(g,b,s,spare(g,b,s))}
+       }
+     }
+     if((s.grow-=dt)<=0){s.grow+=40;grow(g,b,s,spare(g,b,s))}
+     if((s.cd-=dt)<=0){
+       bpRound(g);s.cd+=26;
+       s.song={lead:s.heads[Math.floor(g.rnd()*s.heads.length)],t:8}
+     }
+     if(s.song&&(s.song.t-=dt)<=0){
+       const full=alive(s.song.lead),k=(.18+.12*s.heads.length)*(full?1:.5);
+       if(full)khReviewFault(g,id);
+       for(const u of g.party)hit(g,b,u,k,'九首齐啸');s.song=null
+     }
+   },
+   duty(g,b,s,u){
+     const spit=s.spits.find(q=>dist(u,q)<q.r+9);
+     if(spit){
+       const p=tqPlanKit.pt(spit,tqPlanKit.angle(spit,b.arena),93);
+       return walk(g,u,p,7)
+     }
+     const q=s.necks.find(q=>q.by===u.id);if(q)return walk(g,u,q,19);
+     if(u===g.tanks.find(v=>alive(v)&&v.id!==b.target)&&s.guard)return walk(g,u,s.guard,28);
+     return 0
+   },
+   target(g,b,s,u,tg){
+     if(isTank(g,u)||roleOf(u)==='heal')return null;
+     if(alive(s.song?.lead))return s.song.lead;
+     const focus=bpChoice(g);
+     if(focus===b||s.heads.includes(focus))return focus;
+     return near(u,s.heads.filter(alive))||b
+   },
+   draw(c,g,b,s,t){
+     c.save();
+     for(const q of s.spits){
+       circle(c,q,q.r,'#acfb68','#5792236a');circle(c,q,q.r*(1-q.t/2),'#ecff98');
+       const f=q.t/2;if(alive(q.h))circle(c,{x:q.x+(q.h.x-q.x)*f,y:q.y+(q.h.y-q.y)*f-140*f*(1-f)},10,'#d3ffd1','#77c738')
+     }
+     for(const v of b.m7h?.slots||[])circle(c,v,34,'#5d9381','#214b4944',1);
+     for(const h of s.heads){
+       const lead=h===s.song?.lead;
+       circle(c,h,lead?45+5*dsin(t*6):28,lead?'#ffdb58':h.bite?'#ff996a':'#79e5b1',lead?'#eab84144':null,lead?4:2);
+       if(lead)label(c,h,'领唱 '+Math.ceil(s.song.t),'#ffe37b',-47);
+       else if(h.bite){
+         for(const d of [-1,1])line(c,{x:h.x+d*21,y:h.y+18},{x:h.x+d*13,y:h.y+36},'#ffeed4',3)
+       }
+     }
+     for(const q of s.necks){
+       circle(c,q,q.r,'#a6fb7a','#759c3a65');circle(c,q,q.r*(1-q.p/1.5),'#efffb2');
+       label(c,q,Math.ceil(q.t),'#daff95',4)
+     }
+     c.restore()
+   }
+ })
+})();
+bpTune('tq_xiangliu',[1.10,1.1,1.15],[1.73,1.15,1.23]);
