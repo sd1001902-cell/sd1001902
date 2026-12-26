@@ -99,7 +99,7 @@ khPlan('t_taowu',{
         if(dist(u,a.scar[u.id])>63){s.scars[u.id]=0;continue}
         const n=s.scars[u.id]=(s.scars[u.id]||0)+1;
         if(u===g.player)khReviewFault(g,s.id);
-        u.stun=Math.max(u.stun,1.2);raidHit(g,b,u,n===1?.33:.74,'锁印')
+        u.stun=Math.max(u.stun,1.2);raidHit(g,b,u,n===1?.33:n===2?.78:1.08,'锁印')
       }
     }
     if(s.times.length===4||g.t<s.next)return;
