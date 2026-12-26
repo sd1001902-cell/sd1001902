@@ -469,13 +469,13 @@ function ksReadyKick(u,e){
 function ksKnow(g,u,a){
   if(!g.ks?.has[a])return 0;
   // 秘境中玩家全自动以满熟练执行，实际手动输入不代办，队友读各自词缀记录。
-  if(u===g.player && khFiveAuto(g,u))return KH_MASTERY_CAP;
+  if(u===g.player && khPartyAuto(g,u))return KH_MASTERY_CAP;
   if(u.kind!=='bot')return 0;
   if(u.ksName!==u.name)ksBot(u);
   return khCrewLevel(u.ksXP[g.ks.dg+'_'+a]);
 }
 function ksExperience(g,u){
-  if(u===g.player && khFiveAuto(g,u))return KH_MASTERY_CAP;
+  if(u===g.player && khPartyAuto(g,u))return KH_MASTERY_CAP;
   const aff=g.ks.aff;
   if(!aff.length)return 4;
   let xp=0;
@@ -524,7 +524,7 @@ function ksSafeStep(g,u,p,fire){
 }
 // 熟练队友被点燃时在安全距离内继续输出。毒池不会伤怪，不再主动拉怪进池。
 function ksPost(g,u,foes){
-  if(!khFiveAuto(g,u)||u.ai.dz||g.ks.fire?.u!==u.id||!(u.ksRun<=g.t)||
+  if(!khPartyAuto(g,u)||u.ai.dz||g.ks.fire?.u!==u.id||!(u.ksRun<=g.t)||
     g.ks.fire.end-g.t<.45||u===g.tank||ksKnow(g,u,'bifang')<7||!ksSafeStep(g,u,u,true))return false;
   if(roleOf(u)==='heal'&&g.party.some(a=>a.alive&&a.hp<a.hpMax*.65))return false;
   return foes.some(e=>!e.reset&&!e.fly&&!(e.down>0)&&

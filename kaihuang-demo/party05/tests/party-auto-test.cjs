@@ -1,6 +1,7 @@
 'use strict';
 // node tests/party-auto-test.cjs [index.html]
 // 默认秘境 8 层 T1 双橙，45 秒单种子。QA_KS=0 跑普通五人本，QA_GEAR=T3，QA_SECONDS=90，QA_ROUNDS=3。
+// QA_RAID=1 用十人团本和逐首领熟练度。仅在靶场给玩家席位送全自动输入，正式服保持手动。
 // QA_ONLY=mage2 单测雷法，QA_DETAIL=1 保留逐场明细，默认要求技能事件、伤害、治疗、承伤和仇恨完全相同。
 // 各指标按 [玩家全自动, 满熟练队友] 输出。pct 为队友相对玩家的伤害百分比，治疗专精比较有效治疗。
 // first 是首个不同技能事件的 [种子, 玩家, 队友]。靶场保留副本战斗，移除走图和原有敌人，不用于估计通关时间。
@@ -10,7 +11,7 @@ const js=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-en
 const gear=fs.readFileSync(path.join(__dirname,'heroic-gear-sim.cjs'),'utf8');
 const suit=gear.slice(gear.indexOf('  function outfit('),gear.indexOf('  function fight('));
 const disk=new Map(),now=Date.UTC(2027,0,6,5),math=Object.create(Math),env=process.env;
-const out={ks:env.QA_KS!=='0',tier:env.QA_GEAR==='T3'?3:1,seconds:Number(env.QA_SECONDS||45),
+const out={raid:env.QA_RAID==='1',ks:env.QA_RAID!=='1'&&env.QA_KS!=='0',tier:env.QA_GEAR==='T3'?3:1,seconds:Number(env.QA_SECONDS||45),
   rounds:Number(env.QA_ROUNDS||1),only:env.QA_ONLY||'',detail:env.QA_DETAIL==='1'};
 let seed=45119;
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -48,12 +49,13 @@ function run(){
     CH.khCrewGear[khCrewKey(m.n,m.c,m.r)]=kit;
     const opts={auto:true};
     if(out.ks)opts.ks={lv:8,aff:['xingtian'],trail:[5,10]};
-    const g=G=newDungeon(charStats(CH),out.ks?'ruins':'tiangui',seed,opts);
+    const g=G=newDungeon(charStats(CH),out.raid?'youdu':out.ks?'ruins':'tiangui',seed,opts);
     g.bar=CH.bar;
     let u=g.player;
     if(bot){
-      const team=['warrior','priest','mage','hunter','rogue'].map(c=>({c,n:'候补'+c,r:'human',sp:0,x:1}));
-      team[{tank:0,heal:1,dps:3}[role]]=m;
+      const slots=out.raid?['warrior','paladin','priest','priest','mage','hunter','rogue','mage','hunter','rogue']:['warrior','priest','mage','hunter','rogue'];
+      const team=slots.map((c,i)=>({c,n:'候补'+c+i,r:'human',sp:0,x:1}));
+      team[(out.raid?{tank:0,heal:2,dps:5}:{tank:0,heal:1,dps:3})[role]]=m;
       assert(meetApply(g,team),'集合石 '+m.n);
       u=g.party.find(v=>v.name===m.n);
       assert(u&&u.tree===ti&&u.kind==='bot',m.n);
@@ -63,12 +65,29 @@ function run(){
         assert.equal(ksExperience(g,u),12);
       }
     }
+    if(out.raid){
+      assert(g.raid&&g.big&&!g.auto&&g.manual);
+      // 靶场不改正式引擎。团本锁定手动，仅此处让玩家席位像五人本一样接受全自动决策。
+      Object.defineProperties(g,{auto:{get:()=>true,set:()=>{}},manual:{get:()=>false,set:()=>{}}});
+      g.big=false;g.manual=false;g.ydRaid=null;g.khSwingUntil=seconds+10;
+      if(bot)u.khCrewXP={[raidCrewId('t_taowu')]:12};
+      for(const k of ['hpMax','armor','crit','sec','mods','flags','sk'])assert.deepEqual(u[k],ps[k],cls+ti+' '+k);
+      const growth=khRaidGrowth(g.dgId,ps.il,ps.flags.khSuC,ps.flags.khOrT,ps.flags.khOrComT);
+      assert.equal(u.pow,ps.pow*khGearK(ps.il)*growth.power);
+      assert.equal(u.khRaidTaken,growth.taken);
+      if(bot){
+        const base=JSON.stringify(kit),before=u.pow;
+        khGuildBind(u,true);assert.equal(u.pow,before);
+        assert.equal(JSON.stringify(kit),base);
+        assert.deepEqual(heroEq(u),ch.eq);
+      }
+    }
     const others=g.party.filter(v=>v!==u);
     const index={tank:0,heal:1,dps:2}[role];
     g.party=others.slice();g.party.splice(index,0,u);
-    // 保留真实副本战斗循环。清掉地图和原怪，用不移动的靶子，其他四个位置只作为承伤/受治疗目标。
+    // 保留真实副本战斗循环。清掉地图和原怪，用不移动的靶子，其他位置只作为承伤/受治疗目标。
     g.tw=g.five=null;g.bounds={t:'c',r:500};g.stage={mobs:[]};g.stageI=0;
-    g.units=g.party.slice();g.byId={};g.nid=6;g.rnd=mkRng(seed);
+    g.units=g.party.slice();g.byId={};g.nid=g.party.length+1;g.rnd=mkRng(seed);
     g.party.forEach((v,i)=>{v.id=i+1});
     g.pull=true;g.pullT=g.t;g.calm=0;g.boss=null;g.cleared=false;
     g.tank=role==='tank'?u:others[0];
@@ -91,6 +110,10 @@ function run(){
       if(n===1){e.kind='boss';g.boss=e}
       enemies.push(e);
     }
+    if(out.raid){
+      enemies[0].mob='t_taowu';g.boss=enemies[0];
+      assert.equal(khPartyFamiliarity(g,u),12);
+    }
     u.target=g.tank.target=enemies[0].id;
     g.ev.length=0;g.rnd=mkRng(seed);
     const casts={},events=[];let burst=0;
@@ -99,7 +122,7 @@ function run(){
       for(const e of enemies)e.stun=seconds+2;
       for(const p of others)p.stun=seconds+2;
       if(i%pulse===0){
-        // 治疗单体场只伤主坦，群体场伤四人。坦克每个目标每两秒打一次，测试期间补到半血避免提前结束。
+        // 治疗单体场只伤主坦，群体场伤其余队员。坦克每个目标每两秒打一次，测试期间补到半血避免提前结束。
         if(role==='heal')for(const [j,p] of others.entries()){
           const loss=n===1?(j?0:10000):(j?2300:4500);
           p.hp=Math.max(1,p.hp-loss);

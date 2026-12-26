@@ -135,6 +135,10 @@ function one(o){
  if(o.sub&&g.tanks.includes(g.player)){
    g.tanks=[g.tanks.find(u=>u!==g.player),g.player];g.tank=g.tanks[0];
  }
+ // 验证同种子两次确实抽到了同一批人、同一批初装。签名不含实战换装后才生效的临时橙装。
+ const audit=o.audit?{dg,gear,seed,name:b.name,order:raidBosses(dg).indexOf(id)+1,
+   roster:skHash(JSON.stringify(CH.meetStone['10_0'].map(m=>m.self?[cls,ti,CH.eq]:[m.n,m.c,m.r,m.sp,m.x,khBotProfile(CH,m.id,m.n,m.c,m.r,40).kit.eq]))),
+   hpMax:b.hpMax,core:g.party.filter(u=>u.flags.khOrange).length,common:g.party.filter(u=>u.flags.khOrCom).length}:null;
  const role=g.tank===g.player?'main':isTank(g,g.player)?'sub':roleOf(g.player);
  if(o.trim)g.units=g.units.filter(u=>u.alive||u.kind==='boss'||!u.pk);
  pull(g,b);for(let k=0;k<60&&!b.combat;k++){tickG(g);crewEvents(g);g.ev.length=0}
@@ -151,8 +155,23 @@ function one(o){
  if(o.dead)kill(g,g.player,b);
  if(o.behind){const p=g.player;p.x=p.px=b.arena.x-b.arena.r+40;p.y=p.py=b.arena.y;}
  const R=battle(g,b,{});if(R.err||R.nan)throw Error(R.err||R.nan);
- return {id,i,heroic,play,role,scenario:o.dead?"dead":o.behind?"behind":o.sub?"sub":play,master:o.snap?'replay':master,policy:o.policy,win:+R.win,t:R.t,hp:R.hp,deaths:R.deaths,reason:R.reason,rounds:s?.rounds,first:s?.first,hard:s?.hard,cls:g.player.cls,dead:R.pdead}
+ if(audit){
+   audit.dps=Math.round(g.party.reduce((sum,u)=>sum+u.dmg,0)/Math.max(1,R.t));
+   audit.hps=Math.round(g.party.reduce((sum,u)=>sum+u.heal,0)/Math.max(1,R.t));
+   audit.standing=R.alive;
+ }
+ return {id,i,heroic,play,role,...audit,scenario:o.dead?"dead":o.behind?"behind":o.sub?"sub":play,master:o.snap?'replay':master,policy:o.policy,win:+R.win,t:R.t,hp:R.hp,deaths:R.deaths,reason:R.reason,rounds:s?.rounds,first:s?.first,hard:s?.hard,cls:g.player.cls,dead:R.pdead}
 }
-for(const o of ARGS.jobs||Object.keys(KH_PLANS).map(boss=>({boss,unit:true}))){
+// node tests/boss-run.cjs --arg='{"matrix":6,"master":12}'。可传 --html=旧版网页，或 lower:true 穿前一档。
+function matrix(){
+ const jobs=[];
+ for(let i=0;i<ARGS.matrix;i++)for(const heroic of [false,true]){
+   for(const [tier,dg] of ['youdu','tianqing','night'].entries())for(const boss of raidBosses(dg)){
+     jobs.push({boss,i,heroic,master:ARGS.master??12,gear:'T'+(tier+(ARGS.lower?0:1)),base:boss==='nt_dragon',audit:true});
+   }
+ }
+ return jobs.filter((_,i)=>i%(ARGS.parts||1)===(ARGS.part||0));
+}
+for(const o of ARGS.jobs||(ARGS.matrix?matrix():null)||Object.keys(KH_PLANS).map(boss=>({boss,unit:true}))){
  try{out(JSON.stringify(one(o)))}catch(e){out(JSON.stringify({id:o.boss,err:e.stack?.slice(0,550)}));throw e}
 }

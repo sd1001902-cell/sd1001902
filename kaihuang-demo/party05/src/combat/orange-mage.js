@@ -233,7 +233,7 @@ khOrDefine('mage2',{
 });
 /* ---------- 时空行者护腕：瞬步不断读条，落地后一次读条可以边走边放 ---------- */
 function khMgDodge(g,u){
-  const party=g.kind==='dungeon'&&!g.raid&&khProcActor(g,u);
+  const party=khPveParty(g)&&khProcActor(g,u);
   return (party&&(u.flags?.khOrange==='mage1'||u.flags?.khOrCom==='mage')||
     khOrLegacyBot(g,u)&&u.flags?.khOrCom==='mage')&&
     (u.mx||u.my)&&!hasBuff(u,'root')&&khOrSkate(g,u,u.cast.id);
@@ -273,7 +273,7 @@ function khMgDodge(g,u){
         return;
       }
       if(s.cast===c){if(push)s.used=1;return true}
-      if(khOrLegacyBot(g,u)||khFiveAuto(g,u)){
+      if(khOrLegacyBot(g,u)||khPartyAuto(g,u)){
         // 正在移动且这一条确实要被打断才交瞬步。冰面能保住的读条不重复付费。
         if(s.guard||!push||id!==c.id||hasBuff(u,'root')||/^(arena|bg|pvp)$/i.test(g.mode)||
            c.sk.tg==='enemy'&&!khOrFoe(g.byId[c.tid])||

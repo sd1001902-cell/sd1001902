@@ -56,11 +56,11 @@ function khMainSet(ch,ti){
   if(ch.bar && khSpec(ch)?.ti!==before)khMainBarRefresh(ch);
   return true;
 }
-function khFiveParty(g){
-  return !!g && g.kind==='dungeon' && !g.raid && !g.big && !/^(arena|bg|pvp)$/i.test(g.mode);
+function khPveParty(g){
+  return !!g && g.kind==='dungeon' && (!g.big || g.raid) && !/^(arena|bg|pvp)$/i.test(g.mode);
 }
 function khPartyUnit(g,u){
-  return u?.kind==='bot' && u.team===0 && khFiveParty(g) && g.byId?.[u.id]===u;
+  return u?.kind==='bot' && u.team===0 && khPveParty(g) && g.byId?.[u.id]===u;
 }
 function khOwner(g,u){
   return u===g?.player?g:u;
@@ -68,16 +68,16 @@ function khOwner(g,u){
 function khResetPaths(g,u=g?.player){
   const owner=khOwner(g,u);
   if(u?.cls==='warrior')u.khSuddenUntil=0;
-  if(u && khFiveParty(g))u.khPyroIcd=0;
+  if(u && khPveParty(g))u.khPyroIcd=0;
   if(u?.queue?.khProc)u.queue=null;
   if(owner)owner.khProc=owner.khPathState=owner.khGlint=null;
 }
-// 野外及原有非五人场景保留既有自动倍率。五人本与秘境同一次出招只看主修与投入。
+// 野外保留既有自动倍率。五人本、秘境和团本同一次出招只看主修与投入。
 const KH_AUTO_DMG={warrior:[.99,.89,.905],paladin:[.99,.97,.9],hunter:[.92,.9,1],rogue:[.89,.97,.99],priest:[1,.9,.915],mage:[.925,.9,.955]};
 function khSpecScale(g,u,key){
   const p=khPath(g,u);
   if(!p)return 1;
-  const scale=g.auto && !khFiveParty(g) && key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1;
+  const scale=g.auto && !khPveParty(g) && key==='dmg'?KH_AUTO_DMG[p.cls][p.ti]:1;
   return p.power[key]*scale;
 }
 // 只读入口不会创建状态。重绑、切换主修、跨场和死亡时不允许延用旧的强化。
@@ -149,7 +149,7 @@ function khOffer(g,u,o={}){
 }
 function khTickPaths(g,dt){
   khTickPath(g,g.player,dt);
-  if(khFiveParty(g))for(const u of g.party)if(khPartyUnit(g,u))khTickPath(g,u,dt);
+  if(khPveParty(g))for(const u of g.party)if(khPartyUnit(g,u))khTickPath(g,u,dt);
 }
 function khTickPath(g,u,dt){
   const owner=khOwner(g,u);

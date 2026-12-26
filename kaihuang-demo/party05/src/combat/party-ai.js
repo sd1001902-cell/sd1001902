@@ -55,7 +55,7 @@ function escapeNear(G, u, z) {
 function wantIntr(G, u) {
   const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
   // 先让分配到的人出手。熟练者能在读条快结束时补断，手动玩家仍按自己的按键。
-  if (khFiveAuto(G,u) && !e.bc.ks) {
+  if (!G.raid && khPartyAuto(G,u) && !e.bc.ks) {
     if(!ksReadyKick(u,e))return null;
     const xp=khPartyFamiliarity(G,u);
     const mine=(u===G.player)===(I.who==='player');
@@ -101,12 +101,13 @@ function botPos(G, u, tg, A) {
   return true;
 }
 // 玩家接管移动或手动按键时，队友仍使用同一套自动逻辑。
-function khFiveAuto(g,u){
-  return khPartyUnit(g,u) || (u===g.player && g.auto && !g.manual && khFiveParty(g));
+function khPartyAuto(g,u){
+  return khPartyUnit(g,u) || (u===g.player && g.auto && !g.manual && khPveParty(g));
 }
 // 角色的熟练度只影响判断时机，不参与属性、资源与技能冷却的计算。
 function khPartyFamiliarity(g,u){
   if(u===g.player)return KH_MASTERY_CAP;
+  if(g.raid && (g.khDuty?.mob||g.boss?.mob))return khCrewMastery(g,u);
   if(g.ks)return ksExperience(g,u);
   return u.skill===undefined?4:Math.round(KH_MASTERY_CAP*skillOf(u).k);
 }
@@ -133,7 +134,7 @@ function ksPullLight(g,u,e) {
   if(id && !khReady(g,id,u))castSk(g,u,id);
 }
 function botAct(G, u, tg, foes, still, holdPosition=false) {
-  if (u.skill !== undefined && !khFiveParty(G) && skillHold(G, u)) return;      /* 子：发呆的时候不出手（21_skill.js） */
+  if (u.skill !== undefined && !khPveParty(G) && skillHold(G, u)) return;      /* 子：发呆的时候不出手（21_skill.js） */
   if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
@@ -142,7 +143,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     return;
   }
   // 连拉时嘲讽可能直接结束本轮。紧急减伤不占用普通技能，先处理，再收回跑散的小怪。
-  const pullTank=G.ks && u===G.tank && khFiveAuto(G,u);
+  const pullTank=G.ks && u===G.tank && khPartyAuto(G,u);
   if(pullTank)khBotBurst(G,u,tg,still);
   if(G.ks && u===G.tank && !u.cast && !u.queue && !u.kb && !u.dash &&
       tal2KsPull(G,u,tg,foes,u.flags,id=>u.sk.includes(id)&&!(u.cds[id]>0),id=>castSk(G,u,id)==='ok'))return;
@@ -156,7 +157,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     castSk(G,u,'w_bash');
     if(!tg.alive)return;
   }
-  if(!pullTank&&(u.kind==='bot'||khFiveAuto(G,u)))khBotBurst(G,u,tg,still);
+  if(!pullTank&&(u.kind==='bot'||khPartyAuto(G,u)))khBotBurst(G,u,tg,still);
   if(khOrHas(u)&&khOrWant(G,u,tg,foes,still))return;      /* 橙装改了打法的那几招先问（combat/orange.js） */
   // 冰系套装的冰刺在站定和走位时都优先，再用寒弹填空。只走正常施法、法力与冷却。
   if((u.kind==='bot'||G.auto)&&u.cls==='mage'&&u.flags.khSu4&&khSuKey(u)==='mage1'&&
@@ -179,8 +180,8 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
       }
     }else if(roleOf(u)==='dps')return;
   }
-  // 五人本双方都利用已开启的爆发。其他场景保留原有熟练门槛。
-  const burst=khFiveParty(G) || (u.kind==='bot' && u.khBurst && khCrewMastery(G,u)>=7) ? khBurstKey(G,u) : '';
+  // 副本内按施法者自己的爆发状态选择后续技能。
+  const burst=khPveParty(G) ? khBurstKey(G,u) : '';
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   { // 天赋学到的技能：条件到了就用
     const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal', u.id);
@@ -191,7 +192,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;      /* 天赋第二层以后学的、改了用法的技能，电脑怎么用（21_tal2.js） */
     if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒暴击率加成
     if (u.flags.shatter && !hasBuff(tg, 'chill') && castSk(G, u, 'm_ice') === 'ok') return;                                   // 碎冰：先让目标挂着寒气
-    const sick = (u.kind === 'bot' || khFiveAuto(G,u)) && u.cls === 'paladin' && khLightDue(G, u);
+    const sick = (u.kind === 'bot' || khPartyAuto(G,u)) && u.cls === 'paladin' && khLightDue(G, u);
     if (sick && still) { u.ftarget = sick.id; if (castSk(G, u, 'pl_light') === 'ok') return }
     if (u.cls === 'paladin' && roleOf(u) === 'heal' && (still || burst==='pl_beacon') && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
   }
@@ -271,8 +272,8 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
 }
 function botAI(G, u, dt) {
   const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = u.togo = 0; if (u.dash || u.stun > 0) return;
-  // 五人本只沿用进场寻路。遇敌后根据正在发生的机制反应，不再每秒抽停手或站错位。
-  if (u.skill !== undefined && (!khFiveParty(G) || ai.walkIn) && skillAI(G, u, dt)) return;
+  // 副本只沿用进场寻路。遇敌后根据正在发生的机制反应，不再每秒抽停手或站错位。
+  if (u.skill !== undefined && (!khPveParty(G) || ai.walkIn) && skillAI(G, u, dt)) return;
   const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
   if (G.five && !foes.length) return khFiveWalk(G, u);
   if (!G.tw && G.five && u !== G.player && u.y > G.five.regions[G.stageI].hh - u.r) {
@@ -303,7 +304,7 @@ function botAI(G, u, dt) {
   }
   let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.kind !== 'soak' && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
   if (dz && !(u === G.tank && dz.kind === 'cone')) {
-    if (!ai.dz && khFiveAuto(G,u)) {
+    if (!ai.dz && !G.raid && khPartyAuto(G,u)) {
       ai.dz=2;
       const practice=khPartyFamiliarity(G,u)/KH_MASTERY_CAP;
       ai.react=.16+.1*G.rnd()+(1-practice)*(.36+.32*G.rnd());
@@ -315,7 +316,7 @@ function botAI(G, u, dt) {
   // 目标：会加血的怪 > 会读条的怪和召出来的小怪 > 别的 > 首领
   let tg = foes[0], bp = -1; for (const f of foes) { const p = f.prio || f.def.prio || (f.kind === 'boss' ? 0 : 1); if (p > bp) { bp = p; tg = f } }
   if (u === G.tank) tg = boss || tg;
-  else if (tg.sumBy && G.t - (G.addsT || 0) < (khFiveAuto(G,u) ? .15+ai.addDelay*(1-khPartyFamiliarity(G,u)/KH_MASTERY_CAP):ai.addDelay)) tg = boss || tg;
+  else if (tg.sumBy && G.t - (G.addsT || 0) < (khPartyAuto(G,u) ? .15+ai.addDelay*(1-khPartyFamiliarity(G,u)/KH_MASTERY_CAP):ai.addDelay)) tg = boss || tg;
   if (G.kind === 'dungeon') tg = mech2Target(G, u, tg, foes) || tg;      // 第二个副本：该打哪只
   if (G.raid) tg = mech3Target(G, u, tg, foes) || tg;      /* 团本：该打哪只 */
   if (G.kind === 'dungeon') tg = mech4Target(G, u, tg, foes) || tg;      /* 第三个小副本：幻身时只打真身 */
@@ -340,7 +341,7 @@ function botAI(G, u, dt) {
   if ((u === G.player || u.meetSpec || khPartyUnit(G,u) ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { if(gathering)twMove(G,u,...plane(low),300);else moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
   const guided=gathering && ksPullMove(G,u,foes);
   let still = guided || G.ks && !dz && ksPost(G,u,foes) ? !u.mx&&!u.my : botPos(G, u, tg, A);
-  if (u.skill !== undefined && !khFiveParty(G)) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */
+  if (u.skill !== undefined && !khPveParty(G)) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */
   if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
   botAct(G, u, tg, foes, still && u.mx === 0 && u.my === 0);
 }

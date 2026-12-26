@@ -165,7 +165,7 @@ function khOrLine(g,a,b,len,w,skip){
 // 橙装护盾：先于普通护盾挡伤害，挡下的算挂盾人的治疗。同一个人身上只留一层，新的更厚才换
 function khOrShield(g,u,t,amount,dur,kind,s){
   if(!t?.alive||!(amount>=1))return;
-  const other=g.kind==='dungeon'&&!g.raid&&t.khOrShBy!==u.id;
+  const other=khPveParty(g)&&t.khOrShBy!==u.id;
   if(t.khOrShT>g.t&&t.khOrSh>=amount&&(other||t.khOrShK!==kind))return;
   t.khOrSh=Math.round(amount);t.khOrShT=g.t+dur;t.khOrShK=kind;t.khOrShBy=u.id;t.khOrShAbs=0;t.khOrShId=s?.id||''
 }
@@ -196,8 +196,8 @@ function khOrTick(g){
   khOrFlush(g)
 }
 function khOrReset(g,who){
-  // 五人副本换装只清自己的进度、追击和给队友的盾。整队重试时全部清掉。
-  if(g.raid||g.kind!=='dungeon')who=null;
+  // 副本换装或换人只清自己的进度、追击和给队友的盾。整队重试时全部清掉。
+  if(!khPveParty(g))who=null;
   if(g.khOrQ){
     if(who)g.khOrQ=g.khOrQ.filter(q=>q.u!==who);
     else g.khOrQ.length=0;

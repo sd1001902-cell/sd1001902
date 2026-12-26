@@ -68,7 +68,7 @@ function ydFeiCloud(g,b,s,z){
 // 疫云最多炸掉六成血。几朵同时炸开也合起来算，满血的人不会被一下带走。
 // 团本倍率和队友的天赋补正在这之后才乘，先除掉，封顶才是真正掉的血。
 function ydCloudCap(g,b,s,u,amt,o){
-  const top=u.hpMax*YD_CLOUD_MAX/((b.khRaidTune?.[o.raw?2:1]||1)*(g.dmgT?dgTalHit(g,u):1)),q=s.burst[u.id];
+  const top=u.hpMax*YD_CLOUD_MAX/(b.khRaidTune?.[o.raw?2:1]||1),q=s.burst[u.id];
   const used=q&&g.t-q.at<.6?q.sum:0,v=Math.min(amt,top-used);
   s.burst[u.id]={at:used?q.at:g.t,sum:used+Math.max(0,v)};
   return v

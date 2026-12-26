@@ -49,7 +49,8 @@ function probe(g,u){
   g.auto=false;assert.equal(attack(),k);
   g.auto=true;assert.equal(attack(),k);
   assert.equal(khPath({...g,tw:null,ks:null},u).owner,u.id);
-  for(const o of [{big:true},{raid:true},{kind:'field'},{kind:'arena'},{mode:'pvp'}])
+  assert.equal(khPath({...g,tw:null,ks:null,raid:true,big:true},u).owner,u.id);
+  for(const o of [{big:true},{kind:'field'},{kind:'arena'},{mode:'pvp'}])
     assert.equal(khPath({...g,...o},u),null);
   assert.equal(khPath(g,{...u,flags:{...u.flags,khBranch:2}}),null);
   e.combat=true;e.hp=e.hpMax=1e8;

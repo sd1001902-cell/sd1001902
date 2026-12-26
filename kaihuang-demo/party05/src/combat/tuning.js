@@ -43,9 +43,7 @@ function dgRageEv(G, e) { const B = G.byId[e.u], u = G.byId[e.t], P = G.player; 
    这个数先用 node test/talk.js 量（同一份代码里天赋关 / 开，不犯错的队伍、六个职业的玩家各打一遍：「点了天赋的全队首领战秒伤 ÷ 没点的」），
    再按 node test/skill.js 的通关时长微调到跟原来（队友没天赋，1.0）差不多。各系输出调过以后（甲拉平输出系）要重新量一次。
    BOT_TAL_ON 关掉 = 跟原来一样（队友不点天赋、怪血和挨打都不乘），测试对照用。
-   电脑队友挨的打也乘 DG_TALD = [坦克, 别人]（dealDmg 里乘 G.dmgT，机制也算；玩家自己不乘）：坦克系的减伤、护佑的盾、输出系的「要命时不倒」「减伤」点上以后，
-   首领战里全队挨的打少了三到六成，光加血量的话经常犯错的队伍也不倒人了（北极天柜 6/12 → 12/12）。talk.js 给一个起点（原来每秒挨的打 ÷ 点了天赋以后的），
-   但护盾挡掉的不算在挨的打里，起点偏大，最后按 skill.js 四种队伍的通关率、团灭次数对到原来那张表。 */
+   实战中同一伤害一视同仁。DG_TALD 仅用于公会离线远征的估算。 */
 let BOT_TAL_ON = 1;
 const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.2, tiangui: 2.16, youdu: 2.32, tianqing: 2.25 };
 // 绿字只提高穿戴者的属性。按队伍实测增幅微调副本首领，保留原有小怪和召唤物血量。
@@ -112,10 +110,6 @@ const KH_NIGHT_POW = { normal: 3.4, heroic: 2.0,
   boss: { nt_gargoyle: 1.3, nt_wolf: 1.4, nt_count: .8, nt_witch: .8, nt_rider: 1.4, nt_siren: .8, nt_king: 1.3, nt_dragon: 1.15 } };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.55], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
-/* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。
-   别人那个数只在首领战里乘（G.boss 还活着：小副本进了首领那一间、团本封了场）：量下来清小怪时输出、治疗挨的打点不点天赋差不多（×0.9），
-   天赋让他们少挨的打主要在首领战（护盾、减伤、免死），小怪也乘的话不犯错的队伍在小怪堆里就倒人 */
-const dgTalHit = (G, u) => u.kind !== 'bot' ? 1 : u === G.tank || (G.tanks && G.tanks.indexOf(u) >= 0) ? G.dmgT[0] : G.boss && G.boss.alive ? G.dmgT[1] : 1;
 const BOT_ROLE = { warrior: 'tank', paladin: 'tank', priest: 'heal', mage: 'dps', hunter: 'dps', rogue: 'dps' };
 const BOT_TAL_SUB = { rogue: { 0: 2 }, mage: { 0: 2 } };      // 跟 builds.js 的 SUB 一样：奇袭的副系挑影遁、炎的副系挑雷
 function botHash(s) { let h = 0x811c9dc5; s = String(s || ''); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return h >>> 0 }

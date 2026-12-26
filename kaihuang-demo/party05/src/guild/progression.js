@@ -129,13 +129,13 @@ function khCrewCredit(ch,g,boss,heroic=false,t=socNow(),rolls=[]){
   const passed=rolls.map(r=>r.id);
   for(const [i,u] of g.party.entries()){
     if(u.kind!=='bot'||u.lv!==LV_CAP||rolls[0]?.rolls?.[i]?.khLocked)continue;
-    const profile=khBotProfile(ch,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u));
+    const profile=khBotProfile(ch,u.soc,u.name,u.cls,u.race,u.lv,u.gear?.guildBase?.eq||heroEq(u));
     if(!profile||profile.lv!==LV_CAP)continue;
     const {p,key,kit,lv}=profile,role=roleOf(u),ti=khGuildSpecIndex(p,role,u);
     const next=khCrewAdvance(p,kit,{boss,heroic,t,role,ti,passed});
     if(key)(ch.khCrewGear||={})[key]={...next,lv};
     else p.kit=socInMyGuilds(p.i)?next:{...next,lv};
     const before=khCrewProgress(kit),after=khCrewProgress(next);
-    if(next.log!==kit.log||before.core!==after.core||before.common!==after.common)khGuildBind(u,true);
+    if(next.log!==kit.log||before.core!==after.core||before.common!==after.common)khGuildBind(u);
   }
 }

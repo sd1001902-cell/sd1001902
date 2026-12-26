@@ -112,7 +112,7 @@ function unitUpdate(G, u, dt) {
   if (u.cast || u.stun > 0 || u.dash || u.autoT > 0) return;
   const tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || !tg.combat) return;
   if (ksPullHoldDps(G,u) && (!u.moving || !ksPullSafe(G,u,tg))) return;
-  if ((u.kind === 'bot' || khFiveParty(G)&&u===G.player&&G.auto&&!G.manual) && u !== G.tank && G.t - G.pullT < .9) return;
+  if ((u.kind === 'bot' || khPveParty(G)&&u===G.player&&G.auto&&!G.manual) && u !== G.tank && G.t - G.pullT < .9) return;
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;
   const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
@@ -128,7 +128,7 @@ function tickG(G) {
   if (G.raid) { G.auto = false; G.manual = true; G.player.chase = null }
   if(G.state!=='play'){
     if(G.khProc||G.khPathState)khResetPaths(G);
-    for(const u of G.party)if(u.khFive&&(u.khProc||u.khPathState||u.khGlint))khResetPaths(G,u);
+    for(const u of G.party)if(khPartyUnit(G,u)&&(u.khProc||u.khPathState||u.khGlint))khResetPaths(G,u);
   }
   if (G.kind === 'arena') return arenaTick(G);                      // 竞技场：自己的一拍（22_arena.js）
   if (G.kind === 'bg') return bgTick(G);                            /* 战场：自己的一拍（23_bg.js） */
@@ -297,10 +297,10 @@ function newDungeon(ps, id, seed, opts) {
 function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
   for(const u of G.party){
-    if(u===G.player||u.khFive)khResetPaths(G,u);
+    if(u===G.player||khPartyUnit(G,u))khResetPaths(G,u);
     khOwner(G,u).khBurst=null;
     // 主动撤退也会重建同一关，所有存活成员按同一规则清理。
-    if(khFiveParty(G)&&!travel){
+    if(khPveParty(G)&&!travel){
       u.stk=u.khWardSource=u.khPathWall=u.queue=null;
       u.cp=u.hot=u.steady=0;
       if(u.t2s)t2EndEffects(u);
