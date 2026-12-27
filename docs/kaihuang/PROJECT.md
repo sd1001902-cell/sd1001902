@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`0d656f1f`](https://github.com/sd1001902-cell/sd1001902/commit/0d656f1f8c4dfabbfbf563b18045b3254153b849)。05 入口最近改动 [`0d656f1f`](https://github.com/sd1001902-cell/sd1001902/commit/0d656f1f8c4dfabbfbf563b18045b3254153b849)，文件哈希 `ab663f7a02f91c4f91410bdc68c0ebd1d60df9d8`。
+最近游戏提交 2026-12-27 · [`d67647df`](https://github.com/sd1001902-cell/sd1001902/commit/d67647dfddb77031c3b5ece0325f6318a53696e1)。05 入口最近改动 [`d67647df`](https://github.com/sd1001902-cell/sd1001902/commit/d67647dfddb77031c3b5ece0325f6318a53696e1)，文件哈希 `c8665ea5118bcd92e94bdf3b569ee1fb165ec284`。
 
 05 源码共 566 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 40](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 33](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 按组调整三本共 18 组精英的血量与治疗，标准行军分开拉精英，保留激进合拉。校正冲锋落点、酒池汲取和守军跨档加成，首领与黑龙不变。
+本次设计记录 · 饕餮、相柳、刑天、毕方、鲲化、九婴改成不处理就吃亏，按 2、10、15、20 层逐级加重，电脑队友会应对，15 层起小怪更厚更疼。12 分钟、小怪数量、奖励和轮换不变，团本首领不变。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 秘境六词缀重做与高层加难
