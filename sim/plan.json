@@ -1,19 +1,22 @@
 {
-"title": "职业排名二",
+"title": "坦克治疗带队前后对照",
 "shards": 14,
 "versions": {
 "n": {
+"ref": "aad5f7f8e02657aa61668d97595ea4e6a2698790"
+},
+"m": {
 "ref": "17c940afc4f43c6670e0187b5c795398057127aa"
 }
 },
 "tasks": [
 {
-"name": "role_T1",
+"name": "n_hd",
 "ver": "n",
 "kind": "rv",
 "js": [
 "raid.js",
-"rv9.js"
+"rv11.js"
 ],
 "arg": {
 "com": {
@@ -23,315 +26,15 @@
 "cells": [
 {
 "dg": "youdu",
-"boss": "t_fei",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
 "boss": "t_hundun",
 "cls": "warrior",
 "ti": 0,
 "n": [
 0,
-8
+16
 ],
 "gear": "T1",
-"tag": "T1"
+"tag": "带队"
 },
 {
 "dg": "youdu",
@@ -340,10 +43,10 @@
 "ti": 0,
 "n": [
 0,
-8
+16
 ],
 "gear": "T1",
-"tag": "T1"
+"tag": "带队"
 },
 {
 "dg": "youdu",
@@ -352,10 +55,10 @@
 "ti": 0,
 "n": [
 0,
-8
+16
 ],
 "gear": "T1",
-"tag": "T1"
+"tag": "带队"
 },
 {
 "dg": "youdu",
@@ -364,10 +67,10 @@
 "ti": 1,
 "n": [
 0,
-8
+16
 ],
 "gear": "T1",
-"tag": "T1"
+"tag": "带队"
 },
 {
 "dg": "youdu",
@@ -376,130 +79,130 @@
 "ti": 1,
 "n": [
 0,
-8
+16
 ],
 "gear": "T1",
-"tag": "T1"
+"tag": "带队"
 },
 {
 "dg": "youdu",
-"boss": "t_yong",
+"boss": "t_hundun",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+12
+],
+"gear": "T1h",
+"tag": "半套"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+12
+],
+"gear": "T1h",
+"tag": "半套"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+12
+],
+"gear": "T1h",
+"tag": "半套"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
 "cls": "warrior",
 "ti": 0,
 "n": [
 0,
-8
+12
 ],
-"gear": "T1",
-"tag": "T1"
+"gear": "T1h",
+"tag": "半套"
 },
 {
 "dg": "youdu",
-"boss": "t_yong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
+"boss": "t_hundun",
 "cls": "priest",
 "ti": 0,
 "n": [
 0,
-8
+12
 ],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T1",
-"tag": "T1"
+"gear": "T1h",
+"tag": "半套"
 }
 ]
 },
@@ -507,1576 +210,138 @@
 "chunk": 10
 },
 {
-"name": "roleN_T1",
+"name": "n_tt",
 "ver": "n",
 "kind": "rv",
 "js": [
 "raid.js",
-"rv9.js"
-],
-"arg": {
-"com": {
-"core": 0,
-"comt": 0
-},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T0",
-"heroic": false,
-"tag": "NT1"
-}
-]
-},
-"sec": 2.6,
-"chunk": 10
-},
-{
-"name": "role_T2",
-"ver": "n",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv9.js"
-],
-"arg": {
-"com": {
-"core": 2,
-"comt": 2
-},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2",
-"tag": "T2"
-}
-]
-},
-"sec": 2.6,
-"chunk": 10
-},
-{
-"name": "roleN_T2",
-"ver": "n",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv9.js"
+"rv11.js"
 ],
 "arg": {
 "com": {
 "core": 1,
-"comt": 0
+"comt": 1
 },
 "cells": [
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "warrior",
 "ti": 0,
 "n": [
 0,
-3
+16
 ],
 "gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "paladin",
 "ti": 0,
 "n": [
 0,
-3
+16
 ],
 "gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "priest",
 "ti": 0,
 "n": [
 0,
-3
+16
 ],
 "gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "priest",
 "ti": 1,
 "n": [
 0,
-3
+16
 ],
 "gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "paladin",
 "ti": 1,
 "n": [
 0,
-3
+16
 ],
 "gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_kunpeng",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "warrior",
 "ti": 0,
 "n": [
 0,
-3
+8
 ],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"gear": "T2",
+"tag": "高档带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_kunpeng",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "paladin",
 "ti": 0,
 "n": [
 0,
-3
+8
 ],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"gear": "T2",
+"tag": "高档带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_kunpeng",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "priest",
 "ti": 0,
 "n": [
 0,
-3
+8
 ],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"gear": "T2",
+"tag": "高档带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_kunpeng",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "priest",
 "ti": 1,
 "n": [
 0,
-3
+8
 ],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"gear": "T2",
+"tag": "高档带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_kunpeng",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "paladin",
 "ti": 1,
 "n": [
 0,
-3
+8
 ],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T1",
-"heroic": false,
-"tag": "NT2"
+"gear": "T2",
+"tag": "高档带队"
 }
 ]
 },
@@ -2084,12 +349,12 @@
 "chunk": 10
 },
 {
-"name": "role_T3",
+"name": "n_kg",
 "ver": "n",
 "kind": "rv",
 "js": [
 "raid.js",
-"rv9.js"
+"rv11.js"
 ],
 "arg": {
 "com": {
@@ -2099,363 +364,27 @@
 "cells": [
 {
 "dg": "night",
-"boss": "nt_gargoyle",
+"boss": "nt_king",
 "cls": "warrior",
 "ti": 0,
 "n": [
 0,
-8
+16
 ],
 "gear": "T3",
-"tag": "T3"
+"tag": "带队"
 },
 {
 "dg": "night",
-"boss": "nt_gargoyle",
+"boss": "nt_king",
 "cls": "paladin",
 "ti": 0,
 "n": [
 0,
-8
+16
 ],
 "gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
+"tag": "带队"
 },
 {
 "dg": "night",
@@ -2466,8 +395,8 @@
 0,
 8
 ],
-"gear": "T3",
-"tag": "T3"
+"gear": "T3h",
+"tag": "半套"
 },
 {
 "dg": "night",
@@ -2478,104 +407,8 @@
 0,
 8
 ],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T3",
-"tag": "T3"
+"gear": "T3h",
+"tag": "半套"
 }
 ]
 },
@@ -2583,538 +416,198 @@
 "chunk": 10
 },
 {
-"name": "roleN_T3",
-"ver": "n",
+"name": "m_hd",
+"ver": "m",
 "kind": "rv",
 "js": [
 "raid.js",
-"rv9.js"
+"rv11.js"
 ],
 "arg": {
 "com": {
 "core": 1,
-"comt": 0
+"comt": 1
 },
 "cells": [
 {
-"dg": "night",
-"boss": "nt_gargoyle",
+"dg": "youdu",
+"boss": "t_hundun",
 "cls": "warrior",
 "ti": 0,
 "n": [
 0,
-3
+16
 ],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "night",
-"boss": "nt_gargoyle",
+"dg": "youdu",
+"boss": "t_hundun",
 "cls": "paladin",
 "ti": 0,
 "n": [
 0,
-3
+16
 ],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "night",
-"boss": "nt_gargoyle",
+"dg": "youdu",
+"boss": "t_hundun",
 "cls": "priest",
 "ti": 0,
 "n": [
 0,
-3
+16
 ],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "night",
-"boss": "nt_gargoyle",
+"dg": "youdu",
+"boss": "t_hundun",
 "cls": "priest",
 "ti": 1,
 "n": [
 0,
-3
+16
 ],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "night",
-"boss": "nt_gargoyle",
+"dg": "youdu",
+"boss": "t_hundun",
 "cls": "paladin",
 "ti": 1,
 "n": [
 0,
-3
+16
 ],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "night",
-"boss": "nt_wolf",
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "hunter",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "priest",
+"ti": 2,
+"n": [
+0,
+16
+],
+"gear": "T1",
+"tag": "输出"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+12
+],
+"gear": "T1h",
+"tag": "半套"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "warrior",
+"ti": 2,
+"n": [
+0,
+12
+],
+"gear": "T1h",
+"tag": "半套"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "rogue",
+"ti": 0,
+"n": [
+0,
+12
+],
+"gear": "T1h",
+"tag": "半套"
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
 "cls": "warrior",
 "ti": 0,
 "n": [
 0,
-3
+12
 ],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
+"gear": "T1h",
+"tag": "半套"
 },
 {
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
+"dg": "youdu",
+"boss": "t_hundun",
 "cls": "priest",
 "ti": 0,
 "n": [
 0,
-3
+12
 ],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "paladin",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "priest",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "paladin",
-"ti": 1,
-"n": [
-0,
-3
-],
-"gear": "T2",
-"heroic": false,
-"tag": "NT3"
+"gear": "T1h",
+"tag": "半套"
 }
 ]
 },
@@ -3122,2778 +615,210 @@
 "chunk": 10
 },
 {
-"name": "par",
-"ver": "n",
+"name": "m_tt",
+"ver": "m",
 "kind": "rv",
 "js": [
 "raid.js",
-"par10.js"
+"rv11.js"
 ],
 "arg": {
 "com": {
-"or": [
-2,
-2
-],
-"tw": [
-12,
-6
-]
+"core": 1,
+"comt": 1
 },
 "cells": [
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "warrior",
-"ti": 1,
+"ti": 0,
 "n": [
 0,
-8
+16
 ],
-"gear": "T2"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "paladin",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "hunter",
 "ti": 0,
 "n": [
 0,
-8
+16
 ],
-"gear": "T2"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "priest",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
 "ti": 0,
 "n": [
 0,
-8
+16
 ],
-"gear": "T2"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
+"dg": "youdu",
+"boss": "t_taotie",
+"cls": "priest",
 "ti": 1,
 "n": [
 0,
-8
+16
 ],
-"gear": "T2"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "paladin",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "hunter",
 "ti": 1,
 "n": [
 0,
-8
+16
 ],
-"gear": "T2"
+"gear": "T1",
+"tag": "带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "warrior",
-"ti": 1,
+"ti": 0,
 "n": [
 0,
 8
 ],
-"gear": "T2"
+"gear": "T2",
+"tag": "高档带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "paladin",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "hunter",
 "ti": 0,
 "n": [
 0,
 8
 ],
-"gear": "T2"
+"gear": "T2",
+"tag": "高档带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "priest",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
 "ti": 0,
 "n": [
 0,
 8
 ],
-"gear": "T2"
+"gear": "T2",
+"tag": "高档带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
+"dg": "youdu",
+"boss": "t_taotie",
+"cls": "priest",
 "ti": 1,
 "n": [
 0,
 8
 ],
-"gear": "T2"
+"gear": "T2",
+"tag": "高档带队"
 },
 {
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
+"dg": "youdu",
+"boss": "t_taotie",
 "cls": "paladin",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "hunter",
 "ti": 1,
 "n": [
 0,
 8
 ],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-8
-],
-"gear": "T2"
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-8
-],
-"gear": "T2"
+"gear": "T2",
+"tag": "高档带队"
 }
 ]
 },
-"sec": 3,
+"sec": 2.6,
 "chunk": 10
 },
 {
-"name": "ks",
-"ver": "n",
-"kind": "ks",
+"name": "m_kg",
+"ver": "m",
+"kind": "rv",
 "js": [
-"ks3.js",
-"ks6.js"
+"raid.js",
+"rv11.js"
 ],
 "arg": {
-"big": 1,
-"runs": [
+"com": {
+"core": 3,
+"comt": 3
+},
+"cells": [
 {
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
+"dg": "night",
+"boss": "nt_king",
 "cls": "warrior",
-"ti": 1
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3",
+"tag": "带队"
 },
 {
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+16
+],
+"gear": "T3",
+"tag": "带队"
+},
+{
+"dg": "night",
+"boss": "nt_king",
 "cls": "warrior",
-"ti": 2
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3h",
+"tag": "半套"
 },
 {
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
+"dg": "night",
+"boss": "nt_king",
 "cls": "paladin",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "ruins",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xiong",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "xuangong",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "liubo",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "10",
-"dg": "tiangui",
-"lv": 10,
-"gear": "T1",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "ruins",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xiong",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "xuangong",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "liubo",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "15",
-"dg": "tiangui",
-"lv": 15,
-"gear": "T2",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "ruins",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xiong",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "xuangong",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "liubo",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "hunter",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "rogue",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "mage",
-"ti": 2
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "warrior",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 0
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "priest",
-"ti": 1
-},
-{
-"tag": "20",
-"dg": "tiangui",
-"lv": 20,
-"gear": "T3",
-"cls": "paladin",
-"ti": 1
+"ti": 0,
+"n": [
+0,
+8
+],
+"gear": "T3h",
+"tag": "半套"
 }
 ]
 },
-"rep": 8,
 "sec": 2.6,
-"chunk": 6
+"chunk": 10
 }
 ]
 }
