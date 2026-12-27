@@ -1,128 +1,23 @@
 {
-"title": "王庭整场",
+"title": "王庭整场三",
 "shards": 4,
 "versions": {
 "n": {
 "ref": "f865e0f83736084ce6d93586f67d50eb4fb52d75"
+},
+"f": {
+"ref": "f865e0f83736084ce6d93586f67d50eb4fb52d75",
+"sub": [
+[
+"if(u.x<4340)moveTo(u,4530,950,18);",
+"if(u.ai?.goal&&u.ai.goal.x<4360)u.ai.goal.x=4360;if(u.x<4340)moveTo(u,4530,950,18);"
+]
+]
 }
 },
 "tasks": [
 {
-"name": "N_T2_0_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "standard",
-"order": "east",
-"i": 4
-},
-"sec": 150
-},
-{
-"name": "N_T2_0_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "bold",
-"order": "east",
-"i": 5
-},
-"sec": 150
-},
-{
-"name": "N_T2_0_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "careful",
-"order": "west",
-"i": 6
-},
-"sec": 150
-},
-{
-"name": "N_T2_0_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 7
-},
-"sec": 150
-},
-{
-"name": "N_T2_0_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 8
-},
-"sec": 150
-},
-{
-"name": "N_T2_4_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 4
-},
-"sec": 138
-},
-{
-"name": "N_T2_4_5",
+"name": "Rn_T2_0_0",
 "ver": "n",
 "kind": "raw",
 "js": [
@@ -134,1427 +29,23 @@
 "gear": "T2",
 "xp": 4,
 "heroic": 0,
-"pace": "careful",
-"order": "west",
-"i": 5
-},
-"sec": 138
-},
-{
-"name": "N_T2_4_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "east",
-"i": 6
-},
-"sec": 138
-},
-{
-"name": "N_T2_4_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "bold",
-"order": "east",
-"i": 7
-},
-"sec": 138
-},
-{
-"name": "N_T2_4_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "careful",
-"order": "east",
-"i": 8
-},
-"sec": 138
-},
-{
-"name": "N_T2_11_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"xp": 11,
-"heroic": 0,
-"pace": "careful",
-"order": "east",
-"i": 4
-},
-"sec": 117
-},
-{
-"name": "N_T2_11_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "T2",
-"xp": 11,
-"heroic": 0,
-"pace": "standard",
-"order": "east",
-"i": 5
-},
-"sec": 117
-},
-{
-"name": "N_T2_11_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"xp": 11,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 6
-},
-"sec": 117
-},
-{
-"name": "N_T2_11_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "T2",
-"xp": 11,
-"heroic": 0,
-"pace": "careful",
-"order": "west",
-"i": 7
-},
-"sec": 117
-},
-{
-"name": "N_T2_11_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "T2",
-"xp": 11,
-"heroic": 0,
 "pace": "standard",
 "order": "west",
-"i": 8
-},
-"sec": 117
-},
-{
-"name": "N_T3_0_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "T3",
-"xp": 0,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 4
-},
-"sec": 110
-},
-{
-"name": "N_T3_0_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "T3",
-"xp": 0,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 5
-},
-"sec": 110
-},
-{
-"name": "N_T3_0_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "T3",
-"xp": 0,
-"heroic": 0,
-"pace": "careful",
-"order": "east",
-"i": 6
-},
-"sec": 110
-},
-{
-"name": "N_T3_0_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T3",
-"xp": 0,
-"heroic": 0,
-"pace": "standard",
-"order": "east",
-"i": 7
-},
-"sec": 110
-},
-{
-"name": "N_T3_0_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "T3",
-"xp": 0,
-"heroic": 0,
-"pace": "bold",
-"order": "east",
-"i": 8
-},
-"sec": 110
-},
-{
-"name": "N_T3_4_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "bold",
-"order": "east",
-"i": 4
-},
-"sec": 98
-},
-{
-"name": "N_T3_4_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "careful",
-"order": "east",
-"i": 5
-},
-"sec": 98
-},
-{
-"name": "N_T3_4_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 6
-},
-"sec": 98
-},
-{
-"name": "N_T3_4_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 7
-},
-"sec": 98
-},
-{
-"name": "N_T3_4_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "careful",
-"order": "west",
-"i": 8
-},
-"sec": 98
-},
-{
-"name": "N_T3_11_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "T3",
-"xp": 11,
-"heroic": 0,
-"pace": "careful",
-"order": "west",
-"i": 4
-},
-"sec": 77
-},
-{
-"name": "N_T3_11_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "T3",
-"xp": 11,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 5
-},
-"sec": 77
-},
-{
-"name": "N_T3_11_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "T3",
-"xp": 11,
-"heroic": 0,
-"pace": "bold",
-"order": "east",
-"i": 6
-},
-"sec": 77
-},
-{
-"name": "N_T3_11_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "T3",
-"xp": 11,
-"heroic": 0,
-"pace": "careful",
-"order": "east",
-"i": 7
-},
-"sec": 77
-},
-{
-"name": "N_T3_11_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "T3",
-"xp": 11,
-"heroic": 0,
-"pace": "standard",
-"order": "east",
-"i": 8
-},
-"sec": 77
-},
-{
-"name": "H_T3_0_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "T3",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 4
-},
-"sec": 170
-},
-{
-"name": "H_T3_0_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "T3",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "east",
-"i": 5
-},
-"sec": 170
-},
-{
-"name": "H_T3_0_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T3",
-"xp": 0,
-"heroic": 1,
-"pace": "careful",
-"order": "west",
-"i": 6
-},
-"sec": 170
-},
-{
-"name": "H_T3_0_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "T3",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 7
-},
-"sec": 170
-},
-{
-"name": "H_T3_0_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "T3",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 8
-},
-"sec": 170
-},
-{
-"name": "H_T3_4_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 4
-},
-"sec": 158
-},
-{
-"name": "H_T3_4_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "T3",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "west",
-"i": 5
-},
-"sec": 158
-},
-{
-"name": "H_T3_4_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 6
-},
-"sec": 158
-},
-{
-"name": "H_T3_4_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "T3",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "east",
-"i": 7
-},
-"sec": 158
-},
-{
-"name": "H_T3_4_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "T3",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "east",
-"i": 8
-},
-"sec": 158
-},
-{
-"name": "H_T3_11_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "T3",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "east",
-"i": 4
-},
-"sec": 137
-},
-{
-"name": "H_T3_11_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "T3",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 5
-},
-"sec": 137
-},
-{
-"name": "H_T3_11_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "T3",
-"xp": 11,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 6
-},
-"sec": 137
-},
-{
-"name": "H_T3_11_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "T3",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "west",
-"i": 7
-},
-"sec": 137
-},
-{
-"name": "H_T3_11_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T3",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 8
-},
-"sec": 137
-},
-{
-"name": "H_H3_0_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "H3",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 4
-},
-"sec": 110
-},
-{
-"name": "H_H3_0_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "H3",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 5
-},
-"sec": 110
-},
-{
-"name": "H_H3_0_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "H3",
-"xp": 0,
-"heroic": 1,
-"pace": "careful",
-"order": "east",
-"i": 6
-},
-"sec": 110
-},
-{
-"name": "H_H3_0_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "H3",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 7
-},
-"sec": 110
-},
-{
-"name": "H_H3_0_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "H3",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "east",
-"i": 8
-},
-"sec": 110
-},
-{
-"name": "H_H3_4_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "H3",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "east",
-"i": 4
-},
-"sec": 98
-},
-{
-"name": "H_H3_4_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "H3",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "east",
-"i": 5
-},
-"sec": 98
-},
-{
-"name": "H_H3_4_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "H3",
-"xp": 4,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 6
-},
-"sec": 98
-},
-{
-"name": "H_H3_4_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "H3",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 7
-},
-"sec": 98
-},
-{
-"name": "H_H3_4_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "H3",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "west",
-"i": 8
-},
-"sec": 98
-},
-{
-"name": "H_H3_11_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "H3",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "west",
-"i": 4
-},
-"sec": 77
-},
-{
-"name": "H_H3_11_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "H3",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 5
-},
-"sec": 77
-},
-{
-"name": "H_H3_11_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "H3",
-"xp": 11,
-"heroic": 1,
-"pace": "bold",
-"order": "east",
-"i": 6
-},
-"sec": 77
-},
-{
-"name": "H_H3_11_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "H3",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "east",
-"i": 7
-},
-"sec": 77
-},
-{
-"name": "H_H3_11_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "H3",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 8
-},
-"sec": 77
-},
-{
-"name": "H_H3O_0_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "H3O",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 4
-},
-"sec": 110
-},
-{
-"name": "H_H3O_0_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "H3O",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "east",
-"i": 5
-},
-"sec": 110
-},
-{
-"name": "H_H3O_0_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "H3O",
-"xp": 0,
-"heroic": 1,
-"pace": "careful",
-"order": "west",
-"i": 6
-},
-"sec": 110
-},
-{
-"name": "H_H3O_0_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "H3O",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 7
-},
-"sec": 110
-},
-{
-"name": "H_H3O_0_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "H3O",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 8
-},
-"sec": 110
-},
-{
-"name": "H_H3O_4_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "H3O",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 4
-},
-"sec": 98
-},
-{
-"name": "H_H3O_4_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "H3O",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "west",
-"i": 5
-},
-"sec": 98
-},
-{
-"name": "H_H3O_4_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "H3O",
-"xp": 4,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 6
-},
-"sec": 98
-},
-{
-"name": "H_H3O_4_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "H3O",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "east",
-"i": 7
-},
-"sec": 98
-},
-{
-"name": "H_H3O_4_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "H3O",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "east",
-"i": 8
-},
-"sec": 98
-},
-{
-"name": "H_H3O_11_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "H3O",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "east",
-"i": 4
-},
-"sec": 77
-},
-{
-"name": "H_H3O_11_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "H3O",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 5
-},
-"sec": 77
-},
-{
-"name": "H_H3O_11_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "H3O",
-"xp": 11,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 6
-},
-"sec": 77
-},
-{
-"name": "H_H3O_11_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "H3O",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "west",
-"i": 7
-},
-"sec": 77
-},
-{
-"name": "H_H3O_11_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "H3O",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 8
-},
-"sec": 77
-},
-{
-"name": "Nown_T2_0_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 4,
-"crew": "own"
-},
-"sec": 150
-},
-{
-"name": "Nown_T2_0_5",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 2,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 5,
-"crew": "own"
-},
-"sec": 150
-},
-{
-"name": "Nown_T2_0_6",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 1,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "careful",
-"order": "west",
-"i": 6,
-"crew": "own"
-},
-"sec": 150
-},
-{
-"name": "Nown_T2_0_7",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 7,
-"crew": "own"
-},
-"sec": 150
-},
-{
-"name": "Nown_T2_0_8",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 8,
-"crew": "own"
-},
-"sec": 150
-},
-{
-"name": "Nown_T2_4_4",
-"ver": "n",
-"kind": "raw",
-"js": [
-"route.js"
+"i": 20,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
 ],
-"arg": {
-"cls": "paladin",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 4,
-"crew": "own"
+"stop": "nt_rider"
 },
-"sec": 150
+"sec": 25
 },
 {
-"name": "Nown_T2_4_5",
-"ver": "n",
+"name": "Rf_T2_0_0",
+"ver": "f",
 "kind": "raw",
 "js": [
 "route.js"
@@ -1565,15 +56,22 @@
 "gear": "T2",
 "xp": 4,
 "heroic": 0,
-"pace": "careful",
+"pace": "standard",
 "order": "west",
-"i": 5,
-"crew": "own"
+"i": 20,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
 },
-"sec": 150
+"sec": 25
 },
 {
-"name": "Nown_T2_4_6",
+"name": "Rn_T2_0_1",
 "ver": "n",
 "kind": "raw",
 "js": [
@@ -1587,13 +85,2571 @@
 "heroic": 0,
 "pace": "standard",
 "order": "west",
-"i": 6,
-"crew": "own"
+"i": 21,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
 },
-"sec": 150
+"sec": 25
 },
 {
-"name": "Nown_T2_4_7",
+"name": "Rf_T2_0_1",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 21,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 22,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_2",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 22,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_3",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 23,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_3",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 23,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 24,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_4",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 24,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 25,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_5",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 25,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_6",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 26,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_6",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 26,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_7",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 27,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_7",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 27,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 28,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_8",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 28,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_9",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 29,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_9",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 29,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_10",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 30,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_10",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 30,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_11",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 31,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_11",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 31,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_12",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 32,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_12",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 32,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_13",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 33,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_13",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 33,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_14",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 34,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_14",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 34,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T2_0_15",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 35,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T2_0_15",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 35,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 20,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_0",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 20,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 21,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_1",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 21,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 22,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_2",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 22,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_3",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 23,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_3",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 23,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 24,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_4",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 24,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 25,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_5",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 25,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_6",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 26,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_6",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 26,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_7",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 27,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_7",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 27,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 28,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_8",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 28,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_9",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 29,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_9",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 29,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_10",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 30,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_10",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 30,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_11",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 31,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_11",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 31,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_12",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 32,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_12",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 32,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_13",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 33,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_13",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 33,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_14",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 34,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_14",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 34,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_T3_1_15",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 35,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_T3_1_15",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 35,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 20,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_0",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 20,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 21,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_1",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 21,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 22,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_2",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 22,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_3",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 23,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_3",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 23,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 24,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_4",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 24,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 25,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_5",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 25,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_6",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 26,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_6",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 26,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_7",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 27,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_7",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 27,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 28,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_8",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 28,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_9",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 29,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_9",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 29,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_10",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 30,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_10",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 30,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_11",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 31,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_11",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 31,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_12",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 32,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_12",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 32,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_13",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 33,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_13",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 33,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_14",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 34,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_14",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 34,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rn_H3_1_15",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 35,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Rf_H3_1_15",
+"ver": "f",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 35,
+"tries": 2,
+"done": [
+"nt_gargoyle",
+"nt_wolf",
+"nt_count",
+"nt_witch"
+],
+"stop": "nt_rider"
+},
+"sec": 25
+},
+{
+"name": "Z_T2_0_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "careful",
+"order": "west",
+"i": 30,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T2_0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "east",
+"i": 31,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T2_0_2",
 "ver": "n",
 "kind": "raw",
 "js": [
@@ -1607,13 +2663,13 @@
 "heroic": 0,
 "pace": "bold",
 "order": "west",
-"i": 7,
-"crew": "own"
+"i": 32,
+"tries": 4
 },
-"sec": 150
+"sec": 160
 },
 {
-"name": "Nown_T2_4_8",
+"name": "Z_T2_0_3",
 "ver": "n",
 "kind": "raw",
 "js": [
@@ -1626,34 +2682,54 @@
 "xp": 4,
 "heroic": 0,
 "pace": "careful",
-"order": "west",
-"i": 8,
-"crew": "own"
+"order": "east",
+"i": 33,
+"tries": 4
 },
-"sec": 150
+"sec": 160
 },
 {
-"name": "Nown_T3_4_4",
+"name": "Z_T2_0_4",
 "ver": "n",
 "kind": "raw",
 "js": [
 "route.js"
 ],
 "arg": {
-"cls": "mage",
+"cls": "rogue",
 "ti": 1,
-"gear": "T3",
+"gear": "T2",
 "xp": 4,
 "heroic": 0,
-"pace": "careful",
+"pace": "standard",
 "order": "west",
-"i": 4,
-"crew": "own"
+"i": 34,
+"tries": 4
 },
-"sec": 150
+"sec": 160
 },
 {
-"name": "Nown_T3_4_5",
+"name": "Z_T2_0_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "bold",
+"order": "east",
+"i": 35,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T3_0_0",
 "ver": "n",
 "kind": "raw",
 "js": [
@@ -1667,13 +2743,13 @@
 "heroic": 0,
 "pace": "standard",
 "order": "west",
-"i": 5,
-"crew": "own"
+"i": 30,
+"tries": 4
 },
-"sec": 150
+"sec": 160
 },
 {
-"name": "Nown_T3_4_6",
+"name": "Z_T3_0_1",
 "ver": "n",
 "kind": "raw",
 "js": [
@@ -1686,14 +2762,14 @@
 "xp": 4,
 "heroic": 0,
 "pace": "bold",
-"order": "west",
-"i": 6,
-"crew": "own"
+"order": "east",
+"i": 31,
+"tries": 4
 },
-"sec": 150
+"sec": 160
 },
 {
-"name": "Nown_T3_4_7",
+"name": "Z_T3_0_2",
 "ver": "n",
 "kind": "raw",
 "js": [
@@ -1707,13 +2783,13 @@
 "heroic": 0,
 "pace": "careful",
 "order": "west",
-"i": 7,
-"crew": "own"
+"i": 32,
+"tries": 4
 },
-"sec": 150
+"sec": 160
 },
 {
-"name": "Nown_T3_4_8",
+"name": "Z_T3_0_3",
 "ver": "n",
 "kind": "raw",
 "js": [
@@ -1726,11 +2802,291 @@
 "xp": 4,
 "heroic": 0,
 "pace": "standard",
-"order": "west",
-"i": 8,
-"crew": "own"
+"order": "east",
+"i": 33,
+"tries": 4
 },
-"sec": 150
+"sec": 160
+},
+{
+"name": "Z_T3_0_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 0,
+"pace": "bold",
+"order": "west",
+"i": 34,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T3_0_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 0,
+"pace": "careful",
+"order": "east",
+"i": 35,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T3_1_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "west",
+"i": 30,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T3_1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "east",
+"i": 31,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T3_1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "warrior",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 32,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T3_1_3",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "east",
+"i": 33,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T3_1_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "west",
+"i": 34,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_T3_1_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "east",
+"i": 35,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_H3_1_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "priest",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "west",
+"i": 30,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_H3_1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "mage",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "east",
+"i": 31,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_H3_1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "hunter",
+"ti": 0,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "west",
+"i": 32,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_H3_1_3",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "rogue",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "east",
+"i": 33,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_H3_1_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 2,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 34,
+"tries": 4
+},
+"sec": 160
+},
+{
+"name": "Z_H3_1_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"route.js"
+],
+"arg": {
+"cls": "paladin",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "east",
+"i": 35,
+"tries": 4
+},
+"sec": 160
 }
 ]
 }

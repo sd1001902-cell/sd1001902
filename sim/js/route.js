@@ -21,11 +21,12 @@ for(const m of q.B)if(!m.self){
   if(O.gear==='H3O')kit.path={core:3,common:3};
   if(p.key)(CH.khCrewGear||={})[p.key]=kit;else p.p.kit=kit;
 }
+if(O.done)raidWeek(CH,H).done=O.done.slice();
 CH.meetStone={'10_0':q.B,pick10:0};CH.crewMem={};delete CH.khReview;
 if(O.gear==='H3O'){const a=khOrangeId(O.cls,O.ti),c=khOrangeComId(O.cls);CH.khOrT={};CH.eq[khEquipSlot(CH,ITEM[a])]=a;CH.khOrT[a]=3;CH.eq[khEquipSlot(CH,ITEM[c])]=c;CH.khOrT[c]=3}
 if(O.ride!==0){CH.khMounted=true}
 const seed=45119+(O.i||0)*1911;reseed(seed);
-const g=G=newDungeon(charStats(CH),'night',seed,{heroic:H,courtOwner:CH,courtPace:PACE,from:0,done:[]}),p=g.player;
+const g=G=newDungeon(charStats(CH),'night',seed,{heroic:H,courtOwner:CH,courtPace:PACE,from:raidFrom(CH,'night',H),done:O.done||[]}),p=g.player;
 if(!meetApply(g))throw Error('阵容没用上');
 g.khPartyAt=socNow();khRelEnter(g);
 try{khMountSync(g,CH)}catch(e){}
@@ -145,6 +146,22 @@ function farCheck(L){
     if(v<8&&v+TICK>=8){const k=L+'区'+g.district;(far[k]||=[]).push([Math.round(g.t),u.cls,Math.round(u.x),Math.round(u.y),Math.round(p.x),Math.round(p.y)])}
   }
 }
+// 站着不动又够不着目标的队友
+const idleM=[],MT=new Map();
+function idleCheck(L,F){
+  const ph=g.rideQuest?.phase;
+  if(g.tick%30)return;
+  for(const u of g.party){
+    if(u===p)continue;let m=MT.get(u.id);if(!m)MT.set(u.id,m={h:[],s:0});
+    const end=()=>{if(m.s>=15)idleM.push([m.k,roleOf(u)[0],u.cls,Math.round(m.s),m.x,m.y,m.goal,Math.round(m.d)]);m.s=0;m.h.length=0};
+    if(L==='idle'||!u.alive||['run','break','fall'].includes(ph)||u.stun>0){end();continue}
+    m.h.push([u.x,u.y]);if(m.h.length>10)m.h.shift();
+    const t=g.byId[u.target],r=roleOf(u),still=m.h.length>=10&&m.h.every(q=>len2(q[0]-u.x,q[1]-u.y)<45);
+    const d=r==='heal'?(g.tank?.alive?dist(u,g.tank):0):(t?.alive&&t.team===1?dist(u,t)-t.r:0);
+    const lim=r==='heal'?HEAL_RANGE+30:CLS[u.cls].auto?.melee?170:CLS[u.cls].rng+60;
+    if(still&&d>lim){m.s+=m.s?1:10;m.k=(L==='boss'?F.mob+(ph?'·'+ph:''):[...new Set(F.map(e=>e.pk?.life||e.mob))].join('+'));m.x=Math.round(u.x);m.y=Math.round(u.y);m.d=d;m.goal=u.ai.goal?Math.round(u.ai.goal.x)+','+Math.round(u.ai.goal.y):''}else if(m.s)end();
+  }
+}
 const nextBoss=()=>{for(const id of order){const b=g.bossU.find(b=>b.alive&&b.mob===id);if(b)return b}return null};
 let lastBoss=null,failed={};
 function step(){
@@ -184,7 +201,7 @@ function step(){
     return;
   }
   const [L2,F2]=lane0();
-  stuckCheck(L2,F2);farCheck(L2);
+  stuckCheck(L2,F2);farCheck(L2);idleCheck(L2,F2);
   if(g.tick%300===0)for(const u of g.party)if(!Number.isFinite(u.x+u.y+u.hp))throw Error('坏数 '+u.cls);
 }
 let switchAt=O.sw||null;
@@ -220,7 +237,7 @@ function instruct(b){
 }
 const T0=realNow();
 try{
-  while(g.state==='play'&&g.t<CAP){
+  while(g.state==='play'&&g.t<CAP&&!(O.stop&&!g.bossU.some(b=>b.alive&&b.mob===O.stop))){
     const b=nextBoss();
     if(b)instruct(b);
     step();
@@ -231,4 +248,4 @@ if(att)finishBoss(g.bossU.every(b=>!b.alive));if(wave)endWave(false);endWalk();
 for(const k in lanes)lanes[k]=rnd(lanes[k]/60,2);for(const k in zones)zones[k]=rnd(zones[k]/60,2);
 for(const k in dmgBy)dmgBy[k]=rnd(dmgBy[k],2);
 for(const k in far)far[k]={n:far[k].length,eg:far[k].slice(0,2)};
-out(JSON.stringify({o:O,team,win:g.bossU.every(b=>!b.alive)&&!skip.length?1:0,all:g.bossU.every(b=>!b.alive)?1:0,skip,min:rnd(g.t/60),lanes,zones,bosses,waves,wipes,deaths,walks,stuck,far,casts,jobs,notes,dmgBy,elite:g.courtProgress.elite.size,clear:g.courtProgress.clear.size,bold:g.courtMarch.bold,intr:g.st.intr,err,wall:realNow()-T0}));
+out(JSON.stringify({o:O,team,win:g.bossU.every(b=>!b.alive)&&!skip.length?1:0,all:g.bossU.every(b=>!b.alive)?1:0,skip,min:rnd(g.t/60),lanes,zones,bosses,waves,wipes,deaths,walks,stuck,far,idleM,casts,jobs,notes,dmgBy,elite:g.courtProgress.elite.size,clear:g.courtProgress.clear.size,bold:g.courtMarch.bold,intr:g.st.intr,err,wall:realNow()-T0}));
