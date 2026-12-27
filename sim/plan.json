@@ -1,5 +1,5 @@
 {
-"title": "半套橙装拆开看",
+"title": "词缀抽查复核",
 "shards": 14,
 "versions": {
 "n": {
@@ -8,3805 +8,621 @@
 },
 "tasks": [
 {
-"name": "lz_a",
+"name": "aff",
 "ver": "n",
-"kind": "rv",
+"kind": "ks",
 "js": [
-"raid.js",
-"rv9.js"
+"ks3.js",
+"ks6.js"
 ],
 "arg": {
-"com": {
-"core": 1,
-"comt": 1
-},
-"cells": [
+"big": 1,
+"runs": [
 {
-"dg": "night",
-"boss": "nt_gargoyle",
+"tag": "none",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "ruins",
+"lv": 10,
+"gear": "T1",
 "cls": "warrior",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
+"tag": "none",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"tag": "none",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_wolf",
+"tag": "none",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xiong",
+"lv": 10,
+"gear": "T1",
 "cls": "warrior",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
+"tag": "none",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"tag": "none",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_count",
+"tag": "none",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xuangong",
+"lv": 10,
+"gear": "T1",
 "cls": "warrior",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_count",
+"tag": "none",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"tag": "none",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_witch",
+"tag": "none",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "liubo",
+"lv": 10,
+"gear": "T1",
 "cls": "warrior",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
+"tag": "none",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
 "cls": "mage",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"tag": "none",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_rider",
+"tag": "none",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "tiangui",
+"lv": 10,
+"gear": "T1",
 "cls": "warrior",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
+"tag": "none",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
 "cls": "mage",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"tag": "none",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_siren",
+"tag": "none",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "ruins",
+"lv": 15,
+"gear": "T2",
 "cls": "warrior",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
+"tag": "none",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
 "cls": "mage",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"tag": "none",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_king",
+"tag": "none",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xiong",
+"lv": 15,
+"gear": "T2",
 "cls": "warrior",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_king",
+"tag": "none",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
 "cls": "mage",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"tag": "none",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_dragon",
+"tag": "none",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xuangong",
+"lv": 15,
+"gear": "T2",
 "cls": "warrior",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_dragon",
+"tag": "none",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "liubo",
+"lv": 15,
+"gear": "T2",
 "cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "hunter",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
+"tag": "none",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
 "cls": "mage",
 "ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"aff": [],
+"from": 60
 },
 {
-"dg": "night",
-"boss": "nt_dragon",
+"tag": "none",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "tiangui",
+"lv": 15,
+"gear": "T2",
+"cls": "warrior",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
 "cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3h",
-"tag": "a"
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "ruins",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xiong",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "xuangong",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "liubo",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "mage",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "rogue",
+"ti": 1,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "hunter",
+"ti": 0,
+"aff": [],
+"from": 60
+},
+{
+"tag": "none",
+"dg": "tiangui",
+"lv": 20,
+"gear": "T3",
+"cls": "warrior",
+"ti": 1,
+"aff": [],
+"from": 60
 }
 ]
 },
+"rep": 6,
 "sec": 2.6,
-"chunk": 10
-},
-{
-"name": "lz_b",
-"ver": "n",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv9.js"
-],
-"arg": {
-"com": {
-"core": 1,
-"comt": 0
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "b"
-}
-]
-},
-"sec": 2.6,
-"chunk": 10
-},
-{
-"name": "lz_c",
-"ver": "n",
-"kind": "rv",
-"js": [
-"raid.js",
-"rv9.js"
-],
-"arg": {
-"com": {
-"core": 1,
-"comt": 1
-},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "paladin",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "hunter",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "hunter",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "hunter",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "rogue",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "rogue",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "rogue",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "priest",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 0,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 1,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-4
-],
-"gear": "T3",
-"tag": "c"
-}
-]
-},
-"sec": 2.6,
-"chunk": 10
+"chunk": 6
 }
 ]
 }
