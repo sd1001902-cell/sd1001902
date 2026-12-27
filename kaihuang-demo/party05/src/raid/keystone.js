@@ -24,19 +24,19 @@ const KS_OPT_AT = [[-430, 40], [430, -40]];                      // 每个小怪
 const KS_AFF = {
   taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '小怪死了，附近的小怪会回血。血线压平，一起打倒。' },
   xiangliu: { n: '相柳', col: '#7fbf4a', k: 're', d: '小怪死后留下毒池，怪泡在里面更耐打。坦克把怪拉出绿圈，别人也别站。' },
-  xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '大怪和首领剩三成血就狂怒，越拖越凶，还更耐打。留着爆发收尾，开了爆发不受影响。' },
-  bifang: { n: '毕方', col: '#f08a2a', k: 're', d: '被点燃后四秒爆开，炸晕身边的队友。点到自己就快离队。' },
+  xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '大怪和首领剩三成血就狂怒，越拖越凶，还更耐打。有人开着爆发就能压住，留好爆发轮流开。' },
+  bifang: { n: '毕方', col: '#f08a2a', k: 're', d: '被点燃后四秒爆开，炸晕身边的队友，火还会传给他。点到自己就快离队。' },
   kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '首领每30秒召两只小鲲，十秒没杀掉就回到首领身上给它回血。先杀小鲲。' },
   jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '小怪读九婴啼要打断。漏了全队掉血，附近的怪还会回血。' },
 };
 /* 不处理就吃亏，层数越高越吃亏。四个数对应 2、10、15、20 层，中间逐层过渡。
    写在一处方便以后调：低层是认识词缀，15 层起漏一次就很难限时。 */
 const KS_BITE = {
-  taotie: { heal: [.06, .08, .09, .10] },                                          // 死一只，附近小怪回几成血
-  xiangliu: { shell: [.25, .35, .45, .50], t: [6, 8, 9, 10] },                     // 怪在毒池里少受几成伤害，毒池留几秒
-  xingtian: { shell: [.15, .25, .32, .38], grow: [.04, .07, .10, .13] },           // 没开爆发的人少打几成，每三秒再凶多少
+  taotie: { heal: [.06, .075, .082, .088] },                                          // 死一只，附近小怪回几成血
+  xiangliu: { shell: [.25, .35, .42, .46], t: [6, 8, 9, 10] },                     // 怪在毒池里少受几成伤害，毒池留几秒
+  xingtian: { shell: [.2, .32, .4, .45], grow: [.04, .07, .10, .13] },             // 没人开爆发时少受几成伤害，每三秒再凶多少
   bifang: { hit: [.18, .28, .36, .44], stun: [1.5, 2, 2.5, 3], gap: [25, 22, 20, 18] },
-  kunhua: { hp: [1.2, 2, 2.6, 3.2], heal: [.012, .02, .03, .04] },                 // 小鲲多厚，回去一只给首领回几成血
+  kunhua: { hp: [1, 1.4, 1.7, 2], heal: [.025, .045, .06, .075] },                 // 小鲲多厚，回去一只给首领回几成血
   jiuying: { hit: [.18, .24, .30, .36], heal: [.08, .12, .16, .20] },
 };
 const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10;
@@ -356,9 +356,11 @@ function ksFoeK(G, src, tg, o) {
   const K = G.ks; if (o.khEcho || o.ksAff || K.done) return 1;
   let k = 1;
   if (K.has.xiangliu && K.pools.length && ksWet(G, tg)) k *= 1 - ksBite(G, 'xiangliu', 'shell');
-  if (tg.ksRage && K.has.xingtian && !(khBurstLeft(G, src) > 0)) k *= 1 - ksBite(G, 'xingtian', 'shell');
+  if (tg.ksRage && K.has.xingtian && !ksCalmed(G)) k *= 1 - ksBite(G, 'xingtian', 'shell');
   return k;
 }
+// 狂怒时只要有一个人开着爆发，怪就被压住：不减伤，凶劲也从头攒
+const ksCalmed = G => G.party.some(p => p.alive && khBurstLeft(G, p) > 0);
 // 怪泡在毒池里（首领、召唤物不算）
 const ksWet = (G, e) => e.kind !== 'boss' && !e.sumBy && G.ks.pools.some(p => dist(p, e) <= p.r);
 function ksAffHit(G, src, u, pct) { if (u.alive) dealDmg(G, src, u, u.hpMax * pct, { raw: 1, ksAff: 1, nocrit: 1 }) }
@@ -400,13 +402,16 @@ function ksFire(G, dt, fighting) {
     if (!u || !u.alive) { K.fire = null; return }
     if (G.t >= F.end) {
       const hit = ksBite(G, 'bifang', 'hit'), stun = ksBite(G, 'bifang', 'stun');
-      let n = 0;
+      let n = 0, next = null;
       for (const p of G.party) if (p !== u && p.alive && dist(p, u) <= 100) {
+        if (p !== G.tank && (!next || dist(p, u) < dist(next, u))) next = p;
         n++; ksAffHit(G, null, p, hit);
         if (p.alive) m4Hold(G, p, p === G.tank ? stun * .4 : stun);      // 坦克少晕一会儿，不然怪全散了
       }
       K.fire = null; K.booms = (K.booms || 0) + (n ? 1 : 0);
       ev(G, { k: 'ksBoom', u: u.id, n });
+      // 炸到人，火就传过去，最多连着传三次。有人带着火离队，这一轮就断了
+      if (next?.alive && (F.pass || 0) < 3) ksIgnite(G, next, (F.pass || 0) + 1, stun);
       return
     }
     F.acc += dt; if (F.acc < .5) return; F.acc -= .5;
@@ -422,13 +427,18 @@ function ksFire(G, dt, fighting) {
   // 坦克离队会把怪带进人堆，不点坦克
   const pool = G.party.filter(p => p.alive && p !== G.tank); if (pool.length < 2) return;
   const u = pool[Math.floor(G.rnd() * pool.length) % pool.length];
-  K.fire = { u: u.id, end: G.t + KS_FUSE, acc: 0 };
+  ksIgnite(G, u, 0, 0);
+}
+// wait：刚被炸晕的人醒过来才跑得动，引信从那时算
+function ksIgnite(G, u, pass, wait) {
+  const at = G.t + wait;
+  G.ks.fire = { u: u.id, end: at + KS_FUSE, acc: 0, pass };
   if (u.kind === 'bot' || (u === G.player && G.auto && !G.manual)) {
     const miss = G.rnd() < ksRate(G, u, 'bifang'); ksCountMiss(G, 'bifang', u, miss);
-    u.ksRun = G.t + (miss ? 2.9 + G.rnd() * 1.2 : .4 + G.rnd() * .4);
+    u.ksRun = at + (miss ? 2.9 + G.rnd() * 1.2 : .4 + G.rnd() * .4);
     if(!miss&&ksKnow(G,u,'bifang')>=4)u.ksRun-=.18;
   }
-  ev(G, { k: 'ksFire', u: u.id });
+  ev(G, { k: 'ksFire', u: u.id, pass });
 }
 /* 刑天：首领和大怪血量低于三成狂怒，坦克看到了会开减伤 */
 function ksRage(G) {
@@ -438,7 +448,10 @@ function ksRage(G) {
       if (e.hp > e.hpMax * .3 || !e.combat) {
         e.ksRage=0;
         if(e.atkK===1.2)e.atkK=e.ksPreRage??1
-      }else if(e.atkK<1.2)e.atkK=1.2;
+      }else{
+        if(e.atkK<1.2)e.atkK=1.2;
+        if(ksCalmed(G))e.ksRageT=G.t
+      }
       continue
     }
     if (!e.combat || e.hp > e.hpMax * .3) continue;
@@ -581,10 +594,12 @@ function ksPost(g,u,foes){
 function ksBurstPlan(g,u,t){
   const k=g.ks;
   if((t.ksSoftUntil>g.t&&(t.twGuard?ksExperience(g,u):ksKnow(g,u,'jiuying'))>=7)||
-      (t.ksRage&&ksKnow(g,u,'xingtian')>=4)||
+      (t.ksRage&&ksKnow(g,u,'xingtian')>=4&&!ksCalmed(g))||
       (t.ksKun&&ksKnow(g,u,'kunhua')>=10))return 1;
   const ratio=t.hp/t.hpMax;
-  if((t.ksBig&&ratio>.30&&ratio<.39&&ksKnow(g,u,'xingtian')>=10)||
+  // 刑天：别人的爆发正压着，自己的留到它结束再接上。快打死了就不用留。
+  if(t.ksRage&&ratio>.06&&ksKnow(g,u,'xingtian')>=4&&ksCalmed(g))return -1;
+  if((t.ksBig&&ratio>.30&&ratio<.42&&ksKnow(g,u,'xingtian')>=5)||
      (!g.stage.boss && ksExperience(g,u)>=10 && g.byId[g.intr?.eid]?.bc?.twGuard)||
      (g.stage.boss&&k.kunT>27&&ksKnow(g,u,'kunhua')>=12)){
     if(!(u.ksHoldLock>g.t)){u.ksHoldEnd=g.t+3.2;u.ksHoldLock=g.t+10}
