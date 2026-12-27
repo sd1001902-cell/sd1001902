@@ -1,2840 +1,2171 @@
 {
-"title": "代码审查一",
+"title": "三本整场",
 "shards": 4,
 "versions": {
 "n": {
 "ref": "f8feedc2340c48e1e56bbb59bca2f3bc16a6c69c"
-},
-"o": {
-"ref": "ca8423f7a1602cf7c724419882fce2a89d43c8a3"
 }
 },
 "tasks": [
 {
-"name": "test_n",
+"name": "youdu_N_T0_0",
 "ver": "n",
-"kind": "test",
-"sec": 6
-},
-{
-"name": "test_o",
-"ver": "o",
-"kind": "test",
-"sec": 6
-},
-{
-"name": "six_t_fei",
-"ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"t_fei"
-],
-"n": 6,
-"from": 1,
-"v": 1,
-"line": 0.23
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T0",
+"xp": 0,
+"heroic": 0,
+"pace": "careful",
+"order": "std",
+"i": 0
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_fei_0",
+"name": "youdu_N_T0_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_fei",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "youdu",
+"cls": "priest",
+"ti": 0,
+"gear": "T0",
+"xp": 4,
+"heroic": 0,
+"pace": "careful",
+"order": "std",
+"i": 1
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_fei_8",
+"name": "youdu_N_T0_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_fei",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "youdu",
+"cls": "mage",
+"ti": 1,
+"gear": "T0",
+"xp": 11,
+"heroic": 0,
+"pace": "careful",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "low_t_fei",
+"name": "youdu_N_T0_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_fei",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "t_fei",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "t_fei",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "t_fei",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "t_fei",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "youdu",
+"cls": "hunter",
+"ti": 0,
+"gear": "T0",
+"xp": 0,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "six_t_taowu",
+"name": "youdu_N_T0_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"t_taowu"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "youdu",
+"cls": "rogue",
+"ti": 1,
+"gear": "T0",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 4
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_taowu_0",
+"name": "youdu_N_T0_5",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_taowu",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "youdu",
+"cls": "paladin",
+"ti": 2,
+"gear": "T0",
+"xp": 11,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 5
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_taowu_8",
+"name": "youdu_N_T0_6",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_taowu",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "youdu",
+"cls": "paladin",
+"ti": 1,
+"gear": "T0",
+"xp": 0,
+"heroic": 0,
+"pace": "bold",
+"order": "std",
+"i": 6
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "low_t_taowu",
+"name": "youdu_N_T0_7",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_taowu",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "t_taowu",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "t_taowu",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "t_taowu",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "t_taowu",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "youdu",
+"cls": "paladin",
+"ti": 0,
+"gear": "T0",
+"xp": 4,
+"heroic": 0,
+"pace": "bold",
+"order": "std",
+"i": 7
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "six_t_tuo",
+"name": "youdu_N_T0_8",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"t_tuo"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T0",
+"xp": 11,
+"heroic": 0,
+"pace": "bold",
+"order": "std",
+"i": 8
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_tuo_0",
+"name": "tianqing_N_T1_0",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_tuo",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "tianqing",
+"cls": "warrior",
+"ti": 0,
+"gear": "T1",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 0
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_tuo_8",
+"name": "tianqing_N_T1_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_tuo",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "tianqing",
+"cls": "priest",
+"ti": 0,
+"gear": "T1",
+"xp": 11,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 1
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "low_t_tuo",
+"name": "tianqing_N_T1_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_tuo",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "t_tuo",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "t_tuo",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "t_tuo",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "t_tuo",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "tianqing",
+"cls": "mage",
+"ti": 1,
+"gear": "T1",
+"xp": 0,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "six_t_qiongqi",
+"name": "tianqing_N_T1_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"t_qiongqi"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "tianqing",
+"cls": "hunter",
+"ti": 0,
+"gear": "T1",
+"xp": 4,
+"heroic": 0,
+"pace": "bold",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_qiongqi_0",
+"name": "tianqing_N_T1_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_qiongqi",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "tianqing",
+"cls": "rogue",
+"ti": 1,
+"gear": "T1",
+"xp": 11,
+"heroic": 0,
+"pace": "bold",
+"order": "std",
+"i": 4
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_qiongqi_8",
+"name": "tianqing_N_T1_5",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_qiongqi",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "tianqing",
+"cls": "paladin",
+"ti": 2,
+"gear": "T1",
+"xp": 0,
+"heroic": 0,
+"pace": "bold",
+"order": "std",
+"i": 5
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "low_t_qiongqi",
+"name": "tianqing_N_T1_6",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_qiongqi",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "t_qiongqi",
-"n": [
-0,
-2
-],
-"sc": "一奶"
+"dg": "tianqing",
+"cls": "paladin",
+"ti": 1,
+"gear": "T1",
+"xp": 4,
+"heroic": 0,
+"pace": "careful",
+"order": "std",
+"i": 6
 },
-{
-"id": "t_qiongqi",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "t_qiongqi",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "t_qiongqi",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
-},
-"sec": 60
+"sec": 120
 },
 {
-"name": "six_t_lei",
+"name": "tianqing_N_T1_7",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"t_lei"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "tianqing",
+"cls": "paladin",
+"ti": 0,
+"gear": "T1",
+"xp": 11,
+"heroic": 0,
+"pace": "careful",
+"order": "std",
+"i": 7
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_lei_0",
+"name": "tianqing_N_T1_8",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_lei",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "tianqing",
+"cls": "warrior",
+"ti": 0,
+"gear": "T1",
+"xp": 0,
+"heroic": 0,
+"pace": "careful",
+"order": "std",
+"i": 8
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_lei_8",
+"name": "night_N_T2_0",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_lei",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "night",
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"xp": 11,
+"heroic": 0,
+"pace": "bold",
+"order": "west",
+"i": 0
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "low_t_lei",
+"name": "night_N_T2_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_lei",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "t_lei",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "t_lei",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "t_lei",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "t_lei",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "night",
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"xp": 0,
+"heroic": 0,
+"pace": "bold",
+"order": "east",
+"i": 1
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "six_t_hundun",
+"name": "night_N_T2_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"t_hundun"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "night",
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "bold",
+"order": "west",
+"i": 2
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_hundun_0",
+"name": "night_N_T2_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_hundun",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "night",
+"cls": "hunter",
+"ti": 0,
+"gear": "T2",
+"xp": 11,
+"heroic": 0,
+"pace": "careful",
+"order": "east",
+"i": 3
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_hundun_8",
+"name": "night_N_T2_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_hundun",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "night",
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"xp": 0,
+"heroic": 0,
+"pace": "careful",
+"order": "west",
+"i": 4
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "low_t_hundun",
+"name": "night_N_T2_5",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_hundun",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "t_hundun",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "t_hundun",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "t_hundun",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "t_hundun",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "night",
+"cls": "paladin",
+"ti": 2,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "careful",
+"order": "east",
+"i": 5
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "six_t_yong",
+"name": "night_N_T2_6",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"t_yong"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "night",
+"cls": "paladin",
+"ti": 1,
+"gear": "T2",
+"xp": 11,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 6
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_yong_0",
+"name": "night_N_T2_7",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_yong",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "night",
+"cls": "paladin",
+"ti": 0,
+"gear": "T2",
+"xp": 0,
+"heroic": 0,
+"pace": "standard",
+"order": "east",
+"i": 7
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "nat_t_yong_8",
+"name": "night_N_T2_8",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_yong",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "night",
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "west",
+"i": 8
 },
-"sec": 60
+"sec": 120
 },
 {
-"name": "low_t_yong",
+"name": "youdu_H_T1_0",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_yong",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "t_yong",
-"n": [
-0,
-2
-],
-"sc": "一奶"
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T1",
+"xp": 0,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 0
 },
-{
-"id": "t_yong",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "t_yong",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "t_yong",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
-},
-"sec": 60
+"sec": 150
 },
 {
-"name": "six_t_taotie",
+"name": "youdu_H_T1_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"t_taotie"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "youdu",
+"cls": "priest",
+"ti": 0,
+"gear": "T1",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 1
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_t_taotie_0",
+"name": "youdu_H_T1_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_taotie",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "youdu",
+"cls": "mage",
+"ti": 1,
+"gear": "T1",
+"xp": 11,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_t_taotie_8",
+"name": "youdu_H_T1_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_taotie",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "youdu",
+"cls": "hunter",
+"ti": 0,
+"gear": "T1",
+"xp": 0,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "low_t_taotie",
+"name": "youdu_H_T1_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "t_taotie",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "t_taotie",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "t_taotie",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "t_taotie",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "t_taotie",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "youdu",
+"cls": "rogue",
+"ti": 1,
+"gear": "T1",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 4
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "six_tq_xiqu",
+"name": "youdu_H_T1_5",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"tq_xiqu"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "youdu",
+"cls": "paladin",
+"ti": 2,
+"gear": "T1",
+"xp": 11,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 5
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_xiqu_0",
+"name": "youdu_H_T1_6",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_xiqu",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "youdu",
+"cls": "paladin",
+"ti": 1,
+"gear": "T1",
+"xp": 0,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 6
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_xiqu_8",
+"name": "youdu_H_T1_7",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_xiqu",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "youdu",
+"cls": "paladin",
+"ti": 0,
+"gear": "T1",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 7
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "low_tq_xiqu",
+"name": "youdu_H_T1_8",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_xiqu",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "tq_xiqu",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "tq_xiqu",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "tq_xiqu",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "tq_xiqu",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T1",
+"xp": 11,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 8
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "six_tq_kunpeng",
+"name": "tianqing_H_T2_0",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"tq_kunpeng"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "tianqing",
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 0
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_kunpeng_0",
+"name": "tianqing_H_T2_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_kunpeng",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "tianqing",
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"xp": 11,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 1
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_kunpeng_8",
+"name": "tianqing_H_T2_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_kunpeng",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "tianqing",
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"xp": 0,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "low_tq_kunpeng",
+"name": "tianqing_H_T2_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_kunpeng",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "tq_kunpeng",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "tq_kunpeng",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "tq_kunpeng",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "tq_kunpeng",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "tianqing",
+"cls": "hunter",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "six_tq_xiangliu",
+"name": "tianqing_H_T2_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"tq_xiangliu"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "tianqing",
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"xp": 11,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 4
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_xiangliu_0",
+"name": "tianqing_H_T2_5",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_xiangliu",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "tianqing",
+"cls": "paladin",
+"ti": 2,
+"gear": "T2",
+"xp": 0,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 5
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_xiangliu_8",
+"name": "tianqing_H_T2_6",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_xiangliu",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "tianqing",
+"cls": "paladin",
+"ti": 1,
+"gear": "T2",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 6
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "low_tq_xiangliu",
+"name": "tianqing_H_T2_7",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_xiangliu",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
+"dg": "tianqing",
+"cls": "paladin",
+"ti": 0,
+"gear": "T2",
+"xp": 11,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 7
 },
-{
-"id": "tq_xiangliu",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "tq_xiangliu",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "tq_xiangliu",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "tq_xiangliu",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"sec": 150
 },
-"sec": 60
-},
 {
-"name": "six_tq_chen",
+"name": "tianqing_H_T2_8",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"tq_chen"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "tianqing",
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"xp": 0,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 8
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_chen_0",
+"name": "night_H_T3_0",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_chen",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "night",
+"cls": "warrior",
+"ti": 0,
+"gear": "T3",
+"xp": 11,
+"heroic": 1,
+"pace": "bold",
+"order": "west",
+"i": 0
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_chen_8",
+"name": "night_H_T3_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_chen",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "night",
+"cls": "priest",
+"ti": 0,
+"gear": "T3",
+"xp": 0,
+"heroic": 1,
+"pace": "bold",
+"order": "east",
+"i": 1
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "low_tq_chen",
+"name": "night_H_T3_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_chen",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "tq_chen",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "tq_chen",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "tq_chen",
-"n": [
-0,
-2
-],
-"sc": "两奶"
+"dg": "night",
+"cls": "mage",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "west",
+"i": 2
 },
-{
-"id": "tq_chen",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
-},
-"sec": 60
+"sec": 150
 },
 {
-"name": "six_tq_zhurong",
+"name": "night_H_T3_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"tq_zhurong"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "night",
+"cls": "hunter",
+"ti": 0,
+"gear": "T3",
+"xp": 11,
+"heroic": 1,
+"pace": "careful",
+"order": "east",
+"i": 3
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_zhurong_0",
+"name": "night_H_T3_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_zhurong",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "night",
+"cls": "rogue",
+"ti": 1,
+"gear": "T3",
+"xp": 0,
+"heroic": 1,
+"pace": "careful",
+"order": "west",
+"i": 4
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_zhurong_8",
+"name": "night_H_T3_5",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_zhurong",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "night",
+"cls": "paladin",
+"ti": 2,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "east",
+"i": 5
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "low_tq_zhurong",
+"name": "night_H_T3_6",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_zhurong",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "tq_zhurong",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "tq_zhurong",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "tq_zhurong",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "tq_zhurong",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "night",
+"cls": "paladin",
+"ti": 1,
+"gear": "T3",
+"xp": 11,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 6
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "six_tq_ge",
+"name": "night_H_T3_7",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"tq_ge"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "night",
+"cls": "paladin",
+"ti": 0,
+"gear": "T3",
+"xp": 0,
+"heroic": 1,
+"pace": "standard",
+"order": "east",
+"i": 7
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_ge_0",
+"name": "night_H_T3_8",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_ge",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "night",
+"cls": "warrior",
+"ti": 0,
+"gear": "T3",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "west",
+"i": 8
 },
-"sec": 60
+"sec": 150
 },
 {
-"name": "nat_tq_ge_8",
+"name": "youdu_N_T1_0",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_ge",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T1",
+"xp": 0,
+"heroic": 0,
+"pace": "careful",
+"order": "std",
+"i": 0
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_tq_ge",
+"name": "youdu_N_T1_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_ge",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
+"dg": "youdu",
+"cls": "priest",
+"ti": 0,
+"gear": "T1",
+"xp": 4,
+"heroic": 0,
+"pace": "careful",
+"order": "std",
+"i": 1
 },
-{
-"id": "tq_ge",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "tq_ge",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "tq_ge",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "tq_ge",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"sec": 95
 },
-"sec": 60
-},
 {
-"name": "six_tq_chiyou",
+"name": "youdu_N_T1_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"tq_chiyou"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "youdu",
+"cls": "mage",
+"ti": 1,
+"gear": "T1",
+"xp": 11,
+"heroic": 0,
+"pace": "careful",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_tq_chiyou_0",
+"name": "youdu_N_T1_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_chiyou",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "youdu",
+"cls": "hunter",
+"ti": 0,
+"gear": "T1",
+"xp": 0,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_tq_chiyou_8",
+"name": "youdu_N_T1_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_chiyou",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "youdu",
+"cls": "rogue",
+"ti": 1,
+"gear": "T1",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 4
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_tq_chiyou",
+"name": "youdu_N_T1_5",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_chiyou",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "tq_chiyou",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "tq_chiyou",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "tq_chiyou",
-"n": [
-0,
-2
-],
-"sc": "两奶"
+"dg": "youdu",
+"cls": "paladin",
+"ti": 2,
+"gear": "T1",
+"xp": 11,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 5
 },
-{
-"id": "tq_chiyou",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
-},
-"sec": 60
+"sec": 95
 },
 {
-"name": "six_tq_gonggong",
+"name": "tianqing_N_T2_0",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"tq_gonggong"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "tianqing",
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 0
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_tq_gonggong_0",
+"name": "tianqing_N_T2_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_gonggong",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "tianqing",
+"cls": "priest",
+"ti": 0,
+"gear": "T2",
+"xp": 11,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 1
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_tq_gonggong_8",
+"name": "tianqing_N_T2_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_gonggong",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "tianqing",
+"cls": "mage",
+"ti": 1,
+"gear": "T2",
+"xp": 0,
+"heroic": 0,
+"pace": "standard",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_tq_gonggong",
+"name": "tianqing_N_T2_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "tq_gonggong",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "tq_gonggong",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "tq_gonggong",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "tq_gonggong",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "tq_gonggong",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "tianqing",
+"cls": "hunter",
+"ti": 0,
+"gear": "T2",
+"xp": 4,
+"heroic": 0,
+"pace": "bold",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "six_nt_gargoyle",
+"name": "tianqing_N_T2_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"nt_gargoyle"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "tianqing",
+"cls": "rogue",
+"ti": 1,
+"gear": "T2",
+"xp": 11,
+"heroic": 0,
+"pace": "bold",
+"order": "std",
+"i": 4
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_gargoyle_0",
+"name": "tianqing_N_T2_5",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_gargoyle",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "tianqing",
+"cls": "paladin",
+"ti": 2,
+"gear": "T2",
+"xp": 0,
+"heroic": 0,
+"pace": "bold",
+"order": "std",
+"i": 5
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_gargoyle_8",
+"name": "night_N_T3_0",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_gargoyle",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "night",
+"cls": "warrior",
+"ti": 0,
+"gear": "T3",
+"xp": 11,
+"heroic": 0,
+"pace": "bold",
+"order": "west",
+"i": 0
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_nt_gargoyle",
+"name": "night_N_T3_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_gargoyle",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "nt_gargoyle",
-"n": [
-0,
-2
-],
-"sc": "一奶"
-},
-{
-"id": "nt_gargoyle",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "nt_gargoyle",
-"n": [
-0,
-2
-],
-"sc": "两奶"
-},
-{
-"id": "nt_gargoyle",
-"n": [
-0,
-2
-],
-"sc": "一坦"
-}
-]
+"dg": "night",
+"cls": "priest",
+"ti": 0,
+"gear": "T3",
+"xp": 0,
+"heroic": 0,
+"pace": "bold",
+"order": "east",
+"i": 1
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "six_nt_wolf",
+"name": "night_N_T3_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"nt_wolf"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "night",
+"cls": "mage",
+"ti": 1,
+"gear": "T3",
+"xp": 4,
+"heroic": 0,
+"pace": "bold",
+"order": "west",
+"i": 2
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_wolf_0",
+"name": "night_N_T3_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_wolf",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "night",
+"cls": "hunter",
+"ti": 0,
+"gear": "T3",
+"xp": 11,
+"heroic": 0,
+"pace": "careful",
+"order": "east",
+"i": 3
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_wolf_8",
+"name": "night_N_T3_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_wolf",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "night",
+"cls": "rogue",
+"ti": 1,
+"gear": "T3",
+"xp": 0,
+"heroic": 0,
+"pace": "careful",
+"order": "west",
+"i": 4
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_nt_wolf",
+"name": "night_N_T3_5",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_wolf",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
-},
-{
-"id": "nt_wolf",
-"n": [
-0,
-2
-],
-"sc": "一奶"
+"dg": "night",
+"cls": "paladin",
+"ti": 2,
+"gear": "T3",
+"xp": 4,
+"heroic": 0,
+"pace": "careful",
+"order": "east",
+"i": 5
 },
-{
-"id": "nt_wolf",
-"n": [
-0,
-2
-],
-"sc": "三人"
-},
-{
-"id": "nt_wolf",
-"n": [
-0,
-2
-],
-"sc": "两奶"
+"sec": 95
 },
 {
-"id": "nt_wolf",
-"n": [
-0,
-2
+"name": "youdu_H_H1_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "一坦"
-}
-]
+"arg": {
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "H1",
+"xp": 0,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 0
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "six_nt_count",
+"name": "youdu_H_H1_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"nt_count"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "youdu",
+"cls": "priest",
+"ti": 0,
+"gear": "H1",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 1
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_count_0",
+"name": "youdu_H_H1_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_count",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "youdu",
+"cls": "mage",
+"ti": 1,
+"gear": "H1",
+"xp": 11,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_count_8",
+"name": "youdu_H_H1_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_count",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "youdu",
+"cls": "hunter",
+"ti": 0,
+"gear": "H1",
+"xp": 0,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_nt_count",
+"name": "youdu_H_H1_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_count",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
+"dg": "youdu",
+"cls": "rogue",
+"ti": 1,
+"gear": "H1",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 4
 },
-{
-"id": "nt_count",
-"n": [
-0,
-2
-],
-"sc": "一奶"
+"sec": 95
 },
 {
-"id": "nt_count",
-"n": [
-0,
-2
+"name": "youdu_H_H1_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "三人"
+"arg": {
+"dg": "youdu",
+"cls": "paladin",
+"ti": 2,
+"gear": "H1",
+"xp": 11,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 5
 },
-{
-"id": "nt_count",
-"n": [
-0,
-2
-],
-"sc": "两奶"
+"sec": 95
 },
 {
-"id": "nt_count",
-"n": [
-0,
-2
+"name": "tianqing_H_H2_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "一坦"
-}
-]
+"arg": {
+"dg": "tianqing",
+"cls": "warrior",
+"ti": 0,
+"gear": "H2",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 0
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "six_nt_witch",
+"name": "tianqing_H_H2_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"nt_witch"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "tianqing",
+"cls": "priest",
+"ti": 0,
+"gear": "H2",
+"xp": 11,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 1
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_witch_0",
+"name": "tianqing_H_H2_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_witch",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "tianqing",
+"cls": "mage",
+"ti": 1,
+"gear": "H2",
+"xp": 0,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_witch_8",
+"name": "tianqing_H_H2_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_witch",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "tianqing",
+"cls": "hunter",
+"ti": 0,
+"gear": "H2",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_nt_witch",
+"name": "tianqing_H_H2_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_witch",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
+"dg": "tianqing",
+"cls": "rogue",
+"ti": 1,
+"gear": "H2",
+"xp": 11,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 4
 },
-{
-"id": "nt_witch",
-"n": [
-0,
-2
-],
-"sc": "一奶"
+"sec": 95
 },
 {
-"id": "nt_witch",
-"n": [
-0,
-2
+"name": "tianqing_H_H2_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "三人"
+"arg": {
+"dg": "tianqing",
+"cls": "paladin",
+"ti": 2,
+"gear": "H2",
+"xp": 0,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 5
 },
-{
-"id": "nt_witch",
-"n": [
-0,
-2
-],
-"sc": "两奶"
+"sec": 95
 },
 {
-"id": "nt_witch",
-"n": [
-0,
-2
+"name": "night_H_H3_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "一坦"
-}
-]
+"arg": {
+"dg": "night",
+"cls": "warrior",
+"ti": 0,
+"gear": "H3",
+"xp": 11,
+"heroic": 1,
+"pace": "bold",
+"order": "west",
+"i": 0
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "six_nt_rider",
+"name": "night_H_H3_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"nt_rider"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "night",
+"cls": "priest",
+"ti": 0,
+"gear": "H3",
+"xp": 0,
+"heroic": 1,
+"pace": "bold",
+"order": "east",
+"i": 1
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_rider_0",
+"name": "night_H_H3_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_rider",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "night",
+"cls": "mage",
+"ti": 1,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "west",
+"i": 2
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_rider_8",
+"name": "night_H_H3_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_rider",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "night",
+"cls": "hunter",
+"ti": 0,
+"gear": "H3",
+"xp": 11,
+"heroic": 1,
+"pace": "careful",
+"order": "east",
+"i": 3
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_nt_rider",
+"name": "night_H_H3_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_rider",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
+"dg": "night",
+"cls": "rogue",
+"ti": 1,
+"gear": "H3",
+"xp": 0,
+"heroic": 1,
+"pace": "careful",
+"order": "west",
+"i": 4
 },
-{
-"id": "nt_rider",
-"n": [
-0,
-2
-],
-"sc": "一奶"
+"sec": 95
 },
 {
-"id": "nt_rider",
-"n": [
-0,
-2
+"name": "night_H_H3_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "三人"
+"arg": {
+"dg": "night",
+"cls": "paladin",
+"ti": 2,
+"gear": "H3",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "east",
+"i": 5
 },
-{
-"id": "nt_rider",
-"n": [
-0,
-2
-],
-"sc": "两奶"
+"sec": 95
 },
 {
-"id": "nt_rider",
-"n": [
-0,
-2
+"name": "youdu_H_T2O_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "一坦"
-}
-]
+"arg": {
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T2O",
+"xp": 0,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 0
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "six_nt_siren",
+"name": "youdu_H_T2O_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"nt_siren"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "youdu",
+"cls": "priest",
+"ti": 0,
+"gear": "T2O",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 1
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_siren_0",
+"name": "youdu_H_T2O_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_siren",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "youdu",
+"cls": "mage",
+"ti": 1,
+"gear": "T2O",
+"xp": 11,
+"heroic": 1,
+"pace": "careful",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_siren_8",
+"name": "youdu_H_T2O_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_siren",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "youdu",
+"cls": "hunter",
+"ti": 0,
+"gear": "T2O",
+"xp": 0,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_nt_siren",
+"name": "youdu_H_T2O_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_siren",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
+"dg": "youdu",
+"cls": "rogue",
+"ti": 1,
+"gear": "T2O",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 4
 },
-{
-"id": "nt_siren",
-"n": [
-0,
-2
-],
-"sc": "一奶"
+"sec": 95
 },
 {
-"id": "nt_siren",
-"n": [
-0,
-2
+"name": "youdu_H_T2O_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "三人"
+"arg": {
+"dg": "youdu",
+"cls": "paladin",
+"ti": 2,
+"gear": "T2O",
+"xp": 11,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 5
 },
-{
-"id": "nt_siren",
-"n": [
-0,
-2
-],
-"sc": "两奶"
+"sec": 95
 },
 {
-"id": "nt_siren",
-"n": [
-0,
-2
+"name": "tianqing_H_T3O_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "一坦"
-}
-]
+"arg": {
+"dg": "tianqing",
+"cls": "warrior",
+"ti": 0,
+"gear": "T3O",
+"xp": 4,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 0
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "six_nt_king",
+"name": "tianqing_H_T3O_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_six.js"
+"r3.js"
 ],
 "arg": {
-"ids": [
-"nt_king"
-],
-"n": 6,
-"from": 1,
-"v": 1
+"dg": "tianqing",
+"cls": "priest",
+"ti": 0,
+"gear": "T3O",
+"xp": 11,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 1
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_king_0",
+"name": "tianqing_H_T3O_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_king",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "tianqing",
+"cls": "mage",
+"ti": 1,
+"gear": "T3O",
+"xp": 0,
+"heroic": 1,
+"pace": "standard",
+"order": "std",
+"i": 2
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_king_8",
+"name": "tianqing_H_T3O_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_king",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "tianqing",
+"cls": "hunter",
+"ti": 0,
+"gear": "T3O",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 3
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_nt_king",
+"name": "tianqing_H_T3O_4",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_king",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
+"dg": "tianqing",
+"cls": "rogue",
+"ti": 1,
+"gear": "T3O",
+"xp": 11,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 4
 },
-{
-"id": "nt_king",
-"n": [
-0,
-2
-],
-"sc": "一奶"
+"sec": 95
 },
 {
-"id": "nt_king",
-"n": [
-0,
-2
+"name": "tianqing_H_T3O_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "三人"
+"arg": {
+"dg": "tianqing",
+"cls": "paladin",
+"ti": 2,
+"gear": "T3O",
+"xp": 0,
+"heroic": 1,
+"pace": "bold",
+"order": "std",
+"i": 5
 },
-{
-"id": "nt_king",
-"n": [
-0,
-2
-],
-"sc": "两奶"
+"sec": 95
 },
 {
-"id": "nt_king",
-"n": [
-0,
-2
+"name": "night_H_H3O_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "一坦"
-}
-]
+"arg": {
+"dg": "night",
+"cls": "warrior",
+"ti": 0,
+"gear": "H3O",
+"xp": 11,
+"heroic": 1,
+"pace": "bold",
+"order": "west",
+"i": 0
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_dragon_0",
+"name": "night_H_H3O_1",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_dragon",
-"n": [
-0,
-8
-]
-}
-]
+"dg": "night",
+"cls": "priest",
+"ti": 0,
+"gear": "H3O",
+"xp": 0,
+"heroic": 1,
+"pace": "bold",
+"order": "east",
+"i": 1
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "nat_nt_dragon_8",
+"name": "night_H_H3O_2",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_nat.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_dragon",
-"n": [
-8,
-16
-]
-}
-]
+"dg": "night",
+"cls": "mage",
+"ti": 1,
+"gear": "H3O",
+"xp": 4,
+"heroic": 1,
+"pace": "bold",
+"order": "west",
+"i": 2
 },
-"sec": 60
+"sec": 95
 },
 {
-"name": "low_nt_dragon",
+"name": "night_H_H3O_3",
 "ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"tdc_lab.js",
-"tdc_low.js"
+"r3.js"
 ],
 "arg": {
-"cells": [
-{
-"id": "nt_dragon",
-"n": [
-0,
-2
-],
-"sc": "坦奶"
+"dg": "night",
+"cls": "hunter",
+"ti": 0,
+"gear": "H3O",
+"xp": 11,
+"heroic": 1,
+"pace": "careful",
+"order": "east",
+"i": 3
 },
-{
-"id": "nt_dragon",
-"n": [
-0,
-2
-],
-"sc": "一奶"
+"sec": 95
 },
 {
-"id": "nt_dragon",
-"n": [
-0,
-2
+"name": "night_H_H3O_4",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "三人"
+"arg": {
+"dg": "night",
+"cls": "rogue",
+"ti": 1,
+"gear": "H3O",
+"xp": 0,
+"heroic": 1,
+"pace": "careful",
+"order": "west",
+"i": 4
 },
-{
-"id": "nt_dragon",
-"n": [
-0,
-2
-],
-"sc": "两奶"
+"sec": 95
 },
 {
-"id": "nt_dragon",
-"n": [
-0,
-2
+"name": "night_H_H3O_5",
+"ver": "n",
+"kind": "raw",
+"js": [
+"r3.js"
 ],
-"sc": "一坦"
-}
-]
+"arg": {
+"dg": "night",
+"cls": "paladin",
+"ti": 2,
+"gear": "H3O",
+"xp": 4,
+"heroic": 1,
+"pace": "careful",
+"order": "east",
+"i": 5
 },
-"sec": 60
+"sec": 95
 }
 ]
 }
