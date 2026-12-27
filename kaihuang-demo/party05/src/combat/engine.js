@@ -237,6 +237,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.night && (o.av || o.khTerror) && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
   if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
   if (G.ks && tg.team === 0) amt *= ksHitK(G, src, tg, o);      /* 山海秘境：层数、狂怒、小鲲、坦克减伤（raid/keystone.js） */
+  if (G.ks && tg.team === 1 && src?.team === 0) amt *= ksFoeK(G, src, tg, o);      /* 相柳毒池、刑天狂怒让怪更耐打 */
   if (khOrHas(src) && tg.team !== src.team) amt = khOrAmount(G, src, tg, amt, o);      /* 橙装增伤（combat/orange.js），玩家和电脑队友 */
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if(tg.sec && !(d=khGuard(G,src,tg,d,o)))return 0;

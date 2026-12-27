@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="96544f544bef">
+<meta name="kh-ver" content="a4a83d76ed50">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2708,6 +2708,7 @@ if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);
 if (G.night && (o.av || o.khTerror) && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
 if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
 if (G.ks && tg.team === 0) amt *= ksHitK(G, src, tg, o);
+if (G.ks && tg.team === 1 && src?.team === 0) amt *= ksFoeK(G, src, tg, o);
 if (khOrHas(src) && tg.team !== src.team) amt = khOrAmount(G, src, tg, amt, o);
 let d = o.raw ? amt : amt * src.pow * src.dmgK;
 if(tg.sec && !(d=khGuard(G,src,tg,d,o)))return 0;
@@ -2936,8 +2937,8 @@ if (tg.bc && tg.bc.intr) {
 if(G.ks&&!tg.bc.ks)ksReviewCast(G,tg.bc.n,true);
 if (G.khDuty && tg.bc.khMine && u === G.player) khCall(G, 'interrupt', '已打断' + tg.bc.n, 1);
 const ks=G.ks && tg.bc.ks && tg.bc.id==='ks_jy';
-if(ks){G.ks.reviewCasts.kick++;tg.ksSoftUntil=G.t+5;ev(G,{k:'ksBroken',u:tg.id})}
-const n = tg.bc.n; tg.bc = null; tg.stun = ks ? 3 : 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
+if(ks){G.ks.reviewCasts.kick++;if(tg.bc.twGuard)tg.ksSoftUntil=G.t+5;ev(G,{k:'ksBroken',u:tg.id})}
+const n = tg.bc.n; const hold=ks&&tg.bc.twGuard; tg.bc = null; tg.stun = hold ? 3 : 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
 return false;
 }
 function cancelCast(G, u) {
@@ -21638,13 +21639,27 @@ return [m[0], m[Math.floor(m.length / 2)], m[m.length - 1], big, big].map((id, j
 }
 const KS_OPT_AT = [[-430, 40], [430, -40]];
 const KS_AFF = {
-taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '小怪死亡给附近同伴回复6%生命。压平血线，一起击杀。' },
-xiangliu: { n: '相柳', col: '#7fbf4a', k: 're', d: '小怪死亡留下6秒毒池。离开绿圈，毒池伤害不叠加。' },
-xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '大怪和首领剩三成血时狂怒。留好减伤，集中火力。' },
-bifang: { n: '毕方', col: '#f08a2a', k: 're', d: '被点燃后远离队友，6秒后归队。' },
-kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '首领每30秒召两只小鲲。先杀小鲲，越拖越危险。' },
-jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '小怪读九婴啼时打断，抓住5秒易伤集火。' },
+taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '小怪死了，附近的小怪会回血。血线压平，一起打倒。' },
+xiangliu: { n: '相柳', col: '#7fbf4a', k: 're', d: '小怪死后留下毒池，怪泡在里面更耐打。坦克把怪拉出绿圈，别人也别站。' },
+xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '大怪和首领剩三成血就狂怒，越拖越凶，还更耐打。留着爆发收尾，开了爆发不受影响。' },
+bifang: { n: '毕方', col: '#f08a2a', k: 're', d: '被点燃后四秒爆开，炸晕身边的队友。点到自己就快离队。' },
+kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '首领每30秒召两只小鲲，十秒没杀掉就回到首领身上给它回血。先杀小鲲。' },
+jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '小怪读九婴啼要打断。漏了全队掉血，附近的怪还会回血。' },
 };
+const KS_BITE = {
+taotie: { heal: [.06, .08, .09, .10] },
+xiangliu: { shell: [.25, .35, .45, .50], t: [6, 8, 9, 10] },
+xingtian: { shell: [.15, .25, .32, .38], grow: [.04, .07, .10, .13] },
+bifang: { hit: [.18, .28, .36, .44], stun: [1.5, 2, 2.5, 3], gap: [25, 22, 20, 18] },
+kunhua: { hp: [1.2, 2, 2.6, 3.2], heal: [.012, .02, .03, .04] },
+jiuying: { hit: [.18, .24, .30, .36], heal: [.08, .12, .16, .20] },
+};
+const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10;
+function ksBite(G, aff, key) {
+const v = KS_BITE[aff][key], lv = clamp(G.ks.lv, KS_BITE_LV[0], KS_BITE_LV[3]);
+let i = 0; while (i < 2 && lv > KS_BITE_LV[i + 1]) i++;
+return v[i] + (v[i + 1] - v[i]) * (lv - KS_BITE_LV[i]) / (KS_BITE_LV[i + 1] - KS_BITE_LV[i]);
+}
 const KS_WEEK = ['taotie', 'xiangliu', 'xingtian', 'bifang'], KS_HARD = ['kunhua', 'jiuying'];
 const KS_ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
 MOB.ks_kunmiao = { n: '小鲲', art: ['dy', 'chiru', 1.05], hp: 1500, dmg: 120, iv: 1.6, spd: 150, r: 13, aggro: 200, prio: 2 };
@@ -21888,13 +21903,13 @@ if(u.sumBy||u.ksKun||!u.ksKey)return;
 if (K.has.xiangliu) {
 const narrow=G.tw&&u.twIdx!=null&&!twIn(rooms[groups[u.twIdx][0]].gate,...plane(u));
 if(!K.pools.some(p=>dist(p,u)<p.r)){
-K.pools.push({id:K.poolN=(K.poolN||0)+1,x:u.x,y:u.y,r:narrow?43:70,t:6,acc:0});
+K.pools.push({id:K.poolN=(K.poolN||0)+1,x:u.x,y:u.y,r:narrow?43:70,t:ksBite(G,'xiangliu','t'),acc:0});
 ev(G,{k:'ksPool',x:u.x,y:u.y})
 }
 }
 if (K.has.taotie) {
 let n = 0;
-for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.kind !== 'boss' && !m.sumBy && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) { m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * .06)); n++; ev(G, { k: 'ksHeal', u: m.id }) }
+for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.kind !== 'boss' && !m.sumBy && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) { m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * ksBite(G, 'taotie', 'heal'))); n++; ev(G, { k: 'ksHeal', u: m.id }) }
 if (n) ev(G, { k: 'ksFeast', u: u.id, n });
 }
 }
@@ -21905,10 +21920,18 @@ if(G.ks.lv>=15 && src?.kind==='boss' && src.ksKey && !src.sumBy){
 k*=KS_HIGH_BOSS[G.ks.dg]?.hit||1;
 if(G.ks.dg==='liubo'&&(src.mob==='daxie'||src.mob==='kun'))k*=1-.022*(G.ks.lv-15);
 }
-if (src) { if (src.ksRage && (o.melee || o.phys && !o.av)) k *= 1.3; if (src.ksKun) k *= Math.min(2, 1 + .08 * Math.floor((G.t - src.ksBorn) / 4)) }
+if (src) { if (src.ksRage && (o.melee || o.phys && !o.av)) k *= Math.min(2.2, 1.3 + ksBite(G, 'xingtian', 'grow') * Math.floor(Math.max(0, G.t - (src.ksRageT ?? G.t)) / 3)); if (src.ksKun) k *= Math.min(2, 1 + .08 * Math.floor((G.t - src.ksBorn) / 4)) }
 if (tg.ksGuardT > G.t) k *= .75;
 return k;
 }
+function ksFoeK(G, src, tg, o) {
+const K = G.ks; if (o.khEcho || o.ksAff || K.done) return 1;
+let k = 1;
+if (K.has.xiangliu && K.pools.length && ksWet(G, tg)) k *= 1 - ksBite(G, 'xiangliu', 'shell');
+if (tg.ksRage && K.has.xingtian && !(khBurstLeft(G, src) > 0)) k *= 1 - ksBite(G, 'xingtian', 'shell');
+return k;
+}
+const ksWet = (G, e) => e.kind !== 'boss' && !e.sumBy && G.ks.pools.some(p => dist(p, e) <= p.r);
 function ksAffHit(G, src, u, pct) { if (u.alive) dealDmg(G, src, u, u.hpMax * pct, { raw: 1, ksAff: 1, nocrit: 1 }) }
 function ksCountMiss(G, aff, u, miss) { const m = G.ks.miss[aff] || (G.ks.miss[aff] = { n: 0, bad: 0 }); m.n++; if (miss) { m.bad++; if (u.kind === 'bot') ev(G, { k: 'ksMiss', u: u.id, a: aff }) } }
 function ksExploit(g,e,d){
@@ -21939,22 +21962,33 @@ function ksFire(G, dt, fighting) {
 const K = G.ks, F = K.fire;
 if (F) {
 const u = G.byId[F.u];
-if (!u || !u.alive || G.t >= F.end) { K.fire = null; return }
+if (!u || !u.alive) { K.fire = null; return }
+if (G.t >= F.end) {
+const hit = ksBite(G, 'bifang', 'hit'), stun = ksBite(G, 'bifang', 'stun');
+let n = 0;
+for (const p of G.party) if (p !== u && p.alive && dist(p, u) <= 100) {
+n++; ksAffHit(G, null, p, hit);
+if (p.alive) m4Hold(G, p, p === G.tank ? stun * .4 : stun);
+}
+K.fire = null; K.booms = (K.booms || 0) + (n ? 1 : 0);
+ev(G, { k: 'ksBoom', u: u.id, n });
+return
+}
 F.acc += dt; if (F.acc < .5) return; F.acc -= .5;
 ksAffHit(G, null, u, .01);
-for(const p of G.party)if(p!==u&&p.alive&&dist(p,u)<=100){ksAffHit(G,null,p,.02);F.hit=(F.hit||0)+1}
 return;
 }
-if (!fighting) { K.fireT = Math.min(K.fireT, 15); return }
+const gap = ksBite(G, 'bifang', 'gap');
+if (!fighting) { K.fireT = Math.min(K.fireT, gap - 10); return }
 K.fireT += dt;
-if (K.fireT < 25 || G.tw&&G.boss?.twHigh&&(G.boss.twHigh.cast||G.m6?.still)) return;
+if (K.fireT < gap || G.tw&&G.boss?.twHigh&&(G.boss.twHigh.cast||G.m6?.still)) return;
 K.fireT = 0;
-const pool = G.party.filter(p => p.alive); if (pool.length < 2) return;
+const pool = G.party.filter(p => p.alive && p !== G.tank); if (pool.length < 2) return;
 const u = pool[Math.floor(G.rnd() * pool.length) % pool.length];
-K.fire = { u: u.id, end: G.t + 6, acc: 0, hit: 0 };
+K.fire = { u: u.id, end: G.t + KS_FUSE, acc: 0 };
 if (u.kind === 'bot' || (u === G.player && G.auto && !G.manual)) {
 const miss = G.rnd() < ksRate(G, u, 'bifang'); ksCountMiss(G, 'bifang', u, miss);
-u.ksRun = G.t + (miss ? 2.6 + G.rnd() * 1.2 : .4 + G.rnd() * .4);
+u.ksRun = G.t + (miss ? 2.9 + G.rnd() * 1.2 : .4 + G.rnd() * .4);
 if(!miss&&ksKnow(G,u,'bifang')>=4)u.ksRun-=.18;
 }
 ev(G, { k: 'ksFire', u: u.id });
@@ -21970,7 +22004,7 @@ if(e.atkK===1.2)e.atkK=e.ksPreRage??1
 continue
 }
 if (!e.combat || e.hp > e.hpMax * .3) continue;
-e.ksPreRage=e.atkK; e.ksRage = 1; e.atkK = Math.max(e.atkK, 1.2); G.ks.rages++;
+e.ksPreRage=e.atkK; e.ksRage = 1; e.ksRageT = G.t; e.atkK = Math.max(e.atkK, 1.2); G.ks.rages++;
 ev(G, { k: 'ksRage', u: e.id });
 const tk = G.tank;
 if (tk && tk.alive && (tk.kind === 'bot' || (tk === G.player && G.auto && !G.manual))) {
@@ -21981,9 +22015,14 @@ if (!miss) tk.ksGuardT = G.t + 8;
 }
 function ksKun(G, dt, boss) {
 const K = G.ks; if (!boss?.alive||!boss.combat) { K.kunT = 0; return }
+for (const e of G.units) if (e.ksKun && e.alive && G.t - e.ksBorn >= KS_KUN_BACK) {
+e.alive = false; e.hp = 0; e.bc = null; e.combat = false;
+boss.hp = Math.min(boss.hpMax, boss.hp + Math.round(boss.hpMax * ksBite(G, 'kunhua', 'heal')));
+K.kunBack = (K.kunBack || 0) + 1; ev(G, { k: 'ksKunBack', u: boss.id, x: e.x, y: e.y });
+}
 K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
 for (let i = 0; i < 2; i++) {
-const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 80), boss.y + dsin(ang) * (boss.r + 80), { sumBy: boss.id, face: ang });
+const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 80), boss.y + dsin(ang) * (boss.r + 80), { sumBy: boss.id, face: ang, hpK: ksBite(G, 'kunhua', 'hp') });
 if(G.tw){ad.px=boss.x;ad.py=boss.y}
 clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t;
 const pool = G.party.filter(p => p.alive && p !== G.tank), p = pool.length ? pool[Math.floor(G.rnd() * pool.length) % pool.length] : G.party.find(q => q.alive); if (p) addThreat(ad, p, 150);
@@ -22004,7 +22043,11 @@ function ksCastDone(G, e, c) {
 if(c.twGuard)return twGuardHit(G,e,c);
 G.ks.reviewCasts.miss++;
 ev(G, { k: 'ksScream', u: e.id });
-for (const u of G.party) ksAffHit(G, e, u, .2);
+for (const u of G.party) ksAffHit(G, e, u, ksBite(G, 'jiuying', 'hit'));
+const heal = ksBite(G, 'jiuying', 'heal');
+for (const m of G.units) if (m.team === 1 && m.alive && m.combat && m.kind !== 'boss' && !m.sumBy && dist(m, e) <= 420) {
+m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * heal)); ev(G, { k: 'ksHeal', u: m.id });
+}
 }
 function ksIntr(G, u, I, e, fr) {
 const guard=!!e.bc?.twGuard;
@@ -22085,11 +22128,11 @@ dist(u,e)<e.r+(CLS[u.cls].auto?.melee?u.r+MELEE_R:CLS[u.cls].rng-30))
 function ksBurstPlan(g,u,t){
 const k=g.ks;
 if((t.ksSoftUntil>g.t&&(t.twGuard?ksExperience(g,u):ksKnow(g,u,'jiuying'))>=7)||
-(t.ksRage&&ksKnow(g,u,'xingtian')>=7)||
+(t.ksRage&&ksKnow(g,u,'xingtian')>=4)||
 (t.ksKun&&ksKnow(g,u,'kunhua')>=10))return 1;
 const ratio=t.hp/t.hpMax;
 if((t.ksBig&&ratio>.30&&ratio<.39&&ksKnow(g,u,'xingtian')>=10)||
-(!g.stage.boss && ksKnow(g,u,'jiuying')>=10 && (k.castT>=8||g.byId[g.intr?.eid]?.bc?.ks))||
+(!g.stage.boss && ksExperience(g,u)>=10 && g.byId[g.intr?.eid]?.bc?.twGuard)||
 (g.stage.boss&&k.kunT>27&&ksKnow(g,u,'kunhua')>=12)){
 if(!(u.ksHoldLock>g.t)){u.ksHoldEnd=g.t+3.2;u.ksHoldLock=g.t+10}
 if(u.ksHoldEnd>g.t)return -1;
@@ -22124,6 +22167,39 @@ if(twFree(g,...from,...plane(p)))return moveTo(u,p.x,p.y,stop)
 }
 moveTo(u,o.x+dx*r,o.y+dy*r,stop)
 }
+function ksDrag(g,u,foes){
+if(g.tw&&ksPullGathering(g)||g.zones.some(z=>z.team===0&&inZone(z,u.x,u.y,16)))return false;
+const pools=g.ks.pools,act=()=>{
+const t=g.byId[u.target];
+botAct(g,u,t?.alive&&t.team===1?t:foes[0],foes,false,true);return true
+};
+const wet=foes.filter(e=>e.target===u.id&&!e.def.ranged&&!e.fly&&ksWet(g,e));
+if(!wet.length){
+u.ksDrag=null;
+return pools.some(p=>dist(p,u)<p.r+120)&&!ksInPool(g,u)&&
+foes.some(e=>dist(e,u)<e.r+u.r+40)?act():false
+}
+let q=u.ksDrag;
+if(!q){
+const miss=g.rnd()<ksRate(g,u,'xiangliu');ksCountMiss(g,'xiangliu',u,miss);
+q=u.ksDrag={at:g.t+(miss?3+g.rnd()*2:.35+g.rnd()*.4),until:0}
+}
+if(g.t<q.at)return false;
+if(g.t>=q.until){
+let best=null,cost=Infinity;
+for(const d of [80,120,165,210])for(let i=0;i<16;i++){
+const a=i*TAU/16,p={x:u.x+dcos(a)*d,y:u.y+dsin(a)*d,r:u.r};
+if(d>=cost||pools.some(o=>dist(o,p)<o.r+u.r+40))continue;
+if(g.tw&&!twFree(g,...plane(u),...plane(p)))continue;
+if(g.zones.some(z=>z.team===0&&inZone(z,p.x,p.y,18)))continue;
+best=p;cost=d
+}
+if(!best){q.at=g.t+1.5;return false}
+q.x=best.x;q.y=best.y;q.until=g.t+2.2
+}
+moveTo(u,q.x,q.y,8);
+return act()
+}
 function ksMove(G, u, dt, foes) {
 const K = G.ks; if (!K || K.done || (u === G.player && !(G.auto && !G.manual))) return false;
 if(G.tw&&G.ks.lv>=15&&twHighMove(G,u,foes))return true;
@@ -22139,6 +22215,7 @@ const t0 = G.byId[u.target]; if (t0 && t0.alive && t0.team === 1) botAct(G, u, t
 return true;
 }
 }
+if (K.pools.length && u === G.tank && ksDrag(G, u, foes)) return true;
 if (K.pools.length) {
 const p = ksInPool(G, u);
 if (p) {
@@ -22159,7 +22236,7 @@ return false;
 function ksTarget(G, u, tg, foes) {
 const K = G.ks; if (!K || u === G.tank) return null;
 if(G.m4?.mir||G.m5?.foam?.length||tg?.def?.orb)return null;
-if(ksExperience(G,u)>=7||ksKnow(G,u,'jiuying')>=7){
+if(ksExperience(G,u)>=7){
 const open=foes.find(f=>f.ksSoftUntil>G.t);
 if(open)return open;
 }
@@ -22178,6 +22255,13 @@ const b = foes.find(f => f.kind === 'boss' && !f.sumBy); return b || null;
 if (K.has.xingtian && ksKnow(G,u,'xingtian')>=7 && !G.twins && !G.stage.boss){
 const angry=foes.find(f=>f.ksRage);
 if(angry)return angry;
+}
+if (K.has.xiangliu && K.pools.length && roleOf(u) === 'dps' && tg.kind !== 'boss' && !tg.bc?.intr && ksWet(G, tg)) {
+if (!(u.ksWetT > G.t)) { u.ksWetMiss = G.rnd() < ksRate(G, u, 'xiangliu'); u.ksWetT = G.t + 5 }
+if (!u.ksWetMiss) {
+let dry = null; for (const f of foes) if (f.kind !== 'boss' && !f.sumBy && !f.twGuard && !ksWet(G, f) && dist(f, u) < 420 && (!dry || f.hp < dry.hp)) dry = f;
+if (dry) return dry;
+}
 }
 if (K.has.taotie && roleOf(u) === 'dps') {
 const pack = foes.filter(f => f.kind !== 'boss' && !f.sumBy);
@@ -22337,7 +22421,7 @@ const defs=k.miss?.xingtian?.bad||0;
 const losses=[['预警区',r.area],['毒池',r.pool],['毕方误伤',r.fire]].sort((a,b)=>b[1]-a[1]);
 const hint=miss?'「'+main+'」漏断 '+leaks[main]+' 次，留好打断，优先拦下这次读条。':
 defs?'狂怒时有 '+defs+' 次没开减伤。首领剩三成血之前把坦克的减伤留好。':
-r.avoidable>0?({毒池:'离开毒池，给近战留出落脚的位置。',毕方误伤:'被毕方点名后远离队友，等火圈消失再归队。',预警区:'走位损血主要来自地面预警。按提示进金圈或避开危险区，站稳再读条。'})[losses[0][0]]:
+r.avoidable>0?({毒池:'离开毒池，给近战留出落脚的位置。',毕方误伤:'被毕方点燃后四秒内离开队友，别炸到人。',预警区:'走位损血主要来自地面预警。按提示进金圈或避开危险区，站稳再读条。'})[losses[0][0]]:
 k.deaths?'下一趟优先保命，每少倒下一次就省 '+KS_DEATH_S+' 秒罚时。':
 k.res&&!k.res.inTime?'没人倒下，试着把爆发留给耗时最长的战斗。':'继续保持，优先挑战五本中分数最低的一座。';
 return {miss,kick,stages,defs,hint,over:r.heals?Math.round(100*r.over/r.heals):null,losses};
@@ -68594,10 +68678,10 @@ moan: ['这周{aff}谁敢打 +{lv}，我奶不过来', '{aff}周 又炸了一把
 moanA: {
 taotie: ['饕餮周别拉一大群 小怪越打越满血', '饕餮周 压平血线一起收掉'],
 xiangliu: ['相柳毒水满地都是 根本没地方站', '相柳周 坦克别站在毒里拉怪啊'],
-xingtian: ['刑天周 首领三成血那一下一定要开减伤', '刑天狂怒一刀秒奶妈 谁顶得住'],
+xingtian: ['刑天周 爆发留到首领三成血再开', '刑天狂怒一刀秒奶妈 谁顶得住'],
 bifang: ['毕方点到我 我跑了 还是烧到了奶妈', '毕方周 点着了别往人堆里跑！'],
-kunhua: ['小鲲活得越久打人越疼 别拖', '小鲲一出来就乱了 先打小鲲啊'],
-jiuying: ['九婴啼一定要断 漏一个全队掉血', '九婴周没人打断 我一个人断不过来'],
+kunhua: ['小鲲十秒不杀就回去给首领加血 别拖', '小鲲一出来就乱了 先打小鲲啊'],
+jiuying: ['九婴啼一定要断 漏一个怪全回血', '九婴周没人打断 我一个人断不过来'],
 },
 moanR: ['同感', '这周鸽了', '打低层刷宝箱吧', '+1 太难了', '习惯就好', '下周换词缀就好了'],
 brag: ['昨晚 +{lv} 时限内过了', '+{lv}{dg} 剩两分钟过的 稳', '秘境分到 {score} 了 继续冲', '终于 +{lv} 限时了 镇石升了三层', '+{lv}{dg} 零死亡 舒服'],
@@ -71531,7 +71615,8 @@ function ksDraw(c, G, t) {
   const ell = (wx, wy, r) => { const [X, Y] = W2S(wx, wy); c.beginPath(); c.ellipse(X, Y, r * Z, r * Z * KY, 0, 0, TAU) };
   for (const p of K.pools) { const a = Math.min(1, p.t / 1.2); ell(p.x, p.y, p.r); c.fillStyle = 'rgba(110,190,70,' + (.22 * a) + ')'; c.fill(); c.strokeStyle = 'rgba(150,230,90,' + (.55 * a) + ')'; c.lineWidth = 1.6; c.stroke() }
   const F = K.fire && G.byId[K.fire.u];
-  if (F && F.alive) { ell(F.x, F.y, 100); c.fillStyle = 'rgba(255,130,40,' + (.1 + .05 * Math.sin(t * 9)) + ')'; c.fill(); c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,170,70,.9)'; c.lineWidth = 2; c.stroke(); c.setLineDash([]) }
+  if (F && F.alive) { ell(F.x, F.y, 100); c.fillStyle = 'rgba(255,130,40,' + (.1 + .05 * Math.sin(t * 9)) + ')'; c.fill(); c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,170,70,.9)'; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+    const [X, Y] = W2S(F.x, F.y); txt(c, String(Math.max(1, Math.ceil(K.fire.end - G.t))), X, Y - (utop(F) + 20) * Z, '700 17px ' + FONT, '#ffd08a', 'center', 3) }
   for(const e of G.units)if(e.ksSoftUntil>G.t && e.alive){
     ell(e.x,e.y,e.r+9);c.strokeStyle='#eec4ff';c.lineWidth=2;c.stroke();
   }
@@ -71546,13 +71631,15 @@ function ksEvents(G, e) {
     case 'ksBreach': banner('断壁崩塌 · 捷径已开', '#f8cf82', 2);sfx('warn',.45);break;
     case 'ksWave': banner(e.star?'出口守卫现身 · 镇压 20%':'第二波冲进来了', '#f0c890', 1.6); sfx('warn', .5); break;
     case 'ksDeath': feed(nm + '倒下 · 计时加 ' + KS_DEATH_S + ' 秒', '#ff9a80'); break;
-    case 'ksFire': if (u === P) toast('被点燃了，离开队友', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
-    case 'ksRage': feed(nm + ' 狂怒，优先击杀', '#ff9370'); break;
+    case 'ksFire': if (u === P) toast('被点燃了，四秒内离开队友', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
+    case 'ksRage': feed(nm + ' 狂怒，开爆发收掉', '#ff9370'); break;
     case 'ksGuardHit': feed('怒号没断住，全队掉血','#ff9570'); break;
-    case 'ksBroken': feed((u?.twGuard?'怒号打断':'九婴打断')+' · '+nm+' 易伤30%','#deb2f0'); break;
-    case 'ksKun': banner('小鲲出来了', '#7fb0f0', 1.6); sfx('warn', .6); break;
+    case 'ksBroken': feed(u?.twGuard?'怒号打断 · '+nm+' 易伤30%':'九婴啼断了','#deb2f0'); break;
+    case 'ksKun': banner('小鲲出来了 · 十秒内杀掉', '#7fb0f0', 1.6); sfx('warn', .6); break;
+    case 'ksKunBack': feed('小鲲归海，' + nm + ' 回血了', '#7fb0f0'); break;
+    case 'ksBoom': if (e.n) { feed('毕方炸开，晕了 ' + e.n + ' 人', '#ff9a50'); sfx('warn', .6) } break;
     case 'ksCast': toast('九婴啼：快打断！', 'ksjy'); break;
-    case 'ksScream': feed('九婴啼没断住，全队掉血', '#c890f0'); break;
+    case 'ksScream': feed('九婴啼没断住，全队掉血，怪回血', '#c890f0'); break;
     case 'ksMiss': if (e.a==='xingtian'&&(!FX.ksMissT || NOW - FX.ksMissT > 6)) { FX.ksMissT=NOW; feed(nm+' 未在狂怒时开减伤','#d8b890') } break;
     case 'ksDone': banner(e.inTime ? '限时打通！' : '打通了，可惜超时', e.inTime ? '#ffd766' : '#e8b090', 2.6); break;
   }

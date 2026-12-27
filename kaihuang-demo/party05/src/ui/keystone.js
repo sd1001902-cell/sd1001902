@@ -227,7 +227,8 @@ function ksDraw(c, G, t) {
   const ell = (wx, wy, r) => { const [X, Y] = W2S(wx, wy); c.beginPath(); c.ellipse(X, Y, r * Z, r * Z * KY, 0, 0, TAU) };
   for (const p of K.pools) { const a = Math.min(1, p.t / 1.2); ell(p.x, p.y, p.r); c.fillStyle = 'rgba(110,190,70,' + (.22 * a) + ')'; c.fill(); c.strokeStyle = 'rgba(150,230,90,' + (.55 * a) + ')'; c.lineWidth = 1.6; c.stroke() }
   const F = K.fire && G.byId[K.fire.u];
-  if (F && F.alive) { ell(F.x, F.y, 100); c.fillStyle = 'rgba(255,130,40,' + (.1 + .05 * Math.sin(t * 9)) + ')'; c.fill(); c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,170,70,.9)'; c.lineWidth = 2; c.stroke(); c.setLineDash([]) }
+  if (F && F.alive) { ell(F.x, F.y, 100); c.fillStyle = 'rgba(255,130,40,' + (.1 + .05 * Math.sin(t * 9)) + ')'; c.fill(); c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,170,70,.9)'; c.lineWidth = 2; c.stroke(); c.setLineDash([]);
+    const [X, Y] = W2S(F.x, F.y); txt(c, String(Math.max(1, Math.ceil(K.fire.end - G.t))), X, Y - (utop(F) + 20) * Z, '700 17px ' + FONT, '#ffd08a', 'center', 3) }
   for(const e of G.units)if(e.ksSoftUntil>G.t && e.alive){
     ell(e.x,e.y,e.r+9);c.strokeStyle='#eec4ff';c.lineWidth=2;c.stroke();
   }
@@ -242,13 +243,15 @@ function ksEvents(G, e) {
     case 'ksBreach': banner('断壁崩塌 · 捷径已开', '#f8cf82', 2);sfx('warn',.45);break;
     case 'ksWave': banner(e.star?'出口守卫现身 · 镇压 20%':'第二波冲进来了', '#f0c890', 1.6); sfx('warn', .5); break;
     case 'ksDeath': feed(nm + '倒下 · 计时加 ' + KS_DEATH_S + ' 秒', '#ff9a80'); break;
-    case 'ksFire': if (u === P) toast('被点燃了，离开队友', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
-    case 'ksRage': feed(nm + ' 狂怒，优先击杀', '#ff9370'); break;
+    case 'ksFire': if (u === P) toast('被点燃了，四秒内离开队友', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
+    case 'ksRage': feed(nm + ' 狂怒，开爆发收掉', '#ff9370'); break;
     case 'ksGuardHit': feed('怒号没断住，全队掉血','#ff9570'); break;
-    case 'ksBroken': feed((u?.twGuard?'怒号打断':'九婴打断')+' · '+nm+' 易伤30%','#deb2f0'); break;
-    case 'ksKun': banner('小鲲出来了', '#7fb0f0', 1.6); sfx('warn', .6); break;
+    case 'ksBroken': feed(u?.twGuard?'怒号打断 · '+nm+' 易伤30%':'九婴啼断了','#deb2f0'); break;
+    case 'ksKun': banner('小鲲出来了 · 十秒内杀掉', '#7fb0f0', 1.6); sfx('warn', .6); break;
+    case 'ksKunBack': feed('小鲲归海，' + nm + ' 回血了', '#7fb0f0'); break;
+    case 'ksBoom': if (e.n) { feed('毕方炸开，晕了 ' + e.n + ' 人', '#ff9a50'); sfx('warn', .6) } break;
     case 'ksCast': toast('九婴啼：快打断！', 'ksjy'); break;
-    case 'ksScream': feed('九婴啼没断住，全队掉血', '#c890f0'); break;
+    case 'ksScream': feed('九婴啼没断住，全队掉血，怪回血', '#c890f0'); break;
     case 'ksMiss': if (e.a==='xingtian'&&(!FX.ksMissT || NOW - FX.ksMissT > 6)) { FX.ksMissT=NOW; feed(nm+' 未在狂怒时开减伤','#d8b890') } break;
     case 'ksDone': banner(e.inTime ? '限时打通！' : '打通了，可惜超时', e.inTime ? '#ffd766' : '#e8b090', 2.6); break;
   }
