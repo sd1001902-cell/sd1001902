@@ -49,7 +49,7 @@ function run(){
     tickG(g);frames++;
     if(g.ev.length&&g.state==='play'&&b.alive)crewEvents(g);
     g.ev.length=0;
-    assert.equal(g.state,'play',label+' '+g.t);
+    if(!heroic||label!=='战斗'||g.state!=='wipe')assert.equal(g.state,'play',label+' '+g.t);
     const tag=label+' t='+g.t.toFixed(2)+' ';
     for(const u of g.party){
       foot(u,tag+u.name);
@@ -148,14 +148,34 @@ function run(){
     frame(g,b,'接战首帧');
     assert(g.seal?.closed&&b.combat&&g.night?.type===king,'王座接战失败');
     wall(g,'已接战');
-    while(b.alive&&g.t<300){
+    // 本项检查碰撞与过桥。英雄伪王允许真实团灭，逐帧校验所有尝试和跑回，仍须击杀。
+    let retries=0,startFight=g.t;
+    while(b.alive&&g.t-startFight<300){
       if(p.alive){
         botAI(g,p,TICK);
         if(g.tick%30===0)g.input.press.push(0);
         if(g.t-b.combatT>1&&!(p.cds[p.sk[SK_SLOTS]]>0))g.input.press.push(SK_SLOTS);
         g.input.mx=p.mx;g.input.my=p.my;
       }
-      frame(g,b,'战斗')
+      frame(g,b,'战斗');
+      if(g.state==='wipe'){
+        console.log('伪王重整',g.t.toFixed(2),g.bpWhy||'队伍阵亡');
+        assert(++retries<=3&&heroic&&b.alive,'王座重打仍失败');
+        assert(!crownBridgeOpen(g),'团灭后提前开桥');
+        retryStage(g);assert.equal(g.state,'play');g.input.mx=g.input.my=0;
+        assert(ntAtlasStart(g,zone),'重整后不能导航至王座');
+        for(let i=0;i<1200&&(g.ntRoute||g.calm<4.5);i++)frame(g,b,'重整跑回');
+        assert(raidPullTarget(g)===b,'重整后不能重新接战');
+        for(let i=0;i<250&&!g.seal?.closed;i++){
+          if(!raidFighting(g)&&raidPullTarget(g)===b&&g.crownKing?.phase!=='walk'){
+            g.input.pull=1;g.input.ntPullId=b.id
+          }
+          frame(g,b,'重新开战')
+        }
+        frame(g,b,"重开首帧");
+        assert(g.seal?.closed&&b.combat&&g.night?.type===king,'王座重新接战失败');
+        startFight=g.t
+      }
     }
     assert(!b.alive&&guards.size&&pets.size,'没有完整触发击杀、影卫与契兽');
     g.input.mx=g.input.my=0;

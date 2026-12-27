@@ -117,10 +117,20 @@ function ydTaoWarp(g,u,c,p,tg){
 function ydTaoEnter(g,b,s){
   const go=s.go;s.go=null;
   const list=liveP(g).filter(p=>dist(p,go)<=80).sort((p,q)=>dist(p,go)-dist(q,go)).slice(0,4);
+  // 末段锁定的坦克必被带入，给腹内三名主动进嘴的队员留位置。另一坦必须留外场。
+  if(go.drag?.alive){
+    const spare=g.tanks.find(u=>u.alive&&u!==go.drag);
+    if(spare&&list.includes(spare))list.splice(list.indexOf(spare),1);
+    if(!list.includes(go.drag)){if(list.length>=4)list.pop();list.push(go.drag)}
+  }
   if(!list.length&&g.tank?.alive)list.push(g.tank);
   if(!list.length)return;
   // 肚子放在地图正下方，往上放会跨进无面廊的分区，走动时误报地名。
   const c=s.belly={x:b.arena.x-1600,y:b.arena.y+4000,r:150,at:g.t,end:g.t+16,pulse:g.t+1,people:list};
+  if(g.heroic){
+    s.depthStats.enters++;c.acidAt=g.t+.25;
+    if(b.bc?.id==='suck'){b.bc=null;b.wind=0}
+  }
   const m=c.mob=mkMob(g,'yd_stomach',b.lv,c.x,c.y,{sumBy:b.id,face:0});
   // 英雄的胃结要三个人以上一起打，进去两个打不破。
   m.hp=m.hpMax=Math.round(b.hpMax*(g.heroic?.0065:.005));m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
@@ -129,6 +139,12 @@ function ydTaoEnter(g,b,s){
     const next=g.tanks.find(u=>u.alive&&!u.belly);
     if(next){
       c.tank=g.tank;g.tank=next;b.target=next.id;
+      if(g.heroic){
+        s.depthStats.swallowed++;
+        const q=ydPolar(b,b.face+PI*.5,b.r+45);q.r=24;clampB(g,q);
+        c.hold={...q,u:next,at:g.t+4.2};
+        khCall(g,'holdJaw','吞坦 · 接手者踩金印撑住巨颚')
+      }
       b.threat[next.id]=Math.max(0,...Object.values(b.threat))+5000;
       addBuff(b,'taunt',5,{by:next.id})
     }
@@ -138,6 +154,10 @@ function ydTaoEnter(g,b,s){
 function ydTaoLeave(g,b,s,reset=false){
   const c=s.belly;if(!c)return;
   const ok=!c.mob.alive;
+  if(c.acid){
+    if(b.bc===c.acid){b.bc=null;b.wind=0}
+    if(g.intr===c.job)g.intr=null
+  }
   if(!reset&&(!ok||!c.people.includes(g.player)))s.hard=false;c.mob.hp=0;c.mob.alive=c.mob.combat=false;c.mob.belly=null;
   for(const u of c.people)if(u.belly)ydTaoWarp(g,u,null,ydPolar(b,b.face+PI+((u.id%4)-1.5)*.52,133),b);
   if(c.tank?.alive&&reset)g.tank=c.tank;
@@ -146,22 +166,69 @@ function ydTaoLeave(g,b,s,reset=false){
   // 进肚要少打它十来秒，出来补一段增伤，进去才不亏。
   for(const u of c.people)if(u.alive)s.full[u.id]=g.t+8;
   if(ok){
+    if(g.heroic){
+      s.depthStats.broken++;
+      // 末段破结才给活着出腹的人留三秒接治疗。仅缓解饥饿，不削弱撕裂和余波。
+      if(s.phase===3){
+        s.rescued={};
+        for(const u of c.people)if(u.alive)s.rescued[u.id]=g.t+3
+      }
+    }
     ydVulnerable(b,1.4,8,5);
     if(g.r3.hunger)g.r3.hunger.n=0;
     khCall(g,'digested','胃结已破 · 饕餮倒地')
   }else{
+    if(g.heroic)s.depthStats.failure++;
     for(const p of c.people)if(p.alive)raidHit(g,b,p,.5,'消化');
     b.hp=Math.min(b.hpMax,b.hp+.03*b.hpMax);
     if(!bpStrike(g,'胃结未破'))khCall(g,'digested','消化失败 · 饕餮回血')
+  }
+}
+// 外场打断、内场破结各救对方一次。用正常读条与职业打断，不能派给已经入腹的玩家。
+function ydTaoAcid(g,b,s,c){
+  if(g.t>=c.acidAt&&!b.bc&&b.stun<=0&&liveP(g).some(p=>!p.belly)){
+    c.acidAt=Infinity;
+    c.acid=b.bc={id:'cast',n:'蚀骨涌酸',intr:1,t:0,dur:2.9,ab:{eff:'acid'}};
+    b.wind=2.9;b.swing=null;b.act='cast';b.actT=0;
+    setIntrDuty(g,b);c.job=g.intr;
+    ev(g,{k:'mcast',id:'cast',u:b.id,n:b.bc.n,eff:'acid',intr:1});
+    if(g.player.belly)khCall(g,'acid','外场打断涌酸，腹内尽快破结')
+  }
+  if(c.acid&&b.bc!==c.acid){
+    if(c.job?.done){
+      c.softened=true;s.depthStats.interrupts++;
+      khCall(g,'neutral','涌酸已断，胃酸伤害减半',1)
+    }else{
+      s.depthStats.acid++;
+      for(const u of c.people)if(u.alive&&u.belly)raidHit(g,b,u,.32/(b.khRaidTune?.[2]||1),'蚀骨涌酸');
+      khCall(g,'acidHit','漏断涌酸，腹内受创',-1)
+    }
+    if(g.intr===c.job)g.intr=null;
+    c.acid=null
+  }
+  if(c.hold&&g.t>=c.hold.at){
+    const h=c.hold;
+    c.hold=null;
+    if(h.u.alive&&!h.u.belly&&dist(h.u,h)<=48){
+      c.braced=true;c.braceUntil=g.t+6;s.jawWard=g.t+9;s.depthStats.relief++;
+      khCall(g,'jawOpen','巨颚已撑住 · 外场减疗解除',1)
+    }else{
+      if(h.u===g.player)bpFail(g,h.u);
+      for(const v of liveP(g))if(!v.belly)raidHit(g,b,v,.28/(b.khRaidTune?.[2]||1),'咬合');
+      khCall(g,'jawShut','巨颚咬合 · 外场尽快抬血',-1)
+    }
   }
 }
 function ydTaoInside(g,b,s){
   const c=s.belly;
   for(const u of c.people)if(!u.alive&&u.belly)ydTaoWarp(g,u,null,ydPolar(b,PI,144),b);
   if(!c.mob.alive||g.t>=c.end||!c.people.some(u=>u.alive&&u.belly)){ydTaoLeave(g,b,s);return}
+  if(g.heroic)ydTaoAcid(g,b,s,c);
   if(g.t>=c.pulse){
     c.pulse++;
-    for(const u of c.people)if(u.alive&&u.belly)raidHit(g,b,u,g.heroic?.02:.012,'胃酸')
+    // 接手坦克成功撑颚后，腹内六秒少受四分之一持续胃酸。漏断涌酸仍按原值结算。
+    const acid=g.heroic?(c.softened?.010:.020)*(c.braceUntil>g.t?.75:1):.012;
+    for(const u of c.people)if(u.alive&&u.belly)raidHit(g,b,u,acid,'胃酸')
   }
 }
 function ydTaoInhale(g,b,s){
@@ -169,9 +236,10 @@ function ydTaoInhale(g,b,s){
   const list=liveP(g).filter(p=>p!==g.player&&roleOf(p)==='dps').sort((p,q)=>q.hp/q.hpMax-p.hp/p.hpMax);
   // 嘴在首领朝向一侧。锁定张嘴的位置，留出绕到背面躲吸的路线。
   s.go={...ydPolar(b,b.face,b.r+12),at:g.t,until:g.t+6,crew:list.slice(0,2),extra:list[2]};
+  if(g.heroic&&b.hp<=b.hpMax*.35&&g.tank?.alive&&g.tanks.some(p=>p!==g.tank&&p.alive))s.go.drag=g.tank;
   b.wind=6;b.swing=null;b.bc={id:'suck',n:'入腹',t:0,dur:6,intr:0,hard:1,ab:{}};
   s.next=g.t+(s.phase===3?30:38);
-  khCall(g,'inhale','靠近嘴进腹，坦克绕到背后')
+  khCall(g,'inhale',s.go.drag?'将吞主坦 · 副坦准备撑颚':'靠近嘴进腹，坦克绕到背后')
 }
 function ydTaoEcho(g,b,s){
   const id=s.echo[s.idx++%s.echo.length];
@@ -209,11 +277,11 @@ function ydTaoGround(c,v,t){
   c.restore()
 }
 khPlan('t_taotie',{
-  name:'入腹',deadly:1,title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',notes:['躲开嘴，主坦被吞时副坦接手','腹内外互相奶不到，进腹盯胃酸','进嘴打破胃结，出来增伤八秒，饥饿重置'],
+  name:'入腹',deadly:1,title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',notes:['避开吸入，英雄末段吞坦后副坦踩金印','内外隔绝，外场破结前减疗','进嘴破结，外场打断涌酸，出腹爆发'],
   fault:['胃结未破','靠嘴八十内入腹，十六秒内集火胃结'],
   init(g,b,s){
     s.echo=ydTaoHeads.map(a=>a[0]).filter(id=>!g.ydPots?.some(p=>p.id===id&&p.burn));
-    Object.assign(s,{hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},full:{},fields:[],green:[]})
+    Object.assign(s,{depthStats:{enters:0,swallowed:0,interrupts:0,acid:0,broken:0,failure:0,relief:0},hard:s.echo.length===4,idx:0,phase:1,next:g.t+14,feather:{},full:{},fields:[],green:[]})
   },
   tick(g,b,s,dt){
     if(s.belly)ydTaoInside(g,b,s);
@@ -238,9 +306,11 @@ khPlan('t_taotie',{
     if(s.phase===2){if(g.t>=s.echoAt)ydTaoEcho(g,b,s)}
     else if(g.t>=s.next)ydTaoInhale(g,b,s)
   },
-  task(g,b,s,u){return s.go||s.drum?.task||s.wind||hasBuff(u,'dot')?.ydJob||g.yd.scream},
+  task(g,b,s,u){return s.go||s.belly?.hold||s.drum?.task||s.wind||hasBuff(u,'dot')?.ydJob||g.yd.scream},
   duty(g,b,s,u){
     if(u.belly)return 0;
+    const h=s.belly?.hold;
+    if(h&&h.u===u)return ydAim(g,u,h,22,b);
     if(s.go){
       if(s.go.crew.includes(u)||u===g.player&&roleOf(u)==='dps')return ydAim(g,u,s.go,30);
       if(dist(u,s.go)<107)return ydAim(g,u,ydPolar(b,b.face+PI,84),14,b);
@@ -252,8 +322,22 @@ khPlan('t_taotie',{
     return 0
   },
   target(g,b,s,u){return u.belly?.mob||b},
-  heal(g,b,s,u,v,amt){return u&&!!u.belly!==!!v.belly?0:amt},
-  damage(g,b,s,u,v,amt,o){return u&&!!u.belly!==!!v.belly&&o.khN!=='胃酸'?0:u?.team===0&&s.full[u.id]>g.t?amt*1.15:amt},
+  heal(g,b,s,u,v,amt){
+    if(u&&!!u.belly!==!!v.belly)return 0;
+    const c=s.belly;
+    if(g.heroic&&c?.mob?.alive&&!v.belly&&!c.braced)return amt*(s.phase===3?.67:.78);
+    // 必须有治疗实际落地。打断与撑颚都成功才提高外场对残血队员的治疗效率。
+    if(g.heroic&&v.team===0&&!v.belly&&v.hp<v.hpMax*.75){
+      if(s.rescued?.[v.id]>g.t)return amt*1.4;
+      if(c?.softened&&c.braceUntil>g.t)return amt*1.25
+    }
+    return amt
+  },
+  damage(g,b,s,u,v,amt,o){
+    if(u&&!!u.belly!==!!v.belly&&o?.khN!=='胃酸'&&o?.khN!=='蚀骨涌酸')return 0;
+    if(g.heroic&&u===b&&o?.khN==='饥饿'&&s.rescued?.[v.id]>g.t)return amt*.35;
+    return u?.team===0&&s.full[u.id]>g.t?amt*1.15:amt
+  },
   ground(c,g,b,s,t){
     if(g.player.belly)return;
     if(s.go){
@@ -264,6 +348,12 @@ khPlan('t_taotie',{
         ydPathInk(c,[ydPolar(w,a,d),ydPolar(w,a+.05,d+30),ydPolar(w,a+.14,d+57)],'#ffe3bd86',2)
       }
     }
+    const h=s.belly?.hold;
+    if(h){
+      ydDisc(c,h,48,'#ffd676','#f7bf444c',2.4);
+      ydDisc(c,h,48*clamp((h.at-g.t)/4.2,0,1),'#fff5b6',null,2);
+      ydPathInk(c,[h.u,h],'#f4dc74',1.8)
+    }
     // 反刍出来的鼓、风和枯地，两层都用原首领的画法。
     if(s.drum)ydDrumGround(c,g,b,s);
     if(s.wind)ydWindGround(c,g,b,s);
@@ -273,8 +363,13 @@ khPlan('t_taotie',{
     if(g.player.belly){
       const v=s.belly;ydSign(c,v,'胃结 · '+Math.ceil(v.end-g.t)+'秒','#ffdfab',-82,15);return
     }
-    if(s.go)ydSign(c,s.go,'进嘴 · '+Math.ceil(s.go.until-g.t),'#fed58c',-68);
-    if(s.belly)ydSign(c,b,'腹内 '+s.belly.people.length+' · '+Math.ceil(s.belly.end-g.t)+'秒','#ffd3ad',-103);
+    if(s.belly?.hold){
+      const h=s.belly.hold;
+      ydSign(c,h,'撑颚 '+Math.max(0,h.at-g.t).toFixed(1),'#ffeda0',-30,12);
+      if(h.u===g.player)ydGuideMarks(c,[h],'颚','#ffeda0')
+    }
+    if(s.go)ydSign(c,s.go,(s.go.drag?'吞主坦 · ':'进嘴 · ')+Math.ceil(s.go.until-g.t),'#fed58c',-68);
+    if(s.belly)ydSign(c,b,(g.heroic&&!s.belly.braced?'减疗 · ':'')+'腹内 '+s.belly.people.length+' · '+Math.ceil(s.belly.end-g.t)+'秒','#ffd3ad',-103);
     if(s.drum)ydDrumDraw(c,g,b,s);
     if(s.wind)ydWindDraw(c,g,b,s);
     if(typeof ydFeiDraw==='function')ydFeiDraw(c,g,b,s,t)

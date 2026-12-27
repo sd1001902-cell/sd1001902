@@ -8,6 +8,7 @@
      b.hp=Math.max(1,b.hp-Math.round(b.hpMax*.015));b.vulnT=10;b.vulnK=1.15;
      if(b.bc?.n==='焚天'){b.bc=null;b.act='stag';b.actT=0}
    }else if(q.i===1){
+     if(s.landPlan?.sky)s.shieldUntil=g.t+17;
      for(const v of g.party)if(alive(v)){
        v.shield=Math.max(v.shield||0,v.hpMax*.15);v.shieldT=Math.max(v.shieldT||0,10)
      }
@@ -49,6 +50,7 @@
      if(s.sparks)s.sparks.t-=dt;
      if(alive(g.player)){const q=s.forges.find(q=>active(q)&&dist(q,g.player)<110);if(q)s.pick={q,until:g.t+8}}
      if((s.core-=dt)<=0){
+       if(s.landPlan?.sky){s.quenched=0;s.coreLeak=false}
        s.core+=26;bpRound(g);
        const a=art.find(a=>a.k==='pyre');
        const q=near(g.player,s.forges.filter(active))||s.forges[0];

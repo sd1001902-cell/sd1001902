@@ -213,6 +213,7 @@ function khBotBurst(g,u,t,still){
   const boss=g.boss?.alive && g.boss.combat?g.boss:t;
   const xp=khPartyFamiliarity(g,u), skill=xp/KH_MASTERY_CAP;
   const role=roleOf(u), hp=u.hp/u.hpMax;
+  if(g.khOrder&&khOrderBurst(g,u,t,id,still))return;
   // 五人本也能在精英战和小怪群使用。团本保留给首领战。
   if(g.raid && boss.kind!=='boss' && !g.khDuty)return;
   const elapsed=g.t-(boss.combatT??g.t);

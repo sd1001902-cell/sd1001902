@@ -1,7 +1,29 @@
 // 鼍 · 记鼓点。每一拍的颜色、符号和鼓音来自同一个序列，半血后只反转敲击顺序。
+const ydDrumBrood=MOB.t_tuo.abil.find(x=>x.k==='brood');
 MOB.t_tuo.abil=MOB.t_tuo.abil.filter(x=>x.k==='cone');
 const ydDrums=[['#ff7857','▲',185],['#70e9ff','◆',254],['#ffd365','●',329],['#acfa94','■',414]];
 const ydDrumLast=new WeakMap();
+// 复用实体小鼍的移动、定身、击杀与吞食，倒计时只预估到达时间。
+function ydDrumSpawn(g,b,s){
+  const a={...ydDrumBrood,cnt:2,beats:1,pct:.04,eat:.008,buff:.025};
+  if(!ydAbil(g,b,{a},g.tank,false))return;
+  const team=g.units.filter(u=>u.broodA===a);
+  for(const u of team){
+    u.spd=38;u.hp=u.hpMax=Math.round(b.hpMax*.003)
+  }
+  s.brood={team,prior:b.ydEat||0};
+  s.front.spawned+=team.length;
+  if(isTank(g,g.player))khCall(g,'return','小鼍回巢 · 拉开距离，争取转火时间')
+}
+function ydDrumResolve(g,b,s){
+  const w=s.brood;
+  if(!w||w.team.some(u=>u.alive))return;
+  const fed=(b.ydEat||0)-w.prior;
+  s.front.fed+=fed;s.front.stopped+=w.team.length-fed;
+  if(!fed){ydVulnerable(b,1.5,6);khCall(g,'caught','全数截住 · 六秒易伤')}
+  else khCall(g,'caught','吞食 '+fed+' 只 · 鼍回血并变强');
+  s.brood=null
+}
 function ydDrumBegin(g,b,s,echo=false){
   const n=echo?3:b.hp/b.hpMax>.7?3:!g.heroic||b.hp/b.hpMax>.35?4:5;
   const rev=!echo&&b.hp<=b.hpMax*.5,seq=[];
@@ -96,11 +118,23 @@ function ydDrumFace(c,q,i,hot,broken){
   if(broken)ydPathInk(c,[{x:spot.x-9,y:spot.y-24},spot,{x:spot.x-6,y:spot.y+5},{x:spot.x+9,y:spot.y+24}],'#17121d',3)
 }
 function ydDrumGround(c,g,b,s){
+  for(const u of s.brood?.team||[])if(u.alive){
+    ydPathInk(c,[b,u],'#ff985995',2);
+    ydDisc(c,u,31,'#ffbd75','#da722033')
+  }
   const v=ydDrumNow(g,b,s);if(!v)return;
   if(v.on!==-1)ydDrumStep(c,v.q,v.on*PI/2);
   for(let i=0;i<3;i++)ydDrumFace(c,v.q,i,v.on===i,v.broken)
 }
 function ydDrumDraw(c,g,b,s){
+  if(s.brood){
+    const live=s.brood.team.filter(u=>u.alive);
+    ydGuideMarks(c,live,'截','#ffce80');
+    for(const u of live){
+      const eta=Math.max(0,(dist(u,b)-b.r-u.r-10)/u.spd)+u.stun;
+      ydSign(c,u,hasBuff(u,'root')?'已定身':'截 · 约'+Math.ceil(eta)+'秒',eta<3?'#ff7657':'#ffd286',-50)
+    }
+  }
   const v=ydDrumNow(g,b,s);if(!v)return;
   const {d,broken,q,dt,index,show,on}=v;
   if(on!==-1&&AC&&SND_ON){
@@ -125,18 +159,23 @@ function ydDrumDraw(c,g,b,s){
 khPlan('t_tuo',{
   name:'记鼓点',notes:['拉回场心，红鼓前开减伤','红鼓前一拍护住主坦','跟鼓点走，连错加重，半血后倒序'],
   fault:['错拍','提前靠近场心，半血后倒着走'],title:'一拍不漏',hardTip:'每一轮鼓点，自己拍拍都踩对',
-  init(g,b,s){s.next=s.start+14},
+  init(g,b,s){s.next=s.start+14;if(g.heroic)s.front={spawned:0,stopped:0,fed:0}},
   tick(g,b,s){
     if(g.t>=s.next&&!s.drum&&!b.bc){
       bpRound(g);s.next+=28;s.anger=false;ydDrumBegin(g,b,s)
     }
-    ydDrumTick(g,b,s)
+    const old=s.drum;
+    ydDrumTick(g,b,s);
+    if(g.heroic){
+      ydDrumResolve(g,b,s);
+      if(old&&!old.echo&&!s.drum&&!s.brood&&s.rounds%2)ydDrumSpawn(g,b,s)
+    }
   },
   duty(g,b,s,u){
     if(!s.drum&&u===g.tank&&s.next-g.t<4&&b.arena&&dist(b,b.arena)>70)return ydAim(g,u,b.arena,20);
     return ydDrumDuty(g,b,s,u)
   },
-  task(g,b,s){return s.drum?.task},
+  task(g,b,s){return s.drum?.task||s.brood},
   damage(g,b,s,src,tg,v){return v*(src===b&&s.anger?1+.08*(g.heroic?s.streak:1):src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
   heal(g,b,s,src,tg,v){return v*(src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
   ground:ydDrumGround,draw:ydDrumDraw

@@ -169,6 +169,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     castSk(G,u,'w_bash');
     if(!tg.alive)return;
   }
+  if(G.khOrder?.guard?.id===u.id)khOrderDefend(G,u);
   if(!pullTank&&(u.kind==='bot'||khPartyAuto(G,u)))khBotBurst(G,u,tg,still);
   if(khOrHas(u)&&khOrWant(G,u,tg,foes,still))return;      /* 橙装改了打法的那几招先问（combat/orange.js） */
   // 冰系套装的冰刺在站定和走位时都优先，再用寒弹填空。只走正常施法、法力与冷却。
@@ -340,6 +341,7 @@ function botAI(G, u, dt) {
   if(G.bp)tg=bpTarget(G,u,tg,foes);
   if(G.landForces&&!G.seal&&!boss)tg=khForceAim(G,u,foes,tg);
   if(G.courtMarch&&!G.night&&!boss)tg=ntColumnAim(G,u,foes,tg);
+  if(G.khOrder?.focus)tg=khOrderTarget(G,u,tg,foes);
   if (G.ks) tg = ksTarget(G, u, tg, foes) || tg;      /* 山海秘境：转火小鲲、饕餮周压血线 */
   // 原本优先打后排读条怪，跨桥时它可能落后整座桥。坦克照看身边的怪，输出只跟打已经拉稳的。
   const gathering=G.tw && ksPullGathering(G);
@@ -355,6 +357,7 @@ function botAI(G, u, dt) {
   // 躲圈和词缀避险优先。连拉时从第一拍跟上坦克，不能再按上一组的目标回头找站位。
   if (!gathering && u !== G.tank && G.t - G.pullT < .9) return;
   if ((u === G.player || u.meetSpec || khPartyUnit(G,u) ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { if(gathering)twMove(G,u,...plane(low),300);else if(G.map?.cragWays&&!G.seal)navTo(G,u,low.x,low.y,300);else moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
+  if(!dz&&G.khOrder?.move&&khOrderMove(G,u)){botAct(G,u,tg,foes,!u.mx&&!u.my,true);return}
   const guided=gathering && ksPullMove(G,u,foes);
   let still = guided || G.ks && !dz && ksPost(G,u,foes) ? !u.mx&&!u.my : botPos(G, u, tg, A);
   if (u.skill !== undefined && !khPveParty(G)) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */

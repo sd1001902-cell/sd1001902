@@ -59,11 +59,11 @@ function heroicCombat(){
     assert.equal(byKey.size,0,id);
   }
   const upside=[];      // 英雄反而比普通轻的，跑完全部检查再一起报
-  // 每位首领都有独立参数和狂暴时限。三祝的两位副首领跟主首领同步。
+  // 每位首领都有独立参数，仅输出考核首领使用全程时限。三祝的两位副首领跟主首领同步。
   const ids=Object.keys(names).flatMap(id=>list(id)).filter(m=>!['tq_chao','tq_xing'].includes(m));
   assert.equal(ids.length,24);
-  assert.deepEqual(Object.keys(KH_HEROIC.enrage).sort(),ids.slice().sort());
-  for(const m of ids)assert(Number.isInteger(KH_HEROIC.enrage[m])&&KH_HEROIC.enrage[m]>0,m);
+  assert.equal(Object.keys(KH_HEROIC.enrage).length,8);
+  for(const [m,t] of Object.entries(KH_HEROIC.enrage))assert(ids.includes(m)&&Number.isInteger(t)&&t>0,m);
   for(const row of KH_RAID_BALANCE.tianqing){
     assert.deepEqual(row.tq_xing,row.tq_chen);
     assert.deepEqual(row.tq_chao,row.tq_chen);

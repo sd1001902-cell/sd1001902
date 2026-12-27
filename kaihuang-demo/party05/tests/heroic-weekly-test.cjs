@@ -54,11 +54,17 @@ function trial(){
         check.equal(!!G.heroic,h);
         check.equal(raidTutorial,1);
         check.equal(localStorage.getItem('kh_party05_tut_raid'),'3');
-        if(id!=='night')check.equal(khDutyNotes(boss,h),KH_DUTIES[boss]);
+        if(!h)check.equal(khDutyNotes(boss,h),KH_DUTIES[boss]);
+        if(h){
+          const notes=khDutyNotes(boss,true);
+          check.equal(notes,id==='youdu'?NT_HERO_DUTIES[boss]:KH_RELAY_DUTIES[boss]);
+          check.notDeepEqual(notes,KH_DUTIES[boss]);
+          check.equal(notes.length,3);check.ok(notes.every(v=>v.length>=4));
+        }
         if(id==='night'){
           check.ok(G.crown);
           check.equal(tutorial,h?2:1);
-          check.equal(khDutyNotes(boss,h),h?NT_HERO_DUTIES[boss]:KH_DUTIES[boss]);
+          check.equal(khDutyNotes(boss,h),h?KH_RELAY_DUTIES[boss]:KH_DUTIES[boss]);
           check.equal(khDutyNotes(boss,h).length,3);
           check.equal(localStorage.getItem('kh_party05_tut_night'),h?'10':'9');
           check.equal(PAUSED,false);

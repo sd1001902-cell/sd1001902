@@ -89,6 +89,7 @@
            u.x=u.px=p.x;u.y=u.py=p.y;u.dash=u.kb=null;
            if(q&&dist(q,p)<w.r){hit(g,q,u,.35,'回流',1);miss.push(u)}
          }
+         if(s.landPlan?.sky&&miss.length<2)s.dryUntil=g.t+18;
          shock(g,q||b,miss,'回流没顶');s.immune=.3;s.back=null
        }
      }

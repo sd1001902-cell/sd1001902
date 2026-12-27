@@ -1,5 +1,6 @@
 // 黑龙的咬击在蓄力时锁定仇恨目标。碎甲只发出换坦请求，不改写仇恨。
 // 每个护盾、减伤、格挡、治疗和技能冷却仍由战斗内核结算。
+/* @include raid/wyrm-relay.js */
 function ntFangTarget(g,b,n){
   return pickTarget(g,b);
 }
@@ -33,6 +34,7 @@ function ntFangHit(g,b,n,u){
   (d.wounds??={})[u.id]={at:g.t+.48,left:stacks>=4?12:6,depth:stacks};
   // 第三口可用紧急减伤救回，第四口起压制治疗，直到副坦接走或碎甲自然消退。
   if(stacks>=3)ntRend(g,b,u,.86,'碎甲崩裂');
+  ntFangRelay(g,b,n,u,stacks);
   ev(g,{k:'gnawHit',u:b.id,t:u.id,n:stacks});
   ntHint(g,n,u.name+' · 碎甲 '+stacks+' 层'+(stacks>=4?' 重伤换坦':stacks>=2?' 换坦':' 流血'),2);
 }
@@ -52,6 +54,7 @@ function ntDayWard(g,u){
 }
 // 普通AI会在攀墙/抓人职责中提前返回，换坦放在职责前，仍需真实嘲讽与距离。
 function ntSwapDuty(g,b,n,u){
+  ntFangGuard(g,b,n,u);
   const q=g.r3?.swap,skill=TANK_TAUNT[u.cls];
   if(!q?.drake||u.id!==q.by||g.t<q.at||!skill||!u.alive||u.stun>0||u.dash||u.kb||u.swal>0||u.cds[skill]>0)return;
   if(dist(u,b)-b.r>SK[skill].range)return;
@@ -83,6 +86,11 @@ function ntCallSwap(g,b,n,u){
 function ntWyrmRoar(g,b,n,amount,number=0){
   const d=n.drake;
   // 余震分成两跳，给治疗留出瞬发和走位时间。
+  if(g.heroic){
+    // 救出被抓者可卸掉第三声重压。晨光阶段破甲越多，下次焚血越重，守护可以抵消。
+    if(n.stage===2&&number===3&&!(d.clawBrokenUntil>g.t))amount+=.085;
+    if(n.stage>=3)amount+=Math.min(.115,.042*d.pierce)
+  }
   const burn=number===1||n.stage>=3&&d.clock.count%2===1;
   d.echo={at:g.t+(number===3?1.95:1.05),claw:number===3,amount:amount*(n.split?.44:burn?.34:number===3||n.stage>=3?.44:.67),remaining:number?2:1};
   d.echo.amount/=d.echo.remaining;
@@ -104,7 +112,13 @@ function ntWyrmSplit(g,b,n,z){
       if(z.broken[sign<0?0:1])continue;
       const side=g.party.filter(u=>u.alive&&(u.x-b.x)*sign>0);
       const tank=side.find(u=>isTank(g,u));
-      if(tank)ntRend(g,b,tank,p.i%3===0?.93:.76,'翼骨重击');
+      if(tank){
+        ntRend(g,b,tank,p.i%3===0?.93:.76,'翼骨重击');
+        if(g.heroic&&p.i%3===0){
+          // 拉链后翼骨失去平衡，本轮不会追击。断翼前过早抽走本岸队友则由坦克独吃。
+          if(!z.chain?.latched)ntRend(g,b,tank,side.length>=4?.23:.69,'翼骨连压');
+        }
+      }
       else for(const u of side)ntRend(g,b,u,.42,'无人拦翼');
     }
   }
@@ -141,6 +155,8 @@ function ntPressure(g,b,n,dt){
       ntRend(g,b,u,w.left===5?opening:bleed,sustained?'碎甲撕裂':'龙牙流血',false,w.left===5&&w.depth>=2?.42:0);
     }
   }
+  ntFangSettle(g,b,n);
+  if(g.state!=='play')return;
   if(z&&!z.landAt){
     if(g.r3?.swap?.drake)g.r3.swap=null;
     return ntWyrmSplit(g,b,n,z);

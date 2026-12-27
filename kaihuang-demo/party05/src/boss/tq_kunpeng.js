@@ -100,6 +100,7 @@
      for(const q of w.pairs)if(alive(q.u)&&alive(q.v)&&(wing(a,q.u)===wing(a,q.v))!==q.same){
        for(const u of [q.u,q.v]){frost(g,b,s,u,.6,'断羽',1.5);n++}
      }
+     if(s.landPlan?.sky)s.threaded=n===0&&w.pairs.some(p=>alive(p.u)&&alive(p.v));
      surge(g,b,s,n,'断羽余震');
      s.chain=null;
      if(fast)s.shakeCd=2

@@ -305,7 +305,8 @@ function khDutyStart(G, e) {
   if(e.mob==='tq_chiyou'&&G.heroic){const k=role==='dps'?1:.86;if((e.khMate||1)!==k){const q=e.hp/e.hpMax;e.hpMax=Math.round(e.hpMax*k/(e.khMate||1));e.hp=Math.round(e.hpMax*q);e.khMate=k}}
   if (G.heroic) {
     G.khDuty.nextBolt = G.t + KH_HEROIC.bolt.first;
-    G.khDuty.rage = {start:e.combatT,limit:KH_HEROIC.enrage[e.mob],active:false,warn:30};
+    const cap=KH_HEROIC.enrage[e.mob];
+    if(cap)G.khDuty.rage={start:e.combatT,limit:cap,active:false,warn:30,held:0};
   }
   G.castN = 0;
   // 天赋会把净化顶掉。只在疫潮战给电脑牧师的新增空位补回已学会的净化。

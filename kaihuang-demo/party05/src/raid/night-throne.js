@@ -95,8 +95,7 @@ function ntCrownTick(g,b,n){
 /* @include raid/wyrm-dawn.js */
 function ntSiegeStart(g,b,n){
   n.drake={ward:0,pierce:0,rescued:0,fires:[],stats:{},start:g.t};
-  b.def={...b.def,enrage:270};
-  if(g.khDuty?.rage)g.khDuty.rage.limit=270;
+  if(!g.heroic)b.def={...b.def,enrage:270};
   n.pillars=[-1,1].map(side=>({side,x:b.x+side*250,y:b.y+250,r:107,broken:0}));
   // 与英雄落雷共用的避让标记。爪击收势期间也不能再插一个圈。
   n.breath=true;n.next=g.t+1;n.step='bite';n.volley=0;
@@ -750,6 +749,7 @@ function ntThroneTarget(g,b,n,u){
   return null;
 }
 function ntThroneDuty(g,b,n,u,crew){
+  if(g.heroic&&n.drake?.relay?.circle){const ret=ntFangAssist(g,b,n,u);if(ret)return ret}
   if(n.breach?.landAt&&n.drake)return ntDawnDuty(g,b,n,u,crew);
   if(n.breach)return ntBreachDuty(g,b,n,u,crew);
   if(n.drake?.bait?.by===u.id){u.target=b.id;return ntWalkTo(g,u,n.drake.bait,10)}
@@ -829,7 +829,7 @@ const NT_THRONE={
   tick(g,b,n,dt){
     const king=b.mob==='nt_king';
     if(n.drake){
-      if(g.t-b.combatT>=270-1e-6)return ntWipe(g,'永夜降临 · 黑龙狂暴');
+      if(!g.heroic&&g.t-b.combatT>=270-1e-6)return ntWipe(g,'永夜降临 · 黑龙狂暴');
       ntPressure(g,b,n,dt);if(g.state!=='play')return;
       if(n.pillars)return ntSiegeTick(g,b,n);
       if(n.breach&&!n.breach.landAt)return ntBreachTick(g,b,n);
@@ -895,6 +895,8 @@ const NT_THRONE={
     }
     if(n.drake){
       const v=n.drake;
+      if(v.relay?.circle)return v.relay.circle.title+' · 站稳0.6秒';
+      if(v.relay&&v.relay.damage)return '补嘲 · 追咬 '+v.relay.damage+'/3';
       if(v.hint&&v.hintEnd>g.t)return v.hint;
       if(n.breach?.title&&!n.breach.landAt)return n.breach.title;
       if(n.stage===2&&n.breach?.landAt)return '断翼暴怒 · 压至35%';

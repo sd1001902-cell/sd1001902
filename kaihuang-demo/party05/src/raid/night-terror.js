@@ -429,7 +429,7 @@ const NT_TERROR=(()=>{
   }
   // 原有的读条、转阶段、龙的空中和龙心阶段时不出压场招式，避免两套站位互相打架。
   function ready(g,b,n){
-    if(n.cast)return false;
+    if(n.cast||n.court?.trial||n.court?.support||n.drake?.relay)return false;
     if(b.mob==='nt_rider'&&n.head)return false;
     if(b.mob==='nt_dragon'&&(n.pillars||n.breach||n.stage>=3||n.split||b.ntPose==='fly'))return false;
     if(g.khDuty?.wave)return false;

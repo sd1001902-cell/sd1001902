@@ -159,7 +159,13 @@ function strikeTest(){
     const c=scene('t_qiongqi',{heroic});act.t_qiongqi(c,0,eat);assert.equal(count(c),0);
     if(dead(c.g))perfect.push((heroic?'英雄':'普通')+'穷奇（'+eat+' 人吃肉）'+dead(c.g)+' 人')
   }
-  for(const mob of ['t_qiongqi','t_hundun','tq_gonggong']){
+  for(const miss of ['me',1,2]){
+    const c=scene('t_qiongqi',{heroic:true});
+    act.t_qiongqi(c,miss);
+    assert.equal(count(c),0);assert.equal(bpStrikes(c.g),null);
+    assert.equal(wipes(c.g),0);assert(!c.g.khDuty.wave);
+  }
+  for(const mob of ['t_hundun','tq_gonggong']){
     expect(mob,1,'玩家自己缺席','me');expect(mob,0,'只差一个队友',1);expect(mob,1,'差两个队友',2);
   }
   // 有位置却被浪当场打死，仍按命中前的漏站人数判定。只差一名队友依旧不记。
@@ -246,7 +252,7 @@ function strikeTest(){
     while(d.wave){g.t=Math.max(g.t,d.wave.at);khAftershockTick(g,d)}
     return g.party.map(u=>1-u.hp/u.hpMax)
   }
-  for(const mob of six)for(const tier of [raidOf(mob)==='youdu'?'T1':'T2',raidOf(mob)==='youdu'?'T2':'T3']){
+  for(const mob of six.filter(x=>x!=='t_qiongqi'))for(const tier of [raidOf(mob)==='youdu'?'T1':'T2',raidOf(mob)==='youdu'?'T2':'T3']){
     const c=scene(mob,{tier}),{g,b}=c,label=mob+' '+tier;
     assert.deepEqual({...bpStrikes(g)},{n:0,cap:2},label);
     act[mob](c,'me');

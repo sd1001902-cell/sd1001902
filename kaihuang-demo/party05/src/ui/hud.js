@@ -206,14 +206,14 @@ function khExecuteRing(c,x,y,r,ready,left,t,bonus){
   rr(c,x-16,y-r-2,32,13,4);c.fillStyle='#791127';c.fill();
   txt(c,'免费 '+Math.ceil(left-1e-7),x,y-r+8,'700 10px '+FONT,'#fff2c5','center',2);
 }
-// 攀城黑龙在狂暴当拍直接灭团，旧版地面战仍按通用规则计时。
-function khDragonDeadline(G,b=G.boss){return !!G.crown&&b?.mob==='nt_dragon'}
+// 普通攀城黑龙沿用原时限。英雄只显示破晓和龙心的阶段目标。
+function khDragonDeadline(G,b=G.boss){return !G.heroic&&!!G.crown&&b?.mob==='nt_dragon'}
 // 同一场战斗共用计时，三祝换目标、转阶段和暂停都不重新起算。
 function khHeroRageHud(c,clock,t,right,y,hard=false) {
-  const left=clock.limit-(t-clock.start);
+  const left=clock.limit+(clock.held||0)-((clock.holdAt??t)-clock.start);
   const sec=Math.max(0,Math.ceil(left+(clock.active&&!hard?KH_HEROIC.grace:0)-1e-6));
   const urgent=clock.active||sec<=30;
-  const label=clock.active?'灭团 '+sec+' 秒':(hard?'灭团 ':'狂暴 ')+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  const label=clock.holdAt!=null?'追逐暂停':clock.active?'灭团 '+sec+' 秒':(hard?'灭团 ':'狂暴 ')+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   // 带安全区的窄屏将倒计时收进首领血条，给右侧百分比留空。
   const inside=right+78>HUD.map.x, x=inside?right-114:right+7;
   rr(c,x,y+(inside?0:-1),68,inside?18:20,4);
@@ -262,7 +262,7 @@ function drawBossGroupHud(c, G, L) {
   const right = x0 + n * w + (n - 1) * gap, B = L.find(u => u.m7c) || L[0], clock = G.heroic && G.khDuty?.rage;
   if (clock) khHeroRageHud(c, clock, G.t, right, y,khDragonDeadline(G,B));
   else if (B.combatT > 0 && L.some(u => u.alive && u.combat)) {
-    const ft = G.t - B.combatT, left = B.def.enrage - ft, timer = left < 60 && !B.enr ? (khDragonDeadline(G,B)?'灭团 ':'狂暴 ') + Math.max(0, Math.ceil(left)) + ' 秒' : Math.floor(ft / 60) + ':' + ('0' + Math.floor(ft % 60)).slice(-2);
+    const ft = G.t - B.combatT, left = G.heroic?Infinity:B.def.enrage - ft, timer = left < 60 && !B.enr ? (khDragonDeadline(G,B)?'灭团 ':'狂暴 ') + Math.max(0, Math.ceil(left)) + ' 秒' : Math.floor(ft / 60) + ':' + ('0' + Math.floor(ft % 60)).slice(-2);
     c.font = '600 11px ' + FONTN; const fit = right + 17 + c.measureText(timer).width < (G.big ? HUD.map.x : LW - SAFE.r - 170);
     txt(c, timer, fit ? right + 10 : LW - SAFE.r - 8, fit ? y + 13.5 : G.big ? HUD.map.y + HUD.map.h + 15 : 55, c.font, left < 60 ? '#ff8a70' : '#d4cbae', fit ? 'left' : 'right', 2.5);
   }
@@ -312,7 +312,7 @@ function drawHud(c, G) {
     const clock=G.heroic && G.khDuty?.rage;
     if (clock) khHeroRageHud(c,clock,G.t,x+w,y,khDragonDeadline(G,B));
     else if (B.combat) {
-      const ft=G.t-B.combatT, left=D.enrage-ft;
+      const ft=G.t-B.combatT, left=G.heroic?Infinity:D.enrage-ft;
       const timer=left<60&&!B.enr?(khDragonDeadline(G,B)?'灭团 ':'狂暴 ')+Math.max(0,Math.ceil(left))+' 秒':Math.floor(ft/60)+':'+('0'+Math.floor(ft%60)).slice(-2);
       c.font='600 11px '+FONTN;
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);
@@ -478,7 +478,9 @@ function drawRaidFrames(c, G) {
 }
 /* 英雄卡点首领的失误格，画在首领血条左边。错一次亮一格，剩最后一格时外圈一闪一闪。 */
 function khStrikeHud(c,G,x,y,t){
-  const q=bpStrikes(G);if(!q)return;
+  // 前七王的三次容错只扩展显示，不改变队友原先的决策逻辑。
+  const courtNight=G.night;
+  const q=bpStrikes(G)||(G.heroic&&G.state==='play'&&courtNight?.court?.clock?{n:courtNight.faults||0,cap:ntFaultCap(G,courtNight)}:null);if(!q)return;
   c.save();
   for(let i=0;i<q.cap;i++){
     const X=x-i*17,used=i<q.n,last=q.n>0&&i===q.cap-1;

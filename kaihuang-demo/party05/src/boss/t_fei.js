@@ -57,6 +57,11 @@ function ydFeiCloud(g,b,s,z){
     if(f.dead&&dist(z,f)<=z.r){
       // 狠打法只看真人自己的疫云，队友清地不算在真人头上。
       if(mine)s.hard=false;
+      if(s.clean){
+        // 只认真实净化的中心。瘟风已经点亮的草地保留到第三跳结束。
+        s.clean.push({x:f.x,y:f.y,r:110,until:g.t+21});
+        s.front.cleared++
+      }
       s.green.push({...f,until:g.t+1.4});return false
     }
     return true
@@ -73,6 +78,30 @@ function ydCloudCap(g,b,s,u,amt,o){
   s.burst[u.id]={at:used?q.at:g.t,sum:used+Math.max(0,v)};
   return v
 }
+function ydFeiRefuge(s,u){
+  let best,score=Infinity;
+  for(const p of s.clean){
+    const cost=dist(p,u)+(ydFeiCover(s,p,25,true)?400:0);
+    if(cost<score){score=cost;best=p}
+  }
+  return best
+}
+function ydFeiWind(g,b,s){
+  if(!s.clean)return;
+  if(!s.purge)s.clean=s.clean.filter(p=>p.until>g.t);
+  if(g.t>=s.windAt){
+    s.windAt+=28;s.purge={at:g.t+4.5,left:3};s.front.winds++;
+    khCall(g,'blight',s.clean.length?'瘟风将至 · 除主坦外回绿地':'瘟风将至 · 快净化枯地，准备群疗')
+  }
+  const w=s.purge;
+  if(!w||g.t<w.at)return;
+  for(const u of liveP(g)){
+    const ok=u===g.tank||s.clean.some(p=>dist(u,p)<=p.r&&!ydFeiCover(s,u));
+    s.front[ok?'protected':'struck']++;
+    raidHit(g,b,u,(ok?.065:.245)/(b.khRaidTune?.[2]||1),'瘟风')
+  }
+  w.at+=1;if(!--w.left)s.purge=null
+}
 function ydFeiDuty(g,b,s,u){
   if(u===g.tank&&s.pull){
     const d=dist(b,s.pull);
@@ -81,6 +110,10 @@ function ydFeiDuty(g,b,s,u){
   }
   const j=hasBuff(u,'dot')?.ydJob;
   if(j?.q&&u!==g.tank)return ydAim(g,u,j.q,16,b);
+  if(s.purge&&u!==g.tank&&s.clean.length){
+    const p=ydFeiRefuge(s,u);
+    if(!ydFeiCover(s,p,5,true))return ydAim(g,u,p,54,b)
+  }
   if(u===g.tank||!ydFeiCover(s,u,u.r*.5,true))return 0;
   const F=fightBox(g),melee=CLS[u.cls].auto?.melee||isTank(g,u);
   let best,low=Infinity;
@@ -97,6 +130,7 @@ function ydFeiDuty(g,b,s,u){
   return ydAim(g,u,best,7,b)
 }
 function ydFeiGround(c,g,b,s){
+  for(const p of s.clean||[])ydDisc(c,p,p.r,'#8cffbd',s.purge?'#32da8d65':'#3cc75a2b',s.purge?3:1);
   for(const f of s.fields.concat(s.green)){
     const color=f.until?'#86f495':f.dead?'#bd9861':'#ffda58';
     ydDisc(c,f,f.r,color,f.until?'#3cc75a50':f.dead?'#130f18a8':'#f8ca365e',1.8);
@@ -109,6 +143,19 @@ function ydFeiGround(c,g,b,s){
 // 病气冒在人头上，枯地铺在脚下。
 function ydFeiDraw(c,g,b,s,t){
   c.save();
+  if(s.clean){
+    const job=hasBuff(g.player,'dot')?.ydJob;
+    if(job?.q){
+      ydGuideMarks(c,[job.q],job.boss?'炸':'净','#ffd864');
+      ydPathInk(c,[g.player,job.q],'#ffd864',2);
+      ydSign(c,job.q,job.boss?'炸蜚':'净化','#ffe595',-16)
+    }else if(s.purge){
+      const p=ydFeiRefuge(s,g.player);
+      if(p&&g.player!==g.tank){ydGuideMarks(c,[p],'归','#98ffbe');ydPathInk(c,[g.player,p],'#98ffbe',2)}
+      const safe=g.player===g.tank||s.clean.some(q=>dist(g.player,q)<=q.r&&!ydFeiCover(s,g.player));
+      ydSign(c,g.player,(safe?'已避风':'瘟风')+' '+Math.ceil(s.purge.at-g.t)+'秒 · '+s.purge.left+'跳',safe?'#afffbd':'#ff9e6c',-92)
+    }
+  }
   for(const u of liveP(g))if(hasBuff(u,'dot')?.fei===b.id){
     const [x,y]=W2S(u.x,u.y);
     for(let i=0;i<5;i++){
@@ -122,7 +169,8 @@ khPlan('t_fei',{
   name:'枯地',title:'寸草不生',hardTip:'英雄，疫云不清枯地也不久站，主坦别让它踩枯地',notes:['贴边拖，黄地变黑前离开','等疫潮站好再净化','近战疫云炸蜚，远程炸枯地中心'],
   fault:['久站枯地','离开疫云，久站枯地伤害会加重'],
   init(g,b,s){
-    s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={};s.burst={}
+    s.hard=g.heroic;s.next=s.start+5;s.fields=[];s.green=[];s.pulse=g.t+1;s.stay={};s.burst={};
+    if(g.heroic){s.clean=[];s.windAt=g.t+18;s.front={cleared:0,winds:0,protected:0,struck:0}}
   },
   tick(g,b,s){
     if(g.t>=s.next){
@@ -149,9 +197,9 @@ khPlan('t_fei',{
       z.regrown=true;ydFeiCloud(g,b,s,z)
     }
     while(s.green.length&&s.green[0].until<=g.t)s.green.shift();
-    ydFeiJobs(g,b,s)
+    ydFeiJobs(g,b,s);ydFeiWind(g,b,s)
   },
-  task(g,b,s,u){return hasBuff(u,'dot')?.ydJob||s.task},
+  task(g,b,s,u){return hasBuff(u,'dot')?.ydJob||s.purge||s.task},
   damage(g,b,s,u,v,amt,o){return u===b&&v.team===0&&o.khN==='疫云'?ydCloudCap(g,b,s,v,amt,o):amt},
   duty:ydFeiDuty,ground:ydFeiGround,draw:ydFeiDraw
 });

@@ -1,3 +1,4 @@
+/* @include raid/court-pressure.js */
 // 王庭前七战。沿用首领各自的目标、反应延迟与读条，在原机制的实际动作上追加结算。
 // 全部附加状态挂在本场 g.night。击杀、撤退和重整时由 ntReset 一并回收。
 (()=>{
@@ -40,7 +41,7 @@
           const need=(g.heroic?4:3)+(s.phase===3?1:0);
           // 石翼要重新拉开，分摊点留在石躯后侧，双坦不参与集合。
           const z=ntNear(b,b.x-137*dcos(old.facing),b.y-137*dsin(old.facing),96);
-          mark(g,s,'stone','碎岩共振 · '+need+' 人进金圈',g.heroic?3.4:4.1,{z,r:94,need});
+          mark(g,s,'stone','碎岩共振 · '+need+' 人进金圈',g.heroic?4.0:4.1,{z,r:s.clock?104:94,need});
         }break;
       case 'nt_wolf':
         if(old?.kind==='ring'&&!j){
@@ -53,6 +54,7 @@
         if(m.batch&&m.batch!==s.batch&&!m.drops.length){
           s.batch=m.batch;
           const ids=Object.keys(m.taken).filter(id=>m.taken[id]>=2);
+          if(s.clock)for(const id of ids)hit(g,b,g.byId[id],.59,'逆流穿刺');
           mark(g,s,'blood',ids.length?(g.heroic?'逆流 · 标记者抬到八成':'逆流 · 标记者抬到七成'):'逆流 · 准备团疗',3.6,{ids,miss:m.failed});
         }break
       }
@@ -61,6 +63,11 @@
         if(j?.kind==='mirror'){
           if(j!==s.mirror){
             s.mirror=j;s.found=0;
+            if(s.clock){
+              const z={x:j.x,y:j.y};
+              const ids=liveP(g).filter(v=>!isTank(g,v)&&v.id!==j.owner).sort((x,y)=>dist(x,z)-dist(y,z)).slice(0,3).map(v=>v.id);
+              s.support={kind:'mirror',z,r:92,owner:j.owner,ids,t:g.t,at:g.t+5.3,j,text:'两人守镜心'}
+            }
             mark(g,s,'mirror','镜裂 · 离开残像再拾片',8.8,{j});
           }
           if(j.found>s.found){
@@ -94,7 +101,7 @@
         if(j?.kind==='king'&&j!==old){
           // 影卫被立即打断也会留下封印，副坦截住飞向王座的星火，进圈者共同承伤。
           const q=g.byId[j.guard],z={x:q.x,y:q.y};
-          mark(g,s,'seal','破印 · 副坦截星火',g.heroic?4.1:4.8,{z,r:86,guard:j.guard});
+          mark(g,s,'seal','破印 · 副坦截星火',g.heroic?4.35:4.8,{z,r:s.clock?92:86,guard:j.guard});
         }break;
     }
   }
@@ -103,7 +110,8 @@
     let failed=false,pct=.68+.05*late+(g.heroic?.055:0);
     switch(a.k){
       case 'stone':{
-        const near=liveP(g).filter(u=>dist(u,a.z)<=a.r);
+        const near=liveP(g).filter(u=>(!s.clock||!isTank(g,u))&&dist(u,a.z)<=a.r);
+        if(s.clock&&near.length+1<a.need)ntFaultWave(g,'terror','碎岩分摊缺员');
         failed=near.length<a.need;
         for(const u of near)hit(g,b,u,.72/near.length,'碎岩分摊');
         break
@@ -112,12 +120,23 @@
         for(const u of liveP(g))if(u!==a.u&&dist(u,a.u)<=a.r){
           failed=true;hit(g,b,u,.27,'月痕溅射')
         }
+        if(s.clock&&a.u.alive){
+          addZone(g,{s:b.id,kind:'circle',x:a.u.x,y:a.u.y,r:106,t:2.4,n:'残月追猎',dmg:Math.round(a.u.hpMax*.72)});
+          khCall(g,'moonStep','月痕已落 · 离开旧印')
+        }
         if(failed)bridgeCallPack(g,b,n,1);
         break;
       case 'blood':
         for(const id of a.ids){
           const u=g.byId[id];
-          if(!u?.alive||u.hp<u.hpMax*(g.heroic?.8:.7)){failed=true;NT_MANOR.feed(b,n.manor,12)}
+          if(!u?.alive||u.hp<u.hpMax*(g.heroic?.8:.7)){
+            failed=true;
+            if(!s.clock||!u?.alive)NT_MANOR.feed(b,n.manor,12);
+            else{
+              s.support??={kind:'blood',ids:[],at:g.t+2.8,text:'补救 · 抬到八成'};
+              s.support.ids.push(u.id)
+            }
+          }
           hit(g,b,u,.19,'逆流撕咬')
         }
         pct=Math.min(.83,pct+.035*a.miss);
@@ -126,6 +145,13 @@
         failed=a.j.found<3;break;
       case 'ride':
         failed=liveP(g).some(u=>Math.abs(u.y-a.y)<(g.heroic?71:60));
+        if(s.clock&&g.rideQuest?.phase==='grave'){
+          const u=liveP(g).sort((v,w)=>Math.abs(w.y-a.y)-Math.abs(v.y-a.y))[0];
+          if(u){
+            addZone(g,{s:b.id,kind:'line',x:4230,y:u.y,a:0,len:1420,w:120,t:2.75,n:'亡骑回马',dmg:Math.round(u.hpMax*.75)});
+            khCall(g,'riderTurn','回马封路 · 避开第二道横线')
+          }
+        }
         break;
       case 'song':
         for(const u of liveP(g)){
@@ -133,10 +159,17 @@
           if(out)failed=true;
           hit(g,b,u,isTank(g,u)?.32:pct*.70+(out?.23:0),name)
         }
+        if(s.clock&&(!a.u.alive||liveP(g).filter(u=>!isTank(g,u)&&dist(u,a.z)<=a.r).length<4)){
+          ntFaultWave(g,'note','接唱不足四人');failed=true
+        }
         pct=0;break;
       case 'seal':{
         const inside=liveP(g).filter(u=>dist(u,a.z)<=a.r);
-        failed=!inside.some(u=>isTank(g,u));
+        failed=!inside.some(u=>isTank(g,u)&&(!s.clock||b.target!==u.id||g.tanks.filter(p=>p.alive).length===1));
+        if(failed&&s.clock){
+          s.support={kind:'seal',t:g.t,at:g.t+3.2,z:a.z,r:94,text:'补截 · 一坦或三人'};
+          khCall(g,'starReturn','星火归座 · 一坦或三人补截',-1)
+        }
         for(const u of inside)hit(g,b,u,(g.byId[a.guard]?.alive?.50:.35)/inside.length,'截星');
         break
       }
@@ -150,10 +183,16 @@
     if(b.mob==='nt_king')n.stage=s.phase;
     if(b.mob==='nt_rider'&&g.rideQuest){
       const q=g.rideQuest;
-      if(q.phase==='run'){s.crush=null;s.next=g.t+6;return}
+      if(q.phase==='run'||s.clock&&['break','fall'].includes(q.phase)){
+        s.crush=null;s.next=g.t+6;
+        if(s.clock){s.trial=s.support=s.event=s.echo=null;s.clock.cool=g.t+4}
+        return
+      }
       if(q.phase==='grave')n.stage=b.hp<=b.hpMax*.25?3:2;
     }
     trigger(g,b,n,s,old);
+    if(s.clock)ntCourtSupport(g,b,n,s,hit);
+    if(g.state!=='play')return;
     if(s.event&&g.t>=s.event.at){
       const a=s.event;s.event=null;
       resolve(g,b,n,s,a);
@@ -163,6 +202,10 @@
       s.echo=s.echo.repeat?{at:g.t+1.6}:null;
     }
     if(g.state!=='play')return;
+    if(s.clock){
+      ntCourtPressure(g,b,n,s,hit);
+      if(g.state!=='play'||s.trial)return
+    }
     // 重击先锁当下承伤者，留出减伤与预读窗口。每轮机制可能与重击同时出现。
     if(g.t>=s.next&&!s.crush){
       const u=g.byId[b.target],tank=u?.alive&&isTank(g,u)?u:g.tanks.find(p=>p.alive);
@@ -177,9 +220,13 @@
     }
   }
   function duty(g,b,n,u){
+    if(n.court?.clock){
+      const result=ntCourtAide(g,b,n,n.court,u)||ntCourtAssistStep(g,b,n,n.court,u);
+      if(result)return result
+    }
     const a=n.court?.event;
     if(!a)return 0;
-    const intercept=a.k==='seal'&&isTank(g,u)&&(u!==g.tank||g.tanks.every(p=>p===u||!p.alive));
+    const intercept=a.k==='seal'&&isTank(g,u)&&((n.court.clock?b.target!==u.id:u!==g.tank)||g.tanks.every(p=>p===u||!p.alive));
     if(!intercept&&!(a.k==='stone'&&!isTank(g,u)||a.k==='wolf'&&u===a.u||a.k==='song'&&u!==a.u&&!isTank(g,u)))return 0;
     const r=ntReacts(g,u,a);if(r.forgot||g.t<a.t+r.late)return 0;
     if(dist(u,a.z)<(a.k==='wolf'?19:a.r*.81))return dutyStand(g,u);
@@ -187,6 +234,7 @@
   }
   function ground(c,g,n,b){
     const s=n.court,a=s.event;
+    if(s.clock){ntCourtDrawTrial(c,g,s);ntCourtDrawStep(c,g,s)}
     if(a?.z){
       const spread=a.k==='wolf',z=spread?a.u:a.z;
       const color=spread?'#ff765e':'#ffe08c';
@@ -213,9 +261,12 @@
   for(const [id,[limit]] of Object.entries(rules)){
     MOB[id].enrage=limit;
     const area=NT_PLANS[id].area,base={...area};
+    const plan=NT_PLANS[id],previousHeal=plan.heal;
+    plan.heal=(g,b,s,src,tg,val,opt)=>ntCourtHeal(g,b,tg,previousHeal?.(g,b,s,src,tg,val,opt)??val);
     area.start=(g,b,n)=>{
       base.start(g,b,n);
-      if(g.crown)n.court={phase:1,next:g.t+10,volley:0,stats:{crush:0,failed:0,song:0}}
+      if(g.crown)n.court={phase:1,next:g.t+10,volley:0,stats:{crush:0,failed:0,song:0}};
+      if(n.court&&g.heroic)n.court.clock=khRaidSequence(g,[.81,.52,.24],14,27)
     };
     area.tick=(g,b,n,dt)=>{
       const old=n.cast;
@@ -229,6 +280,10 @@
     };
     area.status=(g,b,n)=>{
       const s=n.court;
+      if(s?.trial?.cover)return khLastTankHint(s.trial,g.t);
+      if(s?.trial?.failed)return s.trial.rescue+' · 连震 '+s.trial.strikes+'/3';
+      if(s?.support)return s.support.text+' '+Math.max(0,s.support.at-g.t).toFixed(1)+'秒';
+      if(s?.trial)return s.trial.name+' · '+s.trial.hint;
       if(s?.event)return s.event.text+' '+Math.max(0,Math.ceil(s.event.at-g.t))+'秒';
       if(s?.echo)return '余震 · '+Math.max(0,s.echo.at-g.t).toFixed(1)+'秒';
       if(s?.crush)return rules[id][1]+' · '+s.crush.u.name+' '+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';

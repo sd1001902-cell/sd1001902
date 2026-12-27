@@ -1,3 +1,5 @@
+/* @include raid/cadence.js */
+/* @include raid/sky-relay.js */
 // 幽都狱、天倾墟。沿用每一场自己的先手招式，在真实动作结束或场上目标出现时发动追招。
 // 每次战斗状态只挂在 g.bp 上；没有跨地图的时钟，不更改地图、仇恨、挑战与周锁。
 const KH_LAND_BEATS={
@@ -100,6 +102,10 @@ const KH_LAND_BEATS={
     let k=.19+.035*a.phase+(g.heroic?.045:0)+(q.plus||0);
     if(s.id==='tq_xiangliu')k+=Math.min(.15,s.necks.length*.055);
     if(s.id==='tq_zhurong')k+=Math.min(.18,g.m7.cores.length*.06);
+    if(a.sky&&q.need&&!miss){
+      if(s.id==='tq_ge')s.bannerUntil=g.t+28;
+      if(s.id==='tq_gonggong')s.drained=g.t+17
+    }
     if(s.id==='tq_gonggong'&&q.need&&!miss&&s.ph===3)s.pressure=Math.max(0,s.pressure-.018);
     if(miss){a.stats.missed++;k+=.25;khCall(g,'landBreak',q.name+' · 人数不足',-1)}
     for(const u of team){
@@ -139,16 +145,44 @@ const KH_LAND_BEATS={
   function advance(g,b,s,a,old){
     const fraction=s.all?s.all.reduce((v,e)=>v+(alive(e)?e.hp:0),0)/s.all.reduce((v,e)=>v+e.hpMax,0):b.hp/b.hpMax;
     a.phase=Math.max(a.phase,fraction<=.33?3:fraction<=.68?2:1);
+    // 腹内阶段结束时，清空仅针对原外场的招式，吐出的队员不吃上一波的判定。
+    if(s.id==='t_taotie'&&old.belly&&!s.belly){
+      a.event=null;a.echo=null;a.heavy=null;a.swing=Math.max(a.swing,g.t+4);
+      if(a.cadence)a.cadence.deferred=null;
+    }
+    if(a.sky&&tqRelayTick(g,b,s,a,fraction,hurt))return;
+    const c=a.cadence;
+    if(c){
+      // 场地题重叠时撤掉额外红圈和余震。落地、分摊或端水后再给完整预警。
+      if(khYdBusy(g,b,s)&&a.event){
+        if(!c.deferred)c.deferred={...old};
+        a.event=null;a.echo=null;a.stats.skips++;
+      }
+      if((s.wind||s.drum||s.id==='t_qiongqi'&&s.wave)&&a.echo)a.echo=null;
+      khYdComboTick(g,b,s,a,fraction,hurt);
+      if(g.state!=='play')return;
+      if(c.job||a.rupture||c.cool>g.t)return;
+    }
     if(a.event&&g.t>=a.event.at)resolve(g,b,s,a,a.event);
     if(a.echo&&g.t>=a.echo.at){partyHit(g,b,a.echo.power,a.echo.name);a.echo=null}
-    if(!a.event&&g.t>a.rest&&follow(g,b,s,a,old)){
+    const trigger=!a.event&&g.t>a.rest&&follow(g,b,s,a,old);
+    const busy=c&&(khYdBusy(g,b,s)||g.khDuty?.bolt||s.id==='t_yong'&&s.wave&&g.t<s.wave.at+8);
+    if(c&&trigger&&!c.deferred)c.deferred=old;
+    if(!a.event&&g.t>a.rest&&(c?c.deferred&&!busy&&!c.queue.length:trigger)){
+      if(c){old=c.deferred;c.deferred=null;c.block=g.t+7}
+
       if(s.id==='t_fei')s.lastField=s.task;
       begin(g,b,s,a,old);a.next=g.t+28;a.rest=g.t+12;
+    }
+    if(c&&a.heavy&&(g.yd?.twin||s.wind||s.drum||s.id==='t_taowu'&&b.bc?.id==='gnaw')){
+      a.heavy=null;a.swing=g.t+3;
     }
     if(a.heavy&&g.t>=a.heavy.at){
       hurt(g,b,a.heavy.u,.67+.047*a.phase+(g.heroic?.035:0),KH_LAND_BEATS[s.id][2]);
       a.stats.crush++;a.heavy=null
     }
+    if(c&&(busy||c.queue.length&&g.t>=c.notBefore-4))return;
+    if(a.sky&&(g.t<a.sky.cool||a.sky.queue.length&&g.t>=a.sky.notBefore-4))return;
     if(g.t<a.swing||a.heavy||b.stun>0||s.go||s.ram||s.duel||s.jump||s.drum||s.wind||s.dig||s.roar)return;
     const u=g.tanks.find(p=>valid(p)&&p.id===b.target)||g.tanks.find(valid);
     if(!u)return;
@@ -184,6 +218,14 @@ const KH_LAND_BEATS={
       prev.init?.(g,b,s);
       if(!g.ks&&g.raid&&(g.dgId==='youdu'||g.dgId==='tianqing'))
         s.landPlan={rest:g.t+3,next:g.t+18,swing:g.t+9,phase:1,stats:{cast:0,hit:0,crush:0,missed:0}}
+      if(s.landPlan&&g.heroic&&g.dgId==='tianqing'&&TQ_RELAY[id]){
+        s.landPlan.sky=khRaidSequence(g,[.81,.53,.24],14,26);
+        Object.assign(s.landPlan.stats,{combos:0,relay:0,breach:0,covered:0,saved:0,unresolved:0,backups:0,ward:0})
+      }
+      if(s.landPlan&&g.heroic&&g.dgId==='youdu'&&KH_YD_CADENCE[id]){
+        s.landPlan.cadence=khRaidSequence(g,[.81,.52,.24],14,26);
+        Object.assign(s.landPlan.stats,{combos:0,skips:0});
+      }
     };
     plan.tick=function(g,b,s,dt){
       const a=s.landPlan;
@@ -193,9 +235,27 @@ const KH_LAND_BEATS={
       prev.tick?.(g,b,s,dt);
       if(g.bp===s&&b.alive&&g.state==='play')advance(g,b,s,a,{wind,drum,ram,duel,wave,song,back,belly,dive,fog,jump,dig,links});
     };
-    plan.task=function(g,b,s,u){return prev.task?.(g,b,s,u)||s.landPlan?.event};
+    plan.heal=function(g,b,s,src,tg,v,opt){
+      const earned=prev.heal?.(g,b,s,src,tg,v,opt)??v;
+      if(s.landPlan?.sky)return tqRelayHeal(g,s,tg,earned);
+      return s.landPlan?.cadence?ydRelayHealing(g,s,tg,earned):earned
+    };
+    plan.task=function(g,b,s,u){return prev.task?.(g,b,s,u)||s.landPlan?.event||s.landPlan?.sky?.job};
     plan.duty=function(g,b,s,u){
       const q=s.landPlan?.event;
+      if(s.landPlan?.sky?.job){
+        const job=tqRelayAI(g,b,s,u);
+        if(job)return job
+      }
+      const j=s.landPlan?.cadence?.job,f=s.landPlan?.rupture;
+      const r=j?.relay||f?.r,locked=j?.tank||f?.from;
+      if(r&&ydRelayValid(locked)&&(!j||g.t>j.strike-.5)){
+        if(r.mode==='pair'&&u===r.other&&!s.wind&&!g.yd?.twin&&dist(u,locked)>76)return walk(g,u,locked,55);
+        if(r.blind&&!s.dig&&!s.cast&&!s.open.eye){
+          if(u===r.other)return walk(g,u,b,b.r+u.r+1);
+          if(u===locked&&dist(u,b)<b.r+62)return walk(g,u,pt(b,datan2(u.y-b.y,u.x-b.x),b.r+75),8)
+        }
+      }
       // 避柱、避浪和水涡优先，平时的逆流站位让给集合。
       if(q&&id==='tq_gonggong'&&!s.ram&&!s.wave&&(!s.eddy||dist(u,s.eddy)>s.eddy.r+8))
         return duty(g,b,s,u,q)||prev.duty?.(g,b,s,u);
@@ -203,20 +263,49 @@ const KH_LAND_BEATS={
     };
     plan.ground=function(c,g,b,s,t){
       prev.ground?.(c,g,b,s,t);
+      tqRelayPaint(c,g,b,s,s.landPlan,true);
       const a=s.landPlan,q=a?.event;
       if(q)for(const p of q.points){
         const col=q.avoid?'#ff8568':q.water?'#82e4ec':'#ffda7a';
         circle(c,p,q.r,col,q.avoid?'#cf372334':q.water?'#28b5c32d':'#eca62734',2);
         circle(c,p,q.r*clamp((g.t-q.start)/(q.at-q.start),0,1),col,null,1.5);
       }
+      const job=a?.cadence?.job;
+      if(a?.rupture&&(a.rupture.r.mode==='pair'||id==='t_tuo')){
+        const alive=g.tanks.filter(ydRelayValid);
+        if(alive.length===1){
+          circle(c,alive[0],65,'#ffdd91','#fed0523a',3);
+          if(id==='t_tuo'){
+            const now=g.party.filter(v=>!isTank(g,v)&&ydRelayValid(v)&&dist(v,alive[0])<=65);
+            const t=a.rupture.hold;
+            label(c,alive[0],now.length+'/4 '+(now.some(v=>g.heals.includes(v))?'稳住 '+Math.max(0,1.2-(t==null?0:g.t-t)).toFixed(1):'缺治疗'),'#ffedb8',-48)
+          }
+        }
+      }
+      if(job&&!job.struck&&valid(job.tank))bpFootRing(c,job.tank,26,'#ff7651',4,clamp((job.strike-g.t)/5,0,1));
       if(a?.heavy&&valid(a.heavy.u))bpFootRing(c,a.heavy.u,21,'#ff6045',4,clamp((a.heavy.at-g.t)/2.85,0,1))
     };
     plan.draw=function(c,g,b,s,t){
       prev.draw?.(c,g,b,s,t);
+      tqRelayPaint(c,g,b,s,s.landPlan,false);
       const a=s.landPlan,q=a?.event;
       if(q)for(const p of q.points){
         const time=Math.max(0,q.at-g.t).toFixed(1),n=q.need?g.party.filter(u=>valid(u)&&u.id!==q.skip&&dist(u,p)<=q.r).length:0;
         label(c,p,q.name+' '+(q.need?n+'/'+q.need+' ':'')+time,q.avoid?'#ffbc9a':'#fff4ae',-q.r*VIEW.z*KY-3);
+      }
+      const job=a?.cadence?.job;
+      if(id==='t_lei'&&s.wingFault&&!s.wind&&!job&&!a?.rupture)label(c,b,'羽阵 1/2 · 再错崩塌','#ffc078',-72);
+      if(a?.loose)label(c,b,'失控横扫 '+Math.max(0,a.loose.next-g.t).toFixed(1),'#ff8568',-105);
+      if(a?.rupture)label(c,b,a.rupture.rescue+' '+Math.max(0,a.rupture.at-g.t).toFixed(1),'#ff967b',-83);
+      if(job){
+        const r=job.relay;
+        if(r&&!r.done&&valid(job.tank)){
+          const who=r.swap&&b.target===r.other?.id?'已接手':r.note;
+          label(c,job.tank,(g.t>=job.at-1.1&&g.t<job.strike+1.25&&!['t_fei','t_yong','t_taotie'].includes(id)?'减疗 · ':'')+who+' '+Math.max(0,r.at-g.t).toFixed(1),'#9ef1fb',29)
+        }
+        const cue=job.beat===0?KH_YD_CADENCE[id][0]+' '+Math.max(0,job.at-g.t).toFixed(1):'余波 '+Math.max(0,job.next-g.t).toFixed(1);
+        if(job.beat<=KH_YD_CADENCE[id][4])label(c,b,cue,'#ffe4a3',-75);
+        if(!job.struck&&valid(job.tank))label(c,job.tank,KH_LAND_BEATS[id][2]+' '+Math.max(0,job.strike-g.t).toFixed(1),'#ffb899',-52)
       }
       if(a?.heavy&&valid(a.heavy.u))label(c,a.heavy.u,KH_LAND_BEATS[id][2]+' '+Math.max(0,a.heavy.at-g.t).toFixed(1),'#ffb393',-49)
     };

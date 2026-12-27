@@ -171,6 +171,7 @@ function tickG(G) {
     if(u.flags?.khSu2||u.flags?.khSu4||u.flags?.khSu6||u.khSu)khSuTick(G,u);
   }
   const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
+  if(G.khOrder||G.khWheel)khOrderTick(G);
   khBurstTick(G,manual);
   if (G.five) khFiveInput(G);
   if(khHasAtlas(G))ntAtlasInput(G);

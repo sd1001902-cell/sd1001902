@@ -294,8 +294,12 @@ function m7CoreAim(M,B,u){
 function m7Fire2(G, dt) {
   const M = G.m7, dead = id => { const e = G.byId[id]; return !e || !e.alive || e.reset };
   for (let i = M.breath.length - 1; i >= 0; i--) { const B = M.breath[i]; B.t -= dt; if (B.t > 0) continue; M.breath.splice(i, 1);
-    for (let j = M.cores.length - 1; j >= 0; j--) { const q = M.cores[j]; if (m7Burns(B,q)) { M.cores.splice(j, 1); ev(G, { k: 'm7coreOk', x: q.x, y: q.y }) } } }
-  for (let i = M.cores.length - 1; i >= 0; i--) { const q = M.cores[i]; if (dead(q.s)) { M.cores.splice(i, 1); continue } q.t -= dt; if (q.t > 0) continue; M.cores.splice(i, 1); const e = G.byId[q.s]; e.dmgK *= 1 + q.a.enr;
+    for (let j = M.cores.length - 1; j >= 0; j--) { const q = M.cores[j]; if (m7Burns(B,q)) { M.cores.splice(j, 1);
+      if(G.bp?.id==='tq_zhurong'&&G.bp.landPlan?.sky&&G.bp.boss.id===q.s&&!G.bp.coreLeak)G.bp.quenched=G.t+18;
+      ev(G, { k: 'm7coreOk', x: q.x, y: q.y }) } } }
+  for (let i = M.cores.length - 1; i >= 0; i--) { const q = M.cores[i]; if (dead(q.s)) { M.cores.splice(i, 1); continue } q.t -= dt; if (q.t > 0) continue; M.cores.splice(i, 1); const e = G.byId[q.s];
+    if(G.bp?.landPlan?.sky&&G.bp.id==='tq_zhurong'&&G.bp.boss===e){G.bp.quenched=0;G.bp.coreLeak=true}
+    e.dmgK *= 1 + q.a.enr;
     ev(G, { k: 'm7coreBoom', u: e.id, x: q.x, y: q.y }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * q.a.pct * m7K(e), { raw: 1, khN: q.a.n }); if (G.state !== 'play') return } }
   for (const p of G.party) { const K = p.m7kin; if (!K) continue; const e = G.byId[K.s]; if (!p.alive || !e || !e.alive) { p.m7kin = null; continue } K.t += dt; K.acc += dt;
     if (K.t >= K.a.min && p.hp >= p.hpMax * K.a.clear) { p.m7kin = null; ev(G, { k: 'm7kindleOff', t: p.id }); continue }

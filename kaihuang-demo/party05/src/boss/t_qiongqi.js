@@ -1,5 +1,38 @@
 // 穷奇 · 恶赏。分组与结算使用相同的未进食条件，圈内贪食者照样受伤。
 MOB.t_qiongqi.abil=[];
+// 漏分摊的追兵和腾空的伏兵均可选中、嘲讽、击杀。只结算仍然存活的敌人。
+function ydMeatHunt(g,b,s,prey,fly){
+  const team=[],off=g.rnd()*TAU;
+  for(let i=0;i<(fly?2:1);i++){
+    const p=ydPolar(b,off+PI*i,207);
+    const u=mkMob(g,'t_jiao',b.lv,p.x,p.y,{sumBy:b.id,dmgK:b.pow/lvK(b.lv)});
+    clampB(g,u);u.px=u.x;u.py=u.y;u.hx=b.hx;u.hy=b.hy;
+    u.hp=u.hpMax=Math.round(b.hpMax*(fly?.009:.008));
+    u.huntAt=g.t+(fly?(i?12:5.5):8);
+    u.combat=true;u.combatT=g.t;u.stun=.85;u.prio=3;
+    if(prey?.alive)addThreat(u,prey,150);
+    team.push(u)
+  }
+  g.addsT=g.t;s.chase={team,end:g.t+(fly?12:8),fly};
+  s.front.summoned+=team.length;
+  if(!fly)khCall(g,'hunt','噬义缺人 · 八秒内击杀追来的狡')
+}
+function ydMeatCheck(g,b,s){
+  const h=s.chase;if(!h)return;
+  for(const u of h.team)if(u.alive&&g.t>=u.huntAt){
+    const early=u.huntAt<h.end;
+    kill(g,u,null);u.huntScored=true;s.front.missed++;
+    const n=early?'狡群先扑':h.fly?'落地扑杀':'狡群追击';
+    for(const p of liveP(g))raidHit(g,b,p,(early?.30:h.fly?.24:.32)/(b.khRaidTune?.[2]||1),n);
+    if(early&&h.team.some(a=>a.alive))khCall(g,'hunt','先扑未阻止 · 立即转另一只狡',-1)
+  }
+  for(const u of h.team)if(!u.alive&&!u.huntScored){
+    u.huntScored=true;
+    s.front.killed++;if(!h.fly)khCall(g,'saved','已击杀追兵 · 化解追击')
+  }
+  if(h.team.some(u=>u.alive))return;
+  s.chase=null
+}
 function ydMeatWave(g,b,s,fly){
   bpRound(g);
   const n=fly?6:3,off=g.rnd()*TAU;
@@ -11,10 +44,11 @@ function ydMeatWave(g,b,s,fly){
     p.r=38;p.hold={};clampB(g,p);s.wave.items.push(p)
   }
   if(fly){
+    if(g.heroic)ydMeatHunt(g,b,s,g.tanks.find(u=>u!==g.tank&&u.alive),true);
     s.flew=true;s.wave.feather=g.t+1;
     b.swing=null;b.bc={id:'wingFeast',n:'腾空',t:0,dur:12,intr:0,hard:1,ab:{}};b.wind=12
   }
-  khCall(g,'meat',fly?'腾空 · 六份肉，落地分摊':'抢肉增伤，吃了会被它扑')
+  khCall(g,'meat',fly?(g.heroic?'腾空 · 先杀五秒半的狡，再杀十二秒的狡':'腾空 · 六份肉，落地分摊'):'抢肉增伤，吃了会被它扑')
 }
 function ydMeatShare(g,b,s,w){
   const list=liveP(g).filter(p=>p!==g.tank&&!(s.fed[p.id]>g.t));
@@ -31,8 +65,12 @@ function ydMeatShare(g,b,s,w){
     (a.group.length<d.group.length||a.group.length===d.group.length&&dist(p,a.home)<=dist(p,d.home)?a:d).group.push(p)
   }
   w.end=g.t+6;
+  if(g.heroic&&(w.fly||b.hp<=b.hpMax*.5||s.rounds%2===0)&&parties.length===2&&parties.every(q=>q.group.length>1)){
+    // 两名非队长临时换圈，不改变两圈的人数要求。
+    w.relayAt=g.t+2.85
+  }
   for(const q of parties)q.need=q.group.length;
-  khCall(g,'mercy','噬义 · 没吃肉的分两圈')
+  khCall(g,'mercy',w.relayAt?'噬义 · 先分两圈，随后两人换位':'噬义 · 没吃肉的分两圈')
 }
 // 吃肉的代价：分摊前它扑向叼肉最多的人。主坦三秒内嘲讽就转去扑主坦，没接住那人挨一口。
 function ydMeatPounce(g,b,s,w){
@@ -65,11 +103,29 @@ function ydMeatPounceTick(g,b,s){
   // 写的是真正掉的四成半，团本机制倍率先除掉。
   raidHit(g,b,u,.45/(b.khRaidTune?.[2]||1),'扑食')
 }
+function ydMeatRelay(g,s,w){
+  w.relayAt=0;
+  const [a,b]=w.parties;
+  const pick=q=>q.group.filter(u=>u!==q.mark&&u.alive).sort((x,y)=>dist(x,q.mark)-dist(y,q.mark))[0];
+  const x=pick(a),y=pick(b);if(!x||!y)return;
+  a.group[a.group.indexOf(x)]=y;b.group[b.group.indexOf(y)]=x;
+  w.movers=[x,y];s.front.relays++;
+  khCall(g,'relay',w.movers.includes(g.player)?'你被点名 · 跟线换圈':'两人换圈 · 其余站稳')
+}
+// 站在交叠区最多计作一人，哪怕两个标记压在一起也不能两边都算。
+function ydMeatInside(g,w,q,u){
+  if(dist(u,q.mark)>95)return false;
+  if(!g.heroic||!w?.parties)return true;
+  // 换位者原地不动不能凑数。可由另一名没吃肉的队友临时补位。
+  if(w.movers?.includes(u)&&!q.group.includes(u))return false;
+  const first=w.parties.slice().sort((a,b)=>dist(u,a.mark)-dist(u,b.mark))[0];
+  return first===q
+}
 function ydMeatHits(g,b,s,w){
   // 两圈同时取样，防止第一圈死亡改变第二圈分母。
   const hits=[];
   for(const q of w.parties){
-    const near=liveP(g).filter(u=>dist(u,q.mark)<=95),n=near.filter(u=>!(s.fed[u.id]>g.t)).length;
+    const near=liveP(g).filter(u=>ydMeatInside(g,w,q,u)),n=near.filter(u=>!(s.fed[u.id]>g.t)).length;
     if(q.group.includes(g.player)&&!near.includes(g.player)||s.fed[g.player.id]>g.t&&near.includes(g.player)){khReviewFault(g,s.id);s.hard=false}
     for(const p of near)hits.push([p,(1.6+(q.debt||0))/Math.max(n,1)])
   }
@@ -78,23 +134,27 @@ function ydMeatHits(g,b,s,w){
 function ydMeatEnd(g,b,s,w){
   // 英雄：同一人连续逃避两轮分摊，只有缺员的那一圈继续加重。回来分摊后清零。
   if(g.heroic)for(const q of w.parties){
-    const actual=liveP(g).filter(u=>dist(u,q.mark)<=95&&!(s.fed[u.id]>g.t));
+    const actual=liveP(g).filter(u=>ydMeatInside(g,w,q,u)&&!(s.fed[u.id]>g.t));
+    if(actual.length<q.need)w.short=true;
     for(const u of q.group){
-      if(actual.length>=q.need||w.parties.some(t=>dist(u,t.mark)<=95)){s.miss[u.id]=0;continue}
+      if(actual.length>=q.need||actual.includes(u)){s.miss[u.id]=0;continue}
       const n=s.miss[u.id]=(s.miss[u.id]||0)+1;
       if(n>=2){
-        q.debt=Math.max(q.debt||0,Math.min(2.4,1.14*(n-1)));
+        q.debt=Math.max(q.debt||0,Math.min(1.25,.62*(n-1)));
         // 连续漏掉两次才反噬缺席者，正确分摊或按计划吃肉均可清零。
-        if(u.alive)raidHit(g,b,u,n===2?.68:1.05,'噬义反噬')
+        if(u.alive)raidHit(g,b,u,(n===2?.38:.57)/(b.khRaidTune?.[2]||1),'噬义反噬')
       }
     }
     if(q.debt)khCall(g,'shortage','噬义 · 连续缺员，分摊加重')
   }
   // 该分摊却站在圈外的人。先记名单，结算时有人倒下也不改变这一招做没做成。
-  const away=w.parties.flatMap(q=>q.group).filter(u=>u.alive&&!(u.swal>0)&&!w.parties.some(q=>dist(u,q.mark)<=95));
+  const away=w.parties.flatMap(q=>q.group).filter(u=>u.alive&&!(u.swal>0)&&!w.parties.some(q=>ydMeatInside(g,w,q,u)));
   for(const [p,pct] of ydMeatHits(g,b,s,w))if(p.alive)raidHit(g,b,p,Math.min(1.15,pct)/(b.khRaidTune?.[2]||1),'噬义');
   s.wave=null;
-  if(bpMissed(g,away))bpStrike(g,'噬义缺人')
+  if(g.heroic){
+    s.front.shares++;
+    if(w.short){s.front.short++;ydMeatHunt(g,b,s,away[0]||g.tank,false)}
+  }else if(bpMissed(g,away))bpStrike(g,'噬义缺人')
 }
 function ydMeatIcon(c,p,h,a){
   const [x,y]=W2S(p.x,p.y);c.save();c.translate(x,y+h);c.scale(a,a);
@@ -104,15 +164,16 @@ function ydMeatIcon(c,p,h,a){
   c.beginPath();c.ellipse(6,-5,5,3,-.6,0,TAU);c.fillStyle='#ffcd8f';c.fill();c.restore()
 }
 // 圈里能分摊的人数，两层都要用。
-const ydMeatFull=(g,s,q)=>liveP(g).filter(p=>dist(p,q.mark)<=95&&!(s.fed[p.id]>g.t)).length;
+const ydMeatFull=(g,s,q)=>liveP(g).filter(p=>ydMeatInside(g,s.wave,q,p)&&!(s.fed[p.id]>g.t)).length;
 khPlan('t_qiongqi',{
   name:'恶赏',deadly:1,title:'来者不拒',hardTip:'每轮自己抢到一份肉，吃完不进分摊圈',
   notes:['它扑人时三秒内嘲讽，副坦不吃肉去分摊','肉增疗35%，盯住被扑的人','吃肉增伤35%会被扑，没吃去分摊，别连续缺席'],
   fault:['噬义错位','没吃的各分一圈，吃过的避开两圈'],
-  init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.ate={}},
+  init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.ate={};if(g.heroic)s.front={summoned:0,killed:0,missed:0,shares:0,short:0,relays:0}},
   tick(g,b,s,dt){
+    ydMeatCheck(g,b,s);
     const fly=!s.flew&&b.hp<=b.hpMax*.5;
-    if(!s.wave&&(fly||g.t>=s.next)){ydMeatWave(g,b,s,fly);s.next=g.t+30}
+    if(!s.wave&&!s.chase&&(fly||g.t>=s.next)){ydMeatWave(g,b,s,fly);s.next=g.t+30}
     const w=s.wave;
     if(s.pounce)ydMeatPounceTick(g,b,s);
     if(!w)return;
@@ -138,6 +199,7 @@ khPlan('t_qiongqi',{
       ev(g,{k:'buff',t:u.id,n:'恶赏'});break
     }
     if(!w.parties&&g.t>=w.share)ydMeatShare(g,b,s,w);
+    if(w.relayAt&&g.t>=w.relayAt&&g.t<w.end)ydMeatRelay(g,s,w);
     if(w.parties&&g.t>=w.end)ydMeatEnd(g,b,s,w)
   },
   damage(g,b,s,u,v,amt){
@@ -146,7 +208,13 @@ khPlan('t_qiongqi',{
     return u?.team===0&&u.cls&&roleOf(u)==='dps'&&s.fed[u.id]>g.t?amt*1.35:amt
   },
   heal(g,b,s,u,v,amt){return u?.cls&&roleOf(u)==='heal'&&s.fed[u.id]>g.t?amt*1.35:amt},
-  task(g,b,s){return s.wave?.parties||s.wave},
+  task(g,b,s,u){return s.wave?.movers?.includes(u)?s.wave.movers:s.wave?.parties||s.wave||s.chase},
+  target(g,b,s,u,tg,foes){
+    if(!s.chase||roleOf(u)==='heal'||u===g.tank&&!s.chase.fly)return;
+    const pick=bpChoice(g);
+    if(pick&&s.chase.team.includes(pick))return pick;
+    return s.chase.team.filter(e=>e.alive&&foes.includes(e)).sort((a,d)=>a.huntAt-d.huntAt||a.hp-d.hp)[0]
+  },
   duty(g,b,s,u){
     const w=s.wave;if(!w||u===g.tank)return 0;
     if(w.parties){
@@ -174,6 +242,7 @@ khPlan('t_qiongqi',{
   },
   ground(c,g,b,s){
     const w=s.wave,v=s.pounce,prey=v&&g.byId[v.id];
+    for(const u of s.chase?.team||[])if(u.alive)ydDisc(c,u,33,'#ff9c72','#cb482332');
     // 圈随时间收紧，爪痕和字在上层。
     if(prey?.alive)ydDisc(c,prey,30+58*(v.end-g.t)/3,'#ff8a5a','#d23a2430',3);
     if(!w)return;
@@ -185,6 +254,11 @@ khPlan('t_qiongqi',{
   },
   draw(c,g,b,s,t){
     const w=s.wave;
+    if(s.chase){
+      const list=s.chase.team.filter(e=>e.alive);
+      ydGuideMarks(c,list,'狡','#ffc46e');
+      for(const u of list)ydSign(c,u,'狡 · '+(u.huntAt-g.t).toFixed(1)+'秒',u.huntAt-g.t<4?'#ff8f6e':'#ffc46e',-57)
+    }
     for(const u of liveP(g))if(s.fed[u.id]>g.t)ydMeatIcon(c,u,-78,.65);
     const v=s.pounce,prey=v&&g.byId[v.id];
     if(prey?.alive){
@@ -197,7 +271,13 @@ khPlan('t_qiongqi',{
     for(const q of w.parties||[]){
       const n=ydMeatFull(g,s,q),a=q.group.includes(g.player);
       // 只写自己该去的那圈。两圈都写，被点的人站得近时字会叠在一起。
-      if(a){ydPathInk(c,[g.player,q.mark],'#ffe3a9');ydSign(c,q.mark,'我 · 噬义 '+(w.end-g.t).toFixed(1),'#fff1be',-92)}
+      if(a){
+        const lead=g.heroic&&q.mark===g.player,goal=lead?q.home:q.mark;
+        if(g.heroic)ydGuideMarks(c,[goal],'摊','#ffdd90');
+        if(lead)ydDisc(c,goal,34,'#ffdc91','#ffbb4a26');
+        ydPathInk(c,[g.player,goal],'#ffe3a9');
+        ydSign(c,q.mark,(lead?'带队':w.movers?.includes(g.player)?'换圈':'我')+' · 噬义 '+(w.end-g.t).toFixed(1),'#fff1be',-92)
+      }
       for(let i=0;i<q.need;i++)ydDisc(c,{x:q.mark.x+(i-(q.need-1)*.5)*17,y:q.mark.y+65},6,'#ffdda1',i<n?'#72edbc':'#270f0c')
     }
   }

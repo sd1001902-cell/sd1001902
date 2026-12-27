@@ -99,7 +99,23 @@ function testManor(){
         if(good){
           for(const q of n.cast.shards){p.x=q.pt.x;p.y=q.pt.y;step();assert(q.done)}
           assert(n.weak>g.t);assert.equal(n.weakK,1.3)
-        }else{step(9);assert.equal(n.brand,1);assert(n.miss)}
+        }else{
+          // 无治疗的小场景时间跳进。单独结算守镜，治疗后再验原有拾片失败和打断。
+          if(heroic){
+            const guard=n.court.support;assert.equal(guard.kind,'mirror');
+            const group=g.party.filter(v=>!isTank(g,v)&&v.id!==guard.owner);
+            const kept=cls!=='rogue';
+            for(let i=0;i<group.length;i++){
+              group[i].x=guard.z.x+(kept&&i<2?0:164);group[i].y=guard.z.y
+            }
+            const back=group.at(-1),hp0=back.hp;
+            step(5.35);assert(!n.court.support);assert.equal(n.brand||0,0);
+            assert.equal(back.hp<hp0,!kept,'守镜不足两人应有团伤');
+            for(const u of g.party)if(u.alive)u.hp=u.hpMax;
+            assert.equal(g.state,'play');step(3.65)
+          }else step(9);
+          assert.equal(n.brand,1);assert(n.miss)
+        }
         assert(!n.cast&&!v.alive);
         interrupt();assert.equal(n.weak>g.t,good);
         b.hp=b.hpMax*.45;step();assert.equal(n.stage,2);

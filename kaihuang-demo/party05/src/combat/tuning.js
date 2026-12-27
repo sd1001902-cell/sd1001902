@@ -81,15 +81,12 @@ const khDragonPhaseK=heroic=>(heroic?1.35:1.25)*khRaidBalance('nt_dragon',heroic
 const KH_HEROIC = {
   // 英雄首领生命 1.65 × 0.90，攻强 1.3225 × 1.25。只在 mkMob 最后取整生命。
   boss:{hp:1.485,pow:1.653125}, mob:{hp:1.10,pow:1.10},
-  // 接战起算，单位为战斗秒。含转阶段和强制走位，换装不会改变本场时限。
+  // 英雄十人团。只给输出考核装全场时钟。黑龙另用破晓与龙心的阶段时钟，不叠加全程倒计时。
   grace:8,
   enrage:{
-    t_fei:226, t_taowu:241, t_tuo:251, t_qiongqi:255,
-    t_lei:260, t_hundun:270, t_yong:265, t_taotie:270,
-    tq_xiqu:226, tq_kunpeng:244, tq_xiangliu:258, tq_chen:262,
-    tq_zhurong:267, tq_ge:265, tq_chiyou:269, tq_gonggong:270,
-    nt_gargoyle:221, nt_wolf:228, nt_count:241, nt_witch:252,
-    nt_rider:257, nt_siren:262, nt_king:270, nt_dragon:270
+    t_tuo:335, t_hundun:348, t_taotie:365,
+    tq_chen:300, tq_zhurong:300, tq_chiyou:322,
+    nt_count:282, nt_rider:265
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };

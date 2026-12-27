@@ -6,9 +6,17 @@ function khRaidActive(G) {
 }
 // 封场主身持有唯一时钟。三祝换目标、决斗、转阶段和控制都不会重开计时。
 function khHeroRageTick(g) {
-  const d=g.khDuty, r=d.rage, b=g.byId[d.id];
+  const d=g.khDuty, r=d?.rage;
+  if(!r||r.expired||g.state!=='play')return;
+  const b=g.byId[d.id];
   if (!b?.alive || !b.combat || b.reset || g.seal?.b!==b.id) return;
-  const left=r.start+r.limit-g.t;
+  // 强制乘骑追逐时本体不可攻击。只暂停不可输出的这段游戏时钟，切目标或倒地不会重置。
+  if(!r.active&&b.mob==='nt_rider'&&g.rideQuest?.phase==='run'){
+    if(r.holdAt==null)r.holdAt=g.t;
+    return
+  }
+  if(r.holdAt!=null){r.held+=g.t-r.holdAt;delete r.holdAt}
+  const left=r.start+r.limit+(r.held||0)-g.t;
   if (left>1e-7) {
     if (r.warn && left<=r.warn+1e-7) {
       const seconds=left<=10+1e-7?10:30;
@@ -33,12 +41,20 @@ function khHeroRageTick(g) {
   ev(g,{k:'khHeroTimeout',u:b.id});
   for (const p of g.party) if (p.alive) kill(g,p,b);
 }
+// 交接的金圈与强制站位优先。仅检查当前首领的战斗对象，重整后不留旧的预警。
+function khRelayBlock(g){
+  if(!g.heroic||!g.raid||g.ks)return false;
+  if(g.dgId==='tianqing')return !!g.bp?.landPlan?.sky?.job;
+  if(g.dgId!=='night')return false;
+  const n=g.night,c=n?.court,d=n?.drake;
+  return !!(c?.trial||c?.event||c?.echo||c?.support||n?.split||d?.relay||d?.grip||d?.fires?.length||n?.cast?.light)
+}
 // 每轮首领战共用一个落雷计时。红圈锁定脚下位置，不跟随角色或跨阶段追击。
 function khHeroBolt(g,d,p) {
   if (!d.bolt && g.t<d.nextBolt) return;
   const b=g.boss, r=g.r3, y=g.yd, m=g.m7, n=g.night, cfg=KH_HEROIC.bolt;
   // 必须站定或分摊的机制优先，已经预警但尚未炸开的落雷也让路。
-  const forced=r.gather || r.splits.length || r.inhale || r.swal || y.sludge || y.shel || y.twin || y.flap ||
+  const forced=khYdOrderBlock(g)||khRelayBlock(g)||r.gather || r.splits.length || r.inhale || r.swal || y.sludge || y.shel || y.twin || y.flap ||
     m && (m.duel || m.fog || m.ram || m.sink || m.teth.length) ||
     n && (n.cast || n.tr?.list?.length || n.type==='nt_dragon' && n.stage>=3 || n.breath);
   if (d.bolt) {
@@ -153,7 +169,7 @@ function khDutyEvent(G, o) {
     case 'ydMudOut': if (D.mud) { D.mud = 0; khCall(G, 'mud', '已将鼍拉出泥潭', 1) } break;
     case 'ydBrood':
       if (dps) { D.brood = G.t + 5.5; khCall(G, 'brood', '转火小鼍，先打快爬到的那只') }
-      else if (heal) khCall(G, 'drum', '鼍鼓连震三次，准备群疗');
+      else if (heal) khCall(G, 'drum', D.mob==='t_tuo'&&G.heroic?'回巢鼓响，预备群疗':'鼍鼓连震三次，准备群疗');
       break;
     case 'ydSludge':
       if (!tk) khCall(G, 'sludge', D.mob === 't_taotie' ? '先分摊喷泥，再散开解疫潮' : o.t === P.id ? '喷泥点你，靠向大队后站稳' : '喷泥，全队站进直线分摊');
@@ -407,3 +423,35 @@ function khReviewAct(g,u,still){
   return u.cls==='paladin' && still && castSk(g,u,'pl_light')==='ok';
 }
 
+
+// 只在单坦救场时进入。先站稳，之后逐次读取圈内活人，支援者可以换班。
+// 返回 0 仍在召集（原追击继续），1 正在承伤，2 成功，-1 中途散开。
+function khLastTankCover(g,q,tank,near,hit){
+  const t=g.t;
+  if(!tank)return 0;
+  const v=q.cover??={waves:0};
+  v.n=near.length;
+  if(!v.waves){
+    if(v.n<3){delete v.since;return 0}
+    v.since??=t;
+    if(t-v.since<1-1e-6)return 0;
+    khCall(g,'lastStand','站稳三震 · 更多人进圈可分担')
+  }
+  if(t<(v.next??0))return 1;
+  if(v.n<3){
+    hit(tank,1.42,q.name+'破阵');
+    khCall(g,'lastStand','替挡缺人 · 保护最后一坦',-1);
+    return -1
+  }
+  v.waves++;v.next=t+1.05;
+  const force=(3.20+.20*v.waves)/v.n;
+  for(const p of near)hit(p,force,q.name+'替挡');
+  hit(tank,.62+.10*v.waves,q.name+'余震');
+  return v.waves===3?2:1
+}
+function khLastTankHint(q,t){
+  const v=q.cover;
+  if(!v)return '';
+  if(v.waves)return '替挡 '+v.waves+'/3 · 圈内'+v.n+'人';
+  return v.n<3?'靠坦 '+v.n+'/3':'站稳 '+Math.max(0,1-t+v.since).toFixed(1)+'秒'
+}

@@ -46,6 +46,7 @@ function mechTick(G, dt) {
 }
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
 function mechDuty(G, u) {
+  if(G.bp?.landPlan?.cadence&&!G.skD)ydRelayAI(G,u);
   if(G.night?.drake&&isTank(G,u))ntSwapDuty(G,G.byId[G.night.b],G.night,u);
   const bp=G.bp;
   if(bp?.plan.duty){

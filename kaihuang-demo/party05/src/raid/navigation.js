@@ -252,6 +252,7 @@ function raidMapTick(G, dt) {
 }
 /* 团灭：在这个区域的复活点站起来；正在打的怪回家回满血（首领从头来），倒下的首领和清掉的小怪不复活 */
 function raidRespawn(G) {
+  G.khOrder=G.khWheel=null;
   if(G.courtProgress?.pending.length)ntCourtRecord(G);
   const retryRide=G.rideQuest&&G.byId[G.rideQuest.b]?.alive;
   if(G.rideQuest)rqReset(G);

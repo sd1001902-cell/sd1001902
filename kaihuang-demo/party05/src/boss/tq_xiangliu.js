@@ -127,6 +127,10 @@
      if(s.song&&(s.song.t-=dt)<=0){
        const full=alive(s.song.lead),k=(.18+.12*s.heads.length)*(full?1:.5);
        if(full)khReviewFault(g,id);
+       if(s.landPlan?.sky){
+         if(!full)s.silenced=g.t+14;
+         else if(s.heads.length>=5)khAftershock(g,b,'领唱未断',.57,3)
+       }
        for(const u of g.party)hit(g,b,u,k,'九首齐啸');s.song=null
      }
    },
