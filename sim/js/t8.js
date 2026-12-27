@@ -6,7 +6,7 @@ let ERR8=0,R8=()=>0,MIS8=new WeakMap(),WHO8=null;
 {const m0=mechDuty;mechDuty=function(g,u){
   if(u!==WHO8||!ERR8||!g.raid)return m0.apply(this,arguments);
   const t=raidCrewTask(g,u);
-  if(t&&typeof t==='object'){if(!MIS8.has(t))MIS8.set(t,R8()<ERR8);if(MIS8.get(t))return 0}
+  if(t&&typeof t==='object'){if(!MIS8.has(t))MIS8.set(t,R8()<ERR8*(g.bp?.id==='tq_ge'?2:1));if(MIS8.get(t))return 0}
   return m0.apply(this,arguments)};
  const r0=ntReacts;ntReacts=function(g,u,e){const d=r0.apply(this,arguments);if(u===WHO8&&ERR8&&!d.h8){d.h8=1;if(R8()<ERR8){d.forgot=true;d.late=9}}return d}}
 drivePlayer=function(g,b,o){
