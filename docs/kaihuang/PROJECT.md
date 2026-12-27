@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`478f9d35`](https://github.com/sd1001902-cell/sd1001902/commit/478f9d35f51058852b1358fcd059eb047e905826)。05 入口最近改动 [`478f9d35`](https://github.com/sd1001902-cell/sd1001902/commit/478f9d35f51058852b1358fcd059eb047e905826)，文件哈希 `029ae602d55710a41aaeba6dce7e1c1a65c632af`。
+最近游戏提交 2026-12-27 · [`6db84070`](https://github.com/sd1001902-cell/sd1001902/commit/6db840709baf17ff3b7d0a859015b58f2ec0b60f)。05 入口最近改动 [`6db84070`](https://github.com/sd1001902-cell/sd1001902/commit/6db840709baf17ff3b7d0a859015b58f2ec0b60f)，文件哈希 `c6da127f424dc78e766bf5e53baa2ea8462e553c`。
 
-05 源码共 558 个文件（含图片），按目录列出数量。
+05 源码共 562 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 33](../../kaihuang-demo/party05/src/raid/) · [render · 49](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 33](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 37](../../kaihuang-demo/party05/src/raid/) · [render · 49](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 33](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 普通和英雄从集合石直进新王庭，沿用周进度和角色存档。双坦交接、断桥折翼、救人和晨光攻守选择按实战结算，黑龙 270 秒硬狂暴。
+本次设计记录 · 17 区部署 16 组守军、6 支具名精英队和 3 场事件，增加推进策略、清组补给、分难度续打和前七王交叠机制。沿用原版黑龙。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 永夜王庭守军与前七王调校
