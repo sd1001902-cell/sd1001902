@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`d67647df`](https://github.com/sd1001902-cell/sd1001902/commit/d67647dfddb77031c3b5ece0325f6318a53696e1)。05 入口最近改动 [`d67647df`](https://github.com/sd1001902-cell/sd1001902/commit/d67647dfddb77031c3b5ece0325f6318a53696e1)，文件哈希 `c8665ea5118bcd92e94bdf3b569ee1fb165ec284`。
+最近游戏提交 2026-12-27 · [`618acea1`](https://github.com/sd1001902-cell/sd1001902/commit/618acea119a1bf9b6812d2c365bda3b3bc7b1e8e)。05 入口最近改动 [`618acea1`](https://github.com/sd1001902-cell/sd1001902/commit/618acea119a1bf9b6812d2c365bda3b3bc7b1e8e)，文件哈希 `5b0116e8855fa3f013d4c07880c4b0ef755b7df9`。
 
-05 源码共 566 个文件（含图片），按目录列出数量。
+05 源码共 573 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 40](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 33](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 46](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 34](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 饕餮、相柳、刑天、毕方、鲲化、九婴改成不处理就吃亏，按 2、10、15、20 层逐级加重，电脑队友会应对，15 层起小怪更厚更疼。12 分钟、小怪数量、奖励和轮换不变，团本首领不变。
+本次设计记录 · 05 版 bc874dc1541d 更新三座英雄十人团共 24 场首领战。区分限时输出与机制考核，加入交接、分担和救场，保留黑龙四阶段，队伍指挥使用真实技能与冷却。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 天倾墟与永夜王庭英雄十六王
