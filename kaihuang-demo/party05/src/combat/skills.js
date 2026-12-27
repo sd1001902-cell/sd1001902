@@ -219,6 +219,7 @@ function castSk(G, u, id, loud, basic = false) {
   }
   if (u.kind==='bot' && G.r3 && (ydMeleeHold(G,u,id) || leapHot(G,u,id))) return 'moving';
   if (u.kind==='bot' && G.ks?.lv>=15 && G.boss?.mob==='tusk' && ksTuskLeap(G,u,id)) return 'moving';
+  if (G.ks?.fire && !loud && khPartyAuto(G,u) && ksFireLeap(G,u,id)) return 'moving';      /* 毕方：点着火别跳回人堆，玩家自己按的不拦 */
   if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
   if(sk.burst)return khManualCastResult(u,khBurstOpen(G,u,id,fail));
   if(sk.buff)return 'unknown';

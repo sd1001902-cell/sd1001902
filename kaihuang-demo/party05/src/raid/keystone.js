@@ -400,6 +400,8 @@ function ksFire(G, dt, fighting) {
   if (F) {
     const u = G.byId[F.u];
     if (!u || !u.alive) { K.fire = null; return }
+    // 被叼走、被震晕的时候跑不了，引信停着等他
+    if (u.stun > 0 && G.t >= F.end - KS_FUSE) F.end += dt;
     if (G.t >= F.end) {
       const hit = ksBite(G, 'bifang', 'hit'), stun = ksBite(G, 'bifang', 'stun');
       let n = 0, next = null;
@@ -626,7 +628,11 @@ function ksBurstPlan(g,u,t){
 }
 // 分摊期间，即使开爆发重置了冷却，电脑也不要用冲锋、影步或连招跳出金圈。
 function ksTuskLeap(g,u,id){
-  if(!g.zones.some(z=>z.kind==='soak' && z.s===g.boss.id))return false;
+  return g.zones.some(z=>z.kind==='soak' && z.s===g.boss.id) && ksLeaps(g,u,id)
+}
+// 毕方：带着火已经离队的，爆开前不影步、不冲锋，免得又跳回人堆里炸
+const ksFireLeap=(g,u,id)=>g.ks.fire?.u===u.id && u.ksRun<=g.t && ksLeaps(g,u,id);
+function ksLeaps(g,u,id){
   if(id==='w_charge'||id==='w_army'||id==='r_step'||id==='r_phantom')return true;
   const t=g.byId[u.target];
   return u.flags.t_windshadow && t && SK[id]?.range==='melee' && hasBuff(u,'flurry') && !behind(u,t);
