@@ -1,0 +1,273 @@
+// 王庭实景。四宫格取样以墙脚为分界，地标画在建筑带，桥面、封场、穹顶各自沿战斗边界裁切。
+const KH_SPIRE_TOP=[.30,.266,.26,.285,.30,.305,.30,.275,.25,.27,.29,.30,.26,.28,.30,.29,.22];
+const KH_SPIRE_TRIM=['','#a0bed0','#f1c578','#a8cfba','#daa464','#d6a278','#dda852','#ca9396','#b091cc',
+  '#d2c5ff','#97bad1','#b8d8a2','#99bab0','#d3b37a','#8adbec','#d59b5d','#f0b661','#facc75'];
+function ntSpireCrop(img,slot){
+  const w=img.naturalWidth/2,h=img.naturalHeight/2;
+  return [slot%2*w+5,(slot>>1)*h+5,w-10,h-10]
+}
+function ntSpireDraw(c,img,slot,x,y,w,h){
+  if(img)c.drawImage(img,...ntSpireCrop(img,slot),x,y,w,h)
+}
+function ntSpireAir(c,g,z){
+  if(FX.low)return;
+  const petals=z.id>=5&&z.id<=7,cinders=z.id>=15,t=g.t;
+  const R=mkRng(3139+z.id);
+  c.save();c.translate(z.x,z.y);
+  for(let i=0;i<36;i++){
+    const v=(t*(.033+R()*.034)+R())%1,m=R(),s=R(),a=R()*6.28+t*1.2;
+    const x=(m-.5)*z.w+Math.cos(a*.56)*28;
+    const y=(petals?v-.5:.5-v)*(z.id===2?800:z.h)+15*Math.sin(a);
+    c.globalAlpha=(.33+s*.4)*Math.sin(v*Math.PI);
+    c.fillStyle=petals?(i%3?'#dd425e':'#f1a397'):cinders?'#ffaf43':KH_SPIRE_TRIM[z.id];
+    c.beginPath();c.ellipse(x,y,petals?5:1.5+s,petals?1+Math.abs(Math.cos(a))*2:2+3*s,a,0,TAU);c.fill();
+  }
+  c.restore()
+}
+// 石板本身在区界略微重叠，淡出只在预绘执行一次。街道相接处没有隐形墙。
+function ntSpirePlate(S,z,img){
+  let cv=S.streets.get(z.id);
+  if(cv){S.streets.delete(z.id);S.streets.set(z.id,cv);return cv}
+  const [sx,sy,sw,sh]=ntSpireCrop(img,(z.id-1)%4),cut=Math.ceil(sh*KH_SPIRE_TOP[z.id-1]);
+  const spread=74,w=z.w+spread*2,h=z.h;
+  const sc=Math.min(FX.low?.61:.84,1370/w);
+  cv=mkCv(w*sc,h*KY*sc);
+  const c=cv.getContext('2d');
+  c.scale(cv.width/w,cv.height/h);
+  c.drawImage(img,sx,sy+cut,sw,sh-cut,0,0,w,h);
+  const shade=c.createLinearGradient(0,0,0,h);
+  shade.addColorStop(0,'#08091577');shade.addColorStop(.32,'#050a1c1a');
+  shade.addColorStop(.68,'#090a1712');shade.addColorStop(1,'#0b0b1b75');
+  c.fillStyle=shade;c.fillRect(0,0,w,h);
+  c.globalCompositeOperation='destination-out';
+  for(const dir of [1,-1]){
+    const x=dir>0?0:w;
+    c.fillStyle=khVistaBand(c,x,0,x+dir*spread*2,0,'#000','#0000');
+    c.fillRect(dir>0?0:w-2*spread,0,2*spread,h)
+  }
+  S.streets.set(z.id,cv);
+  while(S.streets.size>6)S.streets.delete(S.streets.keys().next().value);
+  return cv
+}
+function ntSpireFacade(c,g,z,img){
+  const left=z.x-z.w/2,edge=z.y-z.h/2;
+  if(!img||CAM.y<edge-60)return;
+  const [sx,sy,sw,sh]=ntSpireCrop(img,(z.id-1)%4),cut=Math.ceil(sh*KH_SPIRE_TOP[z.id-1]);
+  const roof=Math.min(470,z.w*cut/sw/KY),gate=g.map.walls.find(w=>w.a==='h'&&edge===w.at&&Math.abs(w.gate.c-z.x)<z.w/2);
+  c.save();c.translate(left,edge);
+  if(gate){
+    // 过门时抬起视野，看得见门内的同伴。
+    const L=gate.gate.c-left,B=gate.gate.w/2+6;
+    c.beginPath();c.moveTo(0,0);c.lineTo(L-B,0);c.lineTo(L-B-82,-roof);c.lineTo(0,-roof);
+    c.moveTo(L+B,0);c.lineTo(z.w,0);c.lineTo(z.w,-roof);c.lineTo(L+B+82,-roof);c.clip();
+  }
+  c.globalAlpha=clamp((CAM.y-edge+60)/180,0,1);
+  c.drawImage(img,sx,sy,sw,cut,0,-roof,z.w,roof+1);
+  c.fillStyle=khVistaBand(c,0,-roof,0,-roof*.66,'#111327bb','#11132700');c.fillRect(0,-roof,z.w,roof);
+  c.restore()
+}
+// 深渊上方的命令坐标覆盖两块宽度不同的桥台。坡道边线直接向 ntSpan 查询。
+function ntSpireSpan(c,g,d,x0,x1,abyss){
+  const L=d.x0,R=d.x1,y=d.y,h=d.half,royal=!!d.dome,W=R-L,ink='#0b101b';
+  const tint=royal?'#d39859':'#ac9f80';
+  const f=royal?(g.ntLower==null?0:clamp((g.t-g.ntLower)/1.1,0,1)):1;
+  const end=royal?L+90+(W-90)*f:R;
+  const edge=[L,Math.min(end,L+d.ramp)];
+  if(!royal)edge.push(R-d.ramp);
+  if(end>edge[edge.length-1])edge.push(end);
+  c.save();c.translate(0,y);
+  c.beginPath();c.rect(L,-960,W,1920);c.clip();
+  c.beginPath();
+  for(const x of edge)c.lineTo(x,-ntSpan(d,x));
+  for(let i=edge.length-1;i>=0;i--)c.lineTo(edge[i],ntSpan(d,edge[i]));
+  c.closePath();c.save();c.clip();
+  c.fillStyle=royal?'#584134':'#3b4254';c.fillRect(L,-960,W,1920);
+  if(royal){
+    // 左端是王座的石阶，桥板按王座战结算的同一时刻放下。
+    for(let x=L;x<R;x+=W/3)ntSpireDraw(c,abyss,2,x,-h-30,W/3+1,2*h+60);
+    for(const k of [-1,1])for(let i=0;i<4;i++){
+      c.fillStyle=i%2?'#54464a':'#473941';c.fillRect(L,k>0?h:-960,d.ramp-i*47,960-h);
+    }
+    if(!abyss)for(let x=L;x<R;x+=51){c.fillStyle=ink;c.fillRect(x,-h,3,h*2)}
+  }else{
+    const img=khVistaPic(g,1);
+    if(img){
+      const [sx,sy,sw,sh]=ntSpireCrop(img,1),top=sh*KH_SPIRE_TOP[1];
+      for(const dir of [-1,1]){
+        c.save();c.scale(1,dir);
+        c.drawImage(img,sx,sy+top,sw,sh-top,L,h-1,W,960-h+1);c.restore()
+      }
+      c.drawImage(img,sx,sy+top,sw,sh-top,L,-h,W,h*2)
+    }else for(let j=-8;j<8;j++)for(let i=0;i<16;i++){
+      c.strokeStyle='#192131';c.lineWidth=3;c.strokeRect(L+i*128-(j%2?64:0),j*120,128,120)
+    }
+  }
+  c.fillStyle=khVistaBand(c,0,-h,0,0,'#0b0a1650','#0b0a1610');c.fillRect(L,-960,W,1920);
+  c.restore();
+  for(const k of [-1,1]){
+    c.save();c.scale(1,k);
+    c.beginPath();for(const x of edge)c.lineTo(x,ntSpan(d,x));
+    khVistaLine(c,ink,23);khVistaLine(c,tint,14);khVistaLine(c,'#403743',9);
+    if(end>L+d.ramp){
+      const a=L+d.ramp,b=royal?end:R-d.ramp,n=Math.ceil((b-a)/176);
+      for(let i=0;i<=n;i++){
+        const dx=(b-a)/n,x=a+dx*i;
+        if(x<x0-250||x>x1+250)continue;
+        if(i<n){
+          c.beginPath();c.moveTo(x,h+22);c.quadraticCurveTo(x+dx/2,h+108,x+dx,h+22);
+          khVistaLine(c,ink,14);khVistaLine(c,tint,6,[9,4]);khVistaLine(c,'#483b39',2);
+        }
+        c.fillStyle=ink;c.fillRect(x-23,h-10,46,58);
+        c.fillStyle=tint;c.fillRect(x-19,h-7,38,51);
+        c.fillStyle='#3a3442';c.fillRect(x-15,h-3,30,42);
+        c.fillStyle=royal?'#ffbb67':'#a4d3e1';
+        c.beginPath();c.ellipse(x,h+18,5,8,0,0,TAU);c.fill()
+      }
+    }
+    c.restore()
+  }
+  if(royal&&f<1)khVistaGate(c,end,0,Math.min(950,ntSpan(d,end)),false,false,KH_CRAG_PAL[2]);
+  c.restore()
+}
+function ntSpireDome(c,d,sky){
+  const a=d.dome;
+  c.save();c.translate(a.x,d.y);
+  const x=d.x1-a.x,H=Math.sqrt(1-(x/a.w)**2)*a.h;
+  c.beginPath();c.rect(x,-960,2100,1920);c.clip();
+  function ring(y,add){
+    c.beginPath();c.ellipse(0,y,a.w+add,a.h+add,0,0,TAU);
+  }
+  for(let i=6;i>=1;i--){
+    ring(i*19,8);c.fillStyle=i%2?'#342436':'#1d1727';c.fill();
+    khVistaLine(c,i===2?'#a66743':'#211a29',6)
+  }
+  ring(0,0);c.save();c.clip();
+  c.fillStyle='#483641';c.fillRect(-a.w,-a.h,a.w*2,a.h*2);
+  if(sky){
+    const [sx,sy,sw,sh]=ntSpireCrop(sky,0),cut=sh*KH_SPIRE_TOP[16];
+    c.drawImage(sky,sx,sy+cut,sw,sh-cut,-a.w,-a.h,2*a.w,2*a.h)
+  }
+  c.fillStyle='#140f2340';c.fillRect(-a.w,-a.h,2*a.w,2*a.h);c.restore();
+  ring(0,-6);khVistaLine(c,'#201525',18);khVistaLine(c,'#e6ad66',5);
+  ring(0,-23);khVistaLine(c,'#bf8d62',2,[43,8,7,8]);
+  for(const k of [-1,1]){
+    c.fillStyle='#d3a062';c.fillRect(x,k>0?d.half:-H,9,H-d.half);
+  }
+  c.restore()
+}
+// 三处碰撞岛都有实体。底座占地严格取自地图半径，集市水池与花园金泉取王庭原画中的单件。
+function ntSpireIsland(c,g,p){
+  const r=p.r,R=p.reg,market=R===1,shrine=R===3;
+  c.save();c.translate(p.x,p.y);
+  const circle=(x,y,rad,f,b,w=3)=>{
+    c.beginPath();c.arc(x,y,rad,0,TAU);c.fillStyle=f;c.fill();
+    if(b)khVistaLine(c,b,w)
+  };
+  circle(6,11,r+4,'#08091288');
+  circle(0,0,r,'#31303b','#0c101b',5);
+  circle(0,-4,r-5,shrine?'#252c34':market?'#357280':'#91502e','#d2ad75');
+  if(shrine){
+    const s=mkRng(2149);
+    for(let i=0;i<24;i++){
+      const a=s()*TAU,b=r*(.62+s()*.19);
+      circle(Math.cos(a)*b,Math.sin(a)*b,6+s()*4,i%2?'#4d6557':'#354d46')
+    }
+    c.fillStyle='#1e1e2c';c.fillRect(-31,-77,62,99);circle(0,-75,31,'#1e1e2c');
+    c.fillStyle='#727284';c.fillRect(-26,-74,52,76);circle(0,-74,26,'#777689');
+    c.fillStyle='#403c45';c.fillRect(-5,-83,10,52);c.fillRect(-15,-68,30,8);
+    c.fillStyle='#a39885';c.fillRect(-32,-7,64,8);c.fillStyle='#575462';c.fillRect(-32,1,64,15);
+    for(const a of [-1,1]){
+      const x=a*21;c.fillStyle='#edd6ac';c.fillRect(x-3,6,6,15);
+      circle(x,0,4+Math.sin(8*g.t),'#ffb345');circle(x,-1,2,'#fffde2')
+    }
+  }else{
+    const img=ntRelicArt(SCENE.tiles,market?4:7);
+    if(img){
+      const u=img.naturalWidth/445,x=market?224:209,y=market?74:86,b=market?37:35;
+      c.save();c.scale(r,r);
+      c.beginPath();c.ellipse(0,-.11,.993,1.05,0,0,TAU);
+      if(market){
+        c.moveTo(.09,-1.51);c.bezierCurveTo(-.2,-1.22,.03,-.65,.29,-.9);
+        c.lineTo(.02,-.51);c.bezierCurveTo(-.40,-.55,-.33,-1.51,.09,-1.51)
+      }else{
+        c.moveTo(.38,-1.18);c.ellipse(0,-1.18,.38,.34,0,0,TAU);
+        c.moveTo(.128,-1.45);c.ellipse(0,-1.45,.128,.155,0,0,TAU)
+      }
+      c.clip();
+      c.drawImage(img,(x-b)*u,(y-39)*u,2*b*u,65*u,-1,-1.72,2,2.8);c.restore();
+    }
+    for(let i=0;i<3;i++){
+      c.beginPath();
+      const a=2*g.t+i*TAU/3;
+      c.arc(0,-r*.23,r*(.58+i*.058),a,a+.34);
+      khVistaLine(c,market?'#84faff77':'#ffea9787',2+i*.5)
+    }
+  }
+  c.restore()
+}
+function ntSpireArena(c,g,a){
+  c.save();c.beginPath();ntArenaPath(c,a,a.x,a.y,1,1);
+  const col=KH_SPIRE_TRIM[a.zone];
+  khVistaLine(c,'#15122155',7);khVistaLine(c,col+'99',2);
+  c.beginPath();ntArenaPath(c,a,a.x,a.y,.98,.98);
+  khVistaLine(c,col+'55',2,[28,5,3,5]);
+  for(const [x,y] of a.rim){
+    c.save();c.translate(x+a.x,y+a.y);c.rotate(Math.PI/4);
+    c.fillStyle='#161421bc';c.fillRect(-8,-8,16,16);
+    c.strokeStyle=col;c.lineWidth=1.6;c.strokeRect(-8,-8,16,16);
+    c.fillStyle=col;c.fillRect(-3,-3,6,6);c.restore()
+  }
+  c.restore()
+}
+function ntSpireGround(c,g,S,x0,y0,x1,y1){
+  const m=g.map,sky=khVistaPic(g,5),zIn=z=>z.x-z.w/2<x1+80&&z.x+z.w/2>x0-80&&z.y+960>y0&&z.y-960<y1+470;
+  // 外墙以外、桥下与穹顶外都留出天际。通关后整座王庭出现曙光。
+  c.fillStyle='#151729';c.fillRect(x0-8,y0-8,x1-x0+16,y1-y0+16);
+  if(sky){
+    const w=Math.max(2150,x1-x0+72),h=Math.max(2200,y1-y0+72);
+    const x=CAM.x-w/2,y=CAM.y-h/2;
+    ntSpireDraw(c,sky,1,x,y,w,h);
+    if(g.ntMorning!=null){
+      c.save();c.globalAlpha=clamp((g.t-g.ntMorning)*.68,0,1);ntSpireDraw(c,sky,3,x,y,w,h);c.restore();
+    }
+    c.fillStyle='#0d102246';c.fillRect(x,y,w,h)
+  }
+  const seen=m.zones.filter(zIn);
+  for(const z of seen)if(z.id!==17&&z.id!==2){
+    c.fillStyle=['','#2c3745','#382c38','#303348','#392935'][z.reg];
+    c.fillRect(z.x-z.w/2,z.y-960,z.w,1920)
+  }
+  for(const z of seen){
+    if(z.id===17||z.id===2)continue;
+    const l=z.x-z.w/2,u=z.y-960;
+    const sheet=Math.ceil(z.id/4),img=khVistaPic(g,sheet);
+
+    if(img){
+      c.drawImage(ntSpirePlate(S,z,img),l-74,u,z.w+148,1920);
+    }else{
+      // 网络缓慢时先画石板。取不到分区图时才加载单区的备用材质。
+      const old=khVistaBooks.get(g)?.[sheet]?.retry&&ntRelicArt(S,z.id);
+      const tile=S.fields[z.reg]||(S.fields[z.reg]=ntCourt.floor(z.reg,S.bs));
+      c.save();c.beginPath();c.rect(l,u,z.w,1920);c.clip();
+      for(let i=l;i<l+z.w;i+=400)for(let j=u;j<u+1920;j+=320){
+        if(old)c.drawImage(old,old.naturalWidth*.4,old.naturalHeight*.47,320,138,i,j,401,321);
+        else c.drawImage(tile,i,j,401,321)
+      }
+      c.restore()
+    }
+    c.fillStyle='#0d111d98';c.fillRect(l,u+1908,z.w,12);
+    c.fillStyle=KH_SPIRE_TRIM[z.id]+'77';c.fillRect(l,u+1909,z.w,3)
+  }
+  for(const d of m.decks){
+    if(y1<d.y-960||y0>d.y+960)continue;
+    if(x1>=d.x0&&x0<=d.x1)ntSpireSpan(c,g,d,x0,x1,sky);
+    if(d.dome&&x1>=d.x1)ntSpireDome(c,d,sky)
+  }
+  for(const z of seen){
+    if(z.id!==17&&z.id!==2&&z.y-960>y0)ntSpireFacade(c,g,z,khVistaPic(g,Math.ceil(z.id/4)));
+    const a=m.arenas.find(a=>a.zone===z.id);
+    if(a)ntSpireArena(c,g,a);
+    ntSpireAir(c,g,z)
+  }
+  for(const p of m.islands)if(p.prop==null&&p.x+p.r>=x0&&p.x-p.r<=x1&&p.y+2*p.r>=y0&&p.y-2*p.r<=y1)ntSpireIsland(c,g,p)
+}

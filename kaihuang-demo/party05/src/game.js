@@ -28,6 +28,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/paladin-priest.js */
 /* @include combat/mage-hunter.js */
 /* @include raid/raid-lands.js */
+/* @include raid/crag-paths.js */
 /* @include raid/navigation.js */
 /* @include raid/mastery.js */
 /* @include raid/companion-ai.js */
@@ -41,6 +42,8 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include raid/night-court.js */
 /* @include raid/night-life.js */
 /* @include raid/night-atlas.js */
+/* @include raid/crag-atlas.js */
+/* @include raid/spire-atlas.js */
 /* @include raid/night-districts.js */
 /* @include raid/night.js */
 /* @include raid/night-bridge.js */
@@ -93,9 +96,11 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include render/landmarks.js */
 /* @include audio/sound.js */
 /* @include render/landscape.js */
+/* @include render/vista.js */
 /* @include render/raid-map.js */
 /* @include render/night.js */
 /* @include render/night-world.js */
+/* @include render/spire.js */
 /* @include render/battle.js */
 /* @include render/telegraphs.js */
 /* @include art/mounts.js */

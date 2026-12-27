@@ -300,7 +300,9 @@ function mobAI(G, e, dt) {
   if (D.brood) { broodAI(G, e, dt); return }      /* 团本：鼍鼓叫出来的小鼍只往大鼍那儿爬（23_raid2.js） */
   if (e.reset) {      // 脱战：跑回原地，回满血
     const dx = e.hx - e.x, dy = e.hy - e.y, d = len2(dx, dy); e.hp = Math.min(e.hpMax, e.hp + e.hpMax * .25 * dt);
-    if (d < 12) { e.reset = false; e.hp = e.hpMax } else { e.mx = dx / d * 1.7; e.my = dy / d * 1.7 } return;
+    if (d < 12) { e.reset = false; e.hp = e.hpMax }
+    else if (e.pk?.land && G.map.cragWays) { cragFollow(G,e,e.hx,e.hy,8); e.mx*=1.7; e.my*=1.7 }
+    else { e.mx = dx / d * 1.7; e.my = dy / d * 1.7 } return;
   }
   if (!e.combat) {
     if(G.tw)return twMob(G,e);
@@ -346,7 +348,12 @@ function mobAI(G, e, dt) {
   const rg = D.ranged || 0, reach = rg ? d - tg.r <= rg : d - tg.r <= e.r + (D.boss ? 38 : 22);
   e.lock -= dt; for (const ab of e.abil) if (ab.a.cd) ab.t -= dt;
   if (e.lock <= 0 && !e.swing) for (const ab of e.abil) { const a = ab.a; if (a.cd && ab.t <= 0 && mobAbil(G, e, ab, tg, reach)) { ab.t = (a.cd2 && e.sumI > 0 ? a.cd2 : a.cd) + G.rnd() * (D.boss ? 2 : 1.5); e.lock = D.boss ? 1 : .6; return } }
-  if (!reach) { if (!hasBuff(e, 'root')) { e.mx = dx / d; e.my = dy / d } return }
+  if (!reach) {
+    if (hasBuff(e, 'root')) return;
+    if (e.pk?.land && G.map.cragWays && !cragFree(G.map,e.x,e.y,tg.x,tg.y,e.r)) cragFollow(G,e,tg.x,tg.y,6);
+    else { e.mx = dx / d; e.my = dy / d }
+    return
+  }
   if (D.noauto && rg) return;
   e.autoT -= dt * e.atkK;
   if (e.autoT <= 0 && !e.swing && Math.abs(angDiff(e.face, want)) < .9) {

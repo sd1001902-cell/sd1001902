@@ -149,26 +149,50 @@ function ntDeckBound(g,u){
   if(u.x>d.x1)return;
   if(distY>ntSpan(d,u.x)){
     const room=d.ramp*clamp((1120-distY)/(1120-d.half),0,1);
-    if(u.x<d.x0+d.ramp)u.x=Math.min(u.x,d.x0+room);
-    else if(!d.dome&&u.x>d.x1-d.ramp)u.x=Math.max(u.x,d.x1-room);
+    if(u.x<d.x0+d.ramp||u.px<d.x0+d.ramp)u.x=Math.min(u.x,d.x0+room);
+    else if(!d.dome&&(u.x>d.x1-d.ramp||u.px>d.x1-d.ramp))u.x=Math.max(u.x,d.x1-room);
     const h=ntSpan(d,u.x)-u.r;
     u.y=d.y+clamp(dy,-h,h);
   }
 }
-function ntTerrainPath(g,u,x,y){
-  const mid=ntIslandPath(g,u,x,y);
-  if(mid)return mid;
-  const d=g.map.decks[u.x<0?0:1];
-  if((u.y<0)!==(d.y<0)||Math.max(x,u.x)<=d.x0||Math.min(x,u.x)>=d.x1)return null;
-  const left=d.x0+d.ramp,right=d.dome?d.x1:d.x1-d.ramp,edge=d.half-35;
-  if(Math.max(u.x,x)<left||Math.min(u.x,x)>right)return null;
-  if(u.x<left&&x>=left&&Math.abs(u.y-d.y)>edge)return [left,d.y];
-  if(u.x>right&&x<=right&&Math.abs(u.y-d.y)>edge)return [right,d.y];
-  if(Math.abs(y-d.y)>edge){
-    if(u.x<right&&x>right)return [right+12,d.y];
-    if(u.x>left&&x<left)return [left-12,d.y];
+// 位移技能的一帧可能越过整座中岛或桥口。沿原轨迹检查与慢走相同的地形，
+// 只截到第一个碰撞点。没有上帧坐标的候选站位、换人时的整队传送不做扫掠。
+function ntTerrainBound(g,u){
+  ntBorderBound(g,u);
+  const x=u.px,y=u.py,dx=u.x-x,dy=u.y-y,d2=dx*dx+dy*dy;
+  if(d2>400&&!(u.kind==='bot'&&d2>1200*1200)){
+    const q={px:x,py:y,r:u.r,team:u.team};
+    const free=t=>{
+      const X=q.x=x+t*dx,Y=q.y=y+t*dy;
+      ntDeckBound(g,q);ntIslandBound(g,q);
+      return Math.abs(q.x-X)+Math.abs(q.y-Y)<1e-6
+    };
+    const n=Math.ceil(Math.sqrt(d2)/6);
+    if(free(0))for(let i=1;i<=n;i++)if(!free(i/n)){
+      let a=(i-1)/n,b=i/n;
+      for(let j=0;j<8;j++){
+        const t=(a+b)/2;
+        if(free(t))a=t;else b=t
+      }
+      u.x=x+a*dx;u.y=y+a*dy;u.dash=null;break
+    }
   }
-  return null;
+  ntDeckBound(g,u);ntIslandBound(g,u)
+}
+function ntTerrainPath(g,u,x,y){
+  const d=g.map.decks[u.x<0?0:1];
+  let bend=null;
+  if((u.y<0)===(d.y<0)&&Math.max(x,u.x)>d.x0&&Math.min(x,u.x)<d.x1){
+    const left=d.x0+d.ramp,right=d.dome?d.x1:d.x1-d.ramp,edge=d.half-35;
+    if(u.x<left&&x>=left&&Math.abs(u.y-d.y)>edge)bend=[left,d.y];
+    else if(u.x>right&&x<=right&&Math.abs(u.y-d.y)>edge)bend=[right,d.y];
+    else if(Math.abs(y-d.y)>edge){
+      if(u.x<right&&x>right)bend=[right+12,d.y];
+      else if(u.x>left&&x<left)bend=[left-12,d.y]
+    }
+  }
+  // 只避让到下一个桥口之间的障碍。远端集市的中岛不能把队伍从坡道引向桥侧。
+  return bend?ntIslandPath(g,u,...bend)||bend:ntIslandPath(g,u,x,y)
 }
 // 封印、战斗预警、全图和场地铺装共用路径。
 function ntArenaPath(c,a,x,y,k,l){

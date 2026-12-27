@@ -129,11 +129,13 @@ function khLandWithdraw(g){
     delete groups[key];
   }
 }
-function khLandCanEngage(g,e){
+function khLandCanEngage(g,e,call){
   if(!e.alive||e.reset||g.seal||g.state!=='play')return false;
   if(e.combat)return true;
   if(!g.player.alive||g.bossU.some(a=>a.alive&&a.combat))return false;
-  return regionAt(g.map,g.player.x,g.player.y)?.id===e.pk.reg&&!khLandLock(g,g.map.zones[e.pk.land-1]);
+  if(regionAt(g.map,g.player.x,g.player.y)?.id!==e.pk.reg||khLandLock(g,g.map.zones[e.pk.land-1]))return false;
+  // 不能隔着断崖开怪。已被哨兵叫来的巡逻队独立响应，沿桥追击。
+  return !g.map.cragWays||call?.order===e.pk.o||cragFree(g.map,g.player.x,g.player.y,e.x,e.y);
 }
 function khLandTell(g,text,ok){
   ev(g,{k:'khDuty',task:'land',text,u:g.player.id,ok:!!ok,bad:!ok});
@@ -193,8 +195,8 @@ function khLandTick(g){
     }else if(g.t>=c.time){
       c.time=-1;
       if(e.stun>0){khLandTell(g,'发令者受控，巡逻队没有听见信号',true);continue}
-      if(khLandCanEngage(g,aid)){
-        engage(g,aid,g.tank?.alive?g.tank:g.player);
+      if(khLandCanEngage(g,aid,c)){
+        engage(g,aid,g.tank?.alive?g.tank:g.player,c);
         khLandTell(g,'巡逻队已从侧翼赶来',false);
       }
     }

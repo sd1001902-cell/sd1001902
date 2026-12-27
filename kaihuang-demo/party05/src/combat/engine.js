@@ -167,10 +167,10 @@ function mkMob(G, id, lv, x, y, o) {
   if (o && o.face !== undefined) e.face = o.face; return e;
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
-function engage(G, e, p) {
+function engage(G, e, p, landCall) {
   if(G.ydRaid&&ydLockedMob(G,e))return;
   if(e.pk?.life&&!ntLifeCanEngage(G,e))return;
-  if(G.khLand&&e.pk?.land&&!khLandCanEngage(G,e))return;
+  if(G.khLand&&e.pk?.land&&!khLandCanEngage(G,e,landCall))return;
   if (G.big && e.arena && !e.combat && !raidCanPull(G, e, p)) return;
   if (e.combat || !e.alive || e.reset) return; e.combat = true; e.combatT = G.t; if (p && !(e.threat[p.id] > 0)) addThreat(e, p, 1);
   if (G.khRegrouping) G.khRegrouping = false;

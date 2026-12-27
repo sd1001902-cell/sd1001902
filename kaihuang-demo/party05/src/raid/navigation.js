@@ -47,7 +47,8 @@ function clampMap(G, u) {
     const side=(pp!==W.at?pp-W.at:p-W.at)>=0?1:-1;
     if(v)u.y=W.at+side*lim;else u.x=W.at+side*lim;
   }
-  if(G.dgId==='night'){ntBorderBound(G,u);ntDeckBound(G,u);ntIslandBound(G,u)}
+  if(M.cragWays)cragClamp(M,u);
+  if(G.dgId==='night')ntTerrainBound(G,u);
   else if(G.khLand)ntIslandBound(G,u);
   const S = G.seal; if (S && S.closed) {
     const dx = u.x - S.x, dy = u.y - S.y, d = len2(dx, dy) || 1, inside = u.team === undefined || (u.team === 0 ? u.sealIn : u.id === S.b || u.sumBy === S.b);
@@ -86,7 +87,7 @@ function raidLeader(G) { const P = G.player; if (P.alive && !(P.swal > 0)) retur
 function navTo(G, u, x, y, stop) {
   if(G.ydRaid)return ydFollow(G,u,x,y,stop);
   const M = G.map, ra = regionAt(M, u.x, u.y), rb = regionAt(M, x, y);
-  if(G.khLand&&ra===rb){
+  if((G.khLand||G.dgId==='night')&&ra===rb){
     if(len2(x-u.x,y-u.y)<=(stop||6))return true;
     // 地标自身有碰撞圈。目的地落在圈内时，走到最近的可互动位置即可。
     for(const s of M.islands){
@@ -98,13 +99,16 @@ function navTo(G, u, x, y, stop) {
       stop=6;break;
     }
   }
+  if(M.cragWays)return cragFollow(G,u,x,y,stop);
   // 在折返长廊，刚越过门线就转向远端会撞门框。先让整个碰撞圈出门，再转向。
-  if(G.khLand&&ra&&rb)for(const w of M.walls){
+  if((G.khLand||G.dgId==='night')&&ra&&rb)for(const w of M.walls){
     const gate=w.gate;
-    if(!gate||!gate.link.includes(ra.id)||!G.gates[gate.r])continue;
-    if(ra!==rb&&Math.min(ra.id,ra.id+Math.sign(rb.id-ra.id))===gate.r)continue;
+    if(!gate||!gate.link.includes(ra.id))continue;
     const h=w.a==='h',d=(h?u.y:u.x)-w.at;
     if(Math.abs(d)>u.r+16||Math.abs((h?u.x:u.y)-gate.c)>gate.w/2)continue;
+    if(G.dgId==='night'){
+      if(!ntGateOpen(G,gate)||ra!==rb&&ntFirstGate(G,ra.id,rb.id)===w)continue;
+    }else if(!G.gates[gate.r]||ra!==rb&&Math.min(ra.id,ra.id+Math.sign(rb.id-ra.id))===gate.r)continue;
     if(ra===rb&&Math.abs((h?y:x)-w.at)<=u.r+16)continue;
     const side=Math.sign((h?(ra.y0+ra.y1):(ra.x0+ra.x1))/2-w.at);
     u.mx=h?0:side;u.my=h?side:0;return false;
@@ -167,6 +171,7 @@ function raidFollow(G, u, L) {
     const m=u.r+23;
     g.x=clamp(g.x,r.x0+m,r.x1-m);g.y=clamp(g.y,r.y0+m,r.y1-m);
   }
+  if(G.map.cragWays&&(dist(u,L)>400||!cragFree(G.map,u.x,u.y,g.x,g.y,u.r))){navTo(G,u,L.x,L.y,35);return}
   // 狭窄桥口优先追上领队，过弯后再恢复队形。队形点可能仍在弯道另一侧。
   if(G.ydRaid&&(dist(u,L)>400||!ydFree(u.x,u.y,g.x,g.y,u.r))){navTo(G,u,L.x,L.y,35);return}
   if (len2(g.x - u.x, g.y - u.y) > 26) navTo(G, u, g.x, g.y, 10);
@@ -196,7 +201,8 @@ function raidMapTick(G, dt) {
     if (!e || !e.alive || e.reset) { G.seal = null; if (G.boss === e) G.boss = null; ev(G, { k: 'unseal' }) }
     else if (!S.closed) { S.closed = 1;      // 开打就是整间屋子，没有倒计时。落在后面的队友直接到位
       for (const p of G.party) if (p.alive) { const dx = p.x - S.x, dy = p.y - S.y, d = len2(dx, dy) || 1; if (S.court?ntRoomHas(S.court,p.x,p.y,p.r):d <= S.r - p.r) p.sealIn = 1; else if (S.court || G.khLand || G.ydRaid || d < S.r + 900) { const ox = p.x, oy = p.y, k = (S.r - 50) / d;
-          if(S.court){ntRoomClip(S.court,p,50);p.px=p.x;p.py=p.y}
+          // 天倾墟只将掉队队友送回原来的集结圈，开战后的移动和技能按整间房处理。
+          if(S.court&&!G.map.cragWays){ntRoomClip(S.court,p,50);p.px=p.x;p.py=p.y}
           else{p.x = p.px = S.x + dx * k; p.y = p.py = S.y + dy * k} p.sealIn = 1; p.dash = null; ev(G, { k: 'blink', u: p.id, ox, oy }) } }
       ev(G, { k: 'sealClose', u: e.id }) } }
   const fight = raidFighting(G); if (fight) R.waitT = 0;
@@ -257,7 +263,7 @@ function raidNear(G, u) {
   const M = G.map, ra = regionAt(M, u.x, u.y); let best = null, bd = 600;
   for (const e of G.units) { if (e.team === u.team || !e.alive || e.reset) continue; if(e.pk?.life&&!ntLifeCanEngage(G,e)||e.pk?.land&&!khLandCanEngage(G,e))continue; const d = dist(u, e) - e.r; if (d >= bd) continue;
     if(G.ydRaid&&(ydLockedMob(G,e)||!ydFree(u.x,u.y,e.x,e.y,0)))continue;
-    if (e.arena && (G.dgId==='night'?(!ntUnlocked(G,e)||!ntRoomHas(e.arena,u.x,u.y)):dist(u,e.arena)>e.arena.r)) continue; const rb = regionAt(M, e.x, e.y); if (ra && rb && ra !== rb && (G.dgId==='night'||G.khLand||!G.gates[Math.min(ra.id, rb.id)])) continue; bd = d; best = e }
+    if (e.arena && (G.dgId==='night'?(!ntUnlocked(G,e)||!ntRoomHas(e.arena,u.x,u.y)):M.cragWays?!raidInRoom(e.arena,u):dist(u,e.arena)>e.arena.r)) continue; const rb = regionAt(M, e.x, e.y); if (ra && rb && ra !== rb && (G.dgId==='night'||G.khLand||!G.gates[Math.min(ra.id, rb.id)])) continue; bd = d; best = e }
   return best;
 }
 

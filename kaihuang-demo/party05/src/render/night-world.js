@@ -18,79 +18,16 @@ const NT_PLATES=[null,
   '@@base64(art/nt/16.webp)@@',
   '@@base64(art/nt/17.webp)@@',
 ];
-// 核心画幅宽、高，纵向偏移和铺地取样点。保留原本的战斗缩放和俯视角。
-// 视野走到两端时延用该街区的石板、草地或地毯，不重复地标和建筑。
-const NT_FRAME=[null,
-  [1430,1060,110,710,467],[1750,1170,32],[1630,1180,0,713,481],[1170,896,8,690,517],
-  [1170,905,56,710,374],[1350,1080,-152,710,570],[1370,1110,58,661,477],[1200,930,44,720,415],[1440,1150,60,720,417],
-  [1240,955,81,728,394],[1500,1190,20,720,404],[1430,1160,20,714,354],[1220,1030,0,722,330],[1280,1080,42,722,372],
-  [1350,1040,2,714,349],[1470,1190,41,720,431],[1990,1500,35,690,328]];
-function ntPanel(S,z){
+// 原画的喷泉与单块石板用于城内地标及分区图加载失败时的本地回退。
+function ntRelicArt(S,id){
   if(typeof Image!=='function')return null;
-  const cache=S.panels;
-  let entry=cache.get(z.id);
-  if(!entry){
-    const img=new Image();
-    entry={img};img.decoding='async';img.src=NT_PLATES[z.id];
-    if(cache.size>=6)cache.delete(cache.keys().next().value);
-  }else cache.delete(z.id);
-  cache.set(z.id,entry);
-  if(entry.cv)return entry.cv;
-  const img=entry.img;
-  if(!img.complete||!(img.naturalWidth||img.width))return null;
-  // 只在首次解码后柔化边缘，给相邻街道留出过渡，战斗帧不做全屏混合。
-  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,cv=mkCv(w,h),c=cv.getContext('2d');
-  c.drawImage(img,0,0,w,h);
-  c.globalCompositeOperation='destination-in';
-  for(const vertical of [false,true]){
-    const mask=c.createLinearGradient(0,0,vertical?0:w,vertical?h:0);
-    const fade=vertical?.068:z.id===2?.022:.09;
-    mask.addColorStop(0,'#0000');mask.addColorStop(fade,'#000');
-    mask.addColorStop(1-fade,'#000');mask.addColorStop(1,'#0000');
-    c.fillStyle=mask;c.fillRect(0,0,w,h);
+  let img=S.panels.get(id);
+  if(!img){
+    img=new Image();img.decoding='async';img.src=NT_PLATES[id];
+    if(S.panels.size>=6)S.panels.delete(S.panels.keys().next().value);
+    S.panels.set(id,img)
   }
-  c.globalCompositeOperation='source-over';
-  const [dw,dh,dy,sx,sy]=NT_FRAME[z.id];
-  entry.img=null;
-  if(!sx){entry.cv=cv;return cv}
-  // 在进视野时合成一次，远离中央道路后压暗；保持相邻区之间柔和的过渡。
-  const span=z.w+96,scaled=mkCv(Math.ceil(span),1188),b=scaled.getContext('2d');
-  b.scale(1,1188/z.h);
-  const tw=dw*340/w,th=dh*152/h;
-  for(let i=0;i*tw<span;i++){
-    for(let j=0;j*th<z.h;j++){
-      b.save();b.translate((i+i%2)*tw,(j+j%2)*th);b.scale(i%2?-1:1,j%2?-1:1);
-      b.drawImage(img,sx,sy,340,152,0,0,tw+.4,th+.8);b.restore();
-    }
-  }
-  b.fillStyle='#0c101e47';b.fillRect(0,0,span,z.h);
-  b.drawImage(cv,(span-dw)/2,(z.h-dh)/2+dy,dw,dh);
-  b.globalCompositeOperation='destination-in';
-  for(const vertical of [false,true]){
-    const fade=vertical?.062:.065;
-    const mask=b.createLinearGradient(0,0,vertical?0:span,vertical?z.h:0);
-    mask.addColorStop(0,'#0000');mask.addColorStop(fade,'#000');
-    mask.addColorStop(1-fade,'#000');mask.addColorStop(1,'#0000');
-    b.fillStyle=mask;b.fillRect(0,0,span,z.h);
-  }
-  entry.cv=scaled;return scaled;
-}
-function ntDrawBridge(c,g,d){
-  const {x0,x1,y,half:h}=d;
-  const k=g.ntLower==null?0:clamp((g.t-g.ntLower)/1.1,0,1);
-  c.save();c.translate(x0,y);
-  c.fillStyle='#141321';c.fillRect(0,-h,x1-x0,h*2);
-  const width=(x1-x0-90)*k+90;
-  c.beginPath();c.rect(0,-h,width,2*h);c.clip();
-  for(let i=0;i<width;i+=48){
-    c.fillStyle=i%96?'#644b48':'#5c4445';c.fillRect(i,-h,46,h*2);
-    c.fillStyle='#bc86674d';c.fillRect(i,-h,3,h*2);
-    for(const s of [-1,1]){
-      c.fillStyle='#332531';c.fillRect(i,s*(h-48),48,11);
-      c.fillStyle='#c68d61';c.fillRect(i+22,s*(h-48)+1,5,5);
-    }
-  }
-  c.restore();
+  return img.complete&&img.naturalWidth?img:null
 }
 function ntCourtSigns(c,g,x0,y0,x1,y1){
   const f=ntLifeFlags(g);
@@ -123,6 +60,7 @@ const NT_FOLK={
   knight:['warrior','human','cap'],graver:['plain','dwarf','scout']
 };
 function ntDistrictCast(g,list,vis){
+  khVistaDetails(g,list,vis);
   const f=ntLifeFlags(g),t=g.t;
   function add(id,x,y,dir=1,move=0){
     if(vis(x,y,155))list.push([y,37,{id,x,y,dir,move}]);
@@ -167,6 +105,7 @@ function ntDistrictCast(g,list,vis){
   if(f.witch&&f.siren&&!f.vaultActive)add(f.vault?'chest':'vault',1450,-1610);
 }
 function ntDrawCitizen(c,g,o,Z,t){
+  if(o.prop!=null)return khVistaDetail(c,g,o,Z);
   const [x,y]=W2S(o.x,o.y),id=o.id;
   c.save();
   if(id==='wine'||id==='empty'||id==='coffin'){

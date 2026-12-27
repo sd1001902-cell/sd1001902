@@ -54,7 +54,7 @@ function ntAtlasGoal(g,z){
   const lock=ntAtlasLock(g,z);
   // 靠近首领时给玩家留出集合和手动开怪的距离。
   const boss=z.boss&&g.bossU.find(e=>e.alive&&e.mob===z.boss);
-  const stop=target?110:boss?(g.khLand?370:360):48;
+  const stop=target?110:boss?(g.map.cragWays?270:g.khLand?370:360):48;
   const near=len2(x-p.x,y-p.y)<=stop;
   const available=!near&&!lock&&!ntAtlasBusy(g)&&!g.input.pull&&!p.cast&&!p.dash&&!p.kb&&!(p.stun>0);
   return {x,y,stop,near,lock,available};
@@ -105,6 +105,7 @@ function ntAtlasTick(g){
 }
 /* 整张图与触点共用同一套坐标。四片城区保持实际方位，小屏给每区至少约 48 × 80 的触摸区域。 */
 function ntAtlasLayout(g){
+  if(khAtlasSheet(g))return khAtlasViewport(g);
   if(g.khLand)return khLandChartLayout(g);
   const w=Math.min(954,LW-SAFE.l-SAFE.r-18),h=Math.min(468,LH-SAFE.b-16);
   const x=SAFE.l+(LW-SAFE.l-SAFE.r-w)/2,y=(LH-SAFE.b-h)/2;
@@ -141,6 +142,7 @@ function ntAtlasHit(g,p){
   const hit=b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
   if(hit(m.close)||!hit(m))return 'close';
   if(hit(m.action))return 'go';
+  if(m.sheet)return khAtlasTarget(m,hit);
   const point=m.points.find(hit);
   if(!point)return;
   // 王冠和首领名查资料，点下面的地名（天倾为左半边）仍然直接选路。
@@ -170,10 +172,13 @@ function ntAtlasUp(r,e){
     }
     return
   }
-  if(typeof r.hit==='number'){HUD.ntAtlas={id:r.hit};sfx('click',.5);return}
+  if(typeof r.hit==='number'){HUD.ntAtlas={...r.view,id:r.hit};sfx('click',.5);return}
+  if(r.hit.startsWith('view:')||r.hit.startsWith('region:')){
+    khAtlasSwitch(G,r);sfx('click',.5);return
+  }
   if(r.hit.startsWith('guide:')){
     const id=Number(r.hit.slice(6));
-    HUD.ntAtlas={id};
+    HUD.ntAtlas={...r.view,id};
     return khMapGuideOpen(G,G.map.zones[id-1].boss)
   }
   if(r.hit==='go'){
@@ -201,12 +206,16 @@ function ntAtlasDraw(c,g,m,big){
     c.fillStyle=fill;c.textAlign=align;c.font='600 '+size+'px '+FONT;c.fillText(s,x,y,limit);
   }
   c.save();c.textBaseline='middle';c.lineCap=c.lineJoin='round';
+  if(!big&&!HUD.mapBig&&!g.ntRoute&&g.dgId==='night'){
+    const z=VIEW.z;
+    c.save();c.translate(LW/2+CAM.sx-CAM.x*z,LH/2+CAM.sy-CAM.y*z*KY);c.scale(z,z*KY);
+    ntCourt.guide(c,g);c.restore();
+  }
+  if(khAtlasSheet(g)){
+    khAtlasPaint(c,g,m,big,here,box,dot,text);
+    c.restore();return
+  }
   if(!big){
-    if(!HUD.mapBig&&!g.ntRoute&&!g.khLand){
-      const z=VIEW.z;
-      c.save();c.translate(LW/2+CAM.sx-CAM.x*z,LH/2+CAM.sy-CAM.y*z*KY);c.scale(z,z*KY);
-      ntCourt.guide(c,g);c.restore();
-    }
     const X=x=>m.x+3+(x/M.w+.5)*(m.w-6),Y=y=>m.y+2+(y/M.h+.5)*(m.h-16);
     box(m.x-3,m.y-3,m.w+6,m.h+6,4,'#0d1220f5','#927650',1.4);
     for(const r of M.regions){

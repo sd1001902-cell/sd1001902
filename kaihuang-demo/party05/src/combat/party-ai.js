@@ -71,6 +71,11 @@ function wantIntr(G, u) {
 }
 function botPos(G, u, tg, A) {
   const ai = u.ai, C = CLS[u.cls];
+  // 天倾墟的守军会追出房间。接战途中有断崖时先过桥，再恢复职业站位。
+  if (G.map?.cragWays && !G.seal && dist(u,tg)-tg.r>(u===G.tank||C.auto?.melee?u.r+26:380) &&
+      !cragFree(G.map,u.x,u.y,tg.x,tg.y,u.r)) {
+    ai.goal=null;navTo(G,u,tg.x,tg.y,8);return false
+  }
   if (u === G.tank) {
     let cx = 0, cy = 0, n = 0; for (const p of G.party) if (p.alive && p !== u) { cx += p.x; cy += p.y; n++ }
     if (!n) { if (dist(u, tg) - tg.r > u.r + 26) moveTo(u, tg.x, tg.y, 8); return true }
@@ -97,7 +102,11 @@ function botPos(G, u, tg, A) {
       if (l >= 200 && len2(g.x - u.x, g.y - u.y) > 40) ai.goal = g;
     }
   }
-  if (ai.goal) { moveTo(u, ai.goal.x, ai.goal.y, 8); return false }
+  if (ai.goal) {
+    if(G.map?.cragWays&&!G.seal)navTo(G,u,ai.goal.x,ai.goal.y,8);
+    else moveTo(u, ai.goal.x, ai.goal.y, 8);
+    return false
+  }
   return true;
 }
 // 玩家接管移动或手动按键时，队友仍使用同一套自动逻辑。
@@ -338,7 +347,7 @@ function botAI(G, u, dt) {
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   // 躲圈和词缀避险优先。连拉时从第一拍跟上坦克，不能再按上一组的目标回头找站位。
   if (!gathering && u !== G.tank && G.t - G.pullT < .9) return;
-  if ((u === G.player || u.meetSpec || khPartyUnit(G,u) ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { if(gathering)twMove(G,u,...plane(low),300);else moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
+  if ((u === G.player || u.meetSpec || khPartyUnit(G,u) ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { if(gathering)twMove(G,u,...plane(low),300);else if(G.map?.cragWays&&!G.seal)navTo(G,u,low.x,low.y,300);else moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
   const guided=gathering && ksPullMove(G,u,foes);
   let still = guided || G.ks && !dz && ksPost(G,u,foes) ? !u.mx&&!u.my : botPos(G, u, tg, A);
   if (u.skill !== undefined && !khPveParty(G)) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */

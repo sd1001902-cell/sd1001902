@@ -5,8 +5,9 @@ function khLandscapeStart(g){
   const m=g.map;
   SCENE.kind='big';SCENE.key='atlas_'+g.dgId;
   SCENE.g=SCENE.tint=null;SCENE.props=[];
-  SCENE.lim={x0:-m.w/2-90,x1:m.w/2+90,y0:-m.h/2-180,y1:m.h/2+120};
+  SCENE.lim={x0:-m.w/2-90,x1:m.w/2+90,y0:-m.h/2-(m.cragWays?315:180),y1:m.h/2+120};
   SCENE.tiles={panels:new Map(),looks:{},ground:bakeRaidTile('jitan',.76)};
+  if(m.cragWays){khVistaPic(g,1);khVistaPic(g,"void");return}
   khLandScenery(g);
 }
 // 按分区布置近景，避开场地中心。开场路口和复活点有两侧的灯，队伍始终在两灯之间。
@@ -132,6 +133,7 @@ function khLandSigns(c,g){
   c.restore();
 }
 function khLandProps(g,list,vis){
+  if(g.map.cragWays)khVistaDetails(g,list,vis);
   for(const s of g.map.spots)if(vis(s.x,s.y,144))list.push([s.y,38,s]);
   const f=khLandFlags(g),t=g.t;
   const add=(id,i,a,b,dir=1,move=0)=>{

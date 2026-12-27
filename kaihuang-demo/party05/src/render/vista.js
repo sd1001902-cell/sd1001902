@@ -1,0 +1,334 @@
+// 战场图由实际房间和通路投影。每次进本独立持有图片，异步请求不写入存档或战斗状态。
+const KH_VISTA_MATERIALS={
+  night:{
+    props:'@@base64(art/lands/spire/props.webp)@@',
+    atlas:'@@base64(art/lands/spire/atlas.webp)@@',
+    1:'@@base64(art/lands/spire/gate.webp)@@',
+    2:'@@base64(art/lands/spire/manor.webp)@@',
+    3:'@@base64(art/lands/spire/chapel.webp)@@',
+    4:'@@base64(art/lands/spire/throne.webp)@@',
+    5:'@@base64(art/lands/spire/dragon.webp)@@'
+  },
+  tianqing:{
+    props:'@@base64(art/lands/crag/props.webp)@@',
+    atlas:'@@base64(art/lands/crag/atlas.webp)@@',
+    void:'@@base64(art/lands/crag/void.webp)@@',
+    1:'@@base64(art/lands/crag/forest.webp)@@',
+    2:'@@base64(art/lands/crag/river.webp)@@',
+    3:'@@base64(art/lands/crag/forge.webp)@@',
+    4:'@@base64(art/lands/crag/flood.webp)@@'
+  }
+};
+const khVistaBooks=new WeakMap();
+function khVistaPic(g,key){
+  const url=KH_VISTA_MATERIALS[g.dgId]?.[key];
+  if(!url||typeof Image!=='function')return null;
+  let bank=khVistaBooks.get(g);
+  if(!bank){bank={};khVistaBooks.set(g,bank)}
+  let page=bank[key];
+  if(!page||page.retry&&NOW>=page.retry){
+    const img=new Image();
+    page=bank[key]={img};
+    img.decoding='async';img.onerror=()=>page.retry=NOW+15;img.src=url;
+  }
+  return page.img.complete&&page.img.naturalWidth?page.img:null
+}
+// 悬崖背后的云层移得比石桥慢。镜像接片，避开远山的接缝。
+function khVistaDepth(c,g){
+  const img=khVistaPic(g,'void');
+  c.fillStyle='#102233';c.fillRect(0,0,LW,LH);
+  if(!img)return;
+  const k=VIEW.z*.35+.64,w=1240*k,h=img.naturalHeight/img.naturalWidth*w;
+  const X=LW/2-CAM.x*k*.37,Y=LH/2-CAM.y*k*KY*.37;
+  for(let i=Math.floor(-X/w);X+i*w<LW;i++)for(let j=Math.floor(-Y/h);Y+j*h<LH;j++){
+    c.save();c.translate(X+(i+(i&1))*w,Y+(j+(j&1))*h);
+    c.scale((i&1)?-1:1,(j&1)?-1:1);
+    c.drawImage(img,-.5,-.5,w+1,h+1);c.restore();
+  }
+  c.fillStyle='rgba(5,14,28,.34)';c.fillRect(0,0,LW,LH)
+}
+function khVistaOutline(c,z,dy=0,inset=0){
+  const sx=1-inset/z.box[2],sy=1-inset/z.box[3];
+  c.beginPath();
+  for(const [x,y] of z.rim)c.lineTo(x*sx,y*sy+dy);
+  c.closePath();
+}
+function khVistaLine(c,color,width,dots=[]){
+  c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dots);c.stroke();c.setLineDash([])
+}
+function khVistaBand(c,x,y,X,Y,a,b){
+  const v=c.createLinearGradient(x,y,X,Y);
+  v.addColorStop(0,a);v.addColorStop(1,b);return v
+}
+// 饰面、石肩和崖壁只在接近房间时烘焙。衬石前沿沿实际顶点垂落，厚度不占可行走区域。
+function khVistaFoot(c,z,pal){
+  const [l,t,r,b]=z.box;
+  khVistaOutline(c,z,142,-12);c.fillStyle='#0612236e';c.fill();
+  khVistaOutline(c,z,102,-12);c.fillStyle=khVistaBand(c,0,b+10,0,b+105,pal.wall,'#0c1623');c.fill();
+  khVistaLine(c,'#070e18',5);
+  for(let i=0;i<2;i++){
+    khVistaOutline(c,z,75-i*45,-14-i*3);
+    c.fillStyle=pal.wall;c.fill();khVistaLine(c,'#0e1622',9);khVistaLine(c,pal.brass+'66',3);
+  }
+  for(let x=l+z.cut;x<r-z.cut;x+=76){
+    c.fillStyle='#0a111c80';c.fillRect(x,b+31,5,60);
+    c.fillStyle=pal.brass+'66';c.fillRect(x+5,b+33,3,55)
+  }
+  khVistaOutline(c,z,10,-17);c.fillStyle=pal.stone;c.fill();khVistaLine(c,'#121a22',5);
+  khVistaOutline(c,z,0,-17);khVistaLine(c,pal.brass,3);
+}
+const KH_CRAG_PAL=[
+  {stone:'#645848',wall:'#3e3530',brass:'#c8ad7b',floor:'#5c5441',glow:'#ffcb74'},
+  {stone:'#465f60',wall:'#223f47',brass:'#a3ba93',floor:'#334b47',glow:'#7dffdd'},
+  {stone:'#5d4945',wall:'#382a2a',brass:'#d19865',floor:'#51413b',glow:'#ff962d'},
+  {stone:'#48525d',wall:'#243445',brass:'#d6b37e',floor:'#344457',glow:'#8fe8ff'}
+];
+// 以各景的墙脚为顶边。上层建筑按比例向可行区外展开，北桥穿过时由桥面覆盖通行带。
+const KH_CRAG_TOP=[.294,.277,.263,.244,.30,.29,.28,.30,.30,.29,.30,.29,.29,.263,.29,.254];
+function khVistaBake(z,pal,img,slot,ratio,sky){
+  const [l,t,r,b]=z.box,margin=27,front=155;
+  const rawW=img.naturalWidth/2,rawH=img.naturalHeight/2;
+  const sx=slot%2*rawW+4,sy=(slot>>1)*rawH+4,sw=rawW-8,sh=rawH-8;
+  const cut=Math.floor(sh*ratio),roof=Math.min(sky,Math.round((r-l)*cut/sw/KY));
+  const scale=Math.min(1,1310/(r-l+margin*2));
+  const w=r-l+2*margin,h=b-t+front+roof+2;
+  const cv=mkCv(w*scale,h*KY*scale),c=cv.getContext('2d');
+  c.scale(scale,scale*KY);c.translate(margin-l,roof-t+1);
+  c.lineJoin='round';
+  khVistaFoot(c,z,pal);
+  c.save();
+  const a=z.cut||0;
+  c.beginPath();c.moveTo(l+a,t-roof);
+  c.lineTo(r-a,t-roof);c.lineTo(r,t+a);c.lineTo(r,b-a);
+  c.lineTo(r-a,b);c.lineTo(l+a,b);c.lineTo(l,b-a);c.lineTo(l,t+a);c.closePath();c.clip();
+  c.drawImage(img,sx,sy,sw,cut,l,t-roof,r-l,roof+1);
+  c.drawImage(img,sx,sy+cut,sw,sh-cut,l,t,r-l,b-t);
+  c.fillStyle=khVistaBand(c,0,t,0,b,'#070c1718','#0c10232d');c.fillRect(l,t,r-l,b-t);
+  // 外沿淡出到远景。避免截断屋顶处出现方形贴片。
+  c.globalCompositeOperation='destination-out';
+  c.fillStyle=khVistaBand(c,0,t-roof,0,t-roof*.52,'#000','#0000');
+  c.fillRect(l,t-roof,r-l,roof+2);
+  for(const sign of [-1,1]){
+    c.fillStyle=khVistaBand(c,sign*r,t,sign*r*.79,t,'#000','#0000');
+    c.fillRect(l,t-roof,r-l,roof);
+  }
+  c.restore();
+  khVistaOutline(c,z,0,2);khVistaLine(c,'#0e1821a6',7);khVistaLine(c,pal.brass+'bb',2.3);
+  khVistaOutline(c,z,0,9);khVistaLine(c,pal.wall+'bb',3);
+  khVistaOutline(c,z,0,15);khVistaLine(c,pal.brass+'70',1.5,[34,7,5,7]);
+  // 灯台基座嵌在每个削角，给边缘留出视觉参照。
+  for(const [x,y] of z.rim){
+    c.save();c.translate(x,y);c.rotate(Math.PI/4);
+    c.fillStyle=pal.wall;c.fillRect(-10,-10,20,20);c.strokeStyle=pal.brass;c.lineWidth=2;
+    c.strokeRect(-10,-10,20,20);c.fillStyle=pal.brass;c.fillRect(-4,-4,8,8);c.restore();
+  }
+  return {cv,x:l-margin,y:t-roof-1,w:cv.width/scale,h:cv.height/scale/KY}
+}
+function khVistaRoom(c,g,z,pal,img,slot,cut,sky){
+  const cache=SCENE.tiles.vista||(SCENE.tiles.vista=new Map());
+  let plate=cache.get(z.id);
+  c.save();c.translate(z.x,z.y);
+  if(plate||img){
+    if(!plate)plate=khVistaBake(z,pal,img,slot,cut,sky);
+    cache.delete(z.id);cache.set(z.id,plate);
+    while(cache.size>6)cache.delete(cache.keys().next().value);
+    c.drawImage(plate.cv,plate.x,plate.y,plate.w,plate.h);
+  }else{
+    khVistaFoot(c,z,pal);khVistaOutline(c,z);c.fillStyle=pal.floor;c.fill();
+    c.save();c.clip();
+    const [l,t,r,b]=z.box;
+    for(let j=0,y=t;y<b;j++,y+=54)for(let x=l-60*(j%2);x<r;x+=120){
+      c.strokeStyle='#0b111f44';c.lineWidth=3;c.strokeRect(x,y,120,54);
+      c.strokeStyle='#f7ebce25';c.lineWidth=1;c.strokeRect(x+2,y+2,116,50);
+    }
+    c.restore();khVistaOutline(c,z);khVistaLine(c,pal.brass,3)
+  }
+  c.restore();
+}
+// 桥的纵坐标从一端到另一端。楼梯、木板和铜钉以局部坐标计算，两端留过渡压边。
+function khVistaSpan(c,w,pal,wood,img){
+  const r=w.r,len=w.l,along=!!w.dx;
+  c.save();c.translate(w.x,w.y);c.rotate(Math.atan2(w.dy,w.dx));
+  c.lineCap='round';c.lineJoin='round';
+  const rect=(x,y,a,b,f)=>{c.fillStyle=f;c.fillRect(x,y,a,b)};
+  const stroke=(pts,col,thick)=>{
+    c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+    khVistaLine(c,col,thick);
+  };
+  const ink='#0a111c',metal=pal.brass,grain=wood?'#865335':pal.stone;
+  // 桥底在南侧加厚。边栏不伸进可走的面。
+  if(along)rect(0,w.dx>0?r:-r-50,len,50,pal.wall);
+  rect(-15,-r-14,len+30,r*2+28,ink);
+  const n=Math.ceil(len/(wood?23:along?51:46)),size=len/n;
+  for(let i=0;i<n;i++){
+    const x=i*size;
+    rect(x,-r,size-1,2*r,grain);
+    rect(x,-r,size-1,2*r,i%3===1?'#e1c19428':i%3?'#070f1922':'#18171910');
+    rect(x+1,-r,2,r*2,'#ffe2b738');
+    if(wood){
+      for(let j=0;j<4;j++){
+        const u=x+size*(.15+.2*j),y=-r+((i*137+67*j)%243);
+        stroke([u,y,u+1,y+26,u-1,y+59],j%2?'#1d130f44':'#f4d2a91c',1.3)
+      }
+    }else for(let j=-1;j<=1;j++){
+      const y=(j+(i%2?.18:-.18))*.59*r;
+      rect(x,y,size,2,'#10112382');rect(x,y+2,size,1,'#ffffee44');
+    }
+  }
+  if(img){
+    c.save();c.globalAlpha=wood?.21:.31;
+    c.drawImage(img,img.naturalWidth*.09,img.naturalHeight*.25,img.naturalWidth*.27,img.naturalHeight*.17,0,-r,len,2*r);
+    c.restore()
+  }
+  rect(0,-r,len,r*2,khVistaBand(c,0,-r,0,0,'#0b0f1b7c','#0b0f1b00'));
+  rect(0,0,len,r,khVistaBand(c,0,0,0,r,'#0b0f1b00','#0b0f1b85'));
+  for(const d of [-1,1]){
+    const y=r*d;
+    rect(-12,y-9,len+24,18,pal.wall);
+    rect(-12,y-5,len+24,10,wood?'#a77648':metal);
+    stroke([0,y-d*21,len,y-d*21],ink,7);stroke([0,y-d*21,len,y-d*21],metal,2);
+    for(let x=12;x<len;x+=38){c.fillStyle=metal;c.beginPath();c.arc(x,y-21*d,2.6,0,TAU);c.fill()}
+    // 端柱间的悬索有下垂量，无碰撞的绳子始终靠外。
+    const k=Math.ceil(len/168);
+    for(let i=0;i<=k;i++){
+      const x=len*i/k;
+      if(i<k){
+        c.beginPath();c.moveTo(x,y+d*6);c.quadraticCurveTo(x+len/k*.5,y+d*26,x+len/k,y+d*6);
+        khVistaLine(c,ink,8);khVistaLine(c,metal,3)
+      }
+      rect(x-10,y-13,20,26,ink);rect(x-8,y-11,16,22,metal);
+      rect(x-5,y-8,10,16,pal.wall);rect(x-3,y-5,6,10,metal)
+    }
+  }
+  for(const x of [0,len]){
+    rect(x-16,-r,32,2*r,ink);rect(x-14,-r,28,2*r,pal.wall);
+    for(const d of [-11,11])rect(x+d-1.5,-r,3,2*r,metal);
+    for(let j=-2;j<=2;j++)stroke([x,j*r*.33-7,x+5,j*r*.33,x,j*r*.33+7,x-5,j*r*.33,x,j*r*.33-7],metal,2)
+  }
+  c.restore()
+}
+function khVistaGate(c,x,y,r,horizontal,open,pal){
+  const glow=open?'#7ad8ca':'#ff8353',color=pal.brass;
+  c.save();c.translate(x,y);
+  if(!horizontal)c.rotate(Math.PI/2);
+  if(!open){
+    c.fillStyle='#361920';c.fillRect(-r,-12,2*r,24);
+    c.fillStyle='#a64632';c.fillRect(-r,-9,2*r,13);
+    for(const y of [-10,8]){c.fillStyle=color;c.fillRect(-r,y,2*r,2)}
+    for(let i=-4;i<=4;i++){
+      c.fillStyle='#eeb565';c.beginPath();c.arc(i*r/5,-2,3.5,0,TAU);c.fill()
+    }
+    c.save();c.rotate(Math.PI/4);c.fillStyle='#351f24';c.fillRect(-19,-19,38,38);
+    c.strokeStyle='#efbd7c';c.lineWidth=3;c.strokeRect(-19,-19,38,38);
+    c.fillStyle=glow;c.fillRect(-8,-8,16,16);c.restore()
+  }
+  for(const d of [-1,1]){
+    c.fillStyle='#151621';c.fillRect(d*r-17,-21,34,42);
+    c.fillStyle=color;c.fillRect(d*r-13,-17,26,34);
+    c.fillStyle=pal.wall;c.fillRect(d*r-10,-15,20,30);
+    c.fillStyle=glow;c.fillRect(d*r-6,-10,12,20)
+  }
+  c.restore()
+}
+function khVistaAir(c,g,z,pal){
+  if(FX.low)return;
+  const sand=z.reg===3,leaves=z.reg===1&&z.id<4,r=mkRng(749+z.id),t=NOW;
+  const [l,a,b]=z.box;
+  c.save();c.translate(z.x,z.y);
+  for(let i=0;i<17;i++){
+    const k=r(),p=t*(.038+.05*r())+r(),h=p%1;
+    const x=l+2*b*k+Math.sin(t*.55+i)*15,y=a+45+(leaves?h:1-h)*(-a*1.48);
+    c.globalAlpha=(sand?.65:.39)*Math.sin(h*Math.PI);
+    c.fillStyle=leaves?'#eed08a':pal.glow;
+    c.beginPath();c.ellipse(x,y,leaves?5:1.7,leaves?2.6:3,Math.sin(t+i),0,TAU);c.fill()
+  }
+  c.restore()
+}
+function khVistaGround(c,g,hw,hh){
+  const m=g.map,Z=VIEW.z;
+  khVistaDepth(c,g);
+  const [ox,oy]=W2S(0,0);
+  c.save();c.translate(ox,oy);c.scale(Z,Z*KY);c.lineJoin='round';
+  for(const z of m.zones){
+    if(Math.abs(z.x-CAM.x)>hw+z.box[2]+40||Math.abs(z.y-CAM.y)>hh+z.box[3]+400)continue;
+    const pal=KH_CRAG_PAL[z.reg-1];
+    const sky=z.y0===-m.h/2?440:Math.max(118,(z.h/2-z.box[3])*1.25);
+    khVistaRoom(c,g,z,pal,khVistaPic(g,z.reg),(z.id-1)%4,KH_CRAG_TOP[z.id-1],sky);
+    khVistaAir(c,g,z,pal)
+  }
+  for(const w of m.cragWays){
+    if(Math.abs((w.x+w.X)/2-CAM.x)>hw+Math.abs(w.dx)/2+w.r+45||
+       Math.abs((w.y+w.Y)/2-CAM.y)>hh+Math.abs(w.dy)/2+w.r+60)continue;
+    const pal=KH_CRAG_PAL[m.zones[w.a-1].reg-1];
+    khVistaSpan(c,w,pal,w.a<=3||w.a===11,khVistaPic(g,m.zones[w.a-1].reg));
+    if(w.gate){
+      const d=m.walls.find(d=>d.gate?.r===w.gate);
+      const h=d.a==='h';
+      khVistaGate(c,h?d.gate.c:d.at,h?d.at:d.gate.c,w.r,h,!!g.gates[w.gate],pal)
+    }
+  }
+  c.restore();khLandSigns(c,g)
+}
+// 前景按落脚点排入角色队列。玩家走到物件背后时让出视野，首领施法期间减淡近景。
+function khVistaDetail(c,g,o,Z){
+  const img=khVistaPic(g,'props'),[x,y]=W2S(o.x,o.y),R=o.r;
+  const i=o.prop,night=g.dgId==='night',w=o.width||(night&&[0,5,7,10,11].includes(i)?3.2:2.75)*R;
+  c.save();c.translate(x,y);c.scale(Z*(o.flip?-1:1),Z);
+  if(!night||i===1){
+    // 悬崖边缘的立柱与门楼有各自的承台，石墩落在桥栏外侧。
+    const r=w*(i===1&&night?.29:.50);
+    for(const [offset,body,rim] of [[28,'#181924','#0c1118'],[18,'#39323a','#6a5240'],[5,'#534a40','#ba9363']]){
+      c.beginPath();
+      for(let j=0;j<8;j++){
+        const a=(j+.5)*Math.PI/4;
+        c.lineTo(Math.cos(a)*r,Math.sin(a)*r*.42+offset)
+      }
+      c.closePath();c.fillStyle=body;c.fill();khVistaLine(c,rim,2)
+    }
+  }
+  c.fillStyle='#090d1863';c.beginPath();c.ellipse(0,2,R,R*KY,0,0,TAU);c.fill();
+  if(!img){
+    if(night){
+      c.strokeStyle='#be9769';c.lineWidth=3;c.stroke();
+      c.fillStyle='#485061';c.beginPath();c.ellipse(0,-12,R*.88,R*KY*.86,0,0,TAU);c.fill();c.stroke()
+    }
+  }else{
+    const u=img.naturalWidth/4,v=img.naturalHeight/3;
+    const under=g.party.some(p=>p.alive&&p.y<=o.y+12&&o.y-p.y<w/KY&&Math.abs(p.x-o.x)<w*.51);
+    const dim=under ? .23 : g.seal?.closed ? .58 : 1;
+    c.globalAlpha=dim;
+    c.drawImage(img,(i%4)*u+1,Math.floor(i/4)*v+1,u-2,v-2,-w*.5,-w*.859,w,w);
+    const col=night?['#ffae41',null,null,'#ffad4e',null,'#ffae44',null,'#bf77ed',null,'#85eaff','#70c2fa',null][i]:
+      ['#ffc578',null,null,'#f4c678','#6aecf8','#88ef77','#6eeabd',null,'#ff8b38',null,null,'#75deef'][i];
+    if(col&&!FX.low){
+      const cx=night&&i===0?-w*.21:0,cy=-w*(night&&i===0?.19:.41),r=w*(.41+.05*Math.sin(g.t*3+o.x));
+      const a=c.createRadialGradient(cx,cy,0,cx,cy,r);
+      a.addColorStop(0,col+'4c');a.addColorStop(1,col+'00');
+      c.fillStyle=a;c.fillRect(cx-r,cy-r,r*2,r*2)
+    }
+  }
+  c.restore()
+}
+function khVistaDetails(g,list,vis){
+  const m=g.map,add=(x,y,r,prop,flip=false,width)=>{
+    if(vis(x,y,Math.max(230,width||0)))list.push([y,37,{x,y,r,prop,flip,width}])
+  };
+  if(g.dgId==='night'){
+    for(const a of m.islands)if(a.prop!=null&&vis(a.x,a.y,250))list.push([a.y,37,a]);
+    const d=m.decks[0];
+    for(const x of [d.x0+328,d.x1-328])for(const y of [-1,1])add(x,d.y+y*(d.half+49),43,1,x>d.x0+500,155);
+    return
+  }
+  // 仅占用石肩与切角。桥、地标和冲锋用的可破坏掩体各有自己独立的碰撞定义。
+  const pieces=[[0,1],[1,1],[2,1],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[8,8],[9,10],[10,9],[10,10],[10,10],[11,11],[1,11]];
+  for(const z of m.zones){
+    if(!vis(z.x,z.y,z.box[2]+360))continue;
+    const [a,b]=pieces[z.id-1],u=z.box[2],h=z.box[3];
+    for(const side of [-1,1]){
+      const x=z.x+side*(u-14),y=z.y-h+12;
+      add(x,y,42,side===1?b:a,side===1,z.boss?157:189);
+      add(x,z.y+h-8,37,side===1?a:b,side===1,125);
+    }
+    if(z.id===1)add(z.x+u+31,z.y-64,52,0,true,207);
+  }
+}

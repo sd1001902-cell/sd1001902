@@ -75,11 +75,11 @@ const ntCourt=(()=>{
     const m=G.map,bs=Math.min(1.3,sceneBS()[0]),key='ntCourt17_'+bs;
     if(SCENE.key!==key){
       SCENE.kind='big';SCENE.key=key;SCENE.g=SCENE.tint=null;
-      SCENE.lim={x0:-m.w/2,x1:m.w/2,y0:-m.h/2,y1:m.h/2};
-      SCENE.props=[];SCENE.tiles={bs,fields:{},panels:new Map(),looks:{}};
+      SCENE.lim={x0:-m.w/2-72,x1:m.w/2+85,y0:-m.h/2-355,y1:m.h/2+170};
+      SCENE.props=[];SCENE.tiles={bs,fields:{},streets:new Map(),panels:new Map(),looks:{}};
     }
     const z=ntZoneAt(m,G.player.x,G.player.y);
-    if(z)ntPanel(SCENE.tiles,z);
+    if(z)khVistaPic(G,Math.ceil(z.id/4));
   }
   function walls(c,G,W,x0,y0,x1,y1){
     const h=W.a==='h',v=W.at;
@@ -88,19 +88,27 @@ const ntCourt=(()=>{
     if(l>=r)return;
     function seg(x,y){
       if(y<=x)return;
-      c.fillStyle=ink;
-      if(h){
-        c.fillRect(x,v-59,y-x,81);
-        c.fillStyle='#34384d';c.fillRect(x,v-41,y-x,58);
-        c.fillStyle='#575c72';c.fillRect(x,v-57,y-x,21);
-        c.fillStyle='#888496';c.fillRect(x,v-57,y-x,3);
-      }else{
-        c.fillRect(v-20,x,40,y-x);
-        c.fillStyle='#4f5264';c.fillRect(v-17,x,31,y-x);
-        c.fillStyle='#878293';c.fillRect(v-17,x,3,y-x);
+      c.save();
+      if(h)c.translate(0,v);else{c.translate(v,0);c.rotate(Math.PI/2)}
+      const w=y-x,t=h?-26:-18;
+      c.fillStyle=ink;c.fillRect(x,t,w,20-t);
+      c.fillStyle=khVistaBand(c,0,t,0,14,'#676377','#232130');c.fillRect(x,t+3,w,12-t);
+      for(const a of [t+3,8]){
+        c.fillStyle='#998566';c.fillRect(x,a,w,2);
+        c.fillStyle='#1f1924';c.fillRect(x,a+2,w,2)
       }
-      c.fillStyle=ink;
-      for(let t=Math.ceil(x/83)*83;t<y;t+=83)if(h)c.fillRect(t,v-57,3,75);else c.fillRect(v-18,t,38,3);
+      for(let i=Math.ceil(x/78);i*78<y;i++){
+        const u=i*78;
+        c.fillStyle=ink;c.fillRect(u,t,4,17-t);
+        c.fillStyle='#b6986f';c.fillRect(u+4,t+3,1,7-t);
+        if(i%3===0&&u>x+15&&u<y-15){
+          c.save();c.translate(u,-3);c.rotate(Math.PI/4);
+          c.fillStyle='#1b1826';c.fillRect(-16,-16,32,32);
+          c.strokeStyle=bronze;c.lineWidth=2;c.strokeRect(-12,-12,24,24);
+          c.fillStyle=gold;c.fillRect(-4,-4,8,8);c.restore()
+        }
+      }
+      c.restore();
     }
     if(!W.gate){seg(l,r);return}
     const Q=W.gate,p=Q.c-Q.w/2,q=Q.c+Q.w/2;
@@ -157,54 +165,11 @@ const ntCourt=(()=>{
       arrow(near?cp[0]:x,near?cp[1]:y,id===2?'蔷薇酒庄':'皇家军营',id===2?'#ffa9ba':'#9ddcf3');
     }
   }
-  function chasm(c,d,locked){
-    const {x0,x1,y,half,ramp}=d;
-    c.save();c.beginPath();c.rect(x0,y>0?0:-1920,x1-x0,1920);c.clip();
-    for(const s of [-1,1]){
-      c.save();c.translate(0,y);c.scale(1,s);
-      c.beginPath();c.moveTo(x0,1120);c.lineTo(x0+ramp,half);c.lineTo(d.dome?x1:x1-ramp,half);c.lineTo(x1,1120);
-      const fog=c.createLinearGradient(0,half,0,1100);
-      fog.addColorStop(0,'#070c1b');fog.addColorStop(1,d.reg===4?'#6d4145':'#314b69');
-      c.fillStyle=fog;c.fill();c.strokeStyle='#6e778e';c.lineWidth=11;c.stroke();c.clip();
-      c.fillStyle='#141929';
-      for(let i=0;i<18;i++){
-        const x=x0+93+i*94,v=half+93+((i*67)%201);
-        c.fillRect(x-34,v,68,850);c.beginPath();c.moveTo(x-47,v);c.lineTo(x,v-107);c.lineTo(x+47,v);c.fill();
-        if(d.reg===4){c.fillStyle='#e29b60';for(let j=0;j<3;j++)c.fillRect(x-19+j*17,v+12,6,13);c.fillStyle='#141929'}
-      }
-      c.restore();
-    }
-    if(locked){
-      c.fillStyle=ink;c.fillRect(x0+90,y-half,155,2*half);c.fillStyle=bronze;c.fillRect(x0+84,y-half,7,2*half);
-      for(let i=-4;i<=4;i++){c.fillStyle='#8e745d';c.fillRect(x0+77,y+i*44-4,29,9)}
-    }
-    c.restore();
-  }
   function draw(c,G,hw,hh){
     const S=SCENE.tiles,M=G.map,Z=VIEW.z;
     const x0=CAM.x-hw-3,x1=CAM.x+hw+3,y0=CAM.y-hh-4,y1=CAM.y+hh+4;
     c.save();c.translate(LW/2+CAM.sx-CAM.x*Z,LH/2+CAM.sy-CAM.y*Z*KY);c.scale(Z,Z*KY);
-    for(const r of M.regions){
-      if(r.x0>x1||r.x1<x0||r.y0>y1||r.y1<y0)continue;
-      const f=S.fields[r.id]||(S.fields[r.id]=floor(r.id,S.bs));
-      const l=Math.max(r.x0,r.x0+Math.floor((x0-r.x0)/400)*400),u=Math.max(r.y0,r.y0+Math.floor((y0-r.y0)/320)*320);
-      const ri=Math.min(r.x1,x1),bo=Math.min(r.y1,y1);
-      for(let x=l;x<ri;x+=400)for(let y=u;y<bo;y+=320)c.drawImage(f,x,y,400+.6/Z,320+1/Z);
-      c.fillStyle='#080c1a4d';c.fillRect(l,u,ri-l,bo-u);
-    }
-    for(const d of M.decks)if(d.x0<=x1&&d.x1>=x0&&Math.abs(CAM.y-d.y)<960+hh){
-
-      chasm(c,d,d.reg===4&&!ntLifeFlags(G).king);
-    }
-    for(const z of M.zones){
-      if(z.x-z.w/2>x1+80||z.x+z.w/2<x0-80||Math.abs(z.y-CAM.y)>960+hh)continue;
-      const panel=ntPanel(S,z);
-      if(!panel)continue;
-      const [w,h,dy]=z.id===2?NT_FRAME[2]:[z.w+96,z.h,0];
-      c.drawImage(panel,z.x-w/2,z.y+dy-h/2,w,h);
-    }
-    const deck=M.decks[1];
-    if(x0<deck.x1&&x1>deck.x0&&y0<deck.y+deck.half&&y1>deck.y-deck.half)ntDrawBridge(c,G,deck);
+    ntSpireGround(c,G,S,x0,y0,x1,y1);
     for(const w of M.walls)walls(c,G,w,x0,y0,x1,y1);
     for(const b of M.barriers){
       if(b.x<x0-45||b.x>x1+45||ntLifeFlags(G)[b.boss.slice(3)])continue;
@@ -226,7 +191,7 @@ const ntCourt=(()=>{
       c.fillStyle=light;c.fillRect(0,0,LW,LH);c.restore();
     }
   }
-  return {prepare,draw,guide};
+  return {prepare,draw,guide,floor};
 })();
 function ntScene(G){ntCourt.prepare(G)}
 function ntGround(c,G,hw,hh){ntCourt.draw(c,G,hw,hh)}
