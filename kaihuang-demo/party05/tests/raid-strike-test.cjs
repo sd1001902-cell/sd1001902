@@ -181,11 +181,11 @@ function strikeTest(){
       assert.equal(s.dig,null);assert.equal(count(c),win?0:1,win?'凿开了':'没凿开');checks++
     }
   }
-  // 饕餮：英雄里输出玩家得自己进肚，没人替。坦克、治疗和普通难度由第三名队友补上。
+  // 饕餮：英雄里输出玩家得自己进肚，没人替。坦克、治疗带队多备一个，普通难度由第三名队友补上。
   for(const [heroic,cls,own] of [[true,'mage',true],[true,'priest',false],[true,'warrior',false],[false,'mage',false]]){
     const c=scene('t_taotie',{heroic,cls}),{g,b}=c,s=g.bp;
     s.next=g.t;run(c,TICK);for(const u of g.party)at(u,b,-150);
-    run(c,3.1);assert.equal(s.go.crew.length,own?2:3,cls+' 进肚人数');checks++
+    run(c,3.1);assert.equal(s.go.crew.length,own?2:heroic?4:3,cls+' 进肚人数');checks++
   }
   expect('t_taotie',1,'胃结没打破','me');
   // 英雄胃结三个人才打得破，比普通厚一倍以上（按首领生命占比）。

@@ -19,7 +19,7 @@ function ydFaceStart(g,b,s,extra=false){
   const pull=()=>pool.splice((g.rnd()*pool.length)|0,1)[0];
   const fixed=!s.rounds&&!g.heroic;
   const list=extra?[pool[0]]:fixed?['eye','eye']:[pull(),pull()];
-  const q=s.dig={at:g.t,until:g.t+9,list,extra,dmg:[0,0],need:b.hpMax*(g.heroic?.029:.012)};
+  const q=s.dig={at:g.t,until:g.t+9,list,extra,dmg:[0,0],need:b.hpMax*(g.heroic?.030:.012)};
   if(!extra)bpRound(g);
   b.swing=null;b.bc={id:'dig',n:'凿窍 · '+list.map(k=>ydFaceInfo[k][0]).join(' / '),t:0,dur:9,intr:0,hard:1,ab:{}};b.wind=9;
   khCall(g,'dig',extra?'最后一窍 · 凿开会流血':'站在想凿的一侧打')
@@ -39,6 +39,11 @@ function ydFaceSelect(g,b,s,u){
   if(a.length===1)return 0;
   if(!g.player.alive)return ydFaceList.indexOf(a[0])<ydFaceList.indexOf(a[1])?0:1;
   if(s.strategy&&a.includes(s.strategy)&&a[0]!==a[1])return a[0]===s.strategy?1:0;
+  // 玩家当坦克时首领贴着他挪，站哪边说变就变，全队会来回跑。按输出多的那边定下来，一次凿窍不再换。
+  if(isTank(g,g.player)){
+    const d=liveP(g).filter(v=>roleOf(v)==='dps');
+    return s.dig.side??=+(d.filter(v=>v.x>=b.x).length*2>=d.length)
+  }
   return g.player.x>=b.x?1:0
 }
 function ydFaceCast(g,b,s,k){

@@ -33,8 +33,8 @@ function throne(){
       const j=n.cast,q=g.byId[j.guard];
       assert(!j.sealed&&!j.ray);assert(q.alive&&ntRest(g,q)&&q.bc.intr);
       assert.equal(n.next-j.t0,late?18:24);
-      // 影卫先留给真人：普通三秒，英雄六秒，队友之后才转火。英雄里真人一出手，队友满三秒就跟上。
-      const mate=g.party.find(u=>u!==p&&!isTank(g,u)),wait=heroic?6:3;
+      // 影卫先留给真人：普通三秒，英雄六秒，队友之后才转火。真人正顶着伪王时不用等。英雄里真人一出手，队友满三秒就跟上。
+      const mate=g.party.find(u=>u!==p&&!isTank(g,u)),wait=heroic&&g.tank!==p?6:3;
       assert.equal(ntTarget(g,mate,b),b);g.t=j.t0+wait-.01;assert.equal(ntTarget(g,mate,b),b);
       g.t=j.t0+wait+.01;assert.equal(ntTarget(g,mate,b),q);
       if(heroic){j.mine=true;g.t=j.t0+3.01;assert.equal(ntTarget(g,mate,b),q);j.mine=false}
