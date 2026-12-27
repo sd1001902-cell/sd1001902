@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`618acea1`](https://github.com/sd1001902-cell/sd1001902/commit/618acea119a1bf9b6812d2c365bda3b3bc7b1e8e)。05 入口最近改动 [`618acea1`](https://github.com/sd1001902-cell/sd1001902/commit/618acea119a1bf9b6812d2c365bda3b3bc7b1e8e)，文件哈希 `5b0116e8855fa3f013d4c07880c4b0ef755b7df9`。
+最近游戏提交 2026-12-27 · [`ef49c090`](https://github.com/sd1001902-cell/sd1001902/commit/ef49c090692c204ad6d74d5934861c8b0012b5e9)。05 入口最近改动 [`ef49c090`](https://github.com/sd1001902-cell/sd1001902/commit/ef49c090692c204ad6d74d5934861c8b0012b5e9)，文件哈希 `39bffad9882b4a9dc6fb5506521996e746deb5ff`。
 
-05 源码共 573 个文件（含图片），按目录列出数量。
+05 源码共 578 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 46](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 34](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 05 版 bc874dc1541d 更新三座英雄十人团共 24 场首领战。区分限时输出与机制考核，加入交接、分担和救场，保留黑龙四阶段，队伍指挥使用真实技能与冷却。
+本次设计记录 · 在指挥键左侧按当前机制提供建议和双危选择，保坦、群疗与补位遵循技能和站位约束。保留个人操作、原六令轮盘与存档格式。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 三座十人团本的一键战术与紧急救场
