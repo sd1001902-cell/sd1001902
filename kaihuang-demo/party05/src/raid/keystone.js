@@ -434,7 +434,7 @@ function ksFire(G, dt, fighting) {
 // wait：刚被炸晕的人醒过来才跑得动，引信从那时算
 function ksIgnite(G, u, pass, wait) {
   const at = G.t + wait;
-  G.ks.fire = { u: u.id, end: at + KS_FUSE, acc: 0, pass };
+  G.ks.fire = { u: u.id, end: at + KS_FUSE, acc: 0, pass }; u.ksRun = 0;
   if (u.kind === 'bot' || (u === G.player && G.auto && !G.manual)) {
     const miss = G.rnd() < ksRate(G, u, 'bifang'); ksCountMiss(G, 'bifang', u, miss);
     u.ksRun = at + (miss ? 2.9 + G.rnd() * 1.2 : .4 + G.rnd() * .4);
@@ -703,7 +703,9 @@ function ksMove(G, u, dt, foes) {
   if(G.tw&&G.ks.lv>=15&&twHighMove(G,u,foes))return true;
   if(G.tw&&twRamLure(G,u,foes))return true;
   if(G.stage.fork&&ksStarLure(G,u,foes))return true;
-  if (K.fire && K.fire.u === u.id && u.ksRun && G.t >= u.ksRun) {
+  // 点燃那一拍玩家正推着摇杆，就没有排过起跑时间；松手交还自动后补上
+  if (K.fire && K.fire.u === u.id && !u.ksRun) u.ksRun = Math.max(G.t, K.fire.end - KS_FUSE) + .4;
+  if (K.fire && K.fire.u === u.id && G.t >= u.ksRun) {
     let cx = 0, cy = 0, n = 0, near = false;
     for (const p of G.party) if (p !== u && p.alive) { cx += p.x; cy += p.y; n++; if (len2(p.x - u.x, p.y - u.y) < 135) near = true }
     if (n && near) {
