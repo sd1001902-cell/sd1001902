@@ -173,6 +173,29 @@ function idleCheck(L,F){
     if(still&&d>lim){m.s+=m.s?1:10;m.k=(L==='boss'?F.mob+(ph?'·'+ph:''):[...new Set(F.map(e=>PID(e)||e.mob))].join('+'));m.x=Math.round(u.x);m.y=Math.round(u.y);m.d=d;m.goal=u.ai.goal?Math.round(u.ai.goal.x)+','+Math.round(u.ai.goal.y):''}else if(m.s)end();
   }
 }
+// 地形：往边上顶着走不动、泡在海里、肚子里没出来、跑出封场
+const terr=[],PT={};
+let cry=null;const pops=[];
+function terrain(L,F){
+  if(!LAND&&g.tick%15===0){const c=g.ntLife?.groups?.crypt?.filter(e=>e.alive)||[],on=c.length?c.some(e=>g.units.includes(e)):null;
+    if(cry===false&&on===true){const e=c[0];pops.push([Math.round(g.t),g.bossU.some(b=>b.alive&&b.mob==='nt_rider')?'骑士还在':'骑士已死',Math.round(p.x),Math.round(p.y),Math.round(e.x),Math.round(e.y),Math.round(dist(e,p)),L])}
+    cry=on}
+  if(g.tick%15||L==='idle'||g.crownTransfer)return;
+  for(const u of g.party){
+    if(u===p)continue;const q=PT[u.id]||={push:0,sea:0,belly:0,out:0,x:0,y:0};
+    const ok=u.alive&&!(u.stun>0)&&!(u.swal>0)&&!u.dash&&!u.kb;
+    const say=(k,t,ex)=>terr.push([k,L==='boss'?F.mob:[...new Set(F.map(e=>PID(e)||e.mob))].join('+'),g.bp?.phase||g.night?.stage||0,roleOf(u)[0]+'.'+u.cls,rnd(t),Math.round(u.x),Math.round(u.y),ex]);
+    const push=ok&&len2(u.mx||0,u.my||0)>.3&&len2(u.x-q.x,u.y-q.y)<14;
+    if(push)q.push+=.5;else{if(q.push>=6)say('顶着走不动',q.push,u.ai?.goal?[Math.round(u.ai.goal.x),Math.round(u.ai.goal.y)]:0);q.push=0}
+    const sea=ok&&g.m7?.sea?.length&&m7InSea(g.m7,u.x,u.y,0);
+    if(sea)q.sea+=.5;else{if(q.sea>=3)say('泡在海里',q.sea,0);q.sea=0}
+    const bl=u.belly&&!g.bp?.belly;if(bl)q.belly+=.5;else{if(q.belly>=1)say('肚子没出来',q.belly,0);q.belly=0}
+    const S=g.seal,o=ok&&S&&!S.court&&!u.belly&&S.r&&g.rideQuest===undefined&&len2(u.x-S.x,u.y-S.y)>S.r+40;
+    if(o)q.out+=.5;else{if(q.out>=3)say('在封场外',q.out,0);q.out=0}
+    q.x=u.x;q.y=u.y;
+  }
+}
+const killed=new WeakSet();
 const nextBoss=()=>{for(const id of order){const b=g.bossU.find(b=>b.alive&&b.mob===id);if(b)return b}return null};
 let lastBoss=null,failed={};
 function step(){
@@ -212,7 +235,9 @@ function step(){
     return;
   }
   const [L2,F2]=lane0();
-  stuckCheck(L2,F2);farCheck(L2);idleCheck(L2,F2);
+  stuckCheck(L2,F2);farCheck(L2);idleCheck(L2,F2);terrain(L2,F2);
+  if(O.noint&&L2!=='idle'&&L2!=='boss')for(const e of F2)if(e.bc?.intr&&PID(e)){e.bc.intr=0;e.bc.hard=1;notes['断不掉的读条']=(notes['断不掉的读条']||0)+1}
+  if(O.kill&&p.alive){const w=att||wave;if(w&&!killed.has(w)&&g.t-w.s>(att?(O.killb||60):O.kill)){killed.add(w);kill(g,p,F2.mob?F2:F2[0]);notes['让玩家倒下']=(notes['让玩家倒下']||0)+1}}
   if(g.tick%300===0)for(const u of g.party)if(!Number.isFinite(u.x+u.y+u.hp))throw Error('坏数 '+u.cls);
 }
 let switchAt=O.sw||null;
@@ -266,4 +291,4 @@ if(att)finishBoss(g.bossU.every(b=>!b.alive));if(wave)endWave(false);endWalk();
 for(const k in lanes)lanes[k]=rnd(lanes[k]/60,2);for(const k in zones)zones[k]=rnd(zones[k]/60,2);
 for(const k in dmgBy)dmgBy[k]=rnd(dmgBy[k],2);
 for(const k in far)far[k]={n:far[k].length,eg:far[k].slice(0,2)};
-out(JSON.stringify({o:O,team,win:g.bossU.every(b=>!b.alive)&&!skip.length?1:0,all:g.bossU.every(b=>!b.alive)?1:0,skip,min:rnd(g.t/60),lanes,zones,bosses,waves,wipes,deaths,walks,stuck,far,idleM,casts,jobs,notes,dmgBy,elite:PROG.elite.size,clear:PROG.clear.size,posts:(LAND?g.landForces:g.courtMarch).post.length,rp:rnd(g.party.reduce((a,u)=>a+(u.khRaidPower||1),0)/10,3),intr:g.st.intr,err,wall:realNow()-T0}));
+out(JSON.stringify({o:O,team,win:g.bossU.every(b=>!b.alive)&&!skip.length?1:0,all:g.bossU.every(b=>!b.alive)?1:0,skip,min:rnd(g.t/60),lanes,zones,bosses,waves,wipes,deaths,walks,stuck,far,idleM,terr,pops,casts,jobs,notes,dmgBy,elite:PROG.elite.size,clear:PROG.clear.size,posts:(LAND?g.landForces:g.courtMarch).post.length,rp:rnd(g.party.reduce((a,u)=>a+(u.khRaidPower||1),0)/10,3),intr:g.st.intr,err,wall:realNow()-T0}));
