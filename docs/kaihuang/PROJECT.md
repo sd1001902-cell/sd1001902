@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`d99f3463`](https://github.com/sd1001902-cell/sd1001902/commit/d99f3463ceca75be3e69bacf5cc3391185e9a0e5)。05 入口最近改动 [`d99f3463`](https://github.com/sd1001902-cell/sd1001902/commit/d99f3463ceca75be3e69bacf5cc3391185e9a0e5)，文件哈希 `1151ec31a4b15766f7eb7a9c28fb1d4715940ce9`。
+最近游戏提交 2026-12-27 · [`47733cf8`](https://github.com/sd1001902-cell/sd1001902/commit/47733cf88875bd7c7e8a2d8cc91883a39aa8b07a)。05 入口最近改动 [`47733cf8`](https://github.com/sd1001902-cell/sd1001902/commit/47733cf88875bd7c7e8a2d8cc91883a39aa8b07a)，文件哈希 `d4b1af4283e0149e2f05947fbacb95c79e302735`。
 
-05 源码共 491 个文件（含图片），按目录列出数量。
+05 源码共 496 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 33](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 命中前判定存活且分到石墩的成员是否漏站，再按原顺序结算伤害、击退和失误。保留单名队友容错，不改其他首领和 AI。
+本次设计记录 · 复用五人本、秘境和团本的地图与山海志掉落数据。点首领可查攻略，点地名仍可选路。按职责、难度和层数给提示，查阅时暂停战斗。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 小地图首领攻略
