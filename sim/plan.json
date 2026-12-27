@@ -3,7 +3,7 @@
 "shards": 14,
 "versions": {
 "n": {
-"ref": "d09e2b543db22bffefe873aa033038b9b150579c"
+"ref": "8fc9b3427b8f36c354f5101e763ac69c8e041c78"
 }
 },
 "tasks": [
@@ -11,12 +11,14 @@
 "name": "p1_20_0_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -25,12 +27,14 @@
 "name": "p0_20_0_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -39,12 +43,14 @@
 "name": "p1_20_0_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -53,12 +59,14 @@
 "name": "p0_20_0_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -67,12 +75,14 @@
 "name": "p1_20_0_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -81,12 +91,14 @@
 "name": "p0_20_0_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -95,12 +107,14 @@
 "name": "p1_20_0_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -109,12 +123,14 @@
 "name": "p0_20_0_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -123,12 +139,14 @@
 "name": "p1_20_0_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -137,12 +155,14 @@
 "name": "p0_20_0_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 0, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -151,12 +171,14 @@
 "name": "p1_20_1_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -165,12 +187,14 @@
 "name": "p0_20_1_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -179,12 +203,14 @@
 "name": "p1_20_1_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -193,12 +219,14 @@
 "name": "p0_20_1_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -207,12 +235,14 @@
 "name": "p1_20_1_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -221,12 +251,14 @@
 "name": "p0_20_1_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -235,12 +267,14 @@
 "name": "p1_20_1_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -249,12 +283,14 @@
 "name": "p0_20_1_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -263,12 +299,14 @@
 "name": "p1_20_1_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -277,12 +315,14 @@
 "name": "p0_20_1_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 1, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -291,12 +331,14 @@
 "name": "p1_20_2_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -305,12 +347,14 @@
 "name": "p0_20_2_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -319,12 +363,14 @@
 "name": "p1_20_2_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -333,12 +379,14 @@
 "name": "p0_20_2_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -347,12 +395,14 @@
 "name": "p1_20_2_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -361,12 +411,14 @@
 "name": "p0_20_2_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -375,12 +427,14 @@
 "name": "p1_20_2_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -389,12 +443,14 @@
 "name": "p0_20_2_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -403,12 +459,14 @@
 "name": "p1_20_2_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -417,12 +475,14 @@
 "name": "p0_20_2_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 2, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -431,12 +491,14 @@
 "name": "p1_20_3_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -445,12 +507,14 @@
 "name": "p0_20_3_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -459,12 +523,14 @@
 "name": "p1_20_3_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -473,12 +539,14 @@
 "name": "p0_20_3_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -487,12 +555,14 @@
 "name": "p1_20_3_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -501,12 +571,14 @@
 "name": "p0_20_3_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -515,12 +587,14 @@
 "name": "p1_20_3_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -529,12 +603,14 @@
 "name": "p0_20_3_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -543,12 +619,14 @@
 "name": "p1_20_3_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -557,12 +635,14 @@
 "name": "p0_20_3_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 3, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -571,12 +651,14 @@
 "name": "p1_20_4_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -585,12 +667,14 @@
 "name": "p0_20_4_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -599,12 +683,14 @@
 "name": "p1_20_4_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -613,12 +699,14 @@
 "name": "p0_20_4_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -627,12 +715,14 @@
 "name": "p1_20_4_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -641,12 +731,14 @@
 "name": "p0_20_4_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -655,12 +747,14 @@
 "name": "p1_20_4_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -669,12 +763,14 @@
 "name": "p0_20_4_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -683,12 +779,14 @@
 "name": "p1_20_4_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -697,12 +795,14 @@
 "name": "p0_20_4_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 4, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -711,12 +811,14 @@
 "name": "p1_20_5_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -725,12 +827,14 @@
 "name": "p0_20_5_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -739,12 +843,14 @@
 "name": "p1_20_5_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -753,12 +859,14 @@
 "name": "p0_20_5_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -767,12 +875,14 @@
 "name": "p1_20_5_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -781,12 +891,14 @@
 "name": "p0_20_5_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -795,12 +907,14 @@
 "name": "p1_20_5_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -809,12 +923,14 @@
 "name": "p0_20_5_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -823,12 +939,14 @@
 "name": "p1_20_5_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -837,12 +955,14 @@
 "name": "p0_20_5_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 5, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -851,12 +971,14 @@
 "name": "p1_20_6_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -865,12 +987,14 @@
 "name": "p0_20_6_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -879,12 +1003,14 @@
 "name": "p1_20_6_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -893,12 +1019,14 @@
 "name": "p0_20_6_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -907,12 +1035,14 @@
 "name": "p1_20_6_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -921,12 +1051,14 @@
 "name": "p0_20_6_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -935,12 +1067,14 @@
 "name": "p1_20_6_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -949,12 +1083,14 @@
 "name": "p0_20_6_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -963,12 +1099,14 @@
 "name": "p1_20_6_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -977,12 +1115,14 @@
 "name": "p0_20_6_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 6, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -991,12 +1131,14 @@
 "name": "p1_20_7_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1005,12 +1147,14 @@
 "name": "p0_20_7_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1019,12 +1163,14 @@
 "name": "p1_20_7_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1033,12 +1179,14 @@
 "name": "p0_20_7_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1047,12 +1195,14 @@
 "name": "p1_20_7_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1061,12 +1211,14 @@
 "name": "p0_20_7_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1075,12 +1227,14 @@
 "name": "p1_20_7_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1089,12 +1243,14 @@
 "name": "p0_20_7_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1103,12 +1259,14 @@
 "name": "p1_20_7_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1117,12 +1275,14 @@
 "name": "p0_20_7_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 7, \"lv\": 20, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1131,12 +1291,14 @@
 "name": "p1_18_0_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1145,12 +1307,14 @@
 "name": "p0_18_0_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1159,12 +1323,14 @@
 "name": "p1_18_0_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1173,12 +1339,14 @@
 "name": "p0_18_0_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1187,12 +1355,14 @@
 "name": "p1_18_0_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1201,12 +1371,14 @@
 "name": "p0_18_0_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1215,12 +1387,14 @@
 "name": "p1_18_0_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1229,12 +1403,14 @@
 "name": "p0_18_0_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1243,12 +1419,14 @@
 "name": "p1_18_0_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1257,12 +1435,14 @@
 "name": "p0_18_0_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 0, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1271,12 +1451,14 @@
 "name": "p1_18_1_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1285,12 +1467,14 @@
 "name": "p0_18_1_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1299,12 +1483,14 @@
 "name": "p1_18_1_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1313,12 +1499,14 @@
 "name": "p0_18_1_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1327,12 +1515,14 @@
 "name": "p1_18_1_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1341,12 +1531,14 @@
 "name": "p0_18_1_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1355,12 +1547,14 @@
 "name": "p1_18_1_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1369,12 +1563,14 @@
 "name": "p0_18_1_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1383,12 +1579,14 @@
 "name": "p1_18_1_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1397,12 +1595,14 @@
 "name": "p0_18_1_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 1, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1411,12 +1611,14 @@
 "name": "p1_18_2_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1425,12 +1627,14 @@
 "name": "p0_18_2_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1439,12 +1643,14 @@
 "name": "p1_18_2_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1453,12 +1659,14 @@
 "name": "p0_18_2_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1467,12 +1675,14 @@
 "name": "p1_18_2_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1481,12 +1691,14 @@
 "name": "p0_18_2_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1495,12 +1707,14 @@
 "name": "p1_18_2_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1509,12 +1723,14 @@
 "name": "p0_18_2_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1523,12 +1739,14 @@
 "name": "p1_18_2_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1537,12 +1755,14 @@
 "name": "p0_18_2_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 2, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1551,12 +1771,14 @@
 "name": "p1_18_3_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1565,12 +1787,14 @@
 "name": "p0_18_3_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1579,12 +1803,14 @@
 "name": "p1_18_3_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1593,12 +1819,14 @@
 "name": "p0_18_3_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1607,12 +1835,14 @@
 "name": "p1_18_3_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1621,12 +1851,14 @@
 "name": "p0_18_3_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1635,12 +1867,14 @@
 "name": "p1_18_3_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1649,12 +1883,14 @@
 "name": "p0_18_3_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1663,12 +1899,14 @@
 "name": "p1_18_3_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1677,12 +1915,14 @@
 "name": "p0_18_3_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 3, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1691,12 +1931,14 @@
 "name": "p1_18_4_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1705,12 +1947,14 @@
 "name": "p0_18_4_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1719,12 +1963,14 @@
 "name": "p1_18_4_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1733,12 +1979,14 @@
 "name": "p0_18_4_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1747,12 +1995,14 @@
 "name": "p1_18_4_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1761,12 +2011,14 @@
 "name": "p0_18_4_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1775,12 +2027,14 @@
 "name": "p1_18_4_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1789,12 +2043,14 @@
 "name": "p0_18_4_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1803,12 +2059,14 @@
 "name": "p1_18_4_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1817,12 +2075,14 @@
 "name": "p0_18_4_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 4, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1831,12 +2091,14 @@
 "name": "p1_18_5_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1845,12 +2107,14 @@
 "name": "p0_18_5_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1859,12 +2123,14 @@
 "name": "p1_18_5_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1873,12 +2139,14 @@
 "name": "p0_18_5_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1887,12 +2155,14 @@
 "name": "p1_18_5_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1901,12 +2171,14 @@
 "name": "p0_18_5_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1915,12 +2187,14 @@
 "name": "p1_18_5_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1929,12 +2203,14 @@
 "name": "p0_18_5_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1943,12 +2219,14 @@
 "name": "p1_18_5_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1957,12 +2235,14 @@
 "name": "p0_18_5_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 5, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1971,12 +2251,14 @@
 "name": "p1_18_6_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1985,12 +2267,14 @@
 "name": "p0_18_6_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -1999,12 +2283,14 @@
 "name": "p1_18_6_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2013,12 +2299,14 @@
 "name": "p0_18_6_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2027,12 +2315,14 @@
 "name": "p1_18_6_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2041,12 +2331,14 @@
 "name": "p0_18_6_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2055,12 +2347,14 @@
 "name": "p1_18_6_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2069,12 +2363,14 @@
 "name": "p0_18_6_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2083,12 +2379,14 @@
 "name": "p1_18_6_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2097,12 +2395,14 @@
 "name": "p0_18_6_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 6, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2111,12 +2411,14 @@
 "name": "p1_18_7_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2125,12 +2427,14 @@
 "name": "p0_18_7_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2139,12 +2443,14 @@
 "name": "p1_18_7_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2153,12 +2459,14 @@
 "name": "p0_18_7_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2167,12 +2475,14 @@
 "name": "p1_18_7_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2181,12 +2491,14 @@
 "name": "p0_18_7_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2195,12 +2507,14 @@
 "name": "p1_18_7_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2209,12 +2523,14 @@
 "name": "p0_18_7_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2223,12 +2539,14 @@
 "name": "p1_18_7_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2237,12 +2555,14 @@
 "name": "p0_18_7_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 7, \"lv\": 18, \"gear\": \"T3\"}]"
 ],
 "sec": 8
@@ -2251,12 +2571,14 @@
 "name": "p1_15_0_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2265,12 +2587,14 @@
 "name": "p0_15_0_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2279,12 +2603,14 @@
 "name": "p1_15_0_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2293,12 +2619,14 @@
 "name": "p0_15_0_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2307,12 +2635,14 @@
 "name": "p1_15_0_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2321,12 +2651,14 @@
 "name": "p0_15_0_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2335,12 +2667,14 @@
 "name": "p1_15_0_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2349,12 +2683,14 @@
 "name": "p0_15_0_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2363,12 +2699,14 @@
 "name": "p1_15_0_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2377,12 +2715,14 @@
 "name": "p0_15_0_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 0, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2391,12 +2731,14 @@
 "name": "p1_15_1_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2405,12 +2747,14 @@
 "name": "p0_15_1_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2419,12 +2763,14 @@
 "name": "p1_15_1_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2433,12 +2779,14 @@
 "name": "p0_15_1_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2447,12 +2795,14 @@
 "name": "p1_15_1_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2461,12 +2811,14 @@
 "name": "p0_15_1_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2475,12 +2827,14 @@
 "name": "p1_15_1_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2489,12 +2843,14 @@
 "name": "p0_15_1_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2503,12 +2859,14 @@
 "name": "p1_15_1_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2517,12 +2875,14 @@
 "name": "p0_15_1_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 1, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2531,12 +2891,14 @@
 "name": "p1_15_2_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2545,12 +2907,14 @@
 "name": "p0_15_2_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2559,12 +2923,14 @@
 "name": "p1_15_2_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2573,12 +2939,14 @@
 "name": "p0_15_2_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2587,12 +2955,14 @@
 "name": "p1_15_2_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2601,12 +2971,14 @@
 "name": "p0_15_2_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2615,12 +2987,14 @@
 "name": "p1_15_2_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2629,12 +3003,14 @@
 "name": "p0_15_2_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2643,12 +3019,14 @@
 "name": "p1_15_2_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2657,12 +3035,14 @@
 "name": "p0_15_2_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 2, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2671,12 +3051,14 @@
 "name": "p1_15_3_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2685,12 +3067,14 @@
 "name": "p0_15_3_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2699,12 +3083,14 @@
 "name": "p1_15_3_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2713,12 +3099,14 @@
 "name": "p0_15_3_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2727,12 +3115,14 @@
 "name": "p1_15_3_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2741,12 +3131,14 @@
 "name": "p0_15_3_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2755,12 +3147,14 @@
 "name": "p1_15_3_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2769,12 +3163,14 @@
 "name": "p0_15_3_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2783,12 +3179,14 @@
 "name": "p1_15_3_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2797,12 +3195,14 @@
 "name": "p0_15_3_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 3, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2811,12 +3211,14 @@
 "name": "p1_15_4_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2825,12 +3227,14 @@
 "name": "p0_15_4_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2839,12 +3243,14 @@
 "name": "p1_15_4_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2853,12 +3259,14 @@
 "name": "p0_15_4_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2867,12 +3275,14 @@
 "name": "p1_15_4_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2881,12 +3291,14 @@
 "name": "p0_15_4_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2895,12 +3307,14 @@
 "name": "p1_15_4_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2909,12 +3323,14 @@
 "name": "p0_15_4_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2923,12 +3339,14 @@
 "name": "p1_15_4_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2937,12 +3355,14 @@
 "name": "p0_15_4_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 4, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2951,12 +3371,14 @@
 "name": "p1_15_5_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2965,12 +3387,14 @@
 "name": "p0_15_5_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2979,12 +3403,14 @@
 "name": "p1_15_5_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -2993,12 +3419,14 @@
 "name": "p0_15_5_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3007,12 +3435,14 @@
 "name": "p1_15_5_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3021,12 +3451,14 @@
 "name": "p0_15_5_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3035,12 +3467,14 @@
 "name": "p1_15_5_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3049,12 +3483,14 @@
 "name": "p0_15_5_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3063,12 +3499,14 @@
 "name": "p1_15_5_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3077,12 +3515,14 @@
 "name": "p0_15_5_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 5, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3091,12 +3531,14 @@
 "name": "p1_15_6_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3105,12 +3547,14 @@
 "name": "p0_15_6_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3119,12 +3563,14 @@
 "name": "p1_15_6_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3133,12 +3579,14 @@
 "name": "p0_15_6_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3147,12 +3595,14 @@
 "name": "p1_15_6_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3161,12 +3611,14 @@
 "name": "p0_15_6_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3175,12 +3627,14 @@
 "name": "p1_15_6_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3189,12 +3643,14 @@
 "name": "p0_15_6_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3203,12 +3659,14 @@
 "name": "p1_15_6_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3217,12 +3675,14 @@
 "name": "p0_15_6_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 6, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3231,12 +3691,14 @@
 "name": "p1_15_7_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3245,12 +3707,14 @@
 "name": "p0_15_7_ruins",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"ruins\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3259,12 +3723,14 @@
 "name": "p1_15_7_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3273,12 +3739,14 @@
 "name": "p0_15_7_xiong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xiong\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3287,12 +3755,14 @@
 "name": "p1_15_7_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3301,12 +3771,14 @@
 "name": "p0_15_7_xuangong",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"xuangong\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3315,12 +3787,14 @@
 "name": "p1_15_7_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3329,12 +3803,14 @@
 "name": "p0_15_7_liubo",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"liubo\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3343,12 +3819,14 @@
 "name": "p1_15_7_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "1",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"1",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
@@ -3357,12 +3835,14 @@
 "name": "p0_15_7_tiangui",
 "ver": "n",
 "kind": "cmd",
-"file": "tests/pilot-wrap.cjs",
+"file": "ks-trail-runs.cjs",
+"env": {
+"QA_PILOT": "0",
+"QA_CLASS": "mage",
+"QA_TI": "0",
+"QA_XP": "6"
+},
 "args": [
-"0",
-"mage",
-"0",
-"6",
 "[{\"id\": \"tiangui\", \"wk\": 7, \"lv\": 15, \"gear\": \"T2\"}]"
 ],
 "sec": 8
