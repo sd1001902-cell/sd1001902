@@ -19,7 +19,7 @@ function ydFaceStart(g,b,s,extra=false){
   const pull=()=>pool.splice((g.rnd()*pool.length)|0,1)[0];
   const fixed=!s.rounds&&!g.heroic;
   const list=extra?[pool[0]]:fixed?['eye','eye']:[pull(),pull()];
-  const q=s.dig={at:g.t,until:g.t+9,list,extra,dmg:[0,0],need:b.hpMax*(g.heroic?.034:.012)};
+  const q=s.dig={at:g.t,until:g.t+9,list,extra,dmg:[0,0],need:b.hpMax*(g.heroic?.029:.012)};
   if(!extra)bpRound(g);
   b.swing=null;b.bc={id:'dig',n:'凿窍 · '+list.map(k=>ydFaceInfo[k][0]).join(' / '),t:0,dur:9,intr:0,hard:1,ab:{}};b.wind=9;
   khCall(g,'dig',extra?'最后一窍 · 凿开会流血':'站在想凿的一侧打')

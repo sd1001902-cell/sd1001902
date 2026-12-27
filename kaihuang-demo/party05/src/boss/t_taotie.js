@@ -168,7 +168,7 @@ function ydTaoInhale(g,b,s){
   bpRound(g);
   const list=liveP(g).filter(p=>p!==g.player&&roleOf(p)==='dps').sort((p,q)=>q.hp/q.hpMax-p.hp/p.hpMax);
   // 嘴在首领朝向一侧。锁定张嘴的位置，留出绕到背面躲吸的路线。
-  s.go={...ydPolar(b,b.face,b.r+12),at:g.t,until:g.t+6,crew:list.slice(0,2),extra:list[2]};
+  s.go={...ydPolar(b,b.face,b.r+12),at:g.t,until:g.t+6,crew:list.slice(0,2),extra:list[2],spare:list[3]};
   b.wind=6;b.swing=null;b.bc={id:'suck',n:'入腹',t:0,dur:6,intr:0,hard:1,ab:{}};
   s.next=g.t+(s.phase===3?30:38);
   khCall(g,'inhale','靠近嘴进腹，坦克绕到背后')
@@ -222,7 +222,10 @@ khPlan('t_taotie',{
         s.go.checked=true;
         // 英雄里玩家是输出就得自己进，没人替。坦克、治疗和倒地时仍由第三名队友补上。
         const own=g.heroic&&g.player.alive&&roleOf(g.player)==='dps';
-        if(s.go.extra&&!own&&(!g.player.alive||dist(g.player,s.go)>80))s.go.crew.push(s.go.extra)
+        // 英雄胃结要三个输出。带队的坦克、治疗进去也顶不上一个输出，所以照样补人，自己没进的再多备一个，免得队友一漏就怪到他头上。
+        const out=!g.player.alive||dist(g.player,s.go)>80,help=g.heroic&&g.player.alive&&!own;
+        if(s.go.extra&&!own&&(out||help))s.go.crew.push(s.go.extra);
+        if(s.go.spare&&help&&out)s.go.crew.push(s.go.spare)
       }
       if(g.t>=s.go.until)ydTaoEnter(g,b,s)
     }

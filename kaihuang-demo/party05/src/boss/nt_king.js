@@ -17,6 +17,8 @@
     for(const id in n.log)if(g.t-n.log[id]<=12&&(!best||SK[id].cd>SK[best].cd||SK[id].cd===SK[best].cd&&n.log[id]>n.log[best]))best=id;
     return best
   }
+  // 英雄里被偷的人要亲手夺回。人倒了，或者正顶着伪王走不开，由队友代劳。
+  const self=g=>g.heroic&&g.player.alive&&g.tank!==g.player;
   function take(g,b,n){
     const p=g.player,gift=n.gift;
     const id=gift?.id||favourite(g,n)||n.recent||(p.sk.includes('r_exec')?'r_exec':p.sk.find(k=>stealable(p,k)))||
@@ -31,7 +33,7 @@
     const j=ntJob(g,b,'king',9);
     Object.assign(j,{guard:q.id,id,gift,chain:ntLine(g,q,b,'#dd9bfe'),age:0,mine:false});
     n.lock={id,until:j.until};
-    ntSay(g,'你的'+SK[id].n+'被偷了 · '+(g.heroic?'亲手打影卫夺回':'控制或击杀影卫'),j.until);
+    ntSay(g,'你的'+SK[id].n+'被偷了 · '+(self(g)?'亲手打影卫夺回':g.tank===p&&g.heroic?'拖开伪王，队友去夺':'控制或击杀影卫'),j.until);
     if(gift)n.fury=g.t+9;
     else if(isTank(g,p))j.toll='armor';
     else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)j.toll='heal';
@@ -55,8 +57,8 @@
     if(q.bc)q.bc.t=Math.min(j.age,9);
     const broke=!q.alive||!q.bc||q.stun>0||hasBuff(q,'root');
     if(!broke&&j.age<9&&t<j.until-1e-6)return;
-    // 英雄：被偷的人自己没碰过影卫，队友破了也不算夺回。人倒了就由队友代劳。
-    const ok=broke&&(!g.heroic||j.mine||!p.alive);
+    // 该亲手夺的人没碰过影卫，队友破了也不算夺回。
+    const ok=broke&&(j.mine||!self(g));
     const scar={x:q.x,y:q.y};
     ntDismiss(g,j.guard);ntDrop(g);
     if(ok){
@@ -91,7 +93,7 @@
       return ntWalkTo(g,u,ntNear(b,b.x+dcos(a)*151,b.y+dsin(a)*151),14)
     }
     const r=ntReacts(g,u,j);
-    if(!r.forgot&&g.t>=j.t0+(u===g.player?r.late:Math.max(r.late,(g.heroic&&!j.mine&&g.player.alive?6.4:4.2)+u.id%3*.3))){
+    if(!r.forgot&&g.t>=j.t0+(u===g.player?r.late:Math.max(r.late,(self(g)&&!j.mine?6.4:4.2)+u.id%3*.3))){
       u.target=q.id;
       const intr=u.sk.find(k=>SK[k]?.intr&&!u.cds[k]);
       if(intr)castSk(g,u,intr);
@@ -141,7 +143,7 @@
       start(g,b,n){n.next=g.t+25;n.beat=g.t+12;n.title='偷招';n.log={}},
       tick,duty,top,rest:(g,b,n,e)=>!!e.ntPart,
       // 英雄里队友先等被偷的人出手，最多等到第六秒，免得抢在前面把影卫打没。
-      target(g,b,n,u){return u===g.tank||u!==g.player&&n.cast&&g.t<n.cast.t0+(g.heroic&&!n.cast.mine&&g.player.alive?6:3)?b:g.byId[n.cast?.guard]||b},
+      target(g,b,n,u){return u===g.tank||u!==g.player&&n.cast&&g.t<n.cast.t0+(self(g)&&!n.cast.mine?6:3)?b:g.byId[n.cast?.guard]||b},
       status(g,b,n){
         if(n.cast)return '献星 '+Math.max(0,9-n.cast.age).toFixed(1)+'秒 · 破影卫';
         if(n.prize?.until>g.t)return SK[n.prize.id].n+' ×2.2 · '+Math.ceil(n.prize.until-g.t)+'秒';

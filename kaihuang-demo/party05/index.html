@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="36123388a4d3">
+<meta name="kh-ver" content="bb298397265f">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -79577,6 +79577,7 @@ let best='';
 for(const id in n.log)if(g.t-n.log[id]<=12&&(!best||SK[id].cd>SK[best].cd||SK[id].cd===SK[best].cd&&n.log[id]>n.log[best]))best=id;
 return best
 }
+const self=g=>g.heroic&&g.player.alive&&g.tank!==g.player;
 function take(g,b,n){
 const p=g.player,gift=n.gift;
 const id=gift?.id||favourite(g,n)||n.recent||(p.sk.includes('r_exec')?'r_exec':p.sk.find(k=>stealable(p,k)))||
@@ -79591,7 +79592,7 @@ q.bc={id:'shadow',t:0,dur:9,intr:1,n:'献星 · '+SK[id].n};q.act='cast';q.actT=
 const j=ntJob(g,b,'king',9);
 Object.assign(j,{guard:q.id,id,gift,chain:ntLine(g,q,b,'#dd9bfe'),age:0,mine:false});
 n.lock={id,until:j.until};
-ntSay(g,'你的'+SK[id].n+'被偷了 · '+(g.heroic?'亲手打影卫夺回':'控制或击杀影卫'),j.until);
+ntSay(g,'你的'+SK[id].n+'被偷了 · '+(self(g)?'亲手打影卫夺回':g.tank===p&&g.heroic?'拖开伪王，队友去夺':'控制或击杀影卫'),j.until);
 if(gift)n.fury=g.t+9;
 else if(isTank(g,p))j.toll='armor';
 else if(SK[id].tg==='ally'||id==='p_prayer'&&!p.flags.t_hexflame)j.toll='heal';
@@ -79615,7 +79616,7 @@ if(p.alive&&p.target===q.id)j.mine=true;
 if(q.bc)q.bc.t=Math.min(j.age,9);
 const broke=!q.alive||!q.bc||q.stun>0||hasBuff(q,'root');
 if(!broke&&j.age<9&&t<j.until-1e-6)return;
-const ok=broke&&(!g.heroic||j.mine||!p.alive);
+const ok=broke&&(j.mine||!self(g));
 const scar={x:q.x,y:q.y};
 ntDismiss(g,j.guard);ntDrop(g);
 if(ok){
@@ -79648,7 +79649,7 @@ const a=datan2(b.y-q.y,b.x-q.x);
 return ntWalkTo(g,u,ntNear(b,b.x+dcos(a)*151,b.y+dsin(a)*151),14)
 }
 const r=ntReacts(g,u,j);
-if(!r.forgot&&g.t>=j.t0+(u===g.player?r.late:Math.max(r.late,(g.heroic&&!j.mine&&g.player.alive?6.4:4.2)+u.id%3*.3))){
+if(!r.forgot&&g.t>=j.t0+(u===g.player?r.late:Math.max(r.late,(self(g)&&!j.mine?6.4:4.2)+u.id%3*.3))){
 u.target=q.id;
 const intr=u.sk.find(k=>SK[k]?.intr&&!u.cds[k]);
 if(intr)castSk(g,u,intr);
@@ -79696,7 +79697,7 @@ reset(g,b,s){if(!s.claimed)s.hard=false},
 area:{
 start(g,b,n){n.next=g.t+25;n.beat=g.t+12;n.title='偷招';n.log={}},
 tick,duty,top,rest:(g,b,n,e)=>!!e.ntPart,
-target(g,b,n,u){return u===g.tank||u!==g.player&&n.cast&&g.t<n.cast.t0+(g.heroic&&!n.cast.mine&&g.player.alive?6:3)?b:g.byId[n.cast?.guard]||b},
+target(g,b,n,u){return u===g.tank||u!==g.player&&n.cast&&g.t<n.cast.t0+(self(g)&&!n.cast.mine?6:3)?b:g.byId[n.cast?.guard]||b},
 status(g,b,n){
 if(n.cast)return '献星 '+Math.max(0,9-n.cast.age).toFixed(1)+'秒 · 破影卫';
 if(n.prize?.until>g.t)return SK[n.prize.id].n+' ×2.2 · '+Math.ceil(n.prize.until-g.t)+'秒';
@@ -80100,7 +80101,7 @@ if(!pool.length)return;
 const pull=()=>pool.splice((g.rnd()*pool.length)|0,1)[0];
 const fixed=!s.rounds&&!g.heroic;
 const list=extra?[pool[0]]:fixed?['eye','eye']:[pull(),pull()];
-const q=s.dig={at:g.t,until:g.t+9,list,extra,dmg:[0,0],need:b.hpMax*(g.heroic?.034:.012)};
+const q=s.dig={at:g.t,until:g.t+9,list,extra,dmg:[0,0],need:b.hpMax*(g.heroic?.029:.012)};
 if(!extra)bpRound(g);
 b.swing=null;b.bc={id:'dig',n:'凿窍 · '+list.map(k=>ydFaceInfo[k][0]).join(' / '),t:0,dur:9,intr:0,hard:1,ab:{}};b.wind=9;
 khCall(g,'dig',extra?'最后一窍 · 凿开会流血':'站在想凿的一侧打')
@@ -80693,7 +80694,7 @@ for(const u of c.people)if(u.alive&&u.belly)raidHit(g,b,u,g.heroic?.02:.012,'胃
 function ydTaoInhale(g,b,s){
 bpRound(g);
 const list=liveP(g).filter(p=>p!==g.player&&roleOf(p)==='dps').sort((p,q)=>q.hp/q.hpMax-p.hp/p.hpMax);
-s.go={...ydPolar(b,b.face,b.r+12),at:g.t,until:g.t+6,crew:list.slice(0,2),extra:list[2]};
+s.go={...ydPolar(b,b.face,b.r+12),at:g.t,until:g.t+6,crew:list.slice(0,2),extra:list[2],spare:list[3]};
 b.wind=6;b.swing=null;b.bc={id:'suck',n:'入腹',t:0,dur:6,intr:0,hard:1,ab:{}};
 s.next=g.t+(s.phase===3?30:38);
 khCall(g,'inhale','靠近嘴进腹，坦克绕到背后')
@@ -80746,7 +80747,9 @@ if(s.go){
 if(g.t-s.go.at>=3&&!s.go.checked){
 s.go.checked=true;
 const own=g.heroic&&g.player.alive&&roleOf(g.player)==='dps';
-if(s.go.extra&&!own&&(!g.player.alive||dist(g.player,s.go)>80))s.go.crew.push(s.go.extra)
+const out=!g.player.alive||dist(g.player,s.go)>80,help=g.heroic&&g.player.alive&&!own;
+if(s.go.extra&&!own&&(out||help))s.go.crew.push(s.go.extra);
+if(s.go.spare&&help&&out)s.go.crew.push(s.go.spare)
 }
 if(g.t>=s.go.until)ydTaoEnter(g,b,s)
 }
