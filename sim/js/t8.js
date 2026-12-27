@@ -27,6 +27,7 @@ function one8(o){
   if(up){const W=SAVE.soc;for(const m of CH.meetStone['10_0'])if(m&&!m.self){const p=khBotProfile(CH,m.id,m.n,m.c,m.r,40),k=p.key?CH.khCrewGear[p.key]:p.p.kit;k.path={core:up,common:up>1?up-1:1}}}
   const seed=45119+i*1911;reseed(seed);const g=startRaid(dg,boss,seed,{heroic,master}),b=toBoss(g,boss);
   R8=mkRng(seed*7+3);MIS8=new WeakMap();WHO8=g.player;ERR8=err;
+  if(o.press!=null){for(const id of ['youdu','tianqing','night'])for(const row of KH_RAID_BALANCE[id])for(const q in row)if(Array.isArray(row[q]))row[q][3]=o.press}
   const K=o.k;if(K)for(const u of g.units)if(u.khRaidTune){u.khRaidTune=[u.khRaidTune[0],u.khRaidTune[1]*K[1],u.khRaidTune[2]*K[2]];if(K[0]!==1&&boss!=='nt_dragon'){u.hpMax=Math.round(u.hpMax*K[0]);u.hp=u.hpMax}}
   pull(g,b);for(let k=0;k<60&&!b.combat;k++){tickG(g);crewEvents(g);g.ev.length=0}
   if(o.rage&&g.khDuty?.rage)g.khDuty.rage.limit*=o.rage;
