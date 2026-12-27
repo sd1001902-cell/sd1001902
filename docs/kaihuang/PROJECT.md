@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`b1f7f99c`](https://github.com/sd1001902-cell/sd1001902/commit/b1f7f99cb213aa554ad8b4cf034f9df60d00d48d)。05 入口最近改动 [`b1f7f99c`](https://github.com/sd1001902-cell/sd1001902/commit/b1f7f99cb213aa554ad8b4cf034f9df60d00d48d)，文件哈希 `bef58a91667d14a14a3115f672d4d2e7bd2f71a8`。
+最近游戏提交 2026-12-27 · [`59a66282`](https://github.com/sd1001902-cell/sd1001902/commit/59a66282aafd4441e6d77edd23cd68cb2f3ab6f5)。05 入口最近改动 [`59a66282`](https://github.com/sd1001902-cell/sd1001902/commit/59a66282aafd4441e6d77edd23cd68cb2f3ab6f5)，文件哈希 `f8449cb2b0027748cf284e86b8d79c4360dfdcc6`。
 
 05 源码共 491 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 29](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 统一主修、冷却、治疗、装备占槽、仇恨与承伤，保留玩家手动和首领职责，不改首领基础数值。 / 保留玩家与队友同一套技能和装备结算。24 名首领独立调整两档参数、英雄狂暴和四场机制节奏，满级原装与低级临时换装兼容。
+本次设计记录 · 十名卡点首领在英雄难度第一次整招失误全队重伤、第二次炸团，装备碾压也一样。普通难度只震血不炸团。队友在卡点首领会漏招，随熟练度减少。机制单次伤害封顶，同一招普通不比英雄疼。修正公会离线团本强度、黑龙换坦、橙装阶数，收起发呆栏。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 团本难度四条规矩和炸团
