@@ -39,7 +39,7 @@ const KS_BITE = {
   kunhua: { hp: [1.2, 2, 2.6, 3.2], heal: [.03, .055, .075, .095] },               // 小鲲多厚，回去一只给首领回几成血
   jiuying: { hit: [.18, .28, .38, .50], heal: [.08, .12, .16, .20] },
 };
-const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10;
+const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10, KS_FED = 3;
 function ksBite(G, aff, key) {
   const v = KS_BITE[aff][key], lv = clamp(G.ks.lv, KS_BITE_LV[0], KS_BITE_LV[3]);
   let i = 0; while (i < 2 && lv > KS_BITE_LV[i + 1]) i++;
@@ -499,8 +499,9 @@ function ksCastDone(G, e, c) {
   ev(G, { k: 'ksScream', u: e.id });
   for (const u of G.party) ksAffHit(G, e, u, ksBite(G, 'jiuying', 'hit'));
   const heal = ksBite(G, 'jiuying', 'heal');
-  for (const m of G.units) if (m.team === 1 && m.alive && m.combat && m.kind !== 'boss' && !m.sumBy && dist(m, e) <= 420) {
-    m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * heal)); ev(G, { k: 'ksHeal', u: m.id });
+  // 同一只怪最多回 KS_FED 次。不封顶的话，输出全倒、只剩坦克和治疗时回得比打得快，打不完也灭不了。
+  for (const m of G.units) if (m.team === 1 && m.alive && m.combat && m.kind !== 'boss' && !m.sumBy && !(m.ksFed >= KS_FED) && dist(m, e) <= 420) {
+    m.ksFed = (m.ksFed || 0) + 1; m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * heal)); ev(G, { k: 'ksHeal', u: m.id });
   }
 }
 // 九婴啼的打断：派一个能断的队友，按他对这个本这个词缀的熟练决定会不会漏
