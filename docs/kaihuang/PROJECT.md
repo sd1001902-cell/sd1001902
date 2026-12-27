@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-27 · [`47733cf8`](https://github.com/sd1001902-cell/sd1001902/commit/47733cf88875bd7c7e8a2d8cc91883a39aa8b07a)。05 入口最近改动 [`47733cf8`](https://github.com/sd1001902-cell/sd1001902/commit/47733cf88875bd7c7e8a2d8cc91883a39aa8b07a)，文件哈希 `d4b1af4283e0149e2f05947fbacb95c79e302735`。
+最近游戏提交 2026-12-27 · [`21a26323`](https://github.com/sd1001902-cell/sd1001902/commit/21a26323844ee4229e0c82c00e3abddc0fa0fc48)。05 入口最近改动 [`21a26323`](https://github.com/sd1001902-cell/sd1001902/commit/21a26323844ee4229e0c82c00e3abddc0fa0fc48)，文件哈希 `d913ec59bd9cc1b75ad53a3bf2a431c43dfdf644`。
 
-05 源码共 496 个文件（含图片），按目录列出数量。
+05 源码共 515 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 239](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 25](../../kaihuang-demo/party05/src/raid/) · [render · 33](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 33](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 253](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 28](../../kaihuang-demo/party05/src/raid/) · [render · 35](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 33](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 复用五人本、秘境和团本的地图与山海志掉落数据。点首领可查攻略，点地名仍可选路。按职责、难度和层数给提示，查阅时暂停战斗。
+本次设计记录 · 天倾墟 16 区沿桥通行，永夜王庭 17 区保留双翼合流、吊桥和晨光。实景、寻路和小地图共用地形，沿用原首领与周进度。
 <!-- /kh:auto -->
 
 ## 2026-12-27 · 天倾墟与永夜王庭战斗地图
