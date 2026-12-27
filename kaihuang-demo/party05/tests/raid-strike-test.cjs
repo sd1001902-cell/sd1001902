@@ -15,20 +15,31 @@ function strikeTest(){
   const lift=g=>{const a=g.party.filter(u=>!u.alive);for(const u of g.party)u.alive=true;full(g);g.state='play';return a};
   const wipes=g=>g.ev.filter(e=>e.k==='bpWipe').length;
   function pull(g,b){
-    g.party.forEach((u,i)=>{u.x=u.px=b.x+(i-5)*16;u.y=u.py=b.y+105+i*4});
-    g.player.target=b.id;engage(g,b,g.player);raidMapTick(g,TICK);
+    if(g.crown&&(b.mob==='nt_king'||b.mob==='nt_dragon')){
+      // 王座和攀城要先播放完入场，直接 engage 会被入口拦住。
+      ntMoveParty(g,g.map.regions[3],[b.arena.x,b.arena.y+125]);
+      ntDistrictTick(g,0,true);
+      assert.equal(raidPullTarget(g)?.id,b.id);
+      g.input.pull=1;g.input.ntPullId=b.id;
+      for(let i=0;i<Math.ceil(6/TICK)&&!g.seal;i++)tickG(g);
+      assert.equal((b.mob==='nt_king'?g.crownKing:g.crownClimb).phase,'ready');
+      tickG(g);
+    }else{
+      g.party.forEach((u,i)=>{u.x=u.px=b.x+(i-5)*16;u.y=u.py=b.y+105+i*4});
+      g.player.target=b.id;engage(g,b,g.player);raidMapTick(g,TICK);
+    }
     assert.equal(g.seal?.b,b.id,b.mob);
     if(!g.bp&&KH_PLANS[b.mob])bpBegin(g,b);
     g.seal.closed=1;for(const u of g.party)u.sealIn=1;
     if(b.mob.startsWith('nt_')){ntStart(g,b);NT_TERROR.mute(g.night)}
     b.swing=null;b.stun=0;full(g);
   }
-  function scene(mob,{heroic=true,cls='mage',ti=1,tier='',seed=45119}={}){
+  function scene(mob,{heroic=true,cls='mage',ti=1,tier='',seed=45119,crown}={}){
     let ch;
     if(tier)ch=outfit(tier,cls,ti);
     else{ch=newChar('seal','human',cls,'卡点');ch.lv=40;lvLearn(ch)}
     const dg=raidOf(mob),list=raidBosses(dg);
-    const g=newDungeon(charStats(ch),dg,seed,{from:0,done:list.slice(0,list.indexOf(mob)),heroic});
+    const g=newDungeon(charStats(ch),dg,seed,{from:0,crown,done:list.slice(0,list.indexOf(mob)),heroic});
     if(g.dg.m7&&!g.m7)m7Init(g);
     for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
     const b=g.bossU.find(u=>u.mob===mob);
@@ -188,10 +199,17 @@ function strikeTest(){
     run(c,3.1);assert.equal(s.go.crew.length,own?2:3,cls+' 进肚人数');checks++
   }
   expect('t_taotie',1,'胃结没打破','me');
-  // 英雄胃结三个人才打得破，比普通厚一倍以上（按首领生命占比）。
+  // 饕餮本体加血后，胃结改按新本体占比。两种难度都只有十六秒，英雄需要更高的实际输出。
   {
-    const part=heroic=>{const c=scene('t_taotie',{heroic}),{g,b}=c,s=g.bp;s.next=g.t;run(c,TICK);g.t=s.go.until-TICK;at(g.player,s.go);run(c,TICK*2);return s.belly.mob.hpMax/b.hpMax};
-    assert(part(true)>part(false)*2);
+    const stomach=heroic=>{
+      const c=scene('t_taotie',{heroic}),{g,b}=c,s=g.bp;
+      s.next=g.t;run(c,TICK);g.t=s.go.until-TICK;at(g.player,s.go);run(c,TICK*2);
+      const {mob,at:entered,end}=s.belly;
+      assert.equal(end-entered,16);
+      assert.equal(mob.hpMax,Math.round(b.hpMax*(heroic?.0065:.005)));
+      return mob.hpMax;
+    };
+    assert(stomach(true)>stomach(false)*1.7,'英雄胃结实际生命应比普通高至少七成');checks++
   }
   // 叔戈：英雄五招错两招就算失手，只错一招不算。
   expect('tq_ge',1,'站着不动','me');
@@ -312,9 +330,9 @@ function strikeTest(){
   }
   if(heavy.length)wrong.push('王庭第一次关键失误就把满血的人打死（ntFaultWave 的百分比没除掉首领机制倍率）：'+heavy.join('，'));
 
-  // —— 伪王：英雄里被偷的人要亲手碰过影卫，队友破了不算；人倒了由队友代劳。普通谁破都算 ——
+  // —— 伪王旧版亲手夺回规则（演武场）：英雄里被偷的人要亲手碰过影卫，队友破了不算；人倒了由队友代劳。普通谁破都算 ——
   for(const [heroic,mine,alive,ok] of [[true,true,true,true],[true,false,true,false],[true,false,false,true],[false,false,true,true]])for(const hand of ['kill','stun']){
-    const {g,b,p}=scene('nt_king',{heroic}),n=g.night,tick=()=>{g.t+=TICK;ntArea('nt_king').tick(g,b,n,TICK)};
+    const {g,b,p}=scene('nt_king',{heroic,crown:false}),n=g.night,tick=()=>{g.t+=TICK;ntArea('nt_king').tick(g,b,n,TICK)};
     n.beat=Infinity;n.next=g.t;tick();
     const j=n.cast,q=g.byId[j.guard],mate=mates(g,1)[0];p.target=b.id;tick();assert.equal(j.mine,false);
     if(mine)dealDmg(g,p,q,1,{raw:1,nocrit:1});
@@ -329,7 +347,7 @@ function strikeTest(){
   }
   // 没人破影卫，英雄普通都算献星；普通不记失误次数。
   for(const heroic of [true,false]){
-    const {g,b}=scene('nt_king',{heroic}),n=g.night;n.beat=Infinity;n.next=g.t;ntArea('nt_king').tick(g,b,n,TICK);
+    const {g,b}=scene('nt_king',{heroic,crown:false}),n=g.night;n.beat=Infinity;n.next=g.t;ntArea('nt_king').tick(g,b,n,TICK);
     g.t=n.cast.until;full(g);ntArea('nt_king').tick(g,b,n,TICK);assert.equal(n.won,0);assert.equal(n.faults||0,heroic?1:0);checks++
   }
 

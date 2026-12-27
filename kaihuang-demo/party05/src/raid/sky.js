@@ -89,7 +89,7 @@ function mech7Tick(G, dt) {
 /* 一只带 m7 的怪倒了：相柳的头留断颈、化蛇留蜕、祝从和三祝承咒 */
 function m7Died(G, e) {
   e.m7dd = 1; const M = G.m7;
-  const rg = e.def.m7.find(a => a.k === 'regrow'); if (rg) { M.stumps.push({ s: 0, mob: e.mob, lv: e.lv, pack: e.pack, x: e.x, y: e.y, t: rg.t, dur: rg.t, need: rg.seal, p: 0, r: rg.r, back: rg.back, by: 0, kind: 'slough', pk: e.pk, pkOff: e.pkOff }); ev(G, { k: 'm7slough', x: e.x, y: e.y }) }
+  const rg = e.def.m7.find(a => a.k === 'regrow'); if (rg) { M.stumps.push({ s: 0, mob: e.mob, lv: e.lv, pack: e.pack, x: e.x, y: e.y, t: rg.t, dur: rg.t, need: rg.seal, p: 0, r: rg.r, back: rg.back, by: 0, kind: 'slough', pk: e.pk, pkOff: e.pkOff, origin: e.landKey ? e.id : 0 }); ev(G, { k: 'm7slough', x: e.x, y: e.y }) }
   if (e.def.m7.some(a => a.k === 'inherit')) { const L = M.us.filter(u => u !== e && u.alive && u.pack === e.pack && u.def.m7.some(a => a.k === 'inherit')); for (const u of L) u.dmgK *= e.def.m7.find(a => a.k === 'inherit').dmg; if (L.length) ev(G, { k: 'm7inheritS', u: e.id, to: L.map(u => u.id) }) }
   const main = e.m7main ? G.byId[e.m7main] : null;
   if (main && main.m7c) { const L = m7Council(G, main).filter(u => u !== e && m7Live(u)); if (L.length) { m7Inherit(G, e, L); if (G.boss === e || !m7Live(G.boss)) G.boss = L[0] }
@@ -348,22 +348,41 @@ function m7Heads(G, e, a, dt) {
   H.g -= dt; if (H.g <= 0) { H.g = a.grow; if (n < a.max) { const i = m7FreeSlot(G, e, -1); if (i >= 0) { m7Head(G, e, i); ev(G, { k: 'm7grow', u: e.id }) } } }
 }
 /* —— 断颈、蜕：派一个人去站（电脑里挑最近的输出；手动的玩家自己去也算），站够了封住；没封住就长回来 —— */
+// 清完最后一只后 AI 走出战路径，仍要把已经分到的蜕踩完。
+// 桥边按实际通路绕行，入圈后先站稳，让其他队友继续输出、前进。
+function khSloughDuty(G,u){
+  if(G.seal||!G.m7?.stumps.length||u===G.player||!u.alive)return 0;
+  const s=G.m7.stumps.find(z=>z.origin&&z.by===u.id);
+  if(!s)return 0;
+  u.ai.goal=null;dutyHold(u);
+  if(dist(u,s)<=s.r*.74){u.mx=u.my=u.togo=0;return 2}
+  if(u.cast&&!khMgDodge(G,u))cancelCast(G,u);
+  navTo(G,u,s.x,s.y,s.r*.55);
+  return 1
+}
 function m7Sealer(G, S) {
   const M = G.m7; let best = null, bd = 1e9;
-  for (const q of G.party) if (q.alive && !isTank(G, q) && (q.kind === 'bot' || G.auto) && !M.stumps.some(o => o !== S && o.by === q.id)) { const d = dist(q, S) + (roleOf(q) === 'heal' ? 400 : 0) + (M.teth.some(T => T.a === q.id || T.b === q.id) ? 600 : 0); if (d < bd) { bd = d; best = q } }
+  for (const q of G.party) if (q.alive && (!S.origin||!(q.swal>0||q.stun>0)) && !isTank(G, q) && (q.kind === 'bot' || G.auto) && !M.stumps.some(o => o !== S && o.by === q.id)) { const d = dist(q, S) + (roleOf(q) === 'heal' ? 400 : 0) + (M.teth.some(T => T.a === q.id || T.b === q.id) ? 600 : 0); if (d < bd) { bd = d; best = q } }
   return best;
 }
 function m7Stumps(G, dt) {
   const M = G.m7; if (!M.stumps.length) return;
   for (let i = M.stumps.length - 1; i >= 0; i--) {
     const S = M.stumps[i], B = S.s ? G.byId[S.s] : null; if (S.s && (!B || !B.alive || B.reset)) { M.stumps.splice(i, 1); continue }
-    const by = G.byId[S.by]; if (!by || !by.alive) { S.khMine = false; const q = m7Sealer(G, S); S.by = q ? q.id : 0 }
+    const by = G.byId[S.by]; if (!by || !by.alive || (S.origin&&(by.swal>0||by.stun>0))) { S.khMine = false; const q = m7Sealer(G, S); S.by = q ? q.id : 0 }
     const on = G.party.filter(p => (!S.khMine || G.player === p) && p.alive && len2(p.x - S.x, p.y - S.y) <= S.r + p.r * .5);
     if (on.length) { S.p += dt; if (S.blood) { S.acc += dt; if (S.acc >= .5) { S.acc -= .5; for (const p of on) { dealDmg(G, B, p, p.hpMax * S.blood * .5, { raw: 1, khN: '断颈毒血' }); if (G.state !== 'play') return } } }
       if (S.p >= S.need) { M.stumps.splice(i, 1); if (B) B.m7h.slots[S.slot].burnt = G.t + 45; ev(G, { k: 'm7sealOk', mine: S.khMine ? 1 : 0, x: S.x, y: S.y, kind: S.kind, by: on[0].id }); continue } }
     S.t -= dt; if (S.t > 0) continue; M.stumps.splice(i, 1);
     if (S.kind === 'neck') { if (!B || !B.m7h) continue; const a = B.m7h.a; let n = m7HeadN(G, B), got = 0; if (n < a.max) { m7Head(G, B, S.slot); n++; got++ } if (n < a.max) { const j = m7FreeSlot(G, B, S.slot); if (j >= 0) { m7Head(G, B, j); got++ } } ev(G, { k: 'm7regrow', mine: S.khMine ? 1 : 0, u: B.id, x: S.x, y: S.y, n: got }) }
-    else { const e = mkMob(G, S.mob, S.lv, S.x, S.y, { hpK: G.map ? G.map.hpK : 1, dmgK: G.map ? G.map.dmgK : 1, pack: S.pack }); e.hp = Math.round(e.hpMax * S.back); e.pk = S.pk; e.pkOff = S.pkOff; m7Scan(G); let t = null, bd = 1e9; for (const p of G.party) if (p.alive) { const d = dist(p, e); if (d < bd) { bd = d; t = p } } if (t) engage(G, e, t); ev(G, { k: 'm7revive', x: S.x, y: S.y, u: e.id }) }
+    else { const e = mkMob(G, S.mob, S.lv, S.x, S.y, { hpK: G.map ? G.map.hpK : 1, dmgK: G.map ? G.map.dmgK : 1, pack: S.pack }); e.hp = Math.round(e.hpMax * S.back); e.pk = S.pk; e.pkOff = S.pkOff;
+      if(S.origin){
+        // 踩蜕失败只孵化一次残体。保留沿途拦截，不重复计数、掉装或继续产蜕。
+        e.sumBy=S.origin;
+        e.def={...e.def,m7:e.def.m7.filter(a=>a.k!=='regrow')};
+        e.pk.team.push(e);
+      }
+      m7Scan(G); let t = null, bd = 1e9; for (const p of G.party) if (p.alive) { const d = dist(p, e); if (d < bd) { bd = d; t = p } } if (t) engage(G, e, t); ev(G, { k: 'm7revive', x: S.x, y: S.y, u: e.id }) }
   }
 }
 /* —— 九首齐啸：全团掉「头数 × pct」（一个头都没有也吼一声，算 0.3 个） —— */
@@ -433,6 +452,7 @@ function mech7Duty(G, u) {
     else if (u !== cat && u.id !== ge.target) { const dc = dist(cat, ge), du = dist(u, ge);
       if (du > dc - 70) { const k = Math.max(ge.r + 40, dc - 140) / (du || 1), g = { x: ge.x + (u.x - ge.x) * k, y: ge.y + (u.y - ge.y) * k, r: u.r }; clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 }
       const L = { x0: ge.x, y0: ge.y, tx: cat.x, ty: cat.y, a: R.a }; if (m7GoreIn(L, u, ge.r)) { const dx = cat.x - ge.x, dy = cat.y - ge.y, l = len2(dx, dy) || 1, sg = ((u.x - ge.x) * dy - (u.y - ge.y) * dx) > 0 ? 1 : -1, g = { x: u.x + dy / l * 90 * sg, y: u.y - dx / l * 90 * sg, r: u.r }; clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } } }
+  if(G.landForces){const duty=khSloughDuty(G,u);if(duty)return duty}
   /* 断颈、蜕：派到我了就去站着 */
   for (const S of M.stumps) if (S.by === u.id) { dutyHold(u); return moveTo(u, S.x, S.y, Math.max(8, S.r * .45)) ? 2 : 1 }
   /* 三祝：两个坦克把两个祝拉到场地两头（沉祝往西、腥祝往东），潮祝站在北边的石台上不动 */

@@ -174,6 +174,17 @@ function khCheckImport(save,repair=false){
   }
   function week(w){
     need(obj(w)&&int(w.wk)&&list(w.done)&&w.done.every(boss),'团本进度异常');
+    if(w.khMarch!==undefined){
+      need(obj(w.khMarch),'沿途进度异常');
+      for(const [id,state] of Object.entries(w.khMarch)){
+        need(own(KH_MARCH_ITEMS,id)&&obj(state),'守军记录异常');
+        for(const [k,format,limit] of [['dead',/^(guard|reserve|elite|event)\d{1,2}-\d{1,2}$/,256],
+            ['elite',/^[1-6]$/,6],['clear',/^(guard|reserve|elite|event)\d{1,2}$/,36]]){
+          const a=state[k];
+          need(list(a,limit)&&a.every(v=>typeof v==='string'&&format.test(v))&&new Set(a).size===a.length,'守军进度损坏')
+        }
+      }
+    }
     if(w.khLandVisit!==undefined){
       need(obj(w.khLandVisit),'分区记录异常');
       for(const [id,v] of Object.entries(w.khLandVisit)){
@@ -305,6 +316,8 @@ function khCheckImport(save,repair=false){
     for(const [id,n] of Object.entries(ch.dg))need(boss(id)&&int(n),'首领击杀记录异常');
     if(ch.zone)need(own(ZONES,ch.zone),'地图记录异常');
     if(ch.raid)week(ch.raid);
+    if(ch.khMarch!==undefined)need(obj(ch.khMarch)&&Object.entries(ch.khMarch).every(([id,v])=>
+      own(KH_MARCH_ITEMS,id)&&ntCourtPace(v)===v),'团本策略异常');
     if(ch.khHeroWeek!==undefined)heroWeek(ch.khHeroWeek);
     if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
     if(ch.khRaidTrial!==undefined){

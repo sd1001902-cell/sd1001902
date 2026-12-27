@@ -292,7 +292,9 @@ function khVistaGround(c,g,hw,hh){
       khVistaGate(c,h?d.gate.c:d.at,h?d.at:d.gate.c,w.r,h,!!g.gates[w.gate],pal)
     }
   }
-  c.restore();khLandSigns(c,g)
+  c.restore();
+  if(g.dgId==='tianqing')khLandAmbience(c,g,hw,hh);
+  khLandSigns(c,g)
 }
 // 前景按落脚点排入角色队列。玩家走到物件背后时让出视野，首领施法期间减淡近景。
 function khVistaDetail(c,g,o,Z){

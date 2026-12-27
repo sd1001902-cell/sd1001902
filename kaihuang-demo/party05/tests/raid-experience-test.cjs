@@ -34,7 +34,30 @@ function test(){
     check.equal(b.mob,boss);
     check.ok(crewRaidCard(G,team[0]).includes(crewBossName(boss)+' · 熟练 '+crewMasterLabel(crewRaidXP(who,boss))));
     G.tick++;G.t+=TICK;p.x=b.x;p.y=b.y+50;p.target=b.id;
-    engage(G,b,p);dungeonTick(G,TICK);crewEvents(G);G.ev.length=0;
+    // 先验证守军会阻止偷开。熟练度只测首领战，沿途清剿作为已经完成的前置。
+    if(G.landForces){
+      check.ok(khForceBlocked(G,b),boss);
+      check.ok(!raidCanPull(G,b,p));
+      for(const pk of G.landForces.post)if(pk.forceEnd===boss)for(const e of pk.team)m7Gone(e);
+      check.ok(!khForceBlocked(G,b));
+    }else if(G.courtMarch){
+      for(const pk of G.courtMarch.post)if(pk.end===boss.slice(3))
+        for(const e of G.ntLife.groups[pk.life]||[])m7Gone(e);
+      check.ok(!ntCourtBlocked(G,b));
+    }
+    if(G.crown&&(boss==='nt_king'||boss==='nt_dragon')){
+      // 王座和黑龙有入场动作，按正式开战入口等到封场再统计经验。
+      ntMoveParty(G,G.map.regions[3],[b.arena.x,b.arena.y+125]);
+      ntDistrictTick(G,0,true);
+      check.equal(raidPullTarget(G)?.id,b.id,boss);
+      G.input.pull=1;G.input.ntPullId=b.id;
+      for(let i=0;i<Math.ceil(6/TICK)&&!G.seal;i++)tickG(G);
+    }else{
+      check.ok(raidCanPull(G,b,p),boss);
+      engage(G,b,p);dungeonTick(G,TICK);
+    }
+    check.equal(G.seal?.b,b.id,boss);
+    crewEvents(G);G.ev.length=0;
     check.equal(G.khCrew.target,boss);
     return team;
   }

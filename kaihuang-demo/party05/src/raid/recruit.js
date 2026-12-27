@@ -285,6 +285,11 @@ const MEET = (() => {
       case 'back':save(q,false);close(q);if(q.back===openDgPick)q.back(q.heroic);else q.back();return;
       case 'kind':if(v===q.kind)return;if(q.kind!=='ks')save(q,false);setKind(q,v);break;
       case 'modal':q.modal=v;break;
+      case 'marchPace':
+        if(q.modal==='marchPace'&&khMarchSet(CH,q.id,v)){
+          q.modal='';q.hint=KH_MARCH_ORDER[v][1];
+        }
+        break;
       case 'courtPace':
         if(q.id==='night'&&q.modal==='courtPace'&&ntCourtSetPace(CH,v)){
           q.modal='';q.hint=NT_COURT_PACES[v][1];
@@ -444,6 +449,16 @@ const MEET = (() => {
 /* @include raid/keystone-roster.js */
   function overlay(q){
     if(!q.modal)return '';
+    if(q.modal==='marchPace'&&KH_MARCH_ITEMS[q.id]){
+      const pace=ntCourtPace(CH.khMarch?.[q.id]),s=raidWeek(CH,q.heroic).khMarch?.[q.id];
+      const choices=Object.entries(KH_MARCH_ORDER).map(([key,[title,detail]])=>
+        button('marchPace',key,'<b>'+(key===pace?'✓ ':'')+title+'</b><span>'+detail+'</span>',key===pace?'ms-on':'')).join('');
+      return '<div class="ms-mask"><div class="ms-story"><header><b>'+DUNGEON[q.id].n+' · 推进策略</b><span>'+
+        (q.heroic?'英雄':'普通')+' · 清场 '+(s?.clear?.length||0)+' 组 · 具名精英 '+(s?.elite?.length||0)+'/6</span>'+
+        button('modal','','返回','btn')+'</header><div class="ms-grid ms-court">'+choices+'</div>'+
+        '<small>清完一组补 22% 法力。每 6 名普通守军掉一件蓝装，每名具名精英掉专属紫装。背包满时转待领。</small>'+
+        '<small>普通与英雄分别记录，每周一重置。进本后可在设置内切换。</small></div></div>';
+    }
     if(q.modal==='courtPace'&&q.id==='night'){
       const pace=ntCourtPace(CH.ntCourtPace),s=raidWeek(CH,q.heroic).ntCourt;
       const choices=Object.entries(NT_COURT_PACES).map(([key,[title,detail]])=>
@@ -493,6 +508,7 @@ const MEET = (() => {
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
+      (KH_MARCH_ITEMS[q.id]?button('modal','marchPace','策略 · '+KH_MARCH_ORDER[ntCourtPace(CH.khMarch?.[q.id])][0],'btn'):'')+
       (q.id==='night'?button('modal','courtPace','策略 · '+NT_COURT_PACES[ntCourtPace(CH.ntCourtPace)][0],'btn'):'')+
       button('save','','保存阵容','btn')+(q.D.raid?'':button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入'))+
       button('go','','出发','big',!full||!!why)+'</footer>'+overlay(q)+'</div>';

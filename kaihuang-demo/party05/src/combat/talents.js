@@ -593,7 +593,7 @@ function tal2Tick(G, u, dt) {
   if (G.led) G.led.at(u.id, S.rl && S.rl.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.rl && !hasBuff(u, 'immune')) {      // 还光：圣盾结束，记下的伤害一半治疗、一半圣火
     const v = S.rl.acc * .5, al = G.party.filter(p => p.alive && dist(u, p) <= 300), fs = t2foes(G, u, u.x, u.y, 160); S.rl = null;
-    if (v > 0) { for (const p of al) healU(G, u, p, v / al.length, 1); for (const e of fs) dealDmg(G, u, e, v, { raw: 1, thr: 2 }) } ev(G, { k: 't2', e: 'rloff', u: u.id, v: Math.round(v) });
+    if (v > 0) { for (const p of al) healU(G, u, p, v / al.length, 1); for (const e of fs) dealDmg(G, u, e, v, { raw: 1, thr: 2, khReturned: 1 }) } ev(G, { k: 't2', e: 'rloff', u: u.id, v: Math.round(v) });
   }
   if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.loc) {      // 飞蝗

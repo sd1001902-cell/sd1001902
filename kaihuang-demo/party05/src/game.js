@@ -28,6 +28,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/paladin-priest.js */
 /* @include combat/mage-hunter.js */
 /* @include raid/raid-lands.js */
+/* @include raid/land-forces.js */
 /* @include raid/crag-paths.js */
 /* @include raid/navigation.js */
 /* @include raid/mastery.js */
@@ -82,6 +83,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include raid/keystone.js */
 /* @include raid/keystone-records.js */
 /* @include gear/stats.js */
+/* @include raid/land-progress.js */
 /* @include gear/collection.js */
 /* @include gear/workshop.js */
 /* @include gear/vanity.js */
@@ -251,6 +253,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include boss/tq_kunpeng.js */
 /* @include boss/t_taotie.js */
 /* @include boss/balance.js */
+/* @include raid/land-bosses.js */
 /* @include raid/court-bosses.js */
 /* @include core/main.js */
 /* @include render/marsh.js */

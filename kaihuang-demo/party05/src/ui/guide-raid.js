@@ -4,6 +4,10 @@ function khMapRaidGuide(g,id){
   const hero=!!g?.heroic;
   function card(key,skills,extra='',roles){
     const [tank,heal,dps]=roles||khDutyNotes(id,hero);
+    if(KH_LAND_BEATS[id]){
+      const [name,rule,smash]=KH_LAND_BEATS[id];skills.push([name,rule]);
+      extra+='红环倒数结束时'+smash+'命中原坦克，后两阶段注意余震。';
+    }
     if(g?.crown&&NT_PLANS[id]){
       extra+='前排见红圈倒数开减伤。首领血量降至 65% 后，团伤会追加余震。';
     }

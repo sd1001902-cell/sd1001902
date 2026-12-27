@@ -18,7 +18,7 @@
    if(i<0||slots[i].id||s.necks.some(n=>n.i===i)||s.heads.length>=6)return;
    const h=m7Head(g,b,i);
    // 断颈按本体生命比例结算。提高蛇头耐久，避免只延长最后四分之一血量的站桩时间。
-   h.hp=h.hpMax=Math.round(h.hpMax*(g.heroic?.84:.72));
+   h.hp=h.hpMax=Math.round(h.hpMax*(g.heroic?1.15:1.02));
    h.bite=(s.serial++%2===1);
    if(h.bite){h.def={...h.def,n:'噬咬首',noauto:1};h.name='噬咬首';h.biteIn=4}
    else {h.def={...h.def,n:'吐毒首',noauto:1};h.name='吐毒首';h.spitIn=1.6+i*.16}
@@ -64,7 +64,7 @@
          h.m7dd=1;flow(b,h.bpDots);tip(g,s,'neck','断颈 · 踩满一秒半封住，不踩就长两个头');
          s.necks.push({i:h.m7slot,x:slot.x,y:slot.y,t:10,r:50,p:0,acc:0,by:0});
          // 头养得越多，每砍一个越伤本体，齐啸也越疼：想快就多养，想稳就早封。
-         if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*(.045+.005*(s.heads.length+1))));
+         if(b.hp>b.hpMax*.25)b.hp=Math.max(Math.ceil(b.hpMax*.25),b.hp-Math.round(b.hpMax*(.014+.002*(s.heads.length+1))));
          if(s.six!==null&&!s.heads.length&&g.t-s.six<=10){
            stun(b,12,1.3);s.hard=true;s.six=null
          }

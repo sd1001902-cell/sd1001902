@@ -5,7 +5,7 @@ module.exports=function(g,b,s,assert){
     b.stun=0;b.hp=b.hpMax*hp;g.t=s.start+15;s.plan.tick(g,b,s,TICK);
     assert.equal(s.dig.list.length,2);
     if(!g.heroic&&hp===1)assert.deepEqual(s.dig.list,['eye','eye']);
-    const k=s.dig.list[0];p.x=b.x-90;s.plan.hit(g,b,s,p,b,b.hpMax*.013);
+    const k=s.dig.list[0];p.x=b.x-90;s.plan.hit(g,b,s,p,b,b.hpMax*(g.heroic?.019:.011));
     assert(s.open[k]);assert.equal(b.stun,4)
   }
   assert.equal(Object.keys(s.open).length,3);assert(!s.hard);

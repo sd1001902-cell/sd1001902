@@ -101,22 +101,27 @@
      return n
    },
    speed(g,b,s,u){return u.team===0&&s.taken.has('hook')?1.1:1},
-   task(g,b,s,u){return s.fog?.want||s.fog},
+   task(g,b,s,u){return s.fog?.want||s.fog||s.cart},
    tick(g,b,s,dt){
      if((s.change-=dt)<=0)advance(s);
      if((s.strike-=dt)<=0)weapon(g,b,s);
      // 普通队伍若在第三轮之前就打进斩杀期，留足两轮间的恢复时间，提前开第三轮。
      if(!g.heroic&&s.rounds===2&&!s.fog&&s.cd<=16&&b.hp<=b.hpMax*.25)s.cd=0;
+     // 英雄战先亮出车位，给远离车位的成员赶回来的时间。正式落雾后仍要跟紧。
+     if(g.heroic&&s.landPlan&&s.cd<=4.5&&!s.cart){
+       const a=b.arena,q=near(b,s.posts.filter(v=>!s.taken.has(v.id)))||near(b,s.posts);
+       s.cart=pt(a,angle(a,q),a.r*.25);khCall(g,'cart','将起雾 · 向车位靠拢')
+     }
      if((s.cd-=dt)<=0){
        bpRound(g);s.cd+=g.heroic?40:36;
        const a=b.arena,q=near(b,s.posts.filter(q=>!s.taken.has(q.id)))||near(b,s.posts);
-       const start=pt(a,angle(a,q),a.r*.25);
+       const start=s.cart||pt(a,angle(a,q),a.r*.25);s.cart=null;
        s.fog={...start,by:bpLeader(g),t:18,n:0,left:s.posts.length-s.taken.size,pulse:1,away:0,back:0,held:0}
      }
      if(s.fog)drive(g,b,s,s.fog,dt)
    },
    duty(g,b,s,u){
-     const f=s.fog;if(!f)return 0;
+     const f=s.fog;if(!f)return s.cart?walk(g,u,s.cart,75):0;
      if(f.by===u&&f.want){
        if(dist(u,f)>175)return walk(g,u,f,92);
        if(dist(u,f)>120)return 2;
@@ -131,6 +136,7 @@
    },
    ground(c,g,b,s){
      const f=s.fog;
+     if(s.cart)circle(c,s.cart,140,'#ffe4a3','#ffd46417');
      if(f){
        // 雾只压暗地面。人和蚩尤画在雾上面，圈外也看得见谁掉队、它朝哪边。
        const [x,y]=W2S(f.x,f.y),r=140*VIEW.z;
@@ -148,6 +154,7 @@
    },
    draw(c,g,b,s){
      const f=s.fog;
+     if(s.cart)label(c,s.cart,'车位 '+Math.ceil(s.cd),'#ffe9a0',-21);
      if(f?.by)line(c,f,f.by,'#f6e5ae',2);
      for(const q of s.posts)if(!s.taken.has(q.id))label(c,q,names[q.id],s.posture===q?'#ff846d':'#ffeac3',-25);
      if(f?.stop)label(c,f,'拔'+names[f.stop.id]+' '+Math.ceil(4-f.held),'#ffe9a0',-21)

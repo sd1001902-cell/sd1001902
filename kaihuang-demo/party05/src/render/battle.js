@@ -31,8 +31,10 @@ const KH_SHOULDER={badger:1.68,bifang:1.32,qinpi:1.12,tg_dashe:1.12,t_taotie:1.1
 function khBossWidth(u,z){return anDim(u,z)[0]*(KH_SHOULDER[u.mob]||1)}
 // 以脚底锚点留出读条区。远程在纵深方向拉开时才缓慢拉远镜头。
 function khBossView(G,P,B,tg,x,y,dt) {
-  const b = tg && tg.kind==='boss' && tg.alive && tg.combat ? tg : B;
-  const near = G.kind==='dungeon' && P.alive && b && b.alive && b.combat && !b.def.sunk && !b.reset;
+  const land=G.ydRaid||G.dgId==='tianqing'&&G.map?.cragWays;
+  const preview=land&&P.alive&&!B?.combat&&!tg?.combat&&khLandApproach(G,x,y);
+  const b=preview||(tg&&tg.kind==='boss'&&tg.alive&&tg.combat?tg:B);
+  const near = G.kind==='dungeon' && P.alive && b && b.alive && (b.combat||preview) && !b.def.sunk && !b.reset;
   let z=.9, top=0, weight=0;
   // 读条职业在下方多留出一行位置，上下拉开到最远施法距离时要同时保住双方。
   const limit=LH-77-Math.max(0,SAFE.b-21);
@@ -50,16 +52,17 @@ function khBossView(G,P,B,tg,x,y,dt) {
   if(yard)z=lerp(z,Math.min(z,ntYardScale(G,x,y)),yard);
   if(G.rideQuest)z=rqZoom(G,z,x,y);
   if(G.crown)z=crownZoom(G,x,y,z,near);
+  if(land)z=Math.min(z,clamp(LH/600,.60,.71));
   VIEW.z=lerp(VIEW.z,z,1-Math.exp(-dt*4.8));
   if(Math.abs(VIEW.z-z)<.0005) VIEW.z=z;
-  return weight>0 ? {b,weight,top,bottom} : null;
+  return weight>0 ? {b,weight,top,bottom,preview} : null;
 }
 function khBossFocus(fy,py,f) {
   if(!f)return fy;
   const k=VIEW.z*KY, y0=LH*.5;
   const head=Math.min(y0+(f.b.y-fy)*k-f.top*VIEW.z,y0+(py-fy)*k-82*VIEW.z);
   const slack=f.bottom-(y0+(Math.max(py,f.b.y)-fy)*k);
-  const dy=clamp(87-head,0,Math.max(0,slack));
+  const dy=clamp((f.preview?34:87)-head,0,Math.max(0,slack));
   return fy-f.weight*dy/k;
 }
 // 点击大体型时按画面椭圆，贴脸出现的召唤物保留点选优先权。
@@ -672,6 +675,7 @@ function render(G, al) {
   const pxw = lerp(P.px, P.x, al), pyw = lerp(P.py, P.y, al), tg = G.byId[P.target]; let fx = pxw, fy = pyw;
   if (P.alive && tg && tg.alive && tg.combat) { fx += clamp((tg.x - pxw) * .42, -170, 170); fy += clamp((tg.y - pyw) * .42, -175, 175) } else if (!P.alive && B) { fx = B.x; fy = B.y + 70 }
   const focus=khBossView(G,P,B,tg,pxw,pyw,dt), Z=VIEW.z;
+  if(focus?.preview)fx+=clamp((focus.b.x-pxw)*.54,-155,155)*focus.weight;
   if(focus)fx=khBossSide(fx,pxw,focus);
   fy=khBossFocus(fy-16,pyw,focus); const hw = LW / 2 / Z, hh = LH / 2 / (Z * KY), lm = SCENE.lim;
   fx = hw * 2 >= lm.x1 - lm.x0 ? (lm.x0 + lm.x1) / 2 : clamp(fx, lm.x0 + hw, lm.x1 - hw); fy = hh * 2 >= lm.y1 - lm.y0 ? (lm.y0 + lm.y1) / 2 : clamp(fy, lm.y0 + hh, lm.y1 - hh);

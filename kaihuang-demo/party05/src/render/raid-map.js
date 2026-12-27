@@ -46,8 +46,9 @@ function sceneRaidMap(G) {
   SCENE.props = P.sort((a, b) => a.y - b.y);
 }
 /* 地皮、路、首领场地的圈、墙和门、复活点（画在人和怪下面） */
+/* @include render/land-ambience.js */
 function drawBigGround(c, hw, hh) {
-  if(G.ydRaid)return ydGround(c,G,hw,hh);
+  if(G.ydRaid){ydGround(c,G,hw,hh);return khLandAmbience(c,G,hw,hh)}
   if(G.map.cragWays)return khVistaGround(c,G,hw,hh);
   if(G.dgId==='night')return ntGround(c,G,hw,hh);
   const M = G.map, Z = VIEW.z, TW = RM_TW, t = NOW;

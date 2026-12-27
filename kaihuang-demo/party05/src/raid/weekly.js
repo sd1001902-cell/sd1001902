@@ -72,6 +72,9 @@ function khRaidResetPreview(save,ch,wk,stillOpen,gift){
       const current=after[field]||week;
       after[field]={...current,done:current.done.filter(b=>!done.includes(b))};
       if(id==='night'){delete after[field].ntVisit;delete after[field].ntCourt}
+      if(current.khMarch?.[id]){
+        after[field].khMarch={...current.khMarch};delete after[field].khMarch[id];
+      }
       if(current.khLandVisit?.[id]){
         // 只重置所选团本，保存失败时旧对象也要能完整回退。
         after[field].khLandVisit={...current.khLandVisit};

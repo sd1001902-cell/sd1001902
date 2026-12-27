@@ -80,7 +80,7 @@
      if(s.ph===3&&(s.ramp-=dt)<=0){
        s.ramp+=5;
        for(const u of g.party)hit(g,b,u,.145+s.pressure,'洪荒');
-       s.pressure+=s.count===4?.032:.016;
+       s.pressure+=s.count===4?.017:.008;
        // 洪荒退潮在领队脚下留下低洼水涡；一拍预警后按洪水结算，连续浸泡会冲垮防线。
        const lead=bpLeader(g);
        if(g.heroic&&lead){s.eddy={x:lead.x,y:lead.y,r:76,warn:1.7,t:5};tip(g,s,'eddy','水涡 · 脚下变蓝就挪开')}

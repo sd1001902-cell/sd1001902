@@ -14,8 +14,9 @@ module.exports=function(g,b,s,assert){
     const k=b.khRaidTune[raw?2:1],hit=n=>s.plan.damage(g,b,s,b,p,n*p.hpMax,{khN:'疫云',raw})*k/p.hpMax;
     s.burst={};
     // 分别验证一朵未触顶、重叠补满上限、再叠不掉血和独立大额命中。
-    assert(Math.abs(hit(.2)-.2*k)<1e-6);
-    assert(Math.abs(hit(3)-(.6-.2*k))<1e-6);
+    const first=.24/k;
+    assert(Math.abs(hit(first)-.24)<1e-6);
+    assert(Math.abs(hit(3)-(.6-.24))<1e-6);
     assert(Math.abs(hit(.4))<1e-6);
     g.t+=1;assert(Math.abs(hit(3)-.6)<1e-6);
   }

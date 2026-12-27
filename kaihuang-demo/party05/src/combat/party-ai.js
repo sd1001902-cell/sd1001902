@@ -55,6 +55,7 @@ function escapeNear(G, u, z) {
 function wantIntr(G, u) {
   const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
   // 先让分配到的人出手。熟练者能在读条快结束时补断，手动玩家仍按自己的按键。
+  if(G.landForces&&e.landKey&&!G.seal)return ntColumnInterrupt(G,u,I,e,fr);
   if(G.courtMarch&&e.courtKey&&!G.night)return ntColumnInterrupt(G,u,I,e,fr);
   if (!G.raid && khPartyAuto(G,u) && !e.bc.ks) {
     if(!ksReadyKick(u,e))return null;
@@ -286,6 +287,7 @@ function botAI(G, u, dt) {
   // 副本只沿用进场寻路。遇敌后根据正在发生的机制反应，不再每秒抽停手或站错位。
   if (u.skill !== undefined && (!khPveParty(G) || ai.walkIn) && skillAI(G, u, dt)) return;
   const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
+  if(!foes.length&&G.landForces&&khSloughDuty(G,u))return;
   if (G.five && !foes.length) return khFiveWalk(G, u);
   if (!G.tw && G.five && u !== G.player && u.y > G.five.regions[G.stageI].hh - u.r) {
     khFiveNav(G, u, 0, 245, 12);
@@ -324,6 +326,7 @@ function botAI(G, u, dt) {
     ai.react -= dt;
     if (ai.react <= 0) { if (!escapeNear(G, u, dz)) escapeZone(G, u, dz); ai.goal = null; if (u.cast && !khMgDodge(G,u)) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false, true); return }
   } else ai.dz = 0;
+  if(G.landForces&&!G.seal&&khForceBond(G,u,foes))return;
   // 目标：会加血的怪 > 会读条的怪和召出来的小怪 > 别的 > 首领
   let tg = foes[0], bp = -1; for (const f of foes) { const p = f.prio || f.def.prio || (f.kind === 'boss' ? 0 : 1); if (p > bp) { bp = p; tg = f } }
   if (u === G.tank) tg = boss || tg;
@@ -335,6 +338,7 @@ function botAI(G, u, dt) {
   if (G.m7) tg = mech7Target(G, u, tg, foes) || tg;
   if(G.night)tg=ntTarget(G,u,tg)||tg;      /* 天倾墟：三祝的击杀顺序、相柳先砍头（23_mech7.js） */
   if(G.bp)tg=bpTarget(G,u,tg,foes);
+  if(G.landForces&&!G.seal&&!boss)tg=khForceAim(G,u,foes,tg);
   if(G.courtMarch&&!G.night&&!boss)tg=ntColumnAim(G,u,foes,tg);
   if (G.ks) tg = ksTarget(G, u, tg, foes) || tg;      /* 山海秘境：转火小鲲、饕餮周压血线 */
   // 原本优先打后排读条怪，跨桥时它可能落后整座桥。坦克照看身边的怪，输出只跟打已经拉稳的。

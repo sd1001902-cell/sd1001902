@@ -3,7 +3,7 @@ module.exports=function(g,b,s,assert){
   b.bc=null;g.t=s.next;s.plan.tick(g,b,s,TICK);assert(s.go);assert.equal(s.go.crew.length,2);
   const p=g.player;for(const u of g.party){u.x=b.x+270;u.y=b.y+270}
   p.x=s.go.x;p.y=s.go.y;g.t=s.go.until;s.plan.tick(g,b,s,TICK);
-  const c=s.belly;assert(p.belly);assert(c.mob.alive);assert.equal(c.mob.hpMax,Math.round(.008*b.hpMax));
+  const c=s.belly;assert(p.belly);assert(c.mob.alive);assert.equal(c.mob.hpMax,Math.round((g.heroic?.0065:.005)*b.hpMax));
   p.x+=990;clampMap(g,p);assert(dist(p,c)<151);assert.equal(s.plan.damage(g,b,s,p,b,90,{}),0);
   assert.equal(s.plan.heal(g,b,s,g.tank,p,90),0);assert.equal(s.plan.damage(g,b,s,p,c.mob,90,{}),90);
   assert(!regionAt(g.map,c.x,c.y),'肚子不能落在任何分区里');

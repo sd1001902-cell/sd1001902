@@ -123,7 +123,7 @@ function ydTaoEnter(g,b,s){
   const c=s.belly={x:b.arena.x-1600,y:b.arena.y+4000,r:150,at:g.t,end:g.t+16,pulse:g.t+1,people:list};
   const m=c.mob=mkMob(g,'yd_stomach',b.lv,c.x,c.y,{sumBy:b.id,face:0});
   // 英雄的胃结要三个人以上一起打，进去两个打不破。
-  m.hp=m.hpMax=Math.round(b.hpMax*(g.heroic?.018:.008));m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
+  m.hp=m.hpMax=Math.round(b.hpMax*(g.heroic?.0065:.005));m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
   for(const [i,u] of list.entries())ydTaoWarp(g,u,c,ydPolar(c,.5+i*1.2,82),m);
   if(list.includes(g.tank)){
     const next=g.tanks.find(u=>u.alive&&!u.belly);

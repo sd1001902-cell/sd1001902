@@ -249,6 +249,7 @@ function dealDmg(G, src, tg, amt, o) {
     if ((tg===G.player||khPartyUnit(G,tg)||tg.flags?.khSu2||tg.flags?.khSu6) && tg.cls==='warrior' && bounced>0) khFrontBlock(G,tg,src);
   }
   let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0) + khShadowOverflow(G,src); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
+  if(G.landForces&&tg.team===1&&src?.team===0&&!o.khEcho&&!o.t2r&&!o.khReflected&&!o.khReturned)d*=khMarchPower(G,src);
   d = Math.floor(d + .5); let abs = 0;
   if(G.courtMarch&&tg.team===1&&src?.team===0&&!o.khEcho){
     const scale=ntCourtPower(G,src,tg,o)*(tg.courtKey?ntPostDefense(G,tg):1);
@@ -396,6 +397,7 @@ function kill(G, u, src) {
     for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === u.id) G.zones.splice(i, 1);
     const D = u.def; if (D.burst) addZone(G, { kind: 'circle', x: u.x, y: u.y, r: D.burst.r, t: D.burst.delay, dmg: D.burst.dmg * u.pow, s: 0, n: '碎裂' });
     const slain={ k: 'kill', mob: u.mob, lv: u.lv, elite: u.elite, boss: D.boss ? 1 : 0, x: u.x, y: u.y, sum: u.sumBy ? 1 : 0 };
+    if(G.landProgress&&u.landKey&&!u.sumBy)khLandTrack(G,u,slain);
     if(G.crown&&(u.courtKey||u.courtSideKey))ntCourtTrack(G,u,slain);
     ev(G,slain);
     if (D.orb || D.twin) mech2Kill(G, u, src);

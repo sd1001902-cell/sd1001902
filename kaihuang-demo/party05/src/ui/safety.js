@@ -34,6 +34,21 @@ function khPauseCard(){
   popup('已暂停','<div class="note" id="khCountdown">继续后倒数 3 秒再开打。</div>',
     [{t:'继续',big:1,fn:count},{t:'设置',fn:()=>{if(ready()){khPauseToken++;openMenu('set')}}}]);
 }
+function khMarchMenu(){
+  const g=G,ch=CH,s=g?.landProgress;
+  if(!s)return;
+  const back=()=>{if(g===G&&ch===CH)openMenu('set')};
+  const buttons=[],text=[];
+  for(const [key,[title,detail]] of Object.entries(KH_MARCH_ORDER)){
+    text.push('<b>'+title+'</b>　'+detail);
+    buttons.push({t:title,big:g.landPace===key,fn:()=>{
+      if(g===G&&ch===CH&&SCREEN==='pop'){khMarchSet(ch,g.dgId,key,g);back()}
+    }});
+  }
+  text.push('本周清场 '+s.clear.size+' 组，具名精英 '+s.elite.size+'/6。清一组补 22% 法力。');
+  text.push('普通守军 '+(s.dead.size-s.elite.size)%6+'/6 掉蓝装，具名精英各掉一件专属紫装。');
+  popup(g.dg.n+' · 推进策略','<div class="note">'+text.join('<br>')+'</div>',[...buttons,{t:'返回',fn:back}]);
+}
 function ntCourtPaceMenu(){
   const g=G,ch=CH,s=g?.courtProgress;
   if(!s)return;
@@ -63,7 +78,7 @@ function khAskExit(){
     return enterCity();
   }
   const tip=g.ks?(g.ks.done?'本次秘境已经结算。':'没打完就走，这把不算。'+ksLeaveTip(g)):
-    g.courtProgress?'守军、精英和首领的击杀按难度保存，本周可从已开放的区域继续。':
+    g.courtProgress||g.landProgress?'守军、精英和首领的击杀按难度保存，本周可从已开放的区域继续。':
     g.big?'已击败的首领保留本周进度。':'离开后下次要从头打。';
   popup('离开副本？','<div class="note">'+tip+'</div>',[
     {t:'接着打',big:1,fn:()=>{if(g===G)closeMenu()}},

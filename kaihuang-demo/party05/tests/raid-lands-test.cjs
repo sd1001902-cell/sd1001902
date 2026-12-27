@@ -8,6 +8,22 @@ function test(){
   const ch=newChar('seal','human','mage','巡使');ch.lv=40;
   const ps=charStats(ch);
   const put=(p,x,y)=>{p.x=p.px=x;p.y=p.py=y};
+  // 手动站到房间中心也不能越过沿途据点。下面的门锁、周进度和封场场景先建立已经清剿的前置条件。
+  function sweep(g,b){
+    if(!g.landForces)return;
+    const block=khForceNext(g,b);assert(block&&khForceBlocked(g,b));
+    assert.notEqual(raidPullTarget(g)?.id,b.id);
+    const was=g.player.target;
+    g.player.target=b.id;
+    assert(!raidCanPull(g,b,g.player));
+    g.player.target=was;
+    let n=0;
+    while(khForceNext(g,b)){
+      const e=khForceNext(g,b);assert.equal(e.pk.forceEnd,b.mob);
+      e.alive=false;e.hp=0;assert(++n<55)
+    }
+    assert(!khForceBlocked(g,b))
+  }
   function prison(heroic){
     const id='youdu',bosses=raidBosses(id);
     const make=(done=[],khLandVisit)=>newDungeon(ps,id,517,{heroic,done,khLandVisit});
@@ -60,7 +76,7 @@ function test(){
       assert.equal(run.region.id,r);assert(run.party.every(u=>dist(u,run.door)<=155));facing(run);
       assert(run.units.every(e=>!e.pk||e.pk.reg>=r));
       for(let j=1;j<=4;j++)assert.equal(!!run.gates[j],j<r);
-      const b=run.bossU.find(e=>e.mob===order[k]);put(p,b.x,b.y);
+      const b=run.bossU.find(e=>e.mob===order[k]);put(p,b.x,b.y);sweep(run,b);
       assert.equal(raidPullTarget(run),b);
       run.input.ntPullId=b.id+1;run.input.pull=1;raidMapTick(run,TICK);assert(!raidFighting(run));
       run.input.ntPullId=b.id;run.input.pull=1;raidMapTick(run,TICK);assert(b.combat);
@@ -146,7 +162,7 @@ function test(){
   }
   for(const heroic of [false,true])for(const id of ['youdu','tianqing']){
     if(id==='youdu'){prison(heroic);continue}
-    const make=(done=[],khLandVisit)=>newRaid(ps,id,517,{heroic,done,khLandVisit});
+    const make=(done=[],khLandVisit)=>newDungeon(ps,id,517,{heroic,done,khLandVisit});
     const bosses=raidBosses(id),start=make(),m=start.map;
     assert.equal(bosses.length,8);
     assert.equal(new Set(m.zones.map(z=>z.n)).size,16);
@@ -189,7 +205,7 @@ function test(){
       assert.equal(khLandLock(g,m.zones[2*k]),'');
       assert(g.units.every(e=>!e.pk||!e.alive||!done.includes(e.pk.end)));
       const b=g.bossU[k%2?0:1];
-      put(g.player,b.x,b.y);
+      put(g.player,b.x,b.y);sweep(g,b);
       assert.equal(raidPullTarget(g),b);
       g.input.ntPullId=b.id+1;g.input.pull=1;raidMapTick(g,TICK);
       assert(!raidFighting(g));

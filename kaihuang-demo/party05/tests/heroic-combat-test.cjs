@@ -38,10 +38,26 @@ function heroicCombat(){
   for(const id in names)assert.equal(khHeroRaidHint(id),hint([id]),id);
   assert.equal(khHeroRaidHint(),hint(Object.keys(names)));
   const seen=new Set();
-  const run=(id,heroic)=>newDungeon(ps,id,17,{from:0,done:[],heroic});
+  // 先单测旧编队的原始倍率，再从正式入口逐一核对新守军。
+  const run=(id,heroic)=>newDungeon(ps,id,17,{from:0,done:[],heroic,landRun:false});
   const enemies=g=>g.units.filter(e=>e.team===1);
   const stats=g=>enemies(g).map(e=>[e.mob,e.hpMax,e.pow]);
-  let bosses=0,packs=0;
+  let bosses=0,packs=0,patrolMembers=0;
+  for(const id of ['youdu','tianqing']){
+    const units=heroic=>newDungeon(ps,id,17,{from:0,done:[],heroic}).landForces.post.flatMap(p=>p.team);
+    const a=units(false),b=units(true),byKey=new Map(a.map(e=>[e.landKey,e]));
+    assert(a.length>0&&byKey.size===a.length&&a.length===b.length,id);
+    // boss-hp-test 检查整队总量。这里再核对相同成员在两种难度下的生命占比和攻击力。
+    const ratio=1.1*KH_FORCE_HERO[id];
+    for(const e of b){
+      const base=byKey.get(e.landKey);
+      assert(base&&base.mob===e.mob&&base.name===e.name&&base.landElite===e.landElite,e.landKey);
+      assert(e.hpMax>base.hpMax&&Math.abs(e.hpMax-base.hpMax*ratio)<=(1+ratio)*.5,e.landKey);
+      assert(Math.abs(e.pow/(base.pow*1.1)-1)<1e-12,e.landKey);
+      byKey.delete(e.landKey);patrolMembers++;
+    }
+    assert.equal(byKey.size,0,id);
+  }
   const upside=[];      // 英雄反而比普通轻的，跑完全部检查再一起报
   // 每位首领都有独立参数和狂暴时限。三祝的两位副首领跟主首领同步。
   const ids=Object.keys(names).flatMap(id=>list(id)).filter(m=>!['tq_chao','tq_xing'].includes(m));
@@ -150,8 +166,8 @@ function heroicCombat(){
     for(const m of list(id)){
       for(const row of KH_RAID_BALANCE[id])assert(Object.hasOwn(row,m),m+' 不应回退到副本默认值');
       const low=tuning(id,m,false),high=tuning(id,m,true);
-      if(id==='night'&&m!=='nt_dragon'){
-        // 前七位首领按两种难度独立调时。检查普通和英雄最终血量，包含英雄1.485和逐王加成。
+      if(m!=='nt_dragon'){
+        // 幽都狱、天倾墟和王庭前七位首领按两种难度独立调时。检查普通和英雄最终血量，包含英雄1.485和逐王加成。
         const [n,h]=extra[m];
         assert(high[0]*1.485*(1+h/100)>low[0]*(1+n/100),m+' 英雄总生命应高于普通');
       }else assert(high[0]>low[0],m+' 英雄生命系数要高于普通');
@@ -238,10 +254,10 @@ function heroicCombat(){
   }
   assert.deepEqual(seen,new Set(Object.keys(extra)));
   assert(!upside.length,'英雄机制伤害倒挂：'+upside.join('；'));
-  return {bosses,packs};
+  return {bosses,packs,patrolMembers};
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.result=('+heroicCombat+')()'),env,{timeout:15000});
-const {bosses,packs}=env.result;
-console.log('英雄团本数值、落雷、转阶段与重整通过',{bosses,packs});
+const {bosses,packs,patrolMembers}=env.result;
+console.log('英雄团本数值、落雷、转阶段与重整通过',{bosses,packs,patrolMembers});

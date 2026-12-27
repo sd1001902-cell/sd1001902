@@ -84,10 +84,10 @@ const KH_HEROIC = {
   // 接战起算，单位为战斗秒。含转阶段和强制走位，换装不会改变本场时限。
   grace:8,
   enrage:{
-    t_fei:204, t_taowu:235, t_tuo:235, t_qiongqi:235,
-    t_lei:235, t_hundun:240, t_yong:245, t_taotie:262,
-    tq_xiqu:235, tq_kunpeng:238, tq_xiangliu:185, tq_chen:246,
-    tq_zhurong:215, tq_ge:238, tq_chiyou:246, tq_gonggong:242,
+    t_fei:226, t_taowu:241, t_tuo:251, t_qiongqi:255,
+    t_lei:260, t_hundun:270, t_yong:265, t_taotie:270,
+    tq_xiqu:226, tq_kunpeng:244, tq_xiangliu:258, tq_chen:262,
+    tq_zhurong:267, tq_ge:265, tq_chiyou:269, tq_gonggong:270,
     nt_gargoyle:221, nt_wolf:228, nt_count:241, nt_witch:252,
     nt_rider:257, nt_siren:262, nt_king:270, nt_dragon:270
   },

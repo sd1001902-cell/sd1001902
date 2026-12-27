@@ -26,12 +26,14 @@ module.exports=function(g,b,s,assert){
  const w=s.duel,u=g.player;w.next=0;s.plan.tick(g,b,s,TICK);w.strike.type=1;
  s.plan.duty(g,b,s,u);const side=w.strike.side;assert(side);
  Object.assign(u,side);s.plan.duty(g,b,s,u);assert.equal(w.strike.side,side);
- // 五招只对两招，全团挨一下；对三招不挨。
- for(const ok of [3,2]){
+ // 普通至少拆三招，英雄四招。首错由团队机制延时三拍结算。
+ const pass=g.heroic?4:3;
+ for(const ok of [pass,pass-1]){
    s.duel=g.m7.duel=Object.assign(w,{n:5,ok,elapsed:13.49,strike:null});
    for(const v of g.party){v.hp=v.hpMax;v.shield=0}
-   const other=g.party.find(v=>v!==u&&v.alive);
-   s.plan.tick(g,b,s,TICK);assert.equal(other.hp<other.hpMax,ok===2)
+   s.plan.tick(g,b,s,TICK);
+   assert.equal(s.strikes||0,ok===pass?0:1);
+   if(ok<pass)assert.equal(g.khDuty.wave.beats,3)
  }
  s.hard=true;s.plan.reset(g,b,s,true);assert(s.hard)
 }

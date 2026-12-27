@@ -11,7 +11,8 @@ function checkBossHealth(){
     youdu:1.01,tianqing:1.01,night:1.01};
   let bosses=0,packs=0,summons=0;
   for(const [id,scale] of Object.entries(factors)){
-    const g=newDungeon(ps,id,17,{from:0,done:[]});
+    // 先隔离旧地图固定编队，避免把新守军按逐只小怪的旧公式重复换算。
+    const g=newDungeon(ps,id,17,{from:0,done:[],landRun:false,crown:false});
     // 幽都狱的八个精英在普通守卫血量取整后再乘各自的倍率，不应被当作首领。
     const elites=id==='youdu'?{'哨兵·孟槐':2.61,'狱吏·马腹':2.05,'逆风卫·土蝼':2.65,'覆面匠·孟槐':2.35,
       '押粮官·那父':2.45,'擂鼓将·马腹':1.7,'照影师·合窳':3.6,'监火官·那父':2.5}:{};
@@ -46,11 +47,45 @@ function checkBossHealth(){
     const b=g.raid?g.bossU[0]:g.boss;
     check(mkMob(g,b.mob,b.lv,0,0,{sumBy:b.id,hpK:.4}),.4);summons++;
   }
+  // 正式入口的两档守军按整队分配血量。首领沿用原本难度的参数，重进不会叠加。
+  let patrols=0,captains=0,guards=0;
+  for(const id of ['youdu','tianqing'])for(const heroic of [false,true]){
+    const g=newDungeon(ps,id,17,{from:0,done:[],heroic});
+    const base=newDungeon(ps,id,17,{from:0,done:[],heroic,landRun:false});
+    const posts=g.landForces.post,keys=new Set(),owners=new Set();
+    assert.equal(posts.length,id==='youdu'?29:25);
+    assert.equal(new Set(posts.map(p=>p.forceId)).size,posts.length);
+    assert.equal(posts.filter(p=>p.forceKind==='elite').length,6);
+    assert.equal(posts.filter(p=>p.forceKind==='event').length,3);
+    for(const p of posts){
+      patrols++;
+      const type={pack:0,elite:1,event:2}[p.forceKind],team=p.team;
+      const expected=KH_FORCE_HP[id][type]*lvK(g.dg.lv)*(g.hpT||1)*(heroic?KH_FORCE_HERO[id]*KH_HEROIC.mob.hp:1);
+      const total=team.reduce((sum,e)=>sum+e.hpMax,0);
+      assert(Math.abs(total-expected)<=.5*team.length,id+' '+p.forceId+' 整队血量');
+      assert.equal(team.filter(e=>e.landElite).length,type===1?1:0);
+      owners.add(p.forceEnd);
+      for(const e of team){
+        assert(g.units.includes(e)&&e.pk===p&&e.landKey&&!keys.has(e.landKey));
+        assert(e.hpMax>0&&!e.def.boss&&!e.khRaidTune,e.name);
+        if(e.alive)assert.equal(e.hp,e.hpMax);
+        if(e.landElite){
+          captains++;assert(e.elite&&KH_FORCE_CAPTAINS[id].includes(e.name),e.name);
+        }
+        keys.add(e.landKey);guards++;
+      }
+    }
+    assert.equal(owners.size,8);
+    for(const e of g.bossU){
+      assert(owners.has(e.mob));
+      assert.equal(e.hpMax,base.bossU.find(v=>v.mob===e.mob).hpMax,e.mob);
+    }
+  }
   const field=newField(ps,ch.fac,17,{zone:'wastes'});
   for(const m of field.units)if(m.team===1)assert.equal(m.hpMax,Math.round(MOB[m.mob].hp*lvK(m.lv)));
   assert.equal(bosses,40);
   assert.ok(packs>0);
-  return {bosses,packs,summons};
+  return {bosses,packs,summons,patrols,captains,guards};
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};

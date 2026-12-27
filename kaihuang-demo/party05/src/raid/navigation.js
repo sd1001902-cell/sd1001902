@@ -78,6 +78,7 @@ const inBox = (F, x, y, m) => F.court?ntRoomHas(F.court,x,y,m): F.r ? len2(x - F
 /* 不在打的怪：远的睡着；巡逻的在两个点之间来回走；有人走近整窝冲过来（首领等玩家开怪） */
 function raidIdle(G, e, dt) {
   if (e.arena || G.seal&&(G.dgId==='night'||G.khLand||G.ydRaid)) return;
+  if(e.landKey&&khForceIdle(G,e))return;
   if(e.pk?.life&&ntLifeIdle(G,e,dt))return;
   const P = G.player; if (Math.abs(e.x - P.x) > 1700 || Math.abs(e.y - P.y) > 1300) return;
   // 部分复活点在巡逻范围内。主动重整后继续巡逻，等玩家行动再恢复警戒。
@@ -158,7 +159,7 @@ function raidPullTarget(G) {
     const d = dist(P,intro||dragon?e.arena:e);
     if(G.ydRaid&&(d>(e.arena?650:465)||ydLockedMob(G,e)||!ydFree(P.x,P.y,e.x,e.y,0)))continue;
     if (e.arena) {
-      if(e.arena.reg!==r.id||!raidInRoom(e.arena,P))continue;
+      if(e.arena.reg!==r.id||!raidInRoom(e.arena,P)||G.landForces&&khForceBlocked(G,e))continue;
       if(G.dgId==='night'){
         if(!ntUnlocked(G,e)||G.crown&&ntCourtBlocked(G,e))continue;
         if(d<=bd){best=e;bd=d}
@@ -171,6 +172,7 @@ function raidPullTarget(G) {
   return best;
 }
 function raidCanPull(G, e, u) {
+  if(G.landForces&&khForceBlocked(G,e))return false;
   if(G.crownClimb?.id===e.id&&G.crownClimb.phase!=='ready')return false;
   if(G.crownKing?.id===e.id&&G.crownKing.phase!=='ready')return false;
   if(G.dgId==='night'&&(!ntUnlocked(G,e)||G.crown&&ntCourtBlocked(G,e)))return false;

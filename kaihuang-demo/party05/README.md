@@ -4,6 +4,15 @@
 
 改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
 
+## 幽都狱与天倾墟全程回归
+
+两张地图各 16 区、8 王。编队及战斗事件在 `src/raid/land-forces.js`，追招与重击在 `land-bosses.js`，行军、周锁、掉落和老团本跨级收益在 `land-progress.js`，取景与环境在 `src/render/land-ambience.js`。测试脚本不会进入发行包。
+
+- 本地构建后，在本目录执行 `RAID=youdu GRADE=0 SEED=45119 PACE=standard node tests/land-route.cjs index.html`。另一副本填 `tianqing`。装备档为 0、1、2，普通种子为 45119、82733、96263，英雄加 `--heroic`，种子 45119。加 `TRACE=1` 另记巡检数据。
+- 猎人主视角，固定十人队，队友操作 0.82、首领熟练度 11。三档按普通 T1/T2/T3、普通 T2/T3/英雄 T3、英雄 T1/T2/T3、英雄 T2/T3/模拟更高四装等实穿。末组只能作趋势参考。走自动寻路并按帧战斗，包含转场和失误复活，计到最后一王倒地，继续检查战利品、每王断线重进及通关。
+- 运行 `node tests/raid-lands-test.cjs index.html`、`node tests/land-forces-test.cjs index.html`、`node tests/land-progress-test.cjs index.html` 检查行军、掉落及周锁。运行 `node tests/land-bosses-test.cjs` 检查普通和英雄的独立首领战。旧首领固定布局用例可显式传入 `landRun:false`，正常游戏使用完整守军。
+- 安装 Python Playwright 与 Chromium 后执行 `python3 tests/land-art.py ../shots`。可用 `--browser` 指定浏览器程序。输出 32 张游戏画布和一份取景记录，固定站位只用于视觉回归，不参与全程计时。
+
 ## 王庭全程回归
 
 - 在集合石的永夜王庭策略里选择谨慎、标准或激进。可在副本设置中调整策略。侧门与正门共用同一组门卫的周进度。

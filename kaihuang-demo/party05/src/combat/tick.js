@@ -259,6 +259,7 @@ function tickG(G) {
   if (G.kind === 'dungeon') skillTick(G, dt);      /* 子：失误统计，只数数（21_skill.js） */
   if (G.state !== 'play') return;
   if (G.kind === 'field') fieldTick(G, dt); else dungeonTick(G, dt);
+  if(G.landForces){khForceTick(G);khLandSaveMarch(G)}
   if(G.crown){ntCourtSkirmish(G);ntCourtRecord(G)}
   // 尸体留 6 秒就清掉
   if (G.tick % 30 === 0) for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1 && !u.alive && u.deadT > 6) { G.units.splice(i, 1); delete G.byId[u.id] } }
@@ -302,6 +303,11 @@ function newDungeon(ps, id, seed, opts) {
   if (DUNGEON[id].size > 5) {
     const g=newRaid(ps,id,seed,opts);
     // 王庭的主城、集合石和周进度续打共用新战场。显式关闭只用于旧路线的本地回归。
+    if((id==='youdu'||id==='tianqing')&&!opts?.ks&&opts?.landRun!==false){
+      g.landPace=ntCourtPace(opts?.landPace??opts?.landOwner?.khMarch?.[id]);
+      khForceDeploy(g,{...opts,landPace:g.landPace});
+      khLandRestore(g,opts||{});
+    }
     if(id==='night'&&!opts?.ks&&opts?.crown!==false){
       crownSetup(g);
       ntCourtDeploy(g,opts);

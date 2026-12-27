@@ -32,7 +32,7 @@ function team(dg,{heroic=false,gear='T1',crewGear='',cls='mage',ti,skill=null}={
 }
 function startRaid(dg,boss,seed,{heroic=false,master=null,crown}={}){
   const order=raidBosses(dg);
-  const g=newDungeon(charStats(CH),dg,seed,{heroic,crown,from:0,done:order.slice(0,order.indexOf(boss))});
+  const g=newDungeon(charStats(CH),dg,seed,{heroic,crown,landRun:false,from:0,done:order.slice(0,order.indexOf(boss))});
   G=g;if(!meetApply(g))throw Error('集合石阵容没用上');
   const id=raidCrewId(boss);
   if(master!=null)for(const u of g.party)if(u!==g.player){u.khCrewXP||(u.khCrewXP={});u.khCrewXP[id]=master}

@@ -92,7 +92,7 @@ function ydMeatEnd(g,b,s,w){
   }
   // 该分摊却站在圈外的人。先记名单，结算时有人倒下也不改变这一招做没做成。
   const away=w.parties.flatMap(q=>q.group).filter(u=>u.alive&&!(u.swal>0)&&!w.parties.some(q=>dist(u,q.mark)<=95));
-  for(const [p,pct] of ydMeatHits(g,b,s,w))if(p.alive)raidHit(g,b,p,pct,'噬义');
+  for(const [p,pct] of ydMeatHits(g,b,s,w))if(p.alive)raidHit(g,b,p,Math.min(1.15,pct)/(b.khRaidTune?.[2]||1),'噬义');
   s.wave=null;
   if(bpMissed(g,away))bpStrike(g,'噬义缺人')
 }
