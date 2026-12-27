@@ -16,6 +16,45 @@ function test(){
       }
       assert.equal(new Set(all.map(e=>e.landKey)).size,all.length);
       assert.equal(new Set(post.map(pk=>pk.forceEnd)).size,8);
+      // 通用 engage 按 pack 整组进战。不能让不同编队误用同一 pack 绕过拉怪规则。
+      assert.equal(new Set(post.map(pk=>pk.team[0].pack)).size,post.length);
+      for(const pk of post)assert(pk.team.every(v=>v.pack===pk.team[0].pack));
+      // 合窳、水精的治疗只能落在本组，读条完成也不能援护更残血的其他小队。
+      const caster=all.find(e=>e.abil.some(a=>a.a.eff==='heal')&&e.pk.forceKind==='elite');
+      const spell=caster.abil.find(a=>a.a.eff==='heal');
+      assert.equal(spell.a.pct,.06);assert.equal(MOB[caster.mob].abil.find(a=>a.eff==='heal').pct,.25);
+      const friend=caster.pk.team.find(v=>v!==caster),outside=all.find(v=>v.pk!==caster.pk);
+      outside.hp=1;
+      assert.equal(mobAbil(g,caster,spell,g.player,true),false);
+      friend.hp=Math.round(friend.hpMax*.55);
+      const before=friend.hp;
+      mobAbil(g,caster,spell,g.player,true);
+      assert(caster.bc?.intr);
+      mobCastDone(g,caster,caster.bc);caster.bc=null;
+      assert.equal(friend.hp-before,Math.round(friend.hpMax*.06));
+      assert.equal(outside.hp,1);outside.hp=outside.hpMax;friend.hp=friend.hpMax;
+      for(const [first,second] of [['guard01','elite1'],['elite1','guard01'],['guard01',id==='youdu'?'event1':'guard02']]){
+        const sim=newDungeon(ps,id,519,{heroic}),find=k=>sim.landForces.post.find(v=>v.forceId===k).team;
+        const [a]=find(first),[b]=find(second),p=sim.player;
+        put(p,a.x,a.y);engage(sim,a,p);assert(find(first).every(v=>v.combat));
+        const elite=first==='elite1'||second==='elite1';
+        put(p,b.x,b.y);p.target=b.id;
+        for(const pace of ['careful','standard','bold']){
+          sim.landPace=pace;
+          const allowed=pace==='bold'||pace==='standard'&&!elite;
+          const hp=b.hp;
+          if(!allowed){
+            engage(sim,b,p);
+            assert(!find(second).some(v=>v.combat));
+            assert.equal(dealDmg(sim,p,b,50,{raw:1,nocrit:1}),0);
+            assert.equal(b.hp,hp);assert(!b.combat)
+          }else{
+            engage(sim,b,p);
+            assert(find(second).every(v=>v.combat),id+' '+first+' '+second+' '+pace);
+            break
+          }
+        }
+      }
       assert.deepEqual(all.filter(e=>e.landElite).map(e=>e.name),KH_FORCE_CAPTAINS[id]);
       for(const pk of post){
         for(const p of g.party){p.alive=true;p.hp=p.hpMax}
@@ -28,6 +67,36 @@ function test(){
       }
       const again=newDungeon(ps,id,103,{heroic,landPace:'bold'});
       assert.deepEqual(again.landForces.post.flatMap(pk=>pk.team.map(e=>e.landKey)),all.map(e=>e.landKey));
+    }
+    {
+      // 45119 首次试剑官的第四轮冲林。外侧副坦离并封不到 560，但已越过整组追击线。
+      const g=newDungeon(ps,'tianqing',45119,{heroic});
+      const e=g.landForces.post.find(pk=>pk.forceId==='elite1').team[0];
+      const a=e.def.m7.find(v=>v.k==='gore'),[near,far]=g.tanks;
+      if(!g.m7)m7Init(g);
+      put(e,1283,2138);
+      for(const p of g.party)put(p,e.x,e.y);
+      put(near,1550,2090);put(far,960,1905);
+      assert(dist(far,e)<a.max&&len2(far.x-e.hx,far.y-e.hy)>1100);
+      assert.equal(m7Far(g,{...e,landKey:null},a),far);
+      assert.equal(m7Far(g,e,a),near);
+      engage(g,e,near);e.target=near.id;
+      assert(e.combat&&m7Fire(g,e,a));
+      assert.equal(g.m7.gore.id,near.id);
+      assert.equal(g.m7.gore.tx,near.x);
+      assert.equal(g.m7.gore.ty,near.y);
+      m7Gore(g,a.warn+.01);
+      const hit=g.ev.find(v=>v.k==='m7goreHit');
+      assert(hit&&hit.t===near.id&&hit.x1===near.x&&hit.y1===near.y);
+      m7Gore(g,1);
+      assert(dist(e,near)<=e.r&&len2(e.x-e.hx,e.y-e.hy)<960);
+      assert(!e.reset&&e.combat);
+      // 预警中全队跑出范围则取消该次冲锋。手动拖怪越界仍应自然脱战。
+      assert(m7Fire(g,e,a));
+      for(const p of g.party)put(p,far.x,far.y);
+      m7Gore(g,TICK);assert(!g.m7.gore&&!e.bc);
+      put(e,far.x,far.y);mobAI(g,e,TICK);
+      assert(e.reset&&!e.combat)
     }
     function river(){
       const g=newDungeon(ps,'tianqing',517,{heroic,done:raidBosses('tianqing').slice(0,2)});
@@ -83,4 +152,4 @@ function test(){
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(raw.replace('/* party05-end */',()=> '('+test+')()'),env,{timeout:180000});
-console.log('幽都狱、天倾墟普通及英雄 108 组预警与结算、跨种子编号、双坦分拉、踩蜕及失败后只复生一次通过。');
+console.log('幽都狱、天倾墟普通及英雄 108 组预警与结算、跨种子编号、三档开怪、治疗范围和上限、双坦分拉、冲林预警与追击边界、踩蜕及失败后只复生一次通过。');

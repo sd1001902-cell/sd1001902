@@ -50,7 +50,7 @@ function mobCastDone(G, e, c) {
       khAftershock(G,e,a.n+'未打断',a.wave,3,[50,1.03,1.31]);
     }
     else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1, khN: a.n }); e.stacks++; e.dmgK *= 1.08 }
-    else if (a.eff === 'heal') { let low = null, lv = 1; for (const m of G.units) if (m.team === 1 && m.alive && m.hp / m.hpMax < lv) { lv = m.hp / m.hpMax; low = m } if (low) { const v = Math.min(low.hpMax - low.hp, Math.round(low.hpMax * a.pct)); low.hp += v; ev(G, { k: 'mheal', t: low.id, v }) } }
+    else if (a.eff === 'heal') { let low = null, lv = 1; for (const m of (e.landKey?e.pk.team:G.units)) if (m.team === 1 && m.alive && m.hp / m.hpMax < lv) { lv = m.hp / m.hpMax; low = m } if (low) { const v = Math.min(low.hpMax - low.hp, Math.round(low.hpMax * a.pct)); low.hp += v; ev(G, { k: 'mheal', t: low.id, v }) } }
   } else if (c.id === 'summon') spawnAdds(G, e, a);
   else if (c.id === 'los' || c.id === 'chain') mech2CastDone(G, e, c);
   else if (G.raid) mech3CastDone(G, e, c);      /* 团本的读条 */
@@ -75,7 +75,7 @@ function mobAbil(G, e, ab, tg, reach) {
       addZone(G, { kind: 'line', x: e.x, y: e.y, a: ang, len: a.len, w: a.w, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n, stun: a.stun || 0 }); e.act = 'charge';
     } break;
     case 'cast':
-      if (a.eff === 'heal') { let need = false; for (const m of G.units) if (m.team === 1 && m.alive && m.hp < m.hpMax * .7) need = true; if (!need) { ab.t = 1.5; return false } }
+      if (a.eff === 'heal') { let need = false; for (const m of (e.landKey?e.pk.team:G.units)) if (m.team === 1 && m.alive && m.hp < m.hpMax * .7) need = true; if (!need) { ab.t = 1.5; return false } }
       e.bc = { id: 'cast', n: a.n, t: 0, dur: a.cast, intr: a.intr || (G.big && e.mob === 'tq_chao') ? 1 : 0, ab: a, tid: tg.id };
       if (e.bc.intr) setIntrDuty(G, e); e.act = 'cast'; break;
     case 'dot': { const pool = G.party.filter(p => p.alive && p.id !== e.target && !hasBuff(p, 'dot')); if (!pool.length) return false; const p = pool[Math.floor(G.rnd() * pool.length)]; addBuff(p, 'dot', a.t, { pct: a.pct, acc: 0 }); ev(G, { k: 'dot', t: p.id, n: a.n }); return true }

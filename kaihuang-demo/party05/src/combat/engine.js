@@ -168,6 +168,7 @@ function mkMob(G, id, lv, x, y, o) {
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
 function engage(G, e, p, landCall) {
+  if(G.landForces&&!e.combat&&!khForceCanPull(G,e))return;
   if(G.ydRaid&&ydLockedMob(G,e))return;
   if(e.pk?.life&&!ntLifeCanEngage(G,e))return;
   if(G.khLand&&e.pk?.land&&!khLandCanEngage(G,e,landCall))return;
@@ -192,6 +193,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);      // 竞技场：两边都是英雄，另算（22_arena.js）
   if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);            /* 战场：十六个英雄，另算（23_bg.js） */
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
+  if(G.landForces&&tg.team===1&&!tg.combat&&!khForceCanPull(G,tg))return 0;
   const path=khPathOf(G,src);
   if(path?.id && !o.khSkill && !o.khWeapon){o.khSkill=path.id;o.khBoost=path.a||null}
   if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;   // 待战首领不吃溅射、地面残留和宠物伤害
@@ -249,7 +251,7 @@ function dealDmg(G, src, tg, amt, o) {
     if ((tg===G.player||khPartyUnit(G,tg)||tg.flags?.khSu2||tg.flags?.khSu6) && tg.cls==='warrior' && bounced>0) khFrontBlock(G,tg,src);
   }
   let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0) + khShadowOverflow(G,src); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
-  if(G.landForces&&tg.team===1&&src?.team===0&&!o.khEcho&&!o.t2r&&!o.khReflected&&!o.khReturned)d*=khMarchPower(G,src);
+  if(G.landForces&&tg.team===1&&src?.team===0&&!o.khEcho&&!o.t2r&&!o.khReflected&&!o.khReturned)d*=khMarchPower(G,src,tg);
   d = Math.floor(d + .5); let abs = 0;
   if(G.courtMarch&&tg.team===1&&src?.team===0&&!o.khEcho){
     const scale=ntCourtPower(G,src,tg,o)*(tg.courtKey?ntPostDefense(G,tg):1);

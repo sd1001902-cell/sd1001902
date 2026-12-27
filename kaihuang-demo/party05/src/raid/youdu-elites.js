@@ -118,6 +118,7 @@ function ydElitesTick(g, dt) {
     return;
   }
   const aid = s.patrol.find(e => e.alive && !e.reset && !e.combat);
+  if (aid && g.landForces && !khForceCanPull(g,aid)) { s.pull=guard.combatT; s.spent=true; return }
   if (s.pull !== guard.combatT) {
     s.pull = guard.combatT;
     s.spent = !aid;

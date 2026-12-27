@@ -1,5 +1,7 @@
 // 十人团沿途战斗。只为每局绑定新编队，不修改地图蓝图。
-const KH_FORCE_HP={youdu:[408000,944000,842000],tianqing:[650000,1515000,1320000]};
+const KH_FORCE_HP={youdu:[408000,660000,842000],tianqing:[650000,930000,1320000]};
+// 鸣石的冲林会迫使近战追赶，为这组单独预留移动时间。
+const KH_FORCE_ELITE_K={youdu:[1.04,1,1,1,1.10,1.07],tianqing:[.85,1.13,1.04,1.05,1.13,1]};
 const KH_FORCE_HERO={youdu:1.25,tianqing:1.25};
 const KH_FORCE_CAPTAINS={
   youdu:['断狱使·孟槐','镇枷将·马腹','风穴统领·马腹','覆面匠·孟槐','照影师·合窳','监火官·那父'],
@@ -61,8 +63,8 @@ function khForceDeploy(g,opts={}){
       const pk={...team[0].pk,forceKind:kind,forceId:code,forceEnd:a.boss};
       Object.defineProperty(pk,'team',{value:team});
       const lead=team[yd&&o===1?2:0],captain=kind==='elite',ev=kind==='event';
-      const weights=team.map(e=>e.def.hp*(e===lead&&captain?2.25:1)),w=weights.reduce((s,x)=>s+x,0);
-      const hp=KH_FORCE_HP[id][captain?1:ev?2:0]*(g.heroic?KH_FORCE_HERO[id]*KH_HEROIC.mob.hp:1)*lvK(g.dg.lv)*(g.hpT||1);
+      const weights=team.map(e=>e.def.hp*(e===lead&&captain?1.65:1)),w=weights.reduce((s,x)=>s+x,0);
+      const hp=KH_FORCE_HP[id][captain?1:ev?2:0]*(captain?KH_FORCE_ELITE_K[id][Number(n)-1]:1)*(g.heroic?KH_FORCE_HERO[id]*KH_HEROIC.mob.hp:1)*lvK(g.dg.lv)*(g.hpT||1);
       for(const [i,e] of team.entries()){
         e.pk=pk;e.landKey=code+'-'+i;
         e.aggro=Math.min(e.aggro||181,yd?211:175);
@@ -73,6 +75,9 @@ function khForceDeploy(g,opts={}){
         if(!yd&&o===8&&e.mob==='tq_xixi'){
           e.def={...e.def,m7:e.def.m7.map(a=>a.k==='bond'?{...a,guard:.80,heal:Math.min(.0007,1150/e.hpMax)}:a)};
         }
+        // 水咒、回流按扩编后生命的 25% 回血，漏断一次足以抵消整队十几秒的输出。
+        // 只改本局的读条，不动 MOB 原表、旧入口和首领召唤物。
+        for(const slot of e.abil)if(slot.a.eff==='heal')slot.a={...slot.a,pct:Math.min(slot.a.pct,.06)};
         e.pow*=e===lead&&captain?2.95:ev?1.93:2.28;
         if(e===lead&&captain){
           e.landElite=n;e.elite=1;e.name=KH_FORCE_CAPTAINS[id][Number(n)-1];
@@ -83,6 +88,18 @@ function khForceDeploy(g,opts={}){
     }
   }
   g.objs.sort((a,b)=>a.o-b.o);
+}
+// 开战、警戒、鸣哨和伤害使用同一规则。按编队而非队长存活判定，
+// 击倒队长后的剩余护卫仍在战斗中，不能再自动卷进下一组。
+function khForceCanPull(g,e){
+  const pk=e.pk;
+  if(!g.landForces||!pk?.forceId||e.combat||g.landPace==='bold')return true;
+  for(const other of g.landForces.post){
+    if(other===pk)continue;
+    if(g.landPace!=='careful'&&pk.forceKind!=='elite'&&other.forceKind!=='elite')continue;
+    if(other.team.some(v=>v.alive&&v.combat&&!v.reset))return false;
+  }
+  return true
 }
 function khForceNext(g,boss){
   if(!g.landForces||!boss||boss.combat||boss.alive===false)return null;

@@ -43,6 +43,23 @@ function trial(){
       }
     }
   }
+  for(const dgId of ['youdu','tianqing'])for(const heroic of [false,true]){
+    const g={dgId,heroic,landForces:{}},target={landKey:'elite1-0'};
+    const ref=KH_RAID_GEAR[dgId][1]+(heroic?4:0);
+    for(const il of [ref-2,ref,ref+3,ref+7,ref+12]){
+      const raw=khRaidGrowth(dgId,il).power;
+      let previous=0;
+      for(let n=40;n<=160;n++){
+        const pow=n/10,u={pow,il,khRaidPower:raw,sec:{crit:.3,haste:.18}};
+        const scale=khMarchPower(g,u,target);
+        assert.equal(khMarchPower(g,u,{kind:'boss'}),khMarchPower(g,u));
+        assert.equal(khMarchPower({},u,target),1);
+        assert(pow*scale>previous&&scale<=1&&scale+1e-9>=khGearK(ref)/khGearK(Math.max(il,ref))/raw);
+        if(raw===1)assert.equal(scale,1);
+        previous=pow*scale
+      }
+    }
+  }
   const open=(ch,dg,h=false)=>newDungeon(charStats(ch),dg,397,{heroic:h,landOwner:ch,done:raidWeek(ch,h).done.slice(),khLandVisit:raidWeek(ch,h).khLandVisit?.[dg]});
   const slay=(g,u)=>{assert(u?.alive);kill(g,u,g.player);khLandSaveMarch(g)};
   const living=g=>g.landForces.post.flatMap(v=>v.team).filter(u=>u.alive);

@@ -4,6 +4,13 @@
 
 改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
 
+## 三座十人团本的精英复测
+
+- 标准策略允许常规小队互相支援，精英及其随从独立交战。谨慎策略逐队处理，激进策略允许拉入精英。两波敌人可以连续开战。统计精英耗时按当帧存活且在战的成员计算，不能只看脱战间隔。
+- 幽都、天倾全程脚本的 `REPORT.separation.elites` 分别给出整组、队长和与邻队同时交战的秒数。`recovery` 记录回血，`anomalies` 为需结合原始记录复核的情况。天倾并封冲锋的预警与落点限制在驻地范围，主动拉离营地仍会重置。
+- 王庭按 `node tests/court-elite-test.cjs index.html` 检查合拉规则、汲取和治疗。全程脚本可用 `GRADE=0 SEED=45119 node tests/court-separation-test.cjs index.html` 逐帧统计。保留 `court-route.cjs` 原始关卡断言。
+- 三本都只改行军阶段的精英、邻组行为和守军额外攻击加成。前两本保留原首领强度折点，王庭首领沿用原穿透曲线，黑龙不参与沿途换算。
+
 ## 幽都狱与天倾墟全程回归
 
 两张地图各 16 区、8 王。编队及战斗事件在 `src/raid/land-forces.js`，追招与重击在 `land-bosses.js`，行军、周锁、掉落和老团本跨级收益在 `land-progress.js`，取景与环境在 `src/render/land-ambience.js`。测试脚本不会进入发行包。

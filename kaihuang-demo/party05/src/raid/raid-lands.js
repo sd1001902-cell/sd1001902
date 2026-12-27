@@ -188,7 +188,7 @@ function khLandTick(g){
     if(!e.combat||e.reset){c.time=0;continue}
     if(!e.alive||c.time<0)continue;
     const aid=groups[c.order]?.find(u=>u.alive&&!u.combat&&!u.reset);
-    if(!aid){c.time=-1;continue}
+    if(!aid||g.landForces&&!khForceCanPull(g,aid)){c.time=-1;continue}
     if(!c.time){
       c.time=g.t+11;
       khLandTell(g,'先杀'+e.name+'，11秒后它会叫来巡逻队',false);
@@ -197,7 +197,7 @@ function khLandTick(g){
       if(e.stun>0){khLandTell(g,'发令者受控，巡逻队没有听见信号',true);continue}
       if(khLandCanEngage(g,aid,c)){
         engage(g,aid,g.tank?.alive?g.tank:g.player,c);
-        khLandTell(g,'巡逻队已从侧翼赶来',false);
+        if(aid.combat)khLandTell(g,'巡逻队已从侧翼赶来',false);
       }
     }
   }

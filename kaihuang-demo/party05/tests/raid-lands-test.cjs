@@ -126,8 +126,9 @@ function test(){
       assert(replay[flag]&&replay.ydElites.groups[s.withdraw].every(e=>!e.alive));
       assert(!make(done)[flag]);
     }
-    for(const mode of ['live','dead','stun']){
+    for(const mode of ['live','dead','stun','careful','standard']){
       const run=make(),{gate,patrol}=run.ydElites;
+      run.landPace=['careful','standard'].includes(mode)?mode:'bold';
       put(run.player,gate.x,gate.y);engage(run,gate,run.player);ydElitesTick(run,TICK);
       run.t+=10;ydElitesTick(run,TICK);assert(!patrol.some(e=>e.combat));
       if(mode==='dead')gate.alive=false;
@@ -262,16 +263,18 @@ function test(){
       assert(!khLandFlags(make(done))[s.key]);
     }
     // 援军来自活着的另一批巡逻怪，压住发令者可以打断。
-    for(const event of start.khLand.calls)for(const mode of ['live','dead','stun']){
+    for(const event of start.khLand.calls)for(const mode of ['live','dead','stun','careful','standard']){
       const pk=event.leader.pk,g=make(bosses.slice(0,(pk.reg-1)*2));
       const call=g.khLand.calls.find(c=>c.order===event.order),lead=call.leader;
       const patrol=g.khLand.groups[call.order];
+      g.landPace=['careful','standard'].includes(mode)?mode:'bold';
       put(g.player,lead.x,lead.y);engage(g,lead,g.player);khLandTick(g);
       g.t+=10;khLandTick(g);assert(!patrol.some(e=>e.combat));
       if(mode==='dead')lead.alive=false;
       if(mode==='stun')lead.stun=2;
       g.t+=1.1;khLandTick(g);
-      assert.equal(patrol.every(e=>e.combat),mode==='live');
+      const together=mode==='live'||mode==='standard'&&lead.pk.forceKind!=='elite'&&patrol[0].pk.forceKind!=='elite';
+      assert.equal(patrol.every(e=>e.combat),together);
     }
     // 关门不可闪现穿过；开门后也必须走门洞。
     const open=make(bosses.slice(0,7));

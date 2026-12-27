@@ -173,12 +173,32 @@ function m7Fire(G, e, a) {
   return false;
 }
 /* —— 抵角：预警时线一直指着「现在最远的人」；到点结算——最远的挨重的，路上的人挨一下，再冲过去 —— */
-function m7Far(G, e, a) { let t = null, bd = -1; for (const p of G.party) if (p.alive && !(p.swal > 0)) { const d = dist(p, e); if ((!a.max || d < a.max) && d > bd) { bd = d; t = p } } return t }
+// 并封反复冲向同一方向的副坦会越过 1100 追击线，脱战并回满。
+// 在选人时限定冲林区域，让预警、命中和冲刺共用一个目标。普通追击仍走原脱战判定。
+function khForestCharge(G,e){
+  return G.landForces&&e.landKey&&e.mob==='tq_bingfeng';
+}
+function m7Far(G, e, a) {
+  let t=null,bd=-1;
+  const forest=khForestCharge(G,e);
+  for(const p of G.party)if(p.alive&&!(p.swal>0)){
+    if(forest&&len2(p.x-e.hx,p.y-e.hy)>960)continue;
+    const d=dist(p,e);
+    if((!a.max||d<a.max)&&d>bd){bd=d;t=p}
+  }
+  return t
+}
 function m7GoreIn(R, p, er) { const dx = R.tx - R.x0, dy = R.ty - R.y0, L = len2(dx, dy) || 1, ux = dx / L, uy = dy / L, px = p.x - R.x0, py = p.y - R.y0, al = px * ux + py * uy, off = Math.abs(px * uy - py * ux); return al > er * .4 && al < L - p.r && off < R.a.w / 2 + p.r }
 function m7Gore(G, dt) {
   const M = G.m7, R = M.gore; if (!R) return; const e = G.byId[R.s]; if (!e || !e.alive || e.reset || e.m7down) { M.gore = null; return }
   if (R.go) { const g = R.go; g.t += dt; const f = Math.min(1, g.t / g.dur); e.x = lerp(g.x0, g.x1, f); e.y = lerp(g.y0, g.y1, f); clampB(G, e); if (f >= 1) { e.bc = null; e.act = ''; M.gore = null } return }
-  const t = m7Far(G, e, R.a); if (t) { R.id = t.id; R.tx = t.x; R.ty = t.y } R.x0 = e.x; R.y0 = e.y; e.face = datan2(R.ty - e.y, R.tx - e.x);
+  const t = m7Far(G, e, R.a);
+  if(!t&&khForestCharge(G,e)){
+    M.gore=null;
+    if(e.bc?.id==='m7gore'){e.bc=null;e.act=''}
+    return
+  }
+  if (t) { R.id = t.id; R.tx = t.x; R.ty = t.y } R.x0 = e.x; R.y0 = e.y; e.face = datan2(R.ty - e.y, R.tx - e.x);
   R.warn -= dt; if (R.warn > 0) return; if (!t) { M.gore = null; return }
   const tk = isTank(G, t), ins = G.party.filter(p => p.alive && p !== t && !(p.swal > 0) && m7GoreIn(R, p, e.r));
   ev(G, { k: 'm7goreHit', u: e.id, t: t.id, tank: tk ? 1 : 0, n: ins.length, x0: R.x0, y0: R.y0, x1: R.tx, y1: R.ty, w: R.a.w, still: R.a.still ? 1 : 0, boss: e.kind === 'boss' ? 1 : 0 });
@@ -448,6 +468,11 @@ function mech7Duty(G, u) {
   /* 抵角：派去接的坦克跑到离它最远的地方（正拉着三祝的不挪）；别人别比他远、别站在它和他中间 */
   const R = M.gore, ge = R && !R.go && G.byId[R.s], cat = R && G.byId[R.c]; if (ge && cat && cat.alive && !late) {
     if (u === cat && !m7Holding(G, u)) { const F = fightBox(G); let g; if (F.r) { const dx = F.cx - ge.x, dy = F.cy - ge.y, l = len2(dx, dy); const ux = l > 30 ? dx / l : (u.x - ge.x) / (dist(u, ge) || 1), uy = l > 30 ? dy / l : (u.y - ge.y) / (dist(u, ge) || 1); g = { x: F.cx + ux * (F.r - 40), y: F.cy + uy * (F.r - 40), r: u.r } } else { const l = dist(u, ge) || 1; g = { x: ge.x + (u.x - ge.x) / l * 460, y: ge.y + (u.y - ge.y) / l * 460, r: u.r } }
+      // 下一轮会越界时，副坦改在靠近营地的一侧接冲锋，不追着上一轮的方向跑。
+      if(khForestCharge(G,ge)&&len2(g.x-ge.hx,g.y-ge.hy)>920){
+        const dx=ge.hx-ge.x,dy=ge.hy-ge.y,k=460/(len2(dx,dy)||1);
+        g.x=ge.x+dx*k;g.y=ge.y+dy*k
+      }
       clampB(G, g); if (!m7InSea(M, g.x, g.y, u.r)) { dutyHold(u); return moveTo(u, g.x, g.y, 10) ? 2 : 1 } }
     else if (u !== cat && u.id !== ge.target) { const dc = dist(cat, ge), du = dist(u, ge);
       if (du > dc - 70) { const k = Math.max(ge.r + 40, dc - 140) / (du || 1), g = { x: ge.x + (u.x - ge.x) * k, y: ge.y + (u.y - ge.y) * k, r: u.r }; clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 }

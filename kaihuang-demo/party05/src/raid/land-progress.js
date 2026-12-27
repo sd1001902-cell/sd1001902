@@ -86,11 +86,22 @@ function khMarchSet(ch,dg,v,g=null){
   return true
 }
 // 仅收敛十人本额外的跨代攻击加成。面板与团本加成的乘积过折点后仍递增，
-// 下限始终为原始面板。换件、混穿不按套装件数跳档，减伤与治疗沿用原计算。
+// 守军与首领各自结算。换件、混穿不按套装件数跳档，减伤与治疗沿用原计算。
 const KH_MARCH_KNEE={youdu:[6.82,9.18],tianqing:[7.47,9.46]};
-function khMarchPower(g,u){
+// 只调整沿路的跨档攻击加成，不更改守军以外目标的收益。
+const KH_GUARD_KNEE={youdu:[8.10,11.65],tianqing:[6.56,8.42]};
+function khMarchPower(g,u,target){
   const raw=u.khRaidPower||1;
   if(raw<=1||!g.landForces||!u.pow)return 1;
-  const knee=KH_MARCH_KNEE[g.dgId][g.heroic?1:0];
+  const knee=(target?.landKey?KH_GUARD_KNEE:KH_MARCH_KNEE)[g.dgId][g.heroic?1:0];
+  // 幽都可跨两代，普攻及读条同时受急速、暴击和强度影响。只软化超出本档的叠加收益。
+  // 同档基准及额外收益以下保留原值，过折点后期望输出仍递增。
+  if(target?.landKey&&g.dgId==='youdu'){
+    const ref=KH_RAID_GEAR.youdu[1]+(g.heroic?4:0);
+    const il=u.gear?.il||u.il||ref;
+    const rate=(1+(u.sec?.haste||0))*(1+.6*(u.sec?.crit||0));
+    const floor=khGearK(ref)/khGearK(Math.max(il,ref))/raw;
+    return Math.max(floor,Math.min(1,.005+.995*knee/(u.pow*rate)))
+  }
   return Math.max(1/raw,Math.min(1,.03+.97*knee/u.pow))
 }

@@ -78,9 +78,77 @@ function run(){
   let wave=null,active=null,nextLog=60,clearAt=0;
   const rnd=x=>+x.toFixed(2);
 
+  // 仅观察已进入战斗的单位。先按帧首状态划分本拍，再用 tickG 实际走过的时间累计。
+  // 互斥合计用于核对总时间。逐队时间可重叠，不能直接相加。队长死亡后，随从仍算本队。
+  const split={boss:0,travel:0,pack:0,event:0,elite:0},elites=new Map(),overlaps=[],recovery=new Map(),anomalies=[];
+  for(const pk of g.landForces.post)if(pk.forceKind==='elite'){
+    const lead=pk.team.find(e=>e.landElite);
+    elites.set(pk.forceId,{id:pk.forceId,name:lead.name,group:0,leader:0,overlap:0,with:new Set(),lowTank:1,lowTeam:1,lowMember:1})
+  }
+  const groupsNow=new Map(),watched=[];
+  let bucket,merge;
+  function observe(heavy,fighting){
+    groupsNow.clear();watched.length=0;
+    let event=false,elite=false;
+    if(heavy)groupsNow.set(heavy.mob,null);
+    for(const e of fighting){
+      const pk=e.pk?.forceId?e.pk:g.byId[e.sumBy]?.pk;
+      if(!pk?.forceId)continue;
+      const id=pk.forceId;
+      if(!groupsNow.has(id)||e.landElite)groupsNow.set(id,e);
+      if(pk.forceKind==='event')event=true;
+      if(pk.forceKind==='elite')elite=true;
+      watched.push({e,id,hp:e.hp,taken:e.taken||0})
+    }
+    bucket=heavy?'boss':elite?'elite':event?'event':fighting.length?'pack':'travel';
+  }
+  function countFrame(t,dt){
+    if(!(dt>0))return;
+    split[bucket]+=dt;
+    if(groupsNow.size>1){
+      const ids=[...groupsNow.keys()].sort();
+      if(!merge||ids.join('+')!==merge.groups.join('+')){
+        merge={groups:ids,start:rnd(t),end:0,seconds:0};overlaps.push(merge)
+      }
+      merge.end=rnd(t+dt);merge.seconds+=dt
+    }else merge=null;
+    for(const [id,unit] of groupsNow){
+      const a=elites.get(id);if(!a)continue;
+      a.group+=dt;if(unit.landElite)a.leader+=dt;
+      if(merge){
+        a.overlap+=dt;
+        for(const other of merge.groups)if(other!==id)a.with.add(other)
+      }
+      a.lowTank=Math.min(a.lowTank,...g.tanks.map(u=>Math.max(0,u.hp/u.hpMax)));
+      a.lowTeam=Math.min(a.lowTeam,g.party.reduce((n,u)=>n+Math.max(0,u.hp/u.hpMax),0)/g.party.length);
+      a.lowMember=Math.min(a.lowMember,...g.party.map(u=>Math.max(0,u.hp/u.hpMax)))
+    }
+    // 血量变化加本拍实际扣血，能发现持续挨打时同时发生的回血。脱战复位、复活不计。
+    for(const {e,id,hp,taken} of watched){
+      if(!e.alive||!e.combat||e.reset||e.taken<taken)continue;
+      const gain=e.hp-hp+((e.taken||0)-taken);
+      if(gain<=1e-5)continue;
+      let row=recovery.get(e.id);
+      if(!row){
+        row={id,unit:e.landKey||e.id,name:e.name,maxHP:e.hpMax,healed:0,netRise:0,maxFrame:0,seconds:0};
+        recovery.set(e.id,row)
+      }
+      row.healed+=gain;row.netRise+=Math.max(0,e.hp-hp);row.maxFrame=Math.max(row.maxFrame,gain);row.seconds+=dt;
+      // 同游有配置的每跳上限。整条血以上是复查标记，保留原始数值供判断。
+      const bond=e.def.m7?.find(a=>a.k==='bond');
+      const why=e.hp>e.hpMax+.01?'超过血量上限':bond&&gain>bond.heal*e.hpMax*TICK+.01?'同游超出单跳上限':row.healed>row.maxHP?'累计回血超过整条生命':'';
+      if(why&&!row.flag){row.flag=why;anomalies.push({id,unit:row.unit,at:rnd(t+dt),why})}
+    }
+  }
+  function separation(){
+    const tidy=a=>Object.fromEntries(Object.entries(a).map(([k,v])=>[k,typeof v==='number'?rnd(v):v]));
+    return {timing:tidy(split),elites:[...elites.values()].map(a=>({...tidy(a),with:[...a.with]})),
+      overlaps:overlaps.map(tidy),recovery:[...recovery.values()].map(tidy),anomalies}
+  }
   function startFrame(){
     const heavy=g.bossU.find(v=>v.combat&&v.alive);
-    const foes=heavy?[]:g.units.filter(v=>v.team===1&&v.alive&&v.combat);
+    const fighting=g.units.filter(v=>v.team===1&&v.alive&&v.combat),foes=heavy?[]:fighting;
+    observe(heavy,fighting);
     let name='转场';
     if(heavy){
       name=heavy.mob;
@@ -119,7 +187,7 @@ function run(){
     console.log('REPORT '+JSON.stringify({dg,key,upgrades,grade,heroic,seed,pace,team,clearAt:rnd(clearAt||g.t),won:drops.length===8,wipes,
       timing:Object.fromEntries(Object.entries(timing).map(([k,v])=>[k,rnd(v)])),districtTime,attempts,bosses,waves,
       deaths,wiped,drops,visited:[...visited],pulls:[...pulls],groups:[...seenGroups],stages:[...stages],vessels,
-      stats,warnings,posts:{elite:[...g.landProgress.elite],clear:[...g.landProgress.clear],dead:g.landProgress.dead.size},interrupts:g.st.intr,elapsedMS:wallNow()-clockStart}));
+      separation:separation(),stats,warnings,posts:{elite:[...g.landProgress.elite],clear:[...g.landProgress.clear],dead:g.landProgress.dead.size},interrupts:g.st.intr,elapsedMS:wallNow()-clockStart}));
   }
   const jobs=new WeakSet(),visited=new Set(),pulls=new Set(),drops=[],phases=new Set(),stages=new Set(),groups=new Set();
   let lastBoss=null,tries=0,limit=0,wipes=0;
@@ -172,7 +240,7 @@ function run(){
   }
   function step(){
     const clock=g.t,lane=startFrame(),zone=district();tickG(g);
-    const dt=g.t-clock;
+    const dt=g.t-clock;countFrame(clock,dt);
     timing[lane]=(timing[lane]||0)+dt;
     districtTime[zone]=(districtTime[zone]||0)+dt;
     for(const ev of g.ev)if(ev.k==='die'&&g.byId[ev.u]?.team===0)deaths.push([rnd(g.t),lane,ev.u,ev.n||'']);

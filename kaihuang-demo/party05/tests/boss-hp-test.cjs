@@ -60,7 +60,7 @@ function checkBossHealth(){
     for(const p of posts){
       patrols++;
       const type={pack:0,elite:1,event:2}[p.forceKind],team=p.team;
-      const expected=KH_FORCE_HP[id][type]*lvK(g.dg.lv)*(g.hpT||1)*(heroic?KH_FORCE_HERO[id]*KH_HEROIC.mob.hp:1);
+      const expected=KH_FORCE_HP[id][type]*(type===1?KH_FORCE_ELITE_K[id][+p.forceId.slice(5)-1]:1)*lvK(g.dg.lv)*(g.hpT||1)*(heroic?KH_FORCE_HERO[id]*KH_HEROIC.mob.hp:1);
       const total=team.reduce((sum,e)=>sum+e.hpMax,0);
       assert(Math.abs(total-expected)<=.5*team.length,id+' '+p.forceId+' 整队血量');
       assert.equal(team.filter(e=>e.landElite).length,type===1?1:0);

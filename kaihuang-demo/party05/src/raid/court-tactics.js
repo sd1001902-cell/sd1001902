@@ -73,7 +73,7 @@ function ntPostLine(g,e,p,angle,name,width=90,delay=2){
     t:delay,dmg:Math.round(g.party.find(v=>!isTank(g,v)).hpMax*(g.heroic?.65:.54)),s:e.id,courtShot:1})
 }
 function ntPostZone(g,e,p,r,name,delay=2.05){
-  addZone(g,{kind:'circle',x:p.x,y:p.y,n:name,r,t:delay,dmg:Math.round(p.hpMax*(g.heroic?.64:.53)),s:e.id,courtShot:1})
+  return addZone(g,{kind:'circle',x:p.x,y:p.y,n:name,r,t:delay,dmg:Math.round(p.hpMax*(g.heroic?.64:.53)),s:e.id,courtShot:1})
 }
 // 两名重甲头领的重锤会留下两次余劲，打晕头领可以中止后续攻击。
 function ntPostHammer(g,e,state,tank,k,name){
@@ -122,13 +122,13 @@ function ntPostSkill(g,e,state,alive){
       break;
     }
     case 'vicar':{
-      const pair=ranged.slice(0,2);
-      for(const u of pair)ntPostZone(g,e,u,102,'血宴酒池');
-      warn('血窖 · 离开酒池，被吞噬的血会治疗勋爵',2.08,()=>{
+      // 记录落点，不能再以施法者或移动后的队员位置代替酒池。
+      const pools=ranged.slice(0,2).map(u=>ntPostZone(g,e,u,102,'血宴酒池',2.1));
+      warn('血窖 · 离开酒池，被吞噬的血会治疗勋爵',2.1,()=>{
         const pre=e.hp;
-        for(const u of team)if(u.alive){
+        for(const u of team)if(u.alive&&pools.some(z=>inZone(z,u.x,u.y,0))){
           const amount=dealDmg(g,e,u,u.hpMax*.29,{raw:1,khN:'血窖汲取'});
-          if(amount>0)e.hp=Math.min(e.hpMax,e.hp+Math.min(amount*1.6,e.hpMax*.005))
+          if(amount>0)e.hp=Math.min(e.hpMax,pre+Math.round(e.hpMax*.015),e.hp+Math.min(amount*1.6,Math.round(e.hpMax*.005)))
         }
         if(e.hp>pre)ev(g,{k:'mheal',t:e.id,v:e.hp-pre})
       });break
@@ -217,12 +217,15 @@ function ntPostDefense(g,e){
 // 只计算王庭守军与前七王的破甲收益。先扣掉常规装等已经给过的强度，取更高者，
 // 防止重复叠乘。高过护甲档位后穿透的边际收益趋缓，属性、套装和通用压制继续成长。
 // 只看出手者实穿。不改面板、治疗、黑龙和任何敌人的生命、阶段门槛或时间。
-function ntCourtPierce(il,heroic){
+function ntCourtPierce(il,heroic,post=false){
   const ref=KH_RAID_GEAR.night[1]+(heroic?KH_HERO_IL_BONUS:0),gap=(il||0)-ref;
   if(gap<=0)return 1;
   const base=khRaidGrowth('night',ref).power;
-  const k=base*(1+Math.min(.52,.19*gap));
-  return Math.max(1,k/khRaidGrowth('night',il).power)
+  // 只调整沿途守军的额外穿透。原始装等、面板与首领穿透保持不变。
+  // 守军的常规加成和穿透合并为一档递增收益，超过折点仍保留面板成长。
+  const power=khRaidGrowth('night',il).power;
+  if(post)return base*(1+Math.min(.25,.19*gap))/power;
+  return Math.max(1,base*(1+Math.min(.52,.19*gap))/power)
 }
 function ntCourtPower(g,src,tg,o){
   if(!g.courtMarch||g.night?.drake||g.night?.type==='nt_dragon'||!src||src.team!==0||tg.team!==1||o.khEcho||o.t2r||o.khReflected)return 1;
@@ -230,9 +233,9 @@ function ntCourtPower(g,src,tg,o){
   const il=src.gear?.il||src.il;
   if(!il)return 1;
   if(src.postIL!==il||src.postHard!==g.heroic){
-    src.postIL=il;src.postHard=g.heroic;src.postPierce=ntCourtPierce(il,g.heroic);
+    src.postIL=il;src.postHard=g.heroic;src.postPierce=ntCourtPierce(il,g.heroic);src.postGuardPierce=ntCourtPierce(il,g.heroic,true);
   }
-  return src.postPierce
+  return tg.courtKey?src.postGuardPierce:src.postPierce
 }
 
 // 与首领条分时显示。短读条优先于行军信息，军旗以实际判定半径投影。

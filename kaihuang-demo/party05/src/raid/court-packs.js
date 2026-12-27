@@ -29,14 +29,16 @@ function ntCourtDeploy(g,opts){
     const pack=all.find(Boolean)?.pack||900+army.post.length;
     const slots=life==='garden'?[[0,0],[18,-80],[18,80]]:layouts[ids.length];
     const seats=ids.map((m,i)=>['nt_'+m,...slots[i]]);
-    const base=seats.reduce((sum,[key],i)=>sum+MOB[key].hp*(kind==='elite'&&!i?2.5:1),0);
-    const strength={camp:458000,vicar:363000,crypt:357000,watch:148000,tower:133000,
+    // 队长权重仅分配整组血量。随从倒下后让队长尽快结束收尾战。
+    const leadWeight=1.65;
+    const base=seats.reduce((sum,[key],i)=>sum+MOB[key].hp*(kind==='elite'&&!i?leadWeight:1),0);
+    const strength={camp:252000,vicar:228000,crypt:249000,workshop:248000,watch:148000,tower:133000,
       hedge:178000,choir:172000,undead:151000,squire:173000,bridge:154000,portcullis:187000};
-    const budget=(strength[life]||(kind==='event'?371000:kind==='elite'?422000:165000))*(g.heroic?1.23:1);
+    const budget=(strength[life]||(kind==='event'?371000:kind==='elite'?230000:165000))*(g.heroic?1.23:1);
     pk.mobs=seats;pk.courtBudget=budget;
     for(let i=0;i<seats.length;i++){
       const [key,u,v]=seats[i],named=kind==='elite'&&!i;
-      const k=budget/base*(named?2.5:1);
+      const k=budget/base*(named?leadWeight:1);
       let e=all[i];
       if(e){
         // 只在建图时配置原有小队，保留其 ID、仇恨对象和日记索引。
@@ -139,7 +141,9 @@ function ntCourtReady(g,e){
   if(e.courtReserve&&g.courtPace!=='bold'&&g.ntLife.groups[e.pk.life]?.filter(v=>v.alive&&!v.courtReserve).length>1)return false;
   if(!g.courtMarch||!e.courtKey||e.combat)return true;
   if(g.rideQuest?.phase==='crypt'&&e.pk.life==='crypt')return false;
-  if(g.courtPace==='careful'&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk))return false;
+  // 标准行军可以合拉常规小队，精英和随从保持独立。激进路线自行承担邻组加入的风险。
+  if(g.courtPace!=='bold'&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk&&
+      (g.courtPace==='careful'||e.pk.courtKind==='elite'||v.pk.courtKind==='elite')))return false;
   return true;
 }
 function ntCourtCall(g,pk){

@@ -247,7 +247,9 @@ function ntLifeFinish(g,e,team,c){
   }else if(key==='heal'){
     const u=ntLifeLow(team);
     if(u){
-      const v=Math.min(u.hpMax-u.hp,Math.round(u.hpMax*.28));u.hp+=v;ev(g,{k:'mheal',t:u.id,v});
+      // 精英旁的安息修女漏断仍需补救，不让一次读条抹去大半场输出。
+      const gain=g.courtMarch&&e.pk?.life==='crypt'&&e.mob==='nt_sister'?.08:.28;
+      const v=Math.min(u.hpMax-u.hp,Math.round(u.hpMax*gain));u.hp+=v;ev(g,{k:'mheal',t:u.id,v});
     }
   }
 }
