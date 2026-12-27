@@ -94,7 +94,7 @@ function ydAtlasDraw(c,g,m,big,t){
       if(exit)btn(exit.b,'前往'+title(reg+1),101,open(reg+1));
       btn(['','bypass','detour2','detour3','detour4'][reg],['','栈道绕至枯疫牢','走风眼去风巢','经镜井去舞殿','绕粮车去大宴'][reg],reg===1?126:112)
     }
-    let caption=liveRoute&&ydNodes[g.ydDest]?'前往 '+ydNodes[g.ydDest][2]:all?'点击地名查看分区':near?'查看附近敌人和队友':'点击地点自动寻路';
+    let caption=liveRoute&&ydNodes[g.ydDest]?'前往 '+ydNodes[g.ydDest][2]:all?'点首领看攻略 · 点地名看分区':near?'点首领看攻略':'点首领看攻略 · 点地名寻路';
     if(!open(reg))caption='先击败'+title(reg-1)+'两位首领';
     if(g.ydMapHint?.until>g.t)caption=g.ydMapHint.text;
     const loc='所在 · '+here;
@@ -198,11 +198,16 @@ function ydAtlasDraw(c,g,m,big,t){
     const [x,y]=pt(u.x,u.y);
     mark(x,y,u.elite?(big?4.4:2):(big?2.7:1.2),u.elite?'#ffb253':'#f57767','dot','#1c1015',big?1:.45);
   }
-  for(const h of view.rooms)if(h.boss&&!skipped(h.reg)){
+  for(const h of view.rooms)if(h.boss&&(big||!skipped(h.reg))){
     const e=g.bossU.find(u=>u.mob===h.boss),clear=done(h.boss);
     const [x,y]=e?.alive?pt(e.x,e.y):at(h.key),r=all?7:big?8:3.4;
-    const locked=!open(h.reg);
+    const locked=!open(h.reg)||skipped(h.reg);
     mark(x,y,r,locked?'#364756':clear?'#285c51':'#b83e34','diamond',locked?'#8792a2':clear?jade:'#ffd1a4',big?1.5:.85);
+    if(big&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){
+      const a=all?khGuideTag(c,x,y,crewBossName(h.boss),x>b.x+b.w*.8,clear,locked):{x:x-18,y:y-18,w:36,h:36};
+      hit('guide:'+h.boss,Math.max(b.x,a.x),Math.max(b.y,a.y),
+        Math.min(b.x+b.w,a.x+a.w)-Math.max(b.x,a.x),Math.min(b.y+b.h,a.y+a.h)-Math.max(b.y,a.y));
+    }
     if(big&&!clear&&!locked){
       c.fillStyle='#ffedd2';c.beginPath();c.arc(x,y-.7,3,0,TAU);c.fill();c.fillRect(x-1.7,y,3.4,3);
       c.fillStyle='#561e17';for(const d of [-1,1])c.fillRect(x+d*1.3-.7,y-1.5,1.4,1.6)
@@ -212,11 +217,15 @@ function ydAtlasDraw(c,g,m,big,t){
     }
   }
   if(big){
-    const label=(key,s,cx,cy,col,dy=0,size=13)=>{
+    const label=(key,s,cx,cy,col,dy=0,size=13,boss)=>{
       if(cx<b.x||cx>b.x+b.w||cy<b.y||cy>b.y+b.h)return;
       const hw=(s.length*size+8)/2,x=clamp(cx,b.x+hw,b.x+b.w-hw),y=clamp(cy+dy,b.y+11,b.y+b.h-11);
       word(s,x,y,size,col,'center',700,3.5);
       const l=Math.max(b.x,Math.min(x-hw,cx-18)),u=Math.max(b.y,Math.min(y-17,cy-16));
+      if(boss){
+        const w=Math.max(35,crewBossName(boss).length*size+12);
+        hit('guide:'+boss,x+hw-w,y-16,w,32);
+      }
       hit(key,l,u,Math.min(b.x+b.w,Math.max(x+hw,cx+18))-l,Math.min(b.y+b.h,Math.max(y+17,cy+16))-u);
     };
     if(all){
@@ -250,8 +259,8 @@ function ydAtlasDraw(c,g,m,big,t){
         const col=!open(h.reg)||skipped(h.reg)?sub:h.boss?(done(h.boss)?jade:'#ffe2c0'):'#fff1d7';
         const [x,y]=at(h.key);
         const dy=near?40:23;
-        const desc=near||skipped(h.reg)||!open(h.reg)?'':h.boss?(done(h.boss)?'已击败':MOB[h.boss].n.split(' · ').pop()):tasks[h.key];
-        label(h.key,h.n+(desc?' · '+desc:''),x,y,col,y<b.y+b.h/2?-dy:dy,14);
+        const desc=h.boss?crewBossName(h.boss):near||skipped(h.reg)||!open(h.reg)?'':tasks[h.key];
+        label(h.key,h.n+(desc?' · '+desc:''),x,y,col,y<b.y+b.h/2?-dy:dy,14,h.boss);
       }
     }
   }
@@ -268,6 +277,7 @@ function ydAtlasHit(g,p){
 function ydAtlasDown(g,p){
   const act=ydAtlasHit(g,p);
   if(!act)return;
+  if(act.startsWith('guide:'))return khMapGuideOpen(g,act.slice(6));
   g.ydMapHint=null;
   if(act==='all'||act==='zone'||act==='near'||act?.startsWith('reg')){
     g.ydMapReg=act.startsWith('reg')?Number(act.slice(3)):0;

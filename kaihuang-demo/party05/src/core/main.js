@@ -91,7 +91,7 @@ function onDown(e) {
   if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
   if (HUD.mapBig) {
     if(khHasAtlas(G))return ntAtlasDown(G,p,e);
-    if(G.tw){if(twMapTap(p))return}else if(G.ks?.star) ksStarTap(G,p);
+    if(G.tw){if(twMapTap(p,e))return}else if(G.ks?.star) ksStarTap(G,p);
     HUD.mapBig = false; sfx('click', .6); return
   }
   if (G.kind==='dungeon') {
@@ -142,7 +142,7 @@ function onDown(e) {
 function startJoy(id, p) { if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
   if (!live()) return; const r = PT.get(e.pointerId);
-  if(r?.role==='ntMap'){
+  if(r?.role==='ntMap'||r?.role==='twGuide'){
     const p=toLog(e);if(Math.hypot(p.x-r.x,p.y-r.y)>13)r.cancel=true;
     return;
   }
@@ -157,13 +157,17 @@ function joyMove(p) {
 function onUp(e) {
   const r = PT.get(e.pointerId); PT.delete(e.pointerId);
   if(r?.role==='ntMap')return ntAtlasUp(r,e);
+  if(r?.role==='twGuide')return twGuideUp(r,e);
   if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
   if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
 }
 // 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
-function khReleaseControls(){
-  if(G?.ntRoute)ntAtlasStop(G);
-  if(HUD.ntAtlas||G?.ydRaid&&HUD.mapBig)ntAtlasClose();
+function khReleaseControls(keepMap=false){
+  // 翻攻略时暂停寻路，返回后仍是刚才选中的地图和路线。blur 传入的是事件对象。
+  if(keepMap!==true&&SCREEN!=='guide'){
+    if(G?.ntRoute)ntAtlasStop(G);
+    if(HUD.ntAtlas||G?.ydRaid&&HUD.mapBig)ntAtlasClose();
+  }
   for(const k of Object.keys(KEYS))delete KEYS[k];
   for(const id of PT.keys()){
     try{if(CV?.hasPointerCapture?.(id))CV.releasePointerCapture(id)}catch{}
@@ -448,7 +452,7 @@ function khFrame(now) {
   const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)try{khSoundTick(dt)}catch(e){khFault('声音',e,1)}
   if(SCREEN==='home'||SCREEN==='transfer')return;
   // 暂停时保留遮罩下的最后一帧。切页、旋转和回到前台会让底图失效。
-  if(G&&PAUSED&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
+  if(G&&(PAUSED||SCREEN==='guide')&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
   if(KH_FAULT.open)return;
   const on = live();
   if (on) {
@@ -553,7 +557,7 @@ function boot() {
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
-  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape'&&SCREEN==='trail'){twClose();return}if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
+  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(SCREEN==='guide'){if(k==='escape')khMapGuideClose();return}if(k==='escape'&&SCREEN==='trail'){twClose();return}if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
     if(k==='escape')ntAtlasClose();
     if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
       ntAtlasStop(G);ntAtlasClose();KEYS[k]=1;e.preventDefault();

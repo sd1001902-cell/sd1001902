@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s)
 let UI_T = 0, SCREEN = 'title', SEL = 0, MENU_TAB = 'char', ITEM_SEL = null, SK_SEL = 0, TAL_SEL = '', Q_SEL = '', NPC_ON = null, DEL_ARM = 0;
 const NEW = { fac: 'seal', race: 'human', cls: 'warrior' };
 function uiShow(id) {
-  if(id&&SCREEN==='play'&&G)khReleaseControls();
+  if(id&&SCREEN==='play'&&G)khReleaseControls(id==='guide');
   if((id||'play')!==SCREEN)khPaintMode='';
   for(const e of $$('.scr'))e.classList.toggle('on',e.id==='s-'+id);
   if((id||'play')!==SCREEN)UI_T=performance.now();

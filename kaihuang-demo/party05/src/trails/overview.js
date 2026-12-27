@@ -102,6 +102,10 @@ function twOverview(c,g,x,y,w,h){
  for(const [key,[X,Y]] of Object.entries(pins)){
    const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where;
    if(!g.ks&&!on)continue;
+   if(on&&TW_BOSS_STAGE[zone]){
+     const a=khGuideTag(c,px(X),py(Y),twBossName(g.dgId,zone),zone===15,info[i].cleared);
+     twGuidePin(g,zone,a.x+a.w/2,a.y+a.h/2,a.w,a.h)
+   }
    twAtlasBadge(c,px(X),py(Y),!!TW_BOSS_STAGE[zone],here,on&&q.selectedRoom===i,
       i===groups[q.next]?.[0],info[i]?.cleared,info[i]?.skipped,on,pins[zone][2]===-1)
  }

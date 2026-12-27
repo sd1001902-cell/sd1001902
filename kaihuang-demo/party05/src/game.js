@@ -115,6 +115,10 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include ui/talents.js */
 /* @include ui/legend.js */
 /* @include ui/hud.js */
+/* @include ui/guide-five.js */
+/* @include ui/guide-raid.js */
+/* @include ui/guide-loot.js */
+/* @include ui/guide.js */
 /* @include ui/orange.js */
 /* @include ui/suits.js */
 /* @include ui/character.js */

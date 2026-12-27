@@ -1,0 +1,48 @@
+#s-guide.on{display:grid;place-items:center;padding-bottom:var(--sb,0px);background:#070d1955}
+.kmg-book{width:min(810px,100%);height:min(394px,94%);display:grid;grid-template-columns:26% 1fr;overflow:hidden;border:1px solid #bc9b65;border-radius:9px;box-shadow:0 12px 48px #020611aa;background:linear-gradient(145deg,#1b2d39,#121a28 65%);color:#e2e6ea;font-size:15px}
+.kmg-book aside{display:flex;flex-direction:column;min-width:0;align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,#33515a,#172e39 54%,#0d1824);border-right:1px solid #756247;box-shadow:inset 0 0 0 4px #111d27,inset 0 0 0 5px #b99a5a55;padding:17px 9px 10px}
+.kmg-place{color:#c2d4d3;font-size:13px;letter-spacing:.3px}
+.kmg-art{position:relative;min-height:0;flex:1;width:100%;display:grid;place-items:center}
+.kmg-art:before{content:"";width:73%;aspect-ratio:1;border-radius:50%;border:1px solid #dbb97150;outline:1px dashed #cca35555;outline-offset:5px;position:absolute}
+.kmg-art canvas{position:absolute;width:100%;height:100%;object-fit:contain;mask-image:radial-gradient(ellipse closest-side,#000 82%,transparent 115%)}
+.kmg-zone{font-size:13px;color:#a9c7cd;margin-top:3px;letter-spacing:1px}
+.kmg-name{font:700 21px/1.35 var(--serif);color:#ffe1a0;letter-spacing:1.5px;text-shadow:0 2px 3px #060e17}
+.kmg-book nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px;width:min(164px,100%);color:#e1c991;font:600 15px var(--num);letter-spacing:2px}
+.kmg-book nav button{width:44px;height:40px;border:1px solid #a38a5866;border-radius:5px;color:#f3d18d;font:25px/1 system-ui;background:#101b27ad}
+.kmg-book button:active{background:#514536}
+.kmg-page{display:flex;flex-direction:column;min-width:0;min-height:0}
+.kmg-book header{display:flex;align-items:center;gap:4px;padding:4px 12px 0;background:#0f1a27;border-bottom:1px solid #766346}
+.kmg-book header button{height:46px;width:19%;color:#b8c6d2;font:700 17px var(--serif);letter-spacing:2px;border-bottom:3px solid transparent}
+.kmg-book header [aria-pressed=true]{color:#ffe2a4;border-color:#f7cb7b;background:linear-gradient(0deg,#db9a322e,transparent)}
+.kmg-book header [data-back]{margin-left:auto;width:auto;min-width:90px;font-weight:600;font-family:inherit;font-size:14px;letter-spacing:0;color:#e8d8b8}
+.kmg-body{padding:14px 18px 18px;line-height:1.55;overscroll-behavior:contain;scrollbar-color:#907954 #0e1925}
+.kmg-key,.kmg-line{display:grid;grid-template-columns:73px 1fr;gap:10px;align-items:baseline;padding:11px 10px}
+.kmg-key{margin-bottom:8px;color:#ffeac3;background:linear-gradient(105deg,#473729bb,#49392755);border-left:3px solid #eabd72;border-radius:3px;font-weight:600;padding-left:7px}
+.kmg-key b,.kmg-extra b{color:#f5c17b}
+.kmg-line{border-bottom:1px solid #52647061}
+.kmg-line b{color:#c0ced9;font-size:14px}
+.kmg-me{background:#20534f66;border-radius:4px;color:#e3fff7;border-color:#42736b}
+.kmg-me b{color:#88e8ce}
+.kmg-skill{grid-template-columns:minmax(72px,22%) 1fr}
+.kmg-skill b{color:#f5c17b;font-size:15px}
+.kmg-extra{padding:11px 10px 2px;color:#e0cbbb;font-size:14px}
+.kmg-extra b{margin-right:12px}
+.kml-wrap{font-size:13px;line-height:1.45;color:#e2e4d9;text-align:left}
+.kml-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:3px 0 7px;color:#aac6c4;font-size:12px}
+.kml-title b,.kml-note,.kml-more>summary{color:#f1cd89}
+.kml-title b{font:700 14px var(--serif)}
+.kml-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));align-items:start;gap:6px;margin-bottom:7px}
+.kml-card{min-width:0;background:#142526;border:1px solid #38504d;border-radius:5px}
+.kml-card[open]{border-color:#967442;background:#182829}
+.kml-wrap summary{display:flex;align-items:center;cursor:pointer;list-style:none;min-height:39px;gap:7px;padding:5px 7px}
+.kml-wrap summary::-webkit-details-marker{display:none}
+.kml-wrap summary::after{content:"";flex:none;width:6px;height:6px;border:solid #c1ad81;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-right:3px}
+.kml-wrap details[open]>summary::after{transform:rotate(45deg)}
+.kml-card summary canvas{flex:none}
+.kml-card summary span{flex:1;min-width:0}
+.kml-card summary small{display:block;color:#b5c9c5;font-size:11.5px}
+.kml-card summary strong{font:600 13px var(--num);color:#f3d49b}
+.kml-info{border-top:1px solid #40504a;padding:7px 9px;overflow-wrap:anywhere}
+.kml-info .khFHeading{display:none}
+.kml-info .khFSource,.kml-info .khFType,.kml-info .dim{color:#afc1ba}
+.kml-more>summary{justify-content:center;background:#142526;border-radius:4px;margin-bottom:5px}

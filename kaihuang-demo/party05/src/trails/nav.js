@@ -1,5 +1,10 @@
 // 战场和导航共用 plane 坐标，以玩家为中心等比缩放，不随朝向转动。
 let twMapButtons=[];
+// 首领画像和地名分开命中。查看手册不取消已选目的地，已清理的房间仍可查。
+function twGuidePin(g,zone,cx,cy,w=36,h=36){
+ const boss=DUNGEON[g.dgId].stages[TW_BOSS_STAGE[zone]]?.boss;
+ if(boss)twMapButtons.push({id:'guide',boss,x:cx-w/2,y:cy-h/2,w,h})
+}
 function twRadarProject(x,y,anchorX,anchorY,w,h){
  const k=Math.min(w/96,h/74)/21;
  return [(x-anchorX)*k,(y-anchorY)*k]
@@ -41,6 +46,7 @@ function twRadar(c,g,x,y,w,h,big){
    const stage=groups[i][0],[u,v]=point(twPackPoint(g,i));
    if(u<x-5||u>x+w+5||v<y-5||v>y+h+5)continue;
    const done=q.beaten[i],boss=!!TW_BOSS_STAGE[rooms[stage].zone];
+   if(big&&boss&&u>=x&&u<=x+w&&v>=y&&v<=y+h)twGuidePin(g,rooms[stage].zone,u,v,29,29);
    if(done){twDisc(c,u,v,1.4*z,'#6eafa6',ring,.55*z);continue}
    if(i===q.next&&guide)twDisc(c,u,v,4.15*z,'#2e2926',gold,.85*z);
    const col=i===q.next?'#ff9b6f':groups[i].extra?'#93e0cc':q.skipped[i]?'#d8ac6c':'#c8786b';
@@ -67,7 +73,14 @@ function twItinerary(c,g,x,y,w,h,next){
    const col=me?'#fff0bf':done?'#86c8bf':boss?'#f4a387':'#b5c2d3';
    if(me){rr(c,x,cy-row*.47,w,row*.94,4);c.fillStyle='#354241';c.fill()}
    txt(c,String(i+1).padStart(2,'0'),x+18,cy+4,'600 11px '+FONT,me?'#f7d389':'#8598a8','center',0);
-   txt(c,r.name,x+37,cy+4,(me?'bold ':'')+'13px '+FONTS,col,'left',1);
+   if(boss){
+     const bh=Math.min(row-1,28);
+     rr(c,x+29,cy-bh/2,w-56,bh,4);c.fillStyle=done?'#233e43':'#422f31';c.fill();
+     const name=twBossName(g.dgId,r.zone);
+     txt(c,name,x+37,cy+4.5,'bold 13px '+FONTS,done?'#9ed9c9':'#ffcd9e','left',1);
+     txt(c,'›',x+w-37,cy+4.5,'bold 17px '+FONT,'#f5cc94','center',1);
+     twGuidePin(g,r.zone,x+w/2,cy,w,Math.max(35,row))
+   }else txt(c,r.name,x+37,cy+4,(me?'bold ':'')+'13px '+FONTS,col,'left',1);
    if(done)twPath(c,[[x+w-21,cy],[x+w-18,cy+3],[x+w-12,cy-3]],null,'#7fd7b8',1.65);
    else if(i===next)twDisc(c,x+w-16,cy,3.25,'#e8bd70',null)
  }
@@ -107,14 +120,15 @@ function twMini(c,g,big){
  }else{
    rr(c,x+12,y+43,field,h-119,7);c.fillStyle='#0b1220';c.fill();c.strokeStyle='#334253';c.stroke();
    twRadar(c,g,x+12,y+43,field,h-119,true);
-   twItinerary(c,g,x+w-side-13,y+42,side,h-117,next)
+   twItinerary(c,g,x+w-side-13,y+42,side,h-117,next);
+   txt(c,'点首领看攻略',x+w-side/2-13,y+h-60,'600 12px '+FONTS,'#ffcf93','center',1)
  }
  const button=(id,X,width,title,main)=>{
    const b={id,x:X,y:y+h-44,w:width,h:34};twMapButtons.push(b);
    rr(c,b.x,b.y,b.w,b.h,5);c.fillStyle=main?'#783827':'#273244';c.fill();c.strokeStyle=main?'#e0b47a':'#a49673';c.lineWidth=1;c.stroke();
    txt(c,title,b.x+b.w/2,b.y+22,'bold 14px '+FONTS,main?'#ffebbf':'#e3d5b5','center',1)
  };
- let note=q.overview?(w<580?'点地名选目的地':'点地名选目的地，虚线为其他路线'):'跳怪不计镇压，二王后的两个区域可补 20%';
+ let note=q.overview?(w<660?'点首领看攻略':'点首领看攻略 · 点地名选路'):'跳怪不计镇压，二王后的两个区域可补 20%';
  if(!g.ks){
    const walk=twCanChange(g)&&!g.auto;
    note=g.pull?'交战中':next!==q.where?'下一站 · '+rooms[next].name:g.boss?'击败'+twBossName(g.dgId,active[next]):'清理守卫';
@@ -145,14 +159,29 @@ function twMini(c,g,big){
    let left=x+(q.overview?remaining-13:remaining/2);
    for(const [id,width,title,main] of opts){button(id,left,width,title,main);left+=width+9}
  }
+ if(q.overview&&!g.ks)note='点首领看攻略  ·  '+note;
  if(q.overview)txt(c,note,x+16,y+h-22,'600 13px '+FONTS,'#e6d9bd','left',1);
  else txt(c,note,x+w/2,y+h-60,'12px '+FONTS,'#d3cbb6','center',1);
  c.restore()
 }
-function twMapTap(p){
- const b=twMapButtons.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);
- twMapButtons=[];
+function twMapHit(p){
+ return twMapButtons.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)
+}
+function twGuideUp(r,e){
+ if(e.type!=='pointerup'||r.cancel||!G?.tw||!HUD.mapBig||!live())return;
+ const p=toLog(e);
+ if(Math.hypot(p.x-r.x,p.y-r.y)<=13&&twMapHit(p)?.boss===r.boss)khMapGuideOpen(G,r.boss)
+}
+function twMapTap(p,e){
+ const b=twMapHit(p);
  if(!G)return false;
+ if(b?.id==='guide'){
+   if(!e)return khMapGuideOpen(G,b.boss);
+   PT.set(e.pointerId,{role:'twGuide',x:p.x,y:p.y,boss:b.boss});
+   try{CV.setPointerCapture(e.pointerId)}catch{}
+   return true
+ }
+ twMapButtons=[];
  if(b?.id==='stay')return true;
  const q=G.tw,chosen=q.selectedRoom;q.selectedRoom=null;
  if(!b)return false;

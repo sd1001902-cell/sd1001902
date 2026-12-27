@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="36f67f29c948">
+<meta name="kh-ver" content="c84db977bd83">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -597,6 +597,54 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .tw-actions{flex-wrap:wrap;gap:7px}.tw-actions button{padding:7px 12px}
 
 
+#s-guide.on{display:grid;place-items:center;padding-bottom:var(--sb,0px);background:#070d1955}
+.kmg-book{width:min(810px,100%);height:min(394px,94%);display:grid;grid-template-columns:26% 1fr;overflow:hidden;border:1px solid #bc9b65;border-radius:9px;box-shadow:0 12px 48px #020611aa;background:linear-gradient(145deg,#1b2d39,#121a28 65%);color:#e2e6ea;font-size:15px}
+.kmg-book aside{display:flex;flex-direction:column;min-width:0;align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,#33515a,#172e39 54%,#0d1824);border-right:1px solid #756247;box-shadow:inset 0 0 0 4px #111d27,inset 0 0 0 5px #b99a5a55;padding:17px 9px 10px}
+.kmg-place{color:#c2d4d3;font-size:13px;letter-spacing:.3px}
+.kmg-art{position:relative;min-height:0;flex:1;width:100%;display:grid;place-items:center}
+.kmg-art:before{content:"";width:73%;aspect-ratio:1;border-radius:50%;border:1px solid #dbb97150;outline:1px dashed #cca35555;outline-offset:5px;position:absolute}
+.kmg-art canvas{position:absolute;width:100%;height:100%;object-fit:contain;mask-image:radial-gradient(ellipse closest-side,#000 82%,transparent 115%)}
+.kmg-zone{font-size:13px;color:#a9c7cd;margin-top:3px;letter-spacing:1px}
+.kmg-name{font:700 21px/1.35 var(--serif);color:#ffe1a0;letter-spacing:1.5px;text-shadow:0 2px 3px #060e17}
+.kmg-book nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px;width:min(164px,100%);color:#e1c991;font:600 15px var(--num);letter-spacing:2px}
+.kmg-book nav button{width:44px;height:40px;border:1px solid #a38a5866;border-radius:5px;color:#f3d18d;font:25px/1 system-ui;background:#101b27ad}
+.kmg-book button:active{background:#514536}
+.kmg-page{display:flex;flex-direction:column;min-width:0;min-height:0}
+.kmg-book header{display:flex;align-items:center;gap:4px;padding:4px 12px 0;background:#0f1a27;border-bottom:1px solid #766346}
+.kmg-book header button{height:46px;width:19%;color:#b8c6d2;font:700 17px var(--serif);letter-spacing:2px;border-bottom:3px solid transparent}
+.kmg-book header [aria-pressed=true]{color:#ffe2a4;border-color:#f7cb7b;background:linear-gradient(0deg,#db9a322e,transparent)}
+.kmg-book header [data-back]{margin-left:auto;width:auto;min-width:90px;font-weight:600;font-family:inherit;font-size:14px;letter-spacing:0;color:#e8d8b8}
+.kmg-body{padding:14px 18px 18px;line-height:1.55;overscroll-behavior:contain;scrollbar-color:#907954 #0e1925}
+.kmg-key,.kmg-line{display:grid;grid-template-columns:73px 1fr;gap:10px;align-items:baseline;padding:11px 10px}
+.kmg-key{margin-bottom:8px;color:#ffeac3;background:linear-gradient(105deg,#473729bb,#49392755);border-left:3px solid #eabd72;border-radius:3px;font-weight:600;padding-left:7px}
+.kmg-key b,.kmg-extra b{color:#f5c17b}
+.kmg-line{border-bottom:1px solid #52647061}
+.kmg-line b{color:#c0ced9;font-size:14px}
+.kmg-me{background:#20534f66;border-radius:4px;color:#e3fff7;border-color:#42736b}
+.kmg-me b{color:#88e8ce}
+.kmg-skill{grid-template-columns:minmax(72px,22%) 1fr}
+.kmg-skill b{color:#f5c17b;font-size:15px}
+.kmg-extra{padding:11px 10px 2px;color:#e0cbbb;font-size:14px}
+.kmg-extra b{margin-right:12px}
+.kml-wrap{font-size:13px;line-height:1.45;color:#e2e4d9;text-align:left}
+.kml-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:3px 0 7px;color:#aac6c4;font-size:12px}
+.kml-title b,.kml-note,.kml-more>summary{color:#f1cd89}
+.kml-title b{font:700 14px var(--serif)}
+.kml-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));align-items:start;gap:6px;margin-bottom:7px}
+.kml-card{min-width:0;background:#142526;border:1px solid #38504d;border-radius:5px}
+.kml-card[open]{border-color:#967442;background:#182829}
+.kml-wrap summary{display:flex;align-items:center;cursor:pointer;list-style:none;min-height:39px;gap:7px;padding:5px 7px}
+.kml-wrap summary::-webkit-details-marker{display:none}
+.kml-wrap summary::after{content:"";flex:none;width:6px;height:6px;border:solid #c1ad81;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-right:3px}
+.kml-wrap details[open]>summary::after{transform:rotate(45deg)}
+.kml-card summary canvas{flex:none}
+.kml-card summary span{flex:1;min-width:0}
+.kml-card summary small{display:block;color:#b5c9c5;font-size:11.5px}
+.kml-card summary strong{font:600 13px var(--num);color:#f3d49b}
+.kml-info{border-top:1px solid #40504a;padding:7px 9px;overflow-wrap:anywhere}
+.kml-info .khFHeading{display:none}
+.kml-info .khFSource,.kml-info .khFType,.kml-info .dim{color:#afc1ba}
+.kml-more>summary{justify-content:center;background:#142526;border-radius:4px;margin-bottom:5px}
 </style>
 </head>
 <body>
@@ -604,6 +652,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="ui">
+    <section class="scr" id="s-guide" role="dialog" aria-modal="true" aria-label="首领攻略"></section>
     <section class="scr" id="s-trail"></section>
     <div id="khToast" role="status" aria-live="polite"></div>
     <aside id="khDiskIssue" hidden aria-label="本机存档异常">
@@ -10643,7 +10692,12 @@ const m=ntAtlasLayout(g);
 const hit=b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
 if(hit(m.close)||!hit(m))return 'close';
 if(hit(m.action))return 'go';
-return m.points.find(hit)?.z.id;
+const point=m.points.find(hit);
+if(!point)return;
+const {z,cx,cy}=point;
+const onBoss=g.khLand?Math.abs(p.y-cy)<=21&&p.x>=cx-7&&p.x<=cx+86:
+p.y>=cy-46&&p.y<=cy+15;
+return z.boss&&onBoss?'guide:'+z.id:z.id;
 }
 function ntAtlasDown(g,p,e){
 const hit=ntAtlasHit(g,p);
@@ -10667,6 +10721,11 @@ ntAtlasClose();sfx('click',.6)
 return
 }
 if(typeof r.hit==='number'){HUD.ntAtlas={id:r.hit};sfx('click',.5);return}
+if(r.hit.startsWith('guide:')){
+const id=Number(r.hit.slice(6));
+HUD.ntAtlas={id};
+return khMapGuideOpen(G,G.map.zones[id-1].boss)
+}
 if(r.hit==='go'){
 const z=G.map.zones[r.view.id-1];
 if(G.ntRoute?.zone===z)ntAtlasStop(G);
@@ -10748,12 +10807,12 @@ box(a,b,w/2-9,mid-top-6,5,['#17262d','#291e2d','#1d2031','#2c2526'][i]);
 }
 text('永夜王庭',x+16,y+23,18,gold,'left');
 text((g.heroic?'英雄':'普通')+'  ·  首领 '+(8-g.bossU.filter(u=>u.alive).length)+'/8',x+106,y+24,13,cream,'left');
-if(w>=625){
+if(w>=565){
 const hx=x+w/2-37,hy=y+24;
 c.beginPath();c.moveTo(hx-6,hy+4);c.lineTo(hx-8,hy-4);c.lineTo(hx-3,hy-1);
 c.lineTo(hx,hy-6);c.lineTo(hx+3,hy-1);c.lineTo(hx+8,hy-4);c.lineTo(hx+6,hy+4);c.closePath();
 c.fillStyle='#ffac7d';c.fill();
-text('首领',hx+12,hy,12,dim,'left');text('◆',hx+56,hy,12,gold);text('支线',hx+67,hy,12,dim,'left');
+text('点首领看攻略',hx+12,hy,12,cream,'left');if(w>=704){text('◆',hx+98,hy,12,gold);text('支线',hx+109,hy,12,dim,'left')}
 }
 text('所在  '+(here?.n||g.region.n),x+w-61,y+24,13,aqua,'right',w-305);
 const ex=x+w-25,ey=y+23;
@@ -10791,6 +10850,7 @@ c.beginPath();c.arc(a,b-2,2.9,Math.PI,TAU);
 c.strokeStyle='#cdc5b8';c.lineWidth=1.65;c.stroke();
 box(a-4.6,b-2,9.2,7.7,1.8,'#cdc5b8','#232535');
 }
+if(fight)text(crewBossName(fight),cx,cy-r-20,12.5,cleared?'#96c6ac':locked?'#d7b6a6':'#ffbd92','center',pt.w-3);
 const split=z.n.length*12>pt.w-4;
 const lines=split?[z.n.slice(0,Math.floor(z.n.length/2)),z.n.slice(Math.floor(z.n.length/2))]:[z.n];
 const ly=cy+r+(split?10:14);
@@ -10856,7 +10916,10 @@ const crown=(rx,cy,col)=>{
 c.fillStyle=col;c.beginPath();c.moveTo(rx-5,cy+4);c.lineTo(rx-6,cy-3);c.lineTo(rx-2,cy-1);
 c.lineTo(rx,cy-5);c.lineTo(rx+2,cy-1);c.lineTo(rx+6,cy-3);c.lineTo(rx+5,cy+4);c.closePath();c.fill();
 };
-if(w>625){text('◆ 支线',x+w/2-34,y+21,12,gold);crown(x+w/2+6,y+21,'#ffb18d');text('首领',x+w/2+30,y+21,12,dim)}
+if(w>565){
+if(w>=704)text('◆ 支线',x+w/2-77,y+21,12,gold);
+crown(x+w/2-37,y+21,'#ffb18d');text('点首领看攻略',x+w/2-25,y+21,12,cream,'left')
+}
 text('所在  '+(here?.n||g.stage.n),x+w-53,y+21,13,teal,'right',w-280);
 const close=x+w-25;
 dot(close,y+21,13,'#292530','#766550');c.beginPath();
@@ -10877,11 +10940,13 @@ c.setLineDash([]);
 for(const p of points){
 const {z,cx,cy}=p,on=z===focus,me=z.id===here?.id,dimmed=locked[z.id-1],ok=done(z);
 const col=me?teal:dimmed?'#9096a7':ok?'#a2cda8':z.boss?'#ffb18d':z.spot?gold:cream;
-const width=Math.min(p.w-12,Math.max(92,56+z.n.length*13)),hi=Math.min(35,p.h-7),u=cx-width/2;
+const bossName=z.boss&&crewBossName(z.boss);
+const title=bossName?z.n+' · '+bossName:z.n;
+const width=Math.min(p.w-10,Math.max(92,52+title.length*12)),hi=Math.min(35,p.h-7),u=cx-width/2;
 box(u,cy-hi/2,width,hi,6,me?'#183c3b':on?'#3c342a':dimmed?'#181d2a':'#1d2635',on?gold:me?teal:'#445062',on?1.75:1);
 dot(u+16,cy,10,z.boss&&!ok?'#4e3035':'#101923',col);
 text(ok?'✓':String(z.id),u+16,cy+.4,11.5,col);
-text(z.n,u+32,cy+.5,p.w<135?12:13,col,'left',width-50);
+text(title,u+31,cy+.5,p.w<165?12:13,dimmed&&z.boss?'#cdb7ae':col,'left',width-49);
 const rx=u+width-11;
 if(dimmed){
 c.beginPath();c.arc(rx,cy-1,3,PI,TAU);c.lineWidth=1.4;c.strokeStyle=col;c.stroke();
@@ -54765,6 +54830,459 @@ grad.addColorStop(0,'#0000');grad.addColorStop(.12,'#000a');grad.addColorStop(.8
 c.fillStyle=grad;c.fillRect(mid-w/2,66,w,lines.length===2?47:29);
 lines.forEach((line,i)=>txt(c,line.trim(),mid,86+i*21,c.font,b.col,'center',3.5));
 }
+const KH_MAP_FIVE={
+badger:{
+skills:[
+['追猎','被盯上就持续跑 7 秒。它追人时受到的伤害更高。'],
+['啸聚','血量到三分之二和三分之一各召三只狌狌。先清光，朱厌才会失去减伤。'],
+['横臂','举臂时跨出正面扇形。']
+],
+tank:'把朱厌背对队友，狌狌出现就拉到一起。',
+heal:'盯紧被追的人，跑位时别让他超出治疗范围。',
+dps:'先清狌狌。追猎没点你，就趁机猛打朱厌。'
+},
+tusk:{
+skills:[
+['冲撞','让石柱挡在你和诸怀之间。撞柱后它会晕 5 秒，受到双倍伤害。'],
+['震地','进金圈分摊伤害。圈里没人，全队都会受伤。'],
+['瘴气','中招后持续掉血 12 秒，别带着残血去分摊。']
+],
+tank:'给队友留出引它撞柱的路线，最后三成血留好减伤。',
+heal:'照顾中瘴气的人，震地落下后补全队。',
+dps:'被瞄准先找柱子，把爆发留到撞晕之后。'
+},
+golem:{
+skills:[
+['充能','分头去亮着的水晶上站满 2 秒。没人踩灭的水晶会炸伤全队。'],
+['星骸震荡','看到读条马上打断，漏掉会重伤全队。'],
+['扫场光束','看清光束旋转方向，沿着同一方向跑在它前面。'],
+['崩解','半血时先打碎三块裂片，随后有 10 秒能猛攻核心。']
+],
+tank:'让横扫朝外，躲光束时别把正面带向踩水晶的人。',
+heal:'水晶快到时限还没踩灭，先抬高全队血量。',
+dps:'优先踩没人管的水晶，半血后转打裂片再开爆发。'
+},
+bifang:{
+skills:[
+['焚天','读条结束前躲好，让石柱正好挡住毕方。'],
+['火引','两人身上起火，分别跑向空地，炸完再回来。'],
+['喙啄','毕方低头蓄力，侧移离开正面扇形。']
+],
+tank:'别把毕方拉到柱子背面，给全队留出躲火的位置。',
+heal:'先躲焚天，再给火引点名的两个人补血。',
+dps:'提前选好最近的柱子，焚天读条就动身。'
+},
+qinpi:{
+skills:[
+['换羽','每隔 13 秒护羽换边，改打没有护羽的那只。'],
+['同命','一只倒下后，10 秒内击倒另一只，否则两只都会回血。'],
+['裂爪','钦䲹向前挥爪，绕到它侧面。'],
+['坠羽','鼓点两人落羽，看到脚下小圈立刻走开。']
+],
+tank:'让钦䲹背对队伍，别把裂爪扫到远处的队友。',
+heal:'站在两只鸟之间的侧面，兼顾近战和远程。',
+dps:'一只快倒、另一只血还多时先换目标。两只都残血再收尾。'
+},
+jiuying:{
+skills:[
+['九首连啼','连读三次，轮流打断。每漏一声全队都会掉血。'],
+['水火分界','预警后半场着火，立刻换到没烧的那边。'],
+['水幕','把两只火婴引到九婴身旁再打爆，别让它们撞到人。']
+],
+tank:'站在安全半场靠中线处，方便队友把火婴引回来。',
+heal:'连啼漏断就补全队，注意引火婴的人。',
+dps:'等火婴靠近九婴再转火。水幕破后有 8 秒易伤。'
+},
+gudiao:{
+skills:[
+['掠食','队友被叼起后，7 秒内集火逼蛊雕松口。救下人后它会晕 3 秒。'],
+['角羽','躲开落点后还要绕过地上的羽刺，踩上去会受伤并定身。'],
+['角啄','正面扇形亮起就往两侧闪。']
+],
+tank:'把蛊雕带到羽刺少的地方，给近战留出落脚点。',
+heal:'有人被叼起就持续补血，落地时准备急救。',
+dps:'留一轮伤害救人，看到队友升空就打蛊雕。'
+},
+jiuweihu:{
+skills:[
+['媚眼','盯住远处的人读条。漏断后，贴着被迷住的队友站 1 秒就能唤醒他。'],
+['九尾幻身','四只里脚下有狐火的才是真身。打错会引爆幻象，还会给真身回血。'],
+['狐尾扫','避开九尾狐面前的扇形。']
+],
+tank:'幻身散去后接住真身，让狐尾扫朝外。',
+heal:'站在能赶到远程队友身边的位置，媚眼漏断就贴过去。',
+dps:'留打断给媚眼。幻身时停用群攻，认准狐火打单体。'
+},
+yayu:{
+skills:[
+['潜渊','猰貐潜入水里就停手，离开脚下的圈，等它钻出来。'],
+['桎梏','被锁的两人朝相反方向跑，拉开后站稳，直到锁链断开。'],
+['不死药','站进巫像与猰貐之间的光束里挡药，没人挡它会一直回血。']
+],
+tank:'潜渊后去新位置接住它，尽量让挡药的人不用追着跑。',
+heal:'挡药的人会持续掉血，提前给他补血。',
+dps:'药光没人挡就去接。被锁住先拉断锁链，再回来挡药。'
+},
+kui:{
+skills:[
+['雷环','雷环从夔脚下向外扩散，三圈的缺口会转动，每圈都要重新找。'],
+['雷骨','拿到 1 秒后碰没发麻的队友就能传走。自己拿满 6 秒会炸。'],
+['震蹄','夔抬蹄时离开正面扇形。']
+],
+tank:'把夔留在空地中央，方便大家绕着它找缺口。',
+heal:'看雷骨传给了谁，越晚传出去的人掉血越快。',
+dps:'沿着雷环缺口移动。刚传出雷骨的人 5 秒内接不了。'
+},
+daxie:{
+skills:[
+['缩壳','缩进壳就停手，出壳前退出身边的圈。出壳后有 6 秒易伤。'],
+['吐沫','水泡会追人。队友被困就打破水泡，拖满 7 秒会被压伤。'],
+['横行','大蟹朝最远的人冲，看到直线预警就横着走开。']
+],
+tank:'让巨螯朝外。缩壳时先退开，潮涌结束再接怪。',
+heal:'优先照顾困在泡里的人，留意打壳被反伤的队友。',
+dps:'先打困人的水泡，等潮涌结束再对大蟹开爆发。'
+},
+kun:{
+skills:[
+['涨潮','海水从四周涌入，提前回到场地中央。越往后安全区越小。'],
+['潮印','金印找金印，青印找青印。6 秒内靠近同色，远离异色。'],
+['摆尾','身后亮起大扇形就移到侧面，正面还有吞浪。'],
+['归墟','剩 35% 血后外围不再退潮，留在中间打完。']
+],
+tank:'把鲲留在中间，吞浪朝外，给队友留出两侧配对的位置。',
+heal:'潮印结算前看谁落单了，优先把他的血补满。',
+dps:'平时站侧面。出潮印先找同色，别追到水里。'
+},
+tg_dashe:{
+skills:[
+['伏听','预警时先站好，接着停步直到它抬头。冲锋和闪现也会挨咬。'],
+['循迹','巴蛇会记住你走过的路。把路线带到空地，红线出现就侧移出去。'],
+['吞象','蛇头前方亮起扇形就往侧面走。']
+],
+tank:'让蛇头朝外，循迹冲完后到落点接住它。',
+heal:'伏听时站定施法，优先救被咬的人。',
+dps:'被循迹盯上别穿过队友。伏听期间别用位移追怪。'
+},
+tg_longchi:{
+skills:[
+['镇龙符','符亮后有 13 秒把龙螭引进圈。它踩中会晕 6 秒，错过会越打越疼。'],
+['翻鳞','绿色鳞缝会在背后和左右两侧之间换位。跟着绿光打，伤害更高。'],
+['龙吟','打断读条，别让全队一起掉血。']
+],
+tank:'站到符的另一边，等龙螭的身子进圈再停。',
+heal:'跟上引龙的坦克，错过镇龙符后尤其要盯紧他。',
+dps:'开场打背，之后跟着绿光走。踩符晕住时开爆发。'
+},
+tg_jiufeng:{
+skills:[
+['火迹','九凤在原地待满 6 秒，脚下会起火。坦克带它走，近战避开火地。'],
+['落焰','脚下亮圈立刻走开，别踩进旧火堆。'],
+['九首环顾','半血后才会用。预警时先离开火地，随后站定 3 秒。'],
+['涅槃','血打空后变火茧，持续灼烧全队。15 秒内打碎，否则九凤重生。']
+],
+tank:'沿场边带九凤走，留出空地给全队躲火、停步。',
+heal:'火茧阶段全队持续掉血，留好群体治疗。',
+dps:'环顾时别用位移，留一轮爆发打火茧。'
+}
+};
+function khMapFiveGuide(g,id){
+if(id==='gu')id='qinpi';
+if(!Object.prototype.hasOwnProperty.call(KH_MAP_FIVE,id))return null;
+const k=g?.ks,notes=[];
+if(k?.lv>=15&&TW_HIGH_RULES[g.dgId]){
+const [name,action]=TW_HIGH_RULES[g.dgId];
+const twice=k.lv>=18&&DUNGEON[g.dgId].stages[TW_BOSS_STAGE[15]].boss===id;
+notes.push('「'+name+'」'+action+'。'+(twice?'首领血量降至 55% 后还会再来一次。':''));
+const faster={tusk:'震地',bifang:'焚天',jiuweihu:'九尾幻身',daxie:'缩壳',tg_dashe:'循迹',tg_longchi:'镇龙符'}[id];
+if(faster)notes.push('「'+faster+'」会更早、更频繁地出现。');
+}
+for(const aff of ['xingtian','bifang','kunhua']){
+if(k?.has?.[aff])notes.push('词缀「'+KS_AFF[aff].n+'」'+KS_AFF[aff].d);
+}
+return {key:KH_FIVE_TIPS[id],...KH_MAP_FIVE[id],extra:notes.join('')};
+}
+function khMapRaidGuide(g,id){
+if(id==='tq_chao'||id==='tq_xing')id='tq_chen';
+const hero=!!g?.heroic;
+function card(key,skills,extra='',roles){
+const [tank,heal,dps]=roles||khDutyNotes(id,hero);
+if(hero){
+const cap=id.startsWith('nt_')?ntFaultCap(g,{type:id}):KH_PLANS[id]?.deadly?BP_STRIKE.cap:0;
+if(cap)extra+='第'+(cap===2?'二':'三')+'次关键失误会灭团。';
+}
+return {key,skills,tank,heal,dps,extra};
+}
+switch(id){
+case 't_fei':return card('脚下变黄就走。中了疫云，近战贴蜚，远程去清黑地。',[
+['枯地','黄地很快变黑，沿场边往前走，别把黑地留在中间。'],
+['疫云','近战贴着蜚炸出易伤，远程把云带到黑斑中心炸掉枯地。'],
+['疫潮','先去对应位置站好，治疗再净化。']
+],hero?'久站黑地伤害越来越高，原地再中疫云还会传给两人。':'');
+case 't_taowu':return card('坦克把铁链拉红，其他人马上点「断」集火。',[
+['绷紧的铁链','坦克背向铁桩拉远。链条越早打断，首领受到的伤害越高。'],
+['碎骨','主坦叠到三层时，副坦嘲讽接手。'],
+['凶顽',hero?'先走出脚下锁印，再和队友散开。':'与队友散开，别让伤害打到旁人。']
+],hero?'踩着锁印会被钉在原地。':'');
+case 't_tuo':return card('站场心附近记鼓点，跟脚印踩扇区，红鼓也要踩。',[
+['记鼓点','先记颜色和图案，轮到自己移动时依次进入亮起的扇区。'],
+['红鼓','照常跟拍，坦克提前减伤，治疗护住主坦。'],
+['倒着敲','半血后看倒序提示，从最后一拍往前踩。']
+],hero?'血量低于 35% 后要记五拍，连错伤害加重。':'');
+case 't_qiongqi':return card('没吃肉的分两圈站，吃了肉的远离两圈。',[
+['恶赏','捡肉能让伤害和治疗提高 35%，但会被穷奇盯上。'],
+['扑食','被盯的人等坦克接手，坦克要在三秒内嘲讽。'],
+['噬义','除主坦外，没吃肉的人进分摊圈，优先补人少的一边。']
+],hero?'连续缺人会加重分摊伤害。':'');
+case 't_lei':return card('看落点预览，变绿再停。赤翅往外推，黑翅往里吸。',[
+['振翅','赤翅时站在羽岛靠首领的一侧，黑翅时站外侧，让风把你送上岛。'],
+['焚风','瞄准金圈落地，每座羽岛最多四人，满了就换一座。'],
+['双首齐啄','两名坦克一起接，其他人避开正面。']
+],hero?'连续落在岛外会越来越痛，安全落岛能清层。':'');
+case 't_hundun':return card('凿窍时集中站同一侧打，开眼躲正面，闻声离开原位。',[
+['凿窍','伤害按站位分左右，九秒内在选定的一侧打够伤害。'],
+['怒视','坦克让首领背对队友，其他人去侧后方。'],
+['闻声','看到脚下预警就走，别停在原地读条。'],
+['张口','这时换到正面攻击，治疗保护主坦。']
+],hero?'原地连续中闻声会加重伤害。':'');
+case 't_yong':return card('去泉眼喝水，站稳端一捧，优先送给焦渴高的队友。',[
+['焦渴','踩泉解渴，站稳 1.2 秒端水，贴近队友喂水。给颙泼三捧可暂停焦渴 12 秒。'],
+['四目','转身背对颙，结束后再转回来。'],
+['自号','看到读条就停下正在吟唱的技能。']
+],hero?'焦渴超过十层后治疗变弱，先给主坦送水。':'',
+['把颙拉离泉眼 160 码，等队友送水。','自号时停读条，优先照看焦渴高的人。','看主坦的焦渴层数，端水过去贴身喂。']);
+case 't_taotie':return card('输出贴嘴进腹，坦克绕背。进腹后立刻打胃结。',[
+['入腹','张嘴时靠近嘴会被吞。腹内外无法互相治疗。'],
+['胃结','十六秒内打破，出来趁饕餮倒地爆发。失败会让它回血。'],
+['反刍','蜚要带疫云离开人群，鼍要踩鼓点，鸓要借风落岛，颙要停读条。']
+],hero?'胃结血量更高，胃酸更痛，进腹前留好爆发。':'');
+case 'tq_xiqu':return card('站最远的人朝树引牛，线变白再横着闪。',[
+['抵角','让自己处在犀渠和树之间，等白线锁定再向侧面走。'],
+['撞树','躲开红色倒树范围，趁犀渠被撞晕时集中输出。']
+],hero?'连续挨撞会触发旧伤崩裂。':'');
+case 'tq_kunpeng':return card('贴裂冰外沿乘浪上翼，金线同翼，青线分翼。',[
+['坠海','把阴影引向外圈，锁定后走出裂冰，贴着边缘等浪。'],
+['连线','看连线颜色。金线两人去同一侧翅膀，青线一人一侧。'],
+['抖翅','脚下翅膀开始发红就赶快换边。']
+],hero?'末段节奏加快，提前找好换边路线。':'');
+case 'tq_xiangliu':return card('先杀金色领唱，再踩断颈上的毒血封口。',[
+['九首齐啸','出现发金光的蛇头时立即转火，八秒内打掉。'],
+['断颈','蛇头死亡后踩住毒血 1.5 秒，不封住就会长出两颗头。'],
+['毒涎','吐毒首标出落点后让开，别把毒涎当成封颈用的毒血。']
+],hero?'连续吃同一滩毒涎三次会致命。':'');
+case 'tq_chen':return card('回流离坛，沉水不停走，染血时用群疗。',[
+['回流','看到回流提示就离开祭坛，去外圈留下影子。'],
+['沉水','持续移动，每次挪开至少 40 码，别只在原地小步走。'],
+['染血','治疗改用群体技能，先别对染血的人单独施法。']
+],hero?'沉水会逐层加重，叠到三层会波及全团。':'');
+case 'tq_zhurong':return card('引火烧熔核，顺路点亮砧台，踩上去拿兵器。',[
+['炎吐','把喷火扇形对准熔核，尽量让砧台也在扇形内。'],
+['借火铸兵','选好要用的兵器，等砧台发亮后站稳半秒。'],
+['焚心','治疗把中招者抬到八成血，也可借鼎灭火。']
+]);
+case 'tq_ge':return card('单挑看动作，横刀退，枪尖侧闪，后仰就追。',[
+['横扫','看见横刀就后退，退出身前的半圆。'],
+['直刺','枪尖指向你时向侧面走，离开直线。'],
+['追箭','叔戈后仰就立刻追上去，贴近到 90 码内。']
+],hero?'斩将五招至少拆对四招。':'斩将五招至少拆对三招。');
+case 'tq_chiyou':return card('进雾跟紧指南车，把车带到兵器旁停四秒。',[
+['大雾','全队留在亮圈里，离车超过 140 码会持续受伤。'],
+['牵车夺兵','车跟着你走。起雾时至少夺下一件兵器，再带队去下一处。'],
+['钺','专挑残血的人打，治疗先救血量最低的队友。']
+],hero?'自己一轮挨四次雾伤也算掉队。':'');
+case 'tq_gonggong':return card(hero?'坦克站金圈拦柱。断柱后看「避浪」，四秒内上石墩。':'坦克站金圈拦柱，洪荒时往内圈高处走。',[
+['触柱','坦克踩金圈挡撞。想放它撞断柱子，就在蓝圈站满一秒。'],
+['洪荒','外圈进水后往里走，地面倾斜时往上坡靠。'],
+...(hero?[
+['水涡','脚下变蓝立刻挪开。'],
+['换边浪','第二阶段起，断柱后四秒内站上标着「避浪」的石墩，每墩四人。']
+]:[])
+],hero?'只算分到位置的人。自己漏站或两名队友漏站，都记一次失误。':'');
+case 'nt_gargoyle':return card('被俯冲点名就绕到石躯背后，锁线后横移。',[
+['俯冲','让石躯挡在你和石翼之间，对准三色弧再等锁线。没被点的人让开。'],
+['石甲','俯冲撞空后先打掉石甲，再继续攻击。']
+],hero?'半血后闪过俯冲还要再躲一轮碎岩余震。':'');
+case 'nt_wolf':return card('守自己的亮格。红爪按技能，金狼头引来再躲。',[
+['结阵','看到自己格子亮红爪就主动放一次技能，治疗技能也行。'],
+['金狼扑击','先站住把金狼引到格子里，落地前再让开。'],
+['血痕','治疗赶在追猎前把标记者的血量抬过八成。']
+],hero?'一轮四波，漏守两格就会群嚎。':'一轮三波，漏守三格就会群嚎。');
+case 'nt_count':return card('把血池排到场边，再迎着亮血滴走，别让血滴回到伯爵身上。',[
+['血池',hero?'被点名就往外跑，越过金线再放下血池。':'被点名就往场边跑，把血池留在远离人群的地方。'],
+['拦血',hero?'每轮七滴，先拦亮的。血怒叠到五层会挨撕咬。':'自己接两滴，队友接齐剩下的三滴，可以压低血能。'],
+['盛宴','看到读条先把全队血量抬满。']
+]);
+case 'nt_witch':return card('用倒影捡齐三片银色镜片，自己要绕开黑洞。',[
+['倒影','左右方向相反。镜片在倒影左边，你就往右走。'],
+['银镜','没负责拾取的人先转火银镜，坦克把女巫带离镜面。'],
+['万镜回响','看到读条立刻打断，漏捡镜片时留好团疗。']
+],hero?'半血后上下方向也会反过来。':'');
+case 'nt_rider':return card('先躲亮起的骑道，再沿内圈贴身追，落马就打头。',[
+['纵马狂奔','贴马侧跟跑，看见骑士抬刀就换到另一侧。'],
+['截马','双坦轮流绕到马头前拦截，其他人贴侧面打。'],
+['落马','骑士倒下就转火骑士之首，集中爆发。']
+],hero?'第二阶段追击后还有一轮折返，别站在亮起的骑道上。':'');
+case 'nt_siren':return card('安魂六秒内每人最多放三招，进青圈施法不计数。',[
+['安魂','看青圈边上的剩余次数，耗尽后停手。全队没人破音，女妖就会易伤。'],
+['破音','圈外放到第四招会伤及全团，自己还会被禁声 2.5 秒。'],
+['合唱','进青圈减伤，治疗把队友血量抬过一半。'],
+['祷词','打断祷词，杀掉缄默修女会留下青圈。']
+]);
+case 'nt_king':return card(hero?'被偷技能后先亲手打中影卫，再打断或击杀。':'伪王抬手时留住爆发，被偷后立刻转火影卫。',[
+['偷招','抬手时别开爆发。伪王会优先偷走过去十二秒内用过的冷却最长的技能。'],
+['献星','影卫读条时打断、眩晕、定身或击杀它，失败会多封锁技能八秒。'],
+['窃星回响','输出招式被偷时脚下会连出两次圈，边打影卫边走。']
+],hero?'只靠队友打断拿不回技能。':'',
+['把伪王拖离影卫，靠太近会加快献星。','治疗技能被偷后务必打断献星，别让伪王回血。',hero?'亲手命中影卫后，马上打断献星。':'优先打断或击杀影卫，夺回技能。']);
+case 'nt_dragon':return card('先破鳞，再断翼。接齐四束晨光，留爆发打龙心。',[
+['龙息','先打亮起的颚鳞，等鳞片落地后躲到落鳞掩体里。'],
+['裂空风刃','分队后打自己这侧的翼根，风刃出现就侧移。'],
+['晨光','四十五秒内全队接齐四束光，同时把黑龙压到一成血。轮到队友接光时继续打。'],
+['龙心',hero?'十五秒内全力打碎龙心，看到碎心裂隙先走开。':'开爆发，十五秒内打碎龙心，否则直接灭团。']
+],hero?'跟住晨光直到蓄满，马上离开余焰红圈。':'接光时迎着移动的光束走，漏了一束还有一次补接机会。');
+default:return null;
+}
+}
+function khMapLootHtml(g,id){
+const ch=CH, k=g?.ks, raid=!!DROP_N[id], heroic=raid&&!!g?.heroic;
+if(!ch||!KH_LOOT_RULE[id])return '<div class="dim">暂无掉落记录</div>';
+const week=heroic?ch.khHeroWeek:ch.raid;
+const locked=raid&&week&&!khWeekChanged(week.wk,weekKey(Date.now()))&&week.done?.includes(id);
+const paid=locked||g.khCredited?.[id]||k?.khOr?.[id];
+const notes=[], personal=[];
+if(paid)notes.push(locked?'本周已结算，仅供预览':'本次已结算，仅供预览');
+if(khOrangeEligible(ch,id,!!k)){
+const item=khOrangePick(ch), p=ch.khOrPity>=KH_ORANGE_PITY?1:KH_ORANGE_RATE;
+if(item)personal.push({id:item,p,kind:'orange'});
+else notes.push('核心橙装已集齐，改掉晨星碎片 ×'+KH_ORANGE_SHARDS+'（'+khJournalRate({p})+'）');
+}
+if(KH_SHARDS[id])notes.push('本难度周首杀 · 晨星碎片 ×'+KH_SHARDS[id]);
+if(KH_KUN_BOSSES.includes(id)&&!khMountOwned(ch,'jukun')&&(ch.khKunScales||0)<KH_KUN_COST)
+notes.push('周首杀 · 巨鲲碎片 ×1'+(id==='tq_kunpeng'&&(ch.khKunScales||0)+1<KH_KUN_COST?'，挑战额外 +1':''));
+const mine=r=>!!khCatalogMount(r.id)||canUse(ch.cls,ITEM[r.id]);
+function card(r){
+const it=khCatalogItem(r.id), m=khCatalogMount(r.id);
+const view=mine(r)?ch:{...ch,cls:it.setCls||CLS_LIST.find(c=>canUse(c,it))||ch.cls,tal:{}};
+const icon=cvs((m?'data-kml-ride':'data-it')+'="'+esc(r.id)+'"',32);
+const slot=({ring:'戒指',trinket:'饰品'})[it.slot]||SLOT_N[it.slot];
+const type=m?(m.team&&r.p!==1?'全团掷点':'个人')+'坐骑':
+[it.khOrange?'个人橙装':it.setTier?'T'+it.setTier+' '+clsN(it.setCls,ch.fac):it.khRare?'稀有':'',slot,'装等 '+it.il].filter(Boolean).join(' · ');
+const label=khHeldState(ch,r.id)||(!m&&mine(r)&&!mayEquip(ch,it)?(it.minLv||it.lv)+' 级可穿':'');
+const detail=m?esc(m.d):khGearInfo(view,it,{allSet:true,brief:true});
+return '<details class="kml-card"><summary>'+icon+'<span><b class="q'+it.q+'">'+esc(khLegendView(it,ch).n)+'</b>'+
+'<small>'+esc(type)+(label?' · '+esc(label):'')+'</small></span><strong>'+khJournalRate(r)+'</strong></summary>'+
+'<div class="kml-info">'+detail+'</div></details>';
+}
+const grid=rows=>rows.length?'<div class="kml-grid">'+rows.map(card).join('')+'</div>':'';
+const heading=(title,hint)=>'<div class="kml-title"><b>'+title+'</b><span>'+hint+'</span></div>';
+let content;
+if(k){
+const over=k.res?!k.res.inTime:ksTime(g)>k.limit, L=ksLootLv(k.lv,over);
+const pool=(KS_BASE[k.dg]||[]).filter(base=>canUse(ch.cls,ITEM[base]));
+const hint=over?'已超时，装等 '+ksIl(L):'限时装等 '+ksIl(L)+' · 超时装等 '+ksIl(ksLootLv(k.lv,true));
+if(!over){
+const last=ch.khOrWeek,wk=Math.max(weekKey(Date.now()),ch.keystone?.wk||0,ch.ksWeekBest?.wk||0);
+const got=last&&!khWeekChanged(last.wk,wk)?last.n:0;
+const first=(k.lv>=10?2:k.lv>=8?1:0)-got;
+if(first>0)notes.push('本周限时首通可得晨星碎片 ×'+first);
+if(k.lv>=12)notes.push('限时额外碎片 ×1（'+(k.lv>KS_LOOT_TOP?'必得':'8%')+'）');
+if(k.lv===KS_TOP&&!ch.ksCrown)notes.push('首次限时称号「'+KS_CROWN+'」');
+}
+content=heading('首领个人掉落','镇石装备在通关时统一发放')+grid(personal)+
+heading('全本通关 · 随机 1 件',hint)+grid(pool.map(base=>({id:ksItemId(base,L),p:1/pool.length})));
+}else{
+const {rows}=khJournalLoot(ch,{boss:id,place:{field:false}},g.party,heroic);
+const rank={sets:0,legends:1,rares:2,mounts:3,base:4};
+rows.sort((a,b)=>rank[a.kind]-rank[b.kind]);
+const other=rows.filter(r=>!mine(r)), own=rows.filter(mine);
+content=heading(raid?(heroic?'英雄团本':'普通团本'):'五人副本','显示出现率，团队装备需掷点 · 点开看属性')+
+grid([...own.filter(r=>r.kind!=='base'),...personal,...own.filter(r=>r.kind==='base')])+
+(other.length?'<details class="kml-more"><summary>其他职业装备 · '+other.length+' 件</summary>'+grid(other)+'</details>':'');
+}
+return '<div class="kml-wrap">'+(notes.length?'<div class="kml-note">'+notes.join('　')+'</div>':'')+content+'</div>';
+}
+function khMapLootPaint(root){
+const wrap=root.querySelector('.kml-wrap');
+if(!wrap)return;
+paintIcons(wrap);
+for(const cv of wrap.querySelectorAll('canvas[data-kml-ride]'))
+khMountPortrait(cv.getContext('2d'),cv.dataset.kmlRide,cv.width*.5,cv.height*.5,cv.width*.92,1);
+}
+// 地图上的首领手册。翻页只换资料，不改变地图目的地、战斗或掉落。
+// 让首领名与菱形共用一块点击区域。地名仍可单独用来寻路。
+function khGuideTag(c,x,y,name,left,done,locked=false){
+  const w=name.length*13+14,l=left?x-11-w:x+11;
+  rr(c,l,y-11,w,22,5);
+  c.fillStyle=done?'#123635f5':locked?'#242b3af5':'#422629f5';c.fill();
+  c.lineWidth=1;c.strokeStyle=done?'#568c82':locked?'#7e807f':'#b17a5c';c.stroke();
+  const baseline=c.textBaseline;c.textBaseline='middle';
+  txt(c,name,l+w/2,y,'bold 13px '+FONTS,done?'#a6e6d4':locked?'#e3d6c9':'#ffdbac','center',1);
+  c.textBaseline=baseline;
+  return {x:left?l-4:x-18,y:y-17,w:w+33,h:34}
+}
+function khMapGuideClose(){
+  if(SCREEN!=='guide')return;
+  const root=$('#s-guide');
+  root.onclick=null;root.replaceChildren();
+  uiShow('');LAST=performance.now();sfx('click',.55);
+}
+function khMapGuideOpen(g,id){
+  if(g!==G||!live()||!HUD.mapBig)return false;
+  const stages=DUNGEON[g.dgId].stages.filter(s=>s.boss);
+  let index=stages.findIndex(s=>s.boss===id),tab=0;
+  if(index<0)return false;
+  const root=$('#s-guide'),role=roleOf(g.player),raid=!!g.raid;
+  const level=g.ks?'秘境 '+g.ks.lv+' 层':raid?(g.heroic?'英雄':'普通'):'五人副本';
+  const data=raid?khMapRaidGuide:khMapFiveGuide;
+  if(!data(g,id))return false;
+  root.innerHTML=`<div class="kmg-book">
+    <aside><div class="kmg-place">${esc(g.dg.n)} · ${level}</div>
+      <div class="kmg-art"><canvas width="402" height="340"></canvas></div>
+      <div class="kmg-name" aria-live="polite"></div><div class="kmg-zone"></div>
+      <nav><button data-turn="-1" aria-label="上一位首领">‹</button><span></span><button data-turn="1" aria-label="下一位首领">›</button></nav>
+    </aside>
+    <div class="kmg-page"><header>
+      ${['打法','技能','掉落'].map((s,i)=>'<button data-tab="'+i+'">'+s+'</button>').join('')}
+      <button data-back>‹ 返回地图</button></header>
+      <div class="kmg-body scroll"></div>
+    </div></div>`;
+  const body=root.querySelector('.kmg-body');
+  function show(portrait){
+    const st=stages[index],boss=st.boss,info=data(g,boss);
+    if(portrait){
+      const name=st.bn||crewBossName(boss);
+      root.querySelector('.kmg-name').textContent=name;
+      const zone=g.tw?rooms.find(r=>DUNGEON[g.dgId].stages[TW_BOSS_STAGE[r.zone]]?.boss===boss)?.name:
+        (g.ydRaid?ydRooms:g.map.zones).find(r=>r.boss===boss)?.n;
+      root.querySelector('.kmg-zone').textContent=zone||st.n;
+      root.querySelector('nav span').textContent=(index+1)+' / '+stages.length;
+      paintMob(root.querySelector('canvas'),boss);
+    }
+    for(const b of root.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',+b.dataset.tab===tab);
+    const special=info.extra?'<div class="kmg-extra"><b>'+(g.ks?'本层提醒':g.heroic?'英雄难度':'特别提醒')+'</b>'+esc(info.extra)+'</div>':'';
+    if(tab===0){
+      const duties=[['tank','坦克'],['heal','治疗'],['dps','输出']];
+      duties.sort(([a],[b])=>Number(b===role)-Number(a===role));
+      body.innerHTML='<div class="kmg-key"><b>关键打法</b><span>'+esc(info.key)+'</span></div>'+
+        duties.map(([r,label])=>'<div class="kmg-line'+(r===role?' kmg-me':'')+'"><b>'+label+(r===role?' · 你':'')+'</b><span>'+esc(info[r])+'</span></div>').join('')+special;
+    }else if(tab===1){
+      body.innerHTML=info.skills.map(([skill,how])=>'<div class="kmg-line kmg-skill"><b>'+esc(skill)+'</b><span>'+esc(how)+'</span></div>').join('')+special;
+    }else{
+      body.innerHTML=khMapLootHtml(g,boss);khMapLootPaint(body);
+    }
+    body.scrollTop=0;
+  }
+  root.onclick=e=>{
+    const b=e.target.closest('button');
+    if(e.target===root||b?.hasAttribute('data-back'))return khMapGuideClose();
+    if(!b)return;
+    if(b.dataset.turn)index=(index+stages.length+Number(b.dataset.turn))%stages.length;
+    else if(b.dataset.tab!=null)tab=+b.dataset.tab;
+    else return;
+    show(!!b.dataset.turn);sfx('click',.45);
+  };
+  show(true);uiShow('guide');sfx('open',.6);return true;
+}
 const KH_OR_FX={
 guardcd:['127,209,176','green','铁壁缩短','clang',12,1.5],wave:['255,86,70','red','血刃横扫','swing',14,.2],bulwark:['255,140,92','gold','战心成盾','shield',12,3],
 bounce:['255,214,120','gold','制裁弹跳','clang',14,.6],grace:['255,207,98','gold','金乌','holy',12,1.5],duet:['255,198,90','gold','神将令','holy',12,1.5],dawn:['255,214,110','gold','曙光不灭','holy',14,.2],
@@ -55034,7 +55552,7 @@ const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s)
 let UI_T = 0, SCREEN = 'title', SEL = 0, MENU_TAB = 'char', ITEM_SEL = null, SK_SEL = 0, TAL_SEL = '', Q_SEL = '', NPC_ON = null, DEL_ARM = 0;
 const NEW = { fac: 'seal', race: 'human', cls: 'warrior' };
 function uiShow(id) {
-if(id&&SCREEN==='play'&&G)khReleaseControls();
+if(id&&SCREEN==='play'&&G)khReleaseControls(id==='guide');
 if((id||'play')!==SCREEN)khPaintMode='';
 for(const e of $$('.scr'))e.classList.toggle('on',e.id==='s-'+id);
 if((id||'play')!==SCREEN)UI_T=performance.now();
@@ -72181,6 +72699,10 @@ txt(c,name,lx,ly+sz*.34,(here||chosen||boss?'bold ':'500 ')+sz+'px '+FONTS,col,'
 for(const [key,[X,Y]] of Object.entries(pins)){
 const zone=+key,i=active.get(zone),on=i!=null,here=i===q.where;
 if(!g.ks&&!on)continue;
+if(on&&TW_BOSS_STAGE[zone]){
+const a=khGuideTag(c,px(X),py(Y),twBossName(g.dgId,zone),zone===15,info[i].cleared);
+twGuidePin(g,zone,a.x+a.w/2,a.y+a.h/2,a.w,a.h)
+}
 twAtlasBadge(c,px(X),py(Y),!!TW_BOSS_STAGE[zone],here,on&&q.selectedRoom===i,
 i===groups[q.next]?.[0],info[i]?.cleared,info[i]?.skipped,on,pins[zone][2]===-1)
 }
@@ -73004,6 +73526,10 @@ c.globalAlpha=.3+.2*Math.cos(a*2);c.beginPath();c.ellipse(x,y,fire?3:1.75,1.1,a,
 }
 }
 let twMapButtons=[];
+function twGuidePin(g,zone,cx,cy,w=36,h=36){
+const boss=DUNGEON[g.dgId].stages[TW_BOSS_STAGE[zone]]?.boss;
+if(boss)twMapButtons.push({id:'guide',boss,x:cx-w/2,y:cy-h/2,w,h})
+}
 function twRadarProject(x,y,anchorX,anchorY,w,h){
 const k=Math.min(w/96,h/74)/21;
 return [(x-anchorX)*k,(y-anchorY)*k]
@@ -73043,6 +73569,7 @@ for(let i=0;i<groups.length;i++){
 const stage=groups[i][0],[u,v]=point(twPackPoint(g,i));
 if(u<x-5||u>x+w+5||v<y-5||v>y+h+5)continue;
 const done=q.beaten[i],boss=!!TW_BOSS_STAGE[rooms[stage].zone];
+if(big&&boss&&u>=x&&u<=x+w&&v>=y&&v<=y+h)twGuidePin(g,rooms[stage].zone,u,v,29,29);
 if(done){twDisc(c,u,v,1.4*z,'#6eafa6',ring,.55*z);continue}
 if(i===q.next&&guide)twDisc(c,u,v,4.15*z,'#2e2926',gold,.85*z);
 const col=i===q.next?'#ff9b6f':groups[i].extra?'#93e0cc':q.skipped[i]?'#d8ac6c':'#c8786b';
@@ -73067,7 +73594,14 @@ const done=g.ks?groups.every((s,j)=>s[0]!==i||s.extra||g.tw.beaten[j]):twLevelDo
 const col=me?'#fff0bf':done?'#86c8bf':boss?'#f4a387':'#b5c2d3';
 if(me){rr(c,x,cy-row*.47,w,row*.94,4);c.fillStyle='#354241';c.fill()}
 txt(c,String(i+1).padStart(2,'0'),x+18,cy+4,'600 11px '+FONT,me?'#f7d389':'#8598a8','center',0);
-txt(c,r.name,x+37,cy+4,(me?'bold ':'')+'13px '+FONTS,col,'left',1);
+if(boss){
+const bh=Math.min(row-1,28);
+rr(c,x+29,cy-bh/2,w-56,bh,4);c.fillStyle=done?'#233e43':'#422f31';c.fill();
+const name=twBossName(g.dgId,r.zone);
+txt(c,name,x+37,cy+4.5,'bold 13px '+FONTS,done?'#9ed9c9':'#ffcd9e','left',1);
+txt(c,'›',x+w-37,cy+4.5,'bold 17px '+FONT,'#f5cc94','center',1);
+twGuidePin(g,r.zone,x+w/2,cy,w,Math.max(35,row))
+}else txt(c,r.name,x+37,cy+4,(me?'bold ':'')+'13px '+FONTS,col,'left',1);
 if(done)twPath(c,[[x+w-21,cy],[x+w-18,cy+3],[x+w-12,cy-3]],null,'#7fd7b8',1.65);
 else if(i===next)twDisc(c,x+w-16,cy,3.25,'#e8bd70',null)
 }
@@ -73107,14 +73641,15 @@ if(g.ks&&twCanChange(g))for(const a of hits)twMapButtons.push({...a,id:'room'});
 }else{
 rr(c,x+12,y+43,field,h-119,7);c.fillStyle='#0b1220';c.fill();c.strokeStyle='#334253';c.stroke();
 twRadar(c,g,x+12,y+43,field,h-119,true);
-twItinerary(c,g,x+w-side-13,y+42,side,h-117,next)
+twItinerary(c,g,x+w-side-13,y+42,side,h-117,next);
+txt(c,'点首领看攻略',x+w-side/2-13,y+h-60,'600 12px '+FONTS,'#ffcf93','center',1)
 }
 const button=(id,X,width,title,main)=>{
 const b={id,x:X,y:y+h-44,w:width,h:34};twMapButtons.push(b);
 rr(c,b.x,b.y,b.w,b.h,5);c.fillStyle=main?'#783827':'#273244';c.fill();c.strokeStyle=main?'#e0b47a':'#a49673';c.lineWidth=1;c.stroke();
 txt(c,title,b.x+b.w/2,b.y+22,'bold 14px '+FONTS,main?'#ffebbf':'#e3d5b5','center',1)
 };
-let note=q.overview?(w<580?'点地名选目的地':'点地名选目的地，虚线为其他路线'):'跳怪不计镇压，二王后的两个区域可补 20%';
+let note=q.overview?(w<660?'点首领看攻略':'点首领看攻略 · 点地名选路'):'跳怪不计镇压，二王后的两个区域可补 20%';
 if(!g.ks){
 const walk=twCanChange(g)&&!g.auto;
 note=g.pull?'交战中':next!==q.where?'下一站 · '+rooms[next].name:g.boss?'击败'+twBossName(g.dgId,active[next]):'清理守卫';
@@ -73145,14 +73680,29 @@ const remaining=w-opts.reduce((v,t)=>v+t[1],0)-9*(opts.length-1);
 let left=x+(q.overview?remaining-13:remaining/2);
 for(const [id,width,title,main] of opts){button(id,left,width,title,main);left+=width+9}
 }
+if(q.overview&&!g.ks)note='点首领看攻略  ·  '+note;
 if(q.overview)txt(c,note,x+16,y+h-22,'600 13px '+FONTS,'#e6d9bd','left',1);
 else txt(c,note,x+w/2,y+h-60,'12px '+FONTS,'#d3cbb6','center',1);
 c.restore()
 }
-function twMapTap(p){
-const b=twMapButtons.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);
-twMapButtons=[];
+function twMapHit(p){
+return twMapButtons.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)
+}
+function twGuideUp(r,e){
+if(e.type!=='pointerup'||r.cancel||!G?.tw||!HUD.mapBig||!live())return;
+const p=toLog(e);
+if(Math.hypot(p.x-r.x,p.y-r.y)<=13&&twMapHit(p)?.boss===r.boss)khMapGuideOpen(G,r.boss)
+}
+function twMapTap(p,e){
+const b=twMapHit(p);
 if(!G)return false;
+if(b?.id==='guide'){
+if(!e)return khMapGuideOpen(G,b.boss);
+PT.set(e.pointerId,{role:'twGuide',x:p.x,y:p.y,boss:b.boss});
+try{CV.setPointerCapture(e.pointerId)}catch{}
+return true
+}
+twMapButtons=[];
 if(b?.id==='stay')return true;
 const q=G.tw,chosen=q.selectedRoom;q.selectedRoom=null;
 if(!b)return false;
@@ -74844,7 +75394,7 @@ if(!all&&!near&&open(reg)&&!skipped(reg)){
 if(exit)btn(exit.b,'前往'+title(reg+1),101,open(reg+1));
 btn(['','bypass','detour2','detour3','detour4'][reg],['','栈道绕至枯疫牢','走风眼去风巢','经镜井去舞殿','绕粮车去大宴'][reg],reg===1?126:112)
 }
-let caption=liveRoute&&ydNodes[g.ydDest]?'前往 '+ydNodes[g.ydDest][2]:all?'点击地名查看分区':near?'查看附近敌人和队友':'点击地点自动寻路';
+let caption=liveRoute&&ydNodes[g.ydDest]?'前往 '+ydNodes[g.ydDest][2]:all?'点首领看攻略 · 点地名看分区':near?'点首领看攻略':'点首领看攻略 · 点地名寻路';
 if(!open(reg))caption='先击败'+title(reg-1)+'两位首领';
 if(g.ydMapHint?.until>g.t)caption=g.ydMapHint.text;
 const loc='所在 · '+here;
@@ -74945,11 +75495,16 @@ if(u.team!==1||!u.alive||u.arena||u.m7dd||(!near&&ydRegion(u.x,u.y)!==reg)||!ope
 const [x,y]=pt(u.x,u.y);
 mark(x,y,u.elite?(big?4.4:2):(big?2.7:1.2),u.elite?'#ffb253':'#f57767','dot','#1c1015',big?1:.45);
 }
-for(const h of view.rooms)if(h.boss&&!skipped(h.reg)){
+for(const h of view.rooms)if(h.boss&&(big||!skipped(h.reg))){
 const e=g.bossU.find(u=>u.mob===h.boss),clear=done(h.boss);
 const [x,y]=e?.alive?pt(e.x,e.y):at(h.key),r=all?7:big?8:3.4;
-const locked=!open(h.reg);
+const locked=!open(h.reg)||skipped(h.reg);
 mark(x,y,r,locked?'#364756':clear?'#285c51':'#b83e34','diamond',locked?'#8792a2':clear?jade:'#ffd1a4',big?1.5:.85);
+if(big&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){
+const a=all?khGuideTag(c,x,y,crewBossName(h.boss),x>b.x+b.w*.8,clear,locked):{x:x-18,y:y-18,w:36,h:36};
+hit('guide:'+h.boss,Math.max(b.x,a.x),Math.max(b.y,a.y),
+Math.min(b.x+b.w,a.x+a.w)-Math.max(b.x,a.x),Math.min(b.y+b.h,a.y+a.h)-Math.max(b.y,a.y));
+}
 if(big&&!clear&&!locked){
 c.fillStyle='#ffedd2';c.beginPath();c.arc(x,y-.7,3,0,TAU);c.fill();c.fillRect(x-1.7,y,3.4,3);
 c.fillStyle='#561e17';for(const d of [-1,1])c.fillRect(x+d*1.3-.7,y-1.5,1.4,1.6)
@@ -74959,11 +75514,15 @@ c.beginPath();c.moveTo(x-3,y);c.lineTo(x-1,y+2);c.lineTo(x+3,y-2);c.lineWidth=1.
 }
 }
 if(big){
-const label=(key,s,cx,cy,col,dy=0,size=13)=>{
+const label=(key,s,cx,cy,col,dy=0,size=13,boss)=>{
 if(cx<b.x||cx>b.x+b.w||cy<b.y||cy>b.y+b.h)return;
 const hw=(s.length*size+8)/2,x=clamp(cx,b.x+hw,b.x+b.w-hw),y=clamp(cy+dy,b.y+11,b.y+b.h-11);
 word(s,x,y,size,col,'center',700,3.5);
 const l=Math.max(b.x,Math.min(x-hw,cx-18)),u=Math.max(b.y,Math.min(y-17,cy-16));
+if(boss){
+const w=Math.max(35,crewBossName(boss).length*size+12);
+hit('guide:'+boss,x+hw-w,y-16,w,32);
+}
 hit(key,l,u,Math.min(b.x+b.w,Math.max(x+hw,cx+18))-l,Math.min(b.y+b.h,Math.max(y+17,cy+16))-u);
 };
 if(all){
@@ -74997,8 +75556,8 @@ for(const h of view.rooms){
 const col=!open(h.reg)||skipped(h.reg)?sub:h.boss?(done(h.boss)?jade:'#ffe2c0'):'#fff1d7';
 const [x,y]=at(h.key);
 const dy=near?40:23;
-const desc=near||skipped(h.reg)||!open(h.reg)?'':h.boss?(done(h.boss)?'已击败':MOB[h.boss].n.split(' · ').pop()):tasks[h.key];
-label(h.key,h.n+(desc?' · '+desc:''),x,y,col,y<b.y+b.h/2?-dy:dy,14);
+const desc=h.boss?crewBossName(h.boss):near||skipped(h.reg)||!open(h.reg)?'':tasks[h.key];
+label(h.key,h.n+(desc?' · '+desc:''),x,y,col,y<b.y+b.h/2?-dy:dy,14,h.boss);
 }
 }
 }
@@ -75015,6 +75574,7 @@ return act||'close'
 function ydAtlasDown(g,p){
 const act=ydAtlasHit(g,p);
 if(!act)return;
+if(act.startsWith('guide:'))return khMapGuideOpen(g,act.slice(6));
 g.ydMapHint=null;
 if(act==='all'||act==='zone'||act==='near'||act?.startsWith('reg')){
 g.ydMapReg=act.startsWith('reg')?Number(act.slice(3)):0;
@@ -79337,7 +79897,7 @@ e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.in
 if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
 if (HUD.mapBig) {
 if(khHasAtlas(G))return ntAtlasDown(G,p,e);
-if(G.tw){if(twMapTap(p))return}else if(G.ks?.star) ksStarTap(G,p);
+if(G.tw){if(twMapTap(p,e))return}else if(G.ks?.star) ksStarTap(G,p);
 HUD.mapBig = false; sfx('click', .6); return
 }
 if (G.kind==='dungeon') {
@@ -79387,7 +79947,7 @@ if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y:
 function startJoy(id, p) { if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
 if (!live()) return; const r = PT.get(e.pointerId);
-if(r?.role==='ntMap'){
+if(r?.role==='ntMap'||r?.role==='twGuide'){
 const p=toLog(e);if(Math.hypot(p.x-r.x,p.y-r.y)>13)r.cancel=true;
 return;
 }
@@ -79402,12 +79962,15 @@ const l2 = Math.hypot(dx, dy); if (l2 > JDEAD) { G.input.mx = dx / l2; G.input.m
 function onUp(e) {
 const r = PT.get(e.pointerId); PT.delete(e.pointerId);
 if(r?.role==='ntMap')return ntAtlasUp(r,e);
+if(r?.role==='twGuide')return twGuideUp(r,e);
 if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
 if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
 }
-function khReleaseControls(){
+function khReleaseControls(keepMap=false){
+if(keepMap!==true&&SCREEN!=='guide'){
 if(G?.ntRoute)ntAtlasStop(G);
 if(HUD.ntAtlas||G?.ydRaid&&HUD.mapBig)ntAtlasClose();
+}
 for(const k of Object.keys(KEYS))delete KEYS[k];
 for(const id of PT.keys()){
 try{if(CV?.hasPointerCapture?.(id))CV.releasePointerCapture(id)}catch{}
@@ -79677,7 +80240,7 @@ function khFrame(now) {
 if(khSuspended||document.hidden){LAST=now;khPaintMode='';return}
 const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)try{khSoundTick(dt)}catch(e){khFault('声音',e,1)}
 if(SCREEN==='home'||SCREEN==='transfer')return;
-if(G&&PAUSED&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
+if(G&&(PAUSED||SCREEN==='guide')&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
 if(KH_FAULT.open)return;
 const on = live();
 if (on) {
@@ -79776,7 +80339,7 @@ function boot() {
 CV = $('#cv'); CX = CV.getContext('2d'); loadGame();khAudioBoot(); CH = null; SND_ON = SAVE.set.snd !== 0; FX.low = khQuality()===2; initGlow(); bakeVignette(); resize(); SEL = Math.max(0, SAVE.cur); buildTitle(); uiShow('title');
 document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
-window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape'&&SCREEN==='trail'){twClose();return}if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
+window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(SCREEN==='guide'){if(k==='escape')khMapGuideClose();return}if(k==='escape'&&SCREEN==='trail'){twClose();return}if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
 if(k==='escape')ntAtlasClose();
 if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
 ntAtlasStop(G);ntAtlasClose();KEYS[k]=1;e.preventDefault();

@@ -141,7 +141,13 @@ function ntAtlasHit(g,p){
   const hit=b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
   if(hit(m.close)||!hit(m))return 'close';
   if(hit(m.action))return 'go';
-  return m.points.find(hit)?.z.id;
+  const point=m.points.find(hit);
+  if(!point)return;
+  // 王冠和首领名查资料，点下面的地名（天倾为左半边）仍然直接选路。
+  const {z,cx,cy}=point;
+  const onBoss=g.khLand?Math.abs(p.y-cy)<=21&&p.x>=cx-7&&p.x<=cx+86:
+    p.y>=cy-46&&p.y<=cy+15;
+  return z.boss&&onBoss?'guide:'+z.id:z.id;
 }
 function ntAtlasDown(g,p,e){
   const hit=ntAtlasHit(g,p);
@@ -165,6 +171,11 @@ function ntAtlasUp(r,e){
     return
   }
   if(typeof r.hit==='number'){HUD.ntAtlas={id:r.hit};sfx('click',.5);return}
+  if(r.hit.startsWith('guide:')){
+    const id=Number(r.hit.slice(6));
+    HUD.ntAtlas={id};
+    return khMapGuideOpen(G,G.map.zones[id-1].boss)
+  }
   if(r.hit==='go'){
     const z=G.map.zones[r.view.id-1];
     if(G.ntRoute?.zone===z)ntAtlasStop(G);
@@ -247,12 +258,12 @@ function ntAtlasDraw(c,g,m,big){
   }
   text('永夜王庭',x+16,y+23,18,gold,'left');
   text((g.heroic?'英雄':'普通')+'  ·  首领 '+(8-g.bossU.filter(u=>u.alive).length)+'/8',x+106,y+24,13,cream,'left');
-  if(w>=625){
+  if(w>=565){
     const hx=x+w/2-37,hy=y+24;
     c.beginPath();c.moveTo(hx-6,hy+4);c.lineTo(hx-8,hy-4);c.lineTo(hx-3,hy-1);
     c.lineTo(hx,hy-6);c.lineTo(hx+3,hy-1);c.lineTo(hx+8,hy-4);c.lineTo(hx+6,hy+4);c.closePath();
     c.fillStyle='#ffac7d';c.fill();
-    text('首领',hx+12,hy,12,dim,'left');text('◆',hx+56,hy,12,gold);text('支线',hx+67,hy,12,dim,'left');
+    text('点首领看攻略',hx+12,hy,12,cream,'left');if(w>=704){text('◆',hx+98,hy,12,gold);text('支线',hx+109,hy,12,dim,'left')}
   }
   text('所在  '+(here?.n||g.region.n),x+w-61,y+24,13,aqua,'right',w-305);
   const ex=x+w-25,ey=y+23;
@@ -292,6 +303,7 @@ function ntAtlasDraw(c,g,m,big){
       c.strokeStyle='#cdc5b8';c.lineWidth=1.65;c.stroke();
       box(a-4.6,b-2,9.2,7.7,1.8,'#cdc5b8','#232535');
     }
+    if(fight)text(crewBossName(fight),cx,cy-r-20,12.5,cleared?'#96c6ac':locked?'#d7b6a6':'#ffbd92','center',pt.w-3);
     const split=z.n.length*12>pt.w-4;
     const lines=split?[z.n.slice(0,Math.floor(z.n.length/2)),z.n.slice(Math.floor(z.n.length/2))]:[z.n];
     const ly=cy+r+(split?10:14);
@@ -360,7 +372,10 @@ function khLandChart(c,g,here,box,dot,text){
     c.fillStyle=col;c.beginPath();c.moveTo(rx-5,cy+4);c.lineTo(rx-6,cy-3);c.lineTo(rx-2,cy-1);
     c.lineTo(rx,cy-5);c.lineTo(rx+2,cy-1);c.lineTo(rx+6,cy-3);c.lineTo(rx+5,cy+4);c.closePath();c.fill();
   };
-  if(w>625){text('◆ 支线',x+w/2-34,y+21,12,gold);crown(x+w/2+6,y+21,'#ffb18d');text('首领',x+w/2+30,y+21,12,dim)}
+  if(w>565){
+    if(w>=704)text('◆ 支线',x+w/2-77,y+21,12,gold);
+    crown(x+w/2-37,y+21,'#ffb18d');text('点首领看攻略',x+w/2-25,y+21,12,cream,'left')
+  }
   text('所在  '+(here?.n||g.stage.n),x+w-53,y+21,13,teal,'right',w-280);
   const close=x+w-25;
   dot(close,y+21,13,'#292530','#766550');c.beginPath();
@@ -381,11 +396,13 @@ function khLandChart(c,g,here,box,dot,text){
   for(const p of points){
     const {z,cx,cy}=p,on=z===focus,me=z.id===here?.id,dimmed=locked[z.id-1],ok=done(z);
     const col=me?teal:dimmed?'#9096a7':ok?'#a2cda8':z.boss?'#ffb18d':z.spot?gold:cream;
-    const width=Math.min(p.w-12,Math.max(92,56+z.n.length*13)),hi=Math.min(35,p.h-7),u=cx-width/2;
+    const bossName=z.boss&&crewBossName(z.boss);
+    const title=bossName?z.n+' · '+bossName:z.n;
+    const width=Math.min(p.w-10,Math.max(92,52+title.length*12)),hi=Math.min(35,p.h-7),u=cx-width/2;
     box(u,cy-hi/2,width,hi,6,me?'#183c3b':on?'#3c342a':dimmed?'#181d2a':'#1d2635',on?gold:me?teal:'#445062',on?1.75:1);
     dot(u+16,cy,10,z.boss&&!ok?'#4e3035':'#101923',col);
     text(ok?'✓':String(z.id),u+16,cy+.4,11.5,col);
-    text(z.n,u+32,cy+.5,p.w<135?12:13,col,'left',width-50);
+    text(title,u+31,cy+.5,p.w<165?12:13,dimmed&&z.boss?'#cdb7ae':col,'left',width-49);
     const rx=u+width-11;
     if(dimmed){
       c.beginPath();c.arc(rx,cy-1,3,PI,TAU);c.lineWidth=1.4;c.strokeStyle=col;c.stroke();
