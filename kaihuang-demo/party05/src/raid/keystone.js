@@ -24,7 +24,7 @@ const KS_OPT_AT = [[-430, 40], [430, -40]];                      // 每个小怪
 const KS_AFF = {
   taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '小怪死了，附近的小怪会回血。血线压平，一起打倒。' },
   xiangliu: { n: '相柳', col: '#7fbf4a', k: 're', d: '怪死后留毒池，怪站着更耐打，人站着掉血。把怪拉出来。' },
-  xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '大怪和首领剩三成血就狂怒，更硬更凶。轮流开爆发压住。' },
+  xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '大怪和首领剩三成血就狂怒，更硬更凶。开爆发或斩杀压住。' },
   bifang: { n: '毕方', col: '#f08a2a', k: 're', d: '被点燃的人四秒后炸晕身边队友，火还会传。快离队。' },
   kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '首领每30秒召两只小鲲，十秒内没杀掉，首领就回血。' },
   jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '小怪读九婴啼要打断。漏了全队掉血，附近的怪还会回血。' },
@@ -36,11 +36,11 @@ const KS_BITE = {
   xiangliu: { shell: [.22, .30, .42, .46], t: [6, 7, 9, 10] },                     // 怪在毒池里少受几成伤害，毒池留几秒
   xingtian: { shell: [.2, .28, .42, .5], grow: [.04, .07, .10, .13] },              // 没人开爆发时少受几成伤害，每三秒再凶多少
   bifang: { hit: [.18, .30, .42, .55], stun: [1.5, 2.2, 2.8, 3.2], gap: [25, 20, 16, 14] },
-  kunhua: { hp: [1.2, 1.7, 2.6, 3.2], heal: [.03, .045, .075, .095] },               // 小鲲多厚，回去一只给首领回几成血
+  kunhua: { hp: [1, 1.4, 2, 2.6], heal: [.03, .045, .07, .09] },                  // 小鲲多厚，回去一只给首领回几成血
   jiuying: { hit: [.18, .28, .38, .50], heal: [.08, .10, .16, .20] },
 };
-// 队里倒得只剩两三个人时，回血会比打得还快，永远打不完。同一只怪最多被九婴啼救两次，同一个首领最多吃回六只小鲲
-const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10, KS_SCREAM_MAX = 2, KS_KUN_MAX = 6;
+// 队里倒得只剩两三个人时，回血会比打得还快，打不完也灭不了。同一只怪最多被九婴啼救两次，同一个首领最多吃回六只小鲲
+const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10, KS_FED = 2, KS_KUN_MAX = 6, KS_SLAY = 4;
 function ksBite(G, aff, key) {
   const v = KS_BITE[aff][key], lv = clamp(G.ks.lv, KS_BITE_LV[0], KS_BITE_LV[3]);
   let i = 0; while (i < 2 && lv > KS_BITE_LV[i + 1]) i++;
@@ -360,8 +360,15 @@ function ksFoeK(G, src, tg, o) {
   if (tg.ksRage && K.has.xingtian && !ksCalmed(G)) k *= 1 - ksBite(G, 'xingtian', 'shell');
   return k;
 }
-// 狂怒时只要有一个人开着爆发，怪就被压住：不减伤，凶劲也从头攒
-const ksCalmed = G => G.party.some(p => p.alive && khBurstLeft(G, p) > 0);
+// 狂怒时只要有一个人开着爆发，怪就被压住：不减伤，凶劲也从头攒。战士的斩杀打中也能压四秒，斩杀期本来就是他的。
+// 返回还能压几秒
+function ksHeld(G) {
+  let s = Math.max(0, (G.ks.slayT || 0) - G.t);
+  for (const p of G.party) if (p.alive) s = Math.max(s, khBurstLeft(G, p));
+  return s;
+}
+const ksCalmed = G => ksHeld(G) > 0;
+const ksSlayer = G => G.party.find(p => p.alive && p.cls === 'warrior' && roleOf(p) === 'dps');
 // 怪泡在毒池里（首领、召唤物不算）
 const ksWet = (G, e) => e.kind !== 'boss' && !e.sumBy && G.ks.pools.some(p => dist(p, e) <= p.r);
 function ksAffHit(G, src, u, pct) { if (u.alive) dealDmg(G, src, u, u.hpMax * pct, { raw: 1, ksAff: 1, nocrit: 1 }) }
@@ -401,6 +408,8 @@ function ksFire(G, dt, fighting) {
   if (F) {
     const u = G.byId[F.u];
     if (!u || !u.alive) { K.fire = null; return }
+    // 被叼走、被震晕的时候跑不了，引信停着等他
+    if (u.stun > 0 && G.t >= F.end - KS_FUSE) F.end += dt;
     if (G.t >= F.end) {
       const hit = ksBite(G, 'bifang', 'hit'), stun = ksBite(G, 'bifang', 'stun');
       let n = 0, next = null;
@@ -433,7 +442,7 @@ function ksFire(G, dt, fighting) {
 // wait：刚被炸晕的人醒过来才跑得动，引信从那时算
 function ksIgnite(G, u, pass, wait) {
   const at = G.t + wait;
-  G.ks.fire = { u: u.id, end: at + KS_FUSE, acc: 0, pass };
+  G.ks.fire = { u: u.id, end: at + KS_FUSE, acc: 0, pass }; u.ksRun = 0;
   if (u.kind === 'bot' || (u === G.player && G.auto && !G.manual)) {
     const miss = G.rnd() < ksRate(G, u, 'bifang'); ksCountMiss(G, 'bifang', u, miss);
     u.ksRun = at + (miss ? 2.9 + G.rnd() * 1.2 : .4 + G.rnd() * .4);
@@ -470,14 +479,17 @@ function ksKun(G, dt, boss) {
   const K = G.ks; if (!boss?.alive||!boss.combat) { K.kunT = 0; return }
   for (const e of G.units) if (e.ksKun && e.alive && G.t - e.ksBorn >= KS_KUN_BACK) {
     e.alive = false; e.hp = 0; e.bc = null; e.combat = false;
+    const h0 = boss.hp;
     if ((boss.ksKunN = (boss.ksKunN || 0) + 1) <= KS_KUN_MAX) boss.hp = Math.min(boss.hpMax, boss.hp + Math.round(boss.hpMax * ksBite(G, 'kunhua', 'heal')));
+    // 掠食、幻身按「首领掉了多少血」算有没有打够，回上来的血不能抵掉已经打出的伤害
+    for (const w of [G.m4?.grab, G.m4?.mir]) if (w && w.e === boss.id) w.hp0 += boss.hp - h0;
     K.kunBack = (K.kunBack || 0) + 1; ev(G, { k: 'ksKunBack', u: boss.id, x: e.x, y: e.y });
   }
   K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
   for (let i = 0; i < 2; i++) {
     const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 190), boss.y + dsin(ang) * (boss.r + 190), { sumBy: boss.id, face: ang, hpK: ksBite(G, 'kunhua', 'hp') });
     if(G.tw){ad.px=boss.x;ad.py=boss.y}
-    clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t; ad.spd *= .3;      // 离首领远、游得慢，顺手扫不到，得专门转过去打
+    clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t; ad.spd = 0;      // 停在离首领远的地方，顺手扫不到，得专门转过去打
     const pool = G.party.filter(p => p.alive && p !== G.tank), p = pool.length ? pool[Math.floor(G.rnd() * pool.length) % pool.length] : G.party.find(q => q.alive); if (p) addThreat(ad, p, 150);
   }
   ev(G, { k: 'ksKun', u: boss.id, w: K.kunW });
@@ -500,8 +512,8 @@ function ksCastDone(G, e, c) {
   ev(G, { k: 'ksScream', u: e.id });
   for (const u of G.party) ksAffHit(G, e, u, ksBite(G, 'jiuying', 'hit'));
   const heal = ksBite(G, 'jiuying', 'heal');
-  for (const m of G.units) if (m.team === 1 && m.alive && m.combat && m.kind !== 'boss' && !m.sumBy && dist(m, e) <= 420 && (m.ksCried = (m.ksCried || 0) + 1) <= KS_SCREAM_MAX) {
-    m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * heal)); ev(G, { k: 'ksHeal', u: m.id });
+  for (const m of G.units) if (m.team === 1 && m.alive && m.combat && m.kind !== 'boss' && !m.sumBy && !(m.ksFed >= KS_FED) && dist(m, e) <= 420) {
+    m.ksFed = (m.ksFed || 0) + 1; m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * heal)); ev(G, { k: 'ksHeal', u: m.id });
   }
 }
 // 九婴啼的打断：派一个能断的队友，按他对这个本这个词缀的熟练决定会不会漏
@@ -594,6 +606,7 @@ function ksPost(g,u,foes){
 // 刑天周每场首领战挑一名输出队友留爆发，挑冷却最快转好的，整场不换。没练熟的想不到要留。
 function ksSaver(g,b){
   const k=g.ks,q=k.saver;
+  if(ksSlayer(g))return 0;      // 队里有输出战士，斩杀就压得住，别人照常开
   if(q&&q.b===b.id&&g.byId[q.u]?.alive)return q.u;
   let best=null;
   for(const u of g.party){
@@ -605,16 +618,16 @@ function ksSaver(g,b){
 }
 // 只为已出现或即将到来的窗口短暂留爆发。高压期、进入斩杀或等待到点都立即放行。
 function ksBurstPlan(g,u,t){
-  const k=g.ks;
+  const k=g.ks,big=t.kind==='boss'&&t.ksBig?t:g.boss?.alive&&g.boss.combat&&g.boss.ksBig?g.boss:null;
+  // 刑天：首领战留一个队友的爆发，专门等狂怒开。中途转去打召唤物、小鲲也不能顺手用掉
+  if(k.has.xingtian&&big&&!t.ksRage&&big.hp>big.hpMax*.30&&ksSaver(g,g.boss?.alive?g.boss:big)===u.id)return -1;
   if((t.ksSoftUntil>g.t&&(t.twGuard?ksExperience(g,u):ksKnow(g,u,'jiuying'))>=7)||
-      (t.ksRage&&ksKnow(g,u,'xingtian')>=4&&!ksCalmed(g))||
+      (t.ksRage&&ksKnow(g,u,'xingtian')>=4&&(!ksCalmed(g)||ksSlayer(g)===u))||
       (t.ksKun&&ksKnow(g,u,'kunhua')>=10))return 1;
   const ratio=t.hp/t.hpMax;
-  // 刑天：首领战留一个队友的爆发，专门等狂怒开
-  if(k.has.xingtian&&t.kind==='boss'&&t.ksBig&&ratio>.30&&ksSaver(g,t)===u.id)return -1;
   // 刑天：别人的爆发正压着，自己的留到它结束再接上。快打死了就不用留。
-  if(t.ksRage&&ratio>.06&&ksKnow(g,u,'xingtian')>=4&&ksCalmed(g))return -1;
-  if((t.ksBig&&ratio>.30&&ratio<.42&&ksKnow(g,u,'xingtian')>=5)||
+  if(t.ksRage&&ratio>.06&&ksKnow(g,u,'xingtian')>=4&&!ksSlayer(g)&&ksCalmed(g))return -1;
+  if((t.ksBig&&ratio>.30&&ratio<.42&&ksKnow(g,u,'xingtian')>=5&&(!ksSlayer(g)||u.cls==='warrior'))||
      (!g.stage.boss && ksExperience(g,u)>=10 && g.byId[g.intr?.eid]?.bc?.twGuard)||
      (g.stage.boss&&k.kunT>27&&ksKnow(g,u,'kunhua')>=12)){
     if(!(u.ksHoldLock>g.t)){u.ksHoldEnd=g.t+3.2;u.ksHoldLock=g.t+10}
@@ -624,7 +637,11 @@ function ksBurstPlan(g,u,t){
 }
 // 分摊期间，即使开爆发重置了冷却，电脑也不要用冲锋、影步或连招跳出金圈。
 function ksTuskLeap(g,u,id){
-  if(!g.zones.some(z=>z.kind==='soak' && z.s===g.boss.id))return false;
+  return g.zones.some(z=>z.kind==='soak' && z.s===g.boss.id) && ksLeaps(g,u,id)
+}
+// 毕方：带着火已经离队的，爆开前不影步、不冲锋，免得又跳回人堆里炸
+const ksFireLeap=(g,u,id)=>g.ks.fire?.u===u.id && u.ksRun<=g.t && ksLeaps(g,u,id);
+function ksLeaps(g,u,id){
   if(id==='w_charge'||id==='w_army'||id==='r_step'||id==='r_phantom')return true;
   const t=g.byId[u.target];
   return u.flags.t_windshadow && t && SK[id]?.range==='melee' && hasBuff(u,'flurry') && !behind(u,t);
@@ -657,10 +674,16 @@ function ksEvade(g,u,o,dx,dy,r,stop){
 // 相柳：坦克把泡在毒里的怪往外带。怪贴着坦克站，坦克要站到毒圈外一个身位。
 // 带出来以后先别按平时的站位绕回去，等毒散了再说。
 function ksDrag(g,u,foes){
-  if(g.tw&&ksPullGathering(g)||g.zones.some(z=>z.team===0&&inZone(z,u.x,u.y,16)))return false;
+  // 伏听的时候谁动咬谁，先站住
+  if(g.tw&&ksPullGathering(g)||g.m6?.still||g.zones.some(z=>z.team===0&&inZone(z,u.x,u.y,16)))return false;
   const pools=g.ks.pools,act=()=>{
-    const t=g.byId[u.target];
-    botAct(g,u,t?.alive&&t.team===1?t:foes[0],foes,false,true);return true
+    // 这一拍不会再走平时的挑目标。手里这只死了或够不着，就换身边最近的打，玩家自己点的不换。
+    let t=g.byId[u.target];
+    if(!t?.alive||t.team!==1||!u.pick&&dist(u,t)-t.r>u.r+MELEE_R){
+      t=foes[0];for(const e of foes)if(!e.fly&&dist(u,e)-e.r<dist(u,t)-t.r)t=e;
+      u.target=t.id
+    }
+    botAct(g,u,t,foes,false,true);return true
   };
   const wet=foes.filter(e=>e.target===u.id&&!e.def.ranged&&!e.fly&&ksWet(g,e));
   if(!wet.length){
@@ -695,7 +718,9 @@ function ksMove(G, u, dt, foes) {
   if(G.tw&&G.ks.lv>=15&&twHighMove(G,u,foes))return true;
   if(G.tw&&twRamLure(G,u,foes))return true;
   if(G.stage.fork&&ksStarLure(G,u,foes))return true;
-  if (K.fire && K.fire.u === u.id && u.ksRun && G.t >= u.ksRun) {
+  // 点燃那一拍玩家正推着摇杆，就没有排过起跑时间；松手交还自动后补上
+  if (K.fire && K.fire.u === u.id && !u.ksRun) u.ksRun = Math.max(G.t, K.fire.end - KS_FUSE) + .4;
+  if (K.fire && K.fire.u === u.id && G.t >= u.ksRun) {
     let cx = 0, cy = 0, n = 0, near = false;
     for (const p of G.party) if (p !== u && p.alive) { cx += p.x; cy += p.y; n++; if (len2(p.x - u.x, p.y - u.y) < 135) near = true }
     if (n && near) {
@@ -705,7 +730,7 @@ function ksMove(G, u, dt, foes) {
       return true;
     }
   }
-  if (K.pools.length && u === G.tank && ksDrag(G, u, foes)) return true;
+  if (u === G.tank) { if (!K.pools.length) u.ksDrag = null; else if (ksDrag(G, u, foes)) return true }
   if (K.pools.length) {
     const p = ksInPool(G, u);
     if (p) {

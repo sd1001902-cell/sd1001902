@@ -126,7 +126,8 @@ function exercise(){
             ksKun(g,31,e);
             const adds=alive(g).filter(x=>x.ksKun&&x.sumBy===e.id);
             check.equal(adds.length,2);
-            check.ok(adds.every(x=>x.sumBy===e.id&&x.combat&&twFind(g,...plane(x))>=0&&dist(e,x)<e.r+81));
+            check.ok(adds.every(x=>x.sumBy===e.id&&x.combat&&twFind(g,...plane(x))>=0&&dist(e,x)<e.r+191));
+            check.ok(adds.some(x=>dist(e,x)>e.r+100),label+' 小鲲要离首领远');
             const before=e.hp;kill(g,adds[0],g.player);check.equal(e.hp,before);
             check.equal(k.sup,total);
           }

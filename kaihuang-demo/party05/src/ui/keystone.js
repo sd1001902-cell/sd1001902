@@ -245,7 +245,7 @@ function ksDraw(c, G, t) {
     clock(F, 100, left / KS_FUSE, near ? '#ff8a3a' : '#9be88a', 4); glow(F, 46, 'fire', .5);
     ksTag(F, (me ? near ? '离队 ' : '安全 ' : '') + n, near ? '#ffb45a' : '#b4f0a0', me ? 24 : 21, -24);      // 写在脚下的圈里，头顶留给招式名和掉血
   }
-  let wet = null, calm = 0; if (K.has.xingtian) for (const p of G.party) if (p.alive) calm = Math.max(calm, khBurstLeft(G, p));
+  let wet = null, calm = K.has.xingtian ? ksHeld(G) : 0;
   for (const e of G.units) {
     if (e.team !== 1 || !e.alive) continue;
     if(e.ksSoftUntil>G.t){ell(e.x,e.y,e.r+9);c.strokeStyle='#eec4ff';c.lineWidth=2;c.stroke()}

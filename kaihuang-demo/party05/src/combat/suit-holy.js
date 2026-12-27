@@ -90,7 +90,7 @@ const KH_V2_HOLY=(()=>{
   }
   function damage(g,u,t,v,periodic){
     const boss=t.kind==='boss'?(t.guardK>0?t.guardK:1)*(t.vulnT>0?t.vulnK:1):1;
-    return v*heroMul(g,u,t,{khOr:1,khPeriodic:periodic})*boss*(1+(g.pb.w_shout>0?.05:0)+(g.pb.h_horn>0?.02:0))
+    return v*heroMul(g,u,t,{khOr:1,khPeriodic:periodic})*boss*(g.ks?ksFoeK(g,u,t,{}):1)*(1+(g.pb.w_shout>0?.05:0)+(g.pb.h_horn>0?.02:0))
   }
   function splash(g,u,t,amt,side=.5){
     khSuQueue(g,u,t,amt,6);
