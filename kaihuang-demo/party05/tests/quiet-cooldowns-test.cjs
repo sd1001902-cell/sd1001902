@@ -56,9 +56,21 @@ function checkQuiet(){
     }else{
       addBuff(p,cls==='warrior'?'wall':'immune',3);assert.equal(draw(p).value,'生效')
     }
-    const active=draw(p,common);
-    assert.ok(!active.quiet);assert.equal(words[0][0],active.label);
-    if(active.value!=='就绪')assert.equal(words[1][0],active.value)
+    // 放得下时名字和状态都写。窄格里状态有三个字以上（可以走、+20%）就先收名字，状态一定要在。
+    for(const w of [80,56]){
+      const active=draw(p,common,w),got=words.map(a=>a[0]);
+      assert.ok(!active.quiet);
+      if(active.value==='就绪')assert.deepEqual(got,[active.label]);
+      else if(w===80||active.value.length<3)assert.deepEqual(got,[active.label,active.value],label+' '+w+' 宽');
+      else assert.deepEqual(got,[active.value],label+' '+w+' 宽')
+    }
+    if(common){
+      // 正式界面里这段窗口只是一个瞬步小圆标，不占血条上方的格子，点开写「可以走」。
+      HUD.stF=-1;HUD.stTip=null;stRowMe(ctx,G,p,0,40,160);
+      const hit=HUD.stHit.find(h=>h.e.k==='khOr:mageC');
+      assert.ok(hit&&!hit.half&&hit.e.minor);assert.equal(hit.e.ic,SK[id].ic);
+      assert.ok(statusTap(hit));assert.deepEqual([HUD.stTip.snap.label,HUD.stTip.snap.value],['时空','可以走'])
+    }
   }
   for(const tier of [2,3]){
     const p=stage('warrior',0,tier);p.cds.w_wall=4;khOrState(p).n=2;

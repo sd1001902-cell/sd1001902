@@ -26,12 +26,19 @@ module.exports=function(g,b,s,assert){
  const w=s.duel,u=g.player;w.next=0;s.plan.tick(g,b,s,TICK);w.strike.type=1;
  s.plan.duty(g,b,s,u);const side=w.strike.side;assert(side);
  Object.assign(u,side);s.plan.duty(g,b,s,u);assert.equal(w.strike.side,side);
- // 五招只对两招，全团挨一下；对三招不挨。
- for(const ok of [3,2]){
+ // 普通五招只对两招、英雄只对三招，全团替他挨一波，不会当场炸团。再多对一招就不挨。
+ const lose=g.heroic?3:2;
+ for(const ok of [lose+1,lose]){
+   s.strikes=0;s.strikeAt=undefined;g.khDuty.wave=null;
    s.duel=g.m7.duel=Object.assign(w,{n:5,ok,elapsed:13.49,strike:null});
    for(const v of g.party){v.hp=v.hpMax;v.shield=0}
    const other=g.party.find(v=>v!==u&&v.alive);
-   s.plan.tick(g,b,s,TICK);assert.equal(other.hp<other.hpMax,ok===2)
+   s.plan.tick(g,b,s,TICK);assert.equal(s.strikes,ok===lose?1:0,'拆对 '+ok);
+   const wave=g.khDuty.wave;assert.equal(!!wave,ok===lose);
+   if(!wave)continue;
+   assert(wave.reason.startsWith('斩将失手'));
+   while(g.khDuty.wave){g.t=Math.max(g.t,g.khDuty.wave.at);khAftershockTick(g,g.khDuty)}
+   assert(other.hp<other.hpMax&&other.alive)
  }
  s.hard=true;s.plan.reset(g,b,s,true);assert(s.hard)
 }

@@ -65,8 +65,10 @@ function checkCore(){
       if(i%Math.round(.8/TICK)===0){
         // 盾有的只磨掉一点，有的一下打碎
         const smash=i%Math.round(4.8/TICK)===0;
-        G.pull=true;for(const u of G.party)dealDmg(G,b,u,smash&&u.shield>0?u.shield*1.5+u.hpMax*.02:u.hpMax*(u===p?.09:.04),{melee:1,phys:1});
-        for(const u of G.party){u.hp=Math.max(1,u.hpMax*(u===p?Math.max(.5,p.hp/p.hpMax):.42));u.alive=true}
+        // 护佑的单体庇护在坦克没盾时才放。全队都残着只会反复群愈套小盾，所以头五秒过后伙伴留八成血，重击也要压过金钟的减伤。
+        const ward=MAIN[key]==='神圣屏障'&&i*TICK>5,heavy=ward?4:1.5;
+        G.pull=true;for(const u of G.party)dealDmg(G,b,u,smash&&u.shield>0?u.shield*heavy+u.hpMax*.02:u.hpMax*(u===p?.09:.04),{melee:1,phys:1});
+        for(const u of G.party){u.hp=Math.max(1,u.hpMax*(u===p?Math.max(.5,p.hp/p.hpMax):ward?.8:.42));u.alive=true}
         if(MAIN[key]==='壁垒')p.x=p.px=b.x-60
       }
       if(p.gcd<=0&&!p.cast)botAct(G,p,b,foes,true);
@@ -99,6 +101,21 @@ function checkCore(){
     assert.ok(seen.size>1,key+' T'+tier+' 套装的数一直没动');
     if(MAIN[key])assert.ok(mains.size>1,key+' '+MAIN[key]+' 一直没动');
     out[key+'T'+tier]=[[...seen].join(' '),hot+'/'+n,MAIN[key]?MAIN[key]+' '+[...mains].join(' '):''].join(' | ')
+  }
+  /* ---------- 护佑手动走一整轮：庇护被打碎后立刻再放算一次，三次攒成，下一次金钟多撑两秒 ---------- */
+  {
+    const {p,b}=stage('priest',1,[],false),pal=G.party[1],shown=[];tickG(G);
+    const num=()=>row(p).find(h=>h.e.k==='khMain').e.num;
+    const cast=id=>{p.gcd=0;p.cds[id]=0;p.res=p.resMax;p.ftarget=pal.id;assert.equal(castSk(G,p,id),'ok',id);G.ev.length=0};
+    cast('p_bell');const plain=hasBuff(pal,'bell').t;rmBuff(pal,'bell');
+    // 第五次庇护是全队普护，不算单体，所以要多放两下。
+    for(let i=0;i<12&&!khReady(G,'p_bell',p);i++){
+      cast('p_ward');if(num()!==shown.at(-1))shown.push(num());
+      pal.hp=pal.hpMax;dealDmg(G,b,pal,pal.shield*4,{raw:1,nocrit:1});pal.hp=pal.hpMax;pal.alive=true;assert.equal(pal.shield,0)
+    }
+    assert.deepEqual(shown,[0,1,2,0],'神圣屏障按 1、2 往上数，满三归零');
+    cast('p_bell');assert.ok(Math.abs(hasBuff(pal,'bell').t-plain-2)<1e-6,'攒成以后金钟多撑两秒');
+    assert.ok(!khReady(G,'p_bell',p))
   }
   /* ---------- 只有四件：有数可数的给四件自己的数，没有的不占格，也不冒充六件 ---------- */
   const FOUR={warrior0:'.石甲护符',warrior1:'.断岳剑气',warrior2:'双刃裂伤赤月',paladin0:'回焰火印.',paladin1:'.灯盏.',paladin2:'光锤圣火烈日',hunter0:'.风矢月华',hunter1:'.强袭合击',
