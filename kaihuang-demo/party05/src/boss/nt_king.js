@@ -59,8 +59,9 @@
     const ok=broke&&(!g.heroic||j.mine||!p.alive);
     const scar={x:q.x,y:q.y};
     ntDismiss(g,j.guard);ntDrop(g);
+    // 称号写的是每次亲手夺回：队友代破、献星成了都算断。
+    if(!ok||!j.mine)g.bp.hard=false;
     if(ok){
-      if(!j.mine)g.bp.hard=false;
       n.lock=null;n.streak=0;n.won++;n.flash={id:j.id,until:t+1.5};
       p.cds[j.id]=0;
       if(j.gift){
