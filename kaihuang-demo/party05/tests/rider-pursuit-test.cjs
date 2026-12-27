@@ -9,7 +9,9 @@ const release=which.startsWith('honor'),pts=[],checks=[];
 let locks=0,settled=false;
 let maxStep=0,banks=0,crossed=false,locked=false,maxLag=0,retried=false,brk=0;
 
-const ch=newChar('star','zhong','hunter','听弦');ch.lv=40;ch.qd.q11=1;ch.eq=khGuildStarter({c:'hunter'},40);khTalTop(ch,2);khMountGrant(ch,'jukun');khMountChoose(ch,'jukun');
+// 首次吃锁魂的反例用能开金钟的牧师，靠实际技能撑过紧随其后的亡军战鼓。
+const c=which==='honorHit'?'priest':'hunter';
+const ch=newChar('star','zhong',c,'听弦');ch.lv=40;ch.qd.q11=1;ch.eq=khGuildStarter({c},40);khTalTop(ch,c==='priest'?1:2);khMountGrant(ch,'jukun');khMountChoose(ch,'jukun');
 const opts={heroic:false,done:raidBosses('night').slice(0,2)};
 // 原有路线用预览血量回归。荣誉用例走默认正式入口，不手动打开骑士追击。
 if(!release)opts.crown=false;
@@ -30,6 +32,16 @@ if(release)assert(g.crown&&g.rideDemo);
 else g.rideDemo=which!=='off';
 const b=g.bossU.find(b=>b.mob==='nt_rider');
 const fullHP=b.hpMax;
+if(release){
+  // 荣誉场景从演武场开打。军营、巡逻和侍从未清时不能越过他们直接开骑士。
+  assert(ntCourtBlocked(g,b));
+  assert.notEqual(raidPullTarget(g)?.id,b.id);
+  for(const pk of g.courtMarch.post)if(pk.end==='rider'){
+    for(const u of g.ntLife.groups[pk.life]){u.hp=0;u.alive=false}
+  }
+  assert(!ntCourtBlocked(g,b));
+  assert(g.ntLife.groups.crypt.every(u=>u.alive),'下一段地下安息堂守军应保留');
+}
 assert.equal(raidPullTarget(g),b);
 g.input.pull=1;
 for(let i=0;i<3300;i++){
@@ -41,7 +53,7 @@ for(let i=0;i<3300;i++){
     if (!foe?.alive || !foe.combat) { if (dist(p,b)<=490) g.input.target=b.id;}
     if (!(p.cast || p.queue || p.gcd>.12 || p.stun>0 || p.dash || p.kb)) {
       const d=dist(p,b)-b.r;
-      const ids=phase==='run'?['h_quick']:['h_locust','h_bomb','h_quick'];
+      const ids=c==='priest'?['p_smite']:phase==='run'?['h_quick']:['h_locust','h_bomb','h_quick'];
       for(const id of ids){
         const n=p.sk.indexOf(id);
         if(n<0 || p.cds[id]>0 || p.res<khSkillCost(g,p,id) || d>SK[id].range-5) continue;
@@ -49,10 +61,16 @@ for(let i=0;i<3300;i++){
       }
     }
     g.input.mx=g.input.my=0;
-    if(phase==='run'&&(which==='delay'||which==='honorLag')&&g.t-q.at>4&&g.t-q.at<7.4)g.input.mx=-1;
+    if(phase==='run'&&which==='delay'&&g.t-q.at>4&&g.t-q.at<7.4)g.input.mx=-1;
+    // 按实际车队位置制造一次掉队。离开第二个检查点后放开摇杆，确认能赶上桥头。
+    if(phase==='run'&&which==='honorLag'&&q.checks===1&&b.x>=3390&&b.x-p.x<455)g.input.mx=-1;
     if(phase==='run'&&which.startsWith('bank')&&p.x>=3780&&banks<45){g.input.my=which==='bankN'?-1:1;banks++}
     // 第二次锁魂反向操作，验证只有首次命中结果计入荣誉。
     const dodge=!release||(locks===0)!==(which==='honorHit');
+    if(which==='honorHit'&&!locks&&danger&&!p.cds.p_bell){
+      if(p.ftarget!==p.id)g.input.ftarget=p.id;
+      g.input.press.unshift(p.sk.indexOf('p_bell'));
+    }
     if(danger&&dodge&&dist(danger,p)<=135)g.input.my=-1;
     if(phase==='yard'&&NT_TERROR.danger(g.night,p.x,p.y,p.id,p.r+6))g.input.my=1;
   }
@@ -78,6 +96,7 @@ for(let i=0;i<3300;i++){
       }
       if(danger&&!curr.danger){
         locks++;
+        if(which==='honorHit'&&locks===1)assert(hasBuff(p,'bell')&&p.hp<p.hpMax,'开金钟后首次锁魂仍须命中');
         assert.deepEqual(checks,[true,which!=='honorLag',true]);
         assert.equal(dist(danger,p)<=danger.r,(locks===1)===(which==='honorHit'));
         assert.equal(g.bp.triple,which!=='honorHit');

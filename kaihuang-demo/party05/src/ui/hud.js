@@ -526,6 +526,7 @@ function khSkyHint(c,G){
   if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);
 }
 function drawRaidHud(c, G, t) {
+  if(G.courtMarch&&!G.seal&&!G.night&&!HUD.mapBig)ntCourtStrip(c,G);
   if(G.m7&&!FX.banner&&!HUD.mapBig)khSkyHint(c,G);
   const R = G.r3, P = G.player, B = G.boss; if (!R) return;
   if (G.big && !khHasAtlas(G) && HUD.mapBig) drawRaidMap(c, G, raidBigMapRect(), true, t);      /* 点小地图放大 */

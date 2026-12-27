@@ -19,8 +19,14 @@ function raidBosses(id) { const out = []; for (const S of DUNGEON[id].stages) if
 function raidFrom(ch, id, heroic=false) {
   const D = DUNGEON[id]; if (!D || !D.raid) return 0; const done = raidWeek(ch,heroic).done; if (!done.length) return 0;
   // 王庭先清东翼时，集合石展示正在推进的教堂首领，与进本落点一致。
-  if(id==='night'&&done.includes('nt_wolf')&&done.includes('nt_rider')&&!done.includes('nt_siren')&&!done.includes('nt_count'))
-    return D.stages.findIndex(s=>s.boss==='nt_siren');
+  if(id==='night'&&done.includes('nt_wolf')){
+    const reg=raidWeek(ch,heroic).ntCourt?.reg;
+    const wing=reg===3?['nt_rider','nt_siren']:reg===2?['nt_count','nt_witch']:[];
+    const next=wing.find(b=>!done.includes(b));
+    if(next)return D.stages.findIndex(s=>s.boss===next);
+    if(done.includes('nt_rider')&&!done.includes('nt_siren')&&!done.includes('nt_count'))
+      return D.stages.findIndex(s=>s.boss==='nt_siren');
+  }
   for (let i = 0; i < D.stages.length; i++) { const b = D.stages[i].boss; if (b && done.indexOf(b) < 0) return i } return -1;
 }
 
@@ -65,7 +71,7 @@ function khRaidResetPreview(save,ch,wk,stillOpen,gift){
       before[field]=week;
       const current=after[field]||week;
       after[field]={...current,done:current.done.filter(b=>!done.includes(b))};
-      if(id==='night')delete after[field].ntVisit;
+      if(id==='night'){delete after[field].ntVisit;delete after[field].ntCourt}
       if(current.khLandVisit?.[id]){
         // 只重置所选团本，保存失败时旧对象也要能完整回退。
         after[field].khLandVisit={...current.khLandVisit};

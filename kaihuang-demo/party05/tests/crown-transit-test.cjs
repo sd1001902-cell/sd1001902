@@ -64,7 +64,8 @@ raidMapTick(run,TICK);
 assert.equal(run.ntLower,run.t);
 assert(!crownBridgeOpen(run));
 for(let i=0;i<Math.round(3.8/TICK);i++){
-  run.input.mx=1;
+  // 保留桥头守卫。在进入巡守警戒范围前停步，单独验证桥上点按开怪。
+  run.input.mx=run.player.x<d.x0+420?1:0;
   const before=run.player.x;
   tickG(run);
   assert(Math.abs(run.player.x-before)<20);
@@ -75,6 +76,7 @@ for(let i=0;i<Math.round(3.8/TICK);i++){
 }
 assert(run.player.x>d.x0+350);
 assert.equal(run.ev.filter(e=>e.k==='clear'&&e.boss==='nt_king').length,1);
+assert(!raidFighting(run),'点按之前不能已自动开怪');
 assert.equal(raidPullTarget(run)?.pk?.life,'bridge');
 run.input.pull=1;run.input.mx=0;
 tickG(run);

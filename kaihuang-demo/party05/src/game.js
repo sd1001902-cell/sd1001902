@@ -41,6 +41,8 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/tuning.js */
 /* @include raid/night-court.js */
 /* @include raid/night-life.js */
+/* @include raid/court-packs.js */
+/* @include raid/court-tactics.js */
 /* @include raid/night-atlas.js */
 /* @include raid/crag-atlas.js */
 /* @include raid/spire-atlas.js */
@@ -65,6 +67,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include player/character.js */
 /* @include save/local.js */
 /* @include raid/weekly.js */
+/* @include raid/court-progress.js */
 /* @include gear/loadouts.js */
 /* @include player/warrior-kit.js */
 /* @include player/warrior-voucher.js */
@@ -248,6 +251,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include boss/tq_kunpeng.js */
 /* @include boss/t_taotie.js */
 /* @include boss/balance.js */
+/* @include raid/court-bosses.js */
 /* @include core/main.js */
 /* @include render/marsh.js */
 /* @include render/youdu.js */

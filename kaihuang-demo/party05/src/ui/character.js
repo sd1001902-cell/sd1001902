@@ -270,6 +270,7 @@ function buildMenu() {
   } else {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (['自动','正常','省电'][khQuality()]) + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
       '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
+      (G?.courtProgress?'<button class="btn" id="courtPace">王庭策略 · '+NT_COURT_PACES[G.courtPace][0]+'</button>':'')+
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
       '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>怎么走路、放招、切换自动，看上面的「操作说明」。离线挂机最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
@@ -290,6 +291,7 @@ function buildMenu() {
   on('#treset',khResetPrompt);on('#tfill',()=>khTalFill(+$('#tfill').dataset.ti));on('#tback',khTalUndo);
   on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
   on('#khGiftMenu',khGiftDialog);
+  on('#courtPace',ntCourtPaceMenu);
   on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { SAVE.set.quality=(khQuality()+1)%3;SAVE.set.low=Number(SAVE.set.quality===2);khApplyQuality();saveGame();buildMenu() });
   on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
   on('#khFaultCopy',khCopyFaults);on('#sback',khAskExit); on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); if(saveGame())toTitle() });

@@ -307,7 +307,9 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   heroic=!!DUNGEON[id].raid && heroic===true;
   const why=dgWhy(id,heroic);
   if(why){toast(why);return}
-  sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { heroic, from: raidFrom(CH,id,heroic), khLandVisit:id==='youdu'||id==='tianqing'?raidWeek(CH,heroic).khLandVisit?.[id]:null, ntVisit:id==='night'?raidWeek(CH,heroic).ntVisit:null, done: DUNGEON[id].raid ? raidWeek(CH,heroic).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
+  sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { heroic, from: raidFrom(CH,id,heroic),
+    ...(id==='night'?{courtOwner:CH,courtLive:true}:{}),
+    khLandVisit:id==='youdu'||id==='tianqing'?raidWeek(CH,heroic).khLandVisit?.[id]:null, ntVisit:id==='night'?raidWeek(CH,heroic).ntVisit:null, done: DUNGEON[id].raid ? raidWeek(CH,heroic).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
   G.khPartyAt=socNow();
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
@@ -317,6 +319,8 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }      /* 新地图、副本能进了、满级以后干什么（75_zone2.js） */
 function metaEvents() {
+  // 击杀与团灭同拍时，战斗循环可能在末尾结算前返回。
+  if(G.courtProgress?.pending.length)ntCourtRecord(G);
   khMountEvents(G,CH);
   if (G.big) khRecordsTick(G,CH);
   khStageEvents(G);
@@ -328,7 +332,10 @@ function metaEvents() {
     case 'khOr': khOrFX(G,e); break;      // 橙装（ui/orange.js）
     case 'khSu': khSuFX(G,e); break;      // 团本套装（ui/suits.js）
     case 'kill': {
-      const r = onKill(CH, e, dg), nm = MOB[e.mob].n.split(' · ').pop(); dirty = true;
+      const r = e.courtKey?e.courtAward:onKill(CH,e,dg);
+      if(!r)break;
+      const nm = e.courtName||MOB[e.mob].n.split(' · ').pop(); dirty = true;
+      if(e.courtKey&&(r.items.length||r.khFind))feed(nm+'　金币 +'+r.gold,'#e8c860');
       if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp : '') + '　金币 +' + r.gold, '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
       for (const id of r.items) { const up = isUp(CH, id); feed('得到 【' + ITEM[id].n + '】' + (up ? ' ↑ 比身上的好' : ''), QCOL[ITEM[id].q]); khChime('gear',ITEM[id].q) }
       if(r.sold)feed('背包已满，自动出售 +'+r.sold+' 金币','#dcbe84');

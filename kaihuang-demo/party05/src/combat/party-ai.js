@@ -55,6 +55,7 @@ function escapeNear(G, u, z) {
 function wantIntr(G, u) {
   const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
   // 先让分配到的人出手。熟练者能在读条快结束时补断，手动玩家仍按自己的按键。
+  if(G.courtMarch&&e.courtKey&&!G.night)return ntColumnInterrupt(G,u,I,e,fr);
   if (!G.raid && khPartyAuto(G,u) && !e.bc.ks) {
     if(!ksReadyKick(u,e))return null;
     const xp=khPartyFamiliarity(G,u);
@@ -147,6 +148,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
+  if(!ce&&G.courtMarch&&!G.night&&tg?.courtKey)ntColumnGuard(G,u,foes);
   if (ksPullHoldDps(G,u)) {
     if(!holdPosition && !ce && tg.id===u.target)ksPullLight(G,u,tg);
     return;
@@ -333,6 +335,7 @@ function botAI(G, u, dt) {
   if (G.m7) tg = mech7Target(G, u, tg, foes) || tg;
   if(G.night)tg=ntTarget(G,u,tg)||tg;      /* 天倾墟：三祝的击杀顺序、相柳先砍头（23_mech7.js） */
   if(G.bp)tg=bpTarget(G,u,tg,foes);
+  if(G.courtMarch&&!G.night&&!boss)tg=ntColumnAim(G,u,foes,tg);
   if (G.ks) tg = ksTarget(G, u, tg, foes) || tg;      /* 山海秘境：转火小鲲、饕餮周压血线 */
   // 原本优先打后排读条怪，跨桥时它可能落后整座桥。坦克照看身边的怪，输出只跟打已经拉稳的。
   const gathering=G.tw && ksPullGathering(G);

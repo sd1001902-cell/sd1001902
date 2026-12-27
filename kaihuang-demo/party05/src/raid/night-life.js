@@ -115,13 +115,14 @@ function ntLifeWithdraw(g){
 function ntLifeCanEngage(g,e){
   if(!g.ntLife||g.seal||g.state!=='play'||!e.alive||e.reset)return false;
   if(e.combat)return true;
+  if(e.courtKey&&!ntCourtReady(g,e))return false;
   const pk=e.pk,f=ntLifeFlags(g);
   if(!ntRegionOpen(g,pk.reg)||pk.after&&!f[pk.after]||pk.side&&!f[pk.life+'Active'])return false;
   const p=g.player;
   if(!p.alive||regionAt(g.map,p.x,p.y)?.id!==pk.reg)return false;
   // 首领开始接战至首帧封场之间也不能由溅射或队友再带入普通怪。
   if(g.bossU.some(b=>b.alive&&b.combat))return false;
-  if(pk.life==='garden'){
+  if(pk.life==='garden'&&!e.courtKey){
     const z=g.map.zones[6];
     if(len2(p.x-z.x,p.y-z.y+14)>460)return false;
   }
@@ -131,8 +132,11 @@ function ntLifeCanEngage(g,e){
 // 远处休眠。区域读取、手动重整和击退后的重开与 raidIdle 一致。
 function ntLifeIdle(g,e,dt){
   const p=g.player,pk=e.pk;
+  if(g.courtMarch?.recall===pk&&!g.khRegrouping&&p.alive&&ntLifeCanEngage(g,e)){
+    navTo(g,e,p.x,p.y,80);return true
+  }
   if(Math.abs(e.x-p.x)>1700||Math.abs(e.y-p.y)>1300||pk.side)return true;
-  if(!g.khRegrouping&&!(p.swal>0)&&dist(p,e)<e.aggro&&ntLifeCanEngage(g,e)){
+  if(!e.courtKey&&!g.khRegrouping&&!(p.swal>0)&&dist(p,e)<e.aggro&&ntLifeCanEngage(g,e)){
     engage(g,e,p);
     return true;
   }
@@ -182,11 +186,13 @@ function ntLifeAction(g){
   return {label:pk.life==='tax'?'驱逐税吏':'挑战宝库',run(){
     if(ntLifeOffer(g)!==pk)return false;
     const {groups,flags}=g.ntLife,id=pk.life;
-    const pack=g.map.packs.indexOf(pk)+1;
+    // 新主线续打时仍保留原兵组号。两条可选支线用各自的保留号，避免牵连别区。
+    const pack=g.courtMarch?(id==='tax'?1301:1302):g.map.packs.indexOf(pk)+1;
     if(!groups[id])groups[id]=pk.mobs.map(([mob,dx,dy])=>{
       const e=mkMob(g,mob,g.dg.lv,pk.at[0]+dx,pk.at[1]+dy,{pack,hpK:g.map.hpK,dmgK:g.map.dmgK});
       e.pk=pk;e.pkOff=[dx,dy];e.aggro=0;return e;
     });
+    if(g.courtProgress)ntCourtSide(g,pk,groups[id]);
     const target=groups[id].find(e=>e.alive);
     if(!target||groups[id].some(e=>e.alive&&e.reset))return false;
     flags[id+'Active']=true;
@@ -286,6 +292,7 @@ function ntLifeTick(g,dt){
     }
   }
   if(g.seal||g.state!=='play')return;
+  if(g.courtMarch)ntCourtMarchTick(g);
   for(const id in groups){
     const team=groups[id];
     let alive=false,fighting=false;

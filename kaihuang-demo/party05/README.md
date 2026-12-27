@@ -4,6 +4,14 @@
 
 改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
 
+## 王庭全程回归
+
+- 在集合石的永夜王庭策略里选择谨慎、标准或激进。可在副本设置中调整策略。侧门与正门共用同一组门卫的周进度。
+- 主路 16 组普通敌人、6 支具名精英队、3 场事件。两翼顺序会使一队撤退。按永久成员键记进度，支线不计入主路装备掉落。单组首清回复 22% 法力。
+- 本地构建后执行 `GRADE=0 SEED=45119 PACE=standard node tests/court-route.cjs index.html`。GRADE 分别取 0、1、2，另两组 SEED 取 47030 和 48941。英雄难度追加 `--heroic`。额外档位由进程内试验装备提供，不写入正式物品表。记录用时、死伤、重整、分段、阵容、完整进度和黑龙四阶段，输出以 REPORT 开头的 JSON。
+- 运行 `node tests/court-progress-test.cjs` 和 `node tests/night-life-test.cjs` 检查掉落、断线、跨周、两翼顺序和支线隔离。运行 `node tests/night-route-sim.cjs` 验证连续拉怪、移动间距、法力和重整。
+- 新配置在 `src/raid/court-packs.js`、`court-tactics.js`、`court-progress.js`、`court-bosses.js`。护甲收益只看穿戴、目标和难度，不随计时或首领剩余生命变化，黑龙不使用该收益。
+
 ## 本轮验证
 
 - **团本同装对照**用 `QA_RAID=1 node tests/party-equality-test.cjs` 验证三座团本、两档难度、18 个主修的装备、绿字、技能与重绑。用 `QA_RAID=1 QA_GEAR=T1 QA_ROUNDS=3 node tests/party-auto-test.cjs` 验证同输入下的出手顺序、伤害、治疗、承伤和仇恨，再将 T1 换成 T3。只有测试靶场允许玩家席位自动操作。

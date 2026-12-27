@@ -259,6 +259,7 @@ function tickG(G) {
   if (G.kind === 'dungeon') skillTick(G, dt);      /* 子：失误统计，只数数（21_skill.js） */
   if (G.state !== 'play') return;
   if (G.kind === 'field') fieldTick(G, dt); else dungeonTick(G, dt);
+  if(G.crown){ntCourtSkirmish(G);ntCourtRecord(G)}
   // 尸体留 6 秒就清掉
   if (G.tick % 30 === 0) for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1 && !u.alive && u.deadT > 6) { G.units.splice(i, 1); delete G.byId[u.id] } }
 }
@@ -301,7 +302,11 @@ function newDungeon(ps, id, seed, opts) {
   if (DUNGEON[id].size > 5) {
     const g=newRaid(ps,id,seed,opts);
     // 王庭的主城、集合石和周进度续打共用新战场。显式关闭只用于旧路线的本地回归。
-    if(id==='night'&&!opts?.ks&&opts?.crown!==false)crownSetup(g);
+    if(id==='night'&&!opts?.ks&&opts?.crown!==false){
+      crownSetup(g);
+      ntCourtDeploy(g,opts);
+      ntCourtResume(g,opts);
+    }
     return g
   }      /* 十人团本（首领的机制（三）一段） */
   const G = baseG('dungeon', seed, opts), DG = opts?.ks ? ksDungeonDef(id) : DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1; G.hpT = dgTalK(id); // 五人本全队同等承伤，不加载十人战的队友修正。

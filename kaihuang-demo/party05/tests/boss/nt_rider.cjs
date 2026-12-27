@@ -2,6 +2,14 @@ module.exports=function(g,b,s,assert){
   const n=g.night,p=g.player,o=s.plan.area;
   g.t=n.next;o.tick(g,b,n,TICK);
   assert(n.cast.wave);g.t=n.cast.wave.end;o.tick(g,b,n,TICK);
+  if(g.crown){
+    assert(!n.chase);
+    assert.equal(g.rideQuest.phase,'run');
+    assert.equal(g.rideQuest.b,b.id);
+    assert(g.rideQuest.form[p.id]&&b.ntHorse);
+    assert.equal(g.seal.court,null);
+    return;
+  }
   assert.equal(n.chase.hp,100);assert.equal(khRideSpeed(g,p),1.7);assert(khOrSkate(g,p,'m_bolt'));
   const q=n.chase;q.go=g.t;q.icd=g.t;q.d=0;
   for(const u of g.party)if(u!==p){u.x=b.arena.x;u.y=b.arena.y-200}

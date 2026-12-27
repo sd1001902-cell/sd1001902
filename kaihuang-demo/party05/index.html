@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="fa1b84cad34f">
+<meta name="kh-ver" content="76f30c5a1a54">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2730,6 +2730,10 @@ if ((tg===G.player||khPartyUnit(G,tg)||tg.flags?.khSu2||tg.flags?.khSu6) && tg.c
 }
 let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0) + khShadowOverflow(G,src); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
 d = Math.floor(d + .5); let abs = 0;
+if(G.courtMarch&&tg.team===1&&src?.team===0&&!o.khEcho){
+const scale=ntCourtPower(G,src,tg,o)*(tg.courtKey?ntPostDefense(G,tg):1);
+if(scale!==1)d=Math.round(d*scale);
+}
 if(tg.pk?.life&&!(d=ntLifeDamage(G,src,tg,d,o)))return 0;
 if(G.khLand&&tg.pk?.land&&!tg.combat&&(!khLandCanEngage(G,tg)||src!==G.player||src.target!==tg.id))return 0;
 if(G.night && tg.team===1 && !(d=ntDamage(G,src,tg,d,o)))return 0;
@@ -2868,7 +2872,9 @@ if (G.raid) mech3Kill(G, u, src);
 if (u.team === 1) {
 for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === u.id) G.zones.splice(i, 1);
 const D = u.def; if (D.burst) addZone(G, { kind: 'circle', x: u.x, y: u.y, r: D.burst.r, t: D.burst.delay, dmg: D.burst.dmg * u.pow, s: 0, n: '碎裂' });
-ev(G, { k: 'kill', mob: u.mob, lv: u.lv, elite: u.elite, boss: D.boss ? 1 : 0, x: u.x, y: u.y, sum: u.sumBy ? 1 : 0 });
+const slain={ k: 'kill', mob: u.mob, lv: u.lv, elite: u.elite, boss: D.boss ? 1 : 0, x: u.x, y: u.y, sum: u.sumBy ? 1 : 0 };
+if(G.crown&&(u.courtKey||u.courtSideKey))ntCourtTrack(G,u,slain);
+ev(G,slain);
 if (D.orb || D.twin) mech2Kill(G, u, src);
 if (G.kind === 'field') fieldKill(G, u, src);
 if (D.boss) for (const a of G.units) if (a.team === 1 && a.alive && a.sumBy === u.id) kill(G, a, null);
@@ -4085,6 +4091,7 @@ moveTo(u, x, y, 2); return true;
 }
 function wantIntr(G, u) {
 const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
+if(G.courtMarch&&e.courtKey&&!G.night)return ntColumnInterrupt(G,u,I,e,fr);
 if (!G.raid && khPartyAuto(G,u) && !e.bc.ks) {
 if(!ksReadyKick(u,e))return null;
 const xp=khPartyFamiliarity(G,u);
@@ -4171,6 +4178,7 @@ if (u.skill !== undefined && !khPveParty(G) && skillHold(G, u)) return;
 if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
 const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
 if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
+if(!ce&&G.courtMarch&&!G.night&&tg?.courtKey)ntColumnGuard(G,u,foes);
 if (ksPullHoldDps(G,u)) {
 if(!holdPosition && !ce && tg.id===u.target)ksPullLight(G,u,tg);
 return;
@@ -4347,6 +4355,7 @@ if (G.kind === 'dungeon') tg = mech5Target(G, u, tg, foes) || tg;
 if (G.m7) tg = mech7Target(G, u, tg, foes) || tg;
 if(G.night)tg=ntTarget(G,u,tg)||tg;
 if(G.bp)tg=bpTarget(G,u,tg,foes);
+if(G.courtMarch&&!G.night&&!boss)tg=ntColumnAim(G,u,foes,tg);
 if (G.ks) tg = ksTarget(G, u, tg, foes) || tg;
 const gathering=G.tw && ksPullGathering(G);
 if(gathering && !u.pick && (u===G.tank || ksPullHoldDps(G,u))){
@@ -4632,6 +4641,7 @@ else if (tr.t <= 0) G.traps.splice(i, 1);
 if (G.kind === 'dungeon') skillTick(G, dt);
 if (G.state !== 'play') return;
 if (G.kind === 'field') fieldTick(G, dt); else dungeonTick(G, dt);
+if(G.crown){ntCourtSkirmish(G);ntCourtRecord(G)}
 if (G.tick % 30 === 0) for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1 && !u.alive && u.deadT > 6) { G.units.splice(i, 1); delete G.byId[u.id] } }
 }
 const FIELD_DMG = .85;
@@ -5151,7 +5161,11 @@ ev(G, { k: 'fiveShift', i: G.stageI, dy });
 function newDungeon(ps, id, seed, opts) {
 if (DUNGEON[id].size > 5) {
 const g=newRaid(ps,id,seed,opts);
-if(id==='night'&&!opts?.ks&&opts?.crown!==false)crownSetup(g);
+if(id==='night'&&!opts?.ks&&opts?.crown!==false){
+crownSetup(g);
+ntCourtDeploy(g,opts);
+ntCourtResume(g,opts);
+}
 return g
 }
 const G = baseG('dungeon', seed, opts), DG = opts?.ks ? ksDungeonDef(id) : DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1; G.hpT = dgTalK(id);
@@ -7944,7 +7958,7 @@ if(G.ydRaid&&(d>(e.arena?650:465)||ydLockedMob(G,e)||!ydFree(P.x,P.y,e.x,e.y,0))
 if (e.arena) {
 if(e.arena.reg!==r.id||!raidInRoom(e.arena,P))continue;
 if(G.dgId==='night'){
-if(!ntUnlocked(G,e))continue;
+if(!ntUnlocked(G,e)||G.crown&&ntCourtBlocked(G,e))continue;
 if(d<=bd){best=e;bd=d}
 }else if(G.khLand){
 if(!khLandLock(G,G.map.zones[e.arena.zone-1])&&d<=bd){best=e;bd=d}
@@ -7957,7 +7971,7 @@ return best;
 function raidCanPull(G, e, u) {
 if(G.crownClimb?.id===e.id&&G.crownClimb.phase!=='ready')return false;
 if(G.crownKing?.id===e.id&&G.crownKing.phase!=='ready')return false;
-if(G.dgId==='night'&&!ntUnlocked(G,e))return false;
+if(G.dgId==='night'&&(!ntUnlocked(G,e)||G.crown&&ntCourtBlocked(G,e)))return false;
 if(G.khLand&&khLandLock(G,G.map.zones[e.arena.zone-1]))return false;
 const P = G.player;
 if(G.ydRaid&&(ydLockedMob(G,e)||dist(P,e)>650||!ydFree(P.x,P.y,e.x,e.y,0)))return false;
@@ -8027,6 +8041,7 @@ if(I.ntPullId)I.ntPullId=0;
 if(G.ydRaid)ydRaidTick(G,dt);
 }
 function raidRespawn(G) {
+if(G.courtProgress?.pending.length)ntCourtRecord(G);
 const retryRide=G.rideQuest&&G.byId[G.rideQuest.b]?.alive;
 if(G.rideQuest)rqReset(G);
 if(G.crownClimb){
@@ -10286,8 +10301,8 @@ t_fei:204, t_taowu:235, t_tuo:235, t_qiongqi:235,
 t_lei:235, t_hundun:240, t_yong:245, t_taotie:262,
 tq_xiqu:235, tq_kunpeng:238, tq_xiangliu:185, tq_chen:246,
 tq_zhurong:215, tq_ge:238, tq_chiyou:246, tq_gonggong:242,
-nt_gargoyle:197, nt_wolf:188, nt_count:230, nt_witch:192,
-nt_rider:198, nt_siren:208, nt_king:198, nt_dragon:270
+nt_gargoyle:221, nt_wolf:228, nt_count:241, nt_witch:252,
+nt_rider:257, nt_siren:262, nt_king:270, nt_dragon:270
 },
 bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };
@@ -10786,12 +10801,13 @@ delete groups[id];
 function ntLifeCanEngage(g,e){
 if(!g.ntLife||g.seal||g.state!=='play'||!e.alive||e.reset)return false;
 if(e.combat)return true;
+if(e.courtKey&&!ntCourtReady(g,e))return false;
 const pk=e.pk,f=ntLifeFlags(g);
 if(!ntRegionOpen(g,pk.reg)||pk.after&&!f[pk.after]||pk.side&&!f[pk.life+'Active'])return false;
 const p=g.player;
 if(!p.alive||regionAt(g.map,p.x,p.y)?.id!==pk.reg)return false;
 if(g.bossU.some(b=>b.alive&&b.combat))return false;
-if(pk.life==='garden'){
+if(pk.life==='garden'&&!e.courtKey){
 const z=g.map.zones[6];
 if(len2(p.x-z.x,p.y-z.y+14)>460)return false;
 }
@@ -10799,8 +10815,11 @@ return true;
 }
 function ntLifeIdle(g,e,dt){
 const p=g.player,pk=e.pk;
+if(g.courtMarch?.recall===pk&&!g.khRegrouping&&p.alive&&ntLifeCanEngage(g,e)){
+navTo(g,e,p.x,p.y,80);return true
+}
 if(Math.abs(e.x-p.x)>1700||Math.abs(e.y-p.y)>1300||pk.side)return true;
-if(!g.khRegrouping&&!(p.swal>0)&&dist(p,e)<e.aggro&&ntLifeCanEngage(g,e)){
+if(!e.courtKey&&!g.khRegrouping&&!(p.swal>0)&&dist(p,e)<e.aggro&&ntLifeCanEngage(g,e)){
 engage(g,e,p);
 return true;
 }
@@ -10846,11 +10865,12 @@ if(!pk)return null;
 return {label:pk.life==='tax'?'驱逐税吏':'挑战宝库',run(){
 if(ntLifeOffer(g)!==pk)return false;
 const {groups,flags}=g.ntLife,id=pk.life;
-const pack=g.map.packs.indexOf(pk)+1;
+const pack=g.courtMarch?(id==='tax'?1301:1302):g.map.packs.indexOf(pk)+1;
 if(!groups[id])groups[id]=pk.mobs.map(([mob,dx,dy])=>{
 const e=mkMob(g,mob,g.dg.lv,pk.at[0]+dx,pk.at[1]+dy,{pack,hpK:g.map.hpK,dmgK:g.map.dmgK});
 e.pk=pk;e.pkOff=[dx,dy];e.aggro=0;return e;
 });
+if(g.courtProgress)ntCourtSide(g,pk,groups[id]);
 const target=groups[id].find(e=>e.alive);
 if(!target||groups[id].some(e=>e.alive&&e.reset))return false;
 flags[id+'Active']=true;
@@ -10947,6 +10967,7 @@ groups.palace.push(e);g.units.push(e);g.byId[e.id]=e;
 }
 }
 if(g.seal||g.state!=='play')return;
+if(g.courtMarch)ntCourtMarchTick(g);
 for(const id in groups){
 const team=groups[id];
 let alive=false,fighting=false;
@@ -10969,6 +10990,434 @@ f.rescued=true;ntLifeNotice(g,'关卡守卫已倒，商队获救',1);
 delete groups[id];
 }
 }
+}
+function ntCourtDeploy(g,opts){
+if(!g.crown||!g.ntLife||g.courtMarch)return;
+const {groups,flags}=g.ntLife,army=g.courtMarch={post:[],bold:false};
+const pace=opts?.courtPace||opts?.courtOwner?.ntCourtPace||g.courtPace;
+g.courtPace=pace==='bold'||pace==='careful'?pace:'standard';
+const gate=ntCourtGate(g,opts);
+const side=gate?gate==='side':g.courtPace==='bold';
+const layouts={
+1:[[0,0]],2:[[-45,-52],[45,52]],3:[[0,0],[-62,76],[70,-62]],
+4:[[0,-90],[-75,5],[77,5],[0,89]],5:[[0,0],[-86,60],[86,60],[-86,-70],[86,-70]]
+};
+function post(life,zone,end,x,y,ids,kind='pack',leader='',route=null,after=null){
+if(flags[end])return;
+const original=g.map.packs.find(pk=>pk.life===life);
+if(original&&!groups[life])return;
+const z=g.map.zones[zone-1],boss=g.map.arenas.find(a=>a.boss==='nt_'+end);
+const pk={...original,life,zone,reg:z.reg,end,at:[x,y],o:boss.o-.95+army.post.length*.012,
+after:after||original?.after,aggro:230,pat:route?.map(([u,v])=>[x+u,y+v]),courtKind:kind,courtKey:life};
+const team=groups[life]||[],shade=life==='palace'&&g.ntLife.shade;
+const pool=shade?[...team,shade]:team.slice();
+const all=ids.map(id=>{
+const i=pool.findIndex(e=>e.mob==='nt_'+id);
+if(i>=0)return pool.splice(i,1)[0];
+});
+const pack=all.find(Boolean)?.pack||900+army.post.length;
+const slots=life==='garden'?[[0,0],[18,-80],[18,80]]:layouts[ids.length];
+const seats=ids.map((m,i)=>['nt_'+m,...slots[i]]);
+const base=seats.reduce((sum,[key],i)=>sum+MOB[key].hp*(kind==='elite'&&!i?2.5:1),0);
+const strength={camp:458000,vicar:363000,crypt:357000,watch:148000,tower:133000,
+hedge:178000,choir:172000,undead:151000,squire:173000,bridge:154000,portcullis:187000};
+const budget=(strength[life]||(kind==='event'?371000:kind==='elite'?422000:165000))*(g.heroic?1.23:1);
+pk.mobs=seats;pk.courtBudget=budget;
+for(let i=0;i<seats.length;i++){
+const [key,u,v]=seats[i],named=kind==='elite'&&!i;
+const k=budget/base*(named?2.5:1);
+let e=all[i];
+if(e){
+e.x=e.px=e.hx=e.wand.x=x+u;e.y=e.py=e.hy=e.wand.y=y+v;
+}else{
+e=mkMob(g,key,g.dg.lv,x+u,y+v,{pack,hpK:g.map.hpK,dmgK:g.map.dmgK});
+team.push(e);
+}
+e.courtBudgetK=k;e.hp=e.hpMax=Math.round(e.hpMax*k);
+e.aggro=pk.aggro;e.pk=pk;e.pkOff=[u,v];e.pat=pk.pat?{i:0}:null;
+e.courtKey=life+'-'+i;
+e.pow*=named?3.85:kind==='event'?2.18:2.42;
+if(named){
+e.courtElite=life;e.elite=1;e.name=leader;
+e.def={...e.def,n:leader,elite:1};
+}
+if(kind==='event'&&i>=3){e.courtReserve=true;e.pack=1200+army.post.length}
+}
+team.sort((a,b)=>a.courtKey<b.courtKey?-1:1);
+groups[life]=team;army.post.push(pk);
+if(!original)g.objs.push({o:pk.o,reg:pk.reg,pack});
+else{const o=g.objs.find(v=>v.pack===pack);if(o)o.o=pk.o}
+}
+post('checkpoint',1,'gargoyle',-5900,980,['inspector','guard','guard','crossbow','bruiser'],'event');
+post('tower',1,'gargoyle',-5650,702,['crossbow','crossbow'],'pack','',[[-97,-25],[97,25]]);
+post('watch',1,'gargoyle',-5310,1060,['guard','duelist','crossbow']);
+post('marshal',2,'gargoyle',-4860,900,['sentinel','crossbow','guard'],'elite','断桥督军');
+post('camp',3,'wolf',-3240,963,['tamer','whelp','whelp','whelp'],'elite','逐月猎首');
+post('hunt',3,'wolf',-3005,1285,['stalker','whelp'],'pack','',[[-115,32],[115,-32]]);
+post('snare',3,'wolf',-2830,897,['tamer','stalker','whelp'],'pack','',null,'gargoyle');
+post('winery',5,'count',-690,-654,['guard','guard']);
+post('cellar',5,'count',-1120,-937,['vintner','bat','bat']);
+post('vicar',6,'count',-1520,-995,['noble','vintner','duelist'],'elite','血窖勋爵');
+post('garden',7,'witch',-3810,-974,['noble','duelist','duelist']);
+post('hedge',7,'witch',-4080,-1280,['duelist','crossbow','noble'],'pack','',[[-130,35],[130,-35]],'count');
+post('workshop',8,'witch',-4810,-995,['mirrorer','reflector','reflector'],'elite','千面镜匠');
+post('optics',8,'witch',-5420,-875,['reflector','duelist','guard'],'pack','',null,'count');
+post('barracks',10,'rider',731,942,['drill','guard','guard','cavalry','crossbow'],'event');
+post('patrol',10,'rider',1100,878,['cavalry','cavalry'],'pack','',[[-48,-184],[48,184]]);
+post('squire',11,'rider',1445,957,['tamer','duelist','stalker']);
+post('undead',12,'siren',4125,1090,['fallen','fallen'],'pack','',null,'rider');
+post('crypt',13,'siren',5150,945,['reviver','sister','guard'],'elite','招魂院长');
+post('choir',14,'siren',5795,1040,['sister','guard','shade'],'pack','',null,'rider');
+post('portcullis',15,'king',648,-918,['guard','duelist','crossbow']);
+post('palace',15,'king',1030,-965,['sentinel','sentinel','chaplain','shade','guard'],'event');
+post('warden',16,'king',1940,-783,['sentinel','bruiser','shade'],'elite','王冠执刑官');
+post('bridge',17,'dragon',4350,-960,['wounded']);
+post('nest',17,'dragon',4985,-919,['husk','husk']);
+g.map={...g.map,packs:[...army.post,...g.map.packs.filter(v=>v.side)]};
+g.objs.sort((a,b)=>a.o-b.o);
+if(groups.portcullis){
+for(const u of groups.portcullis)u.courtGate={hp:u.hpMax,pow:u.pow,def:u.def};
+ntCourtSwitchGate(g,side?'bold':'standard');
+}
+army.pace=g.courtPace;
+}
+function ntCourtSwitchGate(g,value){
+const army=g?.courtMarch,team=g?.ntLife?.groups.portcullis;
+if(!army||!team?.length)return false;
+army.pace=value;
+const side=value==='bold';
+if(army.bold===side)return true;
+if(team.some(u=>!u.alive||u.combat||u.reset||u.hp<u.hpMax))return false;
+const pk=team[0].pk;
+army.bold=side;
+pk.at=side?[467,-317]:[648,-918];
+for(const e of team){
+const [dx,dy]=e.pkOff,base=e.courtGate;
+e.x=e.px=e.hx=e.wand.x=pk.at[0]+dx;e.y=e.py=e.hy=e.wand.y=pk.at[1]+dy;
+e.pow=base.pow*(side?2.16:1);
+e.hp=e.hpMax=Math.round(base.hp*(side?.52:1));
+e.name=side?({nt_crossbow:'侧门暗弩',nt_duelist:'侧门伏兵',nt_guard:'轻甲刀卫'})[e.mob]:base.def.n;
+e.def=side?{...base.def,n:e.name,iv:1.5}:base.def;
+e.abil=base.def.abil.map(a=>({a:side?{...a,cd:Math.max(4,a.cd*.6),cnt:a.k==='circleT'?2:a.cnt}:a,t:a.first}));
+}
+return true;
+}
+function ntCourtBlocked(g,b){
+if(!g.courtMarch||!b?.arena||b.combat)return false;
+const end=b.mob.slice(3);
+return g.courtMarch.post.some(pk=>pk.end===end&&g.ntLife.groups[pk.life]?.some(e=>e.alive));
+}
+function ntCourtAdvance(g,pk,team){
+const p=g.player;
+if(!ntRegionOpen(g,pk.reg)||g.region.id!==pk.reg||pk.after&&!g.ntLife.flags[pk.after])return false;
+if(team.some(e=>e.alive&&dist(e,p)<e.aggro))return true;
+const dx=p.x-pk.at[0],dy=p.y-pk.at[1],r=pk.reg===2?-1:1;
+if(pk.life==='winery')return p.y< -84;
+if(pk.reg===2&&p.y> -425)return false;
+const along=r*dx;
+if(along< -290&&Math.abs(dy)>230)return false;
+return dx*dx+dy*dy<315*315||along>-65;
+}
+function ntCourtReady(g,e){
+if(e.courtReserve&&g.courtPace!=='bold'&&g.ntLife.groups[e.pk.life]?.filter(v=>v.alive&&!v.courtReserve).length>1)return false;
+if(!g.courtMarch||!e.courtKey||e.combat)return true;
+if(g.rideQuest?.phase==='crypt'&&e.pk.life==='crypt')return false;
+if(g.courtPace==='careful'&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk))return false;
+return true;
+}
+function ntCourtCall(g,pk){
+const hints={checkpoint:'护送商队 · 打断号角，挡住拦路援军',marshal:'断桥督军 · 离开盾锋，先清弩手',
+camp:'逐月猎首 · 拉开幼狼，躲开追猎',vicar:'血窖勋爵 · 散开血酒，避开剑舞',
+workshop:'千面镜匠 · 打断铸造，反射盾下停手',barracks:'军营夺旗 · 打断集结令，留意冲锋',
+crypt:'招魂院长 · 先断复生，再断颂歌',palace:'王宫破阵 · 打断祭司，避开盾击',
+warden:'王冠执刑官 · 躲开穿影和正面盾击',portcullis:g.courtMarch.bold?'王宫侧门 · 小心暗哨':'王宫正门 · 击溃前卫'};
+if(hints[pk.life])ntLifeNotice(g,hints[pk.life]);
+}
+function ntCourtMarchTick(g){
+const army=g.courtMarch,p=g.player;
+if(!army||g.khRegrouping||g.crownTransfer||!p.alive||p.swal>0||g.bossU.some(b=>b.alive&&b.combat))return;
+if(army.pace!==g.courtPace){army.pace=g.courtPace;ntCourtSwitchGate(g,g.courtPace)}
+army.recall=null;
+const live=[];
+for(const pk of army.post){
+const team=g.ntLife.groups[pk.life];
+if(!team)continue;
+const active=team.find(e=>e.alive&&e.combat);
+if(active){
+if(!pk.called){ntCourtCall(g,pk);pk.called=true}
+live.push(pk);
+const support=team.find(e=>e.courtReserve&&e.alive&&!e.combat&&!e.reset);
+if(support&&ntCourtReady(g,support)){
+engage(g,support,g.tank?.alive?g.tank:p);
+if(support.combat)ntLifeNotice(g,pk.life==='checkpoint'?'护住商队 · 后路弩手来袭':pk.life==='barracks'?'夺下军旗 · 截击侧翼骑兵':'破阵 · 暗哨从后排进场');
+}
+}else pk.called=false;
+}
+const merge=g.courtPace==='bold'||g.courtPace==='standard'&&g.party.reduce((n,v)=>n+(v.khRaidPower||1),0)>=g.party.length*1.12;
+if(live.length&&(live.length>1||!merge||live[0].courtKind!=='pack'||g.party.some(u=>!u.alive||u.hp<u.hpMax*.62)))return;
+for(const pk of army.post){
+const team=g.ntLife.groups[pk.life];
+if(!team||pk===live[0]||!live.length&&!ntCourtAdvance(g,pk,team))continue;
+if(live.length&&(pk.courtKind!=='pack'||pk.end!==live[0].end))continue;
+const e=team.find(v=>v.alive&&!v.reset&&!v.combat&&ntCourtReady(g,v));
+if(!e||!ntLifeCanEngage(g,e))continue;
+const d=dist(e,p);
+if(live.length&&d>(g.courtPace==='bold'?765:610))continue;
+if(d>810){
+army.recall=pk;
+if(!pk.warned){pk.warned=true;ntLifeNotice(g,g.map.zones[pk.zone-1].n+'守军正在追击，先击退他们')}
+return;
+}
+if(pk.warned)for(const u of team)if(u.alive&&!u.reset){u.hx=u.x;u.hy=u.y}
+pk.warned=false;
+if(!live.length)for(const u of g.party)if(u.ai){u.ai.goal=null;u.ai.dz=0}
+engage(g,e,g.tank?.alive?g.tank:p);
+if(e.combat)return;
+}
+}
+function ntColumnLoose(g,u,foes){
+let best,mark=-1;
+for(const e of foes){
+if(!e.courtKey||hasBuff(e,'taunt')||g.t-e.combatT<.45)continue;
+const victim=g.byId[e.target];
+if(!victim?.alive||isTank(g,victim))continue;
+const score=(victim.role==='heal'?5:1)+(e.courtElite?3:0)-dist(e,u)/730;
+if(score>mark){mark=score;best=e}
+}
+return best
+}
+function ntColumnAim(g,u,foes,tg){
+if(!foes.some(f=>f.courtKey))return tg;
+const tank=isTank(g,u),main=g.tanks.find(t=>t.alive);
+if(tank){
+const lost=ntColumnLoose(g,u,foes);
+if(lost)return lost;
+if(u===main){
+const leader=foes.find(e=>e.courtElite);
+if(leader)return leader;
+}else{
+const second=foes.find(e=>e.courtKey&&e.id!==main?.target&&!e.courtElite&&e.target===u.id);
+if(second)return second
+}
+}
+let top=-Infinity;
+for(const f of foes){
+const kind=f.def.chant?.key, casting=f.bc?.intr;
+const priority=(kind==='raise'?9:kind==='copy'?8:kind==='heal'?7:kind==='horn'||kind==='rally'?6:
+f.mob==='nt_crossbow'||f.mob==='nt_shade'?4:f.def.prio||1);
+const score=priority+(casting?4:0)+(f.hp<f.hpMax*.16?2:0)-(f.bc?.ab?.eff==='ntReflect'?10:0)
+-(f.courtElite&&f.courtElite!=='workshop'&&f.courtElite!=='crypt'?1:0);
+if(score>top){tg=f;top=score}
+}
+return tg
+}
+function ntColumnInterrupt(g,u,I,e,fr){
+if(!ksReadyKick(u,e))return null;
+if(u===g.player)return fr>=(I.who==='player'?.36:.91)?e:null;
+const xp=khPartyFamiliarity(g,u);
+if(I.who==='player')return xp>=8&&fr>=.85?e:null;
+if(I.postLead===undefined){
+const choices=g.party.filter(p=>p!==g.player&&p.alive&&ksReadyKick(p,e)).sort((a,b)=>
+Number(SK[INTR_SK[b.cls]].range==='melee')-Number(SK[INTR_SK[a.cls]].range==='melee')||dist(a,e)-dist(b,e));
+I.postLead=choices[0]?.id||0;
+}
+const ready=u.id===I.postLead ? .34+.025*(12-xp) : xp>=7 ? .76 : .89;
+return fr>=ready ? e : null;
+}
+function ntColumnGuard(g,u,foes){
+if(u.stun>0||u.dash||u.cast||u.kb||u.queue||!isTank(g,u))return;
+const id=TANK_TAUNT[u.cls];
+if(!id||!u.sk.includes(id)||u.cds[id]>0)return;
+const lost=ntColumnLoose(g,u,foes);
+if(!lost||dist(lost,u)-lost.r>SK[id].range)return;
+const old=u.target;
+u.target=lost.id;castSk(g,u,id);u.target=old;
+}
+function ntPostWarning(g,e,text,delay,fn){
+const t=g.t+delay;
+e.postJob={t,text,fn};
+ntLifeNotice(g,text)
+}
+function ntPostHit(g,e,u,k,name){
+if(u?.alive&&g.state==='play')raidHit(g,e,u,(g.heroic?1.11:1)*k,name)
+}
+function ntPostLine(g,e,p,angle,name,width=90,delay=2){
+addZone(g,{kind:'line',n:name,x:e.x,y:e.y,a:datan2(p.y-e.y,p.x-e.x)+angle,len:630,w:width,
+t:delay,dmg:Math.round(g.party.find(v=>!isTank(g,v)).hpMax*(g.heroic?.65:.54)),s:e.id,courtShot:1})
+}
+function ntPostZone(g,e,p,r,name,delay=2.05){
+addZone(g,{kind:'circle',x:p.x,y:p.y,n:name,r,t:delay,dmg:Math.round(p.hpMax*(g.heroic?.64:.53)),s:e.id,courtShot:1})
+}
+function ntPostHammer(g,e,state,tank,k,name){
+ntPostHit(g,e,tank,k,name);
+state.recoil={u:tank,at:g.t+1.65,n:2};
+}
+function ntPostSkill(g,e,state,alive){
+const id=e.pk.life,team=g.party.filter(u=>u.alive);
+if(!team.length)return;
+const tank=g.byId[e.target]?.alive?g.byId[e.target]:team[0];
+const ranged=team.filter(u=>!isTank(g,u)).sort((a,b)=>dist(b,e)-dist(a,e));
+const other=ranged[state.count%Math.max(1,ranged.length)]||tank;
+const line=(p,a,n,w,t)=>ntPostLine(g,e,p,a,n,w,t);
+const warn=(s,d,f)=>ntPostWarning(g,e,s,d,f);
+const splash=(pct,n)=>{for(const u of team)ntPostHit(g,e,u,pct,n)};
+if(e.pk.courtKind==='pack'){
+if(['tower','hedge','patrol','optics'].includes(id)){
+for(const [i,v] of alive.slice(0,2).entries())ntPostLine(g,v,ranged[i]||tank,0,'交叉射击',99,2+i*.35);
+warn('交叉射击 · 离开箭道，保护后排',2.55,()=>ntPostHit(g,e,other,.46,'穿心箭'));
+}else if(['choir','cellar','undead','nest'].includes(id)){
+ntPostZone(g,e,other,96,'疫尘',2.7);
+warn('疫尘 · 散开，准备抬团血',2,()=>splash(.32+.055*Math.min(3,alive.filter(v=>v.alive).length),'疫尘爆发'));
+}else if(['snare','squire','hunt'].includes(id)){
+ntPostZone(g,e,other,88,'伏击',2.2);
+warn('猎群夹击 · 远离伏击，照顾坦克',2.45,()=>ntPostHit(g,e,tank,.50+.07*Math.min(2,alive.filter(v=>v.alive&&v!==e).length),'裂甲撕咬'));
+}else{
+warn('蓄力破盾 · 控住领队或开减伤',2.35,()=>ntPostHit(g,e,tank,.69,'破盾突击'));
+}
+return
+}
+switch(id){
+case 'marshal':{
+for(const f of alive)if(f.mob==='nt_crossbow'){ntPostLine(g,f,other,0,'断桥穿甲箭');ntPostLine(g,f,tank,0,'断桥穿甲箭')}
+warn('断桥督军 · 护坦，晕断连锤',2.4,()=>ntPostHammer(g,e,state,tank,.72,'碎盾重锤'));
+break;
+}
+case 'camp':{
+const wolves=alive.filter(f=>f.mob==='nt_whelp');
+for(const [i,w] of wolves.entries())ntPostLine(g,w,ranged[i]||tank,0,'围猎扑杀',100,1.9+i*.23);
+warn('逐月围猎 · 先杀幼狼，避开扑击',2.55,()=>{
+splash(.29+.103*wolves.filter(w=>w.alive).length,'群狼长嗥');
+});
+break;
+}
+case 'vicar':{
+const pair=ranged.slice(0,2);
+for(const u of pair)ntPostZone(g,e,u,102,'血宴酒池');
+warn('血窖 · 离开酒池，被吞噬的血会治疗勋爵',2.08,()=>{
+const pre=e.hp;
+for(const u of team)if(u.alive){
+const amount=dealDmg(g,e,u,u.hpMax*.29,{raw:1,khN:'血窖汲取'});
+if(amount>0)e.hp=Math.min(e.hpMax,e.hp+Math.min(amount*1.6,e.hpMax*.005))
+}
+if(e.hp>pre)ev(g,{k:'mheal',t:e.id,v:e.hp-pre})
+});break
+}
+case 'workshop':
+line(other,-.25,'折光',83,2.15);line(other,.25,'折光',83,2.15);
+line(other,0,'镜像追射',90,3.3);
+warn('折光 · 先躲两侧，再离开中央',2.3,()=>splash(.32,'碎镜震荡'));break;
+case 'crypt':{
+const fallen=alive.filter(u=>u.mob==='nt_fallen');
+for(const v of fallen)ntPostZone(g,e,v,100,'亡兵殉葬',2.25);
+warn('安息堂 · 打断复生，清掉亡兵',2.45,()=>{
+const n=fallen.filter(v=>v.alive).length;
+splash(.36+.11*Math.min(3,n),'招魂挽歌')
+});break
+}
+case 'warden':
+line(tank,0,'断头斩',140,2.1);
+if(e.hp<e.hpMax*.5)line(other,0,'追刑',118,3.65);
+warn('执刑官 · 躲斩击，晕断连锤',2.85,()=>ntPostHammer(g,e,state,tank,.78,'处决重锤'));break;
+case 'checkpoint':
+if(g.ntLife.flags.alarm||!g.ntLife.flags.rescued)line(other,0,'商路齐射',120);
+else{state.rescued=true;state.next=Infinity;return}
+line(tank,0,'商路齐射',120);break;
+case 'barracks':{
+warn('军营夺旗 · 贴近教官，至少两人压住军旗',3,()=>{
+if(team.filter(v=>v.alive&&dist(v,e)<142).length>=2){
+state.broken=g.t+9;ntLifeNotice(g,'军旗失守 · 守军易伤 9 秒',1);
+}else{splash(.45,'军旗鼓舞');ntLifeReinforce(g,'patrol')}
+});break
+}
+case 'palace':{
+for(const f of alive)if(f.mob==='nt_sentinel')ntPostLine(g,f,tank,0,'禁卫方阵',110,2.4);
+warn('王宫破阵 · 禁卫相邻时优先击破盾牌',2.45,()=>{
+const sent=alive.filter(v=>v.alive&&v.mob==='nt_sentinel');
+if(sent.length>=2&&dist(sent[0],sent[1])<190)splash(.48,'合盾震击')
+else if(sent.length){state.broken=g.t+9;ntLifeNotice(g,'阵型已破 · 守军易伤 9 秒',1)}
+});break
+}
+}
+}
+function ntCourtSkirmish(g){
+if(!g.courtMarch||g.seal||g.night||g.state!=='play')return;
+for(const pk of g.courtMarch.post){
+const group=g.ntLife.groups[pk.life];
+if(!group)continue;
+const e=group.find(v=>v.alive&&v.combat&&v.courtKey);
+if(!e)continue;
+if(pk.courtKind==='elite'&&!e.courtElite)continue;
+if(!pk.drill||pk.drill.owner!==e.id||pk.drill.pull!==e.combatT){
+pk.drill={owner:e.id,pull:e.combatT,next:g.t+7.25,count:0};
+e.postJob=null
+}
+const drill=pk.drill;
+if(drill.recoil){
+const h=drill.recoil;
+if(e.stun>0||e.reset||!h.u.alive)drill.recoil=null;
+else if(g.t>=h.at){
+ntPostHit(g,e,h.u,.46,'重锤余劲');
+if(!--h.n)drill.recoil=null;else h.at=g.t+1.65
+}
+}
+if(e.postJob&&e.postJob.t<=g.t){
+const fn=e.postJob.fn;e.postJob=null;
+if(!e.reset&&!(e.stun>0))fn()
+}
+if(g.t<drill.next||e.stun>0||e.postJob||e.bc||e.reset)continue;
+ntPostSkill(g,e,drill,group.filter(v=>v.alive&&v.combat));
+drill.count++;if(Number.isFinite(drill.next))drill.next=g.t+(e.hp<e.hpMax*.45?12.4:16.5);
+}
+}
+function ntPostDefense(g,e){
+const pk=e.pk;
+if(pk?.drill?.broken>g.t)return 1.28;
+if(pk?.life==='palace'&&e.mob==='nt_chaplain'){
+const a=g.ntLife.groups.palace?.filter(v=>v.alive&&v.mob==='nt_sentinel');
+if(a?.length>=2&&dist(a[0],a[1])<190)return .32;
+}
+return 1
+}
+function ntCourtPierce(il,heroic){
+const ref=KH_RAID_GEAR.night[1]+(heroic?KH_HERO_IL_BONUS:0),gap=(il||0)-ref;
+if(gap<=0)return 1;
+const base=khRaidGrowth('night',ref).power;
+const k=base*(1+Math.min(.52,.19*gap));
+return Math.max(1,k/khRaidGrowth('night',il).power)
+}
+function ntCourtPower(g,src,tg,o){
+if(!g.courtMarch||g.night?.drake||g.night?.type==='nt_dragon'||!src||src.team!==0||tg.team!==1||o.khEcho||o.t2r||o.khReflected)return 1;
+if(!tg.courtKey&&(!g.night||g.night.type==='nt_dragon'||!g.night.court))return 1;
+const il=src.gear?.il||src.il;
+if(!il)return 1;
+if(src.postIL!==il||src.postHard!==g.heroic){
+src.postIL=il;src.postHard=g.heroic;src.postPierce=ntCourtPierce(il,g.heroic);
+}
+return src.postPierce
+}
+function ntCourtStrip(c,g){
+let next,active=0;
+for(const e of g.units){
+if(!e.courtKey||!e.alive||!e.combat)continue;
+active++;
+if(e.postJob&&(!next||e.postJob.t<next.postJob.t))next=e;
+}
+if(!active)return;
+c.save();
+if(next?.pk.life==='barracks'){
+const [x,y]=W2S(next.x,next.y),r=142*VIEW.z;
+const num=g.party.filter(u=>u.alive&&dist(u,next)<142).length;
+c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);
+c.strokeStyle=num>=2?'#69ffd2':'#ffc457';c.lineWidth=2;c.stroke();
+txt(c,'夺旗 '+num+'/2',x,y-r*KY-4,'700 11px '+FONT,c.strokeStyle,'center',2);
+}
+if(!FX.banner){
+const text=next?next.postJob.text+'  '+Math.max(0,next.postJob.t-g.t).toFixed(1)+'s':
+'交战 '+active+' 人  ·  具名精英 '+(g.courtProgress?.elite?.size||0)+'/6  ·  '+({careful:'稳扎稳打',standard:'常规推进',bold:'激进推进'}[g.courtPace]||'常规推进');
+c.font='600 12px '+FONT;
+khRaidNote(c,text,41+(HUD.stH||0),next?'#ffe093':'#e4d4b7');
+}
+c.restore()
 }
 const NT_ATLAS_INFO = [
 '', '盘查官与铁卫守在桥头。', '桥面狭窄，留意石翼的击退。', '穿过猎场，击败狼王后两翼开放。',
@@ -20739,8 +21188,14 @@ function raidMark(ch, boss, heroic=false) { const r = raidWeek(ch,heroic); if (r
 function raidBosses(id) { const out = []; for (const S of DUNGEON[id].stages) if (S.boss) out.push(S.boss); return out }
 function raidFrom(ch, id, heroic=false) {
 const D = DUNGEON[id]; if (!D || !D.raid) return 0; const done = raidWeek(ch,heroic).done; if (!done.length) return 0;
-if(id==='night'&&done.includes('nt_wolf')&&done.includes('nt_rider')&&!done.includes('nt_siren')&&!done.includes('nt_count'))
+if(id==='night'&&done.includes('nt_wolf')){
+const reg=raidWeek(ch,heroic).ntCourt?.reg;
+const wing=reg===3?['nt_rider','nt_siren']:reg===2?['nt_count','nt_witch']:[];
+const next=wing.find(b=>!done.includes(b));
+if(next)return D.stages.findIndex(s=>s.boss===next);
+if(done.includes('nt_rider')&&!done.includes('nt_siren')&&!done.includes('nt_count'))
 return D.stages.findIndex(s=>s.boss==='nt_siren');
+}
 for (let i = 0; i < D.stages.length; i++) { const b = D.stages[i].boss; if (b && done.indexOf(b) < 0) return i } return -1;
 }
 function khRaidResetPreview(save,ch,wk,stillOpen,gift){
@@ -20783,7 +21238,7 @@ return {error:'团本进度已变化，请重新输入兑换码。'};
 before[field]=week;
 const current=after[field]||week;
 after[field]={...current,done:current.done.filter(b=>!done.includes(b))};
-if(id==='night')delete after[field].ntVisit;
+if(id==='night'){delete after[field].ntVisit;delete after[field].ntCourt}
 if(current.khLandVisit?.[id]){
 after[field].khLandVisit={...current.khLandVisit};
 delete after[field].khLandVisit[id];
@@ -20801,6 +21256,162 @@ const left=max-used();
 return {message:'已重置'+name+'的本周进度。可重新挑战并获得掉落。'+(max>1?'此码还可用 '+left+' 次。':'')};
 }
 return {options,confirm};
+}
+const NT_COURT_PACES={
+careful:['谨慎','一次只拉一组，王宫走正门。'],
+standard:['标准','装备足够时可合拉邻近守军，王宫走正门。'],
+bold:['激进','可合拉邻近守军，王宫可走侧门。']
+};
+function ntCourtPace(value){
+return typeof value==='string'&&Object.hasOwn(NT_COURT_PACES,value)?value:'standard';
+}
+function ntCourtGate(g,opts){
+const ch=opts?.courtOwner;
+const week=ch?.[g.heroic?'khHeroWeek':'raid'];
+const saved=week&&!khWeekChanged(week.wk,weekKey(Date.now()))&&week.ntCourt?.gate;
+if(saved==='front'||saved==='side')return saved;
+return opts?.courtGate==='front'||opts?.courtGate==='side'?opts.courtGate:null;
+}
+function ntCourtSetPace(ch,value,g=null){
+if(!ch||ch!==CH||SAVE.chars[SAVE.cur]!==ch||G!==g||ntCourtPace(value)!==value)return false;
+if(g&&(!g.crown||g.state!=='play'||!ntCourtOwner(g)))return false;
+ch.ntCourtPace=value;
+if(g){
+g.courtPace=value;
+ntCourtSwitchGate(g,value);
+}
+if(!saveGame())SAVET=Math.min(SAVET,1);
+return true;
+}
+const NT_COURT_LOOT={
+marshal:['断桥督军','断桥铁印','ring',['vers','block']],
+camp:['逐月猎首','逐月牙坠','neck',['crit','haste']],
+vicar:['血窖勋爵','绯宴披风','back',['leech','mastery']],
+workshop:['千面镜匠','千面棱镜','trinket',['haste','mastery']],
+crypt:['招魂院长','静祷指环','ring',['mastery','vers']],
+warden:['王冠执刑官','行刑者锁链','neck',['crit','vers']]
+};
+const NT_COURT_COMMON=[
+['巡夜徽记','trinket'],['城防披肩','back'],['银卫指环','ring'],['长街护符','neck']
+];
+for(const heroic of [false,true]){
+const define=(key,source,name,slot,affix,elite)=>{
+const baseId='nt_guardloot_'+key,id=baseId+(heroic?'_hero':'');
+const il=(elite?54:52)+(heroic?4:0),item={id,n:(heroic?'英雄·':'')+name,slot,affix,q:elite?3:2,il,
+lv:40,minLv:40,source:(heroic?'英雄':'普通')+'永夜王庭 · '+source};
+if(heroic){
+const base=ITEM[baseId],raise=n=>n?Math.max(n+1,Math.round(n*il/base.il)):0;
+const green=Object.fromEntries(Object.entries(base.green).map(([k,v])=>[k,raise(v)]));
+Object.assign(item,{heroic,baseId,green,pow:raise(base.pow),sta:raise(base.sta)});
+}
+addItem(item);
+};
+for(const [key,row] of Object.entries(NT_COURT_LOOT))define(key,...row,true);
+NT_COURT_COMMON.forEach(([name,slot],i)=>define(i,'沿途守军',name,slot,null,false));
+}
+const ntCourtOwners=new WeakMap();
+function ntCourtOwner(g){
+const o=ntCourtOwners.get(g);
+if(!o||o.heroic!==g.heroic||o.ch[o.field]!==o.week||o.week.ntCourt!==o.record||khWeekChanged(o.week.wk,weekKey(Date.now())))return null;
+if(o.live&&(g!==G||CH!==o.ch||SAVE!==o.save||SAVE.chars[SAVE.cur]!==o.ch))return null;
+return o;
+}
+function ntCourtResume(g,opts={}){
+if(!g?.crown||g.dgId!=='night'||!g.raid||g.ks||g.courtProgress)return;
+const ch=opts.courtOwner,live=opts.courtLive===true;
+const bound=ch&&(!live||ch===CH&&SAVE.chars[SAVE.cur]===ch);
+const week=bound?raidWeek(ch,g.heroic):null,record=week?.ntCourt;
+if(week?.ntVisit&&!opts.ntVisit)ntDistrictInit(g,week.ntVisit);
+if(bound)ntCourtOwners.set(g,{ch,week,record,field:g.heroic?'khHeroWeek':'raid',heroic:g.heroic,live,save:live?SAVE:null});
+g.courtPace=ntCourtPace(opts.courtPace??(bound?ch.ntCourtPace:null));
+const keys=a=>new Set(Array.isArray(a)?a.filter(k=>typeof k==='string'&&k.length<=64):[]);
+const s=g.courtProgress={dead:keys(record?.dead),elite:keys(record?.elite),clear:keys(record?.clear),
+pending:[],reg:g.region.id,groups:new Map()};
+s.side=[...s.dead].filter(k=>k.startsWith('tax-')||k.startsWith('vault-')).length;
+for(const id of ['tax','vault'])if(s.clear.has(id))g.ntLife.flags[id]=true;
+for(const u of g.ntLife.shade?[...g.units,g.ntLife.shade]:g.units){
+if(!u.courtKey||!u.pk?.life||u.sumBy)continue;
+const id=u.pk.life;
+if(!s.groups.has(id))s.groups.set(id,[]);
+s.groups.get(id).push(u.courtKey);
+if(s.dead.has(u.courtKey))m7Gone(u);
+}
+for(const [life,group] of Object.entries(g.ntLife.groups)){
+if(group.length&&group.every(u=>!u.alive&&s.dead.has(u.courtKey)))delete g.ntLife.groups[life];
+}
+const r=g.map.regions.find(v=>v.id===record?.reg);
+if(r&&!g.gates[r.id]&&ntRegionOpen(g,r.id)&&r.id!==g.region.id){
+ntMoveParty(g,r,ntCheckPoint(g,r));ntDistrictTick(g,0,true);s.reg=r.id;
+}
+}
+function ntCourtSide(g,pk,team){
+const s=g.courtProgress;
+if(s.groups.has(pk.life))return;
+s.groups.set(pk.life,team.map((u,i)=>{
+const key=u.courtSideKey=pk.life+'-'+i;
+if(s.dead.has(key))m7Gone(u);
+return key;
+}));
+}
+function ntCourtTrack(g,u,event){
+const key=u.courtKey||u.courtSideKey;
+if(!g.courtProgress||!key||!u.pk?.life||u.sumBy||u.def.boss)return;
+event.courtKey=key;
+event.courtName=u.name;
+g.courtProgress.pending.push({key,life:u.pk.life,elite:u.courtElite,side:!!u.courtSideKey,event});
+}
+function ntCourtAward(g,ch,s,row){
+const e=row.event,result=onKill(ch,e,true);
+e.courtAward=result;
+if(row.side)return;
+const common=s.dead.size-s.elite.size-s.side;
+const item=row.elite||(common>0&&common%6===0?(common/6-1)%NT_COURT_COMMON.length:null);
+if(item==null)return;
+const id='nt_guardloot_'+item+(g.heroic?'_hero':''),info={boss:e.mob,source:ITEM[id].source,hold:true};
+if(addItem2(ch,id,info)==='bag'){
+result.items.push(id);
+if(row.elite&&!ch.khEpic)ch.khEpic=id;
+}else{
+khStashPut(ch,{id,boss:e.mob});
+result.khFind={item:id,held:true};
+}
+}
+function ntCourtRecord(g){
+const s=g.courtProgress;
+if(!s)return;
+const reg=g.region?.id;
+if(!s.pending.length&&s.reg===reg)return;
+const o=ntCourtOwner(g);
+let changed=false;
+if(reg!==s.reg&&reg&&ntRegionOpen(g,reg)){s.reg=reg;changed=true}
+for(const row of s.pending){
+if(s.dead.has(row.key))continue;
+s.dead.add(row.key);changed=true;
+if(row.side)s.side++;
+if(s.groups.get(row.life)?.every(k=>s.dead.has(k))){
+s.clear.add(row.life);
+if(row.side)g.ntLife.flags[row.life]=true;
+if(!row.side&&!g.night&&!g.seal){
+for(const u of g.party)if(u.alive&&CLS[u.cls].res.n==='法力'){
+u.res=Math.min(u.resMax,u.res+u.resMax*.22)
+}
+}
+}
+if(row.elite){
+if(s.elite.has(row.elite)||!Object.hasOwn(NT_COURT_LOOT,row.elite))continue;
+s.elite.add(row.elite);
+}
+if(o)ntCourtAward(g,o.ch,s,row);
+}
+s.pending.length=0;
+if(!o||!changed)return;
+o.week.ntCourt=o.record={dead:[...s.dead],elite:[...s.elite],clear:[...s.clear],reg:s.reg};
+if(!s.clear.has('portcullis')&&s.groups.get('portcullis')?.some(k=>s.dead.has(k)))
+o.week.ntCourt.gate=g.courtMarch.bold?'side':'front';
+const f=g.ntLife.flags;
+if(s.clear.has('checkpoint')&&!f.alarm&&!f.rescued){f.rescued=true;ntLifeNotice(g,'关卡守卫已倒，商队获救',1)}
+ntDistrictRecord(g,o.ch);
+if(o.live&&!saveGame())SAVET=Math.min(SAVET,1);
 }
 const KH_NIGHT_IL=[54,54,55,55,56,56,57,57];
 if(DUNGEON.night){
@@ -60979,6 +61590,7 @@ else if(phase.armor>0)s='准备装弩';
 if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);
 }
 function drawRaidHud(c, G, t) {
+if(G.courtMarch&&!G.seal&&!G.night&&!HUD.mapBig)ntCourtStrip(c,G);
 if(G.m7&&!FX.banner&&!HUD.mapBig)khSkyHint(c,G);
 const R = G.r3, P = G.player, B = G.boss; if (!R) return;
 if (G.big && !khHasAtlas(G) && HUD.mapBig) drawRaidMap(c, G, raidBigMapRect(), true, t);
@@ -61970,6 +62582,9 @@ if(id==='tq_chao'||id==='tq_xing')id='tq_chen';
 const hero=!!g?.heroic;
 function card(key,skills,extra='',roles){
 const [tank,heal,dps]=roles||khDutyNotes(id,hero);
+if(g?.crown&&NT_PLANS[id]){
+extra+='前排见红圈倒数开减伤。首领血量降至 65% 后，团伤会追加余震。';
+}
 if(hero){
 const cap=id.startsWith('nt_')?ntFaultCap(g,{type:id}):KH_PLANS[id]?.deadly?BP_STRIKE.cap:0;
 if(cap)extra+='第'+(cap===2?'二':'三')+'次关键失误会灭团。';
@@ -62063,30 +62678,36 @@ case 'tq_gonggong':return card(hero?'坦克站金圈拦柱。断柱后看「避�
 ],hero?'只算分到位置的人。自己漏站或两名队友漏站，都记一次失误。':'');
 case 'nt_gargoyle':return card('被俯冲点名就绕到石躯背后，锁线后横移。',[
 ['俯冲','让石躯挡在你和石翼之间，对准三色弧再等锁线。没被点的人让开。'],
+['碎岩共振',hero?'俯冲后至少四人进金圈，三成血后要五人，双坦继续分拉。':'俯冲后至少三人进金圈，三成血后要四人，双坦继续分拉。'],
 ['石甲','俯冲撞空后先打掉石甲，再继续攻击。']
 ],hero?'半血后闪过俯冲还要再躲一轮碎岩余震。':'');
 case 'nt_wolf':return card('守自己的亮格。红爪按技能，金狼头引来再躲。',[
 ['结阵','看到自己格子亮红爪就主动放一次技能，治疗技能也行。'],
 ['金狼扑击','先站住把金狼引到格子里，落地前再让开。'],
+['月痕','金狼落地后，红圈点名者向外跑。炸到队友会引来幼狼。'],
 ['血痕','治疗赶在追猎前把标记者的血量抬过八成。']
 ],hero?'一轮四波，漏守两格就会群嚎。':'一轮三波，漏守三格就会群嚎。');
 case 'nt_count':return card('把血池排到场边，再迎着亮血滴走，别让血滴回到伯爵身上。',[
 ['血池',hero?'被点名就往外跑，越过金线再放下血池。':'被点名就往场边跑，把血池留在远离人群的地方。'],
 ['拦血',hero?'每轮七滴，先拦亮的。血怒叠到五层会挨撕咬。':'自己接两滴，队友接齐剩下的三滴，可以压低血能。'],
+['逆流',hero?'一次接两滴以上的人会挨撕咬，治疗先把他们抬到八成血，否则伯爵再涨血能。':'一次接两滴以上的人会挨撕咬，治疗先把他们抬到七成血，否则伯爵再涨血能。'],
 ['盛宴','看到读条先把全队血量抬满。']
 ]);
 case 'nt_witch':return card('用倒影捡齐三片银色镜片，自己要绕开黑洞。',[
 ['倒影','左右方向相反。镜片在倒影左边，你就往右走。'],
 ['银镜','没负责拾取的人先转火银镜，坦克把女巫带离镜面。'],
+['镜片残像','收第一片时脚下留圈，马上离开。女巫低于 65% 血时，第二片也会留圈。'],
 ['万镜回响','看到读条立刻打断，漏捡镜片时留好团疗。']
 ],hero?'半血后上下方向也会反过来。':'');
 case 'nt_rider':return card('避开幽骑冲锋，跟骑过桥，在墓园躲开锁魂。',[
 ['演武场','看清哪条骑道亮起，横移让开冲锋。'],
 ['破门疾驰','骑士破门后松开摇杆，队伍会自动追上去。过桥途中仍可施放技能。'],
+['亡骑横贯','墓园横线会在锁魂之后扫过。避开红圈后继续往上或往下走出骑道。'],
 ['王室墓园','落马后坦克接住亡兵，输出转火清掉。亡者锁魂出现时，立即走出脚下的红圈。']
 ],'击败骑士后地面塌陷，队伍会落入地下安息堂。');
 case 'nt_siren':return card('安魂六秒内每人最多放三招，进青圈施法不计数。',[
 ['安魂','看青圈边上的剩余次数，耗尽后停手。全队没人破音，女妖就会易伤。'],
+['接唱','两名治疗轮流领唱。安魂时除坦克外都靠近领唱者的金圈。金圈内仍要限次，青圈才免计。'],
 ['破音','圈外放到第四招会伤及全团，自己还会被禁声 2.5 秒。'],
 ['合唱','进青圈减伤，治疗把队友血量抬过一半。'],
 ['祷词','打断祷词，杀掉缄默修女会留下青圈。']
@@ -62095,6 +62716,7 @@ case 'nt_king':return card(hero?'被偷技能后先亲自选中影卫，再打�
 ['下阶','在王座下方点「开打」，留在大厅等伪王走下台阶。'],
 ['偷招','抬手时别开爆发。伪王会优先偷走过去十二秒内用过的冷却最长的技能。'],
 ['献星','影卫读条时打断、眩晕、定身或击杀它，失败会多封锁技能八秒。'],
+['截星','影卫脚下的金印会在打断后保留。副坦进圈截星，附近队友可分摊，漏接会额外震伤全团。'],
 ['窃星回响','输出招式被偷时脚下会连出两次圈，边打影卫边走。']
 ],hero?'只靠队友打断拿不回技能。':'',
 ['把伪王拖离影卫，靠太近会加快献星。','治疗技能被偷后务必打断献星，别让伪王回血。',hero?'亲自选中影卫后，马上打断献星。':'优先打断或击杀影卫，夺回技能。']);
@@ -62766,6 +63388,7 @@ h = '<div class="qcs scroll">' + (all.length ? all.map(Q => { const s = CH.q[Q.i
 } else {
 h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (['自动','正常','省电'][khQuality()]) + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
 '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
+(G?.courtProgress?'<button class="btn" id="courtPace">王庭策略 · '+NT_COURT_PACES[G.courtPace][0]+'</button>':'')+
 (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
 '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>怎么走路、放招、切换自动，看上面的「操作说明」。离线挂机最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
 }
@@ -62786,6 +63409,7 @@ on('#tcut', () => { if (KH_TAL_BACK?.ch === CH && canSetSkills() && talDrop(CH, 
 on('#treset',khResetPrompt);on('#tfill',()=>khTalFill(+$('#tfill').dataset.ti));on('#tback',khTalUndo);
 on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
 on('#khGiftMenu',khGiftDialog);
+on('#courtPace',ntCourtPaceMenu);
 on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { SAVE.set.quality=(khQuality()+1)%3;SAVE.set.low=Number(SAVE.set.quality===2);khApplyQuality();saveGame();buildMenu() });
 on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
 on('#khFaultCopy',khCopyFaults);on('#sback',khAskExit); on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); if(saveGame())toTitle() });
@@ -68199,6 +68823,11 @@ const MEET = (() => {
       case 'back':save(q,false);close(q);if(q.back===openDgPick)q.back(q.heroic);else q.back();return;
       case 'kind':if(v===q.kind)return;if(q.kind!=='ks')save(q,false);setKind(q,v);break;
       case 'modal':q.modal=v;break;
+      case 'courtPace':
+        if(q.id==='night'&&q.modal==='courtPace'&&ntCourtSetPace(CH,v)){
+          q.modal='';q.hint=NT_COURT_PACES[v][1];
+        }
+        break;
       case 'difficulty':q.heroic=v==='heroic';break;
       case 'target':{
         const n=sizeOf(v);
@@ -68693,6 +69322,16 @@ return false;
 }
   function overlay(q){
     if(!q.modal)return '';
+    if(q.modal==='courtPace'&&q.id==='night'){
+      const pace=ntCourtPace(CH.ntCourtPace),s=raidWeek(CH,q.heroic).ntCourt;
+      const choices=Object.entries(NT_COURT_PACES).map(([key,[title,detail]])=>
+        button('courtPace',key,'<b>'+(key===pace?'✓ ':'')+title+'</b><span>'+detail+'</span>',key===pace?'ms-on':'')).join('');
+      return '<div class="ms-mask"><div class="ms-story"><header><b>王庭推进策略</b><span>'+
+        (q.heroic?'英雄':'普通')+' · 已清 '+(Array.isArray(s?.clear)?s.clear.length:0)+' 组 · 具名精英 '+(Array.isArray(s?.elite)?s.elite.length:0)+'/6</span>'+
+        button('modal','','返回','btn')+'</header><div class="ms-grid ms-court">'+choices+'</div>'+
+        '<small>主路清一组回复 22% 法力。普通守军每 6 名掉蓝装，具名精英各有一件紫装。满包转待领。</small>'+
+        '<small>普通和英雄分别记录，每周一重置。进入王庭后可在设置中切换，门卫接战后锁定路线。</small></div></div>';
+    }
     if(q.modal==='journey')return journey(q,q.pick||q.B[q.slot]);
     const dg=q.modal==='dg';
     const list=dg?DG_LIST.filter(id=>!!DUNGEON[id].raid===(q.kind==='raid')).map(id=>{
@@ -68710,7 +69349,8 @@ return false;
       return n?fcol(r,n+' '+ROLE_N[r]):'';
     }).filter(Boolean);
     const reminder=why?'<strong>'+esc(why)+'</strong> · 可提前配队':full?
-      (q.D.raid?(q.heroic?'英雄 · 躲开落雷红圈':'普通 · 手动走位与开怪'):'五人齐了，可以出发'):'还缺 '+need.join('、');
+      (q.id==='night'?(q.heroic?'英雄':'普通')+' · 手动开怪，逐组清路':
+        q.D.raid?(q.heroic?'英雄 · 躲开落雷红圈':'普通 · 手动走位与开怪'):'五人齐了，可以出发'):'还缺 '+need.join('、');
     let note=q.slot>=0&&q.B[q.slot]&&!q.pick?'点中间候选可直接换人':'点左侧位置选人 · 返回时保存';
     if(full&&q.D.raid){
       // 疫潮靠治疗解：牧师用净化，圣骑士用圣疗。电脑治疗都会带上，只怕自己把那一招换下了。
@@ -68731,6 +69371,7 @@ return false;
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
+      (q.id==='night'?button('modal','courtPace','策略 · '+NT_COURT_PACES[ntCourtPace(CH.ntCourtPace)][0],'btn'):'')+
       button('save','','保存阵容','btn')+(q.D.raid?'':button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入'))+
       button('go','','出发','big',!full||!!why)+'</footer>'+overlay(q)+'</div>';
     drawFaces(q);paintIcons(q.el);
@@ -68894,6 +69535,8 @@ return false;
 .ms-grid b{font-size:14px}
 .ms-grid span{font-size:12px}
 .ms-grid small{color:#8fc892;font-size:11px}
+.ms-court button{height:auto;min-height:84px;white-space:normal;padding:7px}
+.ms-court span{line-height:1.45}
 .ks-tabs button:last-child{flex:1.64}
 .ks-frame .ms-kshead>div>span span{display:inline}
 .ks-frame .ks-bio{gap:4px!important}
@@ -78144,6 +78787,25 @@ next();
 popup('已暂停','<div class="note" id="khCountdown">继续后倒数 3 秒再开打。</div>',
 [{t:'继续',big:1,fn:count},{t:'设置',fn:()=>{if(ready()){khPauseToken++;openMenu('set')}}}]);
 }
+function ntCourtPaceMenu(){
+const g=G,ch=CH,s=g?.courtProgress;
+if(!s)return;
+const back=()=>{if(g===G&&ch===CH)openMenu('set')};
+const buttons=[],text=[];
+for(const [key,[title,detail]] of Object.entries(NT_COURT_PACES)){
+buttons.push({t:title,big:g.courtPace===key,fn:()=>{
+if(g===G&&ch===CH&&SCREEN==='pop'){ntCourtSetPace(ch,key,g);back()}
+}});
+text.push('<b>'+title+'</b>　'+detail);
+}
+text.push('每清一组主路守军，存活队员回复 22% 法力。');
+text.push('平均装等超过 '+(g.heroic?61:57)+' 后，个人攻击对守军与前七王获得破甲收益。黑龙不受影响。');
+const count=s.dead.size-s.side-s.elite.size;
+text.push('主路普通守军 '+count%6+'/6，每 6 名掉落一件蓝装。每位具名精英掉落一件专属紫装。');
+const gate=s.clear.has('portcullis')?'王宫门卫已清。':'当前为王宫'+(g.courtMarch.bold?'侧门':'正门')+'路线，门卫接战后锁定。';
+text.push('本周已清 '+s.clear.size+' 组，具名精英 '+s.elite.size+'/6。'+gate);
+popup('王庭推进策略','<div class="note">'+text.join('<br>')+'</div>',[...buttons,{t:'返回',fn:back}]);
+}
 function khAskExit(){
 const g=G;
 if(!g)return;
@@ -78154,6 +78816,7 @@ if(g.calm<4&&g.player.alive){$('#sback').textContent='还在打，脱战了再�
 return enterCity();
 }
 const tip=g.ks?(g.ks.done?'本次秘境已经结算。':'没打完就走，这把不算。'+ksLeaveTip(g)):
+g.courtProgress?'守军、精英和首领的击杀按难度保存，本周可从已开放的区域继续。':
 g.big?'已击败的首领保留本周进度。':'离开后下次要从头打。';
 popup('离开副本？','<div class="note">'+tip+'</div>',[
 {t:'接着打',big:1,fn:()=>{if(g===G)closeMenu()}},
@@ -85607,7 +86270,7 @@ ntBacklash(g,b,.03)
 n.lock.until=t+8;
 if(j.toll==='armor')n.armor=Math.round(b.hpMax*.05);
 if(j.toll==='heal')b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
-ntPlanFail(g,'king',broke?'没亲手夺回 · 技能继续封锁 8 秒':'献星 · 技能继续封锁 8 秒',!!j.gift);
+ntPlanFail(g,'king',broke?'没亲手夺回 · 技能继续封锁 8 秒':'献星 · 技能继续封锁 8 秒');
 n.streak++;
 if(g.heroic)ntFaultWave(g,'king');
 else ntPulse(g,b,n.streak>=2?.42:.22,'献星');
@@ -86796,14 +87459,242 @@ bpTune('tq_zhurong', [1.68, 3.01, 2.70], [2.37, 3.32, 2.95]);
 bpTune('tq_ge', [1.52, 3.41, 3.14], [2.41, 5.54, 5.08]);
 bpTune('tq_chiyou', [1.58, 3.69, 2.62], [2.49, 3.15, 2.62]);
 bpTune('tq_gonggong', [1.59, 4.48, 3.42], [2.23, 5.12, 3.42]);
-bpTune('nt_gargoyle', [1.76, 3.02, 3.04], [1.99, 3.32, 3.04]);
-bpTune('nt_wolf', [1.66, 2.75, 2.70], [2.21, 3.03, 2.70]);
-bpTune('nt_count', [1.61, 3.53, 3.39], [1.98, 4.56, 4.14]);
-bpTune('nt_witch', [2.01, 3.71, 4.54], [2.36, 4.08, 4.75]);
-bpTune('nt_rider', [1.80, 3.18, 3.17], [2.26, 3.50, 3.17]);
-bpTune('nt_siren', [1.69, 3.25, 3.26], [2.22, 3.57, 3.26]);
-bpTune('nt_king', [1.62, 2.84, 2.90], [1.81, 3.12, 2.90]);
+bpTune('nt_gargoyle', [4.38, 3.02, 3.04], [3.40, 3.32, 3.04]);
+bpTune('nt_wolf', [4.47, 2.75, 2.70], [4.04, 3.03, 2.70]);
+bpTune('nt_count', [3.80, 3.53, 3.39], [3.04, 4.56, 4.14]);
+bpTune('nt_witch', [6.05, 3.71, 4.54], [5.25, 4.08, 4.75]);
+bpTune('nt_rider', [3.50, 3.18, 3.17], [2.97, 3.50, 3.17]);
+bpTune('nt_siren', [3.63, 3.25, 3.26], [3.81, 3.57, 3.26]);
+bpTune('nt_king', [5.57, 2.84, 2.90], [4.00, 3.12, 2.90]);
 bpTune('nt_dragon', [1.65, 3.17, 2.84], [2.39, 3.48, 2.84]);
+(()=>{
+const rules={
+nt_gargoyle:[232,'裂岩重爪','碎岩共振'],
+nt_wolf:[246,'裂喉','蚀月长嗥'],
+nt_count:[264,'穿心刺','逆流'],
+nt_witch:[276,'穿镜刺','镜裂'],
+nt_rider:[279,'斩魂','亡军战鼓'],
+nt_siren:[290,'断弦','哀歌'],
+nt_king:[310,'裁决','王冠震荡']
+};
+function hit(g,b,u,pct,name){
+if(u?.alive&&g.state==='play')raidHit(g,b,u,pct/b.khRaidTune[2],name)
+}
+function pulse(g,b,pct,name){
+for(const u of g.party)hit(g,b,u,isTank(g,u)?pct*.62:pct,name)
+}
+function mark(g,s,k,text,wait,extra){
+s.stats[k]=(s.stats[k]||0)+1;
+s.event={k,text,at:g.t+wait,t:g.t,...extra};
+khCall(g,'night'+g.night.b,text);
+}
+function flank(g,b,u){
+let best,score=-Infinity;
+for(let i=0;i<12;i++){
+const a=i*TAU/12,z=ntNear(b,u.x+205*dcos(a),u.y+205*dsin(a),35);
+const r=Math.min(...g.party.filter(p=>p.alive&&p!==u).map(p=>dist(p,z)),dist(z,b));
+if(r>score){best=z;score=r}
+}
+return best
+}
+function trigger(g,b,n,s,old){
+const j=n.cast;
+switch(b.mob){
+case 'nt_gargoyle':
+if(old?.kind==='stone'&&!j){
+const need=(g.heroic?4:3)+(s.phase===3?1:0);
+const z=ntNear(b,b.x-137*dcos(old.facing),b.y-137*dsin(old.facing),96);
+mark(g,s,'stone','碎岩共振 · '+need+' 人进金圈',g.heroic?3.4:4.1,{z,r:94,need});
+}break;
+case 'nt_wolf':
+if(old?.kind==='ring'&&!j){
+const u=bpLeader(g);
+if(u)mark(g,s,'wolf',u===g.player?'月痕点你 · 远离人群':'月痕 · 远离红圈',3.25,
+{u,z:flank(g,b,u),r:g.heroic?109:92});
+}break;
+case 'nt_count':{
+const m=n.manor;
+if(m.batch&&m.batch!==s.batch&&!m.drops.length){
+s.batch=m.batch;
+const ids=Object.keys(m.taken).filter(id=>m.taken[id]>=2);
+mark(g,s,'blood',ids.length?(g.heroic?'逆流 · 标记者抬到八成':'逆流 · 标记者抬到七成'):'逆流 · 准备团疗',3.6,{ids,miss:m.failed});
+}break
+}
+case 'nt_witch':
+if(j?.kind==='mirror'){
+if(j!==s.mirror){
+s.mirror=j;s.found=0;
+mark(g,s,'mirror','镜裂 · 离开残像再拾片',8.8,{j});
+}
+if(j.found>s.found){
+s.found=j.found;
+if(j.found===1||s.phase>=2&&j.found===2){
+const u=g.byId[j.owner];
+addZone(g,{s:b.id,kind:'circle',x:u.x,y:u.y,r:g.heroic?82:68,t:2.35,n:'镜片残像',dmg:1200*b.pow});
+s.stats.glass=(s.stats.glass||0)+1;
+}
+}
+}break;
+case 'nt_rider':{
+const q=g.rideQuest;
+if(q?.phase==='grave'&&q.danger&&q.danger!==s.lock){
+s.lock=q.danger;
+if(++s.volley%3===1){
+const u=g.party.find(p=>p.alive&&!isTank(g,p)&&p!==g.player&&dist(p,q.danger)>130)||g.player;
+addZone(g,{s:b.id,kind:'line',x:4230,y:u.y,a:0,len:1420,w:g.heroic?142:120,t:3.5,n:'亡骑横贯',dmg:1830*b.pow});
+mark(g,s,'ride','亡骑横贯 · 离开红圈再躲横线',3.5,{y:u.y});
+}
+}break
+}
+case 'nt_siren':
+if(j?.kind==='hush'&&j!==old){
+const u=g.heals.filter(p=>p.alive)[s.stats.song%2]||g.heals.find(p=>p.alive)||bpLeader(g);
+if(u)mark(g,s,'song','接唱 · 进金圈仍限三声',6.2,{u,z:u,r:g.heroic?124:149});
+}break;
+case 'nt_king':
+if(j?.kind==='king'&&j!==old){
+const q=g.byId[j.guard],z={x:q.x,y:q.y};
+mark(g,s,'seal','破印 · 副坦截星火',g.heroic?4.1:4.8,{z,r:86,guard:j.guard});
+}break;
+}
+}
+function resolve(g,b,n,s,a){
+const name=rules[b.mob][2],late=s.phase-1;
+let failed=false,pct=.68+.05*late+(g.heroic?.055:0);
+switch(a.k){
+case 'stone':{
+const near=liveP(g).filter(u=>dist(u,a.z)<=a.r);
+failed=near.length<a.need;
+for(const u of near)hit(g,b,u,.72/near.length,'碎岩分摊');
+break
+}
+case 'wolf':
+for(const u of liveP(g))if(u!==a.u&&dist(u,a.u)<=a.r){
+failed=true;hit(g,b,u,.27,'月痕溅射')
+}
+if(failed)bridgeCallPack(g,b,n,1);
+break;
+case 'blood':
+for(const id of a.ids){
+const u=g.byId[id];
+if(!u?.alive||u.hp<u.hpMax*(g.heroic?.8:.7)){failed=true;NT_MANOR.feed(b,n.manor,12)}
+hit(g,b,u,.19,'逆流撕咬')
+}
+pct=Math.min(.83,pct+.035*a.miss);
+break;
+case 'mirror':
+failed=a.j.found<3;break;
+case 'ride':
+failed=liveP(g).some(u=>Math.abs(u.y-a.y)<(g.heroic?71:60));
+break;
+case 'song':
+for(const u of liveP(g)){
+const out=!isTank(g,u)&&dist(u,a.z)>a.r;
+if(out)failed=true;
+hit(g,b,u,isTank(g,u)?.32:pct*.70+(out?.23:0),name)
+}
+pct=0;break;
+case 'seal':{
+const inside=liveP(g).filter(u=>dist(u,a.z)<=a.r);
+failed=!inside.some(u=>isTank(g,u));
+for(const u of inside)hit(g,b,u,(g.byId[a.guard]?.alive?.50:.35)/inside.length,'截星');
+break
+}
+}
+if(failed)s.stats.failed++;
+if(pct)pulse(g,b,pct+(failed?.17:0),name);
+if(s.phase>=2)s.echo={at:g.t+1.6,repeat:s.phase===3&&a.k!=='song'};
+}
+function tick(g,b,n,s,old){
+s.phase=Math.max(s.phase,b.hp<=b.hpMax*.30?3:b.hp<=b.hpMax*.65?2:1);
+if(b.mob==='nt_king')n.stage=s.phase;
+if(b.mob==='nt_rider'&&g.rideQuest){
+const q=g.rideQuest;
+if(q.phase==='run'){s.crush=null;s.next=g.t+6;return}
+if(q.phase==='grave')n.stage=b.hp<=b.hpMax*.25?3:2;
+}
+trigger(g,b,n,s,old);
+if(s.event&&g.t>=s.event.at){
+const a=s.event;s.event=null;
+resolve(g,b,n,s,a);
+}
+if(s.echo&&g.t>=s.echo.at){
+pulse(g,b,g.heroic?.33:.29,'余震');
+s.echo=s.echo.repeat?{at:g.t+1.6}:null;
+}
+if(g.state!=='play')return;
+if(g.t>=s.next&&!s.crush){
+const u=g.byId[b.target],tank=u?.alive&&isTank(g,u)?u:g.tanks.find(p=>p.alive);
+if(!tank)return;
+s.crush={u:tank,at:g.t+2.7};
+s.next=g.t+(s.phase===1?25:s.phase===2?21:17);
+if(n.hero!=='dps')khCall(g,'night'+n.b,rules[b.mob][1]+' · 照看'+tank.name);
+}
+if(s.crush&&g.t>=s.crush.at){
+hit(g,b,s.crush.u,.69+.055*s.phase+(g.heroic?.045:0),rules[b.mob][1]);
+s.crush=null;s.stats.crush++;
+}
+}
+function duty(g,b,n,u){
+const a=n.court?.event;
+if(!a)return 0;
+const intercept=a.k==='seal'&&isTank(g,u)&&(u!==g.tank||g.tanks.every(p=>p===u||!p.alive));
+if(!intercept&&!(a.k==='stone'&&!isTank(g,u)||a.k==='wolf'&&u===a.u||a.k==='song'&&u!==a.u&&!isTank(g,u)))return 0;
+const r=ntReacts(g,u,a);if(r.forgot||g.t<a.t+r.late)return 0;
+if(dist(u,a.z)<(a.k==='wolf'?19:a.r*.81))return dutyStand(g,u);
+return ntWalkTo(g,u,a.z,a.k==='wolf'?12:a.r*.55)
+}
+function ground(c,g,n,b){
+const s=n.court,a=s.event;
+if(a?.z){
+const spread=a.k==='wolf',z=spread?a.u:a.z;
+const color=spread?'#ff765e':'#ffe08c';
+ntDisk(c,z,a.r,color,spread?'#ed3e3433':'#e9b43333',3);
+ntDisk(c,z,a.r*clamp((a.at-g.t)/(a.at-a.t),0,1),color,null,1.6);
+if(a.k==='seal'){
+const [x,y]=W2S(z.x,z.y),[X,Y]=W2S(b.x,b.y);
+c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle='#ffc860';c.lineWidth=2;c.stroke();
+}
+}
+if(a?.k==='blood')for(const id of a.ids){
+const u=g.byId[id];if(!u?.alive)continue;
+const ready=u.hp>=u.hpMax*(g.heroic?.8:.7),color=ready?'#77f9c9':'#ff799d';
+ntDisk(c,u,36,color,null,3);
+const [x,y]=W2S(u.x,u.y);
+txt(c,ready?'已止血':'逆流',x,y+19,'bold 11px '+FONT,color,'center',3);
+}
+if(s.crush?.u.alive){
+ntDisk(c,s.crush.u,34,'#ff9877',null,3);
+const [x,y]=W2S(s.crush.u.x,s.crush.u.y);
+txt(c,rules[b.mob][1]+' '+Math.max(0,s.crush.at-g.t).toFixed(1),x,y-44,'bold 11px '+FONT,'#ffe1bc','center',3);
+}
+}
+for(const [id,[limit]] of Object.entries(rules)){
+MOB[id].enrage=limit;
+const area=NT_PLANS[id].area,base={...area};
+area.start=(g,b,n)=>{
+base.start(g,b,n);
+if(g.crown)n.court={phase:1,next:g.t+10,volley:0,stats:{crush:0,failed:0,song:0}}
+};
+area.tick=(g,b,n,dt)=>{
+const old=n.cast;
+base.tick(g,b,n,dt);
+if(n.court&&b.alive&&g.state==='play'&&g.night===n)tick(g,b,n,n.court,old)
+};
+area.duty=(g,b,n,u,crew)=>duty(g,b,n,u)||base.duty?.(g,b,n,u,crew);
+area.ground=(c,g,n,b,t)=>{
+base.ground?.(c,g,n,b,t);
+if(n.court)ground(c,g,n,b)
+};
+area.status=(g,b,n)=>{
+const s=n.court;
+if(s?.event)return s.event.text+' '+Math.max(0,Math.ceil(s.event.at-g.t))+'秒';
+if(s?.echo)return '余震 · '+Math.max(0,s.echo.at-g.t).toFixed(1)+'秒';
+if(s?.crush)return rules[id][1]+' · '+s.crush.u.name+' '+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';
+return base.status?.(g,b,n)||n.title
+}
+}
+})();
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function khQuality(){
@@ -87096,7 +87987,9 @@ if(!CH || !Object.hasOwn(DUNGEON,id))return;
 heroic=!!DUNGEON[id].raid && heroic===true;
 const why=dgWhy(id,heroic);
 if(why){toast(why);return}
-sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { heroic, from: raidFrom(CH,id,heroic), khLandVisit:id==='youdu'||id==='tianqing'?raidWeek(CH,heroic).khLandVisit?.[id]:null, ntVisit:id==='night'?raidWeek(CH,heroic).ntVisit:null, done: DUNGEON[id].raid ? raidWeek(CH,heroic).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
+sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { heroic, from: raidFrom(CH,id,heroic),
+...(id==='night'?{courtOwner:CH,courtLive:true}:{}),
+khLandVisit:id==='youdu'||id==='tianqing'?raidWeek(CH,heroic).khLandVisit?.[id]:null, ntVisit:id==='night'?raidWeek(CH,heroic).ntVisit:null, done: DUNGEON[id].raid ? raidWeek(CH,heroic).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
 G.khPartyAt=socNow();
 if (!meetApply(G)) { socialParty(G); crewApply(G) }
 khRelEnter(G);
@@ -87105,6 +87998,7 @@ let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide)
 }
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }
 function metaEvents() {
+if(G.courtProgress?.pending.length)ntCourtRecord(G);
 khMountEvents(G,CH);
 if (G.big) khRecordsTick(G,CH);
 khStageEvents(G);
@@ -87116,7 +88010,10 @@ case 'khLegend': khLegendFX(G,e); break;
 case 'khOr': khOrFX(G,e); break;
 case 'khSu': khSuFX(G,e); break;
 case 'kill': {
-const r = onKill(CH, e, dg), nm = MOB[e.mob].n.split(' · ').pop(); dirty = true;
+const r = e.courtKey?e.courtAward:onKill(CH,e,dg);
+if(!r)break;
+const nm = e.courtName||MOB[e.mob].n.split(' · ').pop(); dirty = true;
+if(e.courtKey&&(r.items.length||r.khFind))feed(nm+'　金币 +'+r.gold,'#e8c860');
 if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp : '') + '　金币 +' + r.gold, '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
 for (const id of r.items) { const up = isUp(CH, id); feed('得到 【' + ITEM[id].n + '】' + (up ? ' ↑ 比身上的好' : ''), QCOL[ITEM[id].q]); khChime('gear',ITEM[id].q) }
 if(r.sold)feed('背包已满，自动出售 +'+r.sold+' 金币','#dcbe84');

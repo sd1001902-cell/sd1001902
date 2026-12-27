@@ -30,9 +30,9 @@ function team(dg,{heroic=false,gear='T1',crewGear='',cls='mage',ti,skill=null}={
   CH.crewMem={};delete CH.khReview;
   return {ch,B:q.B};
 }
-function startRaid(dg,boss,seed,{heroic=false,master=null}={}){
+function startRaid(dg,boss,seed,{heroic=false,master=null,crown}={}){
   const order=raidBosses(dg);
-  const g=newDungeon(charStats(CH),dg,seed,{heroic,from:0,done:order.slice(0,order.indexOf(boss))});
+  const g=newDungeon(charStats(CH),dg,seed,{heroic,crown,from:0,done:order.slice(0,order.indexOf(boss))});
   G=g;if(!meetApply(g))throw Error('集合石阵容没用上');
   const id=raidCrewId(boss);
   if(master!=null)for(const u of g.party)if(u!==g.player){u.khCrewXP||(u.khCrewXP={});u.khCrewXP[id]=master}
@@ -42,7 +42,7 @@ function startRaid(dg,boss,seed,{heroic=false,master=null}={}){
 function toBoss(g,boss){
   const b=g.bossU.find(u=>u.mob===boss);
   for(const u of g.units)if(u.team===1&&u.kind!=='boss')u.alive=false;
-  g.party.forEach((u,i)=>{u.x=u.px=b.x+(i%5-2)*60;u.y=u.py=b.y+120+Math.floor(i/5)*45});
+  g.party.forEach((u,i)=>{u.x=u.px=b.x+(i%5-2)*60;u.y=u.py=(g.crown&&boss==='nt_king'?b.arena.y:b.y)+120+Math.floor(i/5)*45});
   g.region=g.map.regions.find(r=>r.id===b.arena.reg)||g.region;
   return b;
 }
@@ -132,7 +132,7 @@ function one(o){
    CH.khOrT={[a]:1,[c]:1};for(const k of [a,c])CH.eq[ITEM[k].slot]=k
  }
  reseed(seed);PLAY3=play;
- const g=startRaid(dg,id,seed,{heroic,master:o.snap?null:master}),b=toBoss(g,id);
+ const g=startRaid(dg,id,seed,{heroic,master:o.snap?null:master,crown:o.legacy?false:undefined}),b=toBoss(g,id);
  if(o.sub&&g.tanks.includes(g.player)){
    g.tanks=[g.tanks.find(u=>u!==g.player),g.player];g.tank=g.tanks[0];
  }
@@ -142,7 +142,9 @@ function one(o){
    hpMax:b.hpMax,core:g.party.filter(u=>u.flags.khOrange).length,common:g.party.filter(u=>u.flags.khOrCom).length}:null;
  const role=g.tank===g.player?'main':isTank(g,g.player)?'sub':roleOf(g.player);
  if(o.trim)g.units=g.units.filter(u=>u.alive||u.kind==='boss'||!u.pk);
- pull(g,b);for(let k=0;k<60&&!b.combat;k++){tickG(g);crewEvents(g);g.ev.length=0}
+ // 王座下阶 3.6 秒，攀城 5.8 秒，动作期间不计入战斗时限。
+ const wait=g.crown&&(id==='nt_king'||id==='nt_dragon')?Math.ceil(6/TICK):60;
+ pull(g,b);for(let k=0;k<wait&&!b.combat;k++){tickG(g);crewEvents(g);g.ev.length=0}
  assert(b.combat,'开怪失败 '+id);
  const s=g.bp;
  if(!o.base)assert(s?.id===id,'未启用 '+id);
@@ -151,6 +153,8 @@ function one(o){
    for(let k=0;k<30;k++){tickG(g);g.ev.length=0}
    cases[id](g,b,s,assert);
    g.state='wipe';retryStage(g);assert(!g.bp&&b.alive&&!b.combat);
+   // 保留演武场旧版的拦马单测，正式入口同时验证过桥，不共享两次的战斗状态。
+   if(id==='nt_rider'&&!o.legacy)one({...o,legacy:true});
    return {id,unit:true,heroic}
  }
  if(o.dead)kill(g,g.player,b);

@@ -74,7 +74,8 @@
       n.lock.until=t+8;
       if(j.toll==='armor')n.armor=Math.round(b.hpMax*.05);
       if(j.toll==='heal')b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038));
-      ntPlanFail(g,'king',broke?'没亲手夺回 · 技能继续封锁 8 秒':'献星 · 技能继续封锁 8 秒',!!j.gift);
+      // 碎冠要求每次都亲手夺回，普通技能被偷时也不能让队友代打。
+      ntPlanFail(g,'king',broke?'没亲手夺回 · 技能继续封锁 8 秒':'献星 · 技能继续封锁 8 秒');
       // 英雄走失误计数，不再叠一次震荡，免得头一回就把人震死。
       n.streak++;
       if(g.heroic)ntFaultWave(g,'king');

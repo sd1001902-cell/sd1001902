@@ -4,11 +4,11 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const raw=fs.readFileSync(process.argv[2]||'index.html','utf8')
   .match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(raw);
-function run(){
+function run(legacy){
   const ch=newChar('seal','human','mage','关卡领队');ch.lv=40;lvLearn(ch);
   const ids=raidBosses('night');
   function fresh(n,heroic,ntVisit){
-    return newDungeon(charStats(ch),'night',45119,{from:0,ntVisit,done:Array.isArray(n)?n:ids.slice(0,n),heroic});
+    return newDungeon(charStats(ch),'night',45119,{from:0,ntVisit,...(legacy?{crown:false}:{}),done:Array.isArray(n)?n:ids.slice(0,n),heroic});
   }
   function at(g,life,dx=0,dy=95){
     const pk=g.map.packs.find(x=>x.life===life);
@@ -23,7 +23,7 @@ function run(){
     at(g,id);
     const team=g.ntLife.groups[id],e=team.find(m=>m.def.chant?.key===key);
     for(const u of g.party)if(u!==g.player)u.stun=10;
-    assert(e,id);engage(g,e,g.tank);assert(team.every(m=>m.combat));
+    assert(e,id);engage(g,e,g.tank);assert(team.every(m=>m.combat===!m.courtReserve));
     for(let i=0;i<150&&!e.bc;i++)frames(g,1);
     assert.equal(e.bc?.id,'cast',key+'开始读条');
     assert.equal(g.intr.eid,e.id);
@@ -39,7 +39,38 @@ function run(){
   }
   let cases=0;
   for(const heroic of [false,true]){
-    const base=fresh(0,heroic);
+    const base=fresh(0,heroic);assert.equal(!!base.crown,!legacy);
+    if(!legacy){
+      for(const pace of ['careful','standard','bold']){
+        const g=fresh(0,heroic);g.courtPace=pace;
+        const team=g.ntLife.groups.checkpoint,lead=team[0];
+        at(g,'checkpoint');engage(g,lead,g.tank);ntLifeTick(g,TICK);
+        assert(team.every(e=>e.combat===(!e.courtReserve||pace==='bold')));
+        for(const u of team.filter(e=>!e.courtReserve).slice(1))kill(g,u,g.player);
+        ntLifeTick(g,TICK);assert(team.filter(e=>e.alive).every(e=>e.combat));
+        assert(ntCourtBlocked(g,g.bossU[0]));cases++;
+      }
+      // 双翼独立推进后，举例剩余主线正好十二组，税吏不得与十三号安息堂守军联动。
+      for(const west of [0,1,2])for(const east of [0,1,2]){
+        const cut=[...ids.slice(0,2),...ids.slice(2,2+west),...ids.slice(4,4+east)];
+        const city=fresh(cut,heroic),pk=at(city,'tax');
+        assert(ntLifeAction(city)?.run());
+        const engaged=city.units.filter(e=>e.team===1&&e.alive&&e.combat);
+        assert(engaged.length===3&&engaged.every(e=>e.pk===pk),'商队误拉其他街区 '+west+'/'+east);
+        cases++;
+      }
+      // 绕过门卫直接抵达王座时，仍需守军沿真实路径赶来拦截。不能把玩家或卫兵传送到对方身边。
+      const flank=fresh(6,heroic),king=flank.bossU.find(e=>e.mob==='nt_king');
+      ntMoveParty(flank,flank.map.regions[3],[king.arena.x,king.arena.y+138]);
+      const foot=flank.player,gate=flank.ntLife.groups.portcullis,origin=[foot.x,foot.y];
+      assert(ntCourtBlocked(flank,king));assert(Math.min(...gate.map(u=>dist(foot,u)))>1300);
+      for(let i=0;i<780&&!raidFighting(flank);i++){
+        const before=gate.map(u=>[u.x,u.y]);tickG(flank);
+        for(const [k,u] of gate.entries())assert(Math.hypot(u.x-before[k][0],u.y-before[k][1])<u.spd*TICK+.2,'门卫追击瞬移');
+        assert.equal(foot.x,origin[0]);assert.equal(foot.y,origin[1]);
+      }
+      assert(gate.some(e=>e.combat));assert(!king.combat);cases++;
+    }
     for(const pk of base.map.packs){
       assert(pk.life&&pk.zone&&pk.mobs.length);
       for(const [id] of pk.mobs){
@@ -87,7 +118,7 @@ function run(){
       const r=fresh(5,heroic),rev=cast(r,'crypt','raise');
       resolve(r,rev,stop);
       assert.equal(r.units.filter(v=>v.mob==='nt_fallen'&&v.sumBy===rev.id&&v.alive).length,stop?0:1);
-      const guard=r.ntLife.groups.crypt[0];
+      const guard=r.ntLife.groups.crypt.find(e=>e.mob==='nt_guard');
       guard.hp=Math.floor(guard.hpMax*.52);
       const nun=r.ntLife.groups.crypt.find(v=>v.mob==='nt_sister');
       for(let i=0;i<90&&!nun.bc;i++)frames(r,1);
@@ -96,7 +127,7 @@ function run(){
       cases++;
     }
     const m=fresh(3,heroic),garden=m.ntLife.groups.garden;
-    at(m,'garden',-254,-35);
+    at(m,'garden',legacy?-254:970,-35);
     const hero=m.player,point={x:-3500,y:-974},orig=garden[0].x;
     // 跟随者即使走内道也不能强拉。停够一段时间确认队伍真的绕泉巡逻。
     m.party[0].x=garden[0].x;m.party[0].y=garden[0].y;
@@ -109,27 +140,34 @@ function run(){
     assert(!raidFighting(closed),'隔着长桥闸门引怪');
     const wolf=fresh(1,heroic),b=wolf.bossU[0];
     ntMoveParty(wolf,wolf.region,[b.x,b.y+100]);
-    wolf.player.target=b.id;engage(wolf,b,wolf.player);raidMapTick(wolf,TICK);
-    const add=wolf.ntLife.groups.camp[0];assert(wolf.seal);
+    wolf.player.target=b.id;engage(wolf,b,wolf.player);
+    if(!legacy){
+      // 不能穿过王前防线。阵亡成员不会挡住开战，未清完哪怕只剩一只仍然生效。
+      assert(!b.combat&&ntCourtBlocked(wolf,b));
+      for(const e of wolf.units)if(e.pk?.end==='wolf')m7Gone(e);
+      assert(!ntCourtBlocked(wolf,b));engage(wolf,b,wolf.player);
+    }
+    raidMapTick(wolf,TICK);
+    const add=legacy?wolf.ntLife.groups.camp[0]:wolf.ntLife.groups.winery[0];assert(wolf.seal);
     wolf.player.target=add.id;engage(wolf,add,wolf.player);
     assert.equal(dealDmg(wolf,wolf.player,add,500,{raw:1}),0);
     assert(!add.combat);
     b.alive=false;b.combat=false;raidMapTick(wolf,TICK);
-    assert(!add.alive&&!wolf.ntLife.groups.hunt&&ntLifeFlags(wolf).wolf);cases++;
+    assert(add.alive===!legacy&&!wolf.ntLife.groups.hunt&&ntLifeFlags(wolf).wolf);cases++;
     // 两翼击杀顺序独立，伯爵只撤巡骑，骑士只撤酒庄正门，女妖才撤亡兵。
     const east=fresh([ids[0],ids[1],ids[4]],heroic);
     assert(!east.ntLife.groups.winery&&east.ntLife.groups.cellar&&east.ntLife.groups.undead);
     const west=fresh(3,heroic);
     assert(!west.ntLife.groups.patrol&&west.ntLife.groups.barracks);
     const live=fresh(2,heroic);
-    assert(!live.units.some(u=>u.mob==='nt_shade'));
+    assert(!live.units.some(u=>u.mob==='nt_shade'&&u.pk?.life==='palace'));
     for(const i of [2,4,5,3]){
       const boss=live.bossU.find(u=>u.mob===ids[i]);
       boss.alive=false;raidMapTick(live,TICK);
       assert(ntLifeFlags(live)[ids[i].slice(3)]);
       if(i===2)assert(!live.ntLife.groups.patrol&&live.ntLife.groups.undead);
       if(i===5)assert(!live.ntLife.groups.undead);
-      assert.equal(live.units.filter(u=>u.mob==='nt_shade').length,i===3?1:0);
+      assert.equal(live.units.filter(u=>u.mob==='nt_shade'&&u.pk?.life==='palace').length,i===3?1:0);
     }
     assert(!live.ev.some(e=>e.k==='kill'),'撤退不得计击杀');
     cases++;
@@ -160,5 +198,5 @@ function run(){
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},localStorage:{getItem(){return null},setItem(){}}};
-vm.runInNewContext(raw.replace('/* party05-end */',()=>'\nglobalThis.count=('+run+')()'),env,{timeout:60000});
+vm.runInNewContext(raw.replace('/* party05-end */',()=>'\nglobalThis.count=[false,true].reduce((a,legacy)=>a+('+run+')(legacy),0)'),env,{timeout:60000});
 console.log('通过 · 王庭守军、巡逻、打断、反射、支线与续打',env.count,'组');

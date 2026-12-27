@@ -70,6 +70,23 @@ function heroicCombat(){
     assert.deepEqual(team(hero),initial);
     const a=enemies(normal),b=enemies(hero);
     assert.equal(b.length,a.length);
+    if(id==='night'){
+      // 两种难度均应部署完整的 17 区守军。同名小怪以固定成员键识别，勿把暗哨漏算或算两次。
+      for(const g of [normal,hero]){
+        const lineup=g.courtMarch.post,active=[...enemies(g),g.ntLife.shade].filter(u=>u?.courtKey);
+        assert.deepEqual(['pack','elite','event'].map(k=>lineup.filter(v=>v.courtKind===k).length),[16,6,3]);
+        assert.equal(active.length,new Set(active.map(u=>u.courtKey)).size);
+        assert.equal(active.filter(u=>u.courtElite).length,6);
+        for(const pk of lineup){
+          const group=active.filter(u=>u.pk===pk);
+          assert.equal(group.length,pk.mobs.length,pk.life);
+          assert.equal(group.filter(u=>u.courtElite===pk.life).length,+('elite'===pk.courtKind));
+          const sum=group.reduce((s,u)=>s+MOB[u.mob].hp*u.courtBudgetK,0);
+          assert(Math.abs(sum-pk.courtBudget)<1e-6,pk.life);
+          assert(pk.courtBudget>=90000&&pk.courtBudget<=850000,pk.life);
+        }
+      }
+    }
     // 幽都狱八名守卫在难度系数生效、生命取整后单独强化。两个难度都按确切名称和倍率校验。
     const guards=id==='youdu'?{'哨兵·孟槐':2.61,'狱吏·马腹':2.05,'逆风卫·土蝼':2.65,'覆面匠·孟槐':2.35,
       '押粮官·那父':2.45,'擂鼓将·马腹':1.7,'照影师·合窳':3.6,'监火官·那父':2.5}:{};
@@ -87,12 +104,16 @@ function heroicCombat(){
       }else assert(!e.khRaidTune);
       const delta=h=>boss&&e.mob!=='nt_dragon'?tuning(id,e.mob,h)[0]:1;
       const mult=guards[e.name]||1;
-      const scaled=hp=>Math.round(Math.round(hp)*mult);
-      assert.equal(a[i].hpMax,scaled(hp*((1+n/100)*delta(false))),e.mob);
-      assert.equal(e.hpMax,scaled(hp*(boss?1.485:1.1)*((1+h/100)*delta(true))),e.mob);
+      if(e.courtKey){
+        assert.equal(e.courtKey,a[i].courtKey);
+        assert(a[i].courtBudgetK>1&&e.courtBudgetK>=a[i].courtBudgetK,e.courtKey);
+      }
+      const scaled=(hp,unit)=>Math.round(Math.round(hp)*mult*(unit.courtBudgetK||1));
+      assert.equal(a[i].hpMax,scaled(hp*((1+n/100)*delta(false)),a[i]),e.mob);
+      assert.equal(e.hpMax,scaled(hp*(boss?1.485:1.1)*((1+h/100)*delta(true)),e),e.mob);
       // 永夜王庭首领另有一套攻击倍率：普通乘 normal，英雄乘 heroic，同一首领系数两边相同，约掉。
       const nk=id==='night'&&boss?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1;
-      if(mult!==1)assert(Math.abs(e.pow/(a[i].pow*1.1)-1)<1e-12,e.mob);
+      if(mult!==1||e.courtKey)assert(Math.abs(e.pow/(a[i].pow*1.1)-1)<1e-12,e.mob);
       else if(nk===1)assert.equal(e.pow,a[i].pow*(boss?1.653125:1.1),e.mob);
       else assert(Math.abs(e.pow/(a[i].pow*1.653125*nk)-1)<1e-12,e.mob);
       if(boss){
@@ -129,7 +150,11 @@ function heroicCombat(){
     for(const m of list(id)){
       for(const row of KH_RAID_BALANCE[id])assert(Object.hasOwn(row,m),m+' 不应回退到副本默认值');
       const low=tuning(id,m,false),high=tuning(id,m,true);
-      assert(high[0]>low[0],m+' 英雄生命系数要高于普通');
+      if(id==='night'&&m!=='nt_dragon'){
+        // 前七位首领按两种难度独立调时。检查普通和英雄最终血量，包含英雄1.485和逐王加成。
+        const [n,h]=extra[m];
+        assert(high[0]*1.485*(1+h/100)>low[0]*(1+n/100),m+' 英雄总生命应高于普通');
+      }else assert(high[0]>low[0],m+' 英雄生命系数要高于普通');
       // 机制多按最大生命百分比结算，不吃英雄的攻击加成，这一列倒挂就是真的比普通轻。
       if(high[2]<low[2])upside.push(MOB[m].n+' 普通 '+low[2]+' 英雄 '+high[2]);
       assert(high[1]*1.653125*(id==='night'?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1)>low[1],m+' 英雄普攻倒挂');
@@ -142,8 +167,8 @@ function heroicCombat(){
   }
   assert.equal(bosses,24);
   assert(packs>0);
-  function pull(heroic,id='youdu'){
-    const g=run(id,heroic);
+  function pull(heroic,id='youdu',legacy=false){
+    const g=legacy?newDungeon(ps,id,17,{from:0,done:[],heroic,crown:false}):run(id,heroic);
     const b=g.boss=id==='night'?g.bossU.find(u=>u.mob==='nt_dragon'):g.bossU[0];
     b.combat=true;
     khDutyStart(g,b);
@@ -186,8 +211,20 @@ function heroicCombat(){
     dragon.night.stage=stage;dragon.t+=5;khRaidActive(dragon);khDutyTick(dragon);
     assert.equal(dragon.zones.length,0);
   }
-  for(const [heroic,count,perfect] of [[false,4,false],[true,5,false],[true,4,true]]){
+  // 实景穹顶接光按破甲选择增加伤害。旧战场的完美四钟仍走独立路径。
+  for(const heroic of [false,true])for(const pierce of [0,2,4]){
     const g=pull(heroic,'night'),b=g.boss;
+    ntStart(g,b);const n=g.night;
+    assert(n.drake&&g.crown);n.drake.pierce=pierce;
+    ntAdvance(g,b,n,3);
+    assert.equal(ntDamage(g,g.player,b,b.hpMax*4,{}),b.hpMax-Math.ceil(b.hpMax*.1));
+    assert.equal(ntDamage(g,g.player,b,1000,{}),Math.round(1000*(heroic?.54:.355)*(1+.05*pierce)));
+    n.lights=4;ntAdvance(g,b,n,4);
+    assert.equal(ntDamage(g,g.player,b,1000,{}),Math.round(1000*(heroic?.465:.30)*(1+.12*pierce)));
+    assert.equal(ntDamage(g,g.player,b,1000,{khEcho:1}),1000);
+  }
+  for(const [heroic,count,perfect] of [[false,4,false],[true,5,false],[true,4,true]]){
+    const g=pull(heroic,'night',true),b=g.boss;
     ntStart(g,b);
     const n=g.night;
     ntAdvance(g,b,n,3);

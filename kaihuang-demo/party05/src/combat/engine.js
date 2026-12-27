@@ -250,6 +250,10 @@ function dealDmg(G, src, tg, amt, o) {
   }
   let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0) + khShadowOverflow(G,src); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
   d = Math.floor(d + .5); let abs = 0;
+  if(G.courtMarch&&tg.team===1&&src?.team===0&&!o.khEcho){
+    const scale=ntCourtPower(G,src,tg,o)*(tg.courtKey?ntPostDefense(G,tg):1);
+    if(scale!==1)d=Math.round(d*scale);
+  }
   if(tg.pk?.life&&!(d=ntLifeDamage(G,src,tg,d,o)))return 0;
   if(G.khLand&&tg.pk?.land&&!tg.combat&&(!khLandCanEngage(G,tg)||src!==G.player||src.target!==tg.id))return 0;
   if(G.night && tg.team===1 && !(d=ntDamage(G,src,tg,d,o)))return 0;
@@ -391,7 +395,9 @@ function kill(G, u, src) {
   if (u.team === 1) {
     for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === u.id) G.zones.splice(i, 1);
     const D = u.def; if (D.burst) addZone(G, { kind: 'circle', x: u.x, y: u.y, r: D.burst.r, t: D.burst.delay, dmg: D.burst.dmg * u.pow, s: 0, n: '碎裂' });
-    ev(G, { k: 'kill', mob: u.mob, lv: u.lv, elite: u.elite, boss: D.boss ? 1 : 0, x: u.x, y: u.y, sum: u.sumBy ? 1 : 0 });
+    const slain={ k: 'kill', mob: u.mob, lv: u.lv, elite: u.elite, boss: D.boss ? 1 : 0, x: u.x, y: u.y, sum: u.sumBy ? 1 : 0 };
+    if(G.crown&&(u.courtKey||u.courtSideKey))ntCourtTrack(G,u,slain);
+    ev(G,slain);
     if (D.orb || D.twin) mech2Kill(G, u, src);
     if (G.kind === 'field') fieldKill(G, u, src);      /* 野外打倒怪：刺客「趁势」回血（文件末尾） */
     if (D.boss) for (const a of G.units) if (a.team === 1 && a.alive && a.sumBy === u.id) kill(G, a, null);

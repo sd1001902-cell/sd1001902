@@ -98,13 +98,19 @@ function check(){
       assert(ntShortcut(side));assert.equal(HUD.ctxOn?.s,'驱逐税吏');
       hudCtxLayout(72);tap(HUD.ctx);
       assert(raidFighting(side)&&ntLifeFlags(side).taxActive);
-      // 按下时是巡骑，下一拍右移后离无头骑士更近。旧命令不能改拉首领。
+      // 未清军营不能开骑士。按下时是最后一名巡骑，下一拍巡骑阵亡，旧命令不得改拉首领。
       const ride=fresh(ids.slice(0,2),heroic);
       ntMoveParty(ride,ride.map.regions[2],[1651,960]);
       ride.player.px=ride.player.x=1651;ride.player.py=ride.player.y=960;
+      const knight=ride.bossU.find(e=>e.mob==='nt_rider');
+      const last=ride.ntLife.groups.patrol[0];
+      assert(ntCourtBlocked(ride,knight));
+      for(const e of ride.units)if(e.pk?.end==='rider'&&e!==last)m7Gone(e);
+      assert(ntCourtBlocked(ride,knight));assert(!raidCanPull(ride,knight,ride.player));
       ntDistrictTick(ride,0);slowTick();
       assert.equal(raidPullTarget(ride)?.mob,'nt_cavalry');
       assert.equal(HUD.ctxOn?.s,'开怪');tap(HUD.ctx);assert(ride.input.pull);
+      m7Gone(last);assert(!ntCourtBlocked(ride,knight));
       KEYS.d=1;keyInput();tickG(ride);delete KEYS.d;keyInput();
       assert(!raidFighting(ride)&&!ride.input.pull,'开怪切换为另一目标');
       assert.equal(raidPullTarget(ride)?.mob,'nt_rider');

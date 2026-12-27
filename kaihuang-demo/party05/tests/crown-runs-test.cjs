@@ -20,7 +20,11 @@ function run(){
     if(p.key)(CH.khCrewGear||={})[p.key]=gear;else p.p.kit=gear
   }
   CH.meetStone={'10_0':q.B,pick10:0};
-  let runs=0,won=0;
+  let runs=0,won=0,seconds=0;
+  const court={
+    nt_gargoyle:['stone',165],nt_wolf:['wolf',180],nt_count:['blood',195],nt_witch:['mirror',210],
+    nt_rider:['ride',210],nt_siren:['song',225],nt_king:['seal',255]
+  };
   for(const boss of ['nt_rider','nt_dragon',...order.filter(id=>!['nt_rider','nt_dragon'].includes(id))]){
     const seed=45119,options={heroic,from:0,done:order.slice(0,order.indexOf(boss))};
     CH.crewMem={};delete CH.khReview;reseed(seed);
@@ -57,7 +61,8 @@ function run(){
     g.region=regionAt(g.map,p.x,p.y);ntDistrictTick(g,0,true);
     p.target=b.id;assert.equal(raidPullTarget(g)?.id,b.id,'不能开怪 '+boss);g.input.pull=1;
     const phases=[],stages=[],limit=full||boss==='nt_rider'||boss==='nt_dragon'?480:39;
-    let minGap=Infinity,n,bridge=false;
+    let minGap=Infinity,n,bridge=false,minTank=1,minParty=1;
+    const beats=new Set();
     while(g.t<limit&&g.state==='play'&&(b.alive||g.rideQuest&&g.rideQuest.phase!=='crypt')){
       if(p.alive&&b.alive&&b.combat){
         if(['wolf','stone'].includes(g.night?.cast?.kind))dutyHold(p);
@@ -74,6 +79,11 @@ function run(){
       if(g.night){
         n=g.night;
         if(stages.at(-1)!==n.stage)stages.push(n.stage);
+        if(n.court){
+          beats.add(n.court.phase);
+          minTank=Math.min(minTank,...g.tanks.map(u=>u.alive?u.hp/u.hpMax:0));
+          minParty=Math.min(minParty,g.party.reduce((sum,u)=>sum+(u.alive?u.hp/u.hpMax:0),0)/g.party.length);
+        }
         if(boss==='nt_rider')assert(!n.chase,'旧骑手追马与新墓园追击重叠');
       }
       if(g.rideQuest&&phases.at(-1)!==g.rideQuest.phase)phases.push(g.rideQuest.phase);
@@ -102,7 +112,22 @@ function run(){
     }
     if(boss==='nt_dragon'&&!b.alive)assert(stages.includes(4));
     if(full)assert(!b.alive,'全程回归未击杀 '+boss);
+    if(full&&court[boss]){
+      const [key,goal]=court[boss],stats=n.court.stats;
+      assert.deepEqual([...beats],[1,2,3],boss+' 未走完三段节奏');
+      assert(stats[key]>=2&&stats.crush>=4,boss+' 未重复触发交错机制或坦克重击');
+      if(boss==='nt_witch')assert(stats.glass>stats.mirror,'后半场未连续留下残像');
+      assert(minTank<.75&&minParty<.92,boss+' 坦克或全团缺少承伤压力');
+      if(!heroic)assert(Math.abs(g.t-goal)<goal*.16,boss+' 时长明显偏离 '+goal+' 秒');
+      seconds+=g.t;
+      console.log('交错机制',key,stats[key],'次，坦克重击',stats.crush,'次，最低坦血/平均团血',Math.round(minTank*100),Math.round(minParty*100));
+    }
+    if(boss==='nt_dragon')assert(!n.court,'黑龙不应执行前七王的战斗调度');
     runs++;won+=!b.alive
+  }
+  if(full){
+    console.log('七王总计',seconds.toFixed(2),'秒（包含下阶和落井）');
+    if(!heroic)assert(Math.abs(seconds-1440)<90,'全程时长偏离 24 分钟');
   }
   assert.equal(runs,8);console.log('外城至龙巢八场进战与裁剪通过，本次击杀',won,'场');
 }

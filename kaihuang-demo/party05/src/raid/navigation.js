@@ -160,7 +160,7 @@ function raidPullTarget(G) {
     if (e.arena) {
       if(e.arena.reg!==r.id||!raidInRoom(e.arena,P))continue;
       if(G.dgId==='night'){
-        if(!ntUnlocked(G,e))continue;
+        if(!ntUnlocked(G,e)||G.crown&&ntCourtBlocked(G,e))continue;
         if(d<=bd){best=e;bd=d}
       }else if(G.khLand){
         if(!khLandLock(G,G.map.zones[e.arena.zone-1])&&d<=bd){best=e;bd=d}
@@ -173,7 +173,7 @@ function raidPullTarget(G) {
 function raidCanPull(G, e, u) {
   if(G.crownClimb?.id===e.id&&G.crownClimb.phase!=='ready')return false;
   if(G.crownKing?.id===e.id&&G.crownKing.phase!=='ready')return false;
-  if(G.dgId==='night'&&!ntUnlocked(G,e))return false;
+  if(G.dgId==='night'&&(!ntUnlocked(G,e)||G.crown&&ntCourtBlocked(G,e)))return false;
   if(G.khLand&&khLandLock(G,G.map.zones[e.arena.zone-1]))return false;
   const P = G.player;
   if(G.ydRaid&&(ydLockedMob(G,e)||dist(P,e)>650||!ydFree(P.x,P.y,e.x,e.y,0)))return false;
@@ -250,6 +250,7 @@ function raidMapTick(G, dt) {
 }
 /* 团灭：在这个区域的复活点站起来；正在打的怪回家回满血（首领从头来），倒下的首领和清掉的小怪不复活 */
 function raidRespawn(G) {
+  if(G.courtProgress?.pending.length)ntCourtRecord(G);
   const retryRide=G.rideQuest&&G.byId[G.rideQuest.b]?.alive;
   if(G.rideQuest)rqReset(G);
   if(G.crownClimb){

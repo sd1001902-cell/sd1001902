@@ -285,6 +285,11 @@ const MEET = (() => {
       case 'back':save(q,false);close(q);if(q.back===openDgPick)q.back(q.heroic);else q.back();return;
       case 'kind':if(v===q.kind)return;if(q.kind!=='ks')save(q,false);setKind(q,v);break;
       case 'modal':q.modal=v;break;
+      case 'courtPace':
+        if(q.id==='night'&&q.modal==='courtPace'&&ntCourtSetPace(CH,v)){
+          q.modal='';q.hint=NT_COURT_PACES[v][1];
+        }
+        break;
       case 'difficulty':q.heroic=v==='heroic';break;
       case 'target':{
         const n=sizeOf(v);
@@ -439,6 +444,16 @@ const MEET = (() => {
 /* @include raid/keystone-roster.js */
   function overlay(q){
     if(!q.modal)return '';
+    if(q.modal==='courtPace'&&q.id==='night'){
+      const pace=ntCourtPace(CH.ntCourtPace),s=raidWeek(CH,q.heroic).ntCourt;
+      const choices=Object.entries(NT_COURT_PACES).map(([key,[title,detail]])=>
+        button('courtPace',key,'<b>'+(key===pace?'✓ ':'')+title+'</b><span>'+detail+'</span>',key===pace?'ms-on':'')).join('');
+      return '<div class="ms-mask"><div class="ms-story"><header><b>王庭推进策略</b><span>'+
+        (q.heroic?'英雄':'普通')+' · 已清 '+(Array.isArray(s?.clear)?s.clear.length:0)+' 组 · 具名精英 '+(Array.isArray(s?.elite)?s.elite.length:0)+'/6</span>'+
+        button('modal','','返回','btn')+'</header><div class="ms-grid ms-court">'+choices+'</div>'+
+        '<small>主路清一组回复 22% 法力。普通守军每 6 名掉蓝装，具名精英各有一件紫装。满包转待领。</small>'+
+        '<small>普通和英雄分别记录，每周一重置。进入王庭后可在设置中切换，门卫接战后锁定路线。</small></div></div>';
+    }
     if(q.modal==='journey')return journey(q,q.pick||q.B[q.slot]);
     const dg=q.modal==='dg';
     const list=dg?DG_LIST.filter(id=>!!DUNGEON[id].raid===(q.kind==='raid')).map(id=>{
@@ -456,7 +471,8 @@ const MEET = (() => {
       return n?fcol(r,n+' '+ROLE_N[r]):'';
     }).filter(Boolean);
     const reminder=why?'<strong>'+esc(why)+'</strong> · 可提前配队':full?
-      (q.D.raid?(q.heroic?'英雄 · 躲开落雷红圈':'普通 · 手动走位与开怪'):'五人齐了，可以出发'):'还缺 '+need.join('、');
+      (q.id==='night'?(q.heroic?'英雄':'普通')+' · 手动开怪，逐组清路':
+        q.D.raid?(q.heroic?'英雄 · 躲开落雷红圈':'普通 · 手动走位与开怪'):'五人齐了，可以出发'):'还缺 '+need.join('、');
     let note=q.slot>=0&&q.B[q.slot]&&!q.pick?'点中间候选可直接换人':'点左侧位置选人 · 返回时保存';
     if(full&&q.D.raid){
       // 疫潮靠治疗解：牧师用净化，圣骑士用圣疗。电脑治疗都会带上，只怕自己把那一招换下了。
@@ -477,6 +493,7 @@ const MEET = (() => {
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
+      (q.id==='night'?button('modal','courtPace','策略 · '+NT_COURT_PACES[ntCourtPace(CH.ntCourtPace)][0],'btn'):'')+
       button('save','','保存阵容','btn')+(q.D.raid?'':button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入'))+
       button('go','','出发','big',!full||!!why)+'</footer>'+overlay(q)+'</div>';
     drawFaces(q);paintIcons(q.el);
@@ -640,6 +657,8 @@ const MEET = (() => {
 .ms-grid b{font-size:14px}
 .ms-grid span{font-size:12px}
 .ms-grid small{color:#8fc892;font-size:11px}
+.ms-court button{height:auto;min-height:84px;white-space:normal;padding:7px}
+.ms-court span{line-height:1.45}
 .ks-tabs button:last-child{flex:1.64}
 .ks-frame .ms-kshead>div>span span{display:inline}
 .ks-frame .ks-bio{gap:4px!important}

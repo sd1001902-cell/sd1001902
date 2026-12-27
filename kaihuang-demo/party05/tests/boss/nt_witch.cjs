@@ -9,9 +9,11 @@ module.exports=function(g,b,s,assert){
     p.x=q.pt.x;p.y=q.pt.y;o.area.tick(g,b,n,.01);assert(q.done)
   }
   assert.equal(n.weakK,1.3);assert.equal(n.cast,null);
+  // 从场中开第二轮。凹角处的镜心会被裁回场内，开镜时可能已自动拾取一片。
+  p.x=b.arena.x;p.y=b.arena.y;
   n.next=g.t;b.hp=b.hpMax*.45;o.area.tick(g,b,n,.01);
   assert.equal(n.cast.both,!!g.heroic);p.x=n.cast.x;p.y=n.cast.y;o.area.tick(g,b,n,.01);
-  assert(n.reverse>g.t);
+  assert(n.reverse>g.t);assert.equal(n.cast.found,0);
   g.t+=9.1;o.area.tick(g,b,n,.01);assert.equal(n.brand,1);
   // 回响到点、镜子快来时，棱光都让路。
   const m=n.manor;n.next=g.t+20;m.cast=g.t+9;assert(!o.pause(g,b,n));
