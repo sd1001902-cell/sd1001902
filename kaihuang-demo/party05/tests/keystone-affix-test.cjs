@@ -319,11 +319,23 @@ function exercise(){
     // 首领、小鲲不回
     a.kind='boss';c.combat=true;c.sumBy=9;const s=[a.hp,c.hp];ksCastDone(g,caster,{});check.deepEqual([a.hp,c.hp],s);
   }
+  // 刑天周：战士斩杀打中狂怒的怪能压四秒，只认斩杀、只认狂怒。队里有输出战士，别人不用替他留爆发
+  {
+    const g=fresh(['xingtian'],15);firstBoss(g);fight(g);const b=g.boss,w=g.party.find(u=>u.kind==='bot'&&roleOf(u)==='dps');
+    for(const u of g.party)u.khBurst=null;g.khBurst=null;
+    Object.assign(w,{cls:'warrior',khSpent:40});b.hp=Math.round(b.hpMax*.25);ksRage(g);check.ok(b.ksRage&&!ksCalmed(g));
+    const hard=ksFoeK(g,g.player,b,{});check.ok(hard<1);
+    khWarStrike(g,w,'w_tear',b,1);check.ok(!ksCalmed(g),'撕裂压不住');
+    khWarStrike(g,w,'w_execute',b,1);check.ok(Math.abs(ksHeld(g)-KS_SLAY)<1e-6);check.equal(ksFoeK(g,g.player,b,{}),1,'压住时不再更硬');
+    g.t+=KS_SLAY+.01;check.ok(!ksCalmed(g));check.equal(ksFoeK(g,g.player,b,{}),hard);
+    check.equal(ksSlayer(g),w);check.equal(ksSaver(g,b),0,'有输出战士就不另外留爆发');
+    b.ksRage=0;b.hp=b.hpMax;g.ks.slayT=0;khWarStrike(g,w,'w_execute',b,1);check.ok(!ksCalmed(g),'没狂怒时斩杀不攒压制')
+  }
   // 输出全倒、只剩坦克和治疗，又断不过来：回血要有个头，不然打不死也灭不了，一直耗着
   {
     const g=fresh(['jiuying'],18);fight(g);const e=foes(g)[0],gain=[];
     for(let i=0;i<8;i++){e.hp=1;for(const u of g.party)u.hp=u.hpMax;ksCastDone(g,e,{});gain.push(e.hp-1)}
-    check.ok(gain[0]>0&&gain[2]>0,'头几次照样回血');check.ok(gain.slice(4).every(v=>v===0),'不能无限回血 '+gain);
+    check.equal(gain.filter(v=>v>0).length,KS_FED,'前两次照样回血');check.ok(gain.slice(4).every(v=>v===0),'不能无限回血 '+gain);
   }
 
   // 每个词缀只留一个主要应对动作：不送加速、不送易伤，也不能靠地面伤害绕过首领和清组

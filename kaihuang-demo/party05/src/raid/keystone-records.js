@@ -34,6 +34,7 @@ function ksDebrief(g){
   const defs=k.miss?.xingtian?.bad||0;
   const losses=[['预警区',r.area],['毒池',r.pool],['毕方误伤',r.fire]].sort((a,b)=>b[1]-a[1]);
   const hint=miss?'「'+main+'」漏断 '+leaks[main]+' 次，留好打断，优先拦下这次读条。':
+    k.kunBack>=2?'小鲲回去了 '+k.kunBack+' 只，给首领补了血。小鲲一出来就先转过去打。':
     defs?'狂怒时有 '+defs+' 次没开减伤。首领剩三成血之前把坦克的减伤留好。':
     r.avoidable>0?({毒池:'离开毒池，给近战留出落脚的位置。',毕方误伤:'被毕方点燃后四秒内离开队友，别炸到人。',预警区:'走位损血主要来自地面预警。按提示进金圈或避开危险区，站稳再读条。'})[losses[0][0]]:
     k.deaths?'下一趟优先保命，每少倒下一次就省 '+KS_DEATH_S+' 秒罚时。':
