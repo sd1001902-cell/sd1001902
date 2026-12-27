@@ -605,13 +605,13 @@ function ksSaver(g,b){
 }
 // 只为已出现或即将到来的窗口短暂留爆发。高压期、进入斩杀或等待到点都立即放行。
 function ksBurstPlan(g,u,t){
-  const k=g.ks;
+  const k=g.ks,big=t.kind==='boss'&&t.ksBig?t:g.boss?.alive&&g.boss.combat&&g.boss.ksBig?g.boss:null;
+  // 刑天：首领战留一个队友的爆发，专门等狂怒开。中途转去打召唤物、小鲲也不能顺手用掉
+  if(k.has.xingtian&&big&&!t.ksRage&&big.hp>big.hpMax*.30&&ksSaver(g,g.boss?.alive?g.boss:big)===u.id)return -1;
   if((t.ksSoftUntil>g.t&&(t.twGuard?ksExperience(g,u):ksKnow(g,u,'jiuying'))>=7)||
       (t.ksRage&&ksKnow(g,u,'xingtian')>=4&&!ksCalmed(g))||
       (t.ksKun&&ksKnow(g,u,'kunhua')>=10))return 1;
   const ratio=t.hp/t.hpMax;
-  // 刑天：首领战留一个队友的爆发，专门等狂怒开
-  if(k.has.xingtian&&t.kind==='boss'&&t.ksBig&&ratio>.30&&ksSaver(g,t)===u.id)return -1;
   // 刑天：别人的爆发正压着，自己的留到它结束再接上。快打死了就不用留。
   if(t.ksRage&&ratio>.06&&ksKnow(g,u,'xingtian')>=4&&ksCalmed(g))return -1;
   if((t.ksBig&&ratio>.30&&ratio<.42&&ksKnow(g,u,'xingtian')>=5)||
