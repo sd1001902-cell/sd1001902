@@ -31,6 +31,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include raid/land-forces.js */
 /* @include raid/crag-paths.js */
 /* @include raid/orders.js */
+/* @include raid/tactics.js */
 /* @include raid/navigation.js */
 /* @include raid/mastery.js */
 /* @include raid/companion-ai.js */
@@ -142,6 +143,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include ui/talents.js */
 /* @include ui/legend.js */
 /* @include ui/hud.js */
+/* @include ui/tactics.js */
 /* @include ui/orders.js */
 /* @include ui/guide-five.js */
 /* @include ui/guide-raid.js */

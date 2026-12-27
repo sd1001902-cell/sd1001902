@@ -4,6 +4,21 @@
 
 改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
 
+## 十人首领战的一键指挥
+
+在小地图下方点「指挥」左侧出现的战术。可转火、开团减、留爆发或集中爆发。遇险可点「重点保T」「强抬团血」或按机制补位。忽略时队友仍会正常作战。长途移动和个人打断、机关等仍由玩家操作。原六令轮盘保留。
+
+- 建议筛选和下令在 `src/raid/tactics.js`，首领适配在同目录的 `quick-lands.js`、`quick-night.js`，救场逻辑在 `quick-rescue.js`。触控和绘制在 `src/ui/tactics.js`。
+- 构建后可在本目录运行以下命令。全本脚本用同档十人队模拟猎人输入，`RAID` 支持 `youdu`、`tianqing`、`night`，`PLAN` 可用 `tap` 点首项、`second` 双选时点第二项、`skip` 忽略新提示。去掉 `--heroic` 测普通。查看 `TACTICS` 的逐战建议和实际发令，结合 `REPORT` 的进度和重整情况核对。
+
+```sh
+node tests/quick-lands-test.cjs index.html
+node tests/quick-night-test.cjs index.html
+node tests/quick-rescue-test.cjs index.html
+node tests/tactic-touch-test.cjs index.html
+RAID=youdu PLAN=tap SEED=45119 node tests/tactic-route.cjs index.html --heroic
+```
+
 ## 三座十人团本的精英复测
 
 - 标准策略允许常规小队互相支援，精英及其随从独立交战。谨慎策略逐队处理，激进策略允许拉入精英。两波敌人可以连续开战。统计精英耗时按当帧存活且在战的成员计算，不能只看脱战间隔。

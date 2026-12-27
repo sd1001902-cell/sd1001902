@@ -5,9 +5,9 @@ const KH_ORDER_KEYS=[
   ['guard','团减','#f8dc95'],['hold','留爆发','#dcb3ff'],['burst','爆发','#ff9679']
 ];
 function khWheelLayout(g){
-  // 右下技能弧上方留出触控间隙。撤退键出现时整组左移，撤退仍可直接点。
-  const R=LW-SAFE.r,lost=khRaidLost(g),x=R-(lost?337:233),y=161-Math.max(0,SAFE.b-7);
-  const btn={x:R-(lost?174:48),y:122};
+  // 指挥位置固定。减员时撤退仍使用左侧旗帜。
+  const R=LW-SAFE.r,x=R-233,y=161-Math.max(0,SAFE.b-7);
+  const btn={x:R-48,y:122};
   const keys=KH_ORDER_KEYS.map(([key,label,color],i)=>{
     const a=(i-1.5)*PI/3;
     return {key,label,color,x:x+dcos(a)*84,y:y+dsin(a)*78};
@@ -92,7 +92,8 @@ function khDrawOrders(c,g){
   const parts=[];
   const add=(o,name)=>{if(o)parts.push(name+Math.max(1,Math.ceil(o.end-g.t))+'s')};
   add(a?.focus,'集火');
-  add(a?.move,a?.move?.key==='spread'?'分散':'集合');
+  add(a?.move,a?.move?.job?'补位':a?.move?.key==='spread'?'分散':'集合');
+  add(a?.rescue,a?.rescue?.key==='tank'?'保T':'群疗');
   add(a?.offense,a?.offense?.key==='hold'?'留':'爆发'+(a?.offense?.used||0)+'人 ');
   add(a?.guard,a?.guard?.cast?'团减':'待命');
   c.save();
@@ -110,15 +111,19 @@ function khDrawOrders(c,g){
     c.fillStyle='rgba(15,13,19,.8)';c.fill();c.strokeStyle='#c69b61';c.lineWidth=1;c.stroke();
     for(const k of l.keys)box(k,64,38,k.label,k.color,k.key===w.hover);
   }else{
+    const cells=khTacticCells(g);
+    for(const o of cells)if(o.pick)khTacticDraw(c,g,o);
     const rows=[];
     if(w?.pick)rows.push('轻点地面 · 标记集合点');
     else if(a?.note)rows.push(a.note.msg);
     if(parts.length)rows.push(parts.slice(0,2).join('  '));
-    if(parts.length>2)rows.push(parts.slice(2).join('  '));
-    const x=b.x-45;
+    if(parts.length>2)rows.push(parts.slice(2,4).join('  '));
+    if(parts.length>4)rows.push(parts.slice(4).join('  '));
+    if(cells.length)rows.splice(1);
+    const x=b.x-(cells.length?85:45);
     c.font='700 12px '+FONT;c.textAlign='right';c.textBaseline='middle';
     rows.forEach((s,i)=>{
-      const y=b.y+(i-(rows.length-1)/2)*17,len=Math.min(148,c.measureText(s).width+10);
+      const y=cells.length?156:b.y+(i-(rows.length-1)/2)*17,len=Math.min(148,c.measureText(s).width+10);
       rr(c,x-len,y-8,len,17,3);c.fillStyle='rgba(12,13,18,.86)';c.fill();
       c.fillStyle=i===0?'#ffe2a6':'#ffefd4';c.fillText(s,x-5,y,138);
     });

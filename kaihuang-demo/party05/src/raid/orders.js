@@ -29,8 +29,9 @@ function khOrderTick(g){
     if(!a.guard.cast)khOrderNote(g,'团队减伤未能施放');
     delete a.guard;
   }
-  for(const k of ['focus','move','offense','note'])if(a[k]&&g.t+1e-7>=a[k].end)delete a[k];
-  if(!a.focus&&!a.move&&!a.offense&&!a.guard&&!a.note)g.khOrder=null;
+  if(a.rescue?.id&&!g.byId[a.rescue.id]?.alive)delete a.rescue;
+  for(const k of ['focus','move','offense','note','rescue'])if(a[k]&&g.t+1e-7>=a[k].end)delete a[k];
+  if(!a.focus&&!a.move&&!a.offense&&!a.guard&&!a.note&&!a.rescue)g.khOrder=null;
 }
 function khOrderUnsafe(g,u,x,y){
   const s=g.bp,q=s?.landPlan?.event;
@@ -139,6 +140,7 @@ function khRaidOrder(g,key,arg){
     a.focus={id:e.id,end:g.t+10};
     khOrderNote(g,'集火 · '+e.name);
   }else if(key==='gather'||key==='spread'){
+    if(g.khTips?.split)return fail('按机制分组 · 暂不改队形');
     const move=khOrderFormation(g,key,arg);
     if(!move)return fail('没有可用的安全落点');
     a.move=move;

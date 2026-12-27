@@ -170,6 +170,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     if(!tg.alive)return;
   }
   if(G.khOrder?.guard?.id===u.id)khOrderDefend(G,u);
+  if(G.khOrder?.rescue&&khRescueAct(G,u,still))return;
   if(!pullTank&&(u.kind==='bot'||khPartyAuto(G,u)))khBotBurst(G,u,tg,still);
   if(khOrHas(u)&&khOrWant(G,u,tg,foes,still))return;      /* 橙装改了打法的那几招先问（combat/orange.js） */
   // 冰系套装的冰刺在站定和走位时都优先，再用寒弹填空。只走正常施法、法力与冷却。
@@ -311,7 +312,12 @@ function botAI(G, u, dt) {
       ai.goal=null; ai.dz=0;
       if (md===1 && u.cast && !khMgDodge(G,u)) cancelCast(G,u);
       if (md===1 && G.yd && ydGuard(G,u)) return;
-      const t0=G.byId[u.target];
+      // 已分到站位任务的输出不改走位，仍可在原地向一键选中的紧急目标出手。
+      let t0=G.byId[u.target];
+      if(G.khOrder?.focus?.job){
+        const next=khOrderTarget(G,u,t0,foes);
+        if(next&&next!==t0){t0=next;u.target=next.id}
+      }
       botAct(G,u,t0 && t0.alive && t0.team===1 ? t0 : foes[0],foes,md===2,true);
       return;
     }
@@ -356,7 +362,17 @@ function botAI(G, u, dt) {
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   // 躲圈和词缀避险优先。连拉时从第一拍跟上坦克，不能再按上一组的目标回头找站位。
   if (!gathering && u !== G.tank && G.t - G.pullT < .9) return;
-  if ((u === G.player || u.meetSpec || khPartyUnit(G,u) ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { if(gathering)twMove(G,u,...plane(low),300);else if(G.map?.cragWays&&!G.seal)navTo(G,u,low.x,low.y,300);else moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
+  if ((u === G.player || u.meetSpec || khPartyUnit(G,u) ? roleOf(u) : C.role) === 'heal') {
+    let low=null,lv=.8;
+    if(G.khOrder?.rescue&&khRescueBot(G,u))low=khRescuePatient(G,u);
+    else for(const p of G.party)if(p.alive&&p.hp/p.hpMax<lv){lv=p.hp/p.hpMax;low=p}
+    if(low&&dist(u,low)>HEAL_RANGE-20){
+      if(gathering)twMove(G,u,...plane(low),300);
+      else if(G.map?.cragWays&&!G.seal)navTo(G,u,low.x,low.y,300);
+      else moveTo(u,low.x,low.y,300);
+      ai.goal=null;botAct(G,u,tg,foes,false,true);return;
+    }
+  }
   if(!dz&&G.khOrder?.move&&khOrderMove(G,u)){botAct(G,u,tg,foes,!u.mx&&!u.my,true);return}
   const guided=gathering && ksPullMove(G,u,foes);
   let still = guided || G.ks && !dz && ksPost(G,u,foes) ? !u.mx&&!u.my : botPos(G, u, tg, A);

@@ -54,7 +54,7 @@ function khDungeonFighting(g) {
 function khCanRetreat(g, fighting=khDungeonFighting(g)) {
   return !!fighting && !HUD.mapBig && !PEND && !CH?.khLoot?.length;
 }
-// 团本倒下三个以上、首领还剩四成多血，这把基本翻不回来，右边给一个「撤退重来」
+// 团本倒下三个以上、首领还剩四成多血，这把基本翻不回来，左侧旗帜改为优先「撤退重来」
 function khRaidLost(g) {
   return !!g?.raid && g.party.filter(u=>!u.alive).length>=3 && khRaidDiary.left(g)>40;
 }
@@ -89,7 +89,7 @@ function khPressBurst(){
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if(G.raid&&!HUD.mapBig&&khOrderDown(G,p,e))return;
-  if(!HUD.mapBig&&G.night?.drake&&ntDawnTouch(G,p))return;
+  if(G.raid&&!HUD.mapBig&&khTacticDown(G,p,e))return;
   if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
   if (HUD.mapBig) {
     if(khHasAtlas(G))return ntAtlasDown(G,p,e);
@@ -99,12 +99,7 @@ function onDown(e) {
   if (G.kind==='dungeon') {
     const b=HUD.retreat;
     if (b && p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h && khCanRetreat(G)) {
-      khRetreatPrompt();
-      return;
-    }
-    const f=HUD.fall;
-    if (f && p.x>=f.x-4 && p.x<=f.x+f.w+4 && p.y>=f.y-4 && p.y<=f.y+f.h+4 && khCanRetreat(G) && khRaidLost(G)) {
-      sfx('click');khRetreatPrompt(true);
+      khRetreatPrompt(khRaidLost(G));
       return;
     }
     if (khMeterTap(p)) return;
@@ -145,6 +140,7 @@ function onDown(e) {
 function startJoy(id, p) { if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
   if (!live()) return; const r = PT.get(e.pointerId);
+  if(r?.role==='tactic'){const q=toLog(e);if(Math.hypot(q.x-r.x,q.y-r.y)>16)r.drag=true;return}
   if(r?.role==='orders')return khOrderPointerMove(G,r,toLog(e));
   if(r?.role==='ntMap'||r?.role==='twGuide'){
     const p=toLog(e);if(Math.hypot(p.x-r.x,p.y-r.y)>13)r.cancel=true;
@@ -160,6 +156,7 @@ function joyMove(p) {
 }
 function onUp(e) {
   const r = PT.get(e.pointerId); PT.delete(e.pointerId);
+  if(r?.role==='tactic')return khTacticUp(G,r,e);
   if(r?.role==='orders')return khOrderPointerUp(G,r,e);
   if(r?.role==='ntMap')return ntAtlasUp(r,e);
   if(r?.role==='twGuide')return twGuideUp(r,e);

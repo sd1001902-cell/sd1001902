@@ -68,36 +68,27 @@ function ntDrakeTop(c,g,n){
 
 }
 function ntDawnOptions(){
-  const w=clamp(HUD.vitals.x-166,88,112),y=LH-96;
-  return ['ward','pierce'].map((k,i)=>({k,w,x:HUD.vitals.x-w-14,y:y+39*i,h:34}));
-}
-function ntDawnTouch(g,p){
-  if(g.night?.cast?.kind!=='bell'||!g.night.drake||g.night.cast.pick)return false;
-  for(const b of ntDawnOptions())if(p.x>=b.x-3&&p.x<=b.x+b.w+3&&p.y>=b.y-4&&p.y<=b.y+b.h+4){
-    if(ntDawnPick(g,b.k))sfx('click');
-    return true;
-  }
-  return false;
+  return ['ward','pierce'].map((k,i)=>({k,...khTacticSlot(i)}));
 }
 function ntDawnHud(c,g){
   const n=g.night,j=n.cast;
-  if(j?.kind!=='bell'||!g.player.alive||j.pick&&g.t>j.pickedAt+.46)return;
+  if(j?.kind!=='bell'||!g.player.alive||j.pick||g.khWheel)return;
   c.save();c.textAlign='center';c.textBaseline='middle';
   for(const b of ntDawnOptions()){
-    const ward=b.k==='ward',on=j.pick===b.k,fade=!!j.pick&&!on;
+    const ward=b.k==='ward';
     const color=ward?'#9cf2f7':'#ffcc75';
-    c.globalAlpha=fade?.32:.98;
+    c.globalAlpha=.98;
     rr(c,b.x,b.y,b.w,b.h,5);
     const bg=c.createLinearGradient(0,b.y,0,b.y+b.h);
     bg.addColorStop(0,ward?'#225573':'#82381c');bg.addColorStop(1,'#17151f');
-    c.fillStyle=bg;c.fill();c.strokeStyle=on?'#fff3d6':color;c.lineWidth=on?2:1;c.stroke();
+    c.fillStyle=bg;c.fill();c.strokeStyle=color;c.lineWidth=1.5;c.stroke();
     const x=b.x+16,y=b.y+16.5;
     c.beginPath();c.moveTo(x,y-9);c.lineTo(x+8,y-6);c.lineTo(x+6,y+4);c.lineTo(x,y+10);c.lineTo(x-6,y+4);c.lineTo(x-8,y-6);c.closePath();
     c.strokeStyle=color;c.lineWidth=1.5;c.stroke();
     if(ward){c.fillStyle=color;c.fillRect(x-1,y-5,2,10);c.fillRect(x-5,y-1,10,2)}
     else{c.beginPath();c.moveTo(x+4,y-11);c.lineTo(x-3,y-1);c.lineTo(x+2,y);c.lineTo(x-4,y+11);c.lineWidth=2;c.stroke()}
-    c.fillStyle=on?'#fff9db':color;c.font='700 13px '+FONT;
-    c.fillText((on?'✓ ':'')+(ward?'晨光守护':'龙心破甲'),b.x+b.w*.59,y,b.w-30);
+    c.fillStyle=color;c.font='700 13px '+FONT;
+    c.fillText((ward?'晨光守护':'龙心破甲'),b.x+b.w*.59,y,b.w-30);
     c.fillStyle=color;c.fillRect(b.x+3,b.y+b.h-2,(b.w-6)*j.light.hold,2);
   }
   c.restore();
