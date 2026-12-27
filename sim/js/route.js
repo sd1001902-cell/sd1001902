@@ -136,13 +136,13 @@ function stuckCheck(L,F){
 const farT=new Map();
 function farCheck(L){
   const run=g.rideQuest&&g.rideQuest.phase!=='yard';
+  if(g.tick%30===0&&!g.crownTransfer)for(const u of g.party)if(u.pet&&u.alive&&dist(u.pet,u)>600){const k='宠物'+L+'区'+g.district;(far[k]||=[]).push([Math.round(g.t),Math.round(u.pet.x),Math.round(u.pet.y),Math.round(u.x),Math.round(u.y)])}
   for(const u of g.party){
     if(u===p||!u.alive||!p.alive||g.crownTransfer||run){farT.set(u.id,0);continue}
     const d=dist(u,p),bad=d>(L==='boss'?1100:850),v=(farT.get(u.id)||0);
     if(!bad){farT.set(u.id,0);continue}
     farT.set(u.id,v+TICK);
     if(v<8&&v+TICK>=8){const k=L+'区'+g.district;(far[k]||=[]).push([Math.round(g.t),u.cls,Math.round(u.x),Math.round(u.y),Math.round(p.x),Math.round(p.y)])}
-    if(u.pet&&dist(u.pet,u)>700)(far['宠物区'+g.district]||=[]).push([Math.round(g.t),Math.round(u.pet.x),Math.round(u.pet.y)]);
   }
 }
 const nextBoss=()=>{for(const id of order){const b=g.bossU.find(b=>b.alive&&b.mob===id);if(b)return b}return null};
