@@ -32,11 +32,11 @@ const KS_AFF = {
 /* 不处理就吃亏，层数越高越吃亏。四个数对应 2、10、15、20 层，中间逐层过渡。
    写在一处方便以后调：低层是认识词缀，15 层起漏一次就很难限时。 */
 const KS_BITE = {
-  taotie: { heal: [.06, .075, .082, .088] },                                          // 死一只，附近小怪回几成血
+  taotie: { heal: [.06, .075, .08, .075] },                                        // 死一只，附近小怪回几成血。高层小怪本来就厚，不再加
   xiangliu: { shell: [.25, .35, .42, .46], t: [6, 8, 9, 10] },                     // 怪在毒池里少受几成伤害，毒池留几秒
   xingtian: { shell: [.2, .32, .42, .5], grow: [.04, .07, .10, .13] },              // 没人开爆发时少受几成伤害，每三秒再凶多少
   bifang: { hit: [.18, .30, .42, .55], stun: [1.5, 2.2, 2.8, 3.2], gap: [25, 20, 16, 14] },
-  kunhua: { hp: [1.2, 2, 2.5, 3], heal: [.03, .055, .075, .095] },                 // 小鲲多厚，回去一只给首领回几成血
+  kunhua: { hp: [1, 1.5, 1.9, 2.3], heal: [.03, .055, .075, .095] },               // 小鲲多厚，回去一只给首领回几成血
   jiuying: { hit: [.18, .28, .38, .50], heal: [.08, .12, .16, .20] },
 };
 const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10;
@@ -474,9 +474,9 @@ function ksKun(G, dt, boss) {
   }
   K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
   for (let i = 0; i < 2; i++) {
-    const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 80), boss.y + dsin(ang) * (boss.r + 80), { sumBy: boss.id, face: ang, hpK: ksBite(G, 'kunhua', 'hp') });
+    const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 190), boss.y + dsin(ang) * (boss.r + 190), { sumBy: boss.id, face: ang, hpK: ksBite(G, 'kunhua', 'hp') });
     if(G.tw){ad.px=boss.x;ad.py=boss.y}
-    clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t;
+    clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t; ad.spd *= .3;      // 离首领远、游得慢，顺手扫不到，得专门转过去打
     const pool = G.party.filter(p => p.alive && p !== G.tank), p = pool.length ? pool[Math.floor(G.rnd() * pool.length) % pool.length] : G.party.find(q => q.alive); if (p) addThreat(ad, p, 150);
   }
   ev(G, { k: 'ksKun', u: boss.id, w: K.kunW });
@@ -590,6 +590,18 @@ function ksPost(g,u,foes){
   return foes.some(e=>!e.reset&&!e.fly&&!(e.down>0)&&
     dist(u,e)<e.r+(CLS[u.cls].auto?.melee?u.r+MELEE_R:CLS[u.cls].rng-30))
 }
+// 刑天周每场首领战挑一名输出队友留爆发，挑冷却最快转好的，整场不换。没练熟的想不到要留。
+function ksSaver(g,b){
+  const k=g.ks,q=k.saver;
+  if(q&&q.b===b.id&&g.byId[q.u]?.alive)return q.u;
+  let best=null;
+  for(const u of g.party){
+    if(u.kind!=='bot'||!u.alive||roleOf(u)!=='dps'||!SK[u.sk[SK_SLOTS]]?.burst||ksKnow(g,u,'xingtian')<4)continue;
+    if(!best||(u.cds[u.sk[SK_SLOTS]]||0)<(best.cds[best.sk[SK_SLOTS]]||0))best=u
+  }
+  k.saver={b:b.id,u:best?.id||0};
+  return k.saver.u
+}
 // 只为已出现或即将到来的窗口短暂留爆发。高压期、进入斩杀或等待到点都立即放行。
 function ksBurstPlan(g,u,t){
   const k=g.ks;
@@ -597,6 +609,8 @@ function ksBurstPlan(g,u,t){
       (t.ksRage&&ksKnow(g,u,'xingtian')>=4&&!ksCalmed(g))||
       (t.ksKun&&ksKnow(g,u,'kunhua')>=10))return 1;
   const ratio=t.hp/t.hpMax;
+  // 刑天：首领战留一个队友的爆发，专门等狂怒开
+  if(k.has.xingtian&&t.kind==='boss'&&t.ksBig&&ratio>.30&&ksSaver(g,t)===u.id)return -1;
   // 刑天：别人的爆发正压着，自己的留到它结束再接上。快打死了就不用留。
   if(t.ksRage&&ratio>.06&&ksKnow(g,u,'xingtian')>=4&&ksCalmed(g))return -1;
   if((t.ksBig&&ratio>.30&&ratio<.42&&ksKnow(g,u,'xingtian')>=5)||

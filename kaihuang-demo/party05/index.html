@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="eef5d7b043ad">
+<meta name="kh-ver" content="3a3e07566e93">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -21647,11 +21647,11 @@ kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '首领每30秒召两只小�
 jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '小怪读九婴啼要打断。漏了全队掉血，附近的怪还会回血。' },
 };
 const KS_BITE = {
-taotie: { heal: [.06, .075, .082, .088] },
+taotie: { heal: [.06, .075, .08, .075] },
 xiangliu: { shell: [.25, .35, .42, .46], t: [6, 8, 9, 10] },
 xingtian: { shell: [.2, .32, .42, .5], grow: [.04, .07, .10, .13] },
 bifang: { hit: [.18, .30, .42, .55], stun: [1.5, 2.2, 2.8, 3.2], gap: [25, 20, 16, 14] },
-kunhua: { hp: [1.2, 2, 2.5, 3], heal: [.03, .055, .075, .095] },
+kunhua: { hp: [1, 1.5, 1.9, 2.3], heal: [.03, .055, .075, .095] },
 jiuying: { hit: [.18, .28, .38, .50], heal: [.08, .12, .16, .20] },
 };
 const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10;
@@ -22032,9 +22032,9 @@ K.kunBack = (K.kunBack || 0) + 1; ev(G, { k: 'ksKunBack', u: boss.id, x: e.x, y:
 }
 K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
 for (let i = 0; i < 2; i++) {
-const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 80), boss.y + dsin(ang) * (boss.r + 80), { sumBy: boss.id, face: ang, hpK: ksBite(G, 'kunhua', 'hp') });
+const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 190), boss.y + dsin(ang) * (boss.r + 190), { sumBy: boss.id, face: ang, hpK: ksBite(G, 'kunhua', 'hp') });
 if(G.tw){ad.px=boss.x;ad.py=boss.y}
-clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t;
+clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t; ad.spd *= .3;
 const pool = G.party.filter(p => p.alive && p !== G.tank), p = pool.length ? pool[Math.floor(G.rnd() * pool.length) % pool.length] : G.party.find(q => q.alive); if (p) addThreat(ad, p, 150);
 }
 ev(G, { k: 'ksKun', u: boss.id, w: K.kunW });
@@ -22135,12 +22135,24 @@ if(roleOf(u)==='heal'&&g.party.some(a=>a.alive&&a.hp<a.hpMax*.65))return false;
 return foes.some(e=>!e.reset&&!e.fly&&!(e.down>0)&&
 dist(u,e)<e.r+(CLS[u.cls].auto?.melee?u.r+MELEE_R:CLS[u.cls].rng-30))
 }
+function ksSaver(g,b){
+const k=g.ks,q=k.saver;
+if(q&&q.b===b.id&&g.byId[q.u]?.alive)return q.u;
+let best=null;
+for(const u of g.party){
+if(u.kind!=='bot'||!u.alive||roleOf(u)!=='dps'||!SK[u.sk[SK_SLOTS]]?.burst||ksKnow(g,u,'xingtian')<4)continue;
+if(!best||(u.cds[u.sk[SK_SLOTS]]||0)<(best.cds[best.sk[SK_SLOTS]]||0))best=u
+}
+k.saver={b:b.id,u:best?.id||0};
+return k.saver.u
+}
 function ksBurstPlan(g,u,t){
 const k=g.ks;
 if((t.ksSoftUntil>g.t&&(t.twGuard?ksExperience(g,u):ksKnow(g,u,'jiuying'))>=7)||
 (t.ksRage&&ksKnow(g,u,'xingtian')>=4&&!ksCalmed(g))||
 (t.ksKun&&ksKnow(g,u,'kunhua')>=10))return 1;
 const ratio=t.hp/t.hpMax;
+if(k.has.xingtian&&t.kind==='boss'&&t.ksBig&&ratio>.30&&ksSaver(g,t)===u.id)return -1;
 if(t.ksRage&&ratio>.06&&ksKnow(g,u,'xingtian')>=4&&ksCalmed(g))return -1;
 if((t.ksBig&&ratio>.30&&ratio<.42&&ksKnow(g,u,'xingtian')>=5)||
 (!g.stage.boss && ksExperience(g,u)>=10 && g.byId[g.intr?.eid]?.bc?.twGuard)||
@@ -72420,9 +72432,9 @@ const TW_PRESSURE=[
 [2, 1,    1,   1],
 [5, 1.04, .94, 1.15],
 [10,1.16, .84, 1.45],
-[15,1.35, .72, 1.75],
-[18,1.30, .68, 1.90],
-[20,1.29, .64, 2.05]
+[15,1.42, .72, 2.10],
+[18,1.44, .68, 2.60],
+[20,1.31, .64, 3.00]
 ];
 function twPressure(lv){
 const b=TW_PRESSURE.findIndex(row=>row[0]>=lv);
