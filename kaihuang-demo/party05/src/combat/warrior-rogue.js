@@ -124,6 +124,7 @@ function khWarStrike(g,u,id,t,m){
   const extra=(free?50:rage)-20;
   const power=execute?(u.flags.khBranch===2?385+37*extra:375+16*extra):85;
   const hit=dealDmg(g,u,t,power*m,{phys:1,melee:1,khRift,khFrom:id,khSkill:id});
+  if(execute&&hit&&t.ksRage&&g.ks?.has.xingtian)g.ks.slayT=g.t+KS_SLAY;      // 刑天周：斩杀压住狂怒
   if(hit&&t.alive&&u.flags.sunder)khFrontSunder(g,u,t,1,t2cap(u));
   if(!execute&&hit&&t.alive){
     const b=hasBuff(t,id,u.id);

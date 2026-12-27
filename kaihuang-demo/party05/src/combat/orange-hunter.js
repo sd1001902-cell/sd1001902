@@ -120,6 +120,7 @@ function khHunQuick(g,u,t){
   if(t.kind==='boss')d*=(t.guardK>0?t.guardK:1)*(t.vulnT>0?t.vulnK:1);
   if(t.m7k>0)d*=t.m7k;
   if(t.m6fl)d*=m6FlankK(t,u);
+  if(g.ks)d*=ksFoeK(g,u,t,{});
   return hasBuff(t,'wall')?d*.5:d
 }
 function khHunBack(g,u,s){

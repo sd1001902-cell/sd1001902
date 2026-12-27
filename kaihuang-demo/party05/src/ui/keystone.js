@@ -220,18 +220,57 @@ function ksHud(c, G, m) {
   for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
 }
 
-/* —— 地上：相柳的毒滩、毕方的火圈、刑天狂怒的红光 —— */
+/* —— 地上：相柳的毒滩、毕方的火圈、刑天狂怒的红光、小鲲和九婴啼的倒计时圈 —— */
+// 头顶短字借飘字那一层，盖得住人堆和血条。一个单位只留一份，逐帧跟着走，停更后两成秒淡掉。
+const ksTags = new WeakMap();
+function ksTag(u, s, col, size, z) {
+  let f = ksTags.get(u);
+  if (!f || !FX.texts.includes(f)) { ftext(u.x, u.y, z, s, col, size, { life: .4, vx: 0, vz: 0 }); f = FX.texts[FX.texts.length - 1]; ksTags.set(u, f) }
+  f.x = u.x; f.y = u.y; f.z = z; f.s = s; f.col = col; f.size = size; f.t = .2;
+}
 function ksDraw(c, G, t) {
-  const K = G.ks; if (!K) return; const Z = VIEW.z;
+  const K = G.ks; if (!K) return; const Z = VIEW.z, P = G.player;
   if(G.tw)twHighGround(c,G);
   const ell = (wx, wy, r) => { const [X, Y] = W2S(wx, wy); c.beginPath(); c.ellipse(X, Y, r * Z, r * Z * KY, 0, 0, TAU) };
+  // 圈边就是倒计时：深色底圈上，亮的一段越来越短
+  const clock = (u, r, f, col, w) => { const [X, Y] = W2S(u.x, u.y); ell(u.x, u.y, r); c.strokeStyle = 'rgba(16,10,8,.65)'; c.lineWidth = w + 2; c.stroke(); c.beginPath(); c.ellipse(X, Y, r * Z, r * Z * KY, 0, -PI / 2, -PI / 2 + TAU * clamp(f, 0, 1)); c.strokeStyle = col; c.lineWidth = w; c.stroke() };
+  const glow = (u, r, col, a) => { const [X, Y] = W2S(u.x, u.y); LIGHTS.push({ x: X, y: Y - uz(u) * Z, r: r * Z, c: col, a }) };
   for (const p of K.pools) { const a = Math.min(1, p.t / 1.2); ell(p.x, p.y, p.r); c.fillStyle = 'rgba(110,190,70,' + (.22 * a) + ')'; c.fill(); c.strokeStyle = 'rgba(150,230,90,' + (.55 * a) + ')'; c.lineWidth = 1.6; c.stroke() }
+  // 毕方：圈里还有队友是橙红，没人了变绿
   const F = K.fire && G.byId[K.fire.u];
-  if (F && F.alive) { ell(F.x, F.y, 100); c.fillStyle = 'rgba(255,130,40,' + (.1 + .05 * Math.sin(t * 9)) + ')'; c.fill(); c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,170,70,.9)'; c.lineWidth = 2; c.stroke(); c.setLineDash([]) }
-  for(const e of G.units)if(e.ksSoftUntil>G.t && e.alive){
-    ell(e.x,e.y,e.r+9);c.strokeStyle='#eec4ff';c.lineWidth=2;c.stroke();
+  if (F && F.alive) {
+    const left = K.fire.end - G.t, n = Math.max(1, Math.ceil(left)), me = F === P;
+    let near = false; for (const p of G.party) if (p !== F && p.alive && dist(p, F) <= 100) { near = true; break }
+    ell(F.x, F.y, 100); c.fillStyle = near ? 'rgba(255,90,30,' + (.2 + .07 * Math.sin(t * 9)) + ')' : 'rgba(130,220,120,.13)'; c.fill();
+    clock(F, 100, left / KS_FUSE, near ? '#ff8a3a' : '#9be88a', 4); glow(F, 46, 'fire', .5);
+    ksTag(F, (me ? near ? '离队 ' : '安全 ' : '') + n, near ? '#ffb45a' : '#b4f0a0', me ? 24 : 21, -24);      // 写在脚下的圈里，头顶留给招式名和掉血
   }
-  for (const e of G.units) if (e.ksRage && e.alive) { ell(e.x, e.y, e.r + 14); c.strokeStyle = 'rgba(255,70,50,' + (.5 + .3 * Math.sin(t * 7)) + ')'; c.lineWidth = 3; c.stroke() }
+  let wet = null, calm = K.has.xingtian ? ksHeld(G) : 0;
+  for (const e of G.units) {
+    if (e.team !== 1 || !e.alive) continue;
+    if(e.ksSoftUntil>G.t){ell(e.x,e.y,e.r+9);c.strokeStyle='#eec4ff';c.lineWidth=2;c.stroke()}
+    // 相柳：泡在毒池里的怪发绿，字只标一只，先标正在打的
+    if (K.pools.length && ksWet(G, e)) {
+      ell(e.x, e.y, e.r + 8); c.strokeStyle = '#b4f060'; c.lineWidth = 3; c.stroke(); glow(e, 34, 'green', .6);
+      if (!wet || e.id === P.target) wet = e;
+    }
+    // 刑天：没人开爆发是红圈闪、写「狂怒」。压住了红圈就收掉，数字是还能压几秒
+    if (e.ksRage) {
+      const boss = e.kind === 'boss', z = boss ? uz(e) : utop(e) + 22, k = .5 + .5 * Math.sin(t * 7);
+      if (calm) ksTag(e, '压住 ' + Math.ceil(calm), '#ffe08a', boss ? 22 : 15, z);
+      else { ell(e.x, e.y, boss ? Math.max(e.r + 14, khBossWidth(e, 1) * .55) : e.r + 14); c.strokeStyle = 'rgba(255,70,50,' + (.55 + .45 * k) + ')'; c.lineWidth = 4; c.stroke(); glow(e, boss ? 100 : 40, 'red', .3 + .25 * k); ksTag(e, '狂怒', '#ff7a5a', boss ? 24 : 16, z) }
+    }
+    // 鲲化：虚线朝首领流，圈和数字是还剩几秒
+    if (e.ksKun) {
+      const left = KS_KUN_BACK - (G.t - e.ksBorn), b = G.byId[e.sumBy], hot = left <= 3;
+      if (b && b.alive) { const [X, Y] = W2S(e.x, e.y), [A, B] = W2S(b.x, b.y); c.setLineDash([10, 8]); c.lineDashOffset = -t * 40; c.beginPath(); c.moveTo(X, Y); c.lineTo(A, B); c.strokeStyle = hot ? 'rgba(255,140,110,.9)' : 'rgba(120,200,255,.8)'; c.lineWidth = 2.5; c.stroke(); c.setLineDash([]); c.lineDashOffset = 0 }
+      clock(e, e.r + 12, left / KS_KUN_BACK, hot ? '#ff9a78' : '#8fd4ff', 4);
+      ksTag(e, String(Math.max(1, Math.ceil(left))), hot ? '#ff9a78' : '#b0e0ff', 20, utop(e) + 20);
+    }
+    // 九婴啼：人堆里找得到是哪只在读（头领的怒号另有标记）
+    if (e.bc && e.bc.id === 'ks_jy' && !e.bc.twGuard) { clock(e, e.r + 16, 1 - e.bc.t / e.bc.dur, '#d08cff', 4); glow(e, 40, 'violet', .5); ksTag(e, '打断它', '#eac8ff', 17, utop(e) + 22) }
+  }
+  if (wet && !(wet.ksRage || wet.bc)) ksTag(wet, '更耐打', '#c0f480', 15, utop(wet) + 22);
 }
 
 /* —— 战斗里的大字和播报 —— */
@@ -242,13 +281,19 @@ function ksEvents(G, e) {
     case 'ksBreach': banner('断壁崩塌 · 捷径已开', '#f8cf82', 2);sfx('warn',.45);break;
     case 'ksWave': banner(e.star?'出口守卫现身 · 镇压 20%':'第二波冲进来了', '#f0c890', 1.6); sfx('warn', .5); break;
     case 'ksDeath': feed(nm + '倒下 · 计时加 ' + KS_DEATH_S + ' 秒', '#ff9a80'); break;
-    case 'ksFire': if (u === P) toast('被点燃了，离开队友', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
-    case 'ksRage': feed(nm + ' 狂怒，优先击杀', '#ff9370'); break;
+    case 'ksFire': if (u === P) toast(e.pass ? '火传给你了，快离开队友' : '被点燃了，快离开队友', 'ksfire'); else feed(e.pass ? '火传给了' + nm : nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
+    case 'ksRage': feed(nm + ' 狂怒，开爆发压住', '#ff9370'); break;
     case 'ksGuardHit': feed('怒号没断住，全队掉血','#ff9570'); break;
-    case 'ksBroken': feed((u?.twGuard?'怒号打断':'九婴打断')+' · '+nm+' 易伤30%','#deb2f0'); break;
-    case 'ksKun': banner('小鲲出来了', '#7fb0f0', 1.6); sfx('warn', .6); break;
+    case 'ksBroken': feed(u?.twGuard?'怒号打断 · '+nm+' 易伤30%':'九婴啼断了','#deb2f0'); break;
+    case 'ksKun': banner('小鲲出来了 · 十秒内杀掉', '#7fb0f0', 1.6); sfx('warn', .6); break;
+    case 'ksKunBack': if (FX.ksKunT !== NOW) { FX.ksKunT = NOW; feed('小鲲归海，' + nm + ' 回血了', '#7fb0f0'); sfx('warn', .5) }
+      if (u) { burst(e.x, e.y, 20, 10, 'cyan', 90, 5, .5, 60); ring(u.x, u.y, 150, 30, .5, '120,200,255', 6); ftext(u.x, u.y, uz(u), '回血 ' + Math.round(ksBite(G, 'kunhua', 'heal') * 100) + '%', '#8fd4ff', 20, { vx: 0, life: 1.4, dx: e.x < u.x ? -58 : 58 }) } break;
+    case 'ksBoom': if (u) { ring(u.x, u.y, 24, 100, .45, '255,150,60', e.n ? 9 : 4); if (e.n) burst(u.x, u.y, 30, 22, 'fire', 170, 7, .5, 40) }
+      if (e.n) { feed('毕方炸开，晕了 ' + e.n + ' 人', '#ff9a50'); sfx('warn', .6) } break;
+    case 'ksHeal': if (u) burst(u.x, u.y, uz(u), 5, 'green', 45, 5, .6, 70); break;
+    case 'ksFeast': if (u) { ring(u.x, u.y, 14, 160, .5, '232,96,70', 5); ftext(u.x, u.y, 26, '怪回血', '#ff9a80', 15, { vx: 0 }) } break;
     case 'ksCast': toast('九婴啼：快打断！', 'ksjy'); break;
-    case 'ksScream': feed('九婴啼没断住，全队掉血', '#c890f0'); break;
+    case 'ksScream': feed('九婴啼没断住，全队掉血，怪回血', '#c890f0'); sfx('warn', .6); if (u) ring(u.x, u.y, 30, 420, .7, '190,110,255', 10); FX.flash = .14; FX.flashC = '140,60,200'; break;
     case 'ksMiss': if (e.a==='xingtian'&&(!FX.ksMissT || NOW - FX.ksMissT > 6)) { FX.ksMissT=NOW; feed(nm+' 未在狂怒时开减伤','#d8b890') } break;
     case 'ksDone': banner(e.inTime ? '限时打通！' : '打通了，可惜超时', e.inTime ? '#ffd766' : '#e8b090', 2.6); break;
   }
