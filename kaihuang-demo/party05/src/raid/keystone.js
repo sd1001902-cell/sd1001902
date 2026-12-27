@@ -469,7 +469,9 @@ function ksKun(G, dt, boss) {
   const K = G.ks; if (!boss?.alive||!boss.combat) { K.kunT = 0; return }
   for (const e of G.units) if (e.ksKun && e.alive && G.t - e.ksBorn >= KS_KUN_BACK) {
     e.alive = false; e.hp = 0; e.bc = null; e.combat = false;
-    boss.hp = Math.min(boss.hpMax, boss.hp + Math.round(boss.hpMax * ksBite(G, 'kunhua', 'heal')));
+    const h0 = boss.hp; boss.hp = Math.min(boss.hpMax, boss.hp + Math.round(boss.hpMax * ksBite(G, 'kunhua', 'heal')));
+    // 掠食、幻身按「首领掉了多少血」算有没有打够，回上来的血不能抵掉已经打出的伤害
+    for (const w of [G.m4?.grab, G.m4?.mir]) if (w && w.e === boss.id) w.hp0 += boss.hp - h0;
     K.kunBack = (K.kunBack || 0) + 1; ev(G, { k: 'ksKunBack', u: boss.id, x: e.x, y: e.y });
   }
   K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
