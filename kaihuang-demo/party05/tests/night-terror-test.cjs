@@ -20,7 +20,8 @@ function run(){
   function scene(id,heroic,seed=45119){
     const ch=newChar('seal','human','mage','压场演练');ch.lv=40;
     const list=raidBosses('night');
-    const g=newDungeon(charStats(ch),'night',seed,{from:0,done:list.slice(0,list.indexOf(id)),heroic});
+    // 直接跳过开场演出只用于旧压场技能，正式入场与换场见 crown-full-route。
+    const g=newDungeon(charStats(ch),'night',seed,{crown:!['nt_king','nt_dragon','nt_rider'].includes(id),from:0,done:list.slice(0,list.indexOf(id)),heroic});
     if(!g.m7)m7Init(g);
     for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
     const b=g.bossU.find(u=>u.mob===id),p=g.player;

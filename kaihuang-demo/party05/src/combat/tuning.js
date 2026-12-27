@@ -89,7 +89,7 @@ const KH_HEROIC = {
     tq_xiqu:235, tq_kunpeng:238, tq_xiangliu:185, tq_chen:246,
     tq_zhurong:215, tq_ge:238, tq_chiyou:246, tq_gonggong:242,
     nt_gargoyle:197, nt_wolf:188, nt_count:230, nt_witch:192,
-    nt_rider:198, nt_siren:208, nt_king:198, nt_dragon:242
+    nt_rider:198, nt_siren:208, nt_king:198, nt_dragon:270
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };

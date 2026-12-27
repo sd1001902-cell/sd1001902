@@ -17,6 +17,8 @@ function khRollSafe(g,u,tg,hold) {
   if (!khRollHot(g,u,x0,y0) && [50,100].some(d=>khRollHot(g,u,x0+u.mx*d,y0+u.my*d))) return false;
   // 场地外、墙、没开的门。撞上会被挤回来的都不翻
   if (!inBox(fightBox(g),x,y,u.r+2) || g.big && regionAt(g.map,x,y)!==regionAt(g.map,x0,y0)) return false;
+  // 黑龙战中，真身的位移会分帧执行。试探只用副本，不能排进实际移动队列。
+  if(g.crown&&g.night?.type==='nt_dragon')u={...u,px:x0,py:y0};
   u.x=x; u.y=y; clampB(g,u);
   const hit=len2(u.x-x,u.y-y)>1; u.x=x0; u.y=y0;
   const to={x,y};

@@ -35,15 +35,17 @@ function run(){
   function mapCheck(heroic){
     labels.length=0;
     raidAfterStage();
-    drawRaidMap(c,G,{x:10,y:10,w:96,h:74},false,0);
-    drawRaidMap(c,G,{x:10,y:10,w:420,h:260},true,0);
     const prefix=heroic?'英雄 · ':'';
     const start={night:'边境关卡',youdu:'黑山入口',tianqing:'伐木营'}[G.dgId];
     check.ok(labels.includes(prefix+G.dg.n+' · '+start));
-    if(start){
-      check.ok(labels.includes(prefix+start)&&labels.includes(G.dg.n));
-      check.ok(labels.includes((heroic?'英雄':'普通')+'  ·  首领 0/8'));
-    }else check.ok(labels.includes(prefix+G.region.n)&&labels.includes(prefix+G.dg.n));
+    // 幽都狱在小地图保留难度前缀，天倾和王庭绘卷用地名，难度统一显示在全图首领栏。
+    labels.length=0;
+    drawRaidMap(c,G,{x:10,y:10,w:96,h:74},false,0);
+    check.ok(labels.includes((G.dgId==='youdu'?prefix:'')+start));
+    labels.length=0;
+    drawRaidMap(c,G,{x:10,y:10,w:420,h:260},true,0);
+    check.ok(labels.includes(G.dg.n)&&labels.includes((G.dgId==='youdu'?'所在 · ':'')+start));
+    check.ok(labels.includes((heroic?'英雄':'普通')+'  ·  首领 0/8'));
   }
   // 先写一份只有普通记录的旧档。查看英雄空页也不能创建战绩。
   for(const dg of raids){const b=start(dg,false);mapCheck(false);finish(b,20,true)}

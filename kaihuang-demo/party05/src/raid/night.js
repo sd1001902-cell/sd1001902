@@ -1,24 +1,24 @@
 /* 永夜王庭。地形、召唤物、读条和队员的动作共享战斗时钟。
    战区自行调度多个技能。cast 只描述当前需要避让的读条，不暂停首领常规 AI。 */
-// 2026-12-19 压场招式上线，普通和英雄的远征手记都换新版，进本各弹一次。
-const NT_HERO_GUIDE='8',NT_GUIDE='7';
+// 王庭路线和黑龙四阶段重做后，普通和英雄的远征手记各重显一次。
+const NT_HERO_GUIDE='10',NT_GUIDE='9';
 // 集合石开战、开荒册与收藏页共用同一套英雄职责提示。
 const NT_HERO_DUTIES={
   nt_gargoyle:['双坦分拉，撞偏就拆甲，半血避余震','照看双坦，半血后躲碎岩余震','锁线侧闪再躲余震，撞偏速拆甲'],
   nt_wolf:['副坦接幼狼，猎索压不住幼狼合嚎','追猎前把血痕目标抬到八成血','被追者穿索跑远，其他人抢杀幼狼'],
   nt_count:['撕裂两层换坦，远离外圈血池','越过金线排池，盛宴逐次加重','越过金线排池，断虹吸，杀回巢血蝠'],
   nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
-  nt_rider:['骑阵两波都要躲，引冲锋撞金柱','骑阵前先抬血，落马后还有全场折返','先躲亮红的道再挪，冲锋点你就绕到金柱后'],
+  nt_rider:['躲开亮道，跟骑过桥，落马后接住亡兵','过桥时跟紧骑士，墓园里躲锁魂、照看坦克','横移躲冲锋，松开摇杆跟骑，落马后先清亡兵'],
   nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
-  nt_king:['把伪王拖离影卫，拖近会加快献星','治疗技能被偷会让伪王回血，盯紧影卫','打断、控制或击杀影卫，抢回技能'],
-  nt_dragon:['分队打本侧翼根，接光蓄满一秒','接光蓄满一秒，先躲余焰再群疗','破鳞折翼，跟光一秒，留爆发打龙心']
+  nt_king:['把伪王拖离影卫，拖近会加快献星','治疗技能被偷会让伪王回血，盯紧影卫','先亲自选中影卫，再打断、控制或击杀它'],
+  nt_dragon:['引爪护柱，两层换坦，重咬前开减伤','焚血前开减伤，留群疗应对咆哮余震','转火龙爪救人，跟光 1.5 秒再躲余焰，留爆发打龙心']
 };
 function khDutyNotes(id,heroic){
   return (heroic&&NT_HERO_DUTIES[id])||KH_DUTIES[id];
 }
 DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
-// 龙心只有 15 秒。坦克、治疗由玩家负责时，六个输出皆为 AI，补偿少一名手动爆发的差距。
+// 坦克、治疗由玩家负责时，六个输出皆为 AI，补偿少一名手动爆发的差距。
 const NT_HEART={dps:1.34,tank:1.60,heal:1.49};
 const NT_PERFECT_BONUS=15;
 const NT_CLOCK={
@@ -131,8 +131,14 @@ function ntArea(id){
     case 'nt_king':case 'nt_dragon':return NT_THRONE;
   }
 }
+// 击杀可能发生在王庭机制结算前或后。两处清场共享同一死亡时刻，断面与尸身保留到结算。
+function ntCrownFall(g){
+  const n=g.night;
+  if(n?.breach&&g.crownClimb?.phase==='ready'&&!g.crownFallen&&g.byId[n.b]?.alive===false)g.crownFallen={breach:n.breach,t:g.t};
+}
 function ntReset(g){
   const n=g.night;if(!n)return;
+  ntCrownFall(g);
   const b=g.byId[n.b];
   if(b){
     ntArea(n.type)?.reset?.(g,b,n);
@@ -279,6 +285,7 @@ function ntResult(g,yes,text,key){
   ntNote(g,yes,text);
 }
 function ntStart(g,b){
+  if(g.rideQuest&&g.rideQuest.b!==b.id)rqReset(g);
   if(g.night)ntReset(g);
   const type=b.mob,def=NT_CLOCK[type];
   const n=g.night={type,b:b.id,t0:g.t,stage:1,title:def[0],hero:roleOf(g.player),
@@ -316,6 +323,7 @@ function ntDamage(g,src,tg,d,o={}){
   if(!(d>0)||!b.alive)return 0;
   if(tg===b&&n.type!=='nt_dragon'){
     if(n.weak>g.t&&!o.khEcho)d*=n.weakK||1.38;
+    if(g.rideQuest?.b===b.id)d=rqDamage(g,b,d);
     if(n.armor>0){const absorbed=Math.min(n.armor,d);n.armor-=absorbed;d-=absorbed}
   }
   return Math.max(0,Math.round(d));
@@ -399,7 +407,7 @@ function ntTick(g,dt){
   if(g.state!=='play')return;
   ntArea(n.type).tick(g,b,n,dt);
   if(g.night!==n||g.state!=='play')return;
-  NT_TERROR.tick(g,b,n);
+  if(g.rideQuest?.b!==b.id||g.rideQuest.phase==='yard')NT_TERROR.tick(g,b,n);
   if(g.night!==n)return;
   for(let i=n.marks.length-1;i>=0;i--){
     if(n.marks[i].until<=g.t)n.marks.splice(i,1);

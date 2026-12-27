@@ -3,10 +3,14 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const raw=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(raw);
-function test(){
+function test(legacy){
   const ch=newChar('seal','human','mage','巡使');ch.lv=40;
   const ps=charStats(ch),id='night',bosses=raidBosses(id);
-  const make=(done=[],heroic=false)=>newDungeon(ps,id,517,{heroic,done});
+  const make=(done=[],heroic=false)=>{
+    const g=newDungeon(ps,id,517,legacy?{heroic,done,crown:false}:{heroic,done});
+    assert.equal(!!g.crown,!legacy);
+    return g;
+  };
   const m=make().map,put=(p,x,y)=>{p.x=p.px=x;p.y=p.py=y};
   assert.equal(m.zones.length,17);assert.equal(m.islands.filter(a=>a.prop==null).length,3);
   assert.equal(m.islands.filter(a=>a.prop!=null).length,31);
@@ -16,7 +20,10 @@ function test(){
     for(const a of m.islands)if(Math.abs(x-a.x)<a.r+r)assert(len2(x-a.x,y-a.y)>=a.r+r-.1,'穿越地标');
     for(const d of m.decks){
       if(x<d.x0||Math.sign(y)!==Math.sign(d.y))continue;
-      if(x<d.x1)assert(Math.abs(y-d.y)+r<=ntSpan(d,x)+.01,'越过桥沿');
+      if(!legacy&&d.dome&&x>=4610){
+        assert(ntRoomHas(CROWN_LANDING,x,y,r),'越过龙巢落脚边缘 '+[x,y]);
+        for(const v of CROWN_COLUMNS)assert(len2(x-v.x,y-v.y)>=32+r-.01,'穿越龙巢石柱');
+      }else if(x<d.x1)assert(Math.abs(y-d.y)+r<=ntSpan(d,x)+.01,'越过桥沿');
       else if(d.dome)assert(Math.hypot((x-d.dome.x)/(d.dome.w-r),(y-d.y)/(d.dome.h-r))<=1.0001,'越过穹顶');
     }
   }
@@ -51,15 +58,40 @@ function test(){
         p.mx=p.my=0;ntAtlasWalk(g);step(g,p);g.t+=TICK;
       }
       assert(!g.ntRoute&&raidPullTarget(g)===b,z.n+' 无法开打');
-      g.input.pull=1;g.input.ntPullId=b.id;raidMapTick(g,TICK);raidMapTick(g,TICK);
-      assert(g.seal?.closed&&g.seal.court===a);
-      for(const u of g.party)assert(u.sealIn&&ntRoomHas(a,u.x,u.y,u.r));
+      g.input.pull=1;g.input.ntPullId=b.id;
+      for(let j=0;j<180&&!g.seal?.closed;j++){g.t+=TICK;raidMapTick(g,TICK)}
+      assert(g.seal?.closed&&g.seal.court===a,JSON.stringify([b.mob,g.crownKing,g.crownClimb,b.combat,p.x,p.y,g.seal?.b]));
+      assert.equal(!!g.seal.rqOpen,!legacy&&b.mob==='nt_rider');
+      for(const u of g.party){
+        assert(u.sealIn);
+        if(g.seal.rqOpen)floor(u);
+        else assert(ntRoomHas(a,u.x,u.y,u.r));
+      }
       const F=fightBox(g);
       for(let i=0;i<16;i++){
         const t=i*PI/8,d=boxReach(F,a.x,a.y,t,p.r);
         put(p,a.x,a.y);p.x+=dcos(t)*(d+110);p.y+=dsin(t)*(d+110);
-        clampMap(g,p);assert(ntRoomHas(a,p.x,p.y,p.r));floor(p);
-        assert(Math.abs(dist(a,p)-d)<.1,z.n+' 封场偏离战斗边缘');
+        // 演武场留出追骑出口，龙巢龙颚判定圈大于人物可走区。两种边缘分别测量。
+        const hit={...p};ntRoomClip(a,hit,p.r);
+        assert(ntRoomHas(a,hit.x,hit.y,p.r));
+        assert(Math.abs(dist(a,hit)-d)<.1,z.n+' 机制边缘偏移');
+        clampMap(g,p);floor(p);
+        if(g.seal.rqOpen){
+          assert(p.x<=2800-p.r-10&&p.x>=0&&p.y>0,'破门前越过演武场出口');
+        }else if(!legacy&&a.zone===17){
+          const inner=ntRoomRay(CROWN_LEDGE,a.x,a.y,t,p.r);
+          let limit=inner;
+          for(const v of CROWN_COLUMNS){
+            const dx=v.x-a.x,dy=v.y-a.y,along=dx*Math.cos(t)+dy*Math.sin(t);
+            const cross=dx*Math.sin(t)-dy*Math.cos(t),radius=32+p.r;
+            if(along>0&&Math.abs(cross)<radius)limit=Math.min(limit,along-Math.sqrt(radius**2-cross**2));
+          }
+          assert(ntRoomHas(CROWN_LEDGE,p.x,p.y,p.r));
+          assert(Math.abs(dist(a,p)-limit)<.1,z.n+' 人物边缘偏移');
+        }else{
+          assert(ntRoomHas(a,p.x,p.y,p.r));
+          assert(Math.abs(dist(a,p)-d)<.1,z.n+' 封场偏离战斗边缘');
+        }
       }
       raidRespawn(g);assert(!g.seal&&g.state==='play'&&b.alive);
       for(const u of g.party){floor(u);assert(dist(u,g.door)<125)}
@@ -67,11 +99,24 @@ function test(){
         b.alive=false;b.hp=0;raidMapTick(g,TICK);
         const dest=ntShortcut(g);
         assert.equal(dest?.id,k===3?5-a.reg:4);
-        assert(ntTravel(g,dest));assert.equal(g.region,dest);
+        assert(ntTravel(g,dest));
+        if(!legacy)assert(g.crownTransfer);
+        for(let j=0;j<300&&g.crownTransfer;j++)tickG(g);
+        assert(!g.crownTransfer);assert.equal(g.region,dest);
       }
     }
   }
   const start=make(),open=make(bosses.slice(0,7)),p=open.player;
+  if(!legacy){
+    // 实景图不叠旧桥柱，所有有碰撞的摆件都要按脚点排序。追马期间使用专属场景。
+    const props=()=>{const list=[];ntDistrictCast(start,list,()=>true);return list.filter(row=>row[2].prop!=null)};
+    const marks=props();assert.equal(marks.length,31);
+    for(const a of start.map.islands)if(a.prop!=null)assert(marks.some(v=>v[0]===a.y&&v[2]===a));
+    for(const phase of ['run','grave','break','fall','crypt']){
+      start.rideQuest={phase,at:start.t};assert.equal(props().length,0);
+    }
+    start.rideQuest=null;
+  }
   // 新地标应避开首领战斗范围、支线出口、驻点、巡逻弧和路过的车队。
   for(const a of m.islands.filter(a=>a.prop!=null)){
     for(const b of m.arenas)assert(!ntRoomHas(b,a.x,a.y,-a.r-20),b.n+' 场地有障碍');
@@ -128,5 +173,5 @@ function test(){
   }
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
-vm.runInNewContext(raw.replace('/* party05-end */',()=> '('+test+')()'),env,{timeout:90000});
+vm.runInNewContext(raw.replace('/* party05-end */',()=> '[false,true].forEach('+test+')'),env,{timeout:180000});
 console.log('永夜王庭通过 17 区、272 条路线、双桥、三座中岛、31 处街巷实物、十人同行、普通英雄两翼顺序、封场、捷径和重整。');

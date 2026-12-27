@@ -1,0 +1,95 @@
+// 实景固定在场景坐标，摄影机只追随战斗。相邻场景叠边只烘焙一次。
+const CROWN_PLATE={2:'span01',3:'hunt01',4:'market01',6:'banquet01',9:'mirror01',13:'crypt',14:'choir01',16:'royal01'};
+const crownSheets=new WeakMap();
+function crownTile(img){
+  if(crownSheets.has(img))return crownSheets.get(img);
+  const w=img.naturalWidth,h=img.naturalHeight,cv=mkCv(w,h),c=cv.getContext('2d');
+  c.drawImage(img,0,0);c.globalCompositeOperation='destination-in';
+  const gr=c.createLinearGradient(0,0,w,0);
+  for(const [p,a] of [[0,0],[.035,.4],[.082,1],[.918,1],[.965,.4],[1,0]])gr.addColorStop(p,'rgba(0,0,0,'+a+')');
+  c.fillStyle=gr;c.fillRect(0,0,w,h);crownSheets.set(img,cv);return cv
+}
+function crownCustom(g,u){
+  if(u.mob==='nt_witch')return crownWitchHidden(g,u);
+  if(u.pk?.life==='bridge'&&!crownBridgeOpen(g))return true;
+  return (u.mob==='nt_dragon'||u.mob==='nt_jaw_scale'||u.mob==='nt_wing_joint'||u.mob==='nt_clutch')&&!!khVistaPic(g,'wyrm');
+}
+function crownGround(c,g,S,x0,y0,x1,y1){
+  ntSpireGround(c,g,S,x0,y0,x1,y1);
+  if(x1>3400&&y0<0)crownHorizon(c,g,x0,y0,x1,y1);
+  for(const z of g.map.zones){
+    const key=CROWN_PLATE[z.id];
+    if(!key||z.y-960>=y1||z.y+960<=y0||z.x+z.w/2+200<x0||z.x-z.w/2-200>x1)continue;
+    const img=khVistaPic(g,key);
+    c.save();c.beginPath();c.rect(-7000,z.y-960,14000,1920);c.clip();
+    if(z.id===13){
+      if(g.rideQuest?.phase==='crypt')rqLandscape(c,g,S,x0,y0,x1,y1);
+      else if(img&&ntLifeFlags(g).rider)c.drawImage(crownTile(img),3770,150,1900,1540);
+    }else{
+      let w=z.w+(z.id<=4?200:330),h=z.id===2?2640:1920;
+      let top=z.y+(z.id===2?-1240:z.id===4?-1102:-960);
+      if(img&&z.id===16){
+        // 上半部包含栏杆、墙体与三道台阶。把台阶底部以下的实心地坪铺到桥头。
+        const tex=crownTile(img),cut=Math.round(tex.height*.58),line=CROWN_HALL.line-z.y;
+        c.drawImage(tex,0,0,tex.width,cut,z.x-w/2,z.y-960,w,960+line+.6);
+        c.drawImage(tex,0,cut,tex.width,tex.height-cut,z.x-w/2,z.y+line,w,960-line);
+      }else if(img)c.drawImage(crownTile(img),z.x-w/2,top,w,h);
+      if(z.id<=4)crownOuter(c,g,z,x0,y0,x1,y1);
+      else crownPalace(c,g,z,x0,y0,x1,y1)
+    }
+    c.restore();
+  }
+}
+function crownZoom(g,x,y,z,near){
+  if(rqHere(g)&&g.rideQuest?.phase!=='crypt')return z;
+  const bridge=y>0?rqSoft((1050-Math.abs(x+4375))/530):0;
+  const top=y<0?rqSoft((x-3230)/1000):0;
+  const cross=g.ntLower!=null&&g.t-g.ntLower<2.3&&x>1600&&x<3700&&y<0;
+  const hall=y<0&&Math.abs(x-2625)<920;
+  const scale=hall?(g.crownKing?.phase==='ready'||!g.crownKing ? .463 : .425):(near?.515:.49);
+  if(crownAerie.active(g))return crownAerie.camera(g,x,y)[2];
+  if(y<0&&x>4250&&crownSiege.active(g)){
+    // 板面和前爪在相同投影下，要留出血条、团队框和摇杆的空间。
+    const p=rqSoft((x-4250)/950),q=g.crownClimb;
+    const wide=q.phase==='waiting'?0:rqSoft((q.time-2.1)/2);
+    return lerp(Math.min(z,.438),Math.min(.373+.025*wide,LW/1900,LH/995),p);
+  }
+  return Math.min(z,lerp(scale,cross?.39:.438,Math.max(bridge,top,cross?1:0)),LW/1360)
+}
+function crownFocus(g,x,y,fx,fy,z){
+  if(rqHere(g)&&g.rideQuest?.phase!=='crypt')return [fx,fy];
+  const west=y<0&&x<0,sky=y<0&&x>4800;
+  const a=g.map.arenas.find(a=>a.reg===regionAt(g.map,x,y)?.id&&Math.abs(a.x-x)<a.w+220);
+  if(a){
+    const k=rqSoft((a.w+210-Math.abs(x-a.x))/400);
+    const off=a.zone===2?136:a.zone===3?95:a.zone===17?124:115;
+    fx=lerp(fx,lerp(x,a.x,sky?.82:.58),k);
+    fy=lerp(fy,a.y-off+(y-a.y)*.27,k);
+    if(a.zone===16){
+      const q=g.crownKing;
+      const hold=q&&q.phase!=='ready';
+      // 入场把梯顶和队伍同框。开战后重心下移到大厅。
+      const step=hold?rqSoft(((g.byId[q.id]?.y??q.from)-q.from)/(q.to-q.from)):1;
+      const mid=lerp(-1190,-909,step);
+      fx=lerp(fx,a.x,.32*k);
+      fy=lerp(fy,mid+(y-a.y)*(hold?.11:.37),k);
+      if(hold)fy=Math.max(fy,y-110/(z*KY));
+    }
+  }else if(!g.boss)fx+=west?-50:50;
+  fx=clamp(fx,x-LW*.19/z,x+LW*.215/z);
+  const holding=a?.zone===16&&g.crownKing&&g.crownKing.phase!=='ready';
+  fy=clamp(fy,y-(holding?110:92)/(z*KY),y+95/(z*KY));
+  if(g.ntLower!=null&&x>1700&&x<3700&&y<0&&g.t-g.ntLower<2.85){
+    const age=g.t-g.ntLower;
+    fx=lerp(fx,Math.min(x+LW*.39/z,3620),rqSoft(age/.52)*rqSoft((2.85-age)/.72));
+  }
+  if(crownAerie.active(g))return crownAerie.camera(g,x,y);
+  if(y<0&&x>4300&&crownSiege.active(g)){
+    const p=rqSoft((x-4300)/1090),q=g.crownClimb;
+    const rise=q.phase==='waiting'?0:rqSoft((q.time-.68)/2.86);
+    fx=lerp(fx,clamp(5850+(x-5850)*.21,x-LW*.193/z,x+LW*.21/z),p);
+    const mid=-1025-rise*115+(y+925)*.12;
+    fy=lerp(fy,Math.max(mid,y-(LH*.265)/(z*KY)),p)
+  }
+  return [clamp(fx,-6890,6100),clamp(fy,-1470,1450)]
+}

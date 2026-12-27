@@ -129,7 +129,7 @@ function khDutyEvent(G, o) {
       // 首领已经在打输出或治疗，队友副坦只等两秒，再加反应正好三秒内接住。换坦照旧多等。
       const hit = G.byId[G.byId[D.id]?.target], loose = hit?.alive && !isTank(G, hit);
       D.taunt = G.t + (loose ? 2 : Math.max(5, (P.cds[sk] || 0) + 2));
-      khCall(G, 'taunt', (o.why === 'swap' ? '碎骨换坦' : o.why === 'swal' ? '队友被吞' : '首领转头了') + '，用「' + SK[sk].n + '」接住');
+      khCall(G, 'taunt', (o.why === 'swap' ? (G.night?.drake?'碎甲换坦':'碎骨换坦') : o.why === 'swal' ? '队友被吞' : '首领转头了') + '，用「' + SK[sk].n + '」接住');
       break;
     }
     case 'plague': {
@@ -333,13 +333,13 @@ const KH_REVIEW={
   wolf:['狼群追上了','穿过金索后继续拉远，先杀幼狼，血痕抬到八成'],
   coffin:['伯爵吸到了鲜血','血池排在外圈，拦下回巢血蝠，留打断给鲜血虹吸'],
   witch:['镜甲还在','转火银镜化身，引光穿过化身，锁定后横移'],
-  horse:['骑士没落马','引到金柱背后，锁定后侧移，落马时转火头颅'],
+  horse:['幽骑冲锋命中','躲开亮道，松开摇杆跟骑过桥，落马后躲锁魂'],
   note:['合唱压垮了团队','打断祷词，杀修女留青圈，进圈扛合唱，抬血过半'],
-  king:['影卫献星成功','转火影卫，打断、眩晕、定身或击杀都能拿回技能'],
+  king:['影卫献星成功','英雄先亲自选中影卫，再打断、眩晕、定身或击杀'],
   scale:['颚鳞未破','转火亮起的颚鳞，破鳞后找掩体避龙息'],
-  wing:['双翼未断','按左右队转火本侧翼根，躲开风刃'],
-  bell:['漏接晨光','队友接一三束，你接二四束，漏接还有一次补救'],
-  breath:['有人吃到龙息','破鳞落下掩体，入圈躲到龙息结束']
+  wing:['双翼未断','先打本侧翼根，先折翼的一队去后廊拉住锁链'],
+  bell:['漏接晨光','被点名就跟住晨光蓄满进度，队友接光时也要选用途'],
+  breath:['有人吃到龙息','把龙爪引离守火柱，破鳞后躲到完好的柱后']
 };
 function khReviewFault(g,key) {
   if(g.khDuty?.review && Object.hasOwn(KH_REVIEW,key))g.khDuty.review[key]=g.t;

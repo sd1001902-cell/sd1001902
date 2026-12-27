@@ -7,20 +7,26 @@ const assert=require('node:assert/strict');
 function trial(){
   sceneRaidMap=()=>{};
   // 旧教程标记首次进永夜应弹新版。只替代弹窗绘制，继续执行原来的已读回调。
-  let tutorial=0;
+  let tutorial=0,raidTutorial=0;
   popup=(title,html,actions)=>{
-    check.match(title,/英雄永夜王庭/);
-    check.match(html,/点目标，带队友转火/);
-    check.match(html,/三秒后队友跟进/);
-    const active=raidBosses('night').filter(id=>KH_PLANS[id]);
-    if(!active.length)check.match(html,/借力破石/);
+    if(G.dgId==='night'){
+      check.equal(title,(G.heroic?'英雄':'')+'永夜王庭 · 远征手记');
+      check.match(html,/清两翼，进王宫/);
+      check.match(html,/击败伪王后等吊桥落稳/);
+      check.match(html,/护柱避息，分队折翼/);
+      check.match(html,/救队友，接光破龙心/);
+      tutorial++;
+    }else{
+      check.equal(title,'十人团本 · 手动开荒');
+      check.match(html,/点目标，带队友转火/);
+      check.match(html,/三秒后队友跟进/);
+      raidTutorial++;
+    }
+    const active=raidBosses(G.dgId).filter(id=>KH_PLANS[id]);
     for(const id of active){
       const name=MOB[id].n.split('·').pop().trim();
       check.ok(html.includes('<b>'+name+'</b><span>'+KH_PLANS[id].name+'</span>'),id+' 新版首领指引未显示');
     }
-    check.match(html,/破鳞避息，分队折翼/);
-    check.match(html,/四钟与龙心/);
-    tutorial++;
     actions[0].fn();
   };
   loadGame();
@@ -46,12 +52,15 @@ function trial(){
         check.ok(raidTag(id,h).includes((h?'英雄':'普通')+' · '+i+'/8'));
         enterDungeon(id,h);
         check.equal(!!G.heroic,h);
+        check.equal(raidTutorial,1);
+        check.equal(localStorage.getItem('kh_party05_tut_raid'),'3');
         if(id!=='night')check.equal(khDutyNotes(boss,h),KH_DUTIES[boss]);
         if(id==='night'){
-          check.equal(tutorial,h?1:0);
+          check.ok(G.crown);
+          check.equal(tutorial,h?2:1);
           check.equal(khDutyNotes(boss,h),h?NT_HERO_DUTIES[boss]:KH_DUTIES[boss]);
           check.equal(khDutyNotes(boss,h).length,3);
-          check.equal(localStorage.getItem('kh_party05_tut_night'),h?'8':'7');
+          check.equal(localStorage.getItem('kh_party05_tut_night'),h?'10':'9');
           check.equal(PAUSED,false);
         }
         check.equal(G.party.length,10);
@@ -81,6 +90,11 @@ function trial(){
         check.equal(current(),after,'重进后丢失或重发');
         check.deepEqual(raidWeek(CH,h).done,done);
         check.deepEqual(raidWeek(CH,!h).done,prev);
+        if(id==='night'){
+          check.equal(raidTag(id,h),'T3 · '+(h?'英雄':'普通')+' · '+(i+1)+'/8');
+          check.equal(raidFrom(CH,id,h),i===7?-1:i+1);
+          check.equal(raidFrom(CH,id,!h),h?-1:0);
+        }
       }
       check.equal(raidFrom(CH,id,h),-1);
       const old=G;enterDungeon(id,h);
@@ -126,12 +140,33 @@ function trial(){
   check.equal(CH.khBook[boss].wins,1);
   check.equal(CH.dg[boss],2);
   check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
+  // 新一周先打东翼。中途离开应续打教堂，完成东翼后才能从西翼继续。
+  const night=raidBosses('night');
+  for(const h of [false,true]){
+    const other=raidWeek(CH,!h).done.slice();
+    for(const id of ['nt_gargoyle','nt_wolf','nt_rider'])raidMark(CH,id,h);
+    check.ok(saveGame());loadGame();
+    check.equal(night[raidFrom(CH,'night',h)],'nt_siren');
+    enterDungeon('night',h);
+    check.equal(G.region.id,3);
+    check.ok(G.crown&&G.gates[1]&&!G.gates[2]&&!G.gates[3]);
+    check.equal(G.bossU.find(b=>b.arena.reg===3)?.mob,'nt_siren');
+    check.equal(tutorial,2,'读过英雄手记后跨周再进王庭不应重复弹窗');
+    raidMark(CH,'nt_siren',h);
+    check.ok(saveGame());loadGame();
+    check.equal(night[raidFrom(CH,'night',h)],'nt_count');
+    enterDungeon('night',h);
+    check.equal(G.region.id,2);
+    check.ok(!G.gates[2]&&G.gates[3]);
+    check.deepEqual(raidWeek(CH,!h).done,other);
+    check.equal(CH.khLoot.length,48,'续打不应重发掉落');
+  }
 }
 const file=process.argv[2]||'index.html';
 const html=readFileSync(file,'utf8');
 const js=html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 版程序');
-const disk=new Map([['kh_party05_tut_raid','3'],['kh_party05_tut_night','7']]);
+const disk=new Map([['kh_party05_tut_raid','2'],['kh_party05_tut_night','7']]);
 const clock={now:new Date(2027,0,4).getTime()-1};
 const math=Object.create(Math);
 let seed=291;

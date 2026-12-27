@@ -464,10 +464,11 @@ const MEET = (() => {
       if(q.id==='youdu'&&roleOfChar(CH)==='heal'&&!CH.bar.includes(cure))note='疫潮要你来解，先把「'+SK[cure].n+'」放进技能栏';
       else if(!q.B.some(m=>role(m)==='dps'&&!CLS[m.c].auto?.melee))note='全近战输出，转火远处目标较难';
     }
-    if(q.D.raid&&q.heroic){
-      const next=q.D.stages[raidFrom(CH,q.id,true)]?.boss;
+    if(q.D.raid&&(q.heroic||q.id==='night')){
+      const next=q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss;
       const t=KH_HEROIC.enrage[next];
-      note=t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':khHeroRaidHint(q.id);
+      if(next==='nt_dragon')note='黑龙 4 分 30 秒狂暴 · 直接灭团';
+      else if(q.heroic)note=t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':khHeroRaidHint(q.id);
     }
     const hint=esc(q.hint||note);
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+

@@ -304,12 +304,9 @@ function popup(title, html, btns, cls) {
 function showTut(kind, done) {
   // 一格一张图，下面只留一句话；点哪格，底下才出那一格的细说明
   const heroicNight=kind==='night' && G?.heroic;
-  const C = CLS[CH.cls], rows = heroicNight ? [
-    ['hp','断桥决战','破鳞避息，分队折翼','前两阶段龙甲使本体有效生命提高 '+Math.round((khDragonPhaseK(heroicNight)-1)*100)+'%，剩 35% 血时解除。转火击碎颚鳞，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
-    ['skull','第十三响','四钟与龙心','35% 血起，45 秒内接四束光并压到一成血。'+(roleOfChar(CH)==='dps'?'前面有过关键失误，胸甲会变硬：错一次少打一半，错两次少打六成。':'')+'30% 血时黑龙狂暴，招式间隔缩短 15%，约每 6 秒全团受伤。你接第二、四束，跟圈一秒再躲余焰。漏接可补第五束，前四束全接龙心易伤 15%。英雄龙心有效生命提高 20%，最后 15 秒躲两道裂隙，开爆发打龙心。']
-  ] : kind === 'night' ? [
-    ['hp','断桥决战','破鳞避息，分队折翼','前两阶段龙甲使本体有效生命提高 '+Math.round((khDragonPhaseK(heroicNight)-1)*100)+'%，剩 35% 血时解除。转火击碎颚鳞，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
-    ['skull','第十三响','四钟与龙心','黑龙剩 35% 血时，45 秒内接四束光并压到一成血。队友接一、三束，你追二、四束，漏了有第五束。英雄前四束全接可多打 15% 龙心伤害。留好爆发，15 秒内击碎龙心。']
+  const C = CLS[CH.cls], rows = kind==='night' ? [
+    ['hp','黑龙攀城','护柱避息，分队折翼','把爪击引离守火柱，打碎颚鳞，在完好的柱后避息。碎甲两层换坦。七成血时分队打本侧翼根，先折翼的一队去后廊拉住锁链 1 秒，给另一队多争取 4 秒。'],
+    ['skull','永夜破晓','救队友，接光破龙心','咆哮前开减伤，黑焰放外侧，转火龙爪救人。35% 血起，51 秒内接齐四束光并打到 10%。'+(heroicNight?'跟圈走满 1.5 秒，再躲余焰。':'跟圈走到进度蓄满。')+'守护回血加盾，破甲每层让龙心多受 12% 伤害。龙心最多暴露 23 秒，开战满 270 秒狂暴灭团。']
   ] : kind === 'raid' ? [
     ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
@@ -334,7 +331,7 @@ function showTut(kind, done) {
   ];
   if(kind==='night'||kind==='raid'){
     const ids=raidBosses(kind==='night'?'night':G.dgId).filter(id=>KH_PLANS[id]);
-    rows.unshift(['zone','带队诀窍','点目标，带队友转火','打中目标或点头像，三秒后队友跟进，目标脚下的金圈就是进度。站位决定的机关看你的脚下。至少完成三轮，满足首领挑战条件可获称号或外观，条件写在开荒册的「团本挑战」里。'],
+    rows.unshift(kind==='night'?['zone','王庭路线','清两翼，进王宫','击败狼王后，从集市坐船去东西两翼。两翼都打完，坐升降台进王宫。到王座下方点「开打」，击败伪王后等吊桥落稳，再过桥迎战黑龙。']:['zone','带队诀窍','点目标，带队友转火','打中目标或点头像，三秒后队友跟进，目标脚下的金圈就是进度。站位决定的机关看你的脚下。至少完成三轮，满足首领挑战条件可获称号或外观，条件写在开荒册的「团本挑战」里。'],
       ...ids.map(id=>{const a=KH_PLANS[id];return ['skull',MOB[id].n.split('·').pop().trim(),a.name,(a.heroNotes&&G.heroic?a.heroNotes:a.notes).join('。')]}))
   }
   popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid'+(rows.length>7?' many':'')+'">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:kind==='raid'?'3':'2') } catch (e) { } done() } }]);

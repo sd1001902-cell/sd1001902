@@ -1,3 +1,9 @@
+// 先沿马厩实际边界裁剪，再画地面、读条进度、边线和掠过的骑影。
+function ntYardClip(c,a){
+  if(!a?.rim)return;
+  const [x,y]=W2S(a.x,a.y);
+  c.beginPath();ntArenaPath(c,a,x,y,VIEW.z,VIEW.z*KY);c.clip()
+}
 /* 永夜王庭 · 压场招式（2026-12-19 重做）。
    用户反馈：T3 首领像傻子，战斗程序化，团灭点单一；无头骑士冲锋画面那么大只冲两个小位置。
    每个首领在原有机制之外再按血量阶段轮换几种覆盖全场或大范围的招式：分两波冲过全场的骑阵和直线、
@@ -108,11 +114,18 @@ const NT_TERROR=(()=>{
   }
   // 整个场地按一个方向切成等宽的道，奇偶两组。
   function lanes(a,ang,w,parity){
-    const out=[],K=Math.ceil(a.r/w)+1,c=dcos(ang),s=dsin(ang),px=-s,py=c,half=a.r+60;
+    const out=[],c=dcos(ang),s=dsin(ang),px=-s,py=c;
+    // 骑阵覆盖整座凹形跑马场。用顶点在行进方向和横向的投影，避免场角超出旧半径。
+    let side=a.r,half=a.r+60;
+    if(a.boss==='nt_rider'&&a.rim)for(const [x,y] of a.rim){
+      side=Math.max(side,Math.abs(x*px+y*py));
+      half=Math.max(half,Math.abs(x*c+y*s)+60)
+    }
+    const K=Math.ceil(side/w)+1;
     for(let k=-K;k<=K;k++){
       if(((k%2)+2)%2!==parity)continue;
       const off=k*w;
-      if(Math.abs(off)>a.r+w*.5)continue;
+      if(Math.abs(off)>side+w*.5)continue;
       out.push({k:'strip',x:a.x+px*off-c*half,y:a.y+py*off-s*half,a:ang,len:half*2,hw:w*.5,lane:1});
     }
     return out;
@@ -418,7 +431,7 @@ const NT_TERROR=(()=>{
   function ready(g,b,n){
     if(n.cast)return false;
     if(b.mob==='nt_rider'&&n.head)return false;
-    if(b.mob==='nt_dragon'&&(n.stage>=3||n.split||b.ntPose==='fly'))return false;
+    if(b.mob==='nt_dragon'&&(n.pillars||n.breach||n.stage>=3||n.split||b.ntPose==='fly'))return false;
     if(g.khDuty?.wave)return false;
     if(g.zones.some(z=>z.team===0&&z.t>0&&z.s===b.id&&z.kind!=='cone'))return false;
     const m=n.manor,soon=t=>t>g.t&&t-g.t<8.6;
@@ -463,7 +476,10 @@ const NT_TERROR=(()=>{
   const room=(st,u,extra)=>snug(st,u)?u.r+(extra>6?8:4):u.r+extra;
   function score(g,b,u,st,x,y){
     const a=arenaOf(b);
-    if(len2(x-a.x,y-a.y)>a.r-34||a.edges&&!ntRoomHas(a,x,y,22))return 1e9;
+    if(a.concave&&b.mob==='nt_rider'){
+      // 凹角另一侧看似安全，但冲刺时可能被围栏卡住。
+      if(!ntRoomHas(a,x,y,22)||!ntRiderClear(a,u.x,u.y,x,y,u.r))return 1e9
+    }else if(len2(x-a.x,y-a.y)>a.r-34||a.edges&&!ntRoomHas(a,x,y,22))return 1e9;
     let v=len2(x-u.x,y-u.y)/Math.max(110,u.spd||150);
     if(unsafe(st.danger,x,y,room(st,u,16)))v+=40;
     if(unsafe(st.next,x,y,u.r+10))v+=2.2;
@@ -485,11 +501,12 @@ const NT_TERROR=(()=>{
     return v;
   }
   // 下一波要从这里走多远才安全：只给分数最好的几个点算，免得每拍算太多。
-  function escape(st,u,x,y){
+  function escape(st,u,x,y,a){
     if(!st.next.length||!unsafe(st.next,x,y,u.r+10))return 0;
     for(const r of [40,80,130,190])for(let i=0;i<8;i++){
       const t=i*TAU/8;
-      if(!unsafe(st.next,x+dcos(t)*r,y+dsin(t)*r,u.r+10))return r/Math.max(110,u.spd||150);
+      const X=x+dcos(t)*r,Y=y+dsin(t)*r;
+      if(!unsafe(st.next,X,Y,u.r+10)&&(!a?.concave||ntRiderClear(a,x,y,X,Y,u.r)))return r/Math.max(110,u.spd||150);
     }
     return 2;
   }
@@ -509,7 +526,7 @@ const NT_TERROR=(()=>{
     list.sort((p,q)=>p.v-q.v);
     let best=null,bv=1e9;
     for(const p of list.slice(0,8)){
-      const v=p.v+escape(st,u,p.x,p.y)*2.5;
+      const v=p.v+escape(st,u,p.x,p.y,b.arena)*2.5;
       if(v<bv){bv=v;best=p}
     }
     return best;
@@ -654,6 +671,7 @@ const NT_TERROR=(()=>{
   function ground(c,g,n,b,t,edgeOnly=false){
     const T=n.tr;if(!T?.list.length)return;
     c.save();c.lineJoin='round';
+    if(n.type==='nt_rider')ntYardClip(c,b.arena);
     for(const urgent of [false,true])for(const w of T.list){
       const current=w.waves.find(v=>!v.done);
       for(const v of w.waves){

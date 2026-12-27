@@ -426,17 +426,23 @@ const ntInk = (()=>{
       gem(0,-15,6,red);gem(0,18,4,gold)
     });end()
   }
-  function king(t,bite,cast,guard){
+  function king(t,bite,cast,guard,stride=0){
     if(guard){c.scale(.36,.415)}
     const bob=sin(t*2.6)*1.7;
     if(!guard)mantle(2,t,cast);
-    tile('regalia',-51,-103,102,106,()=>{
-      for(const j of pairs){at(0,0,0,j,1);
+    const swing=sin(stride);
+    for(const j of pairs){
+      const lift=max(0,j*swing);
+      at(-j*lift*3,-lift*11,j*lift*.05,j,1);
+      tile('regalBoot',-1,-64,53,67,()=>{
         p('M7 -49L26 -59L30 -29L35 -14L47 -8L47 -2L13 -2L5 -18Z',iron,2.5);
         p('M12 -29L29 -28L30 -20L17 -19L21 -14L16 -9Z M19 -7L35 -11L43 -5Z',steel);
         p('M10 -40L22 -45L32 -33L18 -20L7 -30Z',gold,2.4);
-        p('M12 -36L21 -40L27 -33L18 -24Z',bronze);end()
-      }
+        p('M12 -36L21 -40L27 -33L18 -24Z',bronze)
+      });end()
+    }
+    c.translate(2.9*swing,-2.6*swing*swing);
+    tile('regalia',-51,-103,102,106,()=>{
       p('M-24 -94L23 -95L38 -83L25 -55L35 -36L19 -41L0 -21L-18 -42L-33 -35L-23 -54L-33 -84Z',coal,2.9);
       for(const j of pairs){
         at(0,0,0,j,1);
@@ -685,13 +691,94 @@ const ntInk = (()=>{
 
 
 
+  // 马鞍上的青焰、血红披风与胸前宝石沿用同一套配色。盾和刀分别随肩转动。
+  function riderFoot(t,m,bite,cast,rise){
+    const lean=1-rise*rise*(3-2*rise),step=sin(t*9)*m;
+    const lift=abs(step)*3,bob=1.45*sin(t*3)-lift;
+    at(0,0,lean*.14,1,1-.22*lean);
+    at(-14,-93+bob,-.12+.063*sin(4*t)+.3*m);
+    tile('ntWarMantle',-91,-13,119,110,()=>{
+      p('M6 -7Q-21 5 -49 3L-33 11Q-60 20 -83 11L-72 23L-86 29Q-70 39 -61 34L-79 57L-46 45L-61 76L-47 71L-57 93L-32 74L-18 82L7 71L19 85L22 40L8 9Z',rust,3);
+      p('M-6 3Q-41 27 -72 21L-53 31L-65 46L-26 26L-43 43L-52 63L-26 47L-10 52L-20 77L1 61L5 7Z',red);
+      p('M-7 5Q-30 25 -64 23M-38 36L-31 32L-49 58L-30 48M-49 79L-38 69',null,2.1,'#ff9964');
+    });end();
+    for(const j of pairs){
+      const foot=step*j;
+      at(j*17+foot*8,-max(0,foot)*8,-.06*j,j,1);
+      tile('ntIronBoot',-20,-65,48,69,()=>{
+        p('M-17 -58L6 -55L11 -37L15 -12L24 -7L25 0L-7 0L-11 -16L-10 -29Z',iron,2.9);
+        p('M-6 -25L9 -28L11 -14L2 -11L10 -8L15 -9L21 -5L0 -4L-5 -10Z',steel);
+        p('M-5 -13L0 -9L15 -13M4 -8L20 -6',null,2.3,edge);
+        p('M-12 -36L7 -48L15 -39L14 -30L0 -22L-11 -26Z',steel,2.5);
+        p('M-7 -34L8 -42L11 -39L-1 -32Z',gold);
+        p('M-4 -28L10 -35L0 -25Z',cyan)
+      });end()
+    }
+    at(0,bob+5*lean,.24*lean+.056*bite);
+    tile('ntBlackHarness',-39,-106,83,88,()=>{
+      p('M-32 -92L-10 -100L18 -100L34 -92L22 -58L34 -34L18 -38L5 -21L-16 -35L-31 -30L-19 -57Z',iron,3.2);
+      p('M-28 -88L3 -94L29 -88L20 -68L6 -62L-11 -66L-20 -74ZM-21 -46L-2 -52L4 -32L-13 -42L-25 -37Z',steel);
+      p('M-23 -86L6 -79L27 -91L18 -75L8 -66L-10 -72ZM-18 -63L4 -57L21 -64L19 -54L4 -49L-19 -54Z',bronze,2);
+      p('M-22 -87L6 -79L27 -91L18 -80L6 -72L-9 -77ZM-16 -61L4 -56L19 -61L17 -57L3 -52L-15 -57Z',gold);
+      p('M-6 -49L8 -46L16 -49L6 -27L-1 -36Z',red,1.8);
+      gem(6,-76,8,cyan);gem(4,-55,5,red);
+      p('M-19 -100L-2 -104L18 -102L23 -94L10 -89L-12 -90Z',gold,2.6);
+      oval(1,-99,16,4.6,black,1.5);
+    });
+    for(const j of pairs){
+      at(j*29,-88,j*(.03*sin(t*3+j)+.28*cast-.14*bite),j,1);
+      p('M-6 -4L13 -10L21 0L20 12L30 20L26 37L8 40L-1 22L4 16Z',iron,2.7);
+      p('M0 12L19 7L17 18L10 25L22 18L26 23L7 32L3 24Z',steel);
+      if(j===1){
+        const turn=.49-.48*cast+1.1*bite+.044*sin(3*t)+1.1*lean;
+        at(18,30,turn,.93);
+        tile('ntExecutioner',-22,-95,53,119,()=>{
+          p('M-4 20V-16H4V20Z',bronze,2.4);
+          p('M-8 -16L-12 -50L-5 -46L-10 -66L1 -61L1 -75L18 -91Q7 -66 18 -52L23 -55Q23 -28 9 -14Z',iron,3);
+          p('M-5 -20L-7 -43L1 -38L-6 -60L5 -53L5 -72L14 -84Q7 -58 14 -51L6 -49L15 -42L7 -26Z','#2186b3');
+          p('M9 -67Q7 -54 17 -48L12 -48L20 -42Q18 -25 7 -20L6 -32L13 -36L6 -40L3 -48Z',cyan);
+          p('M13 -48L20 -51L18 -37L15 -30L17 -41ZM5 -61L7 -52L-1 -48Z',white);
+          p('M-19 -26L-7 -22L2 -25L13 -22L21 -31L19 -19L5 -11L-3 -11L-16 -15Z',gold,2.4);
+          gem(2,-17,6,cyan);gem(0,16,4,gold);
+        });end()
+      }
+      tile('ntSpur',-15,-27,48,72,()=>{
+        p('M-12 -8L-6 -19L11 -16L24 -24L21 -9L30 3L24 3L25 13L5 16L-9 10Z',iron,2.8);
+        p('M-8 -6L-3 -15L9 -12L19 -17L17 -8L24 -1L17 -4L15 4L5 7L-4 4Z',steel);
+        p('M-9 2L4 8L23 1L22 7L5 13L-8 8Z',gold,1.6);
+        p('M-9 -6L-5 -16L11 -13L1 -12Z',edge);
+        gem(6,-4,5,cyan);
+        p('M5 30L22 22L30 29L27 40L13 42L5 36Z',iron,2.3);
+        p('M9 31L25 26M13 34L17 39M19 32L23 38',null,2,edge);
+      });
+      if(j===-1){
+        p('M-8 9L13 4L32 19L26 41L15 56L-6 42Z',iron,3);
+        p('M-4 14L12 8L27 20L21 34L12 46L-2 37Z',steel,2.1,gold);
+        p('M0 21L8 14L7 29L14 34L21 22L24 27L15 41L4 34Z',ink);
+        gem(12,22,6,cyan)
+      }
+      end()
+    }
+    halo(1,-111,39,'#1b9cff',.66);
+    fire(-9,-101,.79,t+.4,'#327dda',cyan);
+    fire(10,-100,.86,t+2.8,'#2a83ae',mint);
+    fire(0,-99,1.45+.12*cast,t,'#40cafa','#d5ffff');
+    for(let j=0;j<4;j++){
+      const s=(t*.8+.28*j)%1;
+      c.save();c.globalAlpha*=sin(PI*s);
+      star(-11+7*j+9*sin(5*s+j),-111-30*s,1.9+1.4*sin(PI*s),j&1?cyan:white);
+      c.restore()
+    }
+    end();end()
+  }
+
   function draw(g,x,y,id,o){
     c=g;c.save();const k=(o.s||1)*1.5,t=o.t||0,u=o.actor,pose=u?.ntPose||'',state=o.bs||{};
     const bite=max(state.mouth||0,(u?.act==='atk' || o.act==='atk')?sin(PI*min(1,max(0,(u?.actT||o.at||0)/.48))):0);
     const cast=pose==='cast'||pose==='breath'||u?.bc||o.act==='cast'||o.act==='raise'?1:0;
     const mv=min(1,o.mv||0),dead=o.dead||0;
     c.translate(x,y);c.scale(k*(o.dir||1)*(1+dead*.05),k*(1-.48*dead));c.lineJoin=c.lineCap='round';
-    if(pose==='down'){c.scale(1,.72);c.rotate(.11)}
+    if(pose==='down'&&!u?.rqFoot){c.scale(1,.72);c.rotate(.11)}
     if(dead)c.globalAlpha*=1-dead*.54;
     switch(id){
       case 'nt_twin':case 'nt_gargoyle':gargoyle(t,mv,bite,pose,id==='nt_twin',u?.ntBroken);break;
@@ -704,12 +791,15 @@ const ntInk = (()=>{
       case 'nt_count':if(pose==='hide'){c.globalAlpha*=.54;for(const j of pairs){at(23*j,-48+sin(t*3)*11,0,j,1);bat(t+j);end()}}else count(t,bite,cast);break;
       case 'nt_siren':case 'nt_choir':case 'nt_witch':voices(t,id,cast,bite);break;
 
-      case 'nt_guard':case 'nt_king':king(t,bite,cast,id==='nt_guard');break;
+      case 'nt_guard':case 'nt_king':king(t,bite,cast,id==='nt_guard',u?.crownStride);break;
       case 'nt_head':at(0,-19+.8*sin(t*3),.07*sin(t*3),.63);helm(t,true);end();break;
 
       case 'nt_husk': case 'nt_dragon':dragon(t,max(bite,state.mouth||0),pose,id==='nt_husk');break;
 
-      case 'nt_rider':rider(t,mv,bite,pose==='down');break;
+      case 'nt_rider':
+        if(u?.rqFoot)riderFoot(t,mv,bite,cast,u.rqRise||0);
+        else rider(t,mv,bite,pose==='down');
+        break;
 
 
       default:bat(t)

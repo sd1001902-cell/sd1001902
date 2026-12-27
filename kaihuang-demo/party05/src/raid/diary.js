@@ -320,7 +320,7 @@ const khRaidDiary = (() => {
       (r?.wins?'已击杀 '+esc(r.wins)+' 次':r?'开荒中':'尚未挑战')+'</small></div>'+
       (r ? '<div class="kr-title"><span>挑战 '+esc(r.tries)+' 次　团灭 '+esc(r.wipes)+' 次'+(r.retreats?'　撤退 '+esc(r.retreats)+' 次':'')+'</span></div><small>首次挑战　'+day(r.first)+'</small>' :
         '<small>战斗开始后，自动记下本次开荒。</small>')+'</div></div>';
-    const rage=heroic?'<div class="kr-note">开战 '+point(KH_HEROIC.enrage[id])+' 后狂暴，伤害 ×2.5。再过 '+KH_HEROIC.grace+' 秒仍未击败首领，全团覆灭。</div>':'';
+    const rage=id==='nt_dragon'?'<div class="kr-note">开战满 270 秒（4 分 30 秒）黑龙狂暴，直接灭团。龙心最多暴露 23 秒。</div>':heroic?'<div class="kr-note">开战 '+point(KH_HEROIC.enrage[id])+' 后狂暴，伤害 ×2.5。再过 '+KH_HEROIC.grace+' 秒仍未击败首领，全团覆灭。</div>':'';
     const note = rage+(tip ? '<div class="kr-note">你的职责　'+esc(tip)+'</div>' : '');
     if (!r) return top+note+'<div class="kr-note">周一重置团本进度，开荒册会一直留在这个角色的存档里。</div>';
     const tabs = '<div class="kr-sum">'+[['best','战绩',true],['last','上次团灭',r.last],['first','首杀阵容',r.roster]].map(([key,name,on])=>'<button data-view="'+key+'" aria-pressed="'+(key===mode)+'"'+(on?'':' disabled')+'>'+name+'</button>').join('')+'</div>';

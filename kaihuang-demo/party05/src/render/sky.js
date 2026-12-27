@@ -250,6 +250,7 @@ const nightOverlay = (()=>{
   }
   function fault(c,m,g,t,x,y,r){
     if(m.kind==='scar'){
+      if(g.crown)return; // 穹顶分开的两半石台已经在黑龙身后绘制断口。
       const hh=(g.byId[g.night.b]?.arena?.r||480)*KY*VIEW.z;
       const half=14*VIEW.z;
       c.fillStyle='#120f20dc';c.fillRect(x-half,y-hh,2*half,2*hh);
@@ -376,7 +377,7 @@ const nightOverlay = (()=>{
     const detail=ntArea(n.type)?.status?.(g,b,n)||n.title;
     const labelText=msg||detail;
     if(!labelText)return;
-    const left=msg&&msg!==detail?detail:'';
+    const left=msg&&msg!==detail&&!g.rideQuest?detail:'';
     let y=31+(HUD.stH||0)+(b.bc||b.stun>0&&b.act==='stag'?19:0);
     if(FX.banner&&y>42)y=97;
     const end=urgent?0:n.until>g.t?n.until:n.weak>g.t?n.weak:0;
@@ -430,6 +431,6 @@ function drawNightTop(c,G,t){
   if(!n||!b?.alive||n.b!==b.id||HUD.mapBig)return;
   c.save();ntArea(n.type)?.top?.(c,G,n,b,t);c.restore();
 }
-function drawNightHud(c,G,t){nightOverlay.hud(c,G,t)}
+function drawNightHud(c,G,t){nightOverlay.hud(c,G,t);if(G.night?.drake&&!HUD.mapBig)ntDawnHud(c,G)}
 function nightHasGoal(G){return nightOverlay.active(G)}
 

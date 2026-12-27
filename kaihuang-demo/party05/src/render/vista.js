@@ -1,6 +1,31 @@
 // 战场图由实际房间和通路投影。每次进本独立持有图片，异步请求不写入存档或战斗状态。
 const KH_VISTA_MATERIALS={
   night:{
+    span01:'@@base64(art/lands/spire/span01.webp)@@',
+    hunt01:'@@base64(art/lands/spire/hunt01.webp)@@',
+    market01:'@@base64(art/lands/spire/market01.webp)@@',
+    canal01:'@@base64(art/lands/spire/canal01.webp)@@',
+    banquet01:'@@base64(art/lands/spire/banquet01.webp)@@',
+    mirror01:'@@base64(art/lands/spire/mirror01.webp)@@',
+    choir01:'@@base64(art/lands/spire/choir01.webp)@@',
+    royal01:'@@base64(art/lands/spire/royal01.webp)@@',
+    dome:'@@base64(art/lands/spire/dome.webp)@@',
+    sky:'@@base64(art/lands/spire/sky.webp)@@',
+    maw:'@@base64(art/lands/spire/maw.webp)@@',
+    grasp:'@@base64(art/lands/spire/grasp.webp)@@',
+    citadel:'@@base64(art/lands/spire/citadel.webp)@@',
+    torn:'@@base64(art/lands/spire/torn.webp)@@',
+    wyrm:'@@base64(art/lands/spire/wyrm.webp)@@',
+    grave:'@@base64(art/lands/spire/grave.webp)@@',
+    street:'@@base64(art/lands/spire/street.webp)@@',
+    crypt:'@@base64(art/lands/spire/crypt.webp)@@',
+    shaft:'@@base64(art/lands/spire/shaft.webp)@@',
+
+    yard:'@@base64(art/lands/spire/yard.webp)@@',
+    brook:'@@base64(art/lands/spire/brook.webp)@@',
+    course:'@@base64(art/lands/spire/course.webp)@@',
+    stock:'@@base64(art/lands/spire/stock.webp)@@',
+    road:'@@base64(art/lands/spire/road.webp)@@',
     props:'@@base64(art/lands/spire/props.webp)@@',
     atlas:'@@base64(art/lands/spire/atlas.webp)@@',
     1:'@@base64(art/lands/spire/gate.webp)@@',
@@ -315,6 +340,7 @@ function khVistaDetails(g,list,vis){
   };
   if(g.dgId==='night'){
     for(const a of m.islands)if(a.prop!=null&&vis(a.x,a.y,250))list.push([a.y,37,a]);
+    if(g.crown)return; // 实景长桥已有自己的桥栏与支柱。
     const d=m.decks[0];
     for(const x of [d.x0+328,d.x1-328])for(const y of [-1,1])add(x,d.y+y*(d.half+49),43,1,x>d.x0+500,155);
     return

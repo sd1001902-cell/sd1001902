@@ -56,10 +56,18 @@ function scenes(){
         FX.banner=null;FX.shake=0;HUD.mapBig=false;draw('spawn');
         HUD.mapBig=true;draw('map');HUD.mapBig=false;
       }
-      g.t=17;g.party.forEach((u,i)=>{u.x=u.px=b.x+(i%5-2)*56;u.y=u.py=b.y+85+Math.floor(i/5)*84});
+      // 伪王开场在楼上，黑龙在城垛外。队伍要站在可行走的战场内等首领入场。
+      assert(g.crown,'默认入口未启用王庭新战场');
+      g.t=17;g.party.forEach((u,i)=>{u.x=u.px=b.arena.x+(i%5-2)*56;u.y=u.py=b.arena.y+85+Math.floor(i/5)*84});
       for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
-      p.target=b.id;g.input.pull=1;raidMapTick(g,TICK);raidMapTick(g,TICK);
-      g.seal.closed=1;for(const u of g.party)u.sealIn=1;
+      assert.equal(raidPullTarget(g)?.id,b.id,mob+' 不在开怪范围');
+      p.target=b.id;g.input.pull=1;g.input.ntPullId=b.id;
+      for(let j=0;j<Math.ceil(10/TICK)&&!g.seal?.closed;j++){
+        step();
+        if(g.crownKing?.phase==='walk'||g.crownClimb?.phase==='climb')
+          assert(!g.seal&&!b.combat,mob+' 入场期间提前开战');
+      }
+      assert(b.combat&&g.seal?.b===b.id&&g.seal.closed,mob+' 入场或封场失败');
       CAM.x=p.x;CAM.y=p.y-95;b.hp=Math.floor(b.hpMax*(mob==='nt_dragon'?.99:.44));
       ntStart(g,b);NT_TERROR.mute(g.night);FX.banner=null;FX.shake=0;
       const n=g.night;

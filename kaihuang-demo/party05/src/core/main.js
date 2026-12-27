@@ -88,6 +88,7 @@ function khPressBurst(){
 }
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
+  if(!HUD.mapBig&&G.night?.drake&&ntDawnTouch(G,p))return;
   if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
   if (HUD.mapBig) {
     if(khHasAtlas(G))return ntAtlasDown(G,p,e);
@@ -351,7 +352,7 @@ function metaEvents() {
       // 过桥只切换本区的统计基准，镜头、行走和全程战绩连续。
       khStageStart(); meterSnap();
       break;
-    case 'clear': dirty = true; if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break; }      /* 秘境首领不走整箱掉落，只判定核心橙装（gear/orange.js） */ if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
+    case 'clear': if(G.rideDemo && !G.crown && e.boss==='nt_rider')break; dirty = true; if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break; }      /* 秘境首领不走整箱掉落，只判定核心橙装（gear/orange.js） */ if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
     case 'wipe':
       if(dg&&!G.khRetreat&&!e.retreat){
         const w=G.big?G.khWipe:null;

@@ -9,7 +9,8 @@ function swap(){
   function battle(cls,heroic,seed){
     const ch=newChar('seal','human',cls,'断桥');ch.lv=40;lvLearn(ch);
     const list=raidBosses('night'),done=list.slice(0,list.indexOf('nt_dragon'));
-    const g=newDungeon(charStats(ch),'night',seed,{from:0,done,heroic});
+    // 旧版单次噬咬触发强制换坦。正式两层换坦与延迟接怪见文件末尾。
+    const g=newDungeon(charStats(ch),'night',seed,{crown:false,from:0,done,heroic});
     const b=g.bossU.find(u=>u.mob==='nt_dragon'),p=g.player;
     g.t=4;
     for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
@@ -50,4 +51,15 @@ function swap(){
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.rounds=('+swap+')()'),env,{timeout:30000});
-console.log('通过 · 战士、圣骑士当坦克打普通和英雄黑龙，换坦后仇恨稳住，共',env.rounds,'组');
+console.log('通过 · 旧版战士、圣骑士当坦克打普通和英雄黑龙，换坦后仇恨稳住，共',env.rounds,'组');
+
+// 正式入口固定阵容，从桥头走进开场，比较正常换坦和故意延误一次接怪。
+const probe=(fault)=>JSON.parse(require('node:child_process').execFileSync(process.execPath,
+  [require('node:path').join(__dirname,'crown-balance.cjs'),process.argv[2]||'index.html'],
+  {encoding:'utf8',env:{...process.env,Q:'1',SEED:'45119',ROLE:'hunter',SPEC:'0',PLAN:'auto',OMIT:fault}}));
+const normal=probe(''),late=probe('late'),d=late.probe;
+assert(normal.win&&normal.stats.swaps>=2&&normal.maxStacks===2,'正常换坦应能在两层交接并通关');
+assert(d.occurred&&d.needAt<=d.blockedAt&&d.blockedAt<d.biteAt&&d.retakeAt>=d.biteAt);
+assert(d.victim===d.tank&&d.tank!==d.relief&&d.stacks===3&&late.maxStacks>=3,'延误会让原坦吃到第三层碎甲');
+assert(late.swaps.some(([t,id])=>t>=d.biteAt&&t<=d.retakeAt+.1&&id===d.relief),'解除延误后应由副坦接手');
+console.log('通过 · 正式黑龙正常换坦',normal.stats.swaps,'次，延误接怪时原坦吃到第三层碎甲');

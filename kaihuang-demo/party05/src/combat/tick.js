@@ -46,7 +46,16 @@ function unitUpdate(G, u, dt) {
     if (u.stk.id === 'charge' && u.t2s) u.t2s.dis = 0;
     u.stk = null;
   }
-  if (u.pet && u.alive) petTick(G, u, dt);
+  if (u.pet && u.alive) {
+    if(!G.crown||!crownPetRoute(G,u,dt))petTick(G,u,dt);
+    if(G.crown){
+      crownHallBound(u.pet,8);
+      if(u.pet.x>=4610&&u.pet.y<0&&crownOnLedge(G)){
+        ntRiderClip(G.seal?.court?.zone===17||G.crownFallen?crownWalkable(G):CROWN_LANDING,u.pet,8);
+        crownColumnClip(G,u.pet,8);
+      }
+    }
+  }
   if (u.t2 && u.alive) tal2Tick(G, u, dt);      /* 天赋第二层以后每一拍的事（21_tal2.js） */
   for (let i = u.buffs.length - 1; i >= 0; i--) {
     const bf = u.buffs[i];
@@ -64,11 +73,12 @@ function unitUpdate(G, u, dt) {
   if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resRegen * dt * (u.team === 0 && G.pb.r_oil > 0 ? 1.1 : 1));
   if (u.team === 0 && G.calm > 4) { u.hp = Math.min(u.hpMax, u.hp + u.hpMax * .07 * dt); if (u.cls === 'warrior') u.res = Math.max(0, u.res - 4 * dt); else if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resMax * .06 * dt) }
   u.moving = 0;
-  if (u.dash) {
+  const rushing=G.crown&&u.team===0&&crownRushStep(G,u,dt);
+  if (!rushing&&u.dash) {
     const tg = G.byId[u.dash.tid]; u.dash.t += dt;
     if (!tg || !tg.alive || u.dash.t > .8) u.dash = null;
-    else { const dx = tg.x - u.x, dy = tg.y - u.y, d = len2(dx, dy), stop = tg.r + u.r + 8; if (d <= stop + 2) u.dash = null; else { const st = Math.min(1500 * dt, d - stop); u.x += dx / d * st; u.y += dy / d * st; u.face = datan2(dy, dx); u.moving = 1; u.walk += st * .11 } }
-  } else if ((u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
+    else { const dx = tg.x - u.x, dy = tg.y - u.y, d = len2(dx, dy), stop = tg.r + u.r + 8; if (d <= stop + 2) u.dash = null; else { const st = Math.min((G.crown&&u.team===0&&G.night?.type==='nt_dragon'?CROWN_RUSH:1500) * dt, d - stop); u.x += dx / d * st; u.y += dy / d * st; u.face = datan2(dy, dx); u.moving = 1; u.walk += st * .11 } }
+  } else if (!rushing && (u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
     if (u.cast&&!khOrSkate(G,u,u.cast.id)) cancelCast(G, u);
     let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1);
     // 普通本的六段过渡区域没有守卫。清场后只加快队伍自动赶路，进场或摇杆接管即恢复。
@@ -82,8 +92,14 @@ function unitUpdate(G, u, dt) {
     { const s2 = sp * (u.team === 0 && G.pb.h_horn > 0 ? 1.08 : 1); u.x += u.mx * s2 * dt; u.y += u.my * s2 * dt } u.moving = 1; u.walk += sp * len2(u.mx, u.my) * dt * .11;
     if (u.team === 0 || !u.combat) u.face = datan2(u.my, u.mx);
   }
+  const tx=u.x,ty=u.y;
   clampB(G, u);
+  if(rushing&&(Math.abs(tx-u.x)+Math.abs(ty-u.y)>.001))delete G.night.crownRush[u.id];
   const b = G.boss; if (b && u !== b && b.alive) { const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy), min = b.r * .8 + u.r * .6; if (d < min) { if (d < .01) u.y += min; else { u.x = b.x + dx / d * min; u.y = b.y + dy / d * min } } }
+  // 首领的实体挤开人物后再约束一次，防止脚点跨过王座地坪的后沿。
+  // 与 clampMap 的封场名单一致。其他区域仍然更新，不能把待战的黑龙和过桥守军拉进王座。
+  if(G.crown&&G.seal?.closed&&G.seal.court?.zone===16&&u!==b&&
+      (u.team===0?u.sealIn:u.sumBy===G.seal.b))ntRoomClip(G.seal.court,u,u.r);
   if (u.team !== 0) return;
   // 强化过期时不把原来的预按降为一次昂贵的普通读条。
   if(u.queue?.khProc && u.queue.khProc!==khReady(G,u.queue.id,khPartyUnit(G,u)?u:G.player))u.queue=null;
@@ -124,6 +140,7 @@ function unitUpdate(G, u, dt) {
   if (u.cls === 'warrior' && u.res >= WAR_OVF.at && u.lv >= WAR_OVF.lv && roleOf(u) === 'dps' && tg.alive) warOverflow(G, u, tg);      /* 怒溢：输出战士怒气快满时，这一下普攻多耗怒、多砍一截（21_tal2.js） */
 }
 function tickG(G) {
+  if(G.crownTransfer&&crownTransitTick(G))return;
   if(G.bp&&G.state!=='play')bpEnd(G,false);
   if (G.raid) { G.auto = false; G.manual = true; G.player.chase = null }
   if(G.state!=='play'){
@@ -167,6 +184,7 @@ function tickG(G) {
   for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') {
     if(G.tw)twGuide(G,u);else if(G.stage?.fork)ksStarWaypoint(G,u);
     if(G.ydRaid&&u===P)ydStep(G);
+    if(G.rideQuest&&u.team===0)rqMotion(G,u);
     unitUpdate(G, u, dt)
   } }
   // 飞行物
@@ -194,6 +212,9 @@ function tickG(G) {
     const z = G.zones[i]; z.t -= dt; if (z.t > 0) continue;
     if (z.kind === 'soak') { G.zones.splice(i, 1); soakHit(G, z); if (G.state !== 'play') break; continue }
     G.zones.splice(i, 1); const src = G.byId[z.s] || null; ev(G, { k: 'boom', x: z.x, y: z.y, r: z.r || z.len, kind: z.kind, a: z.a, half: z.half, len: z.len, w: z.w, star: z.star ? 1 : 0 });
+    if(z.rqHonor&&G.crown&&G.bp?.id==='nt_rider'&&G.bp.boss===src){
+      G.bp.triple=G.rideQuest?.checks===3&&P.alive&&!inZone(z,P.x,P.y,0);
+    }
     if (G.khDuty && P.alive && z.kh && inZone(z, P.x, P.y, 0)) {
       if (z.kh === 'cloud') khCall(G, 'cloud', '没躲开疫云，净化后尽快移开', -1);
       else if (z.kh === 'spread') khCall(G, 'spread', '站在原地吃到余震，先散开', -1);
@@ -277,7 +298,12 @@ function fieldTick(G, dt) {
 /* @include combat/five-map.js */
 /* ---------- 副本 ---------- */
 function newDungeon(ps, id, seed, opts) {
-  if (DUNGEON[id].size > 5) return newRaid(ps, id, seed, opts);      /* 十人团本（首领的机制（三）一段） */
+  if (DUNGEON[id].size > 5) {
+    const g=newRaid(ps,id,seed,opts);
+    // 王庭的主城、集合石和周进度续打共用新战场。显式关闭只用于旧路线的本地回归。
+    if(id==='night'&&!opts?.ks&&opts?.crown!==false)crownSetup(g);
+    return g
+  }      /* 十人团本（首领的机制（三）一段） */
   const G = baseG('dungeon', seed, opts), DG = opts?.ks ? ksDungeonDef(id) : DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1; G.hpT = dgTalK(id); // 五人本全队同等承伤，不加载十人战的队友修正。
   if (opts?.ks) ksInit(G, id, opts.ks);      /* 山海秘境：满级的本，按层数缩放（raid/keystone.js） */
   const dps = ['mage', 'hunter', 'rogue'].filter(c => c !== ps.cls), bs = c => botSheet(c, L, ps.fac);

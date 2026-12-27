@@ -28,6 +28,7 @@ async function run(){
   CH=newChar('seal','human','mage','巡访者');CH.lv=40;lvLearn(CH);SAVE.chars=[CH];SAVE.cur=0;
   const ids=raidBosses('night'),m=RAID_MAP.night,hero=charStats(CH);
   assert.equal(m.zones.length,17);assert.equal(new Set(NT_PLATES.slice(1)).size,17);
+  assert.equal(new Set(Object.values(CROWN_PLATE)).size,8);
   const fresh=(n,heroic=true,visit)=>newDungeon(hero,'night',48117,{heroic,done:ids.slice(0,n),ntVisit:visit});
   const move=(g,id,x,y)=>{
     const z=m.zones[id-1];ntMoveParty(g,m.regions[z.reg-1],[x??z.x,y??z.y]);
@@ -79,16 +80,37 @@ async function run(){
   async function draw(g,name){
     CAM.x=g.player.x;CAM.y=g.player.y-60;VIEW.z=.9;
     FX.banner=null;FX.shake=0;HUD.mapBig=false;NOW=g.t;FDT=.05;
-    render(g,1);drawHud(CX,g);
-    for(let j=0;j<3;j++){
-      const pending=Array.from(SCENE.tiles.panels.values()).filter(e=>e.img).map(e=>e.img.decode());
-      if(!pending.length)break;
-      await Promise.all(pending);render(g,1);drawHud(CX,g);
+    assert(g.crown,'默认入口未启用王庭新战场');
+    // 首次绘制触发实景资源加载。逐批等待解码，包含图片到达后才请求的附属材质。
+    const drawn=new Set(),decoded=new Set(),drawImage=CX.drawImage;
+    CX.drawImage=function(img,...args){drawn.add(img);return drawImage.call(this,img,...args)};
+    try{
+      for(let j=0;j<5;j++){
+        drawn.clear();render(g,1);drawHud(CX,g);
+        const pending=Object.values(khVistaBooks.get(g)).filter(p=>!decoded.has(p.img));
+        if(!pending.length)break;
+        await Promise.all(pending.map(async p=>{await p.img.decode();decoded.add(p.img)}));
+      }
+    }finally{CX.drawImage=drawImage}
+    const S=SCENE.tiles,id=g.district,book=khVistaBooks.get(g);
+    for(const [key,{img,retry}] of Object.entries(book)){
+      assert(!retry&&decoded.has(img)&&img.complete&&img.naturalWidth>=1254&&img.naturalHeight>=621,
+        name+' 实景未解码或尺寸错误 '+key);
     }
-    const tile=SCENE.tiles.panels.get(g.district)?.cv;
-    assert(tile&&tile.width>=1400&&tile.height>800,'底图缺失 '+name);
-    assert.equal(tile.getContext('2d').getImageData(tile.width>>1,tile.height>>1,1,1).data[3],255);
-    assert(SCENE.tiles.panels.size<=6);
+    // 街区用四宫格烘焙。桥和龙巢单独绘制，马厩另有水面与跑道合成层。
+    function painted(img,what){
+      assert(img&&drawn.has(img),name+' 未实际绘制 '+what);
+      if(img.getContext)assert.equal(img.getContext('2d').getImageData(img.width>>1,img.height>>1,1,1).data[3],255,name+' 底图中心透明');
+    }
+    if(id!==2&&id!==17)painted(S.streets.get(id),'街区');
+    if(CROWN_PLATE[id])painted(crownSheets.get(book[CROWN_PLATE[id]]?.img),CROWN_PLATE[id]);
+    if(id===11)painted(S.yard,'演武场');
+    if(id===17){
+      painted(book.sky?.img,'穹顶天际');
+      if(name!=='open')painted(book[name==='dawn'?'dome':'citadel']?.img,'穹顶地面');
+    }
+    assert(S.streets.size<=6);
+    assert.equal(CX.getImageData(CV.width>>1,CV.height>>1,1,1).data[3],255);
     save(name,CV);
   }
   for(const z of m.zones){

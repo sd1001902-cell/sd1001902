@@ -37,9 +37,9 @@ const KH_AUTO_TASK={
   nt_wolf:[['wolf','light','狼王没踩全猎索，嚎叫伤及全队']],
   nt_count:[['coffin','dps','血池没放远，伯爵汲血']],
   nt_witch:[['witch','light','银镜化身未破，反伤压垮队伍']],
-  nt_rider:[['horse','swap','骑士冲锋没撞上金柱']],
+  nt_rider:[['horse','swap','未能及时避开幽骑冲锋']],
   nt_siren:[['note','light','合唱时没躲进静音区']],
-  nt_king:[['king','light','影卫完成引导，伪王夺走强化']],
+  nt_king:[['king','light','影卫献星成功，技能继续被封锁']],
   nt_dragon:[['scale','light','颚鳞未破，没能及时躲开龙息']]
 };
 // 秒伤按同等级无走位基准估算，乘各角色的实际天赋倍率、种族和装备。治疗量只记有效治疗。

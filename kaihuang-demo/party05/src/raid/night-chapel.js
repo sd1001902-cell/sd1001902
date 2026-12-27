@@ -305,6 +305,7 @@ const NT_CHAPEL=(()=>{
       c.lineWidth=2;c.strokeStyle=col;c.stroke();
     }
     if(n.horse&&j.pillar){
+      ntYardClip(c,b.arena);
       const col=j.lined?'#ffdb79':'#ff7456',path=j.path;
       if(path){
         c.beginPath();

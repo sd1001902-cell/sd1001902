@@ -9,6 +9,7 @@ function ntBorderBound(g,u){
   if(u.team!==0)return;
   const r=regionAt(g.map,u.x,u.y);
   for(const w of g.map.barriers){
+    if(w.boss==='nt_rider'&&g.rideQuest?.gateAt)continue;
     if(r?.id!==w.reg||!g.bossU.some(e=>e.alive&&e.mob===w.boss))continue;
     if(((u.px??u.x)-w.x)*w.dir<=0&&(u.x-w.x)*w.dir>-u.r-10)u.x=w.x-(u.r+10)*w.dir;
   }
@@ -39,7 +40,12 @@ function ntRelicList(ch){
     (bits&(1<<i)?'<span class="gold">✓ '+n+'</span>':'◇ '+n)).join('　')+'</div>';
 }
 function ntDistrictTick(g,dt,quiet=false){
-  const p=g.player,z=ntZoneAt(g.map,p.x,p.y);
+  const p=g.player;
+  let z=ntZoneAt(g.map,p.x,p.y);
+  if(g.rideQuest&&p.x>=2800&&g.rideQuest.phase!=='crypt'){
+    const n=p.x>=4200?'王室墓园':p.x>=3750?'渡魂石桥':'王庭长街';
+    z={n,id:12,reg:3};
+  }
   if(!z)return;
   // botPos 的远程站位是上一次战斗的世界坐标。跨区之后不能拿旧站位追赶。
   if(!g.seal&&!raidFighting(g))for(const u of g.party)if(u.ai){u.ai.goal=null;u.ai.dz=0}
@@ -70,7 +76,7 @@ function ntPassage(g,dest,text){
   return true;
 }
 function ntWardAction(g){
-  if(!g?.ntLife||g.state!=='play'||g.seal||!g.player.alive||g.player.swal>0||raidFighting(g))return null;
+  if(g?.rideQuest||!g?.ntLife||g.state!=='play'||g.seal||!g.player.alive||g.player.swal>0||raidFighting(g))return null;
   const offer=ntLifeAction(g);
   if(offer)return offer;
   const near=(x,y,r=235)=>len2(g.player.x-x,g.player.y-y)<=r;

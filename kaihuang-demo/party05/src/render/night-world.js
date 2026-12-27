@@ -60,6 +60,12 @@ const NT_FOLK={
   knight:['warrior','human','cap'],graver:['plain','dwarf','scout']
 };
 function ntDistrictCast(g,list,vis){
+  if(g.rideDemo&&rqHere(g)){
+    rqScenery(g,list,vis);
+    if(g.rideQuest&&g.rideQuest.phase!=='yard')return
+  }
+  ntYardCast(g,list,vis);
+  // 实景街巷沿用同一组碰撞与绘制坐标。追骑、塌陷和落地阶段由上面的专用场景接管。
   khVistaDetails(g,list,vis);
   const f=ntLifeFlags(g),t=g.t;
   function add(id,x,y,dir=1,move=0){
@@ -96,6 +102,7 @@ function ntDistrictCast(g,list,vis){
     }
     if(!f.count&&!g.ntLife.groups.cellar?.some(e=>e.alive))add('sign',-1230,-1450);
   }
+  if(!f.rider&&!g.seal)add('porter',1168+Math.sin(t*.52)*64,552,Math.cos(t*.52)>0?1:-1,1);
   if(f.count)add('stone',-3950,-1650);
   if(f.rider){
     const v=ntCoffin(g);
@@ -105,6 +112,7 @@ function ntDistrictCast(g,list,vis){
   if(f.witch&&f.siren&&!f.vaultActive)add(f.vault?'chest':'vault',1450,-1610);
 }
 function ntDrawCitizen(c,g,o,Z,t){
+  if(o.yard!=null)return ntYardSprite(c,g,o,Z);
   if(o.prop!=null)return khVistaDetail(c,g,o,Z);
   const [x,y]=W2S(o.x,o.y),id=o.id;
   c.save();

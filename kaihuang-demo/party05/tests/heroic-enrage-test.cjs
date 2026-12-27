@@ -15,9 +15,9 @@ function run(){
   const late=[];        // 英雄时限反而比普通长的，跑完全部检查再一起报
   assert.equal(KH_HEROIC.grace,8);
   assert.deepEqual(Object.keys(limits).sort(),raids.flatMap(raidBosses).sort());
-  function scene(dg,id,heroic=true){
+  function scene(dg,id,heroic=true,crown){
     const done=raidBosses(dg).slice(0,raidBosses(dg).indexOf(id));
-    const g=newDungeon(ps,dg,45119,{heroic,from:0,done});
+    const g=newDungeon(ps,dg,45119,{heroic,from:0,done,crown});
     if(g.dg.m7 && !g.m7)m7Init(g);
     for(const u of g.units)if(u.team===1 && u.pk)u.alive=false;
     g.t=73.4;
@@ -27,6 +27,24 @@ function run(){
     return {g,b};
   }
   function pull(g,b){
+    const king=b.mob==='nt_king',dragon=b.mob==='nt_dragon';
+    if(g.crown&&(king||dragon)){
+      const intro=king?g.crownKing:g.crownClimb,start=g.t;
+      const seconds=king?(intro.phase==='ready'?0:3.6):5.8;
+      ntMoveParty(g,g.map.regions[3],[b.arena.x,b.arena.y+125]);
+      ntDistrictTick(g,0,true);
+      assert.equal(raidPullTarget(g)?.id,b.id);
+      g.input.pull=1;g.input.ntPullId=b.id;
+      for(let i=0;i<Math.ceil(6/TICK)&&!g.seal;i++){
+        tickG(g);
+        if(intro.phase!=='ready')assert(!g.khDuty&&!b.combat&&!g.seal,'入场动作未结束就开始计时');
+      }
+      assert.equal(intro.phase,'ready');
+      assert.equal(g.seal?.b,b.id,b.mob);
+      tickG(g);
+      assert(Math.abs(b.combatT-start-seconds)<=TICK+1e-6,b.mob+' 开战时间');
+      return;
+    }
     g.party.forEach((p,i)=>{
       p.x=p.px=b.x+(i-5)*16;p.y=p.py=b.y+100+i*4;
     });
@@ -41,9 +59,11 @@ function run(){
   }
   let checks=0;
   for(const dg of raids)for(const id of raidBosses(dg)){
-    const normal=scene(dg,id,false);
+    // 通用的 8 秒宽限仍适用于旧版黑龙。正式服攀城后的硬截止在下面单独验证。
+    const crown=id==='nt_dragon'?false:undefined;
+    const normal=scene(dg,id,false,crown);
     assert(!normal.g.khDuty.rage);
-    const {g,b}=scene(dg,id);
+    const {g,b}=scene(dg,id,true,crown);
     if(id==='tq_chiyou')for(const h of [false,true]){
       const fight=scene(dg,id,h),fog=fight.b.def.m7.find(a=>a.k==='fog');
       if(typeof KH_PLANS!=='undefined'&&KH_PLANS[id]){
@@ -99,6 +119,60 @@ function run(){
     checks++;
   }
   assert.equal(checks,24);
+  // 正式入口走完整攀墙动画，战斗时钟从攀墙结束开始，普通与英雄到 270 秒均直接团灭。
+  for(const heroic of [false,true]){
+    const {g,b}=scene('night','nt_dragon',heroic);
+    assert(g.crown&&g.night?.drake);
+    assert.equal(b.def.enrage,270);
+    const started=b.combatT;
+    if(heroic){
+      assert.equal(g.khDuty.rage.limit,270);
+      assert.equal(g.khDuty.rage.start,started);
+      for(const t of [-30-TICK,-30,-30+TICK,-10,-10+TICK])at(g,b,t);
+    }else assert(!g.khDuty.rage);
+    g.t=started+270-2*TICK;
+    g.khDuty.last=g.t;
+    tickG(g);
+    assert.equal(g.state,'play');
+    assert(!b.enr&&g.party.every(p=>p.alive));
+    assert.deepEqual(g.ev.filter(e=>e.k==='khRageWarn').map(e=>e.left),heroic?[30,10]:[]);
+    g.tank.swal=12;g.player.shield=1e9;addBuff(g.player,'immune',12);
+    tickG(g);
+    assert.equal(g.state,'wipe');
+    assert.equal(g.night.reason,'永夜降临 · 黑龙狂暴');
+    assert(g.party.every(p=>!p.alive)&&b.alive&&!g.khRetreat);
+    tickG(g);
+    assert.equal(count(g,'wipe'),1);
+    assert.equal(count(g,'clear'),0);
+    assert.equal(count(g,'khHeroTimeout'),0);
+    // 黑龙狂暴即团灭。即使结算时已切走目标，也不能显示通用的 8 秒宽限和伤害倍率。
+    const icons=[],messages=[],oldBanner=banner,oldFeed=feed;
+    stCollectFoe(g,{...b,enr:1},x=>icons.push(x));
+    assert.equal(icons.find(x=>x.k==='enr').d,'黑龙狂暴，全团立即倒下');
+    assert.equal(khEnrageNote(g,false,b),'全团立即倒下');
+    const events=g.ev.filter(e=>e.k==='khRageWarn');
+    events.push({k:'enrage',u:b.id});
+    banner=feed=s=>messages.push(s);
+    drainEvents({dgId:'night',crown:true,heroic,byId:g.byId,ev:events,party:g.party,player:g.player,units:[],zones:[]});
+    banner=oldBanner;feed=oldFeed;
+    assert.deepEqual(messages,[...(heroic?['黑龙灭团倒计时 · 30 秒','黑龙灭团倒计时 · 10 秒']:[]),'黑龙狂暴！全团立即倒下']);
+    if(heroic){
+      const c={fill(){},stroke(){}},oldMap=HUD.map,oldRect=rr,oldText=txt,labels=[];
+      HUD.map={x:600};rr=()=>{};txt=(_,s)=>labels.push(s);
+      const clock=g.khDuty.rage;
+      khHeroRageHud(c,{...clock,active:false},started+260,300,8,khDragonDeadline(g,b));
+      khHeroRageHud(c,clock,started+270,300,8,khDragonDeadline(g,b));
+      khHeroRageHud(c,clock,started+270,300,8,khDragonDeadline({crown:false},b));
+      HUD.map=oldMap;rr=oldRect;txt=oldText;
+      assert.deepEqual(labels,['灭团 0:10','灭团 0 秒','灭团 8 秒']);
+    }
+    retryStage(g);
+    assert(!g.khDuty&&!g.seal&&!b.enr);
+    assert.equal(g.crownClimb.phase,'waiting');
+    pull(g,b);
+    assert(b.combatT>started+270);
+    if(heroic)assert.equal(g.khDuty.rage.start,b.combatT);
+  }
   // 普通首领保留自身狂暴秒数，不提前触发英雄倒计时。
   {
     const {g,b}=scene('youdu','t_fei',false);
@@ -167,7 +241,7 @@ function run(){
     assert.equal(b.dmgK,1.25);
   }
   {
-    const {g,b}=scene('night','nt_dragon');
+    const {g,b}=scene('night','nt_dragon',true,false);
     ntStart(g,b);
     const d=g.khDuty.rage,n=g.night;
     ntAdvance(g,b,n,3);

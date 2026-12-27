@@ -1,3 +1,4 @@
+/* @include render/wyrm-dawn.js */
 /* 王座两战的标记都以实际单位或战场坐标为锚。桥面裂口、龙鳞和钟塔只在相应阶段绘制。 */
 function ntThroneGem(c,x,y,r,col){
   c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.65,y);c.lineTo(x,y+r);
@@ -7,6 +8,7 @@ function ntThroneGem(c,x,y,r,col){
   c.fillStyle='#fff8d9';c.fill();
 }
 function ntThroneGround(c,g,n,b,t){
+  if(n.drake)ntDrakeFloor(c,g,n,b);
   const j=n.cast,z=VIEW.z,[x,y]=W2S(b.x,b.y);
   c.save();c.lineJoin='round';c.lineCap='round';
   if(j?.kind==='king'){
@@ -25,7 +27,7 @@ function ntThroneGround(c,g,n,b,t){
       c.restore();
     }
   }
-  if(n.split){
+  if(n.split&&!g.crown){
     c.save();c.translate(x,y);c.scale(z,z*KY);
     c.beginPath();
     for(const k of [-1,1]){
@@ -51,16 +53,20 @@ function ntThroneGround(c,g,n,b,t){
   }
   if(j?.kind==='breath'){
     const fill=clamp((g.t-j.t0)/4.6,0,1);
-    c.beginPath();c.ellipse(x,y,b.arena.r*z,b.arena.r*z*KY,0,0,TAU);
+    c.beginPath();
+    if(n.pillars){
+      for(const [dx,dy] of CROWN_FOOT)c.lineTo(x+dx*z,y+(dy+230)*z*KY);
+      c.closePath()
+    }else c.ellipse(x,y,b.arena.r*z,b.arena.r*z*KY,0,0,TAU);
     for(const m of j.walls){
       const [wx,wy]=W2S(m.x,m.y);
       c.moveTo(wx+m.r*z,wy);c.ellipse(wx,wy,m.r*z,m.r*z*KY,0,0,TAU);
     }
-    c.save();c.globalAlpha=.09+fill*.29;c.fillStyle='#ff601b';c.fill('evenodd');c.restore();
+    c.save();c.globalAlpha=n.pillars?.045+fill*.165:.09+fill*.29;c.fillStyle='#ff601b';c.fill('evenodd');c.restore();
     for(const m of j.walls){
       const [a,d]=W2S(m.x,m.y);
       c.save();c.translate(a,d);c.scale(z,z*KY);
-      c.beginPath();c.arc(0,0,m.r,0,TAU);c.fillStyle='#65ffbf46';c.fill();c.strokeStyle='#89ffd7';c.lineWidth=3;c.stroke();
+      c.beginPath();c.arc(0,0,m.r,0,TAU);c.fillStyle=m.damaged?"#ff9c2546":"#65ffbf46";c.fill();c.strokeStyle=m.damaged?"#ffc077":"#89ffd7";c.lineWidth=3;c.stroke();
       c.rotate(Math.atan2(b.y-m.y,b.x-m.x));
       for(let i=-2;i<=2;i++){
         const k=m.r*.78-i*i*4;
@@ -70,7 +76,7 @@ function ntThroneGround(c,g,n,b,t){
       c.restore();
     }
   }
-  if(b.mob==='nt_dragon'&&n.stage>=3){
+  if(!g.crown&&b.mob==='nt_dragon'&&n.stage>=3){
     for(let i=0;i<4;i++){
       const a=x+(i%2?1:-1)*221*z,d=y+(i<2?-1:1)*179*z*KY;
       const lit=i<n.lights;
@@ -83,6 +89,7 @@ function ntThroneGround(c,g,n,b,t){
   c.restore();
 }
 function ntThroneTop(c,g,n,b,t){
+  if(n.drake)ntDrakeTop(c,g,n);
   const j=n.cast,z=VIEW.z;
   c.save();c.lineJoin='round';c.lineCap='round';
   if(j?.kind==='king'||j?.kind==='scale'||j?.kind==='wing'){
@@ -118,7 +125,7 @@ function ntThroneTop(c,g,n,b,t){
   }
   if(n.stage===4){
     const [x,y]=W2S(b.x,b.y);
-    if(n.sunHits&&g.t-n.sunAt<.65){
+    if(!n.breach&&n.sunHits&&g.t-n.sunAt<.65){
       const i=n.sunHits-1;
       const a=x+(i%2?1:-1)*221*z,d=y+(i<2?-1:1)*179*z*KY;
       c.beginPath();c.moveTo(a,d);c.lineTo(x,y-54*z);
@@ -126,7 +133,7 @@ function ntThroneTop(c,g,n,b,t){
       c.strokeStyle='#ff9f3a88';c.lineWidth=9;c.stroke();
       c.strokeStyle='#fff4b1';c.lineWidth=2;c.stroke();c.restore();
     }
-    ntThroneGem(c,x,y-54*z,(17+3*Math.sin(t*10))*z,n.perfect?'#ffcc3c':'#ff6060');
+    if(!g.crown)ntThroneGem(c,x,y-54*z,(17+3*Math.sin(t*10))*z,n.perfect?'#ffcc3c':'#ff6060');
   }
   c.restore();
 }

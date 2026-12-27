@@ -12,6 +12,7 @@ function ntUnlocked(g,e){
 function ntGateText(g,id){
   if(id===1)return '集市开放 · 向北去酒庄，向东进军营';
   if(id===4)return '永夜散尽 · 王庭重见晨光';
+  if(g.crown)return g.gates[2]&&g.gates[3]?'双翼已清 · 升降台通往王宫':'渡船已到 · 前往'+(id===2?'东翼军营':'西翼内庭');
   if(g.gates[2]&&g.gates[3])return '双翼已清 · 可走近路直达王宫';
   return '近路已开 · 前往'+(id===2?'东翼军营':'西翼内庭');
 }
@@ -58,7 +59,7 @@ function ntResume(g,done=[]){
 }
 // 附近首领和战斗始终优先，传送只在该翼完成并脱战后可用，不能用来跳过首领。
 function ntShortcut(g){
-  if(!g||g.dgId!=='night'||g.state!=='play'||g.seal||!g.player.alive||raidFighting(g)||g.gates[4])return null;
+  if(!g||g.dgId!=='night'||g.crownTransfer||g.state!=='play'||g.seal||!g.player.alive||raidFighting(g)||g.gates[4])return null;
   const id=g.region.id;
   if(id===2||id===3){
     if(!g.gates[id])return null;
@@ -69,18 +70,129 @@ function ntShortcut(g){
 }
 function ntTravel(g,dest){
   if(!dest||dest!==ntShortcut(g)||g.party.some(u=>!u.alive))return false;
+  if(g.crown)return crownTransitStart(g,dest);
+  return ntArrive(g,dest);
+}
+function ntArrive(g,dest){
   ntMoveParty(g,dest,ntCheckPoint(g,dest));
   g.ntRoute=null;g.input.pull=0;g.input.target=0;g.proj.length=g.zones.length=g.traps.length=g.fz.length=0;
   ntDistrictTick(g,0);
   return true;
 }
+// 凹弯不能按无限延伸的半平面裁剪。奇偶规则判内外，有限边段的最近距离给脚圈和封印提示共用。
+function ntRiderGap(a,x,y){
+  x-=a.x;y-=a.y;
+  let inside=false,d2=Infinity;
+  for(const e of a.edges){
+    if((e.y>y)!==(e.v>y)&&x<e.x+(y-e.y)*(e.u-e.x)/(e.v-e.y))inside=!inside;
+    const rx=x-e.x,ry=y-e.y,k=clamp(ry*e.nx-rx*e.ny,0,e.d);
+    const dx=rx+k*e.ny,dy=ry-k*e.nx;
+    d2=Math.min(d2,dx*dx+dy*dy);
+  }
+  return (inside!==!!a.wet?1:-1)*Math.sqrt(d2);
+}
+// 单位方向射线与各段向可走侧平移 r 后的线、端点圆求第一次接触。
+// 即使终点又在场内（冲刺横穿凹口）也只能到第一面墙。法线给短距离贴边走用。
+function ntRiderHit(a,x,y,dx,dy,r,limit,hit){
+  x-=a.x;y-=a.y;
+  for(const e of a.edges){
+    const rx=x-e.x,ry=y-e.y,dot=dx*e.nx+dy*e.ny;
+    if(dot>1e-10){
+      const t=(-rx*e.nx-ry*e.ny-r)/dot;
+      if(t>=-1e-5&&t<limit){
+        const k=(ry+t*dy)*e.nx-(rx+t*dx)*e.ny;
+        if(k>=-1e-7&&k<=e.d+1e-7){
+          limit=Math.max(0,t);
+          if(hit){hit.nx=e.nx;hit.ny=e.ny}
+        }
+      }
+    }
+    if(!r)continue;
+    const b=rx*dx+ry*dy;
+    if(b>=0||-b-r>=limit)continue;
+    const cross=rx*dy-ry*dx,h=r*r-cross*cross;
+    if(h<=1e-9)continue;
+    const t=-b-Math.sqrt(h);
+    if(t<-1e-5||t>=limit)continue;
+    limit=Math.max(0,t);
+    if(hit){hit.nx=-(rx+t*dx)/r;hit.ny=-(ry+t*dy)/r}
+  }
+  return limit;
+}
+function ntRiderClear(a,x,y,tx,ty,r){
+  const dx=tx-x,dy=ty-y,d=len2(dx,dy);
+  return d<1e-6||ntRiderHit(a,x,y,dx/d,dy/d,r,d)>=d-1e-6;
+}
+function ntRiderClip(a,u,r){
+  let x=u.px,y=u.py;
+  const moving=x!==undefined&&y!==undefined&&ntRiderGap(a,x,y)>=r-1e-6;
+  if(!moving){
+    if(ntRiderGap(a,u.x,u.y)>=r-1e-6)return u;
+    // 站位候选点和开战时拉进场的队员没有可用的起点，从演武场中心投射。
+    x=a.x;y=a.projectY??a.y;
+  }
+  const vx=u.x-x,vy=u.y-y,d=len2(vx,vy);
+  if(!d)return u;
+  const dx=vx/d,dy=vy/d,hit={};
+  const t=ntRiderHit(a,x,y,dx,dy,r,d,hit);
+  if(t===d)return u;
+  u.x=x+dx*t;u.y=y+dy*t;
+  if(!moving||u.dash||d>20){
+    if(moving&&u.dash)u.dash=null;
+    return u;
+  }
+  // 短步保留切向分量，再扫一次，不能从第二条边切出。直顶凹角的 AI 往开阔侧绕。
+  let k=dy*hit.nx-dx*hit.ny;
+  if(u.kind==='bot'&&Math.abs(k)<.25)k=(a.y-u.y)*hit.nx>(a.x-u.x)*hit.ny ? .25 : -.25;
+  const sx=-Math.sign(k)*hit.ny,sy=Math.sign(k)*hit.nx;
+  const slide=ntRiderHit(a,u.x,u.y,sx,sy,r,(d-t)*Math.abs(k));
+  u.x+=sx*slide;u.y+=sy*slide;
+  return u;
+}
+// (-146,53) 到本场每条边的内侧半平面都留有 113 以上余量，
+// 即便骑士的脚圈也能从任意位置直达。只在被凹角挡住时向这里缩短路标。
+function ntRiderPath(a,u,x,y){
+  const r=u.r;
+  if(ntRiderClear(a,u.x,u.y,x,y,r))return null;
+  const cx=a.x+(a.navPivot?.[0]??-146),cy=a.y+(a.navPivot?.[1]??53);
+  let lo=0,hi=1;
+  for(let i=0;i<6;i++){
+    const t=(lo+hi)/2;
+    if(ntRiderClear(a,u.x,u.y,lerp(cx,x,t),lerp(cy,y,t),r))lo=t;
+    else hi=t;
+  }
+  return [lerp(cx,x,lo*.92),lerp(cy,y,lo*.92)];
+}
+function ntWaterNear(w,u,x,y){
+  return Math.max(u.y,y)>=w.y+300-u.r&&Math.max(u.x,x)>=w.x-558-u.r&&Math.min(u.x,x)<=w.x+583+u.r;
+}
+// 岸线从东到西单调。沿 x 不变的方向能上岸的地点直接接入主路，
+// 在向南收窄的两侧先走到相应岸角。看得见对岸路标时不必再走自己的。
+function ntWaterPath(w,u,x,y){
+  const r=u.r;
+  if(!ntWaterNear(w,u,x,y)||ntRiderClear(w,u.x,u.y,x,y,r))return null;
+  const north=w.y+246-r;
+  // navTo 离路标 8 以内就会停步。向内侧多验 12，保证提前转弯也不会被岸角挡住。
+  const exit=(px,py)=>{
+    const side=px<w.x?-1:1;
+    if(ntRiderClear(w,px,py,px-side*12,north,r))return px;
+    // 按斜岸延长线计算主路上的安全拐点，宽脚圈也留出同样的停步空间。
+    const e=w.edges[side<0?w.edges.length-3:w.edges.length-1];
+    return w.x+(e.h-r-12-e.ny*(north-w.y))/e.nx;
+  };
+  const tx=exit(x,y);
+  if(ntRiderClear(w,u.x,u.y,tx,north,r))return [tx,north];
+  return [exit(u.x,u.y),north];
+}
 // 法线指向封场外。画线、人物半径、冲撞终点和 AI 候选点全部读同一组边。
 function ntRoomHas(a,x,y,pad=0){
+  if(a.concave)return ntRiderGap(a,x,y)>=pad-1e-6;
   const dx=x-a.x,dy=y-a.y;
   for(const e of a.edges)if(e.nx*dx+e.ny*dy>e.h-pad+1e-6)return false;
   return true;
 }
-function ntRoomClip(a,u,pad){
+function ntRoomClip(a,u,pad=0){
+  if(a.concave)return ntRiderClip(a,u,pad);
   const dx=u.x-a.x,dy=u.y-a.y;
   let k=1;
   for(const e of a.edges){
@@ -90,8 +202,13 @@ function ntRoomClip(a,u,pad){
   if(k<1){u.x=a.x+dx*k;u.y=a.y+dy*k}
   return u;
 }
-function ntRoomRay(a,x,y,t,pad){
+function ntRoomRay(a,x,y,t,pad=0){
   const dx=dcos(t),dy=dsin(t);
+  if(a.concave){
+    if(!ntRoomHas(a,x,y,pad))return 0;
+    const d=len2(dx,dy);
+    return ntRiderHit(a,x,y,dx/d,dy/d,pad,Infinity);
+  }
   let limit=Infinity;
   for(const e of a.edges){
     const dd=e.nx*dx+e.ny*dy;
@@ -138,7 +255,14 @@ function ntDeckBound(g,u){
   const dy=u.y-d.y,distY=Math.abs(dy)+u.r;
   if(d.dome){
     // 穹顶外缘下方是深渊。西侧仅留桥口，斜着出场时沿边缘贴行，不能跳到桥面。
-    if(u.team===0&&g.bossU.some(e=>e.alive&&e.mob==='nt_king'))u.x=Math.min(u.x,d.x0+90-u.r);
+    if(u.team===0&&(g.crown?!crownBridgeOpen(g):g.bossU.some(e=>e.alive&&e.mob==='nt_king')))u.x=Math.min(u.x,d.x0+90-u.r);
+    if(g.crown&&u.x>=4610&&crownOnLedge(g)){
+      if(u.id!==g.crownClimb.id){
+        ntRiderClip(crownBreach(g)?.breakAt?CROWN_BROKEN:CROWN_LANDING,u,u.r);
+        if(u.team!==1)crownColumnClip(g,u,u.r);
+      }
+      return;
+    }
     if(u.px>=d.x1&&distY>d.half)u.x=Math.max(d.x1,u.x);
     if(u.x>=d.x1){
       const a=d.dome,dx=u.x-a.x,n=len2(dx/(a.w-u.r),dy/(a.h-u.r));
@@ -155,16 +279,43 @@ function ntDeckBound(g,u){
     u.y=d.y+clamp(dy,-h,h);
   }
 }
+// 马厩背靠东翼北墙，只有东西两侧和朝演武场的前沿需要挡人。两侧通道不占用王宫门。
+const NT_STABLE_WALL={left:1530,right:2670,front:531};
+function ntStableBound(u){
+  if(u.y<0)return;
+  const wall=NT_STABLE_WALL,l=wall.left-u.r,r=wall.right+u.r,b=wall.front+u.r;
+  if(u.y>=b||u.x<=l||u.x>=r)return;
+  // 跨角时选距当前落点最近的边，贴墙走不改变切向分量。
+  const dx=Math.min(u.x-l,r-u.x);
+  if(b-u.y<=dx)u.y=b;
+  else u.x=u.x<(l+r)/2?l:r;
+}
+function ntStablePath(u,x,y){
+  if(u.y<0||y<0)return null;
+  const wall=NT_STABLE_WALL,l=wall.left-u.r,r=wall.right+u.r,b=wall.front+u.r;
+  if(Math.min(y,u.y)>=b||Math.max(x,u.x)<=l||Math.min(x,u.x)>=r)return null;
+  // 检查直线在建筑宽度内的最低 y 值。若被挡，先绕到南侧可见的檐角。
+  const dx=x-u.x;
+  if(!dx)return null;
+  const edge=(y-u.y)*dx<0?r:l;
+  if(u.y+(y-u.y)*clamp((edge-u.x)/dx,0,1)>=b-.01)return null;
+  const left=u.y<b?u.x<=l:x<=l;
+  return [left?l-18:r+18,b+20]
+}
 // 位移技能的一帧可能越过整座中岛或桥口。沿原轨迹检查与慢走相同的地形，
 // 只截到第一个碰撞点。没有上帧坐标的候选站位、换人时的整队传送不做扫掠。
 function ntTerrainBound(g,u){
   ntBorderBound(g,u);
+  if(g.rideQuest&&rqTerrain(g,u))return;
+  const w=g.map.arenas[4].water;
+  if(ntWaterNear(w,u,u.px??u.x,u.py??u.y))ntRiderClip(w,u,u.r);
   const x=u.px,y=u.py,dx=u.x-x,dy=u.y-y,d2=dx*dx+dy*dy;
   if(d2>400&&!(u.kind==='bot'&&d2>1200*1200)){
     const q={px:x,py:y,r:u.r,team:u.team};
     const free=t=>{
       const X=q.x=x+t*dx,Y=q.y=y+t*dy;
-      ntDeckBound(g,q);ntIslandBound(g,q);
+      ntDeckBound(g,q);ntStableBound(q);ntIslandBound(g,q);
+      if(g.crown&&u.id!==g.crownKing?.id)crownHallBound(q);
       return Math.abs(q.x-X)+Math.abs(q.y-Y)<1e-6
     };
     const n=Math.ceil(Math.sqrt(d2)/6);
@@ -177,9 +328,18 @@ function ntTerrainBound(g,u){
       u.x=x+a*dx;u.y=y+a*dy;u.dash=null;break
     }
   }
-  ntDeckBound(g,u);ntIslandBound(g,u)
+  ntDeckBound(g,u);ntStableBound(u);ntIslandBound(g,u);
+  if(g.crown&&!(g.crownKing&&u.id===g.crownKing.id&&g.crownKing.phase!=='ready'))crownHallBound(u);
 }
 function ntTerrainPath(g,u,x,y){
+  if(g.crown&&Math.min(x,u.x)<3500&&Math.max(x,u.x)>1750&&u.y<0&&y<0){
+    const edge=CROWN_HALL.line+u.r+28;
+    if(u.x<1750&&x>=1750&&u.y<edge)return [1720,edge+80];
+    if(u.x>=1750&&x<1750&&y<edge)return [1680,edge+36];
+  }
+  const stable=ntStablePath(u,x,y);
+  const shore=ntWaterPath(g.map.arenas[4].water,u,stable?stable[0]:x,stable?stable[1]:y);
+  if(shore||stable)return ntIslandPath(g,u,...(shore||stable))||shore||stable;
   const d=g.map.decks[u.x<0?0:1];
   let bend=null;
   if((u.y<0)===(d.y<0)&&Math.max(x,u.x)>d.x0&&Math.min(x,u.x)<d.x1){
@@ -190,6 +350,11 @@ function ntTerrainPath(g,u,x,y){
       if(u.x<right&&x>right)bend=[right+12,d.y];
       else if(u.x>left&&x<left)bend=[left-12,d.y]
     }
+  }
+  // 钟楼入口比桥身窄，折返和向东登台都经由桥口中线。
+  if(g.crown&&d.dome&&crownOnLedge(g)&&u.y<0&&y<0){
+    if(u.x<4960&&u.x>3670&&x>=4960&&(u.y<-981||u.y>-826||y<-981||y>-826))return [5000,-900];
+    if(u.x>4960&&x<4960&&(u.y<-981||u.y>-826))return [4910,-900];
   }
   // 只避让到下一个桥口之间的障碍。远端集市的中岛不能把队伍从坡道引向桥侧。
   return bend?ntIslandPath(g,u,...bend)||bend:ntIslandPath(g,u,x,y)

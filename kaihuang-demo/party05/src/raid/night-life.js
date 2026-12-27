@@ -273,6 +273,7 @@ function ntLifeChant(g,e,team){
   if(warning)ntLifeNotice(g,warning);
 }
 function ntLifeTick(g,dt){
+  if(g.crown)ntCrownFall(g);
   const life=g.ntLife;if(!life)return;
   const {flags:f,groups}=life;
   let changed=false;

@@ -254,6 +254,10 @@ function dealDmg(G, src, tg, amt, o) {
   if(G.khLand&&tg.pk?.land&&!tg.combat&&(!khLandCanEngage(G,tg)||src!==G.player||src.target!==tg.id))return 0;
   if(G.night && tg.team===1 && !(d=ntDamage(G,src,tg,d,o)))return 0;
   if(tg.team===0)d=khV2Receive(G,'guard',src,tg,d,o);
+  if(G.night?.drake&&tg.team===0&&d>0){
+    const guard=Math.min(d,ntDayWard(G,tg));
+    if(guard){G.night.drake.sunWard[tg.id]-=guard;d-=guard;abs+=guard}
+  }
   if(tg.khShell>0&&tg.khUntil>G.t&&d>0){
    const taken=Math.min(d,tg.khShell);d-=taken;tg.khShell-=taken;
    const source=G.byId[tg.khCaster];
@@ -270,10 +274,11 @@ function dealDmg(G, src, tg, amt, o) {
     }
   }
   if (tg.shield > 0) {
-    abs=Math.min(tg.shield,d);tg.shield-=abs;d-=abs;
-    if(abs>0&&src?.team===1)khV2Call(G,G.byId[tg.shU],'absorb',tg,abs,tg.shield<=0);
+    const wardAbs=Math.min(tg.shield,d);tg.shield-=wardAbs;d-=wardAbs;abs+=wardAbs;
+    if(wardAbs>0&&src?.team===1)khV2Call(G,G.byId[tg.shU],'absorb',tg,wardAbs,tg.shield<=0);
     if(tg.shield<=0){if(tg.khWardSource)khHolyWardEnd(G,tg,src);wardEnd(G,tg)}
   }
+  if(o.ntBurn&&G.night?.drake&&tg.team===0)d+=ntBurnDamage(G,tg,o.ntBurn,d);
   if(tg.team===0)d=khV2Receive(G,'hurt',src,tg,d,o);
   abs+=pathAbs;
   if(src===G.player&&src?.flags?.khForm==='rogue0'&&khLegendReady(G,src)&&src.actId==='r_exec'&&o.melee&&!o.khExtra)khLegendState(src).hit=d;
@@ -324,6 +329,11 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
     const s=G.bp;
     amt=s.plan.heal(G,s.boss,s,src,tg,amt,{raw,periodic,legend,effect:effect||src?.khV2Id||src?.actId})??amt;
     if(!(amt>0))return 0
+  }
+  if(G.night?.drake&&src&&tg.team===0){
+    if(!ntSameBank(G,src,tg))return 0;
+    if(G.night.drake.scorch>G.t)amt*=.72;
+    if(hasBuff(tg,'gnaw')?.n>=4&&G.byId[G.night.b]?.target===tg.id)amt*=.25;
   }
   const suit=!legend&&src&&(src.flags?.khSu2||src.khSu);
   const k=suit&&(effect||src.khV2Id||khOrSrc(G,src));

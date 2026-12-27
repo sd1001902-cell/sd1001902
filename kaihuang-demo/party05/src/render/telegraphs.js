@@ -218,7 +218,7 @@ function drawMechTop3(c, G, t) {
     for (let i = 0; i < 6; i++) { const h = i * 17 * Z, rw = (10 + i * 7) * Z, sx = Math.sin(ph + i * .9) * (3 + i * 1.6) * Z; c.beginPath(); c.ellipse(X + sx, Y - h - 6 * Z, rw, rw * .32, 0, 0, TAU); c.fillStyle = 'rgba(215,235,230,' + (w.warm > 0 ? .16 : .3) + ')'; c.fill(); c.strokeStyle = 'rgba(23,17,13,' + (w.warm > 0 ? .35 : .7) + ')'; c.stroke() }
     c.strokeStyle = 'rgba(240,250,248,.8)'; c.lineWidth = 1.6; for (let i = 0; i < 3; i++) { const a = ph * 1.3 + i * 2.1, h = (20 + i * 26) * Z; c.beginPath(); c.ellipse(X, Y - h, (16 + i * 12) * Z, (5 + i * 3) * Z, 0, a, a + 1.6); c.stroke() }
   }
-  for (const u of G.tanks || []) { const b = hasBuff(u, 'gnaw'); if (b && u.alive && !(u.swal > 0)) { const [X, Y] = W2S(u.x, u.y); txt(c, '碎骨 ×' + b.n, X, Y + 18 * Z, '700 12px ' + FONT, b.n >= 3 ? '#ff7050' : '#f0b060', 'center', 3) } }
+  for (const u of G.tanks || []) { const b = hasBuff(u, 'gnaw'); if (b && u.alive && !(u.swal > 0)) { const [X, Y] = W2S(u.x, u.y); txt(c, (b.drake?'碎甲 ×':'碎骨 ×') + b.n, X, Y + 18 * Z, '700 12px ' + FONT, b.n >= (b.drake?2:3) ? '#ff7050' : '#f0b060', 'center', 3) } }
   if (R.tauntMe && P.alive) mark(P, '该你嘲讽了！', '#ffd766', 1);
   for (const m of R.splits) { const u = G.byId[m.id]; if (u && u.alive) mark(u, u === P ? '噬义 · 等人过来 ' + Math.ceil(m.t) : '噬义 ' + Math.ceil(m.t), '#ffd766', u === P) }
   if (R.gather) { const u = G.byId[R.gather.id]; if (u && u.alive) mark(u, u === P ? '坍缩 · 去首领背后 ' + Math.ceil(R.gather.t) : '坍缩 · 都过去 ' + Math.ceil(R.gather.t), '#ffd766', 1) }
@@ -239,8 +239,15 @@ function mech3Events(G, e) {
   const P = G.player, R = G.r3 || {}, nm = id => { const u = G.byId[id]; return u ? (u === P ? '你' : u.name) : '' }, heal = roleOf(P) === 'heal';
   switch (e.k) {
     case 'gnaw': sfx('growl', .5); return true;
-    case 'gnawHit': { const u = G.byId[e.t]; sfx('smash', 1); FX.shake = Math.max(FX.shake, u === P ? 5 : 2.5); if (u) { burst(u.x, u.y, 20, 12, 'rgba(130,120,104,.75)', 120, 4.5, .45, 80); ftext(u.x, u.y, 96, '碎骨 ×' + e.n, e.n >= 3 ? '#ff7050' : '#f0b060', 14, { vx: 0 }) } } return true;
-    case 'swapNeed': if (e.u === P.id) banner('碎骨 ' + e.n + ' 层——该你嘲讽了！', '#ffd766', 3); else if (e.from === P.id) banner('你身上 ' + e.n + ' 层碎骨——等副坦嘲讽接手', '#ffb040', 2.6); else toast('主坦 ' + e.n + ' 层碎骨，副坦接手', 'swap'); sfx('warn', .7); return true;
+    case 'gnawHit': { const u = G.byId[e.t]; sfx('smash', 1); FX.shake = Math.max(FX.shake, u === P ? 5 : 2.5); if (u) { burst(u.x, u.y, 20, 12, 'rgba(130,120,104,.75)', 120, 4.5, .45, 80); ftext(u.x, u.y, 96, (G.night?.drake?'碎甲 ×':'碎骨 ×') + e.n, e.n >= (G.night?.drake?2:3) ? '#ff7050' : '#f0b060', 14, { vx: 0 }) } } return true;
+    case 'swapNeed':
+      if(G.night?.drake){
+        if(e.u===P.id)banner('碎甲 '+e.n+' 层 · 嘲讽接手','#ffd766',3);
+        else if(e.from===P.id)banner('碎甲 '+e.n+' 层 · 等副坦接手','#ffb040',2.6);
+        else toast('主坦碎甲 '+e.n+' 层 · 准备换坦','swap');
+        sfx('warn',.7);return true;
+      }
+      if (e.u === P.id) banner('碎骨 ' + e.n + ' 层——该你嘲讽了！', '#ffd766', 3); else if (e.from === P.id) banner('你身上 ' + e.n + ' 层碎骨——等副坦嘲讽接手', '#ffb040', 2.6); else toast('主坦 ' + e.n + ' 层碎骨，副坦接手', 'swap'); sfx('warn', .7); return true;
     case 'swapped': sfx('taunt', .8); if (e.o === P.id) banner('副坦接手了——你先站在旁边', '#9fe08a', 2.2); else if (e.u === P.id) toast('接住了，现在它打你', 'swap'); return true;
     case 'tauntMe': banner(e.why === 'swal' ? '它吞了主坦——快嘲讽！' : e.why === 'swap' ? '该你嘲讽了！' : '首领在打别人——嘲讽！', '#ffd766', 3); sfx('alarm', .8); return true;
     case 'taunt3': return true;
@@ -271,7 +278,7 @@ function mech3Events(G, e) {
     case 'swallow': sfx('growl', 1); return true;
     case 'swallowed': { const u = G.byId[e.t]; sfx('smash', 1); FX.shake = 6; if (u) burst(u.x, u.y, 30, 14, 'red', 120, 5, .5, 60); if (e.t === P.id) banner('你被吞进肚子了——撑住 7 秒', '#ff5a48', 3); else if (e.by !== P.id) banner('它吞了' + nm(e.t) + '——副坦接手', '#ffb040', 2.6); else if (G.auto && !G.manual) banner('它吞了主坦——你来接手（自动）', '#ffd766', 2.4) } return true;
     case 'spit': { const u = G.byId[e.t]; sfx('rush', .8); if (u) burst(u.x, u.y, 20, 16, 'rgba(130,120,104,.75)', 160, 5, .5, 80); if (e.t === P.id) toast('被吐出来了', 'spit') } return true;
-    case 'region': banner(G.dg.n + ' · ' + e.n, '#f0e6d0', 2.4); sfx('open', .6); return true;
+    case 'region': if(G.rideQuest?.phase==='run')return true;banner(G.dg.n + ' · ' + e.n, '#f0e6d0', 2.4); sfx('open', .6); return true;
     case 'seal': sfx('alarm', .8); return true;
     case 'sealClose':
     case 'unseal': return true;

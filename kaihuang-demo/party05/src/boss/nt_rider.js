@@ -1,25 +1,52 @@
-/* 铁骑围猎接操场追赶。轨道、刀面、拦截与跟速使用同一个局部坐标系。 */
-(()=>{
-  const half=160,r=200,lap=4*half+TAU*r;
-  function track(a,d){
-    d=(d%lap+lap)%lap;
-    if(d<2*half)return {x:a.x-half+d,y:a.y+r,f:0};
-    d-=2*half;
-    if(d<PI*r){
-      const t=PI/2-d/r;
-      return {x:a.x+half+dcos(t)*r,y:a.y+dsin(t)*r,f:t-PI/2,bend:true}
+/* 马厩追赶。南边掠过沙坡，东侧折进场内，沿北厩回到西弯。行进、刀面、蹄印与拦截共用弧长。 */
+const ntYardTrack=(()=>{
+  // 每个锚点带一对向下一锚点过渡的控制点。相邻段在连接处保持同一朝向。
+  const arcs=[
+    [-160,183,-46,173,57,272], [170,272,276,272,357,193],
+    [310,57,280,-30,301,-176], [169,-176,56,-176,-59,-244],
+    [-164,-215,-276,-184,-340,-92], [-340,33,-340,136,-274,193]
+  ];
+  // 一次采样，以真实路程查表，避免在小弯里突然加速。两段快道仍各长 320。
+  const path=[],steps=48;
+  let lap=0;
+  for(let i=0;i<arcs.length;i++){
+    const [x0,y0,x1,y1,x2,y2]=arcs[i],[x3,y3]=arcs[(i+1)%arcs.length];
+    for(let j=i?1:0;j<=steps;j++){
+      const t=j/steps,u=1-t;
+      const x=x0*u*u*u+3*x1*u*u*t+3*x2*u*t*t+x3*t*t*t;
+      const y=y0*u*u*u+3*y1*u*u*t+3*y2*u*t*t+y3*t*t*t;
+      const prev=path[path.length-1];
+      if(prev)lap+=len2(x-prev.x,y-prev.y);
+      const dx=(x1-x0)*u*u+2*(x2-x1)*u*t+(x3-x2)*t*t;
+      const dy=(y1-y0)*u*u+2*(y2-y1)*u*t+(y3-y2)*t*t;
+      path.push({x,y,d:lap,f:datan2(dy,dx)})
     }
-    d-=PI*r;
-    if(d<2*half)return {x:a.x+half-d,y:a.y-r,f:PI};
-    const t=-PI/2-(d-2*half)/r;
-    return {x:a.x-half+dcos(t)*r,y:a.y+dsin(t)*r,f:t-PI/2,bend:true}
   }
+  const north=path[3*steps].d;
+  function point(a,k){
+    const d=(k-Math.floor(k))*lap;
+    let lo=0,hi=path.length-1;
+    while(hi-lo>1){
+      const mid=(lo+hi)>>1;
+      if(path[mid].d<=d)lo=mid;else hi=mid
+    }
+    const p=path[lo],q=path[hi],t=(d-p.d)/(q.d-p.d);
+    return {x:a.x+lerp(p.x,q.x,t),y:a.y+lerp(p.y,q.y,t),f:p.f+t*angDiff(p.f,q.f),
+      bend:d>=320&&(d<north||d>=north+320)}
+  }
+  point.lap=lap;
+  return point
+})();
+(()=>{
+  const lap=ntYardTrack.lap;
+  const track=(a,d)=>ntYardTrack(a,d/lap);
   function local(b,u){
     const dx=u.x-b.x,dy=u.y-b.y,c=dcos(b.face),s=dsin(b.face);
     return {f:dx*c+dy*s,l:dy*c-dx*s,d:len2(dx,dy)}
   }
   function start(g,b,n){
     n.horse=true;n.head=0;n.sweep=0;n.blow=g.t+4.5;n.next=g.t+7;n.title='铁骑围猎';
+    if(g.rideDemo)return rqStart(g,b,n);
     ntSay(g,'躲亮起的道，再贴身追击',n.next)
   }
   function begin(g,b,n){
@@ -102,6 +129,7 @@
     if(q.hp<=0||g.t>=q.end)finish(g,b,n,q.hp<=0)
   }
   function tick(g,b,n,dt){
+    if(g.rideQuest)return rqTick(g,b,n,dt);
     if(n.chase)return chase(g,b,n,dt);
     const wave=n.cast?.wave;
     if(wave&&!wave.back&&g.t>=wave.end)return begin(g,b,n);
@@ -111,6 +139,7 @@
   }
   function duty(g,b,n,u){
     const q=n.chase;
+    if(g.rideQuest?.phase==='run'){u.target=b.id;dutyHold(u);return 2}
     if(!q)return NT_CHAPEL.duty(g,b,n,u);
     u.target=b.id;dutyHold(u);u.mx=u.my=0;
     if(q.blade&&g.t>=q.blade.t+ntReacts(g,u,q.blade).late)q.side[u.id]=-q.blade.side;
@@ -134,18 +163,19 @@
     return 2
   }
   function ground(c,g,n,b,t){
-    const q=n.chase;if(!q)return;
+    const q=n.chase;if(!q)return NT_CHAPEL.ground(c,g,n,b,t);
+    c.save();ntYardClip(c,b.arena);
     c.lineJoin='round';c.setLineDash([8,7]);c.beginPath();
-    for(let i=0;i<=80;i++){
-      const p=track(b.arena,i*lap/80),[x,y]=W2S(p.x,p.y);
+    for(let i=0;i<=112;i++){
+      const p=ntYardTrack(b.arena,i/112),[x,y]=W2S(p.x,p.y);
       if(!i)c.moveTo(x,y);else c.lineTo(x,y)
     }
     c.lineWidth=2;c.strokeStyle='#ffdea296';c.stroke();c.setLineDash([]);
-    if(!q.blade)return;
+    if(!q.blade){c.restore();return}
     const a=b.face,k=q.blade.side;
     c.beginPath();c.moveTo(...W2S(b.x,b.y));
     for(let i=0;i<=28;i++)c.lineTo(...W2S(b.x+230*dcos(a+k*i*PI/28),b.y+230*dsin(a+k*i*PI/28)));
-    c.closePath();c.fillStyle='#f1354578';c.strokeStyle='#ff776e';c.fill();c.stroke()
+    c.closePath();c.fillStyle='#f1354578';c.strokeStyle='#ff776e';c.fill();c.stroke();c.restore()
   }
   function top(c,g,n,b){
     const q=n.chase;if(!q)return;
@@ -155,11 +185,12 @@
     c.lineWidth=6;c.strokeStyle='#fbe3a2';c.stroke()
   }
   ntPlan('nt_rider',{
-    name:'上马追',title:'无头马',hardTip:'每次追马亲自截一回，并打出一次三截',notes:['绕到马头前，另一坦迟到就补截','跟着内圈跑，马上能读条','贴侧面输出，抬刀换边，落马打头'],
-    fault:['没跟上骑士','贴身走内圈，换边避刀，双坦轮流截停'],
+    name:'破门疾驰',title:'无头马',hardTip:'城门、翻车处和桥尾都在骑士330码内，躲过墓园首次锁魂',notes:['躲开亮道，墓园接住亡兵','跟骑过桥，落马时照看坦克','追过石桥，落马后转火亡兵、躲锁魂'],
+    fault:['没跟上骑士','躲开亮道，松开摇杆跟骑，落马后离开脚下红圈'],
     area:{...NT_CHAPEL,start,tick,duty,ground,top,
+      rest(g,b,n,e){return g.rideQuest?.phase==='run'&&e===b||NT_CHAPEL.rest(g,b,n,e)},
       reset(g,b,n){delete b.ntHorse;n.chase=null;NT_CHAPEL.reset(g,b,n)},
-      status(g,b,n){return n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
+      status(g,b,n){return g.rideQuest?.phase==='run'?'追上骑士':g.rideQuest?.phase==='grave'?(g.rideQuest.danger?'离开红圈':'击败无头骑士'):n.chase?'马力 '+Math.ceil(n.chase.hp):n.head?'落马 · 攻击头颅':'离开亮道'}
     },
     reset(g,b,s){if(!s.triple)s.hard=false},
     // 追马时近战跟着跑，出手总被拉断，给一段加速补回来。
@@ -186,10 +217,10 @@
     b.bc={...cast,t:cast.dur*clamp(q.hp/100,0,1),n:g.khDuty?.wave?'马力 '+Math.ceil(q.hp)+' · '+action:'纵马狂奔'};
     try{return hud(c,g)}finally{b.bc=cast}
   };
-  const riding=(g,u)=>g?.bp?.id==='nt_rider'&&g.night?.chase&&u?.alive&&u.team===0;
+  const riding=(g,u)=>g?.bp?.id==='nt_rider'&&(g.night?.chase||g.rideQuest?.phase==='run')&&u?.alive&&u.team===0;
   const skate=khOrSkate,ride=khRideSpeed,mount=khRider,paint=khDrawRider,back=behind,input=applyInput;
   khOrSkate=(g,u,id)=>riding(g,u)?!(u.stun>0||u.kb||u.dash):skate(g,u,id);
-  khRideSpeed=(g,u)=>riding(g,u)?1.7*(g.night.chase.slow[u.id]>g.t?.55:1):ride(g,u);
+  khRideSpeed=(g,u)=>riding(g,u)?g.rideQuest?353/u.spd:1.7*(g.night.chase.slow[u.id]>g.t?.55:1):ride(g,u);
   khRider=(g,u)=>riding(g,u)?u===g.player?(g.khRide||'horse'):u.khSteed||KH_RIDE_COMPANIONS[u.id%KH_RIDE_COMPANIONS.length]:mount(g,u);
   khDrawRider=function(c,x,y,L,o,id){
     if(!G?.night?.chase||!o.world||o.anchor===rs(G.player))return paint(c,x,y,L,o,id);
@@ -199,7 +230,7 @@
   behind=(u,b)=>b.ntHorse&&u.team===0?local(b,u).f<.56*dist(u,b):back(u,b);
   applyInput=function(g,p,I){
     input(g,p,I);
-    if(!riding(g,p))return;
+    if(!riding(g,p)||g.rideQuest)return;
     const b=g.bp.boss,q=g.night.chase;
     // 摇杆顺着马跑才帮着贴速。斜着推、或马被截停时放手，不然真人永远跑不到马头前，截不了。
     if(dist(p,b)>220||g.t<q.go||!q.v||p.mx*dcos(b.face)+p.my*dsin(b.face)<dcos(28*PI/180)*len2(p.mx,p.my))return;

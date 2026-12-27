@@ -9,7 +9,8 @@ function testChapel(){
       assert(khMainSet(ch,ti));
     }
     const list=raidBosses('night');
-    const g=newDungeon(charStats(ch),'night',seed,{from:0,done:list.slice(0,list.indexOf(mob)),heroic});
+    // 单独覆盖旧骑阵的落马与回马，正式追逐在 rider-pursuit 与 crown-runs 中验证。
+    const g=newDungeon(charStats(ch),'night',seed,{crown:mob!=='nt_rider',from:0,done:list.slice(0,list.indexOf(mob)),heroic});
     if(!g.m7)m7Init(g);
     for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
     const b=g.bossU.find(u=>u.mob===mob),p=g.player;

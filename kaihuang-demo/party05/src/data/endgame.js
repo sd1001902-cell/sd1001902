@@ -248,7 +248,7 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
   boss('nt_rider','无头骑士','quad',800000,1710,1.95,125,41,360,'横扫',slash('折马斩',230,1.1,1.58,2130,15,8));
   boss('nt_siren','唱诗女妖','man',815000,1720,1.95,100,31,360,'扇翅',mark('失声回音',2,92,1.67,2080,16,8),{ranged:240,proj:'vbolt'});
   boss('nt_king','窃星伪王','man',855000,1780,1.92,104,39,385,'抡臂',slash('王权裁断',230,1.08,1.48,2260,14,9));
-  boss('nt_dragon','永夜黑龙','quad',900000,1820,2,0,52,420,'扑咬',slash('龙颚横扫',285,.95,1.55,2450,17,10,'喷吐'),{ranged:480,proj:'vbolt'});
+  boss('nt_dragon','永夜黑龙','quad',900000,1820,2,0,52,270,'扑咬',slash('龙颚横扫',285,.95,1.55,2450,17,10,'喷吐'),{ranged:480,proj:'vbolt'});
   const minor=(id,n,body,hp,dmg,iv,spd,r,atkAn,abil,extra)=> {
     MOB[id]={n,art:['dyb',id,1],body,hp,dmg,iv,spd,r,aggro:168,atkAn,abil,...extra};
   };
@@ -266,7 +266,7 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
   minor('nt_husk','黑鳞幼龙','quad',6300,221,2.1,114,20,'扑咬',[slash('灼息',196,.79,1.62,590,11,4,'喷吐')],{elite:1});
   // 四片城区保留原来的区域和首领编号，周进度按已击杀首领还原。
   const areas=['外城与集市','西翼 · 蔷薇内庭','东翼 · 军营与教堂','王宫与龙巢'];
-  // 封场使用世界坐标的凸多边形。r 仍是各招式原来的施法尺度。
+  // 封场使用相对首领中心的多边形。r 仍是各招式原来的施法尺度。
   const arenas=[
     {boss:'nt_gargoyle',reg:1,r:460,o:2,
       rim:[[-460,-290],[-402,-336],[402,-336],[460,-290],[460,290],[402,336],[-402,336],[-460,290]]},
@@ -276,8 +276,11 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
       rim:[[-438,-394],[438,-394],[438,306],[319,394],[-319,394],[-438,306]]},
     {boss:'nt_witch',reg:2,r:480,o:10,
       rim:[[-469,-191],[-191,-469],[191,-469],[469,-191],[469,191],[191,469],[-191,469],[-469,191]]},
-    {boss:'nt_rider',reg:3,r:520,o:12,
-      rim:[[-541,-377],[541,-377],[541,377],[-541,377]]},
+    {boss:'nt_rider',reg:3,r:520,o:12,concave:true,
+      rim:[[-670,-288],[-565,-263],[-416,-195],[-291,-339],[-142,-388],[65,-342],[198,-292],
+        [390,-382],[558,-319],[590,-213],[451,-58],[427,37],[528,121],[656,171],[583,327],
+        [412,345],[216,509],[58,471],[-84,303],[-237,300],[-388,388],[-558,302],
+        [-503,132],[-435,51],[-612,-26],[-685,-123]]},
     {boss:'nt_siren',reg:3,r:510,o:15,
       rim:[[-382,-277],[-218,-466],[0,-535],[218,-466],[382,-277],[382,483],[-382,483]]},
     {boss:'nt_king',reg:4,r:520,o:17,
@@ -288,10 +291,13 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
   for(const a of arenas){
     a.w=Math.max(...a.rim.map(v=>Math.abs(v[0])))+15;
     a.h=Math.max(...a.rim.map(v=>Math.abs(v[1])))+15;
-    a.edges=a.rim.map(([x,y],i)=>{
+    a.edges=edgesOf(a);
+  }
+  function edgesOf(a){
+    return a.rim.map(([x,y],i)=>{
       const [u,v]=a.rim[(i+1)%a.rim.length],d=Math.hypot(u-x,v-y);
-      const nx=(v-y)/d,ny=(x-u)/d;
-      return {nx,ny,h:nx*x+ny*y};
+      const nx=(v-y)/d,ny=(x-u)/d,h=nx*x+ny*y;
+      return a.concave?{nx,ny,h,x,y,u,v,d}:{nx,ny,h};
     });
   }
   // 四道周进度门沿用原编号。分区是连续世界中的地块，不额外占用首领和掉落序号。
@@ -312,6 +318,11 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
   for(const [i,a] of arenas.entries()){
     const zone=zones[ids[i]-1];
     a.n=zone.n;a.x=zone.x;a.y=zone.y;a.zone=zone.id;
+    if(a.boss==='nt_rider'){
+      // 水岸和封场共享一段边，沿岸向南收至地图边界。水域反绕，法线始终指向不可行走侧。
+      const w=a.water={x:a.x,y:a.y,concave:true,wet:true,rim:[...a.rim.slice(14,22),[-444,960],[442,960]]};
+      w.edges=edgesOf(w);
+    }
     zone.boss=a.boss;
     zone.nav=[a.x,a.y+162];
   }

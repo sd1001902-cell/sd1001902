@@ -36,14 +36,25 @@ function check(){
       const g=fresh([],heroic),p=g.player;
       tap(HUD.map);assert(HUD.mapBig);
       const l=ntAtlasLayout(g);
+      assert(g.crown&&l.sheet&&l.mode==='all','默认入口应显示新版王庭绘卷');
       assert.equal(l.points.length,17);
+      // 地名负责选路，首领名和王冠进入攻略。检查两套真实触点，含四种安全区。
+      const center=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
+      const inside=r=>r.x>=SAFE.l&&r.x+r.w<=LW-SAFE.r&&r.y>=l.top&&r.y+r.h<=l.bottom;
       for(const pt of l.points){
-        assert(pt.w>46&&pt.h>80&&pt.x>=SAFE.l&&pt.x+pt.w<=LW-SAFE.r);
-        tap(pt);assert.equal(HUD.ntAtlas.id,pt.z.id);
+        const {label,tag,z}=pt;
+        assert(label.w>=46&&label.h>=22&&inside(label),w+' '+z.n+' 地名超出安全区');
+        assert.equal(ntAtlasHit(g,center(label)),z.id,z.n+' 地名被遮挡');
+        assert.equal(ntAtlasHit(g,center(pt)),z.boss?'guide:'+z.id:z.id,z.n+' 标记误触');
+        if(z.boss){
+          assert(tag&&inside(tag),z.n+' 首领名超出安全区');
+          assert.equal(ntAtlasHit(g,center(tag)),'guide:'+z.id,z.n+' 首领名误触');
+        }
+        tap(label);assert.equal(HUD.ntAtlas.id,z.id);
         assert(!g.ntRoute&&!g.input.pull&&!JOY.on&&!g.input.press.length);
       }
       tap(l.action);assert(HUD.mapBig&&!g.ntRoute);
-      tap(l.points[1]);assert(!ntAtlasLock(g,l.points[1].z));
+      tap(l.points[1].label);assert(!ntAtlasLock(g,l.points[1].z));
       drawRaidMap(CX,g,raidBigMapRect(),true,0);
       if(heroic)save('atlas-'+w,CV);
       const e=event(l.action);
@@ -57,12 +68,16 @@ function check(){
       const joy={x:LW*.28,y:LH*.62,w:0,h:0};
       onDown(event(joy));onMove(event({...joy,x:joy.x+52}));
       assert(JOY.on&&!g.ntRoute&&g.input.mx>.9);onUp(event(joy));
-      tap(HUD.map);tap(l.points[1]);tap(l.action);assert(g.ntRoute);
+      tap(HUD.map);tap(l.points[1].label);tap(l.action);assert(g.ntRoute);
       tap(HUD.map);tap(l.action);assert(!g.ntRoute&&!HUD.mapBig);
       tap(HUD.map);tap(l.close);assert(!HUD.mapBig);
       // 关闭叉位于战斗菜单的触控范围内。快速再次点按时不能穿透到菜单。
       tap(l.close);assert(!HUD.mapBig&&SCREEN==='play'&&!PAUSED,'重复关闭误开菜单');
-      tap(HUD.map);assert(HUD.mapBig,'相邻小地图仍能立即打开');tap(l.close);
+      // 绘卷的关闭叉在部分安全区距小地图中心不足 24。重复点击保护只拦原触点附近。
+      const mini={...HUD.map,w:HUD.map.w/2};
+      tap(mini);assert(HUD.mapBig,'小地图左侧应能立即重开');tap(l.close);
+      for(let j=0;j<Math.ceil(.24/TICK);j++)tickG(g);
+      tap(HUD.map);assert(HUD.mapBig,'防重复点击结束后小地图中心应能重开');tap(l.close);
       // 关卡的盘查官应让队伍停在警戒圈外，不会由路径自动开怪。
       assert(ntAtlasStart(g,l.points[1].z));
       for(let j=0;j<600&&g.ntRoute;j++)tickG(g);
@@ -133,9 +148,11 @@ function check(){
     ntMoveParty(wing,wing.map.regions[1],[-3950,-1650]);ntDistrictTick(wing,0);slowTick();
     assert.equal(HUD.ctxOn?.s,'拓印旧王碑');HUD.ctxOn.fn();
     assert(ntLifeFlags(wing).stele);
-    slowTick();assert(HUD.ctxOn.s.includes('近路'));
+    slowTick();assert.equal(HUD.ctxOn.s,'登船 · 东翼');
     assert(ntAtlasStart(wing,wing.map.zones[4]));
-    HUD.ctxOn.fn();assert(!wing.ntRoute&&wing.region.id===3);
+    HUD.ctxOn.fn();assert(!wing.ntRoute&&wing.crownTransfer?.dest.id===3&&wing.region.id===2);
+    for(let j=0;j<Math.ceil(10/TICK)&&wing.crownTransfer;j++)tickG(wing);
+    assert(!wing.crownTransfer&&!wing.ntRoute&&wing.region.id===3,'东翼渡船未正常靠岸');
     assert(ntAtlasStart(wing,wing.map.zones[3]));
     resetPlay();assert(!wing.ntRoute);
     const g=fresh(ids.slice(0,7),heroic),p=g.player;

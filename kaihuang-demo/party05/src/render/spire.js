@@ -259,14 +259,16 @@ function ntSpireGround(c,g,S,x0,y0,x1,y1){
     c.fillStyle=KH_SPIRE_TRIM[z.id]+'77';c.fillRect(l,u+1909,z.w,3)
   }
   for(const d of m.decks){
-    if(y1<d.y-960||y0>d.y+960)continue;
+    if(y1<d.y-960||y0>d.y+960||g.crown&&d.dome)continue;
     if(x1>=d.x0&&x0<=d.x1)ntSpireSpan(c,g,d,x0,x1,sky);
     if(d.dome&&x1>=d.x1)ntSpireDome(c,d,sky)
   }
+  const yard=x1>=950&&x0<=3250&&y1>0&&y0<1920&&ntYardGround(c,g,S);
   for(const z of seen){
+    if(z.id===11&&yard)continue;
     if(z.id!==17&&z.id!==2&&z.y-960>y0)ntSpireFacade(c,g,z,khVistaPic(g,Math.ceil(z.id/4)));
     const a=m.arenas.find(a=>a.zone===z.id);
-    if(a)ntSpireArena(c,g,a);
+    if(a&&!g.crown)ntSpireArena(c,g,a);
     ntSpireAir(c,g,z)
   }
   for(const p of m.islands)if(p.prop==null&&p.x+p.r>=x0&&p.x-p.r<=x1&&p.y+2*p.r>=y0&&p.y-2*p.r<=y1)ntSpireIsland(c,g,p)

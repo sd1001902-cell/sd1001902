@@ -37,7 +37,7 @@ function run(cfg){
     for(const seed of seeds){
       CH.crewMem={};delete CH.khReview;reseed(seed);
       const g=newDungeon(charStats(ch),dg,seed,{heroic,from:0,done:[]});
-      assert(meetApply(g));const p=g.player;
+      assert(g.crown&&g.rideDemo);assert(meetApply(g));const p=g.player;
       for(const u of g.party)if(u!==p)for(const k of order)u.khCrewXP[k]=master;
       team=g.party.filter(u=>u!==p).map(u=>u.il);
       console.log('TEAM',p.cls,p.flags.khBranch,p.tree,p.sk.map(k=>k&&SK[k].n),team);
@@ -95,7 +95,22 @@ function run(cfg){
           for(let j=0;j<102;j++)frame();
           assert(g.seal?.closed,'Seal did not close '+phase);
           assert(g.party.every(u=>!u.alive||u.sealIn),'EXCLUDED '+phase);
+          // 演武场锁血，墓园才允许击杀。省略庭院输出，实际跑完追击与塌陷。
+          if(boss.mob==='nt_rider'){
+            assert.equal(g.rideQuest.phase,'yard');
+            rqLaunch(g,boss,g.night);
+            for(let j=0;j<900&&g.rideQuest.phase==='run';j++)frame(false,false);
+            assert.equal(g.rideQuest.phase,'grave');
+            assert(g.rideQuest.gateAt&&g.rideQuest.cartAt&&g.rideQuest.dismountAt);
+            for(let j=0;j<60&&!g.rideQuest.burstAt;j++)frame();
+            assert(g.rideQuest.burstAt);
+          }
           kill(g,boss,p);frame(false,false);
+          if(boss.mob==='nt_rider'){
+            assert.equal(g.rideQuest.phase,'break');
+            for(let j=0;j<120&&g.rideQuest.phase!=='crypt';j++)frame();
+            assert(g.rideQuest.fallAt&&g.rideQuest.cryptAt);
+          }
           if(g.state==='ending'){assert.equal(g.result,'win');return}
         }else{
           while(raidFighting(g)&&g.t-mark<110)frame();
@@ -134,11 +149,16 @@ function run(cfg){
         let tries=0;
         while(b.alive&&tries++<8){
           if(raidFighting(g)){clear();continue;}
-          if(dist(p,b)<=455&&raidPullTarget(g)===b){g.input.pull=1;info.manual++;frame();clear();continue}
+          if(dist(p,i>=6?b.arena:b)<=455&&raidPullTarget(g)===b){
+            g.input.pull=1;g.input.ntPullId=b.id;info.manual++;frame();
+            // 伪王下阶、黑龙攀城期间还未开战，等同一条开怪指令完成。
+            for(let j=0;j<180&&(g.crownKing?.phase==='walk'||g.crownClimb?.phase==='climb');j++)frame();
+            assert(b.combat,'开怪失败 '+b.mob);clear();continue
+          }
           const lock=ntAtlasLock(g,zone);assert(!lock,lock);
           if(ntAtlasStart(g,zone)){
             let until=g.t+85;while(g.ntRoute&&g.t<until)frame();assert(!g.ntRoute);
-          }else advance(b.x,b.y,205);
+          }else advance(...zone.nav,120);
           if(raidPullTarget(g)?.pk){g.input.pull=1;info.manual++;frame();clear()}
         }
         assert(!b.alive,'Boss unreachable '+b.mob);
@@ -150,7 +170,10 @@ function run(cfg){
       }
       function east(){
         for(const id of ['barracks','patrol','undead'])encounter(id);
-        boss(4);phase='cemetery';advance(3540,1110,150);
+        boss(4);assert.equal(g.rideQuest.phase,'crypt');
+        // 先走出地下祭坛，再折返清理重新出现的三名安息堂守卫。
+        phase='cemetery';advance(5710,1090,60);
+        assert(!g.rideQuest);assert.equal(g.units.filter(v=>v.pk?.life==='crypt').length,3);
         encounter('crypt');boss(5);
       }
       encounter('checkpoint');encounter('tower');boss(0);

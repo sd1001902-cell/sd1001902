@@ -84,6 +84,7 @@ function drawBigGround(c, hw, hh) {
 const SEAL_NEAR = 70;
 function sealGap(S, p) {      // 离边还有多远
   if (!S.court) return S.r - p.r - len2(p.x - S.x, p.y - S.y);
+  if (S.court.concave) return ntRiderGap(S.court,p.x,p.y)-p.r;
   let gap = Infinity; for (const e of S.court.edges) gap = Math.min(gap, e.h - p.r - e.nx * (p.x - S.x) - e.ny * (p.y - S.y));
   return gap;
 }
@@ -92,6 +93,7 @@ function arenaPath(c, F, inset = 0) {      // F 是 fightBox：屋子四边，�
   c.beginPath(); if (F.court) ntArenaPath(c, F.court, X, Y, k, k * KY); else c.ellipse(X, Y, F.r * k, F.r * k * KY, 0, 0, TAU);
 }
 function drawSeal(c, G) {
+  if(G.crown||G.seal?.rqOpen||G.rideQuest)return;
   const S = G.seal, P = G.player; if (!S?.closed || !P.alive || P.swal > 0) return;
   const gap = sealGap(S, P); if (gap >= SEAL_NEAR) return;
   const [x, y] = W2S(P.x, P.y), Z = VIEW.z, k = .7 * (1 - clamp(gap / SEAL_NEAR, 0, 1)), g = c.createRadialGradient(x, y, 0, x, y, 170 * Z);
@@ -100,6 +102,8 @@ function drawSeal(c, G) {
 }
 /* 小地图：区域、墙和门、主路、首领场地（倒了灰掉）、小怪、复活点、队友、自己 */
 function drawRaidMap(c, G, m, big, t) {
+  if(G.crownTransfer&&!big)return crownTransitMap(c,G,m);
+  if(G.rideDemo&&!big&&rqHere(G))return rqMap(c,G,m);
   if(G.ydRaid)return ydAtlasDraw(c,G,m,big,t);
   if(khHasAtlas(G))return ntAtlasDraw(c,G,m,big);
   const M = G.map, P = G.player, kx = m.w / M.w, ky = m.h / M.h, mp = (x, y) => [m.x + (x + M.w / 2) * kx, m.y + (y + M.h / 2) * ky], k = big ? 1.7 : 1;
@@ -130,6 +134,8 @@ function raidAfterStage() {
 }
 /* 所有职业都可按键开怪。按钮与实际拉怪共用同一视野、区域和距离检查。 */
 function raidCtx() {
+  if(G?.crownTransfer){HUD.ctxOn=null;return}
+  if(G?.rideQuest&&['break','fall','crypt'].includes(G.rideQuest.phase)){HUD.ctxOn=null;return}
   if (G.state !== 'play') return;
   const g=G, ward=g.khLand?khLandAction(g):g.dgId==='night'&&ntWardAction(g);
   if(ward){
@@ -169,9 +175,9 @@ function raidCtx() {
   }
   const jump=ntShortcut(g);
   if(jump&&g.party.every(u=>u.alive)){
-    HUD.ctxOn={s:'走近路 · '+['','','西翼','东翼','王宫'][jump.id],fn:()=>{
+    HUD.ctxOn={s:(g.crown?(jump.id===4?'升降台':'登船'):'走近路')+' · '+['','','西翼','东翼','王宫'][jump.id],fn:()=>{
       if(g===G&&!raidPullTarget(g)&&!ntWardAction(g)&&ntTravel(g,jump)){
-        HUD.ctxOn=null;CAM.x=g.player.x;CAM.y=g.player.y-80;sfx('open');
+        HUD.ctxOn=null;if(!g.crownTransfer){CAM.x=g.player.x;CAM.y=g.player.y-80}sfx('open');
       }
     }};
   }

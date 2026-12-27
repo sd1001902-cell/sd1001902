@@ -367,7 +367,7 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
     }
     case 'h_conc': {
       if (!f.t_petintr) return false;
-      const p = u.pet; if (p) { p.x = tg.x - dcos(u.face) * (tg.r + 18); p.y = tg.y - dsin(u.face) * (tg.r + 18); p.act = 'atk'; p.actT = 0; p.tid = tg.id }
+      const p = u.pet; if (p) { if(!(G.crown&&G.night?.type==='nt_dragon')){ p.x = tg.x - dcos(u.face) * (tg.r + 18); p.y = tg.y - dsin(u.face) * (tg.r + 18); } p.act = 'atk'; p.actT = 0; p.tid = tg.id }
       dealDmg(G, u, tg, 160 * m, { phys: 1 }); const ok = tryIntr(G, u, tg); if (tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', 3);
       if (ok && p) { addBuff(u, 't_frenzy', 4); ev(G, { k: 't2', e: 'frenzy', u: u.id }) } u.act = 'shoot'; return true;
     }
@@ -440,7 +440,7 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
       if (!(f.t_massward || f.t_wardbreak || f.t_faith)) return false;
       S.wardN = (S.wardN || 0) + 1; const all = f.t_massward && S.wardN % 5 === 0;
       const ids=all?[]:null;
-      for (const p of all ? G.party : [tg]) if (p.alive && (p === tg || dist(u, p) <= HEAL_RANGE)) {
+      for (const p of all ? G.party : [tg]) if (p.alive && (p === tg || dist(u, p) <= HEAL_RANGE) && (!G.night?.drake||ntSameBank(G,u,p))) {
         if(all)ids.push(p.id);
         p.khWardSource=null; p.shU=u.id; p.shK=id; p.shield = 700 * m * u.pow * khSuWardMul(G,u,id) * (p === tg ? 1 : .6); p.shieldT = 12; p.wardBy = 0; p.t2ward = u.id; if (f.wardmend) healU(G, u, p, p.hpMax * .08, 1) }
       if (all) ev(G, { k: 't2', e: 'massward', u: u.id, ids }); return true;

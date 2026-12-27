@@ -8,7 +8,8 @@ function throne(){
   function battle(mob,seed,heroic,cls='mage'){
     const ch=newChar('seal','human',cls,'断桥');ch.lv=40;lvLearn(ch);
     const list=raidBosses('night'),done=list.slice(0,list.indexOf(mob));
-    const g=newDungeon(charStats(ch),'night',seed,{from:0,done,heroic});
+    // 旧版王座与黑龙的直接开战及阶段函数。正式入场由 crown-full-route、crown-throne-ground 和 crown-runs 覆盖。
+    const g=newDungeon(charStats(ch),'night',seed,{crown:false,from:0,done,heroic});
     const b=g.bossU.find(u=>u.mob===mob),p=g.player;
     // 这里只查机制流程，场上没有治疗，机制倍率按一倍算，调数值不会改变结果。真实倍率下的伤害由 raid-strike-test 核对。
     b.khRaidTune=[b.khRaidTune[0],1,1];
@@ -316,4 +317,4 @@ function throne(){
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.rounds=('+throne+')()'),env,{timeout:30000});
-console.log('王座 6 职业、双难度、影卫反制与黑龙四阶段通过',env.rounds,'组，另测三类窃取、转火失败、补光与重整。');
+console.log('旧版王座 6 职业、双难度、影卫反制与黑龙四阶段通过',env.rounds,'组，另测三类窃取、转火失败、补光与重整。');

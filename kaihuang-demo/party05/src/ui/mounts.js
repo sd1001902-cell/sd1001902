@@ -36,7 +36,7 @@ function khMountEvents(g,ch) {
   }
 }
 function khMountAvailable(g) {
-  return !!(g?.player?.alive&&g.kind!=='arena'&&g.state==='play'&&CH&&(khSelectedRide(CH)||CH.lv>=10))
+  return !!(g?.player?.alive&&!rqOnFoot(g)&&g.kind!=='arena'&&g.state==='play'&&CH&&(khSelectedRide(CH)||CH.lv>=10))
 }
 function khMountTap(g,p) {
   const b=HUD.mount;

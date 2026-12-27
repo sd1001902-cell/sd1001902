@@ -5,10 +5,10 @@ Object.assign(KH_DUTIES,{
   nt_wolf:['主坦拉狼王，副坦接住幼狼','把血痕目标抬到八成血止血','先杀幼狼，被追时依次穿索跑远'],
   nt_count:['撕裂两层换坦，拉离血池','血池往外放，盛宴前抬满全团','外排血池，打断虹吸，先杀血蝠'],
   nt_witch:['稳住朝向，躲碎片，光线避开队友','留意反伤，回响前补满全团','先打化身，引光穿镜，打断回响'],
-  nt_rider:['躲幽骑，冲锋点你就绕到金柱后','避开红道，照顾被冲锋点名的人','冲锋点你就绕到金柱后，落马转火头颅'],
+  nt_rider:['躲开亮道，跟骑过桥，落马后接住亡兵','跟骑过桥，落马时照看坦克，躲开锁魂','松开摇杆跟骑，落马后清亡兵、躲锁魂'],
   nt_siren:['拉住修女，打断祷词，合唱进青圈','合唱前抬过半血，进青圈群疗','打断祷词，先杀修女，合唱进青圈'],
-  nt_king:['让王斩劈中影卫，锁线就侧闪','躲斩痕，影卫读条时协助打断','先杀影卫，打断或控住它也能破招'],
-  nt_dragon:['拉稳龙头，借落鳞避息，打本侧翼根','借鳞避息，接光后群疗，龙心前抬满','先破颚鳞，再打本侧翼根，留爆发打龙心']
+  nt_king:['拉开伪王和影卫，靠近会加快献星','治疗技能被偷时，及时打断献星','被偷技能就打影卫，打断或控住它也能破招'],
+  nt_dragon:['引爪护柱，两层换坦，重咬前开减伤','柱后避息，焚血前开减伤，余震时群疗','破鳞折翼，打龙爪救人，留爆发打龙心']
 });
 const ntCourt=(()=>{
   const ink='#0c111b', stone='#394761', bronze='#b68a48', gold='#ead498', red='#813148', cold='#9adbf0';
@@ -169,6 +169,14 @@ const ntCourt=(()=>{
     const S=SCENE.tiles,M=G.map,Z=VIEW.z;
     const x0=CAM.x-hw-3,x1=CAM.x+hw+3,y0=CAM.y-hh-4,y1=CAM.y+hh+4;
     c.save();c.translate(LW/2+CAM.sx-CAM.x*Z,LH/2+CAM.sy-CAM.y*Z*KY);c.scale(Z,Z*KY);
+    if(G.crown&&(!rqHere(G)||G.rideQuest?.phase==='crypt')){
+      crownGround(c,G,S,x0,y0,x1,y1);c.restore();return
+    }
+    if(G.rideDemo&&rqHere(G)){
+      if(!G.rideQuest||G.rideQuest.phase==='yard'||x0<2940)ntSpireGround(c,G,S,x0,y0,x1,y1);
+      rqLandscape(c,G,S,x0,y0,x1,y1);
+      c.restore();return
+    }
     ntSpireGround(c,G,S,x0,y0,x1,y1);
     for(const w of M.walls)walls(c,G,w,x0,y0,x1,y1);
     for(const b of M.barriers){

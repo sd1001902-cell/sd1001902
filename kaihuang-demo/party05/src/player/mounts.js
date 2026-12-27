@@ -330,7 +330,16 @@ function khRideOf(ch){
   return id&&khMountOwned(ch,id)?id:''
 }
 /* 战场内核让所有玩家永远处于 combat。单独判定交锋，在身边有敌手或交手后四秒内收起坐骑。 */
+function rqOnFoot(g){
+  const q=g?.rideQuest;
+  return !!q&&(q.phase==='crypt'||q.phase==='fall'||q.phase==='break'&&g.t-q.at>=.5)
+}
+function rqQuiet(g){
+  const q=g.rideQuest;
+  return !!q&&(q.phase==='fall'||q.phase==='break'&&g.t-q.at>1.29||q.phase==='crypt'&&g.t-q.at<.48)
+}
 function khRideInFight(g){
+  if(rqOnFoot(g))return true;
   if(!g)return false;
   if(g.kind==='arena')return true;
   if(g.kind!=='bg')return !!(g.calm<4||g.seal||g.boss?.alive&&g.boss.combat||g.player?.combat);
@@ -355,7 +364,7 @@ function khRideSpeed(g,u){
 const KH_RIDE_COMPANIONS=['horse','wolf','boar','deer','horse','baize','fox','nightwolf'];
 function khRider(g,u){
   if(!g)return khRideOf(u);
-  if(!u||!g.khRide||g.kind==='arena')return '';
+  if(!u||!g.khRide||g.kind==='arena'||rqOnFoot(g))return '';
   if(u===g.player)return g.kind==='bg'&&khRideInFight(g)?'':g.khRide;
   if(g.kind!=='dungeon'||u.kind!=='bot'||u.team!==0||g.khHideMates)return '';
   if(!u.khSteed||u.khSteedName!==u.name){
