@@ -1,346 +1,2840 @@
 {
-"title": "王庭整场五",
+"title": "代码审查一",
 "shards": 4,
 "versions": {
-"k40": {
-"ref": "f865e0f83736084ce6d93586f67d50eb4fb52d75",
-"sub": [
-[
-"const k=budget/base*(named?2.5:1);",
-"const k=budget/base*(named?2.5:1)*.40;"
-]
-]
+"n": {
+"ref": "f8feedc2340c48e1e56bbb59bca2f3bc16a6c69c"
 },
-"k60": {
-"ref": "f865e0f83736084ce6d93586f67d50eb4fb52d75",
-"sub": [
-[
-"const k=budget/base*(named?2.5:1);",
-"const k=budget/base*(named?2.5:1)*.60;"
-]
-]
+"o": {
+"ref": "ca8423f7a1602cf7c724419882fce2a89d43c8a3"
 }
 },
 "tasks": [
 {
-"name": "K40_T2_0",
-"ver": "k40",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 60,
-"tries": 3
-},
-"sec": 120
+"name": "test_n",
+"ver": "n",
+"kind": "test",
+"sec": 6
 },
 {
-"name": "K40_T2_1",
-"ver": "k40",
-"kind": "raw",
-"js": [
-"route.js"
-],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 61,
-"tries": 3
-},
-"sec": 120
+"name": "test_o",
+"ver": "o",
+"kind": "test",
+"sec": 6
 },
 {
-"name": "K40_T2_2",
-"ver": "k40",
+"name": "six_t_fei",
+"ver": "n",
 "kind": "raw",
 "js": [
-"route.js"
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
 ],
 "arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 62,
-"tries": 3
+"ids": [
+"t_fei"
+],
+"n": 6,
+"from": 1,
+"v": 1,
+"line": 0.23
 },
-"sec": 120
+"sec": 60
 },
 {
-"name": "K40_T2_3",
-"ver": "k40",
+"name": "nat_t_fei_0",
+"ver": "n",
 "kind": "raw",
 "js": [
-"route.js"
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
 ],
 "arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 63,
-"tries": 3
+"cells": [
+{
+"id": "t_fei",
+"n": [
+0,
+8
+]
+}
+]
 },
-"sec": 120
+"sec": 60
 },
 {
-"name": "K40_T3_0",
-"ver": "k40",
+"name": "nat_t_fei_8",
+"ver": "n",
 "kind": "raw",
 "js": [
-"route.js"
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
 ],
 "arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 60,
-"tries": 3
+"cells": [
+{
+"id": "t_fei",
+"n": [
+8,
+16
+]
+}
+]
 },
-"sec": 120
+"sec": 60
 },
 {
-"name": "K40_T3_1",
-"ver": "k40",
+"name": "low_t_fei",
+"ver": "n",
 "kind": "raw",
 "js": [
-"route.js"
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
 ],
 "arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 61,
-"tries": 3
-},
-"sec": 120
+"cells": [
+{
+"id": "t_fei",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
 },
 {
-"name": "K40_T3_2",
-"ver": "k40",
-"kind": "raw",
-"js": [
-"route.js"
+"id": "t_fei",
+"n": [
+0,
+2
 ],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 62,
-"tries": 3
-},
-"sec": 120
+"sc": "一奶"
 },
 {
-"name": "K40_T3_3",
-"ver": "k40",
-"kind": "raw",
-"js": [
-"route.js"
+"id": "t_fei",
+"n": [
+0,
+2
 ],
-"arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 63,
-"tries": 3
-},
-"sec": 120
+"sc": "三人"
 },
 {
-"name": "K60_T2_0",
-"ver": "k60",
-"kind": "raw",
-"js": [
-"route.js"
+"id": "t_fei",
+"n": [
+0,
+2
 ],
-"arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 60,
-"tries": 3
-},
-"sec": 120
+"sc": "两奶"
 },
 {
-"name": "K60_T2_1",
-"ver": "k60",
-"kind": "raw",
-"js": [
-"route.js"
+"id": "t_fei",
+"n": [
+0,
+2
 ],
-"arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 61,
-"tries": 3
+"sc": "一坦"
+}
+]
 },
-"sec": 120
+"sec": 60
 },
 {
-"name": "K60_T2_2",
-"ver": "k60",
+"name": "six_t_taowu",
+"ver": "n",
 "kind": "raw",
 "js": [
-"route.js"
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
 ],
 "arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 62,
-"tries": 3
+"ids": [
+"t_taowu"
+],
+"n": 6,
+"from": 1,
+"v": 1
 },
-"sec": 120
+"sec": 60
 },
 {
-"name": "K60_T2_3",
-"ver": "k60",
+"name": "nat_t_taowu_0",
+"ver": "n",
 "kind": "raw",
 "js": [
-"route.js"
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
 ],
 "arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 63,
-"tries": 3
+"cells": [
+{
+"id": "t_taowu",
+"n": [
+0,
+8
+]
+}
+]
 },
-"sec": 120
+"sec": 60
 },
 {
-"name": "K60_T3_0",
-"ver": "k60",
+"name": "nat_t_taowu_8",
+"ver": "n",
 "kind": "raw",
 "js": [
-"route.js"
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
 ],
 "arg": {
-"cls": "warrior",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 60,
-"tries": 3
+"cells": [
+{
+"id": "t_taowu",
+"n": [
+8,
+16
+]
+}
+]
 },
-"sec": 120
+"sec": 60
 },
 {
-"name": "K60_T3_1",
-"ver": "k60",
+"name": "low_t_taowu",
+"ver": "n",
 "kind": "raw",
 "js": [
-"route.js"
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
 ],
 "arg": {
-"cls": "mage",
-"ti": 1,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 61,
-"tries": 3
-},
-"sec": 120
+"cells": [
+{
+"id": "t_taowu",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
 },
 {
-"name": "K60_T3_2",
-"ver": "k60",
-"kind": "raw",
-"js": [
-"route.js"
+"id": "t_taowu",
+"n": [
+0,
+2
 ],
-"arg": {
-"cls": "hunter",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 62,
-"tries": 3
-},
-"sec": 120
+"sc": "一奶"
 },
 {
-"name": "K60_T3_3",
-"ver": "k60",
+"id": "t_taowu",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "t_taowu",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "t_taowu",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_t_tuo",
+"ver": "n",
 "kind": "raw",
 "js": [
-"route.js"
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
 ],
 "arg": {
-"cls": "priest",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 63,
-"tries": 3
+"ids": [
+"t_tuo"
+],
+"n": 6,
+"from": 1,
+"v": 1
 },
-"sec": 120
+"sec": 60
+},
+{
+"name": "nat_t_tuo_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_tuo",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_t_tuo_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_tuo",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_t_tuo",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_tuo",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "t_tuo",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "t_tuo",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "t_tuo",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "t_tuo",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_t_qiongqi",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"t_qiongqi"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_t_qiongqi_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_qiongqi",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_t_qiongqi_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_qiongqi",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_t_qiongqi",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_qiongqi",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "t_qiongqi",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "t_qiongqi",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "t_qiongqi",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "t_qiongqi",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_t_lei",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"t_lei"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_t_lei_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_lei",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_t_lei_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_lei",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_t_lei",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_lei",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "t_lei",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "t_lei",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "t_lei",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "t_lei",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_t_hundun",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"t_hundun"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_t_hundun_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_hundun",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_t_hundun_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_hundun",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_t_hundun",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_hundun",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "t_hundun",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "t_hundun",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "t_hundun",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "t_hundun",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_t_yong",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"t_yong"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_t_yong_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_yong",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_t_yong_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_yong",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_t_yong",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_yong",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "t_yong",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "t_yong",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "t_yong",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "t_yong",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_t_taotie",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"t_taotie"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_t_taotie_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_taotie",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_t_taotie_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_taotie",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_t_taotie",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "t_taotie",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "t_taotie",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "t_taotie",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "t_taotie",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "t_taotie",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_tq_xiqu",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"tq_xiqu"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_tq_xiqu_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_xiqu",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_tq_xiqu_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_xiqu",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_tq_xiqu",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_xiqu",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "tq_xiqu",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "tq_xiqu",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "tq_xiqu",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "tq_xiqu",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_tq_kunpeng",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"tq_kunpeng"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_tq_kunpeng_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_kunpeng",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_tq_kunpeng_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_kunpeng",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_tq_kunpeng",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_kunpeng",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "tq_kunpeng",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "tq_kunpeng",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "tq_kunpeng",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "tq_kunpeng",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_tq_xiangliu",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"tq_xiangliu"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_tq_xiangliu_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_xiangliu",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_tq_xiangliu_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_xiangliu",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_tq_xiangliu",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_xiangliu",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "tq_xiangliu",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "tq_xiangliu",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "tq_xiangliu",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "tq_xiangliu",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_tq_chen",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"tq_chen"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_tq_chen_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_chen",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_tq_chen_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_chen",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_tq_chen",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_chen",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "tq_chen",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "tq_chen",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "tq_chen",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "tq_chen",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_tq_zhurong",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"tq_zhurong"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_tq_zhurong_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_zhurong",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_tq_zhurong_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_zhurong",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_tq_zhurong",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_zhurong",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "tq_zhurong",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "tq_zhurong",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "tq_zhurong",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "tq_zhurong",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_tq_ge",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"tq_ge"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_tq_ge_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_ge",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_tq_ge_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_ge",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_tq_ge",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_ge",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "tq_ge",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "tq_ge",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "tq_ge",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "tq_ge",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_tq_chiyou",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"tq_chiyou"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_tq_chiyou_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_chiyou",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_tq_chiyou_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_chiyou",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_tq_chiyou",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_chiyou",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "tq_chiyou",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "tq_chiyou",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "tq_chiyou",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "tq_chiyou",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_tq_gonggong",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"tq_gonggong"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_tq_gonggong_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_gonggong",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_tq_gonggong_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_gonggong",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_tq_gonggong",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "tq_gonggong",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "tq_gonggong",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "tq_gonggong",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "tq_gonggong",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "tq_gonggong",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_nt_gargoyle",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"nt_gargoyle"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_nt_gargoyle_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_gargoyle",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_nt_gargoyle_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_gargoyle",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_nt_gargoyle",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_gargoyle",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "nt_gargoyle",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "nt_gargoyle",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "nt_gargoyle",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "nt_gargoyle",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_nt_wolf",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"nt_wolf"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_nt_wolf_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_wolf",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_nt_wolf_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_wolf",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_nt_wolf",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_wolf",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "nt_wolf",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "nt_wolf",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "nt_wolf",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "nt_wolf",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_nt_count",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"nt_count"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_nt_count_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_count",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_nt_count_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_count",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_nt_count",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_count",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "nt_count",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "nt_count",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "nt_count",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "nt_count",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_nt_witch",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"nt_witch"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_nt_witch_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_witch",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_nt_witch_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_witch",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_nt_witch",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_witch",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "nt_witch",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "nt_witch",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "nt_witch",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "nt_witch",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_nt_rider",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"nt_rider"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_nt_rider_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_rider",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_nt_rider_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_rider",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_nt_rider",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_rider",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "nt_rider",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "nt_rider",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "nt_rider",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "nt_rider",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_nt_siren",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"nt_siren"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_nt_siren_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_siren",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_nt_siren_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_siren",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_nt_siren",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_siren",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "nt_siren",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "nt_siren",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "nt_siren",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "nt_siren",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "six_nt_king",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_six.js"
+],
+"arg": {
+"ids": [
+"nt_king"
+],
+"n": 6,
+"from": 1,
+"v": 1
+},
+"sec": 60
+},
+{
+"name": "nat_nt_king_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_king",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_nt_king_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_king",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_nt_king",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_king",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "nt_king",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "nt_king",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "nt_king",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "nt_king",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_nt_dragon_0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_dragon",
+"n": [
+0,
+8
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "nat_nt_dragon_8",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_nat.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_dragon",
+"n": [
+8,
+16
+]
+}
+]
+},
+"sec": 60
+},
+{
+"name": "low_nt_dragon",
+"ver": "n",
+"kind": "raw",
+"js": [
+"raid.js",
+"tdc_lab.js",
+"tdc_low.js"
+],
+"arg": {
+"cells": [
+{
+"id": "nt_dragon",
+"n": [
+0,
+2
+],
+"sc": "坦奶"
+},
+{
+"id": "nt_dragon",
+"n": [
+0,
+2
+],
+"sc": "一奶"
+},
+{
+"id": "nt_dragon",
+"n": [
+0,
+2
+],
+"sc": "三人"
+},
+{
+"id": "nt_dragon",
+"n": [
+0,
+2
+],
+"sc": "两奶"
+},
+{
+"id": "nt_dragon",
+"n": [
+0,
+2
+],
+"sc": "一坦"
+}
+]
+},
+"sec": 60
 }
 ]
 }
