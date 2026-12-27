@@ -29,6 +29,7 @@ const KH_V2_RANGED=(()=>{
     if(t.kind==='boss')dmg*=(t.guardK>0?t.guardK:1)*(t.vulnT>0?t.vulnK:1);
     if(t.m7k>0)dmg*=t.m7k;
     if(t.m6fl)dmg*=m6FlankK(t,u);
+    if(g.ks)dmg*=ksFoeK(g,u,t,{});
     return hasBuff(t,'wall')?dmg*.5:dmg;
   }
   function burst(g,u,t,d,side=.5,count=1,line=false){

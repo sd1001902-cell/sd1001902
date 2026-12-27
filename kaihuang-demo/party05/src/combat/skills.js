@@ -42,8 +42,8 @@ function tryIntr(G, u, tg) {
     if(G.ks&&!tg.bc.ks)ksReviewCast(G,tg.bc.n,true);
     if (G.khDuty && tg.bc.khMine && u === G.player) khCall(G, 'interrupt', '已打断' + tg.bc.n, 1);
     const ks=G.ks && tg.bc.ks && tg.bc.id==='ks_jy';
-    if(ks){G.ks.reviewCasts.kick++;tg.ksSoftUntil=G.t+5;ev(G,{k:'ksBroken',u:tg.id})}
-    const n = tg.bc.n; tg.bc = null; tg.stun = ks ? 3 : 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
+    if(ks){G.ks.reviewCasts.kick++;if(tg.bc.twGuard)tg.ksSoftUntil=G.t+5;ev(G,{k:'ksBroken',u:tg.id})}
+    const n = tg.bc.n; const hold=ks&&tg.bc.twGuard; tg.bc = null; tg.stun = hold ? 3 : 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
   return false;
 }
 function cancelCast(G, u) {
@@ -219,6 +219,7 @@ function castSk(G, u, id, loud, basic = false) {
   }
   if (u.kind==='bot' && G.r3 && (ydMeleeHold(G,u,id) || leapHot(G,u,id))) return 'moving';
   if (u.kind==='bot' && G.ks?.lv>=15 && G.boss?.mob==='tusk' && ksTuskLeap(G,u,id)) return 'moving';
+  if (G.ks?.fire && !loud && khPartyAuto(G,u) && ksFireLeap(G,u,id)) return 'moving';      /* 毕方：点着火别跳回人堆，玩家自己按的不拦 */
   if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
   if(sk.burst)return khManualCastResult(u,khBurstOpen(G,u,id,fail));
   if(sk.buff)return 'unknown';
