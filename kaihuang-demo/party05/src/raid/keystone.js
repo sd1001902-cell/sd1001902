@@ -32,14 +32,15 @@ const KS_AFF = {
 /* 不处理就吃亏，层数越高越吃亏。四个数对应 2、10、15、20 层，中间逐层过渡。
    写在一处方便以后调：低层是认识词缀，15 层起漏一次就很难限时。 */
 const KS_BITE = {
-  taotie: { heal: [.06, .075, .08, .075] },                                        // 死一只，附近小怪回几成血。高层小怪本来就厚，不再加
-  xiangliu: { shell: [.25, .35, .42, .46], t: [6, 8, 9, 10] },                     // 怪在毒池里少受几成伤害，毒池留几秒
-  xingtian: { shell: [.2, .32, .42, .5], grow: [.04, .07, .10, .13] },              // 没人开爆发时少受几成伤害，每三秒再凶多少
+  taotie: { heal: [.06, .068, .08, .075] },                                        // 死一只，附近小怪回几成血。高层小怪本来就厚，不再加
+  xiangliu: { shell: [.22, .30, .42, .46], t: [6, 7, 9, 10] },                     // 怪在毒池里少受几成伤害，毒池留几秒
+  xingtian: { shell: [.2, .28, .42, .5], grow: [.04, .07, .10, .13] },              // 没人开爆发时少受几成伤害，每三秒再凶多少
   bifang: { hit: [.18, .30, .42, .55], stun: [1.5, 2.2, 2.8, 3.2], gap: [25, 20, 16, 14] },
-  kunhua: { hp: [1.2, 2, 2.6, 3.2], heal: [.03, .055, .075, .095] },               // 小鲲多厚，回去一只给首领回几成血
-  jiuying: { hit: [.18, .28, .38, .50], heal: [.08, .12, .16, .20] },
+  kunhua: { hp: [1.2, 1.7, 2.6, 3.2], heal: [.03, .045, .075, .095] },               // 小鲲多厚，回去一只给首领回几成血
+  jiuying: { hit: [.18, .28, .38, .50], heal: [.08, .10, .16, .20] },
 };
-const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10;
+// 队里倒得只剩两三个人时，回血会比打得还快，永远打不完。同一只怪最多被九婴啼救两次，同一个首领最多吃回六只小鲲
+const KS_BITE_LV = [2, 10, 15, 20], KS_FUSE = 4, KS_KUN_BACK = 10, KS_SCREAM_MAX = 2, KS_KUN_MAX = 6;
 function ksBite(G, aff, key) {
   const v = KS_BITE[aff][key], lv = clamp(G.ks.lv, KS_BITE_LV[0], KS_BITE_LV[3]);
   let i = 0; while (i < 2 && lv > KS_BITE_LV[i + 1]) i++;
@@ -469,7 +470,7 @@ function ksKun(G, dt, boss) {
   const K = G.ks; if (!boss?.alive||!boss.combat) { K.kunT = 0; return }
   for (const e of G.units) if (e.ksKun && e.alive && G.t - e.ksBorn >= KS_KUN_BACK) {
     e.alive = false; e.hp = 0; e.bc = null; e.combat = false;
-    boss.hp = Math.min(boss.hpMax, boss.hp + Math.round(boss.hpMax * ksBite(G, 'kunhua', 'heal')));
+    if ((boss.ksKunN = (boss.ksKunN || 0) + 1) <= KS_KUN_MAX) boss.hp = Math.min(boss.hpMax, boss.hp + Math.round(boss.hpMax * ksBite(G, 'kunhua', 'heal')));
     K.kunBack = (K.kunBack || 0) + 1; ev(G, { k: 'ksKunBack', u: boss.id, x: e.x, y: e.y });
   }
   K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
@@ -499,7 +500,7 @@ function ksCastDone(G, e, c) {
   ev(G, { k: 'ksScream', u: e.id });
   for (const u of G.party) ksAffHit(G, e, u, ksBite(G, 'jiuying', 'hit'));
   const heal = ksBite(G, 'jiuying', 'heal');
-  for (const m of G.units) if (m.team === 1 && m.alive && m.combat && m.kind !== 'boss' && !m.sumBy && dist(m, e) <= 420) {
+  for (const m of G.units) if (m.team === 1 && m.alive && m.combat && m.kind !== 'boss' && !m.sumBy && dist(m, e) <= 420 && (m.ksCried = (m.ksCried || 0) + 1) <= KS_SCREAM_MAX) {
     m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * heal)); ev(G, { k: 'ksHeal', u: m.id });
   }
 }
