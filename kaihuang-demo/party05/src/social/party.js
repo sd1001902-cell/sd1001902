@@ -309,7 +309,7 @@ function crewTap(p) {
 function crewPause() { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) }
 function crewResume() { uiShow(''); PAUSED = false; ACC = 0 }
 const crewStat = (ic, n, hot) => '<span class="zst' + (hot ? ' hot' : '') + '">' + ic + n + '</span>';
-function crewStats(u) { const m = u.mis || {}; return crewStat(cvs('data-ui="zone" data-col="#ff7050"', 22), m.hit || 0, m.hit >= 3) + crewStat(cvs('data-ic="counter" data-col="#ffd766"', 22), m.intr || 0, m.intr >= 1) + crewStat(cvs('data-ui="skull" data-col="#d86a58"', 22), m.die || 0, m.die >= 1) + crewStat(cvs('data-ui="time" data-col="#c8bfa8"', 22), m.gap || 0, m.gap >= 3) }
+function crewStats(u) { const m = u.mis || {}; return crewStat(cvs('data-ui="zone" data-col="#ff7050"', 22), m.hit || 0, m.hit >= 3) + crewStat(cvs('data-ic="counter" data-col="#ffd766"', 22), m.intr || 0, m.intr >= 1) + crewStat(cvs('data-ui="skull" data-col="#d86a58"', 22), m.die || 0, m.die >= 1) + (khMissOn(G, 'gap') ? crewStat(cvs('data-ui="time" data-col="#c8bfa8"', 22), m.gap || 0, m.gap >= 3) : '') }
 // 只在点开队友时读装备。翻页与返回资料期间仍保持暂停。
 function openCrewGear(u, history=false) {
   const eq=heroEq(u), profile=history&&khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv);

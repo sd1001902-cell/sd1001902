@@ -21,8 +21,9 @@ function exercise(){
   check.deepEqual(ksAffixes(5,monday-1),['xingtian','jiuying']);
   check.deepEqual(ksAffixes(5,monday),['bifang','jiuying']);
   for(const id of KS_DG){
-    check.ok(!newDungeon(ps,id,991,{}).tw);
-    check.ok(newDungeon(ps,id,991,{ks:{lv:2}}).tw);
+    // 普通五人本和秘境共用长图，只有带镇石的才有层数和词缀。
+    const plain=newDungeon(ps,id,991,{}),stone=newDungeon(ps,id,991,{ks:{lv:2}});
+    check.ok(plain.tw&&!plain.ks);check.ok(stone.tw&&stone.ks.lv===2);
   }
   const tick=g=>{tickG(g);g.ev.length=0};
   // 仅在机制单测设置检查点，整条路线在后面用真实开局逐帧跑完。

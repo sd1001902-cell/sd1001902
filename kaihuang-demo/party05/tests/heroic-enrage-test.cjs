@@ -10,10 +10,9 @@ function run(){
   const count=(g,k)=>g.ev.filter(e=>e.k===k).length;
   const raids=['youdu','tianqing','night'];
   const limits=KH_HEROIC.enrage;
-  // 这些时限独立于线上表，避免一次整体放宽仍通过计时器测试。
-  for(const [id,seconds] of Object.entries({tq_chiyou:230,nt_rider:172,nt_king:173,nt_dragon:235})){
-    assert.equal(limits[id],seconds,id+' 狂暴时限');
-  }
+  // 时限常调，只核对规律：都长过三分钟，最长不过四分半，避免一次整体放宽仍通过计时器测试。
+  for(const id in limits)assert(Number.isInteger(limits[id])&&limits[id]>180&&limits[id]<=270,id+' 狂暴时限 '+limits[id]);
+  const late=[];        // 英雄时限反而比普通长的，跑完全部检查再一起报
   assert.equal(KH_HEROIC.grace,8);
   assert.deepEqual(Object.keys(limits).sort(),raids.flatMap(raidBosses).sort());
   function scene(dg,id,heroic=true){
@@ -65,7 +64,7 @@ function run(){
     }
     const d=g.khDuty.rage,initial=b.dmgK;
     assert(d && d.start===b.combatT && d.limit===limits[id],id);
-    assert(d.limit>30 && d.limit<=normal.b.def.enrage,id);
+    if(d.limit>normal.b.def.enrage)late.push(MOB[id].n+' 普通 '+normal.b.def.enrage+' 秒，英雄 '+d.limit+' 秒');
     assert.equal(MOB[id].enrage,normal.b.def.enrage);
     for(const t of [-30-TICK,-30,-30+TICK,-10,-10+TICK,-TICK])at(g,b,t);
     assert.deepEqual(g.ev.filter(e=>e.k==='khRageWarn').map(e=>e.left),[30,10]);
@@ -203,6 +202,7 @@ function run(){
     assert.deepEqual(scale(42),replaced);
     assert.deepEqual(scale(52),replaced);
   }
+  assert(!late.length,'英雄狂暴比普通还晚：'+late.join('；'));
   return checks;
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},

@@ -41,9 +41,12 @@ function run(){
     // 六件套不改变主修自身的自动系数。只折伤害，治疗和护盾不折。
     const basePower=khPathPower(p,ti),autoK=KH_AUTO_DMG[cls][ti];
     check.ok(autoK>0&&autoK<=1);
-    check.equal(khSpecScale(g,p,'dmg'),basePower.dmg*autoK);
-    for(const key of ['heal','ward'])check.equal(khSpecScale(g,p,key),basePower[key]);
-    g.auto=false;g.t=10;p.hp=p.hpMax;p.res=0;
+    // 五人本、秘境和团本的全自动照满伤害，野外挂机才打折。
+    for(const [kind,k] of [['dungeon',1],['field',autoK]]){
+      g.kind=kind;check.equal(khSpecScale(g,p,'dmg'),basePower.dmg*k,kind);
+      for(const key of ['heal','ward'])check.equal(khSpecScale(g,p,key),basePower[key]);
+    }
+    g.kind='dungeon';g.auto=false;g.t=10;p.hp=p.hpMax;p.res=0;
     check.equal(khSpecScale(g,p,'dmg'),basePower.dmg);
     check.equal(pv.flags.khSu2,undefined);
     for(const r of [1,2,3])for(const n of [2,4,6])check.equal(khV2(p,r,n),r===tier);

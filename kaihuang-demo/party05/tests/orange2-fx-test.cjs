@@ -84,7 +84,7 @@ function checkOrange2(){
       assert.deepEqual(check(),[2,0]);G.t=p.khOr.until;assert.deepEqual(check(),[0,0]);
     }else{
       if(!p.sk.includes('m_ice'))p.sk.push('m_ice');
-      G.khProc={stacks:1,owner:p.id,stage:G.stage,arena:khProcArena(G),info:{id:'m_ice'},until:G.t+1};
+      G.khProc={stacks:1,owner:p.id,stage:G.stage,arena:khProcArena(G),info:{id:'m_ice'},until:G.t+1,legacy:1};
       for(let i=1;i<=5;i++){
         G.khProc.stacks=i;check();assert.equal(count('frostGem'),i)
       }

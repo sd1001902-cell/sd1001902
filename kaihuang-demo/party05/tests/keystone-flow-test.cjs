@@ -42,8 +42,8 @@ function exercise(){
   check.equal(seen.size,4);check.equal(hard.size,2);
   check.equal(ksSeason(ksWeekN()),null);
 
-  // 层数缩放：血量每层乘 hpGrow、伤害每层乘 grow，五个本各自有限时
-  const g2=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:2}}), g6=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:6}}), hg=KH_KEYSTONE.hpGrow;
+  // 层数缩放：血量每层按 twLevelHp 涨、伤害每层乘 grow，五个本各自有限时
+  const g2=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:2}}), g6=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:6}}), hg=twLevelHp(KS_MIN+1)/twLevelHp(KS_MIN);
   check.ok(hg>1&&hg<=KH_KEYSTONE.grow,'血量每层涨得不比伤害快');
   check.ok(Math.abs(g6.hpT/g2.hpT-hg**4)<1e-9);
   check.ok(Math.abs(g6.ks.dmgK/g2.ks.dmgK-KH_KEYSTONE.grow**4)<1e-9);
@@ -51,8 +51,9 @@ function exercise(){
   check.equal(ksNeedK(newDungeon(ps,'xiong',7,{})),1,'普通本门槛不变');
   const hp=g=>g.units.filter(u=>u.team===1).map(u=>u.hpMax);
   // 6 层小怪在原曲线上叠加 5 至 10 层的第一档插值，2 层不变。
-  const extra=1.01+(1.04-1.01)/5;
-  check.equal(twPressure(6)[1],extra);
+  const [lo,hi]=[5,10].map(lv=>TW_PRESSURE.find(row=>row[0]===lv)[1]),extra=lo+(hi-lo)/5;
+  check.ok(lo>=1&&hi>lo);check.equal(twPressure(2)[1],1);
+  check.ok(Math.abs(twPressure(6)[1]-extra)<1e-9);
   hp(g6).forEach((v,i)=>check.ok(Math.abs(v/hp(g2)[i]-hg**4*extra)<.001,'第 '+i+' 只怪血量没按层数涨'));
   check.equal(g2.dg.lv,LV_CAP);check.ok(!DUNGEON.xiong.ks,'不改原来的五人本');
   for(const id of KS_DG)check.ok(ksLimit(id)>0);
@@ -193,8 +194,9 @@ function exercise(){
     check.ok(t&&m&&o);check.equal(ksThrK(g,t,m),KS_TANK.thr);check.equal(ksThrK(g,t,{kind:'boss'}),1);check.equal(ksThrK(g,o,m),1);
     const n=newDungeon(ps,'xiong',5,{auto:true}), nm=n.units.find(e=>e.team===1&&e.kind==='mob');
     engage(g,m,t);engage(n,nm,n.tank);m.threat={};nm.threat={};
-    dealDmg(g,t,m,100,{raw:1,nocrit:1});dealDmg(n,n.tank,nm,100,{raw:1,nocrit:1});
-    check.ok(Math.abs(m.threat[t.id]/nm.threat[n.tank.id]-KS_TANK.thr)<.01,'秘境坦克同样伤害仇恨多五成');
+    // 两边坦克不是同一个人，先除掉各自的实际伤害和仇恨系数再比。
+    const a=dealDmg(g,t,m,100,{raw:1,nocrit:1}),b=dealDmg(n,n.tank,nm,100,{raw:1,nocrit:1});check.ok(a>0&&b>0);
+    check.ok(Math.abs(m.threat[t.id]/a/t.thr/(nm.threat[n.tank.id]/b/n.tank.thr)-KS_TANK.thr)<.02,'秘境坦克同样伤害仇恨多五成');
     G=null;
   }
   // 镇石装备不进图鉴散件、不进路人随机外观

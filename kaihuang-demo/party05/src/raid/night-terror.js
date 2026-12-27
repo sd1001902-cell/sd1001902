@@ -304,7 +304,7 @@ const NT_TERROR=(()=>{
     for(const u of g.party){
       if(!u.alive||u.kind!=='bot'||u.skill===undefined){w.late[u.id]=0;continue}
       const focused=khCrewFocused(g,u,w.key);
-      const rate=Math.min(.9,raidCrewRate(g,u,'re',focused)*TERROR_HARD*w.hard*(w.spread?1.1:1));
+      const rate=Math.min(.9,raidCrewRate(g,u,'re',focused)*TERROR_HARD*w.hard*(w.spread?1.1:1)*(bpStrikes(g)?1.35:1));
       const S=skillOf(u),warn=w.waves[0].at-g.t;
       if(g.rnd()<rate&&severe<4){
         severe++;

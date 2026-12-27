@@ -55,7 +55,7 @@
      s.dir&&height(s.dir,u)-height(s.dir,b.arena)>b.arena.r-100)
  }
  khPlan(id,{
-   name:'天倾',notes:['金圈拦柱，撞伤高了换人','撞伤会叠，留群疗接洪荒','站蓝圈放倒柱子，沿上坡输出，洪荒往里靠'],
+   name:'天倾',deadly:1,notes:['金圈拦柱，撞伤高了换人','撞伤会叠，留群疗接洪荒','站蓝圈放倒柱子，沿上坡输出，洪荒往里靠'],
    fault:['陷入洪水','往上坡和内圈走，别踩外圈的水'],title:'补天石',hardTip:'一次不挡，四根天柱全撞断',
    init(g,b,s){
      Object.assign(s,{cd:12,ph:1,bruise:{},count:0,blocked:0,dir:null,rate:0,slope:0,tilt:0,destTilt:0,water:1,ramp:5,pressure:0});
@@ -109,7 +109,9 @@
        for(const u of g.party)if(alive(u)&&!safe.has(u)){
          hit(g,b,u,.25,'换边浪');u.x-=w.dir.x*200;u.y-=w.dir.y*200;clampB(g,u)
        }
-       s.wave=null
+       s.wave=null;
+       // 石墩站不下的人本来就会被冲，只算分到位子却没站上去的。
+       if(bpMissed(g,g.party.filter(u=>alive(u)&&w.places[u.id]&&!safe.has(u))))bpStrike(g,'换边浪')
      }
      const hurt=(s.water-=dt)<=0;if(hurt)s.water+=1;
      const pool=s.eddy;
@@ -125,7 +127,11 @@
          if(inEddy){
            const soaked=pool.wet??={};
            soaked[u.id]=(soaked[u.id]||0)+1;
-           if(soaked[u.id]===3&&(pool.bad=(pool.bad||0)+1)===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
+           if(soaked[u.id]===3){
+             pool.bad=(pool.bad||0)+1;
+             if((u===p||pool.bad===3)&&bpStrike(g,'泡在水涡里'))pool.bad=9;
+             else if(pool.bad===3)khAftershock(g,b,'洪荒水压',.39,3,[20,.66,1.02])
+           }
          }
        }
      }

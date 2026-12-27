@@ -75,8 +75,38 @@ const KH_AUTO_CLOCK=Object.fromEntries(Object.keys(KH_AUTO_TASK).map(id=>{
   const m=MOB[id];
   return [id,[m.abil,m.m4,m.m5,m.m6,m.m7].filter(Boolean).flat().map(a=>({...a}))];
 }));
+// 离线出团用自己的首领表，不读实时战斗的倍率。这里的会员是折算秒伤，实时首领按队友实战强度一调，离线会员就全灭。
+// 数值是 47039ef 版各处倍率乘好的结果，以后调实时首领不用动这里。
+// 每行 [普通生命, 英雄生命, 普通攻强, 英雄攻强, 英雄狂暴秒数]。黑龙的生命另算在龙甲里。
+const KH_AUTO_BOSS={
+  t_fei:[1.378,1.425,1.06,1.12,190], t_taowu:[1.5125,1.74,1.7,1.2,230],
+  t_tuo:[1.44,1.7825,2.15,1.2,290], t_qiongqi:[1.472,1.573,1.36,1.16,255],
+  t_lei:[1.769,1.5694,1.65,1.16,235], t_hundun:[1.44,1.624,2.4,1.3,255],
+  t_yong:[1.325,1.44,1.06,1.32,295], t_taotie:[1.3125,1.472,1.5,1.22,275],
+  tq_xiqu:[1.38,1.5344,1.35,1.105,235], tq_kunpeng:[1.2992,1.3125,1.41,1.2,230],
+  tq_xiangliu:[2.125,3.66,1,1.18,195], tq_chen:[1.232,1.3824,1.1,1.22,235],
+  tq_zhurong:[1.344,1.566,1.45,1.25,205], tq_ge:[1.298,1.441,1.1,1.17,220],
+  tq_chiyou:[1.232,2.016,1.1,1.11,230], tq_gonggong:[1.4278,1.4256,1.65,1.22,250],
+  nt_gargoyle:[1.6875,1.848,1.5,1.2,185], nt_wolf:[1.6384,1.674,1.24,1.15,200],
+  nt_count:[1.353,1.5936,2.06,1.16,230], nt_witch:[1.836,1.6756,1.68,1.8,220],
+  nt_rider:[1.6875,2.013,1.24,1.26,172], nt_siren:[1.4605,1.6384,2,1.3,220],
+  nt_king:[1.188,1.521,1.5,1.9,173], nt_dragon:[1,1,1.1,1.2,235]
+};
+// 三座团本的队友天赋折算、英雄通用倍率和落雷也各留一份。night 是王庭英雄相对普通的攻强。
+const KH_AUTO_TALK={youdu:2.32,tianqing:2.25,night:2.25};
+const KH_AUTO_HERO={hp:1.485,pow:1.653125,night:2/3.4,grace:8,first:17.6,interval:22,pct:.20};
+// 王庭全团伤害的 [首次, 间隔, 生命比例]。
+const KH_AUTO_NIGHT={
+  nt_gargoyle:[8,23,.215], nt_wolf:[10,22,.235], nt_count:[13,24,.255], nt_witch:[9,22,.275],
+  nt_rider:[8,24,.295], nt_siren:[10,21,.25], nt_king:[25,25,.34], nt_dragon:[6,16,.172]
+};
+// 黑龙前两段龙甲（普通、英雄）、龙心增伤、各段停血线。
+const KH_AUTO_DRAGON={armor:[1.4,2.16],heart:1.49,floor:[0,.70,.35,.10]};
+function khAutoFloor(stage,max){
+  return Math.ceil(max*(KH_AUTO_DRAGON.floor[stage]||0));
+}
 function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
-  const D=DUNGEON[dg],M=MOB[boss],k=lvK(D.lv),raid=!!D.raid,nt=NT_CLOCK[boss];
+  const D=DUNGEON[dg],M=MOB[boss],k=lvK(D.lv),raid=!!D.raid,nt=KH_AUTO_NIGHT[boss];
   const units=team.map(x=>khAutoUnit(W,x,lead,dg)),alive=u=>u.hp>0;
   const tanks=units.filter(u=>u.role==='tank'),heals=units.filter(u=>u.role==='heal');
   const dps=units.filter(u=>u.role==='dps'),kicks=units.filter(u=>u.interrupt);
@@ -86,30 +116,30 @@ function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
   const phases=plan&&boss==='t_taotie'?[.7,.35]:plan&&boss==='tq_gonggong'?[.7,.4]:spells.find(a=>a.k==='phase')?.at;
   const echo=M.twin?MOB[M.twin].hp:boss==='tq_chen'?MOB.tq_xing.hp+MOB.tq_chao.hp:0;
   // 三祝总血一起调，相柳蛇首和其余召唤物仍用原来的 scale。
-  const scale=k*dgTalK(dg),bossK=raid?khRaidBossHpK(boss,heroic)*(heroic?KH_HEROIC.boss.hp:1):1;
+  const own=KH_AUTO_BOSS[boss],scale=k*(raid?KH_AUTO_TALK[dg]:dgTalK(dg));
+  const bossK=raid?own[heroic?1:0]*(heroic?KH_AUTO_HERO.hp:1):1;
   const max=Math.round((M.hp+echo)*scale*bossK);
   const head=spells.find(a=>a.k==='heads');
   const tasks=KH_AUTO_TASK[boss].map(([key,mode,text,need])=>{
     const a=spells.find(x=>x.k===key);
     const swap=key==='gnaw'?a.swap:1;
-    const cd=nt?.[2]||M.swap?.t||(a?.cd||a?.t||27)*swap;
-    return {key,mode,text:plan?.fault?.[0]||text,need,a,next:nt?.[1]||((a?.first||12)+cd*(1-1/swap)),cd};
+    const cd=nt?.[1]||M.swap?.t||(a?.cd||a?.t||27)*swap;
+    return {key,mode,text:plan?.fault?.[0]||text,need,a,next:nt?.[0]||((a?.first||12)+cd*(1-1/swap)),cd};
   });
   const tail=raid?(D.stages.findIndex(s=>s.boss===boss)/7):0;
   const [tankHit,otherHit]=dgTalD(dg)||[1,1];
   // 自主普通团已有自己的承伤基准，英雄取同首领相对普通的倍率。
-  const factor=heroic?KH_HEROIC.boss.pow*khRaidBalance(boss,true)[1]/khRaidBalance(boss,false)[1]*
-    (dg==='night'?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1):1;
+  const factor=heroic?KH_AUTO_HERO.pow*own[3]/own[2]*(dg==='night'?KH_AUTO_HERO.night:1):1;
   const melee=M.dmg*k/M.iv*tankHit*(raid?.89:.95)*factor;
   let hp=max,lowHp=max,step=0,t=0,why='',last='',lost='',next=nt?11:14,slow=0,burst=0,streak=0;
   let adds=head?head.start*MOB[head.mob].hp*scale:0;
   let stage=1,lights=0,marks=0,finish=0,bells=0,heart=0;
   const lightTimes=[5,15,25,35,37];
-  const dragon=boss==='nt_dragon',rage=heroic?KH_HEROIC.enrage[boss]:Infinity;
-  const cap=heroic?rage+KH_HEROIC.grace:M.enrage||360;
-  let bolt=KH_HEROIC.bolt.first+KH_HEROIC.bolt.warning;
+  const dragon=boss==='nt_dragon',rage=heroic?own[4]:Infinity;
+  const cap=heroic?rage+KH_AUTO_HERO.grace:M.enrage||360;
+  let bolt=KH_AUTO_HERO.first;
   // 黑龙分段结算，额外生命只算在破鳞与折翼，保留胸甲、龙心原有血量和时限。
-  const earlyDmg=dragon?1/khDragonPhaseK(heroic):1;
+  const earlyDmg=dragon?1/KH_AUTO_DRAGON.armor[heroic?1:0]:1;
   const pick=arr=>{
     if(!arr.length)return null;
     const n=Math.floor(R()*arr.length);
@@ -175,9 +205,9 @@ function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
     }
     hurt(tank,melee*(1-tank.armor)*dt*(.91+R()*.18)*(t>rage?2.5:1),'主坦倒下');
     if(heroic&&t>=bolt&&!(dragon&&stage>=3)){
-      bolt=t+KH_HEROIC.bolt.interval;
+      bolt=t+KH_AUTO_HERO.interval;
       const v=pick(units);
-      if(v&&!handles(v,.04))hurt(v,v.max*KH_HEROIC.bolt.pct,'英雄落雷');
+      if(v&&!handles(v,.04))hurt(v,v.max*KH_AUTO_HERO.pct,'英雄落雷');
     }
     if(boss==='t_taotie'||boss==='tq_gonggong')stage=1+phases.filter(x=>hp<=max*x).length;
     if(stage===3&&!dragon)pulse(dt*.018,'末阶段持续失血');
@@ -192,13 +222,13 @@ function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
     }
     if(t>=next){
       next+=nt?(stage>=3?7:11):14;
-      const pct=nt?nt[3]*(stage>=3?1.32:1):raid?.15+.10*tail:.105*Math.sqrt(otherHit);
+      const pct=nt?nt[2]*(stage>=3?1.32:1):raid?.15+.10*tail:.105*Math.sqrt(otherHit);
       pulse(pct,'连续全团伤害压垮治疗');
     }
     // 每人只治疗活着且受伤的成员，优先低血线，不计过量治疗。输出扣除移动、转火和破甲时间。
-    const phaseDmg=!dragon||stage<3?earlyDmg:stage===3?1.22:NT_HEART.heal;
+    const phaseDmg=!dragon||stage<3?earlyDmg:stage===3?1.22:KH_AUTO_DRAGON.heart;
     const mult=phaseDmg*(t<slow?.55:t<burst?1.38:1)*dt;
-    const floor=dragon?ntFloor({stage},{hpMax:max}):0;
+    const floor=dragon?khAutoFloor(stage,max):0;
     // 轮流先行动，避免每轮都由同一名治疗抢到全部有效治疗量。
     for(let i=0;i<units.length;i++){
       const u=units[(step+i)%units.length];

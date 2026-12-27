@@ -89,7 +89,8 @@ function raidCrewDecision(G, u, d) {
   d.key=khCrewTaskKey(G,d.task);
   const focused=khCrewFocused(G,u,d.key);
   // 普通王庭的原有分工常与压场衔接。给普通水平的队员约 87% 的及时响应率，满熟练约 97%。
-  const rate=raidCrewRate(G,u,'me',focused)*(G.night&&!G.heroic?.84:1);
+  // 英雄卡点首领的招更难记，失误多一半。生疏时常漏，练到十级以后就少见了。
+  const rate=raidCrewRate(G,u,'me',focused)*(G.night&&!G.heroic?.84:bpStrikes(G)?1.6:1);
   const miss = G.rnd() < Math.max(KH_CREW_MISS_FLOOR,rate) && (k.misses || 0) < 2;
   k.misses = miss ? (k.misses || 0) + 1 : 0;
   const e = skillOf(u).me * raidCrewEase(G, u, 'me');
@@ -103,6 +104,11 @@ function raidCrewDecision(G, u, d) {
   const severe=turn!==null && turn<(veteran?.45:.58);
   const delay=G.rnd();
   if(severe)G.khCrewMisses++;
+  // 英雄卡点首领：失误就是整招漏掉，老队员也一样，只是次数少得多。一拨里最多三个人漏，练熟了才稳。
+  if(bpStrikes(G)&&G.khCrewMisses<3){
+    if(!severe)G.khCrewMisses++;
+    d.forgot=1;d.late=9;return
+  }
   if(veteran)d.late=severe ? 1.7+delay*.5 : .45+delay*.55;
   else if(severe){
     d.forgot=1;d.late=6+delay*2;

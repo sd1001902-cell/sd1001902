@@ -13,6 +13,8 @@ function testChapel(){
     if(!g.m7)m7Init(g);
     for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
     const b=g.bossU.find(u=>u.mob===mob),p=g.player;
+    // 这里只查机制流程，场上没有治疗，机制倍率按一倍算，调数值不会改变结果。真实倍率下的伤害由 raid-strike-test 核对。
+    b.khRaidTune=[b.khRaidTune[0],1,1];
     g.t=17;
     g.party.forEach((u,i)=>{u.x=u.px=b.x+(i-5)*16;u.y=u.py=b.y+100+i*4});
     p.target=b.id;

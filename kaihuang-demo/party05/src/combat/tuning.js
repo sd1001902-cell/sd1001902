@@ -65,6 +65,7 @@ const KH_RAID_BALANCE={
   tianqing:[[1.10,1.10,1.15],[1.21,1.15,1.23]],
   night:[[1.12,1.10,1.17],[1.15,1.15,1.20]]
 };
+const KH_MECH_TOP=.9;
 function khRaidBalance(id,heroic){
   const dg=id.startsWith('nt_')?'night':id.startsWith('tq_')?'tianqing':'youdu';
   const row=KH_RAID_BALANCE[dg][heroic?1:0];
@@ -83,12 +84,12 @@ const KH_HEROIC = {
   // 接战起算，单位为战斗秒。含转阶段和强制走位，换装不会改变本场时限。
   grace:8,
   enrage:{
-    t_fei:204, t_taowu:230, t_tuo:215, t_qiongqi:205,
-    t_lei:230, t_hundun:216, t_yong:214, t_taotie:230,
-    tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:185, tq_chen:221,
-    tq_zhurong:195, tq_ge:205, tq_chiyou:230, tq_gonggong:216,
-    nt_gargoyle:197, nt_wolf:177, nt_count:230, nt_witch:185,
-    nt_rider:172, nt_siren:197, nt_king:173, nt_dragon:235
+    t_fei:204, t_taowu:235, t_tuo:235, t_qiongqi:235,
+    t_lei:235, t_hundun:240, t_yong:245, t_taotie:262,
+    tq_xiqu:235, tq_kunpeng:238, tq_xiangliu:185, tq_chen:246,
+    tq_zhurong:215, tq_ge:238, tq_chiyou:246, tq_gonggong:242,
+    nt_gargoyle:197, nt_wolf:188, nt_count:230, nt_witch:192,
+    nt_rider:198, nt_siren:208, nt_king:198, nt_dragon:242
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };

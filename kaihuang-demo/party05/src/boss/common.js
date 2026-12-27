@@ -49,10 +49,41 @@ function bpFail(g,u){
   s.hard=false;
   if(!u||u===g.player)khReviewFault(g,s.id);
 }
+/* 英雄卡点首领的强机制：第一次没做好，全团重伤；第二次炸团。
+   按生命比例结算，装备高一档也躲不掉。只看整招有没有做成，差一个队友还能硬扛。普通难度每次只震掉四成血，不会炸团。 */
+const BP_STRIKE={cap:2,pct:.60,normal:.42,gap:7};
+const bpMissed=(g,list)=>list.includes(g.player)||list.length>=2;
+function bpStrike(g,why){
+  const s=g.bp,b=s?.boss;
+  if(!s?.plan.deadly||!b.alive||!b.combat||g.state!=='play'||g.t<(s.strikeAt??-99)+BP_STRIKE.gap)return false;
+  s.strikeAt=g.t;s.strikes=(s.strikes||0)+1;s.hard=false;
+  const last=g.heroic;
+  khReviewFault(g,s.id);
+  if(last&&s.strikes>=BP_STRIKE.cap){bpWipe(g,b,why+' · 第二次失误，全团覆灭');return true}
+  const d=g.khDuty;if(!d)return true;
+  d.wave={reason:why+(last?' · 再错一次炸团':' · 全团受震'),pct:(last?BP_STRIKE.pct:BP_STRIKE.normal)/3,beats:3,at:g.t+1.4};
+  d.waveCd=g.t+6.5;
+  ev(g,{k:'khShockWarning',u:b.id,reason:why,beats:3});
+  khCall(g,'strike',why+(last?' · 再错一次炸团':' · 下次补上'),-1);
+  return true
+}
+function bpWipe(g,b,why){
+  g.bpWhy=why;      // 团灭弹窗用，下次开打清掉
+  ev(g,{k:'bpWipe',u:b.id,why});
+  for(const u of g.party)if(u.alive)kill(g,u,b);
+}
+// 首领条旁边的失误格：几格、已经用掉几格。没有炸团规则的首领返回空。
+function bpStrikes(g){
+  if(!g?.heroic||g.state!=='play')return null;
+  const n=g.night;
+  if(n)return NT_DEADLY.has(n.type)?{n:n.faults||0,cap:ntFaultCap(g,n)}:null;
+  return g.bp?.plan.deadly?{n:g.bp.strikes||0,cap:BP_STRIKE.cap}:null
+}
 function bpBegin(g,b){
   const plan=KH_PLANS[b.mob];
   if(!plan||!g.big||!g.raid||!b.arena||g.bp?.boss===b)return;
   if(g.bp)bpEnd(g,false);
+  g.bpWhy='';
   const s=g.bp={id:b.mob,boss:b,start:g.t,plan,rounds:0,first:null,hard:true,focus:0,choice:0,since:g.t};
   plan.init?.(g,b,s);
 }

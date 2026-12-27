@@ -163,7 +163,11 @@ function trial(){
   check.ok(socs.includes(gr.lead),'队长真的在队伍里');
   check.equal(new Set(socs).size,4);
   for(const i of socs)check.ok(team.includes(i),'队友都是这辆车的人');
-  for(const u of G.party.filter(u=>u.kind==='bot'))check.equal(u.il,ksPeep(W,W.P[u.soc]).il,'进别人车装等准确');
+  for(const u of G.party.filter(u=>u.kind==='bot')){
+    // 名单写进本前的装等。进本后穿上解锁的橙装，装等按身上实穿的算，只会更高。
+    const listed=ksPeep(W,W.P[u.soc]).il;check.equal(listed,khGuildIl(u.gear.guildBase.eq),'进别人车装等准确');
+    check.equal(u.il,khGuildIl(u.gear.eq),'按实穿算装等');check.ok(u.il>=listed&&u.il<listed+2);
+  }
   const carry0=CH.ksCarry|0;
   check.equal(G.socDone,1,'秘境打完的话不走普通五人本那套');
   setAuto(true);
@@ -274,7 +278,9 @@ function trial(){
   for(const i of pick){
     const u=G.party.find(u=>u.soc===i);
     check.ok(u);
-    check.equal(u.il,socIl(W.P[i],LV_CAP),'自己选的成员带真实装等进本');
+    // 进本后穿上解锁的橙装，装等按身上实穿的算。
+    check.equal(khGuildIl(u.gear.guildBase.eq),socIl(W.P[i],LV_CAP),'自己选的成员带真实装等进本');
+    check.equal(u.il,khGuildIl(u.gear.eq));check.ok(u.il>=socIl(W.P[i],LV_CAP));
   }
   last={fn:[]};enterCity();check.equal(G,null);
 

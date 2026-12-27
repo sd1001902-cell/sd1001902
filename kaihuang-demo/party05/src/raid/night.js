@@ -227,7 +227,7 @@ function ntMinion(g,b,key,p,base,name,extra){
   return e;
 }
 // 中改（2026-12-18）：关键失误不再分三段，预警 2.6 秒后一次重击，同时给全团叠一层永夜烙印（本场受到的伤害提高）。
-// 每场只给一次补救：第一次关键失误能扛住，第二次重击接近致命，第三次直接团灭。普通王庭同样生效，数值较轻。
+// 英雄每场最多补救一两次，次数见 ntFaultCap。普通王庭同样重击、叠烙印，数值较轻，不会因失误团灭。
 // 个人追击（本人被余震、折返幽骑、回斩、余焰、裂隙击中）只重击并叠烙印，不计入失误次数。
 // 6.5 秒内的连锁失误只算一次。首领倒下、团灭或重开时 g.night 清空，次数和烙印一并清除。
 const NT_HERO_FAULT={
@@ -245,8 +245,11 @@ const NT_HERO_FAULT={
 const NT_BLOW={
   normal:{hit:.9,second:1.7,floor:.62,brand:.10},
   heroic:{hit:1.3,second:2.4,floor:.82,brand:.15},
-  wipe:3,cap:3
+  cap:3
 };
+// 英雄卡点首领第二次关键失误就团灭，其余英雄首领第三次。普通王庭只重击、叠烙印，不会因失误团灭。
+const NT_DEADLY=new Set(['nt_witch','nt_rider','nt_king','nt_dragon']);
+const ntFaultCap=(g,n)=>!g.heroic?Infinity:NT_DEADLY.has(n.type)?2:3;
 const NT_OWN_FAULT=new Set(['rock','returnRide','slash','fire','crack']);
 function ntFaultWave(g,key,label){
   const n=g.night,rule=NT_HERO_FAULT[key];
@@ -257,10 +260,11 @@ function ntFaultWave(g,key,label){
   n.brand=Math.min(NT_BLOW.cap,(n.brand||0)+1);n.brandK=c.brand;
   if(!own)n.faults=(n.faults||0)+1;
   ev(g,{k:'ntBrand',u:b.id,n:n.brand,faults:n.faults||0,key});
-  if(!own&&n.faults>=NT_BLOW.wipe){ntWipe(g,reason+' · 第三次失误，永夜吞没全团');return}
-  const second=!own&&n.faults===2;
-  khAftershock(g,b,reason+(second?' · 再犯致命':own?'':' · 仅此一次补救'),second?Math.max(c.floor,pct*c.second):pct*c.hit,1);
-  khCall(g,'ntBrand','永夜烙印 '+n.brand+' 层 · 全团受伤 +'+Math.round(n.brand*c.brand*100)+'%'+(second?' · 再错一次团灭':''),-1);
+  const cap=ntFaultCap(g,n);
+  if(!own&&n.faults>=cap){ntWipe(g,reason+' · 第'+(cap===2?'二':'三')+'次失误，永夜吞没全团');return}
+  const last=!own&&n.faults===cap-1,second=last&&cap===3;
+  khAftershock(g,b,reason+(last?' · 再错一次团灭':!own&&cap===3?' · 还能错一次':''),second?Math.max(c.floor,pct*c.second):last?Math.max(.6,pct*c.hit):pct*c.hit,1);
+  khCall(g,'ntBrand','永夜烙印 '+n.brand+' 层 · 全团受伤 +'+Math.round(n.brand*c.brand*100)+'%'+(last?' · 再错一次团灭':''),-1);
 }
 // 普通和英雄王庭的玩家与队友都吃烙印，在 dealDmg 统一乘。
 const ntBrandK=(g,u)=>g.night?.brand&&u.team===0?1+g.night.brand*g.night.brandK:1;

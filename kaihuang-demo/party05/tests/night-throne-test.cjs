@@ -10,6 +10,8 @@ function throne(){
     const list=raidBosses('night'),done=list.slice(0,list.indexOf(mob));
     const g=newDungeon(charStats(ch),'night',seed,{from:0,done,heroic});
     const b=g.bossU.find(u=>u.mob===mob),p=g.player;
+    // 这里只查机制流程，场上没有治疗，机制倍率按一倍算，调数值不会改变结果。真实倍率下的伤害由 raid-strike-test 核对。
+    b.khRaidTune=[b.khRaidTune[0],1,1];
     g.t=4;
     for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
     g.party.forEach((u,i)=>{u.x=u.px=b.x+(i-5)*18;u.y=u.py=b.y+118+i*3});
@@ -31,9 +33,12 @@ function throne(){
       const j=n.cast,q=g.byId[j.guard];
       assert(!j.sealed&&!j.ray);assert(q.alive&&ntRest(g,q)&&q.bc.intr);
       assert.equal(n.next-j.t0,late?18:24);
-      // 影卫先留给真人三秒，队友之后才转火。
-      const mate=g.party.find(u=>u!==p&&!isTank(g,u));
-      assert.equal(ntTarget(g,mate,b),b);g.t+=3.01;assert.equal(ntTarget(g,mate,b),q);
+      // 影卫先留给真人：普通三秒，英雄六秒，队友之后才转火。英雄里真人一出手，队友满三秒就跟上。
+      const mate=g.party.find(u=>u!==p&&!isTank(g,u)),wait=heroic?6:3;
+      assert.equal(ntTarget(g,mate,b),b);g.t=j.t0+wait-.01;assert.equal(ntTarget(g,mate,b),b);
+      g.t=j.t0+wait+.01;assert.equal(ntTarget(g,mate,b),q);
+      if(heroic){j.mine=true;g.t=j.t0+3.01;assert.equal(ntTarget(g,mate,b),q);j.mine=false}
+      p.target=q.id;       // 英雄要亲手碰过影卫才算夺回
       assert.equal(n.lock.id,j.id);
       assert.equal(castSk(g,p,j.id,false),'cd');
       if(seed===1)kill(g,q,p);
@@ -235,7 +240,7 @@ function throne(){
     if(k==='bell')g.byId[j.light.by].x=b.x+400;
     g.t=j.until+.01;ntDragon(g,b,n,TICK);
     assert.equal(n.miss,1);
-    assert.equal(g.khDuty.wave.reason,NT_HERO_FAULT[k][0]+' · 仅此一次补救');
+    assert.equal(g.khDuty.wave.reason,NT_HERO_FAULT[k][0]+' · 再错一次团灭');
     if(k==='scale')assert(!n.shards&&n.cast.walls.length===1);
     if(k==='wing')assert(!n.wing&&n.zones.length);
     if(k==='bell'){
@@ -282,22 +287,29 @@ function throne(){
     assert(!g.night&&!g.khDuty);
   }
   assert(own[true]>own[false],'英雄重击更重');
-  // 关键失误：第一次重击可扛，第二次接近致命，第三次团灭。烙印最多三层。
+  // 关键失误：英雄黑龙第一次重击可扛，第二次团灭。普通黑龙只重击、叠烙印，不因失误团灭。烙印最多三层。
   for(const heroic of [false,true]){
     const {g,b,p}=battle('nt_dragon',77,heroic);
     const d=g.khDuty,n=g.night;
     ntFaultWave(g,'scale');
-    assert(n.faults===1&&n.brand===1&&d.wave.reason.endsWith('仅此一次补救'));
+    assert(n.faults===1&&n.brand===1);
+    assert.equal(d.wave.reason,NT_HERO_FAULT.scale[0]+(heroic?' · 再错一次团灭':''));
     const first=d.wave.pct;
     d.wave=null;g.t=d.waveCd+.1;
     ntFaultWave(g,'scale');
-    assert(n.faults===2&&n.brand===2&&d.wave.reason.endsWith('再犯致命'));
-    assert(d.wave.pct>first*1.5&&d.wave.pct>=(heroic?.82:.62));
-    d.wave=null;g.t=d.waveCd+.1;
-    ntFaultWave(g,'scale');
-    assert(n.faults===3&&n.brand===3);
-    assert(g.party.every(u=>!u.alive),'第三次关键失误团灭');
-    assert(n.reason.includes('第三次失误'));
+    assert(n.faults===2&&n.brand===2);
+    if(heroic){
+      assert(g.party.every(u=>!u.alive),'英雄第二次关键失误团灭');
+      assert(n.reason.includes('第二次失误'));
+    }else{
+      for(let i=3;i<=5;i++){
+        assert.equal(d.wave.pct,first,'普通每次一样重');assert(!d.wave.reason.includes('团灭'));
+        d.wave=null;g.t=d.waveCd+.1;
+        ntFaultWave(g,'scale');
+        assert(n.faults===i&&n.brand===3,'烙印最多三层');
+      }
+      assert(g.party.every(u=>u.alive)&&!n.reason,'普通黑龙不因失误团灭');
+    }
     rounds++;
   }
   return rounds;

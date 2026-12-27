@@ -3,12 +3,12 @@
 const {readFileSync}=require('node:fs'),{Script}=require('node:vm'),check=require('node:assert/strict');
 function trial(){
   const roles=['tank','tank','heal','heal','dps','dps','dps','dps','dps','dps'];
-  const floor=ntFloor;
+  const floor=khAutoFloor;
   let stage=0,counts,damage,opening,per;
-  ntFloor=(n,b)=>{
-    stage=n.stage;
+  khAutoFloor=(s,max)=>{
+    stage=s;
     counts[stage]++;
-    return floor(n,b);
+    return floor(s,max);
   };
   // 消除走位、死亡和误操作，按战报中的实际累计伤害核对生命预算。
   khAutoUnit=(_,role)=>({
@@ -23,9 +23,9 @@ function trial(){
   });
   let raids=0,fives=0;
   for(const dg of DG_LIST)for(const id of socBosses(dg)){
-    const d=DUNGEON[dg],m=MOB[id],scale=lvK(d.lv)*dgTalK(dg);
+    const d=DUNGEON[dg],m=MOB[id],scale=lvK(d.lv)*(d.raid?KH_AUTO_TALK[dg]:dgTalK(dg));
     const base=m.hp+(m.twin?MOB[m.twin].hp:id==='tq_chen'?MOB.tq_xing.hp+MOB.tq_chao.hp:0);
-    const expected=Math.round(base*scale*(d.raid?khRaidBossHpK(id,false):1));
+    const expected=Math.round(base*scale*(d.raid?KH_AUTO_BOSS[id][0]:1));
     const extra=id==='tq_xiangliu'?3*MOB.tq_shou.hp*scale:0;
     const party=d.raid?roles:['tank','heal','dps','dps','dps'];
     per=expected/100/party.length/.89;
@@ -43,10 +43,10 @@ function trial(){
       // 前两段计入新的有效生命，后段限时和龙心输出要求保持原值。
       // 段首那一下可能正赶上机制处理成功后的六秒增伤（1.38），两种都算对。
       for(const s of [1,2]){
-        const plain=expected*.01/khDragonPhaseK(false);
+        const plain=expected*.01/KH_AUTO_DRAGON.armor[0];
         check.ok([1,1.38].some(k=>Math.abs(opening[s]-plain*k)<1),'黑龙第 '+s+' 段开头 '+opening[s]);
       }
-      check.ok(Math.abs(opening[4]-expected*.01*NT_HEART.heal)<1);
+      check.ok(Math.abs(opening[4]-expected*.01*KH_AUTO_DRAGON.heart)<1);
     }
   }
   check.equal(raids,24);check.equal(fives,15);

@@ -90,8 +90,11 @@ function ydMeatEnd(g,b,s,w){
     }
     if(q.debt)khCall(g,'shortage','噬义 · 连续缺员，分摊加重')
   }
+  // 该分摊却站在圈外的人。先记名单，结算时有人倒下也不改变这一招做没做成。
+  const away=w.parties.flatMap(q=>q.group).filter(u=>u.alive&&!(u.swal>0)&&!w.parties.some(q=>dist(u,q.mark)<=95));
   for(const [p,pct] of ydMeatHits(g,b,s,w))if(p.alive)raidHit(g,b,p,pct,'噬义');
-  s.wave=null
+  s.wave=null;
+  if(bpMissed(g,away))bpStrike(g,'噬义缺人')
 }
 function ydMeatIcon(c,p,h,a){
   const [x,y]=W2S(p.x,p.y);c.save();c.translate(x,y+h);c.scale(a,a);
@@ -103,7 +106,7 @@ function ydMeatIcon(c,p,h,a){
 // 圈里能分摊的人数，两层都要用。
 const ydMeatFull=(g,s,q)=>liveP(g).filter(p=>dist(p,q.mark)<=95&&!(s.fed[p.id]>g.t)).length;
 khPlan('t_qiongqi',{
-  name:'恶赏',title:'来者不拒',hardTip:'每轮自己抢到一份肉，吃完不进分摊圈',
+  name:'恶赏',deadly:1,title:'来者不拒',hardTip:'每轮自己抢到一份肉，吃完不进分摊圈',
   notes:['它扑人时三秒内嘲讽，副坦不吃肉去分摊','肉增疗35%，盯住被扑的人','吃肉增伤35%会被扑，没吃去分摊，别连续缺席'],
   fault:['噬义错位','没吃的各分一圈，吃过的避开两圈'],
   init(g,b,s){s.next=g.t+12;s.fed={};s.miss={};s.ate={}},

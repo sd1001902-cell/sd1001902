@@ -42,8 +42,9 @@ function khBotOrange(cls,lv,eq,ti,path){
 function khBotOrangeTag(m,lv){
   if(!m||!m.self&&!m.eq)return '';
   const ti=m.self?null:Number.isInteger(m.sp)?m.sp:botTree(m.c,m.n);
-  const rank=khCrewProgress(m,lv);
-  const ids=m.self?[khOrActive(CH),khOrActive(CH,true)]:[khBotOrange(m.c,lv,m.eq,ti,m.path),rank.common?khOrangeComId(m.c):''];
+  // 名单上的 eq 已经穿好橙装，阶数要用换装前算好的 ranks，否则装等被橙装自己抬过线。
+  const rank=m.ranks||khCrewProgress(m,lv);
+  const ids=m.self?[khOrActive(CH),khOrActive(CH,true)]:[rank.core&&TREE[m.c]?.[ti]?khOrangeId(m.c,ti):'',rank.common?khOrangeComId(m.c):''];
   return ids.map((id,i)=>ITEM[id]?' · <span style="color:'+QCOL[4]+'">'+esc(ITEM[id].n)+(m.self?'':' '+(i?rank.common:rank.core)+'阶')+'</span>':'').join('');
 }
 // 满级居民未登记的装备按实绩推算。看名单不建档，实际参战结算、入会才保留提升。
@@ -92,11 +93,11 @@ function khGuildOutfit(m,L,ks=false,raid=false){
   if(newcomer&&ks)eq=khWorldEq(m,L,{eq},null,true);
   // 秘境与团本预览只在临时角色换装。保留个人原装和进阶记录，避免重复打开时累加属性。
   // 成对的饰品与戒指使用主修绿字权重选替换槽，和进场的同一张角色表一致。
+  const ranks=khCrewProgress({...kit,eq},Math.min(L,profile?.lv??L));
   if(ks||raid){
-    const ranks=khCrewProgress({...kit,eq},Math.min(L,profile?.lv??L));
     if(ranks.core||ranks.common)eq=khPartyChar({cls:m.c,lv:L,race:m.r,fac:CH?.fac,name:m.n},ti,{...kit,eq},profile?.lv??L).eq;
   }
-  return {eq:{...eq},il:khGuildIl(eq),path:kit.path};
+  return {eq:{...eq},il:khGuildIl(eq),path:kit.path,ranks};
 }
 // 实战和集合石跟随这一次上场的主修。旧掷点记录只有职责，用同名队员的惯用主修补足。
 function khGuildSpecIndex(p,role,u){

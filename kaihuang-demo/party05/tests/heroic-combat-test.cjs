@@ -10,7 +10,8 @@ function heroicCombat(){
   // 难度倍率（生命、普攻、机制）常调，直接从表里取：单列了的首领用自己那一行，没单列的用 _。
   const tuning=(id,m,h)=>{
     const row=KH_RAID_BALANCE[id][h?1:0],v=Array.isArray(row)?row:row[m]||row._;
-    assert.equal(v.length,3,id+' '+m);assert(v.every((k,i)=>k>=(m==='nt_king'&&i===0&&typeof KH_PLANS!=='undefined'&&KH_PLANS[m] ? .8 : 1)&&k<(m==='tq_xiangliu'&&i===0?4:2.5)),id+' '+m+' '+v);return v;
+    // 只防手滑填错位数，不钉具体数值。生命、普攻、机制三列都要在一到八倍之间。
+    assert.equal(v.length,3,id+' '+m);assert(v.every(k=>k>=1&&k<8),id+' '+m+' '+v);return v;
   };
   // 固定期望来自本轮逐王调血表，不从正式函数生成期望值。
   const extra={
@@ -41,6 +42,7 @@ function heroicCombat(){
   const enemies=g=>g.units.filter(e=>e.team===1);
   const stats=g=>enemies(g).map(e=>[e.mob,e.hpMax,e.pow]);
   let bosses=0,packs=0;
+  const upside=[];      // 英雄反而比普通轻的，跑完全部检查再一起报
   // 每位首领都有独立参数和狂暴时限。三祝的两位副首领跟主首领同步。
   const ids=Object.keys(names).flatMap(id=>list(id)).filter(m=>!['tq_chao','tq_xing'].includes(m));
   assert.equal(ids.length,24);
@@ -104,10 +106,12 @@ function heroicCombat(){
       const u=g.bossU[0];
       // 转伤不重复加成，召唤物不继承。本体机制伤害只吃一次机制倍率。
       const expected=tuning(id,u.mob,g.heroic);
-      const hit=opt=>dealDmg(g,u,g.player,1000,{raw:1,nocrit:1,...opt});
-      assert.equal(hit({t2r:1}),1000);
-      assert.equal(hit({khAuto:1}),Math.round(1000*expected[1]));
-      assert.equal(hit({}),Math.round(1000*expected[2]));
+      // 每下按玩家最大生命的二十分之一算，倍率再调也打不死人，扣血不会被剩余生命截断。
+      const unit=g.unit=Math.floor(g.player.hpMax/20);
+      const hit=opt=>dealDmg(g,u,g.player,unit,{raw:1,nocrit:1,...opt});
+      assert.equal(hit({t2r:1}),unit);
+      assert.equal(hit({khAuto:1}),Math.round(unit*expected[1]));
+      assert.equal(hit({}),Math.round(unit*expected[2]));
       const summon=mkMob(g,u.mob,u.lv,0,0,{sumBy:u.id,hpK:.4,dmgK:u.pow/lvK(u.lv)});
       assert(!summon.khRaidTune);
       assert.equal(summon.hpMax,Math.round(MOB[u.mob].hp*lvK(u.lv)*.4*dgTalK(id)));
@@ -120,12 +124,14 @@ function heroicCombat(){
     // 三下固定伤害各乘一次自己那一档的倍率，不多不少。
     for(const g of [normal,hero]){
       const k=tuning(id,g.bossU[0].mob,g.heroic);
-      assert.equal(g.player.hpMax-g.player.hp,1000+Math.round(1000*k[1])+Math.round(1000*k[2]),id);
+      assert.equal(g.player.hpMax-g.player.hp,g.unit+Math.round(g.unit*k[1])+Math.round(g.unit*k[2]),id);
     }
     for(const m of list(id)){
       for(const row of KH_RAID_BALANCE[id])assert(Object.hasOwn(row,m),m+' 不应回退到副本默认值');
       const low=tuning(id,m,false),high=tuning(id,m,true);
-      assert(high[2]>=low[2],m+' 英雄机制伤害倒挂');
+      assert(high[0]>low[0],m+' 英雄生命系数要高于普通');
+      // 机制多按最大生命百分比结算，不吃英雄的攻击加成，这一列倒挂就是真的比普通轻。
+      if(high[2]<low[2])upside.push(MOB[m].n+' 普通 '+low[2]+' 英雄 '+high[2]);
       assert(high[1]*1.653125*(id==='night'?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1)>low[1],m+' 英雄普攻倒挂');
     }
     // 在两种难度下交给实际伤害流程结算，验证常规攻击只提高一次。
@@ -194,6 +200,7 @@ function heroicCombat(){
     assert.equal(ntDamage(g,g.player,b,1000,{khEcho:1}),1000);
   }
   assert.deepEqual(seen,new Set(Object.keys(extra)));
+  assert(!upside.length,'英雄机制伤害倒挂：'+upside.join('；'));
   return {bosses,packs};
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},

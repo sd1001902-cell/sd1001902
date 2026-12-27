@@ -365,7 +365,7 @@ const MEET = (() => {
       button('page',-1,'‹','',!q.page,'上一页')+'<span>'+(q.page+1)+' / '+q.pages+'</span>'+button('page',1,'›','',q.page+1===q.pages,'下一页')+button('refresh','','换一批','ms-refresh')+'</div></section>';
   }
   function journey(q,m,ks=false){
-    const lv=ks?LV_CAP:q.D.lv,kit=khGuildOutfit(m,lv,ks,q.D.raid),a=khCrewProgress(q.D.raid&&!ks?khGuildOutfit(m,lv):kit,lv);
+    const lv=ks?LV_CAP:q.D.lv,kit=khGuildOutfit(m,lv,ks,q.D.raid),a=kit.ranks;
     const p=khBotProfile(CH,m.id,m.n,m.c,m.r,lv),h=career(m);
     const profile=p?.kit,gear=khSuitCounts({cls:m.c,lv,eq:kit.eq});
     const recent=[...(profile?.log||[]),...(p?.p.train?.gear||[]).map(v=>({...v,by:'solo'}))]
@@ -396,9 +396,9 @@ const MEET = (() => {
   }
   function growthHint(q,m) {
     if(!q.D.raid||q.size!==10)return '';
-    // face 已按所选主修刷新队友的实穿装备与成长记录。玩家只计当前主修激活的橙装。
+    // face 已按所选主修刷新队友的实穿装备与换装前的阶数。玩家只计当前主修激活的橙装。
     const stats=m.self?charStats(CH):null;
-    const {core,common}=stats?{core:stats.flags?.khOrT||0,common:stats.flags?.khOrComT||0}:khCrewProgress(khGuildOutfit(m,q.D.lv),q.D.lv);
+    const {core,common}=stats?{core:stats.flags?.khOrT||0,common:stats.flags?.khOrComT||0}:m.ranks||khGuildOutfit(m,q.D.lv).ranks;
     const counts=khSuitCounts(m.self?CH:{cls:m.c,lv:q.D.lv,eq:m.eq});
     const {power,taken}=khRaidGrowth(q.id,stats?.gear?.il??m.il,counts,core,common);
     const parts=[];

@@ -155,14 +155,13 @@ function bridgeWolfCycle(g,b,n){
       ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
       return;
     }
-    const pct=(n.snared?0:.32)+alive*.135;
+    const pct=(n.snared?0:.32)+alive*.135,bad=(!n.snared||alive>=2)&&!n.lone;
     if(pct){
-      // 群嚎原顶值 85%。超过半血后逐步收回额外加成，保留每少一只幼狼的减伤。
+      // 每多一只幼狼多疼一点，顶值 85%。同时要吃失误震荡的，顶值压到四成五，满血能扛过第一次。
       const k=b.khRaidTune?.[2]||1;
-      const hit=pct<=.5?pct*k:lerp(.5*k,.85,clamp((pct-.5)/.35,0,1));
-      ntPulse(g,b,hit/k,'群嚎');
+      ntPulse(g,b,Math.min(bad?.33+.03*alive:.85,pct*k)/k,'群嚎');
     }
-    if((!n.snared||alive>=2)&&!n.lone)ntFaultWave(g,'wolf');
+    if(bad)ntFaultWave(g,'wolf');
     if(pct)ntNote(g,false,alive?'群嚎 · '+alive+'只幼狼助阵':'狼王挣脱 · 群嚎');
     n.snared=false;
   }

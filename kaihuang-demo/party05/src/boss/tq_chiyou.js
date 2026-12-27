@@ -68,14 +68,20 @@
    if((f.pulse-=dt)<=0){
      f.pulse+=1;let lost=0;
      for(const v of g.party)if(alive(v)&&dist(v,f)>140){
-       hit(g,b,v,.10,'迷雾');lost++;if(v===p)khReviewFault(g,id)
+       hit(g,b,v,.10,'迷雾');lost++;if(v===p){f.out=(f.out||0)+1;khReviewFault(g,id)}
      }
-     if(!f.punished&&lost>=3&&f.t<12){f.punished=true;khAftershock(g,b,'雾中掉队',.68)}
+     // 英雄：玩家自己在雾里站满四秒，或三个人一起掉队，这一趟就算砸了。
+     if(!f.punished&&(lost>=3&&f.t<12||g.heroic&&f.out>=4)){
+       f.punished=true;if(!bpStrike(g,'雾中掉队'))khAftershock(g,b,'雾中掉队',.68)
+     }
    }
-   if((f.t-=dt)<=0)s.fog=null
+   if((f.t-=dt)<=0){
+     s.fog=null;
+     if(f.left&&!f.n&&!f.punished)bpStrike(g,'一件兵器没夺到')
+   }
  }
  khPlan(id,{
-   name:'牵车夺兵',title:'指南车',hardTip:'亲自牵车，拔完全部兵器',
+   name:'牵车夺兵',deadly:1,title:'指南车',hardTip:'亲自牵车，拔完全部兵器',
    notes:['把蚩尤拉回亮圈，跟着车转','注意低血钺击，留技能接落雾','车跟你走，在兵器前停四秒'],
    fault:['雾中掉队','离车不要超过一百四十码，到兵器旁停稳'],
    init(g,b,s){
@@ -105,7 +111,7 @@
        bpRound(g);s.cd+=g.heroic?40:36;
        const a=b.arena,q=near(b,s.posts.filter(q=>!s.taken.has(q.id)))||near(b,s.posts);
        const start=pt(a,angle(a,q),a.r*.25);
-       s.fog={...start,by:bpLeader(g),t:18,n:0,pulse:1,away:0,back:0,held:0}
+       s.fog={...start,by:bpLeader(g),t:18,n:0,left:s.posts.length-s.taken.size,pulse:1,away:0,back:0,held:0}
      }
      if(s.fog)drive(g,b,s,s.fog,dt)
    },

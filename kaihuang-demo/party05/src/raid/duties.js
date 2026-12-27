@@ -126,7 +126,9 @@ function khDutyEvent(G, o) {
       if (!tk || D.taunt || (G.m7 && G.m7.duel) || (o.why === 'loose' && G.tank !== P && G.tank && G.tank.alive)) break;
       const sk = P.sk.find(id => id === 'w_taunt' || id === 'pl_taunt');
       if (!sk) { khCall(G, 'taunt', '首领换目标了，靠近抢回仇恨'); break }
-      D.taunt = G.t + Math.max(5, (P.cds[sk] || 0) + 2);
+      // 首领已经在打输出或治疗，队友副坦只等两秒，再加反应正好三秒内接住。换坦照旧多等。
+      const hit = G.byId[G.byId[D.id]?.target], loose = hit?.alive && !isTank(G, hit);
+      D.taunt = G.t + (loose ? 2 : Math.max(5, (P.cds[sk] || 0) + 2));
       khCall(G, 'taunt', (o.why === 'swap' ? '碎骨换坦' : o.why === 'swal' ? '队友被吞' : '首领转头了') + '，用「' + SK[sk].n + '」接住');
       break;
     }
@@ -287,8 +289,10 @@ function khAftershockTick(g,d) {
   if(g.t<w.at)return;
   w.beats--; w.at+=.85;
   ev(g,{k:'khShockHit',u:boss.id,reason:w.reason,left:w.beats});
+  // 写的是真正掉的血。首领的机制倍率先除掉，否则第一次失误就把满血的人震死，谈不上补救。
+  const k=boss.khRaidTune?.[2]||1;
   for(const p of g.party) if(p.alive && !(p.swal>0)){
-    raidHit(g,boss,p,w.pct,w.reason.split(' · ')[0]);
+    raidHit(g,boss,p,w.pct/k,w.reason.split(' · ')[0]);
     if(g.state!=='play')break;
   }
   if(!w.beats)d.wave=null;

@@ -16,6 +16,8 @@ function bridgeTest(){
     for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
     const b=g.bossU[0],p=g.player;
     assert.equal(b.mob,mob);
+    // 这里只查机制流程，场上没有治疗，机制倍率按一倍算，调数值不会改变结果。真实倍率下的伤害由 raid-strike-test 核对。
+    b.khRaidTune=[b.khRaidTune[0],1,1];
     g.party.forEach((u,i)=>{u.x=u.px=b.x+(i-5)*16;u.y=u.py=b.y+105+i*4});
     g.t=1;p.target=b.id;engage(g,b,p);raidMapTick(g,TICK);
     assert.equal(g.seal.b,b.id);
@@ -181,7 +183,7 @@ function bridgeTest(){
     g.t=n.shell.until;
     bridgeStoneCycle(g,b,n,TICK);
     assert(!n.shell&&p.taken>before);
-    assert.equal(g.khDuty.wave.reason,'石甲炸裂 · 仅此一次补救');
+    assert.equal(g.khDuty.wave.reason,'石甲炸裂 · 还能错一次');
     ntBridgeBegin(g,b,n);
     bridgeFinish(g,b,n,n.cast,true,'双翼相撞');
     assert.equal(n.cracks,0);

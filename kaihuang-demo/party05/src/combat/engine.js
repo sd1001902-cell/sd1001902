@@ -211,7 +211,9 @@ function dealDmg(G, src, tg, amt, o) {
   if (!o.khEcho && tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
   // 在镇岳转伤前只结算一次。普通攻击包括远程普攻，烙印第三次失误等直接团灭不经过此处。
   if (src?.khRaidTune && tg.team===0 && !o.t2r && !o.khEcho) {
-    amt *= src.khRaidTune[o.melee||o.khAuto||!o.raw?1:2];
+    if(o.melee||o.khAuto||!o.raw)amt*=src.khRaidTune[1];
+    // 机制按生命比例掉血。倍率再高也不把本来扛得住的一下放大成秒杀：满血又做对的人总能剩一口气。
+    else amt=Math.min(amt*src.khRaidTune[2],Math.max(amt,tg.hpMax*(isTank(G,tg)?.95:KH_MECH_TOP)));
     if(o.khTerror)amt=Math.min(amt,tg.hpMax*.9);
   }
   const raidTaken=tg.khRaidTaken<1 && src?.team===1 && tg.team===0 && !o.t2r && !o.khEcho?tg.khRaidTaken:1;

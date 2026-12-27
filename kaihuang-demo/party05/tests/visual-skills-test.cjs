@@ -12,6 +12,7 @@ function check(){
     for(const id of [khOrangeId(cls,ti),khOrangeComId(cls)]){CH.eq[ITEM[id].slot]=id;CH.khOrT[id]=2}
     SAVE.chars=[CH];SAVE.cur=0;
     G=newDungeon(charStats(CH),'ruins',991,{});G.bar=CH.bar;
+    G.tw=null;      // 五人本换了长图，会把木桩拉回路上、拉出镜头。这里只要一块空地
     const p=G.player;G.units=[p];G.party=[p];G.auto=false;
     p.x=p.px=-100;p.y=p.py=30;p.face=0;
     const t=G.boss=mkMob(G,'jiuying',40,120,30);

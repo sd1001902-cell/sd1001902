@@ -60,6 +60,8 @@ function khReviewFinish(g,bots,id,win){
 const MET = { g: null, open: false, combat: false, selected: 0, byFight: false, det: 0, page: 0, snap: {}, segment: null, hits: [] };
 const MET_TAB = ['本场', '全程', '治疗', '失误'];
 const MET_MISS = [['hit','吃招'], ['intr','漏断'], ['die','倒下'], ['gap','发呆']];
+// 五人本、秘境和团本的队友按玩家同一套自动战斗出手，不会发呆，这一项不显示。
+const khMissOn = (g,k) => k!=='gap' || !khPveParty(g);
 const MET_NM = { w_deep: '重伤', auto: '普攻', pet: '契兽', tal: '天赋', pot: '药水', other: '其他', rest: '其余', khsu2: '套装 2 件', khsu4: '套装 4 件', khsu6: '套装 6 件' };
 /* 护盾吸收（算挂盾那个人的治疗） */
 function ledAb(G, u) { const A = G.led && G.led.m[u.id]; return A ? A.ab : 0 }
@@ -230,6 +232,7 @@ function khMeterRanking(c, G, m, mode, T) {
     return {u,member,v:miss?crewScore(member,view):khMeterTotal(G,u,mode)};
   }).sort((a,b)=>b.v-a.v);
   const pages = Math.ceil(list.length/count), small = w<196, gap = small ? 26 : 31;
+  const cols = MET_MISS.filter(([k])=>khMissOn(G,k)), at = j => right-10-(cols.length-1-j)*gap;
   if (MET.page >= pages) MET.page = 0;
   const first = MET.page * count, visible = list.slice(first,first+count);
   const hi = Math.max(1,list[0].v), col = '#c2b9a7', labelY = y+43, right = x+w-10;
@@ -261,7 +264,7 @@ function khMeterRanking(c, G, m, mode, T) {
   } else if(aff>0)khMeterText(c,'词缀 '+metFmt(aff),x+10,labelY,w-104,'#b4e7c0',10.5);
   else txt(c, f?'#'+f.n:miss ? '成员' : '成员  ›', x+11, labelY, '10.5px '+FONT, col);
   if (miss) {
-    MET_MISS.forEach((a,j)=>txt(c,a[1],right-10-(3-j)*gap,labelY,'10.5px '+FONT,col,'center'));
+    cols.forEach((a,j)=>txt(c,a[1],at(j),labelY,'10.5px '+FONT,col,'center'));
   } else if (!f||pages===1) {
     txt(c,heal ? f?'治疗':'治疗与吸收' : '伤害',right-49,labelY,'10.5px '+FONT,col,'right');
     txt(c,'每秒',right,labelY,'10.5px '+FONT,col,'right');
@@ -279,10 +282,10 @@ function khMeterRanking(c, G, m, mode, T) {
       const verdict = crewVerdict(member,view);
       c.fillStyle = verdict.k==='bad' ? verdict.col : ROLE_COL[role] || '#aaa';
       c.fillRect(x+8,yy+3,2.5,rh-8);
-      khMeterText(c,nm,x+15,cy+4,w-27-4*gap,me?'#ffe2a1':'#f4ead7');
-      MET_MISS.forEach(([k],j)=>{
+      khMeterText(c,nm,x+15,cy+4,w-27-cols.length*gap,me?'#ffe2a1':'#f4ead7');
+      cols.forEach(([k],j)=>{
         const n = member.mis?.[k] || 0;
-        khMeterText(c,String(n),right-10-(3-j)*gap,cy+4,29,n ? '#ffcbab' : '#979080',11,'center');
+        khMeterText(c,String(n),at(j),cy+4,29,n ? '#ffcbab' : '#979080',11,'center');
       });
     } else {
       khMeterText(c,small?nm:nm+' · '+clsN(u.cls,u.fac),x+11,cy+4,w-122,me?'#fff0be':'#faf0db');
@@ -302,8 +305,9 @@ function drawMeterDet(c,G,m,u,mode,T) {
     const member=khMeterMember(G,u), verdict=crewVerdict(member,khMeterView(G,mode));
     khMeterText(c,who,x+9,y+45,w-80,'#ffdc96',12);
     khMeterText(c,verdict.n,right,y+45,62,verdict.col,11,'right');
-    const rh = (h-53)/5;
-    [['hit','未躲开机制'],['intr','漏掉打断'],['die','倒下'],['gap','发呆'],['pull','抢先开怪']].forEach(([k,n],i)=>{
+    const list = [['hit','未躲开机制'],['intr','漏掉打断'],['die','倒下'],['gap','发呆'],['pull','抢先开怪']].filter(([k])=>khMissOn(G,k));
+    const rh = (h-53)/list.length;
+    list.forEach(([k,n],i)=>{
       const yy = y+49+rh*i, v = member.mis?.[k] || 0;
       c.fillStyle = i%2 ? '#201e1a' : '#29251f'; c.fillRect(x+6,yy,w-12,rh-2);
       khMeterText(c,n,x+12,yy+rh/2+3,w-70,'#eadfce',11);

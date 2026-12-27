@@ -122,7 +122,8 @@ function ydTaoEnter(g,b,s){
   // 肚子放在地图正下方，往上放会跨进无面廊的分区，走动时误报地名。
   const c=s.belly={x:b.arena.x-1600,y:b.arena.y+4000,r:150,at:g.t,end:g.t+16,pulse:g.t+1,people:list};
   const m=c.mob=mkMob(g,'yd_stomach',b.lv,c.x,c.y,{sumBy:b.id,face:0});
-  m.hp=m.hpMax=Math.round(b.hpMax*.008);m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
+  // 英雄的胃结要三个人以上一起打，进去两个打不破。
+  m.hp=m.hpMax=Math.round(b.hpMax*(g.heroic?.018:.008));m.belly=c;m.combat=true;m.combatT=g.t;m.px=m.x=c.x;m.py=m.y=c.y;
   for(const [i,u] of list.entries())ydTaoWarp(g,u,c,ydPolar(c,.5+i*1.2,82),m);
   if(list.includes(g.tank)){
     const next=g.tanks.find(u=>u.alive&&!u.belly);
@@ -150,7 +151,8 @@ function ydTaoLeave(g,b,s,reset=false){
     khCall(g,'digested','胃结已破 · 饕餮倒地')
   }else{
     for(const p of c.people)if(p.alive)raidHit(g,b,p,.5,'消化');
-    b.hp=Math.min(b.hpMax,b.hp+.03*b.hpMax);khCall(g,'digested','消化失败 · 饕餮回血')
+    b.hp=Math.min(b.hpMax,b.hp+.03*b.hpMax);
+    if(!bpStrike(g,'胃结未破'))khCall(g,'digested','消化失败 · 饕餮回血')
   }
 }
 function ydTaoInside(g,b,s){
@@ -207,7 +209,7 @@ function ydTaoGround(c,v,t){
   c.restore()
 }
 khPlan('t_taotie',{
-  name:'入腹',title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',notes:['躲开嘴，主坦被吞时副坦接手','腹内外互相奶不到，进腹盯胃酸','进嘴打破胃结，出来增伤八秒，饥饿重置'],
+  name:'入腹',deadly:1,title:'一具不烧',hardTip:'不踩鼎，每次都亲自进肚打破胃结',notes:['躲开嘴，主坦被吞时副坦接手','腹内外互相奶不到，进腹盯胃酸','进嘴打破胃结，出来增伤八秒，饥饿重置'],
   fault:['胃结未破','靠嘴八十内入腹，十六秒内集火胃结'],
   init(g,b,s){
     s.echo=ydTaoHeads.map(a=>a[0]).filter(id=>!g.ydPots?.some(p=>p.id===id&&p.burn));
@@ -218,7 +220,9 @@ khPlan('t_taotie',{
     if(s.go){
       if(g.t-s.go.at>=3&&!s.go.checked){
         s.go.checked=true;
-        if(s.go.extra&&(!g.player.alive||dist(g.player,s.go)>80))s.go.crew.push(s.go.extra)
+        // 英雄里玩家是输出就得自己进，没人替。坦克、治疗和倒地时仍由第三名队友补上。
+        const own=g.heroic&&g.player.alive&&roleOf(g.player)==='dps';
+        if(s.go.extra&&!own&&(!g.player.alive||dist(g.player,s.go)>80))s.go.crew.push(s.go.extra)
       }
       if(g.t>=s.go.until)ydTaoEnter(g,b,s)
     }

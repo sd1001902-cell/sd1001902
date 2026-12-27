@@ -306,6 +306,7 @@ function drawHud(c, G) {
     rr(c, x - 2, y - 2, w + 4, 22, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = B.enr ? '#e0503a' : '#5a4f3c'; c.lineWidth = 1.2; c.stroke();
     c.fillStyle = '#1a0c0a'; c.fillRect(x, y, w, 18); c.fillStyle = B.enr ? '#d84a2e' : '#a8362a'; c.fillRect(x, y, w * fr, 18); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x, y, w * fr, 6);
     txt(c, B.name, x + 7, y + 13.5, '600 12px ' + FONTS, '#f4ead4', 'left', 2.5); txt(c, Math.ceil(fr * 100) + '%', x + w - 6, y + 13.5, '700 12px ' + FONTN, '#f4ead4', 'right', 2.5);
+    khStrikeHud(c,G,x-15,y+9,t);
     const clock=G.heroic && G.khDuty?.rage;
     if (clock) khHeroRageHud(c,clock,G.t,x+w,y);
     else if (B.combat) {
@@ -472,6 +473,22 @@ function drawRaidFrames(c, G) {
     if (sw) { c.fillStyle = 'rgba(120,20,10,.72)'; c.fillRect(bx, by - 1, bw, 13); txt(c, '吞 ' + Math.ceil(u.swal), bx + bw / 2, by + 9.5, '700 10px ' + FONT, '#ffd0b0', 'center', 2) }
     const mk = (R.splits || []).some(m => m.id === u.id) || (R.gather && R.gather.id === u.id); if (mk) { c.strokeStyle = 'rgba(255,214,102,' + (.6 + .4 * Math.sin(t * 9)) + ')'; c.lineWidth = 2; rr(c, f.x - 1, f.y - 1, f.w + 2, f.h + 2, 4); c.stroke() }
   }
+}
+/* 英雄卡点首领的失误格，画在首领血条左边。错一次亮一格，剩最后一格时外圈一闪一闪。 */
+function khStrikeHud(c,G,x,y,t){
+  const q=bpStrikes(G);if(!q)return;
+  c.save();
+  for(let i=0;i<q.cap;i++){
+    const X=x-i*17,used=i<q.n,last=q.n>0&&i===q.cap-1;
+    c.beginPath();c.arc(X,y,6.6,0,TAU);
+    c.fillStyle=used?'#c8321f':'rgba(14,13,12,.86)';c.fill();
+    c.lineWidth=last?2:1.4;c.strokeStyle=last?'rgba(255,150,110,'+(.55+.45*Math.sin(t*7))+')':used?'#ffb39a':'#a08a62';c.stroke();
+    if(used){
+      c.beginPath();c.moveTo(X-2.8,y-2.8);c.lineTo(X+2.8,y+2.8);c.moveTo(X+2.8,y-2.8);c.lineTo(X-2.8,y+2.8);
+      c.lineWidth=2;c.strokeStyle='#fff0dc';c.stroke()
+    }
+  }
+  c.restore()
 }
 /* 该你嘲讽了：嘲讽键套一圈闪的金环，上面写「嘲讽！」（跟打断的提示一个样子） */
 function khRaidNoteWidth() {

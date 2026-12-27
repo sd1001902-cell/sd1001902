@@ -25,6 +25,7 @@ function trial(){
     Object.assign(u,{target:t.id,x:0,y:0,stun:500,pow:1,dmgK:1,dmgP:1,crit:0,sec:null,pet:null,autoT:500});
     Object.assign(t,{x:350,hx:350,y:0,hy:0,target:u.id,stun:500,r:15,hp:1e6,hpMax:1e6,armor:0,combat:true,sec:null});
     g.bounds={t:'c',r:900};
+    g.tw=null;      // 五人本换了长图，会把站位拉回路上。这里只要一块空地
     const cast=()=>doSkill(g,u,id,t,boost);
     const frame=()=>mode==='bg'?bgProj(g,TICK):mode==='arena'?arenaProj(g,TICK):tickG(g);
     function land(){

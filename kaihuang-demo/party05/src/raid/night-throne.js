@@ -356,7 +356,12 @@ function ntDragon(g,b,n,dt){
     const u=ts.find(a=>a.id!==n.lastBite)||ts[0];
     if(u){
       raidHit(g,b,u,n.lastBite===u.id?.46:.22,'噬咬');
-      if(u.alive){addBuff(b,'taunt',3,{by:u.id});b.target=u.id}
+      if(u.alive){
+        addBuff(b,'taunt',3,{by:u.id});b.target=u.id;
+        // 只逼它转头三秒，时间一到又回去咬输出。接手的坦克同时拿到最高仇恨。
+        const top=Math.max(0,...g.party.filter(p=>p!==u&&p.alive).map(p=>b.threat[p.id]||0));
+        b.threat[u.id]=Math.max(b.threat[u.id]||0,top*1.2);
+      }
       n.lastBite=u.id;
     }
     n.bite=t+13*(n.fury?NT_FURY_INTERVAL:1);

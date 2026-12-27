@@ -11,6 +11,8 @@ function testManor(){
       const list=raidBosses('night');
       const g=newDungeon(charStats(ch),'night',21+total,{from:0,done:list.slice(0,list.indexOf(key)),heroic});
       const b=g.boss=g.bossU.find(u=>u.mob===key);
+      // 这里只查机制流程，场上没有治疗，机制倍率按一倍算，调数值不会改变结果。真实倍率下的伤害由 raid-strike-test 核对。
+      b.khRaidTune=[b.khRaidTune[0],1,1];
       b.combat=true;g.t=12;b.target=g.tank.id;
       khDutyStart(g,b);bpBegin(g,b);
       for(const u of g.party){u.x=b.x+45;u.y=b.y}

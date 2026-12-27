@@ -19,7 +19,7 @@ function ydFaceStart(g,b,s,extra=false){
   const pull=()=>pool.splice((g.rnd()*pool.length)|0,1)[0];
   const fixed=!s.rounds&&!g.heroic;
   const list=extra?[pool[0]]:fixed?['eye','eye']:[pull(),pull()];
-  const q=s.dig={at:g.t,until:g.t+9,list,extra,dmg:[0,0],need:b.hpMax*.012};
+  const q=s.dig={at:g.t,until:g.t+9,list,extra,dmg:[0,0],need:b.hpMax*(g.heroic?.034:.012)};
   if(!extra)bpRound(g);
   b.swing=null;b.bc={id:'dig',n:'凿窍 · '+list.map(k=>ydFaceInfo[k][0]).join(' / '),t:0,dur:9,intr:0,hard:1,ab:{}};b.wind=9;
   khCall(g,'dig',extra?'最后一窍 · 凿开会流血':'站在想凿的一侧打')
@@ -30,7 +30,7 @@ function ydFaceOpen(g,b,s,i,win){
   if(q.extra&&!win)return;
   s.open[k]=g.t+ydFaceInfo[k][1];
   if(win)ydVulnerable(b,1,4,4);
-  else khReviewFault(g,s.id);
+  else{khReviewFault(g,s.id);bpStrike(g,'没凿开窍')}
   if(q.extra){s.hard=true;s.bleed=g.t+1}
   khCall(g,'faceOpen','开'+ydFaceInfo[k][0]+'窍'+(win?' · 晕四秒':''))
 }
@@ -68,10 +68,12 @@ function ydFaceEnd(g,b,s){
   };
   // 扑空、砸空只顿一下。原来晕太久，留着鼻窍和耳窍等于白送控制，先凿哪个都一样。
   if(v.k==='eye'){
-    for(const p of liveP(g))if(Math.abs(angDiff(v.angle,ydBearing(v,p)))<=PI/3)hit(p,.4,'怒视')
+    const seen=liveP(g).filter(p=>Math.abs(angDiff(v.angle,ydBearing(v,p)))<=PI/3);
+    for(const p of seen)hit(p,.4,'怒视');
+    if(bpMissed(g,seen.filter(p=>!isTank(g,p))))bpStrike(g,'怒视')
   }else if(v.k==='ear'){
     const hurt=liveP(g).filter(p=>dist(v,p)<=90);
-    if(hurt.length)for(const p of hurt)hit(p,.6,'闻声');
+    if(hurt.length){for(const p of hurt)hit(p,.6,'闻声');if(bpMissed(g,hurt))bpStrike(g,'闻声没躲开')}
     else ydVulnerable(b,1,.8,.8)
   }else if(v.k==='nose'){
     const p=liveP(g).sort((x,y)=>x.hp/x.hpMax-y.hp/y.hpMax)[0];
@@ -116,7 +118,7 @@ function ydFaceDraw(c,g,b,s,t){
   c.restore()
 }
 khPlan('t_hundun',{
-  name:'凿窍',title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
+  name:'凿窍',deadly:1,title:'七窍成',hardTip:'最后两成血自己踩金印，凿开末窍',notes:['开眼前贴到最近，开眼后背对人群','扑击前抬过七成，张口护主坦','站想凿的一侧打，闻声走开，张口打正面'],
   fault:['凿窍或躲避失误','集火一侧，躲开闻声和怒视'],
   init(g,b,s){Object.assign(s,{hard:false,open:{},noise:{},log:[],old:{},sample:g.t})},
   tick(g,b,s,dt){

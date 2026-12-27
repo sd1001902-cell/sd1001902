@@ -150,9 +150,14 @@ function run(){
     for(const kind of ['arena','bg']){
       g.kind=kind;check.equal(khHolyAI(g,p,b,[b],true),false);
     }
-    g.kind='dungeon';g.raid=true;check.equal(khHolyAI(g,npc,b,[b],true),false);
-    g.raid=false;npc.target=b.id;
-    check.equal(khHolyAI(g,npc,b,[b],true),true,'五人队友共用主修循环');
+    // 团本队友和五人本队友一样走主修循环，自己起手，不动玩家的读条和技能。
+    g.kind='dungeon';npc.target=b.id;
+    for(const raid of [true,false]){
+      npc.gcd=0;npc.cast=null;npc.res=npc.resMax;npc.cds={};
+      const n=used('p_drain')+used('p_smite');
+      g.raid=raid;check.equal(khHolyAI(g,npc,b,[b],true),true,(raid?'团本':'五人')+'队友共用主修循环');
+      check(npc.cast||npc.gcd>0,'队友要真的出手');check(!p.cast);check.equal(used('p_drain')+used('p_smite'),n);
+    }
     g.auto=true;p.sk[p.sk.indexOf('p_drain')]='p_ward';
     addBuff(b,'sear',8,{by:p.id,dps:100,acc:0});p.res=100;
     act(false);check(!p.cast);check.equal(used('p_drain'),0);

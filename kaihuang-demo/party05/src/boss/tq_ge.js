@@ -46,7 +46,7 @@
    else b.hp=Math.max(1,b.hp-Math.round(.008*b.hpMax))
  }
  khPlan(id,{
-   name:'退闪追',title:'断戟旗',hardTip:'至少单挑三轮，招招都拆对',
+   name:'退闪追',deadly:1,title:'断戟旗',hardTip:'至少单挑三轮，招招都拆对',
    notes:['横扫退，直刺侧闪，后撤追','单挑者仍能加血，留意亲卫','看刀、枪、后仰，结束后装弩'],
    fault:['单挑拆招失败','横刀退出半圆，枪尖侧闪，后仰贴近'],
    init(g,b,s){
@@ -70,7 +70,8 @@
        if(d.ok>=4)stun(b,d.ok===5?8:4,d.ok===5?1.30:1);
        else b.dmgK*=1.1;
        // 五招只拆对两招以下，全团替你挨一下。
-       if(d.ok<=2)for(const v of g.party)hit(g,b,v,.25,'斩将失手');
+       // 英雄五招错两招就算失手。
+       if(d.ok<=(g.heroic?3:2)&&!bpStrike(g,'斩将失手'))for(const v of g.party)hit(g,b,v,.25,'斩将失手');
        return
      }
      if(!d.strike&&d.n<5&&d.elapsed>=d.next)begin(g,b,s,d,u);
