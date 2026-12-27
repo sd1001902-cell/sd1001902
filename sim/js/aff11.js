@@ -46,7 +46,7 @@ function trip(o,i){
     if(maxStill>60)break}
   const r3=x=>+x.toFixed(3),R=g.ks.review||{},ab=g.ks.affBy,M={};for(const k in g.ks.miss)M[k]=[g.ks.miss[k].n,g.ks.miss[k].bad];
   const dm=g.party.reduce((s,u)=>s+u.dmg,0),tk=g.party.reduce((s,u)=>s+(u.taken||0)/u.hpMax,0),A={};for(const k in S.a)A[k]=[r3(S.a[k][0]),S.a[k][1],S.a[k][2]];
-  const out={low:[Math.round(S.low.me/Math.max(.5,Object.keys(S.low.t).length/2)),Math.round(S.low.all/Math.max(.5,Object.keys(S.low.t).length/2))],wet:+(WET[1]/Math.max(1,WET[0])).toFixed(3),dg,lv,gear,cls,ti,i,real:o.real||0,ign:IGN,aff:aff.join('+'),done:g.result==='win'?1:0,t:+ksTime(g).toFixed(1),in:g.ks.res?.inTime?1:0,up:g.ks.res?.up??null,dead:g.ks.deaths,wipe,
+  const out={lowd:[Math.round(S.low.me/Math.max(.5,Object.keys(S.low.t).length/2)),Math.round(S.low.all/Math.max(.5,Object.keys(S.low.t).length/2))],wet:+(WET[1]/Math.max(1,WET[0])).toFixed(3),dg,lv,gear,cls,ti,i,real:o.real||0,ign:IGN,aff:aff.join('+'),done:g.result==='win'?1:0,t:+ksTime(g).toFixed(1),in:g.ks.res?.inTime?1:0,up:g.ks.res?.up??null,dead:g.ks.deaths,wipe,
     ft:Math.round(ft),bt:Math.round(bt),low:r3(low/Math.max(1,n)),avgMin:r3(minAll/Math.max(1,n)),E,A,M,dm:Math.round(dm/1000),tk:r3(tk),feast:Math.round(S.feast/1000),kun:S.kunN?[S.kunN,r3(S.kunLife/S.kunN),Math.round(S.kunHp/1000)]:0,
     ab:Object.fromEntries(Object.entries(ab).map(([k,v])=>[k,Math.round(v/1000)])),pull:[S.pull.length,S.pull.reduce((x,y)=>x+y,0)],rc:g.ks.reviewCasts,still:maxStill,cil:+(g.party.filter(u=>u!==g.player).reduce((q,u)=>q+(u.il||0),0)/4).toFixed(1)};
   S=null;return out;
