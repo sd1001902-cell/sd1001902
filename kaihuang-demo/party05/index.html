@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="06556c8ed7f0">
+<meta name="kh-ver" content="36f67f29c948">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -75948,11 +75948,12 @@ for(const q of s.cols)if(!q.alive){
 const shelter=g.party.filter(u=>alive(u)&&dist(q,u)<64).sort((a,v)=>dist(a,q)-dist(v,q));
 for(const u of shelter.slice(0,4))safe.add(u)
 }
+const missed=bpMissed(g,g.party.filter(u=>alive(u)&&w.places[u.id]&&!safe.has(u)));
 for(const u of g.party)if(alive(u)&&!safe.has(u)){
 hit(g,b,u,.25,'换边浪');u.x-=w.dir.x*200;u.y-=w.dir.y*200;clampB(g,u)
 }
 s.wave=null;
-if(bpMissed(g,g.party.filter(u=>alive(u)&&w.places[u.id]&&!safe.has(u))))bpStrike(g,'换边浪')
+if(missed)bpStrike(g,'换边浪')
 }
 const hurt=(s.water-=dt)<=0;if(hurt)s.water+=1;
 const pool=s.eddy;

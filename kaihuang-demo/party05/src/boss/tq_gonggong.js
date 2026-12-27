@@ -106,12 +106,13 @@
          const shelter=g.party.filter(u=>alive(u)&&dist(q,u)<64).sort((a,v)=>dist(a,q)-dist(v,q));
          for(const u of shelter.slice(0,4))safe.add(u)
        }
+       // 浪命中前就判定漏站，避免被浪击倒的人漏记。没分到石墩位置的人不算。
+       const missed=bpMissed(g,g.party.filter(u=>alive(u)&&w.places[u.id]&&!safe.has(u)));
        for(const u of g.party)if(alive(u)&&!safe.has(u)){
          hit(g,b,u,.25,'换边浪');u.x-=w.dir.x*200;u.y-=w.dir.y*200;clampB(g,u)
        }
        s.wave=null;
-       // 石墩站不下的人本来就会被冲，只算分到位子却没站上去的。
-       if(bpMissed(g,g.party.filter(u=>alive(u)&&w.places[u.id]&&!safe.has(u))))bpStrike(g,'换边浪')
+       if(missed)bpStrike(g,'换边浪')
      }
      const hurt=(s.water-=dt)<=0;if(hurt)s.water+=1;
      const pool=s.eddy;

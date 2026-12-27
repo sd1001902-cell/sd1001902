@@ -103,7 +103,7 @@ function strikeTest(){
       run(c,8.2,()=>{for(const u of g.party)at(u,f,u.id%5*8);if(miss!=='empty')out.forEach(u=>at(u,f,170))});
       assert(!s.fog||dead(g)===10)      // 半路炸团就停在那一拍
     },
-    tq_gonggong(c,miss){
+    tq_gonggong(c,miss,low=false){
       const {g,b}=c,s=g.bp;
       s.ph=2;s.ramp=99;s.eddy=s.ram=s.jump=s.wave=null;s.roar=0;b.stun=0;b.hp=b.hpMax*.6;
       if(!c.cols){c.cols=1;for(const q of s.cols)q.alive=true;s.count=0}
@@ -113,8 +113,16 @@ function strikeTest(){
       if(!g.heroic){assert(!s.wave);return}
       const w=s.wave;assert(w&&w.places[g.player.id]);
       // 每根断柱四个位子，坦克也占位，所以按位子挑人。
-      const seated=g.party.filter(u=>u!==g.player&&w.places[u.id]),out=c.out=miss==='me'?[g.player]:seated.slice(0,miss);assert.equal(seated.length,Math.min(9,4*s.count-1));
-      run(c,w.t+TICK*2,()=>{for(const u of g.party)if(w.places[u.id]&&!out.includes(u))at(u,w.places[u.id]);else at(u,b.arena)});
+      const seated=g.party.filter(u=>u!==g.player&&w.places[u.id]);
+      assert.equal(seated.length,Math.min(9,4*s.count-1));
+      // 残血用例选非坦克先吃浪，避免坦克的保命效果干扰。
+      if(low)seated.sort((a,b)=>Number(isTank(g,a))-Number(isTank(g,b)));
+      const out=c.out=miss==='me'?[g.player]:seated.slice(0,miss);
+      run(c,w.t+TICK*2,()=>{
+        for(const u of g.party)if(w.places[u.id]&&!out.includes(u))at(u,w.places[u.id]);else at(u,b.arena);
+        // run 每帧补血，只在浪命中前让一名漏站者残血。
+        if(low&&s.wave&&w.t<=TICK)out[0].hp=Math.round(out[0].hpMax*.1);
+      });
       assert.equal(s.wave,null)
     }
   };
@@ -142,6 +150,22 @@ function strikeTest(){
   }
   for(const mob of ['t_qiongqi','t_hundun','tq_gonggong']){
     expect(mob,1,'玩家自己缺席','me');expect(mob,0,'只差一个队友',1);expect(mob,1,'差两个队友',2);
+  }
+  // 有位置却被浪当场打死，仍按命中前的漏站人数判定。只差一名队友依旧不记。
+  for(const tier of ['T2','T3'])for(const miss of ['me',1,2]){
+    const c=scene('tq_gonggong',{tier}),{g}=c;
+    act.tq_gonggong(c,miss,true);
+    assert(!c.out[0].alive,'残血漏站者应被换边浪击倒');
+    assert.equal(count(c),miss===1?0:1,'换边浪首次漏站 '+tier+' '+miss);
+    assert.equal(wipes(g),0);checks++;
+    if(miss===1)continue;
+    const next=scene('tq_gonggong',{tier});
+    act.tq_gonggong(next,miss);
+    assert.equal(count(next),1);
+    next.g.t+=BP_STRIKE.gap+.1;
+    act.tq_gonggong(next,miss,true);
+    assert.equal(wipes(next.g),1,'换边浪第二次漏站 '+tier+' '+miss);
+    assert.equal(dead(next.g),10);checks++;
   }
   expect('t_hundun',1,'闻声砸中玩家','me',{},'ear');expect('t_hundun',0,'闻声砸中一个队友',1,{},'ear');expect('t_hundun',1,'闻声砸中两个队友',2,{},'ear');
   // 浑沌怒视照到主坦不算，坦克本来就在正面。
