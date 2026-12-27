@@ -21,4 +21,4 @@ function one(o,i){
     if(maxStill>60)break}
   return {dg,lv,gear,i,done:g.result?1:0,t:Math.round(ksTime(g)),lim:g.ks.limit,in:g.ks.res?.inTime?1:0,dead,wipe,still:maxStill,st:g.state,stage:g.stageI,aff:ksAffixes(lv,WK0+(((o.wk??i)%8))*6048e5).join('+')};
 }
-for(const o of A.runs)for(let i=o.from||0;i<(o.from||0)+(o.n||2);i++){try{out(JSON.stringify({tag:o.tag||'',...one(o,i)}))}catch(e){out('报错',o.dg,o.lv,i,String(e.stack||e).slice(0,300))}}
+if(!A.big)for(const o of A.runs)for(let i=o.from||0;i<(o.from||0)+(o.n||2);i++){try{out(JSON.stringify({tag:o.tag||'',...one(o,i)}))}catch(e){out('报错',o.dg,o.lv,i,String(e.stack||e).slice(0,300))}}
