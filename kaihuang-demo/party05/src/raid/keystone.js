@@ -665,10 +665,16 @@ function ksEvade(g,u,o,dx,dy,r,stop){
 // 相柳：坦克把泡在毒里的怪往外带。怪贴着坦克站，坦克要站到毒圈外一个身位。
 // 带出来以后先别按平时的站位绕回去，等毒散了再说。
 function ksDrag(g,u,foes){
-  if(g.tw&&ksPullGathering(g)||g.zones.some(z=>z.team===0&&inZone(z,u.x,u.y,16)))return false;
+  // 伏听的时候谁动咬谁，先站住
+  if(g.tw&&ksPullGathering(g)||g.m6?.still||g.zones.some(z=>z.team===0&&inZone(z,u.x,u.y,16)))return false;
   const pools=g.ks.pools,act=()=>{
-    const t=g.byId[u.target];
-    botAct(g,u,t?.alive&&t.team===1?t:foes[0],foes,false,true);return true
+    // 这一拍不会再走平时的挑目标。手里这只死了或够不着，就换身边最近的打，玩家自己点的不换。
+    let t=g.byId[u.target];
+    if(!t?.alive||t.team!==1||!u.pick&&dist(u,t)-t.r>u.r+MELEE_R){
+      t=foes[0];for(const e of foes)if(!e.fly&&dist(u,e)-e.r<dist(u,t)-t.r)t=e;
+      u.target=t.id
+    }
+    botAct(g,u,t,foes,false,true);return true
   };
   const wet=foes.filter(e=>e.target===u.id&&!e.def.ranged&&!e.fly&&ksWet(g,e));
   if(!wet.length){
@@ -715,7 +721,7 @@ function ksMove(G, u, dt, foes) {
       return true;
     }
   }
-  if (K.pools.length && u === G.tank && ksDrag(G, u, foes)) return true;
+  if (u === G.tank) { if (!K.pools.length) u.ksDrag = null; else if (ksDrag(G, u, foes)) return true }
   if (K.pools.length) {
     const p = ksInPool(G, u);
     if (p) {
