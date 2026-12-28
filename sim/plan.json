@@ -1,1704 +1,8621 @@
 {
-"title": "三个团本整场三",
 "shards": 4,
 "versions": {
-"n": {
-"ref": "f8feedc2340c48e1e56bbb59bca2f3bc16a6c69c"
+"new": {
+"ref": "35d299a"
 },
-"f": {
-"ref": "f8feedc2340c48e1e56bbb59bca2f3bc16a6c69c",
-"sub": [
-[
-"else if(G.map?.cragWays&&!G.seal)navTo(G,u,low.x,low.y,300);",
-"else if((G.map?.cragWays||G.ydRaid)&&!G.seal)navTo(G,u,low.x,low.y,300);"
-],
-[
-"if(G.map?.cragWays&&!G.seal)navTo(G,u,ai.goal.x,ai.goal.y,8);",
-"if((G.map?.cragWays||G.ydRaid)&&!G.seal)navTo(G,u,ai.goal.x,ai.goal.y,8);"
-]
-]
+"old": {
+"ref": "ed9b813"
 }
 },
 "tasks": [
 {
-"name": "youdu_N_T0_18",
-"ver": "n",
+"name": "zd_warrior1_1best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "mage",
-"ti": 1,
-"gear": "T0",
-"xp": 0,
-"heroic": 0,
-"pace": "careful",
-"order": "std",
-"i": 18
-},
-"sec": 120
-},
-{
-"name": "youdu_N_T0_19",
-"ver": "n",
-"kind": "raw",
-"js": [
-"r3.js"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior1",
+"T0",
+0,
+0,
+"best",
+1
 ],
-"arg": {
-"dg": "youdu",
-"cls": "hunter",
-"ti": 0,
-"gear": "T0",
-"xp": 4,
-"heroic": 0,
-"pace": "careful",
-"order": "std",
-"i": 19
-},
-"sec": 120
+[
+"warrior1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior1",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_N_T0_20",
-"ver": "n",
+"name": "zd_warrior1_1auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "rogue",
-"ti": 1,
-"gear": "T0",
-"xp": 11,
-"heroic": 0,
-"pace": "careful",
-"order": "std",
-"i": 20
-},
-"sec": 120
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior1",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"warrior1",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"warrior1",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"warrior1",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"warrior1",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"warrior1",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_N_T0_21",
-"ver": "n",
+"name": "zd_warrior1_1glow",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 2,
-"gear": "T0",
-"xp": 0,
-"heroic": 0,
-"pace": "standard",
-"order": "std",
-"i": 21
-},
-"sec": 120
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior1",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"warrior1",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"warrior1",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"warrior1",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"warrior1",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"warrior1",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_N_T1_18",
-"ver": "n",
+"name": "zd_warrior1_3best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "mage",
-"ti": 1,
-"gear": "T1",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "std",
-"i": 18
-},
-"sec": 120
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior1",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"warrior1",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"warrior1",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"warrior1",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"warrior1",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"warrior1",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_N_T1_19",
-"ver": "n",
+"name": "zd_warrior1_3auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "hunter",
-"ti": 0,
-"gear": "T1",
-"xp": 11,
-"heroic": 0,
-"pace": "standard",
-"order": "std",
-"i": 19
-},
-"sec": 120
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior1",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"warrior1",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"warrior1",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"warrior1",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"warrior1",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"warrior1",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_N_T1_20",
-"ver": "n",
+"name": "zd_warrior1_6best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "rogue",
-"ti": 1,
-"gear": "T1",
-"xp": 0,
-"heroic": 0,
-"pace": "standard",
-"order": "std",
-"i": 20
-},
-"sec": 120
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior1",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"warrior1",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"warrior1",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"warrior1",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"warrior1",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"warrior1",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_N_T1_21",
-"ver": "n",
+"name": "zd_warrior1_6auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 2,
-"gear": "T1",
-"xp": 4,
-"heroic": 0,
-"pace": "bold",
-"order": "std",
-"i": 21
-},
-"sec": 120
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior1",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"warrior1",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"warrior1",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"warrior1",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"warrior1",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"warrior1",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_N_T2_18",
-"ver": "n",
+"name": "zd_warrior1_x",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"xp": 11,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 18
-},
-"sec": 120
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior1",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_N_T2_19",
-"ver": "n",
+"name": "zo_warrior1",
+"ver": "old",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "hunter",
-"ti": 0,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "bold",
-"order": "east",
-"i": 19
-},
-"sec": 120
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"warrior1",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"warrior1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior1",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
 },
 {
-"name": "night_N_T2_20",
-"ver": "n",
+"name": "zd_warrior2_1best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "bold",
-"order": "west",
-"i": 20
-},
-"sec": 120
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_N_T2_21",
-"ver": "n",
+"name": "zd_warrior2_1auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "paladin",
-"ti": 2,
-"gear": "T2",
-"xp": 11,
-"heroic": 0,
-"pace": "careful",
-"order": "east",
-"i": 21
-},
-"sec": 120
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior2",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"warrior2",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"warrior2",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"warrior2",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"warrior2",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"warrior2",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_T1_18",
-"ver": "n",
+"name": "zd_warrior2_1glow",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "mage",
-"ti": 1,
-"gear": "T1",
-"xp": 0,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 18
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior2",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"warrior2",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"warrior2",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"warrior2",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"warrior2",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"warrior2",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_T1_19",
-"ver": "n",
+"name": "zd_warrior2_3best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "hunter",
-"ti": 0,
-"gear": "T1",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 19
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior2",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"warrior2",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"warrior2",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"warrior2",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"warrior2",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"warrior2",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_T1_20",
-"ver": "n",
+"name": "zd_warrior2_3auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "rogue",
-"ti": 1,
-"gear": "T1",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 20
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior2",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"warrior2",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"warrior2",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"warrior2",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"warrior2",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"warrior2",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_T1_21",
-"ver": "n",
+"name": "zd_warrior2_6best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 2,
-"gear": "T1",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "std",
-"i": 21
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior2",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"warrior2",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"warrior2",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"warrior2",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"warrior2",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"warrior2",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_H_T2_18",
-"ver": "n",
+"name": "zd_warrior2_6auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "mage",
-"ti": 1,
-"gear": "T2",
-"xp": 4,
-"heroic": 1,
-"pace": "standard",
-"order": "std",
-"i": 18
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior2",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"warrior2",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"warrior2",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"warrior2",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"warrior2",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"warrior2",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_H_T2_19",
-"ver": "n",
+"name": "zd_warrior2_x",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "hunter",
-"ti": 0,
-"gear": "T2",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "std",
-"i": 19
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior2",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_H_T2_20",
-"ver": "n",
+"name": "zo_warrior2",
+"ver": "old",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "rogue",
-"ti": 1,
-"gear": "T2",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "std",
-"i": 20
-},
-"sec": 150
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"warrior2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"warrior2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
 },
 {
-"name": "tianqing_H_T2_21",
-"ver": "n",
+"name": "zd_paladin2_1best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 2,
-"gear": "T2",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 21
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"paladin2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"paladin2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_T3_18",
-"ver": "n",
+"name": "zd_paladin2_1auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "mage",
-"ti": 1,
-"gear": "T3",
-"xp": 11,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 18
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin2",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"paladin2",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"paladin2",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"paladin2",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"paladin2",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"paladin2",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_T3_19",
-"ver": "n",
+"name": "zd_paladin2_1glow",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "hunter",
-"ti": 0,
-"gear": "T3",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "east",
-"i": 19
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin2",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"paladin2",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"paladin2",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"paladin2",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"paladin2",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"paladin2",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_T3_20",
-"ver": "n",
+"name": "zd_paladin2_3best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "rogue",
-"ti": 1,
-"gear": "T3",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "west",
-"i": 20
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin2",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"paladin2",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"paladin2",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"paladin2",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"paladin2",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"paladin2",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_T3_21",
-"ver": "n",
+"name": "zd_paladin2_3auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "paladin",
-"ti": 2,
-"gear": "T3",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "east",
-"i": 21
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin2",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"paladin2",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"paladin2",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"paladin2",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"paladin2",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"paladin2",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_N_T1_6",
-"ver": "n",
+"name": "zd_paladin2_6best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 1,
-"gear": "T1",
-"xp": 0,
-"heroic": 0,
-"pace": "bold",
-"order": "std",
-"i": 6
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin2",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"paladin2",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"paladin2",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"paladin2",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"paladin2",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"paladin2",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_N_T1_7",
-"ver": "n",
+"name": "zd_paladin2_6auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 0,
-"gear": "T1",
-"xp": 4,
-"heroic": 0,
-"pace": "bold",
-"order": "std",
-"i": 7
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin2",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"paladin2",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"paladin2",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"paladin2",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"paladin2",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"paladin2",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_N_T1_8",
-"ver": "n",
+"name": "zd_paladin2_x",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "T1",
-"xp": 11,
-"heroic": 0,
-"pace": "bold",
-"order": "std",
-"i": 8
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin2",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_N_T2_6",
-"ver": "n",
+"name": "zo_paladin2",
+"ver": "old",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 1,
-"gear": "T2",
-"xp": 4,
-"heroic": 0,
-"pace": "careful",
-"order": "std",
-"i": 6
-},
-"sec": 95
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"paladin2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"paladin2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"paladin2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"paladin2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
 },
 {
-"name": "tianqing_N_T2_7",
-"ver": "n",
+"name": "zd_hunter0_1best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 0,
-"gear": "T2",
-"xp": 11,
-"heroic": 0,
-"pace": "careful",
-"order": "std",
-"i": 7
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter0",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter0",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter0",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_N_T2_8",
-"ver": "n",
+"name": "zd_hunter0_1auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"xp": 0,
-"heroic": 0,
-"pace": "careful",
-"order": "std",
-"i": 8
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter0",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"hunter0",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"hunter0",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"hunter0",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"hunter0",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"hunter0",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_N_T3_6",
-"ver": "n",
+"name": "zd_hunter0_1glow",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "paladin",
-"ti": 1,
-"gear": "T3",
-"xp": 11,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 6
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter0",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"hunter0",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"hunter0",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"hunter0",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"hunter0",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"hunter0",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_N_T3_7",
-"ver": "n",
+"name": "zd_hunter0_3best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "paladin",
-"ti": 0,
-"gear": "T3",
-"xp": 0,
-"heroic": 0,
-"pace": "standard",
-"order": "east",
-"i": 7
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter0",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"hunter0",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"hunter0",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"hunter0",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"hunter0",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"hunter0",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_N_T3_8",
-"ver": "n",
+"name": "zd_hunter0_3auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "warrior",
-"ti": 0,
-"gear": "T3",
-"xp": 4,
-"heroic": 0,
-"pace": "standard",
-"order": "west",
-"i": 8
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter0",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"hunter0",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"hunter0",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"hunter0",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"hunter0",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"hunter0",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_H1_6",
-"ver": "n",
+"name": "zd_hunter0_6best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 1,
-"gear": "H1",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 6
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter0",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"hunter0",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"hunter0",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"hunter0",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"hunter0",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"hunter0",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_H1_7",
-"ver": "n",
+"name": "zd_hunter0_6auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 0,
-"gear": "H1",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 7
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter0",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"hunter0",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"hunter0",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"hunter0",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"hunter0",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"hunter0",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_H1_8",
-"ver": "n",
+"name": "zd_hunter0_x",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "H1",
-"xp": 11,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 8
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter0",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_H_H2_6",
-"ver": "n",
+"name": "zo_hunter0",
+"ver": "old",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 1,
-"gear": "H2",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 6
-},
-"sec": 95
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"hunter0",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"hunter0",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter0",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter0",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
 },
 {
-"name": "tianqing_H_H2_7",
-"ver": "n",
+"name": "zd_hunter1_1best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 0,
-"gear": "H2",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 7
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter1",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter1",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_H_H2_8",
-"ver": "n",
+"name": "zd_hunter1_1auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "warrior",
-"ti": 0,
-"gear": "H2",
-"xp": 0,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 8
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter1",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"hunter1",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"hunter1",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"hunter1",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"hunter1",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"hunter1",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_H3_6",
-"ver": "n",
+"name": "zd_hunter1_1glow",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "paladin",
-"ti": 1,
-"gear": "H3",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 6
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter1",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"hunter1",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"hunter1",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"hunter1",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"hunter1",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"hunter1",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_H3_7",
-"ver": "n",
+"name": "zd_hunter1_3best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "paladin",
-"ti": 0,
-"gear": "H3",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 7
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter1",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"hunter1",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"hunter1",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"hunter1",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"hunter1",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"hunter1",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_H3_8",
-"ver": "n",
+"name": "zd_hunter1_3auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "warrior",
-"ti": 0,
-"gear": "H3",
-"xp": 4,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 8
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter1",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"hunter1",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"hunter1",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"hunter1",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"hunter1",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"hunter1",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_T2O_6",
-"ver": "n",
+"name": "zd_hunter1_6best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 1,
-"gear": "T2O",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 6
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter1",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"hunter1",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"hunter1",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"hunter1",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"hunter1",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"hunter1",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_T2O_7",
-"ver": "n",
+"name": "zd_hunter1_6auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 0,
-"gear": "T2O",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 7
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter1",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"hunter1",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"hunter1",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"hunter1",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"hunter1",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"hunter1",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "youdu_H_T2O_8",
-"ver": "n",
+"name": "zd_hunter1_x",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "T2O",
-"xp": 11,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 8
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter1",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_H_T3O_6",
-"ver": "n",
+"name": "zo_hunter1",
+"ver": "old",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 1,
-"gear": "T3O",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 6
-},
-"sec": 95
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"hunter1",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"hunter1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter1",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
 },
 {
-"name": "tianqing_H_T3O_7",
-"ver": "n",
+"name": "zd_hunter2_1best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 0,
-"gear": "T3O",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 7
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "tianqing_H_T3O_8",
-"ver": "n",
+"name": "zd_hunter2_1auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "warrior",
-"ti": 0,
-"gear": "T3O",
-"xp": 0,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 8
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter2",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"hunter2",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"hunter2",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"hunter2",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"hunter2",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"hunter2",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_H3O_6",
-"ver": "n",
+"name": "zd_hunter2_1glow",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "paladin",
-"ti": 1,
-"gear": "H3O",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 6
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter2",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"hunter2",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"hunter2",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"hunter2",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"hunter2",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"hunter2",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_H3O_7",
-"ver": "n",
+"name": "zd_hunter2_3best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "paladin",
-"ti": 0,
-"gear": "H3O",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "east",
-"i": 7
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter2",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"hunter2",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"hunter2",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"hunter2",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"hunter2",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"hunter2",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "night_H_H3O_8",
-"ver": "n",
+"name": "zd_hunter2_3auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "night",
-"cls": "warrior",
-"ti": 0,
-"gear": "H3O",
-"xp": 4,
-"heroic": 1,
-"pace": "standard",
-"order": "west",
-"i": 8
-},
-"sec": 95
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter2",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"hunter2",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"hunter2",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"hunter2",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"hunter2",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"hunter2",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fix_youdu_H_T1_0",
-"ver": "f",
+"name": "zd_hunter2_6best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "T1",
-"xp": 0,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 0
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter2",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"hunter2",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"hunter2",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"hunter2",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"hunter2",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"hunter2",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fix_youdu_H_T1_1",
-"ver": "f",
+"name": "zd_hunter2_6auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "priest",
-"ti": 0,
-"gear": "T1",
-"xp": 4,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 1
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter2",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"hunter2",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"hunter2",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"hunter2",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"hunter2",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"hunter2",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fix_youdu_H_T1_2",
-"ver": "f",
+"name": "zd_hunter2_x",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "mage",
-"ti": 1,
-"gear": "T1",
-"xp": 11,
-"heroic": 1,
-"pace": "careful",
-"order": "std",
-"i": 2
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"hunter2",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fix_youdu_H_T1_3",
-"ver": "f",
+"name": "zo_hunter2",
+"ver": "old",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "hunter",
-"ti": 0,
-"gear": "T1",
-"xp": 0,
-"heroic": 1,
-"pace": "standard",
-"order": "std",
-"i": 3
-},
-"sec": 150
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"hunter2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"hunter2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"hunter2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
 },
 {
-"name": "fix_youdu_H_T1_4",
-"ver": "f",
+"name": "zd_rogue0_1best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "rogue",
-"ti": 1,
-"gear": "T1",
-"xp": 4,
-"heroic": 1,
-"pace": "standard",
-"order": "std",
-"i": 4
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue0",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"rogue0",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"rogue0",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"rogue0",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue0",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue0",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fix_youdu_H_T1_5",
-"ver": "f",
+"name": "zd_rogue0_1auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 2,
-"gear": "T1",
-"xp": 11,
-"heroic": 1,
-"pace": "standard",
-"order": "std",
-"i": 5
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue0",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"rogue0",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"rogue0",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"rogue0",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"rogue0",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"rogue0",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fix_youdu_H_T1_6",
-"ver": "f",
+"name": "zd_rogue0_1glow",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 1,
-"gear": "T1",
-"xp": 0,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 6
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue0",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"rogue0",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"rogue0",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"rogue0",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"rogue0",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"rogue0",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fix_youdu_H_T1_7",
-"ver": "f",
+"name": "zd_rogue0_3best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "paladin",
-"ti": 0,
-"gear": "T1",
-"xp": 4,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 7
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue0",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"rogue0",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"rogue0",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"rogue0",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"rogue0",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"rogue0",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fix_youdu_H_T1_8",
-"ver": "f",
+"name": "zd_rogue0_3auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"r3.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "T1",
-"xp": 11,
-"heroic": 1,
-"pace": "bold",
-"order": "std",
-"i": 8
-},
-"sec": 150
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue0",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"rogue0",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"rogue0",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"rogue0",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"rogue0",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"rogue0",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog0_0",
-"ver": "n",
+"name": "zd_rogue0_6best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "warrior",
-"ti": 0,
-"i": 80,
-"xp": 4,
-"gather": 0,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue0",
+"T0",
+0,
+0,
+"best",
+6
 ],
-"stop": "tq_chiyou"
-},
-"sec": 30
+[
+"rogue0",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"rogue0",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"rogue0",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"rogue0",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"rogue0",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog1_0",
-"ver": "n",
+"name": "zd_rogue0_6auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "warrior",
-"ti": 0,
-"i": 80,
-"xp": 4,
-"gather": 1,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue0",
+"T0",
+0,
+0,
+"auto",
+6
 ],
-"stop": "tq_chiyou"
-},
-"sec": 30
+[
+"rogue0",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"rogue0",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"rogue0",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"rogue0",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"rogue0",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog0_1",
-"ver": "n",
+"name": "zd_rogue0_x",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "priest",
-"ti": 0,
-"i": 81,
-"xp": 4,
-"gather": 0,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue0",
+"T2",
+0,
+0,
+"best",
+1
 ],
-"stop": "tq_chiyou"
-},
-"sec": 30
+[
+"rogue0",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"rogue0",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"rogue0",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"rogue0",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"rogue0",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog1_1",
-"ver": "n",
+"name": "zo_rogue0",
+"ver": "old",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "priest",
-"ti": 0,
-"i": 81,
-"xp": 4,
-"gather": 1,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"rogue0",
+"T0",
+0,
+0,
+"best",
+1
 ],
-"stop": "tq_chiyou"
-},
-"sec": 30
+[
+"rogue0",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"rogue0",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"rogue0",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue0",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue0",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
 },
 {
-"name": "fog0_2",
-"ver": "n",
+"name": "zd_rogue1_1best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "mage",
-"ti": 1,
-"i": 82,
-"xp": 4,
-"gather": 0,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue1",
+"T0",
+0,
+0,
+"best",
+1
 ],
-"stop": "tq_chiyou"
-},
-"sec": 30
+[
+"rogue1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"rogue1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"rogue1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue1",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog1_2",
-"ver": "n",
+"name": "zd_rogue1_1auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "mage",
-"ti": 1,
-"i": 82,
-"xp": 4,
-"gather": 1,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue1",
+"T0",
+0,
+0,
+"auto",
+1
 ],
-"stop": "tq_chiyou"
-},
-"sec": 30
+[
+"rogue1",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"rogue1",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"rogue1",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"rogue1",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"rogue1",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog0_3",
-"ver": "n",
+"name": "zd_rogue1_1glow",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "hunter",
-"ti": 0,
-"i": 83,
-"xp": 4,
-"gather": 0,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue1",
+"T0",
+0,
+0,
+"glow",
+1
 ],
-"stop": "tq_chiyou"
-},
-"sec": 30
+[
+"rogue1",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"rogue1",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"rogue1",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"rogue1",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"rogue1",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog1_3",
-"ver": "n",
+"name": "zd_rogue1_3best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "hunter",
-"ti": 0,
-"i": 83,
-"xp": 4,
-"gather": 1,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue1",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"rogue1",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"rogue1",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"rogue1",
+"T3",
+1,
+1,
+"best",
+3
 ],
-"stop": "tq_chiyou"
+[
+"rogue1",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"rogue1",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
 },
-"sec": 30
+{
+"name": "zd_rogue1_3auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue1",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"rogue1",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"rogue1",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"rogue1",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"rogue1",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"rogue1",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog0_4",
-"ver": "n",
+"name": "zd_rogue1_6best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "rogue",
-"ti": 1,
-"i": 84,
-"xp": 4,
-"gather": 0,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue1",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"rogue1",
+"T1",
+0,
+0,
+"best",
+6
 ],
-"stop": "tq_chiyou"
+[
+"rogue1",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"rogue1",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"rogue1",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"rogue1",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
 },
-"sec": 30
+{
+"name": "zd_rogue1_6auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue1",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"rogue1",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"rogue1",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"rogue1",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"rogue1",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"rogue1",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog1_4",
-"ver": "n",
+"name": "zd_rogue1_x",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "rogue",
-"ti": 1,
-"i": 84,
-"xp": 4,
-"gather": 1,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue1",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"rogue1",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"rogue1",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"rogue1",
+"H3",
+0,
+0,
+"best",
+1
 ],
-"stop": "tq_chiyou"
+[
+"rogue1",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"rogue1",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
-"sec": 30
+{
+"name": "zo_rogue1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"rogue1",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"rogue1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"rogue1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"rogue1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue1",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
 },
 {
-"name": "fog0_5",
-"ver": "n",
+"name": "zd_rogue2_1best",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 2,
-"i": 85,
-"xp": 4,
-"gather": 0,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"rogue2",
+"T1",
+0,
+0,
+"best",
+1
 ],
-"stop": "tq_chiyou"
+[
+"rogue2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"rogue2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
-"sec": 30
+{
+"name": "zd_rogue2_1auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue2",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"rogue2",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"rogue2",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"rogue2",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"rogue2",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"rogue2",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog1_5",
-"ver": "n",
+"name": "zd_rogue2_1glow",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 2,
-"i": 85,
-"xp": 4,
-"gather": 1,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue2",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"rogue2",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"rogue2",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"rogue2",
+"T3",
+1,
+1,
+"glow",
+1
 ],
-"stop": "tq_chiyou"
+[
+"rogue2",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"rogue2",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
 },
-"sec": 30
+{
+"name": "zd_rogue2_3best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue2",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"rogue2",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"rogue2",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"rogue2",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"rogue2",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"rogue2",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog0_6",
-"ver": "n",
+"name": "zd_rogue2_3auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 1,
-"i": 86,
-"xp": 4,
-"gather": 0,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue2",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"rogue2",
+"T1",
+0,
+0,
+"auto",
+3
 ],
-"stop": "tq_chiyou"
+[
+"rogue2",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"rogue2",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"rogue2",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"rogue2",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
 },
-"sec": 30
+{
+"name": "zd_rogue2_6best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue2",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"rogue2",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"rogue2",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"rogue2",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"rogue2",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"rogue2",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog1_6",
-"ver": "n",
+"name": "zd_rogue2_6auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 1,
-"i": 86,
-"xp": 4,
-"gather": 1,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue2",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"rogue2",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"rogue2",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"rogue2",
+"T3",
+1,
+1,
+"auto",
+6
 ],
-"stop": "tq_chiyou"
+[
+"rogue2",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"rogue2",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
 },
-"sec": 30
+{
+"name": "zd_rogue2_x",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"rogue2",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"rogue2",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"rogue2",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"rogue2",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"rogue2",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"rogue2",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog0_7",
-"ver": "n",
+"name": "zo_rogue2",
+"ver": "old",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 0,
-"i": 87,
-"xp": 4,
-"gather": 0,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"rogue2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"rogue2",
+"T1",
+0,
+0,
+"best",
+1
 ],
-"stop": "tq_chiyou"
+[
+"rogue2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"rogue2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"rogue2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
 },
-"sec": 30
+{
+"name": "zd_priest2_1best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"priest2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"priest2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"priest2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"priest2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"priest2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
 },
 {
-"name": "fog1_7",
-"ver": "n",
+"name": "zd_priest2_1auto",
+"ver": "new",
 "kind": "raw",
 "js": [
-"gather.js"
+"h.js",
+"zc_dm.js"
 ],
 "arg": {
-"dg": "tianqing",
-"cls": "paladin",
-"ti": 0,
-"i": 87,
-"xp": 4,
-"gather": 1,
-"gear": "H2",
-"heroic": 1,
-"tries": 3,
-"pace": "standard",
-"done": [
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen",
-"tq_zhurong",
-"tq_ge"
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest2",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"priest2",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"priest2",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"priest2",
+"T3",
+1,
+1,
+"auto",
+1
 ],
-"stop": "tq_chiyou"
+[
+"priest2",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"priest2",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 },
-"sec": 30
+{
+"name": "zd_priest2_1glow",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest2",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"priest2",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"priest2",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"priest2",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"priest2",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"priest2",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_priest2_3best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest2",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"priest2",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"priest2",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"priest2",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"priest2",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"priest2",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_priest2_3auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest2",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"priest2",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"priest2",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"priest2",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"priest2",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"priest2",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_priest2_6best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest2",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"priest2",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"priest2",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"priest2",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"priest2",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"priest2",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_priest2_6auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest2",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"priest2",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"priest2",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"priest2",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"priest2",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"priest2",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_priest2_x",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest2",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"priest2",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"priest2",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"priest2",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"priest2",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"priest2",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zo_priest2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"priest2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"priest2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"priest2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"priest2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"priest2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"priest2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
+},
+{
+"name": "zd_mage0_1best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage0",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"mage0",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"mage0",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"mage0",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"mage0",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"mage0",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage0_1auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage0",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"mage0",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"mage0",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"mage0",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"mage0",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"mage0",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage0_1glow",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage0",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"mage0",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"mage0",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"mage0",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"mage0",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"mage0",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage0_3best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage0",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"mage0",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"mage0",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"mage0",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"mage0",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"mage0",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage0_3auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage0",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"mage0",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"mage0",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"mage0",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"mage0",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"mage0",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage0_6best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage0",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"mage0",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"mage0",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"mage0",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"mage0",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"mage0",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage0_6auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage0",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"mage0",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"mage0",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"mage0",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"mage0",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"mage0",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage0_x",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage0",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"mage0",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"mage0",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"mage0",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"mage0",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"mage0",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zo_mage0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"mage0",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"mage0",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"mage0",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"mage0",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"mage0",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"mage0",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
+},
+{
+"name": "zd_mage1_1best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage1",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"mage1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"mage1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"mage1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"mage1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"mage1",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage1_1auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage1",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"mage1",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"mage1",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"mage1",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"mage1",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"mage1",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage1_1glow",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage1",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"mage1",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"mage1",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"mage1",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"mage1",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"mage1",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage1_3best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage1",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"mage1",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"mage1",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"mage1",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"mage1",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"mage1",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage1_3auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage1",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"mage1",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"mage1",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"mage1",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"mage1",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"mage1",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage1_6best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage1",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"mage1",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"mage1",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"mage1",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"mage1",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"mage1",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage1_6auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage1",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"mage1",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"mage1",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"mage1",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"mage1",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"mage1",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage1_x",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage1",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"mage1",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"mage1",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"mage1",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"mage1",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"mage1",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zo_mage1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"mage1",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"mage1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"mage1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"mage1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"mage1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"mage1",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
+},
+{
+"name": "zd_mage2_1best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"mage2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"mage2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"mage2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"mage2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"mage2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage2_1auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage2",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"mage2",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"mage2",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"mage2",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"mage2",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"mage2",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage2_1glow",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage2",
+"T0",
+0,
+0,
+"glow",
+1
+],
+[
+"mage2",
+"T1",
+0,
+0,
+"glow",
+1
+],
+[
+"mage2",
+"T2",
+1,
+0,
+"glow",
+1
+],
+[
+"mage2",
+"T3",
+1,
+1,
+"glow",
+1
+],
+[
+"mage2",
+"H3",
+1,
+1,
+"glow",
+1
+],
+[
+"mage2",
+"H3",
+3,
+3,
+"glow",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage2_3best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage2",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"mage2",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"mage2",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"mage2",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"mage2",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"mage2",
+"H3",
+3,
+3,
+"best",
+3
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage2_3auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage2",
+"T0",
+0,
+0,
+"auto",
+3
+],
+[
+"mage2",
+"T1",
+0,
+0,
+"auto",
+3
+],
+[
+"mage2",
+"T2",
+1,
+0,
+"auto",
+3
+],
+[
+"mage2",
+"T3",
+1,
+1,
+"auto",
+3
+],
+[
+"mage2",
+"H3",
+1,
+1,
+"auto",
+3
+],
+[
+"mage2",
+"H3",
+3,
+3,
+"auto",
+3
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage2_6best",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage2",
+"T0",
+0,
+0,
+"best",
+6
+],
+[
+"mage2",
+"T1",
+0,
+0,
+"best",
+6
+],
+[
+"mage2",
+"T2",
+1,
+0,
+"best",
+6
+],
+[
+"mage2",
+"T3",
+1,
+1,
+"best",
+6
+],
+[
+"mage2",
+"H3",
+1,
+1,
+"best",
+6
+],
+[
+"mage2",
+"H3",
+3,
+3,
+"best",
+6
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage2_6auto",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage2",
+"T0",
+0,
+0,
+"auto",
+6
+],
+[
+"mage2",
+"T1",
+0,
+0,
+"auto",
+6
+],
+[
+"mage2",
+"T2",
+1,
+0,
+"auto",
+6
+],
+[
+"mage2",
+"T3",
+1,
+1,
+"auto",
+6
+],
+[
+"mage2",
+"H3",
+1,
+1,
+"auto",
+6
+],
+[
+"mage2",
+"H3",
+3,
+3,
+"auto",
+6
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_mage2_x",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"mage2",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"mage2",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"mage2",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"mage2",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"mage2",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"mage2",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zo_mage2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 4,
+"secs": 120,
+"cells": [
+[
+"mage2",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"mage2",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"mage2",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"mage2",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"mage2",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"mage2",
+"H3",
+3,
+3,
+"best",
+1
+]
+]
+},
+"sec": 15
+},
+{
+"name": "zd_warrior0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior0",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"warrior0",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"warrior0",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"warrior0",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"warrior0",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"warrior0",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"warrior0",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior0",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"warrior0",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"warrior0",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"warrior0",
+"H3",
+3,
+3,
+"best",
+1
+],
+[
+"warrior0",
+"H3",
+3,
+3,
+"best",
+3
+],
+[
+"warrior0",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"warrior0",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"warrior0",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"warrior0",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"warrior0",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"warrior0",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 40
+},
+{
+"name": "zda_warrior0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"warrior0",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"warrior0",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"warrior0",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"warrior0",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"warrior0",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"warrior0",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_paladin1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin1",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"paladin1",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"paladin1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"paladin1",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"paladin1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"paladin1",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"paladin1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"paladin1",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"paladin1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"paladin1",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"paladin1",
+"H3",
+3,
+3,
+"best",
+1
+],
+[
+"paladin1",
+"H3",
+3,
+3,
+"best",
+3
+],
+[
+"paladin1",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"paladin1",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"paladin1",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"paladin1",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"paladin1",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"paladin1",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 40
+},
+{
+"name": "zda_paladin1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin1",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"paladin1",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"paladin1",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"paladin1",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"paladin1",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"paladin1",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_paladin0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin0",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"paladin0",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"paladin0",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"paladin0",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"paladin0",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"paladin0",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"paladin0",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"paladin0",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"paladin0",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"paladin0",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"paladin0",
+"H3",
+3,
+3,
+"best",
+1
+],
+[
+"paladin0",
+"H3",
+3,
+3,
+"best",
+3
+],
+[
+"paladin0",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"paladin0",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"paladin0",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"paladin0",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"paladin0",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"paladin0",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 40
+},
+{
+"name": "zda_paladin0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"paladin0",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"paladin0",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"paladin0",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"paladin0",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"paladin0",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"paladin0",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_priest0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest0",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"priest0",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"priest0",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"priest0",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"priest0",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"priest0",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"priest0",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"priest0",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"priest0",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"priest0",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"priest0",
+"H3",
+3,
+3,
+"best",
+1
+],
+[
+"priest0",
+"H3",
+3,
+3,
+"best",
+3
+],
+[
+"priest0",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"priest0",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"priest0",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"priest0",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"priest0",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"priest0",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 40
+},
+{
+"name": "zda_priest0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest0",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"priest0",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"priest0",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"priest0",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"priest0",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"priest0",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
+},
+{
+"name": "zd_priest1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest1",
+"T0",
+0,
+0,
+"best",
+1
+],
+[
+"priest1",
+"T0",
+0,
+0,
+"best",
+3
+],
+[
+"priest1",
+"T1",
+0,
+0,
+"best",
+1
+],
+[
+"priest1",
+"T1",
+0,
+0,
+"best",
+3
+],
+[
+"priest1",
+"T2",
+1,
+0,
+"best",
+1
+],
+[
+"priest1",
+"T2",
+1,
+0,
+"best",
+3
+],
+[
+"priest1",
+"T3",
+1,
+1,
+"best",
+1
+],
+[
+"priest1",
+"T3",
+1,
+1,
+"best",
+3
+],
+[
+"priest1",
+"H3",
+1,
+1,
+"best",
+1
+],
+[
+"priest1",
+"H3",
+1,
+1,
+"best",
+3
+],
+[
+"priest1",
+"H3",
+3,
+3,
+"best",
+1
+],
+[
+"priest1",
+"H3",
+3,
+3,
+"best",
+3
+],
+[
+"priest1",
+"T2",
+0,
+0,
+"best",
+1
+],
+[
+"priest1",
+"T3",
+0,
+0,
+"best",
+1
+],
+[
+"priest1",
+"T3",
+1,
+0,
+"best",
+1
+],
+[
+"priest1",
+"H3",
+0,
+0,
+"best",
+1
+],
+[
+"priest1",
+"H3",
+1,
+0,
+"best",
+1
+],
+[
+"priest1",
+"H3",
+2,
+2,
+"best",
+1
+]
+]
+},
+"sec": 40
+},
+{
+"name": "zda_priest1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"h.js",
+"zc_dm.js"
+],
+"arg": {
+"seeds": 8,
+"secs": 120,
+"cells": [
+[
+"priest1",
+"T0",
+0,
+0,
+"auto",
+1
+],
+[
+"priest1",
+"T1",
+0,
+0,
+"auto",
+1
+],
+[
+"priest1",
+"T2",
+1,
+0,
+"auto",
+1
+],
+[
+"priest1",
+"T3",
+1,
+1,
+"auto",
+1
+],
+[
+"priest1",
+"H3",
+1,
+1,
+"auto",
+1
+],
+[
+"priest1",
+"H3",
+3,
+3,
+"auto",
+1
+]
+]
+},
+"sec": 20
 }
 ]
 }
