@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`4ecc9699`](https://github.com/sd1001902-cell/sd1001902/commit/4ecc9699a9dad8c6fb85e7e30d8855c393041b90)。05 入口最近改动 [`4ecc9699`](https://github.com/sd1001902-cell/sd1001902/commit/4ecc9699a9dad8c6fb85e7e30d8855c393041b90)，文件哈希 `7013c71c5f857d458459e18a7a6637dc0361188a`。
+最近游戏提交 2026-12-29 · [`6a456be1`](https://github.com/sd1001902-cell/sd1001902/commit/6a456be12602d018a0fa5986b3ca856252902521)。05 入口最近改动 [`6a456be1`](https://github.com/sd1001902-cell/sd1001902/commit/6a456be12602d018a0fa5986b3ca856252902521)，文件哈希 `61a01180b953ebe0a723509f785ec58f8adf4bcb`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 两城承接主城功能、居民服务及原底栏，使用同一套六页菜单。世界地图点地名传送，继续探索保留南境及青岚泽水下位置。兼容旧任务与副本返回。
+本次设计记录 · 两城接待员分列出生点两侧，路人绕开广场。主城、南境、青岚泽两层和旧野外统一用区域图，点世界地图再跨区，副本战术图保留。
 <!-- /kh:auto -->
 
 ## 2026-12-29 · 广场接待与小地图的统一规则
