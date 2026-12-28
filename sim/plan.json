@@ -10,2734 +10,3348 @@
 },
 "tasks": [
 {
-"name": "fnew",
-"kind": "ks",
+"name": "zb_new_t_fei_0",
 "ver": "new",
+"kind": "raw",
 "js": [
-"zk5.js"
+"raid.js",
+"zc_b.js"
 ],
-"chunk": 20,
-"sec": 1.6,
-"rep": 5,
 "arg": {
-"runs": [
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "mage",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "mage",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "mage",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "mage",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "mage",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "mage",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "priest",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "priest",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "priest",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "priest",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "priest",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "priest",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "mage",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "mage",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "mage",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "mage",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "mage",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "mage",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "priest",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "priest",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "priest",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "priest",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "priest",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "priest",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "mage",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "mage",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "mage",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "mage",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "mage",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "mage",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "priest",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "priest",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "priest",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "priest",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "priest",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "priest",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 2,
-"lv": 38,
-"low": 2
-}
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
 ]
 }
+]
+},
+"sec": 104
 },
 {
-"name": "fold",
-"kind": "ks",
+"name": "zb_new_t_fei_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_fei_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_fei_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_hundun_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_hundun_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_hundun_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_hundun_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_yong_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_yong_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_yong_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_t_yong_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_xiqu_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_xiqu_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_xiqu_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_xiqu_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_chen_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_chen_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_chen_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_chen_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_zhurong_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_zhurong_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_zhurong_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_zhurong_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_gonggong_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_gonggong_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_gonggong_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_tq_gonggong_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_gargoyle_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_gargoyle_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_gargoyle_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_gargoyle_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_rider_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_rider_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_rider_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_rider_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_king_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_king_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_king_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_king_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_dragon_0",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_dragon_1",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_dragon_2",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_new_nt_dragon_3",
+"ver": "new",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_fei_0",
 "ver": "old",
+"kind": "raw",
 "js": [
-"zk5.js"
+"raid.js",
+"zc_b.js"
 ],
-"chunk": 20,
-"sec": 1.6,
-"rep": 5,
 "arg": {
-"runs": [
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "warrior",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "paladin",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "hunter",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "rogue",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "mage",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "mage",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "mage",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "mage",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "mage",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "mage",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "priest",
-"ti": 0,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "priest",
-"ti": 0,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "priest",
-"ti": 1,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "priest",
-"ti": 1,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "ruins",
-"cls": "priest",
-"ti": 2,
-"lv": 10
-},
-{
-"tag": "min",
-"dg": "ruins",
-"cls": "priest",
-"ti": 2,
-"lv": 8,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "warrior",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "paladin",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "hunter",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "rogue",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "mage",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "mage",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "mage",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "mage",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "mage",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "mage",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "priest",
-"ti": 0,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "priest",
-"ti": 0,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "priest",
-"ti": 1,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "priest",
-"ti": 1,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xiong",
-"cls": "priest",
-"ti": 2,
-"lv": 20
-},
-{
-"tag": "min",
-"dg": "xiong",
-"cls": "priest",
-"ti": 2,
-"lv": 18,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "warrior",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "paladin",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "hunter",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "rogue",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "mage",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 0,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 0,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 1,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 1,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 2,
-"lv": 26
-},
-{
-"tag": "min",
-"dg": "xuangong",
-"cls": "priest",
-"ti": 2,
-"lv": 24,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "warrior",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "paladin",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "hunter",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "rogue",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "mage",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "mage",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "mage",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "mage",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "mage",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "mage",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "priest",
-"ti": 0,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "priest",
-"ti": 0,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "priest",
-"ti": 1,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "priest",
-"ti": 1,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "liubo",
-"cls": "priest",
-"ti": 2,
-"lv": 34
-},
-{
-"tag": "min",
-"dg": "liubo",
-"cls": "priest",
-"ti": 2,
-"lv": 32,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "warrior",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "paladin",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "hunter",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "rogue",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "mage",
-"ti": 2,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 0,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 0,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 1,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 1,
-"lv": 38,
-"low": 2
-},
-{
-"tag": "std",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 2,
-"lv": 40
-},
-{
-"tag": "min",
-"dg": "tiangui",
-"cls": "priest",
-"ti": 2,
-"lv": 38,
-"low": 2
-}
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
 ]
 }
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_fei_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_fei_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_fei_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_hundun_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_hundun_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_hundun_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_hundun_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_yong_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_yong_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_yong_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_t_yong_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_yong",
+"gear": "T2",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_xiqu_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_xiqu_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_xiqu_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_xiqu_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_chen_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_chen_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_chen_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_chen_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_chen",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_zhurong_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_zhurong_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_zhurong_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_zhurong_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_gonggong_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_gonggong_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_gonggong_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_tq_gonggong_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"gear": "T3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_gargoyle_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_gargoyle_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_gargoyle_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_gargoyle_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_rider_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_rider_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_rider_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_rider_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_king_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_king_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_king_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_king_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_dragon_0",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+0,
+2
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_dragon_1",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+2,
+4
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_dragon_2",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+4,
+6
+]
+}
+]
+},
+"sec": 104
+},
+{
+"name": "zb_old_nt_dragon_3",
+"ver": "old",
+"kind": "raw",
+"js": [
+"raid.js",
+"zc_b.js"
+],
+"arg": {
+"cells": [
+{
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+6,
+8
+]
+}
+]
+},
+"sec": 104
 }
 ]
 }
