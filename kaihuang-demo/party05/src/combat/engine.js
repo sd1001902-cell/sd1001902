@@ -50,12 +50,7 @@ function mkUnit(G, o) {
 /* 天赋带来的：站哪个位置、伤害和治疗的倍率、契兽 */
 function heroExtra(G, u, ps) {
   u.sec=ps.sec||null;
-  // 换人沿用同一个单位，先清除前一人的减伤。队友的真实装备稍后由 khGuildBind 绑定。
-  if(G.raid){
-    u.khRaidId=G.dgId;
-    u.khRaidPower=u.khRaidTaken=1;
-    khRaidEquip(u,ps.gear?.il);
-  }
+  if(G.raid)u.khRaidId=G.dgId;
   if(u.kind==='bot' && !G.raid && !u.khFive && G.kind==='dungeon' && u.lv>=3){
     u.sk[SK_SLOTS]=khBurstId(u,ps.tree??SK[ps.sk[SK_SLOTS]]?.ti??0);
   }
@@ -119,7 +114,7 @@ function petTick(G, u, dt) {
 }
 function mkHero(G, ps, x, y, me) {
   const C = CLS[ps.cls];
-  const u = mkUnit(G, { kind: me ? 'pc' : 'bot', cls: ps.cls, name: ps.name, lv: ps.lv, race: ps.race || 'human', fac: ps.fac || 'seal', gear: ps.gear || null, x, y, r: C.r, spd: C.spd * (1 + (ps.spdK || 0)), hp: ps.hpMax, hpMax: ps.hpMax, armor: ps.armor, crit: ps.crit, pow: ps.pow * khPveK(G, ps.gear?.il),
+  const u = mkUnit(G, { kind: me ? 'pc' : 'bot', cls: ps.cls, name: ps.name, lv: ps.lv, race: ps.race || 'human', fac: ps.fac || 'seal', gear: ps.gear || null, x, y, r: C.r, spd: C.spd * (1 + (ps.spdK || 0)), hp: ps.hpMax, hpMax: ps.hpMax, armor: ps.armor, crit: ps.crit, pow: ps.pow,
     thr: C.thr, res: C.res ? C.res.start : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (ps.regenK || 0)) : 0, rageK: 1 + (ps.rageK || 0), sk: ps.sk.slice(), mods: ps.mods || {}, flags: ps.flags || {}, pot: ps.pot || 0,
     ai: { dz: 0, react: 0, goal: null, slot: 0, addDelay: .6 + G.rnd() * 1, dsp: 0 } });
   heroExtra(G, u, ps); G.party.push(u); if (me) G.player = u; return u;
@@ -145,7 +140,7 @@ function refreshHero(G, ps) {
 }
 // 换装和换队友使用同一张角色面板，生命按原比例保留。
 function khApplyHeroStats(G,u,ps) {
-  const C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow * khPveK(G, ps.gear?.il); u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
+  const C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
   u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
 }
 function mkMob(G, id, lv, x, y, o) {
@@ -218,8 +213,6 @@ function dealDmg(G, src, tg, amt, o) {
     else amt=Math.min(amt*src.khRaidTune[2],Math.max(amt,tg.hpMax*(isTank(G,tg)?.95:KH_MECH_TOP)));
     if(o.khTerror)amt=Math.min(amt,tg.hpMax*.9);
   }
-  const raidTaken=tg.khRaidTaken<1 && src?.team===1 && tg.team===0 && !o.t2r && !o.khEcho?tg.khRaidTaken:1;
-  amt*=raidTaken;
   if (G.t2on && tg.team === 0) { amt = tal2Taken(G, src, tg, amt, o); if (!(amt > 0)) return 0 }      /* 天赋第二层以后的减伤、转伤（21_tal2.js） */
   if (!o.khEcho && tg.m5k) amt = mech5Hit(G, src, tg, amt, o);      /* 第四个小副本：大蟹缩壳（只挨一成，打它的人挨回一半） */
   if (!o.khEcho && tg.m6fl && src && src.team === 0) amt *= m6FlankK(tg, src);      /* 第五个小副本：翻鳞，打在鳞甲上只算三成半（23_mech6.js） */
@@ -252,10 +245,9 @@ function dealDmg(G, src, tg, amt, o) {
     if ((tg===G.player||khPartyUnit(G,tg)||tg.flags?.khSu2||tg.flags?.khSu6) && tg.cls==='warrior' && bounced>0) khFrontBlock(G,tg,src);
   }
   let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0) + khShadowOverflow(G,src); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
-  if(G.landForces&&tg.team===1&&src?.team===0&&!o.khEcho&&!o.t2r&&!o.khReflected&&!o.khReturned)d*=khMarchPower(G,src,tg);
   d = Math.floor(d + .5); let abs = 0;
   if(G.courtMarch&&tg.team===1&&src?.team===0&&!o.khEcho){
-    const scale=ntCourtPower(G,src,tg,o)*(tg.courtKey?ntPostDefense(G,tg):1);
+    const scale=tg.courtKey?ntPostDefense(G,tg):1;
     if(scale!==1)d=Math.round(d*scale);
   }
   if(tg.pk?.life&&!(d=ntLifeDamage(G,src,tg,d,o)))return 0;
@@ -302,9 +294,7 @@ function dealDmg(G, src, tg, amt, o) {
   if ((tg === G.player || khPartyUnit(G,tg)) && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
   if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
   if (tg.cls === 'warrior' && d > 0) {
-    // 超档的强度和减伤都不应降低受击回怒。护甲、吸收等其他减伤仍然有效。
-    const base=tg.pow/(tg.khRaidPower||1);
-    gainRes(tg,(2+d/raidTaken/(60*base))*(tg.rageK||1));
+    gainRes(tg,(2+d/(60*tg.pow))*(tg.rageK||1));
   }
   if(src?.sec?.leech&&d>0&&tg.team!==src.team&&!o.khWeapon)khLeech(G,src,Math.min(d,tg.hp+d));
   if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);

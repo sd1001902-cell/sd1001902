@@ -286,15 +286,15 @@ function ksEvents(G, e) {
     case 'ksGuardHit': feed('怒号没断住，全队掉血','#ff9570'); break;
     case 'ksBroken': feed(u?.twGuard?'怒号打断 · '+nm+' 易伤30%':'九婴啼断了','#deb2f0'); break;
     case 'ksKun': banner('小鲲出来了 · 十秒内杀掉', '#7fb0f0', 1.6); sfx('warn', .6); break;
-    case 'ksKunBack': if (FX.ksKunT !== NOW) { FX.ksKunT = NOW; feed('小鲲归海，' + nm + ' 回血了', '#7fb0f0'); sfx('warn', .5) }
-      if (u) { burst(e.x, e.y, 20, 10, 'cyan', 90, 5, .5, 60); ring(u.x, u.y, 150, 30, .5, '120,200,255', 6); ftext(u.x, u.y, uz(u), '回血 ' + Math.round(ksBite(G, 'kunhua', 'heal') * 100) + '%', '#8fd4ff', 20, { vx: 0, life: 1.4, dx: e.x < u.x ? -58 : 58 }) } break;
+    case 'ksKunDelay': feed('小鲲双杀 · 下一轮推迟 '+e.delay+' 秒','#96e0b2'); break;
+    case 'ksKunBack': if (FX.ksKunT !== NOW) { FX.ksKunT = NOW; feed('小鲲归海，' + nm + (e.healed>0?' 回血了':' 未回血'), '#7fb0f0'); sfx('warn', .5) }
+      if (u) { burst(e.x, e.y, 20, 10, 'cyan', 90, 5, .5, 60); ring(u.x, u.y, 150, 30, .5, '120,200,255', 6); ftext(u.x, u.y, uz(u), e.healed>0?'回血 '+e.healed:'未回血', '#8fd4ff', 20, { vx: 0, life: 1.4, dx: e.x < u.x ? -58 : 58 }) } break;
     case 'ksBoom': if (u) { ring(u.x, u.y, 24, 100, .45, '255,150,60', e.n ? 9 : 4); if (e.n) burst(u.x, u.y, 30, 22, 'fire', 170, 7, .5, 40) }
       if (e.n) { feed('毕方炸开，晕了 ' + e.n + ' 人', '#ff9a50'); sfx('warn', .6) } break;
     case 'ksHeal': if (u) burst(u.x, u.y, uz(u), 5, 'green', 45, 5, .6, 70); break;
     case 'ksFeast': if (u) { ring(u.x, u.y, 14, 160, .5, '232,96,70', 5); ftext(u.x, u.y, 26, '怪回血', '#ff9a80', 15, { vx: 0 }) } break;
-    case 'ksCast': toast('九婴啼：快打断！', 'ksjy'); break;
+    case 'ksCast': toast(e.ward?'九婴护体减伤'+Math.round(e.ward*100)+'% · 快打断':'九婴啼：快打断！', 'ksjy'); break;
     case 'ksScream': feed('九婴啼没断住，全队掉血，怪回血', '#c890f0'); sfx('warn', .6); if (u) ring(u.x, u.y, 30, 420, .7, '190,110,255', 10); FX.flash = .14; FX.flashC = '140,60,200'; break;
-    case 'ksMiss': if (e.a==='xingtian'&&(!FX.ksMissT || NOW - FX.ksMissT > 6)) { FX.ksMissT=NOW; feed(nm+' 未在狂怒时开减伤','#d8b890') } break;
     case 'ksDone': banner(e.inTime ? '限时打通！' : '打通了，可惜超时', e.inTime ? '#ffd766' : '#e8b090', 2.6); break;
   }
 }

@@ -1,5 +1,6 @@
 'use strict';
-// node tests/crown-breach-test.cjs [index.html] [--heroic]
+// node tests/crown-breach-test.cjs [index.html] [--heroic] [--real-kit]
+// 不带 --real-kit 时照常保留旧混装无橙的独立压力测试，不能与王庭四档验收混用。
 // 验证断桥、双翼、坠城和尾战的逐帧行走范围以及重整。只读取游戏源码或构建，不连接外部服务。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const meetOpen=require('./meet-fill.cjs');
@@ -14,13 +15,27 @@ function run(){
   const done=raidBosses('night').slice(0,7),pets=new Set();
   let frames=0,lowest=Infinity;
   loadGame();
-  const ch=outfit(key,'hunter',0);
+  // 普通用 T3 普通加一阶专精橙，英雄用 T3 英雄加核心、通用双三阶。
+  const path=heroic?{core:3,common:3}:{core:1,common:0};
+  function buildKit(cls,spec){
+    if(!realKit)return outfit(key,cls,spec);
+    const c=outfit('T3',cls,spec);
+    if(heroic)for(const slot of SLOTS){
+      const item=khHeroItemId(c.eq[slot]);
+      assert(ITEM[item].heroic&&khCanSlot(c,ITEM[item],slot));
+      c.eq[slot]=item;
+    }
+    assert.equal(khSetCount(c,3),6);
+    return c;
+  }
+  const ch=buildKit('hunter',0);
+  if(realKit)khPartyEquip(ch,0,{eq:ch.eq,path},40);
   SAVE.chars.length=0;addChar(ch);socWorld();
   const q={drafts:{},preferred:{},faces:new Map(),heroic};
   MEET.roster(q,'night',0);MEET.fill(q);
   for(const m of q.B)if(!m.self){
     m.x=.82;
-    const p=khBotProfile(CH,m.id,m.n,m.c,m.r,40),gear={eq:outfit(key,m.c,m.sp).eq,lv:40,log:[],seen:[]};
+    const p=khBotProfile(CH,m.id,m.n,m.c,m.r,40),gear={eq:buildKit(m.c,m.sp).eq,...(realKit?{path:{...path}}:{}),lv:40,log:[],seen:[]};
     if(p.key)(CH.khCrewGear||={})[p.key]=gear;else p.p.kit=gear
   }
   CH.meetStone={'10_0':q.B,pick10:0};
@@ -28,6 +43,10 @@ function run(){
     CH.crewMem={};delete CH.khReview;reseed(seed);
     const g=newDungeon(charStats(ch),'night',seed,{crown,heroic,done});
     assert(meetApply(g));assert.equal(g.party.length,10);
+    if(realKit)for(const u of g.party){
+      assert.equal(u.flags.khOrT,path.core);
+      assert.equal(u.flags.khOrComT||0,path.common)
+    }
     for(const u of g.units)if(u.team===1&&u.kind!=='boss')u.alive=false;
     for(const u of g.party)if(u!==g.player)u.khCrewXP[dragon]=11;
     ntMoveParty(g,g.map.regions[3],[x,y]);ntDistrictTick(g,0,true);
@@ -189,7 +208,7 @@ function run(){
 const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
 let seed=455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const env={assert,console,Math:math,reseed:s=>{seed=s>>>0},Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
-  heroic:args.includes('--heroic'),window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
+  realKit:args.includes('--real-kit'),heroic:args.includes('--heroic'),window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
   document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
   localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}};
 const body=raw.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))

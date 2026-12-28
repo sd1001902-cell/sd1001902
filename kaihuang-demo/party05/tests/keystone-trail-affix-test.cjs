@@ -37,8 +37,26 @@ function exercise(){
 
   for(const [dgId,bonus] of Object.entries({ruins:0,xiong:0,xuangong:.09,liubo:.045,tiangui:.15}))for(const lv of [2,10,14,15,18,20]){
     const e=enemy();twTuneMob({tw:{},ks:{lv},dgId},e);
-    const adjust=1+bonus*Math.max(0,lv-10)/10;
+    const adjust=1+(lv===20?{ruins:.016,xiong:.021,xuangong:.073,liubo:.045,tiangui:.136}[dgId]:bonus*Math.max(0,lv-10)/10);
     check.equal(e.hpMax,Math.round(1000*twPressure(lv)[1]*adjust),dgId+' 分图调整只影响十层以上小怪血量')
+  }
+  for(const dgId of KS_DG){
+    let last=0;
+    for(let lv=2;lv<=20;lv++){
+      const g={tw:{},ks:{lv},dgId},e=enemy();
+      e.hp=e.hpMax=Math.round(1000*twLevelHp(lv));twTuneMob(g,e);
+      check(e.hpMax>=last,dgId+' 怪群生命逐层不降 '+lv);last=e.hpMax;
+      if(lv===20){
+        for(const player of [{il:1,cls:'warrior'},{il:99,cls:'mage'}]){
+          const m=enemy();m.hp=m.hpMax=Math.round(1000*twLevelHp(lv));
+          twTuneMob({...g,player,party:[player]},m);check.deepEqual(m,e);
+        }
+        const chief={...enemy(),kind:'boss'},summon={...enemy(),sumBy:10};
+        for(const obj of [chief,summon]){
+          const hp=obj.hpMax;twTuneMob(g,obj);check.equal(hp,obj.hpMax);
+        }
+      }
+    }
   }
   const alive=g=>g.units.filter(e=>e.team===1&&e.alive);
   const place=(g,x,y)=>{

@@ -3,7 +3,7 @@
    node tests/raid-progression-sim.cjs tq_chiyou --n=12
    node tests/raid-progression-sim.cjs nt_dragon --gear=T3,H3,H3x,H3x/T2 --from=12 --n=4 --details
    --gear 的每项为 玩家/队友，省略后半表示同档。T1~T3 普通，H1~H3 英雄，均六件、配同档散件。
-   S1~S3 只升六个套装部位，其他部位保持同档普通。基础档玩家无橙，队友仅按装等自动开核心。
+   S1~S3 只升六个套装部位，其他部位保持同档普通。基础档玩家和队友均无橙。后缀 c 表示一阶专精核心。
    T3x、S3x、H3x 在各自装备上加入双三阶橙，玩家实穿两件，队友靠通关履历激活。
    默认冰法、熟练代打。--role=hunter0 换主修，--normal 改普通首领。
    --basic 玩家只开基础自动且无手动输入。触发闲置撤退时单列，避免误判为团灭。
@@ -20,7 +20,7 @@ const {values:opt,positionals}=require('node:util').parseArgs({allowPositionals:
 const [boss]=positionals,n=Number(opt.n),start=Number(opt.from),groups=opt.gear.split(',');
 assert(positionals.length===1,'用法见文件开头。需要首领编号，例如 tq_chiyou');
 assert(Number.isSafeInteger(start)&&start>=0&&Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(start+n));
-assert(groups.every(k=>/^(?:[TSH][123]|[TSH]3x)(?:\/(?:[TSH][123]|[TSH]3x))?$/.test(k))&&new Set(groups).size===groups.length,'请检查 --gear');
+assert(groups.every(k=>/^(?:[TSH][123]c?|[TSH]3x)(?:\/(?:[TSH][123]c?|[TSH]3x))?$/.test(k))&&new Set(groups).size===groups.length,'请检查 --gear');
 const game=readFileSync(opt.html,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(game?.includes('return {open,apply,replace,chatSlots}'),'未找到游戏或集合石入口');
 const script=new Script(game.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))
@@ -59,7 +59,7 @@ function simulate({i,boss,gear,role,normal,basic,check,details}){
       {wrist:'nt_dragon_wrist'+at,neck:'nt_dragon_neck',back:'nt_dragon_back',ring2:'rare6_nt_king',trinket:'nt_dragon_trinket',trinket2:'nt_rider_trinket'}
     ][tier];
     const eq={},who={cls,eq,lv:40};
-    if(self&&code.endsWith('x'))for(const id of [khOrangeId(cls,ti),khOrangeComId(cls)])extra[ITEM[id].slot]=id;
+
     for(const slot of SLOTS){
       const base=extra[slot]||'set'+tier+'_'+cls+'_'+slot;
       const hero=code[0]==='H'||code[0]==='S'&&ITEM[base].setTier===tier;
@@ -87,10 +87,11 @@ function simulate({i,boss,gear,role,normal,basic,check,details}){
   reseed(rseed);MEET.roster(q,dg,0);MEET.fill(q);
   assert(q.B.length===10&&q.B.every(Boolean),'集合石未组满');
   ch.eq=equipment(player,cls,ti,true);
-  if(player.endsWith('x'))ch.khOrT={[khOrangeId(cls,ti)]:3,[khOrangeComId(cls)]:3};
+  if(player.endsWith('x')||player.endsWith('c'))khPartyEquip(ch,ti,{eq:ch.eq,path:player.endsWith('x')?{core:3,common:3}:{core:1}},40);
   const expected=new Map();
   for(const m of q.B)if(!m.self){
     const who=khBotProfile(CH,m.id,m.n,m.c,m.r,40),kit={eq:equipment(crew,m.c,m.sp,false),lv:40,log:[],seen:[]};
+    if(crew.endsWith('c'))kit.path={core:1};
     if(crew.endsWith('x'))kit.path={runs:15,best:15,normal:0xffffff,heroic:0xffffff};
     if(who.key)(CH.khCrewGear||={})[who.key]=kit;
     else{
@@ -109,7 +110,18 @@ function simulate({i,boss,gear,role,normal,basic,check,details}){
   const team=g.party.map(u=>{
     const self=u===p,code=self?player:crew,f=u.flags,eq=self?CH.eq:heroEq(u);
     const want=self?equipment(code,cls,ti,true):expected.get(u.name).eq;
-    for(const slot of SLOTS)assert.equal(eq[slot],want[slot],u.name+' '+slot);
+    const spec=self?ti:expected.get(u.name).sp;
+    const orIds=code.endsWith('x')?[khOrangeId(u.cls,spec),khOrangeComId(u.cls)]:
+        code.endsWith('c')?[khOrangeId(u.cls,spec)]:[];
+    assert.deepEqual(SLOTS.map(k=>eq[k]).filter(id=>ITEM[id]?.khOrange).sort(),orIds.sort(),u.name+' 实穿橙装');
+    for(const slot of SLOTS){
+      const id=eq[slot];
+      if(orIds.includes(id)){
+        assert(khCanSlot({cls:u.cls,eq,lv:40},ITEM[id],slot),u.name+' '+slot);
+        want[slot]=id;
+      }
+      assert.equal(id,want[slot],u.name+' '+slot);
+    }
     const il=self?u.gear.il:u.il;
     assert.equal(il,self?st.il:khGuildIl(want),u.name+' 装等');
     assert.equal(f.khSu6,+code[1],u.name+' 套装');
@@ -119,11 +131,11 @@ function simulate({i,boss,gear,role,normal,basic,check,details}){
     assert.equal(f.khOrange||'',core?u.cls+sp:'',u.name+' 核心主修');
     assert.equal(f.khOrCom||'',common?u.cls:'',u.name+' 通用职业');
     if(code.endsWith('x'))assert(core===3&&common===3,u.name+' 双三阶未激活');
-    else if(self)assert(!core&&!common);
-    else assert(core===(u.il>=KH_BOT_ORANGE_IL?1:0)&&!common,u.name+' 队友基础橙装');
+    else assert(core===(code.endsWith('c')?1:0)&&!common,u.name+' 橙装必须与设定一致');
+    assert.equal(u.khRaidPower,undefined);assert.equal(u.khRaidTaken,undefined);
     if(!self)(u.khCrewXP||={})[raidCrewId(boss)]=6;
     return {self,name:u.name,cls:u.cls,sp,skill:u.skill,race:u.race,il,core,common,
-      power:u.khRaidPower,taken:u.khRaidTaken,eq:details?{...eq}:undefined};
+      pow:u.pow,eq:details?{...eq}:undefined};
   });
   if(check)return {team};
   for(const u of g.units)if(u.team===1&&u.kind!=='boss')u.alive=false;

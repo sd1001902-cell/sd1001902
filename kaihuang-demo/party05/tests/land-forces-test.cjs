@@ -68,6 +68,29 @@ function test(){
       const again=newDungeon(ps,id,103,{heroic,landPace:'bold'});
       assert.deepEqual(again.landForces.post.flatMap(pk=>pk.team.map(e=>e.landKey)),all.map(e=>e.landKey));
     }
+    // 第一前哨同位置控场。两名守卫与一名精英走同一逻辑，不把远处首领卷入。
+    for(const pace of ['bold','standard','careful']){
+      const g=newDungeon(ps,'tianqing',45119,{heroic,landPace:pace});
+      const posts=g.landForces.post,first=posts.find(k=>k.forceId==='guard01');
+      const p=g.player,start=first.team[0];
+      put(p,start.x,start.y);
+      const live=()=>posts.filter(k=>k.team.some(e=>e.alive&&e.combat));
+      for(const u of g.party){u.hp=u.hpMax;u.res=u.resMax}
+      for(const pk of posts.filter(x=>x.forceEnd===first.forceEnd))
+        for(const e of pk.team)put(e,p.x,p.y);
+      engage(g,start,g.tank);assert.equal(live().length,1);
+      g.heals[0].res=g.heals[0].resMax*.2;
+      khForceTick(g);assert.equal(live().length,1,'治疗缺蓝时不主动合拉');
+      g.heals[0].res=g.heals[0].resMax;
+      g.tank.hp=g.tank.hpMax*.45;
+      khForceTick(g);assert.equal(live().length,1,'主坦濒危时不主动合拉');
+      g.tank.hp=g.tank.hpMax;
+      for(let i=0;i<4;i++)khForceTick(g);
+      assert(live().every(k=>k.forceEnd===first.forceEnd));
+      assert.equal(live().length,pace==='bold'?3:pace==='standard'?2:1,pace);
+      assert.equal(live().filter(k=>k.forceKind==='elite').length,pace==='bold'?1:0);
+      assert(!g.seal&&!g.bossU.some(u=>u.combat));
+    }
     {
       // 45119 首次试剑官的第四轮冲林。外侧副坦离并封不到 560，但已越过整组追击线。
       const g=newDungeon(ps,'tianqing',45119,{heroic});

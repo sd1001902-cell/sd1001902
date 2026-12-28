@@ -71,7 +71,9 @@ function run(){
     const base=sample(dg,0,false);assert.deepEqual(sample(dg,0,true),base);
     for(let lv=2;lv<=20;lv++){
       const k=bonus(dg,lv);
-      const factor=1.069**(lv-2)*k;
+      const growth=1.069**(Math.min(lv,5)-2)*1.05**Math.max(0,lv-5);
+      assert.equal(twLevelHp(lv),growth);
+      const factor=growth*k;
       const before=lv<=5?lv+3:lv<=15?8+(cap[dg]-8)*(lv-5)/10:cap[dg]+(6-cap[dg])*(lv-15)/5;
       assert.equal(k,(1+before/100)*(lv>=15?extra[dg][0]:1));
       assert.ok(factor>last&&k>1&&k<=1.23);last=factor;
@@ -127,6 +129,27 @@ function run(){
       assert.equal(mechDuty(g,tank),2);assert.equal(tank.mx,0);
       g.zones.length=0;
       assert.ok(!ksTuskLeap(g,rogue,'r_step'));
+    }
+  }
+  for (const phase of ['warning','high','low']) {
+    const g=newDungeon(ps,'liubo',1234,{ks:{lv:20,aff:['kunhua']}}),q=g.tw;
+    q.where=10;q.next=groups.findIndex(s=>s[0]===q.where);
+    q.beaten=groups.map((s,i)=>i<q.next&&!s.extra);g.ks.sup=KS_NEED;
+    retryStage(g);
+    const b=g.boss,m=g.m5;
+    assert.equal(b.mob,'kun');
+    b.combat=true;b.face=.27;
+    b.x=m.cx;b.y=m.cy;
+    b.m5t.find(v=>v.a.k==='tide').t=phase==='warning'?6:22;
+    if(phase==='high')m.tide={R:220,R1:m.ta.min};
+    ksKun(g,30,b);
+    const adds=g.units.filter(e=>e.ksKun&&e.alive);
+    assert.equal(adds.length,2);
+    assert(dist(...adds)>200,'两条小鲲须分开站位，保留转火');
+    for(const ad of adds){
+      const d=len2(ad.x-m.cx,ad.y-m.cy);
+      if(phase==='low')assert(Math.abs(d-(b.r+190))<.1,'正常退潮不改变距离');
+      else assert(d<=m.ta.min-31,'涨潮前后小鲲应在近战可及处');
     }
   }
   return {bosses,ordinary};

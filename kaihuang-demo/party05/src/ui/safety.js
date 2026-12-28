@@ -37,8 +37,10 @@ function khPauseCard(){
 function khMarchMenu(){
   const g=G,ch=CH,s=g?.landProgress;
   if(!s)return;
+  if(g.seal||g.khRegrouping||raidFighting(g))return toast('战斗或重整中，脱战后可切换推进策略');
   const back=()=>{if(g===G&&ch===CH)openMenu('set')};
   const buttons=[],text=[];
+  if(g.heroic)text.push(khMarchGuide(g.dgId));
   for(const [key,[title,detail]] of Object.entries(KH_MARCH_ORDER)){
     text.push('<b>'+title+'</b>　'+detail);
     buttons.push({t:title,big:g.landPace===key,fn:()=>{
@@ -61,7 +63,6 @@ function ntCourtPaceMenu(){
     text.push('<b>'+title+'</b>　'+detail);
   }
   text.push('每清一组主路守军，存活队员回复 22% 法力。');
-  text.push('平均装等超过 '+(g.heroic?61:57)+' 后，个人攻击对守军与前七王获得破甲收益。黑龙不受影响。');
   const count=s.dead.size-s.side-s.elite.size;
   text.push('主路普通守军 '+count%6+'/6，每 6 名掉落一件蓝装。每位具名精英掉落一件专属紫装。');
   const gate=s.clear.has('portcullis')?'王宫门卫已清。':'当前为王宫'+(g.courtMarch.bold?'侧门':'正门')+'路线，门卫接战后锁定。';

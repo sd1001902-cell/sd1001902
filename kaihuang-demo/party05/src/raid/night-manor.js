@@ -261,7 +261,8 @@ const NT_MANOR=(()=>{
   }
   function duty(g,b,n,u,crew){
     const m=n.manor;
-    if(m.count&&isTank(g,u)&&b.target!==u.id&&m.bleeds[b.target]?.level>=2&&!m.bleeds[u.id]){
+    // 追刺锁定的原坦不能因旧撕裂规则把仇恨立即抢回来。
+    if(m.count&&n.court?.trial?.u!==u&&isTank(g,u)&&b.target!==u.id&&m.bleeds[b.target]?.level>=2&&!m.bleeds[u.id]){
       u.target=b.id;castSk(g,u,TANK_TAUNT[u.cls]);
     }
     const burn=m.burn.find(a=>a.u===u);

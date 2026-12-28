@@ -20,13 +20,11 @@ function check(){
   const stat=u=>[u.name,u.il,u.pow,u.hpMax,u.crit,u.armor,{...heroEq(u)},u.khRaidTaken];
   const rows=g=>bots(g).map(stat);
   let hits=[],oldHits=[],raids=0;
-  // 普通 T2 六件装等 51.9，只有回到幽都狱才超档。独立计算，不能从被测函数反推期望。
-  const extra=(51.9-49)*.04+6*.027*(51.9-49)/3;
+  // 同一身装备在同档和跨档副本都保留原始战斗属性。
   const near=(a,b)=>assert(Math.abs(a-b)<1e-8,a+' ≠ '+b);
   assert.equal(high.il,51.9);
   const card=m=>MEET.dossier({...q,paint:[],slot:q.B.indexOf(m),pick:null});
-  const hint='本团强度 +27.26% · 承伤 -14.18%';
-  assert(card(q.B.find(m=>m.self)).includes(hint));
+  assert(!card(q.B.find(m=>m.self)).includes('本团强度'));
   assert(!card(starter).includes('ms-growth'));
   for(const id of DG_LIST)for(const heroic of DUNGEON[id].raid?[false,true]:[false]){
     function enter(ps){
@@ -36,9 +34,8 @@ function check(){
       return g;
     }
     const g=enter(high),p=g.player;
-    const scale=ps=>id==='youdu'&&ps===high?extra:0;
     assert.deepEqual([p.gear.il,p.hpMax,p.lv],[high.il,high.hpMax,40]);
-    near(p.pow,high.pow*khGearK(high.il)*(1+scale(high)));
+    near(p.pow,high.pow);
     if(g.raid){
       raids++;
       const base=rows(g),name=id+(heroic?'英雄':'普通');
@@ -47,8 +44,8 @@ function check(){
       for(const ps of [low,high,low,high]){
         refreshHero(g,ps);tickG(g);
         assert.deepEqual(rows(g),base,name+' 玩家换装联动');
-        near(p.pow,ps.pow*khGearK(ps.gear.il)*(1+scale(ps)));
-        near(p.khRaidTaken,1-.52*scale(ps));
+        near(p.pow,ps.pow);
+        assert.equal(p.khRaidTaken,undefined);
       }
       raidRespawn(g);tickG(g);assert.deepEqual(rows(g),base,name+' 重整后属性改变');
       assert(!g.ev.some(e=>e.k==='m7gear'));
@@ -62,7 +59,7 @@ function check(){
   }
   assert.equal(raids,6);assert.equal(hits.length,9);assert.equal(new Set(hits).size,1);
   assert.equal(oldHits.length,2);assert.equal(oldHits[0],oldHits[1]);
-  assert(Math.abs(oldHits[0]-hits[0]*(1+extra))<=2);
+  assert.equal(oldHits[0],hits[0]);
   const g=newDungeon(high,'night',4500,{heroic:true,from:0,done:[]});assert(meetApply(g));tickG(g);
   const u=bots(g).find(v=>roleOf(v)==='dps'&&v.cls==='hunter');
   assert(u);
@@ -78,16 +75,15 @@ function check(){
   const ratio=u.hp/u.hpMax;
   khGuildBind(u);
   const upgraded=stat(u),before=old[bots(g).indexOf(u)];
-  assert(u.pow>before[2]&&u.hpMax>before[3]);assert.equal(u.il,52.4);
+  assert(u.pow>before[2]&&u.hpMax>before[3]);assert.equal(u.il,51.9);
   assert.equal(khGuildIl(stronger),51.9);
-  assert.equal(u.flags.khOrT,1);
-  const raidExtra=(52.4-49)*.04+6*.027;
+  assert.equal(u.flags.khOrT||0,0,'仅换高装等装备不能获得橙装');
   assert(Math.abs(u.hp-u.hpMax*ratio)<=1);
   khGuildBind(u);assert.deepEqual(stat(u),upgraded);assert.deepEqual(others(),unchanged);
   const back=newDungeon(low,'youdu',4500,{heroic:true,from:0,done:[]});assert(meetApply(back));
   const same=bots(back).find(v=>v.name===u.name);
-  assert(card(candidate).includes('本团强度 +29.8%'));
-  near(same.pow,u.pow*(1+raidExtra));near(same.khRaidTaken,1-.52*raidExtra);
+  assert(!card(candidate).includes('本团强度'));
+  near(same.pow,u.pow);assert.equal(same.khRaidTaken,undefined);
   const backStat=stat(same);
   khGuildBind(same,true);assert.deepEqual(stat(same),backStat);
   assert.equal(khGuildOutfit(candidate,40,false,true).il,u.il);
@@ -95,7 +91,7 @@ function check(){
   const clean=newDungeon(low,'night',4500,{heroic:true,from:0,done:[]});assert(meetApply(clean));tickG(clean);
   assert.deepEqual(rows(clean),rows(g));
   const replacement={...q.B[g.party.indexOf(u)],n:'临时猎手',id:undefined,src:'gen'};
-  MEET.replace(back,same,replacement);assert.equal(same.khRaidTaken,1);
+  MEET.replace(back,same,replacement);assert.equal(same.khRaidTaken,undefined);
   MEET.replace(g,u,replacement);tickG(g);
   assert.equal(u.name,replacement.n);assert(u.il<upgraded[1]);assert.deepEqual(others(),unchanged);
   // 同一人的装备差异保持有效，离线出团也仅折算一次。
@@ -103,11 +99,12 @@ function check(){
   const run=()=>khAutoUnit({seed:32},row,{});
   const auto=run();
   const legacy=khAutoUnit({seed:32},row,{},'youdu');
-  near(legacy.dps,auto.dps*(1+extra));near(legacy.taken,1-.52*extra);
+  assert.deepEqual(legacy,auto);
   row.p.kit={eq:khGuildStarter(prof.p,40)};const green=run();
   const effect=khGuildEffect(prof.p,40,stronger,'dps');
   assert(effect.pow>.065&&effect.hp>.065);
-  assert(Math.abs(auto.max/green.max-1-effect.hp)<1e-6);
+  assert(auto.max>green.max);const w={cls:row.p.c,lv:40,name:row.p.n,race:row.p.r,fac:row.p.f};
+  near(green.max,charStats(khPartyChar(w,row.tree,row.p.kit)).hpMax);
   assert(auto.dps>green.dps);
   console.log('通过 ·',raids,'种团本配置，炎弹基准与回打幽都狱',hits[0],oldHits[0],'。猎人独立换装前后',before.slice(1,4),upgraded.slice(1,4));
 }

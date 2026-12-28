@@ -331,6 +331,11 @@ function drainEvents(G) {
   for (const e of G.ev) switch (e.k) {
     case 'fiveShift': fiveShiftView(G, e); break;
     default: mech2Events(G, e); break;      // 第二个副本的事件（在文件末尾）
+    case 'khCrossfire': {
+      const t=G.byId[e.t];if(!t)break;
+      burst(...khFxAnchor(t),FX.low?2:5,'red',90,4,.26,0);
+      if(e.recoil||t.landElite||P.target===e.t)ftext(t.x,t.y,utop(t),(e.recoil?'逆转 ':'交火 ')+e.v,'#ffcd87',13);
+    } break;
     case 'dmg': {
       const t = G.byId[e.t]; if (!t) break;
       const mine = e.s === me, total = e.v + (e.abs || 0);

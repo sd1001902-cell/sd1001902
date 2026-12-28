@@ -83,7 +83,10 @@ function unitUpdate(G, u, dt) {
     let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1);
     // 普通本的六段过渡区域没有守卫。清场后只加快队伍自动赶路，进场或摇杆接管即恢复。
     if(G.tw&&!G.ks&&G.cleared&&!G.pull&&u.team===0&&(G.five.walk||G.auto&&!G.manual))sp*=2;
-    if(G.ydRaid&&u.team===0&&u!==G.player&&!G.seal&&G.calm>2&&!raidFighting(G)){
+    // 幽都长廊脱战快行，坐骑、后排追赶按较快者计算。
+    if(G.ydRaid&&G.landForces&&G.heroic&&G.landPace==='bold'&&u.team===0&&!G.seal&&G.calm>4&&!raidFighting(G))
+      sp=Math.max(sp,u.spd*1.55);
+    else if(G.ydRaid&&u.team===0&&u!==G.player&&!G.seal&&G.calm>2&&!raidFighting(G)){
       const gap=dist(u,G.player);
       if(gap>545)sp*=1+Math.min(.45,(gap-545)/345);
     }
@@ -351,7 +354,7 @@ function setupStage(G, index, travel) {
     G.ks.feast.length=0;G.ks.feastUntil=0;
     G.ks.pools.length=0;G.ks.fire=null;
     for(const u of G.party){
-      u.ksGuardT=u.ksRun=u.ksFeastT=u.ksHoldEnd=u.ksHoldLock=0;u.ksPost=null;
+      u.ksRun=u.ksFeastT=u.ksHoldEnd=u.ksHoldLock=0;u.ksPost=null;
     }
   }
   if(G.ks?.star){

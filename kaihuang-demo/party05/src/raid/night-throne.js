@@ -315,7 +315,7 @@ function ntBreachWings(g,b,n){
   z.hitAt=g.t;n.title='折翼';j.parts={};j.sweep=g.t+1.6;j.relief=g.t;j.round=0;z.fireTick=g.t+1;
   for(const side of [1,2]){
     const q=ntThronePart(g,b,'nt_wing_joint',{x:a.x+(side===1?-370:370),y:a.y-83},
-      side===1?'左翼根':'右翼根',g.heroic?.180:.240);
+      side===1?'左翼根':'右翼根',g.heroic?.158:.205);
     q.ntSide=side;j.parts[side]=q.id;
   }
   for(const u of g.party)if(u.alive){
@@ -379,7 +379,8 @@ function ntBreachTick(g,b,n){
     if(t>=j.until-1e-6){
       // 过慢时保留已造成的伤害，并提高持续承伤。
       z.struggle=(z.struggle||0)+1;
-      ntPulse(g,b,Math.min(.90,.30+z.struggle*.10),'黑龙挣扎');
+      // 挣扎按次数加重，使用黑龙的百分比伤害入口。第一轮不再被机制倍率直接顶到伤害上限。
+      for(const u of liveP(g))ntRend(g,b,u,Math.min(.90,.30+z.struggle*.10),'黑龙挣扎');
       j.until=t+9;
       if(!z.chain)ntSay(g,'黑龙挣扎 · 集火翼根',j.until);
       if(g.state!=='play')return;

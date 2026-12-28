@@ -400,21 +400,9 @@ const MEET = (() => {
       '</section><section><b>近期收获</b><ul>'+(trail||'<li>尚无换装记录</li>')+'</ul></section></div>'+
       '<table><thead><tr><th>团本</th><th>普通</th><th>英雄</th><th>同行熟练均值</th><th>本周补缺</th></tr></thead><tbody>'+counts+
       '</tbody></table><small>每周每个团本击败 4 位不同首领，可补 1 件已打过部位的普通套装。普通与英雄共用一次机会。</small>'+
-      '<small>满级后，装等 48 且通关 5 次满级五人本或秘境可激活核心橙，装等 50 直接激活。天倾全通且装等 52 升二阶，再胜 4 位英雄首领且装等 56 升三阶。</small>'+
-      '<small>王庭全通且装等 54 激活通用橙。限时 12 层或击败 8 位英雄首领升二阶，限时 15 层并击败 8 位英雄首领升三阶。</small>'+
+      '<small>满级后累计通关 5 次五人本或秘境解锁核心橙。击败天倾墟八王升二阶，另需击败 4 位不同的英雄首领升三阶。</small>'+
+      '<small>已有核心橙且击败永夜王庭八王解锁通用橙。限时 12 层或击败 8 位不同的英雄首领升二阶，限时 15 层并击败 8 位不同的英雄首领升三阶。</small>'+
       '<small>随队秘境独立掉落机会　超时 40% · 限时 75% · +2 为 85% · +3 必定。连续未提升 '+a.dry+'/3，满后下次有提升时必得。</small></div></div>';
-  }
-  function growthHint(q,m) {
-    if(!q.D.raid||q.size!==10)return '';
-    // face 已按所选主修刷新队友的实穿装备与换装前的阶数。玩家只计当前主修激活的橙装。
-    const stats=m.self?charStats(CH):null;
-    const {core,common}=stats?{core:stats.flags?.khOrT||0,common:stats.flags?.khOrComT||0}:m.ranks||khGuildOutfit(m,q.D.lv).ranks;
-    const counts=khSuitCounts(m.self?CH:{cls:m.c,lv:q.D.lv,eq:m.eq});
-    const {power,taken}=khRaidGrowth(q.id,stats?.gear?.il??m.il,counts,core,common);
-    const parts=[];
-    if(power>1)parts.push('强度 +'+khStatPct(power-1));
-    if(taken<1)parts.push('承伤 '+khStatPct(taken-1));
-    return parts.length?'<span class="ms-growth">本团'+parts.join(' · ')+'</span>':'';
   }
   function dossier(q) {
     const i=q.slot,m=q.pick||q.B[i];
@@ -438,7 +426,7 @@ const MEET = (() => {
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
     return '<section class="ms-info">'+title+
       '<div class="ms-record">'+(m.self?'':button('modal','journey','成长','ms-tale'))+'<span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+khBotOrangeTag(m,q.D?.lv||LV_CAP)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
-      '<div class="ms-spec">'+specs+'</div><div class="ms-note"><span class="ms-desc">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</span>'+growthHint(q,m)+'</div>'+
+      '<div class="ms-spec">'+specs+'</div><div class="ms-note"><span class="ms-desc">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</span>'+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
   // 两个难度共用甲乙队，切换难度不换候选人，也不改角色存档。
@@ -457,7 +445,8 @@ const MEET = (() => {
         (q.heroic?'英雄':'普通')+' · 清场 '+(s?.clear?.length||0)+' 组 · 具名精英 '+(s?.elite?.length||0)+'/6</span>'+
         button('modal','','返回','btn')+'</header><div class="ms-grid ms-court">'+choices+'</div>'+
         '<small>清完一组补 22% 法力。每 6 名普通守军掉一件蓝装，每名具名精英掉专属紫装。背包满时转待领。</small>'+
-        '<small>普通与英雄分别记录，每周一重置。进本后可在设置内切换。</small></div></div>';
+        (q.heroic?'<small>'+khMarchGuide(q.id)+'</small>':'')+
+        '<small>普通与英雄分别记录，每周一重置。进本后可在脱战时切换。</small></div></div>';
     }
     if(q.modal==='courtPace'&&q.id==='night'){
       const pace=ntCourtPace(CH.ntCourtPace),s=raidWeek(CH,q.heroic).ntCourt;
@@ -634,8 +623,6 @@ const MEET = (() => {
 .ms-spec b{color:#f4dfb2}
 .ms-spec span,.ms-own{font-size:11px}
 .ms-note,.ms-own{color:#c5b89e;text-align:center;font-size:11.5px}
-.ms-note:has(.ms-growth){line-height:12px}
-.ms-growth{display:block;color:#a7dfba;font-size:11px}
 .ms-gear{justify-content:space-evenly;gap:2px}
 .ms-gear>*{flex:1}
 .ms-gear span{display:block;margin:auto;width:24px;height:24px;border:1px solid;border-radius:3px;padding:1px;background:#0d0b09}

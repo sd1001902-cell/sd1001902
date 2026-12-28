@@ -94,10 +94,8 @@ function khNextKit(p,kit,eq,record){
   if(reserve.includes(record.id))record={...record,stored:true};
   const next={...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,6)};
   if(reserve.length)next.reserve=reserve;else delete next.reserve;
-  if(!kit.path&&khGuildIl(kit.eq)<KH_BOT_ORANGE_IL&&khGuildIl(eq)<KH_BOT_ORANGE_IL)return next;
-  const old=khCrewProgress(kit);
-  next.path={...kit.path,core:old.core,common:old.common};
-  return khCrewPromote(next);
+  // 分装与赠予只换实物，橙装进度由通关结算单独推进。
+  return next;
 }
 // 与实际战斗采用同一套伙伴属性。兼顾职业、双戒指/饰品、主修、传说与套装。
 function khBotImprovement(profile,it,role,ti){

@@ -38,6 +38,68 @@ function verify(){
     assert.deepEqual(a.sky.queue,[1,2]);
     return {step,q:a.sky.job}
   }
+  // 争取在染血结束后才迎来减疗，回流前需留足完整接手时间。
+  {
+    const c=scene('tq_chen'),{g,b,s}=c;
+    g.khDuty.bolt=null;b.stun=0;s.clocks.tq_chao=10;
+    s.clocks.tq_xing=6.4;assert(tqRelayBusy(g,b,s));
+    s.clocks.tq_xing=18;s.red={t:2.1};assert(tqRelayBusy(g,b,s));
+    s.red.t=2;assert(!tqRelayBusy(g,b,s));
+    s.clocks.tq_chao=7.3;assert(tqRelayBusy(g,b,s))
+  }
+  // 三祝分担需核验仇恨和站位，水锤与迸裂各自结算，破坏条件后不得继续转移。
+  for(const variant of ['split','broken','single']){
+    const c=scene('tq_chen'),{g,b,s,a,t,o,stats}=c;
+    const {q,step}=arm(c),[chen,xing,chao]=s.all;
+    for(const v of s.all){v.combat=true;v.reset=false}
+    at(chen,b.arena,-150);at(xing,b.arena,150);at(chao,b.arena);chao.y-=300;
+    at(t,b.arena,-75);at(o,t,145);
+    const ready=()=>tqCouncilSplit(g,s,q);
+    assert(!ready());xing.target=o.id;assert(ready());
+    at(o,t,144);assert(!ready());at(o,t,145);
+    at(xing,b.arena,149);assert(!ready());at(xing,b.arena,150);
+    o.alive=false;assert(!ready());o.alive=true;
+    g.heroic=false;assert(!ready());g.heroic=true;
+    xing.target=t.id;if(variant!=='single')xing.target=o.id;
+    step(q.strike);
+    assert.equal(stats.split||0,variant==='single'?0:1);
+    assert.equal(hits(g,'水锤分担')[0]?.t,variant==='single'?undefined:o.id);
+    if(variant==='broken')xing.target=t.id;
+    step(q.strike+1.7);
+    assert.equal(hits(g,'迸裂分担')[0]?.t,variant==='split'?o.id:undefined);
+    xing.alive=false;assert(ready());chen.target=0;assert(!ready())
+  }
+  // 固定命中前的两坦实装、生命、位置和仇恨，仅切换控制身份与装等标签。
+  // 两坦的职业与减伤可能不同，因此逐人和自己的原始承伤比较。
+  {
+    function damage(who,auto,il){
+      const c=scene('tq_chen'),{g,b,s,t,o}=c;
+      const {q,step}=arm(c),[chen,xing,chao]=s.all;
+      for(const v of s.all){v.combat=true;v.reset=false}
+      at(chen,b.arena,-150);at(xing,b.arena,150);at(chao,b.arena);chao.y-=300;
+      at(t,b.arena,-75);at(o,t,145);xing.target=o.id;
+      step(q.strike-.05);
+      if(who!=='bot'){
+        g.player.kind='bot';g.player=who==='main'?t:o;g.player.kind='pc';
+      }
+      g.auto=auto;
+      const pair=[t,o],reset=()=>{for(const u of pair){u.shield=0;u.hp=u.hpMax;if(il!==null)u.il=il}};
+      const lost=()=>pair.map(u=>{assert(u.alive&&u.hp<u.hpMax);return u.hpMax-u.hp});
+      reset();step(q.strike);assert(q.split);
+      const first=lost();
+      for(const u of pair)u.shield=u.hpMax*30;
+      step(q.strike+1.6);reset();step(q.strike+1.7);
+      assert.equal(hits(g,'迸裂分担').length,1);
+      return first.concat(lost());
+    }
+    const ref=damage('bot',false,null);
+    let count=0;
+    for(const who of ['bot','main','off'])for(const auto of [false,true])for(const il of [1,99]){
+      assert.deepEqual(damage(who,auto,il),ref,'三祝分担不看控制身份与装等 '+[who,auto,il]);
+      count++
+    }
+    console.log('三祝同装分担验证',count,'组，水锤与迸裂两坦实扣',ref)
+  }
   assert.deepEqual(Object.keys(TQ_RELAY).sort(),raidBosses('tianqing').slice().sort());
   for(const id of raidBosses('tianqing')){
     const normal=scene(id,false);assert(!normal.a.sky);

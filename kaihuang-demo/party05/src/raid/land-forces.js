@@ -1,8 +1,9 @@
 // 十人团沿途战斗。只为每局绑定新编队，不修改地图蓝图。
-const KH_FORCE_HP={youdu:[408000,660000,842000],tianqing:[650000,930000,1320000]};
+const KH_FORCE_HP={youdu:[344000,538000,705000],tianqing:[492000,691000,1010000]};
 // 鸣石的冲林会迫使近战追赶，为这组单独预留移动时间。
 const KH_FORCE_ELITE_K={youdu:[1.04,1,1,1,1.10,1.07],tianqing:[.85,1.13,1.04,1.05,1.13,1]};
-const KH_FORCE_HERO={youdu:1.25,tianqing:1.25};
+// 英雄守军只吃通用的英雄生命倍率，保留两地独立配置以便校验。
+const KH_FORCE_HERO={youdu:1,tianqing:1};
 const KH_FORCE_CAPTAINS={
   youdu:['断狱使·孟槐','镇枷将·马腹','风穴统领·马腹','覆面匠·孟槐','照影师·合窳','监火官·那父'],
   tianqing:['试剑官·鸣石','擎云使·赤翎','霜阶守将·远山','雷铸师·离火','司潮使·归渊','天门将·玄戈']
@@ -119,13 +120,47 @@ function khForceIdle(g,e){
   }
   navTo(g,e,p.x,p.y,85);return true
 }
+// 英雄前哨的激进行军。锁定本次接战策略；整队脱战后再重新判定。
+// 两坦站住、后排齐整才能把守军的火力引回阵中。独立场景伤害通过原结算，
+// 不记到某个角色的技能、仇恨或吸血上，不攻击未入战者。
+function khMarchReady(g){
+  return g.tanks.length===2&&g.tanks.every(v=>v.alive&&!v.swal&&v.hp>v.hpMax*.45)&&
+    g.party.filter(v=>v.alive).length>=9&&g.heals.length===2&&g.heals.every(v=>v.alive)
+}
+function khCrossfire(g,a,live){
+  if(!g.heroic||g.ks||!g.landForces||g.state!=='play')return;
+  if(!live.length){a.column=null;return}
+  const c=a.column??={rush:g.landPace==='bold',next:g.t+10,shots:0};
+  if(!c.rush||g.t<c.next)return;
+  c.next=g.t+8;
+  if(!khMarchReady(g)){c.shots=0;khLandTell(g,'反制中断 · 稳住双坦与治疗',false);return}
+  // 稳住阵线才会增加后续齐射强度。丢掉一次反制后从第一轮重新开始。
+  const wave=g.ydRaid?Math.min(.30,.06+.075*c.shots):Math.min(.11,.05+.015*c.shots);
+  const source={id:0,team:1,dmg:0,kind:'trap'};
+  for(const pk of live)for(const u of pk.team){
+    if(!u.landKey||u.team!==1||!u.alive||!u.combat||u.reset||g.t-u.combatT<4||u.hp>=u.hpMax)continue;
+    if(!g.tanks.some(v=>dist(v,u)<450))continue;
+    const dmg=dealDmg(g,source,u,u.hpMax*wave,{raw:1,nocrit:1,khExtra:1,khWeapon:1,khN:'守军交火'});
+    if(dmg>0)ev(g,{k:'khCrossfire',t:u.id,v:dmg})
+  }
+  if(source.dmg>0){
+    c.shots++;a.shots=(a.shots||0)+1;
+    // 幽都的头两次交火仍在第 10、18 秒。保持阵线并连续命中，才进入密集齐射。
+    if(g.ydRaid&&c.shots>=2)c.next=g.t+4;
+    if(c.shots===1)khLandTell(g,'反制成功 · 守军阵中交火',true)
+  }else if(g.ydRaid)c.shots=0;
+}
 function khForceTick(g){
   const a=g.landForces,p=g.player;
   if(!a)return;
   a.recall=null;
-  if(g.state!=='play'||g.seal||g.khRegrouping||!p.alive||p.swal>0)return;
+  if(g.state!=='play'||g.seal||g.khRegrouping){a.column=null;return}
+  // 阵亡或被吞的领队不能召回、增拉。已接战的守军仍按所有存活成员的战况行动。
+  if(!g.party.some(v=>v.alive&&!v.swal)){a.column=null;return}
   const live=a.post.filter(pk=>pk.team.some(e=>e.alive&&e.combat));
   for(const pk of live)khForceDrill(g,pk);
+  if(g.state==='play')khCrossfire(g,a,live);
+  if(g.state!=='play'||!p.alive||p.swal>0)return;
   if(!live.length){
     for(const b of g.bossU)if(b.alive&&b.arena&&raidInRoom(b.arena,p)){
       const target=khForceNext(g,b);if(!target||target.reset)continue;
@@ -134,13 +169,19 @@ function khForceTick(g){
       if(a.last!==target.pk){a.last=target.pk;khLandTell(g,'守军正在赶来 · 先击败'+target.name,false)}
       break
     }
-  }else if(live.length===1&&live[0].forceKind==='pack'&&g.landPace!=='careful'){
-    const bold=g.landPace==='bold';
-    if(!bold&&g.party.reduce((s,u)=>s+(u.khRaidPower||1),0)<g.party.length*1.12)return;
-    if(g.party.some(u=>!u.alive||u.hp/u.hpMax<(bold?.49:.66)))return;
-    for(const pk of a.post)if(pk!==live[0]&&pk.forceKind==='pack'&&pk.forceEnd===live[0].forceEnd){
+  }else if(g.landPace!=='careful'){
+    // 激进允许同一前哨的精英和护卫一起接战。最多三队、一位精英，危险时停止增援。
+    // 所有队伍都要实际击败，继续使用原有视线、地图和首领门禁。
+    const bold=g.landPace==='bold',first=live[0];
+    if(bold){
+      if(live.length>=3||live.some(pk=>pk.forceEnd!==first.forceEnd)||
+          g.heals.some(u=>u.resMax&&u.res<u.resMax*.30))return;
+    }else if(live.length!==1||first.forceKind!=='pack'||!khCanSupportPack(g))return;
+    if(g.party.some(u=>!u.alive||u.hp/u.hpMax<(bold?.56:.66)))return;
+    for(const pk of a.post)if(pk.forceEnd===first.forceEnd&&!live.includes(pk)){
+      if(!bold&&pk.forceKind!=='pack'||pk.forceKind==='elite'&&live.some(p=>p.forceKind==='elite'))continue;
       const e=pk.team.find(u=>u.alive&&!u.combat&&!u.reset);
-      if(!e||dist(e,p)>(bold?830:620))continue;
+      if(!e||dist(e,p)>(bold?1040:620))continue;
       if(g.ydRaid?(ydLockedMob(g,e)||!ydFree(e.x,e.y,p.x,p.y,0)):!khLandCanEngage(g,e))continue;
       engage(g,e,g.tank?.alive?g.tank:p);break
     }
@@ -306,7 +347,7 @@ function khForceStrip(c,g){
   }
   if(!FX.banner){
     const info=job?job.cast.s+'  '+Math.max(0,job.cast.at-g.t).toFixed(1)+'s':
-      '交战 '+active+' 人 · 具名精英 '+(g.landProgress?.elite?.size||0)+'/6 · '+KH_MARCH_ORDER[g.landPace][0];
+      (g.landForces.column?.rush?(g.ydRaid&&g.landForces.column.shots>=2?'齐射 ':'反制 ')+Math.max(0,g.landForces.column.next-g.t).toFixed(0)+'秒 · ':'交战 '+active+' 人 · ')+'精英 '+(g.landProgress?.elite?.size||0)+'/6 · '+KH_MARCH_ORDER[g.landPace][0];
     c.font='600 12px '+FONT;khRaidNote(c,info,41+(HUD.stH||0),job?'#ffe093':'#e4d4b7');
   }
   c.restore()
@@ -355,4 +396,9 @@ function khForceBond(g,u,foes){
   botAct(g,u,target,[target],!!still,true);
   u.m7one=previous;
   return true
+}
+// 标准行军只看当前血量和治疗续航，不看装备评分或历史装等。
+function khCanSupportPack(g){
+  return g.party.every(u=>u.alive&&u.hp>=u.hpMax*.78)&&
+    g.heals.every(u=>!u.resMax||u.res>=u.resMax*.5);
 }

@@ -34,15 +34,14 @@ function khGuildPerson(id,n,c){
 function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
-// 旧档仍保留满级 50 装等资格。进入副本后按主修实穿已解锁的橙装。
-const KH_BOT_ORANGE_IL=50;
+// 已解锁的橙装进入副本时按主修实穿，资格与换装无关。
 function khBotOrange(cls,lv,eq,ti,path){
   return eq&&TREE[cls]?.[ti]&&khCrewProgress({eq,path},lv).core?khOrangeId(cls,ti):'';
 }
 function khBotOrangeTag(m,lv){
   if(!m||!m.self&&!m.eq)return '';
   const ti=m.self?null:Number.isInteger(m.sp)?m.sp:botTree(m.c,m.n);
-  // 名单上的 eq 已经穿好橙装，阶数要用换装前算好的 ranks，否则装等被橙装自己抬过线。
+  // 名单优先展示按队员本人的等级和通关历史算出的阶位。
   const rank=m.ranks||khCrewProgress(m,lv);
   const ids=m.self?[khOrActive(CH),khOrActive(CH,true)]:[rank.core&&TREE[m.c]?.[ti]?khOrangeId(m.c,ti):'',rank.common?khOrangeComId(m.c):''];
   return ids.map((id,i)=>ITEM[id]?' · <span style="color:'+QCOL[4]+'">'+esc(ITEM[id].n)+(m.self?'':' '+(i?rank.common:rank.core)+'阶')+'</span>':'').join('');
@@ -109,7 +108,7 @@ function khGuildSpecIndex(p,role,u){
   const fallback=khChatSpec(p,role||CLS[p.c].role);
   return fallback>=0?fallback:0;
 }
-/* 仅供离线远征、装备评分与掉落比较。实时战斗统一通过 khPartyChar → charStats。 */
+/* 仅供装备评分与掉落比较。实战与公会远征统一通过 khPartyChar → charStats。 */
 function khGuildEffect(p,lv,eq,role,ti){
   ti=khGuildSpecIndex(p,role,{tree:ti});
   function values(kit){
@@ -323,7 +322,7 @@ function khGuildCard(el,p,lv){
     const kitLine=(id,rank)=>rank?'<div style="font-size:12px;color:'+QCOL[4]+'">'+esc(ITEM[id].n)+' · '+rank+' 阶</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_UP[id][rank-1].d)+'</div>':'';
     const journey=lv<LV_CAP?'':'<div class="dim">满级五人及秘境 '+runs+' 次 · 最高限时 '+best+' 层<br>团本击杀 '+clears.join(' / ')+' · 英雄 '+hero+' 位</div>'+
       kitLine(khOrangeId(p.c,ti),core)+kitLine(khOrangeComId(p.c),common)+
-      '<details><summary>橙装成长与备用装备 · '+(kit.reserve?.length||0)+' 件</summary><div class="dim">核心随主修生效。48 装等通关 5 次满级五人本或秘境，或达到 50 装等可激活。52 装等打完天倾八王升二阶，再到 56 装等击败 4 位英雄首领升三阶。<br>54 装等击败王庭八王解锁通用。限时 12 层或击败 8 位英雄首领升二阶，限时 15 层且击败 8 位英雄首领升三阶。<br>每周每团本击败至少 4 位不同首领，可从已击败首领处补 1 件普通套装。</div>'+
+      '<details><summary>橙装成长与备用装备 · '+(kit.reserve?.length||0)+' 件</summary><div class="dim">核心随主修生效。累计通关 5 次满级五人本或秘境解锁核心橙。击败天倾墟八王升二阶，另需击败 4 位不同的英雄首领升三阶。<br>已有核心橙且击败永夜王庭八王解锁通用橙。限时 12 层或击败 8 位不同的英雄首领升二阶，限时 15 层且击败 8 位不同的英雄首领升三阶。<br>每周每团本击败至少 4 位不同首领，可从已击败首领处补 1 件普通套装。</div>'+
       (kit.reserve||[]).map(id=>'<div>'+itName(id)+'</div>').join('')+'</details>';
     el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+journey+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
     paintIcons(el);el.querySelector('[data-goback]').onclick=()=>socCard(p.i);

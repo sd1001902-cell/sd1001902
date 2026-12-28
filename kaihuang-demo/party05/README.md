@@ -4,6 +4,118 @@
 
 改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
 
+## 装备平权与英雄全本测试
+
+玩家与 AI 按实穿装备和相同属性规则结算。装等本身不再给攻击、治疗、护盾、减伤或额外穿透。保留装备属性、技能效果、套装与真实橙装收益。
+
+### 共工与秘境多阵容验收
+
+英雄共工验证同圈接柱顺序、撞伤轮换、分摊补位、119 码边界、泄压与普通模式隔离。秘境验证首拉、改路、镇压和远程目标优先级。团本复验要打完整八王，去掉 SINGLE。秘境高层主样本为五套队伍、五图、八组词缀，固定同周的随机种子和两处岔路。计时含死亡罚时。标准模拟不设置 QA_OBSERVE 或 QA_OBSERVE_LAG。
+
+```sh
+node tests/land-fair-mechanics-test.cjs index.html
+node tests/ks-focus-test.cjs index.html
+node tests/gear-parity-test.cjs index.html 20
+QA_HTML=index.html QA_PARTS=2 node tests/ks-same-team.cjs
+node tests/keystone-pull-plan-test.cjs index.html
+ROSTER=warrior RAID=tianqing BAND=1 PACE=standard SEED=23779 CAP=6 node tests/parity-route.cjs index.html
+QA_HTML=index.html QA_PARTS=1 node tests/ks-real-route.cjs '[{"id":"xuangong","gear":"T3c","lv":20,"cls":"warrior","ti":1,"wk":1,"xp":11,"a":4,"b":10,"seed":90817}]'
+```
+
+### 天倾墟三祝与秘境词缀复验
+
+天倾墟完整线路保留初始队伍、清怪、六处精英、八首领、重整与重试。主控 ROSTER 可选 guard（铁壁）、healer（圣疗），以及下节四队。FIGHT 中 council.bond 为同源累计秒数，split/combos 是水锤分担与共鸣次数，不代表免死。不要把单场测试或六次失败的止步时间计入通关均值。
+
+```sh
+node tests/sky-relay-test.cjs index.html
+node tests/keystone-affix-test.cjs index.html
+ROSTER=guard RAID=tianqing BAND=1 PACE=standard SEED=45119 CAP=6 node tests/parity-route.cjs index.html
+ROSTER=healer RAID=tianqing BAND=1 PACE=standard SEED=78838 CAP=6 node tests/parity-route.cjs index.html
+QA_HTML=index.html QA_PARTS=1 node tests/ks-real-route.cjs '[{"id":"tiangui","gear":"T3c","lv":20,"cls":"mage","ti":0,"wk":1,"xp":11,"a":4,"b":10,"seed":90817}]'
+```
+
+秘境每次 11 区、3 首领、镇压 100%，按含死亡罚时的结算时间判限时。固定地图、分支、装备、种子并轮换八组词缀，另与五图常规样本分别对照。QA_PILOT=1 仅代表脚本模拟按键，不能当作真人数据。
+
+### 王庭装备上限与固定验收阵容
+
+本作当前的装备上限为 T3 英雄毕业加两件三阶橙装。永夜王庭没有更高装备档位。装备评分不能代替套装和橙装阶位。按同档十人实穿、同种子、同输入策略比对，角色和 AI 的装备都有十四个真实栏位。橙武另计，专精核心与职业通用橙装各占一个实际部位。
+
+| 验收档 | 每人装备 | 核心 / 通用 | PROFILE | BAND | FIRST_ORANGE |
+| --- | --- | --- | --- | --- | --- |
+| 一，零橙 | T2 英雄 | 0 / 0 | t2h0 | 0 | 0 |
+| 一，单橙 | T2 英雄 | 1 / 0 | t2h1 | 0 | 1 |
+| 二 | T3 普通 | 1 / 0 | t3n1 | 1 | 不适用 |
+| 三 | T3 英雄 | 1 / 0 | t3h1 | 2 | 不适用 |
+| 四 | T3 英雄 | 3 / 3 | t3max | 3 | 不适用 |
+
+单橙按一阶专精核心橙实测。职业、专精和种族仍有本身的差别。高装备评分不替玩家或 AI 解锁橙装。AI 保留已记录的橙装进度，以五人本、秘境与团本实际履历解锁和升阶。改版前仅因装等临时激活且没有已记录资格的伙伴，按通关实绩重算。
+
+在本目录用 Node 运行。测试独立创建内存角色。以下命令对照英雄王庭五组装备。
+
+```sh
+node tests/gear-parity-test.cjs index.html
+node tests/raid-growth-test.cjs index.html
+node tests/independent-gear-test.cjs index.html
+node tests/guild-parity-test.cjs index.html
+node tests/earned-orange-test.cjs index.html
+node tests/heroic-enrage-test.cjs index.html
+node tests/crown-breach-test.cjs index.html --heroic --real-kit
+RAID=night BAND=0 FIRST_ORANGE=0 SEED=45119 CAP=6 node tests/parity-route.cjs index.html
+RAID=night BAND=0 FIRST_ORANGE=1 SEED=45119 CAP=6 node tests/parity-route.cjs index.html
+RAID=night BAND=1 SEED=45119 CAP=6 node tests/parity-route.cjs index.html
+RAID=night BAND=2 SEED=45119 CAP=6 node tests/parity-route.cjs index.html
+RAID=night BAND=3 SEED=45119 CAP=6 node tests/parity-route.cjs index.html
+```
+
+`parity-route.cjs` 自动选英雄难度，清怪、行军、重整和首领战均计时，固定 UTC。王庭在入场与首领开战时核对装备与生效橙装。CAP 限制同一王连续失败数，达到后保留 BLOCKED 记录并以状态 2 退出。加 `SINGLE=nt_dragon` 等目标 ID 只做独立单王补测，不计全本。王庭用满配组核对约一小时的熟练团队目标。35 至 40 分钟的跨代目标只用于有真实更高代装备的较早副本。幽都狱和天倾墟的 BAND 从本代普通、本代英雄、下一代英雄依次排列，最高 T3 英雄。不能生成假想 T4/T5 物品。
+
+### 幽都狱与词缀交叉复验
+
+同装备、同专精、同种族的属性和实际伤害不能随手动、自动、AI 身份或装等标签变化。刑天没有自动坦克专属减伤。T3 使用本季可掉落职业武器。设置 ROSTER 为 mage、warrior、rogue 可分别使用炎法远程、破阵近战、淬毒混合阵容，留空走原精准猎人队。示例用本季真实装备，完整复测时不要设置 SINGLE。
+
+```sh
+node tests/kit-source-test.cjs index.html
+node tests/march-alive-test.cjs index.html
+node tests/ks-neutral-test.cjs index.html
+ROSTER=mage RAID=youdu BAND=2 PACE=bold SEED=45119 CAP=6 node tests/parity-route.cjs index.html
+ROSTER=warrior RAID=tianqing BAND=1 PACE=standard SEED=78838 CAP=6 node tests/parity-route.cjs index.html
+QA_HTML=index.html QA_PARTS=3 node tests/ks-real-route.cjs '[{"id":"liubo","gear":"T3c","lv":20,"cls":"mage","ti":0,"wk":2,"xp":11}]'
+```
+
+幽都狱英雄激进的守军交火必须连续命中两轮才将间隔从 8 秒缩短至 4 秒。落空与失守都会打断。激进行军和首领易伤都不读取装等。秘境按 720 秒含死亡罚时结算。QA_OBSERVE 与 QA_OBSERVE_LAG 仅用于复盘旧版保护中断，不能作通关成绩。
+
+### 三本与秘境平衡复验
+
+两座早期团本的四档均实穿。BAND 为 0、1、2、3 时依次使用本代普通一橙、本代英雄一橙、下一代英雄一橙、T3 英雄双满阶。英雄王庭用上面的五组。主测标准行军，额外指定 PACE=bold 用于激进对照。
+
+```sh
+for raid in youdu tianqing; do
+  for band in 0 1 2 3; do
+    RAID="$raid" BAND="$band" SEED=45119 CAP=6 node tests/parity-route.cjs index.html
+  done
+done
+QA_PARTS=3 node tests/ks-real-route.cjs check
+QA_PARTS=3 node tests/ks-real-route.cjs weekly
+QA_PARTS=3 QA_PILOT=1 node tests/ks-real-route.cjs weekly
+```
+
+秘境 check 覆盖十档各五图，weekly 每个轮换周抽一图。按键由脚本模拟，限时用结算时间，死亡一次加五秒。周序 2 自动样本与主测重合。
+
+### 英雄前哨与反击
+
+集合石选幽都狱或天倾墟，点「策略 · 标准」切到激进。战斗和重整中锁定。开战后要让双坦血量保持在 45% 以上，双治疗与至少九人存活。守军交火仅波及坦克附近已经参战且受伤的敌人。躲圈和进泉允许最多两人站错，分摊须凑够人数。连续达标三轮，首领易伤 30%，持续 15 秒。继续达标延长至 20、25 秒，失败就中断。幽都狱连过五轮后，若首领仍高于 16% 血且可反击，狱阵按首领生命上限的 8% 反击。玩家和队友按相同规则结算。
+
+```sh
+node tests/land-counter-test.cjs index.html
+for raid in youdu tianqing; do
+  for band in 2 3; do
+    for seed in 45119 78838 90817; do
+      RAID="$raid" BAND="$band" PACE=bold CAP=6 SEED="$seed" node tests/parity-route.cjs index.html
+    done
+  done
+done
+```
+
 ## 十人首领战的一键指挥
 
 在小地图下方点「指挥」左侧出现的战术。可转火、开团减、留爆发或集中爆发。遇险可点「重点保T」「强抬团血」或按机制补位。忽略时队友仍会正常作战。长途移动和个人打断、机关等仍由玩家操作。原六令轮盘保留。
@@ -24,14 +136,14 @@ RAID=youdu PLAN=tap SEED=45119 node tests/tactic-route.cjs index.html --heroic
 - 标准策略允许常规小队互相支援，精英及其随从独立交战。谨慎策略逐队处理，激进策略允许拉入精英。两波敌人可以连续开战。统计精英耗时按当帧存活且在战的成员计算，不能只看脱战间隔。
 - 幽都、天倾全程脚本的 `REPORT.separation.elites` 分别给出整组、队长和与邻队同时交战的秒数。`recovery` 记录回血，`anomalies` 为需结合原始记录复核的情况。天倾并封冲锋的预警与落点限制在驻地范围，主动拉离营地仍会重置。
 - 王庭按 `node tests/court-elite-test.cjs index.html` 检查合拉规则、汲取和治疗。全程脚本可用 `GRADE=0 SEED=45119 node tests/court-separation-test.cjs index.html` 逐帧统计。保留 `court-route.cjs` 原始关卡断言。
-- 三本都只改行军阶段的精英、邻组行为和守军额外攻击加成。前两本保留原首领强度折点，王庭首领沿用原穿透曲线，黑龙不参与沿途换算。
+- 三本的行军与首领战不读取超装等倍率。王庭的普通与英雄守军共用相同的组血量预算，英雄仍按怪物基础参数调整。
 
 ## 幽都狱与天倾墟全程回归
 
-两张地图各 16 区、8 王。编队及战斗事件在 `src/raid/land-forces.js`，追招与重击在 `land-bosses.js`，行军、周锁、掉落和老团本跨级收益在 `land-progress.js`，取景与环境在 `src/render/land-ambience.js`。测试脚本不会进入发行包。
+两张地图各 16 区、8 王。编队及战斗事件在 `src/raid/land-forces.js`，追招与重击在 `land-bosses.js`，行军、周锁和掉落在 `land-progress.js`，取景与环境在 `src/render/land-ambience.js`。测试脚本不会进入发行包。
 
-- 本地构建后，在本目录执行 `RAID=youdu GRADE=0 SEED=45119 PACE=standard node tests/land-route.cjs index.html`。另一副本填 `tianqing`。装备档为 0、1、2，普通种子为 45119、82733、96263，英雄加 `--heroic`，种子 45119。加 `TRACE=1` 另记巡检数据。
-- 猎人主视角，固定十人队，队友操作 0.82、首领熟练度 11。三档按普通 T1/T2/T3、普通 T2/T3/英雄 T3、英雄 T1/T2/T3、英雄 T2/T3/模拟更高四装等实穿。末组只能作趋势参考。走自动寻路并按帧战斗，包含转场和失误复活，计到最后一王倒地，继续检查战利品、每王断线重进及通关。
+- 用 `RAID=youdu GRADE=0 SEED=45119 PACE=standard node tests/land-route.cjs index.html`。天倾用 tianqing。幽都允许 0、1、2，天倾允许 0、1。英雄加 `--heroic`。
+- 猎人主控，固定十人队，队友操作 0.82，初始首领熟练度 11。逐帧执行实际行动，计时包含转场和重试。
 - 运行 `node tests/raid-lands-test.cjs index.html`、`node tests/land-forces-test.cjs index.html`、`node tests/land-progress-test.cjs index.html` 检查行军、掉落及周锁。运行 `node tests/land-bosses-test.cjs` 检查普通和英雄的独立首领战。旧首领固定布局用例可显式传入 `landRun:false`，正常游戏使用完整守军。
 - 安装 Python Playwright 与 Chromium 后执行 `python3 tests/land-art.py ../shots`。可用 `--browser` 指定浏览器程序。输出 32 张游戏画布和一份取景记录，固定站位只用于视觉回归，不参与全程计时。
 
@@ -39,7 +151,7 @@ RAID=youdu PLAN=tap SEED=45119 node tests/tactic-route.cjs index.html --heroic
 
 - 在集合石的永夜王庭策略里选择谨慎、标准或激进。可在副本设置中调整策略。侧门与正门共用同一组门卫的周进度。
 - 主路 16 组普通敌人、6 支具名精英队、3 场事件。两翼顺序会使一队撤退。按永久成员键记进度，支线不计入主路装备掉落。单组首清回复 22% 法力。
-- 本地构建后执行 `GRADE=0 SEED=45119 PACE=standard node tests/court-route.cjs index.html`。GRADE 分别取 0、1、2，另两组 SEED 取 47030 和 48941。英雄难度追加 `--heroic`。额外档位由进程内试验装备提供，不写入正式物品表。记录用时、死伤、重整、分段、阵容、完整进度和黑龙四阶段，输出以 REPORT 开头的 JSON。
+- 路线回归可执行 `PROFILE=t3max SEED=45119 PACE=standard node tests/court-route.cjs index.html --heroic`。实际验收按上文五组命令执行。
 - 运行 `node tests/court-progress-test.cjs` 和 `node tests/night-life-test.cjs` 检查掉落、断线、跨周、两翼顺序和支线隔离。运行 `node tests/night-route-sim.cjs` 验证连续拉怪、移动间距、法力和重整。
 - 新配置在 `src/raid/court-packs.js`、`court-tactics.js`、`court-progress.js`、`court-bosses.js`。护甲收益只看穿戴、目标和难度，不随计时或首领剩余生命变化，黑龙不使用该收益。
 
@@ -125,7 +237,7 @@ RAID=youdu PLAN=tap SEED=45119 node tests/tactic-route.cjs index.html --heroic
 
 电脑坦克按[队况和熟练度](src/trails/pull-plan.js)选一到三组，沿[当前路线](src/trails/pull-chain.js)逐组接怪。组队时能看拉怪性格。进本选全自动，或在手动、基础自动下点原有的「坦克开怪」。摇杆、选目标和手动技能能随时接管，玩家当坦克时不会代选组数。
 
-5 层起，每个首领前的指定怪群有一名[头领](src/trails/guardians.js)，打断怒号后集火。15 层起按地图加入[首领走位](src/trails/high-boss.js)，18 层尾王低于 55% 再尝试一次。小怪曲线在 [difficulty.js](src/trails/difficulty.js)。队友按当前秘境的词缀熟练度自行处理。
+5 层起，每个首领前的指定怪群有一名[头领](src/trails/guardians.js)，打断怒号后集火。15 层起按地图加入[首领走位](src/trails/high-boss.js)，18 层起尾王降至 55% 后尝试追加一轮。20 层前两王在 (30%,55%]、间隔满 8 秒且没有冲突时也可追加，巴蛇除外。18 至 20 层站错时首轮基础伤害为最大生命的 39%、45%、51%，第二轮为 49%、55%、61%。20 层九婴啼读条 3 秒内，施法者与 420 码内接战小怪临时减伤，搭配相柳、刑天、毕方分别为 35%、65%、75%。打断、死亡、脱战或读条结束即解除。与毒池、狂怒取较强保护，首领、头领及召唤物不参与。其他层与其他周不受护体影响。小怪曲线在 [difficulty.js](src/trails/difficulty.js)。队友按当前秘境的词缀熟练度自行处理。
 
 `balance` 按八周跑 T0 的 5 层、T1 的 12 层、T2 的 12 和 15 层、T3 的 18 层，每档五图共 40 局。`top-weeks` 单列 20 层。两组 20 层的周次、路线、配装和初始种子相同。`QA_PILOT=1` 支持炎法（`QA_TI=0`）和雷法（`QA_TI=2`），按手动模式走原本的摇杆、选择目标、开怪和技能输入，借用游戏站位算法，结果不能当作真人胜率。
 
@@ -223,9 +335,9 @@ node tests/dragon-tank-swap-test.cjs index.html
 
 ### 装备成长与回刷
 
-十人普通和英雄团本按每名成员的实穿装等单独计算。幽都狱、天倾墟、永夜王庭的基准分别为 49、53、57。超过基准后提高战斗强度并降低来自敌人的伤害，强度加成上限 125%，减伤上限 45%。更高一代的套装从两件起逐件计入，双橙按两件中较低的生效阶数计入。集合石点选成员可查看本团加成。首领血量、狂暴时间、强制转阶段和机制失败判定固定。
+所有团本共用实际穿戴属性和技能效果。首领生命、狂暴时间和阶段机制与成员装等无关。集合石保留装备信息，不显示额外强度或减伤。
 
-用 [raid-progression-sim.cjs](tests/raid-progression-sim.cjs) 对照同一阵容与战斗种子。默认冰法由脚本操作，九名队友的首领熟练度固定为 6，单独接敌。脚本核对每人 14 个部位、套装、专精和橙装。T 是普通六件与普通散件，S 只把六个套装部位升为英雄，H 把同档散件和武器也升为英雄。默认玩家无橙，队友依装等激活一阶核心。末尾加 x 表示启用双三阶橙，斜线前后分别表示玩家和队友的配置。这里的 H3 与上方旧脚本的英雄混装不同。
+用 [raid-progression-sim.cjs](tests/raid-progression-sim.cjs) 做独立技能诊断，使用职业散件武器。T 为普通，S 只升六件，H 全部升为英雄。无后缀表示无橙，c 为一阶核心，x 为双三阶。整本王庭验收以 parity-route 实穿清单为准。
 
 ```sh
 node tests/raid-progression-sim.cjs tq_chiyou --gear=T2,H2,T3,S3,H3,S3x,H3x,H3x/T2 --n=12
@@ -408,7 +520,7 @@ node tests/heroic-gear-sim.cjs index.html --night --full --gear=H3 --class=mage 
 
 满级角色在集合石选十人团本，金色装等表示 50 及以上。每批每个职业有一位 50+ 新旅人和一至两位过渡装旅人。点「换一批」更新人选。用 [meeting-gear-test.cjs](tests/meeting-gear-test.cjs) 检查筛选、重登、进场、换装和入会。
 
-五人本和三个团本中，玩家换装只影响自己。队友按本人 14 栏装备计算装等。五人本及秘境用各自的实穿装备生成玩家面板，临时换上已解锁的核心和通用橙装，不覆盖伙伴原装。团本、公会出团与掉落各自沿用原有规则。玩家回低级本保留装备属性。用 [independent-gear-test.cjs](tests/independent-gear-test.cjs) 检查换装、替补、重整和固定技能伤害。
+五人本和三个团本中，玩家换装只影响自己。队友按本人 14 栏装备计算装等。五人本及秘境用各自的实穿装备生成玩家面板，临时换上已解锁的核心和通用橙装，不覆盖伙伴原装。团本与公会出团用同一属性入口，公会出团仍按离线步长估算。玩家回低级本保留装备属性。用 [independent-gear-test.cjs](tests/independent-gear-test.cjs) 检查换装、替补、重整和固定技能伤害。
 
 用 `node tests/raid-mastery-sim.cjs index.html 12 t_taotie 12 T2 4500 T1` 指定测试队友装备。最后一项可选 T0、T1、T2、T3、H3，省略时使用招募原装。前面的 T2 只给玩家穿。
 

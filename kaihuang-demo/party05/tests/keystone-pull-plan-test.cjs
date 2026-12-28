@@ -44,6 +44,76 @@ function trial(){
     }
     assert.deepEqual([...styles].sort(),['稳健','均衡','激进'].sort());
   }
+  {
+    const {g,tank,xp}=party('tiangui','T3',['taotie','kunhua'],3,'mage',20);
+    tank.name='铁山';xp(12);g.ks.sup=1000;
+    for(const [i,why]of [[2,'寒泉渡先断潮音'],[9,'风鸣台分批断法'],[14,'风雪台先绕翻鳞']]){
+      const packs=[i,i+1].map(j=>twPullPack(g,j));
+      const plan=()=>ksPullPlan(g,tank,packs,[0,3]);
+      assert.equal(plan().reason,why);assert.equal(plan().count,1);
+      g.ks.lv=19;assert.notEqual(plan().reason,why);g.ks.lv=20;
+      g.ks.has.taotie=false;assert.notEqual(plan().reason,why);g.ks.has.taotie=true;
+    }
+  }
+  {
+    const {g,tank,xp}=party('liubo','T3',['bifang','kunhua'],5,'mage',20);
+    tank.name='铁山';xp(12);g.ks.sup=1000;
+    const packs=[10,11].map(i=>twPullPack(g,i));
+    const plan=()=>ksPullPlan(g,tank,packs,[0,3]);
+    assert.equal(plan().reason,'隘口分开躲火');assert.equal(plan().count,1);
+    g.ks.has.bifang=false;assert.notEqual(plan().reason,'隘口分开躲火')
+  }
+  {
+    const {g,tank,xp}=party('xuangong','T3',['taotie','jiuying'],5,'mage',20);
+    tank.name='铁山';xp(12);g.ks.sup=4500;
+    const packs=[9,10].map(i=>twPullPack(g,i));
+    const plan=()=>ksPullPlan(g,tank,packs,[0,8]);
+    assert.equal(plan().reason,'镜池先断唤水');assert.equal(plan().count,1);
+    g.ks.has.taotie=false;assert.notEqual(plan().reason,'镜池先断唤水');
+    g.ks.has.taotie=true;g.ks.lv=19;assert.notEqual(plan().reason,'镜池先断唤水')
+  }
+  // 20 层门口只改变电脑坦克的第一波计划，普通队伍与后续决策仍看实际血量、资源和反馈。
+  for(const id of ['ruins','xuangong']){
+    const {g,tank,plan,packs,xp}=party(id,'T3',['xiangliu','kunhua'],4,'mage',20);
+    tank.name='铁山';xp(12);
+    const count=()=>ksPullPlan(g,tank,packs,[0,3,11]).count;
+    const expect=id==='ruins'?2:1;
+    assert.equal(count(),expect,id+' 首波');
+    for(const u of g.party)u.il=99;
+    assert.equal(count(),expect,id+' 装等标签不改变拉法');
+    g.ks.sup=100;
+    assert(count()>expect,id+' 首波限制没有滞留');
+    g.ks.sup=0;g.ks.pullLast={cap:1,bonus:0};
+    assert.equal(count(),1,'上波阵亡后不能贪拉');
+    g.ks.pullLast=null;
+    const pc=g.player;g.player=tank;
+    assert.equal(ksPullPlan(g,tank,packs,[0,3,11]).reason,'不接管');
+    g.player=pc;
+    if(id==='ruins'){
+      const lane=()=>groups.filter(s=>rooms[s[0]].zone===4&&!s.extra);
+      const testLane=n=>{
+        const v=lane();assert.equal(v.length,3);
+        assert.equal(v.reduce((z,s)=>z+s[3],0),1500);
+        for(const s of v){
+          assert.equal(s[4].split(' ').length,n);
+          assert.equal(twPullPack(g,groups.indexOf(s)).length,n);
+        }
+      };
+      testLane(5);
+      assert(twChoose(g,3,10)&&twChoose(g,4,9),'允许进战前换路');testLane(5);
+      assert(twChoose(g,4,10));testLane(5);
+      twConfigure(4,10,19);assert(lane().every(s=>s[4].split(' ').length===6));
+      twConfigure(4,10);assert(lane().every(s=>s[4].split(' ').length===6));
+    }
+  }
+  for(const aff of ['kunhua','jiuying']){
+    const {g,tank,packs,plan}=party('xiong','T3',['taotie',aff],3,'mage',20);
+    assert.equal(plan(),1,'饕餮首组保留观察时间');
+    const decision=()=>ksPullPlan(g,tank,packs,[0,3,11]);
+    const opening=decision();
+    g.ks.sup=100;
+    assert.notDeepEqual(decision(),opening,'有进度后按常规逻辑决策');
+  }
   for(const id of KS_DG){
     const {g,tank,plan,xp}=party(id);
     assert.equal(plan(),3,id+' 高熟练、满状态');
@@ -89,15 +159,23 @@ function trial(){
     result(12,{wipe:true});assert.equal(plan(),1);
     result(12);assert.equal(plan(),3,'正常清怪后恢复');
     tank.name='墨云';xp(8);assert.equal(ksTankStyle(tank),'稳健');
-    // 橙装实穿后平均装等跨过三拉线。先验证高装等，再固定在旧临界值对比性格。
-    assert.equal(plan(),3,'已穿橙装且上一波顺利时可以多拉');
-    for(const u of g.party)u.gear.il=51.9;
-    assert.equal(plan(),2);
-    tank.name='铁山';xp(8);assert.equal(ksTankStyle(tank),'激进');assert.equal(plan(),3);
+    // 装等数字不影响合拉，仍依靠队况、性格、技能冷却和距离决定。
+    assert.equal(g.ks.pullLast.bonus,1);
+    assert.equal(plan(),3,'上一波双拉仅六秒一组，稳健型也可以三拉');
+    // 上一波仅拉一组，保留三拉上限，同时去掉快速清场的鼓励。稳健型此时应少拉一组。
+    result(12,{count:1});
+    assert.equal(g.ks.pullLast.cap,3);
+    assert.equal(g.ks.pullLast.bonus,0);
+    for(const il of [1,51.9,99]){
+      for(const u of g.party)u.gear.il=il;
+      tank.name='墨云';xp(8);assert.equal(ksTankStyle(tank),'稳健');
+      assert.equal(plan(),2,'同等状态下稳健型保守双拉，不受装等标签影响');
+      tank.name='铁山';xp(8);assert.equal(ksTankStyle(tank),'激进');
+      assert.equal(plan(),3,'同等状态下激进型三拉，不受装等标签影响');
+    }
   }
   {
-    const {g,plan,xp}=party();
-    for(const u of g.party)u.gear.il=51.9;
+    const {g,plan,xp}=party('xiong','T2',['taotie','jiuying']);
     xp(8);assert.equal(plan(),2);
     g.ks.go=true;g.t=g.ks.t0+50;assert.equal(plan(),3,'健康时可适度追赶');
     g.player.hp*=.4;assert.equal(plan(),1,'进度压力不能绕过安全条件');
@@ -134,16 +212,23 @@ function trial(){
     assert.equal(plan(),1,'激进型缺打断时也不能连拉治疗怪');
   }
   {
-    const {tank,plan,xp}=party('xuangong','T3',['xiangliu','jiuying'],4,'mage',20);
+    const {g,tank,plan,xp}=party('xuangong','T3',['xiangliu','jiuying'],4,'mage',20);
     tank.name='铁山';xp(12);
+    assert.equal(plan(),1,'玄宫门口首波单拉，防止化蛇同时攻击后排');
+    g.ks.sup=100;
     assert.equal(plan(),2,'高层绞身密集，不把危险的第三组也拖进来');
   }
   {
     const {tank,plan,xp}=party('xiong','T0');
     tank.name='铁山';xp(0);
-    assert.equal(plan(),1,'初见词缀而且装备过低，激进型也应单拉');
+    assert.equal(plan(),2,'健康、初见的激进型可试双拉');
   }
-  assert.equal(party('xiong','T0').plan(),2,'装备偏低不贪第三组');
+  assert.equal(party('xiong','T0').plan(),party('xiong','T2').plan(),'队况相同不按装备标签决策');
+  for(const lv of [17,18,20]){
+    const {plan}=party('xiong','T3',['xiangliu','kunhua'],3,'mage',lv);
+    assert.equal(plan([0,3,13]),3,'近距离可三拉');
+    assert.equal(plan([0,3,13.1]),lv>=18?2:3,'18 层以上长距离三拉收为双拉');
+  }
   assert.equal(party('xiong','T2',['taotie','jiuying']).plan(),2,'高压力词缀降低组数');
   assert.equal(party('ruins','T2',['xiangliu','kunhua'],5).plan(),2,'精英单打');
   assert.equal(party('xiong','T2',['xiangliu','kunhua'],3,'priest').plan(),3,'玩家治疗时按三名队友的爆发判断');

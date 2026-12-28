@@ -284,6 +284,33 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     } break;
   }
 }
+// 秘境长读条和远程弹道在残血目标上容易打空。只有已经拉稳的小怪群才让近战收尾。
+// 玩家点选、可打断读条、易伤、守卫和词缀任务仍优先。只换同组、在射程和视线内的目标。
+function ksRangedAim(g,u,t,foes){
+  if(!g.tw||g.stage.boss||u.pick||u.queue||foes.length<2||
+      t.kind==='boss'||t.sumBy||t.bc?.intr||t.twGuard||t.ksRage||t.ksSoftUntil>g.t||
+      (u.cls!=='mage'&&u.cls!=='hunter')||ksPullGathering(g))return null;
+  // 只维持这次转火实际起读的目标。强制任务、手动点选、避险和失去视线仍可打断它。
+  if(u.cast){
+    if(!u.cast.ksAimed)return null;
+    const b=g.byId[u.cast.tid];
+    return b?.alive&&b.combat&&!b.reset&&b.twIdx===t.twIdx&&foes.includes(b)&&
+      dist(u,b)-b.r<=CLS[u.cls].rng-30&&twFree(g,...plane(u),...plane(b))&&
+      !(g.ks.has.xiangliu&&ksWet(g,b))?b:null
+  }
+  // 炎法炎弹和精准瞄射有读条及弹道，给近战多留一点收尾时间。
+  const windup=u.flags?.khBranch===1&&u.sk?.includes(u.cls==='mage'?'m_bolt':'h_aim');
+  if(t.hp>t.hpMax*(windup?.24:.14)||roleOf(u)!=='dps'||ksExperience(g,u)<7)return null;
+  if(!g.party.some(v=>v!==u&&v.alive&&CLS[v.cls].auto?.melee&&v.target===t.id&&dist(v,t)-t.r<=v.r+MELEE_R))return null;
+  let best=null;
+  for(const e of foes){
+    if(e===t||e.twIdx!==t.twIdx||!e.alive||!e.combat||e.reset||e.sumBy||e.kind==='boss'||
+       e.hp<e.hpMax*.28||dist(u,e)-e.r>CLS[u.cls].rng-30||!twFree(g,...plane(u),...plane(e))||
+       g.ks.has.xiangliu&&ksWet(g,e))continue;
+    if(!best||e.hp>best.hp)best=e
+  }
+  return best
+}
 function botAI(G, u, dt) {
   const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = u.togo = 0; if (u.dash || u.stun > 0) return;
   // 副本只沿用进场寻路。遇敌后根据正在发生的机制反应，不再每秒抽停手或站错位。
@@ -314,6 +341,14 @@ function botAI(G, u, dt) {
       if (md===1 && G.yd && ydGuard(G,u)) return;
       // 已分到站位任务的输出不改走位，仍可在原地向一键选中的紧急目标出手。
       let t0=G.byId[u.target];
+      // 流波收圈后，远程会一直执行站位任务。小鲲死亡或回流时同步更新实际施法目标，
+      // 否则即使 botAct 拿到了首领，castSk 仍在尝试对上一个已消失的小鲲施法。
+      if(G.tw&&G.ks?.has.kunhua&&G.m5?.ta&&boss){
+        const pick=G.byId[u.pick];
+        const active=pick?.alive&&pick.combat&&pick.team===1;
+        t0=active?pick:(ksTarget(G,u,boss,foes)||boss);
+        u.target=t0.id;
+      }
       if(G.khOrder?.focus?.job){
         const next=khOrderTarget(G,u,t0,foes);
         if(next&&next!==t0){t0=next;u.target=next.id}
@@ -348,7 +383,8 @@ function botAI(G, u, dt) {
   if(G.landForces&&!G.seal&&!boss)tg=khForceAim(G,u,foes,tg);
   if(G.courtMarch&&!G.night&&!boss)tg=ntColumnAim(G,u,foes,tg);
   if(G.khOrder?.focus)tg=khOrderTarget(G,u,tg,foes);
-  if (G.ks) tg = ksTarget(G, u, tg, foes) || tg;      /* 山海秘境：转火小鲲、饕餮周压血线 */
+  let ranged;
+  if (G.ks) tg = ksTarget(G, u, tg, foes) || (ranged=ksRangedAim(G,u,tg,foes)) || tg;      /* 山海秘境：转火小鲲、饕餮周压血线 */
   // 原本优先打后排读条怪，跨桥时它可能落后整座桥。坦克照看身边的怪，输出只跟打已经拉稳的。
   const gathering=G.tw && ksPullGathering(G);
   if(gathering && !u.pick && (u===G.tank || ksPullHoldDps(G,u))){
@@ -379,6 +415,7 @@ function botAI(G, u, dt) {
   if (u.skill !== undefined && !khPveParty(G)) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */
   if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
   botAct(G, u, tg, foes, still && u.mx === 0 && u.my === 0);
+  if(ranged && u.cast?.tid===ranged.id)u.cast.ksAimed=true;
 }
 /* 野外的自动战斗。G.autoOpt = {ax, ay, r, mobs, hold}：只在开自动的那个地方附近找怪（不会满地图跑），优先打任务要的怪，
    不主动惹精英和高两级以上的；血少了先歇着；hold（在营地里）时不主动找怪。没有 autoOpt 是测试用的老办法：挑 G.autoMob 里的怪打。 */

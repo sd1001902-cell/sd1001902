@@ -45,27 +45,22 @@ const KH_AUTO_TASK={
 // 秒伤按同等级无走位基准估算，乘各角色的实际天赋倍率、种族和装备。治疗量只记有效治疗。
 function khAutoUnit(W,row,lead,dg){
   const {p,lv,role}=row, c=p.c, tree=khGuildSpecIndex(p,role,row);
-  const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
+  // 先穿好实际装备，连同天赋、种族通过与实时战斗相同的属性计算。
   const kit=row.eq?{eq:row.eq,path:p.kit?.path}:p.kit||{eq:khGuildStarter(p,lv)};
-  const eq=lv>=LV_CAP?khCrewDress(p,kit,role,tree):kit.eq,gear=khGuildEffect(p,lv,eq,role,tree);
-  // 自主出团按档位估计循环增益。实战由各自技能结算，不复用这份折算。
-  const {core,common}=khCrewProgress({...kit,eq},lv);
-  const growth=khRaidGrowth(dg,khGuildIl(eq),gear.counts,core,common);
-  const bonus=1+khCrewBonus(gear.counts)+(core ? .059+.016*(core-1) : 0)+common*.025;
-  const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp);
-  const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
-  const crit=.15+gear.crit+T.crit+(race.crit||0)/100;
+  const eq=lv>=LV_CAP?khCrewDress(p,kit,role,tree):kit.eq;
+  const ch=khPartyChar({cls:c,lv,name:p.n,race:p.r,fac:p.f},tree,khFitKit(p,lv,{...kit,eq}),lv);
+  const T=charStats(ch),{hpMax:max,armor,crit}=T;
   const skill=p.skill??socSkill0(W.seed,p.i,p.p);
   const command=(lead.command??50)/100,tactics=(lead.tactics??50)/100;
   const rank=clamp(.69*skill+.16*command+.15*tactics+.05*(lead.teamwork||0),0,1);
   const avoid=clamp(.43+.56*rank+.026*clamp(row.practice||0,0,8),.43,.985);
-  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*bonus*(.78+.31*rank)*(1+.5*crit)*growth.power;
+  const power=T.pow*(.78+.31*rank)*(1+.6*crit)*(1+T.sec.haste);
   const dmg=role==='tank'?274:role==='heal'?79:({
     warrior:[0,663,672],paladin:[0,0,616],priest:[0,0,714],
     rogue:[812,810,797],hunter:[795,789,810],mage:[806,824,799]
   })[c][tree];
   const healing=c==='paladin'?466:tree===1?709:723;
-  return {i:p.i,max,hp:max,armor,role,avoid,dmg:0,heal:0,reserve:0,taken:growth.taken,
+  return {i:p.i,max,hp:max,armor,role,avoid,dmg:0,heal:0,reserve:0,taken:T.sec.taken,phys:T.sec.phys,
     dps:dmg*T.dmgP*power*(.42+.58*lv/40),
     hps:role==='heal'?healing*T.healP*power*(.65+.35*lv/40):0,
     interrupt:SK[INTR_SK[c]]?.lv<=lv};
@@ -203,7 +198,7 @@ function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
     if(!tank||!heals.some(alive)||!dps.some(alive)){
       why=lost||last||(!tank?'坦克全部倒下':'治疗或输出全部倒下');break
     }
-    hurt(tank,melee*(1-tank.armor)*dt*(.91+R()*.18)*(t>rage?2.5:1),'主坦倒下');
+    hurt(tank,melee*(1-tank.armor)*(tank.phys??1)*dt*(.91+R()*.18)*(t>rage?2.5:1),'主坦倒下');
     if(heroic&&t>=bolt&&!(dragon&&stage>=3)){
       bolt=t+KH_AUTO_HERO.interval;
       const v=pick(units);

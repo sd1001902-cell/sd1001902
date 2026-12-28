@@ -1,9 +1,13 @@
 // 十人幽都与天倾。按副本、周、难度隔离进度。沿用原有装备、背包、旧藏和英雄词条算法。
 const KH_MARCH_ORDER={
  careful:['谨慎','逐组处理，等后排跟上。'],
- standard:['标准','装备足够且全队安全时，合拉相邻守军。'],
- bold:['激进','主动合拉，留意援军与精英的预警。']
+ standard:['标准','全队血线和治疗法力充足时，合拉相邻守军。'],
+ bold:['激进','合拉至多三队。英雄稳住双坦可引发守军交火，连续化解三次追招可破势。']
 };
+function khMarchGuide(id){
+  const guard=id==='youdu'?'幽都脱战快行。交火连中两轮，间隔从8秒减至4秒，落空重置。五连可触发狱阵反击。':'';
+  return '英雄激进 · '+guard+'双坦血量均高于45%，双治疗和至少9人存活。坦克身边受伤守军遭交火，逐轮增强。追招三连成功使首领易伤30%，从15秒延至最多25秒，失误中断。'
+}
 const KH_MARCH_ITEMS={
  youdu:['镇狱铁符','裂枷链坠','卷风大氅','百相骨雕','照影戒','余烬锁链','鬼门扣','缚魂锦','遗火玉','墨骨坠'],
  tianqing:['断岳指环','青鸾坠','踏霜披风','鸣雷砧','司潮戒','天关佩','云纹指环','松风氅','赤玉印','星河珠']
@@ -13,7 +17,7 @@ const KH_MARCH_AFFIX=[['vers','block'],['crit','haste'],['leech','mastery'],['ha
 for(const [dg,names] of Object.entries(KH_MARCH_ITEMS))for(const [k,n] of names.entries()){
   const id='kh_patrol_'+dg+'_'+k,elite=k<6,slot=KH_MARCH_SLOTS[k];
   const source=(dg==='youdu'?'幽都狱':'天倾墟')+' · '+(elite?KH_FORCE_CAPTAINS[dg][k]:'沿途守军');
-  const il=KH_RAID_GEAR[dg][1]-(elite?3:5),q=elite?3:2;
+  const il=(dg==='youdu'?49:53)-(elite?3:5),q=elite?3:2;
   const item={id,n,slot,source,il,q,affix:KH_MARCH_AFFIX[k]||null,lv:40,minLv:40};
   addItem(item);
   const b=ITEM[id],up=il+4,raise=x=>x?Math.max(x+1,Math.round(x*up/il)):0;
@@ -79,29 +83,9 @@ function khLandSaveMarch(g){
 }
 function khMarchSet(ch,dg,v,g=null){
   if(!KH_MARCH_ITEMS[dg]||ntCourtPace(v)!==v||ch!==CH||SAVE.chars[SAVE.cur]!==ch||G!==g)return false;
-  if(g&&(!khLandBinding(g)||g.dgId!==dg||g.state!=='play'))return false;
+  if(g&&(!khLandBinding(g)||g.dgId!==dg||g.state!=='play'||g.seal||g.khRegrouping||raidFighting(g)))return false;
   (ch.khMarch??={})[dg]=v;
   if(g)g.landPace=v;
   if(!saveGame())SAVET=Math.min(SAVET,1);
   return true
-}
-// 仅收敛十人本额外的跨代攻击加成。面板与团本加成的乘积过折点后仍递增，
-// 守军与首领各自结算。换件、混穿不按套装件数跳档，减伤与治疗沿用原计算。
-const KH_MARCH_KNEE={youdu:[6.82,9.18],tianqing:[7.47,9.46]};
-// 只调整沿路的跨档攻击加成，不更改守军以外目标的收益。
-const KH_GUARD_KNEE={youdu:[8.10,11.65],tianqing:[6.56,8.42]};
-function khMarchPower(g,u,target){
-  const raw=u.khRaidPower||1;
-  if(raw<=1||!g.landForces||!u.pow)return 1;
-  const knee=(target?.landKey?KH_GUARD_KNEE:KH_MARCH_KNEE)[g.dgId][g.heroic?1:0];
-  // 幽都可跨两代，普攻及读条同时受急速、暴击和强度影响。只软化超出本档的叠加收益。
-  // 同档基准及额外收益以下保留原值，过折点后期望输出仍递增。
-  if(target?.landKey&&g.dgId==='youdu'){
-    const ref=KH_RAID_GEAR.youdu[1]+(g.heroic?4:0);
-    const il=u.gear?.il||u.il||ref;
-    const rate=(1+(u.sec?.haste||0))*(1+.6*(u.sec?.crit||0));
-    const floor=khGearK(ref)/khGearK(Math.max(il,ref))/raw;
-    return Math.max(floor,Math.min(1,.005+.995*knee/(u.pow*rate)))
-  }
-  return Math.max(1/raw,Math.min(1,.03+.97*knee/u.pow))
 }

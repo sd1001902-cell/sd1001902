@@ -1,26 +1,4 @@
-/* 玩家与队友共用一条副本装等曲线。野外和副本生效，不改变面板、竞技场与战场。 */
-const khGearK=il=>1+Math.max(0,(il||0)-43)*.016;
-const khPveK=(g,il)=>g.kind==='field'||g.kind==='dungeon'?khGearK(il):1;
-// 十人团本的固定装备基准。普通同档六件与常见散件仍按原有强度开荒。
-// 高一代的套装与本代英雄装装等接近，按已激活的跨代套装件数补足差距。
-const KH_RAID_GEAR={youdu:[1,49],tianqing:[2,53],night:[3,57]};
-function khRaidGrowth(id,il,counts,core=0,common=0){
-  const ref=KH_RAID_GEAR[id];
-  if(!ref||!(il>ref[1]))return {power:1,taken:1};
-  const gap=il-ref[1];
-  let pieces=0;
-  for(let t=ref[0]+1;t<=3;t++)if(counts?.[t]>=2)pieces+=counts[t]*(t-ref[0]);
-  const pair=Math.min(3,core,common);
-  const extra=.04*gap+.036*Math.max(0,gap-4)+Math.min(1,gap/3)*(.027*pieces+.055*pair);
-  return {power:1+Math.min(1.25,extra),taken:1-Math.min(.45,.52*extra)};
-}
-// 仅在创建、换装或重绑队员时，从未加成的战斗强度计算。转伤和按实伤派生的伤害不再乘。
-function khRaidEquip(u,il){
-  const f=u.flags||{},k=khRaidGrowth(u.khRaidId,il,f.khSuC,f.khOrT,f.khOrComT);
-  u.pow*=k.power;
-  u.khRaidPower=k.power;
-  u.khRaidTaken=k.taken;
-}
+// 装等仅作装备信息。实战只取真实属性，不按装等、跨代件数或橙装组合再乘倍率。
 /* 装备面板和战斗共用一份换算。只在角色变化时汇总，不在帧循环中查装备表。 */
 function khMainName(cls,role){
   if(role==='heal'||cls==='priest'||cls==='mage')return '智力';
@@ -146,13 +124,12 @@ function khStatSheet(ch){
   const rows=Object.keys(KH_GREEN_N).filter(k=>s[k]||['crit','haste','mastery','vers'].includes(k)).map(k=>
     '<div style="display:grid;grid-template-columns:48px 60px 70px auto;border-bottom:1px solid #41372c;padding:4px 0;align-items:center">'+
     '<b>'+KH_GREEN_N[k]+'</b><span class="dim">+'+(s.rating[k]||0)+'</span><b class="ok">'+pct(khRatingGain(k,s.rating[k]))+'</b><span style="color:#bbb197">'+help[k]+'</span></div>');
-  const w=s.weapon,gearK=Math.round((khGearK(st.il)-1)*100);
+  const w=s.weapon;
   let weapon='';
   if(w)weapon=CLS[ch.cls].auto?'普攻间隔 '+(w.iv*s.speed).toFixed(2)+' 秒　基础伤害 '+w.min+'–'+w.max:'法师靠法术攻击，法杖提供属性，无普攻';
   return '<div style="width:520px;max-width:100%;font-size:12px;line-height:1.45;text-align:left">'+
     '<div class="gold" style="margin-bottom:4px">'+s.primaryName+' '+st.power+'　耐力 '+st.sta+'　护甲 '+s.armor+'　物理减伤 '+pct(st.armor)+'</div>'+
     '<div style="color:#cdbfa7">'+weapon+(weapon?'　':'')+'公共冷却 '+(GCD*s.speed).toFixed(2)+' 秒</div>'+
-    (gearK>0?'<div class="ok">装等 '+st.il+'：伤害、治疗、护盾再 +'+gearK+'%（野外和副本）</div>':'')+
     '<div class="dim" style="display:grid;grid-template-columns:48px 60px 70px auto;margin-top:9px"><span>属性</span><span>装备点</span><span>绿字加成</span><span>效果</span></div>'+rows.join('')+
     '<div class="dim" style="margin-top:7px">暴击、急速、精通、全能、回蓝、破甲分别按全身点数换算。基础加成前 10% 多得 30%，接下来的 10% 多得 15%，超出部分照常计算。换装时请看对比差值。</div></div>'
 }

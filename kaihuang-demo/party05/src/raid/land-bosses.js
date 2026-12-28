@@ -89,7 +89,17 @@ const KH_LAND_BEATS={
       }
       case 'tq_chiyou':
         q.plus=Math.max(0,3-s.taken.size)*.045;plant(g,b,s,q,[...splash(1),old.fog]);break;
-      case 'tq_gonggong':ring(b.arena,175,g.heroic?4:3);break;
+      case 'tq_gonggong':{
+        // 让集合点沿内圈朝本次落点转动。治疗进圈后仍能照顾柱前的坦克。
+        const v=b.arena,dir=datan2(b.y-v.y,b.x-v.x);
+        ring(g.heroic?pt(v,dir,Math.min(140,dist(v,b))):v,175,g.heroic?4:3);
+        if(g.heroic){
+          // 优先让靠近金圈的人处理，留一个替补。剩余近战不必跟着来回跑。
+          const cost=u=>dist(u,q.points[0])+(CLS[u.cls].auto?.melee?65:0);
+          q.shelter=team.filter(u=>u!==g.tank).sort((u,w)=>cost(u)-cost(w)).slice(0,q.need+1)
+        }
+        break
+      }
     }
     const action=q.water?'进泉雾':q.avoid?'离开红圈':q.need+' 人进金圈';
     khCall(g,'landBeat',q.name+' · '+action);
@@ -98,6 +108,7 @@ const KH_LAND_BEATS={
   function resolve(g,b,s,a,q){
     const team=g.party.filter(valid).filter(u=>u.id!==q.skip);
     const on=u=>q.points.some(p=>dist(p,u)<=q.r);
+    const before=a.stats.hit;
     const n=team.filter(on).length,miss=q.need&&n<q.need;
     let k=.19+.035*a.phase+(g.heroic?.045:0)+(q.plus||0);
     if(s.id==='tq_xiangliu')k+=Math.min(.15,s.necks.length*.055);
@@ -113,6 +124,29 @@ const KH_LAND_BEATS={
       if(bad||dry){a.stats.hit++;if(u===g.player)khReviewFault(g,s.id)}
       const extra=bad?.33:dry?.12+.02*Math.min(9,u.thirst||0):0;
       hurt(g,b,u,Math.min(.82,(isTank(g,u)?.58:1)*k+extra),q.name)
+    }
+    // 分摊满足人数，避圈或进泉最多两人失误。连胜时刷新时长，易伤不叠层。
+    if(a.counter&&g.state==='play'){
+      const c=a.counter,ok=!miss&&a.stats.hit-before<=2&&khMarchReady(g);
+      if(ok){
+        c.n++;
+        if(c.n>=3){
+          const duration=Math.min(25,15+(c.n-3)*5);
+          c.until=g.t+duration;a.stats.openings=(a.stats.openings||0)+1;
+          // 幽都的第五次和以后连续化解追招时，狱阵逆转。保留收尾和场地保护，不替玩家补刀。
+          let recoil=0;
+          if(g.ydRaid&&c.n>=5&&b.alive&&b.combat&&!b.reset&&!b.fly&&!s.belly&&!s.wind&&b.hp>.16*b.hpMax&&
+             !g.yd?.twin&&!s.dig&&!s.wave&&!s.cast&&!s.drum&&!s.link&&!(b.vulnT>0)){
+            const ward={id:0,team:1,kind:'trap',x:b.x,y:b.y,dmg:0};
+            recoil=dealDmg(g,ward,b,Math.round(b.hpMax*.08),{raw:1,nocrit:1,khExtra:1,khWeapon:1,khN:'狱阵逆转'});
+            if(recoil>0){
+              a.stats.recoils=(a.stats.recoils||0)+1;
+              ev(g,{k:'khCrossfire',t:b.id,v:recoil,recoil:true})
+            }
+          }
+          khCall(g,'landCounter',q.name+(recoil>0?' · 狱阵逆转':'')+' · 破势'+duration+'秒',1)
+        }else khCall(g,'landCounter',q.name+' · 反制 '+c.n+'/3',1)
+      }else{c.n=0;c.until=0;khCall(g,'landCounter',q.name+' · 反制中断',-1)}
     }
     a.event=null;
     if(q.repeat){
@@ -218,6 +252,7 @@ const KH_LAND_BEATS={
       prev.init?.(g,b,s);
       if(!g.ks&&g.raid&&(g.dgId==='youdu'||g.dgId==='tianqing'))
         s.landPlan={rest:g.t+3,next:g.t+18,swing:g.t+9,phase:1,stats:{cast:0,hit:0,crush:0,missed:0}}
+      if(s.landPlan&&g.landForces&&g.heroic&&g.landPace==='bold')s.landPlan.counter={n:0,until:0};
       if(s.landPlan&&g.heroic&&g.dgId==='tianqing'&&TQ_RELAY[id]){
         s.landPlan.sky=khRaidSequence(g,[.81,.53,.24],14,26);
         Object.assign(s.landPlan.stats,{combos:0,relay:0,breach:0,covered:0,saved:0,unresolved:0,backups:0,ward:0})
@@ -234,6 +269,13 @@ const KH_LAND_BEATS={
       const links=s.times?.length;
       prev.tick?.(g,b,s,dt);
       if(g.bp===s&&b.alive&&g.state==='play')advance(g,b,s,a,{wind,drum,ram,duel,wave,song,back,belly,dive,fog,jump,dig,links});
+    };
+    // 先应用原有的首领保护和场景限制；反射伤害不重复结算易伤。
+    plan.damage=function(g,b,s,src,tg,v,opt){
+      const n=prev.damage?.(g,b,s,src,tg,v,opt)??v;
+      const c=s.landPlan?.counter;
+      if(!c||c.until<=g.t||src?.team!==0||opt?.khEcho||tg?.reset||!tg?.combat)return n;
+      return tg===b||s.all?.includes(tg)?n*1.30:n
     };
     plan.heal=function(g,b,s,src,tg,v,opt){
       const earned=prev.heal?.(g,b,s,src,tg,v,opt)??v;
@@ -257,8 +299,15 @@ const KH_LAND_BEATS={
         }
       }
       // 避柱、避浪和水涡优先，平时的逆流站位让给集合。
-      if(q&&id==='tq_gonggong'&&!s.ram&&!s.wave&&(!s.eddy||dist(u,s.eddy)>s.eddy.r+8))
-        return duty(g,b,s,u,q)||prev.duty?.(g,b,s,u);
+      if(q&&id==='tq_gonggong'){
+        if(!s.ram&&!s.wave&&(!s.eddy||dist(u,s.eddy)>s.eddy.r+8)){
+          // 分工不能替代实际进圈。若有人倒地或最后两秒仍缺人，其余队员照常补位。
+          if(q.shelter&&!q.shelter.includes(u)&&q.shelter.filter(valid).length>=q.need&&
+            (q.at>g.t+2||g.party.filter(v=>valid(v)&&dist(v,q.points[0])<=q.r).length>=q.need))
+            return prev.duty?.(g,b,s,u)||0;
+          return duty(g,b,s,u,q)||prev.duty?.(g,b,s,u)
+        }
+      }
       return prev.duty?.(g,b,s,u)||duty(g,b,s,u,q)
     };
     plan.ground=function(c,g,b,s,t){
@@ -294,6 +343,10 @@ const KH_LAND_BEATS={
         label(c,p,q.name+' '+(q.need?n+'/'+q.need+' ':'')+time,q.avoid?'#ffbc9a':'#fff4ae',-q.r*VIEW.z*KY-3);
       }
       const job=a?.cadence?.job;
+      // 机制预警优先，空档再显示剩余破势时间。
+      if(a?.counter?.until>g.t&&!q&&!job&&!a.sky?.job&&!a.rupture&&!a.loose&&
+          !s.wind&&!s.wingFault&&!s.dig&&!s.belly&&!s.cast&&!s.duel&&!b.fly)
+        label(c,b,'破势 '+Math.ceil(a.counter.until-g.t)+'秒','#9eead8',-94);
       if(id==='t_lei'&&s.wingFault&&!s.wind&&!job&&!a?.rupture)label(c,b,'羽阵 1/2 · 再错崩塌','#ffc078',-72);
       if(a?.loose)label(c,b,'失控横扫 '+Math.max(0,a.loose.next-g.t).toFixed(1),'#ff8568',-105);
       if(a?.rupture)label(c,b,a.rupture.rescue+' '+Math.max(0,a.rupture.at-g.t).toFixed(1),'#ff967b',-83);

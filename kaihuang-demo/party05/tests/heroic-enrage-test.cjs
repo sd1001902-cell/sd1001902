@@ -127,6 +127,30 @@ function run(){
     checks++;
   }
   assert.equal(checks,24);
+  // 折翼后无输出也不会停机制。黑焰和龙爪继续找活着的队员，避开当前坦。
+  for(const heroic of [false,true]){
+    const {g,b}=scene('night','nt_dragon',heroic),n=g.night;
+    n.breach={};n.stage=2;
+    b.target=g.tanks[0].id;
+    for(const p of g.party)if(roleOf(p)==='dps'){p.alive=false;p.hp=0}
+    ntDawnBrand(g,b,n);
+    assert.equal(new Set(n.drake.fires.map(x=>x.by)).size,2);
+    for(const f of n.drake.fires)assert(g.byId[f.by].alive&&f.by!==b.target);
+    ntDawnClutch(g,b,n);
+    assert(g.byId[n.drake.grip.by].alive&&n.drake.grip.by!==b.target);
+  }
+  // 交接到位才缓解原坦减疗。站错与缺坦都不能获得同等收益。
+  {
+    const {g,b}=scene('night','nt_count',true),[u,off]=g.tanks;
+    if(!g.night)ntStart(g,b);
+    const s=g.night.court;
+    assert(s.clock);
+    s.trial={u,off,mode:'swap',at:g.t};
+    b.target=u.id;assert.equal(ntCourtHeal(g,b,u,100),27);
+    b.target=off.id;assert.equal(ntCourtHeal(g,b,u,100),45);
+    off.alive=false;assert.equal(ntCourtHeal(g,b,u,100),27);
+    g.t+=2;assert.equal(ntCourtHeal(g,b,u,100),100);
+  }
   // 正式入口的黑龙在普通难度仍按原来 270 秒灭团，英雄只校验阶段时间。
   for(const heroic of [false,true]){
     const {g,b}=scene('night','nt_dragon',heroic);

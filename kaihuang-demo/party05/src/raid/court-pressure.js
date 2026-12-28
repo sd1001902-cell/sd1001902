@@ -3,8 +3,8 @@
 const NT_BREAKER={
   nt_gargoyle:['石翼夹击','split',.76,.52,.52],
   nt_wolf:['嗜血反扑','swap',.83,.67,.64],
-  nt_count:['猩红追刺','swap',.77,.62,.56],
-  nt_witch:['倒影反刺','pair',.80,.67,.65],
+  nt_count:['猩红追刺','swap',.77,.58,.51],
+  nt_witch:['倒影反刺','pair',.86,.71,.69],
   nt_rider:['亡骑回斩','swap',.83,.68,.66],
   nt_siren:['断音','heal',.71,.54,.51],
   nt_king:['篡位','swap',.84,.71,.66]
@@ -49,7 +49,9 @@ function ntCourtHeal(g,b,v,amt){
   if(!s?.clock)return amt;
   if(q?.u===v&&g.t>=q.at-1.6&&g.t<q.at+1.15){
     const protectedNow=q.mode==='split'&&g.night.broken?.horn||q.mode==='pair'&&g.night.weak>g.t;
-    return amt*(protectedNow?.70:q.mode==='heal'?.52:.27)
+    // 双坦确实提前站开、合接或成功换嘲时，给原坦留出回治疗的窗口。失守仍按原规则。
+    const ready=q.mode!=='heal'&&ntCourtCheck(g,b,g.night,q);
+    return amt*(protectedNow?.70:q.mode==='heal'?.52:ready?.45:.27)
   }
   return amt
 }
@@ -60,10 +62,15 @@ function ntCourtSetup(g,b,n,s){
   const u=g.tanks.find(v=>v.alive&&b.target===v.id)||g.tanks.find(v=>v.alive);
   if(!u)return;
   const off=g.tanks.find(v=>v!==u&&v.alive);
+  // 伯爵两层撕裂的正常交接可能刚用掉嘲讽。保留原有阶段任务，短暂让出换手技能的冷却。
+  if(b.mob==='nt_count'&&off&&off.cds[TANK_TAUNT[off.cls]]>4.7&&g.t<(z.swapWait??=g.t+3))return;
+  z.swapWait=null;
   const [name,mode,pulse,open,cut]=NT_BREAKER[b.mob];
   const hint={split:'双坦拉开',swap:'重击换坦',pair:'双坦合接',heal:'原坦抬过半血'}[mode];
   const stage=z.queue.shift();
   s.trial={u,off,name,mode,pulse,open,cut,stage,at:g.t+4.7,hint};
+  // 同一波追刺的震荡和换坦期间不再新点鲜血沸腾，已点名者照常排池。
+  if(b.mob==='nt_count')n.manor.boil=Math.max(n.manor.boil,g.t+7.5);
   z.notBefore=g.t+27;s.next=Math.max(s.next,g.t+14);
   ntCourtTrialCall(g,s,'trials',name+' · '+hint+'，先盾原坦');
 }
@@ -179,7 +186,7 @@ function ntCourtSupport(g,b,n,s,hit){
   }else if(q.kind==='mirror'){
     const list=liveP(g).filter(v=>v.id!==q.owner&&!isTank(g,v)&&dist(v,q.z)<=q.r);
     if(list.length<2){
-      for(const u of g.party)hit(g,b,u,.34,'镜心失守');
+      for(const u of g.party)hit(g,b,u,.46,'镜心失守');
       // 守镜失误只受团伤，拾片失败另由主机制记一次烙印。
     }else for(const u of list)hit(g,b,u,.82/list.length,'守镜')
   }

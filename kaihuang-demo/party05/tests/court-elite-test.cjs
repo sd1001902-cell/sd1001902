@@ -51,19 +51,12 @@ function trial(){
     const low=cap.hp;
     ntLifeFinish(g,sister,crypt,{t:0,dur:1});assert.equal(cap.hp,low);
     ntLifeFinish(g,sister,crypt,{t:1,dur:1});assert.equal(cap.hp-low,Math.round(.08*cap.hpMax));
-    const ref=KH_RAID_GEAR.night[1]+(heroic?KH_HERO_IL_BONUS:0);
-    let last=0;
-    for(let i=0;i<=120;i++){
-      const il=ref+i/10,raw=khRaidGrowth('night',il).power;
-      const eff=raw*ntCourtPierce(il,heroic,true);
-      assert(eff+1e-8>=last);last=eff;
-      const old=Math.max(1,khRaidGrowth('night',ref).power*(1+Math.min(.52,.19*(il-ref)))/raw);
-      assert.equal(ntCourtPierce(il,heroic),old);
-    }
-    const p=g.player;
-    g.night={type:'nt_dragon'};assert.equal(ntCourtPower(g,p,vl,{}),1);
+    // 在同一个守军上固定面板，只改平均装等标签。
+    const p=g.player;vl.combat=true;g.rnd=()=>.9999;
+    const hit=il=>{p.gear={...p.gear,il};vl.hp=vl.hpMax;return dealDmg(g,p,vl,160,{nocrit:1})};
+    const first=hit(42);assert(first>0);assert.equal(hit(58.1),first);assert.equal(hit(80),first);
   }
-  console.log('通过 · 普通与英雄，酒池圈内外、双圈重叠、吸血上限、安息颂歌、守军加成、首领系数与黑龙排除');
+  console.log('通过 · 普通与英雄，酒池圈内外、双圈重叠、吸血上限、安息颂歌、守军无隐藏破甲');
 }
 const disk=new Map(),clock={now:new Date(2027,0,3,23,59).getTime()};
 const env={assert,console,clock,Date:class extends Date{

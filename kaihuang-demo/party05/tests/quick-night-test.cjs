@@ -29,6 +29,36 @@ function verify(){
     function pick(key){return scan().orders.find(o=>o.key===key)}
     return {g,b,n,s:n.court,scan,pick}
   };
+  // 伯爵换坦不抢回，不刷新冷却。镜心排除拾片者。
+  {
+    const {g,b,n,s}=scene('nt_count',true);
+    const [a,f]=g.tanks,cd=TANK_TAUNT[f.cls];
+    g.t=40;b.hp=b.hpMax*.75;g.khDuty.wave=null;
+    f.cds[cd]=10;n.manor.boil=g.t+2.2;
+    ntCourtSetup(g,b,n,s);
+    assert(!s.trial&&s.clock.queue[0]===0&&s.clock.swapWait===43);
+    g.t=43;ntCourtSetup(g,b,n,s);
+    assert(s.trial.u===a&&s.trial.off===f&&s.trial.mode==='swap');
+    assert.equal(n.manor.boil,50.5);
+    assert.equal(f.cds[cd],10);assert.equal(s.clock.queue.length,0);
+    b.target=f.id;n.manor.bleeds[f.id]={level:2};
+    const orig=castSk;let uses=0;
+    castSk=function(g,u,k){if(k===TANK_TAUNT[a.cls])uses++};
+    NT_MANOR.duty(g,b,n,a);
+    assert.equal(uses,0);ntCourtFinish(g,s);NT_MANOR.duty(g,b,n,a);
+    assert.equal(uses,1);castSk=orig;
+    const x=scene('nt_witch',true),m=x.g.party.filter(v=>!isTank(x.g,v)),z={x:x.b.x,y:x.b.y};
+    const owner=m[0].id;
+    const mirror=()=>{
+      const hits=[];x.s.support={kind:'mirror',j:{owner},z,r:80,t:9,at:9};
+      ntCourtSupport(x.g,x.b,x.n,x.s,(g,b,u,k,name)=>hits.push([u.id,k,name]));
+      return hits
+    };
+    m[0].x=m[1].x=z.x;m[0].y=m[1].y=z.y;
+    const failed=mirror();assert(failed.length===10&&failed.every(v=>v[1]===.46));
+    m[2].x=z.x;m[2].y=z.y;
+    const passed=mirror();assert(passed.length===2&&passed.every(v=>v[1]===.41&&v[0]!==owner));
+  }
   for(const heroic of [false,true]){
     {
       const {g,b,n,s,scan,pick}=scene('nt_gargoyle',heroic);

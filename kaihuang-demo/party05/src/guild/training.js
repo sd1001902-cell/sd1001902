@@ -64,16 +64,15 @@ function khTrainUpgrade(p,who,choices,R,t){
   }
   return null;
 }
-// 沿用每日个人训练的轻量结算。分档是可尝试的上限，不能凭装等直接领到该层奖励。
-function khTrainRun(il,best,skill,kind,R){
-  const [floor,cap]=il<45?[2,2]:il<49?[2,5]:il<53?[5,9]:il<57?[9,13]:[13,16];
+// 按限时实绩逐层尝试。装等数值不参与选层或成功率计算。
+function khTrainRun(best,skill,kind,R){
+  const floor=KS_MIN,cap=16;
   const active=KH_TRAIN_TEMPO[kind]||1;
-  const target=clamp(Math.max(floor,Math.min(cap,best||0))+1, floor, cap);
+  const target=clamp((best||0)+1,floor,cap);
   const push=clamp(.34+.36*skill+(active-1)*.85,.18,.90);
   const layer=R()<push?target:Math.max(floor,target-1-Math.floor(R()*2));
-  const strain=Math.max(0,ksIl(Math.min(KS_LOOT_TOP,layer))-il);
-  const clear=clamp(.95+.13*skill-.043*strain-.01*(layer-2),.50,.98);
-  const win=R()<clear,timed=win&&R()<clamp(.57+.33*skill-.046*strain+(best>=layer?.08:0),.18,.94);
+  const clear=clamp(.95+.13*skill-.01*(layer-2),.50,.98);
+  const win=R()<clear,timed=win&&R()<clamp(.57+.33*skill+(best>=layer?.08:0),.18,.94);
   return {layer,win,timed};
 }
 function khTrainDay(W,p,d,lv,g,now){
@@ -90,10 +89,10 @@ function khTrainDay(W,p,d,lv,g,now){
   const role=TREE[p.c]?.[botTree(p.c,p.n)]?.role||'dps',who={cls:p.c,lv,role,eq:kit.eq};
   const best=khTrainDungeon(lv);
   const chance=({show:.95,vet:.93,help:.9,chat:.8,trade:.65,chill:.55,new:.7})[kind]||.78;
-  // 按个人历史与实装选层。每天最多一趟训练，地图轮换，失败不发副本装备。
+  // 按个人历史选层。每天最多一趟训练，地图轮换，失败不发副本装备。
   const turn=(p.train?.runs||0)+p.i;
   const run=g.auto?.five!==false&&KS_ON&&lv===LV_CAP?
-    khTrainRun(khGuildIl(kit.eq),kit.path?.best||0,socSkill(p),kind,R):null;
+    khTrainRun(kit.path?.best||0,socSkill(p),kind,R):null;
   const ks=run?.layer||0;
   const dg=ks?KS_DG[turn%KS_DG.length]:g.auto?.five!==false&&best&&R()<chance?best:'';
   const friends=khBondTrip(g,p,d,lv,dg,t)||[];

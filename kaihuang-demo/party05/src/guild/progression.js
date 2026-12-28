@@ -7,17 +7,17 @@ function khCrewCount(mask){
   return n;
 }
 function khCrewProgress(kit,lv=LV_CAP){
-  const h=kit?.path||{}, il=kit?.eq?khGuildIl(kit.eq):0;
+  const h=kit?.path||{};
   const runs=h.runs||0,best=h.best||0,hero=khCrewCount(h.heroic),all=h.normal|h.heroic;
   const clears=KH_CREW_RAIDS.map((_,i)=>khCrewCount(all>>8*i&255));
-  // 已满 50 的旧队友沿用核心资格。多次跟队通关的伙伴在 48 可提前激活。
+  // 只认已保存的阶位与个人实绩。更换装备、调整装等或临时借装都不能解锁或升阶。
   let core=0,common=0;
   if(lv>=LV_CAP){
-    core=Math.max(h.core||0,il>=KH_BOT_ORANGE_IL||il>=48&&runs>=5?1:0);
-    if(il>=52&&clears[1]===8)core=Math.max(core,2);
-    if(core>=2&&il>=56&&hero>=4)core=3;
+    core=Math.max(h.core||0,runs>=5?1:0);
+    if(core&&clears[1]===8)core=Math.max(core,2);
+    if(core>=2&&hero>=4)core=3;
     common=h.common||0;
-    if(il>=54&&clears[2]===8)common=Math.max(common,1);
+    if(core&&clears[2]===8)common=Math.max(common,1);
     if(common&&(best>=12||hero>=8))common=Math.max(common,2);
     if(common>=2&&best>=15&&hero>=8)common=3;
   }

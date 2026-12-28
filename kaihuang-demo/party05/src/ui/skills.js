@@ -89,7 +89,7 @@ function skpLists() {
 function skpSkillText(id,st) {
   const f=st.flags, d=SK[id].d.replace(/^读条 [\d.]+ 秒，/,'');
   // 护盾写实得的数：装等加成进战斗才乘，护佑套装的护盾加成也算上，写法照 khV2MenuCost
-  const pow=st.pow*khGearK(st.il), u={...st,alive:true};
+  const pow=st.pow, u={...st,alive:true};
   const ward=(key='p_ward')=>700*(1+skb(st,'p_ward','dmg'))*pow*khSuWardMul({kind:'field',state:'play',player:u,byId:{}},u,key)*(f.khBranch?khPathPower(st,f.khBranch-1).ward:1);
   switch(id){
     case 'pl_strike': if(f.khBranch===1)return d+'主修守誓时，野外和副本中出手更勤，每下伤害只有七成。';break;

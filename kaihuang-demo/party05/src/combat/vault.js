@@ -190,7 +190,10 @@ function m6FarSpot(G, u) {      // 离队友和首领都远、又不贴墙角的
   for (let i = 0; i < 16; i++) for (const k of [1, 1.8]) { const a = i * TAU / 16; g.x = u.x + dcos(a) * 160 * k; g.y = u.y + dsin(a) * 160 * k; clampB(G, g);
     if(gate!=null&&(!twIn(gate,...plane(g))||!twFree(G,...plane(u),...plane(g))))continue;
     let md = 1e9; for (const p of G.party) if (p.alive && p !== u) md = Math.min(md, len2(p.x - g.x, p.y - g.y)); if (B && B.alive) md = Math.min(md, len2(B.x - g.x, B.y - g.y) * 1.2);
-    const sc = md - len2(g.x - u.x, g.y - u.y) * .15; if (sc > bs) { bs = sc; best = { x: g.x, y: g.y } } }
+    // 高层巴蛇循迹与伏听可能连续出现。与队友已有足够距离时优先横向带位，
+    // 给冲锋后的回队与下一次站定留出余量，不把首领一路带到平台另一端。
+    const far=gate!=null&&G.ks?.lv>=15?Math.max(0,md-460)*1.6:0;
+    const sc = md - len2(g.x - u.x, g.y - u.y) * .15 - far; if (sc > bs) { bs = sc; best = { x: g.x, y: g.y } } }
   return best||{x:u.x,y:u.y};
 }
 function m6CleanSpot(G, e) {      // 首领该挪到哪：离它 230 码左右、首领落脚的地方和坦克站的地方（再往外 70 码，首领追到跟前正好停在落脚处）都离火远、离队友远

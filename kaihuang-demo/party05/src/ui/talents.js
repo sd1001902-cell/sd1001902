@@ -12,7 +12,7 @@ function talTreeNow() {
 // 护印的 200 是强度 1、装等加成 1 时的数，页面上换成自己现在每点实际能挡多少（combat/talents.js 的 pl_judge）
 function talText(t) {
   if (t.flag !== 't_sealward') return t.d;
-  const st = charStats(CH); return t.d.replace('200', Math.round(200 * st.pow * khGearK(st.il)));
+  const st = charStats(CH); return t.d.replace('200', Math.round(200 * st.pow));
 }
 function talPageHtml() {
   khPathOwner();

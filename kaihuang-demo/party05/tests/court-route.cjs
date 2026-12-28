@@ -1,6 +1,6 @@
 'use strict';
-// GRADE=0|1|2 SEED=45119 PACE=standard node tests/court-route.cjs [index.html] [--heroic]
-// 同一阵容，先穿整套普通与英雄实物。额外一档仅在隔离的 VM 中按游戏原升档公式生成。
+// PROFILE=t2h0|t2h1|t3n1|t3h1|t3max SEED=45119 PACE=standard node tests/court-route.cjs [index.html] [--heroic]
+// 只穿物品表里的实装。橙武不占两件橙装名额。一橙为一阶核心。双满阶为核心、通用各三阶。
 // 逐帧按活跃敌人的种类计时，合拉不重复记。时间从入口到确认尾王击杀，包括失败尝试。
 // 贯通回归。场外导航、场内操作、周进度记录均调用游戏函数，无瞬移、清怪或改血量。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
@@ -12,37 +12,28 @@ const raw=file?fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* part
 const src=read('tests/heroic-gear-sim.cjs'),kit=src.slice(src.indexOf('  function outfit('),src.indexOf('  function fight('));
 function run(){
   loadGame();
-  const key='T3',order=raidBosses('night');
-  const tiers=grade+(heroic?1:0);
+  const [tier,heroGear,core,common]=profileFittings;
+  const key='T'+tier,order=raidBosses('night');
+  const path={core,common};
   function equip(cls,spec){
-    const unit=outfit(key,cls,spec),base=charStats(unit).il;
-    for(const slot of Object.keys(unit.eq)){
-      let id=unit.eq[slot];
-      if(tiers>0)id=khHeroItemId(id);
-      for(let tier=2;tier<=tiers;tier++){
-        const old=ITEM[id],il=old.il+KH_HERO_IL_BONUS, next=old.id+'_trial';
-        if(!ITEM[next]){
-          const grow=n=>n?Math.max(n+1,Math.round(n*il/old.il)):0;
-          const green=Object.fromEntries(Object.entries(old.green).map(([k,v])=>[k,grow(v)]));
-          addItem({...old,id:next,il,green,pow:grow(old.pow),arm:grow(old.arm),sta:grow(old.sta),
-            ...(old.wt?{wmin:grow(old.wmin),wmax:grow(old.wmax)}:{})});
-        }
-        id=next;
-      }
+    const unit=outfit(key,cls,spec);
+    for(const slot of SLOTS){
+      const base=unit.eq[slot],id=heroGear?khHeroItemId(base):base;
+      assert(ITEM[id]&&!id.includes('_trial')&&khCanSlot(unit,ITEM[id],slot),id);
+      if(heroGear)assert.notEqual(id,base,'缺少在服英雄物品 '+base);
       unit.eq[slot]=id;
-      assert(khCanSlot(unit,ITEM[id],slot),cls+' '+slot+' '+id);
     }
-    assert.equal(khSetCount(unit,3),6);
-    assert(Math.abs(charStats(unit).il-base-tiers*4)<.01,'装等差异');
+    assert.equal(khSetCount(unit,tier),6);
     return unit;
   }
   const ch=equip('hunter',0);
+  khPartyEquip(ch,0,{eq:{...ch.eq},path:{...path}},40);
   SAVE.chars.length=0;addChar(ch);socWorld();
   const q={drafts:{},preferred:{},faces:new Map(),heroic};
   MEET.roster(q,'night',0);MEET.fill(q);
   for(const m of q.B)if(!m.self){
     m.x=.82;
-    const p=khBotProfile(CH,m.id,m.n,m.c,m.r,40),gear={eq:equip(m.c,m.sp).eq,lv:40,log:[],seen:[]};
+    const p=khBotProfile(CH,m.id,m.n,m.c,m.r,40),gear={eq:equip(m.c,m.sp).eq,path:{...path},lv:40,log:[],seen:[]};
     if(p.key)(CH.khCrewGear||={})[p.key]=gear;else p.p.kit=gear
   }
   CH.meetStone={'10_0':q.B,pick10:0};
@@ -58,18 +49,31 @@ function run(){
   assert(g.party.length===10&&g.tanks.length===2&&g.heals.length===2);
   for(const u of g.party)if(u!==p)for(const id of order)u.khCrewXP[id]=11;
   assert.equal(g.bossU.length,8);
-  const team=g.party.map(u=>({cls:u.cls,role:roleOf(u),tree:u.tree,il:u===p?charStats(ch).il:u.il,power:u.pow,scale:u.khRaidPower}));
-  console.log('阵容',seed,heroic,grade,pace,team.map(u=>u.cls+':'+u.il).join(' '));
-  // 团员照常自动穿已解锁的生效橙装。这些物品沿用固定装等，进场核对所有其余部位。
-  for(const u of g.party){
-    if(u===p)continue;
-    const original=Object.values(u.gear.guildBase.eq);
-    assert.equal(original.length,SLOTS.length);
-    assert(Math.abs(khGuildIl(u.gear.guildBase.eq)-charStats(ch).il)<.11,'基础套装未生效');
-    assert(Math.abs(u.il-charStats(ch).il)<1,'实穿跨度异常');
-    if(gearOnly&&u===g.tank)console.log('坦克',Object.values(u.gear.eq).join(','));
+  const baseline=new Map();
+  function checkWear(u){
+    const me=u===p,eq=me?ch.eq:u.gear.eq,ti=me?0:u.tree;
+    const ids=SLOTS.map(s=>eq[s]);
+    const oranges=ids.filter(id=>ITEM[id]?.khOrange);
+    assert.equal(oranges.length,Number(!!core)+Number(!!common),u.cls+' 橙装总数');
+    if(core)assert(oranges.includes(khOrangeId(u.cls,ti)));
+    if(common)assert(oranges.includes(khOrangeComId(u.cls)));
+    assert.equal(u.flags.khOrT||0,core,u.cls+' 核心阶数');
+    assert.equal(u.flags.khOrComT||0,common,u.cls+' 通用阶数');
+    assert.equal(khSetCount({cls:u.cls,lv:40,eq},tier),6);
+    if(!baseline.has(u)){
+      const expected=equip(u.cls,ti);
+      for(const slot of SLOTS){
+        const id=eq[slot];
+        assert(ITEM[id]&&!id.includes('_trial'));
+        if(!ITEM[id].khOrange)assert.equal(id,expected.eq[slot],u.cls+' '+slot);
+      }
+      baseline.set(u,ids);
+    }else assert.deepEqual(ids,baseline.get(u),u.cls+' 装备在测试中发生变化');
+    return {cls:u.cls,role:roleOf(u),tree:ti,il:khGuildIl(eq),power:u.pow,core,common,items:ids};
   }
-  if(gearOnly)return;
+  const team=g.party.map(checkWear);
+  console.log('阵容',seed,heroic,profile,pace,team.map(u=>u.cls+':'+u.il).join(' '));
+  if(gearOnly){console.log('GEAR '+JSON.stringify({profile,team}));return}
   const warnings={},stats={},timing={},waves=[],attempts=[],seenGroups=new Set(),bosses=[],wiped=[],deaths=[],districtTime={};
   let wave=null,active=null,nextLog=60,clearAt=0;
   const rnd=x=>+x.toFixed(2);
@@ -81,6 +85,7 @@ function run(){
     if(heavy){
       name=heavy.mob;
       if(!active||active.id!==name){
+        g.party.forEach(checkWear);
         active={id:name,start:rnd(g.t),phases:[],end:0,kill:false};attempts.push(active)
       }
       const c=g.night?.court;
@@ -112,7 +117,7 @@ function run(){
     return name;
   }
   function dump(){
-    console.log('REPORT '+JSON.stringify({grade,heroic,seed,pace,team,clearAt:rnd(clearAt||g.t),won:drops.length===8,wipes,
+    console.log('REPORT '+JSON.stringify({grade,heroic,seed,pace,team,profile,clearAt:rnd(clearAt||g.t),won:drops.length===8,wipes,
       timing:Object.fromEntries(Object.entries(timing).map(([k,v])=>[k,rnd(v)])),districtTime,attempts,bosses,waves,
       deaths,wiped,drops,visited:[...visited],pulls:[...pulls],groups:[...seenGroups],stages:[...stages],vessels,
       stats,warnings,posts:{elite:[...g.courtProgress.elite],clear:[...g.courtProgress.clear],dead:g.courtProgress.dead.size},interrupts:g.st.intr,elapsedMS:wallNow()-clockStart}));
@@ -251,8 +256,12 @@ function run(){
 const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
 let seed=455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const grade=Number(process.env.GRADE||0),pace=process.env.PACE||'standard';
-assert([0,1,2].includes(grade));assert(['careful','standard','bold'].includes(pace));
-const env={assert,grade,pace,gearOnly:!!process.env.GEAR_ONLY,wallNow:()=>Date.now(),clockStart:Date.now(),console,Math:math,reseed:s=>{seed=s>>>0},Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
+assert.equal(grade,0,'王庭不接受外推装备，请指定 PROFILE');
+const profile=process.env.PROFILE||(opts.includes('--heroic')?'t3h1':'t3n1');
+const fittings={t2h0:[2,true,0,0],t2h1:[2,true,1,0],t3n1:[3,false,1,0],t3h1:[3,true,1,0],t3max:[3,true,3,3]};
+assert(Object.hasOwn(fittings,profile),'只允许真实的王庭装备组合');
+assert(['careful','standard','bold'].includes(pace));
+const env={assert,profile,profileFittings:fittings[profile],grade,pace,gearOnly:!!process.env.GEAR_ONLY,wallNow:()=>Date.now(),clockStart:Date.now(),console,Math:math,reseed:s=>{seed=s>>>0},Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
   heroic:opts.includes('--heroic'),preview:opts.includes('--preview'),seed0:Number(process.env.SEED||45119),trace:!!process.env.TRACE,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
   document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
   localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}};

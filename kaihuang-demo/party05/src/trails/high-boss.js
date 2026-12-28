@@ -1,4 +1,4 @@
-// 五人秘境 15 层起，每张图一条走位规则，三场首领沿用。18 层尾王半血后再来一次。
+// 五人秘境 15 层起，每张图一条走位规则，三场首领沿用。18 层尾王在半血附近再来一次，20 层前两王在空档补一轮，持续追踪位移的巴蛇除外。
 // 只给当前地图里的首领实例排招，避免把技能冷却改进公共怪物模板。
 const TW_HIGH_RULES={
   ruins:['聚星','三人进金圈'],
@@ -139,7 +139,8 @@ function twHighTick(g,dt){
   const a=h.cast;
   if(!a){
     const next=h.round===0?g.t-e.combatT>=1.5:
-      h.round===1&&h.zone===15&&g.ks.lv>=18&&e.hp<=e.hpMax*.55&&g.t-h.end>=8;
+      h.round===1&&e.hp<=e.hpMax*.55&&g.t-h.end>=8&&
+      (h.zone===15?g.ks.lv>=18:g.ks.lv>=20&&e.mob!=='tg_dashe'&&e.hp>e.hpMax*.30);
     if(next&&!twHighBusy(g,e)&&g.party.some(p=>p.alive))twHighStart(g,e,h);
     return
   }
@@ -152,7 +153,8 @@ function twHighTick(g,dt){
     if(!g.twins&&!(e.vulnT>0)){e.vulnT=5;e.vulnK=1.12}
     h.good=g.t+1.2
   }else{
-    const hurt=stack?live:outside,pct=a.round===1?.33:.43;
+    // 18、19、20 层仅对失误逐层加罚，不叠加层伤或刑天。落羽、镜裂、回潮与冰崩只罚站错的人。
+    const hurt=stack?live:outside,pct=(a.round===1?.33:.43)+.06*clamp(g.ks.lv-17,0,3);
     for(const p of hurt)twHighHit(g,e,p,pct)
   }
   ev(g,{k:'ksHighResult',u:e.id,key:a.key,round:a.round,ok,fail:ok?0:outside.length})

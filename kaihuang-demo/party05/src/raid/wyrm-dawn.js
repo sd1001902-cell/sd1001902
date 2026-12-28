@@ -28,7 +28,10 @@ function ntDawnCrack(g,b,n){
 }
 function ntDawnBrand(g,b,n){
   const v=n.drake,t=g.t;
-  const who=liveP(g).filter(u=>roleOf(u)==='dps').sort((u,w)=>u.x-w.x);
+  // 优先点输出。减员后缺人时让非当前坦补位，避免仅坦奶存活便跳过整轮黑焰与龙爪。
+  const live=liveP(g),who=live.filter(u=>roleOf(u)==='dps');
+  if(who.length<2)who.push(...live.filter(u=>u.id!==b.target&&!who.includes(u)).slice(0,2-who.length));
+  who.sort((u,w)=>u.x-w.x);
   if(who.length<2)return;
   const one=who.includes(g.player)?g.player:who[0],two=one.x<b.x?who.at(-1):who[0];
   const pair=[one,two===one?who.find(q=>q!==one):two].sort((a,b)=>a.x-b.x);
@@ -38,6 +41,7 @@ function ntDawnBrand(g,b,n){
 function ntDawnClutch(g,b,n){
   const v=n.drake,z=n.breach,t=g.t;
   let pool=liveP(g).filter(u=>roleOf(u)==='dps'&&u!==g.player&&!(u.stun>0));
+  if(!pool.length)pool=liveP(g).filter(u=>u.id!==b.target&&u!==g.player&&!(u.stun>0));
   const sign=v.rescued%2?-1:1;
   pool.sort((a,c)=>Math.abs(a.x-b.x-sign*110)-Math.abs(c.x-b.x-sign*110));
   const u=pool.find(q=>Math.abs(q.x-b.x)<240&&q.y-b.y<287)||pool[0];
@@ -67,7 +71,8 @@ function ntDawnRescue(g,b,n){
   if(success){
     v.rescued++;v.clawBrokenUntil=t+5;n.weak=t+3.5;ntDawnCall(g,n,'救援成功 · 震波打断',n.weak);
   }else{
-    ntPulse(g,b,.32,'镇压碎裂');
+    // 漏救仍然重罚被抓者。其他队员吃一次可治疗的团队伤害。
+    for(const ally of liveP(g))ntRend(g,b,ally,.40,'镇压碎裂');
     if(u?.alive)raidHit(g,b,u,.78,'龙爪碾压');
     ntDawnCall(g,n,'镇压失败 · 全团受创',t+2);
   }

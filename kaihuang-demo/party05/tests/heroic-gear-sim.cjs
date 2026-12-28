@@ -46,7 +46,8 @@ function simulate(opt){
         wrist:'k6_tg_dashe_wrist_'+armor,ring:'tg1_ring',ring2:'rare6_tg_longchi',trinket:'tg2_trk',trinket2:'rare6_tg_jiufeng'},
       {wrist:'k6_t_yong_wrist_'+armor,neck:'k6_t_taotie_neck_0',back:'k6_t_yong_back_0',ring2:'r4_ring',trinket2:'r4_trk'},
       {wrist:'k6_tq_chiyou_wrist_'+armor,neck:'k6_tq_gonggong_neck_0',back:'k6_tq_chiyou_back_0',ring2:'q8_ring',trinket2:'q8_trk'},
-      {weapon:'khlegend_'+cls+'_57',trinket:'nt_dragon_trinket',trinket2:'nt_rider_trinket',ring2:'rare6_nt_king',
+      // 本赛季只用职业掉落武器。封存橙武留在旧存档，不作毕业装基准。
+      {weapon:'set3_'+cls+'_weapon',trinket:'nt_dragon_trinket',trinket2:'nt_rider_trinket',ring2:'rare6_nt_king',
         back:'nt_dragon_back',neck:'nt_dragon_neck',wrist:'nt_dragon_wrist'+at}
     ][tier];
     ch.eq={};
@@ -54,7 +55,7 @@ function simulate(opt){
       const base=pieces[slot]||'set'+tier+'_'+cls+'_'+slot;
       // 混装不预支英雄黑龙的掉落。
       const id=key==='H3'&&ITEM[base].from!=='nt_dragon'?khHeroItemId(base):base;
-      assert(khCanSlot(ch,ITEM[id],slot),id);
+      assert(khCanSlot(ch,ITEM[id],slot)&&!khSealed(ITEM[id]),id);
       ch.eq[slot]=id;
     }
     if(tier)assert.equal(khSetCount(ch,tier),6);

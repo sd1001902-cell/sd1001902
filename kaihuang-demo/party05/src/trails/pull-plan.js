@@ -35,6 +35,31 @@ function ksPullPlan(g,tank,packs,eta=[]){
   const style=ksTankStyle(tank),xp=ksExperience(g,tank),last=k.pullLast;
   const one=reason=>({count:1,style,xp,reason});
   if(packs.length<2)return one('单组');
+  // 饕餮周起手双拉时，队伍压平血线导致首杀太迟，多名远程会在减员前持续攻击后排。
+  // 首波单拉观察治疗和耗时，之后仍由上述实战反馈决定。玩家坦克手动拉怪不受影响。
+  const opening=k.lv===20&&!last&&!k.sup&&!g.tw.next;
+  if(opening&&k.has.taotie)return one('饕餮首波单拉');
+  // 宫门的两只化蛇隔组施放唤水，带怪赶路会把后排留给第二只。
+  // 星陨第一间只清两队，不把第一条岔路的敌人一起拖回门口。
+  if(opening&&g.dgId==='xuangong')return one('宫门先断唤水');
+  // 饕餮要求压平血线。风鸣台隔桥双拉会把读治疗和惊鸣的两拨远程同时留在后排。
+  // 寒泉渡的潮音和多只蠃鱼也应分开，避免激进坦克带着读条怪过桥。
+  if(k.lv===20&&g.dgId==='tiangui'&&k.has.taotie){
+    const [a,b]=packs;
+    if(a.some(e=>e.mob==='tg_qitu')&&b.some(e=>e.mob==='tg_suanyu')&&b.some(e=>e.mob==='tg_feiyi'))
+      return one('风鸣台分批断法');
+    if(a.some(e=>e.mob==='tg_chiru')&&b.filter(e=>e.mob==='tg_luoyu').length>=2)
+      return one('寒泉渡先断潮音')
+    // 饕餮压血时不能让翻鳞与两名会读怪笑的治疗怪叠在一起。
+    if(a.some(e=>e.mob==='tg_feiyi')&&b.filter(e=>e.mob==='tg_qitu').length>=2)
+      return one('风雪台先绕翻鳞')
+  }
+  // 毕方需要分散，带着撞潮过桥再引三只雷翅，队伍在暗流隘口缺少侧移空间。
+  if(k.lv===20&&g.dgId==='liubo'&&k.has.bifang&&packs[0].some(e=>e.mob==='lb_ge')&&
+     packs[1].filter(e=>e.mob==='lb_luo').length>=3)return one('隘口分开躲火');
+  // 镜池的两个旱啼要分别打断。饕餮压血期间不能再拖着唤水跨桥去接这两只。
+  if(k.lv===20&&g.dgId==='xuangong'&&k.has.taotie&&packs[0].some(e=>e.mob==='xg_huashe')&&
+     packs[1].filter(e=>e.mob==='xg_yong').length>=2)return one('镜池先断唤水');
   const aggressive=style==='激进',bridge=eta[1]>5.5;
   if(bridge&&(!aggressive||eta[1]>10))return one('第二组太远');
   if(last?.cap===1)return one('上波吃紧');
@@ -45,24 +70,23 @@ function ksPullPlan(g,tank,packs,eta=[]){
   const health=Math.min(...g.party.map(u=>u.hp/u.hpMax));
   if(mana<.35||tank.hp<tank.hpMax*.7||health<.55)return one('恢复不足');
 
-  // 对照 5、15、20 层约 45、52、55 装等。偏离基准只调整风险偏好，不改战斗数值。
-  const il=g.party.reduce((sum,u)=>sum+(u.gear?.il??u.il??0),0)/g.party.length;
-  const spare=il-42-k.lv*2/3,gear=clamp(spare/4,-1,1);
   // 约七成时间留给小怪和路程，每个已打完的首领占一成，尾王的预算始终留到最后。
   const bosses=g.tw.front>7?2:g.tw.front>3?1:0;
   const late=k.go&&ksTime(g)>k.limit*(.7*k.sup/KS_NEED+.1*bosses)+30;
   const fit=mana>=.6&&health>=.85;
-  // 激进型可以在初遇本周词缀时试双拉。装备吃力、队伍未恢复就不冒险。
-  if((bridge||xp<4)&&(!fit||spare < -5))return one('谨慎试探');
+  // 激进型可以在初遇本周词缀时试双拉。队伍未恢复就不冒险。
+  if((bridge||xp<4)&&!fit)return one('谨慎试探');
   const base=(xp>=10?2:xp>=7?1.5:xp>=4 ? .5:0)+(aggressive?1:style==='稳健'?-1:0)
-    +gear+(last?.bonus||0)+(fit ? .5:0)+(fit&&late ? .75:0);
+    +(last?.bonus||0)+(fit ? .5:0)+(fit&&late ? .75:0);
   const dps=g.party.filter(u=>roleOf(u)==='dps');
-  const trained=xp>=7||aggressive&&xp>=4&&spare>=0;
-  const cap=Math.min(packs.length,last?.cap??3,trained&&fit&&spare>=-5?3:2);
+  const trained=xp>=7||aggressive&&xp>=4;
+  const cap=Math.min(packs.length,last?.cap??3,trained&&fit?3:2,opening&&g.dgId==='ruins'?2:3);
   for(let n=cap;n>=2;n--){
     const mobs=packs.slice(0,n).flat();
     // ksBig 也会标记血量略厚的普通怪，只有真正的精英或首领必须单打。
     if(mobs.some(e=>e.elite||e.kind==='boss'))continue;
+    // 高层三连拉的长距离接怪容易让第一组越过坦克切后排。超过 13 秒先收齐两组。
+    if(n===3&&k.lv>=18&&eta[2]>13)continue;
     // 高层多只怪同时释放近身范围技，叠在桥头时没有足够的躲避空间。
     if(n===3&&k.lv>=18&&mobs.filter(e=>e.abil.some(s=>s.a.k==='pbaoe')).length>=5)continue;
     const look=(xp>=10||aggressive&&xp>=4)&&eta[n-1]>0?eta[n-1]+1:0;

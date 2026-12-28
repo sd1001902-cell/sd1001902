@@ -81,28 +81,49 @@ function exercise(){
     check(events(g,'ksHighResult')[0].ok,what+' 化解');
     if(!g.twins)check(e.vulnT===5&&e.vulnK===1.12,what+' 易伤');
     g.t+=9;e.hp=e.hpMax*.5;twHighTick(g,TICK);
-    const again=lv>=18&&room===10;
-    check.equal(!!h.cast,again,what+' 仅尾王二轮');
+    const again=(lv>=20&&e.mob!=='tg_dashe')||(lv>=18&&room===10);
+    check.equal(!!h.cast,again,what+' 追加走位轮次');
     if(again){
       check.equal(h.cast.dur,2.8);check.equal(h.cast.round,2);
       if(id==='xiong')check.equal(h.cast.points.length,3);
       e.vulnK=1.6;e.vulnT=6;
       for(const p of g.party){const pos=twHighSpot(g,p,h.cast);if(pos)put(p,pos.x,pos.y)}
       finish(g);check.equal(e.vulnK,1.6,'保留原易伤');
-      g.t+=9;twHighTick(g,TICK);check(!h.cast,'尾王不能反复释放');
+      g.t+=9;twHighTick(g,TICK);check(!h.cast,'同一首领不能反复释放');
     }
     retryStage(g);check.equal(g.boss.twHigh.round,0);check(!g.boss.twHigh.cast,what+' 重整');
+  }
+  for(const id of KS_DG)for(const room of [3,7]){
+    const g=spawn(id,room,20),e=g.boss;
+    twHighTick(g,TICK);finish(g);
+    e.hp=.5*e.hpMax;g.t+=6;
+    twHighTick(g,TICK);check(!e.twHigh.cast,'前一轮结束不足八秒不能再起手');
+    g.ks.fire={u:g.player.id};g.t+=3;
+    twHighTick(g,TICK);check(!e.twHigh.cast,'躲火期间不能追加走位');
+    g.ks.fire=null;e.hp=.30*e.hpMax;
+    twHighTick(g,TICK);check(!e.twHigh.cast,'进入斩杀阶段不补放前两场追加走位');
   }
   check.equal(fast.size,6);
   check.equal(JSON.stringify(MOB),untouched,'冷却不得写回公共模板');
   console.log('五图三位首领 × 14/15/17/18/20 层，原技能、手操和重整通过');
 
+  for(const [lv,first] of [[15,.33],[17,.33],[18,.39],[19,.45],[20,.51]]){
+    const g=spawn('liubo',10,lv),e=g.boss,u=g.player;
+    put(u,e.x+300,e.y);
+    for(let i=0;i<(lv>=18?2:1);i++){
+      u.hp=u.hpMax;
+      twHighTick(g,TICK);finish(g);
+      check(Math.abs(u.hpMax-u.hp-Math.round((first+.10*i)*u.hpMax))<=1,'走位失误实际损血 '+lv+' 层第 '+(i+1)+'轮');
+      check(g.party.every(p=>p===u||p.hp===p.hpMax),'只惩罚圈外队员');
+      e.hp=e.hpMax*.5;g.t+=9;
+    }
+  }
   for(const lv of [15,20]){
     const g=spawn('liubo',10,lv),e=g.boss,u=g.player;
     const skill=k=>e.def.m5.find(a=>a.k===k);
     put(u,e.x+300,e.y);
     twHighTick(g,TICK);finish(g);
-    check(!events(g,'ksHighResult')[0].ok&&u.hp<u.hpMax&&u.hp>=u.hpMax*.66,'回潮失误只罚圈外');
+    check(!events(g,'ksHighResult')[0].ok&&u.hp<u.hpMax&&u.hp>=u.hpMax*(lv===20?.49:.67)-1,'回潮失误只罚圈外');
     check(g.party.every(p=>p===u||p.hp===p.hpMax));
     e.hp=e.hpMax*.5;g.t+=9;
     check(m5Fire(g,e,skill('mark')));

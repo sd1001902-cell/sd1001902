@@ -49,9 +49,9 @@ function ydDrumTick(g,b,s){
       const mine=p===g.player;
       d.miss++;d.bad[p.id]=(d.bad[p.id]||0)+1;
       if(!d.echo&&mine){s.hard=false;khReviewFault(g,s.id)}
-      // 连错加重只罚真人自己。队友连错还照样加重，真人全踩对也会被拖垮。
+      // 错拍逐人计数。玩家和同伴按相同的连错规则承伤，互不代罚。
       const repeated=g.heroic&&!d.echo&&s.offbeat?.[p.id]>0;
-      const wrong=mine?d.bad[p.id]-1:0;
+      const wrong=Math.min(2,d.bad[p.id]-1);
       raidHit(g,b,p,(g.heroic?.35+wrong*(repeated?.47:.22):.25)*b.dmgK,'错拍')
     }
   }
@@ -67,7 +67,8 @@ function ydDrumTick(g,b,s){
   s.streak=s.anger?Math.min(3,(s.streak||0)+1):0;
   if(!s.anger){s.shattered=g.t+6;ydVulnerable(b,g.heroic?1.25:1.35,6,6)}
   else if(g.heroic&&s.streak>1)khCall(g,'tempo','连续失拍 · 鼍怒 '+s.streak+' 层');
-  if(!d.bad[g.player.id]&&g.player.alive)s.rhythm=g.t+8
+  s.rhythm={};
+  for(const u of liveP(g))if(!d.bad[u.id])s.rhythm[u.id]=g.t+8
 }
 function ydDrumDuty(g,b,s,u){
   const d=s.drum;
@@ -176,7 +177,7 @@ khPlan('t_tuo',{
     return ydDrumDuty(g,b,s,u)
   },
   task(g,b,s){return s.drum?.task||s.brood},
-  damage(g,b,s,src,tg,v){return v*(src===b&&s.anger?1+.08*(g.heroic?s.streak:1):src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
-  heal(g,b,s,src,tg,v){return v*(src===g.player&&s.rhythm>g.t?(g.heroic?1.4:1.2):1)},
+  damage(g,b,s,src,tg,v){return v*(src===b&&s.anger?1+.08*(g.heroic?s.streak:1):src&&s.rhythm?.[src.id]>g.t?(g.heroic?1.15:1.10):1)},
+  heal(g,b,s,src,tg,v){return v*(src&&s.rhythm?.[src.id]>g.t?(g.heroic?1.15:1.10):1)},
   ground:ydDrumGround,draw:ydDrumDraw
 });

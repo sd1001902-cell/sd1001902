@@ -14,10 +14,12 @@ const tqRelayNote={swap:'副坦嘲讽',apart:'两坦分开',pair:'两坦合接',
 function tqRelayBusy(g,b,s){
   if(g.khDuty?.bolt||g.khDuty?.wave||s.ram||s.fall||s.jump||s.wave||s.roar||s.dive||s.shake||s.chain||
      s.song||s.duel||s.fog||s.cart||s.back||b.m7arm||s.armor>0||b.stun>0&&!b.m7down)return true;
-  if(s.id==='tq_chen')return s.immune>0||s.clocks.tq_chao<6;
+  if(s.id==='tq_chen')return s.immune>0||s.clocks.tq_chao<7.4||s.clocks.tq_xing<6.5||s.red?.t>2;
   if(s.id==='tq_zhurong')return !!s.next;
   if(s.id==='tq_kunpeng')return s.flying?Math.min(s.linkCd,s.shakeCd??Infinity)<6:s.cd<6&&!s.beach;
   if(s.id==='tq_xiqu')return s.cd*(b.hp<.3*b.hpMax?.65:1)<7.4;
+  // 洪荒每五秒一次。中间留出决堤和双坦维持接力的位置，洪荒本身不推迟。
+  if(s.id==='tq_gonggong'&&s.ph===3&&(s.ramp<2.95||s.ramp>3.78))return true;
   return s.cd<7.1
 }
 // 保留每个首领的特殊解法，判断的是进入连段时已经取得的优势。
@@ -32,6 +34,15 @@ function tqRelayWard(g,b,s,q){
     case 'tq_chiyou':return s.taken.has('yue');
     case 'tq_gonggong':return !s.pressure&&s.blocked>0||s.drained>g.t
   }
+}
+// 三祝水锤隔坛分担：存活两坦先分开，能走的两祝仍在时需各有仇恨且没有同源。
+// 只读命中时的实际位置，回流、沉水或仇恨改变都可能破坏站位。
+function tqCouncilSplit(g,s,q){
+  if(s.id!=='tq_chen'||!g.heroic||q.mode!=='apart'||!tqRelayReady(g,q)||!s.all)return false;
+  const live=s.all.filter(m7Live),moving=live.filter(v=>v.def.spd>0);
+  if(!moving.length||moving.some(v=>!v.combat||v.reset)||live.some((v,i)=>live.slice(i+1).some(w=>dist(v,w)<s.all[0].m7c.c.near)))return false;
+  if(moving.length===1)return moving[0].target===q.tank.id||moving[0].target===q.off.id;
+  return moving.some(v=>v.target===q.tank.id)&&moving.some(v=>v.target===q.off.id)
 }
 function tqRelayReady(g,q){
   const u=q.tank,v=q.off;
@@ -90,6 +101,8 @@ function tqRelayHeal(g,s,v,n){
   const q=s.landPlan.sky.job;
   if(!q||q.tank!==v)return n;
   if(q.broken&&q.mode!=='stay')return n*.42;
+  // 两坦提前到位才能把水压引走，离开合挡范围则立即恢复原减疗。
+  if(s.id==='tq_gonggong'&&q.safe&&tqRelayReady(g,q))return n;
   return g.t>=q.strike-1.6&&g.t<q.strike+1.3?n*q.rate:n
 }
 function tqRelayTick(g,b,s,a,fraction,hurt){
@@ -111,9 +124,12 @@ function tqRelayTick(g,b,s,a,fraction,hurt){
     const [name,mode,pulse,open,bleed,rate]=TQ_RELAY[s.id];
     const q=c.job={boss:main,tank,off,name,mode,pulse,open,bleed,rate,at:t+3.8,strike:t+4.7,check:t+7.35,phase:c.queue.shift(),i:0};
     q.safe=tqRelayWard(g,b,s,q);
-    q.note=tqRelayNote[mode];
+    q.note=s.id==='tq_chen'?'双坦145 · 各祝300':tqRelayNote[mode];
+    if(s.id==='tq_gonggong'&&q.safe)q.note='双坦靠近解减疗';
     c.notBefore=t+c.gap;a.stats.combos++;a.stats.relay++;
     if(q.safe)a.stats.ward++;
+    // 共工的合接与触柱会抢同一位坦克。倒卷天河先起手时，给双坦留出归队的时间。
+    if(s.id==='tq_gonggong')s.cd=Math.max(s.cd,q.check-t+1.25);
     if(g.khDuty)g.khDuty.nextBolt=Math.max(g.khDuty.nextBolt||0,q.check+2);
     khCall(g,'tqCombo',name+' · '+q.note+(q.safe?' · 已削弱':''));
     ev(g,{k:'tqCombo',n:name,t:tank.id,phase:q.phase+1})
@@ -132,16 +148,43 @@ function tqRelayTick(g,b,s,a,fraction,hurt){
         hurt(g,b,v,base*factor*(q.safe?.92:1),q.name+(i===0?'前震':i===2?'':'余波'))
       }
     }else if(i===1)hurt(g,b,u,q.open,q.name+'破甲');
-    else if(i===3){hurt(g,b,u,.95,KH_LAND_BEATS[s.id][2]);a.stats.crush++}
-    else if(i===4)hurt(g,b,u,q.bleed+.07*q.phase+(q.safe?0:.12),q.name+'裂伤');
-    else if(i===6)hurt(g,b,u,(q.safe?.51+.05*q.phase:.86+.06*q.phase)*(s.id==='tq_xiqu'?.70:1),q.name+'迸裂')
+    else if(i===3){
+      // 共工的重击先于合接验收。副坦提前进圈能分走一部分，重击仍锁原坦。
+      const split=s.id==='tq_chen'&&tqCouncilSplit(g,s,q);
+      const share=split?.475:s.id==='tq_gonggong'&&tqRelayReady(g,q) ? (q.safe?.40:.20) : 0;
+      hurt(g,b,u,.95-share,KH_LAND_BEATS[s.id][2]);
+      if(share)hurt(g,b,q.off,share,split?'水锤分担':'决堤合挡');
+      if(s.id==='tq_gonggong'){
+        q.hold=!!share&&q.safe;
+        if(q.hold)q.note='两坦靠紧分担裂伤'
+      }
+      if(s.id==='tq_chen'){
+        q.split=split;q.note=split?'站稳分担迸裂':'两坦分开';
+        if(split)a.stats.split=(a.stats.split||0)+1
+      }
+      a.stats.crush++
+    }
+    else if(i===4){
+      // 两坦已合挡决堤且完成拦柱或泄压，裂伤命中时继续核验双坦是否靠拢。
+      const n=q.bleed+.07*q.phase+(q.safe?0:.12);
+      if(q.hold&&!tqRelayReady(g,q))q.hold=false;
+      hurt(g,b,u,q.hold?n*.5:n,q.name+'裂伤');
+      if(q.hold)hurt(g,b,q.off,n*.5,'裂伤分担')
+    }
+    else if(i===6){
+      const n=(q.safe?.51+.05*q.phase:.86+.06*q.phase)*(s.id==='tq_xiqu'?.70:1);
+      const share=(q.split&&tqCouncilSplit(g,s,q)||q.hold&&tqRelayReady(g,q))?n*.5:0;
+      hurt(g,b,u,n-share,q.name+'迸裂');
+      if(share)hurt(g,b,q.off,share,'迸裂分担');
+      if(q.split)q.note='两坦分开'
+    }
   }
   if(t<q.check||g.state!=='play')return true;
   // 原坦在裂伤或追击中倒下时，金圈与替挡任务一起交给活着的坦克。
   if(q.mode==='stay'&&!q.tank.alive)q.mode='pair';
   if(q.broken&&q.mode!=='stay'&&front.length===1&&q.reserve!==front[0]){
     q.reserve=front[0];q.note='三人靠坦替挡';
-    q.help=g.party.filter(v=>v.alive&&roleOf(v)==='dps').sort((j,k)=>dist(j,q.reserve)-dist(k,q.reserve)).slice(0,3);
+    q.help=g.party.filter(v=>v.alive&&roleOf(v)==='dps').sort((j,k)=>dist(j,q.reserve)-dist(k,q.reserve)).slice(0,s.id==='tq_gonggong'?5:3);
     khCall(g,'tqReserve',q.name+' · '+q.note,-1)
   }
   const ok=tqRelayReady(g,q);
@@ -154,6 +197,8 @@ function tqRelayTick(g,b,s,a,fraction,hurt){
       done();return true
     }
     a.stats.breach++;q.broken=true;q.until=t+4.3;q.next=t+.75;q.ticks=0;
+    // 交接失败还能补位，触柱也要等到这一轮救场结束。
+    if(s.id==='tq_gonggong')s.cd=Math.max(s.cd,q.until-t+1.25);
     q.note=q.mode==='stay'?'抬过七成':front.length===1?'三人靠坦替挡':q.mode==='swap'?'立即补嘲':q.note;
 
     khCall(g,'tqSave',q.name+'失守 · '+q.note,-1);
@@ -161,7 +206,9 @@ function tqRelayTick(g,b,s,a,fraction,hurt){
     hurt(g,b,u.alive?u:front[0],.83,q.name+'失守');return true
   }
   const help=tqRelayAid(g,q);
-  const cover=!ok&&q.mode!=='stay'&&front.length===1?khLastTankCover(g,q,front[0],help,(p,k,n)=>hurt(g,b,p,k,n)):0;
+  // 共工的替挡与洪荒同场。保留三人门槛、站稳和三震，避免刚完成站位就被首震击倒。
+  const cover=!ok&&q.mode!=='stay'&&front.length===1?khLastTankCover(g,q,front[0],help,
+    (p,k,n)=>hurt(g,b,p,s.id==='tq_gonggong'&&p!==front[0]?k*.55:k,n)):0;
   if(cover===1||g.state!=='play')return true;
   if(cover===-1)q.until=t;
   if(ok||cover===2){
@@ -200,5 +247,5 @@ function tqRelayPaint(c,g,b,s,a,ground){
   }
   label(c,q.boss,q.name+(q.broken?'失守':q.safe?' · 已削弱':'')+' '+countdown(q.until||q.check),'#ffdf99',-91);
   label(c,v,g.t<q.strike?KH_LAND_BEATS[s.id][2]+' '+countdown(q.strike):q.note+' '+countdown(q.until||q.check),'#ffa187',-62);
-  if(!q.broken&&g.t<q.strike)label(c,v,q.note,'#a1e5fb',28)
+  if(!q.broken&&g.t<q.strike)label(c,v,s.id==='tq_chen'&&tqCouncilSplit(g,s,q)?'可平分水锤':q.note,'#a1e5fb',28)
 }

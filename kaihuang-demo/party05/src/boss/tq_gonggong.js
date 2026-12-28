@@ -13,7 +13,9 @@
    const gold=pt(pole,angle(pole,b),55),blue=pt(pole,angle(pole,b)+PI,59);
    const tanks=g.tanks.filter(alive),off=tanks.find(u=>u.id!==b.target)||tanks[0];
    const stacks=u=>s.bruise[u.id]?.until>g.t?s.bruise[u.id].n:0;
-   const tank=off&&stacks(off)>=2?tanks.find(u=>!stacks(u))||off:off;
+   // 英雄触柱优先把下一次交给撞伤层数较低的坦克。层数相同时仍由副坦接。
+   const tank=g.heroic?tanks.reduce((a,u)=>stacks(u)<stacks(a)?u:a,off):
+     off&&stacks(off)>=2?tanks.find(u=>!stacks(u))||off:off;
    const dur=Math.max(3.6,tank?(dist(tank,gold)-35)/Math.max(65,tank.spd-s.rate)+.74:0);
    b.bc={id:'tqRam',n:'触柱',dur,t:0,hard:1};b.swing=null;b.face=angle(b,pole);
    tip(g,s,'ram','触柱 · 坦克站金圈挡，站蓝圈一秒就放它撞断');
@@ -21,7 +23,9 @@
  }
  function resolve(g,b,s,r){
    const {pole,gold}=r;
-   const c=g.tanks.find(u=>alive(u)&&dist(u,gold)<=61&&(!r.release||u===g.player));
+   // 两坦同圈时，按本轮分工而非队伍顺序接撞。漏位仍允许替挡，蓝圈放柱仍按原规则。
+   const ready=u=>alive(u)&&dist(u,gold)<=61&&(!r.release||u===g.player);
+   const c=g.heroic&&r.tank&&ready(r.tank)?r.tank:g.tanks.find(ready);
    let end=pt(pole,angle(pole,b),b.r+10);
    if(c){
      s.blocked++;s.hard=false;
@@ -79,8 +83,11 @@
      if(s.roar&&(s.roar-=dt)<=0){s.roar=0;for(const u of g.party)hit(g,b,u,.39,'怒潮')}
      if(s.ph===3&&(s.ramp-=dt)<=0){
        s.ramp+=5;
-       for(const u of g.party)hit(g,b,u,.145+s.pressure,'洪荒');
-       s.pressure+=s.count===4?.017:.008;
+       // 四人完成倒灌分摊后的泄压期，下一波洪荒减轻。漏接、泡水和断柱仍照常结算。
+       const relieved=g.heroic&&s.drained>g.t;
+       for(const u of g.party)hit(g,b,u,(.145+s.pressure)*(relieved?.82:1),'洪荒');
+       // 泄压点仍生效时冲走积水，本轮压力不额外增长。
+       if(!relieved)s.pressure+=s.count===4?.017:.008;
        // 洪荒退潮在领队脚下留下低洼水涡；一拍预警后按洪水结算，连续浸泡会冲垮防线。
        const lead=bpLeader(g);
        if(g.heroic&&lead){s.eddy={x:lead.x,y:lead.y,r:76,warn:1.7,t:5};tip(g,s,'eddy','水涡 · 脚下变蓝就挪开')}
@@ -206,7 +213,7 @@
      const r=s.ram,q=s.wave?.places[g.player.id];
      if(s.eddy)label(c,s.eddy,'水涡','#ade5ff',-18);
      if(q)label(c,q,'避浪','#e9ffff',-29);
-     if(r){label(c,r.gold,r.release?'让':'挡','#ffdd82',4);label(c,r.blue,'放','#acf1ff',4)}
+     if(r){label(c,r.gold,r.release?'让':g.heroic&&r.tank?(r.tank===g.player?'你接':r.tank.name+'接'):'挡','#ffdd82',4);label(c,r.blue,'放','#acf1ff',4)}
    }
  })
 })();

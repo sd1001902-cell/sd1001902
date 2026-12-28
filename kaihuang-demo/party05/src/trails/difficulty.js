@@ -1,16 +1,17 @@
-// 五座秘境从 2 层起按统一比例增加生命。首领倍率说明和实际生成走同一条曲线。
+// 五座秘境 2～5 层保留入门成长，6 层起放缓。首领预览、怪群和实战共用这一条曲线。
 function twLevelHp(lv){
-  return Math.pow(1.069,clamp(lv,KS_MIN,KS_TOP)-KS_MIN);
+  const level=clamp(lv,KS_MIN,KS_TOP);
+  return 1.069**(Math.min(level,5)-KS_MIN)*1.050**Math.max(0,level-5);
 }
-// 以下只调小怪。15 层后收窄额外生命，连同每层 6.9% 的成长，实际生命仍然逐层增加。
+// 收窄 15 与 18 层小怪的额外生命，避免 19、20 层实际生命低于前一层。
 // 相邻档线性过渡。出招更快时仍保留原读条和躲避时间。
 const TW_PRESSURE=[
   // 层数 生命 技能间隔 技能伤害
   [2, 1,    1,   1],
   [5, 1.04, .94, 1.15],
   [10,1.16, .84, 1.45],
-  [15,1.42, .72, 2.10],
-  [18,1.44, .68, 2.60],
+  [15,1.37, .72, 2.10],
+  [18,1.38, .68, 2.60],
   [20,1.31, .64, 3.00]
 ];
 function twPressure(lv){
@@ -21,12 +22,16 @@ function twPressure(lv){
 }
 // 八周轮换中玄宫、流波、天柜的高层小怪清场较早，10 层以后逐步补差。
 const TW_GROUP_HP={xuangong:.09,liubo:.045,tiangui:.15};
+// 顶层另外校准普通怪群。连拉与远程转火更新之后，只改五图原有的清场差额。
+// 不看队员身份、职业、装备或剩余时间。首领、召唤物和非秘境沿用各自的规则。
+const TW_TOP_GROUP_HP={ruins:.016,xiong:.021,xuangong:.073,liubo:.045,tiangui:.136};
 function twTuneMob(g,e){
   if(!g.tw||!g.ks||g.raid||e.kind==='boss'||!e.ksKey||e.sumBy)return;
   const [,hp,pace,base]=twPressure(g.ks.lv);
   // 玄宫的近身范围技密集，避免一轮重叠伤害直接击倒近战。
   const power=g.dgId==='xuangong'?1+(base-1)*.70:base;
-  const area=1+(TW_GROUP_HP[g.dgId]||0)*clamp((g.ks.lv-10)/10,0,1);
+  const extra=g.ks.lv===20?TW_TOP_GROUP_HP[g.dgId]:(TW_GROUP_HP[g.dgId]||0)*clamp((g.ks.lv-10)/10,0,1);
+  const area=1+(extra||0);
   e.hp=e.hpMax=Math.round(e.hpMax*hp*area);
   for(const ab of e.abil){
     const a=ab.a;

@@ -30,35 +30,11 @@ function trial(){
     }
     if(it.slot==='ring'||it.slot==='trinket')assert(!khCanSlot(c,ITEM[khHeroItemId(it.id)],it.slot+'2'));
   }
-  // 任何装备组合都不下调基础面板，跨过折点后升级仍有收益。
-  for(const dgId of ['youdu','tianqing'])for(const heroic of [false,true]){
-    const g={dgId,heroic,landForces:{}};
-    for(const raw of [1,1.12,1.37,1.66,2.25]){
-      let previous=0;
-      for(let n=400;n<=1500;n++){
-        const pow=n/100,u={pow,khRaidPower:raw},scale=khMarchPower(g,u),output=pow*scale;
-        assert(output>previous&&scale>=1/raw&&scale<=1);
-        assert.equal(khMarchPower({dgId,heroic},u),1);
-        previous=output
-      }
-    }
-  }
-  for(const dgId of ['youdu','tianqing'])for(const heroic of [false,true]){
-    const g={dgId,heroic,landForces:{}},target={landKey:'elite1-0'};
-    const ref=KH_RAID_GEAR[dgId][1]+(heroic?4:0);
-    for(const il of [ref-2,ref,ref+3,ref+7,ref+12]){
-      const raw=khRaidGrowth(dgId,il).power;
-      let previous=0;
-      for(let n=40;n<=160;n++){
-        const pow=n/10,u={pow,il,khRaidPower:raw,sec:{crit:.3,haste:.18}};
-        const scale=khMarchPower(g,u,target);
-        assert.equal(khMarchPower(g,u,{kind:'boss'}),khMarchPower(g,u));
-        assert.equal(khMarchPower({},u,target),1);
-        assert(pow*scale>previous&&scale<=1&&scale+1e-9>=khGearK(ref)/khGearK(Math.max(il,ref))/raw);
-        if(raw===1)assert.equal(scale,1);
-        previous=pow*scale
-      }
-    }
+  // 标准行军的合拉判断只依赖队员生存与治疗续航。
+  for(const il of [1,48,58.1,90]){
+    const h={il,alive:true,hp:90,hpMax:100,res:60,resMax:100},g={party:[h],heals:[h]};
+    assert(khCanSupportPack(g));h.res=10;assert(!khCanSupportPack(g));
+    h.res=80;h.hp=50;assert(!khCanSupportPack(g));
   }
   const open=(ch,dg,h=false)=>newDungeon(charStats(ch),dg,397,{heroic:h,landOwner:ch,done:raidWeek(ch,h).done.slice(),khLandVisit:raidWeek(ch,h).khLandVisit?.[dg]});
   const slay=(g,u)=>{assert(u?.alive);kill(g,u,g.player);khLandSaveMarch(g)};
@@ -73,6 +49,11 @@ function trial(){
     enterDungeon(dg);
     assert(G.landForces&&G.opts.landLive&&G.landPace==='standard');
     assert(khMarchSet(CH,dg,'bold',G));assert(khMarchSet(CH,dg,'careful',G));
+    for(const key of ['seal','khRegrouping']){
+      const keep=G[key];G[key]=true;
+      assert(!khMarchSet(CH,dg,'bold',G));assert.equal(G.landPace,'careful');
+      G[key]=keep
+    }
     const original=G,first=regular(G)[0],total=living(G).length,before=CH.kills;
     slay(G,first);assert.equal(CH.kills,before+1);
     const paid=CH.gold;

@@ -34,7 +34,8 @@ function ntCourtDeploy(g,opts){
     const base=seats.reduce((sum,[key],i)=>sum+MOB[key].hp*(kind==='elite'&&!i?leadWeight:1),0);
     const strength={camp:252000,vicar:228000,crypt:249000,workshop:248000,watch:148000,tower:133000,
       hedge:178000,choir:172000,undead:151000,squire:173000,bridge:154000,portcullis:187000};
-    const budget=(strength[life]||(kind==='event'?371000:kind==='elite'?230000:165000))*(g.heroic?1.23:1);
+    // 英雄守军保留 mkMob 的难度系数，不再在整组预算上叠乘第二次英雄生命加成。
+    const budget=strength[life]||(kind==='event'?371000:kind==='elite'?230000:165000);
     pk.mobs=seats;pk.courtBudget=budget;
     for(let i=0;i<seats.length;i++){
       const [key,u,v]=seats[i],named=kind==='elite'&&!i;
@@ -174,7 +175,7 @@ function ntCourtMarchTick(g){
       }
     }else pk.called=false;
   }
-  const merge=g.courtPace==='bold'||g.courtPace==='standard'&&g.party.reduce((n,v)=>n+(v.khRaidPower||1),0)>=g.party.length*1.12;
+  const merge=g.courtPace==='bold'||g.courtPace==='standard'&&khCanSupportPack(g);
   if(live.length&&(live.length>1||!merge||live[0].courtKind!=='pack'||g.party.some(u=>!u.alive||u.hp<u.hpMax*.62)))return;
   for(const pk of army.post){
     const team=g.ntLife.groups[pk.life];

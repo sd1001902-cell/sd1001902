@@ -2,7 +2,7 @@
 let ribbon,way,rooms,groups,footprints,twPlates,twRoads,twA=5,twB=10;
 const twBranch={3:'古树祭坛',4:'星陨大道',5:'悬崖栈道',9:'水晶矿洞',10:'矿坑吊桥'};
 const twArtSize=[[1488,710],[1743,831],[1000,1000],[1576,752],[1258,710],[1290,740],[1310,768],[1230,690],[1180,660],[1346,790],[1330,746],[1320,806],[1390,736],[1890,1010],[1140,734],[1140,734],[1140,734]];
-function twConfigure(a,b){
+function twConfigure(a,b,level){
  if(twRealm!=='ruins')return twRealmConfigure(a,b);
  twA=a;twB=b;
  const left=a!==5,ox=left?SX-(a===3?230:744):0,oy=left?1490:0;
@@ -25,6 +25,8 @@ function twConfigure(a,b){
    road(1110,oy+371,0,a===3?160:299);road(324,923,0,a===3?184:370);road(-235,104,0,a===3?199:367);
    rooms[2].gate=11;rooms[3].gate=14;
    const mobs=a===3?['acolyte acolyte zealot zealot','hpriest zealot zealot','hpriest acolyte zealot zealot']:['zealot zealot zealot zealot zealot acolyte','zealot zealot zealot zealot shard shard','zealot zealot zealot zealot acolyte acolyte'];
+   // 20 层星陨大道三波各少一名近战信徒。组号和镇压不变，改路也从原配置重建。
+   if(level===20&&a===4)for(let i=0;i<mobs.length;i++)mobs[i]=mobs[i].replace(/^zealot /,'');
    groups.push([1,SX-58,1015,500,mobs[0]],[1,SX+59,245,500,mobs[1]],[1,SX,-357,500,mobs[2]],...rightGroups.slice(4).map(s=>s.slice()))
  }
  const zone=(id,name,y,tex,entry,polys,steps,packs)=>{
@@ -79,7 +81,7 @@ function twChoose(g,a,b){
  const n=groups[q.next][0],old=rooms[0].at,refresh=(n===1&&a!==q.a)||(n===5&&b!==q.b);
  if(refresh){twUnload(g,n);if(n===5)q.wall=null}
  const saved=new Map(groups.map((s,i)=>[rooms[s[0]].zone+'/'+s.pack,[q.beaten[i],q.skipped[i]]]));
- twConfigure(a,b);
+ twConfigure(a,b,g.ks?.lv);
  const dx=rooms[0].at[0]-old[0],dy=(rooms[0].at[1]-old[1])/KY;
  q.a=a;q.b=b;q.selectedRoom=null;
  const kept=groups.map(s=>saved.get(rooms[s[0]].zone+'/'+s.pack));

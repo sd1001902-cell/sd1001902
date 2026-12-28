@@ -214,30 +214,6 @@ function ntPostDefense(g,e){
   return 1
 }
 
-// 只计算王庭守军与前七王的破甲收益。先扣掉常规装等已经给过的强度，取更高者，
-// 防止重复叠乘。高过护甲档位后穿透的边际收益趋缓，属性、套装和通用压制继续成长。
-// 只看出手者实穿。不改面板、治疗、黑龙和任何敌人的生命、阶段门槛或时间。
-function ntCourtPierce(il,heroic,post=false){
-  const ref=KH_RAID_GEAR.night[1]+(heroic?KH_HERO_IL_BONUS:0),gap=(il||0)-ref;
-  if(gap<=0)return 1;
-  const base=khRaidGrowth('night',ref).power;
-  // 只调整沿途守军的额外穿透。原始装等、面板与首领穿透保持不变。
-  // 守军的常规加成和穿透合并为一档递增收益，超过折点仍保留面板成长。
-  const power=khRaidGrowth('night',il).power;
-  if(post)return base*(1+Math.min(.25,.19*gap))/power;
-  return Math.max(1,base*(1+Math.min(.52,.19*gap))/power)
-}
-function ntCourtPower(g,src,tg,o){
-  if(!g.courtMarch||g.night?.drake||g.night?.type==='nt_dragon'||!src||src.team!==0||tg.team!==1||o.khEcho||o.t2r||o.khReflected)return 1;
-  if(!tg.courtKey&&(!g.night||g.night.type==='nt_dragon'||!g.night.court))return 1;
-  const il=src.gear?.il||src.il;
-  if(!il)return 1;
-  if(src.postIL!==il||src.postHard!==g.heroic){
-    src.postIL=il;src.postHard=g.heroic;src.postPierce=ntCourtPierce(il,g.heroic);src.postGuardPierce=ntCourtPierce(il,g.heroic,true);
-  }
-  return tg.courtKey?src.postGuardPierce:src.postPierce
-}
-
 // 与首领条分时显示。短读条优先于行军信息，军旗以实际判定半径投影。
 function ntCourtStrip(c,g){
   let next,active=0;

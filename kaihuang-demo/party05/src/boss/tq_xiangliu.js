@@ -74,8 +74,15 @@
          const u=alive(p)&&dist(h,p)>145&&h===s.heads.find(q=>!q.bite)?p:far;
          if(u){s.spits.push({x:u.x,y:u.y,r:66,t:2,h});h.target=u.id}
        }else if(h.bite&&(h.biteIn-=dt)<=0){
-         h.biteIn+=4;const u=near(h,g.party.filter(alive));
-         if(u){h.target=u.id;hit(g,b,u,isTank(g,u)?.12:.35,'蛇噬')}
+         h.biteIn+=4;
+         // 副坦贴住噬咬首即可替近战挡咬，避免重叠站位时按队员顺序误咬后排。
+         const guard=g.heroic&&near(h,g.tanks.filter(v=>alive(v)&&dist(h,v)<=48));
+         const u=guard||near(h,g.party.filter(alive));
+         if(u){
+           h.target=u.id;
+           const k=isTank(g,u)?.12:g.heroic?.295:.35;
+           hit(g,b,u,k,'蛇噬')
+         }
        }
      }
      // 英雄毒涎落地有短暂残留。首击仍可治疗，连续留在同一滩毒里才会叠层。
