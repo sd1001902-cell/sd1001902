@@ -1,647 +1,1175 @@
 {
+"title": "20-40 新图",
 "shards": 4,
 "versions": {
-"new": {
-"ref": "35d299a"
+"n": {
+"ref": "784668d4"
 },
-"fx2": {
-"ref": "35d299a",
-"sub": [
-[
-"function behind(src, tg) { return dcos(",
-"function behind(src, tg) { if(tg.mob==='nt_dragon'||tg.ntPart)return tg.target!==src.id; return dcos("
-],
-[
-"const shift=!holdPosition && !gathering && !hasBuff(u,'root');",
-"const wyrm=u.cls==='rogue'&&G.crown&&G.night?.type==='nt_dragon',shift=(!holdPosition||wyrm) && !gathering && !hasBuff(u,'root');"
-],
-[
-"backSafe=shift && safe(tg.x-dcos(tg.face)*d,tg.y-dsin(tg.face)*d);",
-"backSafe=shift && (wyrm||safe(tg.x-dcos(tg.face)*d,tg.y-dsin(tg.face)*d));"
-],
-[
-"addBuff(u, 'shcrit', 4); const ox = u.x, oy = u.y,",
-"addBuff(u, 'shcrit', 4); if(G.crown&&G.night?.type==='nt_dragon')break; const ox = u.x, oy = u.y,"
-],
-[
-"if (backSafe && big && cp<=3 && !fin && has('r_phantom')",
-"if (backSafe && !wyrm && big && cp<=3 && !fin && has('r_phantom')"
-],
-[
-"function t2behind(G, u, tg) {",
-"function t2behind(G, u, tg) { if(G.crown&&G.night?.type==='nt_dragon')return;"
-]
-]
+"o": {
+"ref": "ed9b813"
 }
 },
 "tasks": [
 {
-"name": "zv_fx2_0",
-"ver": "fx2",
+"name": "o_warrior0",
+"ver": "o",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_old.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-8,
-9
-]
+"fac": "star",
+"cls": "warrior",
+"ti": 0,
+"seed": 11,
+"start": 20,
+"to": 40,
+"side": 0,
+"realSec": 900,
+"maxh": 8
 }
 ]
 },
-"sec": 60
+"sec": 240
 },
 {
-"name": "zv_fx2_1",
-"ver": "fx2",
+"name": "o_warrior2",
+"ver": "o",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_old.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-9,
-10
-]
+"fac": "seal",
+"cls": "warrior",
+"ti": 2,
+"seed": 12,
+"start": 20,
+"to": 40,
+"side": 0,
+"realSec": 900,
+"maxh": 8
 }
 ]
 },
-"sec": 60
+"sec": 240
 },
 {
-"name": "zv_fx2_2",
-"ver": "fx2",
+"name": "o_paladin0",
+"ver": "o",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_old.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-10,
-11
-]
+"fac": "star",
+"cls": "paladin",
+"ti": 0,
+"seed": 13,
+"start": 20,
+"to": 40,
+"side": 0,
+"realSec": 900,
+"maxh": 8
 }
 ]
 },
-"sec": 60
+"sec": 240
 },
 {
-"name": "zv_fx2_3",
-"ver": "fx2",
+"name": "o_paladin2",
+"ver": "o",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_old.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-11,
-12
-]
+"fac": "seal",
+"cls": "paladin",
+"ti": 2,
+"seed": 14,
+"start": 20,
+"to": 40,
+"side": 0,
+"realSec": 900,
+"maxh": 8
 }
 ]
 },
-"sec": 60
+"sec": 240
 },
 {
-"name": "zv_fx2_4",
-"ver": "fx2",
+"name": "o_hunter0",
+"ver": "o",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_old.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-12,
-13
-]
+"fac": "star",
+"cls": "hunter",
+"ti": 0,
+"seed": 15,
+"start": 20,
+"to": 40,
+"side": 0,
+"realSec": 900,
+"maxh": 8
 }
 ]
 },
-"sec": 60
+"sec": 240
 },
 {
-"name": "zv_fx2_5",
-"ver": "fx2",
+"name": "o_rogue0",
+"ver": "o",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_old.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-13,
-14
-]
+"fac": "seal",
+"cls": "rogue",
+"ti": 0,
+"seed": 16,
+"start": 20,
+"to": 40,
+"side": 0,
+"realSec": 900,
+"maxh": 8
 }
 ]
 },
-"sec": 60
+"sec": 240
 },
 {
-"name": "zv_fx2_6",
-"ver": "fx2",
+"name": "o_mage0",
+"ver": "o",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_old.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-14,
-15
-]
+"fac": "star",
+"cls": "mage",
+"ti": 0,
+"seed": 17,
+"start": 20,
+"to": 40,
+"side": 0,
+"realSec": 900,
+"maxh": 8
 }
 ]
 },
-"sec": 60
+"sec": 240
 },
 {
-"name": "zv_fx2_7",
-"ver": "fx2",
+"name": "o_priest0",
+"ver": "o",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_old.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-15,
-16
-]
+"fac": "seal",
+"cls": "priest",
+"ti": 0,
+"seed": 18,
+"start": 20,
+"to": 40,
+"side": 0,
+"realSec": 900,
+"maxh": 8
 }
 ]
 },
-"sec": 60
+"sec": 240
 },
 {
-"name": "zv_new_0",
-"ver": "new",
+"name": "o_priest2",
+"ver": "o",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_old.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-8,
-9
-]
+"fac": "star",
+"cls": "priest",
+"ti": 2,
+"seed": 19,
+"start": 20,
+"to": 40,
+"side": 0,
+"realSec": 900,
+"maxh": 8
 }
 ]
 },
-"sec": 60
+"sec": 240
 },
 {
-"name": "zv_new_1",
-"ver": "new",
+"name": "n_fly_warrior",
+"ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_bot.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-9,
-10
-]
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 31,
+"fly": 1,
+"keep": 0
 }
 ]
 },
-"sec": 60
+"sec": 30
 },
 {
-"name": "zv_new_2",
-"ver": "new",
+"name": "n_beast_warrior",
+"ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_bot.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-10,
-11
-]
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 31,
+"beast": 1,
+"side": 1,
+"keep": 0
 }
 ]
 },
-"sec": 60
+"sec": 30
 },
 {
-"name": "zv_new_3",
-"ver": "new",
+"name": "n_basic_warrior",
+"ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_bot.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-11,
-12
-]
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 31,
+"auto": 1,
+"side": 1,
+"keep": 0
 }
 ]
 },
-"sec": 60
+"sec": 30
 },
 {
-"name": "zv_new_4",
-"ver": "new",
+"name": "n_seed_warrior",
+"ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_bot.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-12,
-13
-]
+"fac": "seal",
+"cls": "warrior",
+"ti": 2,
+"seed": 31,
+"side": 1,
+"keep": 0
 }
 ]
 },
-"sec": 60
+"sec": 30
 },
 {
-"name": "zv_new_5",
-"ver": "new",
+"name": "n_fly_paladin",
+"ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_bot.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-13,
-14
-]
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 32,
+"fly": 1,
+"keep": 0
 }
 ]
 },
-"sec": 60
+"sec": 30
 },
 {
-"name": "zv_new_6",
-"ver": "new",
+"name": "n_beast_paladin",
+"ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_bot.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-14,
-15
-]
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 32,
+"beast": 1,
+"side": 1,
+"keep": 0
 }
 ]
 },
-"sec": 60
+"sec": 30
 },
 {
-"name": "zv_new_7",
-"ver": "new",
+"name": "n_basic_paladin",
+"ver": "n",
 "kind": "raw",
 "js": [
-"raid.js",
-"zc_b.js"
+"zg_dom.js",
+"zg_bot.js"
 ],
 "arg": {
-"cells": [
+"runs": [
 {
-"dg": "night",
-"boss": "nt_dragon",
-"gear": "H3",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2",
-"hunter0",
-"hunter1",
-"hunter2",
-"rogue0",
-"rogue1",
-"rogue2",
-"priest2",
-"mage0",
-"mage1",
-"mage2"
-],
-"n": [
-15,
-16
-]
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 32,
+"auto": 1,
+"side": 1,
+"keep": 0
 }
 ]
 },
-"sec": 60
+"sec": 30
+},
+{
+"name": "n_seed_paladin",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 32,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_fly_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 33,
+"fly": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_beast_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 33,
+"beast": 1,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_basic_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 33,
+"auto": 1,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_seed_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 2,
+"seed": 33,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_fly_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 1,
+"seed": 34,
+"fly": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_beast_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 1,
+"seed": 34,
+"beast": 1,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_basic_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 1,
+"seed": 34,
+"auto": 1,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_seed_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 2,
+"seed": 34,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_fly_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 2,
+"seed": 35,
+"fly": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_beast_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 2,
+"seed": 35,
+"beast": 1,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_basic_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 2,
+"seed": 35,
+"auto": 1,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_seed_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 2,
+"seed": 35,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_fly_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 0,
+"seed": 36,
+"fly": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_beast_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 0,
+"seed": 36,
+"beast": 1,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_basic_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 0,
+"seed": 36,
+"auto": 1,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "n_seed_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 2,
+"seed": 36,
+"side": 1,
+"keep": 0
+}
+]
+},
+"sec": 30
+},
+{
+"name": "f_warrior0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 0,
+"seed": 11
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_warrior1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 12
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_warrior2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 2,
+"seed": 13
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_paladin0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 0,
+"seed": 14
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_paladin1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 1,
+"seed": 15
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_paladin2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 2,
+"seed": 16
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_hunter0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 0,
+"seed": 17
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_hunter1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 1,
+"seed": 18
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_hunter2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 2,
+"seed": 19
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_rogue0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 0,
+"seed": 20
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_rogue1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 1,
+"seed": 21
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_rogue2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 2,
+"seed": 22
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_mage0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 0,
+"seed": 23
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_mage1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 1,
+"seed": 24
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_mage2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 2,
+"seed": 25
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_priest0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 0,
+"seed": 26
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_priest1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 1,
+"seed": 27
+}
+]
+},
+"sec": 45
+},
+{
+"name": "f_priest2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zg_dom.js",
+"zg_bot.js",
+"zg_fight.js"
+],
+"arg": {
+"lib": 1,
+"f": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 2,
+"seed": 28
+}
+]
+},
+"sec": 45
 }
 ]
 }
