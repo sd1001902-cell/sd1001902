@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-28 · [`dae8a2db`](https://github.com/sd1001902-cell/sd1001902/commit/dae8a2dbdc108b7bcf76fb723e3a9bac571cb0c1)。05 入口最近改动 [`dae8a2db`](https://github.com/sd1001902-cell/sd1001902/commit/dae8a2dbdc108b7bcf76fb723e3a9bac571cb0c1)，文件哈希 `7ed35fb0c2bff5912d8c5685235af078111e63ae`。
+最近游戏提交 2026-12-29 · [`cc422811`](https://github.com/sd1001902-cell/sd1001902/commit/cc422811b3f1289b5892bfd21909ee7af58dba12)。05 入口最近改动 [`cc422811`](https://github.com/sd1001902-cell/sd1001902/commit/cc422811b3f1289b5892bfd21909ee7af58dba12)，文件哈希 `b638f474ee254a6f85e4ccc5c61ac91141f43480`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 标准、沉浸、战术沿用本机选择。走路、入房与常规交战同档，关键落点及剧情按需取景。主城独立调节画质。团本只保留三名指定守门人及既有流程，追兵随行，巡逻可避。不改装备结算。
+本次设计记录 · 新角色从阵营村庄起步，10 级到归舟渡，20 级可接原有幽都山。共用正式角色、经验曲线与存档，保留高等级入口和旧任务。
 <!-- /kh:auto -->
 
 ## 2026-12-29 · 05 正式野外旅程
