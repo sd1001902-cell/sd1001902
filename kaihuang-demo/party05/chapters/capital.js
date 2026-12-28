@@ -6,8 +6,8 @@ const Capital=(()=>{
   const suspended=()=>!G&&seat?.owner===CH?seat:null;
   const summary=()=>[CH.lv,CH.xp,CH.gold,CH.bag.length,CH.ksChest?.wk,socDayN(socNow())].join('/');
 
-  // 两城都以广场落脚点为中心。左右各三名接待，面朝中间。坐骑可从正中穿过。
-  // 任务居民与街区原地点仍独立存在，广场接待不占用任务地点的键。
+  // 两城都以广场落脚点为中心。左右各两名接待，面朝中间。坐骑可从正中穿过。
+  // 四个岗位只在广场办理。坐骑与集合石留在底栏，街区居民负责各自的剧情。
   const posts={};
   function locals(z=G?.pine?.zone){
     if(z!=='bell'&&z!=='sun')return [];
@@ -17,12 +17,10 @@ const Capital=(()=>{
       id:kind,kind,name,x:p.x+dx,y:p.y+dy,cls,race,station:true,face:dx<0?1:-1
     });
     return posts[z]=Object.freeze([
-      station('arena','竞技场',-112,-8,'rogue',west?'elf':'qingqiu'),
-      station('mount','坐骑',-78,0,'hunter',west?'human':'zhong'),
-      station('market',west?'军需官':'货郎',-44,5,west?'warrior':'mage',west?'dwarf':'qingqiu'),
-      station('stone','集合石',44,5,'priest',west?'elf':'zhong'),
-      station('dungeon','副本',78,0,'mage',west?'human':'qingqiu'),
-      station('battle','战场',112,-8,'paladin',west?'dwarf':'kuafu')
+      station('arena','竞技场',-98,-6,'rogue',west?'elf':'qingqiu'),
+      station('market',west?'军需官':'货郎',-49,5,west?'warrior':'hunter',west?'dwarf':'zhong'),
+      station('dungeon','副本',49,5,'mage',west?'human':'qingqiu'),
+      station('battle','战场',98,-6,'paladin',west?'dwarf':'kuafu')
     ])
   }
   function approach(kind,z){
@@ -92,10 +90,8 @@ const Capital=(()=>{
     if(!g.player.alive||d.fight.info().battle)return d.toast('脱离战斗后再办理');
     d.stop();khReleaseControls();
     switch(kind){
-      case 'market': {
-        const name=d.zone==='sun'?'货郎':dDist(d.p,dFocus('bell','market'))<60?'蓝帆集市':'军需官';
-        return openNpc({id:'vendor',n:name})
-      }
+      case 'market':
+        return openNpc({id:'vendor',n:locals(d.zone).find(n=>n.kind==='market').name});
       case 'mount':
       case 'collection': {
         PAUSED=true;
@@ -103,13 +99,15 @@ const Capital=(()=>{
         return kind==='mount'?khMountPage(resume):khCollectionPage(resume)
       }
       case 'stone':
-      case 'dungeon':
         if(!dgOpen())return South.meet(null);
-        if(kind==='stone')return away(()=>South.meet(null),true);
-        return away(()=>openDgPick());
-      case 'keystone':
-        if(!ksOpen(CH))return d.toast('山海秘境 '+LV_CAP+' 级开放');
-        return away(()=>ksPanel());
+        return away(()=>South.meet(null),true);
+      case 'dungeon': {
+        if(dgOpen())return away(()=>openDgPick());
+        const choices=[['追踪主线',()=>{d.story.track('main');d.track()}]];
+        // 保留未点亮遗迹但已满级的旧角色原有的秘境入口。
+        if(ksOpen(CH))choices.push(['山海秘境',()=>away(()=>ksPanel())]);
+        return d.ui.dialog('副本 · 星陨遗迹','到达 8 级并点亮陨星荒原的遗迹路标后，可以在这里选择副本。',choices)
+      }
       case 'arena':
         if(!arenaOpen(CH))return d.toast('竞技场 '+ARENA.minLv+' 级开放');
         return away(openArena);
@@ -119,13 +117,6 @@ const Capital=(()=>{
       case 'chat':return away(()=>openSoc('w'));
       case 'guild':return away(()=>openSoc('g'));
       case 'friends':return away(()=>khBondsOpen());
-      case 'plaza': {
-        const west=d.zone==='bell';
-        const places=[['market',west?'蓝帆集市':'灯市'],['stone','集合石'],['arena','竞技场'],
-          ['battle',west?'战场报名处':'战鼓营'],['port',west?'西港':'东渡口']];
-        return d.ui.dialog(west?'誓约广场':'逐日台','想去哪里？副本入口和秘境碑都在集合石旁。',
-          places.map(([id,name])=>[name,()=>d.walk(d.zone,id)]))
-      }
     }
   }
 
@@ -135,7 +126,6 @@ const Capital=(()=>{
       const b=document.createElement('button');b.id=id;b.className='btn';b.textContent=label;
       b.onclick=fn;back.before(b);return b
     };
-    button('meet2','集合石',()=>{closeMenu();service('stone')});
     button('khrec','开荒册',()=>khBook(()=>openMenu('set')));
     button('sswitch','换角色',()=>{if(saveGame())toTitle()});
     const vault=button('khSaveMenu','存档与换机',khPortalOpen);

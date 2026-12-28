@@ -148,16 +148,9 @@ function dNew(ch,host){
    if(d.zone==='bell'||d.zone==='sun'){
     const guide=Capital.locals(d.zone).filter(n=>near(n,24)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
     if(guide)add('guide-'+guide.kind,guide.name,()=>host.city(guide.kind));
-    for(const [id,name] of [['market','交易'],['stone','集合石'],['arena','竞技场'],['battle','战场'],['port','渡船'],['plaza','城内事务'],['tree','坐骑'],['tower','坐骑']]){
-      const person=d.story.residents().find(n=>n.k===id);
-      if(!near(id,25)&&!(person&&near(person,23)))continue;
-      if(id==='battle'&&d.zone==='bell')add('supplies','军需官 · 交易',()=>host.city('market'));
-      add(id,name,()=>id==='port'?host.ship():host.city(id==='tower'||id==='tree'?'mount':id));
-      if(id==='stone'){
-        add('dungeon','副本入口',()=>host.city('dungeon'));
-        if(ksOpen(ch))add('keystone','秘境碑',()=>host.city('keystone'))
-      }
-    }
+    // 街区本身只提供剧情和交通，服务统一由广场岗位和底栏提供。
+    const boat=d.story.residents().find(n=>n.k==='port');
+    if(near('port',25)||(boat&&near(boat,23)))add('port','渡船',()=>host.ship())
    }else if(near('herb')||near('camp',24))add('market','补给',()=>host.city('market'));
    if(d.zone==='waste'&&ch.lv>=10&&near(DT.snap('waste',615*1.5,159*1.5),23))add('ferry','乘船去青岚泽',()=>host.marsh());
    if(near('ruins',23)&&ch.lv>=8&&ch.qd.q11)add('ruins','进入遗迹',()=>d.dungeon());

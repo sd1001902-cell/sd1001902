@@ -11,10 +11,17 @@ function dom(tag='div'){
  const o={tagName:tag.toUpperCase(),children,isConnected:true,hidden:false,style:{setProperty:noop,removeProperty:noop},dataset:{},
   classList:{toggle(k,b){if(b)classes.add(k);else classes.delete(k)},add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},
   clientWidth:864,clientHeight:400,offsetWidth:184,offsetHeight:55,
-  querySelector(q){if(!sub.has(q))sub.set(q,dom(['#cv','#mport','#sworld','canvas','.pt','.khTitleArt'].includes(q)?'canvas':'div'));return sub.get(q)},
+  querySelector(q){
+   if(q.startsWith('#cbar '))return this.querySelector('#cbar').querySelector(q.slice(6));
+   if(q.startsWith('[data-k="'))return this.querySelectorAll(q)[0]||null;
+   if(!sub.has(q))sub.set(q,dom(['#cv','#mport','#sworld','canvas','.pt','.khTitleArt'].includes(q)?'canvas':'div'));
+   return sub.get(q)
+  },
   querySelectorAll(q){
    if(q==='#mtabs .tab')return this.querySelector('#mtabs').querySelectorAll('.tab');
    if(q==='#cbar .btn')return this.querySelector('#cbar').querySelectorAll('.btn');
+   const key=q.match(/^\[data-k="([^"]+)"\]$/)?.[1];
+   if(key)return buttons.concat(children).filter(b=>b.dataset.k===key);
    if(['.tab','.btn','.qc'].includes(q))return buttons.filter(b=>b.classList.contains(q.slice(1)));
    if(q==='[data-warp]')return buttons.filter(b=>b.dataset.warp);
    if(q==='[data-site]')return buttons.filter(b=>b.dataset.site!==undefined);
@@ -125,7 +132,11 @@ async function run(){
   assert(Capital.active());
   assert($('#s-city').classList.contains('capital'),'实体主城的工具栏必须可见');
   assert(DT.free(G.pine.zone,G.pine.p.x,G.pine.p.y));
-  for(const k of ['stone','char','bag','skill','tal','quest','set'])assert($('#cbar').innerHTML.includes('data-k="'+k+'"'),'主城缺少 '+k)
+  for(const k of ['mount','stone','char','bag','skill','tal','quest','set']){
+   const items=$('#cbar').querySelectorAll('[data-k="'+k+'"]');
+   assert.equal(items.length,1,'主城底栏应只有一个 '+k);
+   assert.equal(typeof items[0].onclick,'function','底栏无法点击 '+k)
+  }
  };
  const city=async()=>{
   await Journey.home();await flush();inCity()
@@ -133,8 +144,41 @@ async function run(){
  const counter=()=>{
   const g=G,d=g.pine,center=DT.maps[d.zone].points.plaza;
   const staff=Capital.locals(),ids=staff.map(n=>n.kind).sort();
-  assert.equal(ids.join(','),'arena,battle,dungeon,market,mount,stone','常用服务应在出生点两侧');
-  assert.equal(staff.filter(n=>n.x<center.x).length,3,'出生点两侧各有三名服务人员');
+  assert.equal(ids.join(','),'arena,battle,dungeon,market','广场不得重复底栏的坐骑与集合石');
+  assert.equal(staff.filter(n=>n.x<center.x).length,2,'出生点左侧两名服务人员');
+  assert.equal(staff.filter(n=>n.x>center.x).length,2,'出生点右侧两名服务人员');
+  const names=staff.map(n=>n.name);
+  assert.equal(new Set(names).size,4,'服务人员名称必须唯一');
+  assert.equal(new Set(staff.map(n=>n.cls+'|'+n.race)).size,4,'同一广场的四个岗位应使用不同外观');
+  const locals=d.story.residents().filter(n=>n.name&&!n.station);
+  assert(!locals.some(n=>names.includes(n.name)),'街区居民不应重复广场名牌');
+  const points=DT.maps[d.zone].points,west=d.zone==='bell';
+  const districts=west?['鸣锣台','星刻碑','巡守营']:['演武台','誓石台','战鼓营'];
+  assert.deepEqual(['arena','stone','battle'].map(k=>points[k].n),districts);
+  const service=a=>/^(guide-|market$|stone$|arena$|battle$|supplies$|mount$|tower$|tree$|dungeon$|keystone$|plaza$)/.test(a.id)||
+    names.includes(a.label)||/城内事务|坐骑|集合石|交易|副本入口|秘境碑/.test(a.label);
+  // 在原地标、居民与接待员脚点分别读取同一套实际交互，检查任务和服务有没有混在一起。
+  const orig={x:d.p.x,y:d.p.y};
+  const at=pt=>{
+   d.p.x=pt.x;d.p.y=pt.y;
+   const actions=d.controls(),labels=actions.map(a=>a.label);
+   assert.equal(new Set(labels).size,labels.length,'重复交互 '+labels);
+   return actions
+  };
+  try{
+   for(const pt of [...Object.values(points),...locals]){
+    assert(!at(pt).some(service),'街区重复提供广场服务 '+(pt.n||pt.name))
+   }
+   const tasks=west?{tower:'chime',battle:'sealPatrol',stone:'stars',port:'grain'}:{plaza:'day',arena:'oath',port:'roots'};
+   for(const [id,quest] of Object.entries(tasks)){
+    assert.equal(at(points[id]).filter(a=>a.id===quest).length,1,'缺少原街区交接 '+quest)
+   }
+   for(const n of staff){
+    const actions=at(Capital.approach(n.kind)).filter(service);
+    assert.equal(actions.length,1,'站前应仅有一项服务 '+n.name);
+    assert.equal(actions[0].label,n.name)
+   }
+  }finally{Object.assign(d.p,orig)}
   const position=()=>Capital.locals().map(n=>[n.kind,n.x,n.y].join('/')).join(';');
   const layout=position();
   for(const [i,n] of staff.entries()){
@@ -150,13 +194,42 @@ async function run(){
   assert.equal(SCREEN,'npc','点击广场商人应直接进入交易页');
   assert.equal(NPC_ON.id,'vendor');closeNpc();inCity();
   assert.equal(position(),layout,'交易后服务 NPC 应原位待命');
+  $('#cbar [data-k="mount"]').onclick();
+  assert.equal(SCREEN,'pop');assert.match($('#ptitle').textContent,/坐骑/);
+  $('#pbtns').children.find(b=>b.textContent==='返回').onclick();inCity();
+  assert(!dgOpen(),'此处应仍为未解锁副本的新角色');
+  for(const kind of ['dungeon','stone']){
+   if(kind==='stone')$('#cbar [data-k="stone"]').onclick();
+   else{
+    const n=staff.find(a=>a.kind===kind);
+    assert(Capital.tap(n.x,n.y-12))
+   }
+   assert.equal(SCREEN,'pop');
+   assert.equal($('#ptitle').textContent,(kind==='stone'?'集合石':'副本')+' · 星陨遗迹','未解锁时应说明各自的用途');
+   $('#pbtns').children.find(b=>b.textContent==='稍后').onclick();inCity()
+  }
   tap(HUD.map);
   const sites=region().querySelector('.ra-sites').querySelectorAll('[data-site]');
+  assert.equal(sites.filter(b=>b.dataset.site.startsWith('npc-')).length,4,'区域图只能有四个接待员入口');
   for(const n of staff)assert(sites.some(b=>b.dataset.site==='npc-'+n.kind),'缺少接待员寻路入口 '+n.name);
-  sites.find(b=>b.dataset.site==='npc-stone').onclick();
+  for(const id of ['arena','stone','battle','market','port'])assert(sites.some(b=>b.dataset.site===id),'旧地标必须保留 '+id);
+  sites.find(b=>b.dataset.site==='npc-dungeon').onclick();
   assert.equal(SCREEN,'play');
-  assert(d.trip&&dDist(d.road.at(-1),Capital.approach('stone'))<10,'接待员寻路应停在服务台前');
+  assert(d.trip&&dDist(d.road.at(-1),Capital.approach('dungeon'))<10,'接待员寻路应停在服务台前');
   d.stop()
+ };
+ const ferryRoundTrip=()=>{
+  const home=G.pine.zone,other=home==='bell'?'sun':'bell';
+  G.pine.change(home,'port');
+  for(const to of [other,home]){
+   const actions=G.pine.controls().filter(a=>a.label==='渡船');
+   assert.equal(actions.length,1,'码头应保留一个渡船入口');
+   actions[0].act();assert.equal(SCREEN,'pop');
+   const go=$('#pbtns').children.find(b=>b.textContent.includes(DZONE[to][0]));
+   assert(go,'渡船没有目的地 '+to);
+   go.onclick();assert.equal(G.pine.zone,to);assert(dDist(G.pine.p,dFocus(to,'port'))<1)
+  }
+  inCity()
  };
  const seen=new Set();
  const region=()=>{
@@ -327,6 +400,7 @@ async function run(){
   cycle();counter();
   Capital.service('market');assert.equal(SCREEN,'npc');assert.equal(NPC_ON.id,'vendor');
   closeNpc();assert(G===scene);inCity();
+  ferryRoundTrip();
   G.player.alive=false;await choose(village,true);G.player.alive=true;
   await choose('marsh',true);
   G.pine.change('waste','toMarsh');assert.equal(G?.pine?.zone,'waste');
@@ -393,7 +467,8 @@ async function run(){
  loadGame();pickChar(0);enterCity();await flush();
  inCity();assert.equal(snap(CH),ref,'旧角色进城不得改写财物或任务');
  G.pine.change('bell','stone');const stop={x:G.pine.p.x,y:G.pine.p.y};
- Capital.service('stone');assert.equal(SCREEN,'meet');assert(!G);
+ assert(!G.pine.controls().some(a=>a.id==='keystone'||a.id==='dungeon'||a.id==='stone'),'旧石碑不重复提供组队与副本');
+ $('#cbar [data-k="stone"]').onclick();assert.equal(SCREEN,'meet');assert(!G);
  const stone=$('#s-meet');assert(stone.innerHTML.includes('data-ms-act="back"'));
  stone.onclick({target:{closest:()=>({dataset:{msAct:'back'}})}});await flush();inCity();
  assert(dDist(stop,G.pine.p)<1,'离开集合石应回到原位置');
@@ -407,7 +482,7 @@ async function run(){
  }
  verify();
  assert.deepEqual([...seen].sort(),[...DORDER,'surface','depths',...ZONE_LIST].sort());
- console.log('正式主档 3 角色、两座主城、老版菜单、11 张区域图与世界图切换、地图手势、传送限制、两层点怪寻路、摇杆接管、重复奖励检查通过');
+ console.log('正式主档 3 角色、两城四岗、街区任务和渡船往返、老版菜单、11 张区域图与世界图切换、地图手势、传送限制、两层点怪寻路、摇杆接管、重复奖励检查通过');
 }
 const marker='/* party05-end */';
 const program=src.replace(marker,()=>';globalThis.done=('+run.toString()+')();'+marker);

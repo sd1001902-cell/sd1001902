@@ -323,7 +323,7 @@ const DawnStory=d=>{
     route('bell','market','交给面包师','面包师把松风村的蓝旗挂在摊前。第一炉刚好够分给西港的船工。')
   ]);
   side('chime','迟了一拍的钟',145,[
-    route('bell','tower','听钟摆','钟摆敲了两短一长，竞技场里的报时锣总比它慢半拍。试着把节拍告诉司锣人。'),
+    route('bell','tower','听钟摆','钟摆敲了两短一长，鸣锣台的报时锣总比它慢半拍。试着把节拍告诉司锣人。'),
     route('bell','arena','敲报时锣','司锣人递来一把小槌。方才的钟摆是什么节拍？',puzzle('短、短、长','长、短、短','最后一下钟声久久不散。'))
   ]);
   side('sealPatrol','拾回巡守印',150,[
@@ -481,7 +481,7 @@ const DawnStory=d=>{
   const finds=[
     ['bell',895,874,'烧黑的齿轮','铁匠的手稿藏在齿缝里。星钟第一次试鸣时，整个西港的海鸥都飞了起来。','港口向东，找打铁声'],
     ['bell',821,430,'许愿的铜子','一枚铜子压在喷泉北岸，刻着「盼母亲平安归来」。港口传来汽笛声。','绕到喷泉背后'],
-    ['sun',1237,234,'海风铃','沿东崖升起的风吹动一只旧铜铃。铃舌是一条小鱼，朝着海。','集合石西北的临海小路'],
+    ['sun',1237,234,'海风铃','沿东崖升起的风吹动一只旧铜铃。铃舌是一条小鱼，朝着海。','誓石台西北的临海小路'],
     ['sun',993,260,'日晷上的羽毛','神木东殿藏着一根金羽。它投下的影子总指向远方的陨石坑。','神木东侧，登上殿前石阶'],
     ['pine',278,386,'空巢的第一枚蛋','你用麦秆挡住了穿堂风。过了一会儿，衔着羽毛的雀鸟回到了巢边。','西边麦田往南，跟着飘落的羽毛走'],
     ['pine',539,881,'石缝里的松花蜜','你取走了木塞上刻着麦穗的旧蜜罐，留了整块新蜜给过冬的蜂群。','药圃西南边，追着金色的蜜蜂走'],
@@ -519,9 +519,9 @@ const DawnStory=d=>{
     tea:'百草堂，茶筐下压着一张晒制方子',paper:'分水堰，水闸边有纸船搁浅了',
     fox:'狐鸣林，有只白狐在找丢东西的人',boatSong:'桃花渡，岸边响起三声竹篙声',
     grain:'西港，船员为湿透的麦袋发愁',chime:'星钟塔，远处的锣慢了半拍',
-    sealPatrol:'战场报名处，巡守官在捡半片兵符',stars:'集合石，背面有几道古怪的刻痕',
+    sealPatrol:'巡守营，巡守官在捡半片兵符',stars:'星刻碑，背面有几道古怪的刻痕',
     foxlight:'灯市，追风灯的小贩跑丢了鞋',day:'逐日台，顺着日晷找金叶',
-    roots:'东渡口，守树人托船夫取海水',oath:'竞技场，石缝里藏着两城共同的旧誓',
+    roots:'东渡口，守树人托船夫取海水',oath:'演武台，石缝里藏着两城共同的旧誓',
     boatBed:'枯河床，从沙下挖出一块残破的船板', lastWater:'河床东井，有人守着最后一桶水',
     bones:'西侧兽骸，肋骨的断口朝向外面',penitent:'祭坛后帐，有人在悄悄割断旗绳',
     northBoat:'西北汊口，空船上传来微弱的敲击',pillar:'旧河碑，背面有枯水时的老刻度',tools:'落星驿，一匹马驮着空鞍回来了',
@@ -642,7 +642,7 @@ const DawnStory=d=>{
     if(q.zone!=='pine'){
       const a=index[q.id],u=a?.steps[s.steps[q.id]||0];
       if(!u||typeof u.k!=='string'||a.need||a.id==='other')return false;
-      // 服务地点本身也是合法交接点，远离服务台的独立实物则需走过去。
+      // 地标和附近居民都是合法交接点，远离地标的独立实物需走过去。
       return dist(coord(q.zone,q.at),coord(q.zone,u.k))<=24&&
         (near(q.zone,u.k,12)||crowd.some(n=>n.k===u.k&&dist(n,coord(q.zone,u.k))<28&&near(q.zone,n,19)))
     }
@@ -1017,8 +1017,8 @@ const DawnStory=d=>{
     pine:[['watch',12,-8,'warrior','human','海因'],['herb',-15,2,'priest','dwarf','朵拉'],['mill',37,8,'hunter','human','磨坊主'],['bridge',35,3,'hunter','elf','老乔'],['watch',-65,42,'hunter','dwarf','牧童'],[farmer,0,0,'warrior','dwarf','老麦']],
     peach:[['watch',18,0,'warrior','zhong','姜离'],['herb',-1,-20,'mage','qingqiu','细枝'],['ferry',-19,-1,'hunter','zhong','船家'],['fox',28,6,'hunter','kuafu','石肩']],
     waste:[['camp',-20,-8,'hunter',seal?'human':'kuafu',scout],['camp',42,3,'priest','elf','驿卒']],
-    bell:[['market',-21,0,'priest','dwarf','面包师'],['tower',-14,10,'warrior','dwarf','星钟匠'],['plaza',-248,-28,'paladin','human','守誓人'],['gate',15,4,'paladin','human','卫兵'],['port',-15,5,'hunter','human','船工'],['arena',-22,6,'hunter','elf','司锣人'],['stone',-20,5,'mage','elf','领队'],['battle',23,1,'warrior','dwarf','巡守官']],
-    sun:[['market',15,8,'mage','qingqiu','灯贩'],['tree',-19,4,'priest','zhong','守树人'],['plaza',-248,-44,'warrior','kuafu','鼓手'],['port',-17,3,'hunter','zhong','船夫'],['gate',-35,1,'warrior','zhong','过客'],['arena',-17,9,'hunter','kuafu','武师'],['stone',-16,8,'mage','qingqiu','领队'],['battle',23,1,'warrior','kuafu','战旗官']]
+    bell:[['market',-21,0,'priest','dwarf','面包师'],['tower',-14,10,'warrior','dwarf','星钟匠'],['plaza',-248,-28,'paladin','human','守誓人'],['gate',15,4,'paladin','human','卫兵'],['port',-15,5,'hunter','human','船工'],['arena',-22,6,'hunter','elf','司锣人'],['stone',-20,5,'mage','elf','拓碑人'],['battle',23,1,'warrior','dwarf','巡守官']],
+    sun:[['market',15,8,'mage','qingqiu','灯贩'],['tree',-19,4,'priest','zhong','守树人'],['plaza',-248,-44,'warrior','kuafu','鼓手'],['port',-17,3,'hunter','zhong','船夫'],['gate',-35,1,'warrior','zhong','过客'],['arena',-17,9,'hunter','kuafu','武师'],['stone',-16,8,'mage','qingqiu','守碑人'],['battle',23,1,'warrior','kuafu','战旗官']]
   };
   const cache={};
   function locals(z){
@@ -1484,7 +1484,7 @@ const DawnStory=d=>{
         if(npc.k==='plaza')return npc;
         if(q.zone===z&&dist(coord(z,q.at),npc)<40)return q.at;
         if(typeof npc.k==='string'){
-          if(z==='bell'||z==='sun'||npc.k==='herb'||npc.k==='camp')return npc.k;
+          if(npc.k==='herb'||npc.k==='camp')return npc.k;
           for(const a of sideList){
             if(!visible(a)||cleared(a))continue;
             const step=a.steps[s.steps[a.id]||0];

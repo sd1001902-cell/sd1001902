@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="9798584e320f">
+<meta name="kh-ver" content="7635389cfb2c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -94425,12 +94425,12 @@ const DT = (() => {
   });
   zone('bell','钟塔城','plaza',{
     tower:['星钟塔',768,360],plaza:['誓约广场',773,617],market:['蓝帆集市',405,530],
-    arena:['竞技场',386,371],port:['西港船务',715,815],stone:['集合石',1065,531],
-    battle:['战场报名处',1094,580],gate:['东门',1196,455],toPine:['往松风村',1188,397]
+    arena:['鸣锣台',386,371],port:['西港船务',715,815],stone:['星刻碑',1065,531],
+    battle:['巡守营',1094,580],gate:['东门',1196,455],toPine:['往松风村',1188,397]
   });
   zone('sun','扶桑营','plaza',{
     tree:['扶桑神木',886,296],plaza:['逐日台',855,486],market:['灯市',411,607],
-    arena:['竞技场接引',480,410],port:['东渡口接引',1120,787],stone:['集合石',1358,396],
+    arena:['演武台',480,410],port:['东渡口接引',1120,787],stone:['誓石台',1358,396],
     battle:['战鼓营',891,796],gate:['西桥',291,562],toPeach:['往桃溪村',89,584]
   });
   // 村内可从田地和林间近路穿过，细网格保留小石头和窄栅栏的轮廓。
@@ -97241,7 +97241,7 @@ const DawnStory=d=>{
     route('bell','market','交给面包师','面包师把松风村的蓝旗挂在摊前。第一炉刚好够分给西港的船工。')
   ]);
   side('chime','迟了一拍的钟',145,[
-    route('bell','tower','听钟摆','钟摆敲了两短一长，竞技场里的报时锣总比它慢半拍。试着把节拍告诉司锣人。'),
+    route('bell','tower','听钟摆','钟摆敲了两短一长，鸣锣台的报时锣总比它慢半拍。试着把节拍告诉司锣人。'),
     route('bell','arena','敲报时锣','司锣人递来一把小槌。方才的钟摆是什么节拍？',puzzle('短、短、长','长、短、短','最后一下钟声久久不散。'))
   ]);
   side('sealPatrol','拾回巡守印',150,[
@@ -97399,7 +97399,7 @@ const DawnStory=d=>{
   const finds=[
     ['bell',895,874,'烧黑的齿轮','铁匠的手稿藏在齿缝里。星钟第一次试鸣时，整个西港的海鸥都飞了起来。','港口向东，找打铁声'],
     ['bell',821,430,'许愿的铜子','一枚铜子压在喷泉北岸，刻着「盼母亲平安归来」。港口传来汽笛声。','绕到喷泉背后'],
-    ['sun',1237,234,'海风铃','沿东崖升起的风吹动一只旧铜铃。铃舌是一条小鱼，朝着海。','集合石西北的临海小路'],
+    ['sun',1237,234,'海风铃','沿东崖升起的风吹动一只旧铜铃。铃舌是一条小鱼，朝着海。','誓石台西北的临海小路'],
     ['sun',993,260,'日晷上的羽毛','神木东殿藏着一根金羽。它投下的影子总指向远方的陨石坑。','神木东侧，登上殿前石阶'],
     ['pine',278,386,'空巢的第一枚蛋','你用麦秆挡住了穿堂风。过了一会儿，衔着羽毛的雀鸟回到了巢边。','西边麦田往南，跟着飘落的羽毛走'],
     ['pine',539,881,'石缝里的松花蜜','你取走了木塞上刻着麦穗的旧蜜罐，留了整块新蜜给过冬的蜂群。','药圃西南边，追着金色的蜜蜂走'],
@@ -97437,9 +97437,9 @@ const DawnStory=d=>{
     tea:'百草堂，茶筐下压着一张晒制方子',paper:'分水堰，水闸边有纸船搁浅了',
     fox:'狐鸣林，有只白狐在找丢东西的人',boatSong:'桃花渡，岸边响起三声竹篙声',
     grain:'西港，船员为湿透的麦袋发愁',chime:'星钟塔，远处的锣慢了半拍',
-    sealPatrol:'战场报名处，巡守官在捡半片兵符',stars:'集合石，背面有几道古怪的刻痕',
+    sealPatrol:'巡守营，巡守官在捡半片兵符',stars:'星刻碑，背面有几道古怪的刻痕',
     foxlight:'灯市，追风灯的小贩跑丢了鞋',day:'逐日台，顺着日晷找金叶',
-    roots:'东渡口，守树人托船夫取海水',oath:'竞技场，石缝里藏着两城共同的旧誓',
+    roots:'东渡口，守树人托船夫取海水',oath:'演武台，石缝里藏着两城共同的旧誓',
     boatBed:'枯河床，从沙下挖出一块残破的船板', lastWater:'河床东井，有人守着最后一桶水',
     bones:'西侧兽骸，肋骨的断口朝向外面',penitent:'祭坛后帐，有人在悄悄割断旗绳',
     northBoat:'西北汊口，空船上传来微弱的敲击',pillar:'旧河碑，背面有枯水时的老刻度',tools:'落星驿，一匹马驮着空鞍回来了',
@@ -97560,7 +97560,7 @@ const DawnStory=d=>{
     if(q.zone!=='pine'){
       const a=index[q.id],u=a?.steps[s.steps[q.id]||0];
       if(!u||typeof u.k!=='string'||a.need||a.id==='other')return false;
-      // 服务地点本身也是合法交接点，远离服务台的独立实物则需走过去。
+      // 地标和附近居民都是合法交接点，远离地标的独立实物需走过去。
       return dist(coord(q.zone,q.at),coord(q.zone,u.k))<=24&&
         (near(q.zone,u.k,12)||crowd.some(n=>n.k===u.k&&dist(n,coord(q.zone,u.k))<28&&near(q.zone,n,19)))
     }
@@ -97935,8 +97935,8 @@ const DawnStory=d=>{
     pine:[['watch',12,-8,'warrior','human','海因'],['herb',-15,2,'priest','dwarf','朵拉'],['mill',37,8,'hunter','human','磨坊主'],['bridge',35,3,'hunter','elf','老乔'],['watch',-65,42,'hunter','dwarf','牧童'],[farmer,0,0,'warrior','dwarf','老麦']],
     peach:[['watch',18,0,'warrior','zhong','姜离'],['herb',-1,-20,'mage','qingqiu','细枝'],['ferry',-19,-1,'hunter','zhong','船家'],['fox',28,6,'hunter','kuafu','石肩']],
     waste:[['camp',-20,-8,'hunter',seal?'human':'kuafu',scout],['camp',42,3,'priest','elf','驿卒']],
-    bell:[['market',-21,0,'priest','dwarf','面包师'],['tower',-14,10,'warrior','dwarf','星钟匠'],['plaza',-248,-28,'paladin','human','守誓人'],['gate',15,4,'paladin','human','卫兵'],['port',-15,5,'hunter','human','船工'],['arena',-22,6,'hunter','elf','司锣人'],['stone',-20,5,'mage','elf','领队'],['battle',23,1,'warrior','dwarf','巡守官']],
-    sun:[['market',15,8,'mage','qingqiu','灯贩'],['tree',-19,4,'priest','zhong','守树人'],['plaza',-248,-44,'warrior','kuafu','鼓手'],['port',-17,3,'hunter','zhong','船夫'],['gate',-35,1,'warrior','zhong','过客'],['arena',-17,9,'hunter','kuafu','武师'],['stone',-16,8,'mage','qingqiu','领队'],['battle',23,1,'warrior','kuafu','战旗官']]
+    bell:[['market',-21,0,'priest','dwarf','面包师'],['tower',-14,10,'warrior','dwarf','星钟匠'],['plaza',-248,-28,'paladin','human','守誓人'],['gate',15,4,'paladin','human','卫兵'],['port',-15,5,'hunter','human','船工'],['arena',-22,6,'hunter','elf','司锣人'],['stone',-20,5,'mage','elf','拓碑人'],['battle',23,1,'warrior','dwarf','巡守官']],
+    sun:[['market',15,8,'mage','qingqiu','灯贩'],['tree',-19,4,'priest','zhong','守树人'],['plaza',-248,-44,'warrior','kuafu','鼓手'],['port',-17,3,'hunter','zhong','船夫'],['gate',-35,1,'warrior','zhong','过客'],['arena',-17,9,'hunter','kuafu','武师'],['stone',-16,8,'mage','qingqiu','守碑人'],['battle',23,1,'warrior','kuafu','战旗官']]
   };
   const cache={};
   function locals(z){
@@ -98406,7 +98406,7 @@ d.person(c,a.x,a.y,a.cls,a.race,a.moving?a.face:p.x>a.x?1:-1,a.moving,z==='pine'
         if(npc.k==='plaza')return npc;
         if(q.zone===z&&dist(coord(z,q.at),npc)<40)return q.at;
         if(typeof npc.k==='string'){
-          if(z==='bell'||z==='sun'||npc.k==='herb'||npc.k==='camp')return npc.k;
+          if(npc.k==='herb'||npc.k==='camp')return npc.k;
           for(const a of sideList){
             if(!visible(a)||cleared(a))continue;
             const step=a.steps[s.steps[a.id]||0];
@@ -98760,7 +98760,7 @@ function DawnFriends(d){
         ['gate',-31,6,'看告示',4],['port',25,13,'驮海盐',5,95],['market',25,-9,'换热饼',5,70],['arena',21,5,'看比武',10]]),
       walk('灰帆','priest','human','船上的药箱总是少一瓶。替我留意码头上那只总犯困的猫。',['port',39,-17],[
         ['port',14,-31,'清药箱',5,80],['plaza',153,58,'喂野猫',6],['battle',-22,16,'送绷带',4,90],['stone',28,6,'等老友',11]]),
-      walk('罗文','rogue','human','竞技场里的赢家都会在集合石旁边留下名字。总有一天也会轮到我。',['plaza',-156,54],[
+      walk('罗文','rogue','human','鸣锣台上的赢家都会在星刻碑旁边留下名字。总有一天也会轮到我。',['plaza',-156,54],[
         ['arena',32,10,'记招式',6,80],['battle',7,28,'交战报',5,80],['stone',26,-20,'看招募',9],['market',29,6,'磨匕首',5]])
     ];
     if(zone==='sun')return [
@@ -99817,16 +99817,9 @@ function dNew(ch,host){
    if(d.zone==='bell'||d.zone==='sun'){
     const guide=Capital.locals(d.zone).filter(n=>near(n,24)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
     if(guide)add('guide-'+guide.kind,guide.name,()=>host.city(guide.kind));
-    for(const [id,name] of [['market','交易'],['stone','集合石'],['arena','竞技场'],['battle','战场'],['port','渡船'],['plaza','城内事务'],['tree','坐骑'],['tower','坐骑']]){
-      const person=d.story.residents().find(n=>n.k===id);
-      if(!near(id,25)&&!(person&&near(person,23)))continue;
-      if(id==='battle'&&d.zone==='bell')add('supplies','军需官 · 交易',()=>host.city('market'));
-      add(id,name,()=>id==='port'?host.ship():host.city(id==='tower'||id==='tree'?'mount':id));
-      if(id==='stone'){
-        add('dungeon','副本入口',()=>host.city('dungeon'));
-        if(ksOpen(ch))add('keystone','秘境碑',()=>host.city('keystone'))
-      }
-    }
+    // 街区本身只提供剧情和交通，服务统一由广场岗位和底栏提供。
+    const boat=d.story.residents().find(n=>n.k==='port');
+    if(near('port',25)||(boat&&near(boat,23)))add('port','渡船',()=>host.ship())
    }else if(near('herb')||near('camp',24))add('market','补给',()=>host.city('market'));
    if(d.zone==='waste'&&ch.lv>=10&&near(DT.snap('waste',615*1.5,159*1.5),23))add('ferry','乘船去青岚泽',()=>host.marsh());
    if(near('ruins',23)&&ch.lv>=8&&ch.qd.q11)add('ruins','进入遗迹',()=>d.dungeon());
@@ -101512,7 +101505,7 @@ const PineRender=(()=>{
     const side=n.station||n.moving?n.face:d.p.x>n.x?1:-1;
     d.nativeArt.people.push({
       x:n.x*d.K,y:n.y*d.KY,face:side<0?PI:0,ph:n.x*.02,
-      station:n.station?n.name:'',n:show&&!n.station?(n.k==='stone'?'领队 · 副本与集合石':n.k==='arena'?n.name+' · 竞技场':n.k==='battle'?n.name+' · 战场':n.name):'',mark:show&&lead?'!':'',
+      station:n.station?n.name:'',n:show&&!n.station?n.name:'',mark:show&&lead?'!':'',
       L:mkLook(n.cls,n.race,FAC.star.races.includes(n.race)?'star':'seal',0),pineWalk:!!n.moving
     })
   }
@@ -104819,8 +104812,8 @@ const Capital=(()=>{
   const suspended=()=>!G&&seat?.owner===CH?seat:null;
   const summary=()=>[CH.lv,CH.xp,CH.gold,CH.bag.length,CH.ksChest?.wk,socDayN(socNow())].join('/');
 
-  // 两城都以广场落脚点为中心。左右各三名接待，面朝中间。坐骑可从正中穿过。
-  // 任务居民与街区原地点仍独立存在，广场接待不占用任务地点的键。
+  // 两城都以广场落脚点为中心。左右各两名接待，面朝中间。坐骑可从正中穿过。
+  // 四个岗位只在广场办理。坐骑与集合石留在底栏，街区居民负责各自的剧情。
   const posts={};
   function locals(z=G?.pine?.zone){
     if(z!=='bell'&&z!=='sun')return [];
@@ -104830,12 +104823,10 @@ const Capital=(()=>{
       id:kind,kind,name,x:p.x+dx,y:p.y+dy,cls,race,station:true,face:dx<0?1:-1
     });
     return posts[z]=Object.freeze([
-      station('arena','竞技场',-112,-8,'rogue',west?'elf':'qingqiu'),
-      station('mount','坐骑',-78,0,'hunter',west?'human':'zhong'),
-      station('market',west?'军需官':'货郎',-44,5,west?'warrior':'mage',west?'dwarf':'qingqiu'),
-      station('stone','集合石',44,5,'priest',west?'elf':'zhong'),
-      station('dungeon','副本',78,0,'mage',west?'human':'qingqiu'),
-      station('battle','战场',112,-8,'paladin',west?'dwarf':'kuafu')
+      station('arena','竞技场',-98,-6,'rogue',west?'elf':'qingqiu'),
+      station('market',west?'军需官':'货郎',-49,5,west?'warrior':'hunter',west?'dwarf':'zhong'),
+      station('dungeon','副本',49,5,'mage',west?'human':'qingqiu'),
+      station('battle','战场',98,-6,'paladin',west?'dwarf':'kuafu')
     ])
   }
   function approach(kind,z){
@@ -104905,10 +104896,8 @@ const Capital=(()=>{
     if(!g.player.alive||d.fight.info().battle)return d.toast('脱离战斗后再办理');
     d.stop();khReleaseControls();
     switch(kind){
-      case 'market': {
-        const name=d.zone==='sun'?'货郎':dDist(d.p,dFocus('bell','market'))<60?'蓝帆集市':'军需官';
-        return openNpc({id:'vendor',n:name})
-      }
+      case 'market':
+        return openNpc({id:'vendor',n:locals(d.zone).find(n=>n.kind==='market').name});
       case 'mount':
       case 'collection': {
         PAUSED=true;
@@ -104916,13 +104905,15 @@ const Capital=(()=>{
         return kind==='mount'?khMountPage(resume):khCollectionPage(resume)
       }
       case 'stone':
-      case 'dungeon':
         if(!dgOpen())return South.meet(null);
-        if(kind==='stone')return away(()=>South.meet(null),true);
-        return away(()=>openDgPick());
-      case 'keystone':
-        if(!ksOpen(CH))return d.toast('山海秘境 '+LV_CAP+' 级开放');
-        return away(()=>ksPanel());
+        return away(()=>South.meet(null),true);
+      case 'dungeon': {
+        if(dgOpen())return away(()=>openDgPick());
+        const choices=[['追踪主线',()=>{d.story.track('main');d.track()}]];
+        // 保留未点亮遗迹但已满级的旧角色原有的秘境入口。
+        if(ksOpen(CH))choices.push(['山海秘境',()=>away(()=>ksPanel())]);
+        return d.ui.dialog('副本 · 星陨遗迹','到达 8 级并点亮陨星荒原的遗迹路标后，可以在这里选择副本。',choices)
+      }
       case 'arena':
         if(!arenaOpen(CH))return d.toast('竞技场 '+ARENA.minLv+' 级开放');
         return away(openArena);
@@ -104932,13 +104923,6 @@ const Capital=(()=>{
       case 'chat':return away(()=>openSoc('w'));
       case 'guild':return away(()=>openSoc('g'));
       case 'friends':return away(()=>khBondsOpen());
-      case 'plaza': {
-        const west=d.zone==='bell';
-        const places=[['market',west?'蓝帆集市':'灯市'],['stone','集合石'],['arena','竞技场'],
-          ['battle',west?'战场报名处':'战鼓营'],['port',west?'西港':'东渡口']];
-        return d.ui.dialog(west?'誓约广场':'逐日台','想去哪里？副本入口和秘境碑都在集合石旁。',
-          places.map(([id,name])=>[name,()=>d.walk(d.zone,id)]))
-      }
     }
   }
 
@@ -104948,7 +104932,6 @@ const Capital=(()=>{
       const b=document.createElement('button');b.id=id;b.className='btn';b.textContent=label;
       b.onclick=fn;back.before(b);return b
     };
-    button('meet2','集合石',()=>{closeMenu();service('stone')});
     button('khrec','开荒册',()=>khBook(()=>openMenu('set')));
     button('sswitch','换角色',()=>{if(saveGame())toTitle()});
     const vault=button('khSaveMenu','存档与换机',khPortalOpen);
