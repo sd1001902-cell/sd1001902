@@ -10,6 +10,7 @@ function hudCtxLayout(w) {
   b.w = Math.min(hi - lo, Math.max(144, w + 32));
   b.x = Math.max(lo, Math.min(hi - b.w, (LW - b.w) / 2));
 }
+function khTownField(g){return g?.pine?.zone==='bell'||g?.pine?.zone==='sun'}
 function hudLayout() {
   khPilotHudDrop();
   // 平板上画面放大一倍多，技能盘照样放大拇指就够不着。整个盘朝右下角收，最多比手机大三成半
@@ -30,6 +31,10 @@ function hudLayout() {
   HUD.vitals = { x, y:floor - 46, w };
   // 操作按钮下沿另有 6px 可点，留出核心格和小图标的触控范围。提示增减时按钮不跳动。
   HUD.ctx = { x:0, y:floor - 141, w:144, h:30 };
+  if(khTownField(G)){
+    HUD.joy.y=LH-137-(SAFE.b||0);HUD.mount.y=HUD.joy.y;
+    HUD.ctx.y=LH-100-(SAFE.b||0)
+  }
   const bh = Math.min(LH - 76, (LW - 40) * ZONE.h / ZONE.w), bw = bh * ZONE.w / ZONE.h;
   HUD.bigMap = { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh };
   hudCtxLayout(0);
@@ -322,6 +327,9 @@ function drawHud(c, G) {
   if(G.night)drawNightTop(c,G,NOW);
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
   const fighting=khDungeonFighting(G), retreat=khCanRetreat(G,fighting);
+  // 城内保留导航、移动、坐骑和对话。战斗控件连同热区一同收起。
+  const inTown=khTownField(G);
+  if(!inTown){
   // —— 左上：自己和队友的血条 ——
   if (G.party.length > 5) drawRaidFrames(c, G, pilotDpr); else      /* 团本：十个人两列小格 */
   for (let i = 0; i < G.party.length; i++) {
@@ -378,6 +386,7 @@ function drawHud(c, G) {
     txt(c, (tg.elite ? '精英 ' : '') + tg.name, x + 6, y + 12, '600 11px ' + FONTS, '#f4ead4', 'left', 2.5); txt(c, tg.lv + ' 级', x + w - 6, y + 12, '700 11px ' + FONTN, d >= 3 ? '#ff8a70' : d >= 1 ? '#f0c060' : '#f4ead4', 'right', 2.5);
     stRowTarget(c, G, tg, x, y + 18, w);      /* 乙：小血条下面一行状态栏（52_status.js） */
   }
+  }
   // —— 右上：菜单、小地图、任务 ——
   { const b = HUD.menu; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = HUD.dotMenu ? '#ffd766' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'menu', b.x, b.y, .62, '#d0c6b0'); if (HUD.dotMenu) { c.fillStyle = '#ffd766'; c.beginPath(); c.arc(b.x + 11, b.y - 11, 4, 0, TAU); c.fill() } }
   if (G.kind === 'arena') drawArenaHud(c, G, t);      // 竞技场：这里不画小地图，画时间和对手的读条（65_arena.js）
@@ -394,6 +403,8 @@ function drawHud(c, G) {
     for (let i = 0; i < G.dg.stages.length; i++) { const x = R - 46 - (G.dg.stages.length - 1 - i) * 14, on = i < G.stageI || (i === G.stageI && G.cleared); c.beginPath(); if (G.dg.stages[i].boss) { c.moveTo(x, 27); c.lineTo(x + 5, 32); c.lineTo(x, 37); c.lineTo(x - 5, 32); c.closePath() } else c.arc(x, 32, 3.5, 0, TAU); c.fillStyle = on ? '#ffd766' : i === G.stageI ? '#d86a58' : 'rgba(90,82,70,.9)'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1; c.stroke() }
   }
   if (G.ks) ksHud(c, G, HUD.map);      /* 山海秘境：小地图下面的倒计时、镇压度、词缀（ui/keystone.js） */
+  const orKeys=inTown?null:khOrKeys(G,P), orBorn=inTown?null:khOrKeyBorn(orKeys,t);      /* 橙装让哪几个键发亮、换名字（ui/orange-states.js） */
+  if(!inTown){
   // —— 底下正中：自己的血、能量、读条 ——
   { const {x,y,w}=HUD.vitals, cx=x+w/2, fr=Math.max(0,Math.min(1,P.hp/P.hpMax)),shield=khShieldNow(P,G);
     rr(c,x-2,y-2,w+4,24,4);c.fillStyle='#101217';c.fill();c.strokeStyle='#9f8656';c.lineWidth=.9;c.stroke();
@@ -410,7 +421,6 @@ function drawHud(c, G) {
   if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
   // —— 右下：技能盘 ——
   let needIntr = false; if (P.alive) for (const u of G.units) if (u.team === 1 && u.alive && u.bc && u.bc.intr && (u.kind === 'boss' || u.id === P.target || G.kind === 'field')) { needIntr = true; break }
-  const orKeys=khOrKeys(G,P), orBorn=khOrKeyBorn(orKeys,t);      /* 橙装让哪几个键发亮、换名字（ui/orange-states.js） */
   for (let i = 0; i < SK_SLOTS; i++) {
     const id = G.bar[i], sk = SK[id], b = HUD.btn[i], swap = orKeys.swap[id];
     if (!sk) {
@@ -462,6 +472,7 @@ function drawHud(c, G) {
   { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); txt(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
   { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = 'rgba(0,0,0,.55)'; c.fill() } txt(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
   khBasicChip(c,G);
+  }
   // —— 摇杆 ——
   if (P.alive) { const on = JOY.on, J = on ? { x: JOY.ox, y: JOY.oy, r: HUD.joy.r } : HUD.joy, a0 = on ? 1 : .55;      // 按住左边哪儿，摇杆就出现在哪儿；没按的时候在左下角淡淡地画一个，告诉人在这一片按
     c.beginPath(); c.arc(J.x, J.y, J.r, 0, TAU); c.fillStyle = 'rgba(0,0,0,' + (on ? .3 : .12) + ')'; c.fill(); c.strokeStyle = 'rgba(255,255,255,' + (on ? .4 : .16) + ')'; c.lineWidth = 1.6; c.stroke();
@@ -477,8 +488,8 @@ function drawHud(c, G) {
     c.textAlign = 'center'; c.lineWidth = 2.5; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(label, x, b.y + 20, b.w - 12);
     c.fillStyle = '#f4e6c0'; c.fillText(label, x, b.y + 20, b.w - 12);
   }
-  khBurstDial(c,G,t);
-  if(P.alive&&orKeys.hot.has(P.sk[SK_SLOTS]))khOrKeyGlow(c,HUD.buff.x,HUD.buff.y,HUD.buff.r+2,t,orBorn[P.sk[SK_SLOTS]],orKeys.hues[P.sk[SK_SLOTS]]);
+  if(!inTown)khBurstDial(c,G,t);
+  if(!inTown&&P.alive&&orKeys.hot.has(P.sk[SK_SLOTS]))khOrKeyGlow(c,HUD.buff.x,HUD.buff.y,HUD.buff.r+2,t,orBorn[P.sk[SK_SLOTS]],orKeys.hues[P.sk[SK_SLOTS]]);
   if (G.raid) drawRaidHud(c, G, t);
   if(G.night)drawNightHud(c,G,t);      /* 团本：该你嘲讽了的提示 */
   if (HUD.mapBig && !dg) drawMap(c, G, HUD.bigMap, true, t);

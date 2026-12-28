@@ -6,7 +6,17 @@ const Journey=(()=>{
  function sync(){
    if(!CH||!G)return;
    if(G.pine)South.sync();
-   if(G.ql||G.qlFerry)QL.sync()
+   if(G.ql||G.qlFerry)QL.sync();
+   // 只存本角色上次离开的野外位置。城内办事或进副本不能改写返程点。
+   if(G.kind!=='field'||Capital.active()||G.qlFerry||!G.player?.alive)return;
+   if(G.pine){
+     const {zone:id,x,y}=CH.southV1;
+     CH.khWayBack={id,x,y}
+   }else if(G.ql)CH.khWayBack={id:'marsh'};
+   else if(ZONE_LIST.includes(G.zone?.id)){
+     const id=G.zone.id;
+     CH.khWayBack={id:id==='wastes'||id==='marsh'?'legacy-'+id:id}
+   }
  }
  function leave(){
    if(G?.pine)South.leave();
@@ -33,24 +43,63 @@ const Journey=(()=>{
    if(!saveGame())return false;
    leave();enterField(null,'youshan');saveGame();return true
  }
- function go(id,legacy=false){
-   if(!CH||!ZONE_LIST.includes(id)||!zoneOpen(CH,id))return false;
-   if(!legacy&&id==='wastes')return south();
-   if(!legacy&&id==='marsh')return marsh();
-   saveGame();enterField(null,id);return true
+ // 回城、登录和退出城内服务共用城市地图。仅服务返回时沿用上次的街道脚点。
+ function arrive(){
+   if(Capital.active()){PAUSED=false;uiShow('');return}
+   const last=Capital.suspended(),s=CH.southV1;
+   if(!CH.khWayBack){
+     if(CH.zone==='marsh'&&CH.qlV1?.id)CH.khWayBack={id:'marsh'};
+     else if(['pine','peach','waste'].includes(s?.zone))CH.khWayBack={id:s.zone,x:s.x,y:s.y}
+   }
+   sndInit();
+   South.enter(last?.zone||city(CH),last||true)
  }
- function options(legacy){
-   if(legacy)return [{t:'返回选图',fn:()=>showZonePick()}];
-   const out=[{t:FAC[CH.fac].city,fn:()=>south(city(CH))}];
-   if(CH.southV1?.zone&&CH.southV1.zone!=='waste')out.push({t:'陨星荒原',fn:()=>south('waste')});
-   out.push({t:'旧地图',fn:()=>showZonePick(true)},{t:'返回',fn:()=>{buildCity();uiShow('city')}});
-   return out
+ function previous(){
+   const id=CH?.khWayBack?.id;
+   if(!Capital.active()||!['pine','waste','peach','marsh','youshan','zhuolu','legacy-marsh','legacy-wastes'].includes(id))return '';
+   if(DORDER.includes(id))return DZONE[id][0];
+   if(id==='marsh')return CH.qlV1?.id==='sub'?'青岚泽 · 水下':QPts[CH.qlV1?.id]?.n||'青岚泽';
+   return (id.startsWith('legacy-')?'旧 · ':'')+ZONES[id.replace(/^legacy-/,'')].n
  }
- function card(id,w,h,rec){
-   const a=id==='wastes',z=DORDER.includes(CH.southV1?.zone)?CH.southV1.zone:village(CH);
-   const title=a?'南境':'青岚泽',place=a?southName(CH):QPts[CH.qlV1?.id]?.n||'南境长桥';
-   const image=a?z:'map',n=a?CH.southV1?.story?.i:CH.qlV1?.main;
-   return '<button class="zc kh-journey'+(rec?' on':'')+'" data-z="'+id+'"><img width="'+w+'" height="'+h+'" alt="" src="art/'+image+'.webp"><b>'+title+'</b><span>'+lvSpan(ZONES[id])+' · '+esc(place)+'</span><i>'+cvs('data-ui="quest"',14)+(Number(n)||0)+' / '+(a?21:20)+'</i>'+(rec?'<u>合适</u>':'')+'</button>'
+ function canWarp(id){
+   if(id==='resume')return previous()?canWarp(CH.khWayBack.id):'还没有探索记录';
+   if(!CH||!G||G.kind!=='field'||G.qlFerry)return '副本和对战中无法传送';
+   if(!G.player?.alive||G.pdead>0)return '复活后才能传送';
+   if(G.pine){
+     const st=G.pine.fight.info();
+     if(st.battle||st.dead)return '脱离战斗后再传送'
+   }else if(G.ql?QL.locked():G.calm<4||G.player.combat)return '脱离战斗后再传送';
+   if(DORDER.includes(id)){
+     if(id==='waste'&&CH.lv<3&&!CH.southV1?.visits?.waste)return '陨星荒原 3 级开放';
+     return ''
+   }
+   const key=id==='legacy-wastes'?'wastes':id==='legacy-marsh'?'marsh':id;
+   if(!ZONE_LIST.includes(key))return '这里尚未开放';
+   return zoneOpen(CH,key)?'':ZONES[key].n+' '+ZONES[key].lv[0]+' 级开放'
  }
- return {sync,leave,home,south,marsh,north,go,options,card,southName}
+ function warp(id){
+   const reason=canWarp(id);
+   if(reason){toast(reason);return false}
+   if(!saveGame()){toast('存档未写入，请稍后再试');return false}
+   if(id==='resume'){
+     const back=CH.khWayBack;
+     if(back.id==='marsh')return marsh();
+     if(DORDER.includes(back.id))return South.enter(back.id,back);
+     id=back.id
+   }
+   if(id===city(CH)&&!Capital.active())return home();
+   if(DORDER.includes(id)){
+     sndInit();return South.enter(id,true)
+   }
+   if(id==='marsh')return QL.enter('bridge');
+   leave();enterField(null,id.replace(/^legacy-/,''));saveGame();return true
+ }
+ function localMap(){
+   if(!G||G.kind!=='field')return;
+   if(G.ql)return QL.panel('map');
+   if(G.pine)return G.pine.ui.map();
+   if(khHasAtlas(G))return ntAtlasOpen(G);
+   HUD.mapBig=true;sfx('open')
+ }
+ return {sync,leave,home,south,marsh,north,southName,arrive,canWarp,warp,localMap,previous}
 })();

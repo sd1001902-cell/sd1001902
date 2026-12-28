@@ -1016,7 +1016,7 @@ const DawnStory=d=>{
     peach:[['watch',18,0,'warrior','zhong','姜离'],['herb',-1,-20,'mage','qingqiu','细枝'],['ferry',-19,-1,'hunter','zhong','船家'],['fox',28,6,'hunter','kuafu','石肩']],
     waste:[['camp',-20,-8,'hunter',seal?'human':'kuafu',scout],['camp',42,3,'priest','elf','驿卒']],
     bell:[['market',-21,0,'priest','dwarf','面包师'],['tower',-14,10,'warrior','dwarf','星钟匠'],['plaza',-22,6,'paladin','human','守誓人'],['gate',15,4,'paladin','human','卫兵'],['port',-15,5,'hunter','human','船工'],['arena',-22,6,'hunter','elf','司锣人'],['stone',-20,5,'mage','elf','领队'],['battle',23,1,'warrior','dwarf','军需官']],
-    sun:[['market',15,8,'mage','qingqiu','小贩'],['tree',-19,4,'priest','zhong','守树人'],['plaza',-22,0,'warrior','kuafu','鼓手'],['port',-17,3,'hunter','zhong','船夫'],['gate',-35,1,'warrior','zhong','过客'],['arena',-17,9,'hunter','kuafu','武师'],['stone',-16,8,'mage','qingqiu','领队'],['battle',23,1,'warrior','kuafu','战旗官']]
+    sun:[['market',15,8,'mage','qingqiu','货郎'],['tree',-19,4,'priest','zhong','守树人'],['plaza',-22,0,'warrior','kuafu','鼓手'],['port',-17,3,'hunter','zhong','船夫'],['gate',-35,1,'warrior','zhong','过客'],['arena',-17,9,'hunter','kuafu','武师'],['stone',-16,8,'mage','qingqiu','领队'],['battle',23,1,'warrior','kuafu','战旗官']]
   };
   const cache={};
   function locals(z){

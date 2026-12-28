@@ -147,7 +147,14 @@ function dNew(ch,host){
    const add=(id,label,act)=>{if(!list.find(a=>a.label===label))list.push({id,label,act})};
    if(d.zone==='bell'||d.zone==='sun'){
     for(const [id,name] of [['market','交易'],['stone','集合石'],['arena','竞技场'],['battle','战场'],['port','渡船'],['plaza','城内事务'],['tree','坐骑'],['tower','坐骑']]){
-      if(near(id,23))add(id,name,()=>id==='port'?host.ship():host.city(id==='tower'||id==='tree'?'mount':id))
+      const person=d.story.residents().find(n=>n.k===id);
+      if(!near(id,25)&&!(person&&near(person,23)))continue;
+      if(id==='battle'&&d.zone==='bell')add('supplies','军需官 · 交易',()=>host.city('market'));
+      add(id,name,()=>id==='port'?host.ship():host.city(id==='tower'||id==='tree'?'mount':id));
+      if(id==='stone'){
+        add('dungeon','副本入口',()=>host.city('dungeon'));
+        if(ksOpen(ch))add('keystone','秘境碑',()=>host.city('keystone'))
+      }
     }
    }else if(near('herb')||near('camp',24))add('market','补给',()=>host.city('market'));
    if(d.zone==='waste'&&ch.lv>=10&&near(DT.snap('waste',615*1.5,159*1.5),23))add('ferry','乘船去青岚泽',()=>host.marsh());

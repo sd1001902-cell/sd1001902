@@ -60,7 +60,7 @@ const PineRender=(()=>{
     const side=n.moving?n.face:d.p.x>n.x?1:-1;
     d.nativeArt.people.push({
       x:n.x*d.K,y:n.y*d.KY,face:side<0?PI:0,ph:n.x*.02,
-      n:show?n.name:'',mark:show&&lead?'!':'',
+      n:show?(n.k==='stone'?'领队 · 副本与集合石':n.k==='arena'?n.name+' · 竞技场':n.k==='battle'?n.name+' · 战场':n.name):'',mark:show&&lead?'!':'',
       L:mkLook(n.cls,n.race,FAC.star.races.includes(n.race)?'star':'seal',0),pineWalk:!!n.moving
     })
   }

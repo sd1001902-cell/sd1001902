@@ -10,12 +10,13 @@ function pineUI(g){
   function lock(){
     khReleaseControls();
     PAUSED=true;ACC=0;busy=true;
+    if(Capital.active())Capital.refresh()
   }
   function resume(){
     if(!busy||disposed||G!==g)return;
     busy=false;
     PAUSED=false;ACC=0;LAST=performance.now();
-    if(SCREEN==='pop')uiShow('');
+    if(SCREEN==='pop')uiShow('');else if(Capital.active())Capital.refresh();
     d.fresh=0
   }
   const sheets=DawnUI(d,{pineModal:modal,release:lock,resetTime:resume});
@@ -84,7 +85,7 @@ function pineUI(g){
   }
   function guidance(c){
     if(d.zone==='waste'&&g.player.alive&&!busy){const f=d.fight.info(),m=HUD.map;const msg=f.safe?'安全区':f.protect>0?'保护 '+Math.ceil(f.protect)+' 秒':f.pk?'交战区':'新手保护';txt(c,msg,m.x+m.w/2,m.y+12,'600 10px '+FONT,f.pk?'#ffad88':'#afffc6','center',3)}
-    if(!tip||busy||!g.player.alive||FX.banner)return;
+    if(!tip||busy||Capital.active()||!g.player.alive||FX.banner)return;
     c.save();
     const w=Math.max(160,LW-2*(Math.max(SAFE.l,SAFE.r)+170));
     c.textAlign='center';c.font='600 12px '+FONT;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';
@@ -157,6 +158,7 @@ function pineUI(g){
       guide.textContent='新手指引 · '+(d.story.guided()?'开':'关');
       guide.onclick=()=>{sfx('click');d.story.guide(!d.story.guided());buildMenu()};
       back.before(guide);
+      if(Capital.active())Capital.settings(back);
       return
     }
     if(tab!=='quest')return;

@@ -280,7 +280,7 @@ const QStory=(()=>{
  }
  function hud(t=target()){
   const q=G.ql,st=s(),p=G.player;
-  HUD.xp=CH.lv>=LV_CAP?null:{fr:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=false;
+  HUD.xp=CH.lv>=LV_CAP?null:{fr:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=hasDot();
   const a=q.dest||t?.pt;
   HUD.mark=a?[a.x,a.y]:null;
   HUD.track=q.road?[{txt:'前往 · '+q.routeLabel},{txt:'推摇杆停止寻路'}]:inBattle()?[{txt:'激战 · '+QTide.target(G,inBattle())?.def.n},{txt:'点此锁定首领'}]:t?[{txt:(t.side?'◆ ':'◇ ')+t.name},{txt:near(t.pt,p)<110||!t.where?t.label:t.where+' · 点此前往'}]:[{txt:'✓ 第十三盏灯',done:true},{txt:CH.lv>=20?'前往幽都山':'行记 · 继续探索'}]
@@ -322,7 +322,7 @@ const QStory=(()=>{
  function guide(){
   if(G.ql.road){QL.cancel();QL.status();return}
   if(inBattle()){const e=QTide.target(G,inBattle());if(e)G.player.pick=G.input.target=e.id;return}
-  const t=target();if(!t)return QL.panel(CH.lv>=20?'hero':'journal');
+  const t=target();if(!t)return CH.lv>=20?WorldAtlas.open():QL.panel('journal');
   if(!G.player.alive)return;
   if(QL.locked()&&!t.active){
    const foe=G.units.find(e=>e.team===1&&e.alive&&e.combat&&!e.reset);

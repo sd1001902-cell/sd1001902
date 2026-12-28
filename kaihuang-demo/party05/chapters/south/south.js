@@ -56,27 +56,16 @@ const South=(()=>{
   }
   function city(action){
     if(!unlocked())return;
-    if(action==='stone')return meet(null);
-    if(action==='arena'&&!arenaOpen(CH))return d.toast('竞技场 '+ARENA.minLv+' 级开放');
-    if(action==='battle'&&!bgOpen(CH))return d.toast('战场 '+BG.minLv+' 级开放');
+    if(Capital.active())return Capital.service(action);
     d.ui.close();d.stop();d.save();
-    if(action==='market'){PAUSED=true;return $('#sp-shop').onclick()}
-    if(action==='mount'){
-      const g=G; PAUSED=true;khReleaseControls();
-      return khMountPage(()=>{if(g===G){syncHero();PAUSED=false;ACC=0;uiShow('')}})
-    }
-    if(action==='arena'){leave();return openArena()}
-    if(action==='battle'){leave();return openBg()}
-    if(action==='plaza')return d.ui.dialog(DZONE[d.zone][0]+' · 广场','前往集市、集合石或回主城办理其他事务。',[
-      ['逛集市',()=>d.walk(d.zone,'market')],['去集合石',()=>d.walk(d.zone,'stone')],['地图',()=>d.ui.map()],['回主城',()=>travel('home')]]);
-    openMenu(action==='gear'?'bag':'char')
+    PAUSED=true;return $('#sp-shop').onclick()
   }
   function ship(){
     if(!unlocked())return;
     const dest=d.zone==='sun'?'bell':'sun',name=DZONE[dest][0];
     d.ui.dialog('南境渡船','下一班船将前往'+name+'。航线双向开放，抵达后可从陆路返回。',[['搭船去'+name,()=>d.change(dest,'port')]])
   }
-  function enter(zone){
+  function enter(zone,arrival){
     if(!CH)return;
     leave();
     setZone('wastes');CH.zone='wastes';
@@ -89,12 +78,13 @@ const South=(()=>{
       level:()=>sfx('levelup'),
       travel:o=>{uiShow('');o.toast(DZONE[o.zone][0]+'　·　'+DZONE[o.zone][1]);sfx('open')}
     });
-    if(DORDER.includes(zone)&&zone!==d.zone){
+    if(DORDER.includes(zone)&&(zone!==d.zone||arrival)){
       const m=DT.maps[zone];
-      d.zone=zone;Object.assign(d.p,{x:m.points[m.start].x,y:m.points[m.start].y})
+      const a=arrival&&Number.isFinite(arrival.x)&&Number.isFinite(arrival.y)&&DT.free(zone,arrival.x,arrival.y)?arrival:m.points[m.start];
+      d.zone=zone;Object.assign(d.p,{x:a.x,y:a.y})
     }
     d.enter(true);uiShow('');LAST=performance.now();
     return G
   }
-  return {enter,active,sync,leave,travel,friend,fromStone,returnFromRuins}
+  return {enter,active,sync,leave,travel,meet,friend,fromStone,returnFromRuins}
 })();

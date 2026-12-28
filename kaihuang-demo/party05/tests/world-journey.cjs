@@ -7,24 +7,33 @@ const src=html.match(/<script>([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/
 const noop=()=>{},mem=new Map(),style={paddingLeft:17,paddingRight:17,paddingBottom:0,paddingTop:0};
 function dom(tag='div'){
  const sub=new Map(),children=[],classes=new Set();
- let markup='',cards=[];
+ let markup='',buttons=[];
  const o={tagName:tag.toUpperCase(),children,isConnected:true,hidden:false,style:{setProperty:noop,removeProperty:noop},dataset:{},
   classList:{toggle(k,b){if(b)classes.add(k);else classes.delete(k)},add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},
   clientWidth:864,clientHeight:400,offsetWidth:184,offsetHeight:55,
-  querySelector(q){if(!sub.has(q))sub.set(q,dom(['#cv','#sworld','canvas','.pt','.khTitleArt'].includes(q)?'canvas':'div'));return sub.get(q)},
+  querySelector(q){if(!sub.has(q))sub.set(q,dom(['#cv','#mport','#sworld','canvas','.pt','.khTitleArt'].includes(q)?'canvas':'div'));return sub.get(q)},
   querySelectorAll(q){
-   if(q==='#pbody .zc')return this.querySelector('#pbody').querySelectorAll('.zc');
-   if(q==='.zc')return cards;
+   if(q==='#mtabs .tab')return this.querySelector('#mtabs').querySelectorAll('.tab');
+   if(q==='#cbar .btn')return this.querySelector('#cbar').querySelectorAll('.btn');
+   if(['.tab','.btn','.qc'].includes(q))return buttons.filter(b=>b.classList.contains(q.slice(1)));
+   if(q==='[data-warp]')return buttons.filter(b=>b.dataset.warp);
+   if(q==='[data-qing-key]')return buttons.filter(b=>b.dataset.qingKey!==undefined);
+   if(q==='[data-qing-tab]')return buttons.filter(b=>b.dataset.qingTab);
    if(q==='button'&&this===document.querySelector('#s-ql').querySelector('.qtools'))return [0,1,2,3].map(i=>this.querySelector('b'+i));
    return []
   },
   getElementById(q){return this.querySelector('#'+q)},addEventListener:noop,removeEventListener:noop,insertAdjacentHTML:noop,
-  setAttribute:noop,remove:noop,appendChild(x){children.push(x);x.parentNode=this;return x},insertBefore(x){return this.appendChild(x)},
+  setAttribute:noop,remove:noop,before:noop,appendChild(x){children.push(x);x.parentNode=this;return x},insertBefore(x){return this.appendChild(x)},
   replaceChildren(){children.length=0;sub.clear()},getBoundingClientRect(){return {x:0,y:0,left:0,top:0,width:864,height:400}},
   hasPointerCapture:()=>true,setPointerCapture:noop,releasePointerCapture:noop,
   get innerHTML(){return markup},set innerHTML(v){
    markup=String(v);this.replaceChildren();
-   cards=[...markup.matchAll(/<button class="zc[^"]*" data-z="([^"]+)"/g)].map(m=>({dataset:{z:m[1]}}));
+   buttons=[...markup.matchAll(/<button\b([^>]*)>/g)].map(([,attrs])=>{
+    const b=dom('button');
+    for(const k of (attrs.match(/class="([^"]+)"/)?.[1]||'').split(/\s+/))if(k)b.classList.add(k);
+    for(const [,k,v]of attrs.matchAll(/data-([\w-]+)="([^"]*)"/g))b.dataset[k.replace(/-(\w)/g,(_,l)=>l.toUpperCase())]=v;
+    return b
+   });
   },
   get firstChild(){return children[0]||this.querySelector('first')},get lastChild(){return children.at(-1)||this.querySelector('last')},
   get childElementCount(){return children.length}
@@ -75,17 +84,65 @@ async function run(){
   for(let l=CH.lv;l<level;l++)xp+=xpNeed(l);
   gainXp(CH,xp);assert.equal(CH.lv,level);assert(saveGame());
  };
- const city=async()=>{
-  if(G?.ql)await qAction('hero','home');else await Journey.home();
-  await flush();assert.equal(SCREEN,'city');assert.equal(G,null)
+ const tap=b=>onDown({clientX:b.x+(b.w||0)/2,clientY:b.y+(b.h||0)/2,pointerId:45,button:0,preventDefault:noop});
+ const menu=()=>{
+  const g=G,expected=hasDot()?(talLeft(CH)>0?'tal':'bag'):'char';
+  tap(HUD.menu);
+  assert.equal(SCREEN,'menu','点右上角应直接进原版菜单');
+  assert.equal(MENU_TAB,expected);
+  const tabs=$$('#mtabs .tab');
+  assert.equal(tabs.map(b=>b.dataset.k).join(','),'char,bag,skill,tal,quest,set');
+  for(const b of ['角色','背包','技能','天赋','任务','设置'])assert($('#mtabs').innerHTML.includes(b));
+  tabs[1].onclick();assert.equal(MENU_TAB,'bag');
+  assert($('#mbody').innerHTML.includes('行囊'),'应使用正式背包');
+  if(g.ql){
+   $$('#mtabs .tab')[4].onclick();
+   const body=$('#mbody'),items=body.querySelectorAll('[data-qing-key]');
+   assert(items.some(b=>b.dataset.qingKey===''),'缺少青岚泽主线');
+   assert(items.some(b=>b.dataset.qingKey==='find0'),'缺少水下秘藏');
+   assert(body.innerHTML.includes(QStory.names[QL.state.main]));
+   body.querySelectorAll('[data-qing-tab]').find(b=>b.dataset.qingTab==='mates').onclick();
+   assert.equal(SCREEN,'ql');
+   const mates=$('#s-ql').innerHTML;
+   assert(mates.includes('邀请同行'));
+   assert(!/data-action="(?:cls|fac|bag|home|north)"|data-v="hero"/.test(mates),'不应显示试玩角色或重复旅行入口');
+   QL.close()
+  }else{
+   $$('#mtabs .tab')[5].onclick();assert.equal(MENU_TAB,'set');
+   closeMenu()
+  }
+  assert.equal(SCREEN,'play');assert(!PAUSED);assert(G===g,'关闭角色面板不应换图')
  };
- const choose=async zone=>{
-  assert.equal(SCREEN,'city');
-  $('#sp-gate').onclick();await flush();
-  if(SCREEN==='pop'){
-   const b=$$('#pbody .zc').find(b=>b.dataset.z===zone);
-   assert(b?.onclick,'缺少出城入口 '+zone);
-   b.onclick();await flush()
+ const inCity=()=>{
+  assert.equal(SCREEN,'play');assert(!PAUSED);
+  assert.equal(G?.pine?.zone,CH.fac==='seal'?'bell':'sun','应进入可行走的本阵营主城');
+  assert(Capital.active());
+  assert($('#s-city').classList.contains('capital'),'实体主城的工具栏必须可见');
+  assert(DT.free(G.pine.zone,G.pine.p.x,G.pine.p.y));
+  for(const k of ['stone','char','bag','skill','tal','quest','set'])assert($('#cbar').innerHTML.includes('data-k="'+k+'"'),'主城缺少 '+k)
+ };
+ const city=async()=>{
+  await Journey.home();await flush();inCity()
+ };
+ const choose=async(zone,locked=false)=>{
+  const from=G;
+  if(SCREEN!=='world'){
+   if(G.ql)await qAction('map','world');else tap(HUD.map);
+  }
+  assert.equal(SCREEN,'world');
+  const page=$('#s-world'),buttons=page.querySelectorAll('[data-warp]');
+  for(const id of ['bell','pine','waste','peach','sun','marsh','youshan','zhuolu','legacy-wastes','legacy-marsh'])
+   assert(buttons.some(b=>b.dataset.warp===id),'世界图缺少 '+id);
+  const b=buttons.find(b=>b.dataset.warp===zone);
+  assert(b?.onclick,'缺少传送操作 '+zone);
+  await b.onclick();await flush();
+  if(locked){
+   assert.equal(SCREEN,'world','受限传送应保留地图');
+   assert.equal(G===from,true,'受限传送不能换图');
+   assert(page.querySelector('.wa-hint').textContent,'缺少锁定原因');
+   page.querySelector('.wa-close').onclick()
+  }else{
+   assert.equal(SCREEN,'play','传送后应可操作 '+zone);assert(!PAUSED)
   }
  };
  const verify=()=>{
@@ -100,9 +157,18 @@ async function run(){
  const reload=async zone=>{
   const ref=verify();
   await city();
-  CH=null;loadGame();
+  toTitle();loadGame();
   assert.equal(snap(CH),snap(ref),'读档后角色变化');
-  await choose(zone);
+  enterCity();await flush();inCity();
+  assert.equal(CH.khWayBack.id,zone);
+  await choose('resume');
+  if(zone!=='marsh'){
+    assert.equal(G.pine.zone,zone);
+    assert(dDist(G.pine.p,ref.southV1)<1,'继续探索应回到南境原地')
+  }else{
+    assert.equal(G.ql.id,ref.qlV1.id);
+    assert(dDist(G.player,ref.qlV1)<1,'继续探索应回到青岚泽原地')
+  }
   assert.equal(snap(CH),snap(ref),'重进后角色变化');
  };
  const qClick=async data=>{
@@ -119,6 +185,7 @@ async function run(){
   const mob=G.units.find(e=>e.mob===(sub?'luoyu':'zhenyuan'));assert(mob);
   assert(QL.tap({clientX:m.x+m.w/2,clientY:m.y+m.h/2,preventDefault:noop}));
   assert.equal(SCREEN,'ql');assert(el.innerHTML.includes(sub?'水下全图':'地表全图'));
+  assert(el.innerHTML.includes('世界地图'));
   const canvas=el.querySelector('.qframe').querySelector('canvas');
   const r=canvas.getBoundingClientRect(),b=sub?QDeep.lim:{x0:-QW/2,y0:-QH/2,x1:QW/2,y1:QH/2};
   for(const type of ['pointerdown','pointerup'])canvas['on'+type]({button:0,pointerId:1,type,preventDefault:noop,
@@ -135,6 +202,7 @@ async function run(){
   const village=fac==='seal'?'pine':'peach',capital=fac==='seal'?'bell':'sun';
   await create(fac);
   assert.equal(G?.pine?.zone,village,'新角色应进入本阵营村庄');
+  menu();
   assert.equal(CH.lv,1);const id=CH.id;
   const d=G.pine;
   d.track();
@@ -144,9 +212,14 @@ async function run(){
   intro.act();assert.equal(SCREEN,'pop');$('#pbtns').children[0].onclick();
   assert.equal(d.state.story.i,1);
   CH.gold+=fac==='seal'?32:56;
-  await reload('wastes');
+  await reload(village);
   assert.equal(G?.pine?.zone,village);assert.equal(G.pine.state.story.i,1);
-  G.pine.change(capital,'plaza');assert.equal(G?.pine?.zone,capital);frames();
+  G.pine.change(capital,'plaza');assert.equal(G?.pine?.zone,capital);frames();inCity();menu();
+  const scene=G;
+  Capital.service('market');assert.equal(SCREEN,'npc');assert.equal(NPC_ON.id,'vendor');
+  closeNpc();assert(G===scene);inCity();
+  G.player.alive=false;await choose(village,true);G.player.alive=true;
+  await choose('marsh',true);
   G.pine.change('waste','toMarsh');assert.equal(G?.pine?.zone,'waste');
   G.pine.gate('marsh');await flush();assert.equal(G?.pine?.zone,'waste','未满 10 级应拦截');
   stepTo(10);
@@ -156,7 +229,9 @@ async function run(){
   assert.equal(CH.southV1.zone,'waste');
   assert.equal(QL.state.main,0);assert.equal(QL.state.part,0);
   checkMap();
-  QL.panel('hero');assert(!/data-action="(?:cls|fac)"/.test($('#s-ql').innerHTML),'不得在地图里新建试玩角色');QL.close();
+  menu();
+  await qAction('mates','mate','priest');assert.equal(QL.state.mateClass,'priest');assert(G.ql.ally);QL.close();
+  await qAction('mates','mate');assert(!QL.state.mates&&!G.ql.ally);QL.close();
   for(const choice of [0,0,0,1]){
    const a=QStory.current(),t=QStory.target();
    QL.setup(a.area,t.pt);QL.status();QL.guide();await flush();
@@ -165,6 +240,10 @@ async function run(){
   assert.equal(QL.state.main,2);
   QL.setup('reed',QStory.target().pt);QL.status();QL.guide();await flush();
   assert(G?.ql?.sub&&G.ql.room===0,'主线第一次潜水');
+  menu();
+  await qAction('map','world');assert.equal(SCREEN,'world');
+  $('#s-world').querySelector('.wa-local').onclick();assert.equal(SCREEN,'ql');
+  assert($('#s-ql').innerHTML.includes('水下全图'));QL.close();
   checkMap();
   const relic=QStory.more().find(a=>a.key==='find0');
   QL.setup('sub',relic.pt);QL.status();QStory.track('find0');await qClick({choice:'0'});
@@ -176,27 +255,47 @@ async function run(){
   await qAction('water','well','0');assert(G.ql.sub&&G.ql.room===0);
   await qAction('water','rise');
   await Journey.north();await flush();assert(G?.ql,'未满 20 级应拦截');
+  await choose('youshan',true);
+  const foe=G.units.find(u=>u.team===1&&u.alive&&!u.reset);
+  assert(foe);foe.combat=true;
+  await choose(capital,true);foe.combat=false;
+  const ferrySnap=snap(CH);
+  await choose(capital);inCity();await choose('marsh');
+  assert.equal(G?.ql?.id,'bridge','传送青岚泽须落在南境长桥');
+  assert(QL.state.extras.find0&&QL.state.main===2);assert.equal(snap(CH),ferrySnap);
   stepTo(18);
   const beforeFerry=snap(CH);
   QL.setup('altar',QL.smooth('altar',410,180));
   await qAction('journal','xiong');await qClick({choice:'0'});
   assert(QFerry.active()&&G.dgId==='xiong');assert.equal(G.party.length,5);
+  WorldAtlas.open();assert.notEqual(SCREEN,'world','不能从副本直接传送');
   enterCity();await flush();assert.equal(G?.ql?.id,'altar');
   assert.equal(snap(CH),beforeFerry,'离开凶水泽后角色改变');
   stepTo(20);
-  const north=snap(CH);await qAction('hero','north');
+  const north=snap(CH);await choose('youshan');
   assert.equal(G?.zone?.id,'youshan');assert.equal(CH.zone,'youshan');assert.equal(snap(CH),north);
-  verify();
+  menu();await choose('zhuolu',true);verify();
   assert.equal(CH.id,id);assert.equal(SAVE.chars.length,fac==='seal'?2:3);
   console.log(fac,village,capital,'waste → bridge → sub → city → sub → reed → youshan OK');
   await city();toTitle();
  }
+ localStorage.setItem('kh_party05_tut_field','1');
  for(const fac of ['seal','star'])await route(fac);
  loadGame();pickChar(0);enterCity();await flush();
+ inCity();assert.equal(snap(CH),ref,'旧角色进城不得改写财物或任务');
+ G.pine.change('bell','stone');const stop={x:G.pine.p.x,y:G.pine.p.y};
+ Capital.service('stone');assert.equal(SCREEN,'meet');assert(!G);
+ const stone=$('#s-meet');assert(stone.innerHTML.includes('data-ms-act="back"'));
+ stone.onclick({target:{closest:()=>({dataset:{msAct:'back'}})}});await flush();inCity();
+ assert(dDist(stop,G.pine.p)<1,'离开集合石应回到原位置');
  await choose('zhuolu');assert.equal(G?.zone?.id,'zhuolu');assert.equal(snap(CH),ref);
- assert(!CH.qlV1&&!CH.southV1,'未进入新图的旧角色不应被写入新进度');
+ assert(!CH.qlV1&&!CH.southV1.story.i,'旧角色进城不得自动完成新任务');
+ for(const id of ['marsh','wastes']){
+  await choose('legacy-'+id);assert.equal(G?.zone?.id,id);assert(!G?.pine&&!G?.ql);
+  assert.equal(snap(CH),ref,'旧地图传送不应重置角色');
+ }
  verify();
- console.log('正式主档 3 角色、旧角色涿鹿之野、南境与青岚泽进度、点怪寻路、摇杆接管、重复奖励检查通过');
+ console.log('正式主档 3 角色、两座主城、老版菜单、世界传送与限制、旧任务地图、两层点怪寻路、摇杆接管、重复奖励检查通过');
 }
 const marker='/* party05-end */';
 const program=src.replace(marker,()=>';globalThis.done=('+run.toString()+')();'+marker);

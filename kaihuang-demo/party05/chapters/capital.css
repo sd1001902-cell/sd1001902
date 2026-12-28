@@ -1,0 +1,70 @@
+/* 主城沿用图标和页签。只开放工具栏、周目标和聊天的触摸区，其他部分交给场景。 */
+#ui #s-city.capital{
+  display:block;pointer-events:none;padding:0;overflow:hidden;
+  width:100%!important;height:100%!important;transform:none!important;
+  --sl:inherit!important;--sr:inherit!important;
+  --city-dark:#0f1219;--city-trim:#bb955b;--city-light:#fff0d1
+}
+#ui #s-city.capital.sun{--city-dark:#211113;--city-trim:#d8a35c}
+#ui #s-city.capital>:not(#ctop):not(#cbar):not(#khWeek):not(#soc-strip),
+#ui #s-city.capital #khVista{display:none!important}
+#ui #s-city.capital #ctop{
+  position:absolute;left:0;right:calc(var(--sr) + 188px);top:0;
+  padding:0 12px 0 calc(var(--sl) + 12px);height:35px;min-height:35px;gap:9px;
+  pointer-events:none;overflow:hidden;white-space:nowrap;color:var(--city-light);
+  background:linear-gradient(90deg,#110f0be6,#161413d6 65%,#100d0970 94%,transparent);
+  font-size:12px;line-height:1.1;text-shadow:0 1px 3px #050302,0 0 4px #090601
+}
+#ui #s-city.capital #ctop b{
+  font-size:16px;color:#ffebbb;max-width:112px;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis
+}
+#ui #s-city.capital #ctop .xp{flex:0 1 154px;min-width:76px;border-color:#ac8c54}
+#ui #s-city.capital #ctop .rw{color:#ffda88;font:600 13px var(--num)}
+#ui #s-city.capital #cname2{
+  margin-left:auto;letter-spacing:1px;min-width:0;max-width:128px;flex:0 1 auto;
+  font:600 13px var(--serif);overflow:hidden;text-overflow:ellipsis;color:var(--city-light)!important
+}
+#ui #s-city.capital.compact #ctop{gap:6px;font-size:11px}
+#ui #s-city.capital.compact #ctop b{font-size:14px;max-width:90px}
+#ui #s-city.capital.compact #cname2::before,
+#ui #s-city.capital.narrow #cname2{display:none}
+#ui #s-city.capital #khWeek{
+  display:flex;left:calc(var(--sl) + 12px);top:41px;gap:6px;pointer-events:auto
+}
+#ui #s-city.capital #khWeek button{
+  height:30px;background:linear-gradient(#2e261dec,var(--city-dark));
+  border-color:#c2a167b3;box-shadow:0 1px 2px #07050261;touch-action:manipulation
+}
+#ui #s-city.capital #khWeek button::before{inset:-4px -3px}
+#ui #s-city.capital #soc-strip{
+  left:calc(var(--sl) + 10px);bottom:calc(59px + var(--sb,0px));height:23px;
+  background:linear-gradient(90deg,#110f0ceb,#171512bd 87%,#17151264);border-left:2px solid var(--city-trim);
+  display:flex;justify-content:center;padding:0 6px;min-width:0;max-width:min(26%,220px);max-height:23px;
+  font-size:11px;line-height:1.35;color:#f2eadd;pointer-events:auto;text-shadow:0 1px 2px #090501
+}
+#ui #s-city.capital #soc-strip .ln:not(:last-child){display:none}
+#ui #s-city.capital #soc-strip .ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ui #s-city.capital #cbar{
+  position:absolute;bottom:0;left:calc(var(--sl) + 7px);right:calc(var(--sr) + 7px);
+  margin:0 auto;max-width:658px;width:auto;pointer-events:auto;display:flex;
+  height:calc(56px + var(--sb,0px));align-items:center;justify-content:center;
+  gap:2px;padding:4px 5px calc(5px + var(--sb,0px));border-radius:6px 6px 0 0;
+  border:1px solid #8d714a;border-bottom:none;
+  background:linear-gradient(#302519ed 0%,#181410f5 78%,var(--city-dark));
+  box-shadow:inset 0 1px #efd0916b,0 -3px 10px #130d053b
+}
+#ui #s-city.capital #cbar .btn{
+  display:flex;align-items:center;justify-content:center;flex:1 1 48px;
+  min-width:0;max-width:54px;width:auto;height:46px;gap:2px;margin:0;padding:0;
+  background:none;border:0;box-shadow:none;font:600 11px/1.1 var(--serif);
+  color:#f6e6c3;letter-spacing:.4px;text-shadow:0 1px 2px #080602;touch-action:manipulation
+}
+#ui #s-city.capital #cbar .btn canvas{
+  box-sizing:content-box;max-width:calc(100% - 6px);padding:2px;border-radius:4px;border:1px solid #93744d;
+  box-shadow:inset 0 0 0 1px #17120d,0 1px 2px #000a;background:linear-gradient(#403626,#171410);filter:none
+}
+#ui #s-city.capital #cbar .meet-gate{color:#ffdb8b}
+#ui #s-city.capital #cbar .meet-gate canvas{background:linear-gradient(#754529,#2b1916);border-color:#e0b368}
+#ui #s-city.capital #cbar .btn:active,#ui #s-city.capital #khWeek button:active{background:#98713d66}
+#ui #s-city.capital #cbar .btn::after{top:0;right:2px}
+#ui:has(#s-city.capital) #khToast{top:81px;bottom:auto;font-size:12px;padding:5px 11px;max-width:50%}

@@ -1,0 +1,73 @@
+/* 保持整张世界原画的比例，地名和传送触点跟着图走，避开横屏两侧安全区。 */
+#s-world{
+  padding:8px calc(var(--sr,0px) + 10px) max(8px,var(--sb,0px)) calc(var(--sl,0px) + 10px);
+  background:radial-gradient(ellipse at 38% 42%,#31281d,#141210 64%,#080706);
+  justify-content:center;align-items:center;
+}
+#s-world button{touch-action:manipulation}
+#s-world button:focus-visible{outline:2px solid #f9de92;outline-offset:2px}
+.wa-board{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  height:100%;max-height:478px;width:100%;max-width:872px;
+}
+.wa-sheet{flex:1;min-width:0;height:100%;display:grid;place-items:center;container-type:size}
+.wa-land{
+  position:relative;width:100%;max-width:530px;max-width:150cqh;aspect-ratio:3 / 2;
+  background:#211c16;box-shadow:0 0 0 1px #af9052,0 0 0 3px #302618,0 7px 18px #0009;
+}
+.wa-land img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wa-pin{
+  position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+  width:16%;height:44px;white-space:nowrap;color:#ffe7ad;text-shadow:0 1px 2px #070400;
+}
+.wa-pin b{
+  width:95%;padding:5px 0;line-height:1.25;border:1px solid #e4bd6a;border-radius:4px;
+  font:700 14px var(--serif);font-size:clamp(13px,2.8cqw,16px);
+  background:linear-gradient(#3e2b18,#20150d);box-shadow:inset 0 0 0 1px #150d07,0 2px 4px #0009;
+}
+.wa-zone{width:22%}
+.wa-zone b{font-size:15px;font-size:clamp(14px,3.2cqw,19px);letter-spacing:1px}
+.wa-zone small{
+  position:absolute;top:calc(50% + 13px);font:600 11px var(--num);color:#f4dfb6;
+  padding:0 6px 1px;border:1px solid #a98c58;border-top:none;border-radius:0 0 4px 4px;background:#19140ff5;
+}
+.wa-locked b,.wa-locked small{color:#ccbeb0;background:#292521;border-color:#968977}
+.wa-locked b::before{
+  content:"";display:inline-block;width:8px;height:7px;border-radius:1px;
+  margin-right:4px;vertical-align:1px;background:#c9bba1;box-shadow:0 -4px 0 -1px #292521,0 -5px 0 #c9bba1;
+}
+.wa-here b,.wa-here small,.wa-old.wa-here{
+  color:#e4fff1;border-color:#aaf4ca;background:linear-gradient(#246353,#123729);
+  box-shadow:0 0 0 1px #102c21,0 0 8px #abffe6;
+}
+.wa-pin.wa-here::after{
+  content:"";position:absolute;bottom:calc(50% + 18px);
+  border:7px solid transparent;border-top:10px solid #fff398;border-bottom:none;
+  filter:drop-shadow(0 2px 2px #082319);
+}
+.wa-pin:active b,.wa-pin:active small{filter:brightness(1.45)}
+.wa-board aside{
+  width:25%;max-width:204px;min-width:138px;display:flex;flex-direction:column;justify-content:space-between;
+  height:100%;max-height:392px;padding:0 9px 10px;gap:4px;background:linear-gradient(#26211b,#14120f);
+  border:1px solid #746040;border-radius:4px;box-shadow:inset 0 0 0 2px #14110e,0 4px 14px #0008;
+}
+.wa-board header,.wa-place,.wa-archive>div{display:flex;align-items:center;gap:4px}
+.wa-board header{justify-content:space-between;border-bottom:1px solid #56462e}
+.wa-board h2{margin:0;color:#ecd39a;font:700 17px var(--serif);letter-spacing:1px;white-space:nowrap}
+.wa-close{font:26px/1 var(--serif);height:42px;width:40px;margin-right:-7px;color:#cbbb9a}
+.wa-close:active{color:#fff4bb}
+.wa-place{justify-content:center;font-size:13px;white-space:nowrap;color:#f0e7d6;min-height:26px}
+.wa-local.btn{
+  font-size:16px;letter-spacing:2px;color:#ffe7ad;border-color:#cfa963;
+  background:linear-gradient(#634320,#35200f);box-shadow:inset 0 0 0 2px #40290f;padding:9px 0;
+}
+.wa-local span{display:block;font:12px/1.5 system-ui,sans-serif;letter-spacing:0;color:#dbbd8a;margin-top:3px}
+.wa-hint{font-size:12px;text-align:center;line-height:1.45;color:#d3c4a5;min-height:35px;display:grid;align-items:center}
+.wa-warn{color:#ffbd8c}
+.wa-archive{border-top:1px solid #52422c;display:grid;gap:5px}
+.wa-archive>div{justify-content:center;color:#b4a890;margin:7px 0 2px;font-size:12px;letter-spacing:1px}
+.wa-old.btn{padding:7px 2px;min-height:37px;font-size:14px}
+.wa-old.wa-locked{color:#a99f8e}
+#ui:has(#s-world.on) #khToast{bottom:max(4px,var(--sb,0px));padding:4px 12px;font-size:12px;max-width:90%}
+.wa-return.btn{min-height:36px;padding:4px 2px;white-space:normal;font-size:13px;color:#e9d7ac;line-height:1.35}
+.wa-board aside:has(.wa-return) .wa-hint{min-height:21px}

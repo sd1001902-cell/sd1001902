@@ -115,6 +115,7 @@ function resize() {
   const cs = getComputedStyle($('#probe')), sl = parseFloat(cs.paddingLeft) || 0, sr = parseFloat(cs.paddingRight) || 0, st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
   SAFE.b = Math.min(36,(ROT ? sr : sb) / k); SAFE.l = Math.min(54, (ROT ? st : sl) / k); SAFE.r = Math.min(54, (ROT ? sb : sr) / k); ui.style.setProperty('--sb', SAFE.b + 'px'); ui.style.setProperty('--sl', SAFE.l + 'px'); ui.style.setProperty('--sr', SAFE.r + 'px');
   hudLayout();
+  if(khTownField(G))Capital.refresh();
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
 const live = () => G && SCREEN === 'play' && !PAUSED;
@@ -175,7 +176,8 @@ function onDown(e) {
     }
     if (khMeterTap(p)) return;
   }
-  {
+  const inTown=khTownField(G);
+  if(!inTown){
     const b=HUD.basic;
     if (p.x>=b.x-2 && p.x<=b.x+b.w+2 && p.y>=b.y-2 && p.y<=b.y+b.h+2) {
       khCycleMode();
@@ -185,18 +187,20 @@ function onDown(e) {
   if (khMountTap(G,p)) return;
   if (G.kind === 'arena' && arenaDown(p)) return;      // 竞技场：菜单键是认输，药水键不能用（65_arena.js）
   if (G.kind === 'bg' && bgDown(p)) return;      /* 战场：菜单键是离开、药水不能用、点小地图、点队友（66_bg.js） */
-  if (chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
-  if (statusTap(p)) return;      /* 乙：点状态栏的图标看说明（52_status.js）；点别处只收起小卡、照常往下走 */
+  if (!inTown&&chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
+  if (!inTown&&statusTap(p)) return;      /* 乙：点状态栏的图标看说明（52_status.js）；点别处只收起小卡、照常往下走 */
   if (G.kind === 'dungeon' && khBossBarTap(G, p)) return;      /* 多首领同场：点血条选中那个首领（ui/hud.js） */
   if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { if(khHasAtlas(G))return ntAtlasOpen(G); HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
+  if(!inTown){
   for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
   if (hit(HUD.cyc, 6)) { I.cycle = 1; sfx('click', .6); return }
   if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { khPressBurst(); return }
   if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
   if (G.kind === 'dungeon' && crewTap(p)) return;      /* 子：不在打的时候点队友的格子：他的小卡、踢人、招人（67_party.js） */
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
+  }
   if(G.raid&&G.khWheel&&khOrderPointDown(G,p,e))return;
   /* 摇杆又改回「左边按哪儿哪儿就是摇杆」。为了能点到左边的怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
   const slope=bpAngle(G);
@@ -328,7 +332,11 @@ function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiS
 function enterCity(after) {
   // 秘境续队返回集合石时，先处理跨日、战利品和离线结算，再打开目标页。
   let news='';
-  const readyCity=()=>{uiShow('city');if(news){toast(news);news=''}if(typeof after==='function')after()};
+  // 结算完先执行续队或返回遗迹的回调。它们需要尚未加载其他场景的角色。
+  const readyCity=()=>{
+    if(typeof after==='function')after();else uiShow('city');
+    if(news){toast(news);news=''}
+  };
   if(G)kcUrgent();
   if(G?.ks?.done&&G.ks.res)ksPayNow(G);
   if(G)khApplyQuality();
@@ -341,7 +349,6 @@ function enterCity(after) {
     buildCity();
     const points = Number(CH.talBack);
     if (!(points > 0)) return readyCity();
-    uiShow('city');
     const close = go => { delete CH.talBack; saveGame(); if (go) openMenu('tal'); else readyCity() };
     popup('天赋点已退回', '<div class="note">现在可以点满一系，另外两系最多点到第二层。已退回 <b class="gold">'+points+' 点</b>，请到天赋页重新分配。</div>',
       [{t:'稍后再点',fn:()=>close(false)},{t:'去天赋页',big:1,fn:()=>close(true)}]);
@@ -587,6 +594,7 @@ function khFrame(now) {
   if(khPilotScene&&khPilotScene!==sampleScene)khPilotRelease();
   khPilotScene=sampleScene;
   const drawStart=(live()||city&&!resting)&&typeof performance!=='undefined'?performance.now():null;
+  if (!G && CH && typeof Capital!=='undefined' && Capital.suspended()) return;
   if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } if(drawStart!==null)khSampleCost(performance.now()-drawStart); return }
   try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
   drawHud(CX, G);
@@ -594,7 +602,7 @@ function khFrame(now) {
     if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
     if(G.ydRaid)ydInfo(CX,G);
     if(SCREEN==='play'&&G.raid)khDrawOrders(CX,G);
-    drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
+    if(!khTownField(G))drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   }
   if(drawStart!==null)khPaintCost(performance.now()-drawStart);
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
@@ -664,6 +672,8 @@ function boot() {
     if(k==='tab'||k===' ')e.preventDefault();
     return;
   }
+  if(SCREEN==='world'){if(k==='escape'||k==='m')WorldAtlas.close();return}
+  if(khTownField(G)&&live()&&(k in SKEY||k==='8'||k==='tab'))return;
   if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
   $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate() };

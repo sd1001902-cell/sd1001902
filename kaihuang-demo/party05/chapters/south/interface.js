@@ -196,7 +196,8 @@ function DawnUI(d,run) {
    btn(foot,'地图',()=>map());btn(foot,'追踪主线',()=>{close();d.story.track('main');d.track()},'ssB prime')
  }
  function map(zone=d.zone){
-   const {body,tabs,foot}=sheet('山海舆图',true);
+   const {body,tabs,foot}=sheet('舆图',true);
+   btn(tabs,'世界地图',()=>{close();WorldAtlas.open()},'prime ssWorld');
    for(const z of DORDER)btn(tabs,DZONE[z][0],()=>map(z),zone===z?'on':'');
    body.className='ssMap';foot.remove();
    body.innerHTML='<div class="ssViewport"><canvas aria-label="轻点前往，双指缩放，拖动查看"></canvas><div class="ssZoom"></div><div class="ssMapMsg" role="status"></div></div><aside><div class="ssLegend"></div><div class="ssPlaces"></div></aside>';

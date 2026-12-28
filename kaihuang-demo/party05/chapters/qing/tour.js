@@ -148,9 +148,11 @@ const QL=(()=>{
      return false
    }finally{mask?.classList.remove('on');busy--}
  }
- async function enter(){
+ async function enter(entryId){
    if(!CH||busy)return false;
    if(CH.lv<10){toast('青岚泽 10 级开放');return false}
+   // 世界传送落在长桥，继续旅程才恢复脚点（包括水下）。
+   if(entryId==='bridge')return jump('bridge',null,true);
    if(G?.ql&&owner===CH)return true;
    const s=restore(CH);
    return jump(s.id,Number.isFinite(s.x)&&Number.isFinite(s.y)?{x:s.x,y:s.y}:null,true)
@@ -302,8 +304,8 @@ const QL=(()=>{
    if(busy)return true;
    const p=toLog(e),m=HUD.map,inside=(b,r=0)=>p.x>=b.x-r&&p.x<=b.x+b.w+r&&p.y>=b.y-r&&p.y<=b.y+b.h+r;
    let act=null;
-   if(inside(m,4))act='map';
-   else if(near(p,HUD.menu)<HUD.menu.r+9)act='hero';
+   // 右上角菜单交给原版 onDown 处理，沿用装备、背包和天赋提醒。
+   if(inside(m,6))act='map';
    else if(inside(waterbtn(),2))act='journal';
    else if(inside({x:LW-SAFE.r-167,y:m.y+m.h+5,w:166,h:(current().id==='bridge'?54:38)}))act='nav';
    if(!act)return false;
@@ -311,6 +313,49 @@ const QL=(()=>{
  }
  function release(){}
  function close(){uiShow('');PAUSED=false;LAST=performance.now();ACC=0;status()}
+ // 复用角色面板任务页的卷轴、卡片与追踪按钮。只显示本角色本章的可玩目标。
+ function questList(){
+   const now=QStory.current(),stage=Math.min(4,Math.floor(state.main/4));
+   const more=QStory.more().filter(q=>!q.done).sort((a,b)=>
+     Number(b.key===state.track)-Number(a.key===state.track)||Math.abs(a.chapter-stage)-Math.abs(b.chapter-stage));
+   const main=now?{...now,key:'',kind:'主线',n:QStory.names[state.main],desc:now.label}:null;
+   if(main)more.splice(state.track&&more[0]?.key===state.track?1:0,0,main);
+   return more
+ }
+ function questHTML(){
+   const cards=questList().map((q,i)=>{
+     const deep=q.area==='sub',where=deep?QDeep.names[q.room]:QPts[q.area].n;
+     const file=deep&&q.room!==2?'deep/'+q.room:q.area;
+     const label=q.key===state.track?'追踪中':q.key?(10+2*q.chapter)+' 级':(state.main+1)+' / 20';
+     return '<button class="qc'+(i===0?' on':'')+'" data-qing-key="'+esc(q.key)+'">'+
+       '<img class="pinePlace" loading="lazy" alt="" src="art/'+file+'.webp"><b>'+esc(q.n)+'</b>'+
+       '<span>'+esc(where)+'</span><div class="pb"><u>'+q.kind+' · '+label+'</u></div></button>'
+   }).join('');
+   const links=[['journal','行记'],['tasks','见闻'],['mates','同伴'],['water','潜水'],['map',sub()?'水下地图':'区域地图'],['world','世界地图']];
+   return '<div class="qcs scroll pineQuests">'+(cards||'<p class="gold">第十三盏灯 · 青岚泽的故事已全部完成</p>')+'</div>'+
+     '<div id="idet" class="pinePlan"><div class="tx"></div><button id="qingFollow" class="btn" '+(!cards||QTide.active(G)?'disabled':'')+'>追踪前往</button></div>'+
+     '<div class="pineLinks">'+links.map(([id,n])=>'<button class="btn" data-qing-tab="'+id+'">'+n+'</button>').join('')+'</div>'
+ }
+ function bindQuest(B){
+   const rows=questList(),cards=[...B.querySelectorAll('[data-qing-key]')];
+   const go=B.querySelector('#qingFollow'),detail=B.querySelector('.pinePlan .tx');
+   let selected;
+   function select(b){
+     selected=rows.find(q=>q.key===b.dataset.qingKey);
+     if(!selected)return;
+     for(const item of cards)item.classList.toggle('on',item===b);
+     detail.textContent=selected.n+'　·　'+selected.desc
+   }
+   for(const b of cards)b.onclick=()=>{sfx('click');select(b)};
+   if(cards.length)select(cards[0]);
+   if(go)go.onclick=()=>{if(!selected||!current()||QTide.active(G))return;closeMenu();QStory.track(selected.key)};
+   for(const b of B.querySelectorAll('[data-qing-tab]'))b.onclick=()=>{
+     if(!current())return;
+     const tab=b.dataset.qingTab;
+     closeMenu();
+     if(tab==='world')WorldAtlas.open();else panel(tab)
+   }
+ }
  function panel(tab,id=current().id){
    if(busy)return;
    PAUSED=true;uiShow('ql');QPanel(tab,id,state,(action,v)=>{
@@ -319,19 +364,14 @@ const QL=(()=>{
      if(action==='filter'){panel('tasks',v);return}
      if(action==='log'){panel('journal',v);return}
      if(action==='close'){close();return}
-     if(action==='bag'){close();openMenu('char');return}
+     if(action==='world'){close();WorldAtlas.open();return}
      if(action==='track'){close();QStory.track(v);return}
      if(action==='retreat'){close();QStory.withdraw();return}
      if(locked()){toast('战斗结束后可用');return}
-     if(action==='home'||action==='north'){
-       if(action==='north'&&CH.lv<20)return;
-       if(!save())return;
-       close();return action==='north'?Journey.north():Journey.home()
-     }
      if(action==='mate'){
        if(v&&!['warrior','priest','hunter'].includes(v))return;
        state.mates=!!v;state.mateClass=v;
-       setup(current().id,{x:G.player.x,y:G.player.y});panel('hero');return
+       setup(current().id,{x:G.player.x,y:G.player.y});panel('mates');return
      }
      close();
      if(action==='mapPoint'){nav(v.point,v.label,v.stop);return}
@@ -343,5 +383,5 @@ const QL=(()=>{
      if(action==='jump'&&state.visits[v])jump(v)
    })
  }
- return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote}
+ return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateName:k=>heroNames[k]}
 })();
