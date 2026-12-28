@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`783493be`](https://github.com/sd1001902-cell/sd1001902/commit/783493be907f633719fea40bf39f2200de88db93)。05 入口最近改动 [`783493be`](https://github.com/sd1001902-cell/sd1001902/commit/783493be907f633719fea40bf39f2200de88db93)，文件哈希 `afdadcdd00ddece1647ba00c569f2678377a4832`。
+最近游戏提交 2026-12-29 · [`6fed0bcb`](https://github.com/sd1001902-cell/sd1001902/commit/6fed0bcb1f4d8d4c6121d9caa0151f251f695535)。05 入口最近改动 [`6fed0bcb`](https://github.com/sd1001902-cell/sd1001902/commit/6fed0bcb1f4d8d4c6121d9caa0151f251f695535)，文件哈希 `4c25a2b6dc7275d962444242393b9a7d9b1f026f`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 竞技场、交易、副本、战场各一名常驻接待员，坐骑和集合石沿用底栏，旧街区保留任务与渡船。扶桑营货郎与副本接待使用不同外观。
+本次设计记录 · 四章统一区域图和世界图。雪山原地起飞、转向和降落，草原兽群与三种化身。36 个分区，40 条主线与 20 条支线。沿用原版怪物美术，切图释放贴图。已领取标记与原有角色资产保留。
 <!-- /kh:auto -->
 
 ## 2026-12-29 · 每城四岗
