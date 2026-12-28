@@ -6,12 +6,10 @@ const WorldAtlas=(()=>{
     ['marsh','青岚泽',50,40,'10–20'], ['youshan','幽都山',27,21,'20–30'],
     ['zhuolu','涿鹿之野',70,23.5,'30–40']
   ];
-  const old=[['legacy-wastes','陨星荒原'],['legacy-marsh','青岚泽']];
   function location(){
     if(G?.pine)return G.pine.zone;
     if(G?.ql)return 'marsh';
-    const zone=G?.zone?.id||CH.zone;
-    return zone==='wastes'||zone==='marsh'?'legacy-'+zone:zone
+    return G?.zone?.id||CH.zone
   }
   function close(){
     if(SCREEN!=='world')return;
@@ -20,14 +18,14 @@ const WorldAtlas=(()=>{
   }
   function open(){
     if(!CH||G?.kind!=='field'||SCREEN==='world')return;
-    const root=$('#s-world'),here=location(),legacy=here.startsWith('legacy-');
-    const current=stops.concat(old).find(([id])=>id===here)?.[1]||'野外';
-    const title=current+(G.ql?.sub?' · 水下':legacy?' · 旧地图':'');
+    const root=$('#s-world'),here=location();
+    const current=stops.find(([id])=>id===here)?.[1]||'野外';
+    const title=current+(G.ql?.sub?' · 水下':'');
     function destination([id,name,x,y,lv]){
       const reason=Journey.canWarp(id),active=here===id;
       const pos=x==null?'':' style="left:'+x+'%;top:'+y+'%"';
       return '<button type="button" data-warp="'+id+'"'+pos+
-        ' class="'+(x==null?'btn wa-old':'wa-pin')+(lv?' wa-zone':'')+(active?' wa-here':'')+(reason?' wa-locked':'')+'"'+
+        ' class="'+'wa-pin'+(lv?' wa-zone':'')+(active?' wa-here':'')+(reason?' wa-locked':'')+'"'+
         (active?' aria-current="location"':'')+' aria-label="'+esc(name+(active?'，当前位置':'')+'，'+(reason||'传送'))+'">'+
         '<b>'+name+'</b>'+(lv?'<small>'+lv+' 级</small>':'')+'</button>'
     }
@@ -40,7 +38,6 @@ const WorldAtlas=(()=>{
       '<button class="btn wa-local">当前区域<span>查看'+(G.ql?.sub?'水下':'区域')+'地图</span></button>'+
       (last?'<button class="btn wa-return" data-warp="resume">继续探索 · '+esc(last)+'</button>':'')+
       '<div class="wa-hint" role="status">'+hint+'</div>'+
-      '<div class="wa-archive"><div>'+cvs('data-ui="quest"',15)+' 旧任务地图</div>'+old.map(destination).join('')+'</div>'+
       '</aside></div>';
     PAUSED=true;HUD.mapBig=false;uiShow('world');paintIcons(root);
     root.querySelector('.wa-close').onclick=close;

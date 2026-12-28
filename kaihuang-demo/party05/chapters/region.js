@@ -90,48 +90,17 @@ const RegionAtlas=(()=>{
      locked:()=>d.fight.info().battle,foePoint:u=>({x:u.x/d.K,y:u.y/d.KY}),
      snap(p){const a=DT.snap(z,p.x,p.y);return gap(p,a)>24?null:a},move:walk}
  }
- function original(g){
-   const z=g.zone,lim={x0:-z.w/2,x1:z.w/2,y0:-z.h/2,y1:z.h/2};
-   const sites=[{id:'camp',n:'本方营地',x:g.camp[0],y:g.camp[1]}];
-   for(const a of zoneGates(z))sites.push({id:'door-'+a.dg,n:DUNGEON[a.dg]?.n||a.n,x:a.at[0],y:a.at[1]});
-   for(const [i,a] of z.areas.entries()){
-     const same=z.areas.filter(b=>a.n===b.n).sort((a,b)=>a.x-b.x);
-     const n=same.length===2?a.n+(same[0]===a?' · 西':' · 东'):a.n;
-     sites.push({id:'area-'+i,n,x:a.x,y:a.y,lv:a.lv?.[0]})
-   }
-   for(const [id,n] of Object.entries(z.spotN||{})){
-     const pt=z.spots[id];if(pt)sites.push({id,n,x:pt[0],y:pt[1]})
-   }
-   const dest=g.regionWalk,goal=HUD.mark?{x:HUD.mark[0],y:HUD.mark[1]}:null;
-   return {title:z.n,me:g.player,lim,ratio:z.w/z.h,bg:SCENE.tint,tile:SCENE.tile,sites,goal,dest,route:dest?[dest]:[],
-     locked:()=>g.player.combat||g.units.some(u=>u.team===1&&u.combat&&u.alive&&!u.reset),
-     snap:p=>({x:bound(p.x,lim.x0+22,lim.x1-22),y:bound(p.y,lim.y0+22,lim.y1-22)}),
-     move(pt,n,r){
-       if(g.auto)khSetMode(1);
-       g.regionWalk={x:pt.x,y:pt.y,stop:r};
-       toast('前往'+n+' · 推摇杆取消')
-     }}
- }
- // 原野外为矩形边界。通过原角色的步行输入移动，战斗、施法或摇杆接管时立即打断。
- function check(g){
-   const i=g.input;
-   if(!g.player.alive||g.auto||g.player.combat||i.press.length||i.target||i.cycle||Math.hypot(i.mx,i.my)>.05)g.regionWalk=null
- }
- function step(g){
-   const p=g.player,to=g.regionWalk,r=gap(p,to);
-   if(r<to.stop){g.regionWalk=null;p.mx=p.my=0;toast('已到达');return}
-   if(!p.dash&&!(p.stun>0)){p.chase=null;p.mx=(to.x-p.x)/r;p.my=(to.y-p.y)/r}
- }
  function close(){
    if(SCREEN!=='region')return;
    PAUSED=false;LAST=performance.now();ACC=0;uiShow('');
    if(G?.ql)QL.status();
+   if(G?.ridge)Ridge.QL.status();
    if(G?.pine)G.pine.fresh=0
  }
  function open(){
-   if(!CH||G?.kind!=='field'||G.qlFerry||SCREEN==='region')return;
+   if(!CH||G?.kind!=='field'||G.qlFerry||!(G.pine||G.ql||G.ridge)||SCREEN==='region')return;
    leave();
-   const g=G,el=$('#s-region'),m=g.pine?south(g):g.ql?qRegion(g):original(g);
+   const g=G,el=$('#s-region'),m=g.pine?south(g):g.ql?qRegion(g):Ridge.QL.region(g);
    const v=view(m.lim),me=m.me,all=[],foes=[];
    m.sites.forEach((a,i)=>{a.num=i+1});
    for(const e of g.units){
@@ -320,5 +289,5 @@ const RegionAtlas=(()=>{
    };
    resize()
  }
- return {open,leave,close,step,check}
+ return {open,leave,close}
 })();

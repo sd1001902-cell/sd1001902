@@ -1,0 +1,60 @@
+/* 青岚泽和这两张地图轮流使用同一层。只在本章打开时启用。 */
+#s-ql.ridgeUI{align-items:center;justify-content:center;gap:8px;padding:4px calc(12px + var(--sr,0px)) max(7px,var(--sb,0px)) calc(12px + var(--sl,0px));color:#ece1cb;background:radial-gradient(ellipse at 38% 32%,#332a20,#17130f 70%,#100e0c);font:14px/1.45 var(--serif)}
+#s-ql.ridgeUI .rg-bar{max-width:946px;height:43px;gap:5px;flex:none;display:flex;align-items:center}
+#s-ql.ridgeUI button{line-height:1.2;font:inherit;font-size:14px;min-height:35px;min-width:0;white-space:nowrap;letter-spacing:.5px;padding:4px 10px;border-radius:4px;touch-action:manipulation}
+#s-ql.ridgeUI .rg-bar button{min-width:49px;padding-inline:8px}
+#s-ql.ridgeUI .rg-bar button[data-op=tab]{height:100%;border:none;border-radius:0;border-bottom:2px solid transparent;background:none;color:#c6b79c;letter-spacing:1px}
+#s-ql.ridgeUI .rg-bar button.chosen{color:#ffdb9a;border-bottom-color:#d7b26d}
+#s-ql.ridgeUI .rg-bar span,#s-ql.ridgeUI .rg-actions span{flex:1}
+#s-ql.ridgeUI button.chosen:disabled{opacity:1}
+#s-ql.ridgeUI button.rg-danger{color:#ffc1a1;border-color:#bd7751}
+#s-ql.ridgeUI p{margin:0;line-height:1.5;font-size:14px}
+#s-ql.ridgeUI small{font-size:12.5px;color:#beaf91}
+#s-ql.ridgeUI .rg-journal,#s-ql.ridgeUI .rg-tasks,#s-ql.ridgeUI .rg-shapes,#s-ql.ridgeUI .rg-party{width:100%;max-width:946px;flex:1;min-height:0;max-height:430px;display:flex;gap:14px}
+#s-ql.ridgeUI .rg-scroll,#s-ql.ridgeUI .storyTalk{overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#806844 #19150f;-webkit-overflow-scrolling:touch}
+#s-ql.ridgeUI .rg-scroll button{touch-action:pan-y}
+#s-ql.ridgeUI .rg-cover{flex:0 0 35%;position:relative;isolation:isolate;overflow:hidden;border-radius:4px;border:1px solid #a58954;display:flex;flex-direction:column;justify-content:space-between;padding:13px 15px;text-shadow:1px 1px 4px #000}
+#s-ql.ridgeUI .rg-cover img,#s-ql.ridgeUI .rg-cover:after{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+#s-ql.ridgeUI .rg-cover:after{content:"";z-index:-1;background:linear-gradient(#090b0dc9,transparent 30%,#0d110db5 55%,#0e1517fa)}
+#s-ql.ridgeUI .rg-cover small{color:#eae8cc;letter-spacing:1px}
+#s-ql.ridgeUI .rg-cover h2{font-size:clamp(18px,2.6vw,24px);letter-spacing:1px;line-height:1.32;margin:3px 0 6px}
+#s-ql.ridgeUI .rg-cover p{color:#fff3d6}
+#s-ql.ridgeUI .rg-pages{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+#s-ql.ridgeUI .rg-pages nav,#s-ql.ridgeUI .rg-actions,#s-ql.ridgeUI .rg-hint{display:flex;align-items:center;gap:6px;flex:none}
+#s-ql.ridgeUI .rg-pages nav button,#s-ql.ridgeUI .rg-pages .rg-actions button,#s-ql.ridgeUI .rg-tools .rg-actions button{flex:1;padding-inline:4px}
+#s-ql.ridgeUI .rg-pages .rg-scroll,#s-ql.ridgeUI .rg-tasks .rg-scroll{flex:1}
+#s-ql.ridgeUI .rg-pages ol{list-style:none;margin:0;padding:0}
+#s-ql.ridgeUI .rg-pages li{display:flex;gap:8px;align-items:center;min-height:32px;padding:3px 0;border-bottom:1px solid #896e4244}
+#s-ql.ridgeUI .rg-pages li i{font:600 12px var(--num);width:21px;text-align:center;color:#b89d72}
+#s-ql.ridgeUI .rg-pages li small{margin-left:auto;text-align:right}
+#s-ql.ridgeUI .rg-paid,#s-ql.ridgeUI .rg-paid i{color:#98c0a5}
+#s-ql.ridgeUI .rg-active,#s-ql.ridgeUI .rg-active i,#s-ql.ridgeUI .rg-goal{color:#ffdb91}
+#s-ql.ridgeUI .rg-goal{margin:7px 0 4px;min-height:21px}
+#s-ql.ridgeUI .rg-info p{font-size:12.5px;color:#c8b99f}
+#s-ql.ridgeUI .rg-items{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px;font-size:13px}
+#s-ql.ridgeUI .rg-items span{background:#29251a;border:1px solid #95805680;border-radius:3px;color:#ecd29f;padding:1px 6px}
+#s-ql.ridgeUI .rg-tasks{flex-direction:column;gap:4px}
+#s-ql.ridgeUI .rg-tasks section{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #aa906755;padding:8px 12px}
+#s-ql.ridgeUI .rg-tasks section p{color:#d3c6b0;font-size:13px;margin:3px 0 0}
+#s-ql.ridgeUI .rg-tasks section.rg-active{background:#64431f52}
+#s-ql.ridgeUI .rg-tasks section button{flex:0 0 78px}
+#s-ql.ridgeUI .rg-why{color:#f3b997}
+#s-ql.ridgeUI .rg-person,#s-ql.ridgeUI .rg-shape{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border:1px solid #93754c85;border-radius:4px;background:radial-gradient(ellipse at 50% 24%,#443829,#171410 78%)}
+#s-ql.ridgeUI .rg-shape.rg-picked{border-color:#caa463;background:radial-gradient(ellipse at 50% 25%,#624829,#20170e 80%)}
+#s-ql.ridgeUI .rg-shape b,#s-ql.ridgeUI .rg-person b,#s-ql.ridgeUI .rg-tools strong{font-size:17px;letter-spacing:1px;color:#f7d99e}
+#s-ql.ridgeUI .rg-shape canvas,#s-ql.ridgeUI .rg-person canvas{display:block;min-height:0;max-width:100%;object-fit:contain;flex:0 1 auto;filter:drop-shadow(0 6px 6px #100b0899)}
+#s-ql.ridgeUI .rg-shape p{font-size:13px;max-width:225px;text-align:center;min-height:39px}
+#s-ql.ridgeUI .rg-shape button,#s-ql.ridgeUI .rg-person button{min-width:80%;flex:none}
+#s-ql.ridgeUI .rg-hint{justify-content:center;padding:0 5px 2px}
+#s-ql.ridgeUI .rg-party{justify-content:center;max-width:800px;gap:22px}
+#s-ql.ridgeUI .rg-person{flex:0 0 30%}
+#s-ql.ridgeUI .rg-tools{flex:1;align-self:center;max-height:100%;min-width:0}
+#s-ql.ridgeUI .rg-tools .rg-actions{margin-top:10px}
+#s-ql.ridgeUI .rg-lesson{margin:16px 0;padding:13px 0;border-block:1px solid #a78a5e4d}
+#s-ql.ridgeUI .rg-lesson p{margin-top:5px}
+#s-ql.ridgeUI:has(.storyTalk){background:transparent;justify-content:flex-end}
+#s-ql.ridgeUI .storyTalk{width:min(92%,640px);max-height:90%;margin-bottom:7px;padding:14px 20px;background:linear-gradient(120deg,#29231cf7,#13100efc);border:1px solid #bf9c63;outline:1px solid #8b7341;outline-offset:3px;box-shadow:0 6px 28px #000a;border-radius:4px}
+#s-ql.ridgeUI .storyTalk>div{display:flex;justify-content:space-between;align-items:center}
+#s-ql.ridgeUI .storyTalk b{font-size:17px;color:#ffdd91}
+#s-ql.ridgeUI .storyTalk p{margin:8px 0 11px;font-size:16px;color:#fff4df}
+#s-ql.ridgeUI .storyTalk button{float:right;min-width:94px}

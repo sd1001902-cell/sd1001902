@@ -127,7 +127,9 @@ function chapterPlates(){
 }
 function serviceWorker(v) {
   const tpl = read('sw.js.in').toString('utf8');
-  const audio = {};
+  // 源码检出没有音频文件时沿用已发布清单，避免漏掉离线包的版本标记。
+  const lastAudio=!fs.existsSync(audioDir)&&fs.existsSync(swFile)?fs.readFileSync(swFile,'utf8').match(/AUDIO = (\{[^\n]*?\});/):null;
+  const audio = lastAudio?JSON.parse(lastAudio[1]):{};
   const files = fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : [];      // 只拷源码构建（build-test）时没有音乐目录
   for (const f of files.filter(f => /^[a-z0-9_]+\.mp3$/.test(f)).sort())
     audio[f] = createHash('sha256').update(fs.readFileSync(path.join(audioDir, f))).digest('hex').slice(0, 12);

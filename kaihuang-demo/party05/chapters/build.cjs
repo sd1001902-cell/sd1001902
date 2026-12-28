@@ -1,5 +1,5 @@
 'use strict';
-// 正式服的两个新章节共用原版渲染、战斗及存档。构建期按锚点接入，原版变动时精确报错。
+// 正式服四章共用原版渲染、战斗及存档。构建期按锚点接入，原版变动时精确报错。
 const fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,p),'utf8');
 module.exports=function chapters(html){
@@ -27,8 +27,8 @@ hook('function onLevelUp() {','if(G?.ql)QL.promote();');
 hook('function drawGround(c, hw, hh) {','if(G?.ql){if(G.ql.sub)QDeep.draw(c,G);else QLand.draw(c,G);QSwim.water(c,G,NOW);QL.floor(c);return}');
 once('drawUnit(c, G, o, al, t, dt, o===P?selfMark:null);','if(G.ql)QSwim.unit(c,G,o,al,t,dt,o===P?selfMark:null);else drawUnit(c, G, o, al, t, dt, o===P?selfMark:null);');
 hook('function clampB(G, u) {','if(G.ql)return QL.clip(G,u);');
-hook('function tickG(G) {','if(G.ql)QL.begin(G);if(G.regionWalk)RegionAtlas.check(G);');
-hook('else if (manual) { applyInput(G, P, I);','if(G.ql)QL.walk(G);else if(G.regionWalk)RegionAtlas.step(G);');
+hook('function tickG(G) {','if(G.ql)QL.begin(G);');
+hook('else if (manual) { applyInput(G, P, I);','if(G.ql)QL.walk(G);');
 once("if (G.kind === 'field') fieldTick(G, dt); else dungeonTick(G, dt);","if (G.kind === 'field'){fieldTick(G,dt);if(G.ql)QL.tick(G)} else dungeonTick(G,dt);");
 hook('function metaEvents() {','if(G.ql)QL.events(G);');
 hook('function slowTick() {','if(G.ql)return QL.status();');
@@ -37,14 +37,14 @@ hook('function hudMeta() {','if(G?.ql)return QL.hud();');
 hook('function drawMap(c, G, m, big, t) {','if(G.ql)return QL.mini(c,m);');
 hook("function khMountAvailable(g) {","if(g?.ql)return false;");
 hook("function drawChatHud(c, G) {","if(G?.ql)QL.show(c);");
-hook('function startJoy(id, p) {','if(G?.ql)QL.cancel();if(G?.regionWalk)G.regionWalk=null;');
+hook('function startJoy(id, p) {','if(G?.ql)QL.cancel();');
 hook("function onDown(e) {","if(G?.ql&&live()&&QL.tap(e))return;");
 hook('best=khSmallPick(G,touchX,touchY)||best;',"if(G.ql&&best)QL.cancel();");
 hook("function onUp(e) {","if(G?.ql&&live())QL.release(e);");
 hook("function botAI(G, u, dt) {","if(G.ql&&QL.follow(G,u))return;");
 
 hook("function mobAI(G, e, dt) {","if(G.ql&&QL.idle(G,e))return;");
-hook('function khCycleMode(){','if(G?.ql)QL.cancel();if(G?.regionWalk)G.regionWalk=null;');
+hook('function khCycleMode(){','if(G?.ql)QL.cancel();');
 hook("function khFrame(now) {","if(G?.ql&&SCREEN==='ql'){LAST=now;return}");
 once('if (G.kind === \'field\' && u === G.player) G.pdead = 3.5;', "if(G.ql&&u===G.player)QL.down(G);if (G.kind === 'field' && u === G.player) G.pdead = 3.5;");
 hook('function khMountEvents(g,ch) {','if(g?.ql)return;');
@@ -64,5 +64,24 @@ require('./hooks.cjs')({once,after,before});
 before(boot,q+'\n;'+read('journey.js')+'\n;'+read('capital.js')+'\n;'+read('world.js')+'\n;'+read('region.js'));
 const css=['south/south.css','south/nativeUI.css','qing/panel.css','journey.css','capital.css','world.css','region.css'].map(name=>read(name)).join('\n');
 head=head.replace('</head>',()=>'<style>'+css+'</style></head>').replace('<div id="ui">','<div id="ui"><section class="scr" id="s-region"></section><section class="scr" id="s-world"></section><section class="scr" id="s-ql"></section><div id="qloading">正在渡泽…</div>');
+src=require('./ridge/build.cjs')(src,boot);
+src=require('./retire.cjs')(src);
+// 旧野外地图不可再被构造。保留角色属性、装备与镜头回归所需的无场景测试容器。
+function removeField(re,to){
+ const next=src.replace(re,()=>to);
+ if(next===src)throw Error('旧地图锚点变化 '+re);src=next
+}
+removeField(/^function enterField\(at, zid\) \{[\s\S]*?^\}/m,'');
+for(const name of ['Field','Marsh','Youdu','Zhuolu']){
+ removeField(new RegExp('^function scene'+name+'\\(fac\\) \\{[\\s\\S]*?^\\}','m'),'');
+}
+removeField('const SCENE_FN = { marsh: sceneMarsh };','');
+removeField('SCENE_FN.youshan = sceneYoudu;','');
+removeField('SCENE_FN.zhuolu = sceneZhuolu;','');
+removeField(/^function zoneSpawns\(Z\) \{[\s\S]*?(?=^function newField\()/m,'');
+removeField(/^G\.spawns = zoneSpawns\(Z\);.*$/m,'G.spawns=[];');
+once('function enter(zone,arrival){','function enter(zone,arrival){\nif(G?.ridge)Ridge.QL.leave();');
+once('if(opening){\n       owner=ch;state=restore(ch);','if(opening){\n       if(G?.ridge)Ridge.QL.leave();\n       owner=ch;state=restore(ch);');
+head=head.replace('</head>',()=>'<style>'+read('ridge/panel.css')+'</style></head>');
 return head+'<script>'+src+'</script>'+tail;
 };

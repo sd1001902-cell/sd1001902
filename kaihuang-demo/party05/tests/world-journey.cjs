@@ -76,9 +76,9 @@ async function run(){
  const flush=async()=>{for(let i=0;i<24;i++)await Promise.resolve()};
  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
  const old=newChar('seal','human','hunter','北山');
- old.lv=40;old.gold=419;old.zone='zhuolu';old.qd.q11=1;old.qd.q1=1;
+ old.lv=40;old.gold=419;old.zone='zhuolu';old.qd={q1:1,q11:1};old.q={q2:{n:1}};old.khWayBack={id:'legacy-marsh'};
  assert(addChar(old));
- const snap=c=>JSON.stringify([c.id,c.fac,c.cls,c.race,c.name,c.lv,c.xp,c.gold,c.pot,c.eq,c.bag,c.bar,c.qd]);
+ const snap=c=>JSON.stringify([c.id,c.fac,c.cls,c.race,c.name,c.lv,c.xp,c.gold,c.pot,c.eq,c.bag,c.bar]);
  const ref=snap(old);
  const create=async fac=>{
   NEW.fac=fac;NEW.race=FAC[fac].races[0];NEW.cls='hunter';$('#cname').value=fac==='seal'?'西川':'东川';
@@ -287,8 +287,9 @@ async function run(){
   }
   assert.equal(SCREEN,'world');
   const page=$('#s-world'),buttons=page.querySelectorAll('[data-warp]');
-  for(const id of ['bell','pine','waste','peach','sun','marsh','youshan','zhuolu','legacy-wastes','legacy-marsh'])
+  for(const id of ['bell','pine','waste','peach','sun','marsh','youshan','zhuolu'])
    assert(buttons.some(b=>b.dataset.warp===id),'世界图缺少 '+id);
+  assert(!/legacy-|旧任务地图|旧地图/.test(page.innerHTML));
   const b=buttons.find(b=>b.dataset.warp===zone);
   assert(b?.onclick,'缺少传送操作 '+zone);
   await b.onclick();await flush();
@@ -368,16 +369,17 @@ async function run(){
   startJoy(119,{x:70,y:340});joyMove({x:108,y:340});
   assert(!d.trip&&G.input.mx>0,'出生村摇杆应可接管');onUp({pointerId:119})
  };
- const oldMap=()=>{
+ const ridgeMap=()=>{
   const {x,y}=G.player;
   tap(HUD.map);
   const sites=region().querySelector('.ra-sites').querySelectorAll('[data-site]');
-  sites.find(b=>b.dataset.site==='area-0').onclick();
-  assert.equal(SCREEN,'play');assert(G.regionWalk,'旧图地名应能寻路');
+  const list=sites.filter(b=>/^[gs]\d\d$/.test(b.dataset.site));assert.equal(list.length,18);
+  list.find(b=>b.dataset.site!==G.ridge.id).onclick();
+  assert.equal(SCREEN,'play');assert(G.ridge.road,'新版区域图地名应能寻路');
   for(let i=0;i<6;i++)frames();
-  assert(Math.hypot(G.player.x-x,G.player.y-y)>2,'旧图寻路应实际移动');
+  assert(Math.hypot(G.player.x-x,G.player.y-y)>2,'新版区域图寻路应实际移动');
   startJoy(88,{x:75,y:328});joyMove({x:105,y:328});
-  assert(!G.regionWalk&&G.input.mx>0,'旧图应能用摇杆打断寻路');onUp({pointerId:88})
+  assert(!G.ridge.road&&G.input.mx>0,'新版区域图应能用摇杆打断寻路');onUp({pointerId:88})
  };
  async function route(fac){
   const village=fac==='seal'?'pine':'peach',capital=fac==='seal'?'bell':'sun';
@@ -457,7 +459,7 @@ async function run(){
   stepTo(20);
   const north=snap(CH);await choose('youshan');
   assert.equal(G?.zone?.id,'youshan');assert.equal(CH.zone,'youshan');assert.equal(snap(CH),north);
-  cycle();oldMap();menu();await choose('zhuolu',true);verify();
+  cycle();ridgeMap();menu();await choose('zhuolu',true);verify();
   assert.equal(CH.id,id);assert.equal(SAVE.chars.length,fac==='seal'?2:3);
   console.log(fac,village,capital,'waste → bridge → sub → city → sub → reed → youshan OK');
   await city();toTitle();
@@ -465,7 +467,7 @@ async function run(){
  localStorage.setItem('kh_party05_tut_field','1');
  for(const fac of ['seal','star'])await route(fac);
  loadGame();pickChar(0);enterCity();await flush();
- inCity();assert.equal(snap(CH),ref,'旧角色进城不得改写财物或任务');
+ inCity();assert.equal(CH.khWayBack.id,'marsh');assert.equal(Object.keys(CH.q).length,0);assert.equal(CH.qd.q11,1);assert.equal(snap(CH),ref,'旧角色进城不得改写财物');
  G.pine.change('bell','stone');const stop={x:G.pine.p.x,y:G.pine.p.y};
  assert(!G.pine.controls().some(a=>a.id==='keystone'||a.id==='dungeon'||a.id==='stone'),'旧石碑不重复提供组队与副本');
  $('#cbar [data-k="stone"]').onclick();assert.equal(SCREEN,'meet');assert(!G);
@@ -473,16 +475,18 @@ async function run(){
  stone.onclick({target:{closest:()=>({dataset:{msAct:'back'}})}});await flush();inCity();
  assert(dDist(stop,G.pine.p)<1,'离开集合石应回到原位置');
  await choose('zhuolu');assert.equal(G?.zone?.id,'zhuolu');assert.equal(snap(CH),ref);
- cycle();oldMap();
+ cycle();ridgeMap();
  assert(!CH.qlV1&&!CH.southV1.story.i,'旧角色进城不得自动完成新任务');
- for(const id of ['marsh','wastes']){
-  await choose('legacy-'+id);assert.equal(G?.zone?.id,id);assert(!G?.pine&&!G?.ql);
-  cycle();oldMap();
-  assert.equal(snap(CH),ref,'旧地图传送不应重置角色');
- }
+ assert(Journey.canWarp('legacy-wastes')&&Journey.canWarp('legacy-marsh'));
+ assert.equal(CH.ridgeV1.main,20);
+ const pos={x:G.player.x,y:G.player.y};
+ assert(Journey.home());await flush();inCity();
+ await choose('resume');assert(G.ridge&&G.zone.id==='zhuolu');
+ assert(Math.hypot(G.player.x-pos.x,G.player.y-pos.y)<1);
+ assert.equal(snap(CH),ref,'返程不应重置角色');
  verify();
- assert.deepEqual([...seen].sort(),[...DORDER,'surface','depths',...ZONE_LIST].sort());
- console.log('正式主档 3 角色、两城四岗、街区任务和渡船往返、老版菜单、11 张区域图与世界图切换、地图手势、传送限制、两层点怪寻路、摇杆接管、重复奖励检查通过');
+ assert.deepEqual([...seen].sort(),[...DORDER,'surface','depths','youshan','zhuolu'].sort());
+ console.log('正式主档 3 角色、两城四岗、街区任务和渡船往返、老版菜单、9 张区域图与世界图切换、地图手势、传送限制、两层点怪寻路、摇杆接管、重复奖励检查通过');
 }
 const marker='/* party05-end */';
 const program=src.replace(marker,()=>';globalThis.done=('+run.toString()+')();'+marker);
