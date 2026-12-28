@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`6a456be1`](https://github.com/sd1001902-cell/sd1001902/commit/6a456be12602d018a0fa5986b3ca856252902521)。05 入口最近改动 [`6a456be1`](https://github.com/sd1001902-cell/sd1001902/commit/6a456be12602d018a0fa5986b3ca856252902521)，文件哈希 `61a01180b953ebe0a723509f785ec58f8adf4bcb`。
+最近游戏提交 2026-12-29 · [`783493be`](https://github.com/sd1001902-cell/sd1001902/commit/783493be907f633719fea40bf39f2200de88db93)。05 入口最近改动 [`783493be`](https://github.com/sd1001902-cell/sd1001902/commit/783493be907f633719fea40bf39f2200de88db93)，文件哈希 `afdadcdd00ddece1647ba00c569f2678377a4832`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 两城接待员分列出生点两侧，路人绕开广场。主城、南境、青岚泽两层和旧野外统一用区域图，点世界地图再跨区，副本战术图保留。
+本次设计记录 · 竞技场、交易、副本、战场各一名常驻接待员，坐骑和集合石沿用底栏，旧街区保留任务与渡船。扶桑营货郎与副本接待使用不同外观。
 <!-- /kh:auto -->
 
 ## 2026-12-29 · 每城四岗
