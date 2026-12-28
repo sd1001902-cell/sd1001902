@@ -161,7 +161,7 @@ function bakeBgGround(BS, ky, lite) {
   // 草：西边绿、东边枯黄
   if (!lite) for (let i = 0; i < 1100; i++) { const x = (R() - .5) * W, y = (R() - .5) * H, west = x < 0, g1 = west ? 52 + R() * 22 | 0 : 96 + R() * 20 | 0, g2 = west ? 70 + R() * 24 | 0 : 80 + R() * 18 | 0, b = west ? 38 : 44; c.strokeStyle = 'rgba(' + g1 + ',' + g2 + ',' + b + ',.55)'; c.lineWidth = 1.1; for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(x + k * 2, y); c.lineTo(x + k * 4.5, y - 7 - R() * 7); c.stroke() } }
   // 场地外面：四边暗下去
-  for (const [x0, y0, x1, y1] of [[-hw - 20, 0, -hw - BGE, 0], [hw + 20, 0, hw + BGE, 0], [0, -hh - 20, 0, -hh - BGE], [0, hh - 40, 0, hh + BGE]]) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(1, 'rgba(6,6,7,.96)'); c.fillStyle = g; if (y0 === 0 && y1 === 0) c.fillRect(x0 < 0 ? -W / 2 : x0, -H / 2, BGE + 20, H); else c.fillRect(-W / 2, y0 < 0 ? -H / 2 : y0, W, BGE + 60) }
+  for (const [x0, y0, x1, y1] of [[-hw - 20, 0, -hw - BGE, 0], [hw + 20, 0, hw + BGE, 0], [0, -hh - 20, 0, -hh - BGE], [0, hh - 40, 0, hh + BGE]]) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(1, '#060607'); c.fillStyle = g; if (y0 === 0 && y1 === 0) c.fillRect(x0 < 0 ? -W / 2 : x0, -H / 2, BGE + 20, H); else c.fillRect(-W / 2, y0 < 0 ? -H / 2 : y0, W, BGE + 60) }
   return cv;
 }
 const bgMini = k => spr('bgmini_' + k, () => { const bs = k === 'thumb' ? .34 : .09; return { cv: bakeBgGround(bs, 1, true), bs } });

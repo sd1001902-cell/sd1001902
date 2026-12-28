@@ -149,16 +149,31 @@ function raidCtx() {
     }};
     return;
   }
-  const best=raidPullTarget(g);
+  const info={},best=raidPullTarget(g,info),guard=info.guard;
+  if(guard&&!best?.arena){
+    HUD.ctxOn={s:'先击败 · '+guard.name,fn:()=>{
+      if(g!==G)return;
+      const now={},target=raidPullTarget(g,now);
+      if(target?.arena||now.guard!==guard)return;
+      if(g.ntRoute)ntAtlasStop(g);
+      g.input.target=guard.id;
+      if(!guard.combat&&target?.pk===guard.pk){
+        g.input.ntPullId=target.id;g.input.pull=1;
+      }else{
+        const dx=guard.x-g.player.x,dy=guard.y-g.player.y;
+        const dir=(Math.abs(dx)>Math.abs(dy)*.5?(dx<0?'左':'右'):'')+(Math.abs(dy)>Math.abs(dx)*.5?(dy<0?'上':'下'):'');
+        toast(guard.name+(dist(g.player,guard)>320?' 在'+dir+'方':' 已选中'));
+      }
+    }};
+    return;
+  }
   if(best){
     HUD.ctxOn={s:best.arena?'开打 · '+best.name.split(' · ').pop():'开怪',fn:()=>{
       if(g!==G)return;
-      if(khHasAtlas(g)){
-        // 下一帧刷新按钮，角色跨过巡逻队与首领的分界后要重新确认。
-        SLOWT=0;
-        if(raidPullTarget(g)!==best)return;
-        g.input.ntPullId=best.id;
-      }
+      // 不把过期的「开怪」点击转成「开打」，也不让过期的首领按钮拉到旁边的小怪。
+      SLOWT=0;
+      if(raidPullTarget(g)!==best)return;
+      g.input.ntPullId=best.id;
       if(g.ntRoute)ntAtlasStop(g);
       g.input.pull=1;sfx('click');
     }};

@@ -11,6 +11,22 @@ function khLandApproach(g,x,y){
 
 // 取房间边缘和栈桥的真实落点。静态物件退至两翼，中间留给技能、队员和场地交互。
 // 每列为两边的标志、环境运动、漫反射色和高光。演出只读时间和地形，不消费战斗随机数。
+// 标记只在一次地面绘制到同帧环境绘制之间有效。单独的光照键不覆盖普通地砖。
+const khFloorWash={pack:false,gong:false};
+// 地面、反光和火团共享一次退避。画布不足时直接画原图或渐变，避免每帧重复申请。
+let khLayerRetry=0;
+function khTryLayer(w,h){
+  if(NOW<khLayerRetry)return null;
+  let cv;
+  try{
+    cv=mkCv(w,h);
+    const ctx=cv.getContext('2d');
+    if(ctx&&!ctx.isContextLost?.())return {cv,ctx}
+  }catch{}
+  if(cv)cv.width=cv.height=1;
+  khLayerRetry=NOW+2;
+  return null
+}
 const khLandAmbience=(()=>{
   const youdu=[
     ['chain','chain','ash','#92482e','#ffcc80'], // 押解狱门
@@ -61,10 +77,15 @@ const khLandAmbience=(()=>{
   function glow(c,x,y,w,h,color,alpha){
     let tex=lights.get(color);
     if(!tex){
-      tex=mkCv(96,96);
-      const ctx=tex.getContext('2d'),r=ctx.createRadialGradient(48,48,0,48,48,48);
+      const layer=khTryLayer(96,96),ctx=layer?.ctx||c;
+      if(!layer){
+        c.save();c.globalAlpha*=alpha;c.translate(x-w,y-h);c.scale(w/48,h/48)
+      }
+      const r=ctx.createRadialGradient(48,48,0,48,48,48);
       r.addColorStop(0,color);r.addColorStop(.45,color+'7d');r.addColorStop(1,color+'00');
-      ctx.fillStyle=r;ctx.fillRect(0,0,96,96);lights.set(color,tex)
+      ctx.fillStyle=r;ctx.fillRect(0,0,96,96);
+      if(!layer){c.restore();return}
+      tex=layer.cv;lights.set(color,tex)
     }
     const a=c.globalAlpha;c.globalAlpha=a*alpha;c.drawImage(tex,x-w,y-h,2*w,2*h);c.globalAlpha=a
   }
@@ -186,7 +207,28 @@ const khLandAmbience=(()=>{
     }
   }
   // 斜光、风带、飞鸟和水纹全部锚在地面。中央不做高亮闭合轮廓，以免与分摊、躲避提示混淆。
-  function weather(c,mode,t,w,h,body,light,seed){
+  // 只缓存样板的两侧景物，火苗、锁链、旗帜错帧重画。镜头跟随、人物遮挡与机制每帧计算。
+  const nearDecor=new Map();
+  function decor(c,z,side,kind,t,body,light,id){
+    let pair=nearDecor.get(z);
+    if(!pair)nearDecor.set(z,pair={});
+    let item=pair[side];
+    const still=kind==='logs'||kind==='spears';
+    const slot=still?0:Math.floor(t*10+id*.43+side*.24);
+    if(!item){
+      item=khTryLayer(336,288);
+      if(!item)return landmark(c,kind,t,body,light);
+      pair[side]=item
+    }
+    if(item.slot!==slot||item.light!==light||item.kind!==kind||item.body!==body){
+      const q=item.ctx;
+      q.clearRect(0,0,336,288);q.save();q.scale(1.5,1.5);q.translate(112,144);
+      landmark(q,kind,t,body,light);q.restore();
+      Object.assign(item,{slot,light,kind,body})
+    }
+    c.drawImage(item.cv,-112,-144,224,192)
+  }
+  function weather(c,mode,t,w,h,body,light,seed,lite){
     const r=mkRng(4261+seed),a=c.globalAlpha;
     if(mode==='flock'){
       const p=(t*.055+seed*.317)%1;
@@ -224,7 +266,7 @@ const khLandAmbience=(()=>{
         }
       }
       if(mode==='tide'){
-        for(let i=0;i<9;i++){
+        for(let i=0;i<(lite?5:9);i++){
           const x=w*(.46+.5*r()),u=(r()+t*.12)%1,y=(.82-u*1.64)*h;
           const s=Math.sin(Math.PI*u),l=22+r()*65;
           glow(c,x,y,l*1.7,30,light,.22*s);
@@ -236,7 +278,7 @@ const khLandAmbience=(()=>{
       }
       const fire=mode==='fire',poison=mode==='miasma';
       if(fire)glow(c,w*.8,h*.45,180,130,light,.22+.045*Math.sin(t*4));
-      for(let i=0;i<(fire?30:13);i++){
+      for(let i=0;i<(lite?(fire?14:7):(fire?30:13));i++){
         const u=(r()+t*(fire ? .29:poison ? .17:.085))%1;
         const x=w*(.41+.54*r())+Math.sin(.7*t+i)*12,y=(r()-.15-u)*h;
         c.globalAlpha=a*(fire ? .97:.69)*Math.sin(Math.PI*u);
@@ -252,10 +294,76 @@ const khLandAmbience=(()=>{
     }
     c.globalAlpha=a
   }
+  // 两侧静态反光随房间一起投影。两束光共享一次合成与采样，火焰、潮水和灯台仍逐帧运动。
+  const washes=new Map();
+  // 幽都的房间对象常驻，不能依靠房间键消失来回收两侧的图层。
+  khFloorWash.release=()=>{
+    for(const cache of [washes,nearDecor]){
+      for(const pair of cache.values())for(const item of Object.values(pair)){
+        item.cv.width=item.cv.height=1
+      }
+      cache.clear()
+    }
+    for(const tiles of [lights,khSampleFireTiles]){
+      for(const cv of tiles.values())cv.width=cv.height=1;
+      tiles.clear()
+    }
+    khFloorWash.pack=khFloorWash.gong=false;
+    khLayerRetry=0
+  };
+  function roomLight(c,z,side,q,v,w,h,body,tint,combat){
+    let pair=washes.get(z);
+    if(!pair){pair={};washes.set(z,pair)}
+    const rw=w*.53,rh=h*1.17,cy=-h*.32;
+    let item=pair[side];
+    if(!item||item.body!==body||item.tint!==tint||item.combat!==combat||item.w!==w||item.h!==h){
+      const layer=item||khTryLayer(232,192);
+      if(!layer){
+        glow(c,q,cy,rw,rh,body,combat?.22:.39);
+        glow(c,q,v,h*.64,h*.43,tint,combat?.053:.12);
+        return
+      }
+      const {cv,ctx:buf}=layer;
+      buf.setTransform(1,0,0,1,0,0);buf.clearRect(0,0,cv.width,cv.height);
+      buf.translate(cv.width/2,cv.height/2);buf.scale(cv.width/(2*rw),cv.height/(2*rh));
+      glow(buf,0,0,rw,rh,body,combat?.22:.39);
+      glow(buf,0,v-cy,h*.64,h*.43,tint,combat?.053:.12);
+      pair[side]=item={cv,ctx:buf,body,tint,combat,w,h}
+    }
+    c.drawImage(item.cv,q-rw,cy-rh,2*rw,2*rh)
+  }
+  // 仅合成固定的两束漫反射。坐标为世界横坐标和经过一次 KY 的纵坐标。
+  function wash(c,z,i,sky){
+    const [l,t,r,b]=z.box,w=(r-l)/2,h=(b-t)*KY/2;
+    const data=(sky?tianqing:youdu)[i];
+    c.save();
+    c.translate((sky?0:z.x)+(l+r)/2,((sky?0:z.y)+(t+b)/2)*KY);
+    for(const side of [-1,1]){
+      roomLight(c,z,side,side*Math.min(w*.79,399),h*(side>0?.075:.045),w,h,data[3],data[4],sky)
+    }
+    c.restore()
+  }
+  khFloorWash.visible=(hw,hh)=>{
+    const list=[];
+    for(let i=0;i<ydRooms.length;i++){
+      const z=ydRooms[i],[l,t,r,b]=z.box;
+      if(!youdu[i]||Math.abs(z.x-CAM.x)>hw+Math.max(-l,r)+110||Math.abs(z.y-CAM.y)>hh+Math.max(-t,b)+260)continue;
+      const x=z.x+(l+r)/2,y=(z.y+(t+b)/2)*KY,w=(r-l)/2,h=(b-t)*KY/2;
+      const dx=Math.min(w*.79,399)+w*.53;
+      list.push({x:x-dx-2,X:x+dx+2,y:y-h*1.49-2,Y:y+h*.85+2,bit:1<<i})
+    }
+    return list
+  };
+  khFloorWash.tile=(c,bits)=>{
+    for(let i=0;bits;i++,bits>>>=1)if(bits&1)wash(c,ydRooms[i],i,false)
+  };
+  khFloorWash.plate=(c,z)=>{
+    c.save();c.scale(1,1/KY);wash(c,z,15,true);c.restore()
+  };
   function room(c,g,z,data,id){
     const [l,n,r,b]=z.box,[left,right,mode,body,light]=data;
     const [x,y]=W2S(z.x+(l+r)/2,z.y+(n+b)/2),w=(r-l)/2,h=(b-n)*KY/2;
-    const t=NOW+id*.83,combat=g.boss?.combat;
+    const t=NOW+id*.83,combat=g.boss?.combat,lite=!!(g.ydRaid||g.khLand);
     const flags=g.khLand?.flags;
     // 天倾四条支线会在目的地留下结果。引开鱼群、灭营火、压制岗哨、截流分别改变岸边水色、火光、旗帜和浪潮。
     const recede=z.id===5&&flags?.ferry||z.id===16&&flags?.flood;
@@ -266,19 +374,33 @@ const khLandAmbience=(()=>{
     for(const side of [-1,1]){
       const q=side*Math.min(w*.79,399),v=h*(side>0 ? .075 : .045);
       const tint=soaked?'#76d8d5':light;
-      glow(c,q,-h*.32,w*.53,h*1.17,soaked?'#18646d':body,combat ? .22:.39);
-      glow(c,q,v,h*.64,h*.43,tint,combat ? .053:.12);
+      const cached=lite&&(g.ydRaid?khFloorWash.pack:z.id===16&&khFloorWash.gong);
+      if(cached){
+        // 固定光已在同一组地砖上，动态灯台和天气继续按战斗时钟更新。
+      }else if(lite&&w*.53>=h*.64&&c.globalAlpha===1){
+        const sx=x+q*VIEW.z,dx=w*.53*VIEW.z,sy=y-h*.32*VIEW.z,dy=h*1.17*VIEW.z;
+        if(bpAngle(g)||sx+dx>=-1&&sx-dx<=LW+1&&sy+dy>=-1&&sy-dy<=LH+1)
+          roomLight(c,z,side,q,v,w,h,soaked?'#18646d':body,tint,!!combat)
+      }else{
+        glow(c,q,-h*.32,w*.53,h*1.17,soaked?'#18646d':body,combat ? .22:.39);
+        glow(c,q,v,h*.64,h*.43,tint,combat ? .053:.12)
+      }
+      if(lite){
+        const sx=x+q*VIEW.z,sy=y+v*VIEW.z,pad=190*VIEW.z;
+        if(sx+pad<0||sx-pad>LW||sy+pad<0||sy-pad>LH)continue
+      }
       c.save();c.translate(q,v);c.scale(-side,1);
       const dx=Math.abs((g.player.x-z.x)-(q+(l+r)/2)),dy=(g.player.y-z.y-(n+b)/2)*KY-v;
       c.globalAlpha=dx<92&&dy>-151&&dy<72 ? .26:combat ? .62:.92;
       if(scattered)c.rotate(1.14);
       if(soaked&&side===1)plinth(c,29);
+      else if(lite&&c.globalAlpha>=.5)decor(c,z,side,side<0?left:right,t+side,body,tint,id);
       else landmark(c,side<0?left:right,t+side,body,tint);
       c.restore()
     }
     if(!FX.low){
       c.globalAlpha=(combat ? .52:.94)*(recede ? .27:1);
-      weather(c,soaked?'tide':mode,t,w,h,body,soaked?'#76d8d5':light,id)
+      weather(c,soaked?'tide':mode,t,w,h,body,soaked?'#76d8d5':light,id,lite)
     }
     c.restore()
   }
@@ -314,6 +436,7 @@ const khLandAmbience=(()=>{
          Math.abs(z.y-CAM.y)>hh+Math.max(-box[1],box[3])+260)continue;
       room(c,g,z,book[i],i)
     }
-    beacons(c,g,hw,hh)
+    beacons(c,g,hw,hh);
+    khFloorWash.pack=khFloorWash.gong=false
   }
 })();

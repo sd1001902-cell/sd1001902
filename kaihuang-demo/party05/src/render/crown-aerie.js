@@ -137,7 +137,7 @@ const crownAerie=(()=>{
     c.save();c.scale(s,1);
     // 翼膜图集最末的骨节位于 92%,85% 处，禁止绕图框中心转动。
     c.save();c.translate(x,y);c.scale(-1,1);c.rotate(hinge);
-    piece(c,d>=.08?torn:bare,1,-w*.92,-h*.85,w,h);
+    piece(c,d>=.08&&torn?torn:bare,1,-w*.92,-h*.85,w,h);
     c.restore();
     const root=108,ry=-16;
     const ex=lerp(root,x,.56)+14,ey=lerp(ry,y,.51)-63-22*blade+36*snap;
@@ -146,7 +146,7 @@ const crownAerie=(()=>{
     c.beginPath();c.moveTo(root,ry-4);c.lineTo(ex,ey);c.lineTo(x+3,y-11);
     c.quadraticCurveTo(x-38,y+49,150,92);c.lineTo(root,ry);c.fillStyle=hull;c.fill();
     // 膜内骨纹从近端向外收束。使用原翼膜纹理并裁在受力弧线上。
-    if(pinned>0&&x>root+46){
+    if(bare&&pinned>0&&x>root+46){
       c.save();c.clip();
       const W=bare.naturalWidth*.5,H=bare.naturalHeight*.5;
       c.globalAlpha*=pinned*.83;
@@ -269,7 +269,7 @@ const crownAerie=(()=>{
     const w=452-42*drop,h=358-44*grip+20*drop-68*ease(k.a,1.02,1.62)*(1-grip)-103*k.crash;
     const cy=47-33*grip-6*drop+19*core;
     c.save();c.translate(0,cy);
-    if(core<1||die>0)piece(c,torso,3,-w/2,-h*.39,w,h);
+    if(core<1||die>0||!shattered)piece(c,torso,3,-w/2,-h*.39,w,h);
     if(core>0){
       c.save();c.globalAlpha*=core*(1-die);
       const w2=w*(1+.042*beat*(1-die));
@@ -296,6 +296,8 @@ const crownAerie=(()=>{
   function head(c,g,m,k){
     const {t,a,fly,drop,grip,land,rage,core,high,die,death,bite,beat,lung,howl,inhale}=k;
     const skin=khVistaPic(g,'maw'),old=khVistaPic(g,'wyrm');
+    // 低速加载或切回游戏时，等颈部与头部贴图都可用再绘制，下一帧会继续尝试。
+    if(!skin||!old)return;
     const bruise=age(t,max(0,g.night?.sunAt||0,...(m.bells||[]).map(q=>q?.t||0)));
     const [tx,ty]=m.bite?local(k,m.bite.x-ax,((m.bite.y||ay)-ay)*KY):[0,0];
     const turn=clamp(tx*.008,-1,1)*pulse(bite,-1.2,-.29,.21,.94);
@@ -313,7 +315,8 @@ const crownAerie=(()=>{
     c.save();
     crownSiege.spine(c,skin,core*48,-22,dx,dy,1.14+.095*lung,26*sin(t*.86)*(1-die)+16*core);
     c.translate(dx,dy);c.rotate((-gaze*.33+.038*sin(t*1.7))*(1-die)+.08*core+.57*die);
-    if(death>.45)piece(c,khVistaPic(g,'torn'),2,-size/2,-size/2,size,size);
+    const broken=death>.45&&khVistaPic(g,'torn');
+    if(broken)piece(c,broken,2,-size/2,-size/2,size,size);
     else if(abs(gaze)>.81&&roar>.6){
       c.scale(-Math.sign(gaze),1);piece(c,skin,2,-size/2,-size/2,size,size)
     }else piece(c,roar>.61?old:skin,roar>.23&&roar<=.61?1:0,-size/2,-size/2,size,size);
@@ -325,6 +328,9 @@ const crownAerie=(()=>{
     c.restore()
   }
   function paint(c,g,b,n,front){
+    // 翼膜、前爪和颈甲分图并行请求，缺图时保留原地面和机制预警。
+    const body=khVistaPic(g,'wyrm'),neck=khVistaPic(g,'maw'),claw=khVistaPic(g,'grasp');
+    khVistaPic(g,'torn');
     const m=n.breach,k=pose(g,b,m),{t,air,a,br,death,land,fall,grip,rage,core}=k;
     const [x,y]=W2S(ax,ay);c.save();c.translate(x,y);c.scale(VIEW.z,VIEW.z);
     if(!front){
@@ -354,6 +360,7 @@ const crownAerie=(()=>{
       }
       if(k.drop){c.save();c.globalAlpha*=1-k.die;crownFire(c,0,-118,402+44*cos(t*2.56),core?'#ff171577':'#fe470e67');c.restore()}
     }
+    if(!body||!neck||!claw){c.restore();return}
     let cy=0;
     c.save();c.translate(k.x,k.y);c.rotate(k.angle);c.scale(k.size,k.size);
     if(!front){

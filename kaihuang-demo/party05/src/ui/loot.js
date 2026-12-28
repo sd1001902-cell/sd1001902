@@ -35,6 +35,26 @@ function khStageEvents(g){
     else if(e.k==='m7phase'||e.k==='ydPhase'||e.k==='ydPhaseOn')khRoar(g.boss?.mob,true);
   }
 }
+// 同一条提示只选一次左右位置。镜头平移、倾斜和倒计时数字变化都不会让文字追着首领跑。
+const khDutyPlaces=new WeakMap();
+function khDutyPlace(g,key,w,limit,y){
+  const b=g.boss;
+  if(!b?.combat||!b.alive||b.def.sunk||g.night?.drake||g.rideQuest||HUD.bossBars||HUD.meterBox)return [LW/2,y];
+  const mid=LW/2;
+  const row=36+(HUD.stH||0)+(b.bc||b.stun>0&&b.act==='stag'?18:0);
+  const top=Math.max(row,(HUD.skyBottom||0)+4);
+  if(!FX.banner&&!b.fly&&!g.r3?.swal)y=top;
+  else y=Math.max(y,top);
+  let spot=khDutyPlaces.get(g);
+  if(!spot||spot.key!==key||spot.id!==b.id||spot.width!==LW){
+    const [x,foot]=khSamplePoint(...W2S(b.x,b.y),bpAngle(g));
+    const half=Math.min(110,khBossWidth(b,VIEW.z)*.40);
+    const near=foot>=y-6&&foot-khBossHeight(b)*VIEW.z<y+24&&Math.abs(mid-x)<half+w/2;
+    spot={key,id:b.id,width:LW,side:near?(x<mid?1:-1):0};
+    khDutyPlaces.set(g,spot);
+  }
+  return [mid+spot.side*Math.max(0,(limit-w)/2),y]
+}
 function khObjective(c,g){
   const D=g.khDuty;
   const wv=D?.wave;
@@ -47,10 +67,15 @@ function khObjective(c,g){
   // 统计展开时，通知使用表格右侧的空白，避开上方地图和下方技能区。
   const panel=HUD.meterBox, start=panel ? panel.x+panel.w+6 : 0, edge=LW-SAFE.r-7;
   const limit=panel ? Math.min(365,edge-start) : khRaidNoteWidth();
-  const cx=panel ? Math.max(LW*.5,start+limit/2) : LW*.5;
-  const label=limit<236 && m.task==='wave'?m.s:msg;
-  const w=Math.min(limit,c.measureText(label).width+30),
-    y=g.boss?.m7c?137:panel?104:FX.banner?.tall?116:FX.banner||g.boss?.def?.m7||g.boss?.bc?98:72;
+  let cx=panel ? Math.max(LW*.5,start+limit/2) : LW*.5;
+  const label=limit<236 && m.task==='wave'||high==='你的任务'&&c.measureText(msg).width+30>limit*.77?m.s:msg;
+  const w=Math.min(limit,c.measureText(label).width+30);
+  let y=g.boss?.m7c?137:panel?104:FX.banner?.tall?116:FX.banner||g.boss?.def?.m7||g.boss?.bc?98:72;
+  if(!panel&&g.raid&&g.boss?.combat&&!g.boss.m7c){
+    // 双行预警仍在原中央栏，避免左右错位遮挡小地图或头像。
+    const width=m.task==='wave'&&g.khNotice?.until>g.t?limit:w;
+    [cx,y]=khDutyPlace(g,m.task==='wave'?wv:m.task==='idle'?D:m,width,limit,y)
+  }
   c.fillStyle='rgba(15,14,13,.88)';rr(c,cx-w/2,y,w,24,4);c.fill();
   c.fillStyle=m.color;c.fillRect(cx-w/2,y+3,2,18);c.fillRect(cx+w/2-2,y+3,2,18);
   c.textAlign='center';c.textBaseline='middle';c.fillText(label,cx,y+12,w-17);

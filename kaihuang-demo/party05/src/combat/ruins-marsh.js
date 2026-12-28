@@ -336,7 +336,7 @@ function mobAI(G, e, dt) {
   let tg = pickTarget(G, e); if (!tg) { mobReset(G, e); return }
   if (e.fix) { e.fix.t -= dt; const f = G.byId[e.fix.id]; if (e.fix.t <= 0 || !f || !f.alive) { e.spd /= e.fix.a.spdK; e.fix = null } else tg = f }
   if (G.kind === 'field' && len2(e.x - e.hx, e.y - e.hy) > 620) { mobReset(G, e); return }
-  if (G.big && !D.boss && len2(e.x - e.hx, e.y - e.hy) > 1100) { mobReset(G, e); return }      /* 团本大地图：小怪追远了回家 */
+  if (G.big && !D.boss && !G.seal?.escorts?.has(e.id) && len2(e.x - e.hx, e.y - e.hy) > 1100) { mobReset(G, e); return }      /* 团本大地图：小怪追远了回家 */
   if (e.bc) { const c = e.bc; c.t += dt; if (c.id === 'pcharge' && c.t < c.dur - .45) aimCharge(G, e, c); if (c.t >= c.dur) { e.bc = null; mobCastDone(G, e, c) } return }
   if (e.chain && chainStep(G, e, dt)) return;
   const dx = tg.x - e.x, dy = tg.y - e.y, d = len2(dx, dy), want = datan2(dy, dx), tr = D.boss ? 2.6 : 7;
@@ -352,7 +352,8 @@ function mobAI(G, e, dt) {
   if (e.lock <= 0 && !e.swing) for (const ab of e.abil) { const a = ab.a; if (a.cd && ab.t <= 0 && mobAbil(G, e, ab, tg, reach)) { ab.t = (a.cd2 && e.sumI > 0 ? a.cd2 : a.cd) + G.rnd() * (D.boss ? 2 : 1.5); e.lock = D.boss ? 1 : .6; return } }
   if (!reach) {
     if (hasBuff(e, 'root')) return;
-    if (e.pk?.land && G.map.cragWays && !cragFree(G.map,e.x,e.y,tg.x,tg.y,e.r)) cragFollow(G,e,tg.x,tg.y,6);
+    if(G.seal?.court?.concave&&G.seal.escorts?.has(e.id))navTo(G,e,tg.x,tg.y,6);
+    else if (e.pk?.land && G.map.cragWays && !cragFree(G.map,e.x,e.y,tg.x,tg.y,e.r)) cragFollow(G,e,tg.x,tg.y,6);
     else { e.mx = dx / d; e.my = dy / d }
     return
   }

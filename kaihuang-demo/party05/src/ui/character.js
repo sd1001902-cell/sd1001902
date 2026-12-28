@@ -269,6 +269,7 @@ function buildMenu() {
       '<div id="idet"><div class="tx">' + (S ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + S.n + '</b>　<span class="dim">' + NPC[CH.fac].find(n => n.id === S.npc).n + '</span><br>' + (CH.fac === 'seal' ? S.s : S.t) + rewardHtml(S) : '<span class="dim">已完成 ' + dn + ' / ' + QUEST.length + ' 个任务</span>') + '</div></div>';
   } else {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (['自动','正常','省电'][khQuality()]) + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
+      '</div>'+khSampleSelect()+'<div class="ln">'+
       '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
       (G?.landProgress?'<button class="btn" id="marchPace">推进策略 · '+KH_MARCH_ORDER[G.landPace][0]+'</button>':'')+
       (G?.courtProgress?'<button class="btn" id="courtPace">王庭策略 · '+NT_COURT_PACES[G.courtPace][0]+'</button>':'')+
@@ -294,6 +295,7 @@ function buildMenu() {
   on('#khGiftMenu',khGiftDialog);
   on('#marchPace',khMarchMenu);
   on('#courtPace',ntCourtPaceMenu);
+  for(const key of $$('#mbody [data-kh-view]'))key.onclick=()=>{khSampleSet(key.dataset.khView);sfx('click',.6);buildMenu()};
   on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { SAVE.set.quality=(khQuality()+1)%3;SAVE.set.low=Number(SAVE.set.quality===2);khApplyQuality();saveGame();buildMenu() });
   on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
   on('#khFaultCopy',khCopyFaults);on('#sback',khAskExit); on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); if(saveGame())toTitle() });

@@ -110,15 +110,17 @@ const KH_CRAG_PAL=[
 ];
 // 以各景的墙脚为顶边。上层建筑按比例向可行区外展开，北桥穿过时由桥面覆盖通行带。
 const KH_CRAG_TOP=[.294,.277,.263,.244,.30,.29,.28,.30,.30,.29,.30,.29,.29,.263,.29,.254];
-function khVistaBake(z,pal,img,slot,ratio,sky){
+function khVistaBake(z,pal,img,slot,ratio,sky,lit){
   const [l,t,r,b]=z.box,margin=27,front=155;
   const rawW=img.naturalWidth/2,rawH=img.naturalHeight/2;
   const sx=slot%2*rawW+4,sy=(slot>>1)*rawH+4,sw=rawW-8,sh=rawH-8;
   const cut=Math.floor(sh*ratio),roof=Math.min(sky,Math.round((r-l)*cut/sw/KY));
   const scale=Math.min(1,1310/(r-l+margin*2));
-  const w=r-l+2*margin,h=b-t+front+roof+2;
+  // 高处的散射光可能超出屋顶，只留额外透明边，屋顶和地面锚点保持不变。
+  const top=lit?Math.ceil(Math.max(0,(b-t)*.245-roof+3)*scale*KY)/(scale*KY):0;
+  const w=r-l+2*margin,h=b-t+front+roof+2+top;
   const cv=mkCv(w*scale,h*KY*scale),c=cv.getContext('2d');
-  c.scale(scale,scale*KY);c.translate(margin-l,roof-t+1);
+  c.scale(scale,scale*KY);c.translate(margin-l,roof-t+1+top);
   c.lineJoin='round';
   khVistaFoot(c,z,pal);
   c.save();
@@ -147,17 +149,68 @@ function khVistaBake(z,pal,img,slot,ratio,sky){
     c.fillStyle=pal.wall;c.fillRect(-10,-10,20,20);c.strokeStyle=pal.brass;c.lineWidth=2;
     c.strokeRect(-10,-10,20,20);c.fillStyle=pal.brass;c.fillRect(-4,-4,8,8);c.restore();
   }
-  return {cv,x:l-margin,y:t-roof-1,w:cv.width/scale,h:cv.height/scale/KY}
+  if(lit)khFloorWash.plate(c,z);
+  return {cv,x:l-margin,y:t-roof-1-top,w:cv.width/scale,h:cv.height/scale/KY}
 }
-function khVistaRoom(c,g,z,pal,img,slot,cut,sky){
+// 共工断柱后石台会倾斜。只复用投影矩阵稳定后的可见部分。
+// 倾角、缩放改变时仍用原图。矩阵带着震屏平移量，角色与机制独立逐帧绘制。
+function khGongPlate(c,plate){
+  if(!c.getTransform)return false;
+  const m=c.getTransform(),pad=76,sw=c.canvas.width+2*pad,sh=c.canvas.height+2*pad;
+  if(!m.b||!m.c||sw*sh>2000000)return false;
+  const r=khPilotSheets[0],src=plate.cv;
+  const steady=r.src===src&&r.sw===sw&&r.sh===sh&&r.turn&&
+     (Math.abs(m.a-r.turn.a)+Math.abs(m.b-r.turn.b))*plate.w+
+     (Math.abs(m.c-r.turn.c)+Math.abs(m.d-r.turn.d))*plate.h<.28;
+  if(!steady){
+    if(r.cv&&(r.cv.width!==sw||r.cv.height!==sh||r.buf?.isContextLost?.())){
+      khPilotFree(r.cv);r.cv=r.buf=null
+    }
+    Object.assign(r,{src,sw,sh,turn:m,w:0,h:0,ready:false});return false
+  }
+  let dx=Math.round(m.e-r.turn.e),dy=Math.round(m.f-r.turn.f);
+  if(!r.ready||Math.abs(dx)>pad-3||Math.abs(dy)>pad-3){
+    if(!r.cv){
+      const layer=khTryLayer(sw,sh);
+      if(!layer)return false;
+      r.cv=layer.cv;r.buf=layer.ctx
+    }
+    const b=r.buf;
+    b.save();b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,sw,sh);
+    b.setTransform(m.a,m.b,m.c,m.d,m.e+pad,m.f+pad);
+    b.drawImage(src,plate.x,plate.y,plate.w,plate.h);b.restore();
+    r.turn=m;r.ready=true;dx=dy=0
+  }
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(r.cv,dx-pad,dy-pad);c.restore();
+  return true
+}
+function khVistaRoom(c,g,z,pal,img,slot,cut,sky,windowBox){
   const cache=SCENE.tiles.vista||(SCENE.tiles.vista=new Map());
-  let plate=cache.get(z.id);
+  const lit=z.id===16&&g.boss?.combat&&khSampleMode(g)==='gong';
+  const key=lit?'lit:16':z.id;
+  let plate=cache.get(key);
   c.save();c.translate(z.x,z.y);
   if(plate||img){
-    if(!plate)plate=khVistaBake(z,pal,img,slot,cut,sky);
-    cache.delete(z.id);cache.set(z.id,plate);
-    while(cache.size>6)cache.delete(cache.keys().next().value);
-    c.drawImage(plate.cv,plate.x,plate.y,plate.w,plate.h);
+    if(!plate)plate=khVistaBake(z,pal,img,slot,cut,sky,lit);
+    if(lit)khFloorWash.gong=true;
+    cache.delete(key);cache.set(key,plate);
+    while(cache.size>6){
+      const old=cache.keys().next().value;
+      khPilotFree(cache.get(old).cv);cache.delete(old)
+    }
+    // 同一时刻只为镜头中心的石台保留一份当前分辨率的底图，接缝另一侧按原图裁切。
+    const center=Math.abs(CAM.x-z.x)<z.w*.5&&Math.abs(CAM.y-z.y)<z.h*.5;
+    if(windowBox?(lit||center)&&khPilotPan(c,0,plate.cv,plate.x,plate.y,plate.w,plate.h):lit&&khGongPlate(c,plate)){
+      // 平台与天幕分处不同副本，可复用同一个可见区缓冲。
+    }else if(windowBox){
+      // 保留原始烘焙精度，连同采样余量按源像素裁掉屏外区域。
+      const dx=plate.w/plate.cv.width,dy=plate.h/plate.cv.height;
+      const l=Math.max(0,Math.floor((windowBox[0]-z.x-plate.x)/dx));
+      const t=Math.max(0,Math.floor((windowBox[1]-z.y-plate.y)/dy));
+      const w=Math.min(plate.cv.width,Math.ceil((windowBox[2]-z.x-plate.x)/dx))-l;
+      const h=Math.min(plate.cv.height,Math.ceil((windowBox[3]-z.y-plate.y)/dy))-t;
+      if(w>0&&h>0)c.drawImage(plate.cv,l,t,w,h,plate.x+l*dx,plate.y+t*dy,w*dx,h*dy)
+    }else c.drawImage(plate.cv,plate.x,plate.y,plate.w,plate.h);
   }else{
     khVistaFoot(c,z,pal);khVistaOutline(c,z);c.fillStyle=pal.floor;c.fill();
     c.save();c.clip();
@@ -270,20 +323,48 @@ function khVistaAir(c,g,z,pal){
   c.restore()
 }
 function khVistaGround(c,g,hw,hh){
+  khFloorWash.gong=false;
   const m=g.map,Z=VIEW.z;
-  khVistaDepth(c,g);
+  // 共工脚下的不透明石台完全铺满可见区时，省去下一层云海及暗幕。
+  // 倾斜、震屏、裁角、贴图尚未就绪或换图时，按原路径绘制。
+  const room=khSampleMode(g)==='gong'&&m.zones[g.boss?.arena?.zone-1];
+  let opaque=false,edge=null;
+  if(room&&room.id===16&&KH_VISTA_MATERIALS.tianqing[4]==='maps/1931dd1d23b8b166c4d5.webp'&&khVistaPic(g,room.reg)){
+    const [l,t,r,b]=room.box;
+    const ax=CAM.x-room.x,ay=CAM.y-room.y;
+    const gapX=Math.min(ax-l,r-ax)-hw-(Math.abs(CAM.sx)+9)/Z;
+    const gapY=Math.min(ay-t,b-ay)-hh-(Math.abs(CAM.sy)+9)/(Z*KY);
+    opaque=gapX>0&&gapY>0&&gapX+gapY>room.cut+8;
+    if(!opaque&&!bpAngle(g)){
+      // 石台只能挡住部分云海时，用内接矩形裁掉确定不可见的区域，保留削角。
+      const pad=room.cut*.5+9;
+      const [x,y]=W2S(room.x+l+pad,room.y+t+pad),[X,Y]=W2S(room.x+r-pad,room.y+b-pad);
+      if(X>x&&Y>y)edge=[x,y,X-x,Y-y]
+    }
+  }
+  if(!opaque){
+    if(edge){c.save();c.beginPath();c.rect(0,0,LW,LH);c.rect(...edge);c.clip('evenodd')}
+    khVistaDepth(c,g);
+    if(edge)c.restore()
+  }
   const [ox,oy]=W2S(0,0);
+  const windowBox=!bpAngle(g)?[(-ox-4)/Z,(-oy-4)/(Z*KY),(LW-ox+4)/Z,(LH-oy+4)/(Z*KY)]:null;
   c.save();c.translate(ox,oy);c.scale(Z,Z*KY);c.lineJoin='round';
   for(const z of m.zones){
     if(Math.abs(z.x-CAM.x)>hw+z.box[2]+40||Math.abs(z.y-CAM.y)>hh+z.box[3]+400)continue;
     const pal=KH_CRAG_PAL[z.reg-1];
     const sky=z.y0===-m.h/2?440:Math.max(118,(z.h/2-z.box[3])*1.25);
-    khVistaRoom(c,g,z,pal,khVistaPic(g,z.reg),(z.id-1)%4,KH_CRAG_TOP[z.id-1],sky);
+    khVistaRoom(c,g,z,pal,khVistaPic(g,z.reg),(z.id-1)%4,KH_CRAG_TOP[z.id-1],sky,windowBox);
     khVistaAir(c,g,z,pal)
   }
   for(const w of m.cragWays){
     if(Math.abs((w.x+w.X)/2-CAM.x)>hw+Math.abs(w.dx)/2+w.r+45||
        Math.abs((w.y+w.Y)/2-CAM.y)>hh+Math.abs(w.dy)/2+w.r+60)continue;
+    if(windowBox&&!w.gate){
+      const padx=w.dx?23:w.r+60,pady=w.dy?23:w.r+60;
+      if(Math.max(w.x,w.X)+padx<windowBox[0]||Math.min(w.x,w.X)-padx>windowBox[2]||
+         Math.max(w.y,w.Y)+pady<windowBox[1]||Math.min(w.y,w.Y)-pady>windowBox[3])continue
+    }
     const pal=KH_CRAG_PAL[m.zones[w.a-1].reg-1];
     khVistaSpan(c,w,pal,w.a<=3||w.a===11,khVistaPic(g,m.zones[w.a-1].reg));
     if(w.gate){

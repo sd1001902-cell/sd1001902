@@ -131,7 +131,7 @@ function bakeArenaGround(BS, fac) {
     c.drawImage(tmp, (E + x) * BS - tmp.width / 2, (E + y) * KY * BS - tmp.height + 8 * BS);
   }
   c.setTransform(BS, 0, 0, BS * KY, E * BS, E * KY * BS);
-  g = c.createRadialGradient(0, 0, r + 60, 0, 0, E); g.addColorStop(0, 'rgba(6,6,8,0)'); g.addColorStop(.5, 'rgba(6,6,8,.6)'); g.addColorStop(1, 'rgba(6,6,8,.97)'); c.fillStyle = g; c.fillRect(-E, -E, 2 * E, 2 * E);
+  g = c.createRadialGradient(0, 0, r + 60, 0, 0, E); g.addColorStop(0, 'rgba(6,6,8,0)'); g.addColorStop(.5, 'rgba(6,6,8,.6)'); g.addColorStop(1, '#060607'); c.fillStyle = g; c.fillRect(-E, -E, 2 * E, 2 * E);
   return cv;
 }
 const ARENA_BRAZ = [-.62, .62, PI - .62, PI + .62].map(a => ({ x: Math.cos(a) * (ARENA.r + 32), y: Math.sin(a) * (ARENA.r + 32) }));

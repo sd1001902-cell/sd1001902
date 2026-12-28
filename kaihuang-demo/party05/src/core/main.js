@@ -1,18 +1,89 @@
 /* ================= 启动、主循环、操作、几个场景之间怎么切 ================= */
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
+// 主城和可操作场景的自动画质。先降像素负载，再按需限帧。手动正常、手动省电不变。
+// 只在开画前切换画布分辨率，不改变触摸换算、HUD 坐标、物理时钟或存档。
+const khSamplePerf={mode:'',step:0,stress:0,easy:0,hold:0,borrowed:false,over:0};
+function khSampleResetBudget(){
+  const s=khSamplePerf;
+  s.mode='';s.borrowed=false;s.step=s.stress=s.easy=s.hold=s.over=0;
+}
+function khSampleDpr(){
+  const s=khSamplePerf;
+  return Math.min(window.devicePixelRatio||1,FX.low?1.5:s.mode?[2,1.65,1.35,1.35][s.step]:2.5);
+}
+// 每次换图才重置预算。脱战、过桥、切换首领、主角倒下或短暂打开菜单不重设分辨率。
+function khViewScene(g){
+  if(!g)return CH&&SCREEN==='city'?'city':'';
+  if(g.kind==='field')return SCENE.key||'field';
+  if(g.kind==='dungeon')return g.dgId||'dungeon';
+  return g.kind==='bg'||g.kind==='arena'?g.kind:'';
+}
+function khSampleSync(on,scene=khViewScene(G)){
+  const s=khSamplePerf;
+  // 同场战斗打开菜单只暂停采样，避免进出菜单反复重建画布。
+  if(!on&&s.mode&&khQuality()===0&&((G&&PAUSED&&G.state==='play')||
+      (!G&&CH&&s.mode==='city'&&SCREEN!=='title'&&SCREEN!=='create')))return;
+  const mode=on&&khQuality()===0?scene:'';
+  if(!mode&&!s.mode)return;
+  if(mode!==s.mode){
+    // 旧模式已自动省电时，入场从最低档开始尝试恢复。离场归还旧状态，手动省电不参与。
+    const borrowed=s.borrowed||FX.low&&khQuality()===0;
+    khSampleResetBudget();s.mode=mode;
+    if(borrowed&&khQuality()===0){
+      FX.low=!mode;
+      if(mode){s.borrowed=true;s.step=3}
+    }
+    PERF.bad=0;PERF.draw=0;PERF.ema=16;
+  }
+  const d=khSampleDpr(),width=Math.round(CSSW*d),height=Math.round(CSSH*d);
+  if(CV.width!==width||CV.height!==height){
+    CV.width=width;CV.height=height;PXS=CSSH/LH*d;
+  }
+}
+function khSampleCost(ms){
+  const s=khSamplePerf;
+  if(!s.mode)return false;
+  PERF.draw+=(Math.min(100,Math.max(0,ms))-PERF.draw)*.08;
+  const t=NOW, elapsed=Math.max(0,Math.min(.10,FDT));
+  if(t<s.hold)return true;
+  // 只有连续五次绘制超过 55ms 且刷新间隔也偏高，才直接走到已有的第二档。
+  // 一次性素材加载、大地图或单独的计时器节流不会触发。手动正常和省电绕过此处。
+  s.over=ms>55?s.over+1:0;
+  if(s.step===0&&s.over>=5&&PERF.ema>26){
+    s.step=2;s.hold=t+.75;s.stress=s.easy=s.over=0;return true;
+  }
+  // 主城地景已预合成。轻负载下降分辨率可能增加浏览器合成成本，保持原有清晰度。
+  // 仅在主城的绘制本身也持续超过 35ms 时降档。战斗、野外沿用原阈值。
+  const slow=s.mode==='city'?PERF.ema>35&&PERF.draw>35:PERF.ema>22&&PERF.draw>15;
+  const light=PERF.ema<19.2 && PERF.draw<(s.step===3?23:10.8);
+  s.stress=slow?s.stress+elapsed:Math.max(0,s.stress-elapsed*1.5);
+  s.easy=light?s.easy+elapsed:Math.max(0,s.easy-elapsed*2);
+  // 始终慢于每帧 40ms 才走快速路径。短暂解码和单次卡顿仍走原有缓冲。
+  const severe=PERF.ema>34&&PERF.draw>40;
+  const wait=s.step===2?2.5:severe?.42:.95;
+  if(s.stress>=wait&&s.step<3){
+    s.step++;s.hold=t+(severe?.4:.75);s.stress=s.easy=0;
+  }else if(s.easy>=(s.step===3?3:6)&&s.step>0){
+    s.step--;s.hold=t+1.5;s.stress=s.easy=0;
+  }
+  return true;
+}
+
 // 自动模式只在刷新间隔和绘制耗时都持续偏高时降低画质。系统主动限制刷新率不会触发。
 function khQuality(){
   const q=SAVE.set.quality;
   return q===0||q===1||q===2?q:SAVE.set.low?2:0;
 }
 function khApplyQuality(){
+  const scaled=!!khSamplePerf.mode;khSampleResetBudget();
   const was=FX.low;
   FX.low=khQuality()===2;
   PERF.ema=16;PERF.draw=PERF.bad=0;
-  if(was!==FX.low&&CV)resize();
+  if((scaled||was!==FX.low)&&CV)resize();
 }
 function khPaintCost(ms){
+  if(khSampleCost(ms))return;
   if(khQuality()!==0||FX.low)return;
   PERF.draw+=(Math.min(100,Math.max(ms,0))-PERF.draw)*.05;
   if(PERF.ema>22&&PERF.draw>15)PERF.bad++;
@@ -39,7 +110,7 @@ function resize() {
   ROT = vh > vw; CSSW = ROT ? vh : vw; CSSH = ROT ? vw : vh;      // 竖着拿也照样横着画：整块转 90 度，手机转过来就是正的
   const app = $('#app'); app.style.width = CSSW + 'px'; app.style.height = CSSH + 'px'; app.style.left = ROT ? vw + 'px' : '0'; app.style.transform = ROT ? 'rotate(90deg)' : 'none';
   const k = Math.min(CSSH / 400, CSSW / 640); LH = CSSH / k; LW = CSSW / k;
-  const dpr = Math.min(window.devicePixelRatio || 1, FX.low ? 1.5 : 2.5); PXS = k * dpr; CV.width = Math.round(CSSW * dpr); CV.height = Math.round(CSSH * dpr);
+  const dpr = khSampleDpr(); PXS = k * dpr; CV.width = Math.round(CSSW * dpr); CV.height = Math.round(CSSH * dpr);
   const ui = $('#ui'); ui.style.width = LW + 'px'; ui.style.height = LH + 'px'; ui.style.transform = 'scale(' + k + ')';
   const cs = getComputedStyle($('#probe')), sl = parseFloat(cs.paddingLeft) || 0, sr = parseFloat(cs.paddingRight) || 0, st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
   SAFE.b = Math.min(36,(ROT ? sr : sb) / k); SAFE.l = Math.min(54, (ROT ? st : sl) / k); SAFE.r = Math.min(54, (ROT ? sb : sr) / k); ui.style.setProperty('--sb', SAFE.b + 'px'); ui.style.setProperty('--sl', SAFE.l + 'px'); ui.style.setProperty('--sr', SAFE.r + 'px');
@@ -243,6 +314,11 @@ function khCycleMode(){
 }
 /* —— 场景 —— */
 function resetPlay() {
+  if(khPilotScene)khPilotRelease();
+  if(SCENE.tiles?.vista){
+    for(const room of SCENE.tiles.vista.values())khPilotFree(room.cv);
+    SCENE.tiles.vista.clear()
+  }
   if(twArtId||twRequest)twReleaseArt();
   if(ydPending.size||ydArt.abyss||SCENE.key==='big_youdu')ydReleaseArt();
   // 离开五人本即释放底图、石桥与场景物件的引用，避免回城后占用画布内存。
@@ -462,6 +538,7 @@ function frame(now){
 function khFrame(now) {
   if(khSuspended||document.hidden){LAST=now;khPaintMode='';return}
   const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)try{khSoundTick(dt)}catch(e){khFault('声音',e,1)}
+  if(khPilotScene&&(!G||SCREEN==='home'||SCREEN==='transfer'))khPilotRelease();
   if(SCREEN==='home'||SCREEN==='transfer')return;
   // 暂停时保留遮罩下的最后一帧。切页、旋转和回到前台会让底图失效。
   if(G&&(PAUSED||SCREEN==='guide')&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
@@ -488,8 +565,12 @@ function khFrame(now) {
     PERF.ema += (dt * 1000 - PERF.ema) * .03;
   }
   // 跳过多余的绘制，不跳过战斗、输入、音效或存盘。主城与战斗共用正常和省电两档。
+  const city=!G&&SCREEN==='city'&&!!CH;
+  const resting=city&&khCityQuiet(now);
+  // 静止时主动限帧，不能把空闲间隔当成绘制超时。主城的实际互动另行计费。
+  if(city&&!resting)PERF.ema+=(dt*1000-PERF.ema)*.03;
   if(SCREEN==='city'||SCREEN==='play'){
-    const span=1000/(FX.low||SCREEN==='city'&&khCityQuiet(now)?30:60);
+    const span=1000/(FX.low||(on||city)&&khSamplePerf.step===3||resting?30:60);
     if(khPaintMode!==SCREEN||now<khPaintAt)khPaintNext=now;
     else{
       if(now+.8<khPaintNext)return;
@@ -500,8 +581,13 @@ function khFrame(now) {
     khPaintNext+=span;
   }else if(khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
   khPaintAt=now;khPaintMode=SCREEN;
-  const drawStart=on&&typeof performance!=='undefined'?performance.now():null;
-  if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } return }
+  const scene=khViewScene(G);
+  khSampleSync(!!live()||city,scene);
+  const sampleScene=G?scene:'';
+  if(khPilotScene&&khPilotScene!==sampleScene)khPilotRelease();
+  khPilotScene=sampleScene;
+  const drawStart=(live()||city&&!resting)&&typeof performance!=='undefined'?performance.now():null;
+  if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } if(drawStart!==null)khSampleCost(performance.now()-drawStart); return }
   try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
   drawHud(CX, G);
   if(!(khHasAtlas(G)&&HUD.mapBig)){

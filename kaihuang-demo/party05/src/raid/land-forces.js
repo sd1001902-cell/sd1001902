@@ -34,7 +34,7 @@ const KH_FORCE_SKY=[
 ];
 function khForceDeploy(g,opts={}){
   if(g.landForces||g.ks||!g.raid||!KH_FORCE_HP[g.dgId])return;
-  const id=g.dgId,yd=id==='youdu',m=g.map,groups={},army=g.landForces={post:[],recall:null};
+  const id=g.dgId,yd=id==='youdu',m=g.map,groups={},army=g.landForces={post:[]};
   g.landPace=opts.landPace||g.landPace||'standard';
   for(const e of g.units)if(e.pk&&e.team===1)(groups[e.pk.o]||=[]).push(e);
   const reinforcement=(a,o,dx,dy,spec)=>{
@@ -81,10 +81,13 @@ function khForceDeploy(g,opts={}){
         for(const slot of e.abil)if(slot.a.eff==='heal')slot.a={...slot.a,pct:Math.min(slot.a.pct,.06)};
         e.pow*=e===lead&&captain?2.95:ev?1.93:2.28;
         if(e===lead&&captain){
-          e.landElite=n;e.elite=1;e.name=KH_FORCE_CAPTAINS[id][Number(n)-1];
+          e.landElite=n;e.elite=1;e.name=(n==='6'?'守门·':'')+KH_FORCE_CAPTAINS[id][Number(n)-1];
           e.def={...e.def,n:e.name,elite:1};
         }
       }
+      // 只延长翼骨栈道原有巡线到风巢门口。沿直走廊巡逻，不迁移出生点和重置点。
+      if(yd&&code==='guard07')pk.pat=[pk.pat[0],[1810,-5590]];
+      if(code===(yd?'guard07':'guard06'))army.watch=pk;
       army.post.push(pk);
     }
   }
@@ -94,7 +97,9 @@ function khForceDeploy(g,opts={}){
 // 击倒队长后的剩余护卫仍在战斗中，不能再自动卷进下一组。
 function khForceCanPull(g,e){
   const pk=e.pk;
-  if(!g.landForces||!pk?.forceId||e.combat||g.landPace==='bold')return true;
+  if(!g.landForces||!pk?.forceId||e.combat)return true;
+  if(g.seal)return g.raidPatrol?.joined===pk;
+  if(g.landPace==='bold')return true;
   for(const other of g.landForces.post){
     if(other===pk)continue;
     if(g.landPace!=='careful'&&pk.forceKind!=='elite'&&other.forceKind!=='elite')continue;
@@ -111,14 +116,68 @@ function khForceNext(g,boss){
   }
   return null
 }
-function khForceBlocked(g,e){return !!khForceNext(g,e)}
-function khForceIdle(g,e){
-  if(g.landForces?.recall!==e.pk||e.reset||g.seal||g.khRegrouping||!g.player.alive)return false;
-  const p=g.player,near=dist(e,p)<240;
-  if(near&&(g.ydRaid?ydFree(p.x,p.y,e.x,e.y,0):khLandCanEngage(g,e))){
-    engage(g,e,g.tank?.alive?g.tank:p);return true
+// 可选清剿的导航仍用 khForceNext。只检查对应房间的守门本人，不用队伍存活数。
+function khRaidGatekeeper(g,b){
+  if(!g.raid||g.ks||!b||b.combat||b.alive===false)return null;
+  const id=typeof b==='string'?b:b.mob||b.boss;
+  if(g.courtMarch&&id==='nt_king')
+    return g.ntLife.groups.warden?.find(e=>e.alive&&e.courtElite==='warden')||null;
+  if(g.landForces&&(id==='t_taotie'||id==='tq_gonggong')){
+    const pk=g.landForces.post.find(v=>v.forceEnd===id&&v.forceId==='elite6');
+    return pk?.team.find(e=>e.alive&&e.landElite==='6')||null;
   }
-  navTo(g,e,p.x,p.y,85);return true
+  return null;
+}
+function khForceBlocked(g,e){return !!g.landForces&&!!khRaidGatekeeper(g,e)}
+// 只有指定的巡线靠近首领房。读现存小队的实际脚点，绕开或提前清掉就没有援军。
+// 封场期间只给这一队一次机会，警戒后离开即可避战。已有尾随队伍时不再增援。
+function khRaidWatch(g,army){
+  const pk=army.watch,seal=g.seal,p=g.player;
+  if(!seal)g.raidPatrol=null;
+  if(!pk||!pk.pat||g.khRegrouping||g.state!=='play')return;
+  const mob=pk.forceEnd||'nt_'+pk.end;
+  if(seal){
+    const b=g.byId[seal.b];
+    if(!b?.alive||!b.combat||b.mob!==mob)return;
+    if(g.raidPatrol?.seal!==seal){
+      const busy=g.units.some(v=>v.team===1&&v.alive&&v.combat&&!v.reset&&(v.pk?.forceId||v.pk?.life));
+      g.raidPatrol={seal,done:busy};
+    }
+    if(g.raidPatrol.done)return;
+  }
+  const r=seal?g.raidPatrol:army;
+  if(r.watchNext>g.t)return;
+  r.watchNext=g.t+.2;
+  const team=pk.team||g.ntLife.groups[pk.life];
+  if(!team||!p.alive||p.swal>0||team.some(v=>v.alive&&(v.combat||v.reset))||
+     !g.bossU.some(v=>v.mob===mob&&v.alive)||regionAt(g.map,p.x,p.y)?.id!==pk.reg){
+    r.watchAt=0;return
+  }
+  const visible=v=>g.ydRaid?!ydLockedMob(g,v)&&ydFree(p.x,p.y,v.x,v.y,0):
+    g.khLand?!khLandLock(g,g.map.zones[pk.land-1])&&cragFree(g.map,p.x,p.y,v.x,v.y):
+    ntRegionOpen(g,pk.reg)&&(!pk.after||g.ntLife.flags[pk.after])&&!ntTerrainPath(g,v,p.x,p.y);
+  const e=team.find(v=>v.alive&&dist(v,p)<(seal?320:570)&&visible(v));
+  const tell=(text,dur,ok=false)=>ev(g,{k:'khDuty',task:'patrol',u:p.id,text,dur,ok});
+  if(!e){
+    if(seal&&r.watchAt){
+      r.done=true;tell('已避开巡逻队',1.9,true);
+    }
+    r.watchAt=0;return
+  }
+  if(!seal){
+    if(!r.watchAt&&!(r.watchQuiet>g.t)&&!raidFighting(g)&&dist(e,p)>e.aggro){
+      r.watchAt=1;r.watchQuiet=g.t+12;tell('可先杀'+e.name+'巡逻队，或开怪后远离巡线',3.5)
+    }
+    return
+  }
+  if(!r.watchAt){
+    r.watchAt=g.t+5;tell(e.name+'巡逻队警戒 · 5秒内远离可避战',5);return
+  }
+  if(g.t<r.watchAt)return;
+  r.done=true;r.joined=pk;
+  engage(g,e,g.tank?.alive?g.tank:p);
+  if(e.combat)tell(e.name+'巡逻队参战 · 注意侧翼',3.5);
+  else r.joined=null
 }
 // 英雄前哨的激进行军。锁定本次接战策略；整队脱战后再重新判定。
 // 两坦站住、后排齐整才能把守军的火力引回阵中。独立场景伤害通过原结算，
@@ -153,25 +212,17 @@ function khCrossfire(g,a,live){
 function khForceTick(g){
   const a=g.landForces,p=g.player;
   if(!a)return;
-  a.recall=null;
+  khRaidWatch(g,a);
   if(g.state!=='play'||g.seal||g.khRegrouping){a.column=null;return}
-  // 阵亡或被吞的领队不能召回、增拉。已接战的守军仍按所有存活成员的战况行动。
+  // 阵亡或被吞的领队不能增拉。已接战的守军仍按所有存活成员的战况行动。
   if(!g.party.some(v=>v.alive&&!v.swal)){a.column=null;return}
   const live=a.post.filter(pk=>pk.team.some(e=>e.alive&&e.combat));
   for(const pk of live)khForceDrill(g,pk);
   if(g.state==='play')khCrossfire(g,a,live);
   if(g.state!=='play'||!p.alive||p.swal>0)return;
-  if(!live.length){
-    for(const b of g.bossU)if(b.alive&&b.arena&&raidInRoom(b.arena,p)){
-      const target=khForceNext(g,b);if(!target||target.reset)continue;
-      if(g.ydRaid?ydLockedMob(g,target):khLandLock(g,g.map.zones[b.arena.zone-1]))continue;
-      a.recall=target.pk;
-      if(a.last!==target.pk){a.last=target.pk;khLandTell(g,'守军正在赶来 · 先击败'+target.name,false)}
-      break
-    }
-  }else if(g.landPace!=='careful'){
+  if(live.length&&g.landPace!=='careful'&&!g.bossU.some(b=>b.alive&&b.combat)){
     // 激进允许同一前哨的精英和护卫一起接战。最多三队、一位精英，危险时停止增援。
-    // 所有队伍都要实际击败，继续使用原有视线、地图和首领门禁。
+    // 仅合拉领队身旁、可直视的队伍，不能把沿途绕过的队伍从远处拉回。
     const bold=g.landPace==='bold',first=live[0];
     if(bold){
       if(live.length>=3||live.some(pk=>pk.forceEnd!==first.forceEnd)||
@@ -181,7 +232,7 @@ function khForceTick(g){
     for(const pk of a.post)if(pk.forceEnd===first.forceEnd&&!live.includes(pk)){
       if(!bold&&pk.forceKind!=='pack'||pk.forceKind==='elite'&&live.some(p=>p.forceKind==='elite'))continue;
       const e=pk.team.find(u=>u.alive&&!u.combat&&!u.reset);
-      if(!e||dist(e,p)>(bold?1040:620))continue;
+      if(!e||dist(e,p)>(bold?320:e.aggro))continue;
       if(g.ydRaid?(ydLockedMob(g,e)||!ydFree(e.x,e.y,p.x,p.y,0)):!khLandCanEngage(g,e))continue;
       engage(g,e,g.tank?.alive?g.tank:p);break
     }

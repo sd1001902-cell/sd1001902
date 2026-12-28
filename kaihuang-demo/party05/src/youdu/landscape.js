@@ -212,17 +212,21 @@ function ydTerrain(c,x,y,X,Y){
 // 静态地形按世界分块复用。每块四边多画两像素，覆盖非整数镜头位置的采样边界。
 // 不逐帧烘焙地砖和遮罩，也不在手机上分配整张大地图的画布。
 const ydTiles=new Map();
-function ydDrawTiles(c,x,y,X,Y){
+function ydDrawTiles(c,x,y,X,Y,clip,lights,limit=16){
  const w=640,h=448,bleed=2,scale=1.25;
  const left=Math.floor(x/w),top=Math.floor(y/h),cols=Math.ceil(X/w)-left,rows=Math.ceil(Y/h)-top;
  // 极宽屏或首领远镜时整帧直接画一次，避免可见区大于缓存后反复驱逐同一批图块。
  if(cols*rows>16)return ydTerrain(c,x,y,X,Y);
  for(let j=top;j<top+rows;j++)for(let i=left;i<left+cols;i++){
-  const a=i*w-bleed,b=j*h-bleed,W=w+2*bleed,H=h+2*bleed,id=i+','+j;
+  const a=i*w-bleed,b=j*h-bleed,W=w+2*bleed,H=h+2*bleed,base=i+','+j;
+  // 仅与光场相交的图块增加照明键。使用同一 16 块上限，素材重载与退本仍由 ydTiles 统一回收。
+  let mask=0;
+  if(lights)for(const q of lights)if(q.x<a+W&&q.X>a&&q.y<b+H&&q.Y>b)mask|=q.bit;
+  const id=mask?base+':'+mask:base;
   let tile=ydTiles.get(id);
   if(tile)ydTiles.delete(id);
   else{
-   if(ydTiles.size>=16){
+   if(ydTiles.size>=limit){
     const oldest=ydTiles.keys().next().value;
     tile=ydTiles.get(oldest);ydTiles.delete(oldest)
    }else{
@@ -230,19 +234,93 @@ function ydDrawTiles(c,x,y,X,Y){
    }
    const ctx=tile.getContext('2d');
    ctx.setTransform(scale,0,0,scale,-a*scale,-b*scale);
-   ydTerrain(ctx,a,b,a+W,b+H)
+   const original=mask&&ydTiles.get(base);
+   if(original){
+    // 首次接战时复用刚走过的普通地形，不重做道路、遮罩与砖面。
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(original,0,0);ctx.restore()
+   }else ydTerrain(ctx,a,b,a+W,b+H);
+   if(mask)khFloorWash.tile(ctx,mask)
   }
   ydTiles.set(id,tile);
-  c.drawImage(tile,a,b,W,H)
+  if(clip){
+   const dx=W/tile.width,dy=H/tile.height;
+   const l=Math.max(0,Math.floor((clip[0]-a)/dx)),t=Math.max(0,Math.floor((clip[1]-b)/dy));
+   const w=Math.min(tile.width,Math.ceil((clip[2]-a)/dx))-l,h=Math.min(tile.height,Math.ceil((clip[3]-b)/dy))-t;
+   if(w>0&&h>0)c.drawImage(tile,l,t,w,h,a+l*dx,b+t*dy,w*dx,h*dy)
+  }else c.drawImage(tile,a,b,W,H)
  }
+ if(lights)khFloorWash.pack=true
+}
+// 仅入口群怪复用已经合成光照的地砖。缓冲从原 16 块地砖的像素预算中扣除。
+// 转场、画布改变或地砖覆盖范围过大时，归还本场景占用的槽位。
+function ydDeckDrop(){
+ const r=khPilotSheets[0];
+ if(r.src!==ydTiles)return;
+ if(r.cv)r.cv.width=r.cv.height=1;
+ khPilotSheets[0]={}
+}
+function ydDeck(c,clip,lights){
+ const m=c.getTransform?.(),pad=48;
+ const sw=c.canvas.width+2*pad,sh=c.canvas.height+2*pad;
+ const l=Math.floor(clip[0]/640),t=Math.floor(clip[1]/448);
+ const R=Math.ceil(clip[2]/640),B=Math.ceil(clip[3]/448);
+ const limit=16-Math.ceil(sw*sh/(805*565));
+ if(!m||m.b||m.c||!(m.a>0&&m.d>0)||limit<12||(R-l)*(B-t)>limit){
+  ydDeckDrop();return ydDrawTiles(c,...clip,clip,lights)
+ }
+ let mask=0;
+ for(const q of lights)mask|=q.bit;
+ const r=khPilotSheets[0];
+ // 先让原路径预热一次。边缘仅使用已经参与该帧绘制的地砖，避免为缓存预读新砖。
+ const stable=r.src===ydTiles&&ydTiles.size&&r.sw===sw&&r.sh===sh&&
+  r.l===l&&r.t===t&&r.R===R&&r.B===B&&r.mask===mask&&
+  Math.abs(m.a/r.a-1)*sw<.12&&Math.abs(m.d/r.d-1)*sh<.12;
+ if(!stable){
+  if(r.cv&&(r.cv.width!==sw||r.cv.height!==sh)){
+   r.cv.width=r.cv.height=1;r.cv=r.buf=null
+  }
+  Object.assign(r,{src:ydTiles,sw,sh,l,t,R,B,mask,a:m.a,d:m.d,ready:false});
+  return ydDrawTiles(c,...clip,clip,lights,r.cv?limit:16)
+ }
+ let dx=Math.round(m.e-r.x+(sw/2-pad-r.x)*(m.a/r.a-1));
+ let dy=Math.round(m.f-r.y+(sh/2-pad-r.y)*(m.d/r.d-1));
+ if(!r.ready||Math.abs(dx)>pad-3||Math.abs(dy)>pad-3){
+  while(ydTiles.size>limit){
+   const id=ydTiles.keys().next().value,tile=ydTiles.get(id);
+   tile.width=tile.height=1;ydTiles.delete(id)
+  }
+  if(!r.cv){const layer=khTryLayer(sw,sh);r.cv=layer?.cv;r.buf=layer?.ctx}
+  const b=r.buf;
+  if(!b){ydDeckDrop();return ydDrawTiles(c,...clip,clip,lights)}
+  const box=[Math.max(l*640,(-m.e-pad-2)/m.a),Math.max(t*448,(-m.f-pad-2)/m.d),
+   Math.min(R*640,(sw-pad-m.e+2)/m.a),Math.min(B*448,(sh-pad-m.f+2)/m.d)];
+  b.save();b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,sw,sh);
+  b.setTransform(m.a,0,0,m.d,m.e+pad,m.f+pad);
+  ydDrawTiles(b,...box,box,lights,limit);b.restore();
+  Object.assign(r,{x:m.e,y:m.f,a:m.a,d:m.d,ready:true});dx=dy=0
+ }
+ c.save();c.setTransform(1,0,0,1,0,0);
+ c.drawImage(r.cv,dx-pad,dy-pad);c.restore();
+ khFloorWash.pack=true
 }
 function ydGround(c,g,hw,hh){
+ khFloorWash.pack=false;
  if(NOW>=ydNextLoad)ydLoadArt();
- if(ydRefreshAt!==Infinity&&(!ydPending.size||NOW>=ydRefreshAt)){ydTiles.clear();ydRefreshAt=Infinity}
+ if(ydRefreshAt!==Infinity&&(!ydPending.size||NOW>=ydRefreshAt)){for(const tile of ydTiles.values())khPilotFree(tile);ydTiles.clear();ydRefreshAt=Infinity}
  if(!ydArt.abyss||!ydArt.hall||!ydArt.span)return ydBareGround(c,g);
  const z=VIEW.z,[X,Y]=W2S(0,0);
  c.save();c.translate(X,Y);c.scale(z,z);
- ydDrawTiles(c,CAM.x-hw-48,(CAM.y-hh)*KY-48,CAM.x+hw+48,(CAM.y+hh)*KY+48);
+ // 按震屏后的可见区域取整到原图像素，保留接缝与边缘采样余量。
+ if(g.ydRaid&&!bpAngle(g)){
+  const clip=[(-X-4)/z,(-Y-4)/z,(LW-X+4)/z,(LH-Y+4)/z];
+  // 首领战的侧光强度随交战状态改变，平台缓存不合入这部分灯光。
+  const fighting=!!g.boss?.combat;
+  ydDeck(c,clip,fighting?[]:khFloorWash.visible(hw,hh));
+  if(fighting)khFloorWash.pack=false
+ }else{
+  ydDeckDrop();
+  ydDrawTiles(c,CAM.x-hw-48,(CAM.y-hh)*KY-48,CAM.x+hw+48,(CAM.y+hh)*KY+48)
+ }
  for(const gate of ydLocks)ydLockArt(c,g,gate,hw,hh);
  c.restore()
 }

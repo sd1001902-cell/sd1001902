@@ -90,7 +90,7 @@ const crownSiege=(()=>{
     if(!img)return;
     // (950,280) 是城外沿的龙颚锚点，三处尖角与行走碰撞线一一对应。
     c.save();c.translate(5850,-1190);c.scale(1.18,2.96);c.translate(-950,-280);
-    c.drawImage(img,0,0,1839,855);
+    if(khSampleMode(g)!=='dragon'||!khPilotPan(c,1,img,0,0,1839,855))c.drawImage(img,0,0,1839,855);
     for(const [x,y] of [[206,281],[425,211],[1486,243],[1654,261],[231,685],[595,737],[952,770],[1301,751],[1610,689]]){
       c.save();c.translate(x,y);c.scale(1,.68);
       crownFire(c,0,0,54+Math.sin(g.t*9+x)*8,'#ff951a6b');
@@ -248,7 +248,7 @@ const crownSiege=(()=>{
   function flames(c,n,b,f,s,t){
     const age=t-s.hit;
     if(age<-.99||age>.48)return;
-    const force=wave(age,-.99,-.78,.03,.48);
+    const force=wave(age,-.99,-.78,.03,.48),lite=typeof G!=='undefined'&&!!G&&khSampleMode(G)==='dragon';
     const mx=f.x+f.lean*46,my=f.y+53;
     c.save();
     c.beginPath();c.rect(-1024,-550,2048,1400);
@@ -278,7 +278,7 @@ const crownSiege=(()=>{
       }
     }
     // 火焰分成明亮的内焰、带暗边的火团及脱落的碎焰，向两侧席卷。
-    for(let i=0;i<(FX.low?44:125);i++){
+    for(let i=0;i<(FX.low?44:lite?82:125);i++){
       const p=(t*2.34+i*.418)%1,rnd=Math.sin(i*47.11);
       const a=(1-2*soft(age-p*.28,-.97,.12))*s.side*1.09+Math.sin(i*58.4)*(.15+p*.4);
       const r=p*end*(538+102*Math.cos(i*4.7));
@@ -290,7 +290,7 @@ const crownSiege=(()=>{
       crownFire(c,x-w*.18,y-w*.25,w,i%4?'#ffba36ff':'#fff693ff');
     }
     c.globalCompositeOperation='lighter';
-    for(let i=0;i<(FX.low?40:123);i++){
+    for(let i=0;i<(FX.low?40:lite?67:123);i++){
       const p=(t*2.94+i*.383)%1;
       const a=(1-2*soft(age-p*.34,-.97,.12))*s.side*1.13+Math.sin(i*54.12)*.37;
       const r=p*end*(642+123*Math.sin(i*48));

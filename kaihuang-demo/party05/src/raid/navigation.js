@@ -31,8 +31,8 @@ function raidMapInit(G, DG, opts) {
 function clampMap(G, u) {
   // 演武场全在已开放的陆地内，先按原轨迹截停，避免远端门墙扭转冲刺方向。
   const seal=G.seal;
-  if(seal?.closed&&!seal.rqOpen&&seal.court?.concave&&(u.team===undefined||(u.team===0?u.sealIn:u.id===seal.b||u.sumBy===seal.b))){
-    const floor=seal.court.zone===17&&G.crown&&u.team!==1&&crownOnLedge(G)?crownWalkable(G):seal.court;
+  if(seal?.closed&&!seal.rqOpen&&seal.court?.concave&&raidInsideSeal(seal,u)){
+    const floor=seal.court.zone===17&&G.crown&&(u.team!==1||seal.escorts?.has(u.id))&&crownOnLedge(G)?crownWalkable(G):seal.court;
     ntRoomClip(floor,u,u.r);
     if(G.crown&&floor!==seal.court){crownColumnClip(G,u,u.r);crownRushBegin(G,u)}
     return;
@@ -59,7 +59,7 @@ function clampMap(G, u) {
   if(G.dgId==='night')ntTerrainBound(G,u);
   else if(G.khLand)ntIslandBound(G,u);
   const S = G.seal; if (S && S.closed && !S.rqOpen) {
-    const dx = u.x - S.x, dy = u.y - S.y, d = len2(dx, dy) || 1, inside = u.team === undefined || (u.team === 0 ? u.sealIn : u.id === S.b || u.sumBy === S.b);
+    const dx = u.x - S.x, dy = u.y - S.y, d = len2(dx, dy) || 1, inside = raidInsideSeal(S,u);
     if (inside && S.court) { ntRoomClip(S.court,u,u.r);return }
     if (inside) { const m = S.r - u.r; if (d > m) { u.x = S.x + dx / d * m; u.y = S.y + dy / d * m } }
     else if (u.team === 0) { const m = S.r + u.r + 4; if (d < m) { u.x = S.x + dx / d * m; u.y = S.y + dy / d * m } }
@@ -78,7 +78,6 @@ const inBox = (F, x, y, m) => F.court?ntRoomHas(F.court,x,y,m): F.r ? len2(x - F
 /* 不在打的怪：远的睡着；巡逻的在两个点之间来回走；有人走近整窝冲过来（首领等玩家开怪） */
 function raidIdle(G, e, dt) {
   if (e.arena || G.seal&&(G.dgId==='night'||G.khLand||G.ydRaid)) return;
-  if(e.landKey&&khForceIdle(G,e))return;
   if(e.pk?.life&&ntLifeIdle(G,e,dt))return;
   const P = G.player; if (Math.abs(e.x - P.x) > 1700 || Math.abs(e.y - P.y) > 1300) return;
   // 部分复活点在巡逻范围内。主动重整后继续巡逻，等玩家行动再恢复警戒。
@@ -96,9 +95,9 @@ function raidLeader(G) { const P = G.player; if (P.alive && !(P.swal > 0)) retur
 function navTo(G, u, x, y, stop) {
   if(G.ydRaid)return ydFollow(G,u,x,y,stop);
   const seal=G.seal;
-  if(seal?.closed&&!seal.rqOpen&&seal.court?.concave&&(u.sealIn||u.id===seal.b||u.sumBy===seal.b)){
+  if(seal?.closed&&!seal.rqOpen&&seal.court?.concave&&raidInsideSeal(seal,u)){
     if(len2(x-u.x,y-u.y)<=(stop||6))return true;
-    const pt=G.crown&&crownBreach(G)?.breakAt&&u.team===0?crownBreachPath(u,x,y):ntRiderPath(seal.court,u,x,y);
+    const pt=G.crown&&crownBreach(G)?.breakAt&&(u.team===0||seal.escorts?.has(u.id))?crownBreachPath(u,x,y):ntRiderPath(seal.court,u,x,y);
     return pt?moveTo(u,pt[0],pt[1],3):moveTo(u,x,y,stop);
   }
   const M = G.map, ra = regionAt(M, u.x, u.y), rb = regionAt(M, x, y);
@@ -143,45 +142,77 @@ function navTo(G, u, x, y, stop) {
 const raidFighting = G => G.units.some(e => e.team === 1 && e.alive && e.combat);
 /* 人进了首领的屋子才能开打 */
 const raidInRoom = (a, p) => a.edges ? ntRoomHas(a, p.x, p.y, 0) : dist(p, a) < a.r;
-/* 按钮和实际拉怪共用一个判定，隔墙、锁场、清小怪期间均不能另开首领。 */
-function raidPullTarget(G) {
+// 开打到下一拍封场之间也算占用。普通怪仍然保持战斗、仇恨和技能计时。
+function raidBossBusy(g){
+  return !!g.seal||g.bossU.some(b=>b.alive&&b.combat);
+}
+function raidBossRange(g,e,r,info){
+  const p=g.player,a=e.arena;
+  if(!a||!e.alive||e.combat||e.reset||e.m7main||!r||a.reg!==r.id||!raidInRoom(a,p))return Infinity;
+  if(g.ydRaid&&(ydLockedMob(g,e)||!ydFree(p.x,p.y,e.x,e.y,0)))return Infinity;
+  if(g.khLand&&(khLandLock(g,g.map.zones[a.zone-1])||g.map.cragWays&&!cragFree(g.map,p.x,p.y,e.x,e.y)))return Infinity;
+  if(g.dgId==='night'&&!ntUnlocked(g,e))return Infinity;
+  const king=g.crownKing?.id===e.id&&g.crownKing.phase!=='ready',dragon=g.crownClimb?.id===e.id;
+  if(king&&g.crownKing.phase==='walk'||dragon&&g.crownClimb.phase==='climb')return Infinity;
+  const focus=king||dragon?a:e,d=dist(p,focus);
+  if(a.concave&&!ntRiderClear(a,p.x,p.y,focus.x,focus.y,0))return Infinity;
+  if(d<=650&&(g.landForces&&khForceBlocked(g,e)||g.crown&&ntCourtBlocked(g,e))){
+    if(info)info.guard=khRaidGatekeeper(g,e);
+    return Infinity;
+  }
+  return d;
+}
+// 进房后「开打」优先指向首领。交战时也允许这个动作，但不会自动替玩家再拉一组小怪。
+function raidPullTarget(G,info) {
   const P = G.player;
-  if (!P.alive || P.swal > 0 || G.seal || raidFighting(G)) return null;
+  if (G.state!=='play'||!P.alive||P.swal>0||G.crownTransfer||raidBossBusy(G))return null;
   const r = regionAt(G.map, P.x, P.y); if (!r) return null;
   let best = null, bd = 650;
+  for(const b of G.bossU){
+    const d=raidBossRange(G,b,r,info);
+    if(d<=bd){best=b;bd=d}
+  }
+  if(best||raidFighting(G))return best;
   for (const e of G.units) {
-    if (e.team !== 1 || !e.alive || e.combat || e.reset || e.m7main) continue;
+    if (e.team !== 1 || !e.alive || e.combat || e.reset || e.m7main || e.arena) continue;
+    const d=dist(P,e);
+    if(d>=bd||regionAt(G.map,e.x,e.y)!==r)continue;
     if(e.pk?.life&&!ntLifeCanEngage(G,e)||e.pk?.land&&!khLandCanEngage(G,e))continue;
-    const intro=G.crown&&e.id===G.crownKing?.id&&G.crownKing.phase!=='ready';
-    if(intro&&G.crownKing.phase==='walk')continue;
-    const dragon=G.crownClimb?.id===e.id;
-    if(dragon&&G.crownClimb.phase==='climb')continue;
-    const d = dist(P,intro||dragon?e.arena:e);
-    if(G.ydRaid&&(d>(e.arena?650:465)||ydLockedMob(G,e)||!ydFree(P.x,P.y,e.x,e.y,0)))continue;
-    if (e.arena) {
-      if(e.arena.reg!==r.id||!raidInRoom(e.arena,P)||G.landForces&&khForceBlocked(G,e))continue;
-      if(G.dgId==='night'){
-        if(!ntUnlocked(G,e)||G.crown&&ntCourtBlocked(G,e))continue;
-        if(d<=bd){best=e;bd=d}
-      }else if(G.khLand){
-        if(!khLandLock(G,G.map.zones[e.arena.zone-1])&&d<=bd){best=e;bd=d}
-      }else if(d<=650||dist(P,e.arena)<e.arena.r-30)return e;
-    }
-    else if (d < bd && regionAt(G.map, e.x, e.y) === r) { best = e; bd = d }
+    if(G.ydRaid&&(d>465||ydLockedMob(G,e)||!ydFree(P.x,P.y,e.x,e.y,0)))continue;
+    best=e;bd=d;
   }
   return best;
 }
 function raidCanPull(G, e, u) {
-  if(G.landForces&&khForceBlocked(G,e))return false;
+  const P=G.player;
+  if(G.state!=='play'||!P.alive||P.swal>0||G.crownTransfer||raidBossBusy(G))return false;
+  if(G.r3.pullT!==e.id&&!(u===P&&!P.khBasicAct&&P.target===e.id))return false;
   if(G.crownClimb?.id===e.id&&G.crownClimb.phase!=='ready')return false;
   if(G.crownKing?.id===e.id&&G.crownKing.phase!=='ready')return false;
-  if(G.dgId==='night'&&(!ntUnlocked(G,e)||G.crown&&ntCourtBlocked(G,e)))return false;
-  if(G.khLand&&khLandLock(G,G.map.zones[e.arena.zone-1]))return false;
-  const P = G.player;
-  if(G.ydRaid&&(ydLockedMob(G,e)||dist(P,e)>650||!ydFree(P.x,P.y,e.x,e.y,0)))return false;
-  if (G.seal || !P.alive || P.swal > 0 || (G.r3.pullT !== e.id && !(u === P && P.target === e.id))) return false;
-  const r = regionAt(G.map, P.x, P.y);
-  return r && r.id === e.arena.reg && raidInRoom(e.arena, P) && !raidFighting(G);
+  return raidBossRange(G,e,regionAt(G.map,P.x,P.y))<=650;
+}
+// 以本次封场为界，不把随行怪改成首领召唤物。首领死后，幸存小怪继续原有的战斗。
+function raidInsideSeal(s,u){
+  return u.team===undefined||(u.team===0?u.sealIn:u.id===s.b||u.sumBy===s.b||u.combat&&s.escorts?.has(u.id));
+}
+function raidAdmitPack(g,pk){
+  const s=g.seal;
+  if(!s?.closed||s.rqOpen)return;
+  const box=fightBox(g);
+  for(const u of g.units){
+    if(u.team!==1||!u.alive||!u.combat||u.reset||u.arena||raidInsideSeal(s,u)||pk&&u.pk!==pk)continue;
+    (s.escorts??=new Set()).add(u.id);
+    // 只收拢落在场外的追兵，保留原始回家点，重整仍回各自巡逻区。
+    if(inBox(box,u.x,u.y,u.r))continue;
+    if(s.court)ntRoomClip(s.court,u,u.r+8);
+    else{
+      const k=(s.r-u.r-8)/(dist(s,u)||1);
+      u.x=s.x+(u.x-s.x)*k;u.y=s.y+(u.y-s.y)*k;
+    }
+    u.px=u.x;u.py=u.y;
+    clampMap(g,u);
+    u.px=u.x;u.py=u.y;
+  }
 }
 function raidFollow(G, u, L) {
   if(G.crown&&crownClimbFollow(G,u))return;
@@ -230,6 +261,7 @@ function raidMapTick(G, dt) {
           // 天倾墟只将掉队队友送回原来的集结圈，开战后的移动和技能按整间房处理。
           if(S.court&&!G.map.cragWays){ntRoomClip(S.court,p,50);p.px=p.x;p.py=p.y}
           else{p.x = p.px = S.x + dx * k; p.y = p.py = S.y + dy * k} p.sealIn = 1; p.dash = null; ev(G, { k: 'blink', u: p.id, ox, oy }) } }
+      raidAdmitPack(G);
       ev(G, { k: 'sealClose', u: e.id }) } }
   const fight = raidFighting(G); if (fight) R.waitT = 0;
   if (!fight && G.calm > 3) for (const u of G.party) if (!u.alive) { u.alive = true; u.hp = Math.round(u.hpMax * .3); u.act = ''; u.buffs.length = 0; u.swal = 0; u.habs = 0; ev(G, { k: 'revive', u: u.id }) }
@@ -237,7 +269,7 @@ function raidMapTick(G, dt) {
   else if (G.khDuty) khDutyTick(G);
   if(G.crownKing&&G.crownKing.phase!=='ready')crownKingEntry(G,dt);
   if(G.crownClimb&&G.crownClimb.phase!=='ready')crownClimbEntry(G,dt);
-  if (I.pull && !fight) {
+  if (I.pull) {
     const e = raidPullTarget(G);
     // 玩家和巡逻怪在本拍都可能移动，不能把按键时确认的目标换成另一只。
     if (e && (!I.ntPullId || I.ntPullId===e.id)) {
@@ -256,6 +288,12 @@ function raidRespawn(G) {
   if(G.courtProgress?.pending.length)ntCourtRecord(G);
   const retryRide=G.rideQuest&&G.byId[G.rideQuest.b]?.alive;
   if(G.rideQuest)rqReset(G);
+  G.raidPatrol=null;G.input.target=0;
+  if(G.crownKing?.phase==='walk'){
+    const k=G.crownKing,b=G.byId[k.id];
+    Object.assign(k,{phase:'throne',time:0,order:false});
+    b.y=b.py=k.from;b.moving=0;delete b.crownStride;
+  }
   if(G.crownClimb){
     delete G.crownFallen;
     Object.assign(G.crownClimb,{phase:'waiting',time:0,order:false});
@@ -295,10 +333,10 @@ function raidRespawn(G) {
   }
   ev(G, { k: 'respawn3', n: G.dgId==='night'||G.khLand||G.ydRaid?G.stage.n:r.n });
 }
-/* 放技能时手上没有目标（也没有在打的怪）：只挑够得着的——离得不远（600 以内）、同一个区域或门开着、首领要人已经站进它的场地 */
+/* 技能没有目标时只选同区或门开的近处小怪，绝不自动选中待战的首领。 */
 function raidNear(G, u) {
   const M = G.map, ra = regionAt(M, u.x, u.y); let best = null, bd = 600;
-  for (const e of G.units) { if (e.team === u.team || !e.alive || e.reset) continue; if(e.pk?.life&&!ntLifeCanEngage(G,e)||e.pk?.land&&!khLandCanEngage(G,e))continue; const d = dist(u, e) - e.r; if (d >= bd) continue;
+  for (const e of G.units) { if (e.team === u.team || !e.alive || e.reset || e.arena&&!e.combat) continue; if(e.pk?.life&&!ntLifeCanEngage(G,e)||e.pk?.land&&!khLandCanEngage(G,e))continue; const d = dist(u, e) - e.r; if (d >= bd) continue;
     if(G.ydRaid&&(ydLockedMob(G,e)||!ydFree(u.x,u.y,e.x,e.y,0)))continue;
     if(G.crownClimb?.id===e.id&&G.crownClimb.phase!=='ready')continue;
     if (e.arena && (G.dgId==='night'?(!ntUnlocked(G,e)||!ntRoomHas(e.arena,u.x,u.y)):M.cragWays?!raidInRoom(e.arena,u):dist(u,e.arena)>e.arena.r)) continue; const rb = regionAt(M, e.x, e.y); if (ra && rb && ra !== rb && (G.dgId==='night'||G.khLand||!G.gates[Math.min(ra.id, rb.id)])) continue; bd = d; best = e }

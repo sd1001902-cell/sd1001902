@@ -108,20 +108,25 @@ function ntLifeWithdraw(g){
   for(const id in groups){
     const team=groups[id];
     if(!f[team[0].pk.end]&&!(id==='winery'&&f.rider)&&!(id==='patrol'&&f.count))continue;
+    // 首领倒下时已随行的守军继续打。未参战队伍正常撤走。
+    if(team.some(e=>e.alive&&e.combat&&!e.reset))continue;
     for(const e of team)if(e.alive)m7Gone(e);
     delete groups[id];
   }
 }
 function ntLifeCanEngage(g,e){
-  if(!g.ntLife||g.seal||g.state!=='play'||!e.alive||e.reset)return false;
+  if(!g.ntLife||g.state!=='play'||!e.alive||e.reset)return false;
   if(e.combat)return true;
+  const watch=g.seal&&g.raidPatrol?.seal===g.seal&&g.raidPatrol.joined===e.pk;
+  if(g.seal&&!watch)return false;
   if(e.courtKey&&!ntCourtReady(g,e))return false;
   const pk=e.pk,f=ntLifeFlags(g);
   if(!ntRegionOpen(g,pk.reg)||pk.after&&!f[pk.after]||pk.side&&!f[pk.life+'Active'])return false;
   const p=g.player;
   if(!p.alive||regionAt(g.map,p.x,p.y)?.id!==pk.reg)return false;
   // 首领开始接战至首帧封场之间也不能由溅射或队友再带入普通怪。
-  if(g.bossU.some(b=>b.alive&&b.combat))return false;
+  if(!watch&&g.bossU.some(b=>b.alive&&b.combat))return false;
+  if(e.courtKey&&ntTerrainPath(g,e,p.x,p.y))return false;
   if(pk.life==='garden'&&!e.courtKey){
     const z=g.map.zones[6];
     if(len2(p.x-z.x,p.y-z.y+14)>460)return false;
@@ -132,9 +137,6 @@ function ntLifeCanEngage(g,e){
 // 远处休眠。区域读取、手动重整和击退后的重开与 raidIdle 一致。
 function ntLifeIdle(g,e,dt){
   const p=g.player,pk=e.pk;
-  if(g.courtMarch?.recall===pk&&!g.khRegrouping&&p.alive&&ntLifeCanEngage(g,e)){
-    navTo(g,e,p.x,p.y,80);return true
-  }
   if(Math.abs(e.x-p.x)>1700||Math.abs(e.y-p.y)>1300||pk.side)return true;
   if(!e.courtKey&&!g.khRegrouping&&!(p.swal>0)&&dist(p,e)<e.aggro&&ntLifeCanEngage(g,e)){
     engage(g,e,p);
@@ -293,7 +295,9 @@ function ntLifeTick(g,dt){
       groups.palace.push(e);g.units.push(e);g.byId[e.id]=e;
     }
   }
-  if(g.seal||g.state!=='play')return;
+  if(g.state!=='play')return;
+  if(g.courtMarch)khRaidWatch(g,g.courtMarch);
+  if(g.seal)return;
   if(g.courtMarch)ntCourtMarchTick(g);
   for(const id in groups){
     const team=groups[id];

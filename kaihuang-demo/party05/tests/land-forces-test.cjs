@@ -55,7 +55,7 @@ function test(){
           }
         }
       }
-      assert.deepEqual(all.filter(e=>e.landElite).map(e=>e.name),KH_FORCE_CAPTAINS[id]);
+      assert.deepEqual(all.filter(e=>e.landElite).map(e=>e.name),KH_FORCE_CAPTAINS[id].map((n,i)=>i===5?'守门·'+n:n));
       for(const pk of post){
         for(const p of g.party){p.alive=true;p.hp=p.hpMax}
         for(const e of pk.team){assert(e.alive&&e.pk===pk);e.combat=true;e.combatT=g.t;e.target=g.tank.id}

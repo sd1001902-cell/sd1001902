@@ -8,15 +8,22 @@ function test(){
   const ch=newChar('seal','human','mage','巡使');ch.lv=40;
   const ps=charStats(ch);
   const put=(p,x,y)=>{p.x=p.px=x;p.y=p.py=y};
-  // 手动站到房间中心也不能越过沿途据点。下面的门锁、周进度和封场场景先建立已经清剿的前置条件。
+  // 只有指定守门人能挡住开战。后续门锁、周进度和封场用例仍清场以隔离变量。
   function sweep(g,b){
     if(!g.landForces)return;
-    const block=khForceNext(g,b);assert(block&&khForceBlocked(g,b));
-    assert.notEqual(raidPullTarget(g)?.id,b.id);
-    const was=g.player.target;
-    g.player.target=b.id;
-    assert(!raidCanPull(g,b,g.player));
-    g.player.target=was;
+    assert(khForceNext(g,b));
+    const locked=['t_taotie','tq_gonggong'].includes(b.mob);
+    assert.equal(khForceBlocked(g,b),locked,b.mob);
+    if(locked){
+      assert.notEqual(raidPullTarget(g)?.id,b.id);
+      const was=g.player.target;
+      g.player.target=b.id;
+      assert(!raidCanPull(g,b,g.player));
+      g.player.target=was;
+      const keeper=khRaidGatekeeper(g,b);
+      assert.equal(keeper.landElite,'6');keeper.alive=false;keeper.hp=0;
+      assert(khForceNext(g,b)&&!khForceBlocked(g,b));
+    }
     let n=0;
     while(khForceNext(g,b)){
       const e=khForceNext(g,b);assert.equal(e.pk.forceEnd,b.mob);

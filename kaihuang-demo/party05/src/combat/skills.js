@@ -165,6 +165,8 @@ function khPreValid(G,u,q) {
   return !!(u.target === q.tid && tg?.alive && !tg.reset && tg.team !== u.team && (!q.engaged || tg.combat));
 }
 function releaseSkill(G, u, id, tg, basic, empowered = false) {
+  // 带怪开首领需要明确的敌对技。范围残留、自动基础技和召唤物不会走这条入口。
+  if(G.big&&u===G.player&&!basic&&tg?.arena&&!tg.combat&&raidFighting(G))engage(G,tg,u,null,true);
   if (khOrHas(u)) {      /* 橙装（combat/orange.js）：放之前给倍数，放完再报一次 */
     const was = u.khOrK, k = khOrBefore(G, u, id, tg, empowered);
     u.khOrK = k === 1 ? 0 : k;

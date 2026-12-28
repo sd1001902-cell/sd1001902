@@ -53,14 +53,15 @@ function ntCourtDeploy(g,opts){
       e.courtKey=life+'-'+i;
       e.pow*=named?3.85:kind==='event'?2.18:2.42;
       if(named){
-        e.courtElite=life;e.elite=1;e.name=leader;
-        e.def={...e.def,n:leader,elite:1};
+        e.courtElite=life;e.elite=1;e.name=(life==='warden'?'守门·':'')+leader;
+        e.def={...e.def,n:e.name,elite:1};
       }
       // 后队和前阵均为可见单位。队长倒下或前阵减员时支援，整队一起合拉也能同时击杀。
       if(kind==='event'&&i>=3){e.courtReserve=true;e.pack=1200+army.post.length}
     }
     // 精英必须是本组首位，下达命令的对象不能随旧名册或续进顺序改变。
     team.sort((a,b)=>a.courtKey<b.courtKey?-1:1);
+    if(life==='hunt')army.watch=pk;
     groups[life]=team;army.post.push(pk);
     if(!original)g.objs.push({o:pk.o,reg:pk.reg,pack});
     else{const o=g.objs.find(v=>v.pack===pack);if(o)o.o=pk.o}
@@ -121,26 +122,18 @@ function ntCourtSwitchGate(g,value){
   return true;
 }
 function ntCourtBlocked(g,b){
-  if(!g.courtMarch||!b?.arena||b.combat)return false;
-  const end=b.mob.slice(3);
-  return g.courtMarch.post.some(pk=>pk.end===end&&g.ntLife.groups[pk.life]?.some(e=>e.alive));
+  return !!g.courtMarch&&!!khRaidGatekeeper(g,b);
 }
 function ntCourtAdvance(g,pk,team){
   const p=g.player;
   if(!ntRegionOpen(g,pk.reg)||g.region.id!==pk.reg||pk.after&&!g.ntLife.flags[pk.after])return false;
   // 巡逻队会离岗，按脚下的真实距离警戒；只看领队，队友抄近路不引怪。
-  if(team.some(e=>e.alive&&dist(e,p)<e.aggro))return true;
-  const dx=p.x-pk.at[0],dy=p.y-pk.at[1],r=pk.reg===2?-1:1;
-  // 穿过集市后的第一段是南北向，不可用东西坐标先拉到深处酒窖。
-  if(pk.life==='winery')return p.y< -84;
-  if(pk.reg===2&&p.y> -425)return false;
-  const along=r*dx;
-  if(along< -290&&Math.abs(dy)>230)return false;
-  return dx*dx+dy*dy<315*315||along>-65;
+  return team.some(e=>e.alive&&!e.reset&&!e.combat&&dist(e,p)<e.aggro&&ntLifeCanEngage(g,e));
 }
 function ntCourtReady(g,e){
+  if(e.combat)return true;
   if(e.courtReserve&&g.courtPace!=='bold'&&g.ntLife.groups[e.pk.life]?.filter(v=>v.alive&&!v.courtReserve).length>1)return false;
-  if(!g.courtMarch||!e.courtKey||e.combat)return true;
+  if(!g.courtMarch||!e.courtKey)return true;
   if(g.rideQuest?.phase==='crypt'&&e.pk.life==='crypt')return false;
   // 标准行军可以合拉常规小队，精英和随从保持独立。激进路线自行承担邻组加入的风险。
   if(g.courtPace!=='bold'&&g.units.some(v=>v.pk?.courtKey&&v.combat&&v.alive&&v.pk!==e.pk&&
@@ -159,7 +152,6 @@ function ntCourtMarchTick(g){
   const army=g.courtMarch,p=g.player;
   if(!army||g.khRegrouping||g.crownTransfer||!p.alive||p.swal>0||g.bossU.some(b=>b.alive&&b.combat))return;
   if(army.pace!==g.courtPace){army.pace=g.courtPace;ntCourtSwitchGate(g,g.courtPace)}
-  army.recall=null;
   const live=[];
   for(const pk of army.post){
     const team=g.ntLife.groups[pk.life];
@@ -181,18 +173,9 @@ function ntCourtMarchTick(g){
     const team=g.ntLife.groups[pk.life];
     if(!team||pk===live[0]||!live.length&&!ntCourtAdvance(g,pk,team))continue;
     if(live.length&&(pk.courtKind!=='pack'||pk.end!==live[0].end))continue;
-    const e=team.find(v=>v.alive&&!v.reset&&!v.combat&&ntCourtReady(g,v));
-    if(!e||!ntLifeCanEngage(g,e))continue;
-    const d=dist(e,p);
-    if(live.length&&d>(g.courtPace==='bold'?765:610))continue;
-    if(d>810){
-      // 边缘绕行或冲刺越过主道时，沿地图寻路赶来拦截，绝不把敌人移到玩家身上。
-      army.recall=pk;
-      if(!pk.warned){pk.warned=true;ntLifeNotice(g,g.map.zones[pk.zone-1].n+'守军正在追击，先击退他们')}
-      return;
-    }
-    if(pk.warned)for(const u of team)if(u.alive&&!u.reset){u.hx=u.x;u.hy=u.y}
-    pk.warned=false;
+    const e=team.find(v=>v.alive&&!v.reset&&!v.combat&&
+      dist(v,p)<(live.length&&g.courtPace==='bold'?320:v.aggro)&&ntLifeCanEngage(g,v));
+    if(!e)continue;
     // 进区第一拍迎敌会早于 ntDistrictTick，别让上一个战场的远程站位跨区生效。
     if(!live.length)for(const u of g.party)if(u.ai){u.ai.goal=null;u.ai.dz=0}
     engage(g,e,g.tank?.alive?g.tank:p);

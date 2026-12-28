@@ -125,14 +125,17 @@ function khLandWithdraw(g){
   for(const key in groups){
     const group=groups[key],pk=group[0].pk;
     if(!flags[pk.end]&&!g.map.spots.some(s=>flags[s.key]&&s.withdraw===pk.o))continue;
+    // 只撤未接战的守军，不能靠首领倒下清掉已经拉进来的怪。
+    if(group.some(e=>e.alive&&e.combat&&!e.reset))continue;
     for(const e of group)if(e.alive)m7Gone(e);
     delete groups[key];
   }
 }
 function khLandCanEngage(g,e,call){
-  if(!e.alive||e.reset||g.seal||g.state!=='play')return false;
+  if(!e.alive||e.reset||g.state!=='play')return false;
   if(e.combat)return true;
-  if(!g.player.alive||g.bossU.some(a=>a.alive&&a.combat))return false;
+  const watch=g.seal&&g.raidPatrol?.seal===g.seal&&g.raidPatrol.joined===e.pk;
+  if(!g.player.alive||!watch&&raidBossBusy(g))return false;
   if(regionAt(g.map,g.player.x,g.player.y)?.id!==e.pk.reg||khLandLock(g,g.map.zones[e.pk.land-1]))return false;
   // 不能隔着断崖开怪。已被哨兵叫来的巡逻队独立响应，沿桥追击。
   return !g.map.cragWays||call?.order===e.pk.o||cragFree(g.map,g.player.x,g.player.y,e.x,e.y);

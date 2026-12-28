@@ -162,12 +162,19 @@ function mkMob(G, id, lv, x, y, o) {
   if (o && o.face !== undefined) e.face = o.face; return e;
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
-function engage(G, e, p, landCall) {
-  if(G.landForces&&!e.combat&&!khForceCanPull(G,e))return;
+function engage(G, e, p, landCall, directSkill=false) {
+  // 封场后只接受预警过的巡逻队和本场随行化蛇留下的蜕，不把旁观小怪带入。
+  const slough=G.khLand&&e.pk&&e.sumBy&&G.seal?.escorts?.has(e.sumBy)&&G.byId[e.sumBy]?.pk===e.pk;
+  if(G.big&&e.pk&&!e.combat&&!slough&&raidBossBusy(G)&&!(G.seal&&G.raidPatrol?.seal===G.seal&&G.raidPatrol.joined===e.pk))return;
+  if(G.landForces&&!e.combat&&!slough&&!khForceCanPull(G,e))return;
   if(G.ydRaid&&ydLockedMob(G,e))return;
   if(e.pk?.life&&!ntLifeCanEngage(G,e))return;
-  if(G.khLand&&e.pk?.land&&!khLandCanEngage(G,e,landCall))return;
-  if (G.big && e.arena && !e.combat && !raidCanPull(G, e, p)) return;
+  if(G.khLand&&e.pk?.land&&!slough&&!khLandCanEngage(G,e,landCall))return;
+  if(G.big&&e.arena&&!e.combat){
+    if(!raidCanPull(G,e,p))return;
+    // 选中首领后，上一场留下的火鸟等自动追击也可能调用 engage。
+    if(!directSkill&&G.r3.pullT!==e.id&&raidFighting(G))return;
+  }
   if (e.combat || !e.alive || e.reset) return; e.combat = true; e.combatT = G.t; if (p && !(e.threat[p.id] > 0)) addThreat(e, p, 1);
   if (G.khRegrouping) G.khRegrouping = false;
   if (G.big && e.arena) {
@@ -183,11 +190,13 @@ function engage(G, e, p, landCall) {
   }
   if (!G.pull) { G.pull = true; G.pullT = G.t; ev(G, { k: 'pull' }) }
   for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && ((G.kind === 'dungeon' && !G.big && !(G.ks && (m.ksOpt || e.ksOpt))) || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
+  if(G.big&&G.seal&&e.pk)raidAdmitPack(G,e.pk);
 }
 function dealDmg(G, src, tg, amt, o) {
   if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);      // 竞技场：两边都是英雄，另算（22_arena.js）
   if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);            /* 战场：十六个英雄，另算（23_bg.js） */
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
+  if(G.big&&tg.pk&&!tg.combat&&raidBossBusy(G))return 0;
   if(G.landForces&&tg.team===1&&!tg.combat&&!khForceCanPull(G,tg))return 0;
   const path=khPathOf(G,src);
   if(path?.id && !o.khSkill && !o.khWeapon){o.khSkill=path.id;o.khBoost=path.a||null}

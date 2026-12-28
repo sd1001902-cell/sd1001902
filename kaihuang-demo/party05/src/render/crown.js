@@ -15,7 +15,11 @@ function crownCustom(g,u){
   return (u.mob==='nt_dragon'||u.mob==='nt_jaw_scale'||u.mob==='nt_wing_joint'||u.mob==='nt_clutch')&&!!khVistaPic(g,'wyrm');
 }
 function crownGround(c,g,S,x0,y0,x1,y1){
-  ntSpireGround(c,g,S,x0,y0,x1,y1);
+  // 黑龙平台上方的不透明天幕能完全覆盖王庭远景时，只绘制上层。保留震屏与边界余量。
+  const hiddenSky=x0>=3500&&y1<=-32&&khSampleMode(g)==='dragon'&&
+    Math.abs(CAM.x-4940)*.106+32<(x1-x0)*.12&&Math.abs(CAM.y+960)*.15+32<(y1-y0)*.11&&
+    KH_VISTA_MATERIALS.night.sky==='maps/3838282610319bb3a8d8.webp'&&khVistaPic(g,'sky');
+  if(!hiddenSky)ntSpireGround(c,g,S,x0,y0,x1,y1);
   if(x1>3400&&y0<0)crownHorizon(c,g,x0,y0,x1,y1);
   for(const z of g.map.zones){
     const key=CROWN_PLATE[z.id];
@@ -33,7 +37,12 @@ function crownGround(c,g,S,x0,y0,x1,y1){
         const tex=crownTile(img),cut=Math.round(tex.height*.58),line=CROWN_HALL.line-z.y;
         c.drawImage(tex,0,0,tex.width,cut,z.x-w/2,z.y-960,w,960+line+.6);
         c.drawImage(tex,0,cut,tex.width,tex.height-cut,z.x-w/2,z.y+line,w,960-line);
-      }else if(img)c.drawImage(crownTile(img),z.x-w/2,top,w,h);
+      }else if(img){
+        const tex=crownTile(img),x=z.x-w/2;
+        // 邻区重叠时沿用分区裁切。仅复用视口中心的静态图，前景与事件始终实时绘制。
+        const centered=Math.abs(CAM.x-z.x)<z.w/2&&Math.abs(CAM.y-z.y)<960;
+        if(!centered||khSampleMode(g)==='dragon'||!khPilotPan(c,0,tex,x,top,w,h))c.drawImage(tex,x,top,w,h)
+      }
       if(z.id<=4)crownOuter(c,g,z,x0,y0,x1,y1);
       else crownPalace(c,g,z,x0,y0,x1,y1)
     }

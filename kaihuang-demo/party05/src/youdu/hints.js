@@ -30,8 +30,14 @@ function ydInfo(c,g){
    const key=next||((g.ydStartReg||1)===1&&g.t<15&&p.y>=1500?'bridge':null);
    if(key){
     const [x,y]=ydNodes[key],a=Math.atan2((y-p.y)*KY,x-p.x),[X,Y]=W2S(p.x,p.y);
-    const ax=X+Math.cos(a)*68,ay=Y-12+Math.sin(a)*65;
-    if(ydArrowClear(ax,ay)){
+    // 正北方向的双箭头给本人的金色头标留出空间。读取同一帧的标记位置，骑乘也适用。
+    const r=rs(p),dx=Math.cos(a),dy=Math.sin(a);
+    let ax=X+dx*68,ay=Y-12+dy*65;
+    if(dy<0&&Math.abs(ax-r.khBeaconX)<29&&ay>r.khBeaconTop-36){
+      ay=r.khBeaconTop-36;
+      ax=X+dx*(ay-Y+12)/dy;
+    }
+    if(ay>53&&ydArrowClear(ax,ay)){
      c.translate(ax,ay);c.rotate(a);
      c.lineCap=c.lineJoin='round';c.beginPath();for(let k of [0,8]){c.moveTo(k-6,-7);c.lineTo(k,0);c.lineTo(k-6,7)}
      c.lineWidth=5;c.strokeStyle='#19151ab0';c.stroke();c.lineWidth=2.8;c.strokeStyle='#ffda82';c.stroke()

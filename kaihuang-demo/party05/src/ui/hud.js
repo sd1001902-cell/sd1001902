@@ -11,6 +11,7 @@ function hudCtxLayout(w) {
   b.x = Math.max(lo, Math.min(hi - b.w, (LW - b.w) / 2));
 }
 function hudLayout() {
+  khPilotHudDrop();
   // 平板上画面放大一倍多，技能盘照样放大拇指就够不着。整个盘朝右下角收，最多比手机大三成半
   const R = LW - SAFE.r, floor = LH - Math.max(0, (SAFE.b||0) - 7), s = Math.min(1, SK_GROW * LH / CSSH || 1);
   const mx = R - 45 * s, my = floor - 59 * s, at = (dx, dy, r) => ({ x: mx + dx * s, y: my + dy * s, r: r * s });
@@ -266,12 +267,63 @@ function drawBossGroupHud(c, G, L) {
   }
   return low;
 }
+
+// 团队框和技能底牌只复用连续帧中没有变化的内容，血量、读条、冷却遮罩均在原层逐帧绘制。
+// 缓存依附本次布局的格子。缩放和屏幕旋转后按设备像素重建，贴回时不做二次缩放。
+const khPilotHudTiles=new Map();
+function khPilotHudDrop(){
+  for(const tile of khPilotHudTiles.values())khPilotFree(tile.cv);
+  khPilotHudTiles.clear()
+}
+function khPilotHudScale(c,g){
+  if(!khViewScene(g)||typeof document==='undefined'||!c.getTransform||document.fonts?.status==='loading')return 0;
+  const m=c.getTransform();
+  return m.a===m.d&&m.a>0&&m.a<=3&&!m.e&&!m.f&&!m.b&&!m.c ? m.a : 0;
+}
+function khPilotHudStamp(c,owner,d,x,y,w,h,pic,label,tone,state,paint){
+  let tile=khPilotHudTiles.get(owner);
+  if(!tile||tile.d!==d||tile.x!==x||tile.y!==y||tile.w!==w||tile.h!==h){
+    if(tile){khPilotFree(tile.cv);khPilotHudTiles.delete(owner)}
+    if(NOW<khPilotRetry||khPilotHudTiles.size>=24){paint(c);return}
+    const l=Math.floor(d*x),t=Math.floor(d*y),cv=mkCv((x+w)*d-l,(y+h)*d-t);
+    const ctx=cv.getContext('2d');
+    if(!ctx){khPilotFree(cv);khPilotRetry=NOW+1;paint(c);return}
+    tile={d,x,y,w,h,cv,ctx,l,t,fresh:true};
+    khPilotHudTiles.set(owner,tile)
+  }
+  const {ctx,cv,l,t}=tile;
+  if(tile.fresh||tile.pic!==pic||tile.label!==label||tile.tone!==tone||tile.state!==state||tile.join!==c.lineJoin||tile.cap!==c.lineCap){
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.setTransform(d,0,0,d,-l,-t);
+    ctx.lineJoin=c.lineJoin;ctx.lineCap=c.lineCap;ctx.textBaseline=c.textBaseline;
+    paint(ctx);
+    Object.assign(tile,{pic,label,tone,state,cap:c.lineCap,join:c.lineJoin,fresh:false})
+  }
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(cv,l,t);c.restore()
+}
+function khPilotPlate(c,f,role,me,sel,u,bust){
+    rr(c, f.x, f.y, f.w, f.h, 3); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#7fe08a' : me ? '#d8b464' : '#3d3832'; c.stroke();
+    c.fillStyle = ROLE_COL[role] || '#888'; c.fillRect(f.x + 1, f.y + 2, 2.5, f.h - 4);
+    c.save(); c.beginPath(); c.arc(f.x + 12, f.y + f.h / 2, 7.7, 0, TAU); c.fillStyle = '#1c1915'; c.fill(); c.clip(); c.globalAlpha = u.alive ? 1 : .35; c.drawImage(bust, f.x + 3.5, f.y + f.h / 2 - 8.5, 17, 17); c.restore(); c.globalAlpha = 1;
+    c.strokeStyle = me ? '#ffd766' : 'rgba(90,79,60,.9)'; c.lineWidth = 1; c.beginPath(); c.arc(f.x + 12, f.y + f.h / 2, 7.7, 0, TAU); c.stroke();
+}
+function khPilotButton(c,x,y,r,ready,art,label,lock,sk){
+    c.beginPath(); c.arc(x, y, r + 2.5, 0, TAU); c.fillStyle = 'rgba(6,6,6,.78)'; c.fill();
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = ready ? '#24211d' : '#191715'; c.fill(); c.lineWidth = 2; c.strokeStyle = ready ? '#8f7d58' : '#4a443a'; c.stroke();
+    if (lock) { c.globalAlpha = .3; drawIcon(c, art.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); return }
+    c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyle = 'rgba(255,240,210,.1)'; c.lineWidth = 1.4; c.stroke();
+    c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
+    txt(c, label, x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
+}
 function drawHud(c, G) {
+  HUD.skyBottom=0;
+  const pilotDpr=khPilotHudScale(c,G);
   if(G.night)drawNightTop(c,G,NOW);
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
   const fighting=khDungeonFighting(G), retreat=khCanRetreat(G,fighting);
   // —— 左上：自己和队友的血条 ——
-  if (G.party.length > 5) drawRaidFrames(c, G); else      /* 团本：十个人两列小格 */
+  if (G.party.length > 5) drawRaidFrames(c, G, pilotDpr); else      /* 团本：十个人两列小格 */
   for (let i = 0; i < G.party.length; i++) {
     const u = G.party[i], f = HUD.frames[i], me = u === P, sel = P.ftarget === u.id, UC = CLS[u.cls];
     rr(c, f.x, f.y, f.w, f.h, 4); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#7fe08a' : me ? '#b89a55' : '#3d3832'; c.stroke();
@@ -369,14 +421,15 @@ function drawHud(c, G) {
     const lock = !P.sk[i];
     const activeProc=G.khProc && khProcView(G,id),back=activeProc&&id==='r_step';
     const cdMax = khOrCd(G, P, id) || 1, cost = khSkillCost(G,P,id), cd = back||swap?0:P.cds[id] || 0, gcd = sk.gcd&&!swap ? P.gcd : 0, noRes = P.res < cost && !(swap && P.cds[id]>0), dead = !P.alive, pr = t - HUD.down[i] < .12 ? .93 : 1, sh = HUD.shake && HUD.shake.id === id && t - HUD.shake.t < .25 ? Math.sin((t - HUD.shake.t) * 60) * 3 : 0, x = b.x + sh, y = b.y, r = b.r * pr, ready = cd <= 0 && !noRes && !dead && !lock;
-    c.beginPath(); c.arc(x, y, r + 2.5, 0, TAU); c.fillStyle = 'rgba(6,6,6,.78)'; c.fill();
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = ready ? '#24211d' : '#191715'; c.fill(); c.lineWidth = 2; c.strokeStyle = ready ? '#8f7d58' : '#4a443a'; c.stroke();
     const aim=G.byId[P.target],shown=!lock&&id==='w_rend'&&khWarExecute(G,P,aim)?'w_execute':id;
     const art=khBarArt(shown,SK[shown],P.flags,aim);
-    if (lock) { c.globalAlpha = .3; drawIcon(c, art.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); continue }
-    c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyle = 'rgba(255,240,210,.1)'; c.lineWidth = 1.4; c.stroke();
-    c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
-    txt(c, back?'影返':swap?swap.n:khBarName(shown,SK[shown],P.flags,aim), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
+    const label=lock?'':back?'影返':swap?swap.n:khBarName(shown,SK[shown],P.flags,aim);
+    if(pilotDpr&&!lock&&!sh&&pr===1&&label&&label.length<=6){
+      const pad=Math.max(r+5,44);
+      khPilotHudStamp(c,b,pilotDpr,x-pad,y-r-5,pad*2,r*2+13,art.ic,label,art.col,ready,
+        q=>khPilotButton(q,x,y,r,ready,art,label,false,sk));
+    }else khPilotButton(c,x,y,r,ready,art,label,lock,sk);
+    if(lock)continue;
     if(ready&&art.ic==='sunhammer'){
       c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2;
       c.strokeStyle='rgba(255,174,66,'+(.7+.25*Math.sin(t*7))+')';c.stroke();
@@ -433,7 +486,7 @@ function drawHud(c, G) {
   if (G.five) fiveHint(c,G);
   else if (dg && !G.pull && G.state === 'play' && !G.cleared) { const s = C.role === 'tank' ? '你是坦克：走过去开怪' + (P.sk.indexOf('w_charge') >= 0 ? '，或者按「冲锋」' : '') : '等坦克开怪……先别动手'; txt(c, s, LW / 2, 74, '600 14px ' + FONT, '#e6dcc8', 'center', 3.5) }
   if (FX.banner) { const b = FX.banner; b.t += FDT; if (b.t >= b.life) FX.banner = null; else { const a = Math.min(1, b.t / .15, (b.life - b.t) / .3), sc = b.t < .12 ? 1.25 - b.t / .12 * .25 : 1; c.globalAlpha = a; khBannerText(c,G,b,sc); c.globalAlpha = 1 } }
-  if (FX.toast) { const b = FX.toast; b.t += FDT; if (b.t >= b.life) FX.toast = null; else { c.globalAlpha = Math.min(1, b.t / .1, (b.life - b.t) / .3); txt(c, b.s, LW / 2, HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63, '600 13px ' + FONT, '#f4e6c0', 'center', 3.5); c.globalAlpha = 1 } }
+  if (FX.toast) { const b = FX.toast; b.t += FDT; if (b.t >= b.life) FX.toast = null; else { c.globalAlpha = Math.min(1, b.t / .1, (b.life - b.t) / .3); if(!khSampleToast(c,G,b))txt(c, b.s, LW / 2, HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63, '600 13px ' + FONT, '#f4e6c0', 'center', 3.5); c.globalAlpha = 1 } }
   if (!P.alive && G.state === 'play') txt(c, dg ? '你倒下了，看队友能不能打完' : '你倒下了，马上回营地……', LW / 2, LH - 120, '13px ' + FONT, '#d8a090', 'center', 3.5);
   if (dg) drawMeter(c,G,fighting);
   if (retreat) khRetreatChip(c,HUD.retreat,khRaidLost(G)?'撤退':'放弃');
@@ -449,14 +502,16 @@ function raidBust(u) {      // 头像烤成小图存着（按长相），每帧�
   const L=heroLook(u);let cv=RF_BUST.get(L);
   if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 44; try { paintLook(cv, L, true) } catch (er) { } RF_BUST.set(L, cv); if (RF_BUST.size > 40) RF_BUST.delete(RF_BUST.keys().next().value) } return cv;
 }
-function drawRaidFrames(c, G) {
+function drawRaidFrames(c, G, pilotDpr=0) {
   const P = G.player, B = G.boss, R = G.r3 || {}, t = NOW;
   for (let i = 0; i < G.party.length && i < HUD.frames.length; i++) {
     const u = G.party[i], f = HUD.frames[i], me = u === P, sel = P.ftarget === u.id, role = roleOf(u), sw = u.swal > 0;
-    rr(c, f.x, f.y, f.w, f.h, 3); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#7fe08a' : me ? '#d8b464' : '#3d3832'; c.stroke();
-    c.fillStyle = ROLE_COL[role] || '#888'; c.fillRect(f.x + 1, f.y + 2, 2.5, f.h - 4);
-    c.save(); c.beginPath(); c.arc(f.x + 12, f.y + f.h / 2, 7.7, 0, TAU); c.fillStyle = '#1c1915'; c.fill(); c.clip(); c.globalAlpha = u.alive ? 1 : .35; c.drawImage(raidBust(u), f.x + 3.5, f.y + f.h / 2 - 8.5, 17, 17); c.restore(); c.globalAlpha = 1;
-    c.strokeStyle = me ? '#ffd766' : 'rgba(90,79,60,.9)'; c.lineWidth = 1; c.beginPath(); c.arc(f.x + 12, f.y + f.h / 2, 7.7, 0, TAU); c.stroke();
+    const portrait=raidBust(u);
+    if(pilotDpr){
+      const flags=(me?1:0)|(sel?2:0)|(u.alive?4:0);
+      khPilotHudStamp(c,f,pilotDpr,f.x-2,f.y-2,f.w+4,f.h+4,portrait,role,ROLE_COL[role],flags,
+        q=>khPilotPlate(q,f,role,me,sel,u,portrait));
+    }else khPilotPlate(c,f,role,me,sel,u,portrait);
     const bx = f.x + 22, bw = f.w - 25, by = f.y + 3;
     if (!u.alive) { txt(c, '倒', bx + bw / 2, f.y + 13.5, '600 11px ' + FONT, '#8a4a40', 'center'); continue }
     const fr = Math.max(0, u.hp / u.hpMax); c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 8); c.fillStyle = fr > .5 ? '#4e9a48' : fr > .25 ? '#c89a30' : '#c0402e'; c.fillRect(bx, by, bw * fr, 8);
@@ -522,7 +577,7 @@ function khSkyHint(c,G){
     else if(phase.duel)s=phase.duel.id===G.player.id?'横扫退 · 直刺闪 · 后撤追':'保护单挑者 · 坦克接亲卫';
     else if(phase.armor>0)s='准备装弩';
   }
-  if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);
+  if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);HUD.skyBottom=y+17;
 }
 function drawRaidHud(c, G, t) {
   if(G.landForces&&!G.seal&&!HUD.mapBig)khForceStrip(c,G);

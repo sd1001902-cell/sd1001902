@@ -1,8 +1,59 @@
 // 穹顶。浮城按远景运动，齿轮石台和两侧断口用世界坐标，颚鳞、翼根、掩体按首领脚本坐标。
+// 火团的渐变与半径无关。样板用按颜色缓存的局部光斑，避免一次吐焰重复创建数百个渐变。
+const khSampleFireTiles=new Map();
 function crownFire(c,x,y,r,col){
+  if(r>0&&r<=180&&typeof G!=='undefined'&&G&&khSampleMode(G)==='dragon'){
+    let tile=khSampleFireTiles.get(col);
+    const layer=tile?null:khTryLayer(112,112);
+    if(layer){
+      if(khSampleFireTiles.size>=32){
+        const oldest=khSampleFireTiles.keys().next().value,old=khSampleFireTiles.get(oldest);
+        old.width=old.height=1;khSampleFireTiles.delete(oldest)
+      }
+      tile=layer.cv;
+      const g=layer.ctx,grad=g.createRadialGradient(56,56,0,56,56,56);
+      grad.addColorStop(0,col);grad.addColorStop(1,col.slice(0,7)+'00');
+      g.fillStyle=grad;g.fillRect(0,0,112,112);khSampleFireTiles.set(col,tile)
+    }
+    if(tile){c.drawImage(tile,x-r,y-r,2*r,2*r);return}
+  }
   const light=c.createRadialGradient(x,y,0,x,y,r);
   light.addColorStop(0,col);light.addColorStop(1,col.slice(0,7)+'00');
   c.fillStyle=light;c.fillRect(x-r,y-r,r*2,r*2)
+}
+// 视野固定时复用天幕和城台的可见部分。镜头缩放、翻转或转场时直接画原图。
+// 活动龙身、火星、预警和光源全部留在原绘制顺序。
+const khPilotSheets=[{},{}];
+function khPilotPan(c,slot,src,x,y,w,h){
+  if(!c.getTransform||typeof document==='undefined')return false;
+  const m=c.getTransform();
+  if(m.b||m.c||m.a<=0||m.d<=0)return false;
+  const W=w*m.a,H=h*m.d,L=x*m.a+m.e,T=y*m.d+m.f;
+  const pad=76,sw=c.canvas.width+pad*2,sh=c.canvas.height+pad*2;
+  let r=khPilotSheets[slot];
+  const tooBig=sw*sh>2000000;
+  if(r.cv&&(tooBig||r.cv.width!==sw||r.cv.height!==sh||!r.buf||r.buf.isContextLost?.())){
+    r.cv.width=r.cv.height=1;
+    r=khPilotSheets[slot]={}
+  }
+  if(tooBig||W*H<sw*sh*.32)return false;
+  const stable=r.src===src&&r.sw===sw&&r.sh===sh&&Math.abs(r.w-W)<.25&&Math.abs(r.h-H)<.25;
+  if(!stable){
+    Object.assign(r,{src,sw,sh,w:W,h:H,turn:null,ready:false});return false
+  }
+  let dx=Math.round(L-r.x),dy=Math.round(T-r.y);
+  if(!r.ready||Math.abs(dx)>pad-2||Math.abs(dy)>pad-2){
+    if(!r.cv){
+      const layer=khTryLayer(sw,sh);
+      if(!layer)return false;
+      r.cv=layer.cv;r.buf=layer.ctx
+    }
+    r.buf.clearRect(0,0,sw,sh);
+    r.buf.drawImage(src,pad+L,pad+T,W,H);
+    Object.assign(r,{w:W,h:H,x:L,y:T,ready:true});dx=dy=0
+  }
+  c.save();c.setTransform(1,0,0,1,0,0);
+  c.drawImage(r.cv,dx-pad,dy-pad);c.restore();return true
 }
 function crownHorizon(c,g,x0,y0,x1,y1){
   const sky=khVistaPic(g,'sky'),dome=khVistaPic(g,'dome');
@@ -11,7 +62,7 @@ function crownHorizon(c,g,x0,y0,x1,y1){
   c.save();c.beginPath();c.rect(3470,y0-10,x1-3455,Math.min(y1+10,0)-y0+10);c.clip();
   const w=(x1-x0)*1.24,h=(y1-y0)*1.27;
   const l=CAM.x-w*.5-(CAM.x-4940)*.106,top=CAM.y-h*.514-(CAM.y+960)*.15;
-  if(sky)c.drawImage(sky,l,top,w,h);
+  if(sky&&!(khSampleMode(g)==='dragon'&&khPilotPan(c,0,sky,l,top,w,h)))c.drawImage(sky,l,top,w,h);
   c.fillStyle='rgba(8,11,41,'+(.46-dawn*.41)+')';c.fillRect(x0,y0,x1-x0,y1-y0);
   if(dawn>0){
     c.save();c.globalAlpha=dawn;c.globalCompositeOperation='screen';

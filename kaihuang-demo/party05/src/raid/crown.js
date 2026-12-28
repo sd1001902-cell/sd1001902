@@ -63,7 +63,7 @@ function crownKingEntry(g,dt){
     k.phase='walk';k.time=0;k.order=true;
   }
   i.pull=0;i.ntPullId=0;
-  if(!g.player.alive||g.seal||raidFighting(g)||!raidInRoom(b.arena,g.player))k.order=false;
+  if(!g.player.alive||raidBossBusy(g)||!raidInRoom(b.arena,g.player))k.order=false;
   k.time+=dt;
   // 15 级台阶的步深与绘制使用同一条曲线。随后再走 7 步进入大厅。
   const f=clamp(k.time/3.6,0,1),step=f*22;
@@ -189,7 +189,7 @@ function crownClimbEntry(g,dt){
     c.phase='climb';c.order=true;
   }
   i.pull=i.ntPullId=0;
-  if(!g.player.alive||g.seal||raidFighting(g)||!raidInRoom(b.arena,g.player)||dist(g.player,b.arena)>660)c.order=false;
+  if(!g.player.alive||raidBossBusy(g)||!raidInRoom(b.arena,g.player)||dist(g.player,b.arena)>660)c.order=false;
   c.time=Math.min(5.8,c.time+dt);
   if(c.time>=5.8-1e-6){
     c.time=5.8;c.phase='ready';

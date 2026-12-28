@@ -25,12 +25,22 @@ const khCityArt = (() => {
   };
   let buffer=null;
   // 单张街景底片只在换阵营、转屏或进入观景时重绘。移动角色不再触发整幅底片重新缩放。
-  function frame(W,H,mode=false){
-    const limit=Math.max(SAFE.l,SAFE.r)/(CITY_L.z||1);
+  function frame(W,H,mode=false,walk=true){
+    const z=CITY_L.z||1,limit=Math.max(SAFE.l,SAFE.r)/z;
     let k=Math.max(W/aw,Math.min((W-2*(limit+34))/1350,(H-33)/ah));
     if(mode){
       k=tour.zoom===1?Math.min(W/aw,H/ah):Math.max(W/aw,H/ah)*tour.zoom;
       if(tour.zoom!==1)return {k,x:clamp(W*.5-aw*k*tour.x,W-aw*k,0),y:clamp(H*.5-ah*k*tour.y,H-ah*k,0)};
+    }else if(walk){
+      // 固定整条街的投影。两侧保留可行走范围，底部避开聊天条和角色工具栏。
+      // 近景在窄屏按能容纳两侧地标的距离封顶。观景模式另用原图的缩放和拖动。
+      const edge=clamp((SAFE.b||0)/z-8,0,13);
+      const maxK=Math.min((W-(SAFE.l+SAFE.r)/z-72)/(1640-267),(H-180-edge)/400);
+      const choice=khSampleChoice();
+      k=Math.min(k,maxK/1.05);
+      k=Math.min(maxK,k*(choice==='close'?.95/.85:choice==='wide'?.68/.85:1));
+      const x=clamp((W-aw*k)/2,SAFE.l/z+36-267*k,W-SAFE.r/z-36-1640*k);
+      return {x,y:Math.min((H-ah*k)*.4,H-89-edge-694*k),k};
     }
     const y0=H-k*ah;
     return {x:(W-aw*k)/2,y:mode?y0/2:y0<0?Math.max(y0*.53,Math.min(y0*.28,H-66-693*k)):y0*.40,k}
@@ -42,19 +52,27 @@ const khCityArt = (() => {
   function still(img,fac,W,H,r,mode,Z,sky){
     const {x,y,k}=r,w=aw*k,h=ah*k,ww=Math.round(W*Z),hh=Math.round(H*Z);
     const key=sky?.key||0;
-    if(buffer && buffer.img===img && buffer.ww===ww && buffer.hh===hh && buffer.x===x && buffer.y===y && buffer.k===k && buffer.mode===mode && buffer.key===key)return buffer.cv;
+    if(buffer && buffer.img===img && buffer.Z===Z && buffer.ww===ww && buffer.hh===hh && buffer.x===x && buffer.y===y && buffer.k===k && buffer.mode===mode && buffer.key===key)return buffer.cv;
     const cv=buffer?.cv||document.createElement('canvas');
     if(cv.width!==ww)cv.width=ww;
     if(cv.height!==hh)cv.height=hh;
     const ctx=cv.getContext('2d');ctx.setTransform(Z,0,0,Z,0,0);
     ctx.fillStyle='#120f0e';ctx.fillRect(0,0,W,H);
     if(mode){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()}
-    if(!mode&&y>0){
-      // 高屏只延伸檐顶和石板路。钟面、路标、人物所在的中段保持等比，不重复屋顶。
+    if(!mode&&(y>0||y+h<H||x>0||x+w<W)){
+      // 战术视角仅延伸两边的墙面、檐顶和路沿。火盆、路标与可行走区仍按同一坐标等比绘制。
       const a=112,b=706,top=Math.round((y+a*k)*Z)/Z,foot=Math.round((y+b*k)*Z)/Z;
-      ctx.drawImage(img,0,0,aw,a,x,0,w,top);
-      ctx.drawImage(img,0,a,aw,b-a,x,top,w,foot-top);
-      ctx.drawImage(img,0,b,aw,ah-b,x,foot,w,H-foot);
+      const left=x>0?144:0,right=x+w<W?144:0;
+      const x0=Math.round((x+left*k)*Z)/Z,x1=Math.round((x+w-right*k)*Z)/Z;
+      function band(sy,sh,dy,dh){
+        if(left)ctx.drawImage(img,0,sy,left,sh,0,dy,x0,dh);
+        ctx.drawImage(img,left,sy,aw-left-right,sh,x0,dy,x1-x0,dh);
+        if(right)ctx.drawImage(img,aw-right,sy,right,sh,x1,dy,W-x1,dh);
+      }
+      const start=Math.min(0,y);
+      band(0,a,start,top-start);
+      band(a,b-a,top,foot-top);
+      band(b,ah-b,foot,Math.max(y+h,H)-foot);
     }else ctx.drawImage(img,x,y,w,h);
     if(key)khAtmosphere.grade(ctx,img,fac,r,W,H,sky);
     if(mode)ctx.restore();
@@ -63,13 +81,13 @@ const khCityArt = (() => {
       for(const [p,a]of [[0,.82],[.053,.48],[Math.max(.14,(y+15)/H),0],[.71,0],[.84,.18],[.935,.68],[1,.91]])g.addColorStop(clamp(p,0,1),'rgba(18,13,14,'+a+')');
       ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     }
-    buffer={cv,img,ww,hh,x,y,k,mode,key};
+    buffer={cv,img,ww,hh,x,y,k,mode,key,Z};
     return cv;
   }
   function draw(c,fac,t,hero,V){
     const img=get(fac,!!hero||SCREEN==='city');if(!img)return false;
     const {w:W,h:H,z}=V,Z=z*PXS, mode=SCREEN==='city'&&tour.on, walk=hero&&!mode;
-    const r=walk?khPlaza.view(hero,W,H):frame(W,H,mode);
+    const r=walk?khPlaza.view(hero,W,H):frame(W,H,mode,false);
     c.setTransform(1,0,0,1,0,0); c.globalAlpha=1;c.globalCompositeOperation='source-over';
     const sky=hero||mode?khAtmosphere.sample(fac):null;
     c.drawImage(still(img,fac,W,H,r,mode,Z,sky),0,0);
@@ -141,10 +159,14 @@ const khCityArt = (() => {
     leave();
     const available=W-(SAFE.l+SAFE.r)/CITY_L.z-28;
     const r=frame(W,H),east=CH.fac==='star', [gate,,stone]=khPlaza.state.npcs;
+    let gateY;
     for(const [n,y]of [[gate,east?271:252],[stone,east?306:330]]){
       const spot=$('#sp-'+n.id),edge=Math.max(SAFE.r/CITY_L.z+37,37);
       spot.style.setProperty('--mark-x',clamp(r.x+n.x*r.k,46,W-edge)+'px');
-      spot.style.setProperty('--mark-y',Math.max(95,r.y+y*r.k)+'px');
+      let markY=Math.max(95,r.y+y*r.k);
+      if(n===gate)gateY=markY;
+      else if((stone.x-gate.x)*r.k<72)markY=Math.max(markY,gateY+42);
+      spot.style.setProperty('--mark-y',markY+'px');
     }
     sc.style.setProperty('--safeCity',Math.min(13,Math.max(0,SAFE.b/CITY_L.z-8))+'px');
     sc.classList.toggle('slim',available<655);
@@ -199,25 +221,33 @@ const khPlaza = (() => {
     const kun=ride==='jukun', phases=FX.low?8:12, walk=me && a.mv>.08;
     const look=me?heroLook(CH):a.look;
     const gleam=me&&!kun&&!walk&&!FX.low&&KH_FUSION.progress(look).rank===6;
-    const step=kun?Math.floor((t*2.55%TAU)*phases/TAU):walk?1+Math.floor((a.step%TAU)*12/TAU):gleam?13+Math.floor((t%TAU)*16/TAU):0;
+    const step=kun?Math.floor((t*2.55%TAU)*phases/TAU):walk?1+Math.floor((a.step%TAU)*phases/TAU):gleam?13+Math.floor((t%TAU)*16/TAU):0;
     const zoom=FX.low?1.25:clamp(PXS*CITY_L.z*(me?1.28:1.07),1.48,2.55);
     const bpWear=me?bpTrim(CH):'';
-    if(me&&a.bpWear!==bpWear){a.bpWear=bpWear;a.stamps=null}
-    if(me && a.outfit!==look){a.outfit=look;a.stamps=null}
-    if(!a.stamps || a.mounted!==ride || a.zoom!==zoom || a.sign!==a.dir){
-      a.stamps=[];a.mounted=ride;a.zoom=zoom;a.sign=a.dir
+    // 走动和六件套发光共用画布。转向、换装只使姿态失效，不再抛弃整组位图。
+    if(!a.stamps||a.mounted!==ride||a.zoom!==zoom||a.phases!==phases){
+      a.stamps=[];a.mounted=ride;a.zoom=zoom;a.phases=phases;
     }
-    let frame=a.stamps[step];
+    if(a.sign!==a.dir||a.outfit!==look||a.bpWear!==bpWear){
+      a.sign=a.dir;a.outfit=look;a.bpWear=bpWear;
+      for(const item of a.stamps)if(item)item.step=-1;
+    }
+    const slot=step>=13?step-12:step;
+    let stamp=a.stamps[slot];
     const w=ride?232:156,h=ride?183:154;
-    if(!frame){
-      frame=document.createElement('canvas');frame.width=Math.ceil(w*zoom);frame.height=Math.ceil(h*zoom);
-      const cc=frame.getContext('2d');cc.scale(zoom,zoom);
-      if(kun)khDrawRider(cc,w/2,h-18,look,{bpWear,plaza:true,dir:a.dir,t:step*TAU/phases/2.55,s:1},ride);
-      else if(me)khDrawRider(cc,w/2,h-18,look,{bpWear,a:a.dir>0?.5:PI-.5,dir:a.dir,walk:walk?(step-1)*TAU/12:0,mv:walk?1:0,t:walk?step*.08:gleam?(step-13)*TAU/16:.4,s:1},ride);
-      else drawHuman(cc,w/2,h-18,a.look,{t:.45+a.idx,s:1,dir:a.dir,noShadow:true,passive:true});
-      a.stamps[step]=frame;
+    if(!stamp){
+      const cv=document.createElement('canvas');cv.width=Math.ceil(w*zoom);cv.height=Math.ceil(h*zoom);
+      stamp=a.stamps[slot]={cv,cc:cv.getContext('2d'),step:-1};
     }
-    c.drawImage(frame,x-size*w/2,y-(h-18)*size,w*size,h*size);
+    if(stamp.step!==step){
+      const {cc,cv}=stamp;
+      cc.save();cc.clearRect(0,0,cv.width,cv.height);cc.scale(zoom,zoom);
+      if(kun)khDrawRider(cc,w/2,h-18,look,{bpWear,plaza:true,dir:a.dir,t:step*TAU/phases/2.55,s:1},ride);
+      else if(me)khDrawRider(cc,w/2,h-18,look,{bpWear,a:a.dir>0?.5:PI-.5,dir:a.dir,walk:walk?(step-1)*TAU/phases:0,mv:walk?1:0,t:walk?step*.08:gleam?(step-13)*TAU/16:.4,s:1},ride);
+      else drawHuman(cc,w/2,h-18,a.look,{t:.45+a.idx,s:1,dir:a.dir,noShadow:true,passive:true});
+      cc.restore();stamp.step=step;
+    }
+    c.drawImage(stamp.cv,x-size*w/2,y-(h-18)*size,w*size,h*size);
     if(me)khOrCity(c,CH,x,y,size,t,a.dir,ride);
   }
   function tick(S,dt){
@@ -277,7 +307,8 @@ const khPlaza = (() => {
     plan(S,wx,Math.max(wy,L.base+15));
   }
   function bind(sc,hero){
-    const S=current(hero);S.resync=true;S.stick=null;S.me.stamps=null;S.aim=null;S.route.length=0;
+    const S=current(hero);S.resync=true;S.stick=null;S.aim=null;S.route.length=0;
+    S.frame=null;S.marks.length=0;SOCU.folkHit=[];
     if(!sc.dataset.khWalk){
       sc.dataset.khWalk='1';
       const btn=(id,caption)=>{const el=document.createElement('button');el.id=id;el.textContent=caption;sc.appendChild(el);return el};
@@ -345,14 +376,41 @@ const khPlaza = (() => {
   function floor(c,x,y,w,h,fill){
     c.fillStyle=fill;c.beginPath();c.ellipse(x,y,w,h,0,0,TAU);c.fill()
   }
+  function selfMark(c,x,y,s,ride,title,bodies,W,H,z){
+    // 主角标记最后绘制。正上方是城门或副本牌时，头标让到一侧，点击范围仍在原地。
+    const top=y-(ride?108:83)*s;
+    let hx=x,hy=top;
+    if(bodies.some(b=>hx+12>b[0]&&hx-12<b[2]&&hy>b[1]&&hy-18<b[3]))hx-=36;
+    hy=Math.max(96,hy);
+    c.save();c.lineJoin='round';c.lineCap='round';
+    const ring=Math.min(49,(ride?45:22)*s);
+    c.beginPath();c.ellipse(x,y+2,ring,ride?10:7,0,.29,1.29);
+    c.moveTo(x+ring*Math.cos(1.85),y+2+(ride?10:7)*Math.sin(1.85));
+    c.ellipse(x,y+2,ring,ride?10:7,0,1.85,2.85);
+    c.strokeStyle='#09191f';c.lineWidth=4;c.stroke();
+    c.strokeStyle='#77ffe5';c.lineWidth=2;c.stroke();
+    c.beginPath();c.moveTo(hx-10,hy-11);c.lineTo(hx,hy-8);c.lineTo(hx+10,hy-11);c.lineTo(hx,hy);c.closePath();
+    c.lineWidth=4;c.strokeStyle='#09191f';c.stroke();
+    c.fillStyle='#ffbf45';c.fill();c.strokeStyle='#fff4bf';c.lineWidth=1;c.stroke();
+    c.beginPath();c.moveTo(hx,hy-18);c.lineTo(hx+3,hy-15);c.lineTo(hx,hy-12);c.lineTo(hx-3,hy-15);c.closePath();
+    c.strokeStyle='#09191f';c.lineWidth=2;c.stroke();c.fillStyle='#77ffe5';c.fill();
+    if(title){
+      const font='600 11px '+FONT;c.font=font;
+      const w=c.measureText(title).width/2+4;
+      const tx=clamp(x,SAFE.l/z+w,W-SAFE.r/z-w),ty=hy>115?hy-24:Math.min(H-107,y+24);
+      txt(c,title,tx,ty,font,'#ffe3a0','center',3);
+      bodies.push([tx-w,ty-11,tx+w,ty+3]);
+    }
+    c.restore();bodies.push([hx-12,hy-20,hx+12,hy+2])
+  }
   function draw(c,S,r,t,V){
     const {w:W,h:H,z}=V, P=S.me,L=S.lane, east=S.fac==='star',time=SCREEN==='city',
       dt=time?Math.min(.09,FDT||.016):0, id=khRideOf(CH), k=r.k;
     if(time)khStreet.step(S,t,dt,id);
     S.budget=2;
-    S.marks=[];S.frame=r;
+    S.marks.length=0;S.frame=r;
     const [x0,y0]=project(r,P);
-    const yP=hScale(P,r),pS=clamp(yP*(id?.88:1.13),id?.47:.6,id?1.35:1.72);
+    const yP=hScale(P,r),pS=clamp(1.10*yP*(id?.88:1.13),id?.47:.6,id?1.35:1.72);
     CITY_L.hero={x:x0,y:y0,s:pS,u:yP};
     const field=[P,...S.npcs,...S.people];
     if(CH.guild&&guildLv(CH.guild)>=3)field.push({banner:true,x:east?783:741,y:L.base+19});
@@ -372,9 +430,7 @@ const khPlaza = (() => {
       if(a.banner){socBanner(c,X,Y,clamp(k*1.8,.76,1.19),t,CH.guild);continue}
       if(a===P){
         floor(c,X,Y+2,(id?58:25)*pS,(id?9:6)*pS,'#0b09186d');
-        c.save();c.strokeStyle='rgba(255,219,117,'+(.79+.16*Math.sin(t*2.8))+')';c.lineWidth=1.5;c.beginPath();c.ellipse(X,Y+1,(id?49:23)*pS,(id?11:7)*pS,0,0,TAU);c.stroke();c.restore();
         portrait(c,P,X,Y,pS,id,true,t);
-        if(CH.ksDress?.title||bpLatestTitle(CH))txt(c,CH.ksDress?.title?ksHonorTitle(CH):bpLatestTitle(CH),X,Y-(id?113:94)*pS,'600 11px '+FONT,'#ffe3a0','center',3);
         continue;
       }
       if(a.role==='folk'){
@@ -385,7 +441,10 @@ const khPlaza = (() => {
       if(a.look){
         head=Y-(FIG.height(a.look.B)+FIG.top(a.look))*FIG_K*size;
         floor(c,X,Y+1,18*size,5*size,'#100a2080');
+        const cover=Y>y0&&Math.abs(X-x0)<(id?56:32)*pS&&Y-y0<54*size;
+        if(cover){c.save();c.globalAlpha=.42}
         portrait(c,a,X,Y,size,null,false,t);
+        if(cover)c.restore();
       }
       if(a.id==='dg')head=r.y+(east?321:345)*k;
       if(a.id==='gate')head=r.y+(east?287:269)*k;
@@ -400,6 +459,7 @@ const khPlaza = (() => {
       c.restore();bodies.push([X-22,ny-16,X+22,Y+6]);
     }
     SOCU.folkHit.reverse();
+    selfMark(c,x0,y0,pS,id,CH.ksDress?.title?ksHonorTitle(CH):bpLatestTitle(CH),bodies,W,H,z);
     if(id==='jukun')bodies.push([x0-(P.dir<0?87:112)*pS,y0-98*pS,x0+(P.dir<0?112:87)*pS,y0]);
     else bodies.push([x0-(id?53:27)*pS,y0-(id?94:72)*pS,x0+(id?53:27)*pS,y0]);
     if(tags.length)khStreet.labels(c,tags,bodies,W,H,z);

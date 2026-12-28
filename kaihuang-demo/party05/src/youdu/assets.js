@@ -46,7 +46,9 @@ function ydLoadArt(){
  }
 }
 function ydReleaseArt(){
- ydPending.clear();ydRoadStamps.clear();ydRoomCache.clear();ydTiles.clear();
+ ydPending.clear();ydRoadStamps.clear();ydRoomCache.clear();
+ for(const cv of ydTiles.values())cv.width=cv.height=1;
+ ydTiles.clear();
  for(const k of Object.keys(ydArt))delete ydArt[k];
  ydNextLoad=0;ydRefreshAt=Infinity
 }

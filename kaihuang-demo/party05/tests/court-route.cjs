@@ -165,6 +165,7 @@ function run(){
     return [reason,+g.t.toFixed(2),g.state,order[drops.length],num(p.x),num(p.y),g.district,g.region.id,g.night?.goal,g.night?.reason,p.alive,raidPullTarget(g)?.mob,g.units.filter(v=>v.alive&&v.combat&&v.team===1).map(v=>[v.mob,num(v.x),num(v.y),num(v.hp/v.hpMax*100)])];
   }
   const dragon=g.bossU.find(b=>b.mob==='nt_dragon');
+  const defeated=new Set();
   function step(){
     const clock=g.t,lane=startFrame(),zone=g.district;tickG(g);
     const dt=g.t-clock;
@@ -180,6 +181,7 @@ function run(){
       assert.equal(dragon.y,dragon.arena.y-230,'待战黑龙龙颚偏移');
     }
     if(g.ev.length&&g.state==='play')crewEvents(g);
+    for(const e of g.ev)if(e.courtKey)defeated.add(e.courtKey);
     ntDistrictRecord(g,ch);
     for(const e of g.ev.slice())if(e.k==='clear')clear(e);
     g.ev.length=0;
@@ -249,8 +251,16 @@ function run(){
   assert.deepEqual([...stages],[1,2,3,4]);
   assert(groups.has('bridge')&&groups.has('nest'));
   assert(g.gates[4]&&g.crownFallen);
-  assert.equal(g.courtProgress.elite.size,6);
-  for(const post of g.courtMarch.post)if(post.courtKind!=='pack')assert(seenGroups.has(post.life),post.life);
+  // 允许从普通守军和可选精英旁绕行。按实际击杀事件验证清场和精英记录。
+  const elitePosts=g.courtMarch.post.filter(v=>v.courtKind==='elite');
+  assert.equal(elitePosts.length,6);assert(g.courtProgress.elite.has('warden'));
+  for(const pk of g.courtMarch.post){
+    const keys=g.courtProgress.groups.get(pk.life);
+    assert(keys?.length,pk.life);
+    for(const member of keys)assert.equal(g.courtProgress.dead.has(member),defeated.has(member),member);
+    if(pk.courtKind==='elite')assert.equal(g.courtProgress.elite.has(pk.life),defeated.has(pk.life+'-0'),pk.life);
+    assert.equal(g.courtProgress.clear.has(pk.life),keys.every(k=>defeated.has(k)),pk.life);
+  }
   console.log(key,'17 区、八场击杀、八次存档与周进度、渡船和升降台、黑龙四阶段通过，重整次数',wipes,'小怪组', [...groups].join('/'));
 }
 const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};

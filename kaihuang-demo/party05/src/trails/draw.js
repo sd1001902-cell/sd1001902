@@ -72,7 +72,10 @@ function twGround(c,g){
  }
  const guide=twHeading(g);
  if(guide&&guide.distance>4&&Math.hypot(guide.gx-guide.x,guide.gy-guide.y)>242){
- const {x,y,angle:rad}=guide,step=93+Math.sin(NOW*3)*4;
+ const {x,y,angle:rad}=guide;
+ // 北向指路纹会穿过主角头标。按视距折算屏幕间隔，骑乘时再让出鞍座高度。
+ const lift=rs(g.player).rise||0;
+ const step=Math.max(93+Math.sin(NOW*3)*4,Math.sin(rad)<-.9?82+(lift+44)/z:0);
  c.save();c.translate(x+Math.cos(rad)*step,y+Math.sin(rad)*step);c.rotate(rad);
  for(let i of [-7,3]){for(let [s,w] of [['#35231d99',6],['#ffdf94',3.4]])twPath(c,[[i-6,-10],[i,0],[i-6,10]],null,s,w)}
  c.restore()

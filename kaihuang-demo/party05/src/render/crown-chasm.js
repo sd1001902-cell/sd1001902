@@ -192,7 +192,8 @@ const crownChasm=(()=>{
   }
   // 黑焰的伤害线就是实战宽度，向外侧扩散的火舌只在可站立的台面内绘制。
   function siegeFire(c,t,m,opacity){
-    const p=m.fireEdge;
+    // 只减淡黑焰外侧的烟尘和碎火，沿碰撞边的火舌、掩体、伤害线与方向全部保留。
+    const p=m.fireEdge,lite=typeof G!=='undefined'&&!!G&&khSampleMode(G)==='dragon';
     if(!p)return;
     c.save();
     shape(c,CROWN_FOOT.map(([x,y])=>[x,y*KY]));c.closePath();c.clip();
@@ -203,7 +204,7 @@ const crownChasm=(()=>{
       for(const [a,b] of [[0,'#ff6d2800'],[.055,'#ff5027bf'],[.14,'#8318308e'],[.49,'#350f277d'],[1,'#13091b96']])haze.addColorStop(a,b);
       c.fillStyle=haze;c.fillRect(-14,-210,700,680);
       // 石砖裂缝的火星与背后的紫黑烟尘向相反方向漂移。
-      for(let j=0;j<(FX.low?18:36);j++){
+      for(let j=0;j<(FX.low?18:lite?22:36);j++){
         const phase=(t*.43+j*.635)%1,u=j*37.24+sign*18;
         const y=-150+((j*167)%604)-phase*52;
         const x=27+((j*73)%222)+sin(phase*4+u)*24;
@@ -211,7 +212,7 @@ const crownChasm=(()=>{
         crownFire(c,x,y,45+phase*87,j%4?'#180a249d':'#fa2b0b77')
       }
       // 炭化地砖下仍可见岩浆细脉，火星在裂缝上方抛起。
-      for(let j=0;j<(FX.low?10:22);j++){
+      for(let j=0;j<(FX.low?10:lite?13:22);j++){
         let x=42+(j*97%298),y=(j*173%568)-142;
         const k=sin(j*71.3+sign*33),age=(t*.72+j*.431)%1;
         c.globalAlpha=opacity*(.5+.3*sin(t*3+j));
