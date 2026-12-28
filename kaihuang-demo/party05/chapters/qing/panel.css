@@ -1,0 +1,109 @@
+#qloading{display:none;position:absolute;inset:0;z-index:80;pointer-events:auto;background:#071e25b5}
+#qloading.on{display:flex;align-items:center;justify-content:center}
+#s-ql{background:radial-gradient(ellipse at center,#143434f7,#071618fa 90%);gap:8px;color:#f7ebd4;padding-top:8px;padding-bottom:12px;justify-content:center;align-items:center;font:14px/1.5 var(--serif)}
+#s-ql:has(article){background:#05131688}
+#s-ql header,#s-ql main,.qrow,.qribbon{display:flex;align-items:center;gap:8px}
+#s-ql header{width:100%;max-width:940px;height:46px;border-bottom:1px solid #9479508f;padding-bottom:6px}
+#s-ql header strong{font-size:23px;letter-spacing:3px;color:#ffdb92;margin:0 15px 0 4px}
+#s-ql header span{flex:1}
+#s-ql button{border:1px solid #ab9160aa;border-radius:4px;background:#102626bd;min-width:74px;min-height:36px;padding:4px 10px;font-size:15px;color:#f0e5c8;touch-action:manipulation}
+#s-ql button.chosen{background:linear-gradient(125deg,#4e3923,#714922);color:#ffdf9a;border-color:#dfba70}
+#s-ql button.wet{color:#b6fcf1;background:#194541;border-color:#82ccbe}
+#s-ql button:active{filter:brightness(1.4)}
+#s-ql main{gap:15px;justify-content:center;flex:1}
+#s-ql aside{display:flex;flex-direction:column;width:190px;height:100%;max-height:380px;padding:6px 0}
+#s-ql small,#s-ql footer{color:#9acfbc;font-size:13px}
+#s-ql h2{color:#ffdc91;letter-spacing:2px;font-size:24px;margin:4px 0 6px}
+#s-ql p{font-size:14px;margin:0 0 9px;line-height:1.7}
+#s-ql p b{color:#e5c890}
+#s-ql .qroute{display:grid;gap:5px;margin-top:auto}
+.qribbon{width:100%;max-width:910px;flex:1;min-height:0;padding:6px 0;align-items:stretch}
+#s-ql .qcard{padding:0;position:relative;overflow:hidden;flex:1;min-width:0;text-align:left}
+.qcard img,.qcard div{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qcard div{display:flex;flex-direction:column;justify-content:flex-end;padding:12px 9px;background:linear-gradient(transparent 20%,#031c20dd 76%,#041517)}
+.qcard strong{font-size:20px;color:#ffdc91;display:block;margin:3px 0}
+.qcard span{font-size:12px}
+.qrow{justify-content:center}
+.qroster{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;overflow:auto;touch-action:pan-y}
+#s-ql .qroster canvas{display:block;width:68px;height:68px;margin:auto}
+#s-ql article{max-width:435px;border:1px solid #bf9c63;outline:1px solid #8b7341;outline-offset:3px;background:linear-gradient(130deg,#153639,#0d1c1f);padding:19px 27px;box-shadow:0 6px 34px #0009}
+#s-ql article p{font-size:16px;margin:10px 0 18px}
+#s-ql .qrow button{min-width:92px}
+
+
+.qcard canvas{position:absolute;left:50%;top:40%;width:74%;max-width:154px;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 7px #002e39)}
+.qcard div{background:linear-gradient(transparent 46%,#031c20cc 77%,#041517)}
+#s-ql .qroster canvas{border-radius:50%}
+#s-ql{background:radial-gradient(ellipse at 25% 15%,#204448f7,#051819fa 82%)}
+#s-ql button:disabled{opacity:.48;cursor:default}
+#s-ql article{position:relative;max-width:min(490px,92%);max-height:95%;overflow:auto;padding:18px 28px 22px;border-radius:4px}
+#s-ql article .qback{position:absolute;top:6px;right:7px;min-width:36px;background:none;border:0;font-size:23px}
+#s-ql article .qrow{flex-wrap:wrap}
+#s-ql header,#s-ql footer{flex:none}
+#s-ql header{gap:5px;height:41px}
+#s-ql header strong{font-size:21px;margin:0 auto 0 3px}
+#s-ql header button{min-width:58px;padding:4px 9px}
+#s-ql header .danger{color:#ffc1a1;border-color:#bc8456}
+#s-ql footer{min-height:18px;text-align:center}
+#s-ql .qjournal,.qwater,.qitems,.qtabrow{width:100%;max-width:940px}
+#s-ql .qjournal,.qwater,.qitems{min-height:0;flex:1}
+#s-ql .qjournal{display:grid;grid-template-columns:40% 1fr;gap:20px}
+#s-ql .qstorycover{border:1px solid #af9659a8;background-size:cover;background-position:center;border-radius:4px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;text-shadow:1px 1px 3px #000}
+#s-ql .qstorycover h2{font:700 32px var(--serif);margin:5px 0}
+#s-ql .qstorycover p{margin:0;color:#f6e9c7}
+#s-ql .qstorycover small{color:#ccf9f4}
+.qjournalbody{display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:auto;touch-action:pan-y}
+.qjournalbody nav,.qtabrow{display:flex;gap:4px}
+#s-ql .qjournalbody nav button{min-width:0;flex:1;font-size:14px;padding:3px}
+#s-ql .qjournalbody h2{font-size:21px}
+#s-ql .qjournalbody ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#s-ql .qjournalbody li{font-size:15px;color:#b3c5bd;border-top:1px solid #a9c9bb36;padding:7px 0}
+#s-ql .qjournalbody li.now{color:#ffe0a4}
+#s-ql .qjournalbody li.ok{color:#7edebe}
+.qjournalbody li span{display:inline-block;width:30px}
+#s-ql .qjournalbody .qroute{display:flex}
+#s-ql .qjournalbody .qroute button{flex:1}
+#s-ql .qtabrow button{flex:1}
+#s-ql .qitems{padding-right:5px}
+#s-ql .qitems section{border-bottom:1px solid #b8aa8444;padding:9px 10px;display:grid;grid-template-columns:1fr 90px;align-items:center;gap:16px}
+#s-ql .qitems p{margin:1px 0 0;color:#d6e4de}
+#s-ql .qitems b{font-size:16px;color:#f7d699}
+#s-ql .qitems span{text-align:center;color:#a5dfcf}
+#s-ql .qitems .finished{opacity:.76}
+.qwater{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:8px}
+#s-ql .qdeep{position:relative;overflow:hidden;text-align:left;min-height:0;border:1px solid #658987}
+#s-ql .qdeep.focus{border:2px solid #e6bb6c}
+.qdeep img,.qdeep span{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qdeep span{background:linear-gradient(90deg,#001a21ed,#00202b80 70%,transparent);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 12px;font-size:13px;text-shadow:1px 1px 3px #000}
+.qdeep strong{font:700 20px var(--serif);letter-spacing:2px;color:#ffdb93;margin:4px 0}
+#s-ql .qdeep small{color:#9bf3e6}
+#s-ql .qroster{width:100%;max-width:850px;min-height:0}
+#s-ql .qroster .qrow button{min-width:min(92px,13%);padding:3px 9px}
+#s-ql .qroster .qrow small{display:block;font-size:12px}
+.qsignal{display:flex;align-items:center;gap:12px;margin:18px 0}
+.qsbar{height:8px;width:14px;background:#827356;border-radius:6px}
+.qsbar.long{width:49px}
+.qsbar.lit{background:#ffe289;box-shadow:0 0 12px #ffe38c}
+#s-ql aside{overflow:auto;touch-action:pan-y}
+#s-ql main.qatlas{width:100%;max-width:944px;min-height:0;gap:14px;align-items:center}
+.qframe{position:relative;flex:none;outline:1px solid #bba36d;box-shadow:0 5px 18px #0006}
+.qframe canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.qtip{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffe4ac;background:#180d07ed;padding:7px 15px;pointer-events:none;border:1px solid #a58855;border-radius:3px}
+.qtip:empty{display:none}
+#s-ql .qatlas aside{max-height:400px;flex:none;width:184px;padding:0 1px 1px;gap:7px;line-height:1.4}
+.qscope,.qkey,.qtools,.qtitle{display:flex;align-items:center;justify-content:space-between}
+.qscope b{font-size:19px;letter-spacing:2px;color:#ffe5ae}
+.qkey{font-size:13px;color:#e2e6dc}
+.qkey span{display:flex;align-items:center;gap:5px}
+.qkey span:before{content:'';width:9px;height:9px;border-radius:50%;background:#43f9e2;box-shadow:0 0 4px #76f5db64}
+.qkey span+span:before{border-radius:0;background:transparent;border:1.8px solid #ffdd64;transform:rotate(45deg);box-shadow:none}
+.qkey span:last-child:before{content:'×';width:12px;height:12px;line-height:11px;text-align:center;font:bold 12px/11px system-ui;background:#ab3027;color:#ffecd3;border-radius:50%;border:1px solid #ffab94;transform:none}
+.qtools{gap:4px}
+#s-ql .qtools button{flex:1;min-width:0;min-height:32px;padding:2px 4px;font-size:16px}
+.qguide,.qnote{color:#bcdfd6;font-size:13px;line-height:1.55}
+.qplace{border-top:1px solid #af9b6955;display:flex;flex:1;flex-direction:column;padding-top:7px;gap:4px}
+.qtitle b{font-size:18px;color:#ffda8b}
+.qnote{color:#d7cfb8;padding-bottom:3px}
+#s-ql .qplace button{min-height:32px;font-size:14px;padding:4px}
+#s-ql .qtools button:nth-child(n+3){flex:1.38;font-size:14px}
+#s-ql .qtools button[aria-pressed=true]{border-color:#72c0ad;background:#174540;color:#c3fff0}

@@ -1,0 +1,71 @@
+.ssBox:before{content:"";position:absolute;inset:4px;border:1px solid #fbe4ad5c;border-radius:4px;pointer-events:none}
+.ssB{display:inline-flex;align-items:center;justify-content:center;font-size:14px;min-height:37px;color:#feebbe;background:linear-gradient(#30434a,#13232b);border:var(--thin);border-radius:5px;white-space:nowrap;padding:6px 13px;gap:5px;box-shadow:0 2px 4px #0004}
+.ssB.prime{background:linear-gradient(#984730,#642719);border-color:#e0b375}
+.ssB:active,.ssRow:active{filter:brightness(1.38)}
+.ssBox{display:flex;flex-direction:column;position:relative;background:linear-gradient(154deg,#1b3337fb,#0b1d25fc 65%,#172e34);border:1px solid #c1a16b;border-radius:9px;padding:13px 19px 15px;width:min(610px,82%);max-height:90%;box-shadow:0 10px 40px #000a}
+.ssBox.wide{height:92%;width:min(884px,calc(100% - 36px - var(--sl) - var(--sr)))}
+.ssBox header{display:flex;align-items:center;justify-content:space-between;gap:13px;min-height:40px;padding-bottom:7px;border-bottom:var(--line);color:#f8d995;flex-shrink:0}
+.ssBox header b{font:700 20px var(--book);letter-spacing:1.5px;margin-right:auto}
+.ssBox header button{font:16px var(--book);min-width:44px;padding:6px 9px;border:var(--thin);border-radius:4px}
+.ssBox main{overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;min-height:0;overscroll-behavior:contain}
+.ssBox .txt{font-size:17px;line-height:1.75;white-space:pre-wrap;color:#fbf1d8;padding:16px 4px}
+.ssBox footer,.ssBtns{display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;align-items:center;padding-top:8px}
+.ssBox footer{justify-content:flex-end}
+.ssBox small{font-size:13px;color:#abd9d0}
+.ssB{min-height:38px;font-size:15px}
+.ssRow{display:block;padding:10px 7px;border-bottom:var(--line);text-align:left;width:100%;font-size:14px}
+.ssRow b{font:600 16px var(--book);color:#f5d994;padding-right:9px}
+.ssRow span{float:right;color:#9ce4d8}
+.ssRow.done{opacity:.64}
+.ssRow div{padding-top:3px;color:#e9e2d3}
+.ssCol{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px 1px}
+.ssMap{display:flex;min-height:0;flex:1;gap:14px;padding-top:9px}
+.ssMap aside{flex:1;overflow:auto;touch-action:pan-y;min-width:140px}
+.ssMap canvas{object-fit:contain;max-width:68%;width:auto;height:100%;touch-action:none;cursor:pointer;align-self:center}
+.ssTabs{display:flex;gap:4px}
+.ssTabs button{font-size:13px!important;padding:6px 10px!important}
+.ssTabs .on{background:#975132;color:white}
+.ssBox .ssClose{border:0;color:#eed4a1;font-size:23px;padding:0 3px;min-height:33px}
+.ssBox{min-height:0;min-width:0}
+.ssBox .ssMap{display:grid;grid-template-columns:minmax(0,1fr) max(29%,150px);grid-template-rows:minmax(0,1fr);height:0;overflow:hidden}
+.ssMap canvas{width:100%;max-width:none;height:100%;min-height:0;min-width:0}
+.ssMap aside{height:100%;min-height:0}
+.ssBox .ssTabs{overflow:auto;touch-action:pan-x}
+.ssBox .ssTabs button,.ssBox header b{white-space:nowrap}
+.ssBox footer small{flex:1;min-width:100px}
+.ssBox .ssMap{grid-template-columns:minmax(0,1fr) clamp(168px,30%,234px);gap:12px}
+.ssMap .ssViewport{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #d9b77d75;border-radius:5px}
+.ssMap .ssViewport canvas{display:block;width:100%;height:100%;object-fit:fill;touch-action:none}
+.ssMap .ssZoom{position:absolute;inset:0;pointer-events:none}
+.ssMap .ssZoom button{pointer-events:auto;position:absolute;right:4px;min-width:36px;min-height:36px;line-height:1;color:#ffedbc;background:#091e27e0;font-weight:600;padding:3px;border-color:#e3c78a98;touch-action:manipulation;font-size:19px}
+.ssMap .ssZoom button:nth-child(1){bottom:84px}
+.ssMap .ssZoom button:nth-child(2){bottom:44px}
+.ssMap .ssZoom button:nth-child(3){bottom:4px;font-size:13px}
+.ssMap .ssMapMsg{position:absolute;top:7px;left:50%;transform:translateX(-50%);border-radius:3px;background:#13252bdc;font-size:13px;padding:6px 12px;text-align:center;pointer-events:none;white-space:nowrap}
+.ssMap .ssMapMsg:empty{display:none}
+.ssMap aside{display:flex;flex-direction:column;overflow:hidden}
+.ssLegend{font-size:12px;color:#dfdfcd;padding:1px 3px 6px;border-bottom:var(--thin);line-height:1.5}
+.ssLegend b{font:700 15px var(--book);color:#ffe0a6}
+.ssLegend span{color:#b0efd8}
+.ssLegend div{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.ssLegend small{font-size:12px;color:#c6c9b8}
+.ssLegend i{width:8px;height:8px;display:inline-block;margin-left:4px;border-radius:50%}
+.ssLegend i:first-child{margin-left:0}
+.ssMe{background:#78ffe0;clip-path:polygon(0 0,100% 50%,0 100%,25% 50%)}
+.ssLegend i.ssTarget{border:1.7px solid #ffdc56;transform:rotate(45deg);border-radius:0}
+.ssNpc{background:#afd3ff}
+.ssBeast{background:#d24a40;border:1px solid #ffb098}
+.ssMap .ssPlaces{min-height:0;flex:1;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ssPlaces .ssRow{min-height:42px;display:flex;align-items:center;gap:3px;padding:6px 5px}
+.ssPlaces .ssRow b{padding-right:1px;font-size:15px}
+.ssPlaces .ssRow small{font-size:12px;margin-left:auto;color:#c0ddf4;white-space:nowrap}
+.ssPlaces .ssRoute b{color:#ffe085}
+.ssPlaces .ssRoute{background:linear-gradient(90deg,#b073303d,transparent)}
+.ssPlaces .ssWild b,.ssPlaces .ssWild small{color:#ffb899}
+.ssBox .ssClose{min-height:37px}
+.ssBox header{gap:6px}
+.ssBox .ssTabs button{min-height:35px}
+.ssRow.ssRoam{color:#baf3d3;min-height:40px}
+.ssAside{margin:8px 0 4px;color:#bad6d1;font-size:15px;line-height:1.55}
+@media(max-height:390px){.ssBox footer:has(>button:nth-child(4)) small{display:none}}
+.pineAtlas .ssBox footer:has(button:nth-child(5)) small{display:none}

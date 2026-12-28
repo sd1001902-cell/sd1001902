@@ -1,0 +1,128 @@
+/* 南境五图在原版 render() 内只交付地表、景物和剧情。相机、角色、坐骑、目标圈、
+   移动插值、技能动画和战斗反馈都用同一套战场管线。地图原画已经有纵深。 */
+function pineScene(g){
+  const d=g.pine,{w,h}=DT.maps[d.zone];
+  // 地块四边均烘了 96 的延展，留出手指和姓名的空间，给震屏再留 12。
+  Object.assign(SCENE,{kind:'field',key:d.zone,g:null,tile:null,tint:null,props:[],
+    lim:{x0:-84*d.K,x1:(w+84)*d.K,y0:-84*d.KY,y1:(h+84)*d.KY}});
+  d.nativeArt={people:[],props:[],ready:false};
+  if(typeof Image!=='undefined'){PineView.prime(d.p,d.zone);DArt.preload(d.zone)}
+}
+const PineRender=(()=>{
+  function transform(c,a){
+    c.save();c.translate(a.ox,a.oy);c.scale(a.sx,a.sy)
+  }
+  function terrain(c,g){
+    const d=g.pine,a=d.nativeArt,cam=d.cam||(d.cam={}),z=VIEW.z;
+    [a.ox,a.oy]=W2S(0,0);
+    a.sx=z*d.K;a.sy=z*KY*d.KY;
+    cam.k=a.sx;cam.ky=a.sy;cam.x=-a.ox/a.sx;cam.y=-a.oy/a.sy;
+    const x=cam.x,y=cam.y,w=LW/a.sx,h=LH/a.sy,p=d.p;
+    a.people.length=a.props.length=0;
+    const small=DArt.preload(d.zone),m=DT.maps[d.zone],waste=d.zone==='waste';
+    a.ready=PineView.ready();
+    if(!a.ready){
+      DArt.rect(c,0,0,LW,LH,waste?'#444650':'#223632');
+      if(small.naturalWidth&&small.complete!==false)c.drawImage(small,a.ox,a.oy,a.sx*m.w,a.sy*m.h);
+      else txt(c,'正在前往'+g.zone.n,LW*.5,LH*.36,'600 16px '+FONT,'#f8e8bd','center',3);
+      return
+    }
+    // 边缘的大图块比整图多出一圈延展地表。在其下载完成前预填，防止出现黑边。
+    if(x<0||x+w>m.w||y<0||y+h>m.h)DArt.rect(c,0,0,LW,LH,waste?'#595850':'#344c2b');
+    transform(c,a);
+    c.imageSmoothingEnabled=true;
+    const f=d.fight.info();
+    a.battle=f.battle;
+    PineView.land(c,x,y,w,h);PineView.runWater(c,d,x,y,w,h);
+    PineView.objects(c,d,f,x,y,w,h,a.props);
+    const q=d.q||d.story.info();
+    const aim=dGoal(d,q?.zone,q?.at);
+    if(!d.weak&&!waste){
+      for(let i=0;i<34;i++){
+        const tx=(i*357.21+d.t*5)%m.w,ty=(269.41*i+d.t*7)%m.h;
+        if(tx>x-5&&tx<x+w+5&&ty>y-5&&ty<y+h+5)DArt.oval(c,tx+Math.sin(d.t+i)*6,ty,1.5,.82,d.zone==='peach'?'#ffd8efed':d.zone==='pine'?'#fff8bfa6':'#ede0c085')
+      }
+    }
+    if(d.trip&&d.roadIdx<d.road.length){
+      c.save();c.beginPath();c.moveTo(p.x,p.y);
+      for(let i=d.roadIdx;i<d.road.length;i++)c.lineTo(d.road[i].x,d.road[i].y);
+      c.setLineDash([2,5]);c.lineDashOffset=-d.t*20;c.strokeStyle='#532d08ad';c.lineWidth=2.7;c.stroke();
+      c.strokeStyle='#ffed88';c.lineWidth=1.55;c.stroke();c.restore()
+    }
+    if(aim&&!f.battle)DArt.oval(c,aim.x,aim.y,9+Math.sin(d.t*4),4.5,'#fbce5a38','#fff39f',1);
+    if(d.events){c.save();d.events.draw(c);c.restore()}
+    d.story.draw(c);
+    if(d.gate8&&q.gate8&&d.zone==='waste'){c.save();d.gate8.draw(c);c.restore()}
+    if(d.wind){c.save();d.wind.draw(c);c.restore()}
+    c.restore()
+  }
+  function resident(d,n,show,lead){
+    const side=n.moving?n.face:d.p.x>n.x?1:-1;
+    d.nativeArt.people.push({
+      x:n.x*d.K,y:n.y*d.KY,face:side<0?PI:0,ph:n.x*.02,
+      n:show?n.name:'',mark:show&&lead?'!':'',
+      L:mkLook(n.cls,n.race,FAC.star.races.includes(n.race)?'star':'seal',0),pineWalk:!!n.moving
+    })
+  }
+  function actors(c,g,list,vis){
+    const d=g.pine,a=d.nativeArt;
+    if(!a.ready)return;
+    // 把村民和房屋等加入战斗的同一个纵深列表，人与树不再固定分成前后两层。
+    for(const [o,opacity] of a.props)list.push([o.y*d.KY,42,{o,opacity}]);
+    for(const n of a.people){
+      if(!vis(n.x,n.y,110))continue;
+      list.push([n.y,3,n]);
+      const [x,y]=W2S(n.x,n.y),r=16*VIEW.z;
+      DArt.oval(c,x,y+1,r,r*KY,'rgba(0,0,0,.34)')
+    }
+    for(const u of g.units){
+      const h=u.pineActor;
+      if(!h?.villager||!h.travel)continue;
+      h.travel.alpha=!h.ally&&a.props.some(([o,alpha])=>alpha>.8&&PineView.covers(o,h,false))?0:1
+    }
+  }
+  function prop(c,g,item){
+    const d=g.pine;
+    transform(c,d.nativeArt);
+    PineView.paint(c,item.o,d,item.opacity);
+    c.restore()
+  }
+  function water(c,g,u,al){
+    if(!u.alive)return;
+    const d=g.pine,x=lerp(u.px,u.x,al)/d.K,y=lerp(u.py,u.y,al)/d.KY;
+    if((u===g.player&&d.ride)||!SouthLayouts.get(d.zone,DT.maps[d.zone].points).shallow(x,y))return;
+    transform(c,d.nativeArt);PineView.wade(c,d,{x,y,moving:u.moving});c.restore()
+  }
+  function marks(c,g){
+    const d=g.pine,a=d.nativeArt;
+    if(!a.ready)return;
+    const t=d.t;
+    // 导向箭头只保留原生 HUD.mark，小路标仅在出口附近出现。
+    if(!a.battle&&g.player.alive)for(const key of Object.keys(DT.maps[d.zone].points).filter(k=>/^to[A-Z]/.test(k))){
+      const exit=DT.maps[d.zone].points[key],dist=dDist(d.p,exit);
+      if(dist>225||dist<34)continue;
+      const [x,y]=W2S(exit.x*d.K,exit.y*d.KY);
+      if(x<SAFE.l+32||x>LW-SAFE.r-32||y<92||y>LH-30)continue;
+      txt(c,exit.n,x+(exit.x<DT.maps[d.zone].w*.5?55:-55),y-29,'700 13px '+FONT,'#ffedac','center',3)
+    }
+    if(d.zone==='waste'){
+      for(const u of g.units){
+        const h=u.pineActor;if(!u.alive||!h?.rival&&!(h?.mob&&h.claim&&h.rare))continue;
+        const [x,y]=W2S(u.x,u.y);if(x<0||x>LW||y<0||y>LH)continue;
+        const friend=h.claim===d.ch.fac;
+        const label=h.mob?(friend?'我方先手':'对方先手'):(u.team===1?'⚔ ':'◇ ')+h.name+' · AI';
+        txt(c,label,x,y-(h.mob?utop(u)+27:93)*VIEW.z,'700 11px '+FONT,h.mob?(friend?'#9ef8b6':'#ffd398'):u.team===1?'#ff9583':'#f9d894','center',3)
+      }
+    }
+    if(d.fxs?.length){
+      c.save();d.fxs=d.fxs.filter(f=>t-f.t<.96);
+      d.fxs.forEach((f,i)=>{
+        const age=t-f.t,[x,y]=W2S(f.x*d.K,f.y*d.KY);
+        c.globalAlpha=clamp(3.4-age*3.5,0,1);
+        txt(c,f.text,x+Math.sin(i*8)*17,y-34-age*49-10*(i%3),'700 14px '+FONT,f.color,'center',3)
+      });
+      c.restore()
+    }
+  }
+  return {terrain,resident,actors,prop,water,marks}
+})();

@@ -4,6 +4,12 @@
 
 改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
 
+## 新版野外 1–20 级
+
+从角色创建进入阵营村庄，也可通过正式主城的「出城」选择南境、青岚泽及旧地图。10 级从南境的行记或归舟渡前往青岚泽，20 级从青岚行记的角色页前往幽都山。旧档沿用原角色槽。
+
+构建应同时保留 `src/`、`chapters/`、`art/` 以及现有资源目录。运行 `node build.cjs` 后运行 `node build.cjs --check` 和 `node tests/world-journey.cjs index.html`。章节入口见 [chapters/journey.js](chapters/journey.js)，南境与青岚泽各自的代码放在 [south](chapters/south/) 和 [qing](chapters/qing/)。增减分区图时核对缓存清单。
+
 ## 装备平权与英雄全本测试
 
 玩家与 AI 按实穿装备和相同属性规则结算。装等本身不再给攻击、治疗、护盾、减伤或额外穿透。保留装备属性、技能效果、套装与真实橙装收益。

@@ -96,7 +96,7 @@ function listFiles() {
 }
 
 function compile() {
-  const html = expand('page.html.in');
+  const html = require('./chapters/build.cjs')(expand('page.html.in'));
   const unused = listFiles().filter(f=>!seen.has(f));
   if (unused.length) throw Error('有文件未参与构建 ' + unused.join(', '));
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
@@ -118,13 +118,20 @@ function iconBytes() {
 }
 const iconVer = () => createHash('sha256').update(iconBytes()).digest('hex').slice(0, 8);
 // 离线缓存：sw.js 由 src/sw.js.in 填上这次的网页版本和每首音乐的内容指纹。网页一变 sw.js 就变，手机下次联网会换上新的缓存逻辑。
+function chapterPlates(){
+  const art=path.join(__dirname,'art');
+  const files=fs.readdirSync(art,{recursive:true}).map(f=>f.split(path.sep).join('/'))
+    .filter(f=>/^[a-z0-9_/-]+[.]webp$/i.test(f)&&!f.startsWith('panorama/')).sort();
+  if(files.length<327)throw Error('南境或青岚泽地图文件不完整');
+  return files.map(f=>'art/'+f);
+}
 function serviceWorker(v) {
   const tpl = read('sw.js.in').toString('utf8');
   const audio = {};
   const files = fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : [];      // 只拷源码构建（build-test）时没有音乐目录
   for (const f of files.filter(f => /^[a-z0-9_]+\.mp3$/.test(f)).sort())
     audio[f] = createHash('sha256').update(fs.readFileSync(path.join(audioDir, f))).digest('hex').slice(0, 12);
-  const out = tpl.replace('@@ICON@@', iconVer()).replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio)).replace('@@MAPS@@',JSON.stringify([...maps.keys()]));
+  const out = tpl.replace('@@ICON@@', iconVer()).replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio)).replace('@@MAPS@@',JSON.stringify([...maps.keys(),...chapterPlates()]));
   if (/@@[A-Z]+@@/.test(out)) throw Error('sw.js 模板没填完');
   try { new Script(out, {filename:'sw.js'}) } catch (e) { throw Error('sw.js 语法错误 ' + e.message.slice(0,150)) }
   return Buffer.from(out);

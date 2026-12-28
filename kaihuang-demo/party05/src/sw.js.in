@@ -10,6 +10,9 @@ const BASE = new URL('./', self.location).href, INDEX = BASE + 'index.html';
 const MAPS='kh05-maps', PLATES = new Set(@@MAPS@@.map(n=>BASE+n));
 const ICON=BASE+'apple-touch-icon.png?v=@@ICON@@';      // 换了图标网址就变，不会一直拿到缓存里的旧图
 PLATES.add(ICON);
+// 章节场景只缓存真正到访过的图块。不同版本的请求独立命中，旧缓存下次激活时回收。
+const isPlate = href => PLATES.has(href) ||
+  (href.startsWith(BASE+'art/')&&/[?]v=[0-9]+$/.test(href)&&PLATES.has(href.split('?')[0]));
 const served = new Map();      // 每个页面这次是联网拿的（net）还是缓存里的（cache），存档页的「离线」一栏显示
 const audioKey = name => BASE + 'audio/' + name + '?v=' + AUDIO[name];
 let pageVer = null;            // 缓存里那份网页的版本；null 是还没看过
@@ -40,7 +43,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (/^kh05-/.test(k) && ![PAGE,MUSIC,MAPS].includes(k)) await caches.delete(k);
   const maps=await caches.open(MAPS);
-  for(const r of await maps.keys())if(!PLATES.has(r.url))await maps.delete(r);
+  for(const r of await maps.keys())if(!isPlate(r.url))await maps.delete(r);
   const c = await caches.open(MUSIC), want = new Set(Object.keys(AUDIO).map(audioKey));
   for (const r of await c.keys()) if (!want.has(r.url)) await c.delete(r);      // 换掉的音乐、删掉的音乐不留着占地方
   await self.clients.claim();
@@ -85,7 +88,7 @@ async function music(e, name) {
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url); if (url.origin !== self.location.origin) return;
-  if(PLATES.has(url.href)){
+  if(isPlate(url.href)){
     e.respondWith((async()=>{
       const c=await caches.open(MAPS),hit=await c.match(url.href);
       if(hit)return hit;

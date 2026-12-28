@@ -1,0 +1,68 @@
+'use strict';
+// 正式服的两个新章节共用原版渲染、战斗及存档。构建期按锚点接入，原版变动时精确报错。
+const fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,p),'utf8');
+module.exports=function chapters(html){
+ let [head,program]=html.split('<script>'),[src,tail]=program.split('</script>');
+ function once(k,v){const i=src.indexOf(k);if(i<0||src.indexOf(k,i+k.length)>=0)throw Error('地图接入点找不到或不唯一 '+k);src=src.slice(0,i)+v+src.slice(i+k.length)}
+ function hook(k,v){once(k,k+'\n'+v+'\n')}
+ const after=hook,before=(k,v)=>once(k,v+'\n'+k);
+ const boot="if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);";
+const names=['pineLayout','regionLayout','terrain','skirmish','basin8','guard8','wind8','story','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','interface','south','nativeField','nativeFight','nativeRender','nativeUI'];
+const modules=names.map(n=>read('south/'+n+'.js')).join('\n');
+before(boot,modules);
+once('for(const m of q.B)push(m);',`for(const m of q.B)push(m);
+const bond=South.friend();
+if(bond&&q.id==='ruins')push(bond);`);
+once('if(letter&&chat.swap>=0',`if(id==='ruins'&&!chat&&South.friend()){
+const m=q.pool.find(z=>z.n===South.friend().n);
+if(m){const j=vacancy(q,role(m));if(j>=0){selectRow(q,j);q.hint=m.n+' · '+(CH.fac==='seal'?'麦仓':'竹栈桥')+'获救的伙伴申请入队'}}
+}
+if(letter&&chat.swap>=0`);
+once("const from = m => m.self?'队长':","const from = m => m.self?'队长':m.n===South.friend()?.n?'故友':");
+for(const n of ['nativeHooks','nativeRender','nativeUI'])require('./south/'+n+'.cjs')({once,after,before});
+const swim=read('qing/swim.js');
+if(swim.includes('/*QL_RIG_BEGIN'))src=Function('src',swim.split('/*QL_RIG_BEGIN')[1].split('QL_RIG_END*/')[0])(src);
+hook('function onLevelUp() {','if(G?.ql)QL.promote();');
+hook('function drawGround(c, hw, hh) {','if(G?.ql){if(G.ql.sub)QDeep.draw(c,G);else QLand.draw(c,G);QSwim.water(c,G,NOW);QL.floor(c);return}');
+once('drawUnit(c, G, o, al, t, dt, o===P?selfMark:null);','if(G.ql)QSwim.unit(c,G,o,al,t,dt,o===P?selfMark:null);else drawUnit(c, G, o, al, t, dt, o===P?selfMark:null);');
+hook('function clampB(G, u) {','if(G.ql)return QL.clip(G,u);');
+hook('function tickG(G) {','if(G.ql)QL.begin(G);');
+hook('else if (manual) { applyInput(G, P, I);','if(G.ql)QL.walk(G);');
+once("if (G.kind === 'field') fieldTick(G, dt); else dungeonTick(G, dt);","if (G.kind === 'field'){fieldTick(G,dt);if(G.ql)QL.tick(G)} else dungeonTick(G,dt);");
+hook('function metaEvents() {','if(G.ql)QL.events(G);');
+hook('function slowTick() {','if(G.ql)return QL.status();');
+hook('function uiShow(id) {',"if(SCREEN==='ql')QAtlas.leave();");
+hook('function hudMeta() {','if(G?.ql)return QL.hud();');
+hook('function drawMap(c, G, m, big, t) {','if(G.ql)return QL.mini(c,m);');
+hook("function khMountAvailable(g) {","if(g?.ql)return false;");
+hook("function drawChatHud(c, G) {","if(G?.ql)QL.show(c);");
+hook('function startJoy(id, p) {','if(G?.ql)QL.cancel();');
+hook("function onDown(e) {","if(G?.ql&&live()&&QL.tap(e))return;");
+hook('best=khSmallPick(G,touchX,touchY)||best;',"if(G.ql&&best)QL.cancel();");
+hook("function onUp(e) {","if(G?.ql&&live())QL.release(e);");
+hook("function botAI(G, u, dt) {","if(G.ql&&QL.follow(G,u))return;");
+
+hook("function mobAI(G, e, dt) {","if(G.ql&&QL.idle(G,e))return;");
+hook('function khCycleMode(){','if(G?.ql)QL.cancel();');
+hook("function khFrame(now) {","if(G?.ql&&SCREEN==='ql'){LAST=now;return}");
+once('if (G.kind === \'field\' && u === G.player) G.pdead = 3.5;', "if(G.ql&&u===G.player)QL.down(G);if (G.kind === 'field' && u === G.player) G.pdead = 3.5;");
+hook('function khMountEvents(g,ch) {','if(g?.ql)return;');
+once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ql?50:16);');
+once('if (o && o.face !== undefined) e.face = o.face; return e;',`if (o && o.face !== undefined) e.face = o.face;
+if(G.ql&&e.abil[0]){
+ if(id==='geyu')e.abil[0].t=.95;
+ if(id==='shuima')e.abil[0].t=1.4;
+}
+return e;`);
+once("if (u.pet && u.alive) {\nif(!G.crown||!crownPetRoute(G,u,dt))petTick(G,u,dt);","if (u.pet && u.alive) {\nif(!G.crown||!crownPetRoute(G,u,dt))petTick(G,u,dt);if(G.ql){let p=u.pet;if(Math.hypot(p.x-u.x,p.y-u.y)>390){p.x=p.px=u.x;p.y=p.py=u.y}else QL.clip(G,p)}");
+const ferry=read('qing/ferry.js');
+if(ferry.includes('/*QL_FERRY_BEGIN'))Function('src','once','hook',ferry.split('/*QL_FERRY_BEGIN')[1].split('QL_FERRY_END*/')[0])(src,once,hook);
+const qnames=['points','geometry','land','swim','content','depths','layers','tide','wild','story','tour','atlas','panel','ferry'];
+const q=qnames.map(n=>read('qing/'+n+'.js')).join('\n;\n');
+require('./hooks.cjs')({once,after,before});
+before(boot,q+'\n;'+read('journey.js'));
+const css=['south/south.css','south/nativeUI.css','qing/panel.css','journey.css'].map(name=>read(name)).join('\n');
+head=head.replace('</head>',()=>'<style>'+css+'</style></head>').replace('<div id="ui">','<div id="ui"><section class="scr" id="s-ql"></section><div id="qloading">正在渡泽…</div>');
+return head+'<script>'+src+'</script>'+tail;
+};

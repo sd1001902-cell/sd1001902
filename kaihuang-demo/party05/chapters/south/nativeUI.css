@@ -1,0 +1,51 @@
+/* 复用角色面板现有的任务卡、按键、分隔线及状态色。 */
+.pineQuests .pinePlace{display:block;width:132px;height:78px;max-height:44%;object-fit:cover;flex:0 1 auto}
+.pineQuests .qc b{font-size:13.5px;letter-spacing:.4px;line-height:1.3}
+.pineQuests .qc span{line-height:1.35;margin:2px 0}
+.pineQuests .qc .pb{flex:none}
+.pinePlan .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pineLinks{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:6px;flex:none}
+.pineLinks .btn,.pinePlan .btn{min-height:35px;padding:5px 13px}
+.pinePlan .btn{background:linear-gradient(#8a3024,#5c1d16);color:#f4e6c0;border-color:#c8a86a}
+.pineTalk{white-space:pre-wrap;line-height:1.7;font-size:15px;min-width:min(404px,65vw);padding:6px 0 3px}
+#s-pop .pineDialog{letter-spacing:1.5px}
+#s-pop:has(.pineDialog) .pop{max-width:min(100%,650px)}
+#s-pop:has(.pineDialog) .btn{min-height:38px}
+#s-pop:has(.pineDialog) #pbtns :is(.big,.btn){white-space:normal}
+#s-pop:has(.pineDialog) #pbtns{gap:8px}
+#s-pop:has(.pineDialog) #pbody{touch-action:pan-y}
+
+/* 只有全屏地图和村内探索列表使用这里的弹层。战斗与常驻界面仍由原版画布绘制。 */
+.pineAtlas:not([hidden]){
+  position:absolute;inset:0;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  z-index:5;pointer-events:auto;background:#060504a6;color:#d8cfbd;
+  --book:var(--serif);--thin:1px solid #806b48;--line:1px solid #534839;--shadow:0 2px 3px #0009
+}
+.pineAtlas .ssBox{background:linear-gradient(#1e1b18fa,#100f0dfb);border-color:#8f7952;border-radius:4px}
+.pineAtlas .ssBox:before{border-color:#b99a542b}
+.pineAtlas .ssBox.wide{max-height:94%}
+.pineAtlas .ssTabs .on,.pineAtlas .ssB.prime{background:linear-gradient(#8a3024,#5c1d16);border-color:#c8a86a;color:#f4e6c0}
+.pineAtlas .ssB:not(.prime),.pineAtlas .ssZoom button{background:linear-gradient(#302a24,#181614);border-color:#756345;color:#e8dcc9;border-radius:3px}
+.pineAtlas .ssTabs button:not(.on){color:#d8cfbd;border-color:#5a4f3c}
+.pineAtlas .ssRow small,.pineAtlas .ssLegend small{color:#c3b291}
+.pineAtlas .ssRow span,.pineAtlas .ssLegend span,.pineAtlas .ssRoam{color:#b7d5b4}
+.pineAtlas .ssAside,.pineAtlas .ssBox small{color:#cfc2ad}
+.pineAtlas .ssBox .ssClose{touch-action:manipulation}
+
+/* 第八版使用菜单现有任务卡和可滚动行记。无额外常驻 HUD 占位。 */
+.pineLinks{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+.pineLinks .btn{flex-shrink:0;padding:5px 10px;white-space:nowrap}
+.pineQuests .qc.pineEvent8 b,.pineAtlas .ssEvent8 b,.pineAtlas .ssEvent8 span{color:#ffc276}
+.pineQuests .qc.pineEvent8,.pineAtlas .ssEvent8{background:linear-gradient(90deg,#8e451d39,#5834240d)}
+.pineQuests .qc span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ssLegend i.ssEmber8{border:1px solid #ffbf71;background:#984320}
+.ssStats8{margin-top:8px;line-height:1.5;font-size:14px;color:#d7c7ad}
+.ssStats8>div:first-child span{float:right;color:#c4dbce}
+.ssStats8 p{margin:5px 0}
+.ssStats8 b{font:700 17px var(--book);color:#fddb94;letter-spacing:1px}
+.ssStats8 .ssMeter8{height:4px;overflow:hidden;border-radius:4px;background:#604933;margin:7px 0}
+.ssStats8 .ssMeter8 i{display:block;height:100%;background:linear-gradient(90deg,#bd743f,#efc577)}
+.ssStats8 .ssValues8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 0;text-align:center;border-top:var(--line);border-bottom:var(--line);background:#8c60251c}
+.ssStats8 .ssValues8>div+div{border-left:var(--line)}
+.ssStats8 .ssValues8 b{display:block;font-family:var(--num);font-variant-numeric:tabular-nums}
+.ssStats8 small{display:block;line-height:1.5}
