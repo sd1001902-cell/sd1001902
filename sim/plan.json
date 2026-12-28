@@ -1,2661 +1,3194 @@
 {
+"title": "新角色一路",
 "shards": 4,
 "versions": {
-"new": {
+"n": {
 "ref": "35d299a"
 },
-"old": {
+"o": {
 "ref": "ed9b813"
 }
 },
 "tasks": [
 {
-"name": "zs_warrior1_T0",
-"ver": "new",
+"name": "a_seal_warrior0_1",
+"ver": "n",
 "kind": "raw",
 "js": [
-"h.js",
-"zc_sw.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"warrior1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_warrior1_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"warrior1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_warrior1_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"warrior1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_warrior1_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"warrior1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_warrior2_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"warrior2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_warrior2_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"warrior2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_warrior2_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"warrior2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_warrior2_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"warrior2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_paladin2_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"paladin2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_paladin2_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"paladin2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_paladin2_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"paladin2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_paladin2_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"paladin2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter0_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"hunter0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter0_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"hunter0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter0_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"hunter0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter0_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"hunter0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter1_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"hunter1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter1_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"hunter1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter1_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"hunter1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter1_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"hunter1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter2_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"hunter2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter2_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"hunter2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter2_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"hunter2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_hunter2_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"hunter2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue0_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"rogue0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue0_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"rogue0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue0_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"rogue0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue0_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"rogue0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue1_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"rogue1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue1_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"rogue1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue1_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"rogue1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue1_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"rogue1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue2_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"rogue2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue2_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"rogue2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue2_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"rogue2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_rogue2_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"rogue2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_priest2_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"priest2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_priest2_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"priest2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_priest2_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"priest2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_priest2_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"priest2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage0_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"mage0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage0_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"mage0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage0_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"mage0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage0_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"mage0"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage1_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"mage1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage1_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"mage1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage1_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"mage1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage1_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"mage1"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage2_T0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T0"
-],
-"specs": [
-"mage2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage2_T1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T1"
-],
-"specs": [
-"mage2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage2_T3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"T3"
-],
-"specs": [
-"mage2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zs_mage2_H3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"h.js",
-"zc_sw.js"
-],
-"arg": {
-"gear": [
-"H3"
-],
-"specs": [
-"mage2"
-],
-"seeds": 12,
-"add": 80
-},
-"sec": 60
-},
-{
-"name": "zl_3_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-3
-],
-"ti": [
-0
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_3_1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-3
-],
-"ti": [
-1
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_3_2",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-3
-],
-"ti": [
-2
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_5_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-5
-],
-"ti": [
-0
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_5_1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-5
-],
-"ti": [
-1
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_5_2",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-5
-],
-"ti": [
-2
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_8_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-8
-],
-"ti": [
-0
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_8_1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-8
-],
-"ti": [
-1
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_8_2",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-8
-],
-"ti": [
-2
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_10_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-10
-],
-"ti": [
-0
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_10_1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-10
-],
-"ti": [
-1
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_10_2",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-10
-],
-"ti": [
-2
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_15_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-15
-],
-"ti": [
-0
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_15_1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-15
-],
-"ti": [
-1
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_15_2",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-15
-],
-"ti": [
-2
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_20_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-20
-],
-"ti": [
-0
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_20_1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-20
-],
-"ti": [
-1
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_20_2",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-20
-],
-"ti": [
-2
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_25_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-25
-],
-"ti": [
-0
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_25_1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-25
-],
-"ti": [
-1
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_25_2",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-25
-],
-"ti": [
-2
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_30_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-30
-],
-"ti": [
-0
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_30_1",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-30
-],
-"ti": [
-1
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zl_30_2",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_lv.js"
-],
-"arg": {
-"lv": [
-30
-],
-"ti": [
-2
-],
-"modes": [
-"auto",
-"basic",
-"best"
-],
-"pull": [
-1,
-3
-],
-"n": 6,
-"seeds": 3
-},
-"sec": 12
-},
-{
-"name": "zm_new_40_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-0,
-2
-],
-"rep": 16
-},
-"sec": 60
-},
-{
-"name": "zm_new_40_2",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-2,
-4
-],
-"rep": 16
-},
-"sec": 60
-},
-{
-"name": "zm_new_40_4",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-4,
-6
-],
-"rep": 16
-},
-"sec": 60
-},
-{
-"name": "zm_new_40_6",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-6,
-8
-],
-"rep": 16
-},
-"sec": 60
-},
-{
-"name": "zm_new_40_8",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-8,
-10
-],
-"rep": 16
-},
-"sec": 60
-},
-{
-"name": "zm_new_40_10",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-10,
-12
-],
-"rep": 16
-},
-"sec": 60
-},
-{
-"name": "zm_new_40_12",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-12,
-14
-],
-"rep": 16
-},
-"sec": 60
-},
-{
-"name": "zm_new_40_14",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-14,
-16
-],
-"rep": 16
-},
-"sec": 60
-},
-{
-"name": "zm_new_40_16",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-16,
-18
-],
-"rep": 16
-},
-"sec": 60
-},
-{
-"name": "zm_new_20_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 20,
-"i": [
-0,
-3
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_20_3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 20,
-"i": [
-3,
-6
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_20_6",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 20,
-"i": [
-6,
-9
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_20_9",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 20,
-"i": [
-9,
-12
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_20_12",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 20,
-"i": [
-12,
-15
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_20_15",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 20,
-"i": [
-15,
-18
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_10_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 10,
-"i": [
-0,
-3
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_10_3",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 10,
-"i": [
-3,
-6
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_10_6",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 10,
-"i": [
-6,
-9
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_10_9",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 10,
-"i": [
-9,
-12
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_10_12",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 10,
-"i": [
-12,
-15
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_new_10_15",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 10,
-"i": [
-15,
-18
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_old_40_0",
-"ver": "old",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-0,
-2
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_old_40_2",
-"ver": "old",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-2,
-4
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_old_40_4",
-"ver": "old",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-4,
-6
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_old_40_6",
-"ver": "old",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-6,
-8
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_old_40_8",
-"ver": "old",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-8,
-10
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_old_40_10",
-"ver": "old",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-10,
-12
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_old_40_12",
-"ver": "old",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-12,
-14
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_old_40_14",
-"ver": "old",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-14,
-16
-],
-"rep": 8
-},
-"sec": 60
-},
-{
-"name": "zm_old_40_16",
-"ver": "old",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "mx",
-"lv": 40,
-"i": [
-16,
-18
-],
-"rep": 8
-},
-"sec": 60
-},
+"runs": [
 {
-"name": "zq_0",
-"ver": "new",
-"kind": "raw",
-"js": [
-"zc_pvp.js"
-],
-"arg": {
-"k": "me",
-"specs": [
-"warrior1",
-"warrior2",
-"paladin2"
-],
-"gear": [
-[
-"T0",
-0
-],
-[
-"T1",
-0
-],
-[
-"T3",
-1
-],
-[
-"H3",
-3
+"fac": "seal",
+"cls": "warrior",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
 ]
-],
-"rep": 36
 },
-"sec": 60
+"sec": 45
 },
 {
-"name": "zq_1",
-"ver": "new",
+"name": "a_seal_warrior0_2",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "me",
-"specs": [
-"hunter0",
-"hunter1",
-"hunter2"
-],
-"gear": [
-[
-"T0",
-0
-],
-[
-"T1",
-0
-],
-[
-"T3",
-1
-],
-[
-"H3",
-3
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
 ]
-],
-"rep": 36
 },
-"sec": 60
+"sec": 45
 },
 {
-"name": "zq_2",
-"ver": "new",
+"name": "a_seal_warrior1_1",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "me",
-"specs": [
-"rogue0",
-"rogue1",
-"rogue2"
-],
-"gear": [
-[
-"T0",
-0
-],
-[
-"T1",
-0
-],
-[
-"T3",
-1
-],
-[
-"H3",
-3
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
 ]
-],
-"rep": 36
 },
-"sec": 60
+"sec": 45
 },
 {
-"name": "zq_3",
-"ver": "new",
+"name": "a_seal_warrior1_2",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "me",
-"specs": [
-"priest2",
-"mage0",
-"mage1"
-],
-"gear": [
-[
-"T0",
-0
-],
-[
-"T1",
-0
-],
-[
-"T3",
-1
-],
-[
-"H3",
-3
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
 ]
-],
-"rep": 36
 },
-"sec": 60
+"sec": 45
 },
 {
-"name": "zq_4",
-"ver": "new",
+"name": "a_seal_warrior2_1",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "me",
-"specs": [
-"mage2",
-"warrior0",
-"paladin0"
-],
-"gear": [
-[
-"T0",
-0
-],
-[
-"T1",
-0
-],
-[
-"T3",
-1
-],
-[
-"H3",
-3
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
 ]
-],
-"rep": 36
 },
-"sec": 60
+"sec": 45
 },
 {
-"name": "zq_5",
-"ver": "new",
+"name": "a_seal_warrior2_2",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "me",
-"specs": [
-"paladin1",
-"priest0",
-"priest1"
-],
-"gear": [
-[
-"T0",
-0
-],
-[
-"T1",
-0
-],
-[
-"T3",
-1
-],
-[
-"H3",
-3
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
 ]
+},
+"sec": 45
+},
+{
+"name": "a_seal_paladin0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
 ],
-"rep": 36
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_paladin0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_paladin1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_paladin1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_paladin2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_paladin2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_priest0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_priest0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_priest1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_priest1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_priest2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_priest2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_mage0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_mage0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_mage1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_mage1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_mage2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_mage2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_hunter0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_hunter0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_hunter1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_hunter1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_hunter2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_hunter2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_rogue0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_rogue0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_rogue1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_rogue1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_rogue2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_seal_rogue2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_warrior0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_warrior0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_warrior1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_warrior1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_warrior2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_warrior2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_paladin0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_paladin0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_paladin1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_paladin1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_paladin2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_paladin2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_priest0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_priest0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_priest1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_priest1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_priest2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_priest2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_mage0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_mage0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_mage1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_mage1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_mage2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_mage2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_hunter0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_hunter0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_hunter1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_hunter1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_hunter2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_hunter2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_rogue0_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 0,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_rogue0_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 0,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_rogue1_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 1,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_rogue1_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 1,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_rogue2_1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 2,
+"seed": 1,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "a_star_rogue2_2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 2,
+"seed": 2,
+"side": 1,
+"to": 20,
+"realSec": 700,
+"maxh": 10
+}
+]
+},
+"sec": 45
+},
+{
+"name": "s0_seal_warrior",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "s2_seal_warrior",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "ne_seal_warrior",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
 },
 "sec": 60
 },
 {
-"name": "zbg_10_0",
-"ver": "new",
+"name": "s0_star_warrior",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 10,
-"n": 4,
-"from": 0
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 1,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
 },
-"sec": 45
+"sec": 70
 },
 {
-"name": "zbg_10_1",
-"ver": "new",
+"name": "s2_star_warrior",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 10,
-"n": 4,
-"from": 4
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 1,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
 },
-"sec": 45
+"sec": 70
 },
 {
-"name": "zbg_10_2",
-"ver": "new",
+"name": "ne_star_warrior",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 10,
-"n": 4,
-"from": 8
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 1,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
 },
-"sec": 45
+"sec": 60
 },
 {
-"name": "zbg_20_0",
-"ver": "new",
+"name": "l_seal_warrior0",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 20,
-"n": 4,
-"from": 0
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 0,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
 },
-"sec": 45
+"sec": 200
 },
 {
-"name": "zbg_20_1",
-"ver": "new",
+"name": "l_star_warrior1",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 20,
-"n": 4,
-"from": 4
+"runs": [
+{
+"fac": "star",
+"cls": "warrior",
+"ti": 1,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
 },
-"sec": 45
+"sec": 200
 },
 {
-"name": "zbg_20_2",
-"ver": "new",
+"name": "l_seal_warrior2",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 20,
-"n": 4,
-"from": 8
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 2,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
 },
-"sec": 45
+"sec": 200
 },
 {
-"name": "zbg_30_0",
-"ver": "new",
+"name": "o_warrior",
+"ver": "o",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 30,
-"n": 4,
-"from": 0
+"runs": [
+{
+"fac": "seal",
+"cls": "warrior",
+"ti": 1,
+"seed": 7,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 40
+}
+]
 },
-"sec": 45
+"sec": 200
 },
 {
-"name": "zbg_30_1",
-"ver": "new",
+"name": "s0_seal_paladin",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 30,
-"n": 4,
-"from": 4
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 2,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
 },
-"sec": 45
+"sec": 70
 },
 {
-"name": "zbg_30_2",
-"ver": "new",
+"name": "s2_seal_paladin",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 30,
-"n": 4,
-"from": 8
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 2,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
 },
-"sec": 45
+"sec": 70
 },
 {
-"name": "zbg_40_0",
-"ver": "new",
+"name": "ne_seal_paladin",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 40,
-"n": 4,
-"from": 0
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 2,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
 },
-"sec": 45
+"sec": 60
 },
 {
-"name": "zbg_40_1",
-"ver": "new",
+"name": "s0_star_paladin",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 40,
-"n": 4,
-"from": 4
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
 },
-"sec": 45
+"sec": 70
 },
 {
-"name": "zbg_40_2",
-"ver": "new",
+"name": "s2_star_paladin",
+"ver": "n",
 "kind": "raw",
 "js": [
-"zc_pvp.js"
+"zn_dom.js",
+"zn_bot.js"
 ],
 "arg": {
-"k": "bg",
-"lv": 40,
-"n": 4,
-"from": 8
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
 },
-"sec": 45
+"sec": 70
+},
+{
+"name": "ne_star_paladin",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 60
+},
+{
+"name": "l_star_paladin0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 0,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_seal_paladin1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "paladin",
+"ti": 1,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_star_paladin2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "o_paladin",
+"ver": "o",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "paladin",
+"ti": 2,
+"seed": 7,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 40
+}
+]
+},
+"sec": 200
+},
+{
+"name": "s0_seal_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 2,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "s2_seal_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 2,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "ne_seal_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 2,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 60
+},
+{
+"name": "s0_star_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 2,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "s2_star_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 2,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "ne_star_priest",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 2,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 60
+},
+{
+"name": "l_seal_priest0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 0,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_star_priest1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "priest",
+"ti": 1,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_seal_priest2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 2,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "o_priest",
+"ver": "o",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "priest",
+"ti": 2,
+"seed": 7,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 40
+}
+]
+},
+"sec": 200
+},
+{
+"name": "s0_seal_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 1,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "s2_seal_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 1,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "ne_seal_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 1,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 60
+},
+{
+"name": "s0_star_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 1,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "s2_star_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 1,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "ne_star_mage",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 1,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 60
+},
+{
+"name": "l_star_mage0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 0,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_seal_mage1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "mage",
+"ti": 1,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_star_mage2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 2,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "o_mage",
+"ver": "o",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "mage",
+"ti": 1,
+"seed": 7,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 40
+}
+]
+},
+"sec": 200
+},
+{
+"name": "s0_seal_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "s2_seal_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "ne_seal_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 60
+},
+{
+"name": "s0_star_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 0,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "s2_star_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 0,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "ne_star_hunter",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 0,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 60
+},
+{
+"name": "l_seal_hunter0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_star_hunter1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "hunter",
+"ti": 1,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_seal_hunter2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 2,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "o_hunter",
+"ver": "o",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "hunter",
+"ti": 0,
+"seed": 7,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 40
+}
+]
+},
+"sec": 200
+},
+{
+"name": "s0_seal_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 0,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "s2_seal_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 0,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "ne_seal_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 0,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 60
+},
+{
+"name": "s0_star_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 0,
+"seed": 3,
+"side": 0,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "s2_star_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 0,
+"seed": 4,
+"side": 2,
+"to": 20,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 70
+},
+{
+"name": "ne_star_rogue",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 0,
+"seed": 5,
+"side": 1,
+"to": 20,
+"equip": 0,
+"realSec": 900,
+"maxh": 10
+}
+]
+},
+"sec": 60
+},
+{
+"name": "l_star_rogue0",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 0,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_seal_rogue1",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "seal",
+"cls": "rogue",
+"ti": 1,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "l_star_rogue2",
+"ver": "n",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 2,
+"seed": 6,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 30
+}
+]
+},
+"sec": 200
+},
+{
+"name": "o_rogue",
+"ver": "o",
+"kind": "raw",
+"js": [
+"zn_dom.js",
+"zn_bot.js"
+],
+"arg": {
+"runs": [
+{
+"fac": "star",
+"cls": "rogue",
+"ti": 0,
+"seed": 7,
+"side": 1,
+"to": 40,
+"realSec": 1200,
+"maxh": 40
+}
+]
+},
+"sec": 200
 }
 ]
 }
