@@ -305,14 +305,14 @@ const QL=(()=>{
    const p=toLog(e),m=HUD.map,inside=(b,r=0)=>p.x>=b.x-r&&p.x<=b.x+b.w+r&&p.y>=b.y-r&&p.y<=b.y+b.h+r;
    let act=null;
    // 右上角菜单交给原版 onDown 处理，沿用装备、背包和天赋提醒。
-   if(inside(m,6))act='map';
-   else if(inside(waterbtn(),2))act='journal';
+   if(inside(m,6))return false;
+   if(inside(waterbtn(),2))act='journal';
    else if(inside({x:LW-SAFE.r-167,y:m.y+m.h+5,w:166,h:(current().id==='bridge'?54:38)}))act='nav';
    if(!act)return false;
    e.preventDefault();if(act==='nav')guide();else panel(act);return true
  }
  function release(){}
- function close(){uiShow('');PAUSED=false;LAST=performance.now();ACC=0;status()}
+ function close(){if(SCREEN==='region')return RegionAtlas.close();PAUSED=false;uiShow('');LAST=performance.now();ACC=0;status()}
  // 复用角色面板任务页的卷轴、卡片与追踪按钮。只显示本角色本章的可玩目标。
  function questList(){
    const now=QStory.current(),stage=Math.min(4,Math.floor(state.main/4));
@@ -358,6 +358,7 @@ const QL=(()=>{
  }
  function panel(tab,id=current().id){
    if(busy)return;
+   if(tab==='map')return Journey.localMap();
    PAUSED=true;uiShow('ql');QPanel(tab,id,state,(action,v)=>{
      if(busy)return;
      if(action==='tab'){panel(v);return}
@@ -374,13 +375,9 @@ const QL=(()=>{
        setup(current().id,{x:G.player.x,y:G.player.y});panel('mates');return
      }
      close();
-     if(action==='mapPoint'){nav(v.point,v.label,v.stop);return}
-     if(action==='swimTo'&&sub()){nav(QDeep.point(Number(v)),QDeep.names[Number(v)],30);return}
      if(action==='xiong'){QStory.dungeon();return}
      if(action==='well'){QStory.well(Number(v));return}
      if(action==='rise'){QStory.rise();return}
-     if(action==='goto'){if(sub())return QStory.rise();nav(spawn(v),QPts[v].n);return}
-     if(action==='jump'&&state.visits[v])jump(v)
    })
  }
  return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateName:k=>heroNames[k]}

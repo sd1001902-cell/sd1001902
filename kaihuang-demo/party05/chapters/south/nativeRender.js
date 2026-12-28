@@ -57,10 +57,10 @@ const PineRender=(()=>{
     c.restore()
   }
   function resident(d,n,show,lead){
-    const side=n.moving?n.face:d.p.x>n.x?1:-1;
+    const side=n.station||n.moving?n.face:d.p.x>n.x?1:-1;
     d.nativeArt.people.push({
       x:n.x*d.K,y:n.y*d.KY,face:side<0?PI:0,ph:n.x*.02,
-      n:show?(n.k==='stone'?'领队 · 副本与集合石':n.k==='arena'?n.name+' · 竞技场':n.k==='battle'?n.name+' · 战场':n.name):'',mark:show&&lead?'!':'',
+      station:n.station?n.name:'',n:show&&!n.station?(n.k==='stone'?'领队 · 副本与集合石':n.k==='arena'?n.name+' · 竞技场':n.k==='battle'?n.name+' · 战场':n.name):'',mark:show&&lead?'!':'',
       L:mkLook(n.cls,n.race,FAC.star.races.includes(n.race)?'star':'seal',0),pineWalk:!!n.moving
     })
   }
@@ -73,7 +73,8 @@ const PineRender=(()=>{
       if(!vis(n.x,n.y,110))continue;
       list.push([n.y,3,n]);
       const [x,y]=W2S(n.x,n.y),r=16*VIEW.z;
-      DArt.oval(c,x,y+1,r,r*KY,'rgba(0,0,0,.34)')
+      DArt.oval(c,x,y+1,r,r*KY,'rgba(0,0,0,.34)');
+      if(n.station)DArt.oval(c,x,y+1,r+2,(r+2)*KY,'rgba(191,142,67,.1)','rgba(255,222,139,.79)',1)
     }
     for(const u of g.units){
       const h=u.pineActor;
@@ -97,6 +98,12 @@ const PineRender=(()=>{
     const d=g.pine,a=d.nativeArt;
     if(!a.ready)return;
     const t=d.t;
+    // 同一侧按脚底弧线对齐姓名。与地图、触摸都使用同一组接待坐标。
+    if(!a.battle)for(const n of a.people){
+      if(!n.station)continue;
+      const [x,y]=W2S(n.x,n.y);
+      txt(c,n.station,x,y-78*VIEW.z,'700 12px '+FONT,'#ffeaaf','center',3)
+    }
     // 导向箭头只保留原生 HUD.mark，小路标仅在出口附近出现。
     if(!a.battle&&g.player.alive)for(const key of Object.keys(DT.maps[d.zone].points).filter(k=>/^to[A-Z]/.test(k))){
       const exit=DT.maps[d.zone].points[key],dist=dDist(d.p,exit);

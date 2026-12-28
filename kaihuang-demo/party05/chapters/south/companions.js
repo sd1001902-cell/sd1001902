@@ -64,22 +64,22 @@ function DawnFriends(d){
     ];
     if(zone==='bell')return [
       walk('短锤','paladin','dwarf','听钟声要站在广场中间。偏一步，回声就晚半拍。',['tower',24,13],[
-        ['tower',14,-24,'校钟摆',6,85],['plaza',26,15,'听回声',9,70],['market',20,24,'挑铜片',5],['tower',26,8,'发呆',7]]),
+        ['tower',14,-24,'校钟摆',6,85],['plaza',-113,-64,'听回声',9,70],['market',20,24,'挑铜片',5],['tower',26,8,'发呆',7]]),
       walk('冬青','hunter','elf','有空陪我逛一圈蓝帆集市吧。面包师肯拿热饼换海盐。',['toPine',-27,14],[
         ['gate',-31,6,'看告示',4],['port',25,13,'驮海盐',5,95],['market',25,-9,'换热饼',5,70],['arena',21,5,'看比武',10]]),
       walk('灰帆','priest','human','船上的药箱总是少一瓶。替我留意码头上那只总犯困的猫。',['port',39,-17],[
-        ['port',14,-31,'清药箱',5,80],['plaza',6,-30,'喂野猫',6],['battle',-22,16,'送绷带',4,90],['stone',28,6,'等老友',11]]),
-      walk('罗文','rogue','human','竞技场里的赢家都会在集合石旁边留下名字。总有一天也会轮到我。',['plaza',-26,-18],[
+        ['port',14,-31,'清药箱',5,80],['plaza',153,58,'喂野猫',6],['battle',-22,16,'送绷带',4,90],['stone',28,6,'等老友',11]]),
+      walk('罗文','rogue','human','竞技场里的赢家都会在集合石旁边留下名字。总有一天也会轮到我。',['plaza',-156,54],[
         ['arena',32,10,'记招式',6,80],['battle',7,28,'交战报',5,80],['stone',26,-20,'看招募',9],['market',29,6,'磨匕首',5]])
     ];
     if(zone==='sun')return [
       walk('长夏','mage','zhong','神木的影子从鼓面上移开，就是挂灯的时候了。',['tree',18,23],[
-        ['tree',32,-5,'拾落叶',6,76],['plaza',29,-13,'看日影',6],['market',34,28,'糊灯笼',7,86],['gate',22,14,'赏灯',10]]),
+        ['tree',32,-5,'拾落叶',6,76],['plaza',-68,-58,'看日影',6],['market',34,28,'糊灯笼',7,86],['gate',22,14,'赏灯',10]]),
       walk('鹿鸣','priest','qingqiu','东渡口有艘客船，载着我小时候总去摘的那种野果。',['port',20,19],[
         ['port',25,-16,'等客船',8],['battle',-30,4,'分甜果',4,76],['market',17,-26,'买药材',6],['arena',25,18,'换伤药',5,90]]),
       walk('青崖','warrior','kuafu','鼓手说我力气太大了，上回敲破的鼓面今天才补好。',['toPeach',41,-9],[
-        ['gate',6,-25,'送军帖',4,82],['plaza',18,23,'试新鼓',5,85],['battle',-11,-29,'擦甲',7],['stone',23,17,'等人',9]]),
-      walk('照夜','rogue','qingqiu','我喜欢在树下抄写战报。偶尔能听见树梢上传来笛声。',['plaza',-28,-23],[
+        ['gate',6,-25,'送军帖',4,82],['plaza',157,42,'试新鼓',5,85],['battle',-11,-29,'擦甲',7],['stone',23,17,'等人',9]]),
+      walk('照夜','rogue','qingqiu','我喜欢在树下抄写战报。偶尔能听见树梢上传来笛声。',['plaza',-153,40],[
         ['battle',10,33,'取战报',5],['tree',-7,29,'抄战报',8,80],['stone',29,-10,'挂战报',5,84],['arena',13,-32,'学步法',9]])
     ];
     // 双方各自的道路和装束。当前阵营由本地同行系统管理，敌对角色归野外战斗系统。
@@ -101,6 +101,7 @@ function DawnFriends(d){
   }
   let api=null,crew=[],mate=null;
   const active=()=>!!api&&d.zone===zone;
+  const inTown=()=>zone==='bell'||zone==='sun';
   function enter(kernel){
     zone=d.zone;region=DZONE[zone][0];fac=DZONE[zone][2]||d.ch.fac;key=zone+'Friends';
     api=kernel;crew=[];mate=null;
@@ -123,7 +124,7 @@ function DawnFriends(d){
         }
       }else if(id==='priest')gainXp(ch,150+189);
       eachSkillBar(ch,lvLearn);
-      const at=Number.isFinite(prev.x)&&Number.isFinite(prev.y)?[prev.x,prev.y]:def.at;
+      const at=Number.isFinite(prev.x)&&Number.isFinite(prev.y)&&(!inTown()||!Capital.lane(zone,prev))?[prev.x,prev.y]:def.at;
       const h=api.hero(ch,DT.snap(zone,...at),false,DT.maps[zone].start);
       h.villager=true;h.ally=state.partner===id&&ch.fac===d.ch.fac;
       h.travel={def,step:(prev.step||0)%def.steps.length,done:prev.done??(!village?63:id==='priest'?3:0),wait:prev.wait||0,credit:prev.credit,fought:prev.fought,
@@ -237,7 +238,7 @@ function DawnFriends(d){
     const r=h.travel;
     if(dist(h,to)<=stop+.4&&clear(h,to)){r.path=null;return true}
     if(!r.path?.length||dist(r.end,to)>40&&r.replan<=d.t||!clear(h,r.path[0])){
-      r.end={x:to.x,y:to.y};r.path=DT.path(zone,h,to);r.replan=d.t+.55
+      r.end={x:to.x,y:to.y};r.path=!h.ally&&inTown()?Capital.street(zone,h,to):DT.path(zone,h,to);r.replan=d.t+.55
     }
     while(r.path.length&&dist(h,r.path[0])<.4)r.path.shift();
     if(!r.path.length)return;

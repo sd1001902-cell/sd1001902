@@ -672,6 +672,8 @@ function boot() {
     if(k==='tab'||k===' ')e.preventDefault();
     return;
   }
+  if(SCREEN==='region'){if(k==='escape'||k==='m')RegionAtlas.close();return}
+  if(k==='m'&&live()&&G.kind==='field'){e.preventDefault();Journey.localMap();return}
   if(SCREEN==='world'){if(k==='escape'||k==='m')WorldAtlas.close();return}
   if(khTownField(G)&&live()&&(k in SKEY||k==='8'||k==='tab'))return;
   if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });

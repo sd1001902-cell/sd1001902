@@ -87,25 +87,3 @@
 .qsbar.long{width:49px}
 .qsbar.lit{background:#ffe289;box-shadow:0 0 12px #ffe38c}
 #s-ql aside{overflow:auto;touch-action:pan-y}
-#s-ql main.qatlas{width:100%;max-width:944px;min-height:0;gap:14px;align-items:center}
-.qframe{position:relative;flex:none;outline:1px solid #bba36d;box-shadow:0 5px 18px #0006}
-.qframe canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.qtip{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffe4ac;background:#180d07ed;padding:7px 15px;pointer-events:none;border:1px solid #a58855;border-radius:3px}
-.qtip:empty{display:none}
-#s-ql .qatlas aside{max-height:400px;flex:none;width:184px;padding:0 1px 1px;gap:7px;line-height:1.4}
-.qscope,.qkey,.qtools,.qtitle{display:flex;align-items:center;justify-content:space-between}
-.qscope b{font-size:19px;letter-spacing:2px;color:#ffe5ae}
-.qkey{font-size:13px;color:#e2e6dc}
-.qkey span{display:flex;align-items:center;gap:5px}
-.qkey span:before{content:'';width:9px;height:9px;border-radius:50%;background:#43f9e2;box-shadow:0 0 4px #76f5db64}
-.qkey span+span:before{border-radius:0;background:transparent;border:1.8px solid #ffdd64;transform:rotate(45deg);box-shadow:none}
-.qkey span:last-child:before{content:'×';width:12px;height:12px;line-height:11px;text-align:center;font:bold 12px/11px system-ui;background:#ab3027;color:#ffecd3;border-radius:50%;border:1px solid #ffab94;transform:none}
-.qtools{gap:4px}
-#s-ql .qtools button{flex:1;min-width:0;min-height:32px;padding:2px 4px;font-size:16px}
-.qguide,.qnote{color:#c8bea8;font-size:13px;line-height:1.55}
-.qplace{border-top:1px solid #af9b6955;display:flex;flex:1;flex-direction:column;padding-top:7px;gap:4px}
-.qtitle b{font-size:18px;color:#ffda8b}
-.qnote{color:#d7cfb8;padding-bottom:3px}
-#s-ql .qplace button{min-height:32px;font-size:14px;padding:4px}
-#s-ql .qtools button:nth-child(n+3){flex:1.38;font-size:14px}
-#s-ql .qtools button[aria-pressed=true]{border-color:#b99a60;background:#48361c;color:#ffe5ad}

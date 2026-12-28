@@ -328,8 +328,8 @@ const DawnStory=d=>{
   ]);
   side('sealPatrol','拾回巡守印',150,[
     route('bell','battle','辨认兵符','只有半枚兵符，背面刻着东门卫队的羽冠。把它送到东门。'),
-    route('bell','gate','验看印记','东门守卫拿出另一半。两枚合拢，上面有三道斜痕。把痕数报给广场守誓人。'),
-    route('bell','plaza','完成交接','守誓人看着兵符问，旧伤留了几道痕？',puzzle('三道','两道','别漏掉边缘的细痕。'))
+    route('bell','gate','验看印记','东门守卫拿出另一半。两枚合拢，上面有三道斜痕。把痕数报给广场西侧的守誓人。'),
+    step('bell','plaza',-248,-28,'完成交接','守誓人看着兵符问，旧伤留了几道痕？',puzzle('三道','两道','别漏掉边缘的细痕。'))
   ]);
   side('stars','星钟背面',175,[
     route('bell','stone','抄下星刻','石背只写着「逆时针绕一刻，西港可见」。'),
@@ -519,7 +519,7 @@ const DawnStory=d=>{
     tea:'百草堂，茶筐下压着一张晒制方子',paper:'分水堰，水闸边有纸船搁浅了',
     fox:'狐鸣林，有只白狐在找丢东西的人',boatSong:'桃花渡，岸边响起三声竹篙声',
     grain:'西港，船员为湿透的麦袋发愁',chime:'星钟塔，远处的锣慢了半拍',
-    sealPatrol:'战场报名处，军需官在捡半片兵符',stars:'集合石，背面有几道古怪的刻痕',
+    sealPatrol:'战场报名处，巡守官在捡半片兵符',stars:'集合石，背面有几道古怪的刻痕',
     foxlight:'灯市，追风灯的小贩跑丢了鞋',day:'逐日台，顺着日晷找金叶',
     roots:'东渡口，守树人托船夫取海水',oath:'竞技场，石缝里藏着两城共同的旧誓',
     boatBed:'枯河床，从沙下挖出一块残破的船板', lastWater:'河床东井，有人守着最后一桶水',
@@ -845,11 +845,12 @@ const DawnStory=d=>{
     entered=d.zone;active='';pulse=0;crystal=0;phase=0;idle=0;guideUntil=0;follow=null;fox=null;guest=null;recheck=0;
     s.visits[d.zone]=1;
     crowd=locals(d.zone).map(a=>({...a,base:a,face:1,moving:false}));
+    if(d.zone==='bell'||d.zone==='sun')crowd.push(...Capital.locals(d.zone).map(a=>({...a,moving:false})));
     fauna=d.zone==='pine'?pineWildlife(d,crowd):null;
     for(const [origin,destination,cls,race,speed] of walks[d.zone]||[]){
       const from=fauna&&origin==='herb'?offset('pine',origin,-12,-26):coord(d.zone,origin);
       const to=fauna?offset('pine',destination,origin==='herb'?42:-71,origin==='herb'?16:-14):coord(d.zone,destination);
-      const pts=DT.path(d.zone,from,to);
+      const pts=(d.zone==='bell'||d.zone==='sun')?Capital.street(d.zone,from,to):DT.path(d.zone,from,to);
       if(!pts.length)continue;
       const path=[from,...pts];
       const j=d.zone==='pine'?0:(crowd.length*7)%(path.length-1);
@@ -974,6 +975,7 @@ const DawnStory=d=>{
     const threats=d.zone!=='bell'&&d.zone!=='sun'&&(d.fight.info().units||[]);
     for(const a of crowd){
       a.moving=false;
+      if(a.station)continue;
       if(a.path&&d.weak)continue;
       if(threats){
         const enemy=threats.find(u=>u.mob&&dist(a,u)<29);
@@ -1015,8 +1017,8 @@ const DawnStory=d=>{
     pine:[['watch',12,-8,'warrior','human','海因'],['herb',-15,2,'priest','dwarf','朵拉'],['mill',37,8,'hunter','human','磨坊主'],['bridge',35,3,'hunter','elf','老乔'],['watch',-65,42,'hunter','dwarf','牧童'],[farmer,0,0,'warrior','dwarf','老麦']],
     peach:[['watch',18,0,'warrior','zhong','姜离'],['herb',-1,-20,'mage','qingqiu','细枝'],['ferry',-19,-1,'hunter','zhong','船家'],['fox',28,6,'hunter','kuafu','石肩']],
     waste:[['camp',-20,-8,'hunter',seal?'human':'kuafu',scout],['camp',42,3,'priest','elf','驿卒']],
-    bell:[['market',-21,0,'priest','dwarf','面包师'],['tower',-14,10,'warrior','dwarf','星钟匠'],['plaza',-22,6,'paladin','human','守誓人'],['gate',15,4,'paladin','human','卫兵'],['port',-15,5,'hunter','human','船工'],['arena',-22,6,'hunter','elf','司锣人'],['stone',-20,5,'mage','elf','领队'],['battle',23,1,'warrior','dwarf','军需官']],
-    sun:[['market',15,8,'mage','qingqiu','货郎'],['tree',-19,4,'priest','zhong','守树人'],['plaza',-22,0,'warrior','kuafu','鼓手'],['port',-17,3,'hunter','zhong','船夫'],['gate',-35,1,'warrior','zhong','过客'],['arena',-17,9,'hunter','kuafu','武师'],['stone',-16,8,'mage','qingqiu','领队'],['battle',23,1,'warrior','kuafu','战旗官']]
+    bell:[['market',-21,0,'priest','dwarf','面包师'],['tower',-14,10,'warrior','dwarf','星钟匠'],['plaza',-248,-28,'paladin','human','守誓人'],['gate',15,4,'paladin','human','卫兵'],['port',-15,5,'hunter','human','船工'],['arena',-22,6,'hunter','elf','司锣人'],['stone',-20,5,'mage','elf','领队'],['battle',23,1,'warrior','dwarf','巡守官']],
+    sun:[['market',15,8,'mage','qingqiu','灯贩'],['tree',-19,4,'priest','zhong','守树人'],['plaza',-248,-44,'warrior','kuafu','鼓手'],['port',-17,3,'hunter','zhong','船夫'],['gate',-35,1,'warrior','zhong','过客'],['arena',-17,9,'hunter','kuafu','武师'],['stone',-16,8,'mage','qingqiu','领队'],['battle',23,1,'warrior','kuafu','战旗官']]
   };
   const cache={};
   function locals(z){
@@ -1437,6 +1439,8 @@ const DawnStory=d=>{
         const w=sideTask(a);if(!w.label||typeof w.at==='string'||dist(w.at,p)<10)continue;
         if(dist(p,w.at)>195)continue;
         if(q.zone===z&&dist(w.at,coord(z,q.at))<18)continue;
+        // 逐日台日晷就在脚下，有靠近提示。不要在广场角色、接待员头顶之间再叠一枚图标。
+        if(next.k==='plaza'&&z==='sun'&&dist(p,coord(z,'plaza'))<62)continue;
         if(z==='pine'&&a.rumor){
           // 地面本身就是线索，卷轴浮在实物上方，不压住可拾取的信件或羊铃。
           const medicine=a.id==='herbs'&&!s.steps.herbs;
@@ -1446,7 +1450,7 @@ const DawnStory=d=>{
       }
     }
     for(const a of crowd){
-      if(!inView(a)||dist(p,a)<3||a.path&&((!fauna&&battle)||d.weak))continue;
+      if(!inView(a)||(!a.station&&dist(p,a)<3)||a.path&&((!fauna&&battle)||d.weak))continue;
       d.person(c,a.x,a.y,a.cls,a.race,a.moving?a.face:p.x>a.x?1:-1,a.moving,z==='pine'?PineLayout.personScale:a.path ? .81 : .93);
       if(a.name&&!battle&&dist(p,a)<99&&(!fauna||i>0||a.name===leader||d.t>1.6)){
         word(a.x,a.y-(fauna?37:34),a.name,a.k==='watch'?gold:'#effbc5');
@@ -1476,6 +1480,8 @@ const DawnStory=d=>{
       }
       const npc=crowd.find(a=>a.name&&hit(a,14,40));
       if(npc){
+        if(npc.station)return Capital.approach(npc.kind,z);
+        if(npc.k==='plaza')return npc;
         if(q.zone===z&&dist(coord(z,q.at),npc)<40)return q.at;
         if(typeof npc.k==='string'){
           if(z==='bell'||z==='sun'||npc.k==='herb'||npc.k==='camp')return npc.k;

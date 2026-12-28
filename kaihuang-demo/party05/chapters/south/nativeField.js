@@ -31,7 +31,7 @@ const PineField=(()=>{
     khMountSync(g,ch);
     if(!headless){
        G=g;hudLayout();pineScene(g);
-       CAM.x=g.player.x;CAM.y=g.player.y-40; HUD.joyTip=1;khBeginControls();
+       CAM.x=g.player.x;CAM.y=g.player.y-40; HUD.joyTip=Capital.active()?0:1;khBeginControls();
        // 与原游戏一致。重新进场按本机偏好使用基础自动或手动，全自动只在本次游戏内生效。
        if(d.travelMode===2)khSetMode(2);d.ui=pineUI(g)
     }else{g.auto=d.mode===2;g.khBasic=d.mode===1}
@@ -139,6 +139,7 @@ const PineField=(()=>{
     const x=(CAM.x+(pt.x-LW/2-CAM.sx)/VIEW.z)/d.K;
     const y=(CAM.y+(pt.y-LH/2-CAM.sy)/(VIEW.z*KY))/d.KY;
     if(d.fight.info().battle)return;
+    if((d.zone==='bell'||d.zone==='sun')&&Capital.tap(x,y))return;
     const pickup=d.story.propTarget?.(x,y);
     if(pickup)return d.walk(d.zone,pickup);
     if(d.friends?.tap(x,y)||d.events?.tap(x,y))return;

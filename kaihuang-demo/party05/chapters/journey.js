@@ -95,11 +95,7 @@ const Journey=(()=>{
    leave();enterField(null,id.replace(/^legacy-/,''));saveGame();return true
  }
  function localMap(){
-   if(!G||G.kind!=='field')return;
-   if(G.ql)return QL.panel('map');
-   if(G.pine)return G.pine.ui.map();
-   if(khHasAtlas(G))return ntAtlasOpen(G);
-   HUD.mapBig=true;sfx('open')
+   if(G?.kind==='field'&&!G.qlFerry)return RegionAtlas.open()
  }
  return {sync,leave,home,south,marsh,north,southName,arrive,canWarp,warp,localMap,previous}
 })();

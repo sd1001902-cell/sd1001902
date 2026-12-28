@@ -146,6 +146,8 @@ function dNew(ch,host){
    }
    const add=(id,label,act)=>{if(!list.find(a=>a.label===label))list.push({id,label,act})};
    if(d.zone==='bell'||d.zone==='sun'){
+    const guide=Capital.locals(d.zone).filter(n=>near(n,24)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
+    if(guide)add('guide-'+guide.kind,guide.name,()=>host.city(guide.kind));
     for(const [id,name] of [['market','交易'],['stone','集合石'],['arena','竞技场'],['battle','战场'],['port','渡船'],['plaza','城内事务'],['tree','坐骑'],['tower','坐骑']]){
       const person=d.story.residents().find(n=>n.k===id);
       if(!near(id,25)&&!(person&&near(person,23)))continue;

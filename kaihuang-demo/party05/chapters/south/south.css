@@ -19,49 +19,14 @@
 .ssRow.done{opacity:.64}
 .ssRow div{padding-top:3px;color:#e9e2d3}
 .ssCol{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px 1px}
-.ssMap{display:flex;min-height:0;flex:1;gap:14px;padding-top:9px}
-.ssMap aside{flex:1;overflow:auto;touch-action:pan-y;min-width:140px}
-.ssMap canvas{object-fit:contain;max-width:68%;width:auto;height:100%;touch-action:none;cursor:pointer;align-self:center}
 .ssTabs{display:flex;gap:4px}
 .ssTabs button{font-size:13px!important;padding:6px 10px!important}
 .ssTabs .on{background:#975132;color:white}
 .ssBox .ssClose{border:0;color:#eed4a1;font-size:23px;padding:0 3px;min-height:33px}
 .ssBox{min-height:0;min-width:0}
-.ssBox .ssMap{display:grid;grid-template-columns:minmax(0,1fr) max(29%,150px);grid-template-rows:minmax(0,1fr);height:0;overflow:hidden}
-.ssMap canvas{width:100%;max-width:none;height:100%;min-height:0;min-width:0}
-.ssMap aside{height:100%;min-height:0}
 .ssBox .ssTabs{overflow:auto;touch-action:pan-x}
 .ssBox .ssTabs button,.ssBox header b{white-space:nowrap}
 .ssBox footer small{flex:1;min-width:100px}
-.ssBox .ssMap{grid-template-columns:minmax(0,1fr) clamp(168px,30%,234px);gap:12px}
-.ssMap .ssViewport{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #d9b77d75;border-radius:5px}
-.ssMap .ssViewport canvas{display:block;width:100%;height:100%;object-fit:fill;touch-action:none}
-.ssMap .ssZoom{position:absolute;inset:0;pointer-events:none}
-.ssMap .ssZoom button{pointer-events:auto;position:absolute;right:4px;min-width:36px;min-height:36px;line-height:1;color:#ffedbc;background:#091e27e0;font-weight:600;padding:3px;border-color:#e3c78a98;touch-action:manipulation;font-size:19px}
-.ssMap .ssZoom button:nth-child(1){bottom:84px}
-.ssMap .ssZoom button:nth-child(2){bottom:44px}
-.ssMap .ssZoom button:nth-child(3){bottom:4px;font-size:13px}
-.ssMap .ssMapMsg{position:absolute;top:7px;left:50%;transform:translateX(-50%);border-radius:3px;background:#13252bdc;font-size:13px;padding:6px 12px;text-align:center;pointer-events:none;white-space:nowrap}
-.ssMap .ssMapMsg:empty{display:none}
-.ssMap aside{display:flex;flex-direction:column;overflow:hidden}
-.ssLegend{font-size:12px;color:#dfdfcd;padding:1px 3px 6px;border-bottom:var(--thin);line-height:1.5}
-.ssLegend b{font:700 15px var(--book);color:#ffe0a6}
-.ssLegend span{color:#b0efd8}
-.ssLegend div{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
-.ssLegend small{font-size:12px;color:#c6c9b8}
-.ssLegend i{width:8px;height:8px;display:inline-block;margin-left:4px;border-radius:50%}
-.ssLegend i:first-child{margin-left:0}
-.ssMe{background:#78ffe0;clip-path:polygon(0 0,100% 50%,0 100%,25% 50%)}
-.ssLegend i.ssTarget{border:1.7px solid #ffdc56;transform:rotate(45deg);border-radius:0}
-.ssNpc{background:#afd3ff}
-.ssBeast{background:#d24a40;border:1px solid #ffb098}
-.ssMap .ssPlaces{min-height:0;flex:1;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.ssPlaces .ssRow{min-height:42px;display:flex;align-items:center;gap:3px;padding:6px 5px}
-.ssPlaces .ssRow b{padding-right:1px;font-size:15px}
-.ssPlaces .ssRow small{font-size:12px;margin-left:auto;color:#c0ddf4;white-space:nowrap}
-.ssPlaces .ssRoute b{color:#ffe085}
-.ssPlaces .ssRoute{background:linear-gradient(90deg,#b073303d,transparent)}
-.ssPlaces .ssWild b,.ssPlaces .ssWild small{color:#ffb899}
 .ssBox .ssClose{min-height:37px}
 .ssBox header{gap:6px}
 .ssBox .ssTabs button{min-height:35px}

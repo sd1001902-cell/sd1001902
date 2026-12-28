@@ -6,6 +6,74 @@ const Capital=(()=>{
   const suspended=()=>!G&&seat?.owner===CH?seat:null;
   const summary=()=>[CH.lv,CH.xp,CH.gold,CH.bag.length,CH.ksChest?.wk,socDayN(socNow())].join('/');
 
+  // 两城都以广场落脚点为中心。左右各三名接待，面朝中间。坐骑可从正中穿过。
+  // 任务居民与街区原地点仍独立存在，广场接待不占用任务地点的键。
+  const posts={};
+  function locals(z=G?.pine?.zone){
+    if(z!=='bell'&&z!=='sun')return [];
+    if(posts[z])return posts[z];
+    const p=dFocus(z,'plaza'),west=z==='bell';
+    const station=(kind,name,dx,dy,cls,race)=>Object.freeze({
+      id:kind,kind,name,x:p.x+dx,y:p.y+dy,cls,race,station:true,face:dx<0?1:-1
+    });
+    return posts[z]=Object.freeze([
+      station('arena','竞技场',-112,-8,'rogue',west?'elf':'qingqiu'),
+      station('mount','坐骑',-78,0,'hunter',west?'human':'zhong'),
+      station('market',west?'军需官':'货郎',-44,5,west?'warrior':'mage',west?'dwarf':'qingqiu'),
+      station('stone','集合石',44,5,'priest',west?'elf':'zhong'),
+      station('dungeon','副本',78,0,'mage',west?'human':'qingqiu'),
+      station('battle','战场',112,-8,'paladin',west?'dwarf':'kuafu')
+    ])
+  }
+  function approach(kind,z){
+    const n=locals(z).find(a=>a.kind===kind);
+    // 脚点在接待员身前，自动寻路到站后不和 NPC 重合。
+    return n&&{x:n.x,y:n.y+23}
+  }
+  function tap(x,y){
+    if(!visible())return false;
+    const n=locals().find(a=>Math.abs(a.x-x)<=16&&y>=a.y-44&&y<=a.y+5);
+    if(!n)return false;
+    sfx('click');service(n.kind);return true
+  }
+
+  // 沿广场四边分流过路居民。玩家、玩家邀请的同伴和任务寻路仍走原路。
+  function lane(z,p){
+    if(z!=='bell'&&z!=='sun')return false;
+    const c=dFocus(z,'plaza');
+    return !!c&&Math.abs(p.x-c.x)<136&&p.y>c.y-46&&p.y<c.y+50
+  }
+  function street(z,p,q){
+    const path=DT.path(z,p,q);
+    if((z!=='bell'&&z!=='sun')||!path.length||lane(z,p)||lane(z,q))return path;
+    function crosses(a,road){
+      for(const b of road){
+        const steps=Math.max(1,Math.ceil(dDist(a,b)/10));
+        for(let j=1;j<=steps;j++){
+          if(lane(z,{x:a.x+(b.x-a.x)*j/steps,y:a.y+(b.y-a.y)*j/steps}))return true
+        }
+        a=b
+      }
+      return false
+    }
+    if(!crosses(p,path))return path;
+    const c=dFocus(z,'plaza');
+    const corners=[[-140,-50],[140,-50],[140,54],[-140,54]].map(([x,y])=>({x:c.x+x,y:c.y+y}));
+    const via=point=>{
+      const sorted=corners.slice().sort((a,b)=>dDist(a,point)-dDist(b,point));
+      for(const v of sorted){
+        const route=DT.path(z,point,v);
+        if(route.length&&!crosses(point,route))return route
+      }
+      return null
+    };
+    const start=via(p),end=via(q);
+    if(!start||!end)return path;
+    const u=start[start.length-1],v=end[end.length-1];
+    if(u.x!==v.x&&u.y!==v.y)start.push({x:u.x,y:v.y});
+    return start.concat(end.reverse(),[q])
+  }
+
   // 好友、私信组队、竞技预览和集合石要求没有运行中的战局。只暂离地图，
   // 不触发回城结算，也不改变所到城市。乘船来访时同样回到实际停留的位置。
   function away(open,stone=false){
@@ -25,7 +93,7 @@ const Capital=(()=>{
     d.stop();khReleaseControls();
     switch(kind){
       case 'market': {
-        const name=d.zone==='sun'?'货郎':dDist(d.p,dFocus('bell','battle'))<60?'军需官':'蓝帆集市';
+        const name=d.zone==='sun'?'货郎':dDist(d.p,dFocus('bell','market'))<60?'蓝帆集市':'军需官';
         return openNpc({id:'vendor',n:name})
       }
       case 'mount':
@@ -123,5 +191,5 @@ const Capital=(()=>{
     stats=summary();
     if(timer==null)timer=setInterval(tick,1000)
   }
-  return {active,refresh,service,suspended,settings}
+  return {active,refresh,service,suspended,settings,locals,approach,tap,street,lane}
 })();

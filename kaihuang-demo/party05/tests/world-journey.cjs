@@ -17,9 +17,11 @@ function dom(tag='div'){
    if(q==='#cbar .btn')return this.querySelector('#cbar').querySelectorAll('.btn');
    if(['.tab','.btn','.qc'].includes(q))return buttons.filter(b=>b.classList.contains(q.slice(1)));
    if(q==='[data-warp]')return buttons.filter(b=>b.dataset.warp);
+   if(q==='[data-site]')return buttons.filter(b=>b.dataset.site!==undefined);
+   if(q==='[data-fast]')return buttons.filter(b=>b.dataset.fast!==undefined);
    if(q==='[data-qing-key]')return buttons.filter(b=>b.dataset.qingKey!==undefined);
    if(q==='[data-qing-tab]')return buttons.filter(b=>b.dataset.qingTab);
-   if(q==='button'&&this===document.querySelector('#s-ql').querySelector('.qtools'))return [0,1,2,3].map(i=>this.querySelector('b'+i));
+   if(q==='button'&&this===document.querySelector('#s-region').querySelector('.ra-tools'))return buttons;
    return []
   },
   getElementById(q){return this.querySelector('#'+q)},addEventListener:noop,removeEventListener:noop,insertAdjacentHTML:noop,
@@ -34,6 +36,10 @@ function dom(tag='div'){
     for(const [,k,v]of attrs.matchAll(/data-([\w-]+)="([^"]*)"/g))b.dataset[k.replace(/-(\w)/g,(_,l)=>l.toUpperCase())]=v;
     return b
    });
+   const tools=markup.match(/<div class="ra-tools"[^>]*>([\s\S]*?)<\/div>/);
+   if(tools)this.querySelector('.ra-tools').innerHTML=tools[1];
+   const sites=markup.match(/<div class="ra-sites[^"]*">([\s\S]*?)<\/div>\s*<div class="ra-tools"/);
+   if(sites)this.querySelector('.ra-sites').innerHTML=sites[1];
   },
   get firstChild(){return children[0]||this.querySelector('first')},get lastChild(){return children.at(-1)||this.querySelector('last')},
   get childElementCount(){return children.length}
@@ -124,10 +130,87 @@ async function run(){
  const city=async()=>{
   await Journey.home();await flush();inCity()
  };
+ const counter=()=>{
+  const g=G,d=g.pine,center=DT.maps[d.zone].points.plaza;
+  const staff=Capital.locals(),ids=staff.map(n=>n.kind).sort();
+  assert.equal(ids.join(','),'arena,battle,dungeon,market,mount,stone','常用服务应在出生点两侧');
+  assert.equal(staff.filter(n=>n.x<center.x).length,3,'出生点两侧各有三名服务人员');
+  const position=()=>Capital.locals().map(n=>[n.kind,n.x,n.y].join('/')).join(';');
+  const layout=position();
+  for(const [i,n] of staff.entries()){
+   assert(DT.free(d.zone,n.x,n.y),n.name+' 应站在可达地面');
+   assert(dDist(n,center)>=38,n.name+' 不应遮挡玩家和坐骑');
+   for(const other of staff.slice(i+1))assert(dDist(n,other)>=30,n.name+' 与 '+other.name+' 站位过近')
+  }
+  for(let i=0;i<80;i++)frames();
+  assert.equal(position(),layout,'服务 NPC 不应随时间走动');
+  const shop=staff.find(n=>n.kind==='market');
+  const [x,y]=W2S(shop.x*d.K,(shop.y-12)*d.KY);
+  PineField.tap(g,{x,y},true);
+  assert.equal(SCREEN,'npc','点击广场商人应直接进入交易页');
+  assert.equal(NPC_ON.id,'vendor');closeNpc();inCity();
+  assert.equal(position(),layout,'交易后服务 NPC 应原位待命');
+  tap(HUD.map);
+  const sites=region().querySelector('.ra-sites').querySelectorAll('[data-site]');
+  for(const n of staff)assert(sites.some(b=>b.dataset.site==='npc-'+n.kind),'缺少接待员寻路入口 '+n.name);
+  sites.find(b=>b.dataset.site==='npc-stone').onclick();
+  assert.equal(SCREEN,'play');
+  assert(d.trip&&dDist(d.road.at(-1),Capital.approach('stone'))<10,'接待员寻路应停在服务台前');
+  d.stop()
+ };
+ const seen=new Set();
+ const region=()=>{
+  const g=G,el=$('#s-region');
+  const key=g.ql?(g.ql.sub?'depths':'surface'):g.pine?.zone||g.zone.id;
+  const name=g.ql?'青岚泽':g.pine?DZONE[key][0]:ZONES[key].n;
+  assert.equal(SCREEN,'region',name+' 小地图必须先打开当前区域');
+  assert(PAUSED&&!HUD.mapBig,'区域打开时暂停游戏，不能叠加旧地图');
+  assert(el.innerHTML.includes(name),'区域标题不匹配 '+name);
+  if(g.ql)assert(el.innerHTML.includes(g.ql.sub?'水下':'水面'),'青岚泽层级不匹配');
+  assert(el.innerHTML.includes('世界地图')&&el.querySelector('.ra-world').onclick);
+  assert(!/data-warp=|data-action="tab"|class="ssTabs"|class="qjournal"|邀请同行/.test(el.innerHTML),'不应把世界传送、其他章节和同伴页混入区域地图');
+  assert(!$('#s-city').classList.contains('capital'),'区域图不应叠加主城底栏');
+  const tools=el.querySelector('.ra-tools').querySelectorAll('button');
+  assert.equal(tools.length,4,'各地图应有同样的缩放、复位和纯图工具');
+  assert(tools.every(b=>typeof b.onclick==='function'));
+  const sites=el.querySelector('.ra-sites').querySelectorAll('[data-site]');
+  assert(sites.length&&sites.every(b=>typeof b.onclick==='function'),'缺少可点击的本地地标');
+  if(g.ql){
+    const keys=sites.map(b=>b.dataset.site);
+    const active=g.ql.sub?QDeep.names.map((n,i)=>String(i)):QAll.map(a=>a.id);
+    assert(active.every(k=>keys.includes(k)),'青岚泽本层地标不全');
+    assert.equal(keys.includes('rise'),g.ql.sub);
+    assert.equal(keys.includes('bridge'),!g.ql.sub)
+  }
+  seen.add(key);return el
+ };
+ const point=(canvas,type,x,y,i=1)=>{
+  const r=canvas.getBoundingClientRect();
+  canvas['on'+type]({button:0,pointerId:i,type,preventDefault:noop,clientX:r.left+r.width*x,clientY:r.top+r.height*y})
+ };
+ const cycle=()=>{
+  const g=G,{x,y}=g.player;
+  tap(HUD.map);
+  const page=region(),tools=page.querySelector('.ra-tools').querySelectorAll('button');
+  const canvas=page.querySelector('.ra-frame').querySelector('canvas');
+  tools[1].onclick();
+  point(canvas,'pointerdown',.3,.5);point(canvas,'pointermove',.43,.56);point(canvas,'pointerup',.43,.56);
+  point(canvas,'pointerdown',.3,.5);point(canvas,'pointerdown',.6,.5,2);
+  point(canvas,'pointermove',.79,.5,2);point(canvas,'pointerup',.79,.5,2);point(canvas,'pointerup',.3,.5);
+  point(canvas,'pointerdown',.4,.45);point(canvas,'pointercancel',.4,.45);
+  assert.equal(SCREEN,'region','拖动、双指缩放、取消触点不能触发寻路');
+  for(const i of [0,2,3,3])tools[i].onclick();
+  page.querySelector('.ra-world').onclick();assert.equal(SCREEN,'world');
+  $('#s-world').querySelector('.wa-local').onclick();
+  region().querySelector('.ra-close').onclick();
+  assert.equal(SCREEN,'play');assert(!PAUSED);
+  assert(G===g&&g.player.x===x&&g.player.y===y,'区域与世界切换不可改变地图或角色位置');
+  if(Capital.active())inCity()
+ };
  const choose=async(zone,locked=false)=>{
   const from=G;
   if(SCREEN!=='world'){
-   if(G.ql)await qAction('map','world');else tap(HUD.map);
+   tap(HUD.map);region().querySelector('.ra-world').onclick();
   }
   assert.equal(SCREEN,'world');
   const page=$('#s-world'),buttons=page.querySelectorAll('[data-warp]');
@@ -181,15 +264,12 @@ async function run(){
   await qClick({action,v})
  };
  const checkMap=()=>{
-  const sub=G.ql.sub;const m=HUD.map,el=$('#s-ql');
+  const sub=G.ql.sub;
   const mob=G.units.find(e=>e.mob===(sub?'luoyu':'zhenyuan'));assert(mob);
-  assert(QL.tap({clientX:m.x+m.w/2,clientY:m.y+m.h/2,preventDefault:noop}));
-  assert.equal(SCREEN,'ql');assert(el.innerHTML.includes(sub?'水下全图':'地表全图'));
-  assert(el.innerHTML.includes('世界地图'));
-  const canvas=el.querySelector('.qframe').querySelector('canvas');
-  const r=canvas.getBoundingClientRect(),b=sub?QDeep.lim:{x0:-QW/2,y0:-QH/2,x1:QW/2,y1:QH/2};
-  for(const type of ['pointerdown','pointerup'])canvas['on'+type]({button:0,pointerId:1,type,preventDefault:noop,
-   clientX:r.width*(mob.x-b.x0)/(b.x1-b.x0),clientY:r.height*(mob.y-b.y0)/(b.y1-b.y0)});
+  tap(HUD.map);
+  const canvas=region().querySelector('.ra-frame').querySelector('canvas');
+  const b=sub?QDeep.lim:{x0:-QW/2,y0:-QH/2,x1:QW/2,y1:QH/2};
+  for(const type of ['pointerdown','pointerup'])point(canvas,type,(mob.x-b.x0)/(b.x1-b.x0),(mob.y-b.y0)/(b.y1-b.y0));
   assert.equal(SCREEN,'play');assert(G.ql.road?.length);
   assert.equal(G.ql.routeLabel,mob.name);
   const {x,y}=G.player;
@@ -198,11 +278,39 @@ async function run(){
   startJoy(234,{x:60,y:320});joyMove({x:100,y:320});
   assert(!G.ql.road&&!G.ql.dest&&G.input.mx>0);onUp({pointerId:234})
  };
+ const villageMap=()=>{
+  const d=G.pine,m=DT.maps[d.zone],at=m.points.herb;
+  tap(HUD.map);
+  const el=region(),canvas=el.querySelector('.ra-frame').querySelector('canvas');
+  el.querySelector('.ra-tools').querySelectorAll('button')[3].onclick();
+  // 同时验横持、竖持下旋转 90 度后的触点。画布不占满整个视口。
+  const x=at.x/m.w,y=at.y/m.h,old=ROT;
+  ROT=d.zone==='pine';
+  canvas.getBoundingClientRect=()=>({left:28,top:64,width:ROT?306:459,height:ROT?459:306});
+  try{
+   for(const type of ['pointerdown','pointerup'])point(canvas,type,ROT?1-y:x,ROT?x:y)
+  }finally{ROT=old}
+  assert.equal(SCREEN,'play','纯图仍应允许点击地面前往');
+  assert(d.trip&&d.road.length&&dDist(d.road.at(-1),at)<=10,'出生村地图应按当前坐标寻路');
+  startJoy(119,{x:70,y:340});joyMove({x:108,y:340});
+  assert(!d.trip&&G.input.mx>0,'出生村摇杆应可接管');onUp({pointerId:119})
+ };
+ const oldMap=()=>{
+  const {x,y}=G.player;
+  tap(HUD.map);
+  const sites=region().querySelector('.ra-sites').querySelectorAll('[data-site]');
+  sites.find(b=>b.dataset.site==='area-0').onclick();
+  assert.equal(SCREEN,'play');assert(G.regionWalk,'旧图地名应能寻路');
+  for(let i=0;i<6;i++)frames();
+  assert(Math.hypot(G.player.x-x,G.player.y-y)>2,'旧图寻路应实际移动');
+  startJoy(88,{x:75,y:328});joyMove({x:105,y:328});
+  assert(!G.regionWalk&&G.input.mx>0,'旧图应能用摇杆打断寻路');onUp({pointerId:88})
+ };
  async function route(fac){
   const village=fac==='seal'?'pine':'peach',capital=fac==='seal'?'bell':'sun';
   await create(fac);
   assert.equal(G?.pine?.zone,village,'新角色应进入本阵营村庄');
-  menu();
+  cycle();villageMap();menu();
   assert.equal(CH.lv,1);const id=CH.id;
   const d=G.pine;
   d.track();
@@ -216,11 +324,13 @@ async function run(){
   assert.equal(G?.pine?.zone,village);assert.equal(G.pine.state.story.i,1);
   G.pine.change(capital,'plaza');assert.equal(G?.pine?.zone,capital);frames();inCity();menu();
   const scene=G;
+  cycle();counter();
   Capital.service('market');assert.equal(SCREEN,'npc');assert.equal(NPC_ON.id,'vendor');
   closeNpc();assert(G===scene);inCity();
   G.player.alive=false;await choose(village,true);G.player.alive=true;
   await choose('marsh',true);
   G.pine.change('waste','toMarsh');assert.equal(G?.pine?.zone,'waste');
+  cycle();
   G.pine.gate('marsh');await flush();assert.equal(G?.pine?.zone,'waste','未满 10 级应拦截');
   stepTo(10);
   const saved=snap(CH);
@@ -228,7 +338,7 @@ async function run(){
   assert.equal(CH.id,id);assert.equal(snap(CH),saved,'跨章财物或角色发生变化');
   assert.equal(CH.southV1.zone,'waste');
   assert.equal(QL.state.main,0);assert.equal(QL.state.part,0);
-  checkMap();
+  cycle();checkMap();
   menu();
   await qAction('mates','mate','priest');assert.equal(QL.state.mateClass,'priest');assert(G.ql.ally);QL.close();
   await qAction('mates','mate');assert(!QL.state.mates&&!G.ql.ally);QL.close();
@@ -241,10 +351,8 @@ async function run(){
   QL.setup('reed',QStory.target().pt);QL.status();QL.guide();await flush();
   assert(G?.ql?.sub&&G.ql.room===0,'主线第一次潜水');
   menu();
-  await qAction('map','world');assert.equal(SCREEN,'world');
-  $('#s-world').querySelector('.wa-local').onclick();assert.equal(SCREEN,'ql');
-  assert($('#s-ql').innerHTML.includes('水下全图'));QL.close();
-  checkMap();
+  QL.panel('map');region().querySelector('.ra-close').onclick();
+  cycle();checkMap();
   const relic=QStory.more().find(a=>a.key==='find0');
   QL.setup('sub',relic.pt);QL.status();QStory.track('find0');await qClick({choice:'0'});
   const disk=verify();assert.equal(disk.qlV1.main,2);assert(disk.qlV1.extras.find0);
@@ -268,13 +376,14 @@ async function run(){
   QL.setup('altar',QL.smooth('altar',410,180));
   await qAction('journal','xiong');await qClick({choice:'0'});
   assert(QFerry.active()&&G.dgId==='xiong');assert.equal(G.party.length,5);
+  RegionAtlas.open();assert.notEqual(SCREEN,'region','野外地图不能覆盖副本战术地图');
   WorldAtlas.open();assert.notEqual(SCREEN,'world','不能从副本直接传送');
   enterCity();await flush();assert.equal(G?.ql?.id,'altar');
   assert.equal(snap(CH),beforeFerry,'离开凶水泽后角色改变');
   stepTo(20);
   const north=snap(CH);await choose('youshan');
   assert.equal(G?.zone?.id,'youshan');assert.equal(CH.zone,'youshan');assert.equal(snap(CH),north);
-  menu();await choose('zhuolu',true);verify();
+  cycle();oldMap();menu();await choose('zhuolu',true);verify();
   assert.equal(CH.id,id);assert.equal(SAVE.chars.length,fac==='seal'?2:3);
   console.log(fac,village,capital,'waste → bridge → sub → city → sub → reed → youshan OK');
   await city();toTitle();
@@ -289,13 +398,16 @@ async function run(){
  stone.onclick({target:{closest:()=>({dataset:{msAct:'back'}})}});await flush();inCity();
  assert(dDist(stop,G.pine.p)<1,'离开集合石应回到原位置');
  await choose('zhuolu');assert.equal(G?.zone?.id,'zhuolu');assert.equal(snap(CH),ref);
+ cycle();oldMap();
  assert(!CH.qlV1&&!CH.southV1.story.i,'旧角色进城不得自动完成新任务');
  for(const id of ['marsh','wastes']){
   await choose('legacy-'+id);assert.equal(G?.zone?.id,id);assert(!G?.pine&&!G?.ql);
+  cycle();oldMap();
   assert.equal(snap(CH),ref,'旧地图传送不应重置角色');
  }
  verify();
- console.log('正式主档 3 角色、两座主城、老版菜单、世界传送与限制、旧任务地图、两层点怪寻路、摇杆接管、重复奖励检查通过');
+ assert.deepEqual([...seen].sort(),[...DORDER,'surface','depths',...ZONE_LIST].sort());
+ console.log('正式主档 3 角色、两座主城、老版菜单、11 张区域图与世界图切换、地图手势、传送限制、两层点怪寻路、摇杆接管、重复奖励检查通过');
 }
 const marker='/* party05-end */';
 const program=src.replace(marker,()=>';globalThis.done=('+run.toString()+')();'+marker);

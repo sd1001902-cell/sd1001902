@@ -8,9 +8,7 @@ function QPanel(tab,id,s,go){
  const at=book.current(),here=sub?QDeep.names[book.room()]:QPts[G.ql.id].n;
  const deepArt=i=>'art/'+(i===2?'sub':'deep/'+i)+'.webp';
  let page='';
- if(tab==='map'){
-   page=QAtlas.page(sub);
- }else if(tab==='water'){
+ if(tab==='water'){
    const desc=['沿绳索救人','沉船与家书','双环门与旧街','追逐钟影','护送掌灯人','闸下决战'];
    page='<div class="qwater">'+QDeep.names.map((n,i)=>btn('well',i,'<img src="'+deepArt(i)+'"><span><small>'+(s.depths[i]?'◆ 灯井已亮':sub?'沿水路游去':'前往潜口')+'</small><strong>'+n+'</strong>'+desc[i]+'</span>','qdeep '+(sub&&book.room()===i?'focus':''),blocked)).join('')+'</div><footer>'+btn('rise','',sub?'浮出 · '+book.wells[book.room()]:'水面探索中','wet',!sub||blocked)+'　灯井 '+lights+' / 6　·　'+(blocked?'交战中可撤回，当前战斗会重置':'已点亮的灯井可以直达')+'</footer>'
  }else if(tab==='mates'){
@@ -40,5 +38,4 @@ function QPanel(tab,id,s,go){
  el.innerHTML=bar+page;
  el.onclick=e=>{const d=e.target.closest('[data-action]')?.dataset;if(d)go(d.action,d.v)};
  if(tab==='mates')paintIcons(el);
- if(tab==='map')QAtlas.mount(el,id,s,go,btn);
 }

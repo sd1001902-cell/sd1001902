@@ -75,9 +75,11 @@ function pineUI(g){
     if(disposed||G!==g||!d.fight||!d.story)return;
     layout();
     const pl=g.player,ch=d.ch,q=d.q=d.story.info(),point=dGoal(d,q.zone,q.at);
-    HUD.mark=point?[point.x*d.K,point.y*d.KY]:null;
+    const nearPlaza=Capital.active()&&dDist(d.p,dFocus(d.zone,'plaza'))<38;
+    const plaza=nearPlaza&&!d.trip&&q.zone!==d.zone;
+    HUD.mark=point&&!plaza?[point.x*d.K,point.y*d.KY]:null;
     const label=(d.trip?'赶路 · ':'')+q.title, lines=[label,...Array.from(q.desc||'').join('').match(/.{1,15}/gu)||[]];
-    HUD.track=lines.slice(0,3).map((txt,i)=>({txt,done:i===0&&d.trip}));
+    HUD.track=lines.slice(0,nearPlaza?2:3).map((txt,i)=>({txt,done:i===0&&d.trip}));
     HUD.ctxOn=context(pl.alive?d.controls():[]);
     HUD.xp=ch.lv>=LV_CAP?null:{fr:ch.xp/xpNeed(ch.lv)};
     HUD.dotMenu=hasDot();
@@ -194,5 +196,5 @@ function pineUI(g){
     }
   }
   return {zone,tracker,slow,taskTap,dialog,close,dispose,open:()=>busy,layout,tint,key,guidance,
-    questHTML,bindMenu,map:sheets.map,log:sheets.log,wander:sheets.wander,clearContacts:sheets.clearContacts}
+    questHTML,bindMenu,map:sheets.map,log:sheets.log,wander:sheets.wander}
 }

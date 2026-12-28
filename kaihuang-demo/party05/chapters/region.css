@@ -1,0 +1,49 @@
+/* 地图专页只显示当前层，右栏始终用于选择目的地。 */
+#s-region{
+  background:radial-gradient(ellipse at 37% 40%,#30291f,#15120f 69%,#0e0d0b);
+  align-items:center;justify-content:center;padding:4px calc(var(--sr,0px) + 12px) max(3px,var(--sb,0px)) calc(var(--sl,0px) + 12px);
+  color:#e9dfc7;font:14px var(--serif)
+}
+#s-region button{touch-action:manipulation;color:inherit;line-height:1.2;font-family:inherit}
+#s-region button:active{background:#614a2b;color:#fff4cf}
+.ra-shell{display:grid;grid-template-rows:45px minmax(0,1fr) 28px;height:100%;width:100%;max-width:1020px;max-height:595px}
+.ra-shell header,.ra-shell footer,.ra-sub,.ra-tools,.ra-row,.ra-row button{display:flex;align-items:center}
+.ra-shell header{gap:13px;padding:0 0 5px;border-bottom:1px solid #b1955b69}
+.ra-shell h2{font-size:19px;font-weight:700;letter-spacing:1.6px;margin:0;color:#ffdfa1;white-space:nowrap}
+.ra-shell header span,.ra-shell small{font-size:12px;color:#baa888;white-space:nowrap}
+#s-region .ra-world,#s-region .ra-tools button{
+  border:1px solid #8b724a;border-radius:4px;background:linear-gradient(#382d20,#211a13);
+  box-shadow:inset 0 0 0 1px #18110b,0 2px 4px #0004;color:#ffe4b0
+}
+#s-region .ra-world{margin-left:auto;min-width:109px;font-size:15px;height:34px;color:#ffe3ac;border-color:#d5b673;background:linear-gradient(#674620,#42280f)}
+.ra-world i{font:21px/12px Georgia,serif;vertical-align:-1px;margin-left:6px}
+#s-region .ra-close{width:42px;height:38px;font:26px/1 system-ui;color:#decca9}
+.ra-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,26%,222px);gap:12px;padding-top:7px;min-height:0}
+.ra-stage{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+.ra-frame{position:relative;flex:none;outline:1px solid #be9a60;box-shadow:0 0 0 3px #0c0908,0 5px 13px #0007}
+.ra-frame canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.ra-hint{position:absolute;bottom:6%;width:max-content;max-width:90%;left:50%;transform:translateX(-50%);background:#191411f2;padding:6px 13px;color:#ffdd98;border:1px solid #b18c58;border-radius:4px;pointer-events:none}
+.ra-hint:empty{display:none}
+.ra-shell aside{min-height:0;display:grid;grid-template-rows:32px minmax(0,1fr) 44px;border:1px solid #8f714d87;border-radius:4px;background:#16130f;overflow:hidden}
+.ra-sub{padding:0 10px;justify-content:space-between;border-bottom:1px solid #9472486b;background:linear-gradient(#372c1f,#282117);letter-spacing:1px;color:#f6d69b}
+.ra-sites{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#806844 #19150f}
+.ra-row{border-bottom:1px solid #8269464a;min-height:40px;padding:0 6px 0 2px;gap:2px}
+#s-region .ra-row [data-site]{min-width:0;flex:1;gap:7px;padding:6px 3px 6px 5px;min-height:39px;text-align:left;touch-action:pan-y}
+.ra-row b{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:500}
+.ra-row i{font:600 11px var(--num);color:#ffde99;border-radius:50%;display:grid;place-items:center;border:1px solid #aa8858aa;width:19px;height:19px;flex:none}
+.ra-row small{font-size:11px;max-width:38%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
+.ra-row .ra-person{font-size:0;border-color:#528372b5;background:radial-gradient(circle at 50% 34%,#a7debf 2.5px,transparent 3px),radial-gradient(ellipse 5px 4px at 50% 82%,#a7debf 94%,transparent),#20312c}
+#s-region .ra-row [data-fast]{padding:4px;font-size:12px;color:#e6c48d;min-width:38px;min-height:31px;background:#302619;border:1px solid #80623d;border-radius:3px}
+.ra-task{color:#fbd886;background:#392d1b}
+.ra-task i{border:none;color:#ffcc57}
+.ra-here,.ra-here small{color:#81e1ce}
+.ra-tools{justify-content:space-between;gap:4px;padding:5px 6px;border-top:1px solid #886b497a}
+#s-region .ra-tools button{flex:1;min-width:0;padding:0;min-height:33px;font-size:18px}
+#s-region .ra-tools button:nth-child(n+3){flex:1.34;font-size:13px}
+#s-region .ra-tools [aria-pressed=true]{background:#594223;color:#ffe6af}
+.ra-shell footer{gap:15px;font-size:12px;color:#dcd0b6;padding-top:3px}
+.ra-shell footer small{margin-left:auto;font-size:11.5px}
+.ra-shell footer span:before{display:inline-block;width:8px;height:8px;content:"";margin-right:6px;border-radius:50%;background:#51f6d8}
+.ra-shell footer span:nth-child(2):before{background:#ffda62;transform:rotate(45deg);border-radius:1px}
+.ra-shell footer span:last-of-type:before{content:"×";width:11px;height:11px;line-height:10px;background:#ad2e24;color:white;text-align:center}
+#ui:has(#s-region.on) #khToast{display:none}
