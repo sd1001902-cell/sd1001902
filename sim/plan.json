@@ -1,1747 +1,643 @@
 {
-"title": "新角色1-20新版",
 "shards": 4,
 "versions": {
-"y": {
-"ref": "784668d4"
+"new": {
+"ref": "35d299a"
+},
+"fx2": {
+"ref": "35d299a",
+"sub": [
+[
+"function behind(src, tg) { return dcos(",
+"function behind(src, tg) { if(tg.mob==='nt_dragon'||tg.ntPart)return tg.target!==src.id; return dcos("
+],
+[
+"const shift=!holdPosition && !gathering && !hasBuff(u,'root');",
+"const wyrm=u.cls==='rogue'&&G.crown&&G.night?.type==='nt_dragon',shift=(!holdPosition||wyrm) && !gathering && !hasBuff(u,'root');"
+],
+[
+"backSafe=shift && safe(tg.x-dcos(tg.face)*d,tg.y-dsin(tg.face)*d);",
+"backSafe=shift && (wyrm||safe(tg.x-dcos(tg.face)*d,tg.y-dsin(tg.face)*d));"
+],
+[
+"addBuff(u, 'shcrit', 4); const ox = u.x, oy = u.y,",
+"addBuff(u, 'shcrit', 4); if(G.crown&&G.night?.type==='nt_dragon')break; const ox = u.x, oy = u.y,"
+],
+[
+"if (backSafe && big && cp<=3 && !fin && has('r_phantom')",
+"if (backSafe && !wyrm && big && cp<=3 && !fin && has('r_phantom')"
+],
+[
+"function t2behind(G, u, tg) {",
+"function t2behind(G, u, tg) { if(G.crown&&G.night?.type==='nt_dragon')return;"
+]
+]
 }
 },
 "tasks": [
 {
-"name": "a_seal_warrior0",
-"ver": "y",
+"name": "zv_fx2_0",
+"ver": "fx2",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "seal",
-"cls": "warrior",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+8,
+9
 ]
-},
-"sec": 45
-},
-{
-"name": "a_seal_warrior1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "warrior",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_seal_warrior2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "warrior",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_seal_warrior",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "warrior",
-"ti": 1,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_seal_warrior",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "warrior",
-"ti": 1,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_seal_warrior",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "warrior",
-"ti": 1,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_seal_paladin0",
-"ver": "y",
+"name": "zv_fx2_1",
+"ver": "fx2",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "seal",
-"cls": "paladin",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+9,
+10
 ]
-},
-"sec": 45
-},
-{
-"name": "a_seal_paladin1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "paladin",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_seal_paladin2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "paladin",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_seal_paladin",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "paladin",
-"ti": 2,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_seal_paladin",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "paladin",
-"ti": 2,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_seal_paladin",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "paladin",
-"ti": 2,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_seal_priest0",
-"ver": "y",
+"name": "zv_fx2_2",
+"ver": "fx2",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "seal",
-"cls": "priest",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+10,
+11
 ]
-},
-"sec": 45
-},
-{
-"name": "a_seal_priest1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "priest",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_seal_priest2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "priest",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_seal_priest",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "priest",
-"ti": 2,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_seal_priest",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "priest",
-"ti": 2,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_seal_priest",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "priest",
-"ti": 2,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_seal_mage0",
-"ver": "y",
+"name": "zv_fx2_3",
+"ver": "fx2",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "seal",
-"cls": "mage",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+11,
+12
 ]
-},
-"sec": 45
-},
-{
-"name": "a_seal_mage1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "mage",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_seal_mage2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "mage",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_seal_mage",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "mage",
-"ti": 1,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_seal_mage",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "mage",
-"ti": 1,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_seal_mage",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "mage",
-"ti": 1,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_seal_hunter0",
-"ver": "y",
+"name": "zv_fx2_4",
+"ver": "fx2",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "seal",
-"cls": "hunter",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+12,
+13
 ]
-},
-"sec": 45
-},
-{
-"name": "a_seal_hunter1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "hunter",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_seal_hunter2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "hunter",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_seal_hunter",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "hunter",
-"ti": 0,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_seal_hunter",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "hunter",
-"ti": 0,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_seal_hunter",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "hunter",
-"ti": 0,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_seal_rogue0",
-"ver": "y",
+"name": "zv_fx2_5",
+"ver": "fx2",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "seal",
-"cls": "rogue",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+13,
+14
 ]
-},
-"sec": 45
-},
-{
-"name": "a_seal_rogue1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "rogue",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_seal_rogue2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "rogue",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_seal_rogue",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "rogue",
-"ti": 0,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_seal_rogue",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "rogue",
-"ti": 0,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_seal_rogue",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "seal",
-"cls": "rogue",
-"ti": 0,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_star_warrior0",
-"ver": "y",
+"name": "zv_fx2_6",
+"ver": "fx2",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "warrior",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+14,
+15
 ]
-},
-"sec": 45
-},
-{
-"name": "a_star_warrior1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "warrior",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_star_warrior2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "warrior",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_star_warrior",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "warrior",
-"ti": 1,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_star_warrior",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "warrior",
-"ti": 1,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_star_warrior",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "warrior",
-"ti": 1,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_star_paladin0",
-"ver": "y",
+"name": "zv_fx2_7",
+"ver": "fx2",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "paladin",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+15,
+16
 ]
-},
-"sec": 45
-},
-{
-"name": "a_star_paladin1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "paladin",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_star_paladin2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "paladin",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_star_paladin",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "paladin",
-"ti": 2,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_star_paladin",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "paladin",
-"ti": 2,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_star_paladin",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "paladin",
-"ti": 2,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_star_priest0",
-"ver": "y",
+"name": "zv_new_0",
+"ver": "new",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "priest",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+8,
+9
 ]
-},
-"sec": 45
-},
-{
-"name": "a_star_priest1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "priest",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_star_priest2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "priest",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_star_priest",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "priest",
-"ti": 2,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_star_priest",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "priest",
-"ti": 2,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_star_priest",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "priest",
-"ti": 2,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_star_mage0",
-"ver": "y",
+"name": "zv_new_1",
+"ver": "new",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "mage",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+9,
+10
 ]
-},
-"sec": 45
-},
-{
-"name": "a_star_mage1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "mage",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_star_mage2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "mage",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_star_mage",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "mage",
-"ti": 1,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_star_mage",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "mage",
-"ti": 1,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_star_mage",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "mage",
-"ti": 1,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_star_hunter0",
-"ver": "y",
+"name": "zv_new_2",
+"ver": "new",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "hunter",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+10,
+11
 ]
-},
-"sec": 45
-},
-{
-"name": "a_star_hunter1",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "hunter",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "a_star_hunter2",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "hunter",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
-}
-]
-},
-"sec": 45
-},
-{
-"name": "s0_star_hunter",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "hunter",
-"ti": 0,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "s2_star_hunter",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "hunter",
-"ti": 0,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
-]
-},
-"sec": 70
-},
-{
-"name": "ne_star_hunter",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "hunter",
-"ti": 0,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
 "sec": 60
 },
 {
-"name": "a_star_rogue0",
-"ver": "y",
+"name": "zv_new_3",
+"ver": "new",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "rogue",
-"ti": 0,
-"seed": 11,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+11,
+12
+]
 }
 ]
 },
-"sec": 45
+"sec": 60
 },
 {
-"name": "a_star_rogue1",
-"ver": "y",
+"name": "zv_new_4",
+"ver": "new",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "rogue",
-"ti": 1,
-"seed": 12,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+12,
+13
+]
 }
 ]
 },
-"sec": 45
+"sec": 60
 },
 {
-"name": "a_star_rogue2",
-"ver": "y",
+"name": "zv_new_5",
+"ver": "new",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "rogue",
-"ti": 2,
-"seed": 13,
-"side": 1,
-"to": 20,
-"realSec": 700,
-"maxh": 10
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+13,
+14
+]
 }
 ]
 },
-"sec": 45
+"sec": 60
 },
 {
-"name": "s0_star_rogue",
-"ver": "y",
+"name": "zv_new_6",
+"ver": "new",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "rogue",
-"ti": 0,
-"seed": 14,
-"side": 0,
-"to": 20,
-"realSec": 900,
-"maxh": 10
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+14,
+15
+]
 }
 ]
 },
-"sec": 70
+"sec": 60
 },
 {
-"name": "s2_star_rogue",
-"ver": "y",
+"name": "zv_new_7",
+"ver": "new",
 "kind": "raw",
 "js": [
-"zn_dom.js",
-"zn_bot2.js"
+"raid.js",
+"zc_b.js"
 ],
 "arg": {
-"runs": [
+"cells": [
 {
-"fac": "star",
-"cls": "rogue",
-"ti": 0,
-"seed": 15,
-"side": 2,
-"to": 20,
-"realSec": 900,
-"maxh": 10
-}
+"dg": "night",
+"boss": "nt_dragon",
+"gear": "H3",
+"specs": [
+"warrior1",
+"warrior2",
+"paladin2",
+"hunter0",
+"hunter1",
+"hunter2",
+"rogue0",
+"rogue1",
+"rogue2",
+"priest2",
+"mage0",
+"mage1",
+"mage2"
+],
+"n": [
+15,
+16
 ]
-},
-"sec": 70
-},
-{
-"name": "ne_star_rogue",
-"ver": "y",
-"kind": "raw",
-"js": [
-"zn_dom.js",
-"zn_bot2.js"
-],
-"arg": {
-"runs": [
-{
-"fac": "star",
-"cls": "rogue",
-"ti": 0,
-"seed": 16,
-"side": 1,
-"to": 20,
-"equip": 0,
-"realSec": 900,
-"maxh": 10
 }
 ]
 },
