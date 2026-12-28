@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`cc422811`](https://github.com/sd1001902-cell/sd1001902/commit/cc422811b3f1289b5892bfd21909ee7af58dba12)。05 入口最近改动 [`cc422811`](https://github.com/sd1001902-cell/sd1001902/commit/cc422811b3f1289b5892bfd21909ee7af58dba12)，文件哈希 `b638f474ee254a6f85e4ccc5c61ac91141f43480`。
+最近游戏提交 2026-12-29 · [`4ecc9699`](https://github.com/sd1001902-cell/sd1001902/commit/4ecc9699a9dad8c6fb85e7e30d8855c393041b90)。05 入口最近改动 [`4ecc9699`](https://github.com/sd1001902-cell/sd1001902/commit/4ecc9699a9dad8c6fb85e7e30d8855c393041b90)，文件哈希 `7013c71c5f857d458459e18a7a6637dc0361188a`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 新角色从阵营村庄起步，10 级到归舟渡，20 级可接原有幽都山。共用正式角色、经验曲线与存档，保留高等级入口和旧任务。
+本次设计记录 · 两城承接主城功能、居民服务及原底栏，使用同一套六页菜单。世界地图点地名传送，继续探索保留南境及青岚泽水下位置。兼容旧任务与副本返回。
 <!-- /kh:auto -->
 
 ## 2026-12-29 · 主城、区域图与世界图
