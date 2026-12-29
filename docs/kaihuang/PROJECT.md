@@ -5,14 +5,29 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`8f0b5648`](https://github.com/sd1001902-cell/sd1001902/commit/8f0b564801a91b63e8a8f97c7c732956a4cd8f32)。05 入口最近改动 [`8f0b5648`](https://github.com/sd1001902-cell/sd1001902/commit/8f0b564801a91b63e8a8f97c7c732956a4cd8f32)，文件哈希 `9c34b57cab77506c23b509837f6213b3678ca29a`。
+最近游戏提交 2026-12-30 · [`2b66fc99`](https://github.com/sd1001902-cell/sd1001902/commit/2b66fc991aa90323cab85c0abfdcb768383cf5a6)。05 入口最近改动 [`2b66fc99`](https://github.com/sd1001902-cell/sd1001902/commit/2b66fc991aa90323cab85c0abfdcb768383cf5a6)，文件哈希 `0a33e29761144d2097744eb674cd9605465953bd`。
 
-05 源码共 628 个文件（含图片），按目录列出数量。
+05 源码共 633 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 325](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 用户点名收小摇杆触发范围，从左边 46% 的屏幕收到左下角约一成，框里按哪儿出现在哪儿照旧，框外只点选，两处飞行同规矩。
+本次设计记录 · 15 层起珠贝巡队三只旋龟护住鲛人，保持四个位置和 16% 镇压。20 层金环小怪生命系数从 2.50 收到 2.40。三王、时限不变。
 <!-- /kh:auto -->
+
+## 人物与时装 · 2026-12-30
+
+按用户最新决定接入男女六职业的原画走跑和持械方案，取消改脸和改头身比例的试作，保留原装备造型。主城轻推摇杆行走，深推跑动。骑乘、游泳、翻滚保持原画笔。正式装配见[人物与时装](team/STYLE-LIVE.md)。
+
+山海志可试穿、查看达成进度，幻化中穿脱。青篁行客需击败五种野外精英，赤帝余烬需完成祝融赤帝火鞍挑战，星河司命需五座秘境合计 1700 分。条件由单一角色完成，成就奖励照发。老档可按记录补发，同一存档永久共享，每角色独立穿戴，不加属性，不占背包，脱下保留幻化和染色。桃夭照月沿用已确认的定妆，仅定向领取，不纳入公开成就。获赠后同档女法师可穿。
+
+## 流波海墟 · B 档调校
+
+2026-12-29 用户授权单独调校正式 05 的流波海墟，替代六图接入时暂缓调校的安排。[前后对照](team/LIUBO-B.md)和[地图源码](../../kaihuang-demo/party05/preview/liubo-full/)供复验。其他秘境不变。先夔与先蟹的操作脚本按同一周表分开统计，另列等权合计，禁止逐局挑快的一场。用户要求本轮收尾，可接受操作路线略简单。B 档长期参考仍为自动约 20%、熟练手动约 60%，本轮自动只有 10%，如实保留偏差。
+
+- 继续使用 18 个驻军点、六条潮汐巡线。10 层起每队四只，其中十队固定一名旋龟或鮯鮯头领。15 层起岸上五只，巡队四只。珠贝滩巡队改用三只旋龟和一名鲛人，维持 16% 镇压。15 层起珊瑚浅海驻点向西移 15 个图集单位，所有重整点与两端潮位都要避开警戒范围。11–20 层按层线性增加本图小怪生命，20 层普通驻军在通用计算后乘 2.12，三支金环巡队乘 2.40。10 层起暗流隘口的低潮巡线端点向东移 16 个图集单位。首领、召唤物、普通本与全局系数不变。
+- 10 层起一组 14%–19%。重整沿用原槽，死掉的头领不补选。断桅港、龟背礁和暗流隘口三支 19% 巡队用金环标示。打断怒号时沿用头领眩晕与 5 秒易伤，同组其他存活小怪的下一次普攻和技能分别至少等 1.5 秒和 3 秒，已出手的挥击和预警继续。脱战重置头领首轮计时和易伤。打断逻辑随地图退出恢复。
+- 玩家在视线内近距离移动时，队友按各自机制走位，避免跟着玩家挤在异色潮印里。小怪战点地后撤、离开交战范围或退到船舷后仍可收队。按技能和喝药不延长守角时间。猎宠在接战后追击，换目标时不抢跑。两种控制模式使用同一份怪群、机制和结算代码。
+- 清除上一轮替换六个独立试玩包后留下的封面和跳转清单。七个轻量跳转继续服务旧书签。保留正式游戏引用的地形、源画、共享代码和测试工具，禁止把单图诊断包上传到公开入口。旧记录以当时的版本为准。
 
 ## 第三章与满级秘境的正式入口
 
@@ -20,7 +35,7 @@
 
 - 第三章继续使用 `youshan`、`ridgeV1` 和原任务编号。保留 18 区、20 主线、10 支线、装备、经验、掉落与返程。救下第五位驿卒后，从冰镜湖接入云上回信，行程保存在当前角色 `ridgeV1.cloud`。地面进度与山街落点分别保存。保持黑水玄宫入口、世界图与涿鹿衔接。十人幽都狱是另一套内容。
 - 满级镇石在集合石、组队与续队流程中进入新版凶水泽、北极天柜、星陨遗迹、黑水玄宫和流波海墟。普通升级副本与满级秘境共用五个编号，按 `g.ks` 分流。普通本继续使用原房间、任务和逐王掉落。秘境自由选路，前两王任选先后，尾王后镇压不足可继续补怪，三王、满镇压、脱战才结算。各王仅一次橙装判定，整趟奖励走正式结算、待领取和记录。
-- 正常路线尾王死亡时镇压目标 80%–100%。沿用 12 分钟、每次倒地罚 5 秒、原首领数值和 B 档目标。保留现有升级经验倍率和休息经验规则。此次不调难度。五图共用战斗与货币规则，禁止以单图测试开局配置覆盖正式角色。
+- 正常路线尾王死亡时镇压目标 80%–100%。沿用 12 分钟、每次倒地罚 5 秒、原首领数值和 B 档目标。保留现有升级经验倍率和休息经验规则。六图首发时没有调难度，流波单独调校见前文。五图共用战斗与货币规则，禁止以单图测试开局配置覆盖正式角色。
 - 进本时登记镇石预扣，报名失败不降层，首屏资源失败退回预扣。补偿由本机记录与角色存档共同确认，主动放弃不得按断线补偿。首领死亡与团灭同拍在重整或放弃之前记账。保留原存档键，切换角色与换场释放战场回调。
 - 本机每周两个断线补偿名额在角色间共享。另一个角色开本之前先按原主人处理未结局。首屏未开战失败不占名额，主档不能写入时保留撤销预扣标志，主档与本机记录都拒写时允许原地重试。已开战后缺少高清地块，保留相应区域的底图并间隔 5 秒后重试。
 - 正式代码索引见 [05 README](../../kaihuang-demo/party05/README.md)。地图资源按内容指纹缓存。存档页「下载全部」包含六图新增 611 张图，完整包 1,468 张图和 52 首音乐，约 396 MB。已下全可离线去未访问的区域，未缓存区域仍需联网。旧的本地演练数据不导入角色。

@@ -1,5 +1,9 @@
 # 《开荒》多人协作入口
 
+[人物与时装正式接入](STYLE-LIVE.md)记录角色组定稿、成就与限定领取边界。
+
+[流波海墟 B 档](LIUBO-B.md)记录正式入口周测和试玩清理。
+
 [六图正式接入](SIX-LIVE.md)更新了地图与正式角色的边界。两种开发工具都应在更改 `live/`、`chapters/` 或 `preview/` 共享源码时核对主构建。
 
 当前整合范围、独立试玩边界、构建和回归入口见[统一交接记录](INTEGRATION.md)。[Claude 使用说明](../../../CLAUDE.md)与 [Codex 使用说明](../../../AGENTS.md)共用同一份设计和任务登记。
@@ -13,6 +17,17 @@
 | 各组成果、交叉修改、合入次序 | [任务看板](BOARD.md) 和 [当前登记](tasks.json) |
 | 是否可以发布、出了问题怎么回退 | [发布清单](RELEASE.md) |
 | 实测与交接记录 | [进度](../PROGRESS.md)、[待办](../TODO.md)、[历史](../CHANGELOG.md) |
+
+## GitHub 并行回归
+
+Codex 与 Claude 共用[检查流程](../../../.github/workflows/kaihuang-regression.yml)和[完整用例表](regression.cjs)。开发分工仍按登记执行。检查由 GitHub Actions 在不同机器上运行，不会自行合并、推送主线或部署。
+
+1. 从主线整合、重建并核对差异，提交干净的候选。已获授权同步到 GitHub 时，推至独立的 `codex/kh-check/<任务号>` 分支。同名分支的新提交会取消上一轮检查，避免两个任务共用名字。分支名之外的普通推送不触发这套重测。
+2. 默认八台机器按已知耗时分配回归，另八台各跑流波一周的五队全自动、先夔和先蟹按键。含地形实绘的第 4 片用 Windows，其余机器使用 Linux。也可在 [Actions](https://github.com/sd1001902-cell/sd1001902/actions/workflows/kaihuang-regression.yml) 选择分支手动运行。只需全回归时可取消流波周测。
+3. 最终任务按当前提交[逐项校验](verify-shards.cjs)编号、入口哈希、参数、XP 和退出码，另[核对周测](verify-liubo.cjs)的 24 个文件和 120 场记录（传入 `--routes`），生成限时率与职业、周次分表。B 档差距由总控复核，不能拿脚本代替真人。任务结果文件保留 7 天，长期结论和运行链接写入交接档案。
+4. 机器中断时等该轮结束，选择“重新运行失败的作业”，保留同一提交已成功的分片。代码或游戏资源有改动则走新一轮。回归失败先复现、查原因，禁止删用例或放宽阈值。合入前再查主线，核对实际发布的游戏文件与验收提交一致。上线与读回仍按[发布清单](RELEASE.md)执行。
+
+本机继续支持 `node docs/kaihuang/team/regression.cjs --jobs=4` 全量运行。单片复现示例为 `node docs/kaihuang/team/regression.cjs --shard=4/8 --jobs=1`。使用 `--list` 查看清单。
 
 ## 每次开工
 
