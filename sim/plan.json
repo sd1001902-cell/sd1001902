@@ -1,1766 +1,4073 @@
 {
-"title": "近战距离加长 多种子对照",
+"title": "近战距离加长 整套回归",
 "shards": 14,
 "versions": {
 "n": {
-"ref": "6ec638a8d142ab227fc3010617926c92d54cef72"
-},
-"o": {
-"ref": "f760d2a1ec3ce2fa031dab0cc81ff87d821adf56"
+"ref": "a90e9e11d0186c43d90ba7779f82a91bab3da51e"
 }
 },
 "tasks": [
 {
-"name": "n_crown_00",
+"name": "000_ai-gear-test",
 "kind": "cmd",
 "ver": "n",
-"file": "zz-crown-0.cjs",
+"file": "ai-gear-test.cjs",
 "args": [
 "index.html"
 ],
 "env": {
 "XP": "0",
-"TZ": "UTC"
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob0-"
 },
-"sec": 22
+"sec": 14
 },
 {
-"name": "n_rider_00",
+"name": "001_arena-balance-test",
 "kind": "cmd",
 "ver": "n",
-"file": "zz-rider-0.cjs",
+"file": "arena-balance-test.cjs",
 "args": [
 "index.html"
 ],
 "env": {
 "XP": "0",
-"TZ": "UTC"
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob1-"
 },
-"sec": 30
+"sec": 14
 },
 {
-"name": "n_route_00",
+"name": "002_arrival-test",
 "kind": "cmd",
 "ver": "n",
-"file": "zz-route-0.cjs",
+"file": "arrival-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob2-"
+},
+"sec": 14
+},
+{
+"name": "003_auto-proc-test",
+"kind": "cmd",
+"ver": "n",
+"file": "auto-proc-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob3-"
+},
+"sec": 14
+},
+{
+"name": "004_auto-roll-test",
+"kind": "cmd",
+"ver": "n",
+"file": "auto-roll-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob4-"
+},
+"sec": 14
+},
+{
+"name": "005_basic-only-test",
+"kind": "cmd",
+"ver": "n",
+"file": "basic-only-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob5-"
+},
+"sec": 14
+},
+{
+"name": "006_battle-test",
+"kind": "cmd",
+"ver": "n",
+"file": "battle-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob6-"
+},
+"sec": 14
+},
+{
+"name": "007_beast-visual-test",
+"kind": "cmd",
+"ver": "n",
+"file": "beast-visual-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob7-"
+},
+"sec": 14
+},
+{
+"name": "008_bonds-test",
+"kind": "cmd",
+"ver": "n",
+"file": "bonds-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob8-"
+},
+"sec": 14
+},
+{
+"name": "009_boss-group-hud-test",
+"kind": "cmd",
+"ver": "n",
+"file": "boss-group-hud-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob9-"
+},
+"sec": 14
+},
+{
+"name": "010_boss-hp-test",
+"kind": "cmd",
+"ver": "n",
+"file": "boss-hp-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob10-"
+},
+"sec": 14
+},
+{
+"name": "011_boss-ui-test",
+"kind": "cmd",
+"ver": "n",
+"file": "boss-ui-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob11-"
+},
+"sec": 14
+},
+{
+"name": "012_bot-level-fit-test",
+"kind": "cmd",
+"ver": "n",
+"file": "bot-level-fit-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob12-"
+},
+"sec": 14
+},
+{
+"name": "013_bot-orange-test",
+"kind": "cmd",
+"ver": "n",
+"file": "bot-orange-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob13-"
+},
+"sec": 14
+},
+{
+"name": "014_build-test",
+"kind": "cmd",
+"ver": "n",
+"file": "build-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob14-"
+},
+"sec": 14
+},
+{
+"name": "015_burst-test",
+"kind": "cmd",
+"ver": "n",
+"file": "burst-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob15-"
+},
+"sec": 14
+},
+{
+"name": "016_channel-test",
+"kind": "cmd",
+"ver": "n",
+"file": "channel-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob16-"
+},
+"sec": 14
+},
+{
+"name": "017_city-view-test",
+"kind": "cmd",
+"ver": "n",
+"file": "city-view-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob17-"
+},
+"sec": 14
+},
+{
+"name": "018_class-gait-test",
+"kind": "cmd",
+"ver": "n",
+"file": "class-gait-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob18-"
+},
+"sec": 14
+},
+{
+"name": "019_cloud-test",
+"kind": "cmd",
+"ver": "n",
+"file": "cloud-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob19-"
+},
+"sec": 14
+},
+{
+"name": "020_controls-test",
+"kind": "cmd",
+"ver": "n",
+"file": "controls-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob20-"
+},
+"sec": 14
+},
+{
+"name": "021_core-bar-test",
+"kind": "cmd",
+"ver": "n",
+"file": "core-bar-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob21-"
+},
+"sec": 14
+},
+{
+"name": "022_core-states-test",
+"kind": "cmd",
+"ver": "n",
+"file": "core-states-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob22-"
+},
+"sec": 14
+},
+{
+"name": "023_council-tank-test",
+"kind": "cmd",
+"ver": "n",
+"file": "council-tank-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob23-"
+},
+"sec": 14
+},
+{
+"name": "024_court-elite-test",
+"kind": "cmd",
+"ver": "n",
+"file": "court-elite-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob24-"
+},
+"sec": 14
+},
+{
+"name": "025_court-pressure-test",
+"kind": "cmd",
+"ver": "n",
+"file": "court-pressure-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob25-"
+},
+"sec": 14
+},
+{
+"name": "026_court-progress-test",
+"kind": "cmd",
+"ver": "n",
+"file": "court-progress-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob26-"
+},
+"sec": 14
+},
+{
+"name": "027_court-separation-test",
+"kind": "cmd",
+"ver": "n",
+"file": "court-separation-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob27-"
+},
+"sec": 14
+},
+{
+"name": "028_crag-paths-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crag-paths-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob28-"
+},
+"sec": 14
+},
+{
+"name": "029_crag-visibility-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crag-visibility-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob29-"
+},
+"sec": 14
+},
+{
+"name": "030_crew-idle-hidden-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crew-idle-hidden-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob30-"
+},
+"sec": 14
+},
+{
+"name": "031_crew-progress-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crew-progress-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob31-"
+},
+"sec": 14
+},
+{
+"name": "032_crown-breach-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-breach-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob32-"
+},
+"sec": 14
+},
+{
+"name": "033_crown-breach-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-breach-test.cjs",
+"args": [
+"index.html",
+"--heroic",
+"--real-kit"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob33-"
+},
+"sec": 14
+},
+{
+"name": "034_crown-outer-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-outer-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob34-"
+},
+"sec": 14
+},
+{
+"name": "035_crown-palace-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-palace-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob35-"
+},
+"sec": 14
+},
+{
+"name": "036_crown-runs-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-runs-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob36-"
+},
+"sec": 14
+},
+{
+"name": "037_crown-siege-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-siege-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob37-"
+},
+"sec": 14
+},
+{
+"name": "038_crown-throne-ground-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-throne-ground-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob38-"
+},
+"sec": 14
+},
+{
+"name": "039_crown-transit-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-transit-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob39-"
+},
+"sec": 14
+},
+{
+"name": "040_dragon-tank-swap-test",
+"kind": "cmd",
+"ver": "n",
+"file": "dragon-tank-swap-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob40-"
+},
+"sec": 14
+},
+{
+"name": "041_dress-collection-test",
+"kind": "cmd",
+"ver": "n",
+"file": "dress-collection-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob41-"
+},
+"sec": 14
+},
+{
+"name": "042_dress-ui-test",
+"kind": "cmd",
+"ver": "n",
+"file": "dress-ui-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob42-"
+},
+"sec": 14
+},
+{
+"name": "043_earned-orange-test",
+"kind": "cmd",
+"ver": "n",
+"file": "earned-orange-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob43-"
+},
+"sec": 14
+},
+{
+"name": "044_expedition-health-test",
+"kind": "cmd",
+"ver": "n",
+"file": "expedition-health-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob44-"
+},
+"sec": 14
+},
+{
+"name": "045_expedition-own-table-test",
+"kind": "cmd",
+"ver": "n",
+"file": "expedition-own-table-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob45-"
+},
+"sec": 14
+},
+{
+"name": "046_field-view-test",
+"kind": "cmd",
+"ver": "n",
+"file": "field-view-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob46-"
+},
+"sec": 14
+},
+{
+"name": "047_fire-mage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "fire-mage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob47-"
+},
+"sec": 14
+},
+{
+"name": "048_five-map-test",
+"kind": "cmd",
+"ver": "n",
+"file": "five-map-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob48-"
+},
+"sec": 14
+},
+{
+"name": "049_friends-test",
+"kind": "cmd",
+"ver": "n",
+"file": "friends-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob49-"
+},
+"sec": 14
+},
+{
+"name": "050_fusion-test",
+"kind": "cmd",
+"ver": "n",
+"file": "fusion-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob50-"
+},
+"sec": 14
+},
+{
+"name": "051_gear-balance-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gear-balance-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob51-"
+},
+"sec": 14
+},
+{
+"name": "052_gear-parity-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gear-parity-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob52-"
+},
+"sec": 14
+},
+{
+"name": "053_gear-upgrade-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gear-upgrade-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob53-"
+},
+"sec": 14
+},
+{
+"name": "054_gift-settings-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gift-settings-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob54-"
+},
+"sec": 14
+},
+{
+"name": "055_gold-gift-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gold-gift-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob55-"
+},
+"sec": 14
+},
+{
+"name": "056_guild-parity-test",
+"kind": "cmd",
+"ver": "n",
+"file": "guild-parity-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob56-"
+},
+"sec": 14
+},
+{
+"name": "057_heroic-combat-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-combat-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob57-"
+},
+"sec": 14
+},
+{
+"name": "058_heroic-diary-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-diary-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob58-"
+},
+"sec": 14
+},
+{
+"name": "059_heroic-enrage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-enrage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob59-"
+},
+"sec": 14
+},
+{
+"name": "060_heroic-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob60-"
+},
+"sec": 14
+},
+{
+"name": "061_heroic-weekly-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-weekly-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob61-"
+},
+"sec": 14
+},
+{
+"name": "062_hollow-fight-test",
+"kind": "cmd",
+"ver": "n",
+"file": "hollow-fight-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob62-"
+},
+"sec": 14
+},
+{
+"name": "063_hollow-journey-test",
+"kind": "cmd",
+"ver": "n",
+"file": "hollow-journey-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob63-"
+},
+"sec": 14
+},
+{
+"name": "064_hunt-cues-test",
+"kind": "cmd",
+"ver": "n",
+"file": "hunt-cues-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob64-"
+},
+"sec": 14
+},
+{
+"name": "065_hunter-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "hunter-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob65-"
+},
+"sec": 14
+},
+{
+"name": "066_ice-mage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ice-mage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob66-"
+},
+"sec": 14
+},
+{
+"name": "067_independent-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "independent-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob67-"
+},
+"sec": 14
+},
+{
+"name": "068_key-cue-test",
+"kind": "cmd",
+"ver": "n",
+"file": "key-cue-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob68-"
+},
+"sec": 14
+},
+{
+"name": "069_keystone-affix-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-affix-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob69-"
+},
+"sec": 14
+},
+{
+"name": "070_keystone-boss-hp-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-boss-hp-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob70-"
+},
+"sec": 14
+},
+{
+"name": "071_keystone-bridge-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-bridge-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob71-"
+},
+"sec": 14
+},
+{
+"name": "072_keystone-corner-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-corner-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob72-"
+},
+"sec": 14
+},
+{
+"name": "073_keystone-districts-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-districts-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob73-"
+},
+"sec": 14
+},
+{
+"name": "074_keystone-flow-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-flow-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob74-"
+},
+"sec": 14
+},
+{
+"name": "075_keystone-guardians-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-guardians-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob75-"
+},
+"sec": 14
+},
+{
+"name": "076_keystone-high-boss-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-high-boss-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob76-"
+},
+"sec": 14
+},
+{
+"name": "077_keystone-mid-mechanics-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-mid-mechanics-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob77-"
+},
+"sec": 14
+},
+{
+"name": "078_keystone-pull-combat-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-pull-combat-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob78-"
+},
+"sec": 14
+},
+{
+"name": "079_keystone-pull-plan-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-pull-plan-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob79-"
+},
+"sec": 14
+},
+{
+"name": "080_keystone-records-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-records-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob80-"
+},
+"sec": 14
+},
+{
+"name": "081_keystone-roster-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-roster-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob81-"
+},
+"sec": 14
+},
+{
+"name": "082_keystone-save-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-save-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob82-"
+},
+"sec": 14
+},
+{
+"name": "083_keystone-social-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-social-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob83-"
+},
+"sec": 14
+},
+{
+"name": "084_keystone-star-input-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-star-input-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob84-"
+},
+"sec": 14
+},
+{
+"name": "085_keystone-star-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-star-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob85-"
+},
+"sec": 14
+},
+{
+"name": "086_keystone-thunder-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-thunder-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob86-"
+},
+"sec": 14
+},
+{
+"name": "087_keystone-trail-affix-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-trail-affix-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob87-"
+},
+"sec": 14
+},
+{
+"name": "088_keystone-trail-skip-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-trail-skip-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob88-"
+},
+"sec": 14
+},
+{
+"name": "089_keystone-ui-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-ui-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob89-"
+},
+"sec": 14
+},
+{
+"name": "090_kin-test",
+"kind": "cmd",
+"ver": "n",
+"file": "kin-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob90-"
+},
+"sec": 14
+},
+{
+"name": "091_kit-source-test",
+"kind": "cmd",
+"ver": "n",
+"file": "kit-source-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob91-"
+},
+"sec": 14
+},
+{
+"name": "092_ks-focus-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ks-focus-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob92-"
+},
+"sec": 14
+},
+{
+"name": "093_ks-neutral-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ks-neutral-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob93-"
+},
+"sec": 14
+},
+{
+"name": "094_kun-hunt-test",
+"kind": "cmd",
+"ver": "n",
+"file": "kun-hunt-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob94-"
+},
+"sec": 14
+},
+{
+"name": "095_land-atlas-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-atlas-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob95-"
+},
+"sec": 14
+},
+{
+"name": "096_land-bosses-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-bosses-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob96-"
+},
+"sec": 14
+},
+{
+"name": "097_land-counter-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-counter-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob97-"
+},
+"sec": 14
+},
+{
+"name": "098_land-fair-mechanics-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-fair-mechanics-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob98-"
+},
+"sec": 14
+},
+{
+"name": "099_land-forces-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-forces-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob99-"
+},
+"sec": 14
+},
+{
+"name": "100_land-progress-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-progress-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob100-"
+},
+"sec": 14
+},
+{
+"name": "101_landscape-test",
+"kind": "cmd",
+"ver": "n",
+"file": "landscape-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob101-"
+},
+"sec": 14
+},
+{
+"name": "102_legend-forms-test",
+"kind": "cmd",
+"ver": "n",
+"file": "legend-forms-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob102-"
+},
+"sec": 14
+},
+{
+"name": "103_legend-gift-test",
+"kind": "cmd",
+"ver": "n",
+"file": "legend-gift-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob103-"
+},
+"sec": 14
+},
+{
+"name": "104_legend-seal-test",
+"kind": "cmd",
+"ver": "n",
+"file": "legend-seal-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob104-"
+},
+"sec": 14
+},
+{
+"name": "105_legend-ui-test",
+"kind": "cmd",
+"ver": "n",
+"file": "legend-ui-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob105-"
+},
+"sec": 14
+},
+{
+"name": "106_leveling-test",
+"kind": "cmd",
+"ver": "n",
+"file": "leveling-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob106-"
+},
+"sec": 14
+},
+{
+"name": "107_live-atlas-loading-test",
+"kind": "cmd",
+"ver": "n",
+"file": "live-atlas-loading-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob107-"
+},
+"sec": 14
+},
+{
+"name": "108_live-atlas-test",
+"kind": "cmd",
+"ver": "n",
+"file": "live-atlas-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob108-"
+},
+"sec": 14
+},
+{
+"name": "109_live-boss-test",
+"kind": "cmd",
+"ver": "n",
+"file": "live-boss-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob109-"
+},
+"sec": 14
+},
+{
+"name": "110_live-liubo-test",
+"kind": "cmd",
+"ver": "n",
+"file": "live-liubo-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob110-"
+},
+"sec": 14
+},
+{
+"name": "111_live-water-test",
+"kind": "cmd",
+"ver": "n",
+"file": "live-water-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob111-"
+},
+"sec": 14
+},
+{
+"name": "112_live-wipe-test",
+"kind": "cmd",
+"ver": "n",
+"file": "live-wipe-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob112-"
+},
+"sec": 14
+},
+{
+"name": "113_live-youdu-test",
+"kind": "cmd",
+"ver": "n",
+"file": "live-youdu-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob113-"
+},
+"sec": 14
+},
+{
+"name": "114_low-hunter-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "low-hunter-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob114-"
+},
+"sec": 14
+},
+{
+"name": "115_low-paladin-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "low-paladin-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob115-"
+},
+"sec": 14
+},
+{
+"name": "116_map-guide-test",
+"kind": "cmd",
+"ver": "n",
+"file": "map-guide-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob116-"
+},
+"sec": 14
+},
+{
+"name": "117_march-alive-test",
+"kind": "cmd",
+"ver": "n",
+"file": "march-alive-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob117-"
+},
+"sec": 14
+},
+{
+"name": "118_meeting-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "meeting-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob118-"
+},
+"sec": 14
+},
+{
+"name": "119_melee-dodge-test",
+"kind": "cmd",
+"ver": "n",
+"file": "melee-dodge-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob119-"
+},
+"sec": 14
+},
+{
+"name": "120_meteor-surface-test",
+"kind": "cmd",
+"ver": "n",
+"file": "meteor-surface-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob120-"
+},
+"sec": 14
+},
+{
+"name": "121_meter-fights-test",
+"kind": "cmd",
+"ver": "n",
+"file": "meter-fights-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob121-"
+},
+"sec": 14
+},
+{
+"name": "122_meter-test",
+"kind": "cmd",
+"ver": "n",
+"file": "meter-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob122-"
+},
+"sec": 14
+},
+{
+"name": "123_mid-warrior-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "mid-warrior-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob123-"
+},
+"sec": 14
+},
+{
+"name": "124_mobile-care-test",
+"kind": "cmd",
+"ver": "n",
+"file": "mobile-care-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob124-"
+},
+"sec": 14
+},
+{
+"name": "125_mount-fit-test",
+"kind": "cmd",
+"ver": "n",
+"file": "mount-fit-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob125-"
+},
+"sec": 14
+},
+{
+"name": "126_mount-shared-test",
+"kind": "cmd",
+"ver": "n",
+"file": "mount-shared-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob126-"
+},
+"sec": 14
+},
+{
+"name": "127_night-atlas-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-atlas-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob127-"
+},
+"sec": 14
+},
+{
+"name": "128_night-bridge-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-bridge-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob128-"
+},
+"sec": 14
+},
+{
+"name": "129_night-chapel-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-chapel-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob129-"
+},
+"sec": 14
+},
+{
+"name": "130_night-court-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-court-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob130-"
+},
+"sec": 14
+},
+{
+"name": "131_night-districts-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-districts-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob131-"
+},
+"sec": 14
+},
+{
+"name": "132_night-input-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-input-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob132-"
+},
+"sec": 14
+},
+{
+"name": "133_night-life-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-life-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob133-"
+},
+"sec": 14
+},
+{
+"name": "134_night-manor-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-manor-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob134-"
+},
+"sec": 14
+},
+{
+"name": "135_night-terror-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-terror-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob135-"
+},
+"sec": 14
+},
+{
+"name": "136_night-throne-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-throne-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob136-"
+},
+"sec": 14
+},
+{
+"name": "137_offline-sw-test",
+"kind": "cmd",
+"ver": "n",
+"file": "offline-sw-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob137-"
+},
+"sec": 14
+},
+{
+"name": "138_orange-art-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-art-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob138-"
+},
+"sec": 14
+},
+{
+"name": "139_orange-spirits-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-spirits-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob139-"
+},
+"sec": 14
+},
+{
+"name": "140_orange-states-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-states-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob140-"
+},
+"sec": 14
+},
+{
+"name": "141_orange-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob141-"
+},
+"sec": 14
+},
+{
+"name": "142_orange-tier-preview-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-tier-preview-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob142-"
+},
+"sec": 14
+},
+{
+"name": "143_orange2-fx-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-fx-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob143-"
+},
+"sec": 14
+},
+{
+"name": "144_orange2-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob144-"
+},
+"sec": 14
+},
+{
+"name": "145_orange2-hunter-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-hunter-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob145-"
+},
+"sec": 14
+},
+{
+"name": "146_orange2-mage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-mage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob146-"
+},
+"sec": 14
+},
+{
+"name": "147_orange2-paladin-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-paladin-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob147-"
+},
+"sec": 14
+},
+{
+"name": "148_orange2-priest-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-priest-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob148-"
+},
+"sec": 14
+},
+{
+"name": "149_orange2-rogue-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-rogue-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob149-"
+},
+"sec": 14
+},
+{
+"name": "150_orange2-warrior-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-warrior-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob150-"
+},
+"sec": 14
+},
+{
+"name": "151_p0-test",
+"kind": "cmd",
+"ver": "n",
+"file": "p0-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob151-"
+},
+"sec": 14
+},
+{
+"name": "152_paladin-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "paladin-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob152-"
+},
+"sec": 14
+},
+{
+"name": "153_party-auto-test",
+"kind": "cmd",
+"ver": "n",
+"file": "party-auto-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob153-"
+},
+"sec": 14
+},
+{
+"name": "154_party-equality-test",
+"kind": "cmd",
+"ver": "n",
+"file": "party-equality-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob154-"
+},
+"sec": 14
+},
+{
+"name": "155_peach-art-test",
+"kind": "cmd",
+"ver": "n",
+"file": "peach-art-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob155-"
+},
+"sec": 14
+},
+{
+"name": "156_peach-voucher-test",
+"kind": "cmd",
+"ver": "n",
+"file": "peach-voucher-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob156-"
+},
+"sec": 14
+},
+{
+"name": "157_player-sex-test",
+"kind": "cmd",
+"ver": "n",
+"file": "player-sex-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob157-"
+},
+"sec": 14
+},
+{
+"name": "158_projectile-test",
+"kind": "cmd",
+"ver": "n",
+"file": "projectile-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob158-"
+},
+"sec": 14
+},
+{
+"name": "159_pvp-talents-test",
+"kind": "cmd",
+"ver": "n",
+"file": "pvp-talents-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob159-"
+},
+"sec": 14
+},
+{
+"name": "160_quick-lands-test",
+"kind": "cmd",
+"ver": "n",
+"file": "quick-lands-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob160-"
+},
+"sec": 14
+},
+{
+"name": "161_quick-night-test",
+"kind": "cmd",
+"ver": "n",
+"file": "quick-night-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob161-"
+},
+"sec": 14
+},
+{
+"name": "162_quick-rescue-test",
+"kind": "cmd",
+"ver": "n",
+"file": "quick-rescue-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob162-"
+},
+"sec": 14
+},
+{
+"name": "163_quiet-cooldowns-test",
+"kind": "cmd",
+"ver": "n",
+"file": "quiet-cooldowns-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob163-"
+},
+"sec": 14
+},
+{
+"name": "164_raid-experience-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-experience-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob164-"
+},
+"sec": 14
+},
+{
+"name": "165_raid-gates-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-gates-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob165-"
+},
+"sec": 14
+},
+{
+"name": "166_raid-gift-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-gift-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob166-"
+},
+"sec": 14
+},
+{
+"name": "167_raid-gifts-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-gifts-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob167-"
+},
+"sec": 14
+},
+{
+"name": "168_raid-growth-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-growth-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob168-"
+},
+"sec": 14
+},
+{
+"name": "169_raid-lands-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-lands-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob169-"
+},
+"sec": 14
+},
+{
+"name": "170_raid-order-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-order-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob170-"
+},
+"sec": 14
+},
+{
+"name": "171_raid-patrol-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-patrol-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob171-"
+},
+"sec": 14
+},
+{
+"name": "172_raid-pull-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-pull-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob172-"
+},
+"sec": 14
+},
+{
+"name": "173_raid-reset2-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-reset2-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob173-"
+},
+"sec": 14
+},
+{
+"name": "174_raid-strike-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-strike-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob174-"
+},
+"sec": 14
+},
+{
+"name": "175_raid-view-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-view-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob175-"
+},
+"sec": 14
+},
+{
+"name": "176_ratings-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ratings-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob176-"
+},
+"sec": 14
+},
+{
+"name": "177_rest-xp-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rest-xp-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob177-"
+},
+"sec": 14
+},
+{
+"name": "178_ret-attacks-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ret-attacks-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob178-"
+},
+"sec": 14
+},
+{
+"name": "179_ret-bar-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ret-bar-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob179-"
+},
+"sec": 14
+},
+{
+"name": "180_retreat-test",
+"kind": "cmd",
+"ver": "n",
+"file": "retreat-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob180-"
+},
+"sec": 14
+},
+{
+"name": "181_reunions-test",
+"kind": "cmd",
+"ver": "n",
+"file": "reunions-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob181-"
+},
+"sec": 14
+},
+{
+"name": "182_rewards-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rewards-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob182-"
+},
+"sec": 14
+},
+{
+"name": "183_rider-pursuit-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rider-pursuit-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob183-"
+},
+"sec": 14
+},
+{
+"name": "184_river-ambush-test",
+"kind": "cmd",
+"ver": "n",
+"file": "river-ambush-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob184-"
+},
+"sec": 14
+},
+{
+"name": "185_river-guide-test",
+"kind": "cmd",
+"ver": "n",
+"file": "river-guide-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob185-"
+},
+"sec": 14
+},
+{
+"name": "186_river-road-test",
+"kind": "cmd",
+"ver": "n",
+"file": "river-road-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob186-"
+},
+"sec": 14
+},
+{
+"name": "187_rogue-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rogue-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob187-"
+},
+"sec": 14
+},
+{
+"name": "188_rotation-holy-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rotation-holy-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob188-"
+},
+"sec": 14
+},
+{
+"name": "189_rotation-hunter-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rotation-hunter-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob189-"
+},
+"sec": 14
+},
+{
+"name": "190_rotation-mage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rotation-mage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob190-"
+},
+"sec": 14
+},
+{
+"name": "191_rotation-melee-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rotation-melee-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob191-"
+},
+"sec": 14
+},
+{
+"name": "192_saga-test",
+"kind": "cmd",
+"ver": "n",
+"file": "saga-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob192-"
+},
+"sec": 14
+},
+{
+"name": "193_save-test",
+"kind": "cmd",
+"ver": "n",
+"file": "save-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob193-"
+},
+"sec": 14
+},
+{
+"name": "194_seal-line-test",
+"kind": "cmd",
+"ver": "n",
+"file": "seal-line-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob194-"
+},
+"sec": 14
+},
+{
+"name": "195_skill-art-test",
+"kind": "cmd",
+"ver": "n",
+"file": "skill-art-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob195-"
+},
+"sec": 14
+},
+{
+"name": "196_skills-test",
+"kind": "cmd",
+"ver": "n",
+"file": "skills-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob196-"
+},
+"sec": 14
+},
+{
+"name": "197_sky-relay-test",
+"kind": "cmd",
+"ver": "n",
+"file": "sky-relay-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob197-"
+},
+"sec": 14
+},
+{
+"name": "198_spec-rule-test",
+"kind": "cmd",
+"ver": "n",
+"file": "spec-rule-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob198-"
+},
+"sec": 14
+},
+{
+"name": "199_spec-switch-test",
+"kind": "cmd",
+"ver": "n",
+"file": "spec-switch-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob199-"
+},
+"sec": 14
+},
+{
+"name": "200_spire-paths-test",
+"kind": "cmd",
+"ver": "n",
+"file": "spire-paths-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob200-"
+},
+"sec": 14
+},
+{
+"name": "201_star-scenes-test",
+"kind": "cmd",
+"ver": "n",
+"file": "star-scenes-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob201-"
+},
+"sec": 14
+},
+{
+"name": "202_suit-bot-stats-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-bot-stats-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob202-"
+},
+"sec": 14
+},
+{
+"name": "203_suit-effects-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-effects-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob203-"
+},
+"sec": 14
+},
+{
+"name": "204_suit-gift-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-gift-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob204-"
+},
+"sec": 14
+},
+{
+"name": "205_suit-half-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-half-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob205-"
+},
+"sec": 14
+},
+{
+"name": "206_suit-icons-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-icons-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob206-"
+},
+"sec": 14
+},
+{
+"name": "207_suit-ranks-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-ranks-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob207-"
+},
+"sec": 14
+},
+{
+"name": "208_suit-shape-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-shape-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob208-"
+},
+"sec": 14
+},
+{
+"name": "209_suit-stats-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-stats-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob209-"
+},
+"sec": 14
+},
+{
+"name": "210_suit-v2-holy-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-v2-holy-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob210-"
+},
+"sec": 14
+},
+{
+"name": "211_suit-v2-melee-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-v2-melee-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob211-"
+},
+"sec": 14
+},
+{
+"name": "212_suit-v2-ranged-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-v2-ranged-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob212-"
+},
+"sec": 14
+},
+{
+"name": "213_suits-ai-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suits-ai-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob213-"
+},
+"sec": 14
+},
+{
+"name": "214_suits-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suits-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob214-"
+},
+"sec": 14
+},
+{
+"name": "215_tactic-touch-test",
+"kind": "cmd",
+"ver": "n",
+"file": "tactic-touch-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob215-"
+},
+"sec": 14
+},
+{
+"name": "216_talent-test",
+"kind": "cmd",
+"ver": "n",
+"file": "talent-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob216-"
+},
+"sec": 14
+},
+{
+"name": "217_touch-test",
+"kind": "cmd",
+"ver": "n",
+"file": "touch-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob217-"
+},
+"sec": 14
+},
+{
+"name": "218_town-cloud-test",
+"kind": "cmd",
+"ver": "n",
+"file": "town-cloud-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob218-"
+},
+"sec": 14
+},
+{
+"name": "219_trial-meeting-test",
+"kind": "cmd",
+"ver": "n",
+"file": "trial-meeting-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob219-"
+},
+"sec": 14
+},
+{
+"name": "220_vault-test",
+"kind": "cmd",
+"ver": "n",
+"file": "vault-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob220-"
+},
+"sec": 14
+},
+{
+"name": "221_vfx-test",
+"kind": "cmd",
+"ver": "n",
+"file": "vfx-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob221-"
+},
+"sec": 14
+},
+{
+"name": "222_view-budget-test",
+"kind": "cmd",
+"ver": "n",
+"file": "view-budget-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob222-"
+},
+"sec": 14
+},
+{
+"name": "223_visual-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob223-"
+},
+"sec": 14
+},
+{
+"name": "224_visual-party-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-party-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob224-"
+},
+"sec": 14
+},
+{
+"name": "225_visual-score-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-score-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob225-"
+},
+"sec": 14
+},
+{
+"name": "226_visual-skills-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-skills-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob226-"
+},
+"sec": 14
+},
+{
+"name": "227_visual-warning-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-warning-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob227-"
+},
+"sec": 14
+},
+{
+"name": "228_war-attacks-test",
+"kind": "cmd",
+"ver": "n",
+"file": "war-attacks-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob228-"
+},
+"sec": 14
+},
+{
+"name": "229_war-bar-test",
+"kind": "cmd",
+"ver": "n",
+"file": "war-bar-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob229-"
+},
+"sec": 14
+},
+{
+"name": "230_war-fx-test",
+"kind": "cmd",
+"ver": "n",
+"file": "war-fx-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob230-"
+},
+"sec": 14
+},
+{
+"name": "231_warrior-card-test",
+"kind": "cmd",
+"ver": "n",
+"file": "warrior-card-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob231-"
+},
+"sec": 14
+},
+{
+"name": "232_warrior-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "warrior-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob232-"
+},
+"sec": 14
+},
+{
+"name": "233_weekly-test",
+"kind": "cmd",
+"ver": "n",
+"file": "weekly-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob233-"
+},
+"sec": 14
+},
+{
+"name": "234_workshop-test",
+"kind": "cmd",
+"ver": "n",
+"file": "workshop-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob234-"
+},
+"sec": 14
+},
+{
+"name": "235_world-automation-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-automation-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob235-"
+},
+"sec": 14
+},
+{
+"name": "236_world-controls-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-controls-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob236-"
+},
+"sec": 14
+},
+{
+"name": "237_world-day-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-day-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob237-"
+},
+"sec": 14
+},
+{
+"name": "238_world-growth-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-growth-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob238-"
+},
+"sec": 14
+},
+{
+"name": "239_world-south-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-south-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob239-"
+},
+"sec": 14
+},
+{
+"name": "240_world-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob240-"
+},
+"sec": 14
+},
+{
+"name": "241_wyrm-relay-test",
+"kind": "cmd",
+"ver": "n",
+"file": "wyrm-relay-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob241-"
+},
+"sec": 14
+},
+{
+"name": "242_youdu-cadence-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-cadence-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob242-"
+},
+"sec": 14
+},
+{
+"name": "243_youdu-depths-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-depths-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob243-"
+},
+"sec": 14
+},
+{
+"name": "244_youdu-front-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-front-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob244-"
+},
+"sec": 14
+},
+{
+"name": "245_youdu-learning-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-learning-test.cjs",
+"args": [
+"index.html",
+"--heroic"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob245-"
+},
+"sec": 14
+},
+{
+"name": "246_youdu-led-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-led-test.cjs",
+"args": [
+"index.html",
+"--heroic"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob246-"
+},
+"sec": 14
+},
+{
+"name": "247_youdu-mastery-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-mastery-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob247-"
+},
+"sec": 14
+},
+{
+"name": "248_youdu-position-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-position-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob248-"
+},
+"sec": 14
+},
+{
+"name": "249_youdu-relay-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-relay-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob249-"
+},
+"sec": 14
+},
+{
+"name": "250_youdu-role-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-role-test.cjs",
+"args": [],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob250-"
+},
+"sec": 14
+},
+{
+"name": "251_zhuolu-escort-test",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-escort-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob251-"
+},
+"sec": 14
+},
+{
+"name": "252_world-journey",
+"kind": "cmd",
+"ver": "n",
+"file": "world-journey.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob252-"
+},
+"sec": 14
+},
+{
+"name": "253_ridge-quests",
+"kind": "cmd",
+"ver": "n",
+"file": "ridge-quests.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob253-"
+},
+"sec": 14
+},
+{
+"name": "254_hollow-boundaries",
+"kind": "cmd",
+"ver": "n",
+"file": "hollow-boundaries.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob254-"
+},
+"sec": 14
+},
+{
+"name": "255_south-surface-quality",
+"kind": "cmd",
+"ver": "n",
+"file": "south-surface-quality.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob255-"
+},
+"sec": 14
+},
+{
+"name": "256_zhuolu-journey",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-journey.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob256-"
+},
+"sec": 14
+},
+{
+"name": "257_zhuolu-ride",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-ride.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob257-"
+},
+"sec": 14
+},
+{
+"name": "258_zhuolu-seams",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-seams.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob258-"
+},
+"sec": 14
+},
+{
+"name": "259_zhuolu-terrain",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-terrain.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob259-"
+},
+"sec": 14
+},
+{
+"name": "260_ridge-quests",
+"kind": "cmd",
+"ver": "n",
+"file": "ridge-quests.cjs",
+"args": [
+"index.html",
+"--alt"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob260-"
+},
+"sec": 14
+},
+{
+"name": "261_youdu-learning-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-learning-test.cjs",
+"args": [
+"index.html",
+"--heroic"
+],
+"env": {
+"XP": "5",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob261-"
+},
+"sec": 14
+},
+{
+"name": "262_crown-breach-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-breach-test.cjs",
+"args": [
+"index.html",
+"--real-kit"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob262-"
+},
+"sec": 14
+},
+{
+"name": "263_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"resume"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob263-"
+},
+"sec": 14
+},
+{
+"name": "264_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"normal"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob264-"
+},
+"sec": 14
+},
+{
+"name": "265_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"heroic"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob265-"
+},
+"sec": 14
+},
+{
+"name": "266_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"wipe"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob266-"
+},
+"sec": 14
+},
+{
+"name": "267_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"heroic-wipe"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob267-"
+},
+"sec": 14
+},
+{
+"name": "268_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
 "args": [
 "index.html",
 "route"
 ],
 "env": {
 "XP": "0",
-"TZ": "UTC"
+"TZ": "UTC",
+"PREFIX": "/tmp/khjob268-"
 },
-"sec": 65
-},
-{
-"name": "n_crown_01",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-1.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
+"sec": 14
 },
 {
-"name": "n_rider_01",
+"name": "269_youdu-release-test",
 "kind": "cmd",
 "ver": "n",
-"file": "zz-rider-1.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_01",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-1.cjs",
+"file": "youdu-release-test.cjs",
 "args": [
 "index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_02",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-2.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_02",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-2.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_02",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-2.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_03",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-3.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_03",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-3.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_03",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-3.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_04",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-4.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_04",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-4.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_04",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-4.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_05",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-5.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_05",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-5.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_05",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-5.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_06",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-6.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_06",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-6.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_06",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-6.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_07",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-7.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_07",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-7.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_07",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-7.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_08",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-8.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_08",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-8.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_08",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-8.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_09",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-9.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_09",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-9.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_09",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-9.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_10",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-10.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_10",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-10.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_10",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-10.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_crown_11",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-crown-11.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "n_rider_11",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-rider-11.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "n_route_11",
-"kind": "cmd",
-"ver": "n",
-"file": "zz-route-11.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "n_zhu_45119",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
+"heroic-route"
 ],
 "env": {
 "XP": "0",
 "TZ": "UTC",
-"SEED": "45119",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
+"PREFIX": "/tmp/khjob269-"
 },
-"sec": 9
-},
-{
-"name": "n_zhu_01207",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "1207",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_07331",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "7331",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_20261",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "20261",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_52813",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "52813",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_90417",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "90417",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_33071",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "33071",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_61603",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "61603",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_14549",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "14549",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_77801",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "77801",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_28001",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "28001",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_40289",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "40289",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_03119",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "3119",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_08887",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "8887",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_15013",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "15013",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_23917",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "23917",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_37123",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "37123",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_49999",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "49999",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_68111",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "68111",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "n_zhu_81223",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "81223",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_crown_00",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-0.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_00",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-0.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_00",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-0.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_01",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-1.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_01",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-1.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_01",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-1.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_02",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-2.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_02",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-2.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_02",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-2.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_03",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-3.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_03",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-3.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_03",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-3.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_04",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-4.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_04",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-4.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_04",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-4.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_05",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-5.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_05",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-5.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_05",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-5.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_06",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-6.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_06",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-6.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_06",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-6.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_07",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-7.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_07",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-7.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_07",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-7.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_08",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-8.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_08",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-8.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_08",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-8.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_09",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-9.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_09",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-9.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_09",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-9.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_10",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-10.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_10",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-10.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_10",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-10.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_crown_11",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-crown-11.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 22
-},
-{
-"name": "o_rider_11",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-rider-11.cjs",
-"args": [
-"index.html"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 30
-},
-{
-"name": "o_route_11",
-"kind": "cmd",
-"ver": "o",
-"file": "zz-route-11.cjs",
-"args": [
-"index.html",
-"route"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC"
-},
-"sec": 65
-},
-{
-"name": "o_zhu_45119",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "45119",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_01207",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "1207",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_07331",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "7331",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_20261",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "20261",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_52813",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "52813",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_90417",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "90417",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_33071",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "33071",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_61603",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "61603",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_14549",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "14549",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_77801",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "77801",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_28001",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "28001",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_40289",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "40289",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_03119",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "3119",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_08887",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "8887",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_15013",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "15013",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_23917",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "23917",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_37123",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "37123",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_49999",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "49999",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_68111",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "68111",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
-},
-{
-"name": "o_zhu_81223",
-"kind": "cmd",
-"ver": "o",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"env": {
-"XP": "0",
-"TZ": "UTC",
-"SEED": "81223",
-"BOSSES": "tq_zhurong",
-"HARD": "1"
-},
-"sec": 9
+"sec": 14
 }
 ]
 }
