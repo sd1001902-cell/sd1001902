@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="44fb696dae4e">
+<meta name="kh-ver" content="030d712082ea">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -47425,14 +47425,21 @@ txt(c,done?'已'+s.label:available?s.label:'清除守卫',x,y-90*Z-3*Math.sin(t*
 }
 const KH_VISTA_MATERIALS={
 night:{
-span01:'maps/d7a8a6d29d1f3c312453.webp',
+gateWall:'maps/0211ec062227cb4e4f21.webp',
+cellar:'maps/ecc729f2334c8aedd0fd.webp',
+roses:'maps/23b66dee6fcc5bbd1f6d.webp',
+atelier:'maps/abe050cce3ff5eeb0140.webp',
+barracks:'maps/2c3ec0e3fc11f973cad4.webp',
+memorial:'maps/ad900b4e6f12a851ec2a.webp',
+sentinel:'maps/03653e6c78a0c904ad10.webp',
+span01:'maps/417eaf8594b39fc3de3f.webp',
 hunt01:'maps/5fe73be93a398c44c23c.webp',
 market01:'maps/06f1ffc5b73495019611.webp',
 canal01:'maps/1827a2c2a4f00e30f5fa.webp',
 banquet01:'maps/62726cebcddbce0a7f51.webp',
 mirror01:'maps/94daa2f85729f5553552.webp',
 choir01:'maps/bea08f43b1fe69a5d078.webp',
-royal01:'maps/464ecb1ad61a103938a4.webp',
+royal01:'maps/64e93063902edf87c635.webp',
 dome:'maps/4bb43d8b1579aa60295c.webp',
 sky:'maps/3838282610319bb3a8d8.webp',
 maw:'maps/99cfb67ee1cfcb35fe6a.webp',
@@ -48477,7 +48484,7 @@ SCENE.lim={x0:-m.w/2-72,x1:m.w/2+85,y0:-m.h/2-355,y1:m.h/2+170};
 SCENE.props=[];SCENE.tiles={bs,streets:new Map(),panels:new Map(),looks:{}};
 }
 const z=ntZoneAt(m,G.player.x,G.player.y);
-if(z)khVistaPic(G,Math.ceil(z.id/4));
+if(z)ntSpirePanel(G,z);
 }
 function walls(c,G,W,x0,y0,x1,y1){
 const h=W.a==='h',v=W.at;
@@ -48926,13 +48933,33 @@ c.beginPath();c.ellipse(x,y,petals?5:1.5+s,petals?1+Math.abs(Math.cos(a))*2:2+3*
 }
 c.restore()
 }
-function ntSpirePlate(S,z,img){
-let cv=S.streets.get(z.id);
-if(cv){S.streets.delete(z.id);S.streets.set(z.id,cv);return cv}
-const [sx,sy,sw,sh]=ntSpireCrop(img,(z.id-1)%4),cut=Math.ceil(sh*KH_SPIRE_TOP[z.id-1]);
+const NT_SPIRE_PANELS={
+1:['gateWall',266,462],5:['cellar',225],7:['roses',238],8:['atelier',220],
+10:['barracks',220],12:['memorial',233],15:['sentinel',254]
+};
+function ntSpirePanel(g,z){
+const spec=g.crown&&NT_SPIRE_PANELS[z.id];
+if(spec){
+const pic=khVistaPic(g,spec[0]);
+if(pic)return pic
+}
+return khVistaPic(g,Math.ceil(z.id/4))
+}
+function ntSpireLayer(g,z,img){
+const spec=g.crown&&NT_SPIRE_PANELS[z.id];
+if(spec&&img===khVistaBooks.get(g)?.[spec[0]]?.img){
+const x=spec[2]||0;
+return [x,0,img.naturalWidth-x,img.naturalHeight,spec[1]]
+}
+const box=ntSpireCrop(img,(z.id-1)%4);
+return [...box,Math.ceil(box[3]*KH_SPIRE_TOP[z.id-1])]
+}
+function ntSpirePlate(S,g,z,img){
+const hit=S.streets.get(z.id);
+if(hit?.img===img){S.streets.delete(z.id);S.streets.set(z.id,hit);return hit.cv}
+const [sx,sy,sw,sh,cut]=ntSpireLayer(g,z,img);
 const spread=74,w=z.w+spread*2,h=z.h;
-const sc=Math.min(FX.low?.61:.84,1370/w);
-cv=mkCv(w*sc,h*KY*sc);
+const cv=mkCv(sw,sh-cut);
 const c=cv.getContext('2d');
 c.scale(cv.width/w,cv.height/h);
 c.drawImage(img,sx,sy+cut,sw,sh-cut,0,0,w,h);
@@ -48946,14 +48973,18 @@ const x=dir>0?0:w;
 c.fillStyle=khVistaBand(c,x,0,x+dir*spread*2,0,'#000','#0000');
 c.fillRect(dir>0?0:w-2*spread,0,2*spread,h)
 }
-S.streets.set(z.id,cv);
-while(S.streets.size>6)S.streets.delete(S.streets.keys().next().value);
+S.streets.set(z.id,{img,cv});
+while(S.streets.size>6){
+const old=S.streets.keys().next().value,key=NT_SPIRE_PANELS[old]?.[0],book=khVistaBooks.get(g);
+if(key&&book?.[key]?.img===S.streets.get(old).img)delete book[key];
+S.streets.delete(old)
+}
 return cv
 }
 function ntSpireFacade(c,g,z,img){
 const left=z.x-z.w/2,edge=z.y-z.h/2;
 if(!img||CAM.y<edge-60)return;
-const [sx,sy,sw,sh]=ntSpireCrop(img,(z.id-1)%4),cut=Math.ceil(sh*KH_SPIRE_TOP[z.id-1]);
+const [sx,sy,sw,sh,cut]=ntSpireLayer(g,z,img);
 const roof=Math.min(470,z.w*cut/sw/KY),gate=g.map.walls.find(w=>w.a==='h'&&edge===w.at&&Math.abs(w.gate.c-z.x)<z.w/2);
 c.save();c.translate(left,edge);
 if(gate){
@@ -48961,8 +48992,9 @@ const L=gate.gate.c-left,B=gate.gate.w/2+6;
 c.beginPath();c.moveTo(0,0);c.lineTo(L-B,0);c.lineTo(L-B-82,-roof);c.lineTo(0,-roof);
 c.moveTo(L+B,0);c.lineTo(z.w,0);c.lineTo(z.w,-roof);c.lineTo(L+B+82,-roof);c.clip();
 }
-c.globalAlpha=clamp((CAM.y-edge+60)/180,0,1);
-c.drawImage(img,sx,sy,sw,cut,0,-roof,z.w,roof+1);
+c.globalAlpha=clamp((CAM.y-edge+60)/(gate?180:60),0,1);
+const inset=sy===0?74:0;
+c.drawImage(img,sx+sw*inset/(z.w+2*inset),sy,sw*z.w/(z.w+2*inset),cut,0,-roof,z.w,roof+1);
 c.fillStyle=khVistaBand(c,0,-roof,0,-roof*.66,'#111327bb','#11132700');c.fillRect(0,-roof,z.w,roof);
 c.restore()
 }
@@ -49136,9 +49168,13 @@ c.fillRect(z.x-z.w/2,z.y-960,z.w,1920)
 for(const z of seen){
 if(z.id===17||z.id===2)continue;
 const l=z.x-z.w/2,u=z.y-960;
-const sheet=Math.ceil(z.id/4),img=khVistaPic(g,sheet);
+const sheet=Math.ceil(z.id/4),img=ntSpirePanel(g,z);
 if(img){
-c.drawImage(ntSpirePlate(S,z,img),l-74,u,z.w+148,1920);
+c.drawImage(ntSpirePlate(S,g,z,img),l-74,u,z.w+148,1920);
+if(z.id===1&&g.crown&&x0<l&&img===khVistaBooks.get(g)?.gateWall?.img){
+c.drawImage(img,0,0,462,941,l-610,u,611,1920);
+c.fillStyle='#08132c52';c.fillRect(l-610,u,611,1920)
+}
 }else{
 const stale=khVistaBooks.get(g)?.[sheet]?.retry&&ntRelicArt(S,z.id);
 if(stale){
@@ -49161,7 +49197,9 @@ if(d.dome&&x1>=d.x1)ntSpireDome(c,d,sky)
 const yard=x1>=950&&x0<=3250&&y1>0&&y0<1920&&ntYardGround(c,g,S);
 for(const z of seen){
 if(z.id===11&&yard)continue;
-if(z.id!==17&&z.id!==2&&z.y-960>y0)ntSpireFacade(c,g,z,khVistaPic(g,Math.ceil(z.id/4)));
+if(z.id!==17&&z.id!==2&&z.y-960>y0&&!(g.crown&&z.y>0&&NT_SPIRE_PANELS[z.id])){
+ntSpireFacade(c,g,z,ntSpirePanel(g,z))
+}
 const a=m.arenas.find(a=>a.zone===z.id);
 if(a&&!g.crown)ntSpireArena(c,g,a);
 ntSpireAir(c,g,z)
@@ -49870,6 +49908,10 @@ c.globalCompositeOperation='destination-out';
 c.fillStyle=khVistaBand(c,x0,0,2830,0,'#000','#0000');c.fillRect(x0,y0,146,h);
 return cn
 }
+function rqCryptLights(c,g){
+const glows=[[4348,508],[5101,508],[4720,277],[4027,695],[5440,695],[4720,980]];
+glows.forEach(([x,y],i)=>rqGlow(c,x,y,i===5?315:141,'#ffad53',.117+.037*Math.sin(g.t*4.3+i),1.5))
+}
 function rqLandscape(c,g,S,x0,y0,x1,y1){
 const q=g.rideQuest;
 const grave=khVistaPic(g,'grave'),street=khVistaPic(g,'street'),crypt=khVistaPic(g,'crypt'),road=khVistaPic(g,'road'),brook=khVistaPic(g,'brook'),stock=khVistaPic(g,'stock');
@@ -49888,8 +49930,7 @@ if(X||Y){c.fillStyle='#090c2299';c.fillRect(0,0,w,h)}
 c.restore()
 }
 c.fillStyle='#14133345';c.fillRect(4720-w/2,150,w,h);
-const glows=[[4348,508],[5101,508],[4720,277],[4027,695],[5440,695],[4720,980]];
-glows.forEach(([x,y],i)=>rqGlow(c,x,y,i===5?315:141,'#ffad53',.117+.037*Math.sin(g.t*4.3+i),1.5))
+rqCryptLights(c,g)
 }
 }else if(grave&&street&&road&&brook&&stock){
 if(!S.rqBank)S.rqBank=rqBakeBanks(g,street,grave,road,brook,stock);
@@ -50400,10 +50441,28 @@ return true;
 }
 const CROWN_PLATE={2:'span01',3:'hunt01',4:'market01',6:'banquet01',9:'mirror01',13:'crypt',14:'choir01',16:'royal01'};
 const crownSheets=new WeakMap();
-function crownTile(img){
+function crownTile(img,id){
 if(crownSheets.has(img))return crownSheets.get(img);
-const w=img.naturalWidth,h=img.naturalHeight,cv=mkCv(w,h),c=cv.getContext('2d');
-c.drawImage(img,0,0);c.globalCompositeOperation='destination-in';
+const w=img.naturalWidth,srcH=img.naturalHeight;
+const h=id===4?Math.round(srcH*2062/1920):id===13?Math.round(srcH*1920/1540):srcH;
+const cv=mkCv(w,h),c=cv.getContext('2d');
+if(id===4){
+const t=Math.round(srcH*.8);
+c.drawImage(img,0,0,w,t,0,0,w,t);
+c.drawImage(img,0,t,w,srcH-t,0,t,w,h-t)
+}else if(id===13){
+const t=Math.round(srcH*150/1540),bottom=t+srcH;
+c.drawImage(img,0,t);
+c.save();c.scale(1,-1);c.drawImage(img,0,-t);c.drawImage(img,0,-bottom-srcH);c.restore();
+c.fillStyle='#090c2299';c.fillRect(0,0,w,t);c.fillRect(0,bottom,w,h-bottom);
+c.fillStyle='#14133345';c.fillRect(0,t,w,srcH)
+}else{
+c.drawImage(img,0,0);
+if(id===2||id===16){
+c.fillStyle=id===2?'#12193024':'#15112624';c.fillRect(0,0,w,h)
+}
+}
+c.globalCompositeOperation='destination-in';
 const gr=c.createLinearGradient(0,0,w,0);
 for(const [p,a] of [[0,0],[.035,.4],[.082,1],[.918,1],[.965,.4],[1,0]])gr.addColorStop(p,'rgba(0,0,0,'+a+')');
 c.fillStyle=gr;c.fillRect(0,0,w,h);crownSheets.set(img,cv);return cv
@@ -50425,17 +50484,19 @@ if(!key||z.y-960>=y1||z.y+960<=y0||z.x+z.w/2+200<x0||z.x-z.w/2-200>x1)continue;
 const img=khVistaPic(g,key);
 c.save();c.beginPath();c.rect(-7000,z.y-960,14000,1920);c.clip();
 if(z.id===13){
-if(g.rideQuest?.phase==='crypt')rqLandscape(c,g,S,x0,y0,x1,y1);
-else if(img&&ntLifeFlags(g).rider)c.drawImage(crownTile(img),3770,150,1900,1540);
+if(img&&(g.rideQuest?.phase==='crypt'||ntLifeFlags(g).rider)){
+c.drawImage(crownTile(img,z.id),3770,0,1900,1920);
+rqCryptLights(c,g)
+}
 }else{
-let w=z.w+(z.id<=4?200:330),h=z.id===2?2640:1920;
+let w=z.w+(z.id<=4?200:330),h=z.id===2?2640:z.id===4?2062:1920;
 let top=z.y+(z.id===2?-1240:z.id===4?-1102:-960);
 if(img&&z.id===16){
-const tex=crownTile(img),cut=Math.round(tex.height*.58),line=CROWN_HALL.line-z.y;
+const tex=crownTile(img,z.id),cut=Math.round(tex.height*.58),line=CROWN_HALL.line-z.y;
 c.drawImage(tex,0,0,tex.width,cut,z.x-w/2,z.y-960,w,960+line+.6);
 c.drawImage(tex,0,cut,tex.width,tex.height-cut,z.x-w/2,z.y+line,w,960-line);
 }else if(img){
-const tex=crownTile(img),x=z.x-w/2;
+const tex=crownTile(img,z.id),x=z.x-w/2;
 const centered=Math.abs(CAM.x-z.x)<z.w/2&&Math.abs(CAM.y-z.y)<960;
 if(!centered||khSampleMode(g)==='dragon'||!khPilotPan(c,0,tex,x,top,w,h))c.drawImage(tex,x,top,w,h)
 }
@@ -50443,6 +50504,18 @@ if(z.id<=4)crownOuter(c,g,z,x0,y0,x1,y1);
 else crownPalace(c,g,z,x0,y0,x1,y1)
 }
 c.restore();
+}
+if(y0<0&&CAM.y>-60)for(const z of g.map.zones){
+if(z.y<0||z.x-z.w/2>=x1||z.x+z.w/2<=x0)continue;
+if(NT_SPIRE_PANELS[z.id])ntSpireFacade(c,g,z,ntSpirePanel(g,z));
+if(z.id===2){
+const bridge=khVistaPic(g,'span01');
+if(!bridge)continue;
+c.save();c.globalAlpha=clamp((CAM.y+60)/60,0,1);
+c.drawImage(bridge,0,0,bridge.naturalWidth,bridge.naturalHeight*280/2640,z.x-z.w/2,-470,z.w,471);
+c.fillStyle=khVistaBand(c,0,-470,0,0,'#0d1229eb','#12193024');c.fillRect(z.x-z.w/2,-470,z.w,471);
+c.restore()
+}
 }
 }
 function crownZoom(g,x,y,z,near){

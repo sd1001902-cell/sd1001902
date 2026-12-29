@@ -130,6 +130,10 @@ function rqBakeBanks(g,street,grave,road,water,stock){
   c.fillStyle=khVistaBand(c,x0,0,2830,0,'#000','#0000');c.fillRect(x0,y0,146,h);
   return cn
 }
+function rqCryptLights(c,g){
+  const glows=[[4348,508],[5101,508],[4720,277],[4027,695],[5440,695],[4720,980]];
+  glows.forEach(([x,y],i)=>rqGlow(c,x,y,i===5?315:141,'#ffad53',.117+.037*Math.sin(g.t*4.3+i),1.5))
+}
 function rqLandscape(c,g,S,x0,y0,x1,y1){
   const q=g.rideQuest;
   const grave=khVistaPic(g,'grave'),street=khVistaPic(g,'street'),crypt=khVistaPic(g,'crypt'),road=khVistaPic(g,'road'),brook=khVistaPic(g,'brook'),stock=khVistaPic(g,'stock');
@@ -148,8 +152,7 @@ function rqLandscape(c,g,S,x0,y0,x1,y1){
         c.restore()
       }
       c.fillStyle='#14133345';c.fillRect(4720-w/2,150,w,h);
-      const glows=[[4348,508],[5101,508],[4720,277],[4027,695],[5440,695],[4720,980]];
-      glows.forEach(([x,y],i)=>rqGlow(c,x,y,i===5?315:141,'#ffad53',.117+.037*Math.sin(g.t*4.3+i),1.5))
+      rqCryptLights(c,g)
     }
   }else if(grave&&street&&road&&brook&&stock){
     if(!S.rqBank)S.rqBank=rqBakeBanks(g,street,grave,road,brook,stock);

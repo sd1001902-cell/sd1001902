@@ -1,6 +1,13 @@
 // 战场图由实际房间和通路投影。每次进本独立持有图片，异步请求不写入存档或战斗状态。
 const KH_VISTA_MATERIALS={
   night:{
+    gateWall:'@@base64(art/lands/spire/gatewall.webp)@@',
+    cellar:'@@base64(art/lands/spire/cellar.webp)@@',
+    roses:'@@base64(art/lands/spire/roses.webp)@@',
+    atelier:'@@base64(art/lands/spire/atelier.webp)@@',
+    barracks:'@@base64(art/lands/spire/barracks.webp)@@',
+    memorial:'@@base64(art/lands/spire/memorial.webp)@@',
+    sentinel:'@@base64(art/lands/spire/sentinel.webp)@@',
     span01:'@@base64(art/lands/spire/span01.webp)@@',
     hunt01:'@@base64(art/lands/spire/hunt01.webp)@@',
     market01:'@@base64(art/lands/spire/market01.webp)@@',

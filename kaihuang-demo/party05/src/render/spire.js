@@ -24,14 +24,36 @@ function ntSpireAir(c,g,z){
   }
   c.restore()
 }
-// 石板本身在区界略微重叠，淡出只在预绘执行一次。街道相接处没有隐形墙。
-function ntSpirePlate(S,z,img){
-  let cv=S.streets.get(z.id);
-  if(cv){S.streets.delete(z.id);S.streets.set(z.id,cv);return cv}
-  const [sx,sy,sw,sh]=ntSpireCrop(img,(z.id-1)%4),cut=Math.ceil(sh*KH_SPIRE_TOP[z.id-1]);
+// 独立画幅以实际墙脚分层。四格图保留给旧场景和图片加载期间使用。
+// 第三个数是入口石栏右缘，左边的城堡远景单独绘制。
+const NT_SPIRE_PANELS={
+  1:['gateWall',266,462],5:['cellar',225],7:['roses',238],8:['atelier',220],
+  10:['barracks',220],12:['memorial',233],15:['sentinel',254]
+};
+function ntSpirePanel(g,z){
+  const spec=g.crown&&NT_SPIRE_PANELS[z.id];
+  if(spec){
+    const pic=khVistaPic(g,spec[0]);
+    if(pic)return pic
+  }
+  return khVistaPic(g,Math.ceil(z.id/4))
+}
+function ntSpireLayer(g,z,img){
+  const spec=g.crown&&NT_SPIRE_PANELS[z.id];
+  if(spec&&img===khVistaBooks.get(g)?.[spec[0]]?.img){
+    const x=spec[2]||0;
+    return [x,0,img.naturalWidth-x,img.naturalHeight,spec[1]]
+  }
+  const box=ntSpireCrop(img,(z.id-1)%4);
+  return [...box,Math.ceil(box[3]*KH_SPIRE_TOP[z.id-1])]
+}
+// 缓存只烘焙一次原尺寸地面，避免小图先放大、再缩小。图源切换时替换同区旧缓存。
+function ntSpirePlate(S,g,z,img){
+  const hit=S.streets.get(z.id);
+  if(hit?.img===img){S.streets.delete(z.id);S.streets.set(z.id,hit);return hit.cv}
+  const [sx,sy,sw,sh,cut]=ntSpireLayer(g,z,img);
   const spread=74,w=z.w+spread*2,h=z.h;
-  const sc=Math.min(FX.low?.61:.84,1370/w);
-  cv=mkCv(w*sc,h*KY*sc);
+  const cv=mkCv(sw,sh-cut);
   const c=cv.getContext('2d');
   c.scale(cv.width/w,cv.height/h);
   c.drawImage(img,sx,sy+cut,sw,sh-cut,0,0,w,h);
@@ -45,14 +67,19 @@ function ntSpirePlate(S,z,img){
     c.fillStyle=khVistaBand(c,x,0,x+dir*spread*2,0,'#000','#0000');
     c.fillRect(dir>0?0:w-2*spread,0,2*spread,h)
   }
-  S.streets.set(z.id,cv);
-  while(S.streets.size>6)S.streets.delete(S.streets.keys().next().value);
+  S.streets.set(z.id,{img,cv});
+  // 离开远处街区时连同独立原图一起释放，通用图集由其余街区共享。
+  while(S.streets.size>6){
+    const old=S.streets.keys().next().value,key=NT_SPIRE_PANELS[old]?.[0],book=khVistaBooks.get(g);
+    if(key&&book?.[key]?.img===S.streets.get(old).img)delete book[key];
+    S.streets.delete(old)
+  }
   return cv
 }
 function ntSpireFacade(c,g,z,img){
   const left=z.x-z.w/2,edge=z.y-z.h/2;
   if(!img||CAM.y<edge-60)return;
-  const [sx,sy,sw,sh]=ntSpireCrop(img,(z.id-1)%4),cut=Math.ceil(sh*KH_SPIRE_TOP[z.id-1]);
+  const [sx,sy,sw,sh,cut]=ntSpireLayer(g,z,img);
   const roof=Math.min(470,z.w*cut/sw/KY),gate=g.map.walls.find(w=>w.a==='h'&&edge===w.at&&Math.abs(w.gate.c-z.x)<z.w/2);
   c.save();c.translate(left,edge);
   if(gate){
@@ -61,8 +88,10 @@ function ntSpireFacade(c,g,z,img){
     c.beginPath();c.moveTo(0,0);c.lineTo(L-B,0);c.lineTo(L-B-82,-roof);c.lineTo(0,-roof);
     c.moveTo(L+B,0);c.lineTo(z.w,0);c.lineTo(z.w,-roof);c.lineTo(L+B+82,-roof);c.clip();
   }
-  c.globalAlpha=clamp((CAM.y-edge+60)/180,0,1);
-  c.drawImage(img,sx,sy,sw,cut,0,-roof,z.w,roof+1);
+  c.globalAlpha=clamp((CAM.y-edge+60)/(gate?180:60),0,1);
+  // 立面与地面采用同一横向采样比例，墙脚灯影不会错开。
+  const inset=sy===0?74:0;
+  c.drawImage(img,sx+sw*inset/(z.w+2*inset),sy,sw*z.w/(z.w+2*inset),cut,0,-roof,z.w,roof+1);
   c.fillStyle=khVistaBand(c,0,-roof,0,-roof*.66,'#111327bb','#11132700');c.fillRect(0,-roof,z.w,roof);
   c.restore()
 }
@@ -240,10 +269,15 @@ function ntSpireGround(c,g,S,x0,y0,x1,y1){
   for(const z of seen){
     if(z.id===17||z.id===2)continue;
     const l=z.x-z.w/2,u=z.y-960;
-    const sheet=Math.ceil(z.id/4),img=khVistaPic(g,sheet);
+    const sheet=Math.ceil(z.id/4),img=ntSpirePanel(g,z);
 
     if(img){
-      c.drawImage(ntSpirePlate(S,z,img),l-74,u,z.w+148,1920);
+      c.drawImage(ntSpirePlate(S,g,z,img),l-74,u,z.w+148,1920);
+      if(z.id===1&&g.crown&&x0<l&&img===khVistaBooks.get(g)?.gateWall?.img){
+        // 石栏、云塔与门楼固定在同一世界坐标，远景不跟随镜头拉伸。
+        c.drawImage(img,0,0,462,941,l-610,u,611,1920);
+        c.fillStyle='#08132c52';c.fillRect(l-610,u,611,1920)
+      }
     }else{
       // 等待新分区原画时沿用本区底色；解码失败整区使用备用原画，避免街道铺满相同地砖。
       const stale=khVistaBooks.get(g)?.[sheet]?.retry&&ntRelicArt(S,z.id);
@@ -267,7 +301,9 @@ function ntSpireGround(c,g,S,x0,y0,x1,y1){
   const yard=x1>=950&&x0<=3250&&y1>0&&y0<1920&&ntYardGround(c,g,S);
   for(const z of seen){
     if(z.id===11&&yard)continue;
-    if(z.id!==17&&z.id!==2&&z.y-960>y0)ntSpireFacade(c,g,z,khVistaPic(g,Math.ceil(z.id/4)));
+    if(z.id!==17&&z.id!==2&&z.y-960>y0&&!(g.crown&&z.y>0&&NT_SPIRE_PANELS[z.id])){
+      ntSpireFacade(c,g,z,ntSpirePanel(g,z))
+    }
     const a=m.arenas.find(a=>a.zone===z.id);
     if(a&&!g.crown)ntSpireArena(c,g,a);
     ntSpireAir(c,g,z)

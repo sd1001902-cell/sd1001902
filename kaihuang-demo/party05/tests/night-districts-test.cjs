@@ -8,6 +8,7 @@ if(root)fs.mkdirSync(root,{recursive:true});
 function Image(){
   const img=new NativeImage(),set=Object.getOwnPropertyDescriptor(NativeImage.prototype,'src').set;
   Object.defineProperty(img,'src',{set(url){
+    if(url.startsWith('data:image/webp;base64,'))return set.call(img,url);
     assert.match(url,/^maps\/[0-9a-f]{20}\.webp$/);
     const data=fs.readFileSync(require('node:path').join(require('node:path').dirname(process.argv[2]||'index.html'),url));
     assert(url.includes(require('node:crypto').createHash('sha256').update(data).digest('hex').slice(0,20)));
@@ -97,12 +98,12 @@ async function run(){
       assert(!retry&&decoded.has(img)&&img.complete&&img.naturalWidth>=1254&&img.naturalHeight>=621,
         name+' 实景未解码或尺寸错误 '+key);
     }
-    // 街区用四宫格烘焙。桥和龙巢单独绘制，马厩另有水面与跑道合成层。
+    // 街区优先用独立画幅，四宫格作后备。桥和龙巢单独绘制，马厩另有水面与跑道合成层。
     function painted(img,what){
       assert(img&&drawn.has(img),name+' 未实际绘制 '+what);
       if(img.getContext)assert.equal(img.getContext('2d').getImageData(img.width>>1,img.height>>1,1,1).data[3],255,name+' 底图中心透明');
     }
-    if(id!==2&&id!==17)painted(S.streets.get(id),'街区');
+    if(id!==2&&id!==17)painted(S.streets.get(id)?.cv,'街区');
     if(CROWN_PLATE[id])painted(crownSheets.get(book[CROWN_PLATE[id]]?.img),CROWN_PLATE[id]);
     if(id===11)painted(S.yard,'演武场');
     if(id===17){
@@ -116,17 +117,26 @@ async function run(){
       // 街区原画未到或解码失败。逐帧检查等待时没有重复贴片，回退后只画一张完整街区。
       const sheet=Math.ceil(id/4),page=book[sheet],z=m.zones[id-1],drawn=[];
       const draw=()=>ntSpireGround(CX,g,S,z.x-90,z.y-90,z.x+90,z.y+90);
+      const key=NT_SPIRE_PANELS[id][0],full=book[key],low=FX.low;
       try{
+        const hit=S.streets.get(id);
+        assert.equal(hit.img,full.img);
+        assert(hit.cv.width>=1200&&hit.cv.height>=660,z.n+' 未取到完整地面');
+        FX.low=!low;draw();FX.low=low;draw();
+        assert.equal(S.streets.get(id),hit,'切换画质应复用原尺寸地面');
+        book[key]={img:{complete:false},retry:NOW+15};
+        draw();assert.equal(S.streets.get(id).img,page.img,'独立画幅失败时应使用分区图集');
         book[sheet]={img:{complete:false}};
         CX.drawImage=function(img,...args){drawn.push([img,...args]);return drawImage.call(this,img,...args)};
-        draw();assert(!drawn.some(v=>v[0]===S.streets.get(id)),'等待时不应重复贴地砖');
+        draw();assert(!drawn.some(v=>v[0]===S.streets.get(id)?.cv),'等待时不应重复贴地砖');
         book[sheet].retry=NOW+15;
         ntRelicArt(S,id);const plate=S.panels.get(id);await plate.decode();
         drawn.length=0;draw();
         const fallback=drawn.filter(v=>v[0]===plate&&v.at(-2)>2); // 花园喷泉只取 2×2 的局部纹理。
         assert.equal(fallback.length,1,z.n+' 回退原画绘制次数');
         assert.equal(fallback[0][7],z.w);assert.equal(fallback[0][8],1920);
-      }finally{CX.drawImage=drawImage;book[sheet]=page}
+      }finally{CX.drawImage=drawImage;FX.low=low;book[sheet]=page;book[key]=full}
+      draw();assert.equal(S.streets.get(id).img,full.img,'恢复独立画幅后不能沿用旧缓存');
     }
   }
   for(const z of m.zones){

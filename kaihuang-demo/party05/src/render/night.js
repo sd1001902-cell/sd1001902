@@ -21,7 +21,7 @@ const ntCourt=(()=>{
       SCENE.props=[];SCENE.tiles={bs,streets:new Map(),panels:new Map(),looks:{}};
     }
     const z=ntZoneAt(m,G.player.x,G.player.y);
-    if(z)khVistaPic(G,Math.ceil(z.id/4));
+    if(z)ntSpirePanel(G,z);
   }
   function walls(c,G,W,x0,y0,x1,y1){
     const h=W.a==='h',v=W.at;
