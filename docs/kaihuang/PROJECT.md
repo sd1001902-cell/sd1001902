@@ -16,6 +16,8 @@
 
 ## 怪物制作规则
 
+本轮全量重绘先用普通怪山膏、精英灰鬃和首领诸怀核对层级。先看同宽造型和剪影，再看原地形、同脚点的战斗比例。三只造型待确认，现有四只画风参照继续有效。分批前按怪物编号核对基础画稿、专用绘制、变体、战斗时注册的对象和共用范围。将旧表留存、机制和部位另列，避免按名称重复派画。
+
 今后《开荒》的野怪、精英和首领统一执行[怪物制作规范](MONSTER-ART.md)。造型以[四只试绘](monster-art/lineup.png)为准，动作以[猲狙与毕方的场景样片](monster-art/motion.mp4)为准。保留物种特征，用角色同款深色勾线与分层明暗。每只按身体结构做待机、移动、攻击、死亡，先在原场景近景及游戏比例下试演。视觉表现服从现有战斗时钟、判定和预警。
 
 05 先按怪物编号查绘制分支。猲狙 `wolf` 在[怪物表中指定 `heju` 画稿](../../kaihuang-demo/party05/src/data/world.js)，与灰鬃 `greymane` 共用，改动前核对变体。毕方 `bifang` 的[技能](../../kaihuang-demo/party05/src/data/lowlands.js)和[首领画稿](../../kaihuang-demo/party05/src/art/ruins-marsh.js)分开管理。先查 `drawUnit` 中的 `khBestiary.find`，再查普通怪的 `drawDy` 或其他分支。图鉴从 `paintMob` 核对。试演中的站位、反击与运镜仅用于展示。
