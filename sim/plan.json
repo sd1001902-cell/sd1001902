@@ -1,6 +1,6 @@
 {
-"title": "全面测试 ui2-f1b,feel-w1",
-"shards": 2,
+"title": "全面测试 ui2-f1a,perf-u1,skill-cast3",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,98 +8,122 @@
 },
 "tasks": [
 {
-"name": "ui2-f1b__c_entry",
+"name": "ui2-f1a__five",
 "kind": "py",
-"file": "ui2-f1b/city.py",
+"file": "ui2-f1a/flow.py",
 "args": [
-"entry"
+"five"
+],
+"sec": 240,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-f1a"
+}
+},
+{
+"name": "ui2-f1a__ks",
+"kind": "py",
+"file": "ui2-f1a/flow.py",
+"args": [
+"ks"
+],
+"sec": 240,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-f1a"
+}
+},
+{
+"name": "ui2-f1a__raid",
+"kind": "py",
+"file": "ui2-f1a/flow.py",
+"args": [
+"raid"
+],
+"sec": 300,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-f1a"
+}
+},
+{
+"name": "ui2-f1a__pvp",
+"kind": "py",
+"file": "ui2-f1a/flow.py",
+"args": [
+"pvp"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-f1b"
+"KH_JOB": "ui2-f1a"
 }
 },
 {
-"name": "ui2-f1b__c_fast",
+"name": "perf-u1__ui",
 "kind": "py",
-"file": "ui2-f1b/city.py",
-"args": [
-"fast"
-],
-"sec": 200,
+"file": "perf-u1/ui.py",
+"args": [],
+"sec": 480,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-f1b"
+"KH_JOB": "perf-u1"
 }
 },
 {
-"name": "ui2-f1b__c_maps1",
+"name": "skill-cast3__c-priest1",
 "kind": "py",
-"file": "ui2-f1b/city.py",
+"file": "skill-cast3/cast.py",
 "args": [
-"maps1"
+"priest",
+"1"
 ],
-"sec": 200,
+"sec": 75,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-f1b"
+"KH_JOB": "skill-cast3"
 }
 },
 {
-"name": "ui2-f1b__c_maps2",
+"name": "skill-cast3__c-priest2",
 "kind": "py",
-"file": "ui2-f1b/city.py",
+"file": "skill-cast3/cast.py",
 "args": [
-"maps2"
+"priest",
+"2"
 ],
-"sec": 200,
+"sec": 75,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-f1b"
+"KH_JOB": "skill-cast3"
 }
 },
 {
-"name": "ui2-f1b__c_low",
+"name": "skill-cast3__c-mage1",
 "kind": "py",
-"file": "ui2-f1b/city.py",
+"file": "skill-cast3/cast.py",
 "args": [
-"low"
+"mage",
+"1"
 ],
-"sec": 200,
+"sec": 75,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-f1b"
+"KH_JOB": "skill-cast3"
 }
 },
 {
-"name": "feel-w1__wk844",
+"name": "skill-cast3__c-mage2",
 "kind": "py",
-"file": "feel-w1/wk.py",
+"file": "skill-cast3/cast.py",
 "args": [
-"844",
-"390"
+"mage",
+"2"
 ],
-"sec": 90,
-"webkit": true,
+"sec": 75,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-w1"
-}
-},
-{
-"name": "feel-w1__wk1180",
-"kind": "py",
-"file": "feel-w1/wk.py",
-"args": [
-"1180",
-"820"
-],
-"sec": 90,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-w1"
+"KH_JOB": "skill-cast3"
 }
 }
 ]
