@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`4fda8050`](https://github.com/sd1001902-cell/sd1001902/commit/4fda80508d9acc22612fc1df9eda7f7c153e04d4)。05 入口最近改动 [`a8f4026e`](https://github.com/sd1001902-cell/sd1001902/commit/a8f4026e8ad9716af5fbde8b9b998d84be296296)，文件哈希 `9ed21724499869d6e8a0eab676b34c8d2ceb9dcf`。
+最近游戏提交 2026-12-29 · [`a2deb897`](https://github.com/sd1001902-cell/sd1001902/commit/a2deb8970dc3e9ed0c9a7a0535faa6bd2e949c24)。05 入口最近改动 [`a2deb897`](https://github.com/sd1001902-cell/sd1001902/commit/a2deb8970dc3e9ed0c9a7a0535faa6bd2e949c24)，文件哈希 `795589668b32d1c752a8ce66941796f6ca064651`。
 
 05 源码共 628 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 325](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 天柜巡逻与头领错开，保留主动连拉。护鹿模拟器按实时坐标重新引路。六图独立试玩，未改首领数值、限时或全局倍率。
+本次设计记录 · 离线一栏能一键下完 857 张图和 52 首音乐共 276 MB，可暂停和续传，更新只补变了的，首页报进度。打开时请系统长期保存。不动玩法、数值和存档格式。
 <!-- /kh:auto -->
 
 ## 统一开发与验收
