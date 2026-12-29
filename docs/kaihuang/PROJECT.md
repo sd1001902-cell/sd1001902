@@ -79,7 +79,14 @@
 
 ## 星陨遗迹自由探索提案
 
-2026-12-29 · 第三张自由探索样图建议选星陨遗迹，待用户确认。序号只指制图顺序。凶水泽已有水上选路，北极天柜已有攀山换路，这次让玩家把一次冲撞变成一条新路。黑水玄宫的真假狐火和流波海墟的潮汐另留后续。仅规划，正式版、前两次试玩与怪物选版不变。
+2026-12-29 · 用户确认第三张自由探索样图选星陨遗迹，先把西崖猿巢、北壁晶矿和东坡兽栏连成[矿区双王独立试玩](../../kaihuang-demo/party05/preview/starfall/README.md)。序号只指制图顺序。凶水泽已有水上选路，北极天柜已有攀山换路，这次让玩家把一次冲撞变成一条新路。黑水玄宫的真假狐火和流波海墟的潮汐另留后续。正式版、前两次试玩与怪物选版不变。
+
+### 矿区双王试玩
+
+- 从地下矿道星盘出发。残破山门和登星长阶均有绕开首领的内侧通路。八处地标各有重整点。[地形](../../kaihuang-demo/party05/preview/starfall/habitat.js)同时用于地面烘焙与通行。全图 2048 × 1024，十一张场景原画[烘焙](../../kaihuang-demo/party05/preview/starfall/bake.cjs)为 12288 × 6144 地表，按镜头解码 72 张切片。朱厌场沿巢边留跑圈，诸怀场沿用原四柱的相对位置。
+- [矿洞与吊桥](../../kaihuang-demo/party05/preview/starfall/terrain.js)同时存在。桥上四人巡逻，桥头能停留。水晶矿洞东口有斜墙，引并封冲撞或误杀后等 6 秒爆破。开墙后两侧门柱仍挡路，中间缺口立即更新[视线和寻路](../../kaihuang-demo/party05/preview/starfall/geometry.js)。开墙不加镇压。暗河沿岸通行，保留完整驻防。
+- [双王规则](../../kaihuang-demo/party05/preview/starfall/encounters.js)沿用天柜先行试玩的完成方式。两王任选先后，一次接战一王。15 组小怪合计 89% 镇压，清完一组记一次，镇压选做。击败两王且脱战即结算。首战起表，12 分钟，倒地一次加 5 秒，超时可继续。重整保留计时、击杀、开墙与未到期的引信。
+- [全图](../../kaihuang-demo/party05/preview/starfall/view.js)可点地、点怪、选王和选路。[全自动](../../kaihuang-demo/party05/preview/starfall/movement.js)默认引并封破墙，可改走吊桥。[独立文件](../../kaihuang-demo/party05/preview/starfall/build.cjs)为 `dist/starfall.html`。使用临时五人队，刷新、换人或从头再来清空本局。下面的五区设计中，南缘外城、坑心星台、驻防联动和三王结算尚未接入。
 
 ### 绕陨坑，回星台
 
@@ -103,9 +110,9 @@
 
 - **西起破墙。** 2→3→6→7→8→9→11→12→13→14→15。按路清主组，朱厌 35%，诸怀 74%，巨像 100%。走栈道换吊桥时把 3 换成 5、9 换成 10，分值相同。
 - **东起补怪。** 2→13→12→11→10→8→7→6→14→15→14。长阶和殿侧各先多清一组侧卫。诸怀 30%，朱厌 69%，巨像 95%，折回观星殿补最后 5%。仅是选组试算，实战可能多拉或绕过。
-- **首片建议。** 先做西崖猿巢、北壁晶矿、东坡兽栏，从地下矿道安全点出发。验双王换序、破壁前后改路、桥头等巡逻和柱后净空。之后补南缘外城、坑心星台与完整结算。独立临时队伍验证，不接正式角色。
+- **后续接图。** 以残破山门和登星长阶为接点，向南接外城，向坑心接观星殿。届时移出生点并恢复满镇压、三王且脱战结算。留存矿区双王试玩供对照。
 
-正式版仍先朱厌、再诸怀，满镇压后才进尾王段。查 [起始地形](../../kaihuang-demo/party05/src/trails/route.js)、[地名和编组](../../kaihuang-demo/party05/src/trails/topology.js)、[通行限制](../../kaihuang-demo/party05/src/trails/travel.js)、[支路驻防](../../kaihuang-demo/party05/src/combat/star-route.js)、[追猎、墙、巡逻与晶座](../../kaihuang-demo/party05/src/trails/encounter.js)、[怪物及柱位](../../kaihuang-demo/party05/src/data/world.js)。独立图需改掉固定房号和矿洞纵向整条拦截，避免墙背误挡其他路线。
+正式版仍先朱厌、再诸怀，满镇压后才进尾王段。查 [起始地形](../../kaihuang-demo/party05/src/trails/route.js)、[地名和编组](../../kaihuang-demo/party05/src/trails/topology.js)、[通行限制](../../kaihuang-demo/party05/src/trails/travel.js)、[支路驻防](../../kaihuang-demo/party05/src/combat/star-route.js)、[追猎、墙、巡逻与晶座](../../kaihuang-demo/party05/src/trails/encounter.js)、[怪物及柱位](../../kaihuang-demo/party05/src/data/world.js)。独立图按接战位置绑定首领，裂墙仅拦矿洞口。
 
 ## 北极天柜秘境分区提案
 
