@@ -1,6 +1,6 @@
 {
-"title": "全面测试 perf-s2,ui2-scr",
-"shards": 3,
+"title": "全面测试 perf-lsa",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,184 +8,143 @@
 },
 "tasks": [
 {
-"name": "perf-s2__s_se",
+"name": "perf-lsa__ls_00",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"se"
+"slow",
+"bell,sun"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
+"KH_JOB": "perf-lsa"
 }
 },
 {
-"name": "perf-s2__s_p13",
+"name": "perf-lsa__ls_01",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"p13"
+"slow",
+"pine,peach"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
+"KH_JOB": "perf-lsa"
 }
 },
 {
-"name": "perf-s2__s_max",
+"name": "perf-lsa__ls_02",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"max"
+"slow",
+"waste,hollow"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
+"KH_JOB": "perf-lsa"
 }
 },
 {
-"name": "perf-s2__s_ipad",
+"name": "perf-lsa__ls_03",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"ipad"
+"slow",
+"marsh,sub"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
+"KH_JOB": "perf-lsa"
 }
 },
 {
-"name": "perf-s2__s_ipadpro",
+"name": "perf-lsa__ls_04",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"ipadpro"
+"slow",
+"youshan,zhuolu"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
+"KH_JOB": "perf-lsa"
 }
 },
 {
-"name": "perf-s2__s_mini",
+"name": "perf-lsa__ls_05",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"mini"
+"slow",
+"five_ruins,ks_ruins"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
+"KH_JOB": "perf-lsa"
 }
 },
 {
-"name": "perf-s2__s_port",
+"name": "perf-lsa__ls_06",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"port"
+"slow",
+"five_xiong,ks_xiong"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
+"KH_JOB": "perf-lsa"
 }
 },
 {
-"name": "perf-s2__s_long",
+"name": "perf-lsa__ls_07",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"long"
+"slow",
+"five_xuangong,ks_xuangong"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
+"KH_JOB": "perf-lsa"
 }
 },
 {
-"name": "perf-s2__s_old",
+"name": "perf-lsa__ls_08",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"old"
+"slow",
+"five_liubo,ks_liubo"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
+"KH_JOB": "perf-lsa"
 }
 },
 {
-"name": "perf-s2__s_d1",
+"name": "perf-lsa__ls_09",
 "kind": "py",
-"file": "perf-s2/scr.py",
+"file": "perf-lsa/load.py",
 "args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"d1"
+"slow",
+"five_tiangui,ks_tiangui"
 ],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-s2"
-}
-},
-{
-"name": "perf-s2__s_pc",
-"kind": "py",
-"file": "perf-s2/scr.py",
-"args": [
-"bell,waste1,s05,g08,ks_xiong,youdu1,night8",
-"pc"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-s2"
-}
-},
-{
-"name": "ui2-scr__wk",
-"kind": "py",
-"file": "ui2-scr/scr.py",
-"args": [
-"webkit"
-],
-"webkit": true,
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-scr"
-}
-},
-{
-"name": "ui2-scr__cr",
-"kind": "py",
-"file": "ui2-scr/scr.py",
-"args": [
-"chrome"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-scr"
+"KH_JOB": "perf-lsa"
 }
 }
 ]
