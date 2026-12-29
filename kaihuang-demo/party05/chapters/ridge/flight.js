@@ -18,15 +18,15 @@ const Flight=(()=>{
  function start(id=''){
   const g=G,p=g?.player;
   if(f||!g?.ridge||g.ridge.id[0]!=='s'||!p?.alive||QL.locked())return false;
-  QL.cancel();QL.save();khReleaseControls();if(g.auto)khSetMode(1);
+  QL.cancel();QL.save();khReleaseControls();
   const t=QL.active(),pad=id&&pads[id]&&dist(p,QXY(id,...pads[id]))<90;
-  const source=pad?id:(t?.kind==='flight'&&QL.state.airTrip===t.id?t.id:'');
+  const source=t?.kind==='flight'?t.id:pad?id:'';
   const aims=targets(source);
   if(!aims.length&&t?.id[0]==='s')aims.push({...t,label:QPts[t.id].n});
   const a=aims[0];
   f={id:source,t:0,x:p.x,y:p.y,vx:0,vy:0,b:0,z:0,oldZ:0,dir:a&&a.x<p.x?-1:1,
      steer:false,brake:null,aims,aim:a,auto:!!(a&&dist(a,p)>40),trail:[],warn:0,route:pad||!!source};
-  if(pad&&t?.kind==='flight'&&t.id===id)QL.state.airTrip=id;
+  if(t?.kind==='flight')QL.state.airTrip=source;
   p.px=p.x;p.py=p.y;p.target=p.pick=0;p.mx=p.my=0;p.dash=p.chase=null;
   HUD.mark=HUD.ctxOn=null;HUD.track=[];
   f.audio=airSound(4.5);
@@ -51,7 +51,8 @@ const Flight=(()=>{
   q.id=QNear(p.x,p.y).id;q.safe=QL.spawn(q.id);q.anchor=q.id;
   if(q.wild)q.wild.quiet=g.t+2;
   QL.state.visits[q.id]=true;
-  const dest=a.route?a.aims.filter(v=>dist(v,p)<v.r).sort((v,w)=>dist(v,p)-dist(w,p))[0]:null;
+  if(g.auto)autoAnchor();
+  const dest=a.route&&a.flown?a.aims.filter(v=>dist(v,p)<v.r).sort((v,w)=>dist(v,p)-dist(w,p))[0]:null;
   if(dest)QL.landed(a.id,dest.id,dest.choice);
   else {QL.status();QL.save();toast('落在'+QPts[q.id].n+(a.route?' · 可再次起飞':''))}
  }
@@ -95,6 +96,7 @@ const Flight=(()=>{
   a.z=soft(a.t/.92);
   p.x=clamp(p.x+a.vx*dt,-QW/2+30,QW/2-30);
   p.y=clamp(p.y+a.vy*dt,-QH/2+30,QH/2-30);
+  if(a.z>.5&&dist(a,p)>12)a.flown=true;
   if(a.aims.length>1&&a.steer)a.aim=a.aims.reduce((v,w)=>dist(p,v)<dist(p,w)?v:w);
   if(g.tick%2===0){q.id=QNear(p.x,p.y).id;a.trail.unshift({x:p.x,y:p.y,z:a.z});a.trail.length=Math.min(10,a.trail.length)}
  }

@@ -58,7 +58,7 @@ const QStory=(()=>{
  function dialog(title,body,choices,decor=''){
   QL.cancel();PAUSED=true;uiShow('ql');
   const el=$('#s-ql');
-  el.innerHTML='<article><small>第十三盏灯　/　'+esc(G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n)+'</small><h2>'+esc(title)+'</h2>'+decor+'<p>'+esc(body)+'</p><div class="qrow">'+choices.map(([label],i)=>'<button class="'+(!i?'chosen':'')+'" data-choice="'+i+'">'+esc(label)+'</button>').join('')+'</div><button class="qback" data-choice="-1" aria-label="关闭">×</button></article>';
+  el.innerHTML='<article><small>第十三盏灯　/　'+esc(G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n)+'</small><h2>'+esc(title)+'</h2>'+decor+'<p>'+esc(body)+'</p><div class="qrow">'+choices.map(([label],i)=>'<button class="'+(choices.length===1?'chosen':'')+'" data-choice="'+i+'">'+esc(label)+'</button>').join('')+'</div><button class="qback" data-choice="-1" aria-label="关闭">×</button></article>';
   el.onclick=e=>{const k=e.target.closest('[data-choice]')?.dataset.choice;if(k===undefined)return;el.onclick=null;QL.close();if(choices[k])choices[k][1]()};
  }
  function lightCode(a=[]){

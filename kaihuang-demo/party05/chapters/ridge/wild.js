@@ -172,8 +172,8 @@ const QWild=(()=>{
        distance(p,chosen)<460&&visible(p,chosen))engage(g,chosen,p);
     if(g.auto&&o){
       if(Math.hypot(g.input.mx,g.input.my)>.05){o.ax=p.x;o.ay=p.y}
-      const home=QPts[g.ridge.id];
-      const safe=camps.has(home.id)&&distance(p,home)<175||g.npcs.some(n=>distance(n,p)<122);
+      const anchor={x:o.ax,y:o.ay},home=QNear(anchor.x,anchor.y);
+      const safe=camps.has(home.id)&&distance(anchor,home)<175||g.npcs.some(n=>distance(n,anchor)<122);
       o.r=safe||g.ridge.road?0:330;
     }
     if(!p.alive||g.ridge.road||busy||chosen?.combat){

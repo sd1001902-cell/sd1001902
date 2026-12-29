@@ -478,7 +478,7 @@ function openDgPick(heroic=false) {
     '<button data-raid-mode="normal">普通</button><button data-raid-mode="heroic">英雄</button><span></span></div>'+
     '<div class="dgs' + (nD > 3 ? ' sm' : '') + (nD > 4 ? ' two' : '') + (nD > 6 ? ' many' : '') + '">' + DG_LIST.map(id => {
     const D = DUNGEON[id], f = dgFaces(id), last = f[f.length - 1], why = D.raid?'':dgWhy(id), n = CH.dg[last] || 0, low = CH.lv < D.lv;
-    return '<button class="dgc' + (why ? ' lock' : '') + '" data-id="' + id + '" style="width:' + (W + 16) + 'px"><div class="dgp" style="width:' + W + 'px;height:' + H + 'px">' + cvs('data-mob="' + last + '"', W, H) + '<div class="dgf">' + f.slice(0, -1).map(m => cvs('data-mob="' + m + '"', fw, fh)).join('') + '</div><i class="dgl' + (low && !why ? ' low' : '') + '">' + D.lv + '<small>级</small></i></div>' +
+    return '<button class="dgc' + (why ? ' lock' : '') + '" data-id="' + id + '" style="width:' + (W + 16) + 'px"><div class="dgp" style="width:' + W + 'px;height:' + H + 'px">' + cvs('data-mob="' + last + '"', W, H) + '<div class="dgf">' + f.slice(0, -1).map(m => cvs('data-mob="' + m + '"', fw, fh)).join('') + '</div><i class="dgl' + (low && !why ? ' low' : '') + '">' + D.min + '<small>级</small></i></div>' +
       '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (D.raid ? '' : n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 自选队伍')) + '</span></button>';
   }).join('') + '</div>';
   const back=()=>openDgPick(heroic);

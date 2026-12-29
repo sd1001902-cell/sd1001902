@@ -9,7 +9,7 @@ function run(){
   const {ok,equal:eq}=assert;
   const enemy=()=>botSheet('mage',40,'star','对手');
   const modes={
-    field:s=>newField(s,'seal',37,{zone:'wastes'}),
+    field:s=>fieldSample(s,'seal',37),
     five:s=>newDungeon(s,'ruins',37,{}),
     raid:s=>newDungeon(s,'youdu',37,{from:0,done:[]}),
     key:s=>newDungeon(s,'ruins',37,{ks:{lv:2,aff:['taotie']}}),
@@ -125,7 +125,7 @@ function run(){
   }
   console.log('基础自动仅使用职业基础技通过，共 '+cases+' 组，含换槽、移动、脱战、满印预按和风刃保护。');
 }
-vm.runInNewContext(raw.replace('/* party05-end */',()=>';('+run.toString()+')();'),{
+vm.runInNewContext(require('./field-fixture.cjs')(raw).replace('/* party05-end */',()=>';('+run.toString()+')();'),{
   assert,console,document:{head:{insertAdjacentHTML(){}},querySelectorAll(){return []}},
   window:{addEventListener(){}},setInterval(){}
 },{filename:file,timeout:30000});

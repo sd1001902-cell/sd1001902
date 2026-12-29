@@ -1,7 +1,7 @@
 function QPanel(tab,id,s,go){
  const el=$('#s-ql'),book=QStory,sub=G.ql.sub,blocked=QL.locked();
  const btn=(op,v,txt,cl='',disabled=false)=>'<button class="'+cl+'" data-action="'+op+'" data-v="'+v+'" '+(disabled?'disabled':'')+'>'+txt+'</button>';
- const group=[['journal','行记'],['tasks','见闻'],['mates','同伴'],['water','潜水'],['map','区域地图']];
+ const group=[['journal','行记'],['tasks','支线'],['mates','同伴'],['water','潜水'],['map','区域地图']];
  const bar='<header><strong>青岚泽</strong>'+group.map(([k,n])=>btn('tab',k,n,k===tab?'chosen':'')).join('')+btn('world','','世界地图','qworld')+'<span></span>'+(blocked?btn('retreat','','撤回','danger'):'')+btn('close','','返回')+'</header>';
  const stage=Math.min(4,Math.floor(s.main/4)), lights=Object.keys(s.depths).length;
  const temp=['第一章','第二章','第三章','第四章','第五章'];

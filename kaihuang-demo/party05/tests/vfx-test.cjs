@@ -25,7 +25,7 @@ function exercise(){
   G.ev.length=0;SCREEN='play';PXS=2;CSSW=LW;CSSH=LH;
   CV=canvas(LW*PXS,LH*PXS);CX=CV.getContext('2d');
   initGlow();bakeVignette();hudLayout();afterStage();hudMeta();
-  NOW=1.32;FDT=0;VIEW.z=.64;FX.shake=4;FX.wave=.3;CAM.x=-43;CAM.y=-55;
+  NOW=1.32;FDT=0;render(G,1);VIEW.z=.64;FX.shake=4;FX.wave=.3;CAM.x=-43;CAM.y=-55;
   const sounds=[];sfx=name=>sounds.push(name);
 
   // 记录真实绘制坐标，冻结帧时间以免粒子在发射帧已经飘走。

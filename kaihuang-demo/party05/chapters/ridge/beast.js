@@ -41,7 +41,7 @@ const Beast = (() => {
   }
   function nearest(g,reach,combatOnly=false){
     const p=g.player,a=g.byId[p.target];
-    const can=e=>valid(e)&&(!combatOnly||e.combat)&&gap(p,e)<=reach+e.r;
+    const can=e=>valid(e)&&(!combatOnly||e.combat)&&gap(p,e)<=reach+e.r&&QGeo.clear(p.x,p.y,e.x,e.y);
     if(can(a))return a;
     let chosen=null,best=Infinity;
     for(const e of g.units)if(can(e)){const d=gap(p,e)-e.r;if(d<best){chosen=e;best=d}}
@@ -54,6 +54,38 @@ const Beast = (() => {
     dealDmg(g,p,e,amt,{phys:1,melee:1,khFrom:'auto'});
     if(stun)stunMob(e,stun);
     burst(e.x,e.y,18,6,'gold',85,3,.25,40);
+  }
+  // 路径和技能仍走玩家原有的碰撞、控制与冷却。摇杆或指定目标优先。
+  function drive(g){
+    const p=g.player,o=g.autoOpt,f=forms[form];
+    if(!g.auto||!f||!p.alive||p.dash||p.stun>0||action||Math.hypot(g.input.mx,g.input.my)>.05)return true;
+    let e=g.byId[p.pick];
+    if(!valid(e)){
+      p.pick=0;e=g.byId[p.target];
+      if(!valid(e)||!e.combat)e=null;
+      if(!e)for(const u of g.units)if(valid(u)&&u.combat&&(!e||gap(u,p)<gap(e,p)))e=u;
+    }
+    if(!e&&g.ridge.road){
+      const task=QL.active();
+      if(!task?.form||task.form!==form)leave();
+      return false
+    }
+    if(!e&&o&&!o.hold&&o.r>0&&p.hp>=p.hpMax*.85){
+      // 解谜点不让附近的闲怪把玩家带走。
+      const task=QL.active();
+      if(task?.kind==='power'&&gap(task,p)<=task.r)return true;
+      for(const u of g.units)if(valid(u)&&!u.elite&&u.lv<=p.lv+2&&!(u.fieldBlocked>g.t)&&
+        Math.hypot(u.x-o.ax,u.y-o.ay)<=o.r&&(!e||gap(u,p)<gap(e,p)))e=u;
+    }
+    if(!e)return true;
+    p.target=e.id;
+    if(p.hp<p.hpMax*.35)usePotion(g,p);
+    if(khFieldRoute(g,p,e))return true;
+    const d=gap(p,e)-e.r;
+    if(d<=f.length+f.radius*.65&&press(1))return true;
+    if(d>68&&!hasBuff(p,'root'))moveTo(p,e.x,e.y,4);
+    else if(d<=81)basic(g);
+    return true;
   }
   function basic(g,auto=false){
     if(g.t<nextBasic||action)return false;
@@ -95,7 +127,7 @@ const Beast = (() => {
   function impact(g,a,x0,y0){
     const p=g.player,rx=p.x-x0,ry=p.y-y0,dd=rx*rx+ry*ry,f=a.f;
     for(const e of g.units){
-      if(!valid(e)||a.hits.has(e.id))continue;
+      if(!valid(e)||a.hits.has(e.id)||!QGeo.clear(p.x,p.y,e.x,e.y))continue;
       const k=dd?clamp01(((e.x-x0)*rx+(e.y-y0)*ry)/dd):0;
       if(Math.hypot(e.x-x0-rx*k,e.y-y0-ry*k)>f.radius+e.r)continue;
       a.hits.add(e.id);
@@ -386,7 +418,7 @@ const Beast = (() => {
     c.restore();
   }
   return {
-    enter,leave,press,tick,floor,body,button,lift,preview,
+    enter,leave,press,tick,floor,body,button,lift,preview,drive,
     get form(){return live()},
     busy:()=>!!action&&!!live(),
     label:()=>forms[form]?.name||'',

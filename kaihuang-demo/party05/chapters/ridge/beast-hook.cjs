@@ -41,7 +41,10 @@ module.exports = function beastHook(raw) {
   const auto='const A = CLS[u.cls].auto; if (!A) return;';
   once(auto,'if(G.ridge&&u===G.player&&Ridge.Beast.form)return;\n'+auto);
   const manual='const P = G.player, I = G.input, manual = !!G.pine?.trip || !G.auto || I.mx > .05';
-  once(manual,'const P = G.player, I = G.input, manual = !!(G.ridge&&Ridge.Beast.form) || !!G.pine?.trip || !G.auto || I.mx > .05');
+  // 仅把寻路方向交给地图。战斗暂停寻路，手动切换的模式始终优先。
+  once(manual,`const P = G.player, I = G.input,
+    walking = (G.ridge?.road||G.ql?.road)&&!G.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset),
+    manual = !!(G.ridge&&Ridge.Beast.form) || !!walking || !!(G.pine?.trip&&(!G.auto||!G.pine.fight.battle())) || !G.auto || I.mx > .05`);
   const slot='const id = G.bar[i], sk = SK[id], b = HUD.btn[i], swap = orKeys.swap[id];';
   once(slot,'if(G.ridge&&Ridge.Beast.form){Ridge.Beast.button(c,G,i);continue}\n'+slot);
   once('if(!inTown)khBurstDial(c,G,t);\nif(!inTown&&P.alive&&orKeys.hot.has(P.sk[SK_SLOTS]))','if(!inTown&&!Ridge.Beast.form)khBurstDial(c,G,t);\nif(!inTown&&!Ridge.Beast.form&&P.alive&&orKeys.hot.has(P.sk[SK_SLOTS]))');

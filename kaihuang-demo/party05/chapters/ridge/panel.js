@@ -78,7 +78,7 @@ const trialPanel = (() => {
       '在裂蹄谷、虎踞岩和猿栖涧学会兽形。面对裂石、狼群或浅沟，点「化身」切换动作。';
     return '<div class="rg-party"><div class="rg-person"><canvas width="220" height="220" id="rg-you"></canvas><b>'+esc(CH.name)+'　'+CH.lv+' 级</b>'+
       '<small>'+esc(FAC[CH.fac].n)+' · '+esc(CLS[CH.cls].n)+'</small>'+B('bag','','装备与技能','wet')+'</div>'+
-      '<div class="rg-tools rg-scroll scroll"><div><strong>同行伙伴</strong>　<small>'+(locked?'脱战后可更换同伴':jobs.find(j=>j[0]===ally)?.[2]||'')+'</small></div>'+
+      '<div class="rg-tools rg-scroll scroll"><div><strong>同伴</strong>　<small>'+(locked?'脱战后可更换同伴':jobs.find(j=>j[0]===ally)?.[2]||'')+'</small></div>'+
       '<div class="rg-actions">'+crew+'</div><div class="rg-lesson"><strong>'+(z==='s'?'飞行指引':'兽形指引')+'</strong><p>'+move+'</p></div>'+
       '<div class="rg-actions">'+route(z,locked)+(gate&&DUNGEON[gate]?B('gate','','进入'+DUNGEON[gate].n,'wet',locked):'')+
       (locked?B('back','','脱战回营','rg-danger'):'')+'</div></div></div>';

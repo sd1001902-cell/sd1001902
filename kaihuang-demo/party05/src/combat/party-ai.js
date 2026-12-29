@@ -419,6 +419,21 @@ function botAI(G, u, dt) {
 }
 /* 野外的自动战斗。G.autoOpt = {ax, ay, r, mobs, hold}：只在开自动的那个地方附近找怪（不会满地图跑），优先打任务要的怪，
    不主动惹精英和高两级以上的；血少了先歇着；hold（在营地里）时不主动找怪。没有 autoOpt 是测试用的老办法：挑 G.autoMob 里的怪打。 */
+// 同一张图的地形同时约束近战追击和远程开火；只在视线被挡时求路。
+function khFieldRoute(g,u,t){
+  if(!g.ql&&!g.ridge)return false;
+  const geo=g.ridge?Ridge.QGeo:QGeo,sub=!!g.ql?.sub;
+  if(geo.clear(u.x,u.y,t.x,t.y,sub)){u.fieldRoute=null;return false}
+  let a=u.fieldRoute;
+  if(!a||g.t>=a.retry||a.id!==t.id||len2(a.x-t.x,a.y-t.y)>42){
+    a=u.fieldRoute={id:t.id,x:t.x,y:t.y,retry:g.t+.6,road:geo.path(u.x,u.y,t.x,t.y,sub)||[]};
+  }
+  while(a.road.length&&dist(u,a.road[0])<5)a.road.shift();
+  const n=a.road[0];
+  if(n)moveTo(u,n.x,n.y,2);
+  else if(!t.combat&&u.pick!==t.id){t.fieldBlocked=g.t+2;u.target=0}
+  return true
+}
 function soloAI(G, u, dt) {
   const C = CLS[u.cls], O = G.autoOpt; u.mx = u.my = u.togo = 0; if (u.dash || u.stun > 0) return;
   const foes = []; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) foes.push(e);
@@ -431,12 +446,13 @@ function soloAI(G, u, dt) {
     if (u.hp < u.hpMax * .85 || (u.resRegen && C.res.max > 100 && u.res < u.resMax * .4)) return;
     if (O && O.hold) return; let bs = 1e9;
     for (const e of G.units) { if (e.team !== 1 || !e.alive || e.reset) continue;
-      if (O) { if (e.elite || e.lv > u.lv + 2 || len2(e.x - O.ax, e.y - O.ay) > O.r) continue } else if (G.autoMob && G.autoMob.indexOf(e.mob) < 0) continue;
+      if (O) { if (e.fieldBlocked>G.t || e.elite || e.lv > u.lv + 2 || len2(e.x - O.ax, e.y - O.ay) > O.r) continue } else if (G.autoMob && G.autoMob.indexOf(e.mob) < 0) continue;
       // 在挂机点范围内优先打任务怪，再按经验衰减降低灰色怪的优先级。
       const penalty = !O ? 0 : e.lv <= u.lv - 5 ? 700 : e.lv <= u.lv - 3 ? 220 : 0;
       const sc = dist(u, e) + penalty - (O && O.mobs && O.mobs.indexOf(e.mob) >= 0 ? 2800 : 0); if (sc < bs) { bs = sc; tg = e } }
   }
   if (!tg) return; u.target = tg.id;
+  if(khFieldRoute(G,u,tg))return;
   const d = dist(u, tg) - tg.r, rg = C.auto && C.auto.melee ? u.r + 26 : C.rng - 50;
   if (d > rg) { moveTo(u, tg.x, tg.y, 4); botAct(G, u, tg, foes, false); return }
   botAct(G, u, tg, foes.length ? foes : [tg], true);

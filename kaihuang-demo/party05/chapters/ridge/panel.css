@@ -58,3 +58,11 @@
 #s-ql.ridgeUI .storyTalk b{font-size:17px;color:#ffdd91}
 #s-ql.ridgeUI .storyTalk p{margin:8px 0 11px;font-size:16px;color:#fff4df}
 #s-ql.ridgeUI .storyTalk button{float:right;min-width:94px}
+
+.ridgeTasks{display:grid;align-content:start;gap:12px;height:100%;padding:12px;box-sizing:border-box}
+.ridgeTasks>div{padding:14px 16px;border:1px solid #9c7956;border-radius:10px;background:linear-gradient(110deg,#103736,#18262b);color:#f3ead4}
+.ridgeTasks small{color:#9dddcf;font-weight:600;font-size:13px}
+.ridgeTasks h3{color:#ffdb8c;margin:7px 0 5px;font-size:18px}
+.ridgeTasks p{margin:0;font-size:15px;line-height:1.6}
+.ridgeTasks>section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ridgeTasks .btn{min-height:40px;margin:0}

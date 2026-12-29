@@ -1,44 +1,34 @@
 'use strict';
 // 临时角色。离线结算只给经验提速，双阵营新任务按实际掉落和交付流程验收。
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-function run(){
-  // 任务里说的方向：从本阵营的营地看过去，和真实坐标差不到 45 度，跟世界频道答的一致
-  {
-    const angle={东:0,东南:45,南:90,西南:135,西:180,西北:225,北:270,东北:315};let said=0;
-    for(const Q of QUEST)for(const [fac,text] of [['seal',Q.s],['star',Q.t]]){
-      const words=[...(text||'').matchAll(/(?:^|[，。去])(东北|西北|东南|西南|东|西|南|北)(?=边|的|坡|岸|那|是|松)/g)];
-      if(!words.length||Q.obj.k==='talk')continue;
-      const Z=ZONES[qZone(Q)],camp=Z.camp[fac],ch={fac,lv:40,qd:{},q:{[Q.id]:{n:0,got:[]}}};
-      let [x,y]=qWhere(ch,Q);
-      if(x===camp[0]&&y===camp[1])({x,y}=Z.areas.slice().sort((a,b)=>b.mobs.filter(m=>Q.obj.mobs.includes(m)).length-a.mobs.filter(m=>Q.obj.mobs.includes(m)).length)[0]);
-      for(const [,word] of words){
-        const off=Math.abs(((Math.atan2(y-camp[1],x-camp[0])*180/Math.PI-angle[word])%360+540)%360-180);
-        assert(off<=45,Q.id+' '+fac+' 说'+word+'，差 '+Math.round(off)+' 度');said++;
-      }
-    }
-    assert(said>=30,'只查到 '+said+' 句');
-  }
-  // 满包交任务：卖一件最便宜的杂物腾位，没有杂物就进待领取。奖励、心爱的装备都不会被卖
-  {
-    const keep='set3_priest_head',turn=junk=>{
-      const ch=CH=newChar('seal','human','mage','满包');
-      ch.lv=5;ch.qd={q1:1,q2:1};ch.eq.head='g_cloth_head_2';ch.q.q5={n:1,got:[]};
-      ch.bag=[...junk,...Array(khBagCap(ch)-junk.length).fill(keep)];
-      assert(junk.every(id=>isJunk(ch,id))&&!isJunk(ch,keep));
-      const gold=ch.gold,r=qTurnIn(ch,'q5');SAVE.chars=[ch];SAVE.cur=0;
-      assert.equal(ch.bag.filter(id=>id===keep).length,khBagCap(ch)-junk.length);assert.equal(qTurnIn(ch,'q5'),null);
-      khCheckImport(JSON.parse(khSerialize(SAVE)));
-      return {ch,r,paid:ch.gold-gold-QBY.q5.rew.gold};
-    };
-    const reward='b_q5_staff',cheap='w_staff',dear='g_cloth_head_1';
-    assert(ITEM[cheap].price<ITEM[dear].price);
-    let {ch,r,paid}=turn([dear,cheap]);
-    assert(r.worn&&!r.held);assert.equal(ch.eq.weapon,reward);assert.equal(paid,ITEM[cheap].price);assert.equal(r.sold,paid);
-    assert(ch.bag.includes(dear)&&!ch.khStash);assert.match(turnMsg(QBY.q5,r),/已换上.*卖掉一件杂物腾位/);
-    ({ch,r,paid}=turn([]));
-    assert(r.held&&!r.sold&&!r.worn);assert.equal(paid,0);assert.deepEqual(ch.khStash.map(x=>x.id),[reward]);
-    assert.equal(ch.khFinds[reward].source,'任务 · 灰鬃');assert.match(turnMsg(QBY.q5,r),/已放进「待领取」/);
-    ch.bag.pop();assert(khStashTake(ch,ch.khStash[0]));assert(ch.bag.includes(reward)&&!ch.khStash);
+const sandbox=require('./world-sandbox.cjs');
+async function run({fac}){
+  Date.now=()=>1798500000000;Math.random=mkRng(5001);
+  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  localStorage.setItem('kh_party05_tut_field','1');
+  const wait=async()=>{for(let j=0;j<32;j++)await Promise.resolve()};
+  const ch=newChar(fac,FAC[fac].races[0],'mage','山行');ch.lv=5;
+  assert(addChar(ch));enterCity();await wait();
+  // 原 q5 已移除。由南境任务的灰鬃或山膏击杀事件交付，未命中的任务、重复交付不能获奖。
+  const keep='set3_priest_head',reward='b_q5_staff';
+  for(const junk of [[],['g_cloth_head_1','w_staff']]){
+    const bag=[...junk,...Array(khBagCap(ch)-junk.length).fill(keep)];
+    ch.bag=bag.slice();delete ch.khStash;delete ch.qd.q5;
+    const i=8,area=fac==='seal'?'wolves':'boars',type=fac==='seal'?'greymane':'boar';
+    Object.assign(ch.southV1.story,{i,part:1,eastStart:fac==='star',basin8:{done:{8:9,9:9},wins:{},flags:{}}});
+    South.enter('waste',DT.maps.waste.points[area]);
+    const d=G.pine,e=G.units.find(u=>u.pineActor?.story&&u.mob===type);
+    assert(e,'缺少任务怪 '+type);
+    const gold=ch.gold,xp=ch.xp;d.story.event('kill',{story:true,area,mob:'wolf'});
+    assert.equal(ch.gold,gold);assert.equal(ch.xp,xp);
+    d.story.event('kill',e.pineActor);
+    assert.equal(d.state.story.i,i+1);assert(ch.gold>gold);assert(ch.qd.q5);
+    const snapshot=JSON.stringify([ch.bag,ch.eq,ch.khStash,ch.gold,ch.xp]);
+    d.story.event('kill',e.pineActor);
+    assert.equal(snapshot,JSON.stringify([ch.bag,ch.eq,ch.khStash,ch.gold,ch.xp]));
+    const item=reward;
+    assert.deepEqual(ch.bag,bag);assert.deepEqual(ch.khStash.map(a=>a.id),[item]);
+    assert(ch.khFinds[item].source);
+    ch.bag.pop();assert(khStashTake(ch,ch.khStash[0]));assert(ch.bag.includes(item)&&!ch.khStash)
   }
   // 五人本首领的一句打法：15 个都有，写到的招名、数字和招式数据一致
   {
@@ -56,7 +46,7 @@ function run(){
     assert.equal(Math.round(move('golem','pads').pct*10),4);assert(move('bifang','los').pct>=1);
     assert.equal(move('jiuying','chain').cnt,3);assert.equal(move('kui','ring').cnt,3);
   }
-  loadGame();MRND=mkRng(4545);
+  MRND=mkRng(4545);
   for(const lv of [1,9,10,16,29,39,40]){
     const ch=newChar('seal','human','mage','夜归');ch.lv=lv;
     const now=ch.last+24*3600e3;
@@ -69,41 +59,71 @@ function run(){
     assert.equal(grant.gold,Math.round(48*(1+lv*.5)*1.5));assert.equal(grant.items.length,4);
     assert.equal(idleCalc(ch,now),null);assert.equal(ch.last,now);
   }
-  for(const fac of ['seal','star'])for(const [lv,id] of [[16,'m15'],[19,'m16'],[29,'y15'],[39,'z16']]){
-    const q=QBY[id],z=ZONES[qZone(q)],a=z.areas.find(a=>a.id===q.obj.at);
-    assert.equal(q.lv,lv);assert(a&&q.obj.mobs.every(m=>a.mobs.includes(m)));
-    const ch=CH=newChar(fac,FAC[fac].races[0],'mage','营地');ch.lv=lv-1;ch.qd[q.pre]=1;
-    assert(!qAccept(ch,id));ch.lv++;assert(qAccept(ch,id));
-    assert.deepEqual(qWhere(ch,q),[a.x,a.y]);assert(qPic(q,66,66));
-    qOnKill(ch,'wolf');assert.equal(ch.q[id].n,0);
-    for(let i=0;i<100&&qState(ch,q)!=='ready';i++)qOnKill(ch,q.obj.mobs[i%q.obj.mobs.length]);
-    assert.equal(qState(ch,q),'ready');assert(qWhere(ch,q).every(Number.isFinite));
-    const xp=khQuestXp(ch,q),r=qTurnIn(ch,id);
-    assert(r.xp>0&&r.xp===xp&&r.gold===q.rew.gold);
-    assert.equal(qState(ch,q),'done');assert.equal(qTurnIn(ch,id),null);
+  ch.bag=[];ch.lv=9;ch.xp=0;ch.pot=10;assert.equal(CH,ch);
+  enterCity();await wait();
+  assert(Journey.canWarp('marsh'));ch.lv=10;assert(await Journey.warp('marsh'));
+  // 新地图由点选目标带路，验每个分区的坐标与逐段无障碍可达性。
+  let paths=0;
+  for(const [id,pack] of Object.entries(QPacks)){
+    if(id==='sub')continue;
+    for(const [mob,lv,x,y] of pack){
+      const at=QL.smooth(id,x,y);let from=QL.spawn(id);
+      assert(G.spawns.some(e=>e.mob===mob&&e.lv===lv&&e.id===id&&e.x===at.x&&e.y===at.y));
+      for(const p of QGeo.path(from.x,from.y,at.x,at.y)){
+        assert(QGeo.clear(from.x,from.y,p.x,p.y),'路线穿模 '+id);from=p
+      }
+      assert(dist(from,at)<2,id+' 目标不可达');paths++
+    }
   }
+  for(const [lv,chapter] of [[16,3],[19,4]]){
+    ch.lv=lv;ch.xp=0;
+    const q=QStory.more().find(q=>q.key.startsWith('find')&&q.chapter===chapter&&!q.done);
+    assert(q&&q.pt);QL.setup('sub',q.pt);QL.status();QStory.track(q.key);
+    const old=ch.gold;QStory.extra(q.key,q.chapter,q.n);
+    assert(QL.state.extras[q.key]&&ch.gold===old+12&&ch.xp>0);
+    const before=JSON.stringify([ch.lv,ch.xp,ch.gold,ch.pot]);
+    QStory.extra(q.key,q.chapter,q.n);
+    assert.equal(before,JSON.stringify([ch.lv,ch.xp,ch.gold,ch.pot]))
+  }
+  for(const [lv,zone,key] of [[29,'youshan','s06'],[39,'zhuolu','g09']]){
+    const L=Ridge.QL,J=Ridge.Journey;
+    ch.lv=zone==='youshan'?19:29;assert(Journey.canWarp(zone));ch.lv=lv;ch.xp=0;
+    assert(await Journey.warp(zone));assert(J.track(key));const t=J.target();
+    assert(t.key===key&&t.kind==='battle');
+    L.setup(t.id,t);L.status();assert(dist(t,G.player)<t.r);
+    assert(!J.kill({zoneId:t.id,mtype:'wolf',alive:false}));assert(!J.has(key));
+    HUD.ctxOn.fn();const e=G.byId[G.player.target];
+    assert.equal(e.mtype,t.mtype);assert(!J.kill(e));e.alive=false;e.hp=0;
+    const old=ch.gold;assert(J.kill(e));assert(J.has(key)&&L.state.rewards[key]===1);
+    assert.equal(ch.gold,old+24);assert(ch.xp>0);assert(!J.kill(e));assert.equal(ch.gold,old+24);
+    paths++
+  }
+  assert(paths>=30,'只验证了 '+paths+' 条寻路');
+  console.log(fac,paths,'条寻路，满包交付、15 个首领提示、离线奖励、双阵营 16/19/29/39 级任务和防重奖通过')
+}
+async function survival(){
+  Date.now=()=>1798500000000;boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  localStorage.setItem('kh_party05_tut_field','1');
   // 蛇谷一窝一只。脆的职业穿同级绿装全自动，18、19 级不能打着打着老倒。
   for(const [cls,tree] of [['mage',0],['mage',1],['hunter',0]])for(const lv of [18,19])for(const seed of [11000,22000]){
     const ch=newChar('seal','human',cls,'历练');ch.lv=lv;
     for(const j of botTrees(cls,tree))for(const t of TREE[cls][j].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
     lvLearn(ch);
     for(const s of SLOTS){const id=greenFor(cls,s,tierOf(lv));if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id}
-    const a=ZONES.marsh.areas.find(a=>a.id==='snake');
-    const g=newField(charStats(ch),ch.fac,seed+lv,{auto:true,zone:'marsh',at:[a.x,a.y]});
-    g.autoOpt={ax:a.x,ay:a.y,r:AUTO_R,mobs:null,hold:false};
+    Date.now=()=>1798500000000+seed+lv;
+    if(G?.ql)QL.close();
+    CH=ch;SAVE.cur=0;SAVE.chars=[ch];enterCity();for(let j=0;j<32;j++)await Promise.resolve();
+    assert(await Journey.warp('marsh'));QL.setup('snake');khSetMode(2);
+    const g=G;
     let down=0,kills=0;
     for(let i=0;i<45/TICK;i++){
-      tickG(g);
+      NOW+=TICK;tickG(g);
       for(const e of g.ev){if(e.k==='kill')kills++;if(e.k==='die'&&e.u===g.player.id)down++}
       g.ev.length=0;
     }
     assert(kills>0);assert.equal(down,0,cls+tree+' '+lv+' 级在蛇谷倒了 '+down+' 次');
   }
-  console.log('离线经验、12 小时上限、重复结算、金币和装备数量、双阵营 16/19/29/39 级任务指引与交付、蛇谷挂机不倒通过');
+  console.log('蛇谷两系法师、猎人，18/19 级双种子 12 组全部击杀且零死亡')
 }
-const source=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
-const node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
-vm.runInNewContext(source.replace('/* party05-end */',()=>';('+run+')();'),{
-  assert,console,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
-  document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
-  localStorage:{getItem(){return null},removeItem(){},setItem(){}}},{timeout:15000});
+(async()=>{for(const fac of ['seal','star'])await sandbox(run,{fac});await sandbox(survival)})()
+ .catch(e=>{console.error(e.stack);process.exitCode=1});

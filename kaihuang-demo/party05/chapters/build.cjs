@@ -48,8 +48,7 @@ hook("function mobAI(G, e, dt) {","if(G.ql&&QL.idle(G,e))return;");
 hook('function khCycleMode(){','if(G?.ql)QL.cancel();');
 hook("function khFrame(now) {","if(G?.ql&&SCREEN==='ql'){LAST=now;return}");
 once('if (G.kind === \'field\' && u === G.player) G.pdead = 3.5;', "if(G.ql&&u===G.player)QL.down(G);if (G.kind === 'field' && u === G.player) G.pdead = 3.5;");
-
-once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ql?50:16);');
+once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ridge?86:G.ql?50:16);');
 once('if (o && o.face !== undefined) e.face = o.face; return e;',`if (o && o.face !== undefined) e.face = o.face;
 if(G.ql&&e.abil[0]){
  if(id==='geyu')e.abil[0].t=.95;

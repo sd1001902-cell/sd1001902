@@ -73,6 +73,7 @@ const PineField=(()=>{
     d.t+=TICK;d.state.seconds+=TICK;d.fresh-=TICK;d.saveIn-=TICK;
     d.roadLimit=null;d.mode=khMode(g);d.weak=!d.headless&&(FX.low||khSamplePerf.step>=2);
     d.handPressed=!d.headless&&JOY.on;
+    if(g.auto&&(I.mx||I.my||d.trip&&!d.fight.battle()))autoAnchor();
     if(d.trip&&(d.handPressed||I.mx||I.my||I.press.length||I.target||I.cycle||!g.player.alive))d.stop();
  }
  // 寻路仅产生方向输入。手动移动、速度、减速、坐骑与走路动画都走 unitUpdate。
@@ -110,7 +111,7 @@ const PineField=(()=>{
    fieldTick(g,dt);
    if(d.waitRevive&&p.alive){d.fight.revived?.();d.waitRevive=false;p.mx=p.my=0;sync(g)}
    if(p.alive){
-     if(d.trip&&d.road[d.roadIdx]&&!p.stun&&!hasBuff(p,'root')){
+     if(d.trip&&(!g.auto||!d.fight.battle())&&d.road[d.roadIdx]&&!p.stun&&!hasBuff(p,'root')){
        if(Math.hypot(d.p.x-ox,d.p.y-oy)>.0001)d.arriveIn=0;
        else if((d.arriveIn+=dt)>.5){d.stop();d.toast('路被挡住了，请重新选点')}
      }

@@ -77,6 +77,11 @@ function dNew(ch,host){
    if(!path?.length&&dDist(p,aim)>5)return d.toast('前方不通，换一处落脚点');
    d.trip={zone:z,at};d.road=path||[];d.roadIdx=0;d.fresh=0;d.arriveIn=0;return true
  };
+ // 仅任务叙事使用气泡。已点击的单步动作立即结算，有分支的对话仍等玩家作答。
+ d.narrate=(title,body,rows)=>{
+   if(rows.length!==1||d.headless||!d.nativeGame)return d.dialog(title,body,rows);
+   d.stop();d.fight?.cancel?.();d.bubble={body,until:d.t+5.4};rows[0][1]?.()
+ };
  d.dialog=(...args)=>{d.stop();d.fight?.cancel?.();host.dialog(...args)};
  d.fight=d.native?null:DawnFight(d);d.story=DawnStory(d);
  if(typeof DawnFriends!=='undefined')d.friends=DawnFriends(d);
@@ -87,7 +92,7 @@ function dNew(ch,host){
      d.story.setCompanion({cls:'hunter',race:ch.fac==='seal'?'elf':'qingqiu',name:ch.fac==='seal'?(ch.name==='麦穗'?'小麦':'麦穗'):(ch.name==='阿沅'?'小沅':'阿沅')});
  }
  d.enter=(initial=false)=>{
-    d.stop();d.fxs=[];d.fresh=0;d.guideText='';d.since=d.t;
+    d.stop();d.fxs=[];d.fresh=0;d.guideText='';d.bubble=null;d.since=d.t;
     s.visits[d.zone]=true;
     host.load(d.zone);
     if(d.native)PineField.attach(d);

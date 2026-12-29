@@ -71,20 +71,20 @@ function DawnUI(d,run) {
  }
  // 村闻要主动翻看。未遇见的支线只说方位，路边活动不计入任务。
  function wander(){
-   const {body,foot}=sheet(DZONE[d.zone][0]+' · 沿途见闻',true);
+   const {body,foot}=sheet(DZONE[d.zone][0]+' · 附近事件',true);
    const s=d.state.pineDays||{};
    const show=(label,desc,at,badge)=>{
       const line=btn(body,'',()=>{close();if(d.walk(d.zone,at))d.toast('去'+label+'看看 · 摇杆可接手')},'ssRow');
       line.innerHTML='<span>'+badge+'</span><b>'+esc(label)+'</b><div>'+esc(desc)+'</div>'
    };
    const tips=d.story.rumors?.()||[];
-   const about=document.createElement('p');about.className='ssAside';about.textContent='点一条见闻就能动身。点路上的 AI 冒险者可邀请同行，离开本图时自动道别。';body.appendChild(about);
+   const about=document.createElement('p');about.className='ssAside';about.textContent='点一个事件就能动身。点路上的 AI 冒险者可邀请同行，离开本图时自动道别。';body.appendChild(about);
    for(const q of dTrail8(d))route8(body,q);
    const prey=d.story.hunting?.();
    if(prey)route8(body,{...prey,title:prey.name,desc:prey.lv+' 级 · 猎物会巡逻，抵达后点选攻击'});
    for(const tip of tips)show(tip.desc.split('，')[0],tip.desc,tip.at,'听说');
    for(const a of d.events.places())show(a.title,a.desc,a.at,s[a.key]?'再访':'闲逛');
-   btn(foot,'冒险者同行',()=>d.friends.menu());btn(foot,'回行记',()=>log());btn(foot,'继续走',close,'ssB prime')
+   btn(foot,'同伴',()=>d.friends.menu());btn(foot,'回行记',()=>log());btn(foot,'继续走',close,'ssB prime')
  }
  function log(filter=0){
    const a=d.story.log(),{body,foot,tabs}=sheet('南境行记',true);
@@ -103,7 +103,7 @@ function DawnUI(d,run) {
    if(!body.childElementCount)body.innerHTML='<div class="txt">暂无记录</div>';
    const r=d.story.secrets();
    foot.innerHTML='<small>'+(filter===3?'寻访 '+Object.keys(d.state.pins).length+' 处　拾遗 '+r.done+' / '+r.total:'野外活动时间　'+dClock8(d))+'</small>';
-   if(d.events)btn(foot,'沿途见闻',wander)
+   if(d.events)btn(foot,'附近事件',wander)
    if(d.ch.lv>=10)btn(foot,'去青岚泽',()=>{close();d.marsh()},'ssB prime');
    btn(foot,'地图',()=>map());btn(foot,'追踪主线',()=>{close();d.story.track('main');d.track()},'ssB prime')
  }

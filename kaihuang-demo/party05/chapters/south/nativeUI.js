@@ -35,7 +35,7 @@ function pineUI(g){
     if(sheets.open())sheets.close();
     lock();
     const list=choices?.length?choices:[['知道了']];
-    const actions=list.map(([t,fn],i)=>({t,big:i===0&&list.length<=3,fn:()=>{
+    const actions=list.map(([t,fn],i)=>({t,big:list.length===1,fn:()=>{
       if(!busy||G!==g||disposed)return;
       close();fn?.()
     }}));
@@ -96,6 +96,14 @@ function pineUI(g){
     tip=pl.alive?(d.guideEnd>d.t?d.guideText:q.hint||'').replace('左上角任务','右上角任务').replace('左侧任务','右上角任务'):'';
   }
   function guidance(c){
+    if(!busy&&g.player.alive&&d.bubble?.until>d.t&&!Capital.active()){
+      const [x,y]=W2S(g.player.x,g.player.y),w=Math.min(266,LW-32);
+      const lines=d.bubble.body.match(/.{1,18}/gu)||[],h=lines.length*17+12;
+      const l=clamp(x-w/2,8,LW-w-8),t=Math.max(45,y-80-h);
+      c.save();rr(c,l,t,w,h,8);c.fillStyle='#102727ef';c.fill();c.strokeStyle='#ccb37a';c.stroke();
+      lines.forEach((line,i)=>txt(c,line,l+w/2,t+18+i*17,'600 13px '+FONT,'#fff1d0','center'));
+      c.restore();return
+    }
     if(d.zone==='waste'&&g.player.alive&&!busy){const f=d.fight.info(),m=HUD.map;const msg=f.safe?'安全区':f.protect>0?'保护 '+Math.ceil(f.protect)+' 秒':f.pk?'交战区':'新手保护';txt(c,msg,m.x+m.w/2,m.y+12,'600 10px '+FONT,f.pk?'#ffad88':'#afffc6','center',3)}
     if(!tip||busy||Capital.active()||!g.player.alive||FX.banner)return;
     c.save();
@@ -146,7 +154,7 @@ function pineUI(g){
       '<div id="idet" class="pinePlan"><div class="tx"></div><button id="pineFollow" class="btn">追踪前往</button></div>'+
       '<div class="pineLinks"><button class="btn" data-pine="log">行记</button><button class="btn" data-pine="map">地图</button>'+
       '<button class="btn" data-pine="progress">旅程</button>'+
-      '<button class="btn" data-pine="wander">沿途见闻</button><button class="btn" data-pine="invite">冒险者同行</button></div>'
+      '<button class="btn" data-pine="wander">附近事件</button><button class="btn" data-pine="invite">同伴</button></div>'
   }
   function preview(cv,q){
     const z=DT.maps[q.zone]?q.zone:'pine';
@@ -164,7 +172,7 @@ function pineUI(g){
     if(tab==='set'){
       const back=B.querySelector('#sback');
       if(!back)return;
-      back.textContent='回主城';
+      back.textContent='回城';
       back.onclick=()=>{sfx('click');South.travel('home')};
       const guide=document.createElement('button');guide.className='btn';
       guide.textContent='新手指引 · '+(d.story.guided()?'开':'关');

@@ -157,7 +157,19 @@ async function suite(book,alt){
         stats.dialogues++;break;
       }
       case 'flight':flight(t);break;
-      case 'power':if(alt&&t.verb==='绕行')press();else skill(t);break;
+      case 'power':{
+        if(t.verb==='绕行'){
+          const b=L.detourBtn();ok(b&&b.h>=34,'missing alternate action');
+          ok(HUD.ctxOn&&HUD.ctxOn.s!=='绕行','default action must be beast');
+          if(alt){
+            const k=CSSH/LH,x=(b.x+b.w/2)*k,y=(b.y+b.h/2)*k;
+            ok(L.tap({clientX:ROT?window.innerWidth-y:x,clientY:ROT?x:y,preventDefault(){}}),'alternate touch');
+            ok(L.detourBtn()===null&&target().kind==='go','alternate not selected');
+            break;
+          }
+        }
+        skill(t);break
+      }
       case 'battle':{
         press();const e=G.byId[G.player.target];
         ok(e&&e.mtype===t.mtype&&e.zoneId===t.id,'wrong combat target');

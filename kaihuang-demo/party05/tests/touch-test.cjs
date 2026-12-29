@@ -49,7 +49,7 @@ function run(){
       khReleaseControls();viewport(w,h);
       CH=newChar('seal','human','mage','试镜');CH.lv=LV_CAP;
       CH.bar[0]='m_bolt';CH.bar[1]='m_ice';CH.bar[2]='m_pyro';
-      G=newField(charStats(CH),CH.fac,342,{zone:'wastes'});G.bar=CH.bar;
+      G=fieldSample(charStats(CH),CH.fac,342);G.bar=CH.bar;
       khBeginControls();khMountSync(G,CH);SCREEN='play';PAUSED=false;hudLayout();
       const p=G.player,m=G.units.find(u=>u.team===1);
       CAM.x=p.x;CAM.y=p.y;CAM.sx=CAM.sy=0;VIEW.z=1;
@@ -137,7 +137,7 @@ function run(){
   }
   return {errors,passed}
 }
-vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.runTouch='+run.toString()+';'),env,{filename:file,timeout:30000});
+vm.runInNewContext(require('./field-fixture.cjs')(raw).replace('/* party05-end */',()=> 'globalThis.runTouch='+run.toString()+';'),env,{filename:file,timeout:30000});
 const {passed,errors}=vm.runInNewContext('runTouch()',env,{timeout:30000});
 console.log(file,'touch',passed,'passed',errors.length,'failed');
 for(const error of errors)console.error(error);

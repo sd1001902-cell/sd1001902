@@ -392,7 +392,8 @@ async function run(){
   for(let i=0;i<180&&d.trip;i++)frames();
   assert(!d.trip,'出生点任务应可到达');
   const intro=d.controls().find(a=>a.id==='main');assert(intro,'缺少开场交互');
-  intro.act();assert.equal(SCREEN,'pop');$('#pbtns').children[0].onclick();
+  intro.act();assert.equal(SCREEN,'play','开场对白不遮挡操作');
+  assert(!PAUSED&&d.bubble?.body?.trim()&&d.bubble.body.length<=40,'开场对白应为不暂停的头顶短句');
   assert.equal(d.state.story.i,1);
   CH.gold+=fac==='seal'?32:56;
   await reload(village);

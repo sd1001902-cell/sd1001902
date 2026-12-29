@@ -182,7 +182,7 @@ function exercise(){
   for(let i=0;i<75;i++)tickG(g);
   ok(hasBuff(e,'khIgnite',u.id)?.pool>0);eq(g.ev.filter(o=>o.k==='khBurst').length,1);
   retryStage(g);eq(khBurstLeft(g),0);eq(g.khBurst,null);
-  const field=newField(mage,'seal',25,{auto:true});
+  const field=fieldSample(mage,'seal',25,true);
   field.autoOpt={hold:true};tickG(field);eq(khBurstLeft(field),0);
   field.units.find(t=>t.team).combat=true;tickG(field);ok(khBurstLeft(field)>0);
   const raid=newDungeon(mage,'night',17,{auto:true,from:0,done:[]});
@@ -193,5 +193,5 @@ function exercise(){
 const js=readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(js);
 const env={assert,document:{head:{insertAdjacentHTML(){}},querySelectorAll(){return []}},window:{addEventListener(){}},setInterval(){}};
-vm.runInNewContext(js.replace('/* party05-end */',()=> 'globalThis.exercise='+exercise),env,{timeout:30000});
+vm.runInNewContext(require('./field-fixture.cjs')(js).replace('/* party05-end */',()=> 'globalThis.exercise='+exercise),env,{timeout:30000});
 console.log('通过 · '+env.exercise());

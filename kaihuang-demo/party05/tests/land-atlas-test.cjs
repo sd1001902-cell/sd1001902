@@ -28,7 +28,17 @@ function check(){
     SAFE.l=a;SAFE.r=b;SAFE.b=bottom;
     CV=canvas(CSSW*2,CSSH*2);CX=CV.getContext('2d');CX.scale(PXS,PXS);
     const event=(q,id=91)=>{
-      const x=(q.x+q.w/2)*k,y=(q.y+q.h/2)*k;
+      // 地图的首领攻略有独立热区，导航测试点击同一标记的可寻路位置。
+      if(q.z&&q.label)q=q.label;
+      let dx=q.w/2,dy=q.h/2;
+      if(q.key&&G?.ydAtlas&&G.ydAtlas.hits.includes(q)){
+        let hit=false;
+        for(const px of [.5,.3,.7,.16,.84])for(const py of [.5,.25,.75])if(!hit&&ydAtlasHit(G,{x:q.x+px*q.w,y:q.y+py*q.h})===q.key){
+          dx=px*q.w;dy=py*q.h;hit=true
+        }
+        assert(hit,'导航按钮被遮挡 '+q.key)
+      }
+      const x=(q.x+dx)*k,y=(q.y+dy)*k;
       return {pointerId:id,preventDefault(){},clientX:ROT?w-y:x,clientY:ROT?x:y};
     };
     const tap=q=>{onDown(event(q));onUp(event(q))};
@@ -110,7 +120,10 @@ function check(){
       const l=ntAtlasLayout(g);
       assert.equal(l.points.length,16);
       for(const pt of l.points){
-        assert(pt.w>46&&pt.h>=36&&pt.x>=SAFE.l&&pt.x+pt.w<=LW-SAFE.r);
+        const label=pt.label;assert(label&&label.w+10>46&&label.h+10>=32);
+        assert(pt.x>=SAFE.l&&pt.x+pt.w<=LW-SAFE.r&&label.x>=SAFE.l&&label.x+label.w<=LW-SAFE.r);
+        // 标记点和地名有各自的热区，首领标记开攻略，地名才是寻路。
+        for(const x of [.25,.5,.75])assert.equal(ntAtlasHit(g,{x:label.x+x*label.w,y:label.y+label.h/2}),pt.z.id);
         tap(pt);assert.equal(HUD.ntAtlas.id,pt.z.id);
         assert(!g.ntRoute&&!g.input.pull&&!JOY.on&&!g.input.press.length);
       }
@@ -134,7 +147,8 @@ function check(){
       tap(HUD.map);tap(l.close);assert(!HUD.mapBig);
       // 关闭叉位于战斗菜单的触控范围内。快速再次点按时不能穿透到菜单。
       tap(l.close);assert(!HUD.mapBig&&SCREEN==='play'&&!PAUSED,'重复关闭误开菜单');
-      tap(HUD.map);assert(HUD.mapBig,'相邻小地图仍能立即打开');tap(l.close);
+      // 部分手机上关闭键落在小地图中心，避开上一触点的连续点击保护，点同一小地图左侧。
+      tap({...HUD.map,w:22});assert(HUD.mapBig,'相邻小地图仍能立即打开');tap(l.close);
       assert(ntAtlasStart(g,l.points[1].z));
       for(let j=0;j<900&&g.ntRoute;j++)tickG(g);
       assert(!g.ntRoute&&!g.seal&&!raidFighting(g),'带队不能自动开怪');

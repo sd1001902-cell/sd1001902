@@ -534,10 +534,13 @@ function PineFight(d,g,K) {
       }else mobAI(g,u,dt)
     }finally{g.party=party}
     const target=index[u.target];
-    if(live(target)&&!u.reset&&(u.mx||u.my)&&!clear(a,target))navigate(a,target);
+    if(live(target)&&!u.reset&&!u.cast&&!u.dash&&!u.bc&&!(u.stun>0)&&!clear(a,target))navigate(a,target);
   }
   function solo(u,dt){
-    const units=g.units;
+    const units=g.units,s=d.state.story,o=g.autoOpt;
+    const hunt=waste&&s.track==='teeth'&&(!s.kills.wolf?'wolf':!s.kills.boar?'boar':'');
+    const field=waste||zone==='peach',nearStory=field&&mobs.some(m=>m.story&&live(m)&&dDist(m,player)<105);
+    let blocked=null,far=null,best=260;
     // 主线怪只能在所属任务附近触发。路人自己拉的怪不能把自动中的玩家拖走。
     g.units=units.filter(e=>{
       if(e.team!==1)return g.party.includes(e);
@@ -547,14 +550,33 @@ function PineFight(d,g,K) {
       if(!a||!live(a)||e.reset||a.sealed||(a.lurking&&e.id!==u.pick))return false;
       // 大地图上先排除不能选中的目标，最后才沿整条视线逐格验障。手动点选和已参战目标照常检查。
       if(a.rival)return (involved(e)||e.id===u.pick)&&duel(player,a);
-      if(e.combat)return (involved(e)||e.id===u.pick)&&clear(player,a);
-      if((waste||zone==='peach')&&!a.story&&e.id!==u.pick&&(a.rare||a.lv>u.lv+1||dDist(a,player)>36||mobs.some(m=>m.story&&live(m)&&dDist(m,player)<105)))return false;
-      if(a.event&&e.id!==u.pick)return false;
-      return (dDist(player,a)<(a.story?90:120)||e.id===u.pick)&&clear(player,a);
+      const picked=e.id===u.pick;
+      if(e.combat||picked){
+        if(!picked&&!involved(e))return false;
+        if(clear(player,a)&&!(waste&&safe(player)))return true;
+        if(!blocked||picked||blocked.id!==u.pick&&dDist(player,a)<dDist(player,blocked))blocked=a;
+        return false
+      }
+      if(a.event)return false;
+      const n=dDist(player,a);
+      if(field&&!a.story){
+        if(a.rare||a.sum||e.elite||a.lv>u.lv+1||hunt&&a.mob!==hunt||!hunt&&nearStory||waste&&safe(a))return false;
+        if(n<=36&&!(waste&&safe(player))&&clear(player,a))return true;
+        // 仍以打开全自动的位置为中心，优先补齐「荒原巡猎」缺失的猎物。
+        if(n<best&&(hunt||a.lv>=u.lv-4)&&(!o||len2(e.x-o.ax,e.y-o.ay)<=o.r)){far=a;best=n}
+        return false
+      }
+      return !hunt&&n<(a.story?90:120)&&clear(player,a);
     });
     try{
-      if(u.pick&&!g.units.includes(g.byId[u.pick]))u.pick=0;
-      soloAI(g,u,dt);
+      const picked=blocked&&blocked.id===u.pick;
+      if(u.pick&&!picked&&!g.units.includes(g.byId[u.pick]))u.pick=0;
+      if(picked){u.mx=u.my=u.togo=0;u.target=u.pick}
+      else soloAI(g,u,dt);
+      if(!u.mx&&!u.my&&!u.cast&&!u.dash&&!(u.stun>0)&&!hasBuff(u,'root')){
+        if(blocked&&(picked||!g.units.some(e=>e.team===1&&e.combat)))navigate(player,blocked);
+        else if(far&&!o?.hold&&!d.trip&&!d.story.holding?.()&&!u.combat&&u.hp>=u.hpMax*.85&&!g.units.some(e=>e.team===1))navigate(player,far);
+      }
       d.wind?.regroup(u)
     }finally{g.units=units}
   }
@@ -714,10 +736,11 @@ function PineFight(d,g,K) {
       spawn(r.spec);pending.splice(i,1)
     }
   }
+  const battle=()=>P.alive&&(mobs.some(a=>involved(a.u))||!!player.duel);
   function info(){
     const units=mobs.concat(heroes).filter(a=>a!==player&&live(a)&&Math.abs(a.x-player.x)<340&&Math.abs(a.y-player.y)<220);
-    const t=index[P.target],battle=P.alive&&(mobs.some(a=>involved(a.u))||!!player.duel);
-    return {units,battle,target:live(t)?t:null,safe:safe(player),pk:war(player),protect:waste?Math.max(0,(d.state.truce||0)-clock()):0,dead:!P.alive,respawn:g.pdead||0,
+    const t=index[P.target];
+    return {units,battle:battle(),target:live(t)?t:null,safe:safe(player),pk:war(player),protect:waste?Math.max(0,(d.state.truce||0)-clock()):0,dead:!P.alive,respawn:g.pdead||0,
       resource:P.res,cap:P.resMax,skills:P.sk,cd:P.cds,gcd:P.gcd,potCD:P.potCd,cast:player.cast,shield:P.shield};
   }
   function pick(x,y){
@@ -727,7 +750,7 @@ function PineFight(d,g,K) {
     g.input.target=a.id;return true
   }
   function skill(id){const i=P.sk.indexOf(id);if(i<0)return false;g.input.press.push(i);return true}
-  return {enter,start,call:start,finish,info,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
+  return {enter,start,call:start,finish,info,battle,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
     killer:()=>index[g.ev.filter(e=>e.k==='dmg'&&e.t===P.id).at(-1)?.s]||player.hurtBy,
     resolve,aim,adds,duelHit,duelStart,
     habitats:()=>nests,pick,skill,potion:()=>{g.input.pot=1}};

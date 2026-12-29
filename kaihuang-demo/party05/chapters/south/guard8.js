@@ -7,13 +7,13 @@ function Gate8(d){
   const make=()=>{
     const reverse=!!s.eastStart,one=(x,y)=>at(reverse?1480-x:x,y);
     const car=[
-      stop(one(953,665),'一辆没有车轮的车','问盐商','车夫指向河床。木轮滚下土坡，半车盐正在化。锅里只剩一把麸皮，附近的蹄印都冲着水囊。','蘸水拌麸皮，引开追兵','留作干粮，沿车辙硬闯','bait'),
+      stop(one(953,665),'一辆没有车轮的车','问盐商','木轮滚下土坡，半车盐正在化。只剩一把麸皮，蹄印却都冲着水囊。','蘸水拌麸皮，引开追兵','留作干粮，沿车辙硬闯','bait'),
       fight(one(900,700),'护住盐袋','拦下前哨，小心左右两侧',[['wolf','juru'],['boar'],['wolf','wolf']],'bait'),
       stop(one(828,735),'缺了半边的轮辋','检查辐条','只找到了半只木轮。断茬上沾着松脂。车夫说左边坡地有成堆的旧木，右边尽是浮石。','找带松脂的旧辐条','拆石堆下的木板','wheel'),
       fight(one(744,739),'旧车场的觅食者','赶走啃咬辐条的野兽',[['juru','zhuru'],['boar','wolf'],['juru','wolf']],'wheel'),
       stop(one(690,704),'绑轮','拧紧麻绳','轮轴松动。短绳能扎紧轮辋，长绳可以拖车。若只用长绳捆车轮，就得绕过深沟。','短绳扎轮，长绳牵车','先把两道绳全绑上','tow'),
       fight(one(787,672),'浅滩下的暗流','替车夫清出过河的浅道',[['d_shuima'],['huashe','juru'],['d_shuima','wolf']],'tow'),
-      stop(one(843,644),'看得见水的河床','标记浅道','一条发亮的旧渠通向驿站。盐商问，车过水后在哪儿卸货？那面红旗动得厉害，是兽角不是旗杆。','把车带到碎石堤','向红旗靠拢','slope'),
+      stop(one(843,644),'看得见水的河床','标记浅道','旧渠通往驿站，盐车过水后在哪卸货？那面红旗底下是兽角，别靠近。','把车带到碎石堤','向红旗靠拢','slope'),
       fight(one(907,627),'坡上的红旗','赶走冲下坡的山膏，留意红线',[['boar','juru'],['boar'],['wolf','wolf']],'slope'),
       stop(one(960,666),'商队的河图','交回木轮','盐商把标着浅滩的河图卷好。“等你们找到干涸的源头，我还走这条路。”','收好河图')
     ];
@@ -96,7 +96,7 @@ function Gate8(d){
       if(!usable())return;
       const rows=[[n.yes,()=>answer(true)]];
       if(n.no)rows.push([n.no,()=>answer(false)]);
-      d.dialog(n.title,n.body,rows)
+      if(i===10)d.narrate(n.title,n.body,rows);else d.dialog(n.title,n.body,rows)
     }}
   }
   function event(k,u){

@@ -110,10 +110,13 @@ function run(){
   tap('tab',1);tap('tab',2);check.equal(khMeterTime(G,2),G.t);
   check.ok(!khMeterReport(G).includes('替补'));
   // 狂暴提前结束当前帧。失误快照也要包含最后的阵亡，不能写回队友评价。
-  const h=start('tianqing',{done:[],heroic:true}),target=G.bossU[0];
+  const bosses=raidBosses('tianqing'),enrageIndex=bosses.findIndex(id=>KH_HEROIC.enrage[id]);
+  check.ok(enrageIndex>=0);
+  const h=start('tianqing',{done:bosses.slice(0,enrageIndex),from:enrageIndex,heroic:true}),target=G.bossU.find(e=>e.mob===bosses[enrageIndex]);
+  check.ok(target,'英雄团本缺少狂暴首领');
   for(const x of G.units)if(x.team===1&&x.pk)x.alive=false;
   G.party.forEach((x,i)=>{x.x=x.px=target.x+(i-5)*16;x.y=x.py=target.y+100+i*4});
-  h.target=target.id;engage(G,target,h);raidMapTick(G,TICK);
+  h.target=target.id;engage(G,target,h);check.ok(target.combat,target.mob+' 没有进入战斗');raidMapTick(G,TICK);
   const rage=G.khDuty.rage;
   G.ev.length=0;G.t=rage.start+rage.limit+KH_HEROIC.grace+2;
   tickG(G);check.equal(G.state,'wipe');

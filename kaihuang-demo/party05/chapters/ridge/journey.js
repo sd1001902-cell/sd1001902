@@ -355,7 +355,17 @@ const Journey=(()=>{
   }
   function power(form,origin,hits){
     const c=current(),t=target(),g=game();
-    if(!c||!t.form||t.form!==form||!unlocked(form)||!nearMap(t.id)||!g?.player||g.player.alive===false)return false;
+    if(!c||!unlocked(form)||!nearMap(t.id)||!g?.player||g.player.alive===false)return false;
+    // 走上侧坡后依然可以用原来的兽形解围，不重复发奖、不重置其他任务。
+    if(c.path==='foot'&&!c.side){
+      const first=main[Number(c.key.slice(1))]?.[0];
+      if(!first?.alt||first.form!==form||!origin)return false;
+      const rock=point(first);
+      if(Math.min(dist(g.player,rock),dist(origin,rock))>192)return false;
+      const j=progress();delete j.paths[c.key];delete j.parts[c.key];
+      return stepOn(current())
+    }
+    if(!t.form||t.form!==form)return false;
     // 招牌技回调发生在落地后，起手或落点靠近任务区都视为有效。
     const gap=Math.min(dist(g.player,t),origin?dist(origin,t):Infinity);
     if(gap>(origin?192:340))return false;
@@ -399,7 +409,7 @@ const Journey=(()=>{
     switch(a.kind){
       case 'go':return stepOn(c);
       case 'battle':return engageTarget(c,t);
-      case 'flight':hint('从木台起飞，落稳后再继续');return false;
+      case 'flight':hint('起飞后落在标记处');return false;
       case 'power':{
         if(a.alt){
           progress().paths[c.key]='foot';

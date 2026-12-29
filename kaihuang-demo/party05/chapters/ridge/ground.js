@@ -743,13 +743,14 @@ const QLand=(()=>{
       for(let j=0;j<230;j++)for(let i=0;i<462;i++){
         const index=j*462+i,k=index*4+3;
         const m=Math.min(i,461-i)-15,n=Math.min(j,229-j)-15;
-        const d=Math.min(m,n);
+        // 高空时横向画边更显眼，延长两侧的自然地表过渡，保留碰撞体根部。
+        const d=Math.min(m*.58,n);
         if(d>54){pixels[k]=255;continue}
         const f=noise[index],rim=pixels[k]/255;
         const earth=Math.max(0,Math.min(1,(d+8+f*1.35)/39));
-        const rock=Math.max(0,Math.min(1,(d+7+f*.65)/16));
+        const rock=Math.max(0,Math.min(1,(Math.min(m*.8,n)+7+f*.65)/16));
         const weight=earth+(rock-earth)*rim;
-        pixels[k]=Math.round(255*weight*weight*(3-2*weight)*Math.max(0,Math.min(1,(d+12)/10)));
+        pixels[k]=Math.round(255*weight*weight*(3-2*weight)*Math.max(0,Math.min(1,(Math.min(m,n)+12)/10)));
       }
       c.putImageData(data,0,0);return a;
     }

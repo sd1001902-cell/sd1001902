@@ -47,7 +47,7 @@ function hudLayout() {
   if (n>5) raidFrameLayout();
   else for (let i=0;i<5;i++) HUD.frames.push({x:SAFE.l+8,y:8+i*(g?.kind==='dungeon'?28:33),w:g?.kind==='dungeon'?111:132,h:g?.kind==='dungeon'?24:29});
   const f = HUD.frames[Math.min(n,10)-1] || HUD.frames[0], dg = g && g.kind === 'dungeon';
-  HUD.basic = { x: SAFE.l+(dg?102:8), y:g?.kind==='bg'?127:f.y+f.h+6, w:dg?64:88, h:28 };
+  HUD.basic = { x: SAFE.l+(dg?102:8), y:g?.kind==='bg'?127:f.y+f.h+6, w:dg?64:88, h:g?.ridge||g?.ql||g?.pine?34:28 };
   // 居中排在统计与战斗模式下方，左边让出聊天气泡，右边让出统计浮窗。
   HUD.retreat = { x:SAFE.l+48, y:HUD.basic.y+35, w:78, h:31 };
 }
@@ -106,7 +106,7 @@ function khBasicChip(c,g) {
   const b=HUD.basic,mode=khMode(g),count=g.raid?2:3;
   const missing=mode===1 && !g.player.sk.includes(CLS[g.player.cls].sk[0]);
   const col=missing?'#ffb698':mode===2?'#ffda89':mode===1?'#a1e6c9':'#ebdcc0';
-  const x=b.x+b.w/2, y=b.y+11.8, label=KH_MODES[mode];
+  const x=b.x+b.w/2, y=b.y+b.h/2-2.2, label=KH_MODES[mode];
   rr(c,b.x+.5,b.y+.5,b.w-1,b.h-1,6);
   c.fillStyle=mode===2?'rgba(61,40,14,.94)':mode===1?'rgba(15,39,33,.93)':'rgba(23,20,16,.91)';c.fill();
   c.lineWidth=1;c.strokeStyle=mode===2?'#d8ad62':mode===1?'#568e79':'#887755';c.stroke();
@@ -116,7 +116,7 @@ function khBasicChip(c,g) {
   txt(c,label,x+6,y+3.7,'600 10.8px '+FONT,col,'center');
   for(let i=0;i<count;i++){
     c.fillStyle=i===mode?col:'rgba(231,221,188,.25)';
-    rr(c,x+(i-(count-1)/2)*12-4.5,b.y+21,9,2.3,1);c.fill();
+    rr(c,x+(i-(count-1)/2)*12-4.5,b.y+b.h-7,9,2.3,1);c.fill();
   }
 }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath() }

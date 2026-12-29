@@ -1,11 +1,9 @@
 'use strict';
 // node tests/retreat-test.cjs [index.html]。临时角色和内存存档，跳过贴图与弹窗绘制。
-const {readFileSync}=require('node:fs');
-const {Script}=require('node:vm');
-const assert=require('node:assert/strict');
+const sandbox=require('./world-sandbox.cjs');
 
 function run(){
-  loadGame();
+  const check=assert;boot();loadGame();
   const ch=newChar('seal','human','mage','重整');
   ch.lv=LV_CAP;ch.pot=3;ch.bag.push('d1_hands');addChar(ch);
   SND_ON=false;LW=CSSW=640;LH=CSSH=400;
@@ -29,6 +27,10 @@ function run(){
   function fight(){
     const p=G.player,e=G.big?G.bossU[0]:G.units.find(u=>u.team===1);
     G.tick++;G.t+=TICK;
+    const keeper=khRaidGatekeeper(G,e);
+    if(keeper){keeper.alive=false;keeper.hp=0}
+    if(G.crownClimb?.id===e.id)G.crownClimb.phase='ready';
+    if(G.crownKing?.id===e.id){G.crownKing.phase='ready';e.y=e.py=G.crownKing.to}
     p.x=e.x;p.y=e.y+40;p.target=e.id;
     engage(G,e,p);dungeonTick(G,TICK);
     if(G.big){
@@ -105,7 +107,8 @@ function run(){
     if(raid)check.ok(!G.khRegrouping,'主动开怪未解除重整保护');
     const leave=tap();
     leave[2]();leave[2]();
-    check.ok(!G&&SCREEN==='city'&&!PEND);
+    check.ok(G?.pine&&Capital.active()&&!PEND,'应回到当前阵营主城');
+    South.leave();G=null;
     loadGame();
     check.equal(assets(),start,'离开或重进改变了周锁或奖励');
     if(raid){
@@ -132,7 +135,7 @@ function run(){
     for(const u of bots.slice(0,down)){u.alive=false;u.hp=0}
     e.hp=Math.floor(e.hpMax*hp);G.t=G.khCrew.start+secs;
     check.equal(khRaidLost(G),gain>=0);
-    const b=HUD.fall;options=null;
+    const b=HUD.retreat;options=null;
     for(const box of [HUD.map,HUD.buff,...HUD.btn]){
       const x0=box.r?box.x-box.r-5:box.x,y0=box.r?box.y-box.r-5:box.y,x1=box.r?box.x+box.r+5:box.x+box.w,y1=box.r?box.y+box.r+5:box.y+box.h;
       check.ok(b.x>=x1||b.x+b.w<=x0||b.y>=y1||b.y+b.h<=y0,'撤退键压到技能键或小地图');
@@ -154,13 +157,4 @@ function run(){
     for(let i=0;i<stages.length;i++)testStage(id,i);
   }
 }
-const file=process.argv[2]||'index.html';
-const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
-assert.ok(js,'未找到 05 主程序');
-const script=new Script(js.replace('/* party05-end */',()=>'('+run.toString()+')();'),{filename:file});
-const disk=new Map();
-script.runInNewContext({check:assert,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
-  document:{head:{insertAdjacentHTML(){}},querySelector(){return {}},querySelectorAll(){return []}},
-  localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}
-},{timeout:12000});
-console.log('通过 · 三团本 24 首领、五人本 25 区放弃、取消、重整保护、恢复警戒、回城读档、周锁与开荒册');
+sandbox(run).then(()=>console.log('通过 · 三团本、五人本放弃、取消、重整保护、恢复警戒、回城读档、周锁与开荒册')).catch(e=>{console.error(e.stack);process.exitCode=1});

@@ -108,9 +108,18 @@ function check(){
     }
     const [small,mid,big]=FX.texts.map(f=>f.size);
     assert.ok(small<mid&&mid<big&&big===36);
-    const text=CX.fillText,rows=[];
+    const text=CX.fillText,blit=CX.drawImage,rows=[],event=FX.texts.at(-1);
     CX.fillText=function(s,...a){if(s==='100000')rows.push(this.font);text.call(this,s,...a)};
-    FX.texts.at(-1).t=.1;render(G,0);CX.fillText=text;
+    CX.drawImage=function(im,...args){
+      const stamp=khPilotNumbers.get(event);
+      if(stamp&&im===stamp.im){
+        assert.equal(stamp.size,36);assert.equal(String(stamp.text),'100000');
+        assert.ok(Math.abs(args[6]*stamp.d/stamp.W*stamp.size-36)<.01,'缓存浮字尺寸错误');
+        rows.push('36px')
+      }
+      return blit.call(this,im,...args)
+    };
+    event.t=.1;render(G,0);CX.fillText=text;CX.drawImage=blit;
     assert.match(rows[0],/36px/)
   }
   {

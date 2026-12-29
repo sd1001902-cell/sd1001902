@@ -445,7 +445,7 @@ const QWild=(()=>{
    const w=run(g),r=w.rival;
    if(!r&&!(w.banner?.until>g.t))return;
    const text=r&&!r.arrived?'敌营船队将在 '+Math.max(0,r.limit-g.t).toFixed(1)+' 秒后靠岸':r?'跟紧船队，捞起散货':w.banner.text;
-   const x=LW/2,y=LH-32;
+   const x=LW/2,y=HUD.vitals.y-24;
    c.save();c.font='600 13px '+FONT;
    const width=c.measureText(text).width+26;
    rr(c,x-width/2,y-13,width,26,9);c.fillStyle='#062c32e6';c.fill();

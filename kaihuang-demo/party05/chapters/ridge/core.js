@@ -223,12 +223,14 @@ const QL=(()=>{
  }
  function down(g){cancel();g.ridge.fighting='';g.camp=[g.ridge.safe.x,g.ridge.safe.y-70]}
  function begin(g){QWild.begin(g);
-  if(g.ridge.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target))cancel()
+  if(g.ridge.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target||g.input.cycle))cancel();
+  if(g.auto&&Beast.form&&(g.input.target||g.input.cycle))inputPick(g,g.player,g.input,true);
  }
  function walk(g){
    const p=g.player,q=g.ridge,r=q.road;
+   if(Beast.form&&g.auto&&Beast.drive(g))return;
    if(!r||!p.alive||p.dash||p.stun>0)return;
-   if(g.units.some(e=>e.team===1&&e.combat&&e.alive)){q.lastCheck=g.t;return}
+   if(g.units.some(e=>e.team===1&&e.combat&&e.alive&&!e.reset)){q.lastCheck=g.t;return}
    while(r.length&&near(p,r[0])<6)r.shift();
    if(!r.length){cancel();toast('已到达');return}
    if(g.t-q.lastCheck>.52){
@@ -243,14 +245,14 @@ const QL=(()=>{
    if(!dd){q.road.shift();return}
    if(q.road.length===1&&q.stepOff&&dd<q.stepOff&&QGeo.clear(p.x,p.y,aim.x,aim.y,q.sub)){cancel();p.mx=p.my=0;status();return}p.mx=(aim.x-p.x)/dd;p.my=(aim.y-p.y)/dd;p.chase=null
  }
- function cancel(){if(G?.ridge){G.ridge.road=null;G.ridge.old=null;G.ridge.stuck=0;G.ridge.dest=null;G.ridge.routeLabel=null}}
+ function cancel(){if(G?.ridge){if(G.auto&&G.ridge.road)autoAnchor();G.ridge.road=null;G.ridge.old=null;G.ridge.stuck=0;G.ridge.dest=null;G.ridge.routeLabel=null}}
  function nav(to,label,stop=34){
    if(!G.player.alive)return;
    const p=G.player,q=current(),dest=QGeo.snap(to.x,to.y,q.sub);
    cancel();if(near(p,dest)<20){toast('已在附近');return}
    const r=QGeo.path(p.x,p.y,dest.x,dest.y,q.sub);
    if(!r?.length){toast('前方受阻，请换个落点');return}
-   if(G.auto)khSetMode(1);q.road=r;q.dest=dest;
+   q.road=r;q.dest=dest;
    q.stepOff=stop;q.routeLabel=label||'标记点';q.lastCheck=G.t;hud();toast('前往'+q.routeLabel+' · 推摇杆取消')
  }
 
@@ -339,8 +341,8 @@ const QL=(()=>{
    const ctx=(s,fn)=>{HUD.ctxOn={s,fn:()=>{cancel();fn()}}};
    if(at&&t.kind!=='go'){
       if(t.kind==='flight')return ctx('起飞',()=>launch(t.id));
-      if(t.kind==='power'&&!t.verb.includes('绕')&&Beast.form===t.form)return;
-      if(t.kind==='power'&&!t.verb.includes('绕'))return ctx('化身'+({rhino:'巨犀',tiger:'猛虎',ape:'巨猿'}[t.form]||''),()=>transform(t.form));
+      if(t.kind==='power'&&Beast.form===t.form)return ctx(({rhino:'冲撞',tiger:'扑击',ape:'跳砸'})[t.form],()=>beastAction(1));
+      if(t.kind==='power')return ctx('化身'+({rhino:'巨犀',tiger:'猛虎',ape:'巨猿'}[t.form]||''),()=>transform(t.form));
       return ctx(t.verb,()=>Journey.activate())
    }
    if(Flight.pads[q.id]&&!(q.id==='s03'&&state.bank)&&near(p,QXY(q.id,...Flight.pads[q.id]))<67&&!locked())return ctx('起飞',()=>launch(q.id));
@@ -369,8 +371,13 @@ const QL=(()=>{
    if(zone()==='s')Flight.snow(c,NOW)
  }
  function mini(c,m){TerrainMap.mini(c,m,G)}
- function logBtn(){const b=HUD.basic;return{x:b.x,y:b.y+b.h+5,w:b.w,h:29}}
- function formBtn(){const b=logBtn();return{x:b.x,y:b.y+b.h+5,w:b.w,h:31}}
+ function logBtn(){const b=HUD.basic;return{x:b.x,y:b.y+b.h+8,w:b.w,h:34}}
+ function formBtn(){const b=logBtn();return{x:b.x,y:b.y+b.h+8,w:b.w,h:34}}
+ function detourBtn(){
+   if(zone()!=='g'||!G.player.alive||Flight.active)return null;
+   const t=active();if(t?.kind!=='power'||t.verb!=='绕行'||near(G.player,t)>t.r)return null;
+   const b=formBtn();return{x:b.x+b.w+8,y:b.y,w:56,h:b.h}
+ }
  function show(c){
    const q=current();if(!q||Flight.active)return;
    const rect=(b,t,hot=false)=>{
@@ -378,6 +385,7 @@ const QL=(()=>{
    };
    c.save();rect(logBtn(),zone()==='s'?'雪山行记':'草原行记');if(zone()==='s'&&!Flight.active&&!HUD.ctxOn?.s?.includes('起飞'))rect(formBtn(),'起飞',true);
    
+   const side=detourBtn();if(side)rect(side,'绕行');
    if(zone()==='g'&&Journey.forms().length)rect(formBtn(),Beast.form?'更换兽形':'化身',true);
    if(q.reward&&NOW-q.reward.at<3.8){
     const d=q.reward,x=LW/2;
@@ -389,7 +397,7 @@ const QL=(()=>{
  const unit01=v=>Math.max(0,Math.min(1,v));
  function transform(f){
   if(zone()!=='g'||!Journey.unlocked(f)){toast('先在草原学会这种兽形');return}
-  cancel();if(G.auto)khSetMode(1);
+  cancel();
   if(Beast.enter(f)){state.lastForm=f;status()}
  }
  function beastAction(i){if(Beast.form){cancel();Beast.press(i);status()}}
@@ -408,6 +416,7 @@ const QL=(()=>{
    if(inside(m,4))panel('map');
    else if(near(p,HUD.menu)<HUD.menu.r+8)return false;
    else if(inside(logBtn(),1))panel('journal');
+   else if(detourBtn()&&inside(detourBtn(),1)){cancel();Journey.activate();status()}
    else if(zone()==='s'&&inside(formBtn(),1)&&!HUD.ctxOn?.s?.includes('起飞'))launch(current().id);
    else if(zone()==='g'&&Journey.forms().length&&inside(formBtn(),1)){
     if(Beast.form){panel('forms')}
@@ -469,9 +478,9 @@ const QL=(()=>{
  }
  function questHTML(){
    const t=active();
-   return '<div class="qcs scroll"><h3>'+titleMap(zone())+' · '+esc(QPts[current().id].n)+'</h3><p>'+
-      esc(t?t.title+' · '+t.desc:Journey.summary())+'</p><div class="row">'+
-      [['journal','主线行记'],['tasks','支线任务'],['hero','同伴'],['map','区域地图']].map(([k,n])=>'<button class="btn" data-ridge-tab="'+k+'">'+n+'</button>').join('')+'</div></div>'
+   return '<div class="ridgeTasks scroll"><div><small>'+titleMap(zone())+' · '+esc(QPts[current().id].n)+'</small><h3>'+
+      esc(t?(t.side?'支线 · ':'主线 · ')+t.title:'行记')+'</h3><p>'+esc(t?t.desc:Journey.summary())+'</p></div><section>'+
+      [['journal','主线行记'],['tasks','支线任务'],['hero','同伴'],['map','区域地图']].map(([k,n])=>'<button class="btn" data-ridge-tab="'+k+'">'+n+'</button>').join('')+'</section></div>'
  }
  function bindQuest(el){
    for(const b of el.querySelectorAll('[data-ridge-tab]'))b.onclick=()=>{closeMenu();panel(b.dataset.ridgeTab)}
@@ -494,5 +503,5 @@ const QL=(()=>{
      snap(p){const a=QGeo.snap(p.x,p.y);return near(a,p)>150?null:a},
      move:(p,n,r)=>Flight.active?fly(p,n):nav(p,n,r)}
  }
- return {enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,locked,spawn,smooth,promote,enemy,done,landed,say,beastAction,key,launch,region,questHTML,bindQuest}
+ return {enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,detourBtn,panel,floor,get state(){return state},guide,locked,spawn,smooth,promote,enemy,done,landed,say,beastAction,key,launch,region,questHTML,bindQuest}
 })();

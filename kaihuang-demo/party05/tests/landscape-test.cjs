@@ -42,7 +42,7 @@ async function run(){
   LW=CSSW/.975;LH=400;PXS=1.95;SAFE.l=44;SAFE.b=21;
   CH=newChar('seal','human','mage','巡访者');CH.lv=40;lvLearn(CH);SAVE.chars=[CH];SAVE.cur=0;
   SCREEN='play';PAUSED=false;CV=canvas(CSSW*2,CSSH*2);CX=CV.getContext('2d');
-  const unique=new Set();
+  const unique=new Set(),roomsSeen=new Set();
   function prepare(id,ks=false,i=0){
     resetPlay();G=newDungeon(charStats(CH),id,45119,ks?{ks:{lv:2,aff:['taotie']}}:{heroic:true,done:[]});
     if(ks&&i){G.five.done=i;setupStage(G,i)}
@@ -53,6 +53,27 @@ async function run(){
     const g=G,cache=()=>g.big?SCENE.tiles.panels:SCENE.g.panels;
     CAM.x=x;CAM.y=y-62;VIEW.z=.9;
     FX.banner=null;FX.shake=0;HUD.mapBig=false;NOW=g.t;FDT=.05;
+    if(g.map?.cragWays){
+      // 天倾现在用四幅地形图，每幅含四区，跟地形和光照一起绘制。
+      const z=g.map.zones[id-1],bank=KH_VISTA_MATERIALS[g.dgId];
+      assert(z&&bank[z.reg]&&G.district===z.id);
+      for(const key of Object.keys(bank))khVistaPic(g,key);
+      const pages=khVistaBooks.get(g);
+      await Promise.all(Object.values(pages).map(e=>e.img.decode()));
+      for(const key of Object.keys(bank))assert(pages[key].img.naturalWidth>0,key+' 贴图缺失');
+      const im=khVistaPic(g,z.reg);assert(im.naturalWidth>=550&&im.naturalHeight>=400);
+      const raw=khVistaRoom;let drawn=false;
+      khVistaRoom=(c,scene,zone,pal,image,index,...params)=>{
+        if(zone.id===id){assert.equal(image,im);assert.equal(index,(id-1)%4);drawn=true}
+        return raw(c,scene,zone,pal,image,index,...params)
+      };
+      try{render(g,1);drawHud(CX,g)}finally{khVistaRoom=raw}
+      assert(drawn,'未实绘 '+id);
+      for(const dx of [-100,0,100])for(const dy of [-80,0,80])
+        assert.equal(CX.getImageData(CV.width/2+dx,CV.height/2+dy,1,1).data[3],255);
+      unique.add(bank[z.reg]+'#'+((id-1)%4));roomsSeen.add(id);
+      save(g.dgId+'-'+(name||String(id).padStart(2,'0')),CV);return
+    }
     render(g,1);drawHud(CX,g);
     for(let j=0;j<3;j++){
       const pending=Array.from(cache().values()).filter(e=>e.img).map(e=>e.img.decode());
@@ -96,7 +117,9 @@ async function run(){
       // 房间分层素材允许羽化，最终合成的地面在房间中心和四周均须不透明。
       for(const dx of [-140,0,140])for(const dy of [-120,0,120]){
         const x=h.x+dx,y=(h.y+dy)*KY,i=Math.floor(x/640),j=Math.floor(y/448);
-        const tile=ydTiles.get(i+','+j);assert(tile,'缺地面图块 '+h.key);
+        // 侧光合成后缓存键带有光照掩码。遍历同一地块的实际绘制版本。
+        const base=i+','+j;
+        const tile=[...ydTiles].reverse().find(([key])=>key===base||key.startsWith(base+':'))?.[1];assert(tile,'缺地面图块 '+h.key);
         const rgba=tile.getContext('2d').getImageData((x-i*640+2)*1.25,(y-j*448+2)*1.25,1,1).data;
         assert.equal(rgba[3],255,h.key+' 地面漏底');
       }
@@ -134,6 +157,7 @@ async function run(){
       }
     }
   }
+  if(district==='tianqing')assert.equal(roomsSeen.size,16);
   for(const dg of KS_DG){
     if(dg!==district)continue;
     // 秘境使用连续地形，按正式加载器逐张校验哈希及解码，再实绘全部分区。

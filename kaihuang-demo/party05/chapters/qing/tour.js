@@ -201,12 +201,13 @@ const QL=(()=>{
  }
  function down(g){cancel();g.ql.fighting='';g.camp=[g.ql.safe.x,g.ql.safe.y-70]}
  function begin(g){
-  if(g.ql.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target))cancel()
+  if(g.auto&&Math.hypot(g.input.mx,g.input.my)>.05)autoAnchor();
+  if(g.ql.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target||g.input.cycle))cancel()
  }
  function walk(g){
    const p=g.player,q=g.ql,r=q.road;
    if(!r||!p.alive||p.dash||p.stun>0)return;
-   if(g.units.some(e=>e.team===1&&e.combat&&e.alive)){q.lastCheck=g.t;return}
+   if(g.units.some(e=>e.team===1&&e.combat&&e.alive&&!e.reset)){q.lastCheck=g.t;return}
    while(r.length&&near(p,r[0])<6)r.shift();
    if(!r.length){cancel();toast('已到达');return}
    if(g.t-q.lastCheck>.52){
@@ -221,14 +222,14 @@ const QL=(()=>{
    if(!dd){q.road.shift();return}
    if(q.road.length===1&&q.stepOff&&dd<q.stepOff&&QGeo.clear(p.x,p.y,aim.x,aim.y,q.sub)){cancel();p.mx=p.my=0;status();return}p.mx=(aim.x-p.x)/dd;p.my=(aim.y-p.y)/dd;p.chase=null
  }
- function cancel(){if(G?.ql){G.ql.road=null;G.ql.old=null;G.ql.stuck=0;G.ql.dest=null;G.ql.routeLabel=null}}
+ function cancel(){if(G?.ql){if(G.auto&&G.ql.road)autoAnchor();G.ql.road=null;G.ql.old=null;G.ql.stuck=0;G.ql.dest=null;G.ql.routeLabel=null}}
  function nav(to,label,stop=34){
    if(!G.player.alive)return;
    const p=G.player,q=current(),dest=QGeo.snap(to.x,to.y,q.sub);
    cancel();if(near(p,dest)<20){toast('已在附近');return}
    const r=QGeo.path(p.x,p.y,dest.x,dest.y,q.sub);
    if(!r?.length){toast('前方受阻，请换个落点');return}
-   if(G.auto)khSetMode(1);q.road=r;q.dest=dest;
+   q.road=r;q.dest=dest;
    q.stepOff=stop;q.routeLabel=label||'标记点';q.lastCheck=G.t;hud();toast('前往'+q.routeLabel+' · 推摇杆取消')
  }
  function tick(g){
@@ -292,7 +293,7 @@ const QL=(()=>{
    c.beginPath();c.arc(cx,cy,4,0,PI*2);c.fillStyle='#29fbea';c.fill();c.strokeStyle='#102324';c.stroke();
    txt(c,sub()?QDeep.names[QDeep.at(p.x,p.y)]:QPts[current().id].n,cx,y+h-8,'600 12px '+FONT,'#fff0cd','center',1.5);c.restore()
  }
- function waterbtn(){const b=HUD.basic;return{x:b.x,y:b.y+b.h+5,w:b.w,h:29}}
+ function waterbtn(){const b=HUD.basic;return{x:b.x,y:b.y+b.h+8,w:b.w,h:34}}
  function show(c){
    if(current().dive&&G.t<.64){
      c.save();const r=G.t/.64;c.globalAlpha=(1-r)*.82;c.fillStyle='#064251';c.fillRect(0,0,LW,LH);c.lineWidth=1.5;c.strokeStyle='#89d9d8';
@@ -336,7 +337,7 @@ const QL=(()=>{
        '<img class="pinePlace" loading="lazy" alt="" src="'+ChapterArt.url('art/'+file+'.webp')+'"><b>'+esc(q.n)+'</b>'+
        '<span>'+esc(where)+'</span><div class="pb"><u>'+q.kind+' · '+label+'</u></div></button>'
    }).join('');
-   const links=[['journal','行记'],['tasks','见闻'],['mates','同伴'],['water','潜水'],['map',sub()?'水下地图':'区域地图'],['world','世界地图']];
+   const links=[['journal','行记'],['tasks','支线'],['mates','同伴'],['water','潜水'],['map',sub()?'水下地图':'区域地图'],['world','世界地图']];
    return '<div class="qcs scroll pineQuests">'+(cards||'<p class="gold">第十三盏灯 · 青岚泽的故事已全部完成</p>')+'</div>'+
      '<div id="idet" class="pinePlan"><div class="tx"></div><button id="qingFollow" class="btn" '+(!cards||QTide.active(G)?'disabled':'')+'>追踪前往</button></div>'+
      '<div class="pineLinks">'+links.map(([id,n])=>'<button class="btn" data-qing-tab="'+id+'">'+n+'</button>').join('')+'</div>'
