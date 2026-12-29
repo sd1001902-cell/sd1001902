@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "snapshot": "87358f50",
+  "snapshot": "f2f9d038",
   "tasks": [
     {
       "id": "field14",
@@ -179,8 +179,35 @@
       "merged": "87358f50937f2b567d5ce85382bb26a6609c8e1a",
       "tests": "常规 258 项、地图 119 项、双阵营三职业和五队八周。",
       "resolution": "本轮整合结束。下次从最新主线另开任务。"
+    },
+    {
+      "id": "sixlive",
+      "owner": "总控",
+      "status": "已合入",
+      "title": "正式接入幽都山和五张秘境",
+      "branch": "codex/kh-six-live",
+      "base": "1d442297c9819ed1ae41a9d9e2763fe5524086bb",
+      "ref": "f2f9d0387cf056773246e22e658eb7ac727d652b",
+      "scope": [
+        "chapters",
+        "src",
+        "tests",
+        "preview",
+        "build.cjs",
+        "live",
+        "README.md",
+        "@integration",
+        "@world",
+        "@save",
+        "art/atlas"
+      ],
+      "note": "本次仅接入六图并保留最新主线的离线下载，实体手机与真人手动留作后续。",
+      "updated": "2026-12-29T16:29:23.103Z",
+      "tests": "合并后264项含超时复跑通过，旧档、掉落、离线补图和临界复测通过。六图版双阵营升级与200局实战已验。",
+      "merged": "f2f9d0387cf056773246e22e658eb7ac727d652b",
+      "resolution": "第三章及五张镇石秘境已并入正式入口，保留下载全部。代码和回归记录见 SIX-LIVE.md。"
     }
   ],
-  "build": "94eabe6495d2",
-  "integration": "codex/kh-integration-1229"
+  "build": "b4faa7063bbb",
+  "integration": "codex/kh-six-live"
 }
