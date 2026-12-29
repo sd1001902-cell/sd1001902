@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`aa3fc98c`](https://github.com/sd1001902-cell/sd1001902/commit/aa3fc98c1e441dec941fb8fd7c0750ddb854cf65)。05 入口最近改动 [`aa3fc98c`](https://github.com/sd1001902-cell/sd1001902/commit/aa3fc98c1e441dec941fb8fd7c0750ddb854cf65)，文件哈希 `32692bf305574646b92c4998daca81daf5f35200`。
+最近游戏提交 2026-12-30 · [`37440dd9`](https://github.com/sd1001902-cell/sd1001902/commit/37440dd9b16045f198e051d706abaa97c2fe10af)。05 入口最近改动 [`37440dd9`](https://github.com/sd1001902-cell/sd1001902/commit/37440dd9b16045f198e051d706abaa97c2fe10af)，文件哈希 `0abc0237a6056f2f9ac60b0bc631cc1d647ca716`。
 
 05 源码共 633 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 角色页可直达时装，切换保留草稿。三套成就时装遮住原防具，保留武器、套装计数与原染色。
+本次设计记录 · 用户试过左下角新范围后要求往右边上边扩一点点，HUD.joyPad 从 40 改到 64，约占手机屏幕一成四，其余规矩不变。
 <!-- /kh:auto -->
 
 ## 人物与时装 · 2026-12-30
