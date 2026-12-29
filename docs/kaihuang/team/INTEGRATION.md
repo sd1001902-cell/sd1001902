@@ -1,12 +1,14 @@
 # 05 全组整合与发布 · 2026-12-29
 
+> 本页保留 `94eabe6495d2` 的历史验收。当前六张地图的入口、正式存档和回归结果见[六图正式接入](SIX-LIVE.md)。旧试玩书签统一返回 05。
+
 [Claude 入口](../../../CLAUDE.md) · [Codex 入口](../../../AGENTS.md) · [协作手册](README.md) · [发布清单](RELEASE.md) · [整合前盘点](BOARD.md)
 
 ## 范围
 
 主线基线 `657c33d7`，原入口 `ff84d7ce9a9c`。用户授权总控合并当天交付、回归并发布。经 `codex/kh-integration-1229` 整合，游戏提交 [4fda8050](https://github.com/sd1001902-cell/sd1001902/commit/4fda80508d9acc22612fc1df9eda7f7c153e04d4)，主线发布提交 [87358f50](https://github.com/sd1001902-cell/sd1001902/commit/87358f50937f2b567d5ce85382bb26a6609c8e1a)。本次授权不延续到其他任务。
 
-[正式游戏](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [六张地图试玩](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/preview/) · [部署记录](https://github.com/sd1001902-cell/sd1001902/actions/runs/52532586696) · [档案同步记录](https://github.com/sd1001902-cell/sd1001902/actions/runs/52532589213)
+[正式游戏](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [当时的六图入口](https://github.com/sd1001902-cell/sd1001902/blob/87358f50937f2b567d5ce85382bb26a6609c8e1a/kaihuang-demo/party05/preview/index.html) · [部署记录](https://github.com/sd1001902-cell/sd1001902/actions/runs/52532586696) · [档案同步记录](https://github.com/sd1001902-cell/sd1001902/actions/runs/52532589213)
 
 2026-12-29 20:41（UTC+7），GitHub 主线、档案同步与 Pages 部署均确认成功。正式入口版本 `94eabe6495d2`。线上共 23 次完整读回，全部 HTTP 200 且 SHA-256 与验收版一致，涵盖版本、目录首页、直达入口、缓存脚本、试玩首页、清单、5 份地形资源、6 张封面与 6 张试玩成品。仅文档更新不会改变游戏构建。
 
@@ -27,7 +29,7 @@
 ## 如何进入
 
 - [游戏入口](../../../kaihuang-demo/party05/index.html)使用正式存档流程。玩家建角、旧角色补选、南境、涿鹿、角色动作和骑乘从此入口验收。
-- [地图试玩](../../../kaihuang-demo/party05/preview/index.html)包含幽都山和五张独立秘境。每张图单独加载，使用临时角色，刷新重开。战利品和进度不会写回正式角色。新版地图尚未替换正式存档中的秘境与第三章，接入时需另验进退本、掉落、返程和旧进度。
+- [地图试玩](https://github.com/sd1001902-cell/sd1001902/blob/87358f50937f2b567d5ce85382bb26a6609c8e1a/kaihuang-demo/party05/preview/index.html)包含幽都山和五张独立秘境。每张图单独加载，使用临时角色，刷新重开。战利品和进度不会写回正式角色。新版地图尚未替换正式存档中的秘境与第三章，接入时需另验进退本、掉落、返程和旧进度。
 - [各组初始任务](BOARD.md)是整合前快照，不能用于判断此次部署。后续协作以本页、最新提交和[登记快照](tasks.json)为准。
 
 ## 复测方法
@@ -65,7 +67,7 @@ node preview/pack-release.cjs --check
 
 ## 本轮验收
 
-- 05 构建校验通过。627 个输入，入口 SHA-256 `e52ec598d38a76c9ae3c2be102f444e7bbeda0ce522641d37edf82d702d41f22`。发布包六图与各自单文件逐字节核对，天柜最终包前 12 位 `fee8edab5139`，完整列表见[校验清单](../../../kaihuang-demo/party05/preview/play/manifest.json)。
+- 05 构建校验通过。627 个输入，入口 SHA-256 `e52ec598d38a76c9ae3c2be102f444e7bbeda0ce522641d37edf82d702d41f22`。发布包六图与各自单文件逐字节核对，天柜最终包前 12 位 `fee8edab5139`，完整列表见[校验清单](https://github.com/sd1001902-cell/sd1001902/blob/87358f50937f2b567d5ce85382bb26a6609c8e1a/kaihuang-demo/party05/preview/play/manifest.json)。
 - Windows、Node 24.24。第一轮 257 项中两项因机器繁忙触发虚拟机超时，独立原条件复验均通过。增加护鹿回归后用 `node docs/kaihuang/team/regression.cjs --jobs=2` 从头重跑，258/258 通过，零跳过。另验 456 帧人物动作、双阵营野外实走、浏览器两层往返、机关、灯船、触屏遮挡与首领。共享登记与 7 项档案同步测试通过。
 - Edge 独立临时角色在 844×390 与 1366×768 完成建角、保存、刷新重进。旧入口建战士，更新到新版后补选女性，角色编号、名字、等级、职业、阵营与装备保留。停止本机站点、关闭浏览器、离线重新打开，新版从缓存加载，未重复补选。自动调试浏览器保留旧页立即断网开新页曾遇服务工作线程等待与超时。独立 Edge 不连接调试器，旧页保留、切断游戏路径后新页两次读回通过。仍需实体手机复验热切换。
 - 地图专项共 119 项。幽都山 22/22，天柜 19/19，星陨 14/14，水域五图 64/64（包括两处早期样图、烘图、构建、切镜和实玩）。个别 Chrome 首载超时，放宽页面加载等待或改用 Edge，保留原玩法断言。流波三地的潮汐寻路和凶水两局曾触发本机计时上限，原条件补跑通过。以游戏时钟和结算判定限时，不把电脑耗时计入战斗。浏览器使用桌面触控模拟，部分加速画面回调。

@@ -6,7 +6,7 @@
 
 1. 先读 [AGENTS.md](AGENTS.md) 和 [协作手册](docs/kaihuang/team/README.md)。查看[整合与回归记录](docs/kaihuang/team/INTEGRATION.md)、[分组看板](docs/kaihuang/team/BOARD.md)、[登记快照](docs/kaihuang/team/tasks.json)。
 2. 读取[设计](docs/kaihuang/PROJECT.md)、[进度](docs/kaihuang/PROGRESS.md)、[待办](docs/kaihuang/TODO.md)，按日期查[变更](docs/kaihuang/CHANGELOG.md)。玩法、地图八条与数值以设计档为准，怪物动作和比例另见[美术规范](docs/kaihuang/MONSTER-ART.md)。从 [05 目录](kaihuang-demo/party05/README.md)定位实现与测试。
-3. 从 GitHub 最新 `main` 接手，在独立任务分支和目录上工作。`codex/kh-integration-1229` 是本轮整合记录。不能用旧副本覆盖主线。正式游戏和六张独立试玩共用一套代码基线，新地图接入正式角色另行验收。
+3. 从 GitHub 最新 `main` 接手，在独立任务分支和目录上工作。幽都山和五个满级秘境已共用正式角色，见[六图接入与验证](docs/kaihuang/team/SIX-LIVE.md)。`live/` 在构建时引用 `preview/` 内的地图源码。修改这些文件也会改变正式游戏。旧书签只负责跳转，禁止恢复单独试玩发布流程。
 4. 同一台电脑优先用共享登记工具。远程或其他机器无法共享本机锁，先按相同任务号对照 GitHub 最新登记，由总控确认交叉文件的负责人。用自有分支交付变更、提交号、范围、依赖、测试与未验项。不要同时改同一套生成文件、任务登记和公共参数。不要向共享分支强推。
 
 ## 交付前

@@ -5,14 +5,25 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`a2deb897`](https://github.com/sd1001902-cell/sd1001902/commit/a2deb8970dc3e9ed0c9a7a0535faa6bd2e949c24)。05 入口最近改动 [`a2deb897`](https://github.com/sd1001902-cell/sd1001902/commit/a2deb8970dc3e9ed0c9a7a0535faa6bd2e949c24)，文件哈希 `795589668b32d1c752a8ce66941796f6ca064651`。
+最近游戏提交 2026-12-29 · [`3c0a22e3`](https://github.com/sd1001902-cell/sd1001902/commit/3c0a22e3803e42aa0e3e290664cd16c14111361a)。05 入口最近改动 [`3c0a22e3`](https://github.com/sd1001902-cell/sd1001902/commit/3c0a22e3803e42aa0e3e290664cd16c14111361a)，文件哈希 `148263a4ac15a94cfa31b27fb4555c81192231a1`。
 
 05 源码共 628 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 325](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 离线一栏能一键下完 857 张图和 52 首音乐共 276 MB，可暂停和续传，更新只补变了的，首页报进度。打开时请系统长期保存。不动玩法、数值和存档格式。
+本次设计记录 · 第三章沿用原角色与任务，满级镇石直入五图，保留普通本、原数值和限时，改进跨角色及加载失败退层。
 <!-- /kh:auto -->
+
+## 第三章与满级秘境的正式入口
+
+2026-12-29 用户决定让幽都山与五张新版秘境替换正式游戏里的原地图，取消分开的试玩入口。此前“仅临时角色”“刷新重开”是旧版记录，仅供追溯。详见[接入、构建与验收](team/SIX-LIVE.md)。
+
+- 第三章继续使用 `youshan`、`ridgeV1` 和原任务编号。保留 18 区、20 主线、10 支线、装备、经验、掉落与返程。救下第五位驿卒后，从冰镜湖接入云上回信，行程保存在当前角色 `ridgeV1.cloud`。地面进度与山街落点分别保存。保持黑水玄宫入口、世界图与涿鹿衔接。十人幽都狱是另一套内容。
+- 满级镇石在集合石、组队与续队流程中进入新版凶水泽、北极天柜、星陨遗迹、黑水玄宫和流波海墟。普通升级副本与满级秘境共用五个编号，按 `g.ks` 分流。普通本继续使用原房间、任务和逐王掉落。秘境自由选路，前两王任选先后，尾王后镇压不足可继续补怪，三王、满镇压、脱战才结算。各王仅一次橙装判定，整趟奖励走正式结算、待领取和记录。
+- 正常路线尾王死亡时镇压目标 80%–100%。沿用 12 分钟、每次倒地罚 5 秒、原首领数值和 B 档目标。保留现有升级经验倍率和休息经验规则。此次不调难度。五图共用战斗与货币规则，禁止以单图测试开局配置覆盖正式角色。
+- 进本时登记镇石预扣，报名失败不降层，首屏资源失败退回预扣。补偿由本机记录与角色存档共同确认，主动放弃不得按断线补偿。首领死亡与团灭同拍在重整或放弃之前记账。保留原存档键，切换角色与换场释放战场回调。
+- 本机每周两个断线补偿名额在角色间共享。另一个角色开本之前先按原主人处理未结局。首屏未开战失败不占名额，主档不能写入时保留撤销预扣标志，主档与本机记录都拒写时允许原地重试。已开战后缺少高清地块，保留相应区域的底图并间隔 5 秒后重试。
+- 正式代码索引见 [05 README](../../kaihuang-demo/party05/README.md)。地图资源按内容指纹缓存。存档页「下载全部」包含六图新增 611 张图，完整包 1,468 张图和 52 首音乐，约 396 MB。已下全可离线去未访问的区域，未缓存区域仍需联网。旧的本地演练数据不导入角色。
 
 ## 统一开发与验收
 
@@ -42,9 +53,7 @@
 
 ## 05 全组整合 · 2026-12-29
 
-[正式游戏](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [隔离试玩](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/preview/)。整合版 `94eabe6495d2` 已部署。正式角色与试玩数据分离，自动档案的入口哈希指向正式游戏。
-
-详见[总控整合记录](team/INTEGRATION.md)。角色、野外、骑姿进入 05 入口。新秘境及第三章重制仍作为[独立试玩](../../kaihuang-demo/party05/preview/index.html)，使用临时角色，不能写回正式存档。两种开发工具使用相同档案、分支登记、回归清单和发布流程。
+[正式游戏](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/)直接使用新版第三章与五张满级秘境。上次整合 `94eabe6495d2` 的角色、野外与骑姿继续保留。此前六图分开测试的记录见[历史验收](team/INTEGRATION.md)。Codex 和 Claude 共用档案、分支登记、回归清单和发布流程。
 
 涿鹿第四章护鹿任务追踪一只正在巡逻的指定狼。玩家抵达旧坐标时要按当前距离、视线和目标重新引路。升级模拟器遇到迎战失败时，仅对同一步、当前位置不可触及的战斗目标重新引路，按实际经过的游戏帧计时。保留 24 步上限和战斗失败检查，禁止隔空击杀或补发奖励。
 
@@ -109,7 +118,7 @@
 
 ## 幽都山野外重制提案
 
-2026-12-29 · 第三章 20–30 级。已确认[人物比例](#人物比例与场景尺度)与云上山民、家书和救援回访的方向。现有[完整野外试玩](../../kaihuang-demo/party05/preview/youdu/README.md)在独立入口运行。适用范围仅为 05 幽都山野外。正式接入、黑水玄宫、幽都狱和第四章另行处理。
+2026-12-29 · 第三章 20–30 级。已确认[人物比例](#人物比例与场景尺度)与云上山民、家书和救援回访的方向。[幽都山制作记录](../../kaihuang-demo/party05/preview/youdu/README.md)保留早期演练方案。以下标明“试玩”的段落记录当时的开发方式，正式游戏以本页上方的入口与存档规则为准。
 
 ### 雪山十八区与山街环路
 
