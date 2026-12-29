@@ -1,5 +1,5 @@
 {
-"title": "全面测试 ui1-t1180,gear-ui1d,raidmap-q6",
+"title": "全面测试 ui2-f1b,feel-w1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,210 +8,98 @@
 },
 "tasks": [
 {
-"name": "ui1-t1180__home_1180",
+"name": "ui2-f1b__c_entry",
 "kind": "py",
-"file": "ui1-t1180/tour.py",
+"file": "ui2-f1b/city.py",
 "args": [
-"1180",
-"820",
-"home"
+"entry"
 ],
-"sec": 80,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t1180"
+"KH_JOB": "ui2-f1b"
 }
 },
 {
-"name": "ui1-t1180__title_1180",
+"name": "ui2-f1b__c_fast",
 "kind": "py",
-"file": "ui1-t1180/tour.py",
+"file": "ui2-f1b/city.py",
 "args": [
-"1180",
-"820",
-"title"
+"fast"
 ],
-"sec": 80,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t1180"
+"KH_JOB": "ui2-f1b"
 }
 },
 {
-"name": "ui1-t1180__city_1180",
+"name": "ui2-f1b__c_maps1",
 "kind": "py",
-"file": "ui1-t1180/tour.py",
+"file": "ui2-f1b/city.py",
 "args": [
-"1180",
-"820",
-"city"
+"maps1"
 ],
-"sec": 80,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t1180"
+"KH_JOB": "ui2-f1b"
 }
 },
 {
-"name": "ui1-t1180__char_1180",
+"name": "ui2-f1b__c_maps2",
 "kind": "py",
-"file": "ui1-t1180/tour.py",
+"file": "ui2-f1b/city.py",
 "args": [
-"1180",
-"820",
-"char"
+"maps2"
 ],
-"sec": 80,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t1180"
+"KH_JOB": "ui2-f1b"
 }
 },
 {
-"name": "ui1-t1180__bag_1180",
+"name": "ui2-f1b__c_low",
 "kind": "py",
-"file": "ui1-t1180/tour.py",
+"file": "ui2-f1b/city.py",
 "args": [
-"1180",
-"820",
-"bag"
+"low"
 ],
-"sec": 80,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t1180"
+"KH_JOB": "ui2-f1b"
 }
 },
 {
-"name": "ui1-t1180__skill_1180",
+"name": "feel-w1__wk844",
 "kind": "py",
-"file": "ui1-t1180/tour.py",
+"file": "feel-w1/wk.py",
 "args": [
-"1180",
-"820",
-"skill"
+"844",
+"390"
 ],
-"sec": 80,
+"sec": 90,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t1180"
+"KH_JOB": "feel-w1"
 }
 },
 {
-"name": "ui1-t1180__tal_1180",
+"name": "feel-w1__wk1180",
 "kind": "py",
-"file": "ui1-t1180/tour.py",
-"args": [
-"1180",
-"820",
-"tal"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-t1180"
-}
-},
-{
-"name": "ui1-t1180__set_1180",
-"kind": "py",
-"file": "ui1-t1180/tour.py",
-"args": [
-"1180",
-"820",
-"set"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-t1180"
-}
-},
-{
-"name": "ui1-t1180__dgset_1180",
-"kind": "py",
-"file": "ui1-t1180/tour.py",
-"args": [
-"1180",
-"820",
-"dgset"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-t1180"
-}
-},
-{
-"name": "ui1-t1180__pops_1180",
-"kind": "py",
-"file": "ui1-t1180/tour.py",
-"args": [
-"1180",
-"820",
-"pops"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-t1180"
-}
-},
-{
-"name": "ui1-t1180__maps_1180",
-"kind": "py",
-"file": "ui1-t1180/tour.py",
-"args": [
-"1180",
-"820",
-"maps"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-t1180"
-}
-},
-{
-"name": "ui1-t1180__new_1180",
-"kind": "py",
-"file": "ui1-t1180/tour.py",
-"args": [
-"1180",
-"820",
-"new"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-t1180"
-}
-},
-{
-"name": "gear-ui1d__c1180",
-"kind": "py",
-"file": "gear-ui1d/ui_c.py",
+"file": "feel-w1/wk.py",
 "args": [
 "1180",
 "820"
 ],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "gear-ui1d"
-}
-},
-{
-"name": "raidmap-q6__ho2_tianqing",
-"kind": "py",
-"file": "raidmap-q6/hots.py",
-"args": [
-"tianqing"
-],
 "sec": 90,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-q6"
+"KH_JOB": "feel-w1"
 }
 }
 ]
