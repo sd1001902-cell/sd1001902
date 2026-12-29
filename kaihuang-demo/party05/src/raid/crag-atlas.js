@@ -98,13 +98,11 @@ function khCragTerrain(c,g,b,pr,reg,mini,dot){
   const poly=(p,fill,edge,z)=>{
     c.beginPath();for(const [x,y] of p)c.lineTo(X(x),Y(y));c.closePath();
     c.fillStyle=fill;c.fill();
-    const art=!mini&&z?.box&&khVistaPic(g,z.reg);
+    const art=!mini&&z?.box&&khCragSource(g,z,true);
     if(art){
-      // 与实际战场使用同一格地板，屋顶不在通行区内。
-      const [l,t,r,d]=z.box,i=(z.id-1)%4,w=art.naturalWidth/2,h=art.naturalHeight/2;
-      const cut=Math.floor((h-8)*KH_CRAG_TOP[z.id-1]);
+      const [l,t,r,d]=z.box,{img,sx:left,sy:top,sw,sh,cut}=art;
       c.save();c.clip();c.globalAlpha=ntAtlasLock(g,z)?.27:.63;
-      c.drawImage(art,(i%2)*w+4,(i>>1)*h+4+cut,w-8,h-8-cut,X(z.x+l),Y(z.y+t),(r-l)*sx,(d-t)*sy);c.restore()
+      c.drawImage(img,left,top+cut,sw,sh-cut,X(z.x+l),Y(z.y+t),(r-l)*sx,(d-t)*sy);c.restore()
     }
     c.lineWidth=pad;c.strokeStyle=edge;c.stroke()
   };
@@ -127,7 +125,10 @@ function khCragTerrain(c,g,b,pr,reg,mini,dot){
     if(z.spot&&!flags[z.spot.key])dot(X(z.spot.x),Y(z.spot.y),mini?2.1:4.2,'#ffc867','#1a1812')
   }
   for(const a of M.cragWays||[])if(a.gate&&!g.gates[a.gate]&&visible(a)){
-    const x=X((a.x+a.X)*.5),y=Y((a.y+a.Y)*.5),u=a.dx?0:a.r*sx,v=a.dx?a.r*sy:0;
+    // 两端崖沿到门的距离不同，锁门线与战斗场景共用墙体坐标。
+    const wall=M.walls.find(d=>d.gate?.r===a.gate),horizontal=wall.a==='h';
+    const x=X(horizontal?wall.gate.c:wall.at),y=Y(horizontal?wall.at:wall.gate.c);
+    const u=horizontal?a.r*sx:0,v=horizontal?0:a.r*sy;
     c.beginPath();c.moveTo(x-u,y-v);c.lineTo(x+u,y+v);c.strokeStyle='#df856b';c.lineWidth=mini?2:3;c.stroke()
   }
 }

@@ -7,7 +7,7 @@ function khLandscapeStart(g){
   SCENE.g=SCENE.tint=null;SCENE.props=[];
   SCENE.lim={x0:-m.w/2-90,x1:m.w/2+90,y0:-m.h/2-(m.cragWays?315:180),y1:m.h/2+120};
   SCENE.tiles={panels:new Map(),looks:{},ground:bakeRaidTile('jitan',.76)};
-  if(m.cragWays){khVistaPic(g,1);khVistaPic(g,"void");return}
+  if(m.cragWays){khVistaPic(g,"plate1");khVistaPic(g,"void");return}
   khLandScenery(g);
 }
 // 按分区布置近景，避开场地中心。开场路口和复活点有两侧的灯，队伍始终在两灯之间。

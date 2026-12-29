@@ -23,6 +23,8 @@ if(root)fs.mkdirSync(root,{recursive:true});
 function Image(){
   const img=new NativeImage(),set=Object.getOwnPropertyDescriptor(NativeImage.prototype,'src').set;
   Object.defineProperty(img,'src',{set(url){
+    // 人物和首领可使用随入口打包的内嵌 WebP，地图仍须核对发布文件哈希。
+    if(url.startsWith('data:image/webp;base64,'))return set.call(img,url);
     assert.match(url,/^maps\/[0-9a-f]{20}\.webp$/);
     const data=fs.readFileSync(require('node:path').join(require('node:path').dirname(process.argv[2]||'index.html'),url));
     assert(url.includes(require('node:crypto').createHash('sha256').update(data).digest('hex').slice(0,20)));
@@ -54,24 +56,47 @@ async function run(){
     CAM.x=x;CAM.y=y-62;VIEW.z=.9;
     FX.banner=null;FX.shake=0;HUD.mapBig=false;NOW=g.t;FDT=.05;
     if(g.map?.cragWays){
-      // 天倾现在用四幅地形图，每幅含四区，跟地形和光照一起绘制。
-      const z=g.map.zones[id-1],bank=KH_VISTA_MATERIALS[g.dgId];
-      assert(z&&bank[z.reg]&&G.district===z.id);
-      for(const key of Object.keys(bank))khVistaPic(g,key);
+      // 校验分区独图、四联图后备和同位置画质恢复。只等当前区域需要的图片。
+      const z=g.map.zones[id-1],bank=KH_VISTA_MATERIALS[g.dgId],key='plate'+id;
+      assert(z&&bank[z.reg]&&bank[key]&&G.district===z.id);
+      assert.match(bank[key],/^maps\/[0-9a-f]{20}\.webp$/);
+      for(const k of [key,z.reg,'props','void','atlas'])khVistaPic(g,k);
       const pages=khVistaBooks.get(g);
-      await Promise.all(Object.values(pages).map(e=>e.img.decode()));
-      for(const key of Object.keys(bank))assert(pages[key].img.naturalWidth>0,key+' 贴图缺失');
-      const im=khVistaPic(g,z.reg);assert(im.naturalWidth>=550&&im.naturalHeight>=400);
+      await Promise.all([key,z.reg,'props','void','atlas'].map(k=>pages[k].img.decode()));
+      const im=khVistaPic(g,key),src=khCragSource(g,z);
+      assert.equal(src.img,im);
+      assert(src.sw>=(id>12?1700:1200)&&src.sh-src.cut>410);
+      assert.equal(khCragSource(g,z,true).img,im);
       const raw=khVistaRoom;let drawn=false;
-      khVistaRoom=(c,scene,zone,pal,image,index,...params)=>{
-        if(zone.id===id){assert.equal(image,im);assert.equal(index,(id-1)%4);drawn=true}
-        return raw(c,scene,zone,pal,image,index,...params)
+      khVistaRoom=(c,scene,zone,pal,source,...params)=>{
+        if(zone.id===id){assert.equal(source.img,im);assert.equal(source.sx,0);drawn=true}
+        return raw(c,scene,zone,pal,source,...params)
       };
       try{render(g,1);drawHud(CX,g)}finally{khVistaRoom=raw}
       assert(drawn,'未实绘 '+id);
+      const cache=SCENE.tiles.vista,plate=cache.get(id);
+      assert(plate.cv.width>=src.sw&&plate.cv.height>=src.sh-src.cut);
+      assert(cache.size<=6);
+      if(!roomsSeen.has(id)){
+        const low=FX.low,page=pages[key];
+        pages[key]={img:{complete:true,naturalWidth:0},retry:NOW+15};
+        const backup=khCragSource(g,z);
+        assert.equal(backup.img,pages[z.reg].img);
+        assert.equal(backup.sx,((id-1)%2)*backup.img.naturalWidth/2+4);
+        assert.equal(backup.sy,(((id-1)%4)>>1)*backup.img.naturalHeight/2+4);
+        assert.equal(backup.sw,760);
+        FX.low=true;render(g,1);
+        assert.equal(cache.get(id).img,backup.img);assert.equal(plate.cv.width,1);
+        pages[key]=page;render(g,1);
+        const restored=cache.get(id);
+        assert.equal(restored.img,im);
+        FX.low=low;render(g,1);drawHud(CX,g);
+        assert.equal(cache.get(id),restored);
+        assert(restored.cv.width>=src.sw);
+      }
       for(const dx of [-100,0,100])for(const dy of [-80,0,80])
         assert.equal(CX.getImageData(CV.width/2+dx,CV.height/2+dy,1,1).data[3],255);
-      unique.add(bank[z.reg]+'#'+((id-1)%4));roomsSeen.add(id);
+      unique.add(bank[key]);roomsSeen.add(id);
       save(g.dgId+'-'+(name||String(id).padStart(2,'0')),CV);return
     }
     render(g,1);drawHud(CX,g);
