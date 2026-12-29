@@ -18,6 +18,7 @@ for(const T of P.tasks){
     for(let k=0;k*C<n.length;k++)units.push({T,arg:{...T.arg,data:path.join(root,'data',T.data),idx:n.filter((_,j)=>j%Math.ceil(n.length/C)===k)},cost:(T.sec||2.6)*C*(T.arg?.rep||1)})}
   else if(T.kind==='test'){for(const f of execFileSync('git',['ls-tree','--name-only',P.versions[T.ver].ref+':kaihuang-demo/party05/tests'],{encoding:'utf8'}).split('\n').filter(f=>/-test\.cjs$/.test(f)))units.push({T,file:f,cost:T.sec||12})}
   else if(T.kind==='cmd')units.push({T,file:T.file,args:T.args||[],cost:T.sec||30});      // 跑仓库里带参数的脚本，原样留下输出
+  else if(T.kind==='py')units.push({T,py:T.file,args:T.args||[],cost:T.sec||60});      // 真浏览器脚本 sim/ui/jobs/ 下，图片放 $KH_OUT
   else units.push({T,arg:T.arg,cost:T.sec||20});
 }
 units.forEach((u,i)=>u.id=i);
@@ -26,13 +27,19 @@ const load=Array(N).fill(0),mine=[];
 for(const u of units.filter(u=>u.arg?.cells?.length!==0&&u.arg?.runs?.length!==0).sort((a,b)=>b.cost-a.cost||a.id-b.id)){let k=0;for(let i=1;i<N;i++)if(load[i]<load[k])k=i;load[k]+=u.cost;if(k===S)mine.push(u)}
 // 3. 备好要测的那几版网页
 const V={};
-for(const name of new Set(mine.filter(u=>u.file).map(u=>u.T.ver))){  // 自带测试要整个目录和一个画布库
+for(const name of new Set(mine.filter(u=>u.file||u.py).map(u=>u.T.ver))){  // 自带测试要整个目录和一个画布库
   const d=path.join(root,'ver','full_'+name),git=(...a)=>execFileSync('git',a,{stdio:['ignore','ignore','inherit']});
   git('worktree','add','-f','--no-checkout','--detach',d,P.versions[name].ref);git('-C',d,'sparse-checkout','set','kaihuang-demo/party05','docs/kaihuang','.github');git('-C',d,'checkout','-q',P.versions[name].ref);
   V['full_'+name]=path.join(d,'kaihuang-demo/party05');
-  if(!fs.existsSync(path.join(root,'ver/nm')))execFileSync('npm',['i','--silent','--no-audit','--no-fund','--prefix',path.join(root,'ver/nm'),'@napi-rs/canvas'],{stdio:['ignore','ignore','inherit']});
+  if(!fs.existsSync(path.join(root,'ver/nm'))&&mine.some(u=>u.file))execFileSync('npm',['i','--silent','--no-audit','--no-fund','--prefix',path.join(root,'ver/nm'),'@napi-rs/canvas'],{stdio:['ignore','ignore','inherit']});
 }
-for(const name of new Set(mine.filter(u=>!u.file).map(u=>u.T.ver))){
+if(mine.some(u=>u.py)){      // 真浏览器：机器自带 Chrome，补上中文字体、playwright；要苹果内核的再装 webkit
+  const sh=c=>execFileSync('bash',['-c',c],{stdio:['ignore','ignore','inherit']});
+  sh('(sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk ffmpeg) >/dev/null 2>&1 || true');
+  sh('pip install -q --break-system-packages playwright pillow numpy >/dev/null 2>&1 || pip install -q playwright pillow numpy');
+  if(mine.some(u=>u.py&&u.T.webkit))sh('python3 -m playwright install --with-deps webkit >/dev/null 2>&1');
+}
+for(const name of new Set(mine.filter(u=>!u.file&&!u.py).map(u=>u.T.ver))){
   const v=P.versions[name],d=path.join(root,'ver',name);fs.mkdirSync(d,{recursive:true});
   const show=f=>execFileSync('git',['show',v.ref+':kaihuang-demo/party05/'+f],{maxBuffer:1<<28});
   fs.writeFileSync(path.join(d,'index.html'),show('index.html'));fs.writeFileSync(path.join(d,'heroic-gear-sim.cjs'),show('tests/heroic-gear-sim.cjs'));
@@ -50,12 +57,17 @@ const test=u=>new Promise(r=>{
   p.stdout.on('data',b=>o=(o+b).slice(u.args?-200000:-4000));p.stderr.on('data',b=>o=(o+b).slice(u.args?-200000:-4000));
   p.on('close',c=>{busy+=Date.now()-s;fs.writeFileSync(path.join(out,u.T.name+'.'+u.id+'.txt'),u.args?o+(c?'\n!! 退出码 '+c:'')+'\n':JSON.stringify({test:u.file,ok:c===0?1:0,sec:+((Date.now()-s)/1000).toFixed(1),...(c===0?{}:{tail:o.slice(-1500)})})+'\n');r()});
 });
-const go=u=>u.file?test(u):new Promise(r=>{
+const pyrun=u=>new Promise(r=>{
+  const s=Date.now(),od=path.join(out,'img',u.T.name+'.'+u.id),f=fs.openSync(path.join(out,u.T.name+'.'+u.id+'.txt'),'w');fs.mkdirSync(od,{recursive:true});
+  const p=spawn('python3',[path.join(root,'ui','jobs',u.py),...u.args.map(String)],{cwd:path.join(root,'ui'),env:{...process.env,PYTHONPATH:path.join(root,'ui'),PYTHONUNBUFFERED:'1',KH_ROOT:V['full_'+u.T.ver],KH_OUT:od,...(u.T.env||{})},stdio:['ignore',f,f],timeout:(u.T.limit||1500)*1000});
+  p.on('close',c=>{fs.closeSync(f);busy+=Date.now()-s;if(c!==0){bad++;fs.appendFileSync(path.join(out,u.T.name+'.'+u.id+'.txt'),'\n!! 退出码 '+c+'\n')}r()})
+});
+const go=u=>u.py?pyrun(u):u.file?test(u):new Promise(r=>{
   const base=path.join(out,u.T.name+'.'+u.id),af=path.join(os.tmpdir(),'arg'+u.id+'.json');fs.writeFileSync(af,typeof u.arg==='string'?u.arg:JSON.stringify(u.arg??{}));
   const s=Date.now(),f=fs.openSync(base+'.txt','w');
   const p=spawn('node',[path.join(root,'run.cjs'),...u.T.js.map(j=>path.join(root,'js',j)),'--html='+V[u.T.ver],...(u.arg===undefined?[]:['--arg=@'+af])],{stdio:['ignore',f,f],timeout:2280000});
   p.on('close',c=>{fs.closeSync(f);busy+=Date.now()-s;if(c){bad++;fs.appendFileSync(base+'.txt','\n!! 退出码 '+c+'\n')}r()});
 });
-(async()=>{const q=mine.slice();await Promise.all(Array.from({length:cpu},async()=>{for(let u;u=q.shift();)await go(u)}));
+(async()=>{const q=mine.slice();await Promise.all(Array.from({length:mine.some(u=>u.py)?Math.min(3,cpu):cpu},async()=>{for(let u;u=q.shift();)await go(u)}));
   const info={shard:S,cpu,units:mine.length,bad,prep:(t1-t0)/1000,sec:(Date.now()-t1)/1000,busy:busy/1000,start:t0,end:Date.now()};
   fs.writeFileSync(path.join(out,'info.'+S+'.json'),JSON.stringify(info));console.log(info)})();
