@@ -1,6 +1,6 @@
 {
-"title": "复测带参数的自带测试",
-"shards": 14,
+"title": "复测牧师一到十级",
+"shards": 8,
 "versions": {
 "n": {
 "ref": "1d442297"
@@ -8,486 +8,228 @@
 },
 "tasks": [
 {
-"name": "x01",
+"name": "sp_star_731",
 "kind": "cmd",
 "ver": "n",
-"file": "youdu-led-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"--heroic"
+"priest",
+"/tmp/sp_star_731.json",
+"731",
+"star"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x02",
+"name": "sp_star_1",
 "kind": "cmd",
 "ver": "n",
-"file": "youdu-learning-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"--heroic"
+"priest",
+"/tmp/sp_star_1.json",
+"1",
+"star"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x03",
+"name": "sp_star_2",
 "kind": "cmd",
 "ver": "n",
-"file": "youdu-learning-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"--heroic"
+"priest",
+"/tmp/sp_star_2.json",
+"2",
+"star"
 ],
-"sec": 60,
-"env": {
-"XP": "5",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x04",
+"name": "sp_star_3",
 "kind": "cmd",
 "ver": "n",
-"file": "crown-breach-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"--heroic",
-"--real-kit"
+"priest",
+"/tmp/sp_star_3.json",
+"3",
+"star"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x05",
+"name": "sp_star_5019",
 "kind": "cmd",
 "ver": "n",
-"file": "crown-breach-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"--real-kit"
+"priest",
+"/tmp/sp_star_5019.json",
+"5019",
+"star"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x06",
+"name": "sp_star_22041",
 "kind": "cmd",
 "ver": "n",
-"file": "ridge-quests.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"--alt"
+"priest",
+"/tmp/sp_star_22041.json",
+"22041",
+"star"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x07",
+"name": "sp_star_77",
 "kind": "cmd",
 "ver": "n",
-"file": "world-journey.cjs",
-"args": [
-"index.html"
-],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
-},
-{
-"name": "x08",
-"kind": "cmd",
-"ver": "n",
-"file": "ridge-quests.cjs",
-"args": [
-"index.html"
-],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
-},
-{
-"name": "x09",
-"kind": "cmd",
-"ver": "n",
-"file": "hollow-boundaries.cjs",
-"args": [
-"index.html"
-],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
-},
-{
-"name": "x10",
-"kind": "cmd",
-"ver": "n",
-"file": "south-surface-quality.cjs",
-"args": [
-"index.html"
-],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
-},
-{
-"name": "x11",
-"kind": "cmd",
-"ver": "n",
-"file": "zhuolu-journey.cjs",
-"args": [
-"index.html"
-],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
-},
-{
-"name": "x12",
-"kind": "cmd",
-"ver": "n",
-"file": "zhuolu-ride.cjs",
-"args": [
-"index.html"
-],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
-},
-{
-"name": "x13",
-"kind": "cmd",
-"ver": "n",
-"file": "zhuolu-seams.cjs",
-"args": [
-"index.html"
-],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
-},
-{
-"name": "x14",
-"kind": "cmd",
-"ver": "n",
-"file": "zhuolu-terrain.cjs",
-"args": [
-"index.html"
-],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
-},
-{
-"name": "x15",
-"kind": "cmd",
-"ver": "n",
-"file": "youdu-release-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"resume"
+"priest",
+"/tmp/sp_star_77.json",
+"77",
+"star"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x16",
+"name": "sp_star_404",
 "kind": "cmd",
 "ver": "n",
-"file": "youdu-release-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"normal"
+"priest",
+"/tmp/sp_star_404.json",
+"404",
+"star"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x17",
+"name": "sp_seal_731",
 "kind": "cmd",
 "ver": "n",
-"file": "youdu-release-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"heroic"
+"priest",
+"/tmp/sp_seal_731.json",
+"731",
+"seal"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x18",
+"name": "sp_seal_1",
 "kind": "cmd",
 "ver": "n",
-"file": "youdu-release-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"wipe"
+"priest",
+"/tmp/sp_seal_1.json",
+"1",
+"seal"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x19",
+"name": "sp_seal_2",
 "kind": "cmd",
 "ver": "n",
-"file": "youdu-release-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"heroic-wipe"
+"priest",
+"/tmp/sp_seal_2.json",
+"2",
+"seal"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x20",
+"name": "sp_seal_3",
 "kind": "cmd",
 "ver": "n",
-"file": "youdu-release-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"route"
+"priest",
+"/tmp/sp_seal_3.json",
+"3",
+"seal"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "x21",
+"name": "sp_seal_5019",
 "kind": "cmd",
 "ver": "n",
-"file": "youdu-release-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"heroic-route"
+"priest",
+"/tmp/sp_seal_5019.json",
+"5019",
+"seal"
 ],
-"sec": 60,
-"env": {
-"XP": "0",
-"TZ": "UTC"
-}
+"sec": 120
 },
 {
-"name": "seed45120",
+"name": "sp_seal_22041",
 "kind": "cmd",
 "ver": "n",
-"file": "land-bosses-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"--survey"
+"priest",
+"/tmp/sp_seal_22041.json",
+"22041",
+"seal"
 ],
-"sec": 200,
-"env": {
-"SEED": "45120"
-}
+"sec": 120
 },
 {
-"name": "nord45120",
+"name": "sp_seal_77",
 "kind": "cmd",
 "ver": "n",
-"file": "land-bosses-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"--survey",
-"--no-orders"
+"priest",
+"/tmp/sp_seal_77.json",
+"77",
+"seal"
 ],
-"sec": 200,
-"env": {
-"SEED": "45120"
-}
+"sec": 120
 },
 {
-"name": "seed51001",
+"name": "sp_seal_404",
 "kind": "cmd",
 "ver": "n",
-"file": "land-bosses-test.cjs",
+"file": "level-south.cjs",
 "args": [
 "index.html",
-"--survey"
+"priest",
+"/tmp/sp_seal_404.json",
+"404",
+"seal"
 ],
-"sec": 200,
-"env": {
-"SEED": "51001"
-}
-},
-{
-"name": "nord51001",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey",
-"--no-orders"
-],
-"sec": 200,
-"env": {
-"SEED": "51001"
-}
-},
-{
-"name": "seed60007",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"sec": 200,
-"env": {
-"SEED": "60007"
-}
-},
-{
-"name": "nord60007",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey",
-"--no-orders"
-],
-"sec": 200,
-"env": {
-"SEED": "60007"
-}
-},
-{
-"name": "seed70001",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"sec": 200,
-"env": {
-"SEED": "70001"
-}
-},
-{
-"name": "nord70001",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey",
-"--no-orders"
-],
-"sec": 200,
-"env": {
-"SEED": "70001"
-}
-},
-{
-"name": "seed80021",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"sec": 200,
-"env": {
-"SEED": "80021"
-}
-},
-{
-"name": "nord80021",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey",
-"--no-orders"
-],
-"sec": 200,
-"env": {
-"SEED": "80021"
-}
-},
-{
-"name": "seed90001",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey"
-],
-"sec": 200,
-"env": {
-"SEED": "90001"
-}
-},
-{
-"name": "nord90001",
-"kind": "cmd",
-"ver": "n",
-"file": "land-bosses-test.cjs",
-"args": [
-"index.html",
-"--survey",
-"--no-orders"
-],
-"sec": 200,
-"env": {
-"SEED": "90001"
-}
+"sec": 120
 }
 ]
 }
