@@ -5,14 +5,23 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`a77a9626`](https://github.com/sd1001902-cell/sd1001902/commit/a77a9626388a0975240fb8be82b7c751488d2b0f)。05 入口最近改动 [`a77a9626`](https://github.com/sd1001902-cell/sd1001902/commit/a77a9626388a0975240fb8be82b7c751488d2b0f)，文件哈希 `8d4e27c6dfaf833da6234d564a8d93277e3c50e2`。
+最近游戏提交 2026-12-29 · [`5247aff8`](https://github.com/sd1001902-cell/sd1001902/commit/5247aff8327f532270a2336351b3575004bd3011)。05 入口最近改动 [`5247aff8`](https://github.com/sd1001902-cell/sd1001902/commit/5247aff8327f532270a2336351b3575004bd3011)，文件哈希 `b19f233038385d380774822677bc0e9990bdc020`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 窄格标题与状态等比限宽。天倾墟天赋嘲讽先核对接战资格。秘境验证实际掉层，天倾按本局编队逐名核对击杀，保留队距、计时和重整断言。
+本次设计记录 · 本地升级候选 c8aea4b4a365 保留升级需求与旧档，调整四章任务和狩猎，离线只存休息额度，按有效击杀补发。
 <!-- /kh:auto -->
+
+## 2026-12-29 · 1–40 级与休息经验（仅本地候选）
+
+`c8aea4b4a365` 基于 `6e29ccedf379`，保留原升级需求和既有角色进度。以下规则适用于这次本地候选，替代旧的离线代打与按天估算满级时间的口径。主线、可选狩猎、探索、野外和五人本可组合。无休息加成时按单职业验收 6–8 小时在线游戏时间，四章 90、90、110、130 分钟仅供参考。
+
+- [角色结算](../../kaihuang-demo/party05/src/player/character.js) 按角色等级分段调整野外经验。离线不代打、不直接发放经验、金币或物品。每小时存当前一级经验需求的 1/16，24 小时封顶。有效野怪和五人本首领按基础经验等量补发，余额不足时补完即止。任务、探索、召唤物不翻倍。余额按点跨级保留，满级清零。
+- [登录与后台](../../kaihuang-demo/party05/src/core/main.js)、[本机存盘](../../kaihuang-demo/party05/src/save/local.js)、[云端接档](../../kaihuang-demo/party05/src/save/cloud.js) 和 [存档校验](../../kaihuang-demo/party05/src/save/validate.js) 共同维护结算时间与可选字段 `khRestXp`。旧档可缺省。HUD 蓝条和角色页显示余额。普通保存仍可能在时钟回拨后把结算时间写早，见待办。
+- `chapters/south/story.js` 增加四处顺路狩猎。`chapters/qing/story.js` 管初巡、二巡和地表全自动寻怪。停滞 45 秒后最多尝试四个同区目标，水下、手动、已接战和已有寻路时不主动接管。`chapters/ridge/journey.js` 支持后两章可选围猎。
+- [全程验收](../../kaihuang-demo/party05/tests/leveling-sim.cjs) 依次调用 `level-south.cjs`、`level-qing.cjs` 和 `level-ridge.cjs`。同一新角色接续四章，青岚泽带猎人同伴，其余独行。计入行走、战斗、倒地恢复和交互，排除读字、加载与网络延迟。后两章脚本可选怪。青岚泽的 `KH_QING_NO_SWAP=1` 只关换场，仍可导航回营，验证自动脱困要另停脚本导航。
 
 ## 状态格显示与天倾墟接战（2026-12-29）
 
