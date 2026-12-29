@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "snapshot": "657c33d7",
+  "tasks": [
+    {
+      "id": "field14",
+      "owner": "野外一四章",
+      "status": "开发中",
+      "title": "荒原、井下和涿鹿整合",
+      "branch": "codex/kh-fields-complete",
+      "ref": "657c33d7",
+      "scope": [
+        "chapters/south",
+        "chapters/ridge",
+        "chapters/journey.js",
+        "chapters/build.cjs",
+        "chapters/region.js",
+        "chapters/world.js",
+        "@world"
+      ],
+      "note": "复核井下差异与角色组的南境景物。生成入口只能重建。"
+    },
+    {
+      "id": "youdu",
+      "owner": "野外三章",
+      "status": "待整合",
+      "title": "幽都山十八区独立试玩",
+      "branch": "codex/kh-chapter3-field",
+      "ref": "0a7533f6",
+      "scope": [
+        "preview/youdu"
+      ],
+      "note": "救援、送信及回访已实走，正式入口未接入。"
+    },
+    {
+      "id": "identity",
+      "owner": "角色组",
+      "status": "开发中",
+      "title": "男女外观、六职业和旧角色过渡",
+      "branch": "角色独立副本",
+      "ref": "657c33d7",
+      "scope": [
+        "src/art/fusion",
+        "src/art/fusion.js",
+        "src/art/wear/base.js",
+        "src/combat/engine.js",
+        "src/core/main.js",
+        "src/data/classes.js",
+        "src/player/character.js",
+        "src/save/validate.js",
+        "src/gear/distribution.js",
+        "src/gear/sets.js",
+        "src/raid/recruit.js",
+        "src/page.html.in",
+        "src/social/chat.js",
+        "src/styles/base.css",
+        "src/ui/arena.js",
+        "src/ui/character.js",
+        "src/ui/wardrobe.js",
+        "chapters/south/scenery.js",
+        "tests/rest-xp-test.cjs",
+        "tests/world-journey.cjs",
+        "tests/player-sex-test.cjs",
+        "@save",
+        "@character"
+      ],
+      "note": "与野外组已有范围交集。隔离旧档、招募、装备、阵营与属性复验，未确认上线。"
+    },
+    {
+      "id": "sea",
+      "owner": "秘境地图一组",
+      "status": "待整合",
+      "title": "流波海墟全境与三图共用资源",
+      "branch": "codex/kh-mijing-map",
+      "ref": "bb9fac8b",
+      "scope": [
+        "preview/liubo",
+        "preview/liubo-full",
+        "preview/jade",
+        "preview/palace",
+        "preview/xiong",
+        "src/art/mounts.js",
+        "src/render/battle.js",
+        "@mount"
+      ],
+      "note": "全境三王 6f66fd25，复烘后浏览器双职通关。高层五队八周和实体手机待验，保护两张地图的基础依赖。"
+    },
+    {
+      "id": "xiong",
+      "owner": "秘境调校组",
+      "status": "待整合",
+      "title": "凶水泽寻怪、近战和镇压",
+      "branch": "codex/xiong-difficulty-1229",
+      "ref": "ee438782",
+      "scope": [
+        "preview/xiong"
+      ],
+      "note": "自动 8/40。后续档案 5c3504af，合图后再跑。"
+    },
+    {
+      "id": "tiangui",
+      "owner": "秘境调校组",
+      "status": "待整合",
+      "title": "天柜橙装、破茧与镇压",
+      "branch": "codex/tiangui-b-local",
+      "ref": "1bcebcb2",
+      "scope": [
+        "preview/tiangui"
+      ],
+      "note": "自动 8/40。保留主线场景与遮挡。"
+    },
+    {
+      "id": "star",
+      "owner": "秘境调校组",
+      "status": "待整合",
+      "title": "星陨奖励、自由选路与远程",
+      "branch": "codex/dual-b-1229",
+      "ref": "5285ff90",
+      "scope": [
+        "preview/starfall"
+      ],
+      "note": "自动 14/40。保留主线美术，复核观星殿与职业差距。"
+    },
+    {
+      "id": "palace",
+      "owner": "秘境调校组",
+      "status": "待整合",
+      "title": "黑水跟队、驻军与手动走位",
+      "branch": "codex/palace-b-1229",
+      "ref": "13cffdb2",
+      "scope": [
+        "preview/palace"
+      ],
+      "note": "自动 14/40。就近与直点走法差距大，复核玄宫脚点。"
+    },
+    {
+      "id": "oldlogs",
+      "owner": "总控",
+      "status": "待核对",
+      "title": "旧正式入口定向验收手记",
+      "branch": "旧主目录",
+      "ref": "f6f95008",
+      "scope": [
+        "@oldnotes"
+      ],
+      "note": "保留四档 22 行手记。版本 6e29ccedf379，不能抵新构建回归。"
+    }
+  ]
+}
