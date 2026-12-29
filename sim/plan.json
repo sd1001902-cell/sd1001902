@@ -1,6 +1,6 @@
 {
-"title": "全面测试 dungeon-2,raidmap-b1a,raidmap-b1b,raidmap-b1c,raidmap-b1d,ra",
-"shards": 8,
+"title": "全面测试 raidmap-p1b,raidmap-p1c,hero-3a,pvp-ua,pvp-uc,skill-cast0,ks",
+"shards": 6,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,708 +8,1234 @@
 },
 "tasks": [
 {
-"name": "dungeon-2__five-ruins-0",
+"name": "raidmap-p1b__at_youdu",
 "kind": "py",
-"file": "dungeon-2/mos.py",
+"file": "raidmap-p1b/atlas.py",
 "args": [
-"five",
-"ruins",
-"0",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__five-ruins-1",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"five",
-"ruins",
-"1",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__five-xiong-0",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"five",
-"xiong",
-"0",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__five-xiong-1",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"five",
-"xiong",
-"1",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__five-xuangong-0",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"five",
-"xuangong",
-"0",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__five-xuangong-1",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"five",
-"xuangong",
-"1",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__five-liubo-0",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"five",
-"liubo",
-"0",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__five-liubo-1",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"five",
-"liubo",
-"1",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__five-tiangui-0",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"five",
-"tiangui",
-"0",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__five-tiangui-1",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"five",
-"tiangui",
-"1",
-"2"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-2"
-}
-},
-{
-"name": "dungeon-2__arena-seal",
-"kind": "py",
-"file": "dungeon-2/mos.py",
-"args": [
-"arena",
-"seal",
-"0",
+"youdu",
+"844",
+"390",
 "1"
 ],
-"sec": 35,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-2"
+"KH_JOB": "raidmap-p1b"
 }
 },
 {
-"name": "dungeon-2__bg-seal",
+"name": "raidmap-p1b__ho_youdu",
 "kind": "py",
-"file": "dungeon-2/mos.py",
+"file": "raidmap-p1b/hots.py",
 "args": [
-"bg",
-"seal",
-"0",
+"youdu"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-p1b"
+}
+},
+{
+"name": "raidmap-p1b__at_tianqing",
+"kind": "py",
+"file": "raidmap-p1b/atlas.py",
+"args": [
+"tianqing",
+"844",
+"390",
 "1"
 ],
-"sec": 45,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-2"
+"KH_JOB": "raidmap-p1b"
 }
 },
 {
-"name": "dungeon-2__arena-star",
+"name": "raidmap-p1b__ho_tianqing",
 "kind": "py",
-"file": "dungeon-2/mos.py",
+"file": "raidmap-p1b/hots.py",
 "args": [
-"arena",
-"star",
-"0",
+"tianqing"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-p1b"
+}
+},
+{
+"name": "raidmap-p1b__at_night",
+"kind": "py",
+"file": "raidmap-p1b/atlas.py",
+"args": [
+"night",
+"844",
+"390",
 "1"
 ],
-"sec": 35,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-2"
+"KH_JOB": "raidmap-p1b"
 }
 },
 {
-"name": "dungeon-2__bg-star",
+"name": "raidmap-p1b__ho_night",
 "kind": "py",
-"file": "dungeon-2/mos.py",
+"file": "raidmap-p1b/hots.py",
 "args": [
-"bg",
-"star",
-"0",
-"1"
+"night"
 ],
-"sec": 45,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-2"
+"KH_JOB": "raidmap-p1b"
 }
 },
 {
-"name": "raidmap-b1a__t_fei_h",
+"name": "raidmap-p1c__at6_youdu",
 "kind": "py",
-"file": "raidmap-b1a/boss.py",
+"file": "raidmap-p1c/atlas.py",
 "args": [
-"t_fei",
-"1",
-"mage",
-"3.4"
+"youdu",
+"667",
+"375",
+"0"
 ],
-"sec": 130,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-b1a"
+"KH_JOB": "raidmap-p1c"
 }
 },
 {
-"name": "raidmap-b1a__t_yong_h",
+"name": "raidmap-p1c__pad_youdu",
 "kind": "py",
-"file": "raidmap-b1a/boss.py",
-"args": [
-"t_yong",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1a"
-}
-},
-{
-"name": "raidmap-b1a__tq_zhurong_h",
-"kind": "py",
-"file": "raidmap-b1a/boss.py",
-"args": [
-"tq_zhurong",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1a"
-}
-},
-{
-"name": "raidmap-b1a__nt_count_h",
-"kind": "py",
-"file": "raidmap-b1a/boss.py",
-"args": [
-"nt_count",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1a"
-}
-},
-{
-"name": "raidmap-b1b__t_taowu_h",
-"kind": "py",
-"file": "raidmap-b1b/boss.py",
-"args": [
-"t_taowu",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1b"
-}
-},
-{
-"name": "raidmap-b1b__t_taotie_h",
-"kind": "py",
-"file": "raidmap-b1b/boss.py",
-"args": [
-"t_taotie",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1b"
-}
-},
-{
-"name": "raidmap-b1b__tq_ge_h",
-"kind": "py",
-"file": "raidmap-b1b/boss.py",
-"args": [
-"tq_ge",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1b"
-}
-},
-{
-"name": "raidmap-b1b__nt_witch_h",
-"kind": "py",
-"file": "raidmap-b1b/boss.py",
-"args": [
-"nt_witch",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1b"
-}
-},
-{
-"name": "raidmap-b1c__t_tuo_h",
-"kind": "py",
-"file": "raidmap-b1c/boss.py",
-"args": [
-"t_tuo",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1c"
-}
-},
-{
-"name": "raidmap-b1c__tq_xiqu_h",
-"kind": "py",
-"file": "raidmap-b1c/boss.py",
-"args": [
-"tq_xiqu",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1c"
-}
-},
-{
-"name": "raidmap-b1c__tq_chiyou_h",
-"kind": "py",
-"file": "raidmap-b1c/boss.py",
-"args": [
-"tq_chiyou",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1c"
-}
-},
-{
-"name": "raidmap-b1c__nt_rider_h",
-"kind": "py",
-"file": "raidmap-b1c/boss.py",
-"args": [
-"nt_rider",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1c"
-}
-},
-{
-"name": "raidmap-b1d__t_qiongqi_h",
-"kind": "py",
-"file": "raidmap-b1d/boss.py",
-"args": [
-"t_qiongqi",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1d"
-}
-},
-{
-"name": "raidmap-b1d__tq_kunpeng_h",
-"kind": "py",
-"file": "raidmap-b1d/boss.py",
-"args": [
-"tq_kunpeng",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1d"
-}
-},
-{
-"name": "raidmap-b1d__tq_gonggong_h",
-"kind": "py",
-"file": "raidmap-b1d/boss.py",
-"args": [
-"tq_gonggong",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1d"
-}
-},
-{
-"name": "raidmap-b1d__nt_siren_h",
-"kind": "py",
-"file": "raidmap-b1d/boss.py",
-"args": [
-"nt_siren",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1d"
-}
-},
-{
-"name": "raidmap-b1e__t_lei_h",
-"kind": "py",
-"file": "raidmap-b1e/boss.py",
-"args": [
-"t_lei",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1e"
-}
-},
-{
-"name": "raidmap-b1e__tq_xiangliu_h",
-"kind": "py",
-"file": "raidmap-b1e/boss.py",
-"args": [
-"tq_xiangliu",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1e"
-}
-},
-{
-"name": "raidmap-b1e__nt_gargoyle_h",
-"kind": "py",
-"file": "raidmap-b1e/boss.py",
-"args": [
-"nt_gargoyle",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1e"
-}
-},
-{
-"name": "raidmap-b1e__nt_king_h",
-"kind": "py",
-"file": "raidmap-b1e/boss.py",
-"args": [
-"nt_king",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1e"
-}
-},
-{
-"name": "raidmap-b1f__t_hundun_h",
-"kind": "py",
-"file": "raidmap-b1f/boss.py",
-"args": [
-"t_hundun",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1f"
-}
-},
-{
-"name": "raidmap-b1f__tq_chen_h",
-"kind": "py",
-"file": "raidmap-b1f/boss.py",
-"args": [
-"tq_chen",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1f"
-}
-},
-{
-"name": "raidmap-b1f__nt_wolf_h",
-"kind": "py",
-"file": "raidmap-b1f/boss.py",
-"args": [
-"nt_wolf",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1f"
-}
-},
-{
-"name": "raidmap-b1f__nt_dragon_h",
-"kind": "py",
-"file": "raidmap-b1f/boss.py",
-"args": [
-"nt_dragon",
-"1",
-"mage",
-"3.4"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-b1f"
-}
-},
-{
-"name": "raidmap-p1a__std_youdu",
-"kind": "py",
-"file": "raidmap-p1a/party.py",
+"file": "raidmap-p1c/party.py",
 "args": [
 "youdu",
 "std",
-"844",
-"390"
+"1180",
+"820"
 ],
-"sec": 70,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-p1a"
+"KH_JOB": "raidmap-p1c"
 }
 },
 {
-"name": "raidmap-p1a__at11_youdu",
+"name": "raidmap-p1c__at6_tianqing",
 "kind": "py",
-"file": "raidmap-p1a/atlas.py",
+"file": "raidmap-p1c/atlas.py",
 "args": [
-"youdu",
-"1180",
-"820",
+"tianqing",
+"667",
+"375",
 "0"
 ],
-"sec": 60,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-p1a"
+"KH_JOB": "raidmap-p1c"
 }
 },
 {
-"name": "raidmap-p1a__std_tianqing",
+"name": "raidmap-p1c__pad_tianqing",
 "kind": "py",
-"file": "raidmap-p1a/party.py",
+"file": "raidmap-p1c/party.py",
 "args": [
 "tianqing",
 "std",
-"844",
-"390"
+"1180",
+"820"
 ],
-"sec": 70,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-p1a"
+"KH_JOB": "raidmap-p1c"
 }
 },
 {
-"name": "raidmap-p1a__at11_tianqing",
+"name": "raidmap-p1c__at6_night",
 "kind": "py",
-"file": "raidmap-p1a/atlas.py",
+"file": "raidmap-p1c/atlas.py",
 "args": [
-"tianqing",
-"1180",
-"820",
+"night",
+"667",
+"375",
 "0"
 ],
-"sec": 60,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-p1a"
+"KH_JOB": "raidmap-p1c"
 }
 },
 {
-"name": "raidmap-p1a__std_night",
+"name": "raidmap-p1c__pad_night",
 "kind": "py",
-"file": "raidmap-p1a/party.py",
+"file": "raidmap-p1c/party.py",
 "args": [
 "night",
 "std",
-"844",
-"390"
+"1180",
+"820"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-p1c"
+}
+},
+{
+"name": "hero-3a__eq_rogue",
+"kind": "py",
+"file": "hero-3a/ing1.py",
+"args": [
+"rogue",
+"female"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-3a"
+}
+},
+{
+"name": "hero-3a__act_mage",
+"kind": "py",
+"file": "hero-3a/ing2.py",
+"args": [
+"mage",
+"female",
+"T2"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-3a"
+}
+},
+{
+"name": "hero-3a__st_rogue",
+"kind": "py",
+"file": "hero-3a/ing3.py",
+"args": [
+"rogue",
+"T2"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-3a"
+}
+},
+{
+"name": "hero-3a__water",
+"kind": "py",
+"file": "hero-3a/ing4.py",
+"args": [
+"water",
+"warrior",
+"T2"
 ],
 "sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-p1a"
+"KH_JOB": "hero-3a"
 }
 },
 {
-"name": "raidmap-p1a__at11_night",
+"name": "hero-3a__dive",
 "kind": "py",
-"file": "raidmap-p1a/atlas.py",
+"file": "hero-3a/ing4.py",
 "args": [
-"night",
-"1180",
-"820",
-"0"
+"dive",
+"mage",
+"T2"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-p1a"
+"KH_JOB": "hero-3a"
 }
+},
+{
+"name": "hero-3a__glide",
+"kind": "py",
+"file": "hero-3a/ing4.py",
+"args": [
+"glide",
+"warrior",
+"T2"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-3a"
+}
+},
+{
+"name": "hero-3a__beast",
+"kind": "py",
+"file": "hero-3a/ing4.py",
+"args": [
+"beast",
+"warrior",
+"T2"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-3a"
+}
+},
+{
+"name": "hero-3a__city1",
+"kind": "py",
+"file": "hero-3a/ing5.py",
+"args": [
+"seal"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-3a"
+}
+},
+{
+"name": "hero-3a__same",
+"kind": "py",
+"file": "hero-3a/ing6.py",
+"args": [],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-3a"
+}
+},
+{
+"name": "pvp-ua__a844",
+"kind": "py",
+"file": "pvp-ua/u1.py",
+"args": [
+"844",
+"390"
+],
+"sec": 180,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-ua"
+}
+},
+{
+"name": "pvp-ua__a667",
+"kind": "py",
+"file": "pvp-ua/u1.py",
+"args": [
+"667",
+"375"
+],
+"sec": 180,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-ua"
+}
+},
+{
+"name": "pvp-ua__a932",
+"kind": "py",
+"file": "pvp-ua/u1.py",
+"args": [
+"932",
+"430"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-ua"
+}
+},
+{
+"name": "pvp-ua__a1180",
+"kind": "py",
+"file": "pvp-ua/u1.py",
+"args": [
+"1180",
+"820"
+],
+"sec": 240,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-ua"
+}
+},
+{
+"name": "pvp-uc__low",
+"kind": "py",
+"file": "pvp-uc/u3.py",
+"args": [
+"low"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-uc"
+}
+},
+{
+"name": "pvp-uc__star",
+"kind": "py",
+"file": "pvp-uc/u3.py",
+"args": [
+"star"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-uc"
+}
+},
+{
+"name": "pvp-uc__buffs",
+"kind": "py",
+"file": "pvp-uc/u3.py",
+"args": [
+"buffs"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-uc"
+}
+},
+{
+"name": "pvp-uc__ground",
+"kind": "py",
+"file": "pvp-uc/u3.py",
+"args": [
+"ground"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-uc"
+}
+},
+{
+"name": "pvp-uc__cc",
+"kind": "py",
+"file": "pvp-uc/u3.py",
+"args": [
+"cc"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-uc"
+}
+},
+{
+"name": "pvp-uc__time",
+"kind": "py",
+"file": "pvp-uc/u3.py",
+"args": [
+"time"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-uc"
+}
+},
+{
+"name": "pvp-uc__quit",
+"kind": "py",
+"file": "pvp-uc/u3.py",
+"args": [
+"quit"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-uc"
+}
+},
+{
+"name": "pvp-uc__foes",
+"kind": "py",
+"file": "pvp-uc/u3.py",
+"args": [
+"foes"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-uc"
+}
+},
+{
+"name": "skill-cast0__c-warrior0",
+"kind": "py",
+"file": "skill-cast0/cast.py",
+"args": [
+"warrior",
+"0"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast0"
+}
+},
+{
+"name": "skill-cast0__c-mage0",
+"kind": "py",
+"file": "skill-cast0/cast.py",
+"args": [
+"mage",
+"0"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast0"
+}
+},
+{
+"name": "ks-mc__m072",
+"kind": "raw",
+"js": [
+"q_ks-mc_kx.js",
+"q_ks-mc_mech.js"
+],
+"arg": {
+"runs": [],
+"fights": [
+{
+"dg": "ruins",
+"zone": 7,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"dodge"
+],
+"tag": "单招不处理",
+"from": 0
+},
+{
+"dg": "ruins",
+"zone": 12,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"tag": "基准",
+"from": 2
+},
+{
+"dg": "ruins",
+"zone": 12,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"dodge"
+],
+"tag": "单招不处理",
+"from": 4
+},
+{
+"dg": "ruins",
+"zone": 15,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"tag": "基准",
+"from": 6
+},
+{
+"dg": "ruins",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"pads"
+],
+"tag": "单招不处理",
+"from": 0
+},
+{
+"dg": "ruins",
+"zone": 15,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"hide": [
+"beam"
+],
+"tag": "单招不处理",
+"from": 2
+},
+{
+"dg": "xiong",
+"zone": 7,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"marks",
+"los",
+"dodge"
+],
+"tag": "全不处理",
+"from": 4
+},
+{
+"dg": "xiong",
+"zone": 7,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"hide": [
+"marks"
+],
+"tag": "单招不处理",
+"from": 6
+},
+{
+"dg": "xiong",
+"zone": 12,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"tag": "基准",
+"from": 0
+},
+{
+"dg": "xiong",
+"zone": 12,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"hide": [
+"twins",
+"dodge"
+],
+"who": "me",
+"tag": "只有我不处理",
+"from": 2
+},
+{
+"dg": "xiong",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"intr"
+],
+"tag": "单招不处理",
+"from": 4
+},
+{
+"dg": "xiong",
+"zone": 15,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"hide": [
+"orbs"
+],
+"tag": "单招不处理",
+"from": 6
+},
+{
+"dg": "xuangong",
+"zone": 7,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"dodge"
+],
+"tag": "全不处理",
+"from": 0
+},
+{
+"dg": "xuangong",
+"zone": 12,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"dodge"
+],
+"tag": "单招不处理",
+"from": 2
+},
+{
+"dg": "xuangong",
+"zone": 12,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"tag": "基准",
+"from": 4
+},
+{
+"dg": "xuangong",
+"zone": 15,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"dive"
+],
+"tag": "单招不处理",
+"from": 6
+},
+{
+"dg": "xuangong",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"beam4",
+"chain4",
+"dive",
+"dodge"
+],
+"who": "me",
+"tag": "只有我不处理",
+"from": 0
+},
+{
+"dg": "liubo",
+"zone": 7,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"ring"
+],
+"tag": "单招不处理",
+"from": 2
+},
+{
+"dg": "liubo",
+"zone": 7,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"ring",
+"bone",
+"dodge"
+],
+"tag": "全不处理",
+"from": 4
+},
+{
+"dg": "liubo",
+"zone": 12,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"shell"
+],
+"tag": "单招不处理",
+"from": 6
+},
+{
+"dg": "liubo",
+"zone": 12,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"shell",
+"foam",
+"dodge"
+],
+"who": "me",
+"tag": "只有我不处理",
+"from": 0
+},
+{
+"dg": "liubo",
+"zone": 15,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"mark"
+],
+"tag": "单招不处理",
+"from": 2
+},
+{
+"dg": "liubo",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"tide",
+"mark",
+"dodge"
+],
+"who": "me",
+"tag": "只有我不处理",
+"from": 4
+},
+{
+"dg": "tiangui",
+"zone": 7,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"trail"
+],
+"tag": "单招不处理",
+"from": 6
+},
+{
+"dg": "tiangui",
+"zone": 7,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"tag": "基准",
+"from": 0
+},
+{
+"dg": "tiangui",
+"zone": 12,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"seal"
+],
+"tag": "单招不处理",
+"from": 2
+},
+{
+"dg": "tiangui",
+"zone": 12,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"intr",
+"flank",
+"seal",
+"dodge"
+],
+"tag": "全不处理",
+"from": 4
+},
+{
+"dg": "tiangui",
+"zone": 15,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"tag": "基准",
+"from": 6
+},
+{
+"dg": "tiangui",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"fire",
+"still",
+"dodge"
+],
+"tag": "全不处理",
+"from": 0
+}
+]
+},
+"sec": 45,
+"ver": "n"
+},
+{
+"name": "ks-mc__m073",
+"kind": "raw",
+"js": [
+"q_ks-mc_kx.js",
+"q_ks-mc_mech.js"
+],
+"arg": {
+"runs": [],
+"fights": [
+{
+"dg": "ruins",
+"zone": 7,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"dodge"
+],
+"tag": "单招不处理",
+"from": 1
+},
+{
+"dg": "ruins",
+"zone": 12,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"tag": "基准",
+"from": 3
+},
+{
+"dg": "ruins",
+"zone": 12,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"dodge"
+],
+"tag": "单招不处理",
+"from": 5
+},
+{
+"dg": "ruins",
+"zone": 15,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"tag": "基准",
+"from": 7
+},
+{
+"dg": "ruins",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"pads"
+],
+"tag": "单招不处理",
+"from": 1
+},
+{
+"dg": "ruins",
+"zone": 15,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"hide": [
+"beam"
+],
+"tag": "单招不处理",
+"from": 3
+},
+{
+"dg": "xiong",
+"zone": 7,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"marks",
+"los",
+"dodge"
+],
+"tag": "全不处理",
+"from": 5
+},
+{
+"dg": "xiong",
+"zone": 7,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"hide": [
+"marks"
+],
+"tag": "单招不处理",
+"from": 7
+},
+{
+"dg": "xiong",
+"zone": 12,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"tag": "基准",
+"from": 1
+},
+{
+"dg": "xiong",
+"zone": 12,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"hide": [
+"twins",
+"dodge"
+],
+"who": "me",
+"tag": "只有我不处理",
+"from": 3
+},
+{
+"dg": "xiong",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"intr"
+],
+"tag": "单招不处理",
+"from": 5
+},
+{
+"dg": "xiong",
+"zone": 15,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"hide": [
+"orbs"
+],
+"tag": "单招不处理",
+"from": 7
+},
+{
+"dg": "xuangong",
+"zone": 7,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"dodge"
+],
+"tag": "全不处理",
+"from": 1
+},
+{
+"dg": "xuangong",
+"zone": 12,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"dodge"
+],
+"tag": "单招不处理",
+"from": 3
+},
+{
+"dg": "xuangong",
+"zone": 12,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"tag": "基准",
+"from": 5
+},
+{
+"dg": "xuangong",
+"zone": 15,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"dive"
+],
+"tag": "单招不处理",
+"from": 7
+},
+{
+"dg": "xuangong",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"beam4",
+"chain4",
+"dive",
+"dodge"
+],
+"who": "me",
+"tag": "只有我不处理",
+"from": 1
+},
+{
+"dg": "liubo",
+"zone": 7,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"ring"
+],
+"tag": "单招不处理",
+"from": 3
+},
+{
+"dg": "liubo",
+"zone": 7,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"ring",
+"bone",
+"dodge"
+],
+"tag": "全不处理",
+"from": 5
+},
+{
+"dg": "liubo",
+"zone": 12,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"shell"
+],
+"tag": "单招不处理",
+"from": 7
+},
+{
+"dg": "liubo",
+"zone": 12,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"shell",
+"foam",
+"dodge"
+],
+"who": "me",
+"tag": "只有我不处理",
+"from": 1
+},
+{
+"dg": "liubo",
+"zone": 15,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"mark"
+],
+"tag": "单招不处理",
+"from": 3
+},
+{
+"dg": "liubo",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"tide",
+"mark",
+"dodge"
+],
+"who": "me",
+"tag": "只有我不处理",
+"from": 5
+},
+{
+"dg": "tiangui",
+"zone": 7,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"trail"
+],
+"tag": "单招不处理",
+"from": 7
+},
+{
+"dg": "tiangui",
+"zone": 7,
+"lv": 20,
+"gear": "T3c",
+"n": 1,
+"tag": "基准",
+"from": 1
+},
+{
+"dg": "tiangui",
+"zone": 12,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"hide": [
+"seal"
+],
+"tag": "单招不处理",
+"from": 3
+},
+{
+"dg": "tiangui",
+"zone": 12,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"intr",
+"flank",
+"seal",
+"dodge"
+],
+"tag": "全不处理",
+"from": 5
+},
+{
+"dg": "tiangui",
+"zone": 15,
+"lv": 10,
+"gear": "T1",
+"n": 1,
+"tag": "基准",
+"from": 7
+},
+{
+"dg": "tiangui",
+"zone": 15,
+"lv": 15,
+"gear": "T2c",
+"n": 1,
+"hide": [
+"fire",
+"still",
+"dodge"
+],
+"tag": "全不处理",
+"from": 1
+}
+]
+},
+"sec": 45,
+"ver": "n"
 }
 ]
 }
