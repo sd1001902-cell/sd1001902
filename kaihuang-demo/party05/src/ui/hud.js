@@ -5,7 +5,7 @@ const SK_WHEEL = [[0,0,32], [-76,5,25], [-58,-57,25], [3,-79,25], [-137,-33,23],
 const SK_BOON = { x:4, y:-143, r:22 }, SK_GROW = 1.35;      // 技能盘最多按手机的几倍画
 const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, map: null, down: Array(SK_SLOTS+1).fill(0), shake: null, ctxOn: null, track: [], mark: null, xp: null }, SAFE = { l: 0, r: 0, b:0 };
 const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 7;
-// 摇杆只认左下角这一块：往左往下一直到屏幕边，往右往上只到圈外一指宽，右上那个角是圆的。
+// 摇杆只认左下角这一块：往左往下一直到屏幕边，往右往上只到圈外一小段，右上那个角是圆的。
 // 按在这块里，摇杆就出现在手指底下，推起来以后手指可以出去。别处点的是怪、人和路，不会变成走路
 function khJoyZone(p) { const j = HUD.joy; return Math.hypot(Math.max(0, p.x - j.x), Math.max(0, j.y - p.y)) <= j.r + HUD.joyPad }
 function hudCtxLayout(w) {
@@ -31,7 +31,7 @@ function hudLayout() {
   HUD.map = { x:R - 138, y:6, w:96, h:74 };
   HUD.joy = { x: SAFE.l + 97, y:LH - 92, r:46 };
   HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
-  HUD.joyPad = 40 * s;      // 平板上跟技能盘一起收，不跟着画面放大
+  HUD.joyPad = 64 * s;      // 圈外往右往上再宽一指半，平板上跟技能盘一起收，不跟着画面放大
   // 血条、状态、读条和开怪键共享中间的可用空间，避让两侧触控区和底部手势条。
   const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
   // 核心增益那一条和血条一样宽，三格要排得开。居中放得下就到 240，放不下照旧 216
