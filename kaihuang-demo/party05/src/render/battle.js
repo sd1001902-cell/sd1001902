@@ -26,10 +26,10 @@ const KH_CROWN={badger:1.04,gudiao:1.09,yayu:1.06,kui:1.12,daxie:1.06,kun:1.05,
   tg_dashe:1.47,tg_longchi:1.03,tg_jiufeng:1.10,t_taowu:1.06,t_tuo:1.24,t_qiongqi:1.10,
   t_hundun:1.05,t_taotie:1.23,tq_kunpeng:1.10,tq_xiangliu:1.09,
   tq_chen:1.32,tq_xing:1.18,tq_chao:1.13,tq_ge:1.33,tq_chiyou:1.04};
-function khBossHeight(u){return utop(u)*(KH_CROWN[u.mob]||1)}
+function khBossHeight(u){return utop(u)*(khBeastMotion.pick(u)?1:KH_CROWN[u.mob]||1)}
 const KH_SHOULDER={badger:1.68,bifang:1.32,qinpi:1.12,tg_dashe:1.12,t_taotie:1.1,
   tq_chen:2.8,tq_xing:2.05,tq_chao:2.35,tq_ge:2.58,tq_gonggong:1.47,tq_chiyou:1.18};
-function khBossWidth(u,z){return anDim(u,z)[0]*(KH_SHOULDER[u.mob]||1)}
+function khBossWidth(u,z){const v=khBeastMotion.pick(u);return v ? v.w*z : anDim(u,z)[0]*(KH_SHOULDER[u.mob]||1)}
 // 以脚底锚点留出读条区。远程在纵深方向拉开时才缓慢拉远镜头。
 function khBossView(G,P,B,tg,x,y,dt,lens=khRaidLens(G)) {
   const land=G.ydRaid||G.dgId==='tianqing'&&G.map?.cragWays;
@@ -235,6 +235,8 @@ function feed(s, col) { FX.feed.push({ s, col: col || '#d8cfbd', t: 0 }); if (FX
 const uz = u => u.kind === 'boss' ? utop(u)*.49 : u.team === 1 ? 18 + u.r * .6 : 34;      // 打在身上大概多高
 function utop(u) {
   if (u.team === 0) return 76;
+  const v=khBeastMotion.pick(u);
+  if (v) return v.h+khBeastMotion.lift(u,v);
   const [kind, id, scale, , pose] = u.def.art;
   if (kind === 'golem') return 188*khBossSize(u);
   if (kind === 'shard') return 40 * (id || 1);
@@ -587,12 +589,14 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
       if (age >= .18) r.kick = null;
       else if (age >= 0) jx = r.kick.dx*Z*(age < .036 ? age/.036 : ((.18-age)/.144)**2);
     }
-    const sprite=khBestiary.find(u.mob);
-    if (k === 'golem' && !sprite) { drawGolem(c, X + jx, Y, { s: bodyZ, a: r.a, t, act: u.act, at, mv: r.mv, walk: u.walk, bc: u.bc, dead: down, enr: u.enr, wind: 1.4 }); if (u.bc && u.bc.id === 'cast' && !FX.low) { const a = Math.random() * TAU, d = 110 + Math.random() * 60; part({ x: wx + Math.cos(a) * d, y: wy + Math.sin(a) * d, z: 40 + Math.random() * 90, vx: -Math.cos(a) * d * 1.6, vy: -Math.sin(a) * d * 1.6, life: .55, r: 5, c: 'violet' }) } if (r.kick) khSpark(c,u,r,X+jx,Y,null); return }
+    const sprite=khBestiary.find(u.mob), beast=khBeastMotion.pick(u);
+    if (k === 'golem' && !sprite && !beast) { drawGolem(c, X + jx, Y, { s: bodyZ, a: r.a, t, act: u.act, at, mv: r.mv, walk: u.walk, bc: u.bc, dead: down, enr: u.enr, wind: 1.4 }); if (u.bc && u.bc.id === 'cast' && !FX.low) { const a = Math.random() * TAU, d = 110 + Math.random() * 60; part({ x: wx + Math.cos(a) * d, y: wy + Math.sin(a) * d, z: 40 + Math.random() * 90, vx: -Math.cos(a) * d * 1.6, vy: -Math.sin(a) * d * 1.6, life: .55, r: 5, c: 'violet' }) } if (r.kick) khSpark(c,u,r,X+jx,Y,null); return }
     if (r.dead >= 1) return; c.globalAlpha = r.fall && FX.impact ? Math.min(1,(1-r.dead)/.44) : 1-r.dead;
     if(u.m7down)c.globalAlpha*=.35; // 沉祝倒下后留下半透明水影，兼容不支持画布滤镜的手机。
     const an = anBegin(c, G, u, al, X + jx, Y);      /* 攻击动作（41_anim.js）：按这一刻的姿势把画布挪好；anArg 关掉自带的「往前一探」；anEnd 收回来再叠特效 */
-    if (sprite) {
+    if (beast) {
+      khBeastMotion.unit(c,beast,X+jx,Y,u,r,an,t,at,Z);
+    } else if (sprite) {
       const fly=art[4]&&u.mob!=='t_tuo',fallen=r.fall&&FX.impact;
       if(fly||fallen){
         const lift=fly?((art[4].lift||0)+(art[4].bob?Math.sin(t*2.2)*4:0)):0;
@@ -862,7 +866,7 @@ function render(G, al) {
   // 影子、脚下的圈
   anGround(c, G, al);      /* 攻击动作落在地上的那部分：裂地、震波、尘土（41_anim.js） */
   const list = [];
-  for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:170)) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; const [X, Y] = W2S(ux, uy), rr = (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
+  for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:170)) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
   if (G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120)) { list.push([n.y, 3, n]); const [X, Y] = W2S(n.x, n.y); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, 16 * Z, 16 * Z * KY, 0, 0, TAU); c.fill() }
   if (G.relics) for (const q of G.relics) if (!q.got && vis(q.x, q.y, 60)) list.push([q.y, 4, q]);
   if (tg && tg.alive && P.alive&&!rqQuiet(G)&&!(G.crownClimb?.id===tg.id&&(crownSiege.active(G)||crownAerie.active(G)))) { const [X, Y] = W2S(lerp(tg.px, tg.x, al), lerp(tg.py, tg.y, al)), rr = (tg.r + 9) * Z; c.strokeStyle = 'rgba(255,86,62,.9)'; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }

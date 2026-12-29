@@ -137,6 +137,8 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include art/vault-sky.js */
 /* @include art/sky.js */
 /* @include art/elites.js */
+/* @include art/beasts/bank.js */
+/* @include render/beast-motion.js */
 /* @include render/boss-effects.js */
 /* @include render/sky.js */
 /* @include render/raid-effects.js */

@@ -142,6 +142,8 @@ function anIdle(G, u, P, now) {
   else return false; P.keep = 1; return true;
 }
 function anDim(u, Z) {      // 画像在屏幕上多宽多高
+  const v=khBeastMotion.pick(u);
+  if(v)return [v.w*Z,v.h*Z];
   Z*=khBossSize(u);
   if(u.mob==='golem') return [144*Z,188*Z];
   const art = u.def.art, k = art[0];
@@ -162,6 +164,7 @@ function anBegin(c, G, u, al, x, y) {
     P.ownMouth=P.ownArms||id==='zhuhuai';
     P.bs=Object.assign({},P.bs,{arm:P.arm,arm2:P.arm2,mouth:P.mouth,move:P.run || P.chase?1:0,gesture:P.an?.k});
   }
+  if (khBeastMotion.pick(u)) P.ownArms=P.ownMouth=true;
   if (P.arm2 && !P.ownArms) fxArm(c, P, AN_ARM[id] || AN_ARM0, P.arm2, 1);      // 远的那条胳膊画在身子后面
   c.save(); c.translate(P.X + P.pvx, P.Y); c.rotate(P.th); c.scale(P.sx, P.sy); c.translate(-P.pvx - x, -y);
   return P;
@@ -757,4 +760,3 @@ Object.assign(AN, {
 
 /* 接进每一拍：drainEvents 之前先看一眼这一拍的事件（这样不用改 70_main.js 和 drainEvents 里别人也在改的那几行） */
 { const drain0 = drainEvents; drainEvents = function (G) { anTick(G); drain0(G) } }
-

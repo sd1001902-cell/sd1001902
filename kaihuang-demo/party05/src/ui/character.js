@@ -26,6 +26,7 @@ function paintMob(cv, id) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height, art = MOB[id].art, k = art[0]; c.clearRect(0, 0, W, H); LIGHTS.length = 0;
   const g = c.createRadialGradient(W / 2, H * .6, 4, W / 2, H * .6, H * .8); g.addColorStop(0, 'rgba(84,70,56,.85)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(W / 2, H * .86, W * .3, H * .07, 0, 0, TAU); c.fill();
+  if(khBeastMotion.portrait(c,id,W,H))return;
   const portrait=khBestiary.find(id);
   if(portrait)khBestiary.portrait(c,portrait,W,H);
   else if (k === 'dy') { const bb = (KH_BRUSH4 && khPins4[art[1]] || dySprite(art[1],id).bb), box=KH_BRUSH4&&khFrame4[art[1]],u=(box?Math.min(W*.88/box[0],H*.76/box[1]):Math.min(W*.78/bb[2],H*.7/bb[3]))/DY_K; drawDy(c, W / 2, H * .86, art[1], { variant:id,s: u, dir: 1, t: 1 }) }
@@ -528,5 +529,3 @@ function showRaidWipe() {
   // 统计表会把正文挤到下面，炸团的那一招写进标题。
   const slip=!rage?.expired&&/次失误/.test(reason||'')?reason.split(' · ')[0]:'';
   popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':slip?'炸团 · '+slip:'团灭', (reason && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(reason)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
-
-
