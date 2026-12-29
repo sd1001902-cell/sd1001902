@@ -1,167 +1,354 @@
 {
-"title": "复测升级实走",
+"title": "近战距离加长 秘境前后对照",
 "shards": 4,
 "versions": {
 "n": {
-"ref": "1d442297"
+"ref": "d813b390933cb20698b47321f7e1aa8608186812"
+},
+"o": {
+"ref": "03b172f418195d7f0987145c26881b77b09137a3"
 }
 },
 "tasks": [
 {
-"name": "lv_seal_warrior",
-"kind": "cmd",
+"name": "n_a",
+"kind": "ks",
 "ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
+"js": [
+"ks3.js",
+"zkpilot.js",
+"zk7.js"
+],
+"chunk": 12,
+"sec": 2.6,
+"rep": 80,
+"arg": {
+"big": 1,
+"k7": 1,
+"runs": [
+{
+"lv": 12,
+"gear": "T2"
+},
+{
+"lv": 15,
+"gear": "T2"
+},
+{
+"lv": 10,
+"gear": "T3c"
+},
+{
+"lv": 15,
+"gear": "T3c"
+},
+{
+"lv": 18,
+"gear": "T3c"
+},
+{
+"lv": 19,
+"gear": "T3c"
+},
+{
+"lv": 20,
+"gear": "T3c"
+},
+{
+"lv": 20,
+"gear": "H3c"
+},
+{
+"lv": 18,
+"gear": "H3x"
+},
+{
+"lv": 20,
+"gear": "H3x"
+}
+]
+}
+},
+{
+"name": "o_a",
+"kind": "ks",
+"ver": "o",
+"js": [
+"ks3.js",
+"zkpilot.js",
+"zk7.js"
+],
+"chunk": 12,
+"sec": 2.6,
+"rep": 80,
+"arg": {
+"big": 1,
+"k7": 1,
+"runs": [
+{
+"lv": 12,
+"gear": "T2"
+},
+{
+"lv": 15,
+"gear": "T2"
+},
+{
+"lv": 10,
+"gear": "T3c"
+},
+{
+"lv": 15,
+"gear": "T3c"
+},
+{
+"lv": 18,
+"gear": "T3c"
+},
+{
+"lv": 19,
+"gear": "T3c"
+},
+{
+"lv": 20,
+"gear": "T3c"
+},
+{
+"lv": 20,
+"gear": "H3c"
+},
+{
+"lv": 18,
+"gear": "H3x"
+},
+{
+"lv": 20,
+"gear": "H3x"
+}
+]
+}
+},
+{
+"name": "n_g",
+"kind": "ks",
+"ver": "n",
+"js": [
+"ks3.js",
+"zkpilot.js",
+"zk7.js"
+],
+"chunk": 12,
+"sec": 2.6,
+"rep": 40,
+"arg": {
+"big": 1,
+"k7": 1,
+"runs": [
+{
+"lv": 15,
+"gear": "T2",
+"tag": "铁壁",
+"team": [
+[
 "warrior",
-"731",
-"seal"
+0
 ],
-"sec": 300
-},
-{
-"name": "lv_seal_mage",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"mage",
-"731",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "lv_seal_hunter",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"hunter",
-"731",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "lv_seal_rogue",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"rogue",
-"731",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "lv_seal_priest",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
+[
 "priest",
-"731",
-"seal"
+0
 ],
-"sec": 300
+[
+"hunter",
+1
+],
+[
+"rogue",
+1
+]
+]
 },
 {
-"name": "lv_seal_paladin",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
+"lv": 15,
+"gear": "T2",
+"tag": "守誓",
+"team": [
+[
 "paladin",
-"731",
-"seal"
+0
 ],
-"sec": 300
+[
+"priest",
+0
+],
+[
+"hunter",
+1
+],
+[
+"rogue",
+1
+]
+]
 },
 {
-"name": "lv_star_warrior",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
+"lv": 20,
+"gear": "T3c",
+"tag": "铁壁",
+"team": [
+[
 "warrior",
-"731",
-"star"
+0
 ],
-"sec": 300
-},
-{
-"name": "lv_star_mage",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"mage",
-"731",
-"star"
-],
-"sec": 300
-},
-{
-"name": "lv_star_hunter",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"hunter",
-"731",
-"star"
-],
-"sec": 300
-},
-{
-"name": "lv_star_rogue",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"rogue",
-"731",
-"star"
-],
-"sec": 300
-},
-{
-"name": "lv_star_priest",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
+[
 "priest",
-"731",
-"star"
+0
 ],
-"sec": 300
+[
+"hunter",
+1
+],
+[
+"rogue",
+1
+]
+]
 },
 {
-"name": "lv_star_paladin",
-"kind": "cmd",
-"ver": "n",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
+"lv": 20,
+"gear": "T3c",
+"tag": "守誓",
+"team": [
+[
 "paladin",
-"731",
-"star"
+0
 ],
-"sec": 300
+[
+"priest",
+0
+],
+[
+"hunter",
+1
+],
+[
+"rogue",
+1
+]
+]
+}
+]
+}
+},
+{
+"name": "o_g",
+"kind": "ks",
+"ver": "o",
+"js": [
+"ks3.js",
+"zkpilot.js",
+"zk7.js"
+],
+"chunk": 12,
+"sec": 2.6,
+"rep": 40,
+"arg": {
+"big": 1,
+"k7": 1,
+"runs": [
+{
+"lv": 15,
+"gear": "T2",
+"tag": "铁壁",
+"team": [
+[
+"warrior",
+0
+],
+[
+"priest",
+0
+],
+[
+"hunter",
+1
+],
+[
+"rogue",
+1
+]
+]
+},
+{
+"lv": 15,
+"gear": "T2",
+"tag": "守誓",
+"team": [
+[
+"paladin",
+0
+],
+[
+"priest",
+0
+],
+[
+"hunter",
+1
+],
+[
+"rogue",
+1
+]
+]
+},
+{
+"lv": 20,
+"gear": "T3c",
+"tag": "铁壁",
+"team": [
+[
+"warrior",
+0
+],
+[
+"priest",
+0
+],
+[
+"hunter",
+1
+],
+[
+"rogue",
+1
+]
+]
+},
+{
+"lv": 20,
+"gear": "T3c",
+"tag": "守誓",
+"team": [
+[
+"paladin",
+0
+],
+[
+"priest",
+0
+],
+[
+"hunter",
+1
+],
+[
+"rogue",
+1
+]
+]
+}
+]
+}
 }
 ]
 }
