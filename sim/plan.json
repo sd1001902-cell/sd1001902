@@ -1,235 +1,12878 @@
 {
-"title": "复测牧师一到十级",
-"shards": 8,
+"title": "复测坦克打伪王",
+"shards": 14,
 "versions": {
 "n": {
 "ref": "1d442297"
+},
+"o": {
+"ref": "784668d4"
 }
 },
 "tasks": [
 {
-"name": "sp_star_731",
-"kind": "cmd",
+"name": "n_tk_nt_king",
 "ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_star_731.json",
-"731",
-"star"
+"kind": "rv",
+"js": [
+"raid.js",
+"pfr.js"
 ],
-"sec": 120
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_star_1",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_star_1.json",
-"1",
-"star"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+1,
+2
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_star_2",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_star_2.json",
-"2",
-"star"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+2,
+3
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_star_3",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_star_3.json",
-"3",
-"star"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+3,
+4
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_star_5019",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_star_5019.json",
-"5019",
-"star"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+4,
+5
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_star_22041",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_star_22041.json",
-"22041",
-"star"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+5,
+6
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_star_77",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_star_77.json",
-"77",
-"star"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+6,
+7
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_star_404",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_star_404.json",
-"404",
-"star"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+7,
+8
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_seal_731",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_seal_731.json",
-"731",
-"seal"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+8,
+9
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_seal_1",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_seal_1.json",
-"1",
-"seal"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+9,
+10
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_seal_2",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_seal_2.json",
-"2",
-"seal"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+10,
+11
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_seal_3",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_seal_3.json",
-"3",
-"seal"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+11,
+12
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_seal_5019",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_seal_5019.json",
-"5019",
-"seal"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+12,
+13
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_seal_22041",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_seal_22041.json",
-"22041",
-"seal"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+13,
+14
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_seal_77",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_seal_77.json",
-"77",
-"seal"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+14,
+15
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
 },
 {
-"name": "sp_seal_404",
-"kind": "cmd",
-"ver": "n",
-"file": "level-south.cjs",
-"args": [
-"index.html",
-"priest",
-"/tmp/sp_seal_404.json",
-"404",
-"seal"
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+15,
+16
 ],
-"sec": 120
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+}
+]
+},
+"sec": 4,
+"chunk": 8
+},
+{
+"name": "n_tk_nt_rider",
+"ver": "n",
+"kind": "rv",
+"js": [
+"raid.js",
+"pfr.js"
+],
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+}
+]
+},
+"sec": 4,
+"chunk": 8
+},
+{
+"name": "o_tk_nt_king",
+"ver": "o",
+"kind": "rv",
+"js": [
+"raid.js",
+"pfr.js"
+],
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "warrior",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "paladin",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "priest",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_king",
+"cls": "mage",
+"ti": 1,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+}
+]
+},
+"sec": 4,
+"chunk": 8
+},
+{
+"name": "o_tk_nt_rider",
+"ver": "o",
+"kind": "rv",
+"js": [
+"raid.js",
+"pfr.js"
+],
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "warrior",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "warrior0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "paladin",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "paladin0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "priest",
+"ti": 0,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "priest0·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+0,
+1
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+1,
+2
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+2,
+3
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+3,
+4
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+4,
+5
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+5,
+6
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+7,
+8
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+8,
+9
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+9,
+10
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+10,
+11
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+11,
+12
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+12,
+13
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+13,
+14
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+14,
+15
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+},
+{
+"dg": "night",
+"boss": "nt_rider",
+"cls": "mage",
+"ti": 1,
+"n": [
+15,
+16
+],
+"gear": "T3",
+"core": 2,
+"comt": 1,
+"up": 0,
+"heroic": true,
+"master": 6,
+"err": 0.12,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "mage1·0.12",
+"cup": 1
+}
+]
+},
+"sec": 4,
+"chunk": 8
 }
 ]
 }
