@@ -1,5 +1,5 @@
 {
-"title": "全面测试 perf-b1a",
+"title": "全面测试 perf-x1a",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,107 +8,87 @@
 },
 "tasks": [
 {
-"name": "perf-b1a__b_0",
+"name": "perf-x1a__x_hang_0",
 "kind": "py",
-"file": "perf-b1a/bgd.py",
+"file": "perf-x1a/miss.py",
 "args": [
-"bell"
+"hang",
+"bell,pine"
 ],
-"sec": 170,
+"sec": 220,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-b1a"
+"KH_JOB": "perf-x1a"
 }
 },
 {
-"name": "perf-b1a__b_1",
+"name": "perf-x1a__x_hang_1",
 "kind": "py",
-"file": "perf-b1a/bgd.py",
+"file": "perf-x1a/miss.py",
 "args": [
-"waste1"
+"hang",
+"waste,hollow"
 ],
-"sec": 170,
+"sec": 220,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-b1a"
+"KH_JOB": "perf-x1a"
 }
 },
 {
-"name": "perf-b1a__b_2",
+"name": "perf-x1a__x_hang_2",
 "kind": "py",
-"file": "perf-b1a/bgd.py",
+"file": "perf-x1a/miss.py",
 "args": [
-"s05"
+"hang",
+"marsh,sub"
 ],
-"sec": 170,
+"sec": 220,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-b1a"
+"KH_JOB": "perf-x1a"
 }
 },
 {
-"name": "perf-b1a__b_3",
+"name": "perf-x1a__x_hang_3",
 "kind": "py",
-"file": "perf-b1a/bgd.py",
+"file": "perf-x1a/miss.py",
 "args": [
-"fly"
+"hang",
+"youshan,zhuolu"
 ],
-"sec": 170,
+"sec": 220,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-b1a"
+"KH_JOB": "perf-x1a"
 }
 },
 {
-"name": "perf-b1a__b_4",
+"name": "perf-x1a__x_hang_4",
 "kind": "py",
-"file": "perf-b1a/bgd.py",
+"file": "perf-x1a/miss.py",
 "args": [
-"ks_xiong"
+"hang",
+"five_ruins,five_xiong"
 ],
-"sec": 170,
+"sec": 220,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-b1a"
+"KH_JOB": "perf-x1a"
 }
 },
 {
-"name": "perf-b1a__b_5",
+"name": "perf-x1a__x_hang_5",
 "kind": "py",
-"file": "perf-b1a/bgd.py",
+"file": "perf-x1a/miss.py",
 "args": [
-"youdu1"
+"hang",
+"ks_ruins,ks_xiong"
 ],
-"sec": 170,
+"sec": 220,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-b1a"
-}
-},
-{
-"name": "perf-b1a__b_6",
-"kind": "py",
-"file": "perf-b1a/bgd.py",
-"args": [
-"night8"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-b1a"
-}
-},
-{
-"name": "perf-b1a__b_7",
-"kind": "py",
-"file": "perf-b1a/bgd.py",
-"args": [
-"arena"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-b1a"
+"KH_JOB": "perf-x1a"
 }
 }
 ]
