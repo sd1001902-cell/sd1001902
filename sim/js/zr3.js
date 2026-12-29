@@ -24,7 +24,7 @@ for(const m of q.B)if(!m.self){
   if(O.crew==='own')continue;
   const p=khBotProfile(CH,m.id,m.n,m.c,m.r,40);
   const kit={eq:dress(m.c,m.sp).eq,lv:40,log:[],seen:[]};
-  if(O.gear==='H3O')kit.path={core:3,common:3};
+  if(O.gear==='H3O')kit.path={core:3,common:3};else if(O.cup)kit.path={core:O.cup,common:0};
   if(p.key)(CH.khCrewGear||={})[p.key]=kit;else p.p.kit=kit;
 }
 if(O.done)raidWeek(CH,H).done=O.done.slice();
@@ -40,7 +40,7 @@ try{khMountSync(g,CH)}catch(e){}
 if(O.ride!==0&&!g.khRide)g.khRide='horse';
 if(O.ride===0)g.khRide='';
 // 成员库里可能有更高的备用装：幽都、天倾按指定套装重新穿（王庭沿用上一轮的穿法，好对比）
-if((O.bind??(LAND?1:0))&&O.crew!=='own')for(const u of g.party)if(u!==p){const v=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv),kit={eq:dress(u.cls,u.tree).eq,lv:40,log:[],seen:[]};khPartyBind(u,kit,u.tree,u.lv,v.key??v.p.i,v.p)}
+if((O.bind??(LAND?1:0))&&O.crew!=='own')for(const u of g.party)if(u!==p){const v=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv),kit={eq:dress(u.cls,u.tree).eq,lv:40,log:[],seen:[],path:O.gear==='H3O'?{core:3,common:3}:O.cup?{core:O.cup,common:0}:undefined};khPartyBind(u,kit,u.tree,u.lv,v.key??v.p.i,v.p)}
 for(const u of g.party)if(u!==p){if(!u.khCrewXP)crewRaidAttach(g,u);for(const id of order0)u.khCrewXP[id]=O.xp??4}
 const myTank=roleOf(p)==='tank',myHeal=roleOf(p)==='heal';
 const team=g.party.map(u=>(u===p?'*':'')+u.cls+(u.flags.khBranch?u.flags.khBranch-1:u.tree)+':'+roleOf(u)[0]+':'+rnd(u===p?charStats(CH).il:u.il)+':'+rnd(u===p?1:skillOf(u).k,2));
