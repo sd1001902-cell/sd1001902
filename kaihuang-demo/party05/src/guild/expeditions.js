@@ -88,6 +88,12 @@ const KH_AUTO_BOSS={
   nt_king:[1.188,1.521,1.5,1.9,173], nt_dragon:[1,1,1.1,1.2,235]
 };
 // 三座团本的队友天赋折算、英雄通用倍率和落雷也各留一份。night 是王庭英雄相对普通的攻强。
+// 离线普通团同样使用独立时限。实时王庭开战规则会改写 MOB.enrage，不能挤占离线队伍的作战时间。
+const KH_AUTO_NORMAL_LIMIT={
+  t_fei:420,t_taowu:420,t_tuo:450,t_qiongqi:420,t_lei:270,t_hundun:420,t_yong:300,t_taotie:420,
+  tq_xiqu:235,tq_kunpeng:263,tq_xiangliu:285,tq_chen:300,tq_zhurong:280,tq_ge:290,tq_chiyou:282,tq_gonggong:420,
+  nt_gargoyle:290,nt_wolf:310,nt_count:325,nt_witch:340,nt_rider:360,nt_siren:360,nt_king:385,nt_dragon:270
+};
 const KH_AUTO_TALK={youdu:2.32,tianqing:2.25,night:2.25};
 const KH_AUTO_HERO={hp:1.485,pow:1.653125,night:2/3.4,grace:8,first:17.6,interval:22,pct:.20};
 // 王庭全团伤害的 [首次, 间隔, 生命比例]。
@@ -131,7 +137,7 @@ function khAutoFight(W,team,dg,boss,lead,R,heroic=false){
   let stage=1,lights=0,marks=0,finish=0,bells=0,heart=0;
   const lightTimes=[5,15,25,35,37];
   const dragon=boss==='nt_dragon',rage=heroic?own[4]:Infinity;
-  const cap=heroic?rage+KH_AUTO_HERO.grace:M.enrage||360;
+  const cap=heroic?rage+KH_AUTO_HERO.grace:KH_AUTO_NORMAL_LIMIT[boss]||M.enrage||360;
   let bolt=KH_AUTO_HERO.first;
   // 黑龙分段结算，额外生命只算在破鳞与折翼，保留胸甲、龙心原有血量和时限。
   const earlyDmg=dragon?1/KH_AUTO_DRAGON.armor[heroic?1:0]:1;

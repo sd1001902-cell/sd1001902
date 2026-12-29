@@ -145,7 +145,7 @@ function khDutyEvent(G, o) {
       // 首领已经在打输出或治疗，队友副坦只等两秒，再加反应正好三秒内接住。换坦照旧多等。
       const hit = G.byId[G.byId[D.id]?.target], loose = hit?.alive && !isTank(G, hit);
       D.taunt = G.t + (loose ? 2 : Math.max(5, (P.cds[sk] || 0) + 2));
-      khCall(G, 'taunt', (o.why === 'swap' ? (G.night?.drake?'碎甲换坦':'碎骨换坦') : o.why === 'swal' ? '队友被吞' : '首领转头了') + '，用「' + SK[sk].n + '」接住');
+      khCall(G, 'taunt', (o.why === 'swap' ? (o.relay?o.relay+'换坦':G.night?.drake?'碎甲换坦':'碎骨换坦') : o.why === 'swal' ? '队友被吞' : '首领转头了') + '，用「' + SK[sk].n + '」接住');
       break;
     }
     case 'plague': {

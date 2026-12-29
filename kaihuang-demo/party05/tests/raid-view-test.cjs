@@ -7,6 +7,20 @@ const source=expand('game.js');
 const raw=source.replace('  khCamera(dt);\n  if(G.crown&&crownSiege.active(G))','  return {focus,fx,fy,Z};\n  if(G.crown&&crownSiege.active(G))');
 assert.notEqual(raw===source,true);
 function probe(){
+  const oldMap=HUD.map,oldSt=HUD.stH;
+  HUD.map={x:LW-132};
+  for(const h of [0,19,38]){
+    HUD.stH=h;let top;
+    const c=new Proxy({measureText:()=>({width:60}),fillText:(s,x,y)=>top=y-12},{get:(o,k)=>o[k]||(()=>{})});
+    khObjective(c,{raid:true,courtMarch:{},state:'play',t:1,khNotice:{s:'接手',task:'order',until:2}});
+    assert(top>=ntCourtStripY()+22,'王庭精英进度被任务条遮挡');
+  }
+  HUD.map=oldMap;HUD.stH=oldSt;
+  const plain={raid:true,boss:{alive:true,combat:false}};
+  assert.equal(khSampleChoice(plain),'standard');
+  plain.boss.combat=true;assert.equal(khSampleChoice(plain),'wide');
+  assert.equal(khSampleChoice({raid:false,boss:plain.boss}),'standard');
+  khSampleSet('standard');assert.equal(khSampleChoice(plain),'standard');
   const ch=newChar('seal','human','mage','测试');ch.lv=40;const ps=charStats(ch);
   const dt=1/30;FDT=dt;SCENE.lim={x0:-15000,y0:-15000,x1:15000,y1:15000};
   let frames=0,rooms=0,fights=0,dragon=0;

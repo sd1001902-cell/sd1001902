@@ -39,7 +39,8 @@
     }else{
       if(!j.found)ntPlanBrand(g,b,'mirror');
       ntPlanFail(g,'mirror','漏收 '+(3-j.found)+' 片碎镜',false);
-      ntPulse(g,b,.10*(3-j.found),'漏收镜片')
+      // 这里给的是每片最终生命比例，原始伤害进入引擎时再应用一次机制倍率。
+      ntPulse(g,b,(g.heroic?.20:.13)*(3-j.found)/(b.khRaidTune?.[2]||1),'漏收镜片')
     }
   }
   function tick(g,b,n,dt){

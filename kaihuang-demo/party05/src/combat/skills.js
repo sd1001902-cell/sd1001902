@@ -375,7 +375,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'r_cut': dealDmg(G, u, tg, 98 * m * focus, { phys: 1, melee: 1, khFrom:id }); khComboAdd(G, u, 1); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1, khPoison:1 }) } break;
     case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); khComboAdd(G, u, 1); u.act = 'atk'; break;
     case 'r_kick': dealDmg(G, u, tg, 50 * m, { phys: 1, melee: 1 }); tryIntr(G, u, tg); u.act = 'atk'; break;
-    case 'r_step': { if (u.flags.shcrit || u.flags.t_shadowcrit) addBuff(u, 'shcrit', 4); const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); if(!G.night?.drake){ u.px = u.x; u.py = u.y } u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
+    case 'r_step': { if (u.flags.shcrit || u.flags.t_shadowcrit) addBuff(u, 'shcrit', 4); if(G.crown&&G.night?.type==='nt_dragon')break; const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); if(!G.night?.drake){ u.px = u.x; u.py = u.y } u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
     case 'r_evade': addBuff(u, 'evade', 4 + skb(u, id, 'dur')); break;
     case 'r_exec': { const n = Math.max(1, u.cp || 0); u.cp = 0; khFrontExec(G, u, tg, m, n, empowered); ev(G, { k: 'finish', u: u.id, n }); u.act = 'atk' } break;
     /* —— 天赋学到的 —— */

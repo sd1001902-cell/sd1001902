@@ -1,4 +1,6 @@
 'use strict';
+// 这组用例的固定时间设在 +07:00 正午。固定集合石时段，避免测试机时区改变在线队员。KH_TEST_TZ=UTC 可复跑凌晨阵容。
+process.env.TZ=process.env.KH_TEST_TZ||'Asia/Ho_Chi_Minh';
 // node tests/dragon-tank-swap-test.cjs [index.html]
 // 黑龙噬咬换坦后，接手的坦克仇恨要压过全队。首领打着输出时，副坦等玩家不超过两秒半。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');

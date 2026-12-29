@@ -54,7 +54,10 @@ function trial(){
   check.equal(Object.keys(got).length,24);
   for(const id in got)check.equal(text(got[id]),text(out.want[id]),id+' 离线结果变了');
   // 把实时首领的倍率、时限、招式钟全部改坏，离线结果应一场不变。
-  for(const id in got)bpTune(id,[9,9,9],[9,.1,9]);
+  for(const id in got){
+    check(KH_AUTO_NORMAL_LIMIT[id]>0,'离线普通时限缺失 '+id);
+    MOB[id].enrage=1;bpTune(id,[9,9,9],[9,.1,9]);
+  }
   for(const id in KH_RAID_EXTRA_HP)KH_RAID_EXTRA_HP[id]=[900,900];
   for(const id in KH_HEROIC.enrage)KH_HEROIC.enrage[id]=20;
   Object.assign(KH_HEROIC.boss,{hp:9,pow:9});Object.assign(KH_HEROIC.bolt,{first:1,interval:1,pct:.9});KH_HEROIC.grace=1;

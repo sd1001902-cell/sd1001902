@@ -100,7 +100,8 @@ function botPos(G, u, tg, A) {
     if (tg !== A && dist(u, tg) - tg.r > C.rng - 30) { const dx = u.x - tg.x, dy = u.y - tg.y, l = len2(dx, dy) || 1, k = Math.min(l, 300); ai.goal = { x: tg.x + dx / l * k, y: tg.y + dy / l * k } }
     else if (A.alive && (db < 215 || db > 395 || front)) {
       const tk = G.tank, back = A.kind === 'boss' ? A.face + PI : (tk && tk.alive && tk !== u ? datan2(A.y - tk.y, A.x - tk.x) + PI : datan2(dyb, dxb)), ga = back + ai.slot + (G.rnd() - .5) * .3;
-      const g = { x: A.x + dcos(ga) * 310, y: A.y + dsin(ga) * 310, r: 20 }; clampB(G, g); const l = len2(g.x - A.x, g.y - A.y);
+      const spot=G.rideQuest?.phase==='grave'&&A.mob==='nt_rider'?rqRangedGoal(G,u,A,ga):null;
+      const g = spot||{ x: A.x + dcos(ga) * 310, y: A.y + dsin(ga) * 310, r: 20 }; clampB(G, g); const l = len2(g.x - A.x, g.y - A.y);
       if (l >= 200 && len2(g.x - u.x, g.y - u.y) > 40) ai.goal = g;
     }
   }

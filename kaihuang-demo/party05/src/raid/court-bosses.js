@@ -68,7 +68,8 @@
               const ids=liveP(g).filter(v=>!isTank(g,v)&&v.id!==j.owner).sort((x,y)=>dist(x,z)-dist(y,z)).slice(0,3).map(v=>v.id);
               s.support={kind:'mirror',z,r:92,owner:j.owner,ids,t:g.t,at:g.t+5.3,j,text:'两人守镜心'}
             }
-            mark(g,s,'mirror','镜裂 · 离开残像再拾片',8.8,{j});
+            // 镜片有完整九秒可拾取，留三秒抬血再结算镜裂。下一轮照镜间隔三十秒。
+            mark(g,s,'mirror','镜裂 · 离开残像再拾片',j.until-g.t+3,{j});
           }
           if(j.found>s.found){
             s.found=j.found;
@@ -175,7 +176,8 @@
       }
     }
     if(failed)s.stats.failed++;
-    if(pct)pulse(g,b,pct+(failed?.17:0),name);
+    // 漏片按片数在拾取结束时扣血。失败照常记入统计，镜裂只打自身的团伤。
+    if(pct)pulse(g,b,pct+(failed&&a.k!=='mirror'?.17:0),name);
     if(s.phase>=2)s.echo={at:g.t+1.6,repeat:s.phase===3&&a.k!=='song'};
   }
   function tick(g,b,n,s,old){
@@ -284,6 +286,11 @@
       if(s?.trial?.failed)return s.trial.rescue+' · 连震 '+s.trial.strikes+'/3';
       if(s?.support)return s.support.text+' '+Math.max(0,s.support.at-g.t).toFixed(1)+'秒';
       if(s?.trial)return s.trial.name+' · '+s.trial.hint;
+      if(s?.event?.k==='mirror'){
+        const j=s.event.j;
+        if(n.cast===j&&g.t<j.until)return '离开残像 · 拾片 '+j.found+'/3 · '+Math.ceil(j.until-g.t)+'秒';
+        return '镜裂 · 抬满团血 '+Math.max(0,s.event.at-g.t).toFixed(1)+'秒'
+      }
       if(s?.event)return s.event.text+' '+Math.max(0,Math.ceil(s.event.at-g.t))+'秒';
       if(s?.echo)return '余震 · '+Math.max(0,s.echo.at-g.t).toFixed(1)+'秒';
       if(s?.crush)return rules[id][1]+' · '+s.crush.u.name+' '+Math.max(0,Math.ceil(s.crush.at-g.t))+'秒';

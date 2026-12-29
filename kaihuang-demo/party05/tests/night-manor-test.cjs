@@ -144,6 +144,58 @@ function testManor(){
     assert(melee?mine>0&&mine<40:mine===40,cls+ti+' 单数次点到 '+mine);
     total++;
   }
+  // 真实机制倍率和每秒 30 帧的战斗时钟。用同一个职业验证漏 0–3 片，最后一片留到第 8.9 秒拾取。
+  // 只在独立伤害之间模拟治疗回满，8.7–11.5 秒不抬血，确保旧版「镜裂」与漏片重叠时会失败。
+  for(const heroic of [false,true]){
+    let baseHit;
+    for(const missed of [0,1,2,3]){
+      const ch=newChar('seal','human','mage','试镜');ch.lv=40;
+      const list=raidBosses('night'),g=newDungeon(charStats(ch),'night',827,
+        {from:0,done:list.slice(0,list.indexOf('nt_witch')),heroic});
+      const b=g.boss=g.bossU.find(u=>u.mob==='nt_witch'),p=g.player;
+      b.combat=true;g.t=12;b.target=g.tank.id;
+      khDutyStart(g,b);bpBegin(g,b);ntStart(g,b);NT_TERROR.mute(g.night);
+      const n=g.night,s=n.court,hits=[];
+      assert(b.khRaidTune[2]>4);
+      for(const u of g.party){u.x=b.x+45;u.y=b.y}
+      // 普通用内庭第二轮压力，另查镜裂后的余震。
+      if(!heroic)b.hp=Math.round(b.hpMax*.62);
+      function tick(dt){
+        g.ev.length=0;g.t+=TICK;
+        ntTick(g,TICK);
+        for(const e of g.ev)if(e.k==='dmg'&&e.t===p.id)hits.push({at:g.t,name:e.n,hp:e.v/p.hpMax/ntBrandK(g,p)});
+        assert.equal(g.state,'play');assert(g.party.every(u=>u.alive),'整队满血不能因同一次漏收镜片直接减员');
+        if(dt<8.7||dt>=11.5)for(const u of g.party)u.hp=u.hpMax;
+      }
+      for(let i=0;i<600&&!n.cast;i++)tick(0);
+      const j=n.cast;
+      assert.equal(j.kind,'mirror');assert.equal(j.owner,p.id);
+      const due=n.next;
+      for(let i=1;i<=925&&g.t<due;i++){
+        const dt=i*TICK;
+        if(i===60||i===120||i===267){
+          const q=j.shards[j.found];
+          if(q&&j.found<3-missed){p.x=q.pt.x;p.y=q.pt.y}
+        }
+        tick(dt);
+      }
+      assert.equal(j.found,3-missed);
+      const penalty=hits.filter(v=>v.name==='漏收镜片'),burst=hits.filter(v=>v.name==='镜裂');
+      assert.equal(penalty.length,missed?1:0);
+      assert.equal(burst.length,1);assert(burst[0].at>=j.until+3-TICK&&burst[0].at<due);
+      assert.equal(s.stats.failed,missed?1:0);
+      assert.equal(n.brand||0,missed===3?1:0);
+      if(missed){
+        assert(Math.abs(penalty[0].hp-(heroic?.20:.13)*missed)<.04);
+        assert(burst[0].at-penalty[0].at>=3-TICK-1e-6);
+      }
+      baseHit??=burst[0].hp;
+      assert(baseHit>.63&&Math.abs(baseHit-burst[0].hp)<.01,'镜裂本体伤害不得因漏片额外上浮');
+      if(!heroic)assert.equal(hits.filter(v=>v.name==='余震').length,1);
+      assert(n.cast&&n.cast!==j&&s.event?.j===n.cast,'下一轮仍须生成独立镜裂');
+      total++;
+    }
+  }
   return total;
 }
 if(require.main===module){

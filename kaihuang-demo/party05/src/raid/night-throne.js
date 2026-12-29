@@ -9,6 +9,7 @@ function ntThronePart(g,b,key,spot,name,frac){
   m.def={...m.def,noauto:1,abil:[],spd:0,elite:0};
   m.hp=m.hpMax=Math.ceil(b.hpMax*frac);
   m.spd=0;m.abil=[];m.prio=3;m.elite=0;m.ntPart=1;
+  if(b.mob==='nt_dragon')m.ntDragonPart=true;
   m.r=shadow?23:29;
   return m;
 }

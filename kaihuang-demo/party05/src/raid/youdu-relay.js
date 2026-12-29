@@ -18,13 +18,13 @@ function ydRelayArm(g,b,s,a,q){
   const swap=mode==='swap';
   const blind=s.id==='t_hundun'&&!s.open.eye;
   const r=q.relay={name,mode,open,bleed,back,other,swap,blind,at:q.strike+2.75};
-  r.note=blind?'副坦贴近，原坦退':swap?'副坦嘲讽':mode==='pair'?'双坦靠拢':'原坦减伤';
+  r.note=!other&&mode!=='stay'?(s.id==='t_tuo'?'四人含治疗靠坦':'三人靠坦'):blind?'副坦贴近，原坦退':swap?'副坦嘲讽':mode==='pair'?'双坦靠拢':'原坦减伤';
   if(swap&&!blind&&other&&!g.r3.swap){
     const cd=TANK_TAUNT[other.cls];
     const ready=g.t+Math.max(.6,(other.cds?.[cd]||0)-.05);
     // 重击前约一秒换，避免提前消耗嘲讽的强制仇恨时间。
-    r.request=g.r3.swap={from:q.tank.id,by:other.id,at:Math.max(ready,q.strike-1.15),n:1,ydRelay:true};
-    ev(g,{k:'swapNeed',u:other.id,from:q.tank.id,n:1});
+    r.request=g.r3.swap={from:q.tank.id,by:other.id,at:Math.max(ready,q.strike-1.15),n:1,ydRelay:true,relay:name};
+    ev(g,{k:'swapNeed',u:other.id,from:q.tank.id,n:1,relay:name});
   }
   a.stats.relay=(a.stats.relay||0)+1;
 }
@@ -97,8 +97,8 @@ function ydRelayTick(g,b,s,a,q,hurt){
   if(ok||g.state!=='play')ydRelayClose(g,r);
   if(!ok&&g.state==='play'){
     const drum=s.id==='t_tuo';
-    const rescue=(paired||drum)&&g.tanks.filter(valid).length===1?(drum?'四人含治疗靠坦':'三人靠坦'):r.blind?'贴身换位':r.swap?'副坦补嘲':paired?'双坦靠拢':'抬过七成';
-    khCall(g,'ydBreach',r.name+'失守 · '+rescue+(drum?'，三震破鼓灭团':'，阻止连震'),-1);
+    const rescue=(paired||r.swap)&&g.tanks.filter(valid).length===1?(drum?'四人含治疗靠坦':'三人靠坦'):r.blind?'贴身换位':r.swap?'副坦补嘲':paired?'双坦靠拢':'抬过七成';
+    khCall(g,'ydBreach',r.name+'失守 · '+rescue+(drum?(a.stats.drumBreaches?'，再破鼓灭团':'，阻止三震破鼓'):'，阻止连震'),-1);
     a.rupture={at:t+4.2,next:t+1.1,pulses:0,shock:0,name:r.name+'冲击',u:victim,from:u,r,rescue}
   }
 }
@@ -109,30 +109,36 @@ function ydRelayFallout(g,b,s,a,hurt){
   const fixed=r.swap?ydRelayValid(r.other)&&b.target===r.other.id:
     r.mode==='pair'?ydRelayValid(u)&&ydRelayValid(r.other)&&dist(u,r.other)<=115:
     ydRelayValid(u)&&u.hp>=u.hpMax*.70;
-  // 鸓只剩一坦时，三名队友贴进存活坦克的救援圈可以代接。保留集合救人的空间。
+  // 合接或换坦只剩一坦时，三名队友贴进存活坦克的救援圈可以代接。保留集合救人的空间。
   const drum=s.id==='t_tuo',need=drum?4:3;
-  const last=(r.mode==='pair'||drum)&&g.tanks.filter(ydRelayValid);
+  const last=(r.mode==='pair'||r.swap)&&g.tanks.filter(ydRelayValid);
+  if(last?.length===1&&!f.solo){
+    f.solo=true;const text=drum?'四人含治疗靠坦':'三人靠坦';
+    if(f.rescue!==text){f.rescue=text;khCall(g,'ydReserve',r.name+' · '+text,-1)}
+  }
   const backups=last?.length===1?g.party.filter(v=>!isTank(g,v)&&ydRelayValid(v)&&dist(v,last[0])<=65):[];
   const ready=backups.length>=need&&(!drum||backups.some(u=>g.heals.includes(u)));
   if(!ready)delete f.hold;
   else if(drum&&f.hold==null)f.hold=t;
   if(fixed||(ready&&(!drum||t-f.hold>=1.2))){
     if(!fixed){
-      for(const v of backups)hurt(g,b,v,.90*need/backups.length,drum?'护鼓替挡':'交剪替挡');
+      for(const v of backups)hurt(g,b,v,.90*need/backups.length,drum?'护鼓替挡':r.name+'替挡');
       a.stats.backups=(a.stats.backups||0)+1;
     }
     a.stats.saved=(a.stats.saved||0)+1;
     khCall(g,'ydSave',r.name+'守住 · 连震解除',1);
     ydRelayClose(g,r);delete a.rupture;return
   }
+  // 首次漏接允许治疗救场，三震合计约七成血量。第二次仍有完整补位窗口。
+  const firstDrum=drum&&!a.stats.drumBreaches;
   // 被击穿后治疗只能争取时间。补位才会让持续攻击停下，最多三次。
   if(t>=f.next&&f.pulses<3&&r.mode!=='stay'){
-    if(ydRelayValid(u))hurt(g,b,u,.7+f.pulses*.115,r.name+'追创');
+    if(ydRelayValid(u))hurt(g,b,u,firstDrum?.21+.03*f.pulses:.7+f.pulses*.115,r.name+'追创');
     f.pulses++;f.next+=1.2;
   }
   if(t<f.at||g.state!=='play')return;
   for(const v of g.party)if(ydRelayValid(v)){
-    hurt(g,b,v,isTank(g,v)?.52:.74,f.name);
+    hurt(g,b,v,firstDrum?(isTank(g,v)?.16:.24):(isTank(g,v)?.52:.74),f.name);
     if(g.state!=='play')break
   }
   f.at+=1.55;
@@ -140,7 +146,13 @@ function ydRelayFallout(g,b,s,a,hurt){
     ydRelayClose(g,r);delete a.rupture;
     if(g.state!=='play')return;
     a.stats.unresolved=(a.stats.unresolved||0)+1;
-    if(drum){bpWipe(g,b,'回扫三震无人护鼓');return}
+    if(drum){
+      a.stats.drumBreaches=(a.stats.drumBreaches||0)+1;
+      s.hard=false;khReviewFault(g,s.id);
+      if(a.stats.drumBreaches>=2)bpWipe(g,b,'回扫三震无人护鼓 · 第二次破鼓');
+      else khCall(g,'ydDrumBreach','回扫三震无人护鼓 · 再破一次灭团',-1);
+      return
+    }
     if(s.id==='t_hundun')bpStrike(g,'裂窍未换位');
     if(s.id==='t_lei')ydWingFault(g,b,s,'交剪未补位')
   }

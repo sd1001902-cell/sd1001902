@@ -35,7 +35,7 @@ function ntCourtAide(g,b,n,s,u){
   if(u!==q.off||t<q.at-1.25)return 0;
   if(q.mode==='swap'&&b.target!==u.id){
     const k=TANK_TAUNT[u.cls];
-    if(k&&u.cds[k]<=0&&dist(u,b)-b.r<=SK[k].range){
+    if(k&&!(u.cds[k]>0)&&dist(u,b)-b.r<=SK[k].range){
       const old=u.target;u.target=b.id;
       const ok=castSk(g,u,k)==='ok';u.target=old;
       if(ok)ev(g,{k:'taunt3',u:u.id})
@@ -66,7 +66,7 @@ function ntCourtSetup(g,b,n,s){
   if(b.mob==='nt_count'&&off&&off.cds[TANK_TAUNT[off.cls]]>4.7&&g.t<(z.swapWait??=g.t+3))return;
   z.swapWait=null;
   const [name,mode,pulse,open,cut]=NT_BREAKER[b.mob];
-  const hint={split:'双坦拉开',swap:'重击换坦',pair:'双坦合接',heal:'原坦抬过半血'}[mode];
+  const hint=!off&&mode!=='heal'?'三人靠坦':{split:'双坦拉开',swap:'重击换坦',pair:'双坦合接',heal:'原坦抬过半血'}[mode];
   const stage=z.queue.shift();
   s.trial={u,off,name,mode,pulse,open,cut,stage,at:g.t+4.7,hint};
   // 同一波追刺的震荡和换坦期间不再新点鲜血沸腾，已点名者照常排池。
@@ -101,6 +101,7 @@ function ntCourtPressure(g,b,n,s,hit){
   const q=s.trial;
   if(!q)return;
   const d=t-q.at,v=q.u,w=q.off,full=n.weak>t;
+  if(q.mode!=='heal'&&!w?.alive)q.hint='三人靠坦';
   const wave=(k,name)=>{for(const u of g.party)hit(g,b,u,k*(isTank(g,u)?(u===v?.53:.32):1),name)};
   if(!q.pre&&d>=-1.75){
     q.pre=true;

@@ -56,6 +56,7 @@ function t2taunt(G, u, e, t) {
   if(G.tw&&e.team===1&&!e.combat&&(u!==G.player||!G.manual||u.target!==e.id))return;
   if (!e.threat) return; addBuff(e, 'taunt', t, { by: u.id }); let mx = 0; for (const k in e.threat) if (e.threat[k] > mx) mx = e.threat[k]; e.threat[u.id] = mx * 1.2 + 400; e.target = u.id; engage(G, e, u) }
 function t2behind(G, u, tg) {      // 闪到目标背后（不算影步）
+  if(G.crown&&G.night?.type==='nt_dragon')return;
   const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy });
 }
 const t2cap = u => 3 + t2n(u, 't_sunder5');                 // 破甲最多几层

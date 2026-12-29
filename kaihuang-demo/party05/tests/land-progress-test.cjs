@@ -106,6 +106,29 @@ function trial(){
     full.bag.pop();assert(khStashTake(full,row));assert(!khStashTake(full,row));
     assert.equal(full.bag.at(-1),row.id);
   }
+  // 真人留在同一战局跨周时，普通守卫、精英、首领仍结算入本周；退出后不带入新周。
+  for(const dg of [...both,'night'])for(const heroic of [false,true]){
+    const before=clock.now;delete CH[heroic?'khHeroWeek':'raid'];
+    G=null;const prev=raidWeek(CH,heroic);
+    G=newDungeon(charStats(CH),dg,397,{heroic,landOwner:CH,landLive:true,courtOwner:CH,courtLive:true});
+    const court=dg==='night',next=elite=>court?G.units.find(v=>v.alive&&v.courtKey&&!!v.courtElite===elite):living(G).find(v=>!!v.landElite===elite);
+    const run=G;
+    clock.now+=7*86400000;
+    assert.equal(raidWeek(CH,heroic),prev);
+    for(const elite of [false,true]){
+      const e=next(elite),kills=CH.kills;
+      assert(e);kill(run,e,run.player);
+      if(court)ntCourtRecord(run);else khLandSaveMarch(run);
+      assert.equal(CH.kills,kills+1);
+    }
+    const entry=court?prev.ntCourt:prev.khMarch[dg];
+    assert(entry.dead.length>=2&&entry.elite.length);
+    raidMark(CH,raidBosses(dg)[0],heroic);assert(prev.done.includes(raidBosses(dg)[0]));
+    G=null;const fresh=raidWeek(CH,heroic);
+    assert.notEqual(fresh,prev);assert.equal(fresh.done.length,0);assert(!fresh.ntCourt&&!fresh.khMarch);
+    assert(!(court?ntCourtOwner(run):khLandBinding(run)));
+    clock.now=before;
+  }
   const stale=open(hero,both[0]),gold=hero.gold;
   clock.now+=86400000;
   slay(stale,regular(stale)[0]);assert.equal(hero.gold,gold);

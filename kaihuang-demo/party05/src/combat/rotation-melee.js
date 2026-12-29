@@ -11,7 +11,8 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
   const has=id=>u.sk.includes(id);
   const go=id=>has(id) && castSk(G,u,id)==='ok';
   const gathering=G.tw && u===G.tank && ksPullGathering(G) && !G.tw.chain.joinedAt;
-  const shift=!holdPosition && !gathering && !hasBuff(u,'root');
+  const wyrm=u.cls==='rogue'&&G.crown&&G.night?.type==='nt_dragon';
+  const shift=(!holdPosition||wyrm) && !gathering && !hasBuff(u,'root');
   const anchor=G.kind==='field' && G.autoOpt;
   const safe=(x,y)=>(!anchor || len2(x-anchor.ax,y-anchor.ay)<=anchor.r) &&
     !G.zones.some(z=>z.team===u.team && inZone(z,x,y,u.r));
@@ -64,11 +65,11 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
   }
 
   if (u.hp<u.hpMax*.85 && tg.target===u.id) go('r_evade');
-  const d=tg.r+u.r+6, backSafe=shift && safe(tg.x-dcos(tg.face)*d,tg.y-dsin(tg.face)*d);
+  const d=tg.r+u.r+6, backSafe=shift && (wyrm||safe(tg.x-dcos(tg.face)*d,tg.y-dsin(tg.face)*d));
   const ret=khReady(G,'r_step',u);
   if (ret) {
     const z=khShade(G,u);
-    if (shift && z && dist(z,tg)-tg.r<=u.r+MELEE_R && behind(z,tg) && safe(z.x,z.y) &&
+    if (shift && z && (wyrm||dist(z,tg)-tg.r<=u.r+MELEE_R && behind(z,tg) && safe(z.x,z.y)) &&
         (u.res<=u.resMax-30 || z.until-G.t<2 || hasBuff(u,'flurry') || u.flags.t_shadowloop)) go('r_step');
   } else if (backSafe && gap<300 && (u.flags.shcrit || u.flags.t_poisonstep || !behind(u,tg))) go('r_step');
   if (!tg.alive) return true;
@@ -93,7 +94,7 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
     go('r_exec');
     return true;
   }
-  if (backSafe && big && cp<=3 && !fin && has('r_phantom') && !(u.cds.r_phantom>0) &&
+  if (backSafe && !wyrm && big && cp<=3 && !fin && has('r_phantom') && !(u.cds.r_phantom>0) &&
       !G.units.some(e=>e!==tg && t2ok(u,e) && dist(u,e)-e.r<=300 &&
         (!e.combat || !safe(e.x,e.y))) && go('r_phantom')) return true;
   if (tg.hp>500*tg.pow && (!fullPoison || poison.t<2) && go('r_poison')) return true;

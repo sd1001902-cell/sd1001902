@@ -92,9 +92,9 @@ function twOverview(c,g,x,y,w,h){
    const sz=on?size:Math.max(11,size-1),bw=Math.min(w*.103,sz*4+12),side=Math.abs(sign)===2;
    const lx=side?cx+Math.sign(sign)*(sz*2+16):cx,ly=cy+(side?-4:sign*(boss?23:20));
    if(on){
-     const height=side?34:44;
+     const height=boss?24:side?34:44;
      const left=side?Math.min(cx-12,lx-bw/2):cx-bw/2;
-     hits.push({room:i,x:left,y:(cy+ly-height)/2,w:Math.max(cx+12,lx+bw/2)-left,h:height})
+     hits.push({room:i,x:left,y:boss?ly-height/2:(cy+ly-height)/2,w:Math.max(cx+12,lx+bw/2)-left,h:height})
    }
    const col=chosen||here?'#ffe19a':!on?'#bec9d6':done?'#b1d5cd':'#fcf5e6';
    txt(c,name,lx,ly+sz*.34,(here||chosen||boss?'bold ':'500 ')+sz+'px '+FONTS,col,'center',1.35)
@@ -104,7 +104,7 @@ function twOverview(c,g,x,y,w,h){
    if(!g.ks&&!on)continue;
    if(on&&TW_BOSS_STAGE[zone]){
      const a=khGuideTag(c,px(X),py(Y),twBossName(g.dgId,zone),zone===15,info[i].cleared);
-     twGuidePin(g,zone,a.x+a.w/2,a.y+a.h/2,a.w,a.h)
+     twGuidePin(g,zone,a.x+a.w/2,a.y+a.h/2,a.w,22)
    }
    twAtlasBadge(c,px(X),py(Y),!!TW_BOSS_STAGE[zone],here,on&&q.selectedRoom===i,
       i===groups[q.next]?.[0],info[i]?.cleared,info[i]?.skipped,on,pins[zone][2]===-1)

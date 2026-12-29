@@ -1111,13 +1111,15 @@ function bakeVignette() { VIG = mkCv(256, 128); const g = VIG.getContext('2d'), 
 // 全图共用原有本机视角偏好。沿用旧键，角色数据和云档不变。
 const KH_SAMPLE_CHOICES={standard:'标准',close:'沉浸',wide:'战术'};
 const KH_RAID_ZOOM={standard:.85,close:.95,wide:.68};
-let khSamplePref='standard',khSampleLoaded=false;
-function khSampleChoice(){
+let khSamplePref=null,khSampleLoaded=false;
+function khSampleChoice(g){
   if(!khSampleLoaded){
     khSampleLoaded=true;
     try{const s=localStorage.getItem('kh05.raidView');if(Object.hasOwn(KH_SAMPLE_CHOICES,s))khSamplePref=s}catch{}
   }
-  return khSamplePref;
+  // 首次打十人首领时优先显示战术落点，手动选择（包括标准）始终优先。
+  const b=g?.bp?.boss||g?.boss;
+  return khSamplePref||(g?.raid&&b?.combat&&b.alive&&!b.reset?'wide':'standard');
 }
 function khSampleSet(k){
   if(!Object.hasOwn(KH_SAMPLE_CHOICES,k))return;
@@ -1129,7 +1131,7 @@ function khSampleSelect(){
   return '<div class="ln" style="align-items:center;gap:6px"><b style="color:#dcc292;margin-right:5px">游戏视角</b>'+
     Object.entries(KH_SAMPLE_CHOICES).map(([key,name])=>'<button class="btn" data-kh-view="'+key+'" aria-pressed="'+(key===choice)+'"'+
        (key===choice?' style="border-color:#dfb269;color:#ffe9b0;background:#503827"':'')+'>'+name+'</button>').join('')+'</div>'+
-    '<div class="dim" style="line-height:1.45">全地图共用，保存在本机。跑图、进房和常规战斗保持所选距离。关键机制和剧情会临时调整镜头。</div>';
+    '<div class="dim" style="line-height:1.45">未选择时，十人首领战默认战术视角。手动选择后全地图共用，保存在本机。跑图、进房和常规战斗保持所选距离。关键机制和剧情会临时调整镜头。</div>';
 }
 
 // 只读战斗状态，过渡记录随这趟副本一起释放。
@@ -1198,7 +1200,7 @@ function khRaidPoint(g,p,b,mode){
 }
 function khSampleZoom(g,p,b,z,x,y,dt,mode=khRaidLens(g)) {
   if (!mode||khRaidCut(g)) return z;
-  const choice=khSampleChoice();
+  const choice=khSampleChoice(g);
   if (mode==='dragon'&&choice==='wide') return z;
   const v=khSampleRecord(g), close=choice==='close', floor=(HUD.vitals?.y||LH-46)-42;
   let wish=KH_RAID_ZOOM[choice];
@@ -1237,7 +1239,7 @@ function khSampleZoom(g,p,b,z,x,y,dt,mode=khRaidLens(g)) {
   return v.z;
 }
 function khSampleFocus(g,x,y,fx,fy,z,mode=khRaidLens(g),focus) {
-  if (!mode||khRaidCut(g)||mode==='dragon'&&khSampleChoice()==='wide')return [fx,fy];
+  if (!mode||khRaidCut(g)||mode==='dragon'&&khSampleChoice(g)==='wide')return [fx,fy];
   const v=khSampleRecord(g), w=LW*.5, h=LH*.5;
   const button=!g.raid&&HUD.ctxOn&&HUD.ctx;
   const floor=Math.min((HUD.vitals?.y||LH-46)-47,button?button.y-18:Infinity);

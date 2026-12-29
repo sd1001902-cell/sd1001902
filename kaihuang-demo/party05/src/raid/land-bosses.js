@@ -291,6 +291,20 @@ const KH_LAND_BEATS={
       }
       const j=s.landPlan?.cadence?.job,f=s.landPlan?.rupture;
       const r=j?.relay||f?.r,locked=j?.tank||f?.from;
+      if(f&&(r.swap||r.mode==='pair')&&!isTank(g,u)&&ydRelayValid(u)&&!s.dig&&!s.wind&&!s.drum&&!g.yd?.twin&&!g.r3.spread){
+        const tanks=g.tanks.filter(ydRelayValid);
+        if(tanks.length===1){
+          const tank=tanks[0],drum=id==='t_tuo';
+          // 单坦时叫最近的三名输出，护鼓还需一名治疗。只负责跑位，能否站稳由原碰撞与计时判断。
+          if(!f.cover||f.cover.some(v=>!ydRelayValid(v))){
+            const near=g.party.filter(v=>!isTank(g,v)&&ydRelayValid(v)).sort((v,w)=>dist(v,tank)-dist(w,tank));
+            const healer=drum&&near.find(v=>g.heals.includes(v));
+            f.cover=near.filter(v=>v!==healer).slice(0,3);
+            if(healer)f.cover.push(healer);
+          }
+          if(f.cover.includes(u))return dist(u,tank)<59?dutyStand(g,u):walk(g,u,tank,48);
+        }
+      }
       if(r&&ydRelayValid(locked)&&(!j||g.t>j.strike-.5)){
         if(r.mode==='pair'&&u===r.other&&!s.wind&&!g.yd?.twin&&dist(u,locked)>76)return walk(g,u,locked,55);
         if(r.blind&&!s.dig&&!s.cast&&!s.open.eye){
@@ -320,7 +334,7 @@ const KH_LAND_BEATS={
         circle(c,p,q.r*clamp((g.t-q.start)/(q.at-q.start),0,1),col,null,1.5);
       }
       const job=a?.cadence?.job;
-      if(a?.rupture&&(a.rupture.r.mode==='pair'||id==='t_tuo')){
+      if(a?.rupture&&(a.rupture.r.mode==='pair'||a.rupture.r.swap)){
         const alive=g.tanks.filter(ydRelayValid);
         if(alive.length===1){
           circle(c,alive[0],65,'#ffdd91','#fed0523a',3);
@@ -353,7 +367,7 @@ const KH_LAND_BEATS={
       if(job){
         const r=job.relay;
         if(r&&!r.done&&valid(job.tank)){
-          const who=r.swap&&b.target===r.other?.id?'已接手':r.note;
+          const who=r.swap&&r.other?.alive&&b.target===r.other.id?'已接手':r.swap&&!r.other?.alive?(s.id==='t_tuo'?'四人含治疗靠坦':'三人靠坦'):r.note;
           label(c,job.tank,(g.t>=job.at-1.1&&g.t<job.strike+1.25&&!['t_fei','t_yong','t_taotie'].includes(id)?'减疗 · ':'')+who+' '+Math.max(0,r.at-g.t).toFixed(1),'#9ef1fb',29)
         }
         const cue=job.beat===0?KH_YD_CADENCE[id][0]+' '+Math.max(0,job.at-g.t).toFixed(1):'余波 '+Math.max(0,job.next-g.t).toFixed(1);

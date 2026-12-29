@@ -4,7 +4,7 @@ function ntFangRelay(g,b,n,u,stacks){
   const d=n.drake;
   d.relay={from:u.id,at:g.t+2.65,cut:g.t+1.36,damage:0};
   d.stats.relays=(d.stats.relays||0)+1;
-  khCall(g,'fangRelief','碎甲追咬 · 副坦嘲讽，治疗保原坦')
+  khCall(g,'fangRelief',g.tanks.some(v=>v!==u&&v.alive)?'碎甲追咬 · 副坦嘲讽，治疗保原坦':'碎甲追咬 · 三人进金圈替挡')
 }
 function ntFangClose(n){
   const v=n.drake;

@@ -1,5 +1,7 @@
 'use strict';
-// node tests/crown-breach-test.cjs [index.html] [--heroic] [--real-kit]
+process.env.TZ='UTC'; // 固定集合石在线时段，避免运行机器的时区改变名册。
+// node tests/crown-breach-test.cjs [index.html] [--heroic] [--real-kit] [--no-orders]
+// --no-orders 保留旧版不出令、首道晨光选守护的对照，所有装备、时限与断言均不变。
 // 不带 --real-kit 时照常保留旧混装无橙的独立压力测试，不能与王庭四档验收混用。
 // 验证断桥、双翼、坠城和尾战的逐帧行走范围以及重整。只读取游戏源码或构建，不连接外部服务。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
@@ -162,12 +164,24 @@ function run(){
   g.input.pull=1;g.input.ntPullId=b.id;
   for(let i=0;i<200&&!b.combat;i++)frame();
   assert(b.combat&&g.crownClimb.phase==='ready');
-  const combatTick=g.tick;
+  const combatTick=g.tick,orders=[];
+  let prevTip,react;
   while(g.t<300&&g.state==='play'){
     if(p.alive){
       botAI(g,p,TICK);
       const n=g.night;
-      if(n?.drake&&n.cast?.kind==='bell'&&!n.cast.pick&&g.t-n.cast.t0>1.36)assert(ntDawnPick(g,n.lights?'pierce':'ward'));
+      // 英雄毕业队全程出令。其余队伍在落地后留爆发、打龙心，折翼前各自处理。
+      // 只按屏幕上实际显示的指挥，保留响应时间、选中校验和指挥冷却。
+      if(!noOrders&&(heroic&&realKit||n?.stage>=3)){
+        const tip=g.khTips?.duty===g.khDuty&&g.khDuty?khTacticChoices(g)[0]:null;
+        if(tip?.ticket!==prevTip){prevTip=tip?.ticket;react=g.t+.43}
+        if(prevTip&&g.t>=react&&khTacticUse(g,tip)){orders.push(tip.label);prevTip=null}
+      }
+      if(n?.drake&&n.cast?.kind==='bell'&&!n.cast.pick&&g.t-n.cast.t0>1.36){
+        // 普通团抢破甲。英雄首轮先开盾抗住咆哮，后续晨光再破甲。
+        const shield=(!n.lights&&(heroic||noOrders));
+        assert(ntDawnPick(g,shield?'ward':'pierce'));
+      }
       // 从开怪起算按键间隔。断桥撤离和拉链时专心走位，分队后只打仍存活的翼根。
       const wing=n?.cast?.kind==='wing'&&g.byId[p.target]?.ntSide&&g.byId[p.target]?.alive;
       if((g.tick-combatTick)%30===0&&(!n?.breach||n.breach.landAt||wing))g.input.press.push(0);
@@ -177,7 +191,7 @@ function run(){
     frame();
   }
   const z=crownBreach(g);
-  console.log(heroic?'英雄':'普通',{frames,moving,lowest,maxMove,maxPet,minJaw,minWing},g.state,g.result,g.t,b.hp,b.hpMax);
+  console.log(heroic?'英雄':'普通',{frames,moving,lowest,maxMove,maxPet,minJaw,minWing,orders},g.state,g.result,g.t,b.hp,b.hpMax);
   assert(!b.alive&&g.result==='win','未能击杀 '+[g.state,g.t,g.night?.stage,g.night?.goal,b.hp]);
   assert.equal(seen.size,4);
   assert(bridge&&pets.size&&moving>1000&&z===g.crownFallen?.breach);
@@ -208,7 +222,7 @@ function run(){
 const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
 let seed=455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const env={assert,console,Math:math,reseed:s=>{seed=s>>>0},Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
-  realKit:args.includes('--real-kit'),heroic:args.includes('--heroic'),window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
+  noOrders:args.includes('--no-orders'),realKit:args.includes('--real-kit'),heroic:args.includes('--heroic'),window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
   document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
   localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}};
 const body=raw.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))

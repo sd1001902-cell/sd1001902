@@ -106,7 +106,14 @@ function verify(){
     const c=scene(id),{g,b,s,a,t,o,stats}=c;
     const {q,step}=arm(c);
     assert.equal(q.tank,t);assert.equal(q.off,o);
-    if(q.mode==='swap')q.boss.target=o.id;
+    if(q.mode==='swap'){
+      const player=g.player;g.player=o;g.manual=true;g.auto=false;
+      g.t=q.strike-1.12;mech3Tick(g,TICK);assert(!g.r3.tauntMe);
+      g.t=q.strike-1;mech3Tick(g,TICK);assert(g.r3.tauntMe&&g.ev.some(e=>e.k==='tauntMe'&&e.relay===q.name));
+      assert.equal(q.boss.target,t.id);
+      q.boss.target=o.id;mech3Tick(g,TICK);assert(!g.r3.tauntMe);
+      g.player=player;g.manual=false;
+    }
     if(q.mode==='pair')at(o,t,119);
     if(q.mode==='apart')at(o,t,145);
     step(q.strike-.4);assert.equal(tqRelayHeal(g,s,t,100),100*q.rate);

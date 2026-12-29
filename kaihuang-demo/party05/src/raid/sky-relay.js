@@ -124,7 +124,7 @@ function tqRelayTick(g,b,s,a,fraction,hurt){
     const [name,mode,pulse,open,bleed,rate]=TQ_RELAY[s.id];
     const q=c.job={boss:main,tank,off,name,mode,pulse,open,bleed,rate,at:t+3.8,strike:t+4.7,check:t+7.35,phase:c.queue.shift(),i:0};
     q.safe=tqRelayWard(g,b,s,q);
-    q.note=s.id==='tq_chen'?'双坦145 · 各祝300':tqRelayNote[mode];
+    q.note=mode==='swap'&&!off?'三人靠坦替挡':s.id==='tq_chen'?'双坦145 · 各祝300':tqRelayNote[mode];
     if(s.id==='tq_gonggong'&&q.safe)q.note='双坦靠近解减疗';
     c.notBefore=t+c.gap;a.stats.combos++;a.stats.relay++;
     if(q.safe)a.stats.ward++;
@@ -135,6 +135,7 @@ function tqRelayTick(g,b,s,a,fraction,hurt){
     ev(g,{k:'tqCombo',n:name,t:tank.id,phase:q.phase+1})
   }
   const q=c.job;if(!q)return false;
+  if(q.mode==='swap'&&!q.off?.alive)q.note='三人靠坦替挡';
   const done=()=>{c.job=null;c.cool=t+4;a.swing=Math.max(a.swing,t+7)};
   const u=q.tank;
   // 前震消耗护盾，然后是主震、锁坦重击、两次余波及接手。连段不中断原有仇恨。

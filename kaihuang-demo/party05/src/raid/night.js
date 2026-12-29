@@ -270,7 +270,7 @@ const NT_HERO_FAULT={
   coffin:['鲜血失控',.38],witch:['镜阵反噬',.45],
   horse:['冲锋未挡',.46],note:['合唱失守',.42],
   king:['献星完成',.42],scale:['颚鳞未破',.37],
-  wing:['断桥坍塌',.36],bell:['晨光漏接',.34],
+  bite:['三次追咬无人替挡',0],wing:['断桥坍塌',.36],bell:['晨光漏接',.34],
   rock:['碎岩余震命中',.39],returnRide:['折返幽骑命中',.44],
   slash:['回斩命中',.48],fire:['晨光余焰命中',.42],crack:['碎心裂隙命中',.48],
   terror:['压场招式失守',.40]
@@ -288,7 +288,7 @@ function ntFaultWave(g,key,label){
   const n=g.night,rule=NT_HERO_FAULT[key];
   if(!n||!rule)return;
   const b=g.byId[n.b],d=g.khDuty,c=g.heroic?NT_BLOW.heroic:NT_BLOW.normal;
-  if(!g.raid||!d||b?.id!==d.id||!b.alive||!b.combat||b.reset||g.state!=='play'||d.wave||d.waveCd>g.t)return;
+  if(!g.raid||!d||b?.id!==d.id||!b.alive||!b.combat||b.reset||g.state!=='play'||key!=='bite'&&(d.wave||d.waveCd>g.t))return;
   const [base,pct]=rule,own=NT_OWN_FAULT.has(key),reason=label||base;
   n.brand=Math.min(NT_BLOW.cap,(n.brand||0)+1);n.brandK=c.brand;
   if(!own)n.faults=(n.faults||0)+1;
@@ -296,7 +296,8 @@ function ntFaultWave(g,key,label){
   const cap=ntFaultCap(g,n);
   if(!own&&n.faults>=cap){ntWipe(g,reason+' · 第'+(cap===2?'二':'三')+'次失误，永夜吞没全团');return}
   const last=!own&&n.faults===cap-1,second=last&&cap===3;
-  khAftershock(g,b,reason+(last?' · 再错一次团灭':!own&&cap===3?' · 还能错一次':''),second?Math.max(c.floor,pct*c.second):last?Math.max(.6,pct*c.hit):pct*c.hit,1);
+  // 追咬已有龙牙震裂，照常记关键失误、烙印与次数上限，不再补一次重击。
+  if(pct)khAftershock(g,b,reason+(last?' · 再错一次团灭':!own&&cap===3?' · 还能错一次':''),second?Math.max(c.floor,pct*c.second):last?Math.max(.6,pct*c.hit):pct*c.hit,1);
   khCall(g,'ntBrand','永夜烙印 '+n.brand+' 层 · 全团受伤 +'+Math.round(n.brand*c.brand*100)+'%'+(last?' · 再错一次团灭':''),-1);
 }
 // 普通和英雄王庭的玩家与队友都吃烙印，在 dealDmg 统一乘。

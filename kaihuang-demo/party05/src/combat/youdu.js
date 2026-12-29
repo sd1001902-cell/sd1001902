@@ -210,7 +210,17 @@ function mech3Tick(G, dt) {
     const Hn = e.r3a.hunger; if (Hn && !R.hunger && e.hp <= e.hpMax * Hn.at) { R.hunger = { acc: 0, n: 0, a: Hn, s: e.id }; if (!e.bc) { e.act = 'raise'; e.actT = 0; e.actId = 'hunger' } ev(G, { k: 'hunger', u: e.id }) }
   }
   // 该你嘲讽了（玩家是坦克、手动）
-  { let me = 0; if (P.alive && isTank(G, P) && !(P.swal > 0) && (!G.auto || G.manual) && B && B.alive && B.combat && !B.fly && B.target !== P.id) { const tt = G.byId[B.target]; me = (R.swap && R.swap.by === P.id) || (R.swal && R.swal.by === P.id) || (tt && tt.alive && !isTank(G, tt)) ? 1 : 0 } if (G.m7 && G.m7.duel) me = 0; if (me && !R.tauntMe) ev(G, { k: 'tauntMe', why: R.swal ? 'swal' : R.swap ? 'swap' : 'loose' }); R.tauntMe = me }
+  let me=0,relay='';
+  if(P.alive&&isTank(G,P)&&!(P.swal>0)&&(!G.auto||G.manual)&&B?.alive&&B.combat&&!B.fly&&B.target!==P.id&&!G.m7?.duel){
+    const tt=G.byId[B.target],sky=G.bp?.landPlan?.sky?.job,court=G.night?.court?.trial;
+    // 与自动接手使用同一时间窗。只提示本次指定的副坦，绝不代其施法。
+    if(sky?.mode==='swap'&&sky.off===P&&G.t>=sky.strike-1.1&&sky.boss.target!==P.id)relay=sky.name;
+    else if(court?.mode==='swap'&&court.off===P&&G.t>=court.at-1.25)relay=court.name;
+    else if(R.swap?.by===P.id)relay=R.swap.relay||'';
+    me=relay||R.swap?.by===P.id||R.swal?.by===P.id||tt?.alive&&!isTank(G,tt)?1:0;
+  }
+  if(me&&!R.tauntMe)ev(G,{k:'tauntMe',why:relay?'swap':R.swal?'swal':R.swap?'swap':'loose',relay});
+  R.tauntMe=me;
   const S = R.spread; if (S) { const src = G.byId[S.s]; if (!src || !src.alive) R.spread = null; else if ((S.t -= dt) <= 0) {      // 凶顽：圈里每多一个别人，多挨一下
     R.spread = null; const ps = liveP(G); let bad = 0; for (const u of ps) { let n = 0; for (const v of ps) if (v !== u && len2(v.x - u.x, v.y - u.y) <= S.r) n++; if (n) bad++; raidHit(G, src, u, S.self + S.pct * n, S.n) } ev(G, { k: 'spreadBoom', u: S.s, bad }) } }
   const Q = R.quake; if (Q) { const src = G.byId[Q.s]; if (!src || !src.alive || G.state !== 'play') R.quake = null; else if ((Q.acc += dt) >= 1) { Q.acc -= 1; Q.left--; src.act = 'spin'; src.actT = 0; src.actId = 'quake3'; ev(G, { k: 'quakeHit', u: Q.s }); for (const p of liveP(G)) raidHit(G, src, p, Q.pct, '震狱'); if (Q.left <= 0) R.quake = null } }

@@ -71,6 +71,8 @@ function khObjective(c,g){
   const label=limit<236 && m.task==='wave'||high==='你的任务'&&c.measureText(msg).width+30>limit*.77?m.s:msg;
   const w=Math.min(limit,c.measureText(label).width+30);
   let y=g.boss?.m7c?137:panel?104:FX.banner?.tall?116:FX.banner||g.boss?.def?.m7||g.boss?.bc?98:72;
+  // 王庭行军条高 17，状态栏可能换行；任务条保持至少 5 像素间距。
+  if(g.courtMarch&&!g.seal&&!g.night&&!FX.banner)y=Math.max(y,ntCourtStripY()+22);
   if(!panel&&g.raid&&g.boss?.combat&&!g.boss.m7c){
     // 双行预警仍在原中央栏，避免左右错位遮挡小地图或头像。
     const width=m.task==='wave'&&g.khNotice?.until>g.t?limit:w;

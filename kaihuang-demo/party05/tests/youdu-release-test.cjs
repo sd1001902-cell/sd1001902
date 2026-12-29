@@ -1,4 +1,5 @@
 'use strict';
+process.env.TZ='UTC'; // 集合石名单与周进度用同一日界线。
 // node tests/youdu-release-test.cjs index.html [normal|heroic|resume|wipe|heroic-wipe|route|heroic-route]
 // 从正式入口进入，集合石十人、真实守军和首领。路线组全清守军、首领封场后模拟击杀。normal/heroic 两组不改生命或伤害。
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
@@ -71,7 +72,14 @@ function check(name){
     // 手动玩家仅在交战期间用 botAI 选择输入。玩家的模拟操作不复用上一战的站位。
     if(!raidFighting(g))p.ai.goal=null;
     if(raidFighting(g)&&p.alive){
-      botAI(g,p,TICK);g.input.mx=p.mx;g.input.my=p.my;
+      botAI(g,p,TICK);
+      // 全清路线在桥上迎战巡逻队时，法师先往落后的同伴靠，避免继续边打边退到下一间房。
+      if(heroic&&route&&!g.seal){
+        let rear=null,gap=565;
+        for(const u of g.party)if(u.alive&&dist(p,u)>gap){gap=dist(p,u);rear=u}
+        if(rear)navTo(g,p,rear.x,rear.y,80);
+      }
+      g.input.mx=p.mx;g.input.my=p.my;
       if(g.tick%30===0&&!(p.cds[p.sk[SK_SLOTS]]>0))g.input.press.push(SK_SLOTS);
     }
     tickG(g);
@@ -154,7 +162,8 @@ function check(name){
       const t=packs.filter(e=>e.alive&&e.pk===pk).sort((a,b)=>dist(p,a)-dist(p,b))[0];
       if(!t)return;
       assert(!ydLockedMob(g,t),'提前打守军 '+pk.o);
-      if(raidPullTarget(g)?.pk===pk){g.input.pull=1;frame();continue}
+      // 与 land-route 一样，手操队长接近编队再指挥坦克，避免桥口的极限距离拉怪。
+      if(dist(p,t)<164&&raidPullTarget(g)?.pk===pk){g.input.pull=1;frame();continue}
       navTo(g,p,t.x,t.y,45);g.input.mx=p.mx;g.input.my=p.my;frame(true);
     }
     throw Error('守军未清 '+pk.o+' '+[p.x,p.y]);
@@ -163,7 +172,7 @@ function check(name){
     const b=g.bossU.find(e=>e.mob===id);
     if(route&&!(i%2)){
       const reg=b.arena.reg;
-      for(const pk of g.map.packs.filter(pk=>pk.reg===reg&&pk.o!==8).sort((a,b)=>a.o-b.o)){
+      for(const pk of g.landForces.post.filter(pk=>pk.reg===reg&&pk.o!==8).sort((a,b)=>a.o-b.o)){
         if(!heroic&&pk.o===19){
           walk('store');assert(ydAction(g)?.run());frame();
         }
@@ -171,6 +180,12 @@ function check(name){
       }
     }
     for(let attempt=0;attempt<=(wipe?1:0);attempt++){
+      // 饕餮前需要击杀监火官本人，其他沿途守军仍可绕过。
+      const guard=khRaidGatekeeper(g,b);
+      if(guard){
+        assert.equal(guard.landElite,'6');assert.equal(id,'t_taotie');assert(khForceBlocked(g,b));
+        clearPack(guard.pk);assert(!khForceBlocked(g,b));
+      }
       walk(b.arena.key);assert(!b.combat&&raidPullTarget(g)===b,'到场后应手动开怪 '+id);
       g.input.pull=1;g.input.ntPullId=b.id;frame();assert(b.combat);
       if(wipe&&!attempt){
@@ -187,7 +202,7 @@ function check(name){
       if(route)kill(g,b,p);
       const limit=g.t+450;
       do frame();while(b.alive&&g.state==='play'&&g.t<limit);
-      assert.equal(g.ydKills[i],id,'击杀失败 '+id+' '+g.state);
+      assert.equal(g.ydKills[i],id,'击杀失败 '+id+' '+g.state+' '+(g.bpWhy||''));
       assert.equal(!!g.gates[1+(i>>1)],i%2===1);
       assert.deepEqual(clears,order.slice(0,i+1));
     }
@@ -210,7 +225,7 @@ function check(name){
   return {name,clears:clears.length,restarts,bellyFrames,seconds:Math.round(g.t),guards:kills,peak:Math.round(peak),sealPeak:Math.round(sealPeak)};
 }
 const body=raw.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))
-  .replace('/* party05-end */',()=>suit+';globalThis.check='+check+';');
+  .replace('/* party05-end */',()=>suit+';env.check='+check+';');
 const selected=process.argv.slice(3);
 const modes=['resume','normal','heroic','wipe','heroic-wipe','route','heroic-route'];
 for(const name of selected.length?selected:modes){
@@ -221,6 +236,6 @@ for(const name of selected.length?selected:modes){
     window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
     document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
     localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}};
-  vm.runInNewContext(body,env);
+  vm.compileFunction(body,[...Object.keys(env),'env'])(...Object.values(env),env);
   console.log(JSON.stringify(env.check(name)));
 }

@@ -124,6 +124,15 @@ for(let i=0;i<3300;i++){
     }
     if(curr.phase==='grave'&&curr.burstAt){
       assert(curr.deadmen.length===4);
+      if(!curr.testedSlots&&i>0){
+        const [archer,other]=g.party.filter(v=>v.alive&&!CLS[v.cls].auto?.melee);
+        assert(archer&&other);
+        const prev=other.ai.goal;
+        const a=rqRangedGoal(g,archer,b,Math.PI);assert(a);
+        other.ai.goal=a;
+        const w=rqRangedGoal(g,archer,b,Math.PI);assert(w&&dist(a,w)>=68);
+        other.ai.goal=prev;curr.testedSlots=true;
+      }
       if(which==='retry'&&!retried){
         for(const u of g.party)if(u.alive)kill(g,u,b);
         assert.equal(g.state,'wipe');

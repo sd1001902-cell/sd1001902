@@ -58,7 +58,8 @@ for(const heroic of [false,true]){
 const ntCourtOwners=new WeakMap();
 function ntCourtOwner(g){
   const o=ntCourtOwners.get(g);
-  if(!o||o.heroic!==g.heroic||o.ch[o.field]!==o.week||o.week.ntCourt!==o.record||khWeekChanged(o.week.wk,weekKey(Date.now())))return null;
+  if(!o||o.heroic!==g.heroic||o.ch[o.field]!==o.week||o.week.ntCourt!==o.record||
+      (!o.live||!['play','wipe','ending'].includes(g.state))&&khWeekChanged(o.week.wk,weekKey(Date.now())))return null;
   if(o.live&&(g!==G||CH!==o.ch||SAVE!==o.save||SAVE.chars[SAVE.cur]!==o.ch))return null;
   return o;
 }

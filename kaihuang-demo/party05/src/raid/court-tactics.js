@@ -215,6 +215,7 @@ function ntPostDefense(g,e){
 }
 
 // 与首领条分时显示。短读条优先于行军信息，军旗以实际判定半径投影。
+const ntCourtStripY=()=>41+(HUD.stH||0);
 function ntCourtStrip(c,g){
   let next,active=0;
   for(const e of g.units){
@@ -235,7 +236,7 @@ function ntCourtStrip(c,g){
     const text=next?next.postJob.text+'  '+Math.max(0,next.postJob.t-g.t).toFixed(1)+'s':
       '交战 '+active+' 人  ·  具名精英 '+(g.courtProgress?.elite?.size||0)+'/6  ·  '+({careful:'稳扎稳打',standard:'常规推进',bold:'激进推进'}[g.courtPace]||'常规推进');
     c.font='600 12px '+FONT;
-    khRaidNote(c,text,41+(HUD.stH||0),next?'#ffe093':'#e4d4b7');
+    khRaidNote(c,text,ntCourtStripY(),next?'#ffe093':'#e4d4b7');
   }
   c.restore()
 }

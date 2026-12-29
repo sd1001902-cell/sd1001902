@@ -34,12 +34,13 @@ function throne(){
       const j=n.cast,q=g.byId[j.guard];
       assert(!j.sealed&&!j.ray);assert(q.alive&&ntRest(g,q)&&q.bc.intr);
       assert.equal(n.next-j.t0,late?18:24);
-      // 影卫先留给真人：普通三秒，英雄六秒，队友之后才转火。英雄里真人一出手，队友满三秒就跟上。
-      const mate=g.party.find(u=>u!==p&&!isTank(g,u)),wait=heroic?6:3;
+      // 影卫先留给真人：普通和主坦三秒，其他英雄六秒，队友之后才转火。英雄里真人一出手，队友满三秒就跟上。
+      const mate=g.party.find(u=>u!==p&&!isTank(g,u)),wait=heroic&&g.tank!==p?6:3;
       assert.equal(ntTarget(g,mate,b),b);g.t=j.t0+wait-.01;assert.equal(ntTarget(g,mate,b),b);
       g.t=j.t0+wait+.01;assert.equal(ntTarget(g,mate,b),q);
       if(heroic){j.mine=true;g.t=j.t0+3.01;assert.equal(ntTarget(g,mate,b),q);j.mine=false}
-      p.target=q.id;       // 英雄要亲手碰过影卫才算夺回
+      // 主坦未碰过影卫仍可由同伴解救，非主坦仍需本人参与。
+      if(!heroic||p!==g.tank||seed!==2)p.target=q.id;
       assert.equal(n.lock.id,j.id);
       assert.equal(castSk(g,p,j.id,false),'cd');
       if(seed===1)kill(g,q,p);
@@ -54,6 +55,35 @@ function throne(){
       assert(!g.zones.some(z=>['坠星','斩星','回斩'].includes(z.n)));
       ntReset(g);assert(!g.night);rounds++;
     }
+  }
+  // 英雄伪王主坦交接：起手和收尾任一时刻负责扛王，可交给队友打断，仍不授予碎冠。
+  for(const when of ['start','end','neither']){
+    const {g,b,n,p}=battle('nt_king',51,true,'warrior');
+    const ally=g.party.find(u=>u!==p&&isTank(g,u));
+    g.tank=when==='start'?p:ally;n.recent='w_quake';tick(g,b,n,n.next);
+    const j=n.cast,q=g.byId[j.guard];g.tank=when==='end'?p:ally;
+    q.stun=1;tick(g,b,n,j.t0+1);
+    assert.equal(!!n.prize,when!=='neither');assert(!g.bp.hard);
+  }
+  for(const heroic of [false,true]){
+    const {g,b,n,p}=battle('nt_witch',5,heroic,'mage');
+    b.khRaidTune[2]=heroic?4.75:4.54;
+    tick(g,b,n,n.next);const j=n.cast;j.found=2;j.shards=[];j.holes=[];j.check=Infinity;
+    const hp=p.hp;tick(g,b,n,j.until+.01);
+    assert(Math.abs((hp-p.hp)/p.hpMax-(heroic?.20:.13))<.01,'镜片倍率重复 '+(hp-p.hp)/p.hpMax);
+  }
+  {
+    const {g,b,n,p}=battle('nt_dragon',24,true,'rogue');
+    g.crown=true;
+    p.x=b.x+90;p.y=b.y;p.target=b.id;b.face=0;b.target=g.tank.id;
+    assert(behind(p,b));b.target=p.id;assert(!behind(p,b));
+    const pos=[p.x,p.y];p.flags.shcrit=true;p.gcd=0;p.cds.r_step=0;
+    assert.equal(castSk(g,p,'r_step'),'ok');assert(hasBuff(p,'shcrit'));
+    t2behind(g,p,b);assert.deepEqual([p.x,p.y],pos);
+    g.khDuty.waveCd=g.t+1;
+    ntResult(g,false,'追咬','bite');assert.equal(n.faults,1);assert.equal(n.brand,1);
+    assert(!g.khDuty.wave,'龙牙震裂不得再补一次重击');
+    g.t+=10;ntResult(g,false,'追咬','bite');assert.equal(n.faults,2);assert(g.party.every(v=>!v.alive));
   }
   for(const cls of ['warrior','priest','mage']){
     const {g,b,n,p}=battle('nt_king',47,true,cls);

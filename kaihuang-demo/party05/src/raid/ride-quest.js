@@ -232,6 +232,16 @@ function rqAfterTick(g){
 }
 // 一人一骑，长弯取自身前方的落脚点代替直切。按松手跟随，推摇杆随时接管。
 const RQ_FORM=[[-75,-65],[-85,64],[-156,6],[-174,-105],[-175,106],[-238,-53],[-260,70],[-325,-101],[-337,18]];
+// 墓园内坦克拖着骑士转向时，同侧后排容易挤到一个落点。只改下一次寻位，
+// 不挪动角色、不打断施法。优先保持原夹角，检查实占的位置和队友已选的终点。
+function rqRangedGoal(g,u,b,a){
+  for(const shift of [0,.32,-.32,.64,-.64,.96,-.96]){
+    const spot={x:b.x+dcos(a+shift)*310,y:b.y+dsin(a+shift)*310,r:20};
+    clampB(g,spot);
+    if(spot.x<4340||dist(spot,b)<210||g.zones.some(z=>inZone(z,spot.x,spot.y,20)))continue;
+    if(!g.party.some(v=>v!==u&&v.alive&&(dist(spot,v)<68||v.ai?.goal&&dist(spot,v.ai.goal)<68)))return spot;
+  }
+}
 function rqMotion(g,u){
   const q=g.rideQuest,me=u===g.player;
   if(q.phase==='yard')return;

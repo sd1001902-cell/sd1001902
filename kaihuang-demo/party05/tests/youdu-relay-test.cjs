@@ -68,6 +68,7 @@ function verify(){
     at(o,b,65);o.cds[sk]=0;rmBuff(b,'taunt');
     const q=arm(c),r=q.relay;
     assert.equal(g.r3.swap,r.request);assert.equal(r.other,o);
+    assert.equal(r.request.relay,r.name);assert(g.ev.some(e=>e.k==='swapNeed'&&e.relay===r.name));
     g.t=r.request.at-.1;ydRelayAI(g,o);assert.equal(b.target,t.id);
     g.t=r.request.at;
     assert.equal(s.plan.heal(g,b,s,o,t,100),50);
@@ -92,7 +93,10 @@ function verify(){
     }else{
       fallout(c);assert.equal(stats.unresolved,1);
       assert.equal(hits(g,r.name+'追创').length,3);
-      assert.equal(hits(g,r.name+'冲击').length,3*g.party.length);assert.match(g.bpWhy,/三震无人护鼓/)
+      assert.equal(hits(g,r.name+'冲击').length,3*g.party.length);
+      assert.equal(stats.drumBreaches,1);assert.deepEqual(bpStrikes(g),{n:1,cap:2});assert.equal(g.state,'play');assert(!g.bpWhy);
+      resolve(c,arm(c));fallout(c);
+      assert.equal(stats.drumBreaches,2);assert.match(g.bpWhy,/三震无人护鼓/);assert.equal(g.state,'wipe')
     }
     assert(!a.rupture&&!g.r3.swap)
   }
@@ -109,6 +113,15 @@ function verify(){
     g.t+=1.22;ydRelayFallout(g,b,s,a,hurt);
     assert.equal(hits(g,'护鼓替挡').length,4);
     assert(!a.rupture&&stats.saved===1&&stats.backups===1)
+  }
+  {
+    const c=scene('t_hundun'),{g,b,s,a,t,o,stats}=c;
+    kill(g,o,b);resolve(c,arm(c));assert(a.rupture);
+    const allies=liveP(g).filter(v=>!isTank(g,v));
+    allies.forEach((u,i)=>at(u,t,i<2?42:99));
+    ydRelayFallout(g,b,s,a,hurt);assert(a.rupture);
+    at(allies[2],t,42);ydRelayFallout(g,b,s,a,hurt);
+    assert.equal(stats.backups,1);assert(!a.rupture);
   }
   {
     const c=scene('t_taotie'),{g,b,s,a,t,o}=c;

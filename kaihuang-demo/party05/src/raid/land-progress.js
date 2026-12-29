@@ -28,7 +28,7 @@ const khLandBindings=new WeakMap();
 function khLandBinding(g){
   const b=khLandBindings.get(g);
   if(!b||b.dg!==g.dgId||b.heroic!==g.heroic||b.ch[b.field]!==b.week||b.week.khMarch?.[b.dg]!==b.record||
-      khWeekChanged(b.week.wk,weekKey(Date.now())))return;
+      (!b.live||!['play','wipe','ending'].includes(g.state))&&khWeekChanged(b.week.wk,weekKey(Date.now())))return;
   if(b.live&&(g!==G||CH!==b.ch||SAVE!==b.save||SAVE.chars[SAVE.cur]!==b.ch))return;
   return b
 }

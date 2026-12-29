@@ -48,7 +48,12 @@ function verify(){
     assert.equal(ntCourtHeal(g,b,o,100),100);
     if(q.mode==='swap'){
       const sk=TANK_TAUNT[o.cls];o.x=b.x+55;o.y=b.y;
-      o.stun=o.gcd=o.cds[sk]=0;o.dash=o.kb=o.cast=null;rmBuff(b,'taunt');
+      const player=g.player;g.player=o;g.manual=true;g.auto=false;
+      mech3Tick(g,TICK);assert(g.r3.tauntMe&&g.ev.some(e=>e.k==='tauntMe'&&e.relay===q.name));
+      assert.equal(b.target,t.id,'手动提示不应自动换坦');
+      o.stun=o.gcd=0;o.dash=o.kb=o.cast=null;rmBuff(b,'taunt');
+      o.cds[sk]=1;ntCourtAide(g,b,n,s,o);assert.equal(b.target,t.id,'冷却中不得嘲讽');
+      delete o.cds[sk];g.player=player;g.manual=false;
       ntCourtAide(g,b,n,s,o);assert.equal(b.target,o.id,id+' 应由副坦接手')
     }else if(q.mode==='pair'||q.mode==='split'){
       o.x=t.x+(q.mode==='pair'?113:109);o.y=t.y;assert(!ntCourtCheck(g,b,n,q));

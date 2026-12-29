@@ -295,8 +295,10 @@ khRegister('rogue',[
       }
       const z=p.s.shade, ox=u.x, oy=u.y, e=g.byId[u.target];
       p.s.shade=null; p.s.next=g.t+5;
-      u.x=z.x; u.y=z.y; clampB(g,u); u.px=u.x; u.py=u.y;
-      ev(g,{k:'blink',u:u.id,ox,oy});
+      if(!(g.crown&&g.night?.type==='nt_dragon')){
+        u.x=z.x; u.y=z.y; clampB(g,u); u.px=u.x; u.py=u.y;
+        ev(g,{k:'blink',u:u.id,ox,oy});
+      }
       if (p.rank>=3) {
         gainRes(u,30);
         if (khFrontEnemy(u,e) && len2(e.x-ox,e.y-oy)<=420+e.r)
@@ -310,7 +312,7 @@ khRegister('rogue',[
       if (++z.n===1) gainRes(u,5);
       if (p.rank<2 || z.locked || (z.n<2 && !(p.rank>=4 && u.flags.t_windshadow && hasBuff(u,'flurry')))) return;
       z.ready=!!khOffer(g,u,{self:true,bypass:true,strict:true,free:true,dur:z.until-g.t,
-        desc:'再次点击影步返回残影处。保留原冷却，不会重新获得暴击率加成。'+(p.rank>=3?'影返时恢复 30 能量，残影追击当前目标。':'')});
+        desc:(g.crown&&g.night?.type==='nt_dragon'?'再次点击影步，在原地影返。':'再次点击影步返回残影处。')+'保留原冷却，不会重新获得暴击率加成。'+(p.rank>=3?'影返时恢复 30 能量，残影追击当前目标。':'')});
     }
   }
 ]);

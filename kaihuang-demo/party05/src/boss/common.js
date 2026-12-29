@@ -78,6 +78,7 @@ function bpStrikes(g){
   if(!g?.heroic||g.state!=='play')return null;
   const n=g.night;
   if(n)return NT_DEADLY.has(n.type)?{n:n.faults||0,cap:ntFaultCap(g,n)}:null;
+  if(g.bp?.id==='t_tuo')return {n:g.bp.landPlan?.stats.drumBreaches||0,cap:2};
   return g.bp?.plan.deadly&&g.bp.id!=='t_qiongqi'?{n:g.bp.strikes||0,cap:BP_STRIKE.cap}:null
 }
 function bpBegin(g,b){

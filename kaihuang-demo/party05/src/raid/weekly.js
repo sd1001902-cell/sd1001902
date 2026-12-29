@@ -10,6 +10,13 @@ function khWeekChanged(before,wk){
 }
 function raidWeek(ch,heroic=false) {
   const k=heroic?'khHeroWeek':'raid', wk=weekKey(Date.now()), r=ch[k];
+  // 仅当前角色正在进行的实战可在周一零点后结算入本周。退本即按新周计算。
+  // 真人以外的模拟、被替换的存档和进度记录都不能续用。
+  if(r&&r.wk<wk&&Array.isArray(r.done)&&G?.raid&&['play','wipe','ending'].includes(G.state)&&
+      G.heroic===heroic&&ch===CH){
+    const o=G.dgId==='night'?ntCourtOwner(G):khLandBinding(G);
+    if(o?.live&&o.week===r&&o.ch===ch)return r;
+  }
   if (!r || khWeekChanged(r.wk,wk) || !Array.isArray(r.done)) ch[k]={wk,done:[]};
   return ch[k];
 }

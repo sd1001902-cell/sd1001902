@@ -241,6 +241,12 @@ function mech3Events(G, e) {
     case 'gnaw': sfx('growl', .5); return true;
     case 'gnawHit': { const u = G.byId[e.t]; sfx('smash', 1); FX.shake = Math.max(FX.shake, u === P ? 5 : 2.5); if (u) { burst(u.x, u.y, 20, 12, 'rgba(130,120,104,.75)', 120, 4.5, .45, 80); ftext(u.x, u.y, 96, (G.night?.drake?'碎甲 ×':'碎骨 ×') + e.n, e.n >= (G.night?.drake?2:3) ? '#ff7050' : '#f0b060', 14, { vx: 0 }) } } return true;
     case 'swapNeed':
+      if(e.relay){
+        if(e.u===P.id)banner(e.relay+' · 该你嘲讽了！','#ffd766',3);
+        else if(e.from===P.id)banner(e.relay+' · 等副坦接手','#ffb040',2.6);
+        else toast(e.relay+' · 准备换坦','swap');
+        sfx('warn',.7);return true;
+      }
       if(G.night?.drake){
         if(e.u===P.id)banner('碎甲 '+e.n+' 层 · 嘲讽接手','#ffd766',3);
         else if(e.from===P.id)banner('碎甲 '+e.n+' 层 · 等副坦接手','#ffb040',2.6);
