@@ -39,7 +39,14 @@ function ydPaintHall(h){
  const c=cv.getContext('2d');
  if(ydStudios[h.key])ydStudioFloor(c,h,img,-l+pad+u0*width,roof+(pad-t)*KY);
  else for(const [y,Y,from,len] of [[0,v0,0,roof],[v0,v1,roof,floor],[v1,1,roof+floor,foot]]){
-  c.drawImage(img,0,v*y,w,v*(Y-y),0,from,cv.width,len)
+  c.drawImage(img,0,v*y,w,v*(Y-y),0,from,cv.width,len);
+  // 狱门和刑场的原画保留墙脚、侧崖和南沿。独立地坪按可行走区铺开，不纵向拉伸门前的一窄条。
+  const ground=h.key==='gate'?ydArt.slate:ydArt.dust;
+  if(y===v0&&ground){
+   c.save();c.translate((u0+u1)*width/2,0);
+   ydPavedInset(c,ground,0,1,r-l+2*pad,from,from+len,.057,.065);
+   c.restore()
+  }
  }
  // 只在原画最外缘（不可站立区域）收暗。房间内不挖孔，不让桥栏或深渊透出。
  c.globalCompositeOperation='destination-in';
@@ -89,7 +96,7 @@ function ydWellBackdrop(){
  c.fillStyle=a;c.fillRect(0,0,w,h);return cv
 }
 function ydWell(c,x,y,X,Y){
- const w=2570,h=1188,step=1008,base=-405;
+ const w=2076,h=960,step=810,base=-405;
  const well=ydArt.well||(ydArt.well=ydWellBackdrop());
  c.fillStyle='#0a1020';c.fillRect(x,y,X-x,Y-y);
  c.save();c.globalAlpha=.52;
@@ -105,7 +112,8 @@ function ydWell(c,x,y,X,Y){
 }
 function ydCobble(){
  const tex=document.createElement('canvas'),img=ydArt.span;
- const w=338,h=936;tex.width=w*2;tex.height=h;
+ // 桥面沿用 338 × 936 世界尺寸，先保留原画采样，避免铺桥前就把砖边压糊。
+ const w=556,h=1536;tex.width=w*2;tex.height=h;
  const c=tex.getContext('2d');
  // 只用石桥中央无灯、无栏杆的一段石板，左右对接，接缝藏在砖缝中。
  c.drawImage(img,234,0,556,1536,0,0,w,h);
@@ -154,7 +162,10 @@ function ydMasonry(c,x,y,X,Y){
  // 连续、不透明的行走层。挡住所有内侧栏杆、房间外沿和转角重合部分。
  fill(YD_APRON+3,0,'#171720');
  const tex=ydArt.cobble||(ydArt.cobble=ydCobble());
- if(!ydArt.paving)ydArt.paving=c.createPattern(tex,'repeat');
+ if(!ydArt.paving){
+  ydArt.paving=c.createPattern(tex,'repeat');
+  ydArt.paving.setTransform({a:338/556,b:0,c:0,d:936/1536,e:0,f:0})
+ }
  fill(YD_APRON,0,ydArt.paving,rooms);
  ydLayRoads(c,x,y,X,Y,roads,rooms);
  // 色温在闸口渐变。只影响新区域的桥面与井壁，不叠到人物、预警和房间原画上。
@@ -306,7 +317,7 @@ function ydDeck(c,clip,lights){
 function ydGround(c,g,hw,hh){
  khFloorWash.pack=false;
  if(NOW>=ydNextLoad)ydLoadArt();
- if(ydRefreshAt!==Infinity&&(!ydPending.size||NOW>=ydRefreshAt)){for(const tile of ydTiles.values())khPilotFree(tile);ydTiles.clear();ydRefreshAt=Infinity}
+ if(ydRefreshAt!==Infinity&&(!ydPending.size||NOW>=ydRefreshAt)){ydDeckDrop();for(const tile of ydTiles.values())khPilotFree(tile);ydTiles.clear();ydRefreshAt=Infinity}
  if(!ydArt.abyss||!ydArt.hall||!ydArt.span)return ydBareGround(c,g);
  const z=VIEW.z,[X,Y]=W2S(0,0);
  c.save();c.translate(X,Y);c.scale(z,z);

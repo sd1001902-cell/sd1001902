@@ -13,11 +13,13 @@ const ydCauseway=(()=>{
  }
  // 取各房间本身的石块、旧木和灰烬。交接处和岔道先铺连续底材，路口无重叠的断板。
  function surface(region){
-  const [src,u,v,w,h]=region===2?['pool',287,309,691,194]:region===3?['workshop',73,206,727,173]:['store',68,202,738,177];
+  const [src,w,h]=region===2?['pool',691,194]:region===3?['workshop',727,173]:['store',738,177];
+  const img=ydArt[src],top=ydStudios[src][0]+.04;
+  const cutRect=region===2?[287,309,w,h]:[img.width*.08,img.height*top,img.width*.84,img.height*(.93-top)];
   // 在纹理自身边缘做环绕交叠，避免把同一块砖镜像成十字接缝。
   return bake('base'+region,w-40,h-19,(c,W,H)=>{
    const cut=document.createElement('canvas');cut.width=w;cut.height=h;
-   const g=cut.getContext('2d');g.drawImage(ydArt[src],u,v,w,h,0,0,w,h);
+   const g=cut.getContext('2d');g.drawImage(img,...cutRect,0,0,w,h);
    g.globalCompositeOperation='destination-in';
    for(const [x,y] of [[w,0],[0,h]]){
     const a=g.createLinearGradient(0,0,x,y);a.addColorStop(x?W/w:H/h,'black');a.addColorStop(1,'transparent');
@@ -69,11 +71,12 @@ const ydCauseway=(()=>{
  function timber(){
   return bake('beam',720,434,(c,W,H)=>{
    const rnd=random(404);
-   const cuts=[226,249,273,298,326,353,382];
+   const img=ydArt.workshop,top=ydStudios.workshop[0]+.04;
+   const cuts=Array.from({length:7},(_,i)=>img.height*(top+i*(.94-top)/6));
    for(let i=0;i<18;i++){
     const x=i*40,j=Math.floor(rnd()*(cuts.length-1));
     c.save();c.translate(x+40,0);c.rotate(Math.PI/2);
-    c.drawImage(ydArt.workshop,18+Math.floor(rnd()*395),cuts[j],433,cuts[j+1]-cuts[j],0,0,H,40.5);
+    c.drawImage(img,(.02+rnd()*.45)*img.width,cuts[j],img.width*.49,cuts[j+1]-cuts[j],0,0,H,40.5);
     c.restore();
     strip(c,x,0,1.9,H,'#140d13c9');strip(c,x+2,0,1,H,'#d2a07662');
     if(rnd()>.78)strip(c,x,0,40,H,'#180d1538');
@@ -167,7 +170,7 @@ const ydCauseway=(()=>{
     }
    }
    if(region===3)repeat(c,binder(),a,b,-r,48);
-   if(region===4&&d>920){
+   if(region===4&&ydArt.caravan&&d>920){
     for(let k=a+(side>0?335:102);k<b-92;k+=655){
      c.fillStyle='#18111696';c.fillRect(k,-r+9,96,65);
      c.drawImage(grate(),k,-r+7,96,65)
@@ -178,6 +181,7 @@ const ydCauseway=(()=>{
   c.restore()
  }
  function junction(c,key,region){
+  if(region===4?!ydArt.caravan:!ydArt.raven)return;
   const [x,y]=ydNodes[key];
   c.save();c.translate(x,y);
   if(region===4){
@@ -217,7 +221,7 @@ const ydCauseway=(()=>{
     [3,Math.max(x,3340),y,X,Math.min(Y,-2360),'mirror'],[4,Math.max(x,3340),Math.max(y,-2360),X,Y,'kiln']]){
    if(right<=left||bottom<=top)continue;
    // 分区画材未就绪时保留下层连续石面。
-   if(region===2&&(!ydArt.pool||!ydArt.raven)||region===3&&(!ydArt.workshop||!ydArt.raven)||region===4&&(!ydArt.store||!ydArt.caravan))continue;
+   if(region===2&&!ydArt.pool||region===3&&!ydArt.workshop||region===4&&!ydArt.store)continue;
    c.save();c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
    const tex=surface(region),w=tex.width,h=tex.height/KY;
    for(let i=Math.floor(left/w)*w;i<right;i+=w)for(let j=Math.floor(top/h)*h;j<bottom;j+=h)c.drawImage(tex,i,j,w+.3,h+.3);

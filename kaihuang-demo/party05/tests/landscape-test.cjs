@@ -119,7 +119,7 @@ async function run(){
   }
   if(district==='youdu'){
     prepare(district);assert(G.ydRaid&&G.map===YD_MAP);
-    assert.equal(new Set(Object.values(ydUrls)).size,20);
+    assert.equal(new Set(Object.values(ydUrls)).size,22);
     // 正式加载器发起请求，用上面的本地 Image 适配器校验 WebP 指纹。
     await Promise.all(Array.from(ydPending.values(),img=>img.decode()));
     assert.equal(ydPending.size,0);
@@ -131,6 +131,38 @@ async function run(){
       render(G,1);drawHud(CX,G);
       assert(ydRoomCache.size<=5&&ydTiles.size<=16,'幽都狱贴图缓存越界');
       save('youdu-'+name,CV);
+    }
+    // 鸦台、运鼎长廊晚到时，路口嵌饰可以暂缺，远处的桥面、木板和车辙必须保持原样。
+    function roadPatch(road){
+      const x=(road.x+road.X)/2,y=(road.y+road.Y)/2;
+      const c=canvas(96,64).getContext('2d');
+      c.setTransform(1,0,0,KY,48-x,32-y*KY);
+      ydLayRoads(c,x-48,y-32/KY,x+48,y+32/KY,[road],[]);
+      return c.getImageData(0,0,96,64).data;
+    }
+    const changedRoads=[];
+    for(const [missing,starts] of [['raven',['wind','ridge','blind','rope']],['caravan',['eastCart','rib']]]){
+      const img=ydArt[missing],roads=starts.map(a=>ydWays.find(w=>w.a===a));
+      // 两次都从冷缓存开始，避免已烘焙的铜箅掩盖对未解码图片的引用。
+      ydRoadStamps.clear();
+      let waiting;
+      try{
+        delete ydArt[missing];
+        waiting=roads.map(roadPatch);
+      }finally{
+        ydArt[missing]=img;
+        ydRoadStamps.clear();
+      }
+      for(const [i,road] of roads.entries()){
+        const ready=roadPatch(road),name=road.a+' → '+road.b;
+        assert(ready.every((v,j)=>j%4!==3||v>0),name+' 路心未铺满');
+        if(!ready.every((v,j)=>waiting[i][j]===v))changedRoads.push(missing+' / '+name);
+      }
+      ydRoadStamps.clear();
+    }
+    assert.equal(changedRoads.length,0,'装饰贴图晚到改变了非路口桥面 '+changedRoads.join('、'));
+    for(const k of ['slate','dust','pen','winch','post','workshop','store','plague','hall','banquet']){
+      assert(ydArt[k].naturalWidth>=1400&&ydArt[k].naturalHeight>=700,'地面像素不足 '+k);
     }
     prisonShot('entry');
     for(const [i,h] of ydRooms.entries()){

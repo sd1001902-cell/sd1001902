@@ -77,18 +77,26 @@ function ydPosts(c,x,y,X,Y){
 function ydDistance(c,x,y,X,Y){
  const a=ydArt.scroll;if(!a)return;
  for(const [reg,sx,sy,sw,sh,ox,oy,w,h] of [
-  [2,8,12,883,391,-3400,-5190,3240,1465],
-  [3,913,0,1007,393,3300,-5120,3290,1330],
-  [4,1040,339,877,474,3280,-1535,2900,1570]
+  [2,8,12,883,391,-3400,-5190,1413,626],
+  [3,913,0,1007,393,3300,-5120,1611,629],
+  [4,1040,339,877,474,3280,-1535,1403,758]
  ]){
   const xe=reg===2?3360:11100,ye=reg===4?2600:-1460;
   if(x>xe||X<ox||y>ye||Y<oy)continue;
-  c.save();c.beginPath();c.rect(ox,oy,xe-ox,ye-oy);c.clip();c.globalAlpha=.45;
-  for(let i=0;ox+i*w<xe;i++)for(let j=0;oy+j*h<ye;j++){
-   const tx=ox+i*w,ty=oy+j*h;
-   if(tx>X||ty>Y||tx+w<x||ty+h<y)continue;
-   const a0=ydArt['vista'+reg]||(ydArt['vista'+reg]=ydVista(a,sx,sy,sw,sh));
-   c.save();c.translate(tx+(i%2?w:0),ty);c.scale(i%2?-1:1,1);c.drawImage(a0,0,0,w+.1,h);c.restore()
+  // 把每排首尾的透明边对齐分区边界。末排完整淡入井壁，闸门两侧不硬裁山景。
+  const cols=Math.ceil((xe-ox)/w),rows=Math.ceil((ye-oy)/h);
+  const dx=(xe-ox-w)/(cols-1),dy=(ye-oy-h)/(rows-1);
+  const a0=ydArt['vista'+reg]||(ydArt['vista'+reg]=ydVista(a,sx,sy,sw,sh));
+  c.save();c.globalAlpha=.45;
+  for(let j=0;j<rows;j++){
+   const ty=oy+j*dy;
+   if(ty>Y||ty+h<y)continue;
+   for(let i=0;i<cols;i++){
+    const tx=ox+i*dx;
+    if(tx>X||tx+w<x)continue;
+    const flip=(i+j)%2;
+    c.save();c.translate(tx+(flip?w:0),ty);c.scale(flip?-1:1,1);c.drawImage(a0,0,0,w,h);c.restore()
+   }
   }
   c.restore()
  }

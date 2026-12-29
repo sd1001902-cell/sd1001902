@@ -4,6 +4,8 @@ const ydUrls={
  hall:'@@base64(art/lands/youdu/hall.webp)@@',
  span:'@@base64(art/lands/youdu/span.webp)@@',
  gate:'@@base64(art/lands/youdu/gate.webp)@@',
+ slate:'@@base64(art/lands/youdu/slate.webp)@@',
+ dust:'@@base64(art/lands/youdu/dust.webp)@@',
  plague:'@@base64(art/lands/youdu/plague.webp)@@',
  court:'@@base64(art/lands/youdu/court.webp)@@',
  scroll:'@@base64(art/lands/youdu/scroll.webp)@@',
@@ -38,7 +40,11 @@ function ydLoadArt(){
    ydArt[key]=img;
    // 几张原画陆续解码时合并重绘。某张图长时间不响应也能恢复其他房间。
    if(ydTiles.size)ydRefreshAt=Math.min(ydRefreshAt,NOW+.75);
-   if(key==='scroll'||key==='relics'||key==='caravan')ydRoomCache.clear()
+   if(key==='scroll'||key==='relics')ydRoomCache.clear();
+   // 新地面晚于原画时，只重建使用过临时地面的房间。
+   if(key==='slate')ydRoomCache.delete('gate');
+   if(key==='dust')ydRoomCache.delete('court');
+   if(key==='caravan')ydRoomCache.delete('banquet')
   };
   img.onload=()=>finish(img.naturalWidth>0&&img.naturalHeight>0);
   img.onerror=()=>finish(false);
@@ -46,7 +52,7 @@ function ydLoadArt(){
  }
 }
 function ydReleaseArt(){
- ydPending.clear();ydRoadStamps.clear();ydRoomCache.clear();
+ ydDeckDrop();ydPending.clear();ydRoadStamps.clear();ydRoomCache.clear();
  for(const cv of ydTiles.values())cv.width=cv.height=1;
  ydTiles.clear();
  for(const k of Object.keys(ydArt))delete ydArt[k];

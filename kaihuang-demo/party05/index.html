@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="c55e679aae32">
+<meta name="kh-ver" content="ff84d7ce9a9c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -95227,25 +95227,27 @@ return a.length?moveTo(u,ydNodes[a[0]][0],ydNodes[a[0]][1],7):moveTo(u,x,y,stop)
 }
 const ydUrls={
 abyss:'maps/d809a19a403f57698392.webp',
-hall:'maps/761b503ae8e94c6574c8.webp',
+hall:'maps/9b87cf4e07d43e07d6c2.webp',
 span:'maps/95ace785b003359745e7.webp',
 gate:'maps/08a5e0d5a00d42efdd1c.webp',
-plague:'maps/91ae55b2686e1f6227ee.webp',
+slate:'maps/964428cd77d0f2544039.webp',
+dust:'maps/24b3c3e6669ec70b46de.webp',
+plague:'maps/a53d5d5329ff9af1272c.webp',
 court:'maps/c1ed74e8c68db9f7edef.webp',
 scroll:'maps/5c2cd5a073cd285242c8.webp',
 relics:'maps/e27fb6ced61654368899.webp',
-pen:'maps/768d8510c4feaf2774c2.webp',
+pen:'maps/4e1a7966bff80b62bec8.webp',
 pool:'maps/fd9f474f3f4fdd313c89.webp',
-winch:'maps/5197dc02a99868c13bb4.webp',
+winch:'maps/ad7b1d440c435086a47e.webp',
 nest:'maps/ea50fa7b5851ced284f7.webp',
-post:'maps/7f97976f6a7b49e6ad17.webp',
+post:'maps/0d8bf724dba28e3795e0.webp',
 raven:'maps/ee347d772dfa2a677832.webp',
-workshop:'maps/a00042d068859bb9b926.webp',
+workshop:'maps/0dadc8134e102a31294f.webp',
 dance:'maps/4de5404b5384a7f3a80f.webp',
-store:'maps/4e3c3df31cbdea52faca.webp',
+store:'maps/b3e1f5fde6b81e451970.webp',
 dry:'maps/876e3972014c7a4d40a5.webp',
 caravan:'maps/ef0efc79174a71d2ecb6.webp',
-banquet:'maps/30518c7d014b37393c5f.webp'
+banquet:'maps/812294164f37a787df2c.webp'
 };
 const ydArt={},ydPending=new Map();
 let ydNextLoad=0,ydRefreshAt=Infinity;
@@ -95262,7 +95264,10 @@ ydPending.delete(key);
 if(!ok){ydNextLoad=Math.min(ydNextLoad,NOW+15);return}
 ydArt[key]=img;
 if(ydTiles.size)ydRefreshAt=Math.min(ydRefreshAt,NOW+.75);
-if(key==='scroll'||key==='relics'||key==='caravan')ydRoomCache.clear()
+if(key==='scroll'||key==='relics')ydRoomCache.clear();
+if(key==='slate')ydRoomCache.delete('gate');
+if(key==='dust')ydRoomCache.delete('court');
+if(key==='caravan')ydRoomCache.delete('banquet')
 };
 img.onload=()=>finish(img.naturalWidth>0&&img.naturalHeight>0);
 img.onerror=()=>finish(false);
@@ -95270,7 +95275,7 @@ img.src=ydUrls[key]
 }
 }
 function ydReleaseArt(){
-ydPending.clear();ydRoadStamps.clear();ydRoomCache.clear();
+ydDeckDrop();ydPending.clear();ydRoadStamps.clear();ydRoomCache.clear();
 for(const cv of ydTiles.values())cv.width=cv.height=1;
 ydTiles.clear();
 for(const k of Object.keys(ydArt))delete ydArt[k];
@@ -95298,30 +95303,30 @@ else c.fillRect(x-194,y-8,388,16)
 c.restore()
 }
 const ydStudios={
-plague: [.361,943,168,[.26,.46,.46,.28],[3,2]],
-hall:   [.404,1012,185,[.32,.50,.35,.24],[2,9]],
-pen:    [.465,930,190,[.22,.54,.48,.29],[2,2]],
+plague: [.337,943,168,[.26,.46,.46,.28],[3,2]],
+hall:   [.359,1012,185,[.32,.50,.35,.24],[2,9]],
+pen:    [.405,930,190,null,[2,2]],
 pool:   [.517,935,225,[.33,.54,.34,.21],[3,1]],
-winch:  [.411,925,179,[.24,.51,.38,.25],[0,0]],
+winch:  [.393,925,179,null,[0,0]],
 nest:   [.415,1050,203,[.32,.46,.36,.24],[0,1]],
-post:   [.505,885,178,[.25,.59,.45,.19],[6,7]],
+post:   [.461,885,178,null,[6,7]],
 raven:  [.484,970,207,[.34,.49,.31,.25],[6,6]],
-workshop:[.506,905,181,[.21,.55,.53,.27],[4,7]],
+workshop:[.426,905,181,null,[4,7]],
 dance:  [.464,967,194,[.31,.54,.32,.22],[4,5]],
-store:  [.468,906,173,[.27,.59,.39,.21],[8,8]],
+store:  [.449,906,173,null,[8,8]],
 dry:    [.452,980,190,[.32,.56,.34,.25],[11,9]],
 caravan:[.486,915,189,[.33,.52,.34,.23],[8,11]],
-banquet:[.464,971,208,[.31,.45,.38,.28],[10,9]]
+banquet:[.391,1038,208,null,[10,9]]
 };
 function ydSurface(w,h){
 const cv=document.createElement('canvas');cv.width=Math.round(w);cv.height=Math.round(h);
 return cv
 }
-function ydPavedInset(c,img,v0,v1,w,y,bottom,edge=.07){
+function ydPavedInset(c,img,v0,v1,w,y,bottom,edge=.07,top=0){
 const h=Math.round(bottom-y),cv=ydSurface(w,h),d=cv.getContext('2d');
 d.drawImage(img,0,img.height*v0,img.width,img.height*(v1-v0),0,0,w,h);
 d.globalCompositeOperation='destination-in';
-for(const [x,Y,p,q] of [[w,0,edge,edge],[0,h,0,.064]]){
+for(const [x,Y,p,q] of [[w,0,edge,edge],[0,h,top,.064]]){
 const a=d.createLinearGradient(0,0,x,Y);
 if(p)a.addColorStop(0,'transparent');
 a.addColorStop(p,'black');a.addColorStop(1-q,'black');a.addColorStop(1,'transparent');
@@ -95330,25 +95335,34 @@ d.fillStyle=a;d.fillRect(0,0,w,h)
 c.drawImage(cv,-w*.5,y)
 }
 function ydStudioFloor(c,h,img,cx,cy){
-const [rim,W,H,[u,v,du,dv]]=ydStudios[h.key];
-const sw=img.width*du,sh=img.height*dv,w=Math.round(du*W),b=Math.round(dv*W*img.height/img.width);
-const tile=ydSurface(2*w,2*b),tc=tile.getContext('2d');
-for(const sx of [1,-1])for(const sy of [1,-1]){
-tc.setTransform(sx,0,0,sy,w,b);
-tc.drawImage(img,img.width*u,img.height*v,sw,sh,0,0,w,b)
-}
+const [rim,W,,patch]=ydStudios[h.key];
 const cw=c.canvas.width,ch=c.canvas.height;
-c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,cw,ch);
 const [l,t,r,z]=h.box,n=t*KY,s=z*KY;
+if(!patch){
+c.drawImage(img,0,img.height*rim,img.width,img.height*(1-rim),0,cy+n-8,cw,s-n+16)
+}else{
+const [u,v,du,dv]=patch,w=Math.round(du*W),b=Math.round(dv*W*img.height/img.width);
+const tile=ydSurface(w,b),tc=tile.getContext('2d');
+tc.drawImage(img,img.width*u,img.height*v,img.width*du,img.height*dv,0,0,w,b);
+tc.globalCompositeOperation='destination-in';
+for(const [x,y] of [[w,0],[0,b]]){
+const edge=tc.createLinearGradient(0,0,x,y);
+edge.addColorStop(.83,'black');edge.addColorStop(1,'transparent');
+tc.fillStyle=edge;tc.fillRect(0,0,w,b)
+}
+const base=ydSurface(Math.floor(w*.83),Math.floor(b*.83)),g=base.getContext('2d');
+for(const x of [0,-base.width])for(const y of [0,-base.height])g.drawImage(tile,x,y);
+c.fillStyle=c.createPattern(base,'repeat');c.fillRect(0,0,cw,ch)
+}
 c.save();c.translate(cx,cy);
 if(h.key==='pool'){
-ydPavedInset(c,img,rim,1,W,n-6,s-8,.038)
+ydPavedInset(c,img,rim,1,W,n-6,s+5,.038)
 }else if(h.key==='nest'){
-ydPavedInset(c,img,rim,1,W,n-6,s-15,.062)
+ydPavedInset(c,img,rim,1,W,n-6,s+5,.066)
 }else if(h.key==='hall'){
-ydPavedInset(c,img,rim,.94,W,n-6,s-13,.128)
+ydPavedInset(c,img,rim,1,1190,n-6,s+6,.085)
 }else if(h.key==='plague'){
-ydPavedInset(c,img,rim,.947,W,n-6,s-12,.086)
+ydPavedInset(c,img,rim,.973,1290,n-6,s+4,.086)
 }else ydInlay(c,h);
 ydGrilles(c,h);
 const tone=c.createRadialGradient(0,0,152,0,0,Math.max(cw*.42,563));
@@ -95419,10 +95433,10 @@ c.restore()
 function ydInlay(c,h){
 const key=h.key,img=ydArt[key];
 const sizes={
-banquet:[377,374,782,516,520,310],caravan:[165,210,924,402,555,315],
-dance:[255,240,744,378,495,318],raven:[246,260,762,361,532,318],dry:[191,266,872,355,575,317]
+caravan:[165,210,924,402,640,337],
+dance:[255,240,744,378,638,366],raven:[246,260,762,361,640,346],dry:[191,266,872,355,652,355]
 };
-const scene=sizes[key];if(!scene)return;
+const scene=sizes[key];if(!scene&&key!=='banquet')return;
 c.save();
 function stamp(src,u,v,w,d,x,y,W,D,fade,alpha=1){
 const cv=ydSurface(W,D),g=cv.getContext('2d');
@@ -95435,8 +95449,10 @@ g.fillStyle=m;g.fillRect(0,0,W,D)
 }
 c.save();c.globalAlpha=alpha;c.drawImage(cv,x-W*.5,y-D*.5);c.restore()
 }
+if(scene){
 const [u,v,w,d,W,D]=scene;
-stamp(img,u,v,w,d,0,0,W,D,key==='dance'||key==='raven'?62:26);
+stamp(img,u,v,w,d,0,0,W,D,key==='dance'||key==='raven'?72:46)
+}
 const grate=(x,y,k)=>{
 if(!ydArt.caravan)return;
 c.save();c.translate(x,y);c.scale(k,k);
@@ -95449,7 +95465,6 @@ for(const sign of [-1,1]){
 c.save();c.scale(sign,1);
 if(key==='banquet'){
 grate(276,-121,.96);grate(303,112,1.03);
-stamp(img,468,8,600,120,486,0,315,51,20,.32);
 ydGlow(c,315,12,202,'176,88,34',.11)
 }else if(key==='caravan'){
 grate(311,-20,.78);
@@ -95463,7 +95478,20 @@ c.closePath();
 c.strokeStyle='#231524a6';c.lineWidth=6;c.stroke();
 c.strokeStyle='#8e6958b8';c.lineWidth=3;c.stroke();
 c.strokeStyle='#bc987e7c';c.lineWidth=1;c.stroke();
-c.clip();c.globalAlpha=.69;c.drawImage(img,1084,313,79,77,-118,-81,227,151);
+c.clip();
+const water=c.createLinearGradient(0,-81,0,77);
+water.addColorStop(0,'#281430');water.addColorStop(1,'#713777');
+c.fillStyle=water;c.fillRect(-122,-84,236,165);
+if(ydArt.relics){
+c.globalAlpha=.53;c.drawImage(ydArt.relics,465,427,150,129,-120,-85,235,168);
+}
+c.globalAlpha=1;c.lineWidth=1;
+for(const [x,y,a] of [[-62,-35,24],[25,27,31],[54,-12,17]]){
+for(const r of [a,a*.62]){
+c.beginPath();c.ellipse(x*sign,y,r,r*.33,-.08,.16,4.62);
+c.strokeStyle='#e5b0ff88';c.stroke()
+}
+}
 c.restore();ydGlow(c,317,-1,132,'172,90,211',.14);
 stamp(img,344,493,171,95,458,123,139,71,26,.86)
 }else if(key==='raven'){
@@ -95478,10 +95506,7 @@ ydGlow(c,241,-109,138,'234,154,74',.19)
 }
 c.restore()
 }
-if(key==='banquet'){
-stamp(img,528,0,485,126,0,-120,303,62,28,.33);
-stamp(img,528,0,485,126,0,132,312,68,30,.29)
-}else if(key==='dry'){
+if(key==='dry'){
 stamp(img,532,0,193,151,0,-114,152,86,39,.54);
 stamp(img,532,0,193,151,0,142,152,86,39,.38)
 }
@@ -95614,18 +95639,25 @@ ydRelic(c,a.i,0,0,a.w,wx%2===0?1:-1);c.restore()
 function ydDistance(c,x,y,X,Y){
 const a=ydArt.scroll;if(!a)return;
 for(const [reg,sx,sy,sw,sh,ox,oy,w,h] of [
-[2,8,12,883,391,-3400,-5190,3240,1465],
-[3,913,0,1007,393,3300,-5120,3290,1330],
-[4,1040,339,877,474,3280,-1535,2900,1570]
+[2,8,12,883,391,-3400,-5190,1413,626],
+[3,913,0,1007,393,3300,-5120,1611,629],
+[4,1040,339,877,474,3280,-1535,1403,758]
 ]){
 const xe=reg===2?3360:11100,ye=reg===4?2600:-1460;
 if(x>xe||X<ox||y>ye||Y<oy)continue;
-c.save();c.beginPath();c.rect(ox,oy,xe-ox,ye-oy);c.clip();c.globalAlpha=.45;
-for(let i=0;ox+i*w<xe;i++)for(let j=0;oy+j*h<ye;j++){
-const tx=ox+i*w,ty=oy+j*h;
-if(tx>X||ty>Y||tx+w<x||ty+h<y)continue;
+const cols=Math.ceil((xe-ox)/w),rows=Math.ceil((ye-oy)/h);
+const dx=(xe-ox-w)/(cols-1),dy=(ye-oy-h)/(rows-1);
 const a0=ydArt['vista'+reg]||(ydArt['vista'+reg]=ydVista(a,sx,sy,sw,sh));
-c.save();c.translate(tx+(i%2?w:0),ty);c.scale(i%2?-1:1,1);c.drawImage(a0,0,0,w+.1,h);c.restore()
+c.save();c.globalAlpha=.45;
+for(let j=0;j<rows;j++){
+const ty=oy+j*dy;
+if(ty>Y||ty+h<y)continue;
+for(let i=0;i<cols;i++){
+const tx=ox+i*dx;
+if(tx>X||tx+w<x)continue;
+const flip=(i+j)%2;
+c.save();c.translate(tx+(flip?w:0),ty);c.scale(flip?-1:1,1);c.drawImage(a0,0,0,w,h);c.restore()
+}
 }
 c.restore()
 }
@@ -95653,10 +95685,12 @@ function random(seed){
 return ()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
 }
 function surface(region){
-const [src,u,v,w,h]=region===2?['pool',287,309,691,194]:region===3?['workshop',73,206,727,173]:['store',68,202,738,177];
+const [src,w,h]=region===2?['pool',691,194]:region===3?['workshop',727,173]:['store',738,177];
+const img=ydArt[src],top=ydStudios[src][0]+.04;
+const cutRect=region===2?[287,309,w,h]:[img.width*.08,img.height*top,img.width*.84,img.height*(.93-top)];
 return bake('base'+region,w-40,h-19,(c,W,H)=>{
 const cut=document.createElement('canvas');cut.width=w;cut.height=h;
-const g=cut.getContext('2d');g.drawImage(ydArt[src],u,v,w,h,0,0,w,h);
+const g=cut.getContext('2d');g.drawImage(img,...cutRect,0,0,w,h);
 g.globalCompositeOperation='destination-in';
 for(const [x,y] of [[w,0],[0,h]]){
 const a=g.createLinearGradient(0,0,x,y);a.addColorStop(x?W/w:H/h,'black');a.addColorStop(1,'transparent');
@@ -95706,11 +95740,12 @@ strip(c,x+rnd()*72,45+rnd()*rnd()*29,h,h*.45,rnd()<.3?'#aa995478':'#83833280')
 function timber(){
 return bake('beam',720,434,(c,W,H)=>{
 const rnd=random(404);
-const cuts=[226,249,273,298,326,353,382];
+const img=ydArt.workshop,top=ydStudios.workshop[0]+.04;
+const cuts=Array.from({length:7},(_,i)=>img.height*(top+i*(.94-top)/6));
 for(let i=0;i<18;i++){
 const x=i*40,j=Math.floor(rnd()*(cuts.length-1));
 c.save();c.translate(x+40,0);c.rotate(Math.PI/2);
-c.drawImage(ydArt.workshop,18+Math.floor(rnd()*395),cuts[j],433,cuts[j+1]-cuts[j],0,0,H,40.5);
+c.drawImage(img,(.02+rnd()*.45)*img.width,cuts[j],img.width*.49,cuts[j+1]-cuts[j],0,0,H,40.5);
 c.restore();
 strip(c,x,0,1.9,H,'#140d13c9');strip(c,x+2,0,1,H,'#d2a07662');
 if(rnd()>.78)strip(c,x,0,40,H,'#180d1538');
@@ -95802,7 +95837,7 @@ pin(c,at+3,14-r);pin(c,at+3,39-r)
 }
 }
 if(region===3)repeat(c,binder(),a,b,-r,48);
-if(region===4&&d>920){
+if(region===4&&ydArt.caravan&&d>920){
 for(let k=a+(side>0?335:102);k<b-92;k+=655){
 c.fillStyle='#18111696';c.fillRect(k,-r+9,96,65);
 c.drawImage(grate(),k,-r+7,96,65)
@@ -95813,6 +95848,7 @@ c.restore()
 c.restore()
 }
 function junction(c,key,region){
+if(region===4?!ydArt.caravan:!ydArt.raven)return;
 const [x,y]=ydNodes[key];
 c.save();c.translate(x,y);
 if(region===4){
@@ -95850,7 +95886,7 @@ c.save();ydDeckPath(c,YD_APRON-1,0,roads,[]);c.clip();
 for(const [region,left,top,right,bottom,landmark] of [[2,x,y,Math.min(X,3340),Math.min(Y,-2360),'eye'],
 [3,Math.max(x,3340),y,X,Math.min(Y,-2360),'mirror'],[4,Math.max(x,3340),Math.max(y,-2360),X,Y,'kiln']]){
 if(right<=left||bottom<=top)continue;
-if(region===2&&(!ydArt.pool||!ydArt.raven)||region===3&&(!ydArt.workshop||!ydArt.raven)||region===4&&(!ydArt.store||!ydArt.caravan))continue;
+if(region===2&&!ydArt.pool||region===3&&!ydArt.workshop||region===4&&!ydArt.store)continue;
 c.save();c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
 const tex=surface(region),w=tex.width,h=tex.height/KY;
 for(let i=Math.floor(left/w)*w;i<right;i+=w)for(let j=Math.floor(top/h)*h;j<bottom;j+=h)c.drawImage(tex,i,j,w+.3,h+.3);
@@ -95905,7 +95941,13 @@ cv.width=Math.round(width);cv.height=roof+floor+foot;
 const c=cv.getContext('2d');
 if(ydStudios[h.key])ydStudioFloor(c,h,img,-l+pad+u0*width,roof+(pad-t)*KY);
 else for(const [y,Y,from,len] of [[0,v0,0,roof],[v0,v1,roof,floor],[v1,1,roof+floor,foot]]){
-c.drawImage(img,0,v*y,w,v*(Y-y),0,from,cv.width,len)
+c.drawImage(img,0,v*y,w,v*(Y-y),0,from,cv.width,len);
+const ground=h.key==='gate'?ydArt.slate:ydArt.dust;
+if(y===v0&&ground){
+c.save();c.translate((u0+u1)*width/2,0);
+ydPavedInset(c,ground,0,1,r-l+2*pad,from,from+len,.057,.065);
+c.restore()
+}
 }
 c.globalCompositeOperation='destination-in';
 for(const [x,y,lo,hi] of [[cv.width,0,.052,.05],[0,cv.height,.09,.059]]){
@@ -95949,7 +95991,7 @@ a.addColorStop(0,'transparent');a.addColorStop(.18,'#000');a.addColorStop(.72,'#
 c.fillStyle=a;c.fillRect(0,0,w,h);return cv
 }
 function ydWell(c,x,y,X,Y){
-const w=2570,h=1188,step=1008,base=-405;
+const w=2076,h=960,step=810,base=-405;
 const well=ydArt.well||(ydArt.well=ydWellBackdrop());
 c.fillStyle='#0a1020';c.fillRect(x,y,X-x,Y-y);
 c.save();c.globalAlpha=.52;
@@ -95965,7 +96007,7 @@ c.restore()
 }
 function ydCobble(){
 const tex=document.createElement('canvas'),img=ydArt.span;
-const w=338,h=936;tex.width=w*2;tex.height=h;
+const w=556,h=1536;tex.width=w*2;tex.height=h;
 const c=tex.getContext('2d');
 c.drawImage(img,234,0,556,1536,0,0,w,h);
 c.translate(2*w,0);c.scale(-1,1);
@@ -96009,7 +96051,10 @@ for(const [p,d,col] of [[56,52,'#100f19'],[56,0,'#0e1119'],[52,0,'#59505a'],[47,
 for(const w of roads)ydTrim(c,w);
 fill(YD_APRON+3,0,'#171720');
 const tex=ydArt.cobble||(ydArt.cobble=ydCobble());
-if(!ydArt.paving)ydArt.paving=c.createPattern(tex,'repeat');
+if(!ydArt.paving){
+ydArt.paving=c.createPattern(tex,'repeat');
+ydArt.paving.setTransform({a:338/556,b:0,c:0,d:936/1536,e:0,f:0})
+}
 fill(YD_APRON,0,ydArt.paving,rooms);
 ydLayRoads(c,x,y,X,Y,roads,rooms);
 if(y< -2350){
@@ -96150,7 +96195,7 @@ khFloorWash.pack=true
 function ydGround(c,g,hw,hh){
 khFloorWash.pack=false;
 if(NOW>=ydNextLoad)ydLoadArt();
-if(ydRefreshAt!==Infinity&&(!ydPending.size||NOW>=ydRefreshAt)){for(const tile of ydTiles.values())khPilotFree(tile);ydTiles.clear();ydRefreshAt=Infinity}
+if(ydRefreshAt!==Infinity&&(!ydPending.size||NOW>=ydRefreshAt)){ydDeckDrop();for(const tile of ydTiles.values())khPilotFree(tile);ydTiles.clear();ydRefreshAt=Infinity}
 if(!ydArt.abyss||!ydArt.hall||!ydArt.span)return ydBareGround(c,g);
 const z=VIEW.z,[X,Y]=W2S(0,0);
 c.save();c.translate(X,Y);c.scale(z,z);

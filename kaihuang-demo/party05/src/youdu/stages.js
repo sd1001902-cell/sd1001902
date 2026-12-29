@@ -1,31 +1,31 @@
 // 世界地形只看房间、道路和画材。墙、台、器物的支脚始终位于可行走矩形外。
 // 原画最后一个立体物的下沿 / 墙宽 / 墙高 / 无立体物的石板取样 / 柱间器物。
 const ydStudios={
- plague: [.361,943,168,[.26,.46,.46,.28],[3,2]],
- hall:   [.404,1012,185,[.32,.50,.35,.24],[2,9]],
- pen:    [.465,930,190,[.22,.54,.48,.29],[2,2]],
+ plague: [.337,943,168,[.26,.46,.46,.28],[3,2]],
+ hall:   [.359,1012,185,[.32,.50,.35,.24],[2,9]],
+ pen:    [.405,930,190,null,[2,2]],
  pool:   [.517,935,225,[.33,.54,.34,.21],[3,1]],
- winch:  [.411,925,179,[.24,.51,.38,.25],[0,0]],
+ winch:  [.393,925,179,null,[0,0]],
  nest:   [.415,1050,203,[.32,.46,.36,.24],[0,1]],
- post:   [.505,885,178,[.25,.59,.45,.19],[6,7]],
+ post:   [.461,885,178,null,[6,7]],
  raven:  [.484,970,207,[.34,.49,.31,.25],[6,6]],
- workshop:[.506,905,181,[.21,.55,.53,.27],[4,7]],
+ workshop:[.426,905,181,null,[4,7]],
  dance:  [.464,967,194,[.31,.54,.32,.22],[4,5]],
- store:  [.468,906,173,[.27,.59,.39,.21],[8,8]],
+ store:  [.449,906,173,null,[8,8]],
  dry:    [.452,980,190,[.32,.56,.34,.25],[11,9]],
  caravan:[.486,915,189,[.33,.52,.34,.23],[8,11]],
- banquet:[.464,971,208,[.31,.45,.38,.28],[10,9]]
+ banquet:[.391,1038,208,null,[10,9]]
 };
 function ydSurface(w,h){
  const cv=document.createElement('canvas');cv.width=Math.round(w);cv.height=Math.round(h);
  return cv
 }
 // 只铺可踏的平面部分。使用窄边羽化使铜渠、风篦、踏石与四周同材质的地坪相接。
-function ydPavedInset(c,img,v0,v1,w,y,bottom,edge=.07){
+function ydPavedInset(c,img,v0,v1,w,y,bottom,edge=.07,top=0){
  const h=Math.round(bottom-y),cv=ydSurface(w,h),d=cv.getContext('2d');
  d.drawImage(img,0,img.height*v0,img.width,img.height*(v1-v0),0,0,w,h);
  d.globalCompositeOperation='destination-in';
- for(const [x,Y,p,q] of [[w,0,edge,edge],[0,h,0,.064]]){
+ for(const [x,Y,p,q] of [[w,0,edge,edge],[0,h,top,.064]]){
    const a=d.createLinearGradient(0,0,x,Y);
    if(p)a.addColorStop(0,'transparent');
    a.addColorStop(p,'black');a.addColorStop(1-q,'black');a.addColorStop(1,'transparent');
@@ -34,26 +34,37 @@ function ydPavedInset(c,img,v0,v1,w,y,bottom,edge=.07){
  c.drawImage(cv,-w*.5,y)
 }
 function ydStudioFloor(c,h,img,cx,cy){
- const [rim,W,H,[u,v,du,dv]]=ydStudios[h.key];
- const sw=img.width*du,sh=img.height*dv,w=Math.round(du*W),b=Math.round(dv*W*img.height/img.width);
- const tile=ydSurface(2*w,2*b),tc=tile.getContext('2d');
- for(const sx of [1,-1])for(const sy of [1,-1]){
-   tc.setTransform(sx,0,0,sy,w,b);
-   tc.drawImage(img,img.width*u,img.height*v,sw,sh,0,0,w,b)
- }
+ const [rim,W,,patch]=ydStudios[h.key];
  const cw=c.canvas.width,ch=c.canvas.height;
- c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,cw,ch);
  const [l,t,r,z]=h.box,n=t*KY,s=z*KY;
+ if(!patch){
+   // 独立画幅的地面从墙脚连续铺到南沿。压边在外墙下，不对称复制木结、爪印和裂缝。
+   c.drawImage(img,0,img.height*rim,img.width,img.height*(1-rim),0,cy+n-8,cw,s-n+16)
+ }else{
+   // 带水渠、铜圈等嵌饰的大厅，只用同材质的净地面补齐四周。相邻块用原图淡边搭接。
+   const [u,v,du,dv]=patch,w=Math.round(du*W),b=Math.round(dv*W*img.height/img.width);
+   const tile=ydSurface(w,b),tc=tile.getContext('2d');
+   tc.drawImage(img,img.width*u,img.height*v,img.width*du,img.height*dv,0,0,w,b);
+   tc.globalCompositeOperation='destination-in';
+   for(const [x,y] of [[w,0],[0,b]]){
+     const edge=tc.createLinearGradient(0,0,x,y);
+     edge.addColorStop(.83,'black');edge.addColorStop(1,'transparent');
+     tc.fillStyle=edge;tc.fillRect(0,0,w,b)
+   }
+   const base=ydSurface(Math.floor(w*.83),Math.floor(b*.83)),g=base.getContext('2d');
+   for(const x of [0,-base.width])for(const y of [0,-base.height])g.drawImage(tile,x,y);
+   c.fillStyle=c.createPattern(base,'repeat');c.fillRect(0,0,cw,ch)
+ }
  c.save();c.translate(cx,cy);
  if(h.key==='pool'){
    // 水口与石渠来自同一张画，分界处在两排鼓架最下沿，石渠随地板铺开。
-   ydPavedInset(c,img,rim,1,W,n-6,s-8,.038)
+   ydPavedInset(c,img,rim,1,W,n-6,s+5,.038)
  }else if(h.key==='nest'){
-   ydPavedInset(c,img,rim,1,W,n-6,s-15,.062)
+   ydPavedInset(c,img,rim,1,W,n-6,s+5,.066)
  }else if(h.key==='hall'){
-   ydPavedInset(c,img,rim,.94,W,n-6,s-13,.128)
+   ydPavedInset(c,img,rim,1,1190,n-6,s+6,.085)
  }else if(h.key==='plague'){
-   ydPavedInset(c,img,rim,.947,W,n-6,s-12,.086)
+   ydPavedInset(c,img,rim,.973,1290,n-6,s+4,.086)
  }else ydInlay(c,h);
  ydGrilles(c,h);
  const tone=c.createRadialGradient(0,0,152,0,0,Math.max(cw*.42,563));
@@ -129,10 +140,10 @@ function ydExterior(c,h,img,cx,cy,cw,ch){
 function ydInlay(c,h){
  const key=h.key,img=ydArt[key];
  const sizes={
-   banquet:[377,374,782,516,520,310],caravan:[165,210,924,402,555,315],
-   dance:[255,240,744,378,495,318],raven:[246,260,762,361,532,318],dry:[191,266,872,355,575,317]
+   caravan:[165,210,924,402,640,337],
+   dance:[255,240,744,378,638,366],raven:[246,260,762,361,640,346],dry:[191,266,872,355,652,355]
  };
- const scene=sizes[key];if(!scene)return;
+ const scene=sizes[key];if(!scene&&key!=='banquet')return;
  c.save();
  // 用渐变收边，横向图幅边缘与四周的旧石板无缝过渡。
  function stamp(src,u,v,w,d,x,y,W,D,fade,alpha=1){
@@ -146,8 +157,10 @@ function ydInlay(c,h){
    }
    c.save();c.globalAlpha=alpha;c.drawImage(cv,x-W*.5,y-D*.5);c.restore()
  }
- const [u,v,w,d,W,D]=scene;
- stamp(img,u,v,w,d,0,0,W,D,key==='dance'||key==='raven'?62:26);
+ if(scene){
+   const [u,v,w,d,W,D]=scene;
+   stamp(img,u,v,w,d,0,0,W,D,key==='dance'||key==='raven'?72:46)
+ }
  // 右侧炉箅的完整铜框，按石板的透视投影；中央不铺亮色。
  const grate=(x,y,k)=>{
    if(!ydArt.caravan)return;
@@ -161,8 +174,6 @@ function ydInlay(c,h){
    c.save();c.scale(sign,1);
    if(key==='banquet'){
      grate(276,-121,.96);grate(303,112,1.03);
-     // 侧边沿用宴门铜饰，压成地面旧纹。
-     stamp(img,468,8,600,120,486,0,315,51,20,.32);
      ydGlow(c,315,12,202,'176,88,34',.11)
    }else if(key==='caravan'){
      grate(311,-20,.78);
@@ -177,7 +188,21 @@ function ydInlay(c,h){
      c.strokeStyle='#231524a6';c.lineWidth=6;c.stroke();
      c.strokeStyle='#8e6958b8';c.lineWidth=3;c.stroke();
      c.strokeStyle='#bc987e7c';c.lineWidth=1;c.stroke();
-     c.clip();c.globalAlpha=.69;c.drawImage(img,1084,313,79,77,-118,-81,227,151);
+     c.clip();
+     // 取面具背后完整的紫晶镜面作倒影，增加低亮水波，不再把角落 79 像素的水迹拉满整池。
+     const water=c.createLinearGradient(0,-81,0,77);
+     water.addColorStop(0,'#281430');water.addColorStop(1,'#713777');
+     c.fillStyle=water;c.fillRect(-122,-84,236,165);
+     if(ydArt.relics){
+       c.globalAlpha=.53;c.drawImage(ydArt.relics,465,427,150,129,-120,-85,235,168);
+     }
+     c.globalAlpha=1;c.lineWidth=1;
+     for(const [x,y,a] of [[-62,-35,24],[25,27,31],[54,-12,17]]){
+       for(const r of [a,a*.62]){
+         c.beginPath();c.ellipse(x*sign,y,r,r*.33,-.08,.16,4.62);
+         c.strokeStyle='#e5b0ff88';c.stroke()
+       }
+     }
      c.restore();ydGlow(c,317,-1,132,'172,90,211',.14);
      stamp(img,344,493,171,95,458,123,139,71,26,.86)
    }else if(key==='raven'){
@@ -193,10 +218,7 @@ function ydInlay(c,h){
    }
    c.restore()
  }
- if(key==='banquet'){
-   stamp(img,528,0,485,126,0,-120,303,62,28,.33);
-   stamp(img,528,0,485,126,0,132,312,68,30,.29)
- }else if(key==='dry'){
+ if(key==='dry'){
    // 旱庭原画的太阳纹嵌在碎石之间。
    stamp(img,532,0,193,151,0,-114,152,86,39,.54);
    stamp(img,532,0,193,151,0,142,152,86,39,.38)
