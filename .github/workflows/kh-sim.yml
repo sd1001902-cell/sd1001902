@@ -7,8 +7,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.ref_name }}
-  cancel-in-progress: true
+  group: kh-sim-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 1
           sparse-checkout: sim
       - id: p
-        run: node -e "const n=Math.min(process.env.GITHUB_REF_NAME==='kh-sim'?14:4,require('./sim/plan.json').shards||20);console.log('n='+n+'\nlist='+JSON.stringify([...Array(n).keys()]))" >> "$GITHUB_OUTPUT"
+        run: node -e "const n=Math.min(14,require('./sim/plan.json').shards||14);console.log('n='+n+'\nlist='+JSON.stringify([...Array(n).keys()]))" >> "$GITHUB_OUTPUT"
   run:
     needs: plan
     runs-on: ubuntu-latest
@@ -44,29 +44,3 @@ jobs:
           name: out-${{ matrix.shard }}
           path: sim/out
           retention-days: 3
-  collect:
-    needs: run
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          fetch-depth: 1
-          sparse-checkout: sim
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          path: parts
-      - name: 结果写到同名 -out 分支
-        shell: bash
-        run: |
-          set -euo pipefail
-          node sim/collect.cjs parts result
-          cp sim/plan.json result/plan.json
-          cd result
-          git init -q -b out
-          git add -A
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "开荒模拟结果 · ${GITHUB_SHA::7}"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:refs/heads/${GITHUB_REF_NAME}-out"
