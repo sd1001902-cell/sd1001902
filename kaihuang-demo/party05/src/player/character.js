@@ -1,9 +1,9 @@
-/* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
+/* ================= 角色：面板、经验、任务、掉落、掷点、休息、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
 const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 8;
 // 建角、兑换、单人导入和找回共用同一上限。旧档读入另行校验。
 function khFreeCharSlots(chars){return Math.max(0,CHAR_MAX-chars.length)}
-const IDLE_PER_H = 65, IDLE_LOOT_PER_H = 4, IDLE_MAX_H = 12;      // 经验与金币、装备分开结算，离线最多 12 小时
+const KH_REST_MAX_H=24, KH_REST_HOURS_PER_LEVEL=16; // 以角色离线时的升级所需经验计，休息只积攒额外经验。
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 // 按同级普通怪折算。前期较快，10、20 级各换一次斜率，后期逐级放缓。
 const xpNeed = L => Math.round((45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20)));
@@ -75,7 +75,8 @@ function gainXp(ch, v) {
   if (ch.lv >= LV_CAP || v <= 0) return { v: 0, up: 0 };
   ch.xp += v; let up = 0; while (ch.lv < LV_CAP && ch.xp >= xpNeed(ch.lv)) { ch.xp -= xpNeed(ch.lv); ch.lv++; up++ }
   if (up) eachSkillBar(ch, lvLearn);      /* 升了级学到等级技能：输出位置的战士放上技能栏（13_talents.js） */
-  if (ch.lv >= LV_CAP) ch.xp = 0; return { v, up };
+  if (ch.lv >= LV_CAP) { ch.xp = 0; delete ch.khRestXp }
+  return { v, up };
 }
 // 旧存档只迁一次。门槛降低时保留原值并正常结算升级，升高时按原进度补足。
 function khMigrateXp(ch) {
@@ -89,12 +90,26 @@ function khMigrateXp(ch) {
   ch.xp = 0;
   gainXp(ch, amount);
 }
+// 休息额度按额外经验点数记账，普通升级不重新折算。只有原本有经验的击杀经过这里。
+function khRestCap(ch){
+  return ch.lv>=LV_CAP?0:Math.round(xpNeed(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL)
+}
+function khRestLeft(ch){
+  return ch&&ch.lv<LV_CAP&&Number.isSafeInteger(ch.khRestXp)&&ch.khRestXp>0?Math.min(ch.khRestXp,khRestCap(ch)):0
+}
+function gainKillXp(ch,base){
+  const left=khRestLeft(ch),bonus=Math.min(left,Math.max(0,base));
+  if(bonus>0){
+    if(left>bonus)ch.khRestXp=left-bonus;else delete ch.khRestXp
+  }
+  return {...gainXp(ch,base+bonus),bonus}
+}
 // 五人本随首领掉落统一结算，重试、召唤物和开箱不额外给经验。
 function khBossXp(g, ch, boss, last) {
   if (g.kind !== 'dungeon' || g.raid || g.dg.size > 5 || !g.cleared || g.stage?.boss !== boss) return 0;
-  const {v, up} = gainXp(ch, mobXp(g.dg.lv, ch.lv) * (last ? 22 : 14));
+  const {v, up, bonus} = gainKillXp(ch, mobXp(g.dg.lv, ch.lv) * (last ? 22 : 14));
   if (up) onLevelUp();
-  if (v) feed((last ? '通关' : '击败首领') + '　经验 +' + v, '#ffd766');
+  if (v) feed((last ? '通关' : '击败首领') + '　经验 +' + v + (bonus?'（含休息 +'+bonus+'）':''), bonus?'#75d8ff':'#ffd766');
   return v;
 }
 /* —— 背包、装备 —— */
@@ -554,7 +569,9 @@ function lootGreen(ch, lv) {
   return greenFor(ch.cls,s,tierOf(lv))
 }
 const ELITE_DROP = { greymane: 'b_greymane', hook: 'b_hook', shardmom: 'b_shardmom' };
-const fieldKillXp = (e,lv) => Math.round(mobXp(e.lv,lv)*(e.elite?4:1)*(e.sum?.3:1));
+// 各阶段的野外基础经验。保留角色升级门槛和已有进度，休息加成在实际结算时单独抵扣。
+const khFieldRate = lv => lv < 9 ? .30 : lv < 10 ? .41 : lv < 20 ? .69 : lv < 30 ? .43 : .39;
+const fieldKillXp = (e,lv) => Math.round(khFieldRate(lv)*mobXp(e.lv,lv)*(e.elite?4:1)*(e.sum?.3:1));
 // 图鉴与结算共享来源标识。两只草原精英沿用原有击杀统计和掉落，不新增重复掉落池。
 const khFieldSource={huier:'e_shukui',leisi:'e_mafu'};
 const khFieldNames={e_shukui:'灰耳',e_mafu:'雷兕'};
@@ -565,7 +582,7 @@ function khFieldPrize(boss,cls){
 function onKill(ch, e, inDg) {
   if(!inDg&&e.elite&&!e.sum&&khFieldSource[e.mob])e={...e,mob:khFieldSource[e.mob]};
   const out = { xp: 0, up: 0, gold: 0, items: [], q: [] }; ch.kills++;
-  if (!inDg) { const g = gainXp(ch, fieldKillXp(e,ch.lv)); out.xp = g.v; out.up = g.up }
+  if (!inDg) { const g = (e.sum?gainXp:gainKillXp)(ch, fieldKillXp(e,ch.lv)); out.xp = g.v; out.up = g.up; if(g.bonus)out.bonus=g.bonus }
   out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6))); ch.gold += out.gold;
   if (!inDg && !e.sum) {
     if (e.elite) { const b = ELITE_DROP[e.mob] || MOB[e.mob].drop; out.items.push(b && !hasItem(ch, b) ? b : lootGreen(ch, e.lv)) }
@@ -643,11 +660,15 @@ function khDecideRoll(ch,r,choice,random=MRND) {
   r.won = pool[0]===me; r.decided = true;
   return true;
 }
-/* —— 离线挂机 —— */
+/* —— 休息经验。进入游戏、从后台唤醒时结算，不调用升级、掉落或货币接口。 —— */
 function idleCalc(ch, now) {
-  const h = Math.min(IDLE_MAX_H, (now - ch.last) / 3600e3); if (!(h >= .15)) return null;
-  const k = h * IDLE_LOOT_PER_H, out = { h, xp: 0, up: 0, gold: Math.round(k * (1 + ch.lv * .5) * 1.5), items: [] }; ch.gold += out.gold;
-  const g = gainXp(ch, Math.round(h * IDLE_PER_H * mobXp(ch.lv,ch.lv))); out.xp = g.v; out.up = g.up;
-  const n = Math.floor(k / 12 + MRND() * .999); for (let i = 0; i < n; i++) { const id = lootGreen(ch, ch.lv); if(addItem2(ch,id,{source:'离线历练'})==='bag')out.items.push(id);else out.sold=(out.sold||0)+ITEM[id].price }
-  ch.last = now; return out;
+  if(!Number.isFinite(now)||!Number.isFinite(ch.last)||now<=ch.last)return null;
+  const h=Math.min(KH_REST_MAX_H,(now-ch.last)/3600e3);
+  ch.last=now;
+  if(ch.lv>=LV_CAP){delete ch.khRestXp;return null}
+  const before=khRestLeft(ch),cap=khRestCap(ch);
+  const total=Math.min(cap,before+Math.round(xpNeed(ch.lv)*h/KH_REST_HOURS_PER_LEVEL));
+  if(total<=before)return null;
+  ch.khRestXp=total;
+  return {h,added:total-before,total,cap}
 }

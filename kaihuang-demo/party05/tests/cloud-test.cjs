@@ -52,6 +52,8 @@ function compile() {
       stone(id){return khShopWrite(CH,()=>khUtility(CH,'stone',id))},
       rel(){const W=socWorld(),now=socNow();khRelTick(W,now);return KH_REL_CLOCK.get(CH)===now},
       get working(){return khWorking},get last(){return CH.last},
+      get rest(){return khRestLeft(CH)},
+      exercise(){const n=khRestLeft(CH);if(!n)throw Error('没有休息额度');gainKillXp(CH,n);if(khRestLeft(CH))throw Error('未消耗休息额度');saveGame()},
       sit(screen){pickChar(SAVE.cur);G=null;this.shown='';uiShow(screen);return CH.gold},
       touch(n){CH.gold=n;CH.khFinds={...CH.khFinds,note:{at:1,extra:'存盘会精简掉'}}},
       expedition(){
@@ -785,6 +787,7 @@ async function away(){
   const {server,a,b}=await fixture();
   const p=page(server,a.store,true,'aaaaaaaaaaaa');
   await p.calm();
+  p.visit(0);p.write();await p.sync(); // 以未满级角色验证休息额度。
   const lock=async(screen,hours)=>{
     const gold=p.sit(screen);
     p.fire('visibilitychange',true);await p.calm();
@@ -796,8 +799,11 @@ async function away(){
     assert.ok([...p.timers.values()].some(t=>t.ms===6000),'先核对云端，再结算');
     assert.equal(p.gold,gold);
     await p.calm();
-    assert.ok(p.gold>gold,'开着 '+screen+' 锁屏 8 小时，没有离线奖励');
-    assert.equal(p.shown,'离线挂机');
+    assert.equal(p.gold,gold,'休息不发金币');
+    assert.ok(p.rest>0,'开着 '+screen+' 锁屏 8 小时，没有休息经验');
+    assert.equal(p.shown,'休息经验');
+    assert.equal(p.rest,p.packed.chars[0].khRestXp);
+    p.exercise();
   }
   let gold=await lock('menu',.1);await p.calm();
   assert.equal(p.gold,gold);assert.equal(p.shown,'','离开 6 分钟不关页面');
@@ -809,20 +815,23 @@ async function away(){
   server.hold.resolve();server.hold=null;await p.calm();
   assert.equal(p.gold,gold);
   p.advance(60000);p.fire('visibilitychange',false);await p.calm();
-  assert.ok(p.gold>gold,'又锁了一次屏，奖励丢了');
+  assert.equal(p.gold,gold);assert.ok(p.rest>0,'又锁了一次屏，额度丢了');
   // 在后台挂了几小时才关页，上次在线仍是切走那一刻。
   p.sit('menu');p.touch(5000);p.fire('visibilitychange',true);await p.calm();
   const left=p.last;
   p.advance(8*3600000);p.fire('pagehide',true);await p.calm();
-  assert.equal(JSON.parse(p.store.getItem(key)).chars[1].last,left);
-  // 离开期间另一台玩过，先接回那边的进度，不会因为离线奖励变成两边冲突。
+  assert.equal(JSON.parse(p.store.getItem(key)).chars[0].last,left);
+  // 离开期间另一台玩过，先接回那边的进度，不会因为休息经验变成两边冲突。
   p.fire('visibilitychange',false);await p.calm();await p.sync();
   await b.sync();const peer=b.reopen();
+  assert.ok(p.rest>0);
+  assert.equal(peer.save.chars[0].khRestXp,p.rest,'换设备应接回相同的休息额度');
+  assert.equal(peer.save.chars[0].last,p.last,'换设备应接回结算时间，防止重复积攒');
   p.sit('menu');p.fire('visibilitychange',true);await p.calm();
   peer.change(9100);await peer.sync();
   p.advance(8*3600000);p.fire('visibilitychange',false);await p.calm();
   assert.equal(p.reloads(),1);assert.equal(p.KC.block,false);assert.equal(p.gold,9100);
-  console.log('通过 · 九种页面锁屏 8 小时都先核对云端再给离线奖励，中途又锁屏、后台关页不丢，另一台玩过先接档');
+  console.log('通过 · 九种页面锁屏 8 小时都先核对云端再积攒休息经验，中途又锁屏、后台关页不丢，另一台玩过先接档');
 }
 async function throttle(){
   const {a,server}=await fixture();

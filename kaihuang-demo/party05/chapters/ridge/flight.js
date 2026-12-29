@@ -50,7 +50,7 @@ const Flight=(()=>{
   place(q.ally,-50,38);place(p.pet,44,28);
   q.id=QNear(p.x,p.y).id;q.safe=QL.spawn(q.id);q.anchor=q.id;
   if(q.wild)q.wild.quiet=g.t+2;
-  QL.state.visits[q.id]=true;
+  QL.discover(q.id);
   if(g.auto)autoAnchor();
   const dest=a.route&&a.flown?a.aims.filter(v=>dist(v,p)<v.r).sort((v,w)=>dist(v,p)-dist(w,p))[0]:null;
   if(dest)QL.landed(a.id,dest.id,dest.choice);

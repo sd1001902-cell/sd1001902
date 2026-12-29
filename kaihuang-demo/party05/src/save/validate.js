@@ -300,6 +300,7 @@ function khCheckImport(save,repair=false){
     need(obj(ch)&&str(ch.id)&&/^[a-zA-Z0-9_-]+$/.test(ch.id)&&!reserved(ch.id)&&!ids.has(ch.id),'角色编号异常');ids.add(ch.id);
     need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业异常');
     need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
+    if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestCap(ch)),'休息经验异常');
     if(ch.khSagaSeen!==undefined)need(int(ch.khSagaSeen,0,W?.life?.serial??0),'见闻阅读位置异常');
     equipment(ch.eq,ch.cls,ch.lv);
     if(ch.khBagCap!==undefined)need([72,96].includes(ch.khBagCap),'背包容量异常');

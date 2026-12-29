@@ -174,7 +174,8 @@ const QWild=(()=>{
       if(Math.hypot(g.input.mx,g.input.my)>.05){o.ax=p.x;o.ay=p.y}
       const anchor={x:o.ax,y:o.ay},home=QNear(anchor.x,anchor.y);
       const safe=camps.has(home.id)&&distance(anchor,home)<175||g.npcs.some(n=>distance(n,anchor)<122);
-      o.r=safe||g.ridge.road?0:330;
+      const onTask=home.id===g.ridge.hunt&&distance(anchor,home)<440;
+      o.r=g.ridge.road?0:onTask?640:safe?0:330;
     }
     if(!p.alive||g.ridge.road||busy||chosen?.combat){
       w.quiet=g.t+1.5;

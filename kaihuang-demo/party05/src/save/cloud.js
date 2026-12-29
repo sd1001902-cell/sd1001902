@@ -332,7 +332,7 @@ async function kcSyncRound(keep,automatic=false){
     kcMessage('本机已保存 · 等待同步');return;
   }
   if(khDiskFailed){
-    // 补上内存里的存档时间，避免重开后再次累计已领过的离线奖励。
+    // 补上内存里的存档时间，避免重开后再次累计已领过的休息经验。
     save.t=Date.now();
     if(CH&&save.chars[save.cur])save.chars[save.cur].last=save.t;
   }

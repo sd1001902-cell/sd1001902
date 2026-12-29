@@ -26,7 +26,7 @@ function QPanel(tab,id,s,go){
    page='<div class="qtabrow">'+cats.map(k=>btn('filter',k,k+'　'+all.filter(a=>a.kind===k&&a.done).length+'/'+all.filter(a=>a.kind===k).length,k===key?'wet':'')).join('')+'</div><div class="qitems scroll">'+items.map(it=>{
     const where=it.area==='sub'?QDeep.names[it.room]:QPts[it.area].n;
     return '<section class="'+(it.done?'finished':'')+'"><div><b>'+it.n+'</b>　<small>'+where+' · '+(10+2*it.chapter)+' 级起</small><p>'+esc(it.desc)+'</p></div>'+(it.done?'<span>已完成</span>':btn('track',it.key,s.track===it.key?'继续':'追踪',s.track===it.key?'chosen':'wet',!!QTide.active(G)))+'</section>'
-   }).join('')+'</div><footer>'+(s.track?btn('track','','回到主线','chosen',!!QTide.active(G)):'')+'　'+(key==='秘藏'?'集齐六件旧物后，回听雨村领取随身船灯。':'每章任选两项补足经验，完成后可继续主线。')+'</footer>'
+   }).join('')+'</div><footer>'+(s.track?btn('track','','回到主线','chosen',!!QTide.active(G)):'')+'　'+(key==='秘藏'?'集齐六件旧物后，回听雨村领取随身船灯。':'每章前两项见闻奖励经验，狩猎无需先接取。')+'</footer>'
  }else{
    const i=/^[0-4]$/.test(id)?Number(id):stage,active=i===stage,thumb=['reed','shoal','sub','bamboo','altar'][i];
    const subtask=book.more().find(a=>s.track===a.key),t=book.target();

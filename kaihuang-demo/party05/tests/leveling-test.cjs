@@ -50,13 +50,13 @@ async function run({fac}){
   for(const lv of [1,9,10,16,29,39,40]){
     const ch=newChar('seal','human','mage','夜归');ch.lv=lv;
     const now=ch.last+24*3600e3;
-    assert.equal(idleCalc(ch,ch.last+60e3),null);
-    const expected=newChar('seal','human','mage','对照');expected.lv=lv;
-    const g=gainXp(expected,12*65*mobXp(lv,lv));
     const grant=idleCalc(ch,now);
-    assert.equal(grant.h,12);assert.equal(grant.xp,g.v);
-    assert.equal(ch.lv,expected.lv);assert.equal(ch.xp,expected.xp);
-    assert.equal(grant.gold,Math.round(48*(1+lv*.5)*1.5));assert.equal(grant.items.length,4);
+    assert.equal(ch.lv,lv);assert.equal(ch.xp,0);assert.equal(ch.gold,0);assert.equal(ch.bag.length,0);
+    if(lv===LV_CAP){assert.equal(grant,null);assert.equal(khRestLeft(ch),0)}
+    else{
+      assert.equal(grant.h,24);assert.equal(grant.total,Math.round(xpNeed(lv)*1.5));
+      assert.equal(grant.added,grant.total);assert.equal(khRestLeft(ch),grant.total)
+    }
     assert.equal(idleCalc(ch,now),null);assert.equal(ch.last,now);
   }
   ch.bag=[];ch.lv=9;ch.xp=0;ch.pot=10;assert.equal(CH,ch);
@@ -99,7 +99,7 @@ async function run({fac}){
     paths++
   }
   assert(paths>=30,'只验证了 '+paths+' 条寻路');
-  console.log(fac,paths,'条寻路，满包交付、15 个首领提示、离线奖励、双阵营 16/19/29/39 级任务和防重奖通过')
+  console.log(fac,paths,'条寻路，满包交付、15 个首领提示、休息额度、双阵营 16/19/29/39 级任务和防重奖通过')
 }
 async function survival(){
   Date.now=()=>1798500000000;boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;

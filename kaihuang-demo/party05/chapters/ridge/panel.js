@@ -42,15 +42,24 @@ const trialPanel = (() => {
       B('track','',s.track?'回到主线':'追踪主线','chosen');
     return '<div class="rg-journal">'+cover+'<div class="rg-pages"><nav>'+nav+'</nav>'+
       '<div class="rg-scroll scroll"><ol>'+steps+'</ol><p class="rg-goal">'+esc(note)+'</p>'+inventory()+'</div>'+
-      '<div class="rg-actions">'+action+B('tab','tasks','沿途支线','wet')+
+      '<div class="rg-actions">'+action+B('tab','tasks','支线与围猎','wet')+
       (z==='g'?B('tab','forms','查看化身'):B('tab','hero','飞行指引'))+'</div></div></div>';
   }
-  function tasks(z,s){
+  function tasks(z,s,arg){
     const tasks=BOOK[z].chapters.flatMap(c=>c.side).map(([name,desc,id],i)=>{
       const key=z+two(i),done=Journey.has(key),why=done?'':Journey.blocked(key);
       return {key,name,desc,id,done,why,active:key===s.track&&!done};
     });
     const paid=tasks.filter(t=>t.done).length;
+    const hunts=Journey.hunts(z);
+    const open=hunts.length&&(arg==='hunt'||!arg&&s.track?.endsWith('hunt'));
+    const extra=hunts.map(({key,id,lv,n,need,done})=>{
+      const active=s.track===key;
+      return '<section class="'+(done?'rg-paid':active?'rg-active':'')+'"><div><b>'+point(id)+'围猎</b>　<small>'+lv+'级</small>'+
+        '<p>击败当地野兽 '+n+'/'+need+'　·　24 金币</p></div>'+
+        B('track',key,done?'已完成':active?'继续':'围猎',active?'chosen':'wet',done)+'</section>'
+    }).join('');
+    const option=extra?'<section><div><b>可选围猎</b><p>每地一次。也可自由杀怪或挑战副本。</p></div></section>'+extra:'';
     const list=tasks.slice().sort((a,b)=>Number(b.active)-Number(a.active)||Number(a.done)-Number(b.done)||Number(!!a.why)-Number(!!b.why));
     const lines=list.map(({key,name,desc,id,done,why,active})=>{
       const info=active?QL.active()?.desc:'';
@@ -59,8 +68,9 @@ const trialPanel = (() => {
         B('track',key,done?'已完成':why?'未开放':active?'继续':'追踪',active?'chosen':'wet',done||!!why)+'</section>';
     }).join('');
     return '<div class="rg-tasks"><div class="rg-actions"><strong>'+worlds[z]+'　支线 '+paid+' / '+tasks.length+'</strong><span></span>'+
+      (hunts.length?B('sidepage',open?'side':'hunt',open?'沿途支线':'可选围猎','wet'):'')+
       B('track','','回到主线','chosen',!s.track&&BOOK[z].chapters.every((_,i)=>Journey.has('m'+two((z==='g'?20:0)+i*4+3))))+
-      '</div><div class="rg-scroll scroll">'+lines+'</div></div>';
+      '</div><div class="rg-scroll scroll">'+(open?option:lines)+'</div></div>';
   }
   function forms(){
     return '<div class="rg-shapes">'+shapes.map(([id,n,skill,place,tip])=>{
@@ -92,7 +102,7 @@ const trialPanel = (() => {
     const header='<header class="rg-bar"><strong>'+worlds[z]+'</strong>'+
       tabs.map(([key,n])=>B('tab',key,n,tab===key?'chosen':'')).join('')+
       '<span></span>'+B('home','','回城','',locked)+B('close','','返回','wet')+'</header>';
-    const content=tab==='hero'?hero(z,s,id,locked):tab==='tasks'?tasks(z,s):tab==='forms'?forms():journal(z,arg,s,locked);
+    const content=tab==='hero'?hero(z,s,id,locked):tab==='tasks'?tasks(z,s,arg):tab==='forms'?forms():journal(z,arg,s,locked);
     el.classList.add('ridgeUI');
     el.innerHTML=header+content;
     el.onclick=e=>{

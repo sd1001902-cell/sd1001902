@@ -223,7 +223,9 @@ RAID=youdu PLAN=tap SEED=45119 node tests/tactic-route.cjs index.html --heroic
 - 使用 Node 22 或更新版执行下方构建和回归。验证扩容与满包、分解、兑换和保底可运行 `node tests/workshop-test.cjs index.html`。旧档容量仍为 48 格。
 - `node tests/keystone-scale-sim.cjs index.html G:A 2,3,5 3 all tank` 可将最后一项替换为 heal 或 dps。G:A 表示玩家刚满级，申请人按实际装等和分数选取，队友起始熟练度低。另以 T3,H3 验证高层。
 - `node tests/friends-test.cjs index.html` 验证好友。可追加旧版入口路径检查双向读取。频道、手机模式、世界轮换和离线备份分别见 channel、mobile-care、world-growth、vault 测试。
-- `node tests/leveling-sim.cjs index.html 120 all dps 8221` 在野外按等级采样。目标是每天 90 分钟加一晚 12 小时离线，约第 2–3 天满级。跑图、任务和五人本会影响实际进度。
+- 1–40 级按 6–8 小时在线游戏时间校准。任务、选做狩猎、自由练级和五人本可以互相补足。旧存档保留原等级、经验、装备与任务进度。
+- 玩家下线后只积攒休息额度，每小时按当前一级需求的 1/16 计算，最多存 1.5 级。野怪、五人本首领奖励额外消耗等量额度，余额不足就只加剩余部分。任务和探索不消耗。用 `node tests/rest-xp-test.cjs index.html` 检查。
+- `node tests/leveling-sim.cjs index.html all 5019 seal --check` 用猎人、法师、战士分别从新建角色跑完四张地图。可将 all 换成单个职业 hunter、mage 或 warrior，star 可测另一阵营。按战斗时钟统计跑图、交互和击杀，脚本选择对话、加点和换装。青岚泽带猎人同伴，其余默认独行。无休息加成，不计阅读、网络与离开游戏的时间。可选副本另测。
 
 ## 从哪里改
 

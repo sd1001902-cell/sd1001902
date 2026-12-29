@@ -24,7 +24,7 @@ async function run(){
   for(const change of [
     c=>c.southV1.story.i=105,c=>c.southV1.wind8.won.site=2,c=>c.southV1.pineDays.reward=1,
     c=>c.southV1.sunFriends.partner='mage',c=>c.southV1.pineFriends={mage:{lv:2}},
-    c=>c.gold++,c=>c.qlV1={stage:13},c=>c.ridgeV1={claimed:1}
+    c=>c.gold++,c=>c.khRestXp=100,c=>c.qlV1={stage:13},c=>c.ridgeV1={claimed:1}
   ]){
     const data=clone(phone.packed);change(data.chars[1]);assert.notEqual(phone.kcProgressText(data),base)
   }
@@ -44,13 +44,13 @@ async function run(){
   await lock();server.hold=Promise.withResolvers();
   p.fire('visibilitychange',false);assert.ok(p.KC.checking);p.fire('visibilitychange',true);
   p.fire('visibilitychange',false);assert.equal(p.gold,9100);server.hold.resolve();server.hold=null;
-  await p.calm();assert.ok(p.gold>9100);assert.equal(p.shown,'离线挂机');p.buttons[0].fn();
+  await p.calm();assert.equal(p.gold,9100);assert.equal(p.shown,'');assert.equal(p.save.chars[1].khRestXp,undefined,'满级不积攒休息额度');
   const paid=p.gold;p.fire('pageshow');assert.equal(p.gold,paid);assert.equal(p.paused,false);
   await lock();server.hold=Promise.withResolvers();p.fire('visibilitychange',false);
   const timeout=[...p.timers.values()].find(t=>t.ms===6000);assert.ok(timeout);timeout.fn();
-  await new Promise(ok=>setImmediate(ok));assert.ok(p.gold>paid);const total=p.gold;
+  await new Promise(ok=>setImmediate(ok));assert.equal(p.gold,paid);const total=p.gold;
   server.hold.resolve();server.hold=null;await p.calm();assert.equal(p.gold,total);
-  p.buttons[0].fn();assert.equal(p.screen,'play');assert.equal(p.paused,false);
+  assert.equal(p.shown,'');assert.equal(p.screen,'play');assert.equal(p.paused,false);
   p.shown='';p.fire('visibilitychange',true);await p.calm();p.advance(15000);p.fire('visibilitychange',false);
   assert.equal(p.shown,'');assert.equal(p.paused,false);assert.equal(p.gold,total);
   console.log('通过 · 锁屏重入、核对超时、迟到回执和短暂切出都不重复结算或弹开战倒数');

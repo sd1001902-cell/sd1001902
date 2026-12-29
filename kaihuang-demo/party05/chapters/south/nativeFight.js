@@ -538,6 +538,7 @@ function PineFight(d,g,K) {
   }
   function solo(u,dt){
     const units=g.units,s=d.state.story,o=g.autoOpt;
+    const patrol=waste&&d.story.quarry?.();
     const hunt=waste&&s.track==='teeth'&&(!s.kills.wolf?'wolf':!s.kills.boar?'boar':'');
     const field=waste||zone==='peach',nearStory=field&&mobs.some(m=>m.story&&live(m)&&dDist(m,player)<105);
     let blocked=null,far=null,best=260;
@@ -560,7 +561,7 @@ function PineFight(d,g,K) {
       if(a.event)return false;
       const n=dDist(player,a);
       if(field&&!a.story){
-        if(a.rare||a.sum||e.elite||a.lv>u.lv+1||hunt&&a.mob!==hunt||!hunt&&nearStory||waste&&safe(a))return false;
+        if(a.rare||a.sum||e.elite||a.lv>u.lv+1||hunt&&a.mob!==hunt||patrol&&!patrol.includes(a.mob)||!hunt&&nearStory||waste&&safe(a))return false;
         if(n<=36&&!(waste&&safe(player))&&clear(player,a))return true;
         // 仍以打开全自动的位置为中心，优先补齐「荒原巡猎」缺失的猎物。
         if(n<best&&(hunt||a.lv>=u.lv-4)&&(!o||len2(e.x-o.ax,e.y-o.ay)<=o.r)){far=a;best=n}

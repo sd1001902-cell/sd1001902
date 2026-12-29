@@ -1,7 +1,7 @@
 'use strict';
 // node tests/ridge-quests.cjs [index.html] [--alt]
 // 使用正式游戏和临时内存 localStorage，不接触真实玩家存档。
-// 默认用 gainXp 为新猎人准备 20 级起点，靠主线及必要击杀升至 40 级再补支线。
+// 默认用 gainXp 建立 20 级起点并检查各关键门槛。这里按需补足等级，只验交互；真实升级计时见 level-ridge.cjs。
 // --alt 以已有 40 级角色先去草原，再补雪山，选另一落点和绕行路线。
 // 目标间逐段验寻路后用 setup 到位。战斗锁定后使用高伤害加速，不测职业平衡。
 const fs=require('node:fs'),path=require('node:path');
@@ -14,7 +14,7 @@ for(const [k,book] of Object.entries(books))for(const [i,chapter] of book.chapte
 async function suite(book,alt){
   const api=Ridge;
   const pause=async()=>{for(let i=0;i<32;i++)await Promise.resolve()};
-  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  Math.random=mkRng(99541);boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
   localStorage.setItem('kh_party05_tut_field','1');
   const ch=alt?newChar('seal','human','hunter','归客'):newChar('star','zhong','hunter','青禾');
   if(alt){
@@ -120,6 +120,8 @@ async function suite(book,alt){
     ok(!J.kill({...e,alive:false,retreating:true}),'crediting retreat');
     ok(!J.kill({...e,alive:false,zoneId:'00'}),'crediting foreign kill');
     ok(!J.kill({...e,alive:false,wildPoint:{road:true}}),'crediting road encounter');
+    // 野外任务的击杀也会掉装备。用正常背包操作留出收取精英掉落的位置。
+    if(CH.bag.length>khBagCap(CH)-5){equipBest(CH);sellJunk(CH)}
     const before={kills:CH.kills,gold:CH.gold,bag:JSON.stringify(CH.bag)};
     dealDmg(G,G.player,e,1e7,{phys:1,melee:1,khFrom:'auto'});
     ok(!e.alive,'damage ignored');flush();stats.kills++;
@@ -132,10 +134,22 @@ async function suite(book,alt){
       else ok(JSON.stringify(CH.bag)!==before.bag,'missing elite loot');
     }
   }
+  function atLevel(level){
+    const need=xpNeed(CH.lv)-CH.xp;
+    while(CH.lv<level){gainXp(CH,xpNeed(CH.lv)-CH.xp);onLevelUp()}
+    ok(need>0&&CH.lv>=level,'invalid checkpoint');
+    L.save();
+  }
   function step(){
     const t=target(),expect=book[t?.key];
     ok(t&&expect,'unlisted task');
     assert.equal(t.title,expect.title);
+    if(t.kind==='train'){
+      assert(!alt&&CH.lv<t.lv&&[24,28,34,38].includes(t.lv));
+      const n=L.state.main;
+      assert(!J.fly(t.id,'left'));assert(!J.has(t.key));assert.equal(n,L.state.main);
+      atLevel(t.lv);assert.notEqual(target().kind,'train');return;
+    }
     if(!t.part)ok(expect.area.includes(t.id),'wrong starting scene');
     ok(!J.has(t.key),'already completed');
     const before=J.items(),lvBefore=CH.lv;
@@ -147,6 +161,16 @@ async function suite(book,alt){
       const type=t.key==='m12'?'jiaochong':'wolf';
       kill(G.units.find(e=>e.zoneId===t.id&&e.mtype===type&&!e.wildPoint?.road&&e.alive));
     }else switch(t.kind){
+      case 'hunt':{
+        const tally=L.state.hunts[t.key]||0;
+        const alive=G.units.find(m=>m.alive&&m.wildPoint&&!m.elite&&m.zoneId===t.id&&!m.wildPoint.road);
+        ok(alive,'missing local hunting posts');
+        kill(alive);
+        assert.equal(L.state.hunts[t.key],tally+1);
+        assert.equal(disk().ridgeV1.hunts[t.key],tally+1);
+        if(tally+1<t.need)assert.equal(target().kind,'hunt');
+        break;
+      }
       case 'go':stepTick();break;
       case 'talk':{
         press();const reply=$('#answer').onclick;
@@ -195,7 +219,7 @@ async function suite(book,alt){
     // 先检查交互自身触发的存档，下一次 setup 可能覆盖漏存的阶段。
     const saved=JSON.parse(localStorage.getItem('kh_party05_save_v2'));
     const state=saved.chars[saved.cur].ridgeV1;
-    for(const key of ['main','track','journey','sides','rewards']){
+    for(const key of ['main','track','journey','sides','rewards','hunts']){
       assert.equal(JSON.stringify(state[key]),JSON.stringify(L.state[key]),'未保存 '+stage(t)+' '+key);
     }
     ok(CH.lv>=lvBefore&&CH.id===hero&&G.player.alive,'character mismatch');
@@ -203,7 +227,7 @@ async function suite(book,alt){
     stats.steps++;
   }
   function finish(key){
-    for(let n=0;!J.has(key)&&n<6;n++){assert.equal(target()?.key,key);step()}
+    for(let n=0;!J.has(key)&&n<26;n++){assert.equal(target()?.key,key);step()}
     ok(J.has(key),'unfinished '+key);
   }
   function side(key){
@@ -217,9 +241,11 @@ async function suite(book,alt){
     assert.equal(J.map(),k);assert.equal(here().id[0],k);
     assert.deepEqual({id:CH.id,lv:CH.lv,gold:CH.gold,bag:JSON.stringify(CH.bag)},before);
   }
+  assert.equal(J.hunts().length,0);
+  assert(!J.track(alt?'g01hunt':'s02hunt'),'不能在首轮前接围猎');
   if(alt){
     assert.equal(J.map(),'g');assert.equal(target().key,'m20');ok(!J.has('m00'),'older character inherited snow');
-    step();ok(J.track('g00'),'side quest');step();checkItem('路标彩布');
+    step();ok(J.track('g00'),'side quest');while(target()?.kind==='hunt')step();step();checkItem('路标彩布');
     await jump('s');assert.equal(target().key,'m00');checkItem('路标彩布',false);
   }
   ok(!J.track('s08')&&!J.track('s09')&&J.blocked('s08')&&J.blocked('s09'),'early snow return');
@@ -244,7 +270,11 @@ async function suite(book,alt){
     if(key==='m15'){ok(J.summary().includes('6/6'),'leader rescue');checkItem('急用药包');checkItem('岑远的护腕')}
     if(key==='m18')checkItem('急用药包',false);
   }
-  await reload();assert.equal(L.state.main,20);ok(CH.lv>=30,'level gate after snow');
+  await reload();assert.equal(L.state.main,20);if(!alt){
+    assert(CH.lv<30,'仅靠主线不应自动满级');
+    assert(Journey.canWarp('zhuolu'),'不足 30 级不能提前进入草原');
+    atLevel(30);
+  }
   if(alt){
     for(let i=1;i<10;i++)side('s0'+i);
     assert.equal(J.items().length,0);
@@ -265,8 +295,8 @@ async function suite(book,alt){
     if(key==='m34')ok(J.unlocked('ape'),'missing ape');
   }
   await reload();assert.equal(L.state.main,40);assert.equal(J.forms().length,3);
-  assert.equal(CH.lv,40,'完成主线即能升到 40 级');
-  if(!alt)assert.equal(history.size,40,'升满级不依赖支线');
+  if(!alt){assert(CH.lv<40,'草原主线应为自选内容留出经验');atLevel(40)}
+  if(!alt)assert.equal(history.size,40,'主线没有强制要求支线');
   for(let i=0;i<10;i++)if(!J.has('g0'+i))side('g0'+i);
   ok(J.summary().includes('万蹄归谷'),'ending');
   assert.equal(J.items().join(),'彩布披肩扣');assert.equal(CH.lv,40);
@@ -283,8 +313,36 @@ async function suite(book,alt){
   for(const key of Object.keys(book))ok(J.has(key)&&history.has(key),'missing '+key);
   ok(CH.gold>=initialGold+40*52+20*24,'rewards');
   await reload();assert.equal(Object.keys(L.state.rewards).length,60);
+  // 刚打开旧档时没有围猎计数也能接取。全程不改原有 60 个任务、物品和收取记录。
+  const beforeHunts=JSON.stringify(L.state.rewards);
+  if(alt){delete L.state.hunts;L.state.hunts={};await reload()}
+  assert.equal(J.hunts().length,12);
+  const h=J.hunts()[0];
+  assert(h.lv===39&&h.need>=20&&h.need<=26);
+  L.panel('tasks','hunt');assert($('#s-ql').innerHTML.includes('24 金币'));L.close();
+  assert(J.track(h.key));const hunt=target();
+  function doKill(){
+    const t=target()||hunt;move(t);
+    const mob=G.units.find(e=>e.zoneId===h.id&&e.alive&&e.wildPoint&&!e.elite&&!e.wildPoint.road);
+    kill(mob);
+  }
+  doKill();assert.equal(L.state.hunts[h.key],1);await reload();
+  assert.equal(target().key,h.key);assert(J.track(''));assert.equal(target(),null);
+  doKill();assert.equal(L.state.hunts[h.key],1,'未接取时不得自动推进围猎');
+  await jump('s');assert.equal(J.hunts().length,10);assert(!J.track(h.key));await jump('g');
+  assert(J.track(h.key));assert.equal(L.state.hunts[h.key],1);
+  for(let i=1;i<h.need;i++){
+    assert.equal(target().key,h.key);
+    assert.equal(JSON.stringify(L.state.rewards),beforeHunts);
+    doKill();assert.equal(L.state.hunts[h.key],i+1);
+  }
+  assert.equal(target(),null);assert(J.has(h.key));assert(!J.track(h.key));
+  assert.equal(G.ridge.reward.gold,24);assert.equal(G.ridge.reward.xp,0);
+  const afterGold=CH.gold;L.done({...hunt,hunt:true});assert.equal(CH.gold,afterGold);
+  await reload();assert(!J.track(h.key));assert.equal(CH.gold,afterGold);
+  assert.equal(Object.keys(L.state.rewards).length,61);
   assert.equal(milestones.length,10);
-  if(!alt)for(let i=0;i<10;i++)assert(milestones[i]>=22+2*i,'章节等级门槛 '+milestones.join());
+  if(!alt)for(let i=0;i<10;i++)assert(milestones[i]>=[20,20,24,24,28,30,30,34,34,38][i],'章节等级门槛 '+milestones.join());
   console.log('production',alt?'alternate':'regular','reloads='+reloads,'chapterLevels='+milestones.join(','),'OK',lv+'→'+CH.lv,history.size+' quests',regions.size+' areas',pickup.size+' items',JSON.stringify(stats));
 }
 

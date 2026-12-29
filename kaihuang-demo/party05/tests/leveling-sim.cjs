@@ -1,70 +1,42 @@
 'use strict';
-// node tests/leveling-sim.cjs index.html [每级采样秒数=120] [职业或all] [主修序号或dps] [种子]
-// 按每级绿装、同级怪区测自动击杀和实际经验。只算野外与离线，不含跑路、交任务、打副本。
-// 每昼夜 90 分钟在线，随后 12 小时离线。固定每级采样，按该级经验速度估算，非真人通关时长。
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const [file='index.html',seconds='120',cls='all',spec='dps',seed='4111']=process.argv.slice(2);
-const js=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
-function run({seconds,cls,spec,seed}){
-  loadGame();
-  function sample(c,t,lv){
-    const ch=newChar('seal','human',c,'历练');ch.lv=lv;
-    for(const j of botTrees(c,t))for(const q of TREE[c][j].t)for(let i=0;i<q.max;i++)if(!talAdd(ch,q.id))break;
-    lvLearn(ch);
-    if(lv>1)for(const s of SLOTS){
-      const id=greenFor(c,s,tierOf(lv));
-      if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id;
-    }
-    const zone=zoneFor(ch),a=ZONES[zone].areas.slice().sort((a,b)=>Math.abs(a.lv[0]+a.lv[1]-2*lv)-Math.abs(b.lv[0]+b.lv[1]-2*lv))[0];
-    const g=newField(charStats(ch),ch.fac,seed+lv,{auto:true,zone,at:[a.x,a.y]});
-    g.autoOpt={ax:a.x,ay:a.y,r:AUTO_R,mobs:null,hold:false};
-    g.auto=true;
-    let kills=0,xp=0,deaths=0;
-    for(let i=0;i<seconds/TICK;i++){
-      tickG(g);
-      for(const e of g.ev){
-        if(e.k==='kill'){
-          xp+=fieldKillXp(e,lv);kills++;
-        }
-        if(e.k==='die'&&e.u===g.player.id)deaths++;
-      }
-      g.ev.length=0;
-    }
-    assert(xp>0,c+' '+lv+'级在'+a.id+'无击杀，请增加采样时长');
-    return {kills,deaths,rate:xp/seconds};
+// node tests/leveling-sim.cjs index.html all 5019 seal --check
+// 每段读入上一段的真实存档。游戏内自动模式、自动寻路、正常掉落与换装，不调攻击力，不注入经验。
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {execFileSync}=require('node:child_process');
+const args=process.argv.slice(2);
+const [html='index.html',job='all',seed='5019',fac='seal']=args.filter(s=>!s.startsWith('--'));
+assert(['seal','star'].includes(fac)&&Number.isSafeInteger(+seed)&&+seed>0);
+const names=job==='all'?['hunter','mage','warrior']:[job];
+function simulate(cls){
+ const folder=fs.mkdtempSync(path.join(os.tmpdir(),'kh-journey-'));
+ try{
+  let identity,segments=[],input=null;
+  for(const [map,goal] of [['south',10],['qing',20],['ridge',40]]){
+   const out=path.join(folder,goal+'.json');
+   const inputs=input?[input,out]:[cls,out,seed,fac];
+   execFileSync(process.execPath,[path.join(__dirname,'level-'+map+'.cjs'),html,...inputs],{stdio:'inherit'});
+   const data=JSON.parse(fs.readFileSync(out,'utf8'));
+   assert.equal(data.cls,cls);assert.equal(data.fac,fac);assert.equal(data.seed,+seed);
+   const c=data.ch;
+   assert(c.id&&c.cls===cls&&c.fac===fac&&c.lv===goal);
+   if(!identity)identity=c.id;
+   assert.equal(c.id,identity,'必须连续使用同一角色');
+   assert.equal(c.khRestXp||0,0,'基础路线不带休息经验');
+   assert.deepEqual(data.segments.slice(0,segments.length),segments);
+   input=out;segments=data.segments;
   }
-  for(const c of (cls==='all'?CLS_LIST:[cls])){
-    const t=spec==='dps'?TREE[c].findIndex(t=>(t.role||CLS[c].role)==='dps'):+spec;
-    assert(t>=0&&t<3);
-    const rates=[],ch=newChar('seal','human',c,'练级');
-    let kills=0,deaths=0,online=0;
-    for(let l=1;l<LV_CAP;l++){
-      const r=sample(c,t,l);rates[l]=r.rate;kills+=r.kills;deaths+=r.deaths;
-      online+=xpNeed(l)/r.rate;
-    }
-    const levels=[];
-    while(ch.lv<LV_CAP&&levels.length<12){
-      let left=5400;
-      while(left>.0001&&ch.lv<LV_CAP){
-        const rate=rates[ch.lv],need=xpNeed(ch.lv)-ch.xp;
-        const time=Math.min(left,need/rate);left-=time;
-        gainXp(ch,Math.round(time*rate));
-      }
-      let line=ch.lv+'级（在线'+Math.round(90-left/60)+'分）';
-      if(ch.lv<LV_CAP){
-        const r=idleCalc(ch,ch.last+12*3600e3);assert(r);
-        line+='→'+ch.lv+'级';
-      }
-      levels.push(line);
-    }
-    console.log(c,TREE[c][t].n,'每小时击杀',Math.round(kills*3600/(LV_CAP-1)/seconds),'采样死亡',deaths,
-      '纯在线',+(online/3600).toFixed(2)+'小时','第'+levels.length+'天',levels.join('、'));
-    if(details)console.log(JSON.stringify(rates.map(x=>Math.round(x*100)/100)));
+  assert.deepEqual(segments.map(x=>[x.from,x.to]),[[1,10],[10,20],[20,30],[30,40]]);
+  for(const x of segments)for(const key of ['seconds','kills','deaths']){
+   assert(Number.isSafeInteger(x[key])&&(key==='deaths'?x[key]>=0:x[key]>0),key);
   }
+  const sum=k=>segments.reduce((n,row)=>n+row[k],0);
+  const seconds=sum('seconds'),within=seconds>=21600&&seconds<=28800;
+  const result={cls,seed:+seed,fac,seconds,kills:sum('kills'),deaths:sum('deaths'),within,
+   stages:segments.map(({from,to,seconds,kills,deaths})=>({from,to,seconds,kills,deaths}))};
+  console.log('RESULT',JSON.stringify(result));
+  if(args.includes('--check'))assert(within,cls+' 基础路线用时不在 6–8 小时内');
+  return result;
+ }finally{fs.rmSync(folder,{recursive:true,force:true})}
 }
-const node={classList:{add(){},remove(){}},querySelectorAll(){return []}};
-const env={assert,console,details:!!process.env.DETAILS,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
-  document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
-  localStorage:{getItem(){return null},removeItem(){},setItem(){}}};
-vm.runInNewContext(js.replace('/* party05-end */',()=>';globalThis.run='+run+';'),env);
-env.run({seconds:+seconds,cls,spec,seed:+seed});
+const reports=names.map(simulate);
+console.table(reports.map(({cls,seconds,kills,deaths,within})=>({cls,minutes:(seconds/60).toFixed(1),kills,deaths,within})));

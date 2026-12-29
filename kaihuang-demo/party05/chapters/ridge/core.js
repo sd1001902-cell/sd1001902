@@ -45,7 +45,7 @@ const QL=(()=>{
  function restore(ch){
    const data=ch.ridgeV1;
    const s=data&&typeof data==='object'&&!Array.isArray(data)?data:{};
-   for(const k of ['last','visits','sides','flags','done','boss','rewards','eliteNext']){
+   for(const k of ['last','visits','sides','flags','done','boss','rewards','eliteNext','hunts']){
      if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
    }
    s.fac=ch.fac;s.cls=ch.cls;s.main=clamp(s.main|0,0,40);
@@ -268,8 +268,21 @@ const QL=(()=>{
    const point=QNear(p.x,p.y);
    if(q.id!==point.id){q.id=point.id;status()}
    if(near(p,point)<445&&q.anchor!==point.id){
-     q.anchor=point.id;q.safe=spawn(q.id);if(!state.visits[q.id]){state.visits[q.id]=true;toast('发现 · '+point.n)}save()
+     q.anchor=point.id;q.safe=spawn(q.id);discover(q.id);save()
    }
+ }
+ function discover(id){
+   if(state.visits[id])return;
+   state.visits[id]=true;
+   const p=QPts[id],cap=id[0]==='s'?30:40;
+   // 每图五处主要地标共约半级，空中经过不算，降落或步行到访才领奖。
+   let reward=0;
+   if(['s03','s06','s09','s12','s17','g03','g07','g11','g14','g17'].includes(id)&&CH.lv<cap){
+     const got=gainXp(CH,Math.round(xpNeed(p.lv)*.10));
+     if(got.up)onLevelUp();
+     reward=got.v
+   }
+   toast('发现 · '+p.n+(reward?'　经验 +'+reward:''))
  }
  function events(g){
   for(const e of g.ev.slice())if(e.k==='kill'&&e.ridgeVictim){
@@ -281,12 +294,12 @@ const QL=(()=>{
   }
  }
 
- function done({key,side,title,msg}={}){
+ function done({key,side,title,msg,hunt=false}={}){
    if(!key||!CH||owner!==CH||state.rewards[key])return;
    state.rewards[key]=1;
    const start=zone()==='s'?20:30,index=Number(key.slice(1));
-   const req=side?start+index:20+(index>>1);
-   const xp=side?Math.round(xpNeed(req)*.11):Math.ceil(xpNeed(req)/2);
+   const req=hunt?CH.lv:side?start+index:20+(index>>1);
+   const xp=hunt?0:Math.round(xpNeed(req)*.20);
    const gold=side?24:52;CH.gold+=gold;
    const up=gainXp(CH,xp);if(up.up)onLevelUp();
    // 每四个主线任务发一件同职业补给装。进背包，不自动覆盖玩家穿戴。
@@ -332,7 +345,7 @@ const QL=(()=>{
   const p=G.player,q=current(),t=active(),same=t&&t.id[0]===zone(),a=q.dest||(same?t:null);
   HUD.xp={fr:CH.lv>=40?1:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=hasDot();
   HUD.mark=a?[a.x,a.y]:null;
-  HUD.track=q.road?[{txt:'前往 · '+q.routeLabel},{txt:'推摇杆停止寻路'}]:t?[{txt:(t.side?'◆ ':'◇ ')+t.title},{txt:near(p,t)<t.r+60&&same?t.desc:QPts[t.id].n+' · 点此前往'}]:[{txt:zone()==='s'?'✓ 药已送达':'✓ 万蹄归谷',done:true},{txt:zone()==='s'?'打开行记前往草原':'打开行记查看支线'}];
+  HUD.track=q.road?[{txt:'前往 · '+q.routeLabel},{txt:'推摇杆停止寻路'}]:t?[{txt:(t.side?'◆ ':'◇ ')+t.title},{txt:t.kind==='train'||same&&(near(p,t)<t.r+60||t.kind==='hunt'&&q.id===t.id)?t.desc:QPts[t.id].n+' · 点此前往'}]:[{txt:zone()==='s'?'✓ 药已送达':'✓ 万蹄归谷',done:true},{txt:zone()==='s'?CH.lv<30?'30级去草原 · 围猎或副本':'打开行记前往草原':CH.lv<40?'可选围猎或副本':'打开行记查看支线'}];
  }
  function status(){
    if(!current())return;
@@ -503,5 +516,5 @@ const QL=(()=>{
      snap(p){const a=QGeo.snap(p.x,p.y);return near(a,p)>150?null:a},
      move:(p,n,r)=>Flight.active?fly(p,n):nav(p,n,r)}
  }
- return {enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,detourBtn,panel,floor,get state(){return state},guide,locked,spawn,smooth,promote,enemy,done,landed,say,beastAction,key,launch,region,questHTML,bindQuest}
+ return {enter,sync,leave,setup,travel,close,active,save,idle,clip,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,detourBtn,panel,floor,get state(){return state},guide,locked,spawn,smooth,discover,promote,enemy,done,landed,say,beastAction,key,launch,region,questHTML,bindQuest}
 })();

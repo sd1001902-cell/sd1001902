@@ -142,6 +142,57 @@ const Journey=(()=>{
     g09:[fight('g17',587,214,'leisi','雷兕','挑战雷兕，躲开冲锋和随后的落雷','最后一道雷光消散了。雷兕转身离开，草地上只留下一行焦痕。')]
   };
   const trail=act('g17',432,229,'查验','沿折断的草叶检查地上焦痕','伏雷原','焦痕一直通向远处的空地。雷兕已经离开，鹿群前面的路空出来了。');
+  // 沿途的猎物按据点计数，不挤占已经存档的对话、飞行与化身步骤。
+  // 平时路过顺手清怪也算，之后切换支线或读档不会白打。
+  // 地点、故事中的击杀、可选围猎、首次目标。围猎按原支线规则发金币。
+  const patrol={
+    m01:['s02',12,20,'清理冰岸'],s01:['s03',12,20,'赶走偷粮的野兽'],
+    s02:['s04',14,22,'清理旧哨背坡'],m05:['s05',16,26,'守住翻车坳'],m07:['s06',12,20,'护送伤员'],
+    s04:['s07',14,24,'驱散地火谷兽群'],m11:['s10',14,22,'守住渔棚'],
+    m13:['s12',16,26,'驱散崖边蜂群'],m16:['s14',16,26,'保护运药队'],m17:['s15',12,20,'清出过桥的路'],
+    g00:['g01',12,20,'驱赶坡上野兽'],g01:['g02',12,20,'守住羊圈'],m22:['g03',14,24,'循蹄印清路'],
+    m23:['g04',16,26,'击退堵路的野兽'],g02:['g05',12,20,'守住盐袋'],g03:['g07',16,26,'赶走灰耳的兽群'],
+    m28:['g08',14,24,'清理巨骨坡'],m30:['g10',16,26,'保护落单的小鹿'],
+    m33:['g13',14,22,'打通河岸'],g07:['g14',12,20,'保护幼猿'],g08:['g16',14,22,'清理山门'],m38:['g17',16,26,'护送鹿群']
+  };
+  // 每张地图只在两个章首设等级要求，可做支线、自由狩猎或下副本。
+  const limits={m08:24,m16:28,m28:34,m36:38};
+  const fields={s:['s02','s04','s05','s07','s10','s11','s12','s14'],g:['g03','g05','g06','g08','g10','g13','g14','g16','g17']};
+  const jobs={},patrolAt={};
+  for(const [key,[id,need,more,desc]] of Object.entries(patrol)){
+    const again=id+'hunt';
+    patrolAt[id]=key;
+    jobs[key]={id,need,desc,kind:'hunt',verb:'迎战'};
+    jobs[again]={...jobs[key],parent:key,need:more,desc:'击败附近野兽'};
+    sides[again]=[jobs[again]];
+  }
+  function hunts(k=map()){
+    return Object.entries(jobs).filter(([,v])=>v.parent&&v.id[0]===k&&has(v.parent))
+      .map(([key,v])=>({key,id:v.id,n:hunted(key),need:v.need,lv:QPts[v.id].lv,done:has(key)}))
+      .sort((a,b)=>Number(a.done)-Number(b.done)||Math.abs(a.lv-CH.lv)-Math.abs(b.lv-CH.lv))
+  }
+  const hunted=key=>Math.max(0,Math.min(jobs[key].need,QL.state.hunts?.[key]|0));
+  function nextHunt(key){
+    const lv=limits[key];
+    if(CH.lv<lv){
+      const spots=fields[lv<30?'s':'g'];
+      const id=spots.reduce((a,b)=>Math.abs(QPts[a].lv-CH.lv)<=Math.abs(QPts[b].lv-CH.lv)?a:b);
+      return {id,lv,kind:'train',verb:'迎战',desc:lv+'级继续 · 支线、围猎或副本'}
+    }
+    return jobs[key]&&hunted(key)<jobs[key].need?jobs[key]:null
+  }
+  function huntPoint(t){
+    const q=game()?.ridge,center=QPts[t.id];
+    if(!q||!nearMap(t.id))return center;
+    // 追最近的活怪。清完一轮后回到营地外围，等野怪自然刷新。
+    let aim=null,gap=Infinity;
+    for(const e of game().units){
+      if(!e.wildPoint||e.zoneId!==t.id||e.wildPoint.road||e.elite||!e.alive||e.reset)continue;
+      const d=dist(game().player,e);
+      if(d<gap){gap=d;aim=e}
+    }
+    return aim||q.wild?.posts?.find(p=>p.id===t.id&&!p.road)?.home||center
+  }
   const formsAt={rhino:[22,2,'冲撞'],tiger:[29,1,'扑击'],ape:[34,2,'跳砸']};
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const keyOf=n=>'m'+String(n).padStart(2,'0');
@@ -211,6 +262,7 @@ const Journey=(()=>{
     return n<done;
   }
   function blocked(key){
+    if(jobs[key]?.parent&&!has(jobs[key].parent))return '先完成当地任务';
     if((key==='s08'||key==='s09')&&!has('m19'))return '完成「没来的兽群」后可回访';
     return '';
   }
@@ -261,6 +313,10 @@ const Journey=(()=>{
   function current(){
     const key=active();
     if(!key)return null;
+    if(jobs[key]?.parent){
+      const step=jobs[key];
+      return {key,side:true,title:QPts[step.id].n+'围猎',part:0,steps:sides[key],step};
+    }
     const j=progress(),side=key[0]!=='m',n=Number(key.slice(1));
     const group=side?key[0]:n<20?'s':'g',index=side?n:n%20;
     const lines=BOOK[group].chapters[side?index>>1:index>>2];
@@ -270,7 +326,7 @@ const Journey=(()=>{
     const steps=path==='foot'&&normal[0].alt?normal[0].alt:
       key==='m37'&&has('g09')?[trail]:normal;
     const part=steps[j.parts[key]]?j.parts[key]:0;
-    return {key,side,title,path,part,steps,step:steps[part]};
+    return {key,side,title,path,part,steps,step:(!part&&nextHunt(key))||steps[part]};
   }
   function nearMap(id){
     const here=game()?.ridge?.id||QL.state.id;
@@ -285,7 +341,13 @@ const Journey=(()=>{
     install();
     const c=current();
     if(!c)return null;
-    const a=c.step,p=point(a);
+    const a=c.step;
+    if(a.kind==='hunt'||a.kind==='train'){
+      const p=huntPoint(a);
+      return {key:c.key,side:c.side,part:0,title:c.title,desc:a.need?a.desc+' '+hunted(c.key)+'/'+a.need:a.desc,
+        verb:a.verb,id:a.id,x:p.x,y:p.y,r:140,kind:a.kind,lv:a.lv,need:a.need,uid:p.wildPoint?p.id:null};
+    }
+    const p=point(a);
     let desc=a.desc;
     if(c.key==='m01'&&!c.part)desc=(QL.state.fac==='star'?'跟夸山':'跟石锤')+'沿岸边冰缝找铜铃';
     if(c.key==='m05'&&!c.part&&has('m06'))desc='沿林下小径到翻车坳，赶走玄狐';
@@ -340,7 +402,7 @@ const Journey=(()=>{
       s.main++;
       if(j.map)j.maps[j.map].main=s.main;
     }
-    QL.done({key:c.key,title:c.title,side:c.side,msg:msg||''});
+    QL.done({key:c.key,title:c.title,side:c.side,hunt:!!c.step.parent,msg:msg||''});
     return true;
   }
   function fly(id,choice=''){
@@ -396,9 +458,28 @@ const Journey=(()=>{
   function kill(mob){
     if(!mob?.mtype||mob.alive===true||mob.retreating||mob.journeyCredit||mob.journeyActor||mob.wildPoint?.road)return false;
     const c=current();
-    if(!c||c.step.id!==mob.zoneId)return false;
+    const job=mob.wildPoint&&!mob.elite&&mob.team===1&&mob.hp<=0;
+    let changed=false;
+    if(job&&patrolAt[mob.zoneId]){
+      // 首轮顺路计数。额外围猎须玩家选择，可随时换回主线，离开后进度保留。
+      const key=c?.step.parent&&c.step.id===mob.zoneId?c.key:patrolAt[mob.zoneId],t=jobs[key];
+      if(!has(key)&&!progress().parts[key]&&hunted(key)<t.need){
+        const s=QL.state;s.hunts??={};s.hunts[key]=hunted(key)+1;
+        changed=true;mob.journeyCredit=true;
+        if(c?.key===key&&hunted(key)===t.need){
+          if(t.parent)return stepOn(c,'围猎完成');
+          hint(t.desc+'完成 · '+(target()?.desc||'继续探索'))
+        }
+        QL.status?.();save()
+      }
+    }
+    if(!c||c.step.id!==mob.zoneId||c.step.kind==='hunt'||c.step.kind==='train'){
+      return changed
+    }
     const a=c.step;
-    if(a.mtype!==mob.mtype&&!(a.altKill&&a.altKill.split('|').includes(mob.mtype)))return false;
+    if(a.mtype!==mob.mtype&&!(a.altKill&&a.altKill.split('|').includes(mob.mtype))){
+      return changed
+    }
     mob.journeyCredit=true;
     return stepOn(c,c.key==='m12'?'挡路的骄虫飞散了，顺着栈道走到蜂崖。':a.msg);
   }
@@ -409,6 +490,13 @@ const Journey=(()=>{
     switch(a.kind){
       case 'go':return stepOn(c);
       case 'battle':return engageTarget(c,t);
+      case 'hunt':case 'train':{
+        const e=g.byId[t.uid];
+        if(!e?.alive){hint('附近的兽群正在返回');return false}
+        g.input.target=g.player.target=g.player.pick=e.id;
+        if(!e.combat&&!e.reset&&QGeo.clear(g.player.x,g.player.y,e.x,e.y))engage(g,e,g.player);
+        return true
+      }
       case 'flight':hint('起飞后落在标记处');return false;
       case 'power':{
         if(a.alt){
@@ -499,7 +587,8 @@ const Journey=(()=>{
       }
     }
     const c=current();
+    g.ridge.hunt=(c?.step.kind==='hunt'||c?.step.kind==='train')?c.step.id:null;
     if(c?.step.kind==='go'&&inReach(target(),g))stepOn(c);
   }
-  return {install,forms,unlocked,has,target,activate,track,fly,power,kill,tick,selectMap,map,items,summary,blocked};
+  return {install,forms,unlocked,has,target,activate,track,fly,power,kill,tick,selectMap,map,items,summary,blocked,hunts};
 })();

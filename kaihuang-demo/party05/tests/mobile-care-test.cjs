@@ -78,25 +78,28 @@ async function check(){
   G.pull=true;assert.equal(khCanResumeWalk(G),false);
   console.log('通过 · 8 级点亮遗迹路标、18 级进入凶水泽、青岚泽各区全物种、五人本门口打断后恢复寻路');
   const notices=[];toast=x=>notices.push(x);
-  // 副本、野外停在弹窗或商人页锁屏 8 小时，离线奖励照给。弹窗正等着玩家选，只提示一句，不能盖掉它。
+  // 副本、野外停在弹窗或商人页锁屏 8 小时，仅积攒休息经验。弹窗正等着玩家选，只提示一句，不能盖掉它。
   {
-    const real=popup;let shown='',take;
+    const real=popup;let shown='',take;ch.lv=18;
     popup=(title,_,btns)=>{shown=title;take=btns[0].fn;SCREEN='pop'};
     buildNpc=buildMenu=()=>{};
     const lock=screen=>{
-      const gold=ch.gold;shown='';SCREEN=screen;PAUSED=true;
+      const gold=ch.gold,xp=ch.xp,count=ch.bag.length,rest=khRestLeft(ch);shown='';SCREEN=screen;PAUSED=true;
       khSuspendGame();now+=8*3600000;khResumeGame();
-      assert.ok(ch.gold>gold,screen+' 锁屏 8 小时没有离线奖励');
-      const kept=ch.gold;khSuspendGame();khResumeGame();assert.equal(ch.gold,kept,'只结算一次');
+      assert.equal(ch.gold,gold);assert.equal(ch.lv,18);assert.equal(ch.bag.length,count);assert.equal(ch.xp,xp);
+      const kept=khRestLeft(ch);
+      assert.ok(kept>rest,screen+' 锁屏 8 小时没有积攒休息经验');
+      khSuspendGame();khResumeGame();assert.equal(khRestLeft(ch),kept,'只结算一次');
     };
     lock('pop');
     assert.equal(SCREEN,'pop');assert.equal(shown,'','不能盖住分战利品、结算');
-    assert.match(notices.pop(),/^离线挂机 8 小时 · 金币 \+/);
-    for(const page of ['npc','menu']){lock(page);assert.equal(shown,'离线挂机');take();assert.equal(SCREEN,page)}
+    assert.match(notices.pop(),/^休息经验 \+.*击杀享双倍/);
+    for(const page of ['npc','menu']){lock(page);assert.equal(shown,'休息经验');take();assert.equal(SCREEN,page)}
     assert.equal(notices.length,0);
-    popup=real;PAUSED=false;G=null;
+    assert.equal(khRestLeft(ch),khRestCap(ch));
+    ch.lv=LV_CAP;delete ch.khRestXp;popup=real;PAUSED=false;G=null;
   }
-  console.log('通过 · 副本弹窗、商人页、菜单锁屏 8 小时都给一次离线奖励，不盖住弹窗');
+  console.log('通过 · 副本弹窗、商人页、菜单锁屏 8 小时只积攒一次休息经验，不盖住弹窗');
   assert.equal(khQuality(),0);
   PERF.ema=33;
   for(let i=0;i<300;i++)khPaintCost(2);

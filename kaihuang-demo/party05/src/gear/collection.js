@@ -168,7 +168,7 @@ function khJournalOrigin(ch,id) {
     for(let lv=1;lv<=LV_CAP;lv++) {
       if(SLOTS.some(s=>greenFor(cls,s,tierOf(lv))===id))levels.push(lv);
     }
-    if(levels.length)quests.push('野外 '+levels[0]+'–'+levels[levels.length-1]+' 级怪物或离线历练');
+    if(levels.length)quests.push('野外 '+levels[0]+'–'+levels[levels.length-1]+' 级怪物');
   }
   return quests.join('　')||it.source||'';
 }

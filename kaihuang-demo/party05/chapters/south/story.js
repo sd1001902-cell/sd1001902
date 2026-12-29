@@ -96,8 +96,9 @@ const DawnStory=d=>{
       if(notes.length>2)d.fx(p.x,p.y-43,notes.slice(2).join('　'),'#a5f5d4')
     }
   }
-  // 消失的河流。升十级需 31821，主线 17500，支线与战斗经验独立，不扣已得奖励。
-  const xp=[150,189,185,130,150,156,270,230,490,460,200,1400,1750,950,1500,650,1350,1950,1550,3490,300];
+  // 村内不变，保证职业教学正常开启。主线合计 12728，约为从 1 升到 10 级所需经验的四成。
+  const xp=[150, 189, 185, 130, 150, 156, 192, 164, 349, 327, 142, 996, 1245, 676, 1067, 462, 961, 1387, 1103, 2484, 213];
+  const supply=[150, 189, 185, 130, 150, 156, 270, 230, 490, 460, 200, 1400, 1750, 950, 1500, 650, 1350, 1950, 1550, 3490, 300];
   const flags={0:[1],2:[2],5:[3],8:[5],10:[4],11:[6],12:[7,8,9],14:[10],15:[11]};
   const items={2:['hands',0],5:['feet',0],8:['wolf'],10:['legs',1],11:['chest',2],12:['head',2],14:['badge'],18:['back',3],20:['ring',4]};
   const book=s.book8||(s.book8={main:0,side:0,wild:0,events:0,fieldKills:0});
@@ -122,7 +123,7 @@ const DawnStory=d=>{
     if(!paid)book.main+=xp[i];
     const reward=items[i];
     const id=!reward?'':reward[0]==='wolf'?'b_q5_'+CLS[ch.cls].wt:reward[0]==='badge'?'g_trk_2':greenFor(ch.cls,...reward);
-    if(!paid)award(xp[i],i===0?5:Math.ceil(xp[i]/65),id,i===0?3:i===6||i===10?2:0);
+    if(!paid)award(xp[i],i===0?5:Math.ceil(supply[i]/65),id,i===0?3:i===6||i===10?2:0);
     d.friends?.completed(i,xp[i],items[i]);
     if(msg)d.toast(msg);
     d.save();return true
@@ -407,6 +408,20 @@ const DawnStory=d=>{
   const fieldStep=(x,y,n,label,body,choices)=>step(W,{...DT.snap(W,x*1.5,y*1.5),n},0,0,label,body,choices);
   const outpost=(k,dx,dy,label,body,p)=>step(W,k,dx,dy,label,body,p);
   const crossroad=(left,right,id)=>({yes:left,no:right,decision:id});
+  // 顺路猎获也算数。复用已记录的本人击杀，不要求先接任务，不设额外通行门槛。
+  const patrols={
+    millHunt:{min:3,anchor:'wolves',ids:['wolf','juru'],count:16,title:'西坡狼患',xp:360},
+    pitHunt:{min:5,anchor:'pit',ids:['robber','xbow'],count:21,title:'追回驿货',xp:640},
+    archHunt:{min:7,anchor:'arch',ids:['xingxing','yonghe','bibi'],count:26,title:'断拱护路',xp:940},
+    fordHunt:{min:9,anchor:'north',ids:['xuangui','shengyu','d_shuima','qitu'],count:32,title:'北汊清障',xp:1040}
+  };
+  const patrolCount=q=>Math.min(q.count,q.ids.reduce((n,id)=>n+(s.kills[id]||0),0));
+  for(const [id,q] of Object.entries(patrols))side(id,q.title,q.xp,[
+    outpost(q.anchor,-12,8,'向巡守交差','路清了。运粮的车队今晚就能动身。')
+  ],{min:q.min,need:'patrol'});
+  function quarry(){
+    const q=patrols[s.track];return q&&patrolCount(q)<q.count?q.ids:null
+  }
   side('tools','驿卒的空马鞍',700,[
     route(W,'camp','解下空马鞍','驿马回来了，马鞍下全是碎木屑。鞍侧的信袋不见了。有人骑着它冲进东面的荆棘，又徒步走了回来。'),
     fieldStep(866,839,'驿道转角','辨认蹄印','向东的蹄印深，向西的浅。驿卒掉下马后，马自己回了驿站。人在哪里？',puzzle('沿深印往东走','沿浅印追马','空马已经回来了，向东时马背上还有人。')),
@@ -618,7 +633,16 @@ const DawnStory=d=>{
       at=pawEnd;label='察看猎套';desc='察看猎套 · 下游小屋'
     }
     if(a.steps.length>1)desc+=' '+(stage+1)+'/'+a.steps.length;
-    if(a.id==='other'){
+    if(a.need==='patrol'){
+      const q=patrols[a.id],n=patrolCount(q);
+      if(n<q.count){
+        label='';at=q.anchor;
+        const target=d.zone===W&&d.nativeGame?.units.filter(u=>u.alive&&u.pineActor&&!u.pineActor.story&&!u.pineActor.sum&&!u.pineActor.rare&&q.ids.includes(u.mob)&&u.lv<=ch.lv+1)
+          .sort((a,b)=>dDist(p,a.pineActor)-dDist(p,b.pineActor))[0]?.pineActor;
+        if(target)at={x:target.x,y:target.y};
+        desc='击退'+q.ids.map(id=>MOB[id].n).join('或')+' '+n+'/'+q.count
+      }
+    }else if(a.id==='other'){
       at=alternate();
       if(!s.props[at]){
         label='';desc=at==='pit'?'取回账册，补全证据':'击碎矿壳，取回引水符'
@@ -760,7 +784,7 @@ const DawnStory=d=>{
     return {zone:W,at:{x:best.x,y:best.y},mob:best.mob,lv:best.lv,name:best.name,id:best.id}
   }
   function practice(level){
-    const a=hunting();return {...main('历练至 '+level+' 级',a?'附近有'+a.name+'，或在行记选支线':'到附近事件接委托，亦可猎兽',W,a?.at||point(ch.lv<6?'river':ch.lv<8?'cult':'arch')),practice:true}
+    const a=hunting();return {...main('历练至 '+level+' 级',a?(ch.lv===9&&!cleared(index.fordHunt)?'行记可选「北汊清障」，或猎'+a.name:'附近有'+a.name+'，或在行记选支线'):'到附近事件接委托，亦可猎兽',W,a?.at||point(ch.lv<6?'river':ch.lv<8?'cult':'arch')),practice:true}
   }
   function info(){return {...objective(),hint:hint(),actions:d.fight.info().dead?[]:actions()}}
   function interact(id){
@@ -1514,7 +1538,7 @@ const DawnStory=d=>{
     for(const a of relics('pine'))if(s.found[a.id]!==2&&Math.abs(x-a.at.x)<12&&Math.abs(y-a.at.y+6)<14)return a.at
   }
   const secrets=()=>({total:finds.length,found:Object.keys(s.found).length,done:Object.values(s.found).filter(v=>v===2).length});
-  return {enter,tick,draw,info,interact,event,log,track,holding,hunting,relics,rumors,propTarget,companion,setCompanion,guide,guided,secrets,
+  return {enter,tick,draw,info,interact,event,log,track,holding,hunting,quarry,relics,rumors,propTarget,companion,setCompanion,guide,guided,secrets,
     residents:()=>crowd,residentsAt:locals,animals:()=>fauna?.animals||[]}
 };
 

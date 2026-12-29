@@ -96,7 +96,8 @@ function khFitStats(st){
   if(s.masterName||s.masterDesc)h+='<div class="khFMaster"><b>'+esc(s.masterName||'精通')+'</b>　'+esc(s.masterDesc||'')+'</div>';
   const worn=khSetSummary(CH)+khOrangeSummary(CH);
   if(worn)h+='<div class="khFActive">'+worn+'</div>';
-  h+='<div class="khFStatus"><span class="gold">'+num(CH.gold)+' 金币</span>　'+(CH.lv>=LV_CAP?'已满级':num(CH.xp)+' / '+num(xpNeed(CH.lv))+' 经验')+'</div>';
+  h+='<div class="khFStatus"><span class="gold">'+num(CH.gold)+' 金币</span>　'+(CH.lv>=LV_CAP?'已满级':num(CH.xp)+' / '+num(xpNeed(CH.lv))+' 经验'+
+    (khRestLeft(CH)?'<br><span style="color:#7cd7ff">双倍经验剩余 '+num(khRestLeft(CH))+' · 击杀野怪及五人本首领生效</span>':''))+'</div>';
 
   return h
 }

@@ -210,7 +210,7 @@ function exercise(){
     check.equal(back(),8);check.equal(says.length,0);check.equal(book().run,undefined);
     // 跨到下一周才回来：先退回再按周降一层
     reset();start();G=null;PEND=null;Date.now=()=>now()+7*864e5;loadGame();enterCity();
-    check.equal(last.title,'离线挂机');check.equal(says.length,0);last.fn[0]();      // 先收离线奖励，进了城再说
+    check.notEqual(last.title,'休息经验');check.equal(khRestLeft(CH),0); // 满级无休息弹窗，直接显示退回消息。
     check.equal(CH.keystone.lv,5);check.match(says.join(),/镇石退回 5 层/);Date.now=now;
     // 换个角色进城不算，原来那个回来再退
     const alt=newChar('star','zhong','mage','另一个');alt.lv=LV_CAP;alt.qd.q11=1;

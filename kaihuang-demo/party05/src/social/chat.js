@@ -396,7 +396,7 @@ function socCard(i) {
   }
 }
 /* ================= 每秒一下：跑模拟、刷新看得见的地方 ================= */
-function socSaveQuiet() { if(typeof khWriteDisk==='function')return khWriteDisk() }      // 只写存档，不碰 CH.last（不然后台挂着也算在线，离线挂机就没了）
+function socSaveQuiet() { if(typeof khWriteDisk==='function')return khWriteDisk() }      // 只写存档，不碰 CH.last（不然后台挂着也算在线，休息经验就没了）
 function socUiTick() {
   if(KH_AUTO_BUSY||typeof KC!=='undefined'&&(KC.checking||KC.applying||KC.leaving))return;
   if (typeof document !== 'undefined' && document.hidden) return; if (!CH) return;

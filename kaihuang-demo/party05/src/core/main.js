@@ -331,6 +331,14 @@ function resetPlay() {
   if(SCENE.kind==='five'){SCENE.g=null;SCENE.props=[];SCENE.kind=SCENE.key=''}
   HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
 function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
+// 仅登录和锁屏唤醒按上次在线时间积攒。在线逛城、打开菜单、打完副本回城不会产生休息经验。
+let khRestArrival=null;
+function khReturnFromRest(){khRestArrival=CH;enterCity()}
+function khWakeRest(){
+  const r=idleCalc(CH,Date.now());
+  if(r)saveGame();  // 先存后提示，切走或关闭提示时也不会重算。
+  return r&&r.h>=.15?r:null
+}
 function enterCity(after) {
   // 秘境续队返回集合石时，先处理跨日、战利品和离线结算，再打开目标页。
   let news='';
@@ -346,7 +354,11 @@ function enterCity(after) {
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(()=>enterCity(after)))return;
   news=[ksRunBack(CH),khOrangeNews(CH)].filter(Boolean).join('　');      // 镇石退回（ui/keystone.js）、通用橙装补发（gear/orange.js），进了城说一声
-  G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
+  G = null; resetPlay();
+  const rest=khRestArrival===CH?idleCalc(CH,Date.now()):null;
+  khRestArrival=null;
+  const r=rest&&rest.h>=.15?rest:null;
+  saveGame(); buildCity();
   const back = () => {
     buildCity();
     const points = Number(CH.talBack);
@@ -425,7 +437,7 @@ function metaEvents() {
       if(!r)break;
       const nm = e.landName||e.courtName||MOB[e.mob].n.split(' · ').pop(); dirty = true;
       if((e.courtKey||e.landKey)&&(r.items.length||r.khFind))feed(nm+'　金币 +'+r.gold,'#e8c860');
-      if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp : '') + '　金币 +' + r.gold, '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
+      if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp + (r.bonus?'（含休息 +'+r.bonus+'）':'') : '') + '　金币 +' + r.gold, '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
       for (const id of r.items) { const up = isUp(CH, id); feed('得到 【' + ITEM[id].n + '】' + (up ? ' ↑ 比身上的好' : ''), QCOL[ITEM[id].q]); khChime('gear',ITEM[id].q) }
       if(r.sold)feed('背包已满，自动出售 +'+r.sold+' 金币','#dcbe84');
       if(r.khFind){
@@ -620,7 +632,7 @@ function khSuspendGame(){
   if(khOtherSave())return;
   if(KH_AUTO_BUSY){khWriteDisk();return}
   if(G?.ks?.done&&G.ks.res&&!G.ks.paid)ksPayNow(G);
-  // 回来还在核对云档、离线奖励没结算就又锁屏：只存进度，不动上次在线的时间。
+  // 回来还在核对云档、休息经验没结算就又锁屏：只存进度，不动上次在线的时间。
   if(CH)KC.checking?khWriteDisk():saveGame();
   if(live()){khWaitResume=true;PAUSED=true}
   else if($('#khCountdown')?.isConnected&&SCREEN==='pop'){khWaitResume=true;khPauseToken++}
@@ -630,12 +642,15 @@ function khResumeGame(){
   khSuspended=false;khPaintMode='';LAST=performance.now();ACC=0;
   if(khOtherSave()||KH_AUTO_BUSY||!CH)return;
   if(!G){
-    // 离开满 9 分钟有离线奖励（idleCalc）。开着背包、商人、好友锁屏也先回主城结算，不然一关页面就把上次在线的时间盖掉了。
+    // 离开满 9 分钟再弹出休息说明。开着背包、商人、好友锁屏也先回主城结算，不然一关页面就把上次在线的时间盖掉了。
     const due=Date.now()-CH.last>=540000;
     const inCity=()=>SCREEN==='city'||due&&!['home','title','create','transfer'].includes(SCREEN);
     if(inCity()){
-      const back=()=>{if(!document.hidden&&!khSuspended&&!G&&CH&&inCity())enterCity()};
+      const back=()=>{if(!document.hidden&&!khSuspended&&!G&&CH&&inCity())khReturnFromRest()};
       if(due||Date.now()-khSuspendedAt>=30000)kcBeforeResume(back,due?6000:3000);else back();
+    }else if(!due&&!['home','title','create','transfer'].includes(SCREEN)){
+      // 短暂离开只更新额度，保留眼前页面。
+      khWakeRest()
     }
     return
   }
@@ -645,9 +660,9 @@ function khResumeGame(){
       if(document.hidden||khSuspended||G!==town||CH!==owner||KC.leaving||khOtherSave())return;
       khWaitResume=false;
       const finish=()=>{if(G===town&&CH===owner){PAUSED=false;LAST=performance.now();ACC=0;uiShow('')}};
-      const reward=idleCalc(CH,Date.now());
+      const reward=khWakeRest();
       if(reward){
-        saveGame();syncHero();
+        syncHero();
         showIdle(reward,finish)
       }else finish();
     };
@@ -656,22 +671,21 @@ function khResumeGame(){
   }
   if(khWaitResume){
     khWaitResume=false;
-    const r=idleCalc(CH,Date.now());
+    const r=khWakeRest();
     const show=()=>{const btns=$('#pbtns');if(btns?.style)btns.style.visibility='';khPauseCard()};
-    if(r)showIdle(r,()=>{saveGame();syncHero();show()});else show();
+    if(r)showIdle(r,()=>{syncHero();show()});else show();
     return;
   }
-  const r=idleCalc(CH,Date.now());
+  const r=khWakeRest();
   if(!r)return;
   const back=SCREEN;
   if(back!=='menu'&&back!=='npc'&&!live()){
-    // 正在分战利品、看结算：奖励照给，只提示一句，不盖住眼前这一页。
-    saveGame();syncHero();
-    toast('离线挂机 '+(r.h<1?Math.round(r.h*60)+' 分钟':Math.floor(r.h)+' 小时')+' · 金币 +'+num(r.gold)+(r.xp?' · 经验 +'+num(r.xp):'')+(r.up?' · 升到 '+CH.lv+' 级':''));
+    // 分配战利品或查看结算时不覆盖当前页面。
+    toast('休息经验 +'+num(r.added)+' · 击杀享双倍');
     return;
   }
   showIdle(r,()=>{
-    saveGame();syncHero();
+    syncHero();
     if(back==='menu'){buildMenu();uiShow('menu')}
     else if(back==='npc'){buildNpc('');uiShow('npc')}
     else{PAUSED=false;ACC=0;uiShow('')}
@@ -698,7 +712,7 @@ function boot() {
   if(khTownField(G)&&live()&&(k in SKEY||k==='8'||k==='tab'))return;
   if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
-  $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate() };
+  $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);khReturnFromRest()}else openCreate() };
   $('#tdel').onclick = khAskDelete;
   $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
   $('#cok').onclick = () => { sndInit(); const nm = khPlain($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, NEW.race, NEW.cls, nm); if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
@@ -718,7 +732,7 @@ function boot() {
     // 部分浏览器只派发 pagehide。已经存过同一帧时不再推进修订号。
     if(!khSuspended){khSuspendGame();return}
     if(khDiskRaw&&JSON.stringify(SAVE)===khDiskRaw)return;
-    if(KH_AUTO_BUSY||CH)khWriteDisk() // 上次在线停在切到后台那一刻，挂几小时再关页也不丢离线奖励。
+    if(KH_AUTO_BUSY||CH)khWriteDisk() // 上次在线停在切到后台那一刻，挂几小时再关页也不丢休息经验。
   });
   window.addEventListener('pageshow',khResumeGame);
   let rt = 0; const rz = () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (SCREEN === 'city') buildCity() }, 80) }; window.addEventListener('resize', rz); window.addEventListener('orientationchange', rz);

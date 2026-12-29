@@ -324,7 +324,8 @@ const QL=(()=>{
    const now=QStory.current(),stage=Math.min(4,Math.floor(state.main/4));
    const more=QStory.more().filter(q=>!q.done).sort((a,b)=>
      Number(b.key===state.track)-Number(a.key===state.track)||Math.abs(a.chapter-stage)-Math.abs(b.chapter-stage));
-   const main=now?{...now,key:'',kind:'主线',n:QStory.names[state.main],desc:now.label}:null;
+   const prompt=!state.track&&QStory.target();
+   const main=now?{...now,key:'',kind:'主线',n:QStory.names[state.main],desc:prompt?.level?prompt.label:now.label}:null;
    if(main)more.splice(state.track&&more[0]?.key===state.track?1:0,0,main);
    return more
  }

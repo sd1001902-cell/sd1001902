@@ -422,7 +422,18 @@ function drawHud(c, G) {
     stRowMe(c, G, P, x, y - 2, w);
     if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); const own=khOrCastName(P); c.fillStyle = own.alt?'#ff9c3e':khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, own.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
-  if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
+  if (HUD.xp) {
+    const fr=HUD.xp.fr,rest=khRestLeft(CH);
+    c.fillStyle='rgba(0,0,0,.7)';c.fillRect(0,LH-5,LW,5);
+    if(rest){
+      // 浅蓝段仅标示本级还可获得多少额外经验，实际进度不预支。
+      const span=Math.min(1-fr,rest/xpNeed(CH.lv));
+      c.fillStyle='#22577c';c.fillRect(LW*fr,LH-4,LW*span,3);
+      c.fillStyle='#8de6ff';c.fillRect(Math.min(LW-2,LW*(fr+span)),LH-5,2,5)
+    }
+    c.fillStyle=rest?'#4dc0ff':'#8a62d8';c.fillRect(0,LH-4,LW*fr,3);
+    for(let i=1;i<10;i++){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(LW*i/10,LH-5,1,5)}
+  }
   // —— 右下：技能盘 ——
   let needIntr = false; if (P.alive) for (const u of G.units) if (u.team === 1 && u.alive && u.bc && u.bc.intr && (u.kind === 'boss' || u.id === P.target || G.kind === 'field')) { needIntr = true; break }
   for (let i = 0; i < SK_SLOTS; i++) {
