@@ -3,7 +3,7 @@
 // 隔离验证同配装坦克的刑天承伤和真实小鲲回流事件，不改动游戏代码或用户存档。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const file=path.resolve(process.argv[2]||'index.html');
-const game=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
+const game=require('./linear-trail.cjs')(file).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 const src=fs.readFileSync(path.join(path.dirname(file),'tests','heroic-gear-sim.cjs'),'utf8');
 const start=src.indexOf('  function outfit('),end=src.indexOf('  function fight(',start);
 assert(start>=0&&end>start);

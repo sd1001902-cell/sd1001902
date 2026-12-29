@@ -9,7 +9,7 @@ const pilot=process.env.QA_PILOT==='1';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),{createHash}=require('node:crypto');
 const file=process.env.QA_HTML||path.join(root,'index.html');
-const js=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const js=(process.env.QA_LINEAR==='1'?require('./linear-trail.cjs')(file,true):fs.readFileSync(file,'utf8')).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(js?.includes('function twTick('),'请先生成带新秘境的 index.html');
 const build=createHash('sha256').update(js).digest('hex').slice(0,12);
 const gearSim=fs.readFileSync(path.join(root,'tests/heroic-gear-sim.cjs'),'utf8');

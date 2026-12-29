@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const page=process.argv[2]||'index.html';
-const js=readFileSync(page,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const js=require('./linear-trail.cjs')(page).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(js);
 const fixture=readFileSync(require('node:path').join(__dirname,'heroic-gear-sim.cjs'),'utf8');
 const suit=fixture.slice(fixture.indexOf('  function outfit('),fixture.indexOf('  function fight('));

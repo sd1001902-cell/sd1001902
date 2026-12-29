@@ -268,7 +268,9 @@ function exercise(){
   }
 
   // 旧档不保存战斗现场。试跑低层和顶层，半路换道、团灭、刷新、重新开本和回城。
-  for(const id of KS_DG)for(const lv of [KS_MIN,KS_TOP]){
+  // 读档后直接重新开本也要核对未结局。分别验证周补偿已用满和仍有名额。
+  for(const id of KS_DG)for(const lv of [KS_MIN,KS_TOP])for(const used of [KS_BACK_MAX,0]){
+    check.ok(ksRunNote(wk,used));
     CH.keystone={dg:id,lv,wk};
     check.ok(ksStart());
     const run=G,k=run.ks,q=run.tw,drop=Math.max(KS_MIN,lv-1);
@@ -300,12 +302,16 @@ function exercise(){
     check.ok(saveGame());G=null;loadGame();
     check.deepEqual(CH.keystone,{dg:id,lv:drop,wk},'刷新时不重复扣层');
     check.ok(ksStart());
-    check.equal(G.ks.lv,drop);check.equal(G.ks.sup,0);
+    const returned=lv>KS_MIN&&used<KS_BACK_MAX,openAt=returned?lv:drop;
+    check.equal(G.ks.lv,openAt,'重新开本先核对上一趟断线补偿');
+    check.equal(ksRunBook().n,used+Number(returned));
+    check.equal(G.ks.sup,0);
     check.equal(G.tw.where,0);check.equal(G.tw.next,0);check.ok(!G.tw.beaten.some(Boolean));
     check.ok(!G.tw.skipped.some(Boolean));check.ok(!G.tw.wall);
     check.deepEqual(G.ks.dead,{});check.equal(G.ks.deaths,0);check.equal(G.ks.go,false);
     enterCity();loadGame();
-    check.deepEqual(CH.keystone,{dg:id,lv:Math.max(KS_MIN,drop-1),wk},'每次新开只扣一次');
+    check.deepEqual(CH.keystone,{dg:id,lv:Math.max(KS_MIN,openAt-1),wk},'每次新开只扣一次');
+    check.equal(ksRunBook().n,used+Number(returned),'主动回城不增加退层次数');
   }
 
   // 普通五人本打通：没镇石的满级角色在结算里得到一块
@@ -317,7 +323,7 @@ function exercise(){
   check.equal(SAVE.chars.filter(c=>c.keystone).length,1);
 }
 const file=process.argv[2]||'index.html';
-const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const js=require('./linear-trail.cjs')(file).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 程序');
 const disk=new Map(), localStorage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)};
 const math=Object.create(Math);let seed=907;

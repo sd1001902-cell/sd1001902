@@ -24,7 +24,7 @@ async function passage(id,u,v){
     }
     q.id=id;q.anchor=id;q.safe={...dest};g.camp=[p.x,p.y-70];
     state.id=id;state.visits[id]=true;
-    spawnField(g);fxReset();QLand.releaseYards(id);
+    spawnField(g);fxReset();QLand.releaseYards(id);save();
     CAM.x=p.x;CAM.y=p.y-16;QLand.frame(g);
     banner(id==='wharf'?(u<1250?'晒衣坡':'回信埠'):QPts[id].n,'#ffe2a9',1.6);
   }catch(err){

@@ -111,6 +111,8 @@ function tgCanPull(g,e){
   twGenerate=function(g){
     if(!wild(g))return generate(g);
     const q=g.tw;
+    // 正式入口在团灭弹窗出现前补记同拍全灭的怪组，沿用正常清组逻辑。
+    q.onWipePack=complete;
     // 末击和全队倒下同拍时，原引擎可直接进 wipe，不会再调用这拍的 twTick。
     // 重整前先记完旧队列中整组倒下的敌人，不能让已击败的首领重新出现。
     if(q.loaded)for(const i of q.loaded)if(!q.packs[i].some(e=>e.alive))complete(g,i,true);

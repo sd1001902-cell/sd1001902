@@ -1,4 +1,4 @@
-// 本次试玩从老五获救后开始。所有脚点来自同一地图投影，每次打开从头开始。
+// 云上回信从老五获救后开始。坐标与地面雪山分开，由调用方提供入场和存档。
 const QW=9216,QH=8192,project=(u,v)=>({x:u/.85,y:v/(.85*KY)});
 const QPts=Object.fromEntries([
  ['s10','冰镜湖',0,42],['s04','寒松岭',-1010,186],['s13','接篮台',-3180,-430],
@@ -18,7 +18,7 @@ const CloudRun={visits:0,letter:0,reported:false,inTown:false,metMother:false,se
      banner('重返冰镜湖','#e0f4ff',2);
      if(this.letter===3)toast('回篮到了 · 从渔棚旁回风炉镇看老五');
    }else toast('落在'+QPts[id].n);
-   QL.status()
+   QL.status();QL.save()
  }
 };
 const QL=(()=>{
@@ -46,8 +46,7 @@ const QL=(()=>{
    return [exits[id],upperPath[id]].filter(Boolean)
  }
  let owner=null,offer=null;
- const save=()=>true;
- function party(){}
+ /* 05:storage */
  const colors=[['#536287','#27304d','#ceb287'],['#804b37','#432a2d','#e0be8f'],['#567370','#213e44','#dec693'],['#7a6148','#4e3540','#d8bd83']];
  const faces=new Map();
  function appearance(id,n,palette){
@@ -109,11 +108,8 @@ const QL=(()=>{
  /* 05:floor */
  /* 05:buttons */
  /* 05:talk */
- function enter(){
-   owner=CH;
-   const g=setup('s10');
-   g.player.face=PI;
-   status()
+ function enter(at,field){
+   /* 05:arrival */
  }
  function begin(g){
    const i=g.input;
@@ -234,7 +230,7 @@ const QL=(()=>{
    if(!current())return;
    if(Flight.active)return Flight.announce();
    const q=current(),[a,b]=task();
-   HUD.xp={fr:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=false;
+   HUD.xp={fr:CH.lv>=40?1:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=hasDot();
    HUD.mark=q.dest?[q.dest.x,q.dest.y]:null;
    HUD.track=[{txt:'◇ '+(q.road?q.routeLabel:a)},{txt:q.road?'推摇杆停止寻路':b}]
  }
@@ -299,16 +295,16 @@ const QL=(()=>{
    if(Flight.active)return;
    khReleaseControls();PAUSED=true;
    const view=khSampleChoice(G);
-   popup('云上回信 · 试玩行记',
-    '<div class="note" style="text-align:left;line-height:1.7"><b>冰镜湖　›　寒松岭　›　接篮台</b><br>循脚印西行，F 起飞或跟风，绿圈处按空格降落。落台后可到风轮院帮木匠，穿过接信街去晒衣坡，再从回信埠沿短栈回台。渔棚旁可去风炉镇。<br>点人、点地或按方向键移动。E 交谈或过路口，M 看地图，T 暂离回雪山。<br><b>手印信</b>　'+['还在老五手里','随身带着','已托分信人转交','娘缝的手套送到了风炉镇'][CloudRun.letter]+'<br><b>药花</b>　'+['许婶在坡上晒药','随身带着','已送到药橇旁'][CloudRun.herbs]+'<br>刷新或重开会清空本次试玩。</div>',
+   popup('云上回信 · 山街行记',
+    '<div class="note" style="text-align:left;line-height:1.7"><b>冰镜湖　›　寒松岭　›　接篮台</b><br>循脚印西行，F 起飞或跟风，绿圈处按空格降落。落台后可到风轮院帮木匠，穿过接信街去晒衣坡，再从回信埠沿短栈回台。渔棚旁可去风炉镇。<br>点人、点地或按方向键移动。E 交谈或过路口，M 看地图，T 暂离回雪山。<br><b>手印信</b>　'+['还在老五手里','随身带着','已托分信人转交','娘缝的手套送到了风炉镇'][CloudRun.letter]+'<br><b>药花</b>　'+['许婶在坡上晒药','随身带着','已送到药橇旁'][CloudRun.herbs]+'</div>',
      [{t:'继续',big:1,fn:resume},{t:'看地图',fn:()=>{resume();panel('map')}},
       {t:'视野 · '+KH_SAMPLE_CHOICES[view],fn:()=>{khSampleSet(({standard:'close',close:'wide',wide:'standard'})[view]);resume();toast('已切换至'+KH_SAMPLE_CHOICES[khSampleChoice(G)]+'视野')}},
-      {t:'重开',fn:()=>location.reload()}])
+      /* 05:exit */])
  }
  function show(c){
    if(Flight.active)return;
    c.save();
-   for(const [b,t,h] of [[logBtn(),'试玩行记',false],[formBtn(),onFoot(current().id)?(current().id==='forge'?'回湖':'回台'):'起飞',true]]){
+   for(const [b,t,h] of [[logBtn(),'山街行记',false],[formBtn(),onFoot(current().id)?(current().id==='forge'?'回湖':'回台'):'起飞',true]]){
      rr(c,b.x,b.y,b.w,b.h,5);c.fillStyle=h?'#603814e8':'#092527e6';c.fill();
      c.strokeStyle=h?'#edc06a':'#bcab7b';c.lineWidth=1;c.stroke();
      txt(c,t,b.x+b.w/2,b.y+b.h/2,'600 13px '+FONTS,h?'#ffdc9a':'#b7f2e6','center',1.5)
@@ -379,6 +375,6 @@ const QL=(()=>{
      faded:QLand.faded(),free:QGeo.free(p.x,p.y),ride:!!G.khRide,reported:CloudRun.reported}
  }
  return {enter,gates,walkTo,clip,begin,tick,walk,cancel,hud,status,locked,nav,panel,show,point,release,tap,key,inspect,floor,state,
-   mini:MailMap.mini,region:MailMap.region,sync(){},events(){},down:cancel,follow:()=>false,idle:()=>true,leave(){},promote(){}}
+   mini:MailMap.mini,region:MailMap.region,save,/* 05:transfer */events(){},down:cancel,idle:()=>true,promote(){}}
 })();
 return {QL,QLand,Flight,Beast,QGeo,QPts,CloudRun};

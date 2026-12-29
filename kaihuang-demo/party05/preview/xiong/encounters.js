@@ -60,6 +60,8 @@ function xiongCanPull(g,e){
   twGenerate=function(g){
     if(!wild(g))return originalGenerate(g);
     const q=g.tw;
+    // 正式入口在团灭弹窗出现前补记同拍全灭的怪组，沿用正常清组逻辑。
+    q.onWipePack=completePack;
     q.where=q.retryRoom??q.where??0;q.retryRoom=null;
     q.autoAim=q.autoBoss=null;q.checkAt=q.autoPause=0;q.avoid=new Map();
     q.skipped??=groups.map(()=>false);

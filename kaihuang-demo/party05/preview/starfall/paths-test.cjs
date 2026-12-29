@@ -3,7 +3,7 @@
 // 行进只测通行、指路和钳制，不推进战斗或模拟技能，实战另跑 test.cjs。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),check=require('node:assert/strict');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
-const game=read('../../index.html').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const game=require('../../build.cjs').reference().match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(game,'未找到 05 入口');
 const modules=['habitat','terrain','geometry','encounters','movement','focus'].map(name=>read(name+'.js')).join('\n');
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},

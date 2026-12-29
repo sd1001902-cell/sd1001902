@@ -42,7 +42,8 @@ function adapt(src){
     assert(a>=0&&b>a,'请复核 05 路线片段 '+from);
     change(src.slice(a,b),replacement+'\n    ')
   }
-  change("';(function(){'+suit",JSON.stringify(modules+'\n;(function(){\n'+watch.toString()+'\n')+'+suit');
+  change("(process.env.QA_LINEAR==='1'?require('./linear-trail.cjs')(file,true):fs.readFileSync(file,'utf8')).match","require('../build.cjs').reference().match");
+ change("';(function(){'+suit",JSON.stringify(modules+'\n;(function(){\n'+watch.toString()+'\n')+'+suit');
   change('const env={assert,console,','const env={assert,console,Image:class{set src(v){this.naturalWidth=this.naturalHeight=64;this.complete=true;this.onload?.()}},');
   change('assert.deepEqual([g.dgId,k.dg,k.lv,q.a,q.b,k.limit],[id,id,lv,a,b,720]);',
     'assert.deepEqual([g.dgId,k.dg,k.lv,k.limit],[id,id,lv,720]);');

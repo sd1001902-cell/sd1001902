@@ -2,7 +2,7 @@
 // node tests/keystone-boss-hp-test.cjs [index.html]。内存角色，真实刷怪、召唤与重开。
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const file=process.argv[2]||'index.html';
-const js=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const js=require('./linear-trail.cjs')(file).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(js);
 
 function run(){

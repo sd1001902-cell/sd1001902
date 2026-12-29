@@ -2,7 +2,7 @@
 // 读取实际游戏构建，只使用内存角色。五张地图各走六条支路，核对头领数量、身份、打断与重整。
 const {readFileSync}=require('node:fs'),{Script}=require('node:vm'),check=require('node:assert/strict');
 const file=process.argv[2]||'index.html';
-const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const js=require('./linear-trail.cjs')(file).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check(js?.includes('function twGuardIndex('),'请先构建含秘境头领的游戏入口');
 function exercise(){
   loadGame();KS_ON=true;

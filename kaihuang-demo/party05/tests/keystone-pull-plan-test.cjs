@@ -2,7 +2,7 @@
 // 在临时角色上验证决策边界；不改变正式装备、词缀轮换和存档。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const file=process.argv[2]||'index.html';
-const script=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const script=require('./linear-trail.cjs')(file).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(script?.includes('function ksPullPlan('),'请先运行 node build.cjs');
 const source=fs.readFileSync(__dirname+'/heroic-gear-sim.cjs','utf8');
 const suit=source.slice(source.indexOf('  function outfit('),source.indexOf('  function fight('));

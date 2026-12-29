@@ -71,11 +71,14 @@ const QLand=(()=>{
    }
    return target
  }
- function pull(k){
+ let loadedFlight=false;
+ function pull(k,op){
    if(IMAGES[k])return Promise.resolve(IMAGES[k]);
    if(!queue.has(k)){
-     const im=new Image();im.decoding='async';im.src=SOURCES[k];
-     const waiting=im.decode().then(()=>{
+     const im=new Image();im.decoding='async';
+     const ready=SOURCES[k].startsWith('data:')?(im.src=SOURCES[k],im.decode()):
+       new Promise((ok,no)=>ChapterArt.request(im,SOURCES[k],op,valid=>valid?ok():no(Error('缺少云上地图 '+k))));
+     const waiting=ready.then(()=>{
        const area=yards[k]||tiles.find(t=>t[0]===k);
        if(area)layers.set(k,layer(im,area));
        if(k==='snow')layers.set(k,layer(im,[k,0,0,1260,710,[129,120,134,100]]));
@@ -88,13 +91,17 @@ const QLand=(()=>{
    }
    return queue.get(k)
  }
- async function load(){
+ async function load(op){
    // 山口与接篮台共用山壁。山口在湖边的飞行视野内，首屏就要备好山壁。
-   await Promise.all(['ice','air','hut','props','wheel','snow','massif','glider','pass'].map(pull))
+   const keys=['ice','air','hut','props','wheel','snow','massif','glider','pass'];
+   // 实际网络有延迟。飞行中跨过无法落脚的云海前，务必备好另一侧的地面。
+   if(op)keys.push('base');
+   await Promise.all(keys.map(k=>pull(k,op)));
+   loadedFlight=!!op
  }
- async function prepare(id){
+ async function prepare(id,op){
    const keys=yards[id]?[id]:id==='s13'?['base']:['ice','pass'];
-   await Promise.all(keys.map(pull));
+   await Promise.all(keys.map(k=>pull(k,op)));
  }
  // 过场淡出期间仍会绘制旧场景，切换活动区域后才释放上一幅底图。
  function releaseYards(id){
@@ -114,9 +121,10 @@ const QLand=(()=>{
    CAM.y=(y+clamp(v,q-(LH*.5-116)/z,q+(LH*.5-117)/z))/Y
  }
  function stream(u,half){
+   if(loadedFlight)return;
    for(const [k,x,,w] of tiles){
      const distance=Math.max(x-u,u-x-w)-half;
-     if(distance<1100&&!IMAGES[k]&&!queue.has(k))pull(k).catch(()=>toast('山路载入失败，请重开试玩'));
+     if(distance<1100&&!IMAGES[k]&&!queue.has(k))pull(k).catch(()=>toast('山路载入失败，请重试'));
      if(distance>1700&&IMAGES[k]){delete IMAGES[k];layers.delete(k)}
    }
  }

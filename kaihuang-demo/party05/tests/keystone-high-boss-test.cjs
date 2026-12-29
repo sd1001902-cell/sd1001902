@@ -4,7 +4,7 @@
 const {readFileSync}=require('node:fs'),{Script}=require('node:vm');
 const assert=require('node:assert/strict');
 const file=process.argv[2]||require('node:path').resolve(__dirname,'../index.html');
-const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const js=require('./linear-trail.cjs')(file).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(js,'未找到 05 程序');
 function exercise(){
   loadGame();CH=newChar('seal','human','mage','高层机制');CH.lv=LV_CAP;SAVE.chars=[CH];SAVE.cur=0;

@@ -75,8 +75,9 @@ function approach(cls,tree,role,auto=false){
   twGuide(g,p);assert(!q.aim&&!q.autoAim&&p.target===target,'开战后不追别组');
   console.log(cls,TREE[cls][tree].n,role,'接战距离',distance);
 }
-const script=setup(require,tests,process);
-const program=new vm.Script(script.src.replace('/* party05-end */',()=>modules+'\n('+approach.toString()+')(...args);'));
+// 正式包已装配五图。单图诊断在未装配前挂接一次，避免原地叠加两轮地图覆写。
+const base=require('../../build.cjs').reference().match(/<script>([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
+const program=new vm.Script(base.replace('/* party05-end */',()=>modules+'\n('+approach.toString()+')(...args);'));
 for(const args of [['warrior',1,'dps'],['rogue',0,'dps'],['paladin',1,'heal'],['warrior',0,'tank'],
                    ['mage',0,'dps'],['hunter',1,'dps'],['hunter',2,'dps'],['priest',0,'heal'],['mage',1,'dps',true]]){
   const {env}=setup(require,tests,process);

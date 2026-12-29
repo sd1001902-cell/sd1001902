@@ -57,7 +57,7 @@ function adapt(src){
   // 将当前 VM 的内建对象局部绑定，避免逐帧跨上下文查找。时钟与随机数仍由原测试创建。
   change("function(Math,Date,performance)","function(Math,Date,performance,Number,Array,Object,Set,Map,String,JSON,RegExp)");
   change("})(Math,Date,performance);","})(Math,Date,performance,Number,Array,Object,Set,Map,String,JSON,RegExp);");
-  change("fs.readFileSync(file,'utf8').match", "process.env.QA_HTML.match");
+  change("(process.env.QA_LINEAR==='1'?require('./linear-trail.cjs')(file,true):fs.readFileSync(file,'utf8')).match", "process.env.QA_HTML.match");
   change("';(function(){'+suit",JSON.stringify('\n;(function(){\n'+watch.toString()+'\n')+'+suit');
   change('const env={assert,console,','const env={assert,console,Image:class{set src(v){this.naturalWidth=this.naturalHeight=64;this.complete=true;this.onload?.()}},');
   change('try{Object.assign(realm,env);','try{const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});Object.assign(env.document,{head:el(),createElement:el,querySelector:el});Object.assign(env,{setTimeout,clearTimeout,requestAnimationFrame(){}});Object.assign(realm,env);');

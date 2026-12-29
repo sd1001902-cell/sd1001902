@@ -3,7 +3,7 @@
 // 除建立入场快照、加速最后一组死亡外，全程由内核逐帧移动、选路、拉怪。
 const assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),{Script}=require('node:vm');
 const file=process.argv[2]||require('node:path').resolve(__dirname,'../index.html');
-const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const js=require('./linear-trail.cjs')(file).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(js,'请先构建 05');
 function exercise(){
   loadGame();socWorld();

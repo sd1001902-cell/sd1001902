@@ -1,5 +1,5 @@
 'use strict';
-// 只给云上回信的临时战士装上吊架。沿用 05 盔甲、手套和靴子画笔，落地即恢复手持装备。
+// 雪山与山街的六职业共用吊架。板甲握横杆，皮甲、布甲从翼梁挂双肩背带，落地即恢复手持装备。
 module.exports = function pilot(html){
   function index(text,key){
     const i=text.indexOf(key);
@@ -103,5 +103,19 @@ function paintPilot(c,p,a,x,y,t,z,dir){
     c.restore();
   }
   c.translate(x,y);c.scale(scale,scale);c.rotate(lean);
+  // 皮甲与布甲保留自己的袖口、手势和披风。两端系在同一翼梁上，随倾角转动，背带藏在人物后层。
+  if(open>.01&&p.cls!=='warrior'&&p.cls!=='paladin'){
+    c.save();c.globalAlpha*=open;c.lineCap='round';c.lineJoin='round';
+    for(const side of [-1,1]){
+      const q=wingPoint(39*side,-13),u=q.x*Math.cos(lean)+q.y*Math.sin(lean),v=q.y*Math.cos(lean)-q.x*Math.sin(lean);
+      const loop=side*18;
+      c.beginPath();c.moveTo(u,v);c.lineTo(loop,-39);c.lineTo(side*4,-21);
+      c.lineWidth=2.95;c.strokeStyle='#472819';c.stroke();
+      c.lineWidth=1.15;c.strokeStyle='#f5c078';c.stroke();
+      c.beginPath();c.arc(loop,-39,1.8,0,Math.PI*2);
+      c.fillStyle='#c5773e';c.fill();c.lineWidth=.8;c.strokeStyle='#532c20';c.stroke()
+    }
+    c.restore()
+  }
   drawHuman(c,0,0,a.pilot,{a:dir>0?0:PI,dir,s:.95,t,noShadow:true,mv:0,walk:0,act:''});
 }

@@ -5,7 +5,7 @@ const file=name=>path.join(__dirname,name);
 const read=name=>fs.readFileSync(file(name),'utf8').replace(/\r\n/g,'\n');
 const encoded=name=>fs.readFileSync(file('dist/land/'+name+'.webp')).toString('base64');
 function make(extra=''){
-  let html=read('../../index.html');
+  let html=require('../../build.cjs').reference();
   function swap(from,to){
     const i=html.indexOf(from);
     if(i<0||i!==html.lastIndexOf(from))throw Error('请复核新版 05 入口 '+from.slice(0,60));

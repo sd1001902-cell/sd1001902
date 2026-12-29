@@ -2,7 +2,7 @@
 // node preview/tiangui/focus-test.cjs。构造同一个鲲化波次跨过九凤化茧与重生的时序。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),check=require('node:assert/strict');
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
-const game=read('../../index.html').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const game=require('../../build.cjs').reference().match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(game,'未找到 05 入口');
 const modules=['habitat','terrain','geometry','encounters','movement','focus'].map(name=>read(name+'.js')).join('\n');
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},

@@ -21,6 +21,8 @@ function run(fn){
   loadGame();LW=CSSW=880;LH=CSSH=420;
   sceneFiveMap=buildCity=paintLook=()=>{};
   window.startImpl=(cls='mage')=>{
+    // 每个机制用例独立开局。先正常退出上一局，以免覆盖仍在进行的镇石记录。
+    if(G?.ks)enterCity();
     jadeCharacter(cls);check.ok(ksStart());return G
   };
   window.stepImpl=(n=1)=>{while(n--){tickG(G);metaEvents();G.ev.length=0}};

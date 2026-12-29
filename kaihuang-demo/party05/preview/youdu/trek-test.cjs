@@ -154,4 +154,5 @@ async function run(){
   }catch(e){console.error(errors);throw e}
   finally{await browser.close()}
 }
-run().catch(e=>{console.error(e);process.exitCode=1});
+module.exports=trek;
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1});

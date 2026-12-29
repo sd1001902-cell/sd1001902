@@ -95,8 +95,13 @@ function listFiles() {
     .filter(f=>/\.(?:js|css|html\.in|webp)$/.test(f)).sort();
 }
 
-function compile() {
-  const html = require('./chapters/build.cjs')(expand('page.html.in')).replace('@@PLATE_IDS@@',()=>JSON.stringify(plateIds()));
+function compile(reference=false) {
+  let html = require('./chapters/build.cjs')(expand('page.html.in')).replace('@@PLATE_IDS@@',()=>JSON.stringify(plateIds()));
+  if(!reference){
+    html=require('./live/youdu.cjs')(html);
+    html=require('./live/water.cjs')(html);
+    html=require('./live/atlas.cjs')(html,plateIds());
+  }
   const unused = listFiles().filter(f=>!seen.has(f));
   if (unused.length) throw Error('有文件未参与构建 ' + unused.join(', '));
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
@@ -123,7 +128,10 @@ function chapterPlates(){
   const files=fs.readdirSync(art,{recursive:true}).map(f=>f.split(path.sep).join('/'))
     .filter(f=>/^[a-z0-9_/-]+[.]webp$/i.test(f)&&!f.startsWith('panorama/')).sort();
   if(files.length<327)throw Error('南境或青岚泽地图文件不完整');
-  return files.map(f=>'art/'+f);
+  const extra=['tiangui/art/gorge.webp','tiangui/art/water.webp','starfall/art/pit.webp','jade/art/ruins.webp','jade/art/garden.webp','palace/art/relics.webp','liubo/art/wreck.png'];
+  const mountain=fs.readdirSync(path.join(__dirname,'preview/youdu/art')).filter(f=>f.endsWith('.webp')).sort();
+  if(mountain.length!==12)throw Error('幽都山图层不完整');
+  return files.map(f=>'art/'+f).concat(extra.map(f=>'preview/'+f),mountain.map(f=>'preview/youdu/art/'+f));
 }
 let chapterHash;
 function plateIds(){
@@ -220,4 +228,14 @@ function main() {
   }
   console.log(seen.size+' 个输入文件  index.html '+html.length+' B  SHA-256 '+hash);
 }
-try { main() } catch(e) { console.error(e.message.slice(0,500)); process.exitCode=1 }
+// 仅供本机旧拓扑与专项用例使用，诊断构建不写入发布目录。
+let fixture;
+exports.reference=function(){
+  if(!fixture){
+    seen.clear();maps.clear();
+    const raw=compile(true).toString('utf8').replace('@@ICON@@',iconVer());
+    fixture=raw.replace('@@KHVER@@',createHash('sha256').update(raw).digest('hex').slice(0,12));
+  }
+  return fixture;
+};
+if(require.main===module)try { main() } catch(e) { console.error(e.message.slice(0,500)); process.exitCode=1 }

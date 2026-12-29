@@ -86,7 +86,7 @@ function exercise(){
   check.equal(g.ev.filter(e=>e.k==='twBreach').length,1);
 }
 const file=process.argv[2]||'index.html';
-const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const js=require('./linear-trail.cjs')(file).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 程序');
 const disk=new Map(), localStorage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)};
 const math=Object.create(Math);
@@ -97,7 +97,7 @@ const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},
 new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
 
 const routeCases=[3,4,5].flatMap(a=>[9,10].map(b=>({id:'ruins',a,b,lv:8,wk:2})));
-const runs=require('node:child_process').execFileSync(process.execPath,[require.resolve('./ks-trail-runs.cjs'),JSON.stringify(routeCases)],{env:{...process.env,QA_HTML:file},encoding:'utf8'}).trim().split('\n').map(s=>JSON.parse(s));
+const runs=require('node:child_process').execFileSync(process.execPath,[require.resolve('./ks-trail-runs.cjs'),JSON.stringify(routeCases)],{env:{...process.env,QA_HTML:file,QA_LINEAR:'1'},encoding:'utf8'}).trim().split('\n').map(s=>JSON.parse(s));
 assert.equal(runs.length,6);
 for(const r of runs){
   assert.equal(r.status,'win');assert.equal(r.sup,10000);

@@ -10,7 +10,7 @@ function between(src,start,end){
  return src.slice(i,j);
 }
 function make(){
- let html=read('../../index.html');
+ let html=require('../../build.cjs').reference();
  function swap(from,to){
   const i=html.indexOf(from);
   if(i<0||i!==html.lastIndexOf(from))throw Error('复查 05 入口 '+from.slice(0,50));
@@ -46,6 +46,10 @@ function make(){
  const core=origin('core');
  // 直接沿用本章入场、位移、绕障、寻路与按钮。试玩只拥有自己的进度。
  const parts={
+  storage:'const save=()=>true; function party(){}',
+  arrival:'owner=CH;const g=setup("s10");g.player.face=PI;status()',
+  transfer:'sync(){},follow:()=>false,leave(){},',
+  exit:"{t:'重开',fn:()=>location.reload()}",
   passage:read('passage.js'),
   setup:between(core,' function setup(id,at){',' function travel('),
   clip:between(core,' function clip(g,u){',' function idle('),

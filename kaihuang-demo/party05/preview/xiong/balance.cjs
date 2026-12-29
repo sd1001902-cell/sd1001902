@@ -79,6 +79,7 @@ function explore(){
 function changeRoute(src){
  const change=(needle,next)=>{assert.equal(src.split(needle).length,2,needle.slice(0,100));src=src.replace(needle,()=>next)};
  const span=(from,to,repl)=>{let a=src.indexOf(from),b=src.indexOf(to,a);assert(a>=0&&b>a,from);src=src.slice(0,a)+repl+'\n'+src.slice(b)};
+ change("(process.env.QA_LINEAR==='1'?require('./linear-trail.cjs')(file,true):fs.readFileSync(file,'utf8')).match","require('../build.cjs').reference().match");
  change("';(function(){'+suit",JSON.stringify(modules+'\n;(function(){')+"+suit");
  change('const env={assert,console,','const env={assert,console,Image:class{set src(v){this.naturalWidth=this.naturalHeight=64;this.complete=true;this.onload?.()}},');
  change("assert.deepEqual([g.dgId,k.dg,k.lv,q.a,q.b,k.limit],[id,id,lv,a,b,720]);","assert.deepEqual([g.dgId,k.dg,k.lv,k.limit],[id,id,lv,720]);");

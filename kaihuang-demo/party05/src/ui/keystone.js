@@ -106,33 +106,93 @@ function ksChestPick(back) {
 /* —— 秘境打到一半网页被系统关掉：进本时记下这一把，结算、离开、超时就划掉。下次进城还留着，就把镇石退回原层。
    只记在这台设备，不进存档。分不清网页是谁关的，所以每周最多退两次 —— */
 const KS_RUN=SAVE_KEY+'_ksrun',KS_BACK_MAX=2;
-function ksRunBook(){try{return JSON.parse(localStorage.getItem(KS_RUN))||{}}catch{return {}}}
-function ksRunNote(wk,n,run){try{localStorage.setItem(KS_RUN,JSON.stringify({wk,n,run}))}catch{}}
+// 仅在本机保存本周已用的补偿次数。中断标志单独移除也不会重置次数。
+const KS_BUDGET=KS_RUN+'_budget';
+function ksRunBook(){
+  try{return JSON.parse(localStorage.getItem(KS_RUN)||localStorage.getItem(KS_BUDGET))||{}}catch{return {}}
+}
+function ksRunNote(wk,n,run){
+  try{
+    if(run)localStorage.setItem(KS_BUDGET,JSON.stringify({wk,n}));
+    localStorage.setItem(KS_RUN,JSON.stringify({wk,n,run}));
+    return true
+  }catch{return false}
+}
+function ksRunConfirm(wk,n){
+  if(ksRunNote(wk,n))return true;
+  try{
+    localStorage.setItem(KS_BUDGET,JSON.stringify({wk,n}));
+    localStorage.removeItem(KS_RUN);
+    return true
+  }catch{return false}
+}
 function ksRunEnd(g){
   if(!g?.ks?.run)return;
-  g.ks.run=false;const b=ksRunBook();ksRunNote(b.wk,b.n);
+  // 主动放弃或结算后不能按断线退款。满盘时移除本局记录，沿用开局前已存的次数。
+  const b=ksRunBook();
+  if(!ksRunNote(b.wk,b.n)){
+    try{localStorage.removeItem(KS_RUN)}catch{return}
+  }
+  g.ks.run=false;
 }
 function ksRunBack(ch){
   const b=ksRunBook(),r=b.run,k=ch?.keystone,now=weekKey(Date.now());
   if(!r||r.id!==ch?.id)return '';
   const fresh=khWeekChanged(b.wk,now),wk=fresh?now:b.wk,n=fresh?0:b.n;
+  if(r.refunding&&k?.dg===r.dg&&k.wk===r.wk&&k.lv===r.lv){
+    ksRunConfirm(wk,fresh?0:n+1);return ''
+  }
   // 镇石还是进本时降过的样子才退。在别的设备上又打过，就以那边为准。
   if(!k||k.dg!==r.dg||k.wk!==r.wk||k.lv!==r.lv-1){ksRunNote(wk,n);return ''}
+  if(r.voided){
+    // 地图连首屏都未载入。只撤销本角色这笔预扣，不扣每周的断线补偿。
+    k.lv=r.lv;
+    if(!saveGame()){k.lv--;return '地图未载入，镇石待退回，请腾出空间后回城重试'}
+    ksRunConfirm(wk,n);
+    ksSync(ch);
+    return '上一把秘境未能载入，镇石退回 '+k.lv+' 层'
+  }
   if(n>=KS_BACK_MAX){ksRunNote(wk,n);return '上一把秘境没打完，网页就关了。本周已退过 '+KS_BACK_MAX+' 次，镇石停在 '+k.lv+' 层'}
-  ksRunNote(wk,n+1);k.lv=r.lv;ksSync(ch);
+  // 两个本机键无法同时落盘。先记住待补的一局，再保存镇石，最后确认次数。
+  // 断在第二步和第三步之间时，下次以已经保存的层数收尾，不再发一次。
+  if(!ksRunNote(wk,n,{...r,refunding:true}))return '未能保存断线补偿次数，腾出空间后回城重试';
+  const oldLevel=k.lv;
+  k.lv=r.lv;
+  if(!saveGame()){
+    k.lv=oldLevel;
+    ksRunNote(b.wk,b.n,r);
+    return '未能保存补偿后的镇石，腾出空间后回城重试';
+  }
+  ksRunConfirm(wk,n+1);
+  ksSync(ch);
   return '上一把秘境没打完，网页就关了。镇石退回 '+k.lv+' 层';
 }
 
 /* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
 // 自组读取角色保存的秘境队，保留旧世界队员编号入口供演练。
 function ksStart(team,again) {
-  if (!CH || !ksOpen(CH)) return; ksSync(CH); ksGift();
+  if (!CH || !ksOpen(CH)) return;
+  if(G?.ks?.run||khOtherSave())return false;
+  // 同一设备共用断线次数。选角后先开另一个角色，仍要按旧局的主人核对再登记。
+  const prior=ksRunBook();
+  if(prior.run){
+    const owner=SAVE.chars.find(c=>c?.id===prior.run.id);
+    if(owner)ksRunBack(owner);
+    else ksRunNote(prior.wk,prior.n);
+    if(ksRunBook().run){
+      toast('上次补偿仍待保存，请腾出空间并回城后再试');return false
+    }
+  }
+  ksSync(CH); ksGift();
   const k = CH.keystone; if (!k || !Object.hasOwn(DUNGEON, k.dg)) { toast('还没有镇石'); return }
   const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
+  const b=ksRunBook(),run=lv>KS_MIN;
+  // 先确认本机能登记，再预扣。若主存档写入失败，撤销这次登记。
+  if(run&&!ksRunNote(b.wk,b.n,{id:CH.id,dg,lv,wk:k.wk,voided:0})){
+    toast('无法登记本次秘境，请先腾出存储空间');return false
+  }
   k.lv = Math.max(KS_MIN, lv - 1);
-  if (!saveGame()) { k.lv = lv; return false }
-  const b=ksRunBook(),run=k.lv<lv;      // 2 层不会再降，不用记
-  if(run)ksRunNote(b.wk,b.n,{id:CH.id,dg,lv,wk:k.wk});
+  if (!saveGame()) { k.lv=lv;if(run)ksRunNote(b.wk,b.n,b.run);return false }
   ksLaunch(dg, lv, { aff, own: true, pre: true }, Array.isArray(team) ? team : null,again);
   G.ks.run=run;
   return true;
@@ -307,7 +367,7 @@ function ksPayNow(g){
   try{
     if(k.out){khPalFinish(g);crewAfterRun(g);k.soc=ksSocialAfter(CH,g,k.out)}
   }finally{
-    kcUrgent();k.saved=saveGame();
+    kcUrgent();k.saved=saveGame()&&!k.run;
   }
   return k.out;
 }
@@ -345,7 +405,7 @@ function ksShowResult() {
   const buttons=[];
   if(!k.saved){
     html+='<div class="note bad">本次收获尚未保存，请腾出空间后重试。不会重复发奖。</div>';
-    buttons.push({t:'重试保存',big:1,fn:()=>{kcUrgent();k.saved=saveGame();ksShowResult()}});
+    buttons.push({t:'重试保存',big:1,fn:()=>{kcUrgent();ksRunEnd(g);k.saved=saveGame()&&!k.run;ksShowResult()}});
   }else{
     buttons.push({t:'回城',fn:enterCity});
     const full=ch.bag.length>=khBagCap(ch);

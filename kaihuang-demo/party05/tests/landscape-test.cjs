@@ -13,18 +13,32 @@ if(!district){
     count+=Number(n);
   }
   assert.equal(count,90);
-  console.log('两团本、五秘境共 90 张地形实绘，8 个地标交互前后与贴图缓存通过');
+  console.log('两团本、五个普通本共 90 张地形，另附正式五图 68 处地标实绘与指纹校验通过');
   process.exit(0);
 }
 const {createCanvas,Path2D,Image:NativeImage,GlobalFonts,loadImage}=require('@napi-rs/canvas');
 const root=process.argv[3];
 if(root)fs.mkdirSync(root,{recursive:true});
 // 用实际发布目录的独立 WebP 模拟网页相对路径，缺图或指纹不一致立即失败。
+const plates=new Set(JSON.parse(fs.readFileSync(require('node:path').join(require('node:path').dirname(process.argv[2]||'index.html'),'sw.js'),'utf8').match(/PLATES = new Set\((\[.*?\])\.map/)[1]));
 function Image(){
   const img=new NativeImage(),set=Object.getOwnPropertyDescriptor(NativeImage.prototype,'src').set;
   Object.defineProperty(img,'src',{set(url){
     // 人物和首领可使用随入口打包的内嵌 WebP，地图仍须核对发布文件哈希。
     if(url.startsWith('data:image/webp;base64,'))return set.call(img,url);
+    if(/^(?:art|preview)\/[a-z0-9_/-]+\.(?:webp|png)\?v=[\da-f]{12}$/.test(url)){
+      const [file,tag]=url.split('?v='),path=require('node:path');
+      const bytes=fs.readFileSync(path.join(path.dirname(process.argv[2]||'index.html'),file));
+      assert.equal(tag,require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,12));
+      assert(plates.has(url),url+' 缺少离线指纹');
+      if(file.endsWith('.png')){
+        // 此版本原生画布会把带 caBX 元数据的 PNG 误判为 SVG。测试时无损解码并复核像素。
+        const {PNG}=require('pngjs'),raw=PNG.sync.read(bytes),decoded=PNG.sync.write(raw);
+        assert(PNG.sync.read(decoded).data.equals(raw.data));
+        return set.call(img,decoded)
+      }
+      return set.call(img,bytes)
+    }
     assert.match(url,/^maps\/[0-9a-f]{20}\.webp$/);
     const data=fs.readFileSync(require('node:path').join(require('node:path').dirname(process.argv[2]||'index.html'),url));
     assert(url.includes(require('node:crypto').createHash('sha256').update(data).digest('hex').slice(0,20)));
@@ -217,11 +231,11 @@ async function run(){
   if(district==='tianqing')assert.equal(roomsSeen.size,16);
   for(const dg of KS_DG){
     if(dg!==district)continue;
-    // 秘境使用连续地形，按正式加载器逐张校验哈希及解码，再实绘全部分区。
+    // 普通五人本继续使用连续长图，校验原有区域不变。
     resetPlay();await twLoadArt(dg);
     assert.equal(twArtId,dg);assert(twAtlasArt?.naturalWidth>0);
     for(const url of Object.values(twUrls[dg]))unique.add(url);
-    const g=G=newDungeon(charStats(CH),dg,45119,{ks:{lv:2,aff:['taotie'],trail:[5,10]}});
+    const g=G=newDungeon(charStats(CH),dg,45119,{});
     g.bar=CH.bar;khMountSync(g,CH);hudLayout();g.ev.length=0;afterStage();hudMeta();khBeginControls();
     assert(g.tw);
     const pins=rooms.map(r=>r.at);
@@ -234,12 +248,27 @@ async function run(){
       save(dg+'-'+i,CV);
     }
     assert(pins.length>=8);twReleaseArt();assert(!twArtId&&!twAtlasArt&&!twRealmArt);
+    resetPlay();
+    const a=G=newDungeon(charStats(CH),dg,45119,{ks:{lv:2,aff:['taotie']}});
+    a.bar=CH.bar;khMountSync(a,CH);hudLayout();a.ev.length=0;afterStage();hudMeta();khBeginControls();
+    const map=khAtlas(a);
+    assert.ok(map&&map.load&&map.front);assert.equal(rooms.length,dg==='xuangong'?12:14);
+    await map.load();
+    for(const [i,r] of rooms.entries()){
+      const p=unproj(...r.at);move(p.x,p.y);
+      CAM.x=p.x;CAM.y=p.y-62;VIEW.z=.9;
+      FX.banner=null;FX.shake=0;HUD.mapBig=false;NOW=a.t;FDT=.05;
+      render(a,1);await flush();render(a,1);drawHud(CX,a);
+      assert.equal(CX.getImageData(CV.width/2,CV.height/2,1,1).data[3],255);
+      save('live-'+dg+'-'+i,CV)
+    }
+    resetPlay();assert(!khAtlas(a))
   }
   assert.equal(unique.size,['youdu','tianqing'].includes(district)?16:district==='ruins'?18:10);
   return unique.size;
 }
 // 与浏览器一致，让桥面反复切片时读取静态位图，避免每个切片复制一次原生离屏画布。
-const env={district,Math,Date,assert,canvas:createCanvas,Path2D,Image,
+const env={district,Math,Date,assert,canvas:createCanvas,Path2D,Image,HTMLCanvasElement:class{},flush:()=>new Promise(r=>setTimeout(r,25)),
   createImageBitmap:c=>loadImage(c.toBuffer('image/png')),window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(tag){assert.equal(tag,'canvas');return createCanvas(1,1)}},
   save:(name,img)=>{if(root)fs.writeFileSync(require('node:path').join(root,name+'.png'),img.toBuffer('image/png'))}};

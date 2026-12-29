@@ -25,7 +25,8 @@ function run(){
     check.ok(khMeterTap({x:b.x+b.w/2,y:b.y+b.h/2}));draw();
   }
   function shoot(u,e,n){
-    if(!e.combat){u.x=e.x;u.y=e.y+20;u.target=e.id}
+    // 流波海墟的独立怪组可能隔着船壳。每次攻击前移动到敌人同侧，保留真实视线与伤害检查。
+    if(!e.combat||khAtlas(G)){u.x=u.px=e.x;u.y=u.py=e.y;u.target=e.id}
     G.led.at(u.id,'m_bolt');
     const d=u.dmg;
     dealDmg(G,u,e,n,{nocrit:1,khFrom:'m_bolt'});

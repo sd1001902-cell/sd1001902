@@ -119,7 +119,9 @@ function sim(){
     }
     if(g.result!=='win'||!K.res)return {win:false,wipes,deaths,time:ksTime(g),inTime:false,up:-1,bil,stalled};
     assert.equal(K.res.sup,KS_NEED);
-    assert.deepEqual(clears,[1,3,4].map(i=>[i,DUNGEON[dg].stages[i].boss,+(i===4)]),dg+' 三场首领顺序或结算错误');
+    // 自由图保留双王任意顺序，但必须各一次，且尾王最后击败。
+    const order=typeof khAtlas==='function'&&khAtlas(g)&&clears[0]?.[0]===3?[3,1,4]:[1,3,4];
+    assert.deepEqual(clears,order.map(i=>[i,DUNGEON[dg].stages[i].boss,+(i===4)]),dg+' 三场首领顺序或结算错误');
     return {win:true,wipes,deaths,time:K.res.time,inTime:K.res.inTime,up:K.res.up,bil};
   }
 }

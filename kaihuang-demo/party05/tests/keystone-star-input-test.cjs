@@ -17,7 +17,7 @@ for(const name of ['NotoSansCJK-Regular','NotoSansCJK-Bold','NotoSerifCJK-Regula
   const font='/usr/share/fonts/opentype/noto/'+name+'.ttc';
   if(fs.existsSync(font))GlobalFonts.registerFromPath(font,name.startsWith('NotoSerif')?'Noto Serif SC':'Noto Sans SC');
 }
-const raw=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+const raw=require('./linear-trail.cjs')(file).match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(raw,'没有找到 05 程序');
 function scenes(){
   SND_ON=false;loadGame();SAVE.set.snd=0;SAVE.set.impact=1;initGlow();bakeVignette();

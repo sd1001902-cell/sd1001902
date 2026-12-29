@@ -68,6 +68,7 @@ const Journey=(()=>{
    if(id==='waste'&&CH.khWayBack.layer==='hollow'&&Hollow.unlocked(CH.southV1))return DZONE.hollow[0];
    if(DORDER.includes(id))return DZONE[id][0];
    if(id==='marsh')return CH.qlV1?.id==='sub'?'青岚泽 · 水下':QPts[CH.qlV1?.id]?.n||'青岚泽';
+   if(id==='youshan'&&CH.ridgeV1?.cloud?.active===true)return '幽都山 · 云上回信';
    const k=id==='youshan'?'s':'g';
    return Ridge.QPts[CH.ridgeV1?.last?.[k]?.id]?.n||ZONES[id].n
  }

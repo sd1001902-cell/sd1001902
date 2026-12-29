@@ -1,2 +1,4 @@
-# Frozen offline builds must retain the verified bytes.
-play/*.html binary
+# 旧地址只保留静态跳转，统一使用 UTF-8 LF。
+play/*.html text eol=lf
+play/manifest.json text eol=lf
+index.html text eol=lf

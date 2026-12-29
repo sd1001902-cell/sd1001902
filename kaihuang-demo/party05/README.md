@@ -4,39 +4,34 @@
 
 改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
 
-## 跨组整合版
+## 正式六图 · 2026-12-29
 
-[打开六张地图的试玩入口](preview/index.html) · [在线试玩](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/preview/) · [整合来源与回归](../../docs/kaihuang/team/INTEGRATION.md)。以下试玩各用隔离临时角色，入口游戏单独构建。
+[运行与验收记录](../../docs/kaihuang/team/SIX-LIVE.md) · [地图制作与验收规则](../../docs/kaihuang/PROJECT.md#所有地图的制作与验收标准) · [上次整合历史](../../docs/kaihuang/team/INTEGRATION.md)
 
-重新出包先按各自说明从同一版本构建六张全图，再从 05 运行 `node preview/pack-release.cjs` 和 `node preview/pack-release.cjs --check`，提交 `preview/play` 内的清单与成品。只核对已有包可单独执行后者。地图有变化时一并检查试玩卡片与封面。石庭与残帆滩早期样图保留源码，试玩入口直接提供含这些地区的完整地图。
+正式入口始终是本目录 `index.html`。用原来的角色进入第三章或在集合石开启满级秘境。旧试玩地址自动返回 05。不要在这里写入单图演练角色。
 
-在仓库根目录运行 `node docs/kaihuang/team/regression.cjs --list` 查看完整回归清单。增加用例时请保留参数与变体。05 目录可单独运行 `node tests/zhuolu-escort-test.cjs index.html` 检查护鹿巡逻目标、重新引路与一次性结算。浏览器专项 `node tests/star-scenes-browser.cjs index.html` 默认使用 Chrome，安装了 Edge 时也可设置 `KH_BROWSER_CHANNEL=msedge`。
+| 入口与代码 | 正式行为 |
+| --- | --- |
+| [幽都山](live/youdu.cjs)、[场景交接](chapters/ridge/cloud-bridge.js)、[山街行程](chapters/ridge/letters.js) | 沿用 18 区和 30 项任务。救下第五位驿卒后从冰镜湖上云，回信进度随角色保存。地面回到原雪山，原第四章和回城通道保留 |
+| [五图组装](live/atlas.cjs)、[战场切换](live/engine.js) | 满级镇石开本选中对应新版地图。回城、切图和下一局还原回调。普通五人本与团本保持原规则 |
+| [共享渲染](live/render.cjs)、[通行栅格](live/routes.cjs)、[水域和结算事件](live/water.cjs) | 共用角色和镜头，保留前景遮挡、点地、摇杆、自动寻怪、水线与两张水域图的视线判定。先登记同拍阵亡的整组，再处理团灭 |
+| [凶水泽](preview/xiong/)、[北极天柜](preview/tiangui/)、[星陨遗迹](preview/starfall/)、[黑水玄宫](preview/palace/)、[流波海墟](preview/liubo-full/) | 可任选前两王顺序。第三王和镇压分别判定，允许尾王后补怪。正常结算、装备、镇石和异常中断使用 [正式秘境入口](src/ui/keystone.js) |
+| [地形资源](art/atlas/)、[制作脚本](live/bake.cjs) | 改动原画、分片或地标后，在 05 根目录按五图说明分别运行各自的 `bake.cjs`，再运行 `node live/bake.cjs` 和主构建。同交产物与指纹。日常构建从库中读取成品，无需烘图 |
 
-## 幽都山独立试玩
+`preview/` 目录保留地图源码和本机开发工具。单图的 `build.cjs` 只生成被忽略的 `dist/` 诊断页。正式编译不引入 `play.js`、`isolation.js` 或测试建角逻辑。旧书签页通过 `node preview/pack-release.cjs --check` 核对，若需重建这些静态跳转页可去掉参数。
 
-[雪驿与云上回信](preview/youdu/README.md)默认从松雪驿进入十八区。M 看地图或探访，T 往返冰镜湖的云上故事。可走完救援、战斗与御风，穿过风轮院、接信街和晒衣坡，从回信埠寄药回镇。单文件离线运行，刷新重开，正式入口与存档保持原样。
+用 `node build.cjs --check` 核对入口和离线缓存，`node build.cjs --find 函数名` 查 `src/`，在本表所列目录中查共享模块。仓库根目录执行 `node docs/kaihuang/team/regression.cjs --jobs=3` 跑完整回归。新增回归保留 `-test.cjs` 后缀和所需参数。指定旧 11 区的测试通过 [本地夹具](tests/linear-trail.cjs) 固定原布局。正式五图的当前版本用 [实战](tests/live-atlas-test.cjs)、[首领](tests/live-boss-test.cjs)、[同拍](tests/live-wipe-test.cjs)、[水域](tests/live-water-test.cjs)、[首屏](tests/live-atlas-loading-test.cjs)、[幽都山](tests/live-youdu-test.cjs) 和下列专项复查。
 
-地图开发和返修均先核对[全部地图的制作与验收规则](../../docs/kaihuang/PROJECT.md#全部地图的制作与验收规则)。[凶水泽独立试玩](preview/xiong/README.md)在单独目录构建，使用临时角色，正式入口不载入。
+```sh
+node tests/live-atlas-test.cjs index.html <旧版入口文件>
+node tests/live-atlas-weekly.cjs index.html --jobs=3
+node tests/live-maps-browser.cjs
+node tests/live-youdu-browser.cjs index.html --trek
+node tests/live-youdu-browser.cjs index.html --trek --alt
+node tests/live-youdu-upgrade.cjs <旧版05目录>
+```
 
-## 流波海墟独立试玩
-
-[全境三王](preview/liubo-full/README.md)保留三地样图并补齐夔、千里蟹与鲲。另有 20 层五队八周全自动测试。
-
-[残帆滩、断龙骨和珊瑚浅海](preview/liubo/README.md)同层相通。潮汐改变低滩水深与巡游位置，任何时候都能通行。使用临时五人队，试拉鲛人、绕船舷或开启全自动，镇压满后可以继续探索。正式入口不载入。
-
-## 黑水玄宫独立试玩
-
-[全宫三王](preview/palace/README.md)在同一层开放 12 处地标。蛊雕、九尾狐任选先后，双王后可主动唤醒宫心的猰貐，尾王后仍可补镇压。用临时角色测试手动拉怪、全自动和结算。
-
-[漆玉石庭](preview/jade/README.md)有五组驻守与巡逻，可绕断墙、回拉化蛇、连拉黑水鼍，也可切换全自动寻怪。只使用临时角色，正式入口不载入。
-
-## 星陨遗迹独立试玩
-
-[五区三王试玩](preview/starfall/README.md)从南缘破碎广场出发，外城三条支路影响暗河驻防。沿北壁晶矿往返西崖猿巢和东坡兽栏，击败朱厌与诸怀后进入坑心挑战碎星巨像。临时五人队，单文件离线运行。
-
-## 北极天柜独立试玩
-
-[五区三王试玩](preview/tiangui/README.md)从已校验的正式入口单独生成离线文件。南麓海口经山腰峡谷连通巴蛇冰窟和螭蟠台，双王后可登峰顶天门挑战九凤。使用临时五人队，正式游戏不加载试玩脚本。
+地形回归需要 `@napi-rs/canvas` 和 `pngjs`。浏览器专项需要 `playwright`，使用独立的本地临时角色。安装 Edge 时可设置 `KH_BROWSER_CHANNEL=msedge`。仍可单跑 `node tests/zhuolu-escort-test.cjs index.html` 和 `node tests/star-scenes-browser.cjs index.html` 复查护鹿任务和南境实际画面。
 
 ## 主城、区域地图与世界传送
 

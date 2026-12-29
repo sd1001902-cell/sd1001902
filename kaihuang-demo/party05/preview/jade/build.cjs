@@ -4,7 +4,7 @@ const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8').replace(/\r\n/g,'\n');
 // 单庭和全宫共用入口隔离、视线补丁与青岚泽水深适配。
 function make(extra='',testing=false,scene={}){
-  let html=read('../../index.html');
+  let html=require('../../build.cjs').reference();
   function swap(needle,value){
     const at=html.indexOf(needle);
     if(at<0||at!==html.lastIndexOf(needle))throw Error('05 入口已变化，请核查试玩接入点 '+needle.slice(0,56));

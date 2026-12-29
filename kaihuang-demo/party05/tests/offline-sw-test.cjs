@@ -35,7 +35,7 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
     if(url===ICON)return Promise.resolve(new Response('icon',{headers:{'content-type':'image/png'}}));
     if(server.cut&&url===server.cut)return Promise.resolve(new Response('im',{headers:{'content-type':'image/webp'}}));
     if(server.busy)return Promise.resolve(new Response('',{status:429}));
-    if(url.startsWith(BASE+'maps/')||url.startsWith(BASE+'art/'))return Promise.resolve(new Response('image',{headers:{'content-type':'image/webp'}}));
+    if(url.startsWith(BASE+'maps/')||url.startsWith(BASE+'art/')||url.startsWith(BASE+'preview/'))return Promise.resolve(new Response('image',{headers:{'content-type':url.includes('.png?')?'image/png':'image/webp'}}));
     if(url===INDEX&&server.body)return Promise.resolve({ok:true,status:200,arrayBuffer:server.body});
     if(url===INDEX)return Promise.resolve(server.err?new Response('坏了',{status:502}):new Response(server.page,{status:200}));
     if(url.startsWith(BASE+'audio/'))return Promise.resolve(new Response('mp3:'+url.slice(url.lastIndexOf('/')+1),{status:200}));
@@ -71,7 +71,13 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   const seen=server.hits[INDEX];
   await t.nav(BASE);assert.equal(server.hits[INDEX],seen);assert.equal(server.hits[BASE+'ver.txt'],1);
   const plates=JSON.parse(src.match(/PLATES = new Set\((\[.*?\])\.map/)[1]);
-  const chapter=plates.filter(k=>k.startsWith('art/')&&!k.startsWith('art/ridge/'));
+  const chapter=plates.filter(k=>k.startsWith('preview/')||k.startsWith('art/')&&!k.startsWith('art/ridge/'));
+  const live=chapter.filter(k=>k.startsWith('art/atlas/'));
+  assert.equal(live.length,592);
+  assert.equal(chapter.filter(k=>k.startsWith('preview/youdu/art/')).length,12);
+  const sample=['xiong','tiangui','xuangong','liubo','ruins'].map(id=>live.find(k=>k.startsWith('art/atlas/'+id+'/0.webp?')));
+  assert(sample.every(Boolean));
+  sample.push(chapter.find(k=>k.includes('wreck.png?')));
   assert(chapter.length>10&&chapter.every(k=>/\?v=[a-f0-9]{12}$/.test(k)));
   for(const k of chapter){
     const hash=require('node:crypto').createHash('sha256').update(readFileSync(path.join(__dirname,'..',k.split('?')[0]))).digest('hex').slice(0,12);
@@ -85,7 +91,7 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   });
   const terrain=plates.filter(k=>!cities.includes(k));
   assert(terrain.length>=99);
-  for(const name of new Set([terrain[0],terrain.at(-1),chapter[0],chapter.at(-1),...cities])){
+  for(const name of new Set([terrain[0],terrain.at(-1),chapter[0],chapter.at(-1),...cities,...sample])){
     const url=BASE+name;assert.equal(server.hits[url],undefined,'不预取 '+name);
     await t.get(url);server.net=false;
     assert.equal(await (await t.get(url)).r.text(),'image');assert.equal(server.hits[url],1);server.net=true;
