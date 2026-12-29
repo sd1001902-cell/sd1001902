@@ -1013,15 +1013,17 @@ function render(G, al) {
   c.globalAlpha = 1;
   // 头顶：怪的血条和读条、队友的名字、营地的人、自己的箭头
   const mateNames=[],occupied=[];
+  const foeBars = rqQuiet(G) ? null : khFoeBarLayout(G, list, al, Z);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   for (const [, k, u] of list) {
     if (k === 3) { const [X, Y] = W2S(u.x, u.y), yy = Y - (FIG.height(u.L.B) + FIG.top(u.L) * .3 - 1) * Z * FIG_K; /* 名字和任务记号放在头顶：0.4 换新画法后这里一直按旧的身高算，算出来是空的，名字和 ！？ 都没画出来 */ c.font = '600 10.5px ' + FONT; c.lineWidth = 2.8; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(u.n, X, yy); c.fillStyle = '#e8d8ac'; c.fillText(u.n, X, yy); if (u.mark) { const by = yy - 16 + Math.sin(t * 4) * 2; c.font = '900 27px ' + FONTS; c.lineWidth = 4.5; c.strokeText(u.mark, X, by); c.fillStyle = u.mark === '…' ? '#9a9488' : '#ffd766'; c.fillText(u.mark, X, by); if (u.mark !== '…') LIGHTS.push({ x: X, y: by - 7, r: 22, c: 'gold', a: .5 }) } continue }
     if (k !== 1 || !u.alive || u.swal > 0 || rqQuiet(G)) continue; const [X, Y] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al));
     if (u.team === 1) {
-      if (u.kind === 'boss') continue; const show = u.combat || u.id === P.target || u.hp < u.hpMax, top = Y - (utop(u) + 8) * Z;
-      if (show) { const w = u.elite ? 46 : 34; c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(X - w / 2 - 1, top - 1, w + 2, 6); c.fillStyle = u.elite ? '#d8a030' : '#c0402e'; c.fillRect(X - w / 2, top, w * u.hp / u.hpMax, 4); if (u.stun > 0) { c.font = '600 10px ' + FONT; c.fillStyle = '#ffd766'; c.fillText('晕', X, top - 4) } else if (u.reset) { c.font = '10px ' + FONT; c.fillStyle = '#a89f8c'; c.fillText('脱战', X, top - 4) }
+      const bar = foeBars.get(u.id); if (!bar) continue; khFoeBar(c, bar, P); if (bar.boss) continue;      /* 小血条谁都有（render/foe-bars.js）；首领的读条在上方大血条下面 */
+      const show = u.combat || u.id === P.target || u.hp < u.hpMax, top = bar.top;
+      if (show) { if (u.stun > 0) { c.font = '600 10px ' + FONT; c.fillStyle = '#ffd766'; c.fillText('晕', X + bar.w / 2 + 9, top + 6) } else if (u.reset) { c.font = '10px ' + FONT; c.fillStyle = '#a89f8c'; c.fillText('脱战', X + bar.w / 2 + 14, top + 6) }
         if (u.bc && u.bc.id === 'cast') { const p = u.bc.t / u.bc.dur, ok = u.bc.intr; c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(X - 26, top + 7, 52, 7); c.fillStyle = ok ? '#8a62d8' : '#6a6258'; c.fillRect(X - 25, top + 8, 50 * p, 5); c.font = '600 9px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(u.bc.n, X, top + 23); c.fillStyle = ok ? '#e8dcff' : '#c8c0b0'; c.fillText(u.bc.n, X, top + 23) } }
-      else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; c.font = (u.elite ? '600 ' : '') + '9.5px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.75)'; const s = (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级'; c.strokeText(s, X, top + 4); c.fillStyle = u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd'; c.globalAlpha = .82; c.fillText(s, X, top + 4); c.globalAlpha = 1 }
+      else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; c.font = (u.elite ? '600 ' : '') + '9.5px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.75)'; const s = (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级'; c.strokeText(s, X, top - 5); c.fillStyle = u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd'; c.globalAlpha = .82; c.fillText(s, X, top - 5); c.globalAlpha = 1 }
     }
     else if (u === P) { if(selfMark)continue; const PL = heroLook(P), r=rs(P), yy = Y - (r.rise||0) - (r.rise?r.seatScale:1) * (FIG.height(PL.B) + FIG.top(PL) * .3 + 12) * Z * FIG_K + Math.sin(t * 4) * 2; /* 自己头顶的金箭头：0.4 换画法后按旧身高算成空的，一直没画出来 */ c.fillStyle = '#ffd766'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - 5.5, yy - 7); c.lineTo(X + 5.5, yy - 7); c.lineTo(X, yy); c.closePath(); c.fill(); c.stroke() }
     else {

@@ -82,7 +82,7 @@ function scenes(){
         const x=q.x*k,y=q.y*k;
         return {pointerId:91,preventDefault(){},clientX:ROT?w-y:x,clientY:ROT?x:y};
       }
-      function hit(q){const e=touch(q);onDown(e);onUp(e)}
+      function hit(q){const e=touch(q);onDown(e);onUp({...e,type:'pointerup'})}      // 怪多时抬手才算数，取消事件不算
       function step(){
         for(const u of g.party)if(u.alive){u.hpMax=5e7;u.hp=u.hpMax}      // 只测输入，不让没装备的临时角色先倒
         tickG(g);khStageEvents(g);g.ev.length=0;

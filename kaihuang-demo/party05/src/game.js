@@ -127,6 +127,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include render/crown-dragon.js */
 /* @include render/crown-transit.js */
 /* @include render/raid-cover.js */
+/* @include render/foe-bars.js */
 /* @include render/battle.js */
 /* @include render/telegraphs.js */
 /* @include art/mounts.js */
@@ -150,6 +151,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include ui/hud.js */
 /* @include ui/tactics.js */
 /* @include ui/orders.js */
+/* @include ui/aim.js */
 /* @include ui/guide-five.js */
 /* @include ui/guide-raid.js */
 /* @include ui/guide-loot.js */
