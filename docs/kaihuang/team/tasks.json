@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "snapshot": "389178b0",
+  "snapshot": "aa3fc98c",
   "tasks": [
     {
       "id": "field14",
@@ -322,8 +322,31 @@
       "tests": "原仓工作树干净，待机与跑动、施法图集和脚本均已核对，三张图转制后实测 15 姿态。",
       "merged": "389178b0c686720cf7ed34bf029a96e07e61bfd5",
       "resolution": "原仓独立提交逐文件核对，选择正式素材与逻辑接入，排除演示页。适用范围和验证见 STYLE-LIVE.md。"
+    },
+    {
+      "id": "styletabs",
+      "owner": "总控",
+      "status": "待整合",
+      "title": "幻化时装并排页签，修复成就时装叠甲叠帽，保留职业武器与原有幻化染色。",
+      "branch": "codex/kh-style-tabs",
+      "base": "530fb15297acfdbafb624728e3c9423c1b04f410",
+      "ref": "aa3fc98c1e441dec941fb8fd7c0750ddb854cf65",
+      "scope": [
+        "src/art/fusion.js",
+        "src/art/fusion",
+        "src/ui/vanity.js",
+        "src/ui/wardrobe.js",
+        "src/styles",
+        "tests/dress-ui-test.cjs",
+        "tests/dress-collection-test.cjs",
+        "tests/class-gait-test.cjs",
+        "@character"
+      ],
+      "note": "总控核对完整回归及线上版本",
+      "updated": "2026-12-29T18:08:03.048Z",
+      "tests": "修复时装防具叠绘与入口，专项与 Edge 试穿通过"
     }
   ],
-  "build": "d5170c0cac9a",
-  "integration": "codex/kh-liubo-b"
+  "build": "bf216cd1fd0c",
+  "integration": "codex/kh-style-tabs"
 }

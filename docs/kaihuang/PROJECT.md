@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`2b66fc99`](https://github.com/sd1001902-cell/sd1001902/commit/2b66fc991aa90323cab85c0abfdcb768383cf5a6)。05 入口最近改动 [`2b66fc99`](https://github.com/sd1001902-cell/sd1001902/commit/2b66fc991aa90323cab85c0abfdcb768383cf5a6)，文件哈希 `0a33e29761144d2097744eb674cd9605465953bd`。
+最近游戏提交 2026-12-30 · [`aa3fc98c`](https://github.com/sd1001902-cell/sd1001902/commit/aa3fc98c1e441dec941fb8fd7c0750ddb854cf65)。05 入口最近改动 [`aa3fc98c`](https://github.com/sd1001902-cell/sd1001902/commit/aa3fc98c1e441dec941fb8fd7c0750ddb854cf65)，文件哈希 `32692bf305574646b92c4998daca81daf5f35200`。
 
 05 源码共 633 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 15 层起珠贝巡队三只旋龟护住鲛人，保持四个位置和 16% 镇压。20 层金环小怪生命系数从 2.50 收到 2.40。三王、时限不变。
+本次设计记录 · 角色页可直达时装，切换保留草稿。三套成就时装遮住原防具，保留武器、套装计数与原染色。
 <!-- /kh:auto -->
 
 ## 人物与时装 · 2026-12-30
