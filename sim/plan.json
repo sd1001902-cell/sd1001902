@@ -1,6 +1,6 @@
 {
-"title": "全面测试 perf-lsb,perf-m1a,code-lint,pvp-uf,mobs-port,level3-u1",
-"shards": 4,
+"title": "全面测试 perf-b1a",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,133 +8,107 @@
 },
 "tasks": [
 {
-"name": "perf-lsb__ls_10",
+"name": "perf-b1a__b_0",
 "kind": "py",
-"file": "perf-lsb/load.py",
+"file": "perf-b1a/bgd.py",
 "args": [
-"slow",
-"raid_youdu,raid_tianqing"
+"bell"
 ],
-"sec": 150,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-lsb"
+"KH_JOB": "perf-b1a"
 }
 },
 {
-"name": "perf-lsb__ls_11",
+"name": "perf-b1a__b_1",
 "kind": "py",
-"file": "perf-lsb/load.py",
+"file": "perf-b1a/bgd.py",
 "args": [
-"slow",
-"raid_night,arena"
+"waste1"
 ],
-"sec": 150,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-lsb"
+"KH_JOB": "perf-b1a"
 }
 },
 {
-"name": "perf-lsb__ls_12",
+"name": "perf-b1a__b_2",
 "kind": "py",
-"file": "perf-lsb/load.py",
+"file": "perf-b1a/bgd.py",
 "args": [
-"slow",
-"bg"
+"s05"
 ],
-"sec": 75,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-lsb"
+"KH_JOB": "perf-b1a"
 }
 },
 {
-"name": "perf-m1a__loop",
+"name": "perf-b1a__b_3",
 "kind": "py",
-"file": "perf-m1a/mem.py",
+"file": "perf-b1a/bgd.py",
 "args": [
-"loop",
-"5"
+"fly"
 ],
-"sec": 700,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-m1a"
+"KH_JOB": "perf-b1a"
 }
 },
 {
-"name": "perf-m1a__long_bell",
+"name": "perf-b1a__b_4",
 "kind": "py",
-"file": "perf-m1a/mem.py",
+"file": "perf-b1a/bgd.py",
 "args": [
-"long",
-"bell",
-"3"
+"ks_xiong"
 ],
-"sec": 700,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-m1a"
+"KH_JOB": "perf-b1a"
 }
 },
 {
-"name": "code-lint__lint",
+"name": "perf-b1a__b_5",
 "kind": "py",
-"file": "code-lint/lint.py",
-"args": [],
-"sec": 280,
+"file": "perf-b1a/bgd.py",
+"args": [
+"youdu1"
+],
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "code-lint"
+"KH_JOB": "perf-b1a"
 }
 },
 {
-"name": "pvp-uf__menu_arena",
+"name": "perf-b1a__b_6",
 "kind": "py",
-"file": "pvp-uf/u5.py",
+"file": "perf-b1a/bgd.py",
+"args": [
+"night8"
+],
+"sec": 170,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-b1a"
+}
+},
+{
+"name": "perf-b1a__b_7",
+"kind": "py",
+"file": "perf-b1a/bgd.py",
 "args": [
 "arena"
 ],
-"sec": 80,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-uf"
-}
-},
-{
-"name": "pvp-uf__menu_bg",
-"kind": "py",
-"file": "pvp-uf/u5.py",
-"args": [
-"bg"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-uf"
-}
-},
-{
-"name": "mobs-port__p",
-"kind": "py",
-"file": "mobs-port/port.py",
-"args": [],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-port"
-}
-},
-{
-"name": "level3-u1__skip",
-"kind": "py",
-"file": "level3-u1/skip1.py",
-"args": [],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "level3-u1"
+"KH_JOB": "perf-b1a"
 }
 }
 ]
