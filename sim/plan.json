@@ -1,5 +1,5 @@
 {
-"title": "全面测试 ui1-t667,feel-g1",
+"title": "全面测试 ui1-t932,field2-5a",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,243 +8,205 @@
 },
 "tasks": [
 {
-"name": "ui1-t667__home_667",
+"name": "ui1-t932__home_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "home"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__title_667",
+"name": "ui1-t932__title_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "title"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__city_667",
+"name": "ui1-t932__city_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "city"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__char_667",
+"name": "ui1-t932__char_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "char"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__bag_667",
+"name": "ui1-t932__bag_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "bag"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__skill_667",
+"name": "ui1-t932__skill_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "skill"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__tal_667",
+"name": "ui1-t932__tal_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "tal"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__set_667",
+"name": "ui1-t932__set_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "set"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__dgset_667",
+"name": "ui1-t932__dgset_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "dgset"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__pops_667",
+"name": "ui1-t932__pops_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "pops"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__maps_667",
+"name": "ui1-t932__maps_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "maps"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "ui1-t667__new_667",
+"name": "ui1-t932__new_932",
 "kind": "py",
-"file": "ui1-t667/tour.py",
+"file": "ui1-t932/tour.py",
 "args": [
-"667",
-"375",
+"932",
+"430",
 "new"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t667"
+"KH_JOB": "ui1-t932"
 }
 },
 {
-"name": "feel-g1__g844_waste",
+"name": "field2-5a__road",
 "kind": "py",
-"file": "feel-g1/gest.py",
-"args": [
-"844",
-"390",
-"waste"
-],
-"sec": 50,
+"file": "field2-5a/roadwalk.py",
+"args": [],
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-g1"
+"KH_JOB": "field2-5a"
 }
 },
 {
-"name": "feel-g1__g844_five",
+"name": "field2-5a__load",
 "kind": "py",
-"file": "feel-g1/gest.py",
-"args": [
-"844",
-"390",
-"five"
-],
-"sec": 50,
+"file": "field2-5a/load.py",
+"args": [],
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-g1"
-}
-},
-{
-"name": "feel-g1__g667_waste",
-"kind": "py",
-"file": "feel-g1/gest.py",
-"args": [
-"667",
-"375",
-"waste"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-g1"
-}
-},
-{
-"name": "feel-g1__g1180_five",
-"kind": "py",
-"file": "feel-g1/gest.py",
-"args": [
-"1180",
-"820",
-"five"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-g1"
+"KH_JOB": "field2-5a"
 }
 }
 ]
