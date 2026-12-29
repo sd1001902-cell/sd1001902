@@ -124,6 +124,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include render/crown-aerie.js */
 /* @include render/crown-dragon.js */
 /* @include render/crown-transit.js */
+/* @include render/raid-cover.js */
 /* @include render/battle.js */
 /* @include render/telegraphs.js */
 /* @include art/mounts.js */

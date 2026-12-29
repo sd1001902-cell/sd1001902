@@ -54,6 +54,21 @@ function checkWarnings(){
   assert.equal(pixel(240,88)[3],0,'头顶后面是红圈时不补画');
   assert.ok(pixel(258,150)[0]>120,'红圈轮廓在大招之上');
   khOrCanvas.replay=replay;khOrCanvas.clear();g.zones=[];
+  const group={...g,night:null,party:Array(10).fill(p)};
+  for(const kind of ['circle','cone','line','soak']){
+    const warn={kind,x:0,y:-50/KY,r:60,w:32,len:60,a:0,half:.6,t:1,dur:2};
+    group.zones=[warn];
+    const shape=JSON.stringify(warn);
+    clear();khBossVeil(c,group,...pose);
+    const near=pixel(254,150),far=pixel(284,150);
+    assert.ok(near[3]>far[3]&&far[3]>30&&near[3]<180,kind+' 透明底色随施法推进');
+    assert.equal(near[1]>140,kind==='soak','分摊金色、危险橙红');
+    assert.equal(pixel(310,150)[3],0,'边界外留空');
+    assert.equal(JSON.stringify(warn),shape,'不得改判定参数');
+  }
+  group.zones=[{kind:'circle',x:0,y:-50/KY,r:180,dur:1,t:.5}];
+  clear();khBossVeil(c,group,...pose);
+  assert.equal(pixel(340,150)[3],0,'补色不能外溢出首领范围');
   for(const kind of ['pillar','debt']){
     khSuCanvas.clear();p.khSu={key:'warrior0'};g.night=null;
     khSuCanvas.pulse(g,{kind,u:1,t:2,x:0,y:0});g.t+=.26;

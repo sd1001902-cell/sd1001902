@@ -316,7 +316,7 @@ function khVistaGate(c,x,y,r,horizontal,open,pal){
   c.restore()
 }
 function khVistaAir(c,g,z,pal){
-  if(FX.low)return;
+  if(FX.low||khRaidPressure(g))return;
   const sand=z.reg===3,leaves=z.reg===1&&z.id<4,r=mkRng(749+z.id),t=NOW;
   const [l,a,b]=z.box;
   c.save();c.translate(z.x,z.y);

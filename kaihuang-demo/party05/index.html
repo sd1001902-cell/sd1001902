@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="030d712082ea">
+<meta name="kh-ver" content="b65af6aa05e2">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -40900,34 +40900,38 @@ else c.drawImage(rec.im,x-60*s,y-102*s,128*s,116*s);
 return true
 }
 const khMatePaint={time:-1,used:0,debt:0};
+const khMateFrame={w:168,h:144,ox:84,oy:114};
 function khRaidBrush(c,x,y,L,pose,record,id,lite){
 const {s,t,act,mv,dir,hit,effects}=pose;
 if(!KH_BRUSH4||!(s>0&&s<=2.35)||typeof document==='undefined')return false;
-const low=FX.low,scale=lite?(low?1.25:1.5):(low?1.5:2),w=168,h=144,ox=84,oy=114;
+const low=FX.low,scale=lite?(low?1.25:1.5):(low?1.5:2),{w,h,ox,oy}=khMateFrame;
 let tile=record.mateTile;
 if(!tile||tile.scale!==scale){
 const im=mkCv(w*scale,h*scale),g=im.getContext('2d');
 if(!g)return false;
-if(tile)khPilotFree(tile.im);
+if(tile){khPilotFree(tile.im);khPilotFree(tile.rim?.cv)}
 tile=record.mateTile={im,g,scale}
 }
 const moving=mv>.13,active=!!(act||hit),phase=act?.p||0;
-const fps=lite?(active?12:moving?10:4):(active?(low?12:16):moving?(low?10:14):(low?5:7));
+const raid=lite&&c===CX&&G?.kind==='dungeon'&&G.party.length>=5&&(G.boss?.combat||G.bp?.boss?.combat);
+const busy=raid&&khRaidPressure(G);
+const fps=busy?(active?6:moving?5:2):raid?(active?9:moving?7:3):
+lite?(active?12:moving?10:4):(active?(low?12:16):moving?(low?10:14):(low?5:7));
 const slot=Math.floor(t*fps+(id*.618033989)%1);
-const due=tile.slot!==slot&&(!lite||t-tile.time>=.45/fps);
+const due=tile.slot!==slot&&(!lite||t-tile.time>=(raid ? .8 : .45)/fps);
 const tilt=lite&&c===CX?bpAngle(G):0;
 const steadyTilt=tilt&&G.bp?.tilt===G.bp?.destTilt&&Math.abs(tilt)<=.14;
 const target=lite&&c===CX&&(!tilt||steadyTilt)?s*PXS:0;
 const turn=steadyTilt&&target>=.65&&target<=scale*.90?tilt:0;
 const urgent=(tile.turn||0)!==turn||tile.look!==L||t<tile.time||dir!==tile.dir||moving!==tile.moving||
-effects!==tile.effects||!!hit!==tile.hit||tile.kind!==act?.k||tile.skill!==act?.skill||
+busy!==tile.busy||effects!==tile.effects||!!hit!==tile.hit||tile.kind!==act?.k||tile.skill!==act?.skill||
 tile.charging!==act?.charging||phase<tile.phase||phase>=.5&&tile.phase<.5||
 lite&&act?.k==='cast'&&phase>=.62&&tile.phase<.62;
 let paint=urgent||due;
 if(lite){
 const frame=khMatePaint;
 if(frame.time!==t){frame.used=t>frame.time&&t-frame.time<.25?frame.debt:0;frame.debt=0;frame.time=t}
-const limit=typeof FDT==='number'&&FDT<.024?3:4;
+const limit=raid?2:typeof FDT==='number'&&FDT<.024?3:4;
 if(urgent||tile.waiting&&tile.waitAt!==t){
 paint=true;
 }else if(due&&frame.used>=limit){
@@ -40944,26 +40948,32 @@ g.clearRect(0,0,tile.im.width,tile.im.height);
 g.save();
 tile.turn=turn;
 if(turn){g.translate(ox*scale,oy*scale);g.rotate(turn);g.translate(-ox*scale,-oy*scale)}
-try{FIG.draw(g,ox*scale,oy*scale,L,{...pose,s:tile.unit})}finally{g.restore()}
-Object.assign(tile,{look:L,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
+try{FIG.draw(g,ox*scale,oy*scale,L,{...pose,s:tile.unit,effects:!busy&&effects})}finally{g.restore()}
+tile.rev=(tile.rev||0)+1;
+Object.assign(tile,{look:L,busy,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
 }
+tile.native=native;tile.poseScale=s;tile.paintT=t;tile.px=x;tile.py=y;
+khStampMate(c,tile,x,y,s);
+return true
+}
+function khStampMate(c,tile,x,y,s,im=tile.im){
+const {turn,native,scale}=tile,{w,h,ox,oy}=khMateFrame;
 if(turn){
 const m=c.getTransform(),u=x*m.a+y*m.c+m.e,v=x*m.b+y*m.d+m.f;
 c.save();c.setTransform(1,0,0,1,0,0);
-if(Math.abs(native-tile.unit)<.0005)c.drawImage(tile.im,Math.round(u-ox*scale),Math.round(v-oy*scale));
+if(Math.abs(native-tile.unit)<.0005)c.drawImage(im,Math.round(u-ox*scale),Math.round(v-oy*scale));
 else{
 const factor=native*scale/tile.unit;
-c.drawImage(tile.im,u-ox*factor,v-oy*factor,w*factor,h*factor)
+c.drawImage(im,u-ox*factor,v-oy*factor,w*factor,h*factor)
 }
 c.restore()
 }else if(native&&Math.abs(native-tile.unit)<.0005){
 c.save();c.setTransform(1,0,0,1,0,0);
-c.drawImage(tile.im,Math.round(x*PXS-ox*scale),Math.round(y*PXS-oy*scale));c.restore()
+c.drawImage(im,Math.round(x*PXS-ox*scale),Math.round(y*PXS-oy*scale));c.restore()
 }else{
 const f=s*scale/tile.unit;
-c.drawImage(tile.im,x-ox*f,y-oy*f,w*f,h*f)
+c.drawImage(im,x-ox*f,y-oy*f,w*f,h*f)
 }
-return true
 }
 function drawHuman(c, x, y, L, o) {
 const at = o.at === undefined ? 9 : o.at, a = o.act || '', kind = L.O.act || 'slash', cp = Math.max(0, Math.min(1, o.cp || 0)); let act = null, hit = o.hit || 0;
@@ -47725,7 +47735,7 @@ c.fillStyle=glow;c.fillRect(d*r-6,-10,12,20)
 c.restore()
 }
 function khVistaAir(c,g,z,pal){
-if(FX.low)return;
+if(FX.low||khRaidPressure(g))return;
 const sand=z.reg===3,leaves=z.reg===1&&z.id<4,r=mkRng(749+z.id),t=NOW;
 const [l,a,b]=z.box;
 c.save();c.translate(z.x,z.y);
@@ -48276,7 +48286,7 @@ else if(lite&&c.globalAlpha>=.5)decor(c,z,side,side<0?left:right,t+side,body,tin
 else landmark(c,side<0?left:right,t+side,body,tint);
 c.restore()
 }
-if(!FX.low){
+if(!FX.low&&!khRaidPressure(g)){
 c.globalAlpha=(combat ? .52:.94)*(recede ? .27:1);
 weather(c,soaked?'tide':mode,t,w,h,body,soaked?'#76d8d5':light,id,lite)
 }
@@ -53647,6 +53657,60 @@ return {draw,bridge,map}
 function crownBridgeDraw(c,g){crownTransitArt.bridge(c,g)}
 function crownTransitDraw(c,g,al){crownTransitArt.draw(c,g,al)}
 function crownTransitMap(c,g,m){crownTransitArt.map(c,g,m)}
+function khRaidPressure(g){
+return g?.kind==='dungeon'&&g.party?.length>=5&&(g.boss?.combat||g.bp?.boss?.combat)&&
+(FX.low||khSamplePerf.step>=2)
+}
+const khRaidCover=(()=>{
+function rim(tile) {
+const im=tile.im;
+let a=tile.rim;
+if(!a){
+const cv=mkCv(im.width,im.height),g=cv.getContext('2d');
+if(!g)return null;
+a=tile.rim={cv,g,rev:-1};
+}
+if(a.rev===tile.rev)return a.cv;
+const {cv,g}=a,w=cv.width,h=cv.height,d=Math.max(1,Math.round(tile.unit*2.5));
+g.clearRect(0,0,w,h);
+g.save();
+g.drawImage(im,d,0);g.drawImage(im,-d,0);
+g.drawImage(im,0,d);g.drawImage(im,0,-d);
+g.globalCompositeOperation='source-in';
+g.fillStyle='#d0efff';g.fillRect(0,0,w,h);
+g.globalCompositeOperation='destination-out';g.globalAlpha=.85;g.drawImage(im,0,0);
+g.globalCompositeOperation='source-over';g.globalAlpha=.54;g.drawImage(im,0,0);
+g.restore();
+a.rev=tile.rev;
+return cv
+}
+function mates(c,tiles,x,y,w,h){
+const z=VIEW.z;
+for(const tile of tiles){
+const dx=(tile.px-x)/(.445*w+7*z),dy=(y-tile.py+25*z-.47*h)/(.55*h+9*z);
+if(dx*dx+dy*dy>1)continue;
+const im=rim(tile);
+if(im)khStampMate(c,tile,tile.px,tile.py,tile.poseScale,im)
+}
+}
+function fill(c,z){
+const soak=z.kind==='soak',p=z.dur?clamp(1-z.t/z.dur,0,1):0;
+zonePath(c,z,1);
+c.fillStyle=soak?'rgba(255,192,38,.22)':'rgba(243,44,16,.26)';c.fill();
+zonePath(c,z,Math.max(.05,p));
+c.fillStyle=soak?'rgba(255,218,94,.26)':'rgba(255,96,32,.32)';c.fill()
+}
+function edge(c,z){
+const soak=z.kind==='soak';
+zonePath(c,z,1);
+c.strokeStyle='rgba(35,9,5,.88)';c.lineWidth=4.6;c.stroke();
+c.strokeStyle=soak?'#ffe387':'#ffad53';
+if(soak)c.setLineDash([10,6]);
+c.lineWidth=2.2;c.stroke();
+if(soak)c.setLineDash([])
+}
+return {mates,fill,edge}
+})();
 let CV = null, CX = null, LW = 866, LH = 400, PXS = 2, NOW = 0, FDT = 1 / 60, VIG = null;
 const VIEW = { z: .9 }, CAM = { x: 0, y: 200, sx: 0, sy: 0 };
 const FX = { impact: true, jolt: -1, nextJolt: 0, wave: 0, parts: [], texts: [], decals: [], rings: [], beams: [], feed: [], shake: 0, flash: 0, flashC: '255,255,255', banner: null, toast: null, hint: {}, low: false };
@@ -53755,16 +53819,24 @@ c.clip();c.globalAlpha*=.94;
 c.drawImage(khBossPatch,0,0,width*scale,height*scale,left,top,width,height);
 c.restore()
 }
-function khBossVeil(c,G,x,y,w,h) {
+function khBossVeil(c,G,x,y,w,h,tiles=null) {
 khBossReplay(c,G,x,y,w,h);
-c.save();
-c.beginPath(); c.ellipse(x,y-h*.46,w*.53,h*.56,0,0,TAU); c.clip();
+const raid=G.kind==='dungeon'&&G.party?.length>=5;
+const clip=()=>{c.save();c.beginPath();c.ellipse(x,y-h*.46,w*.53,h*.56,0,0,TAU);c.clip()};
+if(raid&&G.zones.length){
+clip();
+for(const z of G.zones)khRaidCover.fill(c,z);
+c.restore()
+}
+if(tiles)khRaidCover.mates(c,tiles,x,y,w,h);
+clip();
 const n=G.night;
 if(n){
 NT_TERROR.ground(c,G,n,G.boss,G.t,true);
 const edge=(v,col)=>{
 const [X,Y]=W2S(v.x,v.y),r=v.r*VIEW.z;
 c.beginPath();c.ellipse(X,Y,r,r*KY,0,0,TAU);
+if(raid){c.fillStyle=col+'40';c.fill()}
 c.strokeStyle='rgba(26,9,5,.7)';c.lineWidth=4;c.stroke();
 c.strokeStyle=col;c.lineWidth=2;c.stroke()
 };
@@ -53773,6 +53845,7 @@ for(const v of n.manor?.pools||[])edge(v,'#ff5c7b');
 if(n.cast?.sealed&&n.cast.seal)edge(n.cast.seal,'#ffe185')
 }
 for(const z of G.zones) {
+if(raid){khRaidCover.edge(c,z);continue}
 const soak=z.kind==='soak';
 zonePath(c,z,1);
 c.strokeStyle='rgba(26,9,5,.46)'; c.lineWidth=3.6; c.stroke();
@@ -55505,13 +55578,14 @@ return (kind === 'human' ? 74 : 36) * (scale || 1) * khBossSize(u);
 const khFxEnabled = () => typeof khImpactOn !== 'function' || khImpactOn();
 const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1] };
 const KH_POISON_TEXT='#a4ff56';
-function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false) {
+function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
 const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
 const lit=tint && !allyHeal && khFxEnabled(),prefix=lit?'✦'+base:base;
 const col=poison?KH_POISON_TEXT:lit?tint:color;
 const weight=power>0?Math.max(0,Math.log2(n/(235*power))):0;
 const size=Math.min(36,sz+(lit?2:0)+Math.round(4.5*weight));
-const until = allyHeal ? .38 : kind === 'heal' ? .20 : .14;
+const group = compact && !lit && !showAt;
+const until = allyHeal ? (group ? .50 : .38) : kind === 'heal' ? (group ? .34 : .20) : group && kind === 'hit' ? .30 : .14;
 for (let i = a.length-1; i >= 0; i--) {
 const f = a[i];
 if (f.uid !== u.id || f.type !== kind || f.poison!==poison || !!f.boost!==!!lit || f.showAt!==showAt) continue;
@@ -55579,6 +55653,9 @@ FX.wave = w + dt*76; FX.shake *= Math.exp(-dt*15);
 function drainEvents(G) {
 const P = G.player, me = P.id, role = CLS[P.cls].role;
 const beats=khContactTimes(G);
+const compact = G.kind === 'dungeon' && G.party.length >= 5 && (P.combat || G.boss?.combat) &&
+(FX.low || typeof khSamplePerf !== 'undefined' && khSamplePerf.step > 0 ||
+typeof PERF !== 'undefined' && PERF.ema > 22 && PERF.draw > 15);
 FX.impact = khFxEnabled();
 tal2Events(G);
 if (G.kind === 'dungeon') crewEvents(G);
@@ -55597,7 +55674,7 @@ case 'dmg': {
 const t = G.byId[e.t]; if (!t) break;
 const mine = e.s === me, total = e.v + (e.abs || 0);
 if (mine && total > 0) {
-khNumber(t,e.crit?'crit':'hit',total,false,e.khTint,P.pow,beats?.get(e),e.khPoisonText);
+khNumber(t,e.crit?'crit':'hit',total,false,e.khTint,P.pow,beats?.get(e),e.khPoisonText,compact);
 if (FX.impact && e.v > 0) khContact(G,t,e);
 }
 if (t === P) {
@@ -55605,16 +55682,25 @@ if (e.v > 0) khNumber(t,e.av ? 'avoid' : 'loss',e.v);
 else if (e.abs > 0) khNumber(t,'block',e.abs);
 if (e.av && e.v > 0) { FX.flash = Math.max(FX.flash, .28); FX.flashC = '255,50,30'; FX.shake = Math.max(FX.shake, 5) }
 }
-if (e.v > 0 && e.s) burst(...khFxAnchor(t), mine || t === P ? 4 : 2, t.team === 0 ? 'red' : t.def.art[0] === 'shard' || t.mob === 'golem' ? 'cyan' : 'red', 60, 3.5, .25, 0);
+if (e.v > 0 && e.s) {
+const local = mine || t === P;
+if (compact && !local) {
+const r = rs(t);
+if (NOW-r.allySparkAt < .12) break;
+r.allySparkAt = NOW;
+}
+burst(...khFxAnchor(t), local ? 4 : compact ? 1 : 2, t.team === 0 ? 'red' : t.def.art[0] === 'shard' || t.mob === 'golem' ? 'cyan' : 'red', 60, 3.5, .25, 0);
+}
 } break;
 case 'heal': {
 const t = G.byId[e.t]; if (!t || e.v <= 0) break;
 const own = e.s === me || t === P;
-if (own) khNumber(t,'heal',e.v,t !== P && G.party.length > 5,e.khTint);
+if (own) khNumber(t,'heal',e.v,t !== P && G.party.length > 5,e.khTint,0,0,false,compact);
 const r = rs(t);
-if (NOW-r.healAt < .09) break;
+const sparse = compact && !own;
+if (NOW-r.healAt < (sparse ? .24 : .09)) break;
 r.healAt = NOW;
-for (let i = 0; i < (FX.low ? 1 : t === P ? 3 : 2); i++) part({ x: t.x + (Math.random() - .5) * 22, y: t.y + (Math.random() - .5) * 8, z: 8 + Math.random() * 30, vz: 40 + Math.random() * 30, life: .7, r: 4.5, c: 'green' });
+for (let i = 0; i < (FX.low || sparse ? 1 : t === P ? 3 : 2); i++) part({ x: t.x + (Math.random() - .5) * 22, y: t.y + (Math.random() - .5) * 8, z: 8 + Math.random() * 30, vz: 40 + Math.random() * 30, life: .7, r: 4.5, c: 'green' });
 } break;
 case 'mheal': { const t = G.byId[e.t]; if (t) { ftext(t.x, t.y, utop(t), '+' + e.v, '#7fe08a', 14); burst(t.x, t.y, 20, 10, 'green', 60, 5, .6, 50); sfx('heal', .5) } } break;
 case 'miss': { const t = G.byId[e.t]; if (t) ftext(t.x, t.y, 62, e.khGuard==='parry'?'招架':e.khGuard==='dodge'?'闪避':'躲开', '#c0d0e0', 12) } break;
@@ -56697,6 +56783,7 @@ if(G.dgId==='night')ntDistrictCast(G,list,vis);
 else if(G.khLand)khLandProps(G,list,vis);
 anList(list);
 let behindBoss=false, mask=null;
+const paintedMates=G.kind==='dungeon'&&G.party.length>=5?[]:null;
 list.sort((a, b) => a[0] - b[0]);
 for (const [, k, o] of list) {
     if(k===42&&G.pine){PineRender.prop(c,G,o);continue}
@@ -56715,15 +56802,22 @@ else if (o.k === 'gate') { LIGHTS.push({ x: X, y: Y - 50 * Z, r: 150 * Z, c: 'cy
 if(G.ql)QSwim.unit(c,G,o,al,t,dt,o===P?selfMark:null);else drawUnit(c, G, o, al, t, dt, o===P?selfMark:null);
       if(G.pine)PineRender.water(c,G,o,al);
 
+if(paintedMates&&o.kind==='bot'&&o.team===P.team&&o!==P&&o.alive&&!(o.swal>0)){
+const tile=RS.get(o.id)?.mateTile;
+if(tile?.paintT===t)paintedMates.push(tile)
+}
 if(!rqQuiet(G)&&o===P&&P.flags?.khOrT>=2)khOrTrail(c,G,...W2S(pxw,pyw),Z,t);
 if(o.kind==='boss' && o.alive && !o.def.sunk) {
 const ap=anPose(G,o,al), x=lerp(o.px,o.x,al)+(ap?ap.ox:0), y=lerp(o.py,o.y,al)+(ap?ap.oy:0);
 const h=khBossHeight(o), w=khBossWidth(o,1);
 if(focus && o===focus.b)mask={x,y,h,w};
 if(P.alive && !P.swal && pyw<=y && (y-pyw)*KY<h+8 && Math.abs(pxw-x)<w*.55+16)behindBoss=true;
-if(khOrWarning(G)) {
+const lift=paintedMates?.length&&o.combat&&!o.m7down&&!(G.crown&&crownCustom(G,o));
+const warning=khOrWarning(G);
+if(lift||warning) {
 const [bx,by]=W2S(x,y);
-khBossVeil(c,G,bx,by,w*Z,h*Z);
+if(warning)khBossVeil(c,G,bx,by,w*Z,h*Z,lift?paintedMates:null);
+else khRaidCover.mates(c,paintedMates,bx,by,w*Z,h*Z);
 }
 }
 }
@@ -56892,7 +56986,7 @@ return true;
 let khPilotVignette=null;
 function khReleaseMateTiles(){
 for(const r of RS.values())if(r.mateTile){
-khPilotFree(r.mateTile.im);r.mateTile=null;
+khPilotFree(r.mateTile.im);khPilotFree(r.mateTile.rim?.cv);r.mateTile=null;
 }
 khMatePaint.time=-1;khMatePaint.used=khMatePaint.debt=0;
 }

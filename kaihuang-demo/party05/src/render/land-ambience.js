@@ -398,7 +398,7 @@ const khLandAmbience=(()=>{
       else landmark(c,side<0?left:right,t+side,body,tint);
       c.restore()
     }
-    if(!FX.low){
+    if(!FX.low&&!khRaidPressure(g)){
       c.globalAlpha=(combat ? .52:.94)*(recede ? .27:1);
       weather(c,soaked?'tide':mode,t,w,h,body,soaked?'#76d8d5':light,id,lite)
     }

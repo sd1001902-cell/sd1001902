@@ -67,36 +67,41 @@ function khBrush4(c,x,y,L,o){
 // 慢帧会一次跨过几个队友的时间片。合并非关键请求，最长只等下一帧。
 // 为上帧等候的姿态预留名额，避免绘制顺序靠前的队友总是占满。
 const khMatePaint={time:-1,used:0,debt:0};
+const khMateFrame={w:168,h:144,ox:84,oy:114};
 function khRaidBrush(c,x,y,L,pose,record,id,lite){
   const {s,t,act,mv,dir,hit,effects}=pose;
   if(!KH_BRUSH4||!(s>0&&s<=2.35)||typeof document==='undefined')return false;
   // 只调整队友姿态缓存。站位和强制刷新的出手、受击、转向仍逐帧判定。
-  const low=FX.low,scale=lite?(low?1.25:1.5):(low?1.5:2),w=168,h=144,ox=84,oy=114;
+  const low=FX.low,scale=lite?(low?1.25:1.5):(low?1.5:2),{w,h,ox,oy}=khMateFrame;
   let tile=record.mateTile;
   if(!tile||tile.scale!==scale){
     const im=mkCv(w*scale,h*scale),g=im.getContext('2d');
     if(!g)return false;
-    if(tile)khPilotFree(tile.im);
+    if(tile){khPilotFree(tile.im);khPilotFree(tile.rim?.cv)}
     tile=record.mateTile={im,g,scale}
   }
   const moving=mv>.13,active=!!(act||hit),phase=act?.p||0;
-  const fps=lite?(active?12:moving?10:4):(active?(low?12:16):moving?(low?10:14):(low?5:7));
+  // 多人副本首领交战时只减队友中间帧。沿用画质档位，避免单次慢帧引发频繁切换。
+  const raid=lite&&c===CX&&G?.kind==='dungeon'&&G.party.length>=5&&(G.boss?.combat||G.bp?.boss?.combat);
+  const busy=raid&&khRaidPressure(G);
+  const fps=busy?(active?6:moving?5:2):raid?(active?9:moving?7:3):
+    lite?(active?12:moving?10:4):(active?(low?12:16):moving?(low?10:14):(low?5:7));
   const slot=Math.floor(t*fps+(id*.618033989)%1);
   // 强制刷新刚发生时，避免下一个时间片再次重画相同姿势。时间片编号仍按角色错开。
-  const due=tile.slot!==slot&&(!lite||t-tile.time>=.45/fps);
+  const due=tile.slot!==slot&&(!lite||t-tile.time>=(raid ? .8 : .45)/fps);
   const tilt=lite&&c===CX?bpAngle(G):0;
   const steadyTilt=tilt&&G.bp?.tilt===G.bp?.destTilt&&Math.abs(tilt)<=.14;
   const target=lite&&c===CX&&(!tilt||steadyTilt)?s*PXS:0;
   const turn=steadyTilt&&target>=.65&&target<=scale*.90?tilt:0;
   const urgent=(tile.turn||0)!==turn||tile.look!==L||t<tile.time||dir!==tile.dir||moving!==tile.moving||
-     effects!==tile.effects||!!hit!==tile.hit||tile.kind!==act?.k||tile.skill!==act?.skill||
+     busy!==tile.busy||effects!==tile.effects||!!hit!==tile.hit||tile.kind!==act?.k||tile.skill!==act?.skill||
      tile.charging!==act?.charging||phase<tile.phase||phase>=.5&&tile.phase<.5||
      lite&&act?.k==='cast'&&phase>=.62&&tile.phase<.62;
   let paint=urgent||due;
   if(lite){
     const frame=khMatePaint;
     if(frame.time!==t){frame.used=t>frame.time&&t-frame.time<.25?frame.debt:0;frame.debt=0;frame.time=t}
-    const limit=typeof FDT==='number'&&FDT<.024?3:4;
+    const limit=raid?2:typeof FDT==='number'&&FDT<.024?3:4;
     // 首次绘制、出手、受击、转向、施法释放以及上一帧已等候的姿态直接画。
     // 采用当前动作参数，不补画错过的中间帧。脚点、护盾和预警每帧照旧。
     if(urgent||tile.waiting&&tile.waitAt!==t){
@@ -116,26 +121,33 @@ function khRaidBrush(c,x,y,L,pose,record,id,lite){
     g.save();
     tile.turn=turn;
     if(turn){g.translate(ox*scale,oy*scale);g.rotate(turn);g.translate(-ox*scale,-oy*scale)}
-    try{FIG.draw(g,ox*scale,oy*scale,L,{...pose,s:tile.unit})}finally{g.restore()}
-    Object.assign(tile,{look:L,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
+    try{FIG.draw(g,ox*scale,oy*scale,L,{...pose,s:tile.unit,effects:!busy&&effects})}finally{g.restore()}
+    tile.rev=(tile.rev||0)+1;
+    Object.assign(tile,{look:L,busy,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
   }
+  tile.native=native;tile.poseScale=s;tile.paintT=t;tile.px=x;tile.py=y;
+  khStampMate(c,tile,x,y,s);
+  return true
+}
+// 同尺寸轮廓复用本帧贴图的镜头投影、脚点和像素取整，不再调用 FIG.draw。
+function khStampMate(c,tile,x,y,s,im=tile.im){
+  const {turn,native,scale}=tile,{w,h,ox,oy}=khMateFrame;
   if(turn){
     const m=c.getTransform(),u=x*m.a+y*m.c+m.e,v=x*m.b+y*m.d+m.f;
     c.save();c.setTransform(1,0,0,1,0,0);
-    if(Math.abs(native-tile.unit)<.0005)c.drawImage(tile.im,Math.round(u-ox*scale),Math.round(v-oy*scale));
+    if(Math.abs(native-tile.unit)<.0005)c.drawImage(im,Math.round(u-ox*scale),Math.round(v-oy*scale));
     else{
       const factor=native*scale/tile.unit;
-      c.drawImage(tile.im,u-ox*factor,v-oy*factor,w*factor,h*factor)
+      c.drawImage(im,u-ox*factor,v-oy*factor,w*factor,h*factor)
     }
     c.restore()
   }else if(native&&Math.abs(native-tile.unit)<.0005){
     c.save();c.setTransform(1,0,0,1,0,0);
-    c.drawImage(tile.im,Math.round(x*PXS-ox*scale),Math.round(y*PXS-oy*scale));c.restore()
+    c.drawImage(im,Math.round(x*PXS-ox*scale),Math.round(y*PXS-oy*scale));c.restore()
   }else{
     const f=s*scale/tile.unit;
-    c.drawImage(tile.im,x-ox*f,y-oy*f,w*f,h*f)
+    c.drawImage(im,x-ox*f,y-oy*f,w*f,h*f)
   }
-  return true
 }
 function drawHuman(c, x, y, L, o) {
   const at = o.at === undefined ? 9 : o.at, a = o.act || '', kind = L.O.act || 'slash', cp = Math.max(0, Math.min(1, o.cp || 0)); let act = null, hit = o.hit || 0;

@@ -40,7 +40,20 @@ function run(){
     const b=HUD.btn[exec];assert.deepEqual(rings.pop(),[b.x,b.y,b.r,n]);assert.equal(p.cp,n)
   }
   assert.equal(JSON.stringify(HUD.btn),original);
-  fxReset();assert.ok(!rs(a).mateTile);
+  // 轮廓取自队友当前姿态。不同帧只刷新内容，镜头与位置不参加缓存键。
+  const point=[tile.px,tile.py,180,105],remote=rs(others[1]).mateTile;
+  const stamp=khStampMate,seen=[];
+  khStampMate=(c,v,x,y,s,image)=>{seen.push([v,x,y,s,image]);stamp(c,v,x,y,s,image)};
+  khRaidCover.mates(CX,[remote],tile.px+500,tile.py,180,105);
+  assert.equal(seen.length,0,'远处队友不重贴');
+  khRaidCover.mates(CX,[tile],...point);
+  const rim=tile.rim.cv,rev=tile.rim.rev;
+  assert.deepEqual(seen.pop(),[tile,tile.px,tile.py,tile.poseScale,rim]);
+  assert.ok(rim.getContext('2d').getImageData(0,0,rim.width,rim.height).data.some((v,i)=>i%4===3&&v>0));
+  drawPose(7,slash);khRaidCover.mates(CX,[tile],tile.px,tile.py,180,105);
+  assert.ok(tile.rim.rev>rev&&tile.rev===tile.rim.rev&&tile.rim.cv===rim,'跟随最新姿态且复用画布');
+  khStampMate=stamp;
+  fxReset();assert.ok(!rs(a).mateTile);assert.equal(rim.width,1);
   console.log('通过 · 十人队角色复用、动作刷新、名字避让、处决键连击点')
 }
 const src=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];

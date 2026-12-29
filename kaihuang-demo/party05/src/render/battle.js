@@ -119,17 +119,26 @@ function khBossReplay(c,g,x,y,w,h){
   c.drawImage(khBossPatch,0,0,width*scale,height*scale,left,top,width,height);
   c.restore()
 }
-// 大体型遮住地面时，沿原来的预警线补描轮廓，保留原来的分摊颜色。
-function khBossVeil(c,G,x,y,w,h) {
+// 大体型遮住地面时，多人副本同时补回透明底色和读条进度，轮廓压在队友之上。
+function khBossVeil(c,G,x,y,w,h,tiles=null) {
   khBossReplay(c,G,x,y,w,h);
-  c.save();
-  c.beginPath(); c.ellipse(x,y-h*.46,w*.53,h*.56,0,0,TAU); c.clip();
+  const raid=G.kind==='dungeon'&&G.party?.length>=5;
+  // 先补扇形、直线和圆形底色，再透出队友，最上层保留连续的安全边界。
+  const clip=()=>{c.save();c.beginPath();c.ellipse(x,y-h*.46,w*.53,h*.56,0,0,TAU);c.clip()};
+  if(raid&&G.zones.length){
+    clip();
+    for(const z of G.zones)khRaidCover.fill(c,z);
+    c.restore()
+  }
+  if(tiles)khRaidCover.mates(c,tiles,x,y,w,h);
+  clip();
   const n=G.night;
   if(n){
     NT_TERROR.ground(c,G,n,G.boss,G.t,true);
     const edge=(v,col)=>{
       const [X,Y]=W2S(v.x,v.y),r=v.r*VIEW.z;
       c.beginPath();c.ellipse(X,Y,r,r*KY,0,0,TAU);
+      if(raid){c.fillStyle=col+'40';c.fill()}
       c.strokeStyle='rgba(26,9,5,.7)';c.lineWidth=4;c.stroke();
       c.strokeStyle=col;c.lineWidth=2;c.stroke()
     };
@@ -138,6 +147,7 @@ function khBossVeil(c,G,x,y,w,h) {
     if(n.cast?.sealed&&n.cast.seal)edge(n.cast.seal,'#ffe185')
   }
   for(const z of G.zones) {
+    if(raid){khRaidCover.edge(c,z);continue}
     const soak=z.kind==='soak';
     zonePath(c,z,1);
     c.strokeStyle='rgba(26,9,5,.46)'; c.lineWidth=3.6; c.stroke();
@@ -250,7 +260,7 @@ function utop(u) {
 const khFxEnabled = () => typeof khImpactOn !== 'function' || khImpactOn();
 const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1] };
 const KH_POISON_TEXT='#a4ff56';
-function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false) {
+function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
   // 短时间同类数字合并，毒伤和物理伤害分开，暴击单列，保留第一次的起点和寿命。
   const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
   const lit=tint && !allyHeal && khFxEnabled(),prefix=lit?'✦'+base:base;
@@ -258,7 +268,9 @@ function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false) {
   // 单次出手按自身强度折算分量。普攻和小跳维持原字号，每翻倍大约增四号。
   const weight=power>0?Math.max(0,Math.log2(n/(235*power))):0;
   const size=Math.min(36,sz+(lit?2:0)+Math.round(4.5*weight));
-  const until = allyHeal ? .38 : kind === 'heal' ? .20 : .14;
+  // 多人战斗吃紧时只延长普通跳字的累加窗口，暴击、强化和定时命中保持原节奏。
+  const group = compact && !lit && !showAt;
+  const until = allyHeal ? (group ? .50 : .38) : kind === 'heal' ? (group ? .34 : .20) : group && kind === 'hit' ? .30 : .14;
   for (let i = a.length-1; i >= 0; i--) {
     const f = a[i];
     if (f.uid !== u.id || f.type !== kind || f.poison!==poison || !!f.boost!==!!lit || f.showAt!==showAt) continue;
@@ -330,6 +342,9 @@ function khCamera(dt) {
 function drainEvents(G) {
   const P = G.player, me = P.id, role = CLS[P.cls].role;
   const beats=khContactTimes(G);
+  const compact = G.kind === 'dungeon' && G.party.length >= 5 && (P.combat || G.boss?.combat) &&
+    (FX.low || typeof khSamplePerf !== 'undefined' && khSamplePerf.step > 0 ||
+      typeof PERF !== 'undefined' && PERF.ema > 22 && PERF.draw > 15);
   FX.impact = khFxEnabled();
   tal2Events(G);      /* 天赋第二层以后的事件（42_tal2fx.js） */
   if (G.kind === 'dungeon') crewEvents(G);      /* 子：队友犯了错头顶冒一句（67_party.js） */
@@ -348,7 +363,7 @@ function drainEvents(G) {
       const t = G.byId[e.t]; if (!t) break;
       const mine = e.s === me, total = e.v + (e.abs || 0);
       if (mine && total > 0) {
-        khNumber(t,e.crit?'crit':'hit',total,false,e.khTint,P.pow,beats?.get(e),e.khPoisonText);
+        khNumber(t,e.crit?'crit':'hit',total,false,e.khTint,P.pow,beats?.get(e),e.khPoisonText,compact);
         if (FX.impact && e.v > 0) khContact(G,t,e);
       }
       if (t === P) {
@@ -356,16 +371,26 @@ function drainEvents(G) {
         else if (e.abs > 0) khNumber(t,'block',e.abs);
         if (e.av && e.v > 0) { FX.flash = Math.max(FX.flash, .28); FX.flashC = '255,50,30'; FX.shake = Math.max(FX.shake, 5) }
       }
-      if (e.v > 0 && e.s) burst(...khFxAnchor(t), mine || t === P ? 4 : 2, t.team === 0 ? 'red' : t.def.art[0] === 'shard' || t.mob === 'golem' ? 'cyan' : 'red', 60, 3.5, .25, 0);
+      if (e.v > 0 && e.s) {
+        // 队友集火同一目标时共用一簇火花，自己造成或承受的打击照常显示。
+        const local = mine || t === P;
+        if (compact && !local) {
+          const r = rs(t);
+          if (NOW-r.allySparkAt < .12) break;
+          r.allySparkAt = NOW;
+        }
+        burst(...khFxAnchor(t), local ? 4 : compact ? 1 : 2, t.team === 0 ? 'red' : t.def.art[0] === 'shard' || t.mob === 'golem' ? 'cyan' : 'red', 60, 3.5, .25, 0);
+      }
     } break;
     case 'heal': {
       const t = G.byId[e.t]; if (!t || e.v <= 0) break;
       const own = e.s === me || t === P;
-      if (own) khNumber(t,'heal',e.v,t !== P && G.party.length > 5,e.khTint);
+      if (own) khNumber(t,'heal',e.v,t !== P && G.party.length > 5,e.khTint,0,0,false,compact);
       const r = rs(t);
-      if (NOW-r.healAt < .09) break;
+      const sparse = compact && !own;
+      if (NOW-r.healAt < (sparse ? .24 : .09)) break;
       r.healAt = NOW;
-      for (let i = 0; i < (FX.low ? 1 : t === P ? 3 : 2); i++) part({ x: t.x + (Math.random() - .5) * 22, y: t.y + (Math.random() - .5) * 8, z: 8 + Math.random() * 30, vz: 40 + Math.random() * 30, life: .7, r: 4.5, c: 'green' });
+      for (let i = 0; i < (FX.low || sparse ? 1 : t === P ? 3 : 2); i++) part({ x: t.x + (Math.random() - .5) * 22, y: t.y + (Math.random() - .5) * 8, z: 8 + Math.random() * 30, vz: 40 + Math.random() * 30, life: .7, r: 4.5, c: 'green' });
     } break;
     case 'mheal': { const t = G.byId[e.t]; if (t) { ftext(t.x, t.y, utop(t), '+' + e.v, '#7fe08a', 14); burst(t.x, t.y, 20, 10, 'green', 60, 5, .6, 50); sfx('heal', .5) } } break;
     case 'miss': { const t = G.byId[e.t]; if (t) ftext(t.x, t.y, 62, e.khGuard==='parry'?'招架':e.khGuard==='dodge'?'闪避':'躲开', '#c0d0e0', 12) } break;
@@ -878,6 +903,7 @@ function render(G, al) {
   else if(G.khLand)khLandProps(G,list,vis);
   anList(list);      /* 攻击动作里立着的特效（晶刺、水柱、落羽）和打在人身上的（咬、爪痕），跟人一起按远近排（41_anim.js） */
   let behindBoss=false, mask=null;
+  const paintedMates=G.kind==='dungeon'&&G.party.length>=5?[]:null;
   list.sort((a, b) => a[0] - b[0]);
   for (const [, k, o] of list) {
     if(k===41){rqProp(c,G,o,Z);continue}
@@ -893,15 +919,22 @@ function render(G, al) {
       else if (o.k === 'gate') { LIGHTS.push({ x: X, y: Y - 50 * Z, r: 150 * Z, c: 'cyan', a: .5 + Math.sin(t * 1.6) * .1 }); if (!FX.low && Math.random() < dt * 8) part({ x: o.x + (Math.random() - .5) * 80, y: o.y + 4, z: 10 + Math.random() * 70, vz: 30, life: 1.2, r: 3, c: 'cyan' }) }
     } else if (k === 1) {
       drawUnit(c, G, o, al, t, dt, o===P?selfMark:null);
+      if(paintedMates&&o.kind==='bot'&&o.team===P.team&&o!==P&&o.alive&&!(o.swal>0)){
+        const tile=RS.get(o.id)?.mateTile;
+        if(tile?.paintT===t)paintedMates.push(tile)
+      }
       if(!rqQuiet(G)&&o===P&&P.flags?.khOrT>=2)khOrTrail(c,G,...W2S(pxw,pyw),Z,t);
       if(o.kind==='boss' && o.alive && !o.def.sunk) {
         const ap=anPose(G,o,al), x=lerp(o.px,o.x,al)+(ap?ap.ox:0), y=lerp(o.py,o.y,al)+(ap?ap.oy:0);
         const h=khBossHeight(o), w=khBossWidth(o,1);
         if(focus && o===focus.b)mask={x,y,h,w};
         if(P.alive && !P.swal && pyw<=y && (y-pyw)*KY<h+8 && Math.abs(pxw-x)<w*.55+16)behindBoss=true;
-        if(khOrWarning(G)) {
+        const lift=paintedMates?.length&&o.combat&&!o.m7down&&!(G.crown&&crownCustom(G,o));
+        const warning=khOrWarning(G);
+        if(lift||warning) {
           const [bx,by]=W2S(x,y);
-          khBossVeil(c,G,bx,by,w*Z,h*Z);
+          if(warning)khBossVeil(c,G,bx,by,w*Z,h*Z,lift?paintedMates:null);
+          else khRaidCover.mates(c,paintedMates,bx,by,w*Z,h*Z);
         }
       }
     }
@@ -1074,7 +1107,7 @@ function khPilotNumber(c,f,x,y,px){
 let khPilotVignette=null;
 function khReleaseMateTiles(){
   for(const r of RS.values())if(r.mateTile){
-    khPilotFree(r.mateTile.im);r.mateTile=null;
+    khPilotFree(r.mateTile.im);khPilotFree(r.mateTile.rim?.cv);r.mateTile=null;
   }
   khMatePaint.time=-1;khMatePaint.used=khMatePaint.debt=0;
 }
