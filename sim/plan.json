@@ -1,5 +1,5 @@
 {
-"title": "全面测试 ui1-t932,field2-5a",
+"title": "全面测试 ui1-t1180,gear-ui1d,raidmap-q6",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,205 +8,210 @@
 },
 "tasks": [
 {
-"name": "ui1-t932__home_932",
+"name": "ui1-t1180__home_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "home"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__title_932",
+"name": "ui1-t1180__title_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "title"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__city_932",
+"name": "ui1-t1180__city_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "city"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__char_932",
+"name": "ui1-t1180__char_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "char"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__bag_932",
+"name": "ui1-t1180__bag_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "bag"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__skill_932",
+"name": "ui1-t1180__skill_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "skill"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__tal_932",
+"name": "ui1-t1180__tal_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "tal"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__set_932",
+"name": "ui1-t1180__set_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "set"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__dgset_932",
+"name": "ui1-t1180__dgset_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "dgset"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__pops_932",
+"name": "ui1-t1180__pops_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "pops"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__maps_932",
+"name": "ui1-t1180__maps_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "maps"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "ui1-t932__new_932",
+"name": "ui1-t1180__new_1180",
 "kind": "py",
-"file": "ui1-t932/tour.py",
+"file": "ui1-t1180/tour.py",
 "args": [
-"932",
-"430",
+"1180",
+"820",
 "new"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t932"
+"KH_JOB": "ui1-t1180"
 }
 },
 {
-"name": "field2-5a__road",
+"name": "gear-ui1d__c1180",
 "kind": "py",
-"file": "field2-5a/roadwalk.py",
-"args": [],
-"sec": 100,
+"file": "gear-ui1d/ui_c.py",
+"args": [
+"1180",
+"820"
+],
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-5a"
+"KH_JOB": "gear-ui1d"
 }
 },
 {
-"name": "field2-5a__load",
+"name": "raidmap-q6__ho2_tianqing",
 "kind": "py",
-"file": "field2-5a/load.py",
-"args": [],
-"sec": 120,
+"file": "raidmap-q6/hots.py",
+"args": [
+"tianqing"
+],
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-5a"
+"KH_JOB": "raidmap-q6"
 }
 }
 ]
