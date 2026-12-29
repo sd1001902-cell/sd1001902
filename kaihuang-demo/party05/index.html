@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b7bfe604a9c0">
+<meta name="kh-ver" content="d802490cb503">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -55017,6 +55017,44 @@ if(soak)c.setLineDash([])
 }
 return {mates,fill,edge}
 })();
+const KH_FOE_BAR = { gap: 8, rows: 5 };
+const khFoeSeen = new Map(); let khFoeGame = null;
+function khFoeAway(g, u) {
+return !!g.crown && (u.mob === 'nt_witch' ? crownCustom(g, u) : !u.combat && (crownCustom(g, u) || crownOuterShadow(g, u)));
+}
+function khFoeBarLayout(g, list, al, z) {
+if (khFoeGame !== g) { khFoeGame = g; khFoeSeen.clear() }
+const row = [], out = new Map(), put = [];
+for (const [, k, u] of list) {
+if (k !== 1 || u.team !== 1 || !u.alive || u.swal > 0 || u.def?.sunk || u.fly || u.m7down || khFoeAway(g, u)) continue;
+const boss = u.kind === 'boss', [x, y] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al));
+if (y < (boss ? 46 : 8) || x < -16 || x > LW + 16) continue;
+row.push({ u, boss, x, y: y - ((boss ? khBossHeight(u) : utop(u)) + 8) * z, w: boss ? clamp(khBossWidth(u, z) * .5, 60, 92) : u.elite ? 46 : 36, h: boss ? 6.5 : 5 });
+}
+row.sort((a, b) => b.boss - a.boss || a.u.id - b.u.id);
+for (const q of row) {
+if (q.boss) q.y = Math.max(q.y, q.u.combat ? 64 : 14);
+const s = khFoeSeen.get(q.u.id) || { row: 0, lift: 0, hp: 1, first: 1 };
+const free = (n, pad) => put.every(p => Math.abs(p.x - q.x) >= (p.w + q.w) / 2 + 2 + pad || Math.abs(p.at - (q.y - n * KH_FOE_BAR.gap)) >= KH_FOE_BAR.gap - .5 + pad * .4);
+let n = 0; while (n < s.row && !free(n, 5)) n++;
+if (n === s.row) while (n < KH_FOE_BAR.rows && !free(n, 0)) n++;
+s.row = n; const to = n * KH_FOE_BAR.gap; s.lift = s.first ? to : s.lift + (to - s.lift) * .22; s.first = 0;
+khFoeSeen.set(q.u.id, s); q.s = s; q.at = q.y - to; put.push(q); q.top = q.y - s.lift; out.set(q.u.id, q);
+}
+return out;
+}
+function khFoeBar(c, q, P) {
+const { u, x, top, w, h, s, boss } = q, k = clamp(u.hp / u.hpMax, 0, 1), L = x - w / 2, mine = u.id === P.target, hot = u.combat || k < 1 || mine;
+s.hp = s.hp > k ? Math.max(k, s.hp - FDT * .8) : k;
+if (khAim?.show && khAim.list.some(a => a.u === u)) return;
+c.globalAlpha = hot ? 1 : .74;
+c.fillStyle = 'rgba(10,8,7,.88)'; c.fillRect(L - 1.5, top - 1.5, w + 3, h + 3);
+if (s.hp > k + .003) { c.fillStyle = '#ffe3b8'; c.fillRect(L, top, w * s.hp, h) }
+c.fillStyle = boss ? '#e0382a' : u.elite ? '#e2a02e' : '#d9432f'; c.fillRect(L, top, w * k, h);
+c.fillStyle = 'rgba(255,255,255,.24)'; c.fillRect(L, top, w * k, h * .34);
+if (mine || boss || u.elite) { c.strokeStyle = mine ? '#ffe9a8' : '#b98a3c'; c.lineWidth = mine ? 1.4 : 1; c.strokeRect(L - 1.5, top - 1.5, w + 3, h + 3) }
+c.globalAlpha = 1;
+}
 let CV = null, CX = null, LW = 866, LH = 400, PXS = 2, NOW = 0, FDT = 1 / 60, VIG = null;
 const VIEW = { z: .9 }, CAM = { x: 0, y: 200, sx: 0, sy: 0 };
 const FX = { impact: true, jolt: -1, nextJolt: 0, wave: 0, parts: [], texts: [], decals: [], rings: [], beams: [], feed: [], shake: 0, flash: 0, flashC: '255,255,255', banner: null, toast: null, hint: {}, low: false };
@@ -58207,15 +58245,17 @@ c.globalCompositeOperation = 'source-over';
 for (const p of FX.parts) { if (p.add) continue; const [X, Y] = W2S(p.x, p.y), k = p.life / p.max; if(samplePaint&&(X+p.r*Z<0||X-p.r*Z>LW||Y+(p.r-p.z)*Z<0||Y-(p.r+p.z)*Z>LH))continue; c.globalAlpha = Math.min(1, k * 1.5); c.fillStyle = p.c; c.beginPath(); c.arc(X, Y - p.z * Z, p.r * Z, 0, TAU); c.fill() }
 c.globalAlpha = 1;
 const mateNames=[],occupied=[];
+const foeBars = rqQuiet(G) ? null : khFoeBarLayout(G, list, al, Z);
 c.textAlign = 'center'; c.textBaseline = 'alphabetic';
 for (const [, k, u] of list) {
 if (k === 3) { const [X, Y] = W2S(u.x, u.y), yy = Y - (FIG.height(u.L.B) + FIG.top(u.L) * .3 - 1) * Z * FIG_K; /* 名字和任务记号放在头顶：0.4 换新画法后这里一直按旧的身高算，算出来是空的，名字和 ！？ 都没画出来 */ c.font = '600 10.5px ' + FONT; c.lineWidth = 2.8; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(u.n, X, yy); c.fillStyle = '#e8d8ac'; c.fillText(u.n, X, yy); if (u.mark) { const by = yy - 16 + Math.sin(t * 4) * 2; c.font = '900 27px ' + FONTS; c.lineWidth = 4.5; c.strokeText(u.mark, X, by); c.fillStyle = u.mark === '…' ? '#9a9488' : '#ffd766'; c.fillText(u.mark, X, by); if (u.mark !== '…') LIGHTS.push({ x: X, y: by - 7, r: 22, c: 'gold', a: .5 }) } continue }
 if (k !== 1 || !u.alive || u.swal > 0 || rqQuiet(G)) continue; const [X, Y] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al));
 if (u.team === 1) {
-if (u.kind === 'boss') continue; const show = u.combat || u.id === P.target || u.hp < u.hpMax, top = Y - (utop(u) + 8) * Z;
-if (show) { const w = u.elite ? 46 : 34; c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(X - w / 2 - 1, top - 1, w + 2, 6); c.fillStyle = u.elite ? '#d8a030' : '#c0402e'; c.fillRect(X - w / 2, top, w * u.hp / u.hpMax, 4); if (u.stun > 0) { c.font = '600 10px ' + FONT; c.fillStyle = '#ffd766'; c.fillText('晕', X, top - 4) } else if (u.reset) { c.font = '10px ' + FONT; c.fillStyle = '#a89f8c'; c.fillText('脱战', X, top - 4) }
+const bar = foeBars.get(u.id); if (!bar) continue; khFoeBar(c, bar, P); if (bar.boss) continue;
+const show = u.combat || u.id === P.target || u.hp < u.hpMax, top = bar.top;
+if (show) { if (u.stun > 0) { c.font = '600 10px ' + FONT; c.fillStyle = '#ffd766'; c.fillText('晕', X + bar.w / 2 + 9, top + 6) } else if (u.reset) { c.font = '10px ' + FONT; c.fillStyle = '#a89f8c'; c.fillText('脱战', X + bar.w / 2 + 14, top + 6) }
 if (u.bc && u.bc.id === 'cast') { const p = u.bc.t / u.bc.dur, ok = u.bc.intr; c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(X - 26, top + 7, 52, 7); c.fillStyle = ok ? '#8a62d8' : '#6a6258'; c.fillRect(X - 25, top + 8, 50 * p, 5); c.font = '600 9px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(u.bc.n, X, top + 23); c.fillStyle = ok ? '#e8dcff' : '#c8c0b0'; c.fillText(u.bc.n, X, top + 23) } }
-else if (G.ridge&&u.wildPoint){if(!air)Ridge.QWild.label(c,u,X,top)}else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; c.font = (u.elite ? '600 ' : '') + '9.5px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.75)'; const s = (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级'; c.strokeText(s, X, top + 4); c.fillStyle = u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd'; c.globalAlpha = .82; c.fillText(s, X, top + 4); c.globalAlpha = 1 }
+else if (G.ridge&&u.wildPoint){if(!air)Ridge.QWild.label(c,u,X,top-5)}else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; c.font = (u.elite ? '600 ' : '') + '9.5px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.75)'; const s = (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级'; c.strokeText(s, X, top - 5); c.fillStyle = u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd'; c.globalAlpha = .82; c.fillText(s, X, top - 5); c.globalAlpha = 1 }
 }
 else if (u === P) { if(selfMark)continue; const PL = heroLook(P), r=rs(P), yy = Y - (r.rise||0) - (r.rise?r.seatScale:1) * (FIG.height(PL.B) + FIG.top(PL) * .3 + 12) * Z * FIG_K + Math.sin(t * 4) * 2; /* 自己头顶的金箭头：0.4 换画法后按旧身高算成空的，一直没画出来 */ c.fillStyle = '#ffd766'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - 5.5, yy - 7); c.lineTo(X + 5.5, yy - 7); c.lineTo(X, yy); c.closePath(); c.fill(); c.stroke() }
 else {
@@ -76610,6 +76650,103 @@ c.fillStyle=i===0?'#ffe2a6':'#ffefd4';c.fillText(s,x-5,y,138);
 }
 c.restore();
 }
+const KH_AIM = { dead: 15, reach: 44, gap: 36, stick: 7, peek: .16, tapT: .14, tapR: 24 };
+let khAim = null;
+const khAimOn = () => SAVE.set.khAim !== 0;
+const khAimK = () => HUD.btn[0].r / SK_WHEEL[0][2];
+function khAimAt(g, u) {
+const [X, Y] = W2S(u.x, u.y), h = u.team === 1 ? Math.min(utop(u) * VIEW.z, 110) + 6 : 30 * VIEW.z, a = bpAngle(g);
+if (!a) return [X, Y - h];
+const [dx, dy] = bpTurn(X - LW / 2, Y - h - LH / 2, a); return [LW / 2 + dx, LH / 2 + dy];
+}
+function khAimFoes(g) {
+const all = []; let on = 0;
+for (const u of g.units) {
+if (u.team !== 1 || !u.alive || u.reset || u.def?.sunk || u.fly || u.m7down || !u.combat && dist(g.player, u) > 560) continue;
+const [x, y] = khAimAt(g, u); if (x < SAFE.l - 6 || x > LW - SAFE.r + 6 || y < -20 || y > LH + 10) continue;
+all.push(u); if (u.combat) on++;
+}
+return on ? all.filter(u => u.combat) : all;
+}
+function khAimSkill(g, i) {
+const id = g.bar[i], f = g.player.flags || {};
+return !SK[id] || !g.player.sk[i] ? null : id === 'm_ring' && f.t_firering ? T2_FIRE_RING : id === 'p_prayer' && f.t_hexflame ? T2_HEX : SK[id].tg === 'enemy' ? SK[id] : null;
+}
+function khAimable(g, i) { return khAimOn() && !khAim && g.state === 'play' && g.player.alive && (i < 0 || !!khAimSkill(g, i)) && khAimFoes(g).length > 1 }
+function khAimNear(g, i, u) {
+const sk = i < 0 ? null : khAimSkill(g, i), p = g.player; if (!sk?.range) return true;
+return dist(p, u) - u.r <= khOrFold(g, p, 'range', sk.range === 'melee' ? p.r + MELEE_R : sk.range, g.bar[i]);
+}
+function khAimBegin(g, e, p, i) {
+khAim = { g, id: e.pointerId, i, x: p.x, y: p.y, px: p.x, py: p.y, k: khAimK(), far: 0, off: {}, list: [], from: g.player.target, pick: 0, out: false, t: NOW };
+PT.set(e.pointerId, { role: 'aim', i });
+try { CV.setPointerCapture(e.pointerId) } catch { }
+khAimTick(g);
+}
+function khAimMove(p) {
+const a = khAim; if (!a) return; a.px = p.x; a.py = p.y; a.far = Math.max(a.far, Math.hypot(p.x - a.x, p.y - a.y));
+if (a.far > KH_AIM.dead * a.k) a.out = true;
+}
+function khAimUp(g, e) {
+const a = khAim; if (!a || a.id !== e.pointerId) return; khAim = null;
+if (!g || a.g !== g || !live() || e.type !== 'pointerup') return;
+const tap = !a.out || NOW - a.t < KH_AIM.tapT && a.far < KH_AIM.tapR * a.k;
+if (!tap) { if (!a.pick) return; g.input.target = a.pick; HUD.lastPick = a.pick }
+if (a.i >= 0) { press(a.i); g.input.hold[a.i] = 0 } else if (tap) { g.input.cycle = 1; sfx('click', .6) }
+}
+function khAimTick(g) {
+const a = khAim; if (!a) return null;
+if (a.g !== g || !live() || g.state !== 'play' || !g.player.alive) return khAim = null;
+const gap = KH_AIM.gap * Math.max(.8, a.k), list = khAimFoes(g).map(u => { const [x, y] = khAimAt(g, u), o = a.off[u.id] || [0, 0]; return { u, x, y, X: x + o[0], Y: y + o[1] } });
+a.list = list; if (!list.length) { a.pick = 0; return a }
+for (let it = 0; it < 8; it++) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+const p = list[i], q = list[j]; let dx = q.X - p.X, dy = q.Y - p.Y, l = Math.hypot(dx, dy); if (l >= gap) continue;
+if (l < .5) { const w = p.u.id * 2.4 + q.u.id; dx = Math.cos(w); dy = Math.sin(w); l = 1 }
+const s = (gap - l) / 2 / l; p.X -= dx * s; p.Y -= dy * s; q.X += dx * s; q.Y += dy * s;
+}
+for (const q of list) a.off[q.u.id] = [(q.X - q.x) * .97, (q.Y - q.y) * .97];
+let from = list.find(q => q.u.id === a.from);
+if (!from && a.ax === undefined) { from = list.reduce((m, q) => dist(g.player, q.u) < dist(g.player, m.u) ? q : m); a.from = from.u.id }
+if (from) { a.ax = from.X; a.ay = from.Y }
+const vx = a.px - a.x, vy = a.py - a.y, l = Math.hypot(vx, vy), R = KH_AIM.reach * a.k;
+const want = clamp(Math.max(...list.map(q => Math.hypot(q.X - a.ax, q.Y - a.ay))) / (R * .8), .9, 7); a.gain = a.gain ? a.gain + (want - a.gain) * .2 : want;
+if (l <= KH_AIM.dead * a.k) { a.pick = 0; return a }
+const m = Math.min(l, R) / l * a.gain, cx = a.ax + vx * m, cy = a.ay + vy * m;
+let best = null, bd = 1e9; for (const q of list) { const d = Math.hypot(q.X - cx, q.Y - cy) - (q.u.id === a.pick ? KH_AIM.stick : 0); if (d < bd) { bd = d; best = q } }
+if (best.u.id !== a.pick) { a.pick = best.u.id; sfx('click', .35) }
+return a;
+}
+function khAimDraw(c, g) {
+const a = khAimTick(g); if (!a) return; if (a.i >= 0) HUD.down[a.i] = NOW;
+a.show = a.out || NOW - a.t >= KH_AIM.peek; if (!a.show) return;
+const s = Math.max(.8, a.k), [sx, sy] = khAimAt(g, g.player), hit = a.list.find(q => q.u.id === (a.out ? a.pick : a.from));
+c.save(); c.lineCap = 'round';
+for (const q of a.list) if (q !== hit) {
+if (Math.hypot(q.X - q.x, q.Y - q.y) > 9) { c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.X, q.Y); c.strokeStyle = 'rgba(255,236,200,.4)'; c.lineWidth = 1; c.stroke() }
+khAimChip(c, q, (q.u.kind === 'boss' ? 12.5 : 10) * s, false, '');
+}
+if (hit) {
+const near = khAimNear(g, a.i, hit.u), col = near ? '#ffd766' : '#a9b4c2', l = Math.hypot(hit.X - sx, hit.Y - sy) || 1, ux = (hit.X - sx) / l, uy = (hit.Y - sy) / l, r = 14 * s;
+if (l > r + 18) {
+c.beginPath(); c.moveTo(sx + ux * 14, sy + uy * 14); c.lineTo(hit.X - ux * (r + 2), hit.Y - uy * (r + 2)); if (!near) c.setLineDash([7, 7]);
+c.strokeStyle = 'rgba(20,14,6,.7)'; c.lineWidth = 5.5; c.stroke(); c.strokeStyle = col; c.lineWidth = 2.4; c.stroke(); c.setLineDash([]);
+}
+khAimChip(c, hit, r, true, col);
+txt(c, near ? hit.u.name : hit.u.name + ' · 够不着', clamp(hit.X, SAFE.l + 50, LW - SAFE.r - 50), Math.max(12, hit.Y - r - 6), '700 12px ' + FONT, near ? '#ffe9b0' : '#d5dce5', 'center', 3);
+}
+const b = a.i < 0 ? HUD.cyc : HUD.btn[a.i], R = KH_AIM.reach * a.k, vx = a.px - a.x, vy = a.py - a.y, m = Math.min(1, R / (Math.hypot(vx, vy) || 1));
+c.beginPath(); c.arc(b.x, b.y, R + 8 * a.k, 0, TAU); c.fillStyle = 'rgba(12,10,8,.32)'; c.fill(); c.strokeStyle = 'rgba(255,215,102,.5)'; c.lineWidth = 1.5; c.stroke();
+c.beginPath(); c.arc(b.x + vx * m, b.y + vy * m, 13 * a.k, 0, TAU); c.fillStyle = a.pick || !a.out ? 'rgba(255,215,102,.88)' : 'rgba(210,205,195,.6)'; c.fill();
+if (a.out && !a.pick) txt(c, '松手就取消', b.x, b.y - R - 14 * a.k, '700 12px ' + FONT, '#ffb9a4', 'center', 3);
+c.restore();
+}
+function khAimChip(c, q, r, on, col) {
+const u = q.u, hp = clamp(u.hp / u.hpMax, 0, 1), low = hp < .3, cast = u.bc?.id === 'cast';
+c.beginPath(); c.arc(q.X, q.Y, r, 0, TAU); c.fillStyle = cast ? u.bc.intr ? '#5b35a8' : '#4c4844' : low ? '#8c1f14' : on ? '#4a2a14' : 'rgba(26,20,18,.88)'; c.fill();
+c.beginPath(); c.arc(q.X, q.Y, r - 1.5, -PI / 2, -PI / 2 + TAU * Math.max(.02, hp)); c.strokeStyle = low ? '#ffb45a' : on ? '#ff7a5c' : '#d0533f'; c.lineWidth = 3; c.stroke();
+c.beginPath(); c.arc(q.X, q.Y, r + 1, 0, TAU); c.strokeStyle = on ? col : u.elite || u.kind === 'boss' ? '#d8a030' : 'rgba(0,0,0,.6)'; c.lineWidth = on ? 2.6 : 1.4; c.stroke();
+txt(c, cast && u.bc.intr ? '断' : String(Math.max(1, Math.round(100 * hp))), q.X, q.Y + r * .34, '700 ' + (r * (cast && u.bc.intr ? .95 : .86)).toFixed(1) + 'px ' + (cast && u.bc.intr ? FONT : FONTN), low && !cast ? '#ffe28a' : '#fff4dc', 'center', 0);
+}
 const KH_MAP_FIVE={
 badger:{
 skills:[
@@ -77665,7 +77802,7 @@ h = talPageHtml();
 } else if (MENU_TAB === 'quest') {
 h='<div class="qcs scroll"><p>回到野外后，打开行记查看当前地区的任务。</p></div>';
 } else {
-h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (['自动','正常','省电'][khQuality()]) + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
+h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (['自动','正常','省电'][khQuality()]) + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln"><button class="btn" id="khAimSet">拖技能键选怪：' + (khAimOn() ? '开' : '关') + '</button>' +
 '</div>'+khSampleSelect()+'<div class="ln">'+
 '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
 (G?.landProgress?'<button class="btn" id="marchPace">推进策略 · '+KH_MARCH_ORDER[G.landPace][0]+'</button>':'')+
@@ -77695,6 +77832,7 @@ on('#courtPace',ntCourtPaceMenu);
 for(const key of $$('#mbody [data-kh-view]'))key.onclick=()=>{khSampleSet(key.dataset.khView);sfx('click',.6);buildMenu()};
 on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { SAVE.set.quality=(khQuality()+1)%3;SAVE.set.low=Number(SAVE.set.quality===2);khApplyQuality();saveGame();buildMenu() });
 on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
+on('#khAimSet',()=>{SAVE.set.khAim=khAimOn()?0:1;saveGame();sfx('click');buildMenu()});
 on('#khFaultCopy',khCopyFaults);on('#sback',khAskExit);
 if(G?.pine?.ui)G.pine.ui.bindMenu(B,MENU_TAB);if(G?.ql&&MENU_TAB==='quest')QL.bindQuest(B);
 if(G?.ridge&&MENU_TAB==='quest')Ridge.QL.bindQuest(B);
@@ -77732,7 +77870,7 @@ C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面�
 ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 G）')+'。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
 ] : [
 ['joy', '左手', '拖动走路', '按住左下角拖动，就是走路；松手就停。有坐骑时点坐骑键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 V）')+'上下马，脱战后跑得更快。'],
-['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启主修爆发。'],
+['btn', '右手', '按下就放', '点怪选目标，右下角按技能。怪多时按住技能键往外拖，拖到哪只亮，松手就打哪只，拖回来就取消。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启主修爆发。'],
 ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
 G?.pine ? ['mark','任务','点小地图下方的目标','点右上角任务文字自动带路，拖动左侧即可接手。靠近后点屏幕下方的交互按钮。在菜单的任务页可查看行记、地图或邀请冒险者。'] : 
 ['mark','行记','点任务文字寻路','前往目标附近，点下方的交互按钮。可在行记中查看进度和支线。'],
@@ -104575,8 +104713,8 @@ if(G.pine?.ui?.taskTap(p))return;
 if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
 if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
 if(!inTown){
-for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
-if (hit(HUD.cyc, 6)) { I.cycle = 1; sfx('click', .6); return }
+for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { if (khAimable(G, i)) return khAimBegin(G, e, p, i); press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
+if (hit(HUD.cyc, 6)) { if (khAimable(G, -1)) return khAimBegin(G, e, p, -1); I.cycle = 1; sfx('click', .6); return }
 if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { khPressBurst(); return }
 if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
 if (G.kind === 'dungeon' && crewTap(p)) return;
@@ -104616,6 +104754,7 @@ if(G?.pine)G.pine.stop();
 function onMove(e) {
 if (!live()) return; const r = PT.get(e.pointerId);
 if(r?.role==='tactic'){const q=toLog(e);if(Math.hypot(q.x-r.x,q.y-r.y)>16)r.drag=true;return}
+if(r?.role==='aim')return khAimMove(toLog(e));
 if(r?.role==='orders')return khOrderPointerMove(G,r,toLog(e));
 if(r?.role==='ntMap'||r?.role==='twGuide'){
 const p=toLog(e);if(Math.hypot(p.x-r.x,p.y-r.y)>13)r.cancel=true;
@@ -104638,6 +104777,7 @@ if(G?.ql&&live())QL.release(e);
 
 const r = PT.get(e.pointerId); PT.delete(e.pointerId);
 if(r?.role==='tactic')return khTacticUp(G,r,e);
+if(r?.role==='aim')return khAimUp(G,e);
 if(r?.role==='orders')return khOrderPointerUp(G,r,e);
 if(r?.role==='ntMap')return ntAtlasUp(r,e);
 if(r?.role==='twGuide')return twGuideUp(r,e);
@@ -104648,6 +104788,7 @@ if(r?.pineAt&&e.type==='pointerup'&&G?.pine&&live()){G.pine.handPressed=false;Pi
 }
 function khReleaseControls(keepMap=false){
 if(G?.khWheel)G.khWheel=null;
+khAim=null;
 if(keepMap!==true&&SCREEN!=='guide'){
 if(G?.ntRoute)ntAtlasStop(G);
 if(HUD.ntAtlas||G?.ydRaid&&HUD.mapBig)ntAtlasClose();
@@ -105053,6 +105194,7 @@ if(G.ydRaid)ydInfo(CX,G);
 if(SCREEN==='play'&&G.raid)khDrawOrders(CX,G);
 if(!khTownField(G))drawChatHud(CX, G);
 }
+if(khAim&&SCREEN==='play')khAimDraw(CX,G);
 if(drawStart!==null)khPaintCost(performance.now()-drawStart);
 if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }

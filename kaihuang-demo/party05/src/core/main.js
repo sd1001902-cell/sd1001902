@@ -196,8 +196,8 @@ function onDown(e) {
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
   if(!inTown){
-  for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
-  if (hit(HUD.cyc, 6)) { I.cycle = 1; sfx('click', .6); return }
+  for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { if (khAimable(G, i)) return khAimBegin(G, e, p, i); press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
+  if (hit(HUD.cyc, 6)) { if (khAimable(G, -1)) return khAimBegin(G, e, p, -1); I.cycle = 1; sfx('click', .6); return }
   if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { khPressBurst(); return }
   if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
   if (G.kind === 'dungeon' && crewTap(p)) return;      /* 子：不在打的时候点队友的格子：他的小卡、踢人、招人（67_party.js） */
@@ -218,6 +218,7 @@ function startJoy(id, p) { if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)nt
 function onMove(e) {
   if (!live()) return; const r = PT.get(e.pointerId);
   if(r?.role==='tactic'){const q=toLog(e);if(Math.hypot(q.x-r.x,q.y-r.y)>16)r.drag=true;return}
+  if(r?.role==='aim')return khAimMove(toLog(e));
   if(r?.role==='orders')return khOrderPointerMove(G,r,toLog(e));
   if(r?.role==='ntMap'||r?.role==='twGuide'){
     const p=toLog(e);if(Math.hypot(p.x-r.x,p.y-r.y)>13)r.cancel=true;
@@ -234,6 +235,7 @@ function joyMove(p) {
 function onUp(e) {
   const r = PT.get(e.pointerId); PT.delete(e.pointerId);
   if(r?.role==='tactic')return khTacticUp(G,r,e);
+  if(r?.role==='aim')return khAimUp(G,e);
   if(r?.role==='orders')return khOrderPointerUp(G,r,e);
   if(r?.role==='ntMap')return ntAtlasUp(r,e);
   if(r?.role==='twGuide')return twGuideUp(r,e);
@@ -243,6 +245,7 @@ function onUp(e) {
 // 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
 function khReleaseControls(keepMap=false){
   if(G?.khWheel)G.khWheel=null;
+  khAim=null;
   // 翻攻略时暂停寻路，返回后仍是刚才选中的地图和路线。blur 传入的是事件对象。
   if(keepMap!==true&&SCREEN!=='guide'){
     if(G?.ntRoute)ntAtlasStop(G);
@@ -621,6 +624,7 @@ function khFrame(now) {
     if(SCREEN==='play'&&G.raid)khDrawOrders(CX,G);
     if(!khTownField(G))drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   }
+  if(khAim&&SCREEN==='play')khAimDraw(CX,G);      /* 拖着选怪的线和小牌盖在最上面 */
   if(drawStart!==null)khPaintCost(performance.now()-drawStart);
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }

@@ -24,7 +24,7 @@ if(FX.low)return Math.min(native,1.5);
 // 维持原有逻辑视野和触控尺寸。高像素密度手机先用原生分辨率，慢帧再逐级退让。
 const cap=Math.sqrt(3400000/Math.max(1,CSSW*CSSH));
 return Math.min(native,Math.max(1,cap),s.mode?[3,2.5,2.15,1.85][s.step]:3);`);
- patch("else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300)", "else if (G.ridge&&u.wildPoint){if(!air)Ridge.QWild.label(c,u,X,top)}else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300)");
+ patch("else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300)", "else if (G.ridge&&u.wildPoint){if(!air)Ridge.QWild.label(c,u,X,top-5)}else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300)");
  // 沿用游戏本身的画笔、物种变体、受击和攻击动作。只让脚步跟随实际落点。
  patch("anArg(an, { variant:u.mob, s: bodyZ", "anArg(an, { fieldStep:u.wildPoint?Ridge.QWild.gait(u,al,t):undefined, variant:u.mob, s: bodyZ");
  patch("const fr = o.hit ? S.fl : o.mv > .2 ?", "const fr = o.hit ? S.fl : o.fieldStep != null ? S.f[o.fieldStep] : o.mv > .2 ?");
