@@ -78,7 +78,7 @@ function khPortalOpen(){
     CH=null;
   }
   $('#khInput').value='';
-  kcReset();kcTab(false);khVaultRefresh();khVaultPage('Actions');uiShow('transfer');kcRender();
+  kcReset();kcTab(false);khVaultRefresh();khVaultPage('Actions');uiShow('transfer');kcRender();khPackLook();
 }
 function khProfile(s){
   if(!s.chars.length)return '暂无角色';

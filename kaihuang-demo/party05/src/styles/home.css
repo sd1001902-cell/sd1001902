@@ -62,4 +62,9 @@
 
 #khGo:disabled,#khSelect:disabled{opacity:.58;cursor:wait}
 #khGo:disabled{font-size:16px;letter-spacing:.08em}
-.kh-offline #khMusicAll{min-height:34px;font-size:13px}
+.kh-offline #khPackAll{min-height:32px;font-size:13px;padding:4px 11px;font-variant-numeric:tabular-nums}
+#khOffline,#khPackTip{font-variant-numeric:tabular-nums}
+.kh-offline{position:relative;padding-bottom:7px}
+#khPackBar{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;overflow:hidden;background:#07121b;box-shadow:inset 0 0 0 1px #5f5136}
+#khPackBar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#a8763a,#ffe09a);transition:width .3s}
+@media(max-height:400px){#khActions .kh-local{padding-top:5px}.kh-vault{padding-top:8px;padding-bottom:5px}.kh-vault header{padding-bottom:6px}}

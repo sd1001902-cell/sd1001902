@@ -1,6 +1,7 @@
 'use strict';
 // node tests/offline-sw-test.cjs。离线缓存 sw.js（build.cjs 生成）：装好就存网页；有网先取新版并换掉缓存；断网、出错、太慢用缓存；
 // 带 kh-offline-test 当没网；别的页面不经手；音乐按指纹存、断网直接用、换了指纹的旧音乐清掉；后台存音乐断网就停；状态消息；
+// 整包下载：报得出一共多大、还差哪些，一张一张存，断网、大小不对、存不下各有说法，更新以后只差变了的；
 // 发新版：网页和 sw.js 版本对不上不装，装好以后缓存是新版，旧页面（手机主屏幕一直没关）看得出该换上新版。
 // 不联网：假的缓存、假的服务器，浏览器的 Request / Response / URL 用 Node 自带的。
 const {readFileSync}=require('node:fs');
@@ -22,7 +23,7 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   const cacheOf=name=>{
     if(!store.has(name))store.set(name,new Map());
     const m=store.get(name),key=r=>typeof r==='string'?r:r.url;
-    return {async put(r,res){m.set(key(r),await res.clone().text())},async match(r){const t=m.get(key(r));return t===undefined?undefined:new Response(t)},
+    return {async put(r,res){const t=await res.clone().text();if(server.full)throw Object.assign(new Error('满了'),{name:'QuotaExceededError'});m.set(key(r),t)},async match(r){const t=m.get(key(r));return t===undefined?undefined:new Response(t)},
       async keys(){return [...m.keys()].map(url=>({url}))},async delete(r){return m.delete(key(r))}};
   };
   const caches={async open(n){return cacheOf(n)},async keys(){return [...store.keys()]},async delete(n){return store.delete(n)}};
@@ -32,6 +33,8 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
     if(server.slow&&url===BASE+'ver.txt')return new Promise(()=>{});
     if(url===BASE+'ver.txt')return Promise.resolve(new Response(server.want||server.page.match(/content="(\w+)"/)[1]));
     if(url===ICON)return Promise.resolve(new Response('icon',{headers:{'content-type':'image/png'}}));
+    if(server.cut&&url===server.cut)return Promise.resolve(new Response('im',{headers:{'content-type':'image/webp'}}));
+    if(server.busy)return Promise.resolve(new Response('',{status:429}));
     if(url.startsWith(BASE+'maps/')||url.startsWith(BASE+'art/'))return Promise.resolve(new Response('image',{headers:{'content-type':'image/webp'}}));
     if(url===INDEX&&server.body)return Promise.resolve({ok:true,status:200,arrayBuffer:server.body});
     if(url===INDEX)return Promise.resolve(server.err?new Response('坏了',{status:502}):new Response(server.page,{status:200}));
@@ -39,12 +42,13 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
     return Promise.resolve(new Response('别的页面 '+url,{status:200}));
   };
   const on={},self={location:new URL(BASE+'sw.js'),addEventListener:(t,f)=>{on[t]=f},skipWaiting(){},clients:{claim:async()=>{}}};
-  new Script(code,{filename:'sw.js'}).runInNewContext({self,caches,fetch,Response,URL,Headers,TextDecoder,setTimeout,console});
+  new Script(code,{filename:'sw.js'}).runInNewContext({self,caches,fetch,Response,URL,Headers,TextDecoder,Blob,AbortController,setTimeout,clearTimeout,console});
   const fire=async(type,o={})=>{const waits=[];let res=null,took=false;const e={...o,waitUntil:p=>waits.push(p),respondWith:p=>{took=true;res=p}};on[type](e);const r=took?await res:null;await Promise.race([Promise.all(waits),new Promise(ok=>setTimeout(ok,300))]);return {took,r}};      // 太慢那一项后台还在等新版，不死等
   const nav=async(url,id='c1')=>fire('fetch',{request:{method:'GET',url,mode:'navigate',headers:new Headers()},resultingClientId:id});
   const get=async url=>fire('fetch',{request:{method:'GET',url,mode:'cors',headers:new Headers()}});
   const ask=async(k,id='c1')=>{let got=null;await fire('message',{data:{k},source:{id,postMessage:m=>{got=m}}});return got};
-  return {server,store,fire,nav,get,ask};
+  let turn=0;const call=async data=>{const id=++turn;let got=null;await fire('message',{data:{...data,id},source:{id:'c1',postMessage:m=>{assert.equal(m.k,'kh-pack');assert.equal(m.id,id);got=m.r}}});return got};      // 整包下载一问一答
+  return {server,store,fire,nav,get,ask,call};
 }
 
 (async()=>{
@@ -137,6 +141,39 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   server.net=true;s=await t.ask('warm');assert.equal(s.music,s.total,'联网以后全部存下');assert.equal(s.total,names.length);
   assert.equal(s.v,V);
 
+  // 整包下载。清单里的大小和真文件一字节不差，先图后音乐
+  const bytes=JSON.parse(src.match(/BYTES = (\[[\d,]*\])/)[1]),here=path.join(__dirname,'..'),{statSync}=require('node:fs');
+  assert.equal(bytes.length,plates.length+names.length);
+  plates.forEach((f,i)=>assert.equal(bytes[i],statSync(path.join(here,f.split('?')[0])).size,'大小不对 '+f));
+  names.forEach((f,i)=>assert.equal(bytes[plates.length+i],statSync(path.join(here,'audio',f)).size,'大小不对 '+f));
+  {
+    const total=bytes.reduce((a,b)=>a+b,0),whole=await setup().call({k:'pack',brief:1});
+    assert.deepEqual([whole.all,whole.have,whole.left,whole.v],[total,0,bytes.length,V],'新手机什么都没存');
+    // 假服务器给的内容很短，把清单里的大小换成假内容的大小，整包真的下一遍
+    const tiny=[...plates.map(()=>5),...names.map(f=>('mp3:'+f).length)],small=src.replace(/BYTES = \[[\d,]*\]/,'BYTES = '+JSON.stringify(tiny));
+    const p=setup(small),sum=tiny.reduce((a,b)=>a+b,0);
+    let k=await p.call({k:'pack'});assert.equal(k.left.length,tiny.length);assert.equal(k.all,sum);assert.ok(!k.left.some(([u])=>u===ICON),'图标不算在内');
+    const [u0]=k.left[0];
+    p.server.net=false;assert.equal((await p.call({k:'grab',u:u0})).net,1,'没网');
+    p.server.net=true;p.server.cut=u0;assert.equal((await p.call({k:'grab',u:u0})).bad,'size','断在半路的不存');p.server.cut='';
+    p.server.busy=true;assert.equal((await p.call({k:'grab',u:u0})).bad,429,'服务器忙');p.server.busy=false;
+    p.server.full=true;assert.equal((await p.call({k:'grab',u:u0})).full,1,'手机存不下');p.server.full=false;
+    assert.equal((await p.call({k:'grab',u:BASE+'art/没有这张.webp'})).gone,1,'清单里没有的不下');
+    assert.equal((await p.call({k:'pack',brief:1})).have,0,'失败的一张都没算进去');
+    const hits=p.server.hits[u0];const two=await Promise.all([p.call({k:'grab',u:u0}),p.call({k:'grab',u:u0})]);
+    assert.ok(two.every(r=>r.ok));assert.equal(p.server.hits[u0],hits+1,'同一张同时要两次只下一次');
+    assert.equal((await p.call({k:'grab',u:u0})).ok,1);assert.equal(p.server.hits[u0],hits+1,'存过的不再下');
+    for(const [u] of k.left)assert.equal((await p.call({k:'grab',u})).ok,1,u);
+    k=await p.call({k:'pack'});assert.deepEqual([k.have,k.left.length],[sum,0],'全部下好');
+    p.server.net=false;      // 断网：没去过的图、没听过的音乐都在
+    for(const f of [plates[0],plates.at(-1),plates[400]])assert.equal(await (await p.get(BASE+f)).r.text(),'image');
+    assert.equal(await (await p.get(BASE+'audio/'+names.at(-1))).r.text(),'mp3:'+names.at(-1));
+    // 发新版只换了一张图、一首音乐：只差这两样，别的不重下
+    const next=small.replace(plates.at(-1),plates.at(-1).replace(/[0-9a-f]{12}$/,'0123456789ab')).replace('"'+names[0]+'":"'+AUDIO[names[0]]+'"','"'+names[0]+'":"0123456789ab"');
+    const q=setup(next,p.store);await q.fire('activate');k=await q.call({k:'pack'});
+    assert.equal(k.left.length,2,'更新以后只差变了的');assert.ok(k.left.every(([u])=>u.endsWith('?v=0123456789ab')));
+  }
+
   // 发新版：服务器上网页还是旧的（还没换完）就不装新的 sw.js，缓存不动
   const VB='cccccccccccc',srcB=src.replace("const V = '"+V+"'","const V = '"+VB+"'"),PB=pageOf(VB);
   server.page=P1;await t.nav(BASE,'c6');
@@ -158,6 +195,6 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   // 断网打开：用的是新版缓存
   t3.server.net=false;r=await t3.nav(BASE,'c7');assert.equal(await r.r.text(),PB,'断网打开的是换上的新版');
 
-  global.__done=1;console.log('通过 · 离线缓存：装好存网页、有网换新版、断网和太慢用缓存、测试参数、别的页面不经手、音乐按指纹存和清旧、后台存音乐、状态消息、发新版不装半新不旧的、旧页面亮「换上新版」（音乐 '+names.length+' 首）');
+  global.__done=1;console.log('通过 · 离线缓存：装好存网页、有网换新版、断网和太慢用缓存、测试参数、别的页面不经手、音乐按指纹存和清旧、后台存音乐、状态消息、整包下载、发新版不装半新不旧的、旧页面亮「换上新版」（音乐 '+names.length+' 首）');
 })().catch(e=>{console.error(e);process.exit(1)});
 process.on('beforeExit',c=>{if(!process.exitCode&&!global.__done)process.exitCode=1});

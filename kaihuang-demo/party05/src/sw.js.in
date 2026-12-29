@@ -1,6 +1,7 @@
 /* 开荒 05 · 离线缓存。build.cjs 从 src/sw.js.in 生成 sw.js，版本号和音乐清单按这次构建填进去，别直接改 sw.js。
    网页：先问 ver.txt（12 个字的版本号，最多等 1.5 秒）。没变就直接用本机那份，不花流量；变了才下整页，下完整、核对过才用，8 秒下不完先用旧的、后台接着下。
-   音乐：按文件内容的指纹存，缓存里有就直接用；换了音乐（指纹变了）才重新下载。页面打开一会儿后，后台把还没存的音乐一首一首存下来。
+   音乐：按文件内容的指纹存，缓存里有就直接用；换了音乐（指纹变了）才重新下载。
+   整包下载：存档页点「下载全部」，网页问一次还差哪些（pack），再一张一张地要（grab）。每次只做一小件，手机系统不会嫌它太久把它停掉。
    新版：网页开头 <meta name="kh-ver"> 写着版本，和这里的 V 是同一个。装新的 sw.js 时先取网页核对版本，对不上（服务器还没全换完）就这次不装，下次再来。
    缓存里那份网页的版本记在 pageVer，页面看到「缓存里已是新版、自己还是旧的」，就在首页亮「换上新版」（手机加到主屏幕后一直不关，也能换）。
    别的页面（atlas.html）、云存档和换机这些跨站请求一概不经手。 */
@@ -14,6 +15,10 @@ PLATES.add(ICON);
 const isPlate = href => PLATES.has(href);
 const served = new Map();      // 每个页面这次是联网拿的（net）还是缓存里的（cache），存档页的「离线」一栏显示
 const audioKey = name => BASE + 'audio/' + name + '?v=' + AUDIO[name];
+// 整包清单：存的时候叫什么 → 去哪下、放哪个缓存、多大。BYTES 是字节数，先图后音乐，和上面两份清单一个顺序
+const BYTES = @@BYTES@@, GOODS = new Map([...PLATES].filter(u=>u!==ICON).map(u=>[u,{u,box:MAPS}]));
+for (const f of Object.keys(AUDIO)) GOODS.set(audioKey(f), {u:BASE+'audio/'+f,box:MUSIC});
+[...GOODS.values()].forEach((g,i)=>{g.n=BYTES[i]});
 let pageVer = null;            // 缓存里那份网页的版本；null 是还没看过
 async function verOf(r) {      // 只读网页开头一小段，找 <meta name="kh-ver">
   const rd = r.body.getReader(), dec = new TextDecoder(); let t = '';
@@ -109,8 +114,33 @@ async function status(id) {
   if (pageVer === null) pageVer = p ? await verOf(p) : '';
   return { k: 'kh-offline', v: V, pv: p ? pageVer : '', page: !!p, music: names.filter(n => have.has(audioKey(n))).length, total: names.length, served: served.get(id) || '', warming: !!warming };
 }
+async function pack(brief) {      // 一共多大、已经存了多少、还差哪几张。只看一眼的时候不用列清单
+  const kept = new Set(), left = []; let all = 0, have = 0;
+  for (const box of [MAPS, MUSIC]) for (const r of await (await caches.open(box)).keys()) kept.add(r.url);
+  for (const [k, g] of GOODS) { all += g.n; if (kept.has(k)) have += g.n; else left.push([k, g.n]) }
+  return { v: V, all, have, left: brief ? left.length : left };
+}
+const flying = new Map(), STALL = 20000;
+function grab(k) {      // 下一张并存好。gone 清单里没有（刚换过版本），net 没网或卡住，bad 服务器给的不对，full 存不下
+  const g = GOODS.get(k); if (!g) return Promise.resolve({ gone: 1 });
+  if (!flying.has(k)) flying.set(k, (async () => {
+    const c = await caches.open(g.box); if (await c.match(k)) return { ok: 1 };
+    const stop = new AbortController(), body = new Uint8Array(g.n); let t, n = 0, type = '';
+    const beat = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), STALL) };      // 20 秒一个字节都没来才算卡住，网慢不算
+    try {
+      beat(); const r = await fetch(g.u, { signal: stop.signal, cache: 'no-store' });      // 只存这一份，不让浏览器自己再留一份占地方
+      if (r.status !== 200) return { bad: r.status };
+      type = r.headers.get('content-type') || '';
+      for (const rd = r.body.getReader(); ;) { beat(); const { value, done } = await rd.read(); if (done) break; if (n + value.length <= g.n) body.set(value, n); n += value.length }
+    } catch { return { net: 1 } } finally { clearTimeout(t) }
+    if (n !== g.n) return { bad: 'size' };      // 断在半路，或服务器正在换版本，不存
+    try { await c.put(k, new Response(body, { headers: { 'content-type': type } })) } catch { return { full: 1 } }
+    return { ok: 1 };
+  })().finally(() => flying.delete(k)));
+  return flying.get(k);
+}
 let warming = null;
-function warm() {
+function warm() {      // 旧版网页还开着的时候会要（只存音乐），新版走上面的整包
   return warming || (warming = (async () => {
     const c = await caches.open(MUSIC);
     for (const n of Object.keys(AUDIO)) {
@@ -122,5 +152,6 @@ function warm() {
 self.addEventListener('message', e => {
   const d = e.data || {}, src = e.source;
   if (d.k === 'status') e.waitUntil(status(src && src.id).then(s => src && src.postMessage(s)));
+  if (src && (d.k === 'pack' || d.k === 'grab')) e.waitUntil((d.k === 'pack' ? pack(d.brief) : grab(d.u)).catch(() => ({ net: 1 })).then(r => src.postMessage({ k: 'kh-pack', id: d.id, r })));      // 整包下载一问一答，按 id 对上
   if (d.k === 'warm') e.waitUntil(warm().then(() => status(src && src.id)).then(s => src && src.postMessage(s)));
 });
