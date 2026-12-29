@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`01e91d74`](https://github.com/sd1001902-cell/sd1001902/commit/01e91d740b00726df75e0268e3542da3c0565a45)。05 入口最近改动 [`01e91d74`](https://github.com/sd1001902-cell/sd1001902/commit/01e91d740b00726df75e0268e3542da3c0565a45)，文件哈希 `e618a7cecf116200772f3637ed3e84cb8058f958`。
+最近游戏提交 2026-12-30 · [`73e3f2b2`](https://github.com/sd1001902-cell/sd1001902/commit/73e3f2b282d02b29c47668e2d982eb2c6841f6d1)。05 入口最近改动 [`73e3f2b2`](https://github.com/sd1001902-cell/sd1001902/commit/73e3f2b282d02b29c47668e2d982eb2c6841f6d1)，文件哈希 `348fd369ca7716e8cb797886937bd7f4dbc2d4ad`。
 
-05 源码共 633 个文件（含图片），按目录列出数量。
+05 源码共 635 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 36](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 用户点名把近战够得着的距离加 35%–40%，MELEE&#95;R 从 52 改到 76，量法同远程射程，65 变 89，玩家、队友和竞技场对手一起生效，原地范围技和怪物距离不动。
+本次设计记录 · 用户点名两件：按住技能键或换目标键往外拖，拖到谁谁亮，松手出招并锁住，设置里能关。小怪、精英、首领和对手头上都顶小血条，挤在一起各占一行。
 <!-- /kh:auto -->
 
 ## 人物与时装 · 2026-12-30
