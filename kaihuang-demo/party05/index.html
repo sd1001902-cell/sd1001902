@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="eb54552e68dc">
+<meta name="kh-ver" content="4aba3735dc9c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -55018,7 +55018,7 @@ if(soak)c.setLineDash([])
 return {mates,fill,edge}
 })();
 const KH_FOE_BAR = { gap: 8, rows: 5 };
-const khFoeSeen = new Map(); let khFoeGame = null;
+const khFoeSeen = new Map(); let khFoeGame = null, khFoeLast = new Map();
 function khFoeAway(g, u) {
 return !!g.crown && (u.mob === 'nt_witch' ? crownCustom(g, u) : !u.combat && (crownCustom(g, u) || crownOuterShadow(g, u)));
 }
@@ -55041,12 +55041,11 @@ if (n === s.row) while (n < KH_FOE_BAR.rows && !free(n, 0)) n++;
 s.row = n; const to = n * KH_FOE_BAR.gap; s.lift = s.first ? to : s.lift + (to - s.lift) * .22; s.first = 0;
 khFoeSeen.set(q.u.id, s); q.s = s; q.at = q.y - to; put.push(q); q.top = q.y - s.lift; out.set(q.u.id, q);
 }
-return out;
+return khFoeLast = out;
 }
 function khFoeBar(c, q, P) {
-const { u, x, top, w, h, s, boss } = q, k = clamp(u.hp / u.hpMax, 0, 1), L = x - w / 2, mine = u.id === P.target, hot = u.combat || k < 1 || mine;
+const { u, x, top, w, h, s, boss } = q, k = clamp(u.hp / u.hpMax, 0, 1), L = x - w / 2, mine = u.id === (khAim?.show && khAim.pick || P.target), hot = u.combat || k < 1 || mine;
 s.hp = s.hp > k ? Math.max(k, s.hp - FDT * .8) : k;
-if (khAim?.show && khAim.list.some(a => a.u === u)) return;
 c.globalAlpha = hot ? 1 : .74;
 c.fillStyle = 'rgba(10,8,7,.88)'; c.fillRect(L - 1.5, top - 1.5, w + 3, h + 3);
 if (s.hp > k + .003) { c.fillStyle = '#ffe3b8'; c.fillRect(L, top, w * s.hp, h) }
@@ -76650,102 +76649,135 @@ c.fillStyle=i===0?'#ffe2a6':'#ffefd4';c.fillText(s,x-5,y,138);
 }
 c.restore();
 }
-const KH_AIM = { dead: 15, reach: 44, gap: 36, stick: 7, peek: .16, tapT: .14, tapR: 24 };
-let khAim = null;
+const KH_AIM = { dead: 12, k1: 2.1, k2: .016, finger: 115, back: 100, peek: .16, tapT: .14, tapR: 22, slip: .07, keep: .12, roll: 5, near: 20, lit: .3 };
+let khAim = null, khAimLock = null;
 const khAimOn = () => SAVE.set.khAim !== 0;
 const khAimK = () => HUD.btn[0].r / SK_WHEEL[0][2];
-function khAimAt(g, u) {
-const [X, Y] = W2S(u.x, u.y), h = u.team === 1 ? Math.min(utop(u) * VIEW.z, 110) + 6 : 30 * VIEW.z, a = bpAngle(g);
-if (!a) return [X, Y - h];
-const [dx, dy] = bpTurn(X - LW / 2, Y - h - LH / 2, a); return [LW / 2 + dx, LH / 2 + dy];
-}
+const khAimU = () => LH / CSSH;
+const khAimTurn = (g, x, y) => { const a = bpAngle(g); if (!a) return [x, y]; const [dx, dy] = bpTurn(x - LW / 2, y - LH / 2, a); return [LW / 2 + dx, LH / 2 + dy] };
+function khAimSelf(g) { const [X, Y] = W2S(g.player.x, g.player.y); return khAimTurn(g, X, Y - 30 * VIEW.z) }
 function khAimFoes(g) {
-const all = []; let on = 0;
+const out = [], z = VIEW.z;
 for (const u of g.units) {
-if (u.team !== 1 || !u.alive || u.reset || u.def?.sunk || u.fly || u.m7down || !u.combat && dist(g.player, u) > 560) continue;
-const [x, y] = khAimAt(g, u); if (x < SAFE.l - 6 || x > LW - SAFE.r + 6 || y < -20 || y > LH + 10) continue;
-all.push(u); if (u.combat) on++;
+if (u.team !== 1 || !u.alive || u.reset || u.def?.sunk || u.fly || u.m7down || khFoeAway(g, u) || !u.combat && dist(g.player, u) > 620) continue;
+const boss = u.kind === 'boss', [X, Y] = W2S(u.x, u.y), d = anDim(u, z), top = boss ? khBossHeight(u) * z : Math.max(30, utop(u)) * z, w = boss ? khBossWidth(u, z) : d[0], h = boss ? top : clamp(d[1], 26 * z, top), [x, y] = khAimTurn(g, X, Y - top + h / 2);
+if (x < SAFE.l - 10 || x > LW - SAFE.r + 10 || y < -h * .3 || y > LH + 10) continue;
+out.push({ u, X, Y, x, y, hw: Math.max(16, w / 2), hh: Math.max(18, h / 2), boss, mx: x, my: y });
 }
-return on ? all.filter(u => u.combat) : all;
+return out;
+}
+function khAimSpread(list, off) {
+const s = list.filter(q => !q.boss), D = KH_AIM.near;
+for (const q of s) { const o = off.get(q.u.id); if (o) { q.mx += o[0] * .92; q.my += o[1] * .92 } }
+for (let n = off.size ? 5 : 24, moved = true; n && moved; n--) {
+moved = false;
+for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) {
+const p = s[i], q = s[j]; let dx = q.mx - p.mx, dy = q.my - p.my, l = Math.hypot(dx, dy); if (l >= D) continue;
+if (l < .5) { const t = p.u.id * 2.4 + q.u.id; dx = Math.cos(t); dy = Math.sin(t); l = 1 }
+const k = (D - l) / 2 / l; p.mx -= dx * k; p.my -= dy * k; q.mx += dx * k; q.my += dy * k; moved = true;
+}
+}
+off.clear();
+for (const q of s) { let x = q.mx - q.x, y = q.my - q.y; const l = Math.hypot(x, y); if (l > 18) { x *= 18 / l; y *= 18 / l; q.mx = q.x + x; q.my = q.y + y } if (l > .2) off.set(q.u.id, [x, y]) }
+return list;
+}
+function khAimScore(q, x, y) {
+const dx = Math.abs(x - q.x), dy = Math.abs(y - q.y), c = Math.hypot(x - q.mx, y - q.my);
+if (dx <= q.hw && dy <= q.hh) return q.boss ? 40 + 14 * Math.hypot(dx / q.hw, dy / q.hh) : Math.min(39, c);
+return 100 + Math.hypot(Math.max(0, dx - q.hw), Math.max(0, dy - q.hh)) + Math.min(60, c) * .25 + (q.u.combat ? 0 : 60);
 }
 function khAimSkill(g, i) {
 const id = g.bar[i], f = g.player.flags || {};
 return !SK[id] || !g.player.sk[i] ? null : id === 'm_ring' && f.t_firering ? T2_FIRE_RING : id === 'p_prayer' && f.t_hexflame ? T2_HEX : SK[id].tg === 'enemy' ? SK[id] : null;
 }
-function khAimable(g, i) { return khAimOn() && !khAim && g.state === 'play' && g.player.alive && (i < 0 || !!khAimSkill(g, i)) && khAimFoes(g).length > 1 }
-function khAimNear(g, i, u) {
-const sk = i < 0 ? null : khAimSkill(g, i), p = g.player; if (!sk?.range) return true;
-return dist(p, u) - u.r <= khOrFold(g, p, 'range', sk.range === 'melee' ? p.r + MELEE_R : sk.range, g.bar[i]);
+function khAimRange(g, i) {
+const sk = i < 0 ? null : khAimSkill(g, i), p = g.player;
+return sk?.range ? khOrFold(g, p, 'range', sk.range === 'melee' ? p.r + MELEE_R : sk.range, g.bar[i]) : 0;
 }
+const khAimNear = (g, i, u) => { const r = khAimRange(g, i); return !r || dist(g.player, u) - u.r <= r };
+const khAimable = (g, i) => khAimOn() && !khAim && g.state === 'play' && g.player.alive && (i < 0 || !!khAimSkill(g, i)) && khAimFoes(g).length > 1;
 function khAimBegin(g, e, p, i) {
-khAim = { g, id: e.pointerId, i, x: p.x, y: p.y, px: p.x, py: p.y, k: khAimK(), far: 0, off: {}, list: [], from: g.player.target, pick: 0, out: false, t: NOW };
+khAim = { g, id: e.pointerId, i, x: p.x, y: p.y, px: p.x, py: p.y, qx: p.x, qy: p.y, qt: NOW, k: khAimK(), u: khAimU(), far: 0, list: [], off: new Map(), pick: 0, since: NOW, was: 0, wx: p.x, wy: p.y, held: 0, out: false, finger: false, t: NOW }; khAimLock = null;
 PT.set(e.pointerId, { role: 'aim', i });
 try { CV.setPointerCapture(e.pointerId) } catch { }
 khAimTick(g);
 }
 function khAimMove(p) {
-const a = khAim; if (!a) return; a.px = p.x; a.py = p.y; a.far = Math.max(a.far, Math.hypot(p.x - a.x, p.y - a.y));
-if (a.far > KH_AIM.dead * a.k) a.out = true;
+const a = khAim; if (!a) return; a.px = p.x; a.py = p.y; a.far = Math.max(a.far, Math.hypot(p.x - a.x, p.y - a.y) / a.u);
+if (a.far > KH_AIM.dead) a.out = true;
 }
 function khAimUp(g, e) {
-const a = khAim; if (!a || a.id !== e.pointerId) return; khAim = null;
-if (!g || a.g !== g || !live() || e.type !== 'pointerup') return;
-const tap = !a.out || NOW - a.t < KH_AIM.tapT && a.far < KH_AIM.tapR * a.k;
-if (!tap) { if (!a.pick) return; g.input.target = a.pick; HUD.lastPick = a.pick }
-if (a.i >= 0) { press(a.i); g.input.hold[a.i] = 0 } else if (tap) { g.input.cycle = 1; sfx('click', .6) }
+const a = khAim; if (!a || a.id !== e.pointerId) return;
+if (!g || a.g !== g || !live() || e.type !== 'pointerup') return void (khAim = null);
+if (!a.out || NOW - a.t < KH_AIM.tapT && a.far < KH_AIM.tapR) { khAim = null; if (a.i >= 0) { press(a.i); g.input.hold[a.i] = 0 } else { g.input.cycle = 1; sfx('click', .6) } return }
+if (!(a.pick && Math.hypot(a.px - a.fx, a.py - a.fy) < KH_AIM.roll * a.u) && !khAimTick(g, true)) return void (khAim = null);
+khAim = null;
+let id = a.pick; if (id && NOW - a.since < KH_AIM.slip && a.held >= KH_AIM.keep && Math.hypot(a.px - a.wx, a.py - a.wy) < KH_AIM.roll * a.u && g.byId[a.was]?.alive) id = a.was;
+if (!id) return;
+g.input.target = id; HUD.lastPick = id; khAimLock = { g, id, t: NOW };
+if (a.i >= 0) { press(a.i); g.input.hold[a.i] = 0 } else sfx('click', .6);
 }
-function khAimTick(g) {
+const khAimReach = t => t > 0 ? KH_AIM.k1 * t + KH_AIM.k2 * t * t : 0;
+function khAimFit(a, vx, vy) {
+const fit = (need, room) => clamp(need / Math.max(20, khAimReach((room - 2) / a.u - KH_AIM.dead)), 1, 2.2);
+return [vx > 0 ? fit(150, LW - a.x) : 1, vy > 0 ? fit(90, LH - a.y) : 1];
+}
+function khAimSpot(g, a, list) {
+const vx = a.px - a.x, vy = a.py - a.y, L = Math.hypot(vx, vy), l = L / a.u, D = KH_AIM.dead; [a.sx, a.sy] = khAimSelf(g);
+if (a.finger ? l < KH_AIM.back : l > KH_AIM.finger) a.finger = !a.finger;
+if (a.finger) return [a.px, a.py, true];
+if (l <= D) return [a.sx, a.sy, false];
+const [kx, ky] = khAimFit(a, vx, vy), far = Math.max(60, ...list.map(q => Math.hypot(q.x - a.sx, q.y - a.sy))) + 34, r = khAimReach(l - D);
+let dx = vx / L * r * kx, dy = vy / L * r * ky; const m = Math.min(1, far / Math.hypot(dx, dy)); dx *= m; dy *= m;
+return [clamp(a.sx + dx, SAFE.l + 6, LW - SAFE.r - 6), clamp(a.sy + dy, 12, LH - 12), true];
+}
+function khAimTick(g, now) {
 const a = khAim; if (!a) return null;
 if (a.g !== g || !live() || g.state !== 'play' || !g.player.alive) return khAim = null;
-const gap = KH_AIM.gap * Math.max(.8, a.k), list = khAimFoes(g).map(u => { const [x, y] = khAimAt(g, u), o = a.off[u.id] || [0, 0]; return { u, x, y, X: x + o[0], Y: y + o[1] } });
-a.list = list; if (!list.length) { a.pick = 0; return a }
-for (let it = 0; it < 8; it++) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-const p = list[i], q = list[j]; let dx = q.X - p.X, dy = q.Y - p.Y, l = Math.hypot(dx, dy); if (l >= gap) continue;
-if (l < .5) { const w = p.u.id * 2.4 + q.u.id; dx = Math.cos(w); dy = Math.sin(w); l = 1 }
-const s = (gap - l) / 2 / l; p.X -= dx * s; p.Y -= dy * s; q.X += dx * s; q.Y += dy * s;
+const list = a.list = khAimSpread(khAimFoes(g), a.off), [tx, ty, on] = khAimSpot(g, a, list);
+const s = now || !on || a.cx === undefined ? 1 : clamp(.5 + Math.hypot(tx - a.cx, ty - a.cy) / 90, .5, 1); a.cx = s === 1 ? tx : a.cx + (tx - a.cx) * s; a.cy = s === 1 ? ty : a.cy + (ty - a.cy) * s;
+if (Math.hypot(a.px - a.qx, a.py - a.qy) > 1.2 * a.u) { a.qx = a.px; a.qy = a.py; a.qt = NOW }
+const hold = NOW - a.qt > .12 ? 22 : 3; let id = 0, bs = 1e9;
+if (on) for (const q of list) { const v = khAimScore(q, a.cx, a.cy) - (q.u.id === a.pick ? hold : 0); if (v < bs) { bs = v; id = q.u.id } }
+if (id !== a.pick) { a.was = a.pick; a.held = NOW - a.since; a.since = NOW; a.pick = id; if (id) sfx('click', .35) } else { a.wx = a.px; a.wy = a.py }
+a.fx = a.px; a.fy = a.py; return a;
 }
-for (const q of list) a.off[q.u.id] = [(q.X - q.x) * .97, (q.Y - q.y) * .97];
-let from = list.find(q => q.u.id === a.from);
-if (!from && a.ax === undefined) { from = list.reduce((m, q) => dist(g.player, q.u) < dist(g.player, m.u) ? q : m); a.from = from.u.id }
-if (from) { a.ax = from.X; a.ay = from.Y }
-const vx = a.px - a.x, vy = a.py - a.y, l = Math.hypot(vx, vy), R = KH_AIM.reach * a.k;
-const want = clamp(Math.max(...list.map(q => Math.hypot(q.X - a.ax, q.Y - a.ay))) / (R * .8), .9, 7); a.gain = a.gain ? a.gain + (want - a.gain) * .2 : want;
-if (l <= KH_AIM.dead * a.k) { a.pick = 0; return a }
-const m = Math.min(l, R) / l * a.gain, cx = a.ax + vx * m, cy = a.ay + vy * m;
-let best = null, bd = 1e9; for (const q of list) { const d = Math.hypot(q.X - cx, q.Y - cy) - (q.u.id === a.pick ? KH_AIM.stick : 0); if (d < bd) { bd = d; best = q } }
-if (best.u.id !== a.pick) { a.pick = best.u.id; sfx('click', .35) }
-return a;
+function khAimMark(c, g, q, col, k, wide) {
+const [x, y] = khAimTurn(g, q.X, q.Y), rot = bpAngle(g) || 0, rx = clamp(q.hw * (q.boss ? 1 : .9) + 5, 22, 112) * wide, ry = Math.max(11, rx * KY), R = Math.max(q.hw, q.hh) * 1.55;
+c.globalCompositeOperation = 'lighter'; c.globalAlpha = k * (.34 + .1 * Math.sin(NOW * 9)); c.drawImage(GLOW.white, q.x - R, q.y - R, R * 2, R * 2); c.globalCompositeOperation = 'source-over';
+for (const [f, t, al] of [[PI, TAU, .38], [0, PI, 1]]) {
+c.globalAlpha = k * al; c.beginPath(); c.ellipse(x, y, rx, ry, rot, f, t);
+c.strokeStyle = 'rgba(24,16,4,.8)'; c.lineWidth = 6; c.stroke(); c.strokeStyle = col; c.lineWidth = 3; c.stroke();
+}
+c.globalAlpha = 1;
 }
 function khAimDraw(c, g) {
+const L = khAimLock; if (L) { const k = (NOW - L.t) / KH_AIM.lit, q = L.g === g && k < 1 ? khAimFoes(g).find(q => q.u.id === L.id) : null; if (q) { c.save(); c.lineCap = 'butt'; khAimMark(c, g, q, '#ffe9a8', 1 - k * k, 1 + .7 * (1 - k) * (1 - k)); c.restore() } else khAimLock = null }
 const a = khAimTick(g); if (!a) return; if (a.i >= 0) HUD.down[a.i] = NOW;
 a.show = a.out || NOW - a.t >= KH_AIM.peek; if (!a.show) return;
-const s = Math.max(.8, a.k), [sx, sy] = khAimAt(g, g.player), hit = a.list.find(q => q.u.id === (a.out ? a.pick : a.from));
-c.save(); c.lineCap = 'round';
-for (const q of a.list) if (q !== hit) {
-if (Math.hypot(q.X - q.x, q.Y - q.y) > 9) { c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.X, q.Y); c.strokeStyle = 'rgba(255,236,200,.4)'; c.lineWidth = 1; c.stroke() }
-khAimChip(c, q, (q.u.kind === 'boss' ? 12.5 : 10) * s, false, '');
+const s = Math.max(.8, a.k), hit = a.list.find(q => q.u.id === a.pick), near = !hit || khAimNear(g, a.i, hit.u), col = near ? '#ffd34d' : '#b9c4d0';
+c.save();
+const R = khAimRange(g, a.i) * VIEW.z; if (R && R < LW * .7) { const [X, Y] = W2S(g.player.x, g.player.y), [x, y] = khAimTurn(g, X, Y); c.beginPath(); c.ellipse(x, y, R, R * KY, bpAngle(g) || 0, 0, TAU); c.strokeStyle = 'rgba(255,221,130,.34)'; c.lineWidth = 1.5; c.stroke() }
+if (hit) khAimMark(c, g, hit, col, 1, 1);
+c.lineCap = 'round';
+const dx = a.cx - a.sx, dy = a.cy - a.sy, l = Math.hypot(dx, dy), r = 11 * s;
+if (hit && l > r + 12) {
+c.beginPath(); c.moveTo(a.sx + dx / l * 10, a.sy + dy / l * 10); c.lineTo(a.cx - dx / l * r, a.cy - dy / l * r);
+c.strokeStyle = 'rgba(24,16,4,.6)'; c.lineWidth = 5.5; c.stroke(); c.strokeStyle = col; c.lineWidth = 2.6; c.stroke();
 }
 if (hit) {
-const near = khAimNear(g, a.i, hit.u), col = near ? '#ffd766' : '#a9b4c2', l = Math.hypot(hit.X - sx, hit.Y - sy) || 1, ux = (hit.X - sx) / l, uy = (hit.Y - sy) / l, r = 14 * s;
-if (l > r + 18) {
-c.beginPath(); c.moveTo(sx + ux * 14, sy + uy * 14); c.lineTo(hit.X - ux * (r + 2), hit.Y - uy * (r + 2)); if (!near) c.setLineDash([7, 7]);
-c.strokeStyle = 'rgba(20,14,6,.7)'; c.lineWidth = 5.5; c.stroke(); c.strokeStyle = col; c.lineWidth = 2.4; c.stroke(); c.setLineDash([]);
+c.beginPath(); c.arc(a.cx, a.cy, r, 0, TAU); c.strokeStyle = 'rgba(24,16,4,.75)'; c.lineWidth = 5.5; c.stroke(); c.strokeStyle = col; c.lineWidth = 2.8; c.stroke();
+c.beginPath(); c.arc(a.cx, a.cy, 2.8 * s, 0, TAU); c.fillStyle = col; c.fill();
+const idle = !hit.u.combat && a.list.some(q => q.u.combat), say = hit.u.name + (near ? idle ? ' · 没开打' : '' : ' · 够不着');
+const bar = khFoeLast.get(hit.u.id); let top = Math.min(hit.y - hit.hh - 7, a.finger ? a.cy - 34 : 1e9);
+if (bar) for (const q of khFoeLast.values()) if (Math.abs(q.x - bar.x) < q.w / 2 + 36 && q.top <= bar.top && q.top > bar.top - 44) top = Math.min(top, q.top);
+txt(c, say, clamp(hit.x, SAFE.l + 56, LW - SAFE.r - 56), Math.max(12, top - 7), '700 12px ' + FONT, near ? '#ffe9b0' : '#d5dce5', 'center', 3);
 }
-khAimChip(c, hit, r, true, col);
-txt(c, near ? hit.u.name : hit.u.name + ' · 够不着', clamp(hit.X, SAFE.l + 50, LW - SAFE.r - 50), Math.max(12, hit.Y - r - 6), '700 12px ' + FONT, near ? '#ffe9b0' : '#d5dce5', 'center', 3);
-}
-const b = a.i < 0 ? HUD.cyc : HUD.btn[a.i], R = KH_AIM.reach * a.k, vx = a.px - a.x, vy = a.py - a.y, m = Math.min(1, R / (Math.hypot(vx, vy) || 1));
-c.beginPath(); c.arc(b.x, b.y, R + 8 * a.k, 0, TAU); c.fillStyle = 'rgba(12,10,8,.32)'; c.fill(); c.strokeStyle = 'rgba(255,215,102,.5)'; c.lineWidth = 1.5; c.stroke();
-c.beginPath(); c.arc(b.x + vx * m, b.y + vy * m, 13 * a.k, 0, TAU); c.fillStyle = a.pick || !a.out ? 'rgba(255,215,102,.88)' : 'rgba(210,205,195,.6)'; c.fill();
-if (a.out && !a.pick) { const y = b.y - R - 20 * a.k; rr(c, b.x - 38, y - 11, 76, 20, 6); c.fillStyle = 'rgba(28,18,14,.92)'; c.fill(); txt(c, '松手就取消', b.x, y + 4, '700 12px ' + FONT, '#ffb9a4', 'center', 0) }
+const b = a.i < 0 ? HUD.cyc : HUD.btn[a.i], J = 54 * a.k, vx = a.px - a.x, vy = a.py - a.y, m = Math.min(1, J / (Math.hypot(vx, vy) || 1));
+c.beginPath(); c.arc(b.x, b.y, J + 6 * a.k, 0, TAU); c.fillStyle = 'rgba(12,10,8,.3)'; c.fill(); c.strokeStyle = 'rgba(255,215,102,.45)'; c.lineWidth = 1.5; c.stroke();
+c.beginPath(); c.arc(b.x + vx * m, b.y + vy * m, 14 * a.k, 0, TAU); c.fillStyle = a.pick || !a.out ? 'rgba(255,211,77,.88)' : 'rgba(210,205,195,.6)'; c.fill();
+if (a.out && !a.pick) { const y = b.y - J - 18 * a.k; rr(c, b.x - 38, y - 11, 76, 20, 6); c.fillStyle = 'rgba(28,18,14,.92)'; c.fill(); txt(c, '松手就取消', b.x, y + 4, '700 12px ' + FONT, '#ffb9a4', 'center', 0) }
 c.restore();
-}
-function khAimChip(c, q, r, on, col) {
-const u = q.u, hp = clamp(u.hp / u.hpMax, 0, 1), low = hp < .3, cast = u.bc?.id === 'cast';
-c.beginPath(); c.arc(q.X, q.Y, r, 0, TAU); c.fillStyle = cast ? u.bc.intr ? '#5b35a8' : '#4c4844' : low ? '#8c1f14' : on ? '#4a2a14' : 'rgba(26,20,18,.88)'; c.fill();
-c.beginPath(); c.arc(q.X, q.Y, r - 1.5, -PI / 2, -PI / 2 + TAU * Math.max(.02, hp)); c.strokeStyle = low ? '#ffb45a' : on ? '#ff7a5c' : '#d0533f'; c.lineWidth = 3; c.stroke();
-c.beginPath(); c.arc(q.X, q.Y, r + 1, 0, TAU); c.strokeStyle = on ? col : u.elite || u.kind === 'boss' ? '#d8a030' : 'rgba(0,0,0,.6)'; c.lineWidth = on ? 2.6 : 1.4; c.stroke();
-txt(c, cast && u.bc.intr ? '断' : String(Math.max(1, Math.round(100 * hp))), q.X, q.Y + r * .34, '700 ' + (r * (cast && u.bc.intr ? .95 : .86)).toFixed(1) + 'px ' + (cast && u.bc.intr ? FONT : FONTN), low && !cast ? '#ffe28a' : '#fff4dc', 'center', 0);
 }
 const KH_MAP_FIVE={
 badger:{
@@ -77870,7 +77902,7 @@ C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面�
 ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 G）')+'。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
 ] : [
 ['joy', '左手', '拖动走路', '按住左下角拖动，就是走路；松手就停。有坐骑时点坐骑键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 V）')+'上下马，脱战后跑得更快。'],
-['btn', '右手', '按下就放', '点怪选目标，右下角按技能。怪多时按住技能键往外拖，拖到哪只亮，松手就打哪只，拖回来就取消。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启主修爆发。'],
+['btn', '右手', '按下就放', '点怪选目标，右下角按技能。怪多时按住技能键往外拖，准星压到哪只怪身上，松手就打哪只，拖回来就取消。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启主修爆发。'],
 ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
 G?.pine ? ['mark','任务','点小地图下方的目标','点右上角任务文字自动带路，拖动左侧即可接手。靠近后点屏幕下方的交互按钮。在菜单的任务页可查看行记、地图或邀请冒险者。'] : 
 ['mark','行记','点任务文字寻路','前往目标附近，点下方的交互按钮。可在行记中查看进度和支线。'],
@@ -104788,7 +104820,7 @@ if(r?.pineAt&&e.type==='pointerup'&&G?.pine&&live()){G.pine.handPressed=false;Pi
 }
 function khReleaseControls(keepMap=false){
 if(G?.khWheel)G.khWheel=null;
-khAim=null;
+khAim=khAimLock=null;
 if(keepMap!==true&&SCREEN!=='guide'){
 if(G?.ntRoute)ntAtlasStop(G);
 if(HUD.ntAtlas||G?.ydRaid&&HUD.mapBig)ntAtlasClose();
@@ -105194,7 +105226,7 @@ if(G.ydRaid)ydInfo(CX,G);
 if(SCREEN==='play'&&G.raid)khDrawOrders(CX,G);
 if(!khTownField(G))drawChatHud(CX, G);
 }
-if(khAim&&SCREEN==='play')khAimDraw(CX,G);
+if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);
 if(drawStart!==null)khPaintCost(performance.now()-drawStart);
 if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }

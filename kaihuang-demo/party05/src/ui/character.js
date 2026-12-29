@@ -370,7 +370,7 @@ function showTut(kind, done) {
     ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 G）')+'。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ] : [
     ['joy', '左手', '拖动走路', '按住左下角拖动，就是走路；松手就停。有坐骑时点坐骑键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 V）')+'上下马，脱战后跑得更快。'],
-    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。怪多时按住技能键往外拖，拖到哪只亮，松手就打哪只，拖回来就取消。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启主修爆发。'],
+    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。怪多时按住技能键往外拖，准星压到哪只怪身上，松手就打哪只，拖回来就取消。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启主修爆发。'],
     ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
     ['mark', '任务', '找头上有「！」的人', '营地里头上有「！」的人有任务，走过去点「对话」。右上的小地图上黄点是任务要去的地方。'],
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],

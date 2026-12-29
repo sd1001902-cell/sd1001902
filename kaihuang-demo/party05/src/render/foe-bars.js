@@ -1,7 +1,7 @@
 // 怪物头顶的小血条。小怪、精英、首领、竞技场和战场的对手都有，没开打也画，淡一点。
 // 挤在一起时按编号一条条往上错开。先守住上一帧的位置，让得开才落回来，怪互相穿过时不来回跳。
 const KH_FOE_BAR = { gap: 8, rows: 5 };
-const khFoeSeen = new Map(); let khFoeGame = null;
+const khFoeSeen = new Map(); let khFoeGame = null, khFoeLast = new Map();
 // 王庭有几位开打前蹲在雕像座上、藏在镜子里，身子不画在自己站的地方，血条也先不画
 function khFoeAway(g, u) {
   return !!g.crown && (u.mob === 'nt_witch' ? crownCustom(g, u) : !u.combat && (crownCustom(g, u) || crownOuterShadow(g, u)));
@@ -26,12 +26,11 @@ function khFoeBarLayout(g, list, al, z) {
     s.row = n; const to = n * KH_FOE_BAR.gap; s.lift = s.first ? to : s.lift + (to - s.lift) * .22; s.first = 0;
     khFoeSeen.set(q.u.id, s); q.s = s; q.at = q.y - to; put.push(q); q.top = q.y - s.lift; out.set(q.u.id, q);
   }
-  return out;
+  return khFoeLast = out;
 }
 function khFoeBar(c, q, P) {
-  const { u, x, top, w, h, s, boss } = q, k = clamp(u.hp / u.hpMax, 0, 1), L = x - w / 2, mine = u.id === P.target, hot = u.combat || k < 1 || mine;
+  const { u, x, top, w, h, s, boss } = q, k = clamp(u.hp / u.hpMax, 0, 1), L = x - w / 2, mine = u.id === (khAim?.show && khAim.pick || P.target), hot = u.combat || k < 1 || mine;
   s.hp = s.hp > k ? Math.max(k, s.hp - FDT * .8) : k;                      // 掉血时留一截浅色慢慢缩
-  if (khAim?.show && khAim.list.some(a => a.u === u)) return;             // 正在拖着选怪：头上换成小牌
   c.globalAlpha = hot ? 1 : .74;
   c.fillStyle = 'rgba(10,8,7,.88)'; c.fillRect(L - 1.5, top - 1.5, w + 3, h + 3);
   if (s.hp > k + .003) { c.fillStyle = '#ffe3b8'; c.fillRect(L, top, w * s.hp, h) }

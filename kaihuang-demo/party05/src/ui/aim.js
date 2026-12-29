@@ -1,107 +1,150 @@
-// 拖着技能键选目标。轻点照旧；按住往外拖是选怪，松手才出招；拖回键上再松手就是不放了。
-// 起点是现在打的那只，不是自己：怪常常挤在远处一小团，从自己拉线分不出哪只。
-// 贴在一起的怪在选的时候先摊开，每只头上一个小牌，拖一点点就能换到旁边那只。
-// 只有一只可打、只打自己、只奶人的键不走这里，按下立刻放。尺寸按手机写，平板跟技能盘一起缩。
-const KH_AIM = { dead: 15, reach: 44, gap: 36, stick: 7, peek: .16, tapT: .14, tapR: 24 };
-let khAim = null;
+// 拖着技能键选目标，照英雄联盟手游的拖法：按住键往外拖，自己身上拉出一条黄线，线头是准星，跟着拇指走。
+// 准星挪到哪只怪身上，哪只就亮起来、脚下套金圈，松手就对它出招并锁住。没压在谁身上时算离准星最近的那只。
+// 拇指挪一点，准星走一大截，手不用离开技能键。真把手指拖到怪身上松手也认。拖回键上松手就是不放了。
+// 只打自己、只奶人的键不走这里。拇指走多远按屏幕上的实际大小算（khAimU），手机和平板手上的感觉一样。
+const KH_AIM = { dead: 12, k1: 2.1, k2: .016, finger: 115, back: 100, peek: .16, tapT: .14, tapR: 22, slip: .07, keep: .12, roll: 5, near: 20, lit: .3 };
+let khAim = null, khAimLock = null;
 const khAimOn = () => SAVE.set.khAim !== 0;
 const khAimK = () => HUD.btn[0].r / SK_WHEEL[0][2];
-// 小牌的位置：怪在头顶，自己在胸口。画面有倾斜时跟着转
-function khAimAt(g, u) {
-  const [X, Y] = W2S(u.x, u.y), h = u.team === 1 ? Math.min(utop(u) * VIEW.z, 110) + 6 : 30 * VIEW.z, a = bpAngle(g);
-  if (!a) return [X, Y - h];
-  const [dx, dy] = bpTurn(X - LW / 2, Y - h - LH / 2, a); return [LW / 2 + dx, LH / 2 + dy];
-}
-// 正在打的时候只在打着的怪里选，拖歪了也不会把下一波拉过来
+const khAimU = () => LH / CSSH;
+const khAimTurn = (g, x, y) => { const a = bpAngle(g); if (!a) return [x, y]; const [dx, dy] = bpTurn(x - LW / 2, y - LH / 2, a); return [LW / 2 + dx, LH / 2 + dy] };
+// 线从自己胸口出来
+function khAimSelf(g) { const [X, Y] = W2S(g.player.x, g.player.y); return khAimTurn(g, X, Y - 30 * VIEW.z) }
+// 看得见的怪，连同画在屏幕上的身子：脚底 X、Y，身子中心 x、y，半宽半高 hw、hh
 function khAimFoes(g) {
-  const all = []; let on = 0;
+  const out = [], z = VIEW.z;
   for (const u of g.units) {
-    if (u.team !== 1 || !u.alive || u.reset || u.def?.sunk || u.fly || u.m7down || !u.combat && dist(g.player, u) > 560) continue;
-    const [x, y] = khAimAt(g, u); if (x < SAFE.l - 6 || x > LW - SAFE.r + 6 || y < -20 || y > LH + 10) continue;
-    all.push(u); if (u.combat) on++;
+    if (u.team !== 1 || !u.alive || u.reset || u.def?.sunk || u.fly || u.m7down || khFoeAway(g, u) || !u.combat && dist(g.player, u) > 620) continue;
+    const boss = u.kind === 'boss', [X, Y] = W2S(u.x, u.y), d = anDim(u, z), top = boss ? khBossHeight(u) * z : Math.max(30, utop(u)) * z, w = boss ? khBossWidth(u, z) : d[0], h = boss ? top : clamp(d[1], 26 * z, top), [x, y] = khAimTurn(g, X, Y - top + h / 2);
+    if (x < SAFE.l - 10 || x > LW - SAFE.r + 10 || y < -h * .3 || y > LH + 10) continue;
+    out.push({ u, X, Y, x, y, hw: Math.max(16, w / 2), hh: Math.max(18, h / 2), boss, mx: x, my: y });
   }
-  return on ? all.filter(u => u.combat) : all;
+  return out;
+}
+// 挤成一堆的怪，认的时候悄悄错开一点点（画面不动），每一只都留得出下手的地方。错开多少记着，下一帧接着用，不来回跳
+function khAimSpread(list, off) {
+  const s = list.filter(q => !q.boss), D = KH_AIM.near;
+  for (const q of s) { const o = off.get(q.u.id); if (o) { q.mx += o[0] * .92; q.my += o[1] * .92 } }
+  for (let n = off.size ? 5 : 24, moved = true; n && moved; n--) {
+    moved = false;
+    for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) {
+      const p = s[i], q = s[j]; let dx = q.mx - p.mx, dy = q.my - p.my, l = Math.hypot(dx, dy); if (l >= D) continue;
+      if (l < .5) { const t = p.u.id * 2.4 + q.u.id; dx = Math.cos(t); dy = Math.sin(t); l = 1 }
+      const k = (D - l) / 2 / l; p.mx -= dx * k; p.my -= dy * k; q.mx += dx * k; q.my += dy * k; moved = true;
+    }
+  }
+  off.clear();
+  for (const q of s) { let x = q.mx - q.x, y = q.my - q.y; const l = Math.hypot(x, y); if (l > 18) { x *= 18 / l; y *= 18 / l; q.mx = q.x + x; q.my = q.y + y } if (l > .2) off.set(q.u.id, [x, y]) }
+  return list;
+}
+// 准星离它多远。压在小怪身上最先算，再是压在首领身上（个头大，让着身边的小怪），都没压着就看谁离得近，没开打的往后排
+function khAimScore(q, x, y) {
+  const dx = Math.abs(x - q.x), dy = Math.abs(y - q.y), c = Math.hypot(x - q.mx, y - q.my);
+  if (dx <= q.hw && dy <= q.hh) return q.boss ? 40 + 14 * Math.hypot(dx / q.hw, dy / q.hh) : Math.min(39, c);
+  return 100 + Math.hypot(Math.max(0, dx - q.hw), Math.max(0, dy - q.hh)) + Math.min(60, c) * .25 + (q.u.combat ? 0 : 60);
 }
 // 这一格是不是冲着一只怪去的。炎环、咒焰点了天赋以后也要目标
 function khAimSkill(g, i) {
   const id = g.bar[i], f = g.player.flags || {};
   return !SK[id] || !g.player.sk[i] ? null : id === 'm_ring' && f.t_firering ? T2_FIRE_RING : id === 'p_prayer' && f.t_hexflame ? T2_HEX : SK[id].tg === 'enemy' ? SK[id] : null;
 }
-function khAimable(g, i) { return khAimOn() && !khAim && g.state === 'play' && g.player.alive && (i < 0 || !!khAimSkill(g, i)) && khAimFoes(g).length > 1 }
-function khAimNear(g, i, u) {
-  const sk = i < 0 ? null : khAimSkill(g, i), p = g.player; if (!sk?.range) return true;
-  return dist(p, u) - u.r <= khOrFold(g, p, 'range', sk.range === 'melee' ? p.r + MELEE_R : sk.range, g.bar[i]);
+function khAimRange(g, i) {
+  const sk = i < 0 ? null : khAimSkill(g, i), p = g.player;
+  return sk?.range ? khOrFold(g, p, 'range', sk.range === 'melee' ? p.r + MELEE_R : sk.range, g.bar[i]) : 0;
 }
+const khAimNear = (g, i, u) => { const r = khAimRange(g, i); return !r || dist(g.player, u) - u.r <= r };
+// 眼前只有一只，没得挑，按下就放
+const khAimable = (g, i) => khAimOn() && !khAim && g.state === 'play' && g.player.alive && (i < 0 || !!khAimSkill(g, i)) && khAimFoes(g).length > 1;
 function khAimBegin(g, e, p, i) {
-  khAim = { g, id: e.pointerId, i, x: p.x, y: p.y, px: p.x, py: p.y, k: khAimK(), far: 0, off: {}, list: [], from: g.player.target, pick: 0, out: false, t: NOW };
+  khAim = { g, id: e.pointerId, i, x: p.x, y: p.y, px: p.x, py: p.y, qx: p.x, qy: p.y, qt: NOW, k: khAimK(), u: khAimU(), far: 0, list: [], off: new Map(), pick: 0, since: NOW, was: 0, wx: p.x, wy: p.y, held: 0, out: false, finger: false, t: NOW }; khAimLock = null;
   PT.set(e.pointerId, { role: 'aim', i });
   try { CV.setPointerCapture(e.pointerId) } catch { }
   khAimTick(g);
 }
 function khAimMove(p) {
-  const a = khAim; if (!a) return; a.px = p.x; a.py = p.y; a.far = Math.max(a.far, Math.hypot(p.x - a.x, p.y - a.y));
-  if (a.far > KH_AIM.dead * a.k) a.out = true;
+  const a = khAim; if (!a) return; a.px = p.x; a.py = p.y; a.far = Math.max(a.far, Math.hypot(p.x - a.x, p.y - a.y) / a.u);
+  if (a.far > KH_AIM.dead) a.out = true;
 }
 function khAimUp(g, e) {
-  const a = khAim; if (!a || a.id !== e.pointerId) return; khAim = null;
-  if (!g || a.g !== g || !live() || e.type !== 'pointerup') return;
+  const a = khAim; if (!a || a.id !== e.pointerId) return;
+  if (!g || a.g !== g || !live() || e.type !== 'pointerup') return void (khAim = null);
   // 快手点一下难免滑出去一点，这种还算轻点，不换人
-  const tap = !a.out || NOW - a.t < KH_AIM.tapT && a.far < KH_AIM.tapR * a.k;
-  if (!tap) { if (!a.pick) return; g.input.target = a.pick; HUD.lastPick = a.pick }
-  if (a.i >= 0) { press(a.i); g.input.hold[a.i] = 0 } else if (tap) { g.input.cycle = 1; sfx('click', .6) }
+  if (!a.out || NOW - a.t < KH_AIM.tapT && a.far < KH_AIM.tapR) { khAim = null; if (a.i >= 0) { press(a.i); g.input.hold[a.i] = 0 } else { g.input.cycle = 1; sfx('click', .6) } return }
+  // 松手时手指没大动，亮着谁就是谁。还在往外甩，按手指最后停的地方算，不等准星慢慢跟上来
+  if (!(a.pick && Math.hypot(a.px - a.fx, a.py - a.fy) < KH_AIM.roll * a.u) && !khAimTick(g, true)) return void (khAim = null);
+  khAim = null;
+  // 抬手那一下拇指会滚一点，准星跟着跳到旁边：刚换不到 0.07 秒、手指又几乎没动的，用前面稳稳亮着的那只
+  let id = a.pick; if (id && NOW - a.since < KH_AIM.slip && a.held >= KH_AIM.keep && Math.hypot(a.px - a.wx, a.py - a.wy) < KH_AIM.roll * a.u && g.byId[a.was]?.alive) id = a.was;
+  if (!id) return;
+  g.input.target = id; HUD.lastPick = id; khAimLock = { g, id, t: NOW };
+  if (a.i >= 0) { press(a.i); g.input.hold[a.i] = 0 } else sfx('click', .6);
 }
-// 每帧算一次：先摊开，再从起点按拇指的方向和幅度找离得最近的那只
-function khAimTick(g) {
+// 拇指离开键多远，准星就离自己多远：近处走得慢，好对准；越往外越快，几下就到屏幕边
+const khAimReach = t => t > 0 ? KH_AIM.k1 * t + KH_AIM.k2 * t * t : 0;
+// 键离屏幕边太近、拇指没地方走的那一侧，走得快一点补上
+function khAimFit(a, vx, vy) {
+  const fit = (need, room) => clamp(need / Math.max(20, khAimReach((room - 2) / a.u - KH_AIM.dead)), 1, 2.2);
+  return [vx > 0 ? fit(150, LW - a.x) : 1, vy > 0 ? fit(90, LH - a.y) : 1];
+}
+function khAimSpot(g, a, list) {
+  const vx = a.px - a.x, vy = a.py - a.y, L = Math.hypot(vx, vy), l = L / a.u, D = KH_AIM.dead; [a.sx, a.sy] = khAimSelf(g);
+  if (a.finger ? l < KH_AIM.back : l > KH_AIM.finger) a.finger = !a.finger;      // 手指已经离键很远，那就是要拖到怪身上去：准星直接跟着手指
+  if (a.finger) return [a.px, a.py, true];
+  if (l <= D) return [a.sx, a.sy, false];
+  const [kx, ky] = khAimFit(a, vx, vy), far = Math.max(60, ...list.map(q => Math.hypot(q.x - a.sx, q.y - a.sy))) + 34, r = khAimReach(l - D);
+  let dx = vx / L * r * kx, dy = vy / L * r * ky; const m = Math.min(1, far / Math.hypot(dx, dy)); dx *= m; dy *= m;
+  return [clamp(a.sx + dx, SAFE.l + 6, LW - SAFE.r - 6), clamp(a.sy + dy, 12, LH - 12), true];
+}
+function khAimTick(g, now) {
   const a = khAim; if (!a) return null;
   if (a.g !== g || !live() || g.state !== 'play' || !g.player.alive) return khAim = null;
-  const gap = KH_AIM.gap * Math.max(.8, a.k), list = khAimFoes(g).map(u => { const [x, y] = khAimAt(g, u), o = a.off[u.id] || [0, 0]; return { u, x, y, X: x + o[0], Y: y + o[1] } });
-  a.list = list; if (!list.length) { a.pick = 0; return a }
-  for (let it = 0; it < 8; it++) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-    const p = list[i], q = list[j]; let dx = q.X - p.X, dy = q.Y - p.Y, l = Math.hypot(dx, dy); if (l >= gap) continue;
-    if (l < .5) { const w = p.u.id * 2.4 + q.u.id; dx = Math.cos(w); dy = Math.sin(w); l = 1 }
-    const s = (gap - l) / 2 / l; p.X -= dx * s; p.Y -= dy * s; q.X += dx * s; q.Y += dy * s;
+  const list = a.list = khAimSpread(khAimFoes(g), a.off), [tx, ty, on] = khAimSpot(g, a, list);
+  const s = now || !on || a.cx === undefined ? 1 : clamp(.5 + Math.hypot(tx - a.cx, ty - a.cy) / 90, .5, 1); a.cx = s === 1 ? tx : a.cx + (tx - a.cx) * s; a.cy = s === 1 ? ty : a.cy + (ty - a.cy) * s;
+  // 手指停稳了，亮着的那只就不乱换，除非它自己走开；手指还在挪，只留一点点黏性
+  if (Math.hypot(a.px - a.qx, a.py - a.qy) > 1.2 * a.u) { a.qx = a.px; a.qy = a.py; a.qt = NOW }
+  const hold = NOW - a.qt > .12 ? 22 : 3; let id = 0, bs = 1e9;
+  if (on) for (const q of list) { const v = khAimScore(q, a.cx, a.cy) - (q.u.id === a.pick ? hold : 0); if (v < bs) { bs = v; id = q.u.id } }
+  if (id !== a.pick) { a.was = a.pick; a.held = NOW - a.since; a.since = NOW; a.pick = id; if (id) sfx('click', .35) } else { a.wx = a.px; a.wy = a.py }
+  a.fx = a.px; a.fy = a.py; return a;
+}
+// 选中的那只：身上亮一层，脚下一个圈。圈的后半边淡，像套在它脚上
+function khAimMark(c, g, q, col, k, wide) {
+  const [x, y] = khAimTurn(g, q.X, q.Y), rot = bpAngle(g) || 0, rx = clamp(q.hw * (q.boss ? 1 : .9) + 5, 22, 112) * wide, ry = Math.max(11, rx * KY), R = Math.max(q.hw, q.hh) * 1.55;
+  c.globalCompositeOperation = 'lighter'; c.globalAlpha = k * (.34 + .1 * Math.sin(NOW * 9)); c.drawImage(GLOW.white, q.x - R, q.y - R, R * 2, R * 2); c.globalCompositeOperation = 'source-over';
+  for (const [f, t, al] of [[PI, TAU, .38], [0, PI, 1]]) {
+    c.globalAlpha = k * al; c.beginPath(); c.ellipse(x, y, rx, ry, rot, f, t);
+    c.strokeStyle = 'rgba(24,16,4,.8)'; c.lineWidth = 6; c.stroke(); c.strokeStyle = col; c.lineWidth = 3; c.stroke();
   }
-  for (const q of list) a.off[q.u.id] = [(q.X - q.x) * .97, (q.Y - q.y) * .97];
-  let from = list.find(q => q.u.id === a.from);
-  if (!from && a.ax === undefined) { from = list.reduce((m, q) => dist(g.player, q.u) < dist(g.player, m.u) ? q : m); a.from = from.u.id }
-  if (from) { a.ax = from.X; a.ay = from.Y }                      // 拖到一半起点那只死了：停在它倒下的地方，光标不跳
-  const vx = a.px - a.x, vy = a.py - a.y, l = Math.hypot(vx, vy), R = KH_AIM.reach * a.k;
-  const want = clamp(Math.max(...list.map(q => Math.hypot(q.X - a.ax, q.Y - a.ay))) / (R * .8), .9, 7); a.gain = a.gain ? a.gain + (want - a.gain) * .2 : want;
-  if (l <= KH_AIM.dead * a.k) { a.pick = 0; return a }
-  const m = Math.min(l, R) / l * a.gain, cx = a.ax + vx * m, cy = a.ay + vy * m;
-  let best = null, bd = 1e9; for (const q of list) { const d = Math.hypot(q.X - cx, q.Y - cy) - (q.u.id === a.pick ? KH_AIM.stick : 0); if (d < bd) { bd = d; best = q } }
-  if (best.u.id !== a.pick) { a.pick = best.u.id; sfx('click', .35) }
-  return a;
+  c.globalAlpha = 1;
 }
 function khAimDraw(c, g) {
+  // 松手锁住的一下：圈往里一收
+  const L = khAimLock; if (L) { const k = (NOW - L.t) / KH_AIM.lit, q = L.g === g && k < 1 ? khAimFoes(g).find(q => q.u.id === L.id) : null; if (q) { c.save(); c.lineCap = 'butt'; khAimMark(c, g, q, '#ffe9a8', 1 - k * k, 1 + .7 * (1 - k) * (1 - k)); c.restore() } else khAimLock = null }
   const a = khAimTick(g); if (!a) return; if (a.i >= 0) HUD.down[a.i] = NOW;
   a.show = a.out || NOW - a.t >= KH_AIM.peek; if (!a.show) return;
-  const s = Math.max(.8, a.k), [sx, sy] = khAimAt(g, g.player), hit = a.list.find(q => q.u.id === (a.out ? a.pick : a.from));
-  c.save(); c.lineCap = 'round';
-  for (const q of a.list) if (q !== hit) {
-    if (Math.hypot(q.X - q.x, q.Y - q.y) > 9) { c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.X, q.Y); c.strokeStyle = 'rgba(255,236,200,.4)'; c.lineWidth = 1; c.stroke() }
-    khAimChip(c, q, (q.u.kind === 'boss' ? 12.5 : 10) * s, false, '');
+  const s = Math.max(.8, a.k), hit = a.list.find(q => q.u.id === a.pick), near = !hit || khAimNear(g, a.i, hit.u), col = near ? '#ffd34d' : '#b9c4d0';
+  c.save();
+  // 够得着的圈
+  const R = khAimRange(g, a.i) * VIEW.z; if (R && R < LW * .7) { const [X, Y] = W2S(g.player.x, g.player.y), [x, y] = khAimTurn(g, X, Y); c.beginPath(); c.ellipse(x, y, R, R * KY, bpAngle(g) || 0, 0, TAU); c.strokeStyle = 'rgba(255,221,130,.34)'; c.lineWidth = 1.5; c.stroke() }
+  if (hit) khAimMark(c, g, hit, col, 1, 1);
+  c.lineCap = 'round';
+  const dx = a.cx - a.sx, dy = a.cy - a.sy, l = Math.hypot(dx, dy), r = 11 * s;
+  if (hit && l > r + 12) {
+    c.beginPath(); c.moveTo(a.sx + dx / l * 10, a.sy + dy / l * 10); c.lineTo(a.cx - dx / l * r, a.cy - dy / l * r);
+    c.strokeStyle = 'rgba(24,16,4,.6)'; c.lineWidth = 5.5; c.stroke(); c.strokeStyle = col; c.lineWidth = 2.6; c.stroke();
   }
   if (hit) {
-    const near = khAimNear(g, a.i, hit.u), col = near ? '#ffd766' : '#a9b4c2', l = Math.hypot(hit.X - sx, hit.Y - sy) || 1, ux = (hit.X - sx) / l, uy = (hit.Y - sy) / l, r = 14 * s;
-    if (l > r + 18) {
-      c.beginPath(); c.moveTo(sx + ux * 14, sy + uy * 14); c.lineTo(hit.X - ux * (r + 2), hit.Y - uy * (r + 2)); if (!near) c.setLineDash([7, 7]);
-      c.strokeStyle = 'rgba(20,14,6,.7)'; c.lineWidth = 5.5; c.stroke(); c.strokeStyle = col; c.lineWidth = 2.4; c.stroke(); c.setLineDash([]);
-    }
-    khAimChip(c, hit, r, true, col);
-    txt(c, near ? hit.u.name : hit.u.name + ' · 够不着', clamp(hit.X, SAFE.l + 50, LW - SAFE.r - 50), Math.max(12, hit.Y - r - 6), '700 12px ' + FONT, near ? '#ffe9b0' : '#d5dce5', 'center', 3);
+    c.beginPath(); c.arc(a.cx, a.cy, r, 0, TAU); c.strokeStyle = 'rgba(24,16,4,.75)'; c.lineWidth = 5.5; c.stroke(); c.strokeStyle = col; c.lineWidth = 2.8; c.stroke();
+    c.beginPath(); c.arc(a.cx, a.cy, 2.8 * s, 0, TAU); c.fillStyle = col; c.fill();
+    const idle = !hit.u.combat && a.list.some(q => q.u.combat), say = hit.u.name + (near ? idle ? ' · 没开打' : '' : ' · 够不着');
+    // 名字写在那一堆血条上面，不盖住血条
+    const bar = khFoeLast.get(hit.u.id); let top = Math.min(hit.y - hit.hh - 7, a.finger ? a.cy - 34 : 1e9);
+    if (bar) for (const q of khFoeLast.values()) if (Math.abs(q.x - bar.x) < q.w / 2 + 36 && q.top <= bar.top && q.top > bar.top - 44) top = Math.min(top, q.top);
+    txt(c, say, clamp(hit.x, SAFE.l + 56, LW - SAFE.r - 56), Math.max(12, top - 7), '700 12px ' + FONT, near ? '#ffe9b0' : '#d5dce5', 'center', 3);
   }
-  const b = a.i < 0 ? HUD.cyc : HUD.btn[a.i], R = KH_AIM.reach * a.k, vx = a.px - a.x, vy = a.py - a.y, m = Math.min(1, R / (Math.hypot(vx, vy) || 1));
-  c.beginPath(); c.arc(b.x, b.y, R + 8 * a.k, 0, TAU); c.fillStyle = 'rgba(12,10,8,.32)'; c.fill(); c.strokeStyle = 'rgba(255,215,102,.5)'; c.lineWidth = 1.5; c.stroke();
-  c.beginPath(); c.arc(b.x + vx * m, b.y + vy * m, 13 * a.k, 0, TAU); c.fillStyle = a.pick || !a.out ? 'rgba(255,215,102,.88)' : 'rgba(210,205,195,.6)'; c.fill();
-  if (a.out && !a.pick) { const y = b.y - R - 20 * a.k; rr(c, b.x - 38, y - 11, 76, 20, 6); c.fillStyle = 'rgba(28,18,14,.92)'; c.fill(); txt(c, '松手就取消', b.x, y + 4, '700 12px ' + FONT, '#ffb9a4', 'center', 0) }
+  const b = a.i < 0 ? HUD.cyc : HUD.btn[a.i], J = 54 * a.k, vx = a.px - a.x, vy = a.py - a.y, m = Math.min(1, J / (Math.hypot(vx, vy) || 1));
+  c.beginPath(); c.arc(b.x, b.y, J + 6 * a.k, 0, TAU); c.fillStyle = 'rgba(12,10,8,.3)'; c.fill(); c.strokeStyle = 'rgba(255,215,102,.45)'; c.lineWidth = 1.5; c.stroke();
+  c.beginPath(); c.arc(b.x + vx * m, b.y + vy * m, 14 * a.k, 0, TAU); c.fillStyle = a.pick || !a.out ? 'rgba(255,211,77,.88)' : 'rgba(210,205,195,.6)'; c.fill();
+  if (a.out && !a.pick) { const y = b.y - J - 18 * a.k; rr(c, b.x - 38, y - 11, 76, 20, 6); c.fillStyle = 'rgba(28,18,14,.92)'; c.fill(); txt(c, '松手就取消', b.x, y + 4, '700 12px ' + FONT, '#ffb9a4', 'center', 0) }
   c.restore();
-}
-// 小牌：外圈和数字是血量，三成以下整块发红；正在读条的能打断发紫、不能打断发灰；精英和首领镶金边
-function khAimChip(c, q, r, on, col) {
-  const u = q.u, hp = clamp(u.hp / u.hpMax, 0, 1), low = hp < .3, cast = u.bc?.id === 'cast';
-  c.beginPath(); c.arc(q.X, q.Y, r, 0, TAU); c.fillStyle = cast ? u.bc.intr ? '#5b35a8' : '#4c4844' : low ? '#8c1f14' : on ? '#4a2a14' : 'rgba(26,20,18,.88)'; c.fill();
-  c.beginPath(); c.arc(q.X, q.Y, r - 1.5, -PI / 2, -PI / 2 + TAU * Math.max(.02, hp)); c.strokeStyle = low ? '#ffb45a' : on ? '#ff7a5c' : '#d0533f'; c.lineWidth = 3; c.stroke();
-  c.beginPath(); c.arc(q.X, q.Y, r + 1, 0, TAU); c.strokeStyle = on ? col : u.elite || u.kind === 'boss' ? '#d8a030' : 'rgba(0,0,0,.6)'; c.lineWidth = on ? 2.6 : 1.4; c.stroke();
-  txt(c, cast && u.bc.intr ? '断' : String(Math.max(1, Math.round(100 * hp))), q.X, q.Y + r * .34, '700 ' + (r * (cast && u.bc.intr ? .95 : .86)).toFixed(1) + 'px ' + (cast && u.bc.intr ? FONT : FONTN), low && !cast ? '#ffe28a' : '#fff4dc', 'center', 0);
 }
