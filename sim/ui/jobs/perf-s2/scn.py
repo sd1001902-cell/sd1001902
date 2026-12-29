@@ -93,3 +93,9 @@ RB={'youdu':9,'tianqing':7,'night':8}
 for d,n in RB.items():
     for k in range(n):sc('%s%d'%(d,k+1),'十人本 %s 第%d个首领'%({'youdu':'幽都狱','tianqing':'天倾墟','night':'永夜王庭'}[d],k+1),A,s_raid,d,k)
 sc('arena','竞技场',A,s_arena);sc('bg','战场',A,s_bg)
+# 橙装、套装、爆发特效全开的十人战：六个职业各一场
+async def s_fx(g,d,k,ti):
+    r=await g.ev(E("const a=khOrangeId(CH.cls,%d),c=khOrangeComId(CH.cls);CH.khOrT={};CH.eq[ITEM[a].slot]=a;CH.khOrT[a]=3;CH.eq[ITEM[c].slot]=c;CH.khOrT[c]=3;saveGame();return [ITEM[a].n,ITEM[c].n]"%ti));print('橙装',r)
+    return await s_raid(g,d,k,False)
+for c,ti,n in [('warrior',0,'战士'),('paladin',2,'惩戒骑'),('hunter',0,'猎人'),('rogue',1,'刺客'),('priest',2,'咒牧'),('mage',1,'炎法')]:
+    sc('fx_'+c,'十人战特效全开 '+n+' 双橙',dict(cls=c,tree=ti,gear='T3',lv=40,fac='seal'),s_fx,'tianqing',4,ti)
