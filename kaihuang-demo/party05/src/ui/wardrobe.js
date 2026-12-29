@@ -277,7 +277,7 @@ function khFitChooser(msg=''){
   popup('换装方案','<div class="khFPlans">'+rows+'<p class="khFStatus">'+esc(note)+'</p></div>',[{t:'返回',fn:khFitBack}]);
   for(let i=0;i<3;i++){
     const p=CH.khFits?.[i],cv=$('#khFitPortrait'+i);
-    if(p&&cv?.getContext)khFitPortrait(cv,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,khFitBranch(p)?{...khLegendFormView(ITEM[p.eq.weapon],i),sex:CH.sex}:CH));
+    if(p&&cv?.getContext)khFitPortrait(cv,khDressPreview(CH,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,khFitBranch(p)?{...khLegendFormView(ITEM[p.eq.weapon],i),sex:CH.sex}:CH)));
   }
   for(const b of $$('#pbody [data-khapply]'))b.onclick=()=>{
     const i=+b.dataset.khapply,linked=khFitBranch(CH.khFits?.[i])||khFitBuild(CH,CH.khFits?.[i]);
@@ -408,18 +408,20 @@ function khFitBind(B,scope=B){
 /* 立绘只缓存最近一套外观。按非透明像素取边框，让长杖、弓梢和披风在窄屏也完整可见。 */
 let khFitImage=null;
 function khFitPortrait(cv,look){
+  const pending=khDressRepaint(cv,look,()=>khFitPortrait(cv,look));
   if(!khFitImage||khFitImage.look!==look){
     const img=khFitImage?.img||document.createElement('canvas');
     const w=img.width=500,h=img.height=460;
     const src=img.getContext('2d',{willReadFrequently:true});
-    FIG.draw(src,232,414,look,{t:1.2,portrait:true,s:4.2,dir:1});
+    const pose={t:1.2,portrait:true,s:4.2,dir:1};
+    if(look.dress!==4||!khPeach.draw(src,232,414,pose.s,pose))FIG.draw(src,232,414,look,pose);
     const pixels=src.getImageData(0,0,w,h).data;
     let x0=w,x1=0,y0=h,y1=0;
     for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
       if(pixels[(y*w+x)*4+3]<8)continue;
       if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
     }
-    khFitImage={look,img,x:x0-3,y:y0-3,w:x1-x0+7,h:y1-y0+7}
+    khFitImage={look:pending?null:look,img,x:x0-3,y:y0-3,w:x1-x0+7,h:y1-y0+7}
   }
   const {img,x,y,w,h}=khFitImage,ctx=cv.getContext('2d'),s=Math.min(cv.width*.95/w,cv.height*.92/h);
   ctx.clearRect(0,0,cv.width,cv.height);

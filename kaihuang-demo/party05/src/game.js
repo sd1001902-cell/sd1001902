@@ -74,6 +74,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include gear/loadouts.js */
 /* @include player/warrior-kit.js */
 /* @include player/warrior-voucher.js */
+/* @include player/peach-voucher.js */
 /* @include player/hunter-voucher.js */
 /* @include gear/suits.js */
 /* @include gear/sets.js */
@@ -91,6 +92,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include gear/vanity.js */
 /* @include social/world.js */
 /* @include art/creatures.js */
+/* @include art/peach.js */
 /* @include art/fusion.js */
 /* @include art/figures.js */
 /* @include art/outfits.js */

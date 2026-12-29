@@ -30,7 +30,8 @@ function dye(s){
 }
 function style(look){
   let obj=styles05.get(look);
-  if(obj)return obj;
+  const silkDress=silkDressId(look.dress);
+  if(obj&&obj.silkDress===silkDress)return obj;
   const gear=look.G||null,race=look.race,role=roles[look.cls.slice(2)]||'npc',east=look.cls.startsWith('e_');
   const item=slot=>gear?.[slot==='weapon'?'wp':slot]||null;
   const rich=slot=>{
@@ -49,13 +50,14 @@ function style(look){
       else if(!gear&&(look.O.hi||look.O!==FIG.OUTFIT[look.cls]?.[0])&&slot!=='weapon')dyes[slot]=dye(look.O);
     }
   }
+  if(silkDress)for(const slot of ['hands','shoulder','legs','feet','chest','back'])dyes[slot]=fabric(silkDress,slot);
   const [width,sy]=builds[race]||builds.human;
   const heroFace=heroFaces[role]?.[look.sex]?.[+east];
   // 只收放横向轮廓，不改角色高度、脚底、鞍点、挂件坐标和碰撞半径。
   const plate=role==='warrior'||role==='paladin';
   const sx=width*(!heroFace?1:heroFace.female?(plate?.97:.956):plate?1.04:1.015);
   const paint=role==='npc'?npc:role==='warrior'||role==='paladin'?warrior:role==='priest'||role==='mage'?mage:rogue;
-  obj={...atelier(role,item,gear?.real),role,race,look,gear,rich,item,east,sx,sy,paint,heroFace,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes};
+  obj={...atelier(role,item,gear?.real),role,race,look,gear,rich,item,east,sx,sy,paint,heroFace,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes,silkDress};
   styles05.set(look,obj);
   return obj
 }

@@ -159,7 +159,8 @@ function drawHuman(c, x, y, L, o) {
     else if (kind === 'cast' || a === 'skill') act = { k: 'cast', p: .6 + at / .45 * .4 };
     else act = { k: 'slash', p: .18 + at / .45 * .82 };
   }
-  const pose = { riding:o.riding, passive:o.passive, t: o.t || 0, s: (o.s || 1) * FIG_K, dir: o.dir || (Math.cos(o.a === undefined ? 0 : o.a) >= 0 ? 1 : -1), mv: o.mv || 0, ph: o.walk || 0, act, hit, noShadow:o.noShadow, battle:true, effects:FX.impact!==false };
+  const pose = { riding:o.riding, passive:o.passive, t: o.t || 0, s: (o.s || 1) * FIG_K, dir: o.dir || (Math.cos(o.a === undefined ? 0 : o.a) >= 0 ? 1 : -1), mv: o.mv || 0, ph: o.walk || 0, stepCycle:o.stepCycle, pace:o.pace, act, hit, noShadow:o.noShadow, battle:true, effects:FX.impact!==false };
+  if(L.dress===4&&!pose.riding&&!pose.qsw&&khPeach.draw(c,x,y,o.s??1,pose))return;
   if(o.bpWear)bpRegalia(c,x,y,L,pose,o.bpWear,false);
   if(o.raidPose&&khRaidBrush(c,x,y,L,pose,o.raidPose,o.raidId,o.raidLite))return;
   if(!khBrush4(c,x,y,L,pose)) FIG.draw(c,x,y,L,pose);
@@ -590,4 +591,3 @@ function drawDyBoss(c, x, y, id, o) {
 
 // 只给画像和图鉴留边。战斗位置仍取原有脚点。
 const khFrame4={"heju":[40,31],"shangao":[43,30],"bingfeng":[42,32],"juru":[31,23],"zhuru":[43,30],"huashe":[48,30],"zaochi":[30,39],"mingshe":[47,20],"xingxing":[36,33],"suanyu":[49,26],"bibi":[36,27],"yonghe":[36,33],"shengyu":[30,21],"qitu":[31,23],"shuima":[46,38],"xuangui":[40,24],"heluo":[32,28],"ranyi":[31,21],"tiaoyu":[32,25],"chiru":[30,21],"luoyu":[24,16],"guanguan":[26,19],"geyu":[30,25],"jiegou":[30,19],"fuzhu":[34,40],"lushu":[44,34],"xianyang":[43,32],"lei":[39,32],"zhujian":[46,38],"youyan":[36,34],"jufu":[38,33],"zhubie":[36,22],"heluo_s":[20,11],"lingyu":[32,23],"changshe":[54,18],"feiyi":[50,26],"xuanshe":[50,21],"yu":[26,21],"aoye":[50,37],"longgui":[41,28],"ershu":[31,18],"xuanhu":[37,23],"min":[26,19],"xixi":[24,16],"huan":[39,28],"yiji":[40,31],"chishu":[28,25],"jiaochong":[22,20],"qique":[32,30],"xuanbao":[41,32],"xuanhuT":[44,33],"haozhi":[36,31],"tulou":[37,36],"jiao":[44,34],"menghuai":[38,30],"nafu":[50,38],"heyu":[44,32],"qiuyu":[45,23],"mafu":[41,33],"gudiao":[94,77],"bifang":[94,59],"jiuweihu":[112,81],"taowu":[118,67],"qiongqiB":[126,93],"zhuhuai":[138,93],"jiuying":[122,88],"taotieB":[118,62],"fei":[104,74],"kui":[96,71],"kunpengB":[112,86],"gonggong":[90,82],"hundunB":[92,77],"qinpi":[95,77],"gu":[95,75],"yayu":[129,75],"dashe":[115,45],"tuo":[113,51],"xiangliu":[181,113],"yong":[77,69],"lei2":[93,73],"zhurong":[147,129],"xiqu":[121,95],"longchi":[103,89],"jiufeng":[133,99],"daxie":[137,85],"kun":[145,81],"zhuyan":[120,92],"chiyou":[88,80]};
-

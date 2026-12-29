@@ -42,6 +42,12 @@ function heroPose(A,mode,hit,roll){
   let x=shift*Math.sin(sway-.63)*quiet-.95*swing;
   let y=-breath*1.12-hop*(move-reach)*.5;
   let lean=rest+pitch*move+.009*breath+.008*step;
+  if(A.gait){
+   const g=A.gait;
+   x+=.43*swing+.56*step;
+   y=g.dip-1.12*breath;
+   lean=rest+g.inclination+.009*breath+.008*step;
+  }
   const quick=role==='rogue',holy=role==='paladin';
   if(roll){
     lean+=Math.PI*2*ease(p);y-=12*energy;

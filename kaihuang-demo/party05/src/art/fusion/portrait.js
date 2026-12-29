@@ -2,14 +2,15 @@
 function portrait(A,T,t,a){
  const {race,role}=A,zoom=role==='rogue'?.827:role==='mage'?.812:.842;
  const k=race==='dwarf'?1.15:race==='kuafu'||race==='brute'?.91:race==='qingqiu'?1.04:1;
- A.X(0,0,0,()=>features(A,role,T,t,a),zoom*(race==='dwarf'?.98:k)*(A.identity?.width||1),.85*k)
+ A.X(0,0,0,()=>features(A,role,T,t,a),zoom*(race==='dwarf'?.98:k)*(A.identity?.width||1),.85*k);
+ if(A.silkDress){A.part('');crown(A)}
 }
 function features(A,role,T,t,a){
  const {c,P,L,E,G,R,X,race,look,east,identity:id}=A;
  const m=role==='mage'||role==='priest',z=role==='rogue'||look.cls==='robber',w=!m&&!z;
  const elf=race==='elf',fox=race==='qingqiu',brute=race==='brute'||race==='kuafu',cult=race==='cultist';
  const heavy=race==='dwarf'||brute,priest=role==='priest',hunt=role==='hunter',pal=role==='paladin';
- const fullHat=role==='mage'&&!east;
+ const fullHat=role==='mage'&&!east&&!A.silkDress;
  const local=look.local,stern=local?.job==='cap'||cult||brute;
  const hero=id?.hero,female=id?.female;
  const openness=id?.open||1;
@@ -66,7 +67,7 @@ function features(A,role,T,t,a){
    },far?-.77:1,1);
  }
  // 后发与帽内阴影
- if(hero)heroCrest(A,id,t);
+ if(hero&&!A.silkDress)heroCrest(A,id,t);
  if(id)identityBack(A,id,t);
  if(female)heroLocks(A,id,t);
  if(w&&!id)P('M-38 -19Q-58 -5 -46 22L-53 29L-39 32L-40 43L-22 37L36 38L44 30L38 27Q53 2 40 -25Z','#542332',ink,3.2);
@@ -183,7 +184,8 @@ function features(A,role,T,t,a){
    }else{ P('M-43 -11L-33 -17L-27 -12L-37 -2Z','#ab8855',ink,1.8);E(-36,-10,1.8,1.8,'#efe2b1') }
  }
  if(z&&A.form.head===2)coiffure(A,T,gem,gold);
- if(!custom&&!z&&!fullHat&&(role!=='warrior'||east||elf))coiffure(A,T,gem,gold);
+ if(A.silkDress&&id&&!z&&!custom&&(role!=='warrior'||east))identityHair(A,id);
+ else if(!custom&&!z&&!fullHat&&(role!=='warrior'||east||elf))coiffure(A,T,gem,gold);
  A.part('');
  if(elf){
    P('M-28 8Q-43 5 -66 -10Q-62 10 -43 18Q-35 25 -26 19','#ffc499',ink,2.25);

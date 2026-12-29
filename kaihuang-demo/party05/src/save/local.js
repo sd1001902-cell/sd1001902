@@ -1,4 +1,54 @@
 /* —— 存档 —— */
+// 时装不进入装备、背包或个人成就奖励。只汇总达成结果，不拼合多人进度。
+function khDressProgress(ch,n){
+  if(!ch)return 0;
+  if(n===1)return Object.entries(ch.khEliteKills||{}).filter(([id,k])=>MOB[id]?.elite&&Number.isSafeInteger(k)&&k>0).length;
+  if(n===2)return ch.khBossHonors?.tq_zhurong===1?1:0;
+  if(n===3)return ch.ksBest?ksScore(ch):0;
+  return n===4&&SAVE.khDresses?.[4]===1?1:0;
+}
+function khDressHas(save,n){
+  if(!Number.isInteger(n)||n<0||n>4)return false;
+  if(!n||save.khDresses?.[n]===1)return true;
+  return n<=3&&save.chars.some(c=>khDressProgress(c,n)>=[0,5,1,1700][n]);
+}
+function khDressOwned(n){return khDressHas(SAVE,n)}
+function khDressAllowed(save,ch,n){
+  return khDressHas(save,n)&&(n!==4||ch.cls==='mage'&&ch.sex==='female');
+}
+function khDressId(ch){
+  const n=ch?.khDress;
+  return n&&SAVE.chars.includes(ch)&&khDressAllowed(SAVE,ch,n)?n:0;
+}
+function khDressWear(ch,n){
+  if(!SAVE.chars.includes(ch)||!khDressAllowed(SAVE,ch,n))return false;
+  const old=ch.khDress;
+  if(n)ch.khDress=n;else delete ch.khDress;
+  if(saveGame())return true;
+  if(old===undefined)delete ch.khDress;else ch.khDress=old;
+  return false;
+}
+function khDressSync(save=SAVE){
+  if(!Array.isArray(save?.chars))return false;
+  const old=save.khDresses;
+  // 不覆盖非法的外部收藏，交给整档校验拒绝。
+  if(old!==undefined&&(!old||typeof old!=='object'||Array.isArray(old)))return false;
+  let added=false;
+  for(const n of [1,2,3])if(old?.[n]===undefined&&khDressHas(save,n)){
+    if(!added)save.khDresses={...old};
+    save.khDresses[n]=1;added=true;
+  }
+  return added;
+}
+// 仅供已验签的兑换事务调用。由调用方统一写盘，失败时恢复原收藏引用。
+function khDressGrantLimited(save=SAVE){
+  if(save.khDresses?.[4]===1)return false;
+  save.khDresses={...save.khDresses,4:1};
+  return true;
+}
+function khDressRestore(old){
+  if(old===undefined)delete SAVE.khDresses;else SAVE.khDresses=old;
+}
 // 保持原 05 存档键。防止同时打开两个页面时，较旧页面在切后台或关页时写回过期名单。
 // 保护副本仅覆盖同一设备同一站点，供已打开的旧版页面误写主键时恢复。无配额时仍可用普通存档。
 const KH_GUARD_KEY=SAVE_KEY+'_guard23';
@@ -48,10 +98,11 @@ function khRetryAfterMigration(){
 }
 function khWriteDisk(retry=false){
   if(khOtherSave())return false;
-  const rev=SAVE.khRev;
+  const rev=SAVE.khRev,dresses=SAVE.khDresses;
   SAVE.khRev=(Number.isSafeInteger(rev)?rev:0)+1;
   let raw;
   try{
+    khDressSync();
     raw=khSerialize(SAVE);
     const old=()=>khUseArchive()&&khArchiveKeys().some(k=>localStorage.getItem(k));
     try{khStoreMain(raw,false)}
@@ -60,6 +111,7 @@ function khWriteDisk(retry=false){
       khStoreMain(raw,true);
     }
   }catch(e){
+    khDressRestore(dresses);
     if(rev===undefined)delete SAVE.khRev;else SAVE.khRev=rev;
     const first=!khDiskFailed;
     khDiskStatus(true);
@@ -181,11 +233,13 @@ function addChar(ch) {
 }
 function delChar(i){
   if(!SAVE.chars[i])return false;
-  const priorStable=SAVE.khStable;
+  const priorStable=SAVE.khStable,dresses=SAVE.khDresses;
+  khDressSync();
   khRetireMounts(SAVE,SAVE.chars[i]);
   const before=SAVE.cur,prior=CH,[ch]=SAVE.chars.splice(i,1);
   SAVE.cur=-1;CH=null;
   if(saveGame())return true;
+  khDressRestore(dresses);
   if(priorStable===undefined)delete SAVE.khStable;else SAVE.khStable=priorStable;
   SAVE.chars.splice(i,0,ch);SAVE.cur=before;CH=prior;return false;
 }

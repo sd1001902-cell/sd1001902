@@ -1,9 +1,12 @@
 /* 人物融合版。绘制仅消费现有 look 与 pose，不向角色、装备或存档回写数据。
    各职业在原稿坐标中拼装，脚底 (0,0)，鞍点 (0,-96)。 */
 const KH_FUSION=(()=>{
+/* @include art/fusion/wear.js */
+/* @include art/fusion/dress-effects.js */
 /* @include art/fusion/insignia.js */
 /* @include art/fusion/brush.js */
 /* @include art/fusion/suits.js */
+/* @include art/fusion/gait.js */
 /* @include art/fusion/motion.js */
 /* @include art/races.js */
 /* @include art/fusion/identity.js */
@@ -30,7 +33,10 @@ const KH_FUSION=(()=>{
   }
   function draw(c,x,y,look,o={}){
     const M=style(look),{sx,sy,paint,gear}=M;
-    const t=o.t||0,move=clamp(o.mv||0),phase=o.ph||0,stride=Math.sin(phase)*move;
+    const t=o.t||0,move=clamp(o.mv||0);
+    const ground=move>0&&M.heroFace&&!o.riding&&!o.qsw?.swim&&!look.skyHarness&&o.act?.skill!=='h_roll';
+    const gait=ground?heroGait(M,o,move):null;
+    const phase=gait?gait.phase:o.ph||0,stride=gait?gait.stride:Math.sin(phase)*move;
     const s=o.s||1,act=o.act?.k||'',p=act?clamp(o.act.p||0):0,riding=!!o.riding;
     const low=!o.portrait&&(!!o.battle&&s<2.35||typeof FX!=='undefined'&&FX.low);
     const skill=o.act?.skill||'',charging=!!o.act?.charging;
@@ -40,7 +46,7 @@ const KH_FUSION=(()=>{
     c.save();
     const h=FIG.h,prev=act?h.swapBrush(c):null;
     try{
-      const A=Object.assign(brush(c,M),M,{identity:M.heroFace||look.identity||wildFaces[look.cls],time:t,move,phase,stride,riding,low,act,p,skill,effects,charging,portrait:!!o.portrait});
+      const A=Object.assign(brush(c,M),M,{gait,identity:M.heroFace||look.identity||wildFaces[look.cls],time:t,move,phase,stride,riding,low,act,p,skill,effects,charging,portrait:!!o.portrait});
       if(riding)A.saddle=o.riding;
       A.specialWeapon=(...args)=>relic(A,...args);
       c.translate(x,y);c.scale((o.dir||1)*s,s);
@@ -50,13 +56,18 @@ const KH_FUSION=(()=>{
       if(M.race==='qingqiu')foxTails(A,t);
       // 染色会复制一份外观，只有换成另一件披风才收起套装背饰。
       A.specialCape=look.ksCape||A.mantle&&!(gear?.real&&gear.real.back?.id!==gear.back?.id);
-      if(A.mantle)suitBack(A);
-      if(look.ksCape)ksMantle(A);
-      else if(orangeMantle(A))A.specialCape=true;
-      else if(!A.specialCape&&A.stage('back'))streamers(A);
+      if(A.silkDress){
+        A.specialCape=true;train(A)
+      }else{
+        if(A.mantle)suitBack(A);
+        if(look.ksCape)ksMantle(A);
+        else if(orangeMantle(A))A.specialCape=true;
+        else if(!A.specialCape&&A.stage('back'))streamers(A);
+      }
       paint(A,M.rich('chest'),t,p,(hx,hy,rot)=>{
         A.part('');
-        if(A.form.shoulder)suitPauldrons(A,hx,hy);
+        if(A.silkDress){panel(A);collar(A,hx,hy)}
+        else if(A.form.shoulder)suitPauldrons(A,hx,hy);
         else if(A.rank)regalia(A,hx,hy);
         A.X(hx,hy,rot,()=>portrait(A,M.rich('head'),t,p));
         A.part('')
@@ -68,15 +79,15 @@ const KH_FUSION=(()=>{
   }
   // 大头像按头部取景，全身图为披风、长杖和耳尖留出余量。
   function frame(look,w,h,bust){
-    const {sx,sy,race,role,rich,form,mantle}=style(look);
+    const {sx,sy,race,role,rich,form,mantle,silkDress}=style(look);
     if(bust){
       const high=race==='dwarf'?1.15:1, center=role==='rogue'?187:role==='hunter'?193:204;
-      const pad=(form.head?118:look.sex&&look.cls.startsWith('e_')?94:role==='mage'&&!rich('head')||race==='qingqiu'?90:look.identity?.back===2?84:76)*high;
-      const s=Math.min(w/(152*sx),h/(sy*(pad+69*high)));
+      const pad=(form.head||silkDress?118:look.sex&&look.cls.startsWith('e_')?94:role==='mage'&&!rich('head')||race==='qingqiu'?90:look.identity?.back===2?84:76)*high;
+      const s=Math.min(w/((silkDress?186:152)*sx),h/(sy*(pad+69*high)));
       return {x:w/2-(role==='rogue'?12:5)*sx*s,y:h/2+(center+(pad-69*high)/2)*sy*s,s}
     }
-    const s=Math.min(h*.87/Math.max(61,sy*(form.head||mantle?334:298)),w/Math.max(53,sx*(role==='mage'||role==='priest'?309:298)));
+    const s=Math.min(h*.87/Math.max(61,sy*(form.head||mantle||silkDress?334:298)),w/Math.max(53,sx*(silkDress?354:role==='mage'||role==='priest'?309:298)));
     return {x:w/2,y:h*.94,s}
   }
-  return {draw,frame,mountLeg,local,companion,progress}
+  return {draw,frame,mountLeg,local,companion,progress,dressGlow}
 })();

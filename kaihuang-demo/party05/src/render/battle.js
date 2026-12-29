@@ -196,8 +196,9 @@ function khFxAnchor(u,al=1,height=34,emit=false){
   const x=lerp(u.px??u.x,u.x,al),y=lerp(u.py??u.y,u.y,al);
   if(!u.cls||!CLS[u.cls])return [x,y,uz(u)];
   const r=rs(u),ride=!!r.rise,z=VIEW.z;
-  const s=khFxBodyScale(r,heroLook(u));
+  const look=heroLook(u),s=khFxBodyScale(r,look);
   const seat=ride?(r.seatX||0)/z:0,rise=ride?r.rise/z:0;
+  if(emit&&look.dress===4&&!ride&&!r.qsw&&!r.peachWater&&khPeach.ready())return khPeach.anchor(x,y,u,r,al);
   let dx=0;
   if(emit){
     // 施法者的亮点在左掌，弓、锤和近战动作伸向前手。
@@ -559,6 +560,8 @@ function drawFlame(c, X, Y, s, t, ph) {
    u 可以是场上的单位（u.gear.eq）、存档里的角色（ch.eq）；电脑队友和对手没有装备，按职业、等级、名字配一身（u.gear.look 是 2 就当他穿得好）。 */
 const BOT_EQ = {};
 function heroEq(u) { if (u.gear && u.gear.eq) return u.gear.eq; if (u.eq) return u.eq; const hint = u.gear ? u.gear.look || 0 : 0, k = u.cls + '|' + (u.name || '') + '|' + (u.lv || 1) + '|' + hint; return BOT_EQ[k] || (BOT_EQ[k] = WEAR.botEq(u.cls, u.lv || 1, u.name, hint)) }
+// 角色和战斗单位共用装备外观时，也不能把玩家时装写入队友的画笔缓存。
+const khDressViews=new WeakMap();
 function heroLook(u) {
   if(!CLS[u.cls])return mkLook(u.cls,u.race||'human',u.fac||'seal',u.gear?.look||0);
   const eq=heroEq(u);
@@ -567,7 +570,13 @@ function heroLook(u) {
     const L=WEAR.look(u.cls,u.race||'human',u.fac||'seal',eq);
     return KH_FUSION.companion(L,u.name)
   }
-  return ksRegalia(khVanityHero(u,eq),u)
+  const base=ksRegalia(khVanityHero(u,eq),u);
+  if(!CH||u!==CH&&u!==G?.player)return base;
+  const dress=khDressId(CH);
+  if(!dress)return base;
+  let look=khDressViews.get(base);
+  if(look?.dress!==dress){look={...base,dress};khDressViews.set(base,look)}
+  return look
 }
 // 首领失力、触地、回弹三段。只有收到倒下事件才扬尘，读档或换房不会重播。
 function khFall(u, r, dt) {
@@ -664,6 +673,8 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   if (hasBuff(u, 'evade')||khOrGhost(G,u)) c.globalAlpha = .55;      /* 闪避、牧师的灵体（render/orange-guard.js）：人变淡 */
   if(u===G.player&&CH?.khBossWear)o.bpWear=bpTrim(CH);
   const ride=khRider(G,u);
+  // 水面画笔结束即还原 qsw，帧外发射点仍应和这一帧显示的游泳姿势一致。
+  if(L.dress===4)r.peachWater=!!o.qsw;
   const body=u.khSu?khSuCanvas.body(G,u):1;
   if(ride){
     if(selfMark)o.s*=selfMark.scale;
@@ -675,6 +686,8 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
     if((G.kind==='dungeon'||G.kind==='bg'||G.kind==='arena')&&u!==G.player&&u.team===G.player.team&&u.kind==='bot'){
       o.raidPose=r;o.raidId=u.id;o.raidLite=true
     }
+    if(u===G.player&&L.dress&&!FX.low&&FX.impact!==false&&!rqQuiet(G))
+      KH_FUSION.dressGlow(c,X,Y,L,o,o.s*(selfMark?.scale||1),G);
     if(selfMark)khSampleHero(c,selfMark,X,Y,L,o);else drawHuman(c,X,Y,L,o)
   }
   c.globalAlpha = 1;
@@ -949,6 +962,7 @@ function render(G, al) {
       if (p.k === 'meteor') { const [X, Y] = W2S(p.x, p.y), h = p.t / .5 * 300 * Z; c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X + h * .2, Y - h, 9 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X + h * .2, y: Y - h, r: 60 * Z, c: 'fire', a: 1 }); if (!FX.low) part({ x: p.x + h * .2 / Z, y: p.y, z: h / Z, vz: 60, life: .35, r: 10, c: 'fire' }); continue }
       if(trailUnder&&khIsTrailBolt(p))continue;
       const [wx,wy,height,ang]=khFxShot(G,p,al),[X,Y0]=W2S(wx,wy),Y=Y0-height*Z;
+      if(khPeach.bolt(c,p,X,Y,ang,Z))continue;
       if(khIsTrailBolt(p)){khTrailBolt(c,p,X,Y,ang,Z,false);continue}
       if(p.k==='arrow'&&P.khSu)khSuCanvas.shot(c,G,p,X,Y,ang,Z);
       if(p.k==='fire'&&khOrCanvas.shot(c,G,p,X,Y,ang,Z))continue;

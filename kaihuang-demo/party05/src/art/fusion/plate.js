@@ -80,6 +80,7 @@ function warrior(A,T,t,a,head){
   for(let side=ride?-1:1;side>=-1;side-=2){
     let x=side===1?31:-34,y=side===1?-4:0,theta=0;
     let kneeX,kneeY,hip=ride?-11:side*15,hipY=-107;
+    let shoePose,kneePose;
     const swing=side*stride,lift=Math.max(0,side*(pose?pose.swing:Math.cos(phase)*move));
     if(pose){
       // 支撑脚从前掌过渡到蹬地，摆动脚先屈膝再送出。按真实靴底宽度抵消转角。
@@ -94,6 +95,17 @@ function warrior(A,T,t,a,head){
       theta=pitch-pose.lean*1.06*A.sx/(.875*A.sy);
       kneeX=x+Math.sin(theta)*60;kneeY=y-Math.cos(theta)*60;
       hip+=dx/1.06;hipY+=breath/.875;
+      if(A.gait){
+        const sh=heroFoot(A,side);
+        const neutral=pose.foot(1.06*(side*width+advance),.875*((lead?-3:0)-Math.sin(roll)*(lead?-9:25)));
+        sh.x=sh.x*move+neutral[0]/1.06*(1-move);
+        sh.y=sh.y*move+neutral[1]/.875*(1-move);
+        sh.angle=sh.angle*move+(roll-pose.lean)*(1-move);
+        hip+=(sh.x*.14-side*9)*move;
+        shoePose=sh;
+        kneePose=plateKnee(A,side,hip,hipY,sh);
+        kneeX=kneePose.kneeX;kneeY=kneePose.kneeY
+      }
     }else if(ride||move){
       const kx=ride?24:side*(31-20*move)+swing*19+14*lift;
       const ky=ride?-96:-62-16*lift+move*2;
@@ -109,39 +121,43 @@ function warrior(A,T,t,a,head){
       P('M-15 6L-7 14L4 37L-7 29L-2 40L-13 38Z','#342c31');
       pop();
     }
-    if(pose)at(x,y,theta);
-    else at(x,y,theta,side===1||ride||move>.32?1:-1,1);
-    A.part('feet');
-    P('M-12-58Q-13-41-8-32L-11-21L-11-5L-10-2L26-2Q31-5 26-11Q23-14 13-16L8-22Q8-27 11-31L15-56Z',boot?'#483a36':'#694d3b',2.1);
-    if(!low)P('M-11-45L-7-31L-9-22L-8-10L-3-8L0-17L-3-23L4-26L-3-31L3-42Z','#362e2c');
-    P('M-11-9L-1-8L5-6L28-7L27-2L-2-2L-3-4L-4-2L-11-2Z','#312a2c',1.5);
-    if(!low)P('M2-14L10-19Q14-15 20-14L12-13L9-10Z','#967356');
-    if(!low)L('M-7-19L3-22L9-20M-9-13L-1-15','#35282a',1.2);
-    if(boot){
-      P('M-16-55L14-59L10-24L4-16L-9-22Z',iron,1.9);
-      P('M-13-54L8-53L4-20L-8-24Z',side===1?pal?'#8f938f':'#28344c':pal?'#b8b7a4':'#556883');
-      if(!low)P('M-12-51L-1-49L-5-24L-9-26Z',side===1?pal?'#a3a69b':'#414d61':pal?'#e4e0cf':'#8397ab');
-      P('M-16-65L-4-72L13-68L18-54L9-47L-8-49L-17-56Z',dark,2);
-      P('M-14-63L-3-69L12-66L13-60L4-55L-12-58Z',side===1?pal?'#978a75':'#4c6383':pal?'#f2e3c6':'#62799c');
-      if(!low)L('M-12-63L-3-69L7-67M-12-48L-9-30',highlight,1.3);
-      L('M-8-51L8-50L15-55M-7-25L2-21L7-25',bronze,2.4);
-      P('M2-12L8-18L20-15Q29-12 28-8L12-7Z',iron,1.6);
-      if(!low)L('M10-16L14-11L24-10','#b9c7c7');
-    }else{
-      P('M-15-54L14-58L10-26L-3-21L-11-25Z',alloy(-14,-46,9,-30,boot),2);
-      P('M-15-65L-1-69L15-65L15-52L1-47L-16-51Z',alloy(-9,-68,-5,-46,boot),2.4);
-      if(!low)L('M-12-63L-1-66L11-62',highlight,1.8);
-      P('M-12-36L11-39L10-32L-11-30Z','#764d36',1.4);
-      if(!low)E(3,-34,1.9,1.9,'#d8a35e',1);
-      P('M8-10L11-16L22-14L27-9L25-7Z',alloy(19,-16,22,-7,boot),1.5);
+    // 两次裁切复用护胫与鞋的原画，非徒步仍只绘制一次。
+    for(let layer=0;layer<(shoePose?2:1);layer++){
+      if(shoePose)placeGreave(c,shoePose,kneePose,layer===1);
+      else if(pose)at(x,y,theta);
+      else at(x,y,theta,side===1||ride||move>.32?1:-1,1);
+      A.part('feet');
+      P('M-12-58Q-13-41-8-32L-11-21L-11-5L-10-2L26-2Q31-5 26-11Q23-14 13-16L8-22Q8-27 11-31L15-56Z',boot?'#483a36':'#694d3b',2.1);
+      if(!low)P('M-11-45L-7-31L-9-22L-8-10L-3-8L0-17L-3-23L4-26L-3-31L3-42Z','#362e2c');
+      P('M-11-9L-1-8L5-6L28-7L27-2L-2-2L-3-4L-4-2L-11-2Z','#312a2c',1.5);
+      if(!low)P('M2-14L10-19Q14-15 20-14L12-13L9-10Z','#967356');
+      if(!low)L('M-7-19L3-22L9-20M-9-13L-1-15','#35282a',1.2);
+      if(boot){
+        P('M-16-55L14-59L10-24L4-16L-9-22Z',iron,1.9);
+        P('M-13-54L8-53L4-20L-8-24Z',side===1?pal?'#8f938f':'#28344c':pal?'#b8b7a4':'#556883');
+        if(!low)P('M-12-51L-1-49L-5-24L-9-26Z',side===1?pal?'#a3a69b':'#414d61':pal?'#e4e0cf':'#8397ab');
+        P('M-16-65L-4-72L13-68L18-54L9-47L-8-49L-17-56Z',dark,2);
+        P('M-14-63L-3-69L12-66L13-60L4-55L-12-58Z',side===1?pal?'#978a75':'#4c6383':pal?'#f2e3c6':'#62799c');
+        if(!low)L('M-12-63L-3-69L7-67M-12-48L-9-30',highlight,1.3);
+        L('M-8-51L8-50L15-55M-7-25L2-21L7-25',bronze,2.4);
+        P('M2-12L8-18L20-15Q29-12 28-8L12-7Z',iron,1.6);
+        if(!low)L('M10-16L14-11L24-10','#b9c7c7');
+      }else{
+        P('M-15-54L14-58L10-26L-3-21L-11-25Z',alloy(-14,-46,9,-30,boot),2);
+        P('M-15-65L-1-69L15-65L15-52L1-47L-16-51Z',alloy(-9,-68,-5,-46,boot),2.4);
+        if(!low)L('M-12-63L-1-66L11-62',highlight,1.8);
+        P('M-12-36L11-39L10-32L-11-30Z','#764d36',1.4);
+        if(!low)E(3,-34,1.9,1.9,'#d8a35e',1);
+        P('M8-10L11-16L22-14L27-9L25-7Z',alloy(19,-16,22,-7,boot),1.5);
+      }
+      if(feet===1)P('M-13-50L14-53L16-45L-11-41Z','#bc9b6d',1.6);
+      else if(feet===2)P('M-19-59L-1-68L17-60L2-42L-13-48Z',highlight,2);
+      else if(feet===3)P('M-16-57L-9-69H10L17-55L9-45H-10ZM-8-39L9-41V-35L-7-33Z',bronze,1.6);
+      else if(feet===4)P('M-14-56L-6-71L0-80L11-65L15-56L2-49L-1-22L-5-50Z',gold,1.8);
+      else if(pal&&boot)P('M-7-45L5-39L0-25L-4-34Z',gold,1);
+      if(ride)stirrup(A,8,-1);
+      pop();
     }
-    if(feet===1)P('M-13-50L14-53L16-45L-11-41Z','#bc9b6d',1.6);
-    else if(feet===2)P('M-19-59L-1-68L17-60L2-42L-13-48Z',highlight,2);
-    else if(feet===3)P('M-16-57L-9-69H10L17-55L9-45H-10ZM-8-39L9-41V-35L-7-33Z',bronze,1.6);
-    else if(feet===4)P('M-14-56L-6-71L0-80L11-65L15-56L2-49L-1-22L-5-50Z',gold,1.8);
-    else if(pal&&boot)P('M-7-45L5-39L0-25L-4-34Z',gold,1);
-    if(ride)stirrup(A,8,-1);
-    pop();
   }
   pop();
   at(dx,breath);
@@ -241,10 +257,10 @@ function warrior(A,T,t,a,head){
     handY=two?-132-28*draw-7*extend+24*slam+3*stride-reach:-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray-reach;
   if(pose){
     // 重剑下切，锤端高举蓄势。持长柄时主手带动整柄，副手握距固定。
-    const pump=pal?6:9, weight=two?.60:1;
+    const pump=A.gait?6:pal?6:9, weight=two?.60:1;
     handX+=weight*((pal?2:4)*rest+1.6*sway+3*charge+3*land-7*settle-pump*stride+12*offer);
     handY+=weight*((pal?-7:1)*rest-2*sway-(pal?9:4)*charge-5*land+13*settle
-      -(pal?8:12)*move-6*pose.swing-8*pray+19*offer);
+      -(A.gait?4+4*A.gait.run:pal?8:12)*move-(A.gait?2.4:6)*pose.swing-8*pray+19*offer);
     // 震地时躯干已有下压。单手剑锤从腕部扣回多出的下探量，长柄双刃保留握距。
     if(slam&&!two&&!dual&&!wand&&!bare)handY-=(rich&&!hammer?16:31)*slam;
     // 由肩与腕反求肘位，让护腕始终止于拳套，伸直时逐步收小肘弯。
@@ -262,14 +278,14 @@ function warrior(A,T,t,a,head){
     -.22*thrust-.27*brace+.11*pray-.12*stride
     -(ride?(.08+.28*clear)*(1-draw)*(1-extend)+(.53+.53*clear)*extend:0);
   // 在命中帧后让腕部带着刃尖继续走完一小段弧线，再回到防守位。
-  const swingAngle=angle+(pose?(pal?-.215:-.11)*rest+.037*sway+.15*move-.09*stride
+  const swingAngle=angle+(pose?(pal?-.215:-.11)*rest+.037*sway+(A.gait?.048+.044*A.gait.run:.15)*move-(A.gait?.022:.09)*stride
     +(quake||bash||judge?0:(pal?-.22:-.32)*land+.51*settle)-.045*charge-.025*pray+.33*offer:0);
   const shieldX=two?wx-49*Math.sin(swingAngle):dual?-57+14*stride-6*draw+51*hit:-58+2*salute+15*bless+12*stride-6*draw+7*hit+75*thrust+43*brace-10*pray;
   const shieldY=two?wy+49*Math.cos(swingAngle):dual?-98-12*draw-23*hit-6*stride:-94+.8*ruffle-13*salute-18*bless-10*draw+4*hit-4*stride-24*thrust-6*brace+19*pray;
   let offX=shieldX,offY=shieldY;
   if(pose&&!two){
     offX+=(dual?7:pal?3:6)*stride+3*sway-4*charge+(bash?14:-8)*land+3*settle-12*offer;
-    offY+=-3*sway-(pal?5:10)*rest-(pal?8:13)*move+4*pose.swing+3*settle-(bash?5:0)*land+6*offer;
+    offY+=-3*sway-(pal?5:10)*rest-(A.gait?6+4*A.gait.run:pal?8:13)*move+(A.gait?2:4)*pose.swing+3*settle-(bash?5:0)*land+6*offer;
   }
   function limb(ux,uy,vx,vy,fore){
     const x=vx-ux,y=vy-uy;

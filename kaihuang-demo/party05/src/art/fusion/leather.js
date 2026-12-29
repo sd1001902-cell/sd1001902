@@ -1,7 +1,7 @@
 // 皮甲。西陆夜行装和猎装、东土短打和角弓共用关节纸样，各部件单独着色。
 function rogue(A,T,t,a,head) {
  const {P,L,E,G,X}=A, hunter=A.role==='hunter',east=A.east,ride=A.riding;
- const armed=!A.unarmed,run=ride?0:(A.move||0),ph=A.phase||0,stride=Math.sin(ph)*run,small=A.low;
+ const armed=!A.unarmed,run=ride?0:(A.move||0),ph=A.phase||0,stride=A.gait?A.stride:Math.sin(ph)*run,small=A.low;
  const royal=A.rich('back'),armElite=A.rich('hands'),weaponElite=A.rich('weapon');
  const shoulder=A.rich('shoulder'),bootElite=A.rich('feet'),legElite=A.rich('legs');
  const chest=A.stage('chest'),pauldron=A.stage('shoulder'),bracer=A.stage('hands');
@@ -24,7 +24,7 @@ function rogue(A,T,t,a,head) {
  const pose=A.pose,wind=sn(t*2.1+.52),breathe=pose?pose.breath:sn(t*2.51);
  const prep=pose&&action?pose.wind:0,impact=pose&&action?pose.strike:0,settle=pose&&action?pose.recover:0;
  // 腰先蓄力，手和披巾稍后到位。弓手拉开胸廓，双刀成低姿前冲。
- const swing=pose?pose.step-.14*pose.swing:0;
+ const swing=pose?pose.step-(A.gait&&hunter?.09:.14)*pose.swing:0;
  const x=pose?1.6*breathe-2*swing+(hunter?-4*pull+2*settle:5-6*prep+6*impact-3*settle)
               :1.02*wind-3.4*bow+4.3*flash;
  const y=pose?2.5*breathe+(hunter?-7+4*prep-3*up:5+6*prep-4*impact+3*settle)
@@ -146,8 +146,16 @@ function rogue(A,T,t,a,head) {
    // 青岚泽在这些关节上接入划水姿势，陆上另算脚端。
    const ax=ride?13:-sign*side*(1-run)+stride*45*run;
    const ay=ride?-39:-14-29*rise*rise*run;
-   let footX=ax,footY=ay,tilt=0;
-   if(pose){
+   let footX=ax,footY=ay,tilt=0,shoePose;
+   if(A.gait){
+     // 皮靴原点位于踝关节，先求落点再反算膝盖。收步时逐渐回到职业站姿。
+     const width=hunter?(pose.female?27:31):(pose.female?44:49);
+     const [restX,restY]=pose.foot(-sign*width,near?-14:-17);
+     shoePose=heroFoot(A,-sign);
+     footX=restX+(shoePose.x-restX)*run;
+     footY=restY+(shoePose.y-restY)*run;
+     tilt=shoePose.angle*run-pose.lean*(1-run)
+   }else if(pose){
      // 跑动中前摆时才抬脚。支撑阶段压平正弦步幅的中段，减少脚底向后打滑。
      const forward=sign*pose.step,air=Math.max(0,sign*pose.swing);
      const width=hunter?(pose.female?27:31):(pose.female?44:49);
@@ -157,7 +165,9 @@ function rogue(A,T,t,a,head) {
      tilt=air*(.37-.46*stride)-(A.skill==='h_roll'?0:pose.lean);
    }
    const dx=footX-sx,dy=footY-sy;
-   const len=Math.sqrt(dx*dx+dy*dy)||1,bend=Math.sqrt(Math.max(0,45*45-.25*len*len));
+   const len=Math.sqrt(dx*dx+dy*dy)||1;
+   const flex=45*45-.25*len*len;
+   const bend=A.gait?Math.sqrt(.5*(flex+Math.hypot(flex,28))):Math.sqrt(Math.max(0,flex));
    // 站定和跑动沿用同一膝关节，近腿从外开逐渐转向前摆。
    const bias=pose?(near?(hunter?-.14:-.38):.84)*(1-run)+run:1;
    const kx=ride?38:hunter&&!run&&!pose?(near?-22:33):(sx+footX)*.5+dy*bend/len*bias;
@@ -193,7 +203,9 @@ function rogue(A,T,t,a,head) {
      if(near)crest(boot,-1,-2,.51);
      if(ride)stirrup(A,6,14);
    }
-   if(pose)X(footX,footY,tilt,shoe);
+   if(shoePose){
+     A.c.save();turnJoint(A.c,footX,footY,tilt,shoePose.ratio);shoe();A.c.restore()
+   }else if(pose)X(footX,footY,tilt,shoe);
    else X(ax,ay,ride?.1:rise*.53*run,shoe);
    A.part('legs');
    X(kx,ky,ride?.24:stride*.28*run,()=>{
@@ -238,7 +250,7 @@ function rogue(A,T,t,a,head) {
  const angle=((crossbow?.11:.32)+.035*wind-.05*stride-.2*clear)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
  const bx=70+(crossbow?17:bowForm?6:0)*(1-up)+(rain?29:snap?9:aim?24:20)*up-4*stride*(1-up)-3*recoil;
  const by=-104-(rain?43:snap?15:aim?32:26)*up+3*breathe*(1-up)-5*recoil-11*clear;
- const yaw=pose?((crossbow?.17:.38)+.043*breathe-.13*swing)*(1-up)+
+ const yaw=pose?((crossbow?.17:.38)+.043*breathe-(A.gait?.088:.13)*swing)*(1-up)+
    ((rain?-.42:snap?.1:aim?-.04:0)-pose.lean)*up-.105*pulse(.5,.73)+.055*settle:angle;
  const bowX=pose?70+(crossbow?17:bowForm?6:0)*(1-up)+10*swing*(1-up)+(rain?29:snap?15:aim?24:20)*thrust-7*recoil:bx;
  const bowY=pose?-104-(rain?45:snap?18:aim?33:29)*up+(3*breathe-7*swing-4*run)*(1-up)-5*recoil:by;
@@ -401,7 +413,7 @@ function rogue(A,T,t,a,head) {
  let nearY=-74-(quick?9:finish?57:37)*opposite-(finish?26:8)*bow-5*stride;
  if(pose){
    nearX=-53+(quick?7:finish?89:82)*opposite-22*swing*(1-up)-12*prep+8*settle;
-   nearY=-81-(quick?7:finish?32:31)*opposite-14*run+8*swing*(1-up)-(finish?19:5)*prep-7*settle-2*breathe;
+   nearY=-81-(quick?7:finish?32:31)*opposite-(A.gait?6+5*A.gait.run:14)*run+8*swing*(1-up)-(finish?19:5)*prep-7*settle-2*breathe;
  }
  const elbow=-48+49*up-49*draw*up+stride*9*(1-up);
  const ready=pose&&hunter?ease(action/(snap?.1:.15))*(1-ease((action-(snap?.58:.72))/.28)):up;

@@ -15,9 +15,11 @@ const num = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function flushLights(c) { c.globalCompositeOperation = 'lighter'; for (const l of LIGHTS) { c.globalAlpha = Math.min(1, l.a); c.drawImage(GLOW[l.c] || GLOW.white, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; LIGHTS.length = 0 }
 /* 立绘：不带 bust 是全身（种族的高矮看得出来），bust 是半身 */
 function paintLook(cv, L, bust, a, glow) {
+  khDressRepaint(cv,L,()=>paintLook(cv,L,bust,a,glow));
   const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
   if (glow) { const g = c.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, H * .7); g.addColorStop(0, 'rgba(78,70,58,.9)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H) }
   const {x,y,s}=KH_FUSION.frame(L,W,H,bust);
+  if(L.dress===4&&khPeach.draw(c,x,y,s,{t:1.2,portrait:true,dir:1}))return;
   FIG.draw(c,x,y,L,{t:1.2,portrait:true,s,dir:1,noShadow:bust});
 }
 function paintPortrait(cv, L) { paintLook(cv, L, false, undefined, true) }
@@ -174,7 +176,7 @@ function buildTitle() {
       khTitlePortrait(d.querySelector('.khTitleArt'),preview);
       d.onclick=()=>{sndInit();sfx('click');Object.assign(NEW,{cls,sex,fac});openCreate()}
     }
-    box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), heroLook(ch));
+    box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), khDressPreview(ch,heroLook(ch)));
   }
   const ch = SAVE.chars[SEL]; $('#tgo').disabled = false; $('#tgo').textContent=ch?(khHasSex(ch)?'进入游戏':'选择形象'):'创建角色'; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删除角色';
   $('#tnote').textContent=count>CHAR_MAX?'已保留旧档全部 '+count+' 人。少于 '+CHAR_MAX+' 人时可再新增。':
@@ -206,7 +208,7 @@ function khChooseSex(i) {
   ]);
   for(const sex of ['male','female']){
     const cv=$('#khOld'+sex);
-    if(cv?.getContext)paintPortrait(cv,heroLook({...ch,sex}));
+    if(cv?.getContext)paintPortrait(cv,khDressPreview(ch,heroLook({...ch,sex})));
   }
 }
 function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; buildCreate(); uiShow('create') }

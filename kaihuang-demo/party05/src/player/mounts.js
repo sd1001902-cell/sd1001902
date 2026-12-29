@@ -121,6 +121,7 @@ const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐�
 // 原有礼码共用摘要校验。战士码区分大小写，单独验签。
 async function khRedeemGift(raw,stillOpen){
   const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
+  if(/^TY1-/i.test(signed))return khRedeemPeach(signed,stillOpen);
   if(/^ZS1-/i.test(signed))return khRedeemWarrior(signed,stillOpen);
   const code=khNormalizeGift(signed);
   const trial=[KH_MID_WARRIOR_GIFT,KH_HUNTER_GIFT,KH_LOW_HUNTER_GIFT,KH_PALADIN_GIFT,KH_LOW_PALADIN_GIFT,KH_ROGUE_GIFT,...KH_RAID_CHAR_GIFTS].find(gift=>code.startsWith(gift.prefix));

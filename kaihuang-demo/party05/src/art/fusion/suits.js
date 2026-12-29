@@ -45,7 +45,17 @@ function suitBack(A){
   const gemLight=full?suitPearl:gem;
   const two=fn=>{for(const d of [-1,1])X(0,0,0,()=>fn(d),d,1)};
   // 背部披肩在上马后收进鞍后，上半部仍然张开。
-  const drape=fn=>X(0,-155,air,()=>{A.c.translate(0,155);fn()},1,shrink);
+  const drape=fn=>{
+   if(!A.gait)return X(0,-155,air,()=>{A.c.translate(0,155);fn()},1,shrink);
+   const g=A.gait,delay=Math.sin(g.phase-.78);
+   const pitch=-(A.sx/A.sy)*Math.tan(A.pose.lean)+.012*delay;
+   const sail=.066+.10*g.run+.021*delay;
+   const lift=.046+.064*g.run+.012*Math.cos(2*g.phase-.86);
+   X(0,-155,air*(1-move),()=>{
+     A.c.transform(1,move*pitch,-move*sail,1-move*lift,0,0);
+     A.c.translate(0,155);fn()
+   })
+  };
   switch(key){
     case 'warrior1':
       if(wear)drape(()=>two(()=>{

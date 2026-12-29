@@ -218,9 +218,12 @@ const khPlaza = (() => {
   // 六件套保留待机动画，低画质与普通着装静止时只缓存一个姿势。换装和换坐骑时只丢弃自己的图块。
   function portrait(c,a,x,y,size,ride,me,t){
     // 游鲲待机也有独立的悬浮周期，游动与静止共享同一圈图块，省电档只留八帧。
-    const kun=ride==='jukun', phases=FX.low?8:12, walk=me && a.mv>.08;
     const look=me?heroLook(CH):a.look;
-    const gleam=me&&!kun&&!walk&&!FX.low&&KH_FUSION.progress(look).rank===6;
+    const peachReady=me&&!ride&&look.dress===4&&khPeach.ready();
+    const kun=ride==='jukun', phases=FX.low||peachReady?8:12, walk=me && a.mv>.08;
+    const gleam=me&&!kun&&!walk&&!FX.low&&!peachReady&&KH_FUSION.progress(look).rank===6;
+    // 桃夭待机的蝴蝶独立于套装进度。只刷新一张图块，不为连续时钟分配新图。
+    const butterfly=peachReady&&!walk&&!FX.low;
     const step=kun?Math.floor((t*2.55%TAU)*phases/TAU):walk?1+Math.floor((a.step%TAU)*phases/TAU):gleam?13+Math.floor((t%TAU)*16/TAU):0;
     const zoom=FX.low?1.25:clamp(PXS*CITY_L.z*(me?1.28:1.07),1.48,2.55);
     const bpWear=me?bpTrim(CH):'';
@@ -228,8 +231,8 @@ const khPlaza = (() => {
     if(!a.stamps||a.mounted!==ride||a.zoom!==zoom||a.phases!==phases){
       a.stamps=[];a.mounted=ride;a.zoom=zoom;a.phases=phases;
     }
-    if(a.sign!==a.dir||a.outfit!==look||a.bpWear!==bpWear){
-      a.sign=a.dir;a.outfit=look;a.bpWear=bpWear;
+    if(a.sign!==a.dir||a.outfit!==look||a.bpWear!==bpWear||a.slowStep!==a.slow||a.peachReady!==peachReady){
+      a.sign=a.dir;a.outfit=look;a.bpWear=bpWear;a.slowStep=a.slow;a.peachReady=peachReady;
       for(const item of a.stamps)if(item)item.step=-1;
     }
     const slot=step>=13?step-12:step;
@@ -239,13 +242,14 @@ const khPlaza = (() => {
       const cv=document.createElement('canvas');cv.width=Math.ceil(w*zoom);cv.height=Math.ceil(h*zoom);
       stamp=a.stamps[slot]={cv,cc:cv.getContext('2d'),step:-1};
     }
-    if(stamp.step!==step){
+    const tick=butterfly?Math.floor(t*12):step;
+    if(stamp.step!==tick){
       const {cc,cv}=stamp;
       cc.save();cc.clearRect(0,0,cv.width,cv.height);cc.scale(zoom,zoom);
       if(kun)khDrawRider(cc,w/2,h-18,look,{bpWear,plaza:true,dir:a.dir,t:step*TAU/phases/2.55,s:1},ride);
-      else if(me)khDrawRider(cc,w/2,h-18,look,{bpWear,a:a.dir>0?.5:PI-.5,dir:a.dir,walk:walk?(step-1)*TAU/phases:0,mv:walk?1:0,t:walk?step*.08:gleam?(step-13)*TAU/16:.4,s:1},ride);
+      else if(me)khDrawRider(cc,w/2,h-18,look,{bpWear,a:a.dir>0?.5:PI-.5,dir:a.dir,walk:walk?(step-1)*TAU/phases:0,stepCycle:walk?(step-1)/phases:0,pace:a.slow?0:1,mv:walk?1:0,t:butterfly?t:walk?step*.08:gleam?(step-13)*TAU/16:.4,s:1},ride);
       else drawHuman(cc,w/2,h-18,a.look,{t:.45+a.idx,s:1,dir:a.dir,noShadow:true,passive:true});
-      cc.restore();stamp.step=step;
+      cc.restore();stamp.step=tick;
     }
     c.drawImage(stamp.cv,x-size*w/2,y-(h-18)*size,w*size,h*size);
     if(me)khOrCity(c,CH,x,y,size,t,a.dir,ride);
@@ -268,7 +272,10 @@ const khPlaza = (() => {
     }
     const len=Math.hypot(P.x-oldX,(P.y-oldY)*2.3);
     if(len>.01){
-      P.step+=len*(khRideOf(CH)?.038:.051);
+      // 轻推摇杆使用步行图块。跨过两个阈值才换挡，防止临界处来回切换。
+      const riding=khRideOf(CH);
+      P.slow=!riding&&v<(P.slow?.61:.48);
+      P.step+=len*(riding?.038:P.slow?.088:.051);
       if(Math.abs(P.x-oldX)>.2) P.dir=(P.x>oldX?1:-1);
     }
     P.mv=clamp(P.mv+dt*(len>.01?8:-7),0,1);
@@ -484,4 +491,3 @@ const khPlaza = (() => {
   }
   return {view,draw:(c,ch,r,t,V)=>draw(c,current(ch),r,t,V),bind,get state(){return state}};
 })();
-

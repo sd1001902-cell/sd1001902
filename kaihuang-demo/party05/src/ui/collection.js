@@ -9,11 +9,12 @@ function khLegendBook(back) {
 function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   if(!CH)return;
   if(typeof back!=='function')back=()=>{buildCity();uiShow('city')};
+  if(section==='dress')return khDressScreen(back,true,+pick);
   const ch=CH, portraits=new Map(), indexes={};
   // 只建立正在看的难度索引。切换书页保留难度，心愿和首获可直达任一版本。
   const index=hero=>indexes[+hero]??=khJournalIndex(ch,G,hero);
   let {places,byBoss,sources}=index(ITEM[pick]?!!ITEM[pick].heroic:heroic), thisWeek;
-  const sections={boss:'首领',item:'散件',rare:'稀有',set:'套装',legend:'橙装',mount:'坐骑',wish:'心愿',found:'首获'};
+  const sections={boss:'首领',item:'散件',rare:'稀有',set:'套装',legend:'橙装',mount:'坐骑',dress:'时装',wish:'心愿',found:'首获'};
   const finds={...ch.khFinds};
   for(const id of KH_MOUNT_IDS){
     const m=khMountRecord(SAVE,id);
@@ -289,6 +290,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       if(d.jform!==undefined&&(ITEM[state.id]?.legend||ITEM[state.id]?.setTier)&&[0,1,2].includes(+d.jform)){
         state.formTi=+d.jform;state.formCls=ITEM[state.id].setCls;draw(true);return
       }
+      if(d.jtab==='dress')return khDressScreen(()=>draw(true),true);
       if(d.jtab) {state=initial(d.jtab,'',state.heroic);prior=null}
       else if(d.jmode){
         const hero=d.jmode==='heroic';
@@ -348,6 +350,10 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khJ header button,.jFoes button,.jActions button,.jToolbar button,.jToolbar select{border:1px solid #584734;border-radius:3px;background:linear-gradient(#2d2720,#171411);color:#cbbfa8;font:600 13px var(--serif);min-height:30px;white-space:nowrap}
 .khJ header button{flex:1;min-height:34px}
 .khJ header button:last-child{color:#eed3aa;border-color:#8b603e;margin-left:5px}
+@media(max-width:620px){
+ .khJ header strong{display:none}
+ .khJ header button{padding:0 2px;font-size:12px}
+}
 .khJ button[aria-pressed=true]{color:#f5dfaa;border-color:#c4975c;background:linear-gradient(#63432a,#37241b)}
 .khJ canvas{flex:none;display:block}
 .khJ small{font:11px/1.4 system-ui;color:#b6a892}

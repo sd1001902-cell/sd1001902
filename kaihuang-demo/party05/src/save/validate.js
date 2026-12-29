@@ -51,6 +51,7 @@ function khCheckImport(save,repair=false){
   if(repair)khRepair(save); // 仅对通过全结构扫描的私有副本做兼容性迁移
   if(save.t!==undefined)need(time(save.t),'存档时间异常');
   if(save.khRev!==undefined)need(int(save.khRev,0,Number.MAX_SAFE_INTEGER-1),'存档版本号异常');
+  if(save.khDresses!==undefined)need(obj(save.khDresses)&&Object.entries(save.khDresses).every(([id,v])=>/^[1-4]$/.test(id)&&v===1),'共享时装记录异常');
   if(save.khStable!==undefined){
     need(obj(save.khStable),'共享坐骑记录异常');
     for(const [id,r] of Object.entries(save.khStable)){
@@ -374,6 +375,7 @@ function khCheckImport(save,repair=false){
     if(ch.khOrPity!==undefined)need(int(ch.khOrPity,1,KH_ORANGE_PITY),'核心橙装计数异常');
     if(ch.khOrNew!==undefined)need(ch.khOrNew===1,'通用橙装提示记录异常');
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&khSaveHasMount(save,ch.khSaddle),'当前坐骑异常');
+    if(ch.khDress!==undefined)need(int(ch.khDress,0,4)&&khDressAllowed(save,ch,ch.khDress),'穿戴时装异常');
     if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
     // 山海秘境（raid/keystone.js）：镇石一人一块，每个本只记最好一次，周记录和周宝箱各一份
     if(ch.keystone!=null)need(obj(ch.keystone)&&KS_DG.includes(ch.keystone.dg)&&int(ch.keystone.lv,KS_MIN,KS_TOP)&&int(ch.keystone.wk),'镇石记录异常');
@@ -584,5 +586,6 @@ function khRepair(save){
       else for(const r of Object.values(c.khRel.people))if(r.mem.length>24)khTrimMem(r);
     }
   }
+  khDressSync(save);
   return save;
 }

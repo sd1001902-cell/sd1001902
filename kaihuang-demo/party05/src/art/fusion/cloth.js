@@ -43,6 +43,13 @@ function mage(A,T,t,a,head){
  const trail=pose?.048*swing-.063*stride+.10*send-.046*settle:0;
  // 以腰线为固定点。里袍慢半拍，下摆在跨步时提起，腰带与领子不随布料变形。
  function sweep(under){
+   if(A.gait){
+    const delay=under?.72:.42;
+    const tail=Math.sin(A.phase-delay)*mv;
+    const dx=-(8+12*A.gait.run)*mv+(under?3:5)*tail+1.5*wind+2*drawIn-(under?4:8)*send-3*settle;
+    const dy=-mv*(1.7+3*A.gait.run+(under?1.3:2.3)*Math.cos(2*(A.phase-delay)))-3*send;
+    c.transform(1,0,dx/132,1+dy/132,dx,dy);return
+   }
    const dx=(priest?-14:-18)*mv+(under?4*stride-3*swing:6*stride+3*swing)
      +1.5*wind+2*drawIn-(under?4:8)*send-3*settle;
    const dy=-(under?3:5)*mv-4*Math.abs(stride)-3*send;
@@ -126,6 +133,14 @@ function mage(A,T,t,a,head){
      const step=stride*d,high=Math.max(0,swing*d);
      const fx=4+d*stance*(1-mv*.84)+span*step*(.81+.19*step*step);
      const fy=(d>0?-4:-.6)-high*(priest?20:24);
+     if(A.gait){
+      const sh=heroFoot(A,d),blend=mv;
+      const [ix,iy]=pose.foot(4+d*stance,d>0?-4:-.6);
+      c.save();
+      turnJoint(c,ix+(sh.x-ix)*blend,iy+(sh.y-iy)*blend,
+        sh.angle*blend-(pose.lean+(d>0?.025:0))*(1-blend),sh.ratio);
+      boot(0,0,0,sh.scale);c.restore();continue
+     }
      const [tx,ty]=pose.foot(fx,fy);
      boot(tx,ty,high*(.19-.49*step)-pose.lean-(d>0?.025:0),d>0?1:1.08)
    }
@@ -308,7 +323,7 @@ function mage(A,T,t,a,head){
    A.part('chest');
    draw('M14 -155 Q32 -169 39 -151 L50 -121 47 -104 26 -103 17 -127Z',night);
    // 图中 (33,-18) 是掌心。先绕肘抬前臂，再绕掌心转杖，所有杖形都沿用同一握点。
-   const arm=pose?(priest?-.16:-.07)-.065*breath+.18*stride
+   const arm=pose?(priest?-.16:-.07)-.065*breath+(A.gait?.13:.18)*stride
      -(.31+(sky?.18:0))*drawIn-(sky?.46:bless?.51:.13)*send+.11*settle:0;
    function staffSleeve(){
      draw('M-10 -10 24 -22 32 -9 Q10 17 11 39 L-5 23 -15 22Z',T?cloth:linen);
@@ -321,7 +336,7 @@ function mage(A,T,t,a,head){
      // 抬杖时腕部回正，杖头错开脸和帽檐。
      // 长颈坐骑上收腕立杖，握把仍在同一只手里。
      const tilt=(!priest&&staffForm&&!ride) ? .155 : 0;
-     const wrist=pose?(priest?.17:.28)+tilt-arm+.028*flow+.048*stride-(priest?.062:.125)*mv+.046*drawIn
+     const wrist=pose?(priest?.17:.28)+tilt-arm+.028*flow+.048*stride-(A.gait?.039+.034*A.gait.run:priest?.062:.125)*mv+.046*drawIn
        +(sky?-.022:bless?.035:frost?.55:.47)*send+(bless?.083:.18)*settle:
        .225+tilt+lift-.015*flow-.05*stride-.66*point-(ride?.21*(A.saddle?.clearance||.4)+.25*point:0);
      X(33,-18,wrist,staff,1.05,1.02)

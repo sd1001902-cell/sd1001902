@@ -1,7 +1,99 @@
+/* 时装图鉴和幻化共用同一张试衣页。收藏跨角色，进度只数当前角色。 */
+const khDressCards=[
+  ['原装','显示原有幻化和染色',0,'#dfbf81'],
+  ['青篁行客','击败 5 种野外精英',5,'#8ed8b6'],
+  ['赤帝余烬','完成祝融「赤帝火鞍」挑战',1,'#ff9164'],
+  ['星河司命','五座秘境合计 1700 分',1700,'#a8bbff'],
+  ['桃夭照月','女法师专属',0,'#ffaec7']
+];
+function khDressPreview(ch,look,n=khDressId(ch)){
+  // 不写 WEAR 的共享外观。临时试衣只对本次人像有效，原武器、染色及披风设置仍在。
+  if(!n)return look;
+  return {...look,dress:n,ksCape:false};
+}
+// 解码完成前允许显示底衣。切角色、退出弹窗或在同一画布试穿别套时作废旧请求。
+const khDressPending=new WeakMap();
+function khDressRepaint(cv,look,draw){
+  khDressPending.delete(cv);
+  if(look?.dress!==4||typeof khPeach==='undefined'||khPeach.ready())return false;
+  khDressPending.set(cv,draw);
+  khPeach.load().then(ok=>{
+    if(khDressPending.get(cv)!==draw)return;
+    khDressPending.delete(cv);
+    if(ok&&cv.isConnected!==false)draw();
+  });
+  return true;
+}
+function khDressScreen(back,book=false,pick=0){
+  const ch=CH;
+  if(!ch)return;
+  const owned=n=>n===0||khDressOwned(n);
+  const fits=n=>n!==4||ch.cls==='mage'&&ch.sex==='female';
+  const ids=owned(4)?[1,2,3,4]:[1,2,3];
+  let chosen=ids.includes(pick)?pick:khDressId(ch)||1,compare=false;
+  const rows=()=>{
+    const worn=khDressId(ch);
+    return ids.map(n=>{
+      const [name,rule,max,color]=khDressCards[n],have=owned(n);
+      const progress=max?Math.min(max,khDressProgress(ch,n)):0;
+      const value=have?'已解锁':progress+' / '+max;
+      return '<button data-khdress="'+n+'" aria-pressed="'+(chosen===n)+'" style="--silk:'+color+'">'+
+        '<b>'+name+'</b><span>'+(n===worn?'已穿戴':value)+'</span><small>'+rule+'</small>'+
+        '<i style="width:'+(have?100:100*progress/max)+'%"></i></button>';
+    }).join('')
+  };
+  popup('','<section class="khV khDress">'+
+    '<div class="khVStage"><div class="khVCompare"><button data-khd="current">当前</button><button data-khd="try">试穿</button></div>'+
+    '<div class="khVModel"><canvas width="520" height="520" aria-label="时装全身预览"></canvas></div>'+
+    '<div class="khVLabel" aria-live="polite"></div></div>'+
+    '<div class="khDressTools"><header><strong>'+(book?'山海志':'幻化')+' · 时装</strong><span>同档共享　'+ids.filter(owned).length+' / '+ids.length+'</span></header>'+
+    '<div class="khDressList"></div><div class="khDressNote">任一角色独立达成，所有角色共享收藏。穿戴只改本角色外观。</div>'+
+    '<footer><button data-khd="back" class="btn">返回</button>'+
+    (book?'':'<button data-khd="remove" class="btn">脱下</button>')+
+    '<button data-khd="wear" class="big"></button></footer>'+
+    '<div role="status"></div></div></section>',[]);
+  const root=$('#pbody .khDress'),get=s=>root.querySelector(s);
+  function show(message=''){
+    const worn=khDressId(ch),n=compare?worn:chosen,can=fits(chosen);
+    const base=fits(n)?ksRegalia(khVanityLook(ch),ch):
+      WEAR.look('mage',khBodyRace(ch.fac),ch.fac,WEAR.setEq('mage',0),{sex:'female'});
+    get('.khDressList').innerHTML=rows();
+    get('[data-khd="current"]').setAttribute('aria-pressed',compare);
+    get('[data-khd="try"]').setAttribute('aria-pressed',!compare);
+    get('.khVLabel').innerHTML='<b>'+khDressCards[n][0]+'</b><small>'+
+      (!fits(n)?'女法师展示':compare?'当前外观':worn===n?'已穿戴':'试穿 · 不改变装备')+'</small>';
+    khFitPortrait(get('canvas'),khDressPreview(ch,base,n));
+    const action=get('[data-khd="wear"]');
+    const available=can&&owned(chosen)&&(book||chosen!==worn);
+    action.disabled=!available||compare;
+    action.textContent=!can?'仅女法师':!owned(chosen)?'未解锁':book?'前往幻化':chosen===worn?'已穿戴':'穿上';
+    if(!book)get('[data-khd="remove"]').disabled=!worn;
+    get('[role="status"]').textContent=message||(!can?'请用女法师穿戴':owned(chosen)?'脱下时装后恢复原幻化与染色':'图中进度只计算当前角色');
+  }
+  root.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button||button.disabled||ch!==CH||!root.isConnected)return;
+    const {khd:cmd,khdress:id}=button.dataset;
+    sfx('click');
+    if(cmd==='back')return back();
+    if(cmd==='current'||cmd==='try'){compare=cmd==='current';return show()}
+    if(ids.includes(+id)){chosen=+id;compare=false;return show()}
+    if(cmd!=='wear'&&cmd!=='remove')return;
+    const n=cmd==='remove'?0:chosen;
+    if(!fits(n)||!owned(n))return;
+    if(book)return khDressScreen(()=>khDressScreen(back,true,chosen),false,chosen);
+    if(!khDressWear(ch,n)){sfx('fail');return show('保存失败，原有外观已保留，请重试')}
+    compare=!n;
+    sfx('loot');
+    show(n?'已穿上'+khDressCards[n][0]:'已脱下时装，恢复原有外观');
+  };
+  show();
+}
+
 /* 幻化间。预览只修改局部草稿，应用时才将外观与旧角色的补录一起落盘。 */
-function khVanityPage(back=khFitBack){
+function khVanityPage(back=khFitBack,resume){
   const ch=CH,slots=KH_VANITY_SLOTS,eq=ch.eq,initial=khVanityClean(ch)||{};
-  let draft={...initial},slot=eq.chest?'chest':slots.find(s=>eq[s])||'chest';
+  let draft=resume?.draft||{...initial},slot=resume?.slot||(eq.chest?'chest':slots.find(s=>eq[s])||'chest');
   let base=false,options=[],page=0;
   const differs=s=>draft[s]?.id!==initial[s]?.id||draft[s]?.dye!==initial[s]?.dye;
   const idOf=s=>draft[s]?.id||eq[s];
@@ -13,7 +105,7 @@ function khVanityPage(back=khFitBack){
       '<div class="khVLabel" aria-live="polite"></div>'+
     '</div>'+
     '<div class="khVTools">'+
-      '<header><strong>幻化</strong><span>只改外观，属性不变</span><button class="khVLink" data-khv="reset">全部还原</button></header>'+
+      '<header><strong>幻化</strong><button class="khDressGate" data-khv="dress">时装 ›</button><span>'+(khDressId(ch)?'编辑内搭':'属性不变')+'</span><button class="khVLink" data-khv="reset">全部还原</button></header>'+
       '<div class="khVParts"></div>'+
       '<div class="khVCloset"></div>'+
       '<div class="khVPaint"></div>'+
@@ -107,6 +199,7 @@ function khVanityPage(back=khFitBack){
     const {khv:act,khvslot:s,khvid:id,khvdye:dye}=b.dataset;
     sfx('click');
     if(act==='cancel')return back();
+    if(act==='dress')return khDressScreen(()=>khVanityPage(back,{draft,slot}));
     if(act==='apply')return apply();
     if(act==='base'||act==='preview'){base=act==='base';preview();return}
     if(act==='prev'||act==='next'){page+=act==='next'?1:-1;closet();return}
@@ -187,6 +280,32 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khV footer{border-top:1px solid #584633;padding-top:4px}
 .khV footer button{min-width:82px;height:100%;padding:0 16px;font-size:15px}
 .khV footer .big{min-width:108px}
+.khDressGate,.khDressList button{border:1px solid #886849;border-radius:4px;background:linear-gradient(110deg,#423226,#221d18);color:#ffdfa6}
+.khDressGate{height:100%;padding:0 12px;font:700 14px var(--serif)}
+.khDressTools{display:grid;grid-template-rows:35px minmax(0,1fr) auto 42px 18px;gap:6px}
+.khDressTools header{justify-content:space-between}
+.khDressTools header strong{font-size:18px;letter-spacing:2px}
+.khDressList{display:grid;grid-auto-rows:1fr;gap:5px}
+.khDressList button{display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;text-align:left;position:relative;padding:4px 14px 5px;gap:3px;background:linear-gradient(105deg,#322a23,#191613);overflow:hidden;border-color:#594834}
+.khDressList b{font:700 16px var(--serif);color:var(--silk);letter-spacing:2px}
+.khDressList span{font-size:12px;font-variant-numeric:tabular-nums;color:#e1cba4}
+.khDressList small{grid-column:1/-1;color:#c6b797;font-size:12px}
+.khDressList i{display:block;position:absolute;left:0;bottom:0;height:2px;background:var(--silk)}
+.khDressList button[aria-pressed=true]{border-color:var(--silk);background:linear-gradient(105deg,#59412d,#32251b)}
+.khDressTools footer{justify-content:flex-end;gap:6px}
+.khDressTools footer .btn{margin:0}
+.khDressNote,.khDressTools [role=status]{color:#c8b99d}
+.khDressTools [role=status]{text-align:right;color:#f3d997}
+@media(max-height:370px),(max-width:625px){
+ .khDressTools{grid-template-rows:26px minmax(0,1fr) auto 34px 16px;gap:3px}
+ .khDressTools header strong{font-size:15px;letter-spacing:1px}
+ .khDressList{gap:3px}
+ .khDressList button{padding:2px 9px 3px;gap:1px}
+ .khDressList b{font-size:14px}
+ .khDressNote,.khDressList small{font-size:11px}
+ .khDressGate{padding:0 7px}
+}
+@media(max-height:300px){.khDressNote{display:none}.khDressTools{grid-template-rows:24px minmax(0,1fr) 32px 16px}}
 @media(max-width:670px),(max-height:350px){
  .khV{gap:8px;grid-template-columns:35fr 65fr}
  .khVTools{gap:3px;grid-template-rows:29px 21% minmax(0,1fr) 17% 12%}
