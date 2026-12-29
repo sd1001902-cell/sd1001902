@@ -1,6 +1,6 @@
 {
-"title": "全面测试 t1",
-"shards": 2,
+"title": "全面测试 level2-lv",
+"shards": 6,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,31 +8,100 @@
 },
 "tasks": [
 {
-"name": "t1__chrome",
-"kind": "py",
-"file": "t1/t1.py",
+"name": "level2-lv__lv-warrior",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
 "args": [
-"chrome"
+"index.html",
+"warrior",
+"6100",
+"seal"
 ],
-"sec": 60,
-"ver": "n",
+"sec": 420,
 "env": {
-"KH_JOB": "t1"
-}
+"VERBOSE": "1"
+},
+"ver": "n"
 },
 {
-"name": "t1__webkit",
-"kind": "py",
-"file": "t1/t1.py",
+"name": "level2-lv__lv-mage",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
 "args": [
-"webkit"
+"index.html",
+"mage",
+"6101",
+"star"
 ],
-"sec": 60,
-"webkit": true,
-"ver": "n",
+"sec": 420,
 "env": {
-"KH_JOB": "t1"
-}
+"VERBOSE": "1"
+},
+"ver": "n"
+},
+{
+"name": "level2-lv__lv-priest",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"priest",
+"6102",
+"seal"
+],
+"sec": 420,
+"env": {
+"VERBOSE": "1"
+},
+"ver": "n"
+},
+{
+"name": "level2-lv__lv-hunter",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"hunter",
+"6103",
+"star"
+],
+"sec": 420,
+"env": {
+"VERBOSE": "1"
+},
+"ver": "n"
+},
+{
+"name": "level2-lv__lv-rogue",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"rogue",
+"6104",
+"seal"
+],
+"sec": 420,
+"env": {
+"VERBOSE": "1"
+},
+"ver": "n"
+},
+{
+"name": "level2-lv__lv-paladin",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"paladin",
+"6105",
+"star"
+],
+"sec": 420,
+"env": {
+"VERBOSE": "1"
+},
+"ver": "n"
 }
 ]
 }

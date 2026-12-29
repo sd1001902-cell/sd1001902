@@ -108,11 +108,12 @@ async def city(g):
     await g.ev(E("G=null;enterCity();uiShow('');return SCREEN"));return await wait(g,"SCREEN==='play'&&!!G&&khTownField(G)?1:0",25)
 async def raid(g,dg='youdu',heroic=False):
     """从集合石的正常入口进团本：youdu 幽都狱、tianqing 天倾墟、night 永夜王庭。队伍是正常挑来的散人"""
-    await g.ev(E("CH.qd.q11=1;MEET.open('%s',()=>enterCity(),null,%s,'');return SCREEN"%(dg,'true' if heroic else 'false')));await asyncio.sleep(.4)
+    await g.ev(E("G=null;enterCity();uiShow('');return 1"));await asyncio.sleep(.8)
+    await g.ev(E("G=null;CH.qd.q11=1;MEET.open('%s',()=>enterCity(),null,%s,'');return SCREEN"%(dg,'true' if heroic else 'false')));await asyncio.sleep(.4)
     for k in range(5):
         r=await g.ev(MEETGO)
         if isinstance(r,list) and r[1]==0:break
-    await g.ev(E("return __hit('go')"));return await wait(g,"SCREEN==='play'&&!!G&&G.party.length",25)
+    await g.ev(E("return __hit('go')"));return await wait(g,"SCREEN==='play'&&!!G&&G.dgId==='%s'&&G.party.length"%dg,25)
 async def keystone(g,dg='xiong',lv=8,aff=None):
     """满级秘境。dg: xiong 凶水泽、tiangui 北极天柜、ruins 星陨遗迹、palace 黑水玄宫、liubo 流波海墟（以游戏里的编号为准，见 inv）"""
     await g.ev(E("G=null;uiShow('');ksLaunch('%s',%d,{aff:%s,own:true,pre:true},null);return 1"%(dg,lv,J(aff or []))));return await wait(g,"SCREEN==='play'&&!!G&&!!G.player&&G.units.length>1?1:0",40)
@@ -127,3 +128,34 @@ def sheet(paths,out,cols=2,w=800,labels=None,q=82):
     for i,im in enumerate(ims):
         im=im.resize((w,int(im.height*w/im.width)));d=ImageDraw.Draw(im);t=names[i];tw=d.textlength(t,font=F);d.rectangle((0,im.height-26,tw+8,im.height),fill='#000');d.text((3,im.height-27),t,font=F,fill='#ffe08a');s.paste(im,((i%cols)*(w+4),(i//cols)*(hh+4)))
     p=out if '/' in out and out.startswith('/') else os.path.join(OUT,out+'.jpg');os.makedirs(os.path.dirname(p),exist_ok=True);s.save(p,quality=q);return p
+# —— 传到各处 ——
+async def five(g,dg='ruins'):
+    """升级用的五人本（普通）：ruins xiong xuangong liubo tiangui。队友是自动配的"""
+    await g.ev(E("G=null;uiShow('');enterDungeon('%s');return 1"%dg));return await wait(g,"SCREEN==='play'&&!!G&&G.dgId==='%s'?1:0"%dg,30)
+async def arena(g):
+    await g.ev(E("G=null;uiShow('');enterArena();return 1"));return await wait(g,"!!G&&G.kind==='arena'?1:0",20)
+async def bg(g):
+    await g.ev(E("G=null;uiShow('');enterBg();return 1"));return await wait(g,"!!G&&G.kind==='bg'?1:0",20)
+async def south(g,zone='waste',x=None,y=None):
+    """第一章和主城：bell 钟塔城(封星主城) sun 扶桑营(逐星主城) pine 松风村 peach 桃溪村 waste 陨星荒原(2304×1536) hollow 倒悬星河(井下)；其余 1536×1024。x、y 是图集坐标"""
+    if await g.ev("G&&G.pine?G.pine.zone:''")!=zone:
+        await g.ev(E("South.enter('%s');return 1"%zone));await wait(g,"SCREEN==='play'&&!!G&&!!G.pine&&G.pine.zone==='%s'?1:0"%zone,40);await asyncio.sleep(1)
+    if x is not None:return await g.ev(E("const d=G.pine,q=DT.snap('%s',%f,%f);G.player.x=G.player.px=q.x*d.K;G.player.y=G.player.py=q.y*d.KY;d.p.x=q.x;d.p.y=q.y;return [Math.round(q.x),Math.round(q.y)]"%(zone,x,y)))
+async def marsh(g,id='bridge',i=None):
+    """第二章青岚泽。id 是 QAll 里的 16 处；id='sub' 时 i=0–5 是水下六片（QDeep.names）。落点 G.player.x/y 直接改也行，用 QGeo.snap(x,y) 找能站的地方，范围 ±3400×±3900"""
+    if not await g.ev("!!(G&&G.ql&&!G.ridge)"):
+        await g.ev(E("window.__r=0;QL.enter('bridge').then(x=>window.__r=1);return 1"));await wait(g,"window.__r&&!!G.ql",50);await asyncio.sleep(.8)
+    a="'sub',QDeep.point(%d)"%i if id=='sub' else "'%s'"%id
+    await g.ev(E("window.__r=0;QL.jump(%s).then(x=>window.__r=1);return 1"%a));return await wait(g,"window.__r",40)
+async def ridge(g,zone='youshan',id=None):
+    """第三章 youshan 幽都山（s01–s18）、第四章 zhuolu 涿鹿之野（g01–g18）。名字和坐标在 Ridge.QPts；Ridge.QGeo.snap(x,y) 找能站的地方，范围 ±3400×±3900 左右"""
+    if await g.ev("G&&G.ridge?G.zone.id:''")!=zone:
+        await g.ev(E("window.__r=0;Ridge.QL.enter('%s').then(x=>window.__r=1);return 1"%zone));await wait(g,"window.__r&&!!(G&&G.ridge)",60);await asyncio.sleep(.8)
+    if id:await g.ev(E("Ridge.QL.setup('%s');return 1"%id));await asyncio.sleep(.6)
+    return await g.ev("[G.zone.id,Math.round(G.player.x),Math.round(G.player.y)]")
+async def put(g,x,y):
+    """直接把玩家和队友挪到世界坐标 (x,y)（不判断能不能站）"""
+    return await g.ev(E("G.party.forEach((u,i)=>{const X=%f+(i?((i%%3)-1)*46:0),Y=%f+(i?30+20*(i/3|0):0);u.x=u.px=X;u.y=u.py=Y;u.dash=u.chase=null});G.player.x=G.player.px=%f;G.player.y=G.player.py=%f;return 1"%(x,y,x,y)))
+async def hud(g,on=True):
+    """on=False 把界面藏起来只看场景；再传 True 恢复"""
+    return await g.ev(E("if(!window.__hud0)window.__hud0=[drawHud,drawChatHud,khDrawOrders,khObjective,ydInfo];const f=()=>{};[drawHud,drawChatHud,khDrawOrders,khObjective,ydInfo]=%s;return 1"%("window.__hud0" if on else "[f,f,f,f,f]")))
