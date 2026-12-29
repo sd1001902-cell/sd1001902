@@ -7,6 +7,7 @@
 1. 先取 GitHub 主分支最新版本，阅读 `docs/kaihuang/PROGRESS.md`、`TODO.md` 和 `PROJECT.md`。需要历史时按日期查 `CHANGELOG.md`。新对话直接从档案接手，核对代码后再改。
 2. 从 `kaihuang-demo/party05/README.md` 和设计档代码索引定位功能。在 05 目录执行 `node build.cjs --check`，再用 `node build.cjs --find 函数名` 查片段。修改 `src/` 后按 README 构建并回归，源码和生成的 `index.html` 一并提交。旧入口在 `kaihuang/`。不把整份 HTML、图片数据或历史日志放进对话。区分本地候选、已提交代码与实际部署。
 3. 保护用户存档和手写记录。公开档案禁止写入真实存档、换机码、密钥、服务凭据、私有路径和个人信息。用独立临时角色验证。
+4. 新增或重绘《开荒》怪物、制作怪物动作前，先读[怪物制作规范](docs/kaihuang/MONSTER-ART.md)，对照猲狙和毕方样片。按物种做待机、移动、攻击、死亡，在原场景用近景和游戏比例验收。
 
 ## 每个开发阶段结束时主动执行
 

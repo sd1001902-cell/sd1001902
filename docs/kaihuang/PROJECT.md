@@ -14,6 +14,12 @@
 本次设计记录 · 地表同区无路时短绕，存档保留已结算时间。南境远程保持接敌距离，行记推荐可选委托。沿用升级候选倍率和奖励。
 <!-- /kh:auto -->
 
+## 怪物制作规则
+
+今后《开荒》的野怪、精英和首领统一执行[怪物制作规范](MONSTER-ART.md)。造型以[四只试绘](monster-art/lineup.png)为准，动作以[猲狙与毕方的场景样片](monster-art/motion.mp4)为准。保留物种特征，用角色同款深色勾线与分层明暗。每只按身体结构做待机、移动、攻击、死亡，先在原场景近景及游戏比例下试演。视觉表现服从现有战斗时钟、判定和预警。
+
+05 先按怪物编号查绘制分支。猲狙 `wolf` 在[怪物表中指定 `heju` 画稿](../../kaihuang-demo/party05/src/data/world.js)，与灰鬃 `greymane` 共用，改动前核对变体。毕方 `bifang` 的[技能](../../kaihuang-demo/party05/src/data/lowlands.js)和[首领画稿](../../kaihuang-demo/party05/src/art/ruins-marsh.js)分开管理。先查 `drawUnit` 中的 `khBestiary.find`，再查普通怪的 `drawDy` 或其他分支。图鉴从 `paintMob` 核对。试演中的站位、反击与运镜仅用于展示。
+
 ## 2026-12-29 · 1–40 级与休息经验
 
 `c8aea4b4a365` 基于 `6e29ccedf379`，保留原升级需求和既有角色进度。发布构建 `75a28947be53` 沿用此次升级候选的全局经验倍率与奖励。以下规则适用于 05，替代旧的离线代打与按天估算满级时间的口径。主线、可选狩猎、探索、野外和五人本可组合。无休息加成时按单职业验收 6–8 小时在线游戏时间，四章 90、90、110、130 分钟仅供参考。
@@ -991,6 +997,7 @@ iPhone 和 iPad 添加到主屏幕时就把图标定下来，之后不会自己�
 | 公会与伙伴 | [作息与出团](../../kaihuang-demo/party05/src/guild/schedule.js) · [分配](../../kaihuang-demo/party05/src/guild/distribution.js) · [日报](../../kaihuang-demo/party05/src/guild/reports.js) · [社交](../../kaihuang-demo/party05/src/social/) |
 | 故交录 | [模块表](../../kaihuang-demo/party05/README.md#从哪里改) · [事件接入](../../kaihuang-demo/party05/src/social/events.js) · [回归](../../kaihuang-demo/party05/tests/bonds-test.cjs) |
 | 保存、校验、换机 | [khWriteDisk](../../kaihuang-demo/party05/src/save/local.js) · [校验](../../kaihuang-demo/party05/src/save/validate.js) · [备份](../../kaihuang-demo/party05/src/save/backup.js) · [临时换机](../../kaihuang-demo/party05/src/save/transfer.js) · [云同步](../../kaihuang-demo/party05/src/save/cloud.js) |
+| 怪物造型与动作 | [制作规范与样片](MONSTER-ART.md) · [小妖画稿](../../kaihuang-demo/party05/src/art/dy/sprites.js) · [首领分层](../../kaihuang-demo/party05/src/art/bestiary.js) · [小怪缓存与脚点](../../kaihuang-demo/party05/src/render/actors.js) · [招式时序](../../kaihuang-demo/party05/src/render/actions.js) · [战斗分支](../../kaihuang-demo/party05/src/render/battle.js) · [图鉴](../../kaihuang-demo/party05/src/ui/character.js) |
 | 人物融合稿 | [入口与取景](../../kaihuang-demo/party05/src/art/fusion.js) · [种族](../../kaihuang-demo/party05/src/art/races.js) · [职业、脸部和 NPC](../../kaihuang-demo/party05/src/art/fusion/) · [姿态缓存](../../kaihuang-demo/party05/src/render/actors.js) · [回归](../../kaihuang-demo/party05/tests/fusion-test.cjs) |
 | 装备进阶与招式 | [套装预览](../../kaihuang-demo/party05/src/gear/sets.js)、[部件和徽纹](../../kaihuang-demo/party05/src/art/fusion/insignia.js)、[技能姿势](../../kaihuang-demo/party05/src/render/skill-pose.js)、[职业动作](../../kaihuang-demo/party05/src/art/fusion/motion.js)、[外观回归](../../kaihuang-demo/party05/tests/p0-test.cjs) |
 | 幻化与染色 | [解锁和方案](../../kaihuang-demo/party05/src/gear/vanity.js)、[试穿](../../kaihuang-demo/party05/src/ui/vanity.js)、[绘制](../../kaihuang-demo/party05/src/art/outfits.js)、[导入校验](../../kaihuang-demo/party05/src/save/validate.js) |
