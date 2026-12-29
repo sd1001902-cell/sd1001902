@@ -38,7 +38,7 @@ function run(){
     CV.emit('pointer'+kind,{type:'pointer'+kind,pointerId:id,pointerType:'touch',clientX,clientY,preventDefault(){}});
     if(kind==='up'||kind==='cancel')CV.releasePointerCapture(id)
   }
-  const near=(b,dx,dy)=>({x:b.x+dx,y:b.y+dy}),step=()=>{applyInput(G,G.player,G.input);unitUpdate(G,G.player,TICK)};
+  const near=(b,dx,dy)=>({x:b.x+dx,y:b.y+dy}),step=()=>{const p=G.player,X=p.x,Y=p.y;applyInput(G,p,G.input);unitUpdate(G,p,TICK);p.x=p.px=X;p.y=p.py=Y};      // 样张地图小，人别被边界推走
   // 摆三只在打的：右、右上、左下，另有一只没开打的站在正下方
   function check(w,h,name,fn){
     try{
@@ -56,72 +56,103 @@ function run(){
       fn(G.input,p,es);passed++
     }catch(e){errors.push(w+'×'+h+' '+name+' · '+e.message)}
   }
-  // 按住、拖出去、停一会儿，返回高亮的那只
+  // 拇指离开键多少，准星才正好停在屏幕上的 (x, y)
+  function thumb(b,x,y){
+    const [sx,sy]=khAimSelf(G),u=khAimU(),[kx,ky]=khAimFit({x:b.x,y:b.y,u},x-sx,y-sy),ox=(x-sx)/kx,oy=(y-sy)/ky,r=Math.hypot(ox,oy)||1;
+    const t=(-KH_AIM.k1+Math.sqrt(KH_AIM.k1**2+4*KH_AIM.k2*r))/2/KH_AIM.k2,l=(t+KH_AIM.dead)*u;return [ox/r*l,oy/r*l]
+  }
+  const body=u=>khAimFoes(G).find(q=>q.u===u);
+  // 按住、拖出去、停一会儿，返回亮的那只
   function drag(id,b,dx,dy,hold=.3){
     point('down',id,b);verify(khAim,'没进入拖选');khAimTick(G);
     for(const k of [.4,.7,1]){NOW+=.03;point('move',id,near(b,dx*k,dy*k));khAimTick(G)}
-    NOW+=hold;khAimTick(G);return khAim&&khAim.pick;
+    for(let n=0;n<12;n++){NOW+=hold/12;khAimTick(G)}return khAim&&khAim.pick;
   }
+  // 把准星拖到这只怪身上
+  const onto=(id,b,u,hold)=>{const q=body(u),v=thumb(b,q.x,q.y);return [drag(id,b,v[0],v[1],hold),near(b,v[0],v[1])]};
   for(const [w,h] of [[568,320],[844,390],[390,844],[1180,820]]){
-    const test=(name,fn)=>check(w,h,name,fn),k=()=>khAimK();
-    test('附近只有一只时按下立刻放',(i,p,es)=>{
-      es[1].x=es[2].x=p.x+3000;point('down',1,HUD.btn[0]);eq(i.press.length,1);verify(!khAim);point('up',1,HUD.btn[0]);eq(i.press.length,1)
+    const test=(name,fn)=>check(w,h,name,fn),U=()=>khAimU();
+    test('眼前只有一只时按下立刻放',(i,p,es)=>{
+      es[1].x=es[2].x=es[3].x=p.x+3000;point('down',1,HUD.btn[0]);eq(i.press.length,1);verify(!khAim);point('up',1,HUD.btn[0]);eq(i.press.length,1)
     });
     test('怪多时轻点抬手才放，目标不变',(i,p,es)=>{
       point('down',1,HUD.btn[0]);eq(i.press.length,0);verify(khAim);NOW+=.08;point('up',1,near(HUD.btn[0],3,2));
       eq(i.press.length,1);eq(i.press[0],0);eq(i.target,0);step();eq(p.target,es[0].id);verify(!khAim&&!PT.size&&!i.hold[0])
     });
-    test('往哪边拖就换到哪边那只，松手对它出招',(i,p,es)=>{
-      eq(drag(1,HUD.btn[1],0,-40*k()),es[1].id);eq(i.press.length,0);point('up',1,near(HUD.btn[1],0,-40*k()));
-      eq(i.target,es[1].id);eq(i.press[0],1);step();eq(p.target,es[1].id);
+    test('准星从自己身上出来，方向和拇指一致',(i,p,es)=>{
+      const [sx,sy]=khAimSelf(G);point('down',1,HUD.btn[0]);khAimTick(G);eq(khAim.pick,0);verify(Math.hypot(khAim.cx-sx,khAim.cy-sy)<.5,'没按在自己身上');
+      point('move',1,near(HUD.btn[0],-30*U(),-22*U()));khAimTick(G,true);const dx=khAim.cx-sx,dy=khAim.cy-sy;
+      verify(Math.abs(Math.atan2(dy,dx)-Math.atan2(-22,-30))<.01,'方向歪了');verify(Math.hypot(dx,dy)>1.6*Math.hypot(30,22),'准星走得太慢');point('cancel',1,HUD.btn[0])
+    });
+    test('准星压在哪只身上，松手就打哪只并锁住',(i,p,es)=>{
+      let [id,at]=onto(1,HUD.btn[1],es[1]);eq(id,es[1].id);const q=body(es[1]);verify(Math.abs(khAim.cx-q.x)<=q.hw&&Math.abs(khAim.cy-q.y)<=q.hh,'准星不在它身上');
+      eq(i.press.length,0,'还没松手就放了');point('up',1,at);eq(i.target,es[1].id);eq(i.press[0],1);step();eq(p.target,es[1].id);
       eq(G.ev.filter(e=>e.k==='sk'&&e.u===p.id&&e.id==='m_ice').length,1,'没有出招');
-      eq(drag(2,HUD.btn[0],-38*k(),34*k()),es[2].id);point('up',2,near(HUD.btn[0],-38*k(),34*k()));step();eq(p.target,es[2].id)
+      [id,at]=onto(2,HUD.btn[0],es[2]);eq(id,es[2].id);point('up',2,at);step();eq(p.target,es[2].id)
+    });
+    test('没压在谁身上，打离准星最近的',(i,p,es)=>{
+      const q=body(es[1]),v=thumb(HUD.btn[0],q.x+(p.x>es[1].x?-1:1)*(q.hw+16),q.y-6);eq(drag(1,HUD.btn[0],v[0],v[1]),es[1].id);point('cancel',1,HUD.btn[0])
+    });
+    test('手指直接拖到怪身上松手也认',(i,p,es)=>{
+      const b=HUD.btn[0],q=body(es[2]);eq(drag(1,b,q.x-b.x,q.y-b.y),es[2].id);verify(khAim.finger&&Math.hypot(khAim.cx-q.x,khAim.cy-q.y)<1.5,'准星没跟着手指');
+      point('up',1,{x:q.x,y:q.y});eq(i.target,es[2].id);eq(i.press.length,1)
     });
     test('拖回键上松手就取消',(i,p,es)=>{
-      drag(1,HUD.btn[0],0,-40*k());point('move',1,near(HUD.btn[0],2,1));khAimTick(G);eq(khAim.pick,0);
+      onto(1,HUD.btn[0],es[1]);point('move',1,near(HUD.btn[0],2,1));khAimTick(G);eq(khAim.pick,0);
       point('up',1,near(HUD.btn[0],2,1));eq(i.press.length,0);eq(i.target,0);eq(p.target,es[0].id);verify(!khAim)
     });
     test('快手滑出去一点仍算轻点',(i,p,es)=>{
-      point('down',1,HUD.btn[0]);NOW+=.05;point('move',1,near(HUD.btn[0],0,-20*k()));khAimTick(G);NOW+=.04;point('up',1,near(HUD.btn[0],0,-20*k()));
+      point('down',1,HUD.btn[0]);NOW+=.05;point('move',1,near(HUD.btn[0],0,-19*U()));khAimTick(G);NOW+=.04;point('up',1,near(HUD.btn[0],0,-19*U()));
       eq(i.press.length,1);eq(i.target,0)
     });
+    test('一甩就松手，按手指最后的位置算',(i,p,es)=>{
+      const q=body(es[1]),v=thumb(HUD.btn[0],q.x,q.y);point('down',1,HUD.btn[0]);khAimTick(G);NOW+=.05;point('move',1,near(HUD.btn[0],v[0]*.3,v[1]*.3));khAimTick(G);
+      NOW+=.1;point('move',1,near(HUD.btn[0],...v));point('up',1,near(HUD.btn[0],...v));eq(i.target,es[1].id);eq(i.press.length,1)
+    });
     test('换目标键拖着只换人，轻点照旧轮换',(i,p,es)=>{
-      eq(drag(1,HUD.cyc,0,-40*k()),es[1].id);point('up',1,near(HUD.cyc,0,-40*k()));eq(i.target,es[1].id);eq(i.press.length,0);eq(i.cycle,0);
+      const [id,at]=onto(1,HUD.cyc,es[1]);eq(id,es[1].id);point('up',1,at);eq(i.target,es[1].id);eq(i.press.length,0);eq(i.cycle,0);
       step();eq(p.target,es[1].id);point('down',2,HUD.cyc);NOW+=.06;point('up',2,HUD.cyc);eq(i.cycle,1);eq(i.press.length,0)
     });
     test('左手推着摇杆，右手照样拖',(i,p,es)=>{
       point('down',7,HUD.joy);point('move',7,near(HUD.joy,54,0));verify(JOY.on&&i.mx>.99);
-      eq(drag(1,HUD.btn[0],0,-40*k()),es[1].id);verify(JOY.on&&i.mx>.99,'拖的时候人停了');point('up',1,near(HUD.btn[0],0,-40*k()));
+      const [id,at]=onto(1,HUD.btn[0],es[1]);eq(id,es[1].id);verify(JOY.on&&i.mx>.99,'拖的时候人停了');point('up',1,at);
       eq(i.target,es[1].id);verify(JOY.on);point('up',7,HUD.joy);verify(!JOY.on&&!PT.size)
     });
     test('第二根手指按别的键不会被拖选吞掉',(i,p,es)=>{
-      drag(1,HUD.btn[0],0,-40*k());point('down',2,HUD.btn[1]);eq(i.press.length,1);eq(i.press[0],1);point('up',2,HUD.btn[1]);
-      verify(khAim&&khAim.id===1);point('up',1,near(HUD.btn[0],0,-40*k()));eq(i.press.length,2);eq(i.press[1],0)
+      const [,at]=onto(1,HUD.btn[0],es[1]);point('down',2,HUD.btn[1]);eq(i.press.length,1);eq(i.press[0],1);point('up',2,HUD.btn[1]);
+      verify(khAim&&khAim.id===1);point('up',1,at);eq(i.press.length,2);eq(i.press[1],0)
     });
     test('系统取消、锁屏和暂停都不出招',(i,p,es)=>{
-      drag(1,HUD.btn[0],0,-40*k());point('cancel',1,HUD.btn[0]);eq(i.press.length,0);eq(i.target,0);verify(!khAim);
-      drag(2,HUD.btn[0],0,-40*k());khReleaseControls();verify(!khAim);point('up',2,HUD.btn[0]);eq(i.press.length,0);eq(i.target,0);
-      drag(3,HUD.btn[0],0,-40*k());PAUSED=true;khAimTick(G);verify(!khAim);PAUSED=false
+      onto(1,HUD.btn[0],es[1]);point('cancel',1,HUD.btn[0]);eq(i.press.length,0);eq(i.target,0);verify(!khAim);
+      onto(2,HUD.btn[0],es[1]);khReleaseControls();verify(!khAim);point('up',2,HUD.btn[0]);eq(i.press.length,0);eq(i.target,0);
+      onto(3,HUD.btn[0],es[1]);PAUSED=true;khAimTick(G);verify(!khAim);PAUSED=false
     });
-    test('打着的时候不选没开打的',(i,p,es)=>{
-      eq(khAimFoes(G).length,3);for(let a=0;a<12;a++){const id=drag(20+a,HUD.btn[0],Math.cos(a*TAU/12)*40*k(),Math.sin(a*TAU/12)*40*k());verify(id!==es[3].id,'选到没开打的');point('cancel',20+a,HUD.btn[0])}
-      for(const u of es)u.combat=false;eq(khAimFoes(G).length,4,'都没开打时应当全能选')
+    test('没开打的要准星压在身上才选得到',(i,p,es)=>{
+      eq(khAimFoes(G).length,4);const [id]=onto(1,HUD.btn[0],es[3]);eq(id,es[3].id);point('cancel',1,HUD.btn[0]);
+      const q=body(es[3]),r=body(es[2]),v=thumb(HUD.btn[0],q.x+(r.x-q.x)*.42,q.y+(r.y-q.y)*.42);eq(drag(2,HUD.btn[0],v[0],v[1]),es[2].id,'两只中间偏向没开打的那只');point('cancel',2,HUD.btn[0]);
+      es[3].x=p.x+700;eq(khAimFoes(G).length,3,'很远的闲怪也算进来了')
     });
     test('只打自己的技能和关掉开关以后都是按下就放',(i,p,es)=>{
       eq(khAimSkill(G,2),null);point('down',1,HUD.btn[2]);eq(i.press.length,1);verify(!khAim);point('up',1,HUD.btn[2]);
       SAVE.set.khAim=0;point('down',2,HUD.btn[0]);eq(i.press.length,2);verify(!khAim);point('up',2,HUD.btn[0]);SAVE.set.khAim=1
     });
-    test('叠在一起的怪会摊开，每只都拖得到',(i,p,es)=>{
-      for(const [n,u] of es.entries()){u.combat=true;u.x=u.px=p.x+100+n;u.y=u.py=p.y-30+n}
-      point('down',1,HUD.btn[0]);for(let n=0;n<30;n++)khAimTick(G);
-      const L=khAim.list;let low=1e9;for(const a of L)for(const b of L)if(a!==b)low=Math.min(low,Math.hypot(a.X-b.X,a.Y-b.Y));
-      verify(low>KH_AIM.gap*Math.max(.8,k())*.85,'没摊开 '+low);point('cancel',1,HUD.btn[0]);
-      const got=new Set();for(let a=0;a<24;a++){got.add(drag(40+a,HUD.btn[0],Math.cos(a*TAU/24)*42*k(),Math.sin(a*TAU/24)*42*k(),.5));point('cancel',40+a,HUD.btn[0])}
-      for(const u of es)if(u.id!==p.target)verify(got.has(u.id),'拖不到 '+u.name)
+    test('叠在一起的怪每只都拖得到',(i,p,es)=>{
+      for(const [n,u] of es.entries()){u.combat=true;u.x=u.px=p.x+100+n*2;u.y=u.py=p.y-30+(n%2)*3}
+      const got=new Set(),q=body(es[1]);
+      for(let x=-30;x<=30;x+=4)for(let y=-24;y<=24;y+=6){const v=thumb(HUD.btn[0],q.x+x,q.y+y);got.add(drag(100+got.size,HUD.btn[0],v[0],v[1],.15));point('cancel',100+got.size,HUD.btn[0]);khAim=null;PT.clear()}
+      for(const u of es)verify(got.has(u.id),'拖不到 '+u.name);
+      point('down',1,HUD.btn[0]);for(let n=0;n<20;n++)khAimTick(G);for(const a of khAim.list)verify(Math.hypot(a.mx-a.x,a.my-a.y)<=18.01,'错开太远');point('cancel',1,HUD.btn[0])
     });
-    test('起点那只死了光标不跳，选中的死了换旁边的',(i,p,es)=>{
-      const id=drag(1,HUD.btn[0],0,-40*k()),x=khAim.ax,y=khAim.ay;es[0].alive=false;khAimTick(G);eq(khAim.pick,id);eq(khAim.ax,x);eq(khAim.ay,y);
-      es[1].alive=false;khAimTick(G);eq(khAim.pick,es[2].id);point('cancel',1,HUD.btn[0])
+    test('手指停稳后怪挤来挤去也不乱换，走远了才换',(i,p,es)=>{
+      for(const [n,u] of es.entries()){u.combat=true;u.x=u.px=p.x+100+n*9;u.y=u.py=p.y-30}
+      const [id]=onto(1,HUD.btn[0],es[1],.3);for(let n=0;n<60;n++){NOW+=1/60;for(const [j,u] of es.entries())u.x=u.px=p.x+100+j*9+Math.sin(n/5+j*2)*7;khAimTick(G);eq(khAim.pick,id,'乱跳了')}
+      G.byId[id].x+=160;khAimTick(G);verify(khAim.pick!==id,'走远了还抓着');point('cancel',1,HUD.btn[0])
+    });
+    test('抬手时拇指滚一下，认亮着的那只',(i,p,es)=>{
+      const [id,at]=onto(1,HUD.btn[0],es[1]);eq(id,es[1].id);point('move',1,near(at,3*U(),2*U()));point('up',1,near(at,3*U(),2*U()));eq(i.target,es[1].id)
+    });
+    test('亮着的那只死了，换成准星旁边的',(i,p,es)=>{
+      const [id]=onto(1,HUD.btn[0],es[1]);eq(id,es[1].id);es[1].alive=false;khAimTick(G);verify(khAim.pick&&khAim.pick!==id);point('cancel',1,HUD.btn[0])
     });
     test('够不着的看得出来',(i,p,es)=>{verify(khAimNear(G,0,es[1]));es[1].x=p.x+900;verify(!khAimNear(G,0,es[1]));verify(khAimNear(G,-1,es[1]))});
     test('怪物都有小血条，挤在一起也各占一行',(i,p,es)=>{

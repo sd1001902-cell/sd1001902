@@ -245,7 +245,7 @@ function onUp(e) {
 // 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
 function khReleaseControls(keepMap=false){
   if(G?.khWheel)G.khWheel=null;
-  khAim=null;
+  khAim=khAimLock=null;
   // 翻攻略时暂停寻路，返回后仍是刚才选中的地图和路线。blur 传入的是事件对象。
   if(keepMap!==true&&SCREEN!=='guide'){
     if(G?.ntRoute)ntAtlasStop(G);
@@ -624,7 +624,7 @@ function khFrame(now) {
     if(SCREEN==='play'&&G.raid)khDrawOrders(CX,G);
     if(!khTownField(G))drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   }
-  if(khAim&&SCREEN==='play')khAimDraw(CX,G);      /* 拖着选怪的线和小牌盖在最上面 */
+  if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);      /* 拖着选怪的线和小牌盖在最上面 */
   if(drawStart!==null)khPaintCost(performance.now()-drawStart);
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
