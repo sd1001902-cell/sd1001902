@@ -1,5 +1,5 @@
 {
-"title": "全面测试 ui2-r8b,ks-mc",
+"title": "全面测试 ui2-r8c",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,12 +8,50 @@
 },
 "tasks": [
 {
-"name": "ui2-r8b__dress",
+"name": "ui2-r8c__ksfind",
 "kind": "py",
-"file": "ui2-r8b/crawl.py",
+"file": "ui2-r8c/crawl.py",
 "args": [
 "rich",
-"dress,vanity",
+"ksfind",
+"844",
+"390"
+],
+"env": {
+"MP": "40",
+"PER": "5",
+"SECS": "150",
+"KH_JOB": "ui2-r8c"
+},
+"sec": 150,
+"ver": "n"
+},
+{
+"name": "ui2-r8c__dgpick",
+"kind": "py",
+"file": "ui2-r8c/crawl.py",
+"args": [
+"rich",
+"dgpick",
+"844",
+"390"
+],
+"env": {
+"MP": "40",
+"PER": "5",
+"SECS": "220",
+"KH_JOB": "ui2-r8c"
+},
+"sec": 220,
+"ver": "n"
+},
+{
+"name": "ui2-r8c__diary",
+"kind": "py",
+"file": "ui2-r8c/crawl.py",
+"args": [
+"rich",
+"diary,honor",
 "844",
 "390"
 ],
@@ -21,18 +59,18 @@
 "MP": "40",
 "PER": "5",
 "SECS": "130",
-"KH_JOB": "ui2-r8b"
+"KH_JOB": "ui2-r8c"
 },
 "sec": 260,
 "ver": "n"
 },
 {
-"name": "ui2-r8b__five",
+"name": "ui2-r8c__sets",
 "kind": "py",
-"file": "ui2-r8b/crawl.py",
+"file": "ui2-r8c/crawl.py",
 "args": [
 "rich",
-"five",
+"sets",
 "844",
 "390"
 ],
@@ -40,796 +78,47 @@
 "MP": "40",
 "PER": "5",
 "SECS": "200",
-"KH_JOB": "ui2-r8b"
+"KH_JOB": "ui2-r8c"
 },
 "sec": 200,
 "ver": "n"
 },
 {
-"name": "ui2-r8b__raid",
+"name": "ui2-r8c__arena",
 "kind": "py",
-"file": "ui2-r8b/crawl.py",
+"file": "ui2-r8c/crawl.py",
 "args": [
 "rich",
-"raid",
+"arena,bg",
 "844",
 "390"
 ],
 "env": {
 "MP": "40",
 "PER": "5",
-"SECS": "200",
-"KH_JOB": "ui2-r8b"
+"SECS": "60",
+"KH_JOB": "ui2-r8c"
 },
-"sec": 200,
+"sec": 120,
 "ver": "n"
 },
 {
-"name": "ui2-r8b__night",
+"name": "ui2-r8c__stash",
 "kind": "py",
-"file": "ui2-r8b/crawl.py",
+"file": "ui2-r8c/crawl.py",
 "args": [
 "rich",
-"night",
+"stash,shop,chest",
 "844",
 "390"
 ],
 "env": {
 "MP": "40",
 "PER": "5",
-"SECS": "200",
-"KH_JOB": "ui2-r8b"
+"SECS": "70",
+"KH_JOB": "ui2-r8c"
 },
-"sec": 200,
-"ver": "n"
-},
-{
-"name": "ui2-r8b__kskey",
-"kind": "py",
-"file": "ui2-r8b/crawl.py",
-"args": [
-"rich",
-"kskey",
-"844",
-"390"
-],
-"env": {
-"MP": "40",
-"PER": "5",
-"SECS": "240",
-"KH_JOB": "ui2-r8b"
-},
-"sec": 240,
-"ver": "n"
-},
-{
-"name": "ks-mc__m072",
-"kind": "raw",
-"js": [
-"q_ks-mc_kx.js",
-"q_ks-mc_mech.js"
-],
-"arg": {
-"fights": [
-{
-"dg": "ruins",
-"zone": 7,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"dodge"
-],
-"tag": "单招不处理",
-"from": 0
-},
-{
-"dg": "ruins",
-"zone": 12,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"tag": "基准",
-"from": 2
-},
-{
-"dg": "ruins",
-"zone": 12,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"dodge"
-],
-"tag": "单招不处理",
-"from": 4
-},
-{
-"dg": "ruins",
-"zone": 15,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"tag": "基准",
-"from": 6
-},
-{
-"dg": "ruins",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"pads"
-],
-"tag": "单招不处理",
-"from": 0
-},
-{
-"dg": "ruins",
-"zone": 15,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"hide": [
-"beam"
-],
-"tag": "单招不处理",
-"from": 2
-},
-{
-"dg": "xiong",
-"zone": 7,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"marks",
-"los",
-"dodge"
-],
-"tag": "全不处理",
-"from": 4
-},
-{
-"dg": "xiong",
-"zone": 7,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"hide": [
-"marks"
-],
-"tag": "单招不处理",
-"from": 6
-},
-{
-"dg": "xiong",
-"zone": 12,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"tag": "基准",
-"from": 0
-},
-{
-"dg": "xiong",
-"zone": 12,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"hide": [
-"twins",
-"dodge"
-],
-"who": "me",
-"tag": "只有我不处理",
-"from": 2
-},
-{
-"dg": "xiong",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"intr"
-],
-"tag": "单招不处理",
-"from": 4
-},
-{
-"dg": "xiong",
-"zone": 15,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"hide": [
-"orbs"
-],
-"tag": "单招不处理",
-"from": 6
-},
-{
-"dg": "xuangong",
-"zone": 7,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"dodge"
-],
-"tag": "全不处理",
-"from": 0
-},
-{
-"dg": "xuangong",
-"zone": 12,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"dodge"
-],
-"tag": "单招不处理",
-"from": 2
-},
-{
-"dg": "xuangong",
-"zone": 12,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"tag": "基准",
-"from": 4
-},
-{
-"dg": "xuangong",
-"zone": 15,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"dive"
-],
-"tag": "单招不处理",
-"from": 6
-},
-{
-"dg": "xuangong",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"beam4",
-"chain4",
-"dive",
-"dodge"
-],
-"who": "me",
-"tag": "只有我不处理",
-"from": 0
-},
-{
-"dg": "liubo",
-"zone": 7,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"ring"
-],
-"tag": "单招不处理",
-"from": 2
-},
-{
-"dg": "liubo",
-"zone": 7,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"ring",
-"bone",
-"dodge"
-],
-"tag": "全不处理",
-"from": 4
-},
-{
-"dg": "liubo",
-"zone": 12,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"shell"
-],
-"tag": "单招不处理",
-"from": 6
-},
-{
-"dg": "liubo",
-"zone": 12,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"shell",
-"foam",
-"dodge"
-],
-"who": "me",
-"tag": "只有我不处理",
-"from": 0
-},
-{
-"dg": "liubo",
-"zone": 15,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"mark"
-],
-"tag": "单招不处理",
-"from": 2
-},
-{
-"dg": "liubo",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"tide",
-"mark",
-"dodge"
-],
-"who": "me",
-"tag": "只有我不处理",
-"from": 4
-},
-{
-"dg": "tiangui",
-"zone": 7,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"trail"
-],
-"tag": "单招不处理",
-"from": 6
-},
-{
-"dg": "tiangui",
-"zone": 7,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"tag": "基准",
-"from": 0
-},
-{
-"dg": "tiangui",
-"zone": 12,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"seal"
-],
-"tag": "单招不处理",
-"from": 2
-},
-{
-"dg": "tiangui",
-"zone": 12,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"intr",
-"flank",
-"seal",
-"dodge"
-],
-"tag": "全不处理",
-"from": 4
-},
-{
-"dg": "tiangui",
-"zone": 15,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"tag": "基准",
-"from": 6
-},
-{
-"dg": "tiangui",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"fire",
-"still",
-"dodge"
-],
-"tag": "全不处理",
-"from": 0
-}
-]
-},
-"sec": 45,
-"ver": "n"
-},
-{
-"name": "ks-mc__m073",
-"kind": "raw",
-"js": [
-"q_ks-mc_kx.js",
-"q_ks-mc_mech.js"
-],
-"arg": {
-"fights": [
-{
-"dg": "ruins",
-"zone": 7,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"dodge"
-],
-"tag": "单招不处理",
-"from": 1
-},
-{
-"dg": "ruins",
-"zone": 12,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"tag": "基准",
-"from": 3
-},
-{
-"dg": "ruins",
-"zone": 12,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"dodge"
-],
-"tag": "单招不处理",
-"from": 5
-},
-{
-"dg": "ruins",
-"zone": 15,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"tag": "基准",
-"from": 7
-},
-{
-"dg": "ruins",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"pads"
-],
-"tag": "单招不处理",
-"from": 1
-},
-{
-"dg": "ruins",
-"zone": 15,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"hide": [
-"beam"
-],
-"tag": "单招不处理",
-"from": 3
-},
-{
-"dg": "xiong",
-"zone": 7,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"marks",
-"los",
-"dodge"
-],
-"tag": "全不处理",
-"from": 5
-},
-{
-"dg": "xiong",
-"zone": 7,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"hide": [
-"marks"
-],
-"tag": "单招不处理",
-"from": 7
-},
-{
-"dg": "xiong",
-"zone": 12,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"tag": "基准",
-"from": 1
-},
-{
-"dg": "xiong",
-"zone": 12,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"hide": [
-"twins",
-"dodge"
-],
-"who": "me",
-"tag": "只有我不处理",
-"from": 3
-},
-{
-"dg": "xiong",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"intr"
-],
-"tag": "单招不处理",
-"from": 5
-},
-{
-"dg": "xiong",
-"zone": 15,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"hide": [
-"orbs"
-],
-"tag": "单招不处理",
-"from": 7
-},
-{
-"dg": "xuangong",
-"zone": 7,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"dodge"
-],
-"tag": "全不处理",
-"from": 1
-},
-{
-"dg": "xuangong",
-"zone": 12,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"dodge"
-],
-"tag": "单招不处理",
-"from": 3
-},
-{
-"dg": "xuangong",
-"zone": 12,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"tag": "基准",
-"from": 5
-},
-{
-"dg": "xuangong",
-"zone": 15,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"dive"
-],
-"tag": "单招不处理",
-"from": 7
-},
-{
-"dg": "xuangong",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"beam4",
-"chain4",
-"dive",
-"dodge"
-],
-"who": "me",
-"tag": "只有我不处理",
-"from": 1
-},
-{
-"dg": "liubo",
-"zone": 7,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"ring"
-],
-"tag": "单招不处理",
-"from": 3
-},
-{
-"dg": "liubo",
-"zone": 7,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"ring",
-"bone",
-"dodge"
-],
-"tag": "全不处理",
-"from": 5
-},
-{
-"dg": "liubo",
-"zone": 12,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"shell"
-],
-"tag": "单招不处理",
-"from": 7
-},
-{
-"dg": "liubo",
-"zone": 12,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"shell",
-"foam",
-"dodge"
-],
-"who": "me",
-"tag": "只有我不处理",
-"from": 1
-},
-{
-"dg": "liubo",
-"zone": 15,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"mark"
-],
-"tag": "单招不处理",
-"from": 3
-},
-{
-"dg": "liubo",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"tide",
-"mark",
-"dodge"
-],
-"who": "me",
-"tag": "只有我不处理",
-"from": 5
-},
-{
-"dg": "tiangui",
-"zone": 7,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"trail"
-],
-"tag": "单招不处理",
-"from": 7
-},
-{
-"dg": "tiangui",
-"zone": 7,
-"lv": 20,
-"gear": "T3c",
-"n": 1,
-"tag": "基准",
-"from": 1
-},
-{
-"dg": "tiangui",
-"zone": 12,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"hide": [
-"seal"
-],
-"tag": "单招不处理",
-"from": 3
-},
-{
-"dg": "tiangui",
-"zone": 12,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"intr",
-"flank",
-"seal",
-"dodge"
-],
-"tag": "全不处理",
-"from": 5
-},
-{
-"dg": "tiangui",
-"zone": 15,
-"lv": 10,
-"gear": "T1",
-"n": 1,
-"tag": "基准",
-"from": 7
-},
-{
-"dg": "tiangui",
-"zone": 15,
-"lv": 15,
-"gear": "T2c",
-"n": 1,
-"hide": [
-"fire",
-"still",
-"dodge"
-],
-"tag": "全不处理",
-"from": 1
-}
-]
-},
-"sec": 45,
+"sec": 210,
 "ver": "n"
 }
 ]
