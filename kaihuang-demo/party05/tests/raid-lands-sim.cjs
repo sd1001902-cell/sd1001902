@@ -24,12 +24,36 @@ function run(id,heroic,wipe){
   const g=newDungeon(charStats(ch),id,seed,{heroic,from:0,done:[]}),p=g.player;
   assert(meetApply(g));
   for(const u of g.party)if(u!==p)for(const k of raidBosses(id))u.khCrewXP[k]=8;
+  // 地图只存放初始蓝图。开局后精英、增援与推进事件都有独立编队和击杀键。
+  const posts=g.landForces.post;
+  assert.deepEqual(['pack','elite','event'].map(k=>posts.filter(pk=>pk.forceKind===k).length),[16,6,3]);
+  const removed=g.map.spots.map(s=>s.withdraw);
+  const planned=posts.filter(pk=>heroic||!removed.includes(pk.o)).flatMap(pk=>pk.team.map(u=>u.landKey));
+  assert.equal(planned.length,heroic?74:65,'普通四条支线共撤走九名守军');
+  assert.equal(new Set(planned).size,planned.length);
+  const gate=posts.find(pk=>pk.forceId==='event3').team[0];
   let peak=0,kills=0,clears=0,restarts=0,side=0;
   function frame(walk=false){
     assert.equal(g.state,'play');
     if(!walk)g.input.mx=g.input.my=0;
-    if(raidFighting(g)&&p.alive){
-      botAI(g,p,TICK);g.input.mx=p.mx;g.input.my=p.my;
+    if(!raidFighting(g))p.ai.goal=null;
+    else if(p.alive){
+      // 先集火正在呼援的哨兵，沿用玩家可以点击的指令。
+      const call=g.khLand.calls.find(c=>c.leader.alive&&c.time>0);
+      if(call&&g.khOrder?.focus?.id!==call.leader.id)khRaidOrder(g,'focus',call.leader.id);
+      botAI(g,p,TICK);
+      // 跟幽都全清路线一样，法师风筝时用摇杆回靠队友，不把整团甩在桥头。
+      if(!g.seal){
+        let rear=null,gap=565;
+        for(const u of g.party)if(u.alive&&dist(p,u)>gap){gap=dist(p,u);rear=u}
+        const idle=g.units.find(e=>e.pk&&e.alive&&!e.combat&&dist(p,e)<e.aggro+55);
+        // 天河闸从桥口进场，避开未接战的闸卫，接战后贴近领队参与截流。
+        if(gate.alive&&gate.combat&&dist(p,gate)>135)navTo(g,p,gate.x,gate.y,95);
+        else if(gate.alive&&!gate.combat&&dist(p,gate)<300)moveTo(p,gate.x,gate.y-335,30);
+        else if(rear)navTo(g,p,rear.x,rear.y,80);
+        else if(idle)moveTo(p,2*p.x-idle.x,2*p.y-idle.y,1);
+      }
+      g.input.mx=p.mx;g.input.my=p.my;
       if(g.tick%30===0&&!(p.cds[p.sk[SK_SLOTS]]>0))g.input.press.push(SK_SLOTS);
     }
     tickG(g);
@@ -47,25 +71,34 @@ function run(id,heroic,wipe){
     while(raidFighting(g)&&g.t<until)frame();
     assert(!raidFighting(g),'杂兵战斗超时 '+g.stage.n);
   }
-  function advance(x,y,stop,pack){
+  function advance(target,stop,pk){
     const until=g.t+110;
     while(g.t<until){
-      if(raidFighting(g)){sweep();continue}
-      const e=raidPullTarget(g);
-      if(pack&&e?.pk?.o===pack&&dist(p,e)<315){g.input.pull=1;frame();continue}
+      if(raidFighting(g)){
+        const reached=pk?.team.some(u=>u.alive&&u.combat);
+        sweep();
+        // 已接战才算抵达。若有守军越过追击线回营，交回 guards 的下一次寻路，
+        // 仍须在原定七次内逐个击杀，不能把脱战当作清场。
+        if(reached)return;
+        continue;
+      }
+      if(pk){
+        target=pk.team.filter(u=>u.alive).sort((a,b)=>dist(p,a)-dist(p,b))[0];
+        if(!target)return;
+        const e=raidPullTarget(g);
+        if(e?.pk===pk&&dist(p,e)<164){g.input.pull=1;g.input.ntPullId=e.id;frame();continue}
+      }
       p.mx=p.my=0;
-      if(navTo(g,p,x,y,stop)){g.input.mx=g.input.my=0;return}
+      if(navTo(g,p,target.x,target.y,stop)){g.input.mx=g.input.my=0;return}
       g.input.mx=p.mx;g.input.my=p.my;frame(true);
     }
-    throw Error('寻路超时 '+g.stage.n+' '+[x,y]);
+    throw Error('寻路超时 '+g.stage.n+' '+[target.x,target.y]);
   }
   function guards(pk){
     const team=g.khLand.groups[pk.o];
     if(!team)return;
     for(let k=0;k<7&&team.some(e=>e.alive);k++){
-      const t=team.filter(e=>e.alive).sort((a,b)=>dist(p,a)-dist(p,b))[0];
-      advance(t.x,t.y,81,pk.o);
-      if(t.alive&&raidPullTarget(g)?.pk===pk){g.input.pull=1;frame();sweep()}
+      advance(null,45,pk);
     }
     assert(!team.some(e=>e.alive),'漏怪 '+pk.o);
   }
@@ -94,17 +127,17 @@ function run(id,heroic,wipe){
         const until=g.t+85;
         while(g.ntRoute&&g.t<until)frame();
         assert(!g.ntRoute);
-      }else advance(b.x,b.y,205);
+      }else advance(b,205);
       if(raidPullTarget(g)?.pk){g.input.pull=1;frame();sweep()}
     }
     assert(!b.alive,'首领无法到达 '+b.mob);
   }
   for(const z of g.map.zones){
     if(z.boss){fight(z);continue}
-    const s=z.spot,packs=g.map.packs.filter(pk=>pk.land===z.id);
+    const s=z.spot,packs=posts.filter(pk=>pk.land===z.id);
     if(s&&!heroic){
       for(const pk of packs)if(s.guards.includes(pk.o))guards(pk);
-      advance(s.x,s.y,108);
+      advance(s,108);
       assert(khLandAction(g)?.run(),s.label);
       assert(khLandFlags(g)[s.key]);side++;
     }
@@ -112,9 +145,9 @@ function run(id,heroic,wipe){
   }
   assert.equal(g.result,'win');assert.equal(clears,8);assert.equal(side,heroic?0:4);
   assert.equal(restarts,wipe?8:0);assert.equal(g.st.deaths,restarts*10);
-  const removed=g.map.spots.map(s=>s.withdraw);
-  const planned=g.map.packs.filter(a=>heroic||!removed.includes(a.o)).reduce((n,a)=>n+a.mobs.length,0);
-  assert.equal(kills,planned);
+  assert.equal(kills,planned.length);
+  assert.deepEqual([...g.landProgress.dead].sort(),planned.sort());
+  assert.equal(g.landProgress.elite.size,6);
   return {id,heroic,restarts,kills,side,clears,peak:Math.round(peak)};
 }
 const body=js.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))

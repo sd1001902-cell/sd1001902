@@ -40,7 +40,19 @@ function checkQuiet(){
     if(cls==='mage'){
       KH_ORX.mageC.after(G,p,khOrCState(p),id);
       assert.equal(draw(p,true).label,'时空');p.cast=khOrCState(p).cast={id:'m_bolt'};
-      assert.equal(draw(p,true).value,'可以走')
+      assert.equal(draw(p,true).value,'可以走');
+      // 固定全角字宽，在缺少中文字体的机器上也覆盖窄格排版。
+      const measure=ctx.measureText;
+      ctx.measureText=s=>s==='时空'?{width:22}:s==='可以走'?{width:34.5}:measure.call(ctx,s);
+      for(const w of [56,58,80]){
+        draw(p,true,w);
+        assert.deepEqual(words.map(a=>a[0]),['时空','可以走']);
+        const [[,lx,,lw],[,vx,,vw]]=words;
+        assert.ok(lx+lw<vx,'状态名与内容不能重叠');
+        assert.ok(lw>=22*.75&&vw>=34.5*.75,'窄格文字仍可读');
+        if(w===80)assert.deepEqual([lw,vw],[22,34.5],'宽格保留自然字宽')
+      }
+      ctx.measureText=measure
     }else if(cls==='hunter'){
       G.khBurst={id,until:G.t+4,owner:p.id};
       assert.equal(draw(p).label,'爆发');

@@ -125,13 +125,18 @@ function khOrGauge(c,p,e,x,y,w){
     c.strokeStyle=tone;c.lineWidth=1.2;c.stroke()
   }
   const vf='700 11.5px '+FONT,lf='600 11px '+FONT,value=ready||e.quiet?'':e.value;
-  c.font=vf;const vw=value?Math.min(c.measureText(value).width,w-2*pad):0;
+  c.font=vf;let vw=value?Math.min(c.measureText(value).width,w-2*pad):0;
   c.font=lf;const own=c.measureText(e.label).width,room=()=>w-2*pad-lead-gap-vw;
   let lead=e.quiet?0:ready||w>=74?13:0,gap=vw?w<74?3:7:0,label=e.label;
   if(e.reserve)lead=9;
   if(room()<own&&gap)gap=3;
   if(!e.reserve&&room()<own)lead=0;
-  if(!e.reserve&&vw&&room()<own*.75){label='';gap=0;if(room()>=13)lead=13}
+  if(vw&&room()<own){
+    // 窄格让名字和状态等比收窄，避免全角的「可以走」挤掉「时空」。
+    const scale=(w-2*pad-lead-gap)/(own+vw);
+    if(scale>=.75)vw*=scale;
+    else if(!e.reserve){label='';gap=0;if(room()>=13)lead=13}
+  }
   const lw=label?Math.min(own,Math.max(1,room())):0,left=mid-(lead+lw+gap+vw)/2;
   if(e.reserve){
     const {n,max}=e.reserve;

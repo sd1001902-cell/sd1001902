@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="6f36fb4c7a98">
+<meta name="kh-ver" content="6e29ccedf379">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -6152,6 +6152,8 @@ function t2foes(G, u, x, y, r) { const out = []; for (const e of G.units) if (e.
 function t2cone(G, u, a, r, half) { const out = []; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, d = len2(dx, dy); if (d - e.r <= r && (d < e.r + u.r || Math.abs(angDiff(a, datan2(dy, dx))) <= half + e.r / Math.max(30, d))) out.push(e) } return out }
 function t2taunt(G, u, e, t) {
 if(G.tw&&e.team===1&&!e.combat&&(u!==G.player||!G.manual||u.target!==e.id))return;
+if(G.khLand&&e.pk?.land&&!e.combat&&
+(u!==G.player||u.target!==e.id||!khLandCanEngage(G,e)||!khForceCanPull(G,e)))return;
 if (!e.threat) return; addBuff(e, 'taunt', t, { by: u.id }); let mx = 0; for (const k in e.threat) if (e.threat[k] > mx) mx = e.threat[k]; e.threat[u.id] = mx * 1.2 + 400; e.target = u.id; engage(G, e, u) }
 function t2behind(G, u, tg) {
 if(G.crown&&G.night?.type==='nt_dragon')return;
@@ -65299,13 +65301,17 @@ rr(c,x,y-9,w,18,3);c.fillStyle=e.swap?'rgba(174,91,15,.44)':'rgba(255,240,200,.1
 c.strokeStyle=tone;c.lineWidth=1.2;c.stroke()
 }
 const vf='700 11.5px '+FONT,lf='600 11px '+FONT,value=ready||e.quiet?'':e.value;
-c.font=vf;const vw=value?Math.min(c.measureText(value).width,w-2*pad):0;
+c.font=vf;let vw=value?Math.min(c.measureText(value).width,w-2*pad):0;
 c.font=lf;const own=c.measureText(e.label).width,room=()=>w-2*pad-lead-gap-vw;
 let lead=e.quiet?0:ready||w>=74?13:0,gap=vw?w<74?3:7:0,label=e.label;
 if(e.reserve)lead=9;
 if(room()<own&&gap)gap=3;
 if(!e.reserve&&room()<own)lead=0;
-if(!e.reserve&&vw&&room()<own*.75){label='';gap=0;if(room()>=13)lead=13}
+if(vw&&room()<own){
+const scale=(w-2*pad-lead-gap)/(own+vw);
+if(scale>=.75)vw*=scale;
+else if(!e.reserve){label='';gap=0;if(room()>=13)lead=13}
+}
 const lw=label?Math.min(own,Math.max(1,room())):0,left=mid-(lead+lw+gap+vw)/2;
 if(e.reserve){
 const {n,max}=e.reserve;

@@ -41,11 +41,16 @@ function exercise(){
     metaEvents();g.ev.length=0;
     check.equal(PEND.fn,showWipe);const act=PEND.fn;PEND=null;act();
     check.equal(modal.title,'团灭');
-    const leave=button('放弃秘境'),resume=button('本区重来');
+    // 自己的 6 层镇石进本已预扣到 5 层，放弃提示和按钮都应写明去向。
+    check.equal(CH.keystone.lv,5);
+    check.match(modal.html,/镇石从 6 层掉到 5 层/);
+    check.deepEqual(modal.btns.map(b=>b.t),['本区重来','放弃 · 掉到 5 层']);
+    const [{fn:resume},{fn:leave}]=modal.btns;
     resume();fresh(g,w);check.equal(k.sup,s);check.equal(k.t0,t0);
     const id=g.nid;
     resume();leave();
     check.ok(G===g,'旧放弃按钮不应带走新进度');check.equal(g.nid,id,'只重试一次');
+    check.equal(CH.keystone.lv,5,'重试和旧按钮均不应重复扣层');
   };
   for(const id of KS_DG){
     rolls.length=0;
@@ -164,9 +169,11 @@ const disk=new Map(),localStorage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>d
 const math=Object.create(Math);let seed=371;
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},
-  insertBefore(){},appendChild(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
+  insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
   insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
 const document={hidden:true,head:el(),createElement:el,querySelector:el,querySelectorAll(){return []}};
 const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},
+  // 回城进入区域场景会预加载地图，沿用秘境界面测试的内存图片。
+  setTimeout,clearTimeout,Image:class{set src(v){this.naturalWidth=this.naturalHeight=64;this.complete=true;this.onload?.()}},
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},document};
 new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:60000});

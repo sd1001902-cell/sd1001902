@@ -76,6 +76,23 @@ function test(){
       const again=newDungeon(ps,id,103,{heroic,landPace:'bold'});
       assert.deepEqual(again.landForces.post.flatMap(pk=>pk.team.map(e=>e.landKey)),all.map(e=>e.landKey));
     }
+    // 断羽渡副坦的群嘲范围会覆盖桥边的另一队。只给交战目标加仇恨和嘲讽。
+    {
+      const g=newDungeon(ps,'tianqing',45119,{heroic});
+      const [guard,ally]=g.khLand.groups[4],idle=g.khLand.groups[5.5][0];
+      const tank=g.tanks[1],p=g.player;
+      put(p,guard.x,guard.y);put(tank,guard.x,guard.y);
+      put(idle,guard.x+100,guard.y);
+      engage(g,guard,p);tank.target=guard.id;
+      tank.flags={...tank.flags,t_masstaunt:1};
+      assert(tal2Do(g,tank,'pl_taunt',guard,1));
+      for(const e of [guard,ally])assert(e.combat&&e.target===tank.id&&hasBuff(e,'taunt'));
+      assert(!idle.pk.team.some(e=>e.combat),'副坦群嘲误拉断羽渡事件组');
+      assert(!hasBuff(idle,'taunt')&&!idle.threat[tank.id]);
+      p.target=idle.id;
+      t2taunt(g,p,idle,5);
+      assert(idle.combat&&idle.target===p.id&&hasBuff(idle,'taunt'),'主动选中仍能开怪');
+    }
     // 第一前哨同位置控场。两名守卫与一名精英走同一逻辑，不把远处首领卷入。
     for(const pace of ['bold','standard','careful']){
       const g=newDungeon(ps,'tianqing',45119,{heroic,landPace:pace});
