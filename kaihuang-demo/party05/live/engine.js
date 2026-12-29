@@ -23,7 +23,8 @@ function khAtlasGuide(){
   if(!a)return;
   HUD.mapBig=false;khReleaseControls(true);PAUSED=true;
   const bosses=[7,12,15].map(z=>twBossName(g.dgId,z));
-  popup(ksDgN(g.dgId)+' · 秘境路线','<div class="note">先击败'+bosses[0]+'和'+bosses[1]+'，顺序不限。再击败'+bosses[2]+'，镇压满 100% 后通关。<br>点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。<br>'+a.tip+'。限时 '+ksMMSS(g.ks.limit)+'，倒地会增加用时。</div>',
+  const sea=g.dgId==='liubo'&&g.ks.lv>=10?'。金环巡队各给 19% 镇压。打断怒号，头领易伤 5 秒，同组小怪暂缓出招，已亮的预警仍要躲':'';
+  popup(ksDgN(g.dgId)+' · 秘境路线','<div class="note">先击败'+bosses[0]+'和'+bosses[1]+'，顺序不限。再击败'+bosses[2]+'，镇压满 100% 后通关。<br>点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。<br>'+a.tip+sea+'。限时 '+ksMMSS(g.ks.limit)+'，倒地会增加用时。</div>',
     [{t:'继续探索',big:1,fn(){if(khAtlas(G)!==a)return;uiShow('');PAUSED=false;ACC=0;LAST=performance.now()}}]);
 }
 window.addEventListener('keydown',e=>{

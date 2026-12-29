@@ -1,7 +1,8 @@
 'use strict';
 // node tests/live-atlas-weekly.cjs index.html --jobs=3 [--map=ruins] [--class=mage] [--week=0]
-// 正式地图全自动难度样本。只有配装沿用团队本夹具，地图、战斗、首领奖励和结算都来自入口。
-// 每个工作线程只编译一次。每局重建 05 闭包、角色和内存存档。用于平衡对照，不模拟真人输入。
+// 另测流波固定路线与按键，加 --map=liubo --pilot [--first=kui|daxie]。固定脚本不代表真人成绩。
+// 正式地图难度样本。只有配装沿用团队本夹具，地图、战斗、首领奖励和结算都来自入口。
+// 每个工作线程只编译一次。每局重建 05 闭包、角色和内存存档。
 process.env.TZ='UTC';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),check=require('node:assert/strict');
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
@@ -12,19 +13,22 @@ const args=process.argv.slice(2),file=workerData?.file||path.resolve(args[0]?.st
 const option=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=')[1];
 const digest=()=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 async function launch(){
-  check.ok(args.every(a=>/^--jobs=[1-8]$|^--week=[0-7]$|^--class=\w+$|^--map=\w+$/.test(a)),'可用 --jobs=1..8 --week=0..7 --class=职业 --map=地图');
+  check.ok(args.every(a=>/^--jobs=[1-8]$|^--week=[0-7]$|^--class=\w+$|^--map=\w+$|^--pilot$|^--first=(kui|daxie)$/.test(a)),'可用 --jobs=1..8 --week=0..7 --class=职业 --map=地图，流波可加 --pilot --first=kui|daxie');
+  const pilot=args.includes('--pilot');
+  check.ok(!pilot||option('map')==='liubo','固定按键仅支持 --map=liubo');
+  check.ok(pilot||!option('first'),'指定首领顺序需要 --pilot');
   const tasks=[],rows=[],sha=digest(),tick=Date.now();
   for(const id of ids)for(let wk=0;wk<8;wk++)for(const [cls,ti] of teams){
     if(option('map')&&id!==option('map')||option('class')&&cls!==option('class')||option('week')!=null&&wk!==+option('week'))continue;
-    tasks.push({wk,cls,ti,id,seed:45119+1911*wk});
+    tasks.push({wk,cls,ti,id,seed:45119+1911*wk,...(pilot?{first:option('first')||'kui'}:{})});
   }
   check.ok(tasks.length,'未找到测试组合');
   const count=Math.min(tasks.length,Number(option('jobs')||1));
   let cursor=0;
-  console.error('05 SHA-256',sha,'· T3 一阶核心，20 层全自动，熟练 11，12 分钟含死亡罚时 ·',tasks.length,'场');
+  console.error('05 SHA-256',sha,'· T3 一阶核心，20 层'+(pilot?'固定按键 '+tasks[0].first+' 起':'全自动')+'，熟练 11，12 分钟含死亡罚时 ·',tasks.length,'场');
   function worker(){
     return new Promise((resolve,reject)=>{
-      const child=new Worker(__filename,{workerData:{file,sha}});
+      const child=new Worker(__filename,{workerData:{file,sha,pilot}});
       const next=()=>child.postMessage(tasks[cursor++]||null);
       child.on('error',reject);
       child.on('exit',code=>code===0?resolve():reject(Error('线程结束码 '+code)));
@@ -58,7 +62,8 @@ function task(){
   const gear=fs.readFileSync(path.join(__dirname,'heroic-gear-sim.cjs'),'utf8');
   const suit=gear.slice(gear.indexOf('  function outfit('),gear.indexOf('  function fight('));
   check.ok(suit.includes('function outfit('));
-  const script=js.replace('/* party05-end */',()=>';(()=>{'+suit+'\n('+play.toString()+')(report)})();');
+  const driver=workerData.pilot?[require('./ks-pilot.cjs'),require('./liubo-pilot.cjs')].join('\n'):'';
+  const script=js.replace('/* party05-end */',()=>';(()=>{'+suit+'\n'+driver+'\n('+play.toString()+')(report)})();');
   const vars='Math,Date,performance,Number,Array,Object,Set,Map,String,JSON,RegExp,WeakMap,WeakSet,Uint8Array,Int32Array,Float64Array';
   const program=new vm.Script('(function('+vars+'){'+script+'\n})('+vars+')',{filename:path.basename(file)});
   const realm=vm.createContext({});
@@ -94,9 +99,11 @@ function play(r){
   lvLearn(CH);khMainBarRefresh(CH);CH.pot=3;
   SAVE.chars=[CH];SAVE.cur=0;CH.crewMem={};CH.khCrewGear={};
   CH.keystone={dg:id,lv:20,wk:weekKey(Date.now())};
-  const g=G=newDungeon(charStats(CH),id,seed,{auto:true,ks:{lv:20}}),k=g.ks,q=g.tw;
+  const g=G=newDungeon(charStats(CH),id,seed,{auto:!r.first,ks:{lv:20}}),k=g.ks,q=g.tw;
   g.bar=CH.bar;hudLayout();afterStage();hudMeta();
-  assert(khAtlas(g)&&q?.bossGroups&&g.auto&&!g.manual&&!k.go);
+  if(r.first)khSetMode(0);
+  assert(khAtlas(g)&&q?.bossGroups&&!k.go);
+  assert(r.first?khMode(g)===0&&khPlayerControl(g):g.auto&&!g.manual);
   assert.deepEqual([g.dgId,k.dg,k.lv,k.limit,k.sup],[id,id,20,720,0]);
   assert.deepEqual(k.aff,ksAffixes(20));r.aff=k.aff.slice();
   const team=g.party;
@@ -123,11 +130,14 @@ function play(r){
   const bosses=[1,3,4].map(i=>DUNGEON[id].stages[i].boss);
   const prev=team.map(u=>({dmg:u.dmg,lag:0,pet:0}));
   Object.assign(r,{clears:[],wipes:0,lag:0,pet:0,travel:0,stale:0});
+  const pilot=r.first?liuboPilot(g,r):null;
   let sup=0,done=0,travel=0,stale=0,deaths=0;
   try{
     for(let tick=0;tick<k.limit*3/TICK&&g.state!=='done';tick++){
+      pilot?.act();
       tickG(g);twContext(g);
       for(const e of g.ev){
+        pilot?.event(e);
         if(e.k==='clear'){
           assert(bosses.includes(e.boss)&&!r.clears.includes(e.boss));
           r.clears.push(e.boss);
@@ -176,6 +186,7 @@ function play(r){
     assert(k.out.item&&ITEM[k.out.item].ks===id);
     assert.equal(k.res.inTime,k.res.time<=720);
     assert(r.tail>=80&&r.tail<=100,'尾王时镇压不足 80%');
+    pilot?.check();
     r.timed=k.res.inTime;r.win=true;
   }finally{
     Object.assign(r,{time:round(ksTime(g)),deaths:k.deaths,sup:k.sup/100,at:g.stage.n,boss:g.boss?.mob});

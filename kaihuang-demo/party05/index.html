@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="fc9d0cc36e93">
+<meta name="kh-ver" content="9ccbb81dbfea">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2999,7 +2999,7 @@ function petTick(G, u, dt) {
 const p = u.pet; p.px = p.x; p.py = p.y; p.actT += dt;
 const tg = G.byId[u.target], on = tg && tg.alive && tg.team === 1 && !tg.reset && !khWaterRules(G).jadeHolding(G,u) &&
 (!ksPullHoldDps(G,u) || (u.mx||u.my) && !u.flags.t_beastking && ksPullSafe(G,u,tg)) &&
-(khPalaceMap(G)?tg.combat:(tg.combat || ((u.cast || u.act === 'shoot') && !(u === G.player && khManualPve(G)))));
+(khWaterMap(G)?tg.combat:(tg.combat || ((u.cast || u.act === 'shoot') && !(u === G.player && khManualPve(G)))));
 let gx = u.x - dcos(u.face) * 34 + 14, gy = u.y - dsin(u.face) * 34 + 16, stop = 10; p.tid = 0;
 if (on) { gx = tg.x; gy = tg.y; stop = tg.r + 26; p.tid = tg.id }
 let dx = gx - p.x, dy = gy - p.y, d = len2(dx, dy);
@@ -126532,7 +126532,7 @@ const khOpenField={
   jadeRead:()=>true,jadeCovering:()=>false,jadeHolding:()=>false
 };
 function khWaterRules(g){return khWaterMap(g)||khOpenField}
-function khAtlasSnapshot(){const saved=[twBind,twRoom,twPlaceParty,twFind,twIn,twNear,twFree,twStep,twClamp,twGuardIndex,twTuneMob,twRealmSpawn,twRealmMob,twEncounterSpawn,twGenerate,twMob,twTick,twBreakWall,twKiteApe,engage,dealDmg,ydPullBlocked,t2taunt,mech2Stage,mech4Stage,mech5Stage,mech6Reset,m5MarkSpots,m6FireOut,m6Scorch,ksTarget,ksKill,twMarch,twGuide,khFiveInput,twContext,onUp,setAuto,khRideSpeed,khMountAvailable,twScene,twGround,twHint,twMini,twMapTap,ksHud,drawChatHud,drawPillar,khBestiary.unit,khBeastMotion.unit,twRealm,rooms,groups];return ()=>{[twBind,twRoom,twPlaceParty,twFind,twIn,twNear,twFree,twStep,twClamp,twGuardIndex,twTuneMob,twRealmSpawn,twRealmMob,twEncounterSpawn,twGenerate,twMob,twTick,twBreakWall,twKiteApe,engage,dealDmg,ydPullBlocked,t2taunt,mech2Stage,mech4Stage,mech5Stage,mech6Reset,m5MarkSpots,m6FireOut,m6Scorch,ksTarget,ksKill,twMarch,twGuide,khFiveInput,twContext,onUp,setAuto,khRideSpeed,khMountAvailable,twScene,twGround,twHint,twMini,twMapTap,ksHud,drawChatHud,drawPillar,khBestiary.unit,khBeastMotion.unit,twRealm,rooms,groups]=saved}}
+function khAtlasSnapshot(){const saved=[twBind,twRoom,twPlaceParty,twFind,twIn,twNear,twFree,twStep,twClamp,twGuardIndex,twTuneMob,twRealmSpawn,twRealmMob,twEncounterSpawn,twGenerate,twMob,twTick,twBreakWall,twKiteApe,engage,dealDmg,tryIntr,ydPullBlocked,t2taunt,mech2Stage,mech4Stage,mech5Stage,mech6Reset,m5MarkSpots,m6FireOut,m6Scorch,ksTarget,ksKill,twMarch,twGuide,khFiveInput,twContext,onUp,setAuto,khRideSpeed,khMountAvailable,twScene,twGround,twHint,twMini,twMapTap,ksHud,drawChatHud,drawPillar,khBestiary.unit,khBeastMotion.unit,twRealm,rooms,groups];return ()=>{[twBind,twRoom,twPlaceParty,twFind,twIn,twNear,twFree,twStep,twClamp,twGuardIndex,twTuneMob,twRealmSpawn,twRealmMob,twEncounterSpawn,twGenerate,twMob,twTick,twBreakWall,twKiteApe,engage,dealDmg,tryIntr,ydPullBlocked,t2taunt,mech2Stage,mech4Stage,mech5Stage,mech6Reset,m5MarkSpots,m6FireOut,m6Scorch,ksTarget,ksKill,twMarch,twGuide,khFiveInput,twContext,onUp,setAuto,khRideSpeed,khMountAvailable,twScene,twGround,twHint,twMini,twMapTap,ksHud,drawChatHud,drawPillar,khBestiary.unit,khBeastMotion.unit,twRealm,rooms,groups]=saved}}
 ;
 // 05 始终只有一张活动战场。退回主城、切换角色、重复进本前恢复本局覆写的战斗函数。
 // 保持正常副本、团队本、野外、城镇的关卡、经验与掉落逻辑不变。
@@ -126559,7 +126559,8 @@ function khAtlasGuide(){
   if(!a)return;
   HUD.mapBig=false;khReleaseControls(true);PAUSED=true;
   const bosses=[7,12,15].map(z=>twBossName(g.dgId,z));
-  popup(ksDgN(g.dgId)+' · 秘境路线','<div class="note">先击败'+bosses[0]+'和'+bosses[1]+'，顺序不限。再击败'+bosses[2]+'，镇压满 100% 后通关。<br>点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。<br>'+a.tip+'。限时 '+ksMMSS(g.ks.limit)+'，倒地会增加用时。</div>',
+  const sea=g.dgId==='liubo'&&g.ks.lv>=10?'。金环巡队各给 19% 镇压。打断怒号，头领易伤 5 秒，同组小怪暂缓出招，已亮的预警仍要躲':'';
+  popup(ksDgN(g.dgId)+' · 秘境路线','<div class="note">先击败'+bosses[0]+'和'+bosses[1]+'，顺序不限。再击败'+bosses[2]+'，镇压满 100% 后通关。<br>点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。<br>'+a.tip+sea+'。限时 '+ksMMSS(g.ks.limit)+'，倒地会增加用时。</div>',
     [{t:'继续探索',big:1,fn(){if(khAtlas(G)!==a)return;uiShow('');PAUSED=false;ACC=0;LAST=performance.now()}}]);
 }
 window.addEventListener('keydown',e=>{
@@ -132676,33 +132677,44 @@ twBind=function(g){
  twRealm='liubo';twMapButtons=[];xiongInitNav();
  rooms=jadeSites.map(([zone,name,x,y,a,b])=>({zone,name,center:xiongXY(x,y),at:xiongXY(a,b),gate:0}));
  groups=[];
- function pack(zone,x,y,percent,mobs,...via){
+ function pack(zone,x,y,percent,mobs,watch,via){
    const room=rooms.findIndex(r=>r.zone===zone),pt=xiongXY(x,y);
+   // 岸上可展成五人一队，巡游保持四列，原槽位和潮汐端点不变。
+   // 海路与陆路都留有可绕的头领。重整按原始编号恢复，不能再补选。
+   const high=percent>0&&g.ks.lv>=10;
+   if(high){
+     if(mobs.split(' ').length===3)mobs+=' '+watch[1];
+     if(!via&&g.ks.lv>=15)mobs+=' '+watch[2];
+     percent=watch[0]
+   }
    const row=[room,...pt,percent*100,mobs];
+   if(high){row.guard=watch[3];row.gold=!!via&&percent===19}
    row.pack=groups.filter(s=>s[0]===room).length;
-   if(via.length)row.patrol=[pt,...via.map(p=>xiongXY(...p))];
+   if(via)row.patrol=[pt,xiongXY(...via)];
    groups.push(row)
  }
+ // 高层配置为镇压、第四位、岸上第五位和头领槽位。已有四人的队伍不重复增援。
  // 舷上鲛人是可从两头拉回的固定远程。六群巡游写低、高水位两个端点。
- pack(13,699,507-21/XSCALE,20,'lb_zhu lb_jiao lb_zhu');
- pack(3,479,748,22,'lb_chi lb_ge lb_chi',[354,779]);
- pack(10,1033,547,20,'lb_zhu lb_gui lb_zhu',[865,603]);
- pack(2,273,879,18,'lb_zhu lb_gui lb_zhu');
- pack(3,153,653,18,'lb_zhu lb_luo lb_zhu');
- pack(5,288,562,22,'lb_chi lb_ran lb_ge lb_chi',[389,516]);
- pack(6,497,365,20,'lb_zhu lb_jiao lb_zhu');
- pack(6,143,333,18,'lb_zhu lb_gui lb_zhu');
- pack(9,588,218,22,'lb_chi lb_luo lb_chi lb_ge',[682,165]);
- pack(4,591,911,18,'lb_zhu lb_gui lb_zhu');
- pack(4,747,827,20,'lb_zhu lb_jiao lb_zhu',[839,911]);
- pack(8,1054,852,20,'lb_zhu lb_gui lb_zhu');
- pack(11,1431,755,18,'lb_chi lb_luo lb_chi');
- // 四群分列蓝渊外缘，共 82%。再向南可在珊瑚北缘补一群 22%。
- pack(14,937,329,20,'lb_zhu lb_luo lb_zhu');
- pack(14,1030,155,22,'lb_chi lb_ge lb_ran lb_chi');
- pack(11,1392,314,18,'lb_chi lb_luo lb_chi');
- pack(11,1249,474,22,'lb_chi lb_ran lb_chi lb_ge',[1339,523]);
- pack(8,1206,661,22,'lb_zhu lb_gui lb_jiao lb_zhu');
+ pack(13,699,507-21/XSCALE,20,'lb_zhu lb_jiao lb_zhu',[16,'lb_gui','lb_zhu']);
+ pack(3,479,748,22,'lb_chi lb_ge lb_chi',[19,'lb_chi',null,1],[354,779]);
+ pack(10,1033,547,20,'lb_zhu lb_gui lb_zhu',[16,'lb_zhu',null,1],[865,603]);
+ pack(2,273,879,18,'lb_zhu lb_gui lb_zhu',[14,'lb_zhu','lb_zhu']);
+ pack(3,153,653,18,'lb_zhu lb_luo lb_zhu',[16,'lb_gui','lb_zhu',3]);
+ pack(5,288,562,22,'lb_chi lb_ran lb_ge lb_chi',[19,null,null,2],[389,516]);
+ pack(6,497,365,20,'lb_zhu lb_jiao lb_zhu',[16,'lb_gui','lb_zhu']);
+ pack(6,143,333,18,'lb_zhu lb_gui lb_zhu',[16,'lb_zhu','lb_chi',1]);
+ pack(9,588,218,22,'lb_chi lb_luo lb_chi lb_ge',[17,null,null],[682,165]);
+ pack(4,591,911,18,'lb_zhu lb_gui lb_zhu',[16,'lb_zhu','lb_chi',1]);
+ pack(4,747,827,20,'lb_zhu lb_jiao lb_zhu',[16,'lb_gui',null],[839,911]);
+ pack(8,g.ks.lv>=15?1039:1054,852,20,'lb_zhu lb_gui lb_zhu',[15,'lb_zhu','lb_chi']);
+ pack(11,1431,755,18,'lb_chi lb_luo lb_chi',[17,'lb_ge','lb_chi',3]);
+ // 低层蓝渊外缘共 82%，珊瑚北缘可补一群 22%。
+ pack(14,937,329,20,'lb_zhu lb_luo lb_zhu',[16,'lb_gui','lb_zhu',3]);
+ pack(14,1030,155,22,'lb_chi lb_ge lb_ran lb_chi',[17,null,'lb_chi']);
+ pack(11,1392,314,18,'lb_chi lb_luo lb_chi',[15,'lb_ge','lb_chi']);
+ // 低潮巡线向东收，珊瑚北缘游往鲲时可从巡队西侧绕过。
+ pack(11,g.ks.lv>=10?1265:1249,474,22,'lb_chi lb_ran lb_chi lb_ge',[19,null,null,3],[1339,523]);
+ pack(8,1206,661,22,'lb_zhu lb_gui lb_jiao lb_zhu',[17,null,'lb_zhu',1]);
  pack(7,...seaSites.kui,0,'kui');
  pack(12,...seaSites.daxie,0,'daxie');
  pack(15,...seaSites.kun,0,'kun');
@@ -132713,6 +132725,20 @@ const jadePartyPlacement=twPlaceParty;
 twPlaceParty=function(g,i){
  xiongStop(g);g.tw.cover=g.tw.autoAim=null;
  jadePartyPlacement(g,i)
+};
+
+const seaGuard=twGuardIndex,seaTune=twTuneMob;
+twGuardIndex=function(g,i){
+ if(g.dgId!=='liubo'||!g.tw?.jade||!(g.ks?.lv>=10))return seaGuard(g,i);
+ return groups[i]?.guard??-1
+};
+twTuneMob=function(g,e){
+ seaTune(g,e);
+ if(g.dgId!=='liubo'||!g.tw?.jade||!g.ks||g.raid||e.kind==='boss'||!e.ksKey||e.sumBy||g.ks.lv<=10)return;
+ // 高层只加强本图驻军，流波三王、召唤物及普通难度沿用原曲线。
+ // 金环巡队的镇压收益高，增援也更强。与地图标记共用同一个判定。
+ const growth=(groups[e.twIdx]?.gold?1.50:1.12)*clamp((g.ks.lv-10)/10,0,1);
+ e.hp=e.hpMax=Math.round(e.hpMax*(1+growth))
 };
 
 ;
@@ -133139,6 +133165,18 @@ function seaCheckClears(g){
 }
 ;(()=>{
  const pull=engage,blocked=ydPullBlocked,damage=dealDmg,taunt=t2taunt;
+ // 只在本图真正打断怒号时触发一次。已经开始的挥击和地面预警不取消。
+ const interrupt=tryIntr;
+ tryIntr=function(g,u,e){
+   const roar=e.bc?.twGuard&&g.ks?.lv>=10&&jadeSightOn(g);
+   const hit=interrupt(g,u,e);
+   if(hit&&roar)for(const m of g.tw.packs[e.twIdx]){
+     if(m===e||!m.alive||!m.combat||m.reset||m.kind==='boss')continue;
+     m.autoT=Math.max(m.autoT,1.5);
+     for(const a of m.abil)a.t=Math.max(a.t,3)
+   }
+   return hit
+ };
  function tidePoint(e,k){
    const [a,b]=e.xgPath;
    return {x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k}
@@ -133160,6 +133198,7 @@ function seaCheckClears(g){
      for(const e of pack){
        // 原版首领默认会带起整场，这里只联动本组。
        e.ksOpt=1;
+       if(g.ks.lv>=10&&e.twGuard)e.twGuard.opening=e.twGuard.wait;
        if(e.kind==='boss')e.seaDef=e.def;
        if(!s.patrol)continue;
        const [x,y]=s.patrol[0],dx=e.x+SX-x,dy=e.y*KY+SY-y;
@@ -133221,6 +133260,7 @@ function seaCheckClears(g){
    for(const e of pack)if(e.alive){
      mobReset(g,e);e.enr=e.fiveRage=e.stacks=0;e.dmgK=1;
      e.down=e.stun=0;e.act='';e.shield=0;e.bc=null;e.jadeTarget=0;
+     if(e.twGuard?.opening!=null){e.twGuard.wait=e.twGuard.opening;e.ksSoftUntil=0}
      if(e.seaDef)e.def=e.seaDef;
      if(e.twHigh)e.twHigh={zone:e.twHigh.zone,round:0,cast:null}
    }
@@ -133475,6 +133515,25 @@ const atlasKey=e=>{
  xiongStop=function(g){
    stop(g);g.tw.track=g.tw.defer=g.tw.approachId=null
  };
+ // 在可接战范围内躲撞潮、分潮印不能命令全队收拢。保留点地守角和退到船舷后的收队。
+ const input=khFiveInput,covering=jadeCovering;
+ function retreat(g,at){
+   const boss=g.boss;
+   if(boss?.combat)return dist(at,boss)>880||!jadeSight(g,at,boss);
+   return !g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset&&
+     dist(at,e)-e.r<=480&&jadeSight(g,at,e))
+ }
+ khFiveInput=function(g){
+   const q=g.tw,old=q.cover,until=old?.until;
+   input(g);
+   if(!q.cover)return;
+   // 技能、切目标或喝药不能无限续期。摇杆每拍重算，点地则看指定落脚点。
+   if(q.cover===old&&Number.isFinite(until))q.cover.until=until;
+   if(q.cover!==old)q.cover.rally=retreat(g,g.player);
+   else if(q.cover.rally==null&&g.boss&&q.destination)
+     q.cover.rally=retreat(g,unproj(q.cover.x,q.cover.y))
+ };
+ jadeCovering=function(g){return covering(g)&&g.tw.cover?.rally!==false};
  xiongTarget=function(e){
    pick(e);
    if(e&&G.tw.aim===e.id)G.tw.approachId=G.pull?null:e.id
@@ -134154,6 +134213,12 @@ twHint=function(c,g){
 };
 
 let seaMap=null;
+// 同一金环用于海图和图例。外缘不超过原来的点选范围。
+function seaPatrolRing(c,x,y,r){
+ c.save();c.beginPath();c.arc(x,y,r,0,TAU);
+ c.strokeStyle='#35230d';c.lineWidth=3.8;c.stroke();
+ c.strokeStyle='#ffdf76';c.lineWidth=1.9;c.stroke();c.restore()
+}
 function seaAtlas(c,g,x,y,w,h,big){
  const q=g.tw,p=plane(g.player),k=big?w/XW:Math.min(w/1880,h/1250);
  const ox=big?x:x+w/2-clamp((p[0]-XL)*k,w/2,XW*k-w/2);
@@ -134188,7 +134253,9 @@ function seaAtlas(c,g,x,y,w,h,big){
    if(big){
      // 同组在总览上合并为一个点，取离中间最近的活怪。小地图仍显示每个实际脚点。
      const m=group[Math.floor(group.length/2)],a=project(plane(m));
-     dots.push(a);dot(...a,4.4,color,'#391415');
+     const gold=s.gold;
+     dots.push(gold?[...a,3]:a);dot(...a,4.4,color,'#391415');
+     if(gold)seaPatrolRing(c,...a,7.4);
      seaMap.hit.push([a,m])
    }else for(const m of group)dot(...project(plane(m)),2.1,color,'#4b1915')
  }
@@ -134209,7 +134276,7 @@ function seaAtlas(c,g,x,y,w,h,big){
      const [a,b]=project(r.center),f=isBoss?size+1:size;
      const name=isBoss?twBossName('liubo',r.zone):r.name;
      const fits=dy=>b+dy>y+f&&b+dy<y+h-5&&
-       ![...dots,...labels].some(([X,Y])=>Math.abs(X-a)<f*2.8&&Math.abs(Y-b-dy+f*.35)<f+3);
+       ![...dots,...labels].some(([X,Y,pad=0])=>Math.abs(X-a)<f*2.8+pad&&Math.abs(Y-b-dy+f*.35)<f+3+pad);
      const off=(isBoss?[24,-18,37,-32]:[3,-12,22,-26,36]).find(fits)??-12;
      labels.push([a,b+off-f*.35]);
      txt(c,name,a,b+off,'600 '+f+'px '+FONTS,cleared?'#86dac3':isBoss?'#ffe29d':q.discovered.has(i)?'#fff2c2':'#e1e5d6','center',3.5)
@@ -134252,10 +134319,16 @@ twMini=function(c,g,big){
  }
  seaMap.top=y+top-6;seaMap.dy=dy;
  const b=top+dy*3;
- line('●  驻守',b+12,'#ff958d');txt(c,'●  巡逻',rx+88,y+b+12,'600 12px '+FONTS,'#ffb980','left',1);
- if(h>b+98)line('用时 '+ksMMSS(ksTime(g))+'   倒地 '+g.ks.deaths+' 次',b+37);
+ const gold=g.ks.lv>=10,compact=gold&&h<b+108;
+ line('●  驻守',b+12,'#ff958d');txt(c,'●  巡逻',rx+(compact?53:88),y+b+12,'600 12px '+FONTS,'#ffb980','left',1);
+ if(gold){
+   const X=rx+(compact?111:12),Y=y+b+(compact?8:29);
+   seaPatrolRing(c,X,Y,5.6);
+   txt(c,compact?'19%':'头领巡队  ·  镇压 19%',X+11,Y+4,'600 12px '+FONTS,'#ffdf76','left',1)
+ }
+ if(h>b+98)line('用时 '+ksMMSS(ksTime(g))+'   倒地 '+g.ks.deaths+' 次',b+(gold&&!compact?56:37));
  if(h>b+58)line(seaDown(q,15)?'清理附近怪群补足镇压':seaReady(q)?'主动出手唤醒鲲':'先胜夔、大蟹',h-27,'#fae9c3');
- line('点地寻路  ·  点怪出手',h-6,'#b0cbc1');c.restore()
+ if(h>b+35)line('点地寻路  ·  点怪出手',h-6,'#b0cbc1');c.restore()
 };
 twMapTap=function(p){
  const r=seaMap;

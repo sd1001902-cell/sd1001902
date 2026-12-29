@@ -35,6 +35,18 @@ function seaCheckClears(g){
 }
 ;(()=>{
  const pull=engage,blocked=ydPullBlocked,damage=dealDmg,taunt=t2taunt;
+ // 只在本图真正打断怒号时触发一次。已经开始的挥击和地面预警不取消。
+ const interrupt=tryIntr;
+ tryIntr=function(g,u,e){
+   const roar=e.bc?.twGuard&&g.ks?.lv>=10&&jadeSightOn(g);
+   const hit=interrupt(g,u,e);
+   if(hit&&roar)for(const m of g.tw.packs[e.twIdx]){
+     if(m===e||!m.alive||!m.combat||m.reset||m.kind==='boss')continue;
+     m.autoT=Math.max(m.autoT,1.5);
+     for(const a of m.abil)a.t=Math.max(a.t,3)
+   }
+   return hit
+ };
  function tidePoint(e,k){
    const [a,b]=e.xgPath;
    return {x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k}
@@ -56,6 +68,7 @@ function seaCheckClears(g){
      for(const e of pack){
        // 原版首领默认会带起整场，这里只联动本组。
        e.ksOpt=1;
+       if(g.ks.lv>=10&&e.twGuard)e.twGuard.opening=e.twGuard.wait;
        if(e.kind==='boss')e.seaDef=e.def;
        if(!s.patrol)continue;
        const [x,y]=s.patrol[0],dx=e.x+SX-x,dy=e.y*KY+SY-y;
@@ -117,6 +130,7 @@ function seaCheckClears(g){
    for(const e of pack)if(e.alive){
      mobReset(g,e);e.enr=e.fiveRage=e.stacks=0;e.dmgK=1;
      e.down=e.stun=0;e.act='';e.shield=0;e.bc=null;e.jadeTarget=0;
+     if(e.twGuard?.opening!=null){e.twGuard.wait=e.twGuard.opening;e.ksSoftUntil=0}
      if(e.seaDef)e.def=e.seaDef;
      if(e.twHigh)e.twHigh={zone:e.twHigh.zone,round:0,cast:null}
    }

@@ -4,6 +4,17 @@
 
 改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
 
+## 流波海墟专项
+
+[同种子对照与验收](../../docs/kaihuang/team/LIUBO-B.md)。正式 05 目录运行下列命令。五队使用相同的 T3、一阶核心和熟练度 11。固定按键只用于评估操作收益，不能等同于真人。
+
+```sh
+node tests/live-liubo-test.cjs index.html
+node tests/live-atlas-weekly.cjs index.html --map=liubo --jobs=3
+node tests/live-atlas-weekly.cjs index.html --map=liubo --pilot --jobs=3
+node tests/live-atlas-weekly.cjs index.html --map=liubo --pilot --first=daxie --week=0 --jobs=2
+```
+
 ## 正式六图 · 2026-12-29
 
 [运行与验收记录](../../docs/kaihuang/team/SIX-LIVE.md) · [地图制作与验收规则](../../docs/kaihuang/PROJECT.md#所有地图的制作与验收标准) · [上次整合历史](../../docs/kaihuang/team/INTEGRATION.md)

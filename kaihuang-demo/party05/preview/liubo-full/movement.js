@@ -4,6 +4,25 @@
  xiongStop=function(g){
    stop(g);g.tw.track=g.tw.defer=g.tw.approachId=null
  };
+ // 在可接战范围内躲撞潮、分潮印不能命令全队收拢。保留点地守角和退到船舷后的收队。
+ const input=khFiveInput,covering=jadeCovering;
+ function retreat(g,at){
+   const boss=g.boss;
+   if(boss?.combat)return dist(at,boss)>880||!jadeSight(g,at,boss);
+   return !g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset&&
+     dist(at,e)-e.r<=480&&jadeSight(g,at,e))
+ }
+ khFiveInput=function(g){
+   const q=g.tw,old=q.cover,until=old?.until;
+   input(g);
+   if(!q.cover)return;
+   // 技能、切目标或喝药不能无限续期。摇杆每拍重算，点地则看指定落脚点。
+   if(q.cover===old&&Number.isFinite(until))q.cover.until=until;
+   if(q.cover!==old)q.cover.rally=retreat(g,g.player);
+   else if(q.cover.rally==null&&g.boss&&q.destination)
+     q.cover.rally=retreat(g,unproj(q.cover.x,q.cover.y))
+ };
+ jadeCovering=function(g){return covering(g)&&g.tw.cover?.rally!==false};
  xiongTarget=function(e){
    pick(e);
    if(e&&G.tw.aim===e.id)G.tw.approachId=G.pull?null:e.id

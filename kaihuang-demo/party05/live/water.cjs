@@ -64,9 +64,9 @@ function khWaterRules(g){return khWaterMap(g)||khOpenField}
   swap(wipe,'if(!khAtlasWipe(G,e))'+wipe);
   swap('function tickG(G) {',"function tickG(G) {\nif(G.state==='wipe')khWaterRetry(G);");
 
-  // 玄宫。契兽脱战跟队，蛊雕、九尾、猰貐的技能沿用实景可见性。
+  // 流波与玄宫。脱战残留的射击动作不代表开怪命令，接战后契兽再追击。
   const pet="(tg.combat || ((u.cast || u.act === 'shoot') && !(u === G.player && khManualPve(G))))";
-  swap(pet,'(khPalaceMap(G)?tg.combat:'+pet+')');
+  swap(pet,'(khWaterMap(G)?tg.combat:'+pet+')');
   for(const key of ['snN','dvN','boneN']){
     swap("const v = pickMarks(G, e, 1, '"+key+"')[0];","const v = khWaterMark(G,e,'"+key+"');")
   }

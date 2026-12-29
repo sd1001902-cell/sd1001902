@@ -39,6 +39,12 @@ twHint=function(c,g){
 };
 
 let seaMap=null;
+// 同一金环用于海图和图例。外缘不超过原来的点选范围。
+function seaPatrolRing(c,x,y,r){
+ c.save();c.beginPath();c.arc(x,y,r,0,TAU);
+ c.strokeStyle='#35230d';c.lineWidth=3.8;c.stroke();
+ c.strokeStyle='#ffdf76';c.lineWidth=1.9;c.stroke();c.restore()
+}
 function seaAtlas(c,g,x,y,w,h,big){
  const q=g.tw,p=plane(g.player),k=big?w/XW:Math.min(w/1880,h/1250);
  const ox=big?x:x+w/2-clamp((p[0]-XL)*k,w/2,XW*k-w/2);
@@ -73,7 +79,9 @@ function seaAtlas(c,g,x,y,w,h,big){
    if(big){
      // 同组在总览上合并为一个点，取离中间最近的活怪。小地图仍显示每个实际脚点。
      const m=group[Math.floor(group.length/2)],a=project(plane(m));
-     dots.push(a);dot(...a,4.4,color,'#391415');
+     const gold=s.gold;
+     dots.push(gold?[...a,3]:a);dot(...a,4.4,color,'#391415');
+     if(gold)seaPatrolRing(c,...a,7.4);
      seaMap.hit.push([a,m])
    }else for(const m of group)dot(...project(plane(m)),2.1,color,'#4b1915')
  }
@@ -94,7 +102,7 @@ function seaAtlas(c,g,x,y,w,h,big){
      const [a,b]=project(r.center),f=isBoss?size+1:size;
      const name=isBoss?twBossName('liubo',r.zone):r.name;
      const fits=dy=>b+dy>y+f&&b+dy<y+h-5&&
-       ![...dots,...labels].some(([X,Y])=>Math.abs(X-a)<f*2.8&&Math.abs(Y-b-dy+f*.35)<f+3);
+       ![...dots,...labels].some(([X,Y,pad=0])=>Math.abs(X-a)<f*2.8+pad&&Math.abs(Y-b-dy+f*.35)<f+3+pad);
      const off=(isBoss?[24,-18,37,-32]:[3,-12,22,-26,36]).find(fits)??-12;
      labels.push([a,b+off-f*.35]);
      txt(c,name,a,b+off,'600 '+f+'px '+FONTS,cleared?'#86dac3':isBoss?'#ffe29d':q.discovered.has(i)?'#fff2c2':'#e1e5d6','center',3.5)
@@ -137,10 +145,16 @@ twMini=function(c,g,big){
  }
  seaMap.top=y+top-6;seaMap.dy=dy;
  const b=top+dy*3;
- line('●  驻守',b+12,'#ff958d');txt(c,'●  巡逻',rx+88,y+b+12,'600 12px '+FONTS,'#ffb980','left',1);
- if(h>b+98)line('用时 '+ksMMSS(ksTime(g))+'   倒地 '+g.ks.deaths+' 次',b+37);
+ const gold=g.ks.lv>=10,compact=gold&&h<b+108;
+ line('●  驻守',b+12,'#ff958d');txt(c,'●  巡逻',rx+(compact?53:88),y+b+12,'600 12px '+FONTS,'#ffb980','left',1);
+ if(gold){
+   const X=rx+(compact?111:12),Y=y+b+(compact?8:29);
+   seaPatrolRing(c,X,Y,5.6);
+   txt(c,compact?'19%':'头领巡队  ·  镇压 19%',X+11,Y+4,'600 12px '+FONTS,'#ffdf76','left',1)
+ }
+ if(h>b+98)line('用时 '+ksMMSS(ksTime(g))+'   倒地 '+g.ks.deaths+' 次',b+(gold&&!compact?56:37));
  if(h>b+58)line(seaDown(q,15)?'清理附近怪群补足镇压':seaReady(q)?'主动出手唤醒鲲':'先胜夔、大蟹',h-27,'#fae9c3');
- line('点地寻路  ·  点怪出手',h-6,'#b0cbc1');c.restore()
+ if(h>b+35)line('点地寻路  ·  点怪出手',h-6,'#b0cbc1');c.restore()
 };
 twMapTap=function(p){
  const r=seaMap;
