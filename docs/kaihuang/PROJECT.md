@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`5d27c970`](https://github.com/sd1001902-cell/sd1001902/commit/5d27c970de4e970903b03edea53c5b11452bdaa0)。05 入口最近改动 [`5d27c970`](https://github.com/sd1001902-cell/sd1001902/commit/5d27c970de4e970903b03edea53c5b11452bdaa0)，文件哈希 `582c715851e6b75ad2ea623c66b5b8f889b8d2f7`。
+最近游戏提交 2026-12-29 · [`d6b4c811`](https://github.com/sd1001902-cell/sd1001902/commit/d6b4c8119da77153ec5f860deca502f2e8dd10b3)。05 入口最近改动 [`d6b4c811`](https://github.com/sd1001902-cell/sd1001902/commit/d6b4c8119da77153ec5f860deca502f2e8dd10b3)，文件哈希 `4acebaa481ec91b05d2838b9b84d8f5b094fc110`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 两端存档冲突保护、临时换机逐次确认、主城服务与锁屏恢复、分区图版本更新及失败返回、旧任务补发、满包待领、精英和装备来源。
+本次设计记录 · 自动战斗跨区寻敌、绕障、化身技能、自由飞行任务落地，改善地形接缝、屏幕遮挡与开场对白。
 <!-- /kh:auto -->
 
 ## 2026-12-29 · 每城四岗
