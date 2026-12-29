@@ -1,0 +1,82 @@
+'use strict';
+// 构建后的正式脚本、独立内存角色。仅指定初始进度与测试落点，不改战斗或移动判定。
+const sandbox=require('./world-sandbox.cjs');
+async function suite({fac}){
+  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  localStorage.setItem('kh_party05_tut_field','1');
+  const ch=newChar(fac,FAC[fac].races[0],'warrior','照井试行');assert(addChar(ch));
+  ch.lv=8;ch.xp=0;
+  const step=()=>{NOW+=TICK;tickG(G);metaEvents();drainEvents(G);G.ev.length=0};
+  const locate=(zone,at)=>{South.enter(zone,at);assert.equal(G.pine.zone,zone);return G.pine};
+  const actions=()=>G.pine.controls();
+  const act=async id=>{
+    const a=actions().find(o=>o.id===id);assert(a,id+' '+actions().map(a=>a.label));
+    await a.act();for(let i=0;i<6;i++)await Promise.resolve();
+  };
+  popup=(_title,_body,choices)=>choices[0].fn();
+  let d=locate('waste',Hollow.rim());
+  const s=d.state.story;
+  s.i=11;assert(!actions().some(a=>a.id==='descend'));
+  s.i=12;s.part=0;const xp=ch.xp,before=ch.gold;
+  assert.deepEqual([...DORDER],['bell','pine','waste','peach','sun']);
+  assert(actions().some(a=>a.id==='descend'),'双晶后井沿应可下去');
+  const oldBattle=d.fight.battle,st=d.fight.info;
+  d.fight.battle=()=>true;d.fight.info=()=>({...st(),battle:true});
+  assert(!actions().some(a=>a.id==='descend'));d.fight.info=st;d.fight.battle=oldBattle;
+  await act('descend');assert.equal(d.zone,'hollow');assert.equal(s.i,12);
+  assert(!DT.free('hollow',775,550));assert(!d.trip);
+  const h=d.state.hollow,pts=DT.maps.hollow.points;
+  for(let i=0;i<12;i++)step();
+  Journey.localMap();assert.equal(SCREEN,'region');RegionAtlas.close();
+  assert(d.story.log().length>0);assert(d.ui.questHTML().includes('照井台'));
+  const visit=p=>{d=locate('hollow',p);assert(DT.free(d.zone,d.p.x,d.p.y))};
+  const hike=at=>{
+    const target=typeof at==='string'?pts[at]:at;
+    assert(d.walk('hollow',at));
+    for(let i=0;d.trip&&i<55/TICK;i++){
+      step();assert(!d.fight.battle(),'途经遭遇被迫开怪');
+      assert(DT.free('hollow',d.p.x,d.p.y),'寻路越出桥面')
+    }
+    assert(!d.trip&&dDist(d.p,target)<1,JSON.stringify([d.p,target]))
+  };
+  for(const k of ['bones','port','court','salt','bay','well'])hike(k);
+  assert(!h.bridge&&!h.basket&&!h.boat&&!h.mirror,'第一次环行触发了机关');
+  visit(pts.salt);await act('mirror');assert.equal(h.mirror,1);
+  visit(pts.bones);await act('bridge');assert.equal(h.bridge,1);
+  hike({x:762,y:472});hike(Hollow.winch);
+  visit(pts.port);await act('basket');assert.equal(h.basket,1);
+  visit(pts.bay);await act('rope');await act('slack');assert.equal(d.rope,0);
+  await act('rope');await act('rope');await act('launch');assert.equal(h.boat,1);
+  visit(pts.bay);await act('sail');assert(d.voyage);
+  for(let i=0;i<10;i++)step();Journey.sync();
+  assert.equal(ch.khWayBack.id,'waste');assert.equal(ch.khWayBack.layer,'hollow');
+  assert(DT.free('hollow',ch.khWayBack.x,ch.khWayBack.y));
+  await act('land');assert(!d.voyage);assert(dDist(d.p,pts.port)<1);assert.equal(h.arrived,1);
+  await act('sail');
+  for(let i=0;i<9/TICK&&d.voyage;i++){
+    step();Journey.sync();
+    assert(DT.free('hollow',ch.khWayBack.x,ch.khWayBack.y));
+    assert(Math.min(dDist(d.p,pts.port),dDist(d.p,pts.bay))<1)
+  }
+  assert(!d.voyage&&dDist(d.p,pts.bay)<1);
+  const last={x:d.p.x,y:d.p.y};Journey.home();assert(Capital.active());
+  assert(Journey.previous().includes('倒悬星河'));await Journey.warp('resume');d=G.pine;
+  assert.equal(d.zone,'hollow');assert(dDist(d.p,last)<1);
+  visit(pts.well);await act('ascend');assert.equal(d.zone,'waste');
+  assert(dDist(d.p,Hollow.rim())<15);assert.equal(s.i,12);assert.equal(ch.xp,xp);assert.equal(ch.gold,before);
+  assert.equal(ch.southV1.hollow.boat,1);
+  s.i=21;await act('descend');assert.equal(d.zone,'hollow');
+  assert.equal(d.state.hollow.bridge,1);assert(d.story.info().title);await act('ascend');
+  assert.equal(s.i,21);assert.equal(d.zone,'waste');assert.equal(ch.xp,xp);
+  ch.mounts={horse:true};ch.khSaddle='horse';ch.khMounted=1;ch.lv=10;
+  d=locate('waste',Hollow.rim());assert(G.khRide,'地面坐骑丢失');
+  await act('descend');assert.equal(d.zone,'hollow');assert(!G.khRide,'井下应步行');
+  await act('ascend');assert(G.khRide,'回地面应恢复坐骑');
+  toTitle();
+  const stranger=newChar(fac,FAC[fac].races[0],'hunter','第二个旅人');assert(addChar(stranger));
+  d=locate('waste',Hollow.rim());d.state.story.i=12;await act('descend');
+  assert(!d.state.hollow.bridge&&!d.state.hollow.boat&&!DT.free('hollow',762,472),'另一名角色继承了旧桥');
+  assert.equal(ch.southV1.hollow.bridge,1);
+  assert(!KH_FAULT.open);console.log(fac,'井沿、双层、地图、骨桥、灯船、主城续行和旧进度正常');
+}
+(async()=>{for(const fac of ['seal','star'])await sandbox(suite,{fac})})().catch(e=>{console.error(e.stack);process.exitCode=1});

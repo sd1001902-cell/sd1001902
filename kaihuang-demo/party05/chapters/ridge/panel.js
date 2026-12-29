@@ -17,8 +17,8 @@ const trialPanel = (() => {
     return B('next',snow?'zhuolu':'youshan',CH.lv<lv?name+' '+lv+'级开放':(snow?'前往':'返回')+name,'wet',locked||CH.lv<lv);
   }
   function inventory(){
-    const items=Journey.items(),summary=Journey.summary();
-    return '<div class="rg-info">'+(summary?'<p>'+esc(summary)+'</p>':'')+
+    const items=Journey.items(),summary=Journey.summary(),practice=Journey.practice();
+    return '<div class="rg-info">'+(summary?'<p>'+esc(summary)+'</p>':'')+(practice?'<p>'+esc(practice)+'</p>':'')+
       '<div class="rg-items"><b>任务物品</b>'+(items.length?items.map(n=>'<span>'+esc(n)+'</span>').join(''):'<small>暂无</small>')+'</div></div>';
   }
   function journal(z,arg,s,locked){
@@ -63,7 +63,8 @@ const trialPanel = (() => {
     const list=tasks.slice().sort((a,b)=>Number(b.active)-Number(a.active)||Number(a.done)-Number(b.done)||Number(!!a.why)-Number(!!b.why));
     const lines=list.map(({key,name,desc,id,done,why,active})=>{
       const info=active?QL.active()?.desc:'';
-      return '<section class="'+(done?'rg-paid':active?'rg-active':'')+'"><div><b>'+esc(name)+'</b>　<small>'+point(z+id)+'</small>'+
+      const place=point(z+id)+(z==='g'?' · '+QPts[z+id].lv+'级':'');
+      return '<section class="'+(done?'rg-paid':active?'rg-active':'')+'"><div><b>'+esc(name)+'</b>　<small>'+place+'</small>'+
         '<p>'+esc(info||desc)+'</p>'+(why?'<small class="rg-why">'+esc(why)+'</small>':'')+'</div>'+
         B('track',key,done?'已完成':why?'未开放':active?'继续':'追踪',active?'chosen':'wet',done||!!why)+'</section>';
     }).join('');

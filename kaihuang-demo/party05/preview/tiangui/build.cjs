@@ -36,7 +36,7 @@ function make(extra=''){
     "if(G.tw)tgScenery.queue(list);else if(G.dgId==='night')ntDistrictCast(G,list,vis);");
   swap('if(k===41){rqProp(c,G,o,Z);continue}',
     'if(k===58){tgScenery.draw(c,G,o,Z,t);continue}if(k===41){rqProp(c,G,o,Z);continue}');
-  const files=['habitat','terrain','geometry','scenery','land','encounters','movement','details','swim','view','play'];
+  const files=['habitat','terrain','geometry','scenery','land','encounters','movement','focus','details','swim','view','play'];
   const src=files.map(f=>read(f+'.js')).join('\n');
   swap('/* party05-end */',src+'\n'+extra+'\n/* party05-end */');
   swap('@@TG_MAP@@',encoded('flat'));

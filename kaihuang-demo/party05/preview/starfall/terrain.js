@@ -74,6 +74,8 @@ twBind=function(g){
   groups=[];
   function pack(zone,x,y,percent,mobs,...via){
     const room=tgRoomIds.get(zone),pt=tgXY(x,y);
+    // 与正式星陨大道保持同一编制。组号和镇压不变，重整仍按出生键还原。
+    if(zone===4&&g.ks.lv===20)mobs=mobs.replace(/^zealot /,'');
     const row=[room,...pt,percent*100,mobs];
     row.pack=groups.filter(s=>s[0]===room).length;
     if(via.length)row.patrol=[pt,...via.map(p=>tgXY(...p))];
@@ -81,41 +83,54 @@ twBind=function(g){
     return row
   }
   // 三条外城路各 15%。按正式 3 层的组次布置，栈道两端留给精英，木栈直段不驻怪。
-  pack(2,915,1738,5,'zealot zealot zealot acolyte');
-  pack(2,1118,1710,5,'shard shard shard zealot');
+  pack(2,968,1738,5,'zealot zealot zealot acolyte');
+  pack(2,1135,1800,5,'shard shard shard zealot');
   pack(3,246,1582,5,'acolyte acolyte zealot zealot');
   pack(3,179,1310,5,'hpriest zealot zealot');
   pack(3,227,1086,5,'hpriest acolyte zealot zealot');
   pack(4,584,1502,5,'zealot zealot zealot zealot zealot acolyte');
   pack(4,449,1269,5,'zealot zealot zealot zealot shard shard');
   pack(4,452,1075,5,'zealot zealot zealot zealot acolyte acolyte');
-  pack(5,748,1464,7,'greymane zealot zealot');
-  pack(5,708,1066,8,'hook acolyte acolyte');
-  pack(6,363,848,5,'zealot zealot acolyte acolyte');
-  pack(6,603,775,5,'hook zealot zealot zealot acolyte');
+  pack(5,798,1468,7,'greymane zealot zealot');
+  pack(5,698,1066,8,'hook acolyte acolyte');
+  pack(6,455,789,5,'zealot zealot acolyte acolyte');
+  pack(6,624,830,5,'hook zealot zealot zealot acolyte');
   pack(7,275,612,0,'badger');
-  pack(8,429,316,5,'shard shard shard acolyte');
-  pack(8,667,391,5,'zealot zealot shard shard');
-  pack(9,904,497,7,'shardmom shard shard shard');
+  pack(8,411,386,5,'shard shard shard acolyte');
+  // 贴近矿洞实走线，避开景物碰撞，保留从岔道绕行的空间。
+  pack(8,665,452,5,'zealot zealot shard shard');
+  pack(9,902,488,7,'shardmom shard shard shard');
   pack(9,1147,500,8,'zealot cboar zealot');
   // 两端驻点避让桥口，桥面一队整组来回巡逻。
   pack(10,676,141,5,'zealot zealot zealot acolyte');
   pack(10,910,175,5,'zealot greymane zealot zealot',[1138,175]);
   pack(10,1366,182,5,'zealot zealot acolyte acolyte');
   // 暗河按完整编制起步。首次清路和接战时再根据本趟联动锁定守军。
-  pack(11,1408,368,7,'shard shard shard acolyte');
-  pack(11,1639,350,7,'zealot zealot zealot acolyte shard');
+  pack(11,1408,456,7,'shard shard shard acolyte');
+  pack(11,1664,394,7,'zealot zealot zealot acolyte shard');
   pack(12,1773,612,0,'tusk');
-  pack(13,1446,755,7,'zealot zealot acolyte acolyte');
-  pack(13,1627,825,8,'shard shard shard hpriest');
-  pack(13,1435,832,5,'zealot zealot acolyte').extra=true;
-  pack(13,1636,893,5,'shard shard shard acolyte').extra=true;
+  pack(13,1489,774,7,'zealot zealot acolyte acolyte');
+  pack(13,1714,828,8,'shard shard shard hpriest');
+  pack(13,1435,832,8,'zealot zealot acolyte hpriest').extra=true;
+  pack(13,1728,939,5,'shard shard shard acolyte').extra=true;
   // 主守卫拦在星台前，殿后两翼各一组侧卫可供补足镇压。巨像复用原战斗世界坐标。
-  pack(14,968,1099,5,'hook zealot zealot acolyte');
-  pack(14,1075,1035,6,'shardmom shard shard hpriest');
+  pack(14,942,1000,5,'hook zealot zealot acolyte');
+  pack(14,1104,1000,6,'shardmom shard shard hpriest');
   pack(14,905,1184,5,'zealot zealot hpriest').extra=true;
   pack(14,1144,1187,5,'acolyte zealot zealot shard').extra=true;
   pack(15,1024,835-70*KY/XSCALE,0,'golem');
+  // 废车道接广场东口与长阶，四处车队各有一组护卫。可贴外壁绕过，不列入西行清路。
+  pack(2,1356,1717,7,'zealot zealot acolyte shard').extra=true;
+  pack(2,1600,1555,7,'shard shard shard acolyte').extra=true;
+  pack(2,1722,1358,7,'greymane zealot zealot').extra=true;
+  pack(13,1750,1115,7,'hook acolyte acolyte').extra=true;
+  // 坑心两条斜坡的守卫。横穿观星殿去另一翼也能迎战，不影响双王解锁和星台机制圈。
+  pack(14,813,941,9,'zealot zealot acolyte shard').extra=true;
+  pack(14,1235,942,8,'zealot zealot acolyte shard').extra=true;
+  // 山门绕王的岔口也通向矿洞，不经地下矿道北段。
+  pack(8,680,545,6,'shard shard zealot acolyte').extra=true;
+  // 山门内侧面对横穿观星殿的队伍。靠外侧进猿巢可以绕开。
+  pack(6,570,761,9,'greymane zealot zealot acolyte').extra=true;
   g.tw={a:0,b:9,last:0,where:0,next:0,beaten:groups.map(()=>false),skipped:groups.map(()=>false),discovered:new Set([0])};
 };
 const tgPlace=twPlaceParty;

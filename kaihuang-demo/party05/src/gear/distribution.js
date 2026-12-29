@@ -195,7 +195,7 @@ function khLootRoster(r) {
   const title=!decided ? '队伍　·　'+r.rolls.length+' 人' : win ? (win.me?'你':esc(win.n))+' 获得　·　'+KH_CHOICE[win.choice]+' '+win.v+' 点' : '全部放弃　·　无人获得';
   const seats=r.rolls.map((p,i)=>{
     const who=p.me?'你':esc(p.n);
-    const portrait=cvs('data-khl="'+i+'"',25,26);
+    const portrait=cvs('data-khl="'+i+'"'+(p.me?' data-khl-me="1"':''),25,26);
     const cls=decided ? i===r.win?'won':p.choice==='pass'?'pass':'' : '';
     const skip=p.khSkip==='owned'?'已有同款':p.khSkip==='lower'?'无提升':'';
     const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':skip&&p.choice==='pass'?'<small>'+skip+'</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
@@ -304,7 +304,9 @@ function khRunLoot(done,boss) {
     popup('',html,buttons.map(b=>({...b,fn:()=>{if (!b.disabled && active()) b.fn()}})));
     const el=$('#pbody');el.scrollTop=0;
     for (const cv of el.querySelectorAll('canvas[data-khl]')) {
-      const u=q.looks?.[+cv.dataset.khl];if (u) paintLook(cv,heroLook(u),true);
+      const u=q.looks?.[+cv.dataset.khl];
+      // 老存档的队伍快照没有性别。按掷点席位认出玩家，仍使用当时的装备。
+      if (u) paintLook(cv,heroLook(cv.dataset.khlMe?{...CH,eq:u.eq}:u),true);
     }
     for(const cv of el.querySelectorAll('canvas[data-khlride]')){
       khMountPortrait(cv.getContext('2d'),cv.dataset.khlride,cv.width/2,cv.height/2,cv.width*.85,0);

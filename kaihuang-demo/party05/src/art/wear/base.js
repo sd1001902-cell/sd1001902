@@ -238,9 +238,12 @@
   const PLAIN = { chest: { e: 0, hi: 0, v: 0, u: null, k: 'tunic', mat: 'cloth', c1: '#7a6a54', c2: '#4e4234', c3: '#a08c6c', c4: '#5a4e40', c1f: '#625543' }, legs: { e: 0, hi: 0, v: 0, u: null, k: 'tunic', mat: 'cloth', c1: '#6a5c48', c2: '#4e4234', c3: '#8a7a5e', c4: '#4e4234', c1f: '#554a3a', pants: '#4e4234', pantsF: '#3e352a' } };
   /* 一身装备 → 一个长相。eq = { weapon, head, chest, hands, legs, feet, shoulder, back }（装备 id，缺的就是没穿） */
   function look(cls, race, fac, eq, actor) {
+    // 角色和 NPC 可能穿同一套装备。分别缓存，避免头像、试穿和战斗互相串用。
+    const sex=actor?.sex||actor?.gear?.sex;
+    if(sex==='male'||sex==='female')race=khBodyRace(fac);
     eq = eq || {};
     const view=eq.weapon&&weaponView(eq.weapon,actor);
-    const key = cls + '|' + race + '|' + fac + '|' + (eq.weapon || '') + '|' + (eq.head || '') + '|' + (eq.chest || '') + '|' + (eq.hands || '') + '|' + (eq.legs || '') + '|' + (eq.feet || '')+'|'+(eq.shoulder||'')+'|'+(eq.back||'')+(view?.khForm?'|'+view.khForm:''); if (LC[key]) return LC[key];
+    const key = cls + '|' + race + '|' + fac + (sex?'|'+sex:'') + '|' + (eq.weapon || '') + '|' + (eq.head || '') + '|' + (eq.chest || '') + '|' + (eq.hands || '') + '|' + (eq.legs || '') + '|' + (eq.feet || '')+'|'+(eq.shoulder||'')+'|'+(eq.back||'')+(view?.khForm?'|'+view.khForm:''); if (LC[key]) return LC[key];
     const I = idiom(cls, fac), L0 = FIG.look(race, I.key, 0), g = {}; for (const s in VIS) g[s] = eq[s] ? spec(eq[s], cls, fac,view) : null;
     const ch = g.chest || PLAIN.chest, lg = g.legs || PLAIN.legs, hd = g.head, wp = g.weapon, body = ch.k, n = [g.head, g.chest, g.legs, g.hands, g.feet, g.weapon].reduce((a, s) => a + (s ? s.e : 0), 0) / 6;
     const G = { wp, head: hd, shoulder: g.shoulder, back: g.back, chest: ch, legs: lg, feet: g.feet, hands: g.hands, body, wpK: wp ? wp.k : null, offK: wp ? wp.off : null, wpHi: wp ? wp.hi : 0, fx: wp && wp.fx || null,
@@ -258,6 +261,7 @@
       }
     }
     const L = { B: L0.B, O: I.O, race, cls: I.key, tier: G.hi, G, seed: (key.length * 7 + key.charCodeAt(0)) % 9 };
+    if(sex)L.sex=sex;
     return LC[key] = L;
   }
   /* 电脑队友的一身：按等级配，名字不同、等级不同，穿的就不同；八级以上带一两件蓝装 */

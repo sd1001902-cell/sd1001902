@@ -130,10 +130,10 @@
     <div class="scr" id="s-create">
       <div class="crL">
         <h3>阵营</h3><div class="opts" id="cfac"></div>
-        <h3>种族</h3><div class="opts" id="crace"></div>
+        <h3>性别<small>仅影响外观</small></h3><div class="opts" id="csex" role="group" aria-label="选择性别"></div>
         <h3>职业</h3><div class="opts" id="ccls"></div>
       </div>
-      <div class="crR"><canvas id="cport" width="340" height="500"></canvas><div id="cinfo"></div><div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button></div><div class="row" style="margin-top:6px"><button class="btn" id="cback">返回</button><button class="big" id="cok">创建</button></div></div>
+      <div class="crR"><canvas id="cport" width="620" height="460"></canvas><div id="cinfo"></div><div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button></div><div class="row" style="margin-top:6px"><button class="btn" id="cback">返回</button><button class="big" id="cok">创建</button></div></div>
     </div>
     <div class="scr" id="s-city">
       <div id="ctop"></div>

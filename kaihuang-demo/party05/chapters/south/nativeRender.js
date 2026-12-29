@@ -19,7 +19,7 @@ const PineRender=(()=>{
     cam.k=a.sx;cam.ky=a.sy;cam.x=-a.ox/a.sx;cam.y=-a.oy/a.sy;
     const x=cam.x,y=cam.y,w=LW/a.sx,h=LH/a.sy,p=d.p;
     a.people.length=a.props.length=0;
-    const small=DArt.preload(d.zone),m=DT.maps[d.zone],waste=d.zone==='waste';
+    const hollow=d.zone==='hollow',small=hollow?HollowLand.image():DArt.preload(d.zone),m=DT.maps[d.zone],waste=d.zone==='waste';
     const detailed=PineView.ready(d.zone);
     a.ready=true;
     if(!detailed){
@@ -28,18 +28,23 @@ const PineRender=(()=>{
       else txt(c,'正在前往'+g.zone.n,LW*.5,LH*.36,'600 16px '+FONT,'#f8e8bd','center',3);
     }
     // 边缘的大图块比整图多出一圈延展地表。在其下载完成前预填，防止出现黑边。
-    if(x<0||x+w>m.w||y<0||y+h>m.h)DArt.rect(c,0,0,LW,LH,waste?'#595850':'#344c2b');
+    if(x<0||x+w>m.w||y<0||y+h>m.h)DArt.rect(c,0,0,LW,LH,waste?'#595850':hollow?'#0d1f23':'#344c2b');
     transform(c,a);
     c.imageSmoothingEnabled=true;
     const f=d.fight.info();
     a.battle=f.battle;
-    if(detailed){
+    if(hollow&&detailed){
+      PineView.land(c,x,y,w,h);
+      HollowLand.draw(c,d,()=>HollowScene.boat(c,d));
+      PineView.objects(c,d,f,x,y,w,h,a.props);
+      d.fight.drawHollow?.(c)
+    }else if(detailed){
       PineView.land(c,x,y,w,h);PineView.runWater(c,d,x,y,w,h);
       PineView.objects(c,d,f,x,y,w,h,a.props)
     }
     const q=d.q||d.story.info();
     const aim=dGoal(d,q?.zone,q?.at);
-    if(!d.weak&&!waste){
+    if(!d.weak&&!waste&&!hollow){
       for(let i=0;i<34;i++){
         const tx=(i*357.21+d.t*5)%m.w,ty=(269.41*i+d.t*7)%m.h;
         if(tx>x-5&&tx<x+w+5&&ty>y-5&&ty<y+h+5)DArt.oval(c,tx+Math.sin(d.t+i)*6,ty,1.5,.82,d.zone==='peach'?'#ffd8efed':d.zone==='pine'?'#fff8bfa6':'#ede0c085')
@@ -54,6 +59,7 @@ const PineRender=(()=>{
     if(aim&&!f.battle)DArt.oval(c,aim.x,aim.y,9+Math.sin(d.t*4),4.5,'#fbce5a38','#fff39f',1);
     if(d.events){c.save();d.events.draw(c);c.restore()}
     d.story.draw(c);
+    if(waste)HollowScene.well(c,d);
     if(d.gate8&&q.gate8&&d.zone==='waste'){c.save();d.gate8.draw(c);c.restore()}
     if(d.wind){c.save();d.wind.draw(c);c.restore()}
     c.restore()
@@ -70,6 +76,7 @@ const PineRender=(()=>{
     const d=g.pine,a=d.nativeArt;
     if(!a.ready)return;
     // 把村民和房屋等加入战斗的同一个纵深列表，人与树不再固定分成前后两层。
+    if(d.voyage&&HollowLand.open)list.push([2048*d.KY,42,{bridge:true}]);
     for(const [o,opacity] of a.props)list.push([o.y*d.KY,42,{o,opacity}]);
     for(const n of a.people){
       if(!vis(n.x,n.y,110))continue;
@@ -87,11 +94,12 @@ const PineRender=(()=>{
   function prop(c,g,item){
     const d=g.pine;
     transform(c,d.nativeArt);
-    PineView.paint(c,item.o,d,item.opacity);
+    if(item.bridge)HollowLand.cover(c,d);
+    else PineView.paint(c,item.o,d,item.opacity);
     c.restore()
   }
   function water(c,g,u,al){
-    if(!u.alive)return;
+    if(!u.alive||g.pine.zone==='hollow')return;
     const d=g.pine,x=lerp(u.px,u.x,al)/d.K,y=lerp(u.py,u.y,al)/d.KY;
     if((u===g.player&&d.ride)||!SouthLayouts.get(d.zone,DT.maps[d.zone].points).shallow(x,y))return;
     transform(c,d.nativeArt);PineView.wade(c,d,{x,y,moving:u.moving});c.restore()

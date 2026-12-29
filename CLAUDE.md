@@ -1,0 +1,16 @@
+# 《开荒 · 山海行》协作入口
+
+仅适用于本仓库的《开荒》。不改同仓库的其他游戏、网站或业务。Claude 和 Codex 使用同一份规范，避免各存一份数值表。用户明确下达的本次要求优先。本轮已经获得用户授权，在整合版回归通过后由总控发布。该授权仅限本次，不自动延续到其他任务。
+
+## 开始前
+
+1. 先读 [AGENTS.md](AGENTS.md) 和 [协作手册](docs/kaihuang/team/README.md)。查看[整合与回归记录](docs/kaihuang/team/INTEGRATION.md)、[分组看板](docs/kaihuang/team/BOARD.md)、[登记快照](docs/kaihuang/team/tasks.json)。
+2. 读取[设计](docs/kaihuang/PROJECT.md)、[进度](docs/kaihuang/PROGRESS.md)、[待办](docs/kaihuang/TODO.md)，按日期查[变更](docs/kaihuang/CHANGELOG.md)。玩法、地图八条与数值以设计档为准，怪物动作和比例另见[美术规范](docs/kaihuang/MONSTER-ART.md)。从 [05 目录](kaihuang-demo/party05/README.md)定位实现与测试。
+3. 本次共同候选在 `codex/kh-integration-1229`。核对远端候选与最新主线的差异，在独立任务分支和目录上工作。不能用旧主线整包覆盖候选。独立试玩与正式入口仍各自独立，未发布不等于没有开发。
+4. 同一台电脑优先用共享登记工具。远程或其他机器无法共享本机锁，先按相同任务号对照 GitHub 最新登记，由总控确认交叉文件的负责人。用自有分支交付变更、提交号、范围、依赖、测试与未验项。不要同时改同一套生成文件、任务登记和公共参数。不要向共享分支强推。
+
+## 交付前
+
+- 在 `kaihuang-demo/party05` 先执行 `node build.cjs --check`，用 `node build.cjs --find 函数名` 查源文件。按 README 构建、验证并同交源文件与对应生成物。只用临时角色，保护旧档。不要上传个人路径、凭据、真实档案、原始聊天链接和私人报告。
+- 按变更范围更新四份交接档案，保留自动区域。每次游戏提交用一行中文摘要，空行后各写一行 `KH-Design:`、`KH-Test:`、`KH-Next:`。区分本地通过、已同步候选、已合入主线、线上读回。
+- 按[统一发布清单](docs/kaihuang/team/RELEASE.md)交总控复验。后续专项未经用户明确授权不得合入主线或部署。

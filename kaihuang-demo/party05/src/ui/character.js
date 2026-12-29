@@ -2,7 +2,7 @@
    规矩：能画出来的不写字。人有立绘，怪有画像，装备、技能、天赋、属性都有图标；说明文字只在点了以后出现在底下那一条里。 */
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 let UI_T = 0, SCREEN = 'title', SEL = 0, MENU_TAB = 'char', ITEM_SEL = null, SK_SEL = 0, TAL_SEL = '', Q_SEL = '', NPC_ON = null, DEL_ARM = 0;
-const NEW = { fac: 'seal', race: 'human', cls: 'warrior' };
+const NEW = { fac: 'seal', sex: 'male', cls: 'warrior' };
 function uiShow(id) {
   if(id&&SCREEN==='play'&&G)khReleaseControls(id==='guide');
   if((id||'play')!==SCREEN)khPaintMode='';
@@ -107,20 +107,20 @@ const itName = id => '<span class="q' + ITEM[id].q + '">' + khLegendView(ITEM[id
 function itStats(it) { return khItemLines(it,CH) }
 function itDesc(it) { return khGearInfo(CH,it) }
 const itTile = (id, sm) => '<span class="rw q' + ITEM[id].q + '">' + cvs('data-it="' + id + '"', sm ? 20 : 26) + khLegendView(ITEM[id],CH).n + '</span>';
-/* 空位用装备与坐骑的原画作预览。点击只预选职业，创建角色时仍可切换阵营、职业和等级。 */
+/* 空位用装备与坐骑的原画作预览。点击预选图中的阵营、性别和职业，创建时都可切换。 */
 const KH_TITLE_RIDERS=[
- ['warrior','human','seal','horse','#793f2d','#ffc566'],
- ['mage','zhong','star','kunpeng','#23465f','#80deff'],
- ['hunter','elf','seal','deer','#275043','#e7e39a'],
- ['priest','qingqiu','star','fox','#643349','#ffc7c0'],
- ['paladin','dwarf','seal','baize','#77572c','#ffe09a'],
- ['rogue','kuafu','star','nightwolf','#453360','#c9acff'],
- ['mage','elf','seal','starstag','#244f55','#a0fff3'],
- ['warrior','kuafu','star','emberwing','#6c332b','#ffa886']
+ ['warrior','male','seal','horse','#793f2d','#ffc566'],
+ ['mage','female','star','kunpeng','#23465f','#80deff'],
+ ['hunter','female','seal','deer','#275043','#e7e39a'],
+ ['priest','male','star','fox','#643349','#ffc7c0'],
+ ['paladin','female','seal','baize','#77572c','#ffe09a'],
+ ['rogue','male','star','nightwolf','#453360','#c9acff'],
+ ['mage','male','seal','starstag','#244f55','#a0fff3'],
+ ['warrior','female','star','emberwing','#6c332b','#ffa886']
 ];
 function khTitlePortrait(cv,i) {
   if(!cv?.getContext)return;
-  const c=cv.getContext('2d'),[cls,race,fac,ride,bg,light]=KH_TITLE_RIDERS[i];
+  const c=cv.getContext('2d'),[cls,sex,fac,ride,bg,light]=KH_TITLE_RIDERS[i];
   const w=cv.width,h=cv.height,rand=mkRng(863+i);
   const sky=c.createLinearGradient(0,0,0,h);
   sky.addColorStop(0,'#151315');sky.addColorStop(.54,bg);sky.addColorStop(1,'#151211');
@@ -145,7 +145,7 @@ function khTitlePortrait(cv,i) {
   c.fillStyle=light+'24';c.beginPath();c.ellipse(168,305,158,24,0,0,TAU);c.fill();
   const gear={weapon:KH_LEGEND[cls]};
   for(const s of KH_WEAVE_PARTS)if(s)gear[s]='set'+(i%2+1)+'_'+cls+'_'+s;
-  const L=WEAR.look(cls,race,fac,gear);
+  const L=WEAR.look(cls,khBodyRace(fac),fac,gear,{sex});
   khDrawRider(c,164,301,L,{dir:1,t:1.2,s:2.28,walk:1.2},ride);
   const fog=c.createLinearGradient(0,311,0,374);fog.addColorStop(0,'#18141000');fog.addColorStop(1,'#181410');
   c.fillStyle=fog;c.fillRect(0,311,340,63);
@@ -166,21 +166,49 @@ function buildTitle() {
   previews.push(...alternates);
   for (let i = 0; i < slots; i++) {
     const ch = SAVE.chars[i], d = document.createElement('button');
-    if (ch) { d.className = 'card' + (i === SEL ? ' sel' : ''); d.innerHTML = '<canvas class="pt" width="260" height="380"></canvas><div class="cn">' + esc(ch.name) + '</div><div class="cs">' + ch.lv + ' 级 ' + RACE[ch.race].n + clsN(ch.cls, ch.fac) + '<br><span style="color:' + FAC[ch.fac].col2 + '">' + FAC[ch.fac].n + '</span>' + '</div>'; d.onclick = () => { sndInit(); sfx('click'); SEL = i; buildTitle() } }
+    if (ch) { d.className = 'card' + (i === SEL ? ' sel' : ''); d.innerHTML = '<canvas class="pt" width="260" height="380"></canvas><div class="cn">' + esc(ch.name) + '</div><div class="cs">' + ch.lv + ' 级 ' + (khHasSex(ch) ? khSexLabel(ch) + ' · ' : '') + clsN(ch.cls, ch.fac) + '<br><span style="color:' + FAC[ch.fac].col2 + '">' + FAC[ch.fac].n + '</span>' + '</div>'; d.onclick = () => { sndInit(); sfx('click'); SEL = i; buildTitle() } }
     else {
-      const preview=previews[i-count], [cls,race,fac]=KH_TITLE_RIDERS[preview];
+      const preview=previews[i-count], [cls,sex,fac]=KH_TITLE_RIDERS[preview];
       d.className='card empty khNew';
       d.innerHTML='<canvas class="khTitleArt" width="340" height="374"></canvas><span class="khCall">＋ 新建角色</span><small>'+clsN(cls,fac)+' · '+CLS[cls].roleN+'</small>';
       khTitlePortrait(d.querySelector('.khTitleArt'),preview);
-      d.onclick=()=>{sndInit();sfx('click');Object.assign(NEW,{cls,race,fac});openCreate()}
+      d.onclick=()=>{sndInit();sfx('click');Object.assign(NEW,{cls,sex,fac});openCreate()}
     }
     box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), heroLook(ch));
   }
-  const ch = SAVE.chars[SEL]; $('#tgo').disabled = false; $('#tgo').textContent=ch?'进入游戏':'创建角色'; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删除角色';
+  const ch = SAVE.chars[SEL]; $('#tgo').disabled = false; $('#tgo').textContent=ch?(khHasSex(ch)?'进入游戏':'选择形象'):'创建角色'; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删除角色';
   $('#tnote').textContent=count>CHAR_MAX?'已保留旧档全部 '+count+' 人。少于 '+CHAR_MAX+' 人时可再新增。':
     '角色栏 '+count+' / '+CHAR_MAX+(count<CHAR_MAX?'　点空位新建，职业可自选。':'　角色栏已满。');
 }
 const NAMES = ['阿烈', '苍石', '白鸦', '铁眉', '青禾', '北辰', '霜刃', '乌云', '赤焰', '寒川', '灰羽', '石心', '长风', '夜雨', '星野', '荒牙', '木槿', '断河', '云起', '孤山'];
+// 旧档逐角色确认。不提前 pickChar / saveGame，以免取消时改档或覆盖离线起点。
+function khChooseSex(i) {
+  const ch=SAVE.chars[i];
+  if(!ch||khHasSex(ch)||khOtherSave())return;
+  function choose(sex){
+    if(SCREEN!=='pop'||SAVE.chars[i]!==ch||khHasSex(ch)||khOtherSave())return;
+    ch.sex=sex;
+    if(!khWriteDisk()){
+      delete ch.sex;
+      toast('形象未保存，请腾出空间后重试');
+      return;
+    }
+    pickChar(i);
+    khReturnFromRest();
+  }
+  const head=esc(ch.name)+' · '+ch.lv+' 级'+clsN(ch.cls,ch.fac);
+  popup('选择角色形象','<div class="khSexPick"><b>'+head+'</b><div>'+
+    ['male','female'].map(sex=>'<span><i>'+khSexLabel({sex})+'</i>'+cvs('id="khOld'+sex+'"',136,130)+'</span>').join('')+
+    '</div>等级、装备和进度保留，原种族加成取消。<br>男女属性相同，选择后固定。</div>',[
+    {t:'返回',fn:()=>{buildTitle();uiShow('title')}},
+    {t:'选男性',fn:()=>choose('male')},
+    {t:'选女性',fn:()=>choose('female')}
+  ]);
+  for(const sex of ['male','female']){
+    const cv=$('#khOld'+sex);
+    if(cv?.getContext)paintPortrait(cv,heroLook({...ch,sex}));
+  }
+}
 function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; buildCreate(); uiShow('create') }
 /* 建角色右边那张：现在的样子站前面，后面站着以后穿上精良装、高阶装的样子 */
 function paintCreate(cv) {
@@ -188,22 +216,31 @@ function paintCreate(cv) {
   const g = c.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, H * .7); g.addColorStop(0, 'rgba(78,70,58,.9)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   /* 前面：新角色穿的那身白装；后面两个小的：十级、二十级打完副本能穿成什么样 */
   for (const [t,x,y,k] of [[1,.81,.43,.36],[2,.81,.90,.36],[0,.335,.93,.65]]) {
-    const L=WEAR.look(NEW.cls,NEW.race,NEW.fac,t===0?WEAR.setEq(NEW.cls,0):WEAR.setEq(NEW.cls,2,t===1?14:24));
+    const L=WEAR.look(NEW.cls,khBodyRace(NEW.fac),NEW.fac,t===0?WEAR.setEq(NEW.cls,0):WEAR.setEq(NEW.cls,2,t===1?14:24),NEW);
     const {s}=KH_FUSION.frame(L,W*k,H*(t?.46:.94),false);
     FIG.draw(c,W*x,H*y,L,{t:1.2,portrait:true,s,dir:1});
   }
-  c.textAlign = 'center'; c.font = '600 ' + Math.round(H * .04) + 'px ' + FONT; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.7)'; for (const [s2, y, col] of [['十级', .49, 'rgba(232,216,172,.95)'], ['二十级', .965, '#ffd766']]) { c.strokeText(s2, W * .8, H * y); c.fillStyle = col; c.fillText(s2, W * .8, H * y) }
+  c.textAlign = 'center'; c.font = '600 ' + Math.round(H * .059) + 'px ' + FONT; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.7)'; for (const [s2, y, col] of [['十级', .49, 'rgba(232,216,172,.95)'], ['二十级', .965, '#ffd766']]) { c.strokeText(s2, W * .8, H * y); c.fillStyle = col; c.fillText(s2, W * .8, H * y) }
 }
 function buildCreate() {
-  const F = FAC[NEW.fac]; if (F.races.indexOf(NEW.race) < 0) NEW.race = F.races[0];
+  if(!khHasSex(NEW)) NEW.sex='male';
   $('#cfac').innerHTML = Object.keys(FAC).map(k => '<button class="opt fc' + (k === NEW.fac ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-city="' + k + '"', 150, 54) + '<b style="color:' + FAC[k].col2 + '">' + FAC[k].n + '<small>' + FAC[k].city + '</small></b><span>' + FAC[k].d + '</span></button>').join('');
-  $('#crace').innerHTML = F.races.map(k => '<button class="opt pc' + (k === NEW.race ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="plain|' + k + '|' + NEW.fac + '"', 64, 62) + '<b>' + RACE[k].n + '</b><i class="trait">' + RACE[k].trait + '</i></button>').join('');
-  $('#ccls').innerHTML = CLS_LIST.map(k => '<button class="opt pc' + (k === NEW.cls ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="' + k + '|' + NEW.race + '|' + NEW.fac + '"', 50, 62) + '<b>' + clsN(k, NEW.fac) + '</b><i class="role r-' + CLS[k].role + '">' + CLS[k].roleN + '</i></button>').join('');
-  for (const [id, key] of [['#cfac', 'fac'], ['#crace', 'race'], ['#ccls', 'cls']]) for (const b of $$(id + ' .opt')) b.onclick = () => { sfx('click'); NEW[key] = b.dataset.k; buildCreate() };
+  $('#csex').innerHTML = ['male','female'].map(sex => '<button class="opt' + (sex===NEW.sex?' on':'') + '" data-k="' + sex + '" aria-pressed="' + (sex===NEW.sex) + '">' + cvs('data-sexpic="'+sex+'"',70,66) + '<b>'+khSexLabel({sex})+'</b></button>').join('');
+  $('#ccls').innerHTML = CLS_LIST.map(k => '<button class="opt pc' + (k === NEW.cls ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-classpic="' + k + '"', 50, 62) + '<b>' + clsN(k, NEW.fac) + '</b><i class="role r-' + CLS[k].role + '">' + CLS[k].roleN + '</i></button>').join('');
+  for (const [id, key] of [['#cfac', 'fac'], ['#csex', 'sex'], ['#ccls', 'cls']]) for (const b of $$(id + ' .opt')) b.onclick = () => { sfx('click'); NEW[key] = b.dataset.k; buildCreate() };
 
   const C = CLS[NEW.cls]; paintCreate($('#cport'));
-  $('#cinfo').innerHTML = '<div class="cnm"><b>' + RACE[NEW.race].n + clsN(NEW.cls, NEW.fac) + '</b><span>' + AT_N[C.at] + ' · ' + C.roleN + '</span></div><div class="ctr"><b>' + RACE[NEW.race].trait + '</b>' + RACE[NEW.race].td + '</div><div class="csk">' + C.sk.map(id => '<span>' + cvs('data-sk="' + id + '"', 26) + '<i>' + SK[id].n + '</i></span>').join('') + '</div><p>' + C.intro + '</p>';
+  $('#cinfo').innerHTML = '<div class="cnm"><b>' + khSexLabel(NEW) + ' · ' + clsN(NEW.cls, NEW.fac) + '</b><span>' + AT_N[C.at] + ' · ' + C.roleN + '</span></div><div class="csk">' + C.sk.map(id => '<span>' + cvs('data-sk="' + id + '"', 26) + '<i>' + SK[id].n + '</i></span>').join('') + '</div><p>' + C.intro + '</p>';
   paintIcons($('#s-create'));
+  const base=khBodyRace(NEW.fac);
+  for(const cv of $$('#csex canvas[data-sexpic]')){
+    const sex=cv.dataset.sexpic;
+    paintLook(cv,WEAR.look(NEW.cls,base,NEW.fac,WEAR.setEq(NEW.cls,0),{sex}),true,undefined,true);
+  }
+  for(const cv of $$('#ccls canvas[data-classpic]')){
+    const cls=cv.dataset.classpic;
+    paintLook(cv,WEAR.look(cls,base,NEW.fac,WEAR.setEq(cls,0),NEW));
+  }
 }
 /* —— 主城 —— */
 function hasDot() { return CH && (talLeft(CH) > 0 || CH.bag.some(id => isUp(CH, id))) }
@@ -222,7 +259,7 @@ const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal'
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || CH.bag.some(id => isUp(CH, id)) : false }
 function buildCity() {
   const F = FAC[CH.fac], S = CITY_SPOT[CH.fac], cap = CH.lv >= LV_CAP;
-  $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级</span>' : '<span class="xp"><i style="' + (khRestLeft(CH)?'background:#287cce;':'') + 'width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i><em>' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</em></span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n.split(' · ').pop() + ' · ' + F.city + '</span>';      /* 一行排开：经验数字写在条里，阵营只写「逐星 · 扶桑营」（61_city.js 的样式） */
+  $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级　' + khSexLabel(CH) + ' · ' + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级</span>' : '<span class="xp"><i style="' + (khRestLeft(CH)?'background:#287cce;':'') + 'width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i><em>' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</em></span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n.split(' · ').pop() + ' · ' + F.city + '</span>';      /* 一行排开：经验数字写在条里，阵营只写「逐星 · 扶桑营」（61_city.js 的样式） */
   const pos = (id, p) => { const e = $(id); e.style.left = (p[0] * 100) + '%'; e.style.top = (p[1] * 100) + '%' };
   pos('#sp-gate', S.gate); pos('#sp-dg', S.dg); pos('#sp-shop', S.shop);
   $('#sp-gate').innerHTML = cvs('data-ui="gate"', 26) + '<span>出城<small>' + gateLabel(CH) + '</small></span>'+(CH.lv===1&&!Object.values(CH.qd||{}).some(Boolean)?'<i class="kh-first-gate">先从这里出城<br>找头上有「！」的队长<b>↓</b></i>':'');
@@ -518,7 +555,7 @@ function raidTag(id,heroic=false) {
 }
 function raidResultRows(G) {
   const P = G.player, t = Math.max(1, G.t), md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
-  return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + '" data-bust="1"', 22, 22) + '<span class="nm">' + (u === P ? '你' : esc(u.name)) + khPalButton(G,u) + '</span>' +
+  return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '') + '" data-bust="1"', 22, 22) + '<span class="nm">' + (u === P ? '你' : esc(u.name)) + khPalButton(G,u) + '</span>' +
     '<span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / t) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / t) : '') + '</u></span></div>').join('') + '</div>';
 }
 /* 团本大地图团灭：在这个区域的复活点站起来；打倒的首领、清掉的小怪不复活 */

@@ -712,10 +712,10 @@ function boot() {
   if(khTownField(G)&&live()&&(k in SKEY||k==='8'||k==='tab'))return;
   if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
-  $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);khReturnFromRest()}else openCreate() };
+  $('#tgo').onclick = () => { sndInit(); sfx('click'); if(!SAVE.chars[SEL])openCreate();else if(!khHasSex(SAVE.chars[SEL]))khChooseSex(SEL);else{pickChar(SEL);khReturnFromRest()} };
   $('#tdel').onclick = khAskDelete;
   $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
-  $('#cok').onclick = () => { sndInit(); const nm = khPlain($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, NEW.race, NEW.cls, nm); if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
+  $('#cok').onclick = () => { sndInit(); const nm = khPlain($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, khBodyRace(NEW.fac), NEW.cls, nm); ch.sex=NEW.sex; if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
   $('#sp-gate').onclick = () => { sfx('click'); leaveCity() };      // 能去的图不止一张就先选（75_zone2.js）
   $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '做任务做到「遗迹的门」就能进' } };
   $('#sp-shop').onclick = () => { NPC_ON = { id: 'vendor', n: CH.fac === 'seal' ? '城里的商人' : '营里的货郎' }; buildNpc(''); uiShow('npc'); sfx('open') };

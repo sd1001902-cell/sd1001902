@@ -23,11 +23,11 @@ module.exports=({once,before,after})=>{
   after('drawUnit(c, G, o, al, t, dt, o===P?selfMark:null);','      if(G.pine)PineRender.water(c,G,o,al);');
   once('if (G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120))','if (!G.pine && G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120))');
   once('s: Z, a: o.face, walk: 0, mv: 0, t: t + o.ph','s: Z, a: o.face, walk: o.pineWalk?t*13:0, mv: o.pineWalk?1:0, t: t + o.ph');
-  once('mateNames.push({id:u.id,name:u.name,x:X,y:Y-76*Z})',
+  once('mateNames.push({id:u.id,name:u.name,x:X+sx,y:Y-sy})',
        `if(!G.pine||(!u.pineActor?.rival&&(!u.pineActor?.villager||u.pineActor.travel?.alpha!==0))){
         const npc=G.pine&&u.pineActor?.villager?u.pineActor:null;
         const work=npc&&!npc.ally&&npc.travel?.wait>1.5&&!npc.focus&&!G.pine.weak&&dDist(npc,G.pine.p)<100?G.pine.friends?.status?.(npc):'';
-        mateNames.push({id:u.id,name:npc?(npc.ally?'◆ ':'')+npc.name+' · AI'+(work?' · '+work:''):u.name,x:X,y:Y-76*Z})
+        mateNames.push({id:u.id,name:npc?(npc.ally?'◆ ':'')+npc.name+' · AI'+(work?' · '+work:''):u.name,x:X+sx,y:Y-sy})
       }`);
   before('if(pilot&&khPilotNumbers.size)khPilotTrim();','  if(G.pine)PineRender.marks(c,G);');
 };

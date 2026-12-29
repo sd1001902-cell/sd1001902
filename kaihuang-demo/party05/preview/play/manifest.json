@@ -1,0 +1,35 @@
+{
+  "version": "94eabe6495d2",
+  "files": [
+    {
+      "name": "youdu",
+      "bytes": 25841030,
+      "sha256": "17f1f8d7db60e2fa319d5e3917ed7daeb3457101ad639f1a21dcff4dac01008b"
+    },
+    {
+      "name": "xiong",
+      "bytes": 37162635,
+      "sha256": "bba0e8991812c70350233d1efea75d278638fa443cafea25e8eda5f986d8bcd0"
+    },
+    {
+      "name": "tiangui",
+      "bytes": 31328214,
+      "sha256": "0712e84a190909e0740094500b2ed291ddc8ad5c4e948de00c9c0ef8da491a79"
+    },
+    {
+      "name": "starfall",
+      "bytes": 42262782,
+      "sha256": "93ec2b1ae5e13ff7b3ef88403044f78e88126c8b2c56798af7b1344a387723ed"
+    },
+    {
+      "name": "palace",
+      "bytes": 42566237,
+      "sha256": "4477bc8dda54d990e895d980af0bca63c3c7260d98f49c1a26d5c588e80e3cdd"
+    },
+    {
+      "name": "liubo-full",
+      "bytes": 53004540,
+      "sha256": "19424db56307fb59dbba17ab0adadb2560874564da9a97f38c663284d4f6afc7"
+    }
+  ]
+}

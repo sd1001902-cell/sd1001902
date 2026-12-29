@@ -10,7 +10,7 @@ const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},
   insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
   insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
 const disk=new Map();
-const env={check,console,Math:Object.create(Math),performance:{now:()=>0},setTimeout(){},clearTimeout(){},setInterval(){},requestAnimationFrame(){},
+const env={level:Number(process.argv[2]||3),check,console,Math:Object.create(Math),performance:{now:()=>0},setTimeout(){},clearTimeout(){},setInterval(){},requestAnimationFrame(){},
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)},
   Image:class{set src(v){this.naturalWidth=this.naturalHeight=64;this.complete=true;this.onload?.()}},
   document:{hidden:true,head:el(),createElement:el,querySelector:el,querySelectorAll(){return []}},window:{addEventListener(){}}};
@@ -26,7 +26,7 @@ function exercise(){
   ch.lv=LV_CAP;ch.qd.q11=1;lvLearn(ch);addChar(ch);
   SND_ON=false;LW=CSSW=640;LH=CSSH=400;
   sceneFiveMap=buildCity=paintLook=()=>{};
-  CH.keystone={dg:'tiangui',lv:3,wk:weekKey(Date.now())};
+  CH.keystone={dg:'tiangui',lv:level,wk:weekKey(Date.now())};
   check.ok(ksStart());
   const g=G;
   check.equal(rooms.length,14);check.equal(groups.length,26);check.equal(g.party.length,5);
@@ -117,11 +117,13 @@ function exercise(){
   const enemies=g.units.filter(e=>e.team===1&&e.alive);
   const starts=[],minimum=[];
   let legs=0;
-  check.equal(enemies.length,64);
+  check.equal(enemies.length,groups.reduce((n,s)=>n+s[4].split(' ').length,0));
+  check.equal(groups.reduce((n,s)=>n+s[3],0),33600);
+  check.equal(enemies.filter(e=>e.kind==='boss').length,3);
   const fish=enemies.filter(e=>e.mob==='tg_lingyu');
-  check.equal(fish.length,12);
+  check.equal(fish.length,level<5?12:level<15?19:21);
   for(const e of fish)check.ok(tgWater(...tgUV(...plane(e)))< -3,'陵鱼应在水中');
-  console.log('12 只陵鱼的出生水深通过');
+  console.log(level,'层',fish.length,'只陵鱼的出生水深通过');
   for(const e of enemies){
     const route=e.xgPath||[e];
     for(const p of route)walkable(...plane(p),e.mob);
@@ -130,7 +132,7 @@ function exercise(){
       legs++
     }
   }
-  check.equal(legs,28);
+  check.equal(legs,groups.reduce((n,s)=>n+(s.patrol?s[4].split(' ').length*(s.patrol.length-1):0),0));
   for(const [i,room] of rooms.entries()){
     twPlaceParty(g,i);
     check.equal(twRoom(g.player),i,room.name+' 重整跨区');
@@ -146,7 +148,7 @@ function exercise(){
           const t=clamp(((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1),0,1);
           const d=Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);
           closest=Math.min(closest,d);
-          check.ok(d>(e.kind==='boss'?128:106),room.name+' 重整进入 '+e.mob+' 警戒圈')
+          check.ok(d>tgAlert(e),room.name+' 重整进入 '+e.mob+' 警戒圈')
         }
       }
     }

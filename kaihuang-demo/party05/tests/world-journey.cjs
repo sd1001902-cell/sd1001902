@@ -81,7 +81,7 @@ async function run(){
  const snap=c=>JSON.stringify([c.id,c.fac,c.cls,c.race,c.name,c.lv,c.xp,c.gold,c.pot,c.eq,c.bag,c.bar]);
  const ref=snap(old);
  const create=async fac=>{
-  NEW.fac=fac;NEW.race=FAC[fac].races[0];NEW.cls='hunter';$('#cname').value=fac==='seal'?'西川':'东川';
+  NEW.fac=fac;NEW.sex=fac==='star'?'female':'male';NEW.cls='hunter';$('#cname').value=fac==='seal'?'西川':'东川';
   $('#cok').onclick();await flush();
   assert.equal(CH.fac,fac);
  };

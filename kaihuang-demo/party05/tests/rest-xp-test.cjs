@@ -92,7 +92,7 @@ async function rollback(){
  let now=at;
  Date.now=()=>now;boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
  assert(addChar(newChar('seal','human','warrior','留守')));
- const c=newChar('seal','human','hunter','归途');c.lv=15;assert(addChar(c));
+ const c=newChar('seal','human','hunter','归途');c.sex='male';c.lv=15;assert(addChar(c));
  const disk=()=>JSON.parse(localStorage.getItem(SAVE_KEY));
  async function login(h,expected){
   now=at+h*hour;

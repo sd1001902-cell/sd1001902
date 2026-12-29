@@ -32,6 +32,146 @@ const wildFaces=Object.assign(Object.create(null),{
   acolyte:faceOf(6,3,3,2,0,'tear',3),hpriest:faceOf(2,1,5,3,3,'horn',3),
   hook:faceOf(7,4,2,0,2,'slash',0),badger:faceOf(2,0,1,1,4,'brow',2)
 });
+// 玩家用职业专属眉眼和发型。帽子、面甲、冠饰仍由头部装备绘制，换装不改变长相。
+const heroFaces=(()=>{
+  // 发色、额发、后发、下颌、瞳色、神态。保留阵营发色，戴帽时通过鬓发和眼型辨认。
+  const plans={
+    warrior:[[0,0,0,0,0,0],[0,5,6,2,2,2]],
+    paladin:[[1,4,0,1,4,2],[1,1,5,2,0,4]],
+    hunter:[[3,1,0,0,1,2],[3,2,6,2,2,4]],
+    rogue:[[4,4,0,3,1,0],[4,3,6,2,3,0]],
+    priest:[[1,4,0,1,1,4],[1,2,3,2,1,4]],
+    mage:[[2,1,0,3,0,3],[2,5,3,2,3,2]]
+  };
+  const faces=Object.create(null);
+  for(const [role,pair] of Object.entries(plans)){
+    const set=faces[role]={};
+    for(const sex of ['male','female']){
+      const female=sex==='female',[hair,cut,back,jaw,eyes,mood]=pair[+female];
+      const id=faceOf(hair,cut,back,jaw,eyes,'',mood);
+      id.hero=true;id.female=female;
+      // 头像和试穿固定在 t=1.2，人物的眨眼留到战场上再出现。
+      id.delay=(female?.29:.055)+(role==='rogue'?.67:role==='priest'?.15:role==='mage'?.18:0);
+      id.open=female?(role==='rogue'?1.15:role==='hunter'?1.13:role==='mage'?.94:1.02):(role==='priest'?.83:role==='mage'?.77:.98);
+      id.tilt=role==='priest'?-.025:role==='hunter'||role==='rogue'?.105:role==='warrior'?.08:0;
+      id.width=female?.971:role==='warrior'?1.026:1;
+      if(role==='warrior'&&!female)id.mouth='M2 30Q12 28 21 30L19 29';
+      if(role==='paladin')id.mouth=female?'M5 28Q11 34 21 26':'M3 28Q13 32 23 26';
+      if(role==='mage'&&!female)id.mouth='M6 30Q15 28 21 29';
+      if(role==='hunter'&&!female)id.mouth='M3 26Q9 31 21 27';
+      if(female)id.jaw='M-40 -22Q-30 -52 6 -48Q49 -45 45 1L44 14Q43 28 21 41Q13 47 4 43Q-29 31 -35 19Z';
+      const dark=role==='mage'||role==='rogue'?locks[4]:locks[7];
+      set[sex]=[id,{...id,colors:dark}]
+    }
+  }
+  return faces
+})();
+// 发束、鬓发及耳侧轮廓用头部坐标绘制，不随头盔染色。
+// 收招时发尾比手晚半拍，跑动时辫根跟头、发梢跟步幅。
+function looseHair(A,t){
+  const q=A.pose;
+  return q ? .055*Math.sin(t*2.63)+.095*q.swing-.23*A.move+.092*q.wind-.19*q.strike+.115*q.recover:0
+}
+function heroCrest(A,id,t){
+  const {role,east,P,L,G,X,low}=A,ink='#241a2c';
+  const [hi,light,mid,shade]=id.colors;
+  const breeze=looseHair(A,t);
+  const mage=role==='mage',heavy=role==='warrior',pal=role==='paladin',hunt=role==='hunter';
+  if(east&&!A.form.head&&(mage||pal||!id.female&&(heavy||hunt))){
+    const tail=mage||pal;
+    // 同一支束发簪，游侠反梳，剑士高束，法师留两绺长发。
+    X(-27,-55,breeze*.52+(pal?-.23:0),()=>{
+      if(tail){
+        P('M10 6Q-25 5 -38 -10L-31 -8Q-46 -19 -43 -35Q-29 -23 -17 -25L-20 -30Q-1 -26 10 6Z',G(-41,-31,-4,3,light,mid,shade),ink,2.4);
+        L('M-35 -24Q-29 -16 -16 -15L-20 -18L-9 -13',hi,1.8);
+      }else{
+        P('M16 -6Q-7 -30 -33 -16L-24 -14Q-39 -9 -48 4L-34 -1Q-43 12 -62 13Q-36 25 -19 12L-22 18Q-2 15 16 -6Z',G(-36,-21,-22,20,light,mid,shade),ink,2.8);
+        L('M-40 13Q-24 11 -12 1M-28 -5L-22 -8L-25 -4L-13 -7',light,2.6);
+      }
+      if(!low)L('M-30 -9Q-19 -6 -12 2',hi,1.2)
+    })
+  }
+  if(!id.female&&role!=='rogue'&&(east||pal||hunt)){
+    // 男角色以不同的后颈碎发拉开束发轮廓。
+    X(-35,-7,breeze*.4,()=>{
+      const long=mage||role==='priest';
+      P(long?'M9 -16Q-29 -13 -22 25Q-22 56 -46 69L-34 69L-40 77Q-11 72 -5 47L0 59L19 19Z':
+        heavy?'M18 -13L-28 -9L-23 6L-35 13L-25 16L-39 26L-25 26L-30 42L-12 35L-18 47L12 42L19 17Z':
+        'M19 -18L-22 -2L-16 14Q-24 36 -32 37L-21 40L-25 49L-12 43L-13 52L15 40Z',G(-12,-21,-8,51,light,mid,shade),ink,2.6);
+      if(!low)L(long?'M-16 19Q-12 41 -26 57':'M-17 24L-13 32L-6 25',light,1.7)
+    })
+  }
+}
+function heroFinish(A,id,t){
+  const {role,east,P,L,E,G,X,low}=A,ink='#2a1b28';
+  const female=id.female,hunt=role==='hunter',mage=role==='mage',rogue=role==='rogue',pal=role==='paladin',priest=role==='priest',war=role==='warrior';
+  const [hi,light,mid,shade]=id.colors;
+  if(!rogue){
+    if(war&&!female){
+      P('M-18 13L-14 17L-15 18L-9 26L-14 23Z','#a84e40',null);
+      L('M-14 17L-11 21','#ffe6b4',1.4)
+    }
+    if(hunt){
+      E(-18,18,1.42,1.18,'#b96749');E(-12,21,1.31,1.18,'#c07350');E(-8,18,1,1,'#ad5c46')
+    }
+    if(female&&(mage||priest))P('M14 -6L17 -2L14 2L11 -2Z',priest?'#bc4a39':'#6a5697',null)
+  }
+  if(!rogue&&!A.form.head&&(!war||east)&&(!mage||east)){
+    // 额前两侧保留视线和额带，三种弧线分别强调直发、卷发及额前短发。
+    const color=low?mid:G(-24,-22,-14,8,mid,light,mid,shade);
+    const line=hunt||war?'M-28 -13Q-19 -25 -9 -24Q-13 -12 -26 4L-23 -7L-35 9Z':
+      pal||mage?'M-29 -14Q-10 -26 6 -27L-1 -20L5 -20Q-10 -5 -26 -4L-17 -12L-30 -7Z':
+      'M-29 -12Q-9 -25 10 -25Q5 -11 -9 -8L-6 -16Q-17 -5 -27 -6Z';
+    P(line,color,ink,1.8);
+    if(!low)L(hunt||war?'M-17 -19L-22 -13':'M-21 -14L-16 -17L-18 -14L-9 -18',hi,1.4);
+  }
+  if(!rogue&&!war&&female){
+    // 单侧短坠跟随步伐摆动，保留另一侧的轮廓。
+    const accent=priest?'#60e8c4':pal?'#77c7f4':hunt?'#f78a57':'#bc95ff';
+    X(-32,18,.6*looseHair(A,t)+.046*Math.sin(3*t),()=>{
+      L('M0 0L0 11',ink,3.2);L('M0 0L0 11','#f9ca70',1.8);
+      E(0,1,3.4,3.4,'#ffe093',ink,1.5);
+      P('M0 7L4 13L0 20L-4 13Z',accent,ink,1.65);
+      if(!low)L('M-1 13L0 11','#fffbdc',1.6)
+    })
+  }
+}
+function heroLocks(A,id,t){
+  const {role,P,L,X,G,low}=A,[shine,light,mid,shade]=id.colors,ink='#201928';
+  const hood=role==='rogue',braid=role==='hunter',cape=role==='priest'||role==='paladin'||role==='mage'&&A.east;
+  const angle=A.pose?looseHair(A,t):Math.sin(2.4*t)*.044-.18*A.move-.1*Math.sin(Math.PI*A.p);
+  const color=low?mid:G(-68,-34,-36,76,light,mid,shade);
+  if(id.back===6){
+    // 绑发扎在盔帽下沿，位于面部与衣领之后。摆幅小于攻击手势。
+    X(-46,hood?18:braid?-31:-22,angle+(braid?.38:0),()=>{
+      if(braid){
+        P('M11 -8Q-22 -18 -27 13L-21 18Q-29 28 -30 37L-26 44Q-37 53 -35 59L-30 64L-47 85L-32 81L-34 88L-15 70L-18 61Q-5 56 -8 46L-11 42Q2 37 0 26L-3 22Q9 14 11 -8Z',color,ink,3);
+        L('M-21 18L-10 23M-24 41L-16 45M-27 62L-17 68',light,3);
+        L('M-32 62L-19 70','#e6ad5c',4);
+        L('M-17 0Q-23 6 -20 10M-16 27L-20 34M-20 48L-25 55',shine,2.6)
+      }else{
+        P('M12 -6C-26 -37 -48 -8 -46 24Q-45 53 -69 66L-57 66L-68 78Q-33 76 -26 49L-27 64Q-9 50 -13 24Q-15 8 6 16Z',color,ink,3.1);
+        P('M-41 24Q-41 -6 -23 -10L-29 0Q-21 -6 -15 -6Q-34 4 -36 29L-38 20Z',light,null);
+        if(hood)L('M-38 18Q-33 23 -19 23M-39 23Q-36 28 -20 28',A.east?'#f0af76':'#77d6d1',2.5);
+        if(!low)L('M-36 0L-30 -5M-22 14Q-29 25 -27 35M-38 42Q-42 55 -52 61',shine,1.8)
+      }
+    },braid?1.18:1);
+  }else if(cape){
+    X(-30,9,angle*.87,()=>{
+      P('M-19 -22Q-23 19 -33 44Q-38 60 -28 76L-24 65L-18 82Q12 66 6 22L39 29Q53 57 75 58Q65 36 71 9L64 -20Z',color,ink,2.8);
+      L('M-17 21Q-23 39 -21 57M56 21L62 39',light,2.3)
+    })
+  }
+}
+function heroFringe(A,id,t){
+  const {P,L,X,G,role,low}=A,[shine,light,mid,shade]=id.colors;
+  const hood=role==='rogue',color=low?light:G(-42,0,-27,65,mid,light,mid,shade);
+  X(-28,hood?2:3,.036*Math.sin(t*2.1)+.4*looseHair(A,t),()=>{
+    P(hood?'M-3 2Q-10 19 -2 30L-1 24L7 41Q10 32 3 17L2 -5Z':
+      'M-6 -6Q-16 15 -9 34L-6 29Q-6 48 4 56L4 45L11 49Q3 38 6 25Q9 15 4 -9Z',color,'#271c32',2.3);
+    if(!low)L(hood?'M-2 9Q-2 18 2 24':'M-6 6L-7 17M-2 17Q-5 29 0 37',shine,1.65)
+  })
+}
 const names05=new WeakMap();
 const marks05=['spots','slash','stud','rings','tear','brow','leaf','glass','lines','knot'];
 function companion(look,name){
@@ -53,6 +193,7 @@ function identityBack(A,id,t){
   const {P,G,L,X}=A,[shine,light,mid,shade]=id.colors,ink='#211927';
   const color=G(-50,-65,-8,47,light,mid,shade);
   P('M-44-26Q-60-8-47 17L-54 28L-42 27L-41 42L-23 34L29 36L47 31L41 25Q54-6 42-22Z',color,ink,2.6);
+  if(id.hero&&A.role!=='mage'&&A.role!=='hunter')return;
   switch(id.back){
     case 1:
       P('M-24-38C-74-87-73-17-60-14L-70-13Q-49 7-28-18Z',color,ink,2.5);

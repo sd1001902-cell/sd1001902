@@ -18,15 +18,86 @@ const accents={
 };
 const gestureName=Object.create(null);
 for(const name of Object.keys(flourishes))for(const id of flourishes[name])gestureName[id]=name;
+// 玩家全身动势。脚端反解使用与躯干完全相同的比例和支点。
+// 身体向前压时，支撑脚留在原地。身高、坐骑、技能事件和判定不参与这层变换。
+const footing05={
+  // 静立倾角、前倾增量、腾空高度、呼吸速度、空闲重心
+  warrior:[.032,.108,5.4,2.08,1.4],paladin:[-.009,.106,5,1.93,1.2],
+  hunter:[.018,.131,6.4,2.29,1.4],rogue:[.056,.16,5.3,2.52,1.9],
+  priest:[-.022,.09,4.7,1.75,1.1],mage:[-.008,.104,5.4,1.86,1.35]
+};
+function heroPose(A,mode,hit,roll){
+  const {c,role,act,skill,move,phase,time,p,sx,sy,stride:step}=A;
+  const [rest,pitch,hop,speed,shift]=footing05[role];
+  const female=A.heroFace.female,magic=act==='cast',peak=magic?.62:.5;
+  const ease=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
+  const pulse=(l,h,r)=>p<h?ease((p-l)/(h-l)):ease((r-p)/(r-h));
+  const wind=act?pulse(.08,peak-.17,peak):0;
+  const strike=act?pulse(peak-.172,peak,peak+(magic?.22:.31)):0;
+  const recover=act?pulse(peak,peak+.19,1):0;
+  const energy=act?pulse(.06,peak,1):0;
+  const sway=time*speed+(female?.43:0),quiet=(1-move)*(1-energy);
+  const breath=Math.sin(sway)*quiet,swing=Math.cos(phase)*move;
+  const reach=move*Math.cos(phase*2);
+  let x=shift*Math.sin(sway-.63)*quiet-.95*swing;
+  let y=-breath*1.12-hop*(move-reach)*.5;
+  let lean=rest+pitch*move+.009*breath+.008*step;
+  const quick=role==='rogue',holy=role==='paladin';
+  if(roll){
+    lean+=Math.PI*2*ease(p);y-=12*energy;
+  }else if(mode==='veil'){
+    x+=13*(recover-wind);lean+=-.135*wind+.077*recover;y+=9*wind+5*strike;
+  }else if(mode==='guard'){
+    const bash=skill==='w_bash'||skill==='w_charge';
+    x+=(bash?13:3)*strike-4*wind;
+    lean+=(bash?.102:.038)*strike-.035*wind;y+=5*wind+8*strike+3*recover;
+  }else if(mode==='ground'){
+    x+=7*strike-3*wind;y+=13*strike-6*wind+4*recover;lean+=.126*strike-.114*wind+.04*recover;
+  }else if(mode==='device'){
+    const trap=skill==='h_trap';
+    y+=(trap?19:4)*energy;lean+=(trap?.23:.038)*energy;
+  }else if(act==='slash'){
+    // 双匕以髋部先行，重斩以肩臂后蓄。收势保留少量前冲再回正。
+    x+=(quick?17:holy?9:12)*strike-(quick?6:5)*wind+3.6*recover;
+    lean+=(quick?.136:holy?.086:.106)*strike-(quick?.065:.099)*wind+.037*recover;
+    y+=(quick?9:4)*wind+(quick?5:3)*strike+2*recover;
+  }else if(act==='shoot'){
+    const rain=mode==='rain';
+    x-=3*wind+5*recover;
+    lean-=rain?.148*energy:.06*wind+.027*strike-.031*recover;
+    y+=(mode==='aim'?5:2)*energy;
+  }else if(magic){
+    const mend=mode==='mend'||role==='priest';
+    x+=(mend?1:5)*strike-2.4*wind+1.8*recover;
+    lean+=(mend?-.027:-.071)*wind+(mend?.023:.082)*strike+.021*recover;
+    y-=(mend?4:3)*wind+2.6*strike-1.7*recover;
+  }
+  const pivot=roll?129:96,co=Math.cos(lean),si=Math.sin(lean);
+  // 只抵消主动位移。受击和翻滚的脚要和人一起转。
+  function foot(u,v){
+    if(roll)return [u,v];
+    const dx=u-x,dy=v-y+pivot;
+    return [co*dx+si*dy*sy/sx,co*dy-si*dx*sx/sy-pivot]
+  }
+  A.pose={female,step,swing,breath,wind,strike,recover,energy,lean,x,y,pivot,foot};
+  c.translate(x*sx,(y-pivot)*sy);c.rotate(lean-(hit||0)*.23);
+  c.scale(sx,sy);c.translate(0,pivot);
+  if(mode==='veil'&&A.effects)c.globalAlpha*=1-.34*energy;
+}
 function gesture(A,hit){
   const {act,skill,p,c,sx,sy,riding}=A;
   const mode=gestureName[skill]||(A.gear?.wp?.khForm==='warrior2'&&act==='slash'?'cross':act);
   const peak=act==='cast'?.62:.5;
+  const roll=skill==='h_roll'&&!riding;
+  A.mode=mode;
   const wind=act?Math.sin(Math.PI*clamp(p/peak))**2:0;
   const snap=act?Math.sin(Math.PI*clamp((p-peak+.16)/.41))**2:0;
   const fall=act?Math.sin(Math.PI*clamp((p-peak)/(.999-peak)))**2:0;
+  A.flare=skill&&A.effects&&A.rank===6?Math.max(snap,.67*fall):0;
+  // 青岚泽游泳的腰胯和腿脚由章节注入，陆地的支撑脚不应接管它。
+  if(A.heroFace&&!riding&&!A.wet)return heroPose(A,mode,hit,roll);
   const slip=mode==='veil',rush=mode==='cross'||skill==='w_charge'||skill==='r_cut';
-  const brace=mode==='guard',slam=mode==='ground',roll=skill==='h_roll'&&!riding;
+  const brace=mode==='guard',slam=mode==='ground';
   const amount=act?Math.sin(Math.PI*p)**2:0;
   let x=0,y=0,turn=0;
   if(roll){
@@ -50,8 +121,7 @@ function gesture(A,hit){
     turn=(mode==='mend'?-.029:-.055)*wind+(mode==='mend'?.028:.095)*fall;
     y=-3*amount;
   }
-  A.flare=skill&&A.effects?(A.rank===6?Math.max(snap,.67*fall):0):0;
-  A.mode=mode;
+
   const lean=(riding?.036:0)+A.move*.051+turn-(hit||0)*.23;
   const pivot=roll?129:96;
   c.translate(x*sx*(riding?.21:1),sy*(-pivot+(riding?0:y-4*Math.abs(A.stride))));
@@ -89,12 +159,12 @@ function followThrough(A){
     });
   }else if(act==='slash'){
     const quick=role==='rogue',size=quick?.95:1;
-    X(41,-112,-.98+v*1.87,()=>{
+    X(A.pose?60:41,-112,A.pose?-.74+v*1.65:-.98+v*1.87,()=>{
       P('M42 -94Q108 -52 94 54L86 76Q101 -36 42 -94Z',ink,null);
       L('M70 -63Q102 -24 93 44',pale,2.8);
       if(full||mode==='cross')L('M52 -68Q85 -37 85 -1',ink,3);
     },size);
-    if(mode==='cross')X(19,-112,.69-1.94*v,()=>P('M35 -84Q94 -32 87 53Q104 -33 35 -84Z',pale,null));
+    if(mode==='cross')X(A.pose?52:19,-112,A.pose?.55-1.42*v:.69-1.94*v,()=>P('M35 -84Q94 -32 87 53Q104 -33 35 -84Z',pale,null));
   }else if(act==='shoot'){
     X(89,-134,mode==='rain'?-.45:mode==='aim'?-.04:.14,()=>{
       L('M-10 0H43',pale,3);

@@ -1,5 +1,25 @@
 /* 所有坐标均为脚底所在的世界单位。房屋、树干、石头、栏杆、桥面和深水
    都由同一组数据生成绘制与碰撞。地表贴图的颜色不参与通行判断。 */
+// 两村共用的近景。低岩按新原画的轮廓投影到旧脚点，树冠后方仍然可走。
+// 保留原本的选址与随机序列，不能因换图挪动相邻围栏、房屋或其他遮挡。
+function villageGrove(objects){
+ const stone=[
+   [4,86,14,58,26,24,46,6,62,4,78,17,93,48,96,83,84,94,52,99,18,94],
+   [2,91,6,54,15,33,33,14,51,4,67,5,85,22,94,61,95,87,78,95,45,99,13,96],
+   [2,78,7,51,18,28,36,16,55,5,77,12,91,32,98,60,97,86,75,93,32,99,9,92]
+ ];
+ for(const o of objects){
+   const {x,y,w,t,id}=o,v=Math.abs(37*x+71*y);
+   if(t==='tree'&&id===4){
+     o.t='groves';o.id=v%3;
+     o.h=w*[.876,.939,.72][o.id];
+     o.foot.splice(0,o.foot.length,...stone[o.id].map((p,i)=>i%2 ? y-o.h*(1-p/100) : x+(o.mirror?-1:1)*w*(p/100-.5)))
+   }else if(t==='tree'&&id<=3&&(v%3===0||o.h>114)||t==='peach'&&id===4&&v%3===0){
+     o.t='groves';o.id=t==='peach'||id===3?4:id===2?5:3;
+     o.w=o.h*(o.id===3?.95:1)
+   }
+ }
+}
 const PineLayout=(()=>{
  const W=1536,H=1024,blocks=[],objects=[],fences=[],streams=[],fields=[],roads=[],bridges=[];
  let seed=2648974; const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -38,7 +58,7 @@ const PineLayout=(()=>{
    if(streams.length>1)return; // 引水溪连通两岸，通行效果由 shallow 判定。
    for(let i=1;i<ps.length;i++){
      const [x,y,r,gap]=ps[i-1],[a,b,s]=ps[i];
-     if(!gap)blocks.push([x-r+6,y,a-s+6,b,a+s-6,b,x+r-6,y]);
+     if(!gap)blocks.push([x-r+4,y,a-s+4,b,a+s-4,b,x+r-4,y]);
    }
  }
  stream([[1059,-24,50],[1037,75,40],[979,157,43],[991,243,50],[1041,321,40],[1021,385,49,1],[1018,451,49],[997,508,47],[966,601,38],[974,662,50],[1043,724,47],[1076,794,42,1],[1077,846,42],[1044,912,40],[964,1048,59]]);
@@ -131,6 +151,7 @@ const PineLayout=(()=>{
  for(const o of objects)if(o.t==='tree'&&o.id===2&&o.y>1000){
     o.id=10;o.w=19;o.h=12
  }
+ villageGrove(objects);
  objects.sort((a,b)=>a.y-b.y);
  return {W,H,personScale:1.02,blocks,objects,streams,roads,fields,bridges,fences,wet,shallow,nearRoad}
 })();

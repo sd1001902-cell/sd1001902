@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),chec
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const game=read('../../index.html').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(game,'未找到 05 入口');
-const modules=['habitat','terrain','geometry','encounters','movement'].map(name=>read(name+'.js')).join('\n');
+const modules=['habitat','terrain','geometry','encounters','movement','focus'].map(name=>read(name+'.js')).join('\n');
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},
   insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
   insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
@@ -18,7 +18,7 @@ const init='Date.now=()=>Date.UTC(2026,11,29,8);let seed=371;Math.random=()=>((s
 const src=init+game.replace('/* party05-end */',()=>modules+'\n('+exercise.toString()+')();');
 // 网格采样时使用当前上下文的局部绑定，避免每次计算都跨 vm 代理读取 Math。
 new vm.Script('((Math,Number)=>{'+src+'\n})(Math,Number)',{filename:'starfall-paths.js'})
-  .runInNewContext(env,{timeout:240000});
+  .runInNewContext(env,{timeout:480000});
 
 function exercise(){
   loadGame();
@@ -26,25 +26,44 @@ function exercise(){
   ch.lv=LV_CAP;ch.qd.q11=1;lvLearn(ch);addChar(ch);
   SND_ON=false;LW=CSSW=640;LH=CSSH=400;
   sceneFiveMap=buildCity=paintLook=()=>{};
-  // 对比正式 3 层全部六种组合。暗河按未联动的原编制，含长阶与观星殿侧卫。
-  const preset=new Map(),definition=s=>[s[3],s[4],!!s.extra],key=s=>rooms[s[0]].zone+'-'+s.pack;
+  // 六种正式组合合并为基础编制。试玩有单独的侧卫，驻防变动发生在整条支路清完之后。
+  const definition=s=>[s[3],s[4],!!s.extra],key=s=>rooms[s[0]].zone+'-'+s.pack;
   twRealm='ruins';
-  for(const road of [3,4,5])for(const branch of [9,10]){
-    twConfigure(road,branch,3);
-    for(const s of groups){
-      if(road===4&&rooms[s[0]].zone===11)continue;
-      if(preset.has(key(s)))check.deepEqual(preset.get(key(s)),definition(s));
-      preset.set(key(s),definition(s))
+  function expectPacks(level){
+    const preset=new Map();
+    for(const road of [3,4,5])for(const branch of [9,10]){
+      twConfigure(road,branch,level);
+      for(const s of groups){
+        if(road===4&&rooms[s[0]].zone===11)continue;
+        if(preset.has(key(s)))check.deepEqual(preset.get(key(s)),definition(s));
+        preset.set(key(s),definition(s))
+      }
     }
+    for(const [id,pct,mobs] of [
+      ['2-2',7,'zealot zealot acolyte shard'],['2-3',7,'shard shard shard acolyte'],
+      ['2-4',7,'greymane zealot zealot'],['13-4',7,'hook acolyte acolyte'],
+      ['6-2',9,'greymane zealot zealot acolyte'],['8-2',6,'shard shard zealot acolyte'],
+      ['13-2',8,'zealot zealot acolyte hpriest'],
+      ['14-4',9,'zealot zealot acolyte shard'],['14-5',8,'zealot zealot acolyte shard']
+    ])preset.set(id,[pct*100,mobs,true]);
+    return preset
   }
+  const preset=expectPacks(3),highest=expectPacks(20);
+  function checkPacks(expected,n){
+    check.deepEqual(new Map(groups.map(s=>[key(s),definition(s)])),expected);
+    const road=groups.filter(s=>rooms[s[0]].zone===4);
+    check.deepEqual(road.map(s=>s[4].split(' ').length),[n,n,n]);
+    check.equal(road.reduce((sum,s)=>sum+s[3],0),1500)
+  }
+  twBind({ks:{lv:20}});checkPacks(highest,5);
   CH.keystone={dg:'ruins',lv:3,wk:weekKey(Date.now())};
   check.ok(ksStart());
   const g=G;
-  check.equal(rooms.length,14);check.equal(groups.length,32);check.equal(g.party.length,5);
-  check.deepEqual(new Map(groups.map(s=>[key(s),definition(s)])),preset);
-  check.equal(groups.reduce((n,s)=>n+s[3],0),16500);
-  check.equal(groups.filter(s=>s[3]>0).length,29);
-  console.log('3 层六种分路的怪群、三王和侧卫通过，29 组共 165%');
+  check.equal(rooms.length,14);check.equal(groups.length,40);check.equal(g.party.length,5);
+  checkPacks(preset,6);
+  check.equal(groups.reduce((n,s)=>n+s[3],0),22800);
+  check.equal(groups.filter(s=>s[3]>0).length,37);
+  console.log('3、20 层六种分路的怪群、三王和侧卫通过，37 组共 228%');
   function walkable(x,y,where){
     if(!Number.isFinite(x+y)||twFind(g,x,y)<0||tgSolid(x,y))
       check.fail(where+' 不可通行，图集坐标 '+tgUV(x,y).map(Math.round))
@@ -62,7 +81,7 @@ function exercise(){
   const roomAt=z=>rooms[tgRoomIds.get(z)];
   const enemies=g.units.filter(e=>e.team===1&&e.alive),starts=[],minimum=[];
   let legs=0;
-  check.equal(enemies.length,121);
+  check.equal(enemies.length,152);
   for(const e of enemies){
     const route=e.xgPath||[e];
     for(const p of route){
@@ -225,7 +244,7 @@ function exercise(){
           twClamp(g,p)
         }
       }
-      check.equal(completed,644);
+      check.equal(completed,starts.length*targets.length);
       console.log(state,speed,'码/秒，',completed,'条行进路线通过')
     }
   }

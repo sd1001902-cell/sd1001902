@@ -2,7 +2,7 @@
 const Journey=(()=>{
  const village=ch=>ch.fac==='seal'?'pine':'peach';
  const city=ch=>ch.fac==='seal'?'bell':'sun';
- const southName=ch=>DZONE[DORDER.includes(ch.southV1?.zone)?ch.southV1.zone:village(ch)][0];
+ const southName=ch=>DZONE[DT.maps[ch.southV1?.zone]?ch.southV1.zone:village(ch)][0];
  function sync(){
    if(!CH||!G)return;
    if(G.pine)South.sync();
@@ -12,7 +12,7 @@ const Journey=(()=>{
    if(G.kind!=='field'||Capital.active()||G.qlFerry||!G.player?.alive)return;
    if(G.pine){
      const {zone:id,x,y}=CH.southV1;
-     CH.khWayBack={id,x,y}
+     CH.khWayBack=id==='hollow'?{id:'waste',layer:'hollow',x,y}:{id,x,y}
    }else if(G.ql)CH.khWayBack={id:'marsh'};
    else if(G.ridge)CH.khWayBack={id:G.zone.id}
  }
@@ -55,6 +55,7 @@ const Journey=(()=>{
    }
    if(!CH.khWayBack){
      if(CH.zone==='marsh'&&CH.qlV1?.id)CH.khWayBack={id:'marsh'};
+     else if(s?.zone==='hollow'&&Hollow.unlocked(s))CH.khWayBack={id:'waste',layer:'hollow',x:s.x,y:s.y};
      else if(['pine','peach','waste'].includes(s?.zone))CH.khWayBack={id:s.zone,x:s.x,y:s.y}
    }
    sndInit();
@@ -64,6 +65,7 @@ const Journey=(()=>{
  function previous(){
    const id=CH?.khWayBack?.id;
    if(!Capital.active()||!['pine','waste','peach','marsh','youshan','zhuolu'].includes(id))return '';
+   if(id==='waste'&&CH.khWayBack.layer==='hollow'&&Hollow.unlocked(CH.southV1))return DZONE.hollow[0];
    if(DORDER.includes(id))return DZONE[id][0];
    if(id==='marsh')return CH.qlV1?.id==='sub'?'青岚泽 · 水下':QPts[CH.qlV1?.id]?.n||'青岚泽';
    const k=id==='youshan'?'s':'g';
@@ -74,6 +76,7 @@ const Journey=(()=>{
    if(!CH||!G||G.kind!=='field'||G.qlFerry)return '副本和对战中无法传送';
    if(!G.player?.alive||G.pdead>0)return '复活后才能传送';
    if(G.pine){
+     if(G.pine.voyage||G.pine.loadingHollow)return '请先靠岸或等到场景就绪';
      const st=G.pine.fight.info();
      if(st.battle||st.dead)return '脱离战斗后再传送'
    }else if(G.ridge&&Ridge.Flight.active)return '降落后才能传送';
@@ -92,6 +95,7 @@ const Journey=(()=>{
    if(!saveGame()){toast('存档未写入，请稍后再试');return false}
    if(id==='resume'){
      const back=CH.khWayBack;
+     if(back.id==='waste'&&back.layer==='hollow')return Hollow.resume(CH,back);
      if(back.id==='marsh')return marsh();
      if(DORDER.includes(back.id))return South.enter(back.id,back);
      return Ridge.QL.enter(back.id,true)

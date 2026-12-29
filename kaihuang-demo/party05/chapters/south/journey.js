@@ -4,6 +4,8 @@ const DZONE = {
  waste:['陨星荒原','共域 · 3–10 级',''],peach:['桃溪村','东土 · 1–3 级','star'],sun:['扶桑营','东土 · 逐星主城','star']
 };
 const DORDER=Object.keys(DZONE);
+// 星河是荒原的内层，地表五区的相邻关系不变。
+DZONE.hollow=['倒悬星河','陨星荒原 · 井下',''];
 function dPortal(a,b){
  if(a==='waste'&&b==='marsh')return 'toMarsh';
  const i=DORDER.indexOf(a),j=DORDER.indexOf(b);if(i<0||j<0||i===j)return null;
@@ -13,11 +15,16 @@ function dPortal(a,b){
 function dFocus(zone,at){return typeof at==='string'? DT.maps[zone]?.points[at] : at}
 function dDist(a,b){return a&&b?Math.hypot(a.x-b.x,a.y-b.y):1e6}
 function dGoal(d,zone,at){
+ if(d.zone==='hollow'&&zone&&zone!=='hollow')return dFocus('hollow','well');
  if(!zone||zone===d.zone)return dFocus(d.zone,at);
  return dFocus(d.zone,dPortal(d.zone,zone));
 }
 function dNew(ch,host){
  const v=ch.fac==='seal'?'pine':'peach',s=ch.southV1||(ch.southV1={story:{},mode:1,seconds:0,visits:{},pins:{},notes:[]});
+ if(s.zone==='hollow'&&!Hollow.unlocked(s)){
+   s.zone='waste';Object.assign(s,Hollow.rim())
+ }
+ if(s.zone==='hollow')DT.hollowBridge(s.hollow?.bridge===1);
  const zone=DT.maps[s.zone]?s.zone:v,map=DT.maps[zone],birth=map.points.watch||map.points[map.start];
  // 第七版扩大荒原，旧角色和离图后仍保留的当地冒险者都只迁移一次。
  if(!(s.mapVersion>=7)){
@@ -34,7 +41,7 @@ function dNew(ch,host){
  // 地形升级后，原来站在山里的角色只挪到最近的连通地面。不重置任务、阵营或等级。
  const hasCoords=Number.isFinite(s.x)&&Number.isFinite(s.y);
  let start=hasCoords&&DT.free(zone,s.x,s.y)?s:birth;
- if(hasCoords&&s.zone&&start===birth&&s.x>=0&&s.x<map.w&&s.y>=0&&s.y<map.h){
+ if(zone!=='hollow'&&hasCoords&&s.zone&&start===birth&&s.x>=0&&s.x<map.w&&s.y>=0&&s.y<map.h){
    start=DT.snap(zone,s.x,s.y)
  }
  if(!s.zone){
@@ -71,6 +78,7 @@ function dNew(ch,host){
  d.guide=str=>{d.guideText=str;d.guideEnd=d.t+5;d.fresh=0};
  d.fx=(x,y,text,color='#ffefc2')=>{if(d.fxs.length>22)d.fxs.shift();d.fxs.push({x,y,text,color,t:d.t})};
  d.walk=(z,at)=>{
+   if(d.voyage||d.loadingHollow)return;
    d.stop();d.fight.cancel?.();
    const aim=dGoal(d,z,at);if(!aim)return;
    const path=DT.path(d.zone,p,aim);
@@ -92,6 +100,7 @@ function dNew(ch,host){
      d.story.setCompanion({cls:'hunter',race:ch.fac==='seal'?'elf':'qingqiu',name:ch.fac==='seal'?(ch.name==='麦穗'?'小麦':'麦穗'):(ch.name==='阿沅'?'小沅':'阿沅')});
  }
  d.enter=(initial=false)=>{
+    Hollow.bind(d);
     d.stop();d.fxs=[];d.fresh=0;d.guideText='';d.bubble=null;d.since=d.t;
     s.visits[d.zone]=true;
     host.load(d.zone);
@@ -158,6 +167,7 @@ function dNew(ch,host){
     if(d.saveIn<=0)d.save();
  };
  d.controls=()=>{
+   if(d.zone==='hollow')return Hollow.actions(d);
    let st=d.story.info(),list=(st.actions||[]).map(a=>({...a,act:()=>{d.story.interact(a.id);d.fresh=0}}));
    const near=(id,r=19)=>{const x=dFocus(d.zone,id);return x&&dDist(p,x)<=r&&DT.clear(d.zone,p,x)};
    for (const zone of DORDER.concat('marsh')) {
@@ -178,6 +188,7 @@ function dNew(ch,host){
    if(st.gate8&&d.gate8){const opt=d.gate8.action();if(opt)list.unshift(opt)}
    const w=d.wind?.action();if(w)list.unshift(w);
    if(d.events&&list.length<3){const action=d.events.action();if(action)list.push(action)}
+   if(d.zone==='waste')Hollow.entry(d,list);
    return list;
  };
  return d

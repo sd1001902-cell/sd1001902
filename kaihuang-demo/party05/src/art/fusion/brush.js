@@ -49,9 +49,13 @@ function style(look){
       else if(!gear&&(look.O.hi||look.O!==FIG.OUTFIT[look.cls]?.[0])&&slot!=='weapon')dyes[slot]=dye(look.O);
     }
   }
-  const [sx,sy]=builds[race]||builds.human;
+  const [width,sy]=builds[race]||builds.human;
+  const heroFace=heroFaces[role]?.[look.sex]?.[+east];
+  // 只收放横向轮廓，不改角色高度、脚底、鞍点、挂件坐标和碰撞半径。
+  const plate=role==='warrior'||role==='paladin';
+  const sx=width*(!heroFace?1:heroFace.female?(plate?.97:.956):plate?1.04:1.015);
   const paint=role==='npc'?npc:role==='warrior'||role==='paladin'?warrior:role==='priest'||role==='mage'?mage:rogue;
-  obj={...atelier(role,item,gear?.real),role,race,look,gear,rich,item,east,sx,sy,paint,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes};
+  obj={...atelier(role,item,gear?.real),role,race,look,gear,rich,item,east,sx,sy,paint,heroFace,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes};
   styles05.set(look,obj);
   return obj
 }

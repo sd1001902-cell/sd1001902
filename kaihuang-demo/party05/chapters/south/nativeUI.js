@@ -1,7 +1,7 @@
 // 原版战斗界面直接读取 HUD.map、HUD.track、HUD.mark、HUD.ctxOn。
 // 松风村只提供目标和操作回调，不另建技能、移动、选怪、装备、战斗模式或设置。
 function pineUI(g){
-  const d=g.pine,zone=g.zone; DArt.preload(d.zone);
+  const d=g.pine,zone=g.zone; if(d.zone!=='hollow')DArt.preload(d.zone);
   const modal=document.createElement('div');
   modal.hidden=true;
   modal.className='pineAtlas';
@@ -46,6 +46,9 @@ function pineUI(g){
     if(nParty!==g.party.length){nParty=g.party.length;hudLayout()}
   }
   function tint(c,m){
+    if(d.zone==='hollow'){
+      c.save();c.translate(m.x,m.y);c.scale(m.w/1536,m.h/1024);HollowLand.map(c,d);c.restore();return
+    }
     const mapImage=DArt.preload(d.zone);
     if(mapImage.naturalWidth)c.drawImage(mapImage,m.x,m.y,m.w,m.h)
   }
@@ -60,7 +63,7 @@ function pineUI(g){
     sfx('click',.6);
     if(d.trip){d.stop();d.toast('已停止寻路')}
     else if(returning())Journey.previous()?Journey.warp('resume'):WorldAtlas.open();
-    else d.track();
+    else if(!d.story.info().practice||!d.story.choose?.())d.track();
     d.fresh=0;return true
   }
   function act(a){
@@ -138,11 +141,11 @@ function pineUI(g){
   function questHTML(){
     const rows=d.story.log().slice(),active=d.story.info().id;
     // 将现场事件排在当前主线或两条分岔之后，不改变玩家选中的线索。
-    const firstSide=rows.findIndex(q=>q.type!=='main'||q.done);
+    const firstSide=rows.findIndex(q=>q.type!=='main'&&q.type!=='route'||q.done);
     rows.splice(firstSide<0?rows.length:firstSide,0,...dTrail8(d));
     questRows=rows;
     const cards=rows.map(q=>{
-      const kind=q.type==='main'?'主线':q.type==='secret'?'拾遗':q.type==='wind'?'事件':'支线';
+      const kind=q.type==='main'?'主线':q.type==='route'?'系列委托':q.type==='secret'?'拾遗':q.type==='wind'?'事件':'支线';
       const stage=q.done?'已完成':active===q.id?'追踪中':'待完成';
       const state=q.type==='wind'?'野外事件 · '+q.lv+' 级':kind+' · '+(dReward8(q)||stage);
       return '<button class="qc'+(active===q.id?' on':q.done?' av':q.type==='wind'?' pineEvent8':'')+'" data-id="'+esc(q.id)+'">'+
@@ -154,11 +157,12 @@ function pineUI(g){
       '<div id="idet" class="pinePlan"><div class="tx"></div><button id="pineFollow" class="btn">追踪前往</button></div>'+
       '<div class="pineLinks"><button class="btn" data-pine="log">行记</button><button class="btn" data-pine="map">地图</button>'+
       '<button class="btn" data-pine="progress">旅程</button>'+
-      '<button class="btn" data-pine="wander">附近事件</button><button class="btn" data-pine="invite">同伴</button></div>'
+      (d.events||d.zone==='hollow'?'<button class="btn" data-pine="wander">附近事件</button>':'')+
+      (d.friends||d.zone==='hollow'?'<button class="btn" data-pine="invite">同伴</button>':'')+'</div>'
   }
   function preview(cv,q){
     const z=DT.maps[q.zone]?q.zone:'pine';
-    const {w,h}=DT.maps[z],im=DArt.preload(z),at=dFocus(z,q.at)||{x:w/2,y:h/2};
+    const {w,h}=DT.maps[z],im=z==='hollow'?HollowLand.image():DArt.preload(z),at=dFocus(z,q.at)||{x:w/2,y:h/2};
     function paint(){
       if(!cv.isConnected||!im.naturalWidth)return;
       const c=cv.getContext('2d');
@@ -208,7 +212,7 @@ function pineUI(g){
     if(i>0)cards[i].parentElement.scrollLeft=cards[i].offsetLeft-cards[0].offsetLeft;
     for(const b of B.querySelectorAll('[data-pine]'))b.onclick=()=>{
       closeMenu();
-      if(b.dataset.pine==='invite')d.friends.menu();
+      if(b.dataset.pine==='invite')d.zone==='hollow'?Hollow.partner(d):d.friends.menu();
       else if(b.dataset.pine==='progress')sheets.log(3);
       else sheets[b.dataset.pine]()
     }

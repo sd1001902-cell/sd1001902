@@ -19,6 +19,7 @@ const South=(()=>{
   }
   function unlocked(){
     if(!active())return false;
+    if(d.voyage||d.loadingHollow){d.toast('请先靠岸或等到场景就绪');return false}
     const st=d.fight.info();
     if(!G.player.alive||st.battle||st.dead){
       d.toast('脱离战斗后再出发');return false
@@ -71,14 +72,18 @@ const South=(()=>{
     setZone('wastes');CH.zone='wastes';
     d=dNew(CH,{
       native:true,label:DArt.bubble,person:DArt.person,
-      load:z=>{PineView.prime(d.p,z);DArt.preload(z)},
+      load:z=>{if(z==='hollow')HollowLand.image();else {PineView.prime(d.p,z);DArt.preload(z)}},
       store:o=>{if(CH===o.ch&&saveGame()===false)o.toast('存档写入失败，请检查可用空间')},
       dialog:(...a)=>d.ui.dialog(...a),city,ship,
       marsh:()=>travel('marsh'),dungeon:()=>meet('ruins'),
       level:()=>sfx('levelup'),
       travel:o=>{uiShow('');o.toast(DZONE[o.zone][0]+'　·　'+DZONE[o.zone][1]);sfx('open')}
     });
-    if(DORDER.includes(zone)&&(zone!==d.zone||arrival)){
+    if(zone==='hollow'&&Hollow.unlocked(d.state)){
+      DT.hollowBridge(d.state.hollow?.bridge===1);
+      const p=Number.isFinite(arrival?.x)&&Number.isFinite(arrival?.y)&&DT.free(zone,arrival.x,arrival.y)?arrival:DT.maps.hollow.points.well;
+      d.zone=zone;Object.assign(d.p,{x:p.x,y:p.y})
+    }else if(DORDER.includes(zone)&&(zone!==d.zone||arrival)){
       const m=DT.maps[zone];
       const a=arrival&&Number.isFinite(arrival.x)&&Number.isFinite(arrival.y)&&DT.free(zone,arrival.x,arrival.y)?arrival:m.points[m.start];
       d.zone=zone;Object.assign(d.p,{x:a.x,y:a.y})

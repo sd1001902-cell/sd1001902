@@ -574,8 +574,10 @@ const khSteeds=(()=>{
     const hero=!o.passive, base=o.s||1, dir=o.dir||(Math.cos(o.a||0)>=0?1:-1);
     const giant=L.race==='kuafu';
     const kun=id==='jukun';
-    // 巨鲲单独收束副本体型，保留武器、骑手原比例及同一套髋关节、施法挂点。
-    const z=base*(kun?(o.plaza?.55:hero?.394:.298):(hero?.524:.397))*(giant?1.09:1);
+    // 地图上主角和队友沿用各自的步行比例。无论由哪种画笔绘制，同一坐骑都要托住同样大的骑手。
+    // 非战斗立绘沿用原取景，巨鲲只单独调整坐骑本身。
+    const compact=!o.world&&!hero;
+    const z=base*(kun?(o.plaza?.55:compact?.298:.394):(compact?.397:.524))*(giant?1.09:1);
     const v=o.mv||0,ph=(o.walk||0)*Math.PI*2/(.11*157*z/base),t=o.t||0;
     let rise=lift(m,t,ph,v);
     at(c,x,y,0,z*dir,z);
@@ -586,10 +588,11 @@ const khSteeds=(()=>{
     else draw(c,m,t,ph,v,o.run?1:0,rise,!!o.world||kun,!hero&&kun,o.bpWear);
     if(o.bpWear)bpSaddle(c,o.bpWear,m.h,rise,t);
     c.restore();
-    const s=base*(giant?.773:.837)*(hero?1:.79);
+    const riderScale=o.world?(o.riderScale||1):(giant?.773:.837)*(hero?1:.79);
+    const s=base*riderScale;
     const high=(m.h+25-rise)*z, leg=FIG.mountLeg(L)*FIG_K*s;
     const seat=m.x-5-4*m.clearance-(giant?1.5:0);
-    if(o.anchor){o.anchor.seatX=dir*seat*z;o.anchor.seatScale=s/base}
+    if(o.anchor){o.anchor.seatX=dir*seat*z;o.anchor.seatScale=riderScale}
     const riding={id,x:-seat*z/(FIG_K*s),y:(high-leg)/(FIG_K*s),clearance:m.clearance,trim:m.g};
     drawHuman(c,x+dir*seat*z,y-high+leg,L,{...o,dir,noShadow:true,riding,s,mv:v*.3});
     return high-leg

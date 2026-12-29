@@ -3,6 +3,7 @@
 const PineField=(()=>{
  const active=g=>g&&g.pine&&g.pine.nativeGame===g;
  function sync(g){
+    if(g.pine.voyage)return; // 航行期间角色存档始终取安全码头。
     const d=g.pine,u=g.player,p=d.p,x=u.x/d.K,y=u.y/d.KY;
     const len=Math.hypot(x-p.x,y-p.y);
     if(len>.00001){
@@ -29,13 +30,16 @@ const PineField=(()=>{
     delete g.opts.pine;
     g.bar=ch.bar;g.player.hp=clamp(p.hp||g.player.hpMax,1,g.player.hpMax);
     khMountSync(g,ch);
+    if(d.zone==='hollow')g.khRide='';
     if(!headless){
        G=g;hudLayout();pineScene(g);
        CAM.x=g.player.x;CAM.y=g.player.y-40; HUD.joyTip=Capital.active()?0:1;khBeginControls();
        // 与原游戏一致。重新进场按本机偏好使用基础自动或手动，全自动只在本次游戏内生效。
        if(d.travelMode===2)khSetMode(2);d.ui=pineUI(g)
     }else{g.auto=d.mode===2;g.khBasic=d.mode===1}
-    d.fight=PineFight(d,g,d.K);sync(g);
+    d.fight=PineFight(d,g,d.K);
+    if(d.zone==='hollow')HollowFight(d,g);
+    sync(g);
  }
  function ready(d){
    const g=d.nativeGame;
@@ -69,6 +73,7 @@ const PineField=(()=>{
    if(Math.hypot(u.x-u.px,u.y-u.py)<.005){u.moving=0;if(u.dash)u.dash=null}
  }
  function beforeTick(g){
+    if(g.pine.zone==='hollow')g.khRide='';
     const d=g.pine,I=g.input;
     d.t+=TICK;d.state.seconds+=TICK;d.fresh-=TICK;d.saveIn-=TICK;
     d.roadLimit=null;d.mode=khMode(g);d.weak=!d.headless&&(FX.low||khSamplePerf.step>=2);
@@ -136,10 +141,12 @@ const PineField=(()=>{
  }
  function tap(g,pt,walk){
     const d=g.pine;
+    if(d.voyage||d.loadingHollow)return;
     if(!g.player.alive||d.handPressed||JOY.on||d.ui?.open())return;
     const x=(CAM.x+(pt.x-LW/2-CAM.sx)/VIEW.z)/d.K;
     const y=(CAM.y+(pt.y-LH/2-CAM.sy)/(VIEW.z*KY))/d.KY;
     if(d.fight.info().battle)return;
+    if(Hollow.tap(d,x,y))return;
     if((d.zone==='bell'||d.zone==='sun')&&Capital.tap(x,y))return;
     const pickup=d.story.propTarget?.(x,y);
     if(pickup)return d.walk(d.zone,pickup);

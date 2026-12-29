@@ -11,8 +11,9 @@ function features(A,role,T,t,a){
  const heavy=race==='dwarf'||brute,priest=role==='priest',hunt=role==='hunter',pal=role==='paladin';
  const fullHat=role==='mage'&&!east;
  const local=look.local,stern=local?.job==='cap'||cult||brute;
+ const hero=id?.hero,female=id?.female;
  const openness=id?.open||1;
- const custom=id&&!z&&!fullHat&&!cult&&(local||role==='npc'||!A.item('head')||A.stage('head')<3);
+ const custom=hero?female&&role==='warrior'&&!east&&!T:id&&!z&&!fullHat&&!cult&&(local||role==='npc'||!A.item('head')||A.stage('head')<3);
  const ink='#211927',wine='#522638',shade='#3b2834';
  const gold=G(-16,-41,6,22,'#f9dca0','#daa65b','#99502a','#ebbb6e','#603134');
 
@@ -31,37 +32,43 @@ function features(A,role,T,t,a){
  // 三种眼型拥有不同的眼眶、眉弓与瞳孔遮挡关系。
  function eye(x,y,far){
    const k=(t+(id?.delay||0)+(w?0:m?.78:1.5))%4.6;
-   const b=Math.min(1,Math.abs(k-3.18)/.115);
+   const focus=A.pose,attack=focus?focus.strike+.45*focus.wind:0;
+   const b=hero&&(A.act||A.portrait)?1:Math.min(1,Math.abs(k-3.18)/.115);
    const tilt=id?id.tilt:pal?.012:hunt?.125:priest?-.055:heavy?.146:z?.098:w?.06:-.012;
    const iris=id?id.iris:cult?['#19203a','#16658d','#32acc4','#b0ffff']:
      fox||heavy?['#4a2534','#914130','#f18c42','#ffe08a']:
      hunt||priest?['#112b32','#206963','#67bca1','#f9f3b5']:m?['#2b2448','#65528e','#ad79d2','#f6c297']:w?['#192b3a','#295574','#5595b2','#99dbda']:['#162a38','#105756','#49a59d','#b1e4c7'];
    const d=m?'M-12 -2Q-7 -11 3 -9Q10 -8 11 1Q9 9 1 9Q-9 9 -12 -2Z':w?'M-12 -4Q-4 -9 9 -4L11 0Q8 7 1 7Q-9 8 -12 -4Z':'M-12 -4Q-5 -6 3 -3L11 -1Q8 5 1 5Q-9 5 -12 -4Z';
-   X(x,y,far?-tilt:tilt,()=>{
+   const slope=tilt+.04*attack;
+   X(x,y,far?-slope:slope,()=>{
     if(b<.12){L('M-11 -1Q-2 3 10 0',ink,2.2);return}
     X(0,0,0,()=>{
      P(d,G(0,-7,0,4,'#b29491','#f4eee9','#fffcf1'),ink,1.2);
      c.save();c.clip(path05(d));
-     X(far?-1.8:2.1,m?-.55:-1,0,()=>{
+     X((far?-1:1)*(hero?2.55+.9*attack:far?1.8:2.1),m?-.55:-1,0,()=>{
        const radius=m?7.38:w?6.65:5.98, height=m?9.0:w?7.67:6.08;
        E(0,0,radius,height,G(0,-height,0,height,...iris),ink,1.15);
        E(.3,-.8,radius*.61,height*.75,iris[0]);E(.2,-1.4,radius*.43,height*.58,ink);
        if(!z)L(m?'M-4 5Q-1 8 3 5':'M-4 4Q0 7 4 4',iris[3],1.14);
        E(far?2.65:-2.65,m?-3.8:w?-2.5:-1.35,m?2.2:w?1.85:1.49,m?2.19:w?1.75:1.45,'#fffbeb');
-       if(m)E(far?-4:4,2.6,1,1.16,'#ffefd3');
+       if(m||hero)E(far?-4:4,2.6,1,1.16,'#ffefd3');
+       if(hero&&!A.low)L('M-2 3.8Q.4 5.4 2.5 3.7',iris[2],1.52);
      });
      c.restore();
      no(m?'M-16 -8L-11 -6Q-5 -14 5 -10Q10 -8 12 -1Q9 -6 4 -7Q-6 -10 -11 1L-13 -3L-17 -4L-13 -5Z':w?'M-14 -6Q-7 -10 8 -5L12 0Q-2 -7 -11 -3L-10 1Z':'M-14 -7L-4 -6L11 -2L11 0L-5 -3L-11 -2Z',ink);
+     if(female)no(m?'M-19 -11L-11 -7L-4 -10L-11 -2L-16 -3L-13 -5L-17 -5Z':'M-18 -9L-11 -6Q-2 -11 10 -3Q-4 -7 -11 -1L-16 -3L-13 -4Z',ink);
      if(w)L('M-7 8L-3 9L1 9','#b36b4b',1.05);
      if(m)L('M-4 10Q-1 11 2 10','#c6846e',.95);
-    },1,b*openness*(heavy?.79:priest?.85:pal?.92:hunt?.87:1));
+    },1,b*openness*(1-.145*attack)*(heavy?.79:priest?.85:pal?.92:hunt?.87:1));
    },far?-.77:1,1);
-   X(x,y-(m?14:w?12:9)+motion*.85,id?(far?-1:1)*id.tilt:0,()=>{
-    P(m?'M-11 2Q-7 -4 3 -2L9 1Q-6 -1 -11 2Z':w?'M-15 -3L-9 -5L-3 -4L12 2L10 5L-6 0L-14 0Z':'M-13 -4L-3 -4L11 1L10 4L-3 -1L-12 -1Z',brow,ink,.78)
+   X(x,y-(m?14:w?12:9)+motion*.85+attack*.93,id?(far?-1:1)*(id.tilt+.11*attack):0,()=>{
+    P(female?'M-14 1Q-9 -5 -3 -3L11 1L8 3L-6 -1Z':m&&!hero?'M-11 2Q-7 -4 3 -2L9 1Q-6 -1 -11 2Z':w||m?'M-15 -3L-9 -5L-3 -4L12 2L10 5L-6 0L-14 0Z':'M-13 -4L-3 -4L11 1L10 4L-3 -1L-12 -1Z',brow,ink,.78)
    },far?-.77:1,1);
  }
  // 后发与帽内阴影
+ if(hero)heroCrest(A,id,t);
  if(id)identityBack(A,id,t);
+ if(female)heroLocks(A,id,t);
  if(w&&!id)P('M-38 -19Q-58 -5 -46 22L-53 29L-39 32L-40 43L-22 37L36 38L44 30L38 27Q53 2 40 -25Z','#542332',ink,3.2);
  if(!id&&(fullHat||fox||elf)){
   P('M-45 -37Q-63 -7 -54 27Q-47 50 -65 61Q-49 65 -45 56L-47 65L-19 49L21 44L50 55L47 47Q52 53 61 51Q48 42 52 15L51 -40Z',G(-57,-10,44,4,'#766798','#dedbf4','#9089b8','#51476b','#deddf1'),ink,2.8);
@@ -72,8 +79,17 @@ function features(A,role,T,t,a){
  }
  if(z)P('M-48 -12Q-65 8 -50 31L-60 45Q-35 59 5 52L42 42L49 -16Z','#18162c',ink,3.2);
  const face=id?id.jaw:w?'M-40 -22C-32 -46 19 -57 38 -33Q49 -21 44 -1L45 14L40 28L24 43L8 45L-15 36L-30 24Z':'M-40 -22C-32 -46 19 -57 38 -33Q49 -21 44 -1L45 14Q43 29 21 42Q13 48 4 43Q-16 35 -30 25L-40 24Z';
- P(face,brute||race==='bandit'?G(0,-20,9,38,'#9e5437',A.skin,'#eab277','#ba754e'):cult?G(0,-18,0,42,'#91829a',A.skin,'#e0d5c6'):G(-10,-18,15,38,m?'#f0c0a0':'#cc8261',m?'#f8d3ab':'#efb585',m?'#ffebcd':'#ffcf99',m?'#fcc89b':'#e59e70'),ink,2.5);
+ P(face,hero?G(-18,-18,13,41,m?'#cc8b74':'#b35f41',m?'#ffe1bb':'#f4b383',m?'#fff1d5':'#ffe0ae',female?'#f9b390':'#d99162'):brute||race==='bandit'?G(0,-20,9,38,'#9e5437',A.skin,'#eab277','#ba754e'):cult?G(0,-18,0,42,'#91829a',A.skin,'#e0d5c6'):G(-10,-18,15,38,m?'#f0c0a0':'#cc8261',m?'#f8d3ab':'#efb585',m?'#ffebcd':'#ffcf99',m?'#fcc89b':'#e59e70'),ink,2.5);
  no('M-39 -9Q-26 -29 -5 -22L30 -32Q44 -27 44 -6L40 -9L36 0L30 -16Q22 -8 18 -7L20 -17Q8 -6 -8 -2L-6 -10Q-13 0 -25 9L-20 29Q-12 39 18 43Q7 47 -14 37L-31 28Z','#bc56534d');
+ if(hero){
+   // 颧骨和下颌的暗面由侧后方转入面中，保留鼻尖的暖色亮点。
+   c.save();c.clip(path05(face));
+   no('M-37 -9Q-17 9 -24 18Q-17 36 12 42Q26 39 39 25L38 43L-8 55L-36 38Z','#b04d413d');
+   no('M-17 14Q-8 20 2 14Q-3 20 -14 19Z','#bd645439');
+   E(16.5,15,1.8,1.1,'#fff4d5');
+   if(!A.low)L('M27 37Q39 29 42 19','#fff1bf',1.45);
+   c.restore()
+ }
  no('M16 5L22 16L24 18L19 20L15 18Z','#d5684d63');
  L('M16 18L19 20L22 19','#b36552',1.25);
  E(-19,23,11,6,R(-19,23,11,'#ee64453c','#f24a3d00'));
@@ -84,7 +100,12 @@ function features(A,role,T,t,a){
  }
  eye(-5.3,z?7:8,false);eye(32,z?6.4:7.25,true);
  if(!z){
-    L(id?id.mouth:stern?'M4 30Q13 26 21 29':local?.job==='shop'?'M3 27Q12 35 21 26':w?'M4 29Q13 31 21 27':'M6 29Q12 32 19 28',wine,1.8);L('M11 34L15 34','#ffeed4',1.2);
+    if(A.pose&&A.act){
+      // 发力时嘴角自然收紧，祝祷保留笑意。
+      const tension=A.pose.energy*(A.mode==='mend'?.23:.68);
+      X(12,29,-tension*.052,()=>{c.translate(-12,-29);L(id.mouth,wine,1.8+tension)},1,1-tension);
+    }else L(id?id.mouth:stern?'M4 30Q13 26 21 29':local?.job==='shop'?'M3 27Q12 35 21 26':w?'M4 29Q13 31 21 27':'M6 29Q12 32 19 28',wine,1.8);
+    L('M11 34L15 34','#ffeed4',1.2);
     if(!id&&(role==='warrior'||race==='bandit')){L('M-22 12L-17 24M-22 19L-18 17','#b04e45',1.25)}
     else if(m){L('M-23 21L-25 24M-18 21L-20 24M38 19L37 21','#d56f67',.8)}
  }
@@ -115,7 +136,7 @@ function features(A,role,T,t,a){
    P('M-40 28Q-58 7 -48 -30L-30 -53L39 -47Q56 -27 45 9L36 -19L37 -9L21 -28Q17 -15 0 -8L4 -20Q-5 -5 -19 0L-17 -11Q-32 3 -22 24L-27 21L-22 34L-31 30L-33 35Z',hair,ink,2.65);
    no('M-48 -20L-36 -36L8 -34L-16 -19L-9 -28L-27 -15L-26 -23L-40 -14L-37 -24ZM15 -33L8 -15L17 -24L19 -23L22 -30L35 -17L27 -34Z',id?id.colors[1]:'#fffef7');
    L('M-39 -10Q-30 -23 -17 -26M-27 6Q-29 -5 -11 -19M0 -28L-9 -10M27 -30Q35 -19 37 -16','#74638f',1.1);
-   X(-39,8,-.1+Math.sin(t*2)*.054-.14*motion,()=>{
+   if(!hero||female)X(-39,8,-.1+Math.sin(t*2)*.054-.14*motion,()=>{
      P('M-2 -12Q-4 15 -11 26Q-22 42 -11 57L-15 44Q-11 66 1 71Q-4 65 0 55Q12 47 8 32L12 39Q12 29 6 17Q1 6 10 -14',id?G(-9,-10,4,53,...id.colors):G(-9,-10,4,53,'#b4bbdf','#faf9ff','#c9c7ed','#8472ad'),ink,1.9);
      L('M1 1Q-10 30 -6 44M3 19Q9 34 0 46',id?id.colors[1]:'#fffcff',1.6);
    });
@@ -169,6 +190,8 @@ function features(A,role,T,t,a){
    no('M-58 -2L-32 12L-39 16L-42 12L-40 11Z','#b3605c');L('M-63 -6L-43 5','#fff1b9',1.5);
    X(-37,18,.08*Math.sin(t*2.6),()=>{E(0,1,3,3,gold,ink,1.2);L('M0 3L0 11','#a96c30',1.9);gem(0,13,6,T?'#ff7443':'#48d8f1')});
  }
+ if(female&&!fullHat)heroFringe(A,id,t);
+ if(hero)heroFinish(A,id,t);
  if(A.form.head)suitCrown(A,gem);
  heritage(A,T,t,gem);
  if(id)identityMark(A,id);

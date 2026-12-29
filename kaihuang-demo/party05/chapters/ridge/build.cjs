@@ -42,11 +42,19 @@ module.exports=function(src,boot){
  once("const slain={ k: 'kill', mob: u.mob,", "const slain={ k: 'kill', ridgeVictim:G.ridge?u.id:0,mob: u.mob,");
  once("} else if (MENU_TAB === 'quest' && G?.ql)", "} else if (MENU_TAB === 'quest' && G?.ridge){h=Ridge.QL.questHTML();} else if (MENU_TAB === 'quest' && G?.ql)");
  hook("if(G?.ql&&MENU_TAB==='quest')QL.bindQuest(B);","if(G?.ridge&&MENU_TAB==='quest')Ridge.QL.bindQuest(B);");
+ // 仅试段的敌对锁定技在起手和读条结束时检查同一条视线。
+ hook("function ydPullBlocked(G,u,tg){","if(G.ridge&&Ridge.Zhuolu?.zones.has(G.ridge.id)&&tg&&tg.team!==u.team)return !Ridge.QGeo.clear(u.x,u.y,tg.x,tg.y);");
  const manifest=JSON.parse(read('assets.json'));
  for(const f of Object.values(manifest))if(!fs.existsSync(path.join(__dirname,'../..',f)))throw Error('缺少原图 '+f);
- const files=['ground','terrain-map','wild','journey','beast','airfx','flight','panel','core'];
- const body=files.map(k=>read(k+'.js')).join('\n;\n');
+ const files=['ground','zhuolu','terrain-map','wild','journey','beast','airfx','flight','panel','core'];
+ const field=JSON.parse(read('zhuolu.json'));
+ for(const key of [...field.art,...field.tiles.map(([i,j])=>'plain-'+i+'-'+j)]){
+   if(!fs.existsSync(path.join(__dirname,'../../art/zhuolu',key+'.webp')))throw Error('缺少涿鹿地块 '+key);
+ }
+ const body=files.map(k=>read(k+'.js')).join('\n;\n').replace('@@ZHUOLU@@',()=>JSON.stringify(field));
+ once('list.sort((a, b) => a[0] - b[0]);','if(G.ridge)Ridge.Zhuolu?.list(G,list,vis);\n  list.sort((a, b) => a[0] - b[0]);');
+ hook('for (const [, k, o] of list) {','if(k===55&&G.ridge){Ridge.Zhuolu.prop(c,G,o);continue} if(k===56&&G.ridge){Ridge.Beast.animal(c,o);continue}');
  const area='const Ridge=((World)=>{\nconst {PLANS,BOOK}='+read('maps.json')+';const IMAGES={},FILES='+JSON.stringify(manifest)+';\n'+body+
- '\n;return {QL,Journey,QWild,Flight,Beast,QLand,QPts,QXY,QFerry,get QGeo(){return QGeo}}})(Journey);\n';
+ '\n;return {QL,Journey,QWild,Flight,Beast,QLand,QPts,QXY,QFerry,Zhuolu,get QGeo(){return QGeo}}})(Journey);\n';
  once(boot,area+boot);return src;
 };

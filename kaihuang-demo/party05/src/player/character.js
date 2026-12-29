@@ -15,6 +15,10 @@ function khTrialName(base){
   return ['','一','二','三','四','五','六','七','八'].map(s=>base+s)
     .find(n=>n.length<=6&&SAVE.chars.every(c=>c.name!==n));
 }
+// 玩家用性别决定造型。race 留给旧版文件兼容、世界居民与电脑角色。
+function khHasSex(ch){return ch?.sex==='male'||ch?.sex==='female'}
+function khBodyRace(fac){return fac==='star'?'zhong':'human'}
+function khSexLabel(ch){return khHasSex(ch)?(ch.sex==='female'?'女':'男'):(RACE[ch?.race]?.n||'')}
 function newChar(fac, race, cls, name) {
   const C = CLS[cls];
   return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: C.sk.concat(''), barSet: 0, tv: TAL_VER,
@@ -37,8 +41,12 @@ function charStats(ch,pvp=false) {
     pw += it.pow; sta += it.sta; armor += it.arm; for(const k in it.green)rating[k]=(rating[k]||0)+it.green[k]; il += it.il; if (s === 'chest') tier = it.q >= 2 ? 5 : (it.tier || 0) }
   /* 外观档次：看头、胸、武器三件。两件蓝装以上 = 高阶；一件蓝装或胸甲是三档以上的绿装 = 精良；其余普通 */
   let blue = 0; for (const k of ['head', 'chest', 'weapon']) { const it = ITEM[ch.eq[k]]; if (it && it.q >= 2) blue++ }
-  const lookT = blue >= 2 ? 2 : blue >= 1 || tier >= 3 ? 1 : 0, R = RACE[ch.race] || {};
+  const lookT = blue >= 2 ? 2 : blue >= 1 || tier >= 3 ? 1 : 0, R = khHasSex(ch) ? {} : RACE[ch.race] || {};
   const o = { cls: ch.cls, name: ch.name, lv: ch.lv, race: ch.race, fac: ch.fac, mods: {}, flags: {}, thrK: 0, dmgK: 0, petK: 0, spdK: R.spd || 0, regenK: R.regen || 0, rageK: R.regen || 0, pot: ch.pot, gear: { tier, look: lookT, wq: ITEM[ch.eq.weapon] ? ITEM[ch.eq.weapon].q : 0, head: !!ch.eq.head, eq: { weapon: ch.eq.weapon, head: ch.eq.head, shoulder: ch.eq.shoulder, back: ch.eq.back, chest: ch.eq.chest, hands: ch.eq.hands, legs: ch.eq.legs, feet: ch.eq.feet } } };      // eq：身上看得见的部位，人物按这个一件件画（29b_wear.js）
+  if(khHasSex(ch)){
+    o.sex=o.gear.sex=ch.sex;
+    o.race=khBodyRace(ch.fac);
+  }
   pw = pw * (1 + (R.pw || 0)); sta = sta * (1 + (R.sta || 0)); arm += R.arm || 0; crit += R.crit || 0;
   if (R.moveCd) for (const id of C.sk) if (MOVE_SK[id]) (o.mods[id] || (o.mods[id] = {})).cd = -SK[id].cd * R.moveCd;
   for (const id in ch.tal) {

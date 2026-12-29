@@ -15,8 +15,8 @@ function exercise(){
   const city=canvas(232,183);
   let pairs=0,actions=0,swims=0;
   function shot(id,L,label,pose={}){
-    const o={t:1.2,s:1.36,anchor:{},...pose};
-    const cv=o.s>1.6?close:frame,c=cv.getContext('2d');
+    const o={world:true,t:1.2,s:1.36,anchor:{},...pose};
+    const cv=o.s*(o.riderScale||1)>1.6?close:frame,c=cv.getContext('2d');
     c.clearRect(0,0,cv.width,cv.height);
     const footX=cv.width/2,footY=cv.height-(o.s>1.6?56:30);
     const ring=FIG.h.castRing;
@@ -32,7 +32,8 @@ function exercise(){
     const seatHeight=up/o.s+FIG.mountLeg(L)*FIG_K*seatScale;
     check(up>0&&seatHeight>22&&seatHeight<54,label+' 鞍高异常 '+up+' / '+seatHeight);
     check(seatX*dir<0&&Math.abs(seatX)<15*o.s,label+' 横向鞍点异常 '+seatX);
-    check(seatScale>.55&&seatScale<1,label+' 骑手比例异常 '+seatScale);
+    if(o.world)check(seatScale===(o.riderScale||1),label+' 上马改变人物比例 '+seatScale);
+    else check(seatScale>.55&&seatScale<1,label+' 立绘比例异常 '+seatScale);
     const {a,b,c:skew,d,e,f}=c.getTransform();
     check(a===1&&!b&&!skew&&d===1&&!e&&!f,label+' 坐骑绘制后坐标系未恢复');
     return {up,seatX,seatScale,seatHeight,...pixels(cv,label)};
@@ -69,13 +70,17 @@ function exercise(){
       }else if(i!==((r*6+CLS_LIST.indexOf(cls))%13))continue;
       const moving={world:true,mv:1,walk:3.43,dir:r%2?-1:1};
       const npc=shot(id,look,mark,{...moving,passive:true});
-      check(npc.seatScale<right.seatScale&&Math.abs(npc.seatScale/right.seatScale-npc.seatX*moving.dir/right.seatX)<.08,mark+' 队友与主角骑乘比例不一致');
+      check(npc.seatScale===right.seatScale&&npc.seatX*moving.dir===right.seatX,mark+' 同体型队友与主角的骑姿比例或鞍点不一致');
       const zoom={...moving,s:2.7},run=shot(id,look,mark,zoom);
       const k=look.O.act,skill=skills[cls];
       check(skill&&['cast','slash','shoot'].includes(k),mark+' 动作信息缺失');
       const strike=shot(id,look,mark,{...zoom,cue:{skill,k,p:k==='cast'?.62:.5}});
       check(run.hash!==strike.hash&&run.up===strike.up&&run.seatX===strike.seatX,mark+' 骑乘技能静止或鞍点错位');
-      const idle=shot(id,look,mark,{world:true});
+      if(cls==='warrior'){
+        const buff=shot(id,look,mark,{...moving,riderScale:1.2});
+        check(buff.seatX===npc.seatX&&Math.abs(buff.seatHeight-npc.seatHeight)<3,mark+' 战士强化改变了坐骑鞍位');
+      }
+      const idle=shot(id,look,mark,{world:false});
       check(idle.seatX===right.seatX&&Math.abs(idle.seatHeight-right.seatHeight)<3,mark+' 缓存帧鞍点偏移');
       check(shot(id,look,mark,{...moving,walk:6.21}).hash!==idle.hash,mark+' 步态无变化');
       actions++;

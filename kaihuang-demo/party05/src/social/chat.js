@@ -120,7 +120,7 @@ function paintEmbs(root) { for (const cv of root.querySelectorAll('canvas[data-e
 /* ================= 头像：模拟玩家按他的职业、种族、等级、名字配一身（跟副本里补位时一个样），画一次存着 ================= */
 function socLook(p, lv) { return heroLook({ kind: 'bot', cls: p.c, race: p.r, fac: p.f, lv: lv || 1, name: p.n }) }
 function socFace(s, lv) {
-  const W = SAVE.soc, p = s >= 0 && W ? W.P[s] : null, key = s < 0 ? 'me|' + (CH ? CH.cls + CH.race + CH.fac + JSON.stringify([CH.eq,CH.vanity]) : '') : s + '|' + (p?.n||'') + '|' + Math.floor((lv || 1) / 2);
+  const W = SAVE.soc, p = s >= 0 && W ? W.P[s] : null, key = s < 0 ? 'me|' + (CH ? CH.cls + CH.race + CH.fac + JSON.stringify([CH.sex,CH.eq,CH.vanity]) : '') : s + '|' + (p?.n||'') + '|' + Math.floor((lv || 1) / 2);
   if (SOCU.face[key]) return SOCU.face[key]; const cv = document.createElement('canvas'); cv.width = cv.height = 48;
   if (s === -1 && CH) paintLook(cv, heroLook(CH), true); else if (p) paintLook(cv, socLook(p, lv), true);
   const n = Object.keys(SOCU.face); if (n.length > 400) SOCU.face = {}; return SOCU.face[key] = cv;

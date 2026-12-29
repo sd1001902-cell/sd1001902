@@ -8,7 +8,9 @@
 
 - 默认 40 级法师，秘境 3 层，基础自动。按 **M** 或点小地图看全图，点地面寻路、点怪接战。按 **V** 上下马，WASD、方向键或触屏摇杆随时接管。地图上的「说明与重开」可以换战士，也可在地址末尾加 `#warrior`。
 - 想先看完整流程，进场按一次 **G** 开全自动。也可点队伍下的模式键切换。基础自动由你带路，全自动按当前可走路径寻敌。地图左列能指定外城支路和北壁过坑路线，右列能选王和就近补怪。
-- 首战起计 12 分钟，每次倒地加 5 秒，超时仍可继续。击败三王、镇压达到 100% 并脱战后结算。29 组小怪共 165%，每组清完才记一次，首领与召唤物不计分。巨像倒下后可继续补怪。重整保留计时、击杀、驻防和破壁进度。
+- 首战起计 12 分钟，每次倒地加 5 秒，超时仍可继续。击败三王、镇压达到 100% 并脱战后结算。37 组小怪共 228%，每组清完才记一次，首领与召唤物不计分。巨像倒下后可继续补怪。重整保留计时、击杀、驻防和破壁进度。
+
+正常走法在巨像倒下时希望已获得 80% 至 100% 镇压。广场废车道、山门、矿洞与坑心斜坡有额外守卫，仍可绕过。远程领队在视线通畅的直线路段接近目标时，坦克和近战跟到前列。拐角、点地、隔墙和交战中仍按原队形。重整补记的首领击杀在恢复后第一帧交还奖励流程，不重复掷取。
 
 ## 沿途机制
 
@@ -45,10 +47,12 @@ node preview/starfall/serve.cjs
 ## 回归
 
 ```sh
+node preview/starfall/reward-test.cjs
 node preview/starfall/paths-test.cjs
 node preview/starfall/test.cjs
 node preview/starfall/test.cjs --walk
 node preview/starfall/test.cjs --walk --west --warrior
+node preview/starfall/test.cjs --walk --west --direct --warrior
 node preview/starfall/test.cjs --auto
 node preview/starfall/test.cjs --auto --bridge --warrior
 node preview/starfall/test.cjs --auto --reroute
@@ -58,3 +62,13 @@ node tests/five-map-test.cjs index.html
 ```
 
 寻路测试覆盖 120 处碰撞中心、开墙前后、十四处重整点与三档行进速度。近景巡检另验 19 棵树的前后与侧面遮挡。无参数战斗测试构造驻防锁定、误杀、团灭、柱后冲撞、晶座、超时和重复结算等边界。`--walk` 按目标实走，默认先诸怀，`--west` 先朱厌。`--auto` 自动探索，可用 `--branch=3`、`4` 或 `5` 指定支路。`--bridge` 选桥，`--reroute` 破墙后改走桥。可加 `--week=0` 到 `--week=3` 切换四周词缀。浏览器另验离线打开、点按、提示、重开、存储隔离和首领结算。
+
+### 20 层对照
+
+```sh
+node preview/starfall/weekly-test.cjs
+node preview/starfall/weekly-test.cjs --pilot
+node preview/starfall/weekly-test.cjs --pilot --direct
+```
+
+低层 `test.cjs --walk --west` 会点并封过矿洞，加 `--direct` 只指向三位首领。两者分开对照。20 层以普通 T3、一阶核心、熟练度 11 跑五队八周，默认全自动。炎法 `--pilot` 固定走栈道、矿洞和长阶，`--pilot --direct` 先点诸怀再朱厌和巨像。可加 `--jsonl` 输出逐局结果。按键脚本只用于比较，不能代表真人。超时和未完成分开记录。

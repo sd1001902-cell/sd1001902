@@ -188,7 +188,7 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=khSuitT
       bonus+'<div class="khSuitTotal"><b>'+TREE[cls][ti].n+' · 同阶普英通算，跨阶独立 · 六件绿字</b>　'+attrs+'</div></div></div><div class="khSGrid">'+grid+'</div>'+
     '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+khItemLines(item,CH)+'</div></div>',
     [{t:'返回',fn:back||openDgPick}]);
-  const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq,khLegendFormView(ITEM[eq.weapon],ti)),false);
+  const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq,{...khLegendFormView(ITEM[eq.weapon],ti),sex:CH.sex}),false);
   const choose=(t,c,i,s=c===cls?ti:undefined)=>{sfx('click');khSetsPage(back,t,c,i,heroic,s)};
   for (const b of $$('#pbody [data-khti]')) b.onclick=()=>choose(tier,cls,pick,+b.dataset.khti);
   const mode=$('#pbody [data-khsetmode]');
@@ -223,7 +223,7 @@ function khSetPreview(back,tier,cls,count=6,heroic=false) {
   const piece=slot=>heroic?khHeroItemId(prefix+slot):prefix+slot;
   for(const slot of parts.slice(0,count))eq[slot]=piece(slot);
   if(count)eq.weapon=piece('weapon');
-  const look=WEAR.look(cls,race,fac,eq);
+  const look=WEAR.look(cls,race,fac,eq,{sex:CH.sex});
   const examples=khExamples[cls];
   const stage=['初装','2 件','4 件','6 件'];
   const notes=['初装 · 白色装备','2 件 · 纹扣','4 件 · 纹扣与肩饰','6 件 · 职业徽纹与招式特效'];
@@ -234,7 +234,7 @@ function khSetPreview(back,tier,cls,count=6,heroic=false) {
   const w=Math.max(436,Math.min(636,LW-SAFE.l-SAFE.r-82));
   popup('', '<div class="khSets khPreview" style="width:'+w+'px">'+
     '<div class="khPStage">'+cvs('id="khPModel"',288,280)+'<span>'+notes[count/2]+'</span></div>'+
-    '<div class="khPControls"><div class="khPTitle"><b>'+KH_PATTERN[cls][tier-1][0]+'</b><span>'+RACE[race].n+' · 外观预览</span></div>'+
+    '<div class="khPControls"><div class="khPTitle"><b>'+KH_PATTERN[cls][tier-1][0]+'</b><span>'+khSexLabel(CH)+' · 外观预览</span></div>'+
       group('class',CLS_LIST,cls,c=>clsN(c,fac))+group('tier',KH_TIERS,tier,t=>'T'+t)+group('count',[0,2,4,6],count,n=>stage[n/2])+
       '<div class="khPNote">'+ITEM[eq.weapon].n+' · 武器不计套装件数</div>'+
       '<div class="khPShow"><span>演示招式</span>'+examples.map(id=>'<button class="khPDemo" data-khplay="'+id+'">'+SK[id].n+'</button>').join('')+'</div></div></div>',

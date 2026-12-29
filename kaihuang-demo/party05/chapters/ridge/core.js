@@ -28,10 +28,12 @@ const QL=(()=>{
  }
  function save(){if(!current()||CH!==owner)return false;sync();return saveGame()}
  function resources(k){
-   return Object.keys(FILES).filter(id=>id==='grove'||id==='survey'+k.toUpperCase()||
-     id[0]===k&&/^.[0-9][0-9]$/.test(id)||(k==='s'?id==='glider':id.startsWith('hero')))
+   // 草原只为行记预载五张章节封面。实景由 Zhuolu 按当前视野预取。
+   if(k==='g')return ['surveyG',...BOOK.g.chapters.map(a=>'g'+a.main[0][2].slice(0,2)),...Object.keys(FILES).filter(id=>id.startsWith('hero'))];
+   return Object.keys(FILES).filter(id=>id==='grove'||id==='surveyS'||/^s[0-9][0-9]$/.test(id)||id==='glider')
  }
  function releaseArt(k){
+   if(k!=='g')Zhuolu.release();
    const keep=new Set(k?resources(k):[]);
    for(const id of Object.keys(IMAGES))if(!keep.has(id))delete IMAGES[id];
    QLand.release()
@@ -79,7 +81,11 @@ const QL=(()=>{
    if(G&&!saveGame())return false;
    busy=true;khReleaseControls();PAUSED=true;const op=ChapterArt.begin('正前往'+titleMap(k));
    try{
-     await Promise.race([load(k,op),op.cancelled]);
+     const last=ch.ridgeV1?.last?.[k],entry=last?.id?.[0]===k&&QPts[last.id]||QPts[k+'01'];
+     const pos=resume&&Number.isFinite(last?.x)&&Number.isFinite(last?.y)?last:entry;
+     const jobs=[load(k,op)];
+     if(k==='g')jobs.push(Zhuolu.load(pos,op));
+     await Promise.race([Promise.all(jobs),op.cancelled]);
      if(ch!==CH||G!==from)return false;
      World.leave(k);owner=ch;state=restore(ch);
      Journey.install();slot=k==='s'?'snow':'plain';
@@ -120,7 +126,8 @@ const QL=(()=>{
  function enemy(id,mtype,x,y,name){
    const pt=smooth(id,x,y),lvl=QPts[id].lv;
    if(!MOB[mtype]){console.warn('No wild entry',mtype);mtype='wolf'}
-   const e=mkMob(G,mtype,lvl,pt.x,pt.y,{spawnI:-1,pack:G.units.length+11,dmgK:FIELD_DMG});
+   // 野外独立刷新。死亡清理会改变单位数，按长度分组会误拉其他据点的精英。
+   const e=mkMob(G,mtype,lvl,pt.x,pt.y,{spawnI:-1,pack:-1,dmgK:FIELD_DMG});
    e.zoneId=id;e.mtype=mtype;if(name)e.name=name;
    e.face=pt.x>QPts[id].x?PI:0;e.aggro=Math.min(e.aggro,88);return e
  }
@@ -130,7 +137,7 @@ const QL=(()=>{
  }
  const patrols=[
    ['s04','baishou',599,166,'s02'],['s07','wulie',584,154,'s04'],['s12','fengjun',220,180,'s06'],
-   ['g07','huier',624,245,'g03'],['g11','e_heyu',658,298,''],['g17','leisi',587,214,'g09']
+   ['g07','huier',624,245,'g03'],['g11','e_heyu',1458,256,''],['g17','leisi',587,214,'g09']
  ];
  function refreshElites(g){
    const now=Date.now();
@@ -180,15 +187,17 @@ const QL=(()=>{
    if(!Number.isFinite(u.x)||!Number.isFinite(u.y)){u.x=u.px;u.y=u.py;return}
    let x=u.px,y=u.py,dx=u.x-x,dy=u.y-y;
    if(!dx&&!dy)return;
-   if(Math.abs(dx)+Math.abs(dy)>600){
+   // 瞬移可以就近落脚。涿鹿全图的冲撞必须走完整段，即便终点仅进入障碍一两单位。
+   const sweep=u.dash&&Zhuolu.zones.has(g.ridge.id);
+   if(!sweep&&Math.abs(dx)+Math.abs(dy)>600){
      if(!QGeo.free(u.x,u.y,g.ridge.sub))Object.assign(u,QGeo.snap(u.x,u.y,g.ridge.sub));
      u.px=u.x;u.py=u.y;return
    }
    const p=QGeo.move(x,y,dx,dy,g.ridge.sub);
-   if(u.dash&&Math.hypot(u.x-p.x,u.y-p.y)>3)u.dash=null;
+   if(u.dash&&(Math.hypot(u.x-p.x,u.y-p.y)>3||sweep&&!QGeo.clear(x,y,u.x,u.y)))u.dash=null;
    u.x=p.x;u.y=p.y
  }
- function idle(g,e){if(QWild.idle(g,e))return true;
+ function idle(g,e){if(e.journeyActor||QWild.idle(g,e))return true;
    
    const d=near(e,g.player);
    if(!e.combat&&!e.reset){
@@ -336,7 +345,7 @@ const QL=(()=>{
   
   const t=active();if(!t){panel('journal');return}
   if(zone()!==t.id[0])return panel('journal');
-  if(near(G.player,t)<t.r){status();toast('已在目标附近，点下方操作键');return}
+  if(Journey.inReach(t,G)){status();toast('已在目标附近，点下方操作键');return}
   nav(t,QPts[t.id].n,Math.min(38,t.r*.62))
  }
  function hud(){
@@ -350,7 +359,7 @@ const QL=(()=>{
  function status(){
    if(!current())return;
    hud();HUD.ctxOn=null;if(Flight.active||!G.player.alive)return;
-   const p=G.player,q=current(),t=active(),at=t&&zone()===t.id[0]&&near(p,t)<=t.r;
+   const p=G.player,q=current(),t=active(),at=Journey.inReach(t,G);
    const ctx=(s,fn)=>{HUD.ctxOn={s,fn:()=>{cancel();fn()}}};
    if(at&&t.kind!=='go'){
       if(t.kind==='flight')return ctx('起飞',()=>launch(t.id));

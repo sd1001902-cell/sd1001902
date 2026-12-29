@@ -74,7 +74,7 @@ function tgCanPull(g,e){
     const q=g.tw;
     // 末击和全队倒下同拍时，原引擎可直接进 wipe，不会再调用这拍的 twTick。
     // 重整前先记完旧队列中整组倒下的敌人，不能让已击败的首领重新出现。
-    if(q.loaded)for(const i of q.loaded)if(!q.packs[i].some(e=>e.alive))complete(g,i);
+    if(q.loaded)for(const i of q.loaded)if(!q.packs[i].some(e=>e.alive))complete(g,i,true);
     q.where=q.retryRoom??q.where??0;q.retryRoom=null;
     q.loaded=new Set();q.bossGroups={};q.packs=groups.map(()=>[]);
     q.reached=q.where;q.front=rooms.length-1;q.selectedRoom=null;
@@ -122,7 +122,7 @@ function tgCanPull(g,e){
     if(!wild(g))return mob(g,e);
     if(!e.alive||e.combat||e.reset||e.twIdx==null)return;
     const p=g.player,d=dist(p,e);
-    if(p.alive&&!HUD.mapBig&&d<=(e.kind==='boss'?128:106)&&twFree(g,...plane(p),...plane(e))){
+    if(p.alive&&!HUD.mapBig&&d<=tgAlert(e)&&twFree(g,...plane(p),...plane(e))){
       engage(g,e,p);
       if(e.combat)return;
     }
@@ -143,11 +143,14 @@ function tgCanPull(g,e){
       for(const add of g.units)if(add.alive&&add.sumBy===e.id)kill(g,add,null)
     }
   }
-  function complete(g,i){
+  function complete(g,i,regroup=false){
     const q=g.tw,k=g.ks,slot=TW_BOSS_STAGE[zoneOf(i)];
     q.beaten[i]=true;q.skipped[i]=false;q.loaded.delete(i);
     if(slot){
-      ev(g,{k:'clear',i:slot,boss:DUNGEON.tiangui.stages[slot].boss,last:zoneOf(i)===15?1:0});
+      const clear={k:'clear',i:slot,boss:DUNGEON.tiangui.stages[slot].boss,last:zoneOf(i)===15?1:0};
+      // khRegroup 会清空重建时的事件。只保留补记的首领击杀，连续重整仍沿用同一队列。
+      if(regroup)(q.pendingClears??=[]).push(clear);
+      else ev(g,clear);
       if(q.activeBoss===i)leaveBoss(g)
     }
     const earned=Math.min(KS_NEED-k.sup,groups[i][3]);
@@ -173,6 +176,11 @@ function tgCanPull(g,e){
     if(!wild(g))return tick(g,dt);
     const q=g.tw,k=g.ks;
     if(g.state!=='play'||k.done)return;
+    // 先把击杀交还原事件流程，再检查整趟结算，避免末王与团灭同拍时漏判橙装。
+    if(q.pendingClears){
+      for(const clear of q.pendingClears)ev(g,clear);
+      q.pendingClears=null
+    }
     const where=twRoom(g.player);
     if(where!==q.where&&rooms[where]){
       q.where=where;g.stage.n=rooms[where].name;

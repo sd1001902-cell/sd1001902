@@ -1,10 +1,13 @@
 'use strict';
 // node tests/level-ridge.cjs index.html INPUT.json OUTPUT.json
+// node tests/level-ridge.cjs index.html --zhuolu [hunter|warrior|mage]
+// 单章模式从 30 级同档绿装、零进度的内存角色起步。正常练到 40 级，完成含全部围猎的 42 项，不读写存档文件。
 // 读取前章同一角色。以游戏 TICK 计时，地图导航、滑翔、职业自动战斗、装备及奖励均使用发行包。
 // 不计真人阅读、背包操作及网络耗时。没有休息加成，默认不招同伴，RIDGE_MATE=hunter 则与猎人结伴，不靠另发经验或预设装备。
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 async function level(data){
- const {cls,tree,seed,ch,segments}=data;
+ const {cls,tree,seed,segments,solo}=data;
+ const ch=data.ch||{};
  let frames=0,totalKills=0,totalDowns=0,stage='walk',lastEq=-1,lastLv=0;
  const epoch=ch.last||1798500000000;
  Date.now=()=>epoch+Math.round(frames*TICK*1000);
@@ -12,9 +15,17 @@ async function level(data){
  const settle=async()=>{for(let i=0;i<36;i++)await Promise.resolve()};
  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
  localStorage.setItem('kh_party05_tut_field','1');
- assert(ch&&ch.cls===cls&&ch.lv===20,'必须接续20级角色');
+ if(solo){
+  Object.assign(ch,newChar('seal','human',cls,'秋猎'));
+  ch.lv=30;ch.gold=400;ch.pot=20;
+  for(const slot of SLOTS){
+   const id=greenFor(cls,slot,tierOf(ch.lv));
+   if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[slot]=id
+  }
+  eachSkillBar(ch,lvLearn)
+ }else assert(ch.cls===cls&&ch.lv===20,'必须接续20级角色');
  const origin=ch.id;assert(addChar(ch));enterCity();await settle();
- assert.equal(CH.id,origin);assert.equal(CH.lv,20);
+ assert.equal(CH.id,origin);assert.equal(CH.lv,solo?30:20);
  const {QL:L,Journey:J,Flight:F,Beast:B,QPts:M}=Ridge;
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const xpBalance=()=>{let xp=CH.xp;for(let i=20;i<CH.lv;i++)xp+=xpNeed(i);return xp};
@@ -38,7 +49,9 @@ async function level(data){
  }
  function tick(){
   const g=G;
+  const x=g.player.x,y=g.player.y,alive=g.player.alive;
   frames++;NOW+=TICK;tickG(g);
+  if(solo&&alive&&g.player.alive&&Math.hypot(x-g.player.x,y-g.player.y)>100&&!g.ev.some(e=>e.k==='blink'))fail('单帧异常位移');
   for(const e of g.ev){
    if(e.k==='kill'){totalKills++;block[stage].kills++}
    if(e.k==='die'&&e.u===g.player.id)totalDowns++;
@@ -142,6 +155,7 @@ async function level(data){
   equip();if(data.verbose)console.log('TASK',key,JSON.stringify(mark()))
  }
  for(const [z,zone,from] of [['s','youshan',20],['g','zhuolu',30]]){
+  if(solo&&z==='s')continue;
   start={sec:seconds(),kills:totalKills,downs:totalDowns,xp:xpBalance()};
   probe.mainXP=probe.sideXP=probe.exploreXP=0;
   block=Object.fromEntries(['walk','farm','quest','hunt','extra'].map(k=>[k,{ticks:0,kills:0}]));
@@ -171,7 +185,7 @@ async function level(data){
    for(const key of route[i]){
     finish(key);
     // 沿途挑选大部分可选围猎，保留少数跳过的场景，验证没有悬赏也能走完整条主线。
-    for(const h of J.hunts().filter(h=>!h.done&&!['s03','s15','g01','g16'].includes(h.id))){
+    for(const h of J.hunts().filter(h=>!h.done&&(solo||!['s03','s15','g01','g16'].includes(h.id)))){
      finish(h.key);
      assert(!J.track(h.key),'围猎只能完成一次')
     }
@@ -184,14 +198,24 @@ async function level(data){
   const breakdown=Object.fromEntries(Object.entries(block).map(([k,v])=>[k,{seconds:Math.round(v.ticks*TICK),kills:v.kills}]));
   const xp=xpBalance()-start.xp,{mainXP,sideXP,exploreXP}=probe,killXP=xp-mainXP-sideXP-exploreXP;
   assert(mainXP>0&&sideXP>0&&exploreXP>0&&killXP>0);
-  const optional=J.hunts().filter(h=>h.done).length;assert.equal(optional,z==='s'?8:10);
+  const optional=J.hunts().filter(h=>h.done).length;assert.equal(optional,solo?12:z==='s'?8:10);
+  if(solo){
+   assert.equal(CH.id,origin);assert.equal(CH.khRestXp||0,0);
+   for(const id of Object.keys(M).filter(k=>k.startsWith('g')))assert(L.state.visits[id],'未实走到 '+id);
+   for(const k of [...route.flat(),...J.hunts().map(h=>h.key)])assert(J.has(k)&&L.state.rewards[k]===1,'未结算 '+k);
+   assert.equal(Object.keys(L.state.rewards).length,42);
+   assert.equal(J.items().join(),'彩布披肩扣');assert.equal(J.forms().length,3);
+   assert(J.summary().includes('万蹄归谷'));assert.equal(J.target(),null)
+  }
   const result={optional,xp,mainXP,sideXP,exploreXP,killXP,mate:probe.mate,from,to:from+10,seconds:seconds()-start.sec,kills:totalKills-start.kills,deaths:totalDowns-start.downs,breakdown};
   segments.push(result);console.log('SEGMENT',JSON.stringify(result));assert(L.save());assert(khCheckImport(JSON.parse(localStorage.getItem('kh_party05_save_v2'))))
  }
  data.ch=JSON.parse(JSON.stringify(CH));
 }
 async function run(){
- const [html,input,output]=process.argv.slice(2),data=JSON.parse(fs.readFileSync(input,'utf8'));
+ const [html,input,output]=process.argv.slice(2),solo=input==='--zhuolu',cls=output||'hunter';
+ if(solo)assert(['hunter','mage','warrior'].includes(cls));
+ const data=solo?{cls,tree:cls==='warrior'?1:0,seed:5019,solo,segments:[]}:JSON.parse(fs.readFileSync(input,'utf8'));
  const js=fs.readFileSync(path.join(__dirname,'world-journey.cjs'),'utf8').replace("'#mport'","'#mport','#rg-you'");
  const {src,env,vm}=new Function('require','__dirname','process',js.slice(0,js.indexOf('async function run(){'))+'\nreturn {src,env,vm}')(require,__dirname,{argv:['node',__filename,html]});
  env.Math=Object.create(Math);env.Date=class extends Date{};
@@ -203,6 +227,6 @@ async function run(){
  vm.compileFunction(trace.replace('/* party05-end */',()=>';probe.play=('+level.toString()+');/* party05-end */'),Object.keys(env))(...Object.values(env));
  data.verbose=Boolean(process.env.VERBOSE);
  await env.probe.play(data);
- delete data.verbose;fs.writeFileSync(output,JSON.stringify(data))
+ delete data.verbose;if(!solo)fs.writeFileSync(output,JSON.stringify(data))
 }
 run().catch(e=>{console.error(e.stack);process.exitCode=1});

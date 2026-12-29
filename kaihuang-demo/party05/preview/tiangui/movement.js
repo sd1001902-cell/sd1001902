@@ -152,6 +152,9 @@ twGuide=function(g,u){
    u.mx=u.my=0;u.target=e.id;
    const range=CLS[u.cls].auto?.melee?u.r+MELEE_R-6:Math.min(310,CLS[u.cls].rng-30);
    if(dist(u,e)>range+e.r||!twFree(g,...plane(u),...to)){
+     // 重选的远目标可能跨越数次接战。只在脱战行进时清理已经结束的射击动作，
+     // 防止契兽把上一次射击当成对远方目标的指令，提前冲出队伍。
+     if(!g.pull&&u.pet&&!u.cast&&u.act==='shoot'&&u.actT>=.5)u.act='';
      twMove(g,u,...to,10);return
    }
    if(!u.cast&&u.gcd<=0)castSk(g,u,CLS[u.cls].sk[0],false);

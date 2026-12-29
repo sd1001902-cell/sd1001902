@@ -100,8 +100,8 @@ const INTR_SK = { warrior: 'w_bash', paladin: 'pl_hammer', mage: 'm_counter', hu
 const BOT_NAME = { warrior: '铁砧', priest: '白芷', mage: '灰袍', hunter: '长耳', rogue: '夜枭' };
 /* 阵营和种族（原创世界观：一颗星坠落碎在大陆各处，碎片叫「星骸」。封星要把它封掉，逐星要把它拿来用） */
 const FAC = {
-  seal: { n: '西陆 · 封星', city: '钟塔城', side: 'w', d: '西边的骑士、矮人工匠和林子里的精灵。星骸害人，见一块封一块。', races: ['human', 'dwarf', 'elf'], col: '#4a6fa8', col2: '#d8c070' },
-  star: { n: '东土 · 逐星', city: '扶桑营', side: 'e', d: '东边山海之间的中原人、逐日的夸父、青丘的狐裔。星骸是天降的灵物，该请回来用。', races: ['zhong', 'kuafu', 'qingqiu'], col: '#a8442e', col2: '#58b8a8' },
+  seal: { n: '西陆 · 封星', city: '钟塔城', side: 'w', d: '守望钟塔城，封印坠入人间的星骸。', races: ['human', 'dwarf', 'elf'], col: '#4a6fa8', col2: '#d8c070' },
+  star: { n: '东土 · 逐星', city: '扶桑营', side: 'e', d: '从扶桑营出发，寻回散落山海的星骸。', races: ['zhong', 'kuafu', 'qingqiu'], col: '#a8442e', col2: '#58b8a8' },
 };
 /* 种族特色：每族一条。pw/sta 是强度、耐力的倍率；arm、crit 是百分点；spd 移动；regen 资源回复（怒气是涨得快）；moveCd 位移技能冷却缩短的比例 */
 const RACE = {
@@ -113,7 +113,7 @@ const RACE = {
   qingqiu: { n: '青丘', trait: '狐步', td: '移动 +6%，位移技能冷却 −15%', spd: .06, moveCd: .15 },
 };
 const MOVE_SK = { w_charge: 1, m_blink: 1, h_roll: 1, r_step: 1 };
-/* 两阵营共用 CLS 的职业名，种族和装备造型仍由各阵营决定。 */
+/* 两阵营共用 CLS 的职业名，玩家按性别、职业绘制，装备样式和居民外形保留阵营差异。 */
 function clsN(k) { return CLS[k].n }
 
 /* 装备的白字、绿字在创建物品时一次确定，同一件战利品的属性恒定。

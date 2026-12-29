@@ -115,7 +115,7 @@ const QLand=(()=>{
          ['ford',[191,173,181,211,216,232,277,226,319,246,363,234,395,251,429,223,469,212,466,187,497,159,474,119,486,103,471,73,435,70,399,87,341,139]]]
   };
   for(const id in bases)solid[id].push(...bases[id]);
-  function geometry(QW,QH,zones,plants,bank=false){
+  function geometry(QW,QH,zones,plants,bank=false,painted=false){
   // Contact geometry indexed into 128-world-unit bins; no global obstacle
   // scans on the animation or pathfinding hot paths.
   const bins=new Map(),PAD=11,MAXX=QW/2-15,MAXY=QH/2-15;
@@ -130,8 +130,9 @@ const QLand=(()=>{
     }
   }
   for(const p of zones){
-    const ridge=bank&&p.id==="s03"?ledge:solid[p.id];
-    const extra=ridge===ledge?[]:(banks[p.id]||[]);
+    const custom=painted?Zhuolu.zones.get(p.id):null;
+    const ridge=custom||(bank&&p.id==="s03"?ledge:solid[p.id]);
+    const extra=(custom||ridge===ledge)?[]:(banks[p.id]||[]);
     for(let n=0;n<ridge.length+extra.length;n++){
       const shore=n>=ridge.length,a=shore?extra[n-ridge.length][1]:ridge[n];
       const lines=[],verts=[];
@@ -141,7 +142,7 @@ const QLand=(()=>{
         const u=a[i],v=a[i+1];
         const sx=shore?u:u<=7?Math.min(u,-2):u>=425?Math.max(434,u):u;
         const sy=shore?v:v<=6?Math.min(v,-2):v>=194?Math.max(202,v):v;
-        const x=p.x+(sx*2-432)/Z,y=p.y+(sy*2-200)/T;
+        const x=custom?u:p.x+(sx*2-432)/Z,y=custom?v:p.y+(sy*2-200)/T;
         l=Math.min(x,l);b=Math.min(y,b);r=Math.max(x,r);t=Math.max(y,t);
         verts.push(x,y);
       }
@@ -337,6 +338,10 @@ const QLand=(()=>{
   // 先按实际岩壁折线走出驿道，再在驿道两侧布置有碰撞的树根与山石。
   function create(k){
     const snow=k==='s',zones=Object.values(QPts).filter(p=>p.id[0]===k);
+    if(!snow){
+      const plants=Zhuolu.props;
+      return {k,snow,zones,lanes:Zhuolu.lanes(),plants,nav:geometry(QW,QH,zones,plants,false,true)}
+    }
     const by=i=>QPts[k+String(i).padStart(2,'0')];
     const plants=[],roads=[];
     // 画幅外的衔接地物也有脚点。负宽度表示绘在原画背后，使崖顶、
@@ -497,7 +502,7 @@ const QLand=(()=>{
           }
       }
     }
-    const main=geometry(QW,QH,zones,plants),width=QW,height=QH;
+    const main=geometry(QW,QH,zones,plants,false,!snow),width=QW,height=QH;
     let bank;
     const current=()=>typeof IMAGES!=='undefined'&&IMAGES.ledge&&IMAGES.s03===IMAGES.ledge?
       bank??(bank=geometry(width,height,zones,plants,true)):main;
@@ -838,6 +843,11 @@ const QLand=(()=>{
     const flat=m&&m.a&&m.d&&!m.b&&!m.c,turned=m&&m.b&&m.c&&!m.a&&!m.d;
     const dx=flat?m.a:turned?m.b:1,dy=flat?m.d:turned?m.c:1;
     const ox=flat?m.e:turned?m.f:0,oy=flat?m.f:turned?m.e:0;
+    if(!world.snow){
+      c.translate(x,y);c.scale(scale,scale);
+      Zhuolu.draw(c,l,t,r,b,scale,x,y,dx,dy,ox,oy,region?null:g);
+      c.restore();return
+    }
     const span=side*scale;
     const i0=Math.floor(l/side),i1=Math.ceil(r/side),j0=Math.floor(t/side),j1=Math.ceil(b/side);
     let top=(Math.round((y+j0*span)*dy+oy)-oy)/dy;
@@ -857,7 +867,7 @@ const QLand=(()=>{
     function groveLayer(back){
     for(const p of world.plants){
       if(p.v>b+242)break;
-      if(p.back!==back||p.v<t-42||p.u<l-124||p.u>r+124)continue;
+      if(p.layered||p.back!==back||p.v<t-42||p.u<l-124||p.u>r+124)continue;
       const {u,v,w,h,flip}=p;
       c.save();c.translate(u,v);if(flip)c.scale(-1,1);
       const depth=hero?v-hero.y*T:999,over=hero&&Math.abs(hero.x*Z-u)<w*.45+5&&depth>0&&depth<h;

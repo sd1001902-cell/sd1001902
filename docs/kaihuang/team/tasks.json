@@ -5,10 +5,10 @@
     {
       "id": "field14",
       "owner": "野外一四章",
-      "status": "开发中",
+      "status": "整合中",
       "title": "荒原、井下和涿鹿整合",
       "branch": "codex/kh-fields-complete",
-      "ref": "657c33d7",
+      "ref": "500ba086",
       "scope": [
         "chapters/south",
         "chapters/ridge",
@@ -18,12 +18,12 @@
         "chapters/world.js",
         "@world"
       ],
-      "note": "复核井下差异与角色组的南境景物。生成入口只能重建。"
+      "note": "已核 356 项。井下最终修复在内，骑姿与角色显示合用整合版。"
     },
     {
       "id": "youdu",
       "owner": "野外三章",
-      "status": "待整合",
+      "status": "整合中",
       "title": "幽都山十八区独立试玩",
       "branch": "codex/kh-chapter3-field",
       "ref": "0a7533f6",
@@ -35,10 +35,10 @@
     {
       "id": "identity",
       "owner": "角色组",
-      "status": "开发中",
+      "status": "整合中",
       "title": "男女外观、六职业和旧角色过渡",
-      "branch": "角色独立副本",
-      "ref": "657c33d7",
+      "branch": "codex/kh-identity-motion-1229",
+      "ref": "af74c3c4",
       "scope": [
         "src/art/fusion",
         "src/art/fusion.js",
@@ -64,12 +64,12 @@
         "@save",
         "@character"
       ],
-      "note": "与野外组已有范围交集。隔离旧档、招募、装备、阵营与属性复验，未确认上线。"
+      "note": "男女六职业、旧档补选与最终动作均已交付，已核实 456 帧。"
     },
     {
       "id": "sea",
       "owner": "秘境地图一组",
-      "status": "待整合",
+      "status": "整合中",
       "title": "流波海墟全境与三图共用资源",
       "branch": "codex/kh-mijing-map",
       "ref": "bb9fac8b",
@@ -83,12 +83,12 @@
         "src/render/battle.js",
         "@mount"
       ],
-      "note": "全境三王 6f66fd25，复烘后浏览器双职通关。高层五队八周和实体手机待验，保护两张地图的基础依赖。"
+      "note": "流波全境、凶水、玄宫与骑乘依赖已整合，地形重烘并复验。"
     },
     {
       "id": "xiong",
       "owner": "秘境调校组",
-      "status": "待整合",
+      "status": "整合中",
       "title": "凶水泽寻怪、近战和镇压",
       "branch": "codex/xiong-difficulty-1229",
       "ref": "ee438782",
@@ -100,7 +100,7 @@
     {
       "id": "tiangui",
       "owner": "秘境调校组",
-      "status": "待整合",
+      "status": "整合中",
       "title": "天柜橙装、破茧与镇压",
       "branch": "codex/tiangui-b-local",
       "ref": "1bcebcb2",
@@ -112,7 +112,7 @@
     {
       "id": "star",
       "owner": "秘境调校组",
-      "status": "待整合",
+      "status": "整合中",
       "title": "星陨奖励、自由选路与远程",
       "branch": "codex/dual-b-1229",
       "ref": "5285ff90",
@@ -124,7 +124,7 @@
     {
       "id": "palace",
       "owner": "秘境调校组",
-      "status": "待整合",
+      "status": "整合中",
       "title": "黑水跟队、驻军与手动走位",
       "branch": "codex/palace-b-1229",
       "ref": "13cffdb2",
@@ -136,14 +136,16 @@
     {
       "id": "oldlogs",
       "owner": "总控",
-      "status": "待核对",
+      "status": "整合中",
       "title": "旧正式入口定向验收手记",
       "branch": "旧主目录",
       "ref": "f6f95008",
       "scope": [
         "@oldnotes"
       ],
-      "note": "保留四档 22 行手记。版本 6e29ccedf379，不能抵新构建回归。"
+      "note": "四份旧版定向验收记录已收录。保留历史，不能抵新构建回归。"
     }
-  ]
+  ],
+  "build": "94eabe6495d2",
+  "integration": "codex/kh-integration-1229"
 }

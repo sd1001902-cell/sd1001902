@@ -413,12 +413,20 @@ const Beast = (() => {
     if(!g?.ridge)return;
     const h=habitatFor(g);
     c.save();
-    if(h)drawHerd(c,h);
+    if(h&&!Zhuolu.zones.has(h.id))drawHerd(c,h);
     if(g===game&&(action||clouds.length))groundFX(c,g);
     c.restore();
   }
   return {
     enter,leave,press,tick,floor,body,button,lift,preview,drive,
+    // 动物和巨树按各自脚点排序，树下的母鹿和羊圈外的鹿群不会被树根切断。
+    animals(g,out,vis){
+      const h=habitatFor(g);
+      if(h)for(const a of h.animals)if(vis(a.x,a.y,165))out.push([a.y,56,a])
+    },
+    animal(c,a){
+      c.save();drawHerd(c,{animals:[a],time:habitat.time});c.restore()
+    },
     get form(){return live()},
     busy:()=>!!action&&!!live(),
     label:()=>forms[form]?.name||'',

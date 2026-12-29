@@ -1,0 +1,2 @@
+# Frozen offline builds must retain the verified bytes.
+play/*.html binary

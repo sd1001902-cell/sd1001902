@@ -26,6 +26,72 @@ twGround=function(c,g){
   c.restore()
 };
 
+// 九凤的翼根会盖住站在身后的近战。先合成完整的羽翼，再在被挡的人身边
+// 柔化羽色。脚点、预警、头标和火茧仍由原来的图层绘制。
+;(()=>{
+  const active=u=>G?.tw&&u.mob==='tg_jiufeng'&&u===G.boss&&u.alive&&u.combat&&!u.m6egg;
+  // 动作画稿准备好前后都保留遮挡处理，沿用各自的脚点和缩放。
+  const paint=khBestiary.unit;
+  khBestiary.unit=function(c,x,y,d,u,r,an,t,at,dead,hit,z){
+    if(!active(u))return paint(...arguments);
+    return compose(c,x,y,u,an,z,(ctx,X,Y)=>paint(ctx,X,Y,d,u,r,an,t,at,dead,hit,z))
+  };
+  if(typeof khBeastMotion!=='undefined'){
+    const animate=khBeastMotion.unit;
+    khBeastMotion.unit=function(c,v,x,y,u,r,an,t,at,z){
+      if(!active(u))return animate(...arguments);
+      return compose(c,x,y,u,an,z,(ctx,X,Y)=>animate(ctx,v,X,Y,u,r,an,t,at,z))
+    }
+  }
+  let layer;
+  function compose(c,x,y,u,an,z,draw){
+    const bx=an?.X??x,by=an?.Y??y,h=khBossHeight(u)*z;
+    const behind=[],al=clamp(ACC/TICK,0,1);
+    let close=0;
+    for(const p of G.party){
+      if(!p.alive||p.swal>0)continue;
+      const [px,py]=W2S(lerp(p.px,p.x,al),lerp(p.py,p.y,al));
+      const dx=px-bx,dy=py-by;
+      if(Math.abs(dx)>h*.86||dy<-h)continue;
+      // 贴脸时略抬主面具，头顶读条区没有余量时保持原位。
+      close=Math.max(close,clamp((92*z-Math.hypot(dx,dy+22*z))/(42*z),0,1));
+      if(dy<=(an?.up||0)*z)behind.push({p,dx,dy})
+    }
+    const lift=Math.min(40*z*close,Math.max(0,by-h-52));
+    if(!behind.length)return draw(c,x,y-lift);
+    const scale=clamp(PXS,1.5,2),ox=Math.ceil(Math.max(h*.86,khBossWidth(u,z)*.62)),oy=Math.ceil(h*1.24);
+    const w=2*ox,height=oy+Math.ceil(h*.18),W=Math.ceil(w*scale),H=Math.ceil(height*scale);
+    if(!layer||layer.width<W||layer.height<H)
+      layer=mkCv(Math.ceil(W/64)*64,Math.ceil(H/64)*64);
+    const m=layer.getContext('2d');
+    if(!m)return draw(c,x,y-lift);
+    m.clearRect(0,0,W,H);m.save();m.scale(scale,scale);
+    draw(m,ox,oy);
+    // 抵消 anBegin 的探身和转动，让柔化区域始终跟人，不跟挥动的翅膀。
+    m.translate(ox+(an?.pvx||0),oy+lift);
+    if(an){m.scale(1/an.sx,1/an.sy);m.rotate(-an.th);m.translate(-an.pvx,0)}
+    m.globalCompositeOperation='destination-out';
+    for(const {dx,dy} of behind){
+      m.save();m.translate(dx,dy-34*z);m.scale(38*z,62*z);
+      const fade=m.createRadialGradient(0,0,0,0,0,1);
+      fade.addColorStop(0,'rgba(0,0,0,.88)');fade.addColorStop(.52,'rgba(0,0,0,.76)');fade.addColorStop(1,'transparent');
+      m.fillStyle=fade;m.fillRect(-1,-1,2,2);m.restore()
+    }
+    // 只补原先被首领遮罩隐去的姓名。让出主面具、本人和重叠队员的头顶。
+    const mx=lerp(u.px,u.x,al)+(an?.ox||0),my=lerp(u.py,u.y,al)+(an?.oy||0);
+    m.globalCompositeOperation='source-over';
+    if(G.player.alive&&dist(G.player,u)<730)for(const {p,dx,dy} of behind){
+      if(p===G.player||p.y>=my||(my-p.y)*KY+76>=h/z||Math.abs(p.x-mx)>=khBossWidth(u,1)*.44)continue;
+      const top=dy-76*z;
+      if(by+top<64||Math.abs(dx)<30*z&&Math.abs(top+h*.5+lift)<22*z)continue;
+      if(G.party.some(q=>q!==p&&q.alive&&Math.abs(q.x-p.x)*z<32&&Math.abs(q.y-p.y)*KY*z<(q===G.player?90:14)))continue;
+      txt(m,p.name,dx,top,'10px '+FONT,'rgba(226,218,200,.82)','center',2.6)
+    }
+    m.restore();
+    c.drawImage(layer,0,0,w*scale,height*scale,x-ox,y-lift-oy,w,height)
+  }
+})();
+
 const tgBosses=[7,12,15];
 function tgBossCount(q){return tgBosses.filter(zone=>q.beaten[q.bossGroups[zone]]).length}
 function tgBossName(zone){return twBossName('tiangui',zone)}

@@ -64,12 +64,16 @@ const RegionAtlas=(()=>{
  function south(g){
    const d=g.pine,z=d.zone,M=DT.maps[z],t=d.story.info(),town=Capital.active();
    const goal=dGoal(d,t.zone,t.at),here=d.p;
-   const sites=Object.entries(M.points).map(([id,p])=>({...p,id,seen:d.state.pins[z+'.'+id],
+   const sites=Object.entries(M.points).filter(([id])=>z!=='hollow'||id==='well'||d.state.pins['hollow.'+id]).map(([id,p])=>({...p,id,seen:d.state.pins[z+'.'+id],
      current:gap(here,p)<28,go:()=>walk(id,p.n)}));
    function walk(at,n){
      if(d.walk(z,at))d.toast('前往'+n+' · 推摇杆取消')
    }
    const extra=[];
+   if(z==='waste'&&Hollow.unlocked(d.state)){
+     const at=Hollow.rim();
+     extra.push({...at,id:'well-mouth',n:'枯河床 · 井沿',icon:'◇',go:()=>walk(at,'井沿')})
+   }
    if(town)for(const p of Capital.locals()){
      extra.push({id:'npc-'+p.kind,n:p.name,icon:'人',service:true,go:()=>walk(Capital.approach(p.kind),p.name)})
    }
@@ -85,7 +89,8 @@ const RegionAtlas=(()=>{
      const p=people.find(o=>o.k===a.id);
      if(p&&p.name!==a.n)a.caption=p.name
    }
-   return {title:M.n,me:here,lim:{x0:0,y0:0,x1:M.w,y1:M.h},ratio:M.w/M.h,bg:DArt.preload(z),sites,extra,
+   return {title:M.n,me:here,lim:{x0:0,y0:0,x1:M.w,y1:M.h},ratio:M.w/M.h,bg:z==='hollow'?HollowLand.image():DArt.preload(z),sites,extra,
+     terrain:z==='hollow'?c=>HollowLand.map(c,d):null,
      goal,goalName:t.zone!==z?goal?.n:t.title,route:d.trip?d.road.slice(d.roadIdx):[],dest:d.trip?dGoal(d,d.trip.zone,d.trip.at):null,
      locked:()=>d.fight.info().battle,foePoint:u=>({x:u.x/d.K,y:u.y/d.KY}),
      snap(p){const a=DT.snap(z,p.x,p.y);return gap(p,a)>24?null:a},move:walk}
@@ -173,7 +178,8 @@ const RegionAtlas=(()=>{
        const origin=pixel({x:0,y:0});
        for(let x=origin.x%tw-tw;x<w;x+=tw)for(let y=origin.y%th-th;y<h;y+=th)c.drawImage(m.tile,x,y,tw+.6,th+.6)
      }
-     if(bg&&(bg.naturalWidth||bg.width))c.drawImage(bg,tl.x-dx*w*scale,tl.y-dy*h*scale,w*scale*(1+dx*2),h*scale*(1+dy*2));
+     if(m.terrain){c.save();c.translate(tl.x,tl.y);c.scale(w*scale/m.lim.x1,h*scale/m.lim.y1);m.terrain(c);c.restore()}
+     else if(bg&&(bg.naturalWidth||bg.width))c.drawImage(bg,tl.x-dx*w*scale,tl.y-dy*h*scale,w*scale*(1+dx*2),h*scale*(1+dy*2));
      else {c.fillStyle='#efdbac';c.font='14px '+FONT;c.textAlign='center';c.fillText(bg?.complete?'地图未能载入':'正在展开地图…',w/2,h/2)}
      const player=pixel(me),blocks=[player],tags=[];
      const inside=p=>p.x>=1&&p.x<=w-1&&p.y>=1&&p.y<=h-1;

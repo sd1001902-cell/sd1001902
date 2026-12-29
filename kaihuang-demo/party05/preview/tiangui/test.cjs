@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),chec
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const game=read('../../index.html').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(game,'未找到 05 入口');
-const modules=['habitat.js','terrain.js','geometry.js','encounters.js','movement.js','swim.js'].map(read).join('\n');
+const modules=['habitat.js','terrain.js','geometry.js','encounters.js','movement.js','focus.js','swim.js'].map(read).join('\n');
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},
   insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
   insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
@@ -20,7 +20,7 @@ const week=Number(process.argv.find(a=>a.startsWith('--week='))?.slice(7)??0);
 check.ok(Number.isInteger(week)&&week>=0&&week<4,'--week 取 0 至 3');
 const init=`Date.now=()=>Date.UTC(2026,11,${29+7*week},8);let seed=${371+week};Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);\n`;
 const src=game.replace('/* party05-end */',()=>modules+'\n('+exercise.toString()+')();');
-new vm.Script(init+src,{filename:'tiangui-engine.js'}).runInNewContext(env,{timeout:180000});
+new vm.Script('((Math,Number,Date,Set,Array,Object)=>{'+init+src+'\n})(Math,Number,Date,Set,Array,Object)',{filename:'tiangui-engine.js'}).runInNewContext(env,{timeout:180000});
 
 function exercise(){
   loadGame();
@@ -77,8 +77,9 @@ function exercise(){
         if(z&&!q.destination){
           const i=selectPacks&&k.sup<KS_NEED?wanted[bosses.length].find(i=>!q.beaten[i]):null;
           const goal=q.packs[i??q.bossGroups[z]].find(e=>tgCanPull(g,e));
-          if(!goal)throw Error('指定目标不可达 '+z+' / '+i);
-          tgTarget(goal);g.input.target=goal.id;cmds++
+          // 退战归位的首领暂不可选，按原时间上限等它归位。其他不可达情况仍立即报错。
+          if(goal){tgTarget(goal);g.input.target=goal.id;cmds++}
+          else check.ok(q.packs[i??q.bossGroups[z]].some(e=>e.alive&&e.reset),'指定目标不可达 '+z+' / '+i)
         }
       }
       step();twContext(g);
@@ -102,6 +103,7 @@ function exercise(){
     check.ok(tally.m6egg>=1&&tally.m6scorch>=1&&tally['九首环顾']>=1);
     check.equal(tally.clear,3);check.equal(tally.ksDone,1);
     check.equal(tgNearbyPack(g),null);
+    if(autoRun||selectPacks||walk&&(snow||bridge))check.ok(progress[2]>=80&&progress[2]<=100,'正常路线上九凤破茧时镇压应在 80% 至 100%');
     if(progress[2]<100)check.ok(supplements>0,'尾王后未补怪');
     if(autoRun)check.equal(cmds,0);
     else check.deepEqual(bosses,order);
@@ -110,7 +112,7 @@ function exercise(){
   }
   const initial=start(),patrol=initial.units.filter(e=>e.xgPath);
   check.equal(rooms.length,14);check.equal(groups.length,26);
-  check.equal(groups.reduce((n,g)=>n+g[3],0),29400);
+  check.equal(groups.reduce((n,g)=>n+g[3],0),33600);
   let paths=0;
   function route(a,b,label){
     for(const p of [a,b])check.ok(twFind(initial,...p)>=0&&!tgSolid(...p),label+' 脚点不可走');

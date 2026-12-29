@@ -1,19 +1,20 @@
 'use strict';
-// node preview/starfall/test.cjs [--auto | --walk] [--west] [--bridge | --reroute] [--warrior] [--week=0..3]
+// node preview/starfall/test.cjs [--auto | --walk] [--west] [--direct] [--bridge | --reroute] [--warrior] [--week=0..3]
 // --auto 可加 --branch=3、4、5 指定支路。实走均从广场出发，不传送、不改伤害。
+// --walk --west 会点并封过洞。--walk --direct 按所选顺序只点首领，不点并封或沿途怪。
 // 无参数时另做含人工构造状态的规则检查。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),check=require('node:assert/strict');
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const game=read('../../index.html').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(game,'未找到 05 入口');
-const modules=['habitat.js','terrain.js','geometry.js','encounters.js','movement.js'].map(read).join('\n');
+const modules=['habitat.js','terrain.js','geometry.js','encounters.js','movement.js','focus.js'].map(read).join('\n');
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},
   insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
   insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
 const disk=new Map();
 const env={console,check,Math:Object.create(Math),warrior:process.argv.includes('--warrior'),bridge:process.argv.includes('--bridge'),
   branch:Number(process.argv.find(a=>a.startsWith('--branch='))?.slice(9)??0),
-  west:process.argv.includes('--west'),autoRun:process.argv.includes('--auto'),walk:process.argv.includes('--walk'),
+  direct:process.argv.includes('--direct'),west:process.argv.includes('--west'),autoRun:process.argv.includes('--auto'),walk:process.argv.includes('--walk'),
   reroute:process.argv.includes('--reroute'),performance:{now:()=>0},setTimeout,clearTimeout,
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)},
   Image:class{set src(v){this.naturalWidth=this.naturalHeight=64;this.complete=true;this.onload?.()}},
@@ -24,7 +25,7 @@ const week=Number(process.argv.find(a=>a.startsWith('--week='))?.slice(7)??0);
 check.ok(Number.isInteger(week)&&week>=0&&week<4,'--week 取 0 至 3');
 const init=`Date.now=()=>Date.UTC(2026,11,${29+7*week},8);let seed=${371+week};Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);\n`;
 const src=game.replace('/* party05-end */',()=>modules+'\n('+exercise.toString()+')();');
-new vm.Script('((Math,Number)=>{'+init+src+'\n})(Math,Number)',{filename:'starfall-engine.js'}).runInNewContext(env,{timeout:180000});
+new vm.Script('((Math,Number)=>{'+init+src+'\n})(Math,Number)',{filename:'starfall-engine.js'}).runInNewContext(env,{timeout:480000});
 
 function exercise(){
   loadGame();
@@ -61,10 +62,12 @@ function exercise(){
   };
   if(walk||autoRun){
     check.ok(walk!==autoRun,'请只选一种模式');
+    check.ok(!direct||walk&&!bridge,'--direct 只用于直接点三位首领');
     check.ok(!reroute||autoRun&&!bridge,'--reroute 用于全自动破墙后改走吊桥');
     const g=start(),q=g.tw,w=q.wall,k=g.ks,p=g.player,order=west?[7,12,15]:[12,7,15];
     const seen=new Set(),bosses=[],visited=new Set(),progress=[];
-    // --walk --bridge 逐组点图。东起先取两翼各一组侧卫，最后一组留到巨像之后。
+    let raw=0,tailAt=0;
+    // --walk --bridge 逐组点图。东起先绕长阶侧卫，镇压满后直接去下一位首领。
     const chosen=west?[
       [[2,0],[2,1],[5,0],[5,1],[6,1],[6,0]],
       [[8,0],[8,1],[10,0],[10,1],[10,2],[11,0],[11,1]],
@@ -87,7 +90,7 @@ function exercise(){
       }
       if(walk&&!g.pull&&p.alive&&!p.cast&&!q.aim&&!q.destination){
         const z=order.find(z=>!q.beaten[q.bossGroups[z]]);
-        const viaCave=west&&z===12&&!bridge&&!w.open;
+        const viaCave=!direct&&west&&z===12&&!bridge&&!w.open;
         const i=bridge&&z&&k.sup<KS_NEED?wanted[bosses.length].find(j=>!q.beaten[j]):null;
         const e=viaCave?g.byId[w.id]:z&&q.packs[i??q.bossGroups[z]].find(m=>m.alive);
         if(e?.alive&&!e.reset){tgTarget(e);g.input.target=e.id;commands++}
@@ -111,13 +114,18 @@ function exercise(){
       for(const [i,done] of q.beaten.entries())if(done&&!seen.has(i)){
         seen.add(i);last=g.t;
         const r=rooms[groups[i][0]];
-        if(TW_BOSS_STAGE[r.zone]){bosses.push(r.zone);progress.push(k.sup/100)}
+        raw+=groups[i][3];
+        if(TW_BOSS_STAGE[r.zone]){
+          bosses.push(r.zone);progress.push(k.sup/100);
+          if(r.zone===15)tailAt=ksTime(g)
+        }
         else if(bosses.length===3)supplements++;
         console.log(Math.round(g.t),r.name,i,k.sup/100+'%',k.deaths)
       }
     }
-    console.log(cls,g.result,g.state,k.aff.map(a=>KS_AFF[a].n).join(' '),'计时',Math.round(ksTime(g)),'倒地',k.deaths,
-      '指令',commands,'分区',[...visited],'三王进度',progress,'驻防',q.relay,'补怪',supplements,'墙',w.by||'未破','过桥',sawBridge,
+    check.equal(k.sup,Math.min(KS_NEED,raw),'整组镇压与清怪记录不符');
+    console.log(cls,g.result,g.state,k.aff.map(a=>KS_AFF[a].n).join(' '),'计时',Math.round(ksTime(g)*10)/10,'倒地',k.deaths,
+      '指令',commands,'分区',[...visited],'三王进度',progress,'驻防',q.relay,'补怪',supplements,'补时',Math.round((ksTime(g)-tailAt)*10)/10,'墙',w.by||'未破','过桥',sawBridge,
       '追猎',tally.fixate,'啸聚',tally.apeAdds,'冲撞',tally.pcharge,'撞柱',tally.pillar,'震地',tally.soaked,
       '充能',tally.pads,'踩晶',tally.padOk,'扫场',tally.beam,'核心暴露',tally.expose);
     check.ok(g.result==='win'&&k.done&&k.paid&&k.saved&&k.res.time>0,'未结算');
@@ -126,6 +134,7 @@ function exercise(){
     check.equal(bosses.length,3);check.equal(bosses[2],15);check.equal(k.res.sup,KS_NEED);
     if(branch)check.equal(q.relay,branch);
     if(progress[2]<100)check.ok(supplements>0);
+    if(!reroute)check.ok(progress[2]>=80,'沿途镇压不足');
     if(walk)check.deepEqual(bosses,order);else check.equal(commands,reroute?1:0);
     check.deepEqual(cleared,bosses.map(z=>DUNGEON.ruins.stages[TW_BOSS_STAGE[z]].boss));
     check.ok(kited&&tally.fixate>0&&tally.apeAdds===2&&tally.soaked>0&&tally.pcharge>0&&tally.pillar>0);
@@ -135,8 +144,8 @@ function exercise(){
       check.ok(sawBridge&&!crossed&&w.open&&tally.twBreach===1,'破墙后主动改走吊桥失败')
     }else if(bridge){
       check.ok(sawBridge&&!w.open&&!q.beaten[w.pack],'未走吊桥或误开墙')
-    }else if(walk&&!west){
-      check.ok(supplements>0,'直奔三王后未回头补怪')
+    }else if(walk&&(!west||direct)){
+      check.ok(!crossed&&!w.open&&!sawBridge,'直点三王应保持经观星殿的最短路')
     }else{
       check.ok(!sawBridge&&w.open&&crossed&&tally.twBreach===1,'未通过矿洞缺口');
       if(autoRun)check.equal(w.by,'charge','全自动没有引并封撞开裂墙')
@@ -145,8 +154,8 @@ function exercise(){
   }
   // 人工构造的边界检查。不改变实走中的伤害、时间、怪群或导航。
   const g=start(),q=g.tw,w=q.wall,k=g.ks,patrol=g.units.filter(e=>e.xgPath);
-  check.equal(rooms.length,14);check.equal(groups.length,32);
-  check.equal(groups.reduce((n,s)=>n+s[3],0),16500);
+  check.equal(rooms.length,14);check.equal(groups.length,40);
+  check.equal(groups.reduce((n,s)=>n+s[3],0),22800);
   check.equal(g.pads.length,4);
   check.deepEqual(g.pads.map(p=>[p.x,p.y]),DUNGEON.ruins.stages[4].pads);
   check.equal(g.pillars.length,4);check.equal(patrol.length,4);

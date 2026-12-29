@@ -27,8 +27,8 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
     person(w(1113,711),'断木下的船工','扶起船工','“本来只想送一趟木料。他们说西陆扣了水，可你看，这些桶从里头就裂开了。”','检查水桶'),
     clue(w(959,846),'逆着走的水滴','查看桶底','桶底一道新刻痕，从东边的山一直划向落星驿。残水凝成蓝珠，逆坡滚走了。','带回一滴水')
   ],
-  7:[person(w(718,901),'两封互相矛盾的信','听双方证词','两封信各指一岸偷水。落款相隔三年，竟有同一个错字。','对照信纸'),
-    clue(w(689,808),'纸里的沙','辨认纸浆','村里做纸用麦秆或竹子，信纸里却全是盐晶。都说亲眼看见了，可两个人都没去过河床。','先去找人','向另一方宣战','同一批假信在挑起争端。')],
+  7:[person(w(718,901),'两封互相矛盾的信','听双方证词','两封信各指一岸偷水，落款相隔三年，竟有同一个错字。纸浆还掺了河床上的盐晶。','对照信纸'),
+    null],
   8:[team(w(365,734),'灰鬃前哨',3,[['wolf','juru'],['wolf','wolf']],'小狼守着侧坡，留意背后'),
     clue(w(269,640),'没有血的狼窝','辨认巢穴','巢里压着湿漉漉的小旗，周围却没有半块残肉。灰鬃正叼着最后一个水囊往幼崽身边拖。','留一口给它们','','','paw')],
   9:[person(w(964,714),'车队的最后一道弯','帮忙稳住车轮','孩子躲在车底。先把外圈的兽群赶远一点，别让车上的盐桶滚下来。','我守在外面'),
@@ -40,11 +40,11 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
     either(w(745,648),'两面旗帜','安葬士兵','他们穿着不同的军衣，最后却倚在同一块岩石上。你选择留下怎样的墓记？','并排立两面旗','只刻下名字','memorial'),
     team(w(650,689),'裂口下的水兽',5,[['huashe','wolf'],['d_shuima','xingxing']],'清理堵在浅井旁的水兽'),
     clue(w(807,616),'低处的风','查看泥痕','沙坑里竖着三根陶管。两根正在往外吹沙，只有一根周围结了湿泥。','敲有湿泥的管子','敲扬沙的管子','有水的陶管才能传回哨音。'),
-    wheel(w(771,536),'合泉星盘',['舟','月','舟','麦'],'船家记水势的口诀还刻在石壁上。渡船、月升、再渡船，天亮收麦。')],
+    clue(w(771,536),'井口的水声','伏地听水','沙下传来一长一短两次击桨。灰沙下有一枚湿透的木牌，上面刻着一条缺了尾巴的银鱼。','记住这条鱼','','','boat')],
   13:[either(w(715,483),'营地前的两条路','观察哨兵','正门有重甲护卫和弩手。走侧面，也许能在他们发出信号前卸掉警铃。','潜入后帐','突破正门','breach')],
   15:[person(w(749,383),'没有回声的山谷','解救俘虏','两个村的俘虏都在凿石。他们凿出的沟渠只有一个出口，通往陨星坠下的地方。','查看分水图'),
     team(w(843,370),'古道上的伏兵',7,[['robber','xbow'],['zealot','hpriest']],'护送工匠，优先打掉祭司'),
-    wheel(w(735,322),'失落的门环',['月','日','麦','舟'],'把刻着夜尽、日出、麦熟、船归的门环依次对正。'),
+    clue(w(735,322),'失落的门环','敲响门环','第一声回响在山里，第二声却从断拱下面传来。有人拿石头敲桥墩，一直没放弃。','循声救人','','','bell'),
     person(w(816,278),'门里与门外','询问老矿工','“烛渊用整条河喂一颗星。先救门外的人，或到八级组队进门打石像。”','点亮路标')],
   16:[clue(w(928,319),'断拱之下','检查缆索','第一股水冲倒了旧桥，桥下的车厢还亮着灯。一根麻绳在树枝间绷得笔直。','收紧绳索'),
     team(w(1081,354),'桥头的争夺',8,[['bibi','xingxing'],['yonghe','bibi']],'分开处理两侧的攀爬兽'),
@@ -52,7 +52,7 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
   17:[team(w(982,504),'桥墩外侧',8,[['xingxing','bibi'],['yonghe'],['xingxing','xingxing']],'从下游绕回桥头，逐批击退攀爬兽'),
     person(w(1058,449),'不肯上岸的孩子','握住小手','“娘在木筏上。她说，先送我来，她就回去救另一边的人。” 孩子指了指断掉的桥桩。','沿桥墩寻找')],
   18:[clue(w(1124,389),'谁系的绳结','查看绳扣','绳尾穿了个死结，另一头还扣在木筏上。先把筏子固定在桥上，再去解开旧绳。','先系新绳','割掉死结','旧绳是木筏唯一的支点。'),
-    wheel(w(990,359),'悬桥的配重',['日','月','月','舟'],'铜牌上写着「一轮太阳，两弯月，载得一船人」。调整配重，让绳桥落下。')],
+    clue(w(990,359),'悬桥的配重','松开配重','系紧的新绳兜住了木筏。横梁稳住，困在桥洞里的孩子终于肯松开双手。','把孩子抱上来','','','rope')],
   19:[person(w(874,291),'救回来的舟子','登上北岸',C.help===1?'那位母亲接过孩子。“我认得你的手法。你救了我一家，我带你沿古道找到烛渊。”':'撤离的车队派回了两名船夫，在古道边掀开一块旧石板，下面刻着通往封环的顺序。','查探古道'),
     team(w(659,190),'北岸残军',9,[['zealot','xbow'],['hpriest','zealot']],'保护引路的舟子，优先打断施法'),
     clue(w(514,148),'观潮人的木牌','辨认水线','最早的水线比石桥高了整整一人。碑上记着，封环要借上游的水压才能合拢。','寻找旧河碑'),
@@ -94,8 +94,8 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
    person(w(806,470),'两个名字，半张遗书','翻动石片','斥候从井后递来半页遗书。“早有人识破了假信，另一半在对岸。”','找到另一半'),
    lead(987,547,'只有一人能过的栈道','铁索已经锈断。有人能把守卫引到下游，也可以在石滩接应同伴，沿短路夺回信件。','石滩掩护','引开守卫','ford'),
    scene(1030,616,'争渡',5,[['robber','xbow'],['acolyte','juru']],'保护过河的斥候',()=>C.ford===2?[['zealot'],['xbow','robber']]:null),
-   clue(w(1131,536),'一分为二的遗书','合上撕口','“那边若先断水，就让孩子来我井里打。”信封上的蓝指印和假军令一样。','把遗书放回信封'),
-   person(w(992,475),'斥候的名字','解除误会','斥候一直替对岸送平安信。“井底同时映出日月时，你就能看见暗渠。”','去看两盏灯'),
+   clue(w(1131,536),'一分为二的遗书','合上撕口','“那边若先断水，就让孩子来我井里打。”信封上的蓝指印和假军令一样。','把遗书交还送信的斥候'),
+   null,
    scene(883,593,'截信的猎手',5,[['xbow','huashe'],['robber','zealot']],'拦下携带伪令的追兵')
  );
  mainRoad[13].unshift(
@@ -108,7 +108,7 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
    person(w(731,376),'两条撤离路线','安排撤离','工匠画出绕路和直进的路线。“要救祭坛上的人，先切断抽水铜管。”','带上两张图')
  );
  mainRoad[19].splice(1,0,
-   person(w(703,211),'夜里的烽火','解读烽烟','北汊的灯火从三座桥头依次亮起。井边的守夜人说，旧河道的烽火只用于求援。有人趁大家都在救人的时候，偷偷把上游堵死了。','循着烟往北汊走'),
+   null,
    lead(509,187,'还亮着的渔灯','滩头有一条漏水的船。减轻重量就能渡过最浅的一段，也能把舱板拆下来铺在泥上。','下船铺路','卸货渡水','ferry'),
    scene(345,137,'船上的守夜人',9,[['d_shuima','xuangui'],['shengyu','qitu']],'保护船头的守夜人',()=>C.ferry===2?[['xingxing','shengyu'],['d_shuima','acolyte']]:null),
    clue(w(233,173),'天亮前的灯语','检查灯芯','灯罩只有三面透明，朝陆地的一面被烟熏黑。求援信号来自水上，并非山里的村庄。','沿滩寻找','进入山里','灯罩朝山的那面没有透光。'),
@@ -194,6 +194,16 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
     team(w(673,196),'沉碑上的水兽',9,[['xuangui'],['d_shuima','shengyu']],'把水兽引离旧碑'),
     clue(w(498,152),'孤零零的半个字','对照石模','有一道斜线朝左上，一道斜线朝右下。镜中线头朝右上，正好指向旧桥。','找桥头的石模'),
     team(w(535,94),'桥下的阴影',9,[['shengyu','qitu'],['xuangui','d_shuima']],'救下渡桥的抄录人')],
+   beacon:[
+    clue(w(671,154),'岸上有两串湿脚印','看清来路','一串脚印通向浅滩，另一串绕到挂着渔灯的树下。有人趁涨水在两边埋伏。','隐蔽接近','','','paw'),
+    scene(743,136,'芦苇里的埋伏',9,[['xbow','robber'],['xbow','zealot']],'灯照着滩头，先打持弩的伏兵',()=>s.beacon===2?[['d_shuima','xuangui'],['shengyu','qitu']]:null),
+    person(w(839,103),'沿岸报信的人','护住火种','“我用湿布裹住最后一根灯芯。黑色的芦苇漂到东桥，水底有一张网！”','把火种送到东桥'),
+    team(w(903,157),'网下挣扎的水兽',9,[['xuangui','shengyu'],['d_shuima','qitu']],'把水兽引出拦河网，照看船尾')],
+   firstSail:[
+    team(w(1020,123),'被冲散的篙手',9,[['zealot','hpriest'],['xbow','acolyte']],'赶走截船的祭徒，打断祭司'),
+    clue(w(1112,98),'藏在篙孔里的引线','拆除火绳','火绳绕过浸水的缆桩，直通岸边一桶松脂。船头有个孩子在拼命指着那只桶。','浸湿火绳，推走松脂桶','','','rope'),
+    {...team(w(1183,144),'最后一个截船人',9,[['robber','xbow'],['hook']],'清掉弩手，再侧身躲开沉钩的飞钩'),captain:'截船人 · 沉钩'},
+    person(w(1214,127),'黑芦苇的来处','拉起篙手','篙手掰开一截黑芦苇，露出一圈蓝色盐霜。“上游已经清了。这东西，是从青岚泽漂回来的。”','带上这截黑芦苇')],
    northBoat:[
     clue(w(391,213),'断枝朝向上游','寻找船工鞋印','灌木枝朝水面折下，根部还拴着一条半湿的麻绳。地上的脚印是一大一小。','沿麻绳找人','','','paw'),
     team(w(307,163),'急流边的足迹',9,[['d_shuima','xuangui'],['shengyu','d_shuima']],'救下被困在上游的船工'),
@@ -216,7 +226,10 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
  }
  function current(){
    const t=segment();if(!t)return;
-   const ix=D[t[0]]||0,v=t[1][ix];
+   // 略过已在前一站讲过的往返步骤，保留旧的序号和打到一半的波次。
+   let ix=D[t[0]]||0;
+   while(t[1][ix]===null)ix++;
+   const v=t[1][ix];
    if(v)return {k:t[0],n:ix,v,uid:t[0]+'/'+ix,z:s.i<6?home:W}
  }
  function next(id){
@@ -226,7 +239,7 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
    if(trial){
      const won=R.wins[uid]||0;
      const target=liveTag.startsWith('road/'+uid+'/')&&group.find(e=>!e.gone&&e.hp>0);if(target)at={x:target.x,y:target.y};
-     desc=v.desc+' · '+(won+1)+'/'+v.groups.length
+     desc=(a.side==='beacon'&&v.variant?.()?'水兽扑向暗岸，守住船灯':v.captain&&won?'侧移躲开沉钩的飞钩':v.desc)+' · '+(won+1)+'/'+v.groups.length
    }else if(v.order)desc='复位星盘 · '+(R.dial?.[uid]||0)+'/'+v.order.length;
    else desc+=(z===home?' · 村庄见闻':' · 消失的河流');
    if(trial&&s.track&&s.track!=='main')goal='';
@@ -294,7 +307,9 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
     const tag='road/'+a.uid+'/'+n,aim=a.v.at;
     for(let j=0;j<pack.length;j++){
       const at=offset(a.z,aim,j?16:-11,n%2?11:-12);
-      const spawn=t=>d.fight.spawnTrial({id:pack[j],lv:a.v.lv,at:t,tag,dmgK:pack.length>1?.62:.86});
+      const captain=a.v.captain&&n===a.v.groups.length-1;
+      const spawn=t=>d.fight.spawnTrial({id:pack[j],lv:a.v.lv,at:t,tag,
+        name:captain?a.v.captain:undefined,hpK:captain?1.35:1,dmgK:pack.length>1?.62:.86});
       const m=spawn(at)||spawn(aim);
       if(m)group.push(m)
     }
@@ -312,11 +327,19 @@ function Basin8(d,{main,offset,near,home,seal,first,rescue,trace}){
           jewel(x+Math.sin(t)*16,y+Math.cos(t)*9,n%4===j?'#fcdfa1':'#9bc6cb',2.75)
         }
         word(x,y-2,v.order[n]||'星','#fbebc8',8)
+      }else if(v.kind==='boat')littleBoat(q,true);
+      else if(v.kind==='rope'||v.kind==='bell'){
+        path([x-9,y-2,x-9,y-20,x+9,y-20,x+9,y-2],'#432e20',3.6);
+        path([x-9,y-2,x-9,y-20,x+9,y-20,x+9,y-2],'#b09164',2.2);
+        if(v.kind==='bell')lantern(x,y-11,'#bc7e46');
+        else for(let k=0;k<4;k++)oval(x,y-10+k*2,7,4,'','#d5b27c',1.2)
       }else if(v.kind==='npc'){
         d.person(c,x,y,'priest',seal?'human':'qingqiu',x>p.x?-1:1,false,.94);
         jewel(x,y-38,'#ffc364',3.3)
       }else if(v.kind==='paw'){for(let j=-1;j<3;j++)paw({x:x+9*j,y:y+j*5+(j%2)*3})}
-      else if(v.kind!=='fight')folio(q,true);
+      else if(v.kind==='fight'){
+        if(!liveTag)for(let j=0;j<3;j++)paw({x:x-22+j*8,y:y+8-j*4})
+      }else folio(q,true);
     }
     if(z!==W)return;
     if(s.i>11){

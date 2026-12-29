@@ -190,7 +190,7 @@ function ring(x, y, r0, r1, life, col, w) { FX.rings.push({ x, y, r0, r1, t: 0, 
 function beam(a, b, col, life) { FX.beams.push({ a, b, col, t: 0, life: life || .3 }) }
 // 世界坐标的挂点。只在贴到画布时使用 W2S，镜头缩放、震动和纵深各计一次。
 function khFxBodyScale(r,look){
-  return (r.rise?r.seatScale||.8:1)*FIG.mountLeg(look)/(96*.205)
+  return (r.rise?r.seatScale||1:1)*FIG.mountLeg(look)/(96*.205)
 }
 function khFxAnchor(u,al=1,height=34,emit=false){
   const x=lerp(u.px??u.x,u.x,al),y=lerp(u.py??u.y,u.y,al);
@@ -664,13 +664,14 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   if (hasBuff(u, 'evade')||khOrGhost(G,u)) c.globalAlpha = .55;      /* 闪避、牧师的灵体（render/orange-guard.js）：人变淡 */
   if(u===G.player&&CH?.khBossWear)o.bpWear=bpTrim(CH);
   const ride=khRider(G,u);
+  const body=u.khSu?khSuCanvas.body(G,u):1;
   if(ride){
     if(selfMark)o.s*=selfMark.scale;
-    o.world=true;o.run=khRideSpeed(G,u)>1;o.anchor=r;
+    o.world=true;o.riderScale=body;o.run=khRideSpeed(G,u)>1;o.anchor=r;
     r.rise=khDrawRider(c,X,Y,L,o,ride);
   }else{
     r.rise=0;
-    if(u.khSu)o.s*=khSuCanvas.body(G,u);
+    o.s*=body;
     if((G.kind==='dungeon'||G.kind==='bg'||G.kind==='arena')&&u!==G.player&&u.team===G.player.team&&u.kind==='bot'){
       o.raidPose=r;o.raidId=u.id;o.raidLite=true
     }
@@ -970,7 +971,7 @@ function render(G, al) {
   if (G.kind === 'bg') drawBgTop(c, G, t, al);      /* 战场：头顶的名字和血条、烽火、倒计时（66_bg.js） */
   drawSys(c, G, t);
   tal2Draw(c, G, t);      /* 天赋第二层以后：朱雀、镇岳、头顶的状态字（42_tal2fx.js） */
-  if (!khSampleLift(c,selfMark,behindBoss)&&behindBoss) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = khOrGhost(G,P)?.5:.85; khDrawRider(c, X, Y, heroLook(P), { cue:khSkillPose(G,P,r,al),world:true,run:khRideSpeed(G,P)>1,s: Z*(selfMark?.scale||1), a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: khSwingTime(P,r,P.actT+(G.state === 'play' ? al*TICK : 0)) },khRider(G,P)); c.globalAlpha = 1; c.strokeStyle = inDanger?'#ff5141':'#ffdc7b'; c.lineWidth = inDanger?3.4:2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
+  if (!khSampleLift(c,selfMark,behindBoss)&&behindBoss) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = khOrGhost(G,P)?.5:.85; khDrawRider(c, X, Y, heroLook(P), { cue:khSkillPose(G,P,r,al),world:true,riderScale:P.khSu?khSuCanvas.body(G,P):1,run:khRideSpeed(G,P)>1,s: Z*(selfMark?.scale||1), a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: khSwingTime(P,r,P.actT+(G.state === 'play' ? al*TICK : 0)) },khRider(G,P)); c.globalAlpha = 1; c.strokeStyle = inDanger?'#ff5141':'#ffdc7b'; c.lineWidth = inDanger?3.4:2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
   if(G.khProc&&P.alive&&!(P.swal>0))khHeroFlare(c,G,P,al,t);
   for(let i=FX.beams.length-1;i>=0;i--){
     const b=FX.beams[i];b.t+=dt;
@@ -1008,16 +1009,17 @@ function render(G, al) {
         if (u.bc && u.bc.id === 'cast') { const p = u.bc.t / u.bc.dur, ok = u.bc.intr; c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(X - 26, top + 7, 52, 7); c.fillStyle = ok ? '#8a62d8' : '#6a6258'; c.fillRect(X - 25, top + 8, 50 * p, 5); c.font = '600 9px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(u.bc.n, X, top + 23); c.fillStyle = ok ? '#e8dcff' : '#c8c0b0'; c.fillText(u.bc.n, X, top + 23) } }
       else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; c.font = (u.elite ? '600 ' : '') + '9.5px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.75)'; const s = (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级'; c.strokeText(s, X, top + 4); c.fillStyle = u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd'; c.globalAlpha = .82; c.fillText(s, X, top + 4); c.globalAlpha = 1 }
     }
-    else if (u === P) { if(selfMark)continue; const PL = heroLook(P), yy = Y - (rs(P).rise||0) - (rs(P).rise?(P.race==='kuafu'?.773:.837):1) * (FIG.height(PL.B) + FIG.top(PL) * .3 + 12) * Z * FIG_K + Math.sin(t * 4) * 2; /* 自己头顶的金箭头：0.4 换画法后按旧身高算成空的，一直没画出来 */ c.fillStyle = '#ffd766'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - 5.5, yy - 7); c.lineTo(X + 5.5, yy - 7); c.lineTo(X, yy); c.closePath(); c.fill(); c.stroke() }
+    else if (u === P) { if(selfMark)continue; const PL = heroLook(P), r=rs(P), yy = Y - (r.rise||0) - (r.rise?r.seatScale:1) * (FIG.height(PL.B) + FIG.top(PL) * .3 + 12) * Z * FIG_K + Math.sin(t * 4) * 2; /* 自己头顶的金箭头：0.4 换画法后按旧身高算成空的，一直没画出来 */ c.fillStyle = '#ffd766'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - 5.5, yy - 7); c.lineTo(X + 5.5, yy - 7); c.lineTo(X, yy); c.closePath(); c.fill(); c.stroke() }
     else {
       // 隐去被首领挡住的普通队友姓名，点名、减益等机制标记仍单独绘制。
-      const dy=mask?(mask.y-u.y)*KY+76:0;
-      const hidden=mask && u.y<mask.y && dy>0 && dy<mask.h && Math.abs(mask.x-u.x)<mask.w*.44;
+      const r=rs(u),sx=r.rise?r.seatX:0,sy=76*Z+(r.rise||0);
+      const dy=mask?(mask.y-u.y)*KY+sy/Z:0;
+      const hidden=mask && u.y<mask.y && dy>0 && dy<mask.h && Math.abs(mask.x-u.x-sx/Z)<mask.w*.44;
       const nearJaw=G.crownClimb&&crownSiege.active(G)&&G.crownClimb.phase!=='waiting'&&u.y<-985&&Math.abs(u.x-5850)<370;
-      if(!hidden&&!nearJaw&&!(crownAerie.active(G)&&Math.abs(u.x-5850)<485&&u.y<-615))mateNames.push({id:u.id,name:u.name,x:X,y:Y-76*Z});
+      if(!hidden&&!nearJaw&&!(crownAerie.active(G)&&Math.abs(u.x-5850)<485&&u.y<-615))mateNames.push({id:u.id,name:u.name,x:X+sx,y:Y-sy});
       if(hasBuff(u,'dot')){
-        c.font='10px '+FONT;c.fillStyle='#b58cf0';c.fillText('中毒',X,Y-88*Z);
-        occupied.push({x:X,y:Y-88*Z,half:12})
+        c.font='10px '+FONT;c.fillStyle='#b58cf0';c.fillText('中毒',X+sx,Y-sy-12*Z);
+        occupied.push({x:X+sx,y:Y-sy-12*Z,half:12})
       }
     }
   }
@@ -1530,7 +1532,7 @@ function khSampleBeacon(c,G,tag,slope,inDanger){
   let top=tag.top;
   if(r.rise){
     const L=heroLook(P);
-    top=tag.y-r.rise-(P.race==='kuafu'?.773:.837)*(FIG.height(L.B)+FIG.top(L)*.34+5)*VIEW.z*tag.scale*FIG_K;
+    top=tag.y-r.rise-r.seatScale*(FIG.height(L.B)+FIG.top(L)*.34+5)*VIEW.z*tag.scale*FIG_K;
   }
   const [hx,hy]=khSamplePoint(tag.x,top,slope);
   // 本轮 HUD 和画布使用相同的插值与镜头倾角。只留渲染记录，不写角色状态。

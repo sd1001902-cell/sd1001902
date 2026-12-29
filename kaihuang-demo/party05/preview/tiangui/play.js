@@ -54,9 +54,10 @@ khRetreatPrompt=function(){
 ksShowResult=function(){
   const g=G,k=g.ks;
   ksPayNow(g);PAUSED=true;HUD.mapBig=false;khReleaseControls();
+  const result=k.res.inTime?'限时通关':k.res.time-k.limit<1?'超时通关（不足 1 秒）':'超时通关';
   popup('北极天柜 · 天门破晓',
     '<div class="note">巴蛇、龙螭、九凤均已击败<br>发现地标 '+g.tw.discovered.size+' / '+rooms.length+
-    '　镇压 '+tgPercent(k)+'%<br><b>'+(k.res.inTime?'限时通关':'超时通关')+'</b>　'+ksMMSS(k.res.time)+' / '+ksMMSS(k.limit)+'　倒地 '+k.deaths+
+    '　镇压 '+tgPercent(k)+'%<br><b>'+result+'</b>　'+ksMMSS(k.res.time)+' / '+ksMMSS(k.limit)+'　倒地 '+k.deaths+
     ' 次<br>本次为独立试玩，不保留战绩。</div>',
     [{t:'再次挑战',big:1,fn:tgReset},tgSwitchButton()],'win')
 };

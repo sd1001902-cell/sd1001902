@@ -71,6 +71,7 @@ function DawnUI(d,run) {
  }
  // 村闻要主动翻看。未遇见的支线只说方位，路边活动不计入任务。
  function wander(){
+   if(d.zone==='hollow')return log(1);
    const {body,foot}=sheet(DZONE[d.zone][0]+' · 附近事件',true);
    const s=d.state.pineDays||{};
    const show=(label,desc,at,badge)=>{
@@ -105,7 +106,7 @@ function DawnUI(d,run) {
    foot.innerHTML='<small>'+(filter===3?'寻访 '+Object.keys(d.state.pins).length+' 处　拾遗 '+r.done+' / '+r.total:'野外活动时间　'+dClock8(d))+'</small>';
    if(d.events)btn(foot,'附近事件',wander)
    if(d.ch.lv>=10)btn(foot,'去青岚泽',()=>{close();d.marsh()},'ssB prime');
-   btn(foot,'地图',()=>map());btn(foot,'追踪主线',()=>{close();d.story.track('main');d.track()},'ssB prime')
+   btn(foot,'地图',()=>map());btn(foot,d.zone==='hollow'?'寻路回井口':'追踪主线',()=>{close();d.story.track('main');d.track()},'ssB prime')
  }
  function map(){
    if(!modal.hidden)close();

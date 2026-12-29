@@ -34,7 +34,20 @@ function mage(A,T,t,a,head){
  const lift=(sky?.67:prayer?.53:frost?.17:guard?.28:arcane?.25:.42)*cast;
  const point=(strike?.58:frost?.43:sky?.46:mend?.06:storm?.33:.18)*pulse;
  const mv=ride?0:(A.move||0),stride=ride?0:(A.stride||0),swing=Math.cos(A.phase||0)*mv;
- const bob=s(1.92*t)*1.12-1.9*cast,wind=s(1.53*t+.39),flow=s(2.01*t);
+ // 玩家侧身时重心仍在两脚之间。法师送杖，牧师开掌，双肩和手腕在不同时间回到原位。
+ const pose=A.pose,wind=s(1.53*t+.39),flow=s(2.01*t);
+ const breath=pose?.breath||0,drawIn=pose?.wind||0,send=pose?.strike||0,settle=pose?.recover||0;
+ const bless=priest&&!strike,reach=bless?.36:sky?.49:1;
+ const bob=pose?-(priest?2.2:1.75)*breath+1.6*drawIn-3.1*send+.6*settle:s(1.92*t)*1.12-1.9*cast;
+ const twist=pose?.033*stride-.037*drawIn+.046*send*reach-.012*settle:0;
+ const trail=pose?.048*swing-.063*stride+.10*send-.046*settle:0;
+ // 以腰线为固定点。里袍慢半拍，下摆在跨步时提起，腰带与领子不随布料变形。
+ function sweep(under){
+   const dx=(priest?-14:-18)*mv+(under?4*stride-3*swing:6*stride+3*swing)
+     +1.5*wind+2*drawIn-(under?4:8)*send-3*settle;
+   const dy=-(under?3:5)*mv-4*Math.abs(stride)-3*send;
+   c.transform(1,0,dx/132,1+dy/132,dx,dy)
+ }
  const shoulder=A.stage('shoulder'),chest=A.stage('chest'),cuff=A.stage('hands'),skirt=A.stage('legs');
  const heel=A.stage('feet'),mantle=A.stage('back'),staffRank=A.stage('weapon');
  const robe=A.rich('legs'),trim=A.rich('shoulder'),shoe=A.rich('feet'),wrists=A.rich('hands'),wand=A.rich('weapon');
@@ -53,7 +66,7 @@ function mage(A,T,t,a,head){
  }
  // 半幅披肩在身后拂过，暗面与外袍合成一个轮廓。
  A.part('back');
- if(wearCape&&priest)X(-20,-145+bob,.045*wind+.09*cast+.13*mv,()=>{
+ if(wearCape&&priest)X(-20,-145+bob,.045*wind+.09*cast+.13*mv+trail,()=>{
    draw('M12 -8 C-26 -3 -16 48 -74 58 Q-61 65 -46 64 L-56 75 Q-11 78 10 26Z',cream);
    flat('M-68 58 Q-35 58 -11 23 Q-29 57 -47 62Z M-47 71 Q-17 66 1 29 L-15 58 -39 73Z',fold);
    L('M-58 60 Q-47 62 -37 59 L-46 71 Q-15 67 -2 44',cloth,2.6);
@@ -64,7 +77,7 @@ function mage(A,T,t,a,head){
    }
    if(mantle>0&&mantle<5)L(mantle<3?'M-56 55 -43 59 -47 67':'M-56 55 -43 59 -47 67 M-50 52 -37 57 -41 65',brass,2)
  },ride?.75:1,ride?.47:.99);
- if(wearCape&&!priest)X(-18,-137+bob,.05*wind+.10*cast+.09*mv,()=>{
+ if(wearCape&&!priest)X(-18,-137+bob,.05*wind+.10*cast+.09*mv+trail,()=>{
    draw('M12 -3 C-33 -14 -27 46 -71 53 Q-96 55 -104 45 Q-102 69 -77 78 L-78 84 Q-47 89 -19 61Z',linen);
    flat('M-103 49 Q-90 70 -54 56 Q-42 51 -35 43 Q-43 72 -76 78 Q-96 69 -103 49Z',fold);
    flat('M-77 83 Q-55 83 -32 60 Q-47 69 -54 68 L-74 79Z',shade);
@@ -75,6 +88,7 @@ function mage(A,T,t,a,head){
  },ride?.77:cape?1:.74,ride?.52:cape?.98:.86);
  A.part('legs');
  if(!ride)X(0,0,0,()=>{
+ if(pose)sweep(true);
  draw(robe&&!priest?'M-27 -141 C-38 -95 -50 -51 -87 -35 Q-68 -28 -61 -19 Q-25 -9 2 -16 Q34 -10 57 -24 Q71 -25 76 -32 Q51 -52 26 -131Z':
    'M-21 -137 Q-32 -76 -55 -45 Q-20 -24 6 -32 Q30 -25 54 -42 Q34 -66 19 -128Z',priest?night:robe?'#2e2537':'#463e3b');
  },1.07,.87);
@@ -105,6 +119,16 @@ function mage(A,T,t,a,head){
    draw('M-9 -113 8 -114 30 -94 17 -74 5 -76 12 -93Z',priest?cloth:robe?wine:linen,1.9);
    L('M9 -80 16 -78 26 -94',brass,1.6)
    if(skirt>0&&skirt<5)stitch(skirt,-6,-83,.8)
+ }else if(pose){
+   // 支撑脚按地面坐标落脚，另一只脚先提踵再向前送。步态过渡不切换腿长。
+   const span=priest?36:40,stance=(priest?18:23)-(pose.female?1.5:0);
+   for(let d=1;d>=-1;d-=2){
+     const step=stride*d,high=Math.max(0,swing*d);
+     const fx=4+d*stance*(1-mv*.84)+span*step*(.81+.19*step*step);
+     const fy=(d>0?-4:-.6)-high*(priest?20:24);
+     const [tx,ty]=pose.foot(fx,fy);
+     boot(tx,ty,high*(.19-.49*step)-pose.lean-(d>0?.025:0),d>0?1:1.08)
+   }
  }else if(mv>.025){
    // 偏相半个周期，摆动腿抬脚，着地段鞋底锁在地面。
    for(let d=1;d>=-1;d-=2){
@@ -120,7 +144,8 @@ function mage(A,T,t,a,head){
  if(!ride)X(0,0,0,()=>{
    A.part('legs');
    const T=robe;
-   if(mv>.025)c.transform(1,0,-mv*.085+.06*stride,1,-mv*11+8*stride,0);
+   if(pose)sweep(false);
+   else if(mv>.025)c.transform(1,0,-mv*.085+.06*stride,1,-mv*11+8*stride,0);
    if(priest){
      draw('M-20 -136 C-36 -88 -34 -66 -65 -38 Q-48 -34 -40 -27 Q0 -16 43 -29 L63 -36 Q38 -61 21 -137Z',linen);
      flat('M-23 -110 Q-25 -73 -54 -42 L-27 -58 -36 -32 Q-23 -33 -18 -54 L-12 -43 -6 -75 2 -69 13 -118Z',fold);
@@ -279,9 +304,13 @@ function mage(A,T,t,a,head){
    }
  }
  X(0,bob,0,()=>{
+   if(twist){c.translate(0,-111);c.rotate(twist);c.translate(0,111)}
    A.part('chest');
    draw('M14 -155 Q32 -169 39 -151 L50 -121 47 -104 26 -103 17 -127Z',night);
-   X(42,-112,-lift+.035*flow+.12*stride+point,()=>{
+   // 图中 (33,-18) 是掌心。先绕肘抬前臂，再绕掌心转杖，所有杖形都沿用同一握点。
+   const arm=pose?(priest?-.16:-.07)-.065*breath+.18*stride
+     -(.31+(sky?.18:0))*drawIn-(sky?.46:bless?.51:.13)*send+.11*settle:0;
+   function staffSleeve(){
      draw('M-10 -10 24 -22 32 -9 Q10 17 11 39 L-5 23 -15 22Z',T?cloth:linen);
      flat('M-5 -4 24 -14 19 -7 3 4 6 11 -3 4 -9 9Z',T?sun:cream);
      flat('M-10 7 0 5 8 11 23 -7 Q11 15 10 34 L-4 19 -13 17Z',T?night:fold);
@@ -292,8 +321,14 @@ function mage(A,T,t,a,head){
      // 抬杖时腕部回正，杖头错开脸和帽檐。
      // 长颈坐骑上收腕立杖，握把仍在同一只手里。
      const tilt=(!priest&&staffForm&&!ride) ? .155 : 0;
-     X(33,-18,.225+tilt+lift-.015*flow-.05*stride-.66*point-(ride?.21*(A.saddle?.clearance||.4)+.25*point:0),staff,1.05,1.02)
-   });
+     const wrist=pose?(priest?.17:.28)+tilt-arm+.028*flow+.048*stride-(priest?.062:.125)*mv+.046*drawIn
+       +(sky?-.022:bless?.035:frost?.55:.47)*send+(bless?.083:.18)*settle:
+       .225+tilt+lift-.015*flow-.05*stride-.66*point-(ride?.21*(A.saddle?.clearance||.4)+.25*point:0);
+     X(33,-18,wrist,staff,1.05,1.02)
+   }
+   // 游泳章在原手肘支点注入划水转角，陆上玩家另算送杖距离。
+   if(pose)X(42-3*drawIn+7*reach*send-2*stride,-112+2*stride-5*mv-3*send,arm,staffSleeve);
+   else X(42,-112,-lift+.035*flow+.12*stride+point,staffSleeve);
    X(0,0,0,()=>{
    A.part('chest');
    // 交叠领口，贴身腰封。
@@ -345,7 +380,7 @@ function mage(A,T,t,a,head){
    },1.10,.87);
 
    if(east){
-     X(-16,-110,.12*wind+.13*stride,()=>{
+     X(-16,-110,.12*wind+.13*stride+trail,()=>{
        draw('M-9 -5 5 -1 -2 33 -16 45 -11 23Z',priest?linen:wine,1.7);
        E(-3,4,6,6,priest?'#4a927f':'#7fbbab',ink,1.6);
        E(-3,4,2,2,cream);
@@ -353,7 +388,9 @@ function mage(A,T,t,a,head){
      })
    }
    // 牧师举掌祝祷，法师掌心托起一星明火。抬掌从手肘展开。
-   if(priest)X(-55,-111,.05*flow+(prayer?.37:guard?.08:strike?-.20:.29)*cast-.16*stride,()=>{
+   const turnPalm=pose?.057*breath-.29*stride+.14*drawIn+(bless?.48:sky?.37:.13)*send-.10*settle:0;
+   if(pose){c.save();c.translate(4*drawIn-(bless?6:4)*send+5*stride,(priest?-4:-3)*send)}
+   if(priest)X(-55,-111,.05*flow+(pose?turnPalm:(prayer?.37:guard?.08:strike?-.20:.29)*cast-.16*stride),()=>{
      draw('M27 -22 Q-5 8 -11 -18 L-28 -16 Q-38 8 -24 32 L-10 31 -2 42 Q18 29 27 -22Z',cream);
      flat('M-29 0 Q-17 16 9 -3 L6 11 -11 18 -19 12 -20 25Z',linen);
      flat('M0 33 -16 21 -5 24 10 10Z',fold);
@@ -366,7 +403,7 @@ function mage(A,T,t,a,head){
      if(cuff===1||cuff===2)E(-20,-16,cuff+1,cuff+1,light,ink,1.2);
      else if(cuff===3||cuff===4)draw(cuff===3?'M-31 -16 -35 -5 -23 -11 -18 -6 -11 -17Z':'M-30 -19 Q-26 2 -11 -14 L-22 -12Z',light,1.5);
      A.part('');
-     X(-23,-22,(strike?.62:prayer?-.51:-.22)*cast,()=>{
+     X(-23,-22,pose?-.18*drawIn+(strike?.42:-.65)*send+.13*stride:(strike?.62:prayer?-.51:-.22)*cast,()=>{
        draw('M-6 6 Q-15 -4 -9 -11 L-8 -18 Q-7 -24 -4 -21 L-3 -12 -1 -21 Q3 -25 3 -18 L2 -8 Q8 -11 10 -7 L7 -2 4 4Z',skin,2.1);
        flat('M-10 -6 -6 -9 -3 -7 3 -8 6 -5 1 1Z','#be7d63');
        L('M-3 -13 -4 -6 M-10 -4 -6 -3 M1 -4 5 -8','#87544d',1.35);
@@ -383,7 +420,7 @@ function mage(A,T,t,a,head){
        },.45+cast*(prayer?.87:.6))
      })
    });
-   else X(-44,-114,.05*flow+(sky?.51:frost?-.12:storm?.43:arcane?.14:.32)*cast-.14*stride,()=>{
+   else X(-44,-114,.05*flow+(pose?turnPalm:(sky?.51:frost?-.12:storm?.43:arcane?.14:.32)*cast-.14*stride),()=>{
      draw('M19 -20 6 -4 -18 -19 -33 -12 Q-30 11 -36 25 L-27 24 -33 37 Q1 30 10 7Z',G(-17,-20,-5,23,sun,cloth,night));
      flat('M5 -3 13 -9 Q6 2 -9 2 L-23 -4 -14 6 Q2 10 -4 11 Q-13 17 -24 18 L-26 27 Q0 19 6 7Z',night);
      flat('M-26 -2 -20 7 -27 16Z',sun);
@@ -393,7 +430,9 @@ function mage(A,T,t,a,head){
      L('M-27 -21 -18 -13 -23 -3',wrists?light:fold,1.65);
      if(cuff===1||cuff===2)E(-24,-10,cuff+1,cuff+1,light,ink,1.2);
      else if(cuff===3||cuff===4)draw(cuff===3?'M-30 -15 -25 -2 -12 3 -17 -6 -12 -14Z':'M-29 -12 Q-13 3 -11 -16 Q-14 -10 -29 -12Z',light,1.45);
-     X(19,-25,(frost?.22:sky?-.28:-.16)*cast,()=>{
+     // 绕真实腕口转动，掌心和浮火一起移动，避免抬手时袖口与手指错开。
+     X(pose?-26:19,pose?-14:-25,pose?-.61*turnPalm+(frost?.12:-.09)*send:(frost?.22:sky?-.28:-.16)*cast,()=>{
+      if(pose)c.translate(45,-11);
       A.part('');
       P('M-45 6 Q-48 -4 -52 -6 Q-58 -6 -54 2 L-64 -1 Q-69 -8 -72 -5 L-72 -2 Q-81 -7 -78 1 L-68 11 Q-62 15 -55 16Z',A.low?skin:G(-66,-6,-65,15,'#fff2d0',skin,'#d3826b'),ink,2.2);
       L('M-72 -2 -65 5 -60 5 M-64 -1 -61 1 M-55 2 Q-52 2 -51 5','#b06161',1.4);
@@ -431,18 +470,19 @@ function mage(A,T,t,a,head){
        },(T?.78:.57)+cast*(sky||key==='m_pyro'?.82:.65))
      })
    });
+   if(pose)c.restore();
    X(0,0,0,()=>{
    A.part('shoulder');
    const T=trim;
    // 飘肩短斗篷。衣领下只留一枚月形别针。
    if(priest){
      // 双垂带只有下端受步伐影响，肩扣留在原位。
-     X(-7,-165,.065*wind+.13*mv,()=>{
+     X(-7,-165,.065*wind+.13*mv+trail,()=>{
        draw('M-14 -3 -1 0 -3 45 -11 101 -27 95 -18 49Z',cloth,1.7);
        flat('M-11 2 -5 11 -16 91 -23 89Z',sun);
        L('M-24 88 -12 93 M-22 83 -12 87',light,2.2)
      },1,ride?.59:1);
-     X(17,-164,.035*wind+.075*mv,()=>{
+     X(17,-164,.035*wind+.075*mv+.71*trail,()=>{
        draw('M-5 0 8 -2 12 36 9 83 6 107 -3 113 -10 105 -2 40Z',night,1.9);
        flat('M0 8 6 9 8 44 3 98 -6 102 1 50Z',cloth);
        L('M-8 101 -3 106 5 101 M-8 96 -3 101 6 95',light,1.7);
@@ -486,5 +526,8 @@ function mage(A,T,t,a,head){
    },1.10,.87)
  });
  A.part('');
- head(2,-204+bob,.012*wind+(prayer?.14:sky?-.105:strike?-.035:.055)*cast);
+ if(pose){
+   const gaze=(priest?.014:-.012)+.018*breath+.058*drawIn+(sky?-.098:bless?.068:-.037)*send-.021*settle;
+   head(2+93*s(twist),-204+bob,gaze+.32*twist-.027*stride)
+ }else head(2,-204+bob,.012*wind+(prayer?.14:sky?-.105:strike?-.035:.055)*cast);
 }

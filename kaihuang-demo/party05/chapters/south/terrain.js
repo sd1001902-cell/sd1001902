@@ -38,6 +38,11 @@ const DT = (() => {
     arena:['演武台',480,410],port:['东渡口接引',1120,787],stone:['誓石台',1358,396],
     battle:['战鼓营',891,796],gate:['西桥',291,562],toPeach:['往桃溪村',89,584]
   });
+  // 地底仅使用地形坐标，不加入地表的 DORDER 旅行顺序。
+  zone('hollow','倒悬星河','well',{
+    well:['照井台',772,864],bones:['倒骨林',449,624],port:['千灯埠',411,345],
+    court:['星下庭',768,145],salt:['镜盐滩',1276,386],bay:['缺尾湾',1115,742]
+  });
   // 村内可从田地和林间近路穿过，细网格保留小石头和窄栅栏的轮廓。
   // 迭代搜索无嵌套，所有尺寸的粗细网格可复用同一份工作内存，按实际需要扩容。
   let work=null;
@@ -90,6 +95,16 @@ const DT = (() => {
         let k=4*y*(W/2)+4*x,j=0;
         while(j<4&&fine[k]&&fine[k+1]&&fine[k+2]&&fine[k+3]){k+=W/2;j++}
         if(j===4)a[y*X+x]=1;
+      }
+    }else if(z==='hollow'){
+      // 只有栈道、石台和已开启的桥能走，先并集再向内缩出脚半径，接缝不会成为墙。
+      HollowLand.walkways(p=>polygon(a,p,1),p=>polygon(a,p,0));
+      const raw=a.slice();
+      for(let i=0;i<N;i++){
+        if(!raw[i])continue;
+        outer:for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){
+          if(!raw[i+y*X+x]){a[i]=0;break outer}
+        }
       }
     }else{
       // 只向外留出脚半径和半格对角线。因而整格内任意脚点离实体至少 4。
@@ -305,8 +320,14 @@ const DT = (() => {
   }
   const routes={};
   for(const [z,m] of Object.entries(maps))routes[z]=grid(2,m.w,m.h);
+  function hollowBridge(open){
+    if(!HollowLand.setBridge(open))return;
+    const m=maps.hollow;
+    // 切换角色或机关后同时失效粗、细两份碰撞缓存。
+    routes.hollow=grid(2,m.w,m.h);
+  }
   const route=z=>routes[z];
-  return {maps,
+  return {maps,hollowBridge,
     free:(z,x,y)=>route(z).free(z,x,y),snap:(z,x,y)=>route(z).snap(z,x,y),
     clear:(z,p,q)=>route(z).clear(z,p,q),move:(z,p,dx,dy)=>route(z).move(z,p,dx,dy),
     path:(z,p,q)=>route(z).path(z,p,q)

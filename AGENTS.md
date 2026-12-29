@@ -2,7 +2,9 @@
 
 本规则仅用于 `sd1001902-cell/sd1001902` 仓库里的《开荒》。不要改动同仓库的其他游戏、网站或业务项目。
 
-## 多个 Codex 协作
+## Claude 与 Codex 协作
+
+两个开发工具共用[协作手册](docs/kaihuang/team/README.md)和[整合记录](docs/kaihuang/team/INTEGRATION.md)。Claude 从 [CLAUDE.md](CLAUDE.md) 进入。GitHub 上的登记是提交时快照，开工前先查看远端最新状态。
 
 《开荒》开工先读总控的 `docs/kaihuang/team/README.md` 和 `BOARD.md`。用 `git config --local --get kaihuang.controlRoot` 定位本机共享总控仓库，执行该目录下的 `node docs/kaihuang/team/desk.cjs list` 查看在办任务。没有绑定时先读当前分支的同名文档，核实共享登记处，避免另建互不相通的看板。
 

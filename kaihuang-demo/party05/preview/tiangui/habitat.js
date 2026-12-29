@@ -94,6 +94,19 @@ function tgWater(x,y){
       inlet=Math.min(shelf,creek)
     }
   }
+  // 砾滩前出的守军与高层增援仍沿潮沟驻守。烘图与脚点共用支汊，干岸和重整点留空。
+  if(y<1830){
+    if(x<748){
+      const fork=tgSlope(x,y,329,1496,490,1490,18);
+      const southern=tgSlope(x,y,548,1650,675,1631,20);
+      const northern=tgSlope(x,y,537,1390,634,1389,17);
+      inlet=tgJoin(inlet,Math.min(fork,southern,northern),18)
+    }else{
+      const shelf=tgSlope(x,y,794,1504,917,1491,23);
+      const run=tgSlope(x,y,814,1734,966,1740,22);
+      inlet=tgJoin(inlet,Math.min(shelf,run),20)
+    }
+  }
   const d=tgJoin(shore,inlet,22)+7*Math.sin(x*.033+y*.047)+4*Math.sin(y*.087-x*.023)+2*Math.sin(x*.123+y*.109);
   // 内湾外围保留一道砾石岸脊。南侧海面一直延伸到图外，由外海浮冰提示尽头。
   return y<1790?Math.max(d,tgField(x,y)+18):d

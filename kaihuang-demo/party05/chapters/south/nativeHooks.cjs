@@ -11,7 +11,7 @@ module.exports=({once,after,before})=>{
   // 村内外共享 unitUpdate。只对导航的最后不足一帧距离做截断，避免反复越过节点。
   once('u.x += u.mx * s2 * dt; u.y += u.my * s2 * dt',
        'if(G.pine&&u===G.player&&G.pine.roadLimit!=null){const stride=Math.min(G.pine.roadLimit,s2*dt);u.x+=u.mx*stride;u.y+=u.my*stride}else{u.x += u.mx * s2 * dt; u.y += u.my * s2 * dt}');
-  after('function tickG(G) {','if(G.pine)PineField.beforeTick(G)');
+  after('function tickG(G) {','if(G.pine?.voyage)return Hollow.sailTick(G.pine,TICK);if(G.pine)PineField.beforeTick(G)');
   once('I = G.input, manual = !G.auto || I.mx > .05','I = G.input, manual = !!G.pine?.trip || !G.auto || I.mx > .05');
   after('else if (manual) { applyInput(G, P, I);','if(G.pine)PineField.navigate(G);');
   once('if (u.team === 1) { if (u.combat) G.calm = 0; mobAI(G, u, dt) } else if (u !== P) botAI(G, u, dt); else if (!manual) { if (G.kind === \'field\') soloAI(G, u, dt); else botAI(G, u, dt) }',

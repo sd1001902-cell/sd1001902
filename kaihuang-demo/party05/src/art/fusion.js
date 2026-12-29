@@ -40,7 +40,7 @@ const KH_FUSION=(()=>{
     c.save();
     const h=FIG.h,prev=act?h.swapBrush(c):null;
     try{
-      const A=Object.assign(brush(c,M),M,{identity:look.identity||wildFaces[look.cls],time:t,move,phase,stride,riding,low,act,p,skill,effects,charging});
+      const A=Object.assign(brush(c,M),M,{identity:M.heroFace||look.identity||wildFaces[look.cls],time:t,move,phase,stride,riding,low,act,p,skill,effects,charging,portrait:!!o.portrait});
       if(riding)A.saddle=o.riding;
       A.specialWeapon=(...args)=>relic(A,...args);
       c.translate(x,y);c.scale((o.dir||1)*s,s);
@@ -71,7 +71,7 @@ const KH_FUSION=(()=>{
     const {sx,sy,race,role,rich,form,mantle}=style(look);
     if(bust){
       const high=race==='dwarf'?1.15:1, center=role==='rogue'?187:role==='hunter'?193:204;
-      const pad=(form.head?118:role==='mage'&&!rich('head')||race==='qingqiu'?90:look.identity?.back===2?84:76)*high;
+      const pad=(form.head?118:look.sex&&look.cls.startsWith('e_')?94:role==='mage'&&!rich('head')||race==='qingqiu'?90:look.identity?.back===2?84:76)*high;
       const s=Math.min(w/(152*sx),h/(sy*(pad+69*high)));
       return {x:w/2-(role==='rogue'?12:5)*sx*s,y:h/2+(center+(pad-69*high)/2)*sy*s,s}
     }

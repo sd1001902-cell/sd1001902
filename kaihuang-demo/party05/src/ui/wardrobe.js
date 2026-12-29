@@ -105,7 +105,7 @@ function khFitCharPage(st) {
   const slot=ITEM_SEL?.startsWith('e:')?ITEM_SEL.slice(2):'',it=ITEM[CH.eq[slot]],lock=khGearLocked(CH);
   let page='<div class="khFTop"><div class="khFDoll">'+
     '<div class="khFRack">'+KH_FIT_LEFT.map(khFitTile).join('')+'</div>'+
-    '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas><button data-khf="vanity" class="khVanityGate">幻化</button><div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+RACE[CH.race].n+clsN(CH.cls,CH.fac)+'</span></div></div>'+
+    '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas><button data-khf="vanity" class="khVanityGate">幻化</button><div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+khSexLabel(CH)+clsN(CH.cls,CH.fac)+'</span></div></div>'+
     '<div class="khFRack">'+KH_FIT_RIGHT.map(khFitTile).join('')+'</div></div>';
   if(it){
     const full=CH.bag.length>=khBagCap(CH);
@@ -252,7 +252,7 @@ function khFitTry(it,slot){
   if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot),it.legend||it.khOrange?'legend':it.setTier?'set':'item',it.id)});
   buttons.push({t:'返回',fn:khFitBack});
   popup('试穿',h,buttons);
-  const cv=$('#khTrialGear');if(cv?.getContext)khFitPortrait(cv,WEAR.look(cls,CH.race,CH.fac,eq,mine?CH:null))
+  const cv=$('#khTrialGear');if(cv?.getContext)khFitPortrait(cv,WEAR.look(cls,CH.race,CH.fac,eq,mine?CH:{sex:CH.sex}))
 }
 function khFitChooser(msg=''){
   const locked=khGearLocked(CH);
@@ -277,7 +277,7 @@ function khFitChooser(msg=''){
   popup('换装方案','<div class="khFPlans">'+rows+'<p class="khFStatus">'+esc(note)+'</p></div>',[{t:'返回',fn:khFitBack}]);
   for(let i=0;i<3;i++){
     const p=CH.khFits?.[i],cv=$('#khFitPortrait'+i);
-    if(p&&cv?.getContext)khFitPortrait(cv,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,khFitBranch(p)?khLegendFormView(ITEM[p.eq.weapon],i):CH));
+    if(p&&cv?.getContext)khFitPortrait(cv,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,khFitBranch(p)?{...khLegendFormView(ITEM[p.eq.weapon],i),sex:CH.sex}:CH));
   }
   for(const b of $$('#pbody [data-khapply]'))b.onclick=()=>{
     const i=+b.dataset.khapply,linked=khFitBranch(CH.khFits?.[i])||khFitBuild(CH,CH.khFits?.[i]);

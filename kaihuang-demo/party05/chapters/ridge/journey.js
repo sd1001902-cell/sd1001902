@@ -55,8 +55,8 @@ const Journey=(()=>{
      act('s18',568,164,'询问','到东天口找守在关口的牧人','牧人阿岚','往年这会儿，蹄声吵得人睡不着。今年我连只鹿都没看见。陪我到关外瞧一眼吧。'),
      act('s18',432,111,'查看','走出东天口，查看空荡的兽道','阿岚','一枚新印子都没有。下山去南风坡吧，沿彩布找找鹿群在哪儿掉了头。')],
     // 30–32　第一种化身。
-    [walk('g01',181,207,'出东天口，沿南风坡的彩布走','布条往东飘，草却倒向山脚。'),
-     act('g01',450,272,'拨草','拨开倒伏的草，检查蹄印','南风坡','月牙形的蹄印在这里转了半圈，整群鹿都往回走了。你摘下一把带着小牙印的青草。')],
+    [walk('g01',193,325,'沿南风坡的彩布走到坡口','布条往东飘，盾下的草却倒向山脚。'),
+     act('g01',392,253,'拨草','拨开倒伏的草，检查蹄印','南风坡','月牙形的蹄印在旧盾前转了半圈，整群鹿都往回走了。你摘下一把带着小牙印的青草，去逐水营找阿岚。')],
     [act('g02',262,171,'询问','到逐水营找牧人阿岚','阿岚','这小家伙昨晚就来了，一声接一声地叫。把南风坡的草递给它，蹲低些。'),
      act('g02',329,210,'蹲下','在帐边蹲下，让小鹿闻闻草','阿岚','它叫了两声！慢点儿，小家伙……跟上它，看看它想往哪儿去。')],
     [walk('g03',437,272,'沿深蹄印走向谷壁','谷壁上刻着一头低下长角的巨犀。'),
@@ -79,12 +79,12 @@ const Journey=(()=>{
      act('g08',491,241,'辨踪','在碎骨边辨认分开的足迹','巨骨坡','小鹿还在沿小路走。狼从外侧兜了个圈，想抢在它前面。')],
     [act('g09',432,132,'触摸','触碰虎踞岩壁上的爪印','虎踞岩','指尖正好嵌进了虎爪。伏低身子，再看金穗海，只有两道草痕在逆着风动。'),
      walk('g09',535,207,'走到岩台边，看清草里动静','猛虎已经盯住了逆风而行的狼。')],
-    [fight('g10',552,204,'wolf','潜行的狼','用猛虎扑击，或在鹿道上迎战','绕路的狼掉头逃远了，小鹿一路跑向独木丘。','tiger')],
-    [walk('g11',423,219,'走到巨树下分岔的兽道','小鹿突然停住。树根那头又响起了两声短鸣。'),
-     walk('g11',338,144,'退到树根旁，让出小路','小鹿从身边冲过去，一头扎进母鹿怀里。')],
+    [fight('g10',534,187,'wolf','潜行的狼','锁定鹿道上的狼，猛虎扑击或迎战','狼退回草里。小鹿沿着水边的石阶跑了下去。','tiger')],
+    [walk('g11',423,219,'沿石阶下谷，到残轮旁的分岔口','车轮还卡在水里。树根那头传来两声短鸣。'),
+     walk('g11',480,145,'退到树根旁，让出小路','小鹿一头扎进母鹿怀里。鹿群却挤在岸边，过不了河。')],
     // 36–38　疏通支流。
     [walk('g12',608,177,'循海鸟找到干涸的旧河口','河床里只剩晒白了的卵石。'),
-     act('g12',420,253,'溯流','沿露出的卵石找到旧支流','望海崖','支流已经断了，所有的河水都挤进了峡谷。上游传来一阵闷响。')],
+     act('g12',420,253,'溯流','沿露出的卵石找到旧支流','望海崖','沙里埋着半截车辐，和独木丘那只残轮一样宽。旧支流断了，水全挤进了鸣石峡。上游传来一阵闷响。')],
     [walk('g13',243,225,'循闷响沿河岸窄道往上走','越往上走，水撞石头的声音越响。'),
      act('g13',493,134,'远眺','登上红石坡，眺望万蹄渡','鸣石峡','几块倒石堵住了支流口。大鹿能跳过去，幼鹿每一次都退了回来。')],
     [walk('g14',551,227,'跟着巨猿找到它起跳的石台','巨猿从岸边跃起，台上留下了一只湿掌印。'),
@@ -95,7 +95,7 @@ const Journey=(()=>{
         act('g15',490,147,'推石','推走底下的窄石','万蹄渡','倒石顺势滚了下去。河水重新分成两股，鹿群开始踏过浅滩。')])],
     // 38–40　主线只引开雷兕，精英战留给支线。
     [walk('g16',424,179,'守在断戟门旁，等第一批鹿通过','蹄声突然乱了，门外的长草朝两边倒去。'),
-     act('g16',543,249,'追踪','沿着门外压倒的草寻找动静','断戟门','草叶上沾着湿土。伏雷原方向闪过一道白光，前面的鹿全停下了。')],
+     act('g16',543,249,'追踪','沿着门外压倒的草寻找动静','断戟门','湿土里露出一截断戟，戟上也有南风坡的盾纹。远处闪过一道白光，鹿群全停下了。雷声从伏雷原传来。')],
     [alarm(act('g17',421,222,'引开','到空地引开正对鹿群的雷兕','伏雷原','长角对准了你。等它低下头，马上往旁边闪！'),'charge'),
      walk('g17',334,132,'避开冲锋，退到空地侧面','雷兕冲过了空地，鹿道空出来了。')],
     [walk('g17',290,261,'绕到谷口外侧，追上落后的小鹿','草丛里又钻出一头狼，紧跟着幼鹿不放。'),
@@ -122,23 +122,23 @@ const Journey=(()=>{
          act('s13',307,182,'归还','把拆开的护腕还给岑远','岑远','我听见驿铃了。下次上山，还用它包药方。我得在内侧多缝一道线。')],
     s09:[act('s01',236,280,'系铃','把铜铃系回橇犬的颈带上','陆伯','你听，还是这个脆声儿。哎，跑慢点！它想给你领路呢。'),
          walk('s01',526,282,'跟着橇犬跑到第一个弯道','橇犬回头等你，铜铃又响了两下。')],
-    g00:[act('g01',584,160,'取布','从坡边的矮树上取下彩布','南风坡','一条褪了色的布带缠在树枝上，断口和坡口的路标正好对上。'),
-         act('g01',163,214,'系紧','把彩布重新系到坡口的木杆上','阿岚','这回打个双结，风再大也吹不跑了。站在营边都能看见它。')],
+    g00:[act('g01',746,222,'取布','从坡边的矮树上取下彩布','南风坡','一条褪了色的布带缠在树枝上，断口和坡口的路标正好对上。'),
+         act('g01',171,316,'系紧','把彩布重新系到坡口的木杆上','阿岚','这回打个双结，风再大也吹不跑了。站在营边都能看见它。')],
     g01:[walk('g02',146,263,'从外侧绕到落单小羊的身后','小羊看见了你，朝帐篷迈了两步。'),
          walk('g02',264,207,'跟着小羊往帐篷边走','大羊叫了一声，小羊撒开蹄子跑回羊群。')],
     g02:[act('g05',244,192,'扛起','把湿沙洲上的盐袋扛起来','饮马滩','袋底快被水浸透了。岸上的木槽旁边还有一块干地。'),
          act('g05',593,158,'放回','把盐袋放到高岸干燥处','饮马滩','盐袋靠着木槽立稳，白色的盐粒一颗也没漏出来。')],
     g03:[fight('g07',624,245,'huier','灰耳','在外圈石柱间挑战灰耳，小心回扑','灰耳带着残狼跑远，几只野兔从石柱后探出头来。')],
     g04:[walk('g08',295,158,'走到巨骨背风的一面','骨缝里有什么东西晃了一下。'),
-         act('g08',199,223,'拾取','从骨缝中捡起铜镜','巨骨坡','擦去泥点，铜镜背面刻着一只小羊。牧人接过镜子，笑着指了指腰间空着的皮套。')],
+         act('g08',199,223,'拾取','从骨缝中捡起铜镜','牧人','认得这只小羊吧？是我的镜子。咦，背面这两道牛角纹……我爹说是蚩尤留下的。可我爹又没见过他。')],
     g05:[act('g11',465,165,'拾果','捡起巨树下落熟的果子','独木丘','老鹿伸着脖子，还是够不到树上的果子。树根旁正好落了一颗。'),
-         act('g11',255,184,'放下','把熟果搁在老鹿身旁的矮石上','独木丘','老鹿先闻了闻，然后一口叼走了果子。')],
+         act('g11',342,266,'放下','把熟果搁在老鹿身旁的矮石上','独木丘','老鹿先闻了闻，然后一口叼走了果子。')],
     g06:[walk('g12',260,186,'沿海鸟盘旋的石阶走下去','守阶人指了指朝海的一道拱门。'),
          act('g12',166,152,'辨认','记下流波海墟的入口','守阶人','涨潮时水会漫过最下面的两级台阶。记住这扇门，等同伴到齐了再进去。')],
     g07:[act('g14',239,168,'拾果','去洞口拾回滚远的野果','猿栖涧','小猿伸长了胳膊，又不敢离开大猿身边。'),
          act('g14',606,221,'递给','把果子递给石台边的小猿','猿栖涧','小猿双手抱着果子，蹬了两下石壁就爬回了高台。')],
     g08:[walk('g16',292,208,'从门楼北边的岔口上山','山路拐弯处露出一排青铜门钉。'),
-         act('g16',380,141,'辨认','记住北极天柜的青铜门','守门人','这边是北极天柜。跟鹿群走就沿门前的大路下去，不会走错。')],
+         act('g16',380,141,'辨认','记住北极天柜的青铜门','守门人','老人说黄帝的车从这道门过去了。我在这儿守了三十年，只见过往回走的车辙。想去北极天柜，等同伴到齐再进门。')],
     g09:[fight('g17',587,214,'leisi','雷兕','挑战雷兕，躲开冲锋和随后的落雷','最后一道雷光消散了。雷兕转身离开，草地上只留下一行焦痕。')]
   };
   const trail=act('g17',432,229,'查验','沿折断的草叶检查地上焦痕','伏雷原','焦痕一直通向远处的空地。雷兕已经离开，鹿群前面的路空出来了。');
@@ -177,7 +177,8 @@ const Journey=(()=>{
     if(CH.lv<lv){
       const spots=fields[lv<30?'s':'g'];
       const id=spots.reduce((a,b)=>Math.abs(QPts[a].lv-CH.lv)<=Math.abs(QPts[b].lv-CH.lv)?a:b);
-      return {id,lv,kind:'train',verb:'迎战',desc:lv+'级继续 · 支线、围猎或副本'}
+      const desc=id[0]==='g'?lv+'级续主线 · '+QPts[id].n+'练级':lv+'级继续 · 支线、围猎或副本';
+      return {id,lv,kind:'train',verb:'迎战',desc}
     }
     return jobs[key]&&hunted(key)<jobs[key].need?jobs[key]:null
   }
@@ -298,12 +299,22 @@ const Journey=(()=>{
     if(has('m31'))return '母子团聚 · 寻找过河的浅滩';
     return has('m21')?'跟着小鹿寻找母鹿':'沿兽道寻找失踪的鹿群';
   }
+  function practice(){
+    if(map()!=='g')return '';
+    const target=limits[mainKey()]||(has('m39')?40:0);
+    if(CH.lv>=target)return '';
+    const tasks=BOOK.g.chapters.flatMap(ch=>ch.side).map(([name,,n],i)=>({name,key:'g0'+i,id:'g'+n}));
+    const ready=tasks.filter(t=>!has(t.key)&&QPts[t.id].lv<=CH.lv);
+    const side=ready.sort((a,b)=>QPts[b.id].lv-QPts[a.id].lv)[0];
+    const hunt=hunts('g').find(h=>!h.done&&h.lv<=CH.lv);
+    const suggestion=side?QPts[side.id].n+'支线「'+side.name+'」':hunt?QPts[hunt.id].n+'围猎':'同级野兽';
+    return '当前 '+CH.lv+' 级，'+(target===40?'可继续升至 40 级':target+' 级继续主线')+'。推荐'+suggestion+'，也可组队进副本。';
+  }
   function unlocked(form){
     if(!Object.hasOwn(formsAt,form))return false;
     const [n,min]=formsAt[form];
     const done=count('g');
-    return done>n||form==='tiger'&&done>=29||
-      done===n&&(progress().parts[keyOf(n)]||0)>=min;
+    return done>n||done===n&&(progress().parts[keyOf(n)]||0)>=min;
   }
   function forms(){return Object.keys(formsAt).filter(unlocked)}
   function active(){
@@ -337,6 +348,26 @@ const Journey=(()=>{
     // 两张地图在不同的碰撞网格中；未切图前保持目标的原始世界坐标。
     return typeof QGeo!=='undefined'&&QGeo&&nearMap(a.id)?QGeo.snap(raw.x,raw.y):raw;
   }
+  // 鹿道上的伏兵、谷口追鹿的狼各有自己的巡游点。图钉跟着该只狼，出手、扑击和击杀认同一个目标。
+  // 清路时若先杀了它，继续引到窝点，迎战时沿用原刷新逻辑补位。
+  function quarry(a){
+    if(a.kind!=='battle'||a.id[0]!=='g'||!nearMap(a.id))return null;
+    const g=game(),anchor=point(a);
+    if(!g?.ridge)return null;
+    let post=null,d=240;
+    if(a.mtype==='wolf')for(const p of g.ridge.wild?.posts||[]){
+      if(p.id!==a.id||p.type!==a.mtype||p.road)continue;
+      const gap=dist(p.home,anchor);
+      if(gap<d){post=p;d=gap}
+    }
+    // 精英冲出去后仍追踪原单位，回头再点迎战不会从原地召出第二只。
+    const enemy=post?g.byId[post.uid]:g.units.find(u=>u.alive&&u.questTarget===a);
+    return {post,enemy,home:post?.home||anchor};
+  }
+  function isQuarry(a,u){
+    const q=quarry(a);
+    return q?.post?q.enemy===u:u.questTarget===a;
+  }
   function target(){
     install();
     const c=current();
@@ -347,7 +378,7 @@ const Journey=(()=>{
       return {key:c.key,side:c.side,part:0,title:c.title,desc:a.need?a.desc+' '+hunted(c.key)+'/'+a.need:a.desc,
         verb:a.verb,id:a.id,x:p.x,y:p.y,r:140,kind:a.kind,lv:a.lv,need:a.need,uid:p.wildPoint?p.id:null};
     }
-    const p=point(a);
+    const q=quarry(a),p=q?(q.enemy?.alive&&!q.enemy.reset?q.enemy:q.home):point(a);
     let desc=a.desc;
     if(c.key==='m01'&&!c.part)desc=(QL.state.fac==='star'?'跟夸山':'跟石锤')+'沿岸边冰缝找铜铃';
     if(c.key==='m05'&&!c.part&&has('m06'))desc='沿林下小径到翻车坳，赶走玄狐';
@@ -373,7 +404,8 @@ const Journey=(()=>{
     return true;
   }
   function inReach(t,g=game(),extra=0){
-    return !!(t&&g?.player&&g.player.alive!==false&&nearMap(t.id)&&dist(g.player,t)<=t.r+extra);
+    if(!t||!g?.player||g.player.alive===false||!nearMap(t.id)||dist(g.player,t)>t.r+extra)return false;
+    return t.id[0]!=='g'||QGeo.clear(g.player.x,g.player.y,t.x,t.y);
   }
   // 在两个交互之间也存档。支线切换不重置其他任务的步骤。
   function stepOn(c,msg=c.step.msg){
@@ -417,38 +449,43 @@ const Journey=(()=>{
   }
   function power(form,origin,hits){
     const c=current(),t=target(),g=game();
-    if(!c||!unlocked(form)||!nearMap(t.id)||!g?.player||g.player.alive===false)return false;
+    if(!c||!unlocked(form)||Beast.form!==form||!hits?.has||!nearMap(t.id)||!g?.player||g.player.alive===false||!origin||
+       !Number.isFinite(origin.x)||!Number.isFinite(origin.y))return false;
+    const reaches=(spot,r)=>[origin,g.player].some(p=>dist(p,spot)<=r&&QGeo.clear(p.x,p.y,spot.x,spot.y));
     // 走上侧坡后依然可以用原来的兽形解围，不重复发奖、不重置其他任务。
     if(c.path==='foot'&&!c.side){
       const first=main[Number(c.key.slice(1))]?.[0];
-      if(!first?.alt||first.form!==form||!origin)return false;
+      if(!first?.alt||first.form!==form)return false;
       const rock=point(first);
-      if(Math.min(dist(g.player,rock),dist(origin,rock))>192)return false;
+      if(!reaches(rock,77))return false;
       const j=progress();delete j.paths[c.key];delete j.parts[c.key];
       return stepOn(current())
     }
     if(!t.form||t.form!==form)return false;
     // 招牌技回调发生在落地后，起手或落点靠近任务区都视为有效。
-    const gap=Math.min(dist(g.player,t),origin?dist(origin,t):Infinity);
-    if(gap>(origin?192:340))return false;
+    if(!reaches(t,t.r))return false;
     if(t.kind==='battle'){
       const hit=g.units?.some(u=>u.zoneId===t.id&&u.mtype===t.mtype&&!u.wildPoint?.road&&!u.retreating&&
-        (hits?hits.has(u.id):dist(g.player,u)<=78+(u.r||0)));
+        hits?.has(u.id)&&isQuarry(c.step,u));
       if(!hit){hint('选中潜行的狼再扑击，或用职业技能击退它');return false}
     }
     return stepOn(c);
   }
   function engageTarget(c,t){
     const a=c.step,g=game();
-    let mob=null,d=240;
-    for(const u of g.units||[]){
-      if(!u.alive||u.zoneId!==t.id||u.mtype!==a.mtype||u.retreating||u.wildPoint?.road)continue;
+    const q=quarry(a);
+    if(q?.enemy?.alive&&q.enemy.reset){hint(a.name+'正在返回');return false}
+    let mob=q?.enemy?.alive?q.enemy:null,d=240;
+    if(!q)for(const u of g.units||[]){
+      if(!u.alive||u.zoneId!==t.id||u.mtype!==a.mtype||u.retreating||u.journeyActor||u.wildPoint?.road)continue;
       const delta=dist(u,t);
       if(delta<d){d=delta;mob=u}
     }
-    if(!mob&&typeof QWild!=='undefined')mob=QWild.summon(g,t.id,a.mtype,t);
+    if(!mob&&(!q||q.post)&&typeof QWild!=='undefined')mob=QWild.summon(g,t.id,a.mtype,t);
     if(!mob)mob=QL.enemy(t.id,a.mtype,a.x,a.y,a.name);
     if(!mob){hint('目标尚未出现，请稍后再试');return false}
+    if(q&&!q.post)mob.questTarget=a;
+    if(t.id[0]==='g'&&!QGeo.clear(g.player.x,g.player.y,mob.x,mob.y)){hint('目标在障碍后，沿路靠近再迎战');return false}
     if(g.input)g.input.target=mob.id;
     g.player.target=g.player.pick=mob.id;
     if(typeof engage==='function'&&!mob.combat&&!mob.reset)engage(g,mob,g.player);
@@ -457,6 +494,7 @@ const Journey=(()=>{
   }
   function kill(mob){
     if(!mob?.mtype||mob.alive===true||mob.retreating||mob.journeyCredit||mob.journeyActor||mob.wildPoint?.road)return false;
+    if(mob.zoneId?.[0]==='g'&&(mob.team!==1||mob.alive!==false||!(mob.hp<=0)||game()?.byId?.[mob.id]!==mob))return false;
     const c=current();
     const job=mob.wildPoint&&!mob.elite&&mob.team===1&&mob.hp<=0;
     let changed=false;
@@ -477,6 +515,7 @@ const Journey=(()=>{
       return changed
     }
     const a=c.step;
+    if(a.kind==='battle'&&a.id[0]==='g'&&!isQuarry(a,mob))return changed;
     if(a.mtype!==mob.mtype&&!(a.altKill&&a.altKill.split('|').includes(mob.mtype))){
       return changed
     }
@@ -526,8 +565,10 @@ const Journey=(()=>{
   let raid=null;
   function retire(){
     if(!raid)return;
-    const {g,actor}=raid;
+    const {g,actor,zone}=raid;
     raid=null;
+    const zoneIndex=g.zones?.indexOf(zone)??-1;
+    if(zoneIndex>=0)g.zones.splice(zoneIndex,1);
     if(!actor||!actor.alive)return;
     actor.retreating=true;
     // 退走不走伤亡函数，也不结算掉落或支线。
@@ -549,17 +590,26 @@ const Journey=(()=>{
     }
     const big=hazard==='charge';
     retire();
-    const actor=QL.enemy(c.step.id,big?'leisi':'huier',big?612:632,big?223:208,big?'雷兕':'灰耳');
+    const type=big?'leisi':has('g03')?'wolf':'huier';
+    const actor=QL.enemy(c.step.id,type,big?612:632,big?223:208,big?'雷兕':type==='wolf'?'草狼':'灰耳');
     if(!actor)return;
     actor.journeyActor=true;
+    // 短暂借用退战保护，不让自动索敌把剧情里的冲锋当成支线精英战。
+    actor.reset=true;
     actor.aggro=0;
     actor.abil=[];
     actor.spd=0;
     actor.face=Math.atan2(p.y-actor.y,p.x-actor.x);
-    const len=dist(actor,p)+132;
+    // 以真实站位锁定冲锋。起点到玩家之间若有石柱，先从玩家一侧露头，终点停在下一面墙前。
+    const ux=Math.cos(actor.face),uy=Math.sin(actor.face);
+    const range=dist(actor,p);let start=range,extra=132;
+    while(start>0&&!QGeo.clear(p.x,p.y,p.x-ux*start,p.y-uy*start))start=Math.max(0,start-8);
+    actor.x=actor.px=p.x-ux*start;actor.y=actor.py=p.y-uy*start;
+    while(extra>0&&!QGeo.clear(actor.x,actor.y,p.x+ux*extra,p.y+uy*extra))extra=Math.max(0,extra-8);
+    const len=start+extra;
     const line={...z,kind:'line',x:actor.x,y:actor.y,n:big?'奔雷冲':'飞扑',a:actor.face,len,w:big?72:58,phys:1};
-    if(typeof addZone==='function')addZone(g,line);
-    raid={g,actor,line,time:0};
+    const zone=addZone(g,line);
+    raid={g,actor,line,zone,time:0};
   }
   function tick(g,dt){
     lastGame=g;
@@ -590,5 +640,5 @@ const Journey=(()=>{
     g.ridge.hunt=(c?.step.kind==='hunt'||c?.step.kind==='train')?c.step.id:null;
     if(c?.step.kind==='go'&&inReach(target(),g))stepOn(c);
   }
-  return {install,forms,unlocked,has,target,activate,track,fly,power,kill,tick,selectMap,map,items,summary,blocked,hunts};
+  return {install,forms,unlocked,has,target,inReach,activate,track,fly,power,kill,tick,selectMap,map,items,summary,practice,blocked,hunts};
 })();

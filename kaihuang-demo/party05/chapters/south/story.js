@@ -224,7 +224,11 @@ const DawnStory=d=>{
         ['西 · 盗墓坑',()=>commit('向西找吊笼，用铁钩开锁','west')],
         ['东 · 晶簇地',()=>commit('向东找矿壳，引晶刺破壳','east')]
       ];
-      return ask(i,'同一条暗渠，两条线索','西路引飞钩撞锁或击败铁钩，东路引晶刺破壳。奖励相同，行记可换路。',s.road==='east'?rows.reverse():rows)
+      if(s.road==='east')rows.reverse();
+      const dive=road&&!cleared(index.fishLamp);
+      if(dive)rows.push(['井下 · 找船影',()=>{if(track('fishLamp'))d.track()}]);
+      return ask(i,'同一条暗渠，两条线索','西路引飞钩撞锁或击败铁钩，东路引晶刺破壳。奖励相同，行记可换路。'+
+        (dive?'井里还传来了桨声。可以先沿井壁下去找船，回来再选路。':''),rows)
     }
     if(i===14)return commit('一侧松开了，去割东绳或打断祭徒');
     return ask(i,title,body,[[btn,()=>commit(msg)]])
@@ -288,7 +292,15 @@ const DawnStory=d=>{
       case 2:return ask(2,seal?'水车坊 · 卡死的轮轴':'分水堰 · 逆行的纸船',seal?'蓝光卡在轴心里。粗木杆能把车轮顶高，拉缆绳却只会越缠越紧。':'纸船带着蓝光逆流而来。主渠通往稻田，支渠尽头放着一只空鱼篓。让蓝光流向哪里？',choice(2,seal?'压下木杆':'打开支渠',()=>pass(2,seal?'星屑取出了，水车只转了半圈':'鱼篓里捞到一片蓝色星屑'),seal?'收紧缆绳':'打开主渠',seal?'绳子绷紧了，试试木杆':'稻苗被冲歪了，试试支渠'));
       case 4:return ask(4,f+' · '+(seal?'麦仓':'竹栈桥'),seal?'一、二……搭把手！推开这辆车。那群野兽跟着我跑了一里路，叼走了半张货单。':'这头绳子给你！等我抓牢，往岸上拉。那只白狐一路追着一张沾了蓝粉的货单。',[[seal?'一起推':'拉他上来',()=>pass(4,f+' 获救了，递给你半张湿漉漉的货单')]]);
       case 5:return ask(5,seal?'狼踪坡 · 被翻过的草窝':'狐鸣林 · 白狐回头',seal?'一串爪印深陷在湿草里，另一串已经干透。哪一串能看清蓝粉？':'白狐在松软的落花上打转。石板上的脚印只有一层浮灰，落花下却闪着微光。',choice(5,seal?'翻开湿草':'拨开落花',()=>pass(5,'爪印里满是蓝粉，一直通往落星驿'),seal?'检查干土':'擦净石板','这里什么都没有，找找湿润的地方'));
-      case 6:return ask(6,scout+' · 落星驿','拼上了！'+(seal?'桃溪村':'松风村')+'的货也送往祭坛。袋口有星骸粉，狼把货拖往西边了。',[['追踪货袋',()=>pass(6,f+' 入队　补给了两瓶药水')]]);
+      case 6:{
+        const spare=!cleared(index.tools)&&visible(index.tools);
+        const begin=()=>pass(6,f+' 入队　补给了两瓶药水');
+        const rows=[[reverse?'循哨声向东':'追踪货袋',begin]];
+        if(spare)rows.push(['先找驿卒',()=>{if(begin()&&track('tools'))d.track()}]);
+        return ask(6,scout+' · 落星驿','拼上了！'+(seal?'桃溪村':'松风村')+'的货也送往祭坛。'+
+          (reverse?'东边传来车队求援的哨声。':'袋口有星骸粉，狼把货拖往西边了。')+
+          (spare?'驿卒的马也自己跑回来了，旁边的马鞍上沾着墨。':''),rows)
+      }
       case 7:return ask(7,'车队的最后一袋货','灰鬃叼着车队的旗。看准它压低肩膀的动作，离开爪印圈。它一嗥叫，先帮我对付小狼。',[['掀开破布',()=>pass(7,'小心跃扑！')]]);
       case 10:return ask(10,'车夫 · 刺鬃草甸',s.props.boars?'撞得好！你把车架放下来，我来拉缰绳。':'山膏倒了，朽木还堵着路。摇动绞盘，我把绳套扔过去。',[[s.props.boars?'放下车架':'一起绞开朽木',()=>pass(10,'车辙下面藏着一根引水管')]]);
       case 12:{
@@ -305,7 +317,7 @@ const DawnStory=d=>{
         if(highWater()){failTip(16,'浪头太高，等蓝色水线退下再放');return}
         return pass(16,'绳梯架好了！狌狌正往这边来');
       case 19:return ask(19,seal?'封环 · 最后一块星屑':'导流盘 · 两村共饮',seal?'封环的缺口正对星坑。把从水车上取下的蓝色星屑嵌进去，封住裂口，让河床重新蓄水。':'导流盘上，两条刻痕在南边分岔。水要流回两座村庄，该把星力引向哪里？',choice(19,seal?'嵌进缺口':'朝南转动',()=>pass(19,seal?'裂口合拢，远处传来水车的吱呀声':'两道水光分向东西，桃溪河灯亮了'),seal?'堵住河道':'朝北转动','水位还在上涨，重新调整'));
-      case 20:return ask(20,village+' · 平安信',seal?'今年第一袋新麦磨好了，水车一刻没停。带上封环余下的碎屑到钟塔城，矮人工匠在星钟塔等你。':'渡口已经复航，船家托白狐捎来一盏河灯。回扶桑营时，把它放在逐日台，叫整座城都看见。',[['收好家书',()=>pass(20,'星落之晨完成　可在坐骑里领青骢马')],['领取坐骑',()=>{if(pass(20,'星落之晨完成'))d.city('mount')}]]);
+      case 20:return ask(20,village+' · 平安信',(seal?'今年第一袋新麦磨好了，水车一刻没停。带上封环余下的碎屑到钟塔城，矮人工匠在星钟塔等你。':'渡口已经复航，船家托白狐捎来一盏河灯。回扶桑营时，把它放在逐日台，叫整座城都看见。')+(road&&ch.lv>=8?'\n篙手托你再帮一趟，修索、校水、接人，护送第一班渡船。也可稍后从行记加入。':''),[['收好家书',()=>pass(20,'星落之晨完成　可在坐骑里领青骢马')],...(road&&ch.lv>=8?[['帮忙复航',()=>{if(pass(20)&&road.follow())d.track()}]]:[]),['领取坐骑',()=>{if(pass(20,'星落之晨完成'))d.city('mount')}]]);
     }
     return false
   }
@@ -404,16 +416,16 @@ const DawnStory=d=>{
     step('peach','ferry',-28,2,'听船家哼唱','船家轻敲两下竹篙，停一拍，再敲一下。'),
     step('peach','bridge',36,0,'敲响竹桥','桥的另一端传来三声应和。你该怎么回应？',puzzle('二、停、一','一、停、二','前两拍挨在一起。'))
   ]);
-  // 荒原的十二条委托各有现场入口。独立进度，可任意穿插，完成后不重置。
+  // 荒原委托各有现场入口。独立进度，可任意穿插，完成后不重置。
   const fieldStep=(x,y,n,label,body,choices)=>step(W,{...DT.snap(W,x*1.5,y*1.5),n},0,0,label,body,choices);
   const outpost=(k,dx,dy,label,body,p)=>step(W,k,dx,dy,label,body,p);
   const crossroad=(left,right,id)=>({yes:left,no:right,decision:id});
   // 顺路猎获也算数。复用已记录的本人击杀，不要求先接任务，不设额外通行门槛。
   const patrols={
-    millHunt:{min:3,anchor:'wolves',ids:['wolf','juru'],count:16,title:'西坡狼患',xp:360},
-    pitHunt:{min:5,anchor:'pit',ids:['robber','xbow'],count:21,title:'追回驿货',xp:640},
-    archHunt:{min:7,anchor:'arch',ids:['xingxing','yonghe','bibi'],count:26,title:'断拱护路',xp:940},
-    fordHunt:{min:9,anchor:'north',ids:['xuangui','shengyu','d_shuima','qitu'],count:32,title:'北汊清障',xp:1040}
+    millHunt:{min:3,anchor:'wolves',ids:['wolf','juru'],count:6,title:'西坡狼患',xp:360},
+    pitHunt:{min:5,anchor:'pit',ids:['robber','xbow'],count:8,title:'追回驿货',xp:640},
+    archHunt:{min:7,anchor:'arch',ids:['xingxing','yonghe','bibi'],count:10,title:'断拱护路',xp:940},
+    fordHunt:{min:9,anchor:'north',ids:['xuangui','shengyu','d_shuima','qitu'],count:12,title:'北汊清障',xp:1040}
   };
   const patrolCount=q=>Math.min(q.count,q.ids.reduce((n,id)=>n+(s.kills[id]||0),0));
   for(const [id,q] of Object.entries(patrols))side(id,q.title,q.xp,[
@@ -462,25 +474,25 @@ const DawnStory=d=>{
   side('penitent','不愿祈祷的人',1200,[
     outpost('cult',-54,-25,'解开布条','一个年轻人藏在祷帐后。“他们说，交了井契，全村就有水。可他们要我把井填上。”'),
     fieldStep(648,386,'祷帐背面','藏好井契','夜巡只搜带星纹的包袱，尚未盖印的粮袋无人过问。',puzzle('塞入粮袋','藏进星纹包袱','巡夜人只查带星纹的东西。')),
-    fieldStep(592,306,'北岸小径','给他指路','年轻人换上船工的衣服，攥着那张沾水的纸。'),
+    fieldStep(592,306,'北河以南的小径','给他指路','年轻人换上船工的衣服，攥着那张沾水的纸。'),
     fieldStep(663,235,'古道出口','目送归人','“我想回家挖口井。浅一点，娘一个人也能提水。” 他提起包袱，一路没再回头。')
   ],{late:14});
   side('rope','两头的绳结',1400,[
-    outpost('arch',32,-1,'解下断绳','三股绳只断了一股，能再用一次。沿北岸找几根生麻，先补上断口。'),
-    fieldStep(1006,324,'北岸浅滩','拧出麻线','旧绳向右捻，新麻要与旧绳反向才不易松开。',puzzle('向左搓麻','向右搓麻','两头同向，一拉就散。')),
-    fieldStep(1092,246,'废弃索道','修好索环','铁环一紧，原本沉在水里的绳索浮了上来。这条索道直通北桥。'),
+    outpost('arch',32,-1,'解下断绳','三股绳只断了一股，能再用一次。沿断拱向北找几根生麻，先补上断口。'),
+    fieldStep(1006,324,'东桥南坡','拧出麻线','旧绳向右捻，新麻要与旧绳反向才不易松开。',puzzle('向左搓麻','向右搓麻','两头同向，一拉就散。')),
+    fieldStep(1092,246,'东桥南端的索道','修好索环','铁环一紧，原本沉在水里的绳索浮了上来。这条索道直通北桥。'),
     outpost('north',55,14,'系紧渡头','船家系住最后一块跳板。从断拱到北桥的索道已恢复，可以双向通行。')
   ],{min:8,result:'断拱和北桥分水口之间可乘索道。'});
   side('pillar','两岸同源',1400,[
-    route(W,'westPier','拓下旧河碑','旧水线高过头顶。石桥背面刻着「东渡、西津，同脉分流」，下面的船家姓名已经磨平了。'),
-    fieldStep(576,94,'西桥桥头','拓下半方印','印文里只有一半太阳，缺口处留着一根细长的针。'),
-    fieldStep(912,76,'北河中桥','合拢石印','另一面石印上只有半口钟，两块合在一起，正好是一枚古老的日晷。'),
+    route(W,'westPier','拓下旧河碑','旧水线高过头顶。旧碑背面刻着「东渡、西津，同脉分流」，下面的船家姓名已经磨平了。'),
+    fieldStep(576,94,'归舟渡北坡','拓下半方印','印文里只有一半太阳，缺口处留着一根细长的针。'),
+    fieldStep(912,76,'中桥东侧碑道','合拢石印','另一面石印上只有半口钟，两块合在一起，正好是一枚古老的日晷。'),
     outpost('north',27,8,'校准水位','东岸木柱上有两条刻痕。石碑记录枯水时的下限，不能再往下放水。',puzzle('停在下刻痕','把闸彻底打开','要留下维持两岸的水位。'))
   ],{min:8});
   side('northBoat','北汊的空船',1400,[
-    fieldStep(489,132,'北汊浅湾','登上空船','长桨不见了，系缆绳却是完整的。船舱里隐隐传来敲击声。'),
-    fieldStep(422,181,'北汊石滩','掀开暗板','船夫的儿子在夹层里睡了一夜。他说父亲是向上游找人的。'),
-    fieldStep(342,101,'最西的桥','辨认灯号','河面有灯，一长两短是求救，两长一短是平安。岸上的小孩用力挥手，要报平安。',puzzle('两长一短','一长两短','别发出求救信号。')),
+    fieldStep(489,132,'北汊浅湾','查看系缆','空船沿断缆漂向对岸的石滩。船舱里传来三声闷响。沿岸留下两行脚印，一大一小。'),
+    fieldStep(422,181,'北汊对岸石滩','掀开暗板','船夫的儿子在夹层里睡了一夜。他说父亲是向上游找人的。'),
+    fieldStep(342,101,'西桥北坡','辨认灯号','河面有灯，一长两短是求救，两长一短是平安。岸上的小孩用力挥手，要报平安。',puzzle('两长一短','一长两短','别发出求救信号。')),
     fieldStep(615,159,'归舟渡','送他们上船','船夫从芦苇荡里划回来。“青岚泽的芦苇开始发黑了。” 他从船尾取下一支，断口透出熟悉的蓝光。')
   ],{min:8});
   side('raid','两军相遇',700,[outpost('river',-42,10,'递交战报','守军记下了对方经过的山口。回驿站篝火旁就可以休战。')],{min:5,need:'pk'});
@@ -492,7 +504,7 @@ const DawnStory=d=>{
     step('pine','mill',26,-4,'尝尝新麦面包','磨坊主撕开一块新面包，热气里有松针的清香。磨盘又开始唱歌了。'):
     step('peach','ferry',26,0,'放走一盏河灯','这一次，船上的灯和水上的桃花漂向了同一个方向。')],{late:21,gift:seal});
   side('sentinel','看守者',0,[step(W,'ruins',0,0,'领取首胜礼','遗迹中最后一尊碎星巨像已经倒下，归途路标留住了你的名字。')],{late:16});
-  // 无路标的十处藏物。第一次必须自己看到金色光点，发现后才允许用行记找回。
+  // 无路标的十二处藏物。第一次必须自己看到金色光点，发现后才允许用行记找回。
   const finds=[
     ['bell',895,874,'烧黑的齿轮','铁匠的手稿藏在齿缝里。星钟第一次试鸣时，整个西港的海鸥都飞了起来。','港口向东，找打铁声'],
     ['bell',821,430,'许愿的铜子','一枚铜子压在喷泉北岸，刻着「盼母亲平安归来」。港口传来汽笛声。','绕到喷泉背后'],
@@ -612,7 +624,7 @@ const DawnStory=d=>{
     ];
     return chapters.filter(a=>s.i>=a[0]).map(([n,title,zone,desc])=>({id:'ch'+n,type:'main',title,zone,desc,done:true}))
   }
-  function visible(a){return s.i>=(a.late||0)&&ch.lv>=(a.min||1)}
+  function visible(a){return s.i>=(a.late||0)&&ch.lv>=(a.min||1)&&(!a.requires||a.requires())}
   // 已经探索过的区域保留线索。历史存档中途追踪的任务不会从行记里消失。
   function known(a){
     if(a.gift)return false;
@@ -620,6 +632,7 @@ const DawnStory=d=>{
     return a.rumor?!!s.pineLeads[a.id]:!!s.visits[a.steps[0].z]
   }
   const cleared=a=>a.id==='sentinel'?!!ch.qd.q12:(s.steps[a.id]||0)>=a.steps.length;
+  const road=d.native?RiverRoad(d,{side,step,fieldStep,crossroad,offset,near,index,visible,cleared,sideTask,patrolReady:id=>patrolCount(patrols[id])>=patrols[id].count}):null;
   const alternate=()=>s.branch==='crystal'?'pit':'crystal';
   function sideTask(a){
     const spot=basin?.next(a.id);
@@ -633,7 +646,10 @@ const DawnStory=d=>{
       at=pawEnd;label='察看猎套';desc='察看猎套 · 下游小屋'
     }
     if(a.steps.length>1)desc+=' '+(stage+1)+'/'+a.steps.length;
-    if(a.need==='patrol'){
+    if(a.need==='river'&&!Hollow.proof(d,a.id)){
+      at=Hollow.rim();label='';
+      desc=a.id==='fishLamp'?'沿井壁下去，问千灯埠的守灯人':'从井沿下去，追查盐镜里的眼睛'
+    }else if(a.need==='patrol'){
       const q=patrols[a.id],n=patrolCount(q);
       if(n<q.count){
         label='';at=q.anchor;
@@ -683,7 +699,8 @@ const DawnStory=d=>{
     if(a.id==='paw'&&ix===0&&s.pineLeads.paw===2)body='成双的小脚印从北边一路过来。狼爪印早就断了，小兔却逃进了一个旧猎套。细绳的另一头还缠着一片弯曲的竹片。';
     if(a.id==='lastWater'&&ix===1)body=s.water===1?'你用半壶水洗净伤口。伤兵用很生硬的乡音说了句谢谢，手中攥着敌营的军牌。':'羊皮水袋一只只传到车尾，老车夫解下备用井绳，托你留给后面赶到的人。';
     function submit(decision){
-      if((s.steps[a.id]||0)!==ix||cleared(a)||!canDo(task))return;
+      if((s.steps[a.id]||0)!==ix||cleared(a)||!visible(a)||!canDo(task))return;
+      if(a.need==='river'&&(!Hollow.proof(d,a.id)||d.fight.info().battle))return;
       if(u.choices?.decision)s[u.choices.decision]=decision;
       s.steps[a.id]=ix+1;
       if(ix+1===a.steps.length){
@@ -691,8 +708,11 @@ const DawnStory=d=>{
           delete ch.q.q12;ch.qd.q12=1;
           award(0,300,greenFor(ch.cls,'chest',4),0,'看守者')
         }else{book.side+=a.reward;award(a.reward,Math.ceil(a.reward/36),'',a.pot||0,a.title)}
+        const resume=s.convoy===1&&s.track===a.id&&road?.line();
         if(s.track===a.id)s.track='';
-        d.toast(a.gift?'磨坊主送来一块热面包':a.result||'完成 · '+a.title)
+        if(resume)road.follow();
+        else if(s.convoy&&!s.track)delete s.convoy;
+        if(!resume)d.toast(a.gift?'磨坊主送来一块热面包':a.result||'完成 · '+a.title)
       }else{
         s.track=a.id;
         d.toast('下一步 · '+sideTask(a).desc)
@@ -711,27 +731,24 @@ const DawnStory=d=>{
     const k=east?'crystal':'pit';
     return {...main(east?'东路 · 借晶母的力':'西路 · 让铁钩打开牢门',s.props[k]?'取走证据':east?'靠近矿壳，引晶刺再横移':'站在吊笼前，飞钩甩出时侧闪',W,lure(k)),id:east?'east':'west'}
   }
-  // 章末在练级目标旁提供已解锁的委托。选择与交付仍由玩家决定。
-  function practiceSide(){
-    if(d.zone!==W||s.i!==21||ch.lv<8||ch.lv>=10||s.track)return;
-    const order=ch.lv===9?['fordHunt','northBoat','pillar','rope']:['rope','pillar','northBoat'];
-    for(const id of order)if(!cleared(index[id]))return index[id]
-  }
   function log(){
     const rows=s.i===12&&!sub()&&!basin?.next()?[routeRow(false),routeRow(true)]:[task()];
-    const sides=sideList.filter(a=>visible(a)&&known(a)).map(sideTask);
-    const suggestion=practiceSide();
+    const option=road?.offers()[0],suggestion=option?.next?index[option.next]:option;
+    const sides=sideList.filter(a=>visible(a)&&(known(a)||a.id===suggestion?.id)).map(sideTask);
     const priority=a=>a.done?4:a.id===s.track||a.id===suggestion?.id?0:a.zone===d.zone?1:2;
     for(const z of Object.keys(DT.maps))if(s.visits[z])for(const a of relics(z))if(s.found[a.id])sides.push(discovered(a));
+    const run=road?.line();if(run)rows.push(run);
     return rows.concat(sides.sort((a,b)=>priority(a)-priority(b)),archive())
   }
   function track(id){
+    if(id==='northRun')return !!road?.follow();
     if(s.i===12&&(id==='west'||id==='east')){
       s.road=id;s.track=''
     }else if(id==='main')s.track='';
     else if(index[id]&&visible(index[id])&&!cleared(index[id]))s.track=id;
     else if(s.found[id]===1)s.track=id;
     else return false;
+    delete s.convoy;d.fresh=0;
     d.save();return true
   }
   function objective(){
@@ -748,7 +765,9 @@ const DawnStory=d=>{
     if(s.muted)return '';
     if(d.t>=guideUntil&&d.zone===W&&wind)return wind;
     if(d.zone===W&&!s.track&&d.t>=guideUntil&&s.i>=7&&s.i<=14&&ch.lv<Math.floor(({7:3,8:4,9:4,10:4,11:5,12:6,13:7,14:7})[s.i]))return '前方敌人较强 · 任务里查看附近事件';
-    if(s.i===21&&ch.lv<10&&!s.track)return '点任务找猎物，或在行记选支线';
+    if(d.zone===W&&s.i===12&&!s.track&&!d.state.hollow?.seen)return '井沿传来桨声 · 可向井婆打听船影';
+    if(d.zone===W&&!s.track&&s.i===19&&s.part&&!s.priestDown&&ch.lv<8)return '8 级可挑战烛渊 · 推荐先做沿岸委托';
+    if(d.zone===W&&s.i===21&&ch.lv<10&&!s.track)return '10 级可过北桥 · 行记可选委托';
     if(d.zone===W&&s.i>=15&&ch.lv<8&&!s.track&&d.t>=guideUntil)return '8 级可组队进遗迹 · 行记可选委托';
     if(s.i===0&&d.zone===home&&travel<.18)return seal?'拖动左侧摇杆，靠近海因':'拖动左侧摇杆，靠近姜离';
     if(d.t<guideUntil)return guideText;
@@ -770,11 +789,12 @@ const DawnStory=d=>{
       const step=z.steps[s.steps[z.id]||0];
       if(!step||step.z!==d.zone)continue;
       const q=sideTask(z);
-      if(q.label&&canDo(q))out.push(q);
+      if(q.label&&canDo(q)&&(z.need!=='river'||!d.fight.info().battle))out.push(q);
     }
     if(d.zone===W&&cleared(index.rope)&&!d.fight.info().battle&&(near(W,'arch',38)||near(W,'north',38)))out.push({id:'cable',label:near(W,'arch',38)?'索道至北桥':'索道至断拱'});
     if(s.steps.herbs===1&&near('pine',yellowPlot,22))out.push({id:'checkFlower',label:'辨认黄花',zone:'pine',at:yellowPlot});
     if(fauna&&fauna.canFeed())out.push({id:'pineFeed',label:'撒一把谷子',zone:'pine',at:fauna.hen});
+    road?.addActions(out);
     out.sort((a,b)=>Number(b.id===s.track)-Number(a.id===s.track));
     return out.slice(0,3)
   }
@@ -791,14 +811,14 @@ const DawnStory=d=>{
     return {zone:W,at:{x:best.x,y:best.y},mob:best.mob,lv:best.lv,name:best.name,id:best.id}
   }
   function practice(level){
-    const a=hunting(),side=practiceSide();
+    const a=hunting(),side=road?.offers()[0];
     // 全自动远程在可开火的一侧停步，避开普通怪的近身警戒圈。手动与指定巡猎仍按原目标走。
     if(a&&level===10&&ch.lv>=8&&!s.track&&d.nativeGame?.auto&&!CLS[ch.cls].auto?.melee){
       const k=22/Math.max(22,dist(p,a.at));
       const at={x:a.at.x+(p.x-a.at.x)*k,y:a.at.y+(p.y-a.at.y)*k};
       if(DT.clear(W,a.at,at))a.at=at
     }
-    const desc=side?'行记可选「'+side.title+'」'+(a?'，或猎'+a.name:''):
+    const desc=side?.stage?'北河复航 · '+side.stage+(a?'，或猎'+a.name:''):side?(side.deliver?'可交付':'推荐')+'「'+side.title+'」'+(a?'，或猎'+a.name:''):
       a?'附近有'+a.name+'，或在行记选支线':'到附近事件接委托，亦可猎兽';
     return {...main('历练至 '+level+' 级',desc,W,a?.at||point(ch.lv<6?'river':ch.lv<8?'cult':'arch')),practice:true}
   }
@@ -810,6 +830,10 @@ const DawnStory=d=>{
       if(!dest||s.i===19&&s.part&&!s.priestDown)return d.toast('先解除祭坛的封锁');
       d.change(W,dest);d.toast('索道抵达 · '+point(dest).n);return true
     }
+    if(id?.startsWith('assist-'))return !!road?.direct(id.slice(7));
+    if(id?.startsWith('ask-'))return !!road?.patrol(id.slice(4));
+    if(id==='northRun')return !!road?.offer();
+    if(id==='rumorWell')return !!road?.rumor();
     if(id==='pineFeed')return !!fauna?.feed();
     if(id==='checkFlower'){
       if(s.steps.herbs!==1||!near('pine',yellowPlot,22))return false;
@@ -919,7 +943,7 @@ const DawnStory=d=>{
       const k=s.i===11?'river':'arch';
       if(near(W,stoneAt(k),10)&&!p.moving&&!basin?.next()&&!d.gate8?.current()&&follow&&dist(follow,mateAt(k))<9){
         crystal+=dt;
-        if(crystal>=2)pass(s.i,s.i===11?'水底露出两条线索，任选一边':'绳桥稳住了，车队全员获救')
+        if(crystal>=2)pass(s.i,s.i===11?'双晶亮起 · 可查两岸，或从井沿下去找船影':'绳桥稳住了，车队全员获救')
       }else crystal=0
     }
   }
@@ -946,9 +970,15 @@ const DawnStory=d=>{
     a.x=next.x;a.y=next.y;
     if(dist(a,q)<.15)a.at++
   }
-  // 站上机关时保留玩家的主动操作，避免托管自动走出蓝晶。
+  // 全自动已到本次交互点时留在原地等操作。只有当前目标有效，换追踪不再守着旧位置。
   function holding(){
-    return d.zone===W&&(s.i===11||s.i===18)&&!sub()&&near(W,stoneAt(s.i===11?'river':'arch'),10)
+    if(d.zone!==W)return false;
+    if((s.i===11||s.i===18)&&!sub()&&near(W,stoneAt(s.i===11?'river':'arch'),10))return true;
+    if(!d.native)return false;
+    const q=d.q?.id===(s.track||'main')&&d.fresh>0?d.q:objective();
+    if(!q.at||q.zone!==W||q.done)return false;
+    if(q.label)return near(W,q.at,q.radius);
+    return index[q.id]?.need==='river'&&near(W,Hollow.rim(),27)
   }
   function moveFriend(dt){
     if(d.zone!==W||s.i<7||s.i>=21){follow=null;return}
@@ -1317,6 +1347,7 @@ const DawnStory=d=>{
         }
       }
     }
+    if(z===W)road?.draw(c,{inView,lantern:lamp,word,path,oval,jewel},battle);
     fauna?.draw(c);basin?.draw(c,{word,jewel,chest,folio,littleBoat,paw,lantern:lamp,oval,path,inView});
     if(z===W&&!q.basin&&!q.gate8){
       if((i===11||i===18)&&!sub()){
@@ -1481,6 +1512,7 @@ const DawnStory=d=>{
         if(q.zone===z&&dist(w.at,coord(z,q.at))<18)continue;
         // 逐日台日晷就在脚下，有靠近提示。不要在广场角色、接待员头顶之间再叠一枚图标。
         if(next.k==='plaza'&&z==='sun'&&dist(p,coord(z,'plaza'))<62)continue;
+        if(z===W&&(w.basin?s.track===a.id:a.need==='river'||road?.hasFixture(a.id)))continue;
         if(z==='pine'&&a.rumor){
           // 地面本身就是线索，卷轴浮在实物上方，不压住可拾取的信件或羊铃。
           const medicine=a.id==='herbs'&&!s.steps.herbs;
@@ -1509,6 +1541,7 @@ const DawnStory=d=>{
   function propTarget(x,y){
     if(d.zone!=='pine'){
       const z=d.zone,q=task();
+      const site=road?.hit(x,y);if(site)return site;
       function hit(a,w=15,h=18){return a&&Math.abs(x-a.x)<w&&y>=a.y-h&&y<=a.y+6}
       // 点击实物、居民或任务标志都导航到对应可互动的位置。用户仍可自己绕路。
       if(q.zone===z&&q.label&&hit(coord(z,q.at),15,18))return q.at;
@@ -1554,7 +1587,8 @@ const DawnStory=d=>{
     for(const a of relics('pine'))if(s.found[a.id]!==2&&Math.abs(x-a.at.x)<12&&Math.abs(y-a.at.y+6)<14)return a.at
   }
   const secrets=()=>({total:finds.length,found:Object.keys(s.found).length,done:Object.values(s.found).filter(v=>v===2).length});
-  return {enter,tick,draw,info,interact,event,log,track,holding,hunting,quarry,relics,rumors,propTarget,companion,setCompanion,guide,guided,secrets,
+  function riverRows(){return road?['fishLamp','starShell'].map(id=>index[id]).filter(visible).map(sideTask):[]}
+  return {enter,tick,draw,info,interact,event,log,track,holding,hunting,quarry,riverRows,choose:road?.choose,relics,rumors,propTarget,companion,setCompanion,guide,guided,secrets,
     residents:()=>crowd,residentsAt:locals,animals:()=>fauna?.animals||[]}
 };
 
@@ -1566,7 +1600,7 @@ function pineWildlife(d,crowd){
   // 水渠则允许玩家涉水，但鸡群和路人不会被挤到水中。只登记相交的小格。
   const cover=new Map();
   for(const o of PineLayout.objects){
-    if(o.t!=='house'&&o.t!=='tree')continue;
+    if(o.t!=='house'&&o.t!=='tree'&&o.t!=='groves')continue;
     const canopy=o.t==='tree'&&o.id<4;
     const width=canopy?o.w*.39:o.w*.5+8;
     const left=o.x-width,right=o.x+width,top=o.y-o.h-4,bottom=o.y+4;

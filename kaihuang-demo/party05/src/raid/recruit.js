@@ -339,11 +339,11 @@ const MEET = (() => {
   };
   function drawFaces(q) {
     for(const cv of q.el.querySelectorAll('canvas[data-ms-face]')){
-      const m=q.paint[cv.dataset.msFace],key=m.n+'|'+m.c+'|'+cv.width+'|'+Object.values(m.eq||{}).join(':');
+      const m=q.paint[cv.dataset.msFace],key=(m.self?'me|'+CH.sex:m.n)+'|'+m.c+'|'+cv.width+'|'+Object.values(m.eq||{}).join(':');
       let f=q.faces.get(key);
       if(!f){
         f=document.createElement('canvas');f.width=cv.width;f.height=cv.height;
-        paintLook(f,KH_FUSION.companion(WEAR.look(m.c,m.r,CH.fac,m.eq),m.n),f.height===f.width,undefined,true);
+        paintLook(f,m.self?heroLook(CH):KH_FUSION.companion(WEAR.look(m.c,m.r,CH.fac,m.eq),m.n),f.height===f.width,undefined,true);
         if(q.faces.size>=64)q.faces.delete(q.faces.keys().next().value);
         q.faces.set(key,f);
       }
@@ -411,7 +411,7 @@ const MEET = (() => {
     const next=q.D.raid&&!m.self?q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss:null;
     const prof=m.self?'由你亲自操作':next?raidCrewStyle(m.n,m.c,r)[0]:crewRaidProfile({...m,role:r});
     const exp=next?'熟练 '+crewMasterLabel(crewRaidXP(m,next))+' · '+crewBossName(next):'';
-    const title='<div class="ms-title">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b><span>'+RACE[m.r].n+' · '+classShort(m)+'</span>'+
+    const title='<div class="ms-title">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b><span>'+(m.self?khSexLabel(CH):RACE[m.r].n)+' · '+classShort(m)+'</span>'+
       '<span>'+fcol(r,ROLE_N[r])+' · 装等 '+m.il+'</span><span style="color:'+(CREW_REP_COL[rep]||'#d8b472')+'">'+(m.self?'队长':esc(from(m))+' · '+esc(rep))+'</span></div></div>';
     const gear=gearSlots.map((k,j)=>{
       const it=ITEM[m.eq[k]];
@@ -426,7 +426,7 @@ const MEET = (() => {
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
     return '<section class="ms-info">'+title+
       '<div class="ms-record">'+(m.self?'':button('modal','journey','成长','ms-tale'))+'<span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+khBotOrangeTag(m,q.D?.lv||LV_CAP)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
-      '<div class="ms-spec">'+specs+'</div><div class="ms-note"><span class="ms-desc">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</span>'+'</div>'+
+      '<div class="ms-spec">'+specs+'</div><div class="ms-note"><span class="ms-desc">'+(m.sp<0?(m.self?CLS[m.c].roleN:RACE[m.r].trait):TREE[m.c][m.sp].d.split(' · ').pop())+'</span>'+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
   // 两个难度共用甲乙队，切换难度不换候选人，也不改角色存档。

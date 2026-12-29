@@ -1,7 +1,7 @@
 /* 地表按视口流式载入，按地图选择各自的图集和切片。树干与建筑按脚点排序。 */
 const PineView=(()=>{
  const root='art/pine/', cache=new Map(), tileCache=new Map();
- let P=PineLayout,zone='pine',required=['flat','house','tree','prop'];
+ let P=PineLayout,zone='pine',required=['flat','house','tree','prop','groves'];
  let cols=6,rows=4,regional=false,snags=[];
  const tinted=new Set(['tree','prop','house','waste','sun','bell','peach']);
  const PI2=2*Math.PI;
@@ -9,14 +9,16 @@ const PineView=(()=>{
  function pic(key){
    let a=cache.get(key);
    if(a)return ChapterArt.background(a,a.khFile);
-   const tile=key==='flat'||/^p\d+-\d+$/.test(key);
+   const tile=key.startsWith('flat')||/^p\d+-\d+(?:-open)?$/.test(key);
+   if(MeteorAtlas[key]){a=new Image();a.khFile='art/meteor/'+key+'.webp';cache.set(key,a);return ChapterArt.background(a,a.khFile)}
    const prefix=regional&&tinted.has(key)?zone+'-':'';
    a=new Image();a.decoding='async';
    a.khFile=(tile?'art/'+zone+'/':root+prefix)+key+'.webp';
    cache.set(key,a);return ChapterArt.background(a,a.khFile,key==='flat')
  }
  function res(i,j){
-   const key='p'+i+'-'+j;
+   const alt=zone==='hollow'&&HollowLand.open&&i>=1&&i<=4&&j>=1&&j<=2;
+   const key='p'+i+'-'+j+(alt?'-open':'');
    let node=tileCache.get(key);
    if(!node){node={key,i,j,img:pic(key)};tileCache.set(key,node)}
    node.tick=tick;return pic(key)
@@ -24,10 +26,10 @@ const PineView=(()=>{
  const valid=img=>img&&img.complete!==false&&img.naturalWidth>0;
  function prime(p,z=zone){
    if(z!==zone){
-     clear();zone=z;P=SouthLayouts.get(z,DT.maps[z].points);
+     clear();zone=z;P=z==='hollow'?HollowLand.layout:SouthLayouts.get(z,DT.maps[z].points);
      cols=DT.maps[z].w/256;rows=DT.maps[z].h/256;
-     regional=z==='waste'||z==='sun'||z==='bell';
-     snags=z==='waste'?P.objects.filter(o=>o.t==='ashen'&&(o.id===8||o.id===9)):[];
+     regional=z==='hollow'||z==='waste'||z==='sun'||z==='bell';
+     snags=z==='waste'?P.objects.filter(o=>o.t==='wild'&&o.id===3||o.t==='rim'&&(o.id===3||o.id===5)):[];
      required=['flat',...new Set(P.objects.map(o=>o.t))]
    }
    DArt.preload(zone);
@@ -41,7 +43,8 @@ const PineView=(()=>{
  function land(c,x,y,w,h){
    tick++;
    const lx=Math.max(0,Math.floor(x/256)),rx=Math.min(cols-1,Math.floor((x+w)/256)),ty=Math.max(0,Math.floor(y/256)),by=Math.min(rows-1,Math.floor((y+h)/256));
-   const flat=pic('flat');
+   const alt=zone==='hollow'&&HollowLand.open&&pic('flat-open');
+   const flat=valid(alt)?alt:pic('flat');
    const m=c.getTransform(),sx=m.a,sy=m.d,ox=m.e,oy=m.f;
    // 在设备整像素上拼地块，不让运动中出现半透明细缝。
    c.save();c.setTransform(1,0,0,1,0,0);
@@ -137,7 +140,8 @@ const PineView=(()=>{
     c.fillStyle='#c7bfb2';
     for(const o of snags){
       if(o.x<x-69||o.x>x+w+17||o.y<y-7||o.y>y+h+18)continue;
-      const phase=(t*.107+o.x*.0091+o.y*.035)%1;
+      // 外延地形的枯树可以在负坐标。取小数部分，重进时也让相位处于 [0,1)。
+      const age=t*.107+o.x*.0091+o.y*.035,phase=age-Math.floor(age);
       if(phase>.28)continue;
       const a=phase/.28,px=o.x+37*a+5,py=o.y-4*a;
       if(Math.abs(d.p.x-px)<30&&Math.abs(d.p.y-py)<23)continue;
@@ -151,9 +155,9 @@ const PineView=(()=>{
  }
  function runWater(c,d,x,y,w,h){
     if(zone!=='pine'){
-      if(zone==='waste')ash(c,d,x,y,w,h);
+      if(zone==='waste'){MeteorSurface.draw(c,d,x,y,w,h,pic);ash(c,d,x,y,w,h)}
       c.save();c.lineCap='round';c.strokeStyle=zone==='waste'?'#cbdae1':regional?'#d3ebeb':'#d3fffa';
-      for(const {ax,pts}of P.waters)for(let i=1;i<pts.length;i++){
+      for(const {ax,pts,ford}of P.waters)if(!ford||zone!=='waste'||d.state.story.i>=20)for(let i=1;i<pts.length;i++){
         const [l,a,r,gap]=pts[i-1],[u,b,s]=pts[i];
         if(gap||(ax?x>u+5||x+w<l-5:y>u+5||y+h<l-5))continue;
         const n=Math.ceil((u-l)/(d.weak?7:3));
@@ -189,6 +193,7 @@ const PineView=(()=>{
  }
  function prop(c,o,d){
     const img=pic(o.t);if(!valid(img))return;
+    if(MeteorAtlas[o.t])return MeteorSurface.prop(c,o,d,img);
     const {x,y,w,h,t,id,mirror}=o;
     let [l,u,m,n]=PineAtlas[t][id];
     if(mirror){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(img,l,u,m,n,-w/2,-h,w,h);c.restore()}
@@ -226,7 +231,7 @@ const PineView=(()=>{
  let fades=new WeakMap(),group=null;
  function covers(o,a,riding){
     if(!a||a.y>=o.y||a.y<o.y-o.h-1||Math.abs(a.x-o.x)>o.w*.5+(riding?15:8))return false;
-    const bits=PineMasks[o.t][o.id],sx=64/o.w*(o.mirror?-1:1),sy=64/o.h;
+    const bits=(MeteorMasks[o.t]||PineMasks[o.t])[o.id],sx=64/o.w*(o.mirror?-1:1),sy=64/o.h;
     const cx=32+(a.x-o.x)*sx,cy=64+(a.y-o.y)*sy;
     let hit=0;
     for(let j=0;j<=(riding?36:27);j+=3){
@@ -284,7 +289,7 @@ const PineView=(()=>{
     }
  }
  function wade(c,d,a){
-    if(!P.shallow(a.x,a.y)||a===d.p&&d.ride)return;
+    if(zone==='waste'&&d.state.story.i<20||!P.shallow(a.x,a.y)||a===d.p&&d.ride)return;
     const t=d.t,s=a.moving,amp=s?1:.45;
     c.save();c.translate(a.x,a.y);c.lineCap='round';
     c.fillStyle=zone==='waste'?'#a2b7bf55':'#76ddd858';c.beginPath();c.ellipse(0,-.5,8.5,2.4,0,0,PI2);c.fill();

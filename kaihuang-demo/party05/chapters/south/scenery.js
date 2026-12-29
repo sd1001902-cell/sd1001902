@@ -46,6 +46,7 @@ const DArt=(()=>{
     const c=e.getContext('2d');c.save();render(c);c.restore();return e
  }
  function outfit(ch){
+    if(ch.sex)return heroLook(ch);
     const sig=ch.id+'|'+Object.values(ch.eq).join('|');let a=looks.get(sig);
     if(!a){a=WEAR.look(ch.cls,ch.race,ch.fac,ch.eq,ch);if(looks.size>16)looks.clear();looks.set(sig,a)}return a
  }

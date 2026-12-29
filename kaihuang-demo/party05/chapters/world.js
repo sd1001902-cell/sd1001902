@@ -7,7 +7,7 @@ const WorldAtlas=(()=>{
     ['zhuolu','涿鹿之野',70,23.5,'30–40']
   ];
   function location(){
-    if(G?.pine)return G.pine.zone;
+    if(G?.pine)return G.pine.zone==='hollow'?'waste':G.pine.zone;
     if(G?.ql)return 'marsh';
     return G?.zone?.id||CH.zone
   }

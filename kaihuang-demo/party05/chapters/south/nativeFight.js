@@ -151,8 +151,9 @@ function PineFight(d,g,K) {
   }
     const missions={
     peach:{ferry:['juru',1,28,5],bridge:['wolf',2,28,0]},
-    waste:{wolves:['greymane',3,-43,-10],boars:['boar',4,47,14],pit:['hook',6,-52,8],
-      crystal:['shardmom',7,56,8],cult:['acolyte',7,33,18],arch:['xingxing',8,28,9]}
+    // 机关引诱点在另一侧 11 单位。给回巢停止误差留余量，保证两路复活后都在 65 以内。
+    waste:{wolves:['greymane',3,-43,-10],boars:['boar',4,47,14],pit:['hook',6,-47,8],
+      crystal:['shardmom',7,47,8],cult:['acolyte',7,33,18],arch:['xingxing',8,28,9]}
   };
   function pickSpawn(q,dx,dy,gap=13,patrol=false){
     let opt=q,best=Infinity;
@@ -538,7 +539,7 @@ function PineFight(d,g,K) {
   }
   function solo(u,dt){
     const units=g.units,s=d.state.story,o=g.autoOpt;
-    const patrol=waste&&d.story.quarry?.();
+    const patrol=waste&&d.story.quarry?.(),waiting=waste&&d.story.holding?.();
     const hunt=waste&&s.track==='teeth'&&(!s.kills.wolf?'wolf':!s.kills.boar?'boar':'');
     const field=waste||zone==='peach',nearStory=field&&mobs.some(m=>m.story&&live(m)&&dDist(m,player)<105);
     let blocked=null,far=null,best=260;
@@ -561,6 +562,8 @@ function PineFight(d,g,K) {
       if(a.event)return false;
       const n=dDist(player,a);
       if(field&&!a.story){
+        // 手点和已经打起来的目标在上面照常处理。等交互时不另找野怪。
+        if(waiting)return false;
         if(a.rare||a.sum||e.elite||a.lv>u.lv+1||hunt&&a.mob!==hunt||patrol&&!patrol.includes(a.mob)||!hunt&&nearStory||waste&&safe(a))return false;
         if(n<=36&&!(waste&&safe(player))&&clear(player,a))return true;
         // 仍以打开全自动的位置为中心，优先补齐「荒原巡猎」缺失的猎物。
@@ -576,7 +579,7 @@ function PineFight(d,g,K) {
       else soloAI(g,u,dt);
       if(!u.mx&&!u.my&&!u.cast&&!u.dash&&!(u.stun>0)&&!hasBuff(u,'root')){
         if(blocked&&(picked||!g.units.some(e=>e.team===1&&e.combat)))navigate(player,blocked);
-        else if(far&&!o?.hold&&!d.trip&&!d.story.holding?.()&&!u.combat&&u.hp>=u.hpMax*.85&&!g.units.some(e=>e.team===1))navigate(player,far);
+        else if(far&&!o?.hold&&!d.trip&&!waiting&&!u.combat&&u.hp>=u.hpMax*.85&&!g.units.some(e=>e.team===1))navigate(player,far);
       }
       d.wind?.regroup(u)
     }finally{g.units=units}
