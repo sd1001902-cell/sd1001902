@@ -1,5 +1,5 @@
 {
-"title": "全面测试 asset-s2",
+"title": "全面测试 ui1-t667,feel-g1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,288 +8,243 @@
 },
 "tasks": [
 {
-"name": "asset-s2__five-ruins-ph",
+"name": "ui1-t667__home_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"five",
-"ruins",
-"ph"
+"667",
+"375",
+"home"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__five-xiong-ph",
+"name": "ui1-t667__title_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"five",
-"xiong",
-"ph"
+"667",
+"375",
+"title"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__five-xuangong-ph",
+"name": "ui1-t667__city_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"five",
-"xuangong",
-"ph"
+"667",
+"375",
+"city"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__five-liubo-ph",
+"name": "ui1-t667__char_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"five",
-"liubo",
-"ph"
+"667",
+"375",
+"char"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__five-tiangui-ph",
+"name": "ui1-t667__bag_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"five",
-"tiangui",
-"ph"
+"667",
+"375",
+"bag"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__ks-ruins-ph",
+"name": "ui1-t667__skill_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"ks",
-"ruins",
-"ph"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s2"
-}
-},
-{
-"name": "asset-s2__ks-xiong-ph",
-"kind": "py",
-"file": "asset-s2/scan.py",
-"args": [
-"ks",
-"xiong",
-"ph"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s2"
-}
-},
-{
-"name": "asset-s2__ks-xuangong-ph",
-"kind": "py",
-"file": "asset-s2/scan.py",
-"args": [
-"ks",
-"xuangong",
-"ph"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s2"
-}
-},
-{
-"name": "asset-s2__ks-liubo-ph",
-"kind": "py",
-"file": "asset-s2/scan.py",
-"args": [
-"ks",
-"liubo",
-"ph"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s2"
-}
-},
-{
-"name": "asset-s2__ks-tiangui-ph",
-"kind": "py",
-"file": "asset-s2/scan.py",
-"args": [
-"ks",
-"tiangui",
-"ph"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s2"
-}
-},
-{
-"name": "asset-s2__south-pine-pad",
-"kind": "py",
-"file": "asset-s2/scan.py",
-"args": [
-"south",
-"pine",
-"pad"
+"667",
+"375",
+"skill"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__south-peach-pad",
+"name": "ui1-t667__tal_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"south",
-"peach",
-"pad"
+"667",
+"375",
+"tal"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__south-sun-pad",
+"name": "ui1-t667__set_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"south",
-"sun",
-"pad"
+"667",
+"375",
+"set"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__south-hollow-pad",
+"name": "ui1-t667__dgset_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"south",
-"hollow",
-"pad"
+"667",
+"375",
+"dgset"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__south-bell-pad",
+"name": "ui1-t667__pops_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"south",
-"bell",
-"pad"
+"667",
+"375",
+"pops"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__south-waste-pad",
+"name": "ui1-t667__maps_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"south",
-"waste",
-"pad"
+"667",
+"375",
+"maps"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__marsh-top-pad",
+"name": "ui1-t667__new_667",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "ui1-t667/tour.py",
 "args": [
-"marsh",
-"top",
-"pad"
-],
-"sec": 160,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s2"
-}
-},
-{
-"name": "asset-s2__marsh-sub-pad",
-"kind": "py",
-"file": "asset-s2/scan.py",
-"args": [
-"marsh",
-"sub",
-"pad"
+"667",
+"375",
+"new"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "ui1-t667"
 }
 },
 {
-"name": "asset-s2__ridge-youshan-cloud-pad",
+"name": "feel-g1__g844_waste",
 "kind": "py",
-"file": "asset-s2/scan.py",
+"file": "feel-g1/gest.py",
 "args": [
-"ridge",
-"youshan-cloud",
-"pad"
+"844",
+"390",
+"waste"
 ],
-"sec": 70,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s2"
+"KH_JOB": "feel-g1"
+}
+},
+{
+"name": "feel-g1__g844_five",
+"kind": "py",
+"file": "feel-g1/gest.py",
+"args": [
+"844",
+"390",
+"five"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-g1"
+}
+},
+{
+"name": "feel-g1__g667_waste",
+"kind": "py",
+"file": "feel-g1/gest.py",
+"args": [
+"667",
+"375",
+"waste"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-g1"
+}
+},
+{
+"name": "feel-g1__g1180_five",
+"kind": "py",
+"file": "feel-g1/gest.py",
+"args": [
+"1180",
+"820",
+"five"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-g1"
 }
 }
 ]
