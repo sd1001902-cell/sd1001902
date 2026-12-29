@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`ead8f4ad`](https://github.com/sd1001902-cell/sd1001902/commit/ead8f4adba9e37f3cb6f5fe4c4b0a97072941d72)。05 入口最近改动 [`ead8f4ad`](https://github.com/sd1001902-cell/sd1001902/commit/ead8f4adba9e37f3cb6f5fe4c4b0a97072941d72)，文件哈希 `1a17f439aefadce8e1646e5a887807cf3fae8b28`。
+最近游戏提交 2026-12-29 · [`e7b0a27f`](https://github.com/sd1001902-cell/sd1001902/commit/e7b0a27f41795ecbe8b19d5becde814305827741)。05 入口最近改动 [`ead8f4ad`](https://github.com/sd1001902-cell/sd1001902/commit/ead8f4adba9e37f3cb6f5fe4c4b0a97072941d72)，文件哈希 `1a17f439aefadce8e1646e5a887807cf3fae8b28`。
 
 05 源码共 602 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 300](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 51](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 137 只普通怪、23 只精英、42 位首领及 4 个附加形态按 ID 接入图鉴和战斗。首领常态待机至少两个人类战士高。保留 60 只定稿倍率、战斗判定和特殊演出。
+本次设计记录 · 广场出发，三条外城支路与暗河驻防互斥。两翼可换序，双王后解锁巨像，三王与满镇压且脱战结算。保留矿区双王离线文件，正式入口未改。
 <!-- /kh:auto -->
 
 ## 怪物制作规则
