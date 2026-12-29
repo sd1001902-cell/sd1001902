@@ -66,7 +66,7 @@ function check(){
         tap(go);assert(!g.input.press.length&&g.ydDest==='plague'&&!JOY.on,'重复确认穿透战斗层');
         for(let i=0;i<3;i++)tickG(g);
         assert((p.x!==p.px||p.y!==p.py)&&!g.auto&&!g.input.mx);
-        const joy={x:LW*.28,y:LH*.62,w:0,h:0};
+        const joy={x:HUD.joy.x+60,y:HUD.joy.y-40,w:0,h:0};
         onDown(event(joy));onMove(event({...joy,x:joy.x+52}));
         assert(JOY.on&&!g.ydPath&&g.input.mx>.9);onUp(event(joy));
         tap(HUD.map);choose('zone');choose('bypass');assert(g.ydPath);
@@ -139,7 +139,7 @@ function check(){
       tap(l.action);assert(!HUD.mapBig&&g.ntRoute);
       tap(l.action);assert(!g.input.press.length&&g.ntRoute,'重复确认误触技能');
       tickG(g);assert((p.x!==p.px||p.y!==p.py)&&!g.auto&&!g.input.mx);
-      const joy={x:LW*.28,y:LH*.62,w:0,h:0};
+      const joy={x:HUD.joy.x+60,y:HUD.joy.y-40,w:0,h:0};
       onDown(event(joy));onMove(event({...joy,x:joy.x+52}));
       assert(JOY.on&&!g.ntRoute&&g.input.mx>.9);onUp(event(joy));
       tap(HUD.map);tap(l.points[1]);tap(l.action);assert(g.ntRoute);

@@ -63,7 +63,7 @@ function test(){
     draw('idle');tap(khWheelLayout(g).btn);draw('wheel');tap(khWheelLayout(g).btn);
     const dps=g.party.filter(u=>u!==p&&roleOf(u)==='dps');
     // 保持摇杆操作的同时单指划选，丢失指针时不下令。
-    const start={x:LW*.265,y:LH*.59};
+    const start={x:HUD.joy.x+50,y:HUD.joy.y-40};
     onDown(event(start,'pointerdown',90));onMove(event({x:start.x+55,y:start.y},'pointermove',90));
     assert(JOY.on&&g.input.mx>.9);
     onDown(event(wheel.btn));onMove(event(slot('burst'),'pointermove'));onUp(event(slot('burst'),'lostpointercapture'));
