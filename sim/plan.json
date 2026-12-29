@@ -1,16 +1,3634 @@
 {
-"title": "离线下载全部 自带测试",
+"title": "离线下载全部 整套回归",
 "shards": 14,
 "versions": {
 "n": {
-"ref": "574ee755d7dc8d4d1f6ff420be605051232f705e"
+"ref": "48da4260fd14b707ed8bd08591e2c4ce38293380"
 }
 },
 "tasks": [
 {
-"name": "tn",
-"kind": "test",
+"name": "000_ai-gear-test",
+"kind": "cmd",
 "ver": "n",
+"file": "ai-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "001_arena-balance-test",
+"kind": "cmd",
+"ver": "n",
+"file": "arena-balance-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "002_arrival-test",
+"kind": "cmd",
+"ver": "n",
+"file": "arrival-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "003_auto-proc-test",
+"kind": "cmd",
+"ver": "n",
+"file": "auto-proc-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "004_auto-roll-test",
+"kind": "cmd",
+"ver": "n",
+"file": "auto-roll-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "005_basic-only-test",
+"kind": "cmd",
+"ver": "n",
+"file": "basic-only-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "006_battle-test",
+"kind": "cmd",
+"ver": "n",
+"file": "battle-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "007_beast-visual-test",
+"kind": "cmd",
+"ver": "n",
+"file": "beast-visual-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "008_bonds-test",
+"kind": "cmd",
+"ver": "n",
+"file": "bonds-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "009_boss-group-hud-test",
+"kind": "cmd",
+"ver": "n",
+"file": "boss-group-hud-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "010_boss-hp-test",
+"kind": "cmd",
+"ver": "n",
+"file": "boss-hp-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "011_boss-ui-test",
+"kind": "cmd",
+"ver": "n",
+"file": "boss-ui-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "012_bot-level-fit-test",
+"kind": "cmd",
+"ver": "n",
+"file": "bot-level-fit-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "013_bot-orange-test",
+"kind": "cmd",
+"ver": "n",
+"file": "bot-orange-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "014_build-test",
+"kind": "cmd",
+"ver": "n",
+"file": "build-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "015_burst-test",
+"kind": "cmd",
+"ver": "n",
+"file": "burst-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "016_channel-test",
+"kind": "cmd",
+"ver": "n",
+"file": "channel-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "017_city-view-test",
+"kind": "cmd",
+"ver": "n",
+"file": "city-view-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "018_cloud-test",
+"kind": "cmd",
+"ver": "n",
+"file": "cloud-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "019_controls-test",
+"kind": "cmd",
+"ver": "n",
+"file": "controls-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "020_core-bar-test",
+"kind": "cmd",
+"ver": "n",
+"file": "core-bar-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "021_core-states-test",
+"kind": "cmd",
+"ver": "n",
+"file": "core-states-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "022_council-tank-test",
+"kind": "cmd",
+"ver": "n",
+"file": "council-tank-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "023_court-elite-test",
+"kind": "cmd",
+"ver": "n",
+"file": "court-elite-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "024_court-pressure-test",
+"kind": "cmd",
+"ver": "n",
+"file": "court-pressure-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "025_court-progress-test",
+"kind": "cmd",
+"ver": "n",
+"file": "court-progress-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "026_court-separation-test",
+"kind": "cmd",
+"ver": "n",
+"file": "court-separation-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "027_crag-paths-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crag-paths-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "028_crag-visibility-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crag-visibility-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "029_crew-idle-hidden-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crew-idle-hidden-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "030_crew-progress-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crew-progress-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "031_crown-breach-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-breach-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "032_crown-breach-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-breach-test.cjs",
+"args": [
+"index.html",
+"--heroic",
+"--real-kit"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "033_crown-outer-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-outer-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "034_crown-palace-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-palace-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "035_crown-runs-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-runs-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "036_crown-siege-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-siege-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "037_crown-throne-ground-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-throne-ground-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "038_crown-transit-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-transit-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "039_dragon-tank-swap-test",
+"kind": "cmd",
+"ver": "n",
+"file": "dragon-tank-swap-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "040_earned-orange-test",
+"kind": "cmd",
+"ver": "n",
+"file": "earned-orange-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "041_expedition-health-test",
+"kind": "cmd",
+"ver": "n",
+"file": "expedition-health-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "042_expedition-own-table-test",
+"kind": "cmd",
+"ver": "n",
+"file": "expedition-own-table-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "043_field-view-test",
+"kind": "cmd",
+"ver": "n",
+"file": "field-view-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "044_fire-mage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "fire-mage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "045_five-map-test",
+"kind": "cmd",
+"ver": "n",
+"file": "five-map-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "046_friends-test",
+"kind": "cmd",
+"ver": "n",
+"file": "friends-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "047_fusion-test",
+"kind": "cmd",
+"ver": "n",
+"file": "fusion-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "048_gear-balance-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gear-balance-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "049_gear-parity-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gear-parity-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "050_gear-upgrade-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gear-upgrade-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "051_gift-settings-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gift-settings-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "052_gold-gift-test",
+"kind": "cmd",
+"ver": "n",
+"file": "gold-gift-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "053_guild-parity-test",
+"kind": "cmd",
+"ver": "n",
+"file": "guild-parity-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "054_heroic-combat-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-combat-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "055_heroic-diary-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-diary-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "056_heroic-enrage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-enrage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "057_heroic-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "058_heroic-weekly-test",
+"kind": "cmd",
+"ver": "n",
+"file": "heroic-weekly-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "059_hollow-fight-test",
+"kind": "cmd",
+"ver": "n",
+"file": "hollow-fight-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "060_hollow-journey-test",
+"kind": "cmd",
+"ver": "n",
+"file": "hollow-journey-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "061_hunt-cues-test",
+"kind": "cmd",
+"ver": "n",
+"file": "hunt-cues-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "062_hunter-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "hunter-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "063_ice-mage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ice-mage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "064_independent-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "independent-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "065_key-cue-test",
+"kind": "cmd",
+"ver": "n",
+"file": "key-cue-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "066_keystone-affix-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-affix-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "067_keystone-boss-hp-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-boss-hp-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "068_keystone-bridge-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-bridge-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "069_keystone-corner-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-corner-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "070_keystone-districts-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-districts-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "071_keystone-flow-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-flow-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "072_keystone-guardians-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-guardians-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "073_keystone-high-boss-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-high-boss-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "074_keystone-mid-mechanics-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-mid-mechanics-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "075_keystone-pull-combat-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-pull-combat-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "076_keystone-pull-plan-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-pull-plan-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "077_keystone-records-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-records-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "078_keystone-roster-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-roster-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "079_keystone-save-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-save-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "080_keystone-social-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-social-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "081_keystone-star-input-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-star-input-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "082_keystone-star-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-star-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "083_keystone-thunder-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-thunder-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "084_keystone-trail-affix-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-trail-affix-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "085_keystone-trail-skip-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-trail-skip-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "086_keystone-ui-test",
+"kind": "cmd",
+"ver": "n",
+"file": "keystone-ui-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "087_kin-test",
+"kind": "cmd",
+"ver": "n",
+"file": "kin-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "088_kit-source-test",
+"kind": "cmd",
+"ver": "n",
+"file": "kit-source-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "089_ks-focus-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ks-focus-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "090_ks-neutral-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ks-neutral-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "091_kun-hunt-test",
+"kind": "cmd",
+"ver": "n",
+"file": "kun-hunt-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "092_land-atlas-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-atlas-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "093_land-bosses-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-bosses-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "094_land-counter-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-counter-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "095_land-fair-mechanics-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-fair-mechanics-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "096_land-forces-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-forces-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "097_land-progress-test",
+"kind": "cmd",
+"ver": "n",
+"file": "land-progress-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "098_landscape-test",
+"kind": "cmd",
+"ver": "n",
+"file": "landscape-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "099_legend-forms-test",
+"kind": "cmd",
+"ver": "n",
+"file": "legend-forms-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "100_legend-gift-test",
+"kind": "cmd",
+"ver": "n",
+"file": "legend-gift-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "101_legend-seal-test",
+"kind": "cmd",
+"ver": "n",
+"file": "legend-seal-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "102_legend-ui-test",
+"kind": "cmd",
+"ver": "n",
+"file": "legend-ui-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "103_leveling-test",
+"kind": "cmd",
+"ver": "n",
+"file": "leveling-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "104_low-hunter-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "low-hunter-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "105_low-paladin-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "low-paladin-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "106_map-guide-test",
+"kind": "cmd",
+"ver": "n",
+"file": "map-guide-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "107_march-alive-test",
+"kind": "cmd",
+"ver": "n",
+"file": "march-alive-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "108_meeting-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "meeting-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "109_melee-dodge-test",
+"kind": "cmd",
+"ver": "n",
+"file": "melee-dodge-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "110_meteor-surface-test",
+"kind": "cmd",
+"ver": "n",
+"file": "meteor-surface-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "111_meter-fights-test",
+"kind": "cmd",
+"ver": "n",
+"file": "meter-fights-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "112_meter-test",
+"kind": "cmd",
+"ver": "n",
+"file": "meter-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "113_mid-warrior-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "mid-warrior-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "114_mobile-care-test",
+"kind": "cmd",
+"ver": "n",
+"file": "mobile-care-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "115_mount-fit-test",
+"kind": "cmd",
+"ver": "n",
+"file": "mount-fit-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "116_mount-shared-test",
+"kind": "cmd",
+"ver": "n",
+"file": "mount-shared-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "117_night-atlas-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-atlas-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "118_night-bridge-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-bridge-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "119_night-chapel-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-chapel-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "120_night-court-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-court-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "121_night-districts-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-districts-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "122_night-input-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-input-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "123_night-life-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-life-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "124_night-manor-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-manor-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "125_night-terror-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-terror-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "126_night-throne-test",
+"kind": "cmd",
+"ver": "n",
+"file": "night-throne-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "127_offline-sw-test",
+"kind": "cmd",
+"ver": "n",
+"file": "offline-sw-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "128_orange-art-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-art-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "129_orange-spirits-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-spirits-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "130_orange-states-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-states-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "131_orange-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "132_orange-tier-preview-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange-tier-preview-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "133_orange2-fx-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-fx-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "134_orange2-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "135_orange2-hunter-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-hunter-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "136_orange2-mage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-mage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "137_orange2-paladin-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-paladin-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "138_orange2-priest-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-priest-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "139_orange2-rogue-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-rogue-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "140_orange2-warrior-test",
+"kind": "cmd",
+"ver": "n",
+"file": "orange2-warrior-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "141_p0-test",
+"kind": "cmd",
+"ver": "n",
+"file": "p0-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "142_paladin-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "paladin-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "143_party-auto-test",
+"kind": "cmd",
+"ver": "n",
+"file": "party-auto-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "144_party-equality-test",
+"kind": "cmd",
+"ver": "n",
+"file": "party-equality-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "145_player-sex-test",
+"kind": "cmd",
+"ver": "n",
+"file": "player-sex-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "146_projectile-test",
+"kind": "cmd",
+"ver": "n",
+"file": "projectile-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "147_pvp-talents-test",
+"kind": "cmd",
+"ver": "n",
+"file": "pvp-talents-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "148_quick-lands-test",
+"kind": "cmd",
+"ver": "n",
+"file": "quick-lands-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "149_quick-night-test",
+"kind": "cmd",
+"ver": "n",
+"file": "quick-night-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "150_quick-rescue-test",
+"kind": "cmd",
+"ver": "n",
+"file": "quick-rescue-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "151_quiet-cooldowns-test",
+"kind": "cmd",
+"ver": "n",
+"file": "quiet-cooldowns-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "152_raid-experience-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-experience-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "153_raid-gates-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-gates-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "154_raid-gift-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-gift-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "155_raid-gifts-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-gifts-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "156_raid-growth-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-growth-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "157_raid-lands-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-lands-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "158_raid-order-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-order-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "159_raid-patrol-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-patrol-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "160_raid-pull-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-pull-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "161_raid-reset2-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-reset2-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "162_raid-strike-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-strike-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "163_raid-view-test",
+"kind": "cmd",
+"ver": "n",
+"file": "raid-view-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "164_ratings-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ratings-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "165_rest-xp-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rest-xp-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "166_ret-attacks-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ret-attacks-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "167_ret-bar-test",
+"kind": "cmd",
+"ver": "n",
+"file": "ret-bar-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "168_retreat-test",
+"kind": "cmd",
+"ver": "n",
+"file": "retreat-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "169_reunions-test",
+"kind": "cmd",
+"ver": "n",
+"file": "reunions-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "170_rewards-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rewards-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "171_rider-pursuit-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rider-pursuit-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "172_river-ambush-test",
+"kind": "cmd",
+"ver": "n",
+"file": "river-ambush-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "173_river-guide-test",
+"kind": "cmd",
+"ver": "n",
+"file": "river-guide-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "174_river-road-test",
+"kind": "cmd",
+"ver": "n",
+"file": "river-road-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "175_rogue-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rogue-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "176_rotation-holy-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rotation-holy-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "177_rotation-hunter-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rotation-hunter-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "178_rotation-mage-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rotation-mage-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "179_rotation-melee-test",
+"kind": "cmd",
+"ver": "n",
+"file": "rotation-melee-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "180_saga-test",
+"kind": "cmd",
+"ver": "n",
+"file": "saga-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "181_save-test",
+"kind": "cmd",
+"ver": "n",
+"file": "save-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "182_seal-line-test",
+"kind": "cmd",
+"ver": "n",
+"file": "seal-line-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "183_skill-art-test",
+"kind": "cmd",
+"ver": "n",
+"file": "skill-art-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "184_skills-test",
+"kind": "cmd",
+"ver": "n",
+"file": "skills-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "185_sky-relay-test",
+"kind": "cmd",
+"ver": "n",
+"file": "sky-relay-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "186_spec-rule-test",
+"kind": "cmd",
+"ver": "n",
+"file": "spec-rule-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "187_spec-switch-test",
+"kind": "cmd",
+"ver": "n",
+"file": "spec-switch-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "188_spire-paths-test",
+"kind": "cmd",
+"ver": "n",
+"file": "spire-paths-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "189_star-scenes-test",
+"kind": "cmd",
+"ver": "n",
+"file": "star-scenes-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "190_suit-bot-stats-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-bot-stats-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "191_suit-effects-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-effects-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "192_suit-gift-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-gift-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "193_suit-half-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-half-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "194_suit-icons-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-icons-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "195_suit-ranks-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-ranks-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "196_suit-shape-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-shape-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "197_suit-stats-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-stats-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "198_suit-v2-holy-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-v2-holy-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "199_suit-v2-melee-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-v2-melee-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "200_suit-v2-ranged-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suit-v2-ranged-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "201_suits-ai-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suits-ai-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "202_suits-test",
+"kind": "cmd",
+"ver": "n",
+"file": "suits-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "203_tactic-touch-test",
+"kind": "cmd",
+"ver": "n",
+"file": "tactic-touch-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "204_talent-test",
+"kind": "cmd",
+"ver": "n",
+"file": "talent-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "205_touch-test",
+"kind": "cmd",
+"ver": "n",
+"file": "touch-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "206_town-cloud-test",
+"kind": "cmd",
+"ver": "n",
+"file": "town-cloud-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "207_trial-meeting-test",
+"kind": "cmd",
+"ver": "n",
+"file": "trial-meeting-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "208_vault-test",
+"kind": "cmd",
+"ver": "n",
+"file": "vault-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "209_vfx-test",
+"kind": "cmd",
+"ver": "n",
+"file": "vfx-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "210_view-budget-test",
+"kind": "cmd",
+"ver": "n",
+"file": "view-budget-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "211_visual-gear-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-gear-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "212_visual-party-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-party-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "213_visual-score-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-score-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "214_visual-skills-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-skills-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "215_visual-warning-test",
+"kind": "cmd",
+"ver": "n",
+"file": "visual-warning-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "216_war-attacks-test",
+"kind": "cmd",
+"ver": "n",
+"file": "war-attacks-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "217_war-bar-test",
+"kind": "cmd",
+"ver": "n",
+"file": "war-bar-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "218_war-fx-test",
+"kind": "cmd",
+"ver": "n",
+"file": "war-fx-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "219_warrior-card-test",
+"kind": "cmd",
+"ver": "n",
+"file": "warrior-card-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "220_warrior-redeem-test",
+"kind": "cmd",
+"ver": "n",
+"file": "warrior-redeem-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "221_weekly-test",
+"kind": "cmd",
+"ver": "n",
+"file": "weekly-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "222_workshop-test",
+"kind": "cmd",
+"ver": "n",
+"file": "workshop-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "223_world-automation-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-automation-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "224_world-controls-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-controls-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "225_world-day-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-day-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "226_world-growth-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-growth-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "227_world-south-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-south-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "228_world-test",
+"kind": "cmd",
+"ver": "n",
+"file": "world-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "229_wyrm-relay-test",
+"kind": "cmd",
+"ver": "n",
+"file": "wyrm-relay-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "230_youdu-cadence-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-cadence-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "231_youdu-depths-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-depths-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "232_youdu-front-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-front-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "233_youdu-learning-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-learning-test.cjs",
+"args": [
+"index.html",
+"--heroic"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "234_youdu-led-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-led-test.cjs",
+"args": [
+"index.html",
+"--heroic"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "235_youdu-mastery-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-mastery-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "236_youdu-position-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-position-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "237_youdu-relay-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-relay-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "238_youdu-role-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-role-test.cjs",
+"args": [],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "239_zhuolu-escort-test",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-escort-test.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "240_world-journey",
+"kind": "cmd",
+"ver": "n",
+"file": "world-journey.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "241_ridge-quests",
+"kind": "cmd",
+"ver": "n",
+"file": "ridge-quests.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "242_hollow-boundaries",
+"kind": "cmd",
+"ver": "n",
+"file": "hollow-boundaries.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "243_south-surface-quality",
+"kind": "cmd",
+"ver": "n",
+"file": "south-surface-quality.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "244_zhuolu-journey",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-journey.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "245_zhuolu-ride",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-ride.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "246_zhuolu-seams",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-seams.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "247_zhuolu-terrain",
+"kind": "cmd",
+"ver": "n",
+"file": "zhuolu-terrain.cjs",
+"args": [
+"index.html"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "248_ridge-quests",
+"kind": "cmd",
+"ver": "n",
+"file": "ridge-quests.cjs",
+"args": [
+"index.html",
+"--alt"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "249_youdu-learning-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-learning-test.cjs",
+"args": [
+"index.html",
+"--heroic"
+],
+"env": {
+"XP": "5",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "250_crown-breach-test",
+"kind": "cmd",
+"ver": "n",
+"file": "crown-breach-test.cjs",
+"args": [
+"index.html",
+"--real-kit"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "251_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"resume"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "252_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"normal"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "253_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"heroic"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "254_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"wipe"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "255_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"heroic-wipe"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "256_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"route"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
+"sec": 14
+},
+{
+"name": "257_youdu-release-test",
+"kind": "cmd",
+"ver": "n",
+"file": "youdu-release-test.cjs",
+"args": [
+"index.html",
+"heroic-route"
+],
+"env": {
+"XP": "0",
+"TZ": "UTC"
+},
 "sec": 14
 }
 ]
