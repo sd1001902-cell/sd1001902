@@ -1,5 +1,5 @@
 {
-"title": "全面测试 perf-x1a",
+"title": "全面测试 asset-s1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,87 +8,288 @@
 },
 "tasks": [
 {
-"name": "perf-x1a__x_hang_0",
+"name": "asset-s1__ui-all-ph",
 "kind": "py",
-"file": "perf-x1a/miss.py",
+"file": "asset-s1/scan.py",
 "args": [
-"hang",
-"bell,pine"
+"ui",
+"all",
+"ph"
 ],
-"sec": 220,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-x1a"
+"KH_JOB": "asset-s1"
 }
 },
 {
-"name": "perf-x1a__x_hang_1",
+"name": "asset-s1__ui-all-pad",
 "kind": "py",
-"file": "perf-x1a/miss.py",
+"file": "asset-s1/scan.py",
 "args": [
-"hang",
-"waste,hollow"
+"ui",
+"all",
+"pad"
 ],
-"sec": 220,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-x1a"
+"KH_JOB": "asset-s1"
 }
 },
 {
-"name": "perf-x1a__x_hang_2",
+"name": "asset-s1__south-pine-ph",
 "kind": "py",
-"file": "perf-x1a/miss.py",
+"file": "asset-s1/scan.py",
 "args": [
-"hang",
-"marsh,sub"
+"south",
+"pine",
+"ph"
 ],
-"sec": 220,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-x1a"
+"KH_JOB": "asset-s1"
 }
 },
 {
-"name": "perf-x1a__x_hang_3",
+"name": "asset-s1__south-peach-ph",
 "kind": "py",
-"file": "perf-x1a/miss.py",
+"file": "asset-s1/scan.py",
 "args": [
-"hang",
-"youshan,zhuolu"
+"south",
+"peach",
+"ph"
 ],
-"sec": 220,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-x1a"
+"KH_JOB": "asset-s1"
 }
 },
 {
-"name": "perf-x1a__x_hang_4",
+"name": "asset-s1__south-sun-ph",
 "kind": "py",
-"file": "perf-x1a/miss.py",
+"file": "asset-s1/scan.py",
 "args": [
-"hang",
-"five_ruins,five_xiong"
+"south",
+"sun",
+"ph"
 ],
-"sec": 220,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-x1a"
+"KH_JOB": "asset-s1"
 }
 },
 {
-"name": "perf-x1a__x_hang_5",
+"name": "asset-s1__south-hollow-ph",
 "kind": "py",
-"file": "perf-x1a/miss.py",
+"file": "asset-s1/scan.py",
 "args": [
-"hang",
-"ks_ruins,ks_xiong"
+"south",
+"hollow",
+"ph"
 ],
-"sec": 220,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-x1a"
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__south-bell-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"south",
+"bell",
+"ph"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__south-waste-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"south",
+"waste",
+"ph"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__marsh-top-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"marsh",
+"top",
+"ph"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__marsh-sub-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"marsh",
+"sub",
+"ph"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__ridge-youshan-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"ridge",
+"youshan",
+"ph"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__ridge-zhuolu-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"ridge",
+"zhuolu",
+"ph"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__ridge-youshan-cloud-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"ridge",
+"youshan-cloud",
+"ph"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__raid-youdu-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"raid",
+"youdu",
+"ph"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__raid-tianqing-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"raid",
+"tianqing",
+"ph"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__raid-night-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"raid",
+"night",
+"ph"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__pvp-arena-seal-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"pvp",
+"arena-seal",
+"ph"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__pvp-arena-star-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"pvp",
+"arena-star",
+"ph"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
+}
+},
+{
+"name": "asset-s1__pvp-bg-seal-ph",
+"kind": "py",
+"file": "asset-s1/scan.py",
+"args": [
+"pvp",
+"bg-seal",
+"ph"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s1"
 }
 }
 ]
