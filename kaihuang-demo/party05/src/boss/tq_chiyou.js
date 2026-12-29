@@ -70,8 +70,8 @@
      for(const v of g.party)if(alive(v)&&dist(v,f)>140){
        hit(g,b,v,.10,'迷雾');lost++;if(v===p){f.out=(f.out||0)+1;khReviewFault(g,id)}
      }
-     // 英雄：玩家自己在雾里站满四秒，或三个人一起掉队，这一趟就算砸了。
-     if(!f.punished&&(lost>=3&&f.t<12||g.heroic&&f.out>=4)){
+     // 普通沿用原判定。英雄追车多留一秒，四人掉队或玩家累计六秒在雾中才记一次。
+     if(!f.punished&&(g.heroic?lost>=4&&f.t<11||f.out>=6:lost>=3&&f.t<12)){
        f.punished=true;if(!bpStrike(g,'雾中掉队'))khAftershock(g,b,'雾中掉队',.68)
      }
    }

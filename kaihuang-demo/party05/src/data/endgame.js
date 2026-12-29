@@ -73,7 +73,7 @@ MOB.tq_fuyue = { n: '执钺兵', art: ['human', 'tq_fuyue', 1.2], hp: 5000, dmg:
 MOB.tq_shuijing = { n: '倒灌水精', art: ['dy', 'xixi', 2], hp: 3400, dmg: 70, iv: 2, spd: 125, r: 15, aggro: 190, ranged: 330, noauto: 1, prio: 2,
   abil: [{ k: 'cast', n: '回流', eff: 'heal', cast: 2.4, pct: .25, cd: 8, first: 3, intr: 1 }, { k: 'cast', n: '水箭', eff: 'bolt', cast: 2, dmg: 420, cd: 5, first: 1.5, intr: 1 }] };      // 共工的水：给同伴回血，打断、先杀
 // —— 五号：祝融（焚天台上的火神，被共工的洪水逼急了） ——
-MOB.tq_zhurong = { n: '赤帝 · 祝融', boss: 1, raid: 1, art: ['dyb', 'zhurong', 1.35], hp: 640000, dmg: 1490, iv: 1.9, spd: 100, r: 42, enrage: 280,
+MOB.tq_zhurong = { n: '赤帝 · 祝融', boss: 1, raid: 1, art: ['dyb', 'zhurong', 1.35], hp: 640000, dmg: 1490, iv: 1.9, spd: 100, r: 42, enrage: 316,
   abil: [{ k: 'cast', n: '焚天', eff: 'raidShock', cast: 3, pct: 0.62, wave: 0.88, cd: 31, first: 13, intr: 1 }, { k: 'cone', n: '火鞭', range: 190, half: .8, wind: 1.2, dmg: 1890, cd: 10, first: 6 }],
   m7: [{ k: 'pyre', n: '熔核', cd: 26, first: 10, cnt: 3, t: 20, r: 40, pct: .48, enr: .12 },                                // 地上冒出三个熔核，20 秒后炸：全团掉三成五，祝融多凶一成二
     { k: 'lanes', n: '火柱', cd: 20, first: 18, warn: 2.4, cnt: 5, w: 66, dmg: 1980, stun: .6 },
@@ -86,7 +86,7 @@ MOB.tq_ge = { n: '烬甲 · 叔戈', boss: 1, raid: 1, art: ['human', 'tq_ge', 1
     { k: 'lanes', n: '箭雨', cd: 20, first: 20, warn: 2.3, cnt: 5, w: 60, dmg: 1980, stun: .6 },
     { k: 'duel', n: '斩将', cd: 44, first: 26, t: 10, r: 115, dk: .78, win: 1.25, guards: ['tq_qinwei', 2] }] };                 // 把一个人（不点坦克）拉进圈里单挑 10 秒：圈外的人进不去，它这时伤害减半；两个亲卫冲出来——坦克接住。圈里的人死了它更凶两成五
 // —— 七号：蚩尤（兵主） ——
-MOB.tq_chiyou = { n: '兵主 · 蚩尤', boss: 1, raid: 1, art: ['dyb', 'chiyou', 1.5], hp: 680000, dmg: 1550, iv: 1.9, spd: 105, r: 40, enrage: 282,
+MOB.tq_chiyou = { n: '兵主 · 蚩尤', boss: 1, raid: 1, art: ['dyb', 'chiyou', 1.5], hp: 680000, dmg: 1550, iv: 1.9, spd: 105, r: 40, enrage: 338,
   m7: [{ k: 'stance', t: 16, list: ['spear', 'axe', 'yue'], spear: { iv: 3.2, len: 460, w: 56, warn: 1, dmg: 2190 }, axe: { iv: 3.6, r: 220, half: 1.45, warn: 1.1, dmg: 2100 }, yue: { iv: 6, r: 520, pct: .49 } },      // 五兵：矛（刺穿坦克身后一条线）、斧（劈前面大半圈）、钺（斩血最少的那个人四成二），22 秒换一种
     { k: 'fog', n: '大雾', cd: 42, first: 20, t: 18, r: 140, spd: 70, pct: .102 }] };                                         // 满场大雾 18 秒：指南车绕着场子走，只有车边 140 码亮——在亮光外每秒掉 6%
 // —— 八号：共工（最后一战）：phase 写三个阶段，ph 写一招在哪几个阶段用 ——

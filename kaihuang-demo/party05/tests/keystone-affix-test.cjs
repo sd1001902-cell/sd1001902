@@ -60,32 +60,32 @@ function exercise(){
     const [k,m]=foes(g2);k.ksKun=1;m.x=k.x+50;m.y=k.y;m.hp=Math.round(m.hpMax*.5);
     kill(g2,k,g2.player);check.equal(m.hp,Math.round(m.hpMax*.5),'小鲲倒下不该给同伴回血');
   }
-  // 同一个目标只有 20 层才限制饕餮连吃。满血不占用机会，两秒后可再回一次。
-  for(const lv of [19,20]){
+  // 所有层同一个目标都限制饕餮连吃。满血不占用机会，两秒后可再回一次。
+  for(const lv of [5,8,19,20]){
     const g=fresh(['taotie','kunhua'],lv);fight(g);
     const [a,b,c,d,e]=foes(g);for(const v of [a,c,d,e]){v.x=b.x;v.y=b.y}
     const heal=Math.round(ksBite(g,'taotie','heal')*b.hpMax);
     kill(g,a,g.player);check.equal(b.ksFedUntil,undefined);
     const hp=b.hp=Math.round(.4*b.hpMax);
     kill(g,c,g.player);check.equal(b.hp,hp+heal);
-    const t=g.t;g.t=t+1.99;kill(g,d,g.player);check.equal(b.hp,hp+(lv===20?1:2)*heal);
-    g.t=t+2;kill(g,e,g.player);check.equal(b.hp,hp+(lv===20?2:3)*heal);
+    const t=g.t;g.t=t+1.99;kill(g,d,g.player);check.equal(b.hp,hp+heal);
+    g.t=t+2;kill(g,e,g.player);check.equal(b.hp,hp+2*heal);
   }
-  for(const lv of [19,20]){
+  for(const lv of [5,8,19,20]){
     const g=fresh(['xiangliu','kunhua'],lv);fight(g);kill(g,foes(g)[0],g.player);
     check.equal(g.ks.pools[0].t,ksBite(g,'xiangliu','t'));
     const n=fresh(['xiangliu','jiuying'],lv);fight(n);kill(n,foes(n)[0],n.player);
-    check.equal(n.ks.pools[0].t,lv===20?7:ksBite(n,'xiangliu','t'));
+    check.equal(n.ks.pools[0].t,ksBite(n,'xiangliu','t'));
     const x=fresh(['xingtian','kunhua'],lv);firstBoss(x);fight(x);
     const B=x.boss;B.hp=B.hpMax*.29;ksRage(x);
     check.equal(B.ksRage,1);
-    check.equal(ksFoeK(x,x.player,B,{}),lv===20?1:1-ksBite(x,'xingtian','shell'));
+    check.equal(ksFoeK(x,x.player,B,{}),1-ksBite(x,'xingtian','shell'));
     B.hp=B.hpMax*.25;check.equal(ksFoeK(x,x.player,B,{}),1-ksBite(x,'xingtian','shell'));
     for(const aff of ['taotie','xiangliu','bifang','xingtian']){
       const t=fresh([aff,'kunhua'],lv);firstBoss(t);fight(t);
       ksKun(t,30,t.boss);const adds=foes(t).filter(m=>m.ksKun);
       check.equal(adds.length,2);
-      const limit=t.boss.r+(lv===20&&aff==='taotie'?140:190);
+      const limit=t.boss.r+(aff==='taotie'?140:190);
       check.ok(adds.every(m=>dist(m,t.boss)<=limit+1),'转火位置 '+aff+' '+lv);
     }
   }
@@ -329,13 +329,13 @@ function exercise(){
     ksTarget(g,u,g.boss,foes(g));u.ksKunAt=g.t;check.ok(kun.includes(ksTarget(g,u,g.boss,foes(g))));
   }
 
-  // 只有两种鲲化搭配能靠整波转火推迟召唤。时限、镇压、敌人血量与双方属性保持不变。
-  for(const aff of ['xiangliu','xingtian','taotie','bifang'])for(const lv of [19,20]){
+  // 全部鲲化搭配都能靠整波转火推迟召唤。时限、镇压、敌人血量与双方属性保持不变。
+  for(const aff of ['xiangliu','xingtian','taotie','bifang'])for(const lv of [5,8,19,20]){
     const g=fresh([aff,'kunhua'],lv),k=g.ks;
     firstBoss(g);fight(g);const b=g.boss;
     const adds=()=>foes(g).filter(e=>e.ksKun);
     const advance=t=>{g.t+=t;ksKun(g,t,b)};
-    const wait=lv===20&&['xiangliu','xingtian'].includes(aff)?15:0;
+    const wait=15;
     const team=()=>g.party.map(p=>[p.hpMax,p.pow,p.armor,p.hp,p.dmg]);
     const state=()=>[k.limit,k.deaths,k.sup,k.affDamage,b.hp,b.hpMax,team()];
     const before=state();
@@ -361,14 +361,14 @@ function exercise(){
     const b=g.boss;ksKun(g,30,b);kill(g,b,g.player);
     check.equal(events(g,'ksKunDelay').length,0);
   }
-  // 只在 20 层四组配对生效，按实际读条与 420 码范围判定。打断直接解除，不产生额外易伤。
-  for(const [aff,lv,pct] of [['bifang',20,.35],['xingtian',20,.45],['xiangliu',20,.20],['taotie',20,.45],['taotie',19,0],['bifang',19,0],['xingtian',18,0],['xiangliu',5,0]]){
+  // 九婴在所有层都没有额外护体。打断直接解除，不产生额外易伤。
+  for(const [aff,lv,pct] of [['bifang',20,0],['xingtian',20,0],['xiangliu',20,0],['taotie',20,0],['taotie',19,0],['bifang',19,0],['xingtian',18,0],['xiangliu',5,0]]){
     const g=fresh([aff,'jiuying'],lv);fight(g);ksJiuying(g,10,true);
     const c=foes(g).find(u=>u.bc?.id==='ks_jy'),a=foes(g).find(u=>u!==c);
     check(c&&a&&c.bc.dur===3&&c.bc.intr===1);
     const rate=(v,u=g.player,opts={})=>ksFoeK(g,u,v,opts);
     near(rate(c),1-pct,1e-9,'施法者减伤');
-    check.equal(g.ev.find(v=>v.k==='ksCast').ward,pct);
+    check.equal(g.ev.find(v=>v.k==='ksCast').ward,undefined);
     a.x=c.x+420;a.y=c.y;
     near(rate(a),1-pct,1e-9,'范围内有效');
     near(rate(a,g.tank),1-pct,1e-9,'队友共用保护判定');

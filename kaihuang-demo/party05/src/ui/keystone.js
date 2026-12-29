@@ -293,7 +293,7 @@ function ksEvents(G, e) {
       if (e.n) { feed('毕方炸开，晕了 ' + e.n + ' 人', '#ff9a50'); sfx('warn', .6) } break;
     case 'ksHeal': if (u) burst(u.x, u.y, uz(u), 5, 'green', 45, 5, .6, 70); break;
     case 'ksFeast': if (u) { ring(u.x, u.y, 14, 160, .5, '232,96,70', 5); ftext(u.x, u.y, 26, '怪回血', '#ff9a80', 15, { vx: 0 }) } break;
-    case 'ksCast': toast(e.ward?'九婴护体减伤'+Math.round(e.ward*100)+'% · 快打断':'九婴啼：快打断！', 'ksjy'); break;
+    case 'ksCast': toast('九婴啼：快打断！', 'ksjy'); break;
     case 'ksScream': feed('九婴啼没断住，全队掉血，怪回血', '#c890f0'); sfx('warn', .6); if (u) ring(u.x, u.y, 30, 420, .7, '190,110,255', 10); FX.flash = .14; FX.flashC = '140,60,200'; break;
     case 'ksDone': banner(e.inTime ? '限时打通！' : '打通了，可惜超时', e.inTime ? '#ffd766' : '#e8b090', 2.6); break;
   }
@@ -379,7 +379,10 @@ function ksWipe() {
   PAUSED = true; sfx('lose');
   // 重试和放弃互斥，已处理过的旧按钮不能再把新一局送回城。
   const show=G.tw?ksResultPopup.bind(null,G):popup;
-  show('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。放弃的话，' + ksLeaveTip(G) + '</div>'+ksReportView(G,true), [{ t: '本区重来', big: 1, fn: khRegroup }, { t: '放弃秘境', fn: enterCity }], 'lose');
+  const k=G.ks,stone=CH?.keystone;
+  const to=k.own&&stone?(k.pre?stone.lv:Math.max(KS_MIN,stone.lv-1)):k.lv;
+  const abandon=to<k.lv?'放弃 · 掉到 '+to+' 层':'放弃 · 不掉层';
+  show('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。放弃的话，' + ksLeaveTip(G) + '</div>'+ksReportView(G,false), [{ t: '本区重来', big: 1, fn: khRegroup }, { t: abandon, fn: enterCity }], 'lose');
 }
 
 // 弹窗重新打开、切号或进入下一局后，旧按钮全部失效。存盘失败仅重试写入。

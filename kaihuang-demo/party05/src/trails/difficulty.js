@@ -12,7 +12,7 @@ const TW_PRESSURE=[
   [10,1.16, .84, 1.45],
   [15,1.37, .72, 2.10],
   [18,1.38, .68, 2.60],
-  [20,1.31, .64, 3.00]
+  [20,1.40, .64, 3.00]
 ];
 function twPressure(lv){
   const b=TW_PRESSURE.findIndex(row=>row[0]>=lv);

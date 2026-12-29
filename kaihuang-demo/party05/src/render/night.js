@@ -1,5 +1,5 @@
 /* 永夜王庭。地面和首领场地用世界坐标，立面由已有深度队列排序。
-   每个区域缓存一张石板，每座战场一张地花。镜头移动或缩放都不分配整屏离屏图。 */
+   街道与战场原画按地区缓存。镜头移动或缩放都不分配整屏离屏图。 */
 Object.assign(KH_DUTIES,{
   nt_gargoyle:['双坦分拉，别让两只靠近共鸣','照看双坦，躲开脚下的崩石','被盯上就绕到石像背后，锁线侧闪'],
   nt_wolf:['主坦拉狼王，副坦接住幼狼','把血痕目标抬到八成血止血','先杀幼狼，被追时依次穿索跑远'],
@@ -12,71 +12,13 @@ Object.assign(KH_DUTIES,{
 });
 const ntCourt=(()=>{
   const ink='#0c111b', stone='#394761', bronze='#b68a48', gold='#ead498', red='#813148', cold='#9adbf0';
-  const themes=[
-    null,
-    {base:[43,53,68],light:'#9fc9de',rim:'#809eba',shade:'#172536',key:'#a7d2d6',glass:'#6996c4',glow:'cyan'},
-    {base:[55,44,53],light:'#efb9ad',rim:'#b07884',shade:'#301d30',key:'#e1a288',glass:'#ce4959',glow:'fire'},
-    {base:[44,44,63],light:'#c2c9ec',rim:'#908fbc',shade:'#1b1c37',key:'#95cbd9',glass:'#8377ce',glow:'violet'},
-    {base:[51,41,42],light:'#e3b588',rim:'#b88453',shade:'#2f191e',key:'#efc882',glass:'#e58843',glow:'gold'}
-  ];
   const TA=Math.PI*2;
-  // 缓存严格按图块命名，光照变化仅切换已有图，不随时间、位置或分辨率增加 key。
-  function tile(w,h,ax,ay,zoom,fn){
-    const cv=mkCv(w*zoom,h*zoom),c=cv.getContext('2d');
-    c.setTransform(cv.width/w,0,0,cv.height/h,0,0);c.translate(ax,ay);c.lineCap='round';c.lineJoin='round';
-    fn(stKit(c,mkRng(99073+Math.floor(w*2+h))));
-    return {cv,ax,ay,w,h};
-  }
-  function brick(k,x,y,w,h,face,hi,lo){
-    const c=k.c;c.fillStyle=face;c.fillRect(x,y,w,h);
-    k.line([x+.6,y+h-.6,x+.6,y+.6,x+w-.6,y+.6],hi,1.4);
-    k.line([x+w-.6,y+.6,x+w-.6,y+h-.6,x+.6,y+h-.6],lo,1.5);
-    c.strokeStyle=ink;c.lineWidth=1;c.strokeRect(x,y,w,h);
-  }
-  function gem(k,x,y,w,h,f,edge){
-    k.poly([x,y-h,x+w,y,x,y+h,x-w,y],f,1.6,edge||ink);
-    k.poly([x-w+1,y,x,y-h+1,x,y+1],'#fff8e049');
-  }
-  function floor(id,bs){
-    const a=themes[id],T=400;
-    return tile(T,320,0,0,bs*.83,k=>{
-      const c=k.c,R=k.R;
-      c.fillStyle=ink;c.fillRect(0,0,T,320);
-      for(let j=0;j<4;j++){
-        const y=j*80,off=(id===3?0:j%2)*50;
-        for(let i=-1;i<4;i++){
-          const x=i*100+off,v=R()*11-5|0;
-          const f='rgb('+a.base.map(n=>n+v).join(',')+')';
-          brick(k,x,y,100,80,f,'rgba(214,219,237,.16)','rgba(0,0,0,.24)');
-          if(id===3){
-            k.poly([x+50,y+5,x+93,y+40,x+50,y+75,x+7,y+40],i%2===j%2?'#bbb7e20c':'#0c112117',1.25,'#9c9acd20');
-            gem(k,x+50,y+40,5,5,'#8e8ca243','#00000026');
-          }else if(id===4){
-            k.line([x+8,y+34,x+8,y+8,x+34,y+8],'#e6b66d22',1.6);
-            k.line([x+92,y+46,x+92,y+72,x+66,y+72],'#e6b66d22',1.6);
-          }else if(id===1 && (i+j)%2===0){
-            for(const u of [9,91]) k.ell(x+u,y+9,2.3,2.3,'#a1a9bc5b',1,'#0e111735');
-          }
-          if(R()<.33)k.line([x+23,y+1,x+30,y+14,x+26,y+20,x+43,y+34],'#0d101b58',1.35);
-          for(let j2=0;j2<7;j2++){
-            c.fillStyle=j2%2?'#0809161c':'#ffebce15';c.fillRect(x+R()*96,y+R()*77,1+R()*6,1.2);
-          }
-        }
-      }
-      if(id===2){
-        for(let i=0;i<21;i++){
-          const x=10+R()*380,y=8+R()*303;
-          k.ell(x,y,2+R()*3,1.9,i%3?'#a6415975':'#d2849275',0,null,R()*TA);
-        }
-      }
-    }).cv;
-  }
   function prepare(G){
     const m=G.map,bs=Math.min(1.3,sceneBS()[0]),key='ntCourt17_'+bs;
     if(SCENE.key!==key){
       SCENE.kind='big';SCENE.key=key;SCENE.g=SCENE.tint=null;
       SCENE.lim={x0:-m.w/2-72,x1:m.w/2+85,y0:-m.h/2-355,y1:m.h/2+170};
-      SCENE.props=[];SCENE.tiles={bs,fields:{},streets:new Map(),panels:new Map(),looks:{}};
+      SCENE.props=[];SCENE.tiles={bs,streets:new Map(),panels:new Map(),looks:{}};
     }
     const z=ntZoneAt(m,G.player.x,G.player.y);
     if(z)khVistaPic(G,Math.ceil(z.id/4));
@@ -199,7 +141,7 @@ const ntCourt=(()=>{
       c.fillStyle=light;c.fillRect(0,0,LW,LH);c.restore();
     }
   }
-  return {prepare,draw,guide,floor};
+  return {prepare,draw,guide};
 })();
 function ntScene(G){ntCourt.prepare(G)}
 function ntGround(c,G,hw,hh){ntCourt.draw(c,G,hw,hh)}

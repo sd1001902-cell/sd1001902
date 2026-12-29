@@ -153,7 +153,11 @@ function ydMeatEnd(g,b,s,w){
   s.wave=null;
   if(g.heroic){
     s.front.shares++;
-    if(w.short){s.front.short++;ydMeatHunt(g,b,s,away[0]||g.tank,false)}
+    if(w.short){
+      s.front.short++;
+      // 少一名同伴仍可补救。需本人进圈却缺席或两人缺席，才使用首领的两次失误规则。
+      if(!bpMissed(g,away)||!bpStrike(g,'噬义缺人'))ydMeatHunt(g,b,s,away[0]||g.tank,false)
+    }
   }else if(bpMissed(g,away))bpStrike(g,'噬义缺人')
 }
 function ydMeatIcon(c,p,h,a){

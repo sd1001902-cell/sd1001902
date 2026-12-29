@@ -11,6 +11,14 @@ function test(){
     for(const id of ['youdu','tianqing']){
       const g=newDungeon(ps,id,517,{heroic}),post=g.landForces.post,all=post.flatMap(pk=>pk.team);
       assert.equal(post.length,id==='youdu'?29:25);
+      const one=post[0].team[0],two=post[1].team[0],basePace=g.landPace;
+      const beforeSeal=g.seal;
+      one.combat=true;g.landPace='bold';assert(!khMarchRisk(g,one));
+      two.combat=true;assert.equal(khMarchRisk(g,one),heroic);
+      assert.equal(khGuardSwing(g,one),one.def.dmg*(heroic?1.1:1));
+      g.seal={};assert(!khMarchRisk(g,one));g.seal=beforeSeal;
+      g.landPace='standard';assert(!khMarchRisk(g,one));
+      g.landPace=basePace;one.combat=two.combat=false;
       for(const [prefix,count] of [['guard',16],['elite',6],['event',3]]){
         assert.equal(post.filter(pk=>pk.forceId.startsWith(prefix)).length,count)
       }

@@ -1,7 +1,8 @@
 'use strict';
 // 这组用例的固定时间设在 +07:00 正午。固定集合石时段，避免测试机时区改变在线队员。KH_TEST_TZ=UTC 可复跑凌晨阵容。
 process.env.TZ=process.env.KH_TEST_TZ||'Asia/Ho_Chi_Minh';
-// --orders 可额外模拟玩家使用当前可见的战术指挥。默认保留原本无指挥压力场景。
+// C4 同档套装按每人一件一阶专精橙验收。--no-core 保留旧的零橙压力场，按界面提示出令。--no-orders 可测无指挥。
+// 所有场景使用同一时限、首领阶段、击杀与技能断言；--survey 只用于统计更多种子。
 // 单王的计时及机制回归。完整副本另用全程脚本；这里每场从满状态开怪。
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
@@ -26,12 +27,24 @@ function run(){
      disk.clear(); for(const [k,v]of blank)disk.set(k,v);
      reseed(455);G=null;loadGame();
      team(dg,{heroic,gear:key,crewGear:key,cls:'hunter',ti:0,skill:.82});
+     const path={core:realKit?1:0,common:0};
+     if(realKit)khPartyEquip(CH,0,{eq:{...CH.eq},path:{...path}},40);
      reseed(roll);const g=startRaid(dg,id,roll,{heroic,master:11}),b=toBoss(g,id);
      g.bar=CH.bar;g.khPartyAt=socNow();khRelEnter(g);
      for(const u of g.party)if(u!==g.player){
        const v=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv);
        const kit={eq:outfit(key,u.cls,u.tree).eq,lv:40,log:[],seen:[]};
+       if(realKit)kit.path={...path};
        khPartyBind(u,kit,u.tree,u.lv,v.key??v.p.i,v.p);
+     }
+     for(const u of g.party){
+       const eq=u===g.player?CH.eq:u.gear.eq,ti=u===g.player?0:u.tree;
+       const ids=SLOTS.map(k=>eq[k]).filter(id=>ITEM[id]?.khOrange);
+       assert.equal(ids.length,path.core);
+       assert.equal(u.flags.khOrT||0,path.core);
+       assert.equal(u.flags.khOrComT||0,0);
+       assert.equal(khSetCount({cls:u.cls,lv:40,eq},+key[1]),6);
+       if(realKit)assert.equal(ids[0],khOrangeId(u.cls,ti));
      }
      pull(g,b);for(let k=0;k<60&&!b.combat;k++){tickG(g);crewEvents(g);g.ev.length=0}
      assert(b.combat,'开怪失败 '+id);
@@ -55,12 +68,36 @@ function run(){
    }
  }
 }
+function context(){
 const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
 let seed=455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-const env={withOrders:process.argv.includes('--orders'),ARG:'',disk,assert,strict:!process.argv.includes('--survey'),roll:+(process.env.SEED||45119),filter:process.env.BOSSES?.split(','),mode:process.env.HARD?+process.env.HARD:undefined,console,Math:math,reseed:s=>{seed=s>>>0},Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
+const env={realKit:!process.argv.includes('--no-core'),withOrders:process.argv.includes('--orders')||(!process.argv.includes('--no-orders')&&!process.argv.includes('--no-core')),ARG:'',disk,assert,strict:!process.argv.includes('--survey'),roll:+(process.env.SEED||45119),filter:process.env.BOSSES?.split(','),mode:process.env.HARD?+process.env.HARD:undefined,console,Math:math,reseed:s=>{seed=s>>>0},Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
  window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now(){return 0}},
  document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
  localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}};
+return env;
+}
 const body=raw.replace('return {open,apply,replace,chatSlots};',()=>require('./meet-fill.cjs')('roster,fill'))
-  .replace('/* party05-end */',()=>'(function(){'+kit+sim+';globalThis.run='+run+';})();');
-vm.runInNewContext(body,env);env.run();
+  .replace('/* party05-end */',()=>'(function(){'+kit+sim+';globalThis.list=raidBosses;globalThis.run='+run+';})();');
+// 单王测试必须能单独复跑。清空模拟磁盘不会清掉内存里的 SAVE.soc 和集合石历史。
+// 每个首领各用一个全新环境，共用只读脚本；--sequential 保留原来连跑的对照。
+const script=new vm.Script(body);
+function setup(){
+  const env=context();
+  script.runInNewContext(env);
+  return env;
+}
+const base=setup();
+if(process.argv.includes('--sequential'))base.run();
+else{
+  const ids=['youdu','tianqing'].flatMap(dg=>Array.from(base.list(dg)));
+  assert.equal(new Set(ids).size,16);
+  const picks=base.filter||ids;
+  for(const id of picks)assert(ids.includes(id),'未知首领 '+id);
+  for(const mode of (base.mode===undefined?[0,1]:[base.mode])){
+    assert(mode===0||mode===1,'HARD 只允许 0 或 1');
+    for(const id of picks){
+      const env=setup();env.mode=mode;env.filter=[id];env.run();
+    }
+  }
+}

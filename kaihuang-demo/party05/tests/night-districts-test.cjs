@@ -112,6 +112,22 @@ async function run(){
     assert(S.streets.size<=6);
     assert.equal(CX.getImageData(CV.width>>1,CV.height>>1,1,1).data[3],255);
     save(name,CV);
+    if(name===String(id).padStart(2,'0')&&[1,5,7,8,10,12,15].includes(id)){
+      // 街区原画未到或解码失败。逐帧检查等待时没有重复贴片，回退后只画一张完整街区。
+      const sheet=Math.ceil(id/4),page=book[sheet],z=m.zones[id-1],drawn=[];
+      const draw=()=>ntSpireGround(CX,g,S,z.x-90,z.y-90,z.x+90,z.y+90);
+      try{
+        book[sheet]={img:{complete:false}};
+        CX.drawImage=function(img,...args){drawn.push([img,...args]);return drawImage.call(this,img,...args)};
+        draw();assert(!drawn.some(v=>v[0]===S.streets.get(id)),'等待时不应重复贴地砖');
+        book[sheet].retry=NOW+15;
+        ntRelicArt(S,id);const plate=S.panels.get(id);await plate.decode();
+        drawn.length=0;draw();
+        const fallback=drawn.filter(v=>v[0]===plate&&v.at(-2)>2); // 花园喷泉只取 2×2 的局部纹理。
+        assert.equal(fallback.length,1,z.n+' 回退原画绘制次数');
+        assert.equal(fallback[0][7],z.w);assert.equal(fallback[0][8],1920);
+      }finally{CX.drawImage=drawImage;book[sheet]=page}
+    }
   }
   for(const z of m.zones){
     resetPlay();G=fresh(previous[z.id-1],true,{rescued:true});

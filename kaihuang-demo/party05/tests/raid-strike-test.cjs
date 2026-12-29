@@ -162,8 +162,9 @@ function strikeTest(){
   for(const miss of ['me',1,2]){
     const c=scene('t_qiongqi',{heroic:true});
     act.t_qiongqi(c,miss);
-    assert.equal(count(c),0);assert.equal(bpStrikes(c.g),null);
-    assert.equal(wipes(c.g),0);assert(!c.g.khDuty.wave);
+    const fault=miss==='me'||miss===2?1:0;
+    assert.equal(count(c),fault);assert.deepEqual({...bpStrikes(c.g)},{n:fault,cap:2});
+    assert.equal(wipes(c.g),0);assert.equal(!!c.g.khDuty.wave,!!fault);
   }
   for(const mob of ['t_hundun','tq_gonggong']){
     expect(mob,1,'玩家自己缺席','me');expect(mob,0,'只差一个队友',1);expect(mob,1,'差两个队友',2);
@@ -225,13 +226,13 @@ function strikeTest(){
     const c=scene('tq_ge'),{g}=c,s=g.bp;s.cd=0;run(c,TICK);Object.assign(s.duel,{n:5,ok,elapsed:12});run(c,TICK);
     assert.equal(s.duel,null);assert.equal(count(c),ok===3?1:0,'拆对 '+ok);checks++
   }
-  // 蚩尤：玩家在雾里满四秒，或三个人一起掉队，或一整趟没夺到兵器。两个人掉队不算。
-  expect('tq_chiyou',1,'玩家掉队','me');expect('tq_chiyou',0,'两个队友掉队',2);expect('tq_chiyou',1,'三个队友掉队',3);
+  // 蚩尤：玩家在雾里满六秒，或四个人一起掉队，或一整趟没夺到兵器。两个人掉队不算。
+  expect('tq_chiyou',1,'玩家掉队','me');expect('tq_chiyou',0,'两个队友掉队',2);expect('tq_chiyou',0,'三个队友掉队',3);expect('tq_chiyou',1,'四个队友掉队',4);
   expect('tq_chiyou',1,'一件兵器没夺到','empty');
   {
-    const c=scene('tq_chiyou'),{g}=c,s=g.bp;s.cd=0;run(c,TICK);const f=s.fog;f.n=1;let out=3.4;
+    const c=scene('tq_chiyou'),{g}=c,s=g.bp;s.cd=0;run(c,TICK);const f=s.fog;f.n=1;let out=5.4;
     run(c,6,()=>{for(const u of g.party)at(u,f,u.id%5*8);if((out-=TICK)>0)at(g.player,f,170)});
-    assert(f.out>=2&&f.out<4);assert.equal(count(c),0,'在雾里不到四秒');checks++
+    assert(f.out>=4&&f.out<6);assert.equal(count(c),0,'在雾里不到六秒');checks++
   }
   // 共工水涡：玩家泡满三秒，或三个队友泡满三秒。
   for(const [miss,want] of [['me',1],[2,0],[3,1]]){
@@ -254,7 +255,7 @@ function strikeTest(){
     while(d.wave){g.t=Math.max(g.t,d.wave.at);khAftershockTick(g,d)}
     return g.party.map(u=>1-u.hp/u.hpMax)
   }
-  for(const mob of six.filter(x=>x!=='t_qiongqi'))for(const tier of [raidOf(mob)==='youdu'?'T1':'T2',raidOf(mob)==='youdu'?'T2':'T3']){
+  for(const mob of six)for(const tier of [raidOf(mob)==='youdu'?'T1':'T2',raidOf(mob)==='youdu'?'T2':'T3']){
     const c=scene(mob,{tier}),{g,b}=c,label=mob+' '+tier;
     assert.deepEqual({...bpStrikes(g)},{n:0,cap:2},label);
     act[mob](c,'me');

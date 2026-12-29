@@ -135,7 +135,7 @@ function exercise(){
     }
     drainEvents(G);
     if(PEND){const p=PEND;PEND=null;
-      if(p.fn===showWipe){p.fn();wipes++;check.equal(last.title,'团灭');check.deepEqual(last.btns,['本区重来','放弃秘境']);last.fn[0]()}
+      if(p.fn===showWipe){p.fn();wipes++;check.equal(last.title,'团灭');check.deepEqual(last.btns,['本区重来','放弃 · 掉到 '+CH.keystone.lv+' 层']);last.fn[0]()}
       else p.fn();
     }
   }
@@ -158,7 +158,8 @@ function exercise(){
   CH.keystone={dg:'xiong',lv:6,wk};
   ksStart();check.equal(CH.keystone.lv,5);
   for(let i=0;i<600;i++){tickG(G);G.ev.length=0}
-  showWipe();check.equal(last.title,'团灭');check.deepEqual(last.btns,['本区重来','放弃秘境']);
+  showWipe();check.equal(last.title,'团灭');check.deepEqual(last.btns,['本区重来','放弃 · 掉到 '+CH.keystone.lv+' 层']);
+  check.ok(!last.html.includes('class="ks-report" open'));check.match(last.html,/掉到 5 层/);
   // 秘境里点队友：只能看，不能踢
   const bot=G.party.find(u=>u.kind==='bot');
   openCrewCard(bot);check.ok(!last.btns.includes('踢出')&&!last.btns.includes('换人'));check.ok(last.html.includes('不能中途换人'));

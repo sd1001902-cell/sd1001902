@@ -10,8 +10,8 @@ const KS_MIN = 2, KS_TOP = 20, KS_LOOT_TOP = 15, KS_DEATH_S = 5;
 const KS_NEED = 10000, KS_REQ_BP = 8600, KS_OPT_MOB = 242;      // 镇压度按万分记：必经小怪（含第二波）合计 86%，四队可选小怪各 7.26%（每队三只），全清约 115%
 // 秘境小怪多、一波一波来：坦克对小怪的仇恨加五成（首领不加）；铁壁战士的群体拉怪在秘境里加强，和守誓圣骑的号令一样好用
 //   震怒（盾击震一圈）：范围 120 → 200 码，小怪转过来打你 3 → 5 秒；回旋盾：多弹两下（三只 → 五只），弹的距离 230 → 300
-//   号令（守誓）：范围 220 → 320 码，站在后排的治疗、远程身边的怪也拉得回来
-const KS_TANK = { thr: 1.5, bashR: 200, bashT: 5, bounce: 4, bounceR: 300, massR: 320 };
+//   号令（守誓）：范围 220 → 320 码，站在后排的治疗、远程身边的怪也拉得回来。普通小怪 8 秒，与喝令冷却相同
+const KS_TANK = { thr: 1.5, bashR: 200, bashT: 5, bounce: 4, bounceR: 300, massR: 320, massT: 8 };
 function ksThrK(G, src, tg) { return roleOf(src) === 'tank' && tg.kind !== 'boss' ? KS_TANK.thr : 1 }
 // 每个小怪厅打完第一波，出口冲进来第二波：三只厅里的小怪加两只守门的（厅里血最厚的那种）。普通五人本不动。
 const KS_WAVE_AT = [[-90, -300], [0, -335], [90, -300], [-175, -345], [175, -345]];
@@ -22,12 +22,12 @@ function ksWave(S) {
 }
 const KS_OPT_AT = [[-430, 40], [430, -40]];                      // 每个小怪厅左右各一队可选小怪，离进门和主路都远，不会顺带拉到
 const KS_AFF = {
-  taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '怪死了会给附近小怪回血。20 层同一只怪 2 秒内只回一次，压平血线再收尾。' },
-  xiangliu: { n: '相柳', col: '#7fbf4a', k: 're', d: '怪死后留毒池，怪物减伤，队员掉血。20 层遇九婴，毒池持续 7 秒。' },
-  xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '大怪和首领剩三成血狂怒。20 层从四分之一血开始减伤，开爆发压住。' },
+  taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '小怪死时给附近小怪回血，同一只每 2 秒只回一次。' },
+  xiangliu: { n: '相柳', col: '#7fbf4a', k: 're', d: '小怪死后留毒池，池中小怪减伤，队员掉血。' },
+  xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '大怪和首领剩三成血狂怒，开爆发压制减伤。' },
   bifang: { n: '毕方', col: '#f08a2a', k: 're', d: '被点燃的人四秒后炸晕身边队友，火还会传。快离队。' },
-  kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '每30秒召两只，十秒回流回血。20层遇相柳或刑天，双杀可推迟下轮15秒。遇饕餮小鲲更近。' },
-  jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '九婴啼漏断会伤全队、给小怪回血。20 层读条时保护附近小怪，早断可解除护体。' },
+  kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '小鲲 10 秒后回流回血，双杀推迟下波 15 秒。' },
+  jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '快打断九婴啼！漏断会伤全队、给小怪回血。' },
 };
 /* 不处理就吃亏，层数越高越吃亏。四个数对应 2、10、15、20 层，中间逐层过渡。
    写在一处方便以后调：低层是认识词缀，15 层起漏一次就很难限时。 */
@@ -321,9 +321,9 @@ function ksKill(G, u) {
     if (bp) { const was = K.sup; K.sup += bp; ev(G, { k: 'ksSup', v: bp, u: u.id }); if (was < KS_NEED && K.sup >= KS_NEED) ev(G, { k: 'ksFull' }) }
   }
   if (u.kind === 'boss') return;
-  // 相柳清场与刑天斩杀都要留转火时间。两只小鲲都在回流前被击杀，延缓下一波。
+  // 两只小鲲都在回流前被击杀，延缓下一波。
   // 仅调整召唤计数；离战清零。回流、随首领退场、跨波击杀均不触发。
-  if(u.ksKun&&K.lv===20&&K.has.kunhua&&(K.has.xiangliu||K.has.xingtian)&&
+  if(u.ksKun&&K.has.kunhua&&
     u.ksKun===K.kunW&&G.t-u.ksBorn<KS_KUN_BACK){
     const boss=G.byId[u.sumBy];
     if(boss?.alive&&boss.combat){
@@ -339,7 +339,7 @@ function ksKill(G, u) {
     // 同一位置只留一滩，桥上缩小半径，给近战留出走位空间。
     const narrow=G.tw&&u.twIdx!=null&&!twIn(rooms[groups[u.twIdx][0]].gate,...plane(u));
     if(!K.pools.some(p=>dist(p,u)<p.r)){
-      K.pools.push({id:K.poolN=(K.poolN||0)+1,x:u.x,y:u.y,r:narrow?43:70,t:K.lv===20&&K.has.jiuying?7:ksBite(G,'xiangliu','t'),acc:0});
+      K.pools.push({id:K.poolN=(K.poolN||0)+1,x:u.x,y:u.y,r:narrow?43:70,t:ksBite(G,'xiangliu','t'),acc:0});
       ev(G,{k:'ksPool',x:u.x,y:u.y})
     }
   }
@@ -348,9 +348,9 @@ function ksKill(G, u) {
     for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.kind !== 'boss' && !m.sumBy && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) {
       // 同一只受伤小怪吃过一次后短时饱食，压平血线、连续击杀才能阻止后面的回血。
       // 不因满血提前消耗机会。个体重新接战时不继承上一轮的间隔。
-      if(K.lv===20&&(m.hp>=m.hpMax||m.ksFedCombat===m.combatT&&m.ksFedUntil>G.t))continue;
+      if(m.hp>=m.hpMax||m.ksFedCombat===m.combatT&&m.ksFedUntil>G.t)continue;
       m.hp=Math.min(m.hpMax,m.hp+Math.round(m.hpMax*ksBite(G,'taotie','heal')));
-      if(K.lv===20){m.ksFedCombat=m.combatT;m.ksFedUntil=G.t+2}
+      m.ksFedCombat=m.combatT;m.ksFedUntil=G.t+2;
       n++;ev(G,{k:'ksHeal',u:m.id})
     }
     if (n) ev(G, { k: 'ksFeast', u: u.id, n });
@@ -370,23 +370,12 @@ function ksHitK(G, src, tg, o) {
   if (src) { if (src.ksRage && (o.melee || o.phys && !o.av)) k *= Math.min(2.2, 1.3 + ksBite(G, 'xingtian', 'grow') * Math.floor(Math.max(0, G.t - (src.ksRageT ?? G.t)) / 3)); if (src.ksKun) k *= Math.min(2, 1 + .08 * Math.floor((G.t - src.ksBorn) / 4)) }
   return k;
 }
-// 20 层四组九婴组合：仅在九婴啼实际读条期间保护 420 码内已接战的小怪。
-function ksCryWard(k){
-  if(k.lv!==20||!k.has.jiuying)return 0;
-  return k.has.taotie ? .45 : k.has.bifang ? .35 : k.has.xingtian ? .45 : k.has.xiangliu ? .20 : 0;
-}
 // 打在怪身上：相柳的毒池、刑天的狂怒都会让怪更耐打。回声类伤害按已经减过的数算，不再减一次。
 function ksFoeK(G, src, tg, o) {
   const K = G.ks; if (o.khEcho || o.ksAff || K.done) return 1;
   let k = 1;
   if (K.has.xiangliu && K.pools.length && ksWet(G, tg)) k *= 1 - ksBite(G, 'xiangliu', 'shell');
-  // 20 层低血时仍立刻加速进攻，护甲晚于狂怒生效，给队伍一个留爆发和转火的窗口。
-  if (tg.ksRage && K.has.xingtian && (K.lv!==20||tg.hp<=tg.hpMax*.25) && !ksCalmed(G)) k *= 1 - ksBite(G, 'xingtian', 'shell');
-  const ward=ksCryWard(K),caster=ward&&G.byId[K.cryCaster];
-  // 九婴护体不与毒池或狂怒叠乘。打断、击杀、脱战或读条结束立即解除。
-  if(ward&&tg.combat&&!tg.reset&&tg.kind!=='boss'&&!tg.sumBy&&!tg.twGuard&&
-     caster?.alive&&caster.combat&&!caster.reset&&caster.bc?.id==='ks_jy'&&!caster.bc.twGuard&&
-     dist(tg,caster)<=420)k=Math.min(k,1-ward);
+  if (tg.ksRage && K.has.xingtian && !ksCalmed(G)) k *= 1 - ksBite(G, 'xingtian', 'shell');
   return k;
 }
 // 狂怒时只要有一个人开着爆发，怪就被压住：不减伤，凶劲也从头攒。战士的斩杀打中也能压四秒，斩杀期本来就是他的。
@@ -512,7 +501,7 @@ function ksKun(G, dt, boss) {
   K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
   // 20 层饕餮周需要压平小怪血量，缩短首领到小鲲的转火路程。
   // 保留左右两个目标、30 秒一轮、十秒回流和原有地形保护。
-  const reach=boss.r+(K.lv===20&&K.has.taotie?140:190);
+  const reach=boss.r+(K.has.taotie?140:190);
   for (let i = 0; i < 2; i++) {
     const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * reach, boss.y + dsin(ang) * reach, { sumBy: boss.id, face: ang, hpK: ksBite(G, 'kunhua', 'hp') });
     // 高层流波的尾王会把安全区收至 170 码。小鲲固定不动，不能强迫近战出圈踩水。
@@ -541,9 +530,7 @@ function ksJiuying(G, dt, fighting) {
   if (!pool.length) return; K.castT = G.rnd() * 2;
   const e = pool[Math.floor(G.rnd() * pool.length) % pool.length];
   e.bc = { id: 'ks_jy', n: '九婴啼', t: 0, dur: 3, intr: 1, ks: 1 }; e.swing = null; e.act = 'cast'; e.actT = 0;
-  const ward=ksCryWard(K);
-  if(ward)K.cryCaster=e.id;
-  setIntrDuty(G, e); ev(G, { k: 'ksCast', u: e.id,ward });
+  setIntrDuty(G, e); ev(G, { k: 'ksCast', u: e.id });
 }
 function ksCastDone(G, e, c) {
   if(c.twGuard)return twGuardHit(G,e,c);

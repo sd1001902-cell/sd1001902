@@ -116,7 +116,7 @@ function khHeroItemId(id) {
   for(const baseId of ids){
     const base=ITEM[baseId], id=baseId+'_hero', il=base.il+KH_HERO_IL_BONUS;
     // 小件的点数取整后也应有提升，原本没有的属性保持为零。
-    const raise=n=>n?Math.max(n+1,Math.round(n*il/base.il)):0;
+    const raise=n=>n?Math.max(n+1,Math.round(n*il/base.il*1.08)):0;
     const green=Object.fromEntries(Object.entries(base.green).map(([k,v])=>[k,raise(v)]));
     const source=base.legend?'英雄团本 · 首领额外掉落':'英雄 · '+(base.source||MOB[base.from].n.split(' · ').pop());
     addItem({...base,id,baseId,il,heroic:true,minLv:40,n:'英雄·'+base.n,source,

@@ -119,7 +119,7 @@ const TREE_MORE = {
       { id: 'l16', n: '长誓', max: 3, row: 2, sk: 'pl_shield', cd: -8, d: '圣盾的冷却缩短 8 秒' },
       { id: 'l17', n: '炽壤', max: 1, row: 3, flag: 't_scorch', ic: 'ground', col: '#ff9a50', on: 'pl_ground', d: '站在你灼地里的怪打人伤害 −15%；灼地里每有一只怪，你每秒回 6 点法力' },
       { id: 'l18', n: '护持', max: 3, row: 3, flag: 't_autoward', ic: 'ward', col: '#fff0b0', d: '生命掉到三成五以下时，自动给自己套一层圣佑。冷却 90 / 70 / 50 秒（点 1 / 2 / 3 点）' },
-      { id: 'l19', n: '号令', max: 1, row: 4, flag: 't_masstaunt', ic: 'taunt', col: '#d8583c', on: 'pl_taunt', d: '喝令改成号令全场：身边 220 码的怪全部来打你 5 秒（山海秘境里 320 码）' },
+      { id: 'l19', n: '号令', max: 1, row: 4, flag: 't_masstaunt', ic: 'taunt', col: '#d8583c', on: 'pl_taunt', d: '喝令改成号令全场：身边 220 码的怪全部来打你 5 秒。山海秘境内范围 320 码，非召唤小怪持续 8 秒' },
       { id: 'l1a', n: '圣甲', max: 3, row: 4, flag: 't_holyarmor', ic: 'st_arm', on: 'pl_strike', d: '裁决每打中一次攒一层「圣甲」（最多 5 层，10 秒），每层受到的伤害 −1%' },
       { id: 'l1b', n: '还光', max: 1, row: 5, flag: 't_returnlight', ic: 'aegis', col: '#fff0b0', on: 'pl_shield', d: '圣盾改成 5 秒：照样不掉血，但挨的伤害都记下来，结束时一半变成治疗分给身边的队友、一半变成圣火砸在身边的怪身上' }],
     [ // 圣疗：圣疗攒光蕴、普照一次放光，灼地变圣泉，招牌是一段圣疗不读条

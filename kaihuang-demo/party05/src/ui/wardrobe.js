@@ -58,6 +58,7 @@ function khGearInfo(ch,it,opt={}) {
       h+=set.bonuses.map(x=>'<div class="'+(x.on?'ok':x.to?'gold':'dim')+'"><b>'+x.n+' 件 · '+x.name+'</b>　'+x.text+'</div>').join('')+'</div>';
     }else h+='<div class="khFSet">'+khSetTip(ch,it)+'</div>';
   }
+  if(it.ks)h+='<div class="khFSource">秘境散件，不计入套装件数。</div>';
   if(drop)h+='<div class="khFSource">'+(it.khOrange?'来源　':'掉落　')+esc(drop)+'</div>';
   if(!opt.brief&&(it.lore||it.d))h+='<div class="khFLore">'+esc(it.lore||it.d)+'</div>';
   return h+'</div>';
@@ -119,6 +120,18 @@ function khFitCharPage(st) {
     page+='<section class="khFSide"><div class="scroll">'+(slot?'<div class="khFBar"><b>'+khFitLabel(slot)+' · 空位</b><button data-khf="toBag" class="gold">去背包 ›</button></div>':'')+khFitStats(st)+'</div>'+khFitActions()+'</section>'
   }
   return page+'</div>'
+}
+// 用试穿后的完整面板估计持续输出，不修改身上装备。随机特效和连招不参与估算。
+function khFitDamage(ch,eq){
+  function estimate(s){
+    const v=s.sec,weights=KH_STAT_W[s.cls+khSpec(ch)?.ti]||[.5,.5,0,0,.45];
+    const [crit,haste,mastery,,pen]=weights;
+    return s.pow*s.dmgP*(1+v.crit*crit)*(1+v.haste*haste)*(1+v.mastery*mastery)*(1+v.pen*pen);
+  }
+  const before=estimate(charStats(ch)),after=estimate(charStats({...ch,eq}));
+  if(!before||!after)return '';
+  const delta=+(100*(after/before-1)).toFixed(1);
+  return '<div title="按面板估算，未计随机特效和技能循环" class="'+(delta>0?'ok':delta<0?'bad':'dim')+'">总伤害约 '+(delta>0?'+':'')+delta+'% · 面板估算</div>'
 }
 function khFitDelta(ch,it,old){
   it=khGearView(it,ch);old=khGearView(old,ch);
@@ -194,7 +207,7 @@ function khFitBagDetails(){
     const sealed=khSealed(it);
     const compare=use?'<div class="khFCompare">'+
         (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
-        (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
+        (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id}):'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
     h+='<div class="scroll">'+khGearInfo(CH,it,{short:true,brief:true,compare})+
       (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
       '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+

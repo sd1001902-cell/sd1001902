@@ -1,12 +1,15 @@
 'use strict';
 // 逐首领模拟，绕开沿途小怪和跑路。每场独立、只用内存存档，走集合石、角色配装、首领战、战术指挥的实际逻辑。
 // RAID=night BANDS=normal,heroic,max PICKS=nt_king,nt_dragon SEEDS=45119,46192 TEAMS=guard,mage node tests/raid-matrix.cjs index.html
+// 普通 low/normal 分别穿上代与本代普通套。英雄 entry/heroic/next 为本代普通、本代英雄、下一代普通，王庭 next 用双满阶。
+// TALENT=0.62 XP=0 PLAN=skip 测低熟练度且不点战术指挥。未指定时复用标准团队 0.82、11 次击杀、手动指挥。
 process.env.TZ='UTC';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const meetOpen=require('./meet-fill.cjs');
 const raw=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 const part=(file,a,b)=>{const s=fs.readFileSync(path.join(__dirname,file+'.cjs'),'utf8');assert(s.indexOf(a)>=0&&s.indexOf(b)>s.indexOf(a));return s.slice(s.indexOf(a),s.indexOf(b))};
 const base=part('land-route','  function equip(cls,spec){','  const baseline=new Map();')
+ .replace('m.x=.82;','m.x=crew.skill;').replace('u.khCrewXP[id]=11','u.khCrewXP[id]=crew.xp')
  .replace('assert.equal(khSetCount(unit,tier),6);','if(tier)assert.equal(khSetCount(unit,tier),6);')
  .replace("equip('hunter',0)",'equip(cls,spec)').replace('khPartyEquip(ch,0,','khPartyEquip(ch,spec,')
  .replace('MEET.fill(q);','form(q,slots);')
@@ -32,6 +35,7 @@ function fight(dg,band,seed0,roster,testId){
   /* roster */
   assert.equal(g.party[lead],p);
   for(const [j,u] of g.party.entries()){
+    if(u!==p){assert.equal(u.skill,crew.skill);assert.equal(u.khCrewXP[testId],crew.xp)}
     assert.equal(u.cls,slots[j][0]);assert.equal(roleOf(u),q.S[j].r);
     const eq=u===p?ch.eq:u.gear.eq;
     assert.equal(SLOTS.filter(s=>ITEM[eq[s]].khOrange).length,Number(!!core)+Number(!!common));
@@ -51,7 +55,7 @@ function fight(dg,band,seed0,roster,testId){
   }
   for(let frame=0;frame<30*1350;frame++){
     instruction();
-    const option=g.khTips?.duty===g.khDuty&&g.khDuty?khTacticChoices(g)[0]:null;
+    const option=crew.tactics&&g.khTips?.duty===g.khDuty&&g.khDuty?khTacticChoices(g)[0]:null;
     if(pick!==option?.ticket){pick=option?.ticket;delay=g.t+.43}
     if(pick&&g.t>=delay&&khTacticUse(g,option)){calls++;pick=null}
     tickG(g);
@@ -62,7 +66,7 @@ function fight(dg,band,seed0,roster,testId){
     const kill=g.ev.some(e=>e.k==='clear'&&e.boss===b.mob);
     if(kill||g.state==='wipe'){
       assert(frame>60&&Number.isFinite(b.hp));for(const u of g.party)assert(Number.isFinite(u.x+u.y+u.hp));
-      return {dg,id:testId,band,seed,roster,kill,time:Math.round(g.t-b.combatT),left:+(b.hp/b.hpMax*100).toFixed(1),phase,deaths,downs,calls,why:kill?'':g.bpWhy||g.night?.reason||g.night?.failure||'',flags:flags.slice(-5)};
+      return {dg,id:testId,band,seed,roster,crew,kill,time:Math.round(g.t-b.combatT),left:+(b.hp/b.hpMax*100).toFixed(1),phase,deaths,downs,calls,why:kill?'':g.bpWhy||g.night?.reason||g.night?.failure||'',flags:flags.slice(-5)};
     }
     assert.equal(g.state,'play');
     if(!b.combat&&g.t>30&&phase===0)assert.fail(testId+' 未开战');
@@ -74,7 +78,9 @@ function fight(dg,band,seed0,roster,testId){
 }
 let seed=455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
-const env={assert,console,Math:math,reseed:s=>{seed=s>>>0},Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
+const crew={skill:Number(process.env.TALENT||'.82'),xp:Number(process.env.XP||'11'),tactics:process.env.PLAN!=='skip'};
+assert(crew.skill>=0&&crew.skill<=1&&Number.isInteger(crew.xp)&&crew.xp>=0);
+const env={crew,assert,console,Math:math,reseed:s=>{seed=s>>>0},Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
   document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
   localStorage:{clear:()=>disk.clear(),getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}};

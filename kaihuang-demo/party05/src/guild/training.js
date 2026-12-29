@@ -64,12 +64,14 @@ function khTrainUpgrade(p,who,choices,R,t){
   }
   return null;
 }
-// 按限时实绩逐层尝试。装等数值不参与选层或成功率计算。
-function khTrainRun(best,skill,kind,R){
+// 只调整会员独自训练的选层意愿，不改变玩家组队、战斗属性、通关和奖励规则。
+function khTrainRun(best,skill,kind,R,il){
   const floor=KS_MIN,cap=16;
   const active=KH_TRAIN_TEMPO[kind]||1;
   const target=clamp((best||0)+1,floor,cap);
-  const push=clamp(.34+.36*skill+(active-1)*.85,.18,.90);
+  // 以本层装备需求为参照。装备落后时更常复习已通过的层数，仍可尝试冲层。
+  const ready=Number.isFinite(il)?clamp(Math.floor(il)-ksIl(floor)+floor+1,floor,cap):cap;
+  const push=clamp(.34+.36*skill+(active-1)*.85,.18,.90)*.25**Math.max(0,target-ready);
   const layer=R()<push?target:Math.max(floor,target-1-Math.floor(R()*2));
   const clear=clamp(.95+.13*skill-.01*(layer-2),.50,.98);
   const win=R()<clear,timed=win&&R()<clamp(.57+.33*skill+(best>=layer?.08:0),.18,.94);
@@ -92,7 +94,7 @@ function khTrainDay(W,p,d,lv,g,now){
   // 按个人历史选层。每天最多一趟训练，地图轮换，失败不发副本装备。
   const turn=(p.train?.runs||0)+p.i;
   const run=g.auto?.five!==false&&KS_ON&&lv===LV_CAP?
-    khTrainRun(kit.path?.best||0,socSkill(p),kind,R):null;
+    khTrainRun(kit.path?.best||0,socSkill(p),kind,R,khGuildIl(kit.eq)):null;
   const ks=run?.layer||0;
   const dg=ks?KS_DG[turn%KS_DG.length]:g.auto?.five!==false&&best&&R()<chance?best:'';
   const friends=khBondTrip(g,p,d,lv,dg,t)||[];

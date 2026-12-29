@@ -2,8 +2,16 @@
 const KH_MARCH_ORDER={
  careful:['谨慎','逐组处理，等后排跟上。'],
  standard:['标准','全队血线和治疗法力充足时，合拉相邻守军。'],
- bold:['激进','合拉至多三队。英雄稳住双坦可引发守军交火，连续化解三次追招可破势。']
+ bold:['激进','合拉至多三队。英雄合拉时守军普攻提高10%。稳住双坦可引发守军交火，连续化解三次追招可破势。']
 };
+// 只在英雄激进合拉多队时加重守军普攻。单队、封场援军和首领机制仍用原值。
+function khMarchRisk(g,u){
+  if(!g.heroic||g.seal||!u?.alive||!u.combat||u.reset||!u.pk)return false;
+  const key=u.landKey?'landKey':u.courtKey?'courtKey':null;
+  return !!key&&(u.landKey?g.landPace:g.courtPace)==='bold'&&
+    g.units.some(v=>v[key]&&v.pk!==u.pk&&v.alive&&v.combat&&!v.reset);
+}
+function khGuardSwing(g,u){return u.def.dmg*(khMarchRisk(g,u)?1.1:1)}
 function khMarchGuide(id){
   const guard=id==='youdu'?'幽都脱战快行。交火连中两轮，间隔从8秒减至4秒，落空重置。五连可触发狱阵反击。':'';
   return '英雄激进 · '+guard+'双坦血量均高于45%，双治疗和至少9人存活。坦克身边受伤守军遭交火，逐轮增强。追招三连成功使首领易伤30%，从15秒延至最多25秒，失误中断。'

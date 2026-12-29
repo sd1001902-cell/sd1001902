@@ -297,7 +297,7 @@ function tal2Do(G, u, id, tg, m, empowered=false,focus=1) {
     /* —— 圣骑士 —— */
     case 'pl_taunt': {
       if (!f.t_masstaunt || u.m7one) return false;      // 三祝分拉时只要单体喝令（见 raid/sky.js）
-      const hit = t2foes(G, u, u.x, u.y, G.ks ? KS_TANK.massR : 220); if (hit.indexOf(tg) < 0) hit.push(tg); for (const e of hit) t2taunt(G, u, e, 5);      /* 山海秘境：号令范围更大 */
+      const hit = t2foes(G, u, u.x, u.y, G.ks ? KS_TANK.massR : 220); if (hit.indexOf(tg) < 0) hit.push(tg); for (const e of hit) t2taunt(G, u, e, G.ks&&e.kind==='mob'&&!e.sumBy?KS_TANK.massT:5);      /* 山海秘境：号令范围更大 */
       ev(G, { k: 't2', e: 'masstaunt', u: u.id }); return true;
     }
     case 'pl_shield': {
@@ -644,7 +644,7 @@ function tal2Tox(G, u, z) {      // 毒爆：爆裂陷阱落地那一下，引�
 }
 /* 山海秘境里的坦克：有小怪没在打自己就先拉。
    铁壁战士：三只以上跑掉先立镇岳，身边两只以上盾击震一圈（震怒），再把回旋盾扔向跑得最远的那只。
-   守誓圣骑：号令以跑得最远、还够得着的那只为目标（号令全场按圣骑身边 220 码算，目标本身一定被拉回来）。 */
+   守誓圣骑：号令以跑得最远、还够得着的那只为目标（秘境号令按圣骑身边 320 码算，目标本身一定被拉回来）。 */
 function tal2KsPull(G, u, tg, foes, f, ready, go) {
   const loose = foes.filter(e => e.kind === 'mob' && e.alive && e.combat && e.target !== u.id); if (!loose.length) return false;
   const reach = loose.filter(e => dist(u, e) - e.r <= 330), far = (reach.length ? reach : loose).slice().sort((a, b) => dist(u, b) - dist(u, a))[0];

@@ -108,7 +108,18 @@ function verify(){
     for(const u of g.party){u.x=mark.x;u.y=mark.y}
     p.x+=180;
     const skip=()=>ydMeatEnd(g,b,s,{parties:[{mark,group:g.party,need:g.party.length}]});
-    skip();assert.equal(s.front.short,1);assert(s.chase.team[0].alive);
+    skip();assert.equal(s.front.short,1);assert.equal(s.strikes,1);
+    assert(!s.chase&&!g.bpWhy&&p.alive,'本人缺席第一次只预警，不能再叠加追击');
+    g.t+=30;skip();assert.equal(s.strikes,2);assert(g.bpWhy.includes('噬义缺人'));
+    assert.equal(g.state,'wipe');
+  }
+  {
+    const {g,b,s,p}=battleStart('t_qiongqi'),mark=g.tank;
+    for(const u of g.party){u.x=mark.x;u.y=mark.y}
+    // 仅一位非玩家队友缺席时仍可救场。击杀追击者与放任其到时的两个分支都必须覆盖。
+    const rear=g.party.find(u=>u!==p&&u!==mark&&roleOf(u)==='dps');rear.x+=180;
+    const skip=()=>ydMeatEnd(g,b,s,{parties:[{mark,group:g.party,need:g.party.length}]});
+    skip();assert.equal(s.front.short,1);assert(!s.strikes);assert(s.chase.team[0].alive);
     kill(g,s.chase.team[0],p);ydMeatCheck(g,b,s);assert.equal(s.front.killed,1);
     g.t+=30;skip();assert(!g.bpWhy&&g.party.every(u=>u.alive));
     g.t=s.chase.end;ydMeatCheck(g,b,s);

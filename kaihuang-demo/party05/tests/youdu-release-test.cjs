@@ -66,6 +66,7 @@ function check(name){
   const g=launch(heroic),p=g.player;
   const clears=[],seals=[],packs=g.units.filter(e=>e.pk);
   let peak=0,sealPeak=0,restarts=0,kills=0,bellyFrames=0;
+  let tactic,react,commands=0,feasts=0;
   function frame(walk=false){
     assert.equal(g.state,'play',name+' '+g.stage.n+' '+g.state+' '+g.t);
     if(!walk)g.input.mx=g.input.my=0;
@@ -79,6 +80,17 @@ function check(name){
         for(const u of g.party)if(u.alive&&dist(p,u)>gap){gap=dist(p,u);rear=u}
         if(rear)navTo(g,p,rear.x,rear.y,80);
       }
+      // 穷奇会点名换圈。角色 AI 不会替手操玩家抢肉或按「分摊补位」，用摇杆和可见指挥键完成。
+      if(heroic&&!route&&g.bp?.id==='t_qiongqi'){
+        const s=g.bp,w=s.wave;
+        if(w?.items.length&&!(s.fed[p.id]>g.t)&&g.t-w.at>.4&&w.until-g.t>.6){
+          const nearest=w.items.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0];
+          navTo(g,p,nearest.x,nearest.y,7);
+        }
+        const option=g.khTips?.duty===g.khDuty&&g.khDuty?khTacticChoices(g)[0]:null;
+        if(option?.ticket!==tactic){tactic=option?.ticket;react=g.t+.43}
+        if(tactic&&g.t>=react&&khTacticUse(g,option)){commands++;tactic=null}
+      }
       g.input.mx=p.mx;g.input.my=p.my;
       if(g.tick%30===0&&!(p.cds[p.sk[SK_SLOTS]]>0))g.input.press.push(SK_SLOTS);
     }
@@ -90,6 +102,7 @@ function check(name){
         clears.push(e.boss);assert.equal(!!e.last,clears.length===8);
         rollLoot(CH,e.boss,g.party,Math.random,heroic);
       }
+      if(e.k==='buff'&&e.t===p.id&&e.n==='恶赏')feasts++;
       if(e.k==='sealClose')seals.push(e.u);
       if(e.k==='kill'&&!e.boss&&!e.sum)kills++;
     }
@@ -202,7 +215,7 @@ function check(name){
       if(route)kill(g,b,p);
       const limit=g.t+450;
       do frame();while(b.alive&&g.state==='play'&&g.t<limit);
-      assert.equal(g.ydKills[i],id,'击杀失败 '+id+' '+g.state+' '+(g.bpWhy||''));
+      assert.equal(g.ydKills[i],id,'击杀失败 '+id+' '+g.state+' '+(g.bpWhy||'')+' 指挥 '+commands+' 抢肉 '+feasts);
       assert.equal(!!g.gates[1+(i>>1)],i%2===1);
       assert.deepEqual(clears,order.slice(0,i+1));
     }
@@ -222,7 +235,7 @@ function check(name){
   }
   reload();assert.deepEqual(raidWeek(CH,heroic).done,order);assert.equal(raidFrom(CH,dg,heroic),-1);
   assert.equal(raidFrom(CH,dg,!heroic),0);
-  return {name,clears:clears.length,restarts,bellyFrames,seconds:Math.round(g.t),guards:kills,peak:Math.round(peak),sealPeak:Math.round(sealPeak)};
+  return {name,clears:clears.length,restarts,bellyFrames,commands,feasts,seconds:Math.round(g.t),guards:kills,peak:Math.round(peak),sealPeak:Math.round(sealPeak)};
 }
 const body=raw.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill'))
   .replace('/* party05-end */',()=>suit+';env.check='+check+';');

@@ -55,7 +55,6 @@ const BP_STRIKE={cap:2,pct:.60,normal:.42,gap:7};
 const bpMissed=(g,list)=>list.includes(g.player)||list.length>=2;
 function bpStrike(g,why){
   const s=g.bp,b=s?.boss;
-  if(g.heroic&&s?.id==='t_qiongqi')return false;
   if(!s?.plan.deadly||!b.alive||!b.combat||g.state!=='play'||g.t<(s.strikeAt??-99)+BP_STRIKE.gap)return false;
   s.strikeAt=g.t;s.strikes=(s.strikes||0)+1;s.hard=false;
   const last=g.heroic;
@@ -79,7 +78,7 @@ function bpStrikes(g){
   const n=g.night;
   if(n)return NT_DEADLY.has(n.type)?{n:n.faults||0,cap:ntFaultCap(g,n)}:null;
   if(g.bp?.id==='t_tuo')return {n:g.bp.landPlan?.stats.drumBreaches||0,cap:2};
-  return g.bp?.plan.deadly&&g.bp.id!=='t_qiongqi'?{n:g.bp.strikes||0,cap:BP_STRIKE.cap}:null
+  return g.bp?.plan.deadly?{n:g.bp.strikes||0,cap:BP_STRIKE.cap}:null
 }
 function bpBegin(g,b){
   const plan=KH_PLANS[b.mob];

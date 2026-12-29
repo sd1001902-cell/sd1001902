@@ -245,15 +245,16 @@ function ntSpireGround(c,g,S,x0,y0,x1,y1){
     if(img){
       c.drawImage(ntSpirePlate(S,z,img),l-74,u,z.w+148,1920);
     }else{
-      // 网络缓慢时先画石板。取不到分区图时才加载单区的备用材质。
-      const old=khVistaBooks.get(g)?.[sheet]?.retry&&ntRelicArt(S,z.id);
-      const tile=S.fields[z.reg]||(S.fields[z.reg]=ntCourt.floor(z.reg,S.bs));
-      c.save();c.beginPath();c.rect(l,u,z.w,1920);c.clip();
-      for(let i=l;i<l+z.w;i+=400)for(let j=u;j<u+1920;j+=320){
-        if(old)c.drawImage(old,old.naturalWidth*.4,old.naturalHeight*.47,320,138,i,j,401,321);
-        else c.drawImage(tile,i,j,401,321)
+      // 等待新分区原画时沿用本区底色；解码失败整区使用备用原画，避免街道铺满相同地砖。
+      const stale=khVistaBooks.get(g)?.[sheet]?.retry&&ntRelicArt(S,z.id);
+      if(stale){
+        const h=stale.naturalHeight,w=stale.naturalWidth;
+        const cut=Math.round(h*KH_SPIRE_TOP[z.id-1]);
+        c.drawImage(stale,0,cut,w,h-cut,l,u,z.w,1920);
       }
-      c.restore()
+      const light=c.createLinearGradient(l,u,l,u+1920);
+      light.addColorStop(0,'#090c20a8');light.addColorStop(.5,KH_SPIRE_TRIM[z.id]+'1c');light.addColorStop(1,'#06081788');
+      c.fillStyle=light;c.fillRect(l,u,z.w,1920);
     }
     c.fillStyle='#0d111d98';c.fillRect(l,u+1908,z.w,12);
     c.fillStyle=KH_SPIRE_TRIM[z.id]+'77';c.fillRect(l,u+1909,z.w,3)

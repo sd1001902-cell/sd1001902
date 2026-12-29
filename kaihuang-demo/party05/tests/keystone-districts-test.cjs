@@ -106,6 +106,7 @@ function tests(){
       t.flags[flag]=1;assert(tal2Do(g,t,skill,target,1));
       assert(!idle.combat&&idle.hp===hp&&!hasBuff(idle,'taunt'),skill+' 误拉相邻分区');
       assert(hasBuff(target,'taunt'),skill+' 未嘲讽守卫');
+      assert.equal(hasBuff(target,'taunt').t,skill==='pl_taunt'?8:5);
     }
   }
   function verifyLink(g,id,a){

@@ -29,11 +29,11 @@ const ARENA = {
   band: {
     10: {
       hp: { warrior: .71, paladin: .78, hunter: 1.09, rogue: 1.02, priest: 1.24, mage: 1.34 },
-      tree: { warrior: [1.4, .86, .83], paladin: [1.56, .98, .93], hunter: [1.15, .94, 1.04], rogue: [1.22, .99, 1.17], priest: [1.79, .5, .98], mage: [1.12, .78, 1.23] },
+      tree: { warrior: [1.4, .86, .83], paladin: [1.56, .98, .93], hunter: [1.15, .94, 1.04], rogue: [1.22, .99, 1.17], priest: [1.79, .5, .98], mage: [1.12, 1.4, 1.23] },
       vs: { warrior: { paladin: 1.18, hunter: .91, rogue: .94, priest: 1.06, mage: 1.03 }, paladin: { warrior: .86, hunter: .99, rogue: .9, priest: 1.1, mage: 1.38 }, hunter: { warrior: 1.13, paladin: 1.03, rogue: 1.06, priest: 1.03, mage: .9 }, rogue: { warrior: 1.06, paladin: 1.12, hunter: .93, priest: .98, mage: 1.02 }, priest: { warrior: .93, paladin: .9, hunter: .97, rogue: 1.03, mage: 1.06 }, mage: { warrior: 1, paladin: .72, hunter: 1.1, rogue: .97, priest: .9 } } },
     20: {
       hp: { warrior: .69, paladin: .88, hunter: 1.08, rogue: 1, priest: 1.17, mage: 1.34 },
-      tree: { warrior: [1.55, .77, .71], paladin: [1.75, 1.54, .65], hunter: [1.12, .92, 1.06], rogue: [1.3, .93, 1.06], priest: [1.5, .55, .84], mage: [1.16, .68, 1.28] },
+      tree: { warrior: [1.55, .77, .71], paladin: [1.75, 1.54, .65], hunter: [1.12, .92, 1.06], rogue: [1.3, .93, 1.06], priest: [1.5, .55, .84], mage: [1.16, 1.05, 1.28] },
       vs: { warrior: { paladin: 1.15, hunter: .96, rogue: .99, priest: 1.01, mage: 1.09 }, paladin: { warrior: .89, hunter: .95, rogue: .9, priest: 1.08, mage: 1.4 }, hunter: { warrior: 1.11, paladin: 1.07, rogue: .96, priest: 1.01, mage: .9 }, rogue: { warrior: 1, paladin: 1.11, hunter: 1.01, priest: .99, mage: 1.01 }, priest: { warrior: .94, paladin: .95, hunter: 1.01, rogue: 1.04, mage: 1.16 }, mage: { warrior: .97, paladin: .72, hunter: 1.1, rogue: 1, priest: .87 } } },
     30: {
       hp: { warrior: .7, paladin: .88, hunter: 1.08, rogue: 1.01, priest: 1.12, mage: 1.39 },

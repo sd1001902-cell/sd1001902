@@ -331,7 +331,7 @@ function mobAI(G, e, dt) {
     if(step>(e.fiveRage||0)){e.dmgK*=Math.pow(1.2,step-(e.fiveRage||0));e.fiveRage=step}
   }
   if (e.vulnT > 0) e.vulnT -= dt; if (D.boss) bossAdds(G, e, D);
-  if (e.swing) { e.swing.t -= dt; if (e.swing.t <= 0) { const t = G.byId[e.swing.tid]; e.swing = null; if (t && t.alive && dist(e, t) - t.r <= e.r + 60) { dealDmg(G, e, t, D.dmg * (e.fix && e.fix.id === t.id ? e.fix.a.hitK : 1), { phys: 1, melee: 1 }); ev(G, { k: 'smash', t: t.id, u: e.id }) } } }
+  if (e.swing) { e.swing.t -= dt; if (e.swing.t <= 0) { const t = G.byId[e.swing.tid]; e.swing = null; if (t && t.alive && dist(e, t) - t.r <= e.r + 60) { dealDmg(G, e, t, khGuardSwing(G,e) * (e.fix && e.fix.id === t.id ? e.fix.a.hitK : 1), { phys: 1, melee: 1 }); ev(G, { k: 'smash', t: t.id, u: e.id }) } } }
   if (e.stun > 0) return;
   let tg = pickTarget(G, e); if (!tg) { mobReset(G, e); return }
   if (e.fix) { e.fix.t -= dt; const f = G.byId[e.fix.id]; if (e.fix.t <= 0 || !f || !f.alive) { e.spd /= e.fix.a.spdK; e.fix = null } else tg = f }
@@ -361,7 +361,7 @@ function mobAI(G, e, dt) {
   e.autoT -= dt * e.atkK;
   if (e.autoT <= 0 && !e.swing && Math.abs(angDiff(e.face, want)) < .9) {
     e.autoT = D.iv; e.act = rg ? 'shoot' : 'atk'; e.actT = 0;
-    if (rg) addProj(G, e, tg, D.proj || 'arrow', 620, { dmg: D.dmg * e.pow * e.dmgK, phys: 1, khAuto: !!e.khRaidTune });
+    if (rg) addProj(G, e, tg, D.proj || 'arrow', 620, { dmg: khGuardSwing(G,e) * e.pow * e.dmgK, phys: 1, khAuto: !!e.khRaidTune });
     else e.swing = { t: D.boss ? .42 : .22, tid: tg.id };
   }
 }

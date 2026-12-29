@@ -3,7 +3,7 @@
 const NT_COURT_PACES={
   careful:['谨慎','一次只拉一组，王宫走正门。'],
   standard:['标准','全队血线和治疗法力充足时可合拉邻近守军，王宫走正门。'],
-  bold:['激进','可合拉邻近守军，王宫可走侧门。']
+  bold:['激进','可合拉邻近守军，王宫可走侧门。英雄合拉时守军普攻提高10%。']
 };
 function ntCourtPace(value){
   return typeof value==='string'&&Object.hasOwn(NT_COURT_PACES,value)?value:'standard';

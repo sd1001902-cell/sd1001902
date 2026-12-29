@@ -25,6 +25,9 @@ function trial(){
     for(const mode of ['careful','standard','bold']){
       g.courtPace=mode;
       watch.combat=true;
+      assert(!khMarchRisk(g,watch));tower.combat=true;
+      assert.equal(khMarchRisk(g,watch),heroic&&mode==='bold');
+      tower.combat=false;
       assert.equal(ntCourtReady(g,marshal),mode==='bold');
       assert.equal(ntCourtReady(g,tower),mode!=='careful');
       watch.combat=false;marshal.combat=true;
