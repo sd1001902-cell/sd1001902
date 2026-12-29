@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`2c55ff0b`](https://github.com/sd1001902-cell/sd1001902/commit/2c55ff0be4e2be807bcf67aae20be17c5274af11)。05 入口最近改动 [`3e20f6e9`](https://github.com/sd1001902-cell/sd1001902/commit/3e20f6e9d168bc752c073a98fa4b49439e7031d0)，文件哈希 `1fa9879cace2baf3bfca6785edd5b6bf40f16229`。
+最近游戏提交 2026-12-29 · [`7dea56c3`](https://github.com/sd1001902-cell/sd1001902/commit/7dea56c30b4675d0e07ad851eaecbd3c39e69a78)。05 入口最近改动 [`3e20f6e9`](https://github.com/sd1001902-cell/sd1001902/commit/3e20f6e9d168bc752c073a98fa4b49439e7031d0)，文件哈希 `1fa9879cace2baf3bfca6785edd5b6bf40f16229`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 谷口三路经峡谷双线登顶，双王后可战九凤，三王、满镇压并脱战结算。独立内存队伍，正式入口不变。
+本次设计记录 · 星陨遗迹八地标同图往返，朱厌、诸怀可换序，矿洞引并封破墙或绕行吊桥。镇压选做，双王已破且脱战结算。临时队伍与正式版隔离。
 <!-- /kh:auto -->
 
 ## 怪物制作规则
