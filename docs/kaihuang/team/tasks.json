@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "snapshot": "f2f9d038",
+  "snapshot": "9d39b8bb",
   "tasks": [
     {
       "id": "field14",
@@ -206,8 +206,115 @@
       "tests": "合并后264项含超时复跑通过，旧档、掉落、离线补图和临界复测通过。六图版双阵营升级与200局实战已验。",
       "merged": "f2f9d0387cf056773246e22e658eb7ac727d652b",
       "resolution": "第三章及五张镇石秘境已并入正式入口，保留下载全部。代码和回归记录见 SIX-LIVE.md。"
+    },
+    {
+      "id": "liubob",
+      "owner": "总控",
+      "status": "待整合",
+      "title": "流波海墟 B 档、试玩清理、六职业动作与时装整合",
+      "branch": "codex/kh-liubo-b",
+      "base": "02c74725bf418e14741e85b5c1f1fcbf93b2276f",
+      "ref": "9d39b8bbdd629bcdea3d9f6c32c76cb97665ce6d",
+      "scope": [
+        "preview",
+        "live",
+        "tests",
+        "build.cjs",
+        "README.md",
+        "@integration",
+        "@ci",
+        "chapters/ridge/flight.js",
+        "chapters/south/nativeHooks.cjs",
+        "src/core/main.js",
+        "src/ui/character.js",
+        "src/ui/hud.js",
+        "@wardrobe",
+        "@character",
+        "@motion-release",
+        "src/save",
+        "src/player/peach-voucher.js",
+        "src/player/mounts.js",
+        "src/game.js",
+        "src/art/peach.js",
+        "art/peach",
+        "src/ui/vanity.js",
+        "src/ui/collection.js",
+        "src/ui/wardrobe.js",
+        "src/styles",
+        "src/render/battle.js",
+        "src/art/fusion.js",
+        "src/art/fusion",
+        "src/render/city.js",
+        "src/render/actors.js"
+      ],
+      "note": "用户接受操作路线略易，自动偏难如实记录。实体手机与专属签发待验。",
+      "updated": "2026-12-29T17:58:31.412Z",
+      "sources": [
+        "sixmotion",
+        "outfitstage",
+        "peachmoon"
+      ],
+      "tests": "独立分支 270 项回归及 120 场通过，自动 4 场、按键先夔 26 场先蟹 27 场限时。456 帧、换装存档、定向验签已验。"
+    },
+    {
+      "id": "sixmotion",
+      "owner": "角色组",
+      "status": "待整合",
+      "title": "男女六职业沿用原画，按已核定样板调整地面走跑，独立副本验收，不发布",
+      "branch": "codex/kh-class-motion-1230",
+      "base": "9003755a93fc44265cc420626ce2535eef627e5e",
+      "ref": "18c63be398e47b42beba4ae776390e8820ebecd7",
+      "scope": [
+        "hero-motion",
+        "@sixmotion"
+      ],
+      "note": "原版画风六职业候选，真机多人待验，暂不合入不发布。",
+      "updated": "2026-12-29T17:51:15.817Z",
+      "tests": "构建与动作回归通过，Edge 双阵营 48 场及触控通过",
+      "deliveredScope": [
+        "hero-motion",
+        "@sixmotion",
+        "src/art/fusion.js",
+        "src/art/fusion",
+        "src/render/city.js",
+        "src/render/actors.js"
+      ],
+      "integrationTask": "liubob"
+    },
+    {
+      "id": "outfitstage",
+      "owner": "角色组",
+      "status": "待整合",
+      "title": "三套时装独立跑动战斗演示，仅内存测试，不改正式入口或存档",
+      "branch": "codex/kh-outfit-stage-1229",
+      "base": "1d442297c9819ed1ae41a9d9e2763fe5524086bb",
+      "ref": "755dfca3787f2700bd51e094b39faac5e8140e79",
+      "scope": [
+        "costume-stage",
+        "@outfit-stage"
+      ],
+      "note": "仅供独立验看，不合入正式玩法，不部署。待反馈后另议接入。",
+      "updated": "2026-12-29T15:59:22.930Z",
+      "tests": "Edge 六职业与七窗口、同档共享及战斗对照通过，三套实景录像已验"
+    },
+    {
+      "id": "peachmoon",
+      "owner": "角色组",
+      "status": "待整合",
+      "title": "粉色限定外观独立实景，正式服和兑换系统都不变",
+      "branch": "codex/kh-peach-moon-1229",
+      "base": "1d442297c9819ed1ae41a9d9e2763fe5524086bb",
+      "ref": "16a73e6af693b021cbae8b45160680a2fbc08c28",
+      "scope": [
+        "petal-stage",
+        "@petal-gift"
+      ],
+      "note": "按追加授权选择立绘与动作，不发布独立花笺，不签发实际赠礼。",
+      "updated": "2026-12-29T17:51:15.817Z",
+      "integrationTask": "liubob",
+      "tests": "原仓工作树干净，待机与跑动、施法图集和脚本均已核对，三张图转制后实测 15 姿态。"
     }
   ],
-  "build": "b4faa7063bbb",
-  "integration": "codex/kh-six-live"
+  "build": "d5170c0cac9a",
+  "integration": "codex/kh-liubo-b"
 }
