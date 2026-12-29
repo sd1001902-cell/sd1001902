@@ -1,22 +1,59 @@
-// 西崖、晶矿、兽栏连续探索。首领按实际接战绑定，区域顺序不影响战斗。
+// 双王不限先后。星台始终可走，尾王接战资格与镇压分开判定。
+function tgSummitOpen(q){
+  return !!(q.beaten[q.bossGroups[7]]&&q.beaten[q.bossGroups[12]])
+}
 function tgCanPull(g,e){
   if(!e?.alive||e.reset||e.team!==1||g.state!=='play')return false;
   const q=g.tw,i=e.twIdx;
   if(i==null)return !!e.combat;
   if(q.beaten[i]||q.packs[i].some(m=>m.alive&&m.reset))return false;
-  return e.kind!=='boss'||q.activeBoss==null||q.activeBoss===i
+  if(e.kind!=='boss')return true;
+  if(q.activeBoss!=null&&q.activeBoss!==i)return false;
+  return i!==q.bossGroups[15]||tgSummitOpen(q)
 }
 
 ;(()=>{
   const wild=g=>g?.dgId==='ruins'&&g.ks&&g.tw;
   const spawnField=twRealmSpawn,setup=twEncounterSpawn,inside=twIn,kite=twKiteApe,breach=twBreakWall;
-  const generate=twGenerate,mob=twMob,tick=twTick;
+  const generate=twGenerate,mob=twMob,tick=twTick,slain=ksKill;
   const pull=engage,damage=dealDmg,blocked=ydPullBlocked,taunt=t2taunt;
   const zoneOf=i=>rooms[groups[i][0]].zone;
+  // 重整时从原编组重建。减员依据原始出生键，不能每次把剩余第一只再减掉。
+  function relay(g){
+    const q=g.tw,rule=KS_RELAY.ruins[q.relay-3];
+    if(!rule)return;
+    for(const i of q.loaded){
+      if(zoneOf(i)!==11)continue;
+      const pack=q.packs[i];
+      if(rule.cut&&groups[i].pack===1){
+        const e=pack.find(m=>m.ksKey==='trail:11:1:0');
+        if(!e)continue;
+        pack.splice(pack.indexOf(e),1);
+        const j=g.units.indexOf(e);
+        if(j>=0)g.units.splice(j,1);
+        delete g.byId[e.id];
+        if(q.aim===e.id)q.aim=null;
+        if(q.interest===e.id)q.interest=null;
+        if(g.player.target===e.id)g.player.target=0
+      }else for(const e of pack)if(e.mob===rule.mob){
+        if(rule.stop)e.abil=e.abil.filter(t=>t.a.k!==rule.stop&&t.a.eff!==rule.stop);
+        if(rule.burst)e.def={...e.def,burst:null}
+      }
+    }
+  }
+  function endCharge(g){
+    for(const p of g.pads)p.on=p.by=p.p=p.me=0;
+    g.beam=null
+  }
+  ksKill=function(g,e){
+    slain(g,e);
+    // 击杀发生在机制计时之前，最后一拍已经消失的巨像不能再引爆晶座。
+    if(wild(g)&&e.mob==='golem')endCharge(g)
+  };
   // 覆盖正式长图的纵向墙和固定单路巡逻。保留原来的并封生命、冲撞与引导判定。
   twRealmSpawn=function(g,...args){if(!wild(g))return spawnField(g,...args)};
   twEncounterSpawn=function(g,e,zone,pack){
-    if(!wild(g))return setup(g,e,zone,pack);
+    if(!wild(g)||zone===15)return setup(g,e,zone,pack);
     if(zone!==9||e.mob!=='cboar')return;
     const line=e.abil.find(a=>a.a.k==='line');
     line.a={...line.a,n:'破壁冲撞',first:3.5,cd:6,len:495,wind:1.5};
@@ -62,12 +99,14 @@ function tgCanPull(g,e){
   function leaveBoss(g){
     if(g.intr&&g.intr.eid===g.boss?.id)g.intr=null;
     if(g.boss?.mob==='tusk')for(const pillar of g.pillars)pillar.t=0;
+    if(g.boss?.mob==='golem')endCharge(g);
     g.tw.arena=null;g.tw.activeBoss=null;g.boss=null;g.stage.boss=''
   }
   function startBoss(g,e){
     const i=e.twIdx,[,x,y]=groups[i];
     g.tw.activeBoss=i;g.stage.boss=e.mob;g.boss=e;
-    g.tw.arena={...unproj(x,y),w:XSCALE*268,h:XSCALE*218/KY,id:e.id}
+    g.tw.arena=e.mob==='golem'?{x:0,y:0,w:1000,h:1000,id:e.id}:
+      {...unproj(x,y),w:XSCALE*268,h:XSCALE*218/KY,id:e.id}
   }
   twGenerate=function(g){
     if(!wild(g))return generate(g);
@@ -79,7 +118,7 @@ function tgCanPull(g,e){
     q.loaded=new Set();q.bossGroups={};q.packs=groups.map(()=>[]);
     q.reached=q.where;q.front=rooms.length-1;q.selectedRoom=null;
     twDropChain(g);twRealmClear(g);leaveBoss(g);
-    q.crossing??=9;
+    q.crossing??=9;q.relay??=null;q.branch??=null;
     q.wall??={...tgWallGeometry(),open:false,fuse:0};
     q.wall.pack=groups.findIndex((s,i)=>zoneOf(i)===9&&s.pack===1);
     q.wall.id=0;
@@ -104,7 +143,10 @@ function tgCanPull(g,e){
     // 柱子是兽栏本身的地标。只把原关卡的相对世界坐标平移一次。
     const [,x,y]=groups[q.bossGroups[12]],center=unproj(x,y);
     g.pillars=DUNGEON.ruins.stages[3].pillars.map(([dx,dy])=>({x:center.x+dx,y:center.y+dy,r:26,t:0}));
-    wallTick(g);
+    // 巨像击败后重整只会重建未清的小怪。保留已经熄灭的晶座作为星台地标。
+    if(q.beaten[q.bossGroups[15]]&&q.crystals)g.pads=q.crystals;
+    else q.crystals=g.pads;
+    relay(g);wallTick(g);
     g.boss=null;g.stage.boss=''
   };
 
@@ -120,6 +162,7 @@ function tgCanPull(g,e){
     if(!wild(g)||e.twIdx==null||e.combat)return pull(g,e,u,...args);
     if(denied(g,e,u))return;
     const q=g.tw,i=e.twIdx;
+    if(zoneOf(i)===11&&q.relay==null)q.relay=0;
     if(e.kind==='boss')startBoss(g,e);
     q.next=i;q.interest=null;
     for(const m of q.packs[i])if(m.xgPath){m.hx=m.x;m.hy=m.y}
@@ -151,10 +194,14 @@ function tgCanPull(g,e){
     }
   }
   function complete(g,i){
-    const q=g.tw,k=g.ks,slot=TW_BOSS_STAGE[zoneOf(i)];
+    const q=g.tw,k=g.ks,zone=zoneOf(i),slot=TW_BOSS_STAGE[zone];
     q.beaten[i]=true;q.skipped[i]=false;q.loaded.delete(i);
+    if(zone>=3&&zone<=5&&groups.every((s,j)=>zoneOf(j)!==zone||q.beaten[j])){
+      if(q.branch===zone)q.branch=null;
+      if(q.relay==null){q.relay=zone;relay(g)}
+    }
     if(slot){
-      ev(g,{k:'clear',i:slot,boss:DUNGEON.ruins.stages[slot].boss,last:0});
+      ev(g,{k:'clear',i:slot,boss:DUNGEON.ruins.stages[slot].boss,last:zone===15?1:0});
       if(q.activeBoss===i)leaveBoss(g)
     }
     const earned=Math.min(KS_NEED-k.sup,groups[i][3]);
@@ -198,8 +245,8 @@ function tgCanPull(g,e){
     }
     if(g.units.some(m=>m.team===1&&m.alive&&m.combat))return;
     rest(g);
-    // 三片试玩只有双王，镇压与是否破墙都只记录，不阻挡结算。
-    if(q.beaten[q.bossGroups[7]]&&q.beaten[q.bossGroups[12]]){
+    // 先打巨像时允许折返补怪。清完最后一组也要等场上其余敌人脱战。
+    if(tgSummitOpen(q)&&q.beaten[q.bossGroups[15]]&&k.sup>=KS_NEED){
       g.result='win';g.state='ending';g.endIn=2.5;g.cleared=true;ksFinish(g)
     }
   }

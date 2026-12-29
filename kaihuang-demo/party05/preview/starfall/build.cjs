@@ -12,7 +12,7 @@ function make(extra=''){
     html=html.replace(from,()=>to)
   }
   swap('<head>', '<head>\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; connect-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:">');
-  swap('<title>开荒 · 山海行 | 副本 05</title>','<title>星陨遗迹 · 矿区双王试玩 | 开荒 · 山海行</title>');
+  swap('<title>开荒 · 山海行 | 副本 05</title>','<title>星陨遗迹 · 五区三王试玩 | 开荒 · 山海行</title>');
   swap("window.addEventListener('load', khOfflineInit);","");
   swap("try{kcInit()}","try{KC.active=false}");
   swap("if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);","");
@@ -33,14 +33,14 @@ function make(extra=''){
   swap('/* party05-end */',src+'\n'+extra+'\n/* party05-end */');
   swap('@@TG_MAP@@',encoded('flat'));
   swap('@@TG_SKY@@',fs.readFileSync(file('art/pit.webp')).toString('base64'));
-  swap("'@@TG_TILES@@'",JSON.stringify(Array.from({length:72},(_,i)=>encoded(i%12+'-'+Math.floor(i/12)))));
+  swap("'@@TG_TILES@@'",JSON.stringify(Array.from({length:144},(_,i)=>encoded(i%12+'-'+Math.floor(i/12)))));
   html=html.replace(/<link rel="apple-touch-icon"[^>]*>/,'');
   new vm.Script(html.split('<script>')[1].split('</script>')[0],{filename:'starfall.js'});
   return html
 }
 module.exports=make;
 if(require.main===module){
-  const page=make(),dest=file('dist/starfall.html');
+  const page=make(),dest=file('dist/starfall-full.html');
   fs.writeFileSync(dest,page);
-  console.log('星陨遗迹 · 矿区双王试玩',Buffer.byteLength(page),'字节',dest)
+  console.log('星陨遗迹 · 五区三王试玩',Buffer.byteLength(page),'字节',dest)
 }

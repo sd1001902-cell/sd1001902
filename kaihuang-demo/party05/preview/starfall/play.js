@@ -1,4 +1,4 @@
-// 独立试玩只有本趟临时队伍。所有离开、换人和重开都回到地下矿道。
+// 独立试玩只有本趟临时队伍。所有离开、换人和重开都回到破碎广场。
 const tgReset=()=>location.reload();
 buildTitle=()=>{};
 enterCity=toTitle=tgReset;
@@ -17,15 +17,14 @@ function tgSwitchButton(){
 function tgHelp(){
   if(!G?.tw||G.state!=='play')return;
   PAUSED=true;HUD.mapBig=false;khReleaseControls();
-  popup('星陨遗迹 · 双王试玩',
-    '<div class="note" style="text-align:left;line-height:1.6">'+
-    '<b>地下矿道</b>　西崖战朱厌，东坡战诸怀。两王任选先后，击败后脱战即通关。<br>'+
-    '镇压选做。首战起计 12 分钟，倒地每次加 '+KS_DEATH_S+' 秒，超时可继续。<br><br>'+
-    '<b>水晶矿洞</b>　站在并封和裂墙之间，红线锁定后横移。误杀并封，6 秒后炸开。<br>'+
-    '<b>矿坑吊桥</b>　在桥头等巡逻走远再过桥。开墙后可从矿洞抄近路返回。<br>'+
-    '<b>两王</b>　朱厌追猎时绕场跑，啸聚先清狌狌。诸怀冲撞躲柱后，震地进金圈分摊。<br><br>'+
-    '<b>选路</b>　点小地图或按 M。点地移动，点怪接战。摇杆、方向键或 WASD 接管。<br>'+
-    '<b>操作</b>　点队伍下的模式键或按 G。全自动按选路偏好寻敌，基础自动由你带路。<br>'+
+  popup('星陨遗迹 · 五区三王',
+    '<div class="note" style="text-align:left;line-height:1.55">'+
+    '<b>破碎广场出发</b>　西战朱厌，东战诸怀。两王任选先后，皆败后经观星殿挑战碎星巨像。<br>'+
+    '<b>通关</b>　三王已败、镇压满 100% 且脱战。整组清完才计镇压，巨像倒下后可点「就近补怪」。首战起计 12 分钟，倒地加 '+KS_DEATH_S+' 秒，超时可继续。<br><br>'+
+    '<b>外城</b>　最先清完的一条支路削弱暗河驻防。祭坛消除裂片死爆，大道让第二组少一名信徒，栈道使信徒不再狂暴。先开暗河则保留原驻防。<br>'+
+    '<b>北壁</b>　站在并封和裂墙之间，红线锁定后横移。误杀并封，6 秒后炸开。也可等吊桥巡逻走远再过桥。<br>'+
+    '<b>三王</b>　朱厌追猎时绕场跑，啸聚先清狌狌。诸怀冲撞躲柱后，震地进金圈。巨像充能时分头踩住发光水晶两秒，光束扫场时跑在光束前。<br><br>'+
+    '<b>选路</b>　点小地图或按 M，点地移动、点怪接战。按 G 或点模式键切换。基础自动由你带路，全自动优先走选定路线。摇杆、方向键或 WASD 可随时接管。<br>'+
     '本次使用临时角色，刷新或重开会清空进度。</div>',
     [{t:'继续探索',big:1,fn:tgResume},{t:'看地图',fn:()=>{tgResume();HUD.mapBig=true}},
       tgSwitchButton(),{t:'原职业重开',fn:tgReset}])
@@ -55,9 +54,9 @@ ksShowResult=function(){
   const g=G,k=g.ks;
   ksPayNow(g);PAUSED=true;HUD.mapBig=false;khReleaseControls();
   const w=g.tw.wall,route=w.open?(w.by==='charge'?'并封撞开裂墙':'炸药打开捷径'):'矿洞裂墙未开';
-  popup('星陨遗迹 · 双王已破',
-    '<div class="note">朱厌与诸怀均已击败<br>'+route+'　发现地标 '+g.tw.discovered.size+' / '+rooms.length+
-    '　镇压 '+tgPercent(k)+'%<br><b>'+(k.res.inTime?'限时通关':'超时通关')+'</b>　'+ksMMSS(k.res.time)+' / '+ksMMSS(k.limit)+'　倒地 '+k.deaths+
+  popup('星陨遗迹 · 三王已破',
+    '<div class="note">朱厌、诸怀、碎星巨像均已击败<br>'+tgRelayText(g.tw)+'<br>'+route+
+    '　发现地标 '+g.tw.discovered.size+' / '+rooms.length+'　镇压 '+tgPercent(k)+'%<br><b>'+(k.res.inTime?'限时通关':'超时通关')+'</b>　'+ksMMSS(k.res.time)+' / '+ksMMSS(k.limit)+'　倒地 '+k.deaths+
     ' 次<br>本次为独立试玩，不保留战绩。</div>',
     [{t:'再次挑战',big:1,fn:tgReset},tgSwitchButton()],'win')
 };

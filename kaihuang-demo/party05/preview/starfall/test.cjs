@@ -1,6 +1,7 @@
 'use strict';
 // node preview/starfall/test.cjs [--auto | --walk] [--west] [--bridge | --reroute] [--warrior] [--week=0..3]
-// 实走均从矿道出发，不传送、不改伤害；无参数时另做含人工构造状态的规则检查。
+// --auto 可加 --branch=3、4、5 指定支路。实走均从广场出发，不传送、不改伤害。
+// 无参数时另做含人工构造状态的规则检查。
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),check=require('node:assert/strict');
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const game=read('../../index.html').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -10,7 +11,8 @@ const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},
   insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
   insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
 const disk=new Map();
-const env={console,check,warrior:process.argv.includes('--warrior'),bridge:process.argv.includes('--bridge'),
+const env={console,check,Math:Object.create(Math),warrior:process.argv.includes('--warrior'),bridge:process.argv.includes('--bridge'),
+  branch:Number(process.argv.find(a=>a.startsWith('--branch='))?.slice(9)??0),
   west:process.argv.includes('--west'),autoRun:process.argv.includes('--auto'),walk:process.argv.includes('--walk'),
   reroute:process.argv.includes('--reroute'),performance:{now:()=>0},setTimeout,clearTimeout,
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)},
@@ -22,7 +24,7 @@ const week=Number(process.argv.find(a=>a.startsWith('--week='))?.slice(7)??0);
 check.ok(Number.isInteger(week)&&week>=0&&week<4,'--week 取 0 至 3');
 const init=`Date.now=()=>Date.UTC(2026,11,${29+7*week},8);let seed=${371+week};Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);\n`;
 const src=game.replace('/* party05-end */',()=>modules+'\n('+exercise.toString()+')();');
-new vm.Script(init+src,{filename:'starfall-engine.js'}).runInNewContext(env,{timeout:180000});
+new vm.Script('((Math,Number)=>{'+init+src+'\n})(Math,Number)',{filename:'starfall-engine.js'}).runInNewContext(env,{timeout:180000});
 
 function exercise(){
   loadGame();
@@ -54,18 +56,30 @@ function exercise(){
   const start=()=>{
     CH.keystone={dg:'ruins',lv:3,wk:weekKey(Date.now())};
     check.ok(ksStart());G.auto=false;G.manual=true;G.khBasic=true;
-    check.equal(G.ks.limit,720);check.equal(rooms[G.tw.where].zone,8);
+    check.equal(G.ks.limit,720);check.equal(rooms[G.tw.where].zone,2);
     return G;
   };
   if(walk||autoRun){
     check.ok(walk!==autoRun,'请只选一种模式');
     check.ok(!reroute||autoRun&&!bridge,'--reroute 用于全自动破墙后改走吊桥');
-    const g=start(),q=g.tw,w=q.wall,k=g.ks,p=g.player,order=west?[7,12]:[12,7];
+    const g=start(),q=g.tw,w=q.wall,k=g.ks,p=g.player,order=west?[7,12,15]:[12,7,15];
     const seen=new Set(),bosses=[],visited=new Set(),progress=[];
-    let commands=0,last=0,kited=false,crossed=false,sawBridge=false;
+    // --walk --bridge 逐组点图。东起先取两翼各一组侧卫，最后一组留到巨像之后。
+    const chosen=west?[
+      [[2,0],[2,1],[5,0],[5,1],[6,1],[6,0]],
+      [[8,0],[8,1],[10,0],[10,1],[10,2],[11,0],[11,1]],
+      [[13,1],[13,0],[14,1],[14,0]]
+    ]:[
+      [[2,0],[2,1],[13,0],[13,1],[13,2]],
+      [[11,1],[11,0],[10,2],[10,1],[10,0],[8,1],[8,0]],
+      [[6,0],[6,1],[14,0],[14,1],[14,3]]
+    ];
+    const wanted=chosen.map(stage=>stage.map(([z,j])=>groups.findIndex(s=>rooms[s[0]].zone===z&&s.pack===j)));
+    let commands=0,last=0,kited=false,crossed=false,sawBridge=false,supplements=0;
     khSetMode(2);
+    if(branch)check.ok(autoRun&&tgChooseBranch(g,branch));
     if(bridge)tgCrossing(g,10);
-    while(g.state==='play'&&g.t-last<210&&g.t<760){
+    while(g.state==='play'&&g.t-last<210&&g.t<1000){
       // --auto 单独使用时只开一次全自动。--reroute 额外模拟一次地图中途改道。
       if(reroute&&!g.pull&&w.open&&q.beaten[w.pack]&&q.crossing===9){
         // 近战可能在击杀并封的战斗中冲进过缺口。只检查改路指令之后的过河轨迹。
@@ -74,12 +88,14 @@ function exercise(){
       if(walk&&!g.pull&&p.alive&&!p.cast&&!q.aim&&!q.destination){
         const z=order.find(z=>!q.beaten[q.bossGroups[z]]);
         const viaCave=west&&z===12&&!bridge&&!w.open;
-        const e=viaCave?g.byId[w.id]:q.packs[q.bossGroups[z]][0];
+        const i=bridge&&z&&k.sup<KS_NEED?wanted[bosses.length].find(j=>!q.beaten[j]):null;
+        const e=viaCave?g.byId[w.id]:z&&q.packs[i??q.bossGroups[z]].find(m=>m.alive);
         if(e?.alive&&!e.reset){tgTarget(e);g.input.target=e.id;commands++}
       }
       step();twContext(g);
       const [x,y]=tgUV(...plane(p));
-      if(x>970&&x<1078&&y>=135&&y<=215)sawBridge=true;
+      // 只观测两王之间的过河选择。巨像后补怪可能沿另一条路回去。
+      if(bosses.length<2&&x>970&&x<1078&&y>=135&&y<=215)sawBridge=true;
       // 插值得到这一拍与墙面的交点。走缺口边缘也应通过，不能只查到墙心的距离。
       const a=(p.px-w.x)*w.nx+(p.py-w.y)*w.ny,b=(p.x-w.x)*w.nx+(p.y-w.y)*w.ny;
       if(a<0&&b>=0){
@@ -91,26 +107,36 @@ function exercise(){
       visited.add(rooms[q.where].zone);
       check.ok(twFind(g,...plane(p))>=0,'主角越界');
       if(g.boss?.fix?.orbit)kited=true;
+      if(g.boss?.mob==='golem')check.ok(tgSummitOpen(q),'提前开巨像');
       for(const [i,done] of q.beaten.entries())if(done&&!seen.has(i)){
         seen.add(i);last=g.t;
         const r=rooms[groups[i][0]];
         if(TW_BOSS_STAGE[r.zone]){bosses.push(r.zone);progress.push(k.sup/100)}
+        else if(bosses.length===3)supplements++;
         console.log(Math.round(g.t),r.name,i,k.sup/100+'%',k.deaths)
       }
     }
     console.log(cls,g.result,g.state,k.aff.map(a=>KS_AFF[a].n).join(' '),'计时',Math.round(ksTime(g)),'倒地',k.deaths,
-      '指令',commands,'分区',[...visited],'双王进度',progress,'墙',w.by||'未破','过桥',sawBridge,
-      '追猎',tally.fixate,'啸聚',tally.apeAdds,'冲撞',tally.pcharge,'撞柱',tally.pillar,'震地',tally.soaked);
-    check.ok(g.result==='win'&&k.done&&k.paid&&k.saved&&k.res.time>0&&k.res.inTime,'未限时结算');
-    check.equal(bosses.length,2);
+      '指令',commands,'分区',[...visited],'三王进度',progress,'驻防',q.relay,'补怪',supplements,'墙',w.by||'未破','过桥',sawBridge,
+      '追猎',tally.fixate,'啸聚',tally.apeAdds,'冲撞',tally.pcharge,'撞柱',tally.pillar,'震地',tally.soaked,
+      '充能',tally.pads,'踩晶',tally.padOk,'扫场',tally.beam,'核心暴露',tally.expose);
+    check.ok(g.result==='win'&&k.done&&k.paid&&k.saved&&k.res.time>0,'未结算');
+    check.equal(k.res.inTime,k.res.time<=k.limit,'限时标记');
+    if(autoRun&&!reroute&&!branch&&!bridge)check.ok(k.res.inTime,'默认全自动超时');
+    check.equal(bosses.length,3);check.equal(bosses[2],15);check.equal(k.res.sup,KS_NEED);
+    if(branch)check.equal(q.relay,branch);
+    if(progress[2]<100)check.ok(supplements>0);
     if(walk)check.deepEqual(bosses,order);else check.equal(commands,reroute?1:0);
-    check.deepEqual(cleared,bosses.map(z=>z===7?'badger':'tusk'));
+    check.deepEqual(cleared,bosses.map(z=>DUNGEON.ruins.stages[TW_BOSS_STAGE[z]].boss));
     check.ok(kited&&tally.fixate>0&&tally.apeAdds===2&&tally.soaked>0&&tally.pcharge>0&&tally.pillar>0);
-    check.equal(tally.ksDone,1);
+    check.ok(tally.pads>0&&tally.padOk>0&&tally.beam>0&&tally.expose>0);
+    check.equal(tally.ksDone,1);check.equal(tgNearbyPack(g),null);
     if(reroute){
       check.ok(sawBridge&&!crossed&&w.open&&tally.twBreach===1,'破墙后主动改走吊桥失败')
-    }else if(bridge||walk&&!west){
+    }else if(bridge){
       check.ok(sawBridge&&!w.open&&!q.beaten[w.pack],'未走吊桥或误开墙')
+    }else if(walk&&!west){
+      check.ok(supplements>0,'直奔三王后未回头补怪')
     }else{
       check.ok(!sawBridge&&w.open&&crossed&&tally.twBreach===1,'未通过矿洞缺口');
       if(autoRun)check.equal(w.by,'charge','全自动没有引并封撞开裂墙')
@@ -119,8 +145,10 @@ function exercise(){
   }
   // 人工构造的边界检查。不改变实走中的伤害、时间、怪群或导航。
   const g=start(),q=g.tw,w=q.wall,k=g.ks,patrol=g.units.filter(e=>e.xgPath);
-  check.equal(rooms.length,8);check.equal(groups.length,17);
-  check.equal(groups.reduce((n,s)=>n+s[3],0),8900);
+  check.equal(rooms.length,14);check.equal(groups.length,32);
+  check.equal(groups.reduce((n,s)=>n+s[3],0),16500);
+  check.equal(g.pads.length,4);
+  check.deepEqual(g.pads.map(p=>[p.x,p.y]),DUNGEON.ruins.stages[4].pads);
   check.equal(g.pillars.length,4);check.equal(patrol.length,4);
   const boss=z=>q.packs[q.bossGroups[z]][0],ram=()=>g.byId[w.id];
   const face=d=>({x:w.x+d*w.nx,y:w.y+d*w.ny});
@@ -167,6 +195,15 @@ function exercise(){
     for(const u of g.party)check.ok(twFind(g,...plane(u))>=0,rooms[r].name+' 重整落点');
     step();check.equal(q.where,r);check.ok(!g.pull&&!k.go,rooms[r].name+' 重整误开怪')
   }
+  function locked(){
+    const e=boss(15),hp=e.hp;
+    move(e);check.ok(!tgSummitOpen(q)&&!tgCanPull(g,e)&&ydPullBlocked(g,g.player,e));
+    t2taunt(g,g.player,e,4);engage(g,e,g.player);
+    check.equal(dealDmg(g,g.player,e,1e9,{raw:1}),0);
+    step();check.equal(e.hp,hp);
+    check.ok(!g.pull&&!g.boss&&!e.combat&&!hasBuff(e,'taunt')&&!e.threat[g.player.id]);
+  }
+  locked();check.ok(!k.go);
   // 从墙背点并封，不能隔墙伤害、嘲讽、开怪。队友与契兽也不能穿墙。
   move(face(95));
   const target=ram(),hp=target.hp;g.player.target=target.id;
@@ -210,19 +247,82 @@ function exercise(){
   check.equal(pillar.t,22);check.equal(bull.stun,5);check.equal(bull.vulnK,2);
   kill(g,bull,g.player);step();
   check.ok(q.beaten[q.bossGroups[12]]&&!g.boss&&!k.done&&!k.paid);
+  locked();
   retryStage(g);check.ok(!boss(12)&&q.wall.open);
-  g.t=t0+k.limit+1;
   const next=boss(7);move(next);engage(g,next,g.player);
-  const side=q.packs.find((arr,i)=>groups[i][3]&&arr.some(e=>e.alive));
-  for(const m of side){m.x=m.hx=m.px=next.x+54;m.y=m.hy=m.py=next.y}
-  engage(g,side[0],g.player);check.ok(side[0].combat);
   kill(g,next,g.player);step();
-  check.ok(g.pull&&!k.done,'旁路怪未脱战提前结算');
+  const last=boss(15);check.ok(tgSummitOpen(q)&&tgCanPull(g,last)&&!k.done);
+  move(last);engage(g,last,g.player);check.equal(q.arena.x,0);check.equal(q.arena.y,0);
+  last.hp=last.hpMax*.49;
+  mobAbil(g,last,last.abil.find(s=>s.a.k==='pads'),g.player,true);
+  check.equal(g.pads.filter(p=>p.on).length,3,'半血后应亮三晶');
+  for(const p of g.pads)if(p.on)p.on=TICK/2;
+  const blasts=tally.padBoom;
+  kill(g,last,g.player);step();
+  check.ok(!g.pull&&!k.done&&!k.paid&&q.beaten[q.bossGroups[15]]);
+  check.equal(tally.padBoom,blasts,'击败巨像后残留充能仍爆炸');
+  check.ok(!g.beam&&!g.pads.some(p=>p.on));
+  const elapsed=ksTime(g);step();check.ok(ksTime(g)>elapsed,'补怪未继续计时');
+  retryStage(g);check.ok(!boss(15)&&q.wall.open);
+  check.ok(g.pads.length===4&&!g.pads.some(p=>p.on),'重整后应保留熄灭的晶座');
+  g.t=t0+k.limit+1;
+  const clear=(game,i)=>{
+    const group=game.tw.packs[i],m=group.find(x=>x.alive);
+    move(m);engage(game,m,game.player);check.ok(m.combat);
+    for(const e of group)if(e.alive)kill(game,e,game.player);
+    step();check.ok(game.tw.beaten[i])
+  };
+  while(k.sup<KS_NEED){
+    const unit=tgNearbyPack(g);
+    check.ok(unit&&tgPlan(g)===unit,'巨像后未就近补怪');
+    if(k.sup+groups[unit.twIdx][3]>=KS_NEED)break;
+    clear(g,unit.twIdx)
+  }
+  const final=tgNearbyPack(g);move(final);engage(g,final,g.player);
+  const side=q.packs.find((arr,i)=>i!==final.twIdx&&groups[i][3]&&arr.some(e=>e.alive));
+  for(const m of side){m.x=m.hx=m.px=final.x+14;m.y=m.hy=m.py=final.y}
+  engage(g,side[0],g.player);check.ok(side[0].combat);
+  for(const e of q.packs[final.twIdx])kill(g,e,g.player);
+  step();check.ok(k.sup===KS_NEED&&g.pull&&!k.done,'旁路怪未脱战提前结算');
   for(const e of side)kill(g,e,g.player);
   step();check.ok(k.done&&k.paid&&k.saved&&g.result==='win'&&!k.res.inTime);
   check.equal(k.res.deaths,5);check.equal(k.res.time,g.t-t0+25);
   check.equal(tally.ksDone,1);check.equal(tally.twBreach,1);
   const key={...CH.keystone},count=CH.bag.length;
   retryStage(g);ksPayNow(g);check.equal(CH.bag.length,count);check.deepEqual(CH.keystone,key);
-  console.log('四柱命中、双王互锁、死亡罚时、超时与防重复结算通过')
+  console.log('四柱命中、巨像锁定、三晶、补怪与超时去重通过');
+  // 四局互相独立。驻防只改本局暗河，重整后按原组次与死亡表恢复。
+  for(const chosen of [0,3,4,5]){
+    const h=start(),t=h.tw;
+    const indices=z=>groups.flatMap((s,i)=>rooms[s[0]].zone===z?[i]:[]);
+    const river=indices(11),second=river[1],original=t.packs[second][0];
+    const observe=()=>{
+      check.equal(t.relay,chosen);
+      check.equal(t.packs[second].length,chosen===4?4:5);
+      for(const i of river)for(const m of t.packs[i]){
+        if(m.mob==='shard')check.equal(!!m.def.burst,chosen!==3);
+        if(m.mob==='zealot')check.equal(m.abil.some(s=>s.a.k==='frenzy'),chosen!==5)
+      }
+      check.ok(MOB.shard.burst&&MOB.zealot.abil.some(a=>a.k==='frenzy'))
+    };
+    check.equal(t.relay,null);check.equal(t.packs[second].length,5);
+    if(!chosen){
+      move(original);engage(h,original,h.player);
+      check.equal(t.relay,0);check.equal(t.packs[second][0],original);
+      retryStage(h)
+    }else{
+      const ids=indices(chosen);
+      for(const i of ids){
+        check.equal(t.relay,null);clear(h,i)
+      }
+      check.equal(h.ks.sup,1500);check.equal(tgBranch(h,chosen).reachable,false)
+    }
+    observe();
+    for(const i of indices(chosen===4?3:4))clear(h,i);
+    observe();retryStage(h);observe();
+    const m=t.packs[second][0];move(m);engage(h,m,h.player);kill(h,m,h.player);
+    retryStage(h);check.equal(t.packs[second].length,chosen===4?3:4);
+    check.ok(!t.packs[second].some(e=>e.ksKey===m.ksKey));
+    console.log('驻防',chosen,'首次锁定、后清不叠加与重整通过')
+  }
 }

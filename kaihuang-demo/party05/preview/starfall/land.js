@@ -12,7 +12,7 @@ const tgLand=(()=>{
   }
   function each(x,y,w,h,fn){
     const i=Math.max(0,Math.floor(x/side)),j=Math.max(0,Math.floor(y/side));
-    for(let b=j;b<6&&b*side<y+h;b++)for(let a=i;a<12&&a*side<x+w;a++)fn(a,b)
+    for(let b=j;b<12&&b*side<y+h;b++)for(let a=i;a<12&&a*side<x+w;a++)fn(a,b)
   }
   async function load(){
     const todo=[tgArt.decode(),sky.decode()];
@@ -25,8 +25,8 @@ const tgLand=(()=>{
     const x=-ox/z,y=-oy/z,w=LW/z,h=LH/z;
     if(x<0||y<0||x+w>XW||y+h>XH){
       // 宽屏贴边时，按烘焙比例把谷底延伸到取景框外，地形仍以导航边界为准。
-      const k=XSCALE*z/.54,v=XSCALE*z/.71;
-      c.drawImage(sky,ox-214*k,oy-146*v,1536*k,1024*v);
+      const k=XSCALE*z/.54,v=XSCALE*z/.405;
+      c.drawImage(sky,ox-214*k,oy-94*v,1536*k,1024*v);
       c.fillStyle='rgba(21,13,43,.26)';c.fillRect(0,0,LW,LH)
     }
     each(x-330,y-330,w+660,h+660,get);
@@ -35,7 +35,7 @@ const tgLand=(()=>{
       const right=snap(ox+(i+1)*side*z),bottom=snap(oy+(j+1)*side*z);
       const tile=get(i,j);
       if(tile.complete&&tile.naturalWidth)c.drawImage(tile,a,b,right-a,bottom-b);
-      else c.drawImage(tgArt,i*2048/12,j*1024/6,2048/12,1024/6,a,b,right-a,bottom-b)
+      else c.drawImage(tgArt,i*2048/12,j*2048/12,2048/12,2048/12,a,b,right-a,bottom-b)
     });
     while(cache.size>24)cache.delete(cache.keys().next().value)
   }

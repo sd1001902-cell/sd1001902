@@ -1,7 +1,7 @@
 // 地图点选、战斗镜头点地和全自动共用 tgRoute 与 twMove。移动指令优先于自动选路。
 function tgStop(g){
  const q=g.tw;
- q.destination=null;q.aim=null;q.interest=null;q.resumeAt=g.t+.75;
+ q.destination=null;q.aim=null;q.interest=null;q.branch=null;q.resumeAt=g.t+.75;
  g.five.walk=g.five.order=false
 }
 function tgWalkTo(g,x,y){
@@ -17,7 +17,8 @@ function tgTarget(e){
  tgStop(G);
  if(e.combat)return;
  if(!tgCanPull(G,e)){
-   toast(e.kind==='boss'&&G.tw.activeBoss!=null?'已有首领在交战':'暂时无法接战');
+   if(e.mob==='golem'&&!tgSummitOpen(G.tw))toast('请先击败朱厌和诸怀');
+   else toast(e.kind==='boss'&&G.tw.activeBoss!=null?'已有首领在交战':'暂时无法接战');
    return
  }
  G.tw.aim=e.id;G.tw.pullAtPick=G.pull;
@@ -65,55 +66,107 @@ function tgPathDistance(a,b){
 // 路线偏好只用于全自动过河。手动与基础自动下，按钮本身相当于一次点地。
 function tgCrossing(g,zone){
  if(g.state!=='play'||![9,10].includes(zone))return;
- const q=g.tw,w=q.wall;
+ const q=g.tw,w=q.wall,branch=q.branch;
  tgStop(g);q.crossing=zone;
- if(g.auto)return;
+ if(g.auto){q.branch=branch;return}
  const dst=zone===10?tgXY(1024,175):w.open?plane(w):groups[w.pack].slice(1,3);
  tgWalkTo(g,...dst)
 }
+function tgBranch(g,zone){
+ let total=0,progress=0;
+ groups.forEach((s,i)=>{
+   if(rooms[s[0]].zone===zone){total++;if(g.tw.beaten[i])progress++}
+ });
+ return {zone,total,progress,reachable:progress<total}
+}
+// 直线距离只用来剪枝。隔着坑壁或未开的裂墙仍按整条可走折线计算。
+function tgNearest(g,zones,extras=true){
+ const queue=[],from=plane(g.player),q=g.tw;
+ for(const i of q.loaded){
+   const s=groups[i],z=rooms[s[0]].zone;
+   if(!s[3]||zones&&!zones.includes(z)||!extras&&s.extra)continue;
+   for(const e of q.packs[i])if(!e.combat&&tgCanPull(g,e))queue.push([dist(g.player,e),e])
+ }
+ queue.sort((a,b)=>a[0]-b[0]);
+ let best=Infinity,goal=null;
+ for(const [min,e] of queue){
+   if(min>=best)break;
+   const d=tgPathDistance(from,plane(e));
+   if(d<best){best=d;goal=e}
+ }
+ return goal
+}
+function tgNearbyPack(g){
+ return g.ks.sup>=KS_NEED?null:tgNearest(g)
+}
+function tgChooseBranch(g,zone){
+ if(g.state!=='play'||!g.player.alive||![3,4,5].includes(zone))return false;
+ const e=tgNearest(g,[zone]);
+ if(!e)return false;
+ if(g.auto){tgStop(g);g.tw.branch=zone}
+ else tgWalkTo(g,...plane(e));
+ return true
+}
 function tgPlan(g){
- const p=g.player,q=g.tw,from=plane(p),w=q.wall;
+ const p=g.player,q=g.tw,w=q.wall,b=q.bossGroups,k=g.ks;
+ const zone=rooms[twRoom(p)].zone,west=q.beaten[b[7]],east=q.beaten[b[12]];
+ if(q.branch!=null){
+   const chosen=tgNearest(g,[q.branch]);
+   if(chosen)return chosen;
+   if(!tgBranch(g,q.branch).reachable)q.branch=null
+ }
+ if(q.beaten[b[15]])return tgNearbyPack(g);
+ const main=(...zones)=>k.sup<KS_NEED?tgNearest(g,zones,false):null;
+ // 只在外城起步时顺路选一条支路。手动走到东坡则直接从东侧进攻。
+ if(!west&&!east&&zone<=5&&q.relay==null){
+   const next=main(zone)||(zone===2&&main(3,4,5));
+   if(next)return next
+ }
  let best=Infinity,boss;
- for(const i of Object.values(q.bossGroups)){
+ for(const i of Object.values(b)){
    const e=q.packs[i].find(m=>tgCanPull(g,m));
    if(!e)continue;
-   const d=tgPathDistance(from,plane(e));
+   const d=tgPathDistance(plane(p),plane(e));
    if(d<best){best=d;boss=e}
  }
  if(!boss||best<340)return boss;
- // 裂墙未破时从西面主动迎并封。误杀的爆破倒计时内等它开路，手动改道始终可用。
- const zone=rooms[twRoom(p)].zone;
- if(boss.mob==='tusk'&&q.crossing===9&&!w.open&&[6,7,8,9].includes(zone)){
-   const ram=g.byId[w.id];
-   if(!tgCanPull(g,ram))return null;
-   const d=tgPathDistance(from,plane(ram));
-   if(d<Infinity){boss=ram;best=d}
+ if(!west&&!east){
+   const local=zone===6||zone===13?main(zone):null;
+   if(local)return local
  }
- // 只有能继续向目的地靠近的小队才考虑顺路打，避免已选吊桥时回头打并封。
- let score=Infinity,goal=boss;
- const to=plane(boss);
- for(const i of q.loaded){
-   if(!groups[i][3]||i===w.pack)continue;
-   const area=rooms[groups[i][0]].zone;
-   if(area===9&&q.crossing===10||area===10&&boss===g.byId[w.id])continue;
-   let mob,d=Infinity;
-   for(const e of q.packs[i]){
-     const gap=dist(p,e);
-     if(gap>=d||gap>950||!tgCanPull(g,e)||!twFree(g,...from,...plane(e)))continue;
-     d=gap;mob=e
+ // 两王间走北壁。未开洞从东岸返回必须绕桥，不在墙背对着并封施法。
+ const westBank=[6,7,8,9].includes(zone),eastBank=[11,12,13].includes(zone);
+ if(west&&!east&&westBank){
+   const guard=zone!==9&&main(8);
+   if(guard)return guard;
+   if(q.crossing===9){
+     if(!w.open){
+       const ram=g.byId[w.id];
+       if(!tgCanPull(g,ram))return null;
+       return main(9)||ram
+     }
+     return main(11)||boss
    }
-   if(!mob)continue;
-   const remaining=tgPathDistance(plane(mob),to),extra=d+remaining-best;
-   const cost=d+Math.max(0,extra)*.6;
-   if(remaining>best-45||extra>300||cost>=score)continue;
-   score=cost;goal=mob
+   return main(10)||boss
  }
- return goal
+ if(east&&!west&&eastBank)return main(11)||main(10)||boss;
+ if(west!==east){
+   const local=zone===10?main(10):zone===11&&!east?main(11):zone===8&&!west?main(8):null;
+   if(local)return local
+ }
+ if(west&&east){
+   const last=([12,13].includes(zone)&&main(13))||main(14);
+   if(last)return last
+ }
+ return boss
 }
 // 已开墙时仍可绕桥。矿洞西岸延伸过了地图中线，该处以实际墙面为界。
 function tgBridgeVia(g,u,goal){
  const q=g.tw,w=q.wall;
- if(q.crossing!==10||!w.open||!goal)return null;
+ if(goal?.twIdx==null||tgSummitOpen(q)||q.crossing!==10&&w.open)return null;
+ if(goal.kind!=='boss'&&rooms[groups[goal.twIdx][0]].zone!==10)return null;
+ const area=rooms[twRoom(u)].zone;
+ if(area<6||area>13)return null;
  const bank=a=>{
    const [x,y]=tgUV(...plane(a));
    if(tgZone(x,y)===9)return (a.x-w.x)*w.nx+(a.y-w.y)*w.ny;

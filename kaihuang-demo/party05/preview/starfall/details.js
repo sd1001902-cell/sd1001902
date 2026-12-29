@@ -11,7 +11,9 @@ function tgDetails(c,g,inView,t){
   }
   c.globalCompositeOperation='lighter';
   for(const [x,y] of [[480,290],[633,570],[619,183],[1346,232],[1383,554],[471,320],[653,320],
-    [791,125],[907.5,125],[1024,125],[1140.5,125],[1257,125],[1396,756],[1670,756]]){
+    [791,125],[907.5,125],[1024,125],[1140.5,125],[1257,125],[1396,756],[1670,756],
+    [675,1115],[777,1115],[675,1375],[777,1375],[929,1931],[1119,1931],
+    [784,1688],[504,1729],[276,1240],[443,1007],[401,1303],[1603,1671],[971,1543],[1076,1543]]){
     glow(x,y,21+2*Math.sin(t*2.3+x),'255,136,48',.26+.03*Math.sin(t*7+y));
     glow(x,y,5,'255,196,79',.39)
   }
@@ -19,6 +21,11 @@ function tgDetails(c,g,inView,t){
     [1031,433],[1344,442],[1095,444],[690,333],[489,425]]){
     glow(x,y,36+4*Math.sin(t*1.1+x),'113,56,251',.25)
   }
+  for(const [x,y] of [[970,979],[1078,979],[971,910],[1077,910],[883,825],[1165,825],
+    [705,793],[1347,799],[1002,1215],[1083,1210],[902,767],[1146,767]]){
+    glow(x,y,19+2*Math.cos(x+t*2),'62,211,231',.22)
+  }
+  if(inView(1024,835,180*s))tgSealLight(c,g,t,glow);
   c.globalCompositeOperation='source-over';
   // 吊桥两侧的幡带随风摆动，风向和落叶共用。
   const gust=Math.sin(t*.67)+Math.cos(t*.98);
@@ -37,7 +44,8 @@ function tgDetails(c,g,inView,t){
   const sx=LW/(2*s)+91,sy=LH/(2*s)+92;
   for(let i=Math.floor((cx-sx)/34);i*34<cx+sx;i++)for(let j=Math.floor((cy-sy)/30);j*30<cy+sy;j++){
     const n=Math.sin(i*177.28+j*53.9)*499.37,phase=(t*(.135+.053*Math.cos(n))+n%1+2)%1;
-    const west=i<16||i<21&&j>19;
+    const autumn=j>32&&(i<22||i>38||j>49);
+    const west=i<16||i<21&&j>19||autumn;
     const x=i*34+15*Math.cos(n*3)-phase*30+Math.sin(phase*7+n)*5+gust*1.2;
     const y=j*30+13*Math.sin(n*1.34)+(west?1:-1)*37*phase;
     if(!inView(x,y,10))continue;
@@ -47,7 +55,7 @@ function tgDetails(c,g,inView,t){
       c.save();c.translate(x,y);c.rotate(a);
       c.beginPath();c.moveTo(0,-1.7);c.lineTo(1,-.1);c.lineTo(1.25,.92);c.lineTo(0,.5);
       c.lineTo(-1.1,1.25);c.lineTo(-.74,-.2);c.closePath();
-      c.fillStyle=n<0?'#ec7037':'#f4ab53';c.fill();
+      c.fillStyle=autumn?(n<0?'#f8bf37':'#ffdd7c'):(n<0?'#ec7037':'#f4ab53');c.fill();
       c.strokeStyle='#803320';c.lineWidth=.19;c.stroke();c.restore()
     }else{
       const light=n>0?'#d6abff':'#9aebff';
@@ -57,6 +65,39 @@ function tgDetails(c,g,inView,t){
     }
   }
   c.restore()
+}
+
+// 双王各点亮星台半圈。环与天星只在场地外沿，预警和四块水晶由战斗引擎绘制。
+function tgSealLight(c,g,t,glow){
+  c.save();c.translate(1024,835);c.scale(1,KY);
+  const q=g.tw,active=g.boss?.mob==='golem'&&g.boss.combat;
+  for(const [index,zone] of [12,7].entries()){
+    const lit=q.beaten[q.bossGroups[zone]],begin=-PI/2+index*PI;
+    c.beginPath();c.arc(0,0,138,begin+.03,begin+PI-.03);
+    c.strokeStyle=lit?'#72edffb3':'#dcb97557';c.lineWidth=lit?1.15:.6;c.stroke();
+    for(let i=0;i<12;i++){
+      const a=begin+i*PI/12,x=137*Math.cos(a),y=137*Math.sin(a);
+      const r=lit?4+1.2*Math.cos(i+t*2):2;
+      c.fillStyle=lit?'#a8f4ffcc':'#98764fa6';
+      c.beginPath();c.arc(x,y,r*.32,0,TAU);c.fill()
+    }
+  }
+  c.restore();
+  for(const [i,zone] of [7,12].entries()){
+    if(!q.beaten[q.bossGroups[zone]])continue;
+    glow(i?1146:902,767,42,'70,205,241',.28);
+    for(let j=0;j<13;j++){
+      const phase=(t*.12+j/13)%1;
+      const x=(i?1146:902)+Math.sin(j*16+t)*11;
+      const y=778-49*phase;
+      glow(x,y,1.1,'154,247,255',Math.sin(phase*PI))
+    }
+  }
+  if(!active&&!tgSummitOpen(q))return;
+  for(const p of g.pads){
+    const [x,y]=tgUV(...plane(p));
+    if(!p.on)glow(x,y,15,'58,161,243',.14)
+  }
 }
 
 // 铜带与铆钉在门柱正面绘制，开墙后嵌石由紫转青。

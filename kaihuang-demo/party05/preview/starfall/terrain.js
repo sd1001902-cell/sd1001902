@@ -1,5 +1,5 @@
-// 图集中心对齐世界原点。地图脚点是投影平面坐标，战斗、撞墙和引冲撞用世界坐标。
-const XSCALE=3.7,XW=2048*XSCALE,XH=1024*XSCALE,XL=SX-1024*XSCALE,XT=SY-512*XSCALE;
+// 封印星台中心对齐世界原点。地图脚点是投影平面坐标，战斗、撞墙和引冲撞用世界坐标。
+const XSCALE=3.7,XW=2048*XSCALE,XH=2048*XSCALE,XL=SX-1024*XSCALE,XT=SY-835*XSCALE;
 const tgXY=(x,y)=>[XL+x*XSCALE,XT+y*XSCALE];
 const tgUV=(x,y)=>[(x-XL)/XSCALE,(y-XT)/XSCALE];
 const tgArt=new Image();
@@ -22,16 +22,22 @@ function tgSolid(X,Y){
   return false
 }
 
-// 地标中心、五人重整位置。地下矿道在数组首位，原本的分区号和组别保留。
+// 地标中心、五人重整位置。从南缘广场出发，沿用正式版分区号。
 const tgSites=[
-  [8,'地下矿道',580,390,580,390],
+  [2,'破碎广场',1024,1760,1024,1850],
+  [3,'古树祭坛',190,1310,250,1380],
+  [4,'星陨大道',455,1280,485,1390],
+  [5,'悬崖栈道',726,1260,726,1360],
   [6,'残破山门',515,810,494,859],
   [7,'朱厌巢穴',275,612,273,713],
-  [10,'矿坑吊桥',1024,175,752,175],
+  [8,'地下矿道',580,390,580,390],
   [9,'水晶矿洞',970,516,958,562],
+  [10,'矿坑吊桥',1024,175,752,175],
   [11,'地下暗河',1490,390,1542,411],
   [12,'诸怀兽栏',1773,612,1777,713],
-  [13,'登星长阶',1533,810,1547,864]
+  [13,'登星长阶',1533,810,1547,864],
+  [14,'观星殿',1024,1120,1024,1188],
+  [15,'封印星台',1024,835,1024,894]
 ];
 function tgZone(x,y){
   const east=x>1024,u=east?2048-x:x;
@@ -41,7 +47,19 @@ function tgZone(x,y){
     const w=tgGate,[X,Y]=tgXY(x,y);
     return (X-SX-w.x)*w.nx+((Y-SY)/KY-w.y)*w.ny<=0?9:11
   }
-  if(tgOval(u,y,275,612,222,169)<=0||u<370&&y>399&&y<765)return east?12:7;
+  // 山门与长阶的内侧绕道隔地缝通向矿区，切换地名时不把岩壁边缘误报成另一侧。
+  const bank=Math.min(531,340+1.33*(y-411),405+1.35*(766-y));
+  if(y>=410&&y<775&&u<bank)return east?12:7;
+  // 星台的战斗圆和下阶同属一处。靠近两翼的斜坡和门外三处出入口隔沟相望。
+  if(y>685&&u>=873&&y<958)return 15;
+  const spur=Math.max(716,719+.48*(y-938),y-274);
+  if(y>785&&y<1320&&u>Math.min(800,spur))return 14;
+  if(east&&y>=1320)return 2;
+  if(!east&&y>=952){
+    if(y>=1490&&x>882||y>=1576&&x>=691||y>=1650&&x>551)return 2;
+    if(x>Math.max(575,605+(y-1400)*1.03))return 5;
+    if(y>=1018)return x<Math.max(330,360-.3*(y-1018),360+(y-1440)*.91)?3:4
+  }
   if(y>593)return east?13:6;
   return east?11:8
 }
@@ -61,18 +79,29 @@ twBind=function(g){
     groups.push(row);
     return row
   }
-  // 3 层原组别，两条过坑路径各算 15%。没有外城分路，地下暗河保留完整驻防。
-  pack(8,429,316,5,'shard shard shard acolyte');
-  pack(8,667,391,5,'zealot zealot shard shard');
+  // 三条外城路各 15%。按正式 3 层的组次布置，栈道两端留给精英，木栈直段不驻怪。
+  pack(2,915,1738,5,'zealot zealot zealot acolyte');
+  pack(2,1118,1710,5,'shard shard shard zealot');
+  pack(3,246,1582,5,'acolyte acolyte zealot zealot');
+  pack(3,179,1310,5,'hpriest zealot zealot');
+  pack(3,227,1086,5,'hpriest acolyte zealot zealot');
+  pack(4,584,1502,5,'zealot zealot zealot zealot zealot acolyte');
+  pack(4,449,1269,5,'zealot zealot zealot zealot shard shard');
+  pack(4,452,1075,5,'zealot zealot zealot zealot acolyte acolyte');
+  pack(5,748,1464,7,'greymane zealot zealot');
+  pack(5,708,1066,8,'hook acolyte acolyte');
   pack(6,363,848,5,'zealot zealot acolyte acolyte');
   pack(6,603,775,5,'hook zealot zealot zealot acolyte');
   pack(7,275,612,0,'badger');
+  pack(8,429,316,5,'shard shard shard acolyte');
+  pack(8,667,391,5,'zealot zealot shard shard');
+  pack(9,904,497,7,'shardmom shard shard shard');
+  pack(9,1147,500,8,'zealot cboar zealot');
   // 两端驻点避让桥口，桥面一队整组来回巡逻。
   pack(10,676,141,5,'zealot zealot zealot acolyte');
   pack(10,910,175,5,'zealot greymane zealot zealot',[1138,175]);
   pack(10,1366,182,5,'zealot zealot acolyte acolyte');
-  pack(9,904,497,7,'shardmom shard shard shard');
-  pack(9,1147,500,8,'zealot cboar zealot');
+  // 暗河按完整编制起步。首次清路和接战时再根据本趟联动锁定守军。
   pack(11,1408,368,7,'shard shard shard acolyte');
   pack(11,1639,350,7,'zealot zealot zealot acolyte shard');
   pack(12,1773,612,0,'tusk');
@@ -80,6 +109,12 @@ twBind=function(g){
   pack(13,1627,825,8,'shard shard shard hpriest');
   pack(13,1381,821,5,'zealot zealot acolyte').extra=true;
   pack(13,1636,893,5,'shard shard shard acolyte').extra=true;
+  // 主守卫拦在星台前，殿后两翼各一组侧卫可供补足镇压。巨像复用原战斗世界坐标。
+  pack(14,968,1099,5,'hook zealot zealot acolyte');
+  pack(14,1075,1035,6,'shardmom shard shard hpriest');
+  pack(14,905,1184,5,'zealot zealot hpriest').extra=true;
+  pack(14,1144,1187,5,'acolyte zealot zealot shard').extra=true;
+  pack(15,1024,835-70*KY/XSCALE,0,'golem');
   g.tw={a:0,b:9,last:0,where:0,next:0,beaten:groups.map(()=>false),skipped:groups.map(()=>false),discovered:new Set([0])};
 };
 const tgPlace=twPlaceParty;

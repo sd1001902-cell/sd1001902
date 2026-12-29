@@ -18,7 +18,7 @@ const init='Date.now=()=>Date.UTC(2026,11,29,8);let seed=371;Math.random=()=>((s
 const src=init+game.replace('/* party05-end */',()=>modules+'\n('+exercise.toString()+')();');
 // 网格采样时使用当前上下文的局部绑定，避免每次计算都跨 vm 代理读取 Math。
 new vm.Script('((Math,Number)=>{'+src+'\n})(Math,Number)',{filename:'starfall-paths.js'})
-  .runInNewContext(env,{timeout:120000});
+  .runInNewContext(env,{timeout:240000});
 
 function exercise(){
   loadGame();
@@ -26,21 +26,25 @@ function exercise(){
   ch.lv=LV_CAP;ch.qd.q11=1;lvLearn(ch);addChar(ch);
   SND_ON=false;LW=CSSW=640;LH=CSSH=400;
   sceneFiveMap=buildCity=paintLook=()=>{};
-  // 对比正式 3 层的两套过河分支。长阶侧卫有额外标记，也要参与逐组校验。
+  // 对比正式 3 层全部六种组合。暗河按未联动的原编制，含长阶与观星殿侧卫。
   const preset=new Map(),definition=s=>[s[3],s[4],!!s.extra],key=s=>rooms[s[0]].zone+'-'+s.pack;
   twRealm='ruins';
-  for(const branch of [9,10]){
-    twConfigure(3,branch,3);
-    for(const s of groups)if(rooms[s[0]].zone>=6&&rooms[s[0]].zone<=13)preset.set(key(s),definition(s))
+  for(const road of [3,4,5])for(const branch of [9,10]){
+    twConfigure(road,branch,3);
+    for(const s of groups){
+      if(road===4&&rooms[s[0]].zone===11)continue;
+      if(preset.has(key(s)))check.deepEqual(preset.get(key(s)),definition(s));
+      preset.set(key(s),definition(s))
+    }
   }
   CH.keystone={dg:'ruins',lv:3,wk:weekKey(Date.now())};
   check.ok(ksStart());
   const g=G;
-  check.equal(rooms.length,8);check.equal(groups.length,17);check.equal(g.party.length,5);
+  check.equal(rooms.length,14);check.equal(groups.length,32);check.equal(g.party.length,5);
   check.deepEqual(new Map(groups.map(s=>[key(s),definition(s)])),preset);
-  check.equal(groups.reduce((n,s)=>n+s[3],0),8900);
-  check.equal(groups.filter(s=>s[3]>0).length,15);
-  console.log('3 层正式怪群、双王和长阶侧卫通过，15 组共 89%');
+  check.equal(groups.reduce((n,s)=>n+s[3],0),16500);
+  check.equal(groups.filter(s=>s[3]>0).length,29);
+  console.log('3 层六种分路的怪群、三王和侧卫通过，29 组共 165%');
   function walkable(x,y,where){
     if(!Number.isFinite(x+y)||twFind(g,x,y)<0||tgSolid(x,y))
       check.fail(where+' 不可通行，图集坐标 '+tgUV(x,y).map(Math.round))
@@ -48,7 +52,7 @@ function exercise(){
   const roomAt=z=>rooms[tgRoomIds.get(z)];
   const enemies=g.units.filter(e=>e.team===1&&e.alive),starts=[],minimum=[];
   let legs=0;
-  check.equal(enemies.length,62);
+  check.equal(enemies.length,121);
   for(const e of enemies){
     const route=e.xgPath||[e];
     for(const p of route){
@@ -92,6 +96,18 @@ function exercise(){
       check.equal(tgZone(...tgUV(...p)),z,room.name+' 机制区地名')
     }
   }
+  check.deepEqual(roomAt(15).center,[SX,SY],'星台未与世界原点对齐');
+  check.deepEqual(g.pads.map(p=>[p.x,p.y]),DUNGEON.ruins.stages[4].pads);
+  for(const p of g.pads)walkable(...plane(p),'水晶脚点');
+  for(let i=0;i<360;i++)for(let r=0;r<=500;r+=5){
+    const a=i*Math.PI/180,p={x:r*Math.cos(a),y:r*Math.sin(a)};
+    walkable(...plane(p),'巨像机制圆');
+    check.equal(rooms[twRoom(p)].zone,15,'巨像圆边缘地名')
+  }
+  for(let y=1131;y<1390;y++){
+    for(const x of [682,726,770])walkable(...tgXY(x,y),'悬崖栈道');
+    for(const x of [674,778])check.ok(tgSolid(...tgXY(x,y)),'可踏出栈道')
+  }
   for(let x=800;x<=1248;x++){
     for(const y of [141,175,209])walkable(...tgXY(x,y),'吊桥');
     if(x>800&&x<1248)for(const y of [133,217])check.ok(tgSolid(...tgXY(x,y)),'可踏出桥沿')
@@ -100,20 +116,38 @@ function exercise(){
     const p=unproj(...tgXY(x,175));walkable(...plane(p),'桥头');
     for(const e of enemies)for(const pos of e.xgPath||[e])check.ok(dist(p,pos)>106,'等候处进入警戒')
   }
-  console.log('双王椭圆净空、桥面与两端等候台通过');
+  console.log('双王椭圆、星台半径 500 全圆与四晶、栈道、吊桥与等候台通过');
+  const links=[[2,3],[2,4],[2,5],[2,13],[3,6],[4,6],[5,6],[6,7],[7,8],[6,8],
+    [8,9],[8,10],[10,11],[11,12],[12,13],[11,13],[6,14],[13,14],[14,15]];
+  const edgeKey=([a,b])=>Math.min(a,b)*100+Math.max(a,b);
 
-  function connected(){
+  function connected(edges){
     // 同 geometry.js 的网格。四邻域洪泛，不能靠斜穿角点连通。
     const nx=Math.ceil(XW/14),ny=Math.ceil(XH/14),dx=XW/nx,dy=XH/ny;
     const stride=nx+2,open=new Uint8Array(stride*(ny+2));
-    let count=0;
+    const actual=new Set();let count=0;
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
       const x=XL+(i+.5)*dx,y=XT+(j+.5)*dy;
       if(twFind(g,x,y)<0)continue;
-      open[(j+1)*stride+i+1]=1;count++;
+      const k=(j+1)*stride+i+1,z=tgZone(...tgUV(x,y));
+      open[k]=z;count++;
+      for(const n of [k-1,k-stride])if(open[n]&&open[n]!==z)actual.add(edgeKey([z,open[n]]));
       for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)
         walkable(x+a*dx/4,y+b*dy/4,'格内采样')
     }
+    // 检查实际共边是否出现额外近路。各区地名在网格上也必须各自连成一片。
+    check.deepEqual(actual,new Set(edges.map(edgeKey)),'实地分区连通关系');
+    const seen=new Uint8Array(open.length),areas=new Set();
+    for(let i=0;i<open.length;i++)if(open[i]&&!seen[i]){
+      const z=open[i],flood=[i];seen[i]=1;
+      check.ok(!areas.has(z),'分区出现孤立地名 '+z);
+      areas.add(z);
+      for(let j=0;j<flood.length;j++)for(const d of [-1,1,stride,-stride]){
+        const k=flood[j]+d;
+        if(open[k]===z&&!seen[k]){seen[k]=1;flood.push(k)}
+      }
+    }
+    check.equal(areas.size,rooms.length);
     const [x0,y0]=rooms[0].at;
     const seed=(Math.floor((y0-XT)/dy)+1)*stride+Math.floor((x0-XL)/dx)+1;
     check.ok(open[seed],'出生点被阻挡');
@@ -159,11 +193,11 @@ function exercise(){
       check.equal(dist(p,end)<.1,open,'越墙冲锋');
       if(!open)check.equal(p.dash,null,'撞墙未停')
     }
-    for(const pair of [[6,7],[7,8],[6,8],[8,10],[10,11],[8,9],[11,12],[12,13],[11,13],
-      open?[9,11]:[9,8,10,11],open?[8,9,11]:[8,10,11]]){
+    const edges=open?[...links,[9,11]]:links;
+    for(const pair of [...links,open?[9,11]:[9,8,10,11],open?[8,9,11]:[8,10,11]]){
       for(const trip of [pair,pair.slice().reverse()])check.deepEqual(itinerary(trip[0],trip.at(-1)),trip,state+' 途经地标')
     }
-    console.log(state,connected(),'格可达，门柱、冲锋、两线双向切换通过');
+    console.log(state,connected(edges),'格可达，',edges.length,'段双向通路、门柱与冲锋通过');
     for(const speed of [220,365,500]){
       let completed=0;
       for(const [i,start] of starts.entries())for(const [j,to] of targets.entries()){
@@ -171,7 +205,7 @@ function exercise(){
         const p=unproj(...start),goal=unproj(...to);
         walkable(...to,label);
         for(let frame=0;;frame++){
-          if(frame>=1800)check.fail(label+' 未在 1800 帧内到达');
+          if(frame*TICK>=100)check.fail(label+' 未在 100 秒内到达');
           walkable(...plane(p),label);
           if(twMove(g,p,...to,12)){
             check.ok(Math.hypot(goal.x-p.x,goal.y-p.y)<=12,label+' 提前停步');
@@ -181,7 +215,7 @@ function exercise(){
           twClamp(g,p)
         }
       }
-      check.equal(completed,200);
+      check.equal(completed,644);
       console.log(state,speed,'码/秒，',completed,'条行进路线通过')
     }
   }
