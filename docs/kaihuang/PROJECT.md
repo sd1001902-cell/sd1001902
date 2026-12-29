@@ -28,7 +28,13 @@
 
 ## 北极天柜秘境分区提案
 
-2026-12-29 · 已确认第二张自由探索样图选北极天柜。这里的次序仅指制图顺序。保留第五座五人本的身份。先按规划将山腰峡谷、巴蛇冰窟与螭蟠台连成一片，做成[独立试玩](../../kaihuang-demo/party05/preview/tiangui/README.md)。南麓、峰顶和九凤留待下一阶段。正式版与凶水泽试玩保持原样。
+2026-12-29 · 确认第二张自由探索样图选北极天柜，保留第五座五人本的身份。先完成山腰双王试玩，再按用户要求加入南麓海口、峰顶天门与九凤，连成[五区三王独立试玩](../../kaihuang-demo/party05/preview/tiangui/README.md)。正式版与凶水泽试玩保持原样。
+
+### 五区三王试玩
+
+- 从冰川谷口出发。全图 1536 × 2048，山腰沿原坐标向下移 512，九凤云台中心对齐原战斗坐标原点。十一张场景原画[烘焙](../../kaihuang-demo/party05/preview/tiangui/bake.cjs)成 9216 × 12288 地表，分 108 块按视口解码。大地图、近景、巡逻和点地共用投影。山涧禁行，南麓两条海汊可涉水或游过，外海以浮冰为界。[水深与岸线](../../kaihuang-demo/party05/preview/tiangui/habitat.js)同时驱动地表、[队员和契兽的水中动作](../../kaihuang-demo/party05/preview/tiangui/swim.js)及坐骑切换。
+- [14 处落脚点](../../kaihuang-demo/party05/preview/tiangui/terrain.js)分别重整。23 组 61 只小怪可得 294%，其中 6 组巡逻。双王不限先后，未击败双王也能登顶。九凤沿用原画和[火迹、九首环顾、涅槃](../../kaihuang-demo/party05/src/combat/vault.js)。火茧限时 15 秒，未破时复生。击杀三王、镇压满 100% 且脱战才结算。可先破茧再下山补怪。
+- [全图与点按](../../kaihuang-demo/party05/preview/tiangui/view.js)按 14 处地标选路，骑乘、视线和巡逻随实景变化。试玩队伍只存在于内存，刷新重开。独立文件为 `dist/tiangui-full.html`，不覆盖上一版 `dist/tiangui.html`。
 
 ### 山腰双王试玩
 
@@ -66,13 +72,13 @@
 - **龙螭先，雪道 8 组。** 谷口 14 → 寒泉渡 20 → 龙螭（34%）→ 风鸣台 10 → 云巅雪道 10＋10 → 冰脊关 10 → 巴蛇（74%）→ 天门关 10 → 风雪台 16 → 九凤（100%）。
 - **先过桥再补。** 短栈路线跳过桥头 16，九凤倒下时为 84%。由云台转下风雪台打 16 即满，无须回谷底。三条都是选怪示例，实走还要看警戒距离、拉怪代价和用时。
 
-拟允许巴蛇、龙螭任选先后，同一时间只开一场。未齐可登顶观察，两王倒下才可开九凤，不以镇压拦路。九凤火茧打破才记击败。三王、100% 镇压、脱战同时满足才结算，先沿用 12 分钟限时，补怪计时。手动、基础自动由玩家选路。全自动按实际路径选可打目标，顺路补组，脱战继续找怪。摇杆、点地、点怪优先，改路后重算。路线示例与中间进度均不作硬门槛。
+允许巴蛇、龙螭任选先后，同一时间只开一场。未齐可登顶观察，两王倒下才可开九凤，不以镇压拦路。九凤火茧打破才记击败。三王、100% 镇压、脱战同时满足才结算，沿用 12 分钟限时，补怪计时。手动、基础自动由玩家选路。全自动按实际路径选可打目标，顺路补组，脱战继续找怪。摇杆、点地、点怪优先，改路后重算。路线示例与中间进度均不作硬门槛。
 
 ### 样图边界
 
-正式版[地名](../../kaihuang-demo/party05/src/trails/realm.js)和[支路](../../kaihuang-demo/party05/src/combat/star-route.js)共 14 处，[现行拼图](../../kaihuang-demo/party05/src/trails/realm-paths.js)每趟取 11 区，[通行](../../kaihuang-demo/party05/src/trails/travel.js)仍在尾王前查镇压。独立样图先验证两翼、双横路和巡逻，采用固定怪群。原寒泉封喉、象骨压阵、毁巢减员的驻防联动待另定，不能把三路效果叠加。保留[普通五人本](../../kaihuang-demo/party05/src/trails/leveling.js)固定五战、[原怪物和技能](../../kaihuang-demo/party05/src/data/highlands.js)、任务及掉落。
+正式版[地名](../../kaihuang-demo/party05/src/trails/realm.js)和[支路](../../kaihuang-demo/party05/src/combat/star-route.js)共 14 处，[现行拼图](../../kaihuang-demo/party05/src/trails/realm-paths.js)每趟取 11 区，[通行](../../kaihuang-demo/party05/src/trails/travel.js)仍在尾王前查镇压。独立样图连通五区与三王，采用固定怪群。原寒泉封喉、象骨压阵、毁巢减员的驻防联动待另定，不能把三路效果叠加。保留[普通五人本](../../kaihuang-demo/party05/src/trails/leveling.js)固定五战、[原怪物和技能](../../kaihuang-demo/party05/src/data/highlands.js)、任务及掉落。
 
-按[首领场地](../../kaihuang-demo/party05/src/trails/realm-boss.js)和[天柜机制](../../kaihuang-demo/party05/src/combat/vault.js)核对当前接战单位、螭蟠台边界与尾王原点。按[战斗视觉规范](VISUAL.md)在实际比例复查普通地面、分区接缝、水深、悬链与预警。先用临时角色实测两种顺序、直奔首领时的自然镇压、无人操作全自动及补怪，实测前不调整限时或扩大仇恨。
+按[首领场地](../../kaihuang-demo/party05/src/trails/realm-boss.js)和[天柜机制](../../kaihuang-demo/party05/src/combat/vault.js)核对当前接战单位、螭蟠台边界与尾王原点。按[战斗视觉规范](VISUAL.md)在实际比例复查普通地面、分区接缝、水深、悬链与预警。用临时角色回归两种顺序、直奔首领时的自然镇压、无人操作全自动及补怪。本版保留限时和警戒距离。
 
 ## 2026-12-29 · 1–40 级与休息经验
 

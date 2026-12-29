@@ -8,10 +8,11 @@ function tgDetails(c,g,inView,t){
     c.fillStyle=a;c.fillRect(x-r,y-r,2*r,2*r)
   };
   c.lineCap='round';
+  c.save();c.translate(0,512);
   // 迎风的短幡拴在北侧链桩，不占据木板。
   for(let i=0;i<=8;i++){
     const x=574+48.5*i;
-    if(!inView(x,660,220))continue;
+    if(!inView(x,1172,220))continue;
     if(i%2===0){
       glow(x,658,24+Math.sin(t*3.5+i)*1.6,'rgba(255,181,68,.37)');
       glow(x,657,6,'#ffdf8bbb')
@@ -27,22 +28,57 @@ function tgDetails(c,g,inView,t){
       }
     }
   }
-  if(inView(267,445,1150)){
+  if(inView(267,957,1150)){
     for(const [x,y] of [[132,352],[236,315],[91,481],[375,341]]){
       const a=c.createRadialGradient(x,y,0,x,y,37);
       a.addColorStop(0,'rgba(93,209,252,'+(.15+.065*Math.sin(t+x))+')');a.addColorStop(1,'#5dd5ff00');
       c.fillStyle=a;c.fillRect(x-37,y-37,74,74)
     }
   }
+  c.restore();
+  // 门灯随风闪动。云台只在外圈飘火星，中央留给九凤火迹和茧的倒计时。
+  for(const [x,y] of [[683,1816],[857,1823],[667,487],[841,433],[967,456],[1093,315],[488,397]]){
+    if(!inView(x,y,130))continue;
+    glow(x,y,14+Math.sin(t*3.36+y)*2,'rgba(255,156,53,.32)')
+  }
+  if(inView(768,220,1430)){
+    c.save();c.globalCompositeOperation='lighter';
+    for(let i=0;i<142;i++){
+      const a=i*2.39996,r=.82+.17*Math.sin(i*87),v=(i*.071+t*(.18+.04*Math.cos(i)))%1;
+      const x=768+215*r*Math.cos(a)-v*13+2*Math.sin(v*9+i),y=220+164*r*Math.sin(a)-24*v;
+      if(!inView(x,y,10))continue;
+      c.globalAlpha=Math.sin(v*PI)*(g.pull?.32:.81);
+      glow(x,y,1.2+r,'#fd5a139e');
+      c.fillStyle='#ffd575';c.fillRect(x-.17,y-.31,.45,.78)
+    }
+    c.restore()
+  }
   // 稀薄横雪，进洞后换成冰屑，战斗中减淡。用可见格裁剪，避免全图逐粒扫描。
   const [px,py]=tgUV(...plane(g.player)),sx=LW/(VIEW.z*XSCALE)/2+120,sy=LH/(VIEW.z*XSCALE)/2+115;
+  // 潮水的碎光和白沫沿斜岸推进，接近水沿后消退。
+  if(py+sy>1400){
+    c.save();
+    for(let i=Math.floor((px-sx)/16);i*16<px+sx;i++)for(let j=Math.floor((py-sy)/9);j*9<py+sy;j++){
+      const a=Math.sin(43*i+j*72)*127.13,v=(2+a%1+t*(.31+.11*Math.cos(a)))%1;
+      const x=i*16+8*Math.cos(a*6)+v*2,y=j*9+4*Math.sin(a*1.9)-v*6;
+      if(!inView(x,y,25))continue;
+      const z=-tgWater(x,y);
+      if(z<1)continue;
+      const surf=z<13;
+      c.globalAlpha=Math.sin(v*PI)**2*(surf?.75:.39);
+      c.strokeStyle=surf?'#e3fffd':'#affbff';c.lineWidth=surf?.55:.34;
+      const w=Math.min(z,2.6+1.9*Math.sin(a)),m=.45*Math.cos(a+v*3);
+      c.beginPath();c.moveTo(x-w,y);c.lineTo(x,y+m);c.lineTo(x+w*.82,y-.27);c.stroke()
+    }
+    c.restore()
+  }
   const firstX=Math.floor((px-sx)/45),firstY=Math.floor((py-sy)/41);
   const endX=Math.ceil((px+sx)/45),endY=Math.ceil((py+sy)/41);
   for(let i=firstX;i<=endX;i++)for(let j=firstY;j<=endY;j++){
     const n=Math.sin(74.4*i+j*972.28)*267.275,v=(t*(.23+.08*Math.sin(n))+n%1+2)%1;
     const x=i*45+22*Math.cos(n*39.2)-31*v+gust*1.9,y=j*41+19*Math.sin(n*78)+19*v;
-    if(!inView(x,y,8))continue;
-    const cave=(x-267)**2/40000+(y-445)**2/24025<1;
+    if(!inView(x,y,8)||y>1520&&n%1<.43)continue;
+    const cave=(x-267)**2/40000+(y-957)**2/24025<1;
     c.globalAlpha=Math.sin(v*PI)**2*(g.pull?.28:.72);
     c.strokeStyle=cave?'#96efff':'#f0f9ff';c.lineWidth=.31+.21*Math.cos(n);
     c.beginPath();c.moveTo(x,y);c.lineTo(x+(cave?.24:1.9+gust*.44),y-.8);c.stroke()

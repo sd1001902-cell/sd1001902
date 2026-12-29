@@ -1,4 +1,4 @@
-// 北极天柜三地连行。实景、地图与点按共用投影平面，始终以北为上。
+// 北极天柜五区连行。实景、地图与点按共用投影平面，始终以北为上。
 twScene=function(g){
   STAGE_G=null;SCENE.kind='five';SCENE.key='five_tiangui';SCENE.g={};SCENE.props=[];
   SCENE.lim={x0:XL-SX,x1:XL+XW-SX,y0:(XT-SY)/KY,y1:(XT+XH-SY)/KY}
@@ -26,22 +26,37 @@ twGround=function(c,g){
   c.restore()
 };
 
-const tgBosses=[7,12];
+const tgBosses=[7,12,15];
 function tgBossCount(q){return tgBosses.filter(zone=>q.beaten[q.bossGroups[zone]]).length}
 function tgBossName(zone){return twBossName('tiangui',zone)}
+function tgPercent(k){return clamp(Math.floor(k.sup*100/KS_NEED),0,100)}
+// 复用计时条第一行的留白，战斗中也能同时看到三王进度和镇压。
+const tgClockHud=ksHud;
+ksHud=function(c,g,m){
+  tgClockHud(c,g,m);
+  if(!g.tw)return;
+  const n=tgBossCount(g.tw);
+  txt(c,'首领 '+n+'/3',m.x+78,m.y+m.h+22,'600 11px '+FONT,n===3?'#9de5d0':'#f4d7a1','center',1.8)
+};
 // 小横屏下聊天气泡位于全图边缘，打开地图时让出这块视野。
 const tgChatHud=drawChatHud;
 drawChatHud=function(c,g){if(!HUD.mapBig)tgChatHud(c,g)};
 twHint=function(c,g){
   if(g.pull||HUD.mapBig||FX.banner||g.state!=='play'||!g.player.alive)return;
   const q=g.tw;
-  if(q.destination||q.aim||g.auto)return;
   const done=tgBossCount(q);
   let msg='';
-  if(done===1){
+  if(done===3&&g.ks.sup<KS_NEED){
+    msg='三王已败　·　还差 '+(100-tgPercent(g.ks))+'% 镇压'+(g.auto?'':'　·　打开地图补怪')
+  }else if(rooms[q.where].zone===15&&!tgSummitOpen(q)){
+    msg='九凤未解锁　·　请先击败巴蛇和龙螭'
+  }else if(q.destination||q.aim||g.auto)return;
+  else if(done===2){
+    msg='两王已败　·　登顶挑战九凤'
+  }else if(done===1){
     msg=q.beaten[q.bossGroups[7]]?'巴蛇已败　·　向东挑战龙螭':'龙螭已败　·　向西挑战巴蛇'
   }else if(!g.ks.go&&g.t<22){
-    msg=g.t<11?'西行战巴蛇　·　东行战龙螭':'点地移动　·　点右上小地图选路'
+    msg=g.t<11?'西行战巴蛇　·　东行战龙螭':'点右上小地图选路　·　按 G 切换模式'
   }
   if(!msg)return;
   c.save();c.font='600 13px '+FONTS;
@@ -84,27 +99,29 @@ function tgAtlas(c,g,x,y,w,h,big){
       for(const e of pack){
         if(!e.alive)continue;
         const [X,Y]=point(plane(e));
-        twDisc(c,X,Y,big?3.1:2.1,e.combat?'#fff296':s.patrol?'#ffac51':'#ff675e','#442326',1.1);
-        if(big)tgMapRect.hits.push({x:X,y:Y,unit:e,r:10})
+        twDisc(c,X,Y,big?2.6:2.1,e.combat?'#fff296':s.patrol?'#ffac51':'#ff675e','#442326',1.1);
+        if(big)tgMapRect.hits.push({x:X,y:Y,unit:e,r:8})
       }
       continue
     }
-    const [X,Y]=point([s[1],s[2]]),done=q.beaten[i],col=done?'#a1ebc7':'#ffda8b',r=big?13:7;
-    twPath(c,[[X,Y-r],[X+r,Y],[X,Y+r],[X-r,Y]],done?'#14433f':'#552d22',col,1.45);
+    const [X,Y]=point([s[1],s[2]]),done=q.beaten[i],locked=zone===15&&!tgSummitOpen(q);
+    const col=done?'#a1ebc7':locked?'#cbd8e5':'#ffda8b',r=big?11:7;
+    twPath(c,[[X,Y-r],[X+r,Y],[X,Y+r],[X-r,Y]],done?'#14433f':locked?'#203047':'#552d22',col,1.45);
     if(big){
-      txt(c,done?'✓':'王',X,Y+4,'bold 11px '+FONT,col,'center',1);
-      txt(c,rooms[s[0]].name,X,Y-20,'bold 14px '+FONTS,col,'center',4);
-      tgMapRect.hits.push({x:X,y:Y,zone,r:17});
-      tgMapRect.hits.push({x:X,y:Y-24,zone,r:22})
+      txt(c,done?'✓':locked?'锁':'王',X,Y+4,'bold 11px '+FONT,col,'center',1);
+      txt(c,rooms[s[0]].name,X,Y-15,'bold 13px '+FONTS,col,'center',3.5);
+      tgMapRect.hits.push({x:X,y:Y,zone,r:14});
+      tgMapRect.labels.push({x:X,y:Y-20,room:rooms[s[0]],zone})
     }
   }
   if(big){
+    const off={2:[0,20],3:[0,26],4:[0,33],5:[0,26],6:[-20,25],9:[0,17],10:[20,25],13:[-23,-11],14:[23,-11]};
     for(const [i,r] of rooms.entries()){
       if(TW_BOSS_STAGE[r.zone])continue;
       const [a,b]=point(r.center),seen=q.discovered.has(i);
-      const Y=b+(r.zone===8?-25:r.zone===9?27:32);
-      txt(c,r.name,a,Y,(seen?'bold ':'')+(w>450?14:13)+'px '+FONTS,seen?'#ffedaf':'#e2edf2','center',4);
-      tgMapRect.labels.push({x:a,y:Y-5,room:r})
+      const [dx,dy]=off[r.zone]||[0,18],X=a+dx,Y=b+dy;
+      txt(c,r.name,X,Y,(seen?'bold ':'')+'12px '+FONTS,seen?'#ffedaf':'#e2edf2','center',3.5);
+      tgMapRect.labels.push({x:X,y:Y-5,room:r})
     }
   }
   for(const u of g.party)if(u.alive&&u!==g.player)twDisc(c,...point(plane(u)),big?3:2,'#b7f5ef','#112c38',1);
@@ -121,52 +138,68 @@ twMini=function(c,g,big){
     txt(c,rooms[q.where].name,m.x+m.w/2,m.y+m.h-5,'600 11px '+FONTS,'#fff5d3','center',3.5);
     c.restore();return
   }
-  const left=SAFE.l+16,right=SAFE.r+16,bottom=(SAFE.b||0)+14;
-  const side=158,gap=13,h=Math.min(LH-51-bottom,(LW-left-right-side-gap)/1.5,420),w=h*1.5;
-  const x=left+(LW-left-right-w-gap-side)/2,y=51+(LH-51-bottom-h)/2,rx=x+w+gap;
+  const left=SAFE.l+16,width=LW-left-SAFE.r-16,bottom=(SAFE.b||0)+14,gap=12;
+  const h=Math.min(LH-51-bottom,420,(width-296-gap*2)*XH/XW),w=h*XW/XH;
+  const side=Math.min(176,(width-w)/2-gap),x=left+(width-w)/2,y=51+(LH-51-bottom-h)/2;
+  const lx=x-side-gap,rx=x+w+gap;
   tgMapRect={x,y,w,h,hits:[],labels:[]};twMapButtons=[];
   c.fillStyle='#030b17cf';c.fillRect(0,0,LW,LH);
-  rr(c,x-10,y-44,w+side+gap+20,h+54,10);c.fillStyle='#101e2afc';c.fill();
+  rr(c,lx-10,y-44,rx+side-lx+20,h+54,10);c.fillStyle='#101e2afc';c.fill();
   c.strokeStyle='#a8946e';c.lineWidth=1.2;c.stroke();
-  txt(c,'北极天柜',x+2,y-16,'bold 18px '+FONTS,'#f6dea8','left',1);
-  txt(c,'已发现 '+q.discovered.size+' / '+rooms.length,x+95,y-16,'13px '+FONT,'#bfced8','left',1);
-  function button(id,X,Y,W,H,title){
-    const b={id,x:X,y:Y,w:W,h:H};twMapButtons.push(b);
-    rr(c,X,Y,W,H,5);c.fillStyle='#213342';c.fill();c.strokeStyle='#7b7968';c.lineWidth=1;c.stroke();
-    txt(c,title,X+W/2,Y+H/2+4.5,'600 13px '+FONTS,'#f5e6c1','center',1)
+  txt(c,'北极天柜',lx+2,y-16,'bold 18px '+FONTS,'#f6dea8','left',1);
+  txt(c,'已发现 '+q.discovered.size+' / '+rooms.length,lx+87,y-16,'13px '+FONT,'#bfced8','left',1);
+  txt(c,'点地寻路　·　点怪出手',x+w/2,y-16,'13px '+FONTS,'#edddbc','center',1);
+  function button(id,X,Y,W,H,title,room){
+    const here=room===rooms[q.where],seen=room&&q.discovered.has(room.gate);
+    if(id)twMapButtons.push({id,x:X,y:Y,w:W,h:H,room});
+    rr(c,X,Y,W,H,5);
+    c.fillStyle=here?'#174947':id?'#213342':'#192a32';c.fill();
+    c.strokeStyle=here?'#73cdc5':room&&!seen?'#435768':'#7b7968';c.lineWidth=1;c.stroke();
+    txt(c,title,X+W/2,Y+H/2+4.5,'600 13px '+FONTS,here?'#94efe4':room&&!seen?'#ccdae6':'#f5e6c1','center',1)
   }
-  button('help',rx,y-38,93,31,'说明与重开');
-  button('close',rx+100,y-38,side-100,31,'关闭 ×');
+  button('help',rx,y-38,side-64,31,'说明与重开');
+  button('close',rx+side-58,y-38,58,31,'关闭 ×');
   tgAtlas(c,g,x,y,w,h,true);
+
+  // 纵向图集缩到手机横屏后，保留一套与地图同向、可独立点选的地名。
+  const blocks=[['峰顶天门',[13,14],[11]],['山腰峡谷',[8,9],[6,10]],['南麓海口',[5,3],[2,4]]];
+  const span=(h-26)/3,bh=Math.min(39,(span-32)/2);
+  blocks.forEach(([name,...rows],i)=>{
+    const top=y+i*span;
+    txt(c,name,lx+3,top+16,'bold 14px '+FONTS,'#ead5ac','left',1);
+    c.fillStyle='#33444e';c.fillRect(lx+69,top+10,side-71,1);
+    rows.forEach((zones,j)=>zones.forEach((z,a)=>{
+      const r=rooms.find(r=>r.zone===z),bw=(side+6)/zones.length-6;
+      button('site',lx+a*(bw+6),top+23+j*(bh+5),bw,bh,r.name,r)
+    }))
+  });
+  txt(c,'所在  ·  '+rooms[q.where].name,lx+3,y+h-6,'600 13px '+FONT,'#94e5de','left',1);
+
   const line=(s,Y,col='#d0dce6',size=12)=>txt(c,s,rx+3,y+Y,'600 '+size+'px '+FONT,col,'left',1);
   const rightText=(s,Y,col)=>txt(c,s,rx+side-3,y+Y,'600 12px '+FONT,col,'right',1);
-  line('首领  '+tgBossCount(q)+' / 2',17,'#ffe2a5',15);
-  rightText('任选先后',17,'#c2d3dd');
+  const ready=tgSummitOpen(q),count=tgBossCount(q),sup=tgPercent(g.ks);
+  line('首领  '+count+' / 3',17,'#ffe2a5',15);
+  rightText(count===3?'三王已败':ready?'九凤可战':'两翼任选',17,'#c2d3dd');
   tgBosses.forEach((z,i)=>{
-    const j=q.bossGroups[z],done=q.beaten[j],active=q.activeBoss===j,Y=27+i*41;
-    const busy=q.activeBoss!=null&&!active;
-    const col=done?'#a6e5cc':active?'#ffb09b':busy?'#bdc8cd':'#ffdb9a';
-    if(!done&&!busy)twMapButtons.push({id:'boss',zone:z,x:rx,y:y+Y,w:side,h:36});
-    rr(c,rx,y+Y,side,36,5);c.fillStyle=done?'#163638':'#352e29';c.fill();
-    c.strokeStyle=done?'#50837c':'#9c8056';c.lineWidth=1;c.stroke();
-    line('  '+(i?'东':'西')+' · '+tgBossName(z),Y+23,col,14);
-    rightText(done?'已击败  ':active?'交战中  ':busy?'待脱战  ':'前往 ›  ',Y+22,col)
+    const j=q.bossGroups[z],done=q.beaten[j],active=q.activeBoss===j,Y=25+i*39;
+    const busy=q.activeBoss!=null&&!active,locked=z===15&&!ready;
+    const col=done?'#a6e5cc':active?'#ffb09b':busy||locked?'#bdc8cd':'#ffdb9a';
+    twMapButtons.push({id:'boss',zone:z,x:rx,y:y+Y,w:side,h:34});
+    rr(c,rx,y+Y,side,34,5);c.fillStyle=done?'#163638':locked?'#1d2b39':'#352e29';c.fill();
+    c.strokeStyle=done?'#50837c':locked?'#536470':'#9c8056';c.lineWidth=1;c.stroke();
+    line('  '+['西','东','北'][i]+' · '+tgBossName(z),Y+22,col,14);
+    rightText(done?'已击败  ':active?'交战中  ':locked?'未解锁  ':busy?'待脱战  ':'前往 ›  ',Y+21,col)
   });
-  const fr=clamp(g.ks.sup/KS_NEED,0,1);
-  line('镇压  '+Math.floor(fr*100)+'%',129,'#a4e7d9',13);
-  rightText('选做',129,'#bdd0dc');
-  rr(c,rx+3,y+138,side-6,5,2);c.fillStyle='#324654';c.fill();
-  if(fr>0){c.fillStyle='#75cebb';c.fillRect(rx+3,y+138,(side-6)*fr,5)}
-  if(h>=270){
-    line('●  你的位置',169,'#89eee9');
-    line('●  驻守',191,'#ff908a');rightText('●  巡逻　',191,'#ffbb78')
-  }
-  if(h>=311){
-    line('用时 '+ksMMSS(ksTime(g)),221,'#c3d5df');rightText('倒地 '+g.ks.deaths+' 次',221,'#c3d5df')
-  }
-  if(h>=224){
-    line('点地寻路，点怪出手',h-27,'#f6e7c1');
-    line('摇杆或方向键可接管',h-6,'#afc8d6')
+  line(!ready?'可先登顶，击败两王解锁':count<3?'打破火茧，阻止涅槃':sup<100?'下山清怪，补满镇压':'脱战后通关',155,'#e4d7b9');
+  line('镇压  '+sup+'%',182,'#a4e7d9',14);
+  rightText(sup===100?'已达成':'还差 '+(100-sup)+'% ',182,'#bdd0dc');
+  rr(c,rx+3,y+191,side-6,5,2);c.fillStyle='#324654';c.fill();
+  if(sup>0){c.fillStyle='#75cebb';c.fillRect(rx+3,y+191,(side-6)*sup/100,5)}
+  button(sup<100?'near':null,rx,y+205,side,32,sup<100?'就近补怪  ›':'镇压已满');
+  line('用时 '+ksMMSS(ksTime(g)),259,'#c3d5df');rightText('倒地 '+g.ks.deaths+' 次',259,'#c3d5df');
+  if(h>=310){
+    line('●  你的位置',h-28,'#89eee9');
+    line('●  驻守',h-6,'#ff908a');rightText('●  巡逻　',h-6,'#ffbb78')
   }
   c.restore()
 };
@@ -176,6 +209,7 @@ twMapTap=function(p){
   HUD.mapBig=false;khReleaseControls(true);
   if(!r||b?.id==='close')return true;
   if(b?.id==='help'){tgHelp();return true}
+  if(b?.room){tgWalkTo(G,...b.room.center);return true}
   const inside=p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
   if(!inside&&!b)return true;
   let nearest=null,best=Infinity;
@@ -183,16 +217,17 @@ twMapTap=function(p){
     const d=Math.hypot(p.x-a.x,p.y-a.y);
     if(d<=a.r&&d<best){best=d;nearest=a}
   }
-  const zone=b?.zone||nearest?.zone;
+  const label=r.labels.find(a=>Math.abs(p.x-a.x)<a.room.name.length*6.5&&Math.abs(p.y-a.y)<8);
+  const zone=b?.zone||nearest?.zone||label?.zone;
   const boss=zone&&G.tw.packs[G.tw.bossGroups[zone]]?.find(e=>e.alive);
-  const unit=boss||nearest?.unit;
+  const unit=b?.id==='near'?tgNearbyPack(G):boss||nearest?.unit;
   if(unit?.alive){
     if(unit.combat||tgCanPull(G,unit)){
       tgTarget(unit);G.input.target=unit.id
-    }else toast('暂时无法接战');
+    }else toast(zone===15&&!tgSummitOpen(G.tw)?'请先击败巴蛇和龙螭':'暂时无法接战');
     return true
   }
-  const label=r.labels.find(a=>Math.abs(p.x-a.x)<32&&Math.abs(p.y-a.y)<12);
+  if(b?.id==='near'){toast('附近没有可补的怪群');return true}
   const center=zone?rooms.find(a=>a.zone===zone).center:label?.room.center;
   if(center)tgWalkTo(G,...center);
   else tgWalkTo(G,XL+(p.x-r.x)/r.w*XW,XT+(p.y-r.y)/r.h*XH);

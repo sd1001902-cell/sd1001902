@@ -1,15 +1,21 @@
-// 北极天柜山腰试玩。首领的通行与镇压分开，组序仅承担复活和去重。
+// 整座山都可进入。只限制九凤的接战资格，镇压只影响整趟结算。
+function tgSummitOpen(q){
+  const b=q.bossGroups;
+  return !!(q.beaten[b[7]]&&q.beaten[b[12]])
+}
 function tgCanPull(g,e){
   if(!e?.alive||e.reset||e.team!==1||g.state!=='play')return false;
   const q=g.tw,i=e.twIdx;
   if(i==null)return !!e.combat;
   if(q.beaten[i]||q.packs[i].some(m=>m.alive&&m.reset))return false;
-  return e.kind!=='boss'||q.activeBoss==null||q.activeBoss===i
+  if(e.kind!=='boss')return true;
+  if(q.activeBoss!=null&&q.activeBoss!==i)return false;
+  return i!==q.bossGroups[15]||tgSummitOpen(q)
 }
 
 ;(()=>{
   const wild=g=>g?.dgId==='tiangui'&&g.ks&&g.tw;
-  const spawnField=twRealmSpawn,relay=twRealmMob,inside=twIn,reset=mech6Reset;
+  const spawnField=twRealmSpawn,relay=twRealmMob,inside=twIn,reset=mech6Reset,scorch=m6Scorch;
   const generate=twGenerate,mob=twMob,tick=twTick;
   const pull=engage,damage=dealDmg,blocked=ydPullBlocked,taunt=t2taunt;
   const zoneOf=i=>rooms[groups[i][0]].zone;
@@ -26,20 +32,32 @@ function tgCanPull(g,e){
       return (dx/182)**2+(dy/137)**2<1
     }
     const [a,b]=tgUV(x,y);
-    return !(a>=585&&a<=951&&Math.abs(b-700)<=33)
+    return !(a>=585&&a<=951&&Math.abs(b-1212)<=33)
   };
   // 多组同时接战时，退回原地的长蛇或肥遗只能重置自己的机制。
   mech6Reset=function(g,e){
-    if(!wild(g)||!g.m6)return reset(g,e);
-    const m=g.m6,{still,trail,seal}=m;
+    if(!wild(g)||!g.m6||!e.def.m6)return reset(g,e);
+    const m=g.m6,{still,trail,seal,dw,go,fire}=m;
+    // 只有九凤退战才清空自己的火场。原关卡默认重置整片场地。
+    if(e.mob!=='tg_jiufeng')m.fire=[];
     reset(g,e);
+    if(e.mob!=='tg_jiufeng'){m.fire=fire;m.dw=dw;m.go=go}
+    else {m.fireAcc=0;e.m6re=0}
     if(still&&still.s!==e.id)m.still=still;
     if(trail&&trail.s!==e.id)m.trail=trail;
     if(seal&&seal.s!==e.id)m.seal=seal
   };
+  m6Scorch=function(g,dt){
+    // 技能击破火茧后，本拍仍会先结算机制，再由 twTick 退场。
+    if(wild(g)&&g.boss?.mob==='tg_jiufeng'&&!g.boss.alive)return;
+    scorch(g,dt)
+  };
   function leaveBoss(g){
     // 同图小怪也使用 G.m6。只清本次首领绑定，不清除整图机制表。
     if(g.intr&&g.intr.eid===g.boss?.id)g.intr=null;
+    if(g.boss?.mob==='tg_jiufeng'&&g.m6){
+      g.m6.fire.length=0;g.m6.fireAcc=0;g.m6.dw=g.m6.go=null
+    }
     g.tw.arena=null;g.tw.activeBoss=null;g.boss=null;g.stage.boss='';
     for(const p of g.party)p.ai.m6flee=null
   }
@@ -48,11 +66,15 @@ function tgCanPull(g,e){
     g.tw.activeBoss=i;
     g.stage.boss=e.mob;g.boss=e;
     // 螭蟠台原始出生点偏北 140 码。镇龙符以平台中心为准，并给坦克留出符后站位。
-    g.tw.arena={...unproj(x,y),w:XSCALE*284,h:XSCALE*208/KY,id:e.id}
+    g.tw.arena=e.mob==='tg_jiufeng'?{x:0,y:0,w:1360,h:820/KY,id:e.id}:
+      {...unproj(x,y),w:XSCALE*284,h:XSCALE*208/KY,id:e.id}
   }
   twGenerate=function(g){
     if(!wild(g))return generate(g);
     const q=g.tw;
+    // 末击和全队倒下同拍时，原引擎可直接进 wipe，不会再调用这拍的 twTick。
+    // 重整前先记完旧队列中整组倒下的敌人，不能让已击败的首领重新出现。
+    if(q.loaded)for(const i of q.loaded)if(!q.packs[i].some(e=>e.alive))complete(g,i);
     q.where=q.retryRoom??q.where??0;q.retryRoom=null;
     q.loaded=new Set();q.bossGroups={};q.packs=groups.map(()=>[]);
     q.reached=q.where;q.front=rooms.length-1;q.selectedRoom=null;
@@ -125,7 +147,7 @@ function tgCanPull(g,e){
     const q=g.tw,k=g.ks,slot=TW_BOSS_STAGE[zoneOf(i)];
     q.beaten[i]=true;q.skipped[i]=false;q.loaded.delete(i);
     if(slot){
-      ev(g,{k:'clear',i:slot,boss:DUNGEON.tiangui.stages[slot].boss,last:0});
+      ev(g,{k:'clear',i:slot,boss:DUNGEON.tiangui.stages[slot].boss,last:zoneOf(i)===15?1:0});
       if(q.activeBoss===i)leaveBoss(g)
     }
     const earned=Math.min(KS_NEED-k.sup,groups[i][3]);
@@ -169,9 +191,8 @@ function tgCanPull(g,e){
     }
     if(g.units.some(m=>m.team===1&&m.alive&&m.combat))return;
     rest(g);
-    // 只有山腰两场。沿途镇压照常记录，未开放的峰顶、第三场和全图镇压不阻塞试玩结算。
-    const b=q.bossGroups;
-    if(q.beaten[b[7]]&&q.beaten[b[12]]){
+    // 火茧仍是活的九凤。只有真击败、镇压满且已脱战才能停表，尾王后补怪也计时。
+    if(tgSummitOpen(q)&&q.beaten[q.bossGroups[15]]&&k.sup>=KS_NEED){
       g.result='win';g.state='ending';g.endIn=2.5;g.cleared=true;ksFinish(g)
     }
   }

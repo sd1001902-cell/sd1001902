@@ -1,11 +1,11 @@
 'use strict';
 // 只在当前电脑提供一个离线文件，启动时不读也不写游戏存档。
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const file=path.join(__dirname,'dist','tiangui.html');
+const file=path.join(__dirname,'dist','tiangui-full.html');
 fs.accessSync(file,fs.constants.R_OK);
-const port=Number(process.argv[2]||41706);
+const port=Number(process.argv[2]||41707);
 const server=http.createServer((request,response)=>{
-  if(!['GET','HEAD'].includes(request.method)||!['/','/tiangui.html'].includes(request.url)){
+  if(!['GET','HEAD'].includes(request.method)||!['/','/tiangui-full.html'].includes(request.url)){
     response.writeHead(404);response.end();return
   }
   fs.stat(file,(err,info)=>{

@@ -17,7 +17,9 @@ function tgTarget(e){
  tgStop(G);
  if(e.combat)return;
  if(!tgCanPull(G,e)){
-   toast(e.kind==='boss'&&G.tw.activeBoss!=null?'已有首领在交战':'暂时无法接战');return
+   if(e.mob==='tg_jiufeng'&&!tgSummitOpen(G.tw))toast('请先击败巴蛇和龙螭');
+   else toast(e.kind==='boss'&&G.tw.activeBoss!=null?'已有首领在交战':'暂时无法接战');
+   return
  }
  G.tw.aim=e.id;G.tw.pullAtPick=G.pull;
  G.player.chase=null;G.player.pick=0
@@ -53,24 +55,45 @@ twMarch=function(g,u){
  twMove(g,u,X+dx,Y+dy,dx?8:42)
 };
 
-// 找最近的可打首领。沿实际折线找近路边的怪，不能用直线距离把队伍拉到峡谷对岸。
+// 比较折线的实际战斗距离，不能用画面上的直线距离把队伍拉到峡谷对岸。
+function tgPathDistance(a,b){
+ const path=tgRoute(...a,...b);
+ if(path.length<2)return Infinity;
+ let d=0;
+ for(let j=1;j<path.length;j++)d+=Math.hypot(path[j][0]-path[j-1][0],(path[j][1]-path[j-1][1])/KY);
+ return d
+}
+// 尾王后补组、地图主动选怪共用。直线距离只作下界，已找到更近通路时不再搜索远端。
+function tgNearbyPack(g){
+ if(g.ks.sup>=KS_NEED)return null;
+ const from=plane(g.player),queue=[];
+ for(const i of g.tw.loaded){
+   if(!groups[i][3])continue;
+   for(const e of g.tw.packs[i])if(tgCanPull(g,e)&&!e.combat)queue.push([dist(g.player,e),e])
+ }
+ queue.sort((a,b)=>a[0]-b[0]);
+ let best=Infinity,goal=null;
+ for(const [min,e] of queue){
+   if(min>=best)break;
+   const d=tgPathDistance(from,plane(e));
+   if(d<best){best=d;goal=e}
+ }
+ return goal
+}
 function tgPlan(g){
  const p=g.player,q=g.tw,from=plane(p);
- function distance(a,b){
-   const path=tgRoute(...a,...b);
-   if(path.length<2)return Infinity;
-   let d=0;
-   for(let j=1;j<path.length;j++)d+=Math.hypot(path[j][0]-path[j-1][0],(path[j][1]-path[j-1][1])/KY);
-   return d
- }
+ if(q.beaten[q.bossGroups[15]])return tgNearbyPack(g);
  let best=Infinity,boss;
  for(const i of Object.values(q.bossGroups)){
    const e=q.packs[i].find(m=>tgCanPull(g,m));
    if(!e)continue;
-   const d=distance(from,plane(e));
+   const d=tgPathDistance(from,plane(e));
    if(d<best){best=d;boss=e}
  }
  if(!boss||best<340||g.ks.sup>=KS_NEED)return boss;
+ const b=q.bossGroups,defeated=Number(q.beaten[b[7]])+Number(q.beaten[b[12]]);
+ // 把规划中的顺路镇压作为绕行偏好，到达首领后仍可立即开战。
+ const useful=g.ks.sup<[3400,7000,KS_NEED][defeated];
  let score=Infinity,goal=boss;
  const to=plane(boss);
  // 每组仅计算视野内最近一只。绕行后的剩余路程必须更短，不能离开主路回头凑镇压。
@@ -83,9 +106,9 @@ function tgPlan(g){
      d=gap;mob=e
    }
    if(!mob)continue;
-   const remaining=distance(plane(mob),to),extra=d+remaining-best;
+   const remaining=tgPathDistance(plane(mob),to),extra=d+remaining-best;
    const cost=d+Math.max(0,extra)*.6;
-   if(remaining>best-45||extra>500||cost>=score)continue;
+   if(remaining>best-45||extra>(useful?500:80)||cost>=score)continue;
    score=cost;goal=mob
  }
  return goal
