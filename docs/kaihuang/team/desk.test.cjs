@@ -58,6 +58,12 @@ test('两名开发者共用一个登记处',async t=>{
  fs.writeFileSync(untracked,'x')
  assert.match(run(a,...handoff(sha)).stderr,/未提交/)
  fs.unlinkSync(untracked)
+ for(const file of ['AGENTS.md','CLAUDE.md']){
+   const draft=path.join(a,file)
+   fs.writeFileSync(draft,'draft')
+   assert.match(run(a,...handoff(sha)).stderr,/未提交/)
+   fs.unlinkSync(draft)
+ }
  assert.equal(run(a,...handoff(sha)).status,0)
  assert.equal(read()[0].status,'待整合')
  assert.equal(run(a,...handoff(sha)).status,1)

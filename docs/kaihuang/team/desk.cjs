@@ -81,7 +81,7 @@ function mutate(db,cmd,args) {
     const base=t.base||t.ref
     requireThat(git('rev-parse',base+'^{commit}')!==head,'尚无新提交。')
     git('merge-base','--is-ancestor',base,head)
-    requireThat(!git('status','--porcelain=v1','-uall','--',':(top)kaihuang-demo/party05',':(top)kaihuang',':(top)docs/kaihuang',':(top)AGENTS.md'),'工作树尚有未提交的开荒改动。')
+    requireThat(!git('status','--porcelain=v1','-uall','--',':(top)kaihuang-demo/party05',':(top)kaihuang',':(top)docs/kaihuang',':(top)AGENTS.md',':(top)CLAUDE.md'),'工作树尚有未提交的开荒改动。')
     const changed=git('diff','--no-renames','--name-only',base,head,'--',':(top)kaihuang-demo/party05').split('\n')
     for(const full of changed){
       const name=full.replace(/^kaihuang-demo\/party05\//,'')

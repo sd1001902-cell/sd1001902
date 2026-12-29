@@ -133,6 +133,28 @@ function exercise(){
     }
   }
   check.equal(legs,groups.reduce((n,s)=>n+(s.patrol?s[4].split(' ').length*(s.patrol.length-1):0),0));
+  function patrolGap(p,a,b){
+    const x=b.x-a.x,y=b.y-a.y;
+    const t=clamp(((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1),0,1);
+    return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y)
+  }
+  // 检查近战贴住冰脊关任一组时，另一组能否从巡逻线上连带接战。两组间仍可主动连拉。
+  const ridge=enemies.filter(e=>rooms[groups[e.twIdx][0]].zone===6);
+  const post=ridge.filter(e=>!e.xgPath);
+  const reach=MELEE_R+Math.max(...g.party.map(u=>u.r));
+  let gap=Infinity,overlap=0;
+  for(const e of ridge.filter(e=>e.xgPath))for(const guard of post){
+    const line=e.xgPath;
+    for(let j=1;j<line.length;j++){
+      const d=patrolGap(guard,line[j-1],line[j]);
+      gap=Math.min(gap,d);
+      overlap=Math.max(overlap,tgAlert(e)+tgAlert(guard)-d);
+      check.ok(d>reach+Math.max(e.r+tgAlert(guard),guard.r+tgAlert(e)),
+        '冰脊关贴身近战会进入另一组警戒圈 '+d.toFixed(1))
+    }
+  }
+  check.ok(Number.isFinite(gap),'冰脊关缺少巡逻或驻军');
+  console.log('冰脊关巡逻与驻军最短距离（码）',gap.toFixed(1),'两组警戒圈最大交叠',overlap.toFixed(1));
   for(const [i,room] of rooms.entries()){
     twPlaceParty(g,i);
     check.equal(twRoom(g.player),i,room.name+' 重整跨区');
@@ -144,9 +166,7 @@ function exercise(){
       for(const e of enemies){
         const line=e.xgPath||[e];
         for(let j=0;j<line.length;j++){
-          const a=line[j],b=line[j+1]||a,x=b.x-a.x,y=b.y-a.y;
-          const t=clamp(((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1),0,1);
-          const d=Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);
+          const d=patrolGap(p,line[j],line[j+1]||line[j]);
           closest=Math.min(closest,d);
           check.ok(d>tgAlert(e),room.name+' 重整进入 '+e.mob+' 警戒圈')
         }

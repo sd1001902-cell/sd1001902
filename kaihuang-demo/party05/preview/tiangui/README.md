@@ -69,6 +69,8 @@ node tests/five-map-test.cjs index.html
 
 ### 20 层复测
 
+冰脊关的巡逻在南坡折返，给贴身近战留出与北侧头领分开接战的位置。两组警戒圈边缘仍有交叠，穿过两组之间可能连拉。`paths-test.cjs` 会逐段核对近战距离。第 5 周刺客队的实战回归可单独运行 `node preview/tiangui/weekly-test.cjs auto --class=rogue --week=4`，沿用单阶段 270 秒停滞检查。
+
 ```sh
 node preview/tiangui/weekly-test.cjs auto
 node preview/tiangui/weekly-test.cjs westbridge

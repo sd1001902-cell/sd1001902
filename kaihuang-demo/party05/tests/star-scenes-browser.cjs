@@ -46,7 +46,9 @@ async function run(){
   const marker='/* party05-end */',src=fs.readFileSync(entry,'utf8');
   assert(src.includes(marker),'缺少游戏入口');
   const html=src.replace(marker,()=>';('+fixture.toString()+')();\n'+marker);
-  const browser=await chromium.launch({channel:'chrome',headless:true,chromiumSandbox:true,args:['--mute-audio']});
+  const channel=process.env.KH_BROWSER_CHANNEL||'chrome';
+  assert(['chrome','msedge'].includes(channel),'浏览器应为 chrome 或 msedge');
+  const browser=await chromium.launch({channel,headless:true,chromiumSandbox:true,args:['--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
   const errors=[],assets=new Set();
   try{
     const ctx=await browser.newContext({viewport:{width:1536,height:768},hasTouch:true,serviceWorkers:'block'});

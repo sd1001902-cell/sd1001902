@@ -26,6 +26,12 @@ if(process.env.XIONG_CLASS){
   assert(Object.hasOwn(roles,process.env.XIONG_CLASS));
   batch=grid.filter(t=>t.cls===process.env.XIONG_CLASS)
 }
+// 指定 0–7 的单周编号，可和 XIONG_CLASS 搭配，用原条件复现单局。
+if(process.env.XIONG_WEEK!==undefined){
+  assert.equal(filter,'main');
+  assert(/^[0-7]$/.test(process.env.XIONG_WEEK));
+  batch=batch.filter(t=>t.wk===Number(process.env.XIONG_WEEK));
+}
 if(filter==='smoke')batch=grid.slice(0,5);
 if(filter==='levels')batch=levels.map(([gear,lv])=>({...grid[10],gear,lv,xp:lv===2?0:11}));
 if(filter.endsWith('pilot')||filter==='bare')batch=grid.filter(t=>t.cls==='mage');

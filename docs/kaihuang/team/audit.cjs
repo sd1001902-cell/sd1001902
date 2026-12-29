@@ -6,7 +6,7 @@ const path = require('node:path')
 const { spawnSync } = require('node:child_process')
 const roots = process.argv.slice(2)
 const scope = [
-  'AGENTS.md', 'docs/kaihuang/', 'docs/superpowers/specs/*kaihuang*',
+  'AGENTS.md', 'CLAUDE.md', 'docs/kaihuang/', 'docs/superpowers/specs/*kaihuang*',
   'docs/superpowers/plans/*kaihuang*', 'kaihuang/', 'kaihuang-demo/party05/',
   '.github/workflows/kaihuang-docs.yml', '.github/scripts/kaihuang*'
 ]

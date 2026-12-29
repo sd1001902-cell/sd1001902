@@ -10,6 +10,8 @@
 
 重新出包先按各自说明从同一版本构建六张全图，再从 05 运行 `node preview/pack-release.cjs` 和 `node preview/pack-release.cjs --check`，提交 `preview/play` 内的清单与成品。只核对已有包可单独执行后者。地图有变化时一并检查试玩卡片与封面。石庭与残帆滩早期样图保留源码，试玩入口直接提供含这些地区的完整地图。
 
+在仓库根目录运行 `node docs/kaihuang/team/regression.cjs --list` 查看完整回归清单。增加用例时请保留参数与变体。05 目录可单独运行 `node tests/zhuolu-escort-test.cjs index.html` 检查护鹿巡逻目标、重新引路与一次性结算。浏览器专项 `node tests/star-scenes-browser.cjs index.html` 默认使用 Chrome，安装了 Edge 时也可设置 `KH_BROWSER_CHANNEL=msedge`。
+
 ## 幽都山独立试玩
 
 [雪驿与云上回信](preview/youdu/README.md)默认从松雪驿进入十八区。M 看地图或探访，T 往返冰镜湖的云上故事。可走完救援、战斗与御风，穿过风轮院、接信街和晒衣坡，从回信埠寄药回镇。单文件离线运行，刷新重开，正式入口与存档保持原样。

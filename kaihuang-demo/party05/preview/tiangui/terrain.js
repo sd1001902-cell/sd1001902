@@ -80,7 +80,7 @@ twBind=function(g){
   pack(5,advance?424:333,advance?1496:1493,24,'tg_lingyu tg_changshe tg_lingyu','lingyu luoyu');
   pack(4,584,1386,12,'tg_luoyu tg_lingyu','lingyu luoyu gui');
   // 伏波长蛇和翻鳞肥遗各示范一场首领机制，不进首领的作战区域。
-  pack(6,362,1218,12,'tg_mingshe tg_shengyu','qitu mingshe',[414,1178],[390,1132]);
+  pack(6,362,1218,12,'tg_mingshe tg_shengyu','qitu mingshe',[414,1178],[390,1172]);
   pack(6,423,1110,14,'tg_mingshe tg_changshe tg_qitu','mingshe shengyu');
   pack(7,267,957,0,'tg_dashe','');
   // 北坡沿线分成三片，中央的巡逻不到左右两队的警戒位置。

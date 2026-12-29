@@ -142,7 +142,14 @@ async function level(data){
   }
   if(t.kind==='battle'){
    mode(2);
-   if(!J.activate())fail('没有战斗目标');
+   if(!J.activate()){
+    // 涿鹿的巡逻目标会在赶路时移动。和操作栏一样，用新坐标判断能否迎战。
+    const now=J.target();
+    if(!now||now.key!==key||now.part!==t.part||now.kind!=='battle'||J.inReach(now,G,3))fail('没有战斗目标');
+    console.log('REACQUIRE',JSON.stringify({key,part:t.part,shift:Math.round(gap(t,now)),distance:Math.round(gap(G.player,now)),sec:seconds()}));
+    // 仍走游戏寻路、战斗与计时，保留 go 的导航上限和 finish 的 24 步上限。
+    mode(1);go(now,24);return
+   }
    tick();fight();mode(1);return
   }
   fail('不识别的目标')
