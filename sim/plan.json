@@ -1,5 +1,5 @@
 {
-"title": "全面测试 asset-s1",
+"title": "全面测试 asset-s2",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,288 +8,288 @@
 },
 "tasks": [
 {
-"name": "asset-s1__ui-all-ph",
+"name": "asset-s2__five-ruins-ph",
 "kind": "py",
-"file": "asset-s1/scan.py",
+"file": "asset-s2/scan.py",
 "args": [
-"ui",
-"all",
+"five",
+"ruins",
 "ph"
 ],
-"sec": 60,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s1"
+"KH_JOB": "asset-s2"
 }
 },
 {
-"name": "asset-s1__ui-all-pad",
+"name": "asset-s2__five-xiong-ph",
 "kind": "py",
-"file": "asset-s1/scan.py",
+"file": "asset-s2/scan.py",
 "args": [
-"ui",
-"all",
+"five",
+"xiong",
+"ph"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__five-xuangong-ph",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"five",
+"xuangong",
+"ph"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__five-liubo-ph",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"five",
+"liubo",
+"ph"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__five-tiangui-ph",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"five",
+"tiangui",
+"ph"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__ks-ruins-ph",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"ks",
+"ruins",
+"ph"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__ks-xiong-ph",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"ks",
+"xiong",
+"ph"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__ks-xuangong-ph",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"ks",
+"xuangong",
+"ph"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__ks-liubo-ph",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"ks",
+"liubo",
+"ph"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__ks-tiangui-ph",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"ks",
+"tiangui",
+"ph"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__south-pine-pad",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"south",
+"pine",
+"pad"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__south-peach-pad",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"south",
+"peach",
+"pad"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__south-sun-pad",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"south",
+"sun",
+"pad"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__south-hollow-pad",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"south",
+"hollow",
+"pad"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__south-bell-pad",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"south",
+"bell",
+"pad"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__south-waste-pad",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"south",
+"waste",
+"pad"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__marsh-top-pad",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"marsh",
+"top",
+"pad"
+],
+"sec": 160,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__marsh-sub-pad",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"marsh",
+"sub",
+"pad"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-s2"
+}
+},
+{
+"name": "asset-s2__ridge-youshan-cloud-pad",
+"kind": "py",
+"file": "asset-s2/scan.py",
+"args": [
+"ridge",
+"youshan-cloud",
 "pad"
 ],
 "sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__south-pine-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"south",
-"pine",
-"ph"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__south-peach-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"south",
-"peach",
-"ph"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__south-sun-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"south",
-"sun",
-"ph"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__south-hollow-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"south",
-"hollow",
-"ph"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__south-bell-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"south",
-"bell",
-"ph"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__south-waste-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"south",
-"waste",
-"ph"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__marsh-top-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"marsh",
-"top",
-"ph"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__marsh-sub-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"marsh",
-"sub",
-"ph"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__ridge-youshan-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"ridge",
-"youshan",
-"ph"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__ridge-zhuolu-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"ridge",
-"zhuolu",
-"ph"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__ridge-youshan-cloud-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"ridge",
-"youshan-cloud",
-"ph"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__raid-youdu-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"raid",
-"youdu",
-"ph"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__raid-tianqing-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"raid",
-"tianqing",
-"ph"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__raid-night-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"raid",
-"night",
-"ph"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__pvp-arena-seal-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"pvp",
-"arena-seal",
-"ph"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__pvp-arena-star-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"pvp",
-"arena-star",
-"ph"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
-}
-},
-{
-"name": "asset-s1__pvp-bg-seal-ph",
-"kind": "py",
-"file": "asset-s1/scan.py",
-"args": [
-"pvp",
-"bg-seal",
-"ph"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-s1"
+"KH_JOB": "asset-s2"
 }
 }
 ]
