@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "snapshot": "aa3fc98c",
+  "snapshot": "28a51b27",
   "tasks": [
     {
       "id": "field14",
@@ -326,7 +326,7 @@
     {
       "id": "styletabs",
       "owner": "总控",
-      "status": "待整合",
+      "status": "已合入",
       "title": "幻化时装并排页签，修复成就时装叠甲叠帽，保留职业武器与原有幻化染色。",
       "branch": "codex/kh-style-tabs",
       "base": "530fb15297acfdbafb624728e3c9423c1b04f410",
@@ -343,8 +343,10 @@
         "@character"
       ],
       "note": "总控核对完整回归及线上版本",
-      "updated": "2026-12-29T18:08:03.048Z",
-      "tests": "修复时装防具叠绘与入口，专项与 Edge 试穿通过"
+      "updated": "2026-12-29T18:12:19.396Z",
+      "tests": "修复时装防具叠绘与入口，专项与 Edge 试穿通过",
+      "merged": "28a51b27616f51bfef21b8c13a32646d50b36f69",
+      "resolution": "aa3fc98c 已合入主线，270 项回归通过，临时女法师同款装备与时装叠帽复现及修复确认。五种视口双向切换 30 次通过。"
     }
   ],
   "build": "bf216cd1fd0c",
