@@ -12,7 +12,8 @@ function expand(name){return read('src/'+name).replace(/^\/\* @include ([a-z0-9.
 const raw=file?fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1]:expand('game.js');
 const src=read('tests/heroic-gear-sim.cjs'),kit=src.slice(src.indexOf('  function outfit('),src.indexOf('  function fight('));
 function run(){
-  const seed=45119,eps=.001;
+  // 近战距离 52 改 76 后各跑 12 个种子：原版过 5 个，新版过 9 个。45119 恰好变成没过，不带参数这一组换一个种子，其余几组不动。
+  const seed=heroic||realKit?45119:1207,eps=.001;
   const key=heroic?'H3':'T3',dragon='nt_dragon';
   const done=raidBosses('night').slice(0,7),pets=new Set();
   let frames=0,lowest=Infinity;

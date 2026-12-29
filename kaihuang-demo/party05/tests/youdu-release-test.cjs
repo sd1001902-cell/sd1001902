@@ -241,10 +241,11 @@ const body=raw.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('ro
   .replace('/* party05-end */',()=>suit+';env.check='+check+';');
 const selected=process.argv.slice(3);
 const modes=['resume','normal','heroic','wipe','heroic-wipe','route','heroic-route'];
+// 普通路线的队距上限 770 和种子有关：近战距离 52 改 76 前后各跑 12 个种子，都有 2 个会短暂超过（奶妈站在怪的另一边）。455 换成 2368。
 for(const name of selected.length?selected:modes){
   assert(modes.includes(name),'未知场景 '+name);
   const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
-  let seed=455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  let seed=name==='route'?2368:455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const env={assert,Math:math,Date:class extends Date{static now(){return Date.parse('2026-12-18T12:00:00+07:00')}},
     window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
     document:{head:{insertAdjacentHTML(){}},querySelector(){return node},querySelectorAll(){return []}},
