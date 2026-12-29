@@ -1,6 +1,6 @@
 {
-"title": "全面测试 ui2-f1a,perf-u1,skill-cast3",
-"shards": 3,
+"title": "全面测试 ui2-r8a,asset-dpr",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,122 +8,109 @@
 },
 "tasks": [
 {
-"name": "ui2-f1a__five",
+"name": "ui2-r8a__chatw",
 "kind": "py",
-"file": "ui2-f1a/flow.py",
+"file": "ui2-r8a/crawl.py",
 "args": [
-"five"
+"rich",
+"chatw",
+"844",
+"390"
 ],
-"sec": 240,
-"ver": "n",
 "env": {
-"KH_JOB": "ui2-f1a"
-}
+"MP": "40",
+"PER": "5",
+"SECS": "150",
+"KH_JOB": "ui2-r8a"
+},
+"sec": 150,
+"ver": "n"
 },
 {
-"name": "ui2-f1a__ks",
+"name": "ui2-r8a__guild",
 "kind": "py",
-"file": "ui2-f1a/flow.py",
+"file": "ui2-r8a/crawl.py",
 "args": [
-"ks"
+"rich",
+"guild",
+"844",
+"390"
 ],
-"sec": 240,
-"ver": "n",
 "env": {
-"KH_JOB": "ui2-f1a"
-}
+"MP": "40",
+"PER": "5",
+"SECS": "200",
+"KH_JOB": "ui2-r8a"
 },
-{
-"name": "ui2-f1a__raid",
-"kind": "py",
-"file": "ui2-f1a/flow.py",
-"args": [
-"raid"
-],
-"sec": 300,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-f1a"
-}
-},
-{
-"name": "ui2-f1a__pvp",
-"kind": "py",
-"file": "ui2-f1a/flow.py",
-"args": [
-"pvp"
-],
 "sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-f1a"
-}
+"ver": "n"
 },
 {
-"name": "perf-u1__ui",
+"name": "ui2-r8a__pals",
 "kind": "py",
-"file": "perf-u1/ui.py",
+"file": "ui2-r8a/crawl.py",
+"args": [
+"rich",
+"pals",
+"844",
+"390"
+],
+"env": {
+"MP": "40",
+"PER": "5",
+"SECS": "200",
+"KH_JOB": "ui2-r8a"
+},
+"sec": 200,
+"ver": "n"
+},
+{
+"name": "ui2-r8a__mount",
+"kind": "py",
+"file": "ui2-r8a/crawl.py",
+"args": [
+"rich",
+"mount,kun",
+"844",
+"390"
+],
+"env": {
+"MP": "40",
+"PER": "5",
+"SECS": "100",
+"KH_JOB": "ui2-r8a"
+},
+"sec": 200,
+"ver": "n"
+},
+{
+"name": "ui2-r8a__coll",
+"kind": "py",
+"file": "ui2-r8a/crawl.py",
+"args": [
+"rich",
+"coll",
+"844",
+"390"
+],
+"env": {
+"MP": "40",
+"PER": "5",
+"SECS": "260",
+"KH_JOB": "ui2-r8a"
+},
+"sec": 260,
+"ver": "n"
+},
+{
+"name": "asset-dpr__dpr",
+"kind": "py",
+"file": "asset-dpr/dpr.py",
 "args": [],
-"sec": 480,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-u1"
-}
-},
-{
-"name": "skill-cast3__c-priest1",
-"kind": "py",
-"file": "skill-cast3/cast.py",
-"args": [
-"priest",
-"1"
-],
-"sec": 75,
-"ver": "n",
-"env": {
-"KH_JOB": "skill-cast3"
-}
-},
-{
-"name": "skill-cast3__c-priest2",
-"kind": "py",
-"file": "skill-cast3/cast.py",
-"args": [
-"priest",
-"2"
-],
-"sec": 75,
-"ver": "n",
-"env": {
-"KH_JOB": "skill-cast3"
-}
-},
-{
-"name": "skill-cast3__c-mage1",
-"kind": "py",
-"file": "skill-cast3/cast.py",
-"args": [
-"mage",
-"1"
-],
-"sec": 75,
-"ver": "n",
-"env": {
-"KH_JOB": "skill-cast3"
-}
-},
-{
-"name": "skill-cast3__c-mage2",
-"kind": "py",
-"file": "skill-cast3/cast.py",
-"args": [
-"mage",
-"2"
-],
-"sec": 75,
-"ver": "n",
-"env": {
-"KH_JOB": "skill-cast3"
+"KH_JOB": "asset-dpr"
 }
 }
 ]
