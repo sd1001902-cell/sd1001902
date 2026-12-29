@@ -1,6 +1,6 @@
 {
-"title": "全面测试 raidmap-r1,raid-mt,feel-1",
-"shards": 4,
+"title": "全面测试 perf-s1,level3-d1,asset-keys,raid-p1,asset-try,raid-f1,level",
+"shards": 8,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,4923 +8,607 @@
 },
 "tasks": [
 {
-"name": "raidmap-r1__youdu_0",
+"name": "perf-s1__first4g",
 "kind": "py",
-"file": "raidmap-r1/reach.py",
+"file": "perf-s1/first.py",
 "args": [
-"youdu",
-"0",
-"3"
+"4g"
 ],
-"sec": 120,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-r1"
+"KH_JOB": "perf-s1"
 }
 },
 {
-"name": "raidmap-r1__youdu_1",
+"name": "perf-s1__a",
 "kind": "py",
-"file": "raidmap-r1/reach.py",
+"file": "perf-s1/load.py",
 "args": [
-"youdu",
+"4g",
+"bell,raid_youdu,ks_xiong"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-s1"
+}
+},
+{
+"name": "perf-s1__wk",
+"kind": "py",
+"file": "perf-s1/load.py",
+"args": [
+"4g",
+"marsh,pine",
+"webkit"
+],
+"sec": 90,
+"webkit": true,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-s1"
+}
+},
+{
+"name": "perf-s1__wkf",
+"kind": "py",
+"file": "perf-s1/first.py",
+"args": [
+"4g",
+"webkit"
+],
+"sec": 40,
+"webkit": true,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-s1"
+}
+},
+{
+"name": "level3-d1__seal_warrior",
+"kind": "py",
+"file": "level3-d1/n.py",
+"args": [
+"{\"cls\": \"warrior\", \"fac\": \"seal\", \"tree\": 1, \"goal\": 20, \"log\": 1}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-d1"
+}
+},
+{
+"name": "level3-d1__seal_priest",
+"kind": "py",
+"file": "level3-d1/n.py",
+"args": [
+"{\"cls\": \"priest\", \"fac\": \"seal\", \"tree\": 0, \"goal\": 20, \"log\": 1}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-d1"
+}
+},
+{
+"name": "level3-d1__star_mage",
+"kind": "py",
+"file": "level3-d1/n.py",
+"args": [
+"{\"cls\": \"mage\", \"fac\": \"star\", \"tree\": 0, \"goal\": 20, \"log\": 1}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-d1"
+}
+},
+{
+"name": "level3-d1__star_rogue",
+"kind": "py",
+"file": "level3-d1/n.py",
+"args": [
+"{\"cls\": \"rogue\", \"fac\": \"star\", \"tree\": 0, \"goal\": 20, \"log\": 1}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-d1"
+}
+},
+{
+"name": "asset-keys__five-ruins",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "five",
+"dg": "ruins"
+},
+"sec": 15,
+"ver": "n"
+},
+{
+"name": "asset-keys__five-xiong",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "five",
+"dg": "xiong"
+},
+"sec": 15,
+"ver": "n"
+},
+{
+"name": "asset-keys__five-xuangong",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "five",
+"dg": "xuangong"
+},
+"sec": 15,
+"ver": "n"
+},
+{
+"name": "asset-keys__five-liubo",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "five",
+"dg": "liubo"
+},
+"sec": 15,
+"ver": "n"
+},
+{
+"name": "asset-keys__five-tiangui",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "five",
+"dg": "tiangui"
+},
+"sec": 15,
+"ver": "n"
+},
+{
+"name": "asset-keys__ks-ruins",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "ks",
+"dg": "ruins"
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "asset-keys__ks-xiong",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "ks",
+"dg": "xiong"
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "asset-keys__ks-xuangong",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "ks",
+"dg": "xuangong"
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "asset-keys__ks-liubo",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "ks",
+"dg": "liubo"
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "asset-keys__ks-tiangui",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "ks",
+"dg": "tiangui"
+},
+"sec": 40,
+"ver": "n"
+},
+{
+"name": "asset-keys__raid-youdu",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "raid",
+"dg": "youdu",
+"h": 1
+},
+"sec": 60,
+"ver": "n"
+},
+{
+"name": "asset-keys__raid-tianqing",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "raid",
+"dg": "tianqing",
+"h": 1
+},
+"sec": 60,
+"ver": "n"
+},
+{
+"name": "asset-keys__raid-night",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-keys_keys.js"
+],
+"arg": {
+"kind": "raid",
+"dg": "night",
+"h": 1
+},
+"sec": 60,
+"ver": "n"
+},
+{
+"name": "raid-p1__t_tuo_1",
+"kind": "py",
+"file": "raid-p1/mech.py",
+"args": [
+"t_tuo",
 "1",
-"3"
+"mage",
+2,
+"844",
+"390"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-r1"
+"KH_JOB": "raid-p1"
 }
 },
 {
-"name": "raidmap-r1__youdu_2",
+"name": "raid-p1__tq_ge_1",
 "kind": "py",
-"file": "raidmap-r1/reach.py",
+"file": "raid-p1/mech.py",
 "args": [
+"tq_ge",
+"1",
+"warrior",
+0,
+"844",
+"390"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-p1"
+}
+},
+{
+"name": "raid-p1__nt_witch_1",
+"kind": "py",
+"file": "raid-p1/mech.py",
+"args": [
+"nt_witch",
+"1",
+"rogue",
+1,
+"844",
+"390"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-p1"
+}
+},
+{
+"name": "asset-try__south-bell-ph",
+"kind": "py",
+"file": "asset-try/scan.py",
+"args": [
+"south",
+"bell",
+"ph"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-try"
+}
+},
+{
+"name": "asset-try__ks-xiong-ph",
+"kind": "py",
+"file": "asset-try/scan.py",
+"args": [
+"ks",
+"xiong",
+"ph"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-try"
+}
+},
+{
+"name": "asset-try__ridge-youshan-cloud-ph",
+"kind": "py",
+"file": "asset-try/scan.py",
+"args": [
+"ridge",
+"youshan-cloud",
+"ph"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-try"
+}
+},
+{
+"name": "asset-try__raid-youdu-ph",
+"kind": "py",
+"file": "asset-try/scan.py",
+"args": [
+"raid",
 "youdu",
-"2",
-"3"
+"ph"
 ],
-"sec": 120,
+"sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-r1"
+"KH_JOB": "asset-try"
 }
 },
 {
-"name": "raidmap-r1__tianqing_0",
+"name": "raid-f1__f1_844",
 "kind": "py",
-"file": "raidmap-r1/reach.py",
-"args": [
-"tianqing",
-"0",
-"3"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-r1"
-}
-},
-{
-"name": "raidmap-r1__tianqing_1",
-"kind": "py",
-"file": "raidmap-r1/reach.py",
-"args": [
-"tianqing",
-"1",
-"3"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-r1"
-}
-},
-{
-"name": "raidmap-r1__tianqing_2",
-"kind": "py",
-"file": "raidmap-r1/reach.py",
-"args": [
-"tianqing",
-"2",
-"3"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-r1"
-}
-},
-{
-"name": "raidmap-r1__night_0",
-"kind": "py",
-"file": "raidmap-r1/reach.py",
-"args": [
-"night",
-"0",
-"5"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-r1"
-}
-},
-{
-"name": "raidmap-r1__night_1",
-"kind": "py",
-"file": "raidmap-r1/reach.py",
-"args": [
-"night",
-"1",
-"5"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-r1"
-}
-},
-{
-"name": "raidmap-r1__night_2",
-"kind": "py",
-"file": "raidmap-r1/reach.py",
-"args": [
-"night",
-"2",
-"5"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-r1"
-}
-},
-{
-"name": "raidmap-r1__night_3",
-"kind": "py",
-"file": "raidmap-r1/reach.py",
-"args": [
-"night",
-"3",
-"5"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-r1"
-}
-},
-{
-"name": "raidmap-r1__night_4",
-"kind": "py",
-"file": "raidmap-r1/reach.py",
-"args": [
-"night",
-"4",
-"5"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-r1"
-}
-},
-{
-"name": "raid-mt__t_0",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiqu.抵角",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.反刍·鼓点",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_fei.枯地",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_lei.乘风",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_lei.羽烬",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_hundun.窍震",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_hundun.张口",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chiyou.跟车",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taowu.铁桩回弹",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_siren.接唱",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_tuo.回鼓",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_gonggong.倒灌",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_1",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chiyou.归车位",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_ge.护旗",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_gargoyle.碎岩共振",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.颚鳞",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.龙息",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_gargoyle.双坦分拉",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_fei.疫潮",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_zhurong.熔核",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiqu.顶角",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_gargoyle.石翼夹击",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_gonggong.倒卷天河",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_gonggong.放柱",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_2",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_zhurong.焚天",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.虹吸",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_rider.亡骑横贯",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_hundun.裂窍",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_gargoyle.俯冲",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.入腹",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chiyou.百兵归阵",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_wolf.追猎",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_king.影卫",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.空腹震",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_fei.疫云",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.撕裂换坦",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_3",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.翼根",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_witch.守镜心",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_rider.亡兵",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_kunpeng.潮汐回卷",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_zhurong.焚心",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_fei.瘟风",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiangliu.毒脉",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.胃结",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_gargoyle.石翼风暴",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_hundun.怒视",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_witch.银镜",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiangliu.毒涎",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_4",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_fei.孢潮",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_hundun.凿窍",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_witch.棱光",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.裂隙",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_gonggong.避洪水",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_king.篡位",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.撑颚",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_witch.拾镜片",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_qiongqi.噬义",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiqu.倒树",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_kunpeng.坠海",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.咀嚼",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_5",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chiyou.雾散伏兵",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_yong.端水",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.反刍·自号",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_zhurong.熔炉沸腾",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_rider.幽骑冲锋",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_rider.亡骑回斩",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiangliu.封断颈",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_qiongqi.扑食",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_zhurong.砧台",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_qiongqi.换圈",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_witch.万镜回响",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiangliu.噬咬首",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_6",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.猩红追刺",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_king.拉离影卫",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_yong.四目",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.爪击横扫",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.涌酸",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_gonggong.换边浪",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiangliu.万毒齐发",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_ge.断戟",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_wolf.幼狼",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taowu.凶顽",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_ge.裂阵斩",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_witch.镜片残像",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_7",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_siren.修女",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.接晨光",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.反刍·乘风",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_kunpeng.连线",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_king.补截",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_kunpeng.抖翅",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_yong.烙印",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.引爪",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chen.回流",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.拦血",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiangliu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiangliu.领唱",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_lei.双首齐啄",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_8",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "tianqing",
-"boss": "tq_zhurong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_zhurong.熔核余烬",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taowu.铁链",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chen.逆流滩",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taowu.拉链",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_gonggong.触柱",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chen.染血",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.黑焰",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taotie",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taotie.反刍·疫潮",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.碎甲换坦",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_ge.斩将",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.逆流",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chen.击杀顺序",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_9",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_tuo.记鼓点",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "priest",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_siren.断音",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chiyou",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chiyou.夺兵器",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_wolf.结阵",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_witch",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_witch.倒影反刺",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_yong.蒸泉",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chen.三坛共鸣",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_siren.安魂",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chen.沉水",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.拉锁链",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiqu.踏林",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_yong.自号",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_10",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_king.截星",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_wolf.残月旧印",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_chen",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_chen.同源分拉",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_fei.腐蹄",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_lei",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_lei.交剪",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_rider",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_rider.锁魂",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_fei",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_fei.疫角",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_dragon",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_dragon.救人",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_siren.祷词",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_kunpeng.碎冰溺水",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_hundun",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_hundun.闻声",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_tuo.小鼍",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_11",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_wolf.嗜血反扑",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_qiongqi.嗅血",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_kunpeng",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_kunpeng.断翼冰潮",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_tuo.鼓槌回扫",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_wolf",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_wolf.月痕",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_count",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_count.血池",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_qiongqi.狡",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taowu.碎骨",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_xiqu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_xiqu.林海震荡",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_siren",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_siren.合唱",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_tuo",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_tuo.红鼓",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_gonggong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_gonggong.水涡",
-"who": "crew"
-}
-}
-]
-},
-"sec": 62,
-"ver": "n"
-},
-{
-"name": "raid-mt__t_12",
-"kind": "raw",
-"js": [
-"raid.js",
-"q_raid-mt_rdm.js"
-],
-"arg": {
-"com": {},
-"cells": [
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_qiongqi.狩猎反扑",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_king",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_king.窃星回响",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_qiongqi",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_qiongqi.恶赏",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_taowu",
-"cls": "warrior",
-"ti": 0,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_taowu.断骨",
-"who": "crew"
-}
-},
-{
-"dg": "night",
-"boss": "nt_gargoyle",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T3",
-"core": 2,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "nt_gargoyle.石甲",
-"who": "crew"
-}
-},
-{
-"dg": "youdu",
-"boss": "t_yong",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T1",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "t_yong.烈日",
-"who": "crew"
-}
-},
-{
-"dg": "tianqing",
-"boss": "tq_ge",
-"cls": "mage",
-"ti": 2,
-"n": [
-0,
-1
-],
-"gear": "T2",
-"core": 1,
-"comt": 1,
-"up": 0,
-"heroic": true,
-"master": 6,
-"err": 0,
-"k": [
-1,
-1,
-1
-],
-"rage": 0,
-"tag": "try",
-"cup": 1,
-"kb": 1,
-"abl": {
-"m": "tq_ge.铁甲弩车",
-"who": "crew"
-}
-}
-]
-},
-"sec": 36,
-"ver": "n"
-},
-{
-"name": "feel-1__lay_a",
-"kind": "py",
-"file": "feel-1/lay.py",
+"file": "raid-f1/flow1.py",
 "args": [
 "844",
-"390",
-"waste",
-"five"
+"390"
 ],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-1"
+"KH_JOB": "raid-f1"
 }
 },
 {
-"name": "feel-1__lat_mage",
+"name": "raid-f1__f1_667",
 "kind": "py",
-"file": "feel-1/lat.py",
+"file": "raid-f1/flow1.py",
 "args": [
-"mage",
-"0"
+"667",
+"375"
 ],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-1"
+"KH_JOB": "raid-f1"
+}
+},
+{
+"name": "raid-f1__f2_844",
+"kind": "py",
+"file": "raid-f1/flow2.py",
+"args": [
+"844",
+"390"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f1"
+}
+},
+{
+"name": "raid-f1__f2_1180",
+"kind": "py",
+"file": "raid-f1/flow2.py",
+"args": [
+"1180",
+"820"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f1"
+}
+},
+{
+"name": "raid-f1__f3_youdu_N",
+"kind": "py",
+"file": "raid-f1/flow3.py",
+"args": [
+"youdu",
+"0",
+"844",
+"390"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f1"
+}
+},
+{
+"name": "raid-f1__f3_night_H",
+"kind": "py",
+"file": "raid-f1/flow3.py",
+"args": [
+"night",
+"1",
+"844",
+"390"
+],
+"sec": 180,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f1"
+}
+},
+{
+"name": "raid-f1__f3_tianqing_N",
+"kind": "py",
+"file": "raid-f1/flow3.py",
+"args": [
+"tianqing",
+"0",
+"844",
+"390"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f1"
+}
+},
+{
+"name": "level3-w0__m",
+"kind": "py",
+"file": "level3-w0/web.py",
+"args": [
+"{\"cls\": \"mage\", \"fac\": \"star\", \"sex\": \"female\", \"tree\": 0, \"goal\": 10, \"log\": 0, \"dgs\": [[8, \"ruins\"]], \"wall\": 420}"
+],
+"sec": 300,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-w0"
+}
+},
+{
+"name": "raidmap-t1__west",
+"kind": "py",
+"file": "raidmap-t1/transit.py",
+"args": [
+"west"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-t1"
+}
+},
+{
+"name": "raidmap-t1__east",
+"kind": "py",
+"file": "raidmap-t1/transit.py",
+"args": [
+"east"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-t1"
+}
+},
+{
+"name": "raidmap-t1__lift",
+"kind": "py",
+"file": "raidmap-t1/transit.py",
+"args": [
+"lift"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-t1"
+}
+},
+{
+"name": "raidmap-t1__bridge",
+"kind": "py",
+"file": "raidmap-t1/transit.py",
+"args": [
+"bridge"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-t1"
+}
+},
+{
+"name": "raidmap-t1__dawn",
+"kind": "py",
+"file": "raidmap-t1/transit.py",
+"args": [
+"dawn"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-t1"
+}
+},
+{
+"name": "raidmap-t1__gates",
+"kind": "py",
+"file": "raidmap-t1/transit.py",
+"args": [
+"gates"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-t1"
 }
 }
 ]
