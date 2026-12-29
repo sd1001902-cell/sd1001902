@@ -196,7 +196,7 @@ function trial(){
     for(const i of carried){const r=khRelPerson(CH,W.P[i]);check.ok(r&&JSON.stringify(r).includes('carry'),'故交录记了带人')}
     check.ok(SOC.q.some(q=>carried.includes(q.s)),'被带的人过一会儿在频道里道谢');
   }else check.equal(CH.ksCarry|0,carry0,'没人比自己低很多就不算带人');
-  last.fn[0]();check.equal(G,null);
+  last.fn[0]();check.ok(khTownField(G)&&G.pine.nativeGame===G);
 
   // 称号：带人五十次
   const lowP=on.filter(x=>x.o.score<800).slice(0,2).map(x=>x.p);
@@ -282,7 +282,7 @@ function trial(){
     check.equal(khGuildIl(u.gear.guildBase.eq),socIl(W.P[i],LV_CAP),'自己选的成员带真实装等进本');
     check.equal(u.il,khGuildIl(u.gear.eq));check.ok(u.il>=socIl(W.P[i],LV_CAP));
   }
-  last={fn:[]};enterCity();check.equal(G,null);
+  last={fn:[]};enterCity();check.ok(khTownField(G)&&G.pine.nativeGame===G);
 
   // 下周：被踢的人有的来道歉（再申请时标着「练好了」），有的就算了
   clock.now+=7*864e5;KS_SOC.ak='';KS_SOC.gk='';
@@ -383,10 +383,10 @@ const math=Object.create(Math);let seed=4111;
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const clock={now:new Date(2027,0,6,20,30).getTime()};      // 周三晚上八点半
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},textContent:'',innerHTML:'',
-  insertBefore(){},appendChild(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
+  insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
   insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
 const document={hidden:true,head:{appendChild(){},insertAdjacentHTML(){}},createElement:()=>el(),querySelector:()=>el(),querySelectorAll(){return []}};
-const env={check:assert,console,Math:math,localStorage,clock,out:(...a)=>console.log(...a),performance:{now:()=>0},
+const env={setTimeout,clearTimeout,Image:class{set src(v){this.naturalWidth=this.naturalHeight=64;this.complete=true;this.onload?.()}},clearInterval(){},check:assert,console,Math:math,localStorage,clock,out:(...a)=>console.log(...a),performance:{now:()=>0},
   Date:class extends Date{constructor(...args){super(...(args.length?args:[clock.now]))}static now(){return clock.now}},
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},document};
 const run=fn=>new Script(js.replace('/* party05-end */',()=>'('+fn.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});

@@ -1,5 +1,10 @@
 // 05 临时换机和文件备份。长期云存档独立使用 save/cloud.js。
 const KH_RELAY='https://kaihuang-05-transfer.exactbow2048.chatgpt.site/v1/transfer';
+// 临时码由玩家主动申请。每次发送都先说明中转服务和范围，无法确认时保留本机文件选项。
+function khConfirmTransfer(){
+  if(typeof window.confirm!=='function')return false;
+  return window.confirm('生成临时换机码需要把全部角色的加密存档发送到中转站。\n'+KH_RELAY+'\n仅本次发送。请保管好换机码。取消后可选择本机文件备份。\n同意发送吗？')===true;
+}
 const KH_PRIOR=SAVE_KEY+'_previous',KH_CODEBOOK='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const KH_RAW_MAX=8*1024*1024, KH_FILE_MAX=12*1024*1024;
 function khBytes(text){return new TextEncoder().encode(text)}
@@ -215,7 +220,7 @@ function khInstallSave(save,cloudMeta=null,automatic=false){
   const backup=khDiskFailed&&SAVE.chars.length?start:prior?.chars?.length?old:null;
   function commit(){
     if(khOtherSave()||old!==khDiskRaw||start!==khSerialize(SAVE)||localStorage.getItem(KC_META)!==bound||
-      automatic&&(G||document.hidden||khWorking||KC.review||KH_AUTO_BUSY))throw Error('进度刚刚有变化，请重新核对');
+      automatic&&(kcScene()||document.hidden||khWorking||KC.review||KH_AUTO_BUSY||khDraft||khOffering))throw Error('进度刚刚有变化，请重新核对');
     try{
       if(backup&&!khUseArchive()){
         write(KH_PRIOR,backup);

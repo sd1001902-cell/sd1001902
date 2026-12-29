@@ -34,9 +34,9 @@ function run(mode){
     popup=(t,html)=>{panels++;title=t;summary=html};
     render=drawHud=drawChatHud=keyInput=hudMeta=uiShow=()=>{};
     drainEvents=g=>{g.ev.length=0};
-    SCREEN='play';PAUSED=false;LAST=0;
+    CV={width:864,height:400};SCREEN='play';PAUSED=false;LAST=0;
     for(let i=1;i<=50000 && !panels;i++)frame(i*20);
-    check.equal(panels,1);check.equal(title,g.dg.n+' · 打通了');check.equal(g.result,'win');
+    check.deepEqual(khFaults(),[]);check.equal(panels,1);check.equal(title,g.dg.n+' · 打通了');check.equal(g.result,'win');
     check.match(summary,/自动掷点/);
     const bosses=g.dg.stages.filter(s=>s.boss);
     check.equal(g.five.receipts.length,bosses.length);
@@ -70,7 +70,7 @@ function run(mode){
     // 同一首领、同一内容，旧箱属于上次存档，不能接管其选择。
     if(mode==='restored')CH.khLoot=JSON.parse(JSON.stringify(CH.khLoot));
     show(mode==='mismatch'?'golem':boss);
-    check.equal(done,0);check.equal(panels,1);check.ok(PAUSED);
+    check.equal(done,0);check.deepEqual(khFaults(),[]);check.equal(panels,1);check.ok(PAUSED);
     check.equal(buttons.map(b=>b.t).join('/'),'需求/贪婪/放弃');
     const box=CH.khLoot[0],[first,next]=box.rolls;
     check.equal(box.index,1);check.equal(first.rolls.find(x=>x.me).choice,'greed');check.equal(first.claim,'bag');

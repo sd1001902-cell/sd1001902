@@ -58,7 +58,7 @@ const South=(()=>{
     if(!unlocked())return;
     if(Capital.active())return Capital.service(action);
     d.ui.close();d.stop();d.save();
-    PAUSED=true;return $('#sp-shop').onclick()
+    PAUSED=true;if(action==='mount')return khMountPage(()=>{PAUSED=false;ACC=0;uiShow('')},'horse');return $('#sp-shop').onclick()
   }
   function ship(){
     if(!unlocked())return;

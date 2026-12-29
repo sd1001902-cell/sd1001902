@@ -20,12 +20,12 @@ const PineRender=(()=>{
     const x=cam.x,y=cam.y,w=LW/a.sx,h=LH/a.sy,p=d.p;
     a.people.length=a.props.length=0;
     const small=DArt.preload(d.zone),m=DT.maps[d.zone],waste=d.zone==='waste';
-    a.ready=PineView.ready();
-    if(!a.ready){
+    const detailed=PineView.ready(d.zone);
+    a.ready=true;
+    if(!detailed){
       DArt.rect(c,0,0,LW,LH,waste?'#444650':'#223632');
       if(small.naturalWidth&&small.complete!==false)c.drawImage(small,a.ox,a.oy,a.sx*m.w,a.sy*m.h);
       else txt(c,'正在前往'+g.zone.n,LW*.5,LH*.36,'600 16px '+FONT,'#f8e8bd','center',3);
-      return
     }
     // 边缘的大图块比整图多出一圈延展地表。在其下载完成前预填，防止出现黑边。
     if(x<0||x+w>m.w||y<0||y+h>m.h)DArt.rect(c,0,0,LW,LH,waste?'#595850':'#344c2b');
@@ -33,8 +33,10 @@ const PineRender=(()=>{
     c.imageSmoothingEnabled=true;
     const f=d.fight.info();
     a.battle=f.battle;
-    PineView.land(c,x,y,w,h);PineView.runWater(c,d,x,y,w,h);
-    PineView.objects(c,d,f,x,y,w,h,a.props);
+    if(detailed){
+      PineView.land(c,x,y,w,h);PineView.runWater(c,d,x,y,w,h);
+      PineView.objects(c,d,f,x,y,w,h,a.props)
+    }
     const q=d.q||d.story.info();
     const aim=dGoal(d,q?.zone,q?.at);
     if(!d.weak&&!waste){
@@ -97,6 +99,8 @@ const PineRender=(()=>{
   function marks(c,g){
     const d=g.pine,a=d.nativeArt;
     if(!a.ready)return;
+    const pct=PineView.percent();
+    if(pct<100)txt(c,(navigator.onLine===false?'离线简图':'场景载入 '+pct+'%'),LW/2,SAFE.t+16,'600 12px '+FONT,'#ffedb8','center',3);
     const t=d.t;
     // 同一侧按脚底弧线对齐姓名。与地图、触摸都使用同一组接待坐标。
     if(!a.battle)for(const n of a.people){

@@ -17,7 +17,7 @@ const run=(expected,...opts)=>{
   } else assert.equal(result.status,0,result.stderr);
 };
 try {
-  for (const p of ['src','build.cjs']) fs.cpSync(path.join(base,p),file(p),{recursive:true});
+  for (const p of ['src','chapters','art','build.cjs']) fs.cpSync(path.join(base,p),file(p),{recursive:true});
   run(null);
   const html=read('index.html');
   assert.ok(html.equals(fs.readFileSync(path.join(base,'index.html'))),'源码与发布文件不一致');

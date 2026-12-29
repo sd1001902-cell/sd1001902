@@ -93,7 +93,7 @@ function khUtility(ch,kind,arg){
     const cost=arg===48?20000:80000;if(ch.gold<cost)return false;
     ch.gold-=cost;ch.khBagCap=arg+24;return true;
   }
-  if(kind==='stone'&&ksOpen(ch)&&ch.keystone?.dg===arg&&ch.gold>=5000&&!(typeof G!=='undefined'&&G)){
+  if(kind==='stone'&&ksOpen(ch)&&ch.keystone?.dg===arg&&ch.gold>=5000&&!(typeof G!=='undefined'&&G&&khTownBusy(G))){
     const list=KS_DG.filter(d=>d!==arg);
     ch.keystone={...ch.keystone,dg:list[Math.floor(MRND()*list.length)]};ch.gold-=5000;return true;
   }
@@ -153,7 +153,7 @@ function khWorkshop(tab='tidy',tier=1){
     const price=cap===48?20000:80000;
     body=btn('bag',cap>=96?'背包已满级':'扩到 '+(cap+24)+' 格 · '+num(price)+' 金',cap>=96||ch.gold<price)+
       btn('dawn',ch.khDawn?'已解锁曙金染色':'曙金染色 · 30,000 金',ch.khDawn||ch.gold<30000)+
-      btn('stone','镇石随机换本 · 5,000 金',!!G||!ch.keystone||ch.gold<5000)+
+      btn('stone','镇石随机换本 · 5,000 金',khTownBusy(G)||!ch.keystone||ch.gold<5000)+
       '<div class="note">染色在角色的幻化页使用。回城后可将镇石换到另一个随机秘境，层数不变。'+(ch.keystone?'当前 '+esc(ksDgN(ch.keystone.dg))+' +'+ch.keystone.lv:'')+'</div>';
   }
   popup('行囊整理',h+'<div class="scroll" style="max-height:min(158px,38vh);touch-action:pan-x pan-y">'+body+'</div></div>',actions);

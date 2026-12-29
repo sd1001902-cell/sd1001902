@@ -43,18 +43,18 @@ function exercise(){
   check.equal(ksSeason(ksWeekN()),null);
 
   // 层数缩放：血量每层按 twLevelHp 涨、伤害每层乘 grow，五个本各自有限时
-  const g2=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:2}}), g6=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:6}}), hg=twLevelHp(KS_MIN+1)/twLevelHp(KS_MIN);
+  const g2=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:2}}), g6=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:6}}), hg=twLevelHp(KS_MIN+1)/twLevelHp(KS_MIN),ratio=1.069**3*1.05;
   check.ok(hg>1&&hg<=KH_KEYSTONE.grow,'血量每层涨得不比伤害快');
-  check.ok(Math.abs(g6.hpT/g2.hpT-hg**4)<1e-9);
+  check.ok(Math.abs(g6.hpT/g2.hpT-ratio)<1e-9);
   check.ok(Math.abs(g6.ks.dmgK/g2.ks.dmgK-KH_KEYSTONE.grow**4)<1e-9);
-  check.ok(Math.abs(g6.ks.sc-hg**4)<1e-9&&Math.abs(ksNeedK(g6)-hg**-2)<1e-9,'打够多少血的门槛按层数开根号涨');
+  check.ok(Math.abs(g6.ks.sc-ratio)<1e-9&&Math.abs(ksNeedK(g6)-1/Math.sqrt(ratio))<1e-9,'打够多少血的门槛按层数开根号涨');
   check.equal(ksNeedK(newDungeon(ps,'xiong',7,{})),1,'普通本门槛不变');
   const hp=g=>g.units.filter(u=>u.team===1).map(u=>u.hpMax);
   // 6 层小怪在原曲线上叠加 5 至 10 层的第一档插值，2 层不变。
   const [lo,hi]=[5,10].map(lv=>TW_PRESSURE.find(row=>row[0]===lv)[1]),extra=lo+(hi-lo)/5;
   check.ok(lo>=1&&hi>lo);check.equal(twPressure(2)[1],1);
   check.ok(Math.abs(twPressure(6)[1]-extra)<1e-9);
-  hp(g6).forEach((v,i)=>check.ok(Math.abs(v/hp(g2)[i]-hg**4*extra)<.001,'第 '+i+' 只怪血量没按层数涨'));
+  hp(g6).forEach((v,i)=>check.ok(Math.abs(v/hp(g2)[i]-ratio*extra)<.001,'第 '+i+' 只怪血量没按层数涨'));
   check.equal(g2.dg.lv,LV_CAP);check.ok(!DUNGEON.xiong.ks,'不改原来的五人本');
   for(const id of KS_DG)check.ok(ksLimit(id)>0);
 

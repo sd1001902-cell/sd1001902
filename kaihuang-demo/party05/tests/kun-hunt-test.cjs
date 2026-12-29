@@ -40,6 +40,10 @@ function hunt(){
       bpBegin(G,b);
       const st=G.bp,a=b.arena,place=(u,t,r)=>Object.assign(u,tqPlanKit.pt(a,t,r));
       check.equal(st.leaps,n-1);
+      // 此处只推进首领机制，队友的治疗 AI 不运行。波间对存活者补血，
+      // 不消除霜痕、坠海记录、乘浪标记或复活死者。波内伤害、自救与连续犯错照常测。
+      if(n>1)for(const u of G.party)if(u.alive)healU(G,G.player,u,u.hpMax,1);
+      check.ok(G.player.alive,'本波开始前角色死亡');
       for(const p of G.party)place(p,0,210);
       const step=()=>{G.t+=TICK;bpTick(G,TICK)};
       for(let i=0;i<730&&!st.dive;i++)step();

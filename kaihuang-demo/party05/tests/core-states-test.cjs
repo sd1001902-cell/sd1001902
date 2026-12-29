@@ -65,9 +65,19 @@ function checkCore(){
       if(i%Math.round(.8/TICK)===0){
         // 盾有的只磨掉一点，有的一下打碎
         const smash=i%Math.round(4.8/TICK)===0;
-        G.pull=true;for(const u of G.party)dealDmg(G,b,u,smash&&u.shield>0?u.shield*1.5+u.hpMax*.02:u.hpMax*(u===p?.09:.04),{melee:1,phys:1});
+        G.pull=true;
+        for(const u of G.party){
+          // 只打穿护盾。大盾若按首领攻击力再次放大，溢出伤害会团灭并关闭战斗 HUD。
+          if(smash&&u.shield>0)dealDmg(G,b,u,u.shield+u.hpMax*.02,{raw:1});
+          else dealDmg(G,b,u,u.hpMax*(u===p?.09:.04),{melee:1,phys:1});
+        }
+        assert.equal(G.state,'play',key+' 承伤场景意外结束');
         for(const u of G.party){u.hp=Math.max(1,u.hpMax*(u===p?Math.max(.5,p.hp/p.hpMax):.42));u.alive=true}
         if(MAIN[key]==='壁垒')p.x=p.px=b.x-60
+      }
+      // 神圣屏障要求单体庇护被敌人击破后再次主动施放；群体治疗不触发。
+      if(key==='priest1'&&!p.cast&&p.gcd<=0&&!(p.cds.p_ward>0)){
+        p.ftarget=p.id;castSk(G,p,'p_ward')
       }
       if(p.gcd<=0&&!p.cast)botAct(G,p,b,foes,true);
       tickG(G);G.ev.length=0;

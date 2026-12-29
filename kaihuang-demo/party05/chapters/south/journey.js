@@ -50,7 +50,23 @@ function dNew(ch,host){
  d.stop=()=>{d.road=[];d.roadIdx=0;d.trip=null;d.joy=null;p.moving=false};
  // 松风村的步幅按原世界坐标计算，不跟随画质、帧率或镜头缩放改变。
  d.moveSpeed=battle=>d.nativeGame?d.nativeGame.player.spd/d.K:s.walk?32:55;
- d.save=()=>{d.friends?.save();Object.assign(s,{x:p.x,y:p.y,hp:p.hp,mode:d.mode,zone:d.zone});d.saveIn=8;host.store(d)};
+ d.save=()=>{
+   d.friends?.save();
+   Object.assign(s,{x:p.x,y:p.y,hp:p.hp,mode:d.mode,zone:d.zone});
+   const town=d.nativeGame&&khTownField(d.nativeGame);
+   const periodic=town&&d.saveIn<=0;
+   d.saveIn=town?45:8;
+   // 离城、办理服务和任务结算仍立即落盘。静止时合并重复写入，保留在线心跳。
+   if(periodic&&!khDiskFailed&&khDiskRaw&&Date.now()-ch.last<240000){
+     const last=JSON.parse(khDiskRaw).chars?.[SAVE.cur];
+     if(last&&last.id===ch.id&&last.southV1?.zone===s.zone&&last.southV1.x===s.x&&last.southV1.y===s.y&&
+        kcProgressText({chars:[last]})===kcProgressText(JSON.parse(khSerialize({chars:[ch]})))){
+       if(KC.active&&KC.meta&&!KC.busy)kcQueue();
+       return
+     }
+   }
+   host.store(d)
+ };
  d.toast=str=>{if(!str)return;if(d.nativeGame&&!d.headless)toast(String(str));d.notice=String(str);d.noticeEnd=d.t+3.2;d.fresh=0};
  d.guide=str=>{d.guideText=str;d.guideEnd=d.t+5;d.fresh=0};
  d.fx=(x,y,text,color='#ffefc2')=>{if(d.fxs.length>22)d.fxs.shift();d.fxs.push({x,y,text,color,t:d.t})};

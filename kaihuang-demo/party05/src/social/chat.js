@@ -398,10 +398,10 @@ function socCard(i) {
 /* ================= 每秒一下：跑模拟、刷新看得见的地方 ================= */
 function socSaveQuiet() { if(typeof khWriteDisk==='function')return khWriteDisk() }      // 只写存档，不碰 CH.last（不然后台挂着也算在线，离线挂机就没了）
 function socUiTick() {
-  if(KH_AUTO_BUSY)return;
+  if(KH_AUTO_BUSY||typeof KC!=='undefined'&&(KC.checking||KC.applying||KC.leaving))return;
   if (typeof document !== 'undefined' && document.hidden) return; if (!CH) return;
   // 跨日时先保留当前队伍占用，等回城再补日程，避免开团途中集中计算离线天数。
-  if(G&&SAVE.soc?.life&&SAVE.soc.d<socDayN(socNow())){khAutoOccupied(CH.guild,socNow());return}
+  if(G&&khTownBusy(G)&&SAVE.soc?.life&&SAVE.soc.d<socDayN(socNow())){khAutoOccupied(CH.guild,socNow());return}
   if (!SOCU.warm[CH.fac]) socEnsure(); socTick();
   if (SCREEN === 'soc' && $('#slog')) {socLogFill(false);socRefreshParty()}
   if(!G&&(SCREEN==='city'||SCREEN==='soc')){
@@ -410,7 +410,7 @@ function socUiTick() {
     if(gate)gate.classList.toggle('dot',khRelUnread());
   }
   if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', !!(khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow()))) }
-  if ((SOCU.saveT = (SOCU.saveT || 0) + 1) % 30 === 0) socSaveQuiet();
+  if ((SOCU.saveT = (SOCU.saveT || 0) + 1) % 30 === 0&&(!G||khTownBusy(G))) socSaveQuiet();
 }
 if (typeof window !== 'undefined') { setInterval(() => { try { socUiTick() } catch (e) { console.error(e) } }, 1000); window.addEventListener('keydown', e => { if (e.key === 'Escape' && SCREEN === 'soc') { const c = $('#soc-card'); if($('#kh-invite'))$('#kh-invite').remove();else if (c && c.classList.contains('on')) c.classList.remove('on'); else closeSoc() } }) }
 /* ================= 战斗界面：左边一条很淡的最新消息 + 小气泡 ================= */

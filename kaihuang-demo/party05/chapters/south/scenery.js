@@ -2,10 +2,9 @@
 const DArt=(()=>{
  const images=new Map(),looks=new Map(),frames=new Map(),mobs=new Map(),faceCache=new Map();
  function preload(z){
-    if(images.has(z))return images.get(z)
-
-    const img=new Image();img.decoding='async';img.src='art/'+z+'.webp'+(z==='pine'?'?v=3':z==='peach'?'?v=6':'?v=7');images.set(z,img);
-    return img
+    if(!images.has(z))images.set(z,new Image());
+    const img=ChapterArt.background(images.get(z),'art/'+z+'.webp',true);
+    return img.naturalWidth?img:ChapterArt.preview(z)||img
  }
  const labels=new Map();
  function bubble(c,s,x,y,size,color,align='center',stroke=true){

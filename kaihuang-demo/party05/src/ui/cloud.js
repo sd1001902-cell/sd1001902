@@ -44,7 +44,7 @@ function kcCover(id,content){
   document.body.appendChild(cover);return cover;
 }
 function kcPrompt(){
-  if(!KC.prompt||document.hidden||G||KH_AUTO_BUSY||khWorking||KC.review||KC.checking||KC.leaving||
+  if(!KC.prompt||document.hidden||kcScene()||KH_AUTO_BUSY||khWorking||KC.review||KC.checking||KC.leaving||
      document.getElementById?.('kh-cloud-conflict'))return;
   const old=KC.upgrade&&!KC.block;
   if(!old&&!KC.block){KC.prompt=false;return}
@@ -60,7 +60,7 @@ function kcPrompt(){
       if(!kcRenew())toast('本机进度没存上，请先重新保存或导出备份');
       return;
     }
-    khPortalOpen();
+    if(khTownField(G))Capital.vault();else khPortalOpen();
     if(SCREEN!=='transfer')return;
     el.remove();kcCompare();
   };
@@ -75,6 +75,8 @@ function kcRenew(){
 }
 async function kcBeforeResume(resume,wait=3000){
   if(!KC.active||!KC.meta||KC.block||KC.review||khWorking){kcPrompt();resume();return}
+  // 锁屏、亮屏可能在同一轮请求中再次发生。只恢复最后一次要求的页面。
+  KC.onResume=resume;
   if(KC.checking)return;
   KC.checking=true;
   const el=kcCover('kh-cloud-check','正在看另一台有没有新进度…');
@@ -85,9 +87,12 @@ async function kcBeforeResume(resume,wait=3000){
       if(!KC.leaving&&!document.hidden)await khCloudSync(false,true);
     };
     await Promise.race([check(),new Promise(resolve=>{timer=setTimeout(resolve,wait)})]);
+    // 远端已核对、备份写入中时，等安装提交或回滚后再解锁，避免结算和导入互相覆盖。
+    if(KC.applying&&KC.busy)await KC.busy;
   }finally{
     clearTimeout(timer);el?.remove();KC.checking=false;
-    if(!KC.leaving&&!khOtherSave()){kcPrompt();resume()}
+    const next=KC.onResume;KC.onResume=null;
+    if(!KC.leaving&&!khOtherSave()){next();kcPrompt()}
   }
 }
 function kcProfile(s,stamp,baseline,changed){

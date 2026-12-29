@@ -292,7 +292,7 @@ function khLetterExpire(mail,now){
   return dirty;
 }
 function khLettersTick(W,now=socNow()){
-  if(!CH||G||!W||W!==SAVE.soc||!W.P?.length)return false;
+  if(!CH||G&&khTownBusy(G)||!W||W!==SAVE.soc||!W.P?.length)return false;
   const mail=khRel()?.mail||[],day=socDayN(now),dirty=khLetterExpire(mail,now);
   const last=KH_LETTER_POLL.get(CH);
   if(last!=null&&now>=last&&now-last<60000&&socDayN(last)===day)return dirty;

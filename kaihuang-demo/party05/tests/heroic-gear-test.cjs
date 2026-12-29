@@ -76,6 +76,9 @@ function run(){
       check.deepEqual(b,{cost:a.cost,next:khHeroItemId(a.next)});id=a.next;
     }
   }
+  for(const it of Object.values(ITEM).filter(it=>it.heroic&&!checked.has(it.baseId))){
+    check.ok(it.baseId&&ITEM[it.baseId],it.id);compare(it.baseId);
+  }
   check.equal(Object.values(ITEM).filter(it=>it.heroic).length,checked.size);
   for(const tier of KH_TIERS){
     const ids=bosses.map(boss=>khSetDrop(boss,ch.cls)).filter(id=>ITEM[id]?.setTier===tier);

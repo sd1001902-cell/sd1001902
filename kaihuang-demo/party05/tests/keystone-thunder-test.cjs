@@ -40,7 +40,7 @@ function probe(g,u){
   npc.kit={...kit,eq:other.eq};
   khGuildBind(u,true);
   const st=charStats(khPartyChar(u,2,npc.kit));
-  assert.equal(u.pow,st.pow*khPveK(g,st.il));
+  assert.equal(u.pow,st.pow);
   assert.equal(u.crit,st.crit);assert.equal(u.sec.speed,st.sec.speed);
   assert.notEqual(u.sec.speed,p.sec.speed);
   npc.kit=kit;khGuildBind(u,true);assert.deepEqual(snap(),original);

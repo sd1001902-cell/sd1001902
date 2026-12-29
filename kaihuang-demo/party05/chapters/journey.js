@@ -58,7 +58,8 @@ const Journey=(()=>{
      else if(['pine','peach','waste'].includes(s?.zone))CH.khWayBack={id:s.zone,x:s.x,y:s.y}
    }
    sndInit();
-   South.enter(last?.zone||city(CH),last||true)
+   South.enter(last?.zone||city(CH),last||true);
+   if(CH.khReturnNote){const note=CH.khReturnNote;delete CH.khReturnNote;saveGame();toast(note)}
  }
  function previous(){
    const id=CH?.khWayBack?.id;

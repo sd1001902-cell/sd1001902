@@ -84,6 +84,9 @@ const Capital=(()=>{
     if(!G&&CH&&SCREEN==='play')uiShow('city')
   }
 
+  function vault(){
+    if(visible()&&!khWorking&&!KH_AUTO_BUSY&&!khOtherSave())away(khPortalOpen)
+  }
   function service(kind){
     if(!visible())return;
     const g=G,d=g.pine;
@@ -140,7 +143,7 @@ const Capital=(()=>{
   }
 
   function tick(){
-    if(document.hidden||!visible()||KH_AUTO_BUSY)return;
+    if(document.hidden||!visible()||KH_AUTO_BUSY||KC.checking||KC.applying||KC.leaving)return;
     if(summary()!==stats)return refresh();
     // 原版频道已在 socUiTick 推进，此处只更新这块可见的主城工具栏。
     socStrip();khRelTick(SAVE.soc,socNow());
@@ -181,5 +184,5 @@ const Capital=(()=>{
     stats=summary();
     if(timer==null)timer=setInterval(tick,1000)
   }
-  return {active,refresh,service,suspended,settings,locals,approach,tap,street,lane}
+  return {active,refresh,service,vault,suspended,settings,locals,approach,tap,street,lane}
 })();

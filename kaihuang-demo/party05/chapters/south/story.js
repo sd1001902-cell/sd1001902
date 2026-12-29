@@ -78,7 +78,7 @@ const DawnStory=d=>{
         notes.push(ch.lv+' 级');
         if(ch.lv===2)clue('talent','天赋已开启，脱战再点',6);
         if(ch.lv===6)clue('spec','同系投满五点可定主修',6);
-        if(ch.lv===10)clue('ride','点坐骑，领青骢马',7)
+        if(ch.lv===8)clue('ride','点坐骑，领青骢马',7)
       }
     }
     if(gold){ch.gold+=gold;notes.push('金币 +'+gold)}

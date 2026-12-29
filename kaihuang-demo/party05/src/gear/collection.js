@@ -98,7 +98,7 @@ function khJournalPlaces() {
     for (const row of stages) {
       const boss=dg?row.boss:row.mob;
       if (!boss||!MOB[boss]||byBoss[boss]) continue;
-      const foe={boss,n:row.bn||MOB[boss].n.split(' · ').pop(),lv:dg?dg.lv:row.lv,place};
+      const foe={boss,n:row.bn||khFieldNames[boss]||MOB[boss].n.split(' · ').pop(),lv:dg?dg.lv:row.lv,place};
       byBoss[boss]=foe;place.foes.push(foe);
     }
     if (place.foes.length) places.push(place);
@@ -110,6 +110,8 @@ function khJournalLoot(ch,foe,party=null,heroic=false) {
   const info=khLootInfo(boss,party,ch.cls,heroic,ch), rows=[];
   for (const kind of ['sets','base','rares','legends','mounts']) {
     if (place.field && kind==='base') {
+      const extra=khFieldPrize(boss,ch.cls);
+      if(extra&&ITEM[extra])rows.push({id:extra,kind,p:hasItem(ch,extra)||ch.khStash?.some(r=>r.id===extra)?0:.15});
       const id=ELITE_DROP[boss]||MOB[boss]?.drop;
       if (ITEM[id]) rows.push({id,kind,p:hasItem(ch,id)?0:1,replace:hasItem(ch,id)});
       continue;

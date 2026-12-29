@@ -1,7 +1,7 @@
 // 原版战斗界面直接读取 HUD.map、HUD.track、HUD.mark、HUD.ctxOn。
 // 松风村只提供目标和操作回调，不另建技能、移动、选怪、装备、战斗模式或设置。
 function pineUI(g){
-  const d=g.pine,zone=g.zone, mapImage=DArt.preload(d.zone);
+  const d=g.pine,zone=g.zone; DArt.preload(d.zone);
   const modal=document.createElement('div');
   modal.hidden=true;
   modal.className='pineAtlas';
@@ -46,7 +46,12 @@ function pineUI(g){
     if(nParty!==g.party.length){nParty=g.party.length;hudLayout()}
   }
   function tint(c,m){
+    const mapImage=DArt.preload(d.zone);
     if(mapImage.naturalWidth)c.drawImage(mapImage,m.x,m.y,m.w,m.h)
+  }
+  function returning(){
+    const s=d.state.story;
+    return Capital.active()&&d.ch.lv>=10&&!d.trip&&!s.track&&(!s.i||s.i>=21)
   }
   function taskTap(p){
     const b=HUD.map,r=LW-SAFE.r,y=b.y+b.h;
@@ -54,6 +59,7 @@ function pineUI(g){
     if(!g.player.alive)return true;
     sfx('click',.6);
     if(d.trip){d.stop();d.toast('已停止寻路')}
+    else if(returning())Journey.previous()?Journey.warp('resume'):WorldAtlas.open();
     else d.track();
     d.fresh=0;return true
   }
@@ -80,6 +86,10 @@ function pineUI(g){
     HUD.mark=point&&!plaza?[point.x*d.K,point.y*d.KY]:null;
     const label=(d.trip?'赶路 · ':'')+q.title, lines=[label,...Array.from(q.desc||'').join('').match(/.{1,15}/gu)||[]];
     HUD.track=lines.slice(0,nearPlaza?2:3).map((txt,i)=>({txt,done:i===0&&d.trip}));
+    if(returning()){
+      const last=Journey.previous();HUD.mark=null;
+      HUD.track=[{txt:last?'继续探索 · '+last:'选择探索地点',done:false},{txt:last?'点此前往':'打开世界地图',done:false}]
+    }
     HUD.ctxOn=context(pl.alive?d.controls():[]);
     HUD.xp=ch.lv>=LV_CAP?null:{fr:ch.xp/xpNeed(ch.lv)};
     HUD.dotMenu=hasDot();

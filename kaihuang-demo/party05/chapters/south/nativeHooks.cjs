@@ -36,7 +36,6 @@ module.exports=({once,after,before})=>{
       return
     }`);
   after('function khFrame(now) {',`if(G?.pine?.pendingExit&&live()&&PineField.finishRoute(G.pine)){LAST=now;return}`);
-  after('function khSuspendGame(){','if(G?.pine)G.pine.save();');
   after('function startJoy(id, p) {','if(G?.pine)G.pine.stop();');
   // 原生左侧浮动摇杆原样保留，松手时只有没有产生位移的点击才可与居民交互。
   after("best=khSmallPick(G,touchX,touchY)||best;",`

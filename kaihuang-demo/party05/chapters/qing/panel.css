@@ -87,3 +87,5 @@
 .qsbar.long{width:49px}
 .qsbar.lit{background:#ffe289;box-shadow:0 0 12px #ffe38c}
 #s-ql aside{overflow:auto;touch-action:pan-y}
+
+#qloading.on{flex-direction:column;gap:14px;touch-action:manipulation;color:#fff}#qloading .btn{min-height:42px;min-width:120px}

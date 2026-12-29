@@ -19,26 +19,26 @@ function run(){
     return eq;
   }
 
-  // 一、资格：满级、平均装等到 50，按上场主修给那一系的橙装。不到线、不满级都没有。
-  check.equal(KH_BOT_ORANGE_IL,50);
+  // 一、资格：满级、打完五次满级五人本或秘境，按上场主修给那一系的橙装。不到线、不满级都没有。
+  const path={runs:5};check.equal(khCrewProgress({path:{runs:4}}).core,0);check.equal(khCrewProgress({path}).core,1);
   let specs=0;
   for(const c of CLS_LIST){
     const high=gear(c,2),low=gear(c,1),green=khGuildStarter({c,n:'样板'+c,r:'human',f:'seal'},40);
     check.ok(khGuildIl(high)>=50,c+' 整身 T2 应到 50，实际 '+khGuildIl(high));
     check.ok(khGuildIl(low)<50&&khGuildIl(green)<50,c+' T1、绿装应低于 50');
     for(let ti=0;ti<3;ti++){
-      const id=khBotOrange(c,40,high,ti);
+      const id=khBotOrange(c,40,high,ti,path);check.equal(khBotOrange(c,40,high,ti),'');check.equal(khBotOrange(c,40,low,ti,path),id);
       check.equal(id,khOrangeId(c,ti));check.deepEqual(ITEM[id].khOrange,{cls:c,ti});
-      check.equal(khBotOrange(c,39,high,ti),'');
+      check.equal(khBotOrange(c,39,high,ti,path),'');
       check.equal(khBotOrange(c,40,low,ti),'');check.equal(khBotOrange(c,40,green,ti),'');
-      check.equal(khBotOrange(c,40,null,ti),'');check.equal(khBotOrange(c,40,high,3),'');
+      check.equal(khBotOrange(c,40,null,ti),'');check.equal(khBotOrange(c,40,high,3,path),'');
       specs++;
     }
     // 名单上的橙色小字：队友不到线不标，到线写这一系核心橙装的名字。自己按身上正在生效的写，没穿就不写。
-    const tag=khBotOrangeTag({n:'样板'+c,c,r:'human',eq:high,sp:1},40);
+    const tag=khBotOrangeTag({n:'样板'+c,c,r:'human',eq:high,path,sp:1},40);
     check.ok(tag.includes(ITEM[khOrangeId(c,1)].n)&&tag.includes(QCOL[4])&&!tag.includes('<b'));
     check.equal(khBotOrangeTag({n:'样板'+c,c,r:'human',eq:low,sp:1},40),'');
-    check.equal(khBotOrangeTag({self:true,c,eq:high,sp:1},40),'');
+    check.equal(khBotOrangeTag({self:true,c,eq:high,path,sp:1},40),'');
   }
   check.equal(specs,18);
   {
@@ -55,7 +55,7 @@ function run(){
   // 二、绑定：只加标记，不动装备记录、装等和面板；换主修换成另一件；装备掉到线下就摘掉。
   {
     const p={c:'warrior',n:'先锋',r:'human',f:'seal'},eq=gear('warrior',2);
-    const key=khCrewKey(p.n,p.c,p.r),kit={lv:40,eq,log:[],seen:[]};
+    const key=khCrewKey(p.n,p.c,p.r),kit={lv:40,eq,path,log:[],seen:[]};
     (CH.khCrewGear||={})[key]=kit;
     const u={kind:'bot',name:p.n,cls:p.c,race:p.r,fac:p.f,lv:40,tree:2,flags:{khBranch:3},
       role:'dps',alive:true,hp:400,hpMax:800,crit:.1,armor:.2,gear:{eq}};
@@ -73,7 +73,7 @@ function run(){
     check.deepEqual([u.pow,u.hpMax,u.crit,u.armor],stats);
     CH.khCrewGear[key]={lv:40,eq:gear('warrior',1),log:[],seen:[]};
     khGuildBind(u,true);
-    check.ok(!('khOrange' in u.flags)&&!('khOrT' in u.flags),'装等不到 50 应摘掉橙装标记');
+    check.ok(!('khOrange' in u.flags)&&!('khOrT' in u.flags),'未达通关门槛应摘掉橙装标记');
     // 不满级的队友即使借到高装等也没有。
     CH.khCrewGear[key]=kit;u.lv=39;khGuildBind(u,true);
     check.ok(!u.flags.khOrange);

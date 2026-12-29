@@ -8,7 +8,7 @@ module.exports = function retire(src) {
     if(n!==count)throw Error('旧地图任务迁移锚点变化 '+re+' ('+n+')');
   }
   // 提取历史进度上限，清掉旧任务表的名称、目标、对话和发放流程。
-  const rules={},gifts={};
+  const rules={},gifts={},tasks={};
   function record(lines) {
     for(const row of lines.split('\n')){
       const id=row.match(/\bid: '([qmyz]\d+)'/)?.[1];
@@ -17,16 +17,18 @@ module.exports = function retire(src) {
       if(!obj||rules[id])throw Error('旧任务记录异常 '+id);
       const n=+(obj.match(/\bn: (\d+)/)?.[1]||1);
       rules[id]=obj.includes("k: 'relic'")?-n:n;
-      if(id.startsWith('q')&&id!=='q12')gifts[id]=row.match(/\brew: (\{[^}]+\})/)[1];
+      if(!id.startsWith('q'))tasks[id]=[id==='z15'?40:+row.match(/\blv: (\d+)/)[1],obj.match(/\bk: '([^']+)'/)[1]];
+      if(id!=='q12')gifts[id]=row.match(/\brew: (\{[^}]+\})/)[1];
     }
     return '';
   }
   change(/^const QUEST = \[\n[\s\S]*?^\];/m,record);
   change(/^QUEST\.push\(\n[\s\S]*?^\);/gm,record,3);
   change(/^if \(DUNGEON\[DG5_KEY\]\).*?QUEST\.push\([^\n]+/m,record);
-  if(Object.keys(rules).length!==59||Object.keys(gifts).length!==11)throw Error('旧任务数变化');
+  if(Object.keys(rules).length!==59||Object.keys(gifts).length!==58)throw Error('旧任务数变化');
   change(/^for \(const Q of QUEST\) \{\n[\s\S]*?^\}/m);
   const migration=[
+    'const khPastTasks='+JSON.stringify(tasks)+';',
     'const khPastNeeds='+JSON.stringify(rules)+';',
     'const khPastGifts={'+Object.entries(gifts).map(([k,v])=>k+':'+v).join(',')+'};',
     // khCheckImport(save,true) 在结构检查之后会调用 khRepair。遇到不
@@ -41,6 +43,7 @@ module.exports = function retire(src) {
     '   if(ch.khPastDue===undefined)ch.khPastDue={};',
     '   if(!ch.khPastDue||typeof ch.khPastDue!=="object"||Array.isArray(ch.khPastDue))continue;',
     '   ch.khPastDue[id]=1;',
+    '   if(v.oldReward&&khPastTasks[id]){ch.khPastOriginal={...ch.khPastOriginal,[id]:true}}',
     '  }',
     '  delete ch.q[id];',
     ' }',
@@ -60,7 +63,7 @@ module.exports = function retire(src) {
   change(/^for \(const q of Object\.values\(ch\.q \|\| \{\}\)\) q\.oldReward = true;$/m);
   change(/^if\(wasTrial && !c\.qfix\)for\(const Q of QUEST\)\{\n[^\n]+\n\}/m,'khMigratePast(c);');
   change(/plain\(c,'name'\);plain\(c\.guild,'n'\);/,"khMigratePast(c);plain(c,'name');plain(c.guild,'n');");
-  change(/function pickChar\(i\) \{ SAVE\.cur = i; CH = SAVE\.chars\[i\] \|\| null;/,s=>s+' if(CH)khMigratePast(CH);');
+  change(/function pickChar\(i\) \{ SAVE\.cur = i; CH = SAVE\.chars\[i\] \|\| null;/,s=>s+' if(CH){khMigratePast(CH);khMakeGood(CH)}');
   change(/need\(own\(QBY,id\)&&obj\(q\)&&int\(q\.n\)/,'need(own(khPastNeeds,id)&&obj(q)&&int(q.n)');
   change(/if\(QBY\[id\]\.obj\.k==='relic'\)/,'if(khPastNeeds[id]<0)');
   change(/for\(const \[id,q\] of Object\.entries\(ch\.q\)\)\{/,s=>

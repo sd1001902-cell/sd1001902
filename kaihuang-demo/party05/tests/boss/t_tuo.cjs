@@ -10,8 +10,8 @@ module.exports=function(g,b,s,assert){
     for(const u of g.party)Object.assign(u,ydPolar(d,q*PI/2,85));
     g.t=d.at;ydDrumTick(g,b,s)
   }
-  assert(!s.drum);assert.equal(b.vulnK,g.heroic?1.25:1.35);assert.equal(s.rhythm,g.t+8);
-  assert.equal(s.plan.heal(g,b,s,g.player,g.tank,100),g.heroic?140:120);
+  assert(!s.drum);assert.equal(b.vulnK,g.heroic?1.25:1.35);for(const u of g.party)if(u.alive)assert.equal(s.rhythm[u.id],g.t+8);
+  assert.equal(s.plan.heal(g,b,s,g.player,g.tank,100),100*(g.heroic?1.15:1.10));
   for(let k=1;k<=2;k++){
     const u=g.tank;
     s.drum={x:b.x,y:b.y,q:1,beat:0,total:1,miss:3,bad:{},at:g.t,seq:[1]};
@@ -28,7 +28,7 @@ module.exports=function(g,b,s,assert){
     s.drum={x:b.x,y:b.y,q:1,beat:0,total:0,miss:0,bad:again?{[who.id]:1}:{},at:g.t,seq:[1]};ydDrumTick(g,b,s);
     return who.hpMax-who.hp
   };
-  const one=lost(mate,false);assert(one>0);assert(!s.anger);assert.equal(b.stun,6);
+  const one=lost(mate,false);assert(one>0);assert(!s.anger);assert.equal(b.stun,6);assert.equal(s.rhythm[mate.id],undefined);assert.equal(s.plan.heal(g,b,s,mate,p,100),100);
   assert(lost(mate,true)<one*1.4);assert(s.hard);
   lost(p,true);assert(!s.hard)
 }

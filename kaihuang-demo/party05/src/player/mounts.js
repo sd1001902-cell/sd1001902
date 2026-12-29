@@ -1,7 +1,7 @@
 /* 坐骑和行迹。物品、角色、首领的资料均来自本副本。坐骑不占装备栏，不写入任何战斗属性。 */
 const KH_KUN_COST=6;
 const KH_MOUNTS = {
-  horse: {n:'青骢马',q:1,source:'驿站来信 · 10 级即可领取',d:'晨雾里一声短哨，青骢踏着碎霜赶来。',voice:'hoof',pace:1.02},
+  horse: {n:'青骢马',q:1,source:'驿站来信 · 8 级即可领取',d:'晨雾里一声短哨，青骢踏着碎霜赶来。',voice:'hoof',pace:1.02},
   wolf: {n:'赤鬃狼',q:2,source:'四处野外的精英妖兽',d:'跑起来时，背上的赤鬃像一簇火。',voice:'paw',pace:1.14},
   boar: {n:'玄甲野猪',q:2,source:'星陨遗迹 · 碎星巨像 / 凶水泽 · 九婴',d:'石甲虽厚，踏过山涧却像一阵风。',voice:'tusk',pace:1.06},
   deer: {n:'灵角鹿',q:2,source:'山泽行迹 · 探索四处野外',d:'一路追着泉水，才在林间见到了它。',voice:'deer',pace:1.18},
@@ -262,7 +262,7 @@ const KH_KUN_BOSSES=['tq_kunpeng','tq_gonggong'];
 function khKunReady(ch){return ch?.khKunScales===KH_KUN_COST&&!khMountOwned(ch,'jukun')}
 function khTradeKun(save,ch){return khStableClaim(save,ch,'jukun','')}
 function khStableClaim(save,ch,id,flag){
-  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return flag?'请回主城，在设置中重新打开兑换码页面。':'请重新打开坐骑页。';
+  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||(flag?G:khTownBusy(G)))return flag?'请回主城，在设置中重新打开兑换码页面。':'请重新打开坐骑页。';
   const name=KH_MOUNTS[id].n;
   if(flag&&save[flag])return '这份存档已领取过'+name+'。';
   if(khMountOwned(ch,id))return '本存档已有'+name+'，'+(flag?'兑换码未使用。':'碎片已保留。');
@@ -311,7 +311,7 @@ function khAwardWing(ch,r,choice,random=MRND){
 }
 function khMountClaimable(ch,id){
   if(!ch||khMountOwned(ch,id))return false;
-  if(id==='horse')return ch.lv>=10;
+  if(id==='horse')return ch.lv>=8;
   if(id==='deer')return ZONE_LIST.every(k=>!!ch.khTrail?.[k]);
   return false
 }

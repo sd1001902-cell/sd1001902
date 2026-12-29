@@ -33,9 +33,9 @@ else g.rideDemo=which!=='off';
 const b=g.bossU.find(b=>b.mob==='nt_rider');
 const fullHP=b.hpMax;
 if(release){
-  // 荣誉场景从演武场开打。军营、巡逻和侍从未清时不能越过他们直接开骑士。
-  assert(ntCourtBlocked(g,b));
-  assert.notEqual(raidPullTarget(g)?.id,b.id);
+  // 王庭仅伪王由执刑官守门，骑士战允许跳过军营和巡逻。
+  assert(!ntCourtBlocked(g,b));
+  assert.equal(raidPullTarget(g)?.id,b.id);
   for(const pk of g.courtMarch.post)if(pk.end==='rider'){
     for(const u of g.ntLife.groups[pk.life]){u.hp=0;u.alive=false}
   }

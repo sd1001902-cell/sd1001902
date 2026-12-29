@@ -145,13 +145,13 @@ const QDeep=(()=>{
   t.getContext('2d').drawImage(tex,0,0,160,95);small[i]=t;
   textures[i]=tex;chart=null
  }
- async function load(){
+ async function load(op){
   if(typeof Image==='undefined'||typeof document==='undefined')return false;
   if(!loading)loading=Promise.all(rooms.map(({i})=>textures[i]||new Promise(ok=>{
    const img=new Image();img.decoding='async';
-   img.onload=()=>{bake(i,img);ok(true)};
-   img.onerror=()=>ok(false);
-   img.src=i===2?'art/sub.webp':'art/deep/'+i+'.webp'
+   ChapterArt.request(img,i===2?'art/sub.webp':'art/deep/'+i+'.webp',op,valid=>{
+     try{if(valid)bake(i,img);ok(valid)}catch{ok(false)}
+   })
   }))).then(a=>{if(a.every(Boolean))return true;loading=null;return false});
   return loading
  }

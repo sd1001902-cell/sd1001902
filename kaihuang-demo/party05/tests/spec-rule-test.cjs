@@ -48,14 +48,14 @@ function specCheck(){
   };
   for(const [tier,il] of [[1,46],[2,50],[3,56]])for(const [cls,ti,id] of
     [['priest',1,'p_ward'],['priest',1,'p_prayer'],['priest',2,'p_ward'],['paladin',0,'pl_ward'],['paladin',2,'pl_judge']]){
-    hero(cls,ti);const s=suit(tier,il),k=khGearK(s.il),g=baseG('field',3311),p=mkHero(g,s,-45,0,true),e=mkMob(g,'t_fei',40,0,0);
-    ok(k>1.03,cls+' '+s.il);g.boss=e;e.hp=e.hpMax=1e7;e.combat=true;p.target=e.id;p.res=p.resMax;if(!p.sk.includes(id))p.sk[1]=id;
+    hero(cls,ti);const s=suit(tier,il),g=baseG('field',3311),p=mkHero(g,s,-45,0,true),e=mkMob(g,'t_fei',40,0,0);
+    eq(p.pow,s.pow,cls+' '+s.il+' 不追加装等系数');g.boss=e;e.hp=e.hpMax=1e7;e.combat=true;p.target=e.id;p.res=p.resMax;if(!p.sk.includes(id))p.sk[1]=id;
     eq(castSk(g,p,id,true),'ok');
     const said=id==='pl_judge'?+talText(TAL.l38).match(/能挡 (\d+) 伤害/)[1]*s.flags.t_sealward:+skpSkillText(id,s).match(/吸收 (\d+) 伤害/)[1];
     ok(p.shield>0&&Math.abs(p.shield-said)<=2,cls+ti+' '+id+' T'+tier+' 写 '+said+'，实得 '+p.shield);
-    ok(khStatSheet(CH).includes('装等 '+s.il+'：伤害、治疗、护盾再 +'+Math.round((k-1)*100)+'%'));
+    ok(!khStatSheet(CH).includes('伤害、治疗、护盾再 +'));
   }
-  {hero('mage',1);ok(khGearK(charStats(CH).il)===1&&!khStatSheet(CH).includes('护盾再 +'),'装等不到 43 不写这一行')}
+  {hero('mage',1);ok(charStats(CH).il<43&&!khStatSheet(CH).includes('护盾再 +'),'装等不到 43 不写这一行')}
   for(const [cls,ti,id] of [['priest',2,'p_drain'],['paladin',2,'pl_judge'],['rogue',1,'r_poison'],['rogue',2,'r_exec']]){
     const {g,p,e}=scene(cls,ti);
     ok(p.sk.includes(id),id);

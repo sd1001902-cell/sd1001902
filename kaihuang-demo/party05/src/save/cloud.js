@@ -102,10 +102,44 @@ function kcMark(save){
     shards:c.khShards||0
   }));
 }
+// 只排除会随站立、移动而变化的字段。保留任务步骤、已领奖、救援、伙伴养成和各层探索状态。
+function kcChapterProfile(c){
+  const {southV1,qlV1,ridgeV1,khWayBack,zone,...profile}=c;
+  if(southV1){
+    const {seconds,x,y,hp,zone,mode,grace,truce,wind8,...south}=southV1;
+    if(wind8){
+      const {open,turn,until,...events}=wind8;
+      south.wind8=events;
+    }
+    for(const [key,party] of Object.entries(south)){
+      if(!/^(bell|sun|pine|peach|waste)Friends$/.test(key)||!party||typeof party!=='object')continue;
+      const crew={...party};
+      for(const [id,a] of Object.entries(crew)){
+        if(!a||typeof a!=='object')continue;
+        const {x,y,hp,res,wait,respawn,...friend}=a;
+        // 城中居民按各自的巡游路线自动完成差事，只计入玩家主动结交和邀请记录。
+        crew[id]=key==='bellFriends'||key==='sunFriends'?
+          {met:a.met,trips:a.trips,credit:a.credit,fought:a.fought}:friend;
+      }
+      south[key]=crew;
+    }
+    profile.southV1=south;
+  }
+  if(qlV1){const {clock,x,y,id,mode,ferryTime,...chapter}=qlV1;profile.qlV1=chapter}
+  if(ridgeV1){const {clock,last,id,mode,...chapter}=ridgeV1;profile.ridgeV1=chapter}
+  return profile;
+}
+function kcTravelFree(save){
+  const {khRev,t,chars,...data}=save;
+  return {...data,chars:chars.map(({last,...c})=>{
+    if(!['bell','sun'].includes(c.southV1?.zone))return c;
+    return {...kcChapterProfile(c),town:c.southV1.zone,zone:c.zone,khWayBack:c.khWayBack}
+  })}
+}
 function kcProgressText(save){
   const {khRev,t,cur,soc,chars,...data}=save;
   return JSON.stringify({...data,chars:chars.map(c=>{
-    const {last,day,seen,soc,khSagaSeen,guild,khRel,ksSoc,...profile}=c;
+    const {last,day,seen,soc,khSagaSeen,guild,khRel,ksSoc,...profile}=kcChapterProfile(c);
     if(guild){
       const {log,ev,app,gd,pd,inv,chronicle,khBonds,auto,aff,...g}=guild;
       profile.guild={...g,pending:auto?.pending,week:auto?.week,rule:auto?.rule,
@@ -120,7 +154,10 @@ async function kcStateOf(save){
   save=JSON.parse(khSerialize(save));
   const sig=await kcSig(save),mark=kcMark(save);
   const stable=kh64(await khDigest(khBytes(kcProgressText(save))));
-  return {sig,mark,stable};
+  // 不把仅含主城待机变化的快照上传成新版本。聊天、站点切换等仍保留完整同步。
+  const town=['bell','sun'].includes(save.chars[save.cur]?.southV1?.zone)?
+    kh64(await khDigest(khBytes(JSON.stringify(kcTravelFree(save))))):'';
+  return {sig,mark,stable,town};
 }
 function kcChanged(state,base){
   if(state.sig===base.sig)return false;
@@ -182,7 +219,7 @@ function kcWritten(){
   }
   if(!KC.meta)kcSave(kcNew(kcRandom()));
   if(!KC.busy&&!KC.delay)kcMessage(khDiskFailed?'手机存不下了，正在尝试上传云端':'本机已保存 · 等待同步');
-  const gap=G?90000:30000,left=KC.putAt+gap-Date.now();
+  const gap=khTownBusy(G)?90000:30000,left=KC.putAt+gap-Date.now();
   kcQueue(KC.urgent?0:Math.max(1600,Math.min(gap,left)),KC.urgent||!!KC.idleWait);
 }
 async function kcPut(keys,list,save,state,raw,keep){
@@ -209,15 +246,23 @@ async function kcPut(keys,list,save,state,raw,keep){
   if(raw!==kcCurrent()){KC.pending=true;kcMessage('本机有新进度 · 继续同步');return}
   kcClean();
 }
+// 主城服务页、弹窗、场景加载都要等返回空闲街道再接档。
+function kcScene(){
+  return !!G&&(khTownBusy(G)||SCREEN!=='play'||G.pine.ui?.open?.()||PAUSED&&!KC.checking&&!KC.applying);
+}
 function kcCanPull(){
-  if(document.hidden||G||KH_AUTO_BUSY||khWorking||KC.review||khLostFocus||khDraft||khOffering){
+  if(document.hidden||kcScene()||KH_AUTO_BUSY||khWorking||KC.review||khLostFocus||khDraft||khOffering){
     kcMessage('云端有新进度 · 回到前台或结束本场后继续核对');return false;
   }
   return true;
 }
 async function kcApply(save,meta,automatic=false){
   kcValid();
-  await khInstallSave(save,meta,automatic);
+  const game=G,paused=PAUSED;
+  KC.applying=true;PAUSED=true;
+  try{await khInstallSave(save,meta,automatic)}
+  catch(e){if(G===game&&!document.hidden&&!khSuspended)PAUSED=paused;throw e}
+  finally{KC.applying=false}
   KC.leaving=true;
   try{sessionStorage.setItem(SAVE_KEY+'_receipt','云端进度已同步')}catch{}
   location.reload();
@@ -262,6 +307,10 @@ async function kcSyncRound(keep,automatic=false){
     if(CH&&kcProgressText(JSON.parse(khSerialize(SAVE)))!==kcProgressText(save)){KC.pending=true;return}
     const other=kcChanged(remote,KC.meta);
     if(changed&&other&&state.stable!==remote.stable)return kcAlert();
+    // 两端只有场景时钟、脚点和路人活动不一致时更新同步基准，不换页或把同一进度分叉。
+    if(!rescue&&!khDiskFailed&&state.town&&state.town===remote.town&&state.stable===remote.stable){
+      kcSave({...KC.meta,...state,stale:null,base:head.id,sending:null,at:Date.now()});kcClean();return;
+    }
     if(!changed||remote.stable===state.stable){
       const updated={...KC.meta,...remote,stale:null,base:head.id,sending:null,at:Date.now()};
       if(remote.sig!==state.sig)return kcApply(incoming,updated,true);
@@ -269,11 +318,14 @@ async function kcSyncRound(keep,automatic=false){
     }
     // 云端只变了聊天、作息。本机有实际进度，可以延续云端版本。
   }
-  if(head?.id===base&&state.sig===prior){
-    if(KC.meta.sending||!KC.meta.mark||KC.meta.stale&&!khDiskFailed)kcSave({...KC.meta,...state,stale:khDiskFailed?KC.meta.stale:null,sending:null});
+  if(head?.id===base&&state.town&&state.town===KC.meta.town&&!khDiskFailed&&!rescue&&!KC.meta.stale&&!KC.meta.sending){
     KC.urgent=false;kcClean();return;
   }
-  const gap=changed?(G?90000:30000):300000;
+  if(head?.id===base&&state.sig===prior){
+    if(KC.meta.sending||!KC.meta.mark||KC.meta.town===undefined||KC.meta.stale&&!khDiskFailed)kcSave({...KC.meta,...state,stale:khDiskFailed?KC.meta.stale:null,sending:null});
+    KC.urgent=false;kcClean();return;
+  }
+  const gap=changed?(khTownBusy(G)?90000:30000):300000;
   const left=KC.putAt+gap-Date.now();
   if(automatic&&!keep&&!KC.urgent&&KC.putAt&&left>0){
     KC.wait=Math.min(gap,left);KC.idleWait=!changed;
@@ -303,7 +355,7 @@ function khCloudSync(keep=false,automatic=false){
     KC.busy=null;
     const flush=KC.flush;KC.flush=false;
     if(flush&&!KC.delay)khCloudSync(true);
-    else if(KC.delay||KC.pending||KC.wait)kcQueue(KC.delay||(KC.urgent?0:KC.pending?(KC.putAt?Math.max(1000,KC.putAt+(G?90000:30000)-Date.now()):1000):KC.wait));
+    else if(KC.delay||KC.pending||KC.wait)kcQueue(KC.delay||(KC.urgent?0:KC.pending?(KC.putAt?Math.max(1000,KC.putAt+(khTownBusy(G)?90000:30000)-Date.now()):1000):KC.wait));
     kcRender();
   });
   return KC.busy;

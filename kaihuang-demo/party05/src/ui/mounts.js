@@ -30,13 +30,13 @@ function khMountEvents(g,ch) {
     }
     saveGame()
   }
-  if(ch.lv>=10&&!ch.khHorseNote&&!khMountOwned(ch,'horse')){
+  if(ch.lv>=8&&!ch.khHorseNote&&!khMountOwned(ch,'horse')){
     ch.khHorseNote=1;
     feed('驿站来信　点左下角「坐骑」领取青骢马','#e2c37e')
   }
 }
 function khMountAvailable(g) {
-  return !!(g?.player?.alive&&!rqOnFoot(g)&&g.kind!=='arena'&&g.state==='play'&&CH&&(khSelectedRide(CH)||CH.lv>=10))
+  return !!(g?.player?.alive&&!rqOnFoot(g)&&g.kind!=='arena'&&g.state==='play'&&CH&&(khSelectedRide(CH)||CH.lv>=8))
 }
 function khMountTap(g,p) {
   const b=HUD.mount;
@@ -153,10 +153,11 @@ function khKunRoute(ch){
     (ready?'已集齐，可在主城「坐骑」兑换。':'两种难度的首杀分别在周一重置。碎片按角色累积，集齐 '+KH_KUN_COST+' 枚回主城「坐骑」兑换。')+'</section>';
 }
 function khKunDialog(back){
-  const save=SAVE,ch=CH,btn=[],ready=khKunReady(ch)&&!G;
+  const save=SAVE,ch=CH,btn=[],ready=khKunReady(ch)&&!khTownBusy(G);
   if(ready)btn.push({t:'兑换并骑乘',big:1,fn:()=>{
     const error=khTradeKun(save,ch);
     if(error){$('#khTradeNote').textContent=error;return}
+    if(G)khMountSync(G,ch);
     khChime('talent');back()
   }});
   btn.push({t:'返回',fn:back});
@@ -199,7 +200,7 @@ function khMountPage(back,selected) {
     let info='<span>'+M.source+(chances.size?(M.team?'<br>全团掉率　':'<br>个人掉率　')+[...chances].join('　'):'')+
       (raid?'<br>已打倒 '+beat+' 次，'+(beat<KH_MOUNT_PITY?'满 '+KH_MOUNT_PITY+' 次没出，':'')+'下次必给':'')+'</span>';
     if(owned)info='<span>'+esc(meta.source||M.source)+(meta.time?'　'+new Date(meta.time).toLocaleDateString('zh-CN'):'')+'</span>';
-    else if(id==='horse')info='<span>驿站来信 · '+(CH.lv>=10?'「好马认主，把缰绳交给你了。」':'升到 10 级，来这里领取第一匹马。')+'</span>';
+    else if(id==='horse')info='<span>驿站来信 · '+(CH.lv>=8?'「好马认主，把缰绳交给你了。」':'升到 8 级，来这里领取第一匹马。')+'</span>';
     else if(id==='deer')info='<span>踏遍四野 · '+ZONE_LIST.map(k=>(CH.khTrail?.[k]?'✓':'○')+ZONES[k].n).join('　')+'</span>';
     const kun=id==='jukun',ready=kun&&khKunReady(CH);
     if(kun&&!owned)info='<span class="khTide">巨鲲碎片　'+esc(CH.khKunScales||0)+' / '+KH_KUN_COST+
@@ -220,7 +221,7 @@ function khMountPage(back,selected) {
       draw()
     };
     const locked=G?.kind==='arena'||G?.kind==='bg'&&khRideInFight(G);
-    if(kun&&!owned)btn.push({t:ready&&!G?'碎片兑换':'碎片来源',big:ready&&!G,fn:()=>khKunDialog(draw)});
+    if(kun&&!owned)btn.push({t:ready&&!khTownBusy(G)?'碎片兑换':'碎片来源',big:ready&&!khTownBusy(G),fn:()=>khKunDialog(draw)});
     if((owned||canClaim)&&!locked)btn.push({t:canClaim?'领取并骑乘':active===id?'下马':'骑乘',big:1,fn:equip});
     btn.push({t:SAVE.set.muteRiders?'显示队友坐骑':'隐藏队友坐骑',fn:()=>{
       SAVE.set.muteRiders=SAVE.set.muteRiders?0:1;khMountSync(G,CH);saveGame();draw()

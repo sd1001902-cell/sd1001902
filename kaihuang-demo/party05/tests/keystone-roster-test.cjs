@@ -112,7 +112,7 @@ function test(mode){
     for(const m of visitors){
       const j=K.S.findIndex(s=>!s.self&&s.r===(TREE[m.c][m.sp].role||'dps'));
       const old=roster()[j];roster()[j]=m;
-      if(khGuildOutfit(m,LV_CAP).il<46)low++;
+      if(Object.values(khGuildOutfit(m,LV_CAP).eq).some(id=>ITEM[id]?.il<ksIl(KS_MIN)))low++;
       const before=khGuildOutfit(m,LV_CAP,true);
       check.ok(khNewRaidRecruit(m,LV_CAP));
       const run=G=newDungeon(charStats(CH),'ruins',888,{ks:{lv:6,own:true}});

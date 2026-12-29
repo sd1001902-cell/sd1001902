@@ -37,9 +37,20 @@ function compile() {
       start(){
         // 只去掉屏幕绘制和声音。保存、后台切换、联网唤醒及启动核对均走正式入口。
         khAudioBoot=initGlow=bakeVignette=resize=buildTitle=buildCity=()=>{};
-        popup=(title,html,btns)=>{this.shown=title;uiShow('pop')};
+        popup=(title,html,btns)=>{this.shown=title;this.buttons=btns;uiShow('pop')};
         boot();
       },
+      get town(){return khTownField(G)&&G.pine.zone},get paused(){return PAUSED},
+      get game(){return G}, get screen(){return SCREEN},
+      close(){PAUSED=false;uiShow('')},
+      write:saveGame, kcProgressText, kcScene, khTownBusy, khCityQuiet,
+      beginRest(){khPaintMode='play';PERF.active=0},
+      visit(id){pickChar(id);G=null;uiShow('city')},
+      kun(){khKunDialog(()=>{})},
+      trade(){return khTradeKun(SAVE,CH)},
+      service(){CH.khKunScales=6;CH.gold=12500;CH.keystone={dg:KS_DG[0],lv:7};return saveGame()},
+      stone(id){return khShopWrite(CH,()=>khUtility(CH,'stone',id))},
+      rel(){const W=socWorld(),now=socNow();khRelTick(W,now);return KH_REL_CLOCK.get(CH)===now},
       get working(){return khWorking},get last(){return CH.last},
       sit(screen){pickChar(SAVE.cur);G=null;this.shown='';uiShow(screen);return CH.gold},
       touch(n){CH.gold=n;CH.khFinds={...CH.khFinds,note:{at:1,extra:'存盘会精简掉'}}},
@@ -183,7 +194,7 @@ const game=compile();
 function screen(document,ver){
   const kids=[];
   document.createElement=()=>{
-    const el={innerHTML:'',setAttribute(){},remove(){const i=kids.indexOf(el);if(i>=0)kids.splice(i,1)},
+    const el={innerHTML:'',replaceChildren(){this.innerHTML=''},setAttribute(){},remove(){const i=kids.indexOf(el);if(i>=0)kids.splice(i,1)},
       querySelectorAll(){return el.buttons??=[...el.innerHTML.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(m=>({textContent:m[1]}))}};
     return el;
   };
@@ -200,10 +211,13 @@ function page(server,store=disk(),start=false,ver=''){
     localStorage:store,sessionStorage:disk(),crypto,TextEncoder,TextDecoder,atob,btoa,Blob,
     CompressionStream,DecompressionStream,AbortController,URLSearchParams,
     performance:{now:()=>0},requestAnimationFrame(){},
-    window:new EventTarget(),
+    window:Object.assign(new EventTarget(),{innerWidth:864,innerHeight:400,devicePixelRatio:1}),
+    Image:class{set src(v){this.naturalWidth=this.naturalHeight=64;this.complete=true;this.onload?.()}},
+    getComputedStyle:()=>({paddingLeft:0,paddingRight:0,paddingBottom:0,paddingTop:0}),
     document:Object.assign(new EventTarget(),{hidden:false,head:{insertAdjacentHTML(){}},querySelectorAll(){return []},
       querySelector(s){
-        if(!nodes.has(s))nodes.set(s,{dataset:{},classList:{toggle(k,on){this[k]=on}},addEventListener(){},getContext(){},remove(){},setAttribute(){},
+        if(!nodes.has(s))nodes.set(s,{dataset:{},style:{setProperty(){},removeProperty(){}},classList:{toggle(k,on){this[k]=on},add(k){this[k]=true},remove(k){this[k]=false},contains(k){return !!this[k]}},
+          querySelector(q){return env.document.querySelector(s+' '+q)},querySelectorAll(){return []},replaceChildren(){},appendChild(){},insertAdjacentHTML(){},addEventListener(){},getContext(){},remove(){},setAttribute(){},
           click(){
             const e=new Event('click');let stop=false;e.stopPropagation=()=>{stop=true};
             env.document.dispatchEvent(e);if(!stop)this.onclick?.(e);
@@ -832,5 +846,7 @@ async function run(){
   for(const test of [longHistory,handoff,prompts,away,throttle,roundTrip,eightSlots,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
+if(require.main===module){
 process.exitCode=1;
 run().then(()=>{process.exitCode=0}).catch(e=>console.error(e.stack?.slice(0,1200)||e.message));
+}else module.exports={fixture,page,key,clone,prior};

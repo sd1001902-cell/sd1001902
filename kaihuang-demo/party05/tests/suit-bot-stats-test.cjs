@@ -42,10 +42,12 @@ function run(){
       check.deepEqual([e.two,e.four,e.six],[tier,tier,tier]);
       const battle=kit=>khAutoUnit({seed:12},{p,lv:40,role,tree:ti,eq:kit},{});
       const a=battle(start),b=battle(eq),crit=.15+botTalOf(c,40,ti,p.f,p.r).crit;
-      near(b.max/a.max,1+e.hp);
-      // 自主出团按完整套装与核心折算循环增益，不写回面板。
-      const rotation=1+[0,.102,.157,.232][tier]+(khGuildIl(eq)>=50?.059:0);
-      near(b.dps/a.dps,rotation*(1+e.pow)*(1+.5*(crit+e.crit))/(1+.5*crit));
+      // 自主出团直接用正式队友面板，装备评分不作为额外属性。
+      const actual=eq=>charStats(khPartyChar({cls:c,lv:40,name:p.n,race:p.r,fac:p.f},ti,khFitKit(p,40,{eq}),40));
+      const A=actual(start),B=actual(eq);
+      const force=t=>t.pow*t.dmgP*(1+.6*t.crit)*(1+t.sec.haste);
+      near(a.max,A.hpMax);near(b.max,B.hpMax);
+      near(b.dps/a.dps,force(B)/force(A));
       check.equal(JSON.stringify(eq),before);
       sets++;
     }

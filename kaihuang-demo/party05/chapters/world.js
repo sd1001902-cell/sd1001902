@@ -31,7 +31,7 @@ const WorldAtlas=(()=>{
     }
     const hint='轻点地图上的地名传送',last=Journey.previous();
     root.innerHTML='<div class="wa-board">'+
-      '<div class="wa-sheet"><div class="wa-land"><img src="art/world.webp" alt="山海大陆" draggable="false">'+
+      '<div class="wa-sheet"><div class="wa-land"><img src="'+ChapterArt.url('art/world.webp')+'" alt="山海大陆" draggable="false">'+
       stops.map(destination).join('')+'</div></div>'+
       '<aside><header><h2>世界地图</h2><button class="wa-close" aria-label="关闭地图">×</button></header>'+
       '<div class="wa-place">'+cvs('data-ui="gate"',18)+'<strong>'+esc(title)+'</strong></div>'+

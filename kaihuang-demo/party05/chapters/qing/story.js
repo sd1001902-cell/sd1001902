@@ -101,7 +101,7 @@ const QStory=(()=>{
     const id=greenFor(CH.cls,slot,tierOf(CH.lv));
     if(ITEM[id]&&CH.eq[slot]!==id&&!CH.bag.includes(id)&&mayEquip(CH,ITEM[id])){
       const n=CH.bag.length;
-      if(addItem2(CH,id)==='bag'&&khSingleUp(CH,id)&&ITEM[CH.eq[slot]]?.q<=1&&!khFitProtected(CH,CH.eq[slot])&&equip(CH,n,slot))gear.push(ITEM[id].n);
+      if(khQuestStore(CH,id,"青岚泽 · 任务奖励")==='bag'&&khSingleUp(CH,id)&&ITEM[CH.eq[slot]]?.q<=1&&!khFitProtected(CH,CH.eq[slot])&&equip(CH,n,slot))gear.push(ITEM[id].n);
     }
    }
    if(gear.length){syncHero();st.flags.latestGear=gear.join('、');toast('已换上 · '+st.flags.latestGear)}

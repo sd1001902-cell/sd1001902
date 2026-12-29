@@ -45,7 +45,7 @@ const QL=(()=>{
  function restore(ch){
    const data=ch.ridgeV1;
    const s=data&&typeof data==='object'&&!Array.isArray(data)?data:{};
-   for(const k of ['last','visits','sides','flags','done','boss','rewards']){
+   for(const k of ['last','visits','sides','flags','done','boss','rewards','eliteNext']){
      if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
    }
    s.fac=ch.fac;s.cls=ch.cls;s.main=clamp(s.main|0,0,40);
@@ -55,17 +55,17 @@ const QL=(()=>{
    if(!Object.hasOwn(QClasses,s.mateClass))s.mates=false;
    return s
  }
- async function load(k,mask){
+ async function load(k,op){
    const list=resources(k);
    let complete=0;
    const n=list.length;
    async function worker(){
-     while(list.length){
+     while(list.length&&!op.closed){
        const id=list.shift();
        if(!IMAGES[id])IMAGES[id]=await new Promise((ok,no)=>{
-         const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('缺少地图 '+id));im.src=FILES[id]
+         const im=new Image();ChapterArt.request(im,FILES[id],op,valid=>valid?ok(im):no(Error('缺少地图 '+id)))
        });
-       if(mask)mask.textContent='正前往'+titleMap(k)+'　'+Math.round(++complete/n*100)+'%'
+       op.say('正前往'+titleMap(k)+'　'+Math.round(++complete/n*100)+'%')
      }
    }
    await Promise.all(Array.from({length:5},worker));
@@ -75,11 +75,11 @@ const QL=(()=>{
    const k=z==='youshan'?'s':'g',level=k==='s'?20:30;
    if(CH.lv<level){toast(titleMap(k)+' '+level+' 级开放');return false}
    if(current()&&locked()){toast('请先降落并脱离战斗');return false}
-   const ch=CH,from=G,paused=PAUSED,mask=$('#qloading');
+   const ch=CH,from=G,paused=PAUSED;
    if(G&&!saveGame())return false;
-   busy=true;khReleaseControls();PAUSED=true;mask?.classList.add('on');
+   busy=true;khReleaseControls();PAUSED=true;const op=ChapterArt.begin('正前往'+titleMap(k));
    try{
-     await load(k,mask);
+     await Promise.race([load(k,op),op.cancelled]);
      if(ch!==CH||G!==from)return false;
      World.leave(k);owner=ch;state=restore(ch);
      Journey.install();slot=k==='s'?'snow':'plain';
@@ -87,11 +87,11 @@ const QL=(()=>{
      state.id=id;Journey.selectMap(k);
      setup(id,resume?p:null);return true
    }catch(e){
-     console.error(e);
-     if(G===from&&ch===CH){PAUSED=paused;toast(titleMap(k)+'未载入，请重试')}
+     if(!op.aborted)console.error(e);
+     if(G===from&&ch===CH){PAUSED=paused;toast(op.aborted?'已返回原地':titleMap(k)+'未载入，请重试')}
      else throw e;
      return false
-   }finally{busy=false;mask?.classList.remove('on');LAST=performance.now();ACC=0}
+   }finally{busy=false;op.close();LAST=performance.now();ACC=0}
  }
  function promote(){
   const ally=G?.ridge?.ally;
@@ -128,6 +128,17 @@ const QL=(()=>{
   const pt=smooth(id,x,y);
   G.npcs.push({...pt,id:id+'_'+G.npcs.length,home:id,n,face:x<430?0:PI,ph:(x+y)%5,L:mkLook(job,race,FAC.star.races.includes(race)?'star':'seal',0),mark:''});
  }
+ const patrols=[
+   ['s04','baishou',599,166,'s02'],['s07','wulie',584,154,'s04'],['s12','fengjun',220,180,'s06'],
+   ['g07','huier',624,245,'g03'],['g11','e_heyu',658,298,''],['g17','leisi',587,214,'g09']
+ ];
+ function refreshElites(g){
+   const now=Date.now();
+   for(const [id,type,x,y,key] of patrols){
+     if(id[0]!==zone()||(key&&!state.sides?.[key])||state.eliteNext?.[type]>now)continue;
+     if(!g.units.some(e=>e.mob===type&&e.alive))enemy(id,type,x,y,MOB[type].n)
+   }
+ }
  function spawnField(g){
   g.spawns=[];g.npcs=[];
   for(const area of QAll){
@@ -140,7 +151,7 @@ const QL=(()=>{
    }
   }
   if(zone()==='s'&&state.main===3)npc('s03',761,218,'驿卒 阿青','rogue','zhong');
-  QWild.spawn(g,slot)
+  QWild.spawn(g,slot);refreshElites(g)
  }
  function setup(id,at){
    if(!CH||owner!==CH||!Object.hasOwn(QPts,id))return;
@@ -247,6 +258,7 @@ const QL=(()=>{
    state.clock+=TICK;const p=g.player,q=g.ridge;
    if(!p.alive)return;
    Beast.tick(g,TICK);
+   if(g.tick%90===0)refreshElites(g);
    QWild.tick(g,TICK);Journey.tick(g,TICK);if(g!==G)return;
    if(q.ally&&!q.ally.alive&&g.calm>4){let u=q.ally;u.x=u.px=p.x;u.y=u.py=p.y;u.hp=u.hpMax;u.alive=true;u.buffs=[];u.act=''}
    if(g.tick%5)return;
@@ -259,7 +271,11 @@ const QL=(()=>{
  }
  function events(g){
   for(const e of g.ev.slice())if(e.k==='kill'&&e.ridgeVictim){
-   const u=g.byId[e.ridgeVictim];if(u)Journey.kill(u);
+   const u=g.byId[e.ridgeVictim];
+   if(u&&!u.journeyActor&&!u.retreating&&patrols.some(p=>p[1]===u.mob)){
+     (state.eliteNext||(state.eliteNext={}))[u.mob]=Date.now()+1500000;
+   }
+   if(u)Journey.kill(u);
   }
  }
 
@@ -278,8 +294,8 @@ const QL=(()=>{
      const equip=SLOTS.includes(pick)?pick:SLOTS[(index>>2)%SLOTS.length];
      const id=greenFor(CH.cls,equip,tierOf(Math.min(40,req+1)));
      if(id&&ITEM[id]&&mayEquip(CH,ITEM[id])){
-       const got=addItem2(CH,id);
-       gear=got==='sold'?'背包已满，装备已折为金币':got==='bag'?'获得'+ITEM[id].n:'';
+       const got=khQuestStore(CH,id,title||'任务奖励');
+       gear=got==='full'?'背包已满，已转入待领取':got==='bag'?'获得'+ITEM[id].n:'';
      }
    }
    cancel();status();save();
@@ -426,11 +442,28 @@ const QL=(()=>{
      if(action==='bag'){close();return openMenu('bag')}
      if(action==='form'){close();if(v==='human')Beast.leave();else transform(v);return}
      if(action==='track'){close();Journey.track(v);guide();return}
+     if(action==='back'){
+       if(!G.player.alive||Flight.active)return toast('落地且存活时才可回营');
+       close();cancel();Beast.leave();
+       for(const e of G.units)if(e.team===1&&e.alive&&e.combat)mobReset(G,e);
+       const p=current().safe;
+       for(const m of G.party)if(m.alive)Object.assign(m,{x:p.x,y:p.y,px:p.x,py:p.y,cast:null,target:0,combat:false});
+       CAM.x=p.x;CAM.y=p.y;save();return
+     }
      if(locked())return toast('请先脱离战斗');
      if(action==='next'){close();return World.warp(v)}
      if(action==='home'){close();return World.home()}
-     if(action==='back'){close();return travel(current().id)}
-     if(action==='mate'){state.mates=!!v;state.mateClass=v;close();setup(current().id,{x:G.player.x,y:G.player.y});return}
+     if(action==='mate'){
+       if(v&&!Object.hasOwn(QClasses,v))return;
+       state.mates=!!v;state.mateClass=v;close();
+       const prev=current().ally;
+       if(prev){
+         prev.alive=false;delete G.byId[prev.id];
+         G.party=G.party.filter(m=>m!==prev);G.units=G.units.filter(m=>m!==prev);
+         current().ally=null;G.tank=G.player;
+       }
+       party(G);save();return
+     }
      if(action==='gate'){close();return QFerry.enter()}
    })
  }

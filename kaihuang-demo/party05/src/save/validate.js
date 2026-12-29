@@ -537,6 +537,15 @@ function khRepair(save){
       if(Array.isArray(c.bar))eachSkillBar(c,repairSkillBar);
     }
     gear(c.eq,path+'.eq');filter(c,'bag',path);filter(c,'khStash',path,r=>r?.id);
+    // 只认确属该角色的实物，图鉴、配装快照和同伴记录不能凭空变成物品。
+    if(Array.isArray(save.khLost)&&path&&(!c.khStash||Array.isArray(c.khStash))&&valid){
+      save.khLost=save.khLost.filter(r=>{
+        if(!map(r)||typeof r.id!=='string'||!Object.hasOwn(ITEM,r.id))return true;
+        if(r.path!==path+'.bag'&&r.path!==path+'.khStash'&&!Object.keys(c.eq||{}).some(k=>r.path===path+'.eq.'+k))return true;
+        khStashPut(c,{id:r.id});c.khRestored=(Number(c.khRestored)||0)+1;
+        return false;
+      });
+    }
     filter(c.soc,'bl',path+'.soc');
     for(const [i,p] of arr(c.khFits).entries()){plain(p,'name');gear(p?.eq,path+'.fit.'+i)}
     for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id);

@@ -96,7 +96,7 @@ function listFiles() {
 }
 
 function compile() {
-  const html = require('./chapters/build.cjs')(expand('page.html.in'));
+  const html = require('./chapters/build.cjs')(expand('page.html.in')).replace('@@PLATE_IDS@@',()=>JSON.stringify(plateIds()));
   const unused = listFiles().filter(f=>!seen.has(f));
   if (unused.length) throw Error('有文件未参与构建 ' + unused.join(', '));
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
@@ -125,6 +125,11 @@ function chapterPlates(){
   if(files.length<327)throw Error('南境或青岚泽地图文件不完整');
   return files.map(f=>'art/'+f);
 }
+let chapterHash;
+function plateIds(){
+ if(!chapterHash)chapterHash=Object.fromEntries(chapterPlates().filter(f=>!f.startsWith('art/ridge/')).map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(__dirname,f))).digest('hex').slice(0,12)]));
+ return chapterHash
+}
 function serviceWorker(v) {
   const tpl = read('sw.js.in').toString('utf8');
   // 源码检出没有音频文件时沿用已发布清单，避免漏掉离线包的版本标记。
@@ -133,7 +138,7 @@ function serviceWorker(v) {
   const files = fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : [];      // 只拷源码构建（build-test）时没有音乐目录
   for (const f of files.filter(f => /^[a-z0-9_]+\.mp3$/.test(f)).sort())
     audio[f] = createHash('sha256').update(fs.readFileSync(path.join(audioDir, f))).digest('hex').slice(0, 12);
-  const out = tpl.replace('@@ICON@@', iconVer()).replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio)).replace('@@MAPS@@',JSON.stringify([...maps.keys(),...chapterPlates()]));
+  const out = tpl.replace('@@ICON@@', iconVer()).replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio)).replace('@@MAPS@@',JSON.stringify([...maps.keys(),...chapterPlates().map(f=>plateIds()[f]?f+'?v='+plateIds()[f]:f)]));
   if (/@@[A-Z]+@@/.test(out)) throw Error('sw.js 模板没填完');
   try { new Script(out, {filename:'sw.js'}) } catch (e) { throw Error('sw.js 语法错误 ' + e.message.slice(0,150)) }
   return Buffer.from(out);

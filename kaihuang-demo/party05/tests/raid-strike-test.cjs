@@ -215,7 +215,9 @@ function strikeTest(){
       assert.equal(mob.hpMax,Math.round(b.hpMax*(heroic?.0065:.005)));
       return mob.hpMax;
     };
-    assert(stomach(true)>stomach(false)*1.7,'英雄胃结实际生命应比普通高至少七成');checks++
+    const hard=stomach(true),normal=stomach(false),id='t_taotie';
+    const ratio=KH_HEROIC.boss.hp*khRaidBossHpK(id,true)/khRaidBossHpK(id,false)*.0065/.005;
+    assert(Math.abs(hard-normal*ratio)<2&&hard>normal,'英雄胃结需按实际首领血量和难度结算且高于普通');checks++
   }
   // 叔戈：英雄五招错两招就算失手，只错一招不算。
   expect('tq_ge',1,'站着不动','me');

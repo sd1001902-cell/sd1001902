@@ -435,7 +435,9 @@ function socQuestPlace(Q, f) {
   if (x === undefined) return null; return { n:(n||'').replace(/（五人副本）/g,''), dir: socDir(x - cp[0], y - cp[1]), zone: Z.n };
 }
 function socQuestFor(lv, R) { const a = QUEST.filter(Q => Q.obj.k !== 'talk' && Q.lv <= lv + 1 && Q.lv >= lv - 3); return a.length ? socPick(a, R) : null }
-function socEliteFor(lv, R) { const z = ZONES[socZoneFor(lv)]; return z.elites.length ? socPick(z.elites, R).mob : '' }
+const socHunts={greymane:'陨星荒原',hook:'陨星荒原',shardmom:'陨星荒原',panmu:'青岚泽',baisuo:'青岚泽',zhenyuan:'龙眠潭',baishou:'寒松岭',wulie:'地火谷',fengjun:'蜂崖',e_shukui:'风蚀林',e_heyu:'独木丘',e_mafu:'伏雷原'};
+function socHuntName(id){return khFieldNames[id]||socShort(MOB[id].n)}
+function socEliteFor(lv, R) { const a = ZONES[socZoneFor(lv)].elites.filter(r=>socHunts[r.mob]); return a.length?socPick(a,R).mob:'' }
 function socMobFor(lv, R) { const z = ZONES[socZoneFor(lv)], A = z.areas.filter(a => a.lv[0] <= lv + 1); const a = A.length ? socPick(A, R) : z.areas[0]; return { mob: socShort(MOB[socPick(a.mobs, R)].n), area: a.n, zone: z.n } }
 /* 填空：按说话的人（等级、阵营）挑真的副本、首领、装备、任务…… */
 function socFill(x, p, W, o) {
@@ -549,7 +551,7 @@ function socStarter(W, f) {
 function socAsk(W, f, p, on) {
   const R = SOC.rnd, lv = socLv(W, p, socNow()), cap = { quest: 39, elite: 36, dgLv: 30, dgGate: 20, pot: 15, zone2: 12, auto: 15, xp: 25, equip: 10, skill: 15, arena: 12 }, list = SOC_T.ask.filter(a => !(lv > cap[a[1]])); const [t, kind] = socPickT(list, R); let o = {}, ans = null;
   if (kind === 'quest') { const Q = socQuestFor(lv, R), pl = Q && socQuestPlace(Q, f); if (!pl) return; o.quest = Q.n; const n = NPC[f].find(x => x.id === Q.npc); ans = [pl.n ? pl.n + '那边' : '营地往' + pl.dir + '走', '出营地往' + pl.dir + '走 ' + (pl.n || ''), (n ? '找' + n.n.split(' ').pop() + '接 ' : '') + '然后去' + (pl.n || pl.dir + '边'), '在' + pl.zone + ' 往' + pl.dir] }
-  else if (kind === 'elite') { const e = socEliteFor(lv, R), z = ZONES[socZoneFor(lv)], E = z.elites.find(x => x.mob === e); if (!E) return; o.elite = socShort(MOB[e].n); const A = z.areas.slice().sort((a, b) => len2(a.x - E.x, a.y - E.y) - len2(b.x - E.x, b.y - E.y))[0]; ans = [A.n + '那块 两分半刷一次', '在' + A.n + ' 小地图点开能看到精英', A.n + ' 打不过叫人', '小地图点一下 红色那个就是'] }
+  else if (kind === 'elite') { const e=socEliteFor(lv,R);if(!e)return;o.elite=socHuntName(e);const area=socHunts[e];ans=[area+'那一带','去'+area+'找找',area+' 打不过叫人'] }
   else if (kind === 'dgLv' || kind === 'dgGate') { const dg = socPick(DG_LIST, R), D = DUNGEON[dg]; o.dg = dg; ans = kind === 'dgLv' ? [(D.min || D.lv) + '级能进 建议' + D.lv + '级', D.lv + '级去 ' + (D.min || D.lv) + '级也能进 就是难打', (D.min || D.lv) + '级'] : ['主城点副本就能选', '回城 点副本 选' + D.n, '主城里那个副本的牌子']; }
   else if (kind === 'tal') { const c = socPick(CLS_LIST, R); o.cls = clsN(c, f); const T = TREE[c]; ans = [T[0].n + '系 打本好用', '看你干啥 刷怪点' + T[1].n + ' 打本点' + T[0].n, '我点的' + socPick(T, R).n + ' 还行', T[2].n + '系也不错 看手法']; }
   else if (kind === 'pot') { const n = NPC[f].find(x => x.id === 'shop'); ans = ['营地' + (n ? n.n.split(' ')[0] : '') + '那买', '主城商人', '营地里卖药的', '主城商人那 ' + POT_PRICE + '金一瓶'] }
@@ -706,9 +708,9 @@ function socHear(chn, x) {
   if (/招人|收人|公会|入会/.test(x) && g && !gk) { const d = socDayN(now), Rr = socR(W.seed, d, now & 0xffff); const before = g.app ? g.app.list.length : 0; guildApps(W, g, f, d, 1 + Math.floor(Rr() * 2), Rr); const got = g.app.list.slice(before); got.forEach((a, k) => { const p = W.P[a.i]; SOC.q.push({ t: now + (6 + k * 9 + R() * 10) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(['我能来吗', '1', '收我收我', '{mycls}要不', '申请了'], R), p).replace('{mycls}', clsN(p.c, f)) }) }); return }
   /* 问问题：认出里面的任务、精英、副本、首领，按真数据答 */
   if (/[?？吗呢]|怎么|咋|哪|几级|在哪|啥/.test(x)) {
-    let ans = null; const Q = QUEST.find(Q => x.indexOf(Q.n.replace(/（五人副本）/g,'')) >= 0 && Q.obj.k !== 'talk'), el = Object.keys(ZONES).map(z => ZONES[z].elites.map(e => e.mob)).flat().find(m => x.indexOf(socShort(MOB[m].n)) >= 0), boss = asked;
+    let ans = null; const Q = QUEST.find(Q => x.indexOf(Q.n.replace(/（五人副本）/g,'')) >= 0 && Q.obj.k !== 'talk'), el = Object.keys(socHunts).find(m=>MOB[m]&&x.includes(socHuntName(m))), boss = asked;
     if (Q) { const pl = socQuestPlace(Q, f); if (pl) ans = [(pl.n || pl.dir + '边') + '那边', '出营地往' + pl.dir + '走 ' + pl.n, '在' + pl.zone + ' 往' + pl.dir] }
-    else if (el) { const Z = ZONES[Object.keys(ZONES).find(z => ZONES[z].elites.some(e => e.mob === el))], E = Z.elites.find(e => e.mob === el), A = Z.areas.slice().sort((a, b) => len2(a.x - E.x, a.y - E.y) - len2(b.x - E.x, b.y - E.y))[0]; ans = [Z.n + ' ' + A.n + '那块', A.n + ' 两分半刷一次', '小地图点开 红色的就是'] }
+    else if (el) {const n=socHunts[el];ans=[n+'那一带','往'+n+'走','去'+n+'找找，刚打完要等刷新']}
     else if (boss) { const M = SOC_MECH[boss] || SOC_MECH0; o.boss = socBossName(boss); ans = socMechA(M, x) }
     else if (dg) { const D = DUNGEON[dg]; ans = [(D.min || D.lv) + '级能进 建议' + D.lv + '级', '主城点副本就能选'] }
     else if (/药/.test(x)) ans = ['营地军需那买', '主城商人'];

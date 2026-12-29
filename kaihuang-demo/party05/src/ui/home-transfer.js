@@ -115,6 +115,7 @@ async function khVaultRun(msg,fn){
 }
 async function khCreateOffer(){
   if(khOtherSave())return;
+  if(!khConfirmTransfer()){khVaultNotice('已取消发送，可选择本机文件备份。');return}
   const packed=await khPackSave(SAVE),code=khNewCode(),keys=await khKeys(code);
   const reply=await khPost('put',keys,await khSealSave(packed,keys));
   khOffering=keys;

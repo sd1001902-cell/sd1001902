@@ -23,9 +23,15 @@ function check(){
   txt=(c,s,x,y,...a)=>{if(x===b.x&&Math.abs(y-b.y)<b.r)seen.push(s);oldText(c,s,x,y,...a)};
   function wheel(execute,left,bonus){
     seen.length=0;NOW+=.05;
-    CX.setTransform(PXS,0,0,PXS,0,0);drawHud(CX,G);
+    const blit=CX.drawImage,tiles=[];
+    CX.drawImage=function(im,...a){tiles.push(im);return blit.call(this,im,...a)};
+    CX.setTransform(PXS,0,0,PXS,0,0);
+    try{drawHud(CX,G)}finally{CX.drawImage=blit}
     const sk=SK[execute?'w_execute':'w_rend'];
-    assert.ok(seen.includes(sk.n)&&seen.includes(sk.ic),seen.join());
+    // 首次绘制及换招记录文字和图标。静态键重复出现时读取实际送屏的缓存。
+    const tile=khPilotHudTiles.get(b);
+    if(tile){assert.ok(tiles.includes(tile.cv),'战士技能缓存未绘制');assert.equal(tile.label,sk.n);assert.equal(tile.pic,sk.ic)}
+    else assert.ok(seen.includes(sk.n)&&seen.includes(sk.ic),seen.join());
     assert.equal(seen.find(s=>s.startsWith('免费 ')),left?'免费 '+left:undefined);
     assert.equal(seen.find(s=>/^\+\d+%$/.test(s)),bonus?'+'+bonus+'%':undefined);
     assert.equal(G.bar[slot],'w_rend');

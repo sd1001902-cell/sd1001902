@@ -41,7 +41,7 @@ run(function growth(){
     role:'dps',alive:true,hp:400,hpMax:800,crit:.1,armor:.2};
   let k=gear(p,4);
   u.gear={eq:k.eq};
-  const boss='tg_jiufeng';
+  const boss=ksLastBoss('tiangui');check.equal(KH_LOOT_RULE[boss].kind,'partyEnd');
   for(let i=0;i<4;i++)k=khCrewAdvance(p,k,{boss,t});
   check.equal(khCrewProgress(k).core,0);
   k=khCrewAdvance(p,k,{layer:3,timed:true,improved:false,t});
@@ -55,6 +55,8 @@ run(function growth(){
   check.equal(k.path.dry,0);
   const bosses=socBosses('night');
   k=gear(p,15);
+  for(let j=0;j<5;j++)k=khCrewAdvance(p,k,{boss,t});
+  check.equal(khCrewProgress(k).core,1);
   for(const id of [...bosses.slice(0,3),bosses[1]])k=khCrewAdvance(p,k,{boss:id,t});
   check.equal(k.log.length,0);
   k=khCrewAdvance(p,k,{boss:bosses[3],t,heroic:true});
@@ -223,7 +225,7 @@ run(function journey(){
   check.equal(m7CoreAim(M,B,u).q,M.cores[1]);
   M.breath[0].t=3;
   check.equal(m7CoreAim(M,B,u).q,M.cores[0],'晚于火核爆炸的吐息不能当成已处理');
-  check.ok(!khTrainRun(40,0,.5,'chat',()=>.999).win);
-  check.equal(khTrainRun(58,20,.9,'vet',()=>0).layer,16);
+  check.ok(!khTrainRun(0,.5,'chat',()=>.999,40).win);
+  check.equal(khTrainRun(20,.9,'vet',()=>0,58).layer,16);
   out('通过 · 团本与秘境成长页、自动补位、秘境保底、自主训练、火核转向');
 },js.replace('return {open,apply,replace,chatSlots};',()=>meetOpen('roster,fill,dossier,ksDossier,journey,overlay')));

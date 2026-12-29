@@ -10,7 +10,8 @@ module.exports=function chapters(html){
  const boot="if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);";
 const names=['pineLayout','regionLayout','terrain','skirmish','basin8','guard8','wind8','story','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','interface','south','nativeField','nativeFight','nativeRender','nativeUI'];
 const modules=names.map(n=>read('south/'+n+'.js')).join('\n');
-before(boot,modules);
+const preview=Object.fromEntries(['bell','sun','pine','peach','waste'].map(z=>[z,'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'preview',z+'.webp')).toString('base64')]));
+before(boot,read('recovery.js')+'\n;'+read('stream.js').replace('@@TOWN_PREVIEW@@',()=>JSON.stringify(preview))+'\n;'+modules);
 once('for(const m of q.B)push(m);',`for(const m of q.B)push(m);
 const bond=South.friend();
 if(bond&&q.id==='ruins')push(bond);`);
@@ -47,7 +48,7 @@ hook("function mobAI(G, e, dt) {","if(G.ql&&QL.idle(G,e))return;");
 hook('function khCycleMode(){','if(G?.ql)QL.cancel();');
 hook("function khFrame(now) {","if(G?.ql&&SCREEN==='ql'){LAST=now;return}");
 once('if (G.kind === \'field\' && u === G.player) G.pdead = 3.5;', "if(G.ql&&u===G.player)QL.down(G);if (G.kind === 'field' && u === G.player) G.pdead = 3.5;");
-hook('function khMountEvents(g,ch) {','if(g?.ql)return;');
+
 once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ql?50:16);');
 once('if (o && o.face !== undefined) e.face = o.face; return e;',`if (o && o.face !== undefined) e.face = o.face;
 if(G.ql&&e.abil[0]){

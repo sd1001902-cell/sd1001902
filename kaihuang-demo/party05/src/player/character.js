@@ -555,7 +555,15 @@ function lootGreen(ch, lv) {
 }
 const ELITE_DROP = { greymane: 'b_greymane', hook: 'b_hook', shardmom: 'b_shardmom' };
 const fieldKillXp = (e,lv) => Math.round(mobXp(e.lv,lv)*(e.elite?4:1)*(e.sum?.3:1));
+// 图鉴与结算共享来源标识。两只草原精英沿用原有击杀统计和掉落，不新增重复掉落池。
+const khFieldSource={huier:'e_shukui',leisi:'e_mafu'};
+const khFieldNames={e_shukui:'灰耳',e_mafu:'雷兕'};
+function khFieldPrize(boss,cls){
+  const ids={panmu:'g_trk_3',baisuo:'b_m9_',zhenyuan:'g_trk_4',baishou:'g_trk_5',wulie:'b_y8_',fengjun:'g_trk_6',e_shukui:'g_trk_7',e_heyu:'b_z9_',e_mafu:'g_trk_8'};
+  const id=ids[boss];return id&&id.endsWith('_')?id+CLS[cls].wt:id
+}
 function onKill(ch, e, inDg) {
+  if(!inDg&&e.elite&&!e.sum&&khFieldSource[e.mob])e={...e,mob:khFieldSource[e.mob]};
   const out = { xp: 0, up: 0, gold: 0, items: [], q: [] }; ch.kills++;
   if (!inDg) { const g = gainXp(ch, fieldKillXp(e,ch.lv)); out.xp = g.v; out.up = g.up }
   out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6))); ch.gold += out.gold;
@@ -568,7 +576,15 @@ function onKill(ch, e, inDg) {
       if(got==='sold')out.sold=(out.sold||0)+ITEM[id].price;
       return got==='bag'
     });
-    if(e.elite)khExtraElite(ch,e,kills,out);
+    if(e.elite){
+      khExtraElite(ch,e,kills,out);
+      const extra=khFieldPrize(e.mob,ch.cls);
+      if(extra&&ITEM[extra]&&!hasItem(ch,extra)&&!ch.khStash?.some(x=>x.id===extra)&&MRND()<.15){
+        const r=addItem2(ch,extra,{boss:e.mob,kills,hold:true});
+        if(r==='bag')out.items.push(extra);
+        if(r==='full'){khStashPut(ch,{id:extra,boss:e.mob,kills});khRemember(ch,extra,{boss:e.mob,kills})}
+      }
+    }
   }
   out.q = qOnKill(ch, e.mob); return out;
 }

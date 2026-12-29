@@ -70,7 +70,7 @@ function checkBossHealth(){
         assert(e.hpMax>0&&!e.def.boss&&!e.khRaidTune,e.name);
         if(e.alive)assert.equal(e.hp,e.hpMax);
         if(e.landElite){
-          captains++;assert(e.elite&&KH_FORCE_CAPTAINS[id].includes(e.name),e.name);
+          captains++;assert(e.elite);assert.equal(e.name,(e.landElite==='6'?'守门·':'')+KH_FORCE_CAPTAINS[id][Number(e.landElite)-1]);
         }
         keys.add(e.landKey);guards++;
       }

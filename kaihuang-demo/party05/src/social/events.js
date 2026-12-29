@@ -81,7 +81,7 @@ function khRelBattle(g,boss,win,first=false,left=null){
   }
 }
 function khRelTick(W,now){
-  if(!CH||!W||G||KH_AUTO_BUSY||khLostFocus||typeof document!=='undefined'&&document.hidden)return;
+  if(!CH||!W||G&&khTownBusy(G)||KH_AUTO_BUSY||khLostFocus||typeof document!=='undefined'&&document.hidden)return;
   const last=KH_REL_CLOCK.get(CH);
   if(last&&now>=last&&now-last<30000)return;
   KH_REL_CLOCK.set(CH,now);

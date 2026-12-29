@@ -6,7 +6,7 @@ const QLand=(()=>{
   let tick=0,lastPrefetch=0;
   const key=(x,y)=>x+'-'+y;
   const valid=a=>a&&a.img.complete!==false&&a.img.naturalWidth>0;
-  function get(k,near=false){
+  function get(k,near=false,op){
     let rec=grid.get(k);
     if(!rec||(rec.failed&&tick-rec.lastFail>180)){
       const img=new Image();img.decoding='async';
@@ -14,10 +14,7 @@ const QLand=(()=>{
       rec={img,tick};
       rec.awaited=new Promise(resolve=>{
         const done=()=>resolve(valid(rec));
-        img.onload=done;
-        img.onerror=()=>{rec.failed=true;rec.lastFail=tick;done()};
-        img.src=base+k+'.webp';
-        if(valid(rec))done()
+        ChapterArt.request(img,base+k+'.webp',op,ok=>{if(!ok){rec.failed=true;rec.lastFail=tick}done()})
       });
       grid.set(k,rec)
     }
@@ -29,16 +26,16 @@ const QLand=(()=>{
     const p=Math.max(0,Math.floor((y-h-oy)/th)),q=Math.min(ny-1,Math.floor((y+h-oy)/th));
     for(let j=p;j<=q;j++)for(let i=a;i<=b;i++)fn(i,j);
   }
-  function initial(id){
+  function initial(id,op){
     const a=[],p=QPts[id]||QPts.bridge;
-    if(id==='sub')return [get('sub',true)];
-    a.push(get('flat',true),get('grove',true));
-    span(p.x,p.y,530,405,(i,j)=>a.push(get(key(i,j),true)));return a
+    if(id==='sub')return [get('sub',true,op)];
+    a.push(get('flat',true,op),get('grove',true,op));
+    span(p.x,p.y,530,405,(i,j)=>a.push(get(key(i,j),true,op)));return a
   }
-  function load(id){
+  function load(id,op){
     // 启程失败允许手动重试。正常跑图仍按帧间隔重试，避免离线时每帧重发请求。
     for(const [key,rec] of grid)if(rec.failed)grid.delete(key);
-    return Promise.all(initial(id).map(a=>a.awaited)).then(a=>a.every(Boolean))
+    return Promise.all(initial(id,op).map(a=>a.awaited)).then(a=>a.every(Boolean))
   }
   function ready(id){return initial(id).every(valid)}
   function cleanup(){

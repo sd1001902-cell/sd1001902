@@ -23,7 +23,7 @@ const QL=(()=>{
    clean.mode=SAVE.set?.khBasic===0?0:1;
    if(!source||typeof source!=='object'||Array.isArray(source))return clean;
    // Read only persistent chapter data, never a player or UI object.
-   for(const key of ['done','visits','flags','wild','extras','depths']){
+   for(const key of ['done','visits','flags','wild','extras','depths','eliteNext']){
      const v=source[key];
      if(v&&typeof v==='object'&&!Array.isArray(v))clean[key]=v
    }
@@ -71,6 +71,8 @@ const QL=(()=>{
    function put(mob,lv,pt,id){
      const si=g.spawns.length,pack=si+1;
      g.spawns.push({mob,lv,x:pt.x,y:pt.y,pack,id});
+     const left=Math.min(240,((state.eliteNext?.[mob]||0)-Date.now())/1000);
+     if(left>0&&MOB[mob].elite){g.respawn.push({i:si,t:left});return}
      const m=mkMob(g,mob,lv,pt.x,pt.y,{spawnI:si,pack,dmgK:FIELD_DMG});m.face=pt.x>QPts[id].x?PI:0;
      m.aggro=Math.min(m.aggro,m.elite?123:100);
    }
@@ -121,15 +123,14 @@ const QL=(()=>{
  }
  async function jump(id,at,opening=false){
    if(busy||!CH||!Object.hasOwn(QPts,id))return false;
-   const ch=CH,from=G,oldPause=PAUSED,mask=$('#qloading');
+   const ch=CH,from=G,oldPause=PAUSED;
    if(!opening&&(!from?.ql||owner!==ch))return false;
    const dive=!!from?.ql&&((id==='sub')!==sub());
    busy++;
-   if(mask)mask.textContent=dive?(id==='sub'?'潜入'+QDeep.names[at?QDeep.at(at.x,at.y):2]:'浮出水面'):'正在渡泽…';
-   mask?.classList.add('on');
+   const op=ChapterArt.begin(dive?(id==='sub'?'潜入'+QDeep.names[at?QDeep.at(at.x,at.y):2]:'浮出水面') :'正在渡泽…');
    if(from){khReleaseControls();PAUSED=true}
    try{
-     const [ready]=await Promise.all([id==='sub'?QDeep.load():QLand.load(id),dive?new Promise(r=>setTimeout(r,285)):0]);
+     const [ready]=await Promise.race([Promise.all([id==='sub'?QDeep.load(op):QLand.load(id,op),dive?new Promise(r=>setTimeout(r,285)):0]),op.cancelled]);
      if(ch!==CH||from!==G)return false;
      if(!ready)throw Error('Missing landscape');
      if(opening){
@@ -140,13 +141,13 @@ const QL=(()=>{
      if(dive)G.ql.dive=true;
      return true
    }catch(e){
-     console.error(e);
+     if(!op.aborted)console.error(e);
      if(ch===CH&&from===G){
        PAUSED=oldPause;LAST=performance.now();ACC=0;
-       toast('青岚泽载入失败，请重试')
+       toast(op.aborted?'已返回原地':'青岚泽载入失败，请重试')
      }
      return false
-   }finally{mask?.classList.remove('on');busy--}
+   }finally{op.close();busy--}
  }
  async function enter(entryId){
    if(!CH||busy)return false;
@@ -256,6 +257,10 @@ const QL=(()=>{
  }
  function events(g){
    if(g.ql.sub)QTide.events(g);
+   for(const e of g.ev)if(e.k==='kill'&&e.elite&&!e.sum){
+     (state.eliteNext||(state.eliteNext={}))[e.mob]=Date.now()+240000;
+     for(const r of g.respawn)if(g.spawns[r.i]?.mob===e.mob)r.t=240;
+   }
    QWild.events(g);QStory.events(g);
    if(g.ql.ally&&g.ev.some(e=>e.k==='respawn')){
      const u=g.ql.ally;u.x=u.px=g.player.x;u.y=u.py=g.player.y
@@ -328,7 +333,7 @@ const QL=(()=>{
      const file=deep&&q.room!==2?'deep/'+q.room:q.area;
      const label=q.key===state.track?'追踪中':q.key?(10+2*q.chapter)+' 级':(state.main+1)+' / 20';
      return '<button class="qc'+(i===0?' on':'')+'" data-qing-key="'+esc(q.key)+'">'+
-       '<img class="pinePlace" loading="lazy" alt="" src="art/'+file+'.webp"><b>'+esc(q.n)+'</b>'+
+       '<img class="pinePlace" loading="lazy" alt="" src="'+ChapterArt.url('art/'+file+'.webp')+'"><b>'+esc(q.n)+'</b>'+
        '<span>'+esc(where)+'</span><div class="pb"><u>'+q.kind+' · '+label+'</u></div></button>'
    }).join('');
    const links=[['journal','行记'],['tasks','见闻'],['mates','同伴'],['water','潜水'],['map',sub()?'水下地图':'区域地图'],['world','世界地图']];

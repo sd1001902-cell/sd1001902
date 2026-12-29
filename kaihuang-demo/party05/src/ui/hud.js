@@ -11,6 +11,10 @@ function hudCtxLayout(w) {
   b.x = Math.max(lo, Math.min(hi - b.w, (LW - b.w) / 2));
 }
 function khTownField(g){return g?.pine?.zone==='bell'||g?.pine?.zone==='sun'}
+// 有场景的两座主城和已暂离场景的城市服务都允许安全事务，野外、副本和城内战斗不允许。
+function khTownBusy(g){
+  return !!g&&(!khTownField(g)||!g.player?.alive||g.player.combat||!!g.pine.fight?.info?.().battle)
+}
 function hudLayout() {
   khPilotHudDrop();
   // 平板上画面放大一倍多，技能盘照样放大拇指就够不着。整个盘朝右下角收，最多比手机大三成半

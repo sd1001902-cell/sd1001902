@@ -95,7 +95,9 @@ function khPaintCost(ms){
 }
 function khCityQuiet(now){
   const s=khPlaza.state;
-  if(khPaintMode!=='city'||s?.route?.length||s?.stick||s?.me?.mv>.01||khCityArt.tour.drag||
+  const moving=khTownField(G)?khPaintMode!=='play'||G.pine.trip||G.pine.p?.moving||JOY.on||G.player.moving||G.player.combat:
+    khPaintMode!=='city'||s?.route?.length||s?.stick||s?.me?.mv>.01||khCityArt.tour.drag;
+  if(moving||
      KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown)PERF.active=now;
   return now-PERF.active>=3000;
 }
@@ -567,13 +569,13 @@ function khFrame(now) {
     if(KH_FAULT.open)return;
     if (n >= 6) ACC = 0;
     SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }
-    SAVET -= dt; if (SAVET <= 0) { SAVET = 20; saveGame() }
+    SAVET -= dt; if (SAVET <= 0) { SAVET = 20; if(!khTownField(G))saveGame() }
     if (PEND && G) { PEND.t -= dt; if (PEND.t <= 0) { const f = PEND.fn; PEND = null; f() } }
     PERF.ema += (dt * 1000 - PERF.ema) * .03;
   }
   // 跳过多余的绘制，不跳过战斗、输入、音效或存盘。主城与战斗共用正常和省电两档。
   const city=!G&&SCREEN==='city'&&!!CH;
-  const resting=city&&khCityQuiet(now);
+  const resting=(city||on&&khTownField(G))&&khCityQuiet(now);
   // 静止时主动限帧，不能把空闲间隔当成绘制超时。主城的实际互动另行计费。
   if(city&&!resting)PERF.ema+=(dt*1000-PERF.ema)*.03;
   if(SCREEN==='city'||SCREEN==='play'){
@@ -594,7 +596,10 @@ function khFrame(now) {
   if(khPilotScene&&khPilotScene!==sampleScene)khPilotRelease();
   khPilotScene=sampleScene;
   const drawStart=(live()||city&&!resting)&&typeof performance!=='undefined'?performance.now():null;
-  if (!G && CH && typeof Capital!=='undefined' && Capital.suspended()) return;
+  if (!G && CH && typeof Capital!=='undefined' && Capital.suspended()) {
+    if(SCREEN==='arena'||SCREEN==='bg'){CX.fillStyle='#171b21';CX.fillRect(0,0,LW,LH)}
+    return;
+  }
   if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } if(drawStart!==null)khSampleCost(performance.now()-drawStart); return }
   try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
   drawHud(CX, G);
@@ -632,6 +637,21 @@ function khResumeGame(){
       const back=()=>{if(!document.hidden&&!khSuspended&&!G&&CH&&inCity())enterCity()};
       if(due||Date.now()-khSuspendedAt>=30000)kcBeforeResume(back,due?6000:3000);else back();
     }
+    return
+  }
+  if(khTownField(G)&&!khTownBusy(G)&&khWaitResume&&SCREEN==='play'&&!G.pine.ui?.open?.()){
+    const town=G,owner=CH,due=Date.now()-CH.last>=540000;
+    const back=()=>{
+      if(document.hidden||khSuspended||G!==town||CH!==owner||KC.leaving||khOtherSave())return;
+      khWaitResume=false;
+      const finish=()=>{if(G===town&&CH===owner){PAUSED=false;LAST=performance.now();ACC=0;uiShow('')}};
+      const reward=idleCalc(CH,Date.now());
+      if(reward){
+        saveGame();syncHero();
+        showIdle(reward,finish)
+      }else finish();
+    };
+    if(due||KC.checking||Date.now()-khSuspendedAt>=30000)kcBeforeResume(back,due?6000:3000);else back();
     return
   }
   if(khWaitResume){

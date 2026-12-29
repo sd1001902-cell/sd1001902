@@ -199,7 +199,17 @@ function checkOrange2(){
     assert.equal(core.k,'khOr:mage0');assert.equal(com.k,'khOr:mageC');assert.equal(core.value,'0/7');assert.equal(com.steps,1,'没给格数按一格');
     assert.ok(core.d.includes(KH_ORANGE_UP[khOrangeId('mage',0)][0].d)&&com.d.includes(KH_ORANGE_UP[khOrangeComId('mage')][0].d));
     p.cds.m_pyro=5;p.gcd=.8;p.res=p.resMax;
-    const hx=canvas(844,390).getContext('2d'),hud=spy(hx),key=HUD.btn[slot],shot=()=>{hud.reset();NOW+=.02;drawHud(hx,G);return hud.text.filter(v=>Math.hypot(v[1]-key.x,v[2]-key.y)<key.r+6)};
+    const hx=canvas(844,390).getContext('2d'),hud=spy(hx),key=HUD.btn[slot],shot=()=>{
+      hud.reset();NOW+=.02;
+      const paint=txt;
+      // 图标和技能名现在绘制到独立按键缓存，冷却和高亮仍在主画布。
+      const labels=[];
+      txt=(c,s,x,y,font,...rest)=>{if(c!==hx)labels.push([String(s),x,y,font,c.canvas]);return paint(c,s,x,y,font,...rest)};
+      try{drawHud(hx,G)}finally{txt=paint}
+      const tile=khPilotHudTiles.get(key);
+      if(tile)assert.ok(hud.im.includes(tile.cv),'技能缓存未显示');
+      return hud.text.concat(labels.filter(v=>v[4]===tile?.cv).map(v=>v.slice(0,4))).filter(v=>Math.hypot(v[1]-key.x,v[2]-key.y)<key.r+6)
+    };
     const place=JSON.stringify([HUD.btn,HUD.buff]),frozen=()=>JSON.stringify([p.khOr,p.khOrC,p.cds,p.gcd,p.res,p.buffs]);
     let text=shot();const plain=text.find(v=>v[0]===SK.m_pyro.n);
     assert.ok(plain,'平时是原来的名字');assert.ok(text.some(v=>v[0]==='5.0'),'平时有冷却数字');assert.deepEqual([...khOrHot(G,p)],['m_blink']);assert.equal(hud.ring,1,'只有瞬步亮着一圈');

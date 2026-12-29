@@ -101,7 +101,7 @@ function khSagaAdvance(W,d,until,close){
   life.until=until;
 }
 function khSagaTick(W,now){
-  if(!W||W!==SAVE.soc||!CH||G||khLostFocus||KH_AUTO_BUSY||W.d!==socDayN(now))return false;
+  if(!W||W!==SAVE.soc||!CH||G&&khTownBusy(G)||khLostFocus||KH_AUTO_BUSY||W.d!==socDayN(now))return false;
   const fresh=!W.life,life=khSagaStart(W,now);
   const last=KH_SAGA_CLOCK.get(life);
   if(last&&now>=last&&now-last<29000||now<life.until)return false;

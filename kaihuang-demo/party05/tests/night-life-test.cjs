@@ -48,7 +48,7 @@ function run(legacy){
         assert(team.every(e=>e.combat===(!e.courtReserve||pace==='bold')));
         for(const u of team.filter(e=>!e.courtReserve).slice(1))kill(g,u,g.player);
         ntLifeTick(g,TICK);assert(team.filter(e=>e.alive).every(e=>e.combat));
-        assert(ntCourtBlocked(g,g.bossU[0]));cases++;
+        assert(!ntCourtBlocked(g,g.bossU[0]));assert(ntCourtBlocked(g,'nt_king'));cases++;
       }
       // 双翼独立推进后，举例剩余主线正好十二组，税吏不得与十三号安息堂守军联动。
       for(const west of [0,1,2])for(const east of [0,1,2]){
@@ -62,14 +62,18 @@ function run(legacy){
       // 绕过门卫直接抵达王座时，仍需守军沿真实路径赶来拦截。不能把玩家或卫兵传送到对方身边。
       const flank=fresh(6,heroic),king=flank.bossU.find(e=>e.mob==='nt_king');
       ntMoveParty(flank,flank.map.regions[3],[king.arena.x,king.arena.y+138]);
-      const foot=flank.player,gate=flank.ntLife.groups.portcullis,origin=[foot.x,foot.y];
-      assert(ntCourtBlocked(flank,king));assert(Math.min(...gate.map(u=>dist(foot,u)))>1300);
+      const foot=flank.player,gate=flank.ntLife.groups.warden,origin=[foot.x,foot.y];
+      const guard=khRaidGatekeeper(flank,king);
+      assert(ntCourtBlocked(flank,king)&&guard.courtElite==='warden'&&gate.includes(guard));
+      assert.notEqual(raidPullTarget(flank),king);
+      flank.input.pull=1;flank.input.ntPullId=king.id;
       for(let i=0;i<780&&!raidFighting(flank);i++){
         const before=gate.map(u=>[u.x,u.y]);tickG(flank);
         for(const [k,u] of gate.entries())assert(Math.hypot(u.x-before[k][0],u.y-before[k][1])<u.spd*TICK+.2,'门卫追击瞬移');
         assert.equal(foot.x,origin[0]);assert.equal(foot.y,origin[1]);
       }
-      assert(gate.some(e=>e.combat));assert(!king.combat);cases++;
+      assert(!king.combat);assert(ntCourtBlocked(flank,king));
+      m7Gone(guard);assert(!ntCourtBlocked(flank,king)&&gate.some(u=>u.alive));cases++;
     }
     for(const pk of base.map.packs){
       assert(pk.life&&pk.zone&&pk.mobs.length);
@@ -142,8 +146,8 @@ function run(legacy){
     ntMoveParty(wolf,wolf.region,[b.x,b.y+100]);
     wolf.player.target=b.id;engage(wolf,b,wolf.player);
     if(!legacy){
-      // 不能穿过王前防线。阵亡成员不会挡住开战，未清完哪怕只剩一只仍然生效。
-      assert(!b.combat&&ntCourtBlocked(wolf,b));
+      // 狼王不是守门首领。未清守军仍不得穿过封场。
+      assert(b.combat&&!ntCourtBlocked(wolf,b));
       for(const e of wolf.units)if(e.pk?.end==='wolf')m7Gone(e);
       assert(!ntCourtBlocked(wolf,b));engage(wolf,b,wolf.player);
     }

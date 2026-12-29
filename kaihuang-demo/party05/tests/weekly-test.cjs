@@ -10,7 +10,7 @@ function trial(){
   const last=['t_taotie','tq_gonggong','nt_dragon'];
   const closed='本周打完了 · 周一重置';
   const monday=new Date(2027,0,4).getTime();
-  sceneRaidMap=()=>{};
+  sceneRaidMap=()=>{};localStorage.setItem('kh_party05_tut_night',NT_GUIDE);
   loadGame();
   check.deepEqual(DG_LIST.filter(id=>DUNGEON[id].raid),raids);
   function hero(lv){
@@ -43,12 +43,14 @@ function trial(){
     for(const r of G.map.regions){
       const clear=G.map.arenas.filter(a=>a.reg===r.id).every(a=>done.includes(a.boss));
       check.equal(!!G.gates[r.id],clear,id+' 区域门 '+r.id);
-      const packs=G.map.packs.filter(p=>p.reg===r.id&&!p.side);
+      // 新版未通关的首领各自保留守卫队。已撤离的旧队员虽还在场景对象中，不能算活怪。
+      const packs=(G.landForces?.post||G.map.packs).filter(p=>p.reg===r.id&&!p.side);
+      if(G.landForces)for(const p of packs)check.ok(!done.includes(p.forceEnd)&&p.team.length===p.mobs.length);
       check.ok(!G.units.some(u=>u.pk?.side),id+" 进本时不应自动激活支线");
       const hidden=id==='night'&&r.id===4&&!clear&&!done.includes('nt_witch')?1:0;
       if(hidden)check.equal(G.ntLife.shade.mob,'nt_shade','女巫存活，王宫暗哨应隐藏');
       const expected=clear?0:packs.reduce((n,p)=>n+p.mobs.length,0)-hidden;
-      check.equal(G.units.filter(u=>u.pk?.reg===r.id).length,expected,id+' 区域小怪 '+r.id);
+      check.equal(G.units.filter(u=>u.pk?.reg===r.id&&u.alive).length,expected,id+' 区域小怪 '+r.id);
     }
     if(id==='night'){
       if(done.length===2&&done.includes('nt_gargoyle')&&done.includes('nt_wolf')){

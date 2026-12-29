@@ -8,18 +8,18 @@ const PineView=(()=>{
  let tick=0,prevTick=0;
  function pic(key){
    let a=cache.get(key);
-   if(a)return a;
+   if(a)return ChapterArt.background(a,a.khFile);
    const tile=key==='flat'||/^p\d+-\d+$/.test(key);
    const prefix=regional&&tinted.has(key)?zone+'-':'';
    a=new Image();a.decoding='async';
-   a.src=(tile?'art/'+zone+'/':root+prefix)+key+(regional?'.webp?v=7':'.webp?v=6');
-   cache.set(key,a);return a
+   a.khFile=(tile?'art/'+zone+'/':root+prefix)+key+'.webp';
+   cache.set(key,a);return ChapterArt.background(a,a.khFile,key==='flat')
  }
  function res(i,j){
    const key='p'+i+'-'+j;
    let node=tileCache.get(key);
    if(!node){node={key,i,j,img:pic(key)};tileCache.set(key,node)}
-   node.tick=tick;return node.img
+   node.tick=tick;return pic(key)
  }
  const valid=img=>img&&img.complete!==false&&img.naturalWidth>0;
  function prime(p,z=zone){
@@ -30,11 +30,13 @@ const PineView=(()=>{
      snags=z==='waste'?P.objects.filter(o=>o.t==='ashen'&&(o.id===8||o.id===9)):[];
      required=['flat',...new Set(P.objects.map(o=>o.t))]
    }
+   DArt.preload(zone);
    for(let s of required)pic(s);
    if(p)for(let j=Math.max(0,Math.floor((p.y-124)/256));j<=Math.min(rows-1,Math.floor((p.y+104)/256));j++)
          for(let i=Math.max(0,Math.floor((p.x-236)/256));i<=Math.min(cols-1,Math.floor((p.x+236)/256));i++)res(i,j)
  }
- function ready(z=zone){prime(null,z);return required.every(s=>valid(pic(s)))}
+ function ready(z=zone){prime(null,z);return valid(pic('flat'))}
+ function percent(){return Math.floor(100*required.filter(k=>valid(pic(k))).length/required.length)}
  function clear(){tileCache.clear();cache.clear();fades=new WeakMap();group=null}
  function land(c,x,y,w,h){
    tick++;
@@ -298,5 +300,5 @@ const PineView=(()=>{
     }
     c.restore()
  }
- return {prime,ready,land,runWater,objects,wade,covers,clear}
+ return {prime,percent,ready,land,runWater,objects,wade,covers,clear}
 })();

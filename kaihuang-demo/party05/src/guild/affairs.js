@@ -256,7 +256,7 @@ function khAffAct(card,key,back,mail=null){
 // 主城每天处理一次既有课程、切磋和带新安排。转会及分装意见始终留给会长在私聊里回复。
 function khPalGuildDaily(W,t){
   const g=CH?.guild,d=socDayN(t);
-  if(!g?.mem.length||G||KH_AUTO_BUSY||W!==SAVE.soc||W.d!==d||g.aff?.palDay===d||khOtherSave())return false;
+  if(!g?.mem.length||G&&khTownBusy(G)||KH_AUTO_BUSY||W!==SAVE.soc||W.d!==d||g.aff?.palDay===d||khOtherSave())return false;
   const a=khAffState(g);
   a.palDay=d;
   for(const card of khAffCards()){
