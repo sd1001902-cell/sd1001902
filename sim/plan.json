@@ -1,5 +1,5 @@
 {
-"title": "全面测试 raid-f2",
+"title": "全面测试 ks-u2",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,237 +8,225 @@
 },
 "tasks": [
 {
-"name": "raid-f2__f2_844",
+"name": "ks-u2__page844",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
+"page",
 "844",
 "390"
 ],
-"sec": 80,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__f2_1180",
+"name": "ks-u2__page667",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
-"1180",
-"820"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "raid-f2"
-}
-},
-{
-"name": "raid-f2__f2_667",
-"kind": "py",
-"file": "raid-f2/flow2.py",
-"args": [
+"page",
 "667",
 "375"
 ],
-"sec": 80,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__f3_youdu_1",
+"name": "ks-u2__page932",
 "kind": "py",
-"file": "raid-f2/flow3.py",
+"file": "ks-u2/u1.py",
 "args": [
-"youdu",
-"1",
-"844",
-"390"
+"page",
+"932",
+"430"
 ],
-"sec": 120,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__f3_tianqing_0",
+"name": "ks-u2__page1180",
 "kind": "py",
-"file": "raid-f2/flow3.py",
+"file": "ks-u2/u1.py",
 "args": [
-"tianqing",
-"0",
-"844",
-"390"
+"page",
+"1180",
+"820"
 ],
-"sec": 120,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__f3_night_1",
+"name": "ks-u2__run-ruins",
 "kind": "py",
-"file": "raid-f2/flow3.py",
+"file": "ks-u2/u1.py",
 "args": [
-"night",
-"1",
-"844",
-"390"
+"run",
+"ruins",
+"8"
 ],
-"sec": 120,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__cd_t_yong",
+"name": "ks-u2__run-xiong",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
-"844",
-"390",
-"cards",
-"mage",
-"2",
-"t_yong"
+"run",
+"xiong",
+"8"
 ],
-"sec": 130,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__cd_t_taotie",
+"name": "ks-u2__run-xuangong",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
-"844",
-"390",
-"cards",
-"warrior",
-"0",
-"t_taotie"
+"run",
+"xuangong",
+"8"
 ],
-"sec": 130,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__cd_tq_zhurong",
+"name": "ks-u2__run-liubo",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
-"844",
-"390",
-"cards",
-"rogue",
-"1",
-"tq_zhurong"
+"run",
+"liubo",
+"8"
 ],
-"sec": 130,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__cd_tq_gonggong",
+"name": "ks-u2__run-tiangui",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
-"844",
-"390",
-"cards",
-"paladin",
-"0",
-"tq_gonggong"
+"run",
+"tiangui",
+"8"
 ],
-"sec": 130,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__cd_nt_king",
+"name": "ks-u2__art",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
-"844",
-"390",
-"cards",
-"hunter",
-"1",
-"nt_king"
+"art",
+"xiong"
 ],
-"sec": 130,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__cd_nt_dragon",
+"name": "ks-u2__art2",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
-"844",
-"390",
-"cards",
-"priest",
-"0",
-"nt_dragon"
+"art",
+"tiangui"
 ],
-"sec": 130,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__cd_nt_witch",
+"name": "ks-u2__misc",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
-"844",
-"390",
-"cards",
-"mage",
-"0",
-"nt_witch"
+"misc"
 ],
-"sec": 130,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
 }
 },
 {
-"name": "raid-f2__cd_t_qiongqi",
+"name": "ks-u2__leave",
 "kind": "py",
-"file": "raid-f2/flow2.py",
+"file": "ks-u2/u1.py",
 "args": [
-"844",
-"390",
-"cards",
-"priest",
-"1",
-"t_qiongqi"
+"leave",
+"xiong"
 ],
-"sec": 130,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f2"
+"KH_JOB": "ks-u2"
+}
+},
+{
+"name": "ks-u2__leave-slow",
+"kind": "py",
+"file": "ks-u2/u1.py",
+"args": [
+"leave",
+"ruins",
+"200",
+"150"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "ks-u2"
+}
+},
+{
+"name": "ks-u2__leave-slow2",
+"kind": "py",
+"file": "ks-u2/u1.py",
+"args": [
+"leave",
+"xuangong",
+"200",
+"150"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "ks-u2"
 }
 }
 ]
