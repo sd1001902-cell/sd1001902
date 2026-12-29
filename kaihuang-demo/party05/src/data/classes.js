@@ -94,7 +94,7 @@ Object.assign(SK, {
   m_chain:   TS('连环电', 'quick', '#b58cf0', { cd: 8, cost: 50, range: 440 }, '一道电在最多 4 个怪之间跳。野外和副本中第一下最重，弹到旁边的不到三成。'),
 });
 CLS.warrior.buff = 'w_shout'; CLS.paladin.buff = 'pl_bless'; CLS.priest.buff = 'p_pray'; CLS.mage.buff = 'm_wit'; CLS.hunter.buff = 'h_horn'; CLS.rogue.buff = 'r_oil';
-const PB_DUR = 600, MELEE_R = 52;      // 近战够得着的距离（原来 34，怪够得着 60，人却够不着，手感很怪）
+const PB_DUR = 600, MELEE_R = 76;      // 近战够得着的距离，从自己身子边上量到怪身子边上。加上自己的个头 13 是 89，和远程技能的射程一个量法。34 → 52 → 76（玩家嫌短，整体加长 37%）
 const CLS_LIST = ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'mage'];
 const INTR_SK = { warrior: 'w_bash', paladin: 'pl_hammer', mage: 'm_counter', hunter: 'h_conc', rogue: 'r_kick' };
 const BOT_NAME = { warrior: '铁砧', priest: '白芷', mage: '灰袍', hunter: '长耳', rogue: '夜枭' };
