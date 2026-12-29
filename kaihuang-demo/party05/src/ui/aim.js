@@ -94,7 +94,7 @@ function khAimDraw(c, g) {
   const b = a.i < 0 ? HUD.cyc : HUD.btn[a.i], R = KH_AIM.reach * a.k, vx = a.px - a.x, vy = a.py - a.y, m = Math.min(1, R / (Math.hypot(vx, vy) || 1));
   c.beginPath(); c.arc(b.x, b.y, R + 8 * a.k, 0, TAU); c.fillStyle = 'rgba(12,10,8,.32)'; c.fill(); c.strokeStyle = 'rgba(255,215,102,.5)'; c.lineWidth = 1.5; c.stroke();
   c.beginPath(); c.arc(b.x + vx * m, b.y + vy * m, 13 * a.k, 0, TAU); c.fillStyle = a.pick || !a.out ? 'rgba(255,215,102,.88)' : 'rgba(210,205,195,.6)'; c.fill();
-  if (a.out && !a.pick) txt(c, '松手就取消', b.x, b.y - R - 14 * a.k, '700 12px ' + FONT, '#ffb9a4', 'center', 3);
+  if (a.out && !a.pick) { const y = b.y - R - 20 * a.k; rr(c, b.x - 38, y - 11, 76, 20, 6); c.fillStyle = 'rgba(28,18,14,.92)'; c.fill(); txt(c, '松手就取消', b.x, y + 4, '700 12px ' + FONT, '#ffb9a4', 'center', 0) }
   c.restore();
 }
 // 小牌：外圈和数字是血量，三成以下整块发红；正在读条的能打断发紫、不能打断发灰；精英和首领镶金边
