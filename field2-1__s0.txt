@@ -1,0 +1,9 @@
+bridge {"id": "bridge", "sub": false, "x": 70, "y": 2794, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+seal {"id": "seal", "sub": false, "x": -2680, "y": 1702, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+star {"id": "star", "sub": false, "x": 2125, "y": 1853, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+reed {"id": "reed", "sub": false, "x": -236, "y": 1723, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+village {"id": "village", "sub": false, "x": 1826, "y": 430, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+shoal {"id": "shoal", "sub": false, "x": -2055, "y": 571, "dep": 1, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+deer {"id": "deer", "sub": false, "x": -2887, "y": -769, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+bamboo {"id": "bamboo", "sub": false, "x": 3018, "y": -996, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": "白蓑过桥", "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+报错 []

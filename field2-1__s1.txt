@@ -1,0 +1,9 @@
+fog {"id": "fog", "sub": false, "x": -1716, "y": -1343, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+bay {"id": "bay", "sub": false, "x": -1797, "y": -2349, "dep": 2, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+gate {"id": "gate", "sub": false, "x": 258, "y": -933, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": "潜入水下旧街", "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+snake {"id": "snake", "sub": false, "x": 2704, "y": -2480, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+pool {"id": "pool", "sub": false, "x": -3170, "y": -2299, "dep": 2, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+pass {"id": "pass", "sub": false, "x": -1618, "y": -3317, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+east {"id": "east", "sub": false, "x": 2319, "y": -3520, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": null, "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+altar {"id": "altar", "sub": false, "x": 429, "y": -3555, "dep": 0, "track": [{"txt": "◇ 同一声哨"}, {"txt": "南境长桥 · 点此前往"}], "ctx": "五人本 · 凶水泽", "mount": false, "lw": 865.6410256410256, "lh": 400, "z": 0.85}
+报错 []
