@@ -3,8 +3,9 @@
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const dir=path.join(__dirname,'dist','land'),src=path.join(__dirname,'art');
-const {field,rocks}=vm.compileFunction(fs.readFileSync(path.join(__dirname,'habitat.js'),'utf8')+
-  '\nreturn {field:tgField,rocks:tgRocks}')();
+const scenery=require('./scenery.cjs');
+const {field,seat,stands,feet,sprite}=vm.compileFunction(fs.readFileSync(path.join(__dirname,'habitat.js'),'utf8')+
+  '\nreturn {field:tgField,seat:tgStoneSeat,stands:tgStands,feet:tgFeet,sprite:tgSprite}')();
 const W=2048,H=2048,M=6,T=1024,F=W*M,G=H*M,N=W+1;
 const sheet=createCanvas(F,G),c=sheet.getContext('2d');
 const clamp=v=>Math.max(0,Math.min(1,v)),smooth=t=>t*t*(3-2*t),sat=t=>smooth(clamp(t));
@@ -40,25 +41,22 @@ async function terrain(){
   const [rock,ore,river,pit]=await Promise.all(['slate','mine','river','pit'].map(texture));
   c.imageSmoothingQuality='high';
   c.drawImage(await load('pit'),-214*M/.54,-94*M/.405,1536*M/.54,1024*M/.405);
-  const d=new Float32Array(N*(H+1)),fall=new Float32Array(d.length),depth=new Float32Array(d.length);
+  const d=new Float32Array(N*(H+1)),fall=new Float32Array(d.length);
   for(let x=0;x<=W;x++){
     let prev=-500;
     const drop=104+Math.sin(x*.07)*32+Math.cos(x*.162)*17+Math.sin(x*.37)*10+random()*5;
     for(let y=0;y<=H;y++){
       const k=y*N+x;
-      let s=field(x,y);
-      // 吊桥与下方的谷底分层。沿岸崖壁不从木板下方垂直生长。
-      if(x>=799&&x<=1249&&Math.abs(y-175)<=41)s=Math.min(x-800,1248-x);
-      if(y>1129&&y<1391&&Math.abs(x-726)<52)s=Math.min(y-1130,1390-y);
-      d[k]=s;
+      // 两座桥单独架在谷地上，崖面只由实体陆地及星台石托产生。
+      const s=seat(x,y);d[k]=s;
       if(s<=0)prev=y;
       const h=y-prev;
-      depth[k]=h;
-      fall[k]=sat(1.38-h/drop)*(1-sat((s-h*.68-11)/18))
+      fall[k]=sat(1.28-h/drop)*(1-sat((h-56)/90))
     }
   }
   const wave=Float32Array.from({length:F+G+1},(_,i)=>11*Math.sin(i*.0041)+4*Math.sin(i*.0099)+
      2.8*Math.cos(i*.034)+1.2*Math.sin(i*.087)+.5*Math.cos(i*.15));
+  const cliff=require('./shore.cjs')({rock,ore,pit,at,sat,wave,d,N,fall});
   for(let row=0;row<G/T;row++){
     const im=c.getImageData(0,row*T,F,T),rgb=im.data;
     let j=0;
@@ -70,7 +68,7 @@ async function terrain(){
         const s=sample(d,k,rx,ry)+grit*.43;
         const west=sat((646-x-y*-.065+5*ripple)/301);
         const east=sat((x-1370+y*.21+4*ripple)/345);
-        const mine=1-west-east,streak=wave[(u+(v>>5))%F];
+        const mine=1-west-east;
         const b=at(u*.78+vy+ripple+v*.365,v*.84+wave[u]+ripple-u*.143);
         const g=at(u*.421+vy,v*.42+wave[u]+u*.13);
         let R=rgb[j]*.74+6,L=rgb[j+1]*.74+3,B=rgb[j+2]*.74+11;
@@ -101,66 +99,53 @@ async function terrain(){
         }else{
           const reach=1-((x-1509)/340)**2-((y-424)/317)**2;
           if(reach>0){
-            const w=at(u*.76+vy+v*.03,v*.81-wave[u]-.06*u);
+            const w=at(u*.76+vy+v*.03+798,v*.52-wave[u]-.06*u+124);
             const strength=sat(reach*2.46)*(.85+.08*sat(1-s/29));
             R+=(river[w]*.71-R)*strength;L+=(river[w+1]*.78-L)*strength;B+=(river[w+2]*.88+8-B)*strength
           }
-          if(fall[k]>0||fall[k+N]>0||fall[k+1]>0){
-            const h=sample(depth,k,rx,ry),alpha=sample(fall,k,rx,ry);
-            const face=at(u*1.25+vy*.53+h*.57,v*.22+wave[u]*.49);
-            const m=(pit[face+1]*.39+rock[face]*.36+ore[b+2]*.25)*(.4+streak*.012)*(.61+sat(h/8)*.55);
-            R+=(m*(1+west*.2)-R)*alpha;
-            L+=(m*(.98+east*.24)+4-L)*alpha;
-            B+=(m*(1.4-.43*west)+8-B)*alpha
-          }
+
         }
         const noise=grit*(s<0?8:3);
-        rgb[j++]=R+noise;rgb[j++]=L+noise;rgb[j++]=B+noise;rgb[j++]=255
+        rgb[j++]=R+noise;rgb[j++]=L+noise;rgb[j++]=B+noise;rgb[j++]=255;
+        if(s>-10)cliff(rgb,j-4,x,y,u,v,s,west,east,ripple)
       }
     }
     c.putImageData(im,0,row*T)
   }
 }
-async function plate(name,cx,cy,w,h){
-  const a=createCanvas(1536,1024),b=a.getContext('2d');
-  b.drawImage(await load(name),0,0,1536,1024);
-  const buf=b.getImageData(0,0,1536,1024),d=buf.data;
-  for(let j=0;j<1024;j++)for(let i=0;i<1536;i++){
-    const x=i/1536-.5,y=j/1024-.5,m=(j*1536+i)*4;
-    const s=field(cx+x*w,cy+y*h);
-    const r=Math.hypot(x*2,y*2),n=.025*Math.sin(i*.027+j*.014)+.016*Math.sin(j*.061-i*.037);
-    const edge=Math.min((.5-Math.abs(x))*12,(.5-Math.abs(y))*14,(1.245+n-r)*5,(4-s)*.08);
-    d[m+3]=255*sat(edge)
-  }
-  b.putImageData(buf,0,0);c.drawImage(a,cx-w/2,cy-h/2,w,h)
-}
+const renderPlate=require('./plates.cjs');
+const plate=(...args)=>renderPlate({c,load,createCanvas,field,sat},...args);
 // 矿车轨枕沿路线方向铺设。碎石与铁轨只作地面细节，给晶母和并封留够走位面。
-function tram(points){
+function tram(points,wood){
   const rails=[[],[]];c.save();c.lineJoin='round';
   for(let i=0;i<points.length;i++){
     const [x,y]=points[i],p=points[Math.max(i-1,0)],q=points[Math.min(points.length-1,i+1)];
     const a=Math.atan2(q[1]-p[1],q[0]-p[0]);
-    const fade=Math.min(1,i/24,(points.length-1-i)/22);
+    const fade=Math.min(1,i/7,(points.length-1-i)/7);
     c.globalAlpha=.82*fade;
-    if(i%5===1){
+    if(i%13===1){
       c.save();c.translate(x,y);c.rotate(a+random()*.08-.04);
-      rect(-1.6,-10,3.6,21,'#201725');rect(-1.7,-10.5,3,20.7,'#63504a');
-      rect(-1.6,-10.5,.52,20.7,'#917658');
-      for(let j=0;j<9;j++)rect(random()*2-1,random()*17-9,.28,random()*3,'#362729ab');
+      rect(-3.2,-9,6.6,18.5,'#1e1621');
+      c.drawImage(wood,225+Math.floor(random()*1110),56,60,218,-2.85,-8.65,5.7,17.4);
+      rect(-2.85,-8.63,.48,17.08,'#b0a09087');
+      for(const y of [-7.15,7.15]){
+        dot(0,y,.81,.68,'#201820');dot(-.16,y-.17,.55,.51,'#ae9471')
+      }
       c.restore()
     }
     for(const s of [-1,1]){
-      const track=rails[s===-1?0:1],v=[x-Math.sin(a)*6*s,y+Math.cos(a)*6*s];
+      const track=rails[s===-1?0:1],v=[x-Math.sin(a)*5.45*s,y+Math.cos(a)*5.45*s];
       if(i){
         const l=[track[i-1],v];
-        line(l,'#261d2a',2.2);line(l,'#887562',1.21);line(l,'#e2c799',.32)
+        line(l,'#201928',3.59);line(l,'#594445',2.64);line(l,i%17<4?'#a07954':'#788287',1.74);
+        line(l.map(([x,y])=>[x,y-.59]),'#ddbb94',.41)
       }
       track.push(v)
     }
   }
   c.restore()
 }
-function ropeBridge(deck,prop){
+function ropeBridge(deck){
   const l=791,len=466;
   c.save();c.lineCap='round';c.lineJoin='round';
   // 桥下悬索可见，但不能把桥面误画得比可行区宽。
@@ -205,84 +190,54 @@ function ropeBridge(deck,prop){
         rect(x-3,y-h+a,6,1.66,'#171220');rect(x-3,y-h+a,6,.64,'#bc9463')
       }
       dot(x,y-h,2.8,1.24,'#ba8c4d');
-      if(y===134&&j%2===0)prop(3,x,y,17,0)
+
     }
   }
   c.restore()
 }
 async function bake(){
   fs.mkdirSync(dir,{recursive:true});
+  console.log('景物底座最小陆地余量',scenery.verify({stands,feet,seat}));
   await terrain();c.scale(M,M);
+  // 地面碎屑先于原画绘制，岩屑和落叶不会跑上石狮肩膀、台阶或屋檐。
+  for(let i=0;i<55500;i++){
+    const x=random()*W,y=random()*H;
+    if(x>772&&x<1276&&Math.abs(y-175)<67||Math.abs(x-1205)<60&&Math.abs(y-473)<42)continue;
+    if(y>1080&&y<1440&&Math.abs(x-726)<75||y>698&&y<1030&&Math.abs(x-1024)<185)continue;
+    const edge=field(x,y,true),grove=x<467&&y>290||y>965&&(x<653||y>1590||x>1690);
+    if(edge>-2.6||edge< -14&&(!grove||random()>.14))continue;
+    const w=.34+random()*.89;
+    c.save();c.translate(x,y);c.rotate(random()*Math.PI*2);c.scale(w,w);
+    if(grove&&random()<.73){
+      c.globalAlpha=.68;
+      dot(.15,.23,1.18,.69,'#341f2880');
+      c.beginPath();for(const p of [[-1.4,0],[-.43,-.29],[-.32,-.89],[.21,-.45],[.97,-.55],[.59,-.08],[1.36,.37],[.16,.47],[-.35,.98],[-.43,.32]])c.lineTo(...p);
+      c.fillStyle=y>965?(random()<.46?'#ba6f24':'#eba438'):random()<.48?'#b34b25':'#da6b35';c.fill();
+      line([[-1.53,.04],[.52,0]],'#ffbf6d9c',.14)
+    }else{
+      dot(.22,.27,1.12,.72,'#1a132386');dot(0,0,1,.65,'#564758');
+      dot(-.09,-.2,.85,.33,x>1300?'#838882':'#807674')
+    }
+    c.restore()
+  }
   await plate('nest',275,612,444,330);
   await plate('gate',515,811,330,227);
   await plate('landing',578,388,281,191);
-  await plate('mine',960,514,346,232);
-  await plate('steps',1533,808,359,242);
   await plate('pen',1773,607,437,309);
+  await plate('steps',1533,808,359,242);
   const arc=(a,b,c,d,n)=>Array.from({length:n},(_,i)=>{
     const t=i/(n-1),u=1-t;
     return a.map((x,j)=>x*u**3+b[j]*3*u*u*t+c[j]*3*u*t*t+d[j]*t**3)
   });
-  tram(arc([644,399],[718,402],[747,492],[839,500],128));
-  tram(arc([1070,505],[1137,498],[1157,514],[1230,458],106));
-  tram(arc([1230,458],[1284,417],[1340,404],[1423,405],129));
-  const props=await load('props');
-  const south=await require('./south.cjs')({
-    c,load,plate,shade,gradient,line,rect,dot,random,sat,createCanvas
-  });
-  const box=[[5,0,500,490],[531,1,456,470],[1025,47,511,385],
-    [74,494,417,530],[556,471,425,553],[1015,531,506,473]];
-  const sprites=box.map(([x,y,w,h])=>{
-    const a=createCanvas(w,h),b=a.getContext('2d');
-    b.drawImage(props,x,y,w,h,0,0,w,h);
-    const buf=b.getImageData(0,0,w,h),d=buf.data;
-    for(let i=3;i<d.length;i+=4)d[i]=255*sat((d[i]-32)/198);
-    b.putImageData(buf,0,0);return a
-  });
-  function prop(k,x,y,w,flip=0){
-    if(k>=6)return south.sprite(k-6,x,y,w,flip);
-    const a=sprites[k],h=w*a.height/a.width;
-    c.save();c.translate(x,y);if(flip)c.scale(-1,1);
-    shade(1,0,w*.56,w*.155);
-    const off=[.41,.5,.5,.4,.36,.51][k];
-    c.drawImage(a,-w*off,-h*.886,w,h);c.restore()
-  }
-  // 真实障碍在脚点处加阴影，外崖上的装饰留在行走区域外侧。
-  const details=[],kinds=[0,0,3,1,5,3,0,4,0,0,2, 1,2,1,1,3,4, 1,5,1,1,1,5,1, 4,5,4,2,3,2,4,4,2,4];
-  kinds.push(10,10,7,7,10,10, 9,9,3,6,6,3, 2,6,6,3,6,4, 3,9,3,4,2,3, 11,6,3,11,2,9,11,0,4,2);
-  if(rocks.length!==kinds.length)throw Error('请核对地面障碍与装饰数量');
-  rocks.forEach(([x,y,w],i)=>{
-    const k=kinds[i];
-    details.push([k,x,y,w*[3.9,2.64,2.48,2.07,2.55,2.77,4.12,3.57,4.4,2.91,1.96,3.65][k],random()<.5])
-  });
-  for(let i=0;i<74000;i++){
-    const x=random()*W,y=random()*H;
-    if(x>772&&x<1276&&Math.abs(y-175)<70||Math.abs(x-1205)<60&&Math.abs(y-473)<42)continue;
-    if(y>1080&&y<1440&&Math.abs(x-726)<75||y>698&&y<942&&Math.abs(x-1024)<185)continue;
-    const s=field(x,y),west=x<535||x<713&&y>580,outer=y>950&&!(y<1305&&x>750&&x<1298);
-    const inner=y>720&&y<1270&&x>770&&x<1278;
-    if(s>0&&s<4.6){
-      if(y>925&&y<1010&&Math.abs(x-1024)<126||y>1470&&y<1780&&Math.abs(x-1024)<126)continue;
-      const r=random(),k=inner?2:
-        outer?(r<.24||x<316&&r<.64?6:r<.32?0:2):west&&r<.41?0:r<.48&&x>469&&x<1560?1:2;
-      const w=k===0||k===6?32+random()*41:k===1?13+random()*24:k===10?21:6+random()*16;
-      if(details.some(([,a,b,z])=>Math.abs(a-x)<(z+w)*.38&&Math.abs(b-y)<(z+w)*.24))continue;
-      details.push([k,x,y,w,random()<.5])
-    }else if(s<0&&(s>-10||west&&random()<.21)){
-      const w=.32+random()*1.47;
-      const leaf=(west||outer)&&random()<.65;
-      if(leaf){
-        c.save();c.translate(x,y);c.rotate(random()*Math.PI);
-        dot(0,.35,w,w*.48,'#3520326b');dot(0,0,w,w*.44,outer?(random()<.62?'#d19b32':'#ffd150'):random()<.51?'#bb4a23':'#e28739');c.restore()
-      }else{
-        dot(x+.35,y+.4,w*1.2,w*.68,'#130c2377');dot(x,y,w,w*.64,'#534657');
-        dot(x-.1,y-w*.23,w*.86,w*.33,x>1300?'#8a9389':'#928492')
-      }
-    }
-  }
-  details.push(...south.trim);
-  details.sort((a,b)=>a[2]-b[2]).forEach(a=>prop(...a));
-  ropeBridge(await load('deck'),prop);
+  // 两端按原画的轨距和切线进入矿区。断墙两边共用一段轨道，不在接缝处两次淡出。
+  const wood=await load('deck');
+  tram(arc([644,399],[717,405],[736,492],[818,500],118),wood);
+  tram([...arc([1101,502],[1155,498],[1180,495],[1230,458],82).slice(0,-1),
+    ...arc([1230,458],[1284,418],[1340,404],[1423,405],118)],wood);
+  await plate('mine',960,514,346,232);
+  await require('./south.cjs')({c,load,plate,field,M,gradient,line,rect,dot,sat,createCanvas});
+  ropeBridge(await load('deck'));
+  const overview=await scenery.paint({c,load,shade,createCanvas,sat,dir,stands,feet,seat,sprite});
   const tile=createCanvas(T,T),canvas=tile.getContext('2d');
   let bytes=0;
   for(let j=0;j<G/T;j++)for(let i=0;i<F/T;i++){
@@ -292,7 +247,9 @@ async function bake(){
   }
   const flat=createCanvas(W,H),m=flat.getContext('2d');
   m.imageSmoothingQuality='high';m.drawImage(sheet,0,0,W,H);
+  fs.writeFileSync(path.join(dir,'ground.webp'),flat.toBuffer('image/webp',81));
+  overview(m);
   fs.writeFileSync(path.join(dir,'flat.webp'),flat.toBuffer('image/webp',92));
-  console.log('星陨地表',F,G,'分块',F*G/T/T,'字节',bytes,'近景',details.length)
+  console.log('星陨地表',F,G,'分块',F*G/T/T,'字节',bytes,'近景',stands.length)
 }
 bake().catch(err=>{console.error(err);process.exitCode=1});

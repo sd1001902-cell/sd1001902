@@ -20,11 +20,18 @@
 ```sh
 node build.cjs --check
 node preview/tiangui/bake.cjs
+node preview/tiangui/scene-test.cjs --views
 node preview/tiangui/build.cjs
 node preview/tiangui/serve.cjs
 ```
 
 `habitat.js` 共用崖壁、桥面和障碍物边界。`bake.cjs` 使用 `art/` 的十一张原画烘焙 108 张切片及同源全图。修改原画、地貌或烘焙逻辑后重新烘焙，调整其余试玩脚本只需重跑试玩构建。生成物放在 `dist/`，不入库。启动脚本限本机访问，按 Ctrl+C 停止服务。
+
+### 近景巡检
+
+`shore.cjs` 处理冰崖、海岸和积雪。`roads.cjs` 连接两端石道与悬链栈，并沿天门关双柱铺斜阶。`plates.cjs` 分开处理地标轮廓和地砖过渡。九凤云台上侧的凤雕、火盆避让走位椭圆，天阶通路中只保留原画内的两侧灯柱。
+
+`scenery.cjs` 根据 `habitat.js` 的脚点校验支承面和画幅，预采样图集并绘制投影。`scenery.js` 让树木、沉船、遗骨等物件与角色按脚点排序。水域与骑乘共用水深。倒海陵鱼的初始落点应在水中，鸣浪蠃鱼保留飞行。近景巡检检查 53 件物品底座，带 `--views` 会在 `dist/inspection` 生成 24 处近景与逐件巡检图，并测试 12 棵树前后和侧面遮挡。调整位置后复查水线、人物、战斗范围和路径。
 
 `terrain.js` 放置地标、落点、怪群和巡逻线。`geometry.js` 处理通行、视线和寻路。`land.js` 按镜头解码邻近切片，`details.js` 绘制灯光、风幡、落雪、海浪与飞火。`swim.js` 接入青岚泽的原生水中动作。`movement.js` 管点地、接管与脱战寻敌，`encounters.js` 管三王机制、重整与结算，`view.js` 和 `play.js` 连接地图、临时队伍与重开。试玩构建以 `isolation.js` 和页面安全策略隔离持久化和网络。
 

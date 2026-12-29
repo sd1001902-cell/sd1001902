@@ -1,85 +1,7 @@
 'use strict';
 // 南缘三路、废车道与坑心的地表。所有尺寸沿用 habitat.js 的图集坐标。
-module.exports=async function south({c,load,plate,shade,gradient,line,rect,dot,random,sat,createCanvas}){
-  const relics=await load('relics');
-  const stamps=[[0,0,520,505],[550,0,410,505],[987,0,549,505],
-    [55,505,405,519],[544,505,414,519],[976,505,560,519]].map(([x,y,w,h])=>{
-    const a=createCanvas(w,h),b=a.getContext('2d');
-    b.drawImage(relics,x,y,w,h,0,0,w,h);
-    const im=b.getImageData(0,0,w,h),d=im.data;
-    for(let i=3;i<d.length;i+=4)d[i]=255*sat((d[i]-30)/200);
-    b.putImageData(im,0,0);return a
-  });
-  function sprite(k,x,y,w,flip=0){
-    const pic=stamps[k],h=w*pic.height/pic.width;
-    c.save();c.translate(x,y);if(flip)c.scale(-1,1);
-    shade(1,0,w*.55,w*.14,'#0b0f1cd9');
-    c.drawImage(pic,-w*[.41,.51,.5,.5,.54,.59][k],-h*[.888,.895,.893,.89,.91,.853][k],w,h);
-    c.restore()
-  }
-  // 沿遗迹原路按弧长采样，每点保留朝向。三条路各有不同的脚下参照物。
-  function road(nodes){
-    const pts=[];let d=0,px=nodes[0][0],py=nodes[0][1];
-    for(let i=0;i<nodes.length-1;i++){
-      const a=nodes[i-1]||nodes[i],b=nodes[i],z=nodes[i+1],e=nodes[i+2]||z;
-      const curve=(j,t)=>b[j]+.5*t*((z[j]-a[j])+t*(2*a[j]-5*b[j]+4*z[j]-e[j]+t*(-a[j]+3*b[j]-3*z[j]+e[j])));
-      const count=Math.ceil(Math.hypot(z[0]-b[0],z[1]-b[1])*2);
-      for(let n=0;n<count;n++){
-        const t=n/count,x=curve(0,t),y=curve(1,t);
-        d+=Math.hypot(x-px,y-py);
-        if(d>=pts.length){
-          const th=Math.atan2(curve(1,t+.01)-y,curve(0,t+.01)-x);
-          pts.push([x,y,Math.sin(th),-Math.cos(th)])
-        }
-        px=x;py=y
-      }
-    }
-    return pts
-  }
-  const avenue=road([[466,922],[447,1118],[448,1249],[495,1427],[624,1537],[847,1702]]);
-  const oldRoad=road([[1240,1750],[1498,1717],[1625,1617],[1764,1488],[1791,1334],[1812,1163],[1748,1044],[1647,900]]);
-  const shrine=road([[833,1811],[524,1788],[368,1693],[234,1577],[190,1310],[220,1087],[380,863]]);
-  // 断续的车辙、石径。分多次低透明度描边，边缘的光照跟随日照。
-  function ruts(points,ix,intensity,width){
-    c.save();c.lineJoin='round';c.lineCap='round';
-    for(const [offset,w,col,alpha] of [[0,width*1.9,'#412535',.12],[0,width,'#482e2b',.34],
-      [-.38,width*.4,'#231f28',.5],[.55,width*.17,'#ffe7a6',.63]]){
-      for(let i=0;i<points.length-1;i+=4){
-        const dim=sat(i/46)*sat((points.length-i)/46)*(.6+.3*Math.sin(i*.034)+.19*random());
-        c.globalAlpha=alpha*dim*intensity;
-        const seg=points.slice(i,i+5).map(([x,y,n,m],j)=>{
-          const r=ix+offset*width+Math.sin((i+j)*.096)*.43+Math.cos((i+j)*.031)*1.2;
-          return [x+n*r,y+m*r]
-        });
-        line(seg,col,w)
-      }
-    }
-    c.restore()
-  }
-  for(const r of [-10.5,10.5])ruts(oldRoad,r,1,2.2);
-  for(const r of [-6.5,6.5])ruts(avenue,r,.6,1.6);
-  for(const [i,[x,y,n,m]] of shrine.entries()){
-    if(i%6!==0||random()<.13)continue;
-    c.save();c.translate(x,y);c.rotate(Math.atan2(m,n)+.09*random()-.045);
-    c.globalAlpha=.51*sat(i/107)*sat((shrine.length-i)/98);
-    const dx=random()*6-3;
-    for(let k=-1;k<=1;k++){
-      if(random()<.09)continue;
-      const a=dx+k*11;
-      rect(a-5.5,-2.7,11,6,'#271e25');rect(a-5.3,-2.4,10.5,5.2,random()>.4?'#766851':'#797363');
-      rect(a-5.2,-2.3,10,.65,'#a49a7f')
-    }
-    c.restore()
-  }
-  const pavement=await load('avenue');
-  for(const [i,[x,y,n,m]] of avenue.entries()){
-    c.save();c.translate(x,y);c.rotate(Math.atan2(m,n));
-    const t=i%184,source=t<92?t:183-t,sz=pavement.height/92;
-    c.globalAlpha=.76*sat(i/84)*sat((avenue.length-i)/95);
-    c.drawImage(pavement,0,source*sz,pavement.width,sz,-59,-.7,118,1.55);
-    c.restore()
-  }
-  for(const r of [-46.5,46.5])ruts(avenue,r,.84,2.2);
+module.exports=async function south({c,load,plate,field,M,gradient,line,rect,dot,sat,createCanvas}){
+  await require('./roads.cjs')({c,load,field,M,sat,createCanvas});
   // 星台上留出四晶与光束的完整机制面。平台外圈以刻度与镶嵌星点标示位置。
   await plate('waystation',1789,1320,275,236);
   await plate('hall',1024,1114,416,285);
@@ -87,34 +9,44 @@ module.exports=async function south({c,load,plate,shade,gradient,line,rect,dot,r
   await plate('altar',190,1305,273,256);
   const deck=await load('deck');
   c.save();
-  // 临崖栈道是纵向铺板，桥墩和垂索都在通行线外。
-  for(const x of [669,777]){
-    rect(x,1127,7,265,'#251d26');
-    for(let y=1135;y<=1395;y+=42){
-      rect(x-5,y,18,5,'#211829');rect(x-5,y+.33,18,3.2,'#664437');
-      line([[x-5,y+.58],[x+13,y+.58]],'#9f7953',.49);
-      for(const r of [-3,11])dot(x+r,y+1.67,.6,.5,'#211624')
+  // 左岸比右岸退得远。木板须压住两岸的实地，完整盖住通行带，不从桥下长出崖壁。
+  const top=1082,bottom=1420,span=bottom-top,step=(span-6)/8;
+  rect(676,top-5,100,6,gradient(0,top-5,0,top,['#1d152100','#1d1521c0']));
+  rect(676,bottom,100,7,gradient(0,bottom,0,bottom+7,['#1d1521cf','#1d152100']));
+  for(const x of [670,776]){
+    for(let j=0;j<8;j++)c.drawImage(deck,350,8,77,291,x,top+step*j,6,step+1);
+    rect(x,top,6,span,gradient(x,0,x+6,0,['#130f1ae8','#27131fba','#160e16dc']));
+    for(let j=1;j<8;j++){
+      const y=top+1+j*step;
+      rect(x-5,y,16,5,'#211829');
+      c.drawImage(deck,232,489,230,61,x-5,y+.28,16,3.45);
+      line([[x-5,y+.58],[x+11,y+.58]],'#9f7953',.49);
+      for(const r of [-3,9])dot(x+r,y+1.67,.6,.5,'#211624')
     }
   }
-  for(let j=0;j<2;j++){
-    c.save();c.translate(676,1260+j*130);c.rotate(-Math.PI/2);
-    c.drawImage(deck,0,0,130,100);c.restore()
+  // 保留中央星徽。两头取原画外侧的旧木板，铆钉带在桥口收边。
+  c.save();c.translate(676,bottom);c.rotate(-Math.PI/2);
+  let along=0;
+  for(const [x,w,len] of [[0,531,47],[951,495,47],[84,1362,span-188],[84,447,47],[1038,498,47]]){
+    c.drawImage(deck,x,0,w,1024,along,0,len,100);along+=len
   }
-  rect(676,1130,100,260,gradient(676,0,776,0,['#22152599','#43223710','#2013357e']));
-  for(const x of [675,777]){
-    rect(x-2,1129,4,262,'#362125');rect(x-1,1129,1,262,'#cd8d56');
-    for(let j=0;j<=6;j++){
-      const y=1130+260*j/6;
-      if(j<6){
-        line([[x,y-12],[x,y+32]],'#2e1820',3.8);
-        line([[x-.42,y-12],[x-.42,y+32]],'#b78954',1.4)
+  c.restore();
+  rect(676,top,100,span,gradient(676,0,776,0,['#22152599','#43223710','#2013357e']));
+  for(const y of [top,bottom-5])c.drawImage(deck,0,300,1536,60,676,y,100,5);
+  for(const x of [676,776]){
+    rect(x-2,top,4,span,'#362125');rect(x-1,top,1,span,'#cd8d56');
+    for(let j=0;j<=8;j++){
+      const y=top+3+j*step;
+      if(j<8){
+        line([[x,y-12],[x,y+step-12]],'#2e1820',3.8);
+        c.drawImage(deck,263,0,68,293,x-1.2,y-12,2.4,step)
       }
-      rect(x-3.2,y-16,6.4,17,'#2e1c23');rect(x-2.35,y-16,3,16,'#875132');
-      for(const a of [5,9,14]){
-        rect(x-3.6,y-a,7.2,1.5,'#2b1923');rect(x-3.4,y-a-.23,6.9,.77,'#bc9564')
-      }
-      dot(x,y-16,4,2.5,'#39212b');dot(x,y-17,3,2,'#dfae65');
-      dot(x,y-18,1.3,.83,'#ffe198')
+      rect(x-3.2,y-16,6.4,17,'#2e1c23');
+      c.drawImage(deck,263,0,74,290,x-2.8,y-16,5.6,16);
+      for(const a of [5,9,14])c.drawImage(deck,777,305,106,46,x-3.6,y-a,7.2,1.8);
+      dot(x,y-16,4,2.5,'#241927');
+      c.save();c.beginPath();c.ellipse(x,y-17,3.5,2.2,0,0,Math.PI*2);c.clip();
+      c.drawImage(deck,140,317,23,23,x-3.5,y-19.2,7,4.4);c.restore()
     }
   }
   c.restore();
@@ -162,15 +94,4 @@ module.exports=async function south({c,load,plate,shade,gradient,line,rect,dot,r
     }
     dot(x,790,20.5,10.6,'#c6a05d');dot(x,790,19.1,9.4,'#353048')
   }
-  // 遗迹剪影布在外沿，禁止在场地中央布置大型遮挡物。
-  const trim=[
-    [8,1024,1566,150],[9,959,1586,42],[9,1090,1586,42,1],
-    [3,929,1947,27],[3,1119,1947,27],[6,974,1968,80],[6,1087,1947,70,1],
-    [3,675,1130,22],[3,777,1130,22],[3,675,1390,22],[3,777,1390,22],
-    [10,970,999,24],[10,1078,999,24],[10,971,928,22],[10,1077,928,22],
-    [7,902,795,49],[7,1146,795,49,1],[10,883,843,25],[10,1165,843,25],
-    [6,124,1199,121],[6,268,1187,88,1],[9,361,1257,42],[9,534,1220,42,1],
-    [8,464,985,100],[6,1409,1822,78],[9,1695,1230,41]
-  ];
-  return {sprite,trim}
 };

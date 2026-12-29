@@ -28,10 +28,16 @@ function make(extra=''){
   swap('if (best) { I.target','if (!best && tgGroundDown(e,p,left))return;\n  if (best) { tgTarget(best); I.target');
   swap('全自动 · 自动掷点，满包转待领取','全自动 · 自主寻怪，摇杆随时接手');
   swap('开怪或出区计时','首战开始计时');
-  const files=['habitat','terrain','geometry','land','encounters','movement','details','view','play'];
+  swap('if(G.dgId===\'night\')ntDistrictCast(G,list,vis);',
+    "if(G.tw)tgScenery.queue(list);else if(G.dgId==='night')ntDistrictCast(G,list,vis);");
+  swap('if(k===41){rqProp(c,G,o,Z);continue}',
+    'if(k===58){tgScenery.draw(c,G,o,Z,t);continue}if(k===41){rqProp(c,G,o,Z);continue}');
+  const files=['habitat','terrain','geometry','scenery','land','encounters','movement','details','view','play'];
   const src=files.map(f=>read(f+'.js')).join('\n');
   swap('/* party05-end */',src+'\n'+extra+'\n/* party05-end */');
   swap('@@TG_MAP@@',encoded('flat'));
+  swap('@@TG_GROUND@@',encoded('ground'));
+  swap("'@@TG_STANDS@@'",read('dist/land/stands.json'));
   swap('@@TG_SKY@@',fs.readFileSync(file('art/pit.webp')).toString('base64'));
   swap("'@@TG_TILES@@'",JSON.stringify(Array.from({length:144},(_,i)=>encoded(i%12+'-'+Math.floor(i/12)))));
   html=html.replace(/<link rel="apple-touch-icon"[^>]*>/,'');

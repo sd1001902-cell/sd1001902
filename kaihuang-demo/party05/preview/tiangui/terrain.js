@@ -61,8 +61,8 @@ twBind=function(g){
   }
   // 海口三路。潮音和伏听分别放在东西两岸，中央象骨脊留有绕开老龟的宽坡。
   pack(2,768,1812,14,'tg_lingyu tg_luoyu tg_lingyu tg_luoyu');
-  pack(2,927,1765,10,'tg_lingyu tg_luoyu');
-  pack(3,1198,1485,20,'tg_lingyu tg_chiru tg_luoyu tg_lingyu');
+  pack(2,957,1765,10,'tg_lingyu tg_luoyu');
+  pack(3,1224,1508,20,'tg_lingyu tg_chiru tg_luoyu tg_lingyu');
   pack(3,1303,1597,10,'tg_luoyu tg_lingyu');
   pack(4,764,1500,20,'tg_lingyu tg_gui tg_luoyu tg_lingyu');
   pack(4,695,1639,10,'tg_lingyu tg_luoyu');

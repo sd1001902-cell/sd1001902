@@ -1,0 +1,77 @@
+'use strict';
+// 地面投影和实际画面共用图集。最后两列是相对于显示宽度的接地半宽与半高。
+const fs=require('node:fs'),path=require('node:path');
+const crops=[
+ [16,25,485,450,.39,.903,.42,.115],[529,141,470,323,.50,.86,.49,.115],
+ [1059,22,459,454,.50,.89,.49,.115],[84,515,347,489,.50,.91,.32,.15],
+ [568,511,379,494,.50,.90,.415,.15],[1029,611,504,352,.50,.83,.49,.15],
+ [23,120,788,378,.39,.78,.61,.14],[840,2,529,522,.72,.917,.24,.09],
+ [9,639,748,335,.50,.52,.48,.17],[791,525,737,486,.49,.84,.50,.116]
+];
+function inspect({stands,field,water}){
+  let min=Infinity;
+  const errors=[],boxes=[];
+  for(const [k,x,y,w,flip] of stands){
+    const [,,W,H,u,v,rx,ry]=crops[k],h=H/W*w,dx=w*(flip?1-u:u);
+    const l=x-dx,r=l+w,t=y-h*v,b=t+h;
+    for(const [i,j,L,T,R,B] of boxes)
+      if(Math.min(r,R)-Math.max(l,L)>1&&Math.min(b,B)-Math.max(t,T)>1)errors.push('叠放 '+[x,y,i,j]);
+    boxes.push([x,y,l,t,r,b]);
+    let gap=Infinity;
+    const cols=Math.ceil(w*rx*4),rows=Math.ceil(w*ry*4);
+    for(let i=0;i<=cols;i++)for(let j=0;j<=rows;j++){
+      const X=x+w*rx*(2*i/cols-1),Y=y+w*ry*(2*j/rows-1);
+      gap=Math.min(gap,-field(X,Y),water(X,Y))
+    }
+    if(gap<1)errors.push('底座越界 '+[x,y]+' '+gap.toFixed(2));
+    min=Math.min(min,gap)
+  }
+  if(errors.length)throw Error(errors.join(' / '));
+  return min
+}
+async function paint(env){
+  const {c,stands,field,water,createCanvas,load,sat,dir,shadow,random}=env;
+  const sources=await Promise.all(['props','relics'].map(load));
+  const images=[],atlas=[];
+  for(const [k,[x,y,w,h,u,v]] of crops.entries()){
+    const W=Math.min(w,Math.ceil(k===8?128:Math.max(...stands.filter(s=>s[0]===k).map(s=>s[3]))*4.55));
+    const H=Math.round(W*h/w),a=createCanvas(W,H),b=a.getContext('2d');
+    b.imageSmoothingQuality='high';b.drawImage(sources[k<6?0:1],x,y,w,h,0,0,W,H);
+    const pixels=b.getImageData(0,0,W,H),d=pixels.data;
+    for(let i=0;i<d.length;i+=4){
+      const base=sat((i/(4*W*H)-.64)*3.1);
+      const cold=.96-.11*base;
+      d[i]=d[i]*cold;d[i+1]=d[i+1]*cold+3;d[i+2]=d[i+2]*cold+8;
+      const rim=Math.min((i/4%W+.5)/W,1-(i/4%W+.5)/W,(Math.floor(i/4/W)+.5)/H,1-(Math.floor(i/4/W)+.5)/H);
+      d[i+3]=255*sat((d[i+3]-48)/175)*sat(rim/.032)
+    }
+    b.putImageData(pixels,0,0);images.push(a);
+    atlas.push([u,v,h/w,a.toBuffer('image/webp',91).toString('base64')])
+  }
+  fs.writeFileSync(path.join(dir,'stands.json'),JSON.stringify(atlas));
+  // 浮冰的位置相对海上通行界限逐块计算，避开山壁、沙滩和画幅边缘。
+  for(let x=277;x<1263;){
+    let y=2047;
+    while(y>1815&&field(x,y)>0)y--;
+    const w=9+random()*17;
+    if(y>1815&&water(x,y)<-12&&y+w*.5<2046){
+      c.save();c.translate(x,y+3);c.rotate((random()-.5)*.6);
+      c.scale(random()>.5?-1:1,1);c.globalAlpha=.72+.25*random();
+      c.drawImage(images[8],-w*.5,-w*.198,w,w*.439);c.restore()
+    }
+    x+=w*(.9+random()*.62)
+  }
+  const ordered=[...stands].sort((a,b)=>a[2]-b[2]);
+  for(const [k,x,y,w] of ordered){
+    const [,,,,,,a,b]=crops[k];
+    shadow(x+1,y+1,w*(a+.13),w*(b+.055));shadow(x,y,w*a,w*b*.82)
+  }
+  return ctx=>{
+    for(const [k,x,y,w,flip] of ordered){
+      const [u,v,r]=atlas[k];
+      ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
+      ctx.drawImage(images[k],-u*w,-v*w*r,w,w*r);ctx.restore()
+    }
+  }
+}
+module.exports={inspect,paint,crops};

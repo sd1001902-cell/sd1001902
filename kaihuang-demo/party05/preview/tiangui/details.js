@@ -1,4 +1,4 @@
-// 仅在地表层绘制，人物、目标圈和技能预警始终在其上。灯笼锚点与 bake.cjs 一致。
+// 冰屑、潮水和固定灯火位于地表，可遮挡的灯具在 scenery.js 内随脚点绘制。
 function tgDetails(c,g,inView,t){
   c.save();
   const gust=Math.sin(t*.81)+Math.cos(t*.37);
@@ -37,7 +37,7 @@ function tgDetails(c,g,inView,t){
   }
   c.restore();
   // 门灯随风闪动。云台只在外圈飘火星，中央留给九凤火迹和茧的倒计时。
-  for(const [x,y] of [[683,1816],[857,1823],[667,487],[841,433],[967,456],[1093,315],[488,397]]){
+  for(const [x,y] of [[1043,436],[1223,436],[569,114],[768,34],[967,114]]){
     if(!inView(x,y,130))continue;
     glow(x,y,14+Math.sin(t*3.36+y)*2,'rgba(255,156,53,.32)')
   }

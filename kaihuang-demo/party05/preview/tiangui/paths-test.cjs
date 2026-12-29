@@ -36,6 +36,15 @@ function exercise(){
       check.fail(where+' 不可通行，图集坐标 '+tgUV(x,y).map(Math.round))
   }
 
+  for(const [x,y] of tgRocks){
+    const end=tgXY(x,y),at=twNear(g,...end),q=unproj(...at);
+    check.ok(twFind(g,...end)<0&&!twFree(g,...at,...end),'可进入物件 '+[x,y]);
+    const p={...unproj(...end),px:q.x,py:q.y,dash:{}};
+    twClamp(g,p);
+    walkable(...plane(p),'碰撞后 '+[x,y]);
+    check.equal(p.dash,null,'冲入物件 '+[x,y])
+  }
+  console.log(tgRocks.length,'处物件中心与冲锋阻挡通过');
   // 对应 geometry.js 的 14 码网格。四邻域洪泛，不能靠斜穿角点连通。
   const nx=Math.ceil(XW/14),ny=Math.ceil(XH/14),dx=XW/nx,dy=XH/ny;
   const stride=nx+2,open=new Uint8Array(stride*(ny+2));
@@ -109,6 +118,10 @@ function exercise(){
   const starts=[],minimum=[];
   let legs=0;
   check.equal(enemies.length,64);
+  const fish=enemies.filter(e=>e.mob==='tg_lingyu');
+  check.equal(fish.length,12);
+  for(const e of fish)check.ok(tgWater(...tgUV(...plane(e)))< -3,'陵鱼应在水中');
+  console.log('12 只陵鱼的出生水深通过');
   for(const e of enemies){
     const route=e.xgPath||[e];
     for(const p of route)walkable(...plane(p),e.mob);

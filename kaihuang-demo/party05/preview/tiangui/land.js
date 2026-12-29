@@ -1,6 +1,7 @@
 // 近景与同源小地图。按视口提前解码，未到位的切片用同一局部的地形过渡。
 const tgLand=(()=>{
-  const tiles=@@TG_TILES@@,cache=new Map(),side=XW/9,sky=new Image(),sea=new Image();
+  const tiles=@@TG_TILES@@,cache=new Map(),side=XW/9,sky=new Image(),sea=new Image(),ground=new Image();
+  ground.src='data:image/webp;base64,@@TG_GROUND@@';
   sea.src='data:image/webp;base64,@@TG_SEA@@';
   sky.src='data:image/webp;base64,@@TG_SKY@@';
   function get(i,j){
@@ -16,7 +17,7 @@ const tgLand=(()=>{
     for(let b=j;b<12&&b*side<y+h;b++)for(let a=i;a<9&&a*side<x+w;a++)fn(a,b)
   }
   async function load(){
-    const todo=[tgArt.decode(),sky.decode(),sea.decode()];
+    const todo=[tgArt.decode(),sky.decode(),sea.decode(),ground.decode(),...tgScenery.ready];
     const [x,y]=tgXY(tgSites[0][4],tgSites[0][5]);
     each(x-XL-1120,y-XT-640,2240,1280,(i,j)=>todo.push(get(i,j).decode()));
     await Promise.all(todo)
@@ -40,7 +41,7 @@ const tgLand=(()=>{
       const right=snap(ox+(i+1)*side*z),bottom=snap(oy+(j+1)*side*z);
       const tile=get(i,j);
       if(tile.complete&&tile.naturalWidth)c.drawImage(tile,a,b,right-a,bottom-b);
-      else c.drawImage(tgArt,i*1536/9,j*2048/12,1536/9,2048/12,a,b,right-a,bottom-b)
+      else c.drawImage(ground,i*1536/9,j*2048/12,1536/9,2048/12,a,b,right-a,bottom-b)
     });
     while(cache.size>24)cache.delete(cache.keys().next().value)
   }

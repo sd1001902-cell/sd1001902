@@ -49,6 +49,7 @@ function tgZone(x,y){
   }
   // 山门与长阶的内侧绕道隔地缝通向矿区，切换地名时不把岩壁边缘误报成另一侧。
   const bank=Math.min(531,340+1.33*(y-411),405+1.35*(766-y));
+  if(!east&&x<233&&y>=384&&y<410)return 7;
   if(y>=410&&y<775&&u<bank)return east?12:7;
   // 星台的战斗圆和下阶同属一处。靠近两翼的斜坡和门外三处出入口隔沟相望。
   if(y>685&&u>=873&&y<958)return 15;
@@ -107,7 +108,7 @@ twBind=function(g){
   pack(12,1773,612,0,'tusk');
   pack(13,1446,755,7,'zealot zealot acolyte acolyte');
   pack(13,1627,825,8,'shard shard shard hpriest');
-  pack(13,1381,821,5,'zealot zealot acolyte').extra=true;
+  pack(13,1435,832,5,'zealot zealot acolyte').extra=true;
   pack(13,1636,893,5,'shard shard shard acolyte').extra=true;
   // 主守卫拦在星台前，殿后两翼各一组侧卫可供补足镇压。巨像复用原战斗世界坐标。
   pack(14,968,1099,5,'hook zealot zealot acolyte');

@@ -30,12 +30,18 @@ function make(extra=''){
   swap('if(o.raidPose&&khRaidBrush(', 'if(!o.qsw&&o.raidPose&&khRaidBrush(');
   swap('foam(c,x,surf,s,z,r,mob);','c.save();tgClipFoam(c,x,y,z);foam(c,x,surf,s,z,r,mob);c.restore();');
   swap('c.translate(x,surf);c.scale(z,z);','tgClipFoam(c,x,y,z);c.translate(x,surf);c.scale(z,z);');
-  swap("continue; const [X, Y] = W2S(ux, uy), rr = (u.mob ===", "continue; if(tgDepth(G,u,ux,uy))continue; const [X, Y] = W2S(ux, uy), rr = (u.mob ===");
+  swap("continue; const [X, Y] = W2S(ux, uy), beast =", "continue; if(tgDepth(G,u,ux,uy))continue; const [X, Y] = W2S(ux, uy), beast =");
   swap('khDrawRider(c, X, Y, heroLook(P),', 'if(tgDepth(G,P,pxw,pyw))QSwim.unit(c,G,P,al,t,0,selfMark);else khDrawRider(c, X, Y, heroLook(P),');
-  const files=['habitat','terrain','geometry','land','encounters','movement','details','swim','view','play'];
+  swap("if(G.dgId==='night')ntDistrictCast(G,list,vis);",
+    "if(G.tw)tgScenery.queue(list);else if(G.dgId==='night')ntDistrictCast(G,list,vis);");
+  swap('if(k===41){rqProp(c,G,o,Z);continue}',
+    'if(k===58){tgScenery.draw(c,G,o,Z,t);continue}if(k===41){rqProp(c,G,o,Z);continue}');
+  const files=['habitat','terrain','geometry','scenery','land','encounters','movement','details','swim','view','play'];
   const src=files.map(f=>read(f+'.js')).join('\n');
   swap('/* party05-end */',src+'\n'+extra+'\n/* party05-end */');
   swap('@@TG_MAP@@',encoded('flat'));
+  swap('@@TG_GROUND@@',encoded('ground'));
+  swap("'@@TG_STANDS@@'",read('dist/full-land/stands.json'));
   swap('@@TG_SKY@@',fs.readFileSync(file('art/gorge.webp')).toString('base64'));
   swap('@@TG_SEA@@',fs.readFileSync(file('art/water.webp')).toString('base64'));
   swap('@@TG_TILES@@',JSON.stringify(Array.from({length:108},(_,i)=>encoded(i%9+'-'+Math.floor(i/9)))));

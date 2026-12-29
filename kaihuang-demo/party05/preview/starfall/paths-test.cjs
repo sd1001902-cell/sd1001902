@@ -49,6 +49,16 @@ function exercise(){
     if(!Number.isFinite(x+y)||twFind(g,x,y)<0||tgSolid(x,y))
       check.fail(where+' 不可通行，图集坐标 '+tgUV(x,y).map(Math.round))
   }
+  // 从最近可走位置直冲每一处实体的中心，既查寻路，也查玩家自由移动使用的逐帧钳制。
+  for(const [u,v] of tgRocks){
+    const end=tgXY(u,v),at=twNear(g,...end);
+    check.ok(twFind(g,...end)<0&&!twFree(g,...at,...end),'可进入实体 '+[u,v]);
+    const q=unproj(...at),p={...unproj(...end),px:q.x,py:q.y,dash:{}};
+    twClamp(g,p);
+    walkable(...plane(p),'冲入实体 '+[u,v]);
+    check.equal(p.dash,null,'穿过实体 '+[u,v])
+  }
+  console.log(tgRocks.length,'处树根、门柱、固定物和景物的中心碰撞通过');
   const roomAt=z=>rooms[tgRoomIds.get(z)];
   const enemies=g.units.filter(e=>e.team===1&&e.alive),starts=[],minimum=[];
   let legs=0;

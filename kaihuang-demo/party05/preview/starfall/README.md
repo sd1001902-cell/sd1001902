@@ -27,11 +27,18 @@
 ```sh
 node build.cjs --check
 node preview/starfall/bake.cjs
+node preview/starfall/scene-test.cjs --views
 node preview/starfall/build.cjs
 node preview/starfall/serve.cjs
 ```
 
-`bake.cjs` 和 `south.cjs` 从 `art/` 的 18 张原画生成 144 块地表与同源全图。`habitat.js` 维护崖岸和障碍边界，`terrain.js` 放置地标、怪物与巡逻线，`geometry.js` 管通行、视线和寻路。`land.js` 随镜头解码，`details.js` 绘制风幡、落叶、晶尘、柱饰和爆破碎屑。调整原画、地表边界或烘焙脚本后需重新烘焙。
+`bake.cjs` 和 `south.cjs` 从 `art/` 的 18 张原画生成 144 块地表与同源全图。`habitat.js` 维护崖岸和障碍边界，`terrain.js` 放置地标、怪物与巡逻线，`geometry.js` 管通行、视线和寻路。`land.js` 随镜头解码，`details.js` 绘制风幡、落叶、晶尘、柱饰和爆破碎屑。调整原画、脚点、地表边界或烘焙脚本后需重新烘焙。
+
+### 近景与落脚点
+
+- 地形负值为陆地。烘焙时去掉两座木桥的通行带，单独在谷地上铺板。星台浑仪下有与岩壁连为一体的石托。崖口与岩壁在 `shore.cjs`，路面在 `roads.cjs`，原画地面过渡和建筑轮廓在 `plates.cjs`。兽栏先画，长阶后画，以免盖掉牛角柱。巢穴残木与兽栏铜墙独立落在北侧台地。两处首领的战斗地面和怪物中心保持对齐。
+- 树、矿车、灯座等在 `habitat.js` 的 `tgStands` 逐件定位。`tgFeet` 量取树根、轮脚和底座。门楼与石狮已画在广场里，给它们留出占地。`scenery.cjs` 检验底座、生成投影、图集和总览，`scenery.js` 把景物按脚点排进战斗画面，队员走到后面时让遮挡变淡。低清回退与地表切片均不含这些立体物件。
+- `scene-test.cjs` 不带参数时检查底座、碰撞、桥面和原画预留区域。`--views` 需要烘焙后的切片，生成 `dist/inspection/` 内的 24 个无人物近景、总览和所有摆件底座图。每次改地形都应复查这组图，再验证实机角色遮挡、移动视差和关卡通行。
 
 `encounters.js` 管驻防、接战、破壁、重整和结算，`movement.js` 管点地、选路和自动寻敌，`view.js` 与 `play.js` 管地图、提示、临时队伍和重开。`build.cjs` 读取校验过的 05 入口，用 `isolation.js` 与页面安全策略隔离存储及外部请求。脚本改动后重新生成试玩即可。生成物在忽略的 `dist/`，正式入口、版本号和缓存清单不变。服务只监听回环地址，按 Ctrl+C 停止。
 
@@ -50,4 +57,4 @@ node preview/starfall/test.cjs --walk --bridge
 node tests/five-map-test.cjs index.html
 ```
 
-寻路测试覆盖开墙前后、十四处重整点与三档行进速度。无参数战斗测试构造驻防锁定、误杀、团灭、柱后冲撞、晶座、超时和重复结算等边界。`--walk` 按目标实走，默认先诸怀，`--west` 先朱厌。`--auto` 自动探索，可用 `--branch=3`、`4` 或 `5` 指定支路。`--bridge` 选桥，`--reroute` 破墙后改走桥。可加 `--week=0` 到 `--week=3` 切换四周词缀。浏览器另验离线打开、点按、提示、重开、存储隔离和首领结算。
+寻路测试覆盖 120 处碰撞中心、开墙前后、十四处重整点与三档行进速度。近景巡检另验 19 棵树的前后与侧面遮挡。无参数战斗测试构造驻防锁定、误杀、团灭、柱后冲撞、晶座、超时和重复结算等边界。`--walk` 按目标实走，默认先诸怀，`--west` 先朱厌。`--auto` 自动探索，可用 `--branch=3`、`4` 或 `5` 指定支路。`--bridge` 选桥，`--reroute` 破墙后改走桥。可加 `--week=0` 到 `--week=3` 切换四周词缀。浏览器另验离线打开、点按、提示、重开、存储隔离和首领结算。
