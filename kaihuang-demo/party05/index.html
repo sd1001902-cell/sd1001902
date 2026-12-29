@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="6fabf76cd648">
+<meta name="kh-ver" content="d5170c0cac9a">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -133601,7 +133601,7 @@ twBind=function(g){
  pack(9,588,218,22,'lb_chi lb_luo lb_chi lb_ge',[17,null,null],[682,165]);
  pack(4,591,911,18,'lb_zhu lb_gui lb_zhu',[16,'lb_zhu','lb_chi',1]);
  // 珠贝滩的高层巡队用旋龟护住鲛人。仍是四个原槽、16% 镇压，不缩短清队要求。
- pack(4,747,827,20,g.ks.lv>=15?'lb_gui lb_jiao lb_zhu':'lb_zhu lb_jiao lb_zhu',[16,'lb_gui',null],[839,911]);
+ pack(4,747,827,20,g.ks.lv>=15?'lb_gui lb_jiao lb_gui':'lb_zhu lb_jiao lb_zhu',[16,'lb_gui',null],[839,911]);
  pack(8,g.ks.lv>=15?1039:1054,852,20,'lb_zhu lb_gui lb_zhu',[15,'lb_zhu','lb_chi']);
  pack(11,1431,755,18,'lb_chi lb_luo lb_chi',[17,'lb_ge','lb_chi',3]);
  // 低层蓝渊外缘共 82%，珊瑚北缘可补一群 22%。
@@ -133633,7 +133633,7 @@ twTuneMob=function(g,e){
  if(g.dgId!=='liubo'||!g.tw?.jade||!g.ks||g.raid||e.kind==='boss'||!e.ksKey||e.sumBy||g.ks.lv<=10)return;
  // 高层只加强本图驻军，流波三王、召唤物及普通难度沿用原曲线。
  // 金环巡队的镇压收益高，增援也更强。与地图标记共用同一个判定。
- const growth=(groups[e.twIdx]?.gold?1.50:1.12)*clamp((g.ks.lv-10)/10,0,1);
+ const growth=(groups[e.twIdx]?.gold?1.40:1.12)*clamp((g.ks.lv-10)/10,0,1);
  e.hp=e.hpMax=Math.round(e.hpMax*(1+growth))
 };
 

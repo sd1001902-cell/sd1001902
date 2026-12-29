@@ -44,7 +44,7 @@ require('./world-sandbox.cjs')(function sea(){
        if(s.guard!=null)assert(['lb_gui','lb_ge'].includes(q.packs[i][s.guard].mob));
      }
      assert.equal(groups[10][3],1600);
-     assert.equal(q.packs[10].filter(e=>e.mob==='lb_gui').length,lv>=15?2:1);
+     assert.equal(q.packs[10].filter(e=>e.mob==='lb_gui').length,lv>=15?3:1);
      assert.equal([3,1,5,8,2,11].reduce((sum,i)=>sum+groups[i][3],0),KS_NEED);
    }
    if(lv===20){
