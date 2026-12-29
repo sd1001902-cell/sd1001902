@@ -5,14 +5,21 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`eda69582`](https://github.com/sd1001902-cell/sd1001902/commit/eda69582560f83a439814ccef6582ef1f453aa2b)。05 入口最近改动 [`eda69582`](https://github.com/sd1001902-cell/sd1001902/commit/eda69582560f83a439814ccef6582ef1f453aa2b)，文件哈希 `11f163e92bf76ac49a9213e1c72b1194f3818d8a`。
+最近游戏提交 2026-12-29 · [`a77a9626`](https://github.com/sd1001902-cell/sd1001902/commit/a77a9626388a0975240fb8be82b7c751488d2b0f)。05 入口最近改动 [`a77a9626`](https://github.com/sd1001902-cell/sd1001902/commit/a77a9626388a0975240fb8be82b7c751488d2b0f)，文件哈希 `8d4e27c6dfaf833da6234d564a8d93277e3c50e2`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 三团本首领与时限复核，调整秘境目标、守誓群体仇恨、英雄装属性、训练层数与团灭界面。角色文件仅改装备推荐分和五专精急速权重。
+本次设计记录 · 窄格标题与状态等比限宽。天倾墟天赋嘲讽先核对接战资格。秘境验证实际掉层，天倾按本局编队逐名核对击杀，保留队距、计时和重整断言。
 <!-- /kh:auto -->
+
+## 状态格显示与天倾墟接战（2026-12-29）
+
+- [橙装状态格](../../kaihuang-demo/party05/src/ui/orange-states.js) 在窄格内让标题与状态值按同一比例收窄。两者都能保留至少 75% 自然宽度时同时显示，宽格保留原字宽。用 56、58、80 像素格检查「时空」和「可以走」的边界、间距及可读宽度。
+- [天赋嘲讽](../../kaihuang-demo/party05/src/combat/talents.js) 对天倾墟未接战守军先核对玩家主动目标、视线及行军规则，再写嘲讽、仇恨和目标。已交战敌人的群嘲、巡逻呼援及合法主动开怪保留。断羽渡误拉由 [编队回归](../../kaihuang-demo/party05/tests/land-forces-test.cjs) 覆盖。
+- [天倾墟全清模拟](../../kaihuang-demo/party05/tests/raid-lands-sim.cjs) 取本局 16 组守军、6 组精英和 3 组事件，逐名核对击杀。普通支线撤走 9 名，须击杀 65 名，英雄须击杀 74 名。按每帧玩家操作集火、回靠和接战。110 秒内须接近目标，接战后另验 110 秒战斗限制。返回营地的存活守军仍须在原有 7 次内接近并消灭。每帧队距小于 770。封场后沿用模拟首领击杀，实战另验。
+- [秘境流程回归](../../kaihuang-demo/party05/tests/ks-trail-flow.cjs) 同时校验团灭提示、按钮顺序和重试幂等。持有 6 层镇石时预扣到 5 层，重试和重复点击旧按钮都不能再次扣层。
 
 ## 2026-12-29 · 每城四岗
 
