@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`3c0a22e3`](https://github.com/sd1001902-cell/sd1001902/commit/3c0a22e3803e42aa0e3e290664cd16c14111361a)。05 入口最近改动 [`3c0a22e3`](https://github.com/sd1001902-cell/sd1001902/commit/3c0a22e3803e42aa0e3e290664cd16c14111361a)，文件哈希 `148263a4ac15a94cfa31b27fb4555c81192231a1`。
+最近游戏提交 2026-12-30 · [`8f0b5648`](https://github.com/sd1001902-cell/sd1001902/commit/8f0b564801a91b63e8a8f97c7c732956a4cd8f32)。05 入口最近改动 [`8f0b5648`](https://github.com/sd1001902-cell/sd1001902/commit/8f0b564801a91b63e8a8f97c7c732956a4cd8f32)，文件哈希 `9c34b57cab77506c23b509837f6213b3678ca29a`。
 
 05 源码共 628 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 325](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 第三章沿用原角色与任务，满级镇石直入五图，保留普通本、原数值和限时，改进跨角色及加载失败退层。
+本次设计记录 · 用户点名收小摇杆触发范围，从左边 46% 的屏幕收到左下角约一成，框里按哪儿出现在哪儿照旧，框外只点选，两处飞行同规矩。
 <!-- /kh:auto -->
 
 ## 第三章与满级秘境的正式入口
