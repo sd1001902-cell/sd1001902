@@ -106,6 +106,27 @@ function run(){
       point('cancel',21,second);verify(JOY.on&&i.my<-.6);
       point('up',20,HUD.joy);verify(!PT.size&&!i.mx&&!i.my)
     });
+    test('摇杆只认左下角，别处点按和拖动都不走路',(i,p,m)=>{
+      const j=HUD.joy,R=j.r+HUD.joyPad,near=(x,y)=>({x:Math.max(2,Math.min(LW-2,x)),y:Math.max(2,Math.min(LH-2,y))});
+      verify(j.x+R<LW*.36&&j.y-R>LH*.4,'范围又变大了 '+Math.round(j.x+R)+' '+Math.round(j.y-R));
+      let id=300;
+      const pull=q=>{point('down',++id,q);point('move',id,{x:q.x+40,y:q.y});const on=JOY.on&&i.mx>.9;point('up',id,q);verify(!JOY.on&&!i.mx&&!PT.size);return on};
+      // 圈里圈外一指宽、屏幕左边和下边都算。避开坐骑键
+      for(const q of [[j.x,j.y],[j.x+R-3,j.y],[j.x,j.y-R+3],[j.x+R*.68,j.y-R*.68],[j.x+R-4,LH-6],[j.x-20,LH-6]])verify(pull(near(...q)),'左下角没反应 '+q.map(Math.round));
+      // 往右、往上、右上角、屏幕左半边中间和左上空处都不算
+      for(const q of [[j.x+R+6,j.y],[j.x+R*.8,j.y-R*.8],[j.x+30,j.y-R-6],[LW*.4,LH*.5],[LW*.4,LH*.8],[LW*.3,LH*.36]]){
+        const at=near(...q);if(khJoyZone(at))throw Error('取点取错 '+q.map(Math.round));
+        verify(!pull(at),'误触发走路 '+q.map(Math.round))
+      }
+      // 推起来以后手指出框照样走，回来松手才停
+      point('down',400,near(j.x,j.y));point('move',400,near(LW*.7,j.y-60));verify(JOY.on&&i.mx>.8,'推出框就断了');point('up',400,near(LW*.7,j.y));verify(!JOY.on&&!i.mx);
+      // 框外点怪只选怪，拖开也不走
+      m.x=p.x-130;m.y=p.y-40;p.target=0;const [x,y]=W2S(m.x,m.y);
+      // 雪山点空地会先记一下，松手才走过去。在框外拖开同样不算推摇杆
+      PT.set(402,{role:'tap',ground:true,...near(LW*.4,LH*.5)});point('move',402,near(LW*.4+60,LH*.5));verify(!JOY.on&&!i.mx,'点地拖开也走了');PT.delete(402);
+      PT.set(403,{role:'tap',ground:true,...near(j.x,j.y)});point('move',403,near(j.x+40,j.y));verify(JOY.on&&i.mx>.9,'左下角点地拖开没反应');point('up',403,near(j.x,j.y));
+      if(!khJoyZone({x,y})&&x>150){point('down',401,{x,y});eq(i.target,m.id);point('move',401,{x:x+60,y});verify(!JOY.on&&!i.mx,'从怪身上拖开也走了');point('up',401,{x,y})}
+    });
     test('另一指仍可点击左侧敌人选中目标',(i,p,m)=>{
       push(25);p.target=0;m.x=p.x-100;
       const [x,y]=W2S(m.x,m.y);point('down',26,{x,y});eq(i.target,m.id);

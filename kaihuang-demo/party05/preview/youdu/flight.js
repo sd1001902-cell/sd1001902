@@ -82,7 +82,7 @@ function cableFlight(){
     if(dist(p,guideBtn())<37)return follow();
     const m=HUD.map;
     if(p.x>=m.x-4&&p.x<=m.x+m.w+6&&p.y<m.y+m.h+9)return QL.panel('map');
-    if(!JOY.on)startJoy(e.pointerId,p);
+    if(!JOY.on&&khJoyZone(p))startJoy(e.pointerId,p);
   }
   function tick(g,dt){
     const a=f,p=g.player;

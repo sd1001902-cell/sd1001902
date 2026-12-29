@@ -4,7 +4,10 @@ const FONT = '"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-seri
 const SK_WHEEL = [[0,0,32], [-76,5,25], [-58,-57,25], [3,-79,25], [-137,-33,23], [-111,-94,24], [-52,-131,24]];
 const SK_BOON = { x:4, y:-143, r:22 }, SK_GROW = 1.35;      // 技能盘最多按手机的几倍画
 const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, map: null, down: Array(SK_SLOTS+1).fill(0), shake: null, ctxOn: null, track: [], mark: null, xp: null }, SAFE = { l: 0, r: 0, b:0 };
-const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 7, JGRAB = 92;      // 轮盘固定在左下角：只有按在它附近（JGRAB 以内）才算推轮盘，别处点的是怪
+const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 7;
+// 摇杆只认左下角这一块：往左往下一直到屏幕边，往右往上只到圈外一指宽，右上那个角是圆的。
+// 按在这块里，摇杆就出现在手指底下，推起来以后手指可以出去。别处点的是怪、人和路，不会变成走路
+function khJoyZone(p) { const j = HUD.joy; return Math.hypot(Math.max(0, p.x - j.x), Math.max(0, j.y - p.y)) <= j.r + HUD.joyPad }
 function hudCtxLayout(w) {
   const b = HUD.ctx, lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.btn[4].x - HUD.btn[4].r - 14;
   b.w = Math.min(hi - lo, Math.max(144, w + 32));
@@ -28,6 +31,7 @@ function hudLayout() {
   HUD.map = { x:R - 138, y:6, w:96, h:74 };
   HUD.joy = { x: SAFE.l + 97, y:LH - 92, r:46 };
   HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
+  HUD.joyPad = 40 * s;      // 平板上跟技能盘一起收，不跟着画面放大
   // 血条、状态、读条和开怪键共享中间的可用空间，避让两侧触控区和底部手势条。
   const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
   // 核心增益那一条和血条一样宽，三格要排得开。居中放得下就到 240，放不下照旧 216
@@ -489,11 +493,11 @@ function drawHud(c, G) {
   khBasicChip(c,G);
   }
   // —— 摇杆 ——
-  if (P.alive) { const on = JOY.on, J = on ? { x: JOY.ox, y: JOY.oy, r: HUD.joy.r } : HUD.joy, a0 = on ? 1 : .55;      // 按住左边哪儿，摇杆就出现在哪儿；没按的时候在左下角淡淡地画一个，告诉人在这一片按
+  if (P.alive) { const on = JOY.on, J = on ? { x: JOY.ox, y: JOY.oy, r: HUD.joy.r } : HUD.joy, a0 = on ? 1 : .55;      // 按在左下角哪儿，摇杆就出现在哪儿；没按的时候淡淡地画一个，告诉人在这一块按
     c.beginPath(); c.arc(J.x, J.y, J.r, 0, TAU); c.fillStyle = 'rgba(0,0,0,' + (on ? .3 : .12) + ')'; c.fill(); c.strokeStyle = 'rgba(255,255,255,' + (on ? .4 : .16) + ')'; c.lineWidth = 1.6; c.stroke();
     for (let i = 0; i < 4; i++) { const a = i * PI / 2, x = J.x + Math.cos(a) * (J.r - 9), y = J.y + Math.sin(a) * (J.r - 9); c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(255,255,255,' + (.38 * a0) + ')'; c.beginPath(); c.moveTo(4, 0); c.lineTo(-2, 4); c.lineTo(-2, -4); c.closePath(); c.fill(); c.restore() }
     c.beginPath(); c.arc(J.x + (on ? JOY.kx : 0), J.y + (on ? JOY.ky : 0), 18, 0, TAU); c.fillStyle = 'rgba(255,255,255,' + (on ? .4 : .16) + ')'; c.fill();
-    if (HUD.joyTip && !on) txt(c, '按住左边走路', J.x, J.y - J.r - 8, '11px ' + FONT, 'rgba(255,255,255,.6)', 'center', 2.4) }
+    if (HUD.joyTip && !on) txt(c, '按住这里走路', J.x, J.y - J.r - 8, '11px ' + FONT, 'rgba(255,255,255,.6)', 'center', 2.4) }
   if (typeof khMountAvailable === "function" && khMountAvailable(G) && !HUD.mapBig) khMountBadge(c, G);
   // —— 正中偏下：这会儿能做的事（对话、进门、指挥坦克或自动寻路） ——
   if (HUD.ctxOn) { const b = HUD.ctx, pu = .5 + .5 * Math.sin(t * 5); c.font = '600 14px ' + FONTS; hudCtxLayout(c.measureText(HUD.ctxOn.s).width); rr(c, b.x, b.y, b.w, b.h, 5); const g = c.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, '#8a3024'); g.addColorStop(1, '#5c1d16'); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(232,200,130,' + (.7 + pu * .3) + ')'; c.lineWidth = 1.6; c.stroke(); // 窄屏优先保留操作名称，完整提示能放下就显示。

@@ -168,7 +168,7 @@ const Flight=(()=>{
    if(a.aim&&dist(p,guideBtn())<37){a.auto=!a.auto;return}
    const m=HUD.map;
    if(p.x>=m.x-4&&p.x<=m.x+m.w+6&&p.y<m.y+m.h+9){QL.panel('map');return}
-   if(!JOY.on)startJoy(e.pointerId,p)
+   if(!JOY.on&&khJoyZone(p))startJoy(e.pointerId,p)
  }
  function overlay(c,g){
    const a=f,p=g.player,b=landBtn(),q=guideBtn(),m=HUD.map,free=valid(p.x,p.y);

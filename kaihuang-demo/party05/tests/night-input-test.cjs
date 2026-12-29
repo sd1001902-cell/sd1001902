@@ -97,7 +97,10 @@ function scenes(){
       assert(active&&n===g.night,w+' '+mob+' 未出现战斗机制');
       assert(!n.cast?.freeze);
       MET.open=true;draw('action');assert(!HUD.meterBox);
-      const start={x:LW*.265,y:LH*.59};
+      const aside={x:LW*.265,y:LH*.45};      // 左下角以外：点空地不变成走路
+      onDown(touch(aside));onMove(touch({x:aside.x+55,y:aside.y}));
+      assert(!JOY.on&&!g.input.mx,w+' '+mob+' 误触发走路');onUp(touch(aside));
+      const start={x:HUD.joy.x+50,y:HUD.joy.y-40};
       onDown(touch(start));onMove(touch({x:start.x+55,y:start.y}));
       assert(JOY.on&&g.input.mx>.9,w+' '+mob+' 走位被截获');
       onUp(touch(start));assert(!JOY.on&&!g.input.mx);

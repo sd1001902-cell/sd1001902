@@ -204,11 +204,11 @@ function onDown(e) {
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
   }
   if(G.raid&&G.khWheel&&khOrderPointDown(G,p,e))return;
-  /* 摇杆又改回「左边按哪儿哪儿就是摇杆」。为了能点到左边的怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
+  /* 摇杆只认左下角一块（khJoyZone），框里按哪儿哪儿就是摇杆。框里也点得到怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
   const slope=bpAngle(G);
   const [worldX,worldY]=slope?bpTurn(p.x-LW/2,p.y-LH/2,-slope):[0,0];
   const touchX=slope?worldX+LW/2:p.x,touchY=slope?worldY+LH/2:p.y;
-  const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
+  const left = khJoyZone(p); let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
     const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,touchX-X,touchY-Y) : Math.hypot(touchX-X,touchY-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
   best=khSmallPick(G,touchX,touchY)||best;
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
@@ -223,7 +223,7 @@ function onMove(e) {
     const p=toLog(e);if(Math.hypot(p.x-r.x,p.y-r.y)>13)r.cancel=true;
     return;
   }
-  if (r && r.role === 'tap' && !JOY.on) { const p = toLog(e); if (Math.hypot(p.x - r.x, p.y - r.y) > 14) { startJoy(e.pointerId, r); joyMove(p) } return }      // 按在怪身上、又拖开了：还是要走路
+  if (r && r.role === 'tap' && !JOY.on) { const p = toLog(e); if (khJoyZone(r) && Math.hypot(p.x - r.x, p.y - r.y) > 14) { startJoy(e.pointerId, r); joyMove(p) } return }      // 在左下角按到怪或空地、又拖开了：还是要走路
   if (!JOY.on || e.pointerId !== JOY.id) return; joyMove(toLog(e));
 }
 function joyMove(p) {
