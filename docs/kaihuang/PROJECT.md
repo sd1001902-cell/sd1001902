@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`f1a32824`](https://github.com/sd1001902-cell/sd1001902/commit/f1a3282435c2047e5012a45cbe81b3cc90b502ca)。05 入口最近改动 [`f1a32824`](https://github.com/sd1001902-cell/sd1001902/commit/f1a3282435c2047e5012a45cbe81b3cc90b502ca)，文件哈希 `eccfce55af289a3f3aebec693208d3d956983566`。
+最近游戏提交 2026-12-29 · [`eda69582`](https://github.com/sd1001902-cell/sd1001902/commit/eda69582560f83a439814ccef6582ef1f453aa2b)。05 入口最近改动 [`eda69582`](https://github.com/sd1001902-cell/sd1001902/commit/eda69582560f83a439814ccef6582ef1f453aa2b)，文件哈希 `11f163e92bf76ac49a9213e1c72b1194f3818d8a`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 修复换坦与伪王接手、黑龙近战和刺客站位、周进度及秘境地图触控重叠。女巫拾片结束后留三秒抬血再结算镜裂，去掉同次漏片的重复加罚。
+本次设计记录 · 三团本首领与时限复核，调整秘境目标、守誓群体仇恨、英雄装属性、训练层数与团灭界面。角色文件仅改装备推荐分和五专精急速权重。
 <!-- /kh:auto -->
 
 ## 2026-12-29 · 每城四岗
