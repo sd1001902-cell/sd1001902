@@ -8,19 +8,25 @@ const html=readFileSync(process.argv[2]||'index.html','utf8');
 const source=html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(source);
 const store=new Map(),nodes=new Map(),timeouts=new Map(),timers=[],posts=[];
+const sw={goods:new Map(),kept:new Set(),bad:null,grabs:0,reply(m,say){      // 假的 sw.js：整包清单和逐张下载
+  const left=[...sw.goods].filter(([u])=>!sw.kept.has(u)),sum=l=>l.reduce((a,[,n])=>a+n,0),all=sum([...sw.goods]);
+  if(m.k==='pack')say({all,have:all-sum(left),left:m.brief?left.length:left});
+  if(m.k==='grab'){sw.grabs++;const r=sw.bad?.(m.u);if(!r)sw.kept.add(m.u);say(r||{ok:1})}
+}};
+class MessageChannel{constructor(){this.port1={onmessage:null,close(){}};this.port2={postMessage:data=>Promise.resolve().then(()=>this.port1.onmessage?.({data}))}}}
 let timer=0;
 const node=id=>{
   if(!nodes.has(id))nodes.set(id,{id,dataset:{},addEventListener(){},classList:{toggle(){}}});
   return nodes.get(id);
 };
 const serviceWorker=Object.assign(new EventTarget(),{
-  controller:{postMessage:message=>posts.push(message.k)},
+  controller:{postMessage(message,ports){posts.push(message.k);const say=ports?.[0];if(say)sw.reply(message,m=>say.postMessage(m))}},
   register:async()=>({update:async()=>{},addEventListener(){}})
 });
 const document=Object.assign(new EventTarget(),{hidden:false,head:{insertAdjacentHTML(){}},
   createElement:()=>createCanvas(10,10),getElementById:node,querySelector:x=>node(x.replace(/^#/,'')),querySelectorAll:()=>[]});
 const env={
-  assert,console,nodes,timers,timeouts,posts,document,Path2D,createCanvas,Event,URLSearchParams,
+  assert,console,nodes,timers,timeouts,posts,sw,MessageChannel,soon:setImmediate,document,Path2D,createCanvas,Event,URLSearchParams,
   localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
   location:{search:'',protocol:'https:'},navigator:{serviceWorker,onLine:true},
   window:new EventTarget(),setTimeout(fn,ms){timeouts.set(++timer,{fn,ms});return timer},
@@ -141,10 +147,34 @@ async function check(){
   SCREEN='play';
   for(const t of timers.filter(t=>t.ms===15000))t.fn();
   assert.equal(posts.length,before);
-  SCREEN='transfer';KH_SW.s={music:1,total:10};khOfflineRender();
-  const all=document.getElementById('khMusicAll');all.onclick();all.onclick();
-  assert.equal(posts.filter(k=>k==='warm').length,1);
-  console.log('通过 · 启动、恢复联网、定时检查均不拉整包音乐，用户手动下载一次');
+  // 整包下载：打开存档页只看一眼多大，点了才下；能暂停、接着下，断网和存不下会停，更新以后只补变了的
+  const settle=async()=>{for(let i=0;i<60;i++){await new Promise(soon);for(const [id,t] of [...timeouts])if(t.ms===700||t.ms===1000||t.ms===4000){timeouts.delete(id);t.fn()}}};
+  const all=document.getElementById('khPackAll'),line=()=>document.getElementById('khOffline').textContent,tip=document.getElementById('khPackTip');
+  for(let i=0;i<40;i++)sw.goods.set('u'+i,1e6);
+  SCREEN='transfer';KH_SW.s={v:'abcdef123456',page:true};await khPackLook();
+  assert.equal(all.textContent,'下载全部（约 40 MB，连 Wi-Fi）');assert.match(line(),/去过的地方断网也能玩 · 已存 0 \/ 40 MB/);assert.equal(sw.grabs,0,'只看不下');
+  let stuck=true;sw.bad=u=>stuck&&+u.slice(1)>=10?{net:1}:null;      // 下到第 10 张网断了
+  all.onclick();await settle();
+  assert.ok(!KH_PACK.on);assert.equal(KH_PACK.have,10e6);assert.match(line(),/^网断了，停在这里 · 已存 10 \/ 40 MB/);assert.equal(all.textContent,'接着下（还差 30 MB）');assert.ok(!tip.hidden);assert.equal(tip.textContent,'离线下载停在 25%','半路断的，首页提醒');
+  stuck=false;sw.bad=u=>u==='u30'?{full:1}:null;all.onclick();await settle();
+  assert.match(line(),/^手机空间不够/);sw.bad=null;
+  navigator.onLine=false;khOfflineRender();assert.ok(all.disabled);const n0=sw.grabs;all.onclick();await settle();assert.equal(sw.grabs,n0,'没网不下');navigator.onLine=true;
+  all.onclick();assert.equal(all.textContent,'暂停');SCREEN='home';khOfflineRender();assert.match(tip.textContent,/^离线下载 \d+%$/);assert.ok(!tip.hidden,'首页看得到进度');SCREEN='transfer';
+  all.onclick();await settle();assert.ok(!KH_PACK.on);assert.match(line(),/^已暂停/);assert.equal(all.textContent,'接着下（还差 10 MB）');assert.ok(tip.hidden,'自己暂停的，首页不催');
+  sw.bad=u=>u==='u39'&&sw.grabs%2?{bad:'size'}:null;all.onclick();await settle();      // 个别一张没下成，后面几轮补上
+  sw.bad=null;if(KH_PACK.have<KH_PACK.all){all.onclick();await settle()}
+  assert.equal(sw.kept.size,40);assert.match(line(),/^全部下好了，断网随便玩/);assert.ok(all.hidden);assert.ok(tip.hidden);assert.equal(localStorage.getItem('kh_party05_pack'),'2');
+  const g0=sw.grabs;sw.goods.delete('u0');sw.goods.set('new',3e6);await khPackLook();
+  assert.equal(all.textContent,'补下更新（3 MB）');assert.equal(tip.textContent,'离线包有更新 · 3 MB');assert.ok(!tip.hidden);assert.equal(sw.grabs,g0,'更新以后不自己下');
+  navigator.storage={estimate:async()=>({quota:5e6,usage:4e6}),persisted:async()=>false,persist:async()=>true};
+  all.onclick();await settle();assert.match(line(),/^手机空间不够，先腾出 2 MB/);assert.equal(KH_PACK.keep,true,'点下载时请系统别清');
+  navigator.storage.estimate=async()=>({quota:9e9,usage:0});all.onclick();await settle();
+  assert.equal(sw.grabs,g0+1,'只补一张');assert.ok(all.hidden&&tip.hidden);delete navigator.storage;
+  // 切走再回来：没等到回话的那几张重新要，不算断网
+  sw.goods.set('late',1e6);const reply=sw.reply;let mute=true;sw.reply=(m,say)=>{if(m.k==='grab'&&mute)return;reply(m,say)};await khPackLook();
+  all.onclick();await settle();assert.ok(KH_PACK.on);mute=false;document.dispatchEvent(new Event('visibilitychange'));await settle();
+  assert.ok(!KH_PACK.on&&all.hidden,'回来以后接着下完');sw.reply=reply;
+  console.log('通过 · 启动、恢复联网、定时检查都不自己下载；整包下载能看大小、暂停、续传，断网、空间不够、切走再回来都接得上，更新只补变了的');
   const label='继续游戏';$('#khGo').textContent=label;
   const meta=kcNew(kcRandom());meta.base=1;localStorage.setItem(KC_META,JSON.stringify(meta));
   khCloudSync=()=>new Promise(()=>{});

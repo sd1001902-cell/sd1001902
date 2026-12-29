@@ -133,12 +133,19 @@ function plateIds(){
 function serviceWorker(v) {
   const tpl = read('sw.js.in').toString('utf8');
   // 源码检出没有音频文件时沿用已发布清单，避免漏掉离线包的版本标记。
-  const lastAudio=!fs.existsSync(audioDir)&&fs.existsSync(swFile)?fs.readFileSync(swFile,'utf8').match(/AUDIO = (\{[^\n]*?\});/):null;
+  const last=!fs.existsSync(audioDir)&&fs.existsSync(swFile)?fs.readFileSync(swFile,'utf8'):'';
+  const lastAudio=last.match(/AUDIO = (\{[^\n]*?\});/), lastBytes=last.match(/BYTES = (\[[\d,]*\])/);
   const audio = lastAudio?JSON.parse(lastAudio[1]):{};
   const files = fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : [];      // 只拷源码构建（build-test）时没有音乐目录
   for (const f of files.filter(f => /^[a-z0-9_]+\.mp3$/.test(f)).sort())
     audio[f] = createHash('sha256').update(fs.readFileSync(path.join(audioDir, f))).digest('hex').slice(0, 12);
-  const out = tpl.replace('@@ICON@@', iconVer()).replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio)).replace('@@MAPS@@',JSON.stringify([...maps.keys(),...chapterPlates().map(f=>plateIds()[f]?f+'?v='+plateIds()[f]:f)]));
+  const plates=[...maps.keys(),...chapterPlates().map(f=>plateIds()[f]?f+'?v='+plateIds()[f]:f)], tunes=Object.keys(audio);
+  if (new Set(plates).size!==plates.length) throw Error('离线清单有重复的图');
+  // 整包下载要报大小：先图后音乐，逐个量字节。没有音频文件时和清单一样沿用上次的
+  const bytes=[...maps.values()].map(b=>b.length).concat(chapterPlates().map(f=>fs.statSync(path.join(__dirname,f)).size))
+    .concat(fs.existsSync(audioDir)?tunes.map(f=>fs.statSync(path.join(audioDir,f)).size):tunes.length&&lastBytes?JSON.parse(lastBytes[1]).slice(-tunes.length):[]);
+  if (bytes.length!==plates.length+tunes.length) throw Error('离线清单和大小对不上');
+  const out = tpl.replace('@@ICON@@', iconVer()).replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio)).replace('@@MAPS@@',JSON.stringify(plates)).replace('@@BYTES@@',JSON.stringify(bytes));
   if (/@@[A-Z]+@@/.test(out)) throw Error('sw.js 模板没填完');
   try { new Script(out, {filename:'sw.js'}) } catch (e) { throw Error('sw.js 语法错误 ' + e.message.slice(0,150)) }
   return Buffer.from(out);

@@ -54,6 +54,7 @@
         <button id="khSelect" class="kh-second">选择角色</button>
         <button id="khMigrate" class="kh-second"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 7 9-4 9 4v12l-9 3-9-3zm0 0 9 4 9-4m-9 15V11m-5-6 9 4v5"/></svg>存档与换机</button>
         <button id="khUpdate" class="kh-second kh-update" hidden>新版本已下好 · 点这里换上</button>
+        <button id="khPackTip" class="kh-second" hidden></button>
       </div>
       <button id="kcBadge" aria-label="查看云存档"></button>
       <div class="kh-edition">山海行　·　05</div>
@@ -101,7 +102,7 @@
           </div>
           <div class="kh-local"><b>本地备份</b><button id="khExport">导出文件</button><button id="khImport">导入文件</button><button id="khUndo" hidden>上次存档</button><button id="kcReturn" hidden>替换前</button><button id="kcOrigin" hidden>升级前</button><button id="khArchives" hidden>找回备份</button></div>
           <div id="khArchivesList" hidden></div>
-          <div class="kh-local kh-offline"><b>离线</b><span id="khOffline">正在准备离线缓存…</span><button id="khMusicAll" hidden>下载全部音乐（约 27 MB，建议连 Wi-Fi）</button></div>
+          <div class="kh-local kh-offline"><b>离线</b><span id="khOffline">正在准备离线缓存…</span><button id="khPackAll" hidden>下载全部</button><div id="khPackBar" hidden><i></i></div></div>
           <input type="file" id="khFile" hidden>
         </div>
         <div id="khOffer" class="kh-center" hidden>

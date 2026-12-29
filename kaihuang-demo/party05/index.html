@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="94eabe6495d2">
+<meta name="kh-ver" content="e3001ed3f032">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -465,7 +465,12 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 
 #khGo:disabled,#khSelect:disabled{opacity:.58;cursor:wait}
 #khGo:disabled{font-size:16px;letter-spacing:.08em}
-.kh-offline #khMusicAll{min-height:34px;font-size:13px}
+.kh-offline #khPackAll{min-height:32px;font-size:13px;padding:4px 11px;font-variant-numeric:tabular-nums}
+#khOffline,#khPackTip{font-variant-numeric:tabular-nums}
+.kh-offline{position:relative;padding-bottom:7px}
+#khPackBar{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;overflow:hidden;background:#07121b;box-shadow:inset 0 0 0 1px #5f5136}
+#khPackBar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#a8763a,#ffe09a);transition:width .3s}
+@media(max-height:400px){#khActions .kh-local{padding-top:5px}.kh-vault{padding-top:8px;padding-bottom:5px}.kh-vault header{padding-bottom:6px}}
 /* 云存档沿用原版横屏尺寸。信息与备份分区，验证码默认隐藏。 */
 #kcBadge{position:absolute;top:calc(10px + var(--st,0px));right:calc(16px + var(--sr,0px));padding:7px 13px;background:#05131edb;border:1px solid #8c7956;border-radius:4px;letter-spacing:.04em;color:#f8e3b7;font-size:13px}
 #kcBadge:before,#kcState:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 7px 1px 0;background:#d5b475}
@@ -1135,6 +1140,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
         <button id="khSelect" class="kh-second">选择角色</button>
         <button id="khMigrate" class="kh-second"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 7 9-4 9 4v12l-9 3-9-3zm0 0 9 4 9-4m-9 15V11m-5-6 9 4v5"/></svg>存档与换机</button>
         <button id="khUpdate" class="kh-second kh-update" hidden>新版本已下好 · 点这里换上</button>
+        <button id="khPackTip" class="kh-second" hidden></button>
       </div>
       <button id="kcBadge" aria-label="查看云存档"></button>
       <div class="kh-edition">山海行　·　05</div>
@@ -1182,7 +1188,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
           </div>
           <div class="kh-local"><b>本地备份</b><button id="khExport">导出文件</button><button id="khImport">导入文件</button><button id="khUndo" hidden>上次存档</button><button id="kcReturn" hidden>替换前</button><button id="kcOrigin" hidden>升级前</button><button id="khArchives" hidden>找回备份</button></div>
           <div id="khArchivesList" hidden></div>
-          <div class="kh-local kh-offline"><b>离线</b><span id="khOffline">正在准备离线缓存…</span><button id="khMusicAll" hidden>下载全部音乐（约 27 MB，建议连 Wi-Fi）</button></div>
+          <div class="kh-local kh-offline"><b>离线</b><span id="khOffline">正在准备离线缓存…</span><button id="khPackAll" hidden>下载全部</button><div id="khPackBar" hidden><i></i></div></div>
           <input type="file" id="khFile" hidden>
         </div>
         <div id="khOffer" class="kh-center" hidden>
@@ -81353,7 +81359,7 @@ if(!saveGame()&&khOtherSave())return;
 CH=null;
 }
 $('#khInput').value='';
-kcReset();kcTab(false);khVaultRefresh();khVaultPage('Actions');uiShow('transfer');kcRender();
+kcReset();kcTab(false);khVaultRefresh();khVaultPage('Actions');uiShow('transfer');kcRender();khPackLook();
 }
 function khProfile(s){
 if(!s.chars.length)return '暂无角色';
@@ -81613,23 +81619,103 @@ const KH_SW = { reg: null, s: null, err: '', checked: 0 };
 function khVer() { try { return document.querySelector('meta[name="kh-ver"]').content || '' } catch { return '' } }
 function khOfflineStale(s, ver) { return !!(s && ver && s.pv && s.pv === s.v && s.v !== ver) }
 function khOfflineText() {
-const s = KH_SW.s;
+const s = KH_SW.s, P = KH_PACK, mb = khMB(P.have) + ' / ' + khMB(P.all) + ' MB';
 if (KH_SW.err) return KH_SW.err;
 if (!s) return '正在准备离线缓存…';
-const music = s.music >= s.total ? '音乐 ' + s.total + ' 首都已存' : '音乐已存 ' + s.music + '/' + s.total + (s.warming ? '，正在后台下载' : '，按需缓存');
+if (P.on) return (P.all ? '正在下载 ' + khPackPct() + '% · ' + mb : '正在看还差多少') + ' · 别锁屏';
 const mine = khVer(), ver = ' · 版本 ' + String(mine || s.v).slice(0, 6) + (khOfflineStale(s, mine) ? '，新版 ' + String(s.v).slice(0, 6) + ' 已下好，回首页点「换上」' : '');
-return (s.page ? '断网也能打开' : '联网打开过一次以后，断网也能打开') + ' · ' + music + (s.served === 'cache' ? ' · 这次是用离线缓存打开的' : '') + ver;
+const say = P.note || (P.all && P.have >= P.all ? '全部下好了，断网随便玩' : s.page ? '去过的地方断网也能玩' : '联网打开过一次以后，断网也能打开');
+return say + (P.all && P.have < P.all ? ' · 已存 ' + mb : '') + ver;
 }
 function khOfflineRender() {
-const e = document.getElementById('khOffline'); if (e) e.textContent = khOfflineText();
-const all=document.getElementById('khMusicAll'),s=KH_SW.s;
-if(all){
-all.hidden=!s||s.music>=s.total;
-all.disabled=!!s?.warming||navigator.onLine===false;
-all.textContent=s?.warming?'正在保存全部音乐…':'下载全部音乐（约 27 MB，建议连 Wi-Fi）';
+const at = id => document.getElementById(id), P = KH_PACK, need = P.all - P.have, mark = khPackMark();
+const e = at('khOffline'); if (e) e.textContent = khOfflineText();
+const all = at('khPackAll');
+if (all) {
+all.hidden = !KH_SW.s || !P.on && !(need > 0);
+all.disabled = !P.on && navigator.onLine === false;
+all.textContent = P.on ? '暂停' : mark === '2' ? '补下更新（' + khMB(need) + ' MB）' : mark ? '接着下（还差 ' + khMB(need) + ' MB）' : '下载全部（约 ' + khMB(need) + ' MB，连 Wi-Fi）';
 }
-const b = document.getElementById('khUpdate'); if (b) b.hidden = !khOfflineStale(KH_SW.s, khVer());
+const bar = at('khPackBar');
+if (bar) { bar.hidden = !(P.on || /[13]/.test(mark) && need > 0); const i = bar.firstElementChild; if (i) i.style.width = khPackPct() + '%' }
+const b = at('khUpdate'); if (b) b.hidden = !khOfflineStale(KH_SW.s, khVer());
+const tip = at('khPackTip');
+if (tip) {
+tip.hidden = !!b && !b.hidden || !(P.on || /[12]/.test(mark) && need > 0);
+tip.textContent = P.on ? '离线下载 ' + khPackPct() + '%' : mark === '2' ? '离线包有更新 · ' + khMB(need) + ' MB' : '离线下载停在 ' + khPackPct() + '%';
 }
+}
+const KH_PACK = { on: false, run: 0, all: 0, have: 0, note: '', keep: null, lock: null, at: 0, wait: new Set() };
+function khMB(n) { return n > 0 ? Math.max(1, Math.round(n / 1e6)) : 0 }
+function khPackPct() { const P = KH_PACK; return P.all ? Math.min(P.have < P.all ? 99 : 100, Math.floor(100 * P.have / P.all)) : 0 }
+function khPackMark(v) { try { if (v) localStorage.setItem('kh_party05_pack', v); return localStorage.getItem('kh_party05_pack') || '' } catch { return '' } }
+function khSwCall(msg, ms) {
+return new Promise((ok, no) => {
+const w = khOfflineWorker(); if (!w || typeof MessageChannel !== 'function') return no(Error('off'));
+const { port1, port2 } = new MessageChannel();
+const end = (f, v) => { clearTimeout(t); KH_PACK.wait.delete(wake); port1.onmessage = null; port1.close(); f(v) };
+const wake = () => end(no, Error('wake')), t = setTimeout(() => end(no, Error('late')), ms);
+KH_PACK.wait.add(wake); port1.onmessage = e => end(ok, e.data); w.postMessage(msg, [port2]);
+});
+}
+async function khPackLook() {
+const P = KH_PACK; if (P.on) return;
+try { const p = await khSwCall({ k: 'pack', brief: 1 }, 15000); if (P.on || !p.all) return; P.all = p.all; P.have = p.have; if (p.have >= p.all) khPackMark('2') } catch { }
+khOfflineRender();
+}
+async function khKeep() {
+try { const s = navigator.storage; if (s && s.persist) KH_PACK.keep = await s.persisted() || await s.persist() } catch { }
+}
+async function khPackAwake() {
+const P = KH_PACK;
+try {
+if (P.on && !P.lock && !document.hidden && navigator.wakeLock) {
+const l = await navigator.wakeLock.request('screen'); if (!P.on) return l.release();
+P.lock = l; l.addEventListener('release', () => { if (P.lock === l) P.lock = null });
+} else if (!P.on && P.lock) { const l = P.lock; P.lock = null; await l.release() }
+} catch { }
+}
+function khPackStop(note) {
+const P = KH_PACK; P.on = false; P.run++; P.note = note;
+for (const f of [...P.wait]) f();
+khPackAwake(); khOfflineRender(); if (note && SCREEN === 'play') toast('离线下载停了 · ' + note);
+}
+async function khPackGo() {
+const P = KH_PACK, rest = ms => new Promise(ok => setTimeout(ok, ms));
+if (P.on) { if (khPackMark() !== '2') khPackMark('3'); return khPackStop('已暂停') }
+if (navigator.onLine === false) return khPackStop('现在没网，连上再下');
+const run = ++P.run, live = () => P.on && P.run === run;
+P.on = true; P.note = ''; if (khPackMark() !== '2') khPackMark('1');
+khPackAwake(); khKeep(); khOfflineRender();
+let miss = 0;
+try {
+let p = await khSwCall({ k: 'pack' }, 30000);
+for (let round = 0; live(); round++) {
+if (!p.all) return khPackStop('离线缓存还没准备好，过会儿再点');
+P.all = p.all; P.have = p.have; khOfflineRender();
+if (!p.left.length) { khPackMark('2'); khPackStop(''); return toast('全部下好了，断网也能玩') }
+if (round > 2) return khPackStop('还有几张没下成，再点一次');
+const need = p.all - p.have, room = await khPackRoom(); if (!live()) return;
+if (room < need) return khPackStop('手机空间不够，先腾出 ' + khMB(need - room) + ' MB');
+const todo = p.left;
+await Promise.all([0, 1, 2, 3].map(async lane => {
+while (todo.length && live()) {
+if (lane > 1 && SCREEN === 'play') { await rest(1000); continue }
+const it = todo.shift(); let r;
+try { r = await khSwCall({ k: 'grab', u: it[0] }, 180000) } catch (e) { r = e.message === 'wake' ? { again: 1 } : { net: 1 } }
+if (!live()) return;
+if (r.ok || r.gone) { miss = 0; if (r.ok) P.have += it[1]; if (Date.now() - P.at > 200) { P.at = Date.now(); khOfflineRender() } }
+else if (r.again) todo.unshift(it);
+else if (r.full) return khPackStop('手机空间不够，腾出一些再点');
+else if (++miss > 5 || navigator.onLine === false) return khPackStop(r.bad ? '服务器忙，过会儿再点' : '网断了，停在这里');
+else await rest(r.bad === 429 ? 4000 : 700);
+}
+}));
+if (live()) p = await khSwCall({ k: 'pack' }, 30000);
+}
+} catch { if (live()) khPackStop('停了一下，再点接着下') }
+}
+async function khPackRoom() { try { const e = await navigator.storage.estimate(); return e.quota - e.usage } catch { return Infinity } }
 function khOfflineCheck(force) {
 if (!KH_SW.reg || navigator.onLine === false || !force && Date.now() - KH_SW.checked < 60000) return;
 KH_SW.checked = Date.now(); KH_SW.reg.update().catch(() => null);
@@ -81642,22 +81728,20 @@ if (typeof navigator === 'undefined' || !navigator.serviceWorker) { KH_SW.err = 
 if (location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
 const n = navigator.serviceWorker;
 n.addEventListener('message', e => { if (e.data && e.data.k === 'kh-offline') { KH_SW.s = e.data; KH_SW.err = ''; khOfflineRender() } });
-n.addEventListener('controllerchange', () => khOfflineAsk());
+n.addEventListener('controllerchange', () => { khOfflineAsk(); if (khPackMark() || SCREEN === 'transfer') khPackLook() });
 n.register('./sw.js').then(reg => {
 KH_SW.reg = reg; khOfflineCheck(true);
 const w = reg.installing || reg.waiting; if (w) w.addEventListener('statechange', () => khOfflineAsk());
 reg.addEventListener('updatefound', () => { const n = reg.installing; if (n) n.addEventListener('statechange', () => khOfflineAsk()) });
-khOfflineAsk();
+khOfflineAsk(); if (khPackMark()) khPackLook();
 }).catch(() => { KH_SW.err = '离线缓存没开成，联网时重新打开再试'; khOfflineRender() });
 setInterval(() => { if (khOfflineVisible()) { khOfflineAsk(); if (Date.now() - KH_SW.checked > 600000) khOfflineCheck(true) } }, 15000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { khOfflineCheck(); khOfflineAsk() } });
-window.addEventListener('online', () => { khOfflineCheck(true); khOfflineAsk();khOfflineRender() });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; khOfflineCheck(); khOfflineAsk(); if (KH_PACK.on) { for (const f of [...KH_PACK.wait]) f(); khPackAwake() } });
+window.addEventListener('online', () => { khOfflineCheck(true); khOfflineAsk(); if (!KH_PACK.on) KH_PACK.note = ''; khOfflineRender() });
 window.addEventListener('offline',khOfflineRender);
-const all=document.getElementById('khMusicAll');
-if(all)all.onclick=()=>{
-if(all.disabled||!KH_SW.s||!khOfflineWorker()||navigator.onLine===false)return;
-KH_SW.s.warming=true;khOfflineRender();khOfflineAsk('warm');
-};
+const all = document.getElementById('khPackAll'); if (all) all.onclick = khPackGo;
+const tip = document.getElementById('khPackTip'); if (tip) tip.onclick = khPortalOpen;
+if (!/Firefox\//.test(navigator.userAgent || '')) khKeep();      // 火狐会弹窗问，留到点下载时再请
 const b = document.getElementById('khUpdate'); if (b) b.addEventListener('click', () => { b.disabled = true; b.textContent = '正在换上新版…'; location.reload() });
 khOfflineRender();
 }
