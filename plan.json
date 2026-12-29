@@ -1,0 +1,37 @@
+{
+"title": "全面测试 hero-1",
+"shards": 2,
+"versions": {
+"n": {
+"ref": "cdc49ef9"
+}
+},
+"tasks": [
+{
+"name": "hero-1__mage",
+"kind": "py",
+"file": "hero-1/looks.py",
+"args": [
+"mage"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-1"
+}
+},
+{
+"name": "hero-1__warrior",
+"kind": "py",
+"file": "hero-1/looks.py",
+"args": [
+"warrior"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-1"
+}
+}
+]
+}

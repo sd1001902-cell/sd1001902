@@ -1,0 +1,3 @@
+look_mage_a.jpg
+look_mage_b.jpg
+[]

@@ -1,0 +1,3 @@
+look_warrior_a.jpg
+look_warrior_b.jpg
+[]
