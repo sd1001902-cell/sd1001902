@@ -1,0 +1,136 @@
+name: 开荒 05 · 并行回归
+on:
+  push:
+    branches: ['codex/kh-check/**']
+  workflow_dispatch:
+    inputs:
+      sea:
+        description: 同时验证流波海墟两种操作、五队八周
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+concurrency:
+  group: kh-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: 回归 ${{ matrix.shard }}/8
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/kaihuang
+            kaihuang-demo/party05
+            .github/scripts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 安装离线画布与 PNG 读取器
+        run: |
+          npm install --prefix "$RUNNER_TEMP/deps" --no-audit --no-fund --no-save --ignore-scripts --no-package-lock --include=optional @napi-rs/canvas@0.1.100 pngjs@7.0.0
+          echo "NODE_PATH=$RUNNER_TEMP/deps/node_modules" >> "$GITHUB_ENV"
+      - name: 核对发布入口和旧书签
+        if: matrix.shard == 1
+        working-directory: kaihuang-demo/party05
+        run: |
+          node build.cjs --check
+          node preview/pack-release.cjs --check
+      - name: 按全局编号运行本片
+        run: node docs/kaihuang/team/regression.cjs --shard=${{ matrix.shard }}/8 --jobs=1 --out=kh-results
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: kh-suite-${{ matrix.shard }}
+          path: kh-results/${{ matrix.shard }}.jsonl
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  liubo:
+    name: 流波周序 ${{ matrix.week }}
+    if: github.event_name == 'push' || inputs.sea
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        week: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: kaihuang-demo/party05
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 五队同种子对照
+        working-directory: kaihuang-demo/party05
+        run: |
+          result=0
+          for mode in auto pilot; do
+            extra=()
+            if [[ "$mode" == pilot ]]; then extra+=(--pilot); fi
+            node tests/live-atlas-weekly.cjs index.html --map=liubo --week=${{ matrix.week }} --jobs=2 "${extra[@]}" > "$RUNNER_TEMP/$mode-${{ matrix.week }}.jsonl" || result=1
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: kh-sea-${{ matrix.week }}
+          path: |
+            ${{ runner.temp }}/auto-${{ matrix.week }}.jsonl
+            ${{ runner.temp }}/pilot-${{ matrix.week }}.jsonl
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  verify:
+    name: 核对版本、用例和实战结果
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    needs: [regression, liubo]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/kaihuang
+            kaihuang-demo/party05
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: kh-suite-*
+          merge-multiple: true
+          path: suite
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        if: github.event_name == 'push' || inputs.sea
+        with:
+          pattern: kh-sea-*
+          merge-multiple: true
+          path: weeks
+      - name: 合并逐项结果
+        run: |
+          result=0
+          node docs/kaihuang/team/verify-shards.cjs suite || result=1
+          [[ "${{ needs.regression.result }}" == success ]] || result=1
+          if [[ "${{ github.event_name }}" == push || "${{ inputs.sea }}" == true ]]; then
+            node docs/kaihuang/team/verify-liubo.cjs weeks || result=1
+            [[ "${{ needs.liubo.result }}" == success ]] || result=1
+          fi
+          exit "$result"
