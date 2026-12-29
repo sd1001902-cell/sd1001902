@@ -21,7 +21,7 @@ function campWorld(o){
   addChar(ch);CH=ch;socWorld();ksEnsure(CH);
   const CORE=khOrangeId(o.cls,o.ti),COM=khOrangeComId(o.cls),setOf=(t,s)=>'set'+t+'_'+o.cls+'_'+s;
   const q={drafts:{},preferred:{},faces:new Map(),heroic:false};
-  MEET.roster(q,'youdu',0);
+  MEET.roster(q,'youdu',0);if(MEET.fits)q.pool=q.pool.filter(m=>MEET.fits(q,m));
   // 手动挑人。near：装等不比自己高 3 点以上的里面挑好的，没有就挑最低的；best：谁装备好挑谁。先坦克治疗，后输出，尽量不重职业
   const mine0=charStats(CH).il;
   for(const r of ['tank','heal','dps'])for(let i=0;i<q.S.length;i++){
@@ -32,8 +32,20 @@ function campWorld(o){
     q.B[i]=use.sort((a,b)=>(b.il-same(b))-(a.il-same(a)))[0];
   }
   if(q.B.some(m=>!m))throw Error('没组满');
-  const mates=q.B.filter(m=>!m.self),byRole=r=>mates.filter(m=>(TREE[m.c][m.sp].role||'dps')===r);
+  let mates=q.B.filter(m=>!m.self);const byRole=r=>mates.filter(m=>(TREE[m.c][m.sp].role||'dps')===r);
   CH.meetStone={'10_0':q.B.map(m=>m.self?null:m),pick10:0,pick5:0,pickKS:0};
+  // repick：每开一个新团都翻一遍集合石，有明显更好的（装等高 1.5 以上）就换人
+  function repick(dg,h){
+    const p={drafts:{},preferred:{},faces:new Map(),heroic:h};MEET.roster(p,dg,0);
+    const L=p.pool.filter(m=>!MEET.fits||MEET.fits(p,m)),il=m=>khGuildOutfit(m,LV_CAP).il;let n=0;
+    q.B=q.B.map((old,i)=>{
+      if(old.self)return old;const r=q.S[i].r,was=il(old);let best=null,top=was+1.5;
+      for(const m0 of L){if(q.B.some(b=>b&&(b.n===m0.n||b.id!==undefined&&b.id===m0.id)))continue;
+        const sp=(TREE[m0.c][m0.sp]?.role||'dps')===r?m0.sp:TREE[m0.c].findIndex(t=>(t.role||'dps')===r);if(sp<0)continue;
+        const v=il(m0)-q.B.filter(b=>b&&b!==old&&b.c===m0.c).length*.4;if(v>top){top=v;best={...m0,sp}}}
+      if(best){n++;return q.B[i]=best}return old});
+    mates=q.B.filter(m=>!m.self);CH.meetStone['10_0']=q.B.map(m=>m.self?null:m);return n
+  }
   let att=0,week=0,day=0;
   function wear(){
     G=null;equipBest(CH);
@@ -89,6 +101,7 @@ function campWorld(o){
       if(day===0&&(AC.keys??8)>7)key(7);
       // 每天打一个团本难度，从易到难。一个首领最多试 tries 次，过不去这周就不打它后面的
       const [dg,h]=RAIDS[day]||[],go=dg&&!dgWhy(dg,h)&&!(h&&!(CH.dg[raidBosses(dg).at(-1)]>0));      // 先通关普通再打英雄
+      if(go&&AC.repick)repick(dg,h);
       for(let guard=0;go&&guard<8;guard++){
         const f=raidFrom(CH,dg,h);if(f<0)break;const boss=DUNGEON[dg].stages[f].boss||DUNGEON[dg].stages.slice(f).find(s=>s.boss)?.boss;let ok=false;
         for(let k=1;k<=(AC.tries||4)&&!ok;k++)ok=attempt(dg,h,boss,k);

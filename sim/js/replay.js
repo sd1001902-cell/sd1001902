@@ -2,6 +2,7 @@
 // ARG={data:快照文件,idx:[第几份…],set:{tianqing:[…],nt_king:[…]…},tag,rep}
 const RP=JSON.parse(ARG),SNAP=JSON.parse(fs.readFileSync(RP.data,'utf8')),DSKR=[...disk.entries()];
 for(const [k,v] of Object.entries(RP.set||{})){
+  const nh=/^([NH])_(.+)$/.exec(k);if(nh){for(const d of ['youdu','tianqing','night'])if(raidBosses(d).includes(nh[2])){const R=KH_RAID_BALANCE[d],i=nh[1]==='H'?1:0;if(Array.isArray(R[i]))R[i]={_:R[i]};R[i][nh[2]]=v}continue}
   if(k==='youdu'||k==='tianqing'||k==='night')KH_RAID_BALANCE[k][0]=v;            // 普通难度整本
   else if(k.endsWith('_h')){const R=KH_RAID_BALANCE[k.slice(0,-2)];if(Array.isArray(R[1]))R[1]=v;else R[1]._=v}      // 英雄难度整本底数
   else for(const d of ['youdu','tianqing','night']){const t=KH_RAID_BALANCE[d]?.[1];if(t&&!Array.isArray(t)&&raidBosses(d).includes(k))t[k]=v}
