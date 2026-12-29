@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`3e20f6e9`](https://github.com/sd1001902-cell/sd1001902/commit/3e20f6e9d168bc752c073a98fa4b49439e7031d0)。05 入口最近改动 [`3e20f6e9`](https://github.com/sd1001902-cell/sd1001902/commit/3e20f6e9d168bc752c073a98fa4b49439e7031d0)，文件哈希 `1fa9879cace2baf3bfca6785edd5b6bf40f16229`。
+最近游戏提交 2026-12-29 · [`c39fc649`](https://github.com/sd1001902-cell/sd1001902/commit/c39fc649e1cf2b2102d4cae38ac00eda85fc5ce6)。05 入口最近改动 [`3e20f6e9`](https://github.com/sd1001902-cell/sd1001902/commit/3e20f6e9d168bc752c073a98fa4b49439e7031d0)，文件哈希 `1fa9879cace2baf3bfca6785edd5b6bf40f16229`。
 
 05 源码共 578 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 277](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 50](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 地表同区无路时短绕，存档保留已结算时间。南境远程保持接敌距离，行记推荐可选委托。沿用升级候选倍率和奖励。
+本次设计记录 · 仅在独立试玩连通六处地标，桥与雪道双向可行，巴蛇和龙螭任选先后，镇压选做，全自动脱战续行。正式入口和存档不变。
 <!-- /kh:auto -->
 
 ## 怪物制作规则
