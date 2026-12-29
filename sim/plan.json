@@ -3,126 +3,11 @@
 "versions": {
 "new": {
 "ref": "35d299a"
-},
-"noex": {
-"ref": "35d299a",
-"sub": [
-[
-"if(k.lv!==20||!k.has.jiuying)return 0;",
-"return 0;"
-],
-[
-"if(u.ksKun&&K.lv===20&&K.has.kunhua&&",
-"if(0&&u.ksKun&&K.has.kunhua&&"
-],
-[
-"t:K.lv===20&&K.has.jiuying?7:ksBite",
-"t:ksBite"
-],
-[
-"if(K.lv===20&&(m.hp>=m.hpMax||",
-"if(0&&(m.hp>=m.hpMax||"
-],
-[
-"if(K.lv===20){m.ksFedCombat",
-"if(0){m.ksFedCombat"
-],
-[
-"(K.lv!==20||tg.hp<=tg.hpMax*.25)",
-"1"
-],
-[
-"(K.lv===20&&K.has.taotie?140:190)",
-"190"
-],
-[
-"if(level===20&&a===4)",
-"if(0)"
-]
-]
-},
-"uni": {
-"ref": "35d299a",
-"sub": [
-[
-"if(k.lv!==20||!k.has.jiuying)return 0;",
-"return 0;"
-],
-[
-"t:K.lv===20&&K.has.jiuying?7:ksBite",
-"t:ksBite"
-],
-[
-"if(level===20&&a===4)",
-"if(0)"
-],
-[
-"if(u.ksKun&&K.lv===20&&K.has.kunhua&&(K.has.xiangliu||K.has.xingtian)&&",
-"if(u.ksKun&&K.has.kunhua&&"
-],
-[
-"if(K.lv===20&&(m.hp>=m.hpMax||",
-"if((m.hp>=m.hpMax||"
-],
-[
-"if(K.lv===20){m.ksFedCombat",
-"if(1){m.ksFedCombat"
-],
-[
-"(K.lv!==20||tg.hp<=tg.hpMax*.25)",
-"1"
-],
-[
-"(K.lv===20&&K.has.taotie?140:190)",
-"(K.has.taotie?140:190)"
-]
-]
-},
-"unihp": {
-"ref": "35d299a",
-"sub": [
-[
-"if(k.lv!==20||!k.has.jiuying)return 0;",
-"return 0;"
-],
-[
-"t:K.lv===20&&K.has.jiuying?7:ksBite",
-"t:ksBite"
-],
-[
-"if(level===20&&a===4)",
-"if(0)"
-],
-[
-"if(u.ksKun&&K.lv===20&&K.has.kunhua&&(K.has.xiangliu||K.has.xingtian)&&",
-"if(u.ksKun&&K.has.kunhua&&"
-],
-[
-"if(K.lv===20&&(m.hp>=m.hpMax||",
-"if((m.hp>=m.hpMax||"
-],
-[
-"if(K.lv===20){m.ksFedCombat",
-"if(1){m.ksFedCombat"
-],
-[
-"(K.lv!==20||tg.hp<=tg.hpMax*.25)",
-"1"
-],
-[
-"(K.lv===20&&K.has.taotie?140:190)",
-"(K.has.taotie?140:190)"
-],
-[
-"[20,1.31, .64, 3.00]",
-"[20,1.40, .64, 3.00]"
-]
-]
 }
 },
 "tasks": [
 {
-"name": "b_new",
+"name": "fork",
 "kind": "ks",
 "ver": "new",
 "js": [
@@ -130,209 +15,6506 @@
 "zkpilot.js",
 "zk7b.js"
 ],
-"chunk": 12,
-"sec": 3,
-"rep": 80,
+"chunk": 16,
+"sec": 2.6,
+"rep": 1,
 "arg": {
 "big": 1,
 "k7": 1,
 "runs": [
 {
-"tag": "b",
-"lv": 19,
-"gear": "T3c",
-"from": 40
-},
-{
-"tag": "b",
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 0,
 "lv": 20,
-"gear": "T3c",
-"from": 40
+"gear": "T3c"
 },
 {
-"tag": "b",
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 0,
 "lv": 19,
-"gear": "H3c",
-"from": 40
+"gear": "T3c"
 },
 {
-"tag": "b",
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 1,
 "lv": 20,
-"gear": "H3c",
-"from": 40
+"gear": "T3c"
 },
 {
-"tag": "b",
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 1,
 "lv": 19,
-"gear": "H3x",
-"from": 40
+"gear": "T3c"
 },
 {
-"tag": "b",
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 2,
 "lv": 20,
-"gear": "H3x",
-"from": 40
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "ruins",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xiong",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "xuangong",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "liubo",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 3,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 4,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 9,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 0,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 1,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 2,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 3,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 4,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 5,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 6,
+"lv": 15,
+"gear": "T2"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 20,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 19,
+"gear": "T3c"
+},
+{
+"tag": "fork",
+"dg": "tiangui",
+"a": 5,
+"b": 10,
+"wk": 7,
+"lv": 15,
+"gear": "T2"
 }
 ]
 }
 },
 {
-"name": "b_noex",
+"name": "carry",
 "kind": "ks",
-"ver": "noex",
+"ver": "new",
 "js": [
 "ks3.js",
 "zkpilot.js",
 "zk7b.js"
 ],
-"chunk": 12,
-"sec": 3,
-"rep": 80,
-"arg": {
-"big": 1,
-"k7": 1,
-"runs": [
-{
-"tag": "b",
-"lv": 20,
-"gear": "T3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 20,
-"gear": "H3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 20,
-"gear": "H3x",
-"from": 40
-}
-]
-}
-},
-{
-"name": "b_uni",
-"kind": "ks",
-"ver": "uni",
-"js": [
-"ks3.js",
-"zkpilot.js",
-"zk7b.js"
-],
-"chunk": 12,
-"sec": 3,
-"rep": 80,
-"arg": {
-"big": 1,
-"k7": 1,
-"runs": [
-{
-"tag": "b",
-"lv": 19,
-"gear": "T3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 20,
-"gear": "T3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 19,
-"gear": "H3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 20,
-"gear": "H3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 19,
-"gear": "H3x",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 20,
-"gear": "H3x",
-"from": 40
-}
-]
-}
-},
-{
-"name": "b_unihp",
-"kind": "ks",
-"ver": "unihp",
-"js": [
-"ks3.js",
-"zkpilot.js",
-"zk7b.js"
-],
-"chunk": 12,
-"sec": 3,
-"rep": 80,
-"arg": {
-"big": 1,
-"k7": 1,
-"runs": [
-{
-"tag": "b",
-"lv": 19,
-"gear": "T3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 20,
-"gear": "T3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 19,
-"gear": "H3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 20,
-"gear": "H3c",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 19,
-"gear": "H3x",
-"from": 40
-},
-{
-"tag": "b",
-"lv": 20,
-"gear": "H3x",
-"from": 40
-}
-]
-}
-},
-{
-"name": "l_uni",
-"kind": "ks",
-"ver": "uni",
-"js": [
-"ks3.js",
-"zkpilot.js",
-"zk7b.js"
-],
-"chunk": 12,
+"chunk": 16,
 "sec": 2.6,
 "rep": 40,
 "arg": {
@@ -340,24 +6522,100 @@
 "k7": 1,
 "runs": [
 {
-"tag": "b",
+"tag": "carry",
+"lv": 8,
+"gear": "T0",
+"bg": "T3"
+},
+{
+"tag": "carry",
 "lv": 10,
-"gear": "T1"
+"gear": "T0",
+"bg": "T3"
 },
 {
-"tag": "b",
+"tag": "carry",
 "lv": 12,
-"gear": "T1"
+"gear": "T0",
+"bg": "T3"
 },
 {
-"tag": "b",
+"tag": "carry",
+"lv": 14,
+"gear": "T0",
+"bg": "T3"
+},
+{
+"tag": "carry",
 "lv": 15,
-"gear": "T2"
+"gear": "T0",
+"bg": "T3"
 },
 {
-"tag": "b",
+"tag": "carry",
+"lv": 16,
+"gear": "T0",
+"bg": "T3"
+},
+{
+"tag": "carry",
 "lv": 18,
-"gear": "T3c"
+"gear": "T0",
+"bg": "T3"
+},
+{
+"tag": "carryT1",
+"lv": 15,
+"gear": "T1",
+"bg": "T3"
+},
+{
+"tag": "carryT1",
+"lv": 16,
+"gear": "T1",
+"bg": "T3"
+},
+{
+"tag": "carryT1",
+"lv": 18,
+"gear": "T1",
+"bg": "T3"
+},
+{
+"tag": "mas",
+"lv": 18,
+"gear": "T3c",
+"mas": 0
+},
+{
+"tag": "mas",
+"lv": 18,
+"gear": "T3c",
+"mas": 11
+},
+{
+"tag": "mas",
+"lv": 19,
+"gear": "T3c",
+"mas": 0
+},
+{
+"tag": "mas",
+"lv": 19,
+"gear": "T3c",
+"mas": 11
+},
+{
+"tag": "mas",
+"lv": 20,
+"gear": "T3c",
+"mas": 0
+},
+{
+"tag": "mas",
+"lv": 20,
+"gear": "T3c",
+"mas": 11
 }
 ]
 }
