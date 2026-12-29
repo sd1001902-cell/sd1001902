@@ -15,10 +15,20 @@ sandbox(async function dressUI(){
   const select=n=>tap('khDress',{khdress:String(n)}),cmd=khd=>tap('khDress',{khd});
   const field=s=>$('#pbody .khDress').querySelector(s);
   const list=()=>field('.khDressList').innerHTML,wear=()=>field('[data-khd="wear"]');
+  const checkTabs=active=>{
+    const html=$('#pbody').innerHTML;
+    assert.match(html,/role="tablist"/);
+    const tabs=[...html.matchAll(/<button ([^>]*role="tab"[^>]*)>(幻化|时装)<\/button>/g)];
+    assert.deepEqual(tabs.map(t=>t[2]),['幻化','时装']);
+    for(const [,attrs,title] of tabs)assert(attrs.includes('aria-selected="'+(title===active)+'"'));
+  };
+  const rolePage=khFitCharPage(charStats(ch));
+  assert.match(rolePage,/data-khf="vanity"[^>]*>幻化<\/button>.*data-khf="dress"[^>]*>时装<\/button>/);
 
   khCollectionPage(noop,'mount');
   assert.match($('#pbody').innerHTML,/data-jtab="dress"/);
   tap('khJ',{jtab:'dress'});
+  assert.doesNotMatch($('#pbody').innerHTML,/role="tablist"/);
   assert.match(list(),/青篁行客.*3 \/ 5.*赤帝余烬.*已解锁.*星河司命.*0 \/ 1700/);
   assert.doesNotMatch(list(),/桃夭照月/);
   assert.equal(preview,1);assert(wear().disabled);
@@ -28,6 +38,9 @@ sandbox(async function dressUI(){
   cmd('current');assert.equal(preview,0);
   select(2);assert.equal(preview,2);assert.equal(wear().textContent,'前往幻化');
   cmd('wear');assert.equal(khDressId(ch),0);assert.equal(wear().textContent,'穿上');
+  checkTabs('时装');
+  cmd('vanity');checkTabs('幻化');
+  tap('khV',{khv:'dress'});checkTabs('时装');assert.equal(preview,2);
   cmd('wear');assert.equal(khDressId(ch),2);assert.equal(heroLook(ch).dress,2);
   assert(!heroLook({...ch,kind:'bot',name:'同行'}).dress);
   const save=saveGame;
@@ -38,9 +51,13 @@ sandbox(async function dressUI(){
 
   // 已兑换的临时测试档。进入时装页前尚未应用的染色需要在返回后仍然可编辑。
   assert(khDressGrantLimited());khVanityPage(noop);
+  checkTabs('幻化');
   tap('khV',{khvdye:'iris'});tap('khV',{khv:'dress'});
+  checkTabs('时装');
   assert.match(list(),/桃夭照月/);
   select(4);assert.equal(preview,4);assert(!wear().disabled);
+  cmd('vanity');checkTabs('幻化');assert.equal(belongings(),before);
+  tap('khV',{khv:'dress'});checkTabs('时装');assert.equal(preview,4);assert.equal(khDressId(ch),0);
   cmd('wear');assert.equal(khDressId(ch),4);assert.equal(heroLook(ch).dress,4);
   cmd('back');assert.equal(belongings(),before);
   tap('khV',{khv:'apply'});assert.equal(ch.vanity.chest.dye,'iris');
@@ -59,5 +76,5 @@ sandbox(async function dressUI(){
   khDressRepaint(switched,{dress:1},noop);closed.isConnected=false;
   await Promise.resolve();
   assert.equal(hits.length,1);assert.equal(hits[0],current);
-  console.log('PASS 时装图鉴、真实外观入参、共享解锁与限制、穿脱回滚、染色草稿、异步重绘');
+  console.log('PASS 角色双入口、幻化与时装双向切换、图鉴、共享解锁与限制、穿脱回滚、染色草稿、异步重绘');
 }).catch(e=>{console.error(e);process.exitCode=1});

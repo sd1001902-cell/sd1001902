@@ -33,15 +33,21 @@ function style(look){
   const silkDress=silkDressId(look.dress);
   if(obj&&obj.silkDress===silkDress)return obj;
   const gear=look.G||null,race=look.race,role=roles[look.cls.slice(2)]||'npc',east=look.cls.startsWith('e_');
-  const item=slot=>gear?.[slot==='weapon'?'wp':slot]||null;
+  // 时装只沿用手持武器。按可见部位取形制和染色，套装计数仍读实穿，不能改共享的装备外观。
+  const worn=gear?.real||(silkDress?gear:null);
+  const item=slot=>silkDress&&slot!=='weapon'?null:gear?.[slot==='weapon'?'wp':slot]||null;
   const rich=slot=>{
-    if(!gear)return !!look.O.hi;
+    if(!gear)return (!silkDress||slot==='weapon')&&!!look.O.hi;
     const s=item(slot);
     return !!s&&(!!s.weave||s.q>=2||s.e>=5);
   };
   const dyes=Object.create(null);
   if(role!=='npc'){
-    for(const slot of ['chest','head','shoulder','back','hands','legs','feet','weapon']){
+    for(const slot of dressSlots){
+      if(silkDress&&slot!=='weapon'){
+        if(slot!=='head')dyes[slot]=fabric(silkDress,slot);
+        continue
+      }
       const spec=item(slot);
       if(spec){
         const n=ITEM[spec.id]?.setTier;
@@ -50,14 +56,13 @@ function style(look){
       else if(!gear&&(look.O.hi||look.O!==FIG.OUTFIT[look.cls]?.[0])&&slot!=='weapon')dyes[slot]=dye(look.O);
     }
   }
-  if(silkDress)for(const slot of ['hands','shoulder','legs','feet','chest','back'])dyes[slot]=fabric(silkDress,slot);
   const [width,sy]=builds[race]||builds.human;
   const heroFace=heroFaces[role]?.[look.sex]?.[+east];
   // 只收放横向轮廓，不改角色高度、脚底、鞍点、挂件坐标和碰撞半径。
   const plate=role==='warrior'||role==='paladin';
   const sx=width*(!heroFace?1:heroFace.female?(plate?.97:.956):plate?1.04:1.015);
   const paint=role==='npc'?npc:role==='warrior'||role==='paladin'?warrior:role==='priest'||role==='mage'?mage:rogue;
-  obj={...atelier(role,item,gear?.real),role,race,look,gear,rich,item,east,sx,sy,paint,heroFace,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes,silkDress};
+  obj={...atelier(role,item,worn),role,race,look,gear,rich,item,east,sx,sy,paint,heroFace,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes,silkDress};
   styles05.set(look,obj);
   return obj
 }

@@ -105,7 +105,9 @@ function khFitCharPage(st) {
   const slot=ITEM_SEL?.startsWith('e:')?ITEM_SEL.slice(2):'',it=ITEM[CH.eq[slot]],lock=khGearLocked(CH);
   let page='<div class="khFTop"><div class="khFDoll">'+
     '<div class="khFRack">'+KH_FIT_LEFT.map(khFitTile).join('')+'</div>'+
-    '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas><button data-khf="vanity" class="khVanityGate">幻化</button><div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+khSexLabel(CH)+clsN(CH.cls,CH.fac)+'</span></div></div>'+
+    '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas>'+
+    '<div class="khStyleGate" role="group" aria-label="角色外观"><button data-khf="vanity">幻化</button><button data-khf="dress">时装</button></div>'+
+    '<div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+khSexLabel(CH)+clsN(CH.cls,CH.fac)+'</span></div></div>'+
     '<div class="khFRack">'+KH_FIT_RIGHT.map(khFitTile).join('')+'</div></div>';
   if(it){
     const full=CH.bag.length>=khBagCap(CH);
@@ -357,6 +359,7 @@ function khFitBind(B,scope=B){
       case 'tidy':khWorkshop();break;
       case 'fits':khFitChooser();break;
       case 'vanity':khVanityPage(khFitBack);break;
+      case 'dress':khDressScreen(khFitBack);break;
       case 'book':khCollectionPage(khFitBack);break;
       case 'orange':{
         // 选中的是橙装就看它，没选就看身上的，都没穿看当前主修那件

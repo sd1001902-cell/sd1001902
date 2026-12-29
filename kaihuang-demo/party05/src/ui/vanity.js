@@ -24,13 +24,29 @@ function khDressRepaint(cv,look,draw){
   });
   return true;
 }
-function khDressScreen(back,book=false,pick=0){
+// 两个页签共用本次打开的试衣状态。切换时只保留草稿，穿戴或应用才保存。
+function khStyleTabs(active){
+  const tab=(key,title)=>'<button role="tab" id="khTab-'+key+'" aria-controls="khStylePanel" aria-selected="'+
+    (active===key)+'" tabindex="'+(active===key?0:-1)+'" data-'+(active==='dress'?'khd':'khv')+'="'+key+'">'+title+'</button>';
+  return '<div class="khStyleTabs" role="tablist" aria-label="角色外观">'+tab('vanity','幻化')+tab('dress','时装')+'</div>';
+}
+function khStyleKeys(e){
+  if(!e.target.matches('[role="tab"]'))return;
+  const tabs=e.target.parentElement.children;
+  const next=e.key==='Home'?tabs[0]:e.key==='End'?tabs[1]:
+    e.key==='ArrowLeft'||e.key==='ArrowRight'?tabs[+(e.target===tabs[0])]:null;
+  if(!next)return;
+  e.preventDefault();
+  if(next!==e.target)next.click();
+  $('#pbody .khStyleTabs [aria-selected="true"]')?.focus();
+}
+function khDressScreen(back,book=false,pick=0,session={}){
   const ch=CH;
   if(!ch)return;
   const owned=n=>n===0||khDressOwned(n);
   const fits=n=>n!==4||ch.cls==='mage'&&ch.sex==='female';
   const ids=owned(4)?[1,2,3,4]:[1,2,3];
-  let chosen=ids.includes(pick)?pick:khDressId(ch)||1,compare=false;
+  let chosen=ids.includes(pick)?pick:khDressId(ch)||1,compare=!!session.compare;
   const rows=()=>{
     const worn=khDressId(ch);
     return ids.map(n=>{
@@ -46,13 +62,15 @@ function khDressScreen(back,book=false,pick=0){
     '<div class="khVStage"><div class="khVCompare"><button data-khd="current">当前</button><button data-khd="try">试穿</button></div>'+
     '<div class="khVModel"><canvas width="520" height="520" aria-label="时装全身预览"></canvas></div>'+
     '<div class="khVLabel" aria-live="polite"></div></div>'+
-    '<div class="khDressTools"><header><strong>'+(book?'山海志':'幻化')+' · 时装</strong><span>同档共享　'+ids.filter(owned).length+' / '+ids.length+'</span></header>'+
+    '<div class="khDressTools"><header>'+(book?'<strong>山海志 · 时装</strong>':khStyleTabs('dress'))+'<span>同档共享　'+ids.filter(owned).length+' / '+ids.length+'</span></header>'+
+    (book?'':'<div class="khStylePanel" role="tabpanel" id="khStylePanel" aria-labelledby="khTab-dress">')+
     '<div class="khDressList"></div><div class="khDressNote">任一角色独立达成，所有角色共享收藏。穿戴只改本角色外观。</div>'+
     '<footer><button data-khd="back" class="btn">返回</button>'+
     (book?'':'<button data-khd="remove" class="btn">脱下</button>')+
     '<button data-khd="wear" class="big"></button></footer>'+
-    '<div role="status"></div></div></section>',[]);
+    '<div role="status"></div>'+(book?'':'</div>')+'</div></section>',[]);
   const root=$('#pbody .khDress'),get=s=>root.querySelector(s);
+  if(!book)root.onkeydown=khStyleKeys;
   function show(message=''){
     const worn=khDressId(ch),n=compare?worn:chosen,can=fits(chosen);
     const base=fits(n)?ksRegalia(khVanityLook(ch),ch):
@@ -74,7 +92,12 @@ function khDressScreen(back,book=false,pick=0){
     const button=e.target.closest('button');
     if(!button||button.disabled||ch!==CH||!root.isConnected)return;
     const {khd:cmd,khdress:id}=button.dataset;
+    if(cmd==='dress')return;
     sfx('click');
+    if(!book&&(cmd==='vanity'||cmd==='back'&&session.draft)){
+      session.chosen=chosen;session.compare=compare;
+      return khVanityPage(back,session);
+    }
     if(cmd==='back')return back();
     if(cmd==='current'||cmd==='try'){compare=cmd==='current';return show()}
     if(ids.includes(+id)){chosen=+id;compare=false;return show()}
@@ -91,10 +114,10 @@ function khDressScreen(back,book=false,pick=0){
 }
 
 /* 幻化间。预览只修改局部草稿，应用时才将外观与旧角色的补录一起落盘。 */
-function khVanityPage(back=khFitBack,resume){
+function khVanityPage(back=khFitBack,session={}){
   const ch=CH,slots=KH_VANITY_SLOTS,eq=ch.eq,initial=khVanityClean(ch)||{};
-  let draft=resume?.draft||{...initial},slot=resume?.slot||(eq.chest?'chest':slots.find(s=>eq[s])||'chest');
-  let base=false,options=[],page=0;
+  let draft=session.draft||{...initial},slot=session.slot||(eq.chest?'chest':slots.find(s=>eq[s])||'chest');
+  let base=!!session.base,options=[],page=0;
   const differs=s=>draft[s]?.id!==initial[s]?.id||draft[s]?.dye!==initial[s]?.dye;
   const idOf=s=>draft[s]?.id||eq[s];
   const paints=Object.keys(KH_DYES).filter(k=>k!=='dawn'||ch.khDawn);
@@ -105,14 +128,16 @@ function khVanityPage(back=khFitBack,resume){
       '<div class="khVLabel" aria-live="polite"></div>'+
     '</div>'+
     '<div class="khVTools">'+
-      '<header><strong>幻化</strong><button class="khDressGate" data-khv="dress">时装 ›</button><span>'+(khDressId(ch)?'编辑内搭':'属性不变')+'</span><button class="khVLink" data-khv="reset">全部还原</button></header>'+
+      '<header>'+khStyleTabs('vanity')+'<span>'+(khDressId(ch)?'编辑内搭':'属性不变')+'</span><button class="khVLink" data-khv="reset">全部还原</button></header>'+
+      '<div class="khStylePanel" role="tabpanel" id="khStylePanel" aria-labelledby="khTab-vanity">'+
       '<div class="khVParts"></div>'+
       '<div class="khVCloset"></div>'+
       '<div class="khVPaint"></div>'+
       '<footer><span role="status"></span><button class="btn" data-khv="cancel">取消</button><button class="big" data-khv="apply">应用</button></footer>'+
-    '</div></section>';
+    '</div></div></section>';
   popup('',shell,[]);
   const root=$('#pbody .khV'),get=q=>root.querySelector(q),cv=get('.khVModel canvas');
+  root.onkeydown=khStyleKeys;
   function select(s){
     slot=s;
     options=eq[s]?khVanityOptions(ch,s).map(it=>khLegendView(it,ch)):[];
@@ -195,11 +220,15 @@ function khVanityPage(back=khFitBack,resume){
   }
   root.onclick=e=>{
     const b=e.target.closest('button');
-    if(!b||b.disabled||CH!==ch)return;
+    if(!b||b.disabled||CH!==ch||!root.isConnected)return;
     const {khv:act,khvslot:s,khvid:id,khvdye:dye}=b.dataset;
+    if(act==='vanity')return;
     sfx('click');
     if(act==='cancel')return back();
-    if(act==='dress')return khDressScreen(()=>khVanityPage(back,{draft,slot}));
+    if(act==='dress'){
+      Object.assign(session,{draft,slot,base,page});
+      return khDressScreen(back,false,session.chosen,session);
+    }
     if(act==='apply')return apply();
     if(act==='base'||act==='preview'){base=act==='base';preview();return}
     if(act==='prev'||act==='next'){page+=act==='next'?1:-1;closet();return}
@@ -220,13 +249,21 @@ function khVanityPage(back=khFitBack,resume){
     }
     update(dye===undefined);
   };
-  select(slot);update();
+  select(slot);
+  if(session.page!=null)page=Math.min(session.page,Math.max(0,Math.ceil(options.length/4)-1));
+  update();
 }
 
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
-.khVanityGate{position:absolute;top:4px;left:5px;height:30px;padding:0 10px;color:#ffe4ad;border:1px solid #ac874e;border-radius:3px;font:700 13px var(--serif);letter-spacing:1px;background:linear-gradient(#69422c,#372119);box-shadow:inset 0 1px #ffde9329,0 2px 4px #0004}
-.khVanityGate:before{content:'✦';color:#ffcc79;margin-right:4px}
-.khFPortrait #mport{top:9%;height:75%}
+.khStyleGate,.khStyleTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.khStyleGate{position:absolute;top:4px;left:4px;right:4px;height:30px}
+.khStyleGate button,.khStyleTabs button{border:1px solid #aa8349;border-radius:4px;font:700 14px var(--serif);letter-spacing:2px;padding:0 0 0 2px;touch-action:manipulation;color:#ffe4ad;background:linear-gradient(#634229,#37251a);box-shadow:inset 0 1px #ffe0a029,0 2px 4px #0004}
+.khStyleTabs{height:100%;width:49%;max-width:244px}
+.khStyleTabs button{background:linear-gradient(#473425,#2a2018);font-size:17px;letter-spacing:4px;padding-left:4px}
+.khStyleTabs button[aria-selected=true]{background:linear-gradient(#ffe4ac,#dcab61);box-shadow:inset 0 0 0 2px #ffe4ab77,0 1px 4px #0006;color:#3b210c;border-color:#ffda8c;text-shadow:0 1px #ffe8b9}
+.khStyleTabs button:focus-visible,.khStyleGate button:focus-visible{outline:2px solid #fff2cb;outline-offset:1px}
+.khStylePanel{display:contents}
+.khFPortrait #mport{top:35px;height:calc(84% - 35px)}
 #s-pop .pop:has(.khV){height:calc(100% - 16px);width:100%;max-width:804px;max-height:426px;padding:9px;border-color:#88704f}
 #s-pop #pbody:has(.khV){height:100%;overflow:hidden}
 #s-pop #pbody:has(.khV)+#pbtns{display:none}
@@ -234,7 +271,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khV *{min-width:0;min-height:0}
 .khV button{touch-action:manipulation;white-space:nowrap}
 .khV button:disabled{opacity:.42}
-.khV button:enabled:active,.khVanityGate:active{filter:brightness(1.35)}
+.khV button:enabled:active,.khStyleGate button:active{filter:brightness(1.35)}
 .khVStage{position:relative;isolation:isolate;display:grid;grid-template-rows:40px 1fr 49px;overflow:hidden;border-radius:4px;border:1px solid #8c704a;background:radial-gradient(ellipse at 50% 44%,#867055 0,#514235 34%,#31251d 60%,#15120f 90%);box-shadow:inset 0 0 0 3px #191410,inset 0 0 0 4px #d5a55754}
 .khVStage:before{content:'';position:absolute;z-index:-1;inset:4px;background:linear-gradient(147deg,transparent 20%,#fffad50c 27%,transparent 38%),linear-gradient(32deg,transparent 42%,#fff9dd08 60%,transparent 76%)}
 .khVCompare,.khVLabel{justify-self:center;align-self:end;text-align:center}
@@ -248,7 +285,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khVLabel{width:93%;align-self:start}
 .khVLabel b{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font:700 16px var(--serif);color:#ffdda2}
 .khVLabel small{display:block;color:#cbba98;margin-top:2px;font-size:12px}
-.khVTools{display:grid;grid-template-rows:32px 21% minmax(0,1fr) 18% 12%;gap:4px}
+.khVTools{display:grid;grid-template-rows:38px 21% minmax(0,1fr) 18% 12%;gap:4px}
 .khV header,.khV footer,.khVRow{display:flex;align-items:center;gap:9px}
 .khV header strong{font:700 21px var(--serif);letter-spacing:3px;color:#f7dca7}
 .khV header span,.khV footer span,.khVRow span,.khVItems span,.khVEmpty{color:#bdae95}
@@ -280,9 +317,8 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khV footer{border-top:1px solid #584633;padding-top:4px}
 .khV footer button{min-width:82px;height:100%;padding:0 16px;font-size:15px}
 .khV footer .big{min-width:108px}
-.khDressGate,.khDressList button{border:1px solid #886849;border-radius:4px;background:linear-gradient(110deg,#423226,#221d18);color:#ffdfa6}
-.khDressGate{height:100%;padding:0 12px;font:700 14px var(--serif)}
-.khDressTools{display:grid;grid-template-rows:35px minmax(0,1fr) auto 42px 18px;gap:6px}
+.khDressList button{border:1px solid #886849;border-radius:4px;background:linear-gradient(110deg,#423226,#221d18);color:#ffdfa6}
+.khDressTools{display:grid;grid-template-rows:38px minmax(0,1fr) auto 42px 18px;gap:6px}
 .khDressTools header{justify-content:space-between}
 .khDressTools header strong{font-size:18px;letter-spacing:2px}
 .khDressList{display:grid;grid-auto-rows:1fr;gap:5px}
@@ -297,18 +333,22 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khDressNote,.khDressTools [role=status]{color:#c8b99d}
 .khDressTools [role=status]{text-align:right;color:#f3d997}
 @media(max-height:370px),(max-width:625px){
- .khDressTools{grid-template-rows:26px minmax(0,1fr) auto 34px 16px;gap:3px}
+ .khDressTools{grid-template-rows:32px minmax(0,1fr) auto 34px 16px;gap:3px}
  .khDressTools header strong{font-size:15px;letter-spacing:1px}
  .khDressList{gap:3px}
  .khDressList button{padding:2px 9px 3px;gap:1px}
  .khDressList b{font-size:14px}
  .khDressNote,.khDressList small{font-size:11px}
- .khDressGate{padding:0 7px}
+ .khStyleTabs button{font-size:15px}
+ .khStyleGate button{font-size:13px}
+ .khV header{gap:5px}
+ .khV header .khVLink{padding:0 3px}
+ .khVTools{grid-template-rows:32px 21% minmax(0,1fr) 18% 12%}
 }
-@media(max-height:300px){.khDressNote{display:none}.khDressTools{grid-template-rows:24px minmax(0,1fr) 32px 16px}}
+@media(max-height:300px){.khDressNote{display:none}.khDressTools{grid-template-rows:30px minmax(0,1fr) 32px 16px}}
 @media(max-width:670px),(max-height:350px){
  .khV{gap:8px;grid-template-columns:35fr 65fr}
- .khVTools{gap:3px;grid-template-rows:29px 21% minmax(0,1fr) 17% 12%}
+ .khVTools{gap:3px;grid-template-rows:32px 21% minmax(0,1fr) 17% 12%}
  .khVColors i{width:24px}
  .khVPaint{grid-template-rows:21px 1fr}
  .khVParts button,.khVItems button{gap:3px;font-size:12px}

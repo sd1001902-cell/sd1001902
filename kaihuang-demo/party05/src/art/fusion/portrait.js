@@ -78,7 +78,7 @@ function features(A,role,T,t,a){
   P('M37 -14L66 -24Q62 -1 39 12Z','#f5bd98',ink,2.6);
   no('M43 0L60 -17L49 -1Z','#b86b66');
  }
- if(z)P('M-48 -12Q-65 8 -50 31L-60 45Q-35 59 5 52L42 42L49 -16Z','#18162c',ink,3.2);
+ if(z&&!A.silkDress)P('M-48 -12Q-65 8 -50 31L-60 45Q-35 59 5 52L42 42L49 -16Z','#18162c',ink,3.2);
  const face=id?id.jaw:w?'M-40 -22C-32 -46 19 -57 38 -33Q49 -21 44 -1L45 14L40 28L24 43L8 45L-15 36L-30 24Z':'M-40 -22C-32 -46 19 -57 38 -33Q49 -21 44 -1L45 14Q43 29 21 42Q13 48 4 43Q-16 35 -30 25L-40 24Z';
  P(face,hero?G(-18,-18,13,41,m?'#cc8b74':'#b35f41',m?'#ffe1bb':'#f4b383',m?'#fff1d5':'#ffe0ae',female?'#f9b390':'#d99162'):brute||race==='bandit'?G(0,-20,9,38,'#9e5437',A.skin,'#eab277','#ba754e'):cult?G(0,-18,0,42,'#91829a',A.skin,'#e0d5c6'):G(-10,-18,15,38,m?'#f0c0a0':'#cc8261',m?'#f8d3ab':'#efb585',m?'#ffebcd':'#ffcf99',m?'#fcc89b':'#e59e70'),ink,2.5);
  no('M-39 -9Q-26 -29 -5 -22L30 -32Q44 -27 44 -6L40 -9L36 0L30 -16Q22 -8 18 -7L20 -17Q8 -6 -8 -2L-6 -10Q-13 0 -25 9L-20 29Q-12 39 18 43Q7 47 -14 37L-31 28Z','#bc56534d');
@@ -165,12 +165,16 @@ function features(A,role,T,t,a){
  }
  if(z&&A.form.head!==2){
    A.part('head');
-   const trim=T?'#8676a1':'#4c9a98';
    P('M-37 11Q-46 -5 -42 -24L-15 -44L23 -34Q39 -31 45 -5L38 -10L31 -6L27 -20Q19 -8 8 -2L12 -14L-10 -4L-6 -15Q-21 -8 -23 10L-29 6L-26 20Z',id?G(-37,-36,0,4,...id.colors):G(-37,-36,0,4,'#aca3ce','#686396','#303354','#14172d'),ink,2.6);
    no('M-20 -15L2 -33L19 -29L-5 -12L-2 -20L-12 -11L-10 -16ZM27 -27L38 -16L34 -16Z','#a19cca');
+   // 潜行者保留职业面罩，随时装配色，收起原装兜帽。
+   if(A.silkDress)A.part('chest');
    P('M-26 7L-9 18L7 21L20 16L34 21L45 15L43 33L21 50L-8 43L-30 26Z',G(0,13,10,47,T?'#544163':'#2d5553','#171a2d','#30223e'),ink,2.6);
-   L('M-25 13L-6 22L8 25L19 20L34 25L43 20',trim,2);
+   L('M-25 13L-6 22L8 25L19 20L34 25L43 20',T?'#8676a1':'#4c9a98',2);
    no('M15 25L18 43L22 25L29 29L20 36L9 30Z',T?'#6c5482':'#486570');
+ }
+ if(z&&A.form.head!==2&&!A.silkDress){
+   const trim=T?'#8676a1':'#4c9a98';
    P('M-26 39L-48 45L-60 32L-53 31Q-72 8 -57 -36L-61 -49L-29 -48Q-8 -69 28 -61Q50 -55 51 -35L58 -25L49 10L40 -13L26 -23Q-15 -18 -29 -1Q-35 19 -26 39Z',G(-47,-53,10,25,T?'#807099':east?'#93575c':role==='npc'?'#946442':'#527c83',T?'#483e60':east?'#54314a':role==='npc'?'#624539':'#274754',T?'#352846':east?'#302538':'#152d38','#161324'),ink,3);
    no('M-53 -41L-36 -40L-47 -14L-52 15L-58 2ZM-27 -45L-7 -57L21 -57L-15 -43L-45 -22Z',T?'#75648e':'#526776');
    P('M-38 33Q-51 -1 -35 -14Q-25 -27 26 -33L47 -17L49 -1L39 -14L26 -20Q-13 -15 -26 1Q-32 12 -29 27Z',trim,ink,1.8);
@@ -184,8 +188,11 @@ function features(A,role,T,t,a){
    }else{ P('M-43 -11L-33 -17L-27 -12L-37 -2Z','#ab8855',ink,1.8);E(-36,-10,1.8,1.8,'#efe2b1') }
  }
  if(z&&A.form.head===2)coiffure(A,T,gem,gold);
- if(A.silkDress&&id&&!z&&!custom&&(role!=='warrior'||east))identityHair(A,id);
- else if(!custom&&!z&&!fullHat&&(role!=='warrior'||east||elf))coiffure(A,T,gem,gold);
+ if(!custom&&!z&&!fullHat&&(role!=='warrior'||east||elf)){
+   const hair=id||heroFaces[role]?.male[+east];
+   if(A.silkDress&&hair)identityHair(A,hair);
+   else coiffure(A,T,gem,gold)
+ }
  A.part('');
  if(elf){
    P('M-28 8Q-43 5 -66 -10Q-62 10 -43 18Q-35 25 -26 19','#ffc499',ink,2.25);

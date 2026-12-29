@@ -71,12 +71,21 @@ function render({canvas,PathClass,digest}){
  let roles=0;
  for(const cls of CLS_LIST)for(const fac of ['seal','star'])for(const sex of ['male','female']){
    const ch=newChar(fac,khBodyRace(fac),cls,'试装');ch.sex=sex;ch.lv=40;
-   ch.eq=Object.fromEntries([...KH_WEAVE_PARTS.filter(Boolean),'weapon'].map(slot=>[slot,'set3_'+cls+'_'+slot]));
+   const weapon='set3_'+cls+'_weapon';
+   const suit=tier=>({weapon,...Object.fromEntries(KH_WEAVE_PARTS.filter(Boolean).map(slot=>[slot,'set'+tier+'_'+cls+'_'+slot]))});
+   ch.eq=suit(3);
    CH=ch;SAVE.chars=[ch];SAVE.cur=0;SAVE.khDresses={1:1,2:1,3:1};
    const base=heroLook(ch),before=JSON.stringify(base),equipment=JSON.stringify(ch.eq);
    const opt={s:1.9,t:1.25,dir:fac==='seal'?-1:1,portrait:true,noShadow:true,mv:1,ph:1.4};
    const draw=look=>frame(()=>FIG.draw(ctx,128,204,look,opt));
    const first=draw(base),images=new Set([first]);
+   // 同一武器、同一动作。试穿和穿戴时只换底下的防具，整幅画的像素都应相同。
+   const under=eq=>khVanityLook({...ch,eq});
+   const plain=under({weapon}),hat=under({weapon,head:'r0_head'});
+   const layers=[['散件头饰',hat],['T1',under(suit(1))],['T2',under(suit(2))],
+     ['幻化染色',khVanityLook(ch,{head:{dye:'iris'},chest:{dye:'jade'}})]];
+   assert.notEqual(first,draw(plain),'未穿时装时应显示原套装');
+   assert.equal(hat.G.head.id,'r0_head');
    const glow=(look,g)=>frame(()=>KH_FUSION.dressGlow(ctx,128,204,look,opt,1,g));
    assert(first&& !glow(base)&& !glow({...base,dress:4}));
    for(const n of [1,2,3]){
@@ -88,6 +97,12 @@ function render({canvas,PathClass,digest}){
      const shot=draw(look);
      assert(shot&&!images.has(shot),[cls,fac,sex,n].join('/')+' 缺少独立立绘');
      images.add(shot);
+     const label=[cls,fac,sex,n].join('/'),preview=raw=>draw(khDressPreview(ch,raw,n));
+     const expected=preview(plain);
+     assert.equal(shot,expected,label+' 穿戴时仍绘制了 T3 防具');
+     for(const [name,raw] of layers)assert.equal(preview(raw),expected,label+' 试穿时仍绘制了'+name);
+     assert.notEqual(preview(under({weapon:'set2_'+cls+'_weapon'})),expected,label+' 时装覆盖了职业武器');
+     assert.deepEqual(KH_FUSION.progress(look),{tier:3,pieces:6,rank:6},label+' 实穿套装计数异常');
      if(roles===0){
        const normal=glow(look),warning=glow(look,{player:{x:0,y:0},zones:[{kind:'circle',x:0,y:0,r:8}]});
        assert(normal&&warning&&normal!==warning,'预警内未收敛时装光效');
