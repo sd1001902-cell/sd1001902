@@ -47,7 +47,7 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   const nav=async(url,id='c1')=>fire('fetch',{request:{method:'GET',url,mode:'navigate',headers:new Headers()},resultingClientId:id});
   const get=async url=>fire('fetch',{request:{method:'GET',url,mode:'cors',headers:new Headers()}});
   const ask=async(k,id='c1')=>{let got=null;await fire('message',{data:{k},source:{id,postMessage:m=>{got=m}}});return got};
-  const call=async data=>{let got=null;await fire('message',{data,ports:[{postMessage:m=>{got=m}}],source:null});return got};      // 整包下载一问一答
+  let turn=0;const call=async data=>{const id=++turn;let got=null;await fire('message',{data:{...data,id},source:{id:'c1',postMessage:m=>{assert.equal(m.k,'kh-pack');assert.equal(m.id,id);got=m.r}}});return got};      // 整包下载一问一答
   return {server,store,fire,nav,get,ask,call};
 }
 

@@ -13,20 +13,19 @@ const sw={goods:new Map(),kept:new Set(),bad:null,grabs:0,reply(m,say){      // 
   if(m.k==='pack')say({all,have:all-sum(left),left:m.brief?left.length:left});
   if(m.k==='grab'){sw.grabs++;const r=sw.bad?.(m.u);if(!r)sw.kept.add(m.u);say(r||{ok:1})}
 }};
-class MessageChannel{constructor(){this.port1={onmessage:null,close(){}};this.port2={postMessage:data=>Promise.resolve().then(()=>this.port1.onmessage?.({data}))}}}
 let timer=0;
 const node=id=>{
   if(!nodes.has(id))nodes.set(id,{id,dataset:{},addEventListener(){},classList:{toggle(){}}});
   return nodes.get(id);
 };
 const serviceWorker=Object.assign(new EventTarget(),{
-  controller:{postMessage(message,ports){posts.push(message.k);const say=ports?.[0];if(say)sw.reply(message,m=>say.postMessage(m))}},
+  controller:{postMessage(message){posts.push(message.k);if(message.id)sw.reply(message,r=>Promise.resolve().then(()=>serviceWorker.dispatchEvent(Object.assign(new Event('message'),{data:{k:'kh-pack',id:message.id,r}}))))}},
   register:async()=>({update:async()=>{},addEventListener(){}})
 });
 const document=Object.assign(new EventTarget(),{hidden:false,head:{insertAdjacentHTML(){}},
   createElement:()=>createCanvas(10,10),getElementById:node,querySelector:x=>node(x.replace(/^#/,'')),querySelectorAll:()=>[]});
 const env={
-  assert,console,nodes,timers,timeouts,posts,sw,MessageChannel,soon:setImmediate,document,Path2D,createCanvas,Event,URLSearchParams,
+  assert,console,nodes,timers,timeouts,posts,sw,soon:setImmediate,document,Path2D,createCanvas,Event,URLSearchParams,
   localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
   location:{search:'',protocol:'https:'},navigator:{serviceWorker,onLine:true},
   window:new EventTarget(),setTimeout(fn,ms){timeouts.set(++timer,{fn,ms});return timer},

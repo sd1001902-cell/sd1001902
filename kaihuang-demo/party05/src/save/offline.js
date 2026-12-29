@@ -33,19 +33,19 @@ function khOfflineRender() {
 }
 /* —— 整包下载：图和音乐一次存到手机，以后断网哪里都能去。一共多大、还差哪些由 sw.js 算，网页一张一张地要
    （一件事做太久，手机系统会把 sw.js 停掉），随时能停，断在哪下次从哪接着；更新以后只差变了的那几张。 —— */
-const KH_PACK = { on: false, run: 0, all: 0, have: 0, note: '', keep: null, lock: null, at: 0, wait: new Set() };
+const KH_PACK = { on: false, run: 0, all: 0, have: 0, note: '', keep: null, lock: null, at: 0, id: 0, wait: new Map() };
 function khMB(n) { return n > 0 ? Math.max(1, Math.round(n / 1e6)) : 0 }
 function khPackPct() { const P = KH_PACK; return P.all ? Math.min(P.have < P.all ? 99 : 100, Math.floor(100 * P.have / P.all)) : 0 }
 function khPackMark(v) { try { if (v) localStorage.setItem('kh_party05_pack', v); return localStorage.getItem('kh_party05_pack') || '' } catch { return '' } }      // 1 下到一半，2 下全过，3 自己点了暂停
 function khSwCall(msg, ms) {      // 问 sw.js 一句，等它回话。切走再回来时那边可能已经被系统停了，wake 让它重问
   return new Promise((ok, no) => {
-    const w = khOfflineWorker(); if (!w || typeof MessageChannel !== 'function') return no(Error('off'));
-    const { port1, port2 } = new MessageChannel();
-    const end = (f, v) => { clearTimeout(t); KH_PACK.wait.delete(wake); port1.onmessage = null; port1.close(); f(v) };
-    const wake = () => end(no, Error('wake')), t = setTimeout(() => end(no, Error('late')), ms);
-    KH_PACK.wait.add(wake); port1.onmessage = e => end(ok, e.data); w.postMessage(msg, [port2]);
+    const w = khOfflineWorker(), id = ++KH_PACK.id; if (!w) return no(Error('off'));
+    const end = (f, v) => { clearTimeout(t); KH_PACK.wait.delete(id); f(v) }, t = setTimeout(() => end(no, Error('late')), ms);
+    KH_PACK.wait.set(id, { ok: r => end(ok, r), wake: () => end(no, Error('wake')) });
+    w.postMessage({ ...msg, id });
   });
 }
+function khSwWake() { for (const it of [...KH_PACK.wait.values()]) it.wake() }
 async function khPackLook() {      // 打开存档页、装好新版时看一眼存了多少，不下载
   const P = KH_PACK; if (P.on) return;
   try { const p = await khSwCall({ k: 'pack', brief: 1 }, 15000); if (P.on || !p.all) return; P.all = p.all; P.have = p.have; if (p.have >= p.all) khPackMark('2') } catch { }
@@ -65,8 +65,7 @@ async function khPackAwake() {      // 下载时屏幕别自己灭；切走再�
 }
 function khPackStop(note) {
   const P = KH_PACK; P.on = false; P.run++; P.note = note;
-  for (const f of [...P.wait]) f();
-  khPackAwake(); khOfflineRender(); if (note && SCREEN === 'play') toast('离线下载停了 · ' + note);
+  khSwWake(); khPackAwake(); khOfflineRender(); if (note && SCREEN === 'play') toast('离线下载停了 · ' + note);
 }
 async function khPackGo() {
   const P = KH_PACK, rest = ms => new Promise(ok => setTimeout(ok, ms));
@@ -115,7 +114,11 @@ function khOfflineInit() {
   if (typeof navigator === 'undefined' || !navigator.serviceWorker) { KH_SW.err = '这个浏览器不支持离线缓存，断网时请别关页面'; return khOfflineRender() }
   if (location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
   const n = navigator.serviceWorker;
-  n.addEventListener('message', e => { if (e.data && e.data.k === 'kh-offline') { KH_SW.s = e.data; KH_SW.err = ''; khOfflineRender() } });
+  n.addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.k === 'kh-offline') { KH_SW.s = d; KH_SW.err = ''; khOfflineRender() }
+    if (d.k === 'kh-pack') { const it = KH_PACK.wait.get(d.id); if (it) it.ok(d.r) }
+  });
   n.addEventListener('controllerchange', () => { khOfflineAsk(); if (khPackMark() || SCREEN === 'transfer') khPackLook() });
   n.register('./sw.js').then(reg => {
     KH_SW.reg = reg; khOfflineCheck(true);
@@ -124,7 +127,7 @@ function khOfflineInit() {
     khOfflineAsk(); if (khPackMark()) khPackLook();
   }).catch(() => { KH_SW.err = '离线缓存没开成，联网时重新打开再试'; khOfflineRender() });
   setInterval(() => { if (khOfflineVisible()) { khOfflineAsk(); if (Date.now() - KH_SW.checked > 600000) khOfflineCheck(true) } }, 15000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; khOfflineCheck(); khOfflineAsk(); if (KH_PACK.on) { for (const f of [...KH_PACK.wait]) f(); khPackAwake() } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; khOfflineCheck(); khOfflineAsk(); if (KH_PACK.on) { khSwWake(); khPackAwake() } });
   window.addEventListener('online', () => { khOfflineCheck(true); khOfflineAsk(); if (!KH_PACK.on) KH_PACK.note = ''; khOfflineRender() });
   window.addEventListener('offline',khOfflineRender);
   const all = document.getElementById('khPackAll'); if (all) all.onclick = khPackGo;

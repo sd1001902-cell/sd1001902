@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e3001ed3f032">
+<meta name="kh-ver" content="9d881914e9c0">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -81645,19 +81645,19 @@ tip.hidden = !!b && !b.hidden || !(P.on || /[12]/.test(mark) && need > 0);
 tip.textContent = P.on ? '离线下载 ' + khPackPct() + '%' : mark === '2' ? '离线包有更新 · ' + khMB(need) + ' MB' : '离线下载停在 ' + khPackPct() + '%';
 }
 }
-const KH_PACK = { on: false, run: 0, all: 0, have: 0, note: '', keep: null, lock: null, at: 0, wait: new Set() };
+const KH_PACK = { on: false, run: 0, all: 0, have: 0, note: '', keep: null, lock: null, at: 0, id: 0, wait: new Map() };
 function khMB(n) { return n > 0 ? Math.max(1, Math.round(n / 1e6)) : 0 }
 function khPackPct() { const P = KH_PACK; return P.all ? Math.min(P.have < P.all ? 99 : 100, Math.floor(100 * P.have / P.all)) : 0 }
 function khPackMark(v) { try { if (v) localStorage.setItem('kh_party05_pack', v); return localStorage.getItem('kh_party05_pack') || '' } catch { return '' } }
 function khSwCall(msg, ms) {
 return new Promise((ok, no) => {
-const w = khOfflineWorker(); if (!w || typeof MessageChannel !== 'function') return no(Error('off'));
-const { port1, port2 } = new MessageChannel();
-const end = (f, v) => { clearTimeout(t); KH_PACK.wait.delete(wake); port1.onmessage = null; port1.close(); f(v) };
-const wake = () => end(no, Error('wake')), t = setTimeout(() => end(no, Error('late')), ms);
-KH_PACK.wait.add(wake); port1.onmessage = e => end(ok, e.data); w.postMessage(msg, [port2]);
+const w = khOfflineWorker(), id = ++KH_PACK.id; if (!w) return no(Error('off'));
+const end = (f, v) => { clearTimeout(t); KH_PACK.wait.delete(id); f(v) }, t = setTimeout(() => end(no, Error('late')), ms);
+KH_PACK.wait.set(id, { ok: r => end(ok, r), wake: () => end(no, Error('wake')) });
+w.postMessage({ ...msg, id });
 });
 }
+function khSwWake() { for (const it of [...KH_PACK.wait.values()]) it.wake() }
 async function khPackLook() {
 const P = KH_PACK; if (P.on) return;
 try { const p = await khSwCall({ k: 'pack', brief: 1 }, 15000); if (P.on || !p.all) return; P.all = p.all; P.have = p.have; if (p.have >= p.all) khPackMark('2') } catch { }
@@ -81677,8 +81677,7 @@ P.lock = l; l.addEventListener('release', () => { if (P.lock === l) P.lock = nul
 }
 function khPackStop(note) {
 const P = KH_PACK; P.on = false; P.run++; P.note = note;
-for (const f of [...P.wait]) f();
-khPackAwake(); khOfflineRender(); if (note && SCREEN === 'play') toast('离线下载停了 · ' + note);
+khSwWake(); khPackAwake(); khOfflineRender(); if (note && SCREEN === 'play') toast('离线下载停了 · ' + note);
 }
 async function khPackGo() {
 const P = KH_PACK, rest = ms => new Promise(ok => setTimeout(ok, ms));
@@ -81727,7 +81726,11 @@ function khOfflineInit() {
 if (typeof navigator === 'undefined' || !navigator.serviceWorker) { KH_SW.err = '这个浏览器不支持离线缓存，断网时请别关页面'; return khOfflineRender() }
 if (location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
 const n = navigator.serviceWorker;
-n.addEventListener('message', e => { if (e.data && e.data.k === 'kh-offline') { KH_SW.s = e.data; KH_SW.err = ''; khOfflineRender() } });
+n.addEventListener('message', e => {
+const d = e.data || {};
+if (d.k === 'kh-offline') { KH_SW.s = d; KH_SW.err = ''; khOfflineRender() }
+if (d.k === 'kh-pack') { const it = KH_PACK.wait.get(d.id); if (it) it.ok(d.r) }
+});
 n.addEventListener('controllerchange', () => { khOfflineAsk(); if (khPackMark() || SCREEN === 'transfer') khPackLook() });
 n.register('./sw.js').then(reg => {
 KH_SW.reg = reg; khOfflineCheck(true);
@@ -81736,7 +81739,7 @@ reg.addEventListener('updatefound', () => { const n = reg.installing; if (n) n.a
 khOfflineAsk(); if (khPackMark()) khPackLook();
 }).catch(() => { KH_SW.err = '离线缓存没开成，联网时重新打开再试'; khOfflineRender() });
 setInterval(() => { if (khOfflineVisible()) { khOfflineAsk(); if (Date.now() - KH_SW.checked > 600000) khOfflineCheck(true) } }, 15000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; khOfflineCheck(); khOfflineAsk(); if (KH_PACK.on) { for (const f of [...KH_PACK.wait]) f(); khPackAwake() } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; khOfflineCheck(); khOfflineAsk(); if (KH_PACK.on) { khSwWake(); khPackAwake() } });
 window.addEventListener('online', () => { khOfflineCheck(true); khOfflineAsk(); if (!KH_PACK.on) KH_PACK.note = ''; khOfflineRender() });
 window.addEventListener('offline',khOfflineRender);
 const all = document.getElementById('khPackAll'); if (all) all.onclick = khPackGo;

@@ -152,8 +152,6 @@ function warm() {      // 旧版网页还开着的时候会要（只存音乐）
 self.addEventListener('message', e => {
   const d = e.data || {}, src = e.source;
   if (d.k === 'status') e.waitUntil(status(src && src.id).then(s => src && src.postMessage(s)));
-  const say = e.ports && e.ports[0];      // 整包下载一问一答，各用各的回话口
-  if (say && d.k === 'pack') e.waitUntil(pack(d.brief).catch(() => ({ net: 1 })).then(r => say.postMessage(r)));
-  if (say && d.k === 'grab') e.waitUntil(grab(d.u).catch(() => ({ net: 1 })).then(r => say.postMessage(r)));
+  if (src && (d.k === 'pack' || d.k === 'grab')) e.waitUntil((d.k === 'pack' ? pack(d.brief) : grab(d.u)).catch(() => ({ net: 1 })).then(r => src.postMessage({ k: 'kh-pack', id: d.id, r })));      // 整包下载一问一答，按 id 对上
   if (d.k === 'warm') e.waitUntil(warm().then(() => status(src && src.id)).then(s => src && src.postMessage(s)));
 });
