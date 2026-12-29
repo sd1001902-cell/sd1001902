@@ -1,5 +1,5 @@
 {
-"title": "全面测试 ui2-r8c",
+"title": "全面测试 raid-f2",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,118 +8,238 @@
 },
 "tasks": [
 {
-"name": "ui2-r8c__ksfind",
+"name": "raid-f2__f2_844",
 "kind": "py",
-"file": "ui2-r8c/crawl.py",
+"file": "raid-f2/flow2.py",
 "args": [
-"rich",
-"ksfind",
 "844",
 "390"
 ],
+"sec": 80,
+"ver": "n",
 "env": {
-"MP": "40",
-"PER": "5",
-"SECS": "150",
-"KH_JOB": "ui2-r8c"
-},
-"sec": 150,
-"ver": "n"
+"KH_JOB": "raid-f2"
+}
 },
 {
-"name": "ui2-r8c__dgpick",
+"name": "raid-f2__f2_1180",
 "kind": "py",
-"file": "ui2-r8c/crawl.py",
+"file": "raid-f2/flow2.py",
 "args": [
-"rich",
-"dgpick",
-"844",
-"390"
+"1180",
+"820"
 ],
+"sec": 80,
+"ver": "n",
 "env": {
-"MP": "40",
-"PER": "5",
-"SECS": "220",
-"KH_JOB": "ui2-r8c"
-},
-"sec": 220,
-"ver": "n"
+"KH_JOB": "raid-f2"
+}
 },
 {
-"name": "ui2-r8c__diary",
+"name": "raid-f2__f2_667",
 "kind": "py",
-"file": "ui2-r8c/crawl.py",
+"file": "raid-f2/flow2.py",
 "args": [
-"rich",
-"diary,honor",
-"844",
-"390"
+"667",
+"375"
 ],
+"sec": 80,
+"ver": "n",
 "env": {
-"MP": "40",
-"PER": "5",
-"SECS": "130",
-"KH_JOB": "ui2-r8c"
-},
-"sec": 260,
-"ver": "n"
+"KH_JOB": "raid-f2"
+}
 },
 {
-"name": "ui2-r8c__sets",
+"name": "raid-f2__f3_youdu_1",
 "kind": "py",
-"file": "ui2-r8c/crawl.py",
+"file": "raid-f2/flow3.py",
 "args": [
-"rich",
-"sets",
+"youdu",
+"1",
 "844",
 "390"
 ],
-"env": {
-"MP": "40",
-"PER": "5",
-"SECS": "200",
-"KH_JOB": "ui2-r8c"
-},
-"sec": 200,
-"ver": "n"
-},
-{
-"name": "ui2-r8c__arena",
-"kind": "py",
-"file": "ui2-r8c/crawl.py",
-"args": [
-"rich",
-"arena,bg",
-"844",
-"390"
-],
-"env": {
-"MP": "40",
-"PER": "5",
-"SECS": "60",
-"KH_JOB": "ui2-r8c"
-},
 "sec": 120,
-"ver": "n"
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
 },
 {
-"name": "ui2-r8c__stash",
+"name": "raid-f2__f3_tianqing_0",
 "kind": "py",
-"file": "ui2-r8c/crawl.py",
+"file": "raid-f2/flow3.py",
 "args": [
-"rich",
-"stash,shop,chest",
+"tianqing",
+"0",
 "844",
 "390"
 ],
+"sec": 120,
+"ver": "n",
 "env": {
-"MP": "40",
-"PER": "5",
-"SECS": "70",
-"KH_JOB": "ui2-r8c"
+"KH_JOB": "raid-f2"
+}
 },
-"sec": 210,
-"ver": "n"
+{
+"name": "raid-f2__f3_night_1",
+"kind": "py",
+"file": "raid-f2/flow3.py",
+"args": [
+"night",
+"1",
+"844",
+"390"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
+},
+{
+"name": "raid-f2__cd_t_yong",
+"kind": "py",
+"file": "raid-f2/flow2.py",
+"args": [
+"844",
+"390",
+"cards",
+"mage",
+"2",
+"t_yong"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
+},
+{
+"name": "raid-f2__cd_t_taotie",
+"kind": "py",
+"file": "raid-f2/flow2.py",
+"args": [
+"844",
+"390",
+"cards",
+"warrior",
+"0",
+"t_taotie"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
+},
+{
+"name": "raid-f2__cd_tq_zhurong",
+"kind": "py",
+"file": "raid-f2/flow2.py",
+"args": [
+"844",
+"390",
+"cards",
+"rogue",
+"1",
+"tq_zhurong"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
+},
+{
+"name": "raid-f2__cd_tq_gonggong",
+"kind": "py",
+"file": "raid-f2/flow2.py",
+"args": [
+"844",
+"390",
+"cards",
+"paladin",
+"0",
+"tq_gonggong"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
+},
+{
+"name": "raid-f2__cd_nt_king",
+"kind": "py",
+"file": "raid-f2/flow2.py",
+"args": [
+"844",
+"390",
+"cards",
+"hunter",
+"1",
+"nt_king"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
+},
+{
+"name": "raid-f2__cd_nt_dragon",
+"kind": "py",
+"file": "raid-f2/flow2.py",
+"args": [
+"844",
+"390",
+"cards",
+"priest",
+"0",
+"nt_dragon"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
+},
+{
+"name": "raid-f2__cd_nt_witch",
+"kind": "py",
+"file": "raid-f2/flow2.py",
+"args": [
+"844",
+"390",
+"cards",
+"mage",
+"0",
+"nt_witch"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
+},
+{
+"name": "raid-f2__cd_t_qiongqi",
+"kind": "py",
+"file": "raid-f2/flow2.py",
+"args": [
+"844",
+"390",
+"cards",
+"priest",
+"1",
+"t_qiongqi"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f2"
+}
 }
 ]
 }
