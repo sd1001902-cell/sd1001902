@@ -42,7 +42,7 @@ async def main():
         await duel(g,'warrior',1);await g.ev("CH.arena.s=9;CH.arena.w=9;saveGame()");a=await g.ev("CH.arena");await g.pg.reload();await g.pg.wait_for_function('!!window.__ev');await asyncio.sleep(1.5);say('刷新前后',a,await g.ev("SAVE.chars[SAVE.cur].arena"),await g.ev("SCREEN"))
     if s=='foes':      # 对阵页上的人、场上的人、结算页的人是不是同一个样子
         for c in ('warrior','paladin','hunter','rogue','priest','mage'):
-            await g.ev(E("G=null;uiShow('city');ARENA_UI.foe=arenaFoe(CH,MRND,{cls:'%s',tier:2});buildArena();uiShow('arena');return 1"%c));await asyncio.sleep(.4);await g.shot('foe_%s_0page'%c)
+            await g.ev(E("G=null;ARENA_UI.foe=null;openArena();ARENA_UI.foe=arenaFoe(CH,MRND,{cls:'%s',tier:2});buildArena();uiShow('arena');return 1"%c));await asyncio.sleep(.6);await g.shot('foe_%s_0page'%c)
             await g.ev(E("enterArena();G.arena.cd=.05;__fr(6,40);const A=G.arena;A.b.aa.think=99;A.b.x=A.b.px=40;A.a.x=A.a.px=-60;__fr(6,40);return 1"));await g.shot('foe_%s_1fight'%c)
             await g.ev(E("arenaKill(G,G.arena.b);return 1"));await until(g,150,"SCREEN==='pop'");await asyncio.sleep(.5);await g.shot('foe_%s_2res'%c);say(c,await g.ev("[ARENA_UI.foe,G.arena.b.name,G.arena.b.race]"))
     say('报错',g.errors[:6]);await faults(g);await bye(g)

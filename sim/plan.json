@@ -1,6 +1,6 @@
 {
-"title": "全面测试 level2-walk1,field3-zone,level2-cloud1,pvp-ub,pvp-ud,text-s1",
-"shards": 6,
+"title": "全面测试 field1-s1,field1-s2,field1-s3,perf-l4,perf-d1,pvp-ue,perf-d2",
+"shards": 14,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,479 +8,975 @@
 },
 "tasks": [
 {
-"name": "level2-walk1__s-warrior",
+"name": "field1-s1__pine0",
 "kind": "py",
-"file": "level2-walk1/walk.py",
+"file": "field1-s1/scan.py",
 "args": [
-"s",
-"warrior",
-"seal",
-"1",
-"l",
-"beast",
-"1",
-"20",
-"male"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-walk1"
-}
-},
-{
-"name": "level2-walk1__s-mage",
-"kind": "py",
-"file": "level2-walk1/walk.py",
-"args": [
-"s",
-"mage",
-"star",
+"pine",
 "0",
-"r",
-"foot",
-"1",
-"20",
-"female"
+"3"
 ],
-"sec": 150,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-walk1"
+"KH_JOB": "field1-s1"
 }
 },
 {
-"name": "level2-walk1__g-warrior",
+"name": "field1-s1__pine1",
 "kind": "py",
-"file": "level2-walk1/walk.py",
+"file": "field1-s1/scan.py",
 "args": [
-"g",
-"warrior",
-"seal",
+"pine",
 "1",
-"l",
-"beast",
-"1",
-"30",
-"male"
+"3"
 ],
-"sec": 150,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-walk1"
+"KH_JOB": "field1-s1"
 }
 },
 {
-"name": "level2-walk1__g-mage",
+"name": "field1-s1__pine2",
 "kind": "py",
-"file": "level2-walk1/walk.py",
+"file": "field1-s1/scan.py",
 "args": [
-"g",
-"mage",
-"star",
+"pine",
+"2",
+"3"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s1"
+}
+},
+{
+"name": "field1-s1__peach0",
+"kind": "py",
+"file": "field1-s1/scan.py",
+"args": [
+"peach",
 "0",
-"r",
-"foot",
+"3"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s1"
+}
+},
+{
+"name": "field1-s1__peach1",
+"kind": "py",
+"file": "field1-s1/scan.py",
+"args": [
+"peach",
 "1",
-"30",
-"female"
+"3"
 ],
-"sec": 150,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-walk1"
+"KH_JOB": "field1-s1"
 }
 },
 {
-"name": "field3-zone__zs0_0",
+"name": "field1-s1__peach2",
 "kind": "py",
-"file": "field3-zone/zone.py",
+"file": "field1-s1/scan.py",
 "args": [
-"youshan",
+"peach",
+"2",
+"3"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s1"
+}
+},
+{
+"name": "field1-s2__bell0",
+"kind": "py",
+"file": "field1-s2/scan.py",
+"args": [
+"bell",
 "0",
-"s01,s02,s03,s04,s05,s06,s07,s08,s09"
+"3"
 ],
-"sec": 35,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-zone"
+"KH_JOB": "field1-s2"
 }
 },
 {
-"name": "field3-zone__zs0_9",
+"name": "field1-s2__bell1",
 "kind": "py",
-"file": "field3-zone/zone.py",
+"file": "field1-s2/scan.py",
 "args": [
-"youshan",
-"0",
-"s10,s11,s12,s13,s14,s15,s16,s17,s18"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-zone"
-}
-},
-{
-"name": "field3-zone__zs1_0",
-"kind": "py",
-"file": "field3-zone/zone.py",
-"args": [
-"youshan",
+"bell",
 "1",
-"s01,s02,s03,s04,s05,s06,s07,s08,s09"
+"3"
 ],
-"sec": 35,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-zone"
+"KH_JOB": "field1-s2"
 }
 },
 {
-"name": "field3-zone__zs1_9",
+"name": "field1-s2__bell2",
 "kind": "py",
-"file": "field3-zone/zone.py",
+"file": "field1-s2/scan.py",
 "args": [
-"youshan",
+"bell",
+"2",
+"3"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s2"
+}
+},
+{
+"name": "field1-s2__sun0",
+"kind": "py",
+"file": "field1-s2/scan.py",
+"args": [
+"sun",
+"0",
+"3"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s2"
+}
+},
+{
+"name": "field1-s2__sun1",
+"kind": "py",
+"file": "field1-s2/scan.py",
+"args": [
+"sun",
 "1",
-"s10,s11,s12,s13,s14,s15,s16,s17,s18"
+"3"
 ],
-"sec": 35,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-zone"
+"KH_JOB": "field1-s2"
 }
 },
 {
-"name": "field3-zone__zsh",
+"name": "field1-s2__sun2",
 "kind": "py",
-"file": "field3-zone/zone.py",
+"file": "field1-s2/scan.py",
 "args": [
-"youshan",
+"sun",
+"2",
+"3"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s2"
+}
+},
+{
+"name": "field1-s3__waste0",
+"kind": "py",
+"file": "field1-s3/scan.py",
+"args": [
+"waste",
 "0",
-"s01,s03,s05,s07,s09,s11,s13,s15,s17",
-"hud"
+"6"
 ],
-"sec": 35,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-zone"
+"KH_JOB": "field1-s3"
 }
 },
 {
-"name": "field3-zone__zg0_0",
+"name": "field1-s3__waste1",
 "kind": "py",
-"file": "field3-zone/zone.py",
+"file": "field1-s3/scan.py",
 "args": [
-"zhuolu",
-"0",
-"g01,g02,g03,g04,g05,g06,g07,g08,g09"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-zone"
-}
-},
-{
-"name": "field3-zone__zg0_9",
-"kind": "py",
-"file": "field3-zone/zone.py",
-"args": [
-"zhuolu",
-"0",
-"g10,g11,g12,g13,g14,g15,g16,g17,g18"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-zone"
-}
-},
-{
-"name": "field3-zone__zg1_0",
-"kind": "py",
-"file": "field3-zone/zone.py",
-"args": [
-"zhuolu",
+"waste",
 "1",
-"g01,g02,g03,g04,g05,g06,g07,g08,g09"
+"6"
 ],
-"sec": 35,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-zone"
+"KH_JOB": "field1-s3"
 }
 },
 {
-"name": "field3-zone__zg1_9",
+"name": "field1-s3__waste2",
 "kind": "py",
-"file": "field3-zone/zone.py",
+"file": "field1-s3/scan.py",
 "args": [
-"zhuolu",
-"1",
-"g10,g11,g12,g13,g14,g15,g16,g17,g18"
+"waste",
+"2",
+"6"
 ],
-"sec": 35,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-zone"
+"KH_JOB": "field1-s3"
 }
 },
 {
-"name": "field3-zone__zgh",
+"name": "field1-s3__waste3",
 "kind": "py",
-"file": "field3-zone/zone.py",
+"file": "field1-s3/scan.py",
 "args": [
-"zhuolu",
+"waste",
+"3",
+"6"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s3"
+}
+},
+{
+"name": "field1-s3__waste4",
+"kind": "py",
+"file": "field1-s3/scan.py",
+"args": [
+"waste",
+"4",
+"6"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s3"
+}
+},
+{
+"name": "field1-s3__waste5",
+"kind": "py",
+"file": "field1-s3/scan.py",
+"args": [
+"waste",
+"5",
+"6"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s3"
+}
+},
+{
+"name": "field1-s3__hollow0",
+"kind": "py",
+"file": "field1-s3/scan.py",
+"args": [
+"hollow",
 "0",
-"g01,g03,g05,g07,g09,g11,g13,g15,g17",
-"hud"
+"2"
 ],
-"sec": 35,
+"sec": 95,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-zone"
+"KH_JOB": "field1-s3"
 }
 },
 {
-"name": "level2-cloud1__a",
+"name": "field1-s3__hollow1",
 "kind": "py",
-"file": "level2-cloud1/cloud.py",
+"file": "field1-s3/scan.py",
 "args": [
-"a"
+"hollow",
+"1",
+"2"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s3"
+}
+},
+{
+"name": "field1-s3__hollowo0",
+"kind": "py",
+"file": "field1-s3/scan.py",
+"args": [
+"hollow+",
+"0",
+"2"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s3"
+}
+},
+{
+"name": "field1-s3__hollowo1",
+"kind": "py",
+"file": "field1-s3/scan.py",
+"args": [
+"hollow+",
+"1",
+"2"
+],
+"sec": 95,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-s3"
+}
+},
+{
+"name": "perf-l4__l4_00",
+"kind": "py",
+"file": "perf-l4/load.py",
+"args": [
+"4g",
+"bell,sun,pine,peach"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-cloud1"
+"KH_JOB": "perf-l4"
 }
 },
 {
-"name": "level2-cloud1__b",
+"name": "perf-l4__l4_01",
 "kind": "py",
-"file": "level2-cloud1/cloud.py",
+"file": "perf-l4/load.py",
 "args": [
-"b"
+"4g",
+"waste,hollow,marsh,sub"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-cloud1"
+"KH_JOB": "perf-l4"
 }
 },
 {
-"name": "pvp-ub__b844",
+"name": "perf-l4__l4_02",
 "kind": "py",
-"file": "pvp-ub/u2.py",
+"file": "perf-l4/load.py",
+"args": [
+"4g",
+"youshan,zhuolu,five_ruins,ks_ruins"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-l4"
+}
+},
+{
+"name": "perf-l4__l4_03",
+"kind": "py",
+"file": "perf-l4/load.py",
+"args": [
+"4g",
+"five_xiong,ks_xiong,five_xuangong,ks_xuangong"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-l4"
+}
+},
+{
+"name": "perf-l4__l4_04",
+"kind": "py",
+"file": "perf-l4/load.py",
+"args": [
+"4g",
+"five_liubo,ks_liubo,five_tiangui,ks_tiangui"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-l4"
+}
+},
+{
+"name": "perf-l4__l4_05",
+"kind": "py",
+"file": "perf-l4/load.py",
+"args": [
+"4g",
+"raid_youdu,raid_tianqing,raid_night,arena"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-l4"
+}
+},
+{
+"name": "perf-l4__l4_06",
+"kind": "py",
+"file": "perf-l4/load.py",
+"args": [
+"4g",
+"bg"
+],
+"sec": 30,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-l4"
+}
+},
+{
+"name": "perf-d1__d_00",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"bell,sun",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_01",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"waste1,waste2",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_02",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"waste3,pine1",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_03",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"pine2,peach1",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_04",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"peach2,hollow1",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_05",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"hollow2,m_bridge",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_06",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"m_village,m_snake",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_07",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"m_gate,sub0",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_08",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"sub3,s01",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_09",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"s05,s09",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "perf-d1__d_10",
+"kind": "py",
+"file": "perf-d1/draw.py",
+"args": [
+"s13,fly",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d1"
+}
+},
+{
+"name": "pvp-ue__wka",
+"kind": "py",
+"file": "pvp-ue/u1.py",
 "args": [
 "844",
-"390"
+"390",
+"webkit"
 ],
 "sec": 240,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-ub"
+"KH_JOB": "pvp-ue"
 }
 },
 {
-"name": "pvp-ub__b667",
+"name": "pvp-ue__wkb",
 "kind": "py",
-"file": "pvp-ub/u2.py",
+"file": "pvp-ue/u2.py",
 "args": [
-"667",
-"375"
-],
-"sec": 240,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-ub"
-}
-},
-{
-"name": "pvp-ub__b932",
-"kind": "py",
-"file": "pvp-ub/u2.py",
-"args": [
-"932",
-"430"
-],
-"sec": 260,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-ub"
-}
-},
-{
-"name": "pvp-ub__b1180",
-"kind": "py",
-"file": "pvp-ub/u2.py",
-"args": [
-"1180",
-"820"
+"844",
+"390",
+"webkit"
 ],
 "sec": 300,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-ub"
+"KH_JOB": "pvp-ue"
 }
 },
 {
-"name": "pvp-ud__bscene",
+"name": "perf-d2__d_20",
 "kind": "py",
-"file": "pvp-ud/u4.py",
+"file": "perf-d2/draw.py",
 "args": [
-"scene"
+"g01,g08",
+"s",
+"chrome",
+"1,4,6"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-ud"
+"KH_JOB": "perf-d2"
 }
 },
 {
-"name": "pvp-ud__bstar",
+"name": "perf-d2__d_21",
 "kind": "py",
-"file": "pvp-ud/u4.py",
+"file": "perf-d2/draw.py",
 "args": [
-"star"
+"g12,g16",
+"s",
+"chrome",
+"1,4,6"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-ud"
+"KH_JOB": "perf-d2"
 }
 },
 {
-"name": "pvp-ud__bcrowd",
+"name": "perf-d2__d_22",
 "kind": "py",
-"file": "pvp-ud/u4.py",
+"file": "perf-d2/draw.py",
 "args": [
-"crowd"
+"ape,five_ruins",
+"s",
+"chrome",
+"1,4,6"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-ud"
+"KH_JOB": "perf-d2"
 }
 },
 {
-"name": "pvp-ud__bcrowd667",
+"name": "perf-d2__d_23",
 "kind": "py",
-"file": "pvp-ud/u4.py",
+"file": "perf-d2/draw.py",
 "args": [
-"crowd",
-"667",
-"375"
+"ks_ruins,five_xiong",
+"s",
+"chrome",
+"1,4,6"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-ud"
+"KH_JOB": "perf-d2"
 }
 },
 {
-"name": "pvp-ud__bdrag",
+"name": "perf-d2__d_24",
 "kind": "py",
-"file": "pvp-ud/u4.py",
+"file": "perf-d2/draw.py",
 "args": [
-"drag"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-ud"
-}
-},
-{
-"name": "pvp-ud__btime",
-"kind": "py",
-"file": "pvp-ud/u4.py",
-"args": [
-"time"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-ud"
-}
-},
-{
-"name": "pvp-ud__bperf",
-"kind": "py",
-"file": "pvp-ud/u4.py",
-"args": [
-"perf"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-ud"
-}
-},
-{
-"name": "pvp-ud__bview",
-"kind": "py",
-"file": "pvp-ud/u4.py",
-"args": [
-"view"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-ud"
-}
-},
-{
-"name": "text-s1__char",
-"kind": "py",
-"file": "text-s1/tx.py",
-"args": [
-"char,stash",
-"844",
-"390",
-"2"
+"ks_xiong,five_xuangong",
+"s",
+"chrome",
+"1,4,6"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "text-s1"
+"KH_JOB": "perf-d2"
 }
 },
 {
-"name": "text-s1__new9",
+"name": "perf-d2__d_25",
 "kind": "py",
-"file": "text-s1/tx.py",
+"file": "perf-d2/draw.py",
 "args": [
-"city,char,dungeon,stone,mount,quest,arena,battle,guild,friends,world",
-"844",
-"390",
-"1",
-"new",
-"9",
-"rogue",
-"seal"
+"ks_xuangong,five_liubo",
+"s",
+"chrome",
+"1,4,6"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "text-s1"
+"KH_JOB": "perf-d2"
 }
 },
 {
-"name": "text-s1__home",
+"name": "perf-d2__d_26",
 "kind": "py",
-"file": "text-s1/tx.py",
+"file": "perf-d2/draw.py",
 "args": [
-"home,title,create,transfer,city",
-"844",
-"390",
-"2"
+"ks_liubo,five_tiangui",
+"s",
+"chrome",
+"1,4,6"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "text-s1"
+"KH_JOB": "perf-d2"
+}
+},
+{
+"name": "perf-d2__d_27",
+"kind": "py",
+"file": "perf-d2/draw.py",
+"args": [
+"ks_tiangui,youdu1",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d2"
+}
+},
+{
+"name": "perf-d2__d_28",
+"kind": "py",
+"file": "perf-d2/draw.py",
+"args": [
+"youdu2,youdu3",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d2"
+}
+},
+{
+"name": "perf-d2__d_29",
+"kind": "py",
+"file": "perf-d2/draw.py",
+"args": [
+"youdu4,youdu5",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d2"
+}
+},
+{
+"name": "perf-d2__d_30",
+"kind": "py",
+"file": "perf-d2/draw.py",
+"args": [
+"youdu6,youdu7",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d2"
+}
+},
+{
+"name": "perf-d3__d_40",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"youdu8,youdu9",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
+}
+},
+{
+"name": "perf-d3__d_41",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"tianqing1,tianqing2",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
+}
+},
+{
+"name": "perf-d3__d_42",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"tianqing3,tianqing4",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
+}
+},
+{
+"name": "perf-d3__d_43",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"tianqing5,tianqing6",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
+}
+},
+{
+"name": "perf-d3__d_44",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"tianqing7,night1",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
+}
+},
+{
+"name": "perf-d3__d_45",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"night2,night3",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
+}
+},
+{
+"name": "perf-d3__d_46",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"night4,night5",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
+}
+},
+{
+"name": "perf-d3__d_47",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"night6,night7",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
+}
+},
+{
+"name": "perf-d3__d_48",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"night8,arena",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
+}
+},
+{
+"name": "perf-d3__d_49",
+"kind": "py",
+"file": "perf-d3/draw.py",
+"args": [
+"bg",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-d3"
 }
 }
 ]

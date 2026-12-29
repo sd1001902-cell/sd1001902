@@ -27,17 +27,21 @@ const load=Array(N).fill(0),mine=[];
 for(const u of units.filter(u=>u.arg?.cells?.length!==0&&u.arg?.runs?.length!==0).sort((a,b)=>b.cost-a.cost||a.id-b.id)){let k=0;for(let i=1;i<N;i++)if(load[i]<load[k])k=i;load[k]+=u.cost;if(k===S)mine.push(u)}
 // 3. 备好要测的那几版网页
 const V={};
+// 真浏览器：机器自带 Chrome。中文字体、playwright 和取代码同时进行，省一半准备时间；要苹果内核的再装 webkit，要解码声音的再装 ffmpeg
+const later=[];
+if(mine.some(u=>u.py)){
+  const bg=c=>new Promise(r=>spawn('bash',['-c',c],{stdio:['ignore','ignore','inherit']}).on('close',r)),ff=mine.some(u=>u.py&&(u.T.ffmpeg||/^asset/.test(u.T.name)))?' ffmpeg':'',wk=mine.some(u=>u.py&&u.T.webkit);
+  later.push((async()=>{
+    const pip=bg('pip install -q --break-system-packages playwright pillow numpy >/dev/null 2>&1 || pip install -q playwright pillow numpy');
+    await bg('(sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk'+ff+') >/dev/null 2>&1 || true');await pip;
+    if(wk)await bg('python3 -m playwright install --with-deps webkit >/dev/null 2>&1');
+  })());
+}
 for(const name of new Set(mine.filter(u=>u.file||u.py).map(u=>u.T.ver))){  // 自带测试要整个目录和一个画布库
   const d=path.join(root,'ver','full_'+name),git=(...a)=>execFileSync('git',a,{stdio:['ignore','ignore','inherit']});
   git('worktree','add','-f','--no-checkout','--detach',d,P.versions[name].ref);git('-C',d,'sparse-checkout','set','kaihuang-demo/party05','docs/kaihuang','.github');git('-C',d,'checkout','-q',P.versions[name].ref);
   V['full_'+name]=path.join(d,'kaihuang-demo/party05');
   if(!fs.existsSync(path.join(root,'ver/nm'))&&mine.some(u=>u.file))execFileSync('npm',['i','--silent','--no-audit','--no-fund','--prefix',path.join(root,'ver/nm'),'@napi-rs/canvas'],{stdio:['ignore','ignore','inherit']});
-}
-if(mine.some(u=>u.py)){      // 真浏览器：机器自带 Chrome，补上中文字体、playwright；要苹果内核的再装 webkit
-  const sh=c=>execFileSync('bash',['-c',c],{stdio:['ignore','ignore','inherit']});
-  sh('(sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk ffmpeg) >/dev/null 2>&1 || true');
-  sh('pip install -q --break-system-packages playwright pillow numpy >/dev/null 2>&1 || pip install -q playwright pillow numpy');
-  if(mine.some(u=>u.py&&u.T.webkit))sh('python3 -m playwright install --with-deps webkit >/dev/null 2>&1');
 }
 for(const name of new Set(mine.filter(u=>!u.file&&!u.py).map(u=>u.T.ver))){
   const v=P.versions[name],d=path.join(root,'ver',name);fs.mkdirSync(d,{recursive:true});
@@ -50,7 +54,7 @@ for(const name of new Set(mine.filter(u=>!u.file&&!u.py).map(u=>u.T.ver))){
   for(const [a,b] of [[seam,open],...(v.sub||[])]){if(h.split(a).length!==2)throw Error(name+' 找不到要换的那句：'+a);h=h.replace(a,()=>b)}
   fs.writeFileSync(path.join(d,'index.html'),h);V[name]=path.join(d,'index.html');
 }
-const t1=Date.now(),cpu=os.availableParallelism?.()||os.cpus().length;let bad=0,busy=0;
+let t1=Date.now();const cpu=os.availableParallelism?.()||os.cpus().length;let bad=0,busy=0;
 const test=u=>new Promise(r=>{
   const s=Date.now(),d=V['full_'+u.T.ver];let o='';
   const p=spawn('node',['tests/'+u.file,...(u.args||[])],{cwd:d,env:{...process.env,NODE_PATH:path.join(root,'ver/nm/node_modules'),...(u.T.env||{})},stdio:['ignore','pipe','pipe'],timeout:1200000});
@@ -68,6 +72,6 @@ const go=u=>u.py?pyrun(u):u.file?test(u):new Promise(r=>{
   const p=spawn('node',[path.join(root,'run.cjs'),...u.T.js.map(j=>path.join(root,'js',j)),'--html='+V[u.T.ver],...(u.arg===undefined?[]:['--arg=@'+af])],{stdio:['ignore',f,f],timeout:2280000});
   p.on('close',c=>{fs.closeSync(f);busy+=Date.now()-s;if(c){bad++;fs.appendFileSync(base+'.txt','\n!! 退出码 '+c+'\n')}r()});
 });
-(async()=>{const q=mine.slice();await Promise.all(Array.from({length:mine.some(u=>u.py)?Math.min(3,cpu):cpu},async()=>{for(let u;u=q.shift();)await go(u)}));
+(async()=>{await Promise.all(later);t1=Date.now();const q=mine.slice();await Promise.all(Array.from({length:mine.some(u=>u.py)?Math.min(3,cpu):cpu},async()=>{for(let u;u=q.shift();)await go(u)}));
   const info={shard:S,cpu,units:mine.length,bad,prep:(t1-t0)/1000,sec:(Date.now()-t1)/1000,busy:busy/1000,start:t0,end:Date.now()};
   fs.writeFileSync(path.join(out,'info.'+S+'.json'),JSON.stringify(info));console.log(info)})();
