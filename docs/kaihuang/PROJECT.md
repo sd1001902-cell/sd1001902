@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-29 · [`d4257e8f`](https://github.com/sd1001902-cell/sd1001902/commit/d4257e8f04712ed72ec8c487771622d63904cd4b)。05 入口最近改动 [`e67f2eef`](https://github.com/sd1001902-cell/sd1001902/commit/e67f2eef4ee0c3526d8a3ed0ff90555e1ed847ec)，文件哈希 `03e0f47cb1c0d5e074ecaf6816afb88aaf11324d`。
+最近游戏提交 2026-12-29 · [`095e7103`](https://github.com/sd1001902-cell/sd1001902/commit/095e71039953a984ab9816ea44d92d57d390b6be)。05 入口最近改动 [`095e7103`](https://github.com/sd1001902-cell/sd1001902/commit/095e71039953a984ab9816ea44d92d57d390b6be)，文件哈希 `2f6b09f9b207bd26dba17ac8e88912f9f1d90270`。
 
-05 源码共 610 个文件（含图片），按目录列出数量。
+05 源码共 626 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 307](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 323](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 两张地图按脚点绘制景物并校验底座、碰撞和首领走位区，重接桥路和崖岸，修正石狮、灯柱及陵鱼水深。保留原怪群和镇压规则，正式入口未改。
+本次设计记录 · 十六区按视野加载独图，四格图作后备，原位恢复。按桥绘制木石纹理，保留战斗、碰撞和周进度。
 <!-- /kh:auto -->
 
 ## 团本分区与转场
