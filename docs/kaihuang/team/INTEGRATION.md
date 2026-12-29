@@ -1,10 +1,14 @@
-# 05 统一候选 · 2026-12-29
+# 05 全组整合与发布 · 2026-12-29
 
 [Claude 入口](../../../CLAUDE.md) · [Codex 入口](../../../AGENTS.md) · [协作手册](README.md) · [发布清单](RELEASE.md) · [整合前盘点](BOARD.md)
 
 ## 范围
 
-主线基线 `657c33d7`，原入口 `ff84d7ce9a9c`。候选分支 `codex/kh-integration-1229`，当前构建 `94eabe6495d2`。用户已授权在回归后推送。候选同步、主线合入和正式服读回分别记录。上一次本地盘点中的暂不发布决定仅适用于该阶段。
+主线基线 `657c33d7`，原入口 `ff84d7ce9a9c`。用户授权总控合并当天交付、回归并发布。经 `codex/kh-integration-1229` 整合，游戏提交 [4fda8050](https://github.com/sd1001902-cell/sd1001902/commit/4fda80508d9acc22612fc1df9eda7f7c153e04d4)，主线发布提交 [87358f50](https://github.com/sd1001902-cell/sd1001902/commit/87358f50937f2b567d5ce85382bb26a6609c8e1a)。本次授权不延续到其他任务。
+
+[正式游戏](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [六张地图试玩](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/preview/) · [部署记录](https://github.com/sd1001902-cell/sd1001902/actions/runs/52532586696) · [档案同步记录](https://github.com/sd1001902-cell/sd1001902/actions/runs/52532589213)
+
+2026-12-29 20:41（UTC+7），GitHub 主线、档案同步与 Pages 部署均确认成功。正式入口版本 `94eabe6495d2`。线上共 23 次完整读回，全部 HTTP 200 且 SHA-256 与验收版一致，涵盖版本、目录首页、直达入口、缓存脚本、试玩首页、清单、5 份地形资源、6 张封面与 6 张试玩成品。仅文档更新不会改变游戏构建。
 
 | 交接来源 | 已整合到哪里 | 与其他分支的边界 |
 | --- | --- | --- |

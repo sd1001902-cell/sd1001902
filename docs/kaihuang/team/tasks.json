@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "snapshot": "657c33d7",
+  "snapshot": "87358f50",
   "tasks": [
     {
       "id": "field14",
       "owner": "野外一四章",
-      "status": "整合中",
+      "status": "已合入",
       "title": "荒原、井下和涿鹿整合",
       "branch": "codex/kh-fields-complete",
       "ref": "500ba086",
@@ -18,24 +18,28 @@
         "chapters/world.js",
         "@world"
       ],
-      "note": "已核 356 项。井下最终修复在内，骑姿与角色显示合用整合版。"
+      "note": "一四章与井下整合，356 项核对。骑乘和外观按新接口合并。",
+      "merged": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "resolution": "原分支按文件整合，详见 INTEGRATION.md。"
     },
     {
       "id": "youdu",
       "owner": "野外三章",
-      "status": "整合中",
+      "status": "已合入",
       "title": "幽都山十八区独立试玩",
       "branch": "codex/kh-chapter3-field",
       "ref": "0a7533f6",
       "scope": [
         "preview/youdu"
       ],
-      "note": "救援、送信及回访已实走，正式入口未接入。"
+      "note": "十八区独立试玩，22 项回归通过。正式存档接入仍待验。",
+      "merged": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "resolution": "原分支按文件整合，详见 INTEGRATION.md。"
     },
     {
       "id": "identity",
       "owner": "角色组",
-      "status": "整合中",
+      "status": "已合入",
       "title": "男女外观、六职业和旧角色过渡",
       "branch": "codex/kh-identity-motion-1229",
       "ref": "af74c3c4",
@@ -64,12 +68,14 @@
         "@save",
         "@character"
       ],
-      "note": "男女六职业、旧档补选与最终动作均已交付，已核实 456 帧。"
+      "note": "男女六职业、十二套动作和旧角色补选。另验 456 帧动作。",
+      "merged": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "resolution": "原分支按文件整合，详见 INTEGRATION.md。"
     },
     {
       "id": "sea",
       "owner": "秘境地图一组",
-      "status": "整合中",
+      "status": "已合入",
       "title": "流波海墟全境与三图共用资源",
       "branch": "codex/kh-mijing-map",
       "ref": "bb9fac8b",
@@ -83,67 +89,96 @@
         "src/render/battle.js",
         "@mount"
       ],
-      "note": "流波全境、凶水、玄宫与骑乘依赖已整合，地形重烘并复验。"
+      "note": "地图与骑姿接入对应入口。流波全境 20 层限时 40/40，待复核难度。",
+      "merged": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "resolution": "原分支按文件整合，详见 INTEGRATION.md。"
     },
     {
       "id": "xiong",
       "owner": "秘境调校组",
-      "status": "整合中",
+      "status": "已合入",
       "title": "凶水泽寻怪、近战和镇压",
       "branch": "codex/xiong-difficulty-1229",
       "ref": "ee438782",
       "scope": [
         "preview/xiong"
       ],
-      "note": "自动 8/40。后续档案 5c3504af，合图后再跑。"
+      "note": "20 层主动寻怪复验，40/40 通关，10/40 限时。",
+      "merged": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "resolution": "原分支按文件整合，详见 INTEGRATION.md。"
     },
     {
       "id": "tiangui",
       "owner": "秘境调校组",
-      "status": "整合中",
+      "status": "已合入",
       "title": "天柜橙装、破茧与镇压",
       "branch": "codex/tiangui-b-local",
       "ref": "1bcebcb2",
       "scope": [
         "preview/tiangui"
       ],
-      "note": "自动 8/40。保留主线场景与遮挡。"
+      "note": "冰脊关巡逻错开，40/40 通关，18/40 限时。",
+      "merged": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "resolution": "原分支按文件整合，详见 INTEGRATION.md。"
     },
     {
       "id": "star",
       "owner": "秘境调校组",
-      "status": "整合中",
+      "status": "已合入",
       "title": "星陨奖励、自由选路与远程",
       "branch": "codex/dual-b-1229",
       "ref": "5285ff90",
       "scope": [
         "preview/starfall"
       ],
-      "note": "自动 14/40。保留主线美术，复核观星殿与职业差距。"
+      "note": "星陨西线两种路径达到 81% 与 82%，40/40 通关，19/40 限时。",
+      "merged": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "resolution": "原分支按文件整合，详见 INTEGRATION.md。"
     },
     {
       "id": "palace",
       "owner": "秘境调校组",
-      "status": "整合中",
+      "status": "已合入",
       "title": "黑水跟队、驻军与手动走位",
       "branch": "codex/palace-b-1229",
       "ref": "13cffdb2",
       "scope": [
         "preview/palace"
       ],
-      "note": "自动 14/40。就近与直点走法差距大，复核玄宫脚点。"
+      "note": "黑水跟队、驻军与奖励验收通过，40/40 通关，14/40 限时。",
+      "merged": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "resolution": "原分支按文件整合，详见 INTEGRATION.md。"
     },
     {
       "id": "oldlogs",
       "owner": "总控",
-      "status": "整合中",
+      "status": "已合入",
       "title": "旧正式入口定向验收手记",
       "branch": "旧主目录",
       "ref": "f6f95008",
       "scope": [
         "@oldnotes"
       ],
-      "note": "四份旧版定向验收记录已收录。保留历史，不能抵新构建回归。"
+      "note": "保留四份档案中原有手记，历史结论与本轮结果分开。",
+      "merged": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "resolution": "原分支按文件整合，详见 INTEGRATION.md。"
+    },
+    {
+      "id": "integration1229",
+      "owner": "总控",
+      "status": "已合入",
+      "title": "统一整合、回归与主线核对",
+      "branch": "codex/kh-integration-1229",
+      "base": "80e790da4af11d009404338ef6a30557ca7a1eb6",
+      "ref": "4fda80508d9acc22612fc1df9eda7f7c153e04d4",
+      "scope": [
+        "@integration"
+      ],
+      "note": "本轮主线及线上证据见 INTEGRATION.md。",
+      "updated": "2026-12-29T13:40:05.228Z",
+      "merged": "87358f50937f2b567d5ce85382bb26a6609c8e1a",
+      "tests": "常规 258 项、地图 119 项、双阵营三职业和五队八周。",
+      "resolution": "本轮整合结束。下次从最新主线另开任务。"
     }
   ],
   "build": "94eabe6495d2",
