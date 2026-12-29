@@ -26,7 +26,13 @@
 
 ## 北极天柜秘境分区提案
 
-2026-12-29 · 继凶水泽之后，第二张自由探索样图建议选北极天柜。这里的次序仅指制图顺序。保留第五座五人本的身份。以下为待审方案，正式版与本地凶水泽试玩均未改。
+2026-12-29 · 已确认第二张自由探索样图选北极天柜。这里的次序仅指制图顺序。保留第五座五人本的身份。先按规划将山腰峡谷、巴蛇冰窟与螭蟠台连成一片，做成[独立试玩](../../kaihuang-demo/party05/preview/tiangui/README.md)。南麓、峰顶和九凤留待下一阶段。正式版与凶水泽试玩保持原样。
+
+### 山腰双王试玩
+
+- 从悬链栈中央出发。冰脊关、风鸣台各有一条坡路通往本侧首领，北面经云巅雪道绕行，南面可过桥折返。六个地标均有安全重整点。[地貌边界](../../kaihuang-demo/party05/preview/tiangui/habitat.js)同时用于切片、[碰撞寻路](../../kaihuang-demo/party05/preview/tiangui/geometry.js)和视线。六份场景素材按 9216 × 6144 烘焙，按需加载 54 块，并从同一地表生成全图。
+- [布怪](../../kaihuang-demo/party05/preview/tiangui/terrain.js)沿用山腰四处的小怪分值，共 9 组 23 只，5 组巡逻。可得 104%，显示上限 100%。[试玩接战](../../kaihuang-demo/party05/preview/tiangui/encounters.js)保留双王机制，先后可换，不能同时开两王。首战起表，12 分钟限时。此段打完两王并脱战即结算，镇压选做。下方三王和补满镇压的规则只用于完整地图。
+- [带队与接管](../../kaihuang-demo/party05/preview/tiangui/movement.js)保留手动、基础自动的选路权。全自动按可走距离选王，比较沿途接怪绕路的成本，脱战续行。摇杆、点地和点怪优先。上图按 M，切模式按 G。试玩只用独立内存队伍，不启用真实存档、联网、云同步或离线缓存。
 
 **山腰换路。** 海水从谷口向北灌入山腹。西看象骨入窟，东看铜鳞石台，北望雪线上方的九凤火羽。用同一条深谷两岸的地貌表现爬升，保留俯视镜头、人物比例和单层通行。横切山腰时可以趁巡逻走开过短栈，也可以走背风长坡分批拉怪。两条路同时存在，能折返。首版不加跳跃、滑冰、坠落和强制风推。
 
@@ -62,7 +68,7 @@
 
 ### 样图边界
 
-主线[地名](../../kaihuang-demo/party05/src/trails/realm.js)和[支路](../../kaihuang-demo/party05/src/combat/star-route.js)共 14 处，[现行拼图](../../kaihuang-demo/party05/src/trails/realm-paths.js)每趟取 11 区，[通行](../../kaihuang-demo/party05/src/trails/travel.js)仍在尾王前查镇压。样图拟独立构建，先验证两翼、双横路和巡逻，先用固定怪群。原寒泉封喉、象骨压阵、毁巢减员的驻防联动待另定，不能把三路效果叠加。保留[普通五人本](../../kaihuang-demo/party05/src/trails/leveling.js)固定五战、[原怪物和技能](../../kaihuang-demo/party05/src/data/highlands.js)、任务及掉落。
+正式版[地名](../../kaihuang-demo/party05/src/trails/realm.js)和[支路](../../kaihuang-demo/party05/src/combat/star-route.js)共 14 处，[现行拼图](../../kaihuang-demo/party05/src/trails/realm-paths.js)每趟取 11 区，[通行](../../kaihuang-demo/party05/src/trails/travel.js)仍在尾王前查镇压。独立样图先验证两翼、双横路和巡逻，采用固定怪群。原寒泉封喉、象骨压阵、毁巢减员的驻防联动待另定，不能把三路效果叠加。保留[普通五人本](../../kaihuang-demo/party05/src/trails/leveling.js)固定五战、[原怪物和技能](../../kaihuang-demo/party05/src/data/highlands.js)、任务及掉落。
 
 按[首领场地](../../kaihuang-demo/party05/src/trails/realm-boss.js)和[天柜机制](../../kaihuang-demo/party05/src/combat/vault.js)核对当前接战单位、螭蟠台边界与尾王原点。按[战斗视觉规范](VISUAL.md)在实际比例复查普通地面、分区接缝、水深、悬链与预警。先用临时角色实测两种顺序、直奔首领时的自然镇压、无人操作全自动及补怪，实测前不调整限时或扩大仇恨。
 
