@@ -74,7 +74,15 @@ async function run(parallel,shard,out){
       const code=await new Promise(done=>child.once('close',done))
       fs.closeSync(fd)
       const pass=code===0&&!launchError
-      if(!pass)failures++
+      if(!pass){
+        failures++
+        if(process.env.GITHUB_ACTIONS==='true'){
+          // 仅保留断言或异常与堆栈，避免把游戏源码、图片或临时角色整段写到公共日志。
+          const trace=fs.readFileSync(path.join(folder,key+'.log'),'utf8').split(/\r?\n/)
+            .filter(line=>line.length<240 && /^(?:[A-Za-z]*Error\b|[A-Za-z]*Error:|\s+at |\s+code: )/.test(line))
+          for(const line of trace.slice(0,10))console.error(key,line)
+        }
+      }
       fs.appendFileSync(path.join(folder,'results.jsonl'),JSON.stringify({version,sha,key,...row,code,pass,ms:Date.now()-start})+'\n')
       console.log(pass?'通过':'失败',key,row.args.join(' '),'XP',row.XP)
     }
