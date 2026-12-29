@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       sea:
-        description: 同时验证流波海墟两种操作、五队八周
+        description: 同时验证流波海墟全自动与双路线按键、五队八周
         type: boolean
         default: true
 
@@ -18,13 +18,17 @@ concurrency:
 jobs:
   regression:
     name: 回归 ${{ matrix.shard }}/8
-    runs-on: ubuntu-latest
+    # 第四片含大量地形实绘，单独在 Windows 上复核。其余使用 Linux。
+    runs-on: ${{ matrix.shard == 4 && 'windows-latest' || 'ubuntu-latest' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
+      - name: 保留仓库换行与入口哈希
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
@@ -37,10 +41,12 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: 安装离线画布与 PNG 读取器
+        shell: bash
         run: |
           npm install --prefix "$RUNNER_TEMP/deps" --no-audit --no-fund --no-save --ignore-scripts --no-package-lock --include=optional @napi-rs/canvas@0.1.100 pngjs@7.0.0
           echo "NODE_PATH=$RUNNER_TEMP/deps/node_modules" >> "$GITHUB_ENV"
       - name: 为画布补齐中文字体
+        if: runner.os == 'Linux'
         run: |
           if [[ ! -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc ]]; then
             sudo apt-get -qq -o Acquire::Retries=3 update
@@ -86,10 +92,14 @@ jobs:
         working-directory: kaihuang-demo/party05
         run: |
           result=0
-          for mode in auto pilot; do
+          for mode in auto pilot crab; do
             extra=()
             if [[ "$mode" == pilot ]]; then extra+=(--pilot); fi
+            if [[ "$mode" == crab ]]; then extra+=(--pilot --first=daxie); fi
             node tests/live-atlas-weekly.cjs index.html --map=liubo --week=${{ matrix.week }} --jobs=2 "${extra[@]}" > "$RUNNER_TEMP/$mode-${{ matrix.week }}.jsonl" || result=1
+            if [[ "$result" == 0 ]]; then
+              cat "$RUNNER_TEMP/$mode-${{ matrix.week }}.jsonl"
+            fi
           done
           exit "$result"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -99,6 +109,7 @@ jobs:
           path: |
             ${{ runner.temp }}/auto-${{ matrix.week }}.jsonl
             ${{ runner.temp }}/pilot-${{ matrix.week }}.jsonl
+            ${{ runner.temp }}/crab-${{ matrix.week }}.jsonl
           if-no-files-found: error
           retention-days: 7
           overwrite: true
@@ -137,7 +148,7 @@ jobs:
           node docs/kaihuang/team/verify-shards.cjs suite || result=1
           [[ "${{ needs.regression.result }}" == success ]] || result=1
           if [[ "${{ github.event_name }}" == push || "${{ inputs.sea }}" == true ]]; then
-            node docs/kaihuang/team/verify-liubo.cjs weeks || result=1
+            node docs/kaihuang/team/verify-liubo.cjs weeks --routes || result=1
             [[ "${{ needs.liubo.result }}" == success ]] || result=1
           fi
           exit "$result"

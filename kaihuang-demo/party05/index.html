@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="9ccbb81dbfea">
+<meta name="kh-ver" content="3ef57a9b960b">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -132679,12 +132679,12 @@ twBind=function(g){
  groups=[];
  function pack(zone,x,y,percent,mobs,watch,via){
    const room=rooms.findIndex(r=>r.zone===zone),pt=xiongXY(x,y);
-   // 岸上可展成五人一队，巡游保持四列，原槽位和潮汐端点不变。
+   // 高层岸上与珠贝滩巡队增至五人。其余巡队仍为四人，潮汐端点不变。
    // 海路与陆路都留有可绕的头领。重整按原始编号恢复，不能再补选。
    const high=percent>0&&g.ks.lv>=10;
    if(high){
      if(mobs.split(' ').length===3)mobs+=' '+watch[1];
-     if(!via&&g.ks.lv>=15)mobs+=' '+watch[2];
+     if(watch[2]&&g.ks.lv>=15)mobs+=' '+watch[2];
      percent=watch[0]
    }
    const row=[room,...pt,percent*100,mobs];
@@ -132693,7 +132693,7 @@ twBind=function(g){
    if(via)row.patrol=[pt,xiongXY(...via)];
    groups.push(row)
  }
- // 高层配置为镇压、第四位、岸上第五位和头领槽位。已有四人的队伍不重复增援。
+ // 高层配置为镇压、第四位、第五位和头领槽位。已有四人的队伍不重复增援。
  // 舷上鲛人是可从两头拉回的固定远程。六群巡游写低、高水位两个端点。
  pack(13,699,507-21/XSCALE,20,'lb_zhu lb_jiao lb_zhu',[16,'lb_gui','lb_zhu']);
  pack(3,479,748,22,'lb_chi lb_ge lb_chi',[19,'lb_chi',null,1],[354,779]);
@@ -132705,7 +132705,7 @@ twBind=function(g){
  pack(6,143,333,18,'lb_zhu lb_gui lb_zhu',[16,'lb_zhu','lb_chi',1]);
  pack(9,588,218,22,'lb_chi lb_luo lb_chi lb_ge',[17,null,null],[682,165]);
  pack(4,591,911,18,'lb_zhu lb_gui lb_zhu',[16,'lb_zhu','lb_chi',1]);
- pack(4,747,827,20,'lb_zhu lb_jiao lb_zhu',[16,'lb_gui',null],[839,911]);
+ pack(4,747,827,20,'lb_zhu lb_jiao lb_zhu',[16,'lb_gui','lb_chi',3],[839,911]);
  pack(8,g.ks.lv>=15?1039:1054,852,20,'lb_zhu lb_gui lb_zhu',[15,'lb_zhu','lb_chi']);
  pack(11,1431,755,18,'lb_chi lb_luo lb_chi',[17,'lb_ge','lb_chi',3]);
  // 低层蓝渊外缘共 82%，珊瑚北缘可补一群 22%。

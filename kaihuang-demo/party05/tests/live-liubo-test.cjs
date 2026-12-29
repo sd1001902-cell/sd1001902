@@ -34,15 +34,16 @@ require('./world-sandbox.cjs')(function sea(){
      }
    }
    const alive=q.packs.flat();
-   assert.equal(alive.filter(e=>e.twGuard).length,lv<5?0:lv<10?3:10);
+   assert.equal(alive.filter(e=>e.twGuard).length,lv<5?0:lv<10?3:11);
    assert.equal(groups.filter(s=>s.patrol&&s[3]===1900).length,lv<10?0:3);
    assert.equal(groups.reduce((n,s)=>n+s[3],0),lv<10?36000:29700);
    if(lv>=10){
      for(const [i,s] of groups.slice(0,18).entries()){
        assert.equal(!!s.gold,!!s.patrol&&s[3]===1900);
-       assert.equal(q.packs[i].length,lv<15||s.patrol?4:5);
+       assert.equal(q.packs[i].length,lv<15||(s.patrol&&i!==10)?4:5);
        if(s.guard!=null)assert(['lb_gui','lb_ge'].includes(q.packs[i][s.guard].mob));
      }
+     assert.equal(groups[10][3],1600);assert(q.packs[10][3].twGuard);
      assert.equal([3,1,5,8,2,11].reduce((sum,i)=>sum+groups[i][3],0),KS_NEED);
    }
    if(lv===20){
