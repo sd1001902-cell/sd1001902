@@ -45,7 +45,23 @@ async function suite(){
  assert(!F.active&&L.state.main===3&&khMode(G)===0,'飞行落地或手动模式丢失');
  assert(await Journey.warp('zhuolu'));nav(L,'g01',L.smooth('g01',290,225));
  for(const [m,form] of [[23,'rhino'],[35,'ape']]){
-   L.state.main=m;const task=J.target();L.setup(task.id,task);khSetMode(0);
+   L.state.main=m;
+   // 巨犀破石前先清路。走正式击杀事件，未凑齐要求时不能直接进入化身阶段。
+   if(m===23){
+     const first=J.target();
+     assert.equal(first.key,'m23');assert.equal(first.id,'g04');assert.equal(first.need,16);
+     for(let n=0;n<first.need;n++){
+       const t=J.target();assert.equal(t.kind,'hunt');assert.equal(t.form,undefined);
+       L.setup(t.id,t);
+       const e=G.units.find(u=>u.alive&&u.wildPoint&&!u.elite&&u.zoneId===t.id&&!u.wildPoint.road);
+       assert(e&&!J.kill(e));
+       dealDmg(G,G.player,e,1e7,{phys:1,melee:1,khFrom:'auto'});
+       assert(!e.alive);metaEvents();drainEvents(G);G.ev.length=0;
+       assert.equal(L.state.hunts.m23,n+1);assert(!J.kill(e));
+     }
+     assert.equal(J.target().kind,'power');
+   }
+   const task=J.target();L.setup(task.id,task);khSetMode(0);
    assert.equal(task.form,form);assert(HUD.ctxOn.s.includes('化身'));
    const b=L.detourBtn();assert(b.h>=34&&b.x>=HUD.basic.x+HUD.basic.w+8);
    assert(L.tap(point(b)));assert.equal(J.target().kind,'go');

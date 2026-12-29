@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="c8aea4b4a365">
+<meta name="kh-ver" content="75a28947be53">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -23000,7 +23000,11 @@ return true;
 }
 function idleCalc(ch, now) {
 if(!Number.isFinite(now)||!Number.isFinite(ch.last)||now<=ch.last)return null;
-const h=Math.min(KH_REST_MAX_H,(now-ch.last)/3600e3);
+let from=ch.last;
+if(now>=ch.khRestFence){
+from=Math.max(from,ch.khRestFence);delete ch.khRestFence;
+}
+const h=Math.min(KH_REST_MAX_H,(now-from)/3600e3);
 ch.last=now;
 if(ch.lv>=LV_CAP){delete ch.khRestXp;return null}
 const before=khRestLeft(ch),cap=khRestCap(ch);
@@ -23081,11 +23085,24 @@ khDiskStatus(false);
 try{kcWritten()}catch(e){try{kcFail(e)}catch{}}
 return true;
 }
+function khStampOnline(save,ch){
+save.t=Date.now();
+if(!ch)return;
+if(ch.last-save.t>=14*86400000){
+ch.khRestFence=Math.max(ch.khRestFence||0,ch.last);
+ch.last=save.t;
+}else if(!Number.isFinite(ch.last)||ch.last<save.t)ch.last=save.t;
+if(ch.khRestFence<=save.t)delete ch.khRestFence;
+}
 function saveGame(){
-const last=CH?.last,t=SAVE.t;
-if(CH)CH.last=Date.now();SAVE.t=Date.now();
+const last=CH?.last,fence=CH?.khRestFence,t=SAVE.t;
+khStampOnline(SAVE,CH);
 if(khWriteDisk())return true;
-if(CH)CH.last=last;SAVE.t=t;return false;
+if(CH){
+CH.last=last;
+if(fence===undefined)delete CH.khRestFence;else CH.khRestFence=fence;
+}
+SAVE.t=t;return false;
 }
 function khFixClassLabels(save) {
 const old = {甲士:'warrior', 祝卫:'paladin', 射师:'hunter', 游侠:'rogue', 巫祝:'priest', 方士:'mage'};
@@ -70425,6 +70442,7 @@ for(const ch of save.chars){
 need(obj(ch)&&str(ch.id)&&/^[a-zA-Z0-9_-]+$/.test(ch.id)&&!reserved(ch.id)&&!ids.has(ch.id),'角色编号异常');ids.add(ch.id);
 need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业异常');
 need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
+if(ch.khRestFence!==undefined)need(time(ch.khRestFence),'休息时间异常');
 if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestCap(ch)),'休息经验异常');
 if(ch.khSagaSeen!==undefined)need(int(ch.khSagaSeen,0,W?.life?.serial??0),'见闻阅读位置异常');
 equipment(ch.eq,ch.cls,ch.lv);
@@ -71012,7 +71030,7 @@ return keys;
 }
 async function kcSig(save){
 const {khRev,t,chars,...rest}=save;
-return kh64(await khDigest(khBytes(JSON.stringify({...rest,chars:chars.map(({last,...x})=>x)}))));
+return kh64(await khDigest(khBytes(JSON.stringify({...rest,chars:chars.map(({last,khRestFence,...x})=>x)}))));
 }
 function kcValid(){
 if(KC.leaving||khOtherSave()||localStorage.getItem(KC_META)!==KC.source)
@@ -71113,7 +71131,7 @@ return profile;
 }
 function kcTravelFree(save){
 const {khRev,t,chars,...data}=save;
-return {...data,chars:chars.map(({last,...c})=>{
+return {...data,chars:chars.map(({last,khRestFence,...c})=>{
 if(!['bell','sun'].includes(c.southV1?.zone))return c;
 return {...kcChapterProfile(c),town:c.southV1.zone,zone:c.zone,khWayBack:c.khWayBack}
 })}
@@ -71121,7 +71139,7 @@ return {...kcChapterProfile(c),town:c.southV1.zone,zone:c.zone,khWayBack:c.khWay
 function kcProgressText(save){
 const {khRev,t,cur,soc,chars,...data}=save;
 return JSON.stringify({...data,chars:chars.map(c=>{
-const {last,day,seen,soc,khSagaSeen,guild,khRel,ksSoc,...profile}=kcChapterProfile(c);
+const {last,khRestFence,day,seen,soc,khSagaSeen,guild,khRel,ksSoc,...profile}=kcChapterProfile(c);
 if(guild){
 const {log,ev,app,gd,pd,inv,chronicle,khBonds,auto,aff,...g}=guild;
 profile.guild={...g,pending:auto?.pending,week:auto?.week,rule:auto?.rule,
@@ -71303,8 +71321,7 @@ KC.wait=Math.min(gap,left);KC.idleWait=!changed;
 kcMessage('本机已保存 · 等待同步');return;
 }
 if(khDiskFailed){
-save.t=Date.now();
-if(CH&&save.chars[save.cur])save.chars[save.cur].last=save.t;
+khStampOnline(save,CH&&save.chars[save.cur]);
 }
 kcMessage('正在加密上传…');
 await kcPut(keys,list,save,state,raw,keep);
@@ -71778,8 +71795,7 @@ if(KH_AUTO_BUSY){tip.textContent='公会正在结算，请稍后导出';return}
 btn.disabled=true;
 try{
 const copy=JSON.parse(JSON.stringify(SAVE));
-copy.t=Date.now();
-if(CH&&copy.chars[copy.cur])copy.chars[copy.cur].last=copy.t;
+khStampOnline(copy,CH&&copy.chars[copy.cur]);
 await khBackupFile(copy);
 tip.textContent='请收好下载的未加密备份'
 }catch{tip.textContent='备份未导出，请保留页面并重试'}
@@ -97924,10 +97940,17 @@ const DawnStory=d=>{
     const k=east?'crystal':'pit';
     return {...main(east?'东路 · 借晶母的力':'西路 · 让铁钩打开牢门',s.props[k]?'取走证据':east?'靠近矿壳，引晶刺再横移':'站在吊笼前，飞钩甩出时侧闪',W,lure(k)),id:east?'east':'west'}
   }
+  // 章末在练级目标旁提供已解锁的委托。选择与交付仍由玩家决定。
+  function practiceSide(){
+    if(d.zone!==W||s.i!==21||ch.lv<8||ch.lv>=10||s.track)return;
+    const order=ch.lv===9?['fordHunt','northBoat','pillar','rope']:['rope','pillar','northBoat'];
+    for(const id of order)if(!cleared(index[id]))return index[id]
+  }
   function log(){
     const rows=s.i===12&&!sub()&&!basin?.next()?[routeRow(false),routeRow(true)]:[task()];
     const sides=sideList.filter(a=>visible(a)&&known(a)).map(sideTask);
-    const priority=a=>a.done?4:a.id===s.track?0:a.zone===d.zone?1:2;
+    const suggestion=practiceSide();
+    const priority=a=>a.done?4:a.id===s.track||a.id===suggestion?.id?0:a.zone===d.zone?1:2;
     for(const z of Object.keys(DT.maps))if(s.visits[z])for(const a of relics(z))if(s.found[a.id])sides.push(discovered(a));
     return rows.concat(sides.sort((a,b)=>priority(a)-priority(b)),archive())
   }
@@ -97997,7 +98020,16 @@ const DawnStory=d=>{
     return {zone:W,at:{x:best.x,y:best.y},mob:best.mob,lv:best.lv,name:best.name,id:best.id}
   }
   function practice(level){
-    const a=hunting();return {...main('历练至 '+level+' 级',a?(ch.lv===9&&!cleared(index.fordHunt)?'行记可选「北汊清障」，或猎'+a.name:'附近有'+a.name+'，或在行记选支线'):'到附近事件接委托，亦可猎兽',W,a?.at||point(ch.lv<6?'river':ch.lv<8?'cult':'arch')),practice:true}
+    const a=hunting(),side=practiceSide();
+    // 全自动远程在可开火的一侧停步，避开普通怪的近身警戒圈。手动与指定巡猎仍按原目标走。
+    if(a&&level===10&&ch.lv>=8&&!s.track&&d.nativeGame?.auto&&!CLS[ch.cls].auto?.melee){
+      const k=22/Math.max(22,dist(p,a.at));
+      const at={x:a.at.x+(p.x-a.at.x)*k,y:a.at.y+(p.y-a.at.y)*k};
+      if(DT.clear(W,a.at,at))a.at=at
+    }
+    const desc=side?'行记可选「'+side.title+'」'+(a?'，或猎'+a.name:''):
+      a?'附近有'+a.name+'，或在行记选支线':'到附近事件接委托，亦可猎兽';
+    return {...main('历练至 '+level+' 级',desc,W,a?.at||point(ch.lv<6?'river':ch.lv<8?'cult':'arch')),practice:true}
   }
   function info(){return {...objective(),hint:hint(),actions:d.fight.info().dead?[]:actions()}}
   function interact(id){
@@ -104501,9 +104533,19 @@ const QStory=(()=>{
   const targets=g.units.filter(e=>e.alive&&e.team===1&&!e.reset&&!e.elite&&!e.sumBy&&
     e.lv<=p.lv+2&&e.lv>=p.lv-2&&near(p,e)>85&&Math.hypot(e.x-o.ax,e.y-o.ay)<=o.r&&
     QNear(e.x,e.y).id===q.id).sort((a,b)=>near(p,a)-near(p,b));
-  for(const e of targets.slice(0,4)){
+  const candidates=targets.slice(0,4);
+  for(const e of candidates){
     if(!QGeo.clear(p.x,p.y,e.x,e.y)&&!QGeo.path(p.x,p.y,e.x,e.y).length)continue;
     QL.nav(e,'附近的'+e.def.n,65);
+    if(q.road)return
+  }
+  // 贴墙时脚点可能接不上寻路网格。只沿直通的短路走出一格，交还全自动选怪。
+  if(!candidates.length)return;
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,x=p.x+32*Math.cos(a),y=p.y+32*Math.sin(a);
+    if(Math.hypot(x-o.ax,y-o.ay)>o.r||QNear(x,y).id!==q.id||!QGeo.clear(p.x,p.y,x,y))continue;
+    if(!candidates.some(e=>QGeo.path(x,y,e.x,e.y).length))continue;
+    QL.nav({x,y},'绕开障碍',6);
     if(q.road)return
   }
  }

@@ -101,6 +101,70 @@ async function run({fac}){
   assert(paths>=30,'只验证了 '+paths+' 条寻路');
   console.log(fac,paths,'条寻路，满包交付、15 个首领提示、休息额度、双阵营 16/19/29/39 级任务和防重奖通过')
 }
+async function southPractice({fac}){
+  Date.now=()=>1798500000000;Math.random=MRND=mkRng(5019);
+  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  const ch=newChar(fac,FAC[fac].races[0],'mage','北汊');ch.lv=8;lvLearn(ch);
+  assert(addChar(ch));enterCity();for(let i=0;i<32;i++)await Promise.resolve();
+  Object.assign(ch.southV1.story,{i:21,part:0,track:''});
+  South.enter('waste',DT.maps.waste.points.north);
+  const d=G.pine,s=d.state.story,story=d.story;
+  const first=()=>story.log().find(a=>a.type==='side'&&!a.done);
+  const check=id=>{
+    const q=story.info(),a=first();
+    assert(q.practice&&q.id==='main'&&!s.track);
+    assert.equal(a.id,id);assert(q.desc.includes(a.title));assert(q.desc.length<=30);
+  };
+  check('rope');
+  khSetMode(0);const quarry=story.info().at;
+  khSetMode(2);const stand=story.info().at;
+  assert(DT.clear('waste',quarry,stand));
+  assert(Math.abs(dDist(stand,quarry)-Math.min(22,dDist(d.p,quarry)))<.01);
+  khSetMode(1);assert.equal(dDist(story.info().at,quarry),0);
+  ch.lv=9;check('fordHunt');
+  s.steps.fordHunt=1;check('northBoat');
+  assert(story.track('pillar'));assert.equal(story.info().id,'pillar');
+  assert.equal(first().id,'pillar');assert(story.track('main'));
+  s.steps.northBoat=4;check('pillar');
+  s.steps.pillar=4;s.steps.rope=4;
+  assert(story.info().practice);assert(!story.info().desc.includes('「'));
+  assert.equal(ch.xp,0);assert.equal(s.i,21);
+  console.log(fac,'南境历练推荐、主动选择和已领排除通过');
+}
+// 定点回归，不计入全程耗时。石门边缘可以站立，但起点可能接不上绕障网格。
+async function gateHunt(){
+  Date.now=()=>1798500000000;Math.random=MRND=mkRng(5019);
+  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  localStorage.setItem('kh_party05_tut_field','1');
+  const ch=newChar('seal','human','hunter','巡泽');ch.lv=15;lvLearn(ch);
+  assert(addChar(ch));enterCity();for(let i=0;i<32;i++)await Promise.resolve();
+  assert(await Journey.warp('marsh'));
+  Object.assign(QL.state,{main:12,part:0,track:'',mates:true,mateClass:'hunter'});
+  const at={x:427,y:-1132};
+  const start=()=>{QL.setup('gate',at);khSetMode(2);assert.equal(dist(G.player,at),0)};
+  const sample=t=>{G.t=t;G.tick=Math.round(t/TICK);QStory.tick(G)};
+  for(const mode of [0,1]){
+    start();khSetMode(mode);sample(1);sample(46);assert(!G.ql.road&&!G.ql.huntWait)
+  }
+  start();sample(1);sample(45);assert(!G.ql.road);
+  sample(46);assert(G.ql.road,'双环石门停滞后没有恢复寻路');
+  assert.equal(dist(G.player,at),0,'不能瞬移脱困');
+  let prev=at;
+  for(const p of G.ql.road){
+    assert(QGeo.clear(prev.x,prev.y,p.x,p.y));assert.equal(QNear(p.x,p.y).id,'gate');prev=p
+  }
+  G.input.mx=1;NOW+=TICK;tickG(G);assert(!G.ql.road&&G.manual,'摇杆必须能接管');
+  // 从同一落脚点重新走实际帧，不点任务，不自动切换猎场。
+  start();let kills=0;
+  for(let i=0;i<120/TICK;i++){
+    NOW+=TICK;tickG(G);
+    for(const e of G.ev)if(e.k==='kill'&&!e.sum)kills++;
+    metaEvents();drainEvents(G);G.ev.length=0;if(!(G.tick%6))slowTick();
+    assert(G.player.alive&&G.ql.id==='gate'&&!G.ql.sub&&!KH_FAULT.open)
+  }
+  assert(kills>=2,'双环石门 120 秒仅击杀 '+kills+' 只');
+  console.log('双环石门 15 级猎人无脚本换场，120 秒击杀 '+kills+' 只，手动、基础自动、等待与摇杆接管通过')
+}
 async function survival(){
   Date.now=()=>1798500000000;boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
   localStorage.setItem('kh_party05_tut_field','1');
@@ -125,5 +189,5 @@ async function survival(){
   }
   console.log('蛇谷两系法师、猎人，18/19 级双种子 12 组全部击杀且零死亡')
 }
-(async()=>{for(const fac of ['seal','star'])await sandbox(run,{fac});await sandbox(survival)})()
+(async()=>{for(const fac of ['seal','star']){await sandbox(run,{fac});await sandbox(southPractice,{fac})}await sandbox(survival);await sandbox(gateHunt)})()
  .catch(e=>{console.error(e.stack);process.exitCode=1});

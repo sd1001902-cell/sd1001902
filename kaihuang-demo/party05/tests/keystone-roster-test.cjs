@@ -165,8 +165,17 @@ function test(mode){
       action(/去待领取/)();check.ok(!G&&CH.khStash.length);action(/返回背包/);return;
     }
     if(mode==='change'){
-      clear();const before=CH.keystone.lv,now=Date.now();Date.now=()=>now+7*86400000;
-      action(/下一把/)();action(/收下/)();check.ok(!G&&q().kind==='ks');check.equal(CH.keystone.lv,before-1);return;
+      clear();
+      const before=CH.keystone.lv,now=Date.now(),resultButtons=buttons;
+      const rewards=()=>JSON.stringify([CH.gold,CH.bag,CH.khStash,CH.kills,CH.xp]);
+      const paid=rewards();
+      check.equal(CH.lv,LV_CAP);check.equal(before,12);
+      Date.now=()=>now+7*86400000;
+      action(/下一把/)();
+      check.equal(buttons,resultButtons,'满级跨周直返集合石，不应出现离线领奖弹窗');
+      check.ok(!G&&q().kind==='ks');check.equal(CH.keystone.lv,before-1);
+      check.equal(khRestLeft(CH),0);check.equal(rewards(),paid,'跨周不能额外发奖');
+      saved();return;
     }
     const first=G.ks.lv;
     for(let i=0;i<5;i++){

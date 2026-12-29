@@ -86,4 +86,51 @@ async function run(){
  }
  console.log('通过 · 5 种手机尺寸及旋转布局，蓝条和标记均在经验条内，避开摇杆、技能与生命条');
 }
-sandbox(run).catch(e=>{console.error(e.stack);process.exitCode=1});
+// 用实际选择角色、登录、保存及重读流程验证，单测 idleCalc 无法发现后续保存把 last 写早。
+async function rollback(){
+ const hour=3600e3,at=1798500000000;
+ let now=at;
+ Date.now=()=>now;boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+ assert(addChar(newChar('seal','human','warrior','留守')));
+ const c=newChar('seal','human','hunter','归途');c.lv=15;assert(addChar(c));
+ const disk=()=>JSON.parse(localStorage.getItem(SAVE_KEY));
+ async function login(h,expected){
+  now=at+h*hour;
+  toTitle();loadGame();toTitle();
+  $('#slots').children[1].onclick();$('#tgo').onclick();
+  for(let i=0;i<32;i++)await Promise.resolve();
+  assert.equal(CH.id,c.id);assert.equal(khRestLeft(CH),expected,'同一段离线时间不能再次结算');
+  const save=disk();
+  assert.equal(save.t,now,'存档时间仍为本次保存时刻');
+  assert.equal(save.chars[0].last,at,'不改其他角色的休息时间');
+  assert.equal(save.chars[1].khRestXp,expected);
+  assert(khCheckImport(save));
+ }
+ const half=Math.round(xpNeed(15)/2);
+ await login(8,half);
+ await login(7,half);
+ assert.equal(disk().chars[1].last,at+8*hour,'回拨登录不能改早已结算时间');
+ khSuspendGame();assert.equal(disk().chars[1].last,at+8*hour);khResumeGame();
+ await login(8,half);
+ await login(-48,half);await login(8,half);
+ const later=half+Math.round(xpNeed(15)/16);
+ await login(9,later);
+ // 同周回拨后不能重领。误快两周则从校正时间重新计，恢复原时刻也不补发两周。
+ await login(9-14*24,later);
+ const corrected=later+Math.round(xpNeed(15)/16);
+ await login(10-14*24,corrected);await login(9,corrected);
+ assert(!Object.hasOwn(CH,'khRestFence'));
+ await login(80,Math.round(xpNeed(15)*1.5));
+ assert.equal(CH.xp,0);assert.equal(CH.kills,0);assert.equal(CH.gold,0);
+ // 写盘失败时只截获导出快照，不产生文件，也不改内存时钟。
+ now-=hour;
+ const write=localStorage.setItem;
+ localStorage.setItem=()=>{throw Error('空间不足')};
+ assert.equal(saveGame(),false);localStorage.setItem=write;
+ let backup;khBackupFile=async copy=>{backup=copy};
+ await $('#khRescueFile').onclick();
+ assert.equal(backup.t,now);assert.equal(backup.chars[1].last,at+80*hour);
+ assert.equal(backup.chars[0].last,at);assert.equal(SAVE.t,at+80*hour);
+ console.log('通过 · 回拨后重复登录、后台保存、跨号隔离、恢复计时、超长离线封顶与应急导出');
+}
+sandbox(run).then(()=>sandbox(rollback)).catch(e=>{console.error(e.stack);process.exitCode=1});

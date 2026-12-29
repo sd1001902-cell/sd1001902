@@ -24,7 +24,7 @@ async function kcKeys(code){
 async function kcSig(save){
   // 仅忽略本地修订号和保存时钟。装备、公会结算、任务、坐骑、周进度等都参与比较。
   const {khRev,t,chars,...rest}=save;
-  return kh64(await khDigest(khBytes(JSON.stringify({...rest,chars:chars.map(({last,...x})=>x)}))));
+  return kh64(await khDigest(khBytes(JSON.stringify({...rest,chars:chars.map(({last,khRestFence,...x})=>x)}))));
 }
 function kcValid(){
   if(KC.leaving||khOtherSave()||localStorage.getItem(KC_META)!==KC.source)
@@ -131,7 +131,7 @@ function kcChapterProfile(c){
 }
 function kcTravelFree(save){
   const {khRev,t,chars,...data}=save;
-  return {...data,chars:chars.map(({last,...c})=>{
+  return {...data,chars:chars.map(({last,khRestFence,...c})=>{
     if(!['bell','sun'].includes(c.southV1?.zone))return c;
     return {...kcChapterProfile(c),town:c.southV1.zone,zone:c.zone,khWayBack:c.khWayBack}
   })}
@@ -139,7 +139,7 @@ function kcTravelFree(save){
 function kcProgressText(save){
   const {khRev,t,cur,soc,chars,...data}=save;
   return JSON.stringify({...data,chars:chars.map(c=>{
-    const {last,day,seen,soc,khSagaSeen,guild,khRel,ksSoc,...profile}=kcChapterProfile(c);
+    const {last,khRestFence,day,seen,soc,khSagaSeen,guild,khRel,ksSoc,...profile}=kcChapterProfile(c);
     if(guild){
       const {log,ev,app,gd,pd,inv,chronicle,khBonds,auto,aff,...g}=guild;
       profile.guild={...g,pending:auto?.pending,week:auto?.week,rule:auto?.rule,
@@ -333,8 +333,7 @@ async function kcSyncRound(keep,automatic=false){
   }
   if(khDiskFailed){
     // 补上内存里的存档时间，避免重开后再次累计已领过的休息经验。
-    save.t=Date.now();
-    if(CH&&save.chars[save.cur])save.chars[save.cur].last=save.t;
+    khStampOnline(save,CH&&save.chars[save.cur]);
   }
   kcMessage('正在加密上传…');
   await kcPut(keys,list,save,state,raw,keep);

@@ -711,10 +711,17 @@ const DawnStory=d=>{
     const k=east?'crystal':'pit';
     return {...main(east?'东路 · 借晶母的力':'西路 · 让铁钩打开牢门',s.props[k]?'取走证据':east?'靠近矿壳，引晶刺再横移':'站在吊笼前，飞钩甩出时侧闪',W,lure(k)),id:east?'east':'west'}
   }
+  // 章末在练级目标旁提供已解锁的委托。选择与交付仍由玩家决定。
+  function practiceSide(){
+    if(d.zone!==W||s.i!==21||ch.lv<8||ch.lv>=10||s.track)return;
+    const order=ch.lv===9?['fordHunt','northBoat','pillar','rope']:['rope','pillar','northBoat'];
+    for(const id of order)if(!cleared(index[id]))return index[id]
+  }
   function log(){
     const rows=s.i===12&&!sub()&&!basin?.next()?[routeRow(false),routeRow(true)]:[task()];
     const sides=sideList.filter(a=>visible(a)&&known(a)).map(sideTask);
-    const priority=a=>a.done?4:a.id===s.track?0:a.zone===d.zone?1:2;
+    const suggestion=practiceSide();
+    const priority=a=>a.done?4:a.id===s.track||a.id===suggestion?.id?0:a.zone===d.zone?1:2;
     for(const z of Object.keys(DT.maps))if(s.visits[z])for(const a of relics(z))if(s.found[a.id])sides.push(discovered(a));
     return rows.concat(sides.sort((a,b)=>priority(a)-priority(b)),archive())
   }
@@ -784,7 +791,16 @@ const DawnStory=d=>{
     return {zone:W,at:{x:best.x,y:best.y},mob:best.mob,lv:best.lv,name:best.name,id:best.id}
   }
   function practice(level){
-    const a=hunting();return {...main('历练至 '+level+' 级',a?(ch.lv===9&&!cleared(index.fordHunt)?'行记可选「北汊清障」，或猎'+a.name:'附近有'+a.name+'，或在行记选支线'):'到附近事件接委托，亦可猎兽',W,a?.at||point(ch.lv<6?'river':ch.lv<8?'cult':'arch')),practice:true}
+    const a=hunting(),side=practiceSide();
+    // 全自动远程在可开火的一侧停步，避开普通怪的近身警戒圈。手动与指定巡猎仍按原目标走。
+    if(a&&level===10&&ch.lv>=8&&!s.track&&d.nativeGame?.auto&&!CLS[ch.cls].auto?.melee){
+      const k=22/Math.max(22,dist(p,a.at));
+      const at={x:a.at.x+(p.x-a.at.x)*k,y:a.at.y+(p.y-a.at.y)*k};
+      if(DT.clear(W,a.at,at))a.at=at
+    }
+    const desc=side?'行记可选「'+side.title+'」'+(a?'，或猎'+a.name:''):
+      a?'附近有'+a.name+'，或在行记选支线':'到附近事件接委托，亦可猎兽';
+    return {...main('历练至 '+level+' 级',desc,W,a?.at||point(ch.lv<6?'river':ch.lv<8?'cult':'arch')),practice:true}
   }
   function info(){return {...objective(),hint:hint(),actions:d.fight.info().dead?[]:actions()}}
   function interact(id){

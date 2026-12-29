@@ -43,7 +43,7 @@ function compile() {
       get town(){return khTownField(G)&&G.pine.zone},get paused(){return PAUSED},
       get game(){return G}, get screen(){return SCREEN},
       close(){PAUSED=false;uiShow('')},
-      write:saveGame, kcProgressText, kcScene, khTownBusy, khCityQuiet,
+      select:pickChar, write:saveGame, kcProgressText, kcScene, khTownBusy, khCityQuiet,
       beginRest(){khPaintMode='play';PERF.active=0},
       visit(id){pickChar(id);G=null;uiShow('city')},
       kun(){khKunDialog(()=>{})},
@@ -581,6 +581,21 @@ async function storage(){
   console.log('通过 · 旧标签拦截、主档写满云端续存、同步信息回滚、副本不足仍保留主档');
 }
 
+async function clockRescue(){
+  const {a,b}=await fixture();
+  a.select(0);assert.ok(a.write());await a.sync();
+  const settled=a.last,other=a.save.chars[1].last;
+  a.advance(-3600000);a.store.fail=key;
+  assert.equal(a.change(901),false);
+  await a.sync();await b.sync();
+  const peer=b.reopen();
+  assert.equal(peer.gold,901);
+  assert.equal(peer.save.t,settled-3600000);
+  assert.equal(peer.save.chars[0].last,settled,'云端补传不能改早休息结算时间');
+  assert.equal(peer.save.chars[1].last,other);
+  console.log('通过 · 时钟回拨、本机写满后云端接档保留结算时间');
+}
+
 async function separate(){
   const {server,a}=await fixture();
   const raw=a.store.getItem(key), bound=a.store.getItem(meta);
@@ -852,7 +867,7 @@ async function throttle(){
   console.log('通过 · 野外自动 60 秒 0 次、90 秒 1 次，回城、聊天 5 分钟、后台与立即同步');
 }
 async function run(){
-  for(const test of [longHistory,handoff,prompts,away,throttle,roundTrip,eightSlots,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
+  for(const test of [longHistory,handoff,prompts,away,throttle,roundTrip,eightSlots,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,clockRescue,separate,cosmeticTransfer,offlineJourney])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
 if(require.main===module){

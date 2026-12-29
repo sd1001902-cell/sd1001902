@@ -76,11 +76,25 @@ function khWriteDisk(retry=false){
   try{kcWritten()}catch(e){try{kcFail(e)}catch{}}
   return true;
 }
+// t 是写入时刻。小幅校时保留已结算的 last。误快至少两周时从校正时刻重计，避免长期冻结。
+function khStampOnline(save,ch){
+  save.t=Date.now();
+  if(!ch)return;
+  if(ch.last-save.t>=14*86400000){
+    ch.khRestFence=Math.max(ch.khRestFence||0,ch.last);
+    ch.last=save.t;
+  }else if(!Number.isFinite(ch.last)||ch.last<save.t)ch.last=save.t;
+  if(ch.khRestFence<=save.t)delete ch.khRestFence;
+}
 function saveGame(){
-  const last=CH?.last,t=SAVE.t;
-  if(CH)CH.last=Date.now();SAVE.t=Date.now();
+  const last=CH?.last,fence=CH?.khRestFence,t=SAVE.t;
+  khStampOnline(SAVE,CH);
   if(khWriteDisk())return true;
-  if(CH)CH.last=last;SAVE.t=t;return false;
+  if(CH){
+    CH.last=last;
+    if(fence===undefined)delete CH.khRestFence;else CH.khRestFence=fence;
+  }
+  SAVE.t=t;return false;
 }
 
 // 旧首杀名单记录的是当时的中文职业名。旧申请和 AI 聊天也有少数模板保存了填好的文字。

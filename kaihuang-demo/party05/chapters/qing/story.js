@@ -340,9 +340,19 @@ const QStory=(()=>{
   const targets=g.units.filter(e=>e.alive&&e.team===1&&!e.reset&&!e.elite&&!e.sumBy&&
     e.lv<=p.lv+2&&e.lv>=p.lv-2&&near(p,e)>85&&Math.hypot(e.x-o.ax,e.y-o.ay)<=o.r&&
     QNear(e.x,e.y).id===q.id).sort((a,b)=>near(p,a)-near(p,b));
-  for(const e of targets.slice(0,4)){
+  const candidates=targets.slice(0,4);
+  for(const e of candidates){
     if(!QGeo.clear(p.x,p.y,e.x,e.y)&&!QGeo.path(p.x,p.y,e.x,e.y).length)continue;
     QL.nav(e,'附近的'+e.def.n,65);
+    if(q.road)return
+  }
+  // 贴墙时脚点可能接不上寻路网格。只沿直通的短路走出一格，交还全自动选怪。
+  if(!candidates.length)return;
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,x=p.x+32*Math.cos(a),y=p.y+32*Math.sin(a);
+    if(Math.hypot(x-o.ax,y-o.ay)>o.r||QNear(x,y).id!==q.id||!QGeo.clear(p.x,p.y,x,y))continue;
+    if(!candidates.some(e=>QGeo.path(x,y,e.x,e.y).length))continue;
+    QL.nav({x,y},'绕开障碍',6);
     if(q.road)return
   }
  }

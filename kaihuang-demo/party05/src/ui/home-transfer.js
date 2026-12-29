@@ -199,8 +199,7 @@ function csInit(){
     try{
       // 本机主档可能落后。只给导出的内存快照标记时间，不改游戏时钟或在线进度。
       const copy=JSON.parse(JSON.stringify(SAVE));
-      copy.t=Date.now();
-      if(CH&&copy.chars[copy.cur])copy.chars[copy.cur].last=copy.t;
+      khStampOnline(copy,CH&&copy.chars[copy.cur]);
       await khBackupFile(copy);
       tip.textContent='请收好下载的未加密备份'
     }catch{tip.textContent='备份未导出，请保留页面并重试'}

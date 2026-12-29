@@ -663,7 +663,12 @@ function khDecideRoll(ch,r,choice,random=MRND) {
 /* —— 休息经验。进入游戏、从后台唤醒时结算，不调用升级、掉落或货币接口。 —— */
 function idleCalc(ch, now) {
   if(!Number.isFinite(now)||!Number.isFinite(ch.last)||now<=ch.last)return null;
-  const h=Math.min(KH_REST_MAX_H,(now-ch.last)/3600e3);
+  // 远期误差纠正后再跳回旧时间，只算上次结算点以后的部分。
+  let from=ch.last;
+  if(now>=ch.khRestFence){
+    from=Math.max(from,ch.khRestFence);delete ch.khRestFence;
+  }
+  const h=Math.min(KH_REST_MAX_H,(now-from)/3600e3);
   ch.last=now;
   if(ch.lv>=LV_CAP){delete ch.khRestXp;return null}
   const before=khRestLeft(ch),cap=khRestCap(ch);
