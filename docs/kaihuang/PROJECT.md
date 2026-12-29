@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`37440dd9`](https://github.com/sd1001902-cell/sd1001902/commit/37440dd9b16045f198e051d706abaa97c2fe10af)。05 入口最近改动 [`37440dd9`](https://github.com/sd1001902-cell/sd1001902/commit/37440dd9b16045f198e051d706abaa97c2fe10af)，文件哈希 `0abc0237a6056f2f9ac60b0bc631cc1d647ca716`。
+最近游戏提交 2026-12-30 · [`01e91d74`](https://github.com/sd1001902-cell/sd1001902/commit/01e91d740b00726df75e0268e3542da3c0565a45)。05 入口最近改动 [`01e91d74`](https://github.com/sd1001902-cell/sd1001902/commit/01e91d740b00726df75e0268e3542da3c0565a45)，文件哈希 `e618a7cecf116200772f3637ed3e84cb8058f958`。
 
 05 源码共 633 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 52](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 35](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 用户试过左下角新范围后要求往右边上边扩一点点，HUD.joyPad 从 40 改到 64，约占手机屏幕一成四，其余规矩不变。
+本次设计记录 · 用户点名把近战够得着的距离加 35%–40%，MELEE&#95;R 从 52 改到 76，量法同远程射程，65 变 89，玩家、队友和竞技场对手一起生效，原地范围技和怪物距离不动。
 <!-- /kh:auto -->
 
 ## 人物与时装 · 2026-12-30
