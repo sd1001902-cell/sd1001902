@@ -1,5 +1,5 @@
 {
-"title": "全面测试 asset-x2,ui2-q3,field3-d3",
+"title": "全面测试 raid-p2q2,field3-d2,pad-g2",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,204 +8,188 @@
 },
 "tasks": [
 {
-"name": "asset-x2__a",
+"name": "raid-p2q2__t_yong_mag21_844",
 "kind": "py",
-"file": "asset-x2/fz.py",
+"file": "raid-p2q2/mech.py",
 "args": [
-"2",
-"bell,pine,waste,m:bridge,m:bay,m:sub#0,youshan,zhuolu,youshan:s10",
-"snd"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-x2"
-}
-},
-{
-"name": "asset-x2__b",
-"kind": "py",
-"file": "asset-x2/fz.py",
-"args": [
-"2",
-"youshan,zhuolu,youshan:s10"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-x2"
-}
-},
-{
-"name": "asset-x2__c",
-"kind": "py",
-"file": "asset-x2/fz.py",
-"args": [
-"0",
-"youshan,zhuolu,youshan:s10"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-x2"
-}
-},
-{
-"name": "asset-x2__d",
-"kind": "py",
-"file": "asset-x2/fz.py",
-"args": [
-"2",
-"youshan,youshan:s10"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-x2"
-}
-},
-{
-"name": "asset-x2__e",
-"kind": "py",
-"file": "asset-x2/fz.py",
-"args": [
-"0",
-"zhuolu,youshan:s10"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-x2"
-}
-},
-{
-"name": "asset-x2__f",
-"kind": "py",
-"file": "asset-x2/fz.py",
-"args": [
-"0",
-"youshan,youshan:s10,youshan:s03,youshan:s10,youshan:s12"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-x2"
-}
-},
-{
-"name": "asset-x2__g",
-"kind": "py",
-"file": "asset-x2/fz.py",
-"args": [
+"t_yong",
 "1",
-"zhuolu,youshan:s10,zhuolu:g08,youshan:s05,m:bridge,youshan:s10"
+"mage",
+"2",
+"844",
+"390",
+"1"
 ],
-"sec": 60,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-x2"
+"KH_JOB": "raid-p2q2"
 }
 },
 {
-"name": "ui2-q3__ks",
+"name": "raid-p2q2__t_taotie_rog11_844",
 "kind": "py",
-"file": "ui2-q3/flow2.py",
+"file": "raid-p2q2/mech.py",
 "args": [
-"ks"
+"t_taotie",
+"1",
+"rogue",
+"1",
+"844",
+"390",
+"1"
 ],
-"sec": 170,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q3"
+"KH_JOB": "raid-p2q2"
 }
 },
 {
-"name": "ui2-q3__bg",
+"name": "raid-p2q2__tq_xiqu_hun11_844",
 "kind": "py",
-"file": "ui2-q3/flow2.py",
+"file": "raid-p2q2/mech.py",
 "args": [
-"bg"
+"tq_xiqu",
+"1",
+"hunter",
+"1",
+"844",
+"390",
+"1"
 ],
-"sec": 90,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q3"
+"KH_JOB": "raid-p2q2"
 }
 },
 {
-"name": "ui2-q3__meter",
+"name": "raid-p2q2__tq_kunpeng_war21_844",
 "kind": "py",
-"file": "ui2-q3/extra2.py",
+"file": "raid-p2q2/mech.py",
 "args": [
-"meter"
+"tq_kunpeng",
+"1",
+"warrior",
+"2",
+"844",
+"390",
+"1"
 ],
-"sec": 50,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q3"
+"KH_JOB": "raid-p2q2"
 }
 },
 {
-"name": "ui2-q3__wipe5",
+"name": "raid-p2q2__tq_xiangliu_pri21_844",
 "kind": "py",
-"file": "ui2-q3/extra2.py",
+"file": "raid-p2q2/mech.py",
 "args": [
-"wipe5"
+"tq_xiangliu",
+"1",
+"priest",
+"2",
+"844",
+"390",
+"1"
 ],
-"sec": 50,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q3"
+"KH_JOB": "raid-p2q2"
 }
 },
 {
-"name": "ui2-q3__paldel",
+"name": "raid-p2q2__tq_chen_pal21_844",
 "kind": "py",
-"file": "ui2-q3/extra2.py",
+"file": "raid-p2q2/mech.py",
 "args": [
-"paldel"
+"tq_chen",
+"1",
+"paladin",
+"2",
+"844",
+"390",
+"1"
 ],
-"sec": 40,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q3"
+"KH_JOB": "raid-p2q2"
 }
 },
 {
-"name": "ui2-q3__walk",
+"name": "field3-d2__c_youshan",
 "kind": "py",
-"file": "ui2-q3/extra2.py",
+"file": "field3-d2/contrast.py",
 "args": [
-"walk"
+"youshan"
 ],
-"sec": 110,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q3"
+"KH_JOB": "field3-d2"
 }
 },
 {
-"name": "ui2-q3__shops",
+"name": "field3-d2__c_zhuolu",
 "kind": "py",
-"file": "ui2-q3/extra2.py",
+"file": "field3-d2/contrast.py",
 "args": [
-"shops"
+"zhuolu"
 ],
-"sec": 40,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q3"
+"KH_JOB": "field3-d2"
 }
 },
 {
-"name": "field3-d3__bright",
+"name": "field3-d2__c_marsh",
 "kind": "py",
-"file": "field3-d3/chk5.py",
-"args": [],
-"sec": 70,
+"file": "field3-d2/contrast.py",
+"args": [
+"marsh"
+],
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-d3"
+"KH_JOB": "field3-d2"
+}
+},
+{
+"name": "field3-d2__c_waste",
+"kind": "py",
+"file": "field3-d2/contrast.py",
+"args": [
+"waste"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-d2"
+}
+},
+{
+"name": "pad-g2__guild2_1180",
+"kind": "py",
+"file": "pad-g2/pair.py",
+"args": [
+"1180",
+"820",
+"guild2",
+"2",
+"kc"
+],
+"sec": 130,
+"webkit": true,
+"limit": 900,
+"ver": "n",
+"env": {
+"KH_JOB": "pad-g2"
 }
 }
 ]
