@@ -110,10 +110,9 @@ async function run(){
   assert($('#mbody').innerHTML.includes('行囊'),'应使用正式背包');
   if(g.ql){
    $$('#mtabs .tab')[4].onclick();
-   const body=$('#mbody'),items=body.querySelectorAll('[data-qing-key]');
-   assert(items.some(b=>b.dataset.qingKey===''),'缺少青岚泽主线');
-   assert(items.some(b=>b.dataset.qingKey==='find0'),'缺少水下秘藏');
-   assert(body.innerHTML.includes(QStory.names[QL.state.main]));
+   const body=$('#mbody');
+   assert(body.innerHTML.includes(KhPosts.view('qing',CH).post.name),'任务页缺少当前据点');
+   assert(body.querySelectorAll('[data-qing-tab]').some(b=>b.dataset.qingTab==='water'),'缺少潜水入口');
    body.querySelectorAll('[data-qing-tab]').find(b=>b.dataset.qingTab==='mates').onclick();
    assert.equal(SCREEN,'ql');
    const mates=$('#s-ql').innerHTML;
@@ -157,7 +156,7 @@ async function run(){
   assert.deepEqual(['arena','stone','battle'].map(k=>points[k].n),districts);
   const service=a=>/^(guide-|market$|stone$|arena$|battle$|supplies$|mount$|tower$|tree$|dungeon$|keystone$|plaza$)/.test(a.id)||
     names.includes(a.label)||/城内事务|坐骑|集合石|交易|副本入口|秘境碑/.test(a.label);
-  // 在原地标、居民与接待员脚点分别读取同一套实际交互，检查任务和服务有没有混在一起。
+  // 在原地标、居民与接待员脚点分别读取同一套实际交互，检查服务有没有散到街区里。
   const orig={x:d.p.x,y:d.p.y};
   const at=pt=>{
    d.p.x=pt.x;d.p.y=pt.y;
@@ -168,10 +167,6 @@ async function run(){
   try{
    for(const pt of [...Object.values(points),...locals]){
     assert(!at(pt).some(service),'街区重复提供广场服务 '+(pt.n||pt.name))
-   }
-   const tasks=west?{tower:'chime',battle:'sealPatrol',stone:'stars',port:'grain'}:{plaza:'day',arena:'oath',port:'roots'};
-   for(const [id,quest] of Object.entries(tasks)){
-    assert.equal(at(points[id]).filter(a=>a.id===quest).length,1,'缺少原街区交接 '+quest)
    }
    for(const n of staff){
     const actions=at(Capital.approach(n.kind)).filter(service);
@@ -340,13 +335,14 @@ async function run(){
  };
  const checkMap=()=>{
   const sub=G.ql.sub;
-  const mob=G.units.find(e=>e.mob===(sub?'luoyu':'zhenyuan'));assert(mob);
+  // 水面点发任务的人，水下点另一片地方。
+  const spot=sub?qRegion(G).sites.find(a=>!a.current):qRegion(G).extra.find(a=>a.id==='post');assert(spot);
   tap(HUD.map);
   const canvas=region().querySelector('.ra-frame').querySelector('canvas');
   const b=sub?QDeep.lim:{x0:-QW/2,y0:-QH/2,x1:QW/2,y1:QH/2};
-  for(const type of ['pointerdown','pointerup'])point(canvas,type,(mob.x-b.x0)/(b.x1-b.x0),(mob.y-b.y0)/(b.y1-b.y0));
+  for(const type of ['pointerdown','pointerup'])point(canvas,type,(spot.x-b.x0)/(b.x1-b.x0),(spot.y-b.y0)/(b.y1-b.y0));
   assert.equal(SCREEN,'play');assert(G.ql.road?.length);
-  assert.equal(G.ql.routeLabel,mob.name);
+  assert.equal(G.ql.routeLabel,sub?spot.n:'找'+KhPosts.view('qing',CH).post.npc.name);
   const {x,y}=G.player;
   for(let i=0;i<7;i++)frames();
   assert(Math.hypot(G.player.x-x,G.player.y-y)>2);
@@ -389,16 +385,16 @@ async function run(){
   cycle();villageMap();menu();
   assert.equal(CH.lv,1);const id=CH.id;
   const d=G.pine;
-  d.track();
-  for(let i=0;i<180&&d.trip;i++)frames();
-  assert(!d.trip,'出生点任务应可到达');
-  const intro=d.controls().find(a=>a.id==='main');assert(intro,'缺少开场交互');
-  intro.act();assert.equal(SCREEN,'play','开场对白不遮挡操作');
-  assert(!PAUSED&&d.bubble?.body?.trim()&&d.bubble.body.length<=40,'开场对白应为不暂停的头顶短句');
-  assert.equal(d.state.story.i,1);
+  const first=KhPosts.view('south',CH).post;
+  d.quest.go();
+  for(let i=0;i<300&&SCREEN==='play';i++)frames();
+  assert.equal(SCREEN,'pop','点任务应走到发任务的人面前自动开口');
+  const offer=$('#pbtns').children.find(b=>b.textContent==='接下');assert(offer,'缺少接任务的按钮');offer.onclick();
+  assert.equal(SCREEN,'play');assert(!PAUSED);assert.equal(KhPosts.view('south',CH).phase,'work');
+  d.stop();
   CH.gold+=fac==='seal'?32:56;
   await reload(village);
-  assert.equal(G?.pine?.zone,village);assert.equal(G.pine.state.story.i,1);
+  assert.equal(G?.pine?.zone,village);assert.equal(KhPosts.view('south',CH).phase,'work','接过的任务读档后要还在');assert.equal(KhPosts.view('south',CH).post.id,first.id);
   G.pine.change(capital,'plaza');assert.equal(G?.pine?.zone,capital);frames();inCity();menu();
   const scene=G;
   cycle();await counter();
@@ -415,28 +411,25 @@ async function run(){
   G.pine.gate('marsh');await flush();assert.equal(G?.ql?.id,'bridge','归舟渡未进入南境长桥');
   assert.equal(CH.id,id);assert.equal(snap(CH),saved,'跨章财物或角色发生变化');
   assert.equal(CH.southV1.zone,'waste');
-  assert.equal(QL.state.main,0);assert.equal(QL.state.part,0);
+  assert.equal(KhPosts.view('qing',CH).phase,'offer');assert.equal(KhPosts.state('qing',CH).i,0);
   cycle();checkMap();
   menu();
   await qAction('mates','mate','priest');assert.equal(QL.state.mateClass,'priest');assert(G.ql.ally);QL.close();
   await qAction('mates','mate');assert(!QL.state.mates&&!G.ql.ally);QL.close();
-  for(const choice of [0,0,0,1]){
-   const a=QStory.current(),t=QStory.target();
-   QL.setup(a.area,t.pt);QL.status();QL.guide();await flush();
-   await qClick({choice:String(choice)})
-  }
-  assert.equal(QL.state.main,2);
-  QL.setup('reed',QStory.target().pt);QL.status();QL.guide();await flush();
-  assert(G?.ql?.sub&&G.ql.room===0,'主线第一次潜水');
+  QL.setup('reed',QL.smooth(...QDive.doors[0]));QL.status();
+  const plunge=HUD.ctxOn;assert(plunge?.s.includes('潜入'),'潜口没有按键');plunge.fn();await flush();
+  assert(G?.ql?.sub&&G.ql.room===0,'第一次潜水');
   menu();
   QL.panel('map');region().querySelector('.ra-close').onclick();
   cycle();checkMap();
-  const relic=QStory.more().find(a=>a.key==='find0');
-  QL.setup('sub',relic.pt);QL.status();QStory.track('find0');await qClick({choice:'0'});
-  const disk=verify();assert.equal(disk.qlV1.main,2);assert(disk.qlV1.extras.find0);
+  // 旧物走到跟前捡，头一回给一份小礼。
+  const relic=()=>{QL.setup('sub',QDeep.point(0,371,-249));QL.status();return HUD.ctxOn?.s||''};
+  assert(relic().startsWith('捡起'),'旧物旁没有按键 '+HUD.ctxOn?.s);const purse=CH.gold;HUD.ctxOn.fn();
+  assert(CH.gold>purse);
+  const disk=verify();assert(disk.qlV1.extras.find0);
   await reload('marsh');
-  assert.equal(G?.ql?.id,'sub');assert.equal(G.ql.room,0);assert.equal(QL.state.main,2);
-  const prior=snap(CH);QStory.extra('find0',0,'漂流瓶');assert.equal(snap(CH),prior,'秘藏奖励重复');
+  assert.equal(G?.ql?.id,'sub');assert.equal(G.ql.room,0);
+  assert(!relic().startsWith('捡起'),'捡过的旧物又能捡');
   await qAction('water','rise');assert.equal(G.ql.id,'reed');
   await qAction('water','well','0');assert(G.ql.sub&&G.ql.room===0);
   await qAction('water','rise');
@@ -448,11 +441,12 @@ async function run(){
   const ferrySnap=snap(CH);
   await choose(capital);inCity();await choose('marsh');
   assert.equal(G?.ql?.id,'bridge','传送青岚泽须落在南境长桥');
-  assert(QL.state.extras.find0&&QL.state.main===2);assert.equal(snap(CH),ferrySnap);
+  assert(QL.state.extras.find0);assert.equal(snap(CH),ferrySnap);
   stepTo(18);
   const beforeFerry=snap(CH);
   QL.setup('altar',QL.smooth('altar',410,180));
-  await qAction('journal','xiong');await qClick({choice:'0'});
+  QL.status();assert.match(HUD.ctxOn?.s||'',/凶水泽/,'18 级站在门口应有副本按键');HUD.ctxOn.fn();
+  $('#pbtns').children.find(b=>b.textContent==='进去').onclick();await flush();
   assert(QFerry.active()&&G.dgId==='xiong');assert.equal(G.party.length,5);
   RegionAtlas.open();assert.notEqual(SCREEN,'region','野外地图不能覆盖副本战术地图');
   WorldAtlas.open();assert.notEqual(SCREEN,'world','不能从副本直接传送');
@@ -478,9 +472,8 @@ async function run(){
  assert(dDist(stop,G.pine.p)<1,'离开集合石应回到原位置');
  await choose('zhuolu');assert.equal(G?.zone?.id,'zhuolu');assert.equal(snap(CH),ref);
  cycle();ridgeMap();
- assert(!CH.qlV1&&!CH.southV1.story.i,'旧角色进城不得自动完成新任务');
+ assert(!CH.qlV1,'旧角色进城不得自动完成新任务');
  assert(Journey.canWarp('legacy-wastes')&&Journey.canWarp('legacy-marsh'));
- assert.equal(CH.ridgeV1.main,20);
  const pos={x:G.player.x,y:G.player.y};
  assert(Journey.home());await flush();inCity();
  await choose('resume');assert(G.ridge&&G.zone.id==='zhuolu');
@@ -488,7 +481,7 @@ async function run(){
  assert.equal(snap(CH),ref,'返程不应重置角色');
  verify();
  assert.deepEqual([...seen].sort(),[...DORDER,'surface','depths','youshan','zhuolu'].sort());
- console.log('正式主档 3 角色、两城各十岗、街区任务和渡船往返、老版菜单、9 张区域图与世界图切换、地图手势、传送限制、两层点怪寻路、摇杆接管、重复奖励检查通过');
+ console.log('正式主档 3 角色、两城各十岗、接任务和渡船往返、老版菜单、9 张区域图与世界图切换、地图手势、传送限制、两层点怪寻路、摇杆接管、重复奖励检查通过');
 }
 const marker='/* party05-end */';
 const program=src.replace(marker,()=>';globalThis.done=('+run.toString()+')();'+marker);

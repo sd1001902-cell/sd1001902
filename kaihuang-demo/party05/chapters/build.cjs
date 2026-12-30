@@ -37,7 +37,12 @@ hook('function slowTick() {','if(G.ql)return QL.status();');
 hook('function uiShow(id) {',"if(SCREEN==='region'&&id!=='region')RegionAtlas.leave();");
 hook('function hudMeta() {','if(G?.ql)return QL.hud();');
 hook('function drawMap(c, G, m, big, t) {','if(G.ql)return QL.mini(c,m);');
-hook("function khMountAvailable(g) {","if(g?.ql)return false;");
+// 青岚泽能骑：陆地、桥和浅滩照常，深水和水下自动收起，上岸接着骑。同伴跟着上马。qfloat 由 QL 每拍算好。
+hook('function khRider(g,u){',"if(g?.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)&&!g.khHideMates?'horse':'';if(u.qfloat)return ''}");
+hook('function khRideSpeed(g,u){',"if(g.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)?khRideSpeed(g,g.player):1;if(u.qfloat)return 1}");
+hook('function khMountToggle(g) {',"if(g?.ql&&g.player?.qfloat){toast('水里骑不了，上岸就能骑','mount');return}");
+once("blocked=g.kind==='bg'&&khRideInFight(g);","blocked=g.kind==='bg'&&khRideInFight(g)||!!(g.ql&&g.player.qfloat);");
+once("(blocked?'交战':on?'下马'","(blocked?(g.ql?'水中':'交战'):on?'下马'");
 hook("function drawChatHud(c, G) {","if(G?.ql)QL.show(c);");
 hook('function startJoy(id, p) {','if(G?.ql)QL.cancel();');
 hook("function onDown(e) {","if(G?.ql&&live()&&QL.tap(e))return;");

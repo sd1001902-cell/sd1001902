@@ -18,8 +18,9 @@ node tests/live-youdu-test.cjs index.html
 node tests/live-youdu-browser.cjs index.html
 node tests/live-youdu-browser.cjs index.html --trek
 node tests/live-youdu-browser.cjs index.html --trek --alt
-node tests/ridge-quests.cjs index.html
-node tests/ridge-quests.cjs index.html --alt
+node tests/posts-ridge.cjs index.html youshan hunter
+node tests/posts-ridge.cjs index.html zhuolu warrior
+node tests/posts-ridge-ui.cjs index.html
 ```
 
 截图默认放在系统临时目录。两条救援路线用 28 级临时战士实际跑完 20 条主线与 10 条支线，按游戏时钟推进，未经人工加强伤害。跨版专项另用 `node tests/live-youdu-upgrade.cjs <旧版本05目录>`，旧入口实际完成救人并保存，保留站内存储，注销旧 Worker 后装新版，恢复角色，捎信，再关停回环服务器断网复验。此项只验证已到访地形的离线重开，不验证热更新或真实云账号。

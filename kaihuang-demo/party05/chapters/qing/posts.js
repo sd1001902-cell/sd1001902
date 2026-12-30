@@ -50,7 +50,7 @@ const QPosts=(()=>{
  const gone=()=>G.ql.taken||(G.ql.taken={});
  const patch=j=>spots(j).filter(p=>!(gone()[j.id+':'+p.x]>G.t));
  const nextSpot=j=>patch(j).sort((a,b)=>near(a,G.player)-near(b,G.player))[0]||null;
- const doorAt=()=>QL.smooth('altar',432,170);
+ const REACH=26,doorAt=()=>QL.smooth('altar',432,170);
  function place(v=view()){
   if(v.phase==='offer'||v.phase==='turnin')return who(v.post);
   const j=v.at;if(!j)return null;
@@ -69,41 +69,61 @@ const QPosts=(()=>{
  function aimAt(){
   if(G.ql.sub)return null;
   const v=view(),p=v.phase==='end'?CH.lv<20?doorAt():null:place(v);
-  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.at?.t||'找'+v.post.npc.name}:null
+  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.phase==='work'?v.at.t:'找'+v.post.npc.name}:null
  }
 
- /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，推摇杆只是暂停，走远了或再点一下任务就放手。 */
- function walk(to,label,stop,then){
-  if(near(G.player,to)<=stop+4&&(stop<40||QGeo.clear(G.player.x,G.player.y,to.x,to.y))){then?.();return true}
-  const ok=QL.nav(to,label,stop,then||null);
+ /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，再点一下任务就放手。
+    q.next 为真表示这一程还没走到。路上打了一架、放了技能、被卡住，路线断了都由 follow 接着走，不用再点。q.ask 是点名要去找人。 */
+ function walk(to,label,stop,after){
+  const then=()=>{if(G?.ql){G.ql.next=false;G.ql.shake=0}after?.()};
+  if(near(G.player,to)<=stop+4&&(stop<40||QGeo.clear(G.player.x,G.player.y,to.x,to.y))){then();return true}
+  const ok=QL.nav(to,label,stop,then);
   G.ql.leadAt=G.t+(ok?.4:1.6);
   if(!ok)shake();
   return ok
  }
- // 贴着墙角时脚下可能接不上路网。挑一个走得通的方向挪一步。
+ // 贴着墙角时脚下可能接不上路网，或者走着走着被卡住。挑一个走得通的方向挪一步，再由 follow 重新找路。
  function shake(){
   const p=G.player,r=G.ql.shake=(G.ql.shake||0)+1;
+  G.ql.leadAt=G.t+1;
   for(let i=0;i<8;i++){
    const a=(i+r)*Math.PI/4,d=34+r%4*16,x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;
    if(QGeo.free(x,y)&&QGeo.clear(p.x,p.y,x,y))return QL.nav({x,y},'绕开障碍',4,null)
   }
  }
+ // 带路替他锁的目标记在 q.mine，和玩家亲手点的分开。
+ const pin=e=>{G.player.pick=G.ql.mine=e.id};
+ // 数满了、换了下一项，替他锁的那只就松开。不松的话自动战斗要去打它、带路要去采集，会两头来回跑。
+ function unpin(g){
+  const q=g.ql,p=g.player;
+  if(!q.mine)return;
+  const e=g.byId[q.mine];
+  if(!e?.alive||p.pick!==q.mine){q.mine=0;return}
+  if(!e.combat&&skip(e)){p.pick=q.mine=0;p.target=0}
+ }
+ // 玩家亲手点了一只还没打完，先让他打，不带路。
+ const busy=g=>{const p=g.player,e=g.auto&&p.pick&&p.pick!==g.ql.mine&&g.byId[p.pick];return !!e&&e.alive&&!e.reset&&!(e.fieldBlocked>g.t)};
  function lock(e){
   if(!e)return;
-  const p=G.player;G.input.target=e.id;
-  if(G.auto)p.pick=e.id;
+  G.input.target=e.id;
+  if(G.auto)pin(e);
   else if(!G.ql.told){G.ql.told=1;toast('点技能开打，切到全自动会自己打')}
  }
  function lead(v){
-  const q=G.ql;
-  if(v.phase!=='work')return walk(who(v.post),v.post.npc.name,58,talk);
+  if(v.phase==='end')return door();
+  if(v.phase!=='work'||G.ql.ask)return walk(who(v.post),v.post.npc.name,58,talk);
   const j=v.at;
   if(j.k==='kill'||j.k==='boss'){
    const e=quarry(j),stop=G.auto?210:150;
    if(e)return walk(e,j.t,stop,()=>lock(quarry(j)));
    return near(G.player,at(j.at))<150||walk(at(j.at),j.t,60)
   }
-  if(j.k==='pick'){const p=nextSpot(j);return p?walk(p,j.t,9):near(G.player,at(j.at))<150||walk(at(j.at),j.t,60)}
+  if(j.k==='pick'){
+   const p=nextSpot(j);
+   // 够得着就站着转圈，再挪一步又要从头转
+   if(p&&near(p,G.player)<REACH-1){QL.cancel();G.ql.next=false;return true}
+   return p?walk(p,j.t,9):near(G.player,at(j.at))<150||walk(at(j.at),j.t,60)
+  }
   if(j.k==='look')return walk(at(j.at),j.t,20);
   return door()
  }
@@ -114,30 +134,30 @@ const QPosts=(()=>{
   const v=view();
   if(v.phase==='end'&&CH.lv>=book.to)return WorldAtlas.open();
   if(QL.locked()){
+   // 只换目标，不碰 input.target：那算玩家自己动手，会把正在走的路线停掉。打完由 follow 接着带。
    const foe=G.units.find(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
-   if(foe)G.player.pick=G.input.target=foe.id;
-   q.chase=true;return toast('先解决身边的敌人')
+   if(foe){G.player.target=foe.id;if(G.auto)pin(foe)}
+   if(q.sub)return toast('先解决身边的敌人');
+   q.chase=q.next=true;q.hand=null;q.ask=id==='npc';QL.status();return toast('打完就带你过去')
   }
   if(q.sub){const ch=CH;if(!await QDive.rise()||CH!==ch||!G?.ql||G.ql.sub)return}
-  G.ql.chase=true;G.ql.hand=null;
-  if(v.phase==='end')door();
-  else if(id==='npc'&&v.phase==='work'){G.ql.chase=false;walk(who(v.post),v.post.npc.name,58,talk)}
-  else lead(v);
+  G.ql.chase=G.ql.next=true;G.ql.hand=null;G.ql.ask=id==='npc';
+  lead(v);
   QL.status()
  }
  // 凶水泽的门。没到 18 级先去龙眠潭那边打怪。
  function door(){
   if(CH.lv<DOOR){toast('凶水泽 18 级开放，先打怪升一升');const d=lastDen();return walk(at(d.at),d.t,60)}
   if(QL.locked())return toast('先脱离战斗');
-  if(!G.auto&&QL.state.visits.altar&&near(doorAt(),G.player)>3200)return QL.jump('altar');
+  if(!G.auto&&QL.state.visits.altar&&near(doorAt(),G.player)>3200)return QL.jump('altar').then(ok=>{if(ok)go()});
   if(near(doorAt(),G.player)>150)return walk(doorAt(),'凶水泽',90,door);
-  G.ql.chase=false;
+  host.stop();
   QDive.ask('五人本 · 凶水泽',{bg:'dg-xiong',mob:raidBosses('xiong').pop(),cap:'九婴',seal:'副本'},'和四位同伴一起进去，打倒九婴。中途退出也行，再进来接着上次的打。','进去',()=>{QL.save();QFerry.enter()},'等等再说');
   return true
  }
  const talk=()=>KhPosts.talk(host);
  const host={on:()=>!!G?.ql,go,talk,near:()=>{const v=G?.ql&&!G.ql.sub&&view();return !!v&&v.phase!=='end'&&near(G.player,who(v.post))<78},
-  stop(){QL.cancel();if(G?.ql)G.ql.chase=false},after(){if(G?.ql)QL.status()},
+  stop(){QL.cancel();if(G?.ql)G.ql.chase=G.ql.next=G.ql.ask=false},after(){if(G?.ql)QL.status()},
   // 奖励的药水只加在存档上，身上的数会把它盖回去，存之前先补到身上。
   save(){if(G?.player&&CH.pot>G.player.pot)G.player.pot=CH.pot;QL.save()}};
  KhPosts.attach(CHAP,host);
@@ -145,7 +165,7 @@ const QPosts=(()=>{
  function visit(n){
   const v=view();
   if(v.phase==='end'||v.post.id!==n.post)return true;
-  walk(n,v.post.npc.name,58,talk);QL.status();return true
+  go('npc');return true
  }
 
  /* —— 计数 —— */
@@ -153,7 +173,7 @@ const QPosts=(()=>{
   if(!r)return;
   KhPosts.tick(r);
   if(r.full){sfx('quest');if(g.ql.chase)g.ql.next=true}else KhPosts.focus(CHAP,CH,r.job.id);
-  if(r.all)g.ql.chase=false;
+  if(r.all)g.ql.chase=g.ql.next=false;
   QL.status();if(r.full)QL.save()
  }
  function events(g){
@@ -167,7 +187,8 @@ const QPosts=(()=>{
  // 接了任务，精英才出来。离开再回来也还在。
  function bosses(g,v){
   for(const j of live(v,'boss')){
-   if(g.units.some(u=>u.kpJob===j.id&&u.alive))continue;
+   // 刚倒下、这一拍还没记上数的也算在，不然会当场又冒一只
+   if(g.units.some(u=>u.kpJob===j.id&&(u.alive||!u.kpPaid)))continue;
    const i=g.units.findIndex(u=>u.alive&&u.mob===j.mob&&u.elite&&!u.kpJob);
    if(i>=0){g.units[i].kpJob=j.id;continue}
    const p=at(j.at),e=mkMob(g,j.mob,j.lv,p.x,p.y,{dmgK:FIELD_DMG*(j.pow||1),hpK:j.hp||1});
@@ -184,7 +205,7 @@ const QPosts=(()=>{
   const q=g.ql,p=g.player,was=q.pick;q.pick=null;
   if(p.combat||Math.hypot(p.x-p.px,p.y-p.py)>.6||QL.locked())return;
   for(const j of live(v,'pick')){
-   const s=patch(j).find(s=>near(s,p)<26);if(!s)continue;
+   const s=patch(j).find(s=>near(s,p)<REACH);if(!s)continue;
    const t=(was&&was.s===s?was.t:0)+TICK;
    if(t<1){q.pick={s,t};return}
    gone()[j.id+':'+s.x]=g.t+30;sfx('loot');
@@ -200,29 +221,30 @@ const QPosts=(()=>{
    const c=live(v,'kill').filter(j=>near(at(j.at),p)<900).sort((a,b)=>near(at(a.at),p)-near(at(b.at),p))[0];
    if(c)KhPosts.focus(CHAP,CH,c.id)
   }
-  if(!g.auto&&q.wasAuto&&!q.road)q.chase=false;
+  if(!g.auto&&q.wasAuto&&!q.road&&!q.next)q.chase=false;
   q.wasAuto=g.auto;
-  if(stick){if(!q.hand)q.hand=pos(p);if(near(p,q.hand)>700)q.chase=false;q.idle=g.t+1.2;return}
+  if(stick){if(!q.hand)q.hand=pos(p);if(near(p,q.hand)>700)q.chase=q.next=false;q.idle=g.t+1.2;return}
+  if(!g.auto&&QL.locked())q.idle=g.t+1.5;
   if(g.t<(q.idle||0))return;
   q.hand=null;
-  if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0))return;
-  if(v.phase!=='work'){q.chase=false;return}
+  if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0)||busy(g))return;
+  if(v.phase!=='work'||q.ask){if(q.next)lead(v);else q.chase=false;return}
   const j=v.at,on=g.auto||q.next;
-  if(!on||j.k==='dungeon')return;
+  if(!on||j.k==='dungeon'&&!q.next)return;
   if(p.hp<p.hpMax*.6&&(j.k==='kill'||j.k==='boss'))return;      // 先喘口气
   if(g.auto&&j.k==='kill'){
    const e=quarry(j);
-   if(e&&near(e,p)<520){const O=g.autoOpt;if(O&&Math.hypot(e.x-O.ax,e.y-O.ay)>O.r-120)autoAnchor();return}
+   if(e&&near(e,p)<520){const O=g.autoOpt;if(O&&Math.hypot(e.x-O.ax,e.y-O.ay)>O.r-120)autoAnchor();q.next=false;return}
    q.leadAt=g.t+.8;if(e||near(p,at(j.at))>420)lead(v);return
   }
-  if(g.auto&&j.k==='boss'){const e=quarry(j);if(e&&near(e,p)<420){p.pick=e.id;return}}
-  q.next=false;lead(v)
+  if(g.auto&&j.k==='boss'){const e=quarry(j);if(e&&near(e,p)<420){pin(e);q.next=false;return}}
+  lead(v)
  }
  // 全自动只碰任务要的怪。做完了就停手，没接任务时照旧随便打。
  function skip(e){
   if(G.ql.sub)return false;
   const q=G.ql,v=q.view;if(!v)return true;
-  if(q.pick||v.phase==='turnin')return true;
+  if(q.pick||v.phase==='turnin'||q.chase&&q.next&&(q.ask||v.phase!=='work'||v.at?.k==='dungeon'))return true;      // 赶路时不主动惹事
   if(v.phase!=='work'||v.at?.k==='dungeon')return false;
   if(e.kpJob)return e.kpJob!==v.at?.id;
   if(q.chase&&v.at?.k!=='kill')return true;
@@ -234,6 +256,7 @@ const QPosts=(()=>{
   if(!q.view||g.tick%6===0)q.view=view();
   const v=q.view;
   if(!g.player.alive)return;
+  unpin(g);
   if(v.phase==='work'){
    if(live(v,'pick').length)gather(g,v);else q.pick=null;
    if(g.tick%6===0){
@@ -250,7 +273,7 @@ const QPosts=(()=>{
   if(foe)return [{txt:QTide.target(G,foe)?.name||'首领',id:'tide',head:1},{txt:'点这里锁定它',id:'tide'}];
   if(q.road&&!q.chase&&!q.led)return [{txt:'前往 · '+q.routeLabel,id:'stop',head:1},{txt:'推摇杆停下',id:'stop',dim:1}];
   if(view().phase==='end'&&CH.lv<book.to)return [{txt:'凶水泽 · 再打一趟',id:'end',head:1},{txt:'升到 20 级去幽都山',id:'end',dim:1}];
-  return KhPosts.lines(CHAP,CH,q.road?'1':'')
+  return KhPosts.lines(CHAP,CH,q.road||q.chase&&q.next?'1':'')
  }
  function hud(){
   HUD.xp=CH.lv>=LV_CAP?null:{fr:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=hasDot();
@@ -277,7 +300,7 @@ const QPosts=(()=>{
  function tap(p){
   const row=khTrackHit(p);if(!row)return false;
   sfx('click',.5);
-  if(G.ql.road){host.stop();QL.status()}
+  if(G.ql.road&&!QL.locked()){host.stop();QL.status()}      // 正打着的时候再点，是要接着走，不是停
   else go(['npc','head','end','tide','stop'].includes(row.id)?undefined:row.id);
   return true
  }
@@ -311,5 +334,5 @@ const QPosts=(()=>{
   }
   return false
  }
- return {camps,crowded,people,pins,aimAt,go,visit,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
+ return {camps,crowded,people,pins,aimAt,go,visit,shake,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
 })();

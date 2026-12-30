@@ -7,6 +7,15 @@ const KhPosts=(()=>{
   const BOOK={},DEFAULT_X={kill:1.5,boss:3,pick:2,look:1.5,dungeon:0};
   const define=(chap,def)=>{BOOK[chap]=def};
   const book=chap=>BOOK[chap];
+  // 按等级该在哪一章。满级停在最后一章。
+  const chapOf=ch=>Object.keys(BOOK).find(k=>ch.lv<BOOK[k].to)||Object.keys(BOOK).at(-1);
+  // 走完这章、等级也早过了下一章的，直接指去现在该去的那张图。
+  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:BOOK[chap].end};
+  function leap(ch){
+    const k=chapOf(ch),id={south:'waste',qing:'marsh',youshan:'youshan',zhuolu:'zhuolu'}[k];
+    if(view(k,ch).phase==='end')return WorldAtlas.open();
+    return Journey.warp(ch.khWayBack?.id===id&&Journey.previous()?'resume':id)
+  }
   const chain=(chap,ch)=>{const p=BOOK[chap].posts;return Array.isArray(p)?p:p[ch.fac==='star'?'star':'seal']};
   const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
   // 老角色按等级对号入座。已经过了本章的等级就算走完。
@@ -32,7 +41,17 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:B.end};
+    // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
+    if(!post&&!past&&list.length){
+      const last=list.at(-1),d=last.waves.flatMap(w=>w.jobs).filter(j=>j.k==='dungeon').sort((a,b)=>(b.lv||0)-(a.lv||0))[0];
+      if(d){
+        const j={...d,id:'again',n:1,x:0,t:'再打一趟'+DUNGEON[d.dg].n,have:0,need:1,ok:false,worth:0};
+        return {chap,phase:'work',post:last,wave:{say:'',done:'',wait:'还差一点到 '+B.to+' 级，再打一趟就够。',jobs:[d]},jobs:[j],n:B.n,at:j,again:true}
+      }
+    }
+    // 等级已经到顶：没接的不再催；接了副本任务却一趟没打的，也直接指去下一章。
+    const gate=post&&post.waves[s.w].jobs.every(j=>j.k==='dungeon');
+    if(!post||past&&(s.on?gate&&!Object.values(s.n).some(n=>n>0):s.w===0||gate))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
     const wave=post.waves[s.w];
     const jobs=wave.jobs.map(j=>{
       const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;
@@ -89,7 +108,7 @@ const KhPosts=(()=>{
     for(const chap in BOOK){
       let v=view(chap,CH);
       const j=v.jobs.find(j=>j.k==='dungeon'&&j.dg===dg);
-      if(!j)continue;
+      if(!j||v.again)continue;
       if(v.phase==='offer')accept(chap,CH);
       const r=hit(chap,CH,j.id);
       if(r)feed(j.t+'　'+r.have+' / '+r.need+(r.all?'　回去找'+v.post.npc.name:''),'#ffd766')
@@ -182,7 +201,7 @@ const KhPosts=(()=>{
   /* —— 任务页 —— 菜单里的「任务」。各章把它塞进自己的任务页：html=KhPosts.pageHTML(章,CH)，画好后 KhPosts.bindPage(el,host,关菜单的函数)。
      上半是行军图：本章据点按先后连成一条路，走过的盖勾，正在的亮着，没到的淡着。下半是这一轮的事和奖励。 */
   function roadMap(chap,v,s,list){
-    const n=list.length,end=v.phase==='end',B=BOOK[chap],at=end?n:s.i,X=i=>(i+.5)/n*100,Y=i=>i%2?37:58;
+    const n=list.length,end=v.phase==='end',B=BOOK[chap],at=end?n:Math.min(s.i,n-1),X=i=>(i+.5)/n*100,Y=i=>i%2?37:58;
     // 路是一条弯弯的线，走过的那段描实
     const line=k=>{let d='M'+X(0)+' '+Y(0);for(let i=1;i<=k;i++){const m=(X(i-1)+X(i))/2;d+='C'+m+' '+Y(i-1)+' '+m+' '+Y(i)+' '+X(i)+' '+Y(i)}return d};
     const spots=list.map((p,i)=>'<li class="'+(i<at?'done':i===at?'on':'')+'" style="left:'+X(i)+'%;top:'+Y(i)+'%"><span'+KhPosts.backdrop(chap,p,'kpSpot')+'></span><b>'+esc(p.name)+'</b><i>'+Math.floor(p.lv[0])+'–'+Math.floor(p.lv[1])+' 级</i></li>').join('');
@@ -202,7 +221,10 @@ const KhPosts=(()=>{
   }
   /* —— 各章登记自己 —— attach(章,host)。here() 给出当前这张图归谁管，自动升级测试和副本回来都靠它。 */
   const HOSTS={};
-  const attach=(chap,host)=>{HOSTS[chap]=Object.assign(host,{chap})};
+  const attach=(chap,host)=>{
+    const go=host.go;
+    HOSTS[chap]=Object.assign(host,{chap,go(id){return onward(chap,CH)?.far&&view(chap,CH).phase==='end'?leap(CH):go.call(host,id)}})
+  };
   const here=()=>Object.values(HOSTS).find(h=>h.on())||null;
   // 小地图上目标是人的时候画 ！ 或 ？，是别的就返回空，照旧画圈。
   const badge=()=>{const h=CH&&here(),k=h?mark(view(h.chap,CH)):'';return k==='…'?'':k};
@@ -213,5 +235,5 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-  return {define,book,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
+  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
 })();

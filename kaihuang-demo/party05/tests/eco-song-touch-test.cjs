@@ -87,7 +87,7 @@ async function chapterGatherGap(fish){
   boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
   localStorage.setItem('kh_party05_tut_field','1');
   const ch=newChar('star','zhong','hunter','踏雪');
-  ch.lv=30;ch.zone=fish?'marsh':'youshan';eachSkillBar(ch,lvLearn);
+  ch.lv=fish?30:22;ch.zone=fish?'marsh':'youshan';eachSkillBar(ch,lvLearn);
   ch.qlV1={main:19,part:0,mode:0,mates:false,extras:{w_zhenyuan:1},depths:{}};
   ch.ridgeV1={main:12,id:'s01',visits:{s10:true},last:{s:{id:'s01'}},mode:0,rewards:{m11:1},mates:false,sides:{}};
   assert(addChar(ch));enterCity();
@@ -118,15 +118,15 @@ async function chapterGatherGap(fish){
   };
   const re=fish?/钓鱼/:/伐木/;
   // 在同一站位临时放入章节交互，采集仍在距离内，旧按钮回调也得让位。
-  const old=shown(re),target=fish?null:Ridge.Journey.target;
+  const old=shown(re),guide=fish?null:g.npcs.find(a=>a.post===KhPosts.view('youshan',ch).post.id),spot=guide&&{x:guide.x,y:guide.y};
   if(fish)g.npcs.push({x:p.x,y:p.y,n:'旅人',recruit:'warrior'});
-  else Ridge.Journey.target=()=>({id:'s01',kind:'talk',x:p.x,y:p.y,r:77,verb:'交还信件',title:'信件',desc:'交还信件'});
+  else{assert(guide,'当前据点的人没站出来');guide.x=p.x+40;guide.y=p.y}
   try{
     api.status();const a=HUD.ctxOn;
-    assert.equal(a?.s,fish?'邀请 · 旅人':'交还信件');
+    assert.equal(a?.s,fish?'邀请 · 旅人':'和'+KhPosts.view('youshan',ch).post.npc.name+'说话');
     old.fn();draw();assert(HUD.ctxOn===a);advance(72);assert.deepEqual(inventory(),[0,0,false]);
     assert(!mod.fishing(g)&&!mod.motion(g))
-  }finally{if(fish)g.npcs.pop();else Ridge.Journey.target=target}
+  }finally{if(fish)g.npcs.pop();else Object.assign(guide,spot)}
   api.status();assert(!HUD.ctxOn);
   const stale=shown(re);g.input.mx=1;api.status();assert(!HUD.ctxOn);g.input.mx=0;
   stale.fn();advance(72);assert(!mod.fishing(g));assert.deepEqual(inventory(),[0,0,false]);

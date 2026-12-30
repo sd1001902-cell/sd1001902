@@ -2,8 +2,8 @@
 function cycleTarget(G, P) { const es = G.units.filter(e => e.team === 1 && e.alive && !e.reset && (e.combat || dist(P, e) < 520)); if (!es.length) return; es.sort((a, b) => dist(P, a) - dist(P, b)); const i = es.findIndex(e => e.id === P.target); P.target = es[(i + 1) % es.length].id }
 function usePotion(G, P) { if (!P.alive || P.pot <= 0 || P.potCd > 0 || P.hp >= P.hpMax) return false; P.pot--; P.potCd = 45; healU(G, P, P, P.hpMax * .35, 1); ev(G, { k: 'pot', u: P.id }); return true }
 function inputPick(G, P, I, auto) {
-  if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) { P.target = t.id; if (auto) P.pick = t.id } I.target = 0 }
-  if (I.cycle) { cycleTarget(G, P); if(G.bp)bpSelect(G,G.byId[P.target]); if (auto) P.pick = P.target; I.cycle = 0 }
+  if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) { P.target = P.aimed = t.id; P.aimedT = G.t; if (auto) P.pick = t.id } I.target = 0 }
+  if (I.cycle) { cycleTarget(G, P); if(G.bp)bpSelect(G,G.byId[P.target]); P.aimed = P.target; P.aimedT = G.t; if (auto) P.pick = P.target; I.cycle = 0 }
   if (I.ftarget >= 0) { P.ftarget = P.ftarget === I.ftarget ? 0 : I.ftarget; I.ftarget = -1 }
   if (I.pot) { I.pot = 0; usePotion(G, P) }
 }
@@ -15,7 +15,9 @@ function applyInput(G, P, I) {
   if (G.khRegrouping && (mx || my || I.press.length)) G.khRegrouping = false;
   P.mx = mx; P.my = my; inputPick(G, P, I, false);
   if (G.khDuty && (mx || my || pots !== P.pot || before !== P.target || ally !== P.ftarget)) khRaidActive(G);
+  // 野外手动和基础自动：锁着的那只没和我打，却有别的怪正咬着我，就换成咬我的那只。自己刚点的目标三秒内不动。
   const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
+  else if (G.kind === 'field' && !(P.aimed === cur.id && G.t - P.aimedT < 3) && !(cur.threat?.[P.id] > 0)) { const e = nearestEnemy(G, P, true); if (e && e !== cur && e.target === P.id) P.target = e.id }
   const ft = G.byId[P.ftarget]; if (ft && !ft.alive) P.ftarget = 0;
   for (const i of I.press) if (P.sk[i]) {
     if (G.khDuty) khRaidActive(G);

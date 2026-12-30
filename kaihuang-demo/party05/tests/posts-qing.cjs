@@ -1,6 +1,7 @@
 'use strict';
 // node tests/posts-qing.cjs [index.html] [职业,职业]
 // 青岚泽据点任务整章走查，不开画面：10 级角色从长桥进来，用真的战斗、寻路和窗口把五个据点做到凶水泽门口，不给经验、不跳战斗。
+// 第二个参数写 routes 只抽查带路：node tests/posts-qing.cjs index.html routes 500
 // 模拟的操作只有三样：窗口点大按钮、停下来时点一下任务栏、每隔几秒换上更好的装备。
 // 另外核对旧档：几种旧剧情进度对到该去的据点，金币装备和水下收藏一样不少，做到一半的补发一次。
 const assert=require('node:assert/strict'),lib=()=>require('./posts-lib.cjs')(process.argv[2]);      // 每次开一份干净的
@@ -108,12 +109,14 @@ async function rules(setupSrc){
  assert(addChar(ch));enterCity();await flush();assert(await Journey.warp('marsh'));await flush();
  const set=(i,w,on,n)=>{ch.posts.qing={i,w,on,n};G.ql.view=null;QL.status()},host=KhPosts.here();
  const run=n=>{for(let i=0;i<n;i++){env.step();NOW+=TICK;tickG(G);metaEvents();drainEvents(G);G.ev.length=0;if(!(G.tick%6))slowTick()}};
- const boss=()=>G.units.filter(u=>u.mob==='panmu'&&u.alive).length;
+ const boss=()=>G.units.filter(u=>u.mob==='panmu'&&u.alive).length,kill_=e=>kill(G,e,G.player);
  set(0,2,0,{});run(12);assert.equal(boss(),0,'没接任务精英就在了');
  set(0,2,1,{ferry6:10});run(12);assert.equal(boss(),1,'接了任务精英没出来');
  await QL.jump('village');await flush();await QL.jump('shoal');await flush();run(12);assert.equal(boss(),1,'离开再回来精英不见了');
  const e=G.units.find(u=>u.kpJob);G.player.x=G.player.px=e.x+60;G.player.y=G.player.py=e.y;kill(G,e,G.player);run(12);
- assert.equal(KhPosts.view('qing',ch).phase,'turnin');assert.equal(boss(),0);out.push('精英');
+ assert.equal(KhPosts.view('qing',ch).phase,'turnin');assert.equal(boss(),0);
+ for(let k=0;k<6;k++){set(0,2,1,{ferry6:10});run(12);assert.equal(boss(),1);while(G.tick%6!==k)run(1);const e=G.units.find(u=>u.kpJob&&u.alive);kill(G,e,G.player);run(12);assert.equal(boss(),0,'精英刚倒又冒一只 '+k)}
+ out.push('精英');
  khSetMode(2);assert(G.units.filter(u=>u.team===1&&u.alive).every(u=>QPosts.skip(u)),'做完了还在挑怪');out.push('做完停手');
  for(let i=0;i<6;i++){QL.setup(['reed','shoal','gate','bamboo','pool','altar'][i],QDive.doors[i]&&QL.smooth(...QDive.doors[i]));QL.status();assert(/^潜入/.test(HUD.ctxOn?.s),'潜口没开 '+i+HUD.ctxOn?.s)}
  out.push('六个潜口');
@@ -122,13 +125,113 @@ async function rules(setupSrc){
  khSetMode(1);await QL.jump('sub',QDeep.point(0,110,0));await flush();run(6);assert.equal(HUD.ctxOn?.s,'挑战 赤鱬');HUD.ctxOn.fn();win.btns[0].fn();
  let gold=ch.gold;for(const round of [0,1]){QTide.start(G,'rescue');assert.equal(QTide.active(G),'rescue');const t=QTide.target(G,'rescue');kill(G,t,G.player);run(3);if(!round)assert(ch.gold>=gold+40&&ch.qlV1.extras.ql_rescue)}
  assert.equal(KhPosts.view('qing',ch).phase,'turnin');out.push('水下首领');
+ // 锁着一只怪没打，数却由别的怪补满了：要松开它去采集，不能两头来回跑
+ for(const [i,w,kill,pick] of [[3,0,'heishui1','heishui2'],[1,0,'rain1','rain2'],[0,1,'ferry3','ferry4']]){
+  ch.lv=17;const jobs=KhPosts.book('qing').posts[i].waves[w].jobs,n=jobs.find(j=>j.id===kill).n,c=QL.smooth(...jobs.find(j=>j.id===kill).at);
+  QL.setup('village');khSetMode(2);G.player.x=G.player.px=c.x;G.player.y=G.player.py=c.y;for(const u of G.units)if(u.team===1){u.aggro=0;u.dmg=0}
+  set(i,w,1,{[kill]:n-1});host.go(kill);run(3);
+  const e=G.units.filter(u=>u.alive&&G.spawns[u.spawnI]?.camp===kill).sort((a,b)=>Math.hypot(b.x-c.x,b.y-c.y)-Math.hypot(a.x-c.x,a.y-c.y));
+  G.player.pick=e[0].id;G.ql.mine=e[0].id;kill_(e[1]);for(let t=0;t<900&&!ch.posts.qing.n[pick];t+=30)run(30);
+  assert(ch.posts.qing.n[pick]>0,'锁着的怪没松开，两头跑，捡不到 '+pick)
+ }
+ out.push('换活就松开目标');
  await QL.jump('altar');await flush();ch.lv=19;set(5,0,0,{});assert.match(HUD.track[0].txt,/凶水泽/);
  win=null;host.go();for(let i=0;i<40&&!win;i++)run(15);assert.match(win?.title||'',/凶水泽/);win.btns[1].fn();
  ch.lv=20;QL.status();assert.match(HUD.track[0].txt,/幽都山/);out.push('走完去哪');
  return out
 }
+// 骑乘：陆地浅滩能骑、快六成，深水和水下自动收起、上岸接着骑，岸边不来回闪，同伴跟得上。
+async function rides(setupSrc){
+ const env=await eval('('+setupSrc+')()'),{flush}=env,out=[],said=[];
+ popup=()=>{SCREEN='pop'};const shout=toast;toast=(...a)=>{said.push(String(a[0]));return shout(...a)};
+ const ch=newChar('seal','human','mage','骑手');ch.lv=15;assert(addChar(ch));khMountGrant(ch,'horse',{source:'检查'});assert(khMountChoose(ch,'horse'));
+ enterCity();await flush();assert(await Journey.warp('marsh'));await flush();
+ const run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);env.step();NOW+=TICK;tickG(G);metaEvents();G.ev.length=0;if(!(G.tick%6))slowTick()}};
+ const bare=()=>{G.units=G.units.filter(u=>u.team!==1);G.respawn.length=0;G.calm=9};
+ const put=(x,y)=>{for(const u of G.party){u.x=u.px=x+(u===G.player?0:-60);u.y=u.py=y+(u===G.player?0:30)}};
+ bare();run(6);assert(khMountAvailable(G)&&khRider(G,G.player)==='horse','进图没有沿用骑乘');assert.equal(khRideSpeed(G,G.player),1.6);out.push('进图就骑着');
+ // 同一段路，步行和骑马各走一遍
+ const a=QXY('bridge',-477,441),b=QXY('bridge',-100,330),t=[];
+ for(const on of [1,0]){ch.khMounted=on;khMountSync(G,ch);const s=QGeo.snap(a.x,a.y);put(s.x,s.y);G.calm=9;QL.nav(b,'走一段',9,null);let n=0;while(G.ql.road&&n<2000){run(1);n++}assert(Math.hypot(G.player.x-b.x,G.player.y-b.y)<16,'骑着没走到点上');t.push(n)}
+ assert(t[1]/t[0]>1.5&&t[1]/t[0]<1.7,'骑马快了 '+t[1]/t[0]);out.push('快 '+Math.round((t[1]/t[0]-1)*100)+'%');
+ ch.khMounted=1;khMountSync(G,ch);
+ const deep={x:700,y:1000},land=QGeo.snap(3100,1500);assert.equal(QGeo.water(deep.x,deep.y),2);assert.equal(QGeo.water(land.x,land.y),0);
+ put(deep.x,deep.y);run(12);assert(G.player.qfloat&&khRider(G,G.player)===''&&khRideSpeed(G,G.player)===1,'深水里还骑着');
+ said.length=0;khMountToggle(G);assert(ch.khMounted===1&&/水里骑不了/.test(said[0]),'水里点按钮没有提示');
+ put(land.x,land.y);run(30);assert.equal(khRider(G,G.player),'horse','上岸没有接着骑');out.push('入水收、上岸骑');
+ khMountToggle(G);assert.equal(khRider(G,G.player),'');khMountToggle(G);assert.equal(khRider(G,G.player),'horse');
+ const shoal=QL.smooth('shoal',470,215);assert.equal(QGeo.water(shoal.x,shoal.y),1);put(shoal.x,shoal.y);run(20);assert.equal(khRider(G,G.player),'horse');out.push('浅滩能骑');
+ let flips=0,was=khRider(G,G.player);run(180,i=>{const p=i%6<3?deep:land;put(p.x,p.y);const now=khRider(G,G.player);if(now!==was){flips++;was=now}});assert(flips<=1,'岸边来回闪 '+flips);out.push('岸边不闪');
+ put(land.x,land.y);run(30);G.calm=0;assert.equal(khRideSpeed(G,G.player),1);G.calm=9;out.push('战斗原速');
+ await QL.jump('sub',QDeep.point(0,-210,62));await flush();run(3);assert(G.ql.sub&&khRider(G,G.player)==='');said.length=0;khMountToggle(G);assert(/水里/.test(said[0])&&ch.khMounted===1);
+ await QL.jump('village');await flush();bare();run(3);assert.equal(khRider(G,G.player),'horse');out.push('水下收、浮出骑');
+ // 同伴：骑着跑一长段，一直跟在身边，不靠瞬移
+ QL.state.mates=true;QL.state.mateClass='priest';QL.setup('village');bare();run(6);const m=G.ql.ally;assert(m&&khRider(G,m)==='horse','同伴没有上马');
+ const far=QGeo.snap(3100,1500);let gap=0,leap=0,mx=m.x,my=m.y;QL.nav(far,'走一段',9,null);for(let n=0;n<900&&G.ql.road;n++){run(1);bare();gap=Math.max(gap,Math.hypot(m.x-G.player.x,m.y-G.player.y));leap=Math.max(leap,Math.hypot(m.x-mx,m.y-my));mx=m.x;my=m.y}
+ assert(gap<300&&leap<40,'同伴跟不上 '+[gap,leap]);out.push('同伴最远落后 '+Math.round(gap));
+ toast=shout;return out
+}
+// 带路抽查：随机站在泽里任意能站的地方，用真的 go() 逐拍走到随机一处目标（发任务的人、怪窝里随机一只、采集、探路、精英、副本门），要真的开口、捡到、探到才算。
+// 战斗中再点一次任务，打完也要接着走到。
+async function routes(setupSrc,total){
+ const env=await eval('('+setupSrc+')()'),{flush}=env,bad=[],kinds={};
+ let pop='';popup=t=>{pop=t;SCREEN='pop'};
+ const ch=newChar('seal','human','rogue','带路员');ch.lv=18;assert(addChar(ch));khMountGrant(ch,'horse',{source:'检查'});khMountChoose(ch,'horse');enterCity();await flush();assert(await Journey.warp('marsh'));await flush();
+ const book=KhPosts.book('qing').posts,host=KhPosts.here(),rnd=mkRng(90210),goals=[];
+ book.forEach((p,i)=>p.waves.forEach((w,k)=>{if(!k)goals.push([i,0,null]);for(const j of w.jobs)goals.push([i,k,j])}));
+ const step=()=>{env.step();NOW+=TICK;tickG(G);metaEvents();G.ev.length=0;if(!(G.tick%6))slowTick()};
+ let longest=0;
+ for(let n=0;n<total;n++){
+  const [i,k,j]=goals[n%goals.length];let x,y;
+  do{x=(rnd()-.5)*(QW-80);y=(rnd()-.5)*(QH-80)}while(!QGeo.free(x,y));
+  const P=G.player;G.units=G.units.filter(u=>u.team!==1);G.respawn.length=0;G.zones.length=0;G.ql.taken={};pop='';SCREEN='play';PAUSED=false;
+  host.stop();P.x=P.px=x;P.y=P.py=y;P.hp=P.hpMax;P.combat=false;
+  const others=j?Object.fromEntries(book[i].waves[k].jobs.filter(o=>o!==j).map(o=>[o.id,o.n||1])):{};
+  ch.posts.qing={i,w:k,on:j?1:0,n:others};G.ql.view=null;
+  const mode=n%2?2:1;if(khMode(G)!==mode)khSetMode(mode);G.ql.wasAuto=G.auto;
+  ch.khMounted=n%4>1?1:0;khMountSync(G,ch);G.calm=9;P.qfloat=undefined;      // 一半骑着跑
+  let foe=null;
+  if(j?.k==='kill'){const den=G.spawns.filter(s=>s.camp===j.id),s=den[Math.floor(rnd()*den.length)];foe=mkMob(G,s.mob,s.lv,s.x,s.y,{});foe.aggro=0;foe.spd=0}
+  host.go(j?.id);
+  const v=KhPosts.view('qing',ch);let t=0,ok=false;const kind=j?j.k:'npc';
+  for(;t<9000&&!ok;t++){
+   if(kind==='dungeon'&&t%30===0)await flush();      // 太远时直接传送到祭坛，要等场景铺好
+   step();const now=ch.posts.qing;
+   if(j?.k==='boss'&&!foe){foe=G.units.find(u=>u.kpJob===j.id);if(foe){foe.aggro=0;foe.spd=0}}
+   ok=kind==='npc'?pop.includes(book[i].npc.name):kind==='dungeon'?pop.includes('凶水泽'):kind==='kill'||kind==='boss'?!!foe&&Math.hypot(foe.x-G.player.x,foe.y-G.player.y)<225:(now.n[j.id]|0)>0;
+   if(t%30===0&&t>60&&!G.ql.road&&!G.ql.chase&&!QL.locked()&&!ok)break      // 放手了却没走到
+  }
+  kinds[kind]=(kinds[kind]||0)+1;longest=Math.max(longest,Math.round(t*TICK));
+  if(!ok)bad.push([kind,j?.id||book[i].id,Math.round(x),Math.round(y),'停在',Math.round(G.player.x),Math.round(G.player.y),Math.round(t*TICK)+'秒',v.phase].join(' '))
+ }
+ assert(!bad.length,bad.length+' 处走不到：\n'+bad.slice(0,30).join('\n'));
+ // 站在采集物旁边：够得着就该原地转满，不能一直挪步。每个采集点四周各站一圈，三档模式都试，四秒内要捡到。
+ let beside=0;const slow=[];
+ const lots=goals.filter(g=>g[2]?.k==='pick').flatMap(([i,k,j])=>QPosts.spots(j).flatMap(s=>[6,14,18,22,25.5].flatMap(r=>[0,1,2,3,4,5,6,7].map(a=>[i,k,j,s.x+Math.cos(a*Math.PI/4+r)*r,s.y+Math.sin(a*Math.PI/4+r)*r]))));
+ lots.push([3,0,book[3].waves[0].jobs[1],-972,-3132],[1,0,book[1].waves[0].jobs[1],2857,892]);
+ if(!G.ql||G.ql.sub)await QL.jump('village');
+ for(const [i,k,j,x,y] of lots)for(const mode of [2,1]){
+  if(!QGeo.free(x,y))continue;
+  const P=G.player;G.units=G.units.filter(u=>u.team!==1);G.respawn.length=0;G.zones.length=0;G.ql.taken={};pop='';SCREEN='play';PAUSED=false;
+  host.stop();G.ql.pick=null;G.ql.leadAt=0;P.x=P.px=x;P.y=P.py=y;P.hp=P.hpMax;
+  ch.posts.qing={i,w:k,on:1,n:Object.fromEntries(book[i].waves[k].jobs.filter(o=>o!==j).map(o=>[o.id,o.n||1]))};G.ql.view=null;
+  if(khMode(G)!==mode)khSetMode(mode);G.ql.wasAuto=G.auto;host.go(j.id);
+  let t=0;while(t<120&&!(ch.posts.qing.n[j.id]>0)){step();t++;if(t%9===0)host.go(j.id)}      // 中途不停地再点任务，圈也要转得满
+  beside++;if(!(ch.posts.qing.n[j.id]>0))slow.push([j.id,Math.round(x),Math.round(y),mode,'停在',Math.round(P.x),Math.round(P.y),'离最近',Math.round(Math.min(...QPosts.spots(j).map(s=>Math.hypot(s.x-P.x,s.y-P.y))))].join(' '))
+ }
+ assert(!slow.length,slow.length+' / '+beside+' 次站在旁边捡不到：\n'+slow.slice(0,20).join('\n'));
+ // 刺客 5019 那次：在水湾里挨打时又点了任务，路线断了就再也没走
+ ch.khMounted=0;ch.lv=13;for(const s of SLOTS){const id=greenFor('rogue',s,5);if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id}
+ for(const mode of [2,1]){
+  ch.posts.qing={i:1,w:0,on:0,n:{}};pop='';SCREEN='play';PAUSED=false;QL.setup('village',{x:2415,y:1197});khSetMode(mode);host.go();
+  let t=0,taps=0;for(;t<3600&&!pop;t++){step();if(QL.locked()){if(t%90===45){host.go();taps++}if(mode===1&&t%30===0)G.units.filter(e=>e.combat&&e.alive&&e.team===1).forEach(e=>dealDmg(G,G.player,e,e.hpMax*.4,{raw:1}))}}
+  assert(taps&&pop.includes('阿蘅'),'战斗中点了任务，打完没有接着走 '+mode+' '+t)
+ }
+ return total+' 次全到，贴身采集 '+beside+' 次全成，最远一程 '+longest+' 秒，'+JSON.stringify(kinds)
+}
 (async()=>{
  const src=setup.toString();
+ if(process.argv[3]==='routes'){console.log('带路 '+await lib().run(routes,src,+(process.argv[4]||500)));return}
  const E={hunt0:true,find0:true,find2:true,anchor:true};
  for(const s of await lib().run(old,src,[
   {main:0,part:0,lv:10,want:'ferry',flags:{},wild:{},extras:{},due:0},
@@ -136,6 +239,7 @@ async function rules(setupSrc){
   {main:14,part:0,lv:17,want:'heishui',flags:{hunt0:12},wild:{},extras:E,due:0},
   {main:20,part:0,lv:20,want:'end',flags:{},wild:{},extras:E,due:0}]))console.log('旧档 '+s);
  console.log('规矩：'+(await lib().run(rules,src)).join('、'));
+ console.log('骑乘：'+(await lib().run(rides,src)).join('、'));
  for(const cls of classes){
   const r=await lib().run(play,src,cls);
   console.table(r.rows);delete r.rows;console.log(JSON.stringify(r))
