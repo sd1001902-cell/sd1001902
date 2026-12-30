@@ -1,5 +1,5 @@
 {
-"title": "全面测试 social-v1,perf-a6",
+"title": "全面测试 level3-mc,perf-a5",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,203 +8,94 @@
 },
 "tasks": [
 {
-"name": "social-v1__flagseal",
+"name": "level3-mc__m-star-priest0",
 "kind": "py",
-"file": "social-v1/v.py",
+"file": "level3-mc/n.py",
 "args": [
-"flag",
-"seal"
+"{\"cls\": \"priest\", \"fac\": \"star\", \"tree\": 0, \"seed\": 6297, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 70,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "social-v1"
+"KH_JOB": "level3-mc"
 }
 },
 {
-"name": "social-v1__flagstar",
+"name": "level3-mc__m-seal-paladin2",
 "kind": "py",
-"file": "social-v1/v.py",
+"file": "level3-mc/n.py",
 "args": [
-"flag",
-"star"
+"{\"cls\": \"paladin\", \"fac\": \"seal\", \"tree\": 2, \"seed\": 6038, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 70,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "social-v1"
+"KH_JOB": "level3-mc"
 }
 },
 {
-"name": "social-v1__streetseal",
+"name": "level3-mc__m-star-hunter0",
 "kind": "py",
-"file": "social-v1/v.py",
+"file": "level3-mc/n.py",
 "args": [
-"street",
-"seal"
+"{\"cls\": \"hunter\", \"fac\": \"star\", \"tree\": 0, \"seed\": 6371, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 60,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "social-v1"
+"KH_JOB": "level3-mc"
 }
 },
 {
-"name": "social-v1__streetstar",
+"name": "level3-mc__m-seal-rogue0",
 "kind": "py",
-"file": "social-v1/v.py",
+"file": "level3-mc/n.py",
 "args": [
-"street",
-"star"
+"{\"cls\": \"rogue\", \"fac\": \"seal\", \"tree\": 0, \"seed\": 6186, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 60,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "social-v1"
+"KH_JOB": "level3-mc"
 }
 },
 {
-"name": "social-v1__hud",
+"name": "perf-a5__r_a",
 "kind": "py",
-"file": "social-v1/v.py",
-"args": [
-"hud",
-"seal"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "social-v1"
-}
-},
-{
-"name": "social-v1__qa",
-"kind": "py",
-"file": "social-v1/v.py",
-"args": [
-"qa",
-"seal"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "social-v1"
-}
-},
-{
-"name": "social-v1__oldname",
-"kind": "py",
-"file": "social-v1/v.py",
-"args": [
-"oldname",
-"seal"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "social-v1"
-}
-},
-{
-"name": "social-v1__spam",
-"kind": "py",
-"file": "social-v1/v.py",
-"args": [
-"spam",
-"seal"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "social-v1"
-}
-},
-{
-"name": "social-v1__party",
-"kind": "py",
-"file": "social-v1/v.py",
-"args": [
-"party",
-"seal"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "social-v1"
-}
-},
-{
-"name": "social-v1__perf",
-"kind": "py",
-"file": "social-v1/v.py",
-"args": [
-"perf",
-"seal"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "social-v1"
-}
-},
-{
-"name": "social-v1__snd",
-"kind": "py",
-"file": "social-v1/v.py",
-"args": [
-"snd",
-"seal"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "social-v1"
-}
-},
-{
-"name": "social-v1__wksmall",
-"kind": "py",
-"file": "social-v1/s.py",
-"args": [
-"small",
-844,
-390,
-"seal",
-"wk"
-],
-"sec": 100,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "social-v1"
-}
-},
-{
-"name": "perf-a6__r_b",
-"kind": "py",
-"file": "perf-a6/retry.py",
+"file": "perf-a5/retry.py",
 "args": [
 "slow",
-"zhuolu"
+"youshan"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a6"
+"KH_JOB": "perf-a5"
 }
 },
 {
-"name": "perf-a6__r_d",
+"name": "perf-a5__r_c",
 "kind": "py",
-"file": "perf-a6/retry.py",
+"file": "perf-a5/retry.py",
 "args": [
 "slow",
-"ks_liubo"
+"ks_xiong"
 ],
-"sec": 110,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a6"
+"KH_JOB": "perf-a5"
+}
+},
+{
+"name": "perf-a5__kw",
+"kind": "py",
+"file": "perf-a5/kswait.py",
+"args": [],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-a5"
 }
 }
 ]
