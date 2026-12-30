@@ -134,7 +134,9 @@ const QPosts=(()=>{
  }
  const talk=()=>KhPosts.talk(host);
  const host={on:()=>!!G?.ql,go,talk,near:()=>{const v=G?.ql&&!G.ql.sub&&view();return !!v&&v.phase!=='end'&&near(G.player,who(v.post))<78},
-  stop(){QL.cancel();if(G?.ql)G.ql.chase=false},save:()=>QL.save(),after(){if(!G?.ql)return;G.player.pot=CH.pot;QL.status()}};
+  stop(){QL.cancel();if(G?.ql)G.ql.chase=false},after(){if(G?.ql)QL.status()},
+  // 奖励的药水只加在存档上，身上的数会把它盖回去，存之前先补到身上。
+  save(){if(G?.player&&CH.pot>G.player.pot)G.player.pot=CH.pot;QL.save()}};
  KhPosts.attach(CHAP,host);
  // 点了发任务的人。当前据点的走过去开口，别处的只是路过。
  function visit(n){
@@ -146,9 +148,9 @@ const QPosts=(()=>{
  /* —— 计数 —— */
  function count(r,g){
   if(!r)return;
-  feed(r.job.t+(r.need>1?'　'+r.have+' / '+r.need:'　完成'),r.full?'#7fe08a':'#ffe6a8');
+  KhPosts.tick(r);
   if(r.full){sfx('quest');if(g.ql.chase)g.ql.next=true}else KhPosts.focus(CHAP,CH,r.job.id);
-  if(r.all){const n=view().post.npc.name;toast('都做完了，回去找'+n);feed('回去找'+n,'#ffd766');g.ql.chase=false}
+  if(r.all)g.ql.chase=false;
   QL.status();if(r.full)QL.save()
  }
  function events(g){

@@ -111,6 +111,7 @@ const QL=(()=>{
  function setup(id,at){
    if(!CH||CH!==owner)return;
    if(!Object.hasOwn(QPts,id))id='bridge';
+   if(G?.ql&&!G.ridge)state.mode=khMode(G);      // 刚切过的战斗模式，换地方以后照旧
    const depth=id==='sub';const p=at&&QGeo.free(at.x,at.y,depth)?at:spawn(id);
    if(G?.pine)South.leave();
    resetPlay();CH.zone='marsh';
