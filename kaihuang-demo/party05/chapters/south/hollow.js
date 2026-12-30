@@ -133,7 +133,7 @@ const Hollow=(()=>{
    }
    return {...base,enter,tick,info,lines,go,active,
      goals:()=>GOALS.map(q=>({id:q.id,title:q.title,done:paid(d,q),desc:paid(d,q)?'已完成':errand(d,q).desc})),
-     actions:()=>[],tap:()=>false,kill(){},prey:()=>null,holding:()=>false,quarry:()=>'',packs:()=>[],refuge:()=>false,sites:()=>[],
+     actions:()=>[],tap:()=>false,kill(){},revived(){},prey:()=>null,holding:()=>false,quarry:()=>'',packs:()=>[],refuge:()=>false,sites:()=>[],
      residents:()=>[],residentsAt:()=>[],animals:()=>[],draw:c=>HollowScene.details(c,d,follow)}
  }
  function bind(d){
