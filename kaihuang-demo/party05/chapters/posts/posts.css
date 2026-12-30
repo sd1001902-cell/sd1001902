@@ -1,5 +1,5 @@
 /* 据点任务窗口。底子是 plate.css 的一页纸：左边人站在据点里，右边旧纸写事，这里只管纸上的几行字和那幅画。 */
-#s-pop .pop:has(.kpPage){--pic:192px;width:min(640px,calc(100% - 20px))}
+#s-pop .pop:has(.ktPage.kpPage:not(.pineDialog)){--pic:178px;width:min(644px,calc(100% - 20px))}
 #s-pop:has(.kpPage) .ktPic{background-size:cover;background-position:50% 40%}
 #s-pop:has(.kpPage) .plHero{padding:0 0 15px;background:linear-gradient(transparent 58%,#140c0759 82%,#140c07b3)}
 #s-pop:has(.kpPage) .plHero canvas{width:118%;height:76%;margin:0 -9%;object-position:50% 100%;filter:drop-shadow(0 0 1px #120a05) drop-shadow(0 5px 7px #000b)}
@@ -7,7 +7,7 @@
 .kpSay{margin:0 0 9px;font:600 15px/1.6 var(--serif);color:var(--kt-ink)}
 /* 一行一件事：怪的画像或东西的小图，名目，数量 */
 .kpJobs{list-style:none;margin:0;padding:0;border-top:1px solid #a87c4877}
-.kpJob{display:flex;align-items:center;gap:10px;min-height:39px;padding:2px 4px 2px 2px;border-bottom:1px solid #a87c4877;color:var(--kt-ink)}
+.kpJob{display:flex;align-items:center;gap:10px;min-height:38px;padding:2px 4px 2px 2px;border-bottom:1px solid #a87c4877;color:var(--kt-ink)}
 .kpFace{flex:none;width:34px;height:34px;overflow:hidden;border-radius:4px;background:radial-gradient(circle at 50% 38%,#6b5236,#2c1f14);box-shadow:0 0 0 1px #6d4a26,0 0 0 2px #d9b06c,0 2px 4px #5a381266}
 .kpFace canvas{display:block;width:36px!important;height:36px!important;margin:-1px}
 .kpJob.elite .kpFace{box-shadow:0 0 0 1px #6d1d10,0 0 0 2.5px #c8432c,0 2px 4px #5a381266}
@@ -29,6 +29,9 @@
 .kpGain small{font:600 12px/1 var(--serif);color:var(--kt-soft)}
 .kpGain b{font:700 17px/1 var(--num);color:#8a4a08}
 .kpItem+.kpGain{padding-left:12px;border-left:1px solid #a87c4877}
+.kpItem+.kpGain:has(li:nth-child(3)){flex:none;flex-wrap:nowrap}
+.kpItem+.kpGain:has(li:nth-child(3)) small{display:none}      /* 三样都有时只留图标和数，名字才排得开 */
+.kpItem span{min-width:4.6em}
 /* 交任务：事情收成矮行，奖励撑开 */
 #s-pop:has(.kp-turnin) .kpJob{min-height:31px}
 #s-pop:has(.kp-turnin) .kpFace{width:26px;height:26px}
@@ -51,7 +54,6 @@
 .kpNext b{display:block;font:700 23px/1.35 var(--serif);letter-spacing:3px;color:#ffe3a2}
 .kpNext i{display:block;font:600 14px/1.35 var(--serif)}
 @media (max-width:700px),(max-height:340px){
- #s-pop .pop:has(.kpPage){--pic:176px}
  #s-pop:has(.kpPage) .plPic .plOn{zoom:1}
 }
 

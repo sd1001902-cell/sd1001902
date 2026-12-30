@@ -71,9 +71,9 @@ Object.assign(KhPosts,(()=>{
     put(c,'pin'+k,x,y,34,54,h/46,(g,q)=>mint(g,dim?'?':k,dim?'dim':'gold',4.2,q))
   }
 
-  /* —— 地上可捡的东西 —— 八样画在 art/posts/goods.webp 里，四列两行，一格 160。用到才下载，断网下次再试。
+  /* —— 地上可捡的东西 —— 十二样画在 art/posts/goods.webp 里，四列三行，一格 160。用到才下载，断网下次再试。
      窗口和任务栏里的小图也从这里取，所以给图标库补上这几个名字。 */
-  const GOODS=['herb','ore','crate','water','shell','feather','wood','paper'],CELL=160,late=new Set();
+  const GOODS=['herb','ore','crate','water','shell','feather','wood','paper','reed','sack','peach','bamboo'],CELL=160,late=new Set();
   let goods=null;
   const good=k=>GOODS.indexOf(k==='leaf'?'herb':k);
   function ready(){
@@ -113,8 +113,8 @@ Object.assign(KhPosts,(()=>{
     const r=g.createRadialGradient(0,0,0,0,0,8);r.addColorStop(0,'rgba(255,240,190,.8)');r.addColorStop(1,'rgba(255,220,130,0)');g.fillStyle=r;g.beginPath();g.arc(0,0,8,0,TAU);g.fill();
     g.fillStyle='#fffdf0';g.fill(new Path2D('M0 -8Q.9 -.9 8 0Q.9 .9 0 8Q-.9 .9 -8 0Q-.9 -.9 0 -8Z'))
   };
-  /* (x,y) 是它贴地的那一点。icon：herb 草药 ore 矿石 crate 货箱 water 水囊 shell 贝壳 feather 羽毛 wood 木料 paper 信件。
-     脚下一圈暖光慢慢呼吸，身上隔一会儿亮一颗星，说明能捡。 */
+  /* (x,y) 是它贴地的那一点。icon：herb 草药 ore 矿石 crate 货箱 water 水囊 shell 贝壳 feather 羽毛 wood 木料 paper 信件 reed 禾草芦根 sack 布袋 peach 桃花 bamboo 青竹。
+     脚下和周身一圈暖光慢慢呼吸，隔一会儿亮一颗星，说明能捡。 */
   const floor=g=>{const r=g.createRadialGradient(0,0,2,0,0,20);r.addColorStop(0,'rgba(12,8,4,.62)');r.addColorStop(1,'rgba(12,8,4,0)');g.scale(1,.38);g.fillStyle=r;g.beginPath();g.arc(0,0,20,0,TAU);g.fill()};
   function thing(c,x,y,icon,t,s=1){
     const i=Math.max(0,good(icon)),H=37,beat=t*.55+i*.37,turn=beat|0,u=beat-turn;
@@ -122,7 +122,10 @@ Object.assign(KhPosts,(()=>{
     c.globalAlpha=.74+.26*Math.sin(t*2.6+i);put(c,'pool',x,y,64,32,s*1.18,pool);
     c.globalAlpha=.8;put(c,'floor',x,y+s,44,18,s,floor);
     c.globalAlpha=1;
-    if(ready())put(c,'good'+i,x,y-H*.4*s,H,H,s,g=>cut(g,i,-H/2,-H/2,H));
+    if(ready()){
+      c.globalAlpha=.6+.4*Math.sin(t*2.6+i);put(c,'aura'+i,x,y-H*.4*s,56,56,s,(g,q)=>{g.shadowColor='#ffc93c';g.shadowBlur=7*q;cut(g,i,-H/2,-H/2,H);cut(g,i,-H/2,-H/2,H)});
+      c.globalAlpha=1;put(c,'good'+i,x,y-H*.4*s,H,H,s,g=>cut(g,i,-H/2,-H/2,H))
+    }
     if(u<.42){
       const k=Math.sin(u/.42*Math.PI);
       c.globalAlpha=k;put(c,'spark',x+H*s*(turn%2?.2:-.24),y-H*s*(turn%3?.62:.4),20,20,(.55+.55*k)*s,spark)
