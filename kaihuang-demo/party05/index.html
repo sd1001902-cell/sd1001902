@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="6623309cd99b">
+<meta name="kh-ver" content="07729a312d72">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -5894,8 +5894,8 @@ botAct(G, u, tg, foes.length ? foes : [tg], true);
 function cycleTarget(G, P) { const es = G.units.filter(e => e.team === 1 && e.alive && !e.reset && (e.combat || dist(P, e) < 520)); if (!es.length) return; es.sort((a, b) => dist(P, a) - dist(P, b)); const i = es.findIndex(e => e.id === P.target); P.target = es[(i + 1) % es.length].id }
 function usePotion(G, P) { if (!P.alive || P.pot <= 0 || P.potCd > 0 || P.hp >= P.hpMax) return false; P.pot--; P.potCd = 45; healU(G, P, P, P.hpMax * .35, 1); ev(G, { k: 'pot', u: P.id }); return true }
 function inputPick(G, P, I, auto) {
-if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) { P.target = t.id; if (auto) P.pick = t.id } I.target = 0 }
-if (I.cycle) { cycleTarget(G, P); if(G.bp)bpSelect(G,G.byId[P.target]); if (auto) P.pick = P.target; I.cycle = 0 }
+if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) { P.target = P.aimed = t.id; P.aimedT = G.t; if (auto) P.pick = t.id } I.target = 0 }
+if (I.cycle) { cycleTarget(G, P); if(G.bp)bpSelect(G,G.byId[P.target]); P.aimed = P.target; P.aimedT = G.t; if (auto) P.pick = P.target; I.cycle = 0 }
 if (I.ftarget >= 0) { P.ftarget = P.ftarget === I.ftarget ? 0 : I.ftarget; I.ftarget = -1 }
 if (I.pot) { I.pot = 0; usePotion(G, P) }
 }
@@ -5908,6 +5908,7 @@ if (G.khRegrouping && (mx || my || I.press.length)) G.khRegrouping = false;
 P.mx = mx; P.my = my; inputPick(G, P, I, false);
 if (G.khDuty && (mx || my || pots !== P.pot || before !== P.target || ally !== P.ftarget)) khRaidActive(G);
 const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
+else if (G.kind === 'field' && !(P.aimed === cur.id && G.t - P.aimedT < 3) && !(cur.threat?.[P.id] > 0)) { const e = nearestEnemy(G, P, true); if (e && e !== cur && e.target === P.id) P.target = e.id }
 const ft = G.byId[P.ftarget]; if (ft && !ft.alive) P.ftarget = 0;
 for (const i of I.press) if (P.sk[i]) {
 if (G.khDuty) khRaidActive(G);
@@ -26818,6 +26819,8 @@ return g.khNear
 }
 function khRideSpeed(g,u){
 if(g.ridge&&u===g.player&&Ridge.Beast.form)return 1;
+if(g.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)?khRideSpeed(g,g.player):1;if(u.qfloat)return 1}
+
 if(!g.khRide||!u.alive||g.kind==='arena')return 1;
 if(u!==g.player&&(g.kind!=='dungeon'||u.team!==0||u.kind!=='bot'))return 1;
 if(khRideInFight(g))return 1;
@@ -26826,6 +26829,8 @@ return g.kind==='field'?1.6*(1+(typeof khCraftBonus==='function'?khCraftBonus(g,
 const KH_RIDE_COMPANIONS=['horse','wolf','boar','deer','horse','baize','fox','nightwolf'];
 function khRider(g,u){
 if(g?.ridge&&u===g.player&&Ridge.Beast.form)return '';
+if(g?.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)&&!g.khHideMates?'horse':'';if(u.qfloat)return ''}
+
 if(!g)return khRideOf(u);
 if(!u||!g.khRide||g.kind==='arena'||rqOnFoot(g))return '';
 if(u===g.player)return g.kind==='bg'&&khRideInFight(g)?'':g.khRide;
@@ -80616,7 +80621,7 @@ const i = G.bar.findIndex(id => id === 'w_taunt' || id === 'pl_taunt'); if (i < 
 c.beginPath(); c.arc(b.x, b.y, b.r + 6 + pu * 5, 0, TAU); c.strokeStyle = 'rgba(255,215,102,' + (.6 + pu * .4) + ')'; c.lineWidth = 3.5; c.stroke(); rr(c,b.x-16,b.y+b.r-10,32,13,4); c.fillStyle='#55330c'; c.fill(); txt(c,'嘲讽',b.x,b.y+b.r+.4,'700 11px '+FONT,'#ffe093','center',2);
 }
 function khMountBadge(c,g){
-const b=HUD.mount,on=khRider(g,g.player),blocked=g.kind==='bg'&&khRideInFight(g);
+const b=HUD.mount,on=khRider(g,g.player),blocked=g.kind==='bg'&&khRideInFight(g)||!!(g.ql&&g.player.qfloat);
 const status=g.kind==='field'&&khSelectedRide(CH)&&RS.get(g.player.id)?.khBoard?.caption;
 const ink=blocked?'#8b8172':on?'#ffe3a2':status?'#97ead7':'#d7c9aa';
 c.save();c.translate(b.x,b.y);c.globalAlpha=blocked?.58:JOY.on?.54:.9;
@@ -80625,7 +80630,7 @@ c.beginPath();c.arc(0,0,b.r,0,TAU);c.fill();c.stroke();
 c.beginPath();c.lineWidth=3.9;c.lineCap='square';c.strokeStyle=ink;
 c.moveTo(-6.6,2.1);c.bezierCurveTo(-11,-16,11,-16,6.6,2.1);c.stroke();
 c.fillStyle='#4c3822';for(let q=-1;q<=1;q+=2){c.fillRect(q*7-1,-3,1.7,1.7);c.fillRect(q*5-1,-9,1.7,1.7)}
-c.textBaseline='alphabetic';txt(c,status||(blocked?'交战':on?'下马':khSelectedRide(CH)?'上马':'坐骑'),0,status?12:14,'600 10px '+FONT,ink,'center',2.4);
+c.textBaseline='alphabetic';txt(c,status||(blocked?(g.ql?'水中':'交战'):on?'下马':khSelectedRide(CH)?'上马':'坐骑'),0,status?12:14,'600 10px '+FONT,ink,'center',2.4);
 c.restore()
 }
 function khShieldNow(u,g) {return (g.night?.drake?ntDayWard(g,u):0)+khPathWallNow(g,u)+(u.shield||0)+(u.khUntil>g.t?u.khShell||0:0)+(u.khOrShT>g.t?u.khOrSh||0:0)}
@@ -92694,8 +92699,6 @@ if(g?.ridge&&(Ridge.Beast.form||Ridge.Flight.active))return false;
 
 if(QFerry.active(g))return false;
 
-if(g?.ql)return false;
-
   return !!(g?.player?.alive&&!rqOnFoot(g)&&g.kind!=='arena'&&g.state==='play'&&CH&&(khSelectedRide(CH)||CH.lv>=8))
 }
 function khMountTap(g,p) {
@@ -92723,6 +92726,8 @@ function khSaveRide(g,id,claim=false){
   khMountSync(g,ch);return true
 }
 function khMountToggle(g) {
+if(g?.ql&&g.player?.qfloat){toast('水里骑不了，上岸就能骑','mount');return}
+
   if(!khMountAvailable(g))return;
   if(g.kind==='bg'&&khRideInFight(g)){toast('战场交锋中，脱战后才能骑乘','mount');return}
   if(!khMountOwned(CH,khSelectedRide(CH))){
@@ -120068,7 +120073,17 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
+    // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
+    if(!post&&!past&&list.length){
+      const last=list.at(-1),d=last.waves.flatMap(w=>w.jobs).filter(j=>j.k==='dungeon').sort((a,b)=>(b.lv||0)-(a.lv||0))[0];
+      if(d){
+        const j={...d,id:'again',n:1,x:0,t:'再打一趟'+DUNGEON[d.dg].n,have:0,need:1,ok:false,worth:0};
+        return {chap,phase:'work',post:last,wave:{say:'',done:'',wait:'还差一点到 '+B.to+' 级，再打一趟就够。',jobs:[d]},jobs:[j],n:B.n,at:j,again:true}
+      }
+    }
+    // 等级已经到顶：没接的不再催；接了副本任务却一趟没打的，也直接指去下一章。
+    const gate=post&&post.waves[s.w].jobs.every(j=>j.k==='dungeon');
+    if(!post||past&&(s.on?gate&&!Object.values(s.n).some(n=>n>0):s.w===0||gate))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
     const wave=post.waves[s.w];
     const jobs=wave.jobs.map(j=>{
       const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;
@@ -120125,7 +120140,7 @@ const KhPosts=(()=>{
     for(const chap in BOOK){
       let v=view(chap,CH);
       const j=v.jobs.find(j=>j.k==='dungeon'&&j.dg===dg);
-      if(!j)continue;
+      if(!j||v.again)continue;
       if(v.phase==='offer')accept(chap,CH);
       const r=hit(chap,CH,j.id);
       if(r)feed(j.t+'　'+r.have+' / '+r.need+(r.all?'　回去找'+v.post.npc.name:''),'#ffd766')
@@ -120218,7 +120233,7 @@ const KhPosts=(()=>{
   /* —— 任务页 —— 菜单里的「任务」。各章把它塞进自己的任务页：html=KhPosts.pageHTML(章,CH)，画好后 KhPosts.bindPage(el,host,关菜单的函数)。
      上半是行军图：本章据点按先后连成一条路，走过的盖勾，正在的亮着，没到的淡着。下半是这一轮的事和奖励。 */
   function roadMap(chap,v,s,list){
-    const n=list.length,end=v.phase==='end',B=BOOK[chap],at=end?n:s.i,X=i=>(i+.5)/n*100,Y=i=>i%2?37:58;
+    const n=list.length,end=v.phase==='end',B=BOOK[chap],at=end?n:Math.min(s.i,n-1),X=i=>(i+.5)/n*100,Y=i=>i%2?37:58;
     // 路是一条弯弯的线，走过的那段描实
     const line=k=>{let d='M'+X(0)+' '+Y(0);for(let i=1;i<=k;i++){const m=(X(i-1)+X(i))/2;d+='C'+m+' '+Y(i-1)+' '+m+' '+Y(i)+' '+X(i)+' '+Y(i)}return d};
     const spots=list.map((p,i)=>'<li class="'+(i<at?'done':i===at?'on':'')+'" style="left:'+X(i)+'%;top:'+Y(i)+'%"><span'+KhPosts.backdrop(chap,p,'kpSpot')+'></span><b>'+esc(p.name)+'</b><i>'+Math.floor(p.lv[0])+'–'+Math.floor(p.lv[1])+' 级</i></li>').join('');
@@ -124047,7 +124062,7 @@ function dGoal(d,zone,at){
  return dFocus(d.zone,dPortal(d.zone,zone));
 }
 function dNew(ch,host){
- const v=ch.fac==='seal'?'pine':'peach',s=ch.southV1||(ch.southV1={story:{settled:1},mode:1,seconds:0,visits:{},pins:{},notes:[]});
+ const v=ch.fac==='seal'?'pine':'peach',s=ch.southV1||(ch.southV1={story:{},mode:1,seconds:0,visits:{},pins:{},notes:[]});
  if(!s.story||typeof s.story!=='object')s.story={};
  southSettle(ch);
  if(s.zone==='hollow'&&!Hollow.unlocked(ch)){
@@ -127881,11 +127896,13 @@ const QSwim=(()=>{
   function unit(c,g,u,al,t,dt,selfMark){
     const sub=!!g.ql?.sub,wx=lerp(u.px,u.x,al),wy=lerp(u.py,u.y,al);
     const dep=sub?3:g.ql?QGeo.water(wx,wy):khAtlas(g)?.depth?.(g,u,wx,wy)||0;
-    if(!dep||!u.alive)return drawUnit(c,g,u,al,t,dt,selfMark);
+    // 骑着蹚浅水：只湿马蹄，人和坐骑照常画。刚踩进深水、还没收起坐骑的那一瞬也按浅水画。
+    const ride=!!g.ql&&!sub&&u.team===0&&u.alive&&!!khRider(g,u),wet=ride?min(1,dep):dep;
+    if(!wet||!u.alive)return drawUnit(c,g,u,al,t,dt,selfMark);
     const [x,y]=W2S(wx,wy),z=VIEW.z,r=rs(u),mob=u.team===1;
-    const s=state(u,t,dt,dep,u.moving);
+    const s=state(u,t,dt,wet,u.moving);
     const previous=r.qsw;
-    if(!mob)r.qsw=s;
+    if(!mob&&!ride)r.qsw=s;
     try{
       if(sub){
         c.save();
@@ -127895,12 +127912,12 @@ const QSwim=(()=>{
         c.restore();
         if(selfMark)selfMark.top+=z*(.5+7*s.move-7*(s.guard||0));
       }else{
-        const h=khAtlas(g)?.draft?khAtlas(g).draft(u,dep,wx,wy):mob?(u.mob==='zhenyuan'||u.mob==='shuima'?10:u.mob==='heluo_s'?1:3):dep===2?20:8;
-        const w=mob?max(10,u.r*1.23):dep===2?18:16;
+        const h=khAtlas(g)?.draft?khAtlas(g).draft(u,dep,wx,wy):mob?(u.mob==='zhenyuan'||u.mob==='shuima'?10:u.mob==='heluo_s'?1:3):wet===2?20:8;
+        const w=mob?max(10,u.r*1.23):ride?33:wet===2?18:16;
         surface(c,x,y,z,s,w,h,mob,()=>drawUnit(c,g,u,al,t,dt,selfMark));
-        if(selfMark){selfMark.tile=null;selfMark.top=y-z*(dep===2?57:70)}
+        if(selfMark&&!ride){selfMark.tile=null;selfMark.top=y-z*(wet===2?57:70)}
       }
-    }finally{if(!mob)r.qsw=previous}
+    }finally{if(!mob&&!ride)r.qsw=previous}
   }
   function pet(c,g,u,x,y,o){
     const dep=g?.ql?.sub?3:g?.ql?QGeo.water(u.x,u.y):khAtlas(g)?.petdepth?.(g,u,x,y)||0;
@@ -128939,10 +128956,22 @@ const QPosts=(()=>{
    if(QGeo.free(x,y)&&QGeo.clear(p.x,p.y,x,y))return QL.nav({x,y},'绕开障碍',4,null)
   }
  }
+ // 带路替他锁的目标记在 q.mine，和玩家亲手点的分开。
+ const pin=e=>{G.player.pick=G.ql.mine=e.id};
+ // 数满了、换了下一项，替他锁的那只就松开。不松的话自动战斗要去打它、带路要去采集，会两头来回跑。
+ function unpin(g){
+  const q=g.ql,p=g.player;
+  if(!q.mine)return;
+  const e=g.byId[q.mine];
+  if(!e?.alive||p.pick!==q.mine){q.mine=0;return}
+  if(!e.combat&&skip(e)){p.pick=q.mine=0;p.target=0}
+ }
+ // 玩家亲手点了一只还没打完，先让他打，不带路。
+ const busy=g=>{const p=g.player,e=g.auto&&p.pick&&p.pick!==g.ql.mine&&g.byId[p.pick];return !!e&&e.alive&&!e.reset&&!(e.fieldBlocked>g.t)};
  function lock(e){
   if(!e)return;
-  const p=G.player;G.input.target=e.id;
-  if(G.auto)p.pick=e.id;
+  G.input.target=e.id;
+  if(G.auto)pin(e);
   else if(!G.ql.told){G.ql.told=1;toast('点技能开打，切到全自动会自己打')}
  }
  function lead(v){
@@ -128972,7 +129001,7 @@ const QPosts=(()=>{
   if(QL.locked()){
    // 只换目标，不碰 input.target：那算玩家自己动手，会把正在走的路线停掉。打完由 follow 接着带。
    const foe=G.units.find(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
-   if(foe){G.player.target=foe.id;if(G.auto)G.player.pick=foe.id}
+   if(foe){G.player.target=foe.id;if(G.auto)pin(foe)}
    if(q.sub)return toast('先解决身边的敌人');
    q.chase=q.next=true;q.hand=null;q.ask=id==='npc';QL.status();return toast('打完就带你过去')
   }
@@ -129063,7 +129092,7 @@ const QPosts=(()=>{
   if(!g.auto&&QL.locked())q.idle=g.t+1.5;
   if(g.t<(q.idle||0))return;
   q.hand=null;
-  if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0))return;
+  if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0)||busy(g))return;
   if(v.phase!=='work'||q.ask){if(q.next)lead(v);else q.chase=false;return}
   const j=v.at,on=g.auto||q.next;
   if(!on||j.k==='dungeon'&&!q.next)return;
@@ -129073,7 +129102,7 @@ const QPosts=(()=>{
    if(e&&near(e,p)<520){const O=g.autoOpt;if(O&&Math.hypot(e.x-O.ax,e.y-O.ay)>O.r-120)autoAnchor();q.next=false;return}
    q.leadAt=g.t+.8;if(e||near(p,at(j.at))>420)lead(v);return
   }
-  if(g.auto&&j.k==='boss'){const e=quarry(j);if(e&&near(e,p)<420){p.pick=e.id;q.next=false;return}}
+  if(g.auto&&j.k==='boss'){const e=quarry(j);if(e&&near(e,p)<420){pin(e);q.next=false;return}}
   lead(v)
  }
  // 全自动只碰任务要的怪。做完了就停手，没接任务时照旧随便打。
@@ -129092,6 +129121,7 @@ const QPosts=(()=>{
   if(!q.view||g.tick%6===0)q.view=view();
   const v=q.view;
   if(!g.player.alive)return;
+  unpin(g);
   if(v.phase==='work'){
    if(live(v,'pick').length)gather(g,v);else q.pick=null;
    if(g.tick%6===0){
@@ -129211,7 +129241,8 @@ const QL=(()=>{
    if(Object.hasOwn(QPts,source.id))clean.id=source.id;
    if([0,1,2].includes(source.mode))clean.mode=source.mode;
    clean.mates=!!source.mates;
-   if(!source.kp)clean.due=unpaid(source);
+   // 没更新的旧页面会洗掉 kp。补没补过以据点进度里的 v 为准，那里旧页面不动。
+   if(!source.kp&&!(ch.posts?.v>1))clean.due=unpaid(source);
    if(Object.hasOwn(QClasses,source.mateClass))clean.mateClass=source.mateClass;
    return clean
  }
@@ -129222,8 +129253,8 @@ const QL=(()=>{
      Object.entries(own(old.wild)).filter(([k,w])=>w?.i>0&&!done[k]).length
  }
  function settle(){
-   const n=state.due;if(!n)return;
-   delete state.due;
+   const n=state.due;delete state.due;(CH.posts||(CH.posts={})).v=2;
+   if(!n)return;
    const a=gainXp(CH,mobXp(CH.lv,CH.lv)*5*n);
    CH.gold+=40*n;CH.pot=Math.min(POT_MAX,CH.pot+n);G.player.pot=CH.pot;
    if(a.up)onLevelUp();
@@ -129296,7 +129327,8 @@ const QL=(()=>{
    g.pull=true;g.bar=CH.bar;
    g.camp=[g.ql.safe.x,g.ql.safe.y-70];
    mkHero(g,charStats(CH),p.x,p.y,true);g.player.face=0;
-   party(g);spawnField(g);if(!depth)QMates.spawn(g);khMountSync(g,CH);g.ev.length=0;
+   party(g);for(const u of g.party)soak(g,u);
+   spawnField(g);if(!depth)QMates.spawn(g);khMountSync(g,CH);g.ev.length=0;
    SCENE.kind='room';SCENE.key='qinglan';SCENE.props=[];SCENE.g={};SCENE.tint=null;
    SCENE.lim=depth?QDeep.lim:{x0:-QW/2,x1:QW/2,y0:-QH/2,y1:QH/2};
    CAM.x=p.x;CAM.y=p.y-16;VIEW.z=.85;HUD.joyTip=0;HUD.mapBig=false;
@@ -129344,6 +129376,16 @@ const QL=(()=>{
    const s=restore(CH);
    return jump(s.id,Number.isFinite(s.x)&&Number.isFinite(s.y)?{x:s.x,y:s.y}:null,true)
  }
+ // 深水和水下骑不了。入水、上岸各留一点缓冲，沿着岸边走不会一闪一闪。
+ function soak(g,u){
+   const deep=g.ql.sub||QGeo.water(u.x,u.y)===2;
+   if(u.qfloat===undefined||g.ql.sub){u.qfloat=deep;u.qsoak=0;return}
+   if(deep===u.qfloat){u.qsoak=0;return}
+   u.qsoak=(u.qsoak||0)+TICK;
+   if(u.qsoak>=(deep?.12:.4)){u.qfloat=deep;u.qsoak=0}
+ }
+ // 同伴跟着主角上马、一样快，这样跟得上。
+ const mateRide=(g,u)=>!!g.khRide&&!u.qfloat&&!g.player.qfloat;
  function clip(g,u){
    if(!Number.isFinite(u.px)||!Number.isFinite(u.py))return;
    if(!Number.isFinite(u.x)||!Number.isFinite(u.y)){u.x=u.px;u.y=u.py;return}
@@ -129425,10 +129467,11 @@ const QL=(()=>{
     q.old={x:p.x,y:p.y};q.lastCheck=g.t
    }
    if(!q.road?.length){cancel();return}
-   const aim=q.road[0],dd=near(p,aim);
+   // 骑着一步能迈八九个单位，快到时收一收步子，不会越过拐点来回找
+   const aim=q.road[0],dd=near(p,aim),pace=Math.min(1,dd/Math.max(1,p.spd*khRideSpeed(g,p)*TICK));
    if(!dd){q.road.shift();return}
    if(q.road.length===1&&q.stepOff&&dd<q.stepOff&&QGeo.clear(p.x,p.y,aim.x,aim.y,q.sub)){p.mx=p.my=0;return arrive()}
-   p.mx=(aim.x-p.x)/dd;p.my=(aim.y-p.y)/dd;p.chase=null
+   p.mx=(aim.x-p.x)/dd*pace;p.my=(aim.y-p.y)/dd*pace;p.chase=null
  }
  // 走到了。带着后话的接着做，自己点的地方报一声。
  function arrive(){
@@ -129451,6 +129494,7 @@ const QL=(()=>{
  }
  function tick(g){
    state.clock+=TICK;
+   for(const u of g.party)soak(g,u);
    if(g.ql.sub)QTide.tick(g);
    QPosts.tick(g);
    const p=g.player,q=g.ql;
@@ -129568,7 +129612,7 @@ const QL=(()=>{
      if(action==='rise'){QDive.rise();return}
    })
  }
- return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateName:k=>heroNames[k]}
+ return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateRide,mateName:k=>heroNames[k]}
 })();
 
 ;
