@@ -57,7 +57,14 @@ run(()=>{
         assert.equal(KhPosts.turnin(chap,ch),null,tag+' 交了两次');
         assert.equal(!!r.left,w===post.waves.length-1);
       }
-      assert.equal(view().phase,'end');assert.equal(KhPosts.accept(chap,ch)&&view().phase,'end','走完了还能接');save()
+      // 据点交完等级还差一点：指去再打一趟副本，不记数也不给奖励。升到了就算走完。
+      if(ch.lv<B.to){
+        const v=view(),had=JSON.stringify(KhPosts.state(chap,ch));
+        assert(v.again&&v.phase==='work'&&v.jobs.length===1&&DUNGEON[v.at.dg],chap+' 章末没有指路');for(const r of KhPosts.lines(chap,ch))clean(r.txt,chap);
+        KhPosts.clear(v.at.dg);assert.equal(KhPosts.turnin(chap,ch),null);assert.equal(JSON.stringify(KhPosts.state(chap,ch)),had,chap+' 再打一趟改了进度');save();
+        ch.lv=B.to
+      }
+      assert.equal(view().phase,'end');assert.equal(KhPosts.mark(view()),'');assert.equal(KhPosts.turnin(chap,ch),null);save()
     }
   }
   // 等级已过本章的旧角色直接算走完；本章中途来的按等级坐到对应据点，后面的不越级。
