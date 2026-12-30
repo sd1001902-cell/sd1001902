@@ -1,11 +1,11 @@
 'use strict';
-// node tests/hit-number-test.cjs [index.html]。伤害跳字全职业一套规矩：术士的咒、生魂、异兽、号令和别人的普通一击比，字体、字号、合并都一样，只有颜色不同：咒和生魂紫，异兽绿，亲手打的白。
+// node tests/hit-number-test.cjs [index.html]。伤害跳字全职业一套规矩：术士的咒、生魂、异兽、号令和别人的普通一击比，字体、字号、合并都一样，只有颜色不同：咒和生魂紫，异兽红橙，亲手打的白，绿只给毒伤。
 const {readFileSync}=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const file=process.argv[2]||'index.html';
 const raw=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(raw,'找不到 05 版程序');
 function run(){
-  const {ok,equal:eq,deepEqual:same}=assert,WHITE='#f4efe4',GOLD='#ffd766',GREEN='#a4ff56',PURPLE='#cda2ff',BEAST='#8fe581';
+  const {ok,equal:eq,deepEqual:same}=assert,WHITE='#f4efe4',GOLD='#ffd766',GREEN='#a4ff56',PURPLE='#cda2ff',BEAST='#ff8f4a';
   LW=844;LH=390;PXS=1;CSSW=LW;CSSH=LH;SCREEN='play';SND_ON=false;
   function stage(cls,ti){
     CH=newChar('seal','human',cls,'木桩');CH.lv=40;khTalTop(CH,ti);SAVE.chars=[CH];SAVE.cur=0;
@@ -59,8 +59,10 @@ function run(){
   same(Object.keys(KH_NUM),['hit','crit','heal','block','loss','avoid']);
   // 别的职业还是原来的规矩：猎人契兽是白字，流血白字，刺客的毒是绿字
   {const {g,p,foes}=stage('hunter',0),t=foes[0];g.ev.length=0;g.rnd=()=>.99;dealDmg(g,p,t,60,{raw:1,khFrom:'pet'});const e=g.ev.find(e=>e.k==='dmg');ok(!e.wl);eq(show(g,e)[0].col,WHITE)}
+  // 猎人强化契兽和术士异兽同一种红橙，不能是绿的
+  {const {g,p,foes}=stage('hunter',1);same(show(g,{k:'dmg',s:p.id,t:foes[0].id,v:900,abs:0,crit:false,khTint:'#8fe581'}).map(f=>f.col),[BEAST])}
   {const {g,p,foes}=stage('rogue',1),t=foes[0];g.ev.length=0;g.rnd=()=>.99;dealDmg(g,p,t,60,{raw:1,khPoison:1,khPeriodic:'poison'});const e=g.ev.find(e=>e.k==='dmg');eq(show(g,e)[0].col,GREEN)}
-  console.log('跳字专项通过：术士两系 '+Object.keys(seen).length+' 种伤害和别的职业同字号、同合并，咒紫、兽绿、亲手打的白。');
+  console.log('跳字专项通过：术士两系 '+Object.keys(seen).length+' 种伤害和别的职业同字号、同合并，咒紫、兽红橙、亲手打的白，绿只给毒伤。');
 }
 vm.runInNewContext(require('./field-fixture.cjs')(raw).replace('/* party05-end */',()=>';('+run.toString()+')();'),{
   assert,console,document:{head:{insertAdjacentHTML(){}},querySelectorAll(){return []},querySelector(){return null}},
