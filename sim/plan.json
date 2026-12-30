@@ -1,5 +1,5 @@
 {
-"title": "全面测试 level2-edge1,feel-m1,feel-l1,feel-t1,feel-a1,feel-k1,feel-u1",
+"title": "全面测试 feel-a2,feel-k2,dungeon-3,raid-f4,skill-cast1,skill-cast2,pe",
 "shards": 9,
 "versions": {
 "n": {
@@ -8,820 +8,845 @@
 },
 "tasks": [
 {
-"name": "level2-edge1__npc",
+"name": "feel-a2__a_war",
 "kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"npc"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-edge1"
-}
-},
-{
-"name": "level2-edge1__air",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"air"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-edge1"
-}
-},
-{
-"name": "level2-edge1__land",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"land"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-edge1"
-}
-},
-{
-"name": "level2-edge1__event",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"event"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-edge1"
-}
-},
-{
-"name": "level2-edge1__herd",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"herd"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-edge1"
-}
-},
-{
-"name": "level2-edge1__beast",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"beast"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-edge1"
-}
-},
-{
-"name": "level2-edge1__pages",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"pages"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-edge1"
-}
-},
-{
-"name": "level2-edge1__cap",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"cap"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-edge1"
-}
-},
-{
-"name": "level2-edge1__capw",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"capw"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-edge1"
-}
-},
-{
-"name": "level2-edge1__pages667",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"pages"
-],
-"sec": 60,
-"env": {
-"VW": "667",
-"VH": "375",
-"KH_JOB": "level2-edge1"
-},
-"ver": "n"
-},
-{
-"name": "level2-edge1__pages1180",
-"kind": "py",
-"file": "level2-edge1/edge.py",
-"args": [
-"pages"
-],
-"sec": 60,
-"env": {
-"VW": "1180",
-"VH": "820",
-"KH_JOB": "level2-edge1"
-},
-"ver": "n"
-},
-{
-"name": "feel-m1__m_tut",
-"kind": "py",
-"file": "feel-m1/misc.py",
-"args": [
-"844",
-"390",
-"tut"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-m1"
-}
-},
-{
-"name": "feel-m1__m_view",
-"kind": "py",
-"file": "feel-m1/misc.py",
-"args": [
-"844",
-"390",
-"view"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-m1"
-}
-},
-{
-"name": "feel-m1__m_pd",
-"kind": "py",
-"file": "feel-m1/misc.py",
-"args": [
-"844",
-"390",
-"pause",
-"die"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-m1"
-}
-},
-{
-"name": "feel-m1__m_ms",
-"kind": "py",
-"file": "feel-m1/misc.py",
-"args": [
-"844",
-"390",
-"mode",
-"stat"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-m1"
-}
-},
-{
-"name": "feel-m1__m_667",
-"kind": "py",
-"file": "feel-m1/misc.py",
-"args": [
-"667",
-"375",
-"tut",
-"stat"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-m1"
-}
-},
-{
-"name": "feel-m1__m_1180",
-"kind": "py",
-"file": "feel-m1/misc.py",
-"args": [
-"1180",
-"820",
-"tut",
-"view"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-m1"
-}
-},
-{
-"name": "feel-l1__lay844_a",
-"kind": "py",
-"file": "feel-l1/lay.py",
-"args": [
-"844",
-"390",
-"reed",
-"youshan"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l1"
-}
-},
-{
-"name": "feel-l1__lay844_b",
-"kind": "py",
-"file": "feel-l1/lay.py",
-"args": [
-"844",
-"390",
-"ks",
-"raid"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l1"
-}
-},
-{
-"name": "feel-l1__lay844_c",
-"kind": "py",
-"file": "feel-l1/lay.py",
-"args": [
-"844",
-"390",
-"zhuolu",
-"arena",
-"bg",
-"city"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l1"
-}
-},
-{
-"name": "feel-l1__lay667_a",
-"kind": "py",
-"file": "feel-l1/lay.py",
-"args": [
-"667",
-"375",
-"reed",
-"youshan"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l1"
-}
-},
-{
-"name": "feel-l1__lay667_b",
-"kind": "py",
-"file": "feel-l1/lay.py",
-"args": [
-"667",
-"375",
-"ks",
-"raid"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l1"
-}
-},
-{
-"name": "feel-l1__lay667_c",
-"kind": "py",
-"file": "feel-l1/lay.py",
-"args": [
-"667",
-"375",
-"zhuolu",
-"arena",
-"bg",
-"city"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l1"
-}
-},
-{
-"name": "feel-l1__lay844_d",
-"kind": "py",
-"file": "feel-l1/lay.py",
-"args": [
-"844",
-"390",
-"waste",
-"five"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l1"
-}
-},
-{
-"name": "feel-t1__lat_warrior1",
-"kind": "py",
-"file": "feel-t1/lat.py",
+"file": "feel-a2/aimx.py",
 "args": [
 "warrior",
-"1"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-t1"
-}
-},
-{
-"name": "feel-t1__lat_hunter2",
-"kind": "py",
-"file": "feel-t1/lat.py",
-"args": [
-"hunter",
-"2"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-t1"
-}
-},
-{
-"name": "feel-t1__lat_rogue2",
-"kind": "py",
-"file": "feel-t1/lat.py",
-"args": [
-"rogue",
-"2"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-t1"
-}
-},
-{
-"name": "feel-t1__lat_paladin2",
-"kind": "py",
-"file": "feel-t1/lat.py",
-"args": [
-"paladin",
-"2"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-t1"
-}
-},
-{
-"name": "feel-t1__lat_priest0",
-"kind": "py",
-"file": "feel-t1/lat.py",
-"args": [
-"priest",
-"0"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-t1"
-}
-},
-{
-"name": "feel-t1__lat_priest2",
-"kind": "py",
-"file": "feel-t1/lat.py",
-"args": [
-"priest",
-"2"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-t1"
-}
-},
-{
-"name": "feel-t1__lat_mage1",
-"kind": "py",
-"file": "feel-t1/lat.py",
-"args": [
-"mage",
-"1"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-t1"
-}
-},
-{
-"name": "feel-t1__lat_warrior0",
-"kind": "py",
-"file": "feel-t1/lat.py",
-"args": [
-"warrior",
-"0"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-t1"
-}
-},
-{
-"name": "feel-a1__a_mage",
-"kind": "py",
-"file": "feel-a1/aimx.py",
-"args": [
-"mage",
-"0",
+"1",
 "844",
 "390",
 "16",
-"waste",
-"reed",
-"five",
-"ks"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-a1"
-}
-},
-{
-"name": "feel-a1__a_rog",
-"kind": "py",
-"file": "feel-a1/aimx.py",
-"args": [
-"rogue",
-"2",
-"667",
-"375",
-"16",
-"ks",
-"ks@flick",
-"ks@finger",
-"five:tiangui"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-a1"
-}
-},
-{
-"name": "feel-a1__a_raid",
-"kind": "py",
-"file": "feel-a1/aimx.py",
-"args": [
-"mage",
-"1",
-"844",
-"390",
-"12",
-"raid",
-"tq",
-"night"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-a1"
-}
-},
-{
-"name": "feel-a1__a_pvp",
-"kind": "py",
-"file": "feel-a1/aimx.py",
-"args": [
-"mage",
-"2",
-"844",
-"390",
-"12",
-"bg",
-"arena"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-a1"
-}
-},
-{
-"name": "feel-k1__l_yd1",
-"kind": "py",
-"file": "feel-k1/look.py",
-"args": [
-"844",
-"390",
-"mage",
-"0",
-"1",
-"t_fei",
-"t_taowu",
-"t_tuo",
-"t_qiongqi"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-k1"
-}
-},
-{
-"name": "feel-k1__l_tq1",
-"kind": "py",
-"file": "feel-k1/look.py",
-"args": [
-"844",
-"390",
-"hunter",
-"0",
-"1",
-"tq_xiqu",
-"tq_kunpeng",
-"tq_xiangliu",
-"tq_chen"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-k1"
-}
-},
-{
-"name": "feel-k1__l_nt1",
-"kind": "py",
-"file": "feel-k1/look.py",
-"args": [
-"844",
-"390",
-"paladin",
-"0",
-"1",
-"nt_gargoyle",
-"nt_wolf",
-"nt_count",
-"nt_witch"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-k1"
-}
-},
-{
-"name": "feel-u1__au_war",
-"kind": "py",
-"file": "feel-u1/auto.py",
-"args": [
-"warrior",
-"1",
-"120",
-"waste",
-"reed",
-"youshan"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-u1"
-}
-},
-{
-"name": "feel-u1__au_mage",
-"kind": "py",
-"file": "feel-u1/auto.py",
-"args": [
-"mage",
-"0",
-"120",
-"zhuolu",
-"five",
-"ks"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-u1"
-}
-},
-{
-"name": "feel-u1__au_pri",
-"kind": "py",
-"file": "feel-u1/auto.py",
-"args": [
-"priest",
-"2",
-"120",
-"waste",
-"reed",
-"five"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-u1"
-}
-},
-{
-"name": "feel-u1__au_hun",
-"kind": "py",
-"file": "feel-u1/auto.py",
-"args": [
-"hunter",
-"2",
-"120",
 "youshan",
 "zhuolu",
-"ks"
+"five:xuangong",
+"ks:ruins"
 ],
-"sec": 90,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-u1"
+"KH_JOB": "feel-a2"
 }
 },
 {
-"name": "feel-l2__lay932_a",
+"name": "feel-a2__a_pal",
 "kind": "py",
-"file": "feel-l2/lay.py",
+"file": "feel-a2/aimx.py",
 "args": [
-"932",
-"430",
-"reed",
-"youshan"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l2"
-}
-},
-{
-"name": "feel-l2__lay932_b",
-"kind": "py",
-"file": "feel-l2/lay.py",
-"args": [
-"932",
-"430",
+"paladin",
+"2",
+"1180",
+"820",
+"16",
 "ks",
-"raid"
+"ks@finger",
+"ks:tiangui",
+"waste"
 ],
-"sec": 80,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-l2"
+"KH_JOB": "feel-a2"
 }
 },
 {
-"name": "feel-l2__lay932_c",
+"name": "feel-a2__a_pri",
 "kind": "py",
-"file": "feel-l2/lay.py",
+"file": "feel-a2/aimx.py",
 "args": [
+"priest",
+"2",
 "932",
 "430",
-"zhuolu",
-"arena",
-"bg",
-"city"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l2"
-}
-},
-{
-"name": "feel-l2__lay1180_a",
-"kind": "py",
-"file": "feel-l2/lay.py",
-"args": [
-"1180",
-"820",
-"reed",
-"youshan"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l2"
-}
-},
-{
-"name": "feel-l2__lay1180_b",
-"kind": "py",
-"file": "feel-l2/lay.py",
-"args": [
-"1180",
-"820",
+"16",
 "ks",
-"raid"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-l2"
-}
-},
-{
-"name": "feel-l2__lay1180_c",
-"kind": "py",
-"file": "feel-l2/lay.py",
-"args": [
-"1180",
-"820",
+"ks:palace",
 "zhuolu",
-"arena",
-"bg",
-"city"
+"reed"
 ],
-"sec": 80,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-l2"
+"KH_JOB": "feel-a2"
 }
 },
 {
-"name": "feel-l2__lay844_e",
+"name": "feel-a2__a_hun",
 "kind": "py",
-"file": "feel-l2/lay.py",
+"file": "feel-a2/aimx.py",
+"args": [
+"hunter",
+"2",
+"844",
+"390",
+"16",
+"waste",
+"five:liubo",
+"ks:liubo",
+"ks:liubo@flick"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-a2"
+}
+},
+{
+"name": "feel-k2__l_yd2",
+"kind": "py",
+"file": "feel-k2/look.py",
 "args": [
 "844",
 "390",
-"tq",
-"night"
+"warrior",
+"1",
+"1",
+"t_lei",
+"t_hundun",
+"t_yong",
+"t_taotie"
 ],
-"sec": 70,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-l2"
+"KH_JOB": "feel-k2"
 }
 },
 {
-"name": "feel-l2__lay1180_d",
+"name": "feel-k2__l_tq2",
 "kind": "py",
-"file": "feel-l2/lay.py",
+"file": "feel-k2/look.py",
 "args": [
-"1180",
-"820",
-"waste",
-"five"
+"844",
+"390",
+"rogue",
+"2",
+"1",
+"tq_zhurong",
+"tq_ge",
+"tq_chiyou",
+"tq_gonggong"
+],
+"sec": 170,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-k2"
+}
+},
+{
+"name": "feel-k2__l_nt2",
+"kind": "py",
+"file": "feel-k2/look.py",
+"args": [
+"844",
+"390",
+"priest",
+"0",
+"1",
+"nt_rider",
+"nt_siren",
+"nt_king",
+"nt_dragon"
+],
+"sec": 170,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-k2"
+}
+},
+{
+"name": "dungeon-3__ui-ruins",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"ruins",
+"844x390"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-l2"
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-xiong",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"xiong",
+"844x390"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-xuangong",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"xuangong",
+"844x390"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-liubo",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"liubo",
+"844x390"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-tiangui",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"tiangui",
+"844x390"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-ruins-667x375",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"ruins",
+"667x375"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-xiong-667x375",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"xiong",
+"667x375"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-xuangong-667x375",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"xuangong",
+"667x375"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-liubo-667x375",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"liubo",
+"667x375"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-tiangui-667x375",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"tiangui",
+"667x375"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-ruins-1180x820",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"ruins",
+"1180x820"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-xiong-1180x820",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"xiong",
+"1180x820"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-xuangong-1180x820",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"xuangong",
+"1180x820"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-liubo-1180x820",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"liubo",
+"1180x820"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__ui-tiangui-1180x820",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"tiangui",
+"1180x820"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "dungeon-3__wk-ui-ruins",
+"kind": "py",
+"file": "dungeon-3/scene.py",
+"args": [
+"ui",
+"ruins"
+],
+"sec": 90,
+"webkit": true,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-3"
+}
+},
+{
+"name": "raid-f4__f4_youdu_0",
+"kind": "py",
+"file": "raid-f4/flow4.py",
+"args": [
+"youdu",
+"0"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f4_night_1",
+"kind": "py",
+"file": "raid-f4/flow4.py",
+"args": [
+"night",
+"1"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f4_tianqing_0",
+"kind": "py",
+"file": "raid-f4/flow4.py",
+"args": [
+"tianqing",
+"0"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f6_youdu_0_844",
+"kind": "py",
+"file": "raid-f4/flow6.py",
+"args": [
+"youdu",
+"0",
+"844",
+"390"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f6_youdu_1_844",
+"kind": "py",
+"file": "raid-f4/flow6.py",
+"args": [
+"youdu",
+"1",
+"844",
+"390"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f6_youdu_1_667",
+"kind": "py",
+"file": "raid-f4/flow6.py",
+"args": [
+"youdu",
+"1",
+"667",
+"375"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f6_tianqing_0_844",
+"kind": "py",
+"file": "raid-f4/flow6.py",
+"args": [
+"tianqing",
+"0",
+"844",
+"390",
+"warrior",
+"0"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f6_tianqing_1_844",
+"kind": "py",
+"file": "raid-f4/flow6.py",
+"args": [
+"tianqing",
+"1",
+"844",
+"390",
+"warrior",
+"0"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f6_tianqing_1_667",
+"kind": "py",
+"file": "raid-f4/flow6.py",
+"args": [
+"tianqing",
+"1",
+"667",
+"375",
+"warrior",
+"0"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f6_night_0_844",
+"kind": "py",
+"file": "raid-f4/flow6.py",
+"args": [
+"night",
+"0",
+"844",
+"390"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f6_night_1_844",
+"kind": "py",
+"file": "raid-f4/flow6.py",
+"args": [
+"night",
+"1",
+"844",
+"390"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "raid-f4__f6_night_1_667",
+"kind": "py",
+"file": "raid-f4/flow6.py",
+"args": [
+"night",
+"1",
+"667",
+"375"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f4"
+}
+},
+{
+"name": "skill-cast1__c-warrior1",
+"kind": "py",
+"file": "skill-cast1/cast.py",
+"args": [
+"warrior",
+"1"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast1"
+}
+},
+{
+"name": "skill-cast1__c-warrior2",
+"kind": "py",
+"file": "skill-cast1/cast.py",
+"args": [
+"warrior",
+"2"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast1"
+}
+},
+{
+"name": "skill-cast1__c-paladin0",
+"kind": "py",
+"file": "skill-cast1/cast.py",
+"args": [
+"paladin",
+"0"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast1"
+}
+},
+{
+"name": "skill-cast1__c-paladin1",
+"kind": "py",
+"file": "skill-cast1/cast.py",
+"args": [
+"paladin",
+"1"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast1"
+}
+},
+{
+"name": "skill-cast1__c-paladin2",
+"kind": "py",
+"file": "skill-cast1/cast.py",
+"args": [
+"paladin",
+"2"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast1"
+}
+},
+{
+"name": "skill-cast1__c-hunter0",
+"kind": "py",
+"file": "skill-cast1/cast.py",
+"args": [
+"hunter",
+"0"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast1"
+}
+},
+{
+"name": "skill-cast2__c-hunter1",
+"kind": "py",
+"file": "skill-cast2/cast.py",
+"args": [
+"hunter",
+"1"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast2"
+}
+},
+{
+"name": "skill-cast2__c-hunter2",
+"kind": "py",
+"file": "skill-cast2/cast.py",
+"args": [
+"hunter",
+"2"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast2"
+}
+},
+{
+"name": "skill-cast2__c-rogue0",
+"kind": "py",
+"file": "skill-cast2/cast.py",
+"args": [
+"rogue",
+"0"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast2"
+}
+},
+{
+"name": "skill-cast2__c-rogue1",
+"kind": "py",
+"file": "skill-cast2/cast.py",
+"args": [
+"rogue",
+"1"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast2"
+}
+},
+{
+"name": "skill-cast2__c-rogue2",
+"kind": "py",
+"file": "skill-cast2/cast.py",
+"args": [
+"rogue",
+"2"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast2"
+}
+},
+{
+"name": "skill-cast2__c-priest0",
+"kind": "py",
+"file": "skill-cast2/cast.py",
+"args": [
+"priest",
+"0"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "skill-cast2"
+}
+},
+{
+"name": "perf-v1__upd4g",
+"kind": "py",
+"file": "perf-v1/upd.py",
+"args": [
+"4g"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-v1"
+}
+},
+{
+"name": "perf-v1__updslow",
+"kind": "py",
+"file": "perf-v1/upd.py",
+"args": [
+"slow"
+],
+"sec": 300,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-v1"
+}
+},
+{
+"name": "perf-v1__firstslow",
+"kind": "py",
+"file": "perf-v1/first.py",
+"args": [
+"slow"
+],
+"sec": 300,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-v1"
+}
+},
+{
+"name": "field2-2a__w_mage_male",
+"kind": "py",
+"file": "field2-2a/water.py",
+"args": [
+"mage",
+"male"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "field2-2a"
+}
+},
+{
+"name": "field2-2a__w_warrior_male",
+"kind": "py",
+"file": "field2-2a/water.py",
+"args": [
+"warrior",
+"male"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "field2-2a"
+}
+},
+{
+"name": "field2-2a__w_hunter_female",
+"kind": "py",
+"file": "field2-2a/water.py",
+"args": [
+"hunter",
+"female"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "field2-2a"
+}
+},
+{
+"name": "field2-2a__w_rogue_male",
+"kind": "py",
+"file": "field2-2a/water.py",
+"args": [
+"rogue",
+"male"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "field2-2a"
 }
 }
 ]
