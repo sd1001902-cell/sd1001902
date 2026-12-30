@@ -30,7 +30,7 @@ KhPosts.define('zhuolu',(()=>{
        gift:{gold:100,gear:'weapon',pot:2}},
       {say:'北边坡上豪彘排成一大片，挨个打太慢。点「化身巨犀」，朝它们冲过去，撞翻二十只。',done:'一冲一排，真痛快！这面旧战旗披在身上，归你了。',wait:'点「化身巨犀」变了身再撞，不变身打倒的不算。',
        jobs:[
-        {id:'zhushui7',k:'kill',trip:'rhino',mood:'row',mobs:['cihao'],n:20,t:'撞翻刺鬃豪彘',at:['g02',694,-421],lv:32,hp:.45,hurt:.8,x:18,
+        {id:'zhushui7',k:'kill',trip:'rhino',mood:'row',mobs:['cihao'],n:20,t:'撞翻刺鬃豪彘',at:['g02',694,-421],lv:32,hp:.45,hurt:.8,x:52,
          packs:at('g02',[497,-448],[554,-448],[610,-448],[666,-448],[722,-448],[778,-448],[834,-448],[890,-448],[520,-421],[576,-421],[632,-421],[688,-421],[744,-421],[800,-421],[856,-421],[912,-421],[497,-394],[554,-394],[610,-394],[666,-394],[722,-394],[778,-394],[834,-394],[890,-394])}],
        gift:{gold:200,gear:'rare6_e_shukui',pot:3}}]},
     {id:'yinma',name:'饮马滩',zone:'zhuolu',lv:[32.5,34.5],npc:{name:'阿骆',title:'马倌',cls:'hunter',race:'human',at:['g05',560,190]},bg:'camp',
@@ -59,9 +59,9 @@ KhPosts.define('zhuolu',(()=>{
        gift:{gold:110,gear:'head',pot:2}},
       {say:'猲狙见人就跑，两条腿追不上。点「化身猛虎」扑它们十二只，再扑倒领头的诸犍王。',done:'跑得再快也没你扑得快！这件宝贝里有雷声，你带着。',wait:'点「化身猛虎」变了身再扑，不变身打倒的不算。',
        jobs:[
-        {id:'yinma8',k:'kill',trip:'tiger',mood:'flee',mobs:['wolf'],n:12,t:'扑倒猲狙',at:['g05',1726,432],lv:34,hurt:.8,x:16,
+        {id:'yinma8',k:'kill',trip:'tiger',mood:'flee',mobs:['wolf'],n:12,t:'扑倒猲狙',at:['g05',1726,432],lv:34,hurt:.8,x:28,
          packs:at('g05',[1772,432],[1734,377],[1790,484],[1610,420],[1836,389],[1657,349],[1877,467],[1570,472],[1802,333],[1782,543],[1559,372],[1923,406],[1896,521],[1498,438])},
-        {id:'yinma9',k:'boss',trip:'tiger',mob:'haozhu',name:'诸犍王',t:'扑倒诸犍王',at:['g05',2015,432],lv:34,hp:1.8,x:20}],
+        {id:'yinma9',k:'boss',trip:'tiger',mob:'haozhu',name:'诸犍王',t:'扑倒诸犍王',at:['g05',2015,432],lv:34,hp:1.8,x:44}],
        gift:{gold:220,gear:'rare6_kui',pot:3}}]},
     {id:'yuanqi',name:'猿栖涧',zone:'zhuolu',lv:[34.5,36.5],npc:{name:'青藤',title:'采药人',cls:'priest',race:'elf',at:['g14',392,214]},bg:'camp',
      next:'涧里太平了。顺着大路往西走，到归牧谷找老柯。',
@@ -89,9 +89,9 @@ KhPosts.define('zhuolu',(()=>{
        gift:{gold:120,gear:'shoulder',pot:2}},
       {say:'西边狌狌一来就是一群。点「化身巨猿」，等它们围上来就跳起来砸，再砸倒狌狌王。',done:'地都让你砸裂了！这枚赤玉戒指归你。',wait:'点「化身巨猿」变了身再砸，不变身打倒的不算。',
        jobs:[
-        {id:'yuanqi8',k:'kill',trip:'ape',mood:'swarm',mobs:['jiaxing'],n:20,t:'砸倒披甲狌狌',at:['g14',-196,-24],lv:36,hp:.75,hurt:.4,x:16,
+        {id:'yuanqi8',k:'kill',trip:'ape',mood:'swarm',mobs:['jiaxing'],n:20,t:'砸倒披甲狌狌',at:['g14',-196,-24],lv:36,hp:.75,hurt:.4,x:28,
          packs:at('g14',[-107,-24],[-141,19],[-216,30],[-277,0],[-277,-48],[-216,-78],[-141,-67],[-35,-1],[-81,49],[-163,77],[-256,72],[-330,36],[-362,-18],[-341,-75],[-274,-115],[-182,-127],[-95,-106],[-40,-59],[-158,-46],[-234,-46],[-158,-4],[-234,-4])},
-        {id:'yuanqi9',k:'boss',trip:'ape',mob:'jiaxing',name:'狌狌王',t:'砸倒狌狌王',at:['g14',-52,131],lv:36,hp:2,x:20}],
+        {id:'yuanqi9',k:'boss',trip:'ape',mob:'jiaxing',name:'狌狌王',t:'砸倒狌狌王',at:['g14',-52,131],lv:36,hp:2,x:44}],
        gift:{gold:250,gear:'rare6_e_heyu',pot:3}}]},
     {id:'guimu',name:'归牧谷',zone:'zhuolu',lv:[36.5,38.5],npc:{name:'老柯',title:'牧长',cls:'warrior',race:'dwarf',at:['g18',175,212]},bg:'camp',
      next:'谷里没事了。顺着大路往西走到断戟门，石磬在门口等人组队。',
