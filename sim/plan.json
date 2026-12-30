@@ -1,50 +1,474 @@
 {
-"title": "全面测试 post-wl-7",
-"shards": 1,
+"title": "全面测试 post-perf-2",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-wl-7_me": {
-"ref": "45688e3dd916be2b3c3fd659350d7be935fa4d84"
+"post-perf-2_me": {
+"ref": "a16b099a3555e9d1e775b329275500f1bdaca92b"
 }
 },
 "tasks": [
 {
-"name": "post-wl-7__warlock1_ruins_normal5",
+"name": "post-perf-2__l_pine",
 "kind": "py",
-"ver": "post-wl-7_me",
-"file": "post-wl-7/spd.py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/look.py",
 "args": [
-"warlock",
-"1",
-"ruins",
-"0",
-"normal5",
-"70"
+"pine"
 ],
-"sec": 180,
+"sec": 90,
 "env": {
-"KH_JOB": "post-wl-7"
+"KH_JOB": "post-perf-2"
 }
 },
 {
-"name": "post-wl-7__mage0_ruins_normal5",
+"name": "post-perf-2__l_waste1",
 "kind": "py",
-"ver": "post-wl-7_me",
-"file": "post-wl-7/spd.py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/look.py",
 "args": [
-"mage",
-"0",
-"ruins",
-"0",
-"normal5",
-"70"
+"waste1"
 ],
-"sec": 180,
+"sec": 90,
 "env": {
-"KH_JOB": "post-wl-7"
+"KH_JOB": "post-perf-2"
 }
+},
+{
+"name": "post-perf-2__l_marsh1",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/look.py",
+"args": [
+"marsh1"
+],
+"sec": 90,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__l_marsh3",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/look.py",
+"args": [
+"marsh3"
+],
+"sec": 90,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__l_you1",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/look.py",
+"args": [
+"you1"
+],
+"sec": 90,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__l_zhu1",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/look.py",
+"args": [
+"zhu1"
+],
+"sec": 90,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__a_pine",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/real.py",
+"args": [
+"pine",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
+],
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__a_waste1",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/real.py",
+"args": [
+"waste1",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
+],
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__a_waste2",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/real.py",
+"args": [
+"waste2",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
+],
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__a_marsh1",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/real.py",
+"args": [
+"marsh1",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
+],
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__a_marsh3",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/real.py",
+"args": [
+"marsh3",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
+],
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__a_you1",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/real.py",
+"args": [
+"you1",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
+],
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__a_you2",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/real.py",
+"args": [
+"you2",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
+],
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__a_zhu1",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/real.py",
+"args": [
+"zhu1",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
+],
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__a_zhu2",
+"kind": "py",
+"ver": "post-perf-2_me",
+"file": "post-perf-2/real.py",
+"args": [
+"zhu2",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
+],
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-2"
+}
+},
+{
+"name": "post-perf-2__t_beast-visual",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "beast-visual-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_beast-frames",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "beast-frames-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_field-view",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "field-view-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-combat23",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-combat23-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-field14",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-field14-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-field23",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-field23-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-loot",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-loot-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-loot50",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-loot50-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-art",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-art-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-art-read",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-art-read-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-trail14",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-trail14-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-trail23",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-trail23-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_eco-gather",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "eco-gather-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_hunt-cues",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "hunt-cues-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_mobile-care",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "mobile-care-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_city-view",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "city-view-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_battle",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "battle-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_ret-bar",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "ret-bar-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_class-gait",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "class-gait-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_boss-group-hud",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "boss-group-hud-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_keystone-ui",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "keystone-ui-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 60
+},
+{
+"name": "post-perf-2__t_south",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"all"
+],
+"sec": 200
+},
+{
+"name": "post-perf-2__t_qing",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "posts-qing.cjs",
+"args": [
+"index.html",
+"hunter"
+],
+"sec": 200
+},
+{
+"name": "post-perf-2__t_ridge1",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "posts-ridge.cjs",
+"args": [
+"index.html",
+"youshan",
+"hunter"
+],
+"sec": 200
+},
+{
+"name": "post-perf-2__t_ridge2",
+"kind": "cmd",
+"ver": "post-perf-2_me",
+"file": "posts-ridge.cjs",
+"args": [
+"index.html",
+"zhuolu",
+"hunter"
+],
+"sec": 200
 }
 ]
 }
