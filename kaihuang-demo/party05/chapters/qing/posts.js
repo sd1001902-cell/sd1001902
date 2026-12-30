@@ -10,11 +10,14 @@ const QPosts=(()=>{
  const laid=new Map();
  function scatter(job,n,gap,seed){
   const key=job.id;if(laid.has(key))return laid.get(key);
-  const o=at(job.at),[rx,ry]=job.r||[430,330],rand=mkRng(seed),out=[];
+  const o=at(job.at),[rx,ry]=job.r||[430,330],rand=mkRng(seed),out=[],clear=job.k==='kill'?190:100;
+  // 原来就有的矿、草、木、鱼让出来，不然手指点矿会先点中怪。
+  const mines=khEco.nodes(G);
   for(let j=0;j<1400&&out.length<n;j++){
    const a=rand()*Math.PI*2,k=Math.sqrt(rand()),x=o.x+Math.cos(a)*rx*k,y=o.y+Math.sin(a)*ry*k,room=gap*(1-j/2300);
    if(!QGeo.free(x,y)||job.wet!==undefined&&!!QGeo.water(x,y)!==!!job.wet)continue;
    if([[22,0],[-22,0],[0,22],[0,-22]].some(([u,v])=>!QGeo.free(x+u,y+v)))continue;
+   if(mines.some(n=>near(n,{x,y})<clear))continue;
    if(out.some(p=>near(p,{x,y})<room)||posts.some(p=>near(at(p.npc.at),{x,y})<360&&job.k==='kill'))continue;
    if(!QGeo.clear(o.x,o.y,x,y)&&!QGeo.path(o.x,o.y,x,y).length)continue;
    out.push({x,y})
