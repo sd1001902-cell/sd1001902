@@ -1,0 +1,9 @@
+/* 据点任务窗口 */
+.kpPage .kpSay{margin:0 0 8px;line-height:1.55}
+.kpJobs{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.kpJob{display:flex;align-items:center;gap:9px;padding:4px 9px;border-radius:7px;background:rgba(92,58,24,.1)}
+.kpJob b{flex:1;font-weight:700}
+.kpJob i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.85}
+.kpJob.ok i{color:#2f7a34;font-weight:800}
+.kpPrize{display:flex;align-items:center;gap:8px;margin:9px 0 0}
+.kpNext{margin:10px 0 0}

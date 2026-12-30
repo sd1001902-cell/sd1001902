@@ -381,6 +381,21 @@ function khPilotButton(c,x,y,r,ready,art,label,lock,sk,side=0){
 }
 /* @include ui/quick-use.js */
 /* @include ui/battle-read.js */
+/* 小地图下面的任务栏。HUD.track 每行 {txt, id, head 据点名, done 做完, on 正在做, dim 淡一点}。
+   画的时候记下每行的位置，点按用 khTrackHit(p) 认出是哪一行，没点中返回 null。 */
+function khTrackDraw(c,R){
+  let y=HUD.map.y+HUD.map.h+18;const box=HUD.trackBox=[];
+  for(const q of HUD.track){
+    const size=q.head?12.5:q.id?12.5:11,step=q.id?18:15;
+    txt(c,q.txt,R-8,y,(q.head||q.on?'700 ':'600 ')+size+'px '+FONT,q.done?'#7fe08a':q.head?'#ffd97a':q.dim?'#b9b19a':'#f6ecce','right',3);
+    box.push({y0:y-step/2,y1:y+step/2,row:q});y+=step
+  }
+}
+function khTrackHit(p){
+  const r=LW-SAFE.r,box=HUD.trackBox;
+  if(!box?.length||p.x<r-184||p.x>r||p.y<box[0].y0-6||p.y>box.at(-1).y1+8)return null;
+  return (box.find(b=>p.y<b.y1)||box.at(-1)).row
+}
 function drawHud(c, G) {
   HUD.skyBottom=0;
   const pilotDpr=khPilotHudScale(c,G);
@@ -455,7 +470,7 @@ function drawHud(c, G) {
     drawMap(c, G, HUD.map, false, t);
     // 任务指向：目标不在画面里时，在屏幕边上给个箭头
     if (HUD.mark) { const [X, Y] = W2S(HUD.mark[0], HUD.mark[1]); if (X < 30 || X > LW - 30 || Y < 50 || Y > LH - 40) { const a = Math.atan2(Y - LH / 2, X - LW / 2), ex = LW / 2 + Math.cos(a) * Math.min(LW / 2 - 150, 230), ey = LH / 2 - 10 + Math.sin(a) * 105, d = Math.round(len2(HUD.mark[0] - P.x, HUD.mark[1] - P.y) / 30); c.save(); c.translate(ex, ey); c.rotate(a); c.fillStyle = 'rgba(255,215,102,.9)'; c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(11, 0); c.lineTo(-5, 7); c.lineTo(-1, 0); c.lineTo(-5, -7); c.closePath(); c.fill(); c.stroke(); c.restore(); txt(c, d + ' 米', ex - Math.cos(a) * 20, ey - Math.sin(a) * 20 + 4, '10px ' + FONTN, '#f4e6c0', 'center', 2.6) } }
-    let y = HUD.map.y + HUD.map.h + 18; for (const q of HUD.track) { txt(c, q.txt, R - 8, y, '600 11px ' + FONT, q.done ? '#7fe08a' : '#f0e2b8', 'right', 3); y += 15 }
+    khTrackDraw(c,R);
   } else if (G.big) drawRaidMap(c, G, HUD.map, false, t);      /* 团本大地图：右上角是小地图 */
   else if (G.five) drawFiveMap(c,G,false);
   else {

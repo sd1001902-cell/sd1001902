@@ -9,7 +9,7 @@ module.exports=({once,before,after})=>{
   after('const here = Q => qZone(Q) === ZONE.id;', 'if(G.pine)return G.pine.ui?.tracker();');
   after('function slowTick() {','if(G.pine)return G.pine.ui?.slow();');
   after('function drawHud(c, G) {','if(G.pine)G.pine.ui?.layout();');
-  after('let y = HUD.map.y + HUD.map.h + 18; for (const q of HUD.track) { txt(c, q.txt, R - 8, y, \'600 11px \' + FONT, q.done ? \'#7fe08a\' : \'#f0e2b8\', \'right\', 3); y += 15 }',
+  after('khTrackDraw(c,R);',
     'if(G.pine)G.pine.ui?.guidance(c);');
   before('if(khHasAtlas(G))return ntAtlasOpen(G); HUD.mapBig = true;',
     'if(G.kind==="field"){sfx("open");return Journey.localMap()}');
