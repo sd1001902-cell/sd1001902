@@ -6,7 +6,9 @@ const Beast = (() => {
     tiger:{name:'猛虎',move:'扑击',sheet:'heroTiger',height:[76,73,71,73,74,73,79,73,78],stride:[0,4,1,3,2,0],r:37,icon:'r_exec', length:220,sec:.32,leap:40,radius:78, dmg:400,stun:.35,cd:2.6},
     ape:  {name:'巨猿',move:'跳砸',sheet:'heroZhuyan',height:[73,73,72,70,71,73,73,89,70],stride:[0,1,2,4,3,2],r:36,icon:'w_quake',length:145,sec:.49,leap:54,radius:143,dmg:300,stun:1.2,cd:3.1}
   };
-  let form='', game=null, action=null, nextBasic=0, nextSkill=0, hitTime=-10, landed=-10, clouds=[];
+  // 化身的伤害只看等级和装备强度，不吃各职业自己的天赋，七个职业变了都一样猛，不输给他们拿手的打法。
+  const MIGHT=5.6;
+  let form='', game=null, action=null, nextBasic=0, nextSkill=0, hitTime=-10, landed=-10, clouds=[], hired='', hinted='', scold=-99;
   const legal = g=>g && g.ridge && g.ridge.id?.[0]==='g' && g.player?.alive && g.state==='play';
   const valid = e=>e?.team===1 && e.alive && !e.reset && !e.fly && !(e.down>0) && !(e.swal>0);
   const gap = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -14,7 +16,7 @@ const Beast = (() => {
   const scale = ()=>Math.min(1.13,VIEW.z/.85);
   function bind(g) {
     if(game===g)return;
-    game=g;form='';action=null;nextBasic=nextSkill=0;hitTime=landed=-10;clouds=[];
+    game=g;form=hired='';action=null;nextBasic=nextSkill=0;hitTime=landed=-10;clouds=[];
   }
   const live=()=>game===G && game?.ridge && game.player.alive ? form : '';
   function enter(f){
@@ -51,7 +53,7 @@ const Beast = (() => {
     if(!valid(e))return;
     const p=g.player;
     p.target=e.id;
-    dealDmg(g,p,e,amt,{phys:1,melee:1,khFrom:'auto'});
+    dealDmg(g,p,e,amt*MIGHT*p.pow,{raw:1,khEcho:1,phys:1,melee:1});
     if(stun)stunMob(e,stun);
     burst(e.x,e.y,18,6,'gold',85,3,.25,40);
   }
@@ -65,9 +67,11 @@ const Beast = (() => {
       if(!valid(e)||!e.combat)e=null;
       if(!e)for(const u of g.units)if(valid(u)&&u.combat&&(!e||gap(u,p)<gap(e,p)))e=u;
     }
-    if(!e&&g.ridge.road){leave();return false}
+    // 去做化身任务的路上不变回来，近处两窝之间直接跑过去。
+    if(!e&&g.ridge.road){if(form!==want())leave();return false}
     if(!e&&o&&!o.hold&&o.r>0&&p.hp>=p.hpMax*.85){
-      for(const u of g.units)if(valid(u)&&!u.elite&&(u.lv<=p.lv+2||KhPosts.hunt()?.includes(u.mob))&&!(u.fieldBlocked>g.t)&&
+      const prey=Posts.hunt();
+      for(const u of g.units)if(valid(u)&&!u.elite&&(prey?prey.includes(u.mob):u.lv<=p.lv+2)&&!(u.fieldBlocked>g.t)&&
         Math.hypot(u.x-o.ax,u.y-o.ay)<=o.r&&(!e||gap(u,p)<gap(e,p)))e=u;
     }
     if(!e)return true;
@@ -102,7 +106,7 @@ const Beast = (() => {
     const f=forms[form],input=g.input||{};
     const directed=Math.hypot(input.mx||0,input.my||0)>.15;
     // Stick direction wins. Otherwise pounce toward a selected nearby enemy.
-    const target=directed?null:nearest(g,f.length+f.radius*.65);
+    const target=directed?null:crowd(g,f)||nearest(g,f.length+f.radius*.65);
     let a=p.face||0, length=f.length;
     if(directed)a=Math.atan2(input.my,input.mx);
     else if(target){
@@ -117,6 +121,33 @@ const Beast = (() => {
     burst(p.x,p.y,3,9,'gold',86,4,.29,42);
     return true;
   }
+  // 做化身任务时不拨摇杆，就朝能撞到最多怪的那边去。盯着精英的时候只扑精英。
+  function crowd(g,f){
+    const p=g.player,prey=form===want()&&Posts.hunt(),a=g.byId[p.target];
+    if(!prey?.length||valid(a)&&a.elite)return null;
+    const reach=f.length+f.radius*.65,near=g.units.filter(e=>valid(e)&&!e.elite&&(e.combat||prey.includes(e.mob))&&gap(p,e)<=f.length+f.radius+e.r);
+    let best=null,most=0;
+    for(const e of near){
+      const d=gap(p,e);
+      if(d>reach+e.r||!QGeo.clear(p.x,p.y,e.x,e.y))continue;
+      const far=form==='rhino'?f.length:Math.min(f.length,Math.max(0,d-e.r-54)),ux=(e.x-p.x)/(d||1),uy=(e.y-p.y)/(d||1);
+      let n=0;
+      for(const o of near){
+        const k=form==='rhino'?Math.min(far,Math.max(0,(o.x-p.x)*ux+(o.y-p.y)*uy)):far;
+        if(Math.hypot(o.x-p.x-ux*k,o.y-p.y-uy*k)<=f.radius+o.r)n++
+      }
+      if(n>most||n===most&&best&&d<gap(p,best)){most=n;best=e}
+    }
+    return best
+  }
+  // 小怪挨了撞往两边倒，巨猿落地往外掀。
+  function shove(e,a){
+    if(e.elite||e.kind!=='mob')return;
+    const p=game.player,out=form==='rhino'?((e.x-p.x)*-a.uy+(e.y-p.y)*a.ux<0?-1:1):0;
+    let ux=out?a.ux*.6-a.uy*out:e.x-p.x,uy=out?a.uy*.6+a.ux*out:e.y-p.y;
+    const d=Math.hypot(ux,uy)||1,q=QGeo.move(e.x,e.y,ux/d*30,uy/d*30);
+    e.x=q.x;e.y=q.y
+  }
   function impact(g,a,x0,y0){
     const p=g.player,rx=p.x-x0,ry=p.y-y0,dd=rx*rx+ry*ry,f=a.f;
     for(const e of g.units){
@@ -124,6 +155,7 @@ const Beast = (() => {
       const k=dd?clamp01(((e.x-x0)*rx+(e.y-y0)*ry)/dd):0;
       if(Math.hypot(e.x-x0-rx*k,e.y-y0-ry*k)>f.radius+e.r)continue;
       a.hits.add(e.id);
+      if(form!=='tiger')shove(e,a);
       attack(g,e,f.dmg,f.stun);
     }
   }
@@ -138,6 +170,8 @@ const Beast = (() => {
     if(t<1)return;
     if(form!=='rhino')impact(g,a,p.x,p.y);
     const kind=form;
+    // 打中了缓一口气，脆皮职业冲进怪堆也站得住。
+    if(a.hits.size)healU(g,p,p,p.hpMax*(.04+.012*Math.min(5,a.hits.size)),1);
     action=null;landed=g.t;hitTime=-10;
     if(kind==='tiger'){
       clouds.push({x:p.x+32*a.ux,y:p.y+32*a.uy,type:'claw',t:0,dir:a.ux<0?-1:1,big:true});
@@ -239,6 +273,65 @@ const Beast = (() => {
         fxRocks(c,q.x,q.y,t,{n:slam?16:6,sd:12,sp:slam?156:92,vz:185});
       }
     }
+  }
+
+  /* —— 据点任务 —— 名册里写了 trip:'rhino' 'tiger' 'ape' 的，变成那种兽打倒的才算。 */
+  // 眼下这一项要变成什么，不用变就是空的。
+  function want(){
+    if(G?.ridge?.id?.[0]!=='g')return '';
+    const v=Posts.view();
+    return v.phase==='work'&&forms[v.at?.trip]?v.at.trip:''
+  }
+  const asks=()=>{const f=want();return f&&form!==f?f:''};
+  // 屏幕上的大按键：点一下就变，变完接着去找怪。
+  function answer(){
+    const f=want();
+    if(!f||!enter(f))return;
+    QL.state.lastForm=f;QL.status();Posts.go()
+  }
+  const remind=f=>{if(G.t-scold<6)return;scold=G.t;toast('先点「化身'+forms[f].name+'」，变身打倒的才算')};
+  // 全自动走近了自己变。这一项打完、身边没怪了就变回来，好骑马回去交差。
+  function serve(g){
+    const f=want(),p=g.player;
+    if(!f){
+      if(hired&&form===hired&&!action&&!g.units.some(u=>valid(u)&&u.combat)){leave();QL.status()}
+      if(!form||form!==hired)hired='';
+      return
+    }
+    if(form===f){hired=f;return}
+    hired='';
+    if(action||g.tick%5)return;
+    const j=Posts.view().at,e=Posts.targets(j).find(e=>gap(e,p)<430&&QGeo.clear(p.x,p.y,e.x,e.y));
+    if(!e)return;
+    if(!g.auto||!Posts.run){if(hinted!==j.id){hinted=j.id;scold=-99;remind(f)}return}
+    if(enter(f)){hired=f;QL.cancel();QL.status()}
+  }
+  // 怪的样子：row 排开站着等撞，flee 见人就跑，swarm 见了化身一拥而上。别的照旧巡游。
+  function mind(g,e){
+    const o=e.wildPoint,m=o?.mood,p=g.player;
+    if(!m||e.combat||e.reset||e.dash||e.stun>0)return false;
+    const d=gap(p,e);
+    if(d>870)return false;
+    if(m==='swarm'){
+      if(form&&form===want()&&d<380&&QGeo.clear(e.x,e.y,p.x,p.y))engage(g,e,p);
+      return e.combat
+    }
+    e.mx=e.my=0;
+    if(m==='row'){
+      const q={x:o.home.x+Math.sin(g.t*.8+o.seq)*15,y:o.home.y+Math.cos(g.t*.6+o.seq*2)*10};
+      if(gap(e,q)>5)QWild.steer(g,e,q,.2);
+      return true
+    }
+    if(!p.alive||d>300)return false;
+    if(!e.flee||g.t>e.flee.till||gap(e,e.flee)<10){
+      const a=Math.atan2(e.y-p.y,e.x-p.x);e.flee=null;
+      for(const k of [0,.6,-.6,1.2,-1.2,1.9,-1.9]){
+        const q={x:e.x+Math.cos(a+k)*95,y:e.y+Math.sin(a+k)*95,till:g.t+.5};
+        if(gap(q,o.home)<300&&QGeo.clear(e.x,e.y,q.x,q.y)){e.flee=q;break}
+      }
+    }
+    if(e.flee)QWild.steer(g,e,e.flee,.9);
+    return true
   }
 
   // Wildlife is scenery, never copied into g.units, so target lock and AoE
@@ -389,7 +482,7 @@ const Beast = (() => {
     c.restore();
   }
   return {
-    forms,enter,leave,press,tick,floor,body,button,lift,preview,drive,
+    forms,enter,leave,press,want,asks,answer,remind,serve,mind,tick,floor,body,button,lift,preview,drive,
     // 动物和巨树按各自脚点排序，树下的母鹿和羊圈外的鹿群不会被树根切断。
     animals(g,out,vis){
       const h=habitatFor(g);
