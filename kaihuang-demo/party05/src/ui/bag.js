@@ -1,3 +1,4 @@
+/* @include ui/menu-art/scenery.js */
 // 分类背包只保存当前查看的页签与格子。库存及交易始终由对应系统负责。
 const khBag=(()=>{
   const tabs={gear:'装备',raw:'原材料',goods:'生活制品',book:'图纸·配方'};
@@ -64,9 +65,9 @@ const khBag=(()=>{
     const {ch,all,raw,goods}=v,stash=ch.khStash?.length||0;
     const counts={gear:ch.bag.length+'/'+khBagCap(ch),raw:raw.length,goods:goods.length,book:v.plans?v.sheets+'张':all.length};
     const labels=Object.entries(tabs).map(([key,title])=>
-      '<button data-bin="'+key+'" aria-pressed="'+(tab===key)+'">'+title+' <b>'+counts[key]+'</b></button>').join('');
+      '<button data-bin="'+key+'" aria-pressed="'+(tab===key)+'">'+khMenuArt.icon(key)+title+' <b>'+counts[key]+'</b></button>').join('');
     return '<nav class="kbTabs">'+labels+'<i></i>'+
-      (stash?'<button class="kbStash" data-khf="stash">待领取 '+stash+'</button>':'')+
+      (stash?'<button class="kbStash" data-khf="stash">'+khMenuArt.icon('stash')+'待领取 '+stash+'</button>':'')+
       '<span class="gold">'+cvs('data-ui="gold"',16)+num(ch.gold)+'</span><span>'+cvs('data-ui="pot"',16)+ch.pot+'</span></nav>'
   }
   function gear(ch,up){
@@ -80,7 +81,7 @@ const khBag=(()=>{
     if(sort)order.sort((a,b)=>ITEM[ch.bag[b]].q-ITEM[ch.bag[a]].q||ITEM[ch.bag[b]].il-ITEM[ch.bag[a]].il||a-b);
     const tiles=order.map(j=>{
       const x=ch.bag[j],item=khGearView(ITEM[x],ch),protect=khFitProtected(ch,x)&&!khFitSpares(ch,x);
-      return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="border-color:'+QCOL[item.q]+'88">'+
+      return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="--tone:'+QCOL[item.q]+';border-color:'+QCOL[item.q]+'">'+
         cvs('data-it="'+x+'"',46)+(protect?'<span>藏</span>':'')+(isUp(ch,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
     }).join('')+'<div class="khFItem e"></div>'.repeat(Math.max(0,khBagCap(ch)-order.length));
     return body(tools,tiles,khFitBagDetails(),'gear')
@@ -100,7 +101,7 @@ const khBag=(()=>{
     const kind=plan?(q.learnedPlan?'已学会':'未学习'):v.plans?'导师亲授':'制作配方';
     const sub=m?c.grades[tier-1]+' · '+gatherNames[m.skill]:c.jobs[r.job].name+' · '+(book?kind:r.usedBy?'半成品 · '+r.slot:r.slot);
     const amount=plan?'图纸 '+q.planCount+' 张':(book?'成品 ':'持有 ')+count(id);
-    let html='<div class="scroll kbDetail"><div class="kbHero">'+(m?rawIcon(id):plan?plan.icon():icon(r))+
+    let html='<div class="scroll kbDetail"><div class="kbHero" style="--tone:'+colors[tier-1]+'">'+(m?rawIcon(id):plan?scrollIcon(plan,r):icon(r))+
       '<div><b style="color:'+colors[tier-1]+'">'+esc(name)+'</b><small>'+sub+'</small></div><strong>'+amount+'</strong></div>';
     let foot='';
     if(m){
@@ -159,10 +160,10 @@ const khBag=(()=>{
       const k=row.id,t=raw?row.tier:row.t;
       const state=book?status(v,row):null,n=book?v.stock(row):count(k);
       const text=raw?'':book?(held&&state.q.learnedPlan?'已学会':state.why||'可制作'):useState(v,row).why?'受限':'可用';
-      const art=raw?rawIcon(k):held?v.plans.catalog[state.q.planId].icon():icon(row);
+      const art=raw?rawIcon(k):held?scrollIcon(v.plans.catalog[state.q.planId],row):icon(row);
       return '<button data-bitem="'+k+'" class="kbTile" aria-pressed="'+(k===id)+'" style="--tone:'+colors[t-1]+'">'+
-        art+'<small>'+c.grades[t-1]+'</small>'+(n?'<strong>'+n+(book?'张':'')+'</strong>':'')+
-        '<span>'+row.name+'</span>'+(text?'<em class="'+(['可学习','已学会','可制作','可用'].includes(text)?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
+        art+'<small>'+c.grades[t-1]+'</small>'+(n?'<strong'+(n>=(book?1000:10000)?' class="kaCount"':'')+'>'+n+(book?'张':'')+'</strong>':'')+
+        '<span>'+esc(row.name)+'</span>'+(text?'<em class="'+(['可学习','已学会','可制作','可用'].includes(text)?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
     }).join('');
     const hint=book?(v.plans?'点「全部」查看配方和图纸来源。':'这里只列制作配方，暂无实体图纸。'):raw?'去野外采集，或到主城拍卖行购买。':'前往主城生产工坊制作。';
     const blank='<div class="kbBlank"><b>'+empty+'</b></div>';

@@ -257,6 +257,8 @@ function dgOpen() {
     (CH.cls === 'rogue' && CH.khRogueTrial === 1) ||
     (CH.cls === 'priest' && CH.khPriestTrial === 1);
 }
+/* @include ui/menu-art/icons.js */
+/* @include ui/menu-art/settings.js */
 const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal', '天赋'], ['quest', '任务'], ['set', '设置']];
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || CH.bag.some(id => isUp(CH, id)) : false }
 function buildCity() {
@@ -292,7 +294,7 @@ function qPic(Q, w, h) { const o = Q.obj, n = NPC[CH.fac].find(x => x.id === Q.n
 function qObj(Q) { const o = Q.obj, nm = id => MOB[id].n.split(' · ').pop(); return o.k === 'kill' ? '杀 ' + o.n + ' 只' + o.mobs.map(nm).join('、') : o.k === 'collect' ? '收集 ' + o.n + ' ' + (o.u || '张') + o.item : o.k === 'relic' ? '捡 ' + o.n + ' ' + (o.u || '件') + o.item : o.k === 'elite' ? '打倒精英「' + nm(o.mob) + '」' : o.k === 'reach' ? o.txt || '找到遗迹的入口' : o.k === 'boss' ? '进副本打倒「' + nm(o.mob) + '」' : '去报个到' }
 function rewardHtml(Q) { const r = Q.rew, it = qRewardItem(CH, Q); return '<div class="rws">' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + num(khQuestXp(CH, Q)) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '×' + r.pot + '</span>' : '') + (it ? itTile(it, 1) : '') + '</div>' }
 function buildMenu() {
-  $('#mtabs').innerHTML = TABS.map(([k, n]) => '<button class="tab' + (k === MENU_TAB ? ' on' : '') + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"' + (k === MENU_TAB ? ' data-col="#f0e4c4"' : ' data-col="#8a8272"'), 18) + n + '</button>').join('');
+  $('#mtabs').innerHTML = TABS.map(([k, n]) => '<button class="tab' + (k === MENU_TAB ? ' on' : '') + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + khMenuArt.icon(k) + n + '</button>').join('');
   for (const b of $$('#mtabs .tab')) b.onclick = () => { sfx('click'); MENU_TAB = b.dataset.k; ITEM_SEL = null; buildMenu() };
   const B = $('#mbody'), C = CLS[CH.cls], st = charStats(CH), up = CH.bag.some(id => isUp(CH, id)); let h = '';
   if (MENU_TAB === 'char') {
@@ -308,13 +310,7 @@ function buildMenu() {
     h = '<div class="qcs scroll">' + (all.length ? all.map(Q => { const s = CH.q[Q.id], nd = qNeed(Q), done = s && s.n >= nd; return '<button class="qc' + (Q === S ? ' on' : '') + (s ? '' : ' av') + '" data-id="' + Q.id + '">' + qPic(Q, 132, 78) + '<b>' + Q.n + '</b><span>' + qObj(Q) + '</span>' + (s ? '<div class="pb' + (done ? ' ok' : '') + '"><i style="width:' + (s.n / nd * 100) + '%"></i><u>' + (done ? '回去交' : nd > 1 ? s.n + ' / ' + nd : '进行中') + '</u></div>' : '<div class="pb new"><u>去营地接</u></div>') + '</button>' }).join('') : '<div class="dim" style="margin:auto">手上没有任务' + (dn >= QUEST.length ? '，这一版的任务做完了' : '。出城就是营地，头上有「！」的人有任务') + '</div>') + '</div>' +
       '<div id="idet"><div class="tx">' + (S ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + S.n + '</b>　<span class="dim">' + NPC[CH.fac].find(n => n.id === S.npc).n + '</span><br>' + (CH.fac === 'seal' ? S.s : S.t) + rewardHtml(S) : '<span class="dim">已完成 ' + dn + ' / ' + QUEST.length + ' 个任务</span>') + '</div></div>';
   } else {
-    h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (['自动','正常','省电'][khQuality()]) + '</button><button class="btn" id="khAimSet">拖技能键选怪：' + (khAimOn() ? '开' : '关') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
-      '</div>'+khSampleSelect()+'<div class="ln">'+
-      '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
-      (G?.landProgress?'<button class="btn" id="marchPace">推进策略 · '+KH_MARCH_ORDER[G.landPace][0]+'</button>':'')+
-      (G?.courtProgress?'<button class="btn" id="courtPace">王庭策略 · '+NT_COURT_PACES[G.courtPace][0]+'</button>':'')+
-      (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
-      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>怎么走路、放招、切换自动，看上面的「操作说明」。休息每小时攒本级经验的 6.25%，上限 150%。野怪和五人本首领击杀经验翻倍，任务不翻倍。</div></div>';
+    h = khSettingsPage();
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));

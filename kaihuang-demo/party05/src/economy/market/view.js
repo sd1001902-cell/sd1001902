@@ -7,9 +7,10 @@
     return isPlan(item)&&item.tier===2?[Math.floor(price*.8),price]:[price,Math.ceil(price*1.25)];
   }
   function icon(id){
-    if(goods[id].job)return '<span class="mkIcon">'+goods[id].icon()+'</span>';
-    const body=khEco.get('art')?.icon?'<canvas width="68" height="68" style="width:34px;height:34px" data-mat="'+id+'"></canvas>':goods[id].name[0];
-    return '<span class="mkIcon">'+body+'</span>';
+    const row=goods[id];
+    const body=row.job?row.icon():khEco.get('art')?.icon?
+      '<canvas width="68" height="68" style="width:34px;height:34px" data-mat="'+id+'"></canvas>':row.name[0];
+    return '<span class="mkIcon" data-grade="'+row.tier+'">'+body+'</span>';
   }
   function stamp(t,date=false){
     const d=new Date(t),pad=x=>String(x).padStart(2,'0');
@@ -51,7 +52,7 @@
         filter('tier','品阶',tier,{'':'全部品阶',1:'初级',2:'中级',3:'高级',4:'特级'})+
         (tab==='browse'?filter('sort','排序',sort,{'':'即将结束',unit:'一口单价低',bid:'竞价总价低'}):'')+'</div>';
     }
-    const due=(o,t)=>canRelist(o,t)?'流拍 · 可重新上架':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
+    const due=(o,t)=>canRelist(o,t)?'<span class="mkAgain">流拍 · 可重新上架</span>':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
     function lot(o,t){
       if(tab==='sell')return '<span class="mkWide"><b>'+goods[o.mat].name+'</b><small>'+category(goods[o.mat])+' · '+goods[o.mat].tier+' 阶</small></span>'+
         '<span class="mkEnd">持有 '+num(o.qty)+'<small>参考 '+goods[o.mat].price+' 金 / '+unit(goods[o.mat])+'</small></span>';
@@ -73,7 +74,7 @@
       const again=canRelist(o,t);
       if(tab==='sell'||again){
         const [start,buy]=suggested(item,again?o.qty:1);
-        h+=again?'<p>流拍后空间不足。腾出位置再刷新可退回，也可将原货整组改价再卖。</p>':
+        h+=again?'<p class="mkAgain">流拍后空间不足。腾出位置再刷新可退回，也可将原货整组改价再卖。</p>':
           field('qty','数量（持有 '+num(o.qty)+' '+unit(item)+'）',1);
         return h+field('start','整组起拍价',start)+
           field('buy','整组一口价',buy)+'<p id="mkEstimate"></p>'+
@@ -83,7 +84,7 @@
       const q=quote(o,t),min=minimum(q);
       if(o.from+LIFE<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' '+unit(item)+'空间后刷新即可入包。</p>';
       h+='<p>卖家　'+(o.seller?esc(o.seller):'你')+'　·　'+stamp(o.from+LIFE)+' 截拍</p>'+
-        '<div class="mkLine">整组'+(q.top?'现价':'起拍')+' '+money(price(q))+'<span class="mkRight">一口价 '+money(o.buy)+'</span></div>'+
+        '<div class="mkLine mkPrice"><span>整组'+(q.top?'现价':'起拍')+' '+money(price(q))+'</span><span class="mkRight">一口价 '+money(o.buy)+'</span></div>'+
         '<p>'+(q.by===null?'暂无出价':'领先者　'+(o.hold?'你':esc(q.by)))+'　·　一口单价 '+(o.buy/o.qty).toFixed(2)+' 金</p>';
       if(!o.seller)return h+'<p>按当前价格成交，扣 '+fee(price(q))+' 金手续费，实收 '+num(price(q)-fee(price(q)))+' 金。</p>'+
         (q.top?'<p>已有出价，不能撤回。</p>':'<div class="mkActions">'+button('cancel','撤回商品')+'</div>');
@@ -135,9 +136,9 @@
       selected=o?.id;
       const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+mine.length,log:'记录'};
       const empty=tab==='mine'?'暂无寄售或领先的竞拍':tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。';
-      let html='<header><h3>拍卖行</h3><small class="mkTag">本档模拟玩家</small><span class="mkRight">可用 '+money(ch.gold)+
+      let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3><small class="mkTag">本档模拟玩家</small><span class="mkRight">可用 '+money(ch.gold)+
         (held?'　冻结 '+money(held):'')+'</span>'+button('back','返回')+'</header><nav>'+
-        Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'">'+v+'</button>').join('')+
+        Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+khMenuArt.icon(k==='log'?'book':k)+v+'</button>').join('')+
         '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
       if(!ready)html+='<div class="mkEmpty">暂时无法读取行情，请刷新重试。</div>';
       else if(tab==='log')html+=ledger(m.log);

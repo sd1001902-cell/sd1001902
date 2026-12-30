@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="d669c1ded994">
+<meta name="kh-ver" content="0e3a4df9e025">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -222,6 +222,170 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .nq .act{display:flex;gap:8px;margin-top:5px;align-items:center;flex-wrap:wrap}.nq .act .rws{flex:1}
 .nq .big{padding:6px 20px 7px 22px;font-size:15px}
 .nq.ok,.nq.dim{display:block}
+/* 乌木、旧铜与青玉。只装饰角色菜单和拍卖行，其他弹窗仍用原有样式。 */
+#s-menu .pop.wide,#s-pop .pop:has(#khMarket),#khMarket{
+ --ka-line:#826442;--ka-gilt:#fed489;--ka-jade:#96e8ce;--ka-paper:#ece1c6;
+ --ka-wood:linear-gradient(#493a2b,#29201b 70%,#37291f);
+ --ka-button:linear-gradient(#4a3a2b,#29211b 72%,#36281d);
+ --ka-mark:linear-gradient(#326761,#153d3b 80%,#1d4e46);
+ --ka-action:linear-gradient(#a5532d,#772919 75%,#843a23);
+ --ka-silk:repeating-linear-gradient(118deg,#f4d48805 0 1px,transparent 1px 4px);
+ --ka-back:var(--ka-silk),radial-gradient(ellipse at 70% 0,#45342766,transparent 74%),linear-gradient(120deg,#241e19,#121416 72%);
+ --ka-rim:inset 0 1px #fff1be29,inset 0 -2px #09070666,0 1px 2px #0007;
+ color:var(--ka-paper);
+}
+.kaGlyph{width:20px;height:20px;flex:none;filter:drop-shadow(0 1px 1px #050303);vertical-align:middle;pointer-events:none}
+#s-menu .pop.wide,#s-pop .pop:has(#khMarket){background:var(--ka-back);border:1px solid #b58c54;border-radius:6px;box-shadow:0 0 0 2px #190e09,0 0 0 3px #97714c88,0 8px 26px #080502ce,inset 0 0 0 2px #1c140f,inset 0 0 0 3px #8967416b}
+#s-menu #mtabs{padding:0 46px 0 8px;border-radius:5px 5px 0 0;background:linear-gradient(90deg,transparent 70%,#100f0d55),var(--ka-silk),linear-gradient(#453327,#261e1a 64%,#211b18);box-shadow:inset 0 2px #efd09c22,0 2px 3px #0005;border-color:#947349}
+#s-menu #mtabs .tab{flex:1;justify-content:center;max-width:110px;min-height:38px;white-space:nowrap;padding:5px 4px;gap:6px;border:0;border-inline:1px solid transparent;font:600 15px var(--serif);letter-spacing:2px;color:#cdbb9e;text-shadow:0 1px 2px #000}
+#s-menu #mtabs .tab+.tab{border-left-color:#cba56d26}
+#s-menu #mtabs .tab.on{color:#ffdf9c;background:linear-gradient(#27524c,#133632);border-inline-color:#a4824d;box-shadow:inset 0 2px #4d8c79,inset 0 -2px #f4c977}
+#s-menu #mtabs .tab.on:before{content:"";position:absolute;bottom:-3px;width:8px;height:8px;background:#ffda89;transform:rotate(45deg);border:1px solid #855123;box-shadow:0 0 5px #d99747}
+#s-menu #mtabs .dot:after{top:5px;right:5px;width:7px;height:7px;background:#ffda7b;border:1px solid #f8ad42;box-shadow:0 0 4px #df6a16}
+#s-menu #mx{right:6px;top:3px;background:linear-gradient(#632f21,#391a14);height:31px;width:32px;color:#ffe3ae;border:1px solid #af8054;border-radius:4px;box-shadow:var(--ka-rim);font-size:22px}
+#s-menu button:focus-visible,#khMarket button:focus-visible{outline:2px solid #ffd683;outline-offset:-3px}
+#s-menu #mbody{padding:9px 12px 10px}
+#s-menu .scroll{scrollbar-width:thin;scrollbar-color:#89714a #120f0d;touch-action:pan-y;overscroll-behavior:contain}
+#s-menu :is(.khFTop,.kaSettings) .btn,#khMarket .btn{border-color:#796044;color:#ebdab9;background:var(--ka-button);box-shadow:var(--ka-rim);text-shadow:0 1px 2px #15100b;border-radius:4px}
+#s-menu :is(.khFTop,.kaSettings) .btn:disabled,#khMarket button:disabled{opacity:.56;box-shadow:none;cursor:default}
+#s-menu .khFTop .btn:is([data-khf=best],[data-khf=wear],[data-supply],[data-learn-plan]):enabled,#khMarket .big:enabled{background:var(--ka-action);border:1px solid #dea85b;color:#ffe7af;box-shadow:var(--ka-rim)}
+#s-menu .khFTop .khFSide{border:1px solid #896b46;background:radial-gradient(ellipse at 70% 0,#44635c33,transparent 60%),linear-gradient(135deg,#222222,#171615 88%);box-shadow:inset 0 0 0 2px #0f0e0c,0 1px 4px #09050388;color:#efe4ce;border-radius:5px;overflow:hidden}
+#s-menu .khFTop .khFActions{border-color:#735534;background:#191411;padding-block:5px}
+#s-menu .khFTop .khFCompare{border-color:#37534b;background:#111e1dde}
+#s-menu .khFTop :is(.khFSource,.khFType,.khFLore,.khFMaster){color:#cebea4}
+#s-menu .khFTop .khFMain{font-size:13px}
+#s-menu .khFTop .khFHeading small{color:#f1d59c}
+#s-menu .khFTop .khFPortrait{border-color:#816343;background:radial-gradient(ellipse at center,#685438 0,#293a36 53%,#111719 95%)}
+#s-menu .khFTop .khFSocket{background:linear-gradient(110deg,#372a21,#1a1714);border-color:#765a3a}
+#s-menu .khFTop .khFSocket.empty{background:#110f0f77;border-color:#594937}
+#s-menu .khFTop .khFSocket.active{border-color:#ffd687;box-shadow:inset 0 0 5px #dda544}
+#s-menu .khFTop .khFStat{border-color:#4b4336;background:#131513}
+@media(hover:hover){#s-menu #mtabs .tab:hover,#s-menu .khFTop button:enabled:hover,#s-menu .kaSettings button:hover,#khMarket button:enabled:hover{filter:brightness(1.2)}}
+#s-menu .khFTop button:enabled:active,#s-menu .kaSettings button:enabled:active,#khMarket button:enabled:active{filter:brightness(1.27)}
+/* 品阶在槽边，选中态另有四角金扣，装备标号与提升箭头分别留在左下和右上。 */
+#s-menu .kbTabs button{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;background:var(--ka-wood);border-color:#796142;color:#e4d3b2;box-shadow:var(--ka-rim)}
+#s-menu .kbTabs .kaGlyph{width:18px;height:18px}
+#s-menu .kbTabs [aria-pressed=true],#s-menu .kbTools [aria-pressed=true]{background:var(--ka-mark);color:#fff3c8;border-color:#debe7d;box-shadow:var(--ka-rim),inset 0 -2px #78c3a2}
+#s-menu .kbTabs b{color:#e0c895}
+#s-menu .kbTabs [aria-pressed=true] b{color:var(--ka-jade)}
+#s-menu .kbTabs .kbStash{background:var(--ka-action);border-color:#deaa61;color:#ffe19b}
+#s-menu .kbGrid.gear{grid-template-rows:repeat(6,minmax(35px,1fr));gap:4px}
+#s-menu .kbGrid :is(.kbTile,.khFItem){--glint:color-mix(in srgb,var(--tone) 29%,#151721);background:radial-gradient(ellipse at 50% 85%,var(--glint),#171717 89%);box-shadow:inset 0 0 0 1px #08090b,inset 0 3px 2px #ffeabb20,0 1px 2px #090806;border-radius:4px;touch-action:pan-y}
+#s-menu .kbGrid .khFItem.e{border:1px solid #51402e;background:linear-gradient(150deg,#0f0f0e,#1d1916);box-shadow:inset 0 2px 4px #0008,0 1px #c09c6126}
+#s-menu .kbGrid .khFItem.e:before{content:"";width:5px;height:5px;transform:rotate(45deg);border:1px solid #46392b80}
+#s-menu .kbGrid :is(.active,[aria-pressed=true]){border:1px solid #ffe396!important;box-shadow:inset 0 0 0 1px #ffd264,inset 0 0 11px #ffb2379c,0 0 4px #eba94961}
+#s-menu .kbGrid :is(.active,[aria-pressed=true]):after{content:"";position:absolute;inset:0;pointer-events:none;--hook:linear-gradient(135deg,#fffac9 0 44%,transparent 46%);background:var(--hook) left top,linear-gradient(-45deg,#fffac9 0 44%,transparent 46%) right bottom;background-size:9px 9px;background-repeat:no-repeat}
+#s-menu .kbGrid .khFItem canvas{height:96%!important;filter:drop-shadow(0 2px 2px #0008)}
+#s-menu .kbGrid .khFItem u{color:#a4ff9b;font-size:15px;font-weight:900;border-radius:0 0 0 4px;background:#10311dba}
+#s-menu .kbGrid .khFItem em{background:#0d0c0ad9;color:#fff2cd;font-size:11px;padding:0 3px}
+#s-menu .kbGrid .khFItem span{color:#ffe6ad;background:#853b1f;border-radius:2px}
+#s-menu .kbBody .khFEmptyBag{padding:0 0 6px}
+.kaJourney{position:relative;isolation:isolate;height:40%;min-height:78px;max-height:112px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding-left:18px;border-bottom:1px solid #ad8d56}
+.kaJourney svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.kaJourney b{font:700 22px var(--serif);letter-spacing:5px;color:#ffdf9e;text-shadow:0 2px 3px #18120e}
+.kaJourney strong{font:600 12px var(--serif);color:#e8e7d4;letter-spacing:1px}
+.kaJourney i{width:41%;height:7px;padding:1px;background:#101314;border:1px solid #a78652;border-radius:2px}
+.kaJourney u{display:block;height:100%;background:linear-gradient(90deg,#3f9286,#aee2bf)}
+#s-menu .khFEmptyBag p{margin:9px 12px;color:#e5d9c4;line-height:1.52}
+#s-menu .khFEmptyBag p:last-child{color:#c8b89d}
+#s-menu .khFEmptyBag .kaLegend{display:flex;align-items:center;gap:6px;padding:6px 0;border-block:1px solid #b89d623d}
+.kaLegend span{display:grid;place-items:center;font-size:12px;font-weight:bold;width:20px;height:20px;background:#1a3227;border-radius:3px}
+.kaLegend .gold{background:#63331e}
+.kaEquip .kaItemIcon{float:left;width:44px;height:44px;background:radial-gradient(color-mix(in srgb,var(--tone) 30%,#141312),#12100e);border:1px solid var(--tone);box-shadow:0 1px 3px #0008;border-radius:4px;margin:0 8px 5px 0}
+#s-menu .kaEquip .khFHeading{gap:4px;border:none;padding:1px 0 0;margin-bottom:2px;min-height:22px;flex-wrap:wrap}
+#s-menu .kaEquip .khFHeading b{font-size:15px;letter-spacing:0}
+.kaEquip .khFMain{clear:both;padding:6px 0;border-block:1px solid #ad90523b}
+#s-menu .kaEquip .khFSource{color:#d8b97f}
+@container khMenu (max-width:695px){
+ #s-menu .kbTabs{gap:3px}
+ #s-menu .kbTabs button{padding:0 5px;gap:2px}
+ #s-menu .kbTabs .kaGlyph{width:16px;height:16px}
+ #s-menu .kbTabs .kbStash .kaGlyph{display:none}
+ #s-menu .khFEmptyBag p{margin:6px 8px}
+ #s-menu .khFEmptyBag .kaLegend{gap:4px;padding-block:4px}
+ .kaJourney{padding-left:12px;max-height:86px}
+ #s-menu .kbGrid.gear{gap:3px}
+}
+@container khMenu (max-width:614px){
+ #s-menu .kbTabs button{padding:0 3px}
+ #s-menu .kbTabs .kaGlyph{display:none}
+}
+#s-menu .kbSummary{background:linear-gradient(90deg,#46382182,#3d342000);border-block:1px solid #80613975;color:#e7ce9b;padding-inline:8px}
+#s-menu .kbGrid:not(.gear){grid-auto-rows:77px;gap:5px}
+#s-menu .kbGrid.raw{grid-auto-rows:70px}
+#s-menu .kbGrid .kbTile{border-color:color-mix(in srgb,var(--tone) 62%,#27211a);background:linear-gradient(#0007 16px,transparent 16px),radial-gradient(ellipse at 50% 45%,var(--glint),#121313 85%);overflow:hidden}
+#s-menu .kbTile:is([aria-pressed=true]){background:linear-gradient(#0005 16px,transparent 16px),radial-gradient(ellipse at 50% 55%,#745535,#2a1d14 90%)}
+#s-menu .kbTile small{left:6px;top:3px;font-size:10.5px}
+#s-menu .kbTile strong{top:2px;right:5px;color:#fff4d0}
+#s-menu .kbTile:has(strong.kaCount) small{display:none}
+#s-menu .kbBody .kbTile .kaCount{max-width:none}
+#s-menu .kbTile>svg,#s-menu .kbTile canvas{width:29px!important;height:29px!important}
+#s-menu .raw .kbTile canvas{width:35px!important;height:35px!important}
+#s-menu .kbTile :is(em,span){max-width:96%;overflow:hidden;text-overflow:ellipsis;line-height:14px}
+#s-menu .kbTile em:not(.ok,.bad){color:#d0c0a6}
+#s-menu .kbBody .ok{color:#90e5ae}
+#s-menu .kbBody .bad{color:#ff9784}
+#s-menu .kbBody .kaScroll{display:block;position:relative;width:37px;height:29px;flex:none}
+#s-menu .kbBody .kaScroll svg{position:absolute;left:0;top:0;width:85%!important;height:100%!important}
+#s-menu .kbBody .kaScroll svg+svg{top:auto;left:auto;bottom:0;right:0;width:54%!important;height:64%!important;border:1px solid var(--tone);background:#211910;border-radius:4px}
+#s-menu .kbHero{padding:1px 0 7px;margin-bottom:7px;border-color:#84643d}
+#s-menu .kbHero>:is(canvas,svg,.kaScroll){width:43px!important;height:43px!important;border:1px solid var(--tone);box-shadow:inset 0 1px #ffedb429,0 2px 2px #0007;background:radial-gradient(color-mix(in srgb,var(--tone) 32%,#121313),#14100f);border-radius:4px}
+#s-menu .kbHero>div{overflow-wrap:anywhere}
+#s-menu .kbHero small{margin-top:2px}
+#s-menu .kbHero strong{color:var(--ka-gilt);font-variant-numeric:tabular-nums}
+#s-menu .kbSection{display:flex;align-items:center;gap:6px;margin:10px 0 4px;letter-spacing:2px}
+#s-menu .kbSection:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:#cfa664;margin:0 2px}
+#s-menu .kbSection:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#a07949,transparent)}
+#s-menu .kbLink{padding:3px;min-height:34px;color:var(--ka-paper);border-color:#7d67413d}
+#s-menu .kbLink:nth-of-type(odd){background:#ffeeaa08}
+#s-menu .kbLink small{color:#f0c889}
+#s-menu .kbLink :is(svg,canvas){border:1px solid #806741;background:#1a1917;border-radius:3px}
+#s-menu .kbHint{color:#d8c6a7}
+#s-menu .kbPlan{background:#3c3223;padding:4px 6px;border-left:2px solid #ddb771}
+#s-menu .kbPlan.ok{background:#213c33;border-color:#68ba96}
+@container khMenu (max-width:690px){
+ #s-menu .kbGrid:not(.gear){gap:4px}
+ #s-menu .kbHero>:is(canvas,svg,.kaScroll){width:36px!important;height:36px!important}
+ #s-menu .kbHero{gap:5px}
+ #s-menu .kbHero b{font-size:14px}
+ #s-menu .kbTile small{font-size:10px;left:4px}
+ #s-menu .kbTile em{font-size:10px}
+}
+#s-menu #mbody:has(>.kaSettings){container:khMenu / inline-size}
+#s-menu .kaSettings{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:9px;align-items:stretch;align-content:start;color:var(--ka-paper);line-height:1.5}
+.kaSettings section{min-width:0;border-radius:5px;background:linear-gradient(135deg,#30292388,#121416);border:1px solid var(--ka-line);box-shadow:inset 0 0 0 2px #100d0977,0 1px 3px #0008}
+.kaSettings h3{display:flex;align-items:center;gap:7px;font:700 15px var(--serif);color:#ffda93;letter-spacing:2px;margin:1px;padding:6px 10px;border-bottom:1px solid #a27c4775;background:var(--ka-silk),linear-gradient(100deg,#254840,#191d19 85%)}
+.kaSettings section+section h3{background:var(--ka-silk),linear-gradient(100deg,#523820,#272018 85%)}
+.kaPairs{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:6px 8px;margin:8px 10px}
+.kaSettings .btn{padding:4px 8px;min-height:36px;font-size:14px;letter-spacing:1px;touch-action:pan-y}
+.kaSettings .btn .kaGlyph{margin-right:6px;width:18px}
+#s-menu .kaSettings #khGiftMenu{border-color:#b08a4e;color:#ffe298;background:linear-gradient(#624425,#3c2616)}
+.kaSettings .kaSwitch{display:flex;align-items:center;gap:6px;justify-content:space-between;padding-inline:11px;white-space:nowrap}
+.kaSwitch i{margin-left:auto;flex:none;background:#1a1715;box-shadow:inset 0 1px 3px #050302,0 1px #f5f6e122;width:33px;padding:2px;border:1px solid #896944;border-radius:10px}
+.kaSwitch i:before{content:"";display:block;width:11px;height:11px;border-radius:50%;background:linear-gradient(#eddabc,#aa9274);box-shadow:0 1px 2px #030403ae}
+.kaSwitch[aria-pressed=true] i{background:#2e8b73;border-color:#7bc6a3}
+.kaSwitch[aria-pressed=true] i:before{margin-left:auto;background:linear-gradient(#ffface,#eafcd5 50%,#85b59a)}
+.kaSwitch[aria-pressed=true] b{color:var(--ka-jade)}
+.kaCamera,.kaAccount{padding-top:8px;border-top:1px solid #a37c4b54;margin:8px 10px}
+.kaCamera .ln{margin-bottom:6px;flex-wrap:nowrap}
+.kaCamera .btn{flex:1;min-width:0}
+#s-menu .kaCamera .btn[aria-pressed=true]{background:var(--ka-mark)!important;border-color:#d6bd78!important;color:#ffdf9e!important;box-shadow:var(--ka-rim),inset 0 -2px #78c3a2}
+.kaSettings #kcMenu{margin:6px 10px 9px;color:#c8bda3}
+.kaSettings .dim{color:#cbbfa6}
+.kaSettings :is(#khFaultCopy,#sback,#marchPace,#courtPace){grid-column:1/-1}
+#s-menu .kaSettings #khFaultCopy{font-size:12px;color:#d2c2a7;background:#161513;border-color:#5b4b34;min-height:31px}
+#s-menu .kaSettings .kaExit{background:linear-gradient(#6d3324,#401f18);color:#ffc19c;border-color:#b36e46}
+.kaSettings .kaRest{display:flex;grid-column:1/-1;align-items:center;gap:9px;color:#d8c6aa;font-size:12px;border-block:1px solid #b5905c50;padding:6px 10px;background:linear-gradient(100deg,#2e231889,#181512aa)}
+@container khMenu (max-width:700px){
+ #s-menu .kaSettings{font-size:12px;gap:5px}
+ .kaSettings .btn{font-size:13px;letter-spacing:0;min-height:34px;padding:4px}
+ .kaSettings .kaSwitch{gap:4px;padding-inline:6px}
+ .kaCamera,.kaPairs,.kaSettings #kcMenu{margin:6px 7px}
+ .kaCamera,.kaAccount{padding-top:6px}
+ .kaSettings h3{padding:4px 7px}
+ .kaPairs{gap:5px}
+ .kaSettings .kaRest{font-size:11.5px;padding:3px 8px;line-height:1.4}
+}
 /* —— 掷点、结算、离线 —— */
 .lhead{display:flex;justify-content:center;margin:-6px 0 2px}
 /* 选副本的牌 */
@@ -77862,6 +78026,59 @@ return (CH.cls === 'warrior' && CH.khWarriorTrial === 1) ||
 (CH.cls === 'rogue' && CH.khRogueTrial === 1) ||
 (CH.cls === 'priest' && CH.khPriestTrial === 1);
 }
+const khMenuArt=(()=>{
+const p=(d,fill='none',stroke='#291a13',w=1.4)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+const line=(d,c='#ffdf9b',w=1.45)=>p(d,'none',c,w);
+const art={
+char:p('M3 21V17L9 13H15L21 17V21Z','#55797c')+p('M8 9L9 14L12 17L15 14L16 8Z','#e3a465')+
+p('M6 10Q5 3 11 3L13 1L14 4Q19 5 18 10L14 8L12 11L10 8Z','#c58c48')+line('M6 9L10 7L12 9L14 7L18 9M4 17L9 15L12 19L16 15L20 17'),
+bag:p('M8 6Q12 -2 16 6M4 9Q3 4 8 5H16Q21 4 20 9L21 19Q19 22 4 20Z','#b46a3a')+
+p('M3 8L5 6H19L21 8L12 15Z','#d99d54')+line('M5 8L12 13L19 8M7 12V18M17 12V18')+p('M9 13L12 10L15 13L12 16Z','#68d0b6'),
+skill:p('M6 15L10 19L21 7L22 2L17 3Z','#9cbfce')+line('M10 14L20 4','#fff7dc')+
+p('M4 11L12 19L10 20L7 18L4 22L2 20L6 16L3 13Z','#dca752')+line('M2 7H9M6 3V10'),
+tal:line('M12 21V8M12 16L5 10M12 16L19 10M8 21H16')+p('M12 1L16 6L12 10L8 6Z M2 7H7V12H2Z M17 7H22V12H17Z','#75c4a9','#e2b774',1.1),
+quest:p('M4 4H18L17 19H5Z','#dbad69')+p('M3 2H20V6H3Z M3 17H19V21H3Z','#9c5932')+
+line('M7 9H14M7 12H12','#754122')+p('M16 14L20 12L22 16L19 20L15 19Z','#b73e20','#f8c371',1.1),
+set:p('M10 2H14L15 5L18 4L21 7L19 10L22 12L21 15L18 16L18 20L14 21L12 19L9 22L6 20L6 17L3 16L2 12L5 10L3 7L6 4L9 5Z','#be9b68')+
+'<circle cx="12" cy="12" r="5" fill="#233b40" stroke="#ffe1a4" stroke-width="1.5"/>'+line('M10 12L12 10L14 12L12 14Z'),
+gear:p('M3 6L12 2L21 6L19 16L12 22L5 16Z','#6d929c','#e6b974')+p('M6 8L12 5L18 8L12 18Z','#293b48','#fff2bf',1)+line('M12 6V17'),
+raw:p('M2 17L6 8L9 10L12 2L17 5L16 12L21 8L22 16L13 22Z','#529e89','#d6d9a1')+line('M6 9L11 19L13 4M13 20L21 10','#b1fae7'),
+goods:p('M8 3H16V6H14V10Q24 16 16 21H8Q0 16 10 10V6H8Z','#dab476')+
+p('M6 14Q12 16 18 14L16 20H8Z','#a23f2d','none')+line('M10 4H14M8 15L10 12'),
+book:p('M2 5Q8 3 12 7Q17 3 22 5V18L12 21L2 18Z','#aa6a3a','#d59c5b')+
+p('M3 4L11 6V18L3 16Z M13 6L21 4V16L13 18Z','#f9d393')+line('M5 8L9 9M5 11L9 12M15 9L19 8M15 12L19 11','#93572f',1),
+stash:p('M2 10L4 5H20L22 10V20H2Z','#a45530','#e7b368')+line('M3 11H21M6 7V18M18 7V18')+p('M10 10H14V15H10Z','#f4cb75'),
+auction:p('M6 6L10 2L20 12L16 16ZM3 20L11 10L14 13L5 22Z','#d19a52')+line('M7 6L10 3M16 14L19 11M13 20H22'),
+browse:p('M4 7H20V20H4Z','#965c32')+line('M6 11V18H18V11M3 20H21')+
+p('M2 9L5 3H19L22 9Q21 13 17 10Q15 13 12 10Q9 13 7 10Q3 13 2 9Z','#438b79','#f7d093')+line('M8 4L7 9M16 4L17 9M12 4V9'),
+sell:p('M2 10L4 5L9 3H13L18 6L20 12L17 18L11 21L5 19L2 14Z','#b87524','#ffd885')+
+p('M8 9H14V15H8Z','#4d2c17','#ffda86')+line('M5 9L7 6L12 5M13 19L17 16M17 5L20 2L23 5M20 3V12','#ffeb97'),
+mine:p('M4 2H20V22L12 18L4 22Z','#ac4731','#e3b965')+line('M2 4H22M8 8H16M8 12H16M8 16H12')
+};
+const icon=key=>'<svg class="kaGlyph" aria-hidden="true" viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round">'+art[key]+'</svg>';
+return {icon}
+})();
+function khSettingsPage(){
+const glyph=khMenuArt.icon;
+const toggle=(id,name,on)=>'<button class="btn kaSwitch" id="'+id+'" aria-pressed="'+!!on+'">'+name+
+'<i aria-hidden="true"></i><b>'+(on?'开':'关')+'</b></button>';
+const play=G?'<button class="btn kaExit" id="sback">'+(G.kind==='dungeon'?'离开副本，回主城':'回主城')+'</button>':
+'<button class="btn" id="khSaveMenu">存档与换机</button><button class="btn kaExit" id="sswitch">换角色</button>';
+const extra=(G?.landProgress?'<button class="btn" id="marchPace">推进策略 · '+KH_MARCH_ORDER[G.landPace][0]+'</button>':'')+
+(G?.courtProgress?'<button class="btn" id="courtPace">王庭策略 · '+NT_COURT_PACES[G.courtPace][0]+'</button>':'');
+return '<div class="set kaSettings scroll">'+
+'<section><h3>'+glyph('set')+'常用设置</h3><div class="kaPairs">'+
+toggle('ssnd','声音',SND_ON)+'<button class="btn" id="khmix">配乐与音效</button>'+
+toggle('khAimSet','拖技能键选怪',khAimOn())+
+'<button class="btn" id="slow">画质 · '+['自动','正常','省电'][khQuality()]+'</button>'+
+'</div><div class="kaCamera">'+khSampleSelect()+'</div></section>'+
+'<section><h3>'+glyph('quest')+'冒险与帮助</h3><div class="kaPairs">'+
+'<button class="btn" id="stut">操作说明</button><button class="btn" id="khGiftMenu">'+glyph('stash')+'兑换码</button>'+
+(G?extra:'<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button>')+
+'<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button>'+
+'</div><div class="kaPairs kaAccount">'+play+'</div><div class="dim" id="kcMenu"></div></section>'+
+'<div class="kaRest">'+glyph('book')+'<div>怎么走路、放招、切换自动，看上面的「操作说明」。休息每小时攒本级经验的 6.25%，上限 150%。野怪和五人本首领击杀经验翻倍，任务不翻倍。</div></div></div>'
+}
 const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal', '天赋'], ['quest', '任务'], ['set', '设置']];
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || CH.bag.some(id => isUp(CH, id)) : false }
 function buildCity() {
@@ -77893,7 +78110,7 @@ function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0;
 const TAL_IC = { arm: 'st_arm', crit: 'st_crit', thr: 'st_thr', spd: 'st_spd', regen: 'st_regen', rage: 'st_rage', pet: 'paw', exec: 'slash', lifecrit: 'mend', bigground: 'ground', wardheal: 'ward', hotstreak: 'flame', boomtrap: 'trap', venom: 'poison' };
 const talIc = t => ICO.has('tx_'+t.id)?'tx_'+t.id:t.stat === 'pet' ? 'paw' : t.ic || (t.learn ? SK[t.learn].ic : t.sk && SK[t.sk] ? SK[t.sk].ic : TAL_IC[t.stat || t.flag] || 'gem'), talCol = t => t.learn ? SK[t.learn].col : t.sk && SK[t.sk] ? SK[t.sk].col : '#e8d8ac';
 function buildMenu() {
-$('#mtabs').innerHTML = TABS.map(([k, n]) => '<button class="tab' + (k === MENU_TAB ? ' on' : '') + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"' + (k === MENU_TAB ? ' data-col="#f0e4c4"' : ' data-col="#8a8272"'), 18) + n + '</button>').join('');
+$('#mtabs').innerHTML = TABS.map(([k, n]) => '<button class="tab' + (k === MENU_TAB ? ' on' : '') + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + khMenuArt.icon(k) + n + '</button>').join('');
 for (const b of $$('#mtabs .tab')) b.onclick = () => { sfx('click'); MENU_TAB = b.dataset.k; ITEM_SEL = null; buildMenu() };
 const B = $('#mbody'), C = CLS[CH.cls], st = charStats(CH), up = CH.bag.some(id => isUp(CH, id)); let h = '';
 if (MENU_TAB === 'char') {
@@ -77908,13 +78125,7 @@ h = talPageHtml();
 } else if (MENU_TAB === 'quest') {
 h='<div class="qcs scroll"><p>回到野外后，打开行记查看当前地区的任务。</p></div>';
 } else {
-h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (['自动','正常','省电'][khQuality()]) + '</button><button class="btn" id="khAimSet">拖技能键选怪：' + (khAimOn() ? '开' : '关') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
-'</div>'+khSampleSelect()+'<div class="ln">'+
-'<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
-(G?.landProgress?'<button class="btn" id="marchPace">推进策略 · '+KH_MARCH_ORDER[G.landPace][0]+'</button>':'')+
-(G?.courtProgress?'<button class="btn" id="courtPace">王庭策略 · '+NT_COURT_PACES[G.courtPace][0]+'</button>':'')+
-(G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
-'<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>怎么走路、放招、切换自动，看上面的「操作说明」。休息每小时攒本级经验的 6.25%，上限 150%。野怪和五人本首领击杀经验翻倍，任务不翻倍。</div></div>';
+h = khSettingsPage();
 }
 B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
 B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
@@ -87455,6 +87666,60 @@ const options=base==='ring'||base==='trinket'?[base,base+'2']:[base];
 const slot=it?(options.includes(choose)?choose:khEquipSlot(CH,it)):'';
 return {i,id,it,options,slot,old:ITEM[CH.eq[slot]]}
 }
+// 行囊页卷首。山石、松林和行装直接按逻辑尺寸绘制，不依赖远端图案。
+function khBagVignette(){
+  return `<svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="kaSky" x2="0" y2="1">
+        <stop stop-color="#273d46"/><stop offset=".52" stop-color="#9b8b6a"/><stop offset="1" stop-color="#b97b4c"/>
+      </linearGradient>
+      <linearGradient id="kaMist"><stop stop-color="#10181c"/><stop offset=".46" stop-color="#111b20" stop-opacity=".9"/><stop offset=".7" stop-color="#172226" stop-opacity="0"/></linearGradient>
+      <linearGradient id="kaHide" x2=".38" y2="1"><stop stop-color="#e69d50"/><stop offset=".55" stop-color="#a85729"/><stop offset="1" stop-color="#62311d"/></linearGradient>
+      <g id="kaFir"><path d="M0 0L-6 14L-3 13L-10 25L-5 23L-14 37L-2 33V43H2V34L13 37L5 23L10 25L3 13L6 14Z"/></g>
+    </defs>
+    <path fill="url(#kaSky)" d="M0 0H360V120H0Z"/>
+    <circle cx="205" cy="39" r="27" fill="#ffd788" opacity=".2"/><circle cx="205" cy="39" r="22" fill="#ffdb85"/>
+    <path fill="#f4dbaa" opacity=".55" d="M145 31L219 34H136ZM208 26L297 24L250 27ZM195 42H262L242 45Z"/>
+    <path fill="#66736b" d="M0 38L86 56L126 32L148 43L161 38L191 56L213 46L227 53L257 33L267 36L310 8L346 40L360 26V120H0Z"/>
+    <path fill="#d7b782" d="M155 56L126 32L148 43L161 38L191 56L161 44L159 51ZM269 50L310 8L303 23L294 26Z"/>
+    <path fill="#3c5654" d="M0 73L99 39L122 54L143 44L158 50L178 70L191 65L222 75L250 56L275 61L299 39L310 44L336 21L360 19V120H0Z"/>
+    <path fill="#c7b887" opacity=".64" d="M132 70L271 66L232 71L311 73L159 79Z"/>
+    <path fill="#23383a" d="M0 66L85 59L98 73L146 52L186 84L221 91L252 73L306 56L360 49V120H0Z"/>
+    <g fill="#18282b">
+      <use href="#kaFir" transform="translate(174 53) scale(.7)"/><use href="#kaFir" transform="translate(190 72) scale(.48)"/>
+      <use href="#kaFir" transform="translate(331 15) scale(1.8)"/><use href="#kaFir" transform="translate(314 37) scale(1.3)"/>
+      <use href="#kaFir" transform="translate(356 -9) scale(2.6)"/><use href="#kaFir" transform="translate(206 81) scale(.6)"/>
+      <path d="M0 86L183 96L240 90L285 72L360 90V120H0Z"/>
+    </g>
+    <path stroke="#241d1b" fill="none" stroke-width="1.6" d="M190 24Q195 24 196 27Q198 23 202 23M213 17Q216 16 217 19Q220 16 223 16M224 40L228 42L232 39"/>
+    <path fill="url(#kaMist)" d="M0 0H360V120H0Z"/>
+    <path fill="#070f13" d="M211 109L231 100L295 94L331 105L360 99V120H200Z"/>
+    <g transform="translate(222 7) rotate(-6 48 52)" stroke="#241814" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#a75629" d="M53 29L80 33Q98 34 93 66L88 96L66 100L37 87Z"/>
+      <path fill="#4c3022" d="M58 38L73 32L86 40L85 94L67 99Z"/>
+      <path fill="url(#kaHide)" d="M16 36L65 35L73 47L72 96L64 101H14L7 96L9 47Z"/>
+      <path fill="#e5ac64" d="M11 41L15 35L65 34L73 40L71 61L47 72L21 68L8 60Z"/>
+      <path fill="url(#kaHide)" d="M10 41L20 32L61 31L74 40L71 56L45 67L11 57Z"/>
+      <path fill="#824327" d="M7 63L16 66L13 95L4 93L2 72ZM18 73L62 73L64 95L16 96Z"/>
+      <path fill="#be6b37" d="M17 75L61 71L65 81L40 88L15 83ZM74 62L90 57L94 65L89 90L74 94Z"/>
+      <path fill="#f0d59f" d="M84 60L94 28L103 32L94 67Z"/>
+      <path fill="#b5663b" d="M81 59L94 29L98 31L90 65Z"/>
+      <path fill="#91552d" d="M76 59L97 61L93 75L75 73Z"/>
+      <path fill="#a9472c" d="M90 27L93 22L109 28L107 35Z"/>
+      <path fill="#4b2921" d="M20 35L28 37L24 69L17 67ZM52 34H59L61 68H54Z"/>
+      <g fill="#e8ae48"><path d="M16 51H27V61H16ZM51 50H62V60H51ZM36 80H45V89H36Z"/>
+      <path fill="#375653" d="M3 26Q6 10 17 13L80 10Q99 11 95 29Q94 40 80 40L12 42Q1 39 3 26Z"/>
+      <path fill="#598982" d="M5 24Q4 15 17 14L81 11L87 19L75 24Z"/>
+      <ellipse cx="81" cy="25" rx="13" ry="15" fill="#46726f"/>
+      <path stroke="#213937" fill="none" d="M85 35Q71 36 73 22Q77 11 87 20Q92 29 83 31Q75 29 81 23L84 24"/>
+      <path fill="#8a4b2a" d="M14 11L24 11Q17 26 23 43H13Q8 25 14 11ZM53 10H63Q56 25 64 41H54Q48 23 53 10Z"/>
+      <path fill="none" stroke="#ffe49c" stroke-width="2" d="M15 15Q11 26 15 37M54 14Q51 25 55 35M27 17L47 16M22 76L53 74M12 48V54M31 46L48 46M77 17Q81 13 86 17"/>
+      <path d="M41 48L51 58L41 69L31 58Z"/><path fill="#6be0bf" d="M41 52L47 58L41 64L35 58Z" stroke="#18453c" stroke-width="1.5"/>
+      <path d="M66 53Q77 67 66 79L63 89L72 91L72 80Q80 66 66 53Z" fill="#be492c"/>
+      <circle cx="70" cy="74" r="4"/></g>
+    </g>
+  </svg>`
+}
 const khBag=(()=>{
 const tabs={gear:'装备',raw:'原材料',goods:'生活制品',book:'图纸·配方'};
 const gatherNames={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
@@ -87532,19 +87797,42 @@ ration:['#e2a861','M4 20Q5 5 21 6Q31 6 28 17Q25 28 9 27Q2 27 4 20Z','M10 11 13 1
 dish:['#da9056','M3 15Q16 5 29 15Q27 27 16 27Q5 27 3 15Z','M3 15Q16 21 29 15M12 10Q8 6 12 3M20 10Q16 6 20 3'],
 feast:['#db8761','M2 21H30L26 27H6ZM5 20Q6 3 22 10L26 6 30 10 25 14V20Z','M8 16Q11 9 18 11M8 24H24']
 };
+const inlay={
+stone:['#c7deeb','M5 18 13 9 25 8 19 17Z','#597590','M20 19 28 10 29 13 22 22Z'],
+plate:['#ecf6ff','M6 9 11 6 15 9V13Z M8 12 15 16V20L9 17Z','#698199','M17 16 25 12 24 17 17 20Z M17 23 24 20 17 27Z'],
+fitting:['#5a4337','M16 10 22 16 16 22 10 16Z','#f6ca64','M16 13 19 16 16 19 13 16Z'],
+tonic:['#caead5','M13 8H19V12L23 16H9L13 12Z','#226f63','M15 26Q22 23 23 18L25 19 23 26Z'],
+flask:['#e1ddff','M13 8H19V14L21 17H11L13 14Z','#584c9f','M15 28 21 23 21 19 26 28Z'],
+draught:['#ffcbac','M12 8H20V10L24 13H8L12 10Z','#91282a','M18 28Q24 21 23 16H25V22Z'],
+patch:['#eaca98','M3 11 19 3 18 6 7 12Z','#7e432b','M15 13 18 11 21 17 16 19Z'],
+pack:['#f0b36c','M7 10H25Q16 19 7 10Z','#703e22','M9 19 12 20V23H20V20L23 19V26H9Z'],
+tack:['#eaa15b','M7 8 12 10H21L25 7Q18 18 7 8Z','#743921','M21 15 26 12V20L22 24Z'],
+grip:['#783b23','M10 19 12 18 16 22 14 24Z M14 15 16 14 20 18 18 20Z','#ffd57e','M17 5 18 4 29 14 27 15Z'],
+tool:['#deecfa','M10 6 12 3 26 12 24 15Z','#c88a4e','M14 16 16 18 8 28 6 26Z'],
+camp:['#965431','M12 14H21V22H12Z','#f2c185','M12 6H21V10H12Z'],
+ration:['#ffda8c','M8 14Q14 5 24 8L27 10Q15 10 8 14Z','#ac5c2d','M8 24Q19 29 26 18Q24 26 10 26Z'],
+dish:['#ffc566','M5 15Q14 7 27 15Q17 19 5 15Z','#994924','M11 24Q20 25 26 18Q23 29 11 24Z'],
+feast:['#fff1ca','M22 11 26 7 29 10 25 13Z','#9f431c','M9 19Q21 19 21 12L24 15V19Z']
+};
 function icon(r){
 const api=khEco.get('craft');
 if(api.icon)return api.icon(r);
 const [fill,path,lines]=designs[r.key]||designs.pack;
-return '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path stroke-width="2" stroke="#26170d" stroke-linejoin="round" fill="'+fill+'" d="'+path+'"/><path stroke="#66401e" stroke-width="2.6" fill="none" d="'+lines+'"/><path transform="translate(0 -.7)" fill="none" stroke="#ffe2a0" stroke-width="1.1" d="'+lines+'"/></svg>'
+const [light,lit,shade,dark]=inlay[r.key]||inlay.pack;
+return '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path stroke-width="2" stroke="#26170d" stroke-linejoin="round" fill="'+fill+'" d="'+path+'"/>'+
+'<path fill="'+light+'" d="'+lit+'"/><path fill="'+shade+'" d="'+dark+'"/>'+
+'<path stroke="#613712" stroke-width="2.6" fill="none" d="'+lines+'"/><path transform="translate(0 -.7)" fill="none" stroke="#ffecbb" stroke-width="1.1" d="'+lines+'"/></svg>'
+}
+function scrollIcon(plan,r){
+return '<i class="kaScroll">'+plan.icon()+icon(r)+'</i>'
 }
 function nav(v,tab){
 const {ch,all,raw,goods}=v,stash=ch.khStash?.length||0;
 const counts={gear:ch.bag.length+'/'+khBagCap(ch),raw:raw.length,goods:goods.length,book:v.plans?v.sheets+'张':all.length};
 const labels=Object.entries(tabs).map(([key,title])=>
-'<button data-bin="'+key+'" aria-pressed="'+(tab===key)+'">'+title+' <b>'+counts[key]+'</b></button>').join('');
+'<button data-bin="'+key+'" aria-pressed="'+(tab===key)+'">'+khMenuArt.icon(key)+title+' <b>'+counts[key]+'</b></button>').join('');
 return '<nav class="kbTabs">'+labels+'<i></i>'+
-(stash?'<button class="kbStash" data-khf="stash">待领取 '+stash+'</button>':'')+
+(stash?'<button class="kbStash" data-khf="stash">'+khMenuArt.icon('stash')+'待领取 '+stash+'</button>':'')+
 '<span class="gold">'+cvs('data-ui="gold"',16)+num(ch.gold)+'</span><span>'+cvs('data-ui="pot"',16)+ch.pot+'</span></nav>'
 }
 function gear(ch,up){
@@ -87558,7 +87846,7 @@ const order=ch.bag.map((_,i)=>i);
 if(sort)order.sort((a,b)=>ITEM[ch.bag[b]].q-ITEM[ch.bag[a]].q||ITEM[ch.bag[b]].il-ITEM[ch.bag[a]].il||a-b);
 const tiles=order.map(j=>{
 const x=ch.bag[j],item=khGearView(ITEM[x],ch),protect=khFitProtected(ch,x)&&!khFitSpares(ch,x);
-return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="border-color:'+QCOL[item.q]+'88">'+
+return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="--tone:'+QCOL[item.q]+';border-color:'+QCOL[item.q]+'">'+
 cvs('data-it="'+x+'"',46)+(protect?'<span>藏</span>':'')+(isUp(ch,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
 }).join('')+'<div class="khFItem e"></div>'.repeat(Math.max(0,khBagCap(ch)-order.length));
 return body(tools,tiles,khFitBagDetails(),'gear')
@@ -87578,7 +87866,7 @@ const state=book?status(v,r):null,q=state?.q,plan=v.plans?.catalog[q?.planId];
 const kind=plan?(q.learnedPlan?'已学会':'未学习'):v.plans?'导师亲授':'制作配方';
 const sub=m?c.grades[tier-1]+' · '+gatherNames[m.skill]:c.jobs[r.job].name+' · '+(book?kind:r.usedBy?'半成品 · '+r.slot:r.slot);
 const amount=plan?'图纸 '+q.planCount+' 张':(book?'成品 ':'持有 ')+count(id);
-let html='<div class="scroll kbDetail"><div class="kbHero">'+(m?rawIcon(id):plan?plan.icon():icon(r))+
+let html='<div class="scroll kbDetail"><div class="kbHero" style="--tone:'+colors[tier-1]+'">'+(m?rawIcon(id):plan?scrollIcon(plan,r):icon(r))+
 '<div><b style="color:'+colors[tier-1]+'">'+esc(name)+'</b><small>'+sub+'</small></div><strong>'+amount+'</strong></div>';
 let foot='';
 if(m){
@@ -87637,10 +87925,10 @@ const tiles=rows.map(row=>{
 const k=row.id,t=raw?row.tier:row.t;
 const state=book?status(v,row):null,n=book?v.stock(row):count(k);
 const text=raw?'':book?(held&&state.q.learnedPlan?'已学会':state.why||'可制作'):useState(v,row).why?'受限':'可用';
-const art=raw?rawIcon(k):held?v.plans.catalog[state.q.planId].icon():icon(row);
+const art=raw?rawIcon(k):held?scrollIcon(v.plans.catalog[state.q.planId],row):icon(row);
 return '<button data-bitem="'+k+'" class="kbTile" aria-pressed="'+(k===id)+'" style="--tone:'+colors[t-1]+'">'+
-art+'<small>'+c.grades[t-1]+'</small>'+(n?'<strong>'+n+(book?'张':'')+'</strong>':'')+
-'<span>'+row.name+'</span>'+(text?'<em class="'+(['可学习','已学会','可制作','可用'].includes(text)?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
+art+'<small>'+c.grades[t-1]+'</small>'+(n?'<strong'+(n>=(book?1000:10000)?' class="kaCount"':'')+'>'+n+(book?'张':'')+'</strong>':'')+
+'<span>'+esc(row.name)+'</span>'+(text?'<em class="'+(['可学习','已学会','可制作','可用'].includes(text)?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
 }).join('');
 const hint=book?(v.plans?'点「全部」查看配方和图纸来源。':'这里只列制作配方，暂无实体图纸。'):raw?'去野外采集，或到主城拍卖行购买。':'前往主城生产工坊制作。';
 const blank='<div class="kbBlank"><b>'+empty+'</b></div>';
@@ -87818,7 +88106,11 @@ function khFitBagDetails(){
 const {i,id,it,options,slot,old}=khFitSelected(),lock=khGearLocked(CH);
 let h='';
 if(!it){
-h+='<div class="scroll khFEmptyBag"><b>行囊</b><p>点选装备，查看属性和试穿效果。</p><p><span class="ok">↑</span>　可一键提升<br><span class="gold">藏</span>　换装方案已保护</p><p>换装方案会保留最后一件同款装备。卖掉杂物会保留史诗装备和橙装。</p></div>'+khFitActions();
+h+='<div class="scroll khFEmptyBag"><div class="kaJourney">'+khBagVignette()+
+'<b>行囊</b><strong>余 '+Math.max(0,khBagCap(CH)-CH.bag.length)+' 格</strong>'+
+'<i><u style="width:'+Math.min(100,100*CH.bag.length/khBagCap(CH))+'%"></u></i></div>'+
+'<p>点选装备，查看属性和试穿效果。</p><p class="kaLegend"><span class="ok">↑</span> 可提升　<span class="gold">藏</span> 换装保护</p>'+
+'<p>换装方案会保留最后一件同款装备。卖掉杂物会保留史诗装备和橙装。</p></div>'+khFitActions();
 }else{
 const from=khOrangeClash(CH,it,slot),plan=from?khOrangePlan(CH,id,slot,i):null;
 const use=mayEquip(CH,it),dupe=old?.id===id,can=from?!!plan:khCanSlot(CH,it,slot),spare=khFitSpares(CH,id),protect=khFitProtected(CH,id)&&!spare;
@@ -87830,7 +88122,7 @@ const sealed=khSealed(it);
 const compare=use?'<div class="khFCompare">'+
 (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
 (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id}):'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
-h+='<div class="scroll">'+khGearInfo(CH,it,{short:true,brief:true,compare})+
+h+='<div class="scroll kaEquip" style="--tone:'+QCOL[it.q]+'"><div class="kaItemIcon">'+cvs('data-it="'+id+'"',42)+'</div>'+khGearInfo(CH,it,{short:true,brief:true,compare})+
 (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
 '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
 '<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed||it.khOrange?' disabled':'')+'>'+(sealed?'封存中':it.khOrange?'橙装不能卖':'卖 '+it.price)+'</button></div>'
@@ -87950,6 +88242,7 @@ const side=B.querySelector('.khFSide');
 const index=khFitSelected().i;
 for(const b of B.querySelectorAll('[data-khbag]'))b.classList.toggle('active',+b.dataset.khbag===index);
 side.innerHTML=khFitBagDetails();
+paintIcons(side);
 khFitBind(B,side)
 };
 const update=(sound='loot')=>{ITEM_SEL=null;saveGame();if(G)syncHero();sfx(sound);redraw()};
@@ -105407,42 +105700,65 @@ return {ok:true,events};
   #s-pop .pop:has(#khMarket){width:100%;max-width:810px;min-width:0;height:calc(100% - 18px);max-height:492px;padding:0}
   #s-pop #pbody:has(#khMarket){height:100%;overflow:hidden}
   #s-pop #pbody:has(#khMarket)+#pbtns{display:none}
-  #khMarket{display:flex;flex-direction:column;height:100%;background:linear-gradient(120deg,#2b251de8,#171511 60%);color:#decfb0}
+  #khMarket{display:flex;flex-direction:column;height:100%;background:var(--ka-back);border-radius:5px;overflow:hidden;container:market / inline-size}
   #khMarket header,#khMarket nav,#khMarket .mkLine{display:flex;align-items:center;gap:8px}
-  #khMarket header{padding:6px 12px;border-bottom:1px solid #5b4b35;background:linear-gradient(100deg,#42231a,#201c19 56%)}
-  #khMarket h3{font:700 19px var(--serif);letter-spacing:4px;color:#ffdfa4;margin:0}
-  #khMarket .mkRight{margin-left:auto}
-  #khMarket nav{gap:2px;padding:2px 9px 0;border-bottom:1px solid #574a35}
+  #khMarket header{padding:5px 12px;border-bottom:1px solid #a47b47;background:var(--ka-silk),linear-gradient(100deg,#63432a,#31241b 35%,#1d1a18)}
+  #khMarket h3{display:flex;align-items:center;gap:6px;font:700 19px var(--serif);letter-spacing:3px;color:#ffdfa4;margin:0;text-shadow:0 2px 1px #120e09;white-space:nowrap}
+  #khMarket h3 .kaGlyph{width:24px;height:24px}
+  #khMarket .mkRight{margin-left:auto;font-variant-numeric:tabular-nums}
+  #khMarket header .mkRight{text-align:right}
+  #khMarket .gold{font-weight:700;color:#ffda83;font-variant-numeric:tabular-nums}
+  #khMarket nav{gap:2px;padding:1px 9px 0;background:#1614139e;border-bottom:1px solid #8b693f}
   #khMarket .btn,#khMarket .big{min-height:34px;font-size:14px;letter-spacing:1px;padding:5px 11px}
-  #khMarket .tab{min-height:34px;justify-content:center;padding:5px 13px;font-weight:bold;color:#bca98a}
-  #khMarket .tab.on{color:#ffe3a5;background:linear-gradient(transparent,#49361f99)}
-  #khMarket .mkBody{display:grid;grid-template-columns:1.35fr 1fr;min-height:0;flex:1}
-  #khMarket .mkList{display:flex;min-width:0;min-height:0;flex-direction:column;background:#100e0b80}
-  #khMarket .mkFilters{padding:6px 9px;border-bottom:1px solid #51432d}
-  #khMarket select{font:inherit;min-height:30px;background:#211c16;border:1px solid #61533c;border-radius:3px;color:#efdcaf;padding:3px 6px;min-width:0}
-  #khMarket .scroll{overscroll-behavior:contain;scrollbar-color:#695339 #15130f;scrollbar-width:thin}
-  #khMarket .mkLot{width:100%;padding:7px 11px;border-bottom:1px solid #393025;text-align:left;line-height:1.5}
-  #khMarket .mkLot[aria-pressed=true]{background:linear-gradient(92deg,#513c24,#2b241c);box-shadow:inset 3px 0 #dcac62}
+  #khMarket .tab{min-height:36px;justify-content:center;padding:5px 13px;font-weight:bold;color:#d2bd9c;white-space:nowrap;border-inline:1px solid #ad99652b}
+  #khMarket .tab.on{color:#ffe3a5;background:var(--ka-mark);border-color:#967143;border-bottom-color:#f1c473;box-shadow:var(--ka-rim)}
+  #khMarket .tab.on:before{content:"";position:absolute;bottom:-5px;border:1px solid #925921;width:7px;height:7px;background:#ffdb90;transform:rotate(45deg)}
+  #khMarket .mkBody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:0;flex:1}
+  #khMarket .mkList{display:flex;min-width:0;min-height:0;flex-direction:column;background:#0c0d0d88}
+  #khMarket .mkFilters{padding:6px 9px;border-bottom:1px solid #655137;background:#32271c7a}
+  #khMarket select{font:inherit;min-height:30px;background:var(--ka-wood);border:1px solid var(--ka-line);border-radius:4px;color:#efdcaf;padding:3px 6px;min-width:0;box-shadow:var(--ka-rim)}
+  #khMarket option{background:#261e17}
+  #khMarket .scroll{overscroll-behavior:contain;scrollbar-color:#8c7048 #15130f;scrollbar-width:thin;touch-action:pan-y}
+  #khMarket .mkLot{width:100%;padding:7px 11px;border-bottom:1px solid #946e3e47;text-align:left;line-height:1.45;touch-action:pan-y}
+  #khMarket :is(.mkLot,.mkLedger>div):nth-child(even){background-color:#ffda9c08}
+  #khMarket .mkLot[aria-pressed=true]{background:linear-gradient(100deg,#28504a,#192e2a 83%);border-color:#769980;box-shadow:inset 3px 0 #ffd884,inset 0 1px #8acab060}
   #khMarket .mkLot:active{background:#47341f}
-  #khMarket .mkIcon{width:36px;height:36px;border-radius:4px;border:1px solid #705738;background:radial-gradient(#4d4231,#181511);display:grid;place-items:center;flex:none;color:#f6ce79;font:700 19px var(--serif)}
-  #khMarket .mkWide{min-width:0;flex:1}
-  #khMarket .mkEnd{text-align:right}
-  #khMarket b{color:#f4e4c3;font-size:14px}
-  #khMarket small{display:block;color:#bcae97;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #khMarket aside{border-left:1px solid #625138;padding:12px 15px;line-height:1.55;min-width:0;overflow-wrap:anywhere;box-shadow:inset 3px 0 12px #0d0b0966}
+  #khMarket .mkLine{--tone:#eee0c3}
+  #khMarket .mkLine:has([data-grade="2"]){--tone:#8cd392}
+  #khMarket .mkLine:has([data-grade="3"]){--tone:#80bafa}
+  #khMarket .mkLine:has([data-grade="4"]){--tone:#d89bf8}
+  #khMarket .mkIcon{width:37px;height:37px;border-radius:4px;border:1px solid var(--tone);box-shadow:inset 0 1px #fff1ba44,0 1px 3px #0009;background:radial-gradient(color-mix(in srgb,var(--tone) 32%,#141619),#181511);display:grid;place-items:center;flex:none;color:#f6ce79;font:700 19px var(--serif)}
+  #khMarket .mkIcon :is(svg,canvas){filter:drop-shadow(0 1px 1px #0e0d0b)}
+  #khMarket .mkWide{min-width:0;flex:1;overflow-wrap:anywhere}
+  #khMarket .mkEnd{text-align:right;font-variant-numeric:tabular-nums}
+  #khMarket b{color:var(--tone);font-size:14px}
+  #khMarket small{display:block;color:#c7b79d;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #khMarket [aria-pressed=true] small{color:#d1dcca}
+  #khMarket aside{border-left:1px solid #87673e;padding:12px 15px;line-height:1.55;min-width:0;overflow-wrap:anywhere;box-shadow:inset 3px 0 12px #0d0b0966;background:radial-gradient(ellipse at 25% 0,#33403888,transparent 70%),#191817}
   #khMarket aside .mkLine{margin-bottom:7px}
-  #khMarket aside .mkWide small{white-space:normal;line-height:1.3}
-  #khMarket p{margin:6px 0;font-size:12px;color:#c9baa1}
+  #khMarket aside .mkLine:first-child{padding-bottom:5px;border-bottom:1px solid #92784d88}
+  #khMarket aside .mkWide b{font:700 16px var(--serif)}
+  #khMarket aside .mkWide small{white-space:normal;line-height:1.4}
+  #khMarket aside .mkIcon{width:41px;height:41px}
+  #khMarket aside .mkPrice{padding:3px 6px;background:linear-gradient(100deg,#47361f,#30251888);border-block:1px solid #9c7a4345;flex-wrap:wrap;gap:2px 6px;color:#edd9b1}
+  #khMarket .mkPrice .gold{font-size:15px}
+  #khMarket p{margin:6px 0;font-size:12px;color:#cfbea3}
   #khMarket .mkEmpty{padding:22px;text-align:center;align-self:center;font:14px/1.8 var(--serif)}
   #khMarket label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}
-  #khMarket input{width:46%;height:32px;font-size:16px;min-width:0;text-align:right}
-  #khMarket input:focus{border-color:#d4ac63}
+  #khMarket input{width:46%;height:32px;font-size:16px;min-width:0;text-align:right;background:#0e0e0e;border:1px solid #987545;color:#ffe5af;box-shadow:inset 0 2px 3px #090606}
+  #khMarket input:focus{border-color:#ffdc78;outline:1px solid #977958}
+  #khMarket #mkEstimate{color:var(--ka-gilt);font-size:13px;font-variant-numeric:tabular-nums}
   #khMarket .mkActions{display:flex;gap:7px;margin:9px 0}
   #khMarket .mkActions>*{flex:1}
-  #khMarket footer{border-top:1px solid #53462f;background:#13110e;padding:5px 12px;font-size:12px;color:#cdbc9d}
-  #khMarket footer.mkNotice{color:#f3d18d}
-  #khMarket .mkLedger{padding:0 10px}
-  #khMarket .mkLedger>div{border-bottom:1px solid #493b29;padding:7px 3px}
+  #khMarket [data-act=bid]:enabled{background:var(--ka-mark);border-color:#83bfa5;color:#b4f4d9}
+  #khMarket [data-confirm="1"]{box-shadow:inset 0 0 0 1px #ffd188}
+  #khMarket [data-act=cancel]:enabled{color:#f9be9d;border-color:#b26d47}
+  #khMarket .mkAgain{color:#ffcb80}
+  #khMarket aside .mkAgain{border-left:2px solid #faaf64;background:#472f1d;padding:3px 6px}
+  #khMarket footer{border-top:1px solid #87683f;background:#191611;padding:5px 12px;font-size:12px;color:#cfbea2}
+  #khMarket footer.mkNotice{color:#ffe2a5;background:linear-gradient(100deg,#4e361f,#211a14)}
+  #khMarket .mkLedger{padding:0 10px;flex:1}
+  #khMarket .mkLedger>div{border-bottom:1px solid #493b29;padding:7px 5px}
   @media(max-height:430px){
     #khMarket header{padding:3px 10px}
     #khMarket aside{padding:7px 10px}
@@ -105450,12 +105766,21 @@ return {ok:true,events};
     #khMarket .mkActions,#khMarket p{margin:4px 0}
     #khMarket aside .mkLine{margin-bottom:4px}
   }
-  @media(max-width:690px){
-    #khMarket .tab{padding:5px 7px;letter-spacing:0}
-    #khMarket .mkBody{grid-template-columns:1.12fr 1fr}
+  @container market (max-width:690px){
+    #khMarket .tab{gap:4px;padding:5px 7px;letter-spacing:0}
+    #khMarket .tab .kaGlyph{width:17px}
+    #khMarket .mkBody{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
     #khMarket .mkFilters{gap:4px;padding:5px}
     #khMarket .mkFilters select{padding:3px}
-    #khMarket .btn,#khMarket .big{padding:4px 8px}
+    #khMarket .btn,#khMarket .big{padding:4px 8px;letter-spacing:0}
+    #khMarket .mkLot{gap:6px;padding-inline:7px}
+    #khMarket aside{padding:6px 8px;line-height:1.45}
+    #khMarket aside .mkLine:first-child{padding-bottom:4px}
+  }
+  @container market (max-width:555px){
+    #khMarket .tab .kaGlyph{display:none}
+    #khMarket header .mkTag{white-space:normal}
+    #khMarket .mkActions{flex-wrap:wrap}
   }
   `;
 const skills={mine:'矿石',herb:'草药',skin:'皮料',wood:'木材',fish:'鱼获'};
@@ -105467,9 +105792,10 @@ const price=item.price*n;
 return isPlan(item)&&item.tier===2?[Math.floor(price*.8),price]:[price,Math.ceil(price*1.25)];
 }
 function icon(id){
-if(goods[id].job)return '<span class="mkIcon">'+goods[id].icon()+'</span>';
-const body=khEco.get('art')?.icon?'<canvas width="68" height="68" style="width:34px;height:34px" data-mat="'+id+'"></canvas>':goods[id].name[0];
-return '<span class="mkIcon">'+body+'</span>';
+const row=goods[id];
+const body=row.job?row.icon():khEco.get('art')?.icon?
+'<canvas width="68" height="68" style="width:34px;height:34px" data-mat="'+id+'"></canvas>':row.name[0];
+return '<span class="mkIcon" data-grade="'+row.tier+'">'+body+'</span>';
 }
 function stamp(t,date=false){
 const d=new Date(t),pad=x=>String(x).padStart(2,'0');
@@ -105511,7 +105837,7 @@ return '<div class="mkFilters mkLine">'+filter('skill','商品类别',skill,{'':
 filter('tier','品阶',tier,{'':'全部品阶',1:'初级',2:'中级',3:'高级',4:'特级'})+
 (tab==='browse'?filter('sort','排序',sort,{'':'即将结束',unit:'一口单价低',bid:'竞价总价低'}):'')+'</div>';
 }
-const due=(o,t)=>canRelist(o,t)?'流拍 · 可重新上架':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
+const due=(o,t)=>canRelist(o,t)?'<span class="mkAgain">流拍 · 可重新上架</span>':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
 function lot(o,t){
 if(tab==='sell')return '<span class="mkWide"><b>'+goods[o.mat].name+'</b><small>'+category(goods[o.mat])+' · '+goods[o.mat].tier+' 阶</small></span>'+
 '<span class="mkEnd">持有 '+num(o.qty)+'<small>参考 '+goods[o.mat].price+' 金 / '+unit(goods[o.mat])+'</small></span>';
@@ -105533,7 +105859,7 @@ if(reserved)h+='<p class="gold">另有 '+reserved+' 张待领取，已预留空�
 const again=canRelist(o,t);
 if(tab==='sell'||again){
 const [start,buy]=suggested(item,again?o.qty:1);
-h+=again?'<p>流拍后空间不足。腾出位置再刷新可退回，也可将原货整组改价再卖。</p>':
+h+=again?'<p class="mkAgain">流拍后空间不足。腾出位置再刷新可退回，也可将原货整组改价再卖。</p>':
 field('qty','数量（持有 '+num(o.qty)+' '+unit(item)+'）',1);
 return h+field('start','整组起拍价',start)+
 field('buy','整组一口价',buy)+'<p id="mkEstimate"></p>'+
@@ -105543,7 +105869,7 @@ field('buy','整组一口价',buy)+'<p id="mkEstimate"></p>'+
 const q=quote(o,t),min=minimum(q);
 if(o.from+LIFE<=t)return h+'<p>存放空间不足，'+(o.hold?'已拍得':'流拍的')+'商品仍为你保留。腾出 '+o.qty+' '+unit(item)+'空间后刷新即可入包。</p>';
 h+='<p>卖家　'+(o.seller?esc(o.seller):'你')+'　·　'+stamp(o.from+LIFE)+' 截拍</p>'+
-'<div class="mkLine">整组'+(q.top?'现价':'起拍')+' '+money(price(q))+'<span class="mkRight">一口价 '+money(o.buy)+'</span></div>'+
+'<div class="mkLine mkPrice"><span>整组'+(q.top?'现价':'起拍')+' '+money(price(q))+'</span><span class="mkRight">一口价 '+money(o.buy)+'</span></div>'+
 '<p>'+(q.by===null?'暂无出价':'领先者　'+(o.hold?'你':esc(q.by)))+'　·　一口单价 '+(o.buy/o.qty).toFixed(2)+' 金</p>';
 if(!o.seller)return h+'<p>按当前价格成交，扣 '+fee(price(q))+' 金手续费，实收 '+num(price(q)-fee(price(q)))+' 金。</p>'+
 (q.top?'<p>已有出价，不能撤回。</p>':'<div class="mkActions">'+button('cancel','撤回商品')+'</div>');
@@ -105592,9 +105918,9 @@ const o=rows.find(x=>x.id===selected)||rows[0];
 selected=o?.id;
 const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+mine.length,log:'记录'};
 const empty=tab==='mine'?'暂无寄售或领先的竞拍':tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。';
-let html='<header><h3>拍卖行</h3><small class="mkTag">本档模拟玩家</small><span class="mkRight">可用 '+money(ch.gold)+
+let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3><small class="mkTag">本档模拟玩家</small><span class="mkRight">可用 '+money(ch.gold)+
 (held?'　冻结 '+money(held):'')+'</span>'+button('back','返回')+'</header><nav>'+
-Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'">'+v+'</button>').join('')+
+Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+khMenuArt.icon(k==='log'?'book':k)+v+'</button>').join('')+
 '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
 if(!ready)html+='<div class="mkEmpty">暂时无法读取行情，请刷新重试。</div>';
 else if(tab==='log')html+=ledger(m.log);

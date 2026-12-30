@@ -1,0 +1,40 @@
+/* 乌木、旧铜与青玉。只装饰角色菜单和拍卖行，其他弹窗仍用原有样式。 */
+#s-menu .pop.wide,#s-pop .pop:has(#khMarket),#khMarket{
+ --ka-line:#826442;--ka-gilt:#fed489;--ka-jade:#96e8ce;--ka-paper:#ece1c6;
+ --ka-wood:linear-gradient(#493a2b,#29201b 70%,#37291f);
+ --ka-button:linear-gradient(#4a3a2b,#29211b 72%,#36281d);
+ --ka-mark:linear-gradient(#326761,#153d3b 80%,#1d4e46);
+ --ka-action:linear-gradient(#a5532d,#772919 75%,#843a23);
+ --ka-silk:repeating-linear-gradient(118deg,#f4d48805 0 1px,transparent 1px 4px);
+ --ka-back:var(--ka-silk),radial-gradient(ellipse at 70% 0,#45342766,transparent 74%),linear-gradient(120deg,#241e19,#121416 72%);
+ --ka-rim:inset 0 1px #fff1be29,inset 0 -2px #09070666,0 1px 2px #0007;
+ color:var(--ka-paper);
+}
+.kaGlyph{width:20px;height:20px;flex:none;filter:drop-shadow(0 1px 1px #050303);vertical-align:middle;pointer-events:none}
+#s-menu .pop.wide,#s-pop .pop:has(#khMarket){background:var(--ka-back);border:1px solid #b58c54;border-radius:6px;box-shadow:0 0 0 2px #190e09,0 0 0 3px #97714c88,0 8px 26px #080502ce,inset 0 0 0 2px #1c140f,inset 0 0 0 3px #8967416b}
+#s-menu #mtabs{padding:0 46px 0 8px;border-radius:5px 5px 0 0;background:linear-gradient(90deg,transparent 70%,#100f0d55),var(--ka-silk),linear-gradient(#453327,#261e1a 64%,#211b18);box-shadow:inset 0 2px #efd09c22,0 2px 3px #0005;border-color:#947349}
+#s-menu #mtabs .tab{flex:1;justify-content:center;max-width:110px;min-height:38px;white-space:nowrap;padding:5px 4px;gap:6px;border:0;border-inline:1px solid transparent;font:600 15px var(--serif);letter-spacing:2px;color:#cdbb9e;text-shadow:0 1px 2px #000}
+#s-menu #mtabs .tab+.tab{border-left-color:#cba56d26}
+#s-menu #mtabs .tab.on{color:#ffdf9c;background:linear-gradient(#27524c,#133632);border-inline-color:#a4824d;box-shadow:inset 0 2px #4d8c79,inset 0 -2px #f4c977}
+#s-menu #mtabs .tab.on:before{content:"";position:absolute;bottom:-3px;width:8px;height:8px;background:#ffda89;transform:rotate(45deg);border:1px solid #855123;box-shadow:0 0 5px #d99747}
+#s-menu #mtabs .dot:after{top:5px;right:5px;width:7px;height:7px;background:#ffda7b;border:1px solid #f8ad42;box-shadow:0 0 4px #df6a16}
+#s-menu #mx{right:6px;top:3px;background:linear-gradient(#632f21,#391a14);height:31px;width:32px;color:#ffe3ae;border:1px solid #af8054;border-radius:4px;box-shadow:var(--ka-rim);font-size:22px}
+#s-menu button:focus-visible,#khMarket button:focus-visible{outline:2px solid #ffd683;outline-offset:-3px}
+#s-menu #mbody{padding:9px 12px 10px}
+#s-menu .scroll{scrollbar-width:thin;scrollbar-color:#89714a #120f0d;touch-action:pan-y;overscroll-behavior:contain}
+#s-menu :is(.khFTop,.kaSettings) .btn,#khMarket .btn{border-color:#796044;color:#ebdab9;background:var(--ka-button);box-shadow:var(--ka-rim);text-shadow:0 1px 2px #15100b;border-radius:4px}
+#s-menu :is(.khFTop,.kaSettings) .btn:disabled,#khMarket button:disabled{opacity:.56;box-shadow:none;cursor:default}
+#s-menu .khFTop .btn:is([data-khf=best],[data-khf=wear],[data-supply],[data-learn-plan]):enabled,#khMarket .big:enabled{background:var(--ka-action);border:1px solid #dea85b;color:#ffe7af;box-shadow:var(--ka-rim)}
+#s-menu .khFTop .khFSide{border:1px solid #896b46;background:radial-gradient(ellipse at 70% 0,#44635c33,transparent 60%),linear-gradient(135deg,#222222,#171615 88%);box-shadow:inset 0 0 0 2px #0f0e0c,0 1px 4px #09050388;color:#efe4ce;border-radius:5px;overflow:hidden}
+#s-menu .khFTop .khFActions{border-color:#735534;background:#191411;padding-block:5px}
+#s-menu .khFTop .khFCompare{border-color:#37534b;background:#111e1dde}
+#s-menu .khFTop :is(.khFSource,.khFType,.khFLore,.khFMaster){color:#cebea4}
+#s-menu .khFTop .khFMain{font-size:13px}
+#s-menu .khFTop .khFHeading small{color:#f1d59c}
+#s-menu .khFTop .khFPortrait{border-color:#816343;background:radial-gradient(ellipse at center,#685438 0,#293a36 53%,#111719 95%)}
+#s-menu .khFTop .khFSocket{background:linear-gradient(110deg,#372a21,#1a1714);border-color:#765a3a}
+#s-menu .khFTop .khFSocket.empty{background:#110f0f77;border-color:#594937}
+#s-menu .khFTop .khFSocket.active{border-color:#ffd687;box-shadow:inset 0 0 5px #dda544}
+#s-menu .khFTop .khFStat{border-color:#4b4336;background:#131513}
+@media(hover:hover){#s-menu #mtabs .tab:hover,#s-menu .khFTop button:enabled:hover,#s-menu .kaSettings button:hover,#khMarket button:enabled:hover{filter:brightness(1.2)}}
+#s-menu .khFTop button:enabled:active,#s-menu .kaSettings button:enabled:active,#khMarket button:enabled:active{filter:brightness(1.27)}

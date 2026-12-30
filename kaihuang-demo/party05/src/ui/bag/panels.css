@@ -1,0 +1,89 @@
+/* 品阶在槽边，选中态另有四角金扣，装备标号与提升箭头分别留在左下和右上。 */
+#s-menu .kbTabs button{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;background:var(--ka-wood);border-color:#796142;color:#e4d3b2;box-shadow:var(--ka-rim)}
+#s-menu .kbTabs .kaGlyph{width:18px;height:18px}
+#s-menu .kbTabs [aria-pressed=true],#s-menu .kbTools [aria-pressed=true]{background:var(--ka-mark);color:#fff3c8;border-color:#debe7d;box-shadow:var(--ka-rim),inset 0 -2px #78c3a2}
+#s-menu .kbTabs b{color:#e0c895}
+#s-menu .kbTabs [aria-pressed=true] b{color:var(--ka-jade)}
+#s-menu .kbTabs .kbStash{background:var(--ka-action);border-color:#deaa61;color:#ffe19b}
+#s-menu .kbGrid.gear{grid-template-rows:repeat(6,minmax(35px,1fr));gap:4px}
+#s-menu .kbGrid :is(.kbTile,.khFItem){--glint:color-mix(in srgb,var(--tone) 29%,#151721);background:radial-gradient(ellipse at 50% 85%,var(--glint),#171717 89%);box-shadow:inset 0 0 0 1px #08090b,inset 0 3px 2px #ffeabb20,0 1px 2px #090806;border-radius:4px;touch-action:pan-y}
+#s-menu .kbGrid .khFItem.e{border:1px solid #51402e;background:linear-gradient(150deg,#0f0f0e,#1d1916);box-shadow:inset 0 2px 4px #0008,0 1px #c09c6126}
+#s-menu .kbGrid .khFItem.e:before{content:"";width:5px;height:5px;transform:rotate(45deg);border:1px solid #46392b80}
+#s-menu .kbGrid :is(.active,[aria-pressed=true]){border:1px solid #ffe396!important;box-shadow:inset 0 0 0 1px #ffd264,inset 0 0 11px #ffb2379c,0 0 4px #eba94961}
+#s-menu .kbGrid :is(.active,[aria-pressed=true]):after{content:"";position:absolute;inset:0;pointer-events:none;--hook:linear-gradient(135deg,#fffac9 0 44%,transparent 46%);background:var(--hook) left top,linear-gradient(-45deg,#fffac9 0 44%,transparent 46%) right bottom;background-size:9px 9px;background-repeat:no-repeat}
+#s-menu .kbGrid .khFItem canvas{height:96%!important;filter:drop-shadow(0 2px 2px #0008)}
+#s-menu .kbGrid .khFItem u{color:#a4ff9b;font-size:15px;font-weight:900;border-radius:0 0 0 4px;background:#10311dba}
+#s-menu .kbGrid .khFItem em{background:#0d0c0ad9;color:#fff2cd;font-size:11px;padding:0 3px}
+#s-menu .kbGrid .khFItem span{color:#ffe6ad;background:#853b1f;border-radius:2px}
+#s-menu .kbBody .khFEmptyBag{padding:0 0 6px}
+.kaJourney{position:relative;isolation:isolate;height:40%;min-height:78px;max-height:112px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding-left:18px;border-bottom:1px solid #ad8d56}
+.kaJourney svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.kaJourney b{font:700 22px var(--serif);letter-spacing:5px;color:#ffdf9e;text-shadow:0 2px 3px #18120e}
+.kaJourney strong{font:600 12px var(--serif);color:#e8e7d4;letter-spacing:1px}
+.kaJourney i{width:41%;height:7px;padding:1px;background:#101314;border:1px solid #a78652;border-radius:2px}
+.kaJourney u{display:block;height:100%;background:linear-gradient(90deg,#3f9286,#aee2bf)}
+#s-menu .khFEmptyBag p{margin:9px 12px;color:#e5d9c4;line-height:1.52}
+#s-menu .khFEmptyBag p:last-child{color:#c8b89d}
+#s-menu .khFEmptyBag .kaLegend{display:flex;align-items:center;gap:6px;padding:6px 0;border-block:1px solid #b89d623d}
+.kaLegend span{display:grid;place-items:center;font-size:12px;font-weight:bold;width:20px;height:20px;background:#1a3227;border-radius:3px}
+.kaLegend .gold{background:#63331e}
+.kaEquip .kaItemIcon{float:left;width:44px;height:44px;background:radial-gradient(color-mix(in srgb,var(--tone) 30%,#141312),#12100e);border:1px solid var(--tone);box-shadow:0 1px 3px #0008;border-radius:4px;margin:0 8px 5px 0}
+#s-menu .kaEquip .khFHeading{gap:4px;border:none;padding:1px 0 0;margin-bottom:2px;min-height:22px;flex-wrap:wrap}
+#s-menu .kaEquip .khFHeading b{font-size:15px;letter-spacing:0}
+.kaEquip .khFMain{clear:both;padding:6px 0;border-block:1px solid #ad90523b}
+#s-menu .kaEquip .khFSource{color:#d8b97f}
+@container khMenu (max-width:695px){
+ #s-menu .kbTabs{gap:3px}
+ #s-menu .kbTabs button{padding:0 5px;gap:2px}
+ #s-menu .kbTabs .kaGlyph{width:16px;height:16px}
+ #s-menu .kbTabs .kbStash .kaGlyph{display:none}
+ #s-menu .khFEmptyBag p{margin:6px 8px}
+ #s-menu .khFEmptyBag .kaLegend{gap:4px;padding-block:4px}
+ .kaJourney{padding-left:12px;max-height:86px}
+ #s-menu .kbGrid.gear{gap:3px}
+}
+@container khMenu (max-width:614px){
+ #s-menu .kbTabs button{padding:0 3px}
+ #s-menu .kbTabs .kaGlyph{display:none}
+}
+#s-menu .kbSummary{background:linear-gradient(90deg,#46382182,#3d342000);border-block:1px solid #80613975;color:#e7ce9b;padding-inline:8px}
+#s-menu .kbGrid:not(.gear){grid-auto-rows:77px;gap:5px}
+#s-menu .kbGrid.raw{grid-auto-rows:70px}
+#s-menu .kbGrid .kbTile{border-color:color-mix(in srgb,var(--tone) 62%,#27211a);background:linear-gradient(#0007 16px,transparent 16px),radial-gradient(ellipse at 50% 45%,var(--glint),#121313 85%);overflow:hidden}
+#s-menu .kbTile:is([aria-pressed=true]){background:linear-gradient(#0005 16px,transparent 16px),radial-gradient(ellipse at 50% 55%,#745535,#2a1d14 90%)}
+#s-menu .kbTile small{left:6px;top:3px;font-size:10.5px}
+#s-menu .kbTile strong{top:2px;right:5px;color:#fff4d0}
+#s-menu .kbTile:has(strong.kaCount) small{display:none}
+#s-menu .kbBody .kbTile .kaCount{max-width:none}
+#s-menu .kbTile>svg,#s-menu .kbTile canvas{width:29px!important;height:29px!important}
+#s-menu .raw .kbTile canvas{width:35px!important;height:35px!important}
+#s-menu .kbTile :is(em,span){max-width:96%;overflow:hidden;text-overflow:ellipsis;line-height:14px}
+#s-menu .kbTile em:not(.ok,.bad){color:#d0c0a6}
+#s-menu .kbBody .ok{color:#90e5ae}
+#s-menu .kbBody .bad{color:#ff9784}
+#s-menu .kbBody .kaScroll{display:block;position:relative;width:37px;height:29px;flex:none}
+#s-menu .kbBody .kaScroll svg{position:absolute;left:0;top:0;width:85%!important;height:100%!important}
+#s-menu .kbBody .kaScroll svg+svg{top:auto;left:auto;bottom:0;right:0;width:54%!important;height:64%!important;border:1px solid var(--tone);background:#211910;border-radius:4px}
+#s-menu .kbHero{padding:1px 0 7px;margin-bottom:7px;border-color:#84643d}
+#s-menu .kbHero>:is(canvas,svg,.kaScroll){width:43px!important;height:43px!important;border:1px solid var(--tone);box-shadow:inset 0 1px #ffedb429,0 2px 2px #0007;background:radial-gradient(color-mix(in srgb,var(--tone) 32%,#121313),#14100f);border-radius:4px}
+#s-menu .kbHero>div{overflow-wrap:anywhere}
+#s-menu .kbHero small{margin-top:2px}
+#s-menu .kbHero strong{color:var(--ka-gilt);font-variant-numeric:tabular-nums}
+#s-menu .kbSection{display:flex;align-items:center;gap:6px;margin:10px 0 4px;letter-spacing:2px}
+#s-menu .kbSection:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:#cfa664;margin:0 2px}
+#s-menu .kbSection:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#a07949,transparent)}
+#s-menu .kbLink{padding:3px;min-height:34px;color:var(--ka-paper);border-color:#7d67413d}
+#s-menu .kbLink:nth-of-type(odd){background:#ffeeaa08}
+#s-menu .kbLink small{color:#f0c889}
+#s-menu .kbLink :is(svg,canvas){border:1px solid #806741;background:#1a1917;border-radius:3px}
+#s-menu .kbHint{color:#d8c6a7}
+#s-menu .kbPlan{background:#3c3223;padding:4px 6px;border-left:2px solid #ddb771}
+#s-menu .kbPlan.ok{background:#213c33;border-color:#68ba96}
+@container khMenu (max-width:690px){
+ #s-menu .kbGrid:not(.gear){gap:4px}
+ #s-menu .kbHero>:is(canvas,svg,.kaScroll){width:36px!important;height:36px!important}
+ #s-menu .kbHero{gap:5px}
+ #s-menu .kbHero b{font-size:14px}
+ #s-menu .kbTile small{font-size:10px;left:4px}
+ #s-menu .kbTile em{font-size:10px}
+}

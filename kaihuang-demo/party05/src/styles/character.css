@@ -80,3 +80,6 @@
 .nq .act{display:flex;gap:8px;margin-top:5px;align-items:center;flex-wrap:wrap}.nq .act .rws{flex:1}
 .nq .big{padding:6px 20px 7px 22px;font-size:15px}
 .nq.ok,.nq.dim{display:block}
+/* @include ui/menu-art/theme.css */
+/* @include ui/bag/panels.css */
+/* @include ui/menu-art/settings.css */
