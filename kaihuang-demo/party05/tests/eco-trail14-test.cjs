@@ -78,10 +78,15 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
   settle();
   collectArt();
   if(zone==='pine'||zone==='peach'){
-    hudMeta();
-    const prior=HUD.ctxOn??={s:'和海因说话',fn(){}};
+    // 村里的据点还没做：走到发任务的人面前，「说话」按键要留着，不能被采集顶掉。
+    const old=ch.posts,lv0=ch.lv;ch.lv=1;ch.posts={v:1,south:{i:0,w:0,on:0,n:{}}};G.pine.quest.refresh();
+    const q=G.pine.quest.info();assert(q.id==='npc'&&q.zone===zone);move(q.zone,q.at);
+    hudMeta();slowTick();
+    const prior=HUD.ctxOn;
+    assert(prior?.s.startsWith('和')&&G.pine.controls().some(a=>a.id==='talk'));
     khEco.get('gather').draw(document.createElement('canvas').getContext('2d'),G);
     assert.equal(HUD.ctxOn,prior,'不可占用和村里人说话的按键');
+    ch.lv=lv0;ch.posts=old;G.pine.quest.refresh();
   }
   if(group==='plain'){
     // 检查整段巡逻（含折返线），覆盖随机出生后的完整巡逻周期。

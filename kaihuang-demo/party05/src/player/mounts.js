@@ -201,8 +201,9 @@ function khEquipmentGift(save,ch,gift){
     ids=KH_WEAVE_PARTS.filter(Boolean).map(k=>'set3_'+ch.cls+'_'+k);
     if(ids.length!==6||ids.some(id=>ITEM[id]?.setTier!==3||ITEM[id].heroic))return {error:'无此职业的套装，兑换码未使用。'};
   }
-  const fields=['bag','khStash','khFinds'],old=fields.map(k=>ch[k]);
-  const draft={...ch,bag:ch.bag.slice(),khFinds:{...ch.khFinds}};
+  // 单件记录也在副本里改。存盘失败时一起退回，不留下没领到的那件。
+  const fields=['bag','khStash','khFinds','khGear'],old=fields.map(k=>ch[k]);
+  const draft=Object.assign(khGearDraft(ch),{khFinds:{...ch.khFinds}});
   if(ch.khStash)draft.khStash=ch.khStash.slice();
   let bag=0;
   for(const id of ids){

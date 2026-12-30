@@ -187,7 +187,7 @@ function check(){
   return {maps,walks};
 }
 const env={assert,Math,Date,Path2D,canvas:createCanvas,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},
-  document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(tag){assert.equal(tag,'canvas');return createCanvas(1,1)}},
+  document:{querySelector(){return null},querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(tag){assert.equal(tag,'canvas');return createCanvas(1,1)}},
   save:(name,cv)=>{if(dir)fs.writeFileSync(require('node:path').join(dir,name+'.png'),cv.toBuffer('image/png'))}};
 new vm.Script(raw.replace('/* party05-end */',()=> 'globalThis.check='+check.toString()+';')+'\nglobalThis.result=check();',{filename:'index.html'}).runInNewContext(env,{timeout:60000});
 console.log('永夜全图、横竖屏触点、寻路中断与跨区路线通过',env.result);

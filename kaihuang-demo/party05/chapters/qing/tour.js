@@ -310,7 +310,7 @@ const QL=(()=>{
  }
  function hud(){if(current())QPosts.hud()}
  function status(){if(current())QPosts.status()}
- function guide(){if(current())QPosts.go()}
+ function guide(){if(current())(KhPosts.here()||QPosts).go()}
  function floor(c){
    if(sub())QTide.floor(c,G);
    QDive.floor(c,G);QPosts.floor(c,G)

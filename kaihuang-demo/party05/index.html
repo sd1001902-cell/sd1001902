@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b75b55582072">
+<meta name="kh-ver" content="d40f0aa1bb4d">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -885,7 +885,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #ui .ktBox>.ktRow>.ktPlank:only-child{flex:1 1 auto}
 #ui .ktBox .kcUrl{font-family:ui-monospace,monospace;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .kcWait{padding:16px 30px;font:600 16px/1.5 var(--serif);letter-spacing:1px;color:#ffdf9c}
-#kh-fault-text textarea{display:block;box-sizing:border-box;width:100%;height:112px;margin-top:8px;padding:7px 9px;resize:none;border:1px solid #a87c4899;border-radius:3px;background:#fff6dc80;color:#3a2413;font:12px/1.5 ui-monospace,monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:pan-y;outline:0}
+#kh-fault-text textarea{display:block;box-sizing:border-box;width:100%;height:112px;margin-top:8px;padding:7px 9px;resize:none;border:1px solid #a87c4899;border-radius:3px;background:#fff6dc80;color:#3a2413;font:12px/1.5 ui-monospace,monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:pan-x pan-y;outline:0}
 #kcReview .kh-relic{min-height:42px;padding-inline:22px}
 #khArchivesList:not([hidden]){display:flex;flex-direction:column;gap:6px;margin:10px auto;max-width:450px}
 #khDiskIssue:not([hidden]){flex-wrap:wrap;justify-content:center;max-width:calc(100% - 32px)}
@@ -26667,8 +26667,8 @@ ids=[id];
 ids=KH_WEAVE_PARTS.filter(Boolean).map(k=>'set3_'+ch.cls+'_'+k);
 if(ids.length!==6||ids.some(id=>ITEM[id]?.setTier!==3||ITEM[id].heroic))return {error:'无此职业的套装，兑换码未使用。'};
 }
-const fields=['bag','khStash','khFinds'],old=fields.map(k=>ch[k]);
-const draft={...ch,bag:ch.bag.slice(),khFinds:{...ch.khFinds}};
+const fields=['bag','khStash','khFinds','khGear'],old=fields.map(k=>ch[k]);
+const draft=Object.assign(khGearDraft(ch),{khFinds:{...ch.khFinds}});
 if(ch.khStash)draft.khStash=ch.khStash.slice();
 let bag=0;
 for(const id of ids){
@@ -120034,6 +120034,15 @@ const KhPosts=(()=>{
   const BOOK={},DEFAULT_X={kill:1.5,boss:3,pick:2,look:1.5,dungeon:0};
   const define=(chap,def)=>{BOOK[chap]=def};
   const book=chap=>BOOK[chap];
+  // 按等级该在哪一章。满级停在最后一章。
+  const chapOf=ch=>Object.keys(BOOK).find(k=>ch.lv<BOOK[k].to)||Object.keys(BOOK).at(-1);
+  // 走完这章、等级也早过了下一章的，直接指去现在该去的那张图。
+  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:BOOK[chap].end};
+  function leap(ch){
+    const k=chapOf(ch),id={south:'waste',qing:'marsh',youshan:'youshan',zhuolu:'zhuolu'}[k];
+    if(view(k,ch).phase==='end')return WorldAtlas.open();
+    return Journey.warp(ch.khWayBack?.id===id&&Journey.previous()?'resume':id)
+  }
   const chain=(chap,ch)=>{const p=BOOK[chap].posts;return Array.isArray(p)?p:p[ch.fac==='star'?'star':'seal']};
   const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
   // 老角色按等级对号入座。已经过了本章的等级就算走完。
@@ -120059,7 +120068,7 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:B.end};
+    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
     const wave=post.waves[s.w];
     const jobs=wave.jobs.map(j=>{
       const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;
@@ -120229,7 +120238,10 @@ const KhPosts=(()=>{
   }
   /* —— 各章登记自己 —— attach(章,host)。here() 给出当前这张图归谁管，自动升级测试和副本回来都靠它。 */
   const HOSTS={};
-  const attach=(chap,host)=>{HOSTS[chap]=Object.assign(host,{chap})};
+  const attach=(chap,host)=>{
+    const go=host.go;
+    HOSTS[chap]=Object.assign(host,{chap,go(id){return onward(chap,CH)?.far&&view(chap,CH).phase==='end'?leap(CH):go.call(host,id)}})
+  };
   const here=()=>Object.values(HOSTS).find(h=>h.on())||null;
   // 小地图上目标是人的时候画 ！ 或 ？，是别的就返回空，照旧画圈。
   const badge=()=>{const h=CH&&here(),k=h?mark(view(h.chap,CH)):'';return k==='…'?'':k};
@@ -120240,7 +120252,7 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-  return {define,book,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
+  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
 })();
 
 ;
@@ -120753,21 +120765,21 @@ KhPosts.define('youshan',(()=>{
       {say:'耳鼠占了黑水滩，邮包也丢在滩上。去打掉十四只，把邮包捡回来。',done:'一封没少！这副手套你戴着，手别冻着。',
        jobs:[
         {id:'songxue1',k:'kill',mobs:['ershu'],n:14,t:'猎杀耳鼠',at:['s02',432,250],lv:20,x:12,
-         packs:at('s02',[330,226],[440,196],[560,212],[250,290],[370,300],[490,276],[610,290],[420,362],[560,356])},
+         packs:at('s02',[330,226],[440,196],[560,212],[250,290],[370,300],[490,276],[658,245],[420,362],[560,356])},
         {id:'songxue2',k:'pick',icon:'paper',thing:'邮包',n:5,t:'捡回邮包',at:['s02',432,250],lv:20,x:8,
          spots:at('s02',[290,170],[390,146],[510,166],[650,200],[190,240],[310,350],[640,340],[500,330])}],
        gift:{gold:60,gear:'hands'}},
       {say:'玄狐堵着寒松岭的路，送信的过不去。打掉十四只，路上在试风崖采几朵雪莲。',done:'路通了。雪莲泡酒，护腿归你。',
        jobs:[
         {id:'songxue3',k:'pick',icon:'herb',thing:'雪莲',n:5,t:'采雪莲',at:['s03',330,200],lv:21,x:8,
-         spots:at('s03',[330,60],[420,120],[180,200],[300,250],[420,300],[350,330],[250,170],[470,270])},
+         spots:at('s03',[330,60],[420,120],[180,200],[300,250],[379,290],[350,330],[250,170],[470,270])},
         {id:'songxue4',k:'kill',mobs:['xuanhu'],n:14,t:'猎杀玄狐',at:['s04',432,220],lv:21,x:12,
-         packs:at('s04',[250,120],[330,190],[430,170],[540,170],[640,110],[280,270],[400,260],[520,260],[160,300])}],
+         packs:at('s04',[250,120],[337,201],[640,196],[540,170],[640,110],[319,306],[400,260],[520,260],[160,300])}],
        gift:{gold:60,gear:'legs'}},
       {say:'白首蹲在寒松岭后坡，它不走，鴖就成群跟着。先打鴖，再收拾它。',done:'白首倒了！这把兵器给你，往上走用得着。',
        jobs:[
         {id:'songxue5',k:'kill',mobs:['min'],n:14,t:'猎杀鴖',at:['s03',330,200],lv:22,x:12,
-         packs:at('s03',[330,70],[440,60],[230,150],[360,150],[160,230],[290,240],[420,230],[340,320],[450,320])},
+         packs:at('s03',[330,70],[440,60],[230,150],[360,150],[160,230],[290,240],[420,230],[340,320],[477,360])},
         {id:'songxue6',k:'boss',mob:'baishou',name:'白首',t:'击败白首',at:['s04',590,190],lv:22,x:20}],
        gift:{gold:80,gear:'weapon',pot:2}}]},
     {id:'fenglu',name:'风炉镇',zone:'youshan',lv:[22.5,24.5],npc:{name:'石锐',title:'铁匠',cls:'warrior',race:'dwarf',at:['s08',330,176]},bg:'furnace',
@@ -120783,7 +120795,7 @@ KhPosts.define('youshan',(()=>{
       {say:'鹿蹄溪里全是鳛鳛鱼，翻车坳那边㺔即见人就喷火。两条运煤的路都给我打通。',done:'煤车进镇了。这双靴子底厚，走石头不硌脚。',
        jobs:[
         {id:'fenglu3',k:'kill',mobs:['xixi'],n:12,t:'猎杀鳛鳛鱼',at:['s06',400,190],lv:22,x:12,
-         packs:at('s06',[90,190],[190,170],[290,190],[390,170],[490,190],[590,170],[690,190],[430,240])},
+         packs:at('s06',[76,170],[190,170],[297,194],[390,170],[490,190],[590,170],[690,190],[430,240])},
         {id:'fenglu4',k:'kill',mobs:['yiji'],n:14,t:'猎杀㺔即',at:['s05',430,220],lv:23,x:12,
          packs:at('s05',[260,150],[380,140],[500,150],[620,140],[210,220],[330,230],[450,230],[570,230],[420,310])}],
        gift:{gold:70,gear:'feet'}},
@@ -120806,9 +120818,9 @@ KhPosts.define('youshan',(()=>{
       {say:'玄豹岭的讙学人哭，专骗过路的。悬冰桥那头鴖也多，见人就啄。两边都去打一趟。',done:'山里总算清静了。这顶皮帽你戴着。',
        jobs:[
         {id:'yunti3',k:'kill',mobs:['huan'],n:16,t:'猎杀讙',at:['s14',430,200],lv:25,x:12,
-         packs:at('s14',[330,110],[450,110],[560,130],[330,200],[450,210],[570,200],[270,290],[390,290],[640,90])},
+         packs:at('s14',[330,110],[450,110],[560,130],[344,180],[450,210],[570,200],[270,290],[390,290],[640,90])},
         {id:'yunti6',k:'kill',mobs:['min'],n:12,t:'猎杀鴖',at:['s15',740,200],lv:25,x:12,
-         packs:at('s15',[690,90],[800,100],[700,160],[810,180],[740,230],[840,250],[680,290],[780,300])}],
+         packs:at('s15',[690,90],[800,100],[700,160],[810,180],[740,230],[840,250],[634,359],[793,308])}],
        gift:{gold:80,gear:'head'}},
       {say:'蜂崖是骄虫的老窝，蜂君就在崖下。小的打十四只，大的一定要打倒。',done:'蜂君倒了，崖上的梯子又能走人了。披上这件。',
        jobs:[
@@ -120822,20 +120834,20 @@ KhPosts.define('youshan',(()=>{
       {say:'鬿雀专抓落单的人，悬冰桥那头全是。打掉十四只，路过飞雪台看看灯还亮不亮。',done:'灯都亮着，那就好。这副手套里子是羊毛的。',
        jobs:[
         {id:'xueyi1',k:'kill',mobs:['qique'],n:14,t:'猎杀鬿雀',at:['s15',740,200],lv:27,x:12,
-         packs:at('s15',[690,90],[800,100],[700,160],[810,180],[740,230],[840,250],[680,290],[780,300])},
+         packs:at('s15',[690,90],[800,100],[700,160],[810,180],[740,230],[840,250],[634,359],[793,308])},
         {id:'xueyi2',k:'look',t:'去飞雪台看灯',at:['s16',432,200],lv:27,x:8}],
        gift:{gold:90,gear:'hands'}},
       {say:'玄豹下山叼走了三头驮牛。去玄豹岭打掉十六只，再捡些松枝回来烧。',done:'今晚屋里暖和了。这条护腿你穿。',
        jobs:[
         {id:'xueyi3',k:'kill',mobs:['xuanbao'],n:16,t:'猎杀玄豹',at:['s14',430,200],lv:28,x:12,
-         packs:at('s14',[330,110],[450,110],[560,130],[330,200],[450,210],[570,200],[270,290],[390,290],[640,90])},
+         packs:at('s14',[330,110],[450,110],[560,130],[344,180],[450,210],[570,200],[270,290],[390,290],[640,90])},
         {id:'xueyi4',k:'pick',icon:'wood',thing:'松枝',n:5,t:'捡松枝',at:['s14',430,200],lv:28,x:8,
-         spots:at('s14',[290,60],[390,70],[700,60],[250,240],[170,320],[330,350],[510,270],[660,180])}],
+         spots:at('s14',[290,60],[390,70],[700,60],[257,251],[170,320],[330,350],[510,270],[660,180])}],
        gift:{gold:90,gear:'legs'}},
       {say:'领头的玄豹叫雪里青，就趴在飞雪台上。它不倒，驿站的灯没人敢去点。',done:'从今往后，山顶的灯夜夜都亮。这把兵器你当得起。',
        jobs:[
         {id:'xueyi5',k:'kill',mobs:['xuanhu'],n:14,t:'赶走台下玄狐',at:['s16',432,260],lv:28,x:12,
-         packs:at('s16',[300,130],[430,110],[560,130],[300,220],[560,220],[330,300],[460,310],[590,310])},
+         packs:at('s16',[300,130],[430,110],[560,130],[300,220],[560,220],[330,300],[460,310],[586,316])},
         {id:'xueyi6',k:'boss',mob:'xuanbao',name:'雪里青',t:'击败雪里青',at:['s16',432,200],lv:29,x:24}],
        gift:{gold:120,gear:'weapon',pot:2}}]},
     {id:'heishui',name:'黑水之门',zone:'youshan',lv:[28.4,30],npc:{name:'夸山',title:'守门人',cls:'paladin',race:'kuafu',at:['s09',330,250]},bg:'dg-xuangong',
@@ -120861,7 +120873,7 @@ KhPosts.define('zhuolu',(()=>{
         {id:'zhushui1',k:'kill',mobs:['wolf'],n:12,t:'猎杀猲狙',at:['g02',420,620],lv:30,x:14,
          packs:at('g02',[362,622],[506,610],[426,706],[410,526],[266,550],[570,694],[666,622],[490,790],[314,454])},
         {id:'zhushui2',k:'pick',icon:'reed',thing:'甘草',n:5,t:'采甘草',at:['g02',470,390],lv:30,x:9,
-         spots:at('g02',[464,376],[416,436],[576,388],[368,352],[512,316],[416,292],[624,328],[272,388])}],
+         spots:at('g02',[464,376],[416,436],[576,388],[368,352],[492,298],[416,292],[624,328],[272,388])}],
        gift:{gold:80,gear:'hands'}},
       {say:'北坡来了披甲狡，水塘东边是刺鬃豪彘，两边都堵着放羊的路。各打十二只。',done:'路通了，羊能放远些了。这件衣甲你穿着。',
        jobs:[
@@ -120884,7 +120896,7 @@ KhPosts.define('zhuolu',(()=>{
         {id:'yinma1',k:'kill',mobs:['chimeng'],n:14,t:'猎杀赤鬣孟槐',at:['g05',330,800],lv:32,x:14,
          packs:at('g05',[336,802],[192,790],[400,718],[272,886],[432,874],[224,694],[128,874],[576,802],[368,958])},
         {id:'yinma2',k:'pick',icon:'sack',thing:'盐袋',n:5,t:'捡回盐袋',at:['g05',420,270],lv:32,x:9,
-         spots:at('g05',[420,272],[324,248],[516,296],[420,200],[276,308],[484,368],[324,176],[612,272])}],
+         spots:at('g05',[420,272],[324,248],[516,296],[420,200],[276,308],[482,374],[324,176],[612,272])}],
        gift:{gold:90,gear:'legs'}},
       {say:'东边草坡的号角诸犍、北边沙地的浪头鮯鮯，都来抢水。打完再去白瀑湾看看水源。',done:'水源没断，马都喝上了。这条项链拿着。',
        jobs:[
@@ -120916,7 +120928,7 @@ KhPosts.define('zhuolu',(()=>{
          packs:at('g14',[-1050,238],[-938,298],[-1114,322],[-938,178],[-1082,142],[-1242,238],[-826,238],[-1002,382],[-1258,334])},
         {id:'yuanqi4',k:'look',t:'去鸣石峡看看',at:['g13',432,208],lv:35,x:5},
         {id:'yuanqi5',k:'pick',icon:'herb',thing:'石斛',n:5,t:'采石斛',at:['g14',330,330],lv:35,x:9,
-         spots:at('g14',[438,334],[182,334],[438,406],[262,226],[246,430],[518,286],[534,358],[150,406])}],
+         spots:at('g14',[424,292],[182,334],[438,406],[262,226],[246,430],[518,286],[534,358],[150,406])}],
        gift:{gold:100,gear:'ring'}},
       {say:'东边草地上，猲狙和土蝼混成一群，啼虎夜里专叼小猿。这两样都交给你了。',done:'啼虎没了，小猿敢下树了。这副护肩你披上。',
        jobs:[
@@ -120937,14 +120949,14 @@ KhPosts.define('zhuolu',(()=>{
       {say:'西边伏雷原上，吐雷珠蟞到处放电。打掉它们，再敲五块雷石回来，我给你打副护腕。',done:'护腕打好了，正合你的手。',
        jobs:[
         {id:'guimu3',k:'kill',mobs:['leibie'],n:15,t:'猎杀吐雷珠蟞',at:['g17',1060,150],lv:37,x:14,
-         packs:at('g17',[1066,148],[922,160],[1210,160],[1066,244],[1130,64],[922,256],[1242,256],[1322,100],[874,16])},
+         packs:at('g17',[1066,148],[941,160],[1210,160],[1066,244],[1130,64],[922,256],[1242,256],[1322,100],[874,16])},
         {id:'guimu4',k:'pick',icon:'ore',thing:'雷石',n:5,t:'敲下雷石',at:['g17',430,470],lv:37,x:9,
-         spots:at('g17',[364,464],[524,464],[364,536],[492,392],[524,536],[268,488],[620,488],[604,416])}],
+         spots:at('g17',[364,464],[524,464],[364,536],[522,404],[524,536],[268,488],[620,488],[604,416])}],
        gift:{gold:120,gear:'wrist'}},
       {say:'伏雷原深处有戍卒凿齿，头领戍魁守着断旗。最凶的雷兕在南边。三样都得打下来。',done:'连雷兕都倒了！这把兵器归你，草原上数你最能打。',
        jobs:[
         {id:'guimu5',k:'kill',mobs:['shuzao'],n:15,t:'击退戍卒凿齿',at:['g17',120,250],lv:38,x:14,
-         packs:at('g17',[180,296],[20,212],[36,344],[116,128],[164,392],[-44,128],[-140,212],[340,128],[308,404])},
+         packs:at('g17',[180,296],[20,212],[36,344],[55,90],[164,392],[-44,128],[-140,212],[340,128],[308,404])},
         {id:'guimu6',k:'boss',mob:'e_shukui',name:'戍魁',t:'击败戍魁',at:['g17',64,20],lv:38,x:22},
         {id:'guimu7',k:'boss',mob:'leisi',name:'雷兕',t:'击败雷兕',at:['g17',-60,500],lv:39,x:26}],
        gift:{gold:150,gear:'weapon',pot:3}}]},
@@ -126549,7 +126561,7 @@ function pineUI(g){
     const goal=d.trip?.goal?.id;
     if(d.trip&&(row.id==='head'||!row.id||!goal||row.id===goal)){d.stop();d.toast('已停止寻路')}
     else if(returning())Journey.previous()?Journey.warp('resume'):WorldAtlas.open();
-    else d.quest.go(row.id);
+    else (d.zone==='hollow'?d.quest:KhPosts.here()||d.quest).go(row.id);
     d.fresh=0;return true
   }
   function act(a){
@@ -126635,7 +126647,7 @@ function pineUI(g){
   }
   function questHTML(){
     const below=d.zone==='hollow';
-    const goals=below?'<div class="pineGoals"><b>倒悬星河</b>'+d.quest.goals().map(q=>'<button class="btn" data-goal="'+q.id+'"'+(q.done?' disabled':'')+'>'+esc(q.title)+'<small>'+esc(q.desc)+'</small></button>').join('')+'</div>':KhPosts.pageHTML('south',d.ch);
+    const goals=below?'<div class="pineGoals"><b>倒悬星河</b>'+d.quest.goals().map(q=>'<button class="btn" data-goal="'+q.id+'"'+(q.done?' disabled':'')+'>'+esc(q.title)+'<small>'+esc(q.desc)+'</small></button>').join('')+'</div>':KhPosts.pageHTML(Capital.active()?KhPosts.chapOf(d.ch):'south',d.ch);
     return '<div class="pineQuest scroll">'+goals+'</div><div class="pineLinks"><button class="btn" data-pine="map">地图</button>'+
       (d.events?.places().length?'<button class="btn" data-pine="wander">路边小事</button>':'')+
       (!below&&!Capital.active()&&Hollow.unlocked(d.ch)?'<button class="btn" data-pine="well">下井 · 倒悬星河</button>':'')+
@@ -126655,7 +126667,7 @@ function pineUI(g){
       return
     }
     if(tab!=='quest')return;
-    KhPosts.bindPage(B,KhPosts.here()||{},closeMenu);
+    KhPosts.bindPage(B,KhPosts.here()||{go:()=>KhPosts.leap(d.ch)},closeMenu);
     for(const b of B.querySelectorAll('[data-goal]'))b.onclick=()=>{sfx('click');closeMenu();d.quest.go(b.dataset.goal);d.fresh=0};
     const open={map:()=>Journey.localMap(),wander,invite:()=>d.friends.menu(),well:()=>d.walk('waste',Hollow.rim())};
     for(const b of B.querySelectorAll('[data-pine]'))b.onclick=()=>{closeMenu();open[b.dataset.pine]()}
@@ -129455,7 +129467,7 @@ const QL=(()=>{
  }
  function hud(){if(current())QPosts.hud()}
  function status(){if(current())QPosts.status()}
- function guide(){if(current())QPosts.go()}
+ function guide(){if(current())(KhPosts.here()||QPosts).go()}
  function floor(c){
    if(sub())QTide.floor(c,G);
    QDive.floor(c,G);QPosts.floor(c,G)
@@ -134631,7 +134643,10 @@ const QL=(()=>{
  }
  // 旧任务做完了却没领到的那几份，进图时补一次。经验和金币按原来的发，记进同一本账，不会发第二回。
  function makeGood(ch){
-   const keys=[...Array(state.main).keys()].map(i=>'m'+String(i).padStart(2,'0'))
+   // 旧版一进涿鹿就把 main 写成 20，不等于雪山做完了。两章各自做到哪在 journey.maps 里。
+   const maps=state.journey?.maps,on=state.journey?.map,count=k=>(maps?.[k]?on===k?state.main:maps[k].main:k==='g'||state.main<20||state.visits.s18?state.main:0)|0;
+   const span=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,i)=>a+i);
+   const keys=[...span(0,Math.min(20,count('s'))),...span(20,Math.min(40,count('g')))].map(i=>'m'+String(i).padStart(2,'0'))
      .concat(Object.keys(state.sides).filter(k=>/^[sg]0[0-9]$/.test(k)&&state.sides[k])).filter(k=>!state.rewards[k]);
    if(!keys.length)return;
    let xp=0,gold=0,items=0;
@@ -134997,7 +135012,7 @@ const QL=(()=>{
    sfx('click');
    const v=Posts.view(),job=v.jobs.some(j=>j.id===row.id)?row.id:'';
    if(current().road&&current().then&&(!job||v.at?.id===job)){Posts.halt();status();return}
-   Posts.go(job)
+   (KhPosts.here()||Posts).go(job)
  }
  // 手指落在空处先记着，拖开一点还是摇杆，原地抬起才算点地、点人、点东西。草原上只认人和东西。
  function point(e,p){
