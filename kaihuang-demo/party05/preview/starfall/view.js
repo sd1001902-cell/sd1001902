@@ -237,7 +237,7 @@ twMini=function(c,g,big){
   const left=SAFE.l+14,width=LW-left-SAFE.r-14,bottom=(SAFE.b||0)+14,gap=9;
   const h=Math.min(LH-48-bottom,width-2*(126+gap)),w=h;
   const side=Math.min(180,(width-w)/2-gap),x=left+(width-w)/2,y=48+(LH-48-bottom-h)/2;
-  const lx=x-side-gap,rx=x+w+gap,u=h/338,small=side<145;
+  const lx=x-side-gap,rx=x+w+gap,u=h/338,small=side<145,lite=g.tk.lite;
   tgMapRect={x,y,w,h,hits:[],labels:[]};twMapButtons=[];
   c.fillStyle='#080916cf';c.fillRect(0,0,LW,LH);
   rr(c,lx-9,y-42,rx+side-lx+18,h+50,10);c.fillStyle='#191b29fc';c.fill();
@@ -257,7 +257,7 @@ twMini=function(c,g,big){
     if(note)txt(c,note,X+inset,baseline+16,'11px '+FONT,accent==='green'?'#a9e2d8':'#c2c8d5','left',1)
   }
   const close=small?45:54;
-  button('help',rx,y-36,side-close-5,30,'说明与重开');
+  button('help',rx,y-36,side-close-5,30,lite?'怎么走':'说明与重开');
   button('close',rx+side-close,y-36,close,30,small?'关闭':'关闭 ×');
   tgAtlas(c,g,x,y,w,h,true);
   const line=(X,Y,s,col='#d0dce6',sz=12)=>txt(c,s,X+2,y+Y*u,'600 '+sz+'px '+FONT,col,'left',1);
@@ -277,12 +277,13 @@ twMini=function(c,g,big){
   head(lx,146,'外城支路',g.auto?'优先清理':'点击前往');
   for(const [i,[z,name,effect]] of tgBranchLabels.entries()){
     const info=tgBranch(g,z),selected=g.auto&&q.branch===z,linked=q.relay===z;
-    const note=q.relay==null||linked?effect:!info.reachable?'驻守已清':g.tk.sup>=KS_NEED?'驻守未清':'仅增加镇压';
-    const status=linked?'已联动':info.progress+' / '+info.total;
+    const note=lite?info.reachable?'沿路有小怪':'小怪已清':q.relay==null||linked?effect:!info.reachable?'驻守已清':g.tk.sup>=KS_NEED?'驻守未清':'仅增加镇压';
+    const status=linked&&!lite?'已联动':info.progress+' / '+info.total;
     button('branch',lx,y+(154+i*54)*u,side,48*u,(selected?'◆ ':'')+name,z,status,
-      linked||selected?'green':info.reachable?null:'dim',note)
+      linked&&!lite||selected?'green':info.reachable?null:'dim',note)
   }
-  line(lx,331,q.relay==null?'首清改变暗河驻防':q.relay?'暗河驻防已削弱':'暗河保留原驻防',q.relay?'#9fe8c7':'#f3d7ad');
+  if(lite)line(lx,331,'三条路都通西边','#d0dce6');
+  else line(lx,331,q.relay==null?'首清改变暗河驻防':q.relay?'暗河驻防已削弱':'暗河保留原驻防',q.relay?'#9fe8c7':'#f3d7ad');
 
   const ready=tgSummitOpen(q),n=tgBossCount(q),sup=tgPercent(g.tk);
   head(rx,16,'首领  '+n+' / 3',n===3?'三王已败':ready?'巨像可战':'东西任选');
@@ -293,7 +294,14 @@ twMini=function(c,g,big){
     button('boss',rx,y+(25+i*41)*u,side,35*u,['西','东','中'][i]+' · '+tgBossName(z),z,status,
       done?'green':locked||busy?'dim':'gold')
   });
-  line(rx,161,!ready?'击败双王解锁巨像':n<3?'经观星殿上星台':sup<100?'清整组，补满镇压':'脱战后通关','#f3d7ad');
+  line(rx,161,!ready?'击败双王解锁巨像':n<3?'经观星殿上星台':lite?'打通了':sup<100?'清整组，补满镇压':'脱战后通关','#f3d7ad');
+  if(lite){
+    line(rx,190,'路上的小怪可以绕开');tag(rx,214,'倒地 '+g.tk.deaths+' 次');
+    c.fillStyle='#414555';c.fillRect(rx+2,y+283*u,side-4,1);
+    line(rx,307,'●  你','#8eeae5');tag(rx,307,'◆  首领','#ffda8b');
+    line(rx,330,'●  驻守','#ff8b80');tag(rx,330,'●  巡逻','#ffbd71');
+    c.restore();return
+  }
   line(rx,190,'镇压 '+sup+'%','#a4e7d9',14);
   tag(rx,190,sup===100?'已满':'还差 '+(100-sup)+'%');
   rr(c,rx+2,y+199*u,side-4,5,2);c.fillStyle='#3b4259';c.fill();

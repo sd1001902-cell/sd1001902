@@ -26,7 +26,7 @@ async function play(o){
   enterDungeon(id);await settle();
   const g=G;assert.equal(g?.kind,'dungeon');assert(g.tk?.lite&&!g.ks&&g.tw,'普通本没有走新图');
   khSetMode(mode??2);
-  const log=[],per={},kills=[];let wipes=0,wiped=false,deaths=0,boss='',at=0,walk=0,last=0,mobs=0;
+  const log=[],per={},kills=[];const fell=[];let pushes=0,wipes=0,wiped=false,deaths=0,boss='',at=0,walk=0,last=0,mobs=0;
   while(G===g&&g.state!=='done'){
     if(click){const f=click;click=null;f();await settle();if(G===g&&khMode(g)!==(mode??2))khSetMode(mode??2);continue}
     frames++;NOW+=TICK;tickG(g);
@@ -44,17 +44,17 @@ async function play(o){
     const n=g.tw.beaten.filter(Boolean).length;
     if(n!==last){last=n;if(trace)log.push(Math.round(g.t)+' 清 '+g.tw.beaten.map((v,i)=>v?rooms[groups[i][0]].zone+':'+groups[i].pack:'').filter(Boolean).join(' '))}
     g.ev.length=0;
-    if(!(g.tick%6))slowTick();
+    if(!(g.tick%6)){slowTick();if(mode===1&&HUD.ctxOn&&!PEND){pushes++;HUD.ctxOn.fn()}}      // 基础自动：看见「自动寻路」就点
     if(PEND&&(PEND.t-=TICK)<=0){const f=PEND.fn;PEND=null;f()}
-    if(g.state==='wipe'){if(!wiped){wipes++;if(trace)log.push(Math.round(g.t)+' 团灭 '+(g.boss?.mob||'小怪')+' '+(g.boss?Math.round(g.boss.hp/g.boss.hpMax*100)+'%':''))}wiped=true}else wiped=false;
+    if(g.state==='wipe'){if(!wiped){wipes++;fell.push(g.boss?.mob||g.stage.n);if(trace)log.push(Math.round(g.t)+' 团灭 '+(g.boss?.mob||'小怪')+' '+(g.boss?Math.round(g.boss.hp/g.boss.hpMax*100)+'%':''))}wiped=true}else wiped=false;
     if(KH_FAULT.open||KH_FAULT.rows?.length)throw Error('游戏报错 '+JSON.stringify(KH_FAULT.rows?.slice(0,2)));
     if(g.t>1500||wipes>8)break;
   }
   const won=g.result==='win';
   if(trace)console.log(log.join('\n'));
   assert.equal(g.ks,undefined);assert.equal(ch.keystone||null,null,'普通本给了镇石');
-  return {id,cls,tree,seed,lv,won,clean:won&&!wipes,sec:Math.round(g.t),walk:Math.round(walk*TICK),wipes,deaths,per,packs:g.tw.beaten.filter((v,i)=>v&&groups[i][3]).length,mobs,
-    where:won?'':rooms[g.tw.where].name+' '+(g.boss?.mob||''),bosses:Object.keys(CH.dg).length,gold:CH.gold-gold0}
+  return {id,cls,tree,seed,lv,won,clean:won&&!wipes,sec:Math.round(g.t),walk:Math.round(walk*TICK),wipes,deaths,per,packs:g.tw.beaten.filter((v,i)=>v&&groups[i][3]).length,mobs,pushes,
+    fell,where:won?'':rooms[g.tw.where].name+' '+(g.boss?.mob||''),bosses:Object.keys(CH.dg).length,gold:CH.gold-gold0}
 }
 async function one(file,o){
   const {src,env,vm}=new Function('require','__dirname','process',head.slice(0,head.indexOf('async function run(){'))+'\nreturn {src,env,vm}')(require,__dirname,{argv:['node',__filename,file]});

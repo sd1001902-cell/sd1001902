@@ -353,7 +353,6 @@ function drainEvents(G) {
   if (G.m7) for (const e of G.ev) mech7Events(G, e);
   if (G.ks) for (const e of G.ev) ksEvents(G, e);      /* 山海秘境的大字和播报（ui/keystone.js） */      /* 第二个团本「天倾墟」的大字和声音（45_mech7.js） */
   for (const e of G.ev) switch (e.k) {
-    case 'fiveShift': fiveShiftView(G, e); break;
     default: mech2Events(G, e); break;      // 第二个副本的事件（在文件末尾）
     case 'khCrossfire': {
       const t=G.byId[e.t];if(!t)break;

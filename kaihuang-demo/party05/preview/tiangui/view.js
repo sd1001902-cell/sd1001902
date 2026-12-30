@@ -223,7 +223,8 @@ twMini=function(c,g,big){
     c.strokeStyle=here?'#73cdc5':room&&!seen?'#435768':'#7b7968';c.lineWidth=1;c.stroke();
     txt(c,title,X+W/2,Y+H/2+4.5,'600 13px '+FONTS,here?'#94efe4':room&&!seen?'#ccdae6':'#f5e6c1','center',1)
   }
-  button('help',rx,y-38,side-64,31,'说明与重开');
+  const lite=g.tk.lite;
+  button('help',rx,y-38,side-64,31,lite?'怎么走':'说明与重开');
   button('close',rx+side-58,y-38,58,31,'关闭 ×');
   tgAtlas(c,g,x,y,w,h,true);
 
@@ -256,13 +257,17 @@ twMini=function(c,g,big){
     line('  '+['西','东','北'][i]+' · '+tgBossName(z),Y+22,col,14);
     rightText(done?'已击败  ':active?'交战中  ':locked?'未解锁  ':busy?'待脱战  ':'前往 ›  ',Y+21,col)
   });
-  line(!ready?'可先登顶，击败两王解锁':count<3?'打破火茧，阻止涅槃':sup<100?'下山清怪，补满镇压':'脱战后通关',155,'#e4d7b9');
+  line(!ready?'可先登顶，击败两王解锁':count<3?'打破火茧，阻止涅槃':lite?'打通了':sup<100?'下山清怪，补满镇压':'脱战后通关',155,'#e4d7b9');
+  if(lite){
+    line('路上的小怪可以绕开',182);line('倒地 '+g.tk.deaths+' 次',206,'#c3d5df')
+  }else{
   line('镇压  '+sup+'%',182,'#a4e7d9',14);
   rightText(sup===100?'已达成':'还差 '+(100-sup)+'% ',182,'#bdd0dc');
   rr(c,rx+3,y+191,side-6,5,2);c.fillStyle='#324654';c.fill();
   if(sup>0){c.fillStyle='#75cebb';c.fillRect(rx+3,y+191,(side-6)*sup/100,5)}
   button(sup<100?'near':null,rx,y+205,side,32,sup<100?'就近补怪  ›':'镇压已满');
   line('用时 '+ksMMSS(ksTime(g)),259,'#c3d5df');rightText('倒地 '+g.tk.deaths+' 次',259,'#c3d5df');
+  }
   if(h>=310){
     line('●  你的位置',h-28,'#89eee9');
     line('●  驻守',h-6,'#ff908a');rightText('●  巡逻　',h-6,'#ffbb78')

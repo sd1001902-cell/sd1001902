@@ -4,11 +4,21 @@
 // 每个本留哪几组小怪、一趟全自动大约清几组、怪比原来普通本厚多少薄多少，都写在这张表里。
 // keep 的键是「分区:组号」，值是这组的怪；写 1 就照秘境低层的编制。没写的组普通本不放。
 const TW_LEVEL={
- ruins:{packs:7,mobHp:.8,mobDmg:.8,bossHp:{},bossDmg:{},keep:{}},
- xiong:{packs:7,mobHp:.8,mobDmg:.8,bossHp:{},bossDmg:{},keep:{}},
- xuangong:{packs:7,mobHp:.8,mobDmg:.8,bossHp:{},bossDmg:{},keep:{}},
- liubo:{packs:7,mobHp:.8,mobDmg:.8,bossHp:{},bossDmg:{},keep:{}},
- tiangui:{packs:7,mobHp:.8,mobDmg:.8,bossHp:{},bossDmg:{},keep:{}}
+ // 8 级新手的第一个本：每组三四只，裂墙直接是通的，外城三条路各留一两组。
+ ruins:{packs:8,mobHp:.8,mobDmg:.85,bossHp:{},bossDmg:{},keep:{
+   '2:0':'zealot zealot acolyte','2:2':'shard shard zealot','2:4':'greymane zealot',
+   '3:0':'acolyte zealot zealot','3:2':'hpriest zealot zealot','4:0':'zealot zealot zealot acolyte','4:2':'zealot zealot shard shard',
+   '5:0':'greymane zealot','5:1':'hook acolyte','6:0':'zealot zealot acolyte','8:1':'zealot shard shard','9:0':'shardmom shard',
+   '10:0':'zealot zealot acolyte','10:1':'greymane zealot zealot','11:0':'shard shard acolyte','13:0':'zealot zealot acolyte','13:4':'hook acolyte',
+   '14:0':'hook zealot acolyte','14:1':'shard shard hpriest'}},
+ xiong:{packs:8,mobHp:.8,mobDmg:1,bossHp:{},bossDmg:{},keep:{
+   '2:0':'xuangui bibi shengyu bibi','2:1':'shengyu qitu bibi bibi','3:0':1,'3:1':'bibi shengyu qitu','4:0':'shengyu xuangui bibi bibi','4:2':1,
+   '5:0':'yonghe bibi shengyu bibi','6:0':1,'6:1':'yonghe bibi shengyu','8:1':'d_heluo d_shuima xuangui','8:3':1,'9:0':'bibi shengyu qitu bibi','9:1':1,
+   '10:0':1,'11:0':'bibi shengyu qitu bibi','11:2':'bibi shengyu bibi','13:0':'d_heluo d_ranyi xuangui d_heluo','13:1':'d_shuima d_ranyi xuangui',
+   '14:0':'xuangui bibi shengyu bibi','14:1':'shengyu qitu bibi','14:3':1}},
+ xuangong:{packs:9,mobHp:.9,mobDmg:1,bossHp:{},bossDmg:{},keep:{}},
+ liubo:{packs:9,mobHp:.9,mobDmg:1,bossHp:{},bossDmg:{},keep:{}},
+ tiangui:{packs:10,mobHp:1.1,mobDmg:1,bossHp:{},bossDmg:{},keep:{}}
 };
 const twLevelSpec=id=>TW_LEVEL[id];
 function twLevelInit(g,id){
@@ -47,6 +57,20 @@ function twLevelKill(g,u){
 function twLevelWin(g){
   g.tk.done=true;
   g.stage.boss=DUNGEON[g.dgId].stages[TW_BOSS_STAGE[15]].boss
+}
+// 第一次进五人本，顶上走三句话说明怎么走，不弹整页说明。说过一次就不再说。
+function twLevelTeach(g){
+  let old=true;
+  try{old=!!localStorage.getItem('kh_party05_tut_dg');if(!old)localStorage.setItem('kh_party05_tut_dg','1')}catch(e){}
+  g.tk.teach=!old
+}
+// 中途离开、再进来接着打（青岚泽的凶水泽记进度）：打掉的首领不再站起来，从最后那个首领的地方重新出发。
+function twLevelResume(g,zones){
+  const q=g.tw;
+  for(const b of twLevelBosses(g))if(zones.includes(b.zone)){
+    q.beaten[b.i]=true;q.retryRoom=rooms.findIndex(r=>r.zone===b.zone)
+  }
+  setupStage(g,0,false)
 }
 // 三个首领都打掉就算通关，不管小怪清了多少。秘境仍要补满镇压。
 const twCleared=g=>!!g.tk.lite||g.tk.sup>=KS_NEED;

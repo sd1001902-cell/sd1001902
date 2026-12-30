@@ -101,25 +101,6 @@ function khLandscapeGround(c,g,hw,hh){
   while(S.panels.size>9)S.panels.delete(S.panels.keys().next().value);
   c.restore();
 }
-function ksDistrictPlate(c,g,r,dy){
-  const S=SCENE.g,cache=S.panels||(S.panels=new Map()),z=VIEW.z;
-  const [x,y]=W2S(0,dy);
-  c.save();c.beginPath();
-  if(r.round)c.ellipse(x,y,r.hw*z,r.hh*z*KY,0,0,TAU);
-  else c.rect(x-r.hw*z,y-r.hh*z*KY,r.hw*2*z,r.hh*2*z*KY);
-  c.clip();
-  khPaintPlate(c,cache,g.dgId,r.i+1,0,dy,r.hw*2,r.hh*2);
-  const f=r.stage.fork;
-  if(f){
-    // 两道岔路分别使用三、两幅地形，入口、汇合处共享本厅底图。石沿由障碍层覆盖。
-    f.lanes.forEach((lane,i)=>{
-      const wide=f.lanes.length===2&&g.dgId!=='ruins';
-      khPaintPlate(c,cache,g.dgId,(r.i===0?6:9)+i,lane.x,dy,wide?985:704,720);
-    });
-  }
-  c.restore();
-  while(cache.size>7)cache.delete(cache.keys().next().value);
-}
 function khLandSigns(c,g){
   const Z=VIEW.z,[x,y]=W2S(g.door.x,g.door.y);
   if(x< -100||x>LW+100||y< -100||y>LH+100)return;

@@ -32,6 +32,7 @@ const QL=(()=>{
    }
    if(Number.isInteger(source.main))clean.main=clamp(source.main,0,20);
    if(Number.isInteger(source.ferry)&&source.ferry>0&&source.ferry<DUNGEON.xiong.stages.length)clean.ferry=source.ferry;
+   if(source.ferryAt===12)clean.ferryAt=12;
    if(Array.isArray(source.xpSlots))clean.xpSlots=source.xpSlots.slice(0,10);
    if(Object.hasOwn(QPts,source.id))clean.id=source.id;
    if([0,1,2].includes(source.mode))clean.mode=source.mode;

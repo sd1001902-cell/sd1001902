@@ -27,12 +27,27 @@ function khEnterAtlas(g){
 }
 // —— 普通五人本的界面 ——
 const khLevelName=(g,b)=>twBossName(g.dgId,b.zone);
-// 下一个该打的首领：前两个不限先后，离得近的在前，都打掉了才是尾王。
+// 下一个该打的首领：前两个不限先后，走过去近的在前，都打掉了才是尾王。
+// 路程隔一秒多重算一次，同时记下脚下这一段路的方向，牌子上的小箭头照着它指。
 function khLevelNext(g){
-  const [a,b,last]=twLevelBosses(g),left=[a,b].filter(x=>!x.done);
-  if(!left.length)return last.done?null:last;
-  const d=x=>{const [X,Y]=plane(g.player),s=groups[x.i];return Math.hypot(s[1]-X,(s[2]-Y)/KY)};
-  return left.sort((x,y)=>d(x)-d(y))[0]
+  const k=g.tk,all=twLevelBosses(g),n=all.filter(b=>b.done).length;
+  if(k.next&&k.next.n===n&&g.t-k.next.at<1.2&&g.t>=k.next.at)return k.next.boss;
+  const [a,b,last]=all,left=[a,b].filter(x=>!x.done),pool=left.length?left:last.done?[]:[last];
+  const from=plane(g.player),route=khAtlas(g)?.route;
+  let best=Infinity,boss=null,angle=0;
+  for(const x of pool){
+    const s=groups[x.i],line=route?route(...from,s[1],s[2]):[from,[s[1],s[2]]];
+    let d=0;
+    for(let j=1;j<line.length;j++)d+=Math.hypot(line[j][0]-line[j-1][0],(line[j][1]-line[j-1][1])/KY);
+    if(line.length<2)d=1e8;
+    if(d<best){
+      best=d;boss=x;
+      const to=line.find(p=>Math.hypot(p[0]-from[0],p[1]-from[1])>60)||[s[1],s[2]];
+      angle=Math.atan2(to[1]-from[1],to[0]-from[0])
+    }
+  }
+  k.next={n,at:g.t,boss,angle};
+  return boss
 }
 function khLevelHud(c,g,m){
   const k=g.tk;
@@ -51,9 +66,7 @@ function khLevelHud(c,g,m){
   c.font='600 10.5px '+FONT;
   txt(c,s,x+7,y+30,c.font,'#cfe3dc','left',2);
   if(next&&!fight){
-    // 小箭头指着下一个首领的方向，跟小地图同向。
-    const [X,Y]=plane(g.player),q=groups[next.i],a=Math.atan2(q[2]-Y,q[1]-X);
-    c.translate(x+w-13,y+26);c.rotate(a);c.beginPath();c.moveTo(6,0);c.lineTo(-4,4.5);c.lineTo(-1.5,0);c.lineTo(-4,-4.5);c.closePath();c.fillStyle='#ffd98a';c.fill()
+    c.translate(x+w-13,y+26);c.rotate(k.next.angle);c.beginPath();c.moveTo(6,0);c.lineTo(-4,4.5);c.lineTo(-1.5,0);c.lineTo(-4,-4.5);c.closePath();c.fillStyle='#ffd98a';c.fill()
   }
   c.restore()
 }
