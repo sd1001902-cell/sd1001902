@@ -34,10 +34,10 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'rain3',k:'kill',mobs:['ranyi','geyu'],n:12,t:'清理水湾鱼群',at:['village',700,585],r:[470,190],wet:1,lv:13},
       {id:'rain4',k:'look',t:'去逐星渡口看船',at:['star',432,120],lv:13}],
      gift:{gold:110,gear:'chest',pot:2}},
-    {say:'村北路上鹿蜀成群，领头那头四角夫诸最凶，已经顶伤三个人了。去把它们打退。',done:'路太平了。这枚戒指是我娘的，你戴着走远路。',
+    {say:'村南山路上鹿蜀成群，领头那头四角夫诸最凶，已经顶伤三个人了。去把它们打退。',done:'路太平了。这枚戒指是我娘的，你戴着走远路。',
      jobs:[
-      {id:'rain5',k:'kill',mobs:['lushu'],n:10,t:'猎杀鹿蜀',at:['village',1480,-265],r:[440,270],wet:0,lv:14},
-      {id:'rain6',k:'boss',mob:'fuzhu',name:'四角夫诸',t:'击败四角夫诸',at:['village',1960,-230],hp:2.9,pow:1.1,lv:14}],
+      {id:'rain5',k:'kill',mobs:['lushu'],n:10,t:'猎杀鹿蜀',at:['village',1570,700],r:[430,330],wet:0,lv:14},
+      {id:'rain6',k:'boss',mob:'fuzhu',name:'四角夫诸',t:'击败四角夫诸',at:['village',1800,990],hp:2.3,pow:.8,lv:14}],
      gift:{gold:130,gear:'ring',pot:2}}]},
   {id:'grove',name:'黑竹林',zone:'bamboo',lv:[14.5,16.5],npc:{name:'伐竹人',cls:'warrior',race:'zhong',at:['bamboo',199,161]},bg:'camp',
    next:'竹林归我们了。往西过湖，黑水关的关尉正招人守关。',
@@ -55,7 +55,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
     {say:'蛇谷里的长蛇和肥遗往外爬，白蓑又在竹林北口横冲直撞。两边都收拾了。',done:'白蓑都让你放倒了！这把家伙配得上你。',
      jobs:[
       {id:'grove5',k:'kill',mobs:['changshe','feiyi'],n:10,t:'清剿万蛇谷',at:['snake',430,215],r:[400,250],wet:0,lv:16},
-      {id:'grove6',k:'boss',mob:'baisuo',name:'白蓑',t:'击败白蓑',at:['bamboo',341,-110],hp:.72,pow:.85,lv:16}],
+      {id:'grove6',k:'boss',mob:'baisuo',name:'白蓑',t:'击败白蓑',at:['bamboo',341,-110],hp:.62,pow:.75,lv:16}],
      gift:{gold:160,gear:'weapon',pot:2}}]},
   {id:'heishui',name:'黑水关',zone:'pass',lv:[16.5,18.6],npc:{name:'关尉',cls:'paladin',race:'zhong',at:['pass',362,166]},bg:'stone',
    next:'关上守住了。东边古祭坛的门开了，祭司在凑人进凶水泽。',
@@ -73,7 +73,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
     {say:'最后一处，龙眠潭。陵鱼守着潭口，镇渊就沉在里头。打倒它，黑水关就太平了。',done:'连镇渊都倒了！拿着，这是全关上下凑给你的。',
      jobs:[
       {id:'heishui5',k:'kill',mobs:['lingyu','heluo'],n:12,t:'猎杀陵鱼、何罗鱼',at:['pool',640,215],r:[330,300],wet:1,lv:18},
-      {id:'heishui6',k:'boss',mob:'zhenyuan',name:'镇渊',t:'击败镇渊',at:['pool',215,300],hp:.72,pow:.85,lv:18}],
+      {id:'heishui6',k:'boss',mob:'zhenyuan',name:'镇渊',t:'击败镇渊',at:['pool',215,300],hp:.66,pow:.8,lv:18}],
      gift:{gold:220,gear:'chest',pot:3}}]},
   {id:'xiong',name:'凶水泽门前',zone:'altar',lv:[18.6,20],npc:{name:'守坛祭司',cls:'priest',race:'zhong',at:['altar',330,151]},bg:'altar',
    next:'九婴倒了，水也清了。过沉龙渡就是幽都山，那边更冷，也更热闹。',
