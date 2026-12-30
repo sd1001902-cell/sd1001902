@@ -1,55 +1,70 @@
 {
-"title": "全面测试 post-perf-5",
-"shards": 1,
+"title": "全面测试 post-perf-6",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-perf-5_base": {
-"ref": "7c3feaf456d48cb433c0870bafa25185cb7e7b1b"
+"post-perf-6_me": {
+"ref": "1f194820a3245d723da2d10c96f8225fb943de4c"
 }
 },
 "tasks": [
 {
-"name": "post-perf-5__b_south",
-"kind": "cmd",
-"ver": "post-perf-5_base",
-"file": "posts-south.cjs",
+"name": "post-perf-6__a_marsh1",
+"kind": "py",
+"ver": "post-perf-6_me",
+"file": "post-perf-6/real.py",
 "args": [
-"index.html",
-"all"
+"marsh1",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
 ],
-"sec": 240
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-6"
+}
 },
 {
-"name": "post-perf-5__b_eco-trail14",
-"kind": "cmd",
-"ver": "post-perf-5_base",
-"file": "eco-trail14-test.cjs",
+"name": "post-perf-6__a_pine",
+"kind": "py",
+"ver": "post-perf-6_me",
+"file": "post-perf-6/real.py",
 "args": [
-"index.html"
+"pine",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
 ],
-"sec": 90
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-6"
+}
 },
 {
-"name": "post-perf-5__b_eco-combat23",
-"kind": "cmd",
-"ver": "post-perf-5_base",
-"file": "eco-combat23-test.cjs",
+"name": "post-perf-6__a_you2",
+"kind": "py",
+"ver": "post-perf-6_me",
+"file": "post-perf-6/real.py",
 "args": [
-"index.html"
+"you2",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
 ],
-"sec": 90
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-6"
+}
 },
 {
-"name": "post-perf-5__b_eco-trail23",
-"kind": "cmd",
-"ver": "post-perf-5_base",
-"file": "eco-trail23-test.cjs",
+"name": "post-perf-6__a_marsh1b",
+"kind": "py",
+"ver": "post-perf-6_me",
+"file": "post-perf-6/real.py",
 "args": [
-"index.html"
+"marsh1",
+"shas=旧=9e9f6442036d7254aadc110dd604ebfd9d8d0b42,改前=7c3feaf456d48cb433c0870bafa25185cb7e7b1b,新=me"
 ],
-"sec": 120
+"sec": 420,
+"env": {
+"KH_JOB": "post-perf-6"
+}
 }
 ]
 }
