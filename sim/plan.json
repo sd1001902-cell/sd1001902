@@ -1,6 +1,6 @@
 {
-"title": "全面测试 pad-a1,level1-h2,pvp-w4,perf-h1",
-"shards": 4,
+"title": "全面测试 level3-wa,social-d3",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,238 +8,62 @@
 },
 "tasks": [
 {
-"name": "pad-a1__s_city_1180x820",
+"name": "level3-wa__w-warrior",
 "kind": "py",
-"file": "pad-a1/scene.py",
+"file": "level3-wa/web.py",
 "args": [
-"1180",
-"820",
-"city",
-"2",
-"kc"
+"{\"cls\": \"warrior\", \"fac\": \"seal\", \"sex\": \"male\", \"tree\": 1, \"seed\": 8001, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]], \"raid\": 1, \"wall\": 1300}"
 ],
-"sec": 75,
-"webkit": true,
-"limit": 1000,
+"sec": 560,
+"limit": 1700,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-a1"
+"KH_JOB": "level3-wa"
 }
 },
 {
-"name": "pad-a1__s_f1_1180x820",
-"kind": "py",
-"file": "pad-a1/scene.py",
-"args": [
-"1180",
-"820",
-"f1",
-"2",
-"kc"
+"name": "social-d3__s5a",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_social-d3_skill.js"
 ],
-"sec": 120,
-"webkit": true,
-"limit": 1000,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-a1"
-}
-},
-{
-"name": "pad-a1__s_f2_1180x820",
-"kind": "py",
-"file": "pad-a1/scene.py",
-"args": [
-"1180",
-"820",
-"f2",
-"2",
-"kc"
-],
-"sec": 120,
-"webkit": true,
-"limit": 1000,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-a1"
-}
-},
-{
-"name": "pad-a1__s_f4_1180x820",
-"kind": "py",
-"file": "pad-a1/scene.py",
-"args": [
-"1180",
-"820",
-"f4",
-"2",
-"kc"
-],
+"arg": "{\"dg\":\"xiong\",\"lv\":6,\"gear\":\"T2\",\"xs\":[0.3,0.5,0.7,0.95],\"n\":3}",
 "sec": 90,
-"webkit": true,
-"limit": 1000,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-a1"
-}
+"ver": "n"
 },
 {
-"name": "pad-a1__s_pvp_1180x820",
-"kind": "py",
-"file": "pad-a1/scene.py",
-"args": [
-"1180",
-"820",
-"pvp",
-"2",
-"kc"
+"name": "social-d3__s5b",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_social-d3_skill.js"
 ],
+"arg": "{\"dg\":\"liubo\",\"lv\":6,\"gear\":\"T2\",\"xs\":[0.3,0.5,0.7,0.95],\"n\":3}",
+"sec": 90,
+"ver": "n"
+},
+{
+"name": "social-d3__s12a",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_social-d3_skill.js"
+],
+"arg": "{\"dg\":\"tiangui\",\"lv\":12,\"gear\":\"T3\",\"xs\":[0.3,0.5,0.7,0.95],\"n\":3}",
 "sec": 110,
-"webkit": true,
-"limit": 1000,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-a1"
-}
+"ver": "n"
 },
 {
-"name": "pad-a1__s_nt_1180x820",
-"kind": "py",
-"file": "pad-a1/scene.py",
-"args": [
-"1180",
-"820",
-"nt",
-"2",
-"kc"
+"name": "social-d3__s12b",
+"kind": "raw",
+"js": [
+"lib.js",
+"q_social-d3_skill.js"
 ],
-"sec": 130,
-"webkit": true,
-"limit": 1000,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-a1"
-}
-},
-{
-"name": "level1-h2__g0",
-"kind": "py",
-"file": "level1-h2/rh2.py",
-"args": [
-"list2.json",
-"0",
-"1",
-"2",
-"3"
-],
-"sec": 420,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-h2"
-}
-},
-{
-"name": "level1-h2__g1",
-"kind": "py",
-"file": "level1-h2/rh2.py",
-"args": [
-"list2.json",
-"4",
-"5",
-"6",
-"7"
-],
-"sec": 420,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-h2"
-}
-},
-{
-"name": "pvp-w4__c844",
-"kind": "py",
-"file": "pvp-w4/w4.py",
-"args": [
-"844",
-"390"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w4"
-}
-},
-{
-"name": "pvp-w4__c667",
-"kind": "py",
-"file": "pvp-w4/w4.py",
-"args": [
-"667",
-"375"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w4"
-}
-},
-{
-"name": "pvp-w4__c932",
-"kind": "py",
-"file": "pvp-w4/w4.py",
-"args": [
-"932",
-"430"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w4"
-}
-},
-{
-"name": "pvp-w4__c1180",
-"kind": "py",
-"file": "pvp-w4/w4.py",
-"args": [
-"1180",
-"820"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w4"
-}
-},
-{
-"name": "perf-h1__h_waste1",
-"kind": "py",
-"file": "perf-h1/hitch.py",
-"args": [
-"waste1",
-"chrome",
-"30"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-h1"
-}
-},
-{
-"name": "perf-h1__h_g08",
-"kind": "py",
-"file": "perf-h1/hitch.py",
-"args": [
-"g08",
-"chrome",
-"30"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-h1"
-}
+"arg": "{\"dg\":\"ruins\",\"lv\":12,\"gear\":\"T3\",\"xs\":[0.3,0.5,0.7,0.95],\"n\":3}",
+"sec": 110,
+"ver": "n"
 }
 ]
 }
