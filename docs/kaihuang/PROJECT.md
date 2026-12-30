@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`e4ad523c`](https://github.com/sd1001902-cell/sd1001902/commit/e4ad523c1ee7918d98df1f15a795c2f1cb653289)。05 入口最近改动 [`e4ad523c`](https://github.com/sd1001902-cell/sd1001902/commit/e4ad523c1ee7918d98df1f15a795c2f1cb653289)，文件哈希 `3ac521cae274bbd32daba1696fad436630ac0b09`。
+最近游戏提交 2026-12-30 · [`53204fd0`](https://github.com/sd1001902-cell/sd1001902/commit/53204fd076d5c3cee3841baff9f9240b5719174d)。05 入口最近改动 [`53204fd0`](https://github.com/sd1001902-cell/sd1001902/commit/53204fd076d5c3cee3841baff9f9240b5719174d)，文件哈希 `ff629ed977b20d587a2fdca39ac581f7325d2742`。
 
 05 源码共 716 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 18](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 52](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 背包工坊等共享触控防误按，山海志与重置改用游戏内选项，快捷补给复用原库存和脱战规则，稳定兑换装备编号。
+本次设计记录 · 双城生活工坊并列生产与采集，冷盘按原料改名，物品编号、配方、价格与效果不变。
 <!-- /kh:auto -->
 
 ## 2026-12-30 · 主城生活工坊
