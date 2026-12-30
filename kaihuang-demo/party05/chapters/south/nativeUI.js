@@ -93,7 +93,8 @@ function pineUI(g){
       const last=Journey.previous();HUD.mark=null;
       HUD.track=[{txt:last?'继续探索 · '+last:'选择探索地点',done:false},{txt:last?'点此前往':'打开世界地图',done:false}]
     }
-    HUD.ctxOn=context(pl.alive?d.controls():[]);
+    // 章节追踪与画面不一定同帧刷新。章节优先，空位只保留仍有效的已显示采集键。
+    HUD.ctxOn=context(pl.alive?d.controls():[])||HUD.ctxOn?.keepGather?.(g)||null;
     HUD.xp=ch.lv>=LV_CAP?null:{fr:ch.xp/xpNeed(ch.lv)};
     HUD.dotMenu=hasDot();
     tip=pl.alive?(d.guideEnd>d.t?d.guideText:q.hint||'').replace('左上角任务','右上角任务').replace('左侧任务','右上角任务'):'';

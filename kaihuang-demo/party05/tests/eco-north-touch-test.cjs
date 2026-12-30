@@ -51,5 +51,100 @@ run(process.argv[2]||require('node:path').join(__dirname,'../index.html'),functi
       g.tw.activeBoss=0;assert.deepEqual(pose(),old,'首领战保留原镜头');g.tw.activeBoss=null;
     }
   }
+  // 在四周移动接近同一怪群。狭屏药水与技能键过去会挡住原本可选的目标。
+  CSSW=568;CSSH=320;LW=710;LH=400;HUD.ctxOn=null;HUD.mapBig=false;CAM.sx=CAM.sy=0;
+  let count=0,boss=0;
+  for(const id of ['ruins','tiangui']){
+    SAFE.l=SAFE.r=SAFE.b=0;
+    for (const stage of [7,12,15]){
+      const g=G=newDungeon(ps,id,44551,{ks:{lv:3,aff:[]}}),a=khAtlas(g),p=g.player;g.bar=ch.bar;hudLayout();
+      if(stage===15)for(const v of [7,12])g.tw.beaten[g.tw.bossGroups[v]]=true;
+      const b=g.tw.packs[g.tw.bossGroups[stage]].find(u=>u.kind==='boss');
+      Object.assign(p,{x:b.x+50,y:b.y,px:b.x+50,py:b.y,target:b.id});
+      assert.ok(!a.solid(...plane(p))&&twFree(g,...plane(p),...plane(b)));
+      engage(g,b,p);
+      assert.ok(g.tw.activeBoss!=null&&g.pull&&b.combat&&g.boss===b);
+      for(const z of [.68,.85,.95]){
+        khSampleSet(z===.95?'close':z===.85?'standard':'wide');VIEW.z=z;
+        const focus=khBossView(g,p,g.boss,b,p.x,p.y,0,'ks');
+        const fx=khBossSide(p.x+(b.x-p.x)*.42,p.x,focus),fy=khBossFocus(p.y+(b.y-p.y)*.42-16,p.y,focus);
+        assert.deepEqual(khSampleFocus(g,p.x,p.y,fx,fy,z,'ks',focus),khSampleFocus(g,p.x,p.y,fx,fy,z,'five',focus));
+        boss++;
+      }
+    }
+    const cases=id==='ruins'?[[634,394,.95,65],[628,388,.85,65],[590,424,.95,65,40]]:
+                              [[935,747,.95,41],[955,713,.85,40],[967,749,.95,42,40]];
+    for(const [x,y,z,uid,edge=0] of cases){
+      const g=G=newDungeon(ps,id,44551,{ks:{lv:3,aff:[]}}),a=khAtlas(g),p=g.player;g.bar=ch.bar;
+      SAFE.l=SAFE.r=edge;SAFE.b=edge?30:0;hudLayout();VIEW.z=z;
+      const at=unproj(...a.xy(x,y)),u=g.byId[uid];
+      Object.assign(p,at,{px:at.x,py:at.y,target:0});
+      assert.ok(!a.solid(...plane(p))&&u.alive&&!g.pull&&dist(p,u)<430);
+      khSampleSet(z===.95?'close':'standard');
+      CAM.x=p.x;CAM.y=p.y;
+      for(let i=0;i<60;i++){
+        tickG(g);twContext(g);g.ev.length=0;
+        const focus=khBossView(g,p,g.boss,g.byId[p.target],p.x,p.y,TICK,'ks');
+        const [xx,yy]=khSampleFocus(g,p.x,p.y,p.x,p.y-16,z,'ks',focus);
+        const kf=1-Math.exp(-TICK*5);
+        CAM.x+=(xx-CAM.x)*kf;CAM.y+=(yy-CAM.y)*kf;
+        assert.ok(!focus&&!g.pull&&!p.target&&p.x===at.x&&p.y===at.y);
+      }
+      const [newx,newy]=[CAM.x,CAM.y],goal=khSampleFocus(g,p.x,p.y,p.x,p.y-16,z,'ks');
+      assert.ok(Math.hypot(goal[0]-newx,goal[1]-newy)<.05);
+      assert.ok(twFree(g,...plane(p),...plane(u)));
+      for(const rotate of [false,true])for(const delta of [0,9]){
+        ROT=rotate; window.innerWidth=rotate?320:568;
+        function tap(mode){
+          [CAM.x,CAM.y]=mode==='ks'?[newx,newy]:khSampleFocus(g,p.x,p.y,p.x,p.y-16,z,mode);
+          const [X,Y]=W2S(u.x,u.y);
+          const ty=Y-uz(u)*z+delta;
+          const clientX=Math.round(rotate?320-ty*.8:X*.8),clientY=Math.round(rotate?X*.8:ty*.8);
+          const ev={pointerId:8,button:0,preventDefault(){},clientX,clientY};
+          g.input.pot=g.input.target=HUD.lastPick=g.input.press.length=0;
+          onDown(ev);onUp({...ev,type:'pointerup'});
+          return {clientX,clientY,target:g.input.target,pot:g.input.pot,press:[...g.input.press]};
+        }
+        const before=tap('five'),now=tap('ks');
+        assert.equal(before.target,uid);
+        assert.ok(before.clientX>=0&&before.clientY>=0&&before.clientX<(rotate?320:568)&&before.clientY<(rotate?568:320));
+        count++;
+        assert.equal(now.target,uid,id+' 目标中心被按键遮挡 '+x+','+y+' '+JSON.stringify(now));
+        assert.ok(!now.pot&&!now.press.length&&now.clientX>=0&&now.clientY>=0&&now.clientX<(rotate?320:568)&&now.clientY<(rotate?568:320));
+      }
+    }
+  }
+  // 微移时不能突然把镜头拉回原点。观察缓动过程，命中同一只怪并且不消耗按键。
+  SAFE.l=SAFE.r=SAFE.b=0;ROT=false;window.innerWidth=568;VIEW.z=.95;hudLayout();
+  let frames=0;
+  for(const [id,pack,ax,ay,bx,by] of [['ruins',14,578,411,579,411],['tiangui',13,953,739,953,740]]){
+    const g=G=newDungeon(ps,id,44551,{ks:{lv:3,aff:[]}}),a=khAtlas(g),p=g.player;
+    g.bar=ch.bar;
+    const foes=g.units.filter(u=>u.team===1&&u.alive&&u.twIdx===pack);
+    assert.ok(foes.length>=3);
+    const poses=[[ax,ay],[bx,by]].map(([x,y])=>{
+      const at=unproj(...a.xy(x,y));Object.assign(p,at,{px:at.x,py:at.y});
+      assert.ok(!a.solid(...plane(p)));
+      return khSampleFocus(g,p.x,p.y,p.x,p.y-16,VIEW.z,'ks')
+    });
+    [CAM.x,CAM.y]=poses[0];
+    const [fx,fy]=poses[1];
+    assert.ok(Math.hypot((fx-CAM.x)*VIEW.z,(fy-CAM.y)*VIEW.z*KY)<10,id+' 相邻落点镜头突跳');
+    for(let n=0;n<=30;n++){
+      if(n){const k=1-Math.exp(-5*TICK);CAM.x+=(fx-CAM.x)*k;CAM.y+=(fy-CAM.y)*k}
+      for(const unit of foes){
+        const [x,y]=W2S(unit.x,unit.y);
+        const ev={pointerId:10,button:0,preventDefault(){},clientX:Math.round(x*.8),clientY:Math.round((y-uz(unit)*VIEW.z)*.8)};
+        g.input.pot=g.input.cycle=g.input.target=HUD.lastPick=g.input.press.length=0;
+        onDown(ev);onUp({...ev,type:'pointerup'});
+        assert.equal(g.input.target,unit.id,id+' 缓动第 '+n+' 帧选错目标');
+        assert.equal(g.input.pot+g.input.cycle+g.input.press.length,0)
+      }
+      frames++
+    }
+  }
+  console.log(frames,'帧相邻站位移动点选通过');
+  assert.equal(count,24);assert.equal(boss,18);
+  console.log('6 个边缘站位、',count,'次正向和旋转点按、',boss,'组首领取景对照通过');
   console.log(taps,'次点怪、',keys,'次主动按键通过，含旋转、四种尺寸和三种视野')
 });

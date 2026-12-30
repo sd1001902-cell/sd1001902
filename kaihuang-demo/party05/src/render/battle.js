@@ -1369,7 +1369,46 @@ function khNorthPackView(g,x,y,z,dx,dy){
     left=Math.max(left,SAFE.l+116-w-(aim.x-x)*z);
     top=Math.max(top,95-h-(aim.y-y)*KY*z)
   }
-  return [dx-clamp(dx-left,0,shift),dy-clamp(dy-top,0,lift)]
+  const wantX=dx-clamp(dx-left,0,shift),wantY=dy-clamp(dy-top,0,lift);
+  // 水平限位和边缘淡入会把另一只怪送进圆键。核对移位后的点选中心及下方 9 像素。
+  // 只在有遮挡时求补偿，所有偏移均相对原始构图，不读上一帧 CAM。
+  const buttons=[...HUD.btn,HUD.cyc,HUD.buff,pot],targets=[];
+  for(const e of g.units){
+    if(e.team!==1||!e.alive||e.reset||e.def.sunk||e.kind==='boss'||e.fly||e.swal>0||
+       (g.pull&&!e.combat)||e.x<=x||dist(g.player,e)>=550)continue;
+    targets.push([w+(e.x-x)*z,h+((e.y-y)*KY-uz(e))*z])
+  }
+  // 找不到整组都能避让的位置时，保持当前取景，不突然退回屏幕中心。
+  // 额外补偿最多为一个含触控余量的大技能键直径。
+  let bestX=wantX,bestY=wantY,cost=(HUD.btn[0].r*2+16)**2;
+  function fit(row){
+    // 固定纵向位置后，每个圆键对应一段不能使用的水平偏移。合并重叠区间，取最近空位。
+    const bands=[];
+    for(const [px,py] of targets)for(const b of buttons){
+      const r=b.r+8,v=Math.max(0,Math.abs(py+row+4.5-b.y)-4.5);
+      if(v>=r||px+dx<b.x-r||px+Math.min(dx,left)>b.x+r)continue;
+      const half=Math.sqrt(r*r-v*v),mid=b.x-px;
+      bands.push([mid-half,mid+half])
+    }
+    function consider(a,b){
+      if(a>b)return;
+      const col=clamp(wantX,a,b),d=(col-wantX)**2+(row-wantY)**2;
+      if(d<cost){bestX=col;bestY=row;cost=d}
+    }
+    let lo=Math.min(dx,left);
+    for(const [a,b] of bands.sort((a,b)=>a[0]-b[0])){
+      consider(lo,Math.min(a,dx));lo=Math.max(lo,b);
+      if(lo>dx)return
+    }
+    consider(lo,dx)
+  }
+  fit(wantY);
+  if(cost>0){
+    const ceiling=Math.min(dy,top);
+    for(const row of [ceiling,dy,wantY-14,wantY+14,wantY-28,wantY+28])
+      if(row>=ceiling&&row<=dy&&(row-wantY)**2<cost)fit(row)
+  }
+  return [bestX,bestY]
 }
 function khSampleFocus(g,x,y,fx,fy,z,mode=khRaidLens(g),focus) {
   if (!mode||khRaidCut(g)||mode==='dragon'&&khSampleChoice(g)==='wide')return [fx,fy];

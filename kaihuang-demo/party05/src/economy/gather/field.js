@@ -39,13 +39,23 @@
   }
   // 只借用空闲的场景动作位，不改摇杆、活怪、任务或原有对话的事件。
   function suggest(g,n,line=null){
-    if(context&&context===HUD.ctxOn&&context.g===g&&context.node===n&&context.line===line&&context.bite===!!line?.biting&&n)return;
+    if(context&&context===HUD.ctxOn&&context.node===n&&context.line===line&&context.bite===!!line?.biting&&ongoing(g,context))return;
     clearContext();
     if(!n||HUD.ctxOn)return;
     const s=line&&!line.biting?'等漂 · 点此收线':(line?'提竿':names[n.skill])+' · '+itemOf(n).name;
-    const a={g,node:n,line,bite:!!line?.biting,s,fn:()=>{
-      if(a===HUD.ctxOn&&usable(g)&&khEco.nodes(g).includes(n)&&(!line||job===line))begin(g,n)
-    }};
+    const a={g,ch:CH,ui:UI_T,suspend:khSuspendedAt,node:n,line,bite:!!line?.biting,s,
+      // 刷新时只核对上次画出的点，不抢占地面，也不把旧按钮移交给另一棵树。
+      keepGather(scene){
+        if(scene!==g||context!==a||!ongoing(g,a)||!khEco.nodes(g).includes(n))return null;
+        if(line)return job===line&&ongoing(g,line)&&!interrupted(g,line)&&a.bite===!!line.biting?a:null;
+        if(job||moving(g)||blocked(g)||range(g.player,n)>radius(n.skill))return null;
+        const b=khEco.read(CH).gather;
+        return reason(b,n,now(b))?null:a
+      },
+      fn(){
+        if(a===HUD.ctxOn&&ongoing(g,a)&&khEco.nodes(g).includes(n)&&(!line||job===line))begin(g,n)
+      }
+    };
     HUD.ctxOn=context=a
   }
   function begin(g,n){
@@ -127,6 +137,13 @@
     const a=job||skinFX||reeled;
     return a&&a.g===g&&a.ch===CH?a.motion:null
   }
+  // 交战或有地面预警时维持原画序，避免文字浮在预警之上。
+  function paintNote(c,g,skill,paint){
+    const a=g.pine?.nativeArt;
+    if(skill==='wood'&&a?.woodNotes&&a.ready&&!a.battle&&!g.player.combat&&!g.zones?.length)
+      a.woodNotes.push(paint);
+    else paint(c)
+  }
   function draw(c,g){
     if(job&&!ongoing(g,job))stop();
     if(reeled&&!ongoing(g,reeled))reeled=null;
@@ -169,7 +186,7 @@
       c.globalAlpha=1;
       if(near&&!job&&(!low||have)){
         const label=ready?itemOf(n).name:have?'需'+grades[n.tier-1]+names[n.skill]:'未学'+names[n.skill];
-        txt(c,label,x,y-s*.57-6,'600 12px '+FONT,ready?ink[n.skill]:'#c8bca9','center',3)
+        paintNote(c,g,n.skill,ctx=>txt(ctx,label,x,y-s*.57-6,'600 12px '+FONT,ready?ink[n.skill]:'#c8bca9','center',3))
       }
     }
     if(tree&&!job){
@@ -189,10 +206,13 @@
         const [tx,ty]=W2S(job.x+job.dx,job.y+job.dy);
         job.motion=art?.action?.(c,job.skill,x,y-18*z,58*z,job.elapsed,{x:tx,y:ty,total:job.total})
       }
-      rr(c,x-58,top-12,116,26,5);c.fillStyle='#181411ea';c.fill();
-      txt(c,names[job.skill]+' · '+itemOf(job).name,x,top-2,'600 13px '+FONTS,'#f8dfae','center');
-      c.fillStyle='#574937';c.fillRect(x-52,top+7,104,3);
-      c.fillStyle=col;c.fillRect(x-52,top+7,104*job.elapsed/job.total,3)
+      const label=names[job.skill]+' · '+itemOf(job).name,progress=job.elapsed/job.total;
+      paintNote(c,g,job.skill,ctx=>{
+        rr(ctx,x-58,top-12,116,26,5);ctx.fillStyle='#181411ea';ctx.fill();
+        txt(ctx,label,x,top-2,'600 13px '+FONTS,'#f8dfae','center');
+        ctx.fillStyle='#574937';ctx.fillRect(x-52,top+7,104,3);
+        ctx.fillStyle=col;ctx.fillRect(x-52,top+7,104*progress,3)
+      })
     }
     c.restore()
   }

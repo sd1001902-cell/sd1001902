@@ -5,7 +5,7 @@ function pineScene(g){
   // 地块四边均烘了 96 的延展，留出手指和姓名的空间，给震屏再留 12。
   Object.assign(SCENE,{kind:'field',key:d.zone,g:null,tile:null,tint:null,props:[],
     lim:{x0:-84*d.K,x1:(w+84)*d.K,y0:-84*d.KY,y1:(h+84)*d.KY}});
-  d.nativeArt={people:[],props:[],ready:false};
+  d.nativeArt={people:[],props:[],ready:false,woodNotes:d.zone==='pine'?[]:null};
   if(typeof Image!=='undefined'){PineView.prime(d.p,d.zone);DArt.preload(d.zone)}
 }
 const PineRender=(()=>{
@@ -19,6 +19,7 @@ const PineRender=(()=>{
     cam.k=a.sx;cam.ky=a.sy;cam.x=-a.ox/a.sx;cam.y=-a.oy/a.sy;
     const x=cam.x,y=cam.y,w=LW/a.sx,h=LH/a.sy,p=d.p;
     a.people.length=a.props.length=0;
+    if(a.woodNotes)a.woodNotes.length=0;
     const hollow=d.zone==='hollow',small=hollow?HollowLand.image():DArt.preload(d.zone),m=DT.maps[d.zone],waste=d.zone==='waste';
     const detailed=PineView.ready(d.zone);
     a.ready=true;
@@ -98,6 +99,16 @@ const PineRender=(()=>{
     else PineView.paint(c,item.o,d,item.opacity);
     c.restore()
   }
+  // 仅接收本帧的松木文字和进度。树桩、角色和挥斧动画仍按原有纵深绘制。
+  function woodNotes(c,g){
+    const notes=g.pine.nativeArt.woodNotes;
+    if(!notes?.length)return;
+    c.save();
+    try{
+      c.textBaseline='middle';
+      for(const paint of notes)paint(c)
+    }finally{notes.length=0;c.restore()}
+  }
   function water(c,g,u,al){
     if(!u.alive||g.pine.zone==='hollow')return;
     const d=g.pine,x=lerp(u.px,u.x,al)/d.K,y=lerp(u.py,u.y,al)/d.KY;
@@ -145,5 +156,5 @@ const PineRender=(()=>{
       c.restore()
     }
   }
-  return {terrain,resident,actors,prop,water,marks}
+  return {terrain,resident,actors,prop,water,woodNotes,marks}
 })();

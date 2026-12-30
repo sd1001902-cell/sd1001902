@@ -20,6 +20,7 @@ module.exports=({once,before,after})=>{
   }`);
   before('if(G.dgId===\'night\')ntDistrictCast(G,list,vis);','  if(G.pine)PineRender.actors(c,G,list,vis);');
   before('if(k===41){rqProp(c,G,o,Z);continue}','    if(k===42&&G.pine){PineRender.prop(c,G,o);continue}');
+  before('khSuCanvas.front(c,G,Z);','  if(G.pine?.zone==="pine")PineRender.woodNotes(c,G);');
   after('drawUnit(c, G, o, al, t, dt, o===P?selfMark:null);','      if(G.pine)PineRender.water(c,G,o,al);');
   once('if (G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120))','if (!G.pine && G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120))');
   once('s: Z, a: o.face, walk: 0, mv: 0, t: t + o.ph','s: Z, a: o.face, walk: o.pineWalk?t*13:0, mv: o.pineWalk?1:0, t: t + o.ph');

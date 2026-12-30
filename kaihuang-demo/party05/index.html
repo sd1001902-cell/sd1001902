@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="56db31ab29a6">
+<meta name="kh-ver" content="e4ff7ff22d5d">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -58978,6 +58978,7 @@ else { const l = (p.big ? 22 : 16) * Z, dx = Math.cos(ang), dy = Math.sin(ang); 
 }
 if(crownAerie.active(G))crownAerie.paint(c,G,G.byId[G.crownClimb.id],G.crownFallen||G.night,true);
 if(G.crown&&crownSiege.active(G))crownSiege.paint(c,G,G.byId[G.crownClimb.id],true);
+  if(G.pine?.zone==="pine")PineRender.woodNotes(c,G);
 khSuCanvas.front(c,G,Z);
 khOrCanvas.front(c,G,Z);
 if(!trailUnder)khSkillTrails(c,G,Z,al,false);
@@ -59308,7 +59309,41 @@ if(aim?.alive&&aim.combat&&!aim.reset){
 left=Math.max(left,SAFE.l+116-w-(aim.x-x)*z);
 top=Math.max(top,95-h-(aim.y-y)*KY*z)
 }
-return [dx-clamp(dx-left,0,shift),dy-clamp(dy-top,0,lift)]
+const wantX=dx-clamp(dx-left,0,shift),wantY=dy-clamp(dy-top,0,lift);
+const buttons=[...HUD.btn,HUD.cyc,HUD.buff,pot],targets=[];
+for(const e of g.units){
+if(e.team!==1||!e.alive||e.reset||e.def.sunk||e.kind==='boss'||e.fly||e.swal>0||
+(g.pull&&!e.combat)||e.x<=x||dist(g.player,e)>=550)continue;
+targets.push([w+(e.x-x)*z,h+((e.y-y)*KY-uz(e))*z])
+}
+let bestX=wantX,bestY=wantY,cost=(HUD.btn[0].r*2+16)**2;
+function fit(row){
+const bands=[];
+for(const [px,py] of targets)for(const b of buttons){
+const r=b.r+8,v=Math.max(0,Math.abs(py+row+4.5-b.y)-4.5);
+if(v>=r||px+dx<b.x-r||px+Math.min(dx,left)>b.x+r)continue;
+const half=Math.sqrt(r*r-v*v),mid=b.x-px;
+bands.push([mid-half,mid+half])
+}
+function consider(a,b){
+if(a>b)return;
+const col=clamp(wantX,a,b),d=(col-wantX)**2+(row-wantY)**2;
+if(d<cost){bestX=col;bestY=row;cost=d}
+}
+let lo=Math.min(dx,left);
+for(const [a,b] of bands.sort((a,b)=>a[0]-b[0])){
+consider(lo,Math.min(a,dx));lo=Math.max(lo,b);
+if(lo>dx)return
+}
+consider(lo,dx)
+}
+fit(wantY);
+if(cost>0){
+const ceiling=Math.min(dy,top);
+for(const row of [ceiling,dy,wantY-14,wantY+14,wantY-28,wantY+28])
+if(row>=ceiling&&row<=dy&&(row-wantY)**2<cost)fit(row)
+}
+return [bestX,bestY]
 }
 function khSampleFocus(g,x,y,fx,fy,z,mode=khRaidLens(g),focus) {
 if (!mode||khRaidCut(g)||mode==='dragon'&&khSampleChoice(g)==='wide')return [fx,fy];
@@ -108301,13 +108336,22 @@ clearContext();
 if(msg)toast(msg)
 }
 function suggest(g,n,line=null){
-if(context&&context===HUD.ctxOn&&context.g===g&&context.node===n&&context.line===line&&context.bite===!!line?.biting&&n)return;
+if(context&&context===HUD.ctxOn&&context.node===n&&context.line===line&&context.bite===!!line?.biting&&ongoing(g,context))return;
 clearContext();
 if(!n||HUD.ctxOn)return;
 const s=line&&!line.biting?'等漂 · 点此收线':(line?'提竿':names[n.skill])+' · '+itemOf(n).name;
-const a={g,node:n,line,bite:!!line?.biting,s,fn:()=>{
-if(a===HUD.ctxOn&&usable(g)&&khEco.nodes(g).includes(n)&&(!line||job===line))begin(g,n)
-}};
+const a={g,ch:CH,ui:UI_T,suspend:khSuspendedAt,node:n,line,bite:!!line?.biting,s,
+keepGather(scene){
+if(scene!==g||context!==a||!ongoing(g,a)||!khEco.nodes(g).includes(n))return null;
+if(line)return job===line&&ongoing(g,line)&&!interrupted(g,line)&&a.bite===!!line.biting?a:null;
+if(job||moving(g)||blocked(g)||range(g.player,n)>radius(n.skill))return null;
+const b=khEco.read(CH).gather;
+return reason(b,n,now(b))?null:a
+},
+fn(){
+if(a===HUD.ctxOn&&ongoing(g,a)&&khEco.nodes(g).includes(n)&&(!line||job===line))begin(g,n)
+}
+};
 HUD.ctxOn=context=a
 }
 function begin(g,n){
@@ -108389,6 +108433,12 @@ function motion(g){
 const a=job||skinFX||reeled;
 return a&&a.g===g&&a.ch===CH?a.motion:null
 }
+function paintNote(c,g,skill,paint){
+const a=g.pine?.nativeArt;
+if(skill==='wood'&&a?.woodNotes&&a.ready&&!a.battle&&!g.player.combat&&!g.zones?.length)
+a.woodNotes.push(paint);
+else paint(c)
+}
 function draw(c,g){
 if(job&&!ongoing(g,job))stop();
 if(reeled&&!ongoing(g,reeled))reeled=null;
@@ -108431,7 +108481,7 @@ else seal(c,n.skill,x,y,s*.73);
 c.globalAlpha=1;
 if(near&&!job&&(!low||have)){
 const label=ready?itemOf(n).name:have?'需'+grades[n.tier-1]+names[n.skill]:'未学'+names[n.skill];
-txt(c,label,x,y-s*.57-6,'600 12px '+FONT,ready?ink[n.skill]:'#c8bca9','center',3)
+paintNote(c,g,n.skill,ctx=>txt(ctx,label,x,y-s*.57-6,'600 12px '+FONT,ready?ink[n.skill]:'#c8bca9','center',3))
 }
 }
 if(tree&&!job){
@@ -108451,10 +108501,13 @@ if(!low||art?.activity){
 const [tx,ty]=W2S(job.x+job.dx,job.y+job.dy);
 job.motion=art?.action?.(c,job.skill,x,y-18*z,58*z,job.elapsed,{x:tx,y:ty,total:job.total})
 }
-rr(c,x-58,top-12,116,26,5);c.fillStyle='#181411ea';c.fill();
-txt(c,names[job.skill]+' · '+itemOf(job).name,x,top-2,'600 13px '+FONTS,'#f8dfae','center');
-c.fillStyle='#574937';c.fillRect(x-52,top+7,104,3);
-c.fillStyle=col;c.fillRect(x-52,top+7,104*job.elapsed/job.total,3)
+const label=names[job.skill]+' · '+itemOf(job).name,progress=job.elapsed/job.total;
+paintNote(c,g,job.skill,ctx=>{
+rr(ctx,x-58,top-12,116,26,5);ctx.fillStyle='#181411ea';ctx.fill();
+txt(ctx,label,x,top-2,'600 13px '+FONTS,'#f8dfae','center');
+ctx.fillStyle='#574937';ctx.fillRect(x-52,top+7,104,3);
+ctx.fillStyle=col;ctx.fillRect(x-52,top+7,104*progress,3)
+})
 }
 c.restore()
 }
@@ -123094,7 +123147,7 @@ function pineScene(g){
   // 地块四边均烘了 96 的延展，留出手指和姓名的空间，给震屏再留 12。
   Object.assign(SCENE,{kind:'field',key:d.zone,g:null,tile:null,tint:null,props:[],
     lim:{x0:-84*d.K,x1:(w+84)*d.K,y0:-84*d.KY,y1:(h+84)*d.KY}});
-  d.nativeArt={people:[],props:[],ready:false};
+  d.nativeArt={people:[],props:[],ready:false,woodNotes:d.zone==='pine'?[]:null};
   if(typeof Image!=='undefined'){PineView.prime(d.p,d.zone);DArt.preload(d.zone)}
 }
 const PineRender=(()=>{
@@ -123108,6 +123161,7 @@ const PineRender=(()=>{
     cam.k=a.sx;cam.ky=a.sy;cam.x=-a.ox/a.sx;cam.y=-a.oy/a.sy;
     const x=cam.x,y=cam.y,w=LW/a.sx,h=LH/a.sy,p=d.p;
     a.people.length=a.props.length=0;
+    if(a.woodNotes)a.woodNotes.length=0;
     const hollow=d.zone==='hollow',small=hollow?HollowLand.image():DArt.preload(d.zone),m=DT.maps[d.zone],waste=d.zone==='waste';
     const detailed=PineView.ready(d.zone);
     a.ready=true;
@@ -123187,6 +123241,16 @@ const PineRender=(()=>{
     else PineView.paint(c,item.o,d,item.opacity);
     c.restore()
   }
+  // 仅接收本帧的松木文字和进度。树桩、角色和挥斧动画仍按原有纵深绘制。
+  function woodNotes(c,g){
+    const notes=g.pine.nativeArt.woodNotes;
+    if(!notes?.length)return;
+    c.save();
+    try{
+      c.textBaseline='middle';
+      for(const paint of notes)paint(c)
+    }finally{notes.length=0;c.restore()}
+  }
   function water(c,g,u,al){
     if(!u.alive||g.pine.zone==='hollow')return;
     const d=g.pine,x=lerp(u.px,u.x,al)/d.K,y=lerp(u.py,u.y,al)/d.KY;
@@ -123234,7 +123298,7 @@ const PineRender=(()=>{
       c.restore()
     }
   }
-  return {terrain,resident,actors,prop,water,marks}
+  return {terrain,resident,actors,prop,water,woodNotes,marks}
 })();
 
 // 原版战斗界面直接读取 HUD.map、HUD.track、HUD.mark、HUD.ctxOn。
@@ -123332,7 +123396,8 @@ function pineUI(g){
       const last=Journey.previous();HUD.mark=null;
       HUD.track=[{txt:last?'继续探索 · '+last:'选择探索地点',done:false},{txt:last?'点此前往':'打开世界地图',done:false}]
     }
-    HUD.ctxOn=context(pl.alive?d.controls():[]);
+    // 章节追踪与画面不一定同帧刷新。章节优先，空位只保留仍有效的已显示采集键。
+    HUD.ctxOn=context(pl.alive?d.controls():[])||HUD.ctxOn?.keepGather?.(g)||null;
     HUD.xp=ch.lv>=LV_CAP?null:{fr:ch.xp/xpNeed(ch.lv)};
     HUD.dotMenu=hasDot();
     tip=pl.alive?(d.guideEnd>d.t?d.guideText:q.hint||'').replace('左上角任务','右上角任务').replace('左侧任务','右上角任务'):'';
