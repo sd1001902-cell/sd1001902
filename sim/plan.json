@@ -1,5 +1,5 @@
 {
-"title": "全面测试 level2-r2,perf-o2",
+"title": "全面测试 raid-cq1,perf-x2",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,146 +8,185 @@
 },
 "tasks": [
 {
-"name": "level2-r2__g-ruins",
-"kind": "py",
-"file": "level2-r2/gate.py",
-"args": [
-"ruins"
+"name": "raid-cq1__youdu_N_T0_0",
+"kind": "raw",
+"js": [
+"q_raid-cq1_rdz.js"
 ],
-"sec": 90,
+"arg": {
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T0",
+"xp": 0,
+"heroic": false,
+"pace": "standard",
+"order": "std",
+"i": 0,
+"route": "clear",
+"cup": 0
+},
+"sec": 118,
+"ver": "n"
+},
+{
+"name": "raid-cq1__youdu_N_T1_0",
+"kind": "raw",
+"js": [
+"q_raid-cq1_rdz.js"
+],
+"arg": {
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T1",
+"xp": 4,
+"heroic": false,
+"pace": "standard",
+"order": "std",
+"i": 0,
+"route": "clear",
+"cup": 1
+},
+"sec": 118,
+"ver": "n"
+},
+{
+"name": "raid-cq1__youdu_H_T1_0",
+"kind": "raw",
+"js": [
+"q_raid-cq1_rdz.js"
+],
+"arg": {
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T1",
+"xp": 0,
+"heroic": true,
+"pace": "standard",
+"order": "std",
+"i": 0,
+"route": "clear",
+"cup": 1
+},
+"sec": 118,
+"ver": "n"
+},
+{
+"name": "raid-cq1__youdu_H_H1_0",
+"kind": "raw",
+"js": [
+"q_raid-cq1_rdz.js"
+],
+"arg": {
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "H1",
+"xp": 4,
+"heroic": true,
+"pace": "standard",
+"order": "std",
+"i": 0,
+"route": "clear",
+"cup": 1
+},
+"sec": 118,
+"ver": "n"
+},
+{
+"name": "raid-cq1__youdu_H_T2O_0",
+"kind": "raw",
+"js": [
+"q_raid-cq1_rdz.js"
+],
+"arg": {
+"dg": "youdu",
+"cls": "warrior",
+"ti": 0,
+"gear": "T2O",
+"xp": 11,
+"heroic": true,
+"pace": "standard",
+"order": "std",
+"i": 0,
+"route": "clear",
+"cup": 1
+},
+"sec": 118,
+"ver": "n"
+},
+{
+"name": "raid-cq1__tianqing_N_T1_0",
+"kind": "raw",
+"js": [
+"q_raid-cq1_rdz.js"
+],
+"arg": {
+"dg": "tianqing",
+"cls": "warrior",
+"ti": 0,
+"gear": "T1",
+"xp": 11,
+"heroic": false,
+"pace": "standard",
+"order": "std",
+"i": 0,
+"route": "clear",
+"cup": 1
+},
+"sec": 118,
+"ver": "n"
+},
+{
+"name": "raid-cq1__tianqing_N_T2_0",
+"kind": "raw",
+"js": [
+"q_raid-cq1_rdz.js"
+],
+"arg": {
+"dg": "tianqing",
+"cls": "warrior",
+"ti": 0,
+"gear": "T2",
+"xp": 0,
+"heroic": false,
+"pace": "standard",
+"order": "std",
+"i": 0,
+"route": "clear",
+"cup": 1
+},
+"sec": 118,
+"ver": "n"
+},
+{
+"name": "perf-x2__o_0",
+"kind": "py",
+"file": "perf-x2/miss.py",
+"args": [
+"one",
+"youshan"
+],
+"sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-r2"
+"KH_JOB": "perf-x2"
 }
 },
 {
-"name": "level2-r2__g-xiong",
+"name": "perf-x2__f_0",
 "kind": "py",
-"file": "level2-r2/gate.py",
+"file": "perf-x2/miss.py",
 "args": [
-"xiong"
+"flap",
+"ks_xiong"
 ],
-"sec": 90,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-r2"
-}
-},
-{
-"name": "level2-r2__g-xuangong",
-"kind": "py",
-"file": "level2-r2/gate.py",
-"args": [
-"xuangong"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-r2"
-}
-},
-{
-"name": "level2-r2__g-liubo",
-"kind": "py",
-"file": "level2-r2/gate.py",
-"args": [
-"liubo"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-r2"
-}
-},
-{
-"name": "level2-r2__g-tiangui",
-"kind": "py",
-"file": "level2-r2/gate.py",
-"args": [
-"tiangui"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-r2"
-}
-},
-{
-"name": "level2-r2__beast",
-"kind": "py",
-"file": "level2-r2/ev2.py",
-"args": [
-"beast"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-r2"
-}
-},
-{
-"name": "level2-r2__pages",
-"kind": "py",
-"file": "level2-r2/ev2.py",
-"args": [
-"pages"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-r2"
-}
-},
-{
-"name": "level2-r2__fly",
-"kind": "py",
-"file": "level2-r2/ev2.py",
-"args": [
-"fly"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-r2"
-}
-},
-{
-"name": "level2-r2__e-pages",
-"kind": "py",
-"file": "level2-r2/edge.py",
-"args": [
-"pages"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-r2"
-}
-},
-{
-"name": "perf-o2__w_2",
-"kind": "py",
-"file": "perf-o2/walkoff.py",
-"args": [
-"ks_liubo,ks_tiangui"
-],
-"sec": 145,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-o2"
-}
-},
-{
-"name": "perf-o2__w_3",
-"kind": "py",
-"file": "perf-o2/walkoff.py",
-"args": [
-"night,tianqing"
-],
-"sec": 145,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-o2"
+"KH_JOB": "perf-x2"
 }
 }
 ]
