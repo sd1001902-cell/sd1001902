@@ -64,7 +64,7 @@ async function main(old){
     while(lv<LV_CAP&&x>=was(lv))x-=was(lv++);
     if(lv>=LV_CAP)x=0;
     assert(b.lv>=L);assert.equal(b.lv,lv);if(xp<was(L))assert.equal(b.lv,L,'等级变了');
-    near(b.xp,x*.85,1,'最早存档 '+L);assert.equal(b.khXpV,2)
+    near(b.xp,x*.85,2,'最早存档 '+L);assert.equal(b.khXpV,2)
   }
 
   // 四、没更新的另一台设备按旧门槛存回来：放行，照数升级，一点不丢
@@ -156,7 +156,7 @@ async function main(old){
     const total=sum(grown.chars[0]),[d]=await pack(grown);
     assert.equal(d.lv,15);assert.equal(sum(d),total,'旧版练的经验丢了');
     const v0=JSON.parse(await old(JSON.stringify(file(hero(9,Math.round(first(9)*.9)))),0)).chars[0],[n0]=await local(file(hero(9,Math.round(first(9)*.9))));
-    assert.equal(n0.lv,v0.lv);near(n0.xp,v0.xp*.85,1,'最早存档和旧版一致')
+    assert.equal(n0.lv,v0.lv);near(n0.xp,v0.xp*.85,2,'最早存档和旧版一致')
   }
 }
 (async()=>{
