@@ -27,7 +27,7 @@ KhPosts.define('zhuolu',(()=>{
          packs:at('g02',[1176,474],[1288,414],[1032,462],[1288,534],[1112,558],[1208,330],[1016,366],[1432,438],[1112,654])},
         {id:'zhushui6',k:'boss',mob:'huier',name:'灰耳',t:'击败灰耳',at:['g02',1450,342],lv:32,x:22}],
        gift:{gold:100,gear:'weapon',pot:2}}]},
-    {id:'yinma',name:'饮马滩',zone:'zhuolu',lv:[32.5,34.5],npc:{name:'阿骆',title:'马倌',cls:'warrior',race:'human',at:['g05',560,190]},bg:'camp',
+    {id:'yinma',name:'饮马滩',zone:'zhuolu',lv:[32.5,34.5],npc:{name:'阿骆',title:'马倌',cls:'hunter',race:'human',at:['g05',560,190]},bg:'camp',
      next:'滩上稳了。顺着东边大路一直往北，到猿栖涧找青藤。',
      waves:[
       {say:'商队在河滩上掉了盐袋，赤鬣孟槐守着南边草地。先打退它们，再把盐袋捡回来。',done:'盐一袋没少。这条护腿给你。',

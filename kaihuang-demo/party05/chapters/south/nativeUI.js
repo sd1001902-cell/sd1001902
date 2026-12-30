@@ -42,7 +42,7 @@ function pineUI(g){
     if(mapImage.naturalWidth)c.drawImage(mapImage,m.x,m.y,m.w,m.h)
   }
   function returning(){
-    return Capital.active()&&d.ch.lv>=10&&!d.trip
+    return Capital.active()&&!d.trip&&(d.ch.lv>=10||!!Journey.previous())
   }
   // 点任务栏带路，赶路时再点同一项停下。
   function taskTap(p){

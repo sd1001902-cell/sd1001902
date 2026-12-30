@@ -2,7 +2,7 @@
    at 写 [地点号, x, y]，是那张底图上的像素，出了底图也认。打怪和采集另有几项可写可不写：
    r:[横,竖] 怪窝或采集点散开多远（世界坐标），wet:1 只摆在水里、0 只摆在岸上，精英的 hp / pow 是血量和攻击的倍数。 */
 KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡，去幽都山',s:'20 级开放'},posts:[
-  {id:'ferry',name:'长桥渡口',zone:'bridge',lv:[10,12.5],npc:{name:'巡桥人',cls:'warrior',race:'human',at:['bridge',236,190]},bg:'boat',
+  {id:'ferry',name:'长桥渡口',zone:'bridge',lv:[10,12.5],npc:{name:'巡桥人',cls:'paladin',race:'human',at:['bridge',236,190]},bg:'boat',
    next:'渡口清静了。往东北走就是听雨村，村里的阿蘅正缺帮手。',
    waves:[
     {say:'桥西的草坡让灌灌和羬羊占了，过路的车都翻了。打退它们，把掉在路边的货箱捡回来。',done:'车又能走了。这双靴子耐水，你穿着正好。',
@@ -39,7 +39,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'rain5',k:'kill',mobs:['lushu'],n:10,t:'猎杀鹿蜀',at:['village',1570,700],r:[430,330],wet:0,lv:14},
       {id:'rain6',k:'boss',mob:'fuzhu',name:'四角夫诸',t:'击败四角夫诸',at:['village',1800,990],hp:2.3,pow:.8,lv:14}],
      gift:{gold:130,gear:'ring',pot:2}}]},
-  {id:'grove',name:'黑竹林',zone:'bamboo',lv:[14.5,16.5],npc:{name:'伐竹人',cls:'warrior',race:'zhong',at:['bamboo',199,161]},bg:'camp',
+  {id:'grove',name:'黑竹林',zone:'bamboo',lv:[14.5,16.5],npc:{name:'伐竹人',cls:'rogue',race:'zhong',at:['bamboo',199,161]},bg:'camp',
    next:'竹林归我们了。往西过湖，黑水关的关尉正招人守关。',
    waves:[
     {say:'竹林南口有类和举父，扔石头砸人。先打退它们，再帮我捡几根砍好的竹子。',done:'好身手。这条护腿厚实，进林子不怕扎。',
