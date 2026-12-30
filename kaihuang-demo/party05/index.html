@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="1b99790aff99">
+<meta name="kh-ver" content="05f855a087a1">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -83090,7 +83090,7 @@ C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面�
 ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。怪多时按住技能键往外拖，准星压到哪只怪身上，松手就打哪只，拖回来就取消。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启主修爆发。'],
 ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
 G?.pine ? ['mark','任务','点小地图下方的任务','头顶有「！」的人发任务，「？」是可以交了。点右上角任务自动带路，拖动左侧即可接手。'] : 
-['mark','任务','找头顶有「！」的人','找头顶「！」的人接任务。点右上角的任务自动带路，头顶变「？」就回去交。'],
+['mark','任务','点任务文字带路','头顶有「！」的人发任务。点右上角的任务自动带路，靠近后点下方的按键。'],
 ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
 ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 G）')+'。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
 ];
@@ -128900,7 +128900,7 @@ const QPosts=(()=>{
  /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，推摇杆只是暂停，走远了或再点一下任务就放手。 */
  function walk(to,label,stop,then){
   if(near(G.player,to)<=stop+4&&(stop<40||QGeo.clear(G.player.x,G.player.y,to.x,to.y))){then?.();return true}
-  const ok=QL.nav(to,label,stop,then);
+  const ok=QL.nav(to,label,stop,then||null);
   G.ql.leadAt=G.t+(ok?.4:1.6);
   if(!ok)shake();
   return ok

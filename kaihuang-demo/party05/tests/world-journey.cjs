@@ -150,7 +150,7 @@ async function run(){
   const names=staff.map(n=>n.name);
   assert.equal(new Set(names).size,10,'服务人员名称必须唯一');
   assert.equal(new Set(staff.map(n=>n.person)).size,10,'服务人员姓名不得重复');
-  const locals=d.story.residents().filter(n=>n.name&&!n.station);
+  const locals=d.quest.residents().filter(n=>n.name&&!n.station);
   assert(!locals.some(n=>names.includes(n.name)),'街区居民不应重复广场名牌');
   const points=DT.maps[d.zone].points,west=d.zone==='bell';
   const districts=west?['鸣锣台','星刻碑','巡守营']:['演武台','誓石台','战鼓营'];

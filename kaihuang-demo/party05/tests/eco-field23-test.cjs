@@ -60,18 +60,20 @@ async function run(){
    const mat=new Set();
    const tasks=[];
    if(G.ql){
-     for(let i=0;i<QStory.names.length;i++)for(const z of QStory.steps(i)){
-       if((z.area==='sub')!==G.ql.sub)continue;
-       const p=G.ql.sub?QDeep.point(z.room,z.x,z.y):QL.smooth(z.area,z.x,z.y);
-       tasks.push({...p,n:z.label})
-     }
-     for(const t of QWild.list())if(t.pt&&(t.area==='sub')===G.ql.sub)tasks.push({...t.pt,n:t.n});
+     // 据点里要点的位置：发任务的人、探路的终点、地上捡的东西。水下是六件旧物和首领的记号。
      if(!G.ql.sub){
-       // 尚未选择的支线也要保留互动位置。
-       for(const [area,u,v,n] of [['fog',616,296,'手绞盘'],['snake',212,331,'蛇蜕'],['pass',715,212,'水桶'],['pass',658,229,'渡口'],['bamboo',147,316,'桥板'],['shoal',151,233,'鱼苗']]){
-         tasks.push({...QL.smooth(area,u,v),n})
+       for(const post of KhPosts.book('qing').posts)tasks.push({...QL.smooth(...post.npc.at),n:post.npc.name});
+       for(const {job} of QPosts.all){
+         if(job.k==='look')tasks.push({...QL.smooth(...job.at),n:job.t});
+         if(job.k==='pick')for(const p of QPosts.spots(job))tasks.push({...p,n:job.t})
        }
      }
+   }
+   // 站在采集点上，潜水的按键（捡旧物、挑战首领、下水）不能跳出来抢。
+   if(G.ql){
+     const p=G.player,x=p.x,y=p.y;
+     for(const n of list){p.x=n.x;p.y=n.y;const b=QDive.button(p);assert(G.ql.sub?b[0].startsWith('浮出'):!b,n.id+' '+b)}
+     p.x=x;p.y=y
    }
    for(const n of list){
      const {id,skill,tier,x,y,dx,dy}=n;
