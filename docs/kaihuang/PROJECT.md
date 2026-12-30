@@ -5,16 +5,18 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`13c9241c`](https://github.com/sd1001902-cell/sd1001902/commit/13c9241c89175ae7e3be446a3ff90fcff0a6d142)。05 入口最近改动 [`13c9241c`](https://github.com/sd1001902-cell/sd1001902/commit/13c9241c89175ae7e3be446a3ff90fcff0a6d142)，文件哈希 `69c5e64f0b65c48a87d1738c0747e227c7f17d66`。
+最近游戏提交 2026-12-30 · [`ee6d92ce`](https://github.com/sd1001902-cell/sd1001902/commit/ee6d92ce2fb7c25a69336702ce15d4832159e252)。05 入口最近改动 [`ee6d92ce`](https://github.com/sd1001902-cell/sd1001902/commit/ee6d92ce2fb7c25a69336702ce15d4832159e252)，文件哈希 `95f613dd0d23153683e1a41caf9bb5524583cae7`。
 
-05 源码共 665 个文件（含图片），按目录列出数量。
+05 源码共 679 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 30](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 36](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 41](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 39](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 战斗中可查看掉落，按角色保存自动拾取偏好，保留旧档默认行为和首领分装。分类背包独立开发，专项组主动反馈。
+本次设计记录 · 合入双五选二、导师、制品拍卖与分类背包。接入五门动作与怪物死亡姿态，保留独立拾取开关。图纸另行接续。
 <!-- /kh:auto -->
 
 ## 市集与生产 · 后续决定
+
+专项组直接答复用户，跨组依赖、冲突和验收版本由总控统一协调。音乐组负责全部配乐与音效。连续采集和自动拾取需结合实际背景音乐、战斗音与触发频率检查听感。
 
 图纸规则更新。初级拜师传授，其余 45 种配方需要达到熟练度并消耗对应图纸逐张学习。多余图纸可交易。详见[来源与职责](team/DECISIONS.md)。本地 `ce0b376ffe69` 仍为改造前的 60 项配方目录。
 
