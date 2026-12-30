@@ -1,5 +1,5 @@
 {
-"title": "全面测试 hero-5a,mobs-fz3",
+"title": "全面测试 pad-c1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,258 +8,83 @@
 },
 "tasks": [
 {
-"name": "hero-5a__wet_war",
+"name": "pad-c1__v1_16_0-focal",
 "kind": "py",
-"file": "hero-5a/j_wet.py",
+"file": "pad-c1/compat.py",
 "args": [
-"warrior",
-"male",
-"T2",
-"2",
-"seal"
+"v1.16.0-focal",
+"1180",
+"820"
 ],
-"sec": 120,
+"sec": 175,
+"limit": 1200,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-5a"
+"KH_JOB": "pad-c1"
 }
 },
 {
-"name": "hero-5a__wet_pal",
+"name": "pad-c1__v1_22_0-focal",
 "kind": "py",
-"file": "hero-5a/j_wet.py",
+"file": "pad-c1/compat.py",
 "args": [
-"paladin",
-"female",
-"T3",
-"0",
-"star"
+"v1.22.0-focal",
+"1180",
+"820"
 ],
-"sec": 120,
+"sec": 175,
+"limit": 1200,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-5a"
+"KH_JOB": "pad-c1"
 }
 },
 {
-"name": "hero-5a__wet_hun",
+"name": "pad-c1__v1_25_0-focal",
 "kind": "py",
-"file": "hero-5a/j_wet.py",
+"file": "pad-c1/compat.py",
 "args": [
-"hunter",
-"male",
-"T1",
-"0",
-"seal"
+"v1.25.0-focal",
+"1180",
+"820"
 ],
-"sec": 120,
+"sec": 175,
+"limit": 1200,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-5a"
+"KH_JOB": "pad-c1"
 }
 },
 {
-"name": "hero-5a__wet_rog",
+"name": "pad-c1__v1_32_0-jammy",
 "kind": "py",
-"file": "hero-5a/j_wet.py",
+"file": "pad-c1/compat.py",
 "args": [
-"rogue",
-"female",
-"T3",
-"1",
-"seal"
+"v1.32.0-jammy",
+"852",
+"393"
 ],
-"sec": 120,
+"sec": 175,
+"limit": 1200,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-5a"
+"KH_JOB": "pad-c1"
 }
 },
 {
-"name": "hero-5a__wet_pri",
+"name": "pad-c1__v1_39_0-jammy",
 "kind": "py",
-"file": "hero-5a/j_wet.py",
+"file": "pad-c1/compat.py",
 "args": [
-"priest",
-"male",
-"T3",
-"0",
-"star"
+"v1.39.0-jammy",
+"1180",
+"820"
 ],
-"sec": 120,
+"sec": 175,
+"limit": 1200,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-5a"
-}
-},
-{
-"name": "hero-5a__wet_mag",
-"kind": "py",
-"file": "hero-5a/j_wet.py",
-"args": [
-"mage",
-"female",
-"T3",
-"4",
-"seal"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-5a"
-}
-},
-{
-"name": "mobs-fz3__gudiao",
-"kind": "py",
-"file": "mobs-fz3/fz.py",
-"args": [
-"xuangong",
-"gudiao",
-"0",
-"120",
-"1"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-fz3"
-}
-},
-{
-"name": "mobs-fz3__jiuweihu",
-"kind": "py",
-"file": "mobs-fz3/fz.py",
-"args": [
-"xuangong",
-"jiuweihu",
-"0",
-"120",
-"3"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-fz3"
-}
-},
-{
-"name": "mobs-fz3__yayu",
-"kind": "py",
-"file": "mobs-fz3/fz.py",
-"args": [
-"xuangong",
-"yayu",
-"0",
-"120",
-"4"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-fz3"
-}
-},
-{
-"name": "mobs-fz3__kui",
-"kind": "py",
-"file": "mobs-fz3/fz.py",
-"args": [
-"liubo",
-"kui",
-"0",
-"120",
-"1"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-fz3"
-}
-},
-{
-"name": "mobs-fz3__daxie",
-"kind": "py",
-"file": "mobs-fz3/fz.py",
-"args": [
-"liubo",
-"daxie",
-"0",
-"120",
-"3"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-fz3"
-}
-},
-{
-"name": "mobs-fz3__kun",
-"kind": "py",
-"file": "mobs-fz3/fz.py",
-"args": [
-"liubo",
-"kun",
-"0",
-"120",
-"4"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-fz3"
-}
-},
-{
-"name": "mobs-fz3__tg_dashe",
-"kind": "py",
-"file": "mobs-fz3/fz.py",
-"args": [
-"tiangui",
-"tg_dashe",
-"0",
-"120",
-"1"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-fz3"
-}
-},
-{
-"name": "mobs-fz3__tg_longchi",
-"kind": "py",
-"file": "mobs-fz3/fz.py",
-"args": [
-"tiangui",
-"tg_longchi",
-"0",
-"120",
-"3"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-fz3"
-}
-},
-{
-"name": "mobs-fz3__tg_jiufeng",
-"kind": "py",
-"file": "mobs-fz3/fz.py",
-"args": [
-"tiangui",
-"tg_jiufeng",
-"0",
-"120",
-"4"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-fz3"
+"KH_JOB": "pad-c1"
 }
 }
 ]
