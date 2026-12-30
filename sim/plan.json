@@ -1,193 +1,108 @@
 {
-"title": "全面测试 raid-cq1,perf-x2",
-"shards": 2,
+"title": "全面测试 post-suite1,post-lvl1",
+"shards": 14,
 "versions": {
 "n": {
-"ref": "cdc49ef9"
+"ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 }
 },
 "tasks": [
 {
-"name": "raid-cq1__youdu_N_T0_0",
-"kind": "raw",
-"js": [
-"q_raid-cq1_rdz.js"
-],
-"arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "T0",
-"xp": 0,
-"heroic": false,
-"pace": "standard",
-"order": "std",
-"i": 0,
-"route": "clear",
-"cup": 0
-},
-"sec": 118,
+"name": "post-suite1__all",
+"kind": "test",
+"sec": 11000,
 "ver": "n"
 },
 {
-"name": "raid-cq1__youdu_N_T1_0",
-"kind": "raw",
-"js": [
-"q_raid-cq1_rdz.js"
-],
-"arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "T1",
-"xp": 4,
-"heroic": false,
-"pace": "standard",
-"order": "std",
-"i": 0,
-"route": "clear",
-"cup": 1
-},
-"sec": 118,
-"ver": "n"
-},
-{
-"name": "raid-cq1__youdu_H_T1_0",
-"kind": "raw",
-"js": [
-"q_raid-cq1_rdz.js"
-],
-"arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "T1",
-"xp": 0,
-"heroic": true,
-"pace": "standard",
-"order": "std",
-"i": 0,
-"route": "clear",
-"cup": 1
-},
-"sec": 118,
-"ver": "n"
-},
-{
-"name": "raid-cq1__youdu_H_H1_0",
-"kind": "raw",
-"js": [
-"q_raid-cq1_rdz.js"
-],
-"arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "H1",
-"xp": 4,
-"heroic": true,
-"pace": "standard",
-"order": "std",
-"i": 0,
-"route": "clear",
-"cup": 1
-},
-"sec": 118,
-"ver": "n"
-},
-{
-"name": "raid-cq1__youdu_H_T2O_0",
-"kind": "raw",
-"js": [
-"q_raid-cq1_rdz.js"
-],
-"arg": {
-"dg": "youdu",
-"cls": "warrior",
-"ti": 0,
-"gear": "T2O",
-"xp": 11,
-"heroic": true,
-"pace": "standard",
-"order": "std",
-"i": 0,
-"route": "clear",
-"cup": 1
-},
-"sec": 118,
-"ver": "n"
-},
-{
-"name": "raid-cq1__tianqing_N_T1_0",
-"kind": "raw",
-"js": [
-"q_raid-cq1_rdz.js"
-],
-"arg": {
-"dg": "tianqing",
-"cls": "warrior",
-"ti": 0,
-"gear": "T1",
-"xp": 11,
-"heroic": false,
-"pace": "standard",
-"order": "std",
-"i": 0,
-"route": "clear",
-"cup": 1
-},
-"sec": 118,
-"ver": "n"
-},
-{
-"name": "raid-cq1__tianqing_N_T2_0",
-"kind": "raw",
-"js": [
-"q_raid-cq1_rdz.js"
-],
-"arg": {
-"dg": "tianqing",
-"cls": "warrior",
-"ti": 0,
-"gear": "T2",
-"xp": 0,
-"heroic": false,
-"pace": "standard",
-"order": "std",
-"i": 0,
-"route": "clear",
-"cup": 1
-},
-"sec": 118,
-"ver": "n"
-},
-{
-"name": "perf-x2__o_0",
-"kind": "py",
-"file": "perf-x2/miss.py",
+"name": "post-lvl1__warrior_seal",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
 "args": [
-"one",
-"youshan"
+"index.html",
+"warrior",
+"5019",
+"seal"
 ],
-"sec": 140,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-x2"
-}
+"sec": 1100,
+"ver": "n"
 },
 {
-"name": "perf-x2__f_0",
-"kind": "py",
-"file": "perf-x2/miss.py",
+"name": "post-lvl1__hunter_star",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
 "args": [
-"flap",
-"ks_xiong"
+"index.html",
+"hunter",
+"5019",
+"star"
 ],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-x2"
-}
+"sec": 1100,
+"ver": "n"
+},
+{
+"name": "post-lvl1__mage_seal",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"mage",
+"5019",
+"seal"
+],
+"sec": 1100,
+"ver": "n"
+},
+{
+"name": "post-lvl1__paladin_star",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"paladin",
+"5019",
+"star"
+],
+"sec": 1100,
+"ver": "n"
+},
+{
+"name": "post-lvl1__rogue_seal",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"rogue",
+"5019",
+"seal"
+],
+"sec": 1100,
+"ver": "n"
+},
+{
+"name": "post-lvl1__priest_star",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"priest",
+"5019",
+"star"
+],
+"sec": 1100,
+"ver": "n"
+},
+{
+"name": "post-lvl1__warlock_seal",
+"kind": "cmd",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"5019",
+"seal"
+],
+"sec": 1100,
+"ver": "n"
 }
 ]
 }
