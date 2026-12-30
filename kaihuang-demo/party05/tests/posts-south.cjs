@@ -1,5 +1,5 @@
 'use strict';
-// node tests/posts-south.cjs [index.html] [seal|star|old|map|all] [职业]
+// node tests/posts-south.cjs [index.html] [map|old|well|seal|star|all] [职业]
 // 第一章据点任务，不开画面跑完全程：建角色 → 接 → 打 → 采 → 交 → 换据点 → 到遗迹门前。再测旧档进图对号入座。
 // 真战斗时钟、真寻路、真掉落。窗口一律点大按钮，相当于玩家只点任务栏。
 const {run}=require('./posts-lib.cjs')(process.argv[2]);
@@ -7,6 +7,10 @@ const what=process.argv[3]||'all',cls=process.argv[4]||'warrior';
 /* 坐标核对：人、怪窝、采集点、精英都要走得到、看得见、不挤在一起。 */
 function map(){
   const seen=new Set(),rows=[];
+  boot();SND_ON=false;popup=()=>{};
+  const cache={},nodes=z=>cache[z]??=(()=>{
+    const c=newChar(z==='peach'?'star':'seal',z==='peach'?FAC.star.races[0]:FAC.seal.races[0],'warrior','采');c.lv=10;assert(addChar(c));CH=c;South.enter(z);
+    const d=G.pine,out=khEco.nodes(G).filter(n=>n.skill!=='skin').map(n=>({x:n.x/d.K,y:n.y/d.KY}));South.leave();G=null;return out})();
   for(const fac of ['seal','star']){
     const ch=newChar(fac,FAC[fac].races[0],'warrior','甲');
     for(const P of KhPosts.chain('south',ch)){
@@ -27,6 +31,8 @@ function map(){
           for(const q of j.packs)ok(at(q),j.id,4);
           const gap=Math.min(...j.packs.flatMap((a,i)=>j.packs.slice(i+1).map(b=>Math.hypot(a[0]-b[0],a[1]-b[1]))));
           const near=Math.min(...j.packs.map(q=>dDist(at(q),npc)));
+          const calm=Math.min(...nodes(z).flatMap(n=>j.packs.map(q=>dDist(at(q),n))));
+          assert(calm>=36,j.id+' 怪窝压着钓鱼采矿的地方 '+calm);
           assert(gap>=25&&near>=95,j.id+' 太挤或离人太近 '+gap+' '+near);
           rows.push([P.name,j.t,j.packs.length+' 只','间距 '+Math.round(gap),'离人 '+Math.round(near)])
         }
@@ -80,7 +86,7 @@ async function chapter({fac,cls,seed}){
       if(G.player.alive&&!d.trip&&!busy){
         if(v.phase==='offer'||v.phase==='turnin'||v.at?.k==='dungeon'||stand>6){H().go();stand=0}
       }
-      if(v.phase==='work'&&v.at.k==='dungeon'&&d.controls().some(a=>a.id==='ruins'))done=true;
+      if(v.phase==='work'&&v.at.k==='dungeon'&&dDist(d.p,DT.maps.waste.points.ruins)<23){assert(ch.lv>=8,'到门前还不到 8 级：'+ch.lv);assert(d.controls().some(a=>a.id==='ruins'),'门口没有进入遗迹');done=true}
       if(clock()-since>150)throw Error('卡住 '+JSON.stringify([key,d.zone,Math.round(d.p.x),Math.round(d.p.y),d.quest.target()?.at,ch.lv,G.player.hp,d.trip?.zone,busy,G.auto,SCREEN,d.quest.lines()]));
       if(!G.auto)khSetMode(2);
       const n=HUD.track;if(!n.length||n.some(r=>/undefined|NaN/.test(r.txt)))throw Error('任务栏坏了 '+JSON.stringify(n))
@@ -93,9 +99,18 @@ async function chapter({fac,cls,seed}){
     if(frame%120===0){for(let j=0;j<6;j++)await Promise.resolve();assert(!KH_FAULT.open)}
   }
   assert(done,'没走到遗迹门前');
+  const secs=clock(),lvl=ch.lv+'+'+Math.round(ch.xp/xpNeed(ch.lv)*100)+'%',kills=ch.kills;
+  // 打通两趟后回去交，第一章走完，任务栏指向北桥。
+  KhPosts.clear('ruins');KhPosts.clear('ruins');
+  assert.equal(KhPosts.view('south',ch).phase,'turnin');
+  const gold=ch.gold;H().go();
+  for(let i=0;i<60/TICK&&KhPosts.view('south',ch).phase!=='end';i++){const g=G;NOW+=TICK;tickG(g);metaEvents();g.ev.length=0;if(g.pine?.pendingExit)PineField.finishRoute(g.pine)}
+  assert.equal(KhPosts.view('south',ch).phase,'end');assert(ch.gold>=gold+300);
+  G.pine.fresh=0;G.pine.ui.tracker();assert.equal(HUD.track[0].txt,'过北桥，去青岚泽');
+  H().go();assert.equal(G.pine.trip?.at,'toMarsh');G.pine.stop();
   assert(KhPosts.check(ch.posts));
   assert.equal(khCheckImport(JSON.parse(khSerialize(SAVE)))&&1,1);
-  return {rows:log,秒:clock(),等级:ch.lv+'+'+Math.round(ch.xp/xpNeed(ch.lv)*100)+'%',杀怪:ch.kills,倒下:feet,窗口:talks.length}
+  return {rows:log,秒:secs,等级:lvl,杀怪:kills,倒下:feet,窗口:talks.length}
 }
 /* 旧档：按等级对到据点，等级金币装备不动，没领的旧奖励补一次，再进不重发。 */
 function old(){
@@ -136,9 +151,33 @@ function old(){
   }
   return out
 }
+/* 井下：7 级才看得到入口，两件小事做完当场给奖，只给一次，上来还在原地。 */
+function well(){
+  boot();SND_ON=false;popup=()=>{};
+  const ch=newChar('seal','human','warrior','下井');ch.lv=6;assert(addChar(ch));South.enter('waste',Hollow.rim());
+  const seen=()=>G.pine.controls().map(a=>a.id);
+  assert(!seen().includes('descend'),'6 级不该能下');
+  ch.lv=7;assert(seen().includes('descend'),'7 级没有下井按键 '+seen());
+  G.pine.headless=true;G.pine.controls().find(a=>a.id==='descend').act();
+  return Promise.resolve().then(()=>{}).then(()=>{
+    const d=G?.pine||South.field();
+    assert.equal(d.zone,'hollow');
+    const h=d.state.hollow,xp=()=>ch.lv*1e6+ch.xp;
+    assert.equal(d.quest.lines()[0].txt,'倒悬星河');assert.equal(d.quest.goals().length,2);
+    let was=xp();d.quest.tick(.1);assert.equal(xp(),was);
+    Object.assign(h,{basket:1,boat:1,gift:1});d.quest.tick(.1);assert(xp()>was,'做完没给经验');
+    was=xp();d.quest.tick(.1);assert.equal(xp(),was,'给了两次');
+    Object.assign(h,{hunts:3,mirror:1,boss:1,chart:1});d.quest.tick(.1);assert(xp()>was);
+    assert.equal(d.quest.info().id,'well');
+    d.change('waste',Hollow.rim());assert(dDist(d.p,Hollow.rim())<1);
+    assert.equal(KhPosts.view('south',ch).post.id,'river');
+    return '井下两件小事通过'
+  })
+}
 (async()=>{
   if(what==='all'||what==='map')console.table(run(map));
   if(what==='all'||what==='old')console.log(run(old).join('\n'));
+  if(what==='all'||what==='well')console.log(await run(well));
   for(const fac of ['seal','star'])if(what==='all'||what===fac){
     const r=await run(chapter,{fac,cls,seed:+(process.argv[5]||5019)});
     console.log(fac,cls,'全程 '+r.秒+' 秒　到门前 '+r.等级+' 级　打怪 '+r.杀怪+'　窗口 '+r.窗口);console.table(r.rows);

@@ -1,98 +1,99 @@
 /* 第一章：1–10 级。村子一处，陨星荒原三处，最后去星陨遗迹。两个阵营只有出生的村子不同。
    写法见 README.md。改字和数量就改这里，不用动别的。
-   packs 是怪窝，spots 是采集点，都是 [x,y] 脚底坐标，核对过走得到、不被树和屋顶挡住。at 的地点名在 south/posts.js 的 SouthPlaces。 */
+   packs 是怪窝，spots 是采集点，都是 [x,y] 脚底坐标，核对过走得到、不被树和屋顶挡住。at 的地点名在 south/posts.js 的 SouthPlaces。
+   x 按实跑调过：村子出来 3 级多，落星驿 5 级半，枯河床 7 级半，进副本前 9.3 级上下。改了数量记得跑 tests/posts-south.cjs。 */
 KhPosts.define('south',(()=>{
   const waste=scout=>[
-    {id:'camp',name:'落星驿',zone:'waste',lv:[3,5],npc:{name:scout.name,title:'斥候',cls:'hunter',race:scout.race,at:'npcCamp'},bg:'crate',
+    {id:'camp',name:'落星驿',zone:'waste',lv:[3,5],npc:{name:scout.name,title:'斥候',cls:'hunter',race:scout.race,at:'npcCamp'},bg:'camp',
      next:'北边枯河床的人在喊，说盗墓贼把井口占了。你过去看看。',
      waves:[
       {say:'狼群堵了西边的路，东边草甸的山膏又拱翻了车。清一清，路上的货箱顺手捡回来。',done:'路通了。这双护腿你穿着，好走远路。',
        jobs:[
-        {id:'camp1',k:'kill',mobs:['wolf','juru'],n:8,t:'猎杀猲狙、狙如',lv:3,
+        {id:'camp1',k:'kill',mobs:['wolf','juru'],n:10,t:'猎杀猲狙、狙如',lv:3,x:.85,
          packs:[[641,1074],[578,1060],[620,1011],[515,1046],[557,997],[683,1018],[536,1109],[704,1088],[494,983]]},
-        {id:'camp2',k:'kill',mobs:['boar','zhuru'],n:8,t:'猎杀山膏、朱獳',lv:4,
+        {id:'camp2',k:'kill',mobs:['boar','zhuru'],n:10,t:'猎杀山膏、朱獳',lv:4,x:.85,
          packs:[[1551,1161],[1600,1119],[1537,1098],[1649,1161],[1488,1140],[1586,1056],[1600,1203],[1474,1077],[1502,1203]]},
-        {id:'camp3',k:'pick',icon:'crate',thing:'货箱',n:4,t:'捡回货箱',lv:3,
+        {id:'camp3',k:'pick',icon:'crate',thing:'货箱',n:4,t:'捡回货箱',lv:3,x:1.1,
          spots:[[883,1198],[834,1268],[778,1205],[967,1198],[694,1212],[855,1121],[743,1303]]}],
        gift:{gold:12,gear:'legs'}},
       {say:'那头灰鬃还在狼窝坡。它不倒，狼群明天又回来。',done:'灰鬃倒了！这把家伙是驿里最好的，归你。',
-       jobs:[{id:'camp4',k:'boss',mob:'greymane',name:'灰鬃',t:'击败灰鬃',at:'wolves',lv:5}],
+       jobs:[{id:'camp4',k:'boss',mob:'greymane',name:'灰鬃',t:'击败灰鬃',at:'wolves',lv:5,x:1.7}],
        gift:{gold:20,gear:'weapon',pot:2}}]},
-    {id:'river',name:'枯河床',zone:'waste',lv:[5,7.5],npc:{name:'长庚',title:'河工',cls:'warrior',race:'human',at:'npcRiver'},bg:'crate',
+    {id:'river',name:'枯河床',zone:'waste',lv:[5,7.5],npc:{name:'长庚',title:'河工',cls:'warrior',race:'human',at:'npcRiver'},bg:'stone',
      next:'信徒都退到北边断拱那头了。守桥的阿岳缺人手，你去帮他。',
      waves:[
       {say:'西边坑里的盗墓贼总来抢井，河床里也爬满了水怪。打退他们，再替我敲几块星铁。',done:'井回来了。这件胸甲是用你敲的星铁打的。',
        jobs:[
-        {id:'river1',k:'kill',mobs:['robber','xbow'],n:10,t:'打退盗墓贼',lv:6,
+        {id:'river1',k:'kill',mobs:['robber','xbow'],n:12,t:'打退盗墓贼',lv:6,x:1.15,
          packs:[[622,894],[678,866],[734,838],[678,929],[734,901],[573,936],[657,796],[594,782],[559,831]]},
-        {id:'river2',k:'kill',mobs:['huashe','d_shuima','xingxing'],n:8,t:'清理河床水怪',lv:5,
+        {id:'river2',k:'kill',mobs:['huashe','d_shuima','xingxing'],n:10,t:'清理河床水怪',lv:5,x:1.15,
          packs:[[972,1040],[937,991],[1007,991],[902,1040],[1042,1040],[853,1005],[902,942],[1077,991],[937,1089]]},
-        {id:'river3',k:'pick',icon:'ore',thing:'星铁',n:5,t:'敲下星铁',lv:6,
+        {id:'river3',k:'pick',icon:'ore',thing:'星铁',n:5,t:'敲下星铁',lv:6,x:1.5,
          spots:[[1412,1070],[1356,1035],[1433,1007],[1496,1028],[1335,1098],[1293,1014],[1391,1133]]}],
        gift:{gold:30,gear:'chest'}},
       {say:'东边晶簇地的碎晶怪越长越多，盗墓贼的头子铁钩也还在西边坑里。两个都别放过。',done:'干净利落。戴上这顶盔再往北走。',
        jobs:[
-        {id:'river4',k:'kill',mobs:['shard','cboar','mingshe'],n:8,t:'击碎碎晶怪',lv:7,
-         packs:[[1786,991],[1730,963],[1786,928],[1842,963],[1702,907],[1674,991],[1758,1047],[1646,935],[1842,1026]]},
-        {id:'river5',k:'boss',mob:'hook',name:'铁钩',t:'击败铁钩',at:'pit',lv:7}],
+        {id:'river4',k:'kill',mobs:['shard','cboar','mingshe'],n:12,t:'击碎碎晶怪',lv:7,x:1.15,
+         packs:[[1786,991],[1730,963],[1786,928],[1842,963],[1681,871],[1674,991],[1758,1047],[1646,935],[1842,1026]]},
+        {id:'river5',k:'boss',mob:'hook',name:'铁钩',t:'击败铁钩',at:'pit',lv:7,x:2.3}],
        gift:{gold:40,gear:'head',pot:2}}]},
-    {id:'arch',name:'断拱',zone:'waste',lv:[7.5,9.4],npc:{name:'阿岳',title:'守桥人',cls:'paladin',race:'kuafu',at:'npcArch'},bg:'crate',
+    {id:'arch',name:'断拱',zone:'waste',lv:[7.5,9.4],npc:{name:'阿岳',title:'守桥人',cls:'paladin',race:'kuafu',at:'npcArch'},bg:'arch',
      next:'桥守住了。遗迹的门就在西北边，石生在门口等人组队。',
      waves:[
       {say:'信徒在西边营地里点火，山精趁乱占了东边的路。两边都得打。',done:'火灭了，路也通了。这枚徽记拿好。',
        jobs:[
-        {id:'arch1',k:'kill',mobs:['zealot','hpriest','suanyu'],n:10,t:'击退星骸信徒',lv:7,
-         packs:[[1050,716],[1106,716],[994,716],[1050,660],[994,660],[1106,646],[1078,765],[1141,758],[945,681]]},
-        {id:'arch2',k:'kill',mobs:['xingxing','yonghe','bibi'],n:10,t:'赶走拦路山精',lv:8,
+        {id:'arch1',k:'kill',mobs:['zealot','hpriest','suanyu'],n:12,t:'击退星骸信徒',lv:7,x:1.8,
+         packs:[[1050,716],[1106,716],[994,716],[1050,660],[994,660],[1106,646],[1096,759],[1141,758],[945,681]]},
+        {id:'arch2',k:'kill',mobs:['xingxing','yonghe','bibi'],n:12,t:'赶走拦路山精',lv:8,x:1.8,
          packs:[[1649,615],[1705,643],[1656,678],[1698,580],[1712,706],[1600,650],[1754,608],[1761,671],[1593,587]]}],
        gift:{gold:60,gear:'g_trk_2'}},
       {say:'东北边北汊的水怪在啃桥墩。清完它们，再去北桥看一眼路通了没有。',done:'桥墩保住了。披上这件，进遗迹能挡风。',
        jobs:[
-        {id:'arch3',k:'kill',mobs:['xuangui','shengyu','d_shuima','qitu'],n:10,t:'清理北汊水怪',lv:9,
+        {id:'arch3',k:'kill',mobs:['xuangui','shengyu','d_shuima','qitu'],n:12,t:'清理北汊水怪',lv:9,x:1.8,
          packs:[[1787,362],[1731,348],[1773,306],[1675,334],[1829,313],[1689,390],[1745,404],[1885,313],[1626,362]]},
-        {id:'arch4',k:'look',t:'去北桥看看路',at:'north',lv:9}],
+        {id:'arch4',k:'look',t:'去北桥看看路',at:'north',lv:9,x:.9}],
        gift:{gold:60,gear:'back',pot:2}},
       {say:'最后一个，信徒的头领晶母。它倒了，这边就太平了。',done:'好！这枚戒指是桥上几代人传下来的，你当得起。',
-       jobs:[{id:'arch5',k:'boss',mob:'shardmom',name:'晶母',t:'击败晶母',at:'cult',lv:9}],
+       jobs:[{id:'arch5',k:'boss',mob:'shardmom',name:'晶母',t:'击败晶母',at:'cult',lv:9,x:5,dmgK:.8}],
        gift:{gold:80,gear:'ring'}}]},
-    {id:'ruins',name:'遗迹门前',zone:'waste',lv:[9.4,10],npc:{name:'石生',title:'守门人',cls:'warrior',race:'dwarf',at:'npcRuins'},bg:'crate',
+    {id:'ruins',name:'遗迹门前',zone:'waste',lv:[9.4,10],npc:{name:'石生',title:'守门人',cls:'warrior',race:'dwarf',at:'npcRuins'},bg:'dg-ruins',
      next:'你已经能独当一面了。过了北桥就是青岚泽，那边更热闹。',
      waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒，打一两趟就够你升到十级。',done:'门里终于安静了。这件胸甲，是你该得的。',
        jobs:[{id:'ruins1',k:'dungeon',dg:'ruins',n:2,t:'打通星陨遗迹',at:'ruins',lv:9}],
        gift:{gold:300,gear:'chest',t:4}}]}
   ];
-  return {n:'陨星荒原',from:1,to:10,k:1,end:{t:'过北桥，去青岚泽',s:'10 级开放'},posts:{
-    seal:[{id:'pine',name:'松风村',zone:'pine',lv:[1,3],npc:{name:'海因',title:'守望',cls:'warrior',race:'human',at:'npcHome'},bg:'crate',
+  return {n:'陨星荒原',from:1,to:10,k:3,end:{t:'过北桥，去青岚泽',s:'10 级开放'},posts:{
+    seal:[{id:'pine',name:'松风村',zone:'pine',lv:[1,3],npc:{name:'海因',title:'守望',cls:'warrior',race:'human',at:'npcHome'},bg:'hall',
       next:'村里太平了。往东出村就是落星驿，找老乔，他那边缺人。',
       waves:[
-       {say:'猲狙钻进西边麦田咬人了！去赶走几只，再替朵拉采点止血草。',done:'干得好！这副手套给你，打起来顺手。',
+       {say:'猲狙钻进西边麦田咬人了！去赶走它们，再替朵拉采点止血草。',done:'干得好！这副手套给你，打起来顺手。',
         jobs:[
-         {id:'pine1',k:'kill',mobs:['wolf'],n:5,t:'猎杀猲狙',lv:1,
+         {id:'pine1',k:'kill',mobs:['wolf'],n:8,t:'猎杀猲狙',lv:1,x:.35,
          packs:[[266,392],[217,371],[224,427],[168,350],[259,336],[315,371],[273,448],[210,315]]},
-         {id:'pine2',k:'pick',icon:'herb',thing:'止血草',n:4,t:'采止血草',lv:1,
+         {id:'pine2',k:'pick',icon:'herb',thing:'止血草',n:4,t:'采止血草',lv:1,x:.5,
          spots:[[692,793],[643,786],[608,751],[671,744],[559,758],[636,709],[552,814]]}],
         gift:{gold:5,gear:'hands',pot:3}},
        {say:'过了东边木桥，狼踪坡上全是狙如。领头那只独眼朱獳最凶，一起收拾了。',done:'这下能睡个安稳觉了。换双好鞋再上路。',
         jobs:[
-         {id:'pine3',k:'kill',mobs:['juru'],n:5,t:'猎杀狙如',lv:2,
+         {id:'pine3',k:'kill',mobs:['juru'],n:8,t:'猎杀狙如',lv:2,x:.35,
          packs:[[1216,193],[1188,235],[1139,235],[1111,193],[1230,144],[1097,144],[1265,179],[1083,235]]},
-         {id:'pine4',k:'boss',mob:'zhuru',name:'独眼朱獳',t:'击败独眼朱獳',at:'zhuru',lv:3}],
+         {id:'pine4',k:'boss',mob:'zhuru',name:'独眼朱獳',t:'击败独眼朱獳',at:'zhuru',lv:3,x:.7}],
         gift:{gold:8,gear:'feet',pot:2}}]},...waste({name:'老乔',race:'human'})],
-    star:[{id:'peach',name:'桃溪村',zone:'peach',lv:[1,3],npc:{name:'姜离',title:'听潮楼',cls:'warrior',race:'zhong',at:'npcHome'},bg:'crate',
+    star:[{id:'peach',name:'桃溪村',zone:'peach',lv:[1,3],npc:{name:'姜离',title:'听潮楼',cls:'warrior',race:'zhong',at:'npcHome'},bg:'hall',
       next:'村里太平了。往西出村就是落星驿，找石肩，他那边缺人。',
       waves:[
-       {say:'狙如跳上船咬断了缆绳！去西边桃花渡赶走几只，再替细枝采点桃花。',done:'干得好！这副手套给你，打起来顺手。',
+       {say:'狙如跳上船咬断了缆绳！去西边桃花渡赶走它们，再替细枝采点桃花。',done:'干得好！这副手套给你，打起来顺手。',
         jobs:[
-         {id:'peach1',k:'kill',mobs:['juru'],n:5,t:'猎杀狙如',lv:1,
-         packs:[[799,651],[813,609],[792,567],[757,630],[771,686],[750,581],[764,532],[848,756]]},
-         {id:'peach2',k:'pick',icon:'herb',thing:'桃花',n:4,t:'采桃花',lv:1,
+         {id:'peach1',k:'kill',mobs:['juru'],n:8,t:'猎杀狙如',lv:1,x:.35,
+         packs:[[799,651],[813,609],[792,567],[914,620],[771,686],[750,581],[764,532],[848,756]]},
+         {id:'peach2',k:'pick',icon:'herb',thing:'桃花',n:4,t:'采桃花',lv:1,x:.5,
          spots:[[1071,671],[1085,622],[1043,594],[1085,573],[1127,545],[1176,545],[1197,594]]}],
         gift:{gold:5,gear:'hands',pot:3}},
        {say:'过了河，狐鸣林的獙獙学人哭，骗走了两个孩子。领头的赤尾狌狌最坏。',done:'这下能睡个安稳觉了。换双好鞋再上路。',
         jobs:[
-         {id:'peach3',k:'kill',mobs:['bibi'],n:5,t:'赶走獙獙',lv:2,
-         packs:[[350,311],[301,290],[343,255],[315,206],[266,227],[217,248],[168,269],[224,192]]},
-         {id:'peach4',k:'boss',mob:'xingxing',name:'赤尾狌狌',t:'击败赤尾狌狌',at:'chiwei',lv:3}],
+         {id:'peach3',k:'kill',mobs:['bibi'],n:8,t:'赶走獙獙',lv:2,x:.35,
+         packs:[[350,311],[301,290],[355,186],[315,206],[266,227],[217,248],[168,269],[224,192]]},
+         {id:'peach4',k:'boss',mob:'xingxing',name:'赤尾狌狌',t:'击败赤尾狌狌',at:'chiwei',lv:3,x:.7}],
         gift:{gold:8,gear:'feet',pot:2}}]},...waste({name:'石肩',race:'kuafu'})]
   }}
 })());

@@ -27,7 +27,7 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
   if(hi)for(const k of skills)assert.equal(khEco.get('gather').progress(ch,k).tier,4);
   if(hi)assert(await Ridge.QL.enter('zhuolu',true));
   else{
-    if(zone==='hollow'){South.enter('waste');G.pine.state.story.i=12}
+    if(zone==='hollow'){South.enter('waste');G.pine.state.hollow={seen:1}}
     const m=DT.maps[zone];South.enter(zone,m.points[m.start]);
   }
   if(ride)assert(khSaveRide(G,'horse',true));
@@ -79,10 +79,9 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
   collectArt();
   if(zone==='pine'||zone==='peach'){
     hudMeta();
-    const prior=HUD.ctxOn;
-    assert(prior?.s&&G.pine.controls().some(a=>a.id==='main'));
+    const prior=HUD.ctxOn??={s:'和海因说话',fn(){}};
     khEco.get('gather').draw(document.createElement('canvas').getContext('2d'),G);
-    assert.equal(HUD.ctxOn,prior,'不可占用出生村剧情操作位');
+    assert.equal(HUD.ctxOn,prior,'不可占用和村里人说话的按键');
   }
   if(group==='plain'){
     // 检查整段巡逻（含折返线），覆盖随机出生后的完整巡逻周期。

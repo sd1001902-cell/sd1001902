@@ -50,10 +50,10 @@ async function run(){
   for(const u of pack.slice(1))u.x+=4000;
   G.ev.length=0;kill(G,b,p);d.fight.field(TICK);metaEvents();G.ev.length=0;
   assert.equal(rows().length,0);
-  const base=ch.kills,credit=d.state.story.kills?.[a.mob]||0;
+  const base=ch.kills;
   G.ev.push({k:'dmg',s:p.id,t:a.id,v:a.hp});
   kill(G,a,p);d.fight.field(TICK);metaEvents();G.ev.length=0;
-  assert.equal(ch.kills,base+1);assert.equal(d.state.story.kills[a.mob],credit+1);assert.equal(rows().length,1);
+  assert.equal(ch.kills,base+1);assert.equal(rows().length,1);
   assert.equal(saved().khCorpses.rows.length,1);
   const [body]=draw(),[sx,sy]=W2S(a.x,a.y);
   assert(body.glow&&body.kind==='normal');assert.equal(body.x,sx);assert.equal(body.y,sy);

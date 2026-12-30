@@ -12,8 +12,9 @@ function southSettle(ch){
   if(s.settled)return;
   s.settled=1;
   let n=0;
+  // 这些经验是按减半前的门槛定的，照样折一半。
   const give=(xp,gold,item='',pot=0,from='旧任务补给')=>{
-    n++;gainXp(ch,xp);ch.gold+=gold;
+    n++;gainXp(ch,Math.round(xp/2));ch.gold+=gold;
     if(pot)ch.pot=Math.min(POT_MAX,ch.pot+pot);
     if(item&&ITEM[item])khQuestStore(ch,item,from)
   };
@@ -73,7 +74,7 @@ const SouthPosts=d=>{
     }
     const j=v.at,z=zoneOf(v,j),here=z===d.zone,out={kind:j.k,id:j.id,zone:z};
     if(j.k==='kill'){
-      const pool=here?mobs().map(u=>u.pineActor).filter(a=>!a.story&&!a.sum&&!a.rare&&j.mobs.includes(a.mob)&&!(a.claim&&a.claim!==ch.fac)&&!d.fight.safe(a)):[];
+      const pool=here?mobs().map(u=>u.pineActor).filter(a=>!a.story&&!a.sum&&!a.rare&&j.mobs.includes(a.mob)&&!(a.claim&&a.claim!==ch.fac)&&!(d.zone==='waste'&&d.fight.safe(a))):[];
       const held=pool.find(a=>a.id===lock),best=nearest(pool),a=held&&dist(p,held)<dist(p,best)+30?held:best;
       lock=a?.id||0;
       return {...out,foe:a,at:a?{x:a.x,y:a.y}:nearest(j.packs.map(q=>spot(z,q)))}
@@ -94,7 +95,8 @@ const SouthPosts=d=>{
   /* 走过去。打怪停在射程边上，不一头撞进怪堆。 */
   function go(id){
     if(d.voyage||d.loadingHollow||!d.nativeGame?.player.alive)return false;
-    if(id&&KhPosts.focus(CHAP,ch,id))refresh();
+    refresh();
+    if(id)KhPosts.focus(CHAP,ch,id);
     const t=target();
     if(t.kind==='end'){d.walk(d.zone==='waste'&&ch.lv>=10?'marsh':'waste','toMarsh');return true}
     if(t.zone===d.zone){
@@ -128,16 +130,14 @@ const SouthPosts=d=>{
     if(goal.kind==='npc')talk();
     if(goal.kind==='pick')chain=goal.id
   }
-  /* 计数 */
-  function count(r){
+  /* 计数。飘字用四章共用的 KhPosts.tick，整轮做完它会自己提示回去找谁。 */
+  function count(r,name){
     if(!r)return;
-    const v=KhPosts.view(CHAP,ch);
-    d.fx(p.x,p.y-40,r.job.t+(r.need>1?'　'+r.have+' / '+r.need:'　完成'),'#ffd766');
+    KhPosts.tick(r,name);
     if(r.full)sfx('quest',.7);
-    if(r.all)d.toast('都做完了，回去找'+v.post.npc.name);
     refresh();d.save()
   }
-  const kill=a=>count(a.job?KhPosts.hit(CHAP,ch,a.job):a.story||a.sum?null:KhPosts.kill(CHAP,ch,a.mob));
+  const kill=a=>count(a.job?KhPosts.hit(CHAP,ch,a.job):a.story||a.sum?null:KhPosts.kill(CHAP,ch,a.mob),a.job?a.name:MOB[a.mob].n);
   /* 自动战斗：只打正在找的怪。都做完了、在说话、在采东西就停手。 */
   const prey=()=>KhPosts.prey(CHAP,ch);
   function holding(){
@@ -188,8 +188,9 @@ const SouthPosts=d=>{
     const at=KhPosts.state(CHAP,ch),first=at.i===0&&at.w===0;
     if(first&&v.phase==='offer'&&v.post.zone===d.zone&&!npcNear())return '拖动左侧摇杆，靠近'+v.post.npc.name;
     if(first&&v.phase==='work'&&!s.tips.walk&&!d.trip)return '点右上角任务可带路';
-    if(!s.tips.cast&&v.phase==='work'&&v.at.k==='kill'&&!d.trip&&!battle()){const t=target(v);if(t.foe&&dist(p,t.at)<70)return '点一下它，开打'}
-    return idle>14&&v.phase!=='end'&&!battle()?'点右上角任务，可自动带路':''
+    if(!s.tips.cast&&v.phase==='work'&&v.at.k==='kill'&&!d.trip&&!battle()){const t=target(v);if(d.fight.info().target)return '点亮起的第一招';if(t.foe&&dist(p,t.at)<70)return '点一下它，开打'}
+    if(idle<14||v.phase==='end'||battle())return '';
+    const t=target(v);return t.zone!==d.zone||dist(p,t.at)>70?'点右上角任务，可自动带路':''
   }
   function award(r){
     const notes=[],got=gainXp(ch,r.xp);
@@ -241,7 +242,7 @@ const SouthPosts=d=>{
   function walkTo(goal){if(d.walk(goal.zone,goal.at)&&d.trip)d.trip.goal=goal;return true}
   // 以下两层用屏幕坐标：ground 在人脚下，marks 在人头上。
   // 三处野外据点各生一堆火。
-  const FIRES={waste:[[1226,1000],[1470,668],[1120,478]]};
+  const FIRES={waste:[[1226,1000],[1478,668],[1120,478]]};
   function ground(c){
     const v=now(),Z=VIEW.z;
     for(const [i,q] of (FIRES[d.zone]||[]).entries()){
