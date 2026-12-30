@@ -13,7 +13,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
     {say:'北边芦荡里全是赤鱬和蠃鱼，见船就撞。清掉它们，割几把芦根，顺路看看那条空船。',done:'航道通了。戴上这顶盔，再往湖里走。',
      jobs:[
       {id:'ferry3',k:'kill',mobs:['chiru','luoyu'],n:10,t:'猎杀赤鱬、蠃鱼',at:['reed',400,190],r:[470,330],lv:11},
-      {id:'ferry4',k:'pick',icon:'herb',thing:'芦根',n:5,t:'割芦根',at:['reed',400,215],r:[400,270],wet:0,lv:11},
+      {id:'ferry4',k:'pick',icon:'reed',thing:'芦根',n:5,t:'割芦根',at:['reed',400,215],r:[400,270],wet:0,lv:11},
       {id:'ferry5',k:'look',t:'查看搁浅的空船',at:['reed',571,135],lv:11}],
      gift:{gold:90,gear:'head',pot:2}},
     {say:'镜湖浅滩还有一群鮯鮯鱼，领头的是老龟判木。它一喊，满湖的鱼都来。去把它打倒。',done:'判木也倒了！这把家伙是渡口最好的，归你。',
@@ -45,7 +45,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
     {say:'竹林南口有类和举父，扔石头砸人。先打退它们，再帮我捡几根砍好的竹子。',done:'好身手。这条护腿厚实，进林子不怕扎。',
      jobs:[
       {id:'grove1',k:'kill',mobs:['lei','jufu'],n:10,t:'猎杀类、举父',at:['bamboo',560,545],r:[450,210],wet:0,lv:14},
-      {id:'grove2',k:'pick',icon:'wood',thing:'青竹',n:5,t:'捡回青竹',at:['bamboo',520,240],r:[330,190],wet:0,lv:14}],
+      {id:'grove2',k:'pick',icon:'bamboo',thing:'青竹',n:5,t:'捡回青竹',at:['bamboo',520,240],r:[330,190],wet:0,lv:14}],
      gift:{gold:130,gear:'legs',pot:2}},
     {say:'北坡的诸犍和幽鴳夜里下山偷粮。打掉它们，再往前走走，看看蛇谷口有没有动静。',done:'粮仓保住了。这件披风挡风又挡雨。',
      jobs:[
