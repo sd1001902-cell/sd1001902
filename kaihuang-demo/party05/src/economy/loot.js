@@ -431,7 +431,7 @@ khEco.add('loot',(()=>{
   function rideInfo(id){
     const m=KH_MOUNTS[id];
     return '<div class="khFHeading"><b>'+esc(m.n)+'</b><small>坐骑</small></div>'+
-      '<div class="khFMain">在坐骑页选用，脱战后加速。<br><span class="ok">野外 +60%　副本 +35%</span></div>'+
+      '<div class="khFMain">在坐骑页选用，赶路时加速。<br><span class="ok">野外 +60%　副本 +35%</span></div>'+
       '<div class="khFSource">掉落　'+esc(m.source)+'</div><div class="khFLore">'+esc(m.d)+'</div>'
   }
   function open(g,s,b,failed=false,selected=''){

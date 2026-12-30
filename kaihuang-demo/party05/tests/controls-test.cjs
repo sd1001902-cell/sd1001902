@@ -135,8 +135,12 @@ function run(){
     G.calm=0;eq(khRider(G,p),'horse');eq(khRideSpeed(G,p),1);eq(khRideSpeed(G,bot),1);
     G.khHideMates=true;eq(khRider(G,bot),'');eq(khRider(G,p),'horse');
     G=newField(charStats(CH),CH.fac,345,{zone:'wastes'});khMountSync(G,CH);
-    G.calm=0;eq(khRideSpeed(G,G.player),1);eq(khRider(G,G.player),'horse');
-    G.calm=4;eq(khRideSpeed(G,G.player),1.6)
+    // 野外：怪盯上来追不减速，被打中或自己出手打中才减，三秒没交手又跑起来。挂着的毒不算
+    const q=G.player,m=mkMob(G,'wolf',q.lv,q.x+60,q.y,{});G.units.push(m);engage(G,m,q);G.calm=0;q.hp=q.hpMax=1e7;m.hp=m.hpMax=1e7;
+    verify(m.combat);eq(khRideSpeed(G,q),1.6);eq(khRider(G,q),'horse');
+    dealDmg(G,m,q,30,{phys:1});eq(khRideSpeed(G,q),1);eq(khRider(G,q),'horse');G.t+=3.1;eq(khRideSpeed(G,q),1.6);
+    dealDmg(G,q,m,30,{raw:1,khPeriodic:'bleed'});eq(khRideSpeed(G,q),1.6);
+    dealDmg(G,q,m,30,{raw:1});eq(khRideSpeed(G,q),1);G.t+=3.1;eq(khRideSpeed(G,q),1.6)
   });
   check('竞技场不骑乘，战场接敌及技能后四秒收起坐骑',()=>{
     ready();

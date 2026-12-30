@@ -39,6 +39,8 @@ const KhPosts=(()=>{
   const worth=(chap,j,post)=>{const L=j.lv||post.lv[0];return Math.round(mobXp(L,L)*(j.x??DEFAULT_X[j.k])*(BOOK[chap].k||1))};
   /* 现在走到哪。phase：
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
+  // 副本还没到进门等级。同一轮有别的能做就先指别的。
+  const gated=(ch,j)=>j.k==='dungeon'&&ch.lv<DUNGEON[j.dg].min?DUNGEON[j.dg].min:0;
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
     // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
@@ -58,7 +60,7 @@ const KhPosts=(()=>{
       return {...j,have,need:all,ok:s.on===1&&(have>=all||j.k==='dungeon'&&have>0&&past),worth:worth(chap,j,post)}
     });
     const phase=!s.on?'offer':jobs.every(j=>j.ok)?'turnin':'work';
-    return {chap,phase,post,wave,jobs,n:B.n,at:jobs.find(j=>j.id===s.at&&!j.ok)||jobs.find(j=>!j.ok)||null}
+    return {chap,phase,post,wave,jobs,n:B.n,at:jobs.find(j=>j.id===s.at&&!j.ok)||jobs.find(j=>!j.ok&&!gated(ch,j))||jobs.find(j=>!j.ok)||null}
   }
   // 该往哪走：{who:NPC} 或 {job}
   function goal(v){return v.phase==='offer'||v.phase==='turnin'?{post:v.post,npc:v.post.npc,zone:v.post.zone,at:v.post.npc.at}:v.phase==='work'?{post:v.post,job:v.at,zone:v.at.zone||v.post.zone,at:v.at.at}:null}
@@ -121,7 +123,7 @@ const KhPosts=(()=>{
     const head={txt:(walking?'赶路 · ':'')+P.name,id:'head',head:1};
     if(v.phase==='offer')return [head,{txt:'！找'+P.npc.name+(state(chap,ch).w?'接任务':'，接任务'),id:'npc',mark:'!'}];
     if(v.phase==='turnin')return [head,{txt:'？回去找'+P.npc.name+'交任务',id:'npc',mark:'?',done:true}];
-    return [head,...v.jobs.map(j=>({txt:j.t+(j.need>1?'　'+j.have+' / '+j.need:j.ok?'　已完成':''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
+    return [head,...v.jobs.map(j=>({txt:j.t+(!j.ok&&gated(ch,j)?'　'+gated(ch,j)+' 级开放':j.need>1?'　'+j.have+' / '+j.need:j.ok?'　已完成':''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
   }
   function focus(chap,ch,id){const v=view(chap,ch),j=v.jobs.find(j=>j.id===id&&!j.ok);if(!j)return false;state(chap,ch).at=id;return true}
   /* —— 窗口 —— host 由各章给：
@@ -227,6 +229,8 @@ const KhPosts=(()=>{
   };
   const here=()=>Object.values(HOSTS).find(h=>h.on())||null;
   // 小地图上目标是人的时候画 ！ 或 ？，是别的就返回空，照旧画圈。
+  // 自动战斗问：眼下任务要打哪几种怪。没有打怪任务就是 null。
+  const hunt=()=>{const h=CH&&here();return h?prey(h.chap,CH):null};
   const badge=()=>{const h=CH&&here(),k=h?mark(view(h.chap,CH)):'';return k==='…'?'':k};
   // 存档校验用
   function check(p){
@@ -235,5 +239,5 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
+  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,hunt,badge,check,worth}
 })();

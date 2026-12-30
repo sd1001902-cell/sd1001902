@@ -340,10 +340,18 @@ function rqQuiet(g){
   const q=g.rideQuest;
   return !!q&&(q.phase==='fall'||q.phase==='break'&&g.t-q.at>1.29||q.phase==='crypt'&&g.t-q.at<.48)
 }
+/* 野外骑着赶路，怪在旁边、盯上来追都不减速。被怪打中，或自己出手打中怪，才恢复原速，三秒没再交手就重新跑起来。
+   挂在身上的毒和流血、自己的宠物和异兽打的都不算，不然人跑开了还一直拖着。 */
+const KH_RIDE_HIT=3;
+function khRideBump(g,src,tg,o){
+  if(o.periodic||o.khPeriodic||o.khBeast||o.khFang)return;
+  if(tg===g.player?src?.team===1:src===g.player&&tg.team===1)g.khRideHit=g.t+KH_RIDE_HIT
+}
 function khRideInFight(g){
   if(rqOnFoot(g))return true;
   if(!g)return false;
   if(g.kind==='arena')return true;
+  if(g.kind==='field')return !!(g.khRideHit>g.t||g.boss?.alive&&g.boss.combat||g.player?.combat);
   if(g.kind!=='bg')return !!(g.calm<4||g.seal||g.boss?.alive&&g.boss.combat||g.player?.combat);
   const p=g.player;
   if(!p?.alive||p.cast||p.dash||p.stun>0||p.kb||g.khRideLock>g.t)return true;

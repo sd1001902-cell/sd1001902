@@ -344,6 +344,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (khOrHas(src) || khOrHas(tg)) khOrHit(G, src, tg, d + abs, crit, o);      /* 橙装（combat/orange.js），玩家和电脑队友 */
   if (src?.flags?.khSu2||src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);      /* 团本套装（combat/suits.js） */
   if (tg.team === 0) G.calm = 0;
+  if (G.kind === 'field') khRideBump(G, src, tg, o);
   if (G.t2on && !o.khWeapon) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
   if (tg.hp <= 0 && tg.team===0 && khOrHas(tg) && khOrCall(G, tg, 'lethal', src, d, o) === true) return crit ? -d - 1 : d;      /* 橙装保命（combat/orange.js） */
