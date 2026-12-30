@@ -157,7 +157,7 @@ const PineView=(()=>{
     if(zone!=='pine'){
       if(zone==='waste'){MeteorSurface.draw(c,d,x,y,w,h,pic);ash(c,d,x,y,w,h)}
       c.save();c.lineCap='round';c.strokeStyle=zone==='waste'?'#cbdae1':regional?'#d3ebeb':'#d3fffa';
-      for(const {ax,pts}of P.waters)for(let i=1;i<pts.length;i++){
+      for(const {ax,pts,ford}of P.waters)if(!ford||zone!=='waste')for(let i=1;i<pts.length;i++){
         const [l,a,r,gap]=pts[i-1],[u,b,s]=pts[i];
         if(gap||(ax?x>u+5||x+w<l-5:y>u+5||y+h<l-5))continue;
         const n=Math.ceil((u-l)/(d.weak?7:3));

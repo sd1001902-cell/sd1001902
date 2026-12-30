@@ -246,7 +246,7 @@ function PineFight(d,g,K) {
       eachSkillBar(ch,lvLearn);
       const post=DT.snap(zone,x,y),pos=pickSpawn(post,0,0,16,true),h=hero(ch,pos,false,'rival');
       h.rival=h.enemy=true;h.protect=0;h.pause=d.t+2;h.u.def={art:['human','plain']};h.u.threat={};
-      h.next=d.t+3;h.patrol=[pos,pickSpawn(post,60,18,16,true),pickSpawn(post,-52,30,16,true),...mobs.filter(m=>m.lv>=7&&dDist(m.home,pos)<174).map(m=>m.home)];
+      h.next=d.t+3;h.patrol=[pos,pickSpawn(post,60,18,16,true),pickSpawn(post,-52,30,16,true),...mobs.filter(m=>m.lv>=7&&m.lv<=lv+1&&dDist(m.home,pos)<174).map(m=>m.home)];
       h.patrolIndex=0;rivals.push(h);warStatus(h)
     }
     rares()
@@ -257,7 +257,7 @@ function PineFight(d,g,K) {
     for(let i=0;i<a.cnt;i++){
       const angle=e.face+Math.PI+(i-(a.cnt-1)/2)*1.15;
       const at=pickSpawn(parent,Math.cos(angle)*37,Math.sin(angle)*24);
-      const child=spawn({id:a.mob,area:parent.area,lv:e.lv,at,story:parent.story,sumBy:e.id,hpK:a.hpK});
+      const child=spawn({id:a.mob,area:parent.area,lv:e.lv,at,story:parent.story,sumBy:e.id,hpK:a.hpK,dmgK:parent.spec.dmgK});
       child.sum=true;child.tag=parent.tag;
       const u=child.u;u.sumBy=e.id;u.idx=i;u.stun=.9;u.prio=2;
       const tg=index[e.target]||player;
