@@ -1,143 +1,193 @@
 {
-"title": "全面测试 post-qing-1",
-"shards": 2,
+"title": "全面测试 post-ui-1",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-qing-1_me": {
-"ref": "9ea82bb6d930b3d45483ce728588842c67140dd1"
+"post-ui-1_me": {
+"ref": "762313a422cdcefd7633e1d1eabbfb48e9522439"
 }
 },
 "tasks": [
 {
-"name": "post-qing-1__run_warrior",
-"kind": "cmd",
-"ver": "post-qing-1_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"warrior"
-],
-"sec": 300
-},
-{
-"name": "post-qing-1__run_paladin",
-"kind": "cmd",
-"ver": "post-qing-1_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"paladin"
-],
-"sec": 300
-},
-{
-"name": "post-qing-1__run_priest",
-"kind": "cmd",
-"ver": "post-qing-1_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"priest"
-],
-"sec": 300
-},
-{
-"name": "post-qing-1__run_rogue",
-"kind": "cmd",
-"ver": "post-qing-1_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"rogue"
-],
-"sec": 300
-},
-{
-"name": "post-qing-1__run_hunter",
-"kind": "cmd",
-"ver": "post-qing-1_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"hunter"
-],
-"sec": 300
-},
-{
-"name": "post-qing-1__run_mage",
-"kind": "cmd",
-"ver": "post-qing-1_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"mage"
-],
-"sec": 300
-},
-{
-"name": "post-qing-1__run_warlock",
-"kind": "cmd",
-"ver": "post-qing-1_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"warlock"
-],
-"sec": 300
-},
-{
-"name": "post-qing-1__s844",
+"name": "post-ui-1__win_0_seal",
 "kind": "py",
-"ver": "post-qing-1_me",
-"file": "post-qing-1/qshot.py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
 "args": [
-"844",
-"390"
+"0",
+"seal",
+"win"
 ],
-"sec": 300,
+"sec": 200,
 "env": {
-"KH_JOB": "post-qing-1"
+"KH_JOB": "post-ui-1"
 }
 },
 {
-"name": "post-qing-1__s568",
+"name": "post-ui-1__win_0_star",
 "kind": "py",
-"ver": "post-qing-1_me",
-"file": "post-qing-1/qshot.py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
 "args": [
-"568",
-"320"
+"0",
+"star",
+"win"
 ],
-"sec": 300,
+"sec": 200,
 "env": {
-"KH_JOB": "post-qing-1"
+"KH_JOB": "post-ui-1"
 }
 },
 {
-"name": "post-qing-1__s1180",
+"name": "post-ui-1__win_1_seal",
 "kind": "py",
-"ver": "post-qing-1_me",
-"file": "post-qing-1/qshot.py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
 "args": [
-"1180",
-"820"
+"1",
+"seal",
+"win"
 ],
-"sec": 300,
+"sec": 200,
 "env": {
-"KH_JOB": "post-qing-1"
+"KH_JOB": "post-ui-1"
 }
 },
 {
-"name": "post-qing-1__touch",
+"name": "post-ui-1__win_1_star",
 "kind": "py",
-"ver": "post-qing-1_me",
-"file": "post-qing-1/qtouch.py",
-"args": [],
-"sec": 240,
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
+"args": [
+"1",
+"star",
+"win"
+],
+"sec": 200,
 "env": {
-"KH_JOB": "post-qing-1"
+"KH_JOB": "post-ui-1"
+}
+},
+{
+"name": "post-ui-1__win_2_seal",
+"kind": "py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
+"args": [
+"2",
+"seal",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-1"
+}
+},
+{
+"name": "post-ui-1__win_2_star",
+"kind": "py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
+"args": [
+"2",
+"star",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-1"
+}
+},
+{
+"name": "post-ui-1__hud_0_seal",
+"kind": "py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
+"args": [
+"0",
+"seal",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-1"
+}
+},
+{
+"name": "post-ui-1__hud_0_star",
+"kind": "py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
+"args": [
+"0",
+"star",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-1"
+}
+},
+{
+"name": "post-ui-1__hud_1_seal",
+"kind": "py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
+"args": [
+"1",
+"seal",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-1"
+}
+},
+{
+"name": "post-ui-1__hud_1_star",
+"kind": "py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
+"args": [
+"1",
+"star",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-1"
+}
+},
+{
+"name": "post-ui-1__hud_2_seal",
+"kind": "py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
+"args": [
+"2",
+"seal",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-1"
+}
+},
+{
+"name": "post-ui-1__hud_2_star",
+"kind": "py",
+"ver": "post-ui-1_me",
+"file": "post-ui-1/shots.py",
+"args": [
+"2",
+"star",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-1"
 }
 }
 ]
