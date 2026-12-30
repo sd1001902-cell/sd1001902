@@ -1,5 +1,5 @@
 {
-"title": "全面测试 field2-6a,text-c1",
+"title": "全面测试 level1-x1,field1-m1,level2-edge2",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,117 +8,217 @@
 },
 "tasks": [
 {
-"name": "field2-6a__still",
 "kind": "py",
-"file": "field2-6a/still.py",
-"args": [],
-"sec": 100,
+"file": "level1-x1/p5.py",
+"name": "level1-x1__home_seal",
+"args": [
+"home",
+"seal",
+"mage",
+"0"
+],
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-6a"
+"KH_JOB": "level1-x1"
 }
 },
 {
-"name": "field2-6a__fw_mage",
 "kind": "py",
-"file": "field2-6a/fw.py",
+"file": "level1-x1/p5.py",
+"name": "level1-x1__enemy_seal",
 "args": [
-"mage"
+"enemy",
+"seal",
+"mage",
+"0"
 ],
-"sec": 80,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-6a"
+"KH_JOB": "level1-x1"
 }
 },
 {
-"name": "field2-6a__fw_warrior",
 "kind": "py",
-"file": "field2-6a/fw.py",
+"file": "level1-x1/p5.py",
+"name": "level1-x1__offline_seal",
 "args": [
-"warrior"
+"offline",
+"seal",
+"mage",
+"0"
 ],
-"sec": 80,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-6a"
+"KH_JOB": "level1-x1"
 }
 },
 {
-"name": "field2-6a__fw_hunter",
 "kind": "py",
-"file": "field2-6a/fw.py",
+"file": "level1-x1/p5.py",
+"name": "level1-x1__bg_seal",
 "args": [
-"hunter"
+"bg",
+"seal",
+"hunter",
+"0"
 ],
-"sec": 80,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-6a"
+"KH_JOB": "level1-x1"
 }
 },
 {
-"name": "text-c1__coll",
+"name": "field1-m1__map_pine",
 "kind": "py",
-"file": "text-c1/tx.py",
+"file": "field1-m1/misc.py",
 "args": [
-"coll",
-"844",
-"390",
-"2"
+"map",
+"pine"
 ],
-"sec": 200,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c1"
+"KH_JOB": "field1-m1"
 }
 },
 {
-"name": "text-c1__mount",
+"name": "field1-m1__map_peach",
 "kind": "py",
-"file": "text-c1/tx.py",
+"file": "field1-m1/misc.py",
 "args": [
-"mount,market,gift,dress,vanity",
-"844",
-"390",
-"2"
+"map",
+"peach"
 ],
-"sec": 200,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c1"
+"KH_JOB": "field1-m1"
 }
 },
 {
-"name": "text-c1__stone",
+"name": "field1-m1__map_bell",
 "kind": "py",
-"file": "text-c1/tx.py",
+"file": "field1-m1/misc.py",
 "args": [
-"stone",
-"844",
-"390",
-"2"
+"map",
+"bell"
 ],
-"sec": 200,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c1"
+"KH_JOB": "field1-m1"
 }
 },
 {
-"name": "text-c1__dg",
+"name": "field1-m1__map_sun",
 "kind": "py",
-"file": "text-c1/tx.py",
+"file": "field1-m1/misc.py",
 "args": [
-"dungeon,arena,battle,world,region",
-"844",
-"390",
-"2"
+"map",
+"sun"
 ],
-"sec": 200,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c1"
+"KH_JOB": "field1-m1"
+}
+},
+{
+"name": "field1-m1__map_waste",
+"kind": "py",
+"file": "field1-m1/misc.py",
+"args": [
+"map",
+"waste"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-m1"
+}
+},
+{
+"name": "field1-m1__map_hollow",
+"kind": "py",
+"file": "field1-m1/misc.py",
+"args": [
+"map",
+"hollow"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-m1"
+}
+},
+{
+"name": "field1-m1__map_hollowo",
+"kind": "py",
+"file": "field1-m1/misc.py",
+"args": [
+"map",
+"hollow+"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-m1"
+}
+},
+{
+"name": "level2-edge2__people",
+"kind": "py",
+"file": "level2-edge2/edge2.py",
+"args": [
+"people"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-edge2"
+}
+},
+{
+"name": "level2-edge2__deer",
+"kind": "py",
+"file": "level2-edge2/edge2.py",
+"args": [
+"deer"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-edge2"
+}
+},
+{
+"name": "level2-edge2__elite",
+"kind": "py",
+"file": "level2-edge2/edge2.py",
+"args": [
+"elite"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-edge2"
+}
+},
+{
+"name": "level2-edge2__gate",
+"kind": "py",
+"file": "level2-edge2/edge2.py",
+"args": [
+"gate"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-edge2"
 }
 }
 ]
