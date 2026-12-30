@@ -1,5 +1,5 @@
 {
-"title": "全面测试 field1-q1a,perf-o1",
+"title": "全面测试 level2-r2,perf-o2",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,131 +8,146 @@
 },
 "tasks": [
 {
-"name": "field1-q1a__pmain",
+"name": "level2-r2__g-ruins",
 "kind": "py",
-"file": "field1-q1a/props.py",
+"file": "level2-r2/gate.py",
 "args": [
-"pine",
-"goal",
-"[{\"i\": 0, \"part\": 0, \"name\": \"第0步\"}, {\"i\": 0, \"part\": 1, \"name\": \"第0步后\"}, {\"i\": 1, \"part\": 0, \"name\": \"第1步\"}, {\"i\": 1, \"part\": 1, \"name\": \"第1步后\"}, {\"i\": 2, \"part\": 0, \"name\": \"第2步\"}, {\"i\": 2, \"part\": 1, \"name\": \"第2步后\"}, {\"i\": 3, \"part\": 0, \"name\": \"第3步\"}, {\"i\": 3, \"part\": 1, \"name\": \"第3步后\"}, {\"i\": 4, \"part\": 0, \"name\": \"第4步\"}, {\"i\": 4, \"part\": 1, \"name\": \"第4步后\"}, {\"i\": 5, \"part\": 0, \"name\": \"第5步\"}, {\"i\": 5, \"part\": 1, \"name\": \"第5步后\"}]",
-"seal",
-"pmain"
+"ruins"
 ],
-"sec": 110,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-q1a"
+"KH_JOB": "level2-r2"
 }
 },
 {
-"name": "field1-q1a__pall1",
+"name": "level2-r2__g-xiong",
 "kind": "py",
-"file": "field1-q1a/props.py",
+"file": "level2-r2/gate.py",
 "args": [
-"pine",
-"goal",
-"[{\"i\": 21, \"all\": 0, \"steps\": {\"herbs\": 1}, \"name\": \"herbs1\"}]",
-"seal",
-"pall1"
+"xiong"
 ],
-"sec": 110,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-q1a"
+"KH_JOB": "level2-r2"
 }
 },
 {
-"name": "field1-q1a__eside",
+"name": "level2-r2__g-xuangong",
 "kind": "py",
-"file": "field1-q1a/props.py",
+"file": "level2-r2/gate.py",
 "args": [
-"peach",
-"all",
-"[{\"i\": 21, \"all\": 1, \"found\": 2, \"days\": 1, \"name\": \"支线1\"}]",
-"star",
-"eside"
+"xuangong"
 ],
-"sec": 120,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-q1a"
+"KH_JOB": "level2-r2"
 }
 },
 {
-"name": "field1-q1a__sall0",
+"name": "level2-r2__g-liubo",
 "kind": "py",
-"file": "field1-q1a/props.py",
+"file": "level2-r2/gate.py",
 "args": [
-"sun",
-"all",
-"[{\"i\": 21, \"all\": 0, \"found\": 1, \"name\": \"支线0\"}]",
-"star",
-"sall0"
+"liubo"
 ],
-"sec": 140,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-q1a"
+"KH_JOB": "level2-r2"
 }
 },
 {
-"name": "field1-q1a__wmain2",
+"name": "level2-r2__g-tiangui",
 "kind": "py",
-"file": "field1-q1a/props.py",
+"file": "level2-r2/gate.py",
 "args": [
-"waste",
-"goal",
-"[{\"i\": 13, \"part\": 1, \"name\": \"第13步后\", \"branch\": \"pit\"}, {\"i\": 14, \"part\": 0, \"name\": \"第14步\", \"branch\": \"pit\"}, {\"i\": 14, \"part\": 1, \"name\": \"第14步后\", \"branch\": \"pit\"}, {\"i\": 15, \"part\": 0, \"name\": \"第15步\", \"branch\": \"pit\"}, {\"i\": 15, \"part\": 1, \"name\": \"第15步后\", \"branch\": \"pit\"}, {\"i\": 16, \"part\": 0, \"name\": \"第16步\", \"branch\": \"pit\"}, {\"i\": 16, \"part\": 1, \"name\": \"第16步后\", \"branch\": \"pit\"}, {\"i\": 17, \"part\": 0, \"name\": \"第17步\", \"branch\": \"pit\"}, {\"i\": 17, \"part\": 1, \"name\": \"第17步后\", \"branch\": \"pit\"}, {\"i\": 18, \"part\": 0, \"name\": \"第18步\", \"branch\": \"pit\"}, {\"i\": 18, \"part\": 1, \"name\": \"第18步后\", \"branch\": \"pit\"}, {\"i\": 19, \"part\": 0, \"name\": \"第19步\", \"branch\": \"pit\"}, {\"i\": 19, \"part\": 1, \"name\": \"第19步后\", \"branch\": \"pit\"}, {\"i\": 20, \"part\": 0, \"name\": \"第20步\", \"branch\": \"pit\"}, {\"i\": 20, \"part\": 1, \"name\": \"第20步后\", \"branch\": \"pit\"}]",
-"seal",
-"wmain2"
+"tiangui"
 ],
-"sec": 110,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-q1a"
+"KH_JOB": "level2-r2"
 }
 },
 {
-"name": "field1-q1a__wside1",
+"name": "level2-r2__beast",
 "kind": "py",
-"file": "field1-q1a/props.py",
+"file": "level2-r2/ev2.py",
 "args": [
-"waste",
-"all",
-"[{\"i\": 21, \"all\": 1, \"found\": 2, \"days\": 1, \"name\": \"支线1\"}]",
-"seal",
-"wside1"
+"beast"
 ],
-"sec": 170,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-q1a"
+"KH_JOB": "level2-r2"
 }
 },
 {
-"name": "perf-o1__w_0",
+"name": "level2-r2__pages",
 "kind": "py",
-"file": "perf-o1/walkoff.py",
+"file": "level2-r2/ev2.py",
 "args": [
-"waste1,m_bridge"
+"pages"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-r2"
+}
+},
+{
+"name": "level2-r2__fly",
+"kind": "py",
+"file": "level2-r2/ev2.py",
+"args": [
+"fly"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-r2"
+}
+},
+{
+"name": "level2-r2__e-pages",
+"kind": "py",
+"file": "level2-r2/edge.py",
+"args": [
+"pages"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-r2"
+}
+},
+{
+"name": "perf-o2__w_2",
+"kind": "py",
+"file": "perf-o2/walkoff.py",
+"args": [
+"ks_liubo,ks_tiangui"
 ],
 "sec": 145,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-o1"
+"KH_JOB": "perf-o2"
 }
 },
 {
-"name": "perf-o1__w_1",
+"name": "perf-o2__w_3",
 "kind": "py",
-"file": "perf-o1/walkoff.py",
+"file": "perf-o2/walkoff.py",
 "args": [
-"g08,ks_xiong"
+"night,tianqing"
 ],
 "sec": 145,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-o1"
+"KH_JOB": "perf-o2"
 }
 }
 ]
