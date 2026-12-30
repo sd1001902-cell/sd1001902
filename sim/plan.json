@@ -1,150 +1,1059 @@
 {
-"title": "全面测试 post-rev1-7",
-"shards": 4,
+"title": "全面测试 post-qing-6",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-rev1-7_me": {
-"ref": "d38b830cd3e6de4ba887ae120b450836fb07164a"
+"post-qing-6_me": {
+"ref": "7fb29543b9e6b3c74df0c5dbf1bbc5d9c26f5bb8"
 }
 },
 "tasks": [
 {
-"name": "post-rev1-7__a1",
-"kind": "py",
-"ver": "post-rev1-7_me",
-"file": "post-rev1-7/play.py",
+"name": "post-qing-6__q_warrior_seal_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
 "args": [
-"a1",
-"south",
-"0",
-"1",
-"star",
-"mage",
-"2",
-"9",
-"844",
-"390",
-"new"
+"index.html",
+"qing",
+"warrior",
+"5019",
+"seal"
 ],
-"sec": 580,
-"env": {
-"KH_JOB": "post-rev1-7"
-}
+"sec": 120
 },
 {
-"name": "post-rev1-7__a2",
-"kind": "py",
-"ver": "post-rev1-7_me",
-"file": "post-rev1-7/play.py",
+"name": "post-qing-6__q_warrior_seal_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
 "args": [
-"a2",
-"south",
-"2",
-"5",
-"star",
-"mage",
-"2",
-"10",
-"844",
-"390",
-"one"
+"index.html",
+"qing",
+"warrior",
+"8123",
+"seal"
 ],
-"sec": 640,
-"env": {
-"KH_JOB": "post-rev1-7"
-}
+"sec": 120
 },
 {
-"name": "post-rev1-7__a3",
-"kind": "py",
-"ver": "post-rev1-7_me",
-"file": "post-rev1-7/play.py",
+"name": "post-qing-6__q_warrior_seal_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
 "args": [
-"a3",
-"south",
-"3",
+"index.html",
+"qing",
+"warrior",
+"31",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warrior_seal_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warrior",
 "7",
-"seal",
-"hunter",
-"2",
-"9",
-"844",
-"390",
-"one"
+"seal"
 ],
-"sec": 580,
-"env": {
-"KH_JOB": "post-rev1-7"
-}
+"sec": 120
 },
 {
-"name": "post-rev1-7__y0h",
-"kind": "py",
-"ver": "post-rev1-7_me",
-"file": "post-rev1-7/play.py",
+"name": "post-qing-6__q_warrior_seal_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
 "args": [
-"y0h",
-"youshan",
-"0",
-"20",
-"star",
-"hunter",
-"2",
-"10",
-"844",
-"390",
-"one"
+"index.html",
+"qing",
+"warrior",
+"42",
+"seal"
 ],
-"sec": 640,
-"env": {
-"KH_JOB": "post-rev1-7"
-}
+"sec": 120
 },
 {
-"name": "post-rev1-7__y4",
-"kind": "py",
-"ver": "post-rev1-7_me",
-"file": "post-rev1-7/play.py",
+"name": "post-qing-6__q_paladin_seal_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
 "args": [
-"y4",
-"youshan",
-"4",
-"28",
-"seal",
-"rogue",
-"2",
-"13",
-"844",
-"390"
+"index.html",
+"qing",
+"paladin",
+"5019",
+"seal"
 ],
-"sec": 820,
-"env": {
-"KH_JOB": "post-rev1-7"
-}
+"sec": 120
 },
 {
-"name": "post-rev1-7__z4",
-"kind": "py",
-"ver": "post-rev1-7_me",
-"file": "post-rev1-7/play.py",
+"name": "post-qing-6__q_paladin_seal_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
 "args": [
-"z4",
-"zhuolu",
-"4",
-"38",
-"seal",
+"index.html",
+"qing",
+"paladin",
+"8123",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_paladin_seal_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"paladin",
+"31",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_paladin_seal_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"paladin",
+"7",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_paladin_seal_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"paladin",
+"42",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_seal_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
 "priest",
-"2",
-"14",
+"5019",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_seal_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"priest",
+"8123",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_seal_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"priest",
+"31",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_seal_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"priest",
+"7",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_seal_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"priest",
+"42",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_seal_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"5019",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_seal_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"8123",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_seal_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"31",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_seal_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"7",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_seal_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"42",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_seal_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"5019",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_seal_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"8123",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_seal_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"31",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_seal_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"7",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_seal_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"42",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_seal_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"5019",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_seal_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"8123",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_seal_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"31",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_seal_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"7",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_seal_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"42",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_seal_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"5019",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_seal_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"8123",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_seal_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"31",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_seal_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"7",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_seal_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"42",
+"seal"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warrior_star_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warrior",
+"5019",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warrior_star_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warrior",
+"8123",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warrior_star_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warrior",
+"31",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warrior_star_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warrior",
+"7",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warrior_star_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warrior",
+"42",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_paladin_star_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"paladin",
+"5019",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_paladin_star_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"paladin",
+"8123",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_paladin_star_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"paladin",
+"31",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_paladin_star_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"paladin",
+"7",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_paladin_star_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"paladin",
+"42",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_star_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"priest",
+"5019",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_star_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"priest",
+"8123",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_star_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"priest",
+"31",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_star_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"priest",
+"7",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_priest_star_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"priest",
+"42",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_star_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"5019",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_star_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"8123",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_star_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"31",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_star_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"7",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_rogue_star_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"rogue",
+"42",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_star_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"5019",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_star_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"8123",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_star_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"31",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_star_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"7",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_hunter_star_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"hunter",
+"42",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_star_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"5019",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_star_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"8123",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_star_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"31",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_star_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"7",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_mage_star_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"mage",
+"42",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_star_5019",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"5019",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_star_8123",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"8123",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_star_31",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"31",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_star_7",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"7",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__q_warlock_star_42",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"qing",
+"warlock",
+"42",
+"star"
+],
+"sec": 120
+},
+{
+"name": "post-qing-6__ride844",
+"kind": "py",
+"ver": "post-qing-6_me",
+"file": "post-qing-6/qride.py",
+"args": [
 "844",
 "390"
 ],
-"sec": 880,
+"sec": 150,
 "env": {
-"KH_JOB": "post-rev1-7"
+"KH_JOB": "post-qing-6"
 }
+},
+{
+"name": "post-qing-6__ride568",
+"kind": "py",
+"ver": "post-qing-6_me",
+"file": "post-qing-6/qride.py",
+"args": [
+"568",
+"320"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-qing-6"
+}
+},
+{
+"name": "post-qing-6__ride1180",
+"kind": "py",
+"ver": "post-qing-6_me",
+"file": "post-qing-6/qride.py",
+"args": [
+"1180",
+"820"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-qing-6"
+}
+},
+{
+"name": "post-qing-6__touch",
+"kind": "py",
+"ver": "post-qing-6_me",
+"file": "post-qing-6/qtouch.py",
+"args": [],
+"sec": 200,
+"env": {
+"KH_JOB": "post-qing-6"
+}
+},
+{
+"name": "post-qing-6__routes",
+"kind": "cmd",
+"ver": "post-qing-6_me",
+"file": "posts-qing.cjs",
+"args": [
+"index.html",
+"routes",
+"3000"
+],
+"sec": 60
 }
 ]
 }
