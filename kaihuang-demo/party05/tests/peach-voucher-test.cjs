@@ -39,6 +39,16 @@ async function verify(){
   check(khDressOwned(4));check.equal(khDressId(mage),0)
   check(!khReadDisk().includes(code))
   await reject()
+  // 普通礼码：男法师、别的职业、错码、写盘失败都不动存档；领到后同档只此一次。
+  delete SAVE.khDresses;check(saveGame());check(!khDressOwned(4))
+  const plain='ZY'+'AB23CD45EF67GH89';KH_PEACH_GIFT.digest=kh64(new Uint8Array(await crypto.subtle.digest('SHA-256',khBytes(plain))))
+  await reject(plain.slice(0,-1)+'Z');await reject(plain.slice(0,-1));await reject(plain,()=>false)
+  mage.sex='male';check.match((await claim(plain)).error,/女法师/);mage.sex='female'
+  mage.cls='warrior';check.match((await claim(plain)).error,/女法师/);mage.cls='mage'
+  saveGame=()=>false;await reject(plain);saveGame=save
+  const b=await Promise.all([claim('zy-ab23 cd45-ef67gh89'),claim(plain)])
+  check.equal(b.filter(x=>x.message).length,1);check(khDressOwned(4));check(!khReadDisk().includes(plain))
+  await reject(plain)
   check(khDressWear(other,4));check.equal(khDressId(other),4);check.equal(khDressId(mage),0)
   check(khDressWear(other,0));check.equal(khDressId(other),0)
 }
@@ -49,4 +59,4 @@ const disk=new Map(),ctx={check,crypto:webcrypto,TextEncoder,TextDecoder,btoa,at
  document:{head:{insertAdjacentHTML(){}},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>null},
  localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}}
 new Script(src.replace('/* party05-end */',()=> 'globalThis.done=('+verify.toString()+')();'),{filename:'peach-voucher'}).runInNewContext(ctx,{timeout:20000})
-ctx.done.then(()=>console.log('通过 · 桃夭定向领取、错角色、关窗、保存失败、重复兑换和同档穿戴')).catch(e=>{console.error(e);process.exitCode=1})
+ctx.done.then(()=>console.log('通过 · 桃夭定向领取、错角色、关窗、保存失败、重复兑换、普通礼码和同档穿戴')).catch(e=>{console.error(e);process.exitCode=1})

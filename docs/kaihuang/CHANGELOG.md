@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-30 · 桃夭照月的普通礼码
+
+`khRedeemGift` 识别新前缀，扩充 `tests/peach-voucher-test.cjs`。
+
 ## 2026-12-30 · 野外 AI 头像框
 
 新增 `chapters/mate.js`、`chapters/mate.css` 与 `tests/mate-card-test.cjs`。冒险者站在机关旁时，点得离谁近算谁。

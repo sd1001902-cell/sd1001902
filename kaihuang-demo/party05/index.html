@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ada557822188">
+<meta name="kh-ver" content="d147d277c268">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -25392,20 +25392,21 @@ khAppendTrial(hero,'khWarriorImported');
 return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。在角色页点「铁壁 ▾」切换破阵或狂澜。'}
 }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加战士，请检查存档后重试。'}}
 }
+const KH_PEACH_GIFT={prefix:'ZY',digest:'VSJM_LwFXi6R-rxyE4XQkhW4RXjjW5U9rXB6-X9-3Eo'};
 async function khRedeemPeach(code,stillOpen){
-const save=SAVE,ch=CH,id=ch?.id;
+const save=SAVE,ch=CH,id=ch?.id,open=/^ZY/i.test(code);
 const active=()=>ch&&stillOpen()&&SCREEN==='pop'&&!G&&save===SAVE&&ch===CH&&save.chars[save.cur]===ch&&ch.id===id;
 const stale={error:'请使用对应角色回到主城，重新打开兑换码页面。'};
 if(!active()||typeof id!=='string'||!id)return stale;
-if(ch.cls!=='mage'||ch.sex!=='female')return {error:'请使用获赠的女法师领取。'};
+if(ch.cls!=='mage'||ch.sex!=='female')return {error:open?'请切换到女法师再领取，兑换码未使用。':'请使用获赠的女法师领取。'};
 if(khDressOwned(4))return {error:'本存档已经收藏「桃夭照月」。'};
-if(!/^TY1-[A-Za-z0-9_-]{86}$/.test(code))return {error:'赠礼码不完整，请复制整行并保留大小写。'};
-if(typeof crypto==='undefined'||!crypto.subtle)return {error:'请从 HTTPS 入口打开游戏。'};
-try{
-const key=await crypto.subtle.importKey('jwk',KH_WARRIOR_VOUCHER.publicKey,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
-const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,khBin(code.slice(4)),khBytes('kh05/peach-moon/v1/'+id));
-if(!ok)return {error:'赠礼码与当前角色不匹配。'}
-}catch{return {error:'无法验证赠礼码，请检查原码。'}}
+if(open){
+const error=await khGiftCheck(KH_PEACH_GIFT,khNormalizeGift(code));
+if(error)return {error};
+}else{
+const error=await khPeachSigned(code,id);
+if(error)return {error};
+}
 try{
 if(KC.busy)await KC.busy;
 if(!active()||ch.cls!=='mage'||ch.sex!=='female')return stale;
@@ -25420,7 +25421,16 @@ if(!written){
 khDressRestore(old);
 return {error:'保存失败，已恢复原收藏，请稍后重试。'}
 }
-return {message:'已收藏「桃夭照月」。同一存档的女法师可在幻化中穿戴。'}
+return {message:'已收藏「桃夭照月」。打开角色页，点「时装」就能穿上。'}
+}
+async function khPeachSigned(code,id){
+if(!/^TY1-[A-Za-z0-9_-]{86}$/.test(code))return '赠礼码不完整，请复制整行并保留大小写。';
+if(typeof crypto==='undefined'||!crypto.subtle)return '请从 HTTPS 入口打开游戏。';
+try{
+const key=await crypto.subtle.importKey('jwk',KH_WARRIOR_VOUCHER.publicKey,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,khBin(code.slice(4)),khBytes('kh05/peach-moon/v1/'+id));
+return ok?'':'赠礼码与当前角色不匹配。'
+}catch{return '无法验证赠礼码，请检查原码。'}
 }
 const KH_MID_WARRIOR_GIFT={prefix:'ZP',digest:'CZFW0KXJlYTxuDnBFUcBO9vnSG_wxw7awbLtotMDRWI'};
 const KH_HUNTER_GIFT={prefix:'LR',digest:'tg0zRXHS5gg0iH28U1hFDQKIcWyGRytvT4kShJ0S-yo'};
@@ -26290,7 +26300,7 @@ const KH_THUNDER_GIFT={prefix:'JL',digest:'YIfSxdpFvbOQRrMbuH0f2AKimi9BH2zlfizfy
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
 async function khRedeemGift(raw,stillOpen){
 const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
-if(/^TY1-/i.test(signed))return khRedeemPeach(signed,stillOpen);
+if(/^(?:TY1-|ZY)/i.test(signed))return khRedeemPeach(signed,stillOpen);
 if(/^ZS1-/i.test(signed))return khRedeemWarrior(signed,stillOpen);
 const code=khNormalizeGift(signed);
 const trial=[KH_MID_WARRIOR_GIFT,KH_HUNTER_GIFT,KH_LOW_HUNTER_GIFT,KH_PALADIN_GIFT,KH_LOW_PALADIN_GIFT,KH_ROGUE_GIFT,...KH_RAID_CHAR_GIFTS].find(gift=>code.startsWith(gift.prefix));
