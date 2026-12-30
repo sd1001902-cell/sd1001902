@@ -170,30 +170,14 @@ function khGearSum(ch,ids){
   return out;
 }
 function khFitSelected(){
-  const [kind,n,choose]=(ITEM_SEL||'').split(':'), i=kind==='b'?Number(n):-1;
+  const [kind,n,choose,expected]=(ITEM_SEL||'').split(':'), i=kind==='b'&&(!expected||CH.bag[+n]===expected)?Number(n):-1;
   const id=CH.bag[i],it=ITEM[id],base=it&&khSlotBase(it.slot);
   const options=base==='ring'||base==='trinket'?[base,base+'2']:[base];
   const slot=it?(options.includes(choose)?choose:khEquipSlot(CH,it)):'';
   return {i,id,it,options,slot,old:ITEM[CH.eq[slot]]}
 }
-function khFitBagPage(st,up){
-  const {i:sel}=khFitSelected(),lock=khGearLocked(CH);
-  const junk=CH.bag.filter(x=>isJunk(CH,x)),jg=junk.reduce((a,x)=>a+ITEM[x].price,0);
-  const label=lock?'脱战再换装':'换上更好的';
-  let h='<div class="khFBTop"><span class="rw gold">'+cvs('data-ui="gold"',17)+num(CH.gold)+'</span><span class="rw">'+cvs('data-ui="pot"',17)+'× '+CH.pot+'</span><span>'+CH.bag.length+'/'+khBagCap(CH)+'</span>'+
-    '<i></i><button class="btn sm" data-khf="tidy">整理</button>'+(CH.khStash?.length?'<button class="btn sm" data-khf="stash">待领取 '+CH.khStash.length+'</button>':'')+
-    '<button class="btn sm" data-khf="best"'+(up&&!lock?'':' disabled')+'>'+label+'</button>'+
-    '<button class="btn sm" data-khf="junk"'+(junk.length?'':' disabled')+'>卖掉杂物'+(junk.length?' +'+jg:'')+'</button></div>';
-  h+='<div class="khFTop khFBWrap"><div class="khFGrid scroll">';
-  for(let j=0;j<khBagCap(CH);j++){
-    const x=CH.bag[j], item=khGearView(ITEM[x],CH);
-    if(!item){h+='<div class="khFItem e"></div>';continue}
-    const protect=khFitProtected(CH,x)&&!khFitSpares(CH,x);
-    h+='<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" style="border-color:'+QCOL[item.q]+'88">'+
-      cvs('data-it="'+x+'"',46)+(protect?'<span>藏</span>':'')+(isUp(CH,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
-  }
-  return h+'</div><section class="khFSide">'+khFitBagDetails()+'</section></div>'
-}
+/* @include ui/bag.js */
+function khFitBagPage(st,up){return khBag.page(up)}
 function khFitBagDetails(){
   const {i,id,it,options,slot,old}=khFitSelected(),lock=khGearLocked(CH);
   let h='';
@@ -320,6 +304,9 @@ function khFitEdit(i){
   popup(saved?'管理方案':'保存方案',h,buttons)
 }
 function khFitBind(B,scope=B){
+  const owner=CH,bag=MENU_TAB==='bag',scene=G;
+  const active=b=>CH===owner&&scene===G&&b.isConnected&&!b.disabled&&(!bag||MENU_TAB==='bag'&&SCREEN==='menu');
+  if(bag&&scope===B)khBag.bind(B);
   const redraw=()=>{
     const top=B.querySelector('.khFGrid')?.scrollTop||0;
     buildMenu();
@@ -339,24 +326,32 @@ function khFitBind(B,scope=B){
     ITEM_SEL=ITEM_SEL===val?null:val;sfx('click');redraw();
   };
   for(const b of scope.querySelectorAll('[data-khbag]'))b.onclick=()=>{
+    if(!active(b))return;
+    if(CH.bag[+b.dataset.khbag]!==b.dataset.gearId){ITEM_SEL=null;return redraw()}
     const val='b:'+b.dataset.khbag;
-    ITEM_SEL=ITEM_SEL?.split(':').slice(0,2).join(':')===val?null:val;sfx('click');inspect();
+    ITEM_SEL=ITEM_SEL?.split(':').slice(0,2).join(':')===val?null:val+'::'+b.dataset.gearId;sfx('click');inspect();
   };
   for(const b of scope.querySelectorAll('[data-khpair]'))b.onclick=()=>{
-    const {i}=khFitSelected();ITEM_SEL='b:'+i+':'+b.dataset.khpair;sfx('click');inspect();
+    if(!active(b))return;
+    const {i,id}=khFitSelected();if(!id)return redraw();
+    ITEM_SEL='b:'+i+':'+b.dataset.khpair+':'+id;sfx('click');inspect();
   };
   for(const b of scope.querySelectorAll('[data-goset]'))b.onclick=()=>{
     const {goset,slotname,setcls}=b.dataset,it=khFitSelected().it||ITEM[CH.eq[slotname]];
     sfx('click');khSetsPage(khFitBack,+goset,setcls||CH.cls,slotname,!!it?.heroic);
   };
   for(const b of scope.querySelectorAll('[data-khf]'))b.onclick=()=>{
+    if(bag&&!active(b))return;
     const {it,slot,i,id,old}=khFitSelected(),command=b.dataset.khf;
+    if(['wear','try','sell'].includes(command)&&!it){ITEM_SEL=null;return redraw()}
     const take=()=>{
+      if(CH!==owner||G!==scene)return;
       if(CH.bag[i]===id&&equip(CH,i,slot)){uiShow('menu');update()}
       else khFitNotice('当前无法换上这件装备。')
     };
     switch(command){
       case 'tidy':khWorkshop();break;
+      case 'expand':khWorkshop('buy');break;
       case 'fits':khFitChooser();break;
       case 'vanity':khVanityPage(khFitBack);break;
       case 'dress':khDressScreen(khFitBack);break;
@@ -388,12 +383,33 @@ function khFitBind(B,scope=B){
       }
       case 'stats':popup('详细属性',khStatSheet(CH),[{t:'返回',fn:khFitBack}]);break;
       case 'best':if(equipBest(CH))update();else sfx('fail');break;
-      case 'junk':sellJunk(CH);update('coin');break;
+      case 'junk':{
+        const junk=()=>CH.bag.filter(x=>isJunk(CH,x));
+        const items=junk(),total=items.reduce((sum,x)=>sum+ITEM[x].price,0);
+        if(!items.length)return redraw();
+        let pending=true;
+        popup('卖掉杂物','<div class="note">出售 '+items.length+' 件杂物，获得 '+total+' 金币。<br>换装方案保护的装备会保留，出售后无法买回。</div>',[
+          {t:'取消',fn:()=>{pending=false;khFitBack()}},
+          {t:'确认出售',fn:()=>{
+            if(!pending||CH!==owner||G!==scene||SCREEN!=='pop')return;
+            pending=false;
+            if(junk().join('|')!==items.join('|'))return khFitNotice('背包有变化，请重新检查杂物。');
+            sellJunk(CH);uiShow('menu');update('coin')
+          }}
+        ]);
+        break
+      }
       case 'try':khFitTry(it,slot);break;
       case 'sell':{
-        const sell=()=>{if(CH.bag[i]!==id||!sellAt(CH,i,true))return khFitNotice('该物品已受保护。');uiShow('menu');update('coin')};
+        let pending=true;
+        const sell=()=>{
+          if(!pending||CH!==owner||G!==scene)return;
+          pending=false;
+          if(CH.bag[i]!==id||khFitSelected().i!==i||!sellAt(CH,i,true))return khFitNotice('物品已变动或受保护。');
+          uiShow('menu');update('coin')
+        };
         if(it.q>=3||it.effect||it.khRare)popup('出售装备','<div class="note">确定以 '+it.price+' 金币出售「'+itName(id)+'」？出售后无法买回。</div>',[
-          {t:'取消',fn:khFitBack},{t:'确认出售',fn:sell}
+          {t:'取消',fn:()=>{pending=false;khFitBack()}},{t:'确认出售',fn:sell}
         ]);else sell();
         break
       }

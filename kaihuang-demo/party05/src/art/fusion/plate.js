@@ -288,6 +288,7 @@ function warrior(A,T,t,a,head){
     offY+=-3*sway-(pal?5:10)*rest-(A.gait?6+4*A.gait.run:pal?8:13)*move+(A.gait?2:4)*pose.swing+3*settle-(bash?5:0)*land+6*offer;
   }
   function limb(ux,uy,vx,vy,fore){
+    if(A.work)return;
     const x=vx-ux,y=vy-uy;
     at(ux,uy,Math.atan2(-x,y),1,Math.hypot(x,y)/35);
     A.part(fore?'hands':'chest');
@@ -365,6 +366,7 @@ function warrior(A,T,t,a,head){
   pop();
   A.part('');
   head(4+dx,-204+.35*sway+breath,-.024+.012*ruffle-.05*salute+.03*hit+.12*pray+.08*slam-.04*draw+(pose?-.036*sway-.035*pose.swing-.05*charge+.04*settle-.08*offer:0));
+  if(A.work)return;
   at(dx,breath);
   A.part('weapon');
   const special=!bare&&A.specialWeapon(wx,wy,swingAngle,1);

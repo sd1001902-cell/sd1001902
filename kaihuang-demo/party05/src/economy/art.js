@@ -29,12 +29,12 @@ khEco.add('art',(()=>{
     c.lineJoin=c.lineCap='round';
     if(c.setLineDash)c.setLineDash([])
   }
-  function place(c,x,y,size,fn,a,b,d,e){
+  function place(c,x,y,size,fn,a,b,d,e,f){
     if(!c||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(size)||size<=0)return false;
     c.save();
     try{
       c.translate(x,y);c.scale(size/100,size/100);setup(c);
-      fn(c,a,b,d,e);return true
+      fn(c,a,b,d,e,f);return true
     }finally{c.restore()}
   }
   function tile(c,cache,id,make,arg,px=128){
@@ -57,8 +57,10 @@ khEco.add('art',(()=>{
 /* @include economy/art/materials.js */
 /* @include economy/art/nodes.js */
 /* @include economy/art/actions.js */
+/* @include economy/art/worker.js */
 /* @include economy/art/rest-fit.js */
 /* @include economy/art/remains.js */
+/* @include economy/art/landing.js */
   function icon(c,id,x,y,size){
     const m=typeof id==='string'&&khEco.catalog[id];
     return !!m&&place(c,x,y,size,showIcon,m)
@@ -67,13 +69,16 @@ khEco.add('art',(()=>{
     const m=typeof skill==='string'&&Number.isInteger(tier)&&khEco.catalog[skill+tier];
     return !!m&&m.skill===skill&&place(c,x,y,size,showNode,m,time(t))
   }
-  function action(c,skill,x,y,size,t){
+  function action(c,skill,x,y,size,t,target=null){
     const m=typeof skill==='string'&&khEco.catalog[skill+'1'];
-    return !!m&&m.skill===skill&&place(c,x,y,size,work,skill,time(t))
+    if(!m||m.skill!==skill)return false;
+    // 有实际目标时把这一帧交给人物画笔，避免在身后重复画工具。六参仍能独立绘制。
+    if(target)return {skill,x:target.x,y:target.y,elapsed:t,total:target.total};
+    return place(c,x,y,size,work,skill,time(t))
   }
   function corpse(c,kind,x,y,size,t,glow,source=null){
     if(kind!=='normal'&&kind!=='elite'&&kind!=='boss')return false;
-    return place(c,x,y,size,remains,kind,time(t),glow,source)
+    return place(c,x,y,size,source?.world?landed:remains,kind,time(t),glow,source,size)
   }
-  return {node,icon,action,corpse}
+  return {node,icon,action,corpse,activity,worker,fall,falling}
 })());

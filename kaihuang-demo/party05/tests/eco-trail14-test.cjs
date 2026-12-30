@@ -1,0 +1,225 @@
+'use strict';
+// node tests/eco-trail14-test.cjs index.html。临时角色，正常寻路和战斗，不传送到资源。
+const sandbox=require('./world-sandbox.cjs');
+async function run({zone,route,skills,lv,ride,group,record,seed}){
+  let steps=0;const start=1798500000000;
+  Date.now=()=>start+Math.round(steps*TICK*1000);
+  Math.random=MRND=mkRng(seed);
+  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  localStorage.setItem('kh_party05_tut_field','1');
+  const east=zone==='peach',hi=zone[0]==='g';
+  const ch=newChar(east?'star':'seal',east?'zhong':'human','hunter','巡山');
+  ch.lv=lv;ch.pot=5;
+  for(const s of SLOTS){const id=greenFor(ch.cls,s,tierOf(lv));if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id}
+  if(hi)ch.ridgeV1={id:zone,mates:group==='pair',mateClass:'warrior',main:40,mode:0,last:{g:{id:zone}}};
+  eachSkillBar(ch,lvLearn);assert(addChar(ch));
+  assert(khEco.tx(ch,d=>{
+    const b=d.gather;
+    b.skills=skills;b.legacy={};
+    if(group==='west'||group==='east')b.trades=[east?'alchemy':'forge'];
+    // 熟手按当前角色门槛起步，不能依赖旧档保级。采集用料仍需实走获得。
+    if(hi){
+      const top={herb:144,fish:84,mine:120,wood:132};
+      b.xp=Object.fromEntries(skills.map(k=>[k,top[k]]));
+    }
+    return true
+  }));
+  if(hi)for(const k of skills)assert.equal(khEco.get('gather').progress(ch,k).tier,4);
+  if(hi)assert(await Ridge.QL.enter('zhuolu',true));
+  else{
+    if(zone==='hollow'){South.enter('waste');G.pine.state.story.i=12}
+    const m=DT.maps[zone];South.enter(zone,m.points[m.start]);
+  }
+  if(ride)assert(khSaveRide(G,'horse',true));
+  khSetMode(1);
+  if(group==='pair')assert(G.ridge.ally?.alive,'缺少同行者');
+  const stats={stuck:0,empty:0,miss:0,visits:0,battles:0};
+  // 每个场景使用同一只角色。测试时钟只跟游戏步进走，切图不跳时。
+  const time=()=>Math.round(steps*TICK*10)/10;
+  const active=()=>G.pine?G.pine.fight.battle():Ridge.QL.locked();
+  const step=()=>{
+    if(G.pine?.pendingExit)PineField.finishRoute(G.pine);
+    const was=active();steps++;NOW+=TICK;
+    khEcoScene.tick(G,TICK);tickG(G);metaEvents();drainEvents(G);G.ev.length=0;
+    if(G.tick%6===0)slowTick();
+    if(!was&&active())stats.battles++;
+    assert(!KH_FAULT.open&&G.player.alive&&live(),'中止 '+time()+' '+SCREEN);
+    if(G.pine)assert(DT.free(G.pine.zone,G.pine.p.x,G.pine.p.y));else assert(Ridge.QGeo.free(G.player.x,G.player.y));
+  };
+  const settle=()=>{for(let k=0;k<6;k++)step()};
+  const move=(to,at)=>{
+    if(hi)Ridge.QL.nav(at,'采集路',6);
+    else assert(G.pine.walk(to,at),to);
+    for(let k=0;k<85/TICK;k++){
+      if(!G.pine?.trip&&!G.ridge?.road)break;
+      step();
+    }
+    settle();
+    for(let k=0;k<15/TICK&&active();k++)step();
+  };
+  const tap=(x,y)=>{
+    const k=CSSH/LH;
+    const ev={clientX:x*k,clientY:y*k,pointerId:55,button:0,preventDefault:noop};
+    onDown(ev);onUp({...ev,type:'pointerup'});
+  };
+  const log=()=>console.log(group,time()+'s',JSON.stringify(ch.khEco.mats),JSON.stringify(stats));
+  const saved=()=>{const save=JSON.parse(khReadDisk());khCheckImport(save);return save.chars[save.cur].khEco};
+  function collectArt(){
+    const c=document.createElement('canvas').getContext('2d'),g=G,d=g.pine;
+    let sprites=0;
+    const x=d?d.p.x:g.player.x*.85,y=d?d.p.y:g.player.y*.527,scale=d?1.87:1;
+    const stroke=()=>khEco.get('field14').ground(c,g,x-440/scale,y-215/scale,x+440/scale,y+215/scale,
+      (ctx,id,w)=>{assert(ctx===c&&w>0&&Number.isFinite(w));sprites++});
+    const before=JSON.stringify([ch.khEco,g.tick,g.t]),lo=FX.low;
+    stroke();FX.low=true;stroke();FX.low=lo;
+    assert.equal(JSON.stringify([ch.khEco,g.tick,g.t]),before);
+    assert(sprites||d?.zone==='hollow','空白路口 '+group);
+  }
+  settle();
+  collectArt();
+  if(zone==='pine'||zone==='peach'){
+    hudMeta();
+    const prior=HUD.ctxOn;
+    assert(prior?.s&&G.pine.controls().some(a=>a.id==='main'));
+    khEco.get('gather').draw(document.createElement('canvas').getContext('2d'),G);
+    assert.equal(HUD.ctxOn,prior,'不可占用出生村剧情操作位');
+  }
+  if(group==='plain'){
+    // 检查整段巡逻（含折返线），覆盖随机出生后的完整巡逻周期。
+    const clearance=(p,route)=>{
+      let gap=Infinity;
+      for(let i=0;i<route.length;i++){
+        const a=route[i],b=route[(i+1)%route.length];
+        const x=(p.x+p.dx-a.x)*.85,y=(p.y+p.dy-a.y)*.527+21;
+        const dx=(b.x-a.x)*.85,dy=(b.y-a.y)*.527;
+        const t=Math.max(0,Math.min(1,(x*dx+y*dy)/(dx*dx+dy*dy||1)));
+        gap=Math.min(gap,Math.hypot(x-t*dx,y-t*dy));
+      }
+      return gap;
+    };
+    for(const p of khEco.nodes(G))for(const post of G.ridge.wild.posts)
+      assert(clearance(p,post.route)>58,p.id+' 可能与巡逻点选区相交');
+  }
+  if(zone==='waste'&&!route){
+    const u=G.units.find(u=>u.team===1&&u.alive&&u.mob==='d_shuima');
+    assert(u);const d=G.pine;
+    move('waste',DT.snap('waste',u.x/d.K,u.y/d.KY+26));
+
+    assert(u.alive);
+    CAM.x=G.player.x;CAM.y=G.player.y-16;CAM.sx=CAM.sy=0;
+    // 原输入应把活怪交给战斗，不能误采。
+    const [sx,sy]=W2S(u.x,u.y);
+    tap(sx,sy-uz(u)*VIEW.z);assert.equal(G.input.target,u.id);
+    G.input.press.push(0);
+    for(let j=0;j<40/TICK&&u.alive;j++){step();if(j%17===0)G.input.press.push((j/17)%2)}
+
+    assert(!u.alive&&ch.khCorpses?.rows.length===1);
+    const body={x:u.x,y:u.y};
+    for(let j=0;j<10/TICK&&active();j++)step();
+    move('waste',{x:body.x/d.K,y:body.y/d.KY});
+    CAM.x=G.player.x;CAM.y=G.player.y-16;CAM.sx=CAM.sy=0;
+    const click=()=>tap(...W2S(body.x,body.y));
+    click();assert.equal(SCREEN,'play');
+    const panel=$('#ui').children.find(el=>el.className==='khPick'&&!el.hidden);
+    assert(panel,'野兽应显示非暂停拾取小窗');
+    panel.querySelector('footer').children.find(b=>b.textContent==='拾取').onclick();
+    assert(panel.hidden);
+    assert.equal(ch.khCorpses.rows.length,0);
+    settle();click();
+    assert.equal(ch.khEco.mats.skin1,1);click();assert.equal(saved().mats.skin1,1);log();return
+  }
+  let reentry=false;
+  for(const id of route.split(' ')){
+    if(id==='home'){
+      const root=hi?Ridge.QL.spawn(zone):DT.maps[zone].points[DT.maps[zone].start];
+      move(zone,root);
+      const p=hi?G.player:G.pine.p;
+      assert(Math.hypot(p.x-root.x,p.y-root.y)<12,'回程中断 '+group);
+      log();continue;
+    }
+    if(id==='waste'||id==='pine'||id==='peach'){
+      const from=G.pine.zone;
+      move(from,dPortal(from,id));
+      const held=Object.entries(ch.khEco.gather.ready||{}).filter(([,t])=>t>Date.now()+200);
+      G.pine.gate(id);settle();assert.equal(G.pine.zone,id);
+      const book=saved().gather;
+      for(const [name,t] of held){
+        assert.equal(book.ready[name],t,'切图时改变冷却 '+name);
+        if(name.startsWith('field14'+id))reentry=true;
+      }
+      continue;
+    }
+    const list=khEco.nodes(G),n=list.find(q=>q.id==='field14'+id);assert(n,id);
+    const d=G.pine;
+    move(d?.zone,hi?n:{x:n.x/d.K,y:n.y/d.KY});
+    const p=G.player,dist=Math.hypot(p.x-n.x,p.y-n.y);
+    if(dist>88){stats.stuck++;console.log('stuck',id,Math.round(dist));continue}
+    stats.visits++;
+    if(ch.khEco.gather.ready?.[n.id]>Date.now()){stats.empty++;console.log('cd',id);continue}
+    const mat=n.skill+n.tier,qty=ch.khEco.mats[mat]||0;
+    CAM.x=p.x;CAM.y=p.y-16;CAM.sx=CAM.sy=0;
+    const [x,y]=W2S(n.x+n.dx,n.y+n.dy);
+
+    // 内存环境无逐帧相机插值，按玩家脚点还原视口，使用正式按下和抬起处理。
+    tap(x,y);
+    for(let k=0;k<3/TICK&&ch.khEco.mats[mat]!==qty+1;k++)step();
+    if(ch.khEco.mats[mat]!==qty+1){stats.miss++;console.log('fail',id,active(),G.input.target,p.combat)}
+    else{
+      const until=ch.khEco.gather.ready[n.id];
+      assert.equal(until-Date.now(),(60+30*n.tier)*1000);
+      assert(!khEco.get('gather').tap(G,x,y),'冷却期间不可二采');
+      record(n.id);
+    }
+    settle();
+  }
+  if(!route.endsWith('home'))log();
+  assert.equal(stats.stuck+stats.miss+stats.empty,0,group);
+  assert.equal(stats.visits,Object.values(ch.khEco.mats).reduce((a,b)=>a+b,0));
+  if(group==='west'||group==='east'){
+    assert(reentry,'未观察到重进地图保留的冷却');
+    const town=east?'sun':'bell';
+    move(zone,dPortal(zone,town));G.pine.gate(town);settle();
+    assert.equal(G.pine.zone,town);
+    const craft=khEco.get('craft'),id=east?'tonic1':'stone1';
+    assert(craft.act(ch,{kind:'make',id,count:1,seq:0}));
+    assert.equal(saved().gather.work.stock[id],1,id);
+    console.log(town,'工坊制作',id);
+  }
+}
+const groups={
+  // 两条不同回程，不靠重进刷新。每条长短线均从同一临时角色连续执行。
+  short:['pine',4,'wood mine','pine02 pine03 home pine06 pine07 home'],
+  west:['pine',5,'mine wood',
+    'pine02 pine03 pine06 pine07 waste waste04 waste01 waste08 waste07 waste06 pine pine10 home '+
+    'pine02 pine03 pine07 waste waste04 waste01 waste10 waste08 waste07 pine pine06 pine10 home'],
+  east:['peach',5,'herb fish',
+    'peach01 peach04 peach05 peach08 peach07 waste waste14 waste24 waste11 peach home '+
+    'peach01 peach05 peach08 peach04 waste waste14 waste23 waste19 peach peach07 home'],
+  smith:['peach',6,'mine wood','peach02 peach03 peach06 peach09 waste waste03 waste13 waste15 waste16 waste18 peach peach10 home'],
+  herbs:['pine',6,'herb fish','pine01 pine04 pine05 pine08 pine09 waste waste05 waste21 pine home'],
+  hollow:['hollow',10,'mine wood','hollow02 hollow11 hollow10 hollow09 hollow05 hollow03 hollow07 home'],
+  cold:['hollow',10,'herb fish','hollow01 hollow08 hollow04 hollow06 hollow12 home'],
+  hunt:['waste',10,'herb skin',''],
+  pair:['g01',40,'mine wood','g0101 g0103 g0301 home',true],
+  forge:['g03',40,'mine wood',
+    'g0303 g0403 g0401 g0504 g0602 g0702 g0701 home g0801 g0802 g0901 g1602 g1601 g1702 g1703 home',true],
+  river:['g10',40,'herb fish',
+    'g1001 g1003 g1101 g1103 g1501 g1502 g1503 home g0803 g0902 g1803 g1802 g1401 g1402 g1303 g1201 g1202 home',true],
+  // 补测完整的 24 个荒原点和 55 个涿鹿点。各自从默认营地起步，连续按点号巡行。
+  ore:['waste',10,'mine wood','waste01 waste03 waste04 waste06 waste07 waste08 waste10 waste12 waste13 waste15 waste16 waste17 waste18',true],
+  leaf:['waste',10,'herb fish','waste02 waste05 waste09 waste11 waste14 waste19 waste20 waste21 waste22 waste23 waste24',true],
+  plain:['g01',40,'mine wood',
+    'g0101 g0103 g0201 g0301 g0303 g0401 g0403 g0504 g0602 g0701 g0702 g0801 g0802 '+
+    'g0901 g0903 g1002 g1102 g1203 g1301 g1302 g1403 g1601 g1602 g1702 g1703 g1801',true],
+  shore:['g01',40,'herb fish',
+    'g0102 g0202 g0203 g0302 g0402 g0501 g0502 g0503 g0601 g0603 g0703 g0803 g0902 g1001 g1003 '+
+    'g1101 g1103 g1201 g1202 g1303 g1401 g1402 g1501 g1502 g1503 g1603 g1701 g1802 g1803',true]
+};
+(async()=>{
+  const ids=new Set();
+  for(const [group,[zone,lv,skills,route,ride]] of Object.entries(groups)){
+    await sandbox(run,{zone,route,skills:skills.split(' '),lv,ride,group,seed:117,record:id=>ids.add(id)});
+  }
+  require('node:assert/strict').equal(ids.size,111);
+  console.log('eco-trail14 OK',ids.size,'不同资源点全部采收入包');
+})().catch(e=>{console.error(e.stack?.slice(-900));process.exitCode=1});

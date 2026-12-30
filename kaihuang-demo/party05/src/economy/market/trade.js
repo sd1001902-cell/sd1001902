@@ -16,7 +16,7 @@
     };
   }
   function listing(world,pool,id,from,mat,qty,start,buy,seller,stock){
-    const bids=[],item=goods[mat],index=materials.indexOf(item);
+    const bids=[],item=goods[mat],index=items.indexOf(item);
     const base=item.price*qty;
     for(let i=0;i<3;i++){
       // 同批同货的行情不因撤单、刷新或改价重掷。在线人数、偏好和同期供应影响需求。
@@ -50,6 +50,15 @@
       // 正号对应固定批次/摊位，负号为角色独立流水。售罄的摊位在下一批前不会补货。
       m.orders.push(listing(world,pool,slot*BATCH+i+1,from,item.id,qty,start,buy,p.n,0));
     }
+    // 每轮补一半制品，单件上架，便于只缺一件半成品的买家。两轮交替覆盖四档。
+    const products=items.slice(materials.length);
+    for(let i=0;i<CRAFT_BATCH&&products.length;i++){
+      const ix=slot*CRAFT_BATCH+i,item=products[(ix+world.seed%products.length)%products.length];
+      const seller=people[(slot+i*7)%people.length];
+      const start=Math.max(1,Math.floor(item.price*(.84+R()*.16)));
+      const buy=Math.ceil(item.price*(1.17+R()*.29));
+      m.orders.push(listing(world,pool,OFFSET+ix+1,from,item.id,1,start,buy,seller.n,0))
+    }
   }
   function record(m,o,kind,at,by='',amount=0,refund=0){
     m.log.unshift({id:o.id,mat:o.mat,qty:o.qty,kind,at,by,amount,refund});
@@ -82,7 +91,7 @@
         events.push('sold');
       }else if(!o.seller||o.hold){
         // 退货/拍中时材料可能已采满。保留整单与担保，腾出空间再一次性交付。
-        if(!khEco.change(d,o.mat,o.qty))return true;
+        if(!change(d,o.mat,o.qty))return true;
         if(o.hold){
           w.gold+=o.hold-total;
           record(m,o,'won',at,o.seller,total,o.hold-total);
@@ -101,10 +110,10 @@
     if(a.kind==='refresh')return '';
     if(a.kind==='sell'){
       if(a.seq!==m.seq)return '挂单已更新，请核对后再上架';
-      if(!good(a.mat)||!int(a.qty,1,MAX_QTY))return '请选择材料，每组最多 99 件';
+      if(!good(a.mat)||!int(a.qty,1,MAX_QTY))return '请选择商品，每组最多 99 件';
       if(!int(a.start,1,MAX_PRICE)||!int(a.buy,a.start+1,MAX_PRICE))return '请填整组总价，一口价须高于起拍价';
       if(m.orders.filter(o=>!o.seller).length>=SLOTS)return '卖单已满，请先等挂单结清';
-      if(!khEco.change(d,a.mat,-a.qty))return '材料不足';
+      if(!change(d,a.mat,-a.qty))return '持有数量不足';
       const stock=m.orders.filter(o=>o.mat===a.mat&&o.from+LIFE>now).length;
       m.orders.push(listing(world,pool,-(++m.seq),now,a.mat,a.qty,a.start,a.buy,'',stock));
       events.push('bid');
@@ -116,17 +125,17 @@
     const remove=()=>m.orders.splice(m.orders.indexOf(o),1);
     if(a.kind==='cancel'){
       if(o.seller||q.top)return '只有无人出价的自有挂单可撤回';
-      if(!khEco.change(d,o.mat,o.qty))return '材料包已满，腾出空间后再撤回';
+      if(!change(d,o.mat,o.qty))return '存放空间不足，腾出空间后再撤回';
       remove();
       record(m,o,'cancel',now);
       events.push('return');
       return '';
     }
-    if(!o.seller)return '不能购买自己的材料';
+    if(!o.seller)return '不能购买自己的商品';
     if(a.kind==='buy'){
       const due=o.buy-o.hold;
       if(w.gold<due)return '金币不足';
-      if(!khEco.change(d,o.mat,o.qty))return '材料包已满，腾出空间后再买';
+      if(!change(d,o.mat,o.qty))return '存放空间不足，腾出空间后再买';
       w.gold-=due;
       remove();
       record(m,o,'buy',now,o.seller,o.buy);

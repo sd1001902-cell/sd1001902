@@ -34,7 +34,10 @@ function trial(){
   run();
   check.equal(JSON.stringify(w),before);
   const first=snapshot(),offers=m().orders;
-  check(offers.length>5&&offers.length<=24);
+  const rawOffers=orders=>orders.filter(o=>khEco.catalog[o.mat]);
+  const madeOffers=orders=>orders.filter(o=>khEco.get('craft').recipes[o.mat]);
+  check(rawOffers(offers).length>5&&rawOffers(offers).length<=24);
+  check(madeOffers(offers).length>0&&madeOffers(offers).length<=60);
   for(const o of offers){
     const person=n=>w.P.find(p=>p.n===n);
     check(socOnline(w,person(o.seller),o.from));
@@ -180,7 +183,7 @@ function trial(){
   }
   check.equal(m().log.length,48);
   now+=3650*86400000;run();restart();
-  check(m().orders.length<=24);
+  check(rawOffers(m().orders).length<=24&&madeOffers(m().orders).length<=60);
   check(m().orders.every(o=>o.from+30*min>now));
   check.equal(CH.pot,0);check.equal(CH.bag.length,0);
   if(snd.length)for(const key of ['buy','bid','sold','return'])check(snd.includes(key));

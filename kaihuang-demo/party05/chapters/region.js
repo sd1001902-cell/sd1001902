@@ -77,6 +77,9 @@ const RegionAtlas=(()=>{
    if(town)for(const p of Capital.locals()){
      extra.push({id:'npc-'+p.kind,n:p.name,icon:'人',service:true,go:()=>walk(Capital.approach(p.kind),p.name)})
    }
+   if(town)for(const p of Capital.tutors()){
+     extra.push({id:p.id,n:p.name,caption:p.area,icon:'师',go:()=>walk(Capital.approach(p.kind),p.name)})
+   }
    for(const a of dTrail8(d))extra.push({...a.at,id:a.id,n:a.title,icon:'✦',go:()=>dWalk8(d,a)});
    for(const a of d.story.log()){
      if(!a.done&&a.id!==t.id&&a.zone===z&&a.at&&(a.type==='side'||a.type==='secret')){

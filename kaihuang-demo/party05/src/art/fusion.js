@@ -52,7 +52,11 @@ const KH_FUSION=(()=>{
       c.translate(x,y);c.scale((o.dir||1)*s,s);
       if(!o.noShadow)A.E(0,.85,66*sx,16*sy,'rgba(0,0,0,.40)');
       if(ring>.02)h.castRing(fx,ring,t,look.B.sw,o.riding);
-      gesture(A,o.hit);
+      if(o.work){
+        A.work=o.work;
+        if(A.wet){A.wet.lean+=o.work.lean*.55;gesture(A,o.hit)}
+        else o.work.spine(A)
+      }else gesture(A,o.hit);
       if(M.race==='qingqiu')foxTails(A,t);
       // 染色会复制一份外观，只有换成另一件披风才收起套装背饰。
       A.specialCape=look.ksCape||A.mantle&&!(gear?.real&&gear.real.back?.id!==gear.back?.id);
@@ -69,9 +73,11 @@ const KH_FUSION=(()=>{
         if(A.silkDress){panel(A);collar(A,hx,hy)}
         else if(A.form.shoulder)suitPauldrons(A,hx,hy);
         else if(A.rank)regalia(A,hx,hy);
+        if(A.work)rot+=A.work.nod;
         A.X(hx,hy,rot,()=>portrait(A,M.rich('head'),t,p));
         A.part('')
       });
+      if(A.work)A.work.workHands(A);
       if(act){
         A.part('');followThrough(A)
       }

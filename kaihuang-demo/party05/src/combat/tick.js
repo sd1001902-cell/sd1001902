@@ -71,7 +71,8 @@ function unitUpdate(G, u, dt) {
   }
   if (u.shield > 0) { u.shieldT -= dt; if (u.shieldT <= 0) { u.khWardSource=null; u.t2ward=0; wardEnd(G, u) } }
   if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resRegen * dt * (u.team === 0 && G.pb.r_oil > 0 ? 1.1 : 1));
-  if (u.team === 0 && G.calm > 4) { u.hp = Math.min(u.hpMax, u.hp + u.hpMax * .07 * dt); if (u.cls === 'warrior') u.res = Math.max(0, u.res - 4 * dt); else if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resMax * .06 * dt) }
+  if (u.team === 0 && G.calm > 4) { const recovery=typeof khCraftBonus==='function'?khCraftBonus(G,u,'regen'):0;
+    u.hp = Math.min(u.hpMax, u.hp + u.hpMax * (.07+recovery) * dt); if (u.cls === 'warrior') u.res = Math.max(0, u.res - 4 * dt); else if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resMax * .06 * dt) }
   u.moving = 0;
   const rushing=G.crown&&u.team===0&&crownRushStep(G,u,dt);
   if (!rushing&&u.dash) {

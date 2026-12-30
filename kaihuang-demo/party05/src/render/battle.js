@@ -625,7 +625,10 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
     }
     const sprite=khBestiary.find(u.mob), beast=khBeastMotion.pick(u);
     if (k === 'golem' && !sprite && !beast) { drawGolem(c, X + jx, Y, { s: bodyZ, a: r.a, t, act: u.act, at, mv: r.mv, walk: u.walk, bc: u.bc, dead: down, enr: u.enr, wind: 1.4 }); if (u.bc && u.bc.id === 'cast' && !FX.low) { const a = Math.random() * TAU, d = 110 + Math.random() * 60; part({ x: wx + Math.cos(a) * d, y: wy + Math.sin(a) * d, z: 40 + Math.random() * 90, vx: -Math.cos(a) * d * 1.6, vy: -Math.sin(a) * d * 1.6, life: .55, r: 5, c: 'violet' }) } if (r.kick) khSpark(c,u,r,X+jx,Y,null); return }
-    if (r.dead >= 1) return; c.globalAlpha = r.fall && FX.impact ? Math.min(1,(1-r.dead)/.44) : 1-r.dead;
+    if (r.dead >= 1) return;
+    const retained=!u.alive&&khEco.get('art')?.falling?.(u,r);
+    if(retained==='ground')return;
+    c.globalAlpha = retained?1:r.fall && FX.impact ? Math.min(1,(1-r.dead)/.44) : 1-r.dead;
     if(u.m7down)c.globalAlpha*=.35; // 沉祝倒下后留下半透明水影，兼容不支持画布滤镜的手机。
     const an = anBegin(c, G, u, al, X + jx, Y);      /* 攻击动作（41_anim.js）：按这一刻的姿势把画布挪好；anArg 关掉自带的「往前一探」；anEnd 收回来再叠特效 */
     if (beast) {
@@ -676,7 +679,13 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   // 水面画笔结束即还原 qsw，帧外发射点仍应和这一帧显示的游泳姿势一致。
   if(L.dress===4)r.peachWater=!!o.qsw;
   const body=u.khSu?khSuCanvas.body(G,u):1;
-  if(ride){
+  const job=u===G.player&&G.kind==='field'&&khEco.get('gather')?.motion?.(G);
+  const painter=job&&khEco.get('art'),zoom=body*Z*(selfMark?.scale||1);
+  const work=painter?.activity?.(job,X,Y,r.dir,zoom);
+  if(work){
+    r.rise=0;
+    painter.worker(c,X,Y,L,zoom,t,work,o.qsw)
+  }else if(ride){
     if(selfMark)o.s*=selfMark.scale;
     o.world=true;o.riderScale=body;o.run=khRideSpeed(G,u)>1;o.anchor=r;
     r.rise=khDrawRider(c,X,Y,L,o,ride);

@@ -26,6 +26,7 @@
   #khMarket small{display:block;color:#bcae97;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #khMarket aside{border-left:1px solid #625138;padding:12px 15px;line-height:1.55;min-width:0;overflow-wrap:anywhere;box-shadow:inset 3px 0 12px #0d0b0966}
   #khMarket aside .mkLine{margin-bottom:7px}
+  #khMarket aside .mkWide small{white-space:normal;line-height:1.3}
   #khMarket p{margin:6px 0;font-size:12px;color:#c9baa1}
   #khMarket .mkEmpty{padding:22px;text-align:center;align-self:center;font:14px/1.8 var(--serif)}
   #khMarket label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0}

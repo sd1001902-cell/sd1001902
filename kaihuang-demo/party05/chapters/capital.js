@@ -23,14 +23,18 @@ const Capital=(()=>{
       station('battle','战场',98,-6,'paladin',west?'dwarf':'kuafu')
     ])
   }
+  // 街区导师与广场四岗分别列出，沿用主城居民的绘制和寻路。
+  const tutors=(z=G?.pine?.zone)=>khEco.get('profession')?.tutors(z)||[];
   function approach(kind,z){
-    const n=locals(z).find(a=>a.kind===kind);
+    const n=locals(z).find(a=>a.kind===kind)||tutors(z).find(a=>a.kind===kind);
     // 脚点在接待员身前，自动寻路到站后不和 NPC 重合。
+    if(n?.key)return {x:n.x+n.dx,y:n.y+n.dy};
     return n&&{x:n.x,y:n.y+23}
   }
   function tap(x,y){
     if(!visible())return false;
-    const n=locals().find(a=>Math.abs(a.x-x)<=16&&y>=a.y-44&&y<=a.y+5);
+    const hit=a=>Math.abs(a.x-x)<=16&&y>=a.y-44&&y<=a.y+5;
+    const n=locals().find(hit)||tutors().find(hit);
     if(!n)return false;
     sfx('click');service(n.kind);return true
   }
@@ -92,6 +96,8 @@ const Capital=(()=>{
     const g=G,d=g.pine;
     if(!g.player.alive||d.fight.info().battle)return d.toast('脱离战斗后再办理');
     d.stop();khReleaseControls();
+    const tutor=tutors().find(n=>n.kind===kind);
+    if(tutor)return khEco.get('profession').visit(tutor.key);
     switch(kind){
       case 'market':
         return openNpc({id:'vendor',n:locals(d.zone).find(n=>n.kind==='market').name});
@@ -184,5 +190,5 @@ const Capital=(()=>{
     stats=summary();
     if(timer==null)timer=setInterval(tick,1000)
   }
-  return {active,refresh,service,vault,suspended,settings,locals,approach,tap,street,lane}
+  return {active,refresh,service,vault,suspended,settings,locals,tutors,approach,tap,street,lane}
 })();

@@ -359,7 +359,7 @@ function khRideSpeed(g,u){
   if(!g.khRide||!u.alive||g.kind==='arena')return 1;
   if(u!==g.player&&(g.kind!=='dungeon'||u.team!==0||u.kind!=='bot'))return 1;
   if(khRideInFight(g))return 1;
-  return g.kind==='field'?1.6:1.35
+  return g.kind==='field'?1.6*(1+(typeof khCraftBonus==='function'?khCraftBonus(g,u,'ride'):0)):1.35
 }
 /* 同伴出发时一同上马。由角色名确定外观，不消费首领、掷点或队友的随机数。 */
 const KH_RIDE_COMPANIONS=['horse','wolf','boar','deer','horse','baize','fox','nightwolf'];

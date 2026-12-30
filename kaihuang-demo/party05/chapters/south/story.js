@@ -920,6 +920,7 @@ const DawnStory=d=>{
       const j=d.zone==='pine'?0:(crowd.length*7)%(path.length-1);
       crowd.push({...path[j],cls,race,speed,path,at:j+1,step:1,face:1,moving:false,name:''})
     }
+    for(const n of Capital.tutors(d.zone))crowd.push({...n,moving:false});
     if(ch.dg.golem)s.firstBoss=1;
     encounter()
   }

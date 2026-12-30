@@ -40,6 +40,15 @@ const PineView=(()=>{
  function ready(z=zone){prime(null,z);return valid(pic('flat'))}
  function percent(){return Math.floor(100*required.filter(k=>valid(pic(k))).length/required.length)}
  function clear(){tileCache.clear();cache.clear();fades=new WeakMap();group=null}
+ // 沿用本图原画与异步缓存。只给低矮、可跨过的地面碎景取材，实体仍走 objects。
+ function wayside(c,key,width){
+   const split=key.search(/\d/),sheet=key.slice(0,split),id=Number(key.slice(split));
+   const atlas=MeteorAtlas[sheet]||PineAtlas[sheet],box=atlas?.[id];
+   if(!box)return;
+   const img=pic(sheet);if(!valid(img))return;
+   const [u,v,sw,sh]=box,h=width*sh/sw;
+   c.drawImage(img,u,v,sw,sh,-width/2,-h,width,h)
+ }
  function land(c,x,y,w,h){
    tick++;
    const lx=Math.max(0,Math.floor(x/256)),rx=Math.min(cols-1,Math.floor((x+w)/256)),ty=Math.max(0,Math.floor(y/256)),by=Math.min(rows-1,Math.floor((y+h)/256));
@@ -70,12 +79,17 @@ const PineView=(()=>{
      }
    }
    c.restore();
+   if(typeof khEco!=='undefined'&&typeof G!=='undefined'&&G?.pine?.zone===zone)
+     khEco.get('field14')?.ground?.(c,G,x,y,x+w,y+h,wayside);
    if(!missed&&tick-prevTick>6){
     prevTick=tick;
-    // 仅在接近交界时预取紧邻地块。
-    const X=x-47,Y=y-47;
-    for(let j=Math.max(0,Math.floor(Y/256));j<=Math.min(rows-1,Math.floor((y+h+47)/256));j++)
-    for(let i=Math.max(0,Math.floor(X/256));i<=Math.min(cols-1,Math.floor((x+w+47)/256));i++)res(i,j)
+    // 骑行时把预取窗口移向实际移动方向，停步后恢复四周预取，缓存上限不变。
+    const d=typeof G!=='undefined'&&G?.pine?.zone===zone?G.pine:null;
+    const ahead=d?.p.moving?(d.ride?97:51):0;
+    const dx=ahead*(d?.p.dirX||0),dy=ahead*(d?.p.dirY||0);
+    const X=x-47+dx,Y=y-47+dy;
+    for(let j=Math.max(0,Math.floor(Y/256));j<=Math.min(rows-1,Math.floor((y+h+47+dy)/256));j++)
+    for(let i=Math.max(0,Math.floor(X/256));i<=Math.min(cols-1,Math.floor((x+w+47+dx)/256));i++)res(i,j)
    }
    if(tileCache.size>11)for(const a of [...tileCache.values()].sort((a,b)=>a.tick-b.tick)){
     if(a.tick===tick||tileCache.size<=11)break;

@@ -51,8 +51,9 @@
       (moving(g)?'停下脚步再采集':'');
     if(why){toast(why);return}
     clearContext();
-    job={g,ch:CH,id:n.id,x:n.x,y:n.y,tier:n.tier,skill:n.skill,px:p.x,py:p.y,
-      ui:UI_T,suspend:khSuspendedAt,elapsed:0,total:seconds[n.skill]}
+    skinFX=null;
+    job={g,ch:CH,id:n.id,x:n.x,y:n.y,tier:n.tier,skill:n.skill,px:p.x,py:p.y,dx:n.dx??0,dy:n.dy??0,
+      ui:UI_T,suspend:khSuspendedAt,elapsed:0,total:seconds[n.skill]*(1-craft.bonus(g,p,'speed'))}
   }
   function skin(ch,corpse){
     if(!ch||ch!==CH||!wild(G)||!spot(corpse))return false;
@@ -98,9 +99,13 @@
     stop();
     harvest(a.ch,n)
   }
+  function motion(g){
+    const a=job||skinFX;
+    return a&&a.g===g&&a.ch===CH?a.motion:null
+  }
   function draw(c,g){
     if(job&&!ongoing(g,job))stop();
-    if(skinFX&&(skinFX.g!==g||skinFX.ch!==CH||g.t-skinFX.start>.7))skinFX=null;
+    if(skinFX&&(skinFX.g!==g||skinFX.ch!==CH||g.t-skinFX.start>=.94||!g.player?.alive||g.player.combat||moving(g)))skinFX=null;
     if(!wild(g)){if(context)clearContext();return}
     const list=khEco.nodes(g);
     if(!list.length&&!skinFX){if(context)clearContext();return}
@@ -109,9 +114,9 @@
     let nearest=null,best=reach;
     c.save();
     c.textBaseline='middle';
-    if(skinFX&&!low&&art?.action){
+    if(skinFX&&art?.action&&(!low||art.activity)){
       const [x,y]=W2S(skinFX.x,skinFX.y);
-      art.action(c,'skin',x,y,s,g.t-skinFX.start)
+      skinFX.motion=art.action(c,'skin',x,y,s,g.t-skinFX.start,{x,y,total:.94})
     }
     for(const n of list){
       if(!n)continue;
@@ -122,21 +127,24 @@
         if(have&&near&&!job&&!low)txt(c,khEco.clockHint(b.at)?'时间回拨 · 暂停':Math.ceil((b.ready[n.id]-t)/1000)+' 秒',x,y,'12px '+FONT,'#c9bea5','center',3);
         continue
       }
-      const ready=have&&xpOf(b,n.skill)>=need[n.tier-1];
+      const ready=have&&rank(b,n.skill)>=n.tier;
       if(near&&ready&&d<=best){nearest=n;best=d}
       c.globalAlpha=have?1:.72;
       if(art?.node)art.node(c,n.skill,n.tier,x,y,s,phase);
       else seal(c,n.skill,x,y,s*.73);
       c.globalAlpha=1;
       if(near&&!job&&(!low||have)){
-        const label=ready?itemOf(n).name:have?names[n.skill]+' '+need[n.tier-1]:'未学'+names[n.skill];
+        const label=ready?itemOf(n).name:have?'需'+grades[n.tier-1]+names[n.skill]:'未学'+names[n.skill];
         txt(c,label,x,y-s*.57-6,'600 12px '+FONT,ready?ink[n.skill]:'#c8bca9','center',3)
       }
     }
     suggest(g,nearest&&!job&&usable(g)&&!moving(g)&&!blocked(g)?nearest:null);
     if(job){
       const [x,y]=W2S(p.x,p.y),col=ink[job.skill],top=Math.max(22,y-Math.max(105,92*z)-22);
-      if(!low)art?.action?.(c,job.skill,x,y-18*z,58*z,job.elapsed);
+      if(!low||art?.activity){
+        const [tx,ty]=W2S(job.x+job.dx,job.y+job.dy);
+        job.motion=art?.action?.(c,job.skill,x,y-18*z,58*z,job.elapsed,{x:tx,y:ty,total:job.total})
+      }
       rr(c,x-58,top-12,116,26,5);c.fillStyle='#181411ea';c.fill();
       txt(c,names[job.skill]+' · '+itemOf(job).name,x,top-2,'600 13px '+FONTS,'#f8dfae','center');
       c.fillStyle='#574937';c.fillRect(x-52,top+7,104,3);

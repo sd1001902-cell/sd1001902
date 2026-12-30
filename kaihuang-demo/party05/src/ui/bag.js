@@ -1,0 +1,226 @@
+// 分类背包只保存当前查看的页签与格子。库存及交易始终由对应系统负责。
+const khBag=(()=>{
+  const tabs={gear:'装备',raw:'原材料',goods:'生活制品',book:'图纸·配方'};
+  const gatherNames={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
+  const sorted=new WeakSet();
+  const colors=['#d2c9b1','#8cd392','#80bafa','#d89bf8'];
+  const recipeName=(c,r)=>c.grades[r.t-1]+r.name;
+  const selection=(tab,id='',filter='')=>tab==='gear'?null:['life',tab,id,filter].join(':');
+  function selected(){
+    const [kind,tab,id,filter]=(ITEM_SEL||'').split(':');
+    return kind==='life'&&Object.hasOwn(tabs,tab)?{tab,id,filter}:{tab:'gear'}
+  }
+  function view(ch){
+    const craft=khEco.get('craft'),data=khEco.read(ch),w=data.gather.work;
+    const all=Object.values(craft.recipes);
+    const count=id=>Object.hasOwn(craft.recipes,id)?w?.stock[id]||0:data.mats[id]||0;
+    const now=Math.max(khEco.now(),w?.at||0,data.gather.at||0,data.market.at||0);
+    const raw=Object.keys(khEco.catalog).filter(id=>count(id)>0);
+    const goods=all.filter(r=>count(r.id)>0).sort((a,b)=>b.t-a.t);
+    return {ch,craft,data,w,all,count,now,raw,goods}
+  }
+  // 新工坊统一提供职业、熟练度和配料的只读查询。旧工坊没有拜师限制。
+  function status(v,r){
+    const {w,craft,count,ch}=v;
+    const q=craft.inspect?.(ch,r.id),level=q?.xp??w?.xp[r.job]??0;
+    const missing=q?q.input.some(k=>k.missing):r.input.some(([id,n])=>count(id)<n);
+    const why=q&&!q.learned?'未学'+craft.jobs[r.job].name:level<r.need?'需熟练度 '+r.need:
+      missing?'缺料':(q?!q.max:count(r.id)>=9999)?'存放已满':'';
+    const make=q?q.canMake:!why&&!khTownBusy(G);
+    return {level,why:why||(!make?'回城制作':''),make,ready:!why}
+  }
+  function useState(v,r){
+    const {ch,w,now}=v,bag=r.key==='pack';
+    const q=v.craft.inspect?.(ch,r.id);
+    if(q)return {replace:v.craft.recipes[q.replace],why:q.canUse?'':bag&&w?.bag>=r.t?'已有同档或更大背包':
+      khGearLocked(ch)?'脱战后使用':'当前不可用'};
+    const effect=w?.buffs[r.slot],old=effect&&v.craft.recipes[effect.id];
+    const replace=old&&effect.start+old.minutes*60000>now?old:null;
+    const allowed=!G||khTownField(G)?!khTownBusy(G):
+      (G.kind==='field'||G.kind==='dungeon')&&G.player?.alive&&G.state==='play'&&!G.pine?.voyage&&
+      !G.pine?.loadingHollow&&!G.player.combat&&!(G.pine?G.pine.fight?.battle?.():khGearLocked(ch));
+    const why=bag&&w?.bag>=r.t?'已有同档或更大背包':!allowed?(khGearLocked(ch)?'脱战后使用':'当前不可用'):
+      !bag&&now>khEco.now()+60000?'请检查时间':'';
+    return {why,replace}
+  }
+  const effects={
+    power:n=>'伤害和治疗 +'+n+'%',guard:n=>'受到的普通攻击伤害 −'+n+'%',
+    regen:n=>'脱战每秒额外恢复 '+n+'% 生命',rest:n=>'全队脱战每秒额外恢复 '+n+'% 生命',
+    speed:n=>'采集读条缩短 '+n+'%',space:n=>'永久增加 '+n+' 格装备容量',
+    ride:n=>'野外骑乘速度 +'+n+'%',party:n=>'全队伤害和治疗 +'+n+'%'
+  };
+  function describe(r){
+    const words=khEco.get('craft').inspect?.(CH,r.id)?.description;
+    return (words||Object.entries(r.effect).map(([key,n])=>effects[key](n)).join('，'))+
+      (r.minutes?'，持续 '+r.minutes+' 分钟。':'，只取最高档。')
+  }
+/* @include ui/bag/icons.js */
+  function nav(v,tab){
+    const {ch,all,raw,goods}=v,stash=ch.khStash?.length||0;
+    const counts={gear:ch.bag.length+'/'+khBagCap(ch),raw:raw.length,goods:goods.length,book:all.length};
+    const labels=Object.entries(tabs).map(([key,title])=>
+      '<button data-bin="'+key+'" aria-pressed="'+(tab===key)+'">'+title+' <b>'+counts[key]+'</b></button>').join('');
+    return '<nav class="kbTabs">'+labels+'<i></i>'+
+      (stash?'<button class="kbStash" data-khf="stash">待领取 '+stash+'</button>':'')+
+      '<span class="gold">'+cvs('data-ui="gold"',16)+num(ch.gold)+'</span><span>'+cvs('data-ui="pot"',16)+ch.pot+'</span></nav>'
+  }
+  function gear(ch,up){
+    const {i:sel}=khFitSelected(),lock=khGearLocked(ch),sort=sorted.has(ch);
+    const hasJunk=ch.bag.some(x=>isJunk(ch,x));
+    const btn=(k,s,disable)=>'<button class="btn sm" data-khf="'+k+'"'+(disable?' disabled':'')+'>'+s+'</button>';
+    const tools='<div class="khFBTop kbTools"><button class="btn sm" data-sort-bag aria-pressed="'+sort+'">'+(sort?'原序':'按品质')+'</button>'+
+      btn('tidy','整理',lock)+btn('expand','扩容',lock)+
+      btn('best',lock?'脱战再换装':'换上更好的',!up||lock)+btn('junk','卖掉杂物',!hasJunk)+'</div>';
+    const order=ch.bag.map((_,i)=>i);
+    if(sort)order.sort((a,b)=>ITEM[ch.bag[b]].q-ITEM[ch.bag[a]].q||ITEM[ch.bag[b]].il-ITEM[ch.bag[a]].il||a-b);
+    const tiles=order.map(j=>{
+      const x=ch.bag[j],item=khGearView(ITEM[x],ch),protect=khFitProtected(ch,x)&&!khFitSpares(ch,x);
+      return '<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" data-gear-id="'+x+'" style="border-color:'+QCOL[item.q]+'88">'+
+        cvs('data-it="'+x+'"',46)+(protect?'<span>藏</span>':'')+(isUp(ch,x)?'<u>↑</u>':'')+'<em>'+item.il+'</em></button>'
+    }).join('')+'<div class="khFItem e"></div>'.repeat(Math.max(0,khBagCap(ch)-order.length));
+    return body(tools,tiles,khFitBagDetails(),'gear')
+  }
+  function body(tools,tiles,detail,tab){
+    return '<div class="khFTop khFBWrap kbBody"><section class="kbLeft">'+tools+
+      '<div class="khFGrid scroll kbGrid '+tab+'">'+tiles+'</div></section><section class="khFSide">'+detail+'</section></div>'
+  }
+  function link(v,r,label){
+    return '<button class="kbLink" data-recipe="'+r.id+'">'+icon(r)+'<span>'+label+recipeName(v.craft,r)+'</span><small>'+
+      (status(v,r).why||'可制作')+' ›</small></button>'
+  }
+  function detail(v,tab,id){
+    const {craft:c,count,all}=v,m=khEco.catalog[id],r=c.recipes[id],book=tab==='book';
+    const name=m?m.name:recipeName(c,r),tier=m?m.tier:r.t;
+    const sub=m?c.grades[tier-1]+' · '+gatherNames[m.skill]:c.jobs[r.job].name+' · '+(book?'制作配方':r.usedBy?'半成品 · '+r.slot:r.slot);
+    let html='<div class="scroll kbDetail"><div class="kbHero">'+(m?rawIcon(id):icon(r))+
+      '<div><b style="color:'+colors[tier-1]+'">'+esc(name)+'</b><small>'+sub+'</small></div><strong>'+(book?'成品 ':'持有 ')+count(id)+'</strong></div>';
+    let foot='';
+    if(m){
+      const skill=khEco.get('gather')?.progress?.(v.ch,m.skill);
+      const source=skill?(skill.learned?skill.grade+skill.name+' · 熟练度 '+skill.xp:'未学'+skill.name)+'。':'';
+      html+='<div class="kbHint">'+source+'可在主城拍卖行交易。</div><div class="kbSection">相关配方</div>'+
+        all.filter(row=>row.input.some(([k])=>k===id)).map(row=>link(v,row,'')).join('');
+    }else{
+      html+='<p>'+describe(r)+'</p>';
+      if(book){
+        const state=status(v,r),town=!khTownBusy(G);
+        html+='<div class="kbHint">'+c.jobs[r.job].name+'熟练度 '+state.level+(r.need?' · 需要 '+r.need:'')+
+          '　<span class="'+(state.ready?'ok':'bad')+'">'+(state.why||'可制作')+'</span></div>';
+        for(const [k,n] of r.input){
+          const part=c.recipes[k],q=count(k),tag=part?'button':'div';
+          html+='<'+tag+' class="kbLink"'+(part?' data-recipe="'+k+'"':'')+'>'+(part?icon(part):rawIcon(k))+
+            '<span>'+(part?recipeName(c,part)+' ›':khEco.catalog[k].name)+'</span><strong class="'+(q<n?'bad':'ok')+'">'+q+' / '+n+'</strong></'+tag+'>'
+        }
+        html+='<div class="kbInfo">配方目录 · 暂无实体图纸'+(c.inspect?'':'<br>当前工坊按熟练度开放配方')+'</div>';
+        foot='<button class="btn sm" data-supply="make" data-stock-id="'+id+'"'+(!town||!state.make?' disabled':'')+'>'+
+          (!town?'回主城制作':state.why||'制作 1 件')+'</button>';
+      }else{
+        const {why,replace}=useState(v,r);
+        html+='<div class="kbHint">'+(replace?'将替换 '+recipeName(c,replace):r.minutes?'同类效果不叠加，战场和竞技场不生效。':'已扩充 '+(v.w.bag*2)+' 格')+'</div>'+
+          link(v,r,'配方 · ')+(r.usedBy?link(v,c.recipes[r.usedBy],'可制 · '):'');
+        foot='<button class="btn sm" data-supply="use" data-stock-id="'+id+'"'+(why?' disabled':'')+'>'+(why||'使用 1 件')+'</button>'
+      }
+    }
+    return html+'</div>'+(foot?'<div class="khFActions">'+foot+'</div>':'')
+  }
+  function life(v,{tab,id,filter}){
+    const {craft:c,count,all}=v,book=tab==='book',raw=tab==='raw';
+    let rows,tools;
+    if(book){
+      const jobs={all:'全部',ready:'可制',...Object.fromEntries(Object.entries(c.jobs).map(([k,o])=>[k,o.name]))};
+      filter=Object.hasOwn(jobs,filter)?filter:'all';
+      rows=all.filter(r=>filter==='all'||(filter==='ready'?status(v,r).ready:r.job===filter)).sort((a,b)=>a.t-b.t);
+      tools='<div class="kbTools kbJobs">'+Object.entries(jobs).map(([k,title])=>'<button data-bjob="'+k+'" aria-pressed="'+(k===filter)+'">'+title+'</button>').join('')+'</div>';
+    }else{
+      rows=raw?v.raw.map(k=>khEco.catalog[k]):v.goods;
+      const total=rows.reduce((n,r)=>n+count(r.id),0);
+      tools='<div class="kbTools kbSummary">'+(raw?'原料':'制品')+' '+rows.length+' 种 · 共 '+total+' 件<i></i>'+(raw?'不占装备格':'含半成品与消耗品')+'</div>'
+    }
+    id=rows.some(r=>r.id===id)?id:rows[0]?.id;
+    const empty=book?'暂时没有可制作的配方':raw?'暂无原材料':'暂无生活制品';
+    const tiles=rows.map(row=>{
+      const k=row.id,t=raw?row.tier:row.t;
+      const text=raw?'':book?(status(v,row).why||'可制作'):useState(v,row).why?'受限':'可用';
+      return '<button data-bitem="'+k+'" class="kbTile" aria-pressed="'+(k===id)+'" style="--tone:'+colors[t-1]+'">'+
+        (raw?rawIcon(k):icon(row))+'<small>'+c.grades[t-1]+'</small>'+(book?'':'<strong>'+count(k)+'</strong>')+
+        '<span>'+row.name+'</span>'+(text?'<em class="'+(text==='可制作'||text==='可用'?'ok':text==='缺料'?'bad':'')+'">'+text+'</em>':'')+'</button>'
+    }).join('');
+    const hint=book?'这里只列制作配方，暂无实体图纸。':raw?'去野外采集，或到主城拍卖行购买。':'前往主城生产工坊制作。';
+    const blank='<div class="kbBlank"><b>'+empty+'</b></div>';
+    const desc=id?detail(v,tab,id):'<div class="kbBlank"><b>'+tabs[tab]+'</b>'+hint+'</div>';
+    return body(tools,tiles||blank,desc,tab)
+  }
+  function page(up){
+    const v=view(CH),sel=selected();
+    return nav(v,sel.tab)+(sel.tab==='gear'?gear(CH,up):life(v,sel))
+  }
+  function paint(root){
+    const art=khEco.get('art');
+    for(const cv of root.querySelectorAll('[data-braw]'))art?.icon?.(cv.getContext('2d'),cv.dataset.braw,32,32,60)
+  }
+  function bind(root){
+    const owner=CH,scene=G;
+    const same=()=>CH===owner&&G===scene;
+    const current=b=>same()&&MENU_TAB==='bag'&&SCREEN==='menu'&&b.isConnected&&!b.disabled;
+    const redraw=(value,keep=false)=>{
+      const top=keep?root.querySelector('.kbGrid').scrollTop:0;
+      ITEM_SEL=value;buildMenu();
+      const grid=root.querySelector('.kbGrid');grid.scrollTop=top;
+      if(!keep){
+        const focus=grid.querySelector('[aria-pressed="true"],.active');
+        if(focus&&focus.offsetTop+focus.offsetHeight>grid.clientHeight)grid.scrollTop=focus.offsetTop-grid.clientHeight*.35
+      }
+    };
+    function wire(box,query,fn){
+      for(const b of box.querySelectorAll(query))b.onclick=()=>{
+        if(!current(b))return;
+        sfx('click');fn(b)
+      }
+    }
+    function actions(box){
+      const snap=view(owner),seq=snap.w?.seq||0;
+      wire(box,'[data-recipe]',b=>redraw(selection('book',b.dataset.recipe)));
+      wire(box,'[data-supply]',b=>{
+        const {supply:kind,stockId:id}=b.dataset;
+        const {craft:c}=snap,r=c.recipes[id],value=ITEM_SEL;
+        const use=kind==='use',replace=use&&useState(snap,r).replace;
+        if(use?useState(snap,r).why:khTownBusy(scene)||!status(snap,r).make)return;
+        let once=true;
+        function submit(){
+          if(!once||!same()||MENU_TAB!=='bag'||ITEM_SEL!==value)return;
+          once=false;
+          const ok=c.act(owner,{kind,id,seq,count:1,replace:replace?.id});
+          redraw(value,true);uiShow('menu');
+          // 消耗最后一件导致选中下一格时，抑制双击落到另一件制品上。
+          const next=root.querySelector('[data-supply]');
+          if(ok&&next&&!next.disabled){
+            next.disabled=true;
+            setTimeout(()=>{if(next.isConnected)next.disabled=false},360)
+          }
+          toast(ok?(use?'已使用 ':'已制作 ')+recipeName(c,r):'未完成，请核对条件和库存。')
+        }
+        if(!replace)return submit();
+        popup('替换'+r.slot+'效果？','<div class="note">'+recipeName(c,replace)+'的剩余时间将清除。<br>使用'+recipeName(c,r)+'后，'+describe(r)+'</div>',[
+          {t:'取消',fn:()=>{if(once&&same()){once=false;uiShow('menu')}}},
+          {t:'确认替换',big:true,fn:submit}
+        ])
+      })
+    }
+    paint(root);
+    wire(root,'[data-bin]',b=>redraw(selection(b.dataset.bin)));
+    wire(root,'[data-sort-bag]',()=>{if(sorted.has(owner))sorted.delete(owner);else sorted.add(owner);redraw(ITEM_SEL)});
+    wire(root,'[data-bjob]',b=>redraw(selection('book','',b.dataset.bjob)));
+    wire(root,'[data-bitem]',b=>{
+      const {tab,filter}=selected(),id=b.dataset.bitem;
+      const v=view(owner);
+      if(tab!=='book'&&!v.count(id))return redraw(selection(tab));
+      ITEM_SEL=selection(tab,id,filter);
+      for(const t of root.querySelectorAll('[data-bitem]'))t.setAttribute('aria-pressed',String(t===b));
+      const side=root.querySelector('.khFSide');
+      side.innerHTML=detail(v,tab,id);paint(side);actions(side)
+    });
+    actions(root)
+  }
+  return {page,bind}
+})();
+/* @include ui/bag/style.js */

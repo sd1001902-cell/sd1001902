@@ -68,6 +68,7 @@ const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(
 /* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
+  if(tg.mob&&typeof khCraftBonus==='function')k*=1+khCraftBonus(G,src,'power');
   if(src.cls==='warrior')k*=khWarBossMul(G,src,tg,o);
   if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
   if(src.flags?.khBranch && (src===G.player||khPartyUnit(G,src)))k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
@@ -233,6 +234,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (!o.khEcho && src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
+    if(!o.raw&&!o.khEcho&&src?.mob&&typeof khCraftBonus==='function')amt*=1-khCraftBonus(G,tg,'guard');
     if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
     if (khOrHas(tg) && !o.khEcho) amt = khOrFold(G, tg, 'taken', amt, src, o);      /* 橙装减伤（combat/orange.js） */
     if(G.player?.khSoul?.until>G.t)amt*=khLegendTaken(G,tg);
@@ -355,6 +357,7 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
   const bk=khBurstKey(G,src);
   if(bk==='p_tide' && (!raw||periodic))amt*=1.35;
   if (src && src.healP > 1 && !raw) amt *= src.healP;
+  if(!raw&&src&&typeof khCraftBonus==='function')amt*=1+khCraftBonus(G,src,'power');
   if(periodic&&src?.sec)amt*=src.sec.heal;
   if(src?.flags?.khBranch&&(!raw||periodic))amt*=khSpecScale(G,src,'heal');
   const crit=!!(!raw&&src?.sec&&tg.alive&&tg.hp<tg.hpMax&&G.rnd()<src.crit);

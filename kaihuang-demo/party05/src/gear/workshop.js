@@ -12,7 +12,11 @@ function khPersonalLegends(ch,info,kind){
     for(const x of info.legends)x.p=info.legend*(x===own?.6:.4/(info.legends.length-1));
   }
 }
-function khBagCap(ch){return [72,96].includes(ch?.khBagCap)?ch.khBagCap:BAG_MAX}
+function khBaseBag(ch){return [72,96].includes(ch?.khBagCap)?ch.khBagCap:BAG_MAX}
+function khBagCap(ch){
+  const tier=ch?.khEco?.gather?.work?.bag;
+  return khBaseBag(ch)+([1,2,3,4].includes(tier)?tier*2:0)
+}
 function khSafeSpare(ch,id){
   const it=ITEM[id];
   if(!it||it.q>3||it.khOrange||it.legend||it.khRare||it.setTier||it.effect||it.legacyWeave||khFitProtected(ch,id)||khWished(ch,id))return false;
@@ -89,9 +93,9 @@ function khHeroUp(ch,id){
 }
 function khUtility(ch,kind,arg){
   if(kind==='dawn'&&!ch.khDawn&&ch.gold>=30000){ch.khDawn=1;ch.gold-=30000;return true}
-  if(kind==='bag'&&khBagCap(ch)===arg&&arg<96){
-    const cost=arg===48?20000:80000;if(ch.gold<cost)return false;
-    ch.gold-=cost;ch.khBagCap=arg+24;return true;
+  if(kind==='bag'&&khBagCap(ch)===arg&&khBaseBag(ch)<96){
+    const cost=khBaseBag(ch)===48?20000:80000;if(ch.gold<cost)return false;
+    ch.gold-=cost;ch.khBagCap=khBaseBag(ch)+24;return true;
   }
   if(kind==='stone'&&ksOpen(ch)&&ch.keystone?.dg===arg&&ch.gold>=5000&&!(typeof G!=='undefined'&&G&&khTownBusy(G))){
     const list=KS_DG.filter(d=>d!==arg);
@@ -127,6 +131,9 @@ function khWorkshop(tab='tidy',tier=1){
   const h='<div class="khWork"><div class="row">'+[['tidy','整理紫装'],['set','兑换套装'],['hero','升英雄'],['buy','扩容与其他']].map(([k,v])=>btn(k,v,false,k===tab)).join('')+'</div>'+
     '<div class="note" style="padding:5px">'+(tab==='hero'?'晨星碎片 '+(ch.khShards||0):'山海精粹 '+ess)+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
   let body='',actions=[{t:'返回背包',fn:khFitBack}];
+  if(ch.khEco?.gather?.work)actions.push({t:'随身制品',fn:()=>{
+    if(ch===CH)khEco.get('craft').open(back,{bag:true})
+  }});
   if(tab==='tidy'){
     body='<div class="dim">列出用不上的紫装。自己职业的旧套装默认不勾，橙装、换装方案和心愿不会列进来。</div>'+
       rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'"'+(x.own?'':' checked')+'>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
@@ -150,8 +157,8 @@ function khWorkshop(tab='tidy',tier=1){
         return btn('up '+id,SLOT_N[s]+' · '+ITEM[id].n+(why?'（'+why+'）':''),!!why);
       }).join('');
   }else{
-    const price=cap===48?20000:80000;
-    body=btn('bag',cap>=96?'背包已满级':'扩到 '+(cap+24)+' 格 · '+num(price)+' 金',cap>=96||ch.gold<price)+
+    const base=khBaseBag(ch),price=base===48?20000:80000;
+    body=btn('bag',base>=96?'背包已满级':'扩到 '+(cap+24)+' 格 · '+num(price)+' 金',base>=96||ch.gold<price)+
       btn('dawn',ch.khDawn?'已解锁曙金染色':'曙金染色 · 30,000 金',ch.khDawn||ch.gold<30000)+
       btn('stone','镇石随机换本 · 5,000 金',khTownBusy(G)||!ch.keystone||ch.gold<5000)+
       '<div class="note">染色在角色的幻化页使用。回城后可将镇石换到另一个随机秘境，层数不变。'+(ch.keystone?'当前 '+esc(ksDgN(ch.keystone.dg))+' +'+ch.keystone.lv:'')+'</div>';
@@ -162,7 +169,7 @@ function khWorkshop(tab='tidy',tier=1){
     if(b.disabled||CH!==ch)return;
     if(['tidy','set','hero','buy'].includes(k))return khWorkshop(k,tier);
     if(k.startsWith('tier'))return khWorkshop('set',+k.slice(4));
-    if(k==='bag')go('花费 '+(cap===48?'20,000':'80,000')+' 金扩到 '+(cap+24)+' 格？',()=>khUtility(ch,'bag',cap),'背包已扩容');
+    if(k==='bag')go('花费 '+(khBaseBag(ch)===48?'20,000':'80,000')+' 金扩到 '+(cap+24)+' 格？',()=>khUtility(ch,'bag',cap),'背包已扩容');
     else if(k==='dawn')go('花费 30,000 金解锁曙金染色？',()=>khUtility(ch,k),'已解锁曙金');
     else if(k==='stone'){
       const id=ch.keystone.dg;

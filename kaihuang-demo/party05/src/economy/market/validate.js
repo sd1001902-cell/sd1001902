@@ -11,7 +11,9 @@
     if(!int(o.from,0,t)||!int(o.start,1,MAX_PRICE-1)||!int(o.buy,o.start+1,MAX_PRICE)||
        !list(o.bids,3)||!int(o.hold,0,o.buy-1))return false;
     if(o.id>0){
-      if(!name(o.seller)||o.from!==Math.floor((o.id-1)/BATCH)*STEP)return false;
+      const made=!!goods[o.mat].job;
+      const slot=made?Math.floor((o.id-OFFSET-1)/CRAFT_BATCH):Math.floor((o.id-1)/BATCH);
+      if(!name(o.seller)||o.from!==slot*STEP)return false;
     }else if(o.seller!==''||o.limit!==0)return false;
     let last=o.from;
     const names=new Set([o.seller]);
@@ -35,10 +37,12 @@
     if(!recordLike(m))return false;
     if(!Object.keys(m).length)return true;
     if(!keys(m,['seq','at','orders','log'])||!int(m.seq,0,Number.MAX_SAFE_INTEGER)||
-       !int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,BATCH*2+SLOTS*2)||!list(m.log,HISTORY))return false;
+       !int(m.at,0,MAX_TIME-LIFE)||!list(m.orders,(BATCH+CRAFT_BATCH)*2+SLOTS*2)||!list(m.log,HISTORY))return false;
     const ids=new Set();
     const base=row=>good(row.mat)&&int(row.qty,1,MAX_QTY)&&row.id!==0&&
-      int(row.id,-m.seq,(Math.floor(m.at/STEP)+1)*BATCH);
+      (row.id<0?int(row.id,-m.seq,-1):goods[row.mat].job?
+        int(row.id,OFFSET+1,OFFSET+(Math.floor(m.at/STEP)+1)*CRAFT_BATCH):
+        int(row.id,1,(Math.floor(m.at/STEP)+1)*BATCH));
     let selling=0,held=0;
     for(const o of m.orders){
       if(!keys(o,orderFields)||!base(o)||ids.has(o.id)||!validOrder(o,m.at))return false;

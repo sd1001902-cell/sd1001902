@@ -321,6 +321,7 @@ function mage(A,T,t,a,head){
  X(0,bob,0,()=>{
    if(twist){c.translate(0,-111);c.rotate(twist);c.translate(0,111)}
    A.part('chest');
+   if(!A.work){
    draw('M14 -155 Q32 -169 39 -151 L50 -121 47 -104 26 -103 17 -127Z',night);
    // 图中 (33,-18) 是掌心。先绕肘抬前臂，再绕掌心转杖，所有杖形都沿用同一握点。
    const arm=pose?(priest?-.16:-.07)-.065*breath+(A.gait?.13:.18)*stride
@@ -344,6 +345,7 @@ function mage(A,T,t,a,head){
    // 游泳章在原手肘支点注入划水转角，陆上玩家另算送杖距离。
    if(pose)X(42-3*drawIn+7*reach*send-2*stride,-112+2*stride-5*mv-3*send,arm,staffSleeve);
    else X(42,-112,-lift+.035*flow+.12*stride+point,staffSleeve);
+   }
    X(0,0,0,()=>{
    A.part('chest');
    // 交叠领口，贴身腰封。
@@ -389,9 +391,11 @@ function mage(A,T,t,a,head){
      else if(chest===2)L('M-10 -144 5 -134 19 -142',brass,2.05);
      else L(chest===3?'M-14 -144 -2 -129 4 -134 11 -130 20 -143':'M-13 -143 Q7 -121 19 -144 Q12 -124 1 -120',light,1.8)
    }
+   if(!A.work){
    draw('M-18 -178 Q-28 -190 -37 -170 Q-44 -145 -53 -129 L-42 -111 Q-25 -127 -19 -149Z',cloth);
    flat('M-30 -167 Q-37 -140 -43 -136 L-31 -142 -26 -158Z',sun);
    flat('M-20 -161 -35 -132 -44 -126 -44 -118 -26 -133Z',night);
+   }
    },1.10,.87);
 
    if(east){
@@ -403,6 +407,7 @@ function mage(A,T,t,a,head){
      })
    }
    // 牧师举掌祝祷，法师掌心托起一星明火。抬掌从手肘展开。
+   if(!A.work){
    const turnPalm=pose?.057*breath-.29*stride+.14*drawIn+(bless?.48:sky?.37:.13)*send-.10*settle:0;
    if(pose){c.save();c.translate(4*drawIn-(bless?6:4)*send+5*stride,(priest?-4:-3)*send)}
    if(priest)X(-55,-111,.05*flow+(pose?turnPalm:(prayer?.37:guard?.08:strike?-.20:.29)*cast-.16*stride),()=>{
@@ -486,6 +491,7 @@ function mage(A,T,t,a,head){
      })
    });
    if(pose)c.restore();
+   }
    X(0,0,0,()=>{
    A.part('shoulder');
    const T=trim;

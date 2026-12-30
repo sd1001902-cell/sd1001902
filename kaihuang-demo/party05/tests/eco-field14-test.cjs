@@ -108,7 +108,7 @@ async function run(){
   for(const skill of skills)for(const tier of [1,4])
     assert(north.some(n=>n.skill===skill&&n.tier===tier),'涿鹿缺 '+skill+tier);
   // 在原画上逐岸核对的水面。独木丘河道与金穗海共用连续地形索引。
-  const channels={g02:[0],g05:[0,1],g06:[0],g10:[3],g11:[2],g12:[0],g13:[0],g14:[0],g15:[1]};
+  const channels={g02:[0],g05:[0,1],g06:[0],g10:[3],g11:[2],g12:[0],g13:[0],g14:[0],g15:[1,0]};
   function inside(poly,x,y){
     let hit=false;
     for(let i=0,j=poly.length-2;i<poly.length;j=i,i+=2){
@@ -127,7 +127,7 @@ async function run(){
       assert(Math.hypot(n.x-origin.x,(n.y-origin.y)*KY)>70,n.id+' 遮挡出生点');
       if(n.skill==='fish'){
         const x=n.x+n.dx,y=n.y+n.dy,areas=Ridge.Zhuolu.zones.get(id==='g11'?'g10':id);
-        assert(!geo.free(x,y)&&channels[id]?.some(i=>inside(areas[i],x,y)),n.id+' 鱼影未越岸');
+        assert(!geo.free(x,y)&&(id==='g15'?inside(areas[n.id.endsWith('01')?1:0],x,y):channels[id]?.some(i=>inside(areas[i],x,y))),n.id+' 鱼影未越岸');
       }
       route(n.id,(a,b)=>geo.path(a.x,a.y,b.x,b.y),(a,b)=>geo.clear(a.x,a.y,b.x,b.y),origin,n);
     }

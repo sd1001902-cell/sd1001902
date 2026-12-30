@@ -179,7 +179,8 @@ function dNew(ch,host){
    if(d.zone==='bell'||d.zone==='sun'){
     const guide=Capital.locals(d.zone).filter(n=>near(n,24)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
     if(guide)add('guide-'+guide.kind,guide.name,()=>host.city(guide.kind));
-    // 街区本身只提供剧情和交通，服务统一由广场岗位和底栏提供。
+    const tutor=Capital.tutors(d.zone).filter(n=>near(n,29)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
+    if(tutor)add(tutor.id,tutor.name,()=>host.city(tutor.kind));
     const boat=d.story.residents().find(n=>n.k==='port');
     if(near('port',25)||(boat&&near(boat,23)))add('port','渡船',()=>host.ship())
    }else if(near('herb')||near('camp',24))add('market','补给',()=>host.city('market'));

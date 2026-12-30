@@ -418,6 +418,7 @@ function rogue(A,T,t,a,head) {
  const elbow=-48+49*up-49*draw*up+stride*9*(1-up);
  const ready=pose&&hunter?ease(action/(snap?.1:.15))*(1-ease((action-(snap?.58:.72))/.28)):up;
  X(x,y,0,()=>{
+   if(!A.work){
    if(hunter){
      huntBow();
      const anchor=stringX()*(1-draw)-drawLength*draw;
@@ -446,6 +447,7 @@ function rogue(A,T,t,a,head) {
    p('M57-112L62-114 68-99 63-97Z',armElite?mail(55,-111,66,-98):'#b49875',1.3);
    line('M47-104L54-107M58-111L61-112',edge);
 
+   }
    }
    A.part('shoulder');
    if(shoulder){
@@ -511,6 +513,7 @@ function rogue(A,T,t,a,head) {
      E(2,3,1.6,1.6,steel,ink,.88);
    });
 
+   if(!A.work){
    if(hunter){
      if(pose)sleeve(-28,-134,(-59-12*swing)*(1-ready)+(1-(crossbow?33:62)*draw)*ready,-109-(rain?3:aim?30:25)*ready-10*run,nearX,nearY,false);
      else sleeve(-28,-134,elbow,-105-(rain?10:aim?33:26)*up,nearX,nearY,false);
@@ -540,6 +543,7 @@ function rogue(A,T,t,a,head) {
      line('M-46-98L-48-86',hem);
    }
    crest(bracer,-48,-94,.68,.15);
+   }
    }
    A.part('shoulder');
    if(hunter){
@@ -618,6 +622,7 @@ function rogue(A,T,t,a,head) {
  }
 
  function dagger(u,v,r,near){
+   if(A.work)return;
    if(armed){
      A.part('weapon');
      if(!A.specialWeapon(u,v,r+(near?-pi/2:pi/2),1,near)){

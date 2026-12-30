@@ -24,8 +24,17 @@ async function suite(){
     const btn=$('#pbody').querySelectorAll('.btn').find(v=>v.dataset.k===k);
     assert(btn?.onclick,'按钮 '+k);btn.onclick()
   };
-  const pick=k=>click('pick-'+k),give=k=>click('give-'+k);
+  const pick=k=>click('pick-'+k);
   const leaveShop=()=>{footer('返回商铺');assert.equal(SCREEN,'npc');closeNpc()};
+  const teach=k=>{
+    const n=Capital.tutors().find(n=>n.key===k);
+    if(SCREEN==='pop')footer('返回商铺');
+    if(SCREEN==='npc')closeNpc();
+    const d=G.pine;Object.assign(d.p,Capital.approach(n.kind));
+    G.player.x=d.p.x*d.K;G.player.y=d.p.y*d.KY;
+    assert(Capital.tap(n.x,n.y-8));assert.equal(SCREEN,'pop')
+  };
+  const leaveTutor=()=>{footer('告辞');assert.equal(SCREEN,'play')};
   const freeze=()=>JSON.stringify([ch.khEco,ch.pot,ch.gold,ch.bag]);
   const unchanged=fn=>{const s=freeze();fn();assert.equal(freeze(),s)};
   const diskFailure=fn=>{
@@ -51,9 +60,9 @@ async function suite(){
   ])assert.equal(mod.valid(bad),false);
   assert.throws(()=>khCheckImport({...SAVE,chars:[{...ch,khEco:{...khEco.read(ch),gather:{skills:['x']}}}]}));
   shop();assert.equal(ch.khEco,undefined);
-  diskFailure(()=>footer('学习采矿'));footer('学习采矿');pick('skin');footer('学习剥皮');
-  pick('fish');assert.match($('#pbody').innerHTML,/已学满两门/);assert.equal($('#pbtns').children.length,1);assert.equal(book().skills.join(','),'mine,skin');
-  pick('mine');unchanged(()=>{footer('放弃采矿');footer('取消')});leaveShop();
+  teach('mine');diskFailure(()=>footer('学习采矿'));footer('学习采矿');leaveTutor();teach('skin');footer('学习剥皮');leaveTutor();shop();
+  pick('fish');assert.match($('#pbody').innerHTML,/已学 2 \/ 2/);assert.equal($('#pbtns').children.length,3);assert(!$('#pbtns').children.some(b=>b.textContent==='学习钓鱼'));assert.equal(book().skills.join(','),'mine,skin');
+  teach('mine');unchanged(()=>{footer('放弃采矿');footer('取消')});leaveTutor();
   console.log('通过 · 旧档、异常记录、主城双选和取消放弃');
 
   let list=[],drawn=[],actions=[],heard=[],consumed=false;
@@ -115,10 +124,10 @@ async function suite(){
   assert.equal(ch.gold,oldGold);assert.equal(JSON.stringify(ch.bag),oldBag);reload();
   time-=3600000;assert(!tap());time+=3600000+89999;assert(!tap());
   time++;collect();assert.equal(mats().mine1,2);
-  for(let i=0;i<3;i++){time+=90000;collect()}
-  assert.equal(book().xp.mine,5);
+  for(let i=0;i<18;i++){time+=90000;collect()}
+  assert.equal(book().xp.mine,20);
   list=[node('mine',2,'field14-iron')];collect();assert.equal(mats().mine2,1);
-  assert.equal(book().xp.mine,6);
+  assert.equal(book().xp.mine,21);
   console.log('通过 · 距离、战斗、打断、选点优先级、满包和写盘回滚、刷新与熟练度');
   const corpse={id:'beast:1',tier:1,x:p.x+8,y:p.y};
   const skin=c=>mod.skin(ch,c);
@@ -133,8 +142,8 @@ async function suite(){
   G.rnd=originalRng;
   await Journey.home();await flush();
   assert(!skin({...corpse,id:3}));
-  shop();pick('skin');footer('放弃剥皮');footer('确认放弃');
-  pick('fish');footer('学习钓鱼');leaveShop();
+  teach('skin');footer('放弃剥皮');footer('确认放弃');leaveTutor();
+  teach('fish');footer('学习钓鱼');leaveTutor();
   assert(await Journey.warp('marsh'));khSetMode(0);
   assert(!skin({...corpse,id:3,x:G.player.x,y:G.player.y}));
   list=[node('fish',1,'field23-fish')];
@@ -146,52 +155,50 @@ async function suite(){
   assert.equal(mats().fish1,1);assert.equal(heard.at(-1),'fish');assert(!KH_FAULT.n);
   console.log('通过 · 剥皮归属、读档防重与青岚泽正式点按和战斗循环');
 
-  await Journey.home();await flush();shop();pick('mine');footer('放弃采矿');footer('确认放弃');
-  assert.equal(book().xp.mine,6);assert.equal(mats().mine1,5);
-  pick('wood');footer('学习伐木');leaveShop();
+  await Journey.home();await flush();teach('mine');footer('放弃采矿');footer('确认放弃');leaveTutor();
+  assert.equal(book().xp.mine,21);assert.equal(mats().mine1,20);
+  teach('wood');footer('学习伐木');leaveTutor();
   assert(await Journey.warp('youshan'));khSetMode(0);
   list=[node('wood',1,'field23-cedar')];collect();assert.equal(mats().wood1,1);
-  await Journey.home();await flush();shop();pick('wood');footer('放弃伐木');footer('确认放弃');
-  pick('herb');footer('学习采药');leaveShop();
+  await Journey.home();await flush();teach('wood');footer('放弃伐木');footer('确认放弃');leaveTutor();
+  teach('herb');footer('学习采药');leaveTutor();
   assert(await Journey.warp('zhuolu'));khSetMode(0);
   list=[node('herb',1,'field14-grass')];
-  for(let i=0;i<50;i++){time+=180000;collect()}
-  assert.equal(book().xp.herb,50);
+  for(let i=0;i<200;i++){time+=180000;collect()}
+  assert.equal(book().xp.herb,200);
   for(let tier=2;tier<=4;tier++){
     time+=180000;list=[node('herb',tier,'field14-grass'+tier)];collect();
-    assert.equal(mats()['herb'+tier],1);assert.equal(book().xp.herb,50)
+    assert.equal(mats()['herb'+tier],1);assert.equal(book().xp.herb,200)
   }
   assert.equal(Object.keys(book().ready).length,1);
-  await Journey.home();await flush();shop();pick('mine');assert.match($('#pbody').innerHTML,/熟练度 6 \/ 50/);
-  const gold=ch.gold;
-  assert(khEco.tx(ch,(d,w)=>{
-    w.pot=0;
-    for(const id of Object.keys(khEco.catalog))if(!khEco.change(d,id,10))return false;
-    return true
-  }));
-  diskFailure(()=>give('mine1'));assert.equal(G.player.pot,0);
-  for(const key of ['mine','herb','skin','wood','fish']){
-    pick(key);
-    for(let i=0;i<4;i++){
-      const id=key+(i+1),start=mats()[id],pot=ch.pot;
-      give(id);
-      assert.equal(mats()[id],start-[4,2,1,1][i]);
-      assert.equal(ch.pot,pot+(i===3?2:1));assert.equal(G.player.pot,ch.pot);
-      assert.equal(ch.gold,gold)
+  await Journey.home();await flush();shop();pick('mine');assert.match($('#pbody').innerHTML,/熟练度 21 \/ 200/);
+  const thresholds={mine:[20,60,120],herb:[24,72,144],skin:[16,48,96],wood:[22,66,132],fish:[14,42,84]};
+  const jobNames={mine:'锻造',herb:'炼金',skin:'制皮',wood:'木工',fish:'烹饪'};
+  const grades=['初级','中级','高级','特级'];
+  unchanged(()=>{
+    for(const [key,need] of Object.entries(thresholds)){
+      pick(key);
+      const html=$('#pbody').innerHTML;
+      assert(!html.includes('give-')&&!html.includes('换药'));
+      if(!book().skills.includes(key))for(const min of need)assert(html.includes('级 / '+min+' 次'));
+      for(let i=0;i<4;i++){
+        assert(html.includes(grades[i]));
+        click('recipe-'+key+(i+1));
+        const panel=$('#pbody').innerHTML;
+        assert(panel.includes('生产工坊')&&panel.includes(jobNames[key]+'　熟练度'));
+        assert(panel.includes('data-kc-mat="'+key+(i+1)+'"'));
+        click('back')
+      }
     }
-    if(ch.pot===POT_MAX){
-      unchanged(()=>give(key+'1'));
-      assert(khEco.tx(ch,(d,w)=>{w.pot=0;return true}))
-    }
-  }
-  assert(khEco.tx(ch,(d,w)=>{w.pot=POT_MAX-1;return khEco.change(d,'fish1',3-d.mats.fish1)}));
-  unchanged(()=>{give('fish4');give('fish1')});
+    footer('生产工坊');click('back');
+    time-=90000;pick('mine');assert.match($('#pbody').innerHTML,/设备时间回拨/);time+=90000
+  });
   const prior=ch.khEco;leaveShop();reload();assert.equal(JSON.stringify(ch.khEco),JSON.stringify(prior));
   const alt=newChar('star','zhong','hunter','寒溪');
   assert(addChar(alt));enterCity();await flush();assert.equal(G.pine.zone,'sun');
-  assert.equal(alt.khEco,undefined);shop();pick('skin');footer('学习剥皮');leaveShop();
+  assert.equal(alt.khEco,undefined);shop();teach('skin');footer('学习剥皮');leaveTutor();
   assert.equal(book().skills.join(','),'skin');assert.equal(Object.keys(mats()).length,0);
   assert.equal(JSON.stringify(ch.khEco),JSON.stringify(prior));
-  console.log('通过 · 其余三门、四阶、五十封顶、双城隔离、二十种物料换药和整份上限')
+  console.log('通过 · 其余三门、四阶、二百封顶、双城隔离、二十种物料直达配方、时钟提示和取消换药')
 }
 sandbox(suite).catch(e=>{console.error(e.stack);process.exitCode=1});

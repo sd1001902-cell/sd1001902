@@ -59,6 +59,7 @@ khEco.add('loot',(()=>{
     if(g!==G||!coord(e)||e.sum||!current(CH))return;
     const s=scene(g),kind=e.boss?'boss':e.elite?'elite':'normal';
     const b={x:e.x,y:e.y,mob:e.mob,kind,zone:zone(g),born:s.t,end:s.t+(e.boss?9:FADE)};
+    b.pose=khEco.get('art')?.fall?.(e,g);
     if(s.bodies.length>=LIMIT){
       const i=s.bodies.findIndex(v=>!v.row&&!v.q);
       s.bodies.splice(i<0?0:i,1)
@@ -436,10 +437,10 @@ khEco.add('loot',(()=>{
       if(x< -64||x>LW+64||y< -64||y>LH+64)continue;
       const glow=!!(b.q||b.row),skin=skinnable(b),boss=b.kind==='boss';
       const size=clamp((boss?76:b.kind==='elite'?54:39)*VIEW.z,28,boss?90:60);
-      const t=low?0:s.t-b.born;
+      const t=s.t-b.born;
       c.save();
       c.globalAlpha*=glow?1:Math.max(0,Math.min(skin ? .84 : .62,(b.end-s.t)/1.4));
-      if(art?.corpse)art.corpse(c,b.kind,x,y,size,t,glow);
+      if(art?.corpse)art.corpse(c,b.kind,x,y,size,t,glow,b.pose||b.mob);
       else{
         // 美术模块尚未装配时也能辨认脚点、品级和可点击的掉落。
         const r=size*.45,accent=boss?'#ffd774':b.kind==='elite'?'#d9b0ff':'#ffefbe';

@@ -43,29 +43,29 @@ khEco.add('field23',(()=>{
 
     if(key==='marsh'){
       // 长桥和古城在栏内下竿，水寨与渡口留出人流。深水湾、龙眠潭只留游鱼。
-      spot('bridge','fish',1,352,146,-2,-62);
+      spot('bridge','fish',1,352,146,-47,-59);
       spot('seal','wood',1,217,318,-18,12);
       spot('star','fish',1,194,122,-41,-6);
-      spot('reed','herb',1,264,302,-13,14);
-      spot('reed','wood',2,261,108,-12,-14);
+      spot('reed','herb',1,264,302,40,12);
+      spot('reed','wood',2,261,108,-23,-48);
       spot('village','herb',2,245,96,-8,-10);
       spot('shoal','fish',2,75,263,39,6);
       spot('deer','mine',1,214,153,-20,-12);
       spot('deer','herb',1,566,335,14,9);
-      spot('bamboo','wood',2,513,126,4,-17);
+      spot('bamboo','wood',2,513,126,-29,-32);
       spot('bamboo','herb',2,215,286,-14,8);
       spot('fog','wood',2,256,112,-13,-10);
       spot('fog','mine',2,694,294,14,7);
       spot('gate','fish',2,205,168,-4,-61);
-      spot('snake','mine',2,573,148,12,-14);
+      spot('snake','mine',2,573,148,28,-39);
       spot('snake','herb',2,296,340,-10,10);
       spot('pass','mine',2,691,166,20,-13);
       spot('east','wood',1,231,144,-19,-10);
-      spot('east','mine',2,620,146,14,-11);
+      spot('east','mine',2,620,146,37,-25);
       spot('altar','fish',2,599,278,6,60);
 
       // 桥西引道、两渡间的碎石滩、竹林背坡与北岸，脚点延伸到底图之外。
-      spot('bridge','wood',1,-194,95,-15,-10);
+      spot('bridge','wood',1,-194,95,-40,-10);
       spot('star','mine',1,-280,698,-15,-10);
       spot('pass','herb',2,846,558,15,-10);
       spot('east','herb',2,-284,479,-15,-10);
@@ -91,7 +91,7 @@ khEco.add('field23',(()=>{
       // 避开通气点、六件遗物、闸心和可变的近路。沉船残木与旧街石材都落在外圈。
       spot(0,'herb',2,-269,-218,-9,-14);
       spot(0,'wood',2,304,252,16,9);
-      spot(1,'wood',2,328,-186,14,-13);
+      spot(1,'wood',2,328,-186,-34,7);
       spot(1,'mine',1,-209,-151,-10,-14);
       spot(2,'mine',2,-197,238,-12,10);
       spot(3,'mine',2,275,283,14,9);
@@ -106,20 +106,20 @@ khEco.add('field23',(()=>{
       habitat(5,['relic',-337,169],['weed',290,-230,.77],['air',-205,-206],['fry',228,132]);
     }else if(key==='snow'){
       spot('s01','wood',1,455,141,12,-17);
-      spot('s02','fish',1,365,159,-2,-46);
+      spot('s02','fish',1,392,161,-54,-57);
       spot('s02','mine',1,617,293,19,12);
       spot('s03','mine',3,421,290,16,13);
       spot('s04','wood',3,344,155,13,-15);
       spot('s04','herb',1,202,249,-13,9);
-      spot('s05','wood',1,355,87,-13,-13);
+      spot('s05','wood',1,355,87,42,-23);
       spot('s05','herb',3,609,310,16,10);
-      spot('s06','fish',3,351,182,6,-42);
+      spot('s06','fish',3,351,182,-44,-49);
       spot('s06','herb',3,119,216,-15,13);
       spot('s07','mine',3,151,291,-14,13);
-      spot('s08','mine',1,220,147,-17,-10);
-      spot('s10','fish',3,115,188,-1,33);
+      spot('s08','mine',1,220,147,24,-25);
+      spot('s10','fish',3,67,267,47,-46);
       spot('s12','herb',3,201,279,-11,13);
-      spot('s13','herb',1,253,224,-12,-14);
+      spot('s13','herb',1,253,224,-27,-47);
       spot('s14','wood',3,281,226,-17,-10);
       spot('s14','herb',3,454,332,14,11);
       spot('s15','mine',3,675,300,16,9);
@@ -362,6 +362,7 @@ khEco.add('field23',(()=>{
     }
   }
 
+/* @include economy/field23/trails.js */
   function draw(c,g){
     const key=scene(g);
     if(!key)return;
@@ -372,6 +373,7 @@ khEco.add('field23',(()=>{
     }
     const z=VIEW.z,scale=z/zx,low=FX.low,quiet=low||g.zones?.length>0||g.player?.combat;
     const hw=(LW*.5+70*scale+Math.abs(CAM.sx))/z,hh=(LH*.5+70*scale+Math.abs(CAM.sy))/(z*KY);
+    trails.draw(c,g,key,layer,quiet,hw,hh);
     for(const d of layer.details){
       if(Math.abs(d.x-CAM.x)>hw||Math.abs(d.y-CAM.y)>hh)continue;
       const {kind,phase}=d,animal=kind==='finch'||kind==='bees'||kind==='fly';

@@ -57,10 +57,7 @@ function gatherHerb(c,t,low){
   const k=pull-back;
   c.save();c.translate(9,19);c.rotate(-.57*k);c.scale(.63,.6);herb(c,0,false);c.restore();
   c.save();c.translate(-19+8*k,12-4*k);c.rotate(.39+1.08*k);
-  handle(c,38);
-  paint(c,'M-4 -27Q-2 -48 16 -45Q37 -41 31 -18Q30 -34 17 -35Q7 -36 4 -24Z','#78a6a8');
-  flat(c,'M-1 -30Q5 -47 19 -41Q31 -38 31 -24Q24 -41 8 -34L4 -28Z','#d5ffff');
-  stroke(c,'M-3 -25L4 -24',brass,3.8);c.restore();
+  sickle(c);c.restore();
   if(!low){
     const v=ease((u-.38)/.59);
     if(v>0&&v<1){
@@ -75,11 +72,7 @@ function scrape(c,t,low){
   const k=draw-release,lift=Math.sin(release*Math.PI);
   c.save();c.translate(0,8);c.scale(.96,.75);hide(c,1);c.restore();
   c.save();c.translate(-12+18*k,-16+23*k-14*lift);c.rotate(-.72-.19*lift);
-  paint(c,'M-6 -3L-5 -28Q1 -33 6 -29L7 3Z','#8e543b');
-  stroke(c,'M-5 -21L5 -18M-5 -13L5 -10',brass,3);
-  paint(c,'M-16 -5L11 -5Q27 0 26 15Q16 10 8 14Q-19 24 -16 -5Z','#86b2bd');
-  flat(c,'M-14 1Q-9 14 9 9Q19 6 24 12Q18 11 9 15Q-12 20 -14 1Z',ivory);
-  stroke(c,'M-8 -4L9 -4',brass,4);c.restore();
+  knife(c);c.restore();
   if(!low&&u>.18&&u<.62){
     const f=Math.sin((u-.18)*Math.PI/.44);
     c.save();c.translate(14*k,19*k);c.globalAlpha*=f;
@@ -115,4 +108,19 @@ function work(c,skill,t){
   else if(skill==='herb')gatherHerb(c,t,low);
   else if(skill==='skin')scrape(c,t,low);
   else chop(c,skill==='wood',t,low)
+}
+
+function sickle(c){
+  handle(c,38);
+  paint(c,'M-4 -27Q-2 -48 16 -45Q37 -41 31 -18Q30 -34 17 -35Q7 -36 4 -24Z','#78a6a8');
+  flat(c,'M-1 -30Q5 -47 19 -41Q31 -38 31 -24Q24 -41 8 -34L4 -28Z','#d5ffff');
+  stroke(c,'M-3 -25L4 -24',brass,3.8);
+}
+
+function knife(c){
+  paint(c,'M-6 -3L-5 -28Q1 -33 6 -29L7 3Z','#8e543b');
+  stroke(c,'M-5 -21L5 -18M-5 -13L5 -10',brass,3);
+  paint(c,'M-16 -5L11 -5Q27 0 26 15Q16 10 8 14Q-19 24 -16 -5Z','#86b2bd');
+  flat(c,'M-14 1Q-9 14 9 9Q19 6 24 12Q18 11 9 15Q-12 20 -14 1Z',ivory);
+  stroke(c,'M-8 -4L9 -4',brass,4);
 }

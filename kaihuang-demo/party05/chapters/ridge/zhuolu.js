@@ -125,7 +125,16 @@ const Zhuolu=(()=>{
   // 骑马下坡、拐弯前即请求下一段沿途的图块。限定前瞻总路程，避免点一次地图就加载整章。
   function ahead(g){
     const route=g?.ridge?.road;
-    if(!route?.length)return;
+    if(!route?.length){
+      // 摇杆骑行也提前取下一屏，未移动时不额外占缓存。
+      const p=g?.player;
+      if(!p?.moving||!g.khRide)return;
+      const dx=p.x-p.px,dy=p.y-p.py,len=Math.hypot(dx,dy);
+      if(!(len>.01))return;
+      const u=(p.x+dx*520/len)*Z,v=(p.y+dy*520/len)*T;
+      each(u-490,v-257,u+490,v+257,id=>get(id,null,true));
+      return;
+    }
     let x=g.player.x,y=g.player.y,remaining=1180;
     for(const p of route){
       const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy);
@@ -139,6 +148,13 @@ const Zhuolu=(()=>{
       if(remaining<=0)break;
       x=p.x;y=p.y
     }
+  }
+  // 使用与前景相同的裁切框和缓存，地面草叶与碎石不额外建实体。
+  function wayside(c,id,width){
+    const [u,v,sw,sh,,,k]=sprites[id],sheet=get(art[k]);
+    if(!sheet.ok)return;
+    const h=width*sh/sw;
+    c.drawImage(sheet.img,u,v,sw,sh,-width/2,-h,width,h)
   }
   function draw(c,l,t,r,b,scale,x,y,dx,dy,ox,oy,g){
     now++;
@@ -158,6 +174,7 @@ const Zhuolu=(()=>{
     });
     if(close){
       ahead(g);
+      if(typeof khEco!=='undefined')khEco.get('field14')?.ground?.(c,g,l,t,r,b,wayside);
       c.save();sign(c,l,t,r,b);scree(c,l,t,r,b);c.restore();
       for(const k of visibleSheets(l-380,t-244,r+380,b+244))get(k,null,true);
       // 椭圆接地阴影仅占地，不随树冠淡出，绘制顺序始终在战斗预警下。

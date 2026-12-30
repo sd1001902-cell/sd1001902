@@ -35,7 +35,7 @@ function deadTile(c,art){
   const [cx,cy,w,h]=restFit[art.key];
   const s=Math.min(91/w,56/h);
   c.save();c.scale(s,s);c.translate(-cx,-cy);
-  khBeastArt.draw(c,art.v,'death',1);
+  khBeastArt.draw(c,art.v,'death',1,1,art.parts);
   c.restore()
 }
 function deadPose(c,p,source){

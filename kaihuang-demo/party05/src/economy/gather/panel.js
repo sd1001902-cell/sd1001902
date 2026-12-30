@@ -21,52 +21,42 @@
     .khGather .kgStock .btn{letter-spacing:0;padding:4px;font-size:13px;color:#f2dbab}
     .khGather .kgTip{margin-top:6px;color:#d3c4aa;font-size:12px;line-height:1.42}
     .khGather .kgTip strong{font-weight:normal;color:#e8c860}
-    .khGatherAsk{padding:10px 14px;text-align:center;font-size:14px}
   </style>`;
-  function open(back){
+  function open(back,selected){
     const ch=CH;
     if(!ch||khTownBusy(G))return;
-    let key=khEco.read(ch).gather.skills?.[0]||skills[0];
+    let key=selected||khEco.read(ch).gather.skills?.[0]||skills[0];
     const active=()=>CH===ch&&SCREEN==='pop'&&!khTownBusy(G);
-    function leave(){
-      if(!active())return;
-      popup('放弃'+names[key]+'？',`<div class="khGatherAsk">放弃后腾出一门名额，暂时不能再${names[key]}。<br>材料和熟练度保留，重新学习后可继续。</div>`,[
-        {t:'取消',fn:()=>{if(active())show()}},
-        {t:'确认放弃',big:true,fn:()=>{if(active())finish(study(ch,key,true),'已放弃'+names[key])}}
-      ])
-    }
-    function finish(ok,text){
-      show(ok?text:'未能保存，请检查存档后再试',!ok)
-    }
-    function show(message='',error=false){
+    function show(){
       const {mats,gather:b}=khEco.read(ch),count=b.skills?.length||0,have=known(b,key),x=xpOf(b,key);
       const nav=skills.map(k=>`<button class="btn" data-k="pick-${k}" aria-pressed="${k===key}">
-        ${names[k]}<span class="${known(b,k)?'ok':'dim'}">${known(b,k)?'已学':'未学'}</span></button>`).join('');
-      const rows=need.map((min,i)=>{
-        const id=key+(i+1),n=mats[id]||0,room=ch.pot+bottles[i]<=POT_MAX;
+        ${names[k]}<span class="${known(b,k)?'ok':'dim'}">${known(b,k)?grades[rank(b,k)-1]:'未学'}</span></button>`).join('');
+      const level=rank(b,key),next=need[key][level];
+      const progress=have?(next?grades[level]+'需'+gap(b,key,level):'已达特级'):x?'重学保留'+grades[level-1]:'学习后从初级开始';
+      const uses=Object.values(craft.jobs).filter(j=>j.raw.includes(key)).map(j=>j.name).join('、');
+      const rows=need[key].map((min,i)=>{
+        const id=key+(i+1),n=mats[id]||0;
         return `<div class="kgStock">
           <canvas width="64" height="64" data-gather-icon="${id}"></canvas>
-          <div><b style="color:${ink[key]}">${khEco.catalog[id].name}</b><small>${min?'熟练度 '+min:'入门'}${have&&x>=min?' · 可采':''}</small></div>
+          <div><b style="color:${ink[key]}">${khEco.catalog[id].name}</b><small>${grades[i]} · ${have&&level>i?'可采':min?levels[i]+' 级 / '+min+' 次':'入门'}</small></div>
           <span>× ${num(n)}</span>
-          <button class="btn" data-k="give-${id}" ${n<cost[i]||!room?'disabled':''}>${cost[i]} 份换 ${bottles[i]} 瓶</button>
+          <button class="btn" data-k="recipe-${id}">查看配方 ›</button>
         </div>`
       }).join('');
-      const hint=!have&&count===2?'已学满两门。选中已学副职，放弃一门后可改学。':
-        ch.pot===POT_MAX?'药水已满，使用后可再换。':'材料不占行囊。交给商铺可换药水，装不下整份时无法兑换。';
+      const tutor=khEco.get('profession').find(key);
+      const hint='用于'+uses+'。'+(tutor?tutor.area+' · '+tutor.who+(have?'':'，前往拜师'):'请返回主城拜师');
       const body=style+`<div class="khGather">
         <nav><header>副职<small>已学 ${count} / 2</small></header>${nav}</nav>
-        <section><header>材料包 · ${names[key]}<small>治疗药水　${ch.pot} / ${POT_MAX}</small></header>
+        <section><header>材料包 · ${names[key]}<small>${progress}</small></header>
           ${rows}
           <div class="kgTip"><strong>熟练度 ${x} / ${maxXP}</strong>　${tips[key]}<br>
-            <span role="status" class="${message?(error?'bad':'ok'):''}">${message||khEco.clockHint(b.at)||hint}</span></div>
+            <span role="status">${khEco.clockHint(b.at)||hint}</span></div>
         </section>
       </div>`;
-      const buttons=[{t:'返回商铺',fn:()=>{if(active())back()}}];
-      if(have)buttons.push({t:'放弃'+names[key],fn:leave});
-      else if(count<2)buttons.push({t:'学习'+names[key],big:true,fn:()=>{
-        if(active())finish(study(ch,key,false),'已学会'+names[key])
-      }});
-      popup('生活副职',body,buttons);
+      const buttons=[{t:selected?'返回导师':'返回商铺',fn:()=>{if(active())back()}}];
+      if(tutor)buttons.push({t:'找'+names[key]+'导师',fn:()=>{if(active())khEco.get('profession').visit(key)}});
+      buttons.push({t:'生产工坊',big:true,fn:()=>{if(active())craft.open(show,{raw:key})}});
+      popup('生活副职 · 采集与生产各选两门',body,buttons);
       const root=$('#pbody'),art=khEco.get('art');
       for(const cv of root.querySelectorAll('canvas[data-gather-icon]')){
         const c=cv.getContext('2d');
@@ -77,7 +67,7 @@
         if(!active()||!btn.isConnected||btn.disabled)return;
         const [op,k]=btn.dataset.k.split('-');
         if(op==='pick'){key=k;show()}
-        else if(op==='give')finish(supply(ch,k),'治疗药水 +'+bottles[khEco.catalog[k].tier-1])
+        else if(op==='recipe')craft.open(show,{raw:key,t:khEco.catalog[k].tier})
       }
     }
     show()
