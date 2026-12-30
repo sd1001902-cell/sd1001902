@@ -1,5 +1,5 @@
 {
-"title": "全面测试 mobs-g2,mobs-g3",
+"title": "全面测试 asset-gate,mobs-g4",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,248 +8,532 @@
 },
 "tasks": [
 {
-"name": "mobs-g2__s01",
+"name": "asset-gate__g-warrior",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-gate_gate.js"
+],
+"arg": {
+"sec": 75,
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "warrior",
+"ti": 0
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "warrior",
+"ti": 0
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "warrior",
+"ti": 0
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "warrior",
+"ti": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "warrior",
+"ti": 1
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "warrior",
+"ti": 1
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "warrior",
+"ti": 2
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "warrior",
+"ti": 2
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "warrior",
+"ti": 2
+}
+]
+},
+"sec": 90,
+"ver": "n"
+},
+{
+"name": "asset-gate__g-paladin",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-gate_gate.js"
+],
+"arg": {
+"sec": 75,
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "paladin",
+"ti": 0
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "paladin",
+"ti": 0
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "paladin",
+"ti": 0
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "paladin",
+"ti": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "paladin",
+"ti": 1
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "paladin",
+"ti": 1
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "paladin",
+"ti": 2
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "paladin",
+"ti": 2
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "paladin",
+"ti": 2
+}
+]
+},
+"sec": 90,
+"ver": "n"
+},
+{
+"name": "asset-gate__g-priest",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-gate_gate.js"
+],
+"arg": {
+"sec": 75,
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "priest",
+"ti": 0
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "priest",
+"ti": 0
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "priest",
+"ti": 0
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "priest",
+"ti": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "priest",
+"ti": 1
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "priest",
+"ti": 1
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "priest",
+"ti": 2
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "priest",
+"ti": 2
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "priest",
+"ti": 2
+}
+]
+},
+"sec": 90,
+"ver": "n"
+},
+{
+"name": "asset-gate__g-mage",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-gate_gate.js"
+],
+"arg": {
+"sec": 75,
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "mage",
+"ti": 0
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "mage",
+"ti": 0
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "mage",
+"ti": 0
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "mage",
+"ti": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "mage",
+"ti": 1
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "mage",
+"ti": 1
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "mage",
+"ti": 2
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "mage",
+"ti": 2
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "mage",
+"ti": 2
+}
+]
+},
+"sec": 90,
+"ver": "n"
+},
+{
+"name": "asset-gate__g-hunter",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-gate_gate.js"
+],
+"arg": {
+"sec": 75,
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "hunter",
+"ti": 0
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "hunter",
+"ti": 0
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "hunter",
+"ti": 0
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "hunter",
+"ti": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "hunter",
+"ti": 1
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "hunter",
+"ti": 1
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "hunter",
+"ti": 2
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "hunter",
+"ti": 2
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "hunter",
+"ti": 2
+}
+]
+},
+"sec": 90,
+"ver": "n"
+},
+{
+"name": "asset-gate__g-rogue",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_asset-gate_gate.js"
+],
+"arg": {
+"sec": 75,
+"cells": [
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "rogue",
+"ti": 0
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "rogue",
+"ti": 0
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "rogue",
+"ti": 0
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "rogue",
+"ti": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "rogue",
+"ti": 1
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "rogue",
+"ti": 1
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "rogue",
+"ti": 2
+},
+{
+"dg": "tianqing",
+"boss": "tq_zhurong",
+"cls": "rogue",
+"ti": 2
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "rogue",
+"ti": 2
+}
+]
+},
+"sec": 90,
+"ver": "n"
+},
+{
+"name": "mobs-g4__s03",
 "kind": "py",
-"file": "mobs-g2/gal.py",
+"file": "mobs-g4/gal.py",
 "args": [
-"s01",
-"juru,zhuru,huashe,zaochi,mingshe,xingxing,suanyu,bibi,yonghe,shengyu,qitu,d_shuima"
+"s03",
+"xianyang,lei,zhujian,youyan,jufu,zhubie,heluo,heluo_s,shuima,lingyu,changshe,feiyi"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-g2"
+"KH_JOB": "mobs-g4"
 }
 },
 {
-"name": "mobs-g2__s04",
+"name": "mobs-g4__s06",
 "kind": "py",
-"file": "mobs-g2/gal.py",
+"file": "mobs-g4/gal.py",
 "args": [
-"s04",
-"xuanshe,yu,panmu,baisuo,zhenyuan,xg_she,xg_tuo,xg_huashe,xg_youyan,xg_hu,xg_fei,xg_yong"
+"s06",
+"baishou,wulie,fengjun,t_haozhi,t_tulou,t_jiao,t_menghuai,t_nafu,t_heyu,t_qiuyu,t_mafu,t_tuozi"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-g2"
+"KH_JOB": "mobs-g4"
 }
 },
 {
-"name": "mobs-g2__s07",
+"name": "mobs-g4__s09",
 "kind": "py",
-"file": "mobs-g2/gal.py",
+"file": "mobs-g4/gal.py",
 "args": [
-"s07",
-"t_yihuai,lb_gui,lb_zhu,lb_jiao,lb_luo,lb_chi,lb_ge,lb_ran,lb_pao,tg_lingyu,tg_gui,tg_changshe"
+"s09",
+"jiaxing,chebing,haozhu,mingdi,yaling,leibie,langge,zhongqi,zhongyu,hanfei,cihao,silou"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-g2"
+"KH_JOB": "mobs-g4"
 }
 },
 {
-"name": "mobs-g2__s10",
+"name": "mobs-g4__s12",
 "kind": "py",
-"file": "mobs-g2/gal.py",
+"file": "mobs-g4/gal.py",
 "args": [
-"s10",
-"chimeng,jiajiao,kuhe,e_shukui,e_heyu,e_mafu,tq_bingfeng,tq_jufu,tq_min,tq_manman,tq_hui,tq_xixi"
+"s12",
+"nt_whelp,nt_guard,nt_bat,nt_choir,nt_husk,nt_inspector,nt_crossbow,nt_tamer,nt_stalker,nt_taxman,nt_bruiser,nt_vintner"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-g2"
+"KH_JOB": "mobs-g4"
 }
 },
 {
-"name": "mobs-g2__s13",
+"name": "mobs-g4__s15",
 "kind": "py",
-"file": "mobs-g2/gal.py",
+"file": "mobs-g4/gal.py",
 "args": [
-"s13",
-"nt_noble,nt_duelist,nt_mirrorer,nt_reflector,nt_copy,nt_drill,nt_cavalry,nt_fallen,nt_sister,nt_reviver,nt_sentinel,nt_shade"
+"s15",
+"ql_escort,ql_eel,ql_anchor,ql_nibbler,ql_arm,huier,leisi"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-g2"
+"KH_JOB": "mobs-g4"
 }
 },
 {
-"name": "mobs-g2__b01",
+"name": "mobs-g4__b03",
 "kind": "py",
-"file": "mobs-g2/gal.py",
+"file": "mobs-g4/gal.py",
 "args": [
-"b01",
-"qinpi,gu,jiuying,gudiao",
+"b03",
+"t_taowu,t_tuo,t_qiongqi,t_lei",
 "boss"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-g2"
+"KH_JOB": "mobs-g4"
 }
 },
 {
-"name": "mobs-g2__b04",
+"name": "mobs-g4__b06",
 "kind": "py",
-"file": "mobs-g2/gal.py",
+"file": "mobs-g4/gal.py",
 "args": [
-"b04",
-"t_hundun,t_yong,t_taotie,kui",
+"b06",
+"tg_jiufeng,tq_xiqu,tq_kunpeng,tq_xiangliu",
 "boss"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-g2"
+"KH_JOB": "mobs-g4"
 }
 },
 {
-"name": "mobs-g2__b07",
+"name": "mobs-g4__b09",
 "kind": "py",
-"file": "mobs-g2/gal.py",
+"file": "mobs-g4/gal.py",
 "args": [
-"b07",
-"tq_chen,tq_xing,tq_chao,tq_zhurong",
+"b09",
+"nt_wolf,nt_count,nt_witch,nt_rider",
 "boss"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-g2"
-}
-},
-{
-"name": "mobs-g2__b10",
-"kind": "py",
-"file": "mobs-g2/gal.py",
-"args": [
-"b10",
-"nt_siren,nt_king,nt_dragon,hollow_guard",
-"boss"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-g2"
-}
-},
-{
-"name": "mobs-g3__s02",
-"kind": "py",
-"file": "mobs-g3/gal.py",
-"args": [
-"s02",
-"xuangui,d_heluo,d_ranyi,wisp,chiru,luoyu,guanguan,geyu,jiegou,ranyi,fuzhu,lushu"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-g3"
-}
-},
-{
-"name": "mobs-g3__s05",
-"kind": "py",
-"file": "mobs-g3/gal.py",
-"args": [
-"s05",
-"xg_huan,ershu,xuanhu,min,xixi,huan,yiji,chishu,jiaochong,fengzi,qique,xuanbao"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-g3"
-}
-},
-{
-"name": "mobs-g3__s08",
-"kind": "py",
-"file": "mobs-g3/gal.py",
-"args": [
-"s08",
-"tg_luoyu,tg_chiru,tg_mingshe,tg_feiyi,tg_suanyu,tg_shengyu,tg_qitu,kuju,zhuisuan,yejuru,shuzao,toujufu"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-g3"
-}
-},
-{
-"name": "mobs-g3__s11",
-"kind": "py",
-"file": "mobs-g3/gal.py",
-"args": [
-"s11",
-"tq_cong,tq_shou,tq_yiji,tq_panzu,tq_panshe,tq_qinwei,tq_tongtou,tq_fuyue,tq_shuijing,nt_twin,nt_coffin,nt_head"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-g3"
-}
-},
-{
-"name": "mobs-g3__s14",
-"kind": "py",
-"file": "mobs-g3/gal.py",
-"args": [
-"s14",
-"nt_chaplain,nt_vault,nt_wounded,ks_kunmiao,yd_link,yd_stomach,hollow_fox,hollow_shell,ql_rescue,ql_wreck,ql_pearl,ql_bell"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-g3"
-}
-},
-{
-"name": "mobs-g3__b02",
-"kind": "py",
-"file": "mobs-g3/gal.py",
-"args": [
-"b02",
-"jiuweihu,yayu,xg_sunk,t_fei",
-"boss"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-g3"
-}
-},
-{
-"name": "mobs-g3__b05",
-"kind": "py",
-"file": "mobs-g3/gal.py",
-"args": [
-"b05",
-"daxie,kun,tg_dashe,tg_longchi",
-"boss"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-g3"
-}
-},
-{
-"name": "mobs-g3__b08",
-"kind": "py",
-"file": "mobs-g3/gal.py",
-"args": [
-"b08",
-"tq_ge,tq_chiyou,tq_gonggong,nt_gargoyle",
-"boss"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-g3"
+"KH_JOB": "mobs-g4"
 }
 }
 ]
