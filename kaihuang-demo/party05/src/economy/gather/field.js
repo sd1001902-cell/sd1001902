@@ -1,0 +1,154 @@
+  const reach=88,seconds={mine:1.8,herb:1.3,wood:1.8,fish:2.6};
+  const ink={mine:'#e2b284',herb:'#9ed48d',skin:'#e0b684',wood:'#d7c18a',fish:'#99dbe7'};
+  const wild=g=>!!g&&g===G&&!!CH&&g.kind==='field'&&!g.ks&&!g.raid&&!g.qlFerry&&!khTownField(g)&&!!g.player;
+  const spot=n=>!!n&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&whole(n.tier,1,4);
+  const point=n=>spot(n)&&nodeID(n.id)&&skills.includes(n.skill)&&n.skill!=='skin'&&
+    Number.isFinite(n.dx??0)&&Number.isFinite(n.dy??0);
+  const range=(p,n)=>Math.hypot(p.x-n.x,p.y-n.y);
+  const center=n=>W2S(n.x+(n.dx??0),n.y+(n.dy??0));
+  const size=()=>clamp(43*VIEW.z,30,52);
+  let job=null,context=null,skinFX=null;
+  function blocked(g){
+    const p=g.player;
+    if(!p.alive||!Number.isFinite(p.x)||!Number.isFinite(p.y)||g.pdead>0||g.state!=='play')return '现在无法采集';
+    if(g.pine?.voyage||g.pine?.loadingHollow||g.ridge?.passing||g.ridge&&Ridge.Flight.active)return '回到地面后再采集';
+    // 南境模拟路人也会自行打怪，只看与主角有关的交战。
+    if(p.combat||(g.pine?g.pine.fight?.battle?.():g.ridge?Ridge.QL.locked():g.ql?QL.locked():
+      g.calm<4||g.units.some(u=>u.team===1&&u.alive&&u.combat&&!u.reset)))return '脱离战斗后再采集';
+    if(p.stun>0||p.cast||p.dash||p.kb||p.swal>0)return '现在无法采集';
+    return ''
+  }
+  function moving(g){
+    const i=g.input;
+    return g.player.moving||i?.mx||i?.my||g.pine?.trip||g.ql?.road||g.ridge?.road
+  }
+  function usable(g){
+    return wild(g)&&live()&&!HUD.mapBig&&!khSuspended&&!document.hidden
+  }
+  function clearContext(){
+    if(context&&HUD.ctxOn===context)HUD.ctxOn=null;
+    context=null
+  }
+  function stop(msg){
+    job=null;
+    clearContext();
+    if(msg)toast(msg)
+  }
+  // 只借用空闲的场景动作位，不改摇杆、活怪、任务或原有对话的事件。
+  function suggest(g,n){
+    if(context&&context===HUD.ctxOn&&context.g===g&&context.node===n&&n)return;
+    clearContext();
+    if(!n||HUD.ctxOn)return;
+    const a={g,node:n,s:names[n.skill]+' · '+itemOf(n).name,fn:()=>{
+      if(a===HUD.ctxOn&&usable(g)&&khEco.nodes(g).includes(n))begin(g,n)
+    }};
+    HUD.ctxOn=context=a
+  }
+  function begin(g,n){
+    if(job?.g===g&&job.ch===CH&&job.id===n.id){stop('已取消'+names[n.skill]);return}
+    const b=khEco.read(CH).gather,p=g.player;
+    const why=blocked(g)||reason(b,n,now(b))||(range(p,n)>reach?'靠近'+itemOf(n).name+'再试':'')||
+      (moving(g)?'停下脚步再采集':'');
+    if(why){toast(why);return}
+    clearContext();
+    job={g,ch:CH,id:n.id,x:n.x,y:n.y,tier:n.tier,skill:n.skill,px:p.x,py:p.y,
+      ui:UI_T,suspend:khSuspendedAt,elapsed:0,total:seconds[n.skill]}
+  }
+  function skin(ch,corpse){
+    if(!ch||ch!==CH||!wild(G)||!spot(corpse))return false;
+    const id=whole(corpse.id,1,Number.MAX_SAFE_INTEGER)?String(corpse.id):corpse.id;
+    if(!identifier(id))return false;
+    const why=blocked(G)||(range(G.player,corpse)>reach?'靠近野兽再剥皮':'')||(moving(G)?'停下脚步再剥皮':'');
+    if(why){toast(why);return false}
+    const ok=harvest(ch,{skill:'skin',id,tier:corpse.tier});
+    if(ok){
+      stop();
+      skinFX={g:G,ch,x:corpse.x,y:corpse.y,start:G.t}
+    }
+    return ok
+  }
+  function tap(g,sx,sy){
+    if(!usable(g)||!Number.isFinite(sx)||!Number.isFinite(sy))return false;
+    let hit=null,best=Math.max(25,size()*.67);
+    const b=khEco.read(CH).gather,t=now(b);
+    for(const n of khEco.nodes(g)){
+      if(!point(n)||b.ready?.[n.id]>t)continue;
+      const [x,y]=center(n),d=Math.hypot(sx-x,sy-y);
+      if(d<best){hit=n;best=d}
+    }
+    if(!hit)return false;
+    begin(g,hit);
+    return true
+  }
+  function ongoing(g,a){
+    return a.g===g&&a.ch===CH&&a.ui===UI_T&&a.suspend===khSuspendedAt&&usable(g)
+  }
+  function tick(g,dt){
+    const a=job;
+    if(!a)return;
+    if(!ongoing(g,a))return stop();
+    const p=g.player,i=g.input;
+    if(blocked(g)||moving(g)||i?.press?.length||i?.target||i?.cycle||i?.pot||
+      Math.hypot(p.x-a.px,p.y-a.py)>.5||range(p,a)>reach)return stop(names[a.skill]+'中断');
+    const n=khEco.nodes(g).find(n=>n?.id===a.id);
+    if(!point(n)||n.x!==a.x||n.y!==a.y||n.skill!==a.skill||n.tier!==a.tier)return stop();
+    if(!Number.isFinite(dt)||dt<=0)return;
+    a.elapsed+=dt;
+    if(a.elapsed+1e-8<a.total)return;
+    stop();
+    harvest(a.ch,n)
+  }
+  function draw(c,g){
+    if(job&&!ongoing(g,job))stop();
+    if(skinFX&&(skinFX.g!==g||skinFX.ch!==CH||g.t-skinFX.start>.7))skinFX=null;
+    if(!wild(g)){if(context)clearContext();return}
+    const list=khEco.nodes(g);
+    if(!list.length&&!skinFX){if(context)clearContext();return}
+    const b=khEco.read(CH).gather,t=now(b),p=g.player,z=VIEW.z,s=size(),art=khEco.get('art');
+    const low=FX.low||khSamplePerf.step>=2,phase=low?0:g.t;
+    let nearest=null,best=reach;
+    c.save();
+    c.textBaseline='middle';
+    if(skinFX&&!low&&art?.action){
+      const [x,y]=W2S(skinFX.x,skinFX.y);
+      art.action(c,'skin',x,y,s,g.t-skinFX.start)
+    }
+    for(const n of list){
+      if(!n)continue;
+      const wx=n.x+(n.dx??0),wy=n.y+(n.dy??0);
+      if(Math.abs((wx-CAM.x)*z)>LW/2+64||Math.abs((wy-CAM.y)*z*KY)>LH/2+64||!point(n))continue;
+      const [x,y]=W2S(wx,wy),d=range(p,n),have=known(b,n.skill),near=d<=reach;
+      if(b.ready?.[n.id]>t){
+        if(have&&near&&!job&&!low)txt(c,khEco.clockHint(b.at)?'时间回拨 · 暂停':Math.ceil((b.ready[n.id]-t)/1000)+' 秒',x,y,'12px '+FONT,'#c9bea5','center',3);
+        continue
+      }
+      const ready=have&&xpOf(b,n.skill)>=need[n.tier-1];
+      if(near&&ready&&d<=best){nearest=n;best=d}
+      c.globalAlpha=have?1:.72;
+      if(art?.node)art.node(c,n.skill,n.tier,x,y,s,phase);
+      else seal(c,n.skill,x,y,s*.73);
+      c.globalAlpha=1;
+      if(near&&!job&&(!low||have)){
+        const label=ready?itemOf(n).name:have?names[n.skill]+' '+need[n.tier-1]:'未学'+names[n.skill];
+        txt(c,label,x,y-s*.57-6,'600 12px '+FONT,ready?ink[n.skill]:'#c8bca9','center',3)
+      }
+    }
+    suggest(g,nearest&&!job&&usable(g)&&!moving(g)&&!blocked(g)?nearest:null);
+    if(job){
+      const [x,y]=W2S(p.x,p.y),col=ink[job.skill],top=Math.max(22,y-Math.max(105,92*z)-22);
+      if(!low)art?.action?.(c,job.skill,x,y-18*z,58*z,job.elapsed);
+      rr(c,x-58,top-12,116,26,5);c.fillStyle='#181411ea';c.fill();
+      txt(c,names[job.skill]+' · '+itemOf(job).name,x,top-2,'600 13px '+FONTS,'#f8dfae','center');
+      c.fillStyle='#574937';c.fillRect(x-52,top+7,104,3);
+      c.fillStyle=col;c.fillRect(x-52,top+7,104*job.elapsed/job.total,3)
+    }
+    c.restore()
+  }
+  // 美术尚未装配时用同色小印，仍可识别和点击。
+  function seal(c,key,x,y,s){
+    c.save();c.textBaseline='middle';
+    c.beginPath();c.arc(x,y,s/2,0,2*Math.PI);c.fillStyle='#292219';c.fill();
+    c.lineWidth=1.5;c.strokeStyle=ink[key];c.stroke();
+    txt(c,names[key].slice(-1),x,y,'bold '+Math.round(s*.55)+'px '+FONTS,ink[key],'center');
+    c.restore()
+  }

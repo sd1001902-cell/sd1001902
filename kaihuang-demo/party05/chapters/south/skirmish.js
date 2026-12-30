@@ -399,7 +399,7 @@ const DawnFight = d => {
   function reward(e){
     const ch=d.ch;
     if(e.story){if(!e.sum)ch.kills++;signal('kill',e);return}
-    const output=onKill(ch,{mob:e.mob,lv:e.lv,elite:e.elite,sum:e.sum},false);
+    const output=onKill(ch,{mob:e.mob,lv:e.lv,elite:e.elite,sum:e.sum,x:e.u.x,y:e.u.y},false,d.nativeGame);
     if(output.up){stats();d.toast('升到 '+ch.lv+' 级')}
     popup(e,'+'+output.xp+' 经验','#ffe893');
     if(output.items.length)d.toast('拾取 · '+output.items.map(id=>ITEM[id].n).join('、'));

@@ -1,1 +1,299 @@
-// loot · 独立小组接入点。
+// 战利品只在击杀时生成。角色保存尚未交付的凭据，位置、点击与短时残影只属于本场。
+// 首领仍由 khLoot 分装，秘境、行军和王庭仍用各自的结算锁。
+khEco.add('loot',(()=>{
+  const LIMIT=48, RANGE=180, LIFE=75, FADE=3.2;
+  const scenes=new WeakMap(), seen=new WeakSet();
+  const beasts=new Set(('wolf juru bibi huashe xingxing d_shuima boar zhuru cboar greymane huier leisi '+
+    'fuzhu lushu xianyang lei zhujian youyan jufu shuima changshe feiyi xuanshe '+
+    'ershu xuanhu huan chishu xuanbao wulie kuju yejuru toujufu jiaxing chebing haozhu silou jiajiao e_mafu').split(' '));
+  const plain=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  const keys=(o,list)=>Object.keys(o).every(k=>list.includes(k));
+  const int=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+  const coord=e=>Number.isFinite(e?.x)&&Number.isFinite(e?.y);
+  const current=ch=>ch&&ch===CH&&SAVE.chars.includes(ch);
+  const title=mob=>khFieldNames[mob]||MOB[mob]?.n?.split(' · ').pop()||'猎物';
+  const props=['n','mob','gold','items','kills','ride'];
+  function valid(data){
+    if(data===undefined)return true;
+    if(!plain(data))return false;
+    if(!Object.keys(data).length)return true;
+    if(!keys(data,['v','seq','rows'])||data.v!==1||!int(data.seq,Number.MAX_SAFE_INTEGER)||
+       !Array.isArray(data.rows)||data.rows.length>LIMIT)return false;
+    let prev=0,mount=false;
+    for(const r of data.rows){
+      if(!plain(r)||!keys(r,props)||!int(r.n,data.seq)||r.n<=prev||
+        typeof r.mob!=='string'||r.mob.length>64||!Object.hasOwn(MOB,r.mob)||MOB[r.mob].boss||
+        !int(r.gold,1000)||!r.gold||!int(r.kills,Number.MAX_SAFE_INTEGER)||
+        !Array.isArray(r.items)||r.items.length>(r.kills?3:1))return false;
+      prev=r.n;
+      const elite=!!MOB[r.mob].elite;
+      if(r.kills&&!elite)return false;
+      if(r.ride!==undefined){
+        if(mount||!r.kills||r.ride!=='wolf'||khMountDrop(r.mob)!==r.ride)return false;
+        mount=true
+      }
+      for(const id of r.items){
+        if(typeof id!=='string'||id.length>80||!Object.hasOwn(ITEM,id))return false;
+        if(id.startsWith('g_'))continue;
+        if(!r.kills||id!==(ELITE_DROP[r.mob]||MOB[r.mob].drop)&&id!==KH_RARE_BY_BOSS[r.mob]&&
+           !CLS_LIST.some(cls=>khFieldPrize(r.mob,cls)===id))return false
+      }
+    }
+    return true
+  }
+  function zone(g){
+    if(g.pine)return g.pine.zone;
+    if(g.ql)return g.ql.sub?'sub':'marsh';
+    return g.kind==='field'?g.zone?.id:g.dgId
+  }
+  function scene(g){
+    let s=scenes.get(g);
+    if(!s||s.owner!==CH){
+      s={owner:CH,bodies:[],t:0,next:0};
+      scenes.set(g,s)
+    }
+    return s
+  }
+  function trace(g,e){
+    if(g!==G||!coord(e)||e.sum||!current(CH))return;
+    const s=scene(g),kind=e.boss?'boss':e.elite?'elite':'normal';
+    const b={x:e.x,y:e.y,mob:e.mob,kind,zone:zone(g),born:s.t,end:s.t+(e.boss?9:FADE)};
+    if(s.bodies.length>=LIMIT){
+      const i=s.bodies.findIndex(v=>!v.row&&!v.q);
+      s.bodies.splice(i<0?0:i,1)
+    }
+    s.bodies.push(b);
+    return b
+  }
+  function begin(ch,g,e,dg){
+    if(g!==G||!current(ch)||!coord(e)||e.sum||e.story||!!dg!==(g.kind==='dungeon')||
+       !['field','dungeon'].includes(g.kind)||!Object.hasOwn(MOB,e.mob)||
+       ['bell','sun','hollow'].includes(g.pine?.zone))return;
+    if(seen.has(e))return false;
+    seen.add(e);
+    if(e.boss||MOB[e.mob].boss||g.ks){
+      trace(g,e);
+      return
+    }
+    return {mob:e.mob,items:[],kills:0}
+  }
+  // 掉落表只读一次。即使满包，也不把普通装备静默折价。
+  function deliver(ch,row){
+    const info={boss:row.mob,kills:row.kills,hold:true};
+    ch.gold+=row.gold;
+    for(const id of row.items){
+      if(addItem2(ch,id,info)!=='bag')khStashPut(ch,{...info,id});
+      else if(ITEM[id].q===3&&!ch.khEpic)ch.khEpic=id
+    }
+    if(row.ride)khMountGrant(ch,row.ride,info)
+  }
+  function leave(ch,g,e,row,out){
+    if(!ch.khCorpses?.rows)ch.khCorpses={v:1,seq:0,rows:[]};
+    const data=ch.khCorpses,s=scene(g),b=trace(g,e);
+    // 序号用尽后仍交付原奖励，不能重复签发剥皮编号。
+    if(data.seq===Number.MAX_SAFE_INTEGER){deliver(ch,row);return}
+    row.n=++data.seq;
+    if(g.kind==='field'&&beasts.has(e.mob)){
+      b.skin={id:'loot-'+ch.id.slice(0,24)+'-'+row.n,tier:g.ridge?(g.zone?.id==='youshan'?3:4):g.ql?2:1,x:b.x,y:b.y}
+    }
+    if(g.auto){
+      deliver(ch,row);
+      if(b.skin&&khEco.get('gather')?.skin)b.end=s.t+LIFE;
+      report([row],true);
+      return
+    }
+    // 同拍大批击杀也不会超过持久化上限。被挤出的凭据和当批击杀一起保存。
+    if(data.rows.length>=LIMIT)deliver(ch,data.rows.shift());
+    data.rows.push(row);b.row=row;b.end=s.t+LIFE;out.pending=true
+  }
+  function report(rows,auto){
+    if(SCREEN!=='play')return;
+    const ids=rows.flatMap(r=>r.items),rare=rows.some(r=>r.ride)||ids.some(id=>ITEM[id].q>=3);
+    if(!auto||ids.length||rare){
+      khEco.get('sound')?.play?.(rare?'rare':'loot');
+      const held=ids.filter(id=>CH.khStash?.some(x=>x.id===id)).length;
+      const names=ids.map(id=>ITEM[id].n);
+      for(const r of rows)if(r.ride)names.push(KH_MOUNTS[r.ride].n);
+      toast((auto?'自动拾取':'拾取')+' · '+rows.reduce((n,r)=>n+r.gold,0)+' 金币'+
+        (names.length?' · '+names.slice(0,2).join('、')+(names.length>2?'等 '+names.length+' 件':''):'')+
+        (held?' · 满包转待领取':''))
+    }
+  }
+  // 领取只移动已有凭据。保持原角色引用，写盘失败时连首获、首件紫装和坐骑选择一起还原。
+  const fields=['gold','bag','khStash','khCorpses','khFinds','khEpic','mounts','khSaddle'];
+  function collect(ch,rows){
+    const data=ch?.khCorpses;
+    if(!current(ch)||!rows.length||!data?.rows||!valid(data))return false;
+    const picked=new Set(rows);
+    if(picked.size!==rows.length||rows.some(r=>!data.rows.includes(r))||
+       !Number.isSafeInteger(ch.gold+rows.reduce((v,r)=>v+r.gold,0)))return false;
+    const before=fields.map(k=>ch[k]);
+    let ok=false;
+    try{
+      ch.khCorpses={...data,rows:data.rows.filter(r=>!picked.has(r))};
+      if(rows.some(r=>r.items.length||r.ride)){
+        ch.bag=ch.bag.slice();
+        if(ch.khStash)ch.khStash=ch.khStash.slice();
+        if(ch.mounts)ch.mounts={...ch.mounts};
+        if(ch.khFinds){
+          ch.khFinds={...ch.khFinds};
+          for(const r of rows)for(const id of [...r.items,r.ride])if(id&&ch.khFinds[id])ch.khFinds[id]={...ch.khFinds[id]}
+        }
+      }
+      for(const row of rows)deliver(ch,row);
+      ok=!!saveGame()
+    }catch{ok=false}
+    finally{
+      if(!ok)fields.forEach((k,i)=>{if(before[i]===undefined)delete ch[k];else ch[k]=before[i]})
+    }
+    return ok
+  }
+  function recover(ch){
+    if(!ch?.khCorpses?.rows?.length||!current(ch))return;
+    return collect(ch,ch.khCorpses.rows)
+  }
+  function spent(s,b){
+    b.row=null;
+    if(!b.skin||!khEco.get('gather')?.skin)b.end=Math.min(b.end,s.t+FADE)
+  }
+  function tick(g,dt){
+    if(g!==G||!CH)return;
+    const s=scenes.get(g),rows=CH.khCorpses?.rows;
+    if(!s&&!rows?.length)return;
+    const state=scene(g);
+    state.t+=dt;
+    if(state.t<state.next)return;
+    state.next=state.t+.25;
+    const bodies=state.bodies,area=zone(g);
+    if(rows?.length&&(!state.retry||state.retry<=state.t)){
+      // 只要换图、下潜、超时或切入全自动就收回遗留奖励，不重建可剥标记。
+      const active=new Set();
+      if(!g.auto)for(const b of bodies)if(b.row&&b.zone===area&&b.end>state.t)active.add(b.row);
+      if(active.size!==rows.length||rows.some(r=>!active.has(r))){
+        const due=rows.filter(r=>!active.has(r));
+        if(due.length){
+          if(collect(CH,due))report(due,true);
+          else state.retry=state.t+3
+        }
+      }
+    }
+    for(let i=bodies.length-1;i>=0;i--){
+      const b=bodies[i];
+      if(b.row&&!CH.khCorpses?.rows?.includes(b.row))spent(state,b);
+      if(b.zone!==area||b.end<=state.t&&!b.q)bodies.splice(i,1)
+    }
+  }
+  // 整箱只在原队列里。触碰首领可以提前进入同一分装流程，保留原来不点也会继续的定时入口。
+  function link(g,q){
+    if(!g||g!==G||g.ks||!current(CH))return;
+    const s=scene(g);
+    const b=s.bodies.findLast(v=>v.kind==='boss'&&v.mob===q.boss)||
+      trace(g,{mob:q.boss,boss:1,x:g.boss?.x,y:g.boss?.y});
+    if(b){b.q=q;b.end=s.t+9}
+  }
+  function unlink(g,q){
+    const s=scenes.get(g),b=s?.bodies.find(v=>v.q===q);
+    if(b){b.q=null;b.end=s.t+FADE}
+  }
+  function roll(g,b){
+    const q=b.q;
+    if(g.ks||g.auto||g.rideQuest||q!==CH.khLoot?.[0])return;
+    if(q.last){
+      if(g.state==='ending'&&!PEND)showRoll(q.boss,()=>{PAUSED=false;ACC=0;uiShow('')})
+    }else if(PEND?.boss===q.boss){
+      const next=PEND.fn;
+      PEND=null;next()
+    }
+  }
+  const near=(g,b)=>Math.hypot(g.player.x-b.x,g.player.y-b.y)<=RANGE;
+  const skinnable=b=>!b.row&&b.skin&&!!khEco.get('gather')?.skin;
+  let page=0;
+  function open(g,s,b,failed=false){
+    const ch=CH,row=b.row,stamp=++page;
+    const nearby=s.bodies.filter(v=>v.row&&v.zone===b.zone&&near(g,v)&&ch.khCorpses.rows.includes(v.row));
+    const active=()=>stamp===page&&ch===CH&&g===G&&s.owner===ch&&SCREEN==='pop';
+    const close=()=>{
+      page++;PAUSED=false;ACC=0;uiShow('')
+    };
+    const take=batch=>{
+      if(!active()||!batch.every(v=>near(g,v)&&v.row&&ch.khCorpses.rows.includes(v.row)))return;
+      const picks=batch.map(v=>v.row);
+      if(!collect(ch,picks))return open(g,s,b,true);
+      for(const v of batch)spent(s,v);
+      close();report(picks,false)
+    };
+    const lines=row.items.map(id=>'<div style="display:flex;align-items:center;gap:10px;margin:6px 0">'+
+      cvs('data-it="'+id+'"',36)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span></div>').join('');
+    const hold=ch.bag.length+row.items.length>khBagCap(ch);
+    const label=b.kind==='elite'?'精英 · ':'';
+    const html='<div class="note"><b class="gold">'+label+esc(title(row.mob))+'</b>'+
+      '<span style="float:right;color:#ffe3a3">'+row.gold+' 金币</span>'+lines+
+      (row.ride?'<p class="gold">坐骑 · '+esc(KH_MOUNTS[row.ride].n)+'</p>':'')+'</div>'+
+      (failed?'<div class="bad">保存失败，战利品还在。请腾出空间后重试。</div>':
+        '<div class="dim">'+(hold?'背包已满，多出的装备转入待领取。':'离开地图时自动收取遗漏的战利品。')+
+        (b.skin&&khEco.get('gather')?.skin?' 拾取后再点野兽可尝试剥皮。':'')+'</div>');
+    const buttons=[{t:'稍后',fn:()=>{if(active())close()}},{t:'拾取',big:nearby.length===1,fn:()=>take([b])}];
+    if(nearby.length>1)buttons.push({t:'拾取附近 · '+nearby.length,big:true,fn:()=>take(nearby)});
+    PAUSED=true;popup('战利品',html,buttons)
+  }
+  function tap(g,x,y){
+    const s=scenes.get(g);
+    if(!s||s.owner!==CH||g!==G||!g.player?.alive||!live()||g.ks||g.pine?.voyage||g.pine?.ui?.open())return false;
+    let hit=null,score=Infinity;
+    for(const b of s.bodies){
+      if(b.zone!==zone(g)||!b.row&&!b.q&&!skinnable(b))continue;
+      const [u,v]=W2S(b.x,b.y),d=Math.hypot(x-u,y-v+5);
+      if(d>(b.q?44:28))continue;
+      const cost=d+(b.q?0:b.row?50:100);
+      if(cost<score){score=cost;hit=b}
+    }
+    if(!hit)return false;
+    if(hit.q){roll(g,hit);return true}
+    if(!near(g,hit)){toast('走近些再拾取','khLootFar');return true}
+    if(hit.row){
+      if(CH.khCorpses?.rows?.includes(hit.row))open(g,s,hit);
+      return true
+    }
+    // 技能组在一次事务内检查职业、距离、战斗与已剥编号。失败保留机会。
+    if(khEco.get('gather')?.skin?.(CH,{...hit.skin})===true){
+      hit.skin=null;hit.end=s.t+FADE
+    }
+    return true
+  }
+  function draw(c,g){
+    const s=scenes.get(g);
+    if(!s?.bodies.length||s.owner!==CH||g.pine?.voyage)return;
+    const area=zone(g),art=khEco.get('art'),low=FX.low;
+    for(const b of s.bodies){
+      if(b.zone!==area)continue;
+      const [x,y]=W2S(b.x,b.y);
+      if(x< -64||x>LW+64||y< -64||y>LH+64)continue;
+      const glow=!!(b.q||b.row),skin=skinnable(b),boss=b.kind==='boss';
+      const size=clamp((boss?76:b.kind==='elite'?54:39)*VIEW.z,28,boss?90:60);
+      const t=low?0:s.t-b.born;
+      c.save();
+      c.globalAlpha*=glow?1:Math.max(0,Math.min(skin ? .84 : .62,(b.end-s.t)/1.4));
+      if(art?.corpse)art.corpse(c,b.kind,x,y,size,t,glow);
+      else{
+        // 美术模块尚未装配时也能辨认脚点、品级和可点击的掉落。
+        const r=size*.45,accent=boss?'#ffd774':b.kind==='elite'?'#d9b0ff':'#ffefbe';
+        c.fillStyle='#181719b8';c.beginPath();c.ellipse(x,y+2,r,.33*r,0,0,TAU);c.fill();
+        c.fillStyle='#52453e';c.strokeStyle=glow?accent:'#352a22';c.lineWidth=1.3;
+        c.beginPath();c.ellipse(x-2,y-2,r*.78,r*.37,-.12,0,TAU);c.fill();c.stroke();
+        c.beginPath();c.ellipse(x+r*.55,y-1,r*.38,r*.29,.3,0,TAU);c.fill();c.stroke();
+        if(glow){
+          c.fillStyle=accent;
+          const v=y-r-3+Math.sin(t*3)*1.5;
+          c.beginPath();c.moveTo(x,v-6);c.lineTo(x+4,v);c.lineTo(x,v+6);c.lineTo(x-4,v);c.fill()
+        }
+      }
+      if(skin&&near(g,b)&&!g.player.combat){
+        c.font='bold 12px sans-serif';c.textAlign='center';c.lineWidth=3;
+        c.strokeStyle='#251c17';c.fillStyle='#eed5a0';
+        c.strokeText('剥皮',x,y+21);c.fillText('剥皮',x,y+21)
+      }
+      c.restore()
+    }
+  }
+  return {valid,begin,leave,trace,link,unlink,recover,draw,tap,tick}
+})());

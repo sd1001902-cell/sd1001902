@@ -210,8 +210,10 @@ function onDown(e) {
   const touchX=slope?worldX+LW/2:p.x,touchY=slope?worldY+LH/2:p.y;
   const left = khJoyZone(p); let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
     const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,touchX-X,touchY-Y) : Math.hypot(touchX-X,touchY-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
+  // 章节构建在 khSmallPick 后插入南境点地寻路。先让活怪和摇杆占位，再派发地面交互。
+  if(G.pine&&!best&&!left&&khEcoScene.tap(G,touchX,touchY))return;
   best=khSmallPick(G,touchX,touchY)||best;
-  if(!best&&!left&&khEcoScene.tap(G,touchX,touchY))return;
+  if(!G.pine&&!best&&!left&&khEcoScene.tap(G,touchX,touchY))return;
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
   if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
@@ -324,6 +326,7 @@ function khCycleMode(){
 }
 /* —— 场景 —— */
 function resetPlay() {
+  khEco.get('loot')?.recover(CH);
   if(khPilotScene)khPilotRelease();
   if(SCENE.tiles?.vista){
     for(const room of SCENE.tiles.vista.values())khPilotFree(room.cv);
@@ -431,17 +434,19 @@ function metaEvents() {
   khStageEvents(G);
   if (G.kind === 'arena') return arenaMeta();      // 竞技场：没有杀怪和掉落，另算（65_arena.js）
   if (G.kind === 'bg') return bgMeta();      /* 战场：占点、击杀、复活、打完，另算（66_bg.js） */
-  const P = G.player, dg = G.kind === 'dungeon'; let dirty = false;
+  const P = G.player, dg = G.kind === 'dungeon'; let dirty = false, storeDrops = false;
   for (const e of G.ev) switch (e.k) {
     case 'khLegend': khLegendFX(G,e); break;
     case 'khOr': khOrFX(G,e); break;      // 橙装（ui/orange.js）
     case 'khSu': khSuFX(G,e); break;      // 团本套装（ui/suits.js）
     case 'kill': {
-      const r = e.landKey?e.landAward:e.courtKey?e.courtAward:onKill(CH,e,dg);
+      const r = e.landKey?e.landAward:e.courtKey?e.courtAward:onKill(CH,e,dg,G);
       if(!r)break;
+      if(r.pending||!dg&&e.elite)storeDrops=true;
+      if(e.landKey||e.courtKey)khEco.get('loot')?.trace(G,e);
       const nm = e.landName||e.courtName||MOB[e.mob].n.split(' · ').pop(); dirty = true;
       if((e.courtKey||e.landKey)&&(r.items.length||r.khFind))feed(nm+'　金币 +'+r.gold,'#e8c860');
-      if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp + (r.bonus?'（含休息 +'+r.bonus+'）':'') : '') + '　金币 +' + r.gold, '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
+      if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp + (r.bonus?'（含休息 +'+r.bonus+'）':'') : '') + (r.pending?'　待拾取':'　金币 +' + r.gold), '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
       for (const id of r.items) { const up = isUp(CH, id); feed('得到 【' + ITEM[id].n + '】' + (up ? ' ↑ 比身上的好' : ''), QCOL[ITEM[id].q]); khChime('gear',ITEM[id].q) }
       if(r.sold)feed('背包已满，自动出售 +'+r.sold+' 金币','#dcbe84');
       if(r.khFind){
@@ -464,7 +469,14 @@ function metaEvents() {
       // 过桥只切换本区的统计基准，镜头、行走和全程战绩连续。
       khStageStart(); meterSnap();
       break;
-    case 'clear': if(G.rideDemo && !G.crown && e.boss==='nt_rider')break; dirty = true; if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break; }      /* 秘境首领不走整箱掉落，只判定核心橙装（gear/orange.js） */ if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
+    case 'clear':
+      if(G.rideDemo && !G.crown && e.boss==='nt_rider')break;
+      dirty = true;
+      // 秘境只保留逐王核心橙装和整趟结算，不能从尸体再开一箱。
+      if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break }
+      if (e.boss) khQueueLoot(e.boss, !!e.last);
+      if (e.boss && !e.last) PEND = { boss:e.boss, t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) };
+      break;
     case 'wipe':
       if(dg&&!G.khRetreat&&!e.retreat){
         const w=G.big?G.khWipe:null;
@@ -476,7 +488,8 @@ function metaEvents() {
   if (P.pot !== CH.pot) CH.pot = P.pot;
   if(G.ks?.done&&G.ks.res&&!G.ks.paid)ksPayNow(G);
   if(G.ks?.run&&ksTime(G)>G.ks.limit)ksRunEnd(G);
-  if (dirty) { hudMeta(); SAVET = Math.min(SAVET, 1) }
+  // 同拍多杀只写一次。掉落和任务一起落盘，失败时保留凭据并沿用原存档重试。
+  if (dirty) { hudMeta(); SAVET = storeDrops&&saveGame()?20:Math.min(SAVET,1) }
 }
 /* 每隔一小会儿看一眼：旁边有没有能对话的人、遗迹的门、地上的遗物；副本里这一关清完了没有 */
 function khCanResumeWalk(g){

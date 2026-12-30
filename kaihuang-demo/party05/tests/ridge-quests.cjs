@@ -125,7 +125,20 @@ async function suite(book,alt){
     const before={kills:CH.kills,gold:CH.gold,bag:JSON.stringify(CH.bag)};
     dealDmg(G,G.player,e,1e7,{phys:1,melee:1,khFrom:'auto'});
     ok(!e.alive,'damage ignored');flush();stats.kills++;
-    assert.equal(CH.kills,before.kills+1);ok(CH.gold>before.gold,'missing combat reward');
+    assert.equal(CH.kills,before.kills+1);
+    // 此路线从任务目标远距离击杀。手动模式先验证唯一待领记录，再让现场计时到期。
+    if(!G.auto){
+      const rows=CH.khCorpses.rows,prior=CH.gold;
+      assert.equal(rows.length,1);assert(rows[0].gold>0);
+      const receipt=JSON.parse(localStorage.getItem('kh_party05_save_v2'));
+      assert.equal(JSON.stringify(receipt.chars[receipt.cur].khCorpses.rows),JSON.stringify(rows));
+      khEcoScene.tick(G,76);
+      assert.equal(CH.khCorpses.rows.length,0);
+      assert.equal(CH.gold,prior+rows[0].gold,'战利品应原额入账');
+      khEcoScene.tick(G,76);
+      assert.equal(CH.gold,prior+rows[0].gold,'超时后重复发奖');
+    }
+    ok(CH.gold>before.gold,'missing combat reward');
     ok(!J.kill(e),'double kill');
     if(MOB[e.mtype].elite){
       stats.elites++;

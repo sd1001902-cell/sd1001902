@@ -587,31 +587,42 @@ function khFieldPrize(boss,cls){
   const ids={panmu:'g_trk_3',baisuo:'b_m9_',zhenyuan:'g_trk_4',baishou:'g_trk_5',wulie:'b_y8_',fengjun:'g_trk_6',e_shukui:'g_trk_7',e_heyu:'b_z9_',e_mafu:'g_trk_8'};
   const id=ids[boss];return id&&id.endsWith('_')?id+CLS[cls].wt:id
 }
-function onKill(ch, e, inDg) {
+function onKill(ch, e, inDg, scene) {
+  // 只有正式场景的归属方传 scene。模拟玩家、旧奖励和队友继续走原来的即时结算。
+  const loot=scene&&khEco.get('loot'),drop=loot?.begin(ch,scene,e,inDg);
+  if(drop===false)return null;
   if(!inDg&&e.elite&&!e.sum&&khFieldSource[e.mob])e={...e,mob:khFieldSource[e.mob]};
   const out = { xp: 0, up: 0, gold: 0, items: [], q: [] }; ch.kills++;
   if (!inDg) { const g = (e.sum?gainXp:gainKillXp)(ch, fieldKillXp(e,ch.lv)); out.xp = g.v; out.up = g.up; if(g.bonus)out.bonus=g.bonus }
-  out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6))); ch.gold += out.gold;
+  out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6)));
+  if(drop){drop.mob=e.mob;drop.gold=out.gold}else ch.gold+=out.gold;
   if (!inDg && !e.sum) {
-    if (e.elite) { const b = ELITE_DROP[e.mob] || MOB[e.mob].drop; out.items.push(b && !hasItem(ch, b) ? b : lootGreen(ch, e.lv)) }
+    const owned=id=>hasItem(ch,id)||drop&&(drop.items.includes(id)||ch.khCorpses?.rows?.some(r=>r.items.includes(id)));
+    if (e.elite) { const b = ELITE_DROP[e.mob] || MOB[e.mob].drop; out.items.push(b && !owned(b) ? b : lootGreen(ch, e.lv)) }
     else if (MRND() < .11) out.items.push(lootGreen(ch, e.lv));
     const kills=e.elite?khRecordElite(ch,e.mob):undefined;
-    out.items=out.items.filter(id=>{
+    if(drop){drop.items=out.items;drop.kills=kills||0;out.items=[]}
+    else out.items=out.items.filter(id=>{
       const got=addItem2(ch,id,{boss:e.mob,kills});
       if(got==='sold')out.sold=(out.sold||0)+ITEM[id].price;
       return got==='bag'
     });
     if(e.elite){
-      khExtraElite(ch,e,kills,out);
+      khExtraElite(ch,e,kills,out,MRND,drop);
       const extra=khFieldPrize(e.mob,ch.cls);
-      if(extra&&ITEM[extra]&&!hasItem(ch,extra)&&!ch.khStash?.some(x=>x.id===extra)&&MRND()<.15){
-        const r=addItem2(ch,extra,{boss:e.mob,kills,hold:true});
-        if(r==='bag')out.items.push(extra);
-        if(r==='full'){khStashPut(ch,{id:extra,boss:e.mob,kills});khRemember(ch,extra,{boss:e.mob,kills})}
+      if(extra&&ITEM[extra]&&!owned(extra)&&!ch.khStash?.some(x=>x.id===extra)&&MRND()<.15){
+        if(drop)drop.items.push(extra);
+        else{
+          const r=addItem2(ch,extra,{boss:e.mob,kills,hold:true});
+          if(r==='bag')out.items.push(extra);
+          if(r==='full'){khStashPut(ch,{id:extra,boss:e.mob,kills});khRemember(ch,extra,{boss:e.mob,kills})}
+        }
       }
     }
   }
-  out.q = qOnKill(ch, e.mob); return out;
+  out.q = qOnKill(ch, e.mob);
+  if(drop)loot.leave(ch,scene,e,drop,out);
+  return out;
 }
 /* —— 首领掉落逐件掷点。先决定物品和队友意向，玩家选择以后才投骰。 —— */
 function khCanNeed(p,it) {

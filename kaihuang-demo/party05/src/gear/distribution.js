@@ -43,6 +43,7 @@ function khQueueLoot(boss,last) {
     (CH.khLoot || (CH.khLoot=[])).push(q);
     // 会话内只认本次击杀生成的对象，重进后继续手动处理未分完的旧奖励。
     if(G.five)G.five.loot=q;
+    khEco.get('loot')?.link(G,q);
   }
   if(G.big)kcUrgent();
   if(!saveGame()&&CH.khLoot?.length)khLootUnsaved.add(CH.khLoot[0]);
@@ -293,6 +294,7 @@ function khFiveLootSummary(five){
 function khRunLoot(done,boss) {
   const q=CH.khLoot?.[0];
   if (!q) { done(); return [] }
+  khEco.get('loot')?.unlink(G,q);
   PAUSED=true;
   let auto=!!(boss && q.boss===boss && G?.kind==='dungeon' && G.five?.loot===q &&
     G.auto && !G.raid && !q.rolls.some(r=>r.teamMount));

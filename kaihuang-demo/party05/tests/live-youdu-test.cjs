@@ -71,12 +71,18 @@ async function run(){
  assert(enemy);dealDmg(G,G.player,enemy,1e7,{phys:1,melee:1,khFrom:'auto'});
  metaEvents();drainEvents(G);G.ev.length=0;
  assert.equal(disk().ridgeV1.hunts.m11,14);assert.equal(CH.kills,kills+1);
- const xp=CH.xp,gold=CH.gold;
+ // 手动击杀已计入任务。落地的金币还未入钱包，切区时只能补领一次。
+ const drop=disk().khCorpses.rows;
+ assert.equal(drop.length,1);assert(drop[0].gold>0);
+ assert.equal(CH.gold,900);
+ const xp=CH.xp,gold=CH.gold+drop[0].gold;
  for(let n=0;n<2;n++){
    const target=Ridge.QL.active();Ridge.QL.setup(target.id,target);Ridge.QL.status();HUD.ctxOn.fn();
    assert.equal(SCREEN,'ql');$('#answer').onclick()
  }
  assert(CH.xp>xp);assert.equal(CH.gold,gold+52);assert(disk().ridgeV1.rewards.m11);
+ assert.equal(disk().khCorpses.rows.length,0);
+ khEcoScene.tick(G,76);assert.equal(CH.gold,gold+52,'切区后不能再次发放战利品');
  assert.equal(CH.ridgeV1.main,12);assert(CH.ridgeV1.sides.s00);assert(CH.ridgeV1.rewards.m10);
  const refs=snap(CH),ground=G;
  const img=Image;

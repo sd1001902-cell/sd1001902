@@ -684,10 +684,10 @@ function PineFight(d,g,K) {
     if(credited){
       if(a.story)d.ch.kills++;
       else{
-        const r=onKill(d.ch,{mob:a.mob,lv:a.lv,elite:a.elite,sum:false},false);
+        const r=onKill(d.ch,{mob:a.mob,lv:a.lv,elite:a.elite,sum:false,x:a.u.x,y:a.u.y},false,g);
         d.story.event("wildXP",{xp:r.xp});
         if(r.up){stats();d.toast('升到 '+d.ch.lv+' 级')}
-        d.fx(a.x,a.y-21,'+'+r.xp+' 经验  +'+r.gold+' 金币','#ffe893');
+        d.fx(a.x,a.y-21,'+'+r.xp+' 经验  '+(r.pending?'待拾取':'+'+r.gold+' 金币'),'#ffe893');
         if(r.items.length)d.toast('拾取 · '+r.items.map(id=>ITEM[id].n).join('、'));
       }
       d.story.event('kill',a);

@@ -62,10 +62,17 @@ const khEco=(()=>{
     }
   }
   const now=()=>Date.now();
+  // 时间异常时沿用原结算上限。显示当地恢复时间，避免读档让订单和节点重复结算。
+  function clockHint(at){
+    if(!Number.isSafeInteger(at)||at<=khEco.now()+60000)return '';
+    const t=new Date(at),two=x=>String(x).padStart(2,'0');
+    return '设备时间回拨，'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 '+
+      two(t.getHours())+':'+two(t.getMinutes())+' 后继续计时'
+  }
   const nodes=g=>{
     if(!g||g.ks||g.kind==='dungeon'||g.kind==='arena'||g.kind==='bg'||['bell','sun'].includes(g.pine?.zone))return [];
     const key=g.ql&&!g.ridge||g.ridge&&g.zone?.id==='youshan'?'field23':'field14';
     return api[key]?.nodes?.(g)||[];
   };
-  return {catalog,add,get,valid,read,change,tx,now,nodes}
+  return {catalog,add,get,valid,read,change,tx,now,clockHint,nodes}
 })();
