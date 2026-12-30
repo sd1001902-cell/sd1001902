@@ -1,25 +1,196 @@
 {
-"title": "全面测试 post-qing-4",
-"shards": 1,
+"title": "全面测试 post-num-2",
+"shards": 4,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-qing-4_me": {
-"ref": "16aa4c4f5a413e690c8b9851ec6fa0c0c1f5b651"
+"post-num-2_me": {
+"ref": "218e07e96cf0fbaebb6b89f9583737fa7ea3e4ab"
 }
 },
 "tasks": [
 {
-"name": "post-qing-4__touch",
-"kind": "py",
-"ver": "post-qing-4_me",
-"file": "post-qing-4/qtouch.py",
-"args": [],
-"sec": 240,
-"env": {
-"KH_JOB": "post-qing-4"
-}
+"name": "post-num-2__hunter_seal_5019",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"hunter",
+"5019",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__mage_star_5019",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"mage",
+"5019",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__warrior_seal_5019",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warrior",
+"5019",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__rogue_star_5019",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"rogue",
+"5019",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__priest_seal_5019",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"priest",
+"5019",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__paladin_star_5019",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"paladin",
+"5019",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__warlock_seal_5019",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"5019",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__hunter_star_8123",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"hunter",
+"8123",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__mage_seal_8123",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"mage",
+"8123",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__warrior_star_8123",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warrior",
+"8123",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__rogue_seal_8123",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"rogue",
+"8123",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__priest_star_8123",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"priest",
+"8123",
+"star"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__paladin_seal_8123",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"paladin",
+"8123",
+"seal"
+],
+"sec": 300
+},
+{
+"name": "post-num-2__warlock_star_8123",
+"kind": "cmd",
+"ver": "post-num-2_me",
+"file": "leveling-sim.cjs",
+"args": [
+"index.html",
+"warlock",
+"8123",
+"star"
+],
+"sec": 300
 }
 ]
 }
