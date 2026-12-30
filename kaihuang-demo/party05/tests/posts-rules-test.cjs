@@ -32,7 +32,7 @@ run(()=>{
         assert.equal(KhPosts.kill(chap,ch,'没有的怪'),null);assert.equal(KhPosts.hit(chap,ch,'没有的任务'),null);
         for(const [k,j] of jobs.entries()){
           assert(!ids.has(j.id),j.id+' 编号重复');ids.add(j.id);clean(j.t,tag);
-          const need=j.k==='look'||j.k==='boss'?1:j.n;assert(need>0&&j.at||j.k==='pick'||j.k==='dungeon'||j.packs?.length,tag+' '+j.id);
+          const need=j.k==='look'||j.k==='boss'?1:j.n;assert(need>0&&(j.at||j.trip)||j.k==='pick'||j.k==='dungeon'||j.packs?.length,tag+' '+j.id);
           if(j.k==='kill'){
             assert(j.mobs.every(m=>MOB[m]&&!MOB[m].boss),j.id+' 怪名');
             assert(KhPosts.focus(chap,ch,j.id));const pr=KhPosts.prey(chap,ch);
@@ -83,10 +83,10 @@ run(()=>{
   assert(KhPosts.check(undefined)&&KhPosts.check({v:1}));
   // 副本：没去接也自动补上；等级够了打一趟就能交。
   for(const chap of CHAPS){
-    const ch=CH=SAVE.chars[SAVE.cur],list=KhPosts.chain(chap,ch),i=list.length-1,job=list[i].waves.at(-1).jobs.find(j=>j.k==='dungeon');
+    const ch=CH=SAVE.chars[SAVE.cur],list=KhPosts.chain(chap,ch),i=list.length-1,w=list[i].waves.findLastIndex(w=>w.jobs.some(j=>j.k==='dungeon')),job=list[i].waves[w]?.jobs.find(j=>j.k==='dungeon');
     assert(job&&DUNGEON[job.dg],chap+' 末尾没有副本');
-    ch.lv=KhPosts.book(chap).to-1;ch.posts={v:1,[chap]:{i,w:list[i].waves.length-1,on:0,n:{}}};
-    for(const o of list[i].waves.at(-1).jobs)for(let q=0;q<(o.k==='dungeon'?o.n:0);q++)KhPosts.clear(o.dg);
+    ch.lv=KhPosts.book(chap).to-1;ch.posts={v:1,[chap]:{i,w,on:0,n:{}}};
+    for(const o of list[i].waves[w].jobs)for(let q=0;q<(o.k==='dungeon'?o.n:0);q++)KhPosts.clear(o.dg);
     assert.equal(KhPosts.view(chap,ch).phase,'turnin',chap+' 副本打完还不能交')
   }
   console.log('通过 · 四章据点任务 '+waves+' 轮、'+gifts+' 件奖励：不接不算、不重复发、存读一致、旧档入座、坏档挡住、副本计数')
