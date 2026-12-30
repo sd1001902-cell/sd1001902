@@ -1,5 +1,5 @@
 {
-"title": "全面测试 perf-f1,perf-a1,perf-a2,perf-a3",
+"title": "全面测试 code-leak,perf-a4",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,207 +8,111 @@
 },
 "tasks": [
 {
-"name": "perf-f1__fx0",
+"name": "code-leak__leak",
 "kind": "py",
-"file": "perf-f1/draw.py",
+"file": "code-leak/tour.py",
 "args": [
-"fx_warrior,fx_paladin",
-"s",
-"chrome",
-"1,4"
+"leak",
+"{\"rounds\": 5}"
 ],
-"sec": 120,
+"sec": 330,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-f1"
+"KH_JOB": "code-leak"
 }
 },
 {
-"name": "perf-f1__fx2",
+"name": "code-leak__race1",
 "kind": "py",
-"file": "perf-f1/draw.py",
+"file": "code-leak/tour.py",
 "args": [
-"fx_hunter,fx_rogue",
-"s",
-"chrome",
-"1,4"
+"race",
+"{\"seed\": 1, \"rounds\": 10}"
 ],
-"sec": 120,
+"sec": 240,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-f1"
+"KH_JOB": "code-leak"
 }
 },
 {
-"name": "perf-f1__fx4",
+"name": "code-leak__race2",
 "kind": "py",
-"file": "perf-f1/draw.py",
+"file": "code-leak/tour.py",
 "args": [
-"fx_priest,fx_mage",
-"s",
-"chrome",
-"1,4"
+"race",
+"{\"seed\": 2, \"rounds\": 10, \"net\": [2500, 40]}"
 ],
-"sec": 120,
+"sec": 240,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-f1"
+"KH_JOB": "code-leak"
 }
 },
 {
-"name": "perf-a1__c_4g_0",
+"name": "perf-a4__gs_0",
 "kind": "py",
-"file": "perf-a1/newchar.py",
-"args": [
-"4g",
-"chrome",
-"12",
-"0"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-a1"
-}
-},
-{
-"name": "perf-a1__c_4g_1",
-"kind": "py",
-"file": "perf-a1/newchar.py",
-"args": [
-"4g",
-"chrome",
-"12",
-"1"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-a1"
-}
-},
-{
-"name": "perf-a1__w_4g_0",
-"kind": "py",
-"file": "perf-a1/newchar.py",
-"args": [
-"4g",
-"webkit",
-"12",
-"0"
-],
-"sec": 60,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-a1"
-}
-},
-{
-"name": "perf-a1__w_4g_1",
-"kind": "py",
-"file": "perf-a1/newchar.py",
-"args": [
-"4g",
-"webkit",
-"12",
-"1"
-],
-"sec": 60,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-a1"
-}
-},
-{
-"name": "perf-a2__c_slow_0",
-"kind": "py",
-"file": "perf-a2/newchar.py",
+"file": "perf-a4/gfix.py",
 "args": [
 "slow",
-"chrome",
-"12",
-"0"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-a2"
-}
-},
-{
-"name": "perf-a2__c_slow_1",
-"kind": "py",
-"file": "perf-a2/newchar.py",
-"args": [
-"slow",
-"chrome",
-"12",
-"1"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-a2"
-}
-},
-{
-"name": "perf-a3__g4_0",
-"kind": "py",
-"file": "perf-a3/gfix.py",
-"args": [
-"4g",
 "chrome",
 "0",
-"pine,waste,bell"
+"pine"
 ],
-"sec": 75,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a3"
+"KH_JOB": "perf-a4"
 }
 },
 {
-"name": "perf-a3__g4_1",
+"name": "perf-a4__gs_1",
 "kind": "py",
-"file": "perf-a3/gfix.py",
+"file": "perf-a4/gfix.py",
 "args": [
-"4g",
+"slow",
 "chrome",
 "1",
-"pine,waste,bell"
+"pine"
 ],
-"sec": 75,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a3"
+"KH_JOB": "perf-a4"
 }
 },
 {
-"name": "perf-a3__dup_0",
+"name": "perf-a4__gw_0",
 "kind": "py",
-"file": "perf-a3/dupfix.py",
+"file": "perf-a4/gfix.py",
 "args": [
-"0"
+"4g",
+"webkit",
+"0",
+"pine"
 ],
-"sec": 30,
+"sec": 45,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a3"
+"KH_JOB": "perf-a4"
 }
 },
 {
-"name": "perf-a3__dup_1",
+"name": "perf-a4__gw_1",
 "kind": "py",
-"file": "perf-a3/dupfix.py",
+"file": "perf-a4/gfix.py",
 "args": [
-"1"
+"4g",
+"webkit",
+"1",
+"pine"
 ],
-"sec": 30,
+"sec": 45,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a3"
+"KH_JOB": "perf-a4"
 }
 }
 ]
