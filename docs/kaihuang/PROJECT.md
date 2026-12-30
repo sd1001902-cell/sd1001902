@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-31 · [`ebcd25d6`](https://github.com/sd1001902-cell/sd1001902/commit/ebcd25d64c5383d249aef79994073670ed62513c)。05 入口最近改动 [`ebcd25d6`](https://github.com/sd1001902-cell/sd1001902/commit/ebcd25d64c5383d249aef79994073670ed62513c)，文件哈希 `633491b4406a1f882cfa3edce20cb603e23d64dd`。
+最近游戏提交 2026-12-31 · [`26c5fe75`](https://github.com/sd1001902-cell/sd1001902/commit/26c5fe75e9bb9361cfb19fe087845b0e57a437cd)。05 入口最近改动 [`26c5fe75`](https://github.com/sd1001902-cell/sd1001902/commit/26c5fe75e9bb9361cfb19fe087845b0e57a437cd)，文件哈希 `33d59e0d7046c6b0e541b322834be09720afcf4b`。
 
 05 源码共 666 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 54](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 旧主线、支线、答题换成据点任务，叹号的人一次交齐一轮事，打怪为主；全等级升级经验是原来的 75%，任务不另加，不够的靠打怪和副本；五人本用秘境同一套地图首领，去掉清场后两倍速赶路；术士诅咒紫字、召唤兽红橙字，字体大小和别的职业统一；青岚泽可骑坐骑；掷点窗改成一幅画、一页纸、一排骰子
+本次设计记录 · 野外骑着坐骑，怪在旁边或追上来都不减速，被打中或自己出手才回原速，三秒没交手又跑起来；别的冒险者打怪不再算玩家在战斗；全自动对任务点名的怪不再因高两级以上而站着不动；副本门没到级时写明几级开放，青岚泽带去刷怪，到级带回门口
 <!-- /kh:auto -->
 
 ## 2026-12-31 · 野外骑马真交手才减速，任务怪等级高也照打
