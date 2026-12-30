@@ -1,6 +1,6 @@
 {
-"title": "全面测试 ui1-x1,mobs-rna",
-"shards": 2,
+"title": "全面测试 hero-5b,dungeon-4c,level3-me",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,230 +8,184 @@
 },
 "tasks": [
 {
-"name": "ui1-x1__title844",
+"name": "hero-5b__talk_seal",
 "kind": "py",
-"file": "ui1-x1/x1.py",
+"file": "hero-5b/j_talk.py",
 "args": [
-"title",
-"844",
-"390"
+"seal"
 ],
-"sec": 25,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-x1"
+"KH_JOB": "hero-5b"
 }
 },
 {
-"name": "ui1-x1__titlewk",
+"name": "hero-5b__talk_star",
 "kind": "py",
-"file": "ui1-x1/x1.py",
+"file": "hero-5b/j_talk.py",
 "args": [
-"title",
-"844",
-"390",
-"webkit"
+"star"
 ],
-"sec": 35,
-"webkit": true,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-x1"
+"KH_JOB": "hero-5b"
 }
 },
 {
-"name": "ui1-x1__titlewkpad",
+"name": "hero-5b__team_raid",
 "kind": "py",
-"file": "ui1-x1/x1.py",
+"file": "hero-5b/j_team.py",
 "args": [
-"title",
-"1180",
-"820",
-"webkit"
+"raid"
 ],
-"sec": 35,
-"webkit": true,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-x1"
+"KH_JOB": "hero-5b"
 }
 },
 {
-"name": "ui1-x1__field",
+"name": "hero-5b__team_five",
 "kind": "py",
-"file": "ui1-x1/x1.py",
+"file": "hero-5b/j_team.py",
 "args": [
-"field"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-x1"
-}
-},
-{
-"name": "ui1-x1__gal",
-"kind": "py",
-"file": "ui1-x1/x1.py",
-"args": [
-"gal"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-x1"
-}
-},
-{
-"name": "ui1-x1__num844",
-"kind": "py",
-"file": "ui1-x1/x1.py",
-"args": [
-"num",
-"844",
-"390"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-x1"
-}
-},
-{
-"name": "ui1-x1__num667",
-"kind": "py",
-"file": "ui1-x1/x1.py",
-"args": [
-"num",
-"667",
-"375"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-x1"
-}
-},
-{
-"name": "ui1-x1__num1180",
-"kind": "py",
-"file": "ui1-x1/x1.py",
-"args": [
-"num",
-"1180",
-"820"
+"five"
 ],
 "sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-x1"
+"KH_JOB": "hero-5b"
 }
 },
 {
-"name": "ui1-x1__perf",
+"name": "hero-5b__ride",
 "kind": "py",
-"file": "ui1-x1/x1.py",
-"args": [
-"perf"
-],
-"sec": 40,
+"file": "hero-5b/j_ride.py",
+"args": [],
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-x1"
+"KH_JOB": "hero-5b"
 }
 },
 {
-"name": "ui1-x1__flow",
+"name": "hero-5b__ui",
 "kind": "py",
-"file": "ui1-x1/x1.py",
-"args": [
-"flow"
-],
-"sec": 60,
+"file": "hero-5b/i_ui.py",
+"args": [],
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-x1"
+"KH_JOB": "hero-5b"
 }
 },
 {
-"name": "ui1-x1__npctest",
+"name": "hero-5b__mount",
 "kind": "py",
-"file": "ui1-x1/crawl.py",
-"args": [
-"npc",
-"old",
-"844",
-"390",
-"1"
-],
-"sec": 80,
+"file": "hero-5b/i_mount.py",
+"args": [],
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-x1"
+"KH_JOB": "hero-5b"
 }
 },
 {
-"name": "mobs-rna__nt_gargoyle",
+"name": "dungeon-4c__five-ruins",
 "kind": "py",
-"file": "mobs-rna/boss.py",
+"file": "dungeon-4c/scene.py",
 "args": [
-"night",
-"nt_gargoyle",
-"1",
-"150"
+"five",
+"ruins"
 ],
 "sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rna"
+"KH_JOB": "dungeon-4c"
 }
 },
 {
-"name": "mobs-rna__nt_wolf",
+"name": "dungeon-4c__five-xiong",
 "kind": "py",
-"file": "mobs-rna/boss.py",
+"file": "dungeon-4c/scene.py",
 "args": [
-"night",
-"nt_wolf",
-"1",
-"150"
+"five",
+"xiong"
 ],
 "sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rna"
+"KH_JOB": "dungeon-4c"
 }
 },
 {
-"name": "mobs-rna__nt_count",
+"name": "dungeon-4c__five-xuangong",
 "kind": "py",
-"file": "mobs-rna/boss.py",
+"file": "dungeon-4c/scene.py",
 "args": [
-"night",
-"nt_count",
-"1",
-"150"
+"five",
+"xuangong"
 ],
 "sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rna"
+"KH_JOB": "dungeon-4c"
 }
 },
 {
-"name": "mobs-rna__nt_witch",
+"name": "dungeon-4c__five-liubo",
 "kind": "py",
-"file": "mobs-rna/boss.py",
+"file": "dungeon-4c/scene.py",
 "args": [
-"night",
-"nt_witch",
-"1",
-"150"
+"five",
+"liubo"
 ],
 "sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rna"
+"KH_JOB": "dungeon-4c"
+}
+},
+{
+"name": "dungeon-4c__five-tiangui",
+"kind": "py",
+"file": "dungeon-4c/scene.py",
+"args": [
+"five",
+"tiangui"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-4c"
+}
+},
+{
+"name": "level3-me__m-star-hunter2",
+"kind": "py",
+"file": "level3-me/n.py",
+"args": [
+"{\"cls\": \"hunter\", \"fac\": \"star\", \"tree\": 2, \"seed\": 6593, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-me"
+}
+},
+{
+"name": "level3-me__m-seal-rogue1",
+"kind": "py",
+"file": "level3-me/n.py",
+"args": [
+"{\"cls\": \"rogue\", \"fac\": \"seal\", \"tree\": 1, \"seed\": 6630, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-me"
 }
 }
 ]
