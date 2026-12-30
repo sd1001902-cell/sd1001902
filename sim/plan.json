@@ -1,5 +1,5 @@
 {
-"title": "全面测试 hero-8,pad-m3,ui2-q4",
+"title": "全面测试 veteran-1a,feel-x1a",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,237 +8,95 @@
 },
 "tasks": [
 {
-"name": "hero-8__charge",
+"name": "veteran-1a__ks10",
 "kind": "py",
-"file": "hero-8/j_dash.py",
+"file": "veteran-1a/ks.py",
 "args": [
-"warrior",
-"w_charge",
-"260",
-"1"
+"mage",
+"1",
+"T1",
+"10",
+"xiong",
+"frost",
+"0.5"
 ],
-"sec": 45,
+"sec": 420,
+"env": {
+"LIM": "600",
+"KH_JOB": "veteran-1a"
+},
+"ver": "n"
+},
+{
+"name": "veteran-1a__arena",
+"kind": "py",
+"file": "veteran-1a/pvp.py",
+"args": [
+"mage",
+"1",
+"T1",
+"frost",
+"arena",
+"2"
+],
+"sec": 180,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-8"
+"KH_JOB": "veteran-1a"
 }
 },
 {
-"name": "hero-8__fly1",
+"name": "feel-x1a__x_yd0",
 "kind": "py",
-"file": "hero-8/j_fly.py",
+"file": "feel-x1a/tac.py",
 "args": [
-"warrior/0,warrior/2,paladin/0,paladin/1,paladin/2,hunter/0"
+"1",
+"100",
+"t_fei",
+"t_tuo",
+"t_lei",
+"t_yong"
 ],
-"sec": 110,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-8"
+"KH_JOB": "feel-x1a"
 }
 },
 {
-"name": "hero-8__fly2",
+"name": "feel-x1a__x_yd1",
 "kind": "py",
-"file": "hero-8/j_fly.py",
+"file": "feel-x1a/tac.py",
 "args": [
-"hunter/2,rogue/0,priest/0,priest/2,mage/0"
+"1",
+"100",
+"t_taowu",
+"t_qiongqi",
+"t_hundun",
+"t_taotie"
 ],
-"sec": 100,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-8"
+"KH_JOB": "feel-x1a"
 }
 },
 {
-"name": "pad-m3__old_1180k",
+"name": "feel-x1a__x_tq0",
 "kind": "py",
-"file": "pad-m3/misc.py",
+"file": "feel-x1a/tac.py",
 "args": [
-"1180",
-"820",
-"old",
-"2",
-"k"
+"1",
+"100",
+"tq_xiqu",
+"tq_xiangliu",
+"tq_zhurong",
+"tq_chiyou"
 ],
-"sec": 70,
-"webkit": true,
-"limit": 600,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-m3"
-}
-},
-{
-"name": "pad-m3__first_1180k",
-"kind": "py",
-"file": "pad-m3/misc.py",
-"args": [
-"1180",
-"820",
-"first",
-"2",
-"k"
-],
-"sec": 75,
-"webkit": true,
-"limit": 600,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-m3"
-}
-},
-{
-"name": "pad-m3__first_1180c",
-"kind": "py",
-"file": "pad-m3/misc.py",
-"args": [
-"1180",
-"820",
-"first",
-"2",
-"c"
-],
-"sec": 50,
-"webkit": true,
-"limit": 600,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-m3"
-}
-},
-{
-"name": "pad-m3__first_852k",
-"kind": "py",
-"file": "pad-m3/misc.py",
-"args": [
-"852",
-"393",
-"first",
-"2",
-"k"
-],
-"sec": 60,
-"webkit": true,
-"limit": 600,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-m3"
-}
-},
-{
-"name": "pad-m3__touch2_1180kc",
-"kind": "py",
-"file": "pad-m3/misc.py",
-"args": [
-"1180",
-"820",
-"touch2",
-"2",
-"kc"
-],
-"sec": 80,
-"webkit": true,
-"limit": 600,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-m3"
-}
-},
-{
-"name": "pad-m3__home2_1180k",
-"kind": "py",
-"file": "pad-m3/misc.py",
-"args": [
-"1180",
-"820",
-"home2",
-"2",
-"k"
-],
-"sec": 30,
-"webkit": true,
-"limit": 600,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-m3"
-}
-},
-{
-"name": "ui2-q4__g5a",
-"kind": "py",
-"file": "ui2-q4/flow2.py",
-"args": [
-"guide:ruins.xuangong.liubo"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q4"
-}
-},
-{
-"name": "ui2-q4__g5b",
-"kind": "py",
-"file": "ui2-q4/flow2.py",
-"args": [
-"guide:tiangui.xiong"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q4"
-}
-},
-{
-"name": "ui2-q4__g10a",
-"kind": "py",
-"file": "ui2-q4/flow2.py",
-"args": [
-"guide:tianqing"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q4"
-}
-},
-{
-"name": "ui2-q4__g10b",
-"kind": "py",
-"file": "ui2-q4/flow2.py",
-"args": [
-"guide:night"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q4"
-}
-},
-{
-"name": "ui2-q4__ksmaps",
-"kind": "py",
-"file": "ui2-q4/flow2.py",
-"args": [
-"ksmaps"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q4"
-}
-},
-{
-"name": "ui2-q4__misc",
-"kind": "py",
-"file": "ui2-q4/extra2.py",
-"args": [
-"misc"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q4"
+"KH_JOB": "feel-x1a"
 }
 }
 ]
