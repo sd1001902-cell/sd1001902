@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="a207f1f2de4a">
+<meta name="kh-ver" content="c935e25b7019">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3946,6 +3946,7 @@ if (heroic) e.pow *= heroic.pow; else e.pow *= sky;
 if (D.boss && G.dgId === 'night' && (!o?.sumBy || o.council)) e.pow *= (G.heroic ? KH_NIGHT_POW.heroic : KH_NIGHT_POW.normal) * (KH_NIGHT_POW.boss[id] || 1);
 if (G.raid && D.boss && (!o?.sumBy || o.council)) e.khRaidTune=khRaidBalance(id,G.heroic);
 if (o && o.face !== undefined) e.face = o.face;
+if(G.ql&&!G.ql.sub&&!e.sumBy)QL.ease(e);
 if(G.ql&&e.abil[0]){
  if(id==='geyu')e.abil[0].t=.95;
  if(id==='shuima')e.abil[0].t=1.4;
@@ -5894,8 +5895,8 @@ botAct(G, u, tg, foes.length ? foes : [tg], true);
 function cycleTarget(G, P) { const es = G.units.filter(e => e.team === 1 && e.alive && !e.reset && (e.combat || dist(P, e) < 520)); if (!es.length) return; es.sort((a, b) => dist(P, a) - dist(P, b)); const i = es.findIndex(e => e.id === P.target); P.target = es[(i + 1) % es.length].id }
 function usePotion(G, P) { if (!P.alive || P.pot <= 0 || P.potCd > 0 || P.hp >= P.hpMax) return false; P.pot--; P.potCd = 45; healU(G, P, P, P.hpMax * .35, 1); ev(G, { k: 'pot', u: P.id }); return true }
 function inputPick(G, P, I, auto) {
-if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) { P.target = t.id; if (auto) P.pick = t.id } I.target = 0 }
-if (I.cycle) { cycleTarget(G, P); if(G.bp)bpSelect(G,G.byId[P.target]); if (auto) P.pick = P.target; I.cycle = 0 }
+if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) { P.target = P.aimed = t.id; P.aimedT = G.t; if (auto) P.pick = t.id } I.target = 0 }
+if (I.cycle) { cycleTarget(G, P); if(G.bp)bpSelect(G,G.byId[P.target]); P.aimed = P.target; P.aimedT = G.t; if (auto) P.pick = P.target; I.cycle = 0 }
 if (I.ftarget >= 0) { P.ftarget = P.ftarget === I.ftarget ? 0 : I.ftarget; I.ftarget = -1 }
 if (I.pot) { I.pot = 0; usePotion(G, P) }
 }
@@ -5908,6 +5909,7 @@ if (G.khRegrouping && (mx || my || I.press.length)) G.khRegrouping = false;
 P.mx = mx; P.my = my; inputPick(G, P, I, false);
 if (G.khDuty && (mx || my || pots !== P.pot || before !== P.target || ally !== P.ftarget)) khRaidActive(G);
 const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
+else if (G.kind === 'field' && !(P.aimed === cur.id && G.t - P.aimedT < 3) && !(cur.threat?.[P.id] > 0)) { const e = nearestEnemy(G, P, true); if (e && e !== cur && e.target === P.id) P.target = e.id }
 const ft = G.byId[P.ftarget]; if (ft && !ft.alive) P.ftarget = 0;
 for (const i of I.press) if (P.sk[i]) {
 if (G.khDuty) khRaidActive(G);
@@ -120072,6 +120074,14 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
+    // 据点和副本都交完了，等级还差一点：指去门口再打一趟，升到了自然就走完。
+    if(!post&&!past&&list.length){
+      const last=list.at(-1),d=last.waves.flatMap(w=>w.jobs).filter(j=>j.k==='dungeon').sort((a,b)=>(b.lv||0)-(a.lv||0))[0];
+      if(d){
+        const j={...d,id:'again',n:1,x:0,t:'再打一趟'+DUNGEON[d.dg].n,have:0,need:1,ok:false,worth:0};
+        return {chap,phase:'work',post:last,wave:{say:'',done:'',wait:'还差一点到 '+B.to+' 级，再打一趟就够。',jobs:[d]},jobs:[j],n:B.n,at:j,again:true}
+      }
+    }
     // 等级已经到顶：没接的不再催；接了副本任务却一趟没打的，也直接指去下一章。
     const gate=post&&post.waves[s.w].jobs.every(j=>j.k==='dungeon');
     if(!post||past&&(s.on?gate&&!Object.values(s.n).some(n=>n>0):s.w===0||gate))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
@@ -120131,7 +120141,7 @@ const KhPosts=(()=>{
     for(const chap in BOOK){
       let v=view(chap,CH);
       const j=v.jobs.find(j=>j.k==='dungeon'&&j.dg===dg);
-      if(!j)continue;
+      if(!j||v.again)continue;
       if(v.phase==='offer')accept(chap,CH);
       const r=hit(chap,CH,j.id);
       if(r)feed(j.t+'　'+r.have+' / '+r.need+(r.all?'　回去找'+v.post.npc.name:''),'#ffd766')
@@ -120224,7 +120234,7 @@ const KhPosts=(()=>{
   /* —— 任务页 —— 菜单里的「任务」。各章把它塞进自己的任务页：html=KhPosts.pageHTML(章,CH)，画好后 KhPosts.bindPage(el,host,关菜单的函数)。
      上半是行军图：本章据点按先后连成一条路，走过的盖勾，正在的亮着，没到的淡着。下半是这一轮的事和奖励。 */
   function roadMap(chap,v,s,list){
-    const n=list.length,end=v.phase==='end',B=BOOK[chap],at=end?n:s.i,X=i=>(i+.5)/n*100,Y=i=>i%2?37:58;
+    const n=list.length,end=v.phase==='end',B=BOOK[chap],at=end?n:Math.min(s.i,n-1),X=i=>(i+.5)/n*100,Y=i=>i%2?37:58;
     // 路是一条弯弯的线，走过的那段描实
     const line=k=>{let d='M'+X(0)+' '+Y(0);for(let i=1;i<=k;i++){const m=(X(i-1)+X(i))/2;d+='C'+m+' '+Y(i-1)+' '+m+' '+Y(i)+' '+X(i)+' '+Y(i)}return d};
     const spots=list.map((p,i)=>'<li class="'+(i<at?'done':i===at?'on':'')+'" style="left:'+X(i)+'%;top:'+Y(i)+'%"><span'+KhPosts.backdrop(chap,p,'kpSpot')+'></span><b>'+esc(p.name)+'</b><i>'+Math.floor(p.lv[0])+'–'+Math.floor(p.lv[1])+' 级</i></li>').join('');
@@ -128894,6 +128904,11 @@ const QPosts=(()=>{
   for(const p of posts)g.npcs.push({...at(p.npc.at),id:'post_'+p.id,post:p.id,home:p.zone,n:lead0(p),face:p.npc.at[1]<430?0:PI,ph:p.npc.at[2]%6,
    L:mkLook(p.npc.cls,p.npc.race,FAC.star.races.includes(p.npc.race)?'star':'seal',0),mark:''})
  }
+ // 倒下后送回哪：当前据点的人身边，说话够得着的地方。本章走完了就近找一处。
+ const refuge=()=>{
+  const p=G.player,home=view().post||posts.slice().sort((a,b)=>near(at(a.npc.at),p)-near(at(b.npc.at),p))[0],[id,x,y]=home.npc.at;
+  return QL.smooth(id,x+36,y+22)
+ };
  const who=post=>G.npcs.find(n=>n.post===post.id)||{...at(post.npc.at)};
 
  /* —— 目标 —— */
@@ -128925,7 +128940,7 @@ const QPosts=(()=>{
  function aimAt(){
   if(G.ql.sub)return null;
   const v=view(),p=v.phase==='end'?CH.lv<20?doorAt():null:place(v);
-  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.at?.t||'找'+v.post.npc.name}:null
+  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.phase==='work'?v.at.t:'找'+v.post.npc.name}:null
  }
 
  /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，再点一下任务就放手。
@@ -129190,7 +129205,7 @@ const QPosts=(()=>{
   }
   return false
  }
- return {camps,crowded,people,pins,aimAt,go,visit,shake,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
+ return {camps,crowded,people,pins,aimAt,go,refuge,visit,shake,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
 })();
 
 ;
@@ -129276,6 +129291,9 @@ const QL=(()=>{
      g.tank=c==='warrior'?m:t;g.ql.ally=m;
    }
  }
+ // 竹林往北和黑水关一带的怪下手轻一点：远程职业一个人全自动也打得下来。按地点算，任务怪、路边怪、补出来的和精英都一样，只动攻击，不动血量。
+ const EASE={bamboo:.8,snake:.8,east:.8,pass:.8,bay:.8,pool:.8,altar:.8,fog:.8};
+ function ease(e){const k=EASE[QNear(e.hx,e.hy).id];if(k)e.pow*=k}
  function spawnField(g){
    g.spawns=[];g.npcs=[];if(g.ql.sub){QTide.spawn(g);return}
    function put(mob,lv,pt,id,camp){
@@ -129437,7 +129455,13 @@ const QL=(()=>{
    }
    return true
  }
- function down(g){cancel();g.ql.pick=null;g.camp=[g.ql.safe.x,g.ql.safe.y-70]}
+ // 倒下后回到当前据点的人身边，那一圈没有怪。水下还是回本区的灯井。全自动回来以后自己接着做任务。
+ function down(g){
+   const q=g.ql;
+   cancel();q.pick=null;
+   if(!q.sub){q.safe=QPosts.refuge();if(g.auto&&q.view?.phase==='work')q.chase=q.next=true}
+   g.camp=[q.safe.x,q.safe.y-70]
+ }
  function begin(g){
   const stick=Math.hypot(g.input.mx,g.input.my)>.05;
   // 全自动推摇杆是暂时接手，松开还接着带路。另外两档就是自己走了。
@@ -129603,7 +129627,7 @@ const QL=(()=>{
      if(action==='rise'){QDive.rise();return}
    })
  }
- return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateRide,mateName:k=>heroNames[k]}
+ return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,mateRide,mateName:k=>heroNames[k]}
 })();
 
 ;

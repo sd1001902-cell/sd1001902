@@ -38,6 +38,11 @@ const QPosts=(()=>{
   for(const p of posts)g.npcs.push({...at(p.npc.at),id:'post_'+p.id,post:p.id,home:p.zone,n:lead0(p),face:p.npc.at[1]<430?0:PI,ph:p.npc.at[2]%6,
    L:mkLook(p.npc.cls,p.npc.race,FAC.star.races.includes(p.npc.race)?'star':'seal',0),mark:''})
  }
+ // 倒下后送回哪：当前据点的人身边，说话够得着的地方。本章走完了就近找一处。
+ const refuge=()=>{
+  const p=G.player,home=view().post||posts.slice().sort((a,b)=>near(at(a.npc.at),p)-near(at(b.npc.at),p))[0],[id,x,y]=home.npc.at;
+  return QL.smooth(id,x+36,y+22)
+ };
  const who=post=>G.npcs.find(n=>n.post===post.id)||{...at(post.npc.at)};
 
  /* —— 目标 —— */
@@ -69,7 +74,7 @@ const QPosts=(()=>{
  function aimAt(){
   if(G.ql.sub)return null;
   const v=view(),p=v.phase==='end'?CH.lv<20?doorAt():null:place(v);
-  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.at?.t||'找'+v.post.npc.name}:null
+  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.phase==='work'?v.at.t:'找'+v.post.npc.name}:null
  }
 
  /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，再点一下任务就放手。
@@ -334,5 +339,5 @@ const QPosts=(()=>{
   }
   return false
  }
- return {camps,crowded,people,pins,aimAt,go,visit,shake,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
+ return {camps,crowded,people,pins,aimAt,go,refuge,visit,shake,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
 })();

@@ -80,6 +80,9 @@ const QL=(()=>{
      g.tank=c==='warrior'?m:t;g.ql.ally=m;
    }
  }
+ // 竹林往北和黑水关一带的怪下手轻一点：远程职业一个人全自动也打得下来。按地点算，任务怪、路边怪、补出来的和精英都一样，只动攻击，不动血量。
+ const EASE={bamboo:.8,snake:.8,east:.8,pass:.8,bay:.8,pool:.8,altar:.8,fog:.8};
+ function ease(e){const k=EASE[QNear(e.hx,e.hy).id];if(k)e.pow*=k}
  function spawnField(g){
    g.spawns=[];g.npcs=[];if(g.ql.sub){QTide.spawn(g);return}
    function put(mob,lv,pt,id,camp){
@@ -240,7 +243,13 @@ const QL=(()=>{
    }
    return true
  }
- function down(g){cancel();g.ql.pick=null;g.camp=[g.ql.safe.x,g.ql.safe.y-70]}
+ // 倒下后回到当前据点的人身边，那一圈没有怪。水下还是回本区的灯井。全自动回来以后自己接着做任务。
+ function down(g){
+   const q=g.ql;
+   cancel();q.pick=null;
+   if(!q.sub){q.safe=QPosts.refuge();if(g.auto&&q.view?.phase==='work')q.chase=q.next=true}
+   g.camp=[q.safe.x,q.safe.y-70]
+ }
  function begin(g){
   const stick=Math.hypot(g.input.mx,g.input.my)>.05;
   // 全自动推摇杆是暂时接手，松开还接着带路。另外两档就是自己走了。
@@ -406,5 +415,5 @@ const QL=(()=>{
      if(action==='rise'){QDive.rise();return}
    })
  }
- return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateRide,mateName:k=>heroNames[k]}
+ return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,mateRide,mateName:k=>heroNames[k]}
 })();

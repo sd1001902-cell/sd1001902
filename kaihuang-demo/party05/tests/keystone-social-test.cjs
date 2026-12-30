@@ -383,7 +383,7 @@ const math=Object.create(Math);let seed=4111;
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const clock={now:new Date(2027,0,6,20,30).getTime()};      // 周三晚上八点半
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},textContent:'',innerHTML:'',
-  insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
+  insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector:q=>q.startsWith('[data-k=')?el():null,querySelectorAll(){return []},
   insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
 const document={hidden:true,head:{appendChild(){},insertAdjacentHTML(){}},createElement:()=>el(),querySelector:()=>el(),querySelectorAll(){return []}};
 const env={setTimeout,clearTimeout,Image:class{set src(v){this.naturalWidth=this.naturalHeight=64;this.complete=true;this.onload?.()}},clearInterval(){},check:assert,console,Math:math,localStorage,clock,out:(...a)=>console.log(...a),performance:{now:()=>0},

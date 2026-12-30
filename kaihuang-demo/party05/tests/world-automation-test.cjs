@@ -12,23 +12,23 @@ async function simulate({cls,site,lv,tree,seconds,fac='seal'}){
   for(const j of botTrees(cls,tree))for(const t of TREE[cls][j].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
   for(const s of SLOTS){const id=greenFor(cls,s,tierOf(lv));if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id}
   eachSkillBar(ch,lvLearn);assert(addChar(ch));enterCity();await flush();
+  let job=null;let stray=0;
   const ridge=/^s\d+/.test(site),qing=['sub','snake'].includes(site);
   if(ridge){
     assert(await Journey.warp('youshan'));Ridge.QL.setup(site);
   }else if(qing){
     assert(await Journey.warp('marsh'));QL.setup(site,site==='sub'?QDeep.point(2):null);
   }else{
-    South.enter('waste',DT.maps.waste.points[site==='teeth'?'boars':site]);
-    if(site==='teeth'){
-      Object.assign(G.pine.state.story,{track:'teeth',i:8,kills:{wolf:1}});
-    }
+    // post：接了落星驿第一轮，盯住「猎杀山膏、朱獳」，站在它的怪窝边上。
+    if(site==='post'){ch.posts={v:1,south:{i:1,w:0,on:1,n:{},at:'camp2'}};job=KhPosts.view('south',ch).jobs.find(j=>j.id==='camp2');assert(job?.k==='kill')}
+    South.enter('waste',job?DT.snap('waste',job.packs[0][0]-60,job.packs[0][1]+40):DT.maps.waste.points[site]);
   }
   const g=G,p=g.player,tag=[site,cls,lv].join('/');
   khSetMode(2);
   let down=0,kills=0,idle=0,maxIdle=0,last=CH.kills;
   for(let i=0;i<Math.round(seconds/TICK);i++){
     NOW+=TICK;tickG(g);
-    for(const e of g.ev){if(e.k==='kill')kills++;if(e.k==='die'&&e.u===p.id)down++}
+    for(const e of g.ev){if(e.k==='kill'){kills++;if(job&&!job.mobs.includes(e.mob)&&!e.sum)stray++}if(e.k==='die'&&e.u===p.id)down++}
     metaEvents();drainEvents(g);g.ev.length=0;
     if(!(g.tick%6))slowTick();
     if(g.tick%30===0){
@@ -39,10 +39,10 @@ async function simulate({cls,site,lv,tree,seconds,fac='seal'}){
       if(g.pine)assert(DT.free(g.pine.zone,g.pine.p.x,g.pine.p.y),tag+' 穿模');
       if(g.ql||g.ridge)assert((ridge?Ridge.QGeo:QGeo).free(p.x,p.y,!!g.ql?.sub),tag+' 穿模');
     }
-    if(site==='teeth'&&g.pine.state.story.kills.boar)break;
+    if(job&&KhPosts.state('south',ch).n.camp2>=job.n)break;
   }
   console.log(tag,seconds+'s',CH.kills,'kills',down,'downs','idle='+maxIdle,Math.round(p.x),Math.round(p.y),g.autoOpt.r);
-  if(site==='teeth')assert(g.pine.state.story.kills.boar,'逐星荒原巡猎没有打到山膏');
+  if(job){assert(KhPosts.state('south',ch).n.camp2>=job.n,'据点任务没有自动打满 '+JSON.stringify(KhPosts.state('south',ch).n));assert(kills>=job.n);assert(stray<=2,'放着任务怪不打，打了别的 '+stray+' 只')}
   else{
     assert(CH.kills>=(seconds>=600?11:1),tag+' 击杀不足');
     assert(maxIdle<120,tag+' 两分钟没有击杀');
@@ -59,7 +59,7 @@ async function run(){
       catch(e){fail.push(site+'/'+cls);console.error(e.stack)}
     }
   }
-  if(!only)await sandbox(simulate,{cls:'hunter',site:'teeth',lv:5,tree:0,seconds:75,fac:'star'});
+  if(!only)await sandbox(simulate,{cls:'hunter',site:'post',lv:5,tree:0,seconds:240,fac:'star'});
   if(fail.length)throw Error('自动战斗不通过 '+fail.join(', '));
 }
 run().catch(e=>{console.error(e.stack);process.exitCode=1});

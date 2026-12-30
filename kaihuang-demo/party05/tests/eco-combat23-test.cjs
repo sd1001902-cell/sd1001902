@@ -260,7 +260,7 @@ async function runBattle(mode,shot,low=false){
    }
  }
  for(const k of source)ensure(seen.has(k),'漏区',k);
- ensure(seen.size===source.size&&seen.size>=(deep?6:10),'漏区',Array.from(seen));
+ ensure(seen.size===(deep?6:source.size)&&seen.size>=(deep?6:10),'漏区',Array.from(seen));
  ensure(loot===records.length&&skins===(ch.khEco.mats[mat]||0),'结算');
  if(snow)ensure(shaded>0&&skins>0,'林缘实战覆盖');
  else ensure(adds.size>=2,'分身未触发');

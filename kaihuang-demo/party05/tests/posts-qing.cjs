@@ -125,6 +125,14 @@ async function rules(setupSrc){
  khSetMode(1);await QL.jump('sub',QDeep.point(0,110,0));await flush();run(6);assert.equal(HUD.ctxOn?.s,'挑战 赤鱬');HUD.ctxOn.fn();win.btns[0].fn();
  let gold=ch.gold;for(const round of [0,1]){QTide.start(G,'rescue');assert.equal(QTide.active(G),'rescue');const t=QTide.target(G,'rescue');kill(G,t,G.player);run(3);if(!round)assert(ch.gold>=gold+40&&ch.qlV1.extras.ql_rescue)}
  assert.equal(KhPosts.view('qing',ch).phase,'turnin');out.push('水下首领');
+ // 倒下后回到据点的人身边：离哪只怪都远，全自动自己接着去做
+ for(let i=0;i<5;i++){
+  ch.lv=[11,13,15,17,18][i];set(i,0,1,{});QL.setup('shoal');khSetMode(2);set(i,0,1,{});host.stop();
+  const P=G.player,n=QL.smooth(...KhPosts.book('qing').posts[i].npc.at);kill(G,P,null);assert(!P.alive);run(130);
+  assert(P.alive);const d=Math.min(...G.spawns.map(s=>Math.hypot(s.x-n.x,s.y-n.y)));assert(d>300,'复活的地方离怪只有 '+Math.round(d));
+  if(i<4){assert(G.ql.road||Math.hypot(P.x-n.x,P.y-n.y)<400,'没有回到据点');assert(G.ql.chase,'复活后没有接着做任务')}else assert(Math.hypot(P.x-n.x,P.y-n.y)<90&&host.near(),'没有回到据点的人身边')
+ }
+ out.push('倒下回据点');
  // 锁着一只怪没打，数却由别的怪补满了：要松开它去采集，不能两头来回跑
  for(const [i,w,kill,pick] of [[3,0,'heishui1','heishui2'],[1,0,'rain1','rain2'],[0,1,'ferry3','ferry4']]){
   ch.lv=17;const jobs=KhPosts.book('qing').posts[i].waves[w].jobs,n=jobs.find(j=>j.id===kill).n,c=QL.smooth(...jobs.find(j=>j.id===kill).at);
