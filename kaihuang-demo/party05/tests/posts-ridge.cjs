@@ -12,7 +12,7 @@ run(async(chap,cls,verbose,halve)=>{
   boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
   localStorage.setItem('kh_party05_tut_field','1');
   const make=(lv,extra={})=>{
-    const ch=newChar('seal','human',cls,'甲');Object.assign(ch,{lv,gold:400,pot:24,...extra});
+    const ch=newChar('seal','human',cls,'甲');Object.assign(ch,{lv,gold:400,pot:20,...extra});
     for(const s of SLOTS){const id=greenFor(cls,s,tierOf(lv));if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id}
     eachSkillBar(ch,lvLearn);return ch
   };
@@ -58,7 +58,7 @@ run(async(chap,cls,verbose,halve)=>{
   const got=total.slice(0,CH.lv-from).reduce((a,b)=>a+b,0)+(CH.lv<from+10?CH.xp:0);
   console.log('占本章经验 '+Math.round(got/total.reduce((a,b)=>a+b,0)*1000)/10+'%　用时 '+Math.round(sec()/6)/10+' 分钟');
   // 副本两趟，回来交差。
-  const dg=v().at.dg;for(let i=0;i<v().at.need;i++)KhPosts.clear(dg);
+  const {dg,need}=v().at;for(let i=0;i<need;i++)KhPosts.clear(dg);
   assert.equal(v().phase,'turnin');
   /* —— 二、老角色 —— */
   for(const main of [0,9,19,25,40])for(const L of [20,25,30,34,40]){

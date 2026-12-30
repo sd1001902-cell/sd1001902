@@ -84,16 +84,13 @@ const Posts=(()=>{
     }
   }
   /* —— 计数 —— */
-  function tell(r){
+  function tell(r,name){
     if(!r)return;
-    falls=0;
-    const who=view().post?.npc.name;
-    feed(r.job.t+(r.need>1?'　'+r.have+' / '+r.need:'　已完成'),r.full?'#ffd766':'#f0e2b8');
+    falls=0;KhPosts.tick(r,name);
     if(r.full)sfx('quest');
-    if(r.all)toast('都做完了，回去找'+who);
     QL.status();QL.save()
   }
-  function kill(u){tell(u.postJob?KhPosts.hit(chap(),CH,u.postJob):KhPosts.kill(chap(),CH,u.mob))}
+  function kill(u){if(u.postJob)tell(KhPosts.hit(chap(),CH,u.postJob));else tell(KhPosts.kill(chap(),CH,u.mob),u.name)}
   // 自动战斗该挑的怪。空表是先别动手，null 是照旧。
   function hunt(){
     const v=view();
