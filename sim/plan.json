@@ -1,5 +1,5 @@
 {
-"title": "全面测试 level1-c1,raidmap-q3",
+"title": "全面测试 level1-q1,feel-n1",
 "shards": 2,
 "versions": {
 "n": {
@@ -9,186 +9,147 @@
 "tasks": [
 {
 "kind": "py",
-"file": "level1-c1/p1.py",
-"name": "level1-c1__seal",
+"file": "level1-q1/p3.py",
+"name": "level1-q1__seal",
 "args": [
 "seal",
-"male",
-"mage",
+"hunter",
 "0",
-"2",
 "A",
-"1",
-"21"
+"20",
+"1"
 ],
 "sec": 300,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-c1"
+"KH_JOB": "level1-q1"
 }
 },
 {
 "kind": "py",
-"file": "level1-c1/p1.py",
-"name": "level1-c1__star",
+"file": "level1-q1/p3.py",
+"name": "level1-q1__star",
 "args": [
 "star",
-"female",
-"warrior",
-"1",
-"2",
+"mage",
+"0",
 "B",
-"1",
-"21"
+"20",
+"1"
 ],
 "sec": 300,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-c1"
+"KH_JOB": "level1-q1"
 }
 },
 {
-"name": "raidmap-q3__war_youdu",
+"name": "feel-n1__gr1",
 "kind": "py",
-"file": "raidmap-q3/party.py",
+"file": "feel-n1/ground.py",
 "args": [
-"youdu",
-"war",
-"844",
-"390"
+"pine",
+"waste",
+"reed",
+"youshan",
+"zhuolu"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-n1"
+}
+},
+{
+"name": "feel-n1__gr2",
+"kind": "py",
+"file": "feel-n1/ground.py",
+"args": [
+"city",
+"five",
+"ks",
+"raid",
+"night"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-n1"
+}
+},
+{
+"name": "feel-n1__n1",
+"kind": "py",
+"file": "feel-n1/num.py",
+"args": [
+"mage",
+"0",
+"ks"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-n1"
+}
+},
+{
+"name": "feel-n1__n2",
+"kind": "py",
+"file": "feel-n1/num.py",
+"args": [
+"rogue",
+"2",
+"five"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-n1"
+}
+},
+{
+"name": "feel-n1__n3",
+"kind": "py",
+"file": "feel-n1/num.py",
+"args": [
+"hunter",
+"0",
+"raid"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-n1"
+}
+},
+{
+"name": "feel-n1__n4",
+"kind": "py",
+"file": "feel-n1/num.py",
+"args": [
+"paladin",
+"1",
+"ks:ruins"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-n1"
+}
+},
+{
+"name": "feel-n1__n5",
+"kind": "py",
+"file": "feel-n1/num.py",
+"args": [
+"mage",
+"2",
+"waste"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-q3"
-}
-},
-{
-"name": "raidmap-q3__near_youdu",
-"kind": "py",
-"file": "raidmap-q3/party.py",
-"args": [
-"youdu",
-"near",
-"844",
-"390"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-q3"
-}
-},
-{
-"name": "raidmap-q3__war_tianqing",
-"kind": "py",
-"file": "raidmap-q3/party.py",
-"args": [
-"tianqing",
-"war",
-"844",
-"390"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-q3"
-}
-},
-{
-"name": "raidmap-q3__near_tianqing",
-"kind": "py",
-"file": "raidmap-q3/party.py",
-"args": [
-"tianqing",
-"near",
-"844",
-"390"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-q3"
-}
-},
-{
-"name": "raidmap-q3__war_night",
-"kind": "py",
-"file": "raidmap-q3/party.py",
-"args": [
-"night",
-"war",
-"844",
-"390"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-q3"
-}
-},
-{
-"name": "raidmap-q3__near_night",
-"kind": "py",
-"file": "raidmap-q3/party.py",
-"args": [
-"night",
-"near",
-"844",
-"390"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-q3"
-}
-},
-{
-"name": "raidmap-q3__sm_youdu",
-"kind": "py",
-"file": "raidmap-q3/party.py",
-"args": [
-"youdu",
-"std",
-"667",
-"375"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-q3"
-}
-},
-{
-"name": "raidmap-q3__sm_tianqing",
-"kind": "py",
-"file": "raidmap-q3/party.py",
-"args": [
-"tianqing",
-"std",
-"667",
-"375"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-q3"
-}
-},
-{
-"name": "raidmap-q3__sm_night",
-"kind": "py",
-"file": "raidmap-q3/party.py",
-"args": [
-"night",
-"std",
-"667",
-"375"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-q3"
+"KH_JOB": "feel-n1"
 }
 }
 ]
