@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`c43997b1`](https://github.com/sd1001902-cell/sd1001902/commit/c43997b1a95985537aa3942c80f01db4646470b9)。05 入口最近改动 [`c43997b1`](https://github.com/sd1001902-cell/sd1001902/commit/c43997b1a95985537aa3942c80f01db4646470b9)，文件哈希 `5c70a04de1bc15a36d1f52f098a6e21c3d78a173`。
+最近游戏提交 2026-12-30 · [`41975a84`](https://github.com/sd1001902-cell/sd1001902/commit/41975a847e66e2d0f6036658c2cd8237e28b1633)。05 入口最近改动 [`41975a84`](https://github.com/sd1001902-cell/sd1001902/commit/41975a847e66e2d0f6036658c2cd8237e28b1633)，文件哈希 `ad5654dfac262eddcb06bf92b3f0567fdea4fb80`。
 
-05 源码共 696 个文件（含图片），按目录列出数量。
+05 源码共 700 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 49](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 46](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 51](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 46](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 只改战斗呈现，沿用镜头、伤害范围和操作热区。保留原职业闪避与顶部双禽状态。
+本次设计记录 · 涿鹿扩至44点，整合手动提竿、二三章野外实战、星陨天柜精修、坐骑过渡和自动画质、三曲新编与久驻混音。仅抛竿段压缩离鞍时间，保留旧工具余量、旧冷却与交易兼容。
 <!-- /kh:auto -->
 
 ## 四章采集、骑乘与音景联动
