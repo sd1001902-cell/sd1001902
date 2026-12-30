@@ -1,5 +1,5 @@
 {
-"title": "全面测试 raidmap-z3,hero-6,level1-x2",
+"title": "全面测试 pvp-w2,raid-f7",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,153 +8,185 @@
 },
 "tasks": [
 {
-"name": "raidmap-z3__fix",
+"name": "pvp-w2__pages",
 "kind": "py",
-"file": "raidmap-z3/fixtry.py",
-"args": [],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z3"
-}
-},
-{
-"name": "hero-6__arena",
-"kind": "py",
-"file": "hero-6/j_arena.py",
-"args": [],
+"file": "pvp-w2/w2.py",
+"args": [
+"pages"
+],
 "sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-6"
+"KH_JOB": "pvp-w2"
 }
 },
 {
-"name": "hero-6__size",
+"name": "pvp-w2__hud",
 "kind": "py",
-"file": "hero-6/j_size.py",
-"args": [],
+"file": "pvp-w2/w2.py",
+"args": [
+"hud"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w2"
+}
+},
+{
+"name": "pvp-w2__snd",
+"kind": "py",
+"file": "pvp-w2/w2.py",
+"args": [
+"snd"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w2"
+}
+},
+{
+"name": "pvp-w2__gold",
+"kind": "py",
+"file": "pvp-w2/w2.py",
+"args": [
+"gold"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w2"
+}
+},
+{
+"name": "pvp-w2__gear",
+"kind": "py",
+"file": "pvp-w2/w2.py",
+"args": [
+"gear"
+],
+"sec": 30,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w2"
+}
+},
+{
+"name": "pvp-w2__bgquit",
+"kind": "py",
+"file": "pvp-w2/w2.py",
+"args": [
+"bgquit"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w2"
+}
+},
+{
+"name": "pvp-w2__lv10",
+"kind": "py",
+"file": "pvp-w2/w2.py",
+"args": [
+"lv10"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w2"
+}
+},
+{
+"name": "pvp-w2__slow",
+"kind": "py",
+"file": "pvp-w2/w2.py",
+"args": [
+"slow"
+],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "hero-6"
+"KH_JOB": "pvp-w2"
 }
 },
 {
-"name": "hero-6__wkc",
+"name": "pvp-w2__soak1",
 "kind": "py",
-"file": "hero-6/j_wk.py",
+"file": "pvp-w2/w2.py",
 "args": [
-"chrome"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-6"
-}
-},
-{
-"name": "hero-6__wkw",
-"kind": "py",
-"file": "hero-6/j_wk.py",
-"args": [
-"webkit"
-],
-"sec": 60,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-6"
-}
-},
-{
-"name": "hero-6__ev1",
-"kind": "py",
-"file": "hero-6/j_ev.py",
-"args": [
-"youdu"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-6"
-}
-},
-{
-"name": "hero-6__ev2",
-"kind": "py",
-"file": "hero-6/j_ev.py",
-"args": [
-"tianqing"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-6"
-}
-},
-{
-"kind": "py",
-"file": "level1-x2/p5.py",
-"name": "level1-x2__elite_seal",
-"args": [
-"elite",
-"seal",
-"hunter",
-"0"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-x2"
-}
-},
-{
-"kind": "py",
-"file": "level1-x2/p5.py",
-"name": "level1-x2__mates_seal",
-"args": [
-"mates",
-"seal",
-"priest",
+"soak",
+"warrior",
 "2"
 ],
-"sec": 150,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-x2"
+"KH_JOB": "pvp-w2"
 }
 },
 {
+"name": "pvp-w2__soak2",
 "kind": "py",
-"file": "level1-x2/p5.py",
-"name": "level1-x2__rival_seal",
+"file": "pvp-w2/w2.py",
 "args": [
-"rival",
-"seal",
+"soak",
 "hunter",
-"0"
+"1"
 ],
-"sec": 150,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-x2"
+"KH_JOB": "pvp-w2"
 }
 },
 {
+"name": "raid-f7__f7_youdu_1",
 "kind": "py",
-"file": "level1-x2/p5.py",
-"name": "level1-x2__xiong_seal",
+"file": "raid-f7/flow7.py",
 "args": [
-"xiong",
-"seal",
-"hunter",
+"youdu",
+"1",
+"warrior",
 "0"
 ],
-"sec": 150,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-x2"
+"KH_JOB": "raid-f7"
+}
+},
+{
+"name": "raid-f7__f7_tianqing_0",
+"kind": "py",
+"file": "raid-f7/flow7.py",
+"args": [
+"tianqing",
+"0",
+"priest",
+"0"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f7"
+}
+},
+{
+"name": "raid-f7__f7_night_1",
+"kind": "py",
+"file": "raid-f7/flow7.py",
+"args": [
+"night",
+"1",
+"hunter",
+"1"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "raid-f7"
 }
 }
 ]
