@@ -8,7 +8,7 @@ function twFrontier(g){
  if(!q.beaten[groups.findIndex(s=>s[0]===3)])return 3;
  if(g.dgId==='ruins'&&q.b===9&&!q.beaten[groups.findIndex(s=>s[0]===5&&s.pack===1)])return 5;
  if(!q.beaten[groups.findIndex(s=>s[0]===7)])return 7;
- return g.ks.sup>=10000?10:9
+ return g.tk.sup>=10000?10:9
 }
 function twOpenRoad(g){
  const q=g.tw;
@@ -43,7 +43,7 @@ function twLoad(g){
  twRealmLoaded(g);
 }
 function twNextPack(g,ignore=-1){
- const q=g.tw,k=g.ks;
+ const q=g.tw,k=g.tk;
  let planned=k.sup;
  for(let i=0;i<groups.length;i++)if(i!==ignore&&!q.beaten[i]&&!q.skipped[i]&&!groups[i].extra)planned+=groups[i][3];
  for(let i=0;i<groups.length;i++){
@@ -84,7 +84,7 @@ function twSkip(g){
 function twRoomGoal(g,room){
  const q=g.tw;
  if(!Number.isInteger(room)||room<0||room>q.front)return -1;
- return groups.findIndex((s,i)=>s[0]===room&&!q.beaten[i]&&(twRequired(i)||g.ks.sup<10000))
+ return groups.findIndex((s,i)=>s[0]===room&&!q.beaten[i]&&(twRequired(i)||g.tk.sup<10000))
 }
 function twAimRoom(g,room){
  const q=g.tw,i=twRoomGoal(g,room);
@@ -99,7 +99,7 @@ function twSelectRoom(g,room){
  twAct();return true
 }
 function twVisit(g,where){
- const q=g.tw,last=q.where,k=g.ks;
+ const q=g.tw,last=q.where,k=g.tk;
  q.where=where;q.reached=Math.max(q.reached,where);g.stage.n=rooms[where].name;
  if(where>0&&!k.go){
    k.orKey=g.player.flags?.khOrange;k.orCom=g.player.flags?.khOrCom;k.go=true;k.t0=g.t
@@ -115,6 +115,6 @@ function twStatus(g){
  if(q.front===3)return '需先击败'+twRealmDefs[g.dgId].boss[0];
  if(q.front===5)return '需先引并封破墙';
  if(q.front===7)return '需先击败'+twRealmDefs[g.dgId].boss[1];
- if(q.front===9)return '还差 '+Math.ceil((10000-g.ks.sup)/100)+'% 镇压';
+ if(q.front===9)return '还差 '+Math.ceil((10000-g.tk.sup)/100)+'% 镇压';
  return ''
 }

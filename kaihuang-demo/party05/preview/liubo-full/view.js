@@ -28,10 +28,10 @@ twHint=function(c,g){
  if(g.pull||HUD.mapBig||FX.banner||g.state!=='play')return;
  const q=g.tw,z=rooms[q.where].zone,awake=seaReady(q);
  let msg;
- if(seaDown(q,15)&&g.ks.sup<KS_NEED)msg='鲲已伏  ·  还差 '+(100-g.ks.sup/100)+'% 镇压';
+ if(seaDown(q,15)&&g.tk.sup<KS_NEED)msg='鲲已伏  ·  还差 '+(100-g.tk.sup/100)+'% 镇压';
  else if(z===15&&!seaDown(q,15))msg=awake?'点鲲唤醒  ·  镇压可稍后补齐':'鲲沉睡中  ·  可自由穿过蓝渊';
  else if(awake&&!seaDown(q,15)&&!q.aim&&!q.destination)msg='两王已伏  ·  可前往蓝渊唤醒鲲';
- else if(g.t<15&&!g.ks.go)msg='夔、大蟹任选先后  ·  深水可游  ·  M 海图';
+ else if(g.t<15&&!g.tk.go)msg='夔、大蟹任选先后  ·  深水可游  ·  M 海图';
  if(!msg)return;
  const w=Math.min(276,LW-330),y=50;if(w<225)return;
  c.save();rr(c,(LW-w)/2,y-16,w,24,9);c.fillStyle='#102122da';c.fill();
@@ -129,14 +129,15 @@ twMini=function(c,g,big){
  txt(c,'流波海墟',x+3,y-13,'bold 17px '+FONTS,'#f6dea8','left',1);
  txt(c,'已发现 '+q.discovered.size+' / '+rooms.length,x+85,y-13,'12px '+FONTS,'#c5d3c7','left',1);
  if(w>320)txt(c,liuboPhase(g)+'  ·  深水可游',x+w-3,y-13,'600 12px '+FONTS,'#9ee9f7','right',1);
- txt(c,'试玩说明',rx+4,y-13,'bold 13px '+FONTS,'#e7c98e','left',1);
+ txt(c,g.tk.lite?'怎么走':'试玩说明',rx+4,y-13,'bold 13px '+FONTS,'#e7c98e','left',1);
  txt(c,'关闭  ×',rx+side-4,y-13,'bold 14px '+FONTS,'#f4e5c2','right',1);
  seaAtlas(c,g,x,y,w,h,true);
  const line=(s,Y,col='#d0dbd3',size=12)=>txt(c,s,rx+4,y+Y,'600 '+size+'px '+FONTS,col,'left',1);
  const small=h<281,dy=small?29:34,top=small?44:54;
- line('镇压  '+g.ks.sup/100+'%',18,'#92ebca',15);
+ const lite=g.tk.lite,wins=seaBossZones.filter(z=>seaDown(q,z)).length;
+ line(lite?'首领  '+wins+'/3':'镇压  '+g.tk.sup/100+'%',18,'#92ebca',15);
  txt(c,'已清 '+seaCount(q)+' 组',rx+side-5,y+17,'12px '+FONTS,'#c8d7cf','right',1);
- c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*g.ks.sup/KS_NEED,4);
+ c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*(lite?wins/3:g.tk.sup/KS_NEED),4);
  for(const [j,z] of seaBossZones.entries()){
    const down=seaDown(q,z),lock=z===15&&!seaReady(q),Y=y+top+j*dy;
    rr(c,rx+1,Y-6,side-4,dy-4,5);c.fillStyle=down?'#1a3932':lock?'#233435':'#39372e';c.fill();
@@ -145,15 +146,15 @@ twMini=function(c,g,big){
  }
  seaMap.top=y+top-6;seaMap.dy=dy;
  const b=top+dy*3;
- const gold=g.ks.lv>=10,compact=gold&&h<b+108;
+ const gold=g.tk.lv>=10,compact=gold&&h<b+108;
  line('●  驻守',b+12,'#ff958d');txt(c,'●  巡逻',rx+(compact?53:88),y+b+12,'600 12px '+FONTS,'#ffb980','left',1);
  if(gold){
    const X=rx+(compact?111:12),Y=y+b+(compact?8:29);
    seaPatrolRing(c,X,Y,5.6);
    txt(c,compact?'19%':'头领巡队  ·  镇压 19%',X+11,Y+4,'600 12px '+FONTS,'#ffdf76','left',1)
  }
- if(h>b+98)line('用时 '+ksMMSS(ksTime(g))+'   倒地 '+g.ks.deaths+' 次',b+(gold&&!compact?56:37));
- if(h>b+58)line(seaDown(q,15)?'清理附近怪群补足镇压':seaReady(q)?'主动出手唤醒鲲':'先胜夔、大蟹',h-27,'#fae9c3');
+ if(h>b+98)line((lite?'':'用时 '+ksMMSS(ksTime(g))+'   ')+'倒地 '+g.tk.deaths+' 次',b+(gold&&!compact?56:37));
+ if(h>b+58)line(seaDown(q,15)?lite?'打通了':'清理附近怪群补足镇压':seaReady(q)?'主动出手唤醒鲲':'先胜夔、大蟹',h-27,'#fae9c3');
  if(h>b+35)line('点地寻路  ·  点怪出手',h-6,'#b0cbc1');c.restore()
 };
 twMapTap=function(p){

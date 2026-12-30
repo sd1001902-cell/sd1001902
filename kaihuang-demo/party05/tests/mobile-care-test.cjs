@@ -72,11 +72,10 @@ async function check(){
     assert.ok(QGeo.free(s.x,s.y),s.mob+' 站在走不到的地方 '+s.id);
   }
   G=newDungeon(charStats(ch),'ruins',674,{});G.bar=ch.bar;
-  G.player.y=480;G.player.x=0;
-  G.five.walk=true;G.input.pot=true;khFiveInput(G);G.input.pot=false;
-  assert.equal(G.five.walk,false);slowTick();
-  assert.equal(HUD.ctxOn.s,'自动寻路');HUD.ctxOn.fn();assert.equal(G.five.walk,true);
-  G.pull=true;assert.equal(khCanResumeWalk(G),false);
+  slowTick();assert.equal(HUD.ctxOn.s,'自动寻路');HUD.ctxOn.fn();assert(G.tw.aim);
+  G.input.pot=true;khFiveInput(G);G.input.pot=false;assert.equal(G.tw.aim,null,'喝药要能打断寻路');
+  slowTick();assert.equal(HUD.ctxOn.s,'自动寻路');
+  G.pull=true;slowTick();assert.equal(HUD.ctxOn,null);
   console.log('通过 · 8 级进入星陨遗迹、18 级进入凶水泽、青岚泽各区全物种、五人本门口打断后恢复寻路');
   const notices=[];toast=x=>notices.push(x);
   // 副本、野外停在弹窗或商人页锁屏 8 小时，仅积攒休息经验。弹窗正等着玩家选，只提示一句，不能盖掉它。

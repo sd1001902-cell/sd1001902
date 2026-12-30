@@ -160,9 +160,9 @@ sandbox(function exercise(){
     assert.deepEqual(rolls,[first.mob,second.mob,tail.mob]);
     loadGame();ch=pickChar(0);assert.equal(snap(),paid,'重新读档后奖励和镇石不可丢失或重复');
     const regular=G=newDungeon(charStats(ch),id,173,{});
-    assert(!regular.ks&&!regular.tw?.jade&&!khWaterMap(regular));
+    assert(!regular.ks&&regular.tk.lite&&regular.tw.jade&&khWaterMap(regular),'普通本和秘境同一片水');
     const origin=regular.units.find(u=>u.team===1);
-    assert(origin&&!addZone(regular,{s:origin.id,kind:'circle',x:origin.x,y:origin.y,r:70}).jadeMask);
+    assert(origin&&addZone(regular,{s:origin.id,kind:'circle',x:origin.x,y:origin.y,r:70}).jadeMask,'红圈隔墙判定');
     enterCity();
     console.log(id,'正式三王、墙两侧判定、橙装与补分结算去重、回城读档及同名普通本隔离通过')
   }

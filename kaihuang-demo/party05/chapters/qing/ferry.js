@@ -16,11 +16,11 @@ const QFerry=(()=>{
  const active=(g=G)=>!!g?.qlFerry;
  function checkpoint(){
    QL.state.clock+=TICK;
-   if(!G.ev.some(e=>e.k==='clear'))return;
-   // Save the next encounter in the same snapshot as the native boss loot queue.
-   QL.state.ferry=G.five.done>=G.dg.stages.length?0:G.five.done;
-   QL.state.ferryTime=QL.state.ferry?G.ferryStart+G.t:0;
-   if(!G.stage.boss)QL.save()
+   if(!G.ev.some(e=>e.k==='clear'&&e.boss))return;
+   // 只有打掉首领才记，和战利品写进同一份存档。沿用老存档的数：2 打掉一个，4 前两个都打掉；ferryAt 是先打掉的那个（没写就是毕方）。
+   const [fire,birds,last]=twLevelBosses(G),n=last.done?0:fire.done+birds.done;
+   QL.state.ferry=n*2;QL.state.ferryAt=n===1&&birds.done?12:0;
+   QL.state.ferryTime=n?G.ferryStart+G.t:0
  }
  function enter(){
    if(!G?.ql||!CH||QL.locked())return;
@@ -35,9 +35,9 @@ const QFerry=(()=>{
    g.qlFerry=true;
    const from=QL.state.ferry|0;
    g.ferryStart=from?Number(QL.state.ferryTime)||0:0;
-   if(from>0&&from<g.dg.stages.length){
-     g.five.done=from;setupStage(g,from,false);
-   }
+   // 老存档里打到一半的也接得上：1 是只清了门口小怪，从头走；2、3 是毕方已经打掉；4 是只剩九婴。
+   if(from>1)twLevelResume(g,from>=4?[7,12]:[QL.state.ferryAt===12?12:7]);
+   twLevelTeach(g);
    g.bar=CH.bar;khMountSync(g,CH);hudLayout();g.ev.length=0;
    afterStage();hudMeta();HUD.joyTip=0;khBeginControls();uiShow('');
    khSetMode(2);LAST=performance.now();
@@ -54,7 +54,7 @@ const QFerry=(()=>{
    const p=toLog(e),b=HUD.menu;
    if(G.state!=='play'||PEND||HUD.mapBig||!b||Math.hypot(p.x-b.x,p.y-b.y)>b.r+10)return false;
    e.preventDefault();PAUSED=true;khReleaseControls();
-   KhPlate.page('凶水泽 · '+G.stage.n,{view:1,cap:G.stage.n,seal:'歇脚'},'<div class="plLine">已通过<em>'+G.five.done+' / 5 场</em></div><div class="note">回到青岚泽后可从下一场继续，已分配的战利品保留。左侧可切换自动战斗。</div>',[
+   KhPlate.page('凶水泽 · '+G.stage.n,{view:1,cap:G.stage.n,seal:'歇脚'},'<div class="plLine">首领<em>'+twLevelBosses(G).filter(b=>b.done).length+' / 3</em></div><div class="note">打掉的首领不会回来，回到青岚泽后可以接着打剩下的，已分配的战利品保留。左侧可切换自动战斗。</div>',[
      {t:'继续战斗',big:1,fn:()=>{PAUSED=false;ACC=0;uiShow('')}},
      {t:'角色与背包',fn:()=>openMenu('bag')},
      {t:'回青岚泽',fn:leave}

@@ -5,7 +5,7 @@ enterCity=jadeReset;
 khPortalHome=()=>{if(G?.tw)jadeReset()};
 ksTankTip=kcUrgent=()=>{};
 ksShowResult=function(){
- const g=G,k=g.ks;
+ const g=G,k=g.tk;
  PAUSED=true;
  popup('石庭重归宁静','<div class="note">清理 '+g.tw.beaten.filter(Boolean).length+' 组　镇压 100%<br>用时 '+ksMMSS(k.res.time)+'　倒地 '+k.deaths+' 次<br>本趟为独立试玩，离开后不保留战绩。</div>',
   [{t:'再探石庭',big:1,fn:jadeReset},{t:'切换职业',fn:jadeSwap}],'win')

@@ -5,7 +5,7 @@ enterCity=xiongReset;
 khPortalHome=()=>{if(G?.tw)xiongReset()};
 ksTankTip=kcUrgent=()=>{};
 ksShowResult=function(){
- const g=G,k=g.ks;
+ const g=G,k=g.tk;
  ksPayNow(g);PAUSED=true;
  popup('凶泽归静','<div class="note">三场首领已击败 · 镇压度 100%<br>发现地标 '+g.tw.discovered.size+' / '+rooms.length+'　用时 '+ksMMSS(k.res.time)+'　倒地 '+k.deaths+' 次<br>本次为独立试玩，离开后不保留战绩。</div>',[{t:'再探凶水泽',big:1,fn:xiongReset}],'win')
 };

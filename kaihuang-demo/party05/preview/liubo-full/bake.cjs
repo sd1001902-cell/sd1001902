@@ -42,7 +42,7 @@ const at=(im,i,j)=>4*(fold(i,im.w)+fold(j,im.b)*im.w);
 let grove,sand,grain,ridge,blue,teal,light,gleam,lava,drum,whale;
 async function sources(){
  grove=await loadImage(file('../../art/land/grove.webp'));
- [drum,whale]=await Promise.all([3,7].map(n=>loadImage(file('../../src/art/lands/trails/liubo/'+n+'.webp'))));
+ [drum,whale]=await Promise.all([3,7].map(n=>loadImage(file('../liubo/art/trail-'+n+'.webp'))));
  // 旧图台心是低对比的灰色浅刻，取出石纹与刻线的亮度差再嵌回石砖。
  function engraving(im,contrast){
    const {width:w,height:b}=im,src=tex(im,0,0,w,b).px,p=createCanvas(w,b).getContext('2d');
@@ -55,7 +55,7 @@ async function sources(){
    p.putImageData(img,0,0);return p.canvas
  }
  drum=engraving(drum,.76);whale=engraving(whale,1.36);
- const names=['src/art/lands/trails/liubo/2','src/art/lands/liubo/01','src/art/lands/liubo/04','art/pool','art/bay','art/shoal','art/deep/1','src/art/lands/liubo/09'];
+ const names=['preview/liubo/art/trail-2','preview/liubo/art/land-01','preview/liubo/art/land-04','art/pool','art/bay','art/shoal','art/deep/1','preview/liubo/art/land-09'];
  const imgs=await Promise.all(names.map(n=>loadImage(file('../../'+n+'.webp'))));
  // 只取场景中间的贝砂、潮纹、水光。原画四边的围栏和水体不能带进来。
  [sand,grain,ridge,blue,teal,light,gleam,lava]=[[190,119,448,213],[199,188,811,270],[220,168,781,261],

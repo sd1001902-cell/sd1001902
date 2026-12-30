@@ -11,7 +11,7 @@ function xiongCanPull(g,e){
 
 // 团灭与清组可能在同一拍发生。重整之前也调用这里，已登记的怪群不能重刷或再给分。
 function seaCheckClears(g){
- const q=g.tw,k=g.ks;
+ const q=g.tw,k=g.tk;
  for(const i of q.loaded){
    if(q.packs[i].some(e=>e.alive))continue;
    q.loaded.delete(i);q.anchors[i]=null;
@@ -38,7 +38,7 @@ function seaCheckClears(g){
  // 只在本图真正打断怒号时触发一次。已经开始的挥击和地面预警不取消。
  const interrupt=tryIntr;
  tryIntr=function(g,u,e){
-   const roar=e.bc?.twGuard&&g.ks?.lv>=10&&jadeSightOn(g);
+   const roar=e.bc?.twGuard&&g.tk?.lv>=10&&jadeSightOn(g);
    const hit=interrupt(g,u,e);
    if(hit&&roar)for(const m of g.tw.packs[e.twIdx]){
      if(m===e||!m.alive||!m.combat||m.reset||m.kind==='boss')continue;
@@ -56,7 +56,7 @@ function seaCheckClears(g){
    q.where=q.retryRoom??q.where??0;q.retryRoom=null;q.autoRetryAt=0;q.autoRetries??=0;
    q.loaded=new Set();q.packs=groups.map(()=>[]);q.anchors=[];q.reached=q.where;
    q.bossGroups={};q.front=rooms.length-1;q.selectedRoom=null;twDropChain(g);seaSleep(g);
-   g.stage.n=rooms[q.where].name;g.ks.wvT=g.stageT;
+   g.stage.n=rooms[q.where].name;g.tk.wvT=g.stageT;
    twPlaceParty(g,q.where);
    for(const [i,s] of groups.entries()){
      const zone=rooms[s[0]].zone;
@@ -68,7 +68,7 @@ function seaCheckClears(g){
      for(const e of pack){
        // 原版首领默认会带起整场，这里只联动本组。
        e.ksOpt=1;
-       if(g.ks.lv>=10&&e.twGuard)e.twGuard.opening=e.twGuard.wait;
+       if(g.tk.lv>=10&&e.twGuard)e.twGuard.opening=e.twGuard.wait;
        if(e.kind==='boss')e.seaDef=e.def;
        if(!s.patrol)continue;
        const [x,y]=s.patrol[0],dx=e.x+SX-x,dy=e.y*KY+SY-y;
@@ -149,7 +149,7 @@ function seaCheckClears(g){
    g.pull=false
  }
  twTick=function(g,dt){
-   const q=g.tw,k=g.ks;
+   const q=g.tw,k=g.tk;
    if(g.state!=='play'||k.done)return;
    const where=twRoom(g.player);
    if(where!==q.where){
@@ -180,7 +180,7 @@ function seaCheckClears(g){
    if(q.beaten[q.next])q.next=Math.max(0,q.beaten.indexOf(false));
    // 尾王与镇压可以先后完成。合拉还有活怪时继续战斗，最后一次脱战才结算。
    const b=q.bossGroups;
-   if(k.sup>=KS_NEED&&q.beaten[b[7]]&&q.beaten[b[12]]&&q.beaten[b[15]]){
+   if(twCleared(g)&&q.beaten[b[7]]&&q.beaten[b[12]]&&q.beaten[b[15]]){
      g.result='win';g.state='ending';g.endIn=2.5;g.cleared=true;ksFinish(g)
    }
  }

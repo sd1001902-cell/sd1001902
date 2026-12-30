@@ -11,8 +11,9 @@ function xiongCanPull(g,e){
   return i!==b[15]||(q.beaten[b[7]]&&q.beaten[b[12]]);
 }
 
+let xiongPlan;
 ;(()=>{
-  const wild=g=>g?.dgId==='xiong'&&g.ks&&g.tw;
+  const wild=g=>g?.dgId==='xiong'&&g.tk&&g.tw;
   const spawnField=twRealmSpawn,relay=twRealmMob,initTwins=mech2Stage;
   const originalGenerate=twGenerate,originalMob=twMob,originalTick=twTick;
   const pull=engage,damage=dealDmg,blocked=ydPullBlocked,taunt=t2taunt;
@@ -24,7 +25,7 @@ function xiongCanPull(g,e){
   twTuneMob=function(g,e){
     baseMob(g,e);
     if(!wild(g)||!e.ksKey||e.kind!=='mob'||e.sumBy)return;
-    const extra=.155*clamp((g.ks.lv-5)/15,0,1);
+    const extra=.155*clamp((g.tk.lv-5)/15,0,1);
     e.hp=e.hpMax=Math.round(e.hpMax*(1+extra));
   };
 
@@ -68,7 +69,7 @@ function xiongCanPull(g,e){
     q.loaded=new Set();q.bossGroups={};q.packs=groups.map(()=>[]);
     q.lockHintUntil=0;q.reached=q.where;q.front=rooms.length-1;
     q.selectedRoom=null;twDropChain(g);leaveBoss(g);
-    g.stage.n=rooms[q.where].name;g.ks.wvT=g.stageT;
+    g.stage.n=rooms[q.where].name;g.tk.wvT=g.stageT;
     twPlaceParty(g,q.where);
     for(const [i,s] of groups.entries()){
       const zone=zoneOf(i);
@@ -145,7 +146,7 @@ function xiongCanPull(g,e){
     }
   }
   function completePack(g,i){
-    const q=g.tw,k=g.ks,zone=zoneOf(i),slot=TW_BOSS_STAGE[zone];
+    const q=g.tw,k=g.tk,zone=zoneOf(i),slot=TW_BOSS_STAGE[zone];
     q.beaten[i]=true;q.skipped[i]=false;q.loaded.delete(i);
     if(slot){
       ev(g,{k:'clear',i:slot,boss:DUNGEON.xiong.stages[slot].boss,last:zone===15?1:0});
@@ -203,9 +204,16 @@ function xiongCanPull(g,e){
     }
     if(g.t<q.checkAt)return;
     q.checkAt=g.t+.35;
-    const mobs=[],bosses=[];
+    const pick=plan(g);
+    if(!pick)return;
+    q.watch={at:g.t,best:dist(p,pick)};
+    q.aim=q.autoAim=pick.id;
+  }
+  // 全自动和场上的「自动寻路」按钮共用：顺路的小怪、再到最近的首领。
+  function plan(g){
+    const q=g.tw,p=g.player,mobs=[],bosses=[];
     for(const i of q.loaded){
-      if(q.avoid.get(i)>g.t||groups[i][3]&&g.ks.sup>=KS_NEED)continue;
+      if(q.avoid.get(i)>g.t||groups[i][3]&&g.tk.sup>=KS_NEED)continue;
       let near,distTo=Infinity;
       for(const e of q.packs[i])if(xiongCanPull(g,e)&&dist(p,e)<distTo){
         near=e;distTo=dist(p,e);
@@ -221,7 +229,7 @@ function xiongCanPull(g,e){
     let pick=boss?.e,best=Infinity;
     // 看已击败的首领数决定顺路清怪的优先度，离首领很近或没有顺路怪时直接接战。
     const count=Object.values(q.bossGroups).filter(i=>q.beaten[i]).length;
-    if(!boss||g.ks.sup<[3200,6700,KS_NEED][count]){
+    if(!boss||g.tk.sup<[3200,6700,KS_NEED][count]){
       for(const e of mobs){
         if(boss&&(boss.d<340||dist(p,e)>Math.min(1500,boss.d+120)))continue;
         const d=distanceAlong(p,e);
@@ -232,13 +240,12 @@ function xiongCanPull(g,e){
         if(cost<best){pick=e;best=cost}
       }
     }
-    if(!pick)return;
-    q.watch={at:g.t,best:dist(p,pick)};
-    q.aim=q.autoAim=pick.id;
+    return pick
   }
+  xiongPlan=plan;
   twTick=function(g,dt){
     if(!wild(g))return originalTick(g,dt);
-    const q=g.tw,k=g.ks;
+    const q=g.tw,k=g.tk;
     if(g.state!=='play'||k.done)return;
     const where=twRoom(g.player);
     if(where!==q.where&&rooms[where]){
@@ -271,7 +278,7 @@ function xiongCanPull(g,e){
     rest(g);
     if(nearest>=0)q.next=nearest;
     // 首领击杀只发本场事件。补满镇压并脱战时才停表、计罚时、结算整趟奖励。
-    if(k.sup>=KS_NEED&&q.beaten[b[7]]&&q.beaten[b[12]]&&q.beaten[b[15]]){
+    if(twCleared(g)&&q.beaten[b[7]]&&q.beaten[b[12]]&&q.beaten[b[15]]){
       g.result='win';g.state='ending';g.endIn=2.5;g.cleared=true;ksFinish(g);
     }else seek(g);
   };

@@ -83,6 +83,7 @@ function exercise(){
   for(const talent of TREE.mage[0].t)while(talCan(CH,talent.id))talAdd(CH,talent.id);
   SAVE.chars=[CH];SAVE.cur=0;
   G=newDungeon(charStats(CH),'ruins',991,{});
+    khLeaveAtlas();G.tw=G.tk=null;Object.assign(SCENE,{kind:'five',key:'',g:{},props:[],lim:{x0:-2000,x1:2000,y0:-2000,y1:2000}});      // 只看特效，不要地形
   const p=G.player;G.bar=CH.bar;G.units=[p];
   const b=G.boss=mkMob(G,'jiuying',LV_CAP,111,-23);
   b.combat=true;p.target=b.id;p.x=p.px=-132;p.y=p.py=68;p.face=0;

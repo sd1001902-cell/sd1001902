@@ -25,7 +25,7 @@ function run(){
     return options.map(b=>b.fn);
   }
   function fight(){
-    const p=G.player,e=G.big?G.bossU[0]:G.units.find(u=>u.team===1);
+    const p=G.player,e=G.big?G.bossU[0]:G.tw.packs[twLevelBosses(G).find(b=>!b.done).i][0];
     G.tick++;G.t+=TICK;
     const keeper=khRaidGatekeeper(G,e);
     if(keeper){keeper.alive=false;keeper.hp=0}
@@ -47,7 +47,11 @@ function run(){
     G=newDungeon(charStats(CH),id,991,{from:raidFrom(CH,id),done:raidWeek(CH).done.slice()});
     const fallen=raid&&G.units.find(u=>u.pk);
     if(fallen){fallen.alive=false;fallen.hp=0}
-    if(!raid){G.five.done=i;setupStage(G,i,false)}
+    if(!raid){
+      // 前面的首领算已经打掉，从这一场的地方出发
+      const b=twLevelBosses(G);for(const x of b.slice(0,i))G.tw.beaten[x.i]=true;
+      G.tw.retryRoom=rooms.findIndex(r=>r.zone===b[i].zone);setupStage(G,0,false)
+    }
     G.ev.length=0;G.bar=CH.bar;hudLayout();afterStage();khBeginControls();uiShow('');
     if(raid)crewRaidBind(G);else setAuto(true);
     check.ok(!khCanRetreat(G),'未开怪不应允许放弃');
@@ -87,7 +91,7 @@ function run(){
       if(fallen)check.ok(!fallen.alive,'撤回重整复活了已经清掉的小怪');
       check.equal(CH.khBook[e.mob].retreats,1);
     }else{
-      check.equal(G.five.done,i);
+      check.equal(twLevelBosses(G).filter(b=>b.done).length,i,'撤回把打掉的首领也重置了');
       check.ok(!G.pull&&!G.auto&&khMode(G)===1,'全自动撤回后应等待手动开怪');
       check.equal(p.t2z.length,0,'北冥残留');
     }
@@ -153,7 +157,7 @@ function run(){
   }
   CH.raid=undefined;delete CH.khBook;delete CH.khReview;CH.crewMem={};
   for(const id of DG_LIST){
-    const stages=DUNGEON[id].raid?raidBosses(id):DUNGEON[id].stages;
+    const stages=DUNGEON[id].raid?raidBosses(id):[7,12,15];
     for(let i=0;i<stages.length;i++)testStage(id,i);
   }
 }

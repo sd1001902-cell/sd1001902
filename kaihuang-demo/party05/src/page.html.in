@@ -19,7 +19,6 @@
 /* @include styles/home.css */
 /* @include styles/cloud.css */
 /* @include styles/bonds.css */
-/* @include trails/plan.css */
 /* @include styles/guide.css */
 /* @include styles/plate.css */
 </style>
@@ -30,7 +29,6 @@
   <canvas id="cv"></canvas>
   <div id="ui">
     <section class="scr" id="s-guide" role="dialog" aria-modal="true" aria-label="首领攻略"></section>
-    <section class="scr" id="s-trail"></section>
     <div id="khToast" role="status" aria-live="polite"></div>
     <aside id="khDiskIssue" hidden aria-label="本机存档异常">
       <div role="status"><strong>本机保存失败，请勿关闭</strong><span id="khDiskTip">请腾出空间后重试</span></div>
