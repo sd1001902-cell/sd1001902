@@ -1,6 +1,6 @@
 {
-"title": "全面测试 social-d1,perf-w2,perf-w3",
-"shards": 2,
+"title": "全面测试 mobs-b5a,level3-md",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,159 +8,183 @@
 },
 "tasks": [
 {
-"name": "social-d1__chat12",
-"kind": "raw",
-"js": [
-"q_social-d1_base.js",
-"q_social-d1_chat.js"
-],
-"arg": "{\"lv\": 12, \"fac\": \"star\", \"cls\": \"mage\", \"fresh\": 1, \"days\": 7, \"win\": [[12, 13], [19, 23]], \"seed\": 31, \"guild\": 0, \"tsv\": 1}",
-"sec": 120,
-"ver": "n"
-},
-{
-"name": "social-d1__chat26",
-"kind": "raw",
-"js": [
-"q_social-d1_base.js",
-"q_social-d1_chat.js"
-],
-"arg": "{\"lv\": 26, \"fac\": \"seal\", \"cls\": \"paladin\", \"fresh\": 1, \"days\": 7, \"win\": [[12, 13], [19, 23]], \"seed\": 32, \"guild\": 12, \"tsv\": 1}",
-"sec": 120,
-"ver": "n"
-},
-{
-"name": "social-d1__chat40",
-"kind": "raw",
-"js": [
-"q_social-d1_base.js",
-"q_social-d1_chat.js"
-],
-"arg": "{\"lv\": 40, \"fac\": \"star\", \"cls\": \"warrior\", \"gear\": \"T3\", \"days\": 7, \"win\": [[12, 13], [19, 23]], \"seed\": 33, \"guild\": 24, \"ks\": 12, \"start\": \"2027-01-20T19:00:00\", \"tsv\": 1}",
-"sec": 120,
-"ver": "n"
-},
-{
-"name": "social-d1__hero2",
-"kind": "raw",
-"js": [
-"q_social-d1_base.js",
-"q_social-d1_hero2.js"
-],
-"arg": "{\"days\": 112}",
-"sec": 90,
-"ver": "n"
-},
-{
-"name": "social-d1__hero2b",
-"kind": "raw",
-"js": [
-"q_social-d1_base.js",
-"q_social-d1_hero2.js"
-],
-"arg": "{\"days\": 112, \"fac\": \"star\", \"seed\": 8}",
-"sec": 90,
-"ver": "n"
-},
-{
-"name": "social-d1__guild12",
-"kind": "raw",
-"js": [
-"q_social-d1_base.js",
-"q_social-d1_guild.js"
-],
-"arg": "{\"days\": 42, \"lv\": 12, \"fresh\": 1, \"seed\": 741, \"dump\": 40}",
-"sec": 60,
-"ver": "n"
-},
-{
-"name": "social-d1__guilddkp",
-"kind": "raw",
-"js": [
-"q_social-d1_base.js",
-"q_social-d1_guild.js"
-],
-"arg": "{\"days\": 42, \"known\": 1, \"first\": 1, \"rule\": \"dkp\", \"fac\": \"star\", \"capOnly\": 1, \"seed\": 761, \"dump\": 40}",
-"sec": 60,
-"ver": "n"
-},
-{
-"name": "social-d1__off",
-"kind": "raw",
-"js": [
-"q_social-d1_base.js",
-"q_social-d1_off.js"
-],
-"arg": "{\"seed\": 902, \"off\": [1, 7, 30, 120], \"fac\": \"star\"}",
-"sec": 60,
-"ver": "n"
-},
-{
-"name": "perf-w2__w_02",
+"name": "mobs-b5a__badger",
 "kind": "py",
-"file": "perf-w2/draw.py",
+"file": "mobs-b5a/boss.py",
 "args": [
-"s05,fly",
-"s",
-"webkit",
-"1"
-],
-"sec": 90,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-w2"
-}
-},
-{
-"name": "perf-w2__w_03",
-"kind": "py",
-"file": "perf-w2/draw.py",
-"args": [
-"g08,five_xiong",
-"s",
-"webkit",
-"1"
-],
-"sec": 90,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-w2"
-}
-},
-{
-"name": "perf-w3__w_04",
-"kind": "py",
-"file": "perf-w3/draw.py",
-"args": [
-"ks_xiong,ks_liubo",
-"s",
-"webkit",
-"1"
+"ruins",
+"badger",
+"0",
+"105"
 ],
 "sec": 100,
-"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-w3"
+"KH_JOB": "mobs-b5a"
 }
 },
 {
-"name": "perf-w3__w_05",
+"name": "mobs-b5a__tusk",
 "kind": "py",
-"file": "perf-w3/draw.py",
+"file": "mobs-b5a/boss.py",
 "args": [
-"youdu1,tianqing4",
-"s",
-"webkit",
-"1"
+"ruins",
+"tusk",
+"0",
+"105"
 ],
 "sec": 100,
-"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-w3"
+"KH_JOB": "mobs-b5a"
+}
+},
+{
+"name": "mobs-b5a__golem",
+"kind": "py",
+"file": "mobs-b5a/boss.py",
+"args": [
+"ruins",
+"golem",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5a"
+}
+},
+{
+"name": "mobs-b5a__bifang",
+"kind": "py",
+"file": "mobs-b5a/boss.py",
+"args": [
+"xiong",
+"bifang",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5a"
+}
+},
+{
+"name": "mobs-b5a__qinpi",
+"kind": "py",
+"file": "mobs-b5a/boss.py",
+"args": [
+"xiong",
+"qinpi",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5a"
+}
+},
+{
+"name": "mobs-b5a__jiuying",
+"kind": "py",
+"file": "mobs-b5a/boss.py",
+"args": [
+"xiong",
+"jiuying",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5a"
+}
+},
+{
+"name": "mobs-b5a__gudiao",
+"kind": "py",
+"file": "mobs-b5a/boss.py",
+"args": [
+"xuangong",
+"gudiao",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5a"
+}
+},
+{
+"name": "mobs-b5a__jiuweihu",
+"kind": "py",
+"file": "mobs-b5a/boss.py",
+"args": [
+"xuangong",
+"jiuweihu",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5a"
+}
+},
+{
+"name": "level3-md__m-seal-warrior0",
+"kind": "py",
+"file": "level3-md/n.py",
+"args": [
+"{\"cls\": \"warrior\", \"fac\": \"seal\", \"tree\": 0, \"seed\": 6445, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-md"
+}
+},
+{
+"name": "level3-md__m-star-paladin1",
+"kind": "py",
+"file": "level3-md/n.py",
+"args": [
+"{\"cls\": \"paladin\", \"fac\": \"star\", \"tree\": 1, \"seed\": 6482, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-md"
+}
+},
+{
+"name": "level3-md__m-star-priest1",
+"kind": "py",
+"file": "level3-md/n.py",
+"args": [
+"{\"cls\": \"priest\", \"fac\": \"star\", \"tree\": 1, \"seed\": 6519, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-md"
+}
+},
+{
+"name": "level3-md__m-seal-mage1",
+"kind": "py",
+"file": "level3-md/n.py",
+"args": [
+"{\"cls\": \"mage\", \"fac\": \"seal\", \"tree\": 1, \"seed\": 6556, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level3-md"
 }
 }
 ]
