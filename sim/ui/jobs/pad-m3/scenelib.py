@@ -137,4 +137,3 @@ async def seg_pvp(g):
     await g.ev("__T.on(true)");await asyncio.sleep(.6);await S(g,'战场_结算')
 async def main2():
     pass
-go(globals())
