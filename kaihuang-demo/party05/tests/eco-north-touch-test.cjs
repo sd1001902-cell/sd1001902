@@ -148,3 +148,38 @@ run(process.argv[2]||require('node:path').join(__dirname,'../index.html'),functi
   console.log('6 个边缘站位、',count,'次正向和旋转点按、',boss,'组首领取景对照通过');
   console.log(taps,'次点怪、',keys,'次主动按键通过，含旋转、四种尺寸和三种视野')
 });
+
+// 低分辨率近景，法师点击怪物身体及上方、侧面和斜向。保留技能和药键的触控扩边。
+run(process.argv[2]||require('node:path').join(__dirname,'../index.html'),function touchOffset(){
+ loadGame();SND_ON=false;SCREEN='play';PAUSED=false;
+ sceneFiveMap=buildCity=paintLook=()=>{};
+ const ch=outfit('T3','mage',0);ch.name='北巡';ch.sex='female';lvLearn(ch);khMainBarRefresh(ch);assert.ok(addChar(ch));
+ const ps=charStats(ch),z=.95,errors=[];
+ ROT=false;window.innerWidth=CSSW=568;CSSH=320;LW=710;LH=400;HUD.ctxOn=null;HUD.mapBig=false;CAM.sx=CAM.sy=0;SAFE.l=SAFE.r=SAFE.b=0;
+ for(const [id,x,y,uid,dx,dy] of [['ruins',634,394,65,3,-2],['tiangui',935,747,41,0,-5]]){
+   const g=G=newDungeon(ps,id,44551,{ks:{lv:3,aff:[]}}),a=khAtlas(g),p=g.player;
+   const at=unproj(...a.xy(x,y)),u=g.byId[uid];
+   g.bar=ch.bar;hudLayout();VIEW.z=z;
+   Object.assign(p,at,{px:at.x,py:at.y,target:0});khSampleSet('close');
+   assert.ok(u.alive&&!a.solid(...plane(p))&&twFree(g,...plane(p),...plane(u)));
+   CAM.x=p.x;CAM.y=p.y;
+   for(let i=0;i<60;i++){
+     tickG(g);twContext(g);g.ev.length=0;
+     const focus=khBossView(g,p,g.boss,g.byId[p.target],p.x,p.y,TICK,'ks');
+     const [xx,yy]=khSampleFocus(g,p.x,p.y,p.x,p.y-16,z,'ks',focus),k=1-Math.exp(-TICK*5);
+     CAM.x+=(xx-CAM.x)*k;CAM.y+=(yy-CAM.y)*k;
+     assert.ok(!focus&&!g.pull&&!p.target&&p.x===at.x&&p.y===at.y)
+   }
+   const [X,Y]=W2S(u.x,u.y),cx=Math.round(X*.8),cy=Math.round((Y-uz(u)*z)*.8);
+   for(const [ox,oy] of [[0,0],[dx,dy],[0,-5],[0,5],[-5,0],[5,0],[-3,-3],[3,-3],[-3,3],[3,3]]){
+     const clientX=cx+ox,clientY=cy+oy;
+     const ev={pointerId:10,button:0,preventDefault(){},clientX,clientY};
+     g.input.pot=g.input.cycle=g.input.target=HUD.lastPick=g.input.press.length=0;
+     onDown(ev);onUp({...ev,type:'pointerup'});
+     const s={id,uid,clientX,clientY,selected:g.input.target,pot:g.input.pot,press:[...g.input.press]};
+     if(g.input.target!==uid||g.input.pot||g.input.cycle||g.input.press.length)errors.push(s)
+   }
+ }
+ assert.equal(errors.length,0,'落指误触 '+JSON.stringify(errors));
+ console.log("北境法师近景，两图中心与邻近落指通过")
+});

@@ -1380,19 +1380,22 @@ function khNorthPackView(g,x,y,z,dx,dy){
   }
   // 找不到整组都能避让的位置时，保持当前取景，不突然退回屏幕中心。
   // 额外补偿最多为一个含触控余量的大技能键直径。
-  let bestX=wantX,bestY=wantY,cost=(HUD.btn[0].r*2+16)**2;
-  function fit(row){
-    // 固定纵向位置后，每个圆键对应一段不能使用的水平偏移。合并重叠区间，取最近空位。
+  let anchorX=wantX,anchorY=wantY,bestX=wantX,bestY=wantY,cost=(HUD.btn[0].r*2+16)**2;
+  function fit(row,pad){
+    // 保留中心向下 9 的点选范围，另外给手指在中心附近的偏差留出一圈余量。
     const bands=[];
     for(const [px,py] of targets)for(const b of buttons){
-      const r=b.r+8,v=Math.max(0,Math.abs(py+row+4.5-b.y)-4.5);
-      if(v>=r||px+dx<b.x-r||px+Math.min(dx,left)>b.x+r)continue;
-      const half=Math.sqrt(r*r-v*v),mid=b.x-px;
+      const r=b.r+pad,mid=b.x-px;
+      if(mid-r>dx||mid+r<Math.min(dx,left))continue;
+      const v=py+row-b.y,lower=Math.max(0,Math.abs(v+4.5)-4.5);
+      const width2=Math.max(r*r-v*v,(b.r+8)**2-lower*lower);
+      if(width2<=0)continue;
+      const half=Math.sqrt(width2);
       bands.push([mid-half,mid+half])
     }
     function consider(a,b){
       if(a>b)return;
-      const col=clamp(wantX,a,b),d=(col-wantX)**2+(row-wantY)**2;
+      const col=clamp(anchorX,a,b),d=(col-anchorX)**2+(row-anchorY)**2;
       if(d<cost){bestX=col;bestY=row;cost=d}
     }
     let lo=Math.min(dx,left);
@@ -1402,11 +1405,18 @@ function khNorthPackView(g,x,y,z,dx,dy){
     }
     consider(lo,dx)
   }
-  fit(wantY);
+  const ceiling=Math.min(dy,top);
+  fit(wantY,8);
   if(cost>0){
-    const ceiling=Math.min(dy,top);
     for(const row of [ceiling,dy,wantY-14,wantY+14,wantY-28,wantY+28])
-      if(row>=ceiling&&row<=dy&&(row-wantY)**2<cost)fit(row)
+      if(row>=ceiling&&row<=dy&&(row-wantY)**2<cost)fit(row,8)
+  }
+  // 在原避让位置附近微调，不因按键扩边挪到另一组间隙。
+  anchorX=bestX;anchorY=bestY;cost=14**2;
+  fit(anchorY,14);
+  for(let i=2;i*i<cost;i+=2){
+    if(anchorY-i>=ceiling)fit(anchorY-i,14);
+    if(anchorY+i<=dy)fit(anchorY+i,14)
   }
   return [bestX,bestY]
 }

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e4ff7ff22d5d">
+<meta name="kh-ver" content="2fa18e356e82">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -59316,18 +59316,21 @@ if(e.team!==1||!e.alive||e.reset||e.def.sunk||e.kind==='boss'||e.fly||e.swal>0||
 (g.pull&&!e.combat)||e.x<=x||dist(g.player,e)>=550)continue;
 targets.push([w+(e.x-x)*z,h+((e.y-y)*KY-uz(e))*z])
 }
-let bestX=wantX,bestY=wantY,cost=(HUD.btn[0].r*2+16)**2;
-function fit(row){
+let anchorX=wantX,anchorY=wantY,bestX=wantX,bestY=wantY,cost=(HUD.btn[0].r*2+16)**2;
+function fit(row,pad){
 const bands=[];
 for(const [px,py] of targets)for(const b of buttons){
-const r=b.r+8,v=Math.max(0,Math.abs(py+row+4.5-b.y)-4.5);
-if(v>=r||px+dx<b.x-r||px+Math.min(dx,left)>b.x+r)continue;
-const half=Math.sqrt(r*r-v*v),mid=b.x-px;
+const r=b.r+pad,mid=b.x-px;
+if(mid-r>dx||mid+r<Math.min(dx,left))continue;
+const v=py+row-b.y,lower=Math.max(0,Math.abs(v+4.5)-4.5);
+const width2=Math.max(r*r-v*v,(b.r+8)**2-lower*lower);
+if(width2<=0)continue;
+const half=Math.sqrt(width2);
 bands.push([mid-half,mid+half])
 }
 function consider(a,b){
 if(a>b)return;
-const col=clamp(wantX,a,b),d=(col-wantX)**2+(row-wantY)**2;
+const col=clamp(anchorX,a,b),d=(col-anchorX)**2+(row-anchorY)**2;
 if(d<cost){bestX=col;bestY=row;cost=d}
 }
 let lo=Math.min(dx,left);
@@ -59337,11 +59340,17 @@ if(lo>dx)return
 }
 consider(lo,dx)
 }
-fit(wantY);
-if(cost>0){
 const ceiling=Math.min(dy,top);
+fit(wantY,8);
+if(cost>0){
 for(const row of [ceiling,dy,wantY-14,wantY+14,wantY-28,wantY+28])
-if(row>=ceiling&&row<=dy&&(row-wantY)**2<cost)fit(row)
+if(row>=ceiling&&row<=dy&&(row-wantY)**2<cost)fit(row,8)
+}
+anchorX=bestX;anchorY=bestY;cost=14**2;
+fit(anchorY,14);
+for(let i=2;i*i<cost;i+=2){
+if(anchorY-i>=ceiling)fit(anchorY-i,14);
+if(anchorY+i<=dy)fit(anchorY+i,14)
 }
 return [bestX,bestY]
 }
@@ -126425,6 +126434,7 @@ const QStory=(()=>{
  }
  function status(){
   const p=G.player,st=s(),q=G.ql,t=target();
+  const prev=HUD.ctxOn;
   hud(t);HUD.ctxOn=null;q.task=t;
   if(!p.alive||inBattle())return;
   const button=(label,fn)=>{HUD.ctxOn={s:label,fn:()=>{QL.cancel();fn()}}};
@@ -126456,7 +126466,8 @@ const QStory=(()=>{
   }
   if(canPractice())return button('就近历练',levelTarget(st.main===4?12:16,true).fn);
   if(q.sub&&t&&!t.level&&!t.transfer)return button('寻路 · '+t.label,guide);
-  if(q.sub)return button('浮出 · '+wells[room()],rise)
+  if(q.sub)return button('浮出 · '+wells[room()],rise);
+  HUD.ctxOn=prev?.keepGather?.(G)||null
  }
  function guide(){
   if(G.ql.road){QL.cancel();QL.status();return}
@@ -133940,6 +133951,7 @@ const QL=(()=>{
  }
  function status(){
    if(!current())return;
+   const prev=HUD.ctxOn;
    hud();HUD.ctxOn=null;if(Flight.active||!G.player.alive)return;
    const p=G.player,q=current(),t=active(),at=Journey.inReach(t,G);
    const ctx=(s,fn)=>{HUD.ctxOn={s,fn:()=>{cancel();fn()}}};
@@ -133950,7 +133962,8 @@ const QL=(()=>{
       return ctx(t.verb,()=>Journey.activate())
    }
    if(Flight.pads[q.id]&&!(q.id==='s03'&&state.bank)&&near(p,QXY(q.id,...Flight.pads[q.id]))<67&&!locked())return ctx('起飞',()=>launch(q.id));
-   if(QFerry.gates[q.id]&&near(p,QPts[q.id])<162&&!locked())return ctx('进入'+DUNGEON[QFerry.gates[q.id]].n,QFerry.enter)
+   if(QFerry.gates[q.id]&&near(p,QPts[q.id])<162&&!locked())return ctx('进入'+DUNGEON[QFerry.gates[q.id]].n,QFerry.enter);
+   HUD.ctxOn=prev?.keepGather?.(G)||null
  }
  function floor(c){
    const q=current(),t=active(),pt=q.dest||(t?.id?.[0]===zone()?t:null);
@@ -136652,6 +136665,7 @@ async function passage(id,u,v){
  }
  function status(){
    if(!current())return;
+   const prev=HUD.ctxOn;
    hud();HUD.ctxOn=null;offer=null;
    if(locked())return;
    for(const a of G.npcs)a.mark=action(a.id)==='交谈'?'':'！';
@@ -136661,7 +136675,7 @@ async function passage(id,u,v){
    if(offer){
      const a=offer;
      HUD.ctxOn={s:a.to?a.n:action(a.id),fn:()=>approach(a)}
-   }
+   }else HUD.ctxOn=prev?.keepGather?.(G)||null
  }
  function launch(){
    if(locked())return;
@@ -136843,7 +136857,7 @@ return {QL,QLand,Flight,Beast,QGeo,QPts,CloudRun};
  controls(Summit);
  q.status=()=>{
    status();
-   if(onIce()&&!HUD.ctxOn&&!q.locked()&&dist(G.player,gate())<80)
+   if(onIce()&&(!HUD.ctxOn||HUD.ctxOn.keepGather)&&!q.locked()&&dist(G.player,gate())<80)
      HUD.ctxOn={s:'上行信篮',fn:cross}
  };
  q.point=(e,p)=>{

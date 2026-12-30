@@ -394,6 +394,7 @@ const QStory=(()=>{
  }
  function status(){
   const p=G.player,st=s(),q=G.ql,t=target();
+  const prev=HUD.ctxOn;
   hud(t);HUD.ctxOn=null;q.task=t;
   if(!p.alive||inBattle())return;
   const button=(label,fn)=>{HUD.ctxOn={s:label,fn:()=>{QL.cancel();fn()}}};
@@ -425,7 +426,8 @@ const QStory=(()=>{
   }
   if(canPractice())return button('就近历练',levelTarget(st.main===4?12:16,true).fn);
   if(q.sub&&t&&!t.level&&!t.transfer)return button('寻路 · '+t.label,guide);
-  if(q.sub)return button('浮出 · '+wells[room()],rise)
+  if(q.sub)return button('浮出 · '+wells[room()],rise);
+  HUD.ctxOn=prev?.keepGather?.(G)||null
  }
  function guide(){
   if(G.ql.road){QL.cancel();QL.status();return}

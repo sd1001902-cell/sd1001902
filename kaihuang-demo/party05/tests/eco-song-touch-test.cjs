@@ -80,3 +80,72 @@ async function suite(){
   console.log('通过 · 等漂与提竿、过期回调和重新进场');
 }
 sandbox(suite).catch(e=>{console.error(e.stack);process.exitCode=1});
+
+// 青岚泽长桥、幽都山松雪驿。上一帧已画出按钮，章节追踪更新两次，点击前不再重画。
+async function chapterGatherGap(fish){
+  Math.random=mkRng(4714);Date.now=()=>1798500000000;
+  boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+  localStorage.setItem('kh_party05_tut_field','1');
+  const ch=newChar('star','zhong','hunter','踏雪');
+  ch.lv=30;ch.zone=fish?'marsh':'youshan';eachSkillBar(ch,lvLearn);
+  ch.qlV1={main:19,part:0,mode:0,mates:false,extras:{w_zhenyuan:1},depths:{}};
+  ch.ridgeV1={main:12,id:'s01',visits:{s10:true},last:{s:{id:'s01'}},mode:0,rewards:{m11:1},mates:false,sides:{}};
+  assert(addChar(ch));enterCity();
+  assert(khEco.tx(ch,d=>{d.gather.skills=['fish','wood'];return true}));
+  const api=fish?QL:Ridge.QL;
+  assert(await api.enter(fish?'bridge':'youshan'));khSetMode(0);
+  const g=G,p=g.player,mod=khEco.get('gather'),id=fish?'field23_marsh_bridge_fish':'field23_snow_s01_wood';
+  const n=khEco.nodes(g).find(a=>a.id===id);assert(n&&live(),id);
+  CAM.x=p.x=p.px=n.x;CAM.y=p.y=p.py=n.y;
+  const draw=()=>mod.draw(CX,g),advance=k=>{for(let i=0;i<k;i++)mod.tick(g,TICK)};
+  const inventory=()=>{
+    const d=khEco.read(ch);
+    return [d.mats[n.skill+n.tier]||0,d.gather.xp?.[n.skill]||0,!!d.gather.ready?.[id]]
+  };
+  const button=()=>{
+    const b=HUD.ctx,k=CSSH/LH,x=(b.x+b.w/2)*k,y=(b.y+b.h/2)*k;
+    const e={pointerId:36,clientX:ROT?window.innerWidth-y:x,clientY:ROT?x:y,preventDefault(){}};
+    onDown(e);onUp({...e,type:'pointerup'});
+    assert(!(g.ql||g.ridge).road&&!g.input.target,id+' 按钮点击误触寻路或选敌')
+  };
+  const shown=re=>{
+    api.status();draw();hudCtxLayout(100);
+    const a=HUD.ctxOn;assert.equal(a?.node,n);assert.match(a.s,re);return a
+  };
+  const kept=re=>{
+    const a=shown(re);api.status();api.status();
+    assert(HUD.ctxOn===a,id+' '+a.s+' 章节刷新后操作失效');return a
+  };
+  const re=fish?/钓鱼/:/伐木/;
+  // 在同一站位临时放入章节交互，采集仍在距离内，旧按钮回调也得让位。
+  const old=shown(re),target=fish?null:Ridge.Journey.target;
+  if(fish)g.npcs.push({x:p.x,y:p.y,n:'旅人',recruit:'warrior'});
+  else Ridge.Journey.target=()=>({id:'s01',kind:'talk',x:p.x,y:p.y,r:77,verb:'交还信件',title:'信件',desc:'交还信件'});
+  try{
+    api.status();const a=HUD.ctxOn;
+    assert.equal(a?.s,fish?'邀请 · 旅人':'交还信件');
+    old.fn();draw();assert(HUD.ctxOn===a);advance(72);assert.deepEqual(inventory(),[0,0,false]);
+    assert(!mod.fishing(g)&&!mod.motion(g))
+  }finally{if(fish)g.npcs.pop();else Ridge.Journey.target=target}
+  api.status();assert(!HUD.ctxOn);
+  const stale=shown(re);g.input.mx=1;api.status();assert(!HUD.ctxOn);g.input.mx=0;
+  stale.fn();advance(72);assert(!mod.fishing(g));assert.deepEqual(inventory(),[0,0,false]);
+  const first=kept(re);button();
+  if(fish){
+    advance(30);assert.equal(mod.fishing(g)?.phase,'wait');
+    const wait=kept(/等漂/);button();assert(!mod.fishing(g));assert.deepEqual(inventory(),[0,0,false]);
+    kept(re);button();
+    for(let i=0;i<450&&mod.fishing(g)?.phase!=='bite';i++)advance(1);
+    assert.equal(mod.fishing(g)?.phase,'bite');
+    const hook=kept(/提竿/);wait.fn();assert.equal(mod.fishing(g)?.phase,'bite');
+    button();hook.fn();assert(!mod.fishing(g))
+  }else{
+    advance(6);draw();assert.equal(mod.motion(g)?.skill,'wood');
+    assert(khEcoScene.tap(g,...W2S(n.x+n.dx,n.y+n.dy)));advance(72);
+    assert.deepEqual(inventory(),[0,0,false]);kept(re);button();advance(72)
+  }
+  first.fn();advance(72);api.status();draw();assert(!HUD.ctxOn);
+  assert.deepEqual(inventory(),[1,1,true]);
+  console.log('通过 · '+(fish?'南境长桥抛竿、等漂、提竿':'松雪驿伐木、取消与再采')+'刷新续接、章节优先、移动失效、单次结算')
+}
+for(const fish of [true,false])sandbox(chapterGatherGap,fish).catch(e=>{console.error(e.stack);process.exitCode=1});

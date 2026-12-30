@@ -5,20 +5,22 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`41975a84`](https://github.com/sd1001902-cell/sd1001902/commit/41975a847e66e2d0f6036658c2cd8237e28b1633)。05 入口最近改动 [`41975a84`](https://github.com/sd1001902-cell/sd1001902/commit/41975a847e66e2d0f6036658c2cd8237e28b1633)，文件哈希 `ad5654dfac262eddcb06bf92b3f0567fdea4fb80`。
+最近游戏提交 2026-12-30 · [`7ee55454`](https://github.com/sd1001902-cell/sd1001902/commit/7ee55454843c3fc1d870c20f8189a7c9d67b29f1)。05 入口最近改动 [`7ee55454`](https://github.com/sd1001902-cell/sd1001902/commit/7ee55454843c3fc1d870c20f8189a7c9d67b29f1)，文件哈希 `d2999c4b87da3f9b5a72cd99712c3ee2d29fabe3`。
 
 05 源码共 700 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 51](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 46](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 涿鹿扩至44点，整合手动提竿、二三章野外实战、星陨天柜精修、坐骑过渡和自动画质、三曲新编与久驻混音。仅抛竿段压缩离鞍时间，保留旧工具余量、旧冷却与交易兼容。
+本次设计记录 · 章节优先复核同一采集键，松木文字无预警时延后绘制，北境在圆键区域内复核点选与取景余量。无存档变更。
 <!-- /kh:auto -->
 
-## 松风村动作与文字显示
+## 野外采集动作与松风村文字显示
 
-南境章节的 tracker 优先计算任务交互。若该处空闲，keepGather 只允许同一角色、同一场景、同一点位上次已画出的可用动作延续，提交前仍须校验。移动、战斗、冷却或切换后不使用失效动作。松风村非战斗且无预警时，松木名称和伐木进度延后到树木绘制完成后显示。角色、工具和树桩保持原纵深。北境额外核对投影后的圆形按钮、触控余量和安全区，在避让无解时保留受限构图，避免突然弹回居中。
+南境、青岚泽、雪山草原和云上各自刷新操作栏，任务、门、信篮、船、地下寻路与浮出操作优先。若该处空闲，keepGather 只允许同一角色、同一场景、同一点位上次已画出的可用动作延续，提交前仍须校验。移动、战斗、冷却或切换后不使用失效动作。松风村非战斗且无预警时，松木名称和伐木进度延后到树木绘制完成后显示。角色、工具和树桩保持原纵深。北境额外核对投影后的圆形按钮、触控余量和安全区，在避让无解时保留受限构图，避免突然弹回居中。
 
 ## 北境小怪取景和桃夭作钓
+
+星陨、天柜小怪近景先避开原按键及触控扩边，再在原避让位置周围约 14 个逻辑像素内为手指落点留余量，按键响应半径不变。保留原相机平滑跟随与首领取景。
 
 星陨遗迹和北极天柜的秘境小怪阶段用 khNorthPackView 预估技能键附近的可见区域，仅调整取景中心，不改技能和点选范围。桃夭照月作钓使用 peachFish，保留其专属衣袖和握竿动作，鱼线读取实际落漂位置。其他外观和钓鱼时序不变。
 

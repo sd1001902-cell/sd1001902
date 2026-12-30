@@ -358,6 +358,7 @@ const QL=(()=>{
  }
  function status(){
    if(!current())return;
+   const prev=HUD.ctxOn;
    hud();HUD.ctxOn=null;if(Flight.active||!G.player.alive)return;
    const p=G.player,q=current(),t=active(),at=Journey.inReach(t,G);
    const ctx=(s,fn)=>{HUD.ctxOn={s,fn:()=>{cancel();fn()}}};
@@ -368,7 +369,8 @@ const QL=(()=>{
       return ctx(t.verb,()=>Journey.activate())
    }
    if(Flight.pads[q.id]&&!(q.id==='s03'&&state.bank)&&near(p,QXY(q.id,...Flight.pads[q.id]))<67&&!locked())return ctx('起飞',()=>launch(q.id));
-   if(QFerry.gates[q.id]&&near(p,QPts[q.id])<162&&!locked())return ctx('进入'+DUNGEON[QFerry.gates[q.id]].n,QFerry.enter)
+   if(QFerry.gates[q.id]&&near(p,QPts[q.id])<162&&!locked())return ctx('进入'+DUNGEON[QFerry.gates[q.id]].n,QFerry.enter);
+   HUD.ctxOn=prev?.keepGather?.(G)||null
  }
  function floor(c){
    const q=current(),t=active(),pt=q.dest||(t?.id?.[0]===zone()?t:null);

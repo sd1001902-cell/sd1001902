@@ -90,7 +90,7 @@ Ridge=((World)=>{
  controls(Summit);
  q.status=()=>{
    status();
-   if(onIce()&&!HUD.ctxOn&&!q.locked()&&dist(G.player,gate())<80)
+   if(onIce()&&(!HUD.ctxOn||HUD.ctxOn.keepGather)&&!q.locked()&&dist(G.player,gate())<80)
      HUD.ctxOn={s:'上行信篮',fn:cross}
  };
  q.point=(e,p)=>{

@@ -266,6 +266,7 @@ const QL=(()=>{
  }
  function status(){
    if(!current())return;
+   const prev=HUD.ctxOn;
    hud();HUD.ctxOn=null;offer=null;
    if(locked())return;
    for(const a of G.npcs)a.mark=action(a.id)==='交谈'?'':'！';
@@ -275,7 +276,7 @@ const QL=(()=>{
    if(offer){
      const a=offer;
      HUD.ctxOn={s:a.to?a.n:action(a.id),fn:()=>approach(a)}
-   }
+   }else HUD.ctxOn=prev?.keepGather?.(G)||null
  }
  function launch(){
    if(locked())return;
