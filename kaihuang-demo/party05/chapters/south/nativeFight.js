@@ -235,7 +235,7 @@ function PineFight(d,g,K) {
     // 敌对阵营的冒险者各守一处偏僻地方，离据点和新手怪窝都远。
     const side=d.ch.fac==='seal'?'star':'seal';
     for(const [name,cls,lv,x,y] of [
-      ['猎星客','rogue',5,860,610],['逐云','hunter',6,330,725],['问矿','mage',7,1960,900],['横笛','warrior',8,1890,560],['照海','paladin',9,1330,150]
+      ['猎星客','rogue',5,735,575],['逐云','hunter',6,330,725],['问矿','mage',7,1960,900],['横笛','warrior',8,1890,560],['照海','paladin',9,1330,150]
     ]){
       const ch=newChar(side,FAC[side].races[lv%3],cls,name===d.ch.name?name+'儿':name);
       ch.lv=lv;

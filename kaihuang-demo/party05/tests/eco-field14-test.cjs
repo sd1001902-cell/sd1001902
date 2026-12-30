@@ -74,6 +74,7 @@ async function run(){
   for(const z of ['bell','sun','unknown'])exclude({kind:'field',pine:{zone:z,K:2.2,KY:2.2/KY}});
   exclude(null);
   for(const [zone,size] of Object.entries({pine:10,peach:10,waste:24,hollow:12})){
+    if(zone==='hollow')ch.southV1.hollow={seen:1};
     const m=DT.maps[zone];South.enter(zone,m.points[m.start]);
     const d=G.pine,origin={x:d.p.x,y:d.p.y};
     assert.equal(d.zone,zone);

@@ -67,8 +67,9 @@ async function run(){
       key(tab).onclick();assert.equal(SCREEN,'menu');assert.equal(MENU_TAB,tab);
       closeMenu();await flush();mount();assert.equal(pos(),home)
     }
+    const lv=CH.lv;CH.lv=7;      // 8 级前集合石只说明几级开放
     key('stone').onclick();assert.equal(SCREEN,'pop');assert.match($('#ptitle').textContent,/集合石/);
-    $('#pbtns').children.find(b=>b.textContent==='稍后').onclick();await flush();mount();
+    $('#pbtns').children.find(b=>b.textContent==='稍后').onclick();CH.lv=lv;await flush();mount();
     assert.equal(pos(),home);assert.equal(CH.gold,gold);
     toTitle();await flush()
   }

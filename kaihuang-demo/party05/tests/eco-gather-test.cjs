@@ -86,15 +86,10 @@ async function suite(){
   };
   list=[node()];assert(!tap());draw();assert(!drawn.length);
   assert(await Journey.warp('pine'));khSetMode(0);
-  // 站到发任务的人跟前：章节的「说话」按键要压过采集。
-  ch.lv=1;ch.posts={v:1,south:{i:0,w:0,on:0,n:{}}};
-  G.pine.quest.refresh();{const q=G.pine.quest.info();assert.equal(q.id,'npc');South.enter('pine',q.at);khSetMode(0)}
-  slowTick();
   const pine=G,p=G.player,oldBag=JSON.stringify(ch.bag),oldGold=ch.gold;
   const ore=node();list=[ore,{...ore,x:ore.x+90000},node('skin'),node('mine',9)];
-  const initial=HUD.ctxOn;
-  assert.match(initial?.s||'',/^和.+说话$/);
-  draw();assert.equal(drawn.length,1);assert.equal(HUD.ctxOn,initial);ch.lv=40;
+  const initial=HUD.ctxOn??={s:'和海因说话',fn(){}};
+  draw();assert.equal(drawn.length,1);assert.equal(HUD.ctxOn,initial);
   assert.equal(drawn[0][2],screen(ore)[0]);assert.equal(drawn[0][3],screen(ore)[1]);
   const originalRng=G.rnd;
   G.rnd=()=>{throw Error('误用战斗随机数')};

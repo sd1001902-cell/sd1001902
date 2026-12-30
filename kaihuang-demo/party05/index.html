@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="a73595dcc2c3">
+<meta name="kh-ver" content="3961f90a4b13">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1185,44 +1185,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 /* 两颗按钮不分主次：请他离会、删除好友 */
 #ui #s-pop:has(.ktPage.plEven) #pbtns .btn:nth-child(n):not(.big){flex:1 1 0;margin-left:0;padding:6px 14px;font-size:15px}
 </style>
-<style>.ssBox:before{content:"";position:absolute;inset:4px;border:1px solid #fbe4ad5c;border-radius:4px;pointer-events:none}
-.ssB{display:inline-flex;align-items:center;justify-content:center;font-size:14px;min-height:37px;color:#feebbe;background:linear-gradient(#30434a,#13232b);border:var(--thin);border-radius:5px;white-space:nowrap;padding:6px 13px;gap:5px;box-shadow:0 2px 4px #0004}
-.ssB.prime{background:linear-gradient(#984730,#642719);border-color:#e0b375}
-.ssB:active,.ssRow:active{filter:brightness(1.38)}
-.ssBox{display:flex;flex-direction:column;position:relative;background:linear-gradient(154deg,#1b3337fb,#0b1d25fc 65%,#172e34);border:1px solid #c1a16b;border-radius:9px;padding:13px 19px 15px;width:min(610px,82%);max-height:90%;box-shadow:0 10px 40px #000a}
-.ssBox.wide{height:92%;width:min(884px,calc(100% - 36px - var(--sl) - var(--sr)))}
-.ssBox header{display:flex;align-items:center;justify-content:space-between;gap:13px;min-height:40px;padding-bottom:7px;border-bottom:var(--line);color:#f8d995;flex-shrink:0}
-.ssBox header b{font:700 20px var(--book);letter-spacing:1.5px;margin-right:auto}
-.ssBox header button{font:16px var(--book);min-width:44px;padding:6px 9px;border:var(--thin);border-radius:4px}
-.ssBox main{overflow-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin;min-height:0;overscroll-behavior:contain}
-.ssBox .txt{font-size:17px;line-height:1.75;white-space:pre-wrap;color:#fbf1d8;padding:16px 4px}
-.ssBox footer,.ssBtns{display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;align-items:center;padding-top:8px}
-.ssBox footer{justify-content:flex-end}
-.ssBox small{font-size:13px;color:#abd9d0}
-.ssB{min-height:38px;font-size:15px}
-.ssRow{display:block;padding:10px 7px;border-bottom:var(--line);text-align:left;width:100%;font-size:14px}
-.ssRow b{font:600 16px var(--book);color:#f5d994;padding-right:9px}
-.ssRow span{float:right;color:#9ce4d8}
-.ssRow.done{opacity:.64}
-.ssRow div{padding-top:3px;color:#e9e2d3}
-.ssCol{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px 1px}
-.ssTabs{display:flex;gap:4px}
-.ssTabs button{font-size:13px!important;padding:6px 10px!important}
-.ssTabs .on{background:#975132;color:white}
-.ssBox .ssClose{border:0;color:#eed4a1;font-size:23px;padding:0 3px;min-height:33px}
-.ssBox{min-height:0;min-width:0}
-.ssBox .ssTabs{overflow:auto;touch-action:pan-x pan-y}
-.ssBox .ssTabs button,.ssBox header b{white-space:nowrap}
-.ssBox footer small{flex:1;min-width:100px}
-.ssBox .ssClose{min-height:37px}
-.ssBox header{gap:6px}
-.ssBox .ssTabs button{min-height:35px}
-.ssRow.ssRoam{color:#baf3d3;min-height:40px}
-.ssAside{margin:8px 0 4px;color:#bad6d1;font-size:15px;line-height:1.55}
-@media(max-height:390px){.ssBox footer:has(>button:nth-child(4)) small{display:none}}
-.pineAtlas .ssBox footer:has(button:nth-child(5)) small{display:none}
-
-/* 复用角色面板现有的任务卡、按键、分隔线及状态色。 */
+<style>/* 复用角色面板现有的任务卡、按键、分隔线及状态色。 */
 .pineQuests .pinePlace{display:block;width:132px;height:78px;max-height:44%;object-fit:cover;flex:0 1 auto}
 .pineQuests .qc b{font-size:13.5px;letter-spacing:.4px;line-height:1.3}
 .pineQuests .qc span{line-height:1.35;margin:2px 0}
@@ -1232,40 +1195,15 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .pineLinks .btn,.pinePlan .btn{min-height:35px;padding:5px 13px}
 .pinePlan .btn{background:linear-gradient(#8a3024,#5c1d16);color:#f4e6c0;border-color:#c8a86a}
 
-/* 只有全屏地图和村内探索列表使用这里的弹层。战斗与常驻界面仍由原版画布绘制。 */
-.pineAtlas:not([hidden]){
-  position:absolute;inset:0;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
-  z-index:5;pointer-events:auto;background:#060504a6;color:#d8cfbd;
-  --book:var(--serif);--thin:1px solid #806b48;--line:1px solid #534839;--shadow:0 2px 3px #0009
-}
-.pineAtlas .ssBox{background:linear-gradient(#1e1b18fa,#100f0dfb);border-color:#8f7952;border-radius:4px}
-.pineAtlas .ssBox:before{border-color:#b99a542b}
-.pineAtlas .ssBox.wide{max-height:94%}
-.pineAtlas .ssTabs .on,.pineAtlas .ssB.prime{background:linear-gradient(#8a3024,#5c1d16);border-color:#c8a86a;color:#f4e6c0}
-.pineAtlas .ssB:not(.prime),.pineAtlas .ssZoom button{background:linear-gradient(#302a24,#181614);border-color:#756345;color:#e8dcc9;border-radius:3px}
-.pineAtlas .ssTabs button:not(.on){color:#d8cfbd;border-color:#5a4f3c}
-.pineAtlas .ssRow small,.pineAtlas .ssLegend small{color:#c3b291}
-.pineAtlas .ssRow span,.pineAtlas .ssLegend span,.pineAtlas .ssRoam{color:#b7d5b4}
-.pineAtlas .ssAside,.pineAtlas .ssBox small{color:#cfc2ad}
-.pineAtlas .ssBox .ssClose{touch-action:manipulation}
-
-/* 第八版使用菜单现有任务卡和可滚动行记。无额外常驻 HUD 占位。 */
+/* 任务页底部一排小入口，井下的两件小事。 */
 .pineLinks{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:none}
 .pineLinks .btn{flex-shrink:0;padding:5px 10px;white-space:nowrap}
-.pineQuests .qc.pineEvent8 b,.pineAtlas .ssEvent8 b,.pineAtlas .ssEvent8 span{color:#ffc276}
-.pineQuests .qc.pineEvent8,.pineAtlas .ssEvent8{background:linear-gradient(90deg,#8e451d39,#5834240d)}
 .pineQuests .qc span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.ssLegend i.ssEmber8{border:1px solid #ffbf71;background:#984320}
-.ssStats8{margin-top:8px;line-height:1.5;font-size:14px;color:#d7c7ad}
-.ssStats8>div:first-child span{float:right;color:#c4dbce}
-.ssStats8 p{margin:5px 0}
-.ssStats8 b{font:700 17px var(--book);color:#fddb94;letter-spacing:1px}
-.ssStats8 .ssMeter8{height:4px;overflow:hidden;border-radius:4px;background:#604933;margin:7px 0}
-.ssStats8 .ssMeter8 i{display:block;height:100%;background:linear-gradient(90deg,#bd743f,#efc577)}
-.ssStats8 .ssValues8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 0;text-align:center;border-top:var(--line);border-bottom:var(--line);background:#8c60251c}
-.ssStats8 .ssValues8>div+div{border-left:var(--line)}
-.ssStats8 .ssValues8 b{display:block;font-family:var(--num);font-variant-numeric:tabular-nums}
-.ssStats8 small{display:block;line-height:1.5}
+.pineQuest{flex:1;min-height:0;overflow-y:auto}
+.pineGoals{display:grid;gap:8px;max-width:560px}
+.pineGoals>b{font:700 17px var(--serif);color:#f0d7a0;letter-spacing:2px}
+.pineGoals .btn{display:flex;align-items:center;gap:12px;min-height:44px;padding:7px 14px;text-align:left}
+.pineGoals small{margin-left:auto;font-size:12.5px;color:#cfc2ad}
 
 #qloading{display:none;position:absolute;inset:0;z-index:80;pointer-events:auto;background:#071e25b5}
 #qloading.on{display:flex;align-items:center;justify-content:center}
@@ -120649,7 +120587,7 @@ KhPosts.define('south',(()=>{
       {say:'东边晶簇地的碎晶怪越长越多，盗墓贼的头子铁钩也还在西边坑里。两个都别放过。',done:'干净利落。戴上这顶盔再往北走。',
        jobs:[
         {id:'river4',k:'kill',mobs:['shard','cboar','mingshe'],n:12,t:'击碎碎晶怪',lv:7,x:1.15,
-         packs:[[1786,991],[1730,963],[1786,928],[1842,963],[1702,907],[1674,991],[1758,1047],[1646,935],[1842,1026]]},
+         packs:[[1786,991],[1730,963],[1786,928],[1842,963],[1681,871],[1674,991],[1758,1047],[1646,935],[1842,1026]]},
         {id:'river5',k:'boss',mob:'hook',name:'铁钩',t:'击败铁钩',at:'pit',lv:7,x:2.3}],
        gift:{gold:40,gear:'head',pot:2}}]},
     {id:'arch',name:'断拱',zone:'waste',lv:[7.5,9.4],npc:{name:'阿岳',title:'守桥人',cls:'paladin',race:'kuafu',at:'npcArch'},bg:'arch',
@@ -120658,7 +120596,7 @@ KhPosts.define('south',(()=>{
       {say:'信徒在西边营地里点火，山精趁乱占了东边的路。两边都得打。',done:'火灭了，路也通了。这枚徽记拿好。',
        jobs:[
         {id:'arch1',k:'kill',mobs:['zealot','hpriest','suanyu'],n:12,t:'击退星骸信徒',lv:7,x:1.8,
-         packs:[[1050,716],[1106,716],[994,716],[1050,660],[994,660],[1106,646],[1078,765],[1141,758],[945,681]]},
+         packs:[[1050,716],[1106,716],[994,716],[1050,660],[994,660],[1106,646],[1096,759],[1141,758],[945,681]]},
         {id:'arch2',k:'kill',mobs:['xingxing','yonghe','bibi'],n:12,t:'赶走拦路山精',lv:8,x:1.8,
          packs:[[1649,615],[1705,643],[1656,678],[1698,580],[1712,706],[1600,650],[1754,608],[1761,671],[1593,587]]}],
        gift:{gold:60,gear:'g_trk_2'}},
@@ -120700,14 +120638,14 @@ KhPosts.define('south',(()=>{
        {say:'狙如跳上船咬断了缆绳！去西边桃花渡赶走它们，再替细枝采点桃花。',done:'干得好！这副手套给你，打起来顺手。',
         jobs:[
          {id:'peach1',k:'kill',mobs:['juru'],n:8,t:'猎杀狙如',lv:1,x:.35,
-         packs:[[799,651],[813,609],[792,567],[757,630],[771,686],[750,581],[764,532],[848,756]]},
+         packs:[[799,651],[813,609],[792,567],[914,620],[771,686],[750,581],[764,532],[848,756]]},
          {id:'peach2',k:'pick',icon:'herb',thing:'桃花',n:4,t:'采桃花',lv:1,x:.5,
          spots:[[1071,671],[1085,622],[1043,594],[1085,573],[1127,545],[1176,545],[1197,594]]}],
         gift:{gold:5,gear:'hands',pot:3}},
        {say:'过了河，狐鸣林的獙獙学人哭，骗走了两个孩子。领头的赤尾狌狌最坏。',done:'这下能睡个安稳觉了。换双好鞋再上路。',
         jobs:[
          {id:'peach3',k:'kill',mobs:['bibi'],n:8,t:'赶走獙獙',lv:2,x:.35,
-         packs:[[350,311],[301,290],[343,255],[315,206],[266,227],[217,248],[168,269],[224,192]]},
+         packs:[[350,311],[301,290],[355,186],[315,206],[266,227],[217,248],[168,269],[224,192]]},
          {id:'peach4',k:'boss',mob:'xingxing',name:'赤尾狌狌',t:'击败赤尾狌狌',at:'chiwei',lv:3,x:.7}],
         gift:{gold:8,gear:'feet',pot:2}}]},...waste({name:'石肩',race:'kuafu'})]
   }}
@@ -122901,7 +122839,7 @@ const SouthPosts=d=>{
     }
     const j=v.at,z=zoneOf(v,j),here=z===d.zone,out={kind:j.k,id:j.id,zone:z};
     if(j.k==='kill'){
-      const pool=here?mobs().map(u=>u.pineActor).filter(a=>!a.story&&!a.sum&&!a.rare&&j.mobs.includes(a.mob)&&!(a.claim&&a.claim!==ch.fac)&&!d.fight.safe(a)):[];
+      const pool=here?mobs().map(u=>u.pineActor).filter(a=>!a.story&&!a.sum&&!a.rare&&j.mobs.includes(a.mob)&&!(a.claim&&a.claim!==ch.fac)&&!(d.zone==='waste'&&d.fight.safe(a))):[];
       const held=pool.find(a=>a.id===lock),best=nearest(pool),a=held&&dist(p,held)<dist(p,best)+30?held:best;
       lock=a?.id||0;
       return {...out,foe:a,at:a?{x:a.x,y:a.y}:nearest(j.packs.map(q=>spot(z,q)))}
@@ -122922,7 +122860,8 @@ const SouthPosts=d=>{
   /* 走过去。打怪停在射程边上，不一头撞进怪堆。 */
   function go(id){
     if(d.voyage||d.loadingHollow||!d.nativeGame?.player.alive)return false;
-    if(id&&KhPosts.focus(CHAP,ch,id))refresh();
+    refresh();
+    if(id)KhPosts.focus(CHAP,ch,id);
     const t=target();
     if(t.kind==='end'){d.walk(d.zone==='waste'&&ch.lv>=10?'marsh':'waste','toMarsh');return true}
     if(t.zone===d.zone){
@@ -123014,7 +122953,7 @@ const SouthPosts=d=>{
     const at=KhPosts.state(CHAP,ch),first=at.i===0&&at.w===0;
     if(first&&v.phase==='offer'&&v.post.zone===d.zone&&!npcNear())return '拖动左侧摇杆，靠近'+v.post.npc.name;
     if(first&&v.phase==='work'&&!s.tips.walk&&!d.trip)return '点右上角任务可带路';
-    if(!s.tips.cast&&v.phase==='work'&&v.at.k==='kill'&&!d.trip&&!battle()){const t=target(v);if(t.foe&&dist(p,t.at)<70)return '点一下它，开打'}
+    if(!s.tips.cast&&v.phase==='work'&&v.at.k==='kill'&&!d.trip&&!battle()){const t=target(v);if(d.fight.info().target)return '点亮起的第一招';if(t.foe&&dist(p,t.at)<70)return '点一下它，开打'}
     if(idle<14||v.phase==='end'||battle())return '';
     const t=target(v);return t.zone!==d.zone||dist(p,t.at)>70?'点右上角任务，可自动带路':''
   }
@@ -125108,7 +125047,7 @@ function PineFight(d,g,K) {
     // 敌对阵营的冒险者各守一处偏僻地方，离据点和新手怪窝都远。
     const side=d.ch.fac==='seal'?'star':'seal';
     for(const [name,cls,lv,x,y] of [
-      ['猎星客','rogue',5,860,610],['逐云','hunter',6,330,725],['问矿','mage',7,1960,900],['横笛','warrior',8,1890,560],['照海','paladin',9,1330,150]
+      ['猎星客','rogue',5,735,575],['逐云','hunter',6,330,725],['问矿','mage',7,1960,900],['横笛','warrior',8,1890,560],['照海','paladin',9,1330,150]
     ]){
       const ch=newChar(side,FAC[side].races[lv%3],cls,name===d.ch.name?name+'儿':name);
       ch.lv=lv;

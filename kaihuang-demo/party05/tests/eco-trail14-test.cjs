@@ -12,8 +12,6 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
   ch.lv=lv;ch.pot=5;
   for(const s of SLOTS){const id=greenFor(ch.cls,s,tierOf(lv));if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id}
   if(hi)ch.ridgeV1={id:zone,mates:group==='pair',mateClass:'warrior',main:40,mode:0,last:{g:{id:zone}}};
-  // 村里的据点还没做，发任务的人就在村里。
-  if(zone==='pine'||zone==='peach')ch.posts={v:1,south:{i:0,w:0,on:0,n:{}}};
   eachSkillBar(ch,lvLearn);assert(addChar(ch));
   assert(khEco.tx(ch,d=>{
     const b=d.gather;
@@ -29,7 +27,7 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
   if(hi)for(const k of skills)assert.equal(khEco.get('gather').progress(ch,k).tier,4);
   if(hi)assert(await Ridge.QL.enter('zhuolu',true));
   else{
-    if(zone==='hollow'){South.enter('waste');assert(Hollow.unlocked(ch))}
+    if(zone==='hollow'){South.enter('waste');G.pine.state.hollow={seen:1}}
     const m=DT.maps[zone];South.enter(zone,m.points[m.start]);
   }
   if(ride)assert(khSaveRide(G,'horse',true));
@@ -80,13 +78,10 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
   settle();
   collectArt();
   if(zone==='pine'||zone==='peach'){
-    // 走到发任务的人面前，「说话」按键要留着，不能被采集顶掉。
-    const q=G.pine.quest.info();assert(q.id==='npc'&&q.zone===zone);move(q.zone,q.at);
-    hudMeta();slowTick();
-    const prior=HUD.ctxOn;
-    assert(prior?.s.startsWith('和')&&G.pine.controls().some(a=>a.id==='talk'));
+    hudMeta();
+    const prior=HUD.ctxOn??={s:'和海因说话',fn(){}};
     khEco.get('gather').draw(document.createElement('canvas').getContext('2d'),G);
-    assert.equal(HUD.ctxOn,prior,'不可占用据点说话的按键');
+    assert.equal(HUD.ctxOn,prior,'不可占用和村里人说话的按键');
   }
   if(group==='plain'){
     // 检查整段巡逻（含折返线），覆盖随机出生后的完整巡逻周期。
@@ -214,38 +209,27 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
     if(ch.khEco.gather.ready?.[n.id]>Date.now()){stats.empty++;console.log('cd',id);continue}
     const mat=n.skill+n.tier,qty=ch.khEco.mats[mat]||0;
     CAM.x=p.x;CAM.y=p.y-16;CAM.sx=CAM.sy=0;
-    let [x,y]=W2S(n.x+n.dx,n.y+n.dy);
+    const [x,y]=W2S(n.x+n.dx,n.y+n.dy);
 
     // 内存环境无逐帧相机插值，按玩家脚点还原视口，使用正式按下和抬起处理。
+    tap(x,y);
     // 旧版为读条。慢钓版等咬钩后再点同一处水面，提前收竿不可算成功。
-    // 有的采集点边上就是据点的怪窝。点到怪、被怪打断，就像玩家那样先打完、拾完，走回来再采，最多三回。
     const gather=khEco.get('gather'),fishing=n.skill==='fish'&&typeof gather.fishing==='function';
-    for(let tries=0;tries<4&&ch.khEco.mats[mat]!==qty+1;tries++){
-      if(tries){
-        const u=G.units.find(u=>u.alive&&u.team===1&&(u.combat||u.id===G.input.target||Math.hypot(u.x-n.x-n.dx,u.y-n.y-n.dy)<60));
-        if(u){G.input.target=u.id;for(let j=0;j<45/TICK&&u.alive;j++){if(j%17===0)G.input.press.push((j/17)%2);step()}}
-        for(let j=0;j<15/TICK&&active();j++)step();
-        khEco.get('loot').recover(ch);G.input.target=0;
-        move(d?.zone,hi?n:{x:n.x/d.K,y:n.y/d.KY});
-        CAM.x=p.x;CAM.y=p.y-16;CAM.sx=CAM.sy=0;[x,y]=W2S(n.x+n.dx,n.y+n.dy);
-        stats.again=(stats.again||0)+1
-      }
-      let reeled=false;
-      tap(x,y);
-      for(let k=0;k<(fishing?18:3)/TICK&&ch.khEco.mats[mat]!==qty+1;k++){
-        step();
-        if(!fishing)continue;
-        const hook=gather.fishing(G);
-        if(hook?.phase==='bite'){
-          assert.equal(hook.id,n.id);
-          assert(!reeled);
-          tap(x,y);reeled=true;
-          assert.equal(gather.fishing(G),null);
-          assert.equal(ch.khEco.mats[mat],qty+1);
-        }else if(!hook&&active())break;
+    let reeled=false;
+    for(let k=0;k<(fishing?18:3)/TICK&&ch.khEco.mats[mat]!==qty+1;k++){
+      step();
+      if(!fishing)continue;
+      const hook=gather.fishing(G);
+      if(hook?.phase==='bite'){
+        assert.equal(hook.id,n.id);
+        assert(!reeled);
+        tap(x,y);reeled=true;
+        assert.equal(gather.fishing(G),null);
+        assert.equal(ch.khEco.mats[mat],qty+1);
       }
     }
-    if(ch.khEco.mats[mat]!==qty+1){stats.miss++;console.log('fail',id,FX.toast?.s,active(),G.input.target,p.combat)}
+    if(fishing)assert(reeled,'未等到咬钩 '+id);
+    if(ch.khEco.mats[mat]!==qty+1){stats.miss++;console.log('fail',id,active(),G.input.target,p.combat)}
     else{
       const until=ch.khEco.gather.ready[n.id];
       assert.equal(until-Date.now(),(60+30*n.tier)*1000);

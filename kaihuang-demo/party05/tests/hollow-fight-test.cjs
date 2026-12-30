@@ -20,7 +20,8 @@ async function suite({fac,cls}){
     if(d)PineField.detach(d);
     assert(DT.free('hollow',x,y),'不可行走的测试起点 '+x+','+y);
     d={headless:true,seed:488,zone:'hollow',ch,p:{x,y,hp:charStats(ch).hpMax},state:{seconds:0,pins:{},story:s,hollow:h},
-      story:{tick:noop,info:()=>({}),event:k=>assert(!['kill','wildXP'].includes(k),'地下击杀污染主线')},
+      quest:{tick:noop,info:()=>({}),packs:()=>[],prey:()=>null,holding:()=>false,quarry:()=>'',refuge:()=>false,passed:()=>false,casted:noop,leveled:noop,
+        kill:a=>assert(a.story,'地下击杀算进了地面任务')},
       anim:0,t:0,road:[],mode:2,prevLv:ch.lv,fresh:0,statsDue:0,saveIn:0,save:noop,stop:noop,toast:noop,fx:noop};
     PineField.attach(d);g=d.nativeGame;
     d.fight.enter();PineField.ready(d);
