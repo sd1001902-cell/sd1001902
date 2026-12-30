@@ -1,6 +1,6 @@
 {
-"title": "全面测试 ui1-k2,asset-w2,field3-b2",
-"shards": 3,
+"title": "全面测试 social-v1,perf-a6",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,202 +8,203 @@
 },
 "tasks": [
 {
-"name": "ui1-k2__c_char",
+"name": "social-v1__flagseal",
 "kind": "py",
-"file": "ui1-k2/crawl.py",
+"file": "social-v1/v.py",
 "args": [
-"char",
-"old",
-"844",
-"390",
-"2",
-"2"
+"flag",
+"seal"
 ],
-"sec": 480,
-"env": {
-"KH_LIM": "620",
-"KH_JOB": "ui1-k2"
-},
-"ver": "n"
-},
-{
-"name": "ui1-k2__c_tal",
-"kind": "py",
-"file": "ui1-k2/crawl.py",
-"args": [
-"tal",
-"old",
-"844",
-"390",
-"1",
-"2"
-],
-"sec": 130,
-"env": {
-"KH_LIM": "260",
-"KH_JOB": "ui1-k2"
-},
-"ver": "n"
-},
-{
-"name": "asset-w2__feeta",
-"kind": "py",
-"file": "asset-w2/snd3.py",
-"args": [
-"feet",
-"a"
-],
-"sec": 130,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w2"
+"KH_JOB": "social-v1"
 }
 },
 {
-"name": "asset-w2__feetb",
+"name": "social-v1__flagstar",
 "kind": "py",
-"file": "asset-w2/snd3.py",
+"file": "social-v1/v.py",
 "args": [
-"feet",
-"b"
+"flag",
+"star"
 ],
-"sec": 170,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w2"
+"KH_JOB": "social-v1"
 }
 },
 {
-"name": "asset-w2__glide",
+"name": "social-v1__streetseal",
 "kind": "py",
-"file": "asset-w2/fx2.py",
+"file": "social-v1/v.py",
 "args": [
-"glide"
+"street",
+"seal"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w2"
+"KH_JOB": "social-v1"
 }
 },
 {
-"name": "asset-w2__alarm1",
+"name": "social-v1__streetstar",
 "kind": "py",
-"file": "asset-w2/fx2.py",
+"file": "social-v1/v.py",
 "args": [
-"alarm",
-"youdu",
-"0",
-"1",
-"60"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-w2"
-}
-},
-{
-"name": "asset-w2__alarm2",
-"kind": "py",
-"file": "asset-w2/fx2.py",
-"args": [
-"alarm",
-"night",
-"0",
-"1",
-"60"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-w2"
-}
-},
-{
-"name": "asset-w2__latwk-n",
-"kind": "py",
-"file": "asset-w2/lat.py",
-"args": [
-"night",
-"1",
-"0",
-"webkit"
-],
-"sec": 150,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-w2"
-}
-},
-{
-"name": "asset-w2__latwk-y",
-"kind": "py",
-"file": "asset-w2/lat.py",
-"args": [
-"youdu",
-"1",
-"0",
-"webkit"
+"street",
+"star"
 ],
 "sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "social-v1"
+}
+},
+{
+"name": "social-v1__hud",
+"kind": "py",
+"file": "social-v1/v.py",
+"args": [
+"hud",
+"seal"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "social-v1"
+}
+},
+{
+"name": "social-v1__qa",
+"kind": "py",
+"file": "social-v1/v.py",
+"args": [
+"qa",
+"seal"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "social-v1"
+}
+},
+{
+"name": "social-v1__oldname",
+"kind": "py",
+"file": "social-v1/v.py",
+"args": [
+"oldname",
+"seal"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "social-v1"
+}
+},
+{
+"name": "social-v1__spam",
+"kind": "py",
+"file": "social-v1/v.py",
+"args": [
+"spam",
+"seal"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "social-v1"
+}
+},
+{
+"name": "social-v1__party",
+"kind": "py",
+"file": "social-v1/v.py",
+"args": [
+"party",
+"seal"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "social-v1"
+}
+},
+{
+"name": "social-v1__perf",
+"kind": "py",
+"file": "social-v1/v.py",
+"args": [
+"perf",
+"seal"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "social-v1"
+}
+},
+{
+"name": "social-v1__snd",
+"kind": "py",
+"file": "social-v1/v.py",
+"args": [
+"snd",
+"seal"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "social-v1"
+}
+},
+{
+"name": "social-v1__wksmall",
+"kind": "py",
+"file": "social-v1/s.py",
+"args": [
+"small",
+844,
+390,
+"seal",
+"wk"
+],
+"sec": 100,
 "webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w2"
+"KH_JOB": "social-v1"
 }
 },
 {
-"name": "field3-b2__c_youshan",
+"name": "perf-a6__r_b",
 "kind": "py",
-"file": "field3-b2/contrast.py",
+"file": "perf-a6/retry.py",
 "args": [
-"youshan"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-b2"
-}
-},
-{
-"name": "field3-b2__c_zhuolu",
-"kind": "py",
-"file": "field3-b2/contrast.py",
-"args": [
+"slow",
 "zhuolu"
 ],
-"sec": 55,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-b2"
+"KH_JOB": "perf-a6"
 }
 },
 {
-"name": "field3-b2__c_marsh",
+"name": "perf-a6__r_d",
 "kind": "py",
-"file": "field3-b2/contrast.py",
+"file": "perf-a6/retry.py",
 "args": [
-"marsh"
+"slow",
+"ks_liubo"
 ],
-"sec": 55,
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-b2"
-}
-},
-{
-"name": "field3-b2__c_waste",
-"kind": "py",
-"file": "field3-b2/contrast.py",
-"args": [
-"waste"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-b2"
+"KH_JOB": "perf-a6"
 }
 }
 ]
