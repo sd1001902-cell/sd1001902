@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "snapshot": "28a51b27",
+  "snapshot": "f24f7957",
   "tasks": [
     {
       "id": "field14",
@@ -347,8 +347,249 @@
       "tests": "修复时装防具叠绘与入口，专项与 Edge 试穿通过",
       "merged": "28a51b27616f51bfef21b8c13a32646d50b36f69",
       "resolution": "aa3fc98c 已合入主线，270 项回归通过，临时女法师同款装备与时装叠帽复现及修复确认。五种视口双向切换 30 次通过。"
+    },
+    {
+      "id": "eco30",
+      "owner": "总控",
+      "status": "待整合",
+      "title": "统一经济交易、物料与存档规则，接入与复验各组成果，禁止正式发布",
+      "branch": "codex/kh-economy-1230",
+      "base": "04f9709d98a97de23b46fb08e2fae89505f96a4c",
+      "ref": "f24f79578250b9382214b1223c285a3ebfecb92c",
+      "scope": [
+        "src/game.js",
+        "src/economy/core.js",
+        "src/economy/menu.js",
+        "src/economy/scene.js",
+        "src/save/local.js",
+        "src/save/validate.js",
+        "src/ui/city.js",
+        "src/ui/character.js",
+        "tests/economy-core-test.cjs",
+        "@economy",
+        "@save",
+        "@port-18500",
+        "src/render/battle.js",
+        "src/economy/registry.js",
+        "chapters/south/nativeField.js",
+        "src/styles/character.css",
+        "tests/eco-integration-test.cjs",
+        "@eco-verification",
+        "@eco-alternate",
+        "@port-18512",
+        "chapters/south/nativeRender.js",
+        "tests/ridge-quests.cjs",
+        "tests/live-youdu-test.cjs"
+      ],
+      "note": "本地整合通过，未合入主线，未发布。分组交付和总控微调见 ECONOMY-RESULTS.md。",
+      "updated": "2026-12-30T04:46:29.926Z",
+      "tests": "05 9ca4247884e1，整套 284 项、主线旧档、179 点采集、43 项战利品和 Edge 触控"
+    },
+    {
+      "id": "eco30-market",
+      "owner": "拍卖行",
+      "status": "待整合",
+      "title": "模拟玩家供需、出售、竞拍、一口价、手续费、流拍退回、离线结算、记录、界面",
+      "branch": "codex/kh-eco30-market",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "9d6f5a69e988a7efe9f7aebc1ad1a0a5b0ee7187",
+      "scope": [
+        "src/economy/market.js",
+        "src/economy/market",
+        "tests/eco-market-test.cjs",
+        "@port-18501"
+      ],
+      "note": "按源码整合重建，联调采集材料、图标和音效，复验全套、实体手机与长期平衡。未推送部署。",
+      "updated": "2026-12-30T04:34:23.458Z",
+      "tests": "构建 6537555c9595、正式入口拍卖专项、六项原回归和 Edge 两城触控通过。跨日、回拨、满包、回滚、分段和十年离线已验。"
+    },
+    {
+      "id": "eco30-gather",
+      "owner": "采集组",
+      "status": "待整合",
+      "title": "五门双选、熟练度、交互、剥皮、材料包、材料消耗与界面，独立样例点只用于测试",
+      "branch": "codex/kh-eco30-gather",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "cf13e5dbb6a693701ae52bd8313bdf3d2d488dc9",
+      "scope": [
+        "src/economy/gather.js",
+        "src/economy/gather",
+        "tests/eco-gather-test.cjs",
+        "@port-18502"
+      ],
+      "note": "详见 team/eco/gather.md。整合保留战利品组南境输入修正，复验正式点位和剥皮、手机与全量回归。未推送发布。",
+      "updated": "2026-12-30T04:41:00.011Z",
+      "tests": "构建 89d150cd86b8、采集专项、九个原回归和 Edge 四种横屏复测通过。"
+    },
+    {
+      "id": "eco30-loot",
+      "owner": "战利品组",
+      "status": "待整合",
+      "title": "正式击杀、可见尸体、战利品窗口、一键附近、自动拾取、首领和剥皮对接",
+      "branch": "codex/kh-eco30-loot",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "514495091108d1f35450abc098c5d14e2de03cfa",
+      "scope": [
+        "src/economy/loot.js",
+        "src/economy/loot",
+        "tests/eco-loot-test.cjs",
+        "@port-18503",
+        "src/player/character.js",
+        "src/gear/drops.js",
+        "src/gear/distribution.js",
+        "src/core/main.js",
+        "chapters/south/nativeFight.js",
+        "chapters/south/skirmish.js"
+      ],
+      "note": "详见 eco/loot.md。总控合入后联调采集剥皮、尸体美术和音效，复验实体小屏与完整回归。未推送、未发布。",
+      "updated": "2026-12-30T04:34:26.735Z",
+      "tests": "构建 9453b865a9be，战利品专项含空对象读档精英、16 个原回归、六职业 72 次精英存取、Edge 横屏触摸收取通过。"
+    },
+    {
+      "id": "eco30-field14",
+      "owner": "野外甲",
+      "status": "待整合",
+      "title": "第一章南境、地下、第四章涿鹿地表细节与生态采集点",
+      "branch": "codex/kh-eco30-field14",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "c05d048e525f25110da5baed8ec0adc77f4dd4cd",
+      "scope": [
+        "src/economy/field14.js",
+        "src/economy/field14",
+        "tests/eco-field14-test.cjs",
+        "@port-18504"
+      ],
+      "note": "公共输入待修。南境四图先行走，采集点击0/4，内存调序后4/4。见交接 field14.md，协调合入拾取、采集和美术后联测。",
+      "updated": "2026-12-30T04:29:56.430Z",
+      "tests": "构建、专项和14个相关回归通过，111点246路线21钓位，涿鹿18区巡骑254570点零遗漏，隔离Edge八景实拍。"
+    },
+    {
+      "id": "eco30-field23",
+      "owner": "野外乙",
+      "status": "待整合",
+      "title": "第二章青岚泽含水下、第三章幽都山含云上，细节和生态采集点",
+      "branch": "codex/kh-eco30-field23",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "ad85a6b59340388d2d5e22958ccb1e9ac58ffaf7",
+      "scope": [
+        "src/economy/field23.js",
+        "src/economy/field23",
+        "tests/eco-field23-test.cjs",
+        "@port-18505"
+      ],
+      "note": "整合采集、美术与战利品后复验岸边点按、战斗中断、材料冷却、手机和全套回归，详见 team/eco/field23.md",
+      "updated": "2026-12-30T04:31:22.141Z",
+      "tests": "构建一致，68 点寻路与 46 视角专项、旅程、云上、两条雪山线、镜头与操作 7 项通过，离线 Chrome 捎信御风及回信埠读档通过"
+    },
+    {
+      "id": "eco30-sea",
+      "owner": "秘境甲",
+      "status": "待整合",
+      "title": "凶水泽、黑水玄宫、流波海墟正式秘境细节与生态氛围",
+      "branch": "codex/kh-eco30-sea",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "a2eb9bf319bad7468b2f44ef4bd2c5debed404f0",
+      "scope": [
+        "src/economy/sea.js",
+        "src/economy/sea",
+        "tests/eco-sea-test.cjs",
+        "@port-18506"
+      ],
+      "note": "总控按源码整合重建并汇总四档，联测掉落与交互、低端真机及全套回归。详见team/eco/sea.md。",
+      "updated": "2026-12-30T04:29:16.489Z",
+      "tests": "构建校验、40地标潮汐与预警专项、六项正式回归、离线Chrome五图寻路接管切图退款均通过。三层三图全自动100%结算。"
+    },
+    {
+      "id": "eco30-north",
+      "owner": "秘境乙",
+      "status": "待整合",
+      "title": "北极天柜、星陨遗迹正式秘境细节与生态氛围",
+      "branch": "codex/kh-eco30-north",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "3639c1650bc64b8a74c54789a6ab74a25e434452",
+      "scope": [
+        "src/economy/north.js",
+        "src/economy/north",
+        "tests/eco-north-test.cjs",
+        "@port-18507"
+      ],
+      "note": "总控合并源码与测试后重建，检查拾取和预警叠层，补全套回归与手机真机性能。详见 docs/kaihuang/team/eco/north.md",
+      "updated": "2026-12-30T04:25:50.315Z",
+      "tests": "构建和205处专项通过，正式五图实战、95场首领、加载、水域、团灭通过，Edge双尺寸31张复查，两图三王各一次且镇压100%"
+    },
+    {
+      "id": "eco30-art",
+      "owner": "美术组",
+      "status": "待整合",
+      "title": "五类采集物、物料图标、采集动作、怪物与首领尸体和掉落光效",
+      "branch": "codex/kh-eco30-art",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "afacce6565b20bf4613f2bc5cd122b4ed341ea20",
+      "scope": [
+        "src/economy/art.js",
+        "src/economy/art",
+        "tests/eco-art-test.cjs",
+        "@port-18508"
+      ],
+      "note": "七参按档次，建议第八参传 mob 或 {mob,dir}。待联调实际拾取、节点和手机性能，不发布。",
+      "updated": "2026-12-30T04:27:36.492Z",
+      "tests": "构建 4d7af50328e2、20 物料、600 帧工具、206 形态、预警/战斗及 Edge 两档横屏临时消费者通过"
+    },
+    {
+      "id": "eco30-sound",
+      "owner": "音效组",
+      "status": "待整合",
+      "title": "原创短音效，采集、摸尸、交易和流拍提示，跟随音效开关与音量",
+      "branch": "codex/kh-eco30-sound",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "f1b2e8e9e2ced02e818d0eba1fd5b43a24cf7ec9",
+      "scope": [
+        "src/economy/sound.js",
+        "src/economy/sound",
+        "tests/eco-sound-test.cjs",
+        "@port-18509"
+      ],
+      "note": "九键就绪。请总控合并采集、战利品、拍卖行后按成功结果调用，复验批量结算、奖励音防重、真机外放及全量回归。未发布。",
+      "updated": "2026-12-30T04:23:36.984Z",
+      "tests": "入口 26c20a47d813 构建校验、音效专项和原回归 6/6 通过，离线 Edge 九种音色、滑杆 100%、50%、0% 实测通过。"
+    },
+    {
+      "id": "eco30-places",
+      "owner": "城镇战场",
+      "status": "待整合",
+      "title": "两座主城、战场与竞技场场景细节，主城市场氛围与指引",
+      "branch": "codex/kh-eco30-places",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "1bdfa4c94b8fc3a20df990bac938a463336fac8d",
+      "scope": [
+        "src/economy/places.js",
+        "src/economy/places",
+        "tests/eco-places-test.cjs",
+        "@port-18510"
+      ],
+      "note": "总控联调市集与拾取，统一构建回归，实体手机待验",
+      "updated": "2026-12-30T04:26:04.282Z",
+      "tests": "构建复核、四项回归、双城触屏、竞技场战场地表通过"
+    },
+    {
+      "id": "eco30-raidmap",
+      "owner": "副本团本",
+      "status": "待整合",
+      "title": "五个普通副本和所有团本地图精修，不改机关、分装与数值",
+      "branch": "codex/kh-eco30-raidmap",
+      "base": "d58f9944b2d0f96d429330ca74ae5bf5675e33c0",
+      "ref": "c2236aad9941bb5d7c35c23c55a1fc70a961cfb1",
+      "scope": [
+        "src/economy/raidmap.js",
+        "src/economy/raidmap",
+        "tests/eco-raidmap-test.cjs",
+        "@port-18511"
+      ],
+      "note": "五座普通副本和三团本绘制。独立构建 d5f61e1d366a，仅本地候选，待总控整合全量复验和手机观察。",
+      "updated": "2026-12-30T04:25:18.899Z",
+      "tests": "构建校验和五项专项通过，104 个正式分区和 15 个备用分区、五人本通关、团本路线与地标，Edge 14 处取样无异常。"
     }
   ],
-  "build": "bf216cd1fd0c",
-  "integration": "codex/kh-style-tabs"
+  "build": "9ca4247884e1",
+  "integration": "codex/kh-economy-1230"
 }

@@ -5,18 +5,20 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`cdc49ef9`](https://github.com/sd1001902-cell/sd1001902/commit/cdc49ef943a72230d7108abe7b2f067cde00f380)。05 入口最近改动 [`cdc49ef9`](https://github.com/sd1001902-cell/sd1001902/commit/cdc49ef943a72230d7108abe7b2f067cde00f380)，文件哈希 `4e72681a9ffbf7a6b62a697562c1ce33c12ed658`。
+最近游戏提交 2026-12-30 · [`f24f7957`](https://github.com/sd1001902-cell/sd1001902/commit/f24f79578250b9382214b1223c285a3ebfecb92c)。05 入口最近改动 [`f24f7957`](https://github.com/sd1001902-cell/sd1001902/commit/f24f79578250b9382214b1223c285a3ebfecb92c)，文件哈希 `79477efe762a097860a2ef46eb285aa93a281bf7`。
 
-05 源码共 635 个文件（含图片），按目录列出数量。
+05 源码共 665 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 36](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 30](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 36](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 用户说第一版手感不对，要拖到那只怪身上放手。黄线从自己身上拉出来，线头准星跟着拇指走，压到哪只怪哪只亮，松手对它出招并锁住，手指真拖到怪身上也认；只动操作和画面。
+本次设计记录 · 双城接入模拟拍卖、五选二副职和材料包。新增尸体领取与补领，复用首领分装和限时结算。场景装饰与 179 处采集点兼容旧档。
 <!-- /kh:auto -->
 
 ## 市集与探索 · 独立候选
 
 2026-12-30 已确认[经济、采集、摸尸及全图规则](team/ECONOMY.md)。首期单机模拟玩家交易，每角色五门采集选两门，提供材料消耗，完整制造留到下一阶段。装备与绑定物不交易。`src/economy/core.js` 统一 20 种材料和金币、药水的原子保存，`scene.js` 统一场景绘制、点击与计时。主城商人和南境独立输入分别在 `src/ui/character.js` 和 `chapters/south/nativeField.js`。死亡计功、拾取实物，保留原有掷点、周锁、限时与保底。
+
+主城找军需官或货郎。`src/economy/market.js` 管理每角色模拟交易，15 分钟补货、30 分钟截拍、卖方手续费 5%（至少留 1 金）。`gather.js` 管五门、熟练度、材料包和换药，`field14.js` 与 `field23.js` 提供 179 个固定站位，剥皮来自已领野兽。`loot.js` 管现场归属、待领和短时残影。手动与基础自动可摸尸、收附近，全自动随击杀领取。首领复用原分装，秘境不增奖励。时间回拨提示恢复时间，金币上限时保留订单。[完整参数与整合验收](team/ECONOMY-RESULTS.md)。
 
 ## 人物与时装 · 2026-12-30
 
