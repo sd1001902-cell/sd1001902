@@ -1,26 +1,116 @@
 {
-"title": "全面测试 five-s6",
-"shards": 6,
+"title": "全面测试 five-s7",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"five-s6_me": {
+"five-s7_me": {
 "ref": "f9229d2a8b74cd9dda49265ac7d96310001f4c46"
 },
-"five-s6_base": {
+"five-s7_base": {
 "ref": "4f963ab2d9ed098293a0111e4e4f3b8d7b1c2255"
 }
 },
 "tasks": [
 {
-"name": "five-s6__liubo_warrior0_u0_01",
+"name": "five-s7__tiangui_paladin0_u0_06",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"paladin:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__liubo_warlock0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "liubo",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__tiangui_mage0_u0_06",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"mage:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xuangong_hunter0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"hunter:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xuangong_warlock0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"warlock:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__tiangui_hunter0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"hunter:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__tiangui_warrior0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
 "warrior:0",
 "1",
 "5",
@@ -29,14 +119,14 @@
 "sec": 330
 },
 {
-"name": "five-s6__xiong_mage0_u0_01",
+"name": "five-s7__xiong_hunter0_u0_01",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "xiong",
-"mage:0",
+"hunter:0",
 "1",
 "5",
 "--up=0"
@@ -44,14 +134,14 @@
 "sec": 330
 },
 {
-"name": "five-s6__ruins_warlock0_u0_01",
+"name": "five-s7__tiangui_paladin0_u0_01",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"ruins",
-"warlock:0",
+"tiangui",
+"paladin:0",
 "1",
 "5",
 "--up=0"
@@ -59,13 +149,13 @@
 "sec": 330
 },
 {
-"name": "five-s6__xiong_mage0_u0_06",
+"name": "five-s7__xuangong_mage0_u0_06",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"xiong",
+"xuangong",
 "mage:0",
 "6",
 "5",
@@ -74,14 +164,14 @@
 "sec": 330
 },
 {
-"name": "five-s6__ruins_priest0_u0_01",
+"name": "five-s7__xiong_warrior0_u0_01",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"ruins",
-"priest:0",
+"xiong",
+"warrior:0",
 "1",
 "5",
 "--up=0"
@@ -89,13 +179,163 @@
 "sec": 330
 },
 {
-"name": "five-s6__xuangong_warrior0_u0_06",
+"name": "five-s7__tiangui_warlock0_u0_06",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xuangong_warrior0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "xuangong",
+"warrior:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__liubo_paladin0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"paladin:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__ruins_warrior0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"warrior:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__liubo_hunter0_u0_06",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"hunter:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__liubo_hunter0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"hunter:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xuangong_rogue0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"rogue:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xiong_warlock0_u0_06",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__tiangui_priest0_u0_06",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"priest:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__liubo_rogue0_u0_06",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"rogue:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__ruins_warrior0_u0_06",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
 "warrior:0",
 "6",
 "5",
@@ -104,14 +344,29 @@
 "sec": 330
 },
 {
-"name": "five-s6__ruins_paladin0_u0_01",
+"name": "five-s7__xuangong_paladin0_u0_06",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"paladin:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__ruins_hunter0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "ruins",
-"paladin:0",
+"hunter:0",
 "1",
 "5",
 "--up=0"
@@ -119,28 +374,43 @@
 "sec": 330
 },
 {
-"name": "five-s6__xiong_priest0_u0_01",
+"name": "five-s7__ruins_warlock0_u0_06",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__liubo_mage0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"mage:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xiong_rogue0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "xiong",
-"priest:0",
-"1",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__ruins_rogue0_u0_01",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"ruins",
 "rogue:0",
 "1",
 "5",
@@ -149,13 +419,43 @@
 "sec": 330
 },
 {
-"name": "five-s6__liubo_warrior0_u0_06",
+"name": "five-s7__xuangong_warlock0_u0_06",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"liubo",
+"xuangong",
+"warlock:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__tiangui_priest0_u0_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"priest:0",
+"1",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__tiangui_warrior0_u0_06",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
 "warrior:0",
 "6",
 "5",
@@ -164,148 +464,13 @@
 "sec": 330
 },
 {
-"name": "five-s6__tiangui_warlock0_u0_01",
+"name": "five-s7__tiangui_hunter0_u0_06",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "tiangui",
-"warlock:0",
-"1",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__xiong_priest0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"xiong",
-"priest:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__xiong_paladin0_u0_01",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"xiong",
-"paladin:0",
-"1",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__xiong_warlock0_u0_01",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"xiong",
-"warlock:0",
-"1",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__xuangong_priest0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"xuangong",
-"priest:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__xuangong_mage0_u0_01",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"xuangong",
-"mage:0",
-"1",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__ruins_priest0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"ruins",
-"priest:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__ruins_paladin0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"ruins",
-"paladin:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__tiangui_mage0_u0_01",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"tiangui",
-"mage:0",
-"1",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__xuangong_hunter0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"xuangong",
 "hunter:0",
 "6",
 "5",
@@ -314,59 +479,14 @@
 "sec": 330
 },
 {
-"name": "five-s6__liubo_mage0_u0_06",
+"name": "five-s7__xiong_warrior0_u0_06",
 "kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"liubo",
-"mage:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__ruins_mage0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"ruins",
-"mage:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__tiangui_rogue0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"tiangui",
-"rogue:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__xiong_rogue0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "xiong",
-"rogue:0",
+"warrior:0",
 "6",
 "5",
 "--up=0"
@@ -374,73 +494,13 @@
 "sec": 330
 },
 {
-"name": "five-s6__xiong_hunter0_u0_06",
+"name": "five-s7__xuangong_priest0_u0_01",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"xiong",
-"hunter:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__liubo_rogue0_u0_01",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"liubo",
-"rogue:0",
-"1",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__ruins_rogue0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"ruins",
-"rogue:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__ruins_hunter0_u0_06",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"ruins",
-"hunter:0",
-"6",
-"5",
-"--up=0"
-],
-"sec": 330
-},
-{
-"name": "five-s6__liubo_priest0_u0_01",
-"kind": "cmd",
-"ver": "five-s6_me",
-"file": "five-atlas-sim.cjs",
-"args": [
-"index.html",
-"liubo",
+"xuangong",
 "priest:0",
 "1",
 "5",
@@ -449,14 +509,14 @@
 "sec": 330
 },
 {
-"name": "five-s6__tiangui_rogue0_u0_01",
+"name": "five-s7__ruins_mage0_u0_01",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"tiangui",
-"rogue:0",
+"ruins",
+"mage:0",
 "1",
 "5",
 "--up=0"
@@ -464,77 +524,242 @@
 "sec": 330
 },
 {
-"name": "five-s6__xuangong_paladin0_u0_01",
+"name": "five-s7__xiong_paladin0_u0_06",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"paladin:0",
+"6",
+"5",
+"--up=0"
+],
+"sec": 330
+},
+{
+"name": "five-s7__ruins_warrior0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"warrior:0",
+"1",
+"5",
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__ruins_priest0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"priest:0",
+"1",
+"5",
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__ruins_mage0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"ruins",
+"mage:0",
+"1",
+"5",
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xiong_warrior0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"warrior:0",
+"1",
+"5",
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xiong_priest0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"priest:0",
+"1",
+"5",
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xiong_mage0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xiong",
+"mage:0",
+"1",
+"5",
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xuangong_warrior0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "xuangong",
-"paladin:0",
+"warrior:0",
 "1",
 "5",
-"--up=0"
+"--up=2"
 ],
 "sec": 330
 },
 {
-"name": "five-s6__liubo_priest0_u0_06",
+"name": "five-s7__xuangong_priest0_u2_01",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"priest:0",
+"1",
+"5",
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__xuangong_mage0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"xuangong",
+"mage:0",
+"1",
+"5",
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__liubo_warrior0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"liubo",
+"warrior:0",
+"1",
+"5",
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__liubo_priest0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "liubo",
 "priest:0",
-"6",
+"1",
 "5",
-"--up=0"
+"--up=2"
 ],
 "sec": 330
 },
 {
-"name": "five-s6__liubo_paladin0_u0_06",
+"name": "five-s7__liubo_mage0_u2_01",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
 "liubo",
-"paladin:0",
-"6",
+"mage:0",
+"1",
 "5",
-"--up=0"
+"--up=2"
 ],
 "sec": 330
 },
 {
-"name": "five-s6__xuangong_rogue0_u0_06",
+"name": "five-s7__tiangui_warrior0_u2_01",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"xuangong",
-"rogue:0",
-"6",
+"tiangui",
+"warrior:0",
+"1",
 "5",
-"--up=0"
+"--up=2"
 ],
 "sec": 330
 },
 {
-"name": "five-s6__liubo_warlock0_u0_06",
+"name": "five-s7__tiangui_priest0_u2_01",
 "kind": "cmd",
-"ver": "five-s6_me",
+"ver": "five-s7_me",
 "file": "five-atlas-sim.cjs",
 "args": [
 "index.html",
-"liubo",
-"warlock:0",
-"6",
+"tiangui",
+"priest:0",
+"1",
 "5",
-"--up=0"
+"--up=2"
+],
+"sec": 330
+},
+{
+"name": "five-s7__tiangui_mage0_u2_01",
+"kind": "cmd",
+"ver": "five-s7_me",
+"file": "five-atlas-sim.cjs",
+"args": [
+"index.html",
+"tiangui",
+"mage:0",
+"1",
+"5",
+"--up=2"
 ],
 "sec": 330
 }
