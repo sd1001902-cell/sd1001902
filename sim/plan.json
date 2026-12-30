@@ -1,5 +1,5 @@
 {
-"title": "全面测试 feel-t2,text-c0",
+"title": "全面测试 raidmap-q5,level1-s1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,123 +8,96 @@
 },
 "tasks": [
 {
-"name": "feel-t2__ta1",
+"name": "raidmap-q5__df_youdu",
 "kind": "py",
-"file": "feel-t2/taunt.py",
+"file": "raidmap-q5/diff.py",
 "args": [
-"t_taowu",
-"tq_xiqu"
+"youdu"
 ],
-"sec": 110,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-t2"
+"KH_JOB": "raidmap-q5"
 }
 },
 {
-"name": "feel-t2__ta2",
+"name": "raidmap-q5__df_tianqing",
 "kind": "py",
-"file": "feel-t2/taunt.py",
+"file": "raidmap-q5/diff.py",
 "args": [
-"nt_count",
-"nt_king"
+"tianqing"
 ],
-"sec": 120,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-t2"
+"KH_JOB": "raidmap-q5"
 }
 },
 {
-"name": "feel-t2__st844",
+"name": "raidmap-q5__df_night",
 "kind": "py",
-"file": "feel-t2/strip.py",
+"file": "raidmap-q5/diff.py",
 "args": [
-"844",
-"390"
+"night"
 ],
-"sec": 80,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-t2"
+"KH_JOB": "raidmap-q5"
 }
 },
 {
-"name": "feel-t2__st667",
 "kind": "py",
-"file": "feel-t2/strip.py",
+"file": "level1-s1/p2.py",
+"name": "level1-s1__town_seal",
 "args": [
-"667",
-"375"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-t2"
-}
-},
-{
-"name": "text-c0__bag",
-"kind": "py",
-"file": "text-c0/tx.py",
-"args": [
-"bag,sets",
-"844",
-"390",
-"2"
+"seal",
+"hunter",
+"0",
+"B",
+"town",
+"1"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c0"
+"KH_JOB": "level1-s1"
 }
 },
 {
-"name": "text-c0__skill",
 "kind": "py",
-"file": "text-c0/tx.py",
+"file": "level1-s1/p2.py",
+"name": "level1-s1__waste1_seal",
 "args": [
-"skill",
-"844",
-"390",
-"2"
+"seal",
+"hunter",
+"0",
+"B",
+"waste1",
+"1"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c0"
+"KH_JOB": "level1-s1"
 }
 },
 {
-"name": "text-c0__tal",
 "kind": "py",
-"file": "text-c0/tx.py",
+"file": "level1-s1/p2.py",
+"name": "level1-s1__folk_star",
 "args": [
-"tal",
-"844",
-"390",
-"2"
+"star",
+"mage",
+"0",
+"A",
+"folk",
+"1"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "text-c0"
-}
-},
-{
-"name": "text-c0__set",
-"kind": "py",
-"file": "text-c0/tx.py",
-"args": [
-"set,quest,tutf,tutd,tutr,tutn",
-"844",
-"390",
-"2"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "text-c0"
+"KH_JOB": "level1-s1"
 }
 }
 ]
