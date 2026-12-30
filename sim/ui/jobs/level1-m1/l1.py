@@ -41,9 +41,9 @@ L.fight=o=>{const P=G.player;if(!P?.alive)return;
  if(o.mode===2){if(khMode(G)!==2)khSetMode(2);if(P.hp<P.hpMax*.32&&P.pot>0&&!(P.potCd>0))G.input.pot=1;return}
  const near=G.units.filter(u=>u.team===1&&u.alive&&!u.reset&&(u.combat&&(!u.pineActor||G.pine?.fight.involved(u))||u.pineActor?.story||u.qt)&&dist(u,P)<460);
  if(near.length&&!(G.pine?.trip)){const cur=near.find(u=>u.id===P.target);if(!cur){near.sort((a,b)=>dist(a,P)-dist(b,P));G.input.target=near[0].id}
-  else{const R=CLS[P.cls].auto?.melee?P.r+MELEE_R-8:CLS[P.cls].rng-30;if(dist(cur,P)-cur.r>R&&!P.cast){G.input.mx=(cur.x-P.x)/dist(cur,P);G.input.my=(cur.y-P.y)/dist(cur,P);L.push=1}else if(L.push){G.input.mx=G.input.my=0;L.push=0}
-   for(let i=0;i<SK_SLOTS;i++){const id=G.bar[i];if(id&&P.sk[i]&&SK[id].tg==='enemy'&&!(P.cds[id]>0)&&!P.cast&&!(P.gcd>0)&&P.res>=khSkillCost(G,P,id)){G.input.press.push(i);break}}}}
- else if(L.push){G.input.mx=G.input.my=0;L.push=0}
+  else{const R=CLS[P.cls].auto?.melee?P.r+MELEE_R-8:CLS[P.cls].rng-30;if(dist(cur,P)-cur.r>R&&!P.cast){G.input.mx=(cur.x-P.x)/dist(cur,P);G.input.my=(cur.y-P.y)/dist(cur,P);JOY.on=true;JOY.id=77;L.push=1}else if(L.push){JOY.on=false;G.input.mx=G.input.my=0;L.push=0}
+   for(let i=0;i<SK_SLOTS;i++){const id=G.bar[i];if(id&&P.sk[i]&&SK[id].tg==='enemy'&&!(P.cds[id]>0)&&!P.cast&&!(P.gcd>0)&&P.res>=khSkillCost(G,P,id)&&dist(cur,P)-cur.r<=(SK[id].range||90)){G.input.press.push(i);break}}}}
+ else if(L.push){JOY.on=false;G.input.mx=G.input.my=0;L.push=0}
  if(P.hp<P.hpMax*.4&&P.pot>0&&!(P.potCd>0))G.input.pot=1};
 L.tapTrack=()=>{const x=LW-SAFE.r-70,y=HUD.map.y+HUD.map.h+16;window.__pt('down',7,x,y);window.__pt('up',7,x,y);return 1};
 L.tapCtx=()=>{const b=HUD.ctx;if(!HUD.ctxOn)return 0;const x=b.x+b.w/2,y=b.y+b.h/2;window.__pt('down',8,x,y);window.__pt('up',8,x,y);return 1};

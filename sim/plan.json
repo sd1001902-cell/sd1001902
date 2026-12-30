@@ -1,5 +1,5 @@
 {
-"title": "全面测试 pad-t0,asset-n3",
+"title": "全面测试 mobs-rta,level1-m1,ks-u3",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,78 +8,230 @@
 },
 "tasks": [
 {
-"name": "pad-t0__menu_1180",
+"name": "mobs-rta__tq_xiqu",
 "kind": "py",
-"file": "pad-t0/pair.py",
+"file": "mobs-rta/boss.py",
 "args": [
+"tianqing",
+"tq_xiqu",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rta"
+}
+},
+{
+"name": "mobs-rta__tq_kunpeng",
+"kind": "py",
+"file": "mobs-rta/boss.py",
+"args": [
+"tianqing",
+"tq_kunpeng",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rta"
+}
+},
+{
+"name": "mobs-rta__tq_xiangliu",
+"kind": "py",
+"file": "mobs-rta/boss.py",
+"args": [
+"tianqing",
+"tq_xiangliu",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rta"
+}
+},
+{
+"name": "mobs-rta__tq_chen",
+"kind": "py",
+"file": "mobs-rta/boss.py",
+"args": [
+"tianqing",
+"tq_chen",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rta"
+}
+},
+{
+"kind": "py",
+"file": "level1-m1/p6.py",
+"name": "level1-m1__worldseal",
+"args": [
+"world",
+"seal"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-m1"
+}
+},
+{
+"kind": "py",
+"file": "level1-m1/p6.py",
+"name": "level1-m1__regionseal",
+"args": [
+"region",
+"seal"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-m1"
+}
+},
+{
+"kind": "py",
+"file": "level1-m1/p6.py",
+"name": "level1-m1__gatesstar",
+"args": [
+"gates",
+"star"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-m1"
+}
+},
+{
+"kind": "py",
+"file": "level1-m1/p6.py",
+"name": "level1-m1__pathsseal",
+"args": [
+"paths",
+"seal"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-m1"
+}
+},
+{
+"name": "ks-u3__find844",
+"kind": "py",
+"file": "ks-u3/u2.py",
+"args": [
+"find",
+"844",
+"390"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "ks-u3"
+}
+},
+{
+"name": "ks-u3__find667",
+"kind": "py",
+"file": "ks-u3/u2.py",
+"args": [
+"find",
+"667",
+"375"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "ks-u3"
+}
+},
+{
+"name": "ks-u3__find932",
+"kind": "py",
+"file": "ks-u3/u2.py",
+"args": [
+"find",
+"932",
+"430"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "ks-u3"
+}
+},
+{
+"name": "ks-u3__find1180",
+"kind": "py",
+"file": "ks-u3/u2.py",
+"args": [
+"find",
 "1180",
-"820",
-"menu",
-"2",
-"kc"
+"820"
 ],
-"sec": 165,
-"webkit": true,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-t0"
+"KH_JOB": "ks-u3"
 }
 },
 {
-"name": "pad-t0__soc_1180",
+"name": "ks-u3__findtank",
 "kind": "py",
-"file": "pad-t0/pair.py",
+"file": "ks-u3/u2.py",
 "args": [
-"1180",
-"820",
-"soc",
-"2",
-"kc"
+"find",
+"844",
+"390",
+"warrior",
+"0"
 ],
-"sec": 225,
-"webkit": true,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-t0"
+"KH_JOB": "ks-u3"
 }
 },
 {
-"name": "asset-n3__feet-f",
+"name": "ks-u3__affa",
 "kind": "py",
-"file": "asset-n3/feet.py",
+"file": "ks-u3/u2.py",
 "args": [
-"field"
+"aff",
+"xiong",
+"taotie,xiangliu,jiuying"
 ],
-"sec": 160,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-n3"
+"KH_JOB": "ks-u3"
 }
 },
 {
-"name": "asset-n3__feet-d",
+"name": "ks-u3__affb",
 "kind": "py",
-"file": "asset-n3/feet.py",
+"file": "ks-u3/u2.py",
 "args": [
-"dg"
+"aff",
+"ruins",
+"bifang,xingtian,kunhua"
 ],
-"sec": 220,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-n3"
-}
-},
-{
-"name": "asset-n3__mo-story",
-"kind": "py",
-"file": "asset-n3/moments.py",
-"args": [
-"story"
-],
-"sec": 300,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n3"
+"KH_JOB": "ks-u3"
 }
 }
 ]

@@ -63,7 +63,7 @@ const test=u=>new Promise(r=>{
 });
 const pyrun=u=>new Promise(r=>{
   const s=Date.now(),od=path.join(out,'img',u.T.name+'.'+u.id),f=fs.openSync(path.join(out,u.T.name+'.'+u.id+'.txt'),'w');fs.mkdirSync(od,{recursive:true});
-  const p=spawn('python3',[path.join(root,'ui','jobs',u.py),...u.args.map(String)],{cwd:path.join(root,'ui'),env:{...process.env,PYTHONPATH:path.join(root,'ui'),PYTHONUNBUFFERED:'1',KH_ROOT:V['full_'+u.T.ver],KH_OUT:od,...(u.T.env||{})},stdio:['ignore',f,f],timeout:(u.T.limit||1500)*1000});
+  const p=spawn('python3',[path.join(root,'ui','jobs',u.py),...u.args.map(String)],{cwd:path.join(root,'ui'),env:{...process.env,PYTHONPATH:path.join(root,'ui'),PYTHONUNBUFFERED:'1',KH_ROOT:V['full_'+u.T.ver],KH_OUT:od,...(u.T.env||{})},stdio:['ignore',f,f],timeout:(u.T.limit||Math.min(1500,Math.max(420,4*(u.T.sec||60))))*1000});
   p.on('close',c=>{fs.closeSync(f);busy+=Date.now()-s;if(c!==0){bad++;fs.appendFileSync(path.join(out,u.T.name+'.'+u.id+'.txt'),'\n!! 退出码 '+c+'\n')}r()})
 });
 const go=u=>u.py?pyrun(u):u.file?test(u):new Promise(r=>{
@@ -72,6 +72,6 @@ const go=u=>u.py?pyrun(u):u.file?test(u):new Promise(r=>{
   const p=spawn('node',[path.join(root,'run.cjs'),...u.T.js.map(j=>path.join(root,'js',j)),'--html='+V[u.T.ver],...(u.arg===undefined?[]:['--arg=@'+af])],{stdio:['ignore',f,f],timeout:2280000});
   p.on('close',c=>{fs.closeSync(f);busy+=Date.now()-s;if(c){bad++;fs.appendFileSync(base+'.txt','\n!! 退出码 '+c+'\n')}r()});
 });
-(async()=>{await Promise.all(later);t1=Date.now();const q=mine.slice();await Promise.all(Array.from({length:mine.some(u=>u.py)?Math.min(3,cpu):cpu},async()=>{for(let u;u=q.shift();)await go(u)}));
+(async()=>{await Promise.all(later);t1=Date.now();const q=mine.slice();await Promise.all(Array.from({length:cpu},async()=>{for(let u;u=q.shift();)await go(u)}));
   const info={shard:S,cpu,units:mine.length,bad,prep:(t1-t0)/1000,sec:(Date.now()-t1)/1000,busy:busy/1000,start:t0,end:Date.now()};
   fs.writeFileSync(path.join(out,'info.'+S+'.json'),JSON.stringify(info));console.log(info)})();
