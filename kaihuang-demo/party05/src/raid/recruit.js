@@ -641,7 +641,7 @@ const MEET = (() => {
 .ms-mask header span{color:#c2af8a;font-size:12px}
 .ms-mask header button{margin-left:auto}
 .ms-frame .ms-tale{flex:none;height:25px;font-size:12px;border:1px solid #8a7046;padding:0 7px;color:#fbd184;background:#392c19;border-radius:3px}
-.ms-frame .ms-story{max-height:96%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;text-align:left}
+.ms-frame .ms-story{max-height:96%;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;text-align:left}
 .ms-story header{position:sticky;top:-8px;background:#30271e;padding:4px 0;border-bottom:1px solid #785c32}
 .ms-story header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ms-story header button{flex:none}

@@ -27,9 +27,9 @@
 .ra-hint:empty{display:none}
 .ra-shell aside{min-height:0;display:grid;grid-template-rows:32px minmax(0,1fr) 44px;border:1px solid #8f714d87;border-radius:4px;background:#16130f;overflow:hidden}
 .ra-sub{padding:0 10px;justify-content:space-between;border-bottom:1px solid #9472486b;background:linear-gradient(#372c1f,#282117);letter-spacing:1px;color:#f6d69b}
-.ra-sites{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#806844 #19150f}
+.ra-sites{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#806844 #19150f}
 .ra-row{border-bottom:1px solid #8269464a;min-height:40px;padding:0 6px 0 2px;gap:2px}
-#s-region .ra-row [data-site]{min-width:0;flex:1;gap:7px;padding:6px 3px 6px 5px;min-height:39px;text-align:left;touch-action:pan-y}
+#s-region .ra-row [data-site]{min-width:0;flex:1;gap:7px;padding:6px 3px 6px 5px;min-height:39px;text-align:left;touch-action:pan-x pan-y}
 .ra-row b{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:500}
 .ra-row i{font:600 11px var(--num);color:#ffde99;border-radius:50%;display:grid;place-items:center;border:1px solid #aa8858aa;width:19px;height:19px;flex:none}
 .ra-row small{font-size:11px;max-width:38%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}

@@ -404,8 +404,8 @@ khEco.add('loot',(()=>{
       background:#302a21;box-shadow:0 0 0 1px #060504}
     .khPick .kpLine span{font-weight:600;line-height:1.2}
     .khPick .kpLine svg{flex:none;width:28px;height:28px}
-    .khPick .kpRows{max-height:var(--kp-height);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-    .khPick .kpRows button{touch-action:pan-y}
+    .khPick .kpRows{max-height:var(--kp-height);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+    .khPick .kpRows button{touch-action:pan-x pan-y}
     .khPick small{margin-left:auto;color:#c2b397;white-space:nowrap;font-size:11px}
     .khPick footer{margin-top:6px;gap:4px}
     .khPick footer button{flex:1 0 auto;min-height:31px;font:600 13px var(--serif);color:#fce7b3;
@@ -415,7 +415,7 @@ khEco.add('loot',(()=>{
     .khPick button:active{transform:translateY(1px)}
     .khPick .kpNote{font-size:12px;margin-top:4px;color:#ffc483}
     .khPick .kpInfo{position:absolute;left:calc(100% + 8px);top:var(--kp-offset);width:222px;max-height:150px;
-      overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:6px 10px;color:#eee6d6;
+      overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;padding:6px 10px;color:#eee6d6;
       background:#1c1915fc;border:1px solid #c39d61;border-radius:5px;
       box-shadow:0 0 0 2px #211911,0 3px 10px #0e080798,inset 0 0 0 2px #100f0d}
     .khPick .kpHide{position:absolute;top:1px;right:1px}

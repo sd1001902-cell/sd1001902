@@ -1,4 +1,3 @@
-/* @include economy/market/controls.js */
   const skills={mine:'矿石',herb:'草药',skin:'皮料',wood:'木材',fish:'鱼获'};
   const category=item=>isPlan(item)?(skills[item.job]||item.job)+' · 图纸':
     item.job?item.job+' · '+(item.part?'半成品':'成品'):skills[item.skill];
@@ -275,8 +274,6 @@
         html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint+'</footer>';
         if(ready&&!target&&(tab==='browse'||tab==='sell'))html+=picker();
         root.innerHTML=html;
-        const scroller=root.querySelector('#mkRows');
-        if(scroller)guardSwipe(scroller);
         composing=false;
       }
       const search=root.querySelector('#mkQuery');

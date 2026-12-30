@@ -57,7 +57,7 @@
 #s-ql .qstorycover h2{font:700 32px var(--serif);margin:5px 0}
 #s-ql .qstorycover p{margin:0;color:#f6e9c7}
 #s-ql .qstorycover small{color:#ccf9f4}
-.qjournalbody{display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:auto;touch-action:pan-y}
+.qjournalbody{display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:auto;touch-action:pan-x pan-y}
 .qjournalbody nav,.qtabrow{display:flex;gap:4px}
 #s-ql .qjournalbody nav button{min-width:0;flex:1;font-size:14px;padding:3px}
 #s-ql .qjournalbody h2{font-size:21px}
@@ -86,6 +86,6 @@
 .qsbar{height:8px;width:14px;background:#827356;border-radius:6px}
 .qsbar.long{width:49px}
 .qsbar.lit{background:#ffe289;box-shadow:0 0 12px #ffe38c}
-#s-ql aside{overflow:auto;touch-action:pan-y}
+#s-ql aside{overflow:auto;touch-action:pan-x pan-y}
 
 #qloading.on{flex-direction:column;gap:14px;touch-action:manipulation;color:#fff}#qloading .btn{min-height:42px;min-width:120px}

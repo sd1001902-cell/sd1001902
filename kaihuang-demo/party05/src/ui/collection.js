@@ -208,8 +208,16 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const {tab,slot}=state;
     if(tab==='set')return '<div class="jToolbar"><b>职业套装</b>'+mineButton()+'</div>';
     if(tab!=='item')return '';
-    const choices=SLOTS.filter(s=>!s.endsWith('2')).map(s=>'<option value="'+s+'"'+(slot===s?' selected':'')+'>'+slotName(s)+'</option>');
-    return '<div class="jToolbar"><select aria-label="筛选部位" id="jSelect"><option value="">全部部位</option>'+choices.join('')+'</select>'+mineButton()+'</div>';
+    return '<div class="jToolbar"><button id="jSelect" data-jgo="slots" aria-haspopup="dialog" aria-expanded="false" aria-controls="jSlots">'+
+      '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14l-5.5 6v4l-3 1V9z" fill="currentColor"/></svg>'+
+      (slot?slotName(slot):'全部部位')+' <span>▾</span></button>'+mineButton()+'</div>';
+  }
+  function slotSheet(){
+    if(state.tab!=='item')return '';
+    const tile=id=>'<button data-jslot="'+id+'" aria-pressed="'+(state.slot===id)+'">'+(id?slotName(id):'全部部位')+'</button>';
+    return '<div id="jSlots" role="dialog" aria-modal="true" aria-label="筛选装备部位" hidden><div class="jSlotPanel">'+
+      '<div class="jSlotHead"><b>装备部位</b><button data-jgo="closeSlots">取消</button></div>'+
+      '<div class="jSlotGrid">'+tile('')+SLOTS.filter(s=>!s.endsWith('2')).map(tile).join('')+'</div></div></div>';
   }
   function inventory() {
     const ids=items(), total=ids.length, pages=Math.max(1,Math.ceil(total/size));
@@ -263,7 +271,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const pos=keep?$('#pbody .jList')?.scrollTop||0:0;
     const tabs=Object.entries(sections).map(([key,label])=>'<button data-jtab="'+key+'" aria-pressed="'+(key===state.tab)+'">'+label+'</button>').join('');
     const body=state.tab==='boss'?bosses():inventory();
-    popup('', '<section class="khJ"><header><strong>山海志</strong>'+tabs+'<button data-jgo="leave">'+(prior?'上页':'返回')+'</button></header>'+body+'</section>',[]);
+    popup('', '<section class="khJ"><header><strong>山海志</strong>'+tabs+'<button data-jgo="leave">'+(prior?'上页':'返回')+'</button></header>'+body+slotSheet()+'</section>',[]);
     const root=$('#pbody .khJ'), list=root.querySelector('.jList'), focus=list.querySelector('[aria-pressed="true"]');
     list.scrollTop=pos;
     if(focus&&(focus.offsetTop<pos||focus.offsetTop+focus.offsetHeight>pos+list.clientHeight))list.scrollTop=focus.offsetTop-list.clientHeight*.4;
@@ -280,13 +288,32 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     for(const cv of root.querySelectorAll('canvas[data-jride]')) {
       if(typeof khMountPortrait==='function')khMountPortrait(cv.getContext('2d'),cv.dataset.jride,cv.width*.5,cv.height*.50,cv.width*.92,1);
     }
-    const select=root.querySelector('#jSelect');
-    if(select)select.onchange=()=>{state.slot=select.value;state.page=0;state.id='';draw()};
+    const select=root.querySelector('#jSelect'),sheet=state.tab==='item'?root.querySelector('#jSlots'):null;
+    function showSlots(on){
+      sheet.hidden=!on;select.setAttribute('aria-expanded',String(on));
+      for(const el of root.children)if(el!==sheet)el.inert=on;
+      const focus=on?sheet.querySelector('[aria-pressed="true"]'):select;
+      focus?.focus({preventScroll:true})
+    }
+    root.onkeydown=e=>{
+      if(e.key==='Escape'&&sheet&&!sheet.hidden){e.stopPropagation();showSlots(false)}
+    };
     root.onclick=e=>{
+      if(!root.isConnected||ch!==CH)return;
+      if(sheet&&!sheet.hidden){
+        if(e.target===sheet||e.target.closest('[data-jgo="closeSlots"]')){showSlots(false);return}
+        const choice=e.target.closest('[data-jslot]');
+        if(!choice||!sheet.contains(choice))return;
+        sfx('click');
+        if(choice.dataset.jslot===state.slot){showSlots(false);return}
+        state.slot=choice.dataset.jslot;state.page=0;state.id='';draw();
+        $('#jSelect')?.focus?.({preventScroll:true});return
+      }
       const b=e.target.closest('button');
-      if(!b||b.disabled||!root.isConnected||ch!==CH)return;
+      if(!b||b.disabled)return;
       const d=b.dataset, go=d.jgo;
       sfx('click');
+      if(go==='slots'){showSlots(true);return}
       if(d.jform!==undefined&&(ITEM[state.id]?.legend||ITEM[state.id]?.setTier)&&[0,1,2].includes(+d.jform)){
         state.formTi=+d.jform;state.formCls=ITEM[state.id].setCls;draw(true);return
       }
@@ -312,7 +339,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       else if(d.jwish) {khWishToggle(ch,d.jwish);saveGame();draw(true);return}
       else if(go==='mine'){state.mine=!state.mine;if(state.tab!=='boss'){state.id='';state.page=0}}
       else if(go==='prev'||go==='next'){state.page+=go==='prev'?-1:1;state.id=''}
-      else if(go==='leave'){if(!prior){root.onclick=null;if(select)select.onchange=null;portraits.clear();back();return}state=prior;prior=null}
+      else if(go==='leave'){if(!prior){root.onclick=null;root.onkeydown=null;portraits.clear();back();return}state=prior;prior=null}
       else if(go==='orangeUp'){upgradeOrange();return}
       else if(go==='ascend'){
         const id=state.id,it=ITEM[id],step=KH_ASCEND[id];
@@ -340,14 +367,14 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #s-pop .pop:has(.khJ){width:100%;max-width:738px;padding:10px 12px 12px}
 #s-pop #pbody:has(.khJ){overflow:hidden}
 #s-pop #pbody:has(.khJ)+#pbtns{display:none}
-.khJ{width:100%;height:350px;display:flex;flex-direction:column;font-size:12px;line-height:1.36;color:#d1c5af;letter-spacing:0;font-variant-numeric:tabular-nums}
+.khJ{position:relative;width:100%;height:350px;display:flex;flex-direction:column;font-size:12px;line-height:1.36;color:#d1c5af;letter-spacing:0;font-variant-numeric:tabular-nums}
 .khJ .q5{color:#86f4e5}.khJ .q1{color:#70cf7f}.khJ .q2{color:#80b7ff}.khJ .q3{color:#d4a1fa}.khJ .q4{color:#ffad56}
 .khJ button{touch-action:pan-x pan-y}
 .khJ button:active{filter:brightness(1.3)}
 .khJ header,.jToolbar,.jLabel,.jPager,.jActions,.jRoute,.jEntry,.jDrop,.jFace,.jAnimal,.jRates{display:flex;align-items:center;gap:6px}
 .khJ header{border-bottom:1px solid #7b6040;gap:3px;padding:0 0 6px}
 .khJ header strong{font:700 18px var(--serif);color:#efda9e;letter-spacing:3px;margin:0 8px 0 3px}
-.khJ header button,.jFoes button,.jActions button,.jToolbar button,.jToolbar select{border:1px solid #584734;border-radius:3px;background:linear-gradient(#2d2720,#171411);color:#cbbfa8;font:600 13px var(--serif);min-height:30px;white-space:nowrap}
+.khJ header button,.jFoes button,.jActions button,.jToolbar button{border:1px solid #584734;border-radius:3px;background:linear-gradient(#2d2720,#171411);color:#cbbfa8;font:600 13px var(--serif);min-height:30px;white-space:nowrap}
 .khJ header button{flex:1;min-height:34px}
 .khJ header button:last-child{color:#eed3aa;border-color:#8b603e;margin-left:5px}
 @media(max-width:620px){
@@ -384,8 +411,19 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .jRates b{font-size:13px;color:#ebd199}
 .jToolbar,.jActions{justify-content:space-between;min-height:36px}
 .jModes button{flex:1}
-.jToolbar button,.jActions button,.jToolbar select{padding:0 6px;font-size:12px}
-.jToolbar select{background-color:#1e1813;min-width:0;flex:1;border-color:#4e4030;letter-spacing:0}
+.jToolbar button,.jActions button{padding:0 6px;font-size:12px}
+.jToolbar #jSelect{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border-color:#947443;color:#f7d99a}
+.jToolbar #jSelect span{color:#c8ac73}
+#jSlots:not([hidden]){position:absolute;inset:0;z-index:8;background:#070605b8;display:grid;place-items:center}
+.jSlotPanel{width:min(420px,94%);padding:10px 14px 14px;border:1px solid #ad844b;border-radius:7px;background:linear-gradient(145deg,#342717,#191411 65%);box-shadow:0 8px 30px #0009,inset 0 0 0 3px #18130e}
+.jSlotHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.jSlotHead b{color:#ffdfa1;font:700 17px var(--serif);letter-spacing:2px}
+.jSlotGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jSlotPanel button{border:1px solid #71583a;border-radius:4px;background:linear-gradient(#392e22,#211a14);color:#e4d5bc;min-height:40px;font:600 14px var(--serif);padding:0 6px}
+.jSlotHead button{min-height:32px;padding:0 14px;font-size:13px}
+.jSlotGrid [data-jslot=""]{grid-column:1/-1}
+.jSlotGrid [aria-pressed=true]{border-color:#84c5ab;color:#aef5d9;background:linear-gradient(#294e41,#14302a)}
+.jSlotGrid [aria-pressed=true]::before{content:'✓';margin-right:5px}
 .jToolbar b,.jLabel,.jFirst b{font:600 13px var(--serif);color:#e5cb93}
 .jDrops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .jDrop{border:1px solid #463727;border-radius:3px;background:#171311}

@@ -537,7 +537,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPathRow.open b,.khPathRow.on b{color:var(--ink)}
 .khPathRow.open b:before,.khPathRow.on b:before{border-color:var(--ink);background:var(--ink)}
 .khPathRow.on b:before{box-shadow:0 0 7px var(--ink)}
-.khPathLinks,.khPathStrip{gap:5px;overflow-x:auto;touch-action:pan-x;white-space:nowrap;color:#bcb092;font-size:12px}
+.khPathLinks,.khPathStrip{gap:5px;overflow-x:auto;touch-action:pan-x pan-y;white-space:nowrap;color:#bcb092;font-size:12px}
 .khPathWarn{color:#ffb66d}
 .khPaths.narrow .khPathLinks{gap:4px}
 .khPaths.narrow .khPathLink{padding:2px 5px}

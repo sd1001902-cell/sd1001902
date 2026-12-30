@@ -4,7 +4,7 @@
 .kaSettings h3{display:flex;align-items:center;gap:7px;font:700 15px var(--serif);color:#ffda93;letter-spacing:2px;margin:1px;padding:6px 10px;border-bottom:1px solid #a27c4775;background:var(--ka-silk),linear-gradient(100deg,#254840,#191d19 85%)}
 .kaSettings section+section h3{background:var(--ka-silk),linear-gradient(100deg,#523820,#272018 85%)}
 .kaPairs{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:6px 8px;margin:8px 10px}
-.kaSettings .btn{padding:4px 8px;min-height:36px;font-size:14px;letter-spacing:1px;touch-action:pan-y}
+.kaSettings .btn{padding:4px 8px;min-height:36px;font-size:14px;letter-spacing:1px;touch-action:pan-x pan-y}
 .kaSettings .btn .kaGlyph{margin-right:6px;width:18px}
 #s-menu .kaSettings #khGiftMenu{border-color:#b08a4e;color:#ffe298;background:linear-gradient(#624425,#3c2616)}
 .kaSettings .kaSwitch{display:flex;align-items:center;gap:6px;justify-content:space-between;padding-inline:11px;white-space:nowrap}

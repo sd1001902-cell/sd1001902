@@ -28,7 +28,7 @@ function ksCss() {
 .ks-record-btn small{display:block;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#a6d4d1;font-size:10px}
 .ms-frame .ks-honors>div{box-sizing:border-box;max-height:95%;min-height:0;display:flex;flex-direction:column;text-align:left}
 .ms-frame .ks-honors{grid-template-rows:minmax(0,1fr)}
-.ms-frame .ks-honors header span{margin-left:7px}.ks-honors .ks-scroll{overflow:auto;min-height:0;touch-action:pan-y}
+.ms-frame .ks-honors header span{margin-left:7px}.ks-honors .ks-scroll{overflow:auto;min-height:0;touch-action:pan-x pan-y}
 .ks-honor-row{display:grid;align-items:center;grid-template-columns:12% 24% 1fr 24%;min-height:38px;border-bottom:1px solid #53463277;font:13px var(--serif);color:#a29480}
 .ks-honor-row b,.ks-honor-row small,.ks-honor-row button{text-align:center}
 .ks-honor-row.earned strong,.ks-honor-row.earned b{color:#ffd688}

@@ -331,7 +331,7 @@ math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 // 假页面：热点按 id 记下来，其他节点都是能写属性的空壳
 const ELS=new Map(), NOTES=[], STYLES=[];
 const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},textContent:'',innerHTML:'',
-  insertBefore(e){if(e.id)ELS.set(e.id,e)},appendChild(){},replaceChildren(){},remove(){ELS.delete(this.id)},querySelector(){return null},querySelectorAll(){return []},
+  insertBefore(e){if(e.id)ELS.set(e.id,e)},appendChild(){},replaceChildren(){},remove(){ELS.delete(this.id)},querySelector(s){return /^\[data-k="\w+"\]$/.test(s)&&this.innerHTML.includes(s.slice(1,-1))?el():null},querySelectorAll(){return []},
   insertAdjacentHTML(_,h){NOTES.push(h)},getContext(){return null},addEventListener(){}});
 const document={hidden:true,head:{appendChild(e){STYLES.push(e.textContent)},insertAdjacentHTML(){}},createElement:()=>el(),
   querySelector:s=>/^#(sp-ks|ks-css|city-css)$/.test(s)?ELS.get(s.slice(1))||null:el(),querySelectorAll(){return []}};

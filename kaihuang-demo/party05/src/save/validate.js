@@ -303,6 +303,7 @@ function khCheckImport(save,repair=false){
     need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
     need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
     need(khEco.valid(ch.khEco),'市集或生活记录异常');
+    if(ch.khQuick!==undefined)need(khQuickUse.valid(ch.khQuick),'随身快捷栏记录异常');
     need(khGearTrade.validChar(ch),'单件装备记录异常');
     need(khEco.get('market').validGear(ch),'装备拍卖记录异常');
     if(ch.khCorpses!==undefined)need(khEco.get('loot')?.valid?.(ch.khCorpses),'战利品记录异常');

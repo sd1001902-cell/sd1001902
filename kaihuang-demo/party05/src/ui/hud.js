@@ -9,7 +9,7 @@ const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 
 // 按在这块里，摇杆就出现在手指底下，推起来以后手指可以出去。别处点的是怪、人和路，不会变成走路
 function khJoyZone(p) { const j = HUD.joy; return Math.hypot(Math.max(0, p.x - j.x), Math.max(0, j.y - p.y)) <= j.r + HUD.joyPad }
 function hudCtxLayout(w) {
-  const b = HUD.ctx, lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.btn[4].x - HUD.btn[4].r - 14;
+  const b = HUD.ctx, lo = HUD.joy.x + HUD.joy.r + 12, hi = khQuickUse.isOpen()?khQuickUse.layout().edit.x-10:HUD.btn[4].x-HUD.btn[4].r-14;
   b.w = Math.min(hi - lo, Math.max(144, w + 32));
   b.x = Math.max(lo, Math.min(hi - b.w, (LW - b.w) / 2));
 }
@@ -379,6 +379,7 @@ function khPilotButton(c,x,y,r,ready,art,label,lock,sk,side=0){
     c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
     txt(c, label, x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
 }
+/* @include ui/quick-use.js */
 /* @include ui/battle-read.js */
 function drawHud(c, G) {
   HUD.skyBottom=0;
@@ -551,6 +552,7 @@ function drawHud(c, G) {
   }
   { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); ink(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
   { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = bodies?.has(b)?'rgba(0,0,0,.1)':'rgba(0,0,0,.55)'; c.fill() } ink(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
+  if(G.kind==='field'||G.kind==='dungeon')khQuickUse.arrow(c,HUD.pot);
   khBasicChip(c,G);
   }
   // —— 摇杆 ——
@@ -585,6 +587,7 @@ function drawHud(c, G) {
   if (retreat) khRetreatChip(c,HUD.retreat,khRaidLost(G)?'撤退':'放弃');
   if (G.five && HUD.mapBig) drawFiveMap(c,G,true);
   if(G.big&&khHasAtlas(G)&&HUD.mapBig)return drawRaidMap(c,G,raidBigMapRect(),true,t);
+  khQuickUse.paint(c);
   drawStatusTip(c, G);      /* 乙：点了状态图标弹的小卡（52_status.js） */
 }
 /* ================= 团本（幽都狱）的界面：十个人的两列小格、该你嘲讽了 =================

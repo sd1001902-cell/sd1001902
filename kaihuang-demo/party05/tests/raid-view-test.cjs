@@ -1,7 +1,7 @@
 'use strict';
 // Run node tests/raid-view-test.cjs. No build, network, or save data needed.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-function expand(name){return fs.readFileSync(path.join(__dirname,'../src',name),'utf8').replace(/^\/\* @include ([a-z0-9._/-]+) \*\/$/gm,(_,sub)=>expand(sub))}
+function expand(name){return fs.readFileSync(path.join(__dirname,'../src',name),'utf8').replace(/^[ \t]*\/\* @include ([a-z0-9._/-]+) \*\/$/gm,(_,sub)=>expand(sub))}
 // Stop just after the real camera update, before the renderer accesses a canvas.
 const source=expand('game.js');
 const raw=source.replace('  khCamera(dt);\n  if(G.crown&&crownSiege.active(G))','  return {focus,fx,fy,Z};\n  if(G.crown&&crownSiege.active(G))');

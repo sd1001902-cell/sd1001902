@@ -78,6 +78,8 @@ async function khConfirmWarriorCard(draft){
 // 文件和主城兑换共用追加流程。保持当前角色、原角色时间和现有云端绑定。
 function khAppendTrial(hero,flag){
   hero.last=Date.now();
+  // 预设最后会调整穿戴和背包。写入前在新角色本人身上补齐实物，避免以后每次序列化另配编号。
+  khGearEnsure(hero);
   khValidateTrialAddition(hero,flag);
   const before=SAVE.t;
   SAVE.chars.push(hero);SAVE[flag]=1;SAVE.t=hero.last;

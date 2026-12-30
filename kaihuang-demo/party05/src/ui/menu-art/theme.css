@@ -21,7 +21,7 @@
 #s-menu #mx{right:6px;top:3px;background:linear-gradient(#632f21,#391a14);height:31px;width:32px;color:#ffe3ae;border:1px solid #af8054;border-radius:4px;box-shadow:var(--ka-rim);font-size:22px}
 #s-menu button:focus-visible,#khMarket button:focus-visible{outline:2px solid #ffd683;outline-offset:-3px}
 #s-menu #mbody{padding:9px 12px 10px}
-#s-menu .scroll{scrollbar-width:thin;scrollbar-color:#89714a #120f0d;touch-action:pan-y;overscroll-behavior:contain}
+#s-menu .scroll{scrollbar-width:thin;scrollbar-color:#89714a #120f0d;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #s-menu :is(.khFTop,.kaSettings) .btn,#khMarket .btn{border-color:#796044;color:#ebdab9;background:var(--ka-button);box-shadow:var(--ka-rim);text-shadow:0 1px 2px #15100b;border-radius:4px}
 #s-menu :is(.khFTop,.kaSettings) .btn:disabled,#khMarket button:disabled{opacity:.56;box-shadow:none;cursor:default}
 #s-menu .khFTop .btn:is([data-khf=best],[data-khf=wear],[data-supply],[data-learn-plan]):enabled,#khMarket .big:enabled{background:var(--ka-action);border:1px solid #dea85b;color:#ffe7af;box-shadow:var(--ka-rim)}

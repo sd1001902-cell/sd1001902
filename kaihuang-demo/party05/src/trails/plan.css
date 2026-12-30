@@ -1,5 +1,5 @@
 #s-trail.on{display:grid;place-items:center;background:#080e1b96;font-size:15px}
-.tw-box{background:linear-gradient(155deg,#1a2332f7,#15171ffa);border:1.5px solid #af8d59;box-shadow:0 12px 38px #02050caa,inset 0 0 0 4px #141a24,inset 0 0 0 5px #75624288;border-radius:12px;width:min(572px,98%);max-height:96%;padding:18px 28px;text-align:center;overflow:auto;touch-action:pan-y}
+.tw-box{background:linear-gradient(155deg,#1a2332f7,#15171ffa);border:1.5px solid #af8d59;box-shadow:0 12px 38px #02050caa,inset 0 0 0 4px #141a24,inset 0 0 0 5px #75624288;border-radius:12px;width:min(572px,98%);max-height:96%;padding:18px 28px;text-align:center;overflow:auto;touch-action:pan-x pan-y}
 .tw-box h2{font:700 25px var(--serif);color:#ffe09c;letter-spacing:4px;margin:0 0 8px}
 .tw-desc{font-size:14px;color:#dce2e8}.tw-box p{line-height:1.6;text-align:left;margin:6px 0}.tw-soft{font-size:14px;color:#a9bfcd}
 .tw-actions,.tw-read,.tw-options,.tw-file{display:flex;align-items:center;justify-content:center;gap:12px;margin:13px 0}

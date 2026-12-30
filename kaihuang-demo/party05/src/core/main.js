@@ -102,6 +102,7 @@ function khCityQuiet(now){
   return now-PERF.active>=3000;
 }
 function resize() {
+  khQuickUse.close();
   khEco.get('loot')?.dismiss?.();
   khPaintMode='';
   const vw = window.innerWidth, vh = window.innerHeight;
@@ -181,6 +182,7 @@ function onDown(e) {
     const d=Math.hypot(p.x-b.x,p.y-b.y);
     return d<=b.r || (d<=b.r+m && (b===HUD.menu || !khNorthMobCenter(G,p)));
   };
+  if(khQuickUse.down(e,p))return;
   if(G.raid&&!HUD.mapBig&&khOrderDown(G,p,e))return;
   if(G.raid&&!HUD.mapBig&&khTacticDown(G,p,e))return;
   if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
@@ -219,7 +221,7 @@ function onDown(e) {
   for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { if (khAimable(G, i)) return khAimBegin(G, e, p, i); press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
   if (hit(HUD.cyc, 6)) { if (khAimable(G, -1)) return khAimBegin(G, e, p, -1); I.cycle = 1; sfx('click', .6); return }
   if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { khPressBurst(); return }
-  if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('药水用完了，去主城找杂货商补给', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
+  if (hit(HUD.pot, 6)) return khQuickUse.begin(e);
   if (G.kind === 'dungeon' && crewTap(p)) return;      /* 子：不在打的时候点队友的格子：他的小卡、踢人、招人（67_party.js） */
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
   }
@@ -240,6 +242,7 @@ function onDown(e) {
 function startJoy(id, p) { if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
   if (!live()) return; const r = PT.get(e.pointerId);
+  if(r?.role==='quick')return khQuickUse.move(r,e);
   if(r?.role==='tactic'){const q=toLog(e);if(Math.hypot(q.x-r.x,q.y-r.y)>16)r.drag=true;return}
   if(r?.role==='aim')return khAimMove(toLog(e));
   if(r?.role==='orders')return khOrderPointerMove(G,r,toLog(e));
@@ -257,6 +260,7 @@ function joyMove(p) {
 }
 function onUp(e) {
   const r = PT.get(e.pointerId); PT.delete(e.pointerId);
+  if(r?.role==='quick')return khQuickUse.up(r,e);
   if(r?.role==='tactic')return khTacticUp(G,r,e);
   if(r?.role==='aim')return khAimUp(G,e);
   if(r?.role==='orders')return khOrderPointerUp(G,r,e);
@@ -267,6 +271,7 @@ function onUp(e) {
 }
 // 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
 function khReleaseControls(keepMap=false){
+  khQuickUse.close();
   khEco.get('loot')?.dismiss?.();
   if(G?.khWheel)G.khWheel=null;
   khAim=khAimLock=null;

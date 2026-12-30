@@ -93,20 +93,28 @@ function khGiftDialog(){
       [{t:'返回设置',big:1,fn:back},{t:'继续兑换',fn:khGiftDialog}]);
   };
   const preview=({options,confirm})=>{
-    const pick=options.length>1?'<option value="" selected disabled>请选择重置范围</option>':'';
+    let selected=options.length===1?options[0].key:'';
     const choose=()=>{
       if(!active())return;
-      const result=confirm(scope.value);
+      const result=confirm(selected);
       if(result.error){$('#khResetNote').textContent=result.error;return}
       success(result.message);
     };
     popup('重置团本进度',
-      '<div class="khGift"><label for="khResetScope">当前角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
-      '<select id="khResetScope" aria-label="重置范围">'+pick+
-        options.map(o=>'<option value="'+esc(o.key)+'">'+esc(o.label)+'</option>').join('')+'</select>'+
-      '<div id="khResetNote" role="status">所选团本本周从头再打，可重新获得掉落。已有装备和累计击杀保留。<br>本存档限用一次，确认后消耗。</div></div>',
+      '<div class="khGift khReset"><div>当前角色　<b class="gold">'+esc(ch.name)+'</b></div>'+
+      '<div id="khResetScope" role="group" aria-label="重置范围">'+
+        options.map(o=>'<button type="button" data-reset-scope="'+esc(o.key)+'" aria-pressed="'+(o.key===selected)+'">'+esc(o.label)+'</button>').join('')+'</div>'+
+      '<div>所选团本本周从头再打，可重新获得掉落。已有装备和累计击杀保留。<br>本存档限用一次，确认后消耗。</div>'+
+      '<div id="khResetNote" role="status"></div></div>',
       [{t:'确认重置',big:1,fn:choose},{t:'取消',fn:back}]);
     scope=$('#khResetScope');
+    const choices=scope.querySelectorAll('[data-reset-scope]');
+    for(const b of choices)b.onclick=()=>{
+      if(!active())return;
+      selected=b.dataset.resetScope;
+      for(const item of choices)item.setAttribute('aria-pressed',String(item===b));
+      $('#khResetNote').textContent='';
+    };
   };
   const submit=async()=>{
     if(pending||!active())return;
@@ -185,7 +193,7 @@ function khMountPage(back,selected) {
     khMountPortrait(c,k,w/2,h*.49,size,t,large?{dir:1}:undefined);
     c.restore();if(!large)previews.set(k,cv)
   };
-  const draw=()=>{
+  const draw=(top=0)=>{
     const M=KH_MOUNTS[id],n=KH_MOUNT_IDS.filter(k=>khMountOwned(CH,k)).length;
     const active=khRideOf(CH),owned=khMountOwned(CH,id),meta=khMountRecord(SAVE,id)||{};
     const w=Math.max(430,Math.min(640,LW-SAFE.l-SAFE.r-80));
@@ -233,7 +241,8 @@ function khMountPage(back,selected) {
     btn.push({t:'团本挑战',fn:()=>bpHonorBook(draw)});
     btn.push({t:'返回',fn:back});
     popup(title,body,btn);
-    for(const tile of $$('#pbody [data-stable]'))tile.onclick=()=>{if(id===tile.dataset.stable)return;sfx('click',.7);id=tile.dataset.stable;draw()};
+    if(top>0)$('#pbody').scrollTop=top;
+    for(const tile of $$('#pbody [data-stable]'))tile.onclick=()=>{if(id===tile.dataset.stable)return;sfx('click',.7);id=tile.dataset.stable;draw($('#pbody').scrollTop)};
     for(const el of $$('#pbody [data-stable-icon]'))portrait(el,el.dataset.stableIcon,0,false);
     const cv=$('#khHorseCanvas'),key=id;
     portrait(cv,key,0,true);
@@ -253,8 +262,14 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #khGiftMenu{color:#f9d589;font-weight:700;background:linear-gradient(#543e22,#2e2114);border-color:#b58d53}
 .khGift{width:min(360px,100%);margin:auto;display:grid;gap:12px;color:#e9d6ad;text-align:center;font-size:14px}
 .khGift input{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:5px;border:1px solid #94744b;background:#15120e;color:#ffebba;text-align:center;font:16px monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-.khGift select{width:100%;padding:10px 6px;border:1px solid #94744b;border-radius:5px;background:#15120e;color:#ffebba;font-size:16px;text-align:center}
-.khGift input:focus,.khGift select:focus{outline:1px solid #e5c47f}
+.khGift input:focus{outline:1px solid #e5c47f}
+.khGift.khReset{gap:7px;font-size:13px;line-height:1.45;width:min(432px,100%)}
+#khResetNote:empty{display:none}
+#khResetScope{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#khResetScope button{touch-action:pan-x pan-y;min-height:37px;padding:4px;border:1px solid #846744;border-radius:4px;background:linear-gradient(#382f25,#201a15);color:#f3dfba;font:600 13px var(--serif)}
+#khResetScope button[data-reset-scope="all"],#khResetScope button:only-child{grid-column:1/-1}
+#khResetScope button[aria-pressed=true]{color:#bbf9df;background:linear-gradient(#2e5347,#142b26);border-color:#87d5ac}
+#khResetScope button[aria-pressed=true]::before{content:'✓ ';color:#9af1c4}
 .khGift [role=status]{font-size:13px;line-height:1.5;color:#dfba82}
 .khHorse{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;max-width:100%;margin:auto}
 .khHerd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:4px}

@@ -13,7 +13,7 @@
 #s-pop:has(.pineDialog) .btn{min-height:38px}
 #s-pop:has(.pineDialog) #pbtns :is(.big,.btn){white-space:normal}
 #s-pop:has(.pineDialog) #pbtns{gap:8px}
-#s-pop:has(.pineDialog) #pbody{touch-action:pan-y}
+#s-pop:has(.pineDialog) #pbody{touch-action:pan-x pan-y}
 
 /* 只有全屏地图和村内探索列表使用这里的弹层。战斗与常驻界面仍由原版画布绘制。 */
 .pineAtlas:not([hidden]){
@@ -33,7 +33,7 @@
 .pineAtlas .ssBox .ssClose{touch-action:manipulation}
 
 /* 第八版使用菜单现有任务卡和可滚动行记。无额外常驻 HUD 占位。 */
-.pineLinks{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+.pineLinks{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:none}
 .pineLinks .btn{flex-shrink:0;padding:5px 10px;white-space:nowrap}
 .pineQuests .qc.pineEvent8 b,.pineAtlas .ssEvent8 b,.pineAtlas .ssEvent8 span{color:#ffc276}
 .pineQuests .qc.pineEvent8,.pineAtlas .ssEvent8{background:linear-gradient(90deg,#8e451d39,#5834240d)}

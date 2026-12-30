@@ -7,7 +7,7 @@
 .ssBox header{display:flex;align-items:center;justify-content:space-between;gap:13px;min-height:40px;padding-bottom:7px;border-bottom:var(--line);color:#f8d995;flex-shrink:0}
 .ssBox header b{font:700 20px var(--book);letter-spacing:1.5px;margin-right:auto}
 .ssBox header button{font:16px var(--book);min-width:44px;padding:6px 9px;border:var(--thin);border-radius:4px}
-.ssBox main{overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;min-height:0;overscroll-behavior:contain}
+.ssBox main{overflow-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin;min-height:0;overscroll-behavior:contain}
 .ssBox .txt{font-size:17px;line-height:1.75;white-space:pre-wrap;color:#fbf1d8;padding:16px 4px}
 .ssBox footer,.ssBtns{display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;align-items:center;padding-top:8px}
 .ssBox footer{justify-content:flex-end}
@@ -24,7 +24,7 @@
 .ssTabs .on{background:#975132;color:white}
 .ssBox .ssClose{border:0;color:#eed4a1;font-size:23px;padding:0 3px;min-height:33px}
 .ssBox{min-height:0;min-width:0}
-.ssBox .ssTabs{overflow:auto;touch-action:pan-x}
+.ssBox .ssTabs{overflow:auto;touch-action:pan-x pan-y}
 .ssBox .ssTabs button,.ssBox header b{white-space:nowrap}
 .ssBox footer small{flex:1;min-width:100px}
 .ssBox .ssClose{min-height:37px}

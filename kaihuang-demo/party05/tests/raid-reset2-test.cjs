@@ -13,7 +13,11 @@ async function run(){
   popup=(title,html,buttons)=>{
     if(nodes.khGiftCode)nodes.khGiftCode.isConnected=false;
     delete nodes.khGiftCode;delete nodes.khGiftNote;delete nodes.khResetScope;
-    if(html.includes('id="khResetScope"'))nodes.khResetScope={isConnected:true,value:''};
+    if(html.includes('id="khResetScope"')){
+      const choices=Array.from(html.matchAll(/data-reset-scope="([^"]+)"/g),m=>({dataset:{resetScope:m[1]},setAttribute(k,v){this[k]=v}}));
+      nodes.khResetScope={isConnected:true,querySelectorAll:()=>choices};
+      nodes.khResetNote={};
+    }
     if(html.includes('id="khGiftCode"')){nodes.khGiftCode={isConnected:true,value:'',blur(){}};nodes.khGiftNote={}}
     view={title,html,buttons};uiShow('pop');
   };
@@ -23,7 +27,9 @@ async function run(){
     raidMark(CH,'nt_dragon',true);raidMark(CH,'t_fei');
     settings();await claim(code);
     check.equal(view.title,'重置团本进度');
-    nodes.khResetScope.value='all';view.buttons[0].fn();
+    const choice=nodes.khResetScope.querySelectorAll().find(b=>b.dataset.resetScope==='all');
+    choice.onclick();check.equal(choice['aria-pressed'],'true');check.equal(view.title,'重置团本进度');
+    view.buttons[0].fn();
     check.equal(view.title,'兑换成功');check.equal(SAVE.khRaidResetGift2,n);
     check.ok(!CH.khHeroWeek.done.includes('nt_dragon')&&!CH.raid.done.includes('t_fei'));
     check.ok(!SAVE.khRaidResetGift,'旧码记录不动');

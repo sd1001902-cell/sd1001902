@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="7cea3bfb22a3">
+<meta name="kh-ver" content="1e0564c9a25b">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -187,7 +187,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .tn.on .ring{box-shadow:0 0 0 2px #f0e4c4}
 .tlink{width:2px;flex:0 1 16px;min-height:6px;background:#3a342c}.tlink.on{background:#b89a55}
 /* 任务：一张张带画的牌 */
-.qcs{display:flex;gap:8px;flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;align-items:stretch;padding-bottom:2px}
+.qcs{display:flex;gap:8px;flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;align-items:stretch;padding-bottom:2px}
 .qc{flex:0 0 146px;display:flex;flex-direction:column;align-items:center;padding:6px 6px 6px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.5);font-size:11px;color:#a89f8c;text-align:center}
 .qc canvas{border-radius:2px}
 .qc b{font:700 14px var(--serif);letter-spacing:2px;color:#f0e4c4;margin-top:3px}
@@ -245,7 +245,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-menu #mx{right:6px;top:3px;background:linear-gradient(#632f21,#391a14);height:31px;width:32px;color:#ffe3ae;border:1px solid #af8054;border-radius:4px;box-shadow:var(--ka-rim);font-size:22px}
 #s-menu button:focus-visible,#khMarket button:focus-visible{outline:2px solid #ffd683;outline-offset:-3px}
 #s-menu #mbody{padding:9px 12px 10px}
-#s-menu .scroll{scrollbar-width:thin;scrollbar-color:#89714a #120f0d;touch-action:pan-y;overscroll-behavior:contain}
+#s-menu .scroll{scrollbar-width:thin;scrollbar-color:#89714a #120f0d;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #s-menu :is(.khFTop,.kaSettings) .btn,#khMarket .btn{border-color:#796044;color:#ebdab9;background:var(--ka-button);box-shadow:var(--ka-rim);text-shadow:0 1px 2px #15100b;border-radius:4px}
 #s-menu :is(.khFTop,.kaSettings) .btn:disabled,#khMarket button:disabled{opacity:.56;box-shadow:none;cursor:default}
 #s-menu .khFTop .btn:is([data-khf=best],[data-khf=wear],[data-supply],[data-learn-plan]):enabled,#khMarket .big:enabled{background:var(--ka-action);border:1px solid #dea85b;color:#ffe7af;box-shadow:var(--ka-rim)}
@@ -270,7 +270,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-menu .kbTabs [aria-pressed=true] b{color:var(--ka-jade)}
 #s-menu .kbTabs .kbStash{background:var(--ka-action);border-color:#deaa61;color:#ffe19b}
 #s-menu .kbGrid.gear{grid-template-rows:repeat(6,minmax(35px,1fr));gap:4px}
-#s-menu .kbGrid :is(.kbTile,.khFItem){--glint:color-mix(in srgb,var(--tone) 29%,#151721);background:radial-gradient(ellipse at 50% 85%,var(--glint),#171717 89%);box-shadow:inset 0 0 0 1px #08090b,inset 0 3px 2px #ffeabb20,0 1px 2px #090806;border-radius:4px;touch-action:pan-y}
+#s-menu .kbGrid :is(.kbTile,.khFItem){--glint:color-mix(in srgb,var(--tone) 29%,#151721);background:radial-gradient(ellipse at 50% 85%,var(--glint),#171717 89%);box-shadow:inset 0 0 0 1px #08090b,inset 0 3px 2px #ffeabb20,0 1px 2px #090806;border-radius:4px;touch-action:pan-x pan-y}
 #s-menu .kbGrid .khFItem.e{border:1px solid #51402e;background:linear-gradient(150deg,#0f0f0e,#1d1916);box-shadow:inset 0 2px 4px #0008,0 1px #c09c6126}
 #s-menu .kbGrid .khFItem.e:before{content:"";width:5px;height:5px;transform:rotate(45deg);border:1px solid #46392b80}
 #s-menu .kbGrid :is(.active,[aria-pressed=true]){border:1px solid #ffe396!important;box-shadow:inset 0 0 0 1px #ffd264,inset 0 0 11px #ffb2379c,0 0 4px #eba94961}
@@ -362,7 +362,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .kaSettings h3{display:flex;align-items:center;gap:7px;font:700 15px var(--serif);color:#ffda93;letter-spacing:2px;margin:1px;padding:6px 10px;border-bottom:1px solid #a27c4775;background:var(--ka-silk),linear-gradient(100deg,#254840,#191d19 85%)}
 .kaSettings section+section h3{background:var(--ka-silk),linear-gradient(100deg,#523820,#272018 85%)}
 .kaPairs{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:6px 8px;margin:8px 10px}
-.kaSettings .btn{padding:4px 8px;min-height:36px;font-size:14px;letter-spacing:1px;touch-action:pan-y}
+.kaSettings .btn{padding:4px 8px;min-height:36px;font-size:14px;letter-spacing:1px;touch-action:pan-x pan-y}
 .kaSettings .btn .kaGlyph{margin-right:6px;width:18px}
 #s-menu .kaSettings #khGiftMenu{border-color:#b08a4e;color:#ffe298;background:linear-gradient(#624425,#3c2616)}
 .kaSettings .kaSwitch{display:flex;align-items:center;gap:6px;justify-content:space-between;padding-inline:11px;white-space:nowrap}
@@ -829,7 +829,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   .kp-row .kp-avatar canvas{max-width:26px;max-height:26px}
 }
 #s-trail.on{display:grid;place-items:center;background:#080e1b96;font-size:15px}
-.tw-box{background:linear-gradient(155deg,#1a2332f7,#15171ffa);border:1.5px solid #af8d59;box-shadow:0 12px 38px #02050caa,inset 0 0 0 4px #141a24,inset 0 0 0 5px #75624288;border-radius:12px;width:min(572px,98%);max-height:96%;padding:18px 28px;text-align:center;overflow:auto;touch-action:pan-y}
+.tw-box{background:linear-gradient(155deg,#1a2332f7,#15171ffa);border:1.5px solid #af8d59;box-shadow:0 12px 38px #02050caa,inset 0 0 0 4px #141a24,inset 0 0 0 5px #75624288;border-radius:12px;width:min(572px,98%);max-height:96%;padding:18px 28px;text-align:center;overflow:auto;touch-action:pan-x pan-y}
 .tw-box h2{font:700 25px var(--serif);color:#ffe09c;letter-spacing:4px;margin:0 0 8px}
 .tw-desc{font-size:14px;color:#dce2e8}.tw-box p{line-height:1.6;text-align:left;margin:6px 0}.tw-soft{font-size:14px;color:#a9bfcd}
 .tw-actions,.tw-read,.tw-options,.tw-file{display:flex;align-items:center;justify-content:center;gap:12px;margin:13px 0}
@@ -899,7 +899,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .ssBox header{display:flex;align-items:center;justify-content:space-between;gap:13px;min-height:40px;padding-bottom:7px;border-bottom:var(--line);color:#f8d995;flex-shrink:0}
 .ssBox header b{font:700 20px var(--book);letter-spacing:1.5px;margin-right:auto}
 .ssBox header button{font:16px var(--book);min-width:44px;padding:6px 9px;border:var(--thin);border-radius:4px}
-.ssBox main{overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;min-height:0;overscroll-behavior:contain}
+.ssBox main{overflow-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin;min-height:0;overscroll-behavior:contain}
 .ssBox .txt{font-size:17px;line-height:1.75;white-space:pre-wrap;color:#fbf1d8;padding:16px 4px}
 .ssBox footer,.ssBtns{display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;align-items:center;padding-top:8px}
 .ssBox footer{justify-content:flex-end}
@@ -916,7 +916,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .ssTabs .on{background:#975132;color:white}
 .ssBox .ssClose{border:0;color:#eed4a1;font-size:23px;padding:0 3px;min-height:33px}
 .ssBox{min-height:0;min-width:0}
-.ssBox .ssTabs{overflow:auto;touch-action:pan-x}
+.ssBox .ssTabs{overflow:auto;touch-action:pan-x pan-y}
 .ssBox .ssTabs button,.ssBox header b{white-space:nowrap}
 .ssBox footer small{flex:1;min-width:100px}
 .ssBox .ssClose{min-height:37px}
@@ -942,7 +942,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-pop:has(.pineDialog) .btn{min-height:38px}
 #s-pop:has(.pineDialog) #pbtns :is(.big,.btn){white-space:normal}
 #s-pop:has(.pineDialog) #pbtns{gap:8px}
-#s-pop:has(.pineDialog) #pbody{touch-action:pan-y}
+#s-pop:has(.pineDialog) #pbody{touch-action:pan-x pan-y}
 
 /* 只有全屏地图和村内探索列表使用这里的弹层。战斗与常驻界面仍由原版画布绘制。 */
 .pineAtlas:not([hidden]){
@@ -962,7 +962,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .pineAtlas .ssBox .ssClose{touch-action:manipulation}
 
 /* 第八版使用菜单现有任务卡和可滚动行记。无额外常驻 HUD 占位。 */
-.pineLinks{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+.pineLinks{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:none}
 .pineLinks .btn{flex-shrink:0;padding:5px 10px;white-space:nowrap}
 .pineQuests .qc.pineEvent8 b,.pineAtlas .ssEvent8 b,.pineAtlas .ssEvent8 span{color:#ffc276}
 .pineQuests .qc.pineEvent8,.pineAtlas .ssEvent8{background:linear-gradient(90deg,#8e451d39,#5834240d)}
@@ -1038,7 +1038,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-ql .qstorycover h2{font:700 32px var(--serif);margin:5px 0}
 #s-ql .qstorycover p{margin:0;color:#f6e9c7}
 #s-ql .qstorycover small{color:#ccf9f4}
-.qjournalbody{display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:auto;touch-action:pan-y}
+.qjournalbody{display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:auto;touch-action:pan-x pan-y}
 .qjournalbody nav,.qtabrow{display:flex;gap:4px}
 #s-ql .qjournalbody nav button{min-width:0;flex:1;font-size:14px;padding:3px}
 #s-ql .qjournalbody h2{font-size:21px}
@@ -1067,7 +1067,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .qsbar{height:8px;width:14px;background:#827356;border-radius:6px}
 .qsbar.long{width:49px}
 .qsbar.lit{background:#ffe289;box-shadow:0 0 12px #ffe38c}
-#s-ql aside{overflow:auto;touch-action:pan-y}
+#s-ql aside{overflow:auto;touch-action:pan-x pan-y}
 
 #qloading.on{flex-direction:column;gap:14px;touch-action:manipulation;color:#fff}#qloading .btn{min-height:42px;min-width:120px}
 
@@ -1246,9 +1246,9 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .ra-hint:empty{display:none}
 .ra-shell aside{min-height:0;display:grid;grid-template-rows:32px minmax(0,1fr) 44px;border:1px solid #8f714d87;border-radius:4px;background:#16130f;overflow:hidden}
 .ra-sub{padding:0 10px;justify-content:space-between;border-bottom:1px solid #9472486b;background:linear-gradient(#372c1f,#282117);letter-spacing:1px;color:#f6d69b}
-.ra-sites{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#806844 #19150f}
+.ra-sites{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#806844 #19150f}
 .ra-row{border-bottom:1px solid #8269464a;min-height:40px;padding:0 6px 0 2px;gap:2px}
-#s-region .ra-row [data-site]{min-width:0;flex:1;gap:7px;padding:6px 3px 6px 5px;min-height:39px;text-align:left;touch-action:pan-y}
+#s-region .ra-row [data-site]{min-width:0;flex:1;gap:7px;padding:6px 3px 6px 5px;min-height:39px;text-align:left;touch-action:pan-x pan-y}
 .ra-row b{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:500}
 .ra-row i{font:600 11px var(--num);color:#ffde99;border-radius:50%;display:grid;place-items:center;border:1px solid #aa8858aa;width:19px;height:19px;flex:none}
 .ra-row small{font-size:11px;max-width:38%;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
@@ -1339,8 +1339,8 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-ql.ridgeUI p{margin:0;line-height:1.5;font-size:14px}
 #s-ql.ridgeUI small{font-size:12.5px;color:#beaf91}
 #s-ql.ridgeUI .rg-journal,#s-ql.ridgeUI .rg-tasks,#s-ql.ridgeUI .rg-shapes,#s-ql.ridgeUI .rg-party{width:100%;max-width:946px;flex:1;min-height:0;max-height:430px;display:flex;gap:14px}
-#s-ql.ridgeUI .rg-scroll,#s-ql.ridgeUI .storyTalk{overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#806844 #19150f;-webkit-overflow-scrolling:touch}
-#s-ql.ridgeUI .rg-scroll button{touch-action:pan-y}
+#s-ql.ridgeUI .rg-scroll,#s-ql.ridgeUI .storyTalk{overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#806844 #19150f;-webkit-overflow-scrolling:touch}
+#s-ql.ridgeUI .rg-scroll button{touch-action:pan-x pan-y}
 #s-ql.ridgeUI .rg-cover{flex:0 0 35%;position:relative;isolation:isolate;overflow:hidden;border-radius:4px;border:1px solid #a58954;display:flex;flex-direction:column;justify-content:space-between;padding:13px 15px;text-shadow:1px 1px 4px #000}
 #s-ql.ridgeUI .rg-cover img,#s-ql.ridgeUI .rg-cover:after{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 #s-ql.ridgeUI .rg-cover:after{content:"";z-index:-1;background:linear-gradient(#090b0dc9,transparent 30%,#0d110db5 55%,#0e1517fa)}
@@ -76947,7 +76947,7 @@ const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, 
 const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 7;
 function khJoyZone(p) { const j = HUD.joy; return Math.hypot(Math.max(0, p.x - j.x), Math.max(0, j.y - p.y)) <= j.r + HUD.joyPad }
 function hudCtxLayout(w) {
-const b = HUD.ctx, lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.btn[4].x - HUD.btn[4].r - 14;
+const b = HUD.ctx, lo = HUD.joy.x + HUD.joy.r + 12, hi = khQuickUse.isOpen()?khQuickUse.layout().edit.x-10:HUD.btn[4].x-HUD.btn[4].r-14;
 b.w = Math.min(hi - lo, Math.max(144, w + 32));
 b.x = Math.max(lo, Math.min(hi - b.w, (LW - b.w) / 2));
 }
@@ -77457,6 +77457,197 @@ c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyl
 c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
 txt(c, label, x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
 }
+// 药瓶上方的三格只引用现有库存。普通红药由战斗步进结算，生活制品沿用原事务和脱战条件。
+const khQuickUse=(()=>{
+  const choices=['drum4','dawn4','heal1','wake2','calm3','aid4'];
+  const defaults=choices.slice(0,2),cdKey={drum4:'beat',dawn4:'dawn',heal1:'heal',wake2:'wake'};
+  const valid=a=>Array.isArray(a)&&a.length===2&&a[0]!==a[1]&&choices.includes(a[0])&&choices.includes(a[1]);
+  const equipped=()=>valid(CH?.khQuick)?CH.khQuick:defaults;
+  const craft=()=>khEco.get('craft'),work=()=>CH?.khEco?.gather?.work;
+  let panel=null;
+  function close(){panel=null}
+  function allowed(){
+    return !!(live()&&CH&&G.player?.alive&&!HUD.mapBig&&!khTownField(G)&&
+      (G.kind==='field'||G.kind==='dungeon')&&G.state==='play'&&!G.pine?.voyage&&!G.pine?.loadingHollow)
+  }
+  function isOpen(){
+    if(panel&&(panel.g!==G||panel.ch!==CH||!allowed()||performance.now()>panel.until))close();
+    return !!panel
+  }
+  function layout(){
+    const b=HUD.pot,s=b.r/19,x=b.x-94*s,w=109*s,y=b.y-30*s;
+    const rows=[0,1,2].map(i=>({x,y:y-(i+1)*46*s,w,h:44*s}));
+    return {rows,edit:{x,y:y-174*s,w,h:34*s},s}
+  }
+  // 点击编辑或明确确认安装、替换时才打开暂停页。普通展开不暂停，不改变摇杆状态。
+  function modal(title,body,buttons){
+    const g=G,ch=CH;
+    PAUSED=true;
+    let done=false;
+    popup(title,body,buttons.map(b=>({...b,fn:()=>{
+      if(done||G!==g||CH!==ch||SCREEN!=='pop')return;
+      done=true;PAUSED=false;ACC=0;uiShow('');
+      b.fn?.()
+    }})))
+  }
+  function edit(){
+    if(khGearLocked(CH))return toast('脱战后可调整快捷栏','pot');
+    const c=craft(),w=work(),slots=equipped().slice();
+    let index=0;
+    const tile=id=>{
+      const r=c.recipes[id],installed=id==='drum4'&&w?.kit?.drum4;
+      return '<button data-qitem="'+id+'">'+c.icon(r)+'<span>'+r.name+'</span><small>'+
+        (installed?'鼓面 '+w.kit.faces:'×'+(w?.stock?.[id]||0))+'</small></button>'
+    };
+    modal('随身快捷栏','<div class="khQuickEdit"><div class="kqSlots"><span>① 红药 · 固定</span>'+
+      '<button data-qslot="0"></button><button data-qslot="1"></button></div>'+
+      '<div class="kqGoods">'+choices.map(tile).join('')+'</div>'+
+      '<div class="kqNote">先选第 ② 或 ③ 格，再点要放入的物品。战鼓与制品须脱战使用。</div></div>',
+      [{t:'取消'},{t:'保存',big:1,fn:()=>{
+        if(khGearLocked(CH)||!valid(slots))return;
+        const prev=CH.khQuick;CH.khQuick=slots;
+        if(saveGame())toast('已保存快捷栏','pot');
+        else{if(prev)CH.khQuick=prev;else delete CH.khQuick;toast('保存失败，快捷栏未更改','pot')}
+      }}]);
+    const root=$('#pbody .khQuickEdit');
+    function paint(){
+      for(const b of root.querySelectorAll('[data-qslot]')){
+        const i=+b.dataset.qslot;
+        b.textContent=(i?'③ ':'② ')+c.recipes[slots[i]].name;
+        b.setAttribute('aria-pressed',String(i===index))
+      }
+      for(const b of root.querySelectorAll('[data-qitem]')){
+        b.setAttribute('aria-pressed',String(b.dataset.qitem===slots[index]));
+        b.classList.toggle('other',b.dataset.qitem===slots[1-index])
+      }
+    }
+    root.onclick=e=>{
+      const b=e.target.closest('button');if(!b||!root.isConnected)return;
+      const id=b.dataset.qitem;
+      if(id){
+        if(!choices.includes(id))return;
+        if(slots[1-index]===id)slots[1-index]=slots[index];
+        slots[index]=id
+      }else index=+b.dataset.qslot;
+      sfx('click');paint()
+    };
+    paint()
+  }
+  function use(id){
+    const p=G.player,notify=msg=>toast(msg,'pot');
+    if(id==='red'){
+      if(!p.pot)return notify('红药用完了，请找杂货商补给');
+      if(p.potCd>0)return notify('红药还在冷却');
+      if(p.hp>=p.hpMax)return notify('生命已满');
+      G.input.pot=1;return
+    }
+    const c=craft(),w=work(),k=w?.kit;
+    if(khGearLocked(CH))return notify('脱战后才能使用'+c.recipes[id].name);
+    if(id==='drum4'&&k?.drum4&&k.faces){
+      if(k.beat>khEco.now())return notify('战鼓还在冷却');
+      return notify(c.configure(CH,w.seq,'beat')?'战鼓擂响 · 全队急速提升 12 秒':'未敲鼓，请检查战斗状态或存档')
+    }
+    const refill=id==='drum4'&&k?.drum4;
+    if(refill)id='membrane4';
+    const q=c.inspect(CH,id);
+    if(!q.canUse)return notify(!q.count?(refill?'鼓面用尽，需要战鼓蒙皮':q.name+'已用完'):q.useReason);
+    const apply=()=>notify(c.act(CH,{kind:'use',id,seq:q.seq,replace:q.replace})?'已使用'+q.name:'使用失败，请核对库存与冷却');
+    const ask=refill?'消耗一份'+q.name+'，补充一面。':id==='drum4'?'安装夔牛战鼓，附一面鼓面。安装后再次点战鼓即可敲响。':
+      q.replace?'使用'+q.name+'会替换现有的'+c.recipes[q.replace].name+'效果。':'';
+    if(!ask)return apply();
+    modal(q.name,'<div class="note">'+ask+'</div>',[{t:'取消'},{t:refill?'补鼓面':id==='drum4'?'安装':'确认替换',big:1,fn:apply}])
+  }
+  function hit(p){
+    const {rows,edit}=layout(),inside=b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
+    return inside(edit)?3:rows.findIndex(inside)
+  }
+  function begin(e,slot=-1){
+    if(!allowed())return;
+    PT.set(e.pointerId,{role:'quick',g:G,ch:CH,x:e.clientX,y:e.clientY,slot,panel});
+    try{CV.setPointerCapture(e.pointerId)}catch{}
+  }
+  function down(e,p){
+    if(!isOpen())return false;
+    const index=hit(p);
+    if(index>=0){begin(e,index);return true}
+    close();
+    // 让原有方向、技能和切目标键直接响应，点空地只收起。
+    return !(khJoyZone(p)||[...HUD.btn,HUD.buff,HUD.cyc].some(b=>Math.hypot(p.x-b.x,p.y-b.y)<=b.r+5))
+  }
+  function move(r,e){if(Math.hypot(e.clientX-r.x,e.clientY-r.y)>=7)r.drag=true}
+  function up(r,e){
+    if(e.type!=='pointerup'||r.g!==G||r.ch!==CH||!allowed())return;
+    move(r,e);
+    if(r.drag||r.panel!==panel)return;
+    if(r.slot<0){
+      panel={g:G,ch:CH,ids:['red',...equipped()],until:performance.now()+7000};
+      sfx('click',.55);return
+    }
+    if(!isOpen()||hit(toLog(e))!==r.slot)return;
+    const id=panel.ids[r.slot];close();
+    if(r.slot===3)edit();else use(id)
+  }
+  // 战斗画布不装 DOM 控件。小鼓的铜箍、绷绳和不同药液颜色用于快速区分。
+  function glyph(c,id,x,y){
+    if(id==='red')return drawIcon(c,'potion',x,y,1,'#ef7060');
+    c.save();c.translate(x,y);c.lineWidth=1.3;
+    if(id==='drum4'){
+      rr(c,-12,-7,24,18,4);c.fillStyle='#87301e';c.fill();c.strokeStyle='#eeab56';c.stroke();
+      c.beginPath();c.moveTo(-11,-4);for(let i=1;i<=4;i++)c.lineTo(-11+5.5*i,i%2?9:-4);
+      c.strokeStyle='#ffd18a';c.stroke();
+      c.beginPath();c.ellipse(0,-6,12,5,0,0,TAU);c.fillStyle='#f5cf8f';c.fill();c.strokeStyle='#e58a46';c.stroke();
+      c.beginPath();c.moveTo(-12,-14);c.lineTo(3,-5);c.moveTo(12,-14);c.lineTo(-2,-5);c.strokeStyle='#814023';c.lineWidth=2.3;c.stroke()
+    }else{
+      const col={dawn4:'#ffad3c',heal1:'#f06d71',wake2:'#54bafb',calm3:'#ba9cfb',aid4:'#5dd7af'}[id];
+      rr(c,-4,-13,8,9,1.5);c.fillStyle='#a27544';c.fill();c.strokeStyle='#fbda99';c.stroke();
+      c.beginPath();c.moveTo(-5,-8);c.lineTo(-5,-5);c.lineTo(-10,2);c.lineTo(-8,10);c.lineTo(0,13);c.lineTo(8,10);c.lineTo(10,2);c.lineTo(5,-5);c.lineTo(5,-8);c.closePath();
+      c.fillStyle='#352b2a';c.fill();c.stroke();c.clip();c.fillStyle=col;c.fillRect(-9,0,18,12);c.fillStyle='#fff6d5';c.fillRect(-6,-1,2,6);c.fillRect(-4,-3,2,2)
+    }
+    c.restore()
+  }
+  function paint(c){
+    if(!isOpen())return;
+    const {rows,edit,s}=layout(),p=G.player,w=work(),k=w?.kit;
+    const at=khEco.now(),locked=khGearLocked(CH);
+    c.save();c.translate(edit.x,edit.y);c.scale(s,s);c.textBaseline='alphabetic';
+    rr(c,-3,-3,115,180,8);c.fillStyle='rgba(18,14,11,.96)';c.fill();c.strokeStyle='#b89861';c.lineWidth=1;c.stroke();
+    txt(c,'随身',9,22,'bold 14px '+FONTS,'#f4d89e');
+    rr(c,52,3,54,27,4);c.fillStyle='#493824';c.fill();c.strokeStyle='#967348';c.stroke();
+    txt(c,'调整',79,21,'bold 13px '+FONT,'#ffdf9d','center');
+    rows.forEach((r,i)=>{
+      const id=panel.ids[i],red=id==='red',drum=id==='drum4',mounted=drum&&k?.drum4;
+      const count=red?p.pot:mounted?k.faces:w?.stock?.[id]||0;
+      const cd=Math.ceil(red?p.potCd:((k?.[cdKey[id]]||0)-at)/1000);
+      const state=cd>0?cd+'秒':!count?(mounted?'补鼓面':'用尽'):red?p.hp>=p.hpMax?'满血':'恢复':locked?'脱战':drum?mounted?'敲鼓':'安装':'使用';
+      const y=(r.y-edit.y)/s,dim=cd>0||!count||(!red&&locked);
+      rr(c,0,y,109,44,4);c.fillStyle=dim?'#24211f':red?'#512620':'#1d3934';c.fill();c.strokeStyle=dim?'#585043':red?'#af6841':'#668c76';c.stroke();
+      c.globalAlpha=dim?.6:1;glyph(c,id,18,y+22);c.globalAlpha=1;
+      txt(c,red?'治疗药水':craft().recipes[id].name,37,y+18,'bold 14px '+FONTS,dim?'#cec1af':'#fff0c7');
+      txt(c,'×'+count,37,y+35,'bold 12px '+FONTN,'#e1c595');
+      txt(c,state,103,y+35,'12px '+FONT,dim?'#e7b083':'#abedce','right')
+    });
+    c.restore()
+  }
+  function arrow(c,b){
+    const open=isOpen(),y=b.y-b.r-4;
+    c.beginPath();c.moveTo(b.x-5,y);c.lineTo(b.x,y+(open?4:-4));c.lineTo(b.x+5,y);
+    c.lineWidth=4;c.strokeStyle='#241608';c.stroke();c.lineWidth=2;c.strokeStyle='#f6d89a';c.stroke()
+  }
+  return {begin,down,move,up,close,isOpen,layout,paint,arrow,valid}
+})();
+if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
+.khQuickEdit{display:grid;gap:9px;width:min(485px,100%);margin:auto}
+.khQuickEdit button,.kqSlots span{background:linear-gradient(#392d20,#211a14);color:#f5ddaf;border:1px solid #745a3c;border-radius:4px;min-height:40px;padding:5px;display:flex;align-items:center;justify-content:center;font:600 14px var(--serif);touch-action:pan-x pan-y}
+.kqSlots,.kqGoods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kqSlots span{color:#cda381;background:#241c16}
+.kqGoods{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kqGoods button{justify-content:flex-start;gap:9px;min-height:46px}
+.kqGoods svg{width:30px;height:30px}
+.kqGoods small{margin-left:auto;margin-right:5px;font:13px sans-serif;color:#d7c199}
+.kqGoods .other{border-color:#ca9d58}
+.khQuickEdit button[aria-pressed=true]{background:linear-gradient(#2c5145,#142b23);border-color:#87c8af;color:#bafbd8}
+.kqNote{font:13px/1.4 sans-serif;color:#cbb58f;text-align:center}
+</style>`);
 function khBattleRoom(g){
 return g.ks&&g.player.alive&&!HUD.mapBig&&g.state==='play'&&
 (g.dgId==='xiong'||g.dgId==='xuangong'||g.dgId==='liubo')&&!!khAtlas(g)
@@ -77740,6 +77931,7 @@ if (needIntr && sk.intr && cd <= 0) { const pu = .5 + .5 * Math.sin(t * 12); c.b
 }
 { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); ink(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
 { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = bodies?.has(b)?'rgba(0,0,0,.1)':'rgba(0,0,0,.55)'; c.fill() } ink(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
+if(G.kind==='field'||G.kind==='dungeon')khQuickUse.arrow(c,HUD.pot);
 khBasicChip(c,G);
 }
 if (P.alive) { const on = JOY.on, J = on ? { x: JOY.ox, y: JOY.oy, r: HUD.joy.r } : HUD.joy, a0 = on ? 1 : .55;
@@ -77771,6 +77963,7 @@ if (dg) drawMeter(c,G,fighting);
 if (retreat) khRetreatChip(c,HUD.retreat,khRaidLost(G)?'撤退':'放弃');
 if (G.five && HUD.mapBig) drawFiveMap(c,G,true);
 if(G.big&&khHasAtlas(G)&&HUD.mapBig)return drawRaidMap(c,G,raidBigMapRect(),true,t);
+khQuickUse.paint(c);
 drawStatusTip(c, G);
 }
 const RF_W = 65, RF_H = 19, RF_BUST = new Map();
@@ -79745,6 +79938,31 @@ if(khFxEnabled()&&['pillar','sun','debt','dragons'].includes(e.kind))FX.shake=Ma
 if(label)ftext(x,y,(t?utop(t):30)+15,label,'#ffd27a',14,{life:1.1});
 if(sound)sfx(sound,label?.6:.35)
 }
+function khGuardSwipe(doc){
+let point=null,dragged=false;
+const passive={passive:true,capture:true};
+const inPanel=el=>el?.closest?.('#s-menu,#s-pop,#s-npc,.scroll,.khPick,.rg-scroll,.ssBox,.sq,.qcs');
+doc.addEventListener('pointerdown',e=>{
+if(e.isPrimary===false)return;
+dragged=false;point=null;
+if(e.pointerType==='mouse'||!inPanel(e.target))return;
+const list=e.target.closest('.scroll,.kcDetail,.kpRows,.rg-scroll,.ssTabs,.ssBox main,.sq,.qcs,.khPathStrip');
+point={id:e.pointerId,x:e.clientX,y:e.clientY,list,top:list?.scrollTop,left:list?.scrollLeft}
+},passive);
+const check=e=>{
+if(!point||point.id!==e.pointerId)return;
+const {x,y,list,top,left}=point;
+if(e.type==='pointercancel'||Math.hypot(e.clientX-x,e.clientY-y)>=7||
+(list&&(Math.abs(list.scrollTop-top)>2||Math.abs(list.scrollLeft-left)>2)))dragged=true;
+if(dragged||e.type!=='pointermove')point=null
+};
+for(const type of ['pointermove','pointerup','pointercancel'])doc.addEventListener(type,check,passive);
+doc.addEventListener('click',e=>{
+if(!dragged||(!e.detail&&!e.pointerType)||!inPanel(e.target))return;
+e.stopPropagation();e.preventDefault()
+},{capture:true})
+}
+if(typeof document!=='undefined'&&document.addEventListener)khGuardSwipe(document);
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 let UI_T = 0, SCREEN = 'title', SEL = 0, MENU_TAB = 'char', ITEM_SEL = null, SK_SEL = 0, TAL_SEL = '', NPC_ON = null, DEL_ARM = 0;
 const NEW = { fac: 'seal', sex: 'male', cls: 'warrior' };
@@ -81475,7 +81693,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPathRow.open b,.khPathRow.on b{color:var(--ink)}
 .khPathRow.open b:before,.khPathRow.on b:before{border-color:var(--ink);background:var(--ink)}
 .khPathRow.on b:before{box-shadow:0 0 7px var(--ink)}
-.khPathLinks,.khPathStrip{gap:5px;overflow-x:auto;touch-action:pan-x;white-space:nowrap;color:#bcb092;font-size:12px}
+.khPathLinks,.khPathStrip{gap:5px;overflow-x:auto;touch-action:pan-x pan-y;white-space:nowrap;color:#bcb092;font-size:12px}
 .khPathWarn{color:#ffb66d}
 .khPaths.narrow .khPathLinks{gap:4px}
 .khPaths.narrow .khPathLink{padding:2px 5px}
@@ -82140,7 +82358,7 @@ function socCss() {
 .sm.sys .tx{color:#e8c860}.sm.sys .tx b{color:#e8c860}
 .sit{color:#7fb0ff}.sit.q1{color:#58c060}.sit.q3{color:#c080f0}.sm .at{color:#ffd766;font-weight:600}
 .sm.gm .tx b{color:#9fe08a}
-.sq{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;padding:5px 0 0;flex:0 0 auto}
+.sq{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x pan-y;padding:5px 0 0;flex:0 0 auto}
 .sq button{flex:0 0 auto;font-size:12px;padding:4px 10px;border:1px solid #5a4f3c;border-radius:12px;background:rgba(30,27,24,.9);color:#e0d6c0;white-space:nowrap}.sq button:active{filter:brightness(1.3)}
 .sin{display:flex;gap:6px;padding-top:5px;flex:0 0 auto}.sin input{flex:1;width:auto;min-width:0;font-size:16px;padding:5px 8px}.sin .btn{padding:5px 16px;min-height:36px}
 #slog{overflow-anchor:none}#slog .sm{flex-shrink:0}#slog [data-who]{cursor:pointer}
@@ -83753,6 +83971,7 @@ need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业�
 need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
 need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
 need(khEco.valid(ch.khEco),'市集或生活记录异常');
+if(ch.khQuick!==undefined)need(khQuickUse.valid(ch.khQuick),'随身快捷栏记录异常');
 need(khGearTrade.validChar(ch),'单件装备记录异常');
 need(khEco.get('market').validGear(ch),'装备拍卖记录异常');
 if(ch.khCorpses!==undefined)need(khEco.get('loot')?.valid?.(ch.khCorpses),'战利品记录异常');
@@ -85243,6 +85462,7 @@ toTitle();
 }
 function khAppendTrial(hero,flag){
 hero.last=Date.now();
+khGearEnsure(hero);
 khValidateTrialAddition(hero,flag);
 const before=SAVE.t;
 SAVE.chars.push(hero);SAVE[flag]=1;SAVE.t=hero.last;
@@ -86761,7 +86981,7 @@ if(letter&&chat.swap>=0&&!q.S[chat.swap]?.self)q.B[chat.swap]=null;
 .ms-mask header span{color:#c2af8a;font-size:12px}
 .ms-mask header button{margin-left:auto}
 .ms-frame .ms-tale{flex:none;height:25px;font-size:12px;border:1px solid #8a7046;padding:0 7px;color:#fbd184;background:#392c19;border-radius:3px}
-.ms-frame .ms-story{max-height:96%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;text-align:left}
+.ms-frame .ms-story{max-height:96%;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;text-align:left}
 .ms-story header{position:sticky;top:-8px;background:#30271e;padding:4px 0;border-bottom:1px solid #785c32}
 .ms-story header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ms-story header button{flex:none}
@@ -89619,20 +89839,28 @@ function khGiftDialog(){
       [{t:'返回设置',big:1,fn:back},{t:'继续兑换',fn:khGiftDialog}]);
   };
   const preview=({options,confirm})=>{
-    const pick=options.length>1?'<option value="" selected disabled>请选择重置范围</option>':'';
+    let selected=options.length===1?options[0].key:'';
     const choose=()=>{
       if(!active())return;
-      const result=confirm(scope.value);
+      const result=confirm(selected);
       if(result.error){$('#khResetNote').textContent=result.error;return}
       success(result.message);
     };
     popup('重置团本进度',
-      '<div class="khGift"><label for="khResetScope">当前角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
-      '<select id="khResetScope" aria-label="重置范围">'+pick+
-        options.map(o=>'<option value="'+esc(o.key)+'">'+esc(o.label)+'</option>').join('')+'</select>'+
-      '<div id="khResetNote" role="status">所选团本本周从头再打，可重新获得掉落。已有装备和累计击杀保留。<br>本存档限用一次，确认后消耗。</div></div>',
+      '<div class="khGift khReset"><div>当前角色　<b class="gold">'+esc(ch.name)+'</b></div>'+
+      '<div id="khResetScope" role="group" aria-label="重置范围">'+
+        options.map(o=>'<button type="button" data-reset-scope="'+esc(o.key)+'" aria-pressed="'+(o.key===selected)+'">'+esc(o.label)+'</button>').join('')+'</div>'+
+      '<div>所选团本本周从头再打，可重新获得掉落。已有装备和累计击杀保留。<br>本存档限用一次，确认后消耗。</div>'+
+      '<div id="khResetNote" role="status"></div></div>',
       [{t:'确认重置',big:1,fn:choose},{t:'取消',fn:back}]);
     scope=$('#khResetScope');
+    const choices=scope.querySelectorAll('[data-reset-scope]');
+    for(const b of choices)b.onclick=()=>{
+      if(!active())return;
+      selected=b.dataset.resetScope;
+      for(const item of choices)item.setAttribute('aria-pressed',String(item===b));
+      $('#khResetNote').textContent='';
+    };
   };
   const submit=async()=>{
     if(pending||!active())return;
@@ -89711,7 +89939,7 @@ function khMountPage(back,selected) {
     khMountPortrait(c,k,w/2,h*.49,size,t,large?{dir:1}:undefined);
     c.restore();if(!large)previews.set(k,cv)
   };
-  const draw=()=>{
+  const draw=(top=0)=>{
     const M=KH_MOUNTS[id],n=KH_MOUNT_IDS.filter(k=>khMountOwned(CH,k)).length;
     const active=khRideOf(CH),owned=khMountOwned(CH,id),meta=khMountRecord(SAVE,id)||{};
     const w=Math.max(430,Math.min(640,LW-SAFE.l-SAFE.r-80));
@@ -89759,7 +89987,8 @@ function khMountPage(back,selected) {
     btn.push({t:'团本挑战',fn:()=>bpHonorBook(draw)});
     btn.push({t:'返回',fn:back});
     popup(title,body,btn);
-    for(const tile of $$('#pbody [data-stable]'))tile.onclick=()=>{if(id===tile.dataset.stable)return;sfx('click',.7);id=tile.dataset.stable;draw()};
+    if(top>0)$('#pbody').scrollTop=top;
+    for(const tile of $$('#pbody [data-stable]'))tile.onclick=()=>{if(id===tile.dataset.stable)return;sfx('click',.7);id=tile.dataset.stable;draw($('#pbody').scrollTop)};
     for(const el of $$('#pbody [data-stable-icon]'))portrait(el,el.dataset.stableIcon,0,false);
     const cv=$('#khHorseCanvas'),key=id;
     portrait(cv,key,0,true);
@@ -89779,8 +90008,14 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #khGiftMenu{color:#f9d589;font-weight:700;background:linear-gradient(#543e22,#2e2114);border-color:#b58d53}
 .khGift{width:min(360px,100%);margin:auto;display:grid;gap:12px;color:#e9d6ad;text-align:center;font-size:14px}
 .khGift input{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:5px;border:1px solid #94744b;background:#15120e;color:#ffebba;text-align:center;font:16px monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-.khGift select{width:100%;padding:10px 6px;border:1px solid #94744b;border-radius:5px;background:#15120e;color:#ffebba;font-size:16px;text-align:center}
-.khGift input:focus,.khGift select:focus{outline:1px solid #e5c47f}
+.khGift input:focus{outline:1px solid #e5c47f}
+.khGift.khReset{gap:7px;font-size:13px;line-height:1.45;width:min(432px,100%)}
+#khResetNote:empty{display:none}
+#khResetScope{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#khResetScope button{touch-action:pan-x pan-y;min-height:37px;padding:4px;border:1px solid #846744;border-radius:4px;background:linear-gradient(#382f25,#201a15);color:#f3dfba;font:600 13px var(--serif)}
+#khResetScope button[data-reset-scope="all"],#khResetScope button:only-child{grid-column:1/-1}
+#khResetScope button[aria-pressed=true]{color:#bbf9df;background:linear-gradient(#2e5347,#142b26);border-color:#87d5ac}
+#khResetScope button[aria-pressed=true]::before{content:'✓ ';color:#9af1c4}
 .khGift [role=status]{font-size:13px;line-height:1.5;color:#dfba82}
 .khHorse{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;max-width:100%;margin:auto}
 .khHerd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:4px}
@@ -90409,7 +90644,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khFGrid.kbGrid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));grid-template-rows:none;grid-auto-rows:80px;gap:6px 5px;overscroll-behavior:contain;scrollbar-width:thin}
 .khFGrid.kbGrid.raw{grid-auto-rows:65px}
 .khFGrid.kbGrid.gear{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(6,minmax(36px,1fr));grid-auto-rows:42px;flex:1;gap:4px}
-.kbTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:2px 1px 4px;gap:1px;border-radius:4px;border:1px solid #57442e;box-shadow:inset 0 2px var(--tone);background:radial-gradient(ellipse at center,#3b3225,#191510 85%);touch-action:pan-y}
+.kbTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:2px 1px 4px;gap:1px;border-radius:4px;border:1px solid #57442e;box-shadow:inset 0 2px var(--tone);background:radial-gradient(ellipse at center,#3b3225,#191510 85%);touch-action:pan-x pan-y}
 .kbTile[aria-pressed=true]{border-color:#ffd683;background:radial-gradient(#684c28,#332413);box-shadow:inset 0 0 0 1px #d29947}
 .kbTile small,.kbTile strong{position:absolute;top:4px;font-size:10px;line-height:1.1;text-shadow:0 1px 2px black}
 .kbTile small{left:4px;color:var(--tone)}
@@ -90433,7 +90668,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .kbTile em{white-space:nowrap}
 .kbHero strong{white-space:nowrap;font-size:12px;color:#ecc77f}
 .kbDetail p{color:#f1e3c6;margin:6px 0}
-.kbLink{width:100%;min-height:37px;gap:6px;border-bottom:1px solid #473a29;text-align:left;touch-action:pan-y}
+.kbLink{width:100%;min-height:37px;gap:6px;border-bottom:1px solid #473a29;text-align:left;touch-action:pan-x pan-y}
 .kbLink svg,.kbLink canvas{width:25px!important;height:25px!important;flex:none}
 .kbLink small{color:#e5c58a;font-size:11px}
 .kbPlan{margin-top:4px;color:#f3d692}
@@ -91306,8 +91541,16 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const {tab,slot}=state;
     if(tab==='set')return '<div class="jToolbar"><b>职业套装</b>'+mineButton()+'</div>';
     if(tab!=='item')return '';
-    const choices=SLOTS.filter(s=>!s.endsWith('2')).map(s=>'<option value="'+s+'"'+(slot===s?' selected':'')+'>'+slotName(s)+'</option>');
-    return '<div class="jToolbar"><select aria-label="筛选部位" id="jSelect"><option value="">全部部位</option>'+choices.join('')+'</select>'+mineButton()+'</div>';
+    return '<div class="jToolbar"><button id="jSelect" data-jgo="slots" aria-haspopup="dialog" aria-expanded="false" aria-controls="jSlots">'+
+      '<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14l-5.5 6v4l-3 1V9z" fill="currentColor"/></svg>'+
+      (slot?slotName(slot):'全部部位')+' <span>▾</span></button>'+mineButton()+'</div>';
+  }
+  function slotSheet(){
+    if(state.tab!=='item')return '';
+    const tile=id=>'<button data-jslot="'+id+'" aria-pressed="'+(state.slot===id)+'">'+(id?slotName(id):'全部部位')+'</button>';
+    return '<div id="jSlots" role="dialog" aria-modal="true" aria-label="筛选装备部位" hidden><div class="jSlotPanel">'+
+      '<div class="jSlotHead"><b>装备部位</b><button data-jgo="closeSlots">取消</button></div>'+
+      '<div class="jSlotGrid">'+tile('')+SLOTS.filter(s=>!s.endsWith('2')).map(tile).join('')+'</div></div></div>';
   }
   function inventory() {
     const ids=items(), total=ids.length, pages=Math.max(1,Math.ceil(total/size));
@@ -91361,7 +91604,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const pos=keep?$('#pbody .jList')?.scrollTop||0:0;
     const tabs=Object.entries(sections).map(([key,label])=>'<button data-jtab="'+key+'" aria-pressed="'+(key===state.tab)+'">'+label+'</button>').join('');
     const body=state.tab==='boss'?bosses():inventory();
-    popup('', '<section class="khJ"><header><strong>山海志</strong>'+tabs+'<button data-jgo="leave">'+(prior?'上页':'返回')+'</button></header>'+body+'</section>',[]);
+    popup('', '<section class="khJ"><header><strong>山海志</strong>'+tabs+'<button data-jgo="leave">'+(prior?'上页':'返回')+'</button></header>'+body+slotSheet()+'</section>',[]);
     const root=$('#pbody .khJ'), list=root.querySelector('.jList'), focus=list.querySelector('[aria-pressed="true"]');
     list.scrollTop=pos;
     if(focus&&(focus.offsetTop<pos||focus.offsetTop+focus.offsetHeight>pos+list.clientHeight))list.scrollTop=focus.offsetTop-list.clientHeight*.4;
@@ -91378,13 +91621,32 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     for(const cv of root.querySelectorAll('canvas[data-jride]')) {
       if(typeof khMountPortrait==='function')khMountPortrait(cv.getContext('2d'),cv.dataset.jride,cv.width*.5,cv.height*.50,cv.width*.92,1);
     }
-    const select=root.querySelector('#jSelect');
-    if(select)select.onchange=()=>{state.slot=select.value;state.page=0;state.id='';draw()};
+    const select=root.querySelector('#jSelect'),sheet=state.tab==='item'?root.querySelector('#jSlots'):null;
+    function showSlots(on){
+      sheet.hidden=!on;select.setAttribute('aria-expanded',String(on));
+      for(const el of root.children)if(el!==sheet)el.inert=on;
+      const focus=on?sheet.querySelector('[aria-pressed="true"]'):select;
+      focus?.focus({preventScroll:true})
+    }
+    root.onkeydown=e=>{
+      if(e.key==='Escape'&&sheet&&!sheet.hidden){e.stopPropagation();showSlots(false)}
+    };
     root.onclick=e=>{
+      if(!root.isConnected||ch!==CH)return;
+      if(sheet&&!sheet.hidden){
+        if(e.target===sheet||e.target.closest('[data-jgo="closeSlots"]')){showSlots(false);return}
+        const choice=e.target.closest('[data-jslot]');
+        if(!choice||!sheet.contains(choice))return;
+        sfx('click');
+        if(choice.dataset.jslot===state.slot){showSlots(false);return}
+        state.slot=choice.dataset.jslot;state.page=0;state.id='';draw();
+        $('#jSelect')?.focus?.({preventScroll:true});return
+      }
       const b=e.target.closest('button');
-      if(!b||b.disabled||!root.isConnected||ch!==CH)return;
+      if(!b||b.disabled)return;
       const d=b.dataset, go=d.jgo;
       sfx('click');
+      if(go==='slots'){showSlots(true);return}
       if(d.jform!==undefined&&(ITEM[state.id]?.legend||ITEM[state.id]?.setTier)&&[0,1,2].includes(+d.jform)){
         state.formTi=+d.jform;state.formCls=ITEM[state.id].setCls;draw(true);return
       }
@@ -91410,7 +91672,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       else if(d.jwish) {khWishToggle(ch,d.jwish);saveGame();draw(true);return}
       else if(go==='mine'){state.mine=!state.mine;if(state.tab!=='boss'){state.id='';state.page=0}}
       else if(go==='prev'||go==='next'){state.page+=go==='prev'?-1:1;state.id=''}
-      else if(go==='leave'){if(!prior){root.onclick=null;if(select)select.onchange=null;portraits.clear();back();return}state=prior;prior=null}
+      else if(go==='leave'){if(!prior){root.onclick=null;root.onkeydown=null;portraits.clear();back();return}state=prior;prior=null}
       else if(go==='orangeUp'){upgradeOrange();return}
       else if(go==='ascend'){
         const id=state.id,it=ITEM[id],step=KH_ASCEND[id];
@@ -91438,14 +91700,14 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #s-pop .pop:has(.khJ){width:100%;max-width:738px;padding:10px 12px 12px}
 #s-pop #pbody:has(.khJ){overflow:hidden}
 #s-pop #pbody:has(.khJ)+#pbtns{display:none}
-.khJ{width:100%;height:350px;display:flex;flex-direction:column;font-size:12px;line-height:1.36;color:#d1c5af;letter-spacing:0;font-variant-numeric:tabular-nums}
+.khJ{position:relative;width:100%;height:350px;display:flex;flex-direction:column;font-size:12px;line-height:1.36;color:#d1c5af;letter-spacing:0;font-variant-numeric:tabular-nums}
 .khJ .q5{color:#86f4e5}.khJ .q1{color:#70cf7f}.khJ .q2{color:#80b7ff}.khJ .q3{color:#d4a1fa}.khJ .q4{color:#ffad56}
 .khJ button{touch-action:pan-x pan-y}
 .khJ button:active{filter:brightness(1.3)}
 .khJ header,.jToolbar,.jLabel,.jPager,.jActions,.jRoute,.jEntry,.jDrop,.jFace,.jAnimal,.jRates{display:flex;align-items:center;gap:6px}
 .khJ header{border-bottom:1px solid #7b6040;gap:3px;padding:0 0 6px}
 .khJ header strong{font:700 18px var(--serif);color:#efda9e;letter-spacing:3px;margin:0 8px 0 3px}
-.khJ header button,.jFoes button,.jActions button,.jToolbar button,.jToolbar select{border:1px solid #584734;border-radius:3px;background:linear-gradient(#2d2720,#171411);color:#cbbfa8;font:600 13px var(--serif);min-height:30px;white-space:nowrap}
+.khJ header button,.jFoes button,.jActions button,.jToolbar button{border:1px solid #584734;border-radius:3px;background:linear-gradient(#2d2720,#171411);color:#cbbfa8;font:600 13px var(--serif);min-height:30px;white-space:nowrap}
 .khJ header button{flex:1;min-height:34px}
 .khJ header button:last-child{color:#eed3aa;border-color:#8b603e;margin-left:5px}
 @media(max-width:620px){
@@ -91482,8 +91744,19 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .jRates b{font-size:13px;color:#ebd199}
 .jToolbar,.jActions{justify-content:space-between;min-height:36px}
 .jModes button{flex:1}
-.jToolbar button,.jActions button,.jToolbar select{padding:0 6px;font-size:12px}
-.jToolbar select{background-color:#1e1813;min-width:0;flex:1;border-color:#4e4030;letter-spacing:0}
+.jToolbar button,.jActions button{padding:0 6px;font-size:12px}
+.jToolbar #jSelect{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border-color:#947443;color:#f7d99a}
+.jToolbar #jSelect span{color:#c8ac73}
+#jSlots:not([hidden]){position:absolute;inset:0;z-index:8;background:#070605b8;display:grid;place-items:center}
+.jSlotPanel{width:min(420px,94%);padding:10px 14px 14px;border:1px solid #ad844b;border-radius:7px;background:linear-gradient(145deg,#342717,#191411 65%);box-shadow:0 8px 30px #0009,inset 0 0 0 3px #18130e}
+.jSlotHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.jSlotHead b{color:#ffdfa1;font:700 17px var(--serif);letter-spacing:2px}
+.jSlotGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jSlotPanel button{border:1px solid #71583a;border-radius:4px;background:linear-gradient(#392e22,#211a14);color:#e4d5bc;min-height:40px;font:600 14px var(--serif);padding:0 6px}
+.jSlotHead button{min-height:32px;padding:0 14px;font-size:13px}
+.jSlotGrid [data-jslot=""]{grid-column:1/-1}
+.jSlotGrid [aria-pressed=true]{border-color:#84c5ab;color:#aef5d9;background:linear-gradient(#294e41,#14302a)}
+.jSlotGrid [aria-pressed=true]::before{content:'✓';margin-right:5px}
 .jToolbar b,.jLabel,.jFirst b{font:600 13px var(--serif);color:#e5cb93}
 .jDrops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .jDrop{border:1px solid #463727;border-radius:3px;background:#171311}
@@ -95911,7 +96184,7 @@ function ksCss() {
 .ks-record-btn small{display:block;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#a6d4d1;font-size:10px}
 .ms-frame .ks-honors>div{box-sizing:border-box;max-height:95%;min-height:0;display:flex;flex-direction:column;text-align:left}
 .ms-frame .ks-honors{grid-template-rows:minmax(0,1fr)}
-.ms-frame .ks-honors header span{margin-left:7px}.ks-honors .ks-scroll{overflow:auto;min-height:0;touch-action:pan-y}
+.ms-frame .ks-honors header span{margin-left:7px}.ks-honors .ks-scroll{overflow:auto;min-height:0;touch-action:pan-x pan-y}
 .ks-honor-row{display:grid;align-items:center;grid-template-columns:12% 24% 1fr 24%;min-height:38px;border-bottom:1px solid #53463277;font:13px var(--serif);color:#a29480}
 .ks-honor-row b,.ks-honor-row small,.ks-honor-row button{text-align:center}
 .ks-honor-row.earned strong,.ks-honor-row.earned b{color:#ffd688}
@@ -108513,28 +108786,6 @@ function khMarketPieceArt(id,size){
     #khMarket.khGE .tab{gap:3px;letter-spacing:0;padding-inline:6px}
   }
   `;
-function guardSwipe(list){
-let point=null,dragged=false;
-list.addEventListener('pointerdown',e=>{
-if(e.isPrimary===false)return;
-dragged=false;
-point=e.pointerType==='mouse'?null:{id:e.pointerId,x:e.clientX,y:e.clientY,top:list.scrollTop}
-},{passive:true});
-const check=e=>{
-if(!point||point.id!==e.pointerId)return;
-if(Math.hypot(e.clientX-point.x,e.clientY-point.y)>=7||Math.abs(list.scrollTop-point.top)>2)dragged=true;
-if(e.type!=='pointermove')point=null
-};
-list.addEventListener('pointermove',check,{passive:true});
-list.addEventListener('pointerup',check,{passive:true});
-list.addEventListener('pointercancel',e=>{
-if(point?.id===e.pointerId){point=null;dragged=true}
-},{passive:true});
-list.addEventListener('click',e=>{
-if(!dragged||(!e.detail&&!e.pointerType))return;
-e.stopPropagation();e.preventDefault()
-},true)
-}
 const skills={mine:'矿石',herb:'草药',skin:'皮料',wood:'木材',fish:'鱼获'};
 const category=item=>isPlan(item)?(skills[item.job]||item.job)+' · 图纸':
 item.job?item.job+' · '+(item.part?'半成品':'成品'):skills[item.skill];
@@ -108803,8 +109054,6 @@ lots+'</div></div><aside class="scroll">'+side+'</aside></section>';
 html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint+'</footer>';
 if(ready&&!target&&(tab==='browse'||tab==='sell'))html+=picker();
 root.innerHTML=html;
-const scroller=root.querySelector('#mkRows');
-if(scroller)guardSwipe(scroller);
 composing=false;
 }
 const search=root.querySelector('#mkQuery');
@@ -109482,7 +109731,7 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
   .khCraft .kcList .btn small{font:12px/1.3 "Microsoft YaHei",sans-serif;margin-top:3px}
   .khCraft .kcList .btn svg,.khCraft .kcLine>svg{width:34px;height:34px;padding:2px;box-shadow:0 2px 4px #0d080691;background:radial-gradient(#514537,#17120e);border-radius:4px;border:1px solid currentColor}
   .khCraft .kcGoal{font-size:12px;color:#baac92;text-align:center;padding-top:5px}
-  .khCraft .kcDetail{display:flex;flex-direction:column;min-width:0;padding:10px 12px 5px;gap:7px;overflow-y:auto;touch-action:pan-y}
+  .khCraft .kcDetail{display:flex;flex-direction:column;min-width:0;padding:10px 12px 5px;gap:7px;overflow-y:auto;touch-action:pan-x pan-y}
   .khCraft .kcLead{position:relative;isolation:isolate;overflow:hidden;flex:none;gap:12px;padding:9px;border:1px solid color-mix(in srgb,var(--metal) 45%,#231c15);background:linear-gradient(115deg,var(--wash),#1d201d 68%,#30261f);min-height:84px}
   .khCraft .kcScene{position:absolute;z-index:-1;inset:0;width:100%;height:100%;opacity:.48;mask-image:linear-gradient(90deg,transparent 58%,#000 99%)}
   .khCraft .kcItem{display:flex;border:1px solid var(--tier);color:var(--tier);padding:4px;border-radius:4px;background:radial-gradient(#574636,#231a12 72%);box-shadow:inset 0 0 0 2px #281f15,0 0 16px var(--wash)}
@@ -109689,7 +109938,7 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
         (portable?'':btn('orders','委托',tab==='orders'));
       popup('',style+`<section class="khCraft" data-job="${job}" style="--metal:${marks[job][0]};--wash:${marks[job][1]};--tier:${hue[t-1]}"><header><h3>${khMenuArt.icon('auction')}${portable?'随身工坊':old&&tab==='make'?'旧艺':'生产工坊'}</h3>${lintel}${tabs}${btn('back','返回')}</header>
         ${content}<footer><span class="kcNote" role="status"><span class="${message?(failed?'bad':'ok'):''}">${message||khEco.clockHint(at)||hint}</span></span>${actions}</footer></section>`,[]);
-      const root=$('#pbody'),list=root.querySelector('.kcScroll');
+      const root=$('#pbody'),list=root.querySelector('.kcScroll')||root.querySelector('.kcList');
       if(list)list.scrollTop=scroll;
       for(const cv of root.querySelectorAll('[data-kc-mat]'))khEco.get('art')?.icon?.(cv.getContext('2d'),cv.dataset.kcMat,28,28,54);
       function submit(a,text){
@@ -109760,7 +110009,7 @@ return '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" style
           if(op==='item')key=k;
           if(['stock','buff','orders','kit','makeTab'].includes(op))tab=op==='makeTab'?'make':op
         }
-        draw()
+        draw('',false,op==='item'?list?.scrollTop||0:0)
       }
     }
     draw()
@@ -110965,8 +111214,8 @@ khEco.add('loot',(()=>{
       background:#302a21;box-shadow:0 0 0 1px #060504}
     .khPick .kpLine span{font-weight:600;line-height:1.2}
     .khPick .kpLine svg{flex:none;width:28px;height:28px}
-    .khPick .kpRows{max-height:var(--kp-height);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-    .khPick .kpRows button{touch-action:pan-y}
+    .khPick .kpRows{max-height:var(--kp-height);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+    .khPick .kpRows button{touch-action:pan-x pan-y}
     .khPick small{margin-left:auto;color:#c2b397;white-space:nowrap;font-size:11px}
     .khPick footer{margin-top:6px;gap:4px}
     .khPick footer button{flex:1 0 auto;min-height:31px;font:600 13px var(--serif);color:#fce7b3;
@@ -110976,7 +111225,7 @@ khEco.add('loot',(()=>{
     .khPick button:active{transform:translateY(1px)}
     .khPick .kpNote{font-size:12px;margin-top:4px;color:#ffc483}
     .khPick .kpInfo{position:absolute;left:calc(100% + 8px);top:var(--kp-offset);width:222px;max-height:150px;
-      overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:6px 10px;color:#eee6d6;
+      overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;padding:6px 10px;color:#eee6d6;
       background:#1c1915fc;border:1px solid #c39d61;border-radius:5px;
       box-shadow:0 0 0 2px #211911,0 3px 10px #0e080798,inset 0 0 0 2px #100f0d}
     .khPick .kpHide{position:absolute;top:1px;right:1px}
@@ -115783,6 +116032,7 @@ KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||K
 return now-PERF.active>=3000;
 }
 function resize() {
+khQuickUse.close();
 khEco.get('loot')?.dismiss?.();
 khPaintMode='';
 const vw = window.innerWidth, vh = window.innerHeight;
@@ -115865,6 +116115,7 @@ const hit = (b, m) => {
 const d=Math.hypot(p.x-b.x,p.y-b.y);
 return d<=b.r || (d<=b.r+m && (b===HUD.menu || !khNorthMobCenter(G,p)));
 };
+if(khQuickUse.down(e,p))return;
 if(G.raid&&!HUD.mapBig&&khOrderDown(G,p,e))return;
 if(G.raid&&!HUD.mapBig&&khTacticDown(G,p,e))return;
 if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
@@ -115905,7 +116156,7 @@ if(!inTown){
 for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { if (khAimable(G, i)) return khAimBegin(G, e, p, i); press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
 if (hit(HUD.cyc, 6)) { if (khAimable(G, -1)) return khAimBegin(G, e, p, -1); I.cycle = 1; sfx('click', .6); return }
 if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { khPressBurst(); return }
-if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('药水用完了，去主城找杂货商补给', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
+if (hit(HUD.pot, 6)) return khQuickUse.begin(e);
 if (G.kind === 'dungeon' && crewTap(p)) return;
 for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
 }
@@ -115944,6 +116195,7 @@ if(G?.pine)G.pine.stop();
  if(G?.ydRaid)G.ydPath=G.ydDest=null; if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
 if (!live()) return; const r = PT.get(e.pointerId);
+if(r?.role==='quick')return khQuickUse.move(r,e);
 if(r?.role==='tactic'){const q=toLog(e);if(Math.hypot(q.x-r.x,q.y-r.y)>16)r.drag=true;return}
 if(r?.role==='aim')return khAimMove(toLog(e));
 if(r?.role==='orders')return khOrderPointerMove(G,r,toLog(e));
@@ -115967,6 +116219,7 @@ if(G?.ridge&&live())Ridge.QL.release(e);
 if(G?.ql&&live())QL.release(e);
 
 const r = PT.get(e.pointerId); PT.delete(e.pointerId);
+if(r?.role==='quick')return khQuickUse.up(r,e);
 if(r?.role==='tactic')return khTacticUp(G,r,e);
 if(r?.role==='aim')return khAimUp(G,e);
 if(r?.role==='orders')return khOrderPointerUp(G,r,e);
@@ -115978,6 +116231,7 @@ if(r?.pineAt&&e.type==='pointerup'&&G?.pine&&live()){G.pine.handPressed=false;Pi
 
 }
 function khReleaseControls(keepMap=false){
+khQuickUse.close();
 khEco.get('loot')?.dismiss?.();
 if(G?.khWheel)G.khWheel=null;
 khAim=khAimLock=null;

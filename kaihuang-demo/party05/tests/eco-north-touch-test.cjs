@@ -192,7 +192,9 @@ run(process.argv[2]||require('node:path').join(__dirname,'../index.html'),functi
        g.input.pot=g.input.cycle=g.input.target=HUD.lastPick=g.input.press.length=0;
        onDown(ev);onUp({...ev,type:'pointerup'});
        assert.equal(g.input.target,monster?uid:0,id+' 偏点 '+clientX+','+clientY);
-       assert.equal(g.input.pot,!monster&&key<0?1:0);
+       assert.equal(g.input.pot,0,'药键首点不得消耗');
+       assert.equal(khQuickUse.isOpen(),!monster&&key<0,'北境怪物边缘与药键展开互斥');
+       khQuickUse.close();
        assert.deepEqual(g.input.press,!monster&&key>=0?[key]:[]);
        assert.equal(g.input.cycle,0);
      }

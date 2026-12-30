@@ -24,7 +24,8 @@ async function run(){
     delete nodes.khResetScope;delete nodes.khResetNote;
     delete nodes.khGiftCode;delete nodes.khGiftNote;
     if(html.includes('id="khResetScope"')){
-      nodes.khResetScope={isConnected:true,value:''};
+      const choices=Array.from(html.matchAll(/data-reset-scope="([^"]+)"/g),m=>({dataset:{resetScope:m[1]},setAttribute(k,v){this[k]=v}}));
+      nodes.khResetScope={isConnected:true,querySelectorAll:()=>choices};
       nodes.khResetNote={};
     }
     if(html.includes('id="khGiftCode"')){
@@ -98,7 +99,8 @@ async function run(){
   settings();await claim(reset);
   view.buttons[0].fn();
   check.ok(!SAVE.khRaidResetGift);
-  nodes.khResetScope.value='night:1';
+  const choice=nodes.khResetScope.querySelectorAll().find(b=>b.dataset.resetScope==='night:1');
+  choice.onclick();check.equal(choice['aria-pressed'],'true');check.equal(view.title,'重置团本进度');check.ok(!SAVE.khRaidResetGift);
   const use=view.buttons[0].fn;
   use();use();
   check.equal(view.title,'兑换成功');

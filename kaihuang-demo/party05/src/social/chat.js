@@ -30,7 +30,7 @@ function socCss() {
 .sm.sys .tx{color:#e8c860}.sm.sys .tx b{color:#e8c860}
 .sit{color:#7fb0ff}.sit.q1{color:#58c060}.sit.q3{color:#c080f0}.sm .at{color:#ffd766;font-weight:600}
 .sm.gm .tx b{color:#9fe08a}
-.sq{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;padding:5px 0 0;flex:0 0 auto}
+.sq{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x pan-y;padding:5px 0 0;flex:0 0 auto}
 .sq button{flex:0 0 auto;font-size:12px;padding:4px 10px;border:1px solid #5a4f3c;border-radius:12px;background:rgba(30,27,24,.9);color:#e0d6c0;white-space:nowrap}.sq button:active{filter:brightness(1.3)}
 .sin{display:flex;gap:6px;padding-top:5px;flex:0 0 auto}.sin input{flex:1;width:auto;min-width:0;font-size:16px;padding:5px 8px}.sin .btn{padding:5px 16px;min-height:36px}
 #slog{overflow-anchor:none}#slog .sm{flex-shrink:0}#slog [data-who]{cursor:pointer}

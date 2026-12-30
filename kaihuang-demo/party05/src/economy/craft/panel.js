@@ -41,7 +41,7 @@
   .khCraft .kcList .btn small{font:12px/1.3 "Microsoft YaHei",sans-serif;margin-top:3px}
   .khCraft .kcList .btn svg,.khCraft .kcLine>svg{width:34px;height:34px;padding:2px;box-shadow:0 2px 4px #0d080691;background:radial-gradient(#514537,#17120e);border-radius:4px;border:1px solid currentColor}
   .khCraft .kcGoal{font-size:12px;color:#baac92;text-align:center;padding-top:5px}
-  .khCraft .kcDetail{display:flex;flex-direction:column;min-width:0;padding:10px 12px 5px;gap:7px;overflow-y:auto;touch-action:pan-y}
+  .khCraft .kcDetail{display:flex;flex-direction:column;min-width:0;padding:10px 12px 5px;gap:7px;overflow-y:auto;touch-action:pan-x pan-y}
   .khCraft .kcLead{position:relative;isolation:isolate;overflow:hidden;flex:none;gap:12px;padding:9px;border:1px solid color-mix(in srgb,var(--metal) 45%,#231c15);background:linear-gradient(115deg,var(--wash),#1d201d 68%,#30261f);min-height:84px}
   .khCraft .kcScene{position:absolute;z-index:-1;inset:0;width:100%;height:100%;opacity:.48;mask-image:linear-gradient(90deg,transparent 58%,#000 99%)}
   .khCraft .kcItem{display:flex;border:1px solid var(--tier);color:var(--tier);padding:4px;border-radius:4px;background:radial-gradient(#574636,#231a12 72%);box-shadow:inset 0 0 0 2px #281f15,0 0 16px var(--wash)}
@@ -248,7 +248,7 @@
         (portable?'':btn('orders','委托',tab==='orders'));
       popup('',style+`<section class="khCraft" data-job="${job}" style="--metal:${marks[job][0]};--wash:${marks[job][1]};--tier:${hue[t-1]}"><header><h3>${khMenuArt.icon('auction')}${portable?'随身工坊':old&&tab==='make'?'旧艺':'生产工坊'}</h3>${lintel}${tabs}${btn('back','返回')}</header>
         ${content}<footer><span class="kcNote" role="status"><span class="${message?(failed?'bad':'ok'):''}">${message||khEco.clockHint(at)||hint}</span></span>${actions}</footer></section>`,[]);
-      const root=$('#pbody'),list=root.querySelector('.kcScroll');
+      const root=$('#pbody'),list=root.querySelector('.kcScroll')||root.querySelector('.kcList');
       if(list)list.scrollTop=scroll;
       for(const cv of root.querySelectorAll('[data-kc-mat]'))khEco.get('art')?.icon?.(cv.getContext('2d'),cv.dataset.kcMat,28,28,54);
       function submit(a,text){
@@ -319,7 +319,7 @@
           if(op==='item')key=k;
           if(['stock','buff','orders','kit','makeTab'].includes(op))tab=op==='makeTab'?'make':op
         }
-        draw()
+        draw('',false,op==='item'?list?.scrollTop||0:0)
       }
     }
     draw()
