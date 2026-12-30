@@ -302,7 +302,7 @@ function khCheckImport(save,repair=false){
     need(obj(ch)&&str(ch.id)&&/^[a-zA-Z0-9_-]+$/.test(ch.id)&&!reserved(ch.id)&&!ids.has(ch.id),'角色编号异常');ids.add(ch.id);
     need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业异常');
     need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
-    // 经验和休息额度按减半前的门槛放行：旧存档、没更新的另一台设备都可能超过现在的门槛，读档时由 khMigrateXp 结算。
+    // 经验和休息额度按调整前的门槛放行：旧存档、没更新的另一台设备都可能超过现在的门槛，读档时由 khMigrateXp 结算。
     need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<khXpWas(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
     need(khEco.valid(ch.khEco),'市集或生活记录异常');
     if(ch.khQuick!==undefined)need(khQuickUse.valid(ch.khQuick),'随身快捷栏记录异常');

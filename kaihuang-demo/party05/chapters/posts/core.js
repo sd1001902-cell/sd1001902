@@ -1,6 +1,6 @@
 /* 据点任务。四章共用一套，照着经典的走法：
    到据点找头顶「！」的人，这一轮的事一次接完；打怪为主，偶尔采集、探路；头顶变「？」就回去一次交完，再领着去下一个据点。
-   据点做完约到本章八成等级，最后两成靠打一两趟副本。
+   据点做完约到本章经验的一半多，剩下的靠野外打怪和多打几趟副本。
    这里管进度、奖励、任务栏和窗口。摆人、摆怪、带路由各章自己做，见 chapters/posts/README.md。
    名册写在 chapters/posts/book-*.js，用 KhPosts.define 登记。存档只有 ch.posts[章]={i 第几个据点, w 第几轮, on 接了没, n 各项计数, at 正盯着哪项}。 */
 const KhPosts=(()=>{
@@ -46,7 +46,7 @@ const KhPosts=(()=>{
       const last=list.at(-1),d=last.waves.flatMap(w=>w.jobs).filter(j=>j.k==='dungeon').sort((a,b)=>(b.lv||0)-(a.lv||0))[0];
       if(d){
         const j={...d,id:'again',n:1,x:0,t:'再打一趟'+DUNGEON[d.dg].n,have:0,need:1,ok:false,worth:0};
-        return {chap,phase:'work',post:last,wave:{say:'',done:'',wait:'还差一点到 '+B.to+' 级，再打一趟就够。',jobs:[d]},jobs:[j],n:B.n,at:j,again:true}
+        return {chap,phase:'work',post:last,wave:{say:'',done:'',wait:'还没到 '+B.to+' 级，接着打。',jobs:[d]},jobs:[j],n:B.n,at:j,again:true}
       }
     }
     // 等级已经到顶：没接的不再催；接了副本任务却一趟没打的，也直接指去下一章。

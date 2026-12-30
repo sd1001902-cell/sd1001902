@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="5b6148d489e9">
+<meta name="kh-ver" content="e9726624d559">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -24038,7 +24038,7 @@ function khFreeCharSlots(chars){return Math.max(0,CHAR_MAX-chars.length)}
 const KH_REST_MAX_H=24, KH_REST_HOURS_PER_LEVEL=16;
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 const khXpBase = L => (45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20));
-const xpNeed = L => Math.round(khXpBase(L) * .5), khXpWas = L => Math.round(khXpBase(L));
+const xpNeed = L => Math.round(khXpBase(L) * .75), khXpWas = L => Math.round(khXpBase(L));
 const mobXp = (m, L) => { const d = m - L; return Math.round((45 + 12 * m) * (d <= -5 ? .1 : d <= -3 ? .5 : d >= 3 ? 1.2 : 1)) };
 const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, TIER_MAX);      // 绿装的档：每两级一档，0–9
 function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
@@ -24140,7 +24140,7 @@ if (ch.lv >= LV_CAP) { ch.xp = 0; delete ch.khRestXp }
 function khRestCap(ch){
 return ch.lv>=LV_CAP?0:Math.round(xpNeed(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL)
 }
-const khRestWas=ch=>ch.lv>=LV_CAP?0:Math.round(khXpWas(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL); // 减半前的上限，只用于校验
+const khRestWas=ch=>ch.lv>=LV_CAP?0:Math.round(khXpWas(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL); // 调整前的上限，只用于校验
 function khRestLeft(ch){
 return ch&&ch.lv<LV_CAP&&Number.isSafeInteger(ch.khRestXp)&&ch.khRestXp>0?Math.min(ch.khRestXp,khRestCap(ch)):0
 }
@@ -118902,7 +118902,7 @@ const Tale=(()=>{
 
 ;/* 据点任务。四章共用一套，照着经典的走法：
    到据点找头顶「！」的人，这一轮的事一次接完；打怪为主，偶尔采集、探路；头顶变「？」就回去一次交完，再领着去下一个据点。
-   据点做完约到本章八成等级，最后两成靠打一两趟副本。
+   据点做完约到本章经验的一半多，剩下的靠野外打怪和多打几趟副本。
    这里管进度、奖励、任务栏和窗口。摆人、摆怪、带路由各章自己做，见 chapters/posts/README.md。
    名册写在 chapters/posts/book-*.js，用 KhPosts.define 登记。存档只有 ch.posts[章]={i 第几个据点, w 第几轮, on 接了没, n 各项计数, at 正盯着哪项}。 */
 const KhPosts=(()=>{
@@ -118948,7 +118948,7 @@ const KhPosts=(()=>{
       const last=list.at(-1),d=last.waves.flatMap(w=>w.jobs).filter(j=>j.k==='dungeon').sort((a,b)=>(b.lv||0)-(a.lv||0))[0];
       if(d){
         const j={...d,id:'again',n:1,x:0,t:'再打一趟'+DUNGEON[d.dg].n,have:0,need:1,ok:false,worth:0};
-        return {chap,phase:'work',post:last,wave:{say:'',done:'',wait:'还差一点到 '+B.to+' 级，再打一趟就够。',jobs:[d]},jobs:[j],n:B.n,at:j,again:true}
+        return {chap,phase:'work',post:last,wave:{say:'',done:'',wait:'还没到 '+B.to+' 级，接着打。',jobs:[d]},jobs:[j],n:B.n,at:j,again:true}
       }
     }
     // 等级已经到顶：没接的不再催；接了副本任务却一趟没打的，也直接指去下一章。
@@ -119512,7 +119512,7 @@ KhPosts.define('south',(()=>{
        gift:{gold:80,gear:'ring'}}]},
     {id:'ruins',name:'遗迹门前',zone:'waste',lv:[9.4,10],npc:{name:'石生',title:'守门人',cls:'warrior',race:'dwarf',at:'npcRuins'},bg:'dg-ruins',
      next:'你已经能独当一面了。过了北桥就是青岚泽，那边更热闹。',
-     waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒，打一两趟就够你升到十级。',done:'门里终于安静了。这件胸甲，是你该得的。',
+     waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒，多打几趟就能升到十级。',done:'门里终于安静了。这件胸甲，是你该得的。',
        jobs:[{id:'ruins1',k:'dungeon',dg:'ruins',n:2,t:'打通星陨遗迹',at:'ruins',lv:9}],
        gift:{gold:300,gear:'chest',t:4}}]}
   ];
@@ -119632,7 +119632,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
      gift:{gold:220,gear:'chest',pot:3}}]},
   {id:'xiong',name:'凶水泽门前',zone:'altar',lv:[18.6,20],npc:{name:'守坛祭司',cls:'priest',race:'zhong',at:['altar',330,151]},bg:'altar',
    next:'九婴倒了，水也清了。过沉龙渡就是幽都山，那边更冷，也更热闹。',
-   waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，打一两趟就够你升到二十级。',done:'门里终于安静了。这把家伙，是你该得的。',
+   waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，多打几趟就能升到二十级。',done:'门里终于安静了。这把家伙，是你该得的。',
      jobs:[{id:'xiong1',k:'dungeon',dg:'xiong',n:2,t:'打通凶水泽',at:['altar',432,150],lv:18}],
      gift:{gold:500,gear:'weapon',pot:3}}]}
 ]});
@@ -119738,7 +119738,7 @@ KhPosts.define('youshan',(()=>{
        gift:{gold:120,gear:'weapon',pot:2}}]},
     {id:'heishui',name:'黑水之门',zone:'youshan',lv:[28.4,30],npc:{name:'夸山',title:'守门人',cls:'paladin',race:'kuafu',at:['s09',330,250]},bg:'dg-xuangong',
      next:'你已经能独当一面了。东天口往外就是涿鹿之野，去吧。',
-     waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通两趟，就够升到三十级。',done:'门里静下来了。这件胸甲，是你该得的。',
+     waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通它，多打几趟就能升到三十级。',done:'门里静下来了。这件胸甲，是你该得的。',
        jobs:[{id:'heishui1',k:'dungeon',dg:'xuangong',n:2,t:'打通黑水玄宫',at:['s09',432,230],lv:28,x:16}],
        gift:{gold:300,gear:'chest'}}]}
   ]}
@@ -119849,7 +119849,7 @@ KhPosts.define('zhuolu',(()=>{
     {id:'duanji',name:'断戟门',zone:'zhuolu',lv:[38.5,40],npc:{name:'石磬',title:'守门人',cls:'warrior',race:'kuafu',at:['g16',238,228]},bg:'dg-tiangui',
      next:'你满级了。回主城找集合石，和大伙去打团本吧。',
      waves:[
-      {say:'北极天柜就在这道门里，流波海墟在东边望海崖。进门就能凑齐五人，各打通一趟就满级。',done:'两座都打穿了！这枚虎符，是整片草原送你的。',
+      {say:'北极天柜就在这道门里，流波海墟在东边望海崖。进门就能凑齐五人，多打几趟就满级。',done:'两座都打穿了！这枚虎符，是整片草原送你的。',
        jobs:[
         {id:'duanji1',k:'dungeon',dg:'tiangui',n:1,t:'打通北极天柜',at:['g16',432,208],lv:38,x:20},
         {id:'duanji2',k:'dungeon',dg:'liubo',n:1,t:'打通流波海墟',at:['g12',432,208],lv:38,x:20}],
@@ -121679,7 +121679,7 @@ function southSettle(ch){
   if(s.settled)return;
   s.settled=1;
   let n=0;
-  // 这些经验是按减半前的门槛定的，照样折一半。
+  // 这些经验是按调整前的门槛定的，仍折一半。
   const give=(xp,gold,item='',pot=0,from='旧任务补给')=>{
     n++;gainXp(ch,Math.round(xp/2));ch.gold+=gold;
     if(pot)ch.pot=Math.min(POT_MAX,ch.pot+pot);

@@ -12,7 +12,7 @@ function southSettle(ch){
   if(s.settled)return;
   s.settled=1;
   let n=0;
-  // 这些经验是按减半前的门槛定的，照样折一半。
+  // 这些经验是按调整前的门槛定的，仍折一半。
   const give=(xp,gold,item='',pot=0,from='旧任务补给')=>{
     n++;gainXp(ch,Math.round(xp/2));ch.gold+=gold;
     if(pot)ch.pot=Math.min(POT_MAX,ch.pot+pot);

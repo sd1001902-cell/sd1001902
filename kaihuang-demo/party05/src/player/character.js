@@ -6,9 +6,9 @@ function khFreeCharSlots(chars){return Math.max(0,CHAR_MAX-chars.length)}
 const KH_REST_MAX_H=24, KH_REST_HOURS_PER_LEVEL=16; // 以角色离线时的升级所需经验计，休息只积攒额外经验。
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 // 按同级普通怪折算。前期较快，10、20 级各换一次斜率，后期逐级放缓。
-// 2026-12-30 起全等级减半（khXpV=2）。khXpWas 是减半前的门槛，只给旧存档换算和校验用。
+// 2026-12-31 起全等级按原来的 75%（khXpV=2）。khXpWas 是调整前的门槛，只给旧存档换算和校验用。
 const khXpBase = L => (45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20));
-const xpNeed = L => Math.round(khXpBase(L) * .5), khXpWas = L => Math.round(khXpBase(L));
+const xpNeed = L => Math.round(khXpBase(L) * .75), khXpWas = L => Math.round(khXpBase(L));
 const mobXp = (m, L) => { const d = m - L; return Math.round((45 + 12 * m) * (d <= -5 ? .1 : d <= -3 ? .5 : d >= 3 ? 1.2 : 1)) };
 const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, TIER_MAX);      // 绿装的档：每两级一档，0–9
 function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
@@ -91,7 +91,7 @@ function gainXp(ch, v) {
   if (ch.lv >= LV_CAP) { ch.xp = 0; delete ch.khRestXp }
   return { v, up };
 }
-// 旧存档只迁一次，等级不倒退。khXpV：没有是最早的门槛，1 是减半前，2 是现在。
+// 旧存档只迁一次，等级不倒退。khXpV：没有是最早的门槛，1 是调整前，2 是现在。
 // 1→2 按新旧门槛同比例折，经验条和休息额度的长短不变。没有标记的先照当年的规矩换到 1，再折一次。
 // 已经是 2 却超过门槛的，是另一台没更新的设备按旧门槛存回来的，照数升级，不扣经验。
 function khMigrateXp(ch) {
@@ -109,7 +109,7 @@ function khMigrateXp(ch) {
   } else if (ch.xp >= xpNeed(L)) { const xp = ch.xp; ch.xp = 0; gainXp(ch, xp) }
   if (ch.khRestXp > khRestCap(ch)) ch.khRestXp = khRestCap(ch);
 }
-// 最早的门槛换到减半前的门槛：降低时保留原值并正常结算升级，升高时按原进度补足。
+// 最早的门槛换到调整前的门槛：降低时保留原值并正常结算升级，升高时按原进度补足。
 function khXpFirst(ch) {
   const L = ch.lv;
   if (L >= LV_CAP || !ch.xp) return;
@@ -123,7 +123,7 @@ function khXpFirst(ch) {
 function khRestCap(ch){
   return ch.lv>=LV_CAP?0:Math.round(xpNeed(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL)
 }
-const khRestWas=ch=>ch.lv>=LV_CAP?0:Math.round(khXpWas(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL); // 减半前的上限，只用于校验
+const khRestWas=ch=>ch.lv>=LV_CAP?0:Math.round(khXpWas(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL); // 调整前的上限，只用于校验
 function khRestLeft(ch){
   return ch&&ch.lv<LV_CAP&&Number.isSafeInteger(ch.khRestXp)&&ch.khRestXp>0?Math.min(ch.khRestXp,khRestCap(ch)):0
 }
