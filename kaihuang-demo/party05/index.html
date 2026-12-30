@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="f7d335831d35">
+<meta name="kh-ver" content="c076643d1879">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -59082,6 +59082,7 @@ else c.drawImage(VIG,0,0,LW,LH);
 if (P.alive && P.hp < P.hpMax * .3) { const a = (.3 - P.hp / P.hpMax) / .3 * (.25 + .12 * Math.sin(t * 6)); const g = c.createRadialGradient(LW / 2, LH / 2, LH * .35, LW / 2, LH / 2, LW * .6); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, 'rgba(160,0,0,' + a + ')'); c.fillStyle = g; c.fillRect(0, 0, LW, LH) }
 if (FX.impact && FX.flash > .01) { FX.flash = Math.min(.14,FX.flash); c.fillStyle = 'rgba(' + FX.flashC + ',' + FX.flash + ')'; c.fillRect(0, 0, LW, LH); FX.flash *= Math.exp(-dt * 10) }
 if(selfMark)khSampleBeacon(c,G,selfMark,slope,inDanger);
+if(G.m5?.mark&&khSeaRead.active(G,'liubo'))khSeaRead.tide(c,G,G.m5.mark,occupied);
 if (RS.size > 400) for (const [id,r] of RS) if (!G.byId[id]) {if(r.mateTile)khPilotFree(r.mateTile.im);RS.delete(id)}
 }
 const khPilotNumbers=new Map(),khPilotSpare=[];
@@ -59701,7 +59702,7 @@ c.lineWidth=2.3;c.strokeStyle='#ffdb87';c.stroke();
 c.restore()
 }
 }
-function space(g){
+function space(g,names){
 const blocks=[],circles=[];
 function rect(x,y,w,h){blocks.push({x,y,w,h})}
 function reserve(o){if(o)rect(o.x,o.y,o.w,o.h)}
@@ -59716,6 +59717,17 @@ const top=68;
 if(FX.banner){
 const width=Math.min(LW,22*FX.banner.s.length+34);
 rect((LW-width)/2,65,width,FX.banner.s.length>14?50:32)
+}
+if(names){
+for(const n of names)rect(n.x-n.half,n.y-12,n.half*2,17);
+const p=g.player,z=VIEW.z,[x,y]=W2S(p.x,p.y),water=m5Water(g);
+rect(x-15,y-74*z-21,30,24);
+if(p.alive&&water){
+const map=typeof khSeaMap==='function'&&khSeaMap(g);
+const outside=map?map.seaOutside(g.m5,p,water):len2(p.x-g.m5.cx,p.y-g.m5.cy)>water;
+if(outside)rect(x-56,y-(uz(p)+86)*z-24,112,40)
+}
+if(FX.toast)rect(SAFE.l+145,(HUD.ctxOn?ctx.y-12:vitals.y-63)-30,LW-SAFE.l-SAFE.r-338,37)
 }
 for(const u of g.party){
 if(!u.alive)continue;
@@ -59741,6 +59753,15 @@ if(!keep||last>=preferred){
 for(let j=0;j<(keep?preferred:options.length);j++){
 if(free(...options[j],w,h)){i=j;break}
 }
+}
+if(i<0&&names){
+const [x,y]=options[0];
+let best=Infinity,at;
+for(let dy=-96;dy<=144;dy+=12)for(let dx=-168;dx<=168;dx+=12){
+const dist=dx*dx+(dy-36)**2;
+if(dist<best&&free(x+dx,y+dy,w,h)){best=dist;at=[x+dx,y+dy]}
+}
+if(at)i=options.push(at)-1
 }
 if(i<0)return null;
 const [x,y]=options[i];
@@ -59792,34 +59813,52 @@ label(c,at,w,19,s,col,12,!down&&!shut)
 }
 c.restore();return true
 }
-function tide(c,g,m){
-if(!active(g,'liubo'))return false;
-const put=space(g),z=VIEW.z,hero=g.player,labels=[];
+function tideFeet(c,g,m){
 c.save();
+for(const u of g.party){
+const k=m.col[u.id];if(k===undefined||!u.alive)continue;
+const [x,y]=W2S(u.x,u.y),r=(u.r+9)*VIEW.z;
+c.strokeStyle=k?M5C.teal:M5C.gold;c.lineWidth=2.6;
+c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);c.stroke()
+}
+c.restore()
+}
+function tide(c,g,m,names=[]){
+if(!active(g,'liubo'))return false;
+const put=space(g,names),z=VIEW.z,hero=g.player,labels=[];
+c.save();
+c.beginPath();c.rect(0,0,LW,LH);
+for(const b of [...HUD.btn,HUD.pot,HUD.cyc,HUD.buff])if(b){
+c.moveTo(b.x+b.r,b.y);c.arc(b.x,b.y,b.r,0,TAU)
+}
+c.clip('evenodd');
 for(const u of [hero,...g.party.filter(p=>p!==hero)]){
 const k=m.col[u.id];if(k===undefined||!u.alive)continue;
-const [x,y]=W2S(u.x,u.y),mine=u===hero,col=k?M5C.teal:M5C.gold,r=(u.r+9)*z;
-c.strokeStyle=col;c.lineWidth=2.6;c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);c.stroke();
+const [x,y]=W2S(u.x,u.y),mine=u===hero,col=k?M5C.teal:M5C.gold;
 if(x<0||x>LW||y<0||y>LH)continue;
 const w=mine?42:20,h=mine?21:19,ty=y-(mine?100:89)*z-h/2-4;
 const d=(19*z+w/2+8)*(u.id%2?-1:1);
-const spots=[[x,ty]];
+const shoulder=y-55*z;
+const spots=mine?[[x+d,shoulder],[x-d,shoulder],[x,ty]]:[[x,ty]];
 for(const dx of [d,d*1.65,d*2.3]){
 for(const dy of [16,40,-8,64])spots.push([x+dx,ty+dy],[x-dx,ty+dy])
 }
 spots.push([x,ty-24],[x,y+24]);
-const at=put(u,spots,w,h,3);
+const at=put(u,spots,w,h,mine?11:3);
 if(!at)continue;
 if(Math.abs(at[0]-x)>1||at[1]<ty-10){
 const deep=khAtlas(g)?.depth?.(g,u,u.x,u.y)===2;
-link(c,at,x,y-(mine?82:deep?46:73)*z,col)
+const tipX=mine?x+Math.sign(at[0]-x)*14*z:x;
+link(c,at,tipX,y-(mine?54:deep?46:73)*z,col)
 }
 labels.push([at,w,h,(k?'青':'金')+(mine?' '+Math.ceil(m.t):''),col,mine?13:12])
 }
+c.restore();
+c.save();
 for(const args of labels)label(c,...args,true)
 c.restore();return true
 }
-return {active,ground,twins,tide}
+return {active,ground,twins,tideFeet,tide}
 })();
 function drawPillar(c, p, t) {
 const [X, Y] = W2S(p.x, p.y), Z = VIEW.z, r = p.r * Z;
@@ -74850,7 +74889,10 @@ if (f.trap) { const r = 34 * Z; m5Bubble(c, X, Y - 32 * Z, r * 1.05, t, b.id, .9
 else { const r = b.r * Z, y = Y - (20 + Math.sin(t * 3 + b.id) * 4) * Z; m5Bubble(c, X, y, r, t, b.id, .9); if (v && v.alive) { const [VX, VY] = W2S(v.x, v.y); c.setLineDash([3, 6]); c.strokeStyle = v === P ? 'rgba(255,140,90,.9)' : 'rgba(170,220,255,.5)'; c.lineWidth = v === P ? 2.2 : 1.4; c.beginPath(); c.moveTo(X, Y); c.lineTo(VX, VY); c.stroke(); c.setLineDash([]); if (v === P) mark(P, '大泡追你 · 躲开或打破', '#ffb040', 1) } }
 const by = Y - (f.trap ? 72 : 52) * Z; c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(X - 18, by, 36, 5); c.fillStyle = '#8fd8ff'; c.fillRect(X - 17, by + 1, 34 * fr, 3);
 }
-const Mk = M.mark; if (Mk&&!khSeaRead.tide(c,G,Mk)) for (const p of G.party) { const ci = Mk.col[p.id]; if (ci === undefined || !p.alive) continue; const [X, Y] = W2S(p.x, p.y), col = ci ? M5C.teal : M5C.gold, rr = (p.r + 9) * Z;
+const Mk = M.mark;
+if (Mk && khSeaRead.active(G,'liubo')) {
+khSeaRead.tideFeet(c,G,Mk);
+} else if (Mk) for (const p of G.party) { const ci = Mk.col[p.id]; if (ci === undefined || !p.alive) continue; const [X, Y] = W2S(p.x, p.y), col = ci ? M5C.teal : M5C.gold, rr = (p.r + 9) * Z;
 c.strokeStyle = col; c.lineWidth = 2.6; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke();
 const y = Y - (uz(p) + 64) * Z; c.fillStyle = col; c.strokeStyle = M5C.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(X, y, 8, 0, TAU); c.fill(); c.stroke(); txt(c, ci ? '青' : '金', X, y + 4, '700 11px ' + FONT, M5C.ink, 'center');
 if (p === P) txt(c, (ci ? '青印 ' : '金印 ') + Math.ceil(Mk.t), X, y - 14, '700 14px ' + FONT, col, 'center', 3);
@@ -108318,7 +108360,7 @@ Number.isFinite(n.dx??0)&&Number.isFinite(n.dy??0);
 const range=(p,n)=>Math.hypot(p.x-n.x,p.y-n.y);
 const center=n=>W2S(n.x+(n.dx??0),n.y+(n.dy??0));
 const size=()=>clamp(43*VIEW.z,30,52);
-let job=null,context=null,skinFX=null;
+let job=null,context=null,skinFX=null,stopNotice=null;
 function blocked(g){
 const p=g.player;
 if(!p.alive||!Number.isFinite(p.x)||!Number.isFinite(p.y)||g.pdead>0||g.state!=='play')return '现在无法采集';
@@ -108342,7 +108384,7 @@ context=null
 function stop(msg){
 job=null;
 clearContext();
-if(msg)toast(msg)
+if(msg){toast(msg);stopNotice=FX.toast}
 }
 function suggest(g,n,line=null){
 if(context&&context===HUD.ctxOn&&context.node===n&&context.line===line&&context.bite===!!line?.biting&&ongoing(g,context))return;
@@ -108372,6 +108414,8 @@ const b=khEco.read(CH).gather,p=g.player;
 const why=blocked(g)||reason(b,n,now(b))||(range(p,n)>radius(n.skill)?'靠近'+itemOf(n).name+'再试':'')||
 (moving(g)?'停下脚步再采集':'');
 if(why){toast(why);return}
+if(stopNotice&&FX.toast===stopNotice)FX.toast=null;
+stopNotice=null;
 clearContext();
 skinFX=reeled=null;
 const duration=n.skill==='fish'?6+Math.random()*8:seconds[n.skill];
@@ -123257,11 +123301,48 @@ const PineRender=(()=>{
       h.travel.alpha=!h.ally&&a.props.some(([o,alpha])=>alpha>.8&&PineView.covers(o,h,false))?0:1
     }
   }
+  // 用技能的完整外圈与树木现有的 64×64 轮廓相交。坐标还原到战斗平面，
+  // 不随填充动画缩小，也不重复应用镜头缩放和纵向压缩。
+  function coversRing(d,o,z){
+    if(z.kind!=='circle'||!(z.r>0))return false;
+    const w=o.w*d.K,h=o.h*d.KY,x=o.x*d.K-z.x,y=o.y*d.KY-z.y;
+    const pad=2.7/(VIEW.z*KY); // 最亮时描边宽 5.4，取半宽。
+    if(Math.abs(x)>w/2+z.r+pad||y < -z.r-pad||y-h>z.r+pad)return false;
+    const mask=PineMasks.tree[o.id],sx=w/64,sy=h/64;
+    const margin=pad+Math.hypot(sx,sy)/2;
+    const inner=Math.max(0,z.r-margin)**2,outer=(z.r+margin)**2;
+    for(let row=0;row<64;row++){
+      const yy=(y-h+(row+.5)*sy)**2;
+      if(yy>outer)continue;
+      for(let col=0;col<64;col++){
+        if(!(mask[row*2+(col>>5)]&(1<<(col&31))))continue;
+        const xx=x+(o.mirror?31.5-col:col-31.5)*sx;
+        const r2=xx*xx+yy;
+        if(r2>=inner&&r2<=outer)return true
+      }
+    }
+    return false
+  }
+  function ringOpacity(g,o,base){
+    const d=g.pine,a=d.nativeArt;
+    if(d.zone!=='pine'||o.t!=='tree'||o.id>=4)return base;
+    // 同一棵树仍只画一次。起手立即让开，收招后用 0.2 秒恢复到人物遮挡所需的透明度。
+    const faint=.14;
+    for(const z of g.zones)if(coversRing(d,o,z)){
+      (a.ringTrees??=new Map()).set(o,d.t);
+      return Math.min(base,faint)
+    }
+    const last=a.ringTrees?.get(o);
+    if(last===undefined)return base;
+    const t=clamp((d.t-last)/.2,0,1);
+    if(t===1)a.ringTrees.delete(o);
+    return Math.min(base,faint+(1-faint)*t*t*(3-2*t))
+  }
   function prop(c,g,item){
     const d=g.pine;
     transform(c,d.nativeArt);
     if(item.bridge)HollowLand.cover(c,d);
-    else PineView.paint(c,item.o,d,item.opacity);
+    else PineView.paint(c,item.o,d,ringOpacity(g,item.o,item.opacity));
     c.restore()
   }
   // 仅接收本帧的松木文字和进度。树桩、角色和挥斧动画仍按原有纵深绘制。

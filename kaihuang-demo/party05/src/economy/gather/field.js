@@ -10,7 +10,7 @@
   const range=(p,n)=>Math.hypot(p.x-n.x,p.y-n.y);
   const center=n=>W2S(n.x+(n.dx??0),n.y+(n.dy??0));
   const size=()=>clamp(43*VIEW.z,30,52);
-  let job=null,context=null,skinFX=null;
+  let job=null,context=null,skinFX=null,stopNotice=null;
   function blocked(g){
     const p=g.player;
     if(!p.alive||!Number.isFinite(p.x)||!Number.isFinite(p.y)||g.pdead>0||g.state!=='play')return '现在无法采集';
@@ -35,7 +35,7 @@
   function stop(msg){
     job=null;
     clearContext();
-    if(msg)toast(msg)
+    if(msg){toast(msg);stopNotice=FX.toast}
   }
   // 只借用空闲的场景动作位，不改摇杆、活怪、任务或原有对话的事件。
   function suggest(g,n,line=null){
@@ -67,6 +67,9 @@
     const why=blocked(g)||reason(b,n,now(b))||(range(p,n)>radius(n.skill)?'靠近'+itemOf(n).name+'再试':'')||
       (moving(g)?'停下脚步再采集':'');
     if(why){toast(why);return}
+    // 确认新一轮可以开始后，只收起上次采集停止时发出的那一条提示。
+    if(stopNotice&&FX.toast===stopNotice)FX.toast=null;
+    stopNotice=null;
     clearContext();
     skinFX=reeled=null;
     const duration=n.skill==='fish'?6+Math.random()*8:seconds[n.skill];

@@ -50,7 +50,7 @@ const khSeaRead=(()=>{
   }
 
   // HUD 使用逻辑像素。沿实际圆键留边，死亡队友和已经离屏的血条不占位。
-  function space(g){
+  function space(g,names){
     const blocks=[],circles=[];
     function rect(x,y,w,h){blocks.push({x,y,w,h})}
     function reserve(o){if(o)rect(o.x,o.y,o.w,o.h)}
@@ -65,6 +65,19 @@ const khSeaRead=(()=>{
     if(FX.banner){
       const width=Math.min(LW,22*FX.banner.s.length+34);
       rect((LW-width)/2,65,width,FX.banner.s.length>14?50:32)
+    }
+    if(names){
+      // 同帧姓名使用文字基线。包含挤到技能盘边上时向两侧移出的带框名牌。
+      for(const n of names)rect(n.x-n.half,n.y-12,n.half*2,17);
+      const p=g.player,z=VIEW.z,[x,y]=W2S(p.x,p.y),water=m5Water(g);
+      rect(x-15,y-74*z-21,30,24);
+      if(p.alive&&water){
+        const map=typeof khSeaMap==='function'&&khSeaMap(g);
+        const outside=map?map.seaOutside(g.m5,p,water):len2(p.x-g.m5.cx,p.y-g.m5.cy)>water;
+        // drawMechTop5 的回圈文字及三角会上下浮动 3 像素，按整个摆幅避让。
+        if(outside)rect(x-56,y-(uz(p)+86)*z-24,112,40)
+      }
+      if(FX.toast)rect(SAFE.l+145,(HUD.ctxOn?ctx.y-12:vitals.y-63)-30,LW-SAFE.l-SAFE.r-338,37)
     }
     for(const u of g.party){
       if(!u.alive)continue;
@@ -92,6 +105,16 @@ const khSeaRead=(()=>{
         for(let j=0;j<(keep?preferred:options.length);j++){
           if(free(...options[j],w,h)){i=j;break}
         }
+      }
+      // 海墟队员挤到技能盘内时，沿最近的空隙继续找位置，不丢失颜色信息。
+      if(i<0&&names){
+        const [x,y]=options[0];
+        let best=Infinity,at;
+        for(let dy=-96;dy<=144;dy+=12)for(let dx=-168;dx<=168;dx+=12){
+          const dist=dx*dx+(dy-36)**2;
+          if(dist<best&&free(x+dx,y+dy,w,h)){best=dist;at=[x+dx,y+dy]}
+        }
+        if(at)i=options.push(at)-1
       }
       if(i<0)return null;
       const [x,y]=options[i];
@@ -144,34 +167,54 @@ const khSeaRead=(()=>{
     }
     c.restore();return true
   }
-  function tide(c,g,m){
-    if(!active(g,'liubo'))return false;
-    const put=space(g),z=VIEW.z,hero=g.player,labels=[];
+  // 脚圈始终按原坐标绘制，文字单独排版，避免盖住人物与按键。
+  function tideFeet(c,g,m){
     c.save();
-    // 自己先占位。同色聚拢时向两侧排开，脚下的圈留在真实坐标。
+    for(const u of g.party){
+      const k=m.col[u.id];if(k===undefined||!u.alive)continue;
+      const [x,y]=W2S(u.x,u.y),r=(u.r+9)*VIEW.z;
+      c.strokeStyle=k?M5C.teal:M5C.gold;c.lineWidth=2.6;
+      c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);c.stroke()
+    }
+    c.restore()
+  }
+  function tide(c,g,m,names=[]){
+    if(!active(g,'liubo'))return false;
+    const put=space(g,names),z=VIEW.z,hero=g.player,labels=[];
+    c.save();
+    // 队友站在技能盘后方时引线止于键缘，保留冷却数字和技能名。
+    c.beginPath();c.rect(0,0,LW,LH);
+    for(const b of [...HUD.btn,HUD.pot,HUD.cyc,HUD.buff])if(b){
+      c.moveTo(b.x+b.r,b.y);c.arc(b.x,b.y,b.r,0,TAU)
+    }
+    c.clip('evenodd');
+    // 自己先占位。贴近肩侧的短线避开头标，回圈与治疗数字仍留在上方。
     for(const u of [hero,...g.party.filter(p=>p!==hero)]){
       const k=m.col[u.id];if(k===undefined||!u.alive)continue;
-      const [x,y]=W2S(u.x,u.y),mine=u===hero,col=k?M5C.teal:M5C.gold,r=(u.r+9)*z;
-      c.strokeStyle=col;c.lineWidth=2.6;c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);c.stroke();
+      const [x,y]=W2S(u.x,u.y),mine=u===hero,col=k?M5C.teal:M5C.gold;
       if(x<0||x>LW||y<0||y>LH)continue;
       const w=mine?42:20,h=mine?21:19,ty=y-(mine?100:89)*z-h/2-4;
       const d=(19*z+w/2+8)*(u.id%2?-1:1);
-      const spots=[[x,ty]];
+      const shoulder=y-55*z;
+      const spots=mine?[[x+d,shoulder],[x-d,shoulder],[x,ty]]:[[x,ty]];
       // 队友在鲲腹下集合时，原来的头顶与脚下都可能被占用。向两肩逐列找空位。
       for(const dx of [d,d*1.65,d*2.3]){
         for(const dy of [16,40,-8,64])spots.push([x+dx,ty+dy],[x-dx,ty+dy])
       }
       spots.push([x,ty-24],[x,y+24]);
-      const at=put(u,spots,w,h,3);
+      const at=put(u,spots,w,h,mine?11:3);
       if(!at)continue;
       if(Math.abs(at[0]-x)>1||at[1]<ty-10){
         const deep=khAtlas(g)?.depth?.(g,u,u.x,u.y)===2;
-        link(c,at,x,y-(mine?82:deep?46:73)*z,col)
+        const tipX=mine?x+Math.sign(at[0]-x)*14*z:x;
+        link(c,at,tipX,y-(mine?54:deep?46:73)*z,col)
       }
       labels.push([at,w,h,(k?'青':'金')+(mine?' '+Math.ceil(m.t):''),col,mine?13:12])
     }
+    c.restore();
+    c.save();
     for(const args of labels)label(c,...args,true)
     c.restore();return true
   }
-  return {active,ground,twins,tide}
+  return {active,ground,twins,tideFeet,tide}
 })();

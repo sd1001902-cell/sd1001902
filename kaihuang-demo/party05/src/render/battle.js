@@ -1116,6 +1116,7 @@ function render(G, al) {
   if (P.alive && P.hp < P.hpMax * .3) { const a = (.3 - P.hp / P.hpMax) / .3 * (.25 + .12 * Math.sin(t * 6)); const g = c.createRadialGradient(LW / 2, LH / 2, LH * .35, LW / 2, LH / 2, LW * .6); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, 'rgba(160,0,0,' + a + ')'); c.fillStyle = g; c.fillRect(0, 0, LW, LH) }
   if (FX.impact && FX.flash > .01) { FX.flash = Math.min(.14,FX.flash); c.fillStyle = 'rgba(' + FX.flashC + ',' + FX.flash + ')'; c.fillRect(0, 0, LW, LH); FX.flash *= Math.exp(-dt * 10) }
   if(selfMark)khSampleBeacon(c,G,selfMark,slope,inDanger);
+  if(G.m5?.mark&&khSeaRead.active(G,'liubo'))khSeaRead.tide(c,G,G.m5.mark,occupied);
   if (RS.size > 400) for (const [id,r] of RS) if (!G.byId[id]) {if(r.mateTile)khPilotFree(r.mateTile.im);RS.delete(id)}
 }
 // 暗角随主画布大小变化。只保留一张定尺图，按设备像素原位绘制，避免逐帧把小纹理放大到全屏。

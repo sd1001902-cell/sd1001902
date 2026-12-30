@@ -92,11 +92,48 @@ const PineRender=(()=>{
       h.travel.alpha=!h.ally&&a.props.some(([o,alpha])=>alpha>.8&&PineView.covers(o,h,false))?0:1
     }
   }
+  // 用技能的完整外圈与树木现有的 64×64 轮廓相交。坐标还原到战斗平面，
+  // 不随填充动画缩小，也不重复应用镜头缩放和纵向压缩。
+  function coversRing(d,o,z){
+    if(z.kind!=='circle'||!(z.r>0))return false;
+    const w=o.w*d.K,h=o.h*d.KY,x=o.x*d.K-z.x,y=o.y*d.KY-z.y;
+    const pad=2.7/(VIEW.z*KY); // 最亮时描边宽 5.4，取半宽。
+    if(Math.abs(x)>w/2+z.r+pad||y < -z.r-pad||y-h>z.r+pad)return false;
+    const mask=PineMasks.tree[o.id],sx=w/64,sy=h/64;
+    const margin=pad+Math.hypot(sx,sy)/2;
+    const inner=Math.max(0,z.r-margin)**2,outer=(z.r+margin)**2;
+    for(let row=0;row<64;row++){
+      const yy=(y-h+(row+.5)*sy)**2;
+      if(yy>outer)continue;
+      for(let col=0;col<64;col++){
+        if(!(mask[row*2+(col>>5)]&(1<<(col&31))))continue;
+        const xx=x+(o.mirror?31.5-col:col-31.5)*sx;
+        const r2=xx*xx+yy;
+        if(r2>=inner&&r2<=outer)return true
+      }
+    }
+    return false
+  }
+  function ringOpacity(g,o,base){
+    const d=g.pine,a=d.nativeArt;
+    if(d.zone!=='pine'||o.t!=='tree'||o.id>=4)return base;
+    // 同一棵树仍只画一次。起手立即让开，收招后用 0.2 秒恢复到人物遮挡所需的透明度。
+    const faint=.14;
+    for(const z of g.zones)if(coversRing(d,o,z)){
+      (a.ringTrees??=new Map()).set(o,d.t);
+      return Math.min(base,faint)
+    }
+    const last=a.ringTrees?.get(o);
+    if(last===undefined)return base;
+    const t=clamp((d.t-last)/.2,0,1);
+    if(t===1)a.ringTrees.delete(o);
+    return Math.min(base,faint+(1-faint)*t*t*(3-2*t))
+  }
   function prop(c,g,item){
     const d=g.pine;
     transform(c,d.nativeArt);
     if(item.bridge)HollowLand.cover(c,d);
-    else PineView.paint(c,item.o,d,item.opacity);
+    else PineView.paint(c,item.o,d,ringOpacity(g,item.o,item.opacity));
     c.restore()
   }
   // 仅接收本帧的松木文字和进度。树桩、角色和挥斧动画仍按原有纵深绘制。
