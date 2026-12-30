@@ -112,6 +112,7 @@ function cableFlight(){
       }
     }
     if(a.up)a.basket=unit(a.basket+(a.down?-1:1)*dt*.204);
+    QL.quest?.air(a,dt);
   }
   function airZone(g){
     const p=g.player;

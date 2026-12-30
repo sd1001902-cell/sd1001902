@@ -10,6 +10,10 @@ async function passage(id,u,v){
   document.body.appendChild(veil);
   void veil.offsetWidth;veil.style.opacity=1;
   const wait=ms=>new Promise(done=>setTimeout(done,ms));
+  // 网慢的时候说一声正在去哪。
+  veil.style.cssText+=';display:flex;align-items:center;justify-content:center;color:#ffe7b8;font:600 16px sans-serif';
+  const slow=setTimeout(()=>{veil.textContent='正前往'+QPts[id].n+'……'},700);
+  let ok=false;
   try{
     await Promise.all([wait(200),QLand.prepare(id)]);
     if(G!==g)return;
@@ -27,12 +31,15 @@ async function passage(id,u,v){
     spawnField(g);fxReset();QLand.releaseYards(id);save();
     CAM.x=p.x;CAM.y=p.y-16;QLand.frame(g);
     banner(id==='wharf'?(u<1250?'晒衣坡':'回信埠'):QPts[id].n,'#ffe2a9',1.6);
+    ok=true;
   }catch(err){
     console.error(err);toast('山路载入失败，请重试')
   }finally{
+    clearTimeout(slow);
     if(G===g){
       q.passing=false;khReleaseControls();PAUSED=false;LAST=performance.now();ACC=0;status()
     }
     requestAnimationFrame(()=>{veil.style.opacity=0;setTimeout(()=>veil.remove(),220)})
   }
+  return ok
 }

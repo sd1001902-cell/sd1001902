@@ -1,4 +1,4 @@
-// 按当前场景选择雪山或山街。云上山街可去可不去：从冰镜湖的信篮上去，任务页底部也有入口，不挡据点任务。
+// 按当前场景选择雪山或山街。平时从冰镜湖的信篮上去，任务页底部也有入口。主线派到云上时由据点的人送上去，做完直接回据点。
 // 云上小地图只在登山后创建，换角色、换章或回城即可释放。
 Ridge=((World)=>{
  const scenes=new WeakMap();
@@ -15,19 +15,28 @@ Ridge=((World)=>{
  const create=()=>{
    /* mail:factory */
  };
- function resume(g){
+ // 战斗模式跟着人走，上去是全自动，下来也是。
+ function resume(g,mode=khMode(g)){
    G=g;resetPlay();syncHero();
    CAM.x=g.player.x;CAM.y=g.player.y-16;VIEW.z=.85;
-   khBeginControls();hudLayout();uiShow('');q.status();LAST=performance.now();ACC=0
+   khBeginControls();G.khBasic=mode!==0;if(mode===2)setAuto(true);
+   hudLayout();uiShow('');q.status();LAST=performance.now();ACC=0
  }
- async function cross(){
-   if(busy||!snow()||!CH||current().QL.locked())return false;
+ // way 写 quest 是照主线上云，写 home 是云上的差事办完，直接落在据点的人身边。
+ // 不写就是玩家自己要上去逛或者要下来，别再照任务把人带走；全自动带着云上的差事上去的，接着办。
+ async function cross(way){
+   if(busy||!snow()||!CH)return false;
+   if(current().QL.locked()){if(G.player.alive&&!current().Flight.active&&!G.ridge.passing)toast('先脱离战斗');return false}
    if(!saveGame())return false;
-   const field=current(),old=G,ch=CH;
+   const field=current(),old=G,ch=CH,jobs=Summit.Posts;
    field.QL.cancel();khReleaseControls();
    if(field!==Summit){
      // 返回同一组野怪和任务实例，保留山下战斗模式。物品、升级与坐骑使用最新的角色数据。
-     resume(field.ground);
+     const mode=khMode(G),npc=way==='home'&&Summit.Posts.view().post?.npc.at;
+     if(npc){
+       const n=Summit.Posts.at(npc),p=Summit.QGeo.snap(n.x+52,n.y+44);
+       q.state.mode=mode;G=field.ground;q.setup(npc[0],p)
+     }else{jobs.run=false;resume(field.ground,mode)}
      q.save();banner('幽都山  ·  '+Summit.QPts[G.ridge.id].n,'#fff1c7',1.8);
      return true
    }
@@ -43,6 +52,7 @@ Ridge=((World)=>{
      sky.QL.enter=q.enter;
      controls(sky);
      const g=visit(at,sky);
+     if(way!=='quest')jobs.run=khMode(g)===2&&sky.QL.quest.busy;
      banner('云上回信  ·  '+sky.QPts[g.ridge.id].n,'#fff1c7',1.8);
      return true
    }catch(e){
