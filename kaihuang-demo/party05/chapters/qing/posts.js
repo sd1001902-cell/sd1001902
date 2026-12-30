@@ -146,7 +146,7 @@ const QPosts=(()=>{
   const q=G.ql,p=G.player;
   if(!q.sub){
    const d=QDive.door(j.room);
-   if(near(p,d)<92){q.next=false;return plunge(j)}
+   if(G.auto&&near(p,d)<92){q.next=false;return plunge(j)}
    return walk(d,'潜口',40,()=>{if(G.auto)plunge(j);else toast('点下面的「潜入」下水')})
   }
   if(j.k==='look')return walk(mark(j),j.t,14);
@@ -191,7 +191,9 @@ const QPosts=(()=>{
    q.chase=q.next=true;q.hand=null;q.ask=id==='npc';QL.status();return toast('打完就带你过去')
   }
   q.chase=q.next=true;q.hand=null;q.ask=id==='npc';
-  await lead(v);
+  // 已经站在潜口边上再点任务，就是要下水
+  if(v.phase==='work'&&!q.ask&&wet(v.at)&&!q.sub&&near(G.player,QDive.door(v.at.room))<92)await plunge(v.at);
+  else await lead(v);
   if(G?.ql)QL.status()
  }
  // 凶水泽的门。没到 18 级先去龙眠潭那边打怪。

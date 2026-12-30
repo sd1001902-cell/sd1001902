@@ -127,7 +127,9 @@ async function dip(setupSrc){
   win=null;assert(text().includes(boss.t),'任务栏没写 '+boss.t);
   const d=QDive.door(boss.room),seen=()=>HUD.ctxOn?.s||'';
   assert(aimClose(d),'小地图没指潜口');
-  if(!G.ql.road)await tapLine();G.calm=9;await run(9000,()=>/^潜入/.test(seen())&&!G.ql.road);await press(/^潜入/);
+  // 另外两档：带路带到潜口边上也不替他下水
+  if(i===0){const e=QGeo.snap(d.x-60,d.y+30);G.player.x=G.player.px=e.x;G.player.y=G.player.py=e.y;G.ql.chase=G.ql.next=true;QL.cancel();G.calm=9;await run(90);assert(!G.ql.sub,'没按就自己下水了')}
+  if(!G.ql.road&&!/^潜入/.test(seen()))await tapLine();G.calm=9;await run(9000,()=>/^潜入/.test(seen())&&!G.ql.road);await press(/^潜入/);
   assert(G.ql.sub&&QDive.room()===boss.room,'没有潜到该去的水域');calm();await run(12);
   assert(text().includes(QDeep.names[boss.room])&&text().includes(boss.t),'水下任务栏 '+text());assert(aimClose(QDive.foe(boss.key).pt()));
   if(!G.ql.road&&!/^开打/.test(seen()))await tapLine();await run(3000,()=>/^开打/.test(seen())&&!G.ql.road);
