@@ -1,4 +1,4 @@
-// 水下遭遇。普通鱼群走野外 AI；任务遭遇由交互开始，技能、抗性、打断、掉落走游戏本体。
+// 水下遭遇。普通鱼群走野外 AI；首领由玩家点「挑战」开始，技能、抗性、打断、掉落走游戏本体。
 const QTide=(()=>{
  const defs={
  // room, level, name, sprite, size, hp, radius, physical hit
@@ -58,7 +58,7 @@ const QTide=(()=>{
        s.arms.push(arm);
      }
    }
-   // Respawn on the safe approach of this room. Preserve story progress.
+   // Respawn on the safe approach of this room.
    const gate=point(s,-172,0);g.ql.safe=gate;g.camp=[gate.x,gate.y-70];
    engage(g,e,p);p.target=p.pick=g.input.target=e.id;g.calm=0;
    return e
@@ -86,7 +86,7 @@ const QTide=(()=>{
  }
  function unlock(g,s,manual){
    if(s.open)return;
-   s.open=true;(QL.state.flags??={})[s.key==='pearl'?'brokenLock':'brokenChain']=true;
+   s.open=true;
    ripple(s,g,s.lock,'#ffe395');
    vulnerable(g,s,s.key==='pearl'?.3:.18,s.key==='pearl'?'珠穿锈锁，铺门已开':manual?'闸轮松开，缠灯失衡':'闸链崩断，缠灯失衡')
  }
@@ -148,7 +148,7 @@ const QTide=(()=>{
      if(aimed&&(c.type!=='pearl'||!inZone(line,g.player.x,g.player.y,0)||dist(e,g.player)>dist(e,s.lock)))unlock(g,s,false);
      if(c.type==='hull'&&!s.used){
        s.leaks=(s.leaks||0)+1;
-       if(s.leaks===2)say(s,g,'船板破开，转到外舱继续救人')
+       if(s.leaks===2)say(s,g,'船板破开，转到外舱接着打')
      }
      if(c.type==='dash'||c.type==='charge'){
        e.qtRush={x:e.x,y:e.y,a:c.a,d:aimed?dist(e,s.lock):Math.min(245,dist(e,g.player)+36),t:0};
@@ -250,7 +250,7 @@ const QTide=(()=>{
    const s=of(g);
    if(s&&!s.e.alive&&g.player.alive){
      stop(g);
-     QStory.won(s.key)
+     QDive.won(s.key)
    }
  }
  // Dangers are drawn on the ground; the frame-top hint never covers the character.
