@@ -59,10 +59,12 @@ const QWild=(()=>{
 
   // 路线按地形预先计算一次，回到同一片地图时只重新分配战斗单位。
   const layouts=new Map();
-  function layout(k){
+  function layout(g){
+    const k=g.ridge.id[0];
     if(layouts.has(k))return layouts.get(k);
-    // 据点人物、怪窝、精英和采集点周围不放点缀。
+    // 据点人物、怪窝、精英和采集点周围不放点缀。矿点草药点也让开，免得巡逻的怪挡着采。
     const result=[],safe=Posts.keep(k);
+    for(const n of khEco.nodes(g))safe.push({x:n.x+n.dx,y:n.y+n.dy+20,r:136});
     for(const a of QAll){
       safe.push({...QXY(a.id,432,208),r:146});
       for(const [x,y,,job] of a.units)if(job)safe.push({...QXY(a.id,x,y),r:101});
@@ -164,7 +166,7 @@ const QWild=(()=>{
     for(const k of ['target','pick'])if(g.player[k]===e.id)g.player[k]=0;
   }
   function spawn(g){
-    g.ridge.wild={posts:layout(g.ridge.id[0]).map(p=>({...p})),check:0,quiet:g.t+2.4};
+    g.ridge.wild={posts:layout(g).map(p=>({...p})),check:0,quiet:g.t+2.4};
     stock(g,true);
   }
   // 怪窝换了一轮，旧的那窝等玩家看不见再收，正在打的不动。

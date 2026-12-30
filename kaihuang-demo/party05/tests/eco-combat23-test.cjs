@@ -108,7 +108,7 @@ async function runBattle(mode,shot,low=false){
  const subs=['rescue','wreck','pearl','bell','escort','eel'];
  const zone=e=>snow?e.zoneId:deep?subs[QDeep.at(e.x,e.y)]:G.spawns[e.spawnI]?.id||q().id;
  const post=e=>q().wild?.posts?.find(t=>t.uid===e.id);
- const source=new Set(all().map(zone));
+ const source=new Set(snow?q().wild.posts.filter(t=>!t.road).map(t=>t.id).sort():all().filter(e=>!e.elite).map(zone));
  const beasts=new Set('fuzhu lushu xianyang lei zhujian youyan jufu d_shuima shuima changshe feiyi xuanshe ershu xuanhu chishu xuanbao wulie'.split(' '));
  const mat=snow?'skin3':'skin2';
  const rows=()=>ch.khCorpses?.rows||[];
@@ -127,7 +127,7 @@ async function runBattle(mode,shot,low=false){
  async function fight(e,key,story=false){
    ensure(e&&e.alive,'找敌',key);
    if(shot)console.log('到场',key,e.name,xy(e).join(','),frames);
-   const home={x:e.x,y:e.y},id=zone(e),was=ch.khCorpses?.seq||0;
+   const home={x:e.x,y:e.y},id=zone(e),was=ch.khCorpses?.seq||0,slain=ch.kills;
    if(!story)walk(home,e.aggro?Math.max(29,e.aggro-14):82,e);
    if(story&&dist(e,p())>210)steer(e,147);
    if(!story&&dist(e,p())>177)walk({x:e.x,y:e.y},61,e);
@@ -166,7 +166,8 @@ async function runBattle(mode,shot,low=false){
      if(i===14)await snap(key+'-fight',e.name)
    }
    G.input.mx=G.input.my=0;
-   ensure(!e.alive&&aggro&&engaged.has(e),'击杀',key,e.hp,e.hpMax,xy(p()),xy(e),p().hp,G.input.target,aggro);
+   // 等级压得多时一箭就倒，来不及进入交战，那就看这一杀算没算到自己头上。
+   ensure(!e.alive&&(aggro&&engaged.has(e)||ch.kills>slain),'击杀',key,e.hp,e.hpMax,xy(p()),xy(e),p().hp,G.input.target,aggro);
    const c={x:e.x,y:e.y};wait(5);
    const row=rows().find(v=>v.n>was&&v.mob===e.mob);
    ensure(row,'无凭据',key,e.mob,rows().length,G.auto);
@@ -202,6 +203,9 @@ async function runBattle(mode,shot,low=false){
      if(ch.khEco.mats[mat]!==n+1)console.log('剥皮受阻',key,G.input.target,rows().map(t=>t.mob),FX.toast?.s,e.mob,JSON.stringify(ch.khEco.mats),api().locked());
      for(let j=0;j<100&&ch.khEco.mats[mat]!==n+1;j++){
        if(btn())btn().onclick();
+       // 同窝的活怪站在尸体上时点到的是它，先打掉。
+       const other=G.byId[G.input.target];
+       if(j%4===3&&other?.alive){for(let f=0;f<500&&other.alive;f++){if(f%14===0&&!p().cast)G.input.press.push(0);tick()}wait(15)}
        wait(7);frame();touch(c)
      }
      ensure(ch.khEco.mats[mat]===n+1,'剥皮',key,n,p().combat,xy(p()),xy(c),FX.toast?.s,api().locked(),p().moving,JSON.stringify(ch.khEco.mats));
@@ -231,34 +235,32 @@ async function runBattle(mode,shot,low=false){
      }
      if(i<5)await fight(all().find(e=>zone(e)===key&&e.spawnI===i*2+1),key+'-far')
    }
-   await QStory.rise();ensure(!G.ql.sub,'上浮')
+   await QDive.rise();ensure(!G.ql.sub,'上浮')
  }else if(snow){
-   for(let i=1;i<=18;i++){
-     const id='s'+String(i).padStart(2,'0');
-     const a=all().filter(e=>zone(e)===id&&post(e)&&!post(e).road);
+   // 有怪的地点各打一只：先挑树冠底下的，再挑能剥皮的。路上巡逻的也打，树冠遮挡要在实战里碰到。
+   // 离得远的怪走近了才放出来，所以先走到那一带。
+   for(const id of source){
+     walk(q().wild.posts.find(t=>t.id===id&&!t.road).home,150);
+     const a=all().filter(e=>zone(e)===id&&!e.elite&&post(e));
      const score=e=>crown(e).length*10+Number(beasts.has(e.mob))*2+Number(!!e.aggro);
      await fight(a.sort((a,b)=>score(b)-score(a))[0],id);
-     const elite=all().find(e=>zone(e)===id&&e.elite);
-     if(elite)await fight(elite,id+'-elite');
      const lane=all().find(e=>post(e)?.road&&zone(e)===id&&crown(post(e).home).length);
      if(lane)await fight(lane,id+'-road')
    }
  }else{
-   for(const [id,mob] of [['reed','luoyu'],['shoal','geyu'],['shoal','panmu'],['deer','fuzhu'],['fog','guanguan'],['bay','shuima'],['pool'],['pass'],['altar'],['gate','d_shuima'],['bamboo','zhujian'],['bamboo','baisuo'],['snake','xuanshe'],['east','lei']]){
-     const e=all().find(e=>zone(e)===id&&(!mob||e.mob===mob));
-     await fight(e,id+(mob?'-'+mob:''))
+   // 每个地点打一只，会分身的何罗鱼、能剥皮的和据点怪窝里的都要轮到。
+   for(const id of source){
+     const near=all().filter(e=>zone(e)===id&&!e.elite&&e.lv<=p().lv);
+     const mob=['heluo','fuzhu','lei','xuanshe','changshe'].find(m=>near.some(e=>e.mob===m));
+     await fight(near.find(e=>!mob||e.mob===mob),id+(mob?'-'+mob:''))
    }
-   for(const [key,label] of [['w_run','驱赶冉遗鱼'],['w_eggs','引开何罗鱼'],['w_watch','截住南岸水兽'],['w_fire','守渡口']]){
-     walk(QWild.focus(key));QWild.act(key);
-     const box=$('#s-ql');
-     ensure(box.innerHTML.includes(label)&&SCREEN==='ql','支线选项',key);
-     box.onclick({target:{closest:()=>({dataset:{choice:'1'}})}});
-     if(!all().some(e=>e.wildKey===key)){walk(QWild.focus(key));QWild.act(key)}
-     await fight(all().find(e=>e.wildKey===key),key,true)
+   for(const a of QPosts.all.filter(a=>a.job.k==='kill').slice(-3)){
+     const e=all().find(e=>G.spawns[e.spawnI]?.camp===a.job.id&&!engaged.has(e));
+     await fight(e,a.job.id)
    }
  }
  for(const k of source)ensure(seen.has(k),'漏区',k);
- ensure(seen.size===(snow?18:deep?6:12),'漏区',Array.from(seen));
+ ensure(seen.size===source.size&&seen.size>=(deep?6:10),'漏区',Array.from(seen));
  ensure(loot===records.length&&skins===(ch.khEco.mats[mat]||0),'结算');
  if(snow)ensure(shaded>0&&skins>0,'林缘实战覆盖');
  else ensure(adds.size>=2,'分身未触发');

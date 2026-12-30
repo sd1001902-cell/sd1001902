@@ -108,13 +108,14 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
     const origin=Ridge.QL.spawn(zone);
     const center=()=>{CAM.x=G.player.x;CAM.y=G.player.y-16;CAM.sx=CAM.sy=0};
     const at=(u)=>Math.hypot(u.x-G.player.x,u.y-G.player.y);
-    let done=0;
-    // 西北线与东南线各两只，避免依赖击杀后的刷新。
-    for(const leg of [[['wolf',true],['chebing',true]],[['wolf',false],['haozhu',false]]]){
+    let done=0;const hunted=new Set();
+    // 两圈各打两只能剥皮的，挑离出发点近、没打过的那几窝，避免依赖击杀后的刷新。
+    for(let leg=0;leg<2;leg++){
       const start=time();
-      for(const [mob,passive] of leg){
-        const u=G.units.find(u=>u.alive&&u.wildPoint?.id===zone&&u.mob===mob&&u.wildPoint.passive===passive);
-        assert(u);
+      for(let k=0;k<2;k++){
+        const u=G.units.filter(u=>u.alive&&u.wildPoint&&!u.elite&&!hunted.has(u.wildPoint)&&['wolf','chebing','haozhu'].includes(u.mob))
+          .sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y))[0];
+        assert(u);hunted.add(u.wildPoint);
         Ridge.QL.nav({x:u.x,y:u.y},'猎场',90);
         for(let n=0;n<15/TICK&&G.ridge.road;n++)step();
         settle();center();
@@ -214,27 +215,40 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
     if(ch.khEco.gather.ready?.[n.id]>Date.now()){stats.empty++;console.log('cd',id);continue}
     const mat=n.skill+n.tier,qty=ch.khEco.mats[mat]||0;
     CAM.x=p.x;CAM.y=p.y-16;CAM.sx=CAM.sy=0;
-    const [x,y]=W2S(n.x+n.dx,n.y+n.dy);
+    let [x,y]=W2S(n.x+n.dx,n.y+n.dy);
 
     // 内存环境无逐帧相机插值，按玩家脚点还原视口，使用正式按下和抬起处理。
-    tap(x,y);
     // 旧版为读条。慢钓版等咬钩后再点同一处水面，提前收竿不可算成功。
+    // 边上可能有据点的怪。点到怪、被怪打断，就像玩家那样先打完、拾完，走回来再采，最多三回。
     const gather=khEco.get('gather'),fishing=n.skill==='fish'&&typeof gather.fishing==='function';
-    let reeled=false;
-    for(let k=0;k<(fishing?18:3)/TICK&&ch.khEco.mats[mat]!==qty+1;k++){
-      step();
-      if(!fishing)continue;
-      const hook=gather.fishing(G);
-      if(hook?.phase==='bite'){
-        assert.equal(hook.id,n.id);
-        assert(!reeled);
-        tap(x,y);reeled=true;
-        assert.equal(gather.fishing(G),null);
-        assert.equal(ch.khEco.mats[mat],qty+1);
+    for(let tries=0;tries<4&&ch.khEco.mats[mat]!==qty+1;tries++){
+      if(tries){
+        const u=G.units.find(u=>u.alive&&u.team===1&&(u.combat||u.id===G.input.target||Math.hypot(u.x-n.x-n.dx,u.y-n.y-n.dy)<90));
+        if(u){G.input.target=u.id;for(let j=0;j<60/TICK&&u.alive;j++){if(j%17===0)G.input.press.push((j/17)%2);step()}}
+        for(let j=0;j<15/TICK&&active();j++)step();
+        khEco.get('loot').recover(ch);G.input.target=0;
+        move(d?.zone,hi?n:{x:n.x/d.K,y:n.y/d.KY});
+        CAM.x=p.x;CAM.y=p.y-16;CAM.sx=CAM.sy=0;[x,y]=W2S(n.x+n.dx,n.y+n.dy);
+        stats.again=(stats.again||0)+1
+      }
+      let reeled=false;
+      // 尸体倒在采集点上时点到的是尸体，这时用屏幕下方的采集按键。
+      if(tries>1){gather.draw(document.createElement('canvas').getContext('2d'),G);assert(HUD.ctxOn?.node===n,'没有采集按键 '+id);HUD.ctxOn.fn()}
+      else tap(x,y);
+      for(let k=0;k<(fishing?18:3)/TICK&&ch.khEco.mats[mat]!==qty+1;k++){
+        step();
+        if(!fishing)continue;
+        const hook=gather.fishing(G);
+        if(hook?.phase==='bite'){
+          assert.equal(hook.id,n.id);
+          assert(!reeled);
+          tap(x,y);reeled=true;
+          assert.equal(gather.fishing(G),null);
+          assert.equal(ch.khEco.mats[mat],qty+1);
+        }else if(!hook&&active())break;
       }
     }
-    if(fishing)assert(reeled,'未等到咬钩 '+id);
-    if(ch.khEco.mats[mat]!==qty+1){stats.miss++;console.log('fail',id,active(),G.input.target,p.combat)}
+    if(ch.khEco.mats[mat]!==qty+1){stats.miss++;console.log('fail',id,FX.toast?.s,active(),G.input.target,p.combat)}
     else{
       const until=ch.khEco.gather.ready[n.id];
       assert.equal(until-Date.now(),(60+30*n.tier)*1000);

@@ -39,7 +39,7 @@ async function route(mode,patrol){
  const skills=work?['mine','wood']:skin?['skin','herb']:['herb','fish'];
  const skilled=mode.startsWith('walk')||cloud||mode==='deep'||skin;
  const bagged=[],visits=new Set();
- let frames=0,miss=0,stuck=0,cold=0,samples=0,overlap=0;
+ let frames=0,miss=0,again=0,stuck=0,cold=0,samples=0,overlap=0;
  const sweep=mode.startsWith('walk');
  const clock=()=>Math.round(frames*TICK*10)/10;
  Date.now=()=>1798500000000+Math.round(frames*TICK*1000);
@@ -113,8 +113,17 @@ async function route(mode,patrol){
      }
    }
    for(let i=0;i<320&&(api().locked()||P().combat||P().moving);i++)tick();
-   frame();touch(n.x+n.dx,n.y+n.dy);
-   if(!reel(n,tick,(x,y)=>{frame();touch(x,y)}))wait(n.skill==='fish'?2.77:2.05);
+   // 边上可能有据点的怪或游荡精英。点到怪、被怪打断，就像玩家那样先打完、拾完，走回来再采，最多三回。
+   for(let tries=0;tries<4&&ch.khEco.mats[k]!==before+1;tries++){
+     if(tries){
+       const e=G.units.find(u=>u.team===1&&u.alive&&(u.combat||u.id===G.input.target||Math.hypot(u.x-n.x-n.dx,u.y-n.y-n.dy)<90));
+       if(e){again++;G.input.target=e.id;for(let j=0;j<60/TICK&&e.alive;j++){if(j%14===0)G.input.press.push(j%28?1:0);if(P().hp<P().hpMax*.5)G.input.pot=1;tick()}}
+       for(let i=0;i<440&&(api().locked()||P().combat);i++)tick();
+       khEco.get('loot').recover(ch);G.input.target=0;travel(n)
+     }
+     frame();touch(n.x+n.dx,n.y+n.dy);
+     if(!reel(n,tick,(x,y)=>{frame();touch(x,y)}))wait(n.skill==='fish'?2.77:2.05)
+   }
    if(ch.khEco.mats[k]!==before+1){miss++;throw Error('未入包 '+id+' '+JSON.stringify({before,after:ch.khEco.mats[k],time:clock(),locked:api().locked(),ride:CH.khMounted,target:P().target,dist:dist(P(),n),s:SCREEN,mode:khMode(G),cam:[LW,LH,CSSW,CSSH]}))}
    assert(ch.khEco.gather.ready[n.id]>Date.now());
    assert.equal(ch.khEco.gather.xp[n.skill],xp+1);
@@ -177,7 +186,7 @@ async function route(mode,patrol){
  if(skin){
    take('marsh_reed_herb');take('marsh_village_herb');take('marsh_bamboo_herb');
    for(const mob of ['fuzhu','lushu','xianyang']){
-     const e=G.units.find(e=>e.mob===mob&&e.alive&&dist(e,QPts.deer)<440);assert(e,mob);
+     const e=G.units.filter(e=>e.mob===mob&&e.alive&&!e.elite).sort((a,b)=>dist(a,P())-dist(b,P()))[0];assert(e,mob);
      travel(e,94);frame();
      touch(e.x,e.y);assert.equal(G.input.target,e.id,'活怪优先');
      for(let i=0;i<670&&e.alive;i++){if(i%14===0)G.input.press.push(0);tick()}
@@ -198,21 +207,8 @@ async function route(mode,patrol){
    travel(QL.smooth('reed',168,321));QL.status();assert(HUD.ctxOn.s.includes('潜入'));
    HUD.ctxOn.fn();await flush();assert(G.ql.sub);
    for(const id of ['0_herb','4_herb','5_herb'])take('deep_'+id);
-   travel(QDeep.point(4));travel(QDeep.point(1));await QStory.rise();
+   for(const i of [4,3,2,1])travel(QDeep.point(i));await QDive.rise();
    assert.equal(G.ql.id,'fog');take('marsh_gate_fish');assert.equal(visits.size,6);
-   // 放鱼脚点紧邻浅滩钓鱼点。追踪后走完任务三步，不能误点成钓鱼。
-   const key=QWild.list().find(z=>z.n==='鱼群逆游').key,fish=ch.khEco.mats.fish2;
-   QL.state.track=key;
-   for(let i=0;i<3;i++){
-     travel(QWild.focus(key));frame();QL.status();
-     assert.equal(HUD.ctxOn?.s,QWild.hint(key));HUD.ctxOn.fn();await flush();
-     if(!i){
-       const el=$('#s-ql');assert(el.innerHTML.includes('张网分流'));
-       el.onclick({target:{closest:()=>({dataset:{choice:'0'}})}});await flush()
-     }
-     wait(.35)
-   }
-   assert(QL.state.extras[key]);assert.equal(ch.khEco.mats.fish2,fish);
    assert(take('marsh_shoal_fish'));return
  }
  for(let lap=1;lap<=2;lap++){

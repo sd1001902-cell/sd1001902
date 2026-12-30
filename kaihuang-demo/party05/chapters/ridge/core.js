@@ -223,6 +223,8 @@ const QL=(()=>{
    const d=near(e,g.player);
    if(!e.combat&&!e.reset){
      if(e.mob==='zhenyuan'){e.mx=e.my=0;return true}
+     // 和沿途的怪一个规矩：正在自动赶路的人从旁边过，游荡的精英不拦。
+     if(g.ridge.road){e.mx=e.my=0;return true}
      if(!e.qready){e.aggro=Math.min(e.aggro,e.elite?123:100);e.qready=1}
      if(d>850){e.mx=e.my=0;return true}
      if(d<e.aggro&&!QGeo.clear(e.x,e.y,g.player.x,g.player.y,g.ridge.sub)){e.mx=e.my=0;return true}
