@@ -1,5 +1,5 @@
 {
-"title": "全面测试 social-u2a,social-u2b",
+"title": "全面测试 asset-w1,mobs-cenb",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,142 +8,140 @@
 },
 "tasks": [
 {
-"name": "social-u2a__bonds",
+"name": "asset-w1__cr1",
 "kind": "py",
-"file": "social-u2a/s.py",
+"file": "asset-w1/snd3.py",
 "args": [
-"bonds",
-844,
-390
+"crawl",
+"char,bag,skill,tal,quest,set,mix"
 ],
-"sec": 150,
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "social-u2a"
+"KH_JOB": "asset-w1"
 }
 },
 {
-"name": "social-u2a__meet",
+"name": "asset-w1__cr2",
 "kind": "py",
-"file": "social-u2a/s.py",
+"file": "asset-w1/snd3.py",
 "args": [
-"meet",
-844,
-390
+"crawl",
+"chatw,guild,pals,mount,coll,dress"
 ],
-"sec": 200,
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "social-u2a"
+"KH_JOB": "asset-w1"
 }
 },
 {
-"name": "social-u2a__crew",
+"name": "asset-w1__cr3",
 "kind": "py",
-"file": "social-u2a/s.py",
+"file": "asset-w1/snd3.py",
 "args": [
-"crew",
-844,
-390
+"crawl",
+"five,raid,kskey,dgpick,arena,bg"
 ],
-"sec": 90,
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "social-u2a"
+"KH_JOB": "asset-w1"
 }
 },
 {
-"name": "social-u2a__mailcity",
+"name": "asset-w1__cr4",
 "kind": "py",
-"file": "social-u2a/s.py",
+"file": "asset-w1/snd3.py",
 "args": [
-"mailcity",
-844,
-390
+"crawl",
+"stash,shop,kun,chest,diary,honor,sets,world,region"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w1"
+}
+},
+{
+"name": "asset-w1__taps",
+"kind": "py",
+"file": "asset-w1/snd3.py",
+"args": [
+"taps"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w1"
+}
+},
+{
+"name": "asset-w1__fix",
+"kind": "py",
+"file": "asset-w1/snd3.py",
+"args": [
+"fix"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w1"
+}
+},
+{
+"name": "mobs-cenb__raid",
+"kind": "py",
+"file": "mobs-cenb/census.py",
+"args": [
+"raid"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-cenb"
+}
+},
+{
+"name": "mobs-cenb__ws",
+"kind": "py",
+"file": "mobs-cenb/wild.py",
+"args": [
+"youshan",
+"s01,s02,s04,s06,s09,s15,s18,s11,s14"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-cenb"
+}
+},
+{
+"name": "mobs-cenb__wg1",
+"kind": "py",
+"file": "mobs-cenb/wild.py",
+"args": [
+"zhuolu",
+"g01,g02,g03,g04,g05,g06,g07,g08,g09"
 ],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "social-u2a"
+"KH_JOB": "mobs-cenb"
 }
 },
 {
-"name": "social-u2b__off30",
+"name": "mobs-cenb__wg2",
 "kind": "py",
-"file": "social-u2b/s.py",
+"file": "mobs-cenb/wild.py",
 "args": [
-"off",
-844,
-390,
-"seal",
-"off30"
+"zhuolu",
+"g10,g11,g12,g13,g14,g15,g16,g17,g18"
 ],
-"sec": 80,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "social-u2b"
-}
-},
-{
-"name": "social-u2b__off1",
-"kind": "py",
-"file": "social-u2b/s.py",
-"args": [
-"off",
-844,
-390,
-"star",
-"off1"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "social-u2b"
-}
-},
-{
-"name": "social-u2b__small667",
-"kind": "py",
-"file": "social-u2b/s.py",
-"args": [
-"small",
-667,
-375
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "social-u2b"
-}
-},
-{
-"name": "social-u2b__small932",
-"kind": "py",
-"file": "social-u2b/s.py",
-"args": [
-"small",
-932,
-430
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "social-u2b"
-}
-},
-{
-"name": "social-u2b__small1180",
-"kind": "py",
-"file": "social-u2b/s.py",
-"args": [
-"small",
-1180,
-820
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "social-u2b"
+"KH_JOB": "mobs-cenb"
 }
 }
 ]
