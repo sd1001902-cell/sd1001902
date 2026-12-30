@@ -283,7 +283,7 @@ function khLifePairPlan(a,b,dg){
   const now=socNow(),W=SAVE.soc;
   if(!a||!b||a===b||!khGuildOwn(CH,a)||!khGuildOwn(CH,b))return {why:'成员有变'};
   if(G)return {why:'请先回主城'};
-  if(!dgOpen())return {why:'还没找到副本入口'};
+  if(!dgOpen())return {why:'副本 8 级开放'};
   const why=dgWhy(dg);if(why)return {why};
   const {ix,S,B}=MEET.chatSlots(dg),pending=[],ids=[],roles=[];
   for(const p of [a,b]){

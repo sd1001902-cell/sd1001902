@@ -243,7 +243,7 @@ function khChatParty({W,chn,x,dg,pool,now,target}){
     const valid=id=>DUNGEON[id]&&(!/团本|十人|10人/.test(s)||DUNGEON[id].raid)&&(!/五人|5人/.test(s)||!DUNGEON[id].raid)&&!dgWhy(id);
     dg=[old?.dg,G?.dgId,CH.meetStone?.last,...DG_LIST.slice().reverse()].find(valid);
   }
-  if(!dg||!dgOpen())return note(!dgOpen()?'先完成寻找遗迹入口的任务，8 级开放副本。':'暂时没有能进入的对应副本。');
+  if(!dg||!dgOpen())return note(!dgOpen()?'副本 8 级开放。':'暂时没有能进入的对应副本。');
   const D=DUNGEON[dg], why=dgWhy(dg);
   if(why)return note(D.n+' · '+why);
   const {ix,S,B}=MEET.chatSlots(dg), team=ix?'乙队':'甲队';
@@ -323,7 +323,7 @@ function khChatGo(chn){
     return khPalKeyAction(m,'go',()=>openSoc(chn));
   }
   const why=dgWhy(L.dg);
-  if(why||!dgOpen())return khChatNotice(chn,why||'先完成寻找遗迹入口的任务。');
+  if(why||!dgOpen())return khChatNotice(chn,why||'副本 8 级开放。');
   if(L.invited){
     const plan=khLetterPlan(SAVE.soc.P[L.ids[0]],L.dg,true);
     if(!plan)return khChatNotice(chn,'阵容或进度变了，请重新约队。');
