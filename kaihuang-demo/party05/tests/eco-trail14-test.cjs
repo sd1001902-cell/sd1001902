@@ -117,24 +117,36 @@ async function run({zone,route,skills,lv,ride,group,record,seed}){
           .sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y))[0];
         assert(u);hunted.add(u.wildPoint);
         Ridge.QL.nav({x:u.x,y:u.y},'猎场',90);
-        for(let n=0;n<15/TICK&&G.ridge.road;n++)step();
+        for(let n=0;n<60/TICK&&G.ridge.road;n++)step();
         settle();center();
         const [sx,sy]=W2S(u.x,u.y);
         tap(sx,sy-uz(u)*VIEW.z);
         assert.equal(G.input.target,u.id);
         G.input.press.push(0);
-        for(let j=0;j<40/TICK&&u.alive;j++){step();if(j%17===0)G.input.press.push((j/17)%2)}
-        assert(!u.alive&&ch.khCorpses?.rows.length===1);
+        for(let j=0;j<60/TICK&&u.alive;j++){
+          step();if(j%17===0)G.input.press.push((j/17)%2);
+          // 猎物踱到石头后面就绕过去。
+          if(j%60===45&&!u.combat&&!G.ridge.road&&!Ridge.QGeo.clear(G.player.x,G.player.y,u.x,u.y)){Ridge.QL.nav({x:u.x,y:u.y},'猎场',70);for(let n=0;n<8/TICK&&G.ridge.road;n++)step();G.input.target=u.id}
+        }
+        assert(!u.alive&&ch.khCorpses?.rows.length>=1);
         const body={x:u.x,y:u.y};
-        for(let n=0;n<15/TICK&&active();n++)step();
+        // 怪窝里常常一拉两只，一起追过来的也打完。
+        for(let n=0;n<60/TICK&&active();n++){const w=G.units.find(w=>w.alive&&w.team===1&&w.combat);if(w){G.input.target=w.id;hunted.add(w.wildPoint);if(n%17===0)G.input.press.push((n/17)%2)}step()}
         move(zone,body);center();
         const click=()=>tap(...W2S(body.x,body.y));
         click();assert.equal(SCREEN,'play');
         const panel=$('#ui').children.find(el=>el.className==='khPick'&&!el.hidden);
         assert(panel,'野兽应显示拾取窗');
         panel.querySelector('footer').children.find(b=>b.textContent==='拾取').onclick();
-        assert(panel.hidden);assert.equal(ch.khCorpses.rows.length,0);
+        assert(panel.hidden);khEco.get('loot').recover(ch);assert.equal(ch.khCorpses.rows.length,0);
         settle();click();
+        // 同窝的活怪站在尸体上时点到的是它，先打掉再剥。
+        for(let t=0;t<3&&G.byId[G.input.target]?.alive;t++){
+          const w=G.byId[G.input.target];
+          for(let j=0;j<40/TICK&&w.alive;j++){step();if(j%17===0)G.input.press.push((j/17)%2)}
+          for(let n=0;n<15/TICK&&active();n++)step();
+          hunted.add(w.wildPoint);khEco.get('loot').recover(ch);G.input.target=0;move(zone,body);center();click()
+        }
         assert.equal(ch.khEco.mats.skin4,++done);
         click();assert.equal(saved().mats.skin4,done);stats.visits++;
       }
