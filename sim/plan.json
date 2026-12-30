@@ -1,5 +1,5 @@
 {
-"title": "全面测试 text-e3,code-flt,pvp-w3,field3-d1,feel-h1",
+"title": "全面测试 asset-x2,ui2-q3,field3-d3",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,184 +8,204 @@
 },
 "tasks": [
 {
-"name": "text-e3__trackshot",
+"name": "asset-x2__a",
 "kind": "py",
-"file": "text-e3/te.py",
+"file": "asset-x2/fz.py",
 "args": [
-"trackshot"
+"2",
+"bell,pine,waste,m:bridge,m:bay,m:sub#0,youshan,zhuolu,youshan:s10",
+"snd"
 ],
-"sec": 40,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "text-e3"
+"KH_JOB": "asset-x2"
 }
 },
 {
-"name": "text-e3__bubble",
+"name": "asset-x2__b",
 "kind": "py",
-"file": "text-e3/te.py",
+"file": "asset-x2/fz.py",
 "args": [
-"bubble"
+"2",
+"youshan,zhuolu,youshan:s10"
 ],
-"sec": 40,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "text-e3"
+"KH_JOB": "asset-x2"
 }
 },
 {
-"name": "code-flt__fault",
+"name": "asset-x2__c",
 "kind": "py",
-"file": "code-flt/tour3.py",
+"file": "asset-x2/fz.py",
 "args": [
-"fault"
+"0",
+"youshan,zhuolu,youshan:s10"
 ],
-"sec": 160,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "code-flt"
+"KH_JOB": "asset-x2"
 }
 },
 {
-"name": "pvp-w3__scene",
+"name": "asset-x2__d",
 "kind": "py",
-"file": "pvp-w3/w3.py",
+"file": "asset-x2/fz.py",
 "args": [
-"scene"
+"2",
+"youshan,youshan:s10"
 ],
-"sec": 110,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w3"
+"KH_JOB": "asset-x2"
 }
 },
 {
-"name": "pvp-w3__starcity",
+"name": "asset-x2__e",
 "kind": "py",
-"file": "pvp-w3/w3.py",
+"file": "asset-x2/fz.py",
 "args": [
-"starcity"
+"0",
+"zhuolu,youshan:s10"
 ],
-"sec": 45,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w3"
+"KH_JOB": "asset-x2"
 }
 },
 {
-"name": "pvp-w3__rotate",
+"name": "asset-x2__f",
 "kind": "py",
-"file": "pvp-w3/w3.py",
+"file": "asset-x2/fz.py",
 "args": [
-"rotate"
+"0",
+"youshan,youshan:s10,youshan:s03,youshan:s10,youshan:s12"
 ],
-"sec": 50,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w3"
+"KH_JOB": "asset-x2"
 }
 },
 {
-"name": "pvp-w3__water",
+"name": "asset-x2__g",
 "kind": "py",
-"file": "pvp-w3/w3.py",
+"file": "asset-x2/fz.py",
 "args": [
-"water"
+"1",
+"zhuolu,youshan:s10,zhuolu:g08,youshan:s05,m:bridge,youshan:s10"
 ],
-"sec": 40,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w3"
+"KH_JOB": "asset-x2"
 }
 },
 {
-"name": "pvp-w3__perf",
+"name": "ui2-q3__ks",
 "kind": "py",
-"file": "pvp-w3/w3.py",
+"file": "ui2-q3/flow2.py",
 "args": [
-"perf"
+"ks"
 ],
-"sec": 150,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w3"
+"KH_JOB": "ui2-q3"
 }
 },
 {
-"name": "pvp-w3__afk",
+"name": "ui2-q3__bg",
 "kind": "py",
-"file": "pvp-w3/w3.py",
+"file": "ui2-q3/flow2.py",
 "args": [
-"afk"
+"bg"
 ],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w3"
+"KH_JOB": "ui2-q3"
 }
 },
 {
-"name": "field3-d1__solid",
+"name": "ui2-q3__meter",
 "kind": "py",
-"file": "field3-d1/chk4.py",
+"file": "ui2-q3/extra2.py",
 "args": [
-"solid"
+"meter"
 ],
-"sec": 35,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-d1"
+"KH_JOB": "ui2-q3"
 }
 },
 {
-"name": "field3-d1__yards",
+"name": "ui2-q3__wipe5",
 "kind": "py",
-"file": "field3-d1/chk4.py",
+"file": "ui2-q3/extra2.py",
 "args": [
-"yards"
+"wipe5"
 ],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q3"
+}
+},
+{
+"name": "ui2-q3__paldel",
+"kind": "py",
+"file": "ui2-q3/extra2.py",
+"args": [
+"paldel"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q3"
+}
+},
+{
+"name": "ui2-q3__walk",
+"kind": "py",
+"file": "ui2-q3/extra2.py",
+"args": [
+"walk"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q3"
+}
+},
+{
+"name": "ui2-q3__shops",
+"kind": "py",
+"file": "ui2-q3/extra2.py",
+"args": [
+"shops"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q3"
+}
+},
+{
+"name": "field3-d3__bright",
+"kind": "py",
+"file": "field3-d3/chk5.py",
+"args": [],
 "sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-d1"
-}
-},
-{
-"name": "field3-d1__wkenter",
-"kind": "py",
-"file": "field3-d1/chk4.py",
-"args": [
-"wkenter"
-],
-"sec": 50,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-d1"
-}
-},
-{
-"name": "field3-d1__upslow",
-"kind": "py",
-"file": "field3-d1/chk4.py",
-"args": [
-"upslow"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-d1"
-}
-},
-{
-"name": "feel-h1__hit",
-"kind": "py",
-"file": "feel-h1/hit.py",
-"args": [],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-h1"
+"KH_JOB": "field3-d3"
 }
 }
 ]
