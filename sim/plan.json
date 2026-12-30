@@ -1,5 +1,5 @@
 {
-"title": "全面测试 dungeon-5a,field3-b3,field3-b4",
+"title": "全面测试 raidmap-z4,ks-u7,field2-7c,perf-a7",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,239 +8,170 @@
 },
 "tasks": [
 {
-"name": "dungeon-5a__z-xiong",
+"name": "raidmap-z4__heart",
 "kind": "py",
-"file": "dungeon-5a/more.py",
+"file": "raidmap-z4/late2.py",
 "args": [
-"zones",
+"heart"
+],
+"sec": 170,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-z4"
+}
+},
+{
+"name": "ks-u7__npc",
+"kind": "py",
+"file": "ks-u7/u4.py",
+"args": [
+"npc"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "ks-u7"
+}
+},
+{
+"name": "ks-u7__leave1",
+"kind": "py",
+"file": "ks-u7/u4.py",
+"args": [
+"leave",
 "xiong"
 ],
-"sec": 60,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-5a"
+"KH_JOB": "ks-u7"
 }
 },
 {
-"name": "dungeon-5a__z-tiangui",
+"name": "ks-u7__leave2",
 "kind": "py",
-"file": "dungeon-5a/more.py",
+"file": "ks-u7/u4.py",
 "args": [
-"zones",
-"tiangui"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "dungeon-5a__z-ruins",
-"kind": "py",
-"file": "dungeon-5a/more.py",
-"args": [
-"zones",
+"leave",
 "ruins"
 ],
-"sec": 60,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-5a"
+"KH_JOB": "ks-u7"
 }
 },
 {
-"name": "dungeon-5a__z-xuangong",
+"name": "ks-u7__early",
 "kind": "py",
-"file": "dungeon-5a/more.py",
+"file": "ks-u7/u4.py",
 "args": [
-"zones",
-"xuangong"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "dungeon-5a__z-five-xiong",
-"kind": "py",
-"file": "dungeon-5a/more.py",
-"args": [
-"zones",
-"five-xiong"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "dungeon-5a__z-five-tiangui",
-"kind": "py",
-"file": "dungeon-5a/more.py",
-"args": [
-"zones",
-"five-tiangui"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "dungeon-5a__z-five-ruins",
-"kind": "py",
-"file": "dungeon-5a/more.py",
-"args": [
-"zones",
-"five-ruins"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "dungeon-5a__z-five-xuangong",
-"kind": "py",
-"file": "dungeon-5a/more.py",
-"args": [
-"zones",
-"five-xuangong"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "dungeon-5a__z-five-liubo",
-"kind": "py",
-"file": "dungeon-5a/more.py",
-"args": [
-"zones",
-"five-liubo"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "dungeon-5a__z-liubo-lo",
-"kind": "py",
-"file": "dungeon-5a/more.py",
-"args": [
-"zones",
-"liubo",
-"0.02"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "dungeon-5a__z-liubo-hi",
-"kind": "py",
-"file": "dungeon-5a/more.py",
-"args": [
-"zones",
-"liubo",
-"24"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "dungeon-5a__z-xiong-low",
-"kind": "py",
-"file": "dungeon-5a/more.py",
-"args": [
-"zones",
-"xiong",
-"low"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-5a"
-}
-},
-{
-"name": "field3-b3__maps",
-"kind": "py",
-"file": "field3-b3/maps.py",
-"args": [],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-b3"
-}
-},
-{
-"name": "field3-b3__maps667",
-"kind": "py",
-"file": "field3-b3/maps.py",
-"args": [
-667,
-375
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-b3"
-}
-},
-{
-"name": "field3-b3__maps1180",
-"kind": "py",
-"file": "field3-b3/maps.py",
-"args": [
-1180,
-820
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-b3"
-}
-},
-{
-"name": "field3-b4__ride_youshan",
-"kind": "py",
-"file": "field3-b4/ride.py",
-"args": [
-"youshan"
+"early"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-b4"
+"KH_JOB": "ks-u7"
 }
 },
 {
-"name": "field3-b4__ride_zhuolu",
+"name": "ks-u7__guide",
 "kind": "py",
-"file": "field3-b4/ride.py",
+"file": "ks-u7/u4.py",
 "args": [
-"zhuolu"
+"guide"
 ],
-"sec": 80,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-b4"
+"KH_JOB": "ks-u7"
+}
+},
+{
+"name": "field2-7c__main0",
+"kind": "py",
+"file": "field2-7c/t3.py",
+"args": [
+"main",
+"0"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "field2-7c"
+}
+},
+{
+"name": "field2-7c__main1",
+"kind": "py",
+"file": "field2-7c/t3.py",
+"args": [
+"main",
+"1"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "field2-7c"
+}
+},
+{
+"name": "field2-7c__misc",
+"kind": "py",
+"file": "field2-7c/t3.py",
+"args": [
+"misc"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "field2-7c"
+}
+},
+{
+"name": "perf-a7__d_h",
+"kind": "py",
+"file": "perf-a7/draw.py",
+"args": [
+"hollow1,hollow2",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-a7"
+}
+},
+{
+"name": "perf-a7__d_r",
+"kind": "py",
+"file": "perf-a7/draw.py",
+"args": [
+"five_ruins,tianqing8",
+"s",
+"chrome",
+"1,4,6"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-a7"
+}
+},
+{
+"name": "perf-a7__l4",
+"kind": "py",
+"file": "perf-a7/load.py",
+"args": [
+"4g",
+"hollow,five_ruins"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-a7"
 }
 }
 ]
