@@ -1,5 +1,5 @@
 {
-"title": "全面测试 feel-a3,field2-3b,text-b0,field2-5b",
+"title": "全面测试 level1-c1,raidmap-q3",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,205 +8,187 @@
 },
 "tasks": [
 {
-"name": "feel-a3__b844",
 "kind": "py",
-"file": "feel-a3/aim2.py",
+"file": "level1-c1/p1.py",
+"name": "level1-c1__seal",
 "args": [
-"844",
-"390",
+"seal",
+"male",
 "mage",
-"0"
+"0",
+"2",
+"A",
+"1",
+"21"
 ],
-"sec": 90,
+"sec": 300,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-a3"
+"KH_JOB": "level1-c1"
 }
 },
 {
-"name": "feel-a3__b667",
 "kind": "py",
-"file": "feel-a3/aim2.py",
+"file": "level1-c1/p1.py",
+"name": "level1-c1__star",
 "args": [
-"667",
-"375",
-"hunter",
-"0"
+"star",
+"female",
+"warrior",
+"1",
+"2",
+"B",
+"1",
+"21"
 ],
-"sec": 90,
+"sec": 300,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-a3"
+"KH_JOB": "level1-c1"
 }
 },
 {
-"name": "feel-a3__b1180",
+"name": "raidmap-q3__war_youdu",
 "kind": "py",
-"file": "feel-a3/aim2.py",
+"file": "raidmap-q3/party.py",
 "args": [
-"1180",
-"820",
-"mage",
-"0"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-a3"
-}
-},
-{
-"name": "field2-3b__npc",
-"kind": "py",
-"file": "field2-3b/npc.py",
-"args": [],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "field2-3b"
-}
-},
-{
-"name": "field2-3b__m844x390",
-"kind": "py",
-"file": "field2-3b/maps.py",
-"args": [
+"youdu",
+"war",
 "844",
 "390"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-3b"
+"KH_JOB": "raidmap-q3"
 }
 },
 {
-"name": "field2-3b__m667x375",
+"name": "raidmap-q3__near_youdu",
 "kind": "py",
-"file": "field2-3b/maps.py",
+"file": "raidmap-q3/party.py",
 "args": [
+"youdu",
+"near",
+"844",
+"390"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q3"
+}
+},
+{
+"name": "raidmap-q3__war_tianqing",
+"kind": "py",
+"file": "raidmap-q3/party.py",
+"args": [
+"tianqing",
+"war",
+"844",
+"390"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q3"
+}
+},
+{
+"name": "raidmap-q3__near_tianqing",
+"kind": "py",
+"file": "raidmap-q3/party.py",
+"args": [
+"tianqing",
+"near",
+"844",
+"390"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q3"
+}
+},
+{
+"name": "raidmap-q3__war_night",
+"kind": "py",
+"file": "raidmap-q3/party.py",
+"args": [
+"night",
+"war",
+"844",
+"390"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q3"
+}
+},
+{
+"name": "raidmap-q3__near_night",
+"kind": "py",
+"file": "raidmap-q3/party.py",
+"args": [
+"night",
+"near",
+"844",
+"390"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q3"
+}
+},
+{
+"name": "raidmap-q3__sm_youdu",
+"kind": "py",
+"file": "raidmap-q3/party.py",
+"args": [
+"youdu",
+"std",
 "667",
 "375"
 ],
-"sec": 60,
+"sec": 55,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-3b"
+"KH_JOB": "raidmap-q3"
 }
 },
 {
-"name": "field2-3b__m1180x820",
+"name": "raidmap-q3__sm_tianqing",
 "kind": "py",
-"file": "field2-3b/maps.py",
+"file": "raidmap-q3/party.py",
 "args": [
-"1180",
-"820"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "field2-3b"
-}
-},
-{
-"name": "text-b0__tuo_tank",
-"kind": "py",
-"file": "text-b0/tb.py",
-"args": [
-"raid",
-"t_tuo",
-"warrior",
-"0",
-"1",
-"200"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "text-b0"
-}
-},
-{
-"name": "text-b0__five_ruins",
-"kind": "py",
-"file": "text-b0/tb.py",
-"args": [
-"five",
-"ruins",
-"hunter",
-"0",
-"9",
-"240"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "text-b0"
-}
-},
-{
-"name": "field2-5b__ipad",
-"kind": "py",
-"file": "field2-5b/scr.py",
-"args": [
-"1180",
-"820",
-"2",
-"chrome"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "field2-5b"
-}
-},
-{
-"name": "field2-5b__p932",
-"kind": "py",
-"file": "field2-5b/scr.py",
-"args": [
-"932",
-"430",
-"3",
-"chrome"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "field2-5b"
-}
-},
-{
-"name": "field2-5b__p667",
-"kind": "py",
-"file": "field2-5b/scr.py",
-"args": [
+"tianqing",
+"std",
 "667",
-"375",
-"2",
-"chrome"
+"375"
 ],
-"sec": 70,
+"sec": 55,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-5b"
+"KH_JOB": "raidmap-q3"
 }
 },
 {
-"name": "field2-5b__wk",
+"name": "raidmap-q3__sm_night",
 "kind": "py",
-"file": "field2-5b/scr.py",
+"file": "raidmap-q3/party.py",
 "args": [
-"844",
-"390",
-"3",
-"webkit"
+"night",
+"std",
+"667",
+"375"
 ],
-"sec": 100,
-"webkit": true,
+"sec": 55,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-5b"
+"KH_JOB": "raidmap-q3"
 }
 }
 ]
