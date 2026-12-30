@@ -22,7 +22,7 @@ async function run(){
   assert.equal(server.rows.length,once);
   const base=phone.kcProgressText(phone.packed);
   for(const change of [
-    c=>c.southV1.story.i=105,c=>c.southV1.wind8.won.site=2,c=>c.southV1.pineDays.reward=1,
+    c=>c.posts={v:1,south:{i:1,w:0,on:1,n:{camp1:3}}},c=>c.xp++,c=>c.khXpV=1,c=>c.southV1.hollow={basket:1},
     c=>c.southV1.sunFriends.partner='mage',c=>c.southV1.pineFriends={mage:{lv:2}},
     c=>c.gold++,c=>c.khRestXp=100,c=>c.qlV1={stage:13},c=>c.ridgeV1={claimed:1}
   ]){

@@ -46,7 +46,7 @@ function compile() {
       select:pickChar, write:saveGame, kcProgressText, kcScene, khTownBusy, khCityQuiet,
       beginRest(){khPaintMode='play';PERF.active=0},
       visit(id){pickChar(id);G=null;uiShow('city')},
-      kun(){khKunDialog(()=>{})},
+      kun(){khMountPortrait=()=>{};khKunDialog(()=>{})},
       trade(){return khTradeKun(SAVE,CH)},
       service(){CH.khKunScales=6;CH.gold=12500;CH.keystone={dg:KS_DG[0],lv:7};return saveGame()},
       stone(id){return khShopWrite(CH,()=>khUtility(CH,'stone',id))},

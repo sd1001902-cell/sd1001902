@@ -80,13 +80,12 @@ function trial(){
     check.match(MEET.locked('youdu'),/本周打完/);
     check.equal(MEET.locked('youdu',true),'');
   }
-  // 副本只看等级：没做过任何任务的普通角色，到级就能进。
+  // 副本只看等级：普通角色没做过旧任务也能进，7 级进不去，8 级就开。
   pickChar(0);socWorld();
-  check.equal(CH.id,host.id);
-  check.equal(CH.qd.q11,undefined);
+  check.equal(CH.id,host.id);check.ok(!CH.qd.q11);
   start('ruins');
   CH.lv=7;
-  start('ruins',false,/级开放/);
+  start('ruins',false,/8 级开放/);
   CH.lv=8;
   check.equal(MEET.locked('ruins'),'');
   CH.lv=40;
