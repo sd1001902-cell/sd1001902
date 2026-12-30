@@ -61,7 +61,10 @@ const QL=(()=>{
  }
  // 旧任务做完了却没领到的那几份，进图时补一次。经验和金币按原来的发，记进同一本账，不会发第二回。
  function makeGood(ch){
-   const keys=[...Array(state.main).keys()].map(i=>'m'+String(i).padStart(2,'0'))
+   // 旧版一进涿鹿就把 main 写成 20，不等于雪山做完了。两章各自做到哪在 journey.maps 里。
+   const maps=state.journey?.maps,on=state.journey?.map,count=k=>(maps?.[k]?on===k?state.main:maps[k].main:k==='g'||state.main<20||state.visits.s18?state.main:0)|0;
+   const span=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,i)=>a+i);
+   const keys=[...span(0,Math.min(20,count('s'))),...span(20,Math.min(40,count('g')))].map(i=>'m'+String(i).padStart(2,'0'))
      .concat(Object.keys(state.sides).filter(k=>/^[sg]0[0-9]$/.test(k)&&state.sides[k])).filter(k=>!state.rewards[k]);
    if(!keys.length)return;
    let xp=0,gold=0,items=0;
