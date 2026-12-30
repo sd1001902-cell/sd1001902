@@ -1,5 +1,5 @@
 {
-"title": "全面测试 field2-2c,feel-c1",
+"title": "全面测试 raidmap-q2,field2-3a",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,156 +8,171 @@
 },
 "tasks": [
 {
-"name": "field2-2c__gates",
+"name": "raidmap-q2__at_youdu",
 "kind": "py",
-"file": "field2-2c/gates.py",
-"args": [],
-"sec": 100,
+"file": "raidmap-q2/atlas.py",
+"args": [
+"youdu",
+"844",
+"390",
+"1"
+],
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-2c"
+"KH_JOB": "raidmap-q2"
 }
 },
 {
-"name": "field2-2c__e0",
+"name": "raidmap-q2__at_night",
 "kind": "py",
-"file": "field2-2c/evid.py",
+"file": "raidmap-q2/atlas.py",
+"args": [
+"night",
+"844",
+"390",
+"1"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q2"
+}
+},
+{
+"name": "raidmap-q2__ms_youdu_none",
+"kind": "py",
+"file": "raidmap-q2/miss.py",
+"args": [
+"youdu",
+"none"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q2"
+}
+},
+{
+"name": "raidmap-q2__ms_tianqing_none",
+"kind": "py",
+"file": "raidmap-q2/miss.py",
+"args": [
+"tianqing",
+"none"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q2"
+}
+},
+{
+"name": "raidmap-q2__ms_night_retry",
+"kind": "py",
+"file": "raidmap-q2/miss.py",
+"args": [
+"night",
+"retry"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q2"
+}
+},
+{
+"name": "raidmap-q2__ms_youdu_slow",
+"kind": "py",
+"file": "raidmap-q2/miss.py",
+"args": [
+"youdu",
+"slow"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q2"
+}
+},
+{
+"name": "raidmap-q2__ms_tianqing_slow",
+"kind": "py",
+"file": "raidmap-q2/miss.py",
+"args": [
+"tianqing",
+"slow"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q2"
+}
+},
+{
+"name": "raidmap-q2__ms_night_slow",
+"kind": "py",
+"file": "raidmap-q2/miss.py",
+"args": [
+"night",
+"slow"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "raidmap-q2"
+}
+},
+{
+"name": "field2-3a__n0",
+"kind": "py",
+"file": "field2-3a/nodes.py",
 "args": [
 "0"
 ],
-"sec": 90,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-2c"
+"KH_JOB": "field2-3a"
 }
 },
 {
-"name": "field2-2c__e1",
+"name": "field2-3a__n1",
 "kind": "py",
-"file": "field2-2c/evid.py",
+"file": "field2-3a/nodes.py",
 "args": [
 "1"
 ],
-"sec": 90,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-2c"
+"KH_JOB": "field2-3a"
 }
 },
 {
-"name": "field2-2c__e2",
+"name": "field2-3a__n2",
 "kind": "py",
-"file": "field2-2c/evid.py",
+"file": "field2-3a/nodes.py",
 "args": [
 "2"
 ],
-"sec": 90,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-2c"
+"KH_JOB": "field2-3a"
 }
 },
 {
-"name": "field2-2c__e3",
+"name": "field2-3a__n3",
 "kind": "py",
-"file": "field2-2c/evid.py",
+"file": "field2-3a/nodes.py",
 "args": [
 "3"
 ],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "field2-2c"
-}
-},
-{
-"name": "feel-c1__c0",
-"kind": "py",
-"file": "feel-c1/core.py",
-"args": [
-"warrior:0",
-"rogue:0",
-"mage:0"
-],
 "sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-c1"
-}
-},
-{
-"name": "feel-c1__c1",
-"kind": "py",
-"file": "feel-c1/core.py",
-"args": [
-"warrior:1",
-"rogue:1",
-"mage:1"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-c1"
-}
-},
-{
-"name": "feel-c1__c2",
-"kind": "py",
-"file": "feel-c1/core.py",
-"args": [
-"warrior:2",
-"rogue:2",
-"mage:2"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-c1"
-}
-},
-{
-"name": "feel-c1__c3",
-"kind": "py",
-"file": "feel-c1/core.py",
-"args": [
-"paladin:0",
-"hunter:0",
-"priest:0"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-c1"
-}
-},
-{
-"name": "feel-c1__c4",
-"kind": "py",
-"file": "feel-c1/core.py",
-"args": [
-"paladin:1",
-"hunter:1",
-"priest:1"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-c1"
-}
-},
-{
-"name": "feel-c1__c5",
-"kind": "py",
-"file": "feel-c1/core.py",
-"args": [
-"paladin:2",
-"hunter:2",
-"priest:2"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-c1"
+"KH_JOB": "field2-3a"
 }
 }
 ]
