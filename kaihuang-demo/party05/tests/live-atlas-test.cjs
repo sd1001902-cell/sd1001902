@@ -207,7 +207,7 @@ function play(){
     assert.equal(loaded().qd.q12,1);
     const key=JSON.stringify(CH.keystone);
     enterDungeon(id);
-    assert.ok(G&&G.dgId===id&&G.tw&&!G.ks&&!G.tw.bossGroups&&!khAtlas(G),'普通五人本混入秘境 '+id);
+    assert.ok(G&&G.dgId===id&&G.tk?.lite&&!G.ks&&G.tw.bossGroups&&khAtlas(G),'普通五人本没走同一张图，或混进了秘境规则 '+id);
     for(let t=0;t<30;t++){tickG(G);metaEvents();G.ev.length=0}
     enterCity();assert.ok(Capital.active());assert.equal(JSON.stringify(loaded().keystone),key);
     console.log(ksDgN(id),'3 层 · 三王各判一次 · 尾王镇压',tail/100+'%','结算',out.sup/100+'%',Math.round(out.time)+' 秒',out.got,failSave?'保存重试通过':'');

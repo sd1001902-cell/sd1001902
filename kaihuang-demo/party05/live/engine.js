@@ -93,6 +93,9 @@ function khLevelHint(c,g){
 function khLevelContext(g){
   const q=g.tw,a=khAtlas(g),p=g.player;
   if(!a||g.pull||g.auto&&!g.manual||g.state!=='play'||!p.alive||PEND||HUD.mapBig||q.destination||q.aim)return;
+  // 起手技能还在读条、箭还在飞，这时再点会把目标换掉，那一下就白打了。等命中开打再说。
+  if(p.cast||g.proj.some(a=>a.s===p.id))g.tk.busy=g.t+.7;
+  if(g.t<(g.tk.busy||0))return;
   HUD.ctxOn={s:'自动寻路',fn(){
     HUD.ctxOn=null;
     if(khAtlas(G)!==a||g.pull||g.state!=='play')return;

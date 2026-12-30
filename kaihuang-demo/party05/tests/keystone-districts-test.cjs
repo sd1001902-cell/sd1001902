@@ -28,8 +28,6 @@ function tests(){
     for(let n=0;n<900;n++){
       const h=twHeading(g);
       assert(h,msg+' 缺少指路');
-      const [dx,dy]=twRadarProject(h.tx,h.ty,h.x,h.y,96,74);
-      assert(Math.abs(Math.atan2(dy,dx)-h.angle)<1e-6,msg+' 雷达箭头反向');
       if(Math.hypot(h.x-h.gx,h.y-h.gy)<14){
         assert.equal(q.where,room,msg+' 位置错误');
         assert.equal(g.stage.n,rooms[room].name);

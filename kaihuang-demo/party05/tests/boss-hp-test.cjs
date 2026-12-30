@@ -31,20 +31,20 @@ function checkBossHealth(){
       for(const e of g.bossU){check(e,1,scale*khRaidBossHpK(e.mob,false));bosses++}
       for(const e of g.units)if(e.pk){check(e,g.map.hpK||1);packs++}
     }else{
-      for(let i=0;i<g.dg.stages.length;i++){
-        if(i)nextStage(g);
-        const wave=g.units.filter(x=>x.team===1);
-        assert.equal(wave.length,g.stage.mobs.length);
-        for(const e of wave){
-          check(e,g.stage.hpK||1,e.def.boss?scale:1);
-          if(e.def.boss)bosses++;else packs++;
-        }
-        const before=wave.map(e=>e.hpMax);
-        retryStage(g);
-        assert.deepEqual(g.units.filter(x=>x.team===1).map(e=>e.hpMax),before);
+      // 五人本进本就把全图的怪放好。小怪比原来过关小图每只略薄，倍率写在 TW_LEVEL
+      const wave=g.units.filter(x=>x.team===1),tune=TW_LEVEL[id];
+      assert.equal(wave.filter(e=>e.def.boss).length,id==='xiong'?4:3);
+      for(const e of wave){
+        const zone=rooms[groups[e.twIdx][0]].zone,S=g.dg.stages[TW_BOSS_STAGE[zone]??(groups[e.twIdx][0]>=4?2:0)];
+        assert.equal(e.lv,g.dg.lv);
+        if(e.def.boss){check(e,tune.bossHp[zone]??1,scale);bosses++}
+        else{assert.equal(e.hpMax,Math.round(MOB[e.mob].hp*lvK(e.lv)*(S.hpK||1)*tune.mobHp*dgTalK(id)),id+' '+e.mob);packs++}
       }
+      const before=wave.map(e=>e.hpMax);
+      retryStage(g);
+      assert.deepEqual(g.units.filter(x=>x.team===1).map(e=>e.hpMax),before);
     }
-    const b=g.raid?g.bossU[0]:g.boss;
+    const b=g.raid?g.bossU[0]:g.units.find(e=>e.def?.boss);
     check(mkMob(g,b.mob,b.lv,0,0,{sumBy:b.id,hpK:.4}),.4);summons++;
   }
   // 正式入口的两档守军按整队分配血量。首领沿用原本难度的参数，重进不会叠加。
