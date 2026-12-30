@@ -60,11 +60,12 @@ node tests/live-youdu-upgrade.cjs <旧版05目录>
 
 每个角色的 ridgeV1 分别保存两章的步骤、支线追踪、奖励和落脚点。普通传送前往分区安全点，继续探索可恢复上次野外脚点。旧角色保留等级、装备、货币、已领取标记、原有角色与副本解锁。旧任务不再接受或追踪，已达标未交的旧记录单独保留，南境对应步骤会核对一次领取资格。旧存档的旧图返程点会映射到新版地图。
 
-在本目录运行以下回归。两条路线使用内存存档，逐段检查寻路，再直接定位到目标，加速战斗。第一条从 20 级开始，先主线再支线。第二条用已有 40 级角色从草原开始。它们检查任务、奖励和重新登录，不用于测量通关时长。
+在本目录运行以下回归。使用内存存档，从本章起始等级自动跑完各个据点，战斗、寻路和窗口都是正式的。
 
 ```sh
-node tests/ridge-quests.cjs index.html
-node tests/ridge-quests.cjs index.html --alt
+node tests/posts-ridge.cjs index.html youshan hunter
+node tests/posts-ridge.cjs index.html zhuolu warrior
+node tests/posts-ridge-ui.cjs index.html
 ```
 
 ## 装备平权与英雄全本测试

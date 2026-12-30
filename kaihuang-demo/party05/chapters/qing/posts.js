@@ -69,7 +69,7 @@ const QPosts=(()=>{
  function aimAt(){
   if(G.ql.sub)return null;
   const v=view(),p=v.phase==='end'?CH.lv<20?doorAt():null:place(v);
-  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.at?.t||'找'+v.post.npc.name}:null
+  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.phase==='work'?v.at.t:'找'+v.post.npc.name}:null
  }
 
  /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，再点一下任务就放手。
