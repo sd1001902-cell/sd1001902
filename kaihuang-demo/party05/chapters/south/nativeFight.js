@@ -423,7 +423,7 @@ function PineFight(d,g,K) {
       u.mx=u.my=0;
       if(!P.alive||dDist(a,player)>350)return;
       // 自动寻路时不惹路边的怪。停下来或自己走近了才开打。
-      const radius=a.job?40:P.lv-u.lv>=4?13:18;
+      const radius=a.job?(zone==='hollow'?12:40):P.lv-u.lv>=4?13:18;
       if(!a.event&&!d.trip&&visible(player,a,radius)&&(!waste||canHit(u,P)&&
         (d.state.grace<=clock()||!d.state.grace)&&(a.job||a.lv<=P.lv+2)))engage(g,u,P);
       if(!u.combat){
