@@ -56,8 +56,8 @@ KhPosts.define('youshan',(()=>{
        gift:{gold:90,gear:'ring',pot:2}},
       {say:'炉膛要抹耐火草，这草只长在蜂崖上。去岩蜜栈的起飞台，挂上滑翔翼飞过去采。',done:'抹上这草，炉子三年不裂。这副护肩给你，飞的时候挡风。',
        jobs:[
-        {id:'fenglu7',k:'look',trip:'fly',from:'s11',t:'滑翔到蜂崖',at:['s12',440,226],lv:24,x:8},
-        {id:'fenglu8',k:'pick',icon:'herb',thing:'耐火草',n:4,t:'采耐火草',at:['s12',480,220],lv:24,x:8,
+        {id:'fenglu7',k:'look',trip:'fly',from:'s11',t:'滑翔到蜂崖',at:['s12',440,226],lv:26,x:8},
+        {id:'fenglu8',k:'pick',icon:'herb',thing:'耐火草',n:4,t:'采耐火草',at:['s12',480,220],lv:26,x:8,
          spots:at('s12',[400,170],[500,170],[570,220],[520,270],[430,280],[640,200])},
         {id:'fenglu9',k:'look',trip:'fly',t:'滑翔回风炉镇',at:['s08',470,250],lv:24,x:8}],
        gift:{gold:120,gear:'shoulder',pot:2}}]},

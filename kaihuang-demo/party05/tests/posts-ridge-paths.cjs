@@ -18,7 +18,7 @@ run(async count=>{
       if(zone==='youshan'&&n===0){x=1681;y=-2671}      // 测速时真卡住过的那一点
       else do{x=(rnd()-.5)*w;y=(rnd()-.5)*8160}while(!geo.free(x,y)||tight&&geo.landing(x,y));
       if(tight)corner++;
-      const i=n%chain.length,waves=chain[i].waves,k=rnd()*waves.length|0,job=n%2?waves[k].jobs.find(j=>['kill','boss','pick','look'].includes(j.k)):null;
+      const i=n%chain.length,waves=chain[i].waves,k=rnd()*waves.length|0,job=n%2?waves[k].jobs.find(j=>['kill','boss','pick','look'].includes(j.k)&&j.trip!=='cloud'):null;      // 云上的不在这张图里
       CH.posts[zone]={i,w:k,on:job?1:0,n:{},...(job?{at:job.id}:{})};
       const p=G.player;Object.assign(p,{x,y,px:x,py:y,hp:p.hpMax,mx:0,my:0});
       L.cancel();G.ridge.packKey='';let goal;

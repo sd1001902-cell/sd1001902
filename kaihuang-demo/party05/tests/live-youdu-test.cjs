@@ -89,7 +89,7 @@ async function run(){
  assert(!await pending);Image=img;
  assert.equal(G,ground);assert(!PAUSED);assert(!CH.ridgeV1.cloud);
  assert(await Ridge.cross());assert(G.ridge.cloud);assert.equal(CH.id,ch.id);assert.equal(G.player.cls,'hunter');
- assert.equal(KhPosts.here(),null,'云上不归据点任务管');assert.equal(G.ridge.ally.cls,'warrior');assert.equal(CH.ridgeV1.main,11);paint();
+ assert.equal(KhPosts.here().chap,'youshan');assert.equal(HUD.track[0].id,'head','云上任务栏也只写主线');assert.equal(G.ridge.ally.cls,'warrior');assert.equal(CH.ridgeV1.main,11);paint();
  await arrive('five');assert.equal(disk().ridgeV1.cloud.letter,1);
  assert(await Ridge.cross());assert.equal(G,ground);assert.equal(snap(CH),refs);assert(!disk().ridgeV1.cloud.active);
  assert(await Ridge.cross());assert.equal(status().letter,1);
@@ -114,6 +114,14 @@ async function run(){
  assert(addChar(other));assert(await Journey.warp('youshan'));assert(await Ridge.cross());
  assert(!status().letter&&!status().herbs&&!status().visits&&!status().oiled);
  assert.equal(disk().id,other.id);assert.equal(G.player.cls,'mage');
+ // 主线派上来打飞禽：真画一遍雪坡上的怪、任务栏、小地图和区域地图，再画滑翔去蜂崖。
+ CH.lv=28;syncHero();CH.posts.youshan={i:3,w:3,on:1,n:{}};assert(await Ridge.cross());assert(await Ridge.cross('quest'));
+ khSetMode(2);KhPosts.here().go();for(let i=0;i<2400&&!G.units.some(e=>e.mob==='min'&&e.combat);i++){tick();if(i%30===0)await flush()}
+ assert(G.units.some(e=>e.mob==='min'&&e.combat),'没打起来');assert.equal(G.ridge.id,'wharf');paint();assert(HUD.track.some(r=>r.id==='xueyi7'&&r.on));
+ assert(Ridge.QL.region(G).goal);for(let i=0;i<60;i++)tick();paint();assert(disk().ridgeV1.cloud.active);
+ for(const e of G.units)if(e.combat)mobReset(G,e);G.auto=false;for(let i=0;i<150&&Ridge.QL.locked();i++)tick();
+ assert(await Ridge.cross());CH.posts.youshan={i:1,w:3,on:1,n:{}};Ridge.QL.setup('s11');Object.assign(G.player,Ridge.QXY('s11',...Ridge.Flight.pads.s11));KhPosts.here().go();
+ assert(Ridge.Flight.active);for(let i=0;i<60;i++)tick();paint();
  console.log('通过 · 正式幽都山旧档直接上云、据点任务不受影响、战利品只发一次、断网取消、猎人与同伴、云上取信和双向御风、风轮接信街药花回访、三次回城读档、涿鹿黑水门衔接和法师存档隔离')
 }
 const marker='/* party05-end */';

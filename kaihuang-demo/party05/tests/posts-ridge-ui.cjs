@@ -40,6 +40,8 @@ run(async()=>{
     // 逐项做：怪窝密度、只算该打的怪、采集、探路、精英
     for(let guard=0;view().phase!=='end'&&view().at?.k!=='dungeon'&&guard<60;guard++){
       const v=view();
+      // 云上的一轮接下就被送上去了。真跑在 posts-ridge-trips.cjs，这里先下来接着查别的。
+      if(G.ridge.cloud){assert(v.at?.trip==='cloud');assert(await Ridge.cross())}
       if(v.phase!=='work'){
         stand(P.guide());P.halt();if(page)page=null;P.talk();
         if(v.phase==='offer')await press('接下');else{await press('交任务');if(page)await press(page.btns[0].t)}
@@ -47,7 +49,8 @@ run(async()=>{
       }
       const j=v.at;P.halt();
       if(j.trip in B.forms&&B.form!==j.trip){B.leave();assert(B.enter(j.trip));tick(2)}
-      if(j.k==='kill'){
+      if(j.trip==='cloud'){KhPosts.hit(zone,CH,j.id,99);tick(2)}
+      else if(j.k==='kill'){
         const nest=P.brood(j);assert(nest.length>=6&&nest.length<=(j.trip?24:9),j.id+' 怪窝 '+nest.length);
         const at=nest[0].home;stand(Ridge.QGeo.snap(at.x+30,at.y));tick(30);
         const live=P.targets(j).filter(e=>gap(e,at)<1100);assert(live.length>=Math.min(6,nest.length-2),j.id+' 只有 '+live.length+' 只');
@@ -69,6 +72,10 @@ run(async()=>{
         G.input.mx=G.input.my=0;for(let i=0;i<60&&!n0.till;i++)tick();
         assert.equal(view().jobs.find(a=>a.id===j.id).have,j.have+1,'没采到 '+j.id);assert(n0.till>G.t+20);
         KhPosts.hit(zone,CH,j.id,99);tick(2)
+      }else if(j.trip==='fly'){
+        stand(P.at(j.at));tick(4);assert(!view().jobs.find(a=>a.id===j.id).ok,'走过去不算滑翔');
+        if(j.from)stand(Ridge.QXY(j.from,...F.pads[j.from]));P.go(j.id);assert(F.active,'没起飞');
+        for(let i=0;i<1500&&F.active;i++)tick();P.halt();assert(!F.active&&view().jobs.find(a=>a.id===j.id).ok,'飞到了没算 '+j.id)
       }else if(j.k==='look'){stand(P.at(j.at));tick(4);assert(view().jobs.find(a=>a.id===j.id).ok)}
       if(view().phase==='turnin'){L.status();assert.equal(P.hunt().length,0,'做完没停手');assert(HUD.track[1].mark==='?')}
     }
@@ -90,7 +97,7 @@ run(async()=>{
     const list=KhPosts.chain(zone,CH),near=()=>Math.min(9999,...G.units.filter(e=>e.team===1&&e.alive).map(e=>gap(e,G.player)));
     for(let i=0;i<list.length;i++)for(let w=0;w<list[i].waves.length;w++){
       const n=P.at(list[i].npc.at);
-      for(const j of list[i].waves[w].jobs)if(j.k==='kill')for(const o of P.brood(j))assert(gap(o.home,n)>300,list[i].id+' 的人离怪窝太近 '+j.id);
+      for(const j of list[i].waves[w].jobs)if(j.k==='kill'&&j.trip!=='cloud')for(const o of P.brood(j))assert(gap(o.home,n)>300,list[i].id+' 的人离怪窝太近 '+j.id);
       const boss=list[i].waves[w].jobs.find(j=>j.k==='boss');if(!boss)continue;
       CH.lv=list[i].lv[0]|0;syncHero();CH.posts[zone]={i,w,on:1,n:Object.fromEntries(list[i].waves[w].jobs.filter(j=>j!==boss).map(j=>[j.id,j.n||1]))};
       P.host().after();khSetMode(2);const at=P.at(boss.at);stand(Ridge.QGeo.snap(at.x+20,at.y));tick(20);assert(G.units.some(e=>e.postJob===boss.id));
