@@ -1073,7 +1073,7 @@ function render(G, al) {
       const show = u.combat || u.id === P.target || u.hp < u.hpMax, top = bar.top;
       if (show) { if (u.stun > 0) { c.font = '600 10px ' + FONT; c.fillStyle = '#ffd766'; c.fillText('晕', X + bar.w / 2 + 9, top + 6) } else if (u.reset) { c.font = '10px ' + FONT; c.fillStyle = '#a89f8c'; c.fillText('脱战', X + bar.w / 2 + 14, top + 6) }
         if (u.bc && u.bc.id === 'cast') { const p = u.bc.t / u.bc.dur, ok = u.bc.intr; c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(X - 26, top + 7, 52, 7); c.fillStyle = ok ? '#8a62d8' : '#6a6258'; c.fillRect(X - 25, top + 8, 50 * p, 5); c.font = '600 9px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(u.bc.n, X, top + 23); c.fillStyle = ok ? '#e8dcff' : '#c8c0b0'; c.fillText(u.bc.n, X, top + 23) } }
-      else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; c.font = (u.elite ? '600 ' : '') + '9.5px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.75)'; const s = (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级'; c.strokeText(s, X, top - 5); c.fillStyle = u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd'; c.globalAlpha = .82; c.fillText(s, X, top - 5); c.globalAlpha = 1 }
+      else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; khFoeName(c, (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级', X, top - 5, (u.elite ? '600 ' : '') + '9.5px ' + FONT, u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd', 2.4, 'rgba(0,0,0,.75)', .82) }
     }
     else if (u === P) { if(selfMark)continue; const PL = heroLook(P), r=rs(P), yy = Y - (r.rise||0) - (r.rise?r.seatScale:1) * (FIG.height(PL.B) + FIG.top(PL) * .3 + 12) * Z * FIG_K + Math.sin(t * 4) * 2; /* 自己头顶的金箭头：0.4 换画法后按旧身高算成空的，一直没画出来 */ c.fillStyle = '#ffd766'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - 5.5, yy - 7); c.lineTo(X + 5.5, yy - 7); c.lineTo(X, yy); c.closePath(); c.fill(); c.stroke() }
     else {
@@ -1185,7 +1185,7 @@ function khReleaseMateTiles(){
   khMatePaint.time=-1;khMatePaint.used=khMatePaint.debt=0;
 }
 function khPilotRelease(){
-  khReleaseMateTiles();
+  khReleaseMateTiles();khBeastMotion.release();khFoeNameDrop();
   khPilotScene='';khPilotRetry=0;
   khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();
   for(const item of khPilotNumbers.values())khPilotFree(item.im);

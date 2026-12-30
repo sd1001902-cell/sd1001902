@@ -44,3 +44,19 @@ function khFoeBar(c, q, P) {
   if (mine || boss || u.elite) { c.strokeStyle = mine ? '#ffe9a8' : '#b98a3c'; c.lineWidth = mine ? 1.4 : 1; c.strokeRect(L - 1.5, top - 1.5, w + 3, h + 3) }
   c.globalAlpha = 1;
 }
+// 怪名存成小条，字和颜色不变就直接贴。镜头带倾斜、字体还没到时照旧现写。
+const khFoeNames = new Map();
+function khFoeNameDrop() { for (const q of khFoeNames.values()) khPilotFree(q.cv); khFoeNames.clear() }
+function khFoeName(c, s, x, y, font, fill, width, ink, alpha = 1) {
+  const write = (g, X, Y) => { g.font = font; g.textAlign = 'center'; g.lineWidth = width; g.strokeStyle = ink; g.strokeText(s, X, Y); g.fillStyle = fill; g.globalAlpha = alpha; g.fillText(s, X, Y); g.globalAlpha = 1 };
+  const d = c === CX ? khPilotHudScale(c, G) : 0; if (!d) return write(c, x, y);
+  const key = [s, fill, font, width, d].join('|'); let q = khFoeNames.get(key);
+  if (!q) {
+    if (khFoeNames.size >= 48) { const old = khFoeNames.keys().next().value; khPilotFree(khFoeNames.get(old).cv); khFoeNames.delete(old) }
+    c.font = font; const half = Math.ceil((c.measureText(s).width / 2 + 3) * d), top = Math.ceil(13 * d), cv = mkCv(half * 2, top + Math.ceil(5 * d)), g = cv.getContext('2d');
+    if (!g) { khPilotFree(cv); return write(c, x, y) }
+    g.setTransform(d, 0, 0, d, half, top); g.lineJoin = c.lineJoin; g.lineCap = c.lineCap; g.textBaseline = c.textBaseline; write(g, 0, 0);
+    q = { cv, half, top }; khFoeNames.set(key, q)
+  }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(q.cv, Math.round(x * d) - q.half, Math.round(y * d) - q.top); c.restore()
+}
