@@ -1,5 +1,5 @@
 {
-"title": "全面测试 feel-g2,feel-f1,pad-m1",
+"title": "全面测试 ks-u5,field3-edges",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,206 +8,120 @@
 },
 "tasks": [
 {
-"name": "feel-g2__g844_waste",
+"name": "ks-u5__high-ruins",
 "kind": "py",
-"file": "feel-g2/gest2.py",
+"file": "ks-u5/u2.py",
 "args": [
-"844",
-"390",
-"waste"
+"high",
+"ruins",
+"16"
 ],
-"sec": 60,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-g2"
+"KH_JOB": "ks-u5"
 }
 },
 {
-"name": "feel-g2__g844_five",
+"name": "ks-u5__high-xiong",
 "kind": "py",
-"file": "feel-g2/gest2.py",
+"file": "ks-u5/u2.py",
 "args": [
-"844",
-"390",
-"five"
+"high",
+"xiong",
+"16"
 ],
-"sec": 60,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-g2"
+"KH_JOB": "ks-u5"
 }
 },
 {
-"name": "feel-g2__g667_ks",
+"name": "ks-u5__high-xuangong",
 "kind": "py",
-"file": "feel-g2/gest2.py",
+"file": "ks-u5/u2.py",
 "args": [
-"667",
-"375",
-"ks"
+"high",
+"xuangong",
+"16"
 ],
-"sec": 60,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-g2"
+"KH_JOB": "ks-u5"
 }
 },
 {
-"name": "feel-g2__g1180_five",
+"name": "ks-u5__high-liubo",
 "kind": "py",
-"file": "feel-g2/gest2.py",
+"file": "ks-u5/u2.py",
 "args": [
-"1180",
-"820",
-"five"
+"high",
+"liubo",
+"16"
 ],
-"sec": 60,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-g2"
+"KH_JOB": "ks-u5"
 }
 },
 {
-"name": "feel-f1__fix844",
+"name": "ks-u5__high-tiangui",
 "kind": "py",
-"file": "feel-f1/aimfix.py",
+"file": "ks-u5/u2.py",
 "args": [
-"844",
-"390",
-"mage",
-"0"
+"high",
+"tiangui",
+"16"
 ],
-"sec": 110,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-f1"
+"KH_JOB": "ks-u5"
 }
 },
 {
-"name": "feel-f1__fix667",
+"name": "field3-edges__e0",
 "kind": "py",
-"file": "feel-f1/aimfix.py",
+"file": "field3-edges/edges.py",
 "args": [
-"667",
-"375",
-"hunter",
-"0"
+0,
+3
 ],
-"sec": 110,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-f1"
+"KH_JOB": "field3-edges"
 }
 },
 {
-"name": "feel-f1__fix1180",
+"name": "field3-edges__e1",
 "kind": "py",
-"file": "feel-f1/aimfix.py",
+"file": "field3-edges/edges.py",
 "args": [
-"1180",
-"820",
-"mage",
-"0"
+1,
+3
 ],
-"sec": 110,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-f1"
+"KH_JOB": "field3-edges"
 }
 },
 {
-"name": "pad-m1__black",
+"name": "field3-edges__e2",
 "kind": "py",
-"file": "pad-m1/misc.py",
+"file": "field3-edges/edges.py",
 "args": [
-"1180",
-"820",
-"black",
-"2",
-"kc"
+2,
+3
 ],
-"sec": 154,
-"webkit": true,
-"limit": 1000,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-m1"
-}
-},
-{
-"name": "pad-m1__audio",
-"kind": "py",
-"file": "pad-m1/misc.py",
-"args": [
-"1180",
-"820",
-"audio",
-"2",
-"kc"
-],
-"sec": 70,
-"webkit": true,
-"limit": 1000,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-m1"
-}
-},
-{
-"name": "pad-m1__store",
-"kind": "py",
-"file": "pad-m1/misc.py",
-"args": [
-"1180",
-"820",
-"store",
-"2",
-"kc"
-],
-"sec": 56,
-"webkit": true,
-"limit": 1000,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-m1"
-}
-},
-{
-"name": "pad-m1__wake",
-"kind": "py",
-"file": "pad-m1/misc.py",
-"args": [
-"1180",
-"820",
-"wake",
-"2",
-"kc"
-],
-"sec": 84,
-"webkit": true,
-"limit": 1000,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-m1"
-}
-},
-{
-"name": "pad-m1__touch",
-"kind": "py",
-"file": "pad-m1/misc.py",
-"args": [
-"1180",
-"820",
-"touch",
-"2",
-"kc"
-],
-"sec": 125,
-"webkit": true,
-"limit": 1000,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-m1"
+"KH_JOB": "field3-edges"
 }
 }
 ]
