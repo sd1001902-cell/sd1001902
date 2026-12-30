@@ -49,7 +49,7 @@ hook("function mobAI(G, e, dt) {","if(G.ql&&QL.idle(G,e))return;");
 hook('function khCycleMode(){','if(G?.ql)QL.cancel();');
 // 青岚泽：全自动只碰任务要的怪，发任务的人头顶画记号。
 before('if (O) { if (e.fieldBlocked>G.t','if(G.ql&&QPosts.skip(e))continue;');
-before('if (u.mark) { const by','if(G.ql&&u.kpMark)KhPosts.sign(c,X,yy-13,u.kpMark,t,Math.max(.9,Z));');
+before('if (u.mark) { const by','if(G.ql&&u.kpMark)KhPosts.sign(c,X,yy-10,u.kpMark,t,Math.max(.9,Z));');
 hook("function khFrame(now) {","if(G?.ql&&SCREEN==='ql'&&!khRollWindow()){LAST=now;return}");
 once('if (G.kind === \'field\' && u === G.player) G.pdead = 3.5;', "if(G.ql&&u===G.player)QL.down(G);if (G.kind === 'field' && u === G.player) G.pdead = 3.5;");
 once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ridge?86:16);');

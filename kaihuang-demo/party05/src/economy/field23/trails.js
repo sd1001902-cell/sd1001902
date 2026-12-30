@@ -126,7 +126,7 @@ const trails=(()=>{
     }else if(key==='forge'){
       trail('shale','forge_mine',[-291/zx,1043/zy]);
     }else if(key==='deep'){
-      // 绳子沿暗渠一侧穿过灯井。旧街到钟楼要绕开钟座，船坞侧渠在贯通前断开。
+      // 绳子沿暗渠一侧穿过灯井。旧街到钟楼要绕开钟座。
       function cable(short,...points){
         for(let j=1;j<points.length;j++){
           const a=points[j-1],b=points[j],u=(b[0]-a[0])*zx,v=(b[1]-a[1])*zy;

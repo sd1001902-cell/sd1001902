@@ -33,7 +33,7 @@ const QMates=(()=>{
  }
  function spawn(g){
   for(const n of g.npcs)if(n.n.endsWith(' · AI')){
-    n.recruit=QFolk[n.home][Number(n.id.split('_')[1])][3];n.goal=goals[n.home];n.mark='＋'
+    n.recruit=QFolk[n.home][Number(n.id.split('_')[1])][3];n.goal=goals[n.home]
   }
  }
  const button=p=>{
