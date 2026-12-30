@@ -66,8 +66,3 @@ function twLevelResume(g,zones){
 }
 // 三个首领都打掉就算通关，不管小怪清了多少。秘境仍要补满镇压。
 const twCleared=g=>!!g.tk.lite||g.tk.sup>=KS_NEED;
-// 图比原来的过关小图大得多，脱战赶路时全队走快一点。
-const TW_LEVEL_PACE=1.35;
-function twLevelPace(g,u){
-  return g.tk?.lite&&!g.pull&&u.team===0&&g.state==='play'?TW_LEVEL_PACE:1
-}
