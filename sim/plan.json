@@ -1,231 +1,55 @@
 {
-"title": "全面测试 post-main-2",
-"shards": 2,
+"title": "全面测试 post-perf-5",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-main-2_me": {
-"ref": "526775e8bdb0887dd8a44c21ee734a1d115af75f"
+"post-perf-5_base": {
+"ref": "7c3feaf456d48cb433c0870bafa25185cb7e7b1b"
 }
 },
 "tasks": [
 {
-"name": "post-main-2__s844_seal",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/south_s.py",
+"name": "post-perf-5__b_south",
+"kind": "cmd",
+"ver": "post-perf-5_base",
+"file": "posts-south.cjs",
 "args": [
-"844",
-"390",
-"seal"
+"index.html",
+"all"
 ],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
+"sec": 240
 },
 {
-"name": "post-main-2__s844_star",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/south_s.py",
+"name": "post-perf-5__b_eco-trail14",
+"kind": "cmd",
+"ver": "post-perf-5_base",
+"file": "eco-trail14-test.cjs",
 "args": [
-"844",
-"390",
-"star"
+"index.html"
 ],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
+"sec": 90
 },
 {
-"name": "post-main-2__s844_w1",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/south_s.py",
+"name": "post-perf-5__b_eco-combat23",
+"kind": "cmd",
+"ver": "post-perf-5_base",
+"file": "eco-combat23-test.cjs",
 "args": [
-"844",
-"390",
-"w1"
+"index.html"
 ],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
+"sec": 90
 },
 {
-"name": "post-main-2__s844_w2",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/south_s.py",
+"name": "post-perf-5__b_eco-trail23",
+"kind": "cmd",
+"ver": "post-perf-5_base",
+"file": "eco-trail23-test.cjs",
 "args": [
-"844",
-"390",
-"w2"
+"index.html"
 ],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__s568_seal",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/south_s.py",
-"args": [
-"568",
-"320",
-"seal"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__s568_w1",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/south_s.py",
-"args": [
-"568",
-"320",
-"w1"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__s1180_seal",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/south_s.py",
-"args": [
-"1180",
-"820",
-"seal"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__q844",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/qing_s.py",
-"args": [
-"844",
-"390"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__z844_0",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/zhuolu_s.py",
-"args": [
-"844",
-"0"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__z844_1",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/zhuolu_s.py",
-"args": [
-"844",
-"1"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__z844_2",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/zhuolu_s.py",
-"args": [
-"844",
-"2"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__z844_3",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/zhuolu_s.py",
-"args": [
-"844",
-"3"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__z844_4",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/zhuolu_s.py",
-"args": [
-"844",
-"4"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__y844",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/youshan_s.py",
-"args": [
-"p",
-"npc,job"
-],
-"sec": 300,
-"env": {
-"KH_JOB": "post-main-2"
-}
-},
-{
-"name": "post-main-2__y844p",
-"kind": "py",
-"ver": "post-main-2_me",
-"file": "post-main-2/youshan_s.py",
-"args": [
-"p",
-"walk,page"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-2"
-}
+"sec": 120
 }
 ]
 }
