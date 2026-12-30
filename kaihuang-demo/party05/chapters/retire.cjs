@@ -101,7 +101,7 @@ module.exports = function retire(src) {
   change(/const q = G\.dgId === 'ruins' && CH\.q\.q12 && CH\.q\.q12\.n >= 1; /);
   change(/ \+ \(q \? '<div class="note ok">任务「看守者」[^']+' : ''\)/);
   change(/\['mark', '任务', '找头上有「！」的人', '[^']+'\]/,
-    "['mark','行记','点任务文字寻路','前往目标附近，点下方的交互按钮。可在行记中查看进度和支线。']");
+    "['mark','行记','点任务文字寻路','找头顶「！」的人接任务，点右上角任务自动带路，头顶变「？」回去交。']");
   change(/^const quests=QUEST\.filter\([^\n]+/m,
     "const quests=[];if(id.startsWith('b_q5_'))quests.push('南境主线');");
   // 不再引导到旧营地。保留地图等级表和副本入口数据供挑战、职业和掉落系统使用。
