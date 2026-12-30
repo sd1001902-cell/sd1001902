@@ -488,7 +488,10 @@ function khPalKeyAction(m,key,back){
     Object.assign(m,{state:undefined,answer:undefined,reply:undefined},before);back();return false;
   };
   if(!ks.own)return go();
-  popup(ksDgN(ks.dg)+' · '+ks.lv+' 层','<div class="kp-ready"><div>使用你的镇石 · 限时 '+ksMMSS(ksLimit(ks.dg,ks.lv))+'</div>'+
-    '<div>你 · '+ROLE_N[roleOfChar(CH)]+'</div>'+team.map(i=>'<div>'+esc(W.P[i].n)+' · '+ROLE_N[ksRoleP(W.P[i])]+'</div>').join('')+'</div>',
-    [{t:'返回',fn:back},{t:'开始',big:1,fn:go}]);
+  const seat=(i,name,role)=>'<div>'+socFaceCv(i,i<0?CH.lv:socLv(W,W.P[i],now),46)+'<b>'+name+'</b><i class="role r-'+role+'">'+ROLE_N[role]+'</i></div>';
+  KhPlate.page(ksDgN(ks.dg)+' · '+ks.lv+' 层',{bg:'dg-'+ks.dg,mob:DUNGEON[ks.dg].stages.filter(s=>s.boss).pop()?.boss,cap:ks.lv+' 层镇石',seal:'出发'},
+    '<div class="kp-ready">'+seat(-1,'你',roleOfChar(CH))+team.map(i=>seat(i,esc(W.P[i].n),ksRoleP(W.P[i]))).join('')+'</div>'+
+    '<div class="plLine">使用你的镇石<em>限时 '+ksMMSS(ksLimit(ks.dg,ks.lv))+'</em></div>',
+    [{t:'开始',big:1,fn:go},{t:'返回',fn:back}]);
+  paintFaces($('#pbody'));
 }

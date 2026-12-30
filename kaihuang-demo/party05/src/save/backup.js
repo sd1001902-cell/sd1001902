@@ -2,8 +2,13 @@
 const KH_RELAY='https://kaihuang-05-transfer.exactbow2048.chatgpt.site/v1/transfer';
 // 临时码由玩家主动申请。每次发送都先说明中转服务和范围，无法确认时保留本机文件选项。
 function khConfirmTransfer(){
-  if(typeof window.confirm!=='function')return false;
-  return window.confirm('生成临时换机码需要把全部角色的加密存档发送到中转站。\n'+KH_RELAY+'\n仅本次发送。请保管好换机码。取消后可选择本机文件备份。\n同意发送吗？')===true;
+  const el=!document.getElementById?.('kh-send-ask')&&kcCover('kh-send-ask',khPlateBox('发送加密存档',{bg:'boat',cap:'中转一程',seal:'换机'},
+    '生成临时换机码需要把全部角色的加密存档发送到中转站。<small class="kcUrl">'+esc(KH_RELAY)+'</small>仅本次发送。请保管好换机码。取消后可选择本机文件备份。',['同意发送','取消']));
+  if(!el)return Promise.resolve(false);
+  return new Promise(resolve=>{
+    const [yes,no]=el.querySelectorAll('button'),done=ok=>{el.remove();resolve(ok)};
+    yes.onclick=()=>done(true);no.onclick=()=>done(false);
+  });
 }
 const KH_PRIOR=SAVE_KEY+'_previous',KH_CODEBOOK='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const KH_RAW_MAX=8*1024*1024, KH_FILE_MAX=12*1024*1024;

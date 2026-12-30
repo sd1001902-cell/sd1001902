@@ -83,14 +83,25 @@ function khMountToggle(g) {
 }
 function khGiftDialog(){
   const back=()=>openMenu('set');
-  if(G)return popup('兑换码','<div class="note">请回到主城，在「设置」中使用兑换码。</div>',
+  if(G)return KhPlate.page('兑换码',{bg:'arch',cap:'回到主城',seal:'提醒'},'请回到主城，在「设置」中使用兑换码。',
     [{t:'返回设置',big:1,fn:back}]);
-  const ch=CH,save=SAVE;
+  const ch=CH,save=SAVE,ride=khRideOf(ch);
   let pending=false,scope=null;
-  const success=message=>{
+  const success=(message,dress)=>{
     khChime('talent');
-    popup('兑换成功','<div class="khGift"><b class="gold">'+esc(ch.name)+'</b>'+esc(message)+'</div>',
+    if(dress){      // 时装：画上直接穿给他看
+      KhPlate.page('兑换成功',{bg:'castle',look:KhPlate.me(),cap:khDressCards[dress][0],seal:'相赠'},
+        '<div class="khGift"><b class="gold">'+esc(ch.name)+'</b><p>'+esc(message)+'</p></div>',
+        [{t:'返回设置',big:1,fn:back},{t:'继续兑换',fn:khGiftDialog}]);
+      const cv=$('#pbody .plHero canvas');
+      if(cv?.getContext)paintLook(cv,khDressPreview(ch,heroLook(ch),dress));
+      return
+    }
+    const now=khRideOf(ch),mount=now&&now!==ride;
+    KhPlate.page('兑换成功',{bg:'scroll',...(/金币/.test(message)?{coin:1}:{look:KhPlate.me()}),cap:mount?KH_MOUNTS[now].n:'驿站赠礼',seal:'收讫'},
+      '<div class="khGift"><b class="gold">'+esc(ch.name)+'</b><p>'+esc(message)+'</p></div>',
       [{t:'返回设置',big:1,fn:back},{t:'继续兑换',fn:khGiftDialog}]);
+    if(mount)khGiftRide(now);
   };
   const preview=({options,confirm})=>{
     let selected=options.length===1?options[0].key:'';
@@ -100,10 +111,10 @@ function khGiftDialog(){
       if(result.error){$('#khResetNote').textContent=result.error;return}
       success(result.message);
     };
-    popup('重置团本进度',
+    KhPlate.page('重置团本进度',{bg:'gate',look:KhPlate.me(),cap:'本周重来',seal:'重置'},
       '<div class="khGift khReset"><div>当前角色　<b class="gold">'+esc(ch.name)+'</b></div>'+
       '<div id="khResetScope" role="group" aria-label="重置范围">'+
-        options.map(o=>'<button type="button" data-reset-scope="'+esc(o.key)+'" aria-pressed="'+(o.key===selected)+'">'+esc(o.label)+'</button>').join('')+'</div>'+
+        options.map(o=>'<button type="button" class="plPic pl-dg-'+esc(o.key.split(':')[0])+'" data-reset-scope="'+esc(o.key)+'" aria-pressed="'+(o.key===selected)+'"><span>'+esc(o.label)+'</span></button>').join('')+'</div>'+
       '<div>所选团本本周从头再打，可重新获得掉落。已有装备和累计击杀保留。<br>本存档限用一次，确认后消耗。</div>'+
       '<div id="khResetNote" role="status"></div></div>',
       [{t:'确认重置',big:1,fn:choose},{t:'取消',fn:back}]);
@@ -133,7 +144,7 @@ function khGiftDialog(){
     const added=result.warrior||result.hunter||result.paladin||result.rogue||result.priest;
     if(added){
       khChime('talent');
-      popup('兑换成功','<div class="khGift">'+esc(result.message)+'</div>',[
+      KhPlate.page('兑换成功',{bg:'arch',look:added.cls+'|'+added.race+'|'+added.fac,cap:added.name,seal:'入列'},'<div class="khGift"><p>'+esc(result.message)+'</p></div>',[
         {t:result.priest?'去选牧师':result.rogue?'去选刺客':result.paladin?'去选骑士':result.hunter?'去选猎人':'去选战士',big:1,fn:()=>{
           const i=save.chars.indexOf(added);
           if(i<0||save!==SAVE||CH!==ch||G||khOtherSave()||KC.leaving)return;
@@ -141,10 +152,11 @@ function khGiftDialog(){
         }},
         {t:'返回设置',fn:back}
       ]);
+      khPlateHero(added);
     }else if(result.options)preview(result);
-    else success(result.message);
+    else success(result.message,result.dress);
   };
-  popup('兑换码',
+  KhPlate.page('兑换码',{bg:'scroll',look:KhPlate.me(),cap:'驿站赠礼',seal:'兑换'},
     '<div class="khGift"><label for="khGiftCode">领取角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
     '<input id="khGiftCode" type="text" maxlength="128" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">'+
     '<div id="khGiftNote" role="status">坐骑全角色共享，金币发给当前角色。团本重置需另行确认。</div></div>',
@@ -153,12 +165,21 @@ function khGiftDialog(){
   const active=()=>SCREEN==='pop'&&(scope?scope.isConnected&&$('#khResetScope')===scope:input.isConnected&&$('#khGiftCode')===input);
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
 }
+// 刚领到的坐骑画进纸页左边那幅画。
+function khGiftRide(id){
+  const cv=$('#pbody')?.querySelector?.('.plHero canvas'),c=cv?.getContext?.('2d');
+  if(!c||typeof khMountPortrait!=='function')return;
+  c.clearRect(0,0,cv.width,cv.height);
+  khMountPortrait(c,id,cv.width/2,cv.height*.62,cv.width*(id==='jukun'?.98:.92),0,undefined);
+}
 function khKunRoute(ch){
-  if(khMountOwned(ch,'jukun'))return '<section class="khKunMap">已收藏巨鲲，不再掉落碎片。<br>天倾墟内击败鲲鹏、共工并完成「北冥回响」可收集碎片，集齐 '+KH_KUN_COST+' 枚兑换。也可通过驿站赠礼获得。</section>';
+  if(khMountOwned(ch,'jukun'))return '<section class="khKunMap"><div class="khKunHint">已收藏巨鲲，不再掉落碎片。<br>天倾墟内击败鲲鹏、共工并完成「北冥回响」可收集碎片，集齐 '+KH_KUN_COST+' 枚兑换。也可通过驿站赠礼获得。</div></section>';
   const ready=khKunReady(ch),wk=weekKey(Date.now());
   const progress=(week,id)=>week?.wk===wk&&week.done?.includes(id)?'本周已击杀':ready?'碎片已满':'周首杀 +1';
-  const row=(id,name)=>'<tr><th scope="row">'+name+'</th><td>'+progress(ch.raid,id)+'</td><td>'+progress(ch.khHeroWeek,id)+'</td></tr>';
-  return '<section class="khKunMap"><div class="khKunRow"><b class="q5">巨鲲碎片　'+esc(ch.khKunScales||0)+' / '+KH_KUN_COST+'</b>天倾墟 · 十人</div>'+
+  const row=(id,name)=>'<tr><th scope="row">'+cvs('data-mob="'+id+'"',46,34)+name+'</th><td>'+progress(ch.raid,id)+'</td><td>'+progress(ch.khHeroWeek,id)+'</td></tr>';
+  const have=Math.min(KH_KUN_COST,+ch.khKunScales||0);
+  const scales='<span class="khKunScales" aria-hidden="true">'+Array.from({length:KH_KUN_COST},(_,i)=>'<svg viewBox="0 0 24 24" class="'+(i<have?'on':'')+'"><path d="M12 2C19 6 21 12 19 17Q16 22 12 22Q8 22 5 17C3 12 5 6 12 2Z"/><path d="M12 5V20M8 10Q12 13 16 10M7 15Q12 18 17 15"/></svg>').join('')+'</span>';
+  return '<section class="khKunMap"><div class="khKunRow"><b class="q5">巨鲲碎片　'+esc(ch.khKunScales||0)+' / '+KH_KUN_COST+'</b>'+scales+'天倾墟 · 十人</div>'+
     '<table class="khKunWeek"><thead><tr><th>首领</th><th>普通</th><th>英雄</th></tr></thead><tbody>'+
     row('tq_kunpeng','鲲鹏')+row('tq_gonggong','共工')+'</tbody></table>'+
     '<div class="khKunHint"><b>北冥回响 · 隐藏挑战</b><br>'+(KH_PLANS.tq_kunpeng?bpHonorTip('tq_kunpeng'):'同一场战斗亲自躲过两次「坠海」')+'，击杀鲲鹏时存活，该难度本周首杀额外获得 1 枚。</div>'+
@@ -173,8 +194,10 @@ function khKunDialog(back){
     khChime('talent');back()
   }});
   btn.push({t:'返回',fn:back});
-  popup('巨鲲 · 北冥回响',khKunRoute(ch)+'<div id="khTradeNote" role="status">'+
-    (ready?'为「'+esc(ch.name)+'」消耗 '+KH_KUN_COST+' 枚巨鲲碎片，兑换后自动骑乘。':'')+'</div>',btn)
+  popup('巨鲲 · 北冥回响',khPlateBeside(khPlateFig('clouds',cvs('id="khKunPic"',300,170),'鲲入北冥'),khKunRoute(ch)+'<div id="khTradeNote" role="status">'+
+    (ready?'为「'+esc(ch.name)+'」消耗 '+KH_KUN_COST+' 枚巨鲲碎片，兑换后自动骑乘。':'')+'</div>','khKunPage'),btn);
+  const cv=$('#khKunPic');
+  if(cv?.getContext&&typeof khMountPortrait==='function')khMountPortrait(cv.getContext('2d'),'jukun',cv.width/2,cv.height*.5,cv.width*.97,1)
 }
 /* 图鉴使用同一张原画。缩略图静态绘制，只有选中的大像在界面可见时刷新。 */
 function khMountPage(back,selected) {
@@ -260,17 +283,22 @@ function khMountPage(back,selected) {
 }
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
 #khGiftMenu{color:#f9d589;font-weight:700;background:linear-gradient(#543e22,#2e2114);border-color:#b58d53}
-.khGift{width:min(360px,100%);margin:auto;display:grid;gap:12px;color:#e9d6ad;text-align:center;font-size:14px}
-.khGift input{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:5px;border:1px solid #94744b;background:#15120e;color:#ffebba;text-align:center;font:16px monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-.khGift input:focus{outline:1px solid #e5c47f}
-.khGift.khReset{gap:7px;font-size:13px;line-height:1.45;width:min(432px,100%)}
+/* 兑换码写在纸上：一道墨线，字落在线上 */
+.khGift{display:grid;gap:9px;color:var(--kt-ink);font:600 14.5px/1.6 var(--serif)}
+.khGift p{margin:0}
+.khGift input{width:100%;box-sizing:border-box;height:40px;padding:6px 4px 2px;border:0;border-bottom:2px solid #7a4e28;border-radius:0;background:linear-gradient(transparent 60%,#c98a3a2e);color:#5b1a10;text-align:left;letter-spacing:.5px;font:600 17px ui-monospace,monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+.khGift input::placeholder{color:#8d6f48;font:600 15px var(--serif);letter-spacing:1px}
+.khGift input:focus{outline:0;border-bottom-color:#b0301e;background:linear-gradient(transparent 50%,#c98a3a47)}
+.khGift.khReset{gap:7px;font-size:13.5px;line-height:1.5}
 #khResetNote:empty{display:none}
-#khResetScope{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
-#khResetScope button{touch-action:pan-x pan-y;min-height:37px;padding:4px;border:1px solid #846744;border-radius:4px;background:linear-gradient(#382f25,#201a15);color:#f3dfba;font:600 13px var(--serif)}
-#khResetScope button[data-reset-scope="all"],#khResetScope button:only-child{grid-column:1/-1}
-#khResetScope button[aria-pressed=true]{color:#bbf9df;background:linear-gradient(#2e5347,#142b26);border-color:#87d5ac}
-#khResetScope button[aria-pressed=true]::before{content:'✓ ';color:#9af1c4}
-.khGift [role=status]{font-size:13px;line-height:1.5;color:#dfba82}
+#khResetScope{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+#khResetScope button{position:relative;touch-action:pan-x pan-y;min-height:44px;padding:0;overflow:hidden;border:1px solid #6b431f;border-radius:4px;background-color:#4a3320;background-position:50% 30%;background-size:cover;color:#fff0cc;font:600 13px/1.3 var(--serif);text-shadow:0 1px 3px #000,0 0 2px #000}
+#khResetScope button span{display:grid;place-items:center;min-height:44px;padding:3px 6px;background:linear-gradient(90deg,#120a0666,#120a06a8 50%,#120a0666)}
+#khResetScope button[data-reset-scope="all"]:nth-child(odd),#khResetScope button:only-child{grid-column:1/-1}
+#khResetScope button[aria-pressed=true]{border-color:#ffd27c;box-shadow:0 0 0 2px #b0301e}
+#khResetScope button[aria-pressed=true]::after{content:'✓';position:absolute;right:4px;top:3px;width:17px;height:17px;border-radius:50%;background:#b0301e;color:#fff0cc;font:700 12px/17px var(--serif);text-align:center;text-shadow:none}
+.khGift [role=status]{font-size:13px;line-height:1.55;color:var(--kt-soft)}
+#khResetNote{color:#b0301e}
 .khHorse{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;max-width:100%;margin:auto}
 .khHerd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:4px}
 .khHorseTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:3px;border:1px solid #514437;background:linear-gradient(#2d2721,#171612);padding:0;min-width:0;overflow:hidden;cursor:pointer}
@@ -295,15 +323,29 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khKunArt{background:radial-gradient(ellipse at 50% 46%,#17425788,transparent 78%),linear-gradient(#0d1b2444,#12313b33);border-color:#427777}
 .khKunArt #khHorseCanvas{width:236px}
 .khSaddle .khTide{color:#94e8dd;font-size:12px}
-.khKunMap{width:min(372px,100%);margin:auto;color:#d4c19b;line-height:1.55;font-size:13px;text-align:left}
-.khKunRow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #675b4566}
-.khKunWeek{width:100%;border-collapse:collapse;text-align:center}
-.khKunWeek :is(td,th){padding:4px;border-bottom:1px solid #675b4566}
+.pop:has(.khKunPage){max-width:700px}
+.khKunPage{--pic:216px}
+.khKunPage>.ktPic{background-position:50% 0;background-size:130%}
+.khKunPage .plOn{align-items:center;padding:34px 0 0;overflow:hidden}
+.khKunPage .plOn canvas{flex:none;margin:0 -50px;transform:rotate(-9deg);filter:drop-shadow(0 14px 12px #060d1ab0)}
+.khKunMap{color:#d9c9a6;line-height:1.5;font-size:13px;text-align:left}
+.khKunRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 2px 5px}
+.khKunRow b{font:700 16px var(--serif)}
+.khKunScales{display:flex;gap:2px;margin-right:auto}
+.khKunScales svg{width:20px;height:20px;fill:#1a2422;stroke:#4e6c68;stroke-width:1.4}
+.khKunScales .on{fill:#3fa79b;stroke:#b6f7ea;filter:drop-shadow(0 0 4px #64e3d2aa)}
+.khKunWeek{width:100%;border-collapse:collapse;text-align:center;border:1px solid #7a5c38;background:var(--kt-silk)}
+.khKunWeek :is(td,th){padding:2px 8px;border-bottom:1px solid #5b452c80}
+.khKunWeek thead th{padding:4px 8px;font:600 13px var(--serif);color:#c9ad79}
+.khKunWeek tbody th{font:600 15px var(--serif);color:#f3dcae;white-space:nowrap}
+.khKunWeek th canvas{vertical-align:middle;margin-right:7px}
 .khKunWeek tr>:first-child{text-align:left}
 .khKunWeek td{color:#b1cfbb}
-.khKunHint{margin:9px 0;padding:7px 10px;background:#17475244;border-left:2px solid #81bcb3;color:#e1dac1}
+.khKunHint{margin:8px 0 6px;padding:7px 10px;border-radius:3px;background:linear-gradient(90deg,#17475288,#17475222);border-left:2px solid #81bcb3;color:#e1dac1}
 .khKunHint b{color:#92e3d8}
-#khTradeNote{font-size:13px;color:#edd094;margin-top:8px;text-align:center}
+#khTradeNote{font-size:13px;color:#edd094;margin-top:6px}
+.khKunRow b,.khKunRow{white-space:nowrap}
+@container (max-width:580px){.khKunPage{--pic:176px}.khKunRow{font-size:12px;gap:7px}.khKunRow b{font-size:15px}.khKunScales svg{width:16px;height:16px}}
 #khTradeNote:empty{display:none}
 .pop:has(.khHorse) #pbtns:has(button:nth-child(4)) button{padding:8px 11px;letter-spacing:1px;font-size:14px}
 </style>`);

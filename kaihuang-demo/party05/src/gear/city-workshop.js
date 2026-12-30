@@ -26,47 +26,43 @@ function khWorkReceipt(text){
 }
 
 const KH_WORK_STYLE=`<style>
-#s-pop .pop:has(.kwRoom){width:546px;max-width:100%;padding:11px 14px 12px;border-color:#927345;background:linear-gradient(130deg,#29241ffb,#181612fb 42%,#191713fc);box-shadow:0 8px 36px #090705bb,inset 0 0 0 3px #18140e,inset 0 0 0 4px #7560426b}
-#s-pop .pop:has(.kwRoom) h2{font-size:18px;color:#f1dbad;margin-bottom:7px;text-shadow:0 2px 2px #050301}
-#s-pop .pop:has(.kwRoom) h2 small{display:inline-block;letter-spacing:0;font:13px var(--num);color:#a4db9a;margin-left:10px}
-#s-pop .pop:has(.kwRoom) h2::before,#s-pop .pop:has(.kwRoom) h2::after{content:"";display:inline-block;background:linear-gradient(90deg,transparent,#b98849);width:48px;height:1px;margin:0 10px 5px}
-#s-pop .pop:has(.kwRoom) h2::after{transform:scaleX(-1)}
-#s-pop .pop:has(.kwRoom) #pbtns{gap:7px;margin-top:9px}
-#s-pop .pop:has(.kwRoom) #pbtns button{min-height:36px;padding:6px 16px;letter-spacing:1px;font-size:14px}
-.kwRoom{font-variant-numeric:tabular-nums;text-align:left;color:#e2d4b6}
+#s-pop .pop:has(.kwRoom){width:600px;max-width:100%;padding:12px 15px 13px}
+#s-pop .pop:has(.kwRoom) h2 small{letter-spacing:0;font:600 14px var(--serif);color:#a4db9a}
+#s-pop .pop:has(.kwRoom) #pbtns{gap:8px;margin-top:10px}
+.kwRoom{font-variant-numeric:tabular-nums;text-align:left;font-size:13px;color:#e2d4b6}
 .kwRoom .kwLine,.kwRoom .kwCard,.kwRoom .kwTab,.kwRoom .kwFlow{display:flex;gap:9px;align-items:center}
-.kwRoom .kwLine{justify-content:space-between;padding:6px 9px;background:linear-gradient(90deg,#362d21,#15120efe);border-block:1px solid #634e32}
-.kwRoom .kwHint{color:#d5c4a5;font-size:12px;padding:6px 4px;line-height:1.5}
-.kwRoom .kwCard{padding:5px 8px;width:100%;min-height:51px;text-align:left;border:1px solid #534332;border-radius:3px;background:linear-gradient(100deg,#2e2821,#201e1a)}
-.kwRoom .kwCard:has(:checked){border-color:#9c8351;background:linear-gradient(100deg,#433521,#28231b)}
-.kwRoom .kwCard input{accent-color:#ebc272;width:18px;height:18px;margin:0 3px 0 0;flex:none}
-.kwRoom .kwIcon{display:inline-flex;border:1px solid var(--tone);background:radial-gradient(#483526,#16110c);border-radius:4px;box-shadow:inset 0 0 6px #0008}
-.kwRoom .kwName{flex:1;min-width:0;line-height:1.45}
-.kwRoom .kwName b{display:block;overflow-wrap:anywhere;font-size:14px}
-.kwRoom:not(.khRf) small{display:block;font-size:12px;color:#cebea4}
-.kwRoom .kwAction{text-align:right;flex:none;color:#e8c780}
-.kwRoom .kwEmpty{padding:24px 5px;text-align:center;background:#100e0b80;color:#cdb98c}
-.kwRoom .kwEmpty svg,.kwRoom .kwLine svg{width:21px;height:21px;vertical-align:middle;margin-right:5px}
-.kwRoom .kwList{display:grid;gap:4px;max-height:182px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#876840 #211b14}
-.kwRoom .kwSets{grid-template-columns:1fr 1fr;gap:4px}
-.kwRoom .kwSets .kwCard{padding:4px 6px;gap:6px;min-height:48px}
-.kwRoom .kwSets .kwName b{font-size:13px}
+.kwRoom .kwLine{justify-content:space-between;padding:6px 11px;border:1px solid #7a5c38;border-radius:4px;background:var(--kt-silk);font:600 15px/1.4 var(--serif);color:#f0dfba}
+.kwRoom .kwHint{color:#d2c19f;font-size:13px;padding:6px 3px;line-height:1.45}
+.kwRoom .kwCard{padding:5px 9px;width:100%;min-height:52px;text-align:left;border:1px solid #7a5c38;border-radius:4px;background:var(--kt-silk)}
+.kwRoom .kwCard:has(:checked){border-color:#f0cc82;background:linear-gradient(100deg,#5e371e,#2c1d14)}
+.kwRoom .kwCard input{accent-color:#ebc272;width:19px;height:19px;margin:0 3px 0 0;flex:none}
+.kwRoom .kwIcon{display:inline-flex;border:1px solid var(--tone);background:radial-gradient(color-mix(in srgb,var(--tone) 32%,#17110d),#120d0a);border-radius:4px;box-shadow:inset 0 0 6px #0008}
+.kwRoom .kwName{flex:1;min-width:0;line-height:1.4}
+.kwRoom .kwName b{display:block;overflow-wrap:anywhere;font:600 15px/1.35 var(--serif)}
+.kwRoom:not(.khRf) small{display:block;font-size:13px;color:#cdbb96}
+.kwRoom .kwAction{text-align:right;flex:none;color:#f0cc82}
+.kwRoom .kwEmpty{padding:34px 5px;text-align:center;border:1px solid #7a5c38;border-radius:4px;background:var(--kt-silk);color:#e0cda3;font:600 16px var(--serif)}
+.kwRoom .kwEmpty svg{display:block;width:44px;height:44px;margin:0 auto 8px}
+.kwRoom .kwLine svg{width:21px;height:21px;vertical-align:middle;margin-right:5px}
+.kwRoom .kwList{display:grid;gap:5px;max-height:182px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#876840 #211b14}
+.kwRoom .kwSets{grid-template-columns:1fr 1fr;gap:5px}
+.kwRoom .kwSets .kwCard{padding:4px 8px 4px 5px;gap:8px;min-height:52px}
 .kwRoom .kwCard:disabled .kwAction,.kwRoom .kwCard:disabled .kwName small{color:#b6a68a}
 .kwRoom button.kwCard:not(:disabled):active{background:#4a3825;border-color:#dcb86c}
-.kwRoom .kwTab{gap:5px;margin-bottom:6px}
-.kwRoom .kwTab .btn{flex:1;padding:5px 3px;letter-spacing:0;min-height:32px;font-size:13px}
-.kwRoom .kwTab [aria-pressed=true]{border-color:#d4a563;background:linear-gradient(#79532b,#382817);color:#ffe3a8;box-shadow:inset 0 1px #f9d18666}
-.kwRoom .kwFlow{background:radial-gradient(ellipse at 12% 38%,#604225,#231b15 59%,#171310);border:1px solid #71583a;padding:9px 14px;gap:18px;min-height:111px}
-.kwRoom .kwFlow h3{font:700 19px var(--serif);margin:0 0 6px;color:#ffe2aa}
-.kwRoom .kwFlow .kaGlyph{width:62px;height:62px;filter:drop-shadow(0 4px 6px #100903)}
-.kwRoom .kwFlow p{margin:5px 0 0;font-size:13px;line-height:1.65}
-.kwRoom .kwFlow strong{color:#ffdb85;font:700 20px var(--num)}
-.kwRoom .kwTone{display:inline-flex;width:60px;height:13px;transform:skewX(-18deg);border:1px solid #b88c52;vertical-align:middle;margin-left:8px}
-.kwRoom .kwPay{padding:9px 10px;background:#110f0b;justify-content:space-between;display:flex;align-items:center;gap:6px}
+.kwRoom .kwTab{gap:6px;margin-bottom:7px}
+#ui .kwRoom .kwTab .btn{flex:1;padding:4px 3px;letter-spacing:0;min-height:36px;font:600 14px/1.2 var(--serif);color:#ebdab9;border:1px solid #796044;border-radius:4px;background:var(--kt-plank)}
+#ui .kwRoom .kwTab [aria-pressed=true]{color:#ffe7af;border-color:#dea85b;background:var(--kt-lacquer)}
+.kwRoom .kwFlow{--pic:150px;position:relative;gap:16px;align-items:stretch}
+.kwRoom .kwFlow>.ktPic{position:relative;inset:auto;flex:none;width:var(--pic);height:176px}
+.kwRoom .kwFlow>.plGood{left:0;top:0;bottom:0;zoom:1;width:var(--pic)}
+.kwRoom .kwFlow>div{flex:1;min-width:0;padding:12px 16px;display:grid;align-content:center;font:600 15px/1.65 var(--serif);color:var(--kt-ink);background:var(--kt-paper);border-radius:3px;box-shadow:inset 0 9px 12px -9px #7a4e1f,inset 0 -10px 13px -10px #7a4e1f}
+.kwRoom .kwFlow h3{font:700 20px/1.35 var(--serif);margin:0 0 4px;color:var(--kt-title);letter-spacing:1px}
+.kwRoom .kwFlow p{margin:4px 0 0;font:600 13px/1.6 var(--serif);color:var(--kt-soft)}
+.kwRoom .kwFlow strong{color:#8f5a08;font:700 21px var(--num)}
+.kwRoom .kwTone{display:inline-flex;width:60px;height:13px;transform:skewX(-18deg);border:1px solid #b88c52;vertical-align:middle;margin-left:10px}
+.kwRoom .kwPay{margin-top:8px;padding:7px 11px;border:1px solid #7a5c38;border-radius:4px;background:var(--kt-silk);justify-content:space-between;display:flex;align-items:center;gap:6px;font:600 15px/1.4 var(--serif)}
 .kwRoom .kwPay canvas{vertical-align:middle}
 .kwRoom .bad{color:#ff907e}
-.kwRoom .kwPrompt{line-height:1.8;text-align:center;padding:10px 5px}
-.kwRoom .kwPrompt .kwIcon{vertical-align:middle;margin-right:6px}
 </style>`;
 
 // 城内分解与背包出售复用保护、编号核对和确认流程，两个界面各自只有一种去向。
@@ -84,10 +80,10 @@ function khWorkPanel(kind,back){
       sfx('click');fn(b)
     }
   };
-  function confirm(title,msg,write,done,refresh=again,cancel=refresh){
+  const line=(name,value)=>'<div class="plLine">'+name+'<em>'+value+'</em></div>';
+  function confirm(title,plate,msg,write,done,refresh=again,cancel=refresh){
     let pending=true;
-    box(title,'<div class="kwPrompt">'+msg+'</div>',[
-      {t:'取消',fn:()=>{if(pending&&active()){pending=false;cancel()}}},
+    KhPlate.page(title,plate,msg,[
       {t:'确认'+title,big:true,fn:()=>{
         if(!pending||!active())return;
         pending=false;
@@ -95,7 +91,8 @@ function khWorkPanel(kind,back){
         ITEM_SEL=null;
         const note=typeof done==='function'?done():done;
         refresh();khWorkReceipt(note)
-      }}
+      }},
+      {t:'取消',fn:()=>{if(pending&&active()){pending=false;cancel()}}}
     ])
   }
   function spares(){
@@ -113,17 +110,19 @@ function khWorkPanel(kind,back){
         icon(x.id)+'<span class="kwName"><b>'+itName(x.id)+'</b><small>背包 '+(x.i+1)+' · 装等 '+ITEM[x.id].il+' · '+khWorkPieceText(gear.bag[x.i])+'</small></span>'+
         '<span class="kwAction">+'+num(amount(x))+unit+'</span></label>').join('');
       const empty='<div class="kwEmpty">'+khMenuArt.icon('gear')+'暂无可'+verb+'的闲置紫装</div>';
-      const actions=[exit];
+      const actions=[];
       if(sale&&ch.khEco?.gather?.work)actions.push({t:'随身制品',fn:()=>{if(active())khEco.get('craft').open(again,{bag:true})}});
       if(sale)actions.push({t:'去分解 ›',fn:()=>{if(active())khWorkshopGuide('smith')}});
-      if(rows.length)actions.push({t:verb+'所选',big:true,fn:()=>{
+      if(rows.length)actions.unshift({t:verb+'所选',big:true,fn:()=>{
         if(!active())return;
         const parts=selected();
         if(!parts.length)return toast('先选择装备');
         const scroll=$('#pbody .kwList')?.scrollTop||0,gain=summary(parts);
-        confirm(verb,'<b class="gold">'+gain+'</b><br>'+verb+'后无法找回这些装备。',()=>khSalvage(ch,parts,sale),
+        confirm(verb,{bg:sale?'shop':'furnace',it:parts.map(x=>x.id),cap:sale?'一并卖掉':'投入炉火',seal:verb},
+          '<div class="note">'+verb+' '+parts.length+' 件紫装。'+verb+'后无法找回这些装备。</div>'+line('获得',gain.split(' · ')[1]),()=>khSalvage(ch,parts,sale),
           '已'+verb+' '+gain,again,()=>show(scroll))
       }});
+      actions.push(exit);
       box(title,head+hint+'<div class="kwList scroll">'+(list||empty)+'</div>',actions);
       const listEl=$('#pbody .kwList');
       if(listEl)listEl.scrollTop=top;
@@ -176,23 +175,24 @@ function khWorkPanel(kind,back){
     bind('[data-work-set]',b=>{
       const {id,uid,why,label}=cards[+b.dataset.workSet],againTab=()=>quarter(tab);
       if(why)return;
-      const price='<b class="gold">'+cost+' '+material+'</b>';
+      const price=cost+' '+material;
       if(hero){
         const next=ITEM[khHeroItemId(id)];
-        confirm('升英雄',icon(id)+itName(id)+' → '+itName(next.id)+'<br>'+esc(label)+'<br>装等 '+ITEM[id].il+' → '+next.il+' · 消耗 '+price+'，用去本周名额。',
+        confirm('升英雄',{bg:'altar',it:next.id,cap:'晨星入炉',seal:'升阶'},'<div class="note">'+itName(id)+' 升为 '+itName(next.id)+'，用去本周名额。<small>'+esc(label)+'</small></div>'+
+          line('装等',ITEM[id].il+' → '+next.il)+line('消耗',price),
           ()=>khHeroUp(ch,id,uid),()=>{khChime('relic',4);if(G)syncHero();return '已升成 '+next.n},againTab)
       }else{
-        confirm('兑换',icon(id)+itName(id)+' · '+esc(label)+'<br>消耗 '+price+'，收入背包。'+(hasItem(ch,id)?'<br><span class="bad">已有同款，仍要再换一件吗？</span>':''),
+        confirm('兑换',{bg:'hall',it:id,cap:SLOT_N[ITEM[id].slot],seal:'兑换'},'<div class="note">换一件 '+itName(id)+'，收入背包。<small>'+esc(label)+'</small>'+(hasItem(ch,id)?'<span class="bad">已有同款，仍要再换一件吗？</span>':'')+'</div>'+line('消耗',price),
           ()=>khForge(ch,id),'已收入背包',againTab)
       }
     })
   }
   function service(){
-    let title,verb,art,body,why='',cost,question,write,done;
+    let title,verb,plate,on='',body,why='',cost,question,write,done;
     if(kind==='shop'){
       const base=khBaseBag(ch),full=base>=96;
       title='背包扩容';verb='扩容';cost=base===48?20000:80000;
-      art=khMenuArt.icon('bag');
+      plate={bg:'stone',cap:'行囊',seal:'扩容'};on=khPlateOn(khMenuArt.icon('bag'));
       body='<h3>装备格 <strong>'+cap+(full?'':' → '+(cap+24))+'</strong></h3>'+
         '已用 '+ch.bag.length+' 格 · 基础 '+base+' 格'+(base===cap?'':' · 制品加成 +'+(cap-base)+' 格')+
         '<p>每次增加 24 格。基础容量最高 96 格，制品加成另计。</p>';
@@ -202,7 +202,7 @@ function khWorkPanel(kind,back){
     }else if(kind==='style'){
       const dye=KH_DYES.dawn;
       title='曙金染色';verb='解锁';cost=30000;
-      art=cvs('data-work-dye aria-label="曙金试色"',114,118);
+      plate={bg:'mirror',cap:'曙金',seal:'染色'};on=khPlateOn(cvs('data-work-dye aria-label="曙金试色"',150,176),'plHost');
       body='<h3>曙金<span class="kwTone" style="background:linear-gradient(90deg,'+dye.dark+' 30%,'+dye.c+' 30% 82%,'+dye.trim+' 82%)"></span></h3>'+
         '本角色永久可用<p>在「角色 · 幻化」中为装备染色。<br>专属配色保留原貌，装备属性不变。</p>';
       if(ch.khDawn)why='已解锁曙金';
@@ -210,7 +210,7 @@ function khWorkPanel(kind,back){
     }else{
       const key=ch.keystone,dg=key?.dg;
       title='镇石换本';verb='换本';cost=5000;
-      art=cvs('data-ui="dg" data-col="#9fd8e0"',64);
+      plate={bg:'gate',ui:'dg',col:'#9fd8e0',cap:key?ksDgN(dg):'镇石',seal:'换本'};
       body='<h3>'+(key?esc(ksDgN(dg))+' · '+key.lv+' 层':'暂无镇石')+'</h3>'+
         '随机改为另一座秘境，层数保持不变。'+
         (key?'<p>可换至　'+KS_DG.filter(k=>k!==dg).map(k=>esc(ksDgN(k))).join('、')+'</p>':'');
@@ -219,12 +219,14 @@ function khWorkPanel(kind,back){
       write=()=>ch.keystone===key&&khUtility(ch,'stone',dg);done=()=>'已换成 '+ksDgN(ch.keystone.dg)
     }
     const price=num(cost)+' 金',ready=!why&&ch.gold>=cost;
-    const line='<div class="kwFlow">'+art+'<div>'+body+'</div></div><div class="kwPay"><span>'+cvs('data-ui="gold"',18)+' 持有 '+num(ch.gold)+' 金</span>'+
+    const flow='<div class="kwFlow">'+KhPlate.pic(plate)+on+'<div>'+body+'</div></div><div class="kwPay"><span>'+cvs('data-ui="gold"',18)+' 持有 '+num(ch.gold)+' 金</span>'+
       (why?'<b>'+why+'</b>':'<span class="gold">花费 '+price+'</span>'+(ready?'':'<b class="bad">还差 '+num(cost-ch.gold)+' 金</b>'))+'</div>';
-    const actions=[exit];
-    if(ready)actions.push({t:verb+' · '+price,big:true,fn:()=>{if(active())confirm(verb,'花费 <b class="gold">'+price+'</b>，'+question+'？',write,done)}});
-    box(title,line,actions);
-    if(kind==='style'){
+    const actions=[];
+    if(ready)actions.push({t:verb+' · '+price,big:true,fn:()=>{if(active()){confirm(verb,plate,on+'<div class="note">'+question+'？</div>'+line('花费',price),write,done);dawn()}}});
+    actions.push(exit);
+    box(title,flow,actions);dawn();
+    function dawn(){
+      if(kind!=='style')return;
       const cv=$('#pbody [data-work-dye]');
       if(!cv?.getContext?.('2d'))return;
       const preview={...ch,khDawn:1},draft={...khVanityClean(ch)};

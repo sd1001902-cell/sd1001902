@@ -1,7 +1,8 @@
 // 与青岚泽共用 #s-ql，按钮只发出意图，切图、战斗锁和存档由外层处理。
 const trialPanel = (() => {
   const worlds={s:'幽都山',g:'涿鹿之野'};
-  const jobs=[['','独行','独自探索'],['warrior','战士','牵制敌人'],['hunter','猎人','远程射击'],['priest','牧师','治疗支援']];
+  // 第四项是同伴的名字，跟 core.js 的 heroNames 一致，立绘按名字取同一张脸。
+  const jobs=[['','独行','独自探索'],['warrior','战士','牵制敌人','岩松'],['hunter','猎人','远程射击','青禾'],['priest','牧师','治疗支援','琉璃']];
   const shapes=[
     ['rhino','巨犀','冲撞','裂蹄谷','沿直线冲锋，撞开裂石和挡路的敌人。'],
     ['tiger','猛虎','扑击','虎踞岩','扑向选中的敌人，截住追赶鹿群的狼。'],
@@ -84,13 +85,15 @@ const trialPanel = (() => {
   function hero(z,s,id,locked){
     const ally=s.mates?s.mateClass||(['warrior','paladin'].includes(CH.cls)?'hunter':'warrior'):'';
     const gate=QFerry.gates[id];
-    const crew=jobs.map(([job,title,role])=>B('mate',job,title,ally===job?'chosen':'',locked||ally===job)).join('');
+    const body=(job,name)=>job?job+'|'+(CH.fac==='seal'?'human':'zhong')+'|'+CH.fac+'|b'+CH.lv+':'+name:CH.cls+'|'+CH.race+'|'+CH.fac+'|me';
+    const crew=jobs.map(([job,title,role,name])=>'<button type="button" class="rg-mate'+(ally===job?' chosen':'')+'" data-op="mate" data-val="'+job+'"'+(locked||ally===job?' disabled':'')+'>'+
+      cvs('data-look="'+body(job,name)+'"',76,82)+'<b>'+title+'</b><small>'+role+'</small></button>').join('');
     const move=z==='s'?'脱战后点「起飞」，拖动摇杆转向，松手悬停。绿色落点可点「降落」，遇到障碍先飞到空地。':
       '在裂蹄谷、虎踞岩和猿栖涧学会兽形。面对裂石、狼群或浅沟，点「化身」切换动作。';
     return '<div class="rg-party"><div class="rg-person"><canvas width="220" height="220" id="rg-you"></canvas><b>'+esc(CH.name)+'　'+CH.lv+' 级</b>'+
       '<small>'+esc(FAC[CH.fac].n)+' · '+esc(CLS[CH.cls].n)+'</small>'+B('bag','','装备与技能','wet')+'</div>'+
       '<div class="rg-tools rg-scroll scroll"><div><strong>同伴</strong>　<small>'+(locked?'脱战后可更换同伴':jobs.find(j=>j[0]===ally)?.[2]||'')+'</small></div>'+
-      '<div class="rg-actions">'+crew+'</div><div class="rg-lesson"><strong>'+(z==='s'?'飞行指引':'兽形指引')+'</strong><p>'+move+'</p></div>'+
+      '<div class="rg-crew">'+crew+'</div><div class="rg-lesson ktLeaf"><strong>'+(z==='s'?'飞行指引':'兽形指引')+'</strong><p>'+move+'</p></div>'+
       '<div class="rg-actions">'+route(z,locked)+(gate&&DUNGEON[gate]?B('gate','','进入'+DUNGEON[gate].n,'wet',locked):'')+
       (locked?B('back','','脱战回营','rg-danger'):'')+'</div></div></div>';
   }
@@ -113,7 +116,7 @@ const trialPanel = (() => {
       act(op,val);
       if(!el.classList.contains('on'))el.classList.remove('ridgeUI');
     };
-    if(tab==='hero')paintPortrait(el.querySelector('#rg-you'),heroLook(G.player));
+    if(tab==='hero'){paintPortrait(el.querySelector('#rg-you'),heroLook(G.player));paintIcons(el)}
     if(tab==='forms')for(const [key] of shapes)Beast.preview(el.querySelector('#rg-'+key).getContext('2d'),key);
   };
 })();

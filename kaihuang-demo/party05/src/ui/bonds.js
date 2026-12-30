@@ -83,8 +83,8 @@ function khBondsOpen(i=null,tab='',back=null){
       Object.entries(socEq(p,lv(p))).map(([s,id])=>ITEM[id]?'<button'+bind(()=>info(id))+'>'+cvs('data-it="'+id+'"',30)+
       '<span>'+esc(khFitLabel(s))+' · '+ITEM[id].il+'<br><b style="color:'+QCOL[ITEM[id].q]+'">'+esc(ITEM[id].n)+'</b></span></button>':'').join('')+'</div>';
     const menu=mode==='menu'?'<div class="kp-menu">'+(pal?button('删除好友',()=>{
-      popup('删除好友','确定移除 '+n+' 吗？你们的聊天记录会保留。',[
-        {t:'取消',fn:returnTo},{t:'删除好友',fn:()=>{if(khPalEdit(p,'remove')){selected=null;mode=''}returnTo()}}]);
+      KhPlate.page('删除好友',{bg:'arch',look:khLookOf(p,lv(p)),cap:p.n,seal:'作别'},'确定移除 '+n+' 吗？你们的聊天记录会保留。',[
+        {t:'删除好友',fn:()=>{if(khPalEdit(p,'remove')){selected=null;mode=''}returnTo()}},{t:'取消',fn:returnTo}],'plEven');
     }):button('＋加好友',()=>add(p)))+'</div>':'';
     const chats=msgs.slice().reverse().map(m=>bubble(null,m.sent)+bubble(p,m.x,m)+bubble(null,m.answer)+bubble(p,m.reply)).join('');
     const quick=['在吗','一起打本？','最近缺什么装备','哈哈哈'].map((x,k)=>button(x,()=>{khPalQuick(p,k);draw()})).join('');

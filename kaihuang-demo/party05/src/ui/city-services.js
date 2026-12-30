@@ -117,13 +117,13 @@ function khCityDesk(n,message){
       const sell=()=>{
         if(!junk.length)return;
         let pending=true;
-        popup('出售杂物','<div class="note">出售 '+junk.length+' 件杂物，获得 '+num(junk.reduce((s,id)=>s+ITEM[id].price,0))+' 金？</div>',[
-          {t:'取消',fn:()=>{if(pending){pending=false;back()}}},{t:'确认出售',big:true,fn:()=>{
+        KhPlate.page('出售杂物',{bg:'shop',it:junk,cap:'杂货铺',seal:'出售'},'<div class="note">把 '+junk.length+' 件杂物一并卖给杂货商？</div><div class="plLine">获得<em>'+num(junk.reduce((s,id)=>s+ITEM[id].price,0))+' 金</em></div>',[
+          {t:'确认出售',big:true,fn:()=>{
             if(!pending||!active()||SCREEN!=='pop')return;
             pending=false;
             if(ch.bag.filter((id,i)=>isJunk(ch,id,i)).join('|')!==junk.join('|'))return back();
             const r=sellJunk(ch);sfx('coin');buildNpc('售出 '+r.n+' 件，获得 '+num(r.g)+' 金。');uiShow('npc')
-          }}])
+          }},{t:'取消',fn:()=>{if(pending){pending=false;back()}}}])
       };
       text='出门之前，多备些药，腾点地方装战利品。';
       sub='治疗药水 '+ch.pot+'/'+POT_MAX+'　·　每瓶 '+num(POT_PRICE)+' 金　·　背包 '+ch.bag.length+'/'+khBagCap(ch);

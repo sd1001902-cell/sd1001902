@@ -421,8 +421,9 @@ function enterCity(after) {
     const points = Number(CH.talBack);
     if (!(points > 0)) return readyCity();
     const close = go => { delete CH.talBack; saveGame(); if (go) openMenu('tal'); else readyCity() };
-    popup('天赋点已退回', '<div class="note">现在可以点满一系，'+(TREE[CH.cls].length>2?'另外两系':'另一系')+'最多点到第二层。已退回 <b class="gold">'+points+' 点</b>，请到天赋页重新分配。</div>',
-      [{t:'稍后再点',fn:()=>close(false)},{t:'去天赋页',big:1,fn:()=>close(true)}]);
+    KhPlate.page('天赋点已退回',{bg:'altar',look:KhPlate.me(),cap:'重新修习',seal:'退回'},
+      '<div class="note">现在可以点满一系，'+(TREE[CH.cls].length>2?'另外两系':'另一系')+'最多点到第二层。请到天赋页重新分配。</div><div class="plLine">已退回<em>'+points+' 点</em></div>',
+      [{t:'去天赋页',big:1,fn:()=>close(true)},{t:'稍后再点',fn:()=>close(false)}]);
   };
   const ready = () => r ? showIdle(r,back) : back();
   if (CH.khLoot?.length) khRunLoot(ready); else if (r || CH.talBack) ready(); else readyCity();
@@ -616,8 +617,9 @@ function khFaultStop(){
   KH_FAULT.open=true;PAUSED=true;khReleaseControls();
   const saved=CH?saveGame():true,done=fn=>()=>{KH_FAULT.open=false;KH_FAULT.n=0;fn()};
   const b=[{t:'回主城',big:1,fn:done(()=>{try{enterCity()}catch(e){khFault('回城',e,1);G=null;resetPlay();buildCity();uiShow('city')}})},{t:'复制错误信息',fn:khCopyFaults}];
-  if(G.kind==='dungeon'&&!G.ks?.done&&G.state!=='done')b.unshift({t:'重整再打',fn:done(khRegroup)});
-  popup('这一场出了点问题','<div class="note">'+(saved?'进度已经保存。':'进度没存上，请先去「存档与换机」导出备份。')+'可以重整再打，或者回主城。把错误信息发给开发者能更快修好。</div>',b,'lose');
+  if(G.kind==='dungeon'&&!G.ks?.done&&G.state!=='done')b.splice(1,0,{t:'重整再打',fn:done(khRegroup)});
+  // 画面可能正是出错的地方，这里用底图，不重画实景。
+  KhPlate.page('这一场出了点问题',{bg:'bell',cap:'停一停',seal:'故障'},'<div class="note">'+(saved?'进度已经保存。':'进度没存上，请先去「存档与换机」导出备份。')+'可以重整再打，或者回主城。<small>把错误信息发给开发者能更快修好。</small></div>',b);
 }
 function frame(now){
   requestAnimationFrame(frame);

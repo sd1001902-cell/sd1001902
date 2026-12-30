@@ -37,30 +37,30 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const time=at=>{const d=new Date(at);return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
   function firstFind(id) {
     const r=finds[id];if(!r)return '';
-    if(id==='starstag')return '<div class="jFirst">本存档已达成 1200 秘境分，所有角色均可骑乘。</div>';
-    if(!r.at)return '<div class="jFirst">旧存档已收录，首获时间不详。</div>';
+    if(id==='starstag')return '<div class="jFirst ktLeaf">本存档已达成 1200 秘境分，所有角色均可骑乘。</div>';
+    if(!r.at)return '<div class="jFirst ktLeaf">旧存档已收录，首获时间不详。</div>';
     const fo=byBoss[r.boss], origin=fo?(ITEM[id]?.heroic?'英雄 · ':'')+fo.place.n+' · '+fo.n:
       MOB[r.boss]?.n||String(r.source||'').replace(/体验装备/g,'兑换装备');
     const dice=r.dice?.length>1?'同点加掷 '+r.dice.join(' → '):(r.choice==='greed'?'贪婪':r.choice==='need'?'需求':'掷出')+' '+r.roll;
-    return '<div class="jFirst"><div><b>首次获得</b>　'+time(r.at)+'</div>'+
+    return '<div class="jFirst ktLeaf"><i class="ktSeal">首\n获</i><div><b>首次获得</b>　'+time(r.at)+'</div>'+
       (origin?esc(origin)+(r.kills?' · 第 '+r.kills+' 次击杀':''):'')+
       (r.roll?'<div>'+(r.partySize?r.partySize+' 人队 · ':'')+esc(dice)+' 点'+
         (r.contestants!=null?' · 同档对手 '+r.contestants+' 人':'')+'</div>':'')+'</div>';
   }
   function sourceRows(id) {
     if(id==='jukun')return heading('神话坐骑 · 获得途径')+khKunRoute(ch)+
-      KH_KUN_BOSSES.map(k=>'<button class="jRoute" data-jtarget="'+k+'"><span>天倾墟 · '+esc(byBoss[k].n)+'</span><em>查看首领 ›</em></button>').join('');
+      KH_KUN_BOSSES.map(k=>'<button class="jRoute jFoeCard" data-jtarget="'+k+'"><canvas data-jface="'+k+'" width="92" height="72" style="width:46px;height:36px"></canvas><span>天倾墟 · '+esc(byBoss[k].n)+'</span><em>查看首领 ›</em></button>').join('');
     const src=sources[id];
     if(!src?.length) {
       const it=khCatalogMount(id), origin=it?.source||khJournalOrigin(ch,id);
       return origin?heading('获得途径')+'<div class="jNote">'+esc(origin)+'</div>':'';
     }
-    const split=src.some(x=>x.row.pool);
+    const split=src.some(x=>x.row.pool),face=foe=>'<canvas data-jface="'+foe.boss+'" width="92" height="72" style="width:46px;height:36px"></canvas>';
     const list=src.slice().sort((a,b)=>(b.row.pool||b.row.p)-(a.row.pool||a.row.p));
     return heading('掉落首领　<small>每次有效击杀</small>')+
       (split?'<div class="jNote">只掉队内职业的装备。套装平分职业概率，'+(KH_LEGEND_ON?'传说按首获规则分配，':'')+'仍须掷点。</div>':'')+
-      list.map(({foe,row})=>'<button class="jRoute" data-jtarget="'+foe.boss+'"><span>'+(state.heroic&&foe.place.raid?'英雄 · ':'')+esc(foe.place.n+' · '+foe.n)+'</span>'+
-      '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'总击杀 '+khFindKills(ch,foe.boss))+'</small><em>'+khJournalRate(row)+' ›</em></button>').join('');
+      list.map(({foe,row})=>'<button class="jRoute jFoeCard" data-jtarget="'+foe.boss+'">'+face(foe)+'<span>'+(state.heroic&&foe.place.raid?'英雄 · ':'')+esc(foe.place.n+' · '+foe.n)+
+      '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'总击杀 '+khFindKills(ch,foe.boss))+'</small></span><em>'+khJournalRate(row)+' ›</em></button>').join('');
   }
   function ascendDetail(it){
     if(!it.legend||it.setCls!==ch.cls)return '';
@@ -79,7 +79,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const wish=khSealed(it)&&!wanted(id)?'':'<button class="jWish" data-jwish="'+id+'" aria-pressed="'+wanted(id)+'">'+(wanted(id)?'★ 移出心愿':'☆ 加入心愿')+'</button>';
     let body;
     if(m) {
-      body='<div class="jAnimal">'+cvs('data-jride="'+id+'"',116,88)+'<div>'+tag(id)+'<p>'+esc(m.d)+(m.team?' 全团掉落一只，需掷点。':'')+'</p></div></div>';
+      body='<div class="jAnimal"><figure class="ktPic plPic pl-'+(id==='jukun'||id==='kunpeng'?'clouds':KhPlate.side('arch'))+'"><span class="plOn">'+cvs('data-jride="'+id+'"',160,120)+'</span></figure><div>'+tag(id)+'<p>'+esc(m.d)+(m.team?' 全团掉落一只，需掷点。':'')+'</p></div></div>';
     }else{
       const can=usable(id);
       const view=can?ch:{...ch,cls:it.setCls||CLS_ALL.find(c=>canUse(c,it))||ch.cls,tal:{}};
@@ -87,8 +87,11 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       const ti=forms?(state.formCls===it.setCls?state.formTi:it.setTier?khSuitTree(ch,it.setCls):ch.cls===it.setCls?(khSpec(ch)?.ti??0):0):null;
       const tabs=forms?'<div class="jForms"><small>'+(it.setTier?'绿字预览':'形态预览')+'</small>'+TREE[it.setCls].map((t,i)=>
         '<button data-jform="'+i+'" aria-pressed="'+(ti===i)+'">'+t.n+'</button>').join('')+'</div>':'';
-      const picture=forms?cvs('data-it="'+id+'" data-form-ti="'+ti+'"',55):icon(id,55);
-      body=tabs+'<div class="jProp">'+picture+'<div>'+khGearInfo(view,it,{allSet:true,formTi:ti,ranks:false})+'</div></div>';
+      const onBody=can&&!['neck','wrist','ring','trinket'].includes(it.slot),n=onBody?40:84;
+      const thing=forms?cvs('data-it="'+id+'" data-form-ti="'+ti+'"',n):icon(id,n);
+      const picture='<figure class="ktPic plPic pl-'+(it.q>=4?'altar':onBody?KhPlate.side('stage'):'bench')+'" style="--tone:'+QCOL[it.q]+'">'+
+        (onBody?'<span class="plOn plHero">'+cvs('data-wear="'+id+'"',116,128)+'</span><i>'+thing+'</i>':'<span class="plOn plOne" style="--glow:'+QCOL[it.q]+'">'+thing+'</span>')+'</figure>';
+      body=tabs+'<div class="jProp">'+picture+'<div class="ktSilk">'+khGearInfo(view,it,{allSet:true,formTi:ti,ranks:false})+'</div></div>';
     }
     return '<div class="jActions">'+hold(id)+(!usable(id)?'<small>职业不符</small>':'')+'<i></i>'+action+wish+'</div>'+
       (it?.khOrange?orangeRanks(it):'')+firstFind(id)+body+ascendDetail(it)+orangeDetail(it)+(it?.khOrange?'':sourceRows(id));
@@ -101,29 +104,32 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       khGearLocked(ch)?'脱战后可升阶':!khOrPassed(ch,id,next)?'等待试炼完成':have<next.cost?'还差 '+(next.cost-have)+' 枚晨星碎片':
       '<button data-jgo="orangeUp" class="btn sm">升到'+KH_ORANGE_STEP[n]+' · '+next.n+'</button>';
     const week=ch.khOrWeek&&!khWeekChanged(ch.khOrWeek.wk,weekKey(Date.now()))?ch.khOrWeek.n:0;
-    return '<section class="jOr"><div class="jOrTitle">'+icon(id,35)+'<div><b class="q4">'+it.n+(n?' · '+KH_ORANGE_STEP[n-1]:'')+'</b><br>'+khOrangeKind(it)+' · '+khOrangeUser(it)+(mine?'　晨星碎片 '+have:'')+'</div><span>'+status+'</span></div>'+
+    return '<section class="jOr"><div class="jOrTitle">'+icon(id,40)+'<div><b class="q4">'+it.n+(n?' · '+KH_ORANGE_STEP[n-1]:'')+'</b><br>'+khOrangeKind(it)+' · '+khOrangeUser(it)+(mine?'　晨星碎片 '+have:'')+'</div><span>'+status+'</span></div>'+
       rows.map((r,i)=>{
         const on=i<n, req=on||!i?'':'<div class="jOrReq">'+
           [(mine?'晨星碎片 '+have+'/':'晨星碎片 ')+r.cost,'限时 '+r.lv+' 层'+(tr?.lv>=r.lv?' ✓':''),...(r.boss?['英雄尾王'+(tr?.boss?' ✓':'')]:[])].join('　')+'</div>';
-        return '<div class="jOrRow"><b class="'+(on?'ok':'gold')+'">'+KH_ORANGE_STEP[i]+(i?' · '+r.n:'')+(on?' ✓':'')+'</b><div>'+r.d+req+'</div></div>'
+        return '<div class="jOrRow'+(on?' on':'')+'"><i>'+'一二三'[i]+'</i><b class="'+(on?'ok':'gold')+'">'+KH_ORANGE_STEP[i]+(i?' · '+r.n:'')+(on?' ✓':'')+'</b><div>'+r.d+req+'</div></div>'
       }).join('')+(mine?'<div class="jNote">'+(common?'全程穿着':'全程穿着、'+khOrangeUser(it))+'才算，坐别人的车也算。英雄尾王任选一个。<br>本周碎片　秘境 '+week+'/2　王庭普通、英雄各 4 枚。带碎片找主城军需官升英雄 T3</div>':'')+'</section>';
   }
   function upgradeOrange(){
     const id=state.id,it=ITEM[id],n=khOrTier(ch,id),next=KH_ORANGE_UP[id]?.[n];
     if(!next||khOrActive(ch,!!it.khOrange.common)!==id)return;
     let closed=false;
-    popup(khOrangeKind(it)+'升阶','<div class="note"><b class="q4">'+it.n+' · '+next.n+'</b><br>'+next.d+'<br>消耗 '+next.cost+' 枚晨星碎片，装等和属性保持不变。</div>',[
-      {t:'取消',fn:()=>{closed=true;draw()}},
+    KhPlate.page(khOrangeKind(it)+'升阶',{bg:'altar',it:id,cap:'晨星入炉',seal:'升阶'},'<div class="note"><b class="q4">'+it.n+' · '+next.n+'</b><br>'+next.d+'<small>装等和属性保持不变。</small></div><div class="plLine">消耗<em>'+next.cost+' 枚晨星碎片</em></div>',[
       {t:'确认升阶',big:1,fn:()=>{
         if(closed||ch!==CH)return;closed=true;
         if(!khOrAscend(ch,id,n,saveGame)){draw();toast('升阶未完成，晨星碎片已保留');return}
         khChime('relic',4);if(G)syncHero();
-        popup('升阶完成','<div class="jOrRise"><div>'+icon(id,60)+'</div><b>'+it.n+' · '+next.n+'</b><p>'+next.d+'</p></div>',[{t:'返回山海志',big:1,fn:()=>draw()}]);
+        const at=n+1,spark=Array.from({length:14},(_,i)=>'<s style="--x:'+Math.round(Math.cos(i*2.4)*(70+i*9))+'px;--y:'+Math.round(-60-(i*37%90))+'px;--d:'+(i*.13%1.6).toFixed(2)+'s"></s>').join('');
+        popup('升阶完成','<div class="jOrRise"><div class="jOrGem"><i class="jOrRays"></i><i class="jOrFlash"></i><i class="jOrRing"></i>'+spark+icon(id,84)+'</div>'+
+          '<b><span>'+it.n+' · '+next.n+'</span></b><div class="jOrPips">'+KH_ORANGE_STEP.map((t,i)=>'<span class="'+(i<at?'on':'')+(i===at-1?' now':'')+'">'+t+'</span>').join('')+'</div>'+
+          '<p class="ktLeaf">'+next.d+'</p></div>',[{t:'返回山海志',big:1,fn:()=>draw()}],'win');
         if(SAVE.soc&&SOC.rnd&&!(SOC.orNext>socNow())){
           SOC.orNext=socNow()+30000;
           socFollow(SAVE.soc,ch.fac,'w',['恭喜{me}，这件【{item}】升阶了！'],{me:ch.name,item:it.n+' · '+next.n},1,-1);
         }
-      }}
+      }},
+      {t:'取消',fn:()=>{closed=true;draw()}}
     ]);
   }
   // 怎么拿。核心靠首领掉落，通用跟着核心自动给
@@ -239,7 +245,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const pager='<div class="jPager">'+prev+'<span>'+summary+(pages>1?'　'+(state.page+1)+'/'+pages:'')+'</span>'+next+'</div>';
     const empty=state.tab==='wish'?'心愿簿还是空的。<br>点选装备或坐骑，按「加入心愿」就能追踪掉落。':'尚未收录藏品。';
     const nav=options()+'<div class="jList scroll">'+picks+'</div>'+pager;
-    return columns(nav,state.id?itemDetail(state.id):'<div class="jEmpty">'+cvs('data-ui="quest"',40)+'<p>'+empty+'</p></div>');
+    return columns(nav,state.id?itemDetail(state.id):'<div class="jEmpty"><figure class="ktPic plPic pl-scroll"></figure><p>'+empty+'</p></div>');
   }
   function bosses() {
     const foe=byBoss[state.id], selected=foe.place;
@@ -277,11 +283,11 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if(focus&&(focus.offsetTop<pos||focus.offsetTop+focus.offsetHeight>pos+list.clientHeight))list.scrollTop=focus.offsetTop-list.clientHeight*.4;
     // 导航中的地图缩略图相同，切首领只重画右侧的大像。缓存跟随本次打开的书页一起释放。
     for(const cv of root.querySelectorAll('canvas[data-jface]')) {
-      const id=cv.dataset.jface;
+      const boss=cv.dataset.jface,id=boss+cv.width;
       if(!portraits.has(id)) {
         const thumb=document.createElement('canvas');
         thumb.width=cv.width;thumb.height=cv.height;
-        paintMob(thumb,id);portraits.set(id,thumb);
+        paintMob(thumb,boss);portraits.set(id,thumb);
       }
       cv.getContext('2d').drawImage(portraits.get(id),0,0);
     }
@@ -344,15 +350,15 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       else if(go==='ascend'){
         const id=state.id,it=ITEM[id],step=KH_ASCEND[id];
         if(!step||ch.eq.weapon!==id)return;
-        popup('晨星升阶','<div class="note">'+itName(id)+'　装等 '+it.il+' → '+ITEM[step.next].il+
-          '<br>消耗 '+step.cost+' 枚晨星碎片，保留原特效，同时更新换装方案。</div>',
-          [{t:'取消',fn:draw},{t:'确认升阶',big:1,fn:()=>{
+        KhPlate.page('晨星升阶',{bg:'altar',it:id,cap:'晨星入炉',seal:'升阶'},'<div class="note">'+itName(id)+' 保留原特效，同时更新换装方案。</div>'+
+          '<div class="plLine">装等<em>'+it.il+' → '+ITEM[step.next].il+'</em></div><div class="plLine">消耗<em>'+step.cost+' 枚晨星碎片</em></div>',
+          [{t:'确认升阶',big:1,fn:()=>{
             if(ch!==CH)return;
             const next=khAscend(ch,id,saveGame);
             if(next){state=initial('legend',next,state.heroic);khChime('relic',4);if(G)syncHero()}
             else toast('升阶失败，晨星碎片已保留');
             draw();
-          }}]);
+          }},{t:'取消',fn:draw}]);
         return;
       }
       else if(go==='suit'){const it=ITEM[state.id];khSetsPage(draw,it.setTier,it.setCls,it.slot,!!it.heroic,state.formCls===it.setCls?state.formTi:undefined);return}
@@ -364,122 +370,157 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   draw();
 }
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
-#s-pop .pop:has(.khJ){width:100%;max-width:738px;padding:10px 12px 12px}
-#s-pop #pbody:has(.khJ){overflow:hidden}
+#s-pop .pop:has(.khJ){width:100%;max-width:748px;height:calc(100% - 16px);max-height:452px;padding:11px 13px 12px}
+#s-pop #pbody:has(.khJ){flex:1;overflow:hidden}
 #s-pop #pbody:has(.khJ)+#pbtns{display:none}
-.khJ{position:relative;width:100%;height:350px;display:flex;flex-direction:column;font-size:12px;line-height:1.36;color:#d1c5af;letter-spacing:0;font-variant-numeric:tabular-nums}
+.khJ{position:relative;width:100%;height:100%;display:flex;flex-direction:column;font-size:13px;line-height:1.4;color:#dccdb0;letter-spacing:0;font-variant-numeric:tabular-nums}
 .khJ .q5{color:#86f4e5}.khJ .q1{color:#70cf7f}.khJ .q2{color:#80b7ff}.khJ .q3{color:#d4a1fa}.khJ .q4{color:#ffad56}
 .khJ button{touch-action:pan-x pan-y}
 .khJ button:active{filter:brightness(1.3)}
 .khJ header,.jToolbar,.jLabel,.jPager,.jActions,.jRoute,.jEntry,.jDrop,.jFace,.jAnimal,.jRates{display:flex;align-items:center;gap:6px}
-.khJ header{border-bottom:1px solid #7b6040;gap:3px;padding:0 0 6px}
-.khJ header strong{font:700 18px var(--serif);color:#efda9e;letter-spacing:3px;margin:0 8px 0 3px}
-.khJ header button,.jFoes button,.jActions button,.jToolbar button{border:1px solid #584734;border-radius:3px;background:linear-gradient(#2d2720,#171411);color:#cbbfa8;font:600 13px var(--serif);min-height:30px;white-space:nowrap}
-.khJ header button{flex:1;min-height:34px}
-.khJ header button:last-child{color:#eed3aa;border-color:#8b603e;margin-left:5px}
-@media(max-width:620px){
- .khJ header strong{display:none}
- .khJ header button{padding:0 2px;font-size:12px}
-}
-.khJ button[aria-pressed=true]{color:#f5dfaa;border-color:#c4975c;background:linear-gradient(#63432a,#37241b)}
+.khJ header{border-bottom:1px solid #8a673c;gap:4px;padding:0 0 7px}
+.khJ header strong{font:700 19px var(--serif);color:#ffdf9c;letter-spacing:3px;margin:0 8px 0 3px}
+#ui .khJ :is(header,.jFoes,.jActions,.jToolbar,.jForms,.jSlotPanel) button{min-height:34px;padding:0 6px;border:1px solid #796044;border-radius:4px;background:var(--kt-plank);color:#ebdab9;font:600 14px/1.2 var(--serif);white-space:nowrap}
+#ui .khJ header button{flex:1;padding:0 2px}
+.khJ header button:last-child{margin-left:5px}
+#ui .khJ :is(header,.jFoes,.jToolbar,.jForms,.jSlotPanel) button[aria-pressed=true]{color:#ffe7af;border-color:#dea85b;background:var(--kt-lacquer)}
 .khJ canvas{flex:none;display:block}
-.khJ small{font:11px/1.4 system-ui;color:#b6a892}
+.khJ small{font:12px/1.4 var(--serif);color:#c3b08a}
 .khJ .jStar{color:#ffd66d;font:13px system-ui}
 .khJ .jHave{color:#9dd6a1;font-style:normal}
-.jColumns{display:grid;grid-template-columns:minmax(142px,28%) minmax(0,1fr);min-height:0;flex:1;padding-top:7px;gap:10px}
-.jColumns nav{display:flex;flex-direction:column;min-height:0;border-right:1px solid #4d4232;padding-right:7px}
-.jColumns article,.jColumns .jList{min-height:0;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#775a37 #1a1712}
-.jColumns .jList{position:relative;flex:1}
-.jEntry,.jDrop{width:100%;text-align:left;padding:3px;min-height:42px;border-bottom:1px solid #3a3026}
+.jColumns{display:grid;grid-template-columns:minmax(142px,28%) minmax(0,1fr);min-height:0;flex:1;padding-top:8px;gap:10px}
+.jColumns nav{display:flex;flex-direction:column;min-height:0}
+.jColumns article,.jColumns .jList{min-height:0;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a673c #1a1712}
+.jColumns .jList{position:relative;flex:1;border:1px solid #7a5c38;border-radius:4px;background:var(--kt-silk)}
+.jEntry,.jDrop{width:100%;text-align:left;padding:4px 5px;min-height:46px}
+.jEntry{border-bottom:1px solid #5b452c80}
 .jEntry span,.jDrop span,.jFace>div,.jAnimal>div{flex:1;min-width:0}
-.jEntry b,.jDrop b{display:block;font:600 13px/1.4 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jEntry small,.jDrop small{display:block}
-.khJ .jEntry[aria-pressed=true]{background:linear-gradient(90deg,#533a22,#33271e);box-shadow:inset 2px 0 #efbe74;border-color:#57472e}
-.jEntry canvas{border-radius:2px}
-.jPager{justify-content:space-between;color:#bca782;min-height:29px;font-size:11px;gap:0}
+.jEntry b,.jDrop b{display:block;font:600 14px/1.4 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jEntry small,.jDrop small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.khJ .jEntry[aria-pressed=true]{background:linear-gradient(90deg,#6a3a1d,#3a221566);box-shadow:inset 3px 0 #f0cc82}
+.jEntry canvas,.jDrop canvas{border-radius:3px;background:#120d0a;box-shadow:inset 0 0 0 1px #8967417a}
+.jPager{justify-content:space-between;color:#cdb98f;min-height:34px;font-size:13px;line-height:1.2;gap:0}
 .jPager span{flex:1;text-align:center}
-.jPager button{font:24px/1 var(--serif);color:#e4c692;width:29px;height:32px}
+.jPager button{font:24px/1 var(--serif);color:#e4c692;width:28px;height:34px}
 .jPager button:disabled{opacity:.35}
 .jFoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .jFoes.jRaid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.jFoes button{font-size:12px}
-.jFace,.jAnimal{gap:12px;padding:4px 6px 4px 2px;background:linear-gradient(95deg,#6d50312b,transparent);margin-top:4px}
-.jFace b,.jAnimal b{font:700 18px var(--serif);color:#ecd49c;letter-spacing:2px}
+#ui .khJ .jFoes button{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.jFace{gap:12px;padding:5px 8px 5px 3px;margin-top:6px;border:1px solid #7a5c38;border-radius:4px 4px 0 0;background:var(--kt-silk)}
+.jFace b,.jAnimal b{font:700 18px var(--serif);color:#ffe2a4;letter-spacing:2px}
 .jFace span{margin-left:14px;color:#cdbda4}
 .jFace .jTip{margin-top:3px}
-.jRates{justify-content:space-around;min-height:25px;flex-wrap:wrap;gap:3px 8px;color:#c7b497;background:#100d0a;border-block:1px solid #54412a}
-.jRates b{font-size:13px;color:#ebd199}
-.jToolbar,.jActions{justify-content:space-between;min-height:36px}
+.jRates{justify-content:space-around;min-height:27px;flex-wrap:wrap;gap:3px 8px;color:#d2c19f;background:#120d0a;border:1px solid #7a5c38;border-top:0;border-radius:0 0 4px 4px}
+.jRates b{font-size:14px;color:#ebd199}
+.jToolbar,.jActions{justify-content:space-between;min-height:40px}
 .jModes button{flex:1}
-.jToolbar button,.jActions button{padding:0 6px;font-size:12px}
-.jToolbar #jSelect{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border-color:#947443;color:#f7d99a}
+#ui .khJ .jToolbar #jSelect{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border-color:#b58c54;color:#ffdf9c}
 .jToolbar #jSelect span{color:#c8ac73}
 #jSlots:not([hidden]){position:absolute;inset:0;z-index:8;background:#070605b8;display:grid;place-items:center}
-.jSlotPanel{width:min(420px,94%);padding:10px 14px 14px;border:1px solid #ad844b;border-radius:7px;background:linear-gradient(145deg,#342717,#191411 65%);box-shadow:0 8px 30px #0009,inset 0 0 0 3px #18130e}
+.jSlotPanel{width:min(420px,94%);padding:12px 15px 15px;border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim)}
 .jSlotHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
-.jSlotHead b{color:#ffdfa1;font:700 17px var(--serif);letter-spacing:2px}
+.jSlotHead b{color:#ffdfa1;font:700 18px var(--serif);letter-spacing:2px}
 .jSlotGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.jSlotPanel button{border:1px solid #71583a;border-radius:4px;background:linear-gradient(#392e22,#211a14);color:#e4d5bc;min-height:40px;font:600 14px var(--serif);padding:0 6px}
-.jSlotHead button{min-height:32px;padding:0 14px;font-size:13px}
+#ui .khJ .jSlotPanel button{min-height:40px}
+#ui .khJ .jSlotHead button{min-height:36px;padding:0 14px}
 .jSlotGrid [data-jslot=""]{grid-column:1/-1}
-.jSlotGrid [aria-pressed=true]{border-color:#84c5ab;color:#aef5d9;background:linear-gradient(#294e41,#14302a)}
 .jSlotGrid [aria-pressed=true]::before{content:'✓';margin-right:5px}
-.jToolbar b,.jLabel,.jFirst b{font:600 13px var(--serif);color:#e5cb93}
-.jDrops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.jDrop{border:1px solid #463727;border-radius:3px;background:#171311}
-.jDrop small{word-break:keep-all}.jDrop.jMark{border-color:#b58c4e;background:#32281c}
+.jToolbar b,.jLabel{font:600 14px var(--serif);color:#ecd29a}
+.jDrops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.jDrop{border:1px solid #7a5c38;border-radius:4px;background:var(--kt-silk)}
+.jDrop.jMark{border-color:#f0cc82;background:linear-gradient(100deg,#5e371e,#2c1d14)}
 .jActions i{flex:1}
-.jActions .jWish{color:#e9cf91;min-width:90px}
-.jOr{background:linear-gradient(110deg,#38291b90,#1b181480);padding:6px 8px;border:1px solid #705437;border-radius:5px}
-.jOrTitle{display:flex;align-items:center;gap:7px;font-size:11px}
-.jOrTitle b{font:700 15px var(--serif);color:#fac176}
+#ui .khJ .jActions .jWish{color:#ffdf9c;min-width:100px}
+.jActions>small{font-size:13px}
+.jOr{padding:7px 10px 4px;border:1px solid #a8763a;border-radius:5px;background:linear-gradient(120deg,#5a3a1d99,#1b140f66),var(--kt-silk)}
+.jOrTitle{display:flex;align-items:center;gap:9px;font-size:13px}
+.jOrTitle canvas{border:1px solid #e09a4a;border-radius:4px;background:radial-gradient(#6b3d18,#1a100a);box-shadow:0 0 9px #e08a3155}
+.jOrTitle b{font:700 16px var(--serif);color:#fac176}
 .jOrTitle span{margin-left:auto;color:#f1dba5;text-align:right;max-width:44%}
-.jOrTitle .btn{min-height:36px}
-.jOrRow{margin-top:5px;padding-top:5px;border-top:1px solid #5d493380;display:grid;grid-template-columns:6.8em 1fr;line-height:1.5}
-.jOrReq{font-size:11.5px;color:#dfbc86;margin-top:2px}
-.jOr .jNote{padding:5px 0 0;color:#b9aa94}
-.jOrRise{overflow:hidden;display:grid;place-items:center;padding:10px 12px;text-align:center;line-height:1.55;background:radial-gradient(ellipse at 50% 37%,#b17a363f,transparent 68%)}
-.jOrRise div{position:relative;margin:15px auto 18px}
-.jOrRise canvas{border:1px solid #e8c28c;border-radius:5px;background:#1c120c;animation:khOrBloom 2s both}
-.jOrRise div::after{content:'';position:absolute;inset:0;background:#fff4ce;clip-path:polygon(60% 0,43% 40%,57% 49%,35% 100%,49% 53%,35% 42%);animation:khOrCrack 1.5s both}
-.jOrRise b{font:700 20px var(--serif);letter-spacing:1.5px;color:#ffd387}
-.jOrRise p{font-size:13px;color:#e5d2ac;margin:6px 0}
-@keyframes khOrBloom{0%{transform:scale(.7)}36%{transform:scale(1.23)}50%{transform:scale(.99);box-shadow:0 0 55px 40px #ffd785;filter:brightness(2)}100%{transform:scale(1);box-shadow:0 0 20px #e29f42}}
-@keyframes khOrCrack{0%,22%,100%{opacity:0}50%{opacity:1;transform:scale(1.28)}}
-@media(prefers-reduced-motion:reduce){.jOrRise canvas,.jOrRise div::after{animation:none;opacity:1}.jOrRise div::after{display:none}}
-.jForms{display:flex;align-items:center;gap:5px;margin:6px 0 3px;color:#bda784}
-.jForms button{flex:1;height:32px;padding:0 3px;border:1px solid #675236;border-radius:5px;background:#241e1a;color:#e0cfb4}
-.jForms button[aria-pressed="true"]{color:#ffe4a0;border-color:#bc8c48;background:#503722}
-.jProp{display:flex;align-items:flex-start;gap:9px;padding:8px 3px 7px}
-.jProp>canvas{border-radius:3px;background:#120f0c;box-shadow:0 0 0 1px #674a30}
-.jProp>div{flex:1;min-width:0}
+#ui .jOrTitle .btn,#ui .khJ .jNote .btn{min-height:36px;padding:4px 12px;font:600 14px/1.25 var(--serif);letter-spacing:0;color:#ffe9b8;border:1px solid #d9a45a;border-radius:4px;background:var(--kt-lacquer);box-shadow:0 2px 0 #1a0a08,inset 0 1px #ffe0a04d}
+.jOrRow{margin-top:6px;padding-top:6px;border-top:1px solid #7a5c3880;display:grid;grid-template-columns:26px 5.4em 1fr;gap:0 8px;line-height:1.5}
+.jOrRow>i{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;font:700 13px var(--serif);color:#a08c66;border:1px solid #6d5333;background:#17100c}
+.jOrRow.on>i{color:#3a1c08;border-color:#ffe2a0;background:radial-gradient(circle at 40% 32%,#fff0bd,#e0a63c 60%,#a8691f);box-shadow:0 0 8px #e0a63c88}
+.jOrRow>b{font:600 14px/1.7 var(--serif)}
+.jOrReq{color:#e8c48b;margin-top:2px}
+.jOr .jNote{margin-top:5px;border-top:1px solid #7a5c3880;padding:5px 0 3px;color:#cbb993}
+/* 升阶完成：整扇窗就是祭坛，光从物件背后散开，到边上之前已经淡尽，不会被切出直边 */
+#s-pop .pop:has(.jOrRise){width:min(620px,100%);max-width:620px;padding:14px 20px 16px}
+#s-pop #pbody:has(.jOrRise){overflow:visible}
+#s-pop .pop:has(.jOrRise) #pbtns .big{min-width:220px}
+.jOrRise{position:relative;display:grid;justify-items:center;text-align:center}
+.jOrGem{position:relative;display:grid;place-items:center;width:96px;height:96px;margin:14px 0 20px}
+.jOrGem canvas{position:relative;border:2px solid #ffe2a0;border-radius:10px;background:radial-gradient(#8a4f1a,#1c0f08 78%);box-shadow:0 0 0 1px #6b3d10,0 0 26px #ffb84ccc;animation:khOrBloom 1.5s cubic-bezier(.2,.9,.3,1.1) both}
+.jOrGem>i{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none}
+.jOrRays{width:400px;height:400px;margin:-200px 0 0 -200px;background:repeating-conic-gradient(#ffdf9566 0 5deg,transparent 9deg 15deg,#ffc96a3d 18deg 20deg,transparent 24deg 30deg);-webkit-mask:radial-gradient(circle closest-side,#000 14%,#0009 40%,transparent 74%);mask:radial-gradient(circle closest-side,#000 14%,#0009 40%,transparent 74%);animation:khOrIn .9s .45s both,khOrTurn 40s linear infinite}
+.jOrFlash{width:420px;height:420px;margin:-210px 0 0 -210px;background:radial-gradient(circle closest-side,#fffbe6 0,#ffe39acc 22%,#ffb84c55 52%,transparent 92%);animation:khOrFlash 1.6s ease-out both}
+.jOrRing{width:150px;height:150px;margin:-75px 0 0 -75px;box-sizing:border-box;border:2px solid #ffe9b0;box-shadow:0 0 16px #ffd27a,inset 0 0 16px #ffd27a;animation:khOrRing 1.3s .35s ease-out both}
+.jOrGem s{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:#fff2c4;box-shadow:0 0 8px 2px #ffcf6e;opacity:0;animation:khOrSpark 2.4s calc(.5s + var(--d)) ease-out infinite}
+.jOrRise>b{position:relative;display:block;padding:7px 46px 8px;font:700 22px/1.3 var(--serif);letter-spacing:3px;color:#ffe9b0;text-shadow:0 2px 3px #3a0d04;background:var(--kt-lacquer);box-shadow:0 5px 14px #0009;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%,16px 50%);animation:khOrName .7s .7s cubic-bezier(.2,.9,.3,1) both}
+.jOrPips{position:relative;display:flex;gap:30px;margin:11px 0 9px;font:600 13px/1.3 var(--serif);color:#bba981;text-shadow:0 1px 2px #000}
+.jOrPips span{position:relative;display:flex;align-items:center;gap:7px}
+.jOrPips span:before{content:"";width:12px;height:12px;border-radius:50%;background:#241810;box-shadow:0 0 0 1.5px #8a673c}
+.jOrPips span+span:after{content:"";position:absolute;right:calc(100% + 6px);top:50%;width:18px;height:1.5px;background:#8a673c}
+.jOrPips .on{color:#ffe2a4}.jOrPips .on:before{background:radial-gradient(circle at 40% 32%,#fff4cc,#e6a83a 62%,#a8691f);box-shadow:0 0 0 1.5px #ffe2a0,0 0 9px #ffc65a}
+.jOrPips .now{color:#fff3cf;font-size:15px}
+.jOrRise>p{position:relative;margin:0;padding:8px 20px 9px;font:600 15px/1.6 var(--serif);animation:khOrIn .6s 1s both}
+@keyframes khOrBloom{0%{transform:scale(.4);filter:brightness(3)}45%{transform:scale(1.2);filter:brightness(2.2)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes khOrIn{0%{opacity:0}100%{opacity:1}}
+@keyframes khOrTurn{100%{rotate:360deg}}
+@keyframes khOrFlash{0%{opacity:0;transform:scale(.15)}26%{opacity:1;transform:scale(1)}100%{opacity:.34;transform:scale(.92)}}
+@keyframes khOrRing{0%{opacity:0;transform:scale(.4)}18%{opacity:1}100%{opacity:0;transform:scale(2.5)}}
+@keyframes khOrSpark{0%{opacity:0;transform:translate(0,0) scale(.5)}14%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+@keyframes khOrName{0%{opacity:0;transform:scaleX(.3)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.jOrGem :is(canvas,i),.jOrRise>:is(b,p){animation:none}.jOrGem s,.jOrRing{display:none}.jOrFlash{opacity:.34}}
+.jForms{display:flex;align-items:center;gap:5px;margin:2px 0 6px;color:#cdb98f}
+.jForms small{font-size:13px}
+.jForms button{flex:1}
+.jProp{display:flex;align-items:stretch;gap:9px;margin:0 0 2px}
+.jProp>.ktPic{position:relative;inset:auto;flex:none;align-self:flex-start;width:126px;height:156px;border-color:color-mix(in srgb,var(--tone) 62%,#8a673c)}
+.jProp .plOn{padding-bottom:12px}.jProp .plHero{padding-bottom:4px}
+.jProp>.ktPic>i{position:absolute;left:5px;top:5px;z-index:1;border:1px solid var(--tone);border-radius:4px;background:#17100cd9;box-shadow:0 2px 6px #000a}
+.jProp>.ktPic>i canvas{position:static;width:40px!important;height:40px!important}
+.jProp>.ktSilk{flex:1;min-width:0;padding:8px 11px}
+.jProp :is(.khFType,.khFSource,.khFLore,.khFSet){font-size:13px}
 .jProp .khFSource{display:none}
-.jAnimal p{margin:5px 0}
-.jFirst{background:#96805912;border-left:2px solid #957747;line-height:1.6;padding:4px 7px;color:#cdbea3}
-.jLabel{border-top:1px solid #51402c;padding:8px 0 4px}
-.jNote{color:#bdaf98;font-size:11.5px;line-height:1.5;padding:3px 0 6px}
-.jRoute{width:100%;min-height:34px;border-bottom:1px solid #3f3226;text-align:left}
+.jAnimal{gap:14px;align-items:stretch}
+.jAnimal>.ktPic{position:relative;inset:auto;flex:none;width:196px;height:166px}
+.jAnimal .plOn{align-items:flex-end;padding:0 8px 4px}.jAnimal .pl-clouds .plOn{align-items:center;padding-top:30px}
+.jAnimal>div{display:grid;align-content:center}
+.jAnimal p{margin:6px 0;font:600 14px/1.6 var(--serif)}
+.jFirst{position:relative;margin:0 0 8px;padding:8px 64px 9px 14px;font:600 13px/1.6 var(--serif)}
+.jFirst b{font:700 14px var(--serif);color:var(--kt-title)}
+.jFirst .ktSeal{right:14px;top:9px}
+.jLabel{padding:9px 1px 5px}
+.jLabel small{font-size:13px}
+.jNote{color:#cbb993;font-size:13px;line-height:1.55;padding:2px 1px 6px}
+.jRoute{width:100%;min-height:38px;border-bottom:1px solid #5b452c80;text-align:left}
 .jRoute span{flex:1}
-.jRoute em{color:#e0c38b;font-style:normal;white-space:nowrap}
-.jEmpty{display:grid;place-items:center;align-content:center;height:100%;text-align:center;line-height:1.8;color:#cbba9c}
+.jRoute em{color:#f0cc82;font-style:normal;white-space:nowrap}
+.jFoeCard{gap:10px;min-height:48px;margin-bottom:5px;padding:4px 10px 4px 5px;border:1px solid #7a5c38;border-radius:4px;background:var(--kt-silk);font:600 14px/1.35 var(--serif);color:#f3dcae}
+.jFoeCard canvas{border-radius:3px;background:#120d0a;box-shadow:inset 0 0 0 1px #8967417a}
+.jFoeCard small{display:block}
+.jEmpty{display:grid;place-items:center;align-content:center;gap:12px;height:100%;text-align:center;font:600 15px/1.8 var(--serif);color:#dfcda4}
+.jEmpty .ktPic{position:relative;inset:auto;width:150px;height:120px}
+.jEmpty p{margin:0}
 </style>`);
 
 /* 仅作用于角色、行囊与换装页。画面沿用游戏的乌木底色与金线，网格随逻辑视口缩放。 */
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
 .q4{color:#ffa147}
-.khFTop,.khFTry,.khFPlans{font-size:12px;line-height:1.5}
-.khFTop,.khFTop *,.khFPlan,.khFPlanText{min-width:0}
+.khFTop{font-size:12px;line-height:1.5}
+.khFTop,.khFTop *,.khFPlan{min-width:0}
 .khFTop{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(226px,1fr);gap:9px}
 .khFDoll{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);min-height:0;gap:5px}
 .khFRack{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:3px;min-height:0}
-.khFSocket,.khFItem,.khFPlan,.khFPortrait,.khFSide{background:#13110f;border:1px solid #44392c;border-radius:3px}
+.khFSocket,.khFItem,.khFPortrait,.khFSide{background:#13110f;border:1px solid #44392c;border-radius:3px}
 .khFSocket{display:flex;align-items:center;gap:6px;padding:0 4px;text-align:left;line-height:1.24;min-height:0;background:linear-gradient(115deg,#251f1b,#13110f)}
 .khFSocket.empty{justify-content:center;background:#151310;border-style:dashed}
 .khFSocket i{font:12px var(--serif);letter-spacing:2px;color:#9b8a6f}
 .khFIcon{display:grid;place-items:center;border:1px solid;border-radius:2px;box-shadow:0 0 4px #0007;background:#0d0c0b;flex:0 1 34px;aspect-ratio:1;max-height:94%;max-width:32%}
 .khFIcon canvas{width:100%!important;height:auto!important}
 .khFSlotName{flex:1;container-type:inline-size}
-.khFSlotName small,.khFSlotName b,.khFPlanText b,.khFActions .btn{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.khFSlotName small,.khFSlotName b,.khFActions .btn{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .khFSlotName small{display:flex;align-items:baseline;justify-content:space-between;gap:2px;font-size:10.5px;color:#ad9f87}
 .khFIl{flex:none;font:600 12px/1 var(--num);font-variant-numeric:tabular-nums;color:#f4d18b}
 @container (min-width:78px){.khFIl::before{content:"装等 ";font:10px var(--serif);color:#ad9f87}}
@@ -497,7 +538,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khFPlate span{color:#c6b596;font-size:11px}
 .khFSide{display:flex;flex-direction:column;min-height:0;background:linear-gradient(#231e19,#151310 70%);border-color:#514533}
 .khFSide>.scroll{flex:1;padding:7px 9px;overscroll-behavior:contain}
-.khFBar,.khFHeading,.khFStat,.khFActions,.khFBTop,.khFPlan,.khFTry,.khFToggle{display:flex;align-items:center}
+.khFBar,.khFHeading,.khFStat,.khFActions,.khFBTop,.khFToggle{display:flex;align-items:center}
 .khFBar,.khFHeading{gap:8px;padding-bottom:5px;margin-bottom:6px;border-bottom:1px solid #51412d;color:#cab994}
 .khFBar b,.khFHeading b,.khFEmptyBag>b{font:700 16px var(--serif);color:#f0d7a4;letter-spacing:1px}
 .khFBar strong{font:600 15px var(--num)}
@@ -550,21 +591,31 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khFItem u{right:0;top:0;font:700 14px var(--num);color:#a2ff99;text-decoration:none}
 .khFItem span{left:0;top:1px;color:#e8bf69;font:600 11px var(--serif)}
 .khFEmptyBag p{color:#cbbda6;line-height:1.72;margin:8px 0}
-.khFPlans,.khFTry{width:455px;max-width:100%;padding:1px}
-.khFTry{width:535px;gap:14px}
-.khFTry canvas{flex:none;background:radial-gradient(ellipse,#513f31,#1b1713);border-radius:4px;border:1px solid #403426}
-.khFTry>div{flex:1}
-.khFTry .dim{margin-top:5px}
-.khFPlan{padding:3px 8px;gap:10px;margin-bottom:4px;min-height:55px}
-.khFPlan.current{border-color:#af8d57;background:#31271d}
-.khFPlan i{font:24px/42px var(--serif);width:41px;text-align:center;color:#8c7552}
-.khFPlanText{flex:1}
-.khFPlanText b{font:700 15px var(--serif);color:#e6c789}
-.khFPlanText em{font:11px var(--serif);color:#9dd78a}
-.khFPlanText span{color:#c4b294}
-.khFPlans input{width:65%;font-size:16px}
-.khFSaved{margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
-.khFSaved>span{display:flex;align-items:center;gap:8px;background:#120f0c77;padding:2px 6px}
+.khFTry{position:relative;padding:9px 11px;font-size:13px}
+.khFTry :is(.khFDesc,.khFPreview,.khFType,.khFSource,.khFLore,.khFHeading small){font-size:13px}
+.khFTry .khFHeading{padding-left:54px;min-height:28px}.khFTry .khFType{padding-left:54px;margin-top:-4px}
+.khFTryIt{position:absolute;left:9px;top:9px;display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--tone);border-radius:4px;background:radial-gradient(color-mix(in srgb,var(--tone) 34%,#17110d),#120d0a)}
+.khFTry .dim{margin-top:6px}
+#s-pop .pop:has(.khFPlans){width:100%;max-width:660px}
+.khFPlans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.khFPlan{position:relative;display:flex;flex-direction:column;gap:5px;padding:6px 6px 7px;border:1px solid #7a5c38;border-radius:5px;background:var(--kt-silk)}
+.khFPlan.current{border-color:#f0cc82;box-shadow:0 0 0 1px #a8763a,inset 0 0 20px #c98a3a44}
+.khFPlan>.ktPic{position:relative;inset:auto;width:auto;height:128px;background-position:50% 3%}
+.khFPlan>.ktPic i{position:absolute;inset:0;display:grid;place-items:center;font:44px/1 var(--serif);color:#ffe2a4;text-shadow:0 2px 6px #000;background:#0f0a0766}
+.khFPlan>.ktSeal{right:11px;top:11px}
+.khFPlanText{display:grid;gap:1px;flex:1;align-content:center;font-size:13px;line-height:1.4;color:#d6c6a6}
+.khFPlanText b{font:700 16px/1.3 var(--serif);color:#ffdf9c;letter-spacing:1px}
+.khFPlanText .bad{color:#f0907c}
+.khFPlanDo{display:flex;gap:6px}
+#ui .khFPlanDo button{flex:1;min-height:36px;padding:4px 6px;font-size:14px;letter-spacing:1px}
+#ui .khFPlanDo button:disabled{opacity:.5}
+.khFPlanNote{margin:8px 2px 0;font-size:13px;line-height:1.5;color:#d2c19f;text-align:center}
+.plMain>.khFPlanNote{margin:7px 2px;text-align:left}
+.khFName{display:flex;align-items:center;gap:10px;font:600 15px var(--serif);color:#ffdf9c}
+.khFName input{flex:1;min-width:0;height:38px;padding:0 12px;box-sizing:border-box;font:600 16px var(--serif);color:var(--kt-ink);background:var(--kt-paper);border:1px solid #a87c48;border-radius:3px;box-shadow:inset 0 2px 5px #7a4e1f66}
+.khFSaved{padding:5px 9px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;font-size:13px;line-height:1.35}
+.khFSaved>span{display:flex;align-items:center;gap:8px;min-width:0}
+.khFSaved canvas{flex:none;border:1px solid var(--tone);border-radius:3px;background:#140f0b}
 #mbody.khFitMenu{container:khMenu / inline-size}
 @container khMenu (max-width:710px){
  .khFDoll{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr) minmax(0,1fr);gap:3px}

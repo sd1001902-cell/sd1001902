@@ -28,7 +28,7 @@ async function khRedeemPeach(code,stillOpen){
     khDressRestore(old);
     return {error:'保存失败，已恢复原收藏，请稍后重试。'}
   }
-  return {message:'已收藏「桃夭照月」。打开角色页，点「时装」就能穿上。'}
+  return {message:'已收藏「桃夭照月」。打开角色页，点「时装」就能穿上。',dress:4}
 }
 async function khPeachSigned(code,id){
   if(!/^TY1-[A-Za-z0-9_-]{86}$/.test(code))return '赠礼码不完整，请复制整行并保留大小写。';

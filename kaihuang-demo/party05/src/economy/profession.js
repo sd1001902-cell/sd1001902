@@ -77,9 +77,12 @@ khEco.add('profession',(()=>{
         (production&&!leave?'，导师已传授两种初级配方。':''):'未能保存，请检查后重试');
       const remark=production?'转行后 24 小时内不能再次放弃生产职业。':'重新学习时保留采集进度。';
       const giveUp=()=>{
-        popup('放弃'+title+'？','<div class="note">放弃后腾出一门名额，熟练度和物品保留。<br>'+remark+'</div>',[
-          choice('取消',()=>show()),choice('确认放弃',()=>submit(true),true)
-        ])
+        KhPlate.page('放弃'+title+'？',{bg:({forge:'forge',cook:'feast',fish:'boat',alchemy:'bench'})[key]||'arch',cap:n.name,seal:'转行'},
+          khPlateOn('<span class="khEffigy"><canvas width="352" height="368" aria-hidden="true"></canvas></span>','plHost')+
+          '<div class="note">放弃后腾出一门名额，熟练度和物品保留。</div><div class="note plWhy">'+remark+'</div>',[
+          choice('确认放弃',()=>submit(true),true),choice('取消',()=>show())
+        ]);
+        khHostPaint($('#pbody'),n)
       };
       if(have&&!locked)buttons.push(choice('放弃'+title,giveUp));
       if(!have&&!full)buttons.push(choice('学习'+title,()=>submit(false),true));

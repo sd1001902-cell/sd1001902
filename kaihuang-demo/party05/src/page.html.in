@@ -21,6 +21,7 @@
 /* @include styles/bonds.css */
 /* @include trails/plan.css */
 /* @include styles/guide.css */
+/* @include styles/plate.css */
 </style>
 </head>
 <body>

@@ -106,14 +106,22 @@ function khDropCard(rolls,before){
  const title=it.legend&&!khSealed(it)?'传说入藏':it.khOrange?khOrangeKind(it)+'入藏':r.firstEpic?'首件史诗':r.worn?'已换上':'新入手';
  return '<div class="khPrize"><div class="khMedal">'+cvs('data-it="'+it.id+'"',52)+'</div><div><div style="color:#d0b781;font-size:12px">'+title+'　<b class="q'+it.q+'" style="font-size:16px">'+esc(it.n)+'</b></div><div class="khDelta">'+tip+'</div></div>'+(usable&&!['neck','wrist','ring','trinket'].includes(it.slot)?cvs('data-wear="'+it.id+'"',65,70):'')+'</div>'
 }
+const khMixIcon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+({
+ music:'<path d="M9 18V5l11-2v12.5"/><ellipse cx="6.5" cy="18" rx="3" ry="2.4"/><ellipse cx="17.5" cy="15.8" rx="3" ry="2.4"/>',
+ wind:'<path d="M2 9h12a3 3 0 1 0-3-3M2 13h17a3 3 0 1 1-3 3.4M4 17h8a2.4 2.4 0 1 1-2.4 2.6"/>',
+ fx:'<path d="M4 3l11 12M20 3L9 15M3 15l6 6M4.5 20.5l3-3M21 15l-6 6M19.5 20.5l-3-3"/>',
+ cue:'<path d="M12 3a6 6 0 0 0-6 6c0 6-2 7-3 8h18c-1-1-3-2-3-8a6 6 0 0 0-6-6zM10 20.5a2.2 2.2 0 0 0 4 0"/>'})[k]+'</svg>';
 function khMixPanel(){
  const fields=[['music','配乐',66],['wind','环境',48],['fx','战斗与操作',84],['cue','战斗预警',90]];
  const paint=()=>{
   const title=khMusicTitle();
-  const rows=fields.map(([k,name,v])=>'<label class="khFader"><span>'+name+'</span><input id="mix-'+k+'" aria-label="'+name+'音量" type="range" min="0" max="100" step="1" value="'+khVol(k,v)+'"><output id="out-'+k+'">'+khVol(k,v)+'</output></label>').join('');
-  popup('配乐与音效','<div class="khDesk"><div class="khTrack"><span id="trackName">'+title+'</span><small id="khState">'+khMusicStatus()+'</small></div>'+rows+'<div class="khTools"><button id="master5" class="btn sm">声音 '+(SND_ON?'开':'关')+'</button><button id="impact5" class="btn sm">打击反馈 '+(khImpactOn()?'开':'关')+'</button><button class="btn sm" id="试听">试听曲目</button><button class="btn sm" id="khEdit">编曲 · '+(KHS.original?'原版 A':'新编 B')+'</button></div><div class="dim">编曲仅影响《浮萍》《潮生》《断桥挽歌》，本次打开有效。<br>打击反馈控制动作顿挫、震屏和闪光。预警音量独立。</div></div>',[{t:'返回设置',big:1,fn:()=>{saveGame();openMenu('set')}}]);
+  const rows=fields.map(([k,name,v])=>'<label class="khFader">'+khMixIcon(k)+'<span>'+name+'</span><input id="mix-'+k+'" aria-label="'+name+'音量" type="range" min="0" max="100" step="1" value="'+khVol(k,v)+'" style="--v:'+khVol(k,v)+'%"><output id="out-'+k+'">'+khVol(k,v)+'</output></label>').join('');
+  const tool=(id,name,value,on)=>'<button id="'+id+'" class="ktPlank'+(on?' khOn':'')+'">'+name+(value?'<b>'+value+'</b>':'')+'</button>';
+  popup('配乐与音效',khPlateBeside({bg:'organ',cap:'此处有曲'},'<div class="khTrack">'+khMixIcon('music')+'<span id="trackName">'+title+'</span><small id="khState">'+khMusicStatus()+'</small></div><div class="ktSilk khFaders">'+rows+'</div>'+
+   '<div class="khMixTools">'+tool('master5','声音',SND_ON?'开':'关',SND_ON)+tool('impact5','打击反馈',khImpactOn()?'开':'关',khImpactOn())+tool('khEdit','编曲',KHS.original?'原版 A':'新编 B')+tool('试听','试听曲目 ›','')+'</div>'+
+   '<div class="khMixNote">编曲仅影响《浮萍》《潮生》《断桥挽歌》，本次打开有效。打击反馈控制动作顿挫、震屏和闪光。预警音量独立。</div>'),[{t:'返回设置',big:1,fn:()=>{saveGame();openMenu('set')}}]);
   for(const [k] of fields){
-   const f=$('#mix-'+k);f.oninput=()=>{SAVE.set[k]=Number(f.value);$('#out-'+k).textContent=f.value;khUpdateGain();khNowPlaying()};
+   const f=$('#mix-'+k);f.oninput=()=>{SAVE.set[k]=Number(f.value);f.style?.setProperty?.('--v',f.value+'%');$('#out-'+k).textContent=f.value;khUpdateGain();khNowPlaying()};
    f.onchange=()=>{if(k==='fx')sfx('click');if(k==='cue')khChime('duty');saveGame()}
   }
   $('#master5').onclick=()=>{SND_ON=!SND_ON;SAVE.set.snd=+SND_ON;khSoundSwitch();paint()};
@@ -122,16 +130,30 @@ function khMixPanel(){
   $('#试听').onclick=()=>khLibrary(paint)
  };paint()
 }
+// 曲目的小图：首领的曲子配首领头像，副本配压轴的首领，城镇和野外配当地的景。
+const KH_TRACK_SCENE={title:'castle',seal:'arch-seal',star:'arch-star',wastes:'camp',marsh:'boat',youshan:'gate',zhuolu:'war',arena:'stage',bg:'war',night:'bell',nt_hall:'feast'};
+function khTrackPic(id){
+ const mob=MOB[id]?id:DUNGEON[id]?.stages?.at(-1)?.boss;
+ return KH_TRACK_SCENE[id]||!mob?'<i class="plPic pl-'+(KH_TRACK_SCENE[id]||'organ')+'"></i>':cvs('data-mob="'+mob+'"',44,36)
+}
 function khLibrary(back){
  const list=Object.keys(KH_TRACKS);
  const oldSound=SND_ON;
+ const books=[['城镇与野外',0,7],['副本与对战',7,16],['五人首领',16,30],['十人首领',30,46],['永夜王庭',47,list.length]].map(([n,k0,k1])=>[n,list.slice(k0,k1).concat(k0===16?['golem']:[])]);
+ let page=Math.max(0,books.findIndex(b=>b[1].includes(KHS.demo)));
+ const tell=()=>{
+  const id=KHS.demo,final=/^(t_taotie|tq_gonggong)$/.test(id);
+  return id?(khVol('music',66)===0?'配乐音量为零　·　':'')+KH_TRACKS[id][0]+(final?'  ·  '+['起战','转阶段','决战','最后一成'][KHS.demoPhase]+'　再点切换':''):'点选曲目试听　·　共 '+list.length+' 首'
+ };
  const draw=()=>{
-  let html='';for(const [n,k0,k1] of [['城镇与野外',0,7],['副本与对战',7,16],['五人首领',16,30],['十人首领',30,46],['永夜王庭',47,list.length]]){
-   let ids=list.slice(k0,k1);if(k0===16)ids.push('golem');
-   html+='<div class="khLibrary"><div>'+n+'</div>'+ids.map(id=>'<button class="btn sm" data-cue="'+id+'">'+esc(KH_TRACKS[id][0])+'</button>').join('')+'</div>'
-  }
-  const editions='<div class="khLibrary"><div>编曲对照 · 浮萍 / 潮生 / 断桥挽歌</div><button class="btn sm" id="khOrig">原版 A</button><button class="btn sm" id="khNewMix">新编 B</button> <small id="khSampleState" aria-live="polite"></small></div>';
-  popup('山海乐谱','<div id="khListen" class="khTrack">点选曲目试听　·　共 '+list.length+' 首</div>'+editions+html,[{t:'结束试听',big:1,fn:()=>{KHS.demo='';KHS.demoPhase=0;KHS.t=0;if(!oldSound){SND_ON=false;khSoundSwitch()}else khSoundTick(.2);back()}}]);
+  const tabs=books.map(([n,ids],i)=>'<button data-book="'+i+'" aria-pressed="'+(i===page)+'">'+n+'<small>'+ids.length+' 首</small></button>').join('');
+  const songs=books[page][1].map(id=>{
+   const [place,name]=KH_TRACKS[id][0].split('·');
+   return '<button data-cue="'+id+'" class="'+(KHS.demo===id?'khOn':'')+'">'+khTrackPic(id)+'<span>'+esc(name||place)+(name?'<small>'+esc(place)+'</small>':'')+'</span></button>'
+  }).join('');
+  popup('山海乐谱','<div class="khScore"><div class="khTrack">'+khMixIcon('music')+'<span id="khListen">'+esc(tell())+'</span><small id="khSampleState" aria-live="polite"></small></div>'+
+   '<nav>'+tabs+'</nav><div class="ktSilk khSongs">'+songs+'</div>'+
+   '<div class="khEditions">编曲对照 · 浮萍 / 潮生 / 断桥挽歌<button class="ktPlank" id="khOrig">原版 A</button><button class="ktPlank" id="khNewMix">新编 B</button></div></div>',[{t:'结束试听',big:1,fn:()=>{KHS.demo='';KHS.demoPhase=0;KHS.t=0;if(!oldSound){SND_ON=false;khSoundSwitch()}else khSoundTick(.2);back()}}]);
   function mark(){
    for(const [id,on] of [['#khOrig',!!KHS.original],['#khNewMix',!KHS.original]]){
     const b=$(id);b.classList.toggle('khOn',on);b.setAttribute('aria-pressed',String(on));
@@ -139,15 +161,15 @@ function khLibrary(back){
    }
   }
   mark();
+  for(const b of $$('#pbody [data-book]'))b.onclick=()=>{if(+b.dataset.book===page)return;sfx('click');page=+b.dataset.book;draw();khNowPlaying()};
   const buttons=$$('#pbody [data-cue]');
   for(const el of buttons)el.onclick=()=>{
    const id=el.dataset.cue,final=/^(t_taotie|tq_gonggong)$/.test(id);
    SND_ON=true;sndInit();khUpdateGain();
    KHS.demoPhase=id===KHS.demo&&final?(KHS.demoPhase+1)%4:0;KHS.demo=id;
    for(const p of buttons)p.classList.toggle('khOn',p===el);
-   $('#khListen').textContent=(khVol('music',66)===0?'配乐音量为零　·　':'')+KH_TRACKS[id][0]+(final?'  ·  '+['起战','转阶段','决战','最后一成'][KHS.demoPhase]+'　再点切换':'');
+   $('#khListen').textContent=tell();
    khSoundTick(.2);khNowPlaying()
   }
  };draw()
 }
-

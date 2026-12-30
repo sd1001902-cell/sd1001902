@@ -1,0 +1,126 @@
+/* 通用小窗。两种样子：
+   一页纸（标题带 .ktPage）：左边一幅画，右边旧纸写事，用于确认、提示这类短窗，由 KhPlate.page 拼。纸页的底子在 chapters/tale.css。
+   乌木窗：列表、表格、结算这类内容多的窗，乌木旧铜的外框，中间一块暗绢。自带整窗美术的页面（拍卖行、制作、衣橱、山海志等）用自己的样式盖过去。
+   配色取 tale.css 里的 --kt-*。 */
+.pop{border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim)}
+#s-pop>.pop:before,.ktFrame:before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:2;border-radius:8px;
+ --c:var(--kt-corner);background:var(--c) 0 0/24px 3px,var(--c) 0 0/3px 24px,var(--c) 100% 0/24px 3px,var(--c) 100% 0/3px 24px,var(--c) 0 100%/24px 3px,var(--c) 0 100%/3px 24px,var(--c) 100% 100%/24px 3px,var(--c) 100% 100%/3px 24px;background-repeat:no-repeat}
+/* 别处的小窗借这层框：.ktFrame 外框，.ktSilk 暗绢内页，.ktPlank 木按钮，.ktRed 朱漆按钮，.ktLeaf 纸页 */
+.ktFrame{position:relative;border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim)}
+.ktSilk{border:1px solid #7a5c38;border-radius:4px;background:var(--kt-silk);box-shadow:inset 0 0 14px #0009}
+.ktLeaf{color:var(--kt-ink);background:var(--kt-paper);border-radius:3px;box-shadow:inset 0 9px 12px -9px #7a4e1f,inset 0 -10px 13px -10px #7a4e1f}
+#ui{--kt-silk:repeating-linear-gradient(118deg,#f4d48805 0 1px,transparent 1px 4px),radial-gradient(ellipse at 70% 0,#4534274d,transparent 74%),linear-gradient(#17120ef0,#120e0bf0)}
+/* 乌木窗的标题：两边各一道铜线 */
+#s-pop .pop h2:not(.ktPage){display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 9px;font:700 20px/1.25 var(--serif);letter-spacing:4px;color:#ffdf9c;text-shadow:0 1px 2px #000}
+#s-pop .pop h2:not(.ktPage):before,#s-pop .pop h2:not(.ktPage):after{content:"";flex:1;max-width:150px;height:7px;background:linear-gradient(#b58c54,#b58c54) 50%/100% 1px no-repeat,radial-gradient(circle at 100% 50%,#f0cc82 0 3px,transparent 3.5px);-webkit-mask:linear-gradient(90deg,transparent,#000 70%);mask:linear-gradient(90deg,transparent,#000 70%)}
+#s-pop .pop h2:not(.ktPage):after{transform:scaleX(-1)}
+#s-pop .pop h2.win:not(.ktPage){color:#ffd766;text-shadow:0 0 12px #d9932e88,0 1px 2px #000}
+#s-pop .pop h2.lose:not(.ktPage){color:#f08a70;text-shadow:0 0 12px #a02a1a99,0 1px 2px #000}
+/* 按钮：.big 朱漆，.btn 木牌 */
+:is(#s-pop #pbtns,#s-npc .row) .btn,#ui .ktPlank{min-height:36px;padding:6px 16px;font:600 14px/1.25 var(--serif);letter-spacing:1px;color:#ebdab9;border:1px solid #796044;border-radius:4px;background:var(--kt-plank);text-shadow:0 1px 2px #15100b;box-shadow:0 2px 0 #0f0a07,inset 0 1px #fff1be29}
+#s-pop #pbtns .big,#ui .ktRed{min-height:38px;padding:6px 22px 7px 24px;font:600 16px/1.25 var(--serif);letter-spacing:2px;color:#ffe9b8;border:1px solid #d9a45a;border-radius:4px;background:var(--kt-lacquer);text-shadow:0 1px 2px #2a0a04;box-shadow:0 2px 0 #1a0a08,inset 0 1px #ffe0a04d,inset 0 0 0 2px #5b1d1166}
+:is(#s-pop #pbtns,#s-npc .row) button:active,#ui :is(.ktPlank,.ktRed):active{transform:translateY(1px);filter:brightness(1.18)}
+
+/* —— 一页纸 —— */
+#s-pop .pop:has(.ktPage:not(.pineDialog)){min-height:228px;width:min(610px,calc(100% - 20px))}
+#ui #s-pop:has(.ktPage:not(.pineDialog)) #pbtns .btn{flex:0 1 auto;min-width:92px;margin-left:0;padding:6px 14px;color:#ebdab9;border-color:#796044;background:var(--kt-plank);text-shadow:0 1px 2px #15100b;box-shadow:0 2px 0 #0f0a07,inset 0 1px #fff1be29}
+#ui #s-pop:has(.ktPage:not(.pineDialog)) #pbtns .big{flex:1 1 auto;font-size:16px;letter-spacing:2px}
+#ui #s-pop:has(.ktPage) #pbtns .btn:only-child{flex:1 1 auto}
+#s-pop:has(.ktPage) .note{margin:0;font:600 15px/1.7 var(--serif);text-align:left;color:var(--kt-ink)}
+#s-pop:has(.ktPage) .note+.note{margin-top:7px}
+#s-pop:has(.ktPage) .note small,#s-pop:has(.ktPage) .plWhy{display:block;margin-top:6px;font:600 13px/1.6 var(--serif);color:var(--kt-soft)}
+/* 纸上的字色：品质、好坏、金价都压深，浅底也看得清 */
+:is(#s-pop:has(.ktPage) #pbody,.ktLeaf){--q0:#6d6252;--q1:#28702f;--q2:#1d5ba8;--q3:#7a2fae;--q4:#b0500a;--q5:#0f7568}
+:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .q0{color:var(--q0)}:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .q1{color:var(--q1)}:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .q2{color:var(--q2)}
+:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .q3{color:var(--q3)}:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .q4{color:var(--q4)}:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .q5{color:var(--q5)}
+:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .gold{color:#8f5a08}:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .bad{color:#b0301e}:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .ok{color:#2f7a34}:is(#s-pop:has(.ktPage) #pbody,.ktLeaf) .dim{color:var(--kt-soft)}
+/* 一行价钱、一行得失 */
+.plLine{display:flex;align-items:center;gap:8px;margin-top:9px;padding:7px 12px;border:1px solid #a87c4866;border-radius:4px;background:#c98a3a26;font:600 15px/1.4 var(--serif);color:var(--kt-ink)}
+.plLine b{color:var(--kt-title)}.plLine em{margin-left:auto;font-style:normal;color:#8f5a08}
+/* 画：底图上再摆东西 */
+.ktPic.plPic{background-size:cover;background-position:50% 50%}
+.plPic .plOn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 6px;padding:10px 8px 26px}
+.plPic .plOn canvas{position:static;inset:auto;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 4px 5px #000a)}
+.plPic .plMany{background:radial-gradient(ellipse at 50% 46%,#120a06b8,#120a0666 72%,transparent)}
+.plPic .plHero{align-items:flex-end;padding:0 0 18px}
+.plPic .plOne:before{content:"";position:absolute;left:50%;top:46%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,var(--glow,#ffe2a0) 0,transparent 66%);opacity:.62}
+.plPic .plOne canvas{position:relative}
+.plPic .plCoin{align-items:flex-end;padding-bottom:28px}.plPic .plCoin svg{width:128px;filter:drop-shadow(0 4px 5px #0009)}
+.plDim{background-color:#0a0705;background-blend-mode:luminosity}
+@media (max-width:700px),(max-height:340px){
+ #s-pop .pop:has(.ktPage:not(.pineDialog)){min-height:200px}
+ #s-pop:has(.ktPage) .note{font-size:14px;line-height:1.6}
+ .plPic .plOn{zoom:.8}
+}
+/* 底图。从游戏已有的实景里裁的，首次用到才下载 */
+.plPic.pl-altar{background-image:url("@@base64(art/plates/altar.webp)@@")}
+.plPic.pl-arch-seal{background-image:url("@@base64(art/plates/arch-seal.webp)@@")}
+.plPic.pl-arch-star{background-image:url("@@base64(art/plates/arch-star.webp)@@")}
+.plPic.pl-bell{background-image:url("@@base64(art/plates/bell.webp)@@")}
+.plPic.pl-bench{background-image:url("@@base64(art/plates/bench.webp)@@")}
+.plPic.pl-boat{background-image:url("@@base64(art/plates/boat.webp)@@")}
+.plPic.pl-camp{background-image:url("@@base64(art/plates/camp.webp)@@")}
+.plPic.pl-castle{background-image:url("@@base64(art/plates/castle.webp)@@")}
+.plPic.pl-feast{background-image:url("@@base64(art/plates/feast.webp)@@")}
+.plPic.pl-forge-seal{background-image:url("@@base64(art/plates/forge-seal.webp)@@")}
+.plPic.pl-forge-star{background-image:url("@@base64(art/plates/forge-star.webp)@@")}
+.plPic.pl-gate{background-image:url("@@base64(art/plates/gate.webp)@@")}
+.plPic.pl-grave{background-image:url("@@base64(art/plates/grave.webp)@@")}
+.plPic.pl-hall-seal{background-image:url("@@base64(art/plates/hall-seal.webp)@@")}
+.plPic.pl-hall-star{background-image:url("@@base64(art/plates/hall-star.webp)@@")}
+.plPic.pl-heroes{background-image:url("@@base64(art/plates/heroes.webp)@@")}
+.plPic.pl-mirror{background-image:url("@@base64(art/plates/mirror.webp)@@")}
+.plPic.pl-nest{background-image:url("@@base64(art/plates/nest.webp)@@")}
+.plPic.pl-night{background-image:url("@@base64(art/plates/night.webp)@@")}
+.plPic.pl-plan{background-image:url("@@base64(art/plates/plan.webp)@@")}
+.plPic.pl-scroll{background-image:url("@@base64(art/plates/scroll.webp)@@")}
+.plPic.pl-shop{background-image:url("@@base64(art/plates/shop.webp)@@")}
+.plPic.pl-stage{background-image:url("@@base64(art/plates/stage.webp)@@")}
+.plPic.pl-stone-seal{background-image:url("@@base64(art/plates/stone-seal.webp)@@")}
+.plPic.pl-stone-star{background-image:url("@@base64(art/plates/stone-star.webp)@@")}
+.plPic.pl-tomb{background-image:url("@@base64(art/plates/tomb.webp)@@")}
+.plPic.pl-war{background-image:url("@@base64(art/plates/war.webp)@@")}
+.plPic.pl-wear{background-image:url("@@base64(art/plates/wear.webp)@@")}
+
+/* —— 城里和养成 —— */
+.plPic.pl-clouds{background-image:url("@@base64(art/plates/clouds.webp)@@")}
+.plPic.pl-organ{background-image:url("@@base64(art/plates/organ.webp)@@")}
+.plPic.pl-furnace{background-image:url("@@base64(art/plates/furnace.webp)@@")}
+#s-pop .pop:has(.jOrRise){background-image:linear-gradient(#0b0705b0,#0b07054d 26%,#0b070580 58%,#0b0705eb),url("@@base64(art/plates/summit.webp)@@");background-size:cover;background-position:50% 20%}
+/* 一页纸的画上摆 svg 图标或自画的画布 */
+.plGood{position:absolute;left:13px;top:13px;bottom:12px;width:var(--pic);box-sizing:border-box;padding-bottom:20px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.plGood:before{content:"";position:absolute;left:50%;top:46%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,#ffe2a0 0,transparent 66%);opacity:.55}
+.plGood svg{position:relative;width:84px;height:84px;filter:drop-shadow(0 4px 5px #000a)}
+.plSwap>*{position:relative;display:grid;place-items:center}
+.plSwap>i{align-self:flex-start;margin:20px -22px 0 0}.plSwap>i svg{width:52px;height:52px;opacity:.72;filter:grayscale(.75) drop-shadow(0 3px 4px #000a)}
+.plSwap>b{margin-top:34px}.plSwap>b svg{width:92px;height:92px}
+.plGood.plHost{align-items:flex-end;padding:0 0 14px}.plGood.plHost:before{opacity:.3}
+.plGood.plHost canvas{position:relative;width:100%;height:auto;filter:drop-shadow(0 4px 5px #000a)}
+.plGood.plScroll svg+svg{position:absolute;right:26px;bottom:44px;width:46px;height:46px;padding:4px;border-radius:50%;background:#2a1c12;box-shadow:0 0 0 1.5px #d9a45a,0 3px 6px #000a;filter:none}
+/* 乌木窗左右两栏 */
+.pop:has(.plBeside){width:100%;max-width:690px}
+.plBeside{--pic:158px;display:grid;grid-template-columns:var(--pic) minmax(0,1fr);gap:12px;text-align:left;font-size:13px;line-height:1.5;color:#e2d4b8}
+.plBeside>.ktPic{position:sticky;inset:auto;top:0;width:auto;height:246px}
+.plMain{min-width:0}
+/* 整个界面会跟着屏幕缩放，平板上的可用宽度反而小，按窗口自己的宽度收窄 */
+#s-pop #pbody:has(.plBeside){container-type:inline-size}
+@container (max-width:580px){.plBeside{--pic:138px;gap:10px}}
+@media (max-width:700px),(max-height:340px){.plGood{top:10px;bottom:9px;zoom:.8;width:calc(var(--pic)/.8);left:16px}}
+/* —— 副本、团本、秘境、对战 —— */
+/* 副本底图：从各副本自己的实景里裁的 */
+.plPic.pl-dg-liubo{background-image:url("@@base64(art/plates/dg-liubo.webp)@@")}
+.plPic.pl-dg-night{background-image:url("@@base64(art/plates/dg-night.webp)@@")}
+.plPic.pl-dg-ruins{background-image:url("@@base64(art/plates/dg-ruins.webp)@@")}
+.plPic.pl-dg-tiangui{background-image:url("@@base64(art/plates/dg-tiangui.webp)@@")}
+.plPic.pl-dg-tianqing{background-image:url("@@base64(art/plates/dg-tianqing.webp)@@")}
+.plPic.pl-dg-xiong{background-image:url("@@base64(art/plates/dg-xiong.webp)@@")}
+.plPic.pl-dg-xuangong{background-image:url("@@base64(art/plates/dg-xuangong.webp)@@")}
+.plPic.pl-dg-youdu{background-image:url("@@base64(art/plates/dg-youdu.webp)@@")}
+/* 团本在卡片和横幅里用远景，站首领的画用上面的近景 */
+:is(.plPic:not(.ktPic),.ao-view).pl-dg-youdu{background-image:url("@@base64(art/plates/vista-youdu.webp)@@")}
+:is(.plPic:not(.ktPic),.ao-view).pl-dg-tianqing{background-image:url("@@base64(art/plates/vista-tianqing.webp)@@")}
+:is(.plPic:not(.ktPic),.ao-view).pl-dg-night{background-image:url("@@base64(art/plates/vista-night.webp)@@")}
+
+/* —— 社交、集合石、存档、角色管理 —— */
+/* 两颗按钮不分主次：请他离会、删除好友 */
+#ui #s-pop:has(.ktPage.plEven) #pbtns .btn:nth-child(n):not(.big){flex:1 1 0;margin-left:0;padding:6px 14px;font-size:15px}

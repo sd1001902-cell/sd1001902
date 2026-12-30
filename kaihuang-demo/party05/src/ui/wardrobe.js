@@ -221,7 +221,7 @@ function khFitBack(){
   if(grid&&selected&&grid.offsetParent&&selected.offsetTop+selected.offsetHeight>grid.clientHeight)grid.scrollTop=Math.max(0,selected.offsetTop-grid.clientHeight*.45);
 }
 function khFitNotice(msg,back=khFitBack){
-  popup('换装','<div class="note">'+esc(msg)+'</div>',[{t:'返回',fn:back}])
+  KhPlate.page('换装',{bg:'wear',cap:'行头',seal:'提醒'},esc(msg),[{t:'返回',fn:back}])
 }
 function khFitPreview(wearer,it,slot){
   if(!mayEquip(CH,it)||!khCanSlot(wearer,it,slot))return '';
@@ -244,14 +244,20 @@ function khFitTry(it,slot){
   if(from&&!plan)delete eq[from];
   eq[slot]=it.id;
   const wearer={...CH,eq,cls}, a=khSetInfo(wearer,it);
-  const h='<div class="khFTry">'+cvs('id="khTrialGear"',124,188)+
-    '<div>'+khGearInfo(CH,it,{allSet:true})+khFitPreview(wearer,it,slot)+'<div class="dim">'+(mine?'试穿不会更换身上装备':'试穿职业　'+clsN(cls,CH.fac))+'</div></div></div>';
+  const h=khPlateBeside(khPlateFig('stage',cvs('id="khTrialGear"',150,212),mine?'试穿':clsN(cls,CH.fac)+'试穿'),
+    '<div class="ktSilk khFTry"><div class="khFTryIt" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',44)+'</div>'+khGearInfo(CH,it,{allSet:true})+khFitPreview(wearer,it,slot)+
+    '<div class="dim">'+(mine?'试穿不会更换身上装备':'试穿职业　'+clsN(cls,CH.fac))+'</div></div>');
   const buttons=[];
   if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot),it.setTier,cls,it.slot,!!it.heroic)});
   if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot),it.legend||it.khOrange?'legend':it.setTier?'set':'item',it.id)});
   buttons.push({t:'返回',fn:khFitBack});
   popup('试穿',h,buttons);
   const cv=$('#khTrialGear');if(cv?.getContext)khFitPortrait(cv,WEAR.look(cls,CH.race,CH.fac,eq,mine?CH:{sex:CH.sex}))
+}
+// 方案里那一身的样子
+function khFitPlanLook(cv,i){
+  const p=CH.khFits?.[i];
+  if(p&&cv?.getContext)khFitPortrait(cv,khDressPreview(CH,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,khFitBranch(p)?{...khLegendFormView(ITEM[p.eq.weapon],i),sex:CH.sex}:CH)));
 }
 function khFitChooser(msg=''){
   const locked=khGearLocked(CH);
@@ -260,11 +266,12 @@ function khFitChooser(msg=''){
     const now=p&&SLOTS.filter(s=>p.eq[s]).length||0;
     const saved=p&&SLOTS.filter(s=>p.eq[s]&&hasItem(CH,p.eq[s])).length||0;
     const il=p?Math.round(SLOTS.reduce((n,s)=>n+(ITEM[p.eq[s]]?.il||0),0)/SLOTS.length*10)/10:0;
-    const icon=p?cvs('id="khFitPortrait'+i+'"',41,54):'<i>＋</i>',build=khFitBuild(CH,p),cost=build&&khFitTrain(CH,p)?.cost;
-    return '<div class="khFPlan'+(same?' current':'')+'">'+icon+'<div class="khFPlanText"><b>'+esc(p?.name||title)+(build?' · 主修'+TREE[CH.cls][build.ti].n:'')+(same?'　<em>身上</em>':'')+'</b>'+
-      '<span>'+(p?'装等 '+il+'　'+(saved===now?now+' 件':'缺 '+(now-saved)+' 件')+(cost?'　换主修 '+cost+' 金':''):'空方案')+'</span></div>'+
-      (p?'<button class="btn sm" data-khapply="'+i+'"'+(same&&khFitBars(CH,p)||locked?' disabled':'')+'>换上</button>':'')+
-      '<button class="btn sm" data-khedit="'+i+'">'+(p?'管理':'保存当前')+'</button></div>'
+    const build=khFitBuild(CH,p),cost=build&&khFitTrain(CH,p)?.cost;
+    return '<section class="khFPlan'+(same?' current':p?'':' empty')+'">'+khPlateFig('wear',p?cvs('id="khFitPortrait'+i+'"',120,116):'<i>＋</i>',p?build?'主修'+TREE[CH.cls][build.ti].n:'':'空方案')+
+      (same?'<i class="ktSeal">身\n上</i>':'')+
+      '<div class="khFPlanText"><b>'+esc(p?.name||title)+'</b><span>'+(p?'装等 '+il+' · '+(saved===now?now+' 件':'<span class="bad">缺 '+(now-saved)+' 件</span>'):'还没有记下搭配')+'</span>'+(cost?'<span>换主修 '+cost+' 金</span>':'')+'</div>'+
+      '<div class="khFPlanDo">'+(p?'<button class="ktRed" data-khapply="'+i+'"'+(same&&khFitBars(CH,p)||locked?' disabled':'')+'>换上</button>':'')+
+      '<button class="ktPlank" data-khedit="'+i+'">'+(p?'管理':'保存当前')+'</button></div></section>'
   }).join('');
   const linked=CH.khFits?.some(khFitBranch);
   const note=msg||(locked?'战斗中无法切换装备，可以保存当前搭配。':linked?
@@ -273,11 +280,8 @@ function khFitChooser(msg=''){
      CH.khPaladinTrial?'骑士预设会一起换上装备、天赋和两套默认技能栏。切换职责请先回城。':
      CH.khHunterTrial?'猎人预设会一起换上装备、天赋和两套默认技能栏。':'战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。'):
     '换上时主修和技能栏一起换，换主修花一次洗点的钱。');
-  popup('换装方案','<div class="khFPlans">'+rows+'<p class="khFStatus">'+esc(note)+'</p></div>',[{t:'返回',fn:khFitBack}]);
-  for(let i=0;i<3;i++){
-    const p=CH.khFits?.[i],cv=$('#khFitPortrait'+i);
-    if(p&&cv?.getContext)khFitPortrait(cv,khDressPreview(CH,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,khFitBranch(p)?{...khLegendFormView(ITEM[p.eq.weapon],i),sex:CH.sex}:CH)));
-  }
+  popup('换装方案','<div class="khFPlans">'+rows+'</div><p class="khFPlanNote">'+esc(note)+'</p>',[{t:'返回',fn:khFitBack}]);
+  for(let i=0;i<3;i++)khFitPlanLook($('#khFitPortrait'+i),i);
   for(const b of $$('#pbody [data-khapply]'))b.onclick=()=>{
     const i=+b.dataset.khapply,linked=khFitBranch(CH.khFits?.[i])||khFitBuild(CH,CH.khFits?.[i]);
     const before=linked?{...CH}:null,r=khFitApply(CH,i);
@@ -299,22 +303,28 @@ function khFitChooser(msg=''){
 function khFitEdit(i){
   const saved=CH.khFits?.[i],eq=saved?saved.eq:CH.eq;
   const show=SLOTS.filter(s=>eq[s]&&ITEM[eq[s]]);
-  const rows=show.map(s=>'<span>'+cvs('data-it="'+eq[s]+'"',22)+itName(eq[s])+'</span>').join('');
-  const h='<div class="khFPlans"><label>方案名　<input id="khFitName" maxlength="8" value="'+esc(saved?.name||KH_FIT_NAMES[i])+'"></label>'+
-    '<div class="khFStatus">'+(khFitBranch(saved)?clsN(CH.cls)+'预设。覆盖后改记你现在的装备、主修和技能栏。':(saved?'覆盖时记下现在的装备':'记下现在的 '+show.length+' 件装备')+'、主修和技能栏。')+'</div>'+
-    '<div class="khFSaved">'+(rows||'<span class="dim">空</span>')+'</div></div>';
-  const back=()=>khFitChooser(),buttons=[{t:'取消',fn:back}];
+  const rows=show.map(s=>'<span style="--tone:'+QCOL[ITEM[eq[s]].q]+'">'+cvs('data-it="'+eq[s]+'"',24)+itName(eq[s])+'</span>').join('');
+  const h=khPlateBeside(khPlateFig('wear',cvs('id="khFitSaved"',150,206),saved?saved.name:'身上这套'),'<label class="khFName">方案名<input id="khFitName" maxlength="8" value="'+esc(saved?.name||KH_FIT_NAMES[i])+'"></label>'+
+    '<div class="khFPlanNote">'+(khFitBranch(saved)?clsN(CH.cls)+'预设。覆盖后改记你现在的装备、主修和技能栏。':(saved?'覆盖时记下现在的装备':'记下现在的 '+show.length+' 件装备')+'、主修和技能栏。')+'</div>'+
+    '<div class="ktSilk khFSaved">'+(rows||'<span class="dim">空</span>')+'</div>');
+  const back=()=>khFitChooser(),buttons=[];
   const name=()=>$('#khFitName').value.trim().slice(0,8)||KH_FIT_NAMES[i];
   if(saved){
     buttons.push({t:'改名',fn:()=>{saved.name=name();saveGame();back()}});
-    buttons.push({t:'移除方案',fn:()=>popup('移除方案','<div class="note">移除「'+esc(saved.name)+'」的搭配记录，保留全部装备。</div>',[
-      {t:'取消',fn:()=>khFitEdit(i)},{t:'确认移除',fn:()=>{CH.khFits[i]=null;saveGame();back()}}])});
+    buttons.push({t:'移除方案',fn:()=>{
+      KhPlate.page('移除方案',{bg:'wear',cap:saved.name,seal:'移除'},khPlateOn(cvs('id="khFitGone"',150,176),'plHost')+
+        '<div class="note">移除「'+esc(saved.name)+'」的搭配记录，保留全部装备。</div>',[
+        {t:'确认移除',fn:()=>{CH.khFits[i]=null;saveGame();back()}},{t:'取消',fn:()=>khFitEdit(i)}]);
+      khFitPlanLook($('#khFitGone'),i)
+    }});
   }
-  buttons.push({t:saved?'覆盖为当前':'保存',big:!saved,fn:()=>{
+  buttons[saved?'push':'unshift']({t:saved?'覆盖为当前':'保存',big:!saved,fn:()=>{
     if(!khFitSave(CH,i,name())){sfx('fail');khFitChooser('身上没有装备可以保存。');return}
     saveGame();sfx('loot');khFitChooser('已保存「'+CH.khFits[i].name+'」。')
-  }});
-  popup(saved?'管理方案':'保存方案',h,buttons)
+  }},{t:'取消',fn:back});
+  popup(saved?'管理方案':'保存方案',h,buttons);
+  if(saved)khFitPlanLook($('#khFitSaved'),i);
+  else{const cv=$('#khFitSaved');if(cv?.getContext)khFitPortrait(cv,heroLook(CH))}
 }
 function khFitBind(B,scope=B){
   const owner=CH,bag=MENU_TAB==='bag',scene=G;
@@ -395,9 +405,9 @@ function khFitBind(B,scope=B){
           if(CH.eq[part]===current.id&&khUnequip(CH,part)){uiShow('menu');update()}
           else khFitNotice('背包已满或尚未脱战。')
         };
-        if(current.legend&&!khSealed(current)||bonus)popup('卸下装备','<div class="note">卸下 '+itName(current.id)+' 后，<span class="bad">'+
-          (bonus?'「'+set.name+'」'+bonus.n+' 件效果将失效。':'传说特效将失效。')+'</span></div>',[
-          {t:'取消',fn:khFitBack},{t:'确认卸下',fn:off}
+        if(current.legend&&!khSealed(current)||bonus)KhPlate.page('卸下装备',{bg:'wear',it:current.id,cap:SLOT_N[current.slot]||'行头',seal:'卸下'},'卸下 '+itName(current.id)+' 后，<span class="bad">'+
+          (bonus?'「'+set.name+'」'+bonus.n+' 件效果将失效。':'传说特效将失效。')+'</span>',[
+          {t:'确认卸下',big:1,fn:off},{t:'取消',fn:khFitBack}
         ]);else off();
         break
       }
@@ -408,14 +418,14 @@ function khFitBind(B,scope=B){
         const items=junk(),total=items.reduce((sum,x)=>sum+ITEM[x].price,0);
         if(!items.length)return redraw();
         let pending=true;
-        popup('卖掉杂物','<div class="note">出售 '+items.length+' 件杂物，获得 '+total+' 金币。<br>换装方案保护的装备会保留，出售后无法买回。</div>',[
-          {t:'取消',fn:()=>{pending=false;khFitBack()}},
-          {t:'确认出售',fn:()=>{
+        KhPlate.page('卖掉杂物',{bg:'stone',it:items,cap:'一并卖掉',seal:'出售'},'<div class="note">出售 '+items.length+' 件杂物。换装方案保护的装备会保留，出售后无法买回。</div><div class="plLine">获得<em>'+num(total)+' 金币</em></div>',[
+          {t:'确认出售',big:1,fn:()=>{
             if(!pending||CH!==owner||G!==scene||SCREEN!=='pop')return;
             pending=false;
             if(junk().join('|')!==items.join('|'))return khFitNotice('背包有变化，请重新检查杂物。');
             sellJunk(CH);uiShow('menu');update('coin')
-          }}
+          }},
+          {t:'取消',fn:()=>{pending=false;khFitBack()}}
         ]);
         break
       }
@@ -428,15 +438,15 @@ function khFitBind(B,scope=B){
           if(CH.bag[i]!==id||khFitSelected().i!==i||!sellAt(CH,i,true))return khFitNotice('物品已变动或受保护。');
           uiShow('menu');update('coin')
         };
-        if(it.q>=3||it.effect||it.khRare)popup('出售装备','<div class="note">确定以 '+it.price+' 金币出售「'+itName(id)+'」？出售后无法买回。</div>',[
-          {t:'取消',fn:()=>{pending=false;khFitBack()}},{t:'确认出售',fn:sell}
+        if(it.q>=3||it.effect||it.khRare)KhPlate.page('出售装备',{bg:'shop',it:id,cap:'出售',seal:'出售'},'<div class="note">卖掉「'+itName(id)+'」？出售后无法买回。</div><div class="plLine">获得<em>'+num(it.price)+' 金币</em></div>',[
+          {t:'确认出售',big:1,fn:sell},{t:'取消',fn:()=>{pending=false;khFitBack()}}
         ]);else sell();
         break
       }
       case 'wear':{
         const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
-        if(loss||old?.legend&&!khSealed(old))popup('确认换装','<div class="note">'+(old?'换下 '+itName(old.id)+'，':'')+'穿上 '+itName(id)+'。<br><span class="bad">'+(loss||'原传说装备的特效将失效。')+'</span></div>',[
-          {t:'取消',fn:khFitBack},{t:'确认更换',big:true,fn:take}
+        if(loss||old?.legend&&!khSealed(old))KhPlate.page('确认换装',{bg:'wear',it:old?[old.id,id]:id,cap:'换上',seal:'换装'},(old?'换下 '+itName(old.id)+'，':'')+'穿上 '+itName(id)+'。<br><span class="bad">'+(loss||'原传说装备的特效将失效。')+'</span>',[
+          {t:'确认更换',big:true,fn:take},{t:'取消',fn:khFitBack}
         ]);else take();
         break
       }

@@ -35,13 +35,19 @@ function kcRender(){
   $('.kh-local').hidden=!!KC.review;
   $('.kc-line').hidden=!!KC.review;
 }
+// 不走 popup() 的一页纸小窗，返回整块 HTML。按钮自己接，第一颗是朱漆的，只有一颗时用木牌。
+function khPlateBox(title,p,html,btns){
+  return '<div class="ktBox">'+KhPlate.pic(p)+KhPlate.seal(p.seal)+'<div class="ktTitle">'+esc(title)+'</div><div class="ktBody scroll"><div class="note">'+html+'</div></div><div class="ktRow">'+
+    btns.map((t,i)=>'<button type="button" class="'+(!i&&btns.length>1?'ktRed':'ktPlank')+'">'+esc(t)+'</button>').join('')+'</div></div>';
+}
+// 盖在当前界面上，不换页。放进 #ui 里，竖拿手机时跟着游戏一起转。
 function kcCover(id,content){
   if(!document.body||!document.createElement)return;
   const cover=document.createElement('div');
   cover.id=id;cover.className='kc-cover';
   cover.setAttribute('role','dialog');cover.setAttribute('aria-modal','true');
-  cover.innerHTML='<div>'+content+'</div>';
-  document.body.appendChild(cover);return cover;
+  cover.innerHTML=content;
+  (document.getElementById?.('ui')||document.body).appendChild(cover);return cover;
 }
 function kcPrompt(){
   if(!KC.prompt||document.hidden||kcScene()||KH_AUTO_BUSY||khWorking||KC.review||KC.checking||KC.leaving||
@@ -49,8 +55,8 @@ function kcPrompt(){
   const old=KC.upgrade&&!KC.block;
   if(!old&&!KC.block){KC.prompt=false;return}
   const el=kcCover('kh-cloud-conflict',old?
-    '<b>这一页是旧版</b><p>另一台设备用新版存过进度，这一页读不了，云同步已暂停。接着玩的进度只留在这台设备。</p><button class="btn">换上新版</button> <button class="btn">先接着玩</button>':
-    '<b>云存档需要核对</b><p>同步已暂停。云端可能保留了旧进度，请核对角色和装备后再选。</p><button class="btn">比较进度</button> <button class="btn">先接着玩</button>');
+    khPlateBox('这一页是旧版',{bg:'mirror',cap:'换上新版',seal:'新版'},'另一台设备用新版存过进度，这一页读不了，云同步已暂停。接着玩的进度只留在这台设备。',['换上新版','先接着玩']):
+    khPlateBox('云存档需要核对',{bg:'mirror',cap:'两处进度',seal:'核对'},'同步已暂停。云端可能保留了旧进度，请核对角色和装备后再选。',['比较进度','先接着玩']));
   if(!el)return;
   KC.prompt=false;
   const [main,stay]=el.querySelectorAll('button');
@@ -79,7 +85,7 @@ async function kcBeforeResume(resume,wait=3000){
   KC.onResume=resume;
   if(KC.checking)return;
   KC.checking=true;
-  const el=kcCover('kh-cloud-check','正在看另一台有没有新进度…');
+  const el=kcCover('kh-cloud-check','<div class="ktFrame kcWait">正在看另一台有没有新进度…</div>');
   let timer;
   try{
     const check=async()=>{

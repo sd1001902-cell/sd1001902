@@ -66,12 +66,9 @@ function khOtherSave(){
   if(!khLostFocus)return false;
   if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.body&&!document.hidden&&!document.getElementById('kh-tab-conflict')){
     PAUSED=true;
-    const cover=document.createElement('div');
-    cover.id='kh-tab-conflict';
-    cover.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:9999;background:#0a0806cf;pointer-events:auto';
-    cover.innerHTML='<div style="background:#221d17;border:1px solid #856c43;padding:22px;max-width:min(84vw,380px);text-align:center;color:#ede0c1"><b>另一个页面已保存新进度</b><p style="line-height:1.6;font-size:14px">这个页面已暂停写入。你可以回到另一个页面继续，或在这里读取最新存档。</p><button class="btn">读取最新存档</button></div>';
+    const cover=kcCover('kh-tab-conflict',khPlateBox('另一个页面已保存新进度',{bg:'mirror',cap:'另一页',seal:'提醒'},
+      '这个页面已暂停写入。你可以回到另一个页面继续，或在这里读取最新存档。',['读取最新存档']));
     cover.querySelector('button').onclick=()=>location.reload();
-    document.body.appendChild(cover);
   }
   return true;
 }

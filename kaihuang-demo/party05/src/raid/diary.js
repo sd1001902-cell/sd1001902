@@ -244,54 +244,72 @@ const khRaidDiary = (() => {
   }
   // 弹窗复用游戏现成的按钮、画布和竖向滚动；没有常驻的 DOM 或计时器。
   const css = `<style>
-  #s-pop .pop:has(.kr-root){width:min(680px,100%)}
-  .kr-root{width:100%;font-size:13px;color:#d8cfbd;line-height:1.4;letter-spacing:0;font-variant-numeric:tabular-nums}
-  .kr-root small{font-size:11.5px;color:#b8ab96}
+  #s-pop .pop:has(.kr-book){width:min(730px,100%)}
+  .kr-root{width:100%;font-size:14px;color:#d8cfbd;line-height:1.4;letter-spacing:0;font-variant-numeric:tabular-nums}
+  .kr-root small{font-size:12.5px;color:#c3b59c}
   .kr-root strong{color:#ebd8a0;font-weight:600}
-  .kr-root em{font-style:normal;color:#ed9b7b}
-  .kr-root .kr-name{font:600 17px var(--serif);color:#f1dfb3;letter-spacing:1px}
-  .kr-head,.kr-title,.kr-root .kr-log div,.kr-meter,.kr-root .kr-pick{display:flex;align-items:center;gap:8px}
-  .kr-root .kr-head{gap:12px;padding:0 3px 5px}
+  .kr-root em{font-style:normal;color:#ff9f7c}
+  .kr-root .kr-name{font:700 18px var(--serif);color:#ffe3a6;letter-spacing:1px}
+  .kr-head,.kr-title,.kr-root .kr-log div,.kr-root .kr-pick{display:flex;align-items:center;gap:8px}
+  .kr-root .kr-head{gap:12px}
+  .kr-root>.note.dim{margin-top:2px;font:600 13px/1.4 var(--serif)}
   .kr-head>div{flex:1;min-width:0}
   .kr-title{justify-content:space-between}
-  .kr-head canvas{border:1px solid #574331;border-radius:3px;background:#201c17}
-  .kr-track{height:6px;background:#100d0b;outline:1px solid #453825;margin:5px 1px 4px}
-  .kr-track i{display:block;height:100%;background:linear-gradient(90deg,#782a1e,#ce6543)}
-  .kr-meter{gap:0;justify-content:space-around;padding:5px 0;border-top:1px solid #473d2e;border-bottom:1px solid #473d2e;background:#110e0b85;margin:3px 0 5px;font-size:12px}
-  .kr-meter b{margin-left:4px;color:#eac88a;font-size:13px}
-  .kr-log{margin:3px 0}
+  .kr-head canvas{flex:none;border:1px solid #b58c54;border-radius:4px;background:radial-gradient(circle at 50% 60%,#6b4a30,#1c140e);box-shadow:0 0 0 1px #140c07}
+  .kr-track{height:9px;overflow:hidden;border:1px solid #6b4f30;border-radius:5px;background:#100d0b;margin:5px 0 4px}
+  .kr-track i{display:block;height:100%;background:linear-gradient(#e07a52,#8e2a1c)}
+  .kr-meter{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:5px;margin:6px 0 3px}
+  .kr-meter>span{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:4px;padding:3px 4px 3px 5px;border:1px solid #6b5334;border-radius:4px;background:#0f0b0899;font:600 12px/1.35 var(--serif);color:#c9b996;white-space:nowrap}
+  .kr-meter canvas{grid-row:span 2}
+  .kr-meter b{color:#ffd98e;font:700 15px/1.25 var(--serif)}
+  .kr-log{position:relative;margin:4px 0;padding-left:2px}
   .kr-log div{min-height:22px;overflow-wrap:anywhere}
-  .kr-log .kr-top span{color:#ffce8a;font-weight:600}
-  .kr-log time{flex:none;width:41px;color:#b49a70;text-align:right;font-size:12px}
-  .kr-log div:after{content:'';flex:1;border-bottom:1px dotted #493827}
-  .kr-book{display:grid;grid-template-columns:26% minmax(0,1fr);gap:13px}
-  .kr-modes{display:flex;border:1px solid #645235;border-radius:4px;overflow:hidden;background:#15120e}
-  .kr-modes button{flex:1;height:30px;color:#cabb9f;font-weight:600}
-  .kr-modes button[aria-pressed="true"]{color:#ffe4a4;background:#514125}
-  .kr-modes [data-kr-mode="heroic"][aria-pressed="true"]{color:#ffd2a8;background:#6b3323}
-  .kr-pick{width:100%;height:29px;border-bottom:1px solid #392f25;text-align:left;padding:0 5px;color:#c9bca4;white-space:nowrap}
+  .kr-log time{position:relative;flex:none;width:58px;color:#cfae74;font:600 13px var(--num)}
+  .kr-log time:after{content:'';position:absolute;right:6px;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:#a8814d;box-shadow:0 0 0 2px #2a1e14}
+  .kr-log time:before{content:'';position:absolute;right:9px;top:-8px;bottom:-8px;width:1px;background:#8a6a4066}
+  .kr-log .kr-top span{color:#ffce8a;font-weight:700}
+  .kr-log .kr-top time:after{background:#e8583a;box-shadow:0 0 0 2px #2a1e14,0 0 8px #ff7a50}
+  .kr-book{display:grid;grid-template-columns:182px minmax(0,1fr);gap:12px}
+  .kr-modes{display:flex;border:1px solid #8a6a40;border-radius:4px;overflow:hidden;background:#15120e;margin-bottom:4px}
+  .kr-modes button{flex:1;height:32px;color:#cabb9f;font:600 14px var(--serif)}
+  .kr-modes button[aria-pressed="true"]{color:#ffe4a4;background:var(--kt-plank)}
+  .kr-modes [data-kr-mode="heroic"][aria-pressed="true"]{color:#ffe0b0;background:var(--kt-lacquer)}
+  .kr-pick{width:100%;height:30px;border-bottom:1px solid #4a3a28;text-align:left;padding:0 7px 0 2px;color:#d8c9ab;font:600 14px var(--serif);white-space:nowrap}
+  .kr-pick canvas{flex:none;margin:-1px 0}
   .kr-pick span{flex:1;text-overflow:ellipsis;overflow:hidden}
-  .kr-pick[aria-pressed="true"]{background:linear-gradient(90deg,#553823,#2d2419);box-shadow:inset 2px 0 #d3a257;color:#f3deab}
-  .kr-book article{min-width:0}
-  .kr-book .kr-log{font-size:12px}
+  .kr-pick[aria-pressed="true"]{background:linear-gradient(90deg,#7a4a26,#33261a);box-shadow:inset 0 0 0 1px #d8a95c;color:#ffe6b0}
+  .kr-book article{min-width:0;padding:10px 16px;font:600 14px/1.5 var(--serif);color:var(--kt-ink)}
+  .kr-book article :is(small,.kr-note){font-size:13px;color:var(--kt-soft)}
+  .kr-book article strong{color:var(--kt-title)}
+  .kr-book article em{color:#b0301e}
+  .kr-book article .kr-name{font-size:20px;color:var(--kt-title)}
+  .kr-book article .kr-head{padding-bottom:6px;border-bottom:1px solid #9a5f2c66}
+  .kr-book article .kr-log time{color:#8a5a30}
+  .kr-book article .kr-log time:before{background:#a87c4866}
+  .kr-book article .kr-log time:after{box-shadow:0 0 0 2px #ecd9ae}
+  .kr-book article .kr-log .kr-top span{color:#a5341f}
+  .kr-book article .kr-meter>span{color:var(--kt-soft);background:#c98a3a26;border-color:#a87c4866}
+  .kr-book article .kr-meter b{color:var(--kt-title)}
   .kr-book .kr-title{flex-wrap:wrap;gap:2px 8px}
-  .kr-book .kr-ranks{border-top:1px solid #4e4431;margin:4px 0}
-  .kr-book .kr-ranks div{display:flex;justify-content:space-between;padding:5px 4px;border-bottom:1px solid #3b3124}
-  .kr-book .kr-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;margin:8px 0}
-  .kr-roster div{display:flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere;font-size:12px;min-height:24px}
-  .kr-roster .role{flex:none;padding:2px 4px;letter-spacing:0}
+  .kr-book .kr-ranks{margin:3px 0}
+  .kr-book .kr-ranks div{display:flex;justify-content:space-between;padding:2px;border-bottom:1px solid #a87c4855}
+  .kr-book .kr-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin:8px 0}
+  .kr-roster div{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere;font-size:14px;min-height:26px;border-bottom:1px solid #a87c4844}
+  .kr-roster .role{flex:none;padding:2px 5px;font-size:12px;letter-spacing:0;color:#fbe6c4;background:#8a5a30;border-radius:3px}
+  .kr-roster .r-tank{background:#3d6290}.kr-roster .r-heal{background:#3f7a45}.kr-roster .r-dps{background:#a5432c}
   .kr-roster div span{flex:1}
-  .kr-book .kr-sum{display:flex;gap:10px;padding-top:5px}
-  .kr-book .kr-sum button{padding:5px 8px;border-bottom:1px solid #6c5634;color:#f0d091}
-  .kr-book .kr-sum button[aria-pressed="true"]{color:#f0debc;border-color:#e9b766}
-  .kr-book .kr-sum button[aria-pressed="false"]{color:#b5a58a;border-color:#4f412b}
-  .kr-book .kr-sum button:disabled{opacity:.4;pointer-events:none}
-  .kr-book .kr-note{padding:7px 4px;color:#c3b295;line-height:1.5;font-family:var(--serif)}
+  .kr-book .kr-sum{display:flex;gap:6px;padding-top:7px}
+  .kr-book .kr-sum button{padding:5px 12px;border:1px solid #a87c4880;border-radius:3px;font:600 13px var(--serif);color:#6d4a26;background:#fff3d655}
+  .kr-book .kr-sum button[aria-pressed="true"]{color:#fbe6c4;border-color:#8c2415;background:#b0301e}
+  .kr-book .kr-sum button:disabled{opacity:.45;pointer-events:none}
+  .kr-book .kr-note{padding:6px 0 0;line-height:1.6}
+  @container pop (max-width:625px){.pbWin .kr-meter{grid-template-columns:repeat(3,minmax(0,1fr))}.pbWin .kr-title{flex-wrap:wrap;gap:0 8px}}
+  @container pop (max-width:690px){.kr-book{grid-template-columns:132px minmax(0,1fr);gap:8px}.kr-pick{gap:3px;font-size:13px}.kr-pick>small:first-of-type{display:none}.kr-book article{padding:9px 11px}.kr-meter{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}}
   </style>`;
   const bar = n => '<div class="kr-track"><i style="width:'+Math.min(100,Math.max(0,Number(n)||0))+'%"></i></div>';
-  const portrait = id => cvs('data-mob="'+id+'"',70,58);
+  const portrait = (id,w=70,h=54) => cvs('data-mob="'+id+'"',w,h);
   const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s],i)=>'<div'+(!i && /一下倒了 \d+ 人/.test(s)?' class="kr-top"':'')+'><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
-  const label = (s,n) => '<span>'+esc(s)+'<b>'+esc(n)+'</b></span>';
+  const label = (s,n,icon) => '<span>'+(icon?cvs(icon,19):'')+esc(s)+'<b>'+esc(n)+'</b></span>';
   const rank = (s,n) => '<div><span>'+s+'</span><strong>'+n+'</strong></div>';
   const stats = a => '<div class="kr-title"><strong>关键时刻</strong><small>你的伤害 '+num(a.dealt)+'　治疗 '+num(a.healed)+'　承伤 '+num(a.got)+'</small></div>';
   function wipe(g) {
@@ -304,7 +322,7 @@ const khRaidDiary = (() => {
     '<div class="kr-title"><span>'+(r.retreat?'撤退':'团灭')+'时剩 <em>'+pct(r.left)+'</em></span><small>本次最低 '+pct(r.low)+'　·　'+best+'</small></div></div>' :
     '<div class="kr-title"><span class="kr-name">'+prefix+esc(r.region)+' · 遭遇战</span><strong>'+clock(r.seconds)+'</strong></div>';
     return css+'<section class="kr-root"><div class="kr-head">'+head+'</div>'+
-      '<div class="kr-meter">'+label('全团打断',r.stopped)+label('漏断',r.missed)+label('机制失误',r.hit)+label('倒下',r.dead)+label('你的职责','完成 '+r.ok+' · 失误 '+r.bad)+'</div>'+
+      '<div class="kr-meter">'+label('全团打断',r.stopped,'data-ic="kick"')+label('漏断',r.missed,'data-ic="sx_wail"')+label('机制失误',r.hit,'data-ui="zone"')+label('倒下',r.dead,'data-ui="skull"')+label('职责完成',r.ok,'data-ic="sx_guard"')+label('职责失误',r.bad,'data-ic="sx_down"')+'</div>'+
       stats(r)+moments(r,5)+note+'<div class="note dim">从「'+esc(r.region)+'」复活点继续。已经打倒的敌人不会回来。</div></section>';
   }
   function clear(g,id) {
@@ -330,7 +348,7 @@ const khRaidDiary = (() => {
     }
     if (mode==='last' && r.last) {
       const a=r.last;
-      return top+tabs+'<div class="kr-meter">'+label('第 '+a.count+' 次',point(a.seconds))+label('剩余',pct(a.left))+label('漏断',a.missed)+label('职责失误',a.bad)+'</div>'+stats(a)+moments(a,5);
+      return top+tabs+'<div class="kr-meter">'+label('第 '+a.count+' 次',point(a.seconds),'data-ui="time"')+label('剩余',pct(a.left),'data-ui="hp"')+label('漏断',a.missed,'data-ic="sx_wail"')+label('职责失误',a.bad,'data-ic="sx_down"')+'</div>'+stats(a)+moments(a,5);
     }
     return top+tabs+'<div class="kr-ranks">'+rank('首杀前最低血量',r.low!=null?'剩余 '+pct(r.low):r.firstAt===1?'首战告捷':'—')+
       rank('首次击杀',r.killed?day(r.killed):'尚未击杀')+
@@ -344,12 +362,12 @@ const khRaidDiary = (() => {
     const wipeId=G?.state==='wipe' && !!G.heroic===heroic ? G.khWipe?.id : '';
     let id = bosses.includes(selected)?selected:bosses.includes(wipeId)?wipeId:bosses.find(b=>records[b]&&!records[b].wins)||bosses.find(b=>records[b])||bosses[0];
     const n=bosses.filter(b=>records[b]?.wins).length;
-    const cards=bosses.map((m,i)=>'<button class="kr-pick" data-rboss="'+m+'" aria-pressed="'+(id===m)+'"><small>'+pad(i+1)+'</small><span>'+esc(title(m))+'</span>'+
+    const cards=bosses.map((m,i)=>'<button class="kr-pick" data-rboss="'+m+'" aria-pressed="'+(id===m)+'">'+portrait(m,34,29)+'<small>'+pad(i+1)+'</small><span>'+esc(title(m))+'</span>'+
       (records[m]?.wins?'<small style="color:#99c894">已胜</small>':records[m]?'<small style="color:#e8bd80">未破</small>':'')+'</button>').join('');
     const modes='<div class="kr-modes" role="group" aria-label="团本难度">'+
       '<button data-kr-mode="normal" aria-pressed="'+!heroic+'">普通</button>'+
       '<button data-kr-mode="heroic" aria-pressed="'+heroic+'">英雄</button></div>';
-    const html=css+'<section class="kr-root kr-book"><nav>'+modes+cards+'</nav><article id="krPanel"></article></section>';
+    const html=css+'<section class="kr-root kr-book"><nav>'+modes+cards+'</nav><article id="krPanel" class="ktLeaf"></article></section>';
     popup('开荒册 · '+(heroic?'英雄':'普通')+' · '+DUNGEON[raid].n+'　'+n+'/'+bosses.length,html,[
       ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id,heroic)})),{t:'团本挑战',fn:()=>bpHonorBook(()=>book(back,raid,heroic,id))},{t:'橙装',fn:()=>khLegendBook(()=>book(back,raid,heroic,id))},{t:'返回',fn:back}
     ]);

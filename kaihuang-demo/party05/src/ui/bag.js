@@ -245,8 +245,10 @@ const khBag=(()=>{
           redraw(showRecipe?selection('book',item.recipe):value,!showRecipe);uiShow('menu');
           if(yes)toast(ok?'已学会 '+recipeName(snap.craft,snap.craft.recipes[item.recipe]):'学习未完成，请检查库存和存储空间。')
         }
-        popup('学习图纸？','<div class="note">消耗 1 张「'+esc(item.name)+'」学会制作。<br>已消耗的图纸无法再交易。</div>',[
-          {t:'取消',fn:()=>finish(false)},{t:'确认学习',big:true,fn:()=>finish(true)}
+        const made=snap.craft.recipes[item.recipe];
+        KhPlate.page('学习图纸？',{bg:'scroll',cap:'图纸',seal:'学艺'},khPlateOn(item.icon()+icon(made),'plScroll')+
+          '<div class="note">学会制作'+recipeName(snap.craft,made)+'。用掉的图纸无法再交易。</div><div class="plLine">消耗<em>1 张'+esc(item.name)+'</em></div>',[
+          {t:'确认学习',big:true,fn:()=>finish(true)},{t:'取消',fn:()=>finish(false)}
         ])
       });
       wire(box,'[data-supply]',b=>{
@@ -269,9 +271,10 @@ const khBag=(()=>{
           toast(ok?(use?'已使用 ':'已制作 ')+recipeName(c,r)+(!use&&r.out>1?' × '+r.out:''):'未完成，请核对条件和库存。')
         }
         if(!replace)return submit();
-        popup('替换'+r.slot+'效果？','<div class="note">'+recipeName(c,replace)+'的剩余时间将清除。<br>使用'+recipeName(c,r)+'后，'+describe(r)+'</div>',[
-          {t:'取消',fn:()=>{if(once&&same()){once=false;uiShow('menu')}}},
-          {t:'确认替换',big:true,fn:submit}
+        KhPlate.page('替换'+r.slot+'效果？',{bg:khReplaceBg(r.slot),cap:r.slot,seal:'替换'},khPlateSwap(icon(replace),icon(r))+
+          '<div class="note">'+recipeName(c,replace)+'的剩余时间将清除。</div><div class="plLine"><b>'+recipeName(c,r)+'</b><em>'+describe(r)+'</em></div>',[
+          {t:'确认替换',big:true,fn:submit},
+          {t:'取消',fn:()=>{if(once&&same()){once=false;uiShow('menu')}}}
         ])
       })
     }

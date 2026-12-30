@@ -13,8 +13,20 @@ async function khCopyFaults(){
   if(!khFaults().length)return toast('还没有错误记录');
   const s=khFaultText();
   try{await navigator.clipboard.writeText(s);toast('错误记录已复制')}
-  catch{window.prompt('长按复制错误记录',s)}
+  catch{khFaultSheet(s)}
 }
+// 剪贴板不可用时，把记录摊开来手动复制。出错后也可能打开，所以用独立的盖层，不动当前界面。
+function khFaultSheet(text){
+  if(document.getElementById?.('kh-fault-text'))return;
+  const el=kcCover('kh-fault-text',khPlateBox('复制错误记录',{bg:'scroll',cap:'错误记录',seal:'记录'},
+    '长按下面的文字，全选后复制。<textarea readonly aria-label="错误记录"></textarea>',['关闭']));
+  if(!el)return;
+  const area=el.querySelector('textarea');
+  area.value=text;area.focus();area.select();
+  el.querySelector('button').onclick=()=>el.remove();
+}
+// 画下面题的地名：副本写这一段的名字，野外写地图名。
+const khPlaceName=()=>G?.stage?.n||G?.region?.n||G?.dg?.n||ZONES[G?.zone]?.n||'';
 function khPauseCard(){
   const g=G,key=++khPauseToken;
   PAUSED=true;khReleaseControls();
@@ -31,7 +43,7 @@ function khPauseCard(){
     };
     next();
   };
-  popup('已暂停','<div class="note" id="khCountdown">继续后倒数 3 秒再开打。</div>',
+  KhPlate.page('已暂停',{view:1,cap:khPlaceName(),seal:'歇息'},'<div class="note" id="khCountdown">继续后倒数 3 秒再开打。</div>',
     [{t:'继续',big:1,fn:count},{t:'设置',fn:()=>{if(ready()){khPauseToken++;openMenu('set')}}}]);
 }
 function khMarchMenu(){
@@ -39,35 +51,38 @@ function khMarchMenu(){
   if(!s)return;
   if(g.seal||g.khRegrouping||raidFighting(g))return toast('战斗或重整中，脱战后可切换推进策略');
   const back=()=>{if(g===G&&ch===CH)openMenu('set')};
-  const buttons=[],text=[];
-  if(g.heroic)text.push(khMarchGuide(g.dgId));
-  for(const [key,[title,detail]] of Object.entries(KH_MARCH_ORDER)){
-    text.push('<b>'+title+'</b>　'+detail);
-    buttons.push({t:title,big:g.landPace===key,fn:()=>{
-      if(g===G&&ch===CH&&SCREEN==='pop'){khMarchSet(ch,g.dgId,key,g);back()}
-    }});
-  }
-  text.push('本周清场 '+s.clear.size+' 组，具名精英 '+s.elite.size+'/6。清一组补 22% 法力。');
-  text.push('普通守军 '+(s.dead.size-s.elite.size)%6+'/6 掉蓝装，具名精英各掉一件专属紫装。');
-  popup(g.dg.n+' · 推进策略','<div class="note">'+text.join('<br>')+'</div>',[...buttons,{t:'返回',fn:back}]);
+  popup(g.dg.n+' · 推进策略',khPaceCards(KH_MARCH_ORDER,g.landPace)+'<div class="ktSilk pbMarch">'+
+    khPaceBar('zone','本周清场 '+s.clear.size+' 组','清一组补 22% 法力')+
+    khPaceBar('skull','具名精英 '+s.elite.size+'/6','各掉一件专属紫装',s.elite.size)+
+    khPaceBar('five','普通守军 '+(s.dead.size-s.elite.size)%6+'/6','掉蓝装',(s.dead.size-s.elite.size)%6)+
+    (g.heroic?'<p>'+khMarchGuide(g.dgId)+'</p>':'')+'</div>',[{t:'返回',fn:back}]);
+  khPaceWire(key=>{
+    if(g===G&&ch===CH&&SCREEN==='pop'){khMarchSet(ch,g.dgId,key,g);back()}
+  });
+}
+/* 三档推进策略：一档一张卡，正在用的描金。点了就换，回到设置。 */
+const KH_PACE_ART={careful:'sx_guard',standard:'army',bold:'charge'};
+const khPaceCards=(list,now)=>'<div class="pbPaces">'+Object.entries(list).map(([key,[title,detail]])=>
+  '<button data-pace="'+key+'" aria-pressed="'+(now===key)+'">'+cvs('data-ic="'+KH_PACE_ART[key]+'"',52)+'<b>'+title+'</b><span>'+detail+'</span></button>').join('')+'</div>';
+const khPaceBar=(icon,title,sub,n)=>'<div>'+cvs('data-ui="'+icon+'"',24)+'<span><b>'+title+'</b><small>'+sub+'</small></span>'+
+  (n===undefined?'':'<i class="pbPips">'+[0,1,2,3,4,5].map(i=>'<u'+(i<n?' class="on"':'')+'></u>').join('')+'</i>')+'</div>';
+function khPaceWire(pick){
+  for(const b of $$('#pbody [data-pace]'))b.onclick=()=>{sfx('click');pick(b.dataset.pace)}
 }
 function ntCourtPaceMenu(){
   const g=G,ch=CH,s=g?.courtProgress;
   if(!s)return;
   const back=()=>{if(g===G&&ch===CH)openMenu('set')};
-  const buttons=[],text=[];
-  for(const [key,[title,detail]] of Object.entries(NT_COURT_PACES)){
-    buttons.push({t:title,big:g.courtPace===key,fn:()=>{
-      if(g===G&&ch===CH&&SCREEN==='pop'){ntCourtSetPace(ch,key,g);back()}
-    }});
-    text.push('<b>'+title+'</b>　'+detail);
-  }
-  text.push('每清一组主路守军，存活队员回复 22% 法力。');
   const count=s.dead.size-s.side-s.elite.size;
-  text.push('主路普通守军 '+count%6+'/6，每 6 名掉落一件蓝装。每位具名精英掉落一件专属紫装。');
   const gate=s.clear.has('portcullis')?'王宫门卫已清。':'当前为王宫'+(g.courtMarch.bold?'侧门':'正门')+'路线，门卫接战后锁定。';
-  text.push('本周已清 '+s.clear.size+' 组，具名精英 '+s.elite.size+'/6。'+gate);
-  popup('王庭推进策略','<div class="note">'+text.join('<br>')+'</div>',[...buttons,{t:'返回',fn:back}]);
+  popup('王庭推进策略',khPaceCards(NT_COURT_PACES,g.courtPace)+'<div class="ktSilk pbMarch">'+
+    khPaceBar('zone','本周已清 '+s.clear.size+' 组','清一组主路守军，存活队员回 22% 法力')+
+    khPaceBar('skull','具名精英 '+s.elite.size+'/6','每位掉一件专属紫装',s.elite.size)+
+    khPaceBar('five','主路普通守军 '+count%6+'/6','每 6 名掉一件蓝装',count%6)+
+    '<p>'+gate+'</p></div>',[{t:'返回',fn:back}]);
+  khPaceWire(key=>{
+    if(g===G&&ch===CH&&SCREEN==='pop'){ntCourtSetPace(ch,key,g);back()}
+  });
 }
 function khAskExit(){
   const g=G;
@@ -81,7 +96,7 @@ function khAskExit(){
   const tip=g.ks?(g.ks.done?'本次秘境已经结算。':'没打完就走，这把不算。'+ksLeaveTip(g)):
     g.courtProgress||g.landProgress?'守军、精英和首领的击杀按难度保存，本周可从已开放的区域继续。':
     g.big?'已击败的首领保留本周进度。':'离开后下次要从头打。';
-  popup('离开副本？','<div class="note">'+tip+'</div>',[
+  KhPlate.page('离开副本？',{view:1,cap:khPlaceName(),seal:'归途'},tip,[
     {t:'接着打',big:1,fn:()=>{if(g===G)closeMenu()}},
     {t:'离开',fn:()=>{if(g===G)enterCity()}}
   ]);
@@ -90,12 +105,18 @@ function khResetPrompt(){
   const ch=CH;
   if(!canSetSkills()||!khPathRoleOK('reset')||!talSpent(ch))return;
   const back=()=>{buildMenu();uiShow('menu')};
-  popup('重置天赋？','<div class="note">花费 '+respecCost(ch)+' 金返还 '+talSpent(ch)+' 点天赋，相关技能会从技能栏移除。</div>',[
+  KhPlate.page('重置天赋？',{bg:'altar',look:KhPlate.me(),cap:'洗去所学',seal:'洗点'},'<div class="note">返还 '+talSpent(ch)+' 点天赋，相关技能会从技能栏移除。</div><div class="plLine">花费<em>'+num(respecCost(ch))+' 金</em></div>',[
     {t:'不洗了',big:1,fn:back},{t:'洗点',fn:()=>{
       if(ch===CH&&canSetSkills()&&khPathRoleOK('reset')&&talReset(ch)){KH_TAL_BACK=null;sfx('coin');saveGame();if(G)syncHero()}
       back();
     }}]);
 }
+// 选角页上还没有当前角色。纸页左边那幅画按存档里的装备重画成指定的人。
+function khPlateHero(ch){
+  const cv=$('#pbody')?.querySelector?.('.plHero canvas');
+  if(cv?.getContext)paintPortrait(cv,khDressPreview(ch,heroLook(ch)));
+}
+const khPlateLook=ch=>ch.cls+'|'+ch.race+'|'+ch.fac;
 function khBackToSlots(){buildTitle();uiShow('title')}
 function khSlotInfo(c){return esc(c.name)+' · '+c.lv+' 级 · 装等 '+Number(charStats(c).il||0).toFixed(1)}
 function khAskDelete(){
@@ -106,8 +127,10 @@ function khAskDelete(){
     if(!holding)return;
     holding=false;token++;b.textContent='按住 1.5 秒删除';b.classList.remove('armed');
   };
-  popup('删除角色？','<div class="note">'+khSlotInfo(c)+'<br>删除会同步到云端。本机保留 7 天，可在选角页找回。</div>',
+  KhPlate.page('删除角色？',{bg:'arch-'+c.fac,look:khPlateLook(c),cap:c.name,seal:'别离'},
+    '<div class="note"><b>'+khSlotInfo(c)+'</b><br>删除会同步到云端。本机保留 7 天，可在选角页找回。</div>',
     [{t:'保留角色',big:1,fn:()=>{if(!busy){stop();khBackToSlots()}}},{t:'按住 1.5 秒删除',fn:()=>{}}]);
+  khPlateHero(c);
   const b=$('#pbtns').lastElementChild;
   // 离开页面中断长按，回来不能接着删。
   b.onblur=stop;
@@ -153,8 +176,9 @@ async function khRestoreButton(){
     b.onclick=()=>{
       if(!fits())return toast('角色栏已满，请先腾出一个空位');
       const raw=khDiskRaw;
-      popup('找回角色','<div class="note">'+khSlotInfo(ch)+'<br>删除于 '+new Date(row.t).toLocaleString('zh-CN')+'</div>',
-        [{t:'取消',fn:khBackToSlots},{t:'找回',big:1,fn:async()=>{
+      KhPlate.page('找回角色',{bg:'arch-'+ch.fac,look:khPlateLook(ch),cap:ch.name,seal:'归来'},
+        '<div class="note"><b>'+khSlotInfo(ch)+'</b><br>删除于 '+new Date(row.t).toLocaleString('zh-CN')+'</div>',
+        [{t:'找回',big:1,fn:async()=>{
           try{
             if(khOtherSave()||khDiskRaw!==raw||KC.leaving||!fits()||SAVE.chars.some(c=>c.id===ch.id))throw Error();
             const draft=JSON.parse(JSON.stringify(SAVE));draft.chars.push(ch);
@@ -163,7 +187,8 @@ async function khRestoreButton(){
             if(!saveGame()){SAVE.chars.pop();throw Error()}
             khBackToSlots();toast('角色已找回');await khArchiveRemove(row.k).catch(()=>{});
           }catch{khBackToSlots();toast('当前存档无法合并，角色备份已保留')}
-        }}]);
+        }},{t:'取消',fn:khBackToSlots}]);
+      khPlateHero(ch);
     };
   }catch{/* 隐私模式可能无法访问本机备份。 */}
 }

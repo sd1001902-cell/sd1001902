@@ -96,9 +96,9 @@ function khStashOpen(back) {
     const room=Math.max(0,khBagCap(ch)-ch.bag.length);
     const rows=list.map((r,i)=>{
       const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||ch.khFinds?.[r.id]?.source||'旧藏';
-      return '<div class="khl-sell">'+cvs('data-it="'+it.id+'"',36)+'<div>'+itName(it.id)+'　<small class="dim">装等 '+it.il+'</small>'+
-        '<br><span class="dim">'+esc(foe)+(r.kills?' · 第 '+r.kills+' 次击杀':'')+(r.roll?'　'+KH_CHOICE[r.choice]+' '+r.roll+' 点':'')+'</span></div>'+
-        '<button class="btn sm" data-stash="'+i+'"'+(room?'':' disabled')+'>领取</button></div>';
+      return '<div class="ktSilk khKeep" style="--tone:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',42)+'<div><b>'+itName(it.id)+'</b><small>装等 '+it.il+'</small>'+
+        '<span>'+esc(foe)+(r.kills?' · 第 '+r.kills+' 次击杀':'')+(r.roll?'　'+KH_CHOICE[r.choice]+' '+r.roll+' 点':'')+'</span></div>'+
+        '<button class="ktPlank" data-stash="'+i+'"'+(room?'':' disabled')+'>领取</button></div>';
     }).join('');
     const take=entries=>{
       if(CH!==ch)return;
@@ -107,12 +107,13 @@ function khStashOpen(back) {
       if(!n)return;
       saveGame();sfx('loot');toast('已收下 '+n+' 件装备');draw();
     };
-    const actions=[{t:'返回背包',fn:back}];
+    const actions=[];
     // 按钮闭包绑定实际物品，同一页连点不能领到下一件。
     const order=list.slice();
     if(room>0&&list.length>1)actions.push({t:'领取 '+Math.min(list.length,room)+' 件',big:1,fn:()=>take(order.slice(0,room))});
-    popup('待领取 · '+list.length,khLootStyle()+'<div class="khl"><div class="khl-hint">'+
-      (room>0?'背包剩余 '+room+' 格，可选择领取。':'请先返回背包腾出空位。')+'　这里的装备会一直为你保留。</div>'+rows+'</div>',actions);
+    actions.push({t:'返回背包',fn:back});
+    popup('待领取 · '+list.length,khPlateBeside({bg:'stone',cap:'替你收着'},'<div class="khKeepTip">'+
+      (room>0?'背包剩余 '+room+' 格，可选择领取。':'<b class="bad">请先返回背包腾出空位。</b>')+'这里的装备会一直为你保留。</div>'+rows),actions);
     for(const b of $('#pbody').querySelectorAll('[data-stash]')){
       const row=order[+b.dataset.stash];b.onclick=()=>take([row]);
     }
@@ -296,13 +297,13 @@ function khFiveLootSummary(five){
       if(r.claim==='hold')held++;
       const out=r.claim==='hold'?'背包待领取':r.claim==='bag'?'已入包':
         esc(r.who)+' '+KH_CHOICE[r.winChoice]+' '+r.winPoints+' 点获得';
-      return '<div>'+itName(r.id)+'　'+KH_CHOICE[r.choice]+' '+r.points+' 点　'+out+'</div>';
+      return '<div class="pbRoll">'+cvs('data-it="'+r.id+'"',22)+itName(r.id)+'<span>'+KH_CHOICE[r.choice]+' '+r.points+' 点</span><span>'+out+'</span></div>';
     });
     if(q.mount)lines.push('<div class="gold">坐骑入藏 · '+esc(KH_MOUNTS[q.mount].n)+'</div>');
     if(q.plan)lines.push('<div class="ok">已收取 · '+esc(q.plan)+' ×1</div>');
-    return '<b class="gold">'+esc(q.title)+'</b>'+lines.join('');
+    return '<section><b>'+esc(q.title)+'</b>'+lines.join('')+'</section>';
   });
-  return '<details class="note" style="line-height:1.6"><summary style="cursor:pointer;padding:5px 0">自动掷点 · 入包 '+bag+' 件'+
+  return '<details class="pbRolls"><summary>自动掷点 · 入包 '+bag+' 件'+
     (held?' · 待领取 '+held+' 件':'')+'　查看明细</summary>'+rows.join('')+'</details>';
 }
 function khRunLoot(done,boss) {
@@ -367,6 +368,8 @@ function khRunLoot(done,boss) {
       retry(finish);return;
     }
     page++;khLootUnsaved.delete(q);box?.classList.remove('khLootBox');
+    // 这一趟到手的装备，结算窗摆图标用，不进存档。
+    if(G?.kind==='dungeon')G.khGains=[...(G.khGains||[]),...q.rolls.filter(r=>r.won&&!r.sold&&r.claim!=='guild').map(r=>r.id)];
     if(G?.five?.loot===q){
       delete G.five.loot;
       if(auto)khFiveReceipts(G.five,q);

@@ -480,12 +480,8 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #soc-card .pc{max-height:94%;max-width:94%;overflow:auto;touch-action:pan-x pan-y}
 #soc-card .kh-invite-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:8px}
 #soc-card .kh-invite-actions .btn{margin:0!important;min-height:32px;letter-spacing:.5px}
-#soc-card .kh-invite-actions .join,#kh-invite .join{color:#ffde99;border-color:#937042;background:linear-gradient(#533c21,#322718)}
-#kh-invite{position:absolute;z-index:45;inset:0;pointer-events:auto;background:#060607b8;display:grid;place-content:center;text-align:center}
-#kh-invite>div{width:310px;border:1px solid #86673d;border-radius:5px;padding:16px;background:linear-gradient(#2e271e,#131110);box-shadow:0 8px 30px #0008}
-#kh-invite b{font:700 18px var(--serif);letter-spacing:1px;color:#f4d49a}
-#kh-invite p{margin:10px 0 16px;line-height:1.6;color:#e5d9c0}
-#kh-invite .btn{min-width:106px;min-height:34px;margin:0 4px}
+#soc-card .kh-invite-actions .join{color:#ffde99;border-color:#937042;background:linear-gradient(#533c21,#322718)}
+#kh-invite{position:absolute;z-index:45;inset:0;pointer-events:auto;background:#060607b8;display:flex;align-items:center;justify-content:center}
 #s-meet .ms-record .kh-ms-join{margin-left:auto;flex:none;font:12px var(--serif);height:24px;min-width:64px;padding:0 5px;color:#ffdf9c;background:#372b1b;border:1px solid #785732;border-radius:3px}
 </style>`);
 function khInviteAsk(m,after,q){
@@ -494,12 +490,19 @@ function khInviteAsk(m,after,q){
   const newGuild=status.code==='new', allowed=['invite','apply'].includes(status.code);
   const panel=document.createElement('div');panel.id='kh-invite';
   const prev=$('#kh-invite');if(prev)prev.remove();
-  const box=document.createElement('div'),head=document.createElement('b'),body=document.createElement('p');
+  const make=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;return e};
+  const box=make('div','ktBox'),head=make('div','ktTitle'),page=make('div','ktBody'),body=make('p','note'),row=make('div','ktRow');
+  // 朱漆的主按钮排在最前，取消留在最后。
   const button=(text,fn,ok=false)=>{
-    const b=document.createElement('button');b.type='button';b.className='btn'+(ok?' join':'');b.textContent=text;
-    b.onclick=fn;box.appendChild(b);return b;
+    const b=make('button',ok?'ktRed':'ktPlank');b.type='button';b.textContent=text;
+    b.onclick=fn;if(ok)row.prepend(b);else row.appendChild(b);return b;
   };
-  panel.appendChild(box);box.appendChild(head);box.appendChild(body);
+  const lv=m.lv??(status.p?socLv(SAVE.soc,status.p,socNow()):LV_CAP),pic={bg:'hall',cap:m.n,seal:'入会'};
+  if(CLS[m.c]&&RACE[m.r])pic.look=khLookOf({...m,f:ch.fac},lv);
+  box.innerHTML=KhPlate.pic(pic)+KhPlate.seal(pic.seal);
+  page.appendChild(body);
+  for(const e of [head,page,row])box.appendChild(e);
+  panel.appendChild(box);
   const close=()=>panel.remove();
   panel.onclick=e=>{if(e.target===panel)close()};
   head.textContent=m.n+' · '+clsN(m.c);
@@ -524,6 +527,9 @@ function khInviteAsk(m,after,q){
     },true);
   }
   $('#ui').appendChild(panel);
+  paintIcons(panel);
+  const cv=m.eq&&panel.querySelector('.plHero canvas');      // 集合石和队里的人，按手上这一身画
+  if(cv)paintLook(cv,KH_FUSION.companion(WEAR.look(m.c,m.r,ch.fac,m.eq),m.n),false);
 }
 function khInviteCard(e,p){
   const host=e.querySelector('.pc')?.lastElementChild;if(!host)return;

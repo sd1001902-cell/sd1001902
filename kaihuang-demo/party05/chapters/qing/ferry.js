@@ -54,7 +54,7 @@ const QFerry=(()=>{
    const p=toLog(e),b=HUD.menu;
    if(G.state!=='play'||PEND||HUD.mapBig||!b||Math.hypot(p.x-b.x,p.y-b.y)>b.r+10)return false;
    e.preventDefault();PAUSED=true;khReleaseControls();
-   popup('凶水泽 · '+G.stage.n,'<div class="note">已通过 '+G.five.done+' / 5 场。回到青岚泽后可从下一场继续，已分配的战利品保留。左侧可切换自动战斗。</div>',[
+   KhPlate.page('凶水泽 · '+G.stage.n,{view:1,cap:G.stage.n,seal:'歇脚'},'<div class="plLine">已通过<em>'+G.five.done+' / 5 场</em></div><div class="note">回到青岚泽后可从下一场继续，已分配的战利品保留。左侧可切换自动战斗。</div>',[
      {t:'继续战斗',big:1,fn:()=>{PAUSED=false;ACC=0;uiShow('')}},
      {t:'角色与背包',fn:()=>openMenu('bag')},
      {t:'回青岚泽',fn:leave}
@@ -63,7 +63,8 @@ const QFerry=(()=>{
  }
  function result(){
    PAUSED=true;QL.save();sfx('win');const time=G.ferryStart+G.t;
-   popup('凶水泽 · 九婴伏诛','<div class="note ok">全队五人走出了凶水潭。耗时 '+Math.floor(time/60)+' 分 '+Math.floor(time%60)+' 秒，通关奖励 40 金币。</div>'+khFiveLootSummary(G.five)+khMeterReport(G),[{t:'回青岚泽',big:1,fn:leave}],'win')
+   KhPlate.page('凶水泽 · 九婴伏诛',{bg:'dg-xiong',mob:raidBosses('xiong').pop(),cap:'九婴伏诛',seal:'通关'},'<div class="note ok">全队五人走出了凶水潭。</div><div class="plLine">耗时 '+Math.floor(time/60)+' 分 '+Math.floor(time%60)+' 秒<em>+40 金币</em></div>'+
+     pbGains(G.khGains)+khFiveLootSummary(G.five)+khMeterReport(G),[{t:'回青岚泽',big:1,fn:leave}],'win')
  }
  return {active,enter,checkpoint,menu,result,leave}
 })();

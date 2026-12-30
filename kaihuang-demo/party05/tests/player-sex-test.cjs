@@ -88,13 +88,13 @@ async function run(){
   await login(i);
   assert.equal(SCREEN,'pop');assert.equal(CH,null);assert.equal(G,null);
   const buttons=$('#pbtns').children;
-  assert.deepEqual(Array.from(buttons,b=>b.textContent),['返回','选男性','选女性']);
+  assert.deepEqual(Array.from(buttons,b=>b.textContent),['选男性','选女性','返回']);
   return buttons;
  };
  now+=8*3600e3;
  reload();
  const before=localStorage.getItem(SAVE_KEY),memory=JSON.stringify(SAVE);
- (await choose(2))[0].onclick();await flush();
+ (await choose(2))[2].onclick();await flush();
  assert.equal(SCREEN,'title');assert.equal(CH,null);
  assert.equal(JSON.stringify(SAVE),memory,'返回不改角色及选中记录');
  assert.equal(localStorage.getItem(SAVE_KEY),before,'返回不写盘');
@@ -102,12 +102,12 @@ async function run(){
  const buttons=await choose(2),write=localStorage.setItem;
  try{
   localStorage.setItem=()=>{throw Error('空间不足')};
-  buttons[1].onclick();await flush();
+  buttons[0].onclick();await flush();
  }finally{localStorage.setItem=write}
  assert.equal(SCREEN,'pop');assert.equal(CH,null);assert.equal(G,null);
  assert.equal(JSON.stringify(SAVE),memory,'写入失败应回滚补选结果，保留原先角色和时间');
  assert.equal(localStorage.getItem(SAVE_KEY),before,'写入失败不覆盖磁盘档');
- $('#pbtns').children[2].onclick();await flush();
+ $('#pbtns').children[1].onclick();await flush();
  assert.equal(CH.id,first.id);assert.equal(CH.sex,'female');
  assert.equal(CH.lv,15);assert.equal(CH.gold,419);assert.equal(CH.xp,23);
  assert.equal(CH.cls,first.cls);assert.equal(CH.fac,first.fac);assert.equal(CH.name,first.name);
@@ -120,7 +120,7 @@ async function run(){
  reload();await login(2);
  assert.equal(CH.id,first.id);assert.equal(CH.sex,'female');assert.notEqual(SCREEN,'pop');
  assert.equal(khRestLeft(CH),rest,'再次登录不重复结算');
- reload();(await choose(3))[1].onclick();await flush();
+ reload();(await choose(3))[0].onclick();await flush();
  assert.equal(CH.id,second.id);assert.equal(CH.sex,'male');
  assert.deepEqual(Array.from(disk().chars,c=>c.sex),['male','female','female','male']);
  console.log('通过 · 旧档和异常档、返回、写入失败回滚与重试、补选男女、离线结算、重读免选与跨角色隔离');

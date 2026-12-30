@@ -382,25 +382,25 @@ const MEET = (() => {
     const recent=[...(profile?.log||[]),...(p?.p.train?.gear||[]).map(v=>({...v,by:'solo'}))]
       .filter(v=>ITEM[v.id]).sort((a,b)=>b.t-a.t).slice(0,4);
     const by={roll:'掷点',gift:'赠予',auto:'出团',ks:'秘境',solo:'训练',pity:'补缺'};
-    const trail=recent.map(v=>'<li><em>'+ (Object.hasOwn(by,v.by)?by[v.by]:'换装')+'</em> '+esc(ITEM[v.id].n)+(v.stored?'（备用）':'')+' <b>'+ITEM[v.id].il+'</b></li>').join('');
+    const trail=recent.map(v=>'<li>'+cvs('data-it="'+v.id+'"',24)+'<em>'+ (Object.hasOwn(by,v.by)?by[v.by]:'换装')+'</em> <span>'+esc(ITEM[v.id].n)+(v.stored?'（备用）':'')+'</span> <b>'+ITEM[v.id].il+'</b></li>').join('');
     const counts=KH_CREW_RAIDS.map((dg,i)=>{
       const normal=khCrewCount(kit.path?.normal>>8*i&255),hero=khCrewCount(kit.path?.heroic>>8*i&255);
       const week=kit.path?.wk===weekKey(socNow()),gift=week&&!!(kit.path.gifts&1<<i);
       const n=week?khCrewCount(kit.path.kills>>8*i&255):0;
       const xp=socBosses(dg).map(id=>crewRaidXP(m,id));
-      return '<tr><th>'+DUNGEON[dg].n+'</th><td>'+normal+'/8</td><td>'+hero+'/8</td><td>'+
+      return '<tr><th><i class="plPic pl-dg-'+dg+'"></i>'+DUNGEON[dg].n+'</th><td>'+normal+'/8</td><td>'+hero+'/8</td><td>'+
         (xp.reduce((x,y)=>x+y,0)/xp.length).toFixed(1)+'/12</td><td>'+(gift?'已补':n>=4?'待缺件':n+'/4')+'</td></tr>';
     }).join('');
     const best=p&&!p.key&&!p.p.khHost&&ksOn()?ksPeep(SAVE.soc,p.p)?.best:0;
-    return '<div class="ms-mask"><div class="ms-story" role="dialog" aria-label="队友成长"><header><b>'+
+    return '<div class="ms-mask"><div class="ktFrame ms-story" role="dialog" aria-label="队友成长"><header><b>'+
       esc(m.n)+' · '+specName(m)+'</b><span>装等 '+kit.il+'　同行 '+(Number.isSafeInteger(h.n)&&h.n>0?h.n:0)+' 场</span>'+
-      button(ks?'kscancel':'modal','','返回','btn')+'</header><div class="ms-ledger"><section>'+
+      button(ks?'kscancel':'modal','','返回','btn')+'</header><div class="ms-ledger"><span class="ktPic plPic pl-'+KhPlate.side('hall')+'">'+face(q,m,true)+'</span><section class="ktSilk">'+
       '<b>当前配装</b><p>'+esc(khSuitActive(gear)||'散件')+'</p><p>橙装'+(khBotOrangeTag({...m,...kit},lv)||' · 未激活')+'</p>'+
       '<p>备装 '+(profile?.reserve?.length||0)+' 件　操作 '+Math.round((m.x??.58)*100)+'/100</p>'+
       '<p>满级五人通关 '+a.runs+' 次　秘境限时最高 '+(a.best?a.best+' 层':'暂无')+(best?'　世界记录 '+best+' 层':'')+'</p>'+
-      '</section><section><b>近期收获</b><ul>'+(trail||'<li>尚无换装记录</li>')+'</ul></section></div>'+
-      '<table><thead><tr><th>团本</th><th>普通</th><th>英雄</th><th>同行熟练均值</th><th>本周补缺</th></tr></thead><tbody>'+counts+
-      '</tbody></table><small>每周每个团本击败 4 位不同首领，可补 1 件已打过部位的普通套装。普通与英雄共用一次机会。</small>'+
+      '</section><section class="ktSilk"><b>近期收获</b><ul>'+(trail||'<li>尚无换装记录</li>')+'</ul></section></div>'+
+      '<div class="ktSilk ms-raids"><table><thead><tr><th>团本</th><th>普通</th><th>英雄</th><th>同行熟练均值</th><th>本周补缺</th></tr></thead><tbody>'+counts+
+      '</tbody></table></div><small>每周每个团本击败 4 位不同首领，可补 1 件已打过部位的普通套装。普通与英雄共用一次机会。</small>'+
       '<small>满级后累计通关 5 次五人本或秘境解锁核心橙。击败天倾墟八王升二阶，另需击败 4 位不同的英雄首领升三阶。</small>'+
       '<small>已有核心橙且击败永夜王庭八王解锁通用橙。限时 12 层或击败 8 位不同的英雄首领升二阶，限时 15 层并击败 8 位不同的英雄首领升三阶。</small>'+
       '<small>随队秘境独立掉落机会　超时 40% · 限时 75% · +2 为 85% · +3 必定。连续未提升 '+a.dry+'/3，满后下次有提升时必得。</small></div></div>';
@@ -436,36 +436,40 @@ const MEET = (() => {
       [false,true].map(h=>'<button data-ms-act="difficulty" data-v="'+(h?'heroic':'normal')+'" aria-pressed="'+(h===q.heroic)+'" class="'+(h===q.heroic?'ms-on':'')+'">'+(h?'英雄':'普通')+'</button>').join('')+'</div>';
   }
 /* @include raid/keystone-roster.js */
+  // 三种推进各挂一枚图标，底下是这座团本的实景。
+  const paceArt=(dg,key)=>'<i class="plPic pl-dg-'+dg+'">'+cvs('data-ui="'+({careful:'arm',bold:'pow'}[key]||'five')+'" data-col="#ffe2a0"',30)+'</i>';
   function overlay(q){
     if(!q.modal)return '';
     if(q.modal==='marchPace'&&KH_MARCH_ITEMS[q.id]){
       const pace=ntCourtPace(CH.khMarch?.[q.id]),s=raidWeek(CH,q.heroic).khMarch?.[q.id];
       const choices=Object.entries(KH_MARCH_ORDER).map(([key,[title,detail]])=>
-        button('marchPace',key,'<b>'+(key===pace?'✓ ':'')+title+'</b><span>'+detail+'</span>',key===pace?'ms-on':'')).join('');
-      return '<div class="ms-mask"><div class="ms-story"><header><b>'+DUNGEON[q.id].n+' · 推进策略</b><span>'+
+        button('marchPace',key,paceArt(q.id,key)+'<b>'+(key===pace?'✓ ':'')+title+'</b><span>'+detail+'</span>',key===pace?'ms-on':'')).join('');
+      return '<div class="ms-mask"><div class="ktFrame ms-story"><header><b>'+DUNGEON[q.id].n+' · 推进策略</b><span>'+
         (q.heroic?'英雄':'普通')+' · 清场 '+(s?.clear?.length||0)+' 组 · 具名精英 '+(s?.elite?.length||0)+'/6</span>'+
         button('modal','','返回','btn')+'</header><div class="ms-grid ms-court">'+choices+'</div>'+
-        '<small>清完一组补 22% 法力。每 6 名普通守军掉一件蓝装，每名具名精英掉专属紫装。背包满时转待领。</small>'+
+        '<div class="ktSilk ms-notes"><small>清完一组补 22% 法力。每 6 名普通守军掉一件蓝装，每名具名精英掉专属紫装。背包满时转待领。</small>'+
         (q.heroic?'<small>'+khMarchGuide(q.id)+'</small>':'')+
-        '<small>普通与英雄分别记录，每周一重置。进本后可在脱战时切换。</small></div></div>';
+        '<small>普通与英雄分别记录，每周一重置。进本后可在脱战时切换。</small></div></div></div>';
     }
     if(q.modal==='courtPace'&&q.id==='night'){
       const pace=ntCourtPace(CH.ntCourtPace),s=raidWeek(CH,q.heroic).ntCourt;
       const choices=Object.entries(NT_COURT_PACES).map(([key,[title,detail]])=>
-        button('courtPace',key,'<b>'+(key===pace?'✓ ':'')+title+'</b><span>'+detail+'</span>',key===pace?'ms-on':'')).join('');
-      return '<div class="ms-mask"><div class="ms-story"><header><b>王庭推进策略</b><span>'+
+        button('courtPace',key,paceArt('night',key)+'<b>'+(key===pace?'✓ ':'')+title+'</b><span>'+detail+'</span>',key===pace?'ms-on':'')).join('');
+      return '<div class="ms-mask"><div class="ktFrame ms-story"><header><b>王庭推进策略</b><span>'+
         (q.heroic?'英雄':'普通')+' · 已清 '+(Array.isArray(s?.clear)?s.clear.length:0)+' 组 · 具名精英 '+(Array.isArray(s?.elite)?s.elite.length:0)+'/6</span>'+
         button('modal','','返回','btn')+'</header><div class="ms-grid ms-court">'+choices+'</div>'+
-        '<small>主路清一组回复 22% 法力。普通守军每 6 名掉蓝装，具名精英各有一件紫装。满包转待领。</small>'+
-        '<small>普通和英雄分别记录，每周一重置。进入王庭后可在设置中切换，门卫接战后锁定路线。</small></div></div>';
+        '<div class="ktSilk ms-notes"><small>主路清一组回复 22% 法力。普通守军每 6 名掉蓝装，具名精英各有一件紫装。满包转待领。</small>'+
+        '<small>普通和英雄分别记录，每周一重置。进入王庭后可在设置中切换，门卫接战后锁定路线。</small></div></div></div>';
     }
     if(q.modal==='journey')return journey(q,q.pick||q.B[q.slot]);
     const dg=q.modal==='dg';
     const list=dg?DG_LIST.filter(id=>!!DUNGEON[id].raid===(q.kind==='raid')).map(id=>{
       const d=DUNGEON[id],why=locked(id,q.heroic);
-      return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small>',id===q.id?'ms-on':'');
-    }):['',...CLS_ALL].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
-    return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?(q.kind==='raid'?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>五人副本</span>'):'<span>可在角色详情里调整主修</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
+      const boss=!d.raid&&d.stages.filter(s=>s.boss).pop()?.boss;
+      return button('target',id,'<i class="plPic pl-dg-'+id+'">'+(boss?cvs('data-mob="'+boss+'"',104,92):'')+'</i><span class="ms-lines"><b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' class="bad"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small></span>',id===q.id?'ms-on':'');
+    }):['',...CLS_ALL].map(c=>button('class',c,(c?cvs('data-look="'+c+'|'+khBodyRace(CH.fac)+'|'+CH.fac+'" data-bust="1"',56):'<i class="ms-all">'+cvs('data-ui="five"',34)+'</i>')+
+      '<span class="ms-lines"><b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span></span>',q.cls===c?'ms-on':''));
+    return '<div class="ms-mask"><div class="ktFrame"><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?(q.kind==='raid'?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>五人副本</span>'):'<span>可在角色详情里调整主修</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid '+(dg?'ms-dgs':'ms-jobs')+'">'+list.join('')+'</div></div></div>';
   }
   function render(q) {
     if(q.kind==='ks'){renderKs(q);return}
@@ -637,32 +641,80 @@ const MEET = (() => {
 .ms-foot button{padding:8px 13px}
 .ms-foot .big{padding:6px 25px 7px 28px}
 .ms-mask{position:absolute;inset:1px;display:grid;place-items:center;background:#090807dd;z-index:1}
-.ms-mask>div{width:min(94%,615px);padding:8px 12px 12px;border:1px solid #947341;background:linear-gradient(#30271e,#161411);box-shadow:0 8px 24px #000a}
+.ms-mask>div{box-sizing:border-box;width:min(94%,640px);padding:10px 14px 14px}
 .ms-mask header{margin-bottom:10px;gap:15px}
-.ms-mask header span{color:#c2af8a;font-size:12px}
+.ms-mask header>b{font-size:18px!important;color:#ffdf9c!important}
+.ms-mask header span{color:#d6c39b;font-size:13px}
 .ms-mask header button{margin-left:auto}
+.ms-frame .ms-mask header .btn{min-height:36px;padding:7px 14px;font-size:14px;color:#ebdab9;border-color:#796044;border-radius:4px;background:var(--kt-plank)}
+.ms-frame .ms-mask .ms-mode button{height:36px;min-width:52px;border-radius:4px}
+.ms-mask .plPic{background-size:cover;background-position:50% 12%}
 .ms-frame .ms-tale{flex:none;height:25px;font-size:12px;border:1px solid #8a7046;padding:0 7px;color:#fbd184;background:#392c19;border-radius:3px}
 .ms-frame .ms-story{max-height:96%;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;text-align:left}
-.ms-story header{position:sticky;top:-8px;background:#30271e;padding:4px 0;border-bottom:1px solid #785c32}
+.ms-mask .ms-story:before{display:none}
+.ms-story header{position:sticky;top:-10px;z-index:3;margin-inline:-4px;background:linear-gradient(#33271d,#2a2119);padding:6px 4px;border-bottom:1px solid #947349}
 .ms-story header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ms-story header button{flex:none}
-.ms-ledger{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
-.ms-ledger section{background:#13121096;padding:8px 10px;border-left:2px solid #927446;min-width:0}
-.ms-ledger b,.ms-story th{font:600 13px var(--serif);color:#e9c991}
-.ms-ledger ul,.ms-ledger p{margin:4px 0 0;padding:0;font:12px/1.4 var(--serif);color:#dfd5c1}
-.ms-ledger li{list-style:none;line-height:1.7}
-.ms-ledger em{color:#94caac;font-style:normal}
-.ms-story table{width:100%;border-collapse:collapse;margin:8px 0;color:#f1e3ca;font:12px var(--num)}
-.ms-story :is(td,th){padding:4px 2px;text-align:center;border-bottom:1px solid #594a36}
-.ms-story small{display:block;font:12px/1.55 var(--serif);color:#c1b49c;margin-top:4px}
+.ms-ledger{display:grid;grid-template-columns:116px minmax(0,1.1fr) minmax(0,1fr);gap:10px}
+.ms-ledger .ktPic{position:relative;inset:auto;width:auto;min-height:132px;display:flex;align-items:flex-end;justify-content:center;background-position:50% 70%}
+.ms-ledger .ktPic canvas{position:relative;inset:auto;max-width:none;width:112px!important;height:121px!important;object-fit:contain;filter:drop-shadow(0 4px 5px #000a)}
+.ms-ledger section{padding:9px 12px;min-width:0}
+.ms-ledger b,.ms-story th{font:600 14px var(--serif);color:#f0cf95}
+.ms-ledger ul,.ms-ledger p{margin:5px 0 0;padding:0;font:13px/1.45 var(--serif);color:#eadfc8}
+.ms-ledger li{list-style:none;display:flex;align-items:center;gap:5px;min-height:27px;border-bottom:1px solid #6b53354d}
+.ms-ledger li:last-child{border:0}
+.ms-ledger li canvas{flex:none}
+.ms-ledger li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-ledger li b{margin-left:auto}
+.ms-ledger em{flex:none;color:#94d0ae;font-style:normal}
+.ms-raids{margin:10px 0 4px;padding:2px 10px}
+.ms-story table{width:100%;border-collapse:collapse;color:#f1e3ca;font:13px var(--num)}
+.ms-story :is(td,th){padding:5px 2px;text-align:center;border-bottom:1px solid #594a36}
+.ms-story tr:last-child :is(td,th){border-bottom:0}
+.ms-story thead th{color:#c9b083;font-size:13px}
+.ms-story :is(th):first-child{text-align:left}
+.ms-story th i{display:inline-block;vertical-align:middle;width:52px;height:26px;margin-right:9px;border:1px solid #8a6236;border-radius:3px}
+.ms-story small{display:block;font:13px/1.55 var(--serif);color:#d2c4a8;margin-top:4px}
+.ms-notes{margin-top:9px;padding:5px 12px 9px}
 
 .ms-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .ms-grid button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;height:78px}
 .ms-grid b{font-size:14px}
 .ms-grid span{font-size:12px}
 .ms-grid small{color:#8fc892;font-size:11px}
-.ms-court button{height:auto;min-height:84px;white-space:normal;padding:7px}
-.ms-court span{line-height:1.45}
+.ms-mask .ms-grid button{border:1px solid #7a5c38;border-radius:5px;background:var(--kt-silk);box-shadow:0 2px 5px #0007}
+.ms-mask .ms-grid .ms-on{border-color:#ffd27c!important;box-shadow:0 0 0 1px #ffd27c,0 0 12px #e0a04a66!important;background:linear-gradient(#5c4429,#2c2015)!important}
+.ms-grid.ms-court{gap:10px}
+.ms-court button{height:auto;min-height:84px;justify-content:flex-start;white-space:normal;padding:0 0 10px}
+.ms-court button>i{display:grid;place-items:center;width:100%;height:46px;border-bottom:1px solid #8a6236;box-shadow:inset 0 0 0 40px #120a0657}
+.ms-court i canvas{border-radius:50%;background:#1a110bd9;box-shadow:0 0 0 1px #c99a57,0 2px 6px #000;padding:5px}
+.ms-court b{margin-top:5px;font-size:16px}
+.ms-court span{padding:0 10px;font-size:13px;line-height:1.5;color:#e2d5ba}
+/* 副本卡：实景铺满，字压在下边 */
+.ms-dgs button{position:relative;height:118px;padding:0;overflow:hidden}
+.ms-dgs button:first-child:nth-last-child(3),.ms-dgs button:first-child:nth-last-child(3)~button{height:168px}
+.ms-dgs button>i{position:absolute;inset:0}
+.ms-dgs i canvas{position:absolute;right:0;bottom:22px;filter:drop-shadow(0 3px 4px #000)}
+.ms-dgs .ms-lines{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:20px 8px 7px 11px;display:grid;justify-items:start;gap:1px;text-align:left;text-shadow:0 1px 2px #000;background:linear-gradient(transparent,#120a06d9 38%,#120a06f0)}
+.ms-dgs b{font-size:16px}
+.ms-dgs .ms-lines span,.ms-dgs small{font-size:13px;white-space:normal;color:#eadfc8}
+.ms-dgs small{color:#a6dba6}.ms-dgs small.bad{color:#ffab92}
+.ms-grid.ms-jobs{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.ms-jobs button{flex-direction:row;justify-content:flex-start;gap:7px;height:88px;padding:0 6px}
+.ms-jobs button>:is(canvas,.ms-all){flex:none;width:52px!important;height:52px!important;border:1px solid #8a6236;border-radius:4px;background:radial-gradient(#5f4c33,#1d1610)}
+.ms-jobs .ms-all{display:grid;place-items:center}
+.ms-jobs .ms-lines{min-width:0;display:grid;gap:3px;text-align:left;white-space:normal;line-height:1.35}
+.ms-jobs .ms-lines span{font-size:13px}
+.ms-jobs b{font-size:15px;letter-spacing:0}
+.ms-frame .ms-mask .ms-grid small{font-size:13px}
+.ks-pick button{height:104px;gap:5px}
+.ks-pick:has(>button:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.ks-pick:has(>button:only-child){grid-template-columns:minmax(0,1fr)}
+.ks-pick b{font-size:16px}.ks-pick small{font-size:13px}
+.ks-faces{display:flex;gap:3px;justify-content:center}
+.ks-faces canvas{width:40px!important;height:40px!important;border:1px solid #8a6236;border-radius:50%;background:radial-gradient(#655437,#241d13)}
+#ui .ks-kick>.ktRow>.ktPlank{flex:1 1 0}
+.ks-kick .ms-hero{max-width:none;width:140px!important;height:152px!important}
 .ks-tabs button:last-child{flex:1.64}
 .ks-frame .ms-kshead>div>span span{display:inline}
 .ks-frame .ks-bio{gap:4px!important}
@@ -722,6 +774,8 @@ const MEET = (() => {
   .ms-bar .ms-dg{font-size:14px;gap:5px;padding:5px}
   .ms-list .ms-face{width:25px!important;height:25px!important}
   .ms-row small,.ms-ten small,.ms-list .ms-row small{font-size:11px}
+  .ms-jobs button{gap:5px;padding:0 4px}
+  .ms-jobs button>:is(canvas,.ms-all){width:42px!important;height:42px!important}
   .ms-filter button{font-size:11px;padding:0 1px}
   .ms-gear{gap:1px}
   .ms-gear span{width:20px;height:20px}

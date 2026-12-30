@@ -80,7 +80,11 @@ function trial(){
   popup=(title,html,buttons)=>{menu={title,html,buttons}};
   ntCourtPaceMenu();popup=oldPopup;
   assert.equal(menu.title,'王庭推进策略');assert.match(menu.html,/本周已清 1 组/);
-  assert.deepEqual(menu.buttons.map(b=>b.t),['谨慎','标准','激进','返回']);
+  // 三档是窗里的三张卡，正在用的那张描金。
+  assert.deepEqual([...menu.html.matchAll(/data-pace="(\w+)" aria-pressed="(\w+)"/g)].map(m=>m[1]+' '+m[2]),
+    Object.keys(NT_COURT_PACES).map(k=>k+' '+(G.courtPace===k)));
+  for(const [name] of Object.values(NT_COURT_PACES))assert(menu.html.includes('<b>'+name+'</b>'));
+  assert.deepEqual(menu.buttons.map(b=>b.t),['返回']);
   G=null;loadGame();enterDungeon('night');
   assert.equal(group(G,'checkpoint').length,0);
   assert.equal(group(G,'tower').length,1);

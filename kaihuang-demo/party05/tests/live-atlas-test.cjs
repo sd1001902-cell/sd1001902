@@ -191,7 +191,7 @@ function play(){
     }
     assert.ok(k.saved);assert.equal(payout(CH),once);assert.equal(payout(loaded()),once);
     assert.ok(!ksRunBook().run,'结算存档成功后应移除本局断线标记');
-    assert.match(modal.html,/镇压 100%/);assert.ok(modal.title.includes(ksDgN(id)));
+    assert.match(modal.html,/镇压<\/small><b>100%/);assert.ok(modal.title.includes(ksDgN(id)));
     const home=button('回城'),next=button('下一把');
     if(full){home();next();home();assert.equal(payout(CH),once)}
     else{

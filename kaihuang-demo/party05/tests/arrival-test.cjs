@@ -22,10 +22,23 @@ async function run(){
  assert(khMountOwned(CH,'deer'));
  enterCity();await flush();assert(Capital.active());
  assert(!CH.khReturnNote);
- let requested=false;
- window.confirm=msg=>{assert(msg.includes(KH_RELAY)&&msg.includes('全部角色'));requested=true;return false};
- await khCreateOffer();assert(requested);assert(!khOffering);
- delete window.confirm;assert.equal(khConfirmTransfer(),false);
+ // 换机码先在游戏里的小窗说明中转站和范围。没点同意不发，点了同意才发一次，开不出小窗就按没同意算。
+ let asked=0,answer=0,sent=0;
+ const cover=kcCover,post=khPost,pack=khPackSave,keys=khKeys,seal=khSealSave,code=khNewCode,find=document.getElementById;
+ khPackSave=async()=>'';khKeys=async()=>({});khSealSave=async()=>'';khNewCode=()=>'0123456789ABCDEF';
+ document.getElementById=()=>null;
+ kcCover=(id,html)=>{
+   assert(html.includes(KH_RELAY)&&html.includes('全部角色'));asked++;
+   assert(html.indexOf('同意发送')<html.indexOf('>取消<'));
+   const buttons=[{},{}];
+   Promise.resolve().then(()=>buttons[answer].onclick());
+   return {querySelectorAll:()=>buttons,remove(){}}
+ };
+ khPost=async kind=>{assert.equal(kind,'put');sent++;return {expires:Date.now()+1800000}};
+ answer=1;await khCreateOffer();assert.equal(asked,1);assert.equal(sent,0);assert(!khOffering);
+ answer=0;await khCreateOffer();assert.equal(asked,2);assert.equal(sent,1);assert(khOffering);khOffering=null;
+ kcCover=()=>{};assert.equal(await khConfirmTransfer(),false);
+ kcCover=cover;khPost=post;khPackSave=pack;khKeys=keys;khSealSave=seal;khNewCode=code;document.getElementById=find;
  const idx=SAVE.cur;
  pickChar(idx);assert.equal(CH.khStash.length,gear);assert.equal(CH.gold,gold);
  const id=CH.khStash[0].id,c=JSON.parse(JSON.stringify(SAVE));

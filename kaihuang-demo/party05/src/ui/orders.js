@@ -4,6 +4,7 @@ const KH_ORDER_KEYS=[
   ['focus','集火','#ffad87'],['gather','集合','#75eed8'],['spread','分散','#92d6ff'],
   ['guard','团减','#f8dc95'],['hold','留爆发','#dcb3ff'],['burst','爆发','#ff9679']
 ];
+const KH_ORDER_ART={focus:'tx_h1b',gather:'tx_p13',spread:'tx_h39',guard:'sx_guard',hold:'tx_p22',burst:'m_ignite'};
 function khWheelLayout(g){
   // 指挥位置固定。减员时撤退仍使用左侧旗帜。
   const R=LW-SAFE.r,x=R-233,y=161-Math.max(0,SAFE.b-7);
@@ -99,17 +100,33 @@ function khDrawOrders(c,g){
   c.save();
   if(a?.move?.key==='gather')khOrderMark(c,g,a.move,'集合','#75eed8');
   if(a?.focus&&g.byId[a.focus.id]?.alive)khOrderMark(c,g,g.byId[a.focus.id],'集火','#ffad87');
-  function box(o,width,height,label,col,active){
-    rr(c,o.x-width/2,o.y-height/2,width,height,8);
-    c.fillStyle=active?'#64482b':'rgba(23,22,27,.94)';c.fill();
-    c.lineWidth=active?2:1;c.strokeStyle=active?'#fff0c1':col;c.stroke();
-    txt(c,label,o.x,o.y+5,'700 14px '+FONT,col,'center',2);
+  // 乌木牌铜边，跟小窗的按钮一个料子。按着的那块换成朱漆。
+  function box(o,width,height,label,col,active,face){
+    const x=o.x-width/2,y=o.y-height/2,wood=c.createLinearGradient(0,y,0,y+height);
+    for(const [k,v] of active?[[0,'#a5532d'],[.75,'#772919'],[1,'#843a23']]:[[0,'#4a3a2b'],[.72,'#241b15'],[1,'#36281d']])wood.addColorStop(k,v);
+    rr(c,x-1.5,y-1.5,width+3,height+3,6);c.fillStyle='rgba(12,8,6,.92)';c.fill();
+    rr(c,x,y,width,height,5);c.fillStyle=wood;c.fill();
+    c.lineWidth=active?2:1.2;c.strokeStyle=active?'#ffe2a0':'#b58c54';c.stroke();
+    c.beginPath();c.moveTo(x+5,y+1.6);c.lineTo(x+width-5,y+1.6);c.lineWidth=1;c.strokeStyle='rgba(255,241,190,.2)';c.stroke();
+    if(!face){txt(c,label,o.x,o.y+5,'700 14px '+FONT,col,'center',2);return}
+    const icon=KH_ORDER_ART[o.key],iy=y+13.5;
+    if(icon)drawSkillTile(c,icon,o.x,iy,.86,'#e8d8ac');
+    else{
+      // 撤令画一个叉。
+      c.beginPath();c.arc(o.x,iy,10.5,0,TAU);c.fillStyle='#3a1812';c.fill();c.lineWidth=1.3;c.strokeStyle='#e8d8ac';c.stroke();
+      c.beginPath();for(const k of [-1,1]){c.moveTo(o.x-4.6*k,iy-4.6);c.lineTo(o.x+4.6*k,iy+4.6)}
+      c.lineCap='round';c.lineWidth=3.4;c.strokeStyle='#ff9a80';c.stroke();
+    }
+    txt(c,label,o.x,y+height-5,'700 13px '+FONT,active?'#fff2cc':col,'center',2.4);
   }
   box(b,76,34,w?'取消':'指挥','#f2d08e',!!w||!!parts.length);
   if(w&&!w.pick){
+    const silk=c.createRadialGradient(l.x,l.y,20,l.x,l.y,96);
+    silk.addColorStop(0,'rgba(46,34,25,.9)');silk.addColorStop(1,'rgba(16,12,10,.82)');
     c.beginPath();c.arc(l.x,l.y,96,0,TAU);
-    c.fillStyle='rgba(15,13,19,.8)';c.fill();c.strokeStyle='#c69b61';c.lineWidth=1;c.stroke();
-    for(const k of l.keys)box(k,64,38,k.label,k.color,k.key===w.hover);
+    c.fillStyle=silk;c.fill();c.strokeStyle='#1a100a';c.lineWidth=4;c.stroke();c.strokeStyle='#b58c54';c.lineWidth=1.6;c.stroke();
+    c.beginPath();c.arc(l.x,l.y,91,0,TAU);c.strokeStyle='rgba(181,140,84,.35)';c.lineWidth=1;c.stroke();
+    for(const k of l.keys)box(k,66,42,k.label,k.color,k.key===w.hover,true);
   }else{
     const cells=khTacticCells(g);
     for(const o of cells)if(o.pick)khTacticDraw(c,g,o);

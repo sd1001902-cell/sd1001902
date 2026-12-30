@@ -126,6 +126,7 @@ function socFace(s, lv) {
   const n = Object.keys(SOCU.face); if (n.length > 400) SOCU.face = {}; return SOCU.face[key] = cv;
 }
 function paintFaces(root) { for (const cv of root.querySelectorAll('canvas[data-sf]')) { const [s, lv] = cv.dataset.sf.split('|').map(Number), g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); if (s <= -2) { drawSocIcon(g, s === -3 ? 'guild' : 'chat', cv.width / 2, cv.height / 2, cv.width / 30, '#e8c860'); continue } g.drawImage(socFace(s, lv), 0, 0, cv.width, cv.height) } }
+const khLookOf=(p,lv)=>p.c+'|'+p.r+'|'+p.f+'|b'+lv+':'+esc(p.n);      // 别的玩家的立绘，跟资料卡上画的是同一身
 const socFaceCv = (s, lv, w) => '<canvas data-sf="' + s + '|' + (lv || 1) + '" width="' + w * 2 + '" height="' + w * 2 + '" style="width:' + w + 'px;height:' + w + 'px"></canvas>';
 /* ================= 一条消息怎么显示 ================= */
 function socWho(m) { const W = SAVE.soc; if (m.s === -1) return { n: CH ? CH.name : '你', lv: CH ? CH.lv : 1 }; if (m.s === -2) return { n: '系统', lv: 0 }; const p = W.P[m.s]; return p ? { n: p.n, lv: socLv(W, p, m.t), p } : { n: '？', lv: 1 } }
@@ -390,8 +391,8 @@ function socCard(i) {
       const screen=SCREEN,ch=CH,g=ch.guild;
       const refresh=()=>{if(CH!==ch||G)return;uiShow(screen);if(screen==='soc')buildSoc();else if(screen==='city')buildCity()};
       e.classList.remove('on');
-      popup('请他离会','确认请 '+esc(p.n)+' 离开公会？14 天内他不会重新入会。好友和聊天记录保留。',[
-        {t:'取消',fn:refresh},{t:'确认离会',fn:()=>{if(CH===ch&&g===ch.guild&&khGuildDismiss(g,p))toast(p.n+' 已离会');refresh()}}]);
+      KhPlate.page('请他离会',{bg:'hall',look:khLookOf(p,lv),cap:p.n,seal:'离会'},'确认请 '+esc(p.n)+' 离开公会？14 天内他不会重新入会。好友和聊天记录保留。',[
+        {t:'确认离会',fn:()=>{if(CH===ch&&g===ch.guild&&khGuildDismiss(g,p))toast(p.n+' 已离会');refresh()}},{t:'取消',fn:refresh}],'plEven');
     });
   }
 }

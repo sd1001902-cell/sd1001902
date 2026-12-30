@@ -36,6 +36,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .card .cs{font-size:11.5px;color:#a89f8c;margin-top:2px;text-align:center}
 #slots .card{min-height:0;padding:3px;gap:1px;container-type:inline-size;justify-content:center}
 #slots .pt{max-width:100%;min-height:0;flex-shrink:1;object-fit:contain}
+#slots :is(.cn,.cs){flex:none}      /* 格子矮的时候只缩立绘。名字带 overflow，不拦着会先被压扁 */
 #slots .cn{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0;margin-top:0;font-size:14px}
 #slots .cs{margin-top:0;line-height:1.2}
 /* 九人旧档仍可直接选中所有角色。 */
@@ -73,12 +74,12 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #csex .opt:after{content:"";width:8px;height:8px;transform:rotate(45deg);border:1px solid #796344;margin:0 6px}
 #csex .on b{color:#ffda84}
 #csex .on:after{border-color:#e9bc61;background:#f1ca71;box-shadow:inset 0 0 0 2px #48361c}
-.khSexPick{text-align:center;font-size:13px;line-height:1.55}
-.khSexPick b{font:700 15px var(--serif);color:#e9ce8f}
-.khSexPick>div{display:flex;justify-content:center;gap:12px;margin:6px 0}
-.khSexPick span{display:flex;position:relative}
-.khSexPick i{position:absolute;top:5px;left:7px;color:#edd9a4;font:700 14px var(--serif)}
-.khSexPick canvas{border:1px solid #534839;border-radius:4px;background:#201c18}
+/* 选形象：左边的画放宽，男女并排站在城门口 */
+#ui #s-pop .pop:has(.khSexPage){--pic:272px;width:min(700px,calc(100% - 20px))}
+.khSexPick{position:absolute;left:13px;top:13px;bottom:12px;width:var(--pic);display:flex;align-items:flex-end;justify-content:center;gap:4px;pointer-events:none}
+.khSexPick span{display:flex;flex-direction:column;align-items:center}
+.khSexPick canvas{filter:drop-shadow(0 4px 5px #000a)}
+.khSexPick i{margin:-6px 0 7px;padding:1px 14px;border-radius:9px;background:#140c07c9;color:#ffe2a4;font:600 14px var(--serif);letter-spacing:2px}
 .cnm{display:flex;align-items:baseline;gap:8px}.cnm b{color:#e8d8ac;font:700 15px var(--serif);letter-spacing:2px}.cnm span{color:#8a8272}
 .csk{display:flex;gap:2px;margin-top:4px}.csk span{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.csk i{font-style:normal;font-size:11px;color:#a89f8c;white-space:nowrap}.csk i.two{width:2.1em;line-height:1.1;white-space:normal;text-align:center}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;align-items:center}

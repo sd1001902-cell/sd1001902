@@ -33,14 +33,20 @@ function arenaCss() {
 #avdet{flex:0 0 auto;min-height:34px;display:flex;align-items:center;gap:8px;padding:4px 2px 7px;font-size:12px;line-height:1.45;color:#cfc6b2;text-shadow:0 1px 3px #000}
 #avdet b{color:#f0e4c4;font-family:var(--serif);letter-spacing:1px;margin-right:6px}
 #avhelp{flex:0 0 auto;width:24px;height:24px;border:1px solid #5a4f3c;border-radius:50%;background:rgba(20,18,16,.85);color:#b89a55;font:700 14px var(--serif)}
-.ares{display:flex;gap:12px;align-items:stretch;justify-content:center;min-width:520px}
-.arc{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 10px 8px;border:1px solid #3a342c;border-radius:3px;background:rgba(18,16,14,.8);font-size:11.5px;color:#a89f8c}
-.arc.w{border-color:#d8b464;box-shadow:0 0 0 1px #d8b464 inset,0 0 14px rgba(216,180,100,.25)}
-.arc canvas{border-radius:50%;background:#1c1915;box-shadow:0 0 0 1px #4a4236}.arc.w canvas{box-shadow:0 0 0 2px #ffd766,0 0 10px rgba(255,215,102,.6)}.arc.l canvas{filter:grayscale(.7) brightness(.75)}
-.arc b{font:700 14px var(--serif);letter-spacing:2px;color:#f0e4c4}
-.arc .bar{align-self:stretch;height:14px}.arc .bar b.g{background:linear-gradient(#5aa856,#3a7a38)}.arc .bar b.r{background:linear-gradient(#b8503c,#8a3426)}
+#s-pop .pop:has(.ares){width:min(640px,100%)}
+.ares{display:flex;gap:12px;align-items:stretch;justify-content:center}
+.arc{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:6px 10px 8px;border:1px solid #7a5c38;border-radius:4px;background-size:cover;background-position:50% 20%;font-size:13px;color:#d6c8ad;overflow:hidden;isolation:isolate}
+.arc:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b08064d,#0b080626 40%,#0b0806f2 78%)}
+.arc.w{border-color:#ffd27c;box-shadow:0 0 0 1px #d99a3f inset,0 0 18px #e0a04a66}
+.arc.w:before{background:radial-gradient(ellipse at 50% 44%,#ffcf6a85,transparent 58%),linear-gradient(transparent 45%,#0b0806f2 78%)}
+.arc.l{filter:saturate(.45)}.arc.l:before{background:linear-gradient(#0b0806a6,#0b080680 40%,#0b0806f5 78%)}
+.arc .ktSeal{right:9px;top:8px;width:32px;height:32px;padding:0;font-size:17px}.arc.l .ktSeal{background:#57504a;box-shadow:inset 0 0 0 1.5px #57504a,inset 0 0 0 2.5px #cfc6b2aa}
+.arc canvas.apt{margin-bottom:-2px;filter:drop-shadow(0 3px 4px #0009)}.arc.l canvas.apt{filter:grayscale(.75) brightness(.7)}
+.arc>b{font:700 17px var(--serif);letter-spacing:2px;color:#ffe9bd;text-shadow:0 1px 3px #000}
+.arc .bar{align-self:stretch;height:16px}.arc .bar u{font-size:12px;top:0}.arc .rw{font-size:14px;color:#f0dfb8}.arc .bar b.g{background:linear-gradient(#5aa856,#3a7a38)}.arc .bar b.r{background:linear-gradient(#b8503c,#8a3426)}
 .arm{flex:0 0 118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.arm .rw{font-size:14px}`;
+.arm .rw{font:600 15px var(--serif);color:#ecdcb8}
+@container pop (max-width:690px){.ares{gap:7px}.arm{flex-basis:92px}.arc canvas.apt{width:112px!important;height:98px!important}}`;
   document.head.appendChild(st);
 }
 /* —— 主城里的热点（buildCity 每次都叫一下）—— */
@@ -162,7 +168,7 @@ function arenaDown(p) {
 }
 function arenaAskQuit() {
   PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0); const O = G.arena.b;
-  popup('要认输吗', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 46) + '</div><div class="note">认输算输一场，连胜清零。</div>', [{ t: '接着打', big: 1, fn: () => { PAUSED = false; ACC = 0; uiShow('') } }, { t: '认输，回主城', fn: () => { arenaDone(CH, 'lose', G.arena.lvl); ARENA_UI.foe = null; saveGame(); enterCity() } }]);
+  KhPlate.page('要认输吗', { view: 1, cap: '对阵 ' + O.name, seal: '认输' }, '<div class="note">认输算输一场，连胜清零。</div>', [{ t: '接着打', big: 1, fn: () => { PAUSED = false; ACC = 0; uiShow('') } }, { t: '认输，回主城', fn: () => { arenaDone(CH, 'lose', G.arena.lvl); ARENA_UI.foe = null; saveGame(); enterCity() } }]);
 }
 /* 内核报上来的事（代替 metaEvents）：倒计时、开打、控制、打完 */
 function arenaMeta() {
@@ -179,13 +185,13 @@ function arenaMeta() {
 function showArenaResult() {
   const A = G.arena, P = A.a, O = A.b, res = G.result, tier = A.lvl, r = arenaDone(CH, res, tier), t = A.t, mm = Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2), nt = arenaTier(CH);
   PAUSED = true; ARENA_UI.foe = null; saveGame(); sfx(res === 'win' ? 'win' : 'lose'); if (r.gold) sfx('coin', .8);
-  const side = (u, me, cls) => { const fr = Math.max(0, u.hp / u.hpMax); return '<div class="arc ' + cls + '"><canvas class="apt" width="128" height="120" style="width:64px;height:60px"></canvas><b>' + (me ? '你' : esc(u.name)) + '</b><span>' + khSexLabel(u) + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="' + (fr > 0 ? 'g' : 'r') + '" style="width:' + (fr * 100).toFixed(1) + '%"></b><u>' + Math.ceil(fr * 100) + '%</u></span><div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="pow"', 15) + num(u.dmg) + '</span>' + (u.heal > 0 ? '<span class="rw">' + cvs('data-ui="hp" data-col="#7fe08a"', 15) + num(u.heal) + '</span>' : '') + '</div></div>' };
+  const side = (u, me, cls) => { const fr = Math.max(0, u.hp / u.hpMax); return '<div class="arc plPic pl-stage ' + cls + '">' + (cls ? '<i class="ktSeal">' + (cls === 'w' ? '胜' : '负') + '</i>' : '') + '<canvas class="apt" width="300" height="264" style="width:150px;height:132px"></canvas><b>' + (me ? '你' : esc(u.name)) + '</b><span>' + khSexLabel(u) + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="' + (fr > 0 ? 'g' : 'r') + '" style="width:' + (fr * 100).toFixed(1) + '%"></b><u>' + Math.ceil(fr * 100) + '%</u></span><div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="pow"', 15) + num(u.dmg) + '</span>' + (u.heal > 0 ? '<span class="rw">' + cvs('data-ui="hp" data-col="#7fe08a"', 15) + num(u.heal) + '</span>' : '') + '</div></div>' };
   const html = '<div class="ares">' + side(P, 1, res === 'win' ? 'w' : res === 'lose' ? 'l' : '') +
     '<div class="arm"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span>' + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '+' + r.gold + '</span>' : '') + '<span class="rw">' + cvs('data-ui="crit"', 18) + r.rec.w + ' 胜</span><span class="rw">' + cvs('data-ui="day"', 18) + r.rec.s + ' 连胜</span></div>' +
     side(O, 0, res === 'lose' ? 'w' : res === 'win' ? 'l' : '') + '</div>' +
     (A.why === 'time' ? '<div class="note dim">到时间了，按剩下的血量百分比判。</div>' : '') + (r.up ? '<div class="note ok">下一场开始，对手是「' + ARENA_AI[nt].n + '」了。</div>' : '');
   popup(res === 'win' ? '赢了' : res === 'lose' ? '输了' : '平局', html, [{ t: '再来一场', big: 1, fn: () => { arenaNewFoe(); enterArena() } }, { t: '回主城', fn: enterCity }], res === 'win' ? 'win' : res === 'lose' ? 'lose' : '');
-  const cs = $$('#pbody canvas.apt'); paintLook(cs[0], heroLook(P), true); paintLook(cs[1], heroLook(O), true);
+  const cs = $$('#pbody canvas.apt'); arenaPaint(cs[0], heroLook(P), 1); arenaPaint(cs[1], heroLook(O), -1);
 }
 /* —— 战斗画面里多出来的：地面上（对手铺的东西描红）、头顶（对手的护盾和状态、倒计时）、界面上（时间、对手的读条） —— */
 function drawArena(c, G, t) {

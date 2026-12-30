@@ -309,9 +309,10 @@
           if(!replace)return use();
           const top=list?.scrollTop||0;
           let asked=true;
-          popup('替换'+row.slot+'效果？','<div class="note">'+label(recipes[replace])+'的剩余效果将清除。<br>使用'+label(row)+'后，'+describe(row)+' · '+period(row)+'。</div>',[
-            {t:'取消',fn:()=>{if(active()&&asked){asked=false;draw('',false,top)}}},
-            {t:'确认替换',big:true,fn:()=>{if(asked){asked=false;use()}}}
+          KhPlate.page('替换'+row.slot+'效果？',{bg:khReplaceBg(row.slot),cap:row.slot,seal:'替换'},khPlateSwap(icon(recipes[replace]),icon(row))+
+            '<div class="note">'+label(recipes[replace])+'的剩余效果将清除。</div><div class="plLine"><b>'+label(row)+'</b><em>'+describe(row)+' · '+period(row)+'</em></div>',[
+            {t:'确认替换',big:true,fn:()=>{if(asked){asked=false;use()}}},
+            {t:'取消',fn:()=>{if(active()&&asked){asked=false;draw('',false,top)}}}
           ]);
           return
         }

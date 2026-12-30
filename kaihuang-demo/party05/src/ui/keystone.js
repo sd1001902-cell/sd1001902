@@ -14,34 +14,84 @@ function ksCss() {
 .ksx i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#14100c;font:700 15px var(--serif);font-style:normal;box-shadow:0 0 6px var(--c)}
 .ksx b{font:600 13px var(--serif);color:#f3e6c8;white-space:nowrap}.ksx em{font-style:normal;font-size:11.5px;color:#b8ad98;line-height:1.3}
 .ksx.off{opacity:.55}.ksx.off b::after{content:' 5层起';font-size:10px;color:#9a8e78}
-.kss{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.kss button{height:38px;font:600 13px var(--serif)}
+.kss{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+#pbody .kss button{display:flex;align-items:center;gap:7px;min-width:0;height:56px;padding:0 8px;font:600 15px var(--serif);letter-spacing:1px;color:#f0dfb8;border:1px solid #8a6a40;border-radius:4px;background:radial-gradient(circle at 26px 50%,#6b4f2e88,transparent 62%),linear-gradient(#33271c,#1d1610);box-shadow:inset 0 1px #fff1be24,0 2px 0 #0f0a07}
+#pbody .kss button canvas{flex:none;filter:drop-shadow(0 2px 2px #0009)}
+#pbody .kss button:active{border-color:#ffd27c;filter:brightness(1.2)}
+.ksPick .ktPic svg{position:absolute;left:50%;bottom:34px;width:82%;transform:translateX(-50%);filter:drop-shadow(0 5px 6px #000a)}
+.ksBox :is(.lit,.back){opacity:0}
+.ksStage{position:relative;height:172px;width:min(430px,70vw);margin:auto;overflow:hidden;border:1px solid #b58c54;border-radius:4px;background-size:cover;background-position:50% 34%;box-shadow:inset 0 0 50px 12px #0a0604e6}
+.ksStage:before{content:"";position:absolute;left:50%;top:60%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,#fff0b8aa,transparent 26%),repeating-conic-gradient(#ffe39a00 0,#ffe39aa6 5deg,#ffe39a00 10deg 18deg);-webkit-mask:radial-gradient(#000 12%,transparent 62%);mask:radial-gradient(#000 12%,transparent 62%);animation:ksRays 26s linear infinite,ksFade .5s .55s both}
+.ksStage:after{content:"";position:absolute;left:50%;top:38%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0,transparent 66%);opacity:.7;animation:ksGlow .5s .55s both}
+.ksOpen .ksBox{position:absolute;z-index:1;left:50%;bottom:4px;width:128px;margin-left:-64px;animation:ksShake .5s}
+.ksOpen .lid{transform-origin:70px 56px;animation:ksLid .16s .45s ease-in both}
+.ksOpen .back{opacity:1;transform-origin:70px 58px;animation:ksBack .3s .6s cubic-bezier(.2,1.6,.5,1) both}
+.ksOpen .lit{opacity:.95;animation:ksLit .4s .6s both}
+.ksOpen .lock{animation:ksDrop .3s .45s both}
+.ksRise{position:absolute;z-index:2;left:50%;top:6px;width:84px;height:84px;margin-left:-42px;animation:ksRise .6s .6s cubic-bezier(.2,1.3,.4,1) both}
+.ksRise canvas{filter:drop-shadow(0 4px 6px #000b)}
+@keyframes ksRays{to{transform:rotate(360deg)}}
+@keyframes ksFade{from{opacity:0}}
+@keyframes ksGlow{from{opacity:0;transform:scale(.3)}}
+@keyframes ksShake{25%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}}
+@keyframes ksLid{to{transform:scaleY(.04);opacity:0}}
+@keyframes ksBack{from{opacity:0;transform:scaleY(.05)}}
+@keyframes ksLit{from{opacity:0}}
+@keyframes ksDrop{to{opacity:0;transform:translateY(8px)}}
+@keyframes ksRise{from{opacity:0;transform:translateY(64px) scale(.3)}}
+@container pop (max-width:580px){.kss{grid-template-columns:repeat(3,1fr);gap:6px}#pbody .kss button{height:52px}}
+@media (prefers-reduced-motion:reduce){.ksStage:before,.ksStage:after,.ksOpen *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 #s-city .spot.ks-red::after,#s-city .meet-gate.ks-red::after{content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#ed4a3a;box-shadow:0 0 0 1px #ffc394}
 
-.ks-report{margin:6px auto;max-width:510px;border:1px solid #5f513c;border-radius:4px;text-align:left;font:12px/1.48 var(--serif);color:#c8b9a0;background:#141312;padding:0 10px}
+.ks-report{margin:8px 0 0;border:1px solid #7a5c38;border-radius:4px;text-align:left;font:13px/1.5 var(--serif);color:#d6c8ad;background:var(--kt-silk,#141312);padding:0 11px}
 .ks-report summary{cursor:pointer;font-weight:bold;color:#9fdbd6;line-height:2.55}
 .ks-report div{display:flex;justify-content:space-between;gap:5px;padding:3px 0;border-top:1px solid #393328}
 .ks-report b{font-weight:500;color:#f1debc}
 .ks-report p{margin:0 0 6px;color:#ffe0a0}
 .ks-report small,.ks-honors small{display:block;padding:5px 0;line-height:1.55;color:#b1a68e;font-size:11px}
+.ks-report small{font-size:12px}
+.pop:has(.ktPage) .ks-report{color:var(--kt-ink);background:#c98a3a1c;border-color:#a87c4866}
+.pop:has(.ktPage) .ks-report :is(summary,b){color:var(--kt-title)}.pop:has(.ktPage) .ks-report div{border-color:#a87c4855}
+.pop:has(.ktPage) .ks-report p{color:#8f5a08}.pop:has(.ktPage) .ks-report small{color:var(--kt-soft)}
 .ks-frame .ms-ksstat .ks-record-btn{display:flex;flex-direction:column;justify-content:center;text-align:left;min-width:88px;max-width:144px;height:38px;font:12px/1.4 var(--serif);color:#ffdb95;padding:0 6px;background:#201d18;border:1px solid #776042;border-radius:3px}
 .ks-record-btn small{display:block;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#a6d4d1;font-size:10px}
 .ms-frame .ks-honors>div{box-sizing:border-box;max-height:95%;min-height:0;display:flex;flex-direction:column;text-align:left}
 .ms-frame .ks-honors{grid-template-rows:minmax(0,1fr)}
 .ms-frame .ks-honors header span{margin-left:7px}.ks-honors .ks-scroll{overflow:auto;min-height:0;touch-action:pan-x pan-y}
-.ks-honor-row{display:grid;align-items:center;grid-template-columns:12% 24% 1fr 24%;min-height:38px;border-bottom:1px solid #53463277;font:13px var(--serif);color:#a29480}
+.ks-honors .ks-scroll{padding:1px 4px 2px 1px}
+.ks-honors .ks-scroll>small.ktSilk{padding:7px 12px}
+.ks-honors .ks-scroll>small{font-size:13px;color:#d2c4a8}
+.ks-prizes{margin:8px 0 4px;padding:0 10px}
+.ks-honor-row{display:grid;align-items:center;grid-template-columns:62px 58px 88px 1fr 104px;min-height:50px;border-bottom:1px solid #53463277;font:14px var(--serif);color:#b9ac95}
+.ks-honor-row:last-child{border-bottom:0}
+.ks-honor-row canvas{width:56px;height:46px;object-fit:contain}
+.ks-seal{justify-self:center;width:38px;height:38px;display:grid;place-content:center;box-sizing:border-box;font:700 15px/1.05 var(--serif);text-align:center;color:#fbe6c4;background:#b0301e;border-radius:4px;box-shadow:inset 0 0 0 1.5px #b0301e,inset 0 0 0 2.5px #f3d2a6cc}
+.ks-honor-row:not(.earned) :is(canvas,.ks-seal){filter:grayscale(.75) brightness(.7)}
+.ks-honor-row strong{font-size:15px}
+.ks-honors .ks-honor-row small{font-size:13px;color:#cbbb9f}
 .ks-honor-row b,.ks-honor-row small,.ks-honor-row button{text-align:center}
 .ks-honor-row.earned strong,.ks-honor-row.earned b{color:#ffd688}
 .ks-honor-row.earned span{color:#decaa8}
-.ms-frame .ks-honor-row button{font-size:12px;min-height:30px;height:30px}
-.ks-honor-hint{font:12px/1.65 var(--serif);color:#bfddd5}
-.ks-dg-best{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:5px 0 7px}
-.ks-dg-best>div{display:grid;text-align:center;padding:5px 0;background:#161715;font:11px/1.55 var(--serif);color:#b6ac92}
-.ks-dg-best b{color:#eddbb9}
-.ks-dg-best strong{color:#90d5cd}
+.ms-frame .ks-honor-row button{font-size:14px;min-height:36px;height:36px;border:1px solid #796044;border-radius:4px;color:#ebdab9;background:var(--kt-plank)}
+.ks-honor-hint{font:600 14px/1.7 var(--serif);color:#c9e6de;padding:5px 12px}
+.ks-dg-best{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
+.ks-dg-best>div{display:grid;align-content:end;text-align:center;height:104px;box-sizing:border-box;padding:0 2px 5px;border:1px solid #8a6236;border-radius:4px;font:13px/1.5 var(--serif);color:#eadfc8;text-shadow:0 1px 2px #000,0 0 3px #000;box-shadow:inset 0 -62px 34px -14px #120a06e6}
+.ks-dg-best b{color:#ffe6b4;font-size:14px}
+.ks-dg-best strong{color:#a8eae2;font-size:14px}
 @media(max-width:780px){.ks-frame .ms-ksstat .ks-record-btn{width:116px;font-size:11px}.ks-frame .ms-ksstat>span{display:none}.ks-honors header span{letter-spacing:0;font-size:11px}}
-.ksres .ks-outcome{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
+.ksres .ks-outcome{margin:-2px 0 6px;font:700 30px/1.15 var(--serif);letter-spacing:8px;text-indent:8px;color:#d8c3a4;text-align:center;text-shadow:0 2px 3px #000}
+.ksres .ks-outcome.win{color:#ffe08a;background:linear-gradient(#fff6cf 18%,#ffd268 52%,#c9822c 86%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 2px #000) drop-shadow(0 0 9px #e0952a77)}
 .ksres .ksit{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
+.ksOpen .ksit{flex-direction:column;gap:1px;margin:9px 0 0}.ksOpen .ksit b{font:700 19px var(--serif);letter-spacing:1px}.ksOpen .ksit span{font:600 14px var(--serif);color:#d8c8a6}
+.pbWin .ksit{justify-content:flex-start;gap:12px;margin:8px 0 0;padding:8px 14px;border:1px solid #a8814d;border-radius:4px;background:radial-gradient(circle at 34px 50%,color-mix(in srgb,var(--glow) 55%,transparent),transparent 74px),var(--kt-silk)}
+.pbWin .ksit b{font:700 17px var(--serif)}.pbWin .ksit span{margin-left:auto;font:600 15px var(--serif);color:#ecd9ac}
+.ksNotes{margin-top:8px;padding:3px 12px}
+.ksNotes>div{display:flex;align-items:center;gap:8px;min-height:32px;font:600 14px/1.45 var(--serif);color:#dccbaa;border-top:1px solid #7a5c3855}
+.ksNotes>div:first-child{border-top:0}.ksNotes canvas{flex:none}.ksNotes .gold{color:#ffd88c}.ksNotes .ok{color:#a5dc9a}.ksNotes .bad{color:#ff9c82}
+.pbWin .kp-party{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin-top:8px}
+.pbWin .kp-party>span{gap:6px;padding:4px 6px;border:1px solid #6b5334;border-radius:4px;background:var(--kt-silk);font-size:13px}
+.pbWin .kp-party canvas{flex:none;border-radius:50%;background:#2a2119;box-shadow:0 0 0 1px #8a6a40}
+.pbWin .kp-party>span>i{flex:1;min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ksres .ksit b,.ksres .ksit span{white-space:nowrap;writing-mode:horizontal-tb}   /* 别跟背包格子的 .it 撞名，不然装备名会竖着排 */
 .ksr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 11px var(--serif);font-style:normal;color:#14100c;background:var(--c)}
 .ksr.miss{background:transparent;color:var(--c);border:1.5px dashed var(--c)}
@@ -92,14 +142,26 @@ function ksPanel(back) {
   if (!CH) return;
   openMeetKs(back || (() => { buildCity(); uiShow('city') }));
 }
+// 宝箱。.lid 是合着的盖，.back 是掀开以后立在后面的盖里子，开箱时由样式换过去。
+const KS_CHEST_ART='<svg class="ksBox" viewBox="0 0 140 112" aria-hidden="true"><defs><linearGradient id="ksWood" x2="0" y2="1"><stop stop-color="#a8622f"/><stop offset="1" stop-color="#5e2f18"/></linearGradient><linearGradient id="ksGold" x2="0" y2="1"><stop stop-color="#ffe9a0"/><stop offset=".5" stop-color="#e0a23a"/><stop offset="1" stop-color="#8f5417"/></linearGradient></defs>'+
+  '<g stroke="#1c0f08" stroke-width="3" stroke-linejoin="round"><ellipse cx="70" cy="104" rx="56" ry="7" fill="#0007" stroke="none"/>'+
+  '<g class="back"><path d="M20 58L12 30Q14 16 32 14H108Q126 16 128 30L120 58Z" fill="url(#ksGold)"/><path d="M27 56L20 32Q22 22 35 21H105Q118 22 120 32L113 56Z" fill="#4a2412"/><path d="M42 21L45 56M98 21L95 56" stroke="#2a130a" stroke-width="2.4"/></g><path class="lit" d="M24 60Q30 40 70 38Q110 40 116 60Z" fill="#ffe9a4" stroke="none"/>'+
+  '<g class="lid"><path d="M16 54V38Q16 14 42 14H98Q124 14 124 38V54Z" fill="url(#ksWood)"/><path d="M19 34Q22 18 42 17H98Q118 18 121 34" fill="none" stroke="#d98b4a" stroke-width="2.4"/><path d="M34 15H46V54H34ZM94 15H106V54H94Z" fill="url(#ksGold)"/><path d="M16 46H124V54H16Z" fill="url(#ksGold)"/></g>'+
+  '<path d="M18 60H122L118 102H22Z" fill="url(#ksWood)"/><path d="M22 76H118M21 88H119" stroke="#4a2412" stroke-width="2"/><path d="M34 60H46L48 102H36ZM94 60H106L104 102H92Z" fill="url(#ksGold)"/><path d="M18 58H122V66H18Z" fill="url(#ksGold)"/>'+
+  '<g class="lock"><path d="M60 52H80V72Q70 82 60 72Z" fill="url(#ksGold)"/><circle cx="70" cy="62" r="4" fill="#2a130a" stroke="none"/><path d="M70 62V70" stroke="#2a130a"/></g></g></svg>';
+// 挑部位的格子用这个职业能开到的一件画部位图标。
+const ksSlotArt = s => KS_DG.flatMap(d => KS_BASE[d]).find(id => canUse(CH.cls, ITEM[id]) && khSlotBase(ITEM[id].slot) === s);
 function ksChestPick(back) {
   const c = CH.ksChest; if (!c) return ksPanel(back);
-  popup('周宝箱 · 挑一个部位', '<div class="note">待领 '+ksChests(CH).length+' 箱，最多保留最近 3 箱。先领 '+c.wk+' 那周的 ' + c.lv + ' 层，装等 ' + ksIl(ksLootLv(c.lv, false)) + '。</div><div class="kss">' + KS_CHEST_SLOTS.map(s => '<button class="btn" data-slot="' + s + '">' + SLOT_N[s] + '</button>').join('') + '</div>', [{ t: '返回', fn: () => ksPanel(back) }]);
+  ksCss();
+  popup('周宝箱 · 挑一个部位', '<div class="pbWin ksPick">' + KhPlate.pic({ bg: 'altar', cap: '待领 ' + ksChests(CH).length + ' 箱' }).replace('<figcaption>', KS_CHEST_ART + '<figcaption>') +
+    '<div class="note">先领 ' + c.wk + ' 那周的 ' + c.lv + ' 层，<b class="gold">装等 ' + ksIl(ksLootLv(c.lv, false)) + '</b>。最多保留最近 3 箱。</div><div class="kss">' + KS_CHEST_SLOTS.map(s => '<button class="btn" data-slot="' + s + '">' + cvs('data-it="' + ksSlotArt(s) + '"', 36) + '<span>' + SLOT_N[s] + '</span></button>').join('') + '</div></div>', [{ t: '返回', fn: () => ksPanel(back) }]);
   for (const b of $$('#pbody [data-slot]')) b.onclick = () => {
     if(CH.ksChest!==c)return;
     sfx('click'); const r = ksChestOpen(CH, b.dataset.slot); if (!r) { sfx('fail'); return }
     saveGame(); sfx('loot');
-    popup('周宝箱', '<div class="ksres"><div class="ksit">' + cvs('data-it="' + r.id + '"', 34) + '<b style="color:' + QCOL[ITEM[r.id].q] + '">' + ITEM[r.id].n + '</b><span>装等 ' + ITEM[r.id].il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，已放进背包的「待领取」。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
+    const it = ITEM[r.id];
+    popup('周宝箱', '<div class="ksres ksOpen" style="--glow:' + QCOL[it.q] + '"><div class="ksStage plPic pl-altar">' + KS_CHEST_ART + '<div class="ksRise">' + cvs('data-it="' + r.id + '"', 84) + '</div></div><div class="ksit"><b style="color:' + QCOL[it.q] + '">' + it.n + '</b><span>' + SLOT_N[it.slot] + ' · 装等 ' + it.il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，已放进背包的「待领取」。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
   };
 }
 
@@ -377,30 +439,27 @@ function ksShowResult() {
   if (!out) return enterCity();
   sfx(out.inTime ? 'win' : 'lose');
   const up = out.own ? (out.inTime ? '镇石升 ' + out.up + ' 层' : '超时，镇石降一层') : '用的' + (G.ks.host || '别人') + '的镇石，你的不变';
-  let html = '<div class="ksres"><div class="ks-outcome">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
-    '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + ksMMSS(out.time) + ' / ' + ksMMSS(out.limit) + '</span>' +
-    '<span class="rw">' + cvs('data-ui="skull"', 18) + (out.deaths ? '倒 ' + out.deaths + ' 次 · +' + out.deaths * KS_DEATH_S + ' 秒' : '没人倒下') + '</span>' +
-    '<span class="rw">' + cvs('data-ui="zone"', 18) + '镇压 ' + Math.min(100, Math.floor(out.sup / 100)) + '%</span></div>';
+  const row = (icon, text, cls, col) => '<div' + (cls ? ' class="' + cls + '"' : '') + '>' + cvs('data-ui="' + icon + '"' + (col ? ' data-col="' + col + '"' : ''), 20) + '<span>' + text + '</span></div>';
+  let html = '<div class="ksres pbWin">' + pbWinPic(out.dg, ksLastBoss(out.dg), ksDgN(out.dg), out.inTime ? '通关' : '超时', out.inTime) + '<div class="ks-outcome' + (out.inTime ? ' win' : '') + '">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
+    pbTiles([['time', '用时 / 限时', ksMMSS(out.time) + ' / ' + ksMMSS(out.limit), out.inTime ? '' : 'bad'], ['skull', '倒地', out.deaths ? out.deaths + ' 次 · +' + out.deaths * KS_DEATH_S + ' 秒' : '没人倒下'], ['zone', '镇压', Math.min(100, Math.floor(out.sup / 100)) + '%']]);
+  if (out.item) html += '<div class="ksit" style="--glow:' + QCOL[ITEM[out.item].q] + '">' + cvs('data-it="' + out.item + '"', 46) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，已放进背包的「待领取」。</div>' : '');
+  html += '<div class="ktSilk ksNotes">' + row('dg', up + (out.key ? ' · 现在 ' + ksDgN(out.key.dg) + ' ' + out.key.lv + ' 层' : ''), '', '#9fd8e0') + row('crit', '秘境分 ' + out.score0 + ' → ' + out.score1 + (out.best ? ' · 新纪录' : ''), 'gold');
   const unlocked=KS_MEDALS.filter(([n])=>n>out.score0&&n<=out.score1);
-  if(unlocked.length)html+='<div class="note ok">秘境碑解锁 · '+unlocked.map(x=>x[3]).join('、')+'　点集合石「秘境分」穿戴</div>';
-  if(out.rival)html+='<div class="note gold">新纪录 · 已超过 '+esc(out.rival)+'</div>';
-  if (out.item) html += '<div class="ksit">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，已放进背包的「待领取」。</div>' : '');
-  html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="dg" data-col="#9fd8e0"', 18) + up + (out.key ? ' · 现在 ' + ksDgN(out.key.dg) + ' ' + out.key.lv + ' 层' : '') + '</span>' +
-    '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + out.score0 + ' → ' + out.score1 + (out.best ? ' · 新纪录' : '') + '</span></div>';
-  if (soc && soc.carry.length) html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="char"', 18) + '带人 ' + soc.carry.length + ' 位 · 共 ' + soc.n + ' 次</span>' +
-    (soc.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '谢礼 ' + soc.gold + '</span>' : '') + (soc.fav.length ? '<span class="rw">' + esc(soc.fav.join('、')) + ' 欠你一个人情</span>' : '') + '</div>';
-  if (soc && soc.title) html += '<div class="note ok">带人通关五十次，得到称号「' + soc.title + '」。</div>';
-  if(out.crown)html+='<div class="note ok">20 层限时，获得称号「'+out.crown+'」。</div>';
-  if(out.weekShards)html+='<div class="note ok">本周首次限时达标 · 晨星碎片 +'+out.weekShards+'</div>';
-  if(out.orTrial)html+='<div class="note gold">'+esc(out.orTrial)+'</div>';
-  if (out.shard) html += '<div class="note ok">额外得到一块晨星碎片。</div>';
+  if(unlocked.length)html+=row('mark','秘境碑解锁 · '+unlocked.map(x=>x[3]).join('、')+'　点集合石「秘境分」穿戴','ok');
+  if(out.rival)html+=row('xp','新纪录 · 已超过 '+esc(out.rival),'gold');
+  if (soc && soc.carry.length) html += row('five', '带人 ' + soc.carry.length + ' 位 · 共 ' + soc.n + ' 次' + (soc.gold ? '　<b class="gold">谢礼 ' + soc.gold + ' 金币</b>' : '') + (soc.fav.length ? '　' + esc(soc.fav.join('、')) + ' 欠你一个人情' : ''));
+  if (soc && soc.title) html += row('char', '带人通关五十次，得到称号「' + soc.title + '」。', 'ok');
+  if(out.crown)html+=row('char','20 层限时，获得称号「'+out.crown+'」。','ok');
+  if(out.weekShards)html+=row('skill','本周首次限时达标 · 晨星碎片 +'+out.weekShards,'ok');
+  if(out.orTrial)html+=row('tal',esc(out.orTrial),'gold');
+  if (out.shard) html += row('skill', '额外得到一块晨星碎片。', 'ok');
   if(out.crew?.length){
     const found=out.crew.slice(0,2).map(x=>esc(x.name)+(x.pity?' · 保底 ':' ')+SLOT_N[x.slot]+' '+x.old+' → '+x.il);
-    html+='<div class="note ok">队友收获　'+found.join('　')+(out.crew.length>2?'　等 '+out.crew.length+' 人':'')+'</div>';
+    html+=row('bag','队友收获　'+found.join('　')+(out.crew.length>2?'　等 '+out.crew.length+' 人':''));
   }
+  if (out.learn) html += row('quest', '队友对这周的词缀更熟了，下次少犯错。');
+  html+='</div><div class="kp-party">'+G.party.filter(u=>u.kind==='bot').map(u=>'<span>'+cvs('data-look="'+u.cls+'|'+u.race+'|'+u.fac+'|b'+u.lv+':'+esc(u.name)+'" data-bust="1"',28,26)+'<i>'+esc(u.name)+'</i>'+khPalButton(G,u)+'</span>').join('')+'</div>';
   html+=khMeterReport(G)+ksReportView(G,false);
-  if (out.learn) html += '<div class="note">队友对这周的词缀更熟了，下次少犯错。</div>';
-  html+='<div class="kp-party">'+G.party.filter(u=>u.kind==='bot').map(u=>'<span>'+esc(u.name)+khPalButton(G,u)+'</span>').join('')+'</div>';
   const g=G, k=g.ks,ch=CH, title=ksDgN(out.dg)+' · '+out.lv+' 层';
   const buttons=[];
   if(!k.saved){
@@ -438,21 +497,25 @@ function ksLeaveTip(g) {
 function ksWipe() {
   PAUSED = true; sfx('lose');
   // 重试和放弃互斥，已处理过的旧按钮不能再把新一局送回城。
-  const show=G.tw?ksResultPopup.bind(null,G):popup;
   const k=G.ks,stone=CH?.keystone;
   const to=k.own&&stone?(k.pre?stone.lv:Math.max(KS_MIN,stone.lv-1)):k.lv;
   const abandon=to<k.lv?'放弃 · 掉到 '+to+' 层':'放弃 · 不掉层';
-  show('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。放弃的话，' + ksLeaveTip(G) + '</div>'+ksReportView(G,false), [{ t: '本区重来', big: 1, fn: khRegroup }, { t: abandon, fn: enterCity }], 'lose');
+  const body='<div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。</div><div class="plLine"><span>放弃的话</span><em>' + ksLeaveTip(G) + '</em></div>'+ksReportView(G,false);
+  const buttons=[{ t: '本区重来', big: 1, fn: khRegroup }, { t: abandon, fn: enterCity }],plate={view:1,cap:G.stage.n,seal:'败退'};
+  if(G.tw)ksResultPopup(G,'团灭',body,buttons,'lose pbFall',plate);
+  else KhPlate.page('团灭',plate,body,buttons,'lose pbFall');
 }
 
 // 弹窗重新打开、切号或进入下一局后，旧按钮全部失效。存盘失败仅重试写入。
-function ksResultPopup(g,title,body,buttons,style){
+function ksResultPopup(g,title,body,buttons,style,plate){
   const ch=CH,k=g.ks,token={};k.action=token;
-  popup(title,body,buttons.map(b=>({...b,fn:()=>{
+  const list=buttons.map(b=>({...b,fn:()=>{
     if(G!==g||CH!==ch||k.action!==token||khOtherSave())return;
     k.action=null;
     b.fn();
-  }})),style);
+  }}));
+  if(plate)KhPlate.page(title,plate,body,list,style);
+  else popup(title,body,list,style);
 }
 function ksStopFor(dest){
   const ch=CH;
@@ -501,7 +564,7 @@ function ksAgain(g){
     $('#pbody')?.replaceChildren?.();$('#pbtns')?.replaceChildren?.();
   };
   if(!changes.length)return launch();
-  ksResultPopup(g,'临时补位','<div class="note">'+changes.join('<br>')+'<br>固定队保留原阵容。</div>',[
-    {t:'去集合石',fn:()=>ksStopFor('apps')},{t:'继续出发',big:1,fn:launch}
-  ]);
+  ksResultPopup(g,'临时补位','<div class="note">'+changes.join('<br>')+'<small>固定队保留原阵容。</small></div>',[
+    {t:'继续出发',big:1,fn:launch},{t:'去集合石',fn:()=>ksStopFor('apps')}
+  ],'',{bg:'stone',cap:'集合石',seal:'补位'});
 }

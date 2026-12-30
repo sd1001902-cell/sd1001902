@@ -5,18 +5,18 @@
  --kt-lacquer:linear-gradient(#a5532d,#772919 75%,#843a23);--kt-plank:linear-gradient(#4a3a2b,#29211b 72%,#36281d);
  --kt-corner:linear-gradient(#f0cc82,#a8763a);--kt-ink:#3a2413;--kt-title:#7c2417;--kt-soft:#7a5c39}
 
-/* —— 对话：第一章走通用弹窗，第二章起画在 #s-ql —— */
+/* —— 对话：第一章走通用弹窗，第二章起画在 #s-ql。通用弹窗的标题带 .ktPage 就是这个样子，城里的小窗也用它（src/ui/plate.js） —— */
 #s-pop:has(.pineDialog),#ui #s-ql:has(.ktBox){background:radial-gradient(ellipse at 50% 55%,#0b080659,#07050466)}   /* 后面的游戏还在走，压暗但要看得见 */
 #ui #s-ql:has(.ktBox){justify-content:center;padding-top:8px;padding-bottom:8px}
-:is(#s-pop .pop:has(.pineDialog),.ktBox){--pic:178px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:min(690px,calc(100% - 20px));max-width:none;min-width:0;min-height:236px;max-height:calc(100% - 16px);margin:auto;padding:13px 13px 12px calc(var(--pic) + 26px);border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim)}
+:is(#s-pop .pop:has(.ktPage),.ktBox){--pic:178px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:min(690px,calc(100% - 20px));max-width:none;min-width:0;min-height:236px;max-height:calc(100% - 16px);margin:auto;padding:13px 13px 12px calc(var(--pic) + 26px);border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim)}
 /* 四角包铜 */
-:is(#s-pop .pop:has(.pineDialog),.ktBox,.ssBox:has(.ssRow,.txt,.ssStats8)):before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:2;border:0;border-radius:8px;
+:is(#s-pop .pop:has(.ktPage),.ktBox,.ssBox:has(.ssRow,.txt,.ssStats8)):before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:2;border:0;border-radius:8px;
  --c:var(--kt-corner);background:var(--c) 0 0/24px 3px,var(--c) 0 0/3px 24px,var(--c) 100% 0/24px 3px,var(--c) 100% 0/3px 24px,var(--c) 0 100%/24px 3px,var(--c) 0 100%/3px 24px,var(--c) 100% 100%/24px 3px,var(--c) 100% 100%/3px 24px;background-repeat:no-repeat}
 /* 标题和正文接成一页 */
-:is(#s-pop:has(.pineDialog) :is(#ptitle,#pbody),.ktTitle,.ktBody){margin:0;color:var(--kt-ink);text-shadow:none;background:var(--kt-paper)}
-#ui :is(#s-pop .pineDialog,.ktTitle){position:relative;flex:none;margin:0;padding:13px 74px 9px 20px;font:700 20px/1.3 var(--serif);letter-spacing:2px;text-align:left;color:var(--kt-title);border-radius:3px 3px 0 0;box-shadow:inset 0 9px 12px -9px #7a4e1f}
-:is(#s-pop .pineDialog,.ktTitle):after{content:"";position:absolute;left:20px;right:76px;bottom:3px;height:1px;background:linear-gradient(90deg,#9a5f2c,#9a5f2c77 60%,transparent)}
-:is(#s-pop:has(.pineDialog) #pbody,.ktBody){flex:1;min-height:0;margin-top:-1px;padding:10px 20px 13px;border-radius:0 0 3px 3px;box-shadow:inset 0 -10px 13px -10px #7a4e1f;overflow-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#a37a44 transparent;overscroll-behavior:contain}
+:is(#s-pop:has(.ktPage) :is(#ptitle,#pbody),.ktTitle,.ktBody){margin:0;color:var(--kt-ink);text-shadow:none;background:var(--kt-paper)}
+#ui :is(#s-pop .ktPage,.ktTitle){position:relative;flex:none;margin:0;padding:13px 74px 9px 20px;font:700 20px/1.3 var(--serif);letter-spacing:2px;text-align:left;color:var(--kt-title);border-radius:3px 3px 0 0;box-shadow:inset 0 9px 12px -9px #7a4e1f}
+:is(#s-pop .ktPage,.ktTitle):after{content:"";position:absolute;left:20px;right:76px;bottom:3px;height:1px;background:linear-gradient(90deg,#9a5f2c,#9a5f2c77 60%,transparent)}
+:is(#s-pop:has(.ktPage) #pbody,.ktBody){flex:1;min-height:0;margin-top:-1px;padding:10px 20px 13px;border-radius:0 0 3px 3px;box-shadow:inset 0 -10px 13px -10px #7a4e1f;overflow-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#a37a44 transparent;overscroll-behavior:contain}
 #ui :is(#s-pop,#s-ql) .pineTalk{white-space:pre-wrap;margin:0;font:600 15.5px/1.72 var(--serif);letter-spacing:.3px;min-width:0;padding:0;color:var(--kt-ink);text-align:left}
 #ui .pineTalk b{color:var(--kt-title)}
 /* 朱印 */
@@ -27,10 +27,10 @@
 .ktPic:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 20px #1a0e06b8,inset 0 0 0 1px #2a1a0e}
 .ktPic figcaption{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:14px 6px 5px;text-align:center;font:600 13px var(--serif);letter-spacing:3px;color:#ffe2a4;text-shadow:0 1px 2px #000;background:linear-gradient(transparent,#140c07e6 62%)}
 /* 要做的事 */
-:is(#s-pop:has(.pineDialog) #pbtns,.ktRow){display:flex;flex:none;gap:9px;margin-top:11px;justify-content:stretch;flex-wrap:wrap}
-#ui :is(#s-pop:has(.pineDialog) #pbtns,#s-ql .ktRow) button{position:relative;flex:1 1 auto;box-sizing:border-box;min-width:82px;min-height:42px;padding:6px 14px;white-space:normal;font:600 15px/1.25 var(--serif);letter-spacing:1px;color:#ffe9b8;text-shadow:0 1px 2px #2a0a04;border:1px solid #d9a45a;border-radius:4px;background:var(--kt-lacquer);box-shadow:0 2px 0 #1a0a08,inset 0 1px #ffe0a04d,inset 0 0 0 2px #5b1d1166}
-#ui :is(#s-pop:has(.pineDialog) #pbtns .btn:last-child:not(:first-child),#s-ql .ktRow .ktLater){flex:0 0 auto;min-width:74px;margin-left:auto;padding:6px 10px;color:#d9c7a2;border-color:#796044;background:var(--kt-plank);text-shadow:0 1px 2px #15100b;box-shadow:0 2px 0 #0f0a07,inset 0 1px #fff1be29}
-#ui :is(#s-pop:has(.pineDialog) #pbtns,.ktRow) button:active{transform:translateY(1px);filter:brightness(1.18)}
+:is(#s-pop:has(.ktPage) #pbtns,.ktRow){display:flex;flex:none;gap:9px;margin-top:11px;justify-content:stretch;flex-wrap:wrap}
+#ui :is(#s-pop:has(.ktPage) #pbtns,#s-ql .ktRow) button{position:relative;flex:1 1 auto;box-sizing:border-box;min-width:82px;min-height:42px;padding:6px 14px;white-space:normal;font:600 15px/1.25 var(--serif);letter-spacing:1px;color:#ffe9b8;text-shadow:0 1px 2px #2a0a04;border:1px solid #d9a45a;border-radius:4px;background:var(--kt-lacquer);box-shadow:0 2px 0 #1a0a08,inset 0 1px #ffe0a04d,inset 0 0 0 2px #5b1d1166}
+#ui :is(#s-pop:has(.ktPage) #pbtns .btn:last-child:not(:first-child),#s-ql .ktRow .ktLater){flex:0 0 auto;min-width:74px;margin-left:auto;padding:6px 10px;color:#d9c7a2;border-color:#796044;background:var(--kt-plank);text-shadow:0 1px 2px #15100b;box-shadow:0 2px 0 #0f0a07,inset 0 1px #fff1be29}
+#ui :is(#s-pop:has(.ktPage) #pbtns,.ktRow) button:active{transform:translateY(1px);filter:brightness(1.18)}
 /* 灯语 */
 .ktBody .qsignal{margin:6px 0 12px;padding:9px 14px;width:max-content;background:#2a1c12;border-radius:20px;box-shadow:inset 0 0 0 1px #a07440}
 
@@ -111,11 +111,11 @@
 .ridgeTasks small{color:var(--kt-soft)}.ridgeTasks h3{color:var(--kt-title);font-family:var(--serif)}.ridgeTasks p{font-family:var(--serif);font-weight:600}
 
 @media (max-width:700px),(max-height:340px){
- :is(#s-pop .pop:has(.pineDialog),.ktBox){--pic:136px;min-height:206px;padding-top:10px;padding-bottom:9px}
+ :is(#s-pop .pop:has(.ktPage),.ktBox){--pic:136px;min-height:206px;padding-top:10px;padding-bottom:9px}
  .ktPic{top:10px;bottom:9px}
- #ui :is(#s-pop .pineDialog,.ktTitle){font-size:18px;padding:10px 64px 8px 15px}.ktSeal{top:14px;right:22px;width:35px;height:35px;font-size:14px}
- :is(#s-pop:has(.pineDialog) #pbody,.ktBody){padding:7px 15px 10px}#ui :is(#s-pop,#s-ql) .pineTalk{font-size:14.5px;line-height:1.62}
- :is(#s-pop:has(.pineDialog) #pbtns,.ktRow){margin-top:8px}#ui :is(#s-pop:has(.pineDialog) #pbtns,#s-ql .ktRow) button{min-height:38px}
+ #ui :is(#s-pop .ktPage,.ktTitle){font-size:18px;padding:10px 64px 8px 15px}.ktSeal{top:14px;right:22px;width:35px;height:35px;font-size:14px}
+ :is(#s-pop:has(.ktPage) #pbody,.ktBody){padding:7px 15px 10px}#ui :is(#s-pop,#s-ql) .pineTalk{font-size:14.5px;line-height:1.62}
+ :is(#s-pop:has(.ktPage) #pbtns,.ktRow){margin-top:8px}#ui :is(#s-pop:has(.ktPage) #pbtns,#s-ql .ktRow) button{min-height:38px}
 }
 /* 开着地图、任务窗口时挨打 */
 #ui.khHurt:after{content:"";position:absolute;inset:0;z-index:90;pointer-events:none;box-shadow:inset 0 0 46px 8px #d02a16b0}

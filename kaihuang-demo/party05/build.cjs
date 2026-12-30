@@ -27,7 +27,7 @@ function encode(name) {
   const data = read(name);
   if (data.toString('ascii',0,4)!=='RIFF' || data.toString('ascii',8,12)!=='WEBP'
       || data.readUInt32LE(4)+8!==data.length) throw Error('WebP 文件损坏 ' + name);
-  if (/^art\/(?:nt\/|lands\/|images\/(?:seal|star)\.webp$)/.test(name)) {
+  if (/^art\/(?:nt\/|lands\/|plates\/|images\/(?:seal|star)\.webp$)/.test(name)) {
     const url='maps/'+createHash('sha256').update(data).digest('hex').slice(0,20)+'.webp';
     maps.set(url,data); return url;
   }

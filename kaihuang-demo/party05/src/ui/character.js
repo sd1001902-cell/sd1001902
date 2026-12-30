@@ -206,13 +206,13 @@ function khChooseSex(i) {
     khReturnFromRest();
   }
   const head=esc(ch.name)+' · '+ch.lv+' 级'+clsN(ch.cls,ch.fac);
-  popup('选择角色形象','<div class="khSexPick"><b>'+head+'</b><div>'+
-    ['male','female'].map(sex=>'<span><i>'+khSexLabel({sex})+'</i>'+cvs('id="khOld'+sex+'"',136,130)+'</span>').join('')+
-    '</div>等级、装备和进度保留，原种族加成取消。<br>男女属性相同，选择后固定。</div>',[
-    {t:'返回',fn:()=>{buildTitle();uiShow('title')}},
-    {t:'选男性',fn:()=>choose('male')},
-    {t:'选女性',fn:()=>choose('female')}
-  ]);
+  KhPlate.page('选择角色形象',{bg:'arch-'+ch.fac,seal:'形貌'},'<div class="khSexPick">'+
+    ['male','female'].map(sex=>'<span>'+cvs('id="khOld'+sex+'"',118,176)+'<i>'+khSexLabel({sex})+'</i></span>').join('')+
+    '</div><div class="note"><b>'+head+'</b><br>等级、装备和进度保留，原种族加成取消。<br>男女属性相同，选择后固定。</div>',[
+    {t:'选男性',big:1,fn:()=>choose('male')},
+    {t:'选女性',big:1,fn:()=>choose('female')},
+    {t:'返回',fn:()=>{buildTitle();uiShow('title')}}
+  ],'khSexPage');
   for(const sex of ['male','female']){
     const cv=$('#khOld'+sex);
     if(cv?.getContext)paintPortrait(cv,khDressPreview(ch,heroLook({...ch,sex})));
@@ -347,10 +347,10 @@ function buildMenu() {
 }
 /* —— 通用弹窗 —— */
 function popup(title, html, btns, cls) {
-  if(cls==='lose'&&G?.kind==='dungeon'&&G.state==='wipe')html=khMeterReport(G,true)+html;
+  if(/\blose\b/.test(cls||'')&&G?.kind==='dungeon'&&G.state==='wipe')html+=khMeterReport(G,true);
   $('#ptitle').textContent = title; $('#ptitle').className = cls || ''; $('#ptitle').style.display = title ? '' : 'none'; $('#pbody').innerHTML = html; $('#pbody').scrollTop=0; paintIcons($('#pbody'));
   const B = $('#pbtns'); B.innerHTML = ''; for (const b of btns) { const e = document.createElement('button'); e.className = b.big ? 'big' : 'btn'; e.textContent = b.t; e.onclick = () => { if(B.contains&&(SCREEN!=='pop'||!B.contains(e)))return; sfx('click'); b.fn() }; B.appendChild(e) }
-  uiShow('pop');
+  uiShow('pop'); $('#pbody').scrollTop=0;      // 藏着的时候归不了零，露面以后再归一次
 }
 function showTut(kind, done) {
   // 一格一张图，下面只留一句话；点哪格，底下才出那一格的细说明
@@ -382,11 +382,15 @@ function showTut(kind, done) {
   ];
   if(kind==='night'||kind==='raid'){
     const ids=raidBosses(kind==='night'?'night':G.dgId).filter(id=>KH_PLANS[id]);
+    if(kind==='night')for(const r of rows)r[4]='nt_dragon';
     rows.unshift(kind==='night'?['zone','王庭路线','清两翼，进王宫','击败狼王后，从集市坐船去东西两翼。两翼都打完，坐升降台进王宫。到王座下方点「开打」，击败伪王后等吊桥落稳，再过桥迎战黑龙。']:['zone','带队诀窍','点目标，带队友转火','打中目标或点头像，三秒后队友跟进，目标脚下的金圈就是进度。站位决定的机关看你的脚下。至少完成三轮，满足首领挑战条件可获称号或外观，条件写在开荒册的「团本挑战」里。'],
-      ...ids.map(id=>{const a=KH_PLANS[id];return ['skull',MOB[id].n.split('·').pop().trim(),a.name,(a.heroNotes&&G.heroic?a.heroNotes:a.notes).join('。')]}))
+      ...ids.map(id=>{const a=KH_PLANS[id];return ['skull',MOB[id].n.split('·').pop().trim(),a.name,(a.heroNotes&&G.heroic?a.heroNotes:a.notes).join('。'),id]}))
   }
-  popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid'+(rows.length>7?' many':'')+'">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:kind==='raid'?'3':'2') } catch (e) { } done() } }]);
-  for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };
+  // 左边一格一张图，右边一页纸写细说明。首领格用首领的像。
+  const many=rows.length>7, art=(r,w,h)=>r[4]?cvs('data-mob="'+r[4]+'"',w,h):cvs('data-ui="'+r[0]+'"',Math.round(h*(w>90?.72:.9)));
+  const leaf=r=>'<div class="tdArt">'+art(r,140,92)+'</div><div class="tdText"><b>'+r[1]+'</b><em>'+r[2]+'</em><p>'+r[3]+'</p></div>';
+  popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tbook"><div class="tgrid'+(many?' many':'')+'">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + (r[4]&&r[2].length<6?' boss':'') + '" data-i="' + i + '">' + (many?art(r,52,38):art(r,64,46)) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc ktLeaf" id="tdesc">' + leaf(rows[0]) + '</div></div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:kind==='raid'?'3':'2') } catch (e) { } done() } }]);
+  for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); const d = $('#tdesc'); d.innerHTML = leaf(rows[+b.dataset.i]); d.scrollTop = 0; paintIcons(d) };
 }
 /* —— 营地里的人：任务、买卖 —— */
 function openNpc(n) { NPC_ON = n; PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0); buildNpc(''); uiShow('npc'); sfx('open') }
@@ -429,13 +433,21 @@ function showRoll(boss,done) {
   if (!CH.khLoot?.length && boss && !G?.khCredited?.[boss]) khQueueLoot(boss,false);
   return khRunLoot(done,boss);
 }
+/* 结算窗左边那幅画：副本实景里站着尾王，打通了背后有金光。画和朱印的样子在 styles/plate.css，宽窄在 styles/dungeon.css 的 .pbWin */
+const pbWinPic = (dg, boss, cap, seal, win) => KhPlate.pic({ bg: 'dg-' + dg, mob: boss, cap }).replace('plPic', 'plPic' + (win ? ' pbRays' : ' pbDusk')) + KhPlate.seal(seal);
+const pbTiles = list => '<div class="pbTiles">' + list.map(([ic, name, val, cls]) => '<div class="' + (cls || '') + '">' + cvs('data-ui="' + ic + '"', 26) + '<span><small>' + name + '</small><b>' + val + '</b></span></div>').join('') + '</div>';
+// 这一趟到手的装备，排成一行图标。
+const pbGains = ids => ids?.length ? '<div class="pbGains">' + ids.filter(id => ITEM[id]).map(id => '<span class="pbGain" style="--glow:' + QCOL[ITEM[id].q] + '">' + cvs('data-it="' + id + '"', 38) + '<span>' + itName(id) + '<small>装等 ' + ITEM[id].il + '</small></span></span>').join('') + '</div>' : '';
 function showResult() {
   khPalFinish(G);
   crewAfterRun(G);      /* 子：记住每个队友这趟打得怎么样（67_party.js） */
   const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
-  const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : esc(u.name)) + ' · ' + clsN(u.cls, u.fac) + khPalButton(G,u) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
+  const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 28, 26) + '<span class="nm"><span>' + (u === P ? '你' : esc(u.name)) + ' · ' + clsN(u.cls, u.fac) + '</span>' + khPalButton(G,u) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; saveGame(); sfx('win');
-  popup((G.heroic?'英雄 · ':'') + G.dg.n + ' · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div>' + (G.party.length > 5 ? raidResultRows(G) : khFiveLootSummary(G.five) + '<div style="min-width:560px">' + rows + '</div>') + khMeterReport(G) + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), G.dg.raid ? [{ t: '回主城', big: 1, fn: enterCity }] : [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
+  popup((G.heroic?'英雄 · ':'') + G.dg.n + ' · 打通了', '<div class="pbWin">' + pbWinPic(G.dgId, raidBosses(G.dgId).pop(), G.dg.n, '通关', 1) +
+    pbTiles([['time', '用时', mm], ['skull', '倒下', G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下'], ['zone', '红圈', G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次' : '一次没吃'], ['gold', '通关奖励', '+40 金币']]) +
+    pbGains(G.khGains) + khFiveLootSummary(G.five) + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : '') +
+    '<div class="ktSilk pbRank">' + (G.party.length > 5 ? raidResultRows(G) : rows) + '</div>' + khMeterReport(G) + '</div>', G.dg.raid ? [{ t: '回主城', big: 1, fn: enterCity }] : [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
   khPalWire(G);
   ksNormalNote(G);      /* 满级打通五人本：第一次给镇石（ui/keystone.js） */
 }
@@ -468,8 +480,7 @@ function khRetreatPrompt(lost=false) {
     : g.big
     ? '撤回本区复活点重整，已击败的敌人不会复活。<br>回城后，本周可在同一难度从未击败的首领继续。'
     : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');
-  const html='<div class="rws" style="justify-content:center"><span class="rw gold">'+esc(name)+'</span>'+
-    '<span class="rw">存活 '+alive+' / '+g.party.length+'</span></div>'+
+  const html='<div class="plLine"><b>'+esc(name)+'</b><em>存活 '+alive+' / '+g.party.length+'</em></div>'+
     '<div class="note">'+hint+'</div><div class="note ok">已获得的奖励保留，放弃不计团灭。'+
     (!g.big||!g.khCrew?.target?'':g.t-g.khCrew.start>=60?'已打满 60 秒，队友熟练照涨。':'打满 60 秒再撤，队友熟练才涨。')+'</div>';
   // 弹窗只处理一次。撤退不触发击杀、发装、团灭复盘和队友关系结算。
@@ -492,26 +503,27 @@ function khRetreatPrompt(lost=false) {
     khRegroup();
     if(g.big&&g.khCrew?.progress)feed(g.khCrew.progress,'#a8d4b4');
   }
-  if(lost)return popup('撤退重来？',html,[
+  if(lost)return KhPlate.page('撤退重来？',{view:1,cap:khPlaceName(),seal:'重整'},html,[
     {t:'撤退重来',big:1,fn:()=>choose('regroup')},
     {t:'继续战斗',fn:()=>choose('continue')},
     {t:'放弃回城',fn:()=>choose('leave')}
   ]);
-  popup('放弃本次战斗？',html,[
+  KhPlate.page('放弃本次战斗？',{view:1,cap:khPlaceName(),seal:'撤退'},html,[
     {t:'继续战斗',big:1,fn:()=>choose('continue')},
     {t:'撤回重整',fn:()=>choose('regroup')},
     {t:'放弃回城',fn:()=>choose('leave')}
   ]);
 }
 function showWipe() { if (G.big) return showRaidWipe(); if (G.ks) return ksWipe();      /* 团本大地图：在复活点站起来 */
-  PAUSED = true; sfx('lose'); popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。可以在本区重新集结，已清区域保持畅通。</div>', [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose') }
+  PAUSED = true; sfx('lose'); KhPlate.page('团灭', { view: 1, cap: G.stage.n, seal: '败退' }, '<div class="note">倒在了「' + G.stage.n + '」。<br>可以在本区重新集结，已清区域保持畅通。</div>', [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose pbFall') }
 function showIdle(r, done) {
   const minutes=Math.round(r.h*60), h=Math.floor(minutes/60),m=minutes%60;
   const time=(h?h+' 小时':'')+(m?' '+m+' 分钟':'');
-  popup('休息经验', '<div class="idle">' + cvs('data-look="' + CH.cls + '|' + CH.race + '|' + CH.fac + '|me" data-glow="1"', 96, 140) +
-    '<div><p>休息 '+time+'，积攒 <b style="color:#7cd7ff">+'+num(r.added)+'</b> 点额外经验</p>'+
-    '<p style="color:#7cd7ff"><b>双倍经验剩余 '+num(r.total)+'</b>'+(r.total===r.cap?' · 已攒满':'')+'</p>'+
-    '<p>击杀野怪和五人本首领时，额外获得等量经验。仅扣额外部分，任务奖励不翻倍。</p></div></div>',
+  KhPlate.page('休息经验', {bg:'hall',look:KhPlate.me(),cap:'歇脚',seal:'养神'},
+    '<div class="note">休息 '+time+'，攒下一份额外经验。</div>'+
+    '<div class="plLine">积攒<em>+'+num(r.added)+' 点</em></div>'+
+    '<div class="plLine">双倍经验剩余<em>'+num(r.total)+(r.total===r.cap?' · 已攒满':'')+'</em></div>'+
+    '<div class="note plWhy">击杀野怪和五人本首领时，额外获得等量经验。只扣额外部分，任务奖励不翻倍。</div>',
     [{ t:'继续冒险', big:1, fn:done }])
 }
 
@@ -570,7 +582,7 @@ function raidTag(id,heroic=false) {
 }
 function raidResultRows(G) {
   const P = G.player, t = Math.max(1, G.t), md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
-  return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '') + '" data-bust="1"', 22, 22) + '<span class="nm">' + (u === P ? '你' : esc(u.name)) + khPalButton(G,u) + '</span>' +
+  return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '') + '" data-bust="1"', 24, 22) + '<span class="nm"><span>' + (u === P ? '你' : esc(u.name)) + '</span>' + khPalButton(G,u) + '</span>' +
     '<span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / t) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / t) : '') + '</u></span></div>').join('') + '</div>';
 }
 /* 团本大地图团灭：在这个区域的复活点站起来；打倒的首领、清掉的小怪不复活 */
@@ -580,4 +592,6 @@ function showRaidWipe() {
   const reason=rage?.expired?'狂暴超时 · 提升装备、减少倒地，留好爆发技能。':G.bpWhy||G.night?.reason||G.night?.failure;
   // 统计表会把正文挤到下面，炸团的那一招写进标题。
   const slip=!rage?.expired&&/次失误/.test(reason||'')?reason.split(' · ')[0]:'';
-  popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':slip?'炸团 · '+slip:'团灭', (reason && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(reason)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
+  const shot=Tale.view(G);
+  popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':slip?'炸团 · '+slip:'团灭', '<div class="pbWin pbFall">'+KhPlate.pic({cap:G.khWipe?.region||G.region?.n||G.dg.n})+KhPlate.seal(G.khRetreat?'撤退':'败退')+(reason && !G.khRetreat ? '<div class="pbWhy">'+esc(reason)+'</div>' : '')+khWipeHTML(G)+'</div>', [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose');
+  Tale.hang($('#pbody'),shot) }

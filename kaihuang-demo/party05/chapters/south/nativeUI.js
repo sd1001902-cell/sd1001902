@@ -42,7 +42,7 @@ function pineUI(g){
     if(choices?.length)actions.push({t:'稍后',fn:close});
     const row=d.story?.log?.().find(q=>q.title===title),seal={main:'主线',route:'委托',secret:'拾遗',wind:'奇遇'}[row?.type]||(row?'支线':'见闻');
     const shot=d.headless?null:Tale.view(g);
-    popup(title,Tale.dress(seal,zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog');khKeepRolling(close);
+    popup(title,Tale.dress(seal,zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog ktPage');khKeepRolling(close);
     Tale.hang($('#pbody'),shot)
   }
   function layout(){

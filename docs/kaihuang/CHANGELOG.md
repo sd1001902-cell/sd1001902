@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-30 · 全游戏小窗换新样子
+
+新增 `src/ui/plate.js`、`src/styles/plate.css` 与 `src/art/plates/`。`khConfirmTransfer` 改为异步确认，取消与同意的结果不变。结算窗的装备图标取当局临时记录 `G.khGains`，不进存档。
+
 ## 2026-12-30 · 桃夭照月的普通礼码
 
 `khRedeemGift` 识别新前缀，扩充 `tests/peach-voucher-test.cjs`。

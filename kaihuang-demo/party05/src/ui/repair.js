@@ -13,10 +13,8 @@ function khRepairPanel(mode,back){
   const title=mode==='entry'?'入口维修商人':'主城铁匠';
   const rows=q.rows.map(({id,dur,q})=>{
     const label=dur?dur+' / 100':'绿字暂停';
-    return '<div style="display:grid;grid-template-columns:minmax(0,1fr) 28% 70px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #af946036">'+
-      '<span style="color:'+QCOL[q]+'">'+ITEM[id].n+'</span>'+
-      '<span style="height:6px;background:#120f0c;border:1px solid #766348;border-radius:2px"><span style="display:block;height:100%;width:'+dur+'%;background:#accc88"></span></span>'+
-      '<span style="text-align:right;color:'+(dur?'#ede4ce':'#ff997c')+'">'+label+'</span></div>'
+    return '<div class="khMend'+(dur?dur<=40?' low':'':' off')+'" style="--tone:'+QCOL[q]+'">'+cvs('data-it="'+id+'"',32)+
+      '<span><b class="q'+q+'">'+ITEM[id].n+'</b><i><u style="width:'+dur+'%"></u></i></span><em>'+label+'</em></div>'
   }).join('');
   const btns=[{t:'返回',fn:leave}];
   if(q.cost&&ch.gold>=q.cost){
@@ -34,9 +32,9 @@ function khRepairPanel(mode,back){
     }})
   }
   const note=!q.count?'身上装备耐久已满':ch.gold<q.cost?'还差 '+(q.cost-ch.gold)+' 金':'修复后恢复该件绿字';
-  popup(title,'<div style="text-align:left;font-size:13px;line-height:1.45">'+
-    '<div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:5px"><span>'+
-    (mode==='entry'?'入口价已含 20% 加价':'主城基础价')+'</span><span class="gold">持有 '+ch.gold+' 金</span></div>'+
-    '<div style="padding:5px 0;color:#e9d4ac">待修 '+q.count+' 件 · 合计 '+q.cost+' 金　'+note+'</div>'+rows+'</div>',btns);
+  popup(title,khPlateBeside({bg:mode==='entry'?'furnace':'forge',cap:mode==='entry'?'入口炉火':'主城铁匠'},
+    '<div class="khMendTop"><span>'+(mode==='entry'?'入口价已含 20% 加价':'主城基础价')+'</span><span class="gold">持有 '+num(ch.gold)+' 金</span></div>'+
+    (q.count?'<div class="khMendSum">待修 <b>'+q.count+'</b> 件 · 合计 <b>'+num(q.cost)+'</b> 金<small class="'+(ch.gold<q.cost?'bad':'')+'">'+note+'</small></div><div class="ktSilk khMends">'+rows+'</div>':
+      '<div class="ktLeaf khMendFine">'+note+'</div>')),btns);
   return true
 }

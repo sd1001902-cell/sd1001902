@@ -156,16 +156,19 @@ function khStatSheet(ch){
     dodge:'躲开近战攻击',parry:'招架近战攻击，免受伤害',block:'格挡近战攻击，减免 35% 伤害',
     leech:'按实际伤害恢复生命',mana:mp?'提高法力回复速度':'当前职业不使用法力',pen:'提高物理伤害'
   };
-  const rows=Object.keys(KH_GREEN_N).filter(k=>s[k]||['crit','haste','mastery','vers'].includes(k)).map(k=>
-    '<div style="display:grid;grid-template-columns:48px 60px 70px auto;border-bottom:1px solid #41372c;padding:4px 0;align-items:center">'+
-    '<b>'+KH_GREEN_N[k]+'</b><span class="dim">+'+(s.rating[k]||0)+'</span><b class="ok">'+pct(khRatingGain(k,s.rating[k]))+'</b><span style="color:#bbb197">'+help[k]+'</span></div>');
+  // 横条只表示各项之间的高低，满格按 40% 算。
+  const rows=Object.keys(KH_GREEN_N).filter(k=>s[k]||['crit','haste','mastery','vers'].includes(k)).map(k=>{
+    const gain=khRatingGain(k,s.rating[k]);
+    return '<div class="khStatRow"><b>'+KH_GREEN_N[k]+'</b><i><u style="width:'+Math.min(100,gain*250).toFixed(0)+'%"></u></i><b class="ok">'+pct(gain)+'</b><span>+'+(s.rating[k]||0)+'</span><em>'+help[k]+'</em></div>'
+  });
   const w=s.weapon;
   let weapon='';
   if(w)weapon=CLS[ch.cls].auto?'普攻间隔 '+(w.iv*s.speed).toFixed(2)+' 秒　基础伤害 '+w.min+'–'+w.max:clsN(ch.cls)+(ch.cls==='warlock'?'靠诅咒和异兽攻击':'靠法术攻击')+'，法杖提供属性，无普攻';
-  return '<div style="width:520px;max-width:100%;font-size:12px;line-height:1.45;text-align:left">'+
-    '<div class="gold" style="margin-bottom:4px">'+s.primaryName+' '+st.power+'　耐力 '+st.sta+'　护甲 '+s.armor+'　物理减伤 '+pct(st.armor)+'</div>'+
-    '<div style="color:#cdbfa7">'+weapon+(weapon?'　':'')+'公共冷却 '+(GCD*s.speed).toFixed(2)+' 秒</div>'+
-    '<div class="dim" style="display:grid;grid-template-columns:48px 60px 70px auto;margin-top:9px"><span>属性</span><span>装备点</span><span>绿字加成</span><span>效果</span></div>'+rows.join('')+
-    '<div class="dim" style="margin-top:7px">暴击、急速、精通、全能、回蓝、破甲分别按全身点数换算。基础加成前 10% 多得 30%，接下来的 10% 多得 15%，超出部分照常计算。换装时请看对比差值。</div></div>'
+  const cell=(name,value)=>'<span>'+name+'<b>'+value+'</b></span>';
+  return khPlateBeside({bg:'stage',look:ch===CH?KhPlate.me():'',cap:clsN(ch.cls)+(khSpec(ch)?' · '+TREE[ch.cls][khSpec(ch).ti].n:'')},
+    '<div class="khStatMain">'+cell(s.primaryName,st.power)+cell('耐力',st.sta)+cell('护甲',s.armor)+cell('物理减伤',pct(st.armor))+'</div>'+
+    '<div class="khStatLine">'+weapon+(weapon?'　':'')+'公共冷却 '+(GCD*s.speed).toFixed(2)+' 秒</div>'+
+    '<div class="ktSilk khStatRows"><div class="khStatRow khStatHead"><span>属性</span><span>绿字加成</span><span>装备点</span><em>效果</em></div>'+rows.join('')+'</div>'+
+    '<div class="khStatLine khStatNote">暴击、急速、精通、全能、回蓝、破甲分别按全身点数换算。基础加成前 10% 多得 30%，接下来的 10% 多得 15%，超出部分照常计算。换装时请看对比差值。</div>')
 }
 

@@ -213,19 +213,21 @@
     if(kind==='import'){
       title='复制到秘境'+teamN(K.ix)+' · 会替换当前阵容';
       for(const i of [0,1]){
-        const n=lineUp(5,readPlans()[planKey(5,i)]).filter(m=>m&&!m.self).length;
-        list+=button('kscopy',i,'<b>五人'+teamN(i)+'</b><small>'+n+' 位可用队友</small>','',!n);
+        const mates=lineUp(5,readPlans()[planKey(5,i)]).filter(m=>m&&!m.self),n=mates.length;
+        list+=button('kscopy',i,'<b>五人'+teamN(i)+'</b><span class="ks-faces">'+mates.map(m=>face(q,m)).join('')+'</span><small>'+n+' 位可用队友</small>','',!n);
       }
     }else if(kind==='kick'&&x?.j>=0){
-      title='移出并谢绝 '+esc(x.m.n)+'？会影响交情，本周不再申请';
-      list=button('ksconfirm',x.m.id,'确认谢绝','btn');
+      const p={bg:'hall',cap:x.m.n,seal:'谢绝'};
+      return '<div class="ms-mask"><div class="ktBox ks-kick">'+KhPlate.pic(p).replace('<figcaption>','<span class="plOn plHero">'+face(q,x.m,true)+'</span><figcaption>')+KhPlate.seal(p.seal)+
+        '<div class="ktTitle">移出并谢绝 '+esc(x.m.n)+'？</div><div class="ktBody"><div class="note">会影响交情，本周不再申请。</div></div>'+
+        '<div class="ktRow">'+button('ksconfirm',x.m.id,'确认谢绝','ktPlank')+button('kscancel','','取消','ktPlank')+'</div></div></div>';
     }else if(kind==='swap'&&x?.m){
       title='让 '+esc(x.m.n)+' 替换哪位队友？';
       K.S.forEach((s,j)=>{
-        if(!s.self&&s.r===role(x.m))list+=button('ksassign',j,'<b>'+esc(K.B[j]?.n||'空位')+'</b><small>'+marker(s,5)+'</small>');
+        if(!s.self&&s.r===role(x.m))list+=button('ksassign',j,(K.B[j]?'<span class="ks-faces">'+face(q,K.B[j])+'</span>':'')+'<b>'+esc(K.B[j]?.n||'空位')+'</b><small>'+marker(s,5)+'</small>');
       });
     }else return '';
-    return '<div class="ms-mask"><div><header><b>'+title+'</b>'+button('kscancel','','取消','btn')+'</header><div class="ms-grid">'+list+'</div></div></div>';
+    return '<div class="ms-mask"><div class="ktFrame"><header><b>'+title+'</b>'+button('kscancel','','取消','btn')+'</header><div class="ms-grid ks-pick">'+list+'</div></div></div>';
   }
   function renderKs(q){
     q.paint=[];ksCss();q.ksWeek=weekKey(Date.now());
@@ -235,6 +237,7 @@
     q.el.innerHTML='<div class="ms-frame ks-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+ksHead()+button('back','','返回','btn')+'</header>'+
       '<div class="ms-body">'+body+'</div><footer class="ms-foot">'+ksFoot(q)+'</footer>'+ksPrompt(q)+'</div>';
     drawFaces(q);paintIcons(q.el);if(typeof paintFaces==='function')paintFaces(q.el);
+    if(q.ksPrompt==='medals')ksMedalPaint(q.el);
   }
   function ksAct(q,key,v){
     if(!ksOpen(CH)||!q.K)return false;

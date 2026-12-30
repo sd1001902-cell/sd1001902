@@ -29,14 +29,20 @@ function bgCss() {
 .bgbtn{display:flex;gap:8px}
 #bgdet{flex:0 0 auto;min-height:30px;display:flex;align-items:center;gap:8px;padding:2px 2px 6px;font-size:12px;line-height:1.45;color:#cfc6b2;text-shadow:0 1px 3px #000}
 #bghelp{flex:0 0 auto;width:24px;height:24px;border:1px solid #5a4f3c;border-radius:50%;background:rgba(20,18,16,.85);color:#b89a55;font:700 14px var(--serif)}
-.bgres{display:flex;gap:12px;align-items:stretch;justify-content:center;min-width:540px}
-.bgc{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 10px;border:1px solid #3a342c;border-radius:3px;background:rgba(18,16,14,.8);font-size:11.5px;color:#a89f8c}
-.bgc.w{border-color:#d8b464;box-shadow:0 0 0 1px #d8b464 inset,0 0 14px rgba(216,180,100,.25)}
-.bgc b{font:700 14px var(--serif);letter-spacing:2px;color:#f0e4c4}
-.bgc .sc{font:700 28px var(--num);line-height:1.1;color:#f0e4c4}.bgc.me .sc{color:#7fe0c8}.bgc.foe .sc{color:#f08a70}
+#s-pop .pop:has(.bgres){width:min(660px,100%)}
+.bgres{display:flex;gap:12px;align-items:stretch;justify-content:center}
+.bgc{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:12px 10px 10px;border:1px solid #7a5c38;border-radius:4px;background-size:cover;background-position:50% 30%;font-size:13px;color:#e6d8ba;text-shadow:0 1px 2px #000;overflow:hidden;isolation:isolate}
+.bgc:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b080659,#0b080699 40%,#0b0806ee 76%)}
+.bgc.w{border-color:#ffd27c;box-shadow:0 0 0 1px #d99a3f inset,0 0 18px #e0a04a66}
+.bgc.l{filter:saturate(.45) brightness(.86)}
+.bgc .ktSeal{right:9px;top:8px;width:32px;height:32px;padding:0;font-size:17px}.bgc.l .ktSeal{background:#57504a;box-shadow:inset 0 0 0 1.5px #57504a,inset 0 0 0 2.5px #cfc6b2aa}
+.bgc .rw{font-size:14px}
+.bgc b{font:700 16px var(--serif);letter-spacing:2px;color:#ffe9bd}
+.bgc .sc{font:700 40px/1.05 var(--num);color:#f0e4c4}.bgc.me .sc{color:#7fe0c8}.bgc.foe .sc{color:#f08a70}
 .bgm{flex:0 0 160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .bgm canvas.apt{border-radius:50%;background:#1c1915;box-shadow:0 0 0 2px #b89a55}
-.bgm .rw{font-size:13.5px}.bgm .gold{color:#f0d488}`;
+.bgm .rw{font:600 15px var(--serif);color:#ecdcb8}.bgm .rw.gold{color:#ffd88c}
+@container pop (max-width:690px){.bgres{gap:7px}.bgm{flex-basis:128px}.bgc .sc{font-size:32px}}`;
   document.head.appendChild(st);
 }
 /* —— 小图标：旗、战绩分、三个据点。跟主线界面小图标（33_icon.js 的 UIP）一个画法：墨线勾边、平涂、亮面暗面、点一点金；都画在 ±12.5 里。
@@ -253,8 +259,7 @@ function bgDown(p) {
 }
 function bgAskQuit() {
   PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0);
-  popup('离开战场吗', '<div class="lhead">' + cvs('data-bgi="flag" data-col="#d86a58"', 46) + '</div><div class="note">中途离开算输一场，这一场的战绩分不给。</div>', [{ t: '接着打', big: 1, fn: () => { PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开，回主城', fn: () => { bgDone(CH, G, true); saveGame(); enterCity() } }]);
-  bgPaint($('#pbody'));
+  KhPlate.page('离开战场吗', { view: 1, cap: '裂星原', seal: '离场' }, '<div class="note">中途离开算输一场，这一场的战绩分不给。</div>', [{ t: '接着打', big: 1, fn: () => { PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开，回主城', fn: () => { bgDone(CH, G, true); saveGame(); enterCity() } }]);
 }
 /* —— 内核报上来的事（代替 metaEvents）：倒计时、开打、占点、拔点、击杀、复活、打完。
    顺手把交给 drainEvents 的事筛一遍：「倒下」由这里另说（不然每个队友倒下都弹一句）；离镜头远的伤害、出手、飞行物不放特效和声音 —— */
@@ -293,8 +298,8 @@ function showBgResult() {
   const S = G.bg, P = G.player, res = G.result, r = bgDone(CH, G, false), mm = Math.floor(S.t / 60) + ':' + ('0' + Math.floor(S.t % 60)).slice(-2);
   PAUSED = true; saveGame(); sfx(res === 'win' ? 'win' : 'lose'); if (r.honor) sfx('coin', .8);
   const side = s => { const f = S.fac[s], won = res !== 'draw' && (res === 'win') === (s === 0); let best = null; for (const u of S.sides[s]) if (!best || u.hk > best.hk || (u.hk === best.hk && u.kb > best.kb)) best = u;
-    return '<div class="bgc ' + (s ? 'foe' : 'me') + (won ? ' w' : '') + '">' + cvs('data-bgi="flag" data-col="' + FAC[f].col + '"', 30) + '<b>' + (s ? '对面' : '我方') + ' · ' + FAC[f].n.split(' · ')[1] + '</b><span class="sc">' + Math.round(S.sc[s]) + '</span><span class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="pow"', 14) + S.kills[s] + '</span><span class="rw">' + cvs('data-bgi="flag"', 14) + S.pts.filter(p => p.own === s).length + ' / 3</span></span>' + (best.hk ? '<span>最多击杀 ' + esc(bgName(best)) + ' ' + best.hk + '</span>' : '') + '</div>' };
-  const html = '<div class="bgres">' + side(0) + '<div class="bgm"><canvas class="apt" width="128" height="120" style="width:64px;height:60px"></canvas><span class="rw">' + cvs('data-ui="pow"', 18) + '击杀 ' + P.hk + '</span><span class="rw">' + cvs('data-bgi="flag"', 18) + '占点 ' + P.caps + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + '倒下 ' + P.dd + '</span><span class="rw gold">' + cvs('data-bgi="honor"', 18) + '战绩分 +' + r.honor + '</span></div>' + side(1) + '</div>' +
+    return '<div class="bgc plPic pl-arch-' + f + ' ' + (s ? 'foe' : 'me') + (won ? ' w' : res === 'draw' ? '' : ' l') + '">' + (res === 'draw' ? '' : '<i class="ktSeal">' + (won ? '胜' : '负') + '</i>') + cvs('data-bgi="flag" data-col="' + FAC[f].col + '"', 54) + '<b>' + (s ? '对面' : '我方') + ' · ' + FAC[f].n.split(' · ')[1] + '</b><span class="sc">' + Math.round(S.sc[s]) + '</span><span class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="pow"', 14) + S.kills[s] + '</span><span class="rw">' + cvs('data-bgi="flag"', 14) + S.pts.filter(p => p.own === s).length + ' / 3</span></span>' + (best.hk ? '<span>最多击杀 ' + esc(bgName(best)) + ' ' + best.hk + '</span>' : '') + '</div>' };
+  const html = '<div class="bgres">' + side(0) + '<div class="bgm"><canvas class="apt" width="152" height="152" style="width:76px;height:76px"></canvas><span class="rw">' + cvs('data-ui="pow"', 18) + '击杀 ' + P.hk + '</span><span class="rw">' + cvs('data-bgi="flag"', 18) + '占点 ' + P.caps + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + '倒下 ' + P.dd + '</span><span class="rw gold">' + cvs('data-bgi="honor"', 18) + '战绩分 +' + r.honor + '</span></div>' + side(1) + '</div>' +
     '<div class="note dim">' + mm + (S.why === 'time' ? ' · 时间到了，按比分判' : '') + ' · 一共 ' + r.rec.n + ' 场，赢 ' + r.rec.w + ' 场，战绩分 ' + r.rec.h + '</div>';
   popup(res === 'win' ? '赢了' : res === 'lose' ? '输了' : '平局', html, [{ t: '再来一局', big: 1, fn: () => enterBg() }, { t: '回主城', fn: enterCity }], res === 'win' ? 'win' : res === 'lose' ? 'lose' : '');
   bgPaint($('#pbody')); paintLook($('#pbody canvas.apt'), heroLook(P), true);

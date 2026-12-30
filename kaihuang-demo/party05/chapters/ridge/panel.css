@@ -50,8 +50,17 @@
 #s-ql.ridgeUI .rg-person{flex:0 0 30%}
 #s-ql.ridgeUI .rg-tools{flex:1;align-self:center;max-height:100%;min-width:0}
 #s-ql.ridgeUI .rg-tools .rg-actions{margin-top:10px}
-#s-ql.ridgeUI .rg-lesson{margin:16px 0;padding:13px 0;border-block:1px solid #a78a5e4d}
-#s-ql.ridgeUI .rg-lesson p{margin-top:5px}
+#s-ql.ridgeUI .rg-lesson{margin:9px 0;padding:8px 16px 10px}
+#s-ql.ridgeUI .rg-lesson strong{color:var(--kt-title);font-family:var(--serif)}
+#s-ql.ridgeUI .rg-lesson p{margin-top:4px;color:var(--kt-ink);font-family:var(--serif);font-weight:600;font-size:14px;line-height:1.6}
+/* 同伴：四张立绘，选中的描金边 */
+#s-ql.ridgeUI .rg-crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+#s-ql.ridgeUI .rg-crew .rg-mate{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;min-height:0;padding:5px 2px 7px;border:1px solid #7a5c38;border-radius:4px;background:radial-gradient(ellipse at 50% 36%,#4d3d29,#17120e 78%);color:#eadfc8}
+#s-ql.ridgeUI .rg-crew canvas{max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 5px #100b0899)}
+#s-ql.ridgeUI .rg-crew b{font:600 15px var(--serif);letter-spacing:1px;color:#f7d99e}
+#s-ql.ridgeUI .rg-crew small{font-size:13px}
+#ui #s-ql.ridgeUI .rg-crew .chosen:disabled{opacity:1}
+#s-ql.ridgeUI .rg-crew .chosen{border-color:#ffd27c;box-shadow:0 0 0 1px #ffd27c,0 0 12px #e0a04a66;background:radial-gradient(ellipse at 50% 36%,#7a5830,#22180f 80%)}
 
 .ridgeTasks{display:grid;align-content:start;gap:12px;height:100%;padding:12px;box-sizing:border-box}
 .ridgeTasks small{font-weight:600;font-size:13px}

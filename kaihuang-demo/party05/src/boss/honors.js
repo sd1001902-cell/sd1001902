@@ -17,7 +17,7 @@ function bpHonorBook(back,keep=0){
     const plan=KH_PLANS[id],have=got(id),art=BP_TRIM[id],title=!art||id==='tq_xiqu';
     const on=art&&bpTrim(CH)===id||title&&have&&CH.khBossTitle===id;
     const gift=[title?'称号':'',art?(BP_WEAR[id]||'坐骑装饰')+(title?'「'+art+'」':''):''].filter(Boolean).join(' + ');
-    return '<button class="hcard'+(have?' have':'')+(on?' on':'')+'" data-honor="'+id+'"'+(have?' aria-pressed="'+!!on+'"':' aria-disabled="true"')+'>'+
+    return '<button class="hcard'+(have?' have':'')+(on?' on':'')+'" data-honor="'+id+'"'+(have?' aria-pressed="'+!!on+'"':' aria-disabled="true"')+'>'+cvs('data-mob="'+id+'"',58,48)+
       '<small>'+esc(bpName(id))+'<em>'+(on?'使用中':have?'点击使用':'未达成')+'</em></small>'+
       '<b>'+esc(title?plan.title:art)+'</b><i>'+esc(gift)+'</i><span>'+esc(bpHonorTip(id))+'</span></button>'
   };

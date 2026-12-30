@@ -24,7 +24,9 @@ function khAtlasGuide(){
   HUD.mapBig=false;khReleaseControls(true);PAUSED=true;
   const bosses=[7,12,15].map(z=>twBossName(g.dgId,z));
   const sea=g.dgId==='liubo'&&g.ks.lv>=10?'。金环巡队各给 19% 镇压。打断怒号，头领易伤 5 秒，同组小怪暂缓出招，已亮的预警仍要躲':'';
-  popup(ksDgN(g.dgId)+' · 秘境路线','<div class="note">先击败'+bosses[0]+'和'+bosses[1]+'，顺序不限。再击败'+bosses[2]+'，镇压满 100% 后通关。<br>点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。<br>'+a.tip+sea+'。限时 '+ksMMSS(g.ks.limit)+'，倒地会增加用时。</div>',
+  const heads=[7,12,15].map(z=>DUNGEON[g.dgId].stages[TW_BOSS_STAGE[z]].boss),face=i=>'<span>'+cvs('data-mob="'+heads[i]+'"',62,50)+'<b>'+bosses[i]+'</b></span>';
+  KhPlate.page(ksDgN(g.dgId)+' · 秘境路线',{bg:'dg-'+g.dgId,mob:heads[2],cap:g.ks.lv+' 层',seal:'路线'},'<div class="pbWay"><div>'+face(0)+face(1)+'<small>先打，顺序不限</small></div><i>›</i><div>'+face(2)+'<small>最后打</small></div><i>›</i><div><span>'+cvs('data-ui="zone"',44)+'<b>镇压 100%</b></span><small>满了通关</small></div></div>'+
+    '<div class="note">点地图或场地寻路，点怪接战。开启全自动可自行寻怪，摇杆随时接手。<br>'+a.tip+sea+'。</div><div class="plLine">限时，倒地会增加用时<em>'+ksMMSS(g.ks.limit)+'</em></div>',
     [{t:'继续探索',big:1,fn(){if(khAtlas(G)!==a)return;uiShow('');PAUSED=false;ACC=0;LAST=performance.now()}}]);
 }
 window.addEventListener('keydown',e=>{
@@ -83,7 +85,7 @@ function khAtlasWarm(g){
         const b=ksRunBook(),r=b.run;
         if(!r||r.id!==CH.id||r.dg!==stone.dg||r.lv!==k.lv||r.wk!==stone.wk||
            !ksRunNote(b.wk,b.n,{...r,voided:1})){
-          popup('镇石尚未退回','地图未能载入，请腾出存储空间后重试。',[{t:'重试保存',big:1,fn:cancel}]);
+          KhPlate.page('镇石尚未退回',{bg:'stone',ui:'dg',col:'#9fd8e0',cap:'集合石',seal:'未存'},'地图未能载入，请腾出存储空间后重试。',[{t:'重试保存',big:1,fn:cancel}]);
           return
         }
         k.run=false;k.paid=true;
