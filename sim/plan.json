@@ -1,6 +1,6 @@
 {
-"title": "全面测试 level2-r1,ui1-k3,field1-w1",
-"shards": 3,
+"title": "全面测试 dungeon-5b,field1-m2b",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,165 +8,220 @@
 },
 "tasks": [
 {
-"name": "level2-r1__a",
+"name": "dungeon-5b__map-xiong",
 "kind": "py",
-"file": "level2-r1/cloud.py",
+"file": "dungeon-5b/more.py",
 "args": [
-"a"
+"map",
+"xiong"
 ],
-"sec": 230,
+"sec": 85,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-r1"
+"KH_JOB": "dungeon-5b"
 }
 },
 {
-"name": "level2-r1__b",
+"name": "dungeon-5b__map-tiangui",
 "kind": "py",
-"file": "level2-r1/cloud.py",
+"file": "dungeon-5b/more.py",
 "args": [
-"b"
+"map",
+"tiangui"
 ],
-"sec": 230,
+"sec": 85,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-r1"
+"KH_JOB": "dungeon-5b"
 }
 },
 {
-"name": "level2-r1__herd",
+"name": "dungeon-5b__map-ruins",
 "kind": "py",
-"file": "level2-r1/ev1.py",
+"file": "dungeon-5b/more.py",
 "args": [
-"herd"
+"map",
+"ruins"
+],
+"sec": 85,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-5b"
+}
+},
+{
+"name": "dungeon-5b__map-xuangong",
+"kind": "py",
+"file": "dungeon-5b/more.py",
+"args": [
+"map",
+"xuangong"
+],
+"sec": 85,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-5b"
+}
+},
+{
+"name": "dungeon-5b__map-liubo",
+"kind": "py",
+"file": "dungeon-5b/more.py",
+"args": [
+"map",
+"liubo"
+],
+"sec": 85,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-5b"
+}
+},
+{
+"name": "dungeon-5b__thru",
+"kind": "py",
+"file": "dungeon-5b/more.py",
+"args": [
+"thru",
+"xiong",
+"5631,-7747,北崖松",
+"5349,-8373,石台树"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-5b"
+}
+},
+{
+"name": "dungeon-5b__wall",
+"kind": "py",
+"file": "dungeon-5b/more.py",
+"args": [
+"wall",
+"ruins"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-5b"
+}
+},
+{
+"name": "dungeon-5b__dead",
+"kind": "py",
+"file": "dungeon-5b/more.py",
+"args": [
+"dead",
+"all"
+],
+"sec": 170,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-5b"
+}
+},
+{
+"name": "dungeon-5b__slow-xiong",
+"kind": "py",
+"file": "dungeon-5b/more.py",
+"args": [
+"slow",
+"xiong"
 ],
 "sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-r1"
+"KH_JOB": "dungeon-5b"
 }
 },
 {
-"name": "level2-r1__event",
+"name": "dungeon-5b__slow-ruins",
 "kind": "py",
-"file": "level2-r1/edge.py",
+"file": "dungeon-5b/more.py",
 "args": [
-"event"
+"slow",
+"ruins"
 ],
 "sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-r1"
+"KH_JOB": "dungeon-5b"
 }
 },
 {
-"name": "level2-r1__cap",
+"name": "field1-m2b__ride_pine",
 "kind": "py",
-"file": "level2-r1/edge.py",
+"file": "field1-m2b/misc.py",
 "args": [
-"cap"
+"ride",
+"pine",
+"horse"
 ],
-"sec": 70,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-r1"
+"KH_JOB": "field1-m2b"
 }
 },
 {
-"name": "level2-r1__capw",
+"name": "field1-m2b__ride_peach",
 "kind": "py",
-"file": "level2-r1/edge.py",
+"file": "field1-m2b/misc.py",
 "args": [
-"capw"
+"ride",
+"peach",
+"horse"
 ],
-"sec": 70,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-r1"
+"KH_JOB": "field1-m2b"
 }
 },
 {
-"name": "ui1-k3__c_bag",
+"name": "field1-m2b__ride_bell",
 "kind": "py",
-"file": "ui1-k3/crawl.py",
+"file": "field1-m2b/misc.py",
 "args": [
-"bag",
-"old",
-"844",
-"390",
-"2",
-"2"
+"ride",
+"bell",
+"kunpeng"
 ],
-"sec": 420,
-"env": {
-"KH_LIM": "560",
-"KH_JOB": "ui1-k3"
-},
-"ver": "n"
-},
-{
-"name": "ui1-k3__c_quest",
-"kind": "py",
-"file": "ui1-k3/crawl.py",
-"args": [
-"quest",
-"old",
-"844",
-"390",
-"1"
-],
-"sec": 110,
-"env": {
-"KH_LIM": "220",
-"KH_JOB": "ui1-k3"
-},
-"ver": "n"
-},
-{
-"name": "ui1-k3__c_set",
-"kind": "py",
-"file": "ui1-k3/crawl.py",
-"args": [
-"set",
-"old",
-"844",
-"390",
-"1"
-],
-"sec": 120,
-"env": {
-"KH_LIM": "240",
-"KH_JOB": "ui1-k3"
-},
-"ver": "n"
-},
-{
-"name": "ui1-k3__c_setn",
-"kind": "py",
-"file": "ui1-k3/crawl.py",
-"args": [
-"set",
-"new",
-"844",
-"390",
-"1"
-],
-"sec": 110,
-"env": {
-"KH_LIM": "220",
-"KH_JOB": "ui1-k3"
-},
-"ver": "n"
-},
-{
-"name": "field1-w1__after",
-"kind": "py",
-"file": "field1-w1/after.py",
-"args": [],
-"sec": 150,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-w1"
+"KH_JOB": "field1-m2b"
+}
+},
+{
+"name": "field1-m2b__ride_sun",
+"kind": "py",
+"file": "field1-m2b/misc.py",
+"args": [
+"ride",
+"sun",
+"baize"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-m2b"
+}
+},
+{
+"name": "field1-m2b__ride_waste",
+"kind": "py",
+"file": "field1-m2b/misc.py",
+"args": [
+"ride",
+"waste",
+"horse"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "field1-m2b"
 }
 }
 ]
