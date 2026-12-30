@@ -303,6 +303,8 @@ function khCheckImport(save,repair=false){
     need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
     need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
     need(khEco.valid(ch.khEco),'市集或生活记录异常');
+    need(khGearTrade.validChar(ch),'单件装备记录异常');
+    need(khEco.get('market').validGear(ch),'装备拍卖记录异常');
     if(ch.khCorpses!==undefined)need(khEco.get('loot')?.valid?.(ch.khCorpses),'战利品记录异常');
     if(ch.khRestFence!==undefined)need(time(ch.khRestFence),'休息时间异常');
     if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestCap(ch)),'休息经验异常');
@@ -450,6 +452,7 @@ function khCheckImport(save,repair=false){
     need(khPalsValid(ch,W),'好友名单异常');
     if(ch.khRel!==undefined)need(khRelValid(ch,W),'故交记录异常');
   }
+  need(khEco.get('market').validGearSave?.(save)!==false,'装备交易归属异常');
   return save;
 }
 
@@ -467,6 +470,9 @@ function khSerialize(save){
   };
   const copy={...save,chars:save.chars.map(c=>{
     const x={...c};
+    // 旧预设、赠礼等入口仍可整批替换模板。仅对导出副本按原槽、同款顺序对齐，
+    // 不碰事务中的角色引用。导入仍严格校验原始的单件编号、绑定与归属。
+    if(x.khGear&&!khGearMatches(x,x.khGear))khGearEnsure(x);
     if(c.khFinds)x.khFinds=Object.fromEntries(Object.entries(c.khFinds).map(([id,r])=>
       [id,r&&{at:r.at,boss:r.boss,kills:r.kills,source:r.source}]));
     if(c.khCrewGear)x.khCrewGear=Object.fromEntries(Object.entries(c.khCrewGear).map(([k,v])=>[k,light(v)]));

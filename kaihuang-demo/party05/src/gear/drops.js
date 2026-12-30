@@ -222,7 +222,7 @@ function khExtraElite(ch,e,kills,out,random=MRND,drop=null){
   if(!it&&!earned)return;
   const found=out.khFind={mount:earned?ride:'',item:it?.id||'',held:false};
   if(!it)return;
-  if(addItem2(ch,it.id,{boss:e.mob,kills})==='bag'){if(!ch.khEpic)ch.khEpic=it.id;out.items.push(it.id);return}
+  if(addItem2(ch,it.id,{boss:e.mob,kills,gearSource:'wild',tradeable:true})==='bag'){if(!ch.khEpic)ch.khEpic=it.id;out.items.push(it.id);return}
   found.held=true;
   khStashPut(ch,{id:it.id,boss:e.mob,kills});
 }
@@ -237,10 +237,22 @@ function khStashPut(ch,r){
   }
   (ch.khStash||(ch.khStash=[])).push(row);
 }
+// 用凭据上的击杀来源和掉落表复核，不按领取时所在的地图决定绑定。旧任务、补发及团本散件不能冒充野外装备。
+function khStashSource(row){
+  const {id,boss}=row;
+  if(!boss)return 'reward';
+  if(!row.roll&&Object.hasOwn(MOB,boss)&&!MOB[boss].boss&&
+     (id.startsWith('g_')||KH_LOOT_RULE[boss]?.kind==='elite'&&
+      (id===(ELITE_DROP[boss]||MOB[boss].drop)||id===KH_RARE_BY_BOSS[boss]||
+       CLS_LIST.some(cls=>khFieldPrize(boss,cls)===id))))return 'wild';
+  return 'dungeon'
+}
 function khStashTake(ch,row){
   const i=ch.khStash?.indexOf(row)??-1;
   if(i<0||!ITEM[row.id]||ch.bag.length>=khBagCap(ch))return false;
-  const info={boss:row.boss,kills:row.kills,contestants:row.contestants,partySize:row.partySize};
+  const gearSource=khStashSource(row);
+  const info={boss:row.boss,kills:row.kills,contestants:row.contestants,partySize:row.partySize,
+    gearSource,tradeable:gearSource==='wild',hold:true};
   if(row.roll)info.roll={rolls:[{me:1,v:row.roll,choice:row.choice,dice:row.dice}]};
   if(addItem2(ch,row.id,info)!=='bag')return false;
   if(ITEM[row.id].q===3&&!ITEM[row.id].legend&&!ch.khEpic)ch.khEpic=row.id;

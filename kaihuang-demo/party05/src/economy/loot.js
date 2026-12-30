@@ -155,7 +155,7 @@ khEco.add('loot',(()=>{
   }
   // 掉落表只读一次。即使满包，也不把普通装备静默折价。
   function deliver(ch,row){
-    const info={boss:row.mob,kills:row.kills,hold:true};
+    const info={boss:row.mob,kills:row.kills,hold:true,gearSource:'wild'};
     ch.gold+=row.gold;
     for(const id of row.items){
       if(addItem2(ch,id,info)!=='bag')khStashPut(ch,{...info,id});
@@ -207,7 +207,7 @@ khEco.add('loot',(()=>{
     }
   }
   // 领取只移动已有凭据。保持原角色引用，写盘失败时连首获、首件紫装和坐骑选择一起还原。
-  const fields=['gold','bag','khStash','khCorpses','khFinds','khEpic','mounts','khSaddle'];
+  const fields=['gold','bag','khGear','khStash','khCorpses','khFinds','khEpic','mounts','khSaddle'];
   function collect(ch,rows){
     const data=ch?.khCorpses;
     if(!current(ch)||!rows.length||!data?.rows||!valid(data))return false;
@@ -220,6 +220,7 @@ khEco.add('loot',(()=>{
       ch.khCorpses={...data,rows:data.rows.filter(r=>!picked.has(r))};
       if(rows.some(r=>r.items.length||r.ride)){
         ch.bag=ch.bag.slice();
+        if(ch.khGear)ch.khGear=JSON.parse(JSON.stringify(ch.khGear));
         if(ch.khStash)ch.khStash=ch.khStash.slice();
         if(ch.mounts)ch.mounts={...ch.mounts};
         if(ch.khFinds){

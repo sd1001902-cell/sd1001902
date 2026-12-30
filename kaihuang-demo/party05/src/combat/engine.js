@@ -3,6 +3,7 @@
    野外（field）和副本（dungeon）是同一套：单位、技能、仇恨、地上的范围、怪的招式、电脑队友。
    经验、掉落、任务这些不在这里算：内核只往 G.ev 里报事件（kill、clear……），外面拿去结算、放特效。 */
 const TICK = 1 / 30;
+/* @include gear/repair.js */
 /* 各挂各的减益：同一个怪身上，玩家和电脑队友（1.0.2 起也点天赋）的毒、流血、灼痕、灼魂、炎爆灼烧、破甲……各算各的，不互相顶掉（以前后挂的把先挂的整个顶掉，层数、主人都换了）。
    带 by 加上去的这几种按「种类 + 谁挂的」找；hasBuff 不写 by 还是找第一个（谁的都算），写了 by 只找那个人的 */
 const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, seal: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
@@ -406,6 +407,8 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
 }
 function wardEnd(G, u) { u.shield = 0; if (u.wardBy) { const s = G.byId[u.wardBy]; u.wardBy = 0; if (s && u.alive) healU(G, s, u, 300) } }
 function kill(G, u, src) {
+  // 只采样一次真正的存活 → 倒地。团灭、复活及事件回放不会再次计费。
+  const wearDeath=u===G.player&&u.alive;
   if (u.team === 1 && u.def.twin && twinDown(G, u)) return;      // 同命：先垂死，另一只也倒了才真死（第二个副本）
   if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;      /* 天倾墟：沉祝先倒了就沉进水里，等另两个祝也倒了才真死（23_mech7.js） */
@@ -421,6 +424,7 @@ function kill(G, u, src) {
   if(u.team===0){if(u.khSu)khSuReset(G,u);u.khSuVeils=null}
   u.khWardSource=null;u.khPathWall=null;
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
+  if(wearDeath)khGearRepair.death(G);
   ev(G, { k: 'die', u: u.id });
   if (G.ks) ksKill(G, u);      /* 山海秘境：镇压度、倒人加时、毒池、饕餮 */
   if(G.bp?.boss===u)bpEnd(G,true);

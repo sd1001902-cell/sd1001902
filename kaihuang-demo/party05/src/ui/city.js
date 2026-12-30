@@ -8,6 +8,7 @@
    - 走动的人只在自己右边那片空地走；头上的名字不叠：前面的人先占位，跟别人的名字、自己、热点牌、顶栏底栏撞了就只留名字（不写公会），还撞就不写。
    A：热点牌一样大，出城、副本、战场、竞技场排成右边一列；商人牌挂在左边摊子上方。
    B：热点牌做成朱漆小匾，挂在场景里对应的东西上方（城门、天边的遗迹、摊子、兵器架、战鼓……），下面一个小尖指着它。 */
+/* @include ui/repair.js */
 let CITY_LAY = 'a';      /* 玩家挑定 A（右边一列）；B 的代码留着 */
 const CITY_L = { z: 1, w: 866, h: 400, hero: null, folk: null, block: [], blockT: -9 };
 /* 主城这一页的换算：z = 主城相对全局界面的缩放（手机 1），w × h = 主城的设计尺寸 */
@@ -120,6 +121,8 @@ function cityCss() {
 #s-city.vista.lay:not(.tour) :is(#sp-gate,#sp-dg) canvas{display:none}
 #s-city.vista.lay:not(.tour) #khItinerary{right:var(--way);top:44px!important;background:#241911cc;border:1px solid #d3ac6999;border-radius:3px;width:62px;height:29px}
 #s-city.vista:not(.tour) #khItinerary::before{content:'☰';font:13px var(--serif)}
+#s-city #khSmith{position:absolute;z-index:3;right:calc(var(--sr,0px) + 84px);top:44px;height:29px;width:90px;padding:0 5px;font-size:12px;color:#ffe4a3}
+#s-city.vista:not(.expanded) #khSmith,#s-city.tour #khSmith{display:none}
 #s-city.vista.lay:not(.tour) #khApproach{bottom:calc(61px + var(--safeCity,0px));font-size:13px;min-height:34px;border-radius:4px;box-shadow:inset 0 0 0 2px #322012}
 #s-city.vista:not(.tour) #cbar{max-width:640px;width:100%;align-self:center;align-items:flex-end;justify-content:center;gap:clamp(1px, .55%, 5px);padding:4px 5px calc(5px + var(--safeCity,0px));background:linear-gradient(0deg,#17110df0 30%,#241b12ca 95%,#cfad6a90 96%,#352517 99%);border-radius:5px 5px 1px 1px;position:relative}
 #s-city.vista:not(.tour) #cbar .btn{flex:1 1 46px;max-width:53px;min-width:0;height:46px;gap:1px;padding:0;color:#f0dfba;letter-spacing:.1px;font-size:11px}
@@ -211,6 +214,7 @@ function cityLay() {
   sc.style.width = W + 'px'; sc.style.height = H + 'px'; sc.style.transform = z < 1 ? 'scale(' + z + ')' : '';
   sc.style.setProperty('--sl', SAFE.l / z + 'px'); sc.style.setProperty('--sr', SAFE.r / z + 'px');
   khCityArt.bind(sc,W,H);
+  khRepairCity(sc);
   sc.classList.toggle('vista',KH_DETAIL);
   sc.classList.toggle('sun',fac==='star');
   const sl = 14 + SAFE.l / z, sr = 14 + SAFE.r / z, top = 46, P = cityHero(W, H), place = (id, x, y) => { const e = $('#' + id); if (e) { e.style.left = x + 'px'; e.style.top = y + 'px' } };

@@ -36,6 +36,9 @@ function khSuitTree(ch,cls){
   return Math.max(0,TREE[cls].findIndex(t=>(t.role||CLS[cls].role)===ch.role))
 }
 function khGearView(it,ch,preview){
+  // 在详情、对比中重新预览套装或传说形态时沿用同件品质与耐久。
+  if(it?.khRolledGreen&&(it.setTier||it.legend))
+    return khGearPieceView(ch,{id:it.id,dur:it.khDur,roll:it.khRoll},preview);
   if(it?.setTier)return khSuitFormView(it,preview??khSuitTree(ch,it.setCls));
   if(!it?.legend)return it;
   return preview==null?khLegendView(it,ch):khLegendFormView(it,preview)

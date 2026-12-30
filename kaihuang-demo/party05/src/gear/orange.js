@@ -140,27 +140,46 @@ function khOrangeClash(ch,it,slot){
    穿在别的格子里的同类旧橙装退回背包，空出的那一格用背包里评分最高的补上。穿不上、背包放不下都返回空。 */
 function khOrangePlan(ch,id,slot,bi=ch.bag.indexOf(id)){
   const it=ITEM[id],from=khOrangeClash(ch,it,slot),eq={...ch.eq},bag=ch.bag.slice(),old=eq[slot],out=from?eq[from]:'';
+  const gear=ch.khGear,pieces=gear?.bag.slice();
+  if(!Number.isInteger(bi)||bi< -1||bi>=0&&(bag[bi]!==id||pieces?.[bi]?.pending))return null;
+  if(gear?.eq[slot]?.pending||from&&gear?.eq[from]?.pending)return null;
   if(from)delete eq[from];
   if(!it||old===id||!khCanSlot({...ch,eq},it,slot))return null;
   if(bi>=0)bag.splice(bi,1,...(old?[old]:[]));else if(old)bag.push(old);
+  if(bi>=0)pieces?.splice(bi,1,...(old?[gear.eq[slot]]:[]));else if(old)pieces?.push(gear.eq[slot]);
   eq[slot]=id;
-  let fill='';
+  let fill='',fillAt=-1;
   if(from){
-    const who={...ch,eq};let best=-1;
+    const who={...ch,eq};let best=-Infinity;
     bag.forEach((x,i)=>{
-      const v=ITEM[x];
-      if(v&&!v.khOrange&&khCanSlot(who,v,from)&&(best<0||itemScore(v,ch)>itemScore(ITEM[bag[best]],ch)))best=i;
+      const v=ITEM[x],p=pieces?.[i];
+      if(!v||v.khOrange||p?.pending||!khCanSlot(who,v,from))return;
+      const score=itemScore(p?.id===x?khGearPieceView(ch,p):v,ch);
+      if(score>best){best=score;fillAt=i}
     });
-    if(best<0)bag.push(out);
-    else{fill=bag[best];bag[best]=out;eq[from]=fill}
+    if(fillAt<0)bag.push(out);
+    else{fill=bag[fillAt];bag[fillAt]=out;eq[from]=fill}
   }
   if(bag.length>ch.bag.length&&bag.length>khBagCap(ch))return null;
-  return {eq,bag,from,out,fill};
+  return {eq,bag,from,out,fill,fillAt};
 }
 // 照上面的结果换上。返回那份结果，换不了返回空，角色不变
-function khOrangeWear(ch,id,slot,bi){
+function khOrangeWear(ch,id,slot,bi=ch.bag.indexOf(id),info={source:'首领战利品'}){
   const p=khOrangePlan(ch,id,slot,bi);
-  if(p){ch.eq=p.eq;ch.bag=p.bag}
+  if(!p)return null;
+  // 公会队友只做临时试穿，不生成单件。玩家按原始格号和补位格号移动，保留所有单件数据。
+  if(!ch.id&&!ch.khGear){ch.eq=p.eq;ch.bag=p.bag;return p}
+  const draft=khGearDraft(ch),{eq,bag}=draft.khGear,old=eq[slot],{from,fillAt}=p;
+  const item=bi>=0?bag.splice(bi,1,...(old?[old]:[]))[0]:khGearCreate(draft,id,info);
+  if(bi<0&&old)bag.push(old);
+  item.bound=true;eq[slot]=item;
+  if(from){
+    const out=eq[from];
+    if(fillAt<0){bag.push(out);delete eq[from]}
+    else{eq[from]=bag[fillAt];eq[from].bound=true;bag[fillAt]=out}
+  }
+  draft.eq=p.eq;draft.bag=p.bag;
+  khGearAdopt(ch,draft);
   return p;
 }
 // 正在生效的同类橙装会被一件不生效的换下时，给一句提醒，没有这回事返回空

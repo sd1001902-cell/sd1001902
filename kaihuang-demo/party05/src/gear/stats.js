@@ -4,7 +4,37 @@ function khMainName(cls,role){
   if(role==='heal'||cls==='priest'||cls==='mage')return '智力';
   return cls==='rogue'||cls==='hunter'?'敏捷':'力量'
 }
-// 存档仍只记装备 ID。按原始点数换算一次，旧装备和新掉落同样生效。
+// 绿字品质跟随实物的两条属性顺序。换主修可改变属性名，不能重掷或交换两条品质。
+function khGearDual(it){
+  const green=it?.khRolledGreen||it?.green;
+  if(!green)return false;
+  const keys=Object.keys(green);
+  return keys.length===2&&keys.every(k=>Object.hasOwn(KH_GREEN_N,k)&&green[k]>0)
+}
+function khGearCanRoll(ch,piece){
+  const it=piece&&ITEM[piece.id];
+  return it?.q>=2&&khGearDual(it)
+}
+function khGearGreens(it,piece){
+  // 允许用已经换算过的展示物预览另一组候选，始终从该形态的原值开始。
+  if(it?.khRolledGreen)it=khGearView(ITEM[it.id],null,it.khSuitTi??it.formTi);
+  const green={...it?.green};
+  if(!khGearDual(it)||!Array.isArray(piece?.roll))return green;
+  let i=0;
+  for(const k in green){
+    const pct=piece.roll[i++];
+    if(Number.isInteger(pct)&&pct>=60&&pct<=100)green[k]=Math.round(green[k]*pct/90)
+  }
+  return green
+}
+function khGearPieceView(ch,piece,preview){
+  if(!piece||!Object.hasOwn(ITEM,piece.id))return null;
+  const it=khGearView(ITEM[piece.id],ch,preview);
+  const khRolledGreen=khGearGreens(it,piece),green=piece.dur===0?{}:khRolledGreen;
+  // 只清空本件的生效点数，保留显示点数、白字、武器、套装与特效。绝不写入 ITEM 或形态缓存。
+  return {...it,green,crit:(green.crit||0)/10,khRolledGreen,khDur:piece.dur,khRoll:piece.roll?.slice()}
+}
+// 全身各项先累加每件装备已经四舍五入的点数，再换算战斗收益。
 const KH_GAINS={
   crit:.0015,haste:.0015,mastery:.0016,vers:.0012,
   dodge:.001,parry:.001,block:.0021,leech:.0007,mana:.0018,pen:.0012
@@ -95,9 +125,10 @@ function khLeech(g,src,d){
   if(!src.alive||src.hp>=src.hpMax||d*src.sec.leech<.5)return;
   healU(g,src,src,d*src.sec.leech,1)
 }
-function khItemLines(it,ch){
+function khItemLines(it,ch,piece){
   if(!it)return '';
-  if(!it.khForm&&it.khSuitTi==null)it=khGearView(it,ch);
+  if(piece&&piece.id===it.id)it=khGearPieceView(ch,piece,it.khSuitTi??it.formTi)||it;
+  else if(!it.khRolledGreen&&!it.khForm&&it.khSuitTi==null)it=khGearView(it,ch);
   const cls=it.setCls||((ch&&canUse(ch.cls,it))?ch.cls:null);
   const ti=it.khSuitTi??it.formTi;
   const role=ti!=null?(TREE[cls][ti].role||CLS[cls]?.role):ch&&ch.cls===cls&&ch.tal?roleOfChar(ch):CLS[cls]?.role;
@@ -107,9 +138,13 @@ function khItemLines(it,ch){
   if(it.pow)main.push(primary+' +'+it.pow);
   if(it.sta)main.push('耐力 +'+it.sta);
   if(it.arm)main.push('护甲 +'+it.arm);
-  const green=Object.entries(it.green||{}).filter(x=>x[1]>0).map(([k,v])=>
-    '<span style="white-space:nowrap">'+khRatingLabel(k,v)+'</span>');
-  return '<span style="color:#eeeae1">'+main.join('　')+'</span>'+(green.length?'　<span class="ok">单件　'+green.join('　')+'</span>':'')
+  const broken=it.khDur===0,roll=khGearDual(it)&&it.khRoll;
+  const green=Object.entries(it.khRolledGreen||it.green||{}).filter(x=>x[1]>0).map(([k,v],i)=>{
+    const label=broken?KH_GREEN_N[k]+' +'+v:khRatingLabel(k,v);
+    return '<span style="white-space:nowrap">'+label+(Number.isInteger(roll?.[i])?' · '+roll[i]+'%':'')+'</span>'
+  });
+  const status=broken?'<span class="dim">耐久为零，绿字暂停':'<span class="ok">单件';
+  return '<span style="color:#eeeae1">'+main.join('　')+'</span>'+(green.length?'　'+status+'　'+green.join('　')+'</span>':'')
 }
 function khStatSheet(ch){
   const st=charStats(ch),s=st.sec,pct=khStatPct,mp=CLS[ch.cls].res.n==='法力';

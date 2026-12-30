@@ -158,6 +158,7 @@ function tickG(G) {
   G.tick++; G.t += dt;
   for (const u of G.units) { u.px = u.x; u.py = u.y }
   if (G.state !== 'play') { for (const u of G.units) u.actT += dt; if (G.state === 'ending') { G.endIn -= dt; if (G.endIn <= 0) G.state = 'done' } return }
+  khGearRepair.tick(G);
   if (G.khDuty?.rage) {
     khHeroRageTick(G);
     if (G.state!=='play') return;

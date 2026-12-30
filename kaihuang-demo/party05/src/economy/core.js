@@ -76,3 +76,6 @@ const khEco=(()=>{
   };
   return {catalog,add,get,valid,read,change,tx,now,clockHint,nodes}
 })();
+// 仅注册精简版的装备和维修服务，旧生活存档沿用原字段。
+khEco.add('gearTrade',khGearTrade);
+khEco.add('repair',khGearRepair);

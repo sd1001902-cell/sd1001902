@@ -64,16 +64,20 @@ function khClaimRoll(ch,r,how,confirmed=false) {
   } else if (how==='wear') {
     if (old===r.id || khGearLocked(ch)) return false;
     if (khOrangeClash(ch,it,slot)) {
-      if(!khOrangeWear(ch,r.id,slot,-1))return false;
+      if(!khOrangeWear(ch,r.id,slot,-1,{gearSource:'dungeon'}))return false;
     } else {
       if(!khCanSlot(ch,it,slot) || old&&!space)return false;
-      if(old)ch.bag.push(old);
+      const gear=khGearEnsure(ch);
+      if(gear.eq[slot]?.pending)return false;
+      if(old){ch.bag.push(old);gear.bag.push(gear.eq[slot])}
       ch.eq[slot]=r.id;
+      gear.eq[slot]=khGearCreate(ch,r.id,{gearSource:'dungeon'});
     }
     r.worn=true;
   } else {
     if(!space)return false;
-    ch.bag.push(r.id);
+    const gear=khGearEnsure(ch);
+    ch.bag.push(r.id);gear.bag.push(khGearCreate(ch,r.id,{gearSource:'dungeon'}));
   }
   r.claim=how;
   if(how!=='hold'){

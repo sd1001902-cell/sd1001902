@@ -161,7 +161,7 @@ function khPartyEquip(ch,ti,kit,lv){
     for(const [id,tier] of [[khOrangeId(ch.cls,ti),core],[khOrangeComId(ch.cls),common]]){
       if(!tier||!ITEM[id])continue;
       const slot=khEquipSlot(ch,ITEM[id]);
-      if(ch.eq[slot]===id||khOrangeWear(ch,id,slot,-1))ch.khOrT[id]=tier;
+      if(ch.eq[slot]===id||khOrangeWear(ch,id,slot,-1,{gearSource:'legacy'}))ch.khOrT[id]=tier;
     }
   }
   return ch;

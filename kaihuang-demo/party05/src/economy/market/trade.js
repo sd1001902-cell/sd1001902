@@ -141,7 +141,7 @@
         m.orders.splice(m.orders.indexOf(old),1);
         record(m,old,'relist',now);
       }else{
-        if(m.orders.filter(o=>!o.seller).length>=SLOTS)return m.orders.some(o=>canRelist(o,now))?
+        if(m.orders.filter(o=>!o.seller).length+(CH.khGearMarket?.orders?.length||0)>=SLOTS)return m.orders.some(o=>canRelist(o,now))?
           '卖单已满，可在我的挂单中重新上架流拍商品':'卖单已满，请先等挂单结清';
         if(!change(d,mat,-qty))return '持有数量不足';
       }

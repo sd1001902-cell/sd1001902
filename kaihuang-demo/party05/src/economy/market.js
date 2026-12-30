@@ -58,6 +58,7 @@ khEco.add('market',(()=>{
 /* @include economy/market/validate.js */
 /* @include economy/market/trade.js */
 /* @include economy/market/style.js */
+/* @include economy/market/gear-market.js */
 /* @include economy/market/view.js */
-  return {valid,open,trade,addCraft,addPlans,get items(){return items}};
+  return {valid,open,trade,openGear,gearTrade,validGear,validGearSave,addCraft,addPlans,get items(){return items}};
 })());

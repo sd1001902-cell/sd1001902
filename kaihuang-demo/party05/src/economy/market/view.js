@@ -173,7 +173,7 @@
         list.innerHTML=lots;aside.innerHTML=side;list.scrollTop=aside.scrollTop=0;
         footer.textContent=hint;footer.classList.toggle('mkNotice',!!clock)
       }else{
-        let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3><small class="mkTag">本档模拟玩家</small><span class="mkRight">可用 '+money(ch.gold)+
+        let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3>'+(gearService()?button('equipment','装备'):'<small class="mkTag">本档模拟玩家</small>')+'<span class="mkRight">可用 '+money(ch.gold)+
           (held?'　冻结 '+money(held):'')+'</span>'+button('back','返回')+'</header><nav>'+
           Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+khMenuArt.icon(k==='log'?'book':k)+v+'</button>').join('')+
           '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
@@ -234,6 +234,7 @@
         if(!active()||!b.isConnected)return;
         const {act,lot,tab:next}=b.dataset;
         if(act==='back')return back();
+        if(act==='equipment')return openGear(()=>open(back));
         if(act==='refresh')return update();
         if(act==='erase'){word=query.text=search.value='';composing=false;narrow(true);search.focus();return}
         if(act==='clear'||next){

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="c076643d1879">
+<meta name="kh-ver" content="caa21c07d0aa">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3077,6 +3077,89 @@ nt_dragon:['曜黑与熔金','断桥、龙鳞与初升的太阳']
 });
 }
 const TICK = 1 / 30;
+const khGearRepair=(()=>{
+const prices=[40,80,170,230,320];
+const current=ch=>!!ch&&ch===CH&&ch===SAVE.chars[SAVE.cur];
+const equipped=ch=>khEco.get('gearTrade')?.equipped(ch)??[];
+function fighting(g){
+if(g.pine)return !!g.pine.fight?.battle?.();
+return g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset)
+}
+function personal(g){
+return typeof CH!=='undefined'&&CH&&typeof G!=='undefined'&&g===G&&current(CH)&&
+(g.kind==='field'||g.kind==='dungeon')&&g.state==='play'
+}
+function refresh(g,ch){
+if(!g?.player)return;
+const u=g.player,ps=charStats(ch),cls=CLS[ps.cls];
+u.sec=ps.sec;u.crit=ps.crit;u.dmgP=ps.dmgP;u.healP=ps.healP;
+u.thr=(ps.role==='tank'?cls.thr:1)*(1+(ps.thrK||0));
+u.resRegen=cls.res.regen*(1+(ps.regenK||0))
+}
+function wear(g,amount,loss){
+let broken=false;
+for(const p of equipped(CH)){
+if(p.dur<=0)continue;
+let points=loss;
+if(amount){
+const tail=p.wearMs%25;
+const elapsed=amount+(tail===8?1:tail===16?2:0);
+p.wearMs+=Math.floor(elapsed/3);
+if(p.wearMs>=120000){p.wearMs-=120000;points++}
+}
+if(points){
+p.dur=Math.max(0,p.dur-points);
+if(!p.dur)broken=true
+}
+}
+if(broken)refresh(g,CH)
+}
+function tick(g){
+if(!personal(g)||!g.player?.alive||CH.lv<10||!fighting(g))return;
+wear(g,25*Math.min(4,Math.floor(CH.lv/10)),0)
+}
+function death(g){
+if(personal(g))wear(g,0,6)
+}
+function quote(mode='city',ch=CH){
+if(!ch||mode!=='city'&&mode!=='entry')return null;
+let sum=0,min=100;
+const rows=[];
+for(const p of equipped(ch)){
+const {id,uid,dur,q}=p;
+if(!Number.isInteger(q)||!prices[q]||!Number.isInteger(dur)||dur<0||dur>100)return null;
+if(dur===100)continue;
+min=Math.min(min,dur);
+sum+=(100-dur)*prices[q];
+rows.push({id,uid,dur,q})
+}
+return {mode,cost:Math.ceil(sum*(mode==='entry'?6:5)/500),min,count:rows.length,rows}
+}
+function repair(mode,expected,ch=CH){
+if(!current(ch)||khTownBusy(G))return false;
+const q=quote(mode,ch);
+if(!q?.cost||ch.gold<q.cost||expected&&(expected.mode!==mode||expected.cost!==q.cost||
+expected.rows.length!==q.count||q.rows.some((p,i)=>p.uid!==expected.rows[i].uid||p.dur!==expected.rows[i].dur)))return false;
+const items=equipped(ch).filter(p=>p.dur<100);
+let ok=false;
+try{
+ok=khEco.tx(ch,(_,w)=>{
+if(w.gold<q.cost)return false;
+w.gold-=q.cost;
+for(const p of items)p.dur=100;
+return true
+})
+}finally{
+if(!ok)items.forEach((p,i)=>{p.dur=q.rows[i].dur})
+}
+if(ok&&q.min===0)refresh(G,ch);
+return ok
+}
+function open(mode='city',back){
+return typeof mode==='function'?khRepairPanel('city',mode):khRepairPanel(mode,back)
+}
+return {tick,death,quote,repair,open}
+})();
 const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, seal: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
 function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
 function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
@@ -3483,6 +3566,7 @@ return v;
 }
 function wardEnd(G, u) { u.shield = 0; if (u.wardBy) { const s = G.byId[u.wardBy]; u.wardBy = 0; if (s && u.alive) healU(G, s, u, 300) } }
 function kill(G, u, src) {
+const wearDeath=u===G.player&&u.alive;
 if (u.team === 1 && u.def.twin && twinDown(G, u)) return;
 if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;
 if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;
@@ -3497,6 +3581,7 @@ if(u.team===1 && (G.player?.cls==='priest'||khPveParty(G)))khHolyShatter(G,u);
 if(u.team===0){if(u.khSu)khSuReset(G,u);u.khSuVeils=null}
 u.khWardSource=null;u.khPathWall=null;
 u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
+if(wearDeath)khGearRepair.death(G);
 ev(G, { k: 'die', u: u.id });
 if (G.ks) ksKill(G, u);
 if(G.bp?.boss===u)bpEnd(G,true);
@@ -5325,6 +5410,7 @@ const dt = TICK; if (G.state === 'done') return;
 G.tick++; G.t += dt;
 for (const u of G.units) { u.px = u.x; u.py = u.y }
 if (G.state !== 'play') { for (const u of G.units) u.actT += dt; if (G.state === 'ending') { G.endIn -= dt; if (G.endIn <= 0) G.state = 'done' } return }
+khGearRepair.tick(G);
 if (G.khDuty?.rage) {
 khHeroRageTick(G);
 if (G.state!=='play') return;
@@ -22709,7 +22795,7 @@ const ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
 function charStats(ch,pvp=false) {
 const rating = {}; let armor=0;
 const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0, sets = null;
-for (const s of SLOTS) { const it = khGearView(ITEM[ch.eq[s]],ch);
+for (const s of SLOTS) { const it = khWornItem(ch,s);
 if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&khSameGear(ch.eq[it.slot],it))) continue;
 if (it.setTier) {
 if (it.slot !== s || it.setCls !== ch.cls || ch.lv < it.lv) continue;
@@ -22790,6 +22876,320 @@ if (up) onLevelUp();
 if (v) feed((last ? '通关' : '击败首领') + '　经验 +' + v + (bonus?'（含休息 +'+bonus+'）':''), bonus?'#75d8ff':'#ffd766');
 return v;
 }
+let khPieceSeq=0;
+function khGearUid(ch){
+if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return 'g-'+crypto.randomUUID();
+return 'g-'+Date.now().toString(36)+'-'+(++khPieceSeq).toString(36)+'-'+String(ch?.id||'bot').replace(/[^a-z0-9_-]/gi,'').slice(0,32)
+}
+function khGearTransferable(it){
+return !!it&&!it.setTier&&!it.khOrange&&!it.legend&&!it.heroic&&!khSealed(it)
+}
+function khGearCreate(ch,id,info={}){
+const it=Object.hasOwn(ITEM,id)&&ITEM[id];if(!it)return null;
+const source=info?.gearSource||'reward';
+const free=(source==='wild'&&info.tradeable!==false||source==='craft'&&info.tradeable===true)&&khGearTransferable(it);
+return {uid:khGearUid(ch),id,q:it.q,source,bound:!free,...(free?{template:id}:{}),dur:100,wearMs:0,
+roll:source!=='legacy'&&khGearDual(it)?khGearRoll():[90,90]}
+}
+function khGearMatches(ch,d){
+return d?.v===1&&d.eq&&Array.isArray(d.bag)&&d.bag.length===(ch.bag?.length||0)&&
+SLOTS.every(s=>(d.eq[s]?.id||'')===(ch.eq?.[s]||''))&&d.bag.every((p,i)=>p?.id===ch.bag[i])
+}
+function khGearEnsure(ch){
+const prev=ch.khGear;
+if(khGearMatches(ch,prev))return prev;
+const d={v:1,eq:{},bag:[]},oldEq=prev?.eq||{},oldBag=prev?.bag||[],used=new Set();
+const carry=(p,id,worn)=>{
+if(!p||!id||p.id!==id||used.has(p.uid))return;
+used.add(p.uid);return worn&&!p.bound?{...p,bound:true}:p
+};
+const slots=SLOTS.filter(s=>ch.eq?.[s]);
+for(const s of slots)d.eq[s]=carry(oldEq[s],ch.eq[s],true);
+d.bag=(ch.bag||[]).map((id,i)=>carry(oldBag[i],id,false));
+const rest=[...Object.values(oldEq),...oldBag].filter(p=>p&&!used.has(p.uid));
+const get=(id,worn)=>carry(rest.find(p=>p.id===id&&!used.has(p.uid)),id,worn)||khGearCreate(ch,id,{gearSource:'legacy'});
+for(const s of slots)if(!d.eq[s])d.eq[s]=get(ch.eq[s],true);
+for(let i=0;i<d.bag.length;i++)if(!d.bag[i])d.bag[i]=get(ch.bag[i],false);
+ch.khGear=d;
+return d
+}
+function khGearFind(ch,uid){
+if(!ch||!uid)return null;
+const d=khGearEnsure(ch);
+return d.bag.find(p=>p.uid===uid)||Object.values(d.eq).find(p=>p.uid===uid)||null
+}
+function khGearDraft(ch){
+const draft={...ch,eq:{...ch.eq},bag:ch.bag.slice()};
+if(ch.khGear)draft.khGear=JSON.parse(JSON.stringify(ch.khGear));
+khGearEnsure(draft);
+return draft
+}
+function khGearAdopt(ch,draft){
+ch.eq=draft.eq;ch.bag=draft.bag;ch.khGear=khGearEnsure(draft)
+}
+function khGearRemoveAt(ch,bi){
+if(!Number.isInteger(bi)||bi<0||bi>=ch.bag.length)return null;
+const d=khGearEnsure(ch);
+if(d.bag[bi].pending)return null;
+ch.bag.splice(bi,1);
+return d.bag.splice(bi,1)[0]
+}
+function khGearSwap(ch,bi,slot){
+if(!khCanSlot(ch,ITEM[ch.bag[bi]],slot))return false;
+const d=khGearEnsure(ch),p=d.bag[bi],old=d.eq[slot];
+if(!p||p.pending||old?.pending)return false;
+ch.eq[slot]=p.id;d.eq[slot]={...p,bound:true};
+if(old){ch.bag[bi]=old.id;d.bag[bi]=old}
+else {ch.bag.splice(bi,1);d.bag.splice(bi,1)}
+return true
+}
+function khWornItem(ch,slot){
+const id=ch.eq?.[slot],p=ch.khGear?.eq?.[slot];
+return id&&p?.id===id?khGearPieceView(ch,p):khGearView(ITEM[id],ch)
+}
+function khBagItem(ch,bi){
+const id=ch.bag?.[bi],p=ch.khGear?.bag?.[bi];
+return id&&p?.id===id?khGearPieceView(ch,p):khGearView(ITEM[id],ch)
+}
+// 绿字的两个位置随装备走。换主修只替换属性名称，不改变两次掷出的百分比。
+// 初始品质和洗练独立取数，不推进掉落、战斗或队伍掷点的随机序列。
+// 无浏览器随机源时沿用独立的 32 位状态。丢弃不能均分成 41 份的尾段。
+let khRollState=Date.now()>>>0;
+function khRollWord(){
+  if(typeof crypto!=='undefined'&&typeof crypto.getRandomValues==='function')
+    return crypto.getRandomValues(new Uint32Array(1))[0];
+  khRollState=(Math.imul(khRollState,1664525)+1013904223)>>>0;
+  return khRollState
+}
+function khRollPercent(){
+  const limit=0x100000000-0x100000000%41;
+  let x;
+  do{x=khRollWord()}while(x>=limit);
+  return 60+x%41
+}
+function khGearRoll(lock=-1,old=[90,90]){
+  return [0,1].map(i=>i===lock?old[i]:khRollPercent())
+}
+function khReforgeCost(piece,lock=-1){
+  if(![-1,0,1].includes(lock))return 0;
+  const base=[0,0,200,500,800][ITEM[piece?.id]?.q]||0;
+  return lock<0?base:base*3
+}
+// 付费与两条候选同一次落盘。选择时只换整组，写失败仍可继续处理原候选。
+function khReforgeWrite(ch,uid,change){
+  if(!ch||ch!==CH||!SAVE.chars.includes(ch)||khGearLocked(ch)||typeof uid!=='string'||!uid)return false;
+  const piece=khGearFind(ch,uid);
+  if(!piece||!khGearCanRoll(ch,piece))return false;
+  const {pending,roll}=piece,gold=ch.gold;
+  let saved=false;
+  try{
+    saved=!!(change(piece)&&saveGame());
+    return saved
+  }catch{return false}
+  finally{
+    if(!saved){
+      ch.gold=gold;piece.roll=roll;
+      if(pending)piece.pending=pending;else delete piece.pending
+    }
+  }
+}
+function khReforgeStart(ch,uid,lock=-1){
+  return khReforgeWrite(ch,uid,piece=>{
+    const cost=khReforgeCost(piece,lock);
+    if(piece.pending||!cost||!Number.isSafeInteger(ch.gold)||ch.gold<cost)return false;
+    piece.pending={next:khGearRoll(lock,piece.roll),lock,cost};
+    ch.gold-=cost;
+    return true
+  })
+}
+function khReforgeFinish(ch,uid,replace){
+  if(typeof replace!=='boolean')return false;
+  const done=khReforgeWrite(ch,uid,piece=>{
+    if(!piece.pending)return false;
+    if(replace)piece.roll=piece.pending.next.slice();
+    delete piece.pending;
+    return true
+  });
+  if(done&&replace&&G?.player&&Object.values(ch.khGear.eq).some(p=>p?.uid===uid))syncHero();
+  return done
+}
+const KH_REFORGE_STYLE=`<style>
+#s-pop .pop:has(.khRf){padding:12px 16px}
+#s-pop .pop:has(.khRf) #pbtns{gap:8px;margin-top:9px}
+#s-pop .pop:has(.khRf) #pbtns button{min-height:36px}
+.khRf{width:492px;max-width:100%;font-variant-numeric:tabular-nums;text-align:left}
+.khRf .rfTop,.khRf .rfItem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;text-align:left}
+.khRf .rfTop{background:#0d0b09;border-block:1px solid #53432f}
+.khRf .rfItem{border-bottom:1px solid #42372c;min-height:52px}
+.khRf .rfItem:active{background:#43351f}
+.khRf .rfName{flex:1;min-width:0}
+.khRf .rfName b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.khRf small{font-size:12px;color:#c2b6a1}
+.khRf .rfSide{text-align:right;white-space:nowrap}
+.khRf .rfRow{display:grid;grid-template-columns:1fr 1.5fr 1.5fr .9fr;gap:6px;align-items:center;text-align:center;padding:4px 0;min-height:42px;border-bottom:1px solid #453c30}
+.khRf .rfRow.rfPick{grid-template-columns:1fr 1.3fr 1.4fr 1fr}
+.khRf .rfHead{font-size:12px;color:#c9b794;min-height:26px}
+.khRf .rfRow .btn{min-height:32px;margin-right:4px}
+.khRf .rfRow [aria-pressed=true]{border-color:#d7b374;background:#46361f;color:#ffdfa2}
+.khRf .rfMeter{border-radius:2px;background:#14120e;border:1px solid #5c5140;overflow:hidden}
+.khRf .rfMeter i{display:block;height:6px;background:linear-gradient(90deg,#50754c,#9fd982)}
+.khRf .rfNote{color:#d1c2a6;font-size:12px;line-height:1.6;margin:6px 3px 0}
+.khRf .rfEmpty{padding:26px 0;text-align:center;color:#cdb98c}
+</style>`;
+function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
+  if(!ch||ch!==CH)return false;
+  if(khGearLocked(ch)){khFitNotice('脱战后才能洗练装备。',back);return false}
+  const gear=khGearEnsure(ch);
+  const entries=SLOTS.map(s=>[gear.eq[s],khFitLabel(s)]).concat(gear.bag.map((p,i)=>[p,'背包 '+(i+1)]))
+    .filter(([p])=>p&&khGearCanRoll(ch,p))
+    .sort(([a],[b])=>Number(!!b.pending)-Number(!!a.pending));
+  const wrap=body=>KH_REFORGE_STYLE+'<div class="khRf">'+body+'</div>';
+  const list=()=>khReforgeOpen(ch,null,back);
+  const open=id=>khReforgeOpen(ch,id,back);
+  const view=p=>khGearPieceView(ch,p);
+  const name=(p,where,it)=>cvs('data-it="'+esc(p.id)+'"',32)+
+    '<span class="rfName"><b class="q'+it.q+'">'+esc(it.n)+'</b><small>'+esc(where)+' · 装等 '+it.il+' · '+(p.bound?'已绑定':'未绑定')+'</small></span>';
+  const pair=(p,it)=>Object.entries(it.khRolledGreen||it.green).map(([k,value],i)=>
+    [KH_GREEN_N[k],value,p.roll[i]]);
+  if(!uid){
+    const items=entries.map(([p,where],idx)=>{
+      const it=view(p),stats=pair(p,it).map(([k,v,r])=>k+' +'+v+'　'+r+'%').join('<br>');
+      return '<button class="rfItem" data-kh-rf-item="'+idx+'">'+name(p,where,it)+
+        '<span class="rfSide ok">'+stats+'</span><span class="gold">'+(p.pending?'待选择':'洗练')+' ›</span></button>'
+    });
+    const head='<div class="rfTop"><span class="rfName">蓝色及以上装备 · 两条绿字</span><b class="gold">'+num(ch.gold)+' 金</b></div>';
+    popup('装备洗练',wrap(head+(items.join('')||'<div class="rfEmpty">暂无可洗练的装备</div>')),[{t:'返回',fn:back}]);
+    for(const b of $$('#pbody [data-kh-rf-item]'))b.onclick=()=>{
+      sfx('click');open(entries[+b.dataset.khRfItem][0].uid)
+    };
+    return true
+  }
+  const entry=entries.find(([p])=>p.uid===uid);
+  if(!entry){khFitNotice('装备已移走，或不具备两条可洗练的绿字。',list);return false}
+  const [piece,where]=entry,it=view(piece),lines=pair(piece,it),pending=piece.pending;
+  const head='<div class="rfTop">'+name(piece,where,it)+'<span class="rfSide"><b class="gold">'+num(ch.gold)+' 金</b><br><small>耐久 '+piece.dur+'/100</small></span></div>';
+  const state=piece.dur===0?'<div class="bad">耐久为零，修复后绿字才会生效。</div>':'';
+  const value=([,n,r])=>'<span class="ok">+'+n+'</span> <small>（'+r+'%）</small>';
+  const render=lock=>{
+    let used=false;
+    const commit=replace=>{
+      if(used||CH!==ch)return;
+      used=true;
+      if(khGearFind(ch,uid)?.pending!==pending)return open(uid);
+      const ok=pending?khReforgeFinish(ch,uid,replace):khReforgeStart(ch,uid,lock);
+      if(!ok)return khFitNotice('操作未保存。请检查金币、战斗状态和存储空间。',()=>open(uid));
+      if(pending)toast(replace?'已采用新绿字':'已保留原绿字');
+      open(uid)
+    };
+    const actions=[{t:'装备列表',fn:list}];
+    let body;
+    if(pending){
+      const candidate={...piece,roll:pending.next};
+      const next=pair(candidate,view(candidate));
+      body='<div class="rfRow rfHead"><span>绿字</span><span>原有</span><span>新值</span><span>点数变化</span></div>'+
+        lines.map((line,i)=>{
+          const diff=next[i][1]-line[1];
+          const delta=pending.lock===i?'已锁定':diff>0?'+'+diff:diff<0?'−'+(-diff):'持平';
+          return '<div class="rfRow"><b>'+line[0]+'</b><span>'+value(line)+'</span><span>'+value(next[i])+'</span><b class="'+(diff>0?'ok':diff<0?'bad':'dim')+'">'+delta+'</b></div>'
+        }).join('')+
+        '<div class="rfNote">已扣 <b class="gold">'+num(pending.cost)+' 金</b>。两条绿字一起选择，保留原组不退费。离开后可继续选择。</div>';
+      actions.push({t:'保留原组',fn:()=>commit(false)},{t:'采用新组',big:true,fn:()=>commit(true)});
+    }else{
+      const cost=khReforgeCost(piece,lock),short=cost-ch.gold;
+      body='<div class="rfRow rfPick rfHead"><span>绿字</span><span>点数与品质</span><span>品质进度</span><span>锁定一条</span></div>'+
+        lines.map((line,i)=>'<div class="rfRow rfPick"><b>'+line[0]+'</b><span>'+value(line)+'</span>'+
+          '<span class="rfMeter"><i style="width:'+line[2]+'%"></i></span><button class="btn sm" data-kh-rf-lock="'+i+'" aria-pressed="'+(lock===i)+'">'+(lock===i?'已锁定':'锁定')+'</button></div>').join('')+
+        '<div class="rfNote">'+(lock<0?'同时洗练两条绿字':'锁定'+lines[lock][0]+'，只洗另一条')+'，每条在 60%–100% 间等概率重掷。'+
+        '<br>开始即扣 <b class="gold">'+num(cost)+' 金</b>，保留原组也收费。'+(short>0?'<b class="bad">还差 '+num(short)+' 金</b>':'不会改变绑定状态。')+'</div>';
+      actions.push({t:'洗练 · '+num(cost)+' 金',big:true,fn:()=>commit()});
+    }
+    popup(pending?'选择洗练结果':'装备洗练',wrap(head+body+state),actions);
+    if(!pending){
+      for(const b of $$('#pbody [data-kh-rf-lock]'))b.onclick=()=>{
+        const i=+b.dataset.khRfLock;sfx('click');render(i===lock?-1:i)
+      };
+      const start=$('#pbtns .big');
+      if(start)start.disabled=ch.gold<khReforgeCost(piece,lock);
+    }
+  };
+  render(-1);return true
+}
+const khGearTrade=(()=>{
+const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const pair=a=>Array.isArray(a)&&a.length===2&&[0,1].every(i=>Number.isInteger(a[i])&&a[i]>=60&&a[i]<=100);
+const allowed=new Set(['id','uid','template','q','bound','source','dur','wearMs','roll','pending']);
+function validPiece(p){
+if(!object(p)||typeof p.id!=='string'||!Object.hasOwn(ITEM,p.id)||typeof p.uid!=='string'||
+!/^g-[a-z0-9_-]{4,96}$/i.test(p.uid)||p.q!==ITEM[p.id].q||typeof p.bound!=='boolean'||
+!['wild','craft','legacy','reward','dungeon'].includes(p.source)||
+!Number.isInteger(p.dur)||p.dur<0||p.dur>100||!Number.isInteger(p.wearMs)||p.wearMs<0||p.wearMs>=120000||
+!pair(p.roll)||Object.keys(p).some(k=>!allowed.has(k)))return false;
+if(p.template!==undefined&&p.template!==p.id)return false;
+if(!p.bound&&(p.template!==p.id||!['wild','craft'].includes(p.source)||!khGearTransferable(ITEM[p.id])))return false;
+if(!khGearDual(ITEM[p.id])&&p.roll.some(v=>v!==90))return false;
+if(p.pending===undefined)return true;
+const a=p.pending;
+return khGearCanRoll(null,p)&&object(a)&&Object.keys(a).length===3&&pair(a.next)&&[-1,0,1].includes(a.lock)&&
+a.cost===khReforgeCost(p,a.lock)&&(a.lock<0||a.next[a.lock]===p.roll[a.lock])
+}
+function validChar(ch){
+if(!object(ch))return false;
+const d=ch.khGear;if(d===undefined)return true;
+if(!object(d)||Object.keys(d).length!==3||!object(d.eq)||!Array.isArray(ch.bag)||!object(ch.eq)||
+!khGearMatches(ch,d)||Object.keys(d.eq).some(s=>!SLOTS.includes(s)||!ch.eq[s]))return false;
+const seen=new Set();
+for(const s of SLOTS){
+const p=d.eq[s];if(!ch.eq[s])continue;
+if(!validPiece(p)||!p.bound||seen.has(p.uid))return false;
+seen.add(p.uid)
+}
+for(const p of d.bag){
+if(!validPiece(p)||seen.has(p.uid))return false;
+seen.add(p.uid)
+}
+return true
+}
+const valid=p=>validPiece(p)&&!p.bound&&!p.pending;
+function equipped(ch,slot){
+const d=khGearEnsure(ch);
+return slot===undefined?SLOTS.map(s=>d.eq[s]).filter(Boolean):d.eq[slot]||null
+}
+function detail(ch,uid){
+const p=typeof uid==='string'?khGearFind(ch,uid):uid;
+if(!p)return '';
+const it=khGearPieceView(ch,p);
+if(!it)return '';
+const labels=Object.entries(it.khRolledGreen).map(([k,v],i)=>KH_GREEN_N[k]+' +'+v+(khGearDual(it)?'（'+p.roll[i]+'%）':''));
+return ['装等 '+it.il,p.bound?'已绑定':'装备后绑定','耐久 '+p.dur+'/100',...labels,
+p.dur===0&&labels.length?'绿字暂停':'',p.pending?'洗练待选择':''].filter(Boolean).join(' · ')
+}
+function info(p){
+if(!valid(p))return null;
+const it=ITEM[p.id],tier=it.q+1;
+const factor=khGearDual(it)?(p.roll[0]+p.roll[1])/180:1;
+return {uid:p.uid,id:p.id,name:it.n,price:Math.max(1,Math.round(it.price*factor)),tier,detail:detail(null,p)}
+}
+function available(ch,p,i){
+return valid(p)&&(!khFitProtected(ch,p.id)||khFitSpares(ch,p.id,i))
+}
+function list(ch){
+if(!ch?.khGear||!validChar(ch))return [];
+return ch.khGear.bag.filter((p,i)=>available(ch,p,i)).map(info)
+}
+function take(ch,uid){
+if(!ch?.khGear||!validChar(ch))return null;
+const i=ch.khGear.bag.findIndex(p=>p.uid===uid);
+if(i<0||!available(ch,ch.khGear.bag[i],i))return null;
+return khGearRemoveAt(ch,i)
+}
+function put(ch,p){
+if(!valid(p)||!validChar(ch)||!Array.isArray(ch.bag)||ch.bag.length>=khBagCap(ch)||khGearFind(ch,p.uid))return false;
+ch.bag.push(p.id);ch.khGear.bag.push({...p,roll:p.roll.slice()});return true
+}
+return Object.freeze({fields:Object.freeze(['bag','khGear']),validChar,list,take,valid,info,put,detail,
+ensure:khGearEnsure,create:khGearCreate,equipped,bagAt:(ch,bi)=>khGearEnsure(ch).bag[bi]||null,
+find:khGearFind,view:khGearPieceView,open:khReforgeOpen})
+})();
 function khSlotBase(s){return s==='ring2'?'ring':s==='trinket2'?'trinket':s}
 function khGearLocked(ch){
 if(typeof G==='undefined'||!G||!G.player||ch!==CH)return false;
@@ -22816,7 +23216,7 @@ priest2:[.49,.2,1.09,.95,0],  mage0:[1.04,.55,1.15,1,0],  mage1:[.31,.85,1.04,1.
 mage2:[.5,1.15,1.16,1.01,0]
 };
 function itemScore(it,ch){
-if(!it)return -1; it=khGearView(ITEM[it.id]||it,ch);
+if(!it)return -1; if(!it.khRolledGreen)it=khGearView(ITEM[it.id]||it,ch);
 const own=ch?.tal&&KH_STAT_W[ch.cls+khSpec(ch)?.ti];
 if(own){
 const a=it.green||{},[crit,haste,mastery,vers,pen]=own;
@@ -22840,25 +23240,27 @@ if(khSameGear(a,it))return s;
 if(khSameGear(b,it))return alt;
 if(it.khOrange){const at=khOrangeClash(ch,it,'');if(at===s||at===alt)return at}
 if(!a)return s;if(!b)return alt;
-return itemScore(ITEM[a],ch)<=itemScore(ITEM[b],ch)?s:alt
+return itemScore(khWornItem(ch,s),ch)<=itemScore(khWornItem(ch,alt),ch)?s:alt
 }
 const khProtectedPiece=(ch,it)=>!!it&&(it.q===4||it.setTier||it.khRare||it.effect||it.legend||typeof khFitProtected==='function'&&khFitProtected(ch,it.id));
-const khSingleUp=(ch,id)=>{
-const it=ITEM[id];if(!mayEquip(ch,it))return false;
-const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]],same=it.khOrange&&khOrangeWorn(ch,it.khOrange.common);
+const khSingleUp=(ch,id,bi)=>{
+const it=bi==null?ITEM[id]:khBagItem(ch,bi);if(!mayEquip(ch,it))return false;
+const slot=khEquipSlot(ch,it),old=khWornItem(ch,slot),same=it.khOrange&&khOrangeWorn(ch,it.khOrange.common);
 if(same)return same.id!==id&&khOrangeFits(ch,it)&&!khOrangeFits(ch,same)&&!!khOrangePlan(ch,id,slot);
-if(old?.id===id||!khCanSlot(ch,it,slot))return false;
+if(!khCanSlot(ch,it,slot)||ch.khGear?.eq?.[slot]?.pending)return false;
+if(old?.id===id)return bi!=null&&itemScore(it,ch)>itemScore(old,ch)+.001;
 if(!old)return true;
 if(old.setTier&&khSetLoss(ch,it))return false;
 if(old.q===4||old.khRare||old.effect&&!khSealed(old))return false;
 if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
 return itemScore(it,ch)>itemScore(old,ch)+.001
 };
-const isUp=(ch,id)=>khSingleUp(ch,id)||khSetUp(ch,id);
-const isJunk=(ch,id)=>{
-const it=ITEM[id];if(!it||it.q>=3||khProtectedPiece(ch,it))return false;
+const isUp=(ch,id,bi)=>khSingleUp(ch,id,bi)||khSetUp(ch,id);
+const isJunk=(ch,id,bi)=>{
+if(bi!=null&&ch.khGear?.bag?.[bi]?.pending)return false;
+const it=bi==null?ITEM[id]:khBagItem(ch,bi);if(!it||it.q>=3||khProtectedPiece(ch,it))return false;
 if(!mayEquip(ch,it))return !canUse(ch.cls,it);
-const old=ITEM[ch.eq[khEquipSlot(ch,it)]];
+const old=khWornItem(ch,khEquipSlot(ch,it));
 if(!old||old.id===id&&it.q>=2)return false;
 return itemScore(it,ch)<=itemScore(old,ch)+.001&&it.il<=old.il
 };
@@ -22869,7 +23271,9 @@ if(ch.bag.length>=khBagCap(ch)){
 if(info?.hold||ITEM[id].q>=3)return 'full';
 ch.gold+=ITEM[id].price;return 'sold'
 }
-ch.bag.push(id);
+const d=khGearEnsure(ch),piece=khGearCreate(ch,id,info);
+if(!piece)return false;
+ch.bag.push(id);d.bag.push(piece);
 if(typeof khRemember==='function')khRemember(ch,id,info);
 return 'bag'
 }
@@ -22879,13 +23283,12 @@ const id=ch.bag[bi],it=ITEM[id];
 if(!mayEquip(ch,it))return false;
 slot=slot||khEquipSlot(ch,it);
 if(khOrangeClash(ch,it,slot))return !!khOrangeWear(ch,id,slot,bi);
-if(!khCanSlot(ch,it,slot))return false;
-const old=ch.eq[slot];if(old===id)return false;
-ch.eq[slot]=id;if(old)ch.bag[bi]=old;else ch.bag.splice(bi,1);
-return true
+return khGearSwap(ch,bi,slot)
 }
 function khUnequip(ch,slot){
 if(khGearLocked(ch)||!SLOTS.includes(slot)||!ITEM[ch.eq[slot]]||ch.bag.length>=khBagCap(ch))return false;
+const d=khGearEnsure(ch);if(d.eq[slot].pending)return false;
+d.bag.push(d.eq[slot]);delete d.eq[slot];
 ch.bag.push(ch.eq[slot]);delete ch.eq[slot];return true
 }
 function equipBest(ch){
@@ -22893,15 +23296,15 @@ if(khGearLocked(ch))return 0;
 let count=0;
 const set=khFullSetUpgrade(ch,3)||khFullSetUpgrade(ch,2);
 if(set){
-const next={...ch,eq:{...ch.eq},bag:ch.bag.slice()};
+const next=khGearDraft(ch);
 for(const id of set)if(!equip(next,next.bag.indexOf(id)))return 0;
-ch.eq=next.eq;ch.bag=next.bag;count=set.length;
+khGearAdopt(ch,next);count=set.length;
 }
 for(let pass=0;pass<SLOTS.length;pass++){
 let best=-1,score=-1;
 for(let j=0;j<ch.bag.length;j++){
-const id=ch.bag[j];if(!khSingleUp(ch,id))continue;
-const s=itemScore(ITEM[id],ch);if(s>score){score=s;best=j}
+const id=ch.bag[j];if(ch.khGear?.bag?.[j]?.pending||!khSingleUp(ch,id,j))continue;
+const s=itemScore(khBagItem(ch,j),ch);if(s>score){score=s;best=j}
 }
 if(best<0||!equip(ch,best))break;
 count++
@@ -22910,15 +23313,16 @@ return count
 }
 function sellAt(ch,bi,confirmed=false){
 const it=ITEM[ch.bag[bi]];
-if(!it||bi<0||!Number.isInteger(bi)||khSealed(it)||it.khOrange||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
-ch.bag.splice(bi,1);ch.gold+=it.price;return it.price
+if(!it||bi<0||!Number.isInteger(bi)||khSealed(it)||it.khOrange||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id,bi))return 0;
+if(!khGearRemoveAt(ch,bi))return 0;
+ch.gold+=it.price;return it.price
 }
 function sellOneJunk(ch){
 let at=-1;
-ch.bag.forEach((id,i)=>{if(isJunk(ch,id)&&(at<0||ITEM[id].price<ITEM[ch.bag[at]].price))at=i});
+ch.bag.forEach((id,i)=>{if(isJunk(ch,id,i)&&(at<0||ITEM[id].price<ITEM[ch.bag[at]].price))at=i});
 return at<0?0:sellAt(ch,at)
 }
-function sellJunk(ch){let g=0,n=0;for(let i=ch.bag.length-1;i>=0;i--)if(isJunk(ch,ch.bag[i])){const price=sellAt(ch,i);if(price){g+=price;n++}}return {g,n}}
+function sellJunk(ch){let g=0,n=0;for(let i=ch.bag.length-1;i>=0;i--)if(isJunk(ch,ch.bag[i],i)){const price=sellAt(ch,i);if(price){g+=price;n++}}return {g,n}}
 function buyPot(ch, n) { n = Math.min(n, POT_MAX - ch.pot, Math.floor(ch.gold / POT_PRICE)); if (n <= 0) return 0; ch.pot += n; ch.gold -= n * POT_PRICE; return n }
 const talLeft = ch => talPoints(ch.lv) - talSpent(ch);
 const talNeed = t => TAL_NEED[t.row || 0];
@@ -23213,7 +23617,7 @@ else if (MRND() < .11) out.items.push(lootGreen(ch, e.lv));
 const kills=e.elite?khRecordElite(ch,e.mob):undefined;
 if(drop){drop.items=out.items;drop.kills=kills||0;out.items=[]}
 else out.items=out.items.filter(id=>{
-const got=addItem2(ch,id,{boss:e.mob,kills});
+const got=addItem2(ch,id,{boss:e.mob,kills,gearSource:'wild'});
 if(got==='sold')out.sold=(out.sold||0)+ITEM[id].price;
 return got==='bag'
 });
@@ -23223,7 +23627,7 @@ const extra=khFieldPrize(e.mob,ch.cls);
 if(extra&&ITEM[extra]&&!owned(extra)&&!ch.khStash?.some(x=>x.id===extra)&&MRND()<.15){
 if(drop)drop.items.push(extra);
 else{
-const r=addItem2(ch,extra,{boss:e.mob,kills,hold:true});
+const r=addItem2(ch,extra,{boss:e.mob,kills,gearSource:'wild',hold:true});
 if(r==='bag')out.items.push(extra);
 if(r==='full'){khStashPut(ch,{id:extra,boss:e.mob,kills});khRemember(ch,extra,{boss:e.mob,kills})}
 }
@@ -23851,8 +24255,14 @@ addItem(item);list.push(item);
 }
 const KH_FIT_NAMES=['日常','副本','对战'];
 function khFitProtected(ch,id){return !!id && !!ch?.khFits?.some(p=>p && SLOTS.some(s=>p.eq?.[s]===id))}
-function khFitSpares(ch,id){
-return khFitProtected(ch,id)&&(SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id))
+function khFitUid(p,slot){return !khFitBranch(p)&&p?.uids?.[slot]||''}
+function khFitSpares(ch,id,bi){
+if(!khFitProtected(ch,id))return false;
+if(bi!==undefined){
+const piece=khGearEnsure(ch).bag[bi];
+if(piece?.id!==id||piece.pending||ch.khFits.some(p=>p&&SLOTS.some(s=>khFitUid(p,s)===piece.uid)))return false;
+}
+return SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id)
 }
 function khFitBranch(p){return p?.khWarrior||p?.khHunter||p?.khPaladin||p?.khRogue||p?.khPriest}
 function khFitKeep(ch,p){
@@ -23891,7 +24301,8 @@ return !t||line(t.kit)===line(ch);
 }
 function khFitMatch(ch,p){
 const linked=khFitBranch(p),keep=khFitKeep(ch,p),ti=linked?linked-1:khFitBuild(ch,p)?.ti;
-return !!p && (ti===undefined||khSpec(ch)?.ti===ti) && SLOTS.every(s=>s===keep||(p.eq?.[s]||'')===(ch.eq[s]||''));
+return !!p && (ti===undefined||khSpec(ch)?.ti===ti) && SLOTS.every(s=>s===keep||
+(p.eq?.[s]||'')===(ch.eq[s]||'')&&(!khFitUid(p,s)||ch.khGear?.eq?.[s]?.uid===khFitUid(p,s)));
 }
 function khFitSave(ch,index,name){
 if(!Number.isInteger(index)||index<0||index>2)return false;
@@ -23900,8 +24311,9 @@ const eq={};
 for(const s of SLOTS)if(ch.eq[s]&&ITEM[ch.eq[s]])eq[s]=ch.eq[s];
 if(!Object.keys(eq).length)return false;
 const clean=Array.from(khPlain(name||ch.khFits[index]?.name||'').trim()).slice(0,8).join('');
-const main=khSpec(ch);
-ch.khFits[index]={name:clean||KH_FIT_NAMES[index],eq,...(main?{build:{tv:TAL_VER,ti:main.ti,...khTalCopy(ch)}}:{})};
+const main=khSpec(ch),gear=khGearEnsure(ch);
+const uids=Object.fromEntries(Object.keys(eq).map(s=>[s,gear.eq[s].uid]));
+ch.khFits[index]={name:clean||KH_FIT_NAMES[index],eq,uids,...(main?{build:{tv:TAL_VER,ti:main.ti,...khTalCopy(ch)}}:{})};
 return true;
 }
 function khFitApply(ch,index) {
@@ -23909,20 +24321,22 @@ const fail=reason=>({ok:false,reason});
 const p=Number.isInteger(index)&&index>=0&&index<3&&ch.khFits?.[index];
 if(!p?.eq||!Object.keys(p.eq).length)return fail('这套方案还没有保存');
 if(khGearLocked(ch))return fail('脱战后再换装');
-const bag=ch.bag.slice(), worn=SLOTS.map(s=>ch.eq[s]).filter(Boolean), eq={}, keep=khFitKeep(ch,p);
+const draft=khGearDraft(ch),gear=draft.khGear,bag=gear.bag,worn=SLOTS.map(s=>gear.eq[s]).filter(Boolean);
+const eq={},pieces={},keep=khFitKeep(ch,p);
 for(const slot of SLOTS){
 const id=slot===keep?ch.eq[slot]:p.eq[slot];if(!id)continue;
 const it=ITEM[id];
 if(!it || !khCanSlot({...ch,eq},it,slot))return fail((it?.n||SLOT_N[slot])+' 现在无法装备');
-const i=worn.indexOf(id);
-if(i!==-1)worn.splice(i,1);
-else {
-const j=bag.indexOf(id);
-if(j===-1)return fail('缺少「'+it.n+'」');
-bag.splice(j,1)
-}
+const uid=khFitUid(p,slot),match=x=>x.id===id&&(!uid||x.uid===uid);
+const i=worn.findIndex(match),pool=i>=0?worn:bag,j=i>=0?i:bag.findIndex(match);
+if(j===-1)return fail('缺少「'+it.n+'」'+(uid?'，请重新保存方案':''));
+const piece=pool.splice(j,1)[0];
+if(piece.pending&&piece!==gear.eq[slot])return fail('请先确认洗练结果');
+piece.bound=true;
+pieces[slot]=piece;
 eq[slot]=id
 }
+if(worn.some(x=>x.pending))return fail('请先确认洗练结果');
 if(worn.length+bag.length>khBagCap(ch))return fail('需再腾出 '+(worn.length+bag.length-khBagCap(ch))+' 个背包格');
 if(p.khWarrior){
 if(ch.khWarriorTrial!==1||p.khWarrior!==index+1)return fail('战士预设无效');
@@ -23965,9 +24379,10 @@ if(ch.gold<t.cost)return fail('换主修要 '+t.cost+' 金，还差 '+(t.cost-ch
 ch.gold-=t.cost;khTalPut(ch,t.kit);
 }
 }
-const off=worn.find(id=>ITEM[id]?.khOrange?.common&&!khOrangeWorn({eq},true))||'';
-ch.bag=bag.concat(worn);
-ch.eq=eq;
+const off=worn.find(x=>ITEM[x.id]?.khOrange?.common&&!khOrangeWorn({eq},true))?.id||'';
+gear.eq=pieces;gear.bag=bag.concat(worn);
+draft.eq=eq;draft.bag=gear.bag.map(x=>x.id);
+khGearAdopt(ch,draft);
 return {ok:true,reason:'',off};
 }
 function khWarriorTrain(ch,ti){
@@ -25644,7 +26059,7 @@ const earned=ride&&khMountGrant(ch,ride,{boss:e.mob,kills}),it=picks[0];
 if(!it&&!earned)return;
 const found=out.khFind={mount:earned?ride:'',item:it?.id||'',held:false};
 if(!it)return;
-if(addItem2(ch,it.id,{boss:e.mob,kills})==='bag'){if(!ch.khEpic)ch.khEpic=it.id;out.items.push(it.id);return}
+if(addItem2(ch,it.id,{boss:e.mob,kills,gearSource:'wild',tradeable:true})==='bag'){if(!ch.khEpic)ch.khEpic=it.id;out.items.push(it.id);return}
 found.held=true;
 khStashPut(ch,{id:it.id,boss:e.mob,kills});
 }
@@ -25658,10 +26073,21 @@ row.contestants=r.rolls.filter(u=>!u.me&&u.choice===me.choice).length;
 }
 (ch.khStash||(ch.khStash=[])).push(row);
 }
+function khStashSource(row){
+const {id,boss}=row;
+if(!boss)return 'reward';
+if(!row.roll&&Object.hasOwn(MOB,boss)&&!MOB[boss].boss&&
+(id.startsWith('g_')||KH_LOOT_RULE[boss]?.kind==='elite'&&
+(id===(ELITE_DROP[boss]||MOB[boss].drop)||id===KH_RARE_BY_BOSS[boss]||
+CLS_LIST.some(cls=>khFieldPrize(boss,cls)===id))))return 'wild';
+return 'dungeon'
+}
 function khStashTake(ch,row){
 const i=ch.khStash?.indexOf(row)??-1;
 if(i<0||!ITEM[row.id]||ch.bag.length>=khBagCap(ch))return false;
-const info={boss:row.boss,kills:row.kills,contestants:row.contestants,partySize:row.partySize};
+const gearSource=khStashSource(row);
+const info={boss:row.boss,kills:row.kills,contestants:row.contestants,partySize:row.partySize,
+gearSource,tradeable:gearSource==='wild',hold:true};
 if(row.roll)info.roll={rolls:[{me:1,v:row.roll,choice:row.choice,dice:row.dice}]};
 if(addItem2(ch,row.id,info)!=='bag')return false;
 if(ITEM[row.id].q===3&&!ITEM[row.id].legend&&!ch.khEpic)ch.khEpic=row.id;
@@ -25764,6 +26190,8 @@ if(Number.isInteger(ch.tree)&&TREE[cls]?.[ch.tree])return ch.tree;
 return Math.max(0,TREE[cls].findIndex(t=>(t.role||CLS[cls].role)===ch.role))
 }
 function khGearView(it,ch,preview){
+if(it?.khRolledGreen&&(it.setTier||it.legend))
+return khGearPieceView(ch,{id:it.id,dur:it.khDur,roll:it.khRoll},preview);
 if(it?.setTier)return khSuitFormView(it,preview??khSuitTree(ch,it.setCls));
 if(!it?.legend)return it;
 return preview==null?khLegendView(it,ch):khLegendFormView(it,preview)
@@ -25893,26 +26321,44 @@ return SLOTS.find(s=>{const o=s!==slot&&ITEM[ch?.eq?.[s]]?.khOrange;return o&&!o
 }
 function khOrangePlan(ch,id,slot,bi=ch.bag.indexOf(id)){
 const it=ITEM[id],from=khOrangeClash(ch,it,slot),eq={...ch.eq},bag=ch.bag.slice(),old=eq[slot],out=from?eq[from]:'';
+const gear=ch.khGear,pieces=gear?.bag.slice();
+if(!Number.isInteger(bi)||bi< -1||bi>=0&&(bag[bi]!==id||pieces?.[bi]?.pending))return null;
+if(gear?.eq[slot]?.pending||from&&gear?.eq[from]?.pending)return null;
 if(from)delete eq[from];
 if(!it||old===id||!khCanSlot({...ch,eq},it,slot))return null;
 if(bi>=0)bag.splice(bi,1,...(old?[old]:[]));else if(old)bag.push(old);
+if(bi>=0)pieces?.splice(bi,1,...(old?[gear.eq[slot]]:[]));else if(old)pieces?.push(gear.eq[slot]);
 eq[slot]=id;
-let fill='';
+let fill='',fillAt=-1;
 if(from){
-const who={...ch,eq};let best=-1;
+const who={...ch,eq};let best=-Infinity;
 bag.forEach((x,i)=>{
-const v=ITEM[x];
-if(v&&!v.khOrange&&khCanSlot(who,v,from)&&(best<0||itemScore(v,ch)>itemScore(ITEM[bag[best]],ch)))best=i;
+const v=ITEM[x],p=pieces?.[i];
+if(!v||v.khOrange||p?.pending||!khCanSlot(who,v,from))return;
+const score=itemScore(p?.id===x?khGearPieceView(ch,p):v,ch);
+if(score>best){best=score;fillAt=i}
 });
-if(best<0)bag.push(out);
-else{fill=bag[best];bag[best]=out;eq[from]=fill}
+if(fillAt<0)bag.push(out);
+else{fill=bag[fillAt];bag[fillAt]=out;eq[from]=fill}
 }
 if(bag.length>ch.bag.length&&bag.length>khBagCap(ch))return null;
-return {eq,bag,from,out,fill};
+return {eq,bag,from,out,fill,fillAt};
 }
-function khOrangeWear(ch,id,slot,bi){
+function khOrangeWear(ch,id,slot,bi=ch.bag.indexOf(id),info={source:'首领战利品'}){
 const p=khOrangePlan(ch,id,slot,bi);
-if(p){ch.eq=p.eq;ch.bag=p.bag}
+if(!p)return null;
+if(!ch.id&&!ch.khGear){ch.eq=p.eq;ch.bag=p.bag;return p}
+const draft=khGearDraft(ch),{eq,bag}=draft.khGear,old=eq[slot],{from,fillAt}=p;
+const item=bi>=0?bag.splice(bi,1,...(old?[old]:[]))[0]:khGearCreate(draft,id,info);
+if(bi<0&&old)bag.push(old);
+item.bound=true;eq[slot]=item;
+if(from){
+const out=eq[from];
+if(fillAt<0){bag.push(out);delete eq[from]}
+else{eq[from]=bag[fillAt];eq[from].bound=true;bag[fillAt]=out}
+}
+draft.eq=p.eq;draft.bag=p.bag;
+khGearAdopt(ch,draft);
 return p;
 }
 function khOrangeCaution(ch,it){
@@ -27011,6 +27457,33 @@ function khMainName(cls,role){
 if(role==='heal'||cls==='priest'||cls==='mage')return '智力';
 return cls==='rogue'||cls==='hunter'?'敏捷':'力量'
 }
+function khGearDual(it){
+const green=it?.khRolledGreen||it?.green;
+if(!green)return false;
+const keys=Object.keys(green);
+return keys.length===2&&keys.every(k=>Object.hasOwn(KH_GREEN_N,k)&&green[k]>0)
+}
+function khGearCanRoll(ch,piece){
+const it=piece&&ITEM[piece.id];
+return it?.q>=2&&khGearDual(it)
+}
+function khGearGreens(it,piece){
+if(it?.khRolledGreen)it=khGearView(ITEM[it.id],null,it.khSuitTi??it.formTi);
+const green={...it?.green};
+if(!khGearDual(it)||!Array.isArray(piece?.roll))return green;
+let i=0;
+for(const k in green){
+const pct=piece.roll[i++];
+if(Number.isInteger(pct)&&pct>=60&&pct<=100)green[k]=Math.round(green[k]*pct/90)
+}
+return green
+}
+function khGearPieceView(ch,piece,preview){
+if(!piece||!Object.hasOwn(ITEM,piece.id))return null;
+const it=khGearView(ITEM[piece.id],ch,preview);
+const khRolledGreen=khGearGreens(it,piece),green=piece.dur===0?{}:khRolledGreen;
+return {...it,green,crit:(green.crit||0)/10,khRolledGreen,khDur:piece.dur,khRoll:piece.roll?.slice()}
+}
 const KH_GAINS={
 crit:.0015,haste:.0015,mastery:.0016,vers:.0012,
 dodge:.001,parry:.001,block:.0021,leech:.0007,mana:.0018,pen:.0012
@@ -27096,9 +27569,10 @@ function khLeech(g,src,d){
 if(!src.alive||src.hp>=src.hpMax||d*src.sec.leech<.5)return;
 healU(g,src,src,d*src.sec.leech,1)
 }
-function khItemLines(it,ch){
+function khItemLines(it,ch,piece){
 if(!it)return '';
-if(!it.khForm&&it.khSuitTi==null)it=khGearView(it,ch);
+if(piece&&piece.id===it.id)it=khGearPieceView(ch,piece,it.khSuitTi??it.formTi)||it;
+else if(!it.khRolledGreen&&!it.khForm&&it.khSuitTi==null)it=khGearView(it,ch);
 const cls=it.setCls||((ch&&canUse(ch.cls,it))?ch.cls:null);
 const ti=it.khSuitTi??it.formTi;
 const role=ti!=null?(TREE[cls][ti].role||CLS[cls]?.role):ch&&ch.cls===cls&&ch.tal?roleOfChar(ch):CLS[cls]?.role;
@@ -27108,9 +27582,13 @@ if(it.wspd)main.push('伤害 '+it.wmin+'–'+it.wmax,'速度 '+it.wspd.toFixed(2
 if(it.pow)main.push(primary+' +'+it.pow);
 if(it.sta)main.push('耐力 +'+it.sta);
 if(it.arm)main.push('护甲 +'+it.arm);
-const green=Object.entries(it.green||{}).filter(x=>x[1]>0).map(([k,v])=>
-'<span style="white-space:nowrap">'+khRatingLabel(k,v)+'</span>');
-return '<span style="color:#eeeae1">'+main.join('　')+'</span>'+(green.length?'　<span class="ok">单件　'+green.join('　')+'</span>':'')
+const broken=it.khDur===0,roll=khGearDual(it)&&it.khRoll;
+const green=Object.entries(it.khRolledGreen||it.green||{}).filter(x=>x[1]>0).map(([k,v],i)=>{
+const label=broken?KH_GREEN_N[k]+' +'+v:khRatingLabel(k,v);
+return '<span style="white-space:nowrap">'+label+(Number.isInteger(roll?.[i])?' · '+roll[i]+'%':'')+'</span>'
+});
+const status=broken?'<span class="dim">耐久为零，绿字暂停':'<span class="ok">单件';
+return '<span style="color:#eeeae1">'+main.join('　')+'</span>'+(green.length?'　'+status+'　'+green.join('　')+'</span>':'')
 }
 function khStatSheet(ch){
 const st=charStats(ch),s=st.sec,pct=khStatPct,mp=CLS[ch.cls].res.n==='法力';
@@ -27413,22 +27891,27 @@ function khBagCap(ch){
 const tier=ch?.khEco?.gather?.work?.bag;
 return khBaseBag(ch)+([1,2,3,4].includes(tier)?tier*2:0)
 }
-function khSafeSpare(ch,id){
+function khSpareScore(ch,piece,it){
+return itemScore(piece?.id===it.id?khGearPieceView(ch,piece):it,ch);
+}
+function khSafeSpare(ch,id,piece){
 const it=ITEM[id];
 if(!it||it.q>3||it.khOrange||it.legend||it.khRare||it.setTier||it.effect||it.legacyWeave||khFitProtected(ch,id)||khWished(ch,id))return false;
 if(!canUse(ch.cls,it))return true;
 if(!mayEquip(ch,it))return false;
 const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]];
-return !!old&&itemScore(old,ch)>=itemScore(it,ch);
+return !!old&&khSpareScore(ch,ch.khGear?.eq[slot],old)>=khSpareScore(ch,piece,it);
 }
 function khOtherSuit(ch,id){
 const it=ITEM[id];
 return !!(it?.setTier||it?.legacyWeave)&&it.q===3&&!canUse(ch.cls,it)&&!it.legend&&!it.khRare&&!khFitProtected(ch,id)&&!khWished(ch,id);
 }
-function khOldSuit(ch,id){
-const it=ITEM[id],on=it&&ITEM[ch.eq[khEquipSlot(ch,it)]];
+function khOldSuit(ch,id,piece){
+const it=ITEM[id],slot=it&&khEquipSlot(ch,it),on=slot&&ITEM[ch.eq[slot]];
 if(!(it?.setTier||it?.legacyWeave)||it.q!==3||!mayEquip(ch,it)||it.legend||it.khRare||khFitProtected(ch,id)||khWished(ch,id)||isUp(ch,id))return false;
-return it.setTier?on?.setTier>=it.setTier||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id):!!on&&itemScore(on,ch)>=itemScore(it,ch);
+const weaker=!!on&&khSpareScore(ch,ch.khGear?.eq[slot],on)>=khSpareScore(ch,piece,it);
+if(on?.id===id||!it.setTier)return weaker;
+return on?.setTier>=it.setTier||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id);
 }
 function khMayPass(ch,row){
 return !row.decided&&!row.wing&&!row.mount&&!row.teamMount&&(khSafeSpare(ch,row.id)||khOtherSuit(ch,row.id));
@@ -27439,15 +27922,20 @@ return !!it&&!row.personal&&!row.wing&&!canUse(ch.cls,it)&&(khSafeSpare(ch,row.i
 (!it.setTier||row.rolls.every(x=>x.me||x.choice==='pass'));
 }
 function khSalvageValue(id){return clamp(Math.floor((ITEM[id].il-30)/6)+1,1,5)}
-const khScrapable=(ch,id)=>ITEM[id]?.q===3&&(khSafeSpare(ch,id)||khOtherSuit(ch,id)||khOldSuit(ch,id));
+const khScrapable=(ch,id,piece)=>ITEM[id]?.q===3&&!piece?.pending&&(khSafeSpare(ch,id,piece)||khOtherSuit(ch,id)||khOldSuit(ch,id,piece));
 function khSpareRows(ch){
-return ch.bag.flatMap((id,i)=>khScrapable(ch,id)?[{id,i,value:khSalvageValue(id),...(khOldSuit(ch,id)?{own:1}:{})}]:[]);
+return khGearEnsure(ch).bag.flatMap((p,i)=>{
+const {id,uid}=p;
+if(!khScrapable(ch,id,p))return [];
+const manual=!p.bound||!p.dur||khOldSuit(ch,id,p);
+return [{id,uid,i,value:khSalvageValue(id),...(manual?{own:1}:{})}];
+});
 }
 function khSalvage(ch,rows,sell){
+const gear=khGearEnsure(ch);
 if(!rows.length||new Set(rows.map(x=>x.i)).size!==rows.length||
-!rows.every(x=>ch.bag[x.i]===x.id&&khScrapable(ch,x.id)))return false;
-const gone=new Set(rows.map(x=>x.i));
-ch.bag=ch.bag.filter((_,i)=>!gone.has(i));
+!rows.every(x=>Number.isInteger(x.i)&&ch.bag[x.i]===x.id&&gear.bag[x.i]?.uid===x.uid&&khScrapable(ch,x.id,gear.bag[x.i])))return false;
+for(const row of [...rows].sort((a,b)=>b.i-a.i))khGearRemoveAt(ch,row.i);
 if(sell)ch.gold+=rows.reduce((s,x)=>s+ITEM[x.id].price,0);
 else ch.khEssence=(ch.khEssence||0)+rows.reduce((s,x)=>s+khSalvageValue(x.id),0);
 return true;
@@ -27460,22 +27948,40 @@ if(addItem2(ch,id,{source:'山海精粹兑换'})!=='bag')return false;
 ch.khEssence-=cost;return true;
 }
 const KH_HERO_UP_COST=12;
-function khHeroUpWhy(ch,id){
+function khHeroCopies(ch,id){
+const gear=khGearEnsure(ch),rows=[];
+for(const s of SLOTS)if(ch.eq[s]===id)rows.push({p:gear.eq[s],s});
+for(const [i,p] of gear.bag.entries())if(p.id===id)rows.push({p,i});
+return rows;
+}
+function khWorkPieceText(p){
+return (p.bound?'已绑定':'未绑定')+(khGearDual(ITEM[p.id])?' · 绿字 '+p.roll.join('% / ')+'%':'')+(p.dur?'':' · 已损坏');
+}
+function khHeroUpWhy(ch,id,uid){
 const it=ITEM[id],next=khHeroItemId(id);
 if(it?.setTier!==3||next===id||!mayEquip(ch,it))return '不能升';
 if(khOrangeHold(ch,next))return '已有英雄款';
 if(!hasItem(ch,id))return '还没有普通款';
+const copy=khHeroCopies(ch,id).find(x=>!uid||x.p.uid===uid);
+if(!copy)return '该装备已不在身上或背包';
+if(copy.p.pending)return '请先确认洗练结果';
 if(!ch.khHeroBook?.[it.from]?.wins&&!ch.khHeroWeek?.done?.includes(it.from))return '先打倒英雄'+it.source;
 if(ch.khHeroUpWk&&!khWeekChanged(ch.khHeroUpWk,weekKey(Date.now())))return '本周已升过一件';
 const lack=KH_HERO_UP_COST-(ch.khShards||0);
 return lack>0?'还差 '+lack+' 枚碎片':'';
 }
-function khHeroUp(ch,id){
-if(khHeroUpWhy(ch,id))return false;
-const next=khHeroItemId(id),swap=eq=>Object.fromEntries(Object.entries(eq).map(([s,x])=>[s,x===id?next:x]));
-if(SLOTS.some(s=>ch.eq[s]===id))ch.eq=swap(ch.eq);
-else ch.bag=ch.bag.map((x,i,a)=>i===a.indexOf(id)?next:x);
-if(ch.khFits)ch.khFits=ch.khFits.map(p=>p?.eq?{...p,eq:swap(p.eq)}:p);
+function khHeroUp(ch,id,uid){
+if(khHeroUpWhy(ch,id,uid))return false;
+const next=khHeroItemId(id),draft=khGearDraft(ch),{s,i,p}=khHeroCopies(draft,id).find(x=>!uid||x.p.uid===uid);
+p.id=next;
+if(s)draft.eq[s]=next;else draft.bag[i]=next;
+khGearAdopt(ch,draft);
+if(ch.khFits)ch.khFits=ch.khFits.map(fit=>{
+if(!fit?.eq)return fit;
+const eq={...fit.eq};
+for(const key of SLOTS)if(eq[key]===id&&(!khFitUid(fit,key)||khFitUid(fit,key)===p.uid))eq[key]=next;
+return {...fit,eq};
+});
 ch.khShards-=KH_HERO_UP_COST;ch.khHeroUpWk=weekKey(Date.now());
 khRemember(ch,next,{source:'晨星碎片 · 普通 T3 升英雄'});
 return true;
@@ -27494,9 +28000,9 @@ return false;
 }
 function khShopWrite(ch,fn){
 if(ch!==CH||khGearLocked(ch))return false;
-const keys=['gold','khEssence','khShards','khDawn','khBagCap','khHeroUpWk','bag','eq','khFits','khFinds','khWish','keystone'];
+const keys=['gold','khEssence','khShards','khDawn','khBagCap','khHeroUpWk','bag','eq','khGear','khFits','khFinds','khWish','keystone'];
 const old=new Map(keys.filter(k=>Object.hasOwn(ch,k)).map(k=>[k,ch[k]]));
-ch.bag=ch.bag.slice();
+khGearAdopt(ch,khGearDraft(ch));
 if(ch.khFinds)ch.khFinds={...ch.khFinds};
 if(ch.khWish)ch.khWish=ch.khWish.slice();
 let ok=false;
@@ -27506,7 +28012,7 @@ finally{if(!ok)for(const k of keys){if(old.has(k))ch[k]=old.get(k);else delete c
 function khWorkshop(tab='tidy',tier=1){
 const ch=CH,cap=khBagCap(ch),ess=ch.khEssence||0;
 if(khGearLocked(ch))return khFitNotice('脱战后再整理装备。');
-const rows=khSpareRows(ch),back=()=>khWorkshop(tab,tier);
+const gear=khGearEnsure(ch),rows=tab==='tidy'?khSpareRows(ch):[],upgrades=[],back=()=>khWorkshop(tab,tier);
 const go=(msg,fn,ok)=>{
 let pending=true;
 popup('确认操作','<div class="note">'+msg+'</div>',[{t:'取消',fn:back},{t:'确认',big:true,fn:()=>{
@@ -27516,15 +28022,15 @@ ITEM_SEL=null;back();toast(typeof ok==='function'?ok():ok);
 }}]);
 };
 const btn=(k,v,dis=false,on=false)=>'<button class="btn sm" style="margin:3px;min-height:32px;'+(on?'color:#ffe2a0;border-color:#dda854':'')+'" data-forge="'+k+'"'+(dis?' disabled':'')+'>'+v+'</button>';
-const h='<div class="khWork"><div class="row">'+[['tidy','整理紫装'],['set','兑换套装'],['hero','升英雄'],['buy','扩容与其他']].map(([k,v])=>btn(k,v,false,k===tab)).join('')+'</div>'+
+const h='<div class="khWork"><div class="row" style="gap:2px">'+[['tidy','整理紫装'],['reforge','洗练'],['set','兑换套装'],['hero','升英雄'],['buy','扩容与其他']].map(([k,v])=>btn(k,v,false,k===tab)).join('')+'</div>'+
 '<div class="note" style="padding:5px">'+(tab==='hero'?'晨星碎片 '+(ch.khShards||0):'山海精粹 '+ess)+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
 let body='',actions=[{t:'返回背包',fn:khFitBack}];
 if(ch.khEco?.gather?.work)actions.push({t:'随身制品',fn:()=>{
 if(ch===CH)khEco.get('craft').open(back,{bag:true})
 }});
 if(tab==='tidy'){
-body='<div class="dim">列出用不上的紫装。自己职业的旧套装默认不勾，橙装、换装方案和心愿不会列进来。</div>'+
-rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'"'+(x.own?'':' checked')+'>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
+body='<div class="dim">自用旧套装、未绑定或损坏的紫装默认不勾。换装方案、心愿和待确认洗练的装备不列入。</div>'+
+rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:42px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'"'+(x.own?'':' checked')+'><span>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<br><small class="dim">背包 '+(x.i+1)+' · '+khWorkPieceText(gear.bag[x.i])+'</small></span><span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
 if(!rows.length)body+='<div class="note">没有可以批量处理的紫装。</div>';
 else for(const sell of [true,false])actions.push({t:sell?'批量出售':'分解',big:!sell,fn:()=>{
 const selected=new Set(Array.from($$('#pbody [data-scrap]')).filter(b=>b.checked).map(b=>+b.dataset.scrap));
@@ -27539,10 +28045,15 @@ const id='set'+tier+'_'+ch.cls+'_'+s;
 return btn(id,SLOT_N[s]+' · '+ITEM[id].n+(hasItem(ch,id)?'（已有）':''),!mayEquip(ch,ITEM[id])||ess<tier*30+30||ch.bag.length>=cap);
 }).join('');
 }else if(tab==='hero'){
-body='<div class="note">普通 T3 花 '+KH_HERO_UP_COST+' 枚晨星碎片升成英雄款，每周一件。换装方案里的一起换。</div>'+
+body='<div class="note">普通 T3 花 '+KH_HERO_UP_COST+' 枚晨星碎片升成英雄款，每周一件。保留该件的绿字品质、绑定和耐久。</div>'+
 KH_WEAVE_PARTS.filter(Boolean).map(s=>{
-const id='set3_'+ch.cls+'_'+s,why=khHeroUpWhy(ch,id);
-return btn('up '+id,SLOT_N[s]+' · '+ITEM[id].n+(why?'（'+why+'）':''),!!why);
+const id='set3_'+ch.cls+'_'+s,copies=khHeroCopies(ch,id),name=SLOT_N[s]+' · '+ITEM[id].n;
+if(!copies.length)return btn('none',name+'（'+khHeroUpWhy(ch,id)+'）',true);
+return copies.map(({p,i})=>{
+const why=khHeroUpWhy(ch,id,p.uid),label=(i===undefined?'已穿戴':'背包 '+(i+1))+' · '+khWorkPieceText(p);
+const index=upgrades.push({id,uid:p.uid,label})-1;
+return btn('up '+index,name+(why?'（'+why+'）':'')+'<br><small>'+label+'</small>',!!why);
+}).join('');
 }).join('');
 }else{
 const base=khBaseBag(ch),price=base===48?20000:80000;
@@ -27555,6 +28066,7 @@ popup('行囊整理',h+'<div class="scroll" style="max-height:min(158px,38vh);to
 for(const b of $$('#pbody [data-forge]'))b.onclick=()=>{
 const k=b.dataset.forge;
 if(b.disabled||CH!==ch)return;
+if(k==='reforge')return khReforgeOpen(ch,null,back);
 if(['tidy','set','hero','buy'].includes(k))return khWorkshop(k,tier);
 if(k.startsWith('tier'))return khWorkshop('set',+k.slice(4));
 if(k==='bag')go('花费 '+(khBaseBag(ch)===48?'20,000':'80,000')+' 金扩到 '+(cap+24)+' 格？',()=>khUtility(ch,'bag',cap),'背包已扩容');
@@ -27563,8 +28075,8 @@ else if(k==='stone'){
 const id=ch.keystone.dg;
 go('花费 5,000 金，把 '+esc(ksDgN(id))+' 镇石换到其他随机秘境？',()=>khUtility(ch,k,id),()=> '已换成 '+ksDgN(ch.keystone.dg));
 }else if(k.startsWith('up ')){
-const id=k.slice(3),next=ITEM[khHeroItemId(id)];
-go('花费 '+KH_HERO_UP_COST+' 枚晨星碎片，把 '+itName(id)+' 升成 '+itName(next.id)+'？<br>装等 '+ITEM[id].il+' → '+next.il+'。',()=>khHeroUp(ch,id),
+const {id,uid,label}=upgrades[+k.slice(3)],next=ITEM[khHeroItemId(id)];
+go('花费 '+KH_HERO_UP_COST+' 枚晨星碎片，把 '+itName(id)+' 升成 '+itName(next.id)+'？<br>'+label+'<br>装等 '+ITEM[id].il+' → '+next.il+'。',()=>khHeroUp(ch,id,uid),
 ()=>{khChime('relic',4);if(G)syncHero();return '已升成 '+next.n});
 }else if(ITEM[k])go('花费 '+(tier*30+30)+' 山海精粹兑换 '+itName(k)+'？',()=>khForge(ch,k),'已收入背包');
 };
@@ -79208,7 +79720,7 @@ function buildNpc(msg) {
 const n = NPC_ON, vend = n.id === 'vendor', D = NPC[CH.fac].find(x => x.id === (vend ? 'shop' : n.id));
 let h = '<div class="nport">' + cvs('data-look="' + D.look + '|' + D.race + '|' + CH.fac + '|n:' + D.id + '" data-bust="1" data-glow="1"', 118, 150) + '<b>' + n.n + '</b></div><div class="nqs">';
 if (msg) h += '<div class="nq ok">' + msg + '</div>';
-if(vend)h+='<div class="khLifeShop">'+[['market','拍卖行'],['gather','采集副职业']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
+if(vend)h+='<div class="khLifeShop" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+[['market','拍卖行'],['gather','采集副职业'],['repair','铁匠维修']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
 
 if (n.id === 'shop' || D.shop || vend) {
 const junk = CH.bag.filter(x => isJunk(CH,x)), jg = junk.reduce((a, x) => a + ITEM[x].price, 0), room = POT_MAX - CH.pot;
@@ -79332,7 +79844,8 @@ if(QFerry.active()||G?.ql)return;
 
 const nD = DG_LIST.length, W = nD > 4 ? 136 : nD > 3 ? 140 : nD > 2 ? 186 : 216, H = Math.round(W * 118 / 216), fw = W < 180 ? 38 : 50, fh = W < 180 ? 32 : 42;      /* 三张牌以上缩小一点；四张再小；五张以上排两行（.dgs.two），一屏放得下 */
 const h = '<div class="dg-mode" role="group" aria-label="十人团本难度"><b>十人团本</b>'+
-'<button data-raid-mode="normal">普通</button><button data-raid-mode="heroic">英雄</button><span></span></div>'+
+'<button data-raid-mode="normal">普通</button><button data-raid-mode="heroic">英雄</button><span></span>'+
+(khEco.get('repair')?.open?'<button class="gold" data-entry-repair style="white-space:nowrap;padding:0 7px">维修 +20%</button>':'')+'</div>'+
 '<div class="dgs' + (nD > 3 ? ' sm' : '') + (nD > 4 ? ' two' : '') + (nD > 6 ? ' many' : '') + '">' + DG_LIST.map(id => {
 const D = DUNGEON[id], f = dgFaces(id), last = f[f.length - 1], why = D.raid?'':dgWhy(id), n = CH.dg[last] || 0, low = CH.lv < D.lv;
 return '<button class="dgc' + (why ? ' lock' : '') + '" data-id="' + id + '" style="width:' + (W + 16) + 'px"><div class="dgp" style="width:' + W + 'px;height:' + H + 'px">' + cvs('data-mob="' + last + '"', W, H) + '<div class="dgf">' + f.slice(0, -1).map(m => cvs('data-mob="' + m + '"', fw, fh)).join('') + '</div><i class="dgl' + (low && !why ? ' low' : '') + '">' + D.min + '<small>级</small></i></div>' +
@@ -79355,6 +79868,11 @@ tag.textContent=why.startsWith('本周')?raidTag(id,heroic)+' · 完成':why||ra
 }
 }
 for(const b of modes)b.onclick=()=>{sfx('click');heroic=b.dataset.raidMode==='heroic';refresh()};
+const repair=$('#pbody [data-entry-repair]'),owner=CH;
+if(repair)repair.onclick=()=>{
+if(CH!==owner||!repair.isConnected||SCREEN!=='pop')return;
+sfx('click');khEco.get('repair').open('entry',()=>{if(CH===owner)back()})
+};
 for(const b of cards)b.onclick=()=>{
 const id=b.dataset.id, mode=heroic&&!!DUNGEON[id].raid;
 if(dgWhy(id,mode)){sfx('fail');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
@@ -79387,6 +79905,45 @@ popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':slip?'炸团 · '+slip:'
    - 走动的人只在自己右边那片空地走；头上的名字不叠：前面的人先占位，跟别人的名字、自己、热点牌、顶栏底栏撞了就只留名字（不写公会），还撞就不写。
    A：热点牌一样大，出城、副本、战场、竞技场排成右边一列；商人牌挂在左边摊子上方。
    B：热点牌做成朱漆小匾，挂在场景里对应的东西上方（城门、天边的遗迹、摊子、兵器架、战鼓……），下面一个小尖指着它。 */
+function khRepairCity(sc){
+if(!khEco.get('repair')||sc.dataset.khSmith)return;
+const b=document.createElement('button');
+b.id='khSmith';b.className='btn';b.textContent='铁匠维修';
+b.onclick=()=>{sfx('click');khGearRepair.open('city',()=>{buildCity();uiShow('city')})};
+sc.appendChild(b);sc.dataset.khSmith='1'
+}
+function khRepairPanel(mode,back){
+const ch=CH,g=G,service=khGearRepair,q=service.quote(mode,ch);
+if(!q||khTownBusy(g))return false;
+const leave=back||(()=>{buildCity();uiShow('city')});
+const title=mode==='entry'?'入口维修商人':'主城铁匠';
+const rows=q.rows.map(({id,dur,q})=>{
+const label=dur?dur+' / 100':'绿字暂停';
+return '<div style="display:grid;grid-template-columns:minmax(0,1fr) 28% 70px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #af946036">'+
+'<span style="color:'+QCOL[q]+'">'+ITEM[id].n+'</span>'+
+'<span style="height:6px;background:#120f0c;border:1px solid #766348;border-radius:2px"><span style="display:block;height:100%;width:'+dur+'%;background:#accc88"></span></span>'+
+'<span style="text-align:right;color:'+(dur?'#ede4ce':'#ff997c')+'">'+label+'</span></div>'
+}).join('');
+const btns=[{t:'返回',fn:leave}];
+if(q.cost&&ch.gold>=q.cost){
+let pending=true;
+btns.unshift({t:'全部修复 · '+q.cost+' 金',big:1,fn:()=>{
+if(!pending||ch!==CH||g!==G)return;
+pending=false;
+if(service.repair(mode,q,ch)){
+leave();toast('已修复 '+q.count+' 件装备，花费 '+q.cost+' 金')
+}else{
+khRepairPanel(mode,back);toast('未扣费，请核对装备和金币后重试')
+}
+}})
+}
+const note=!q.count?'身上装备耐久已满':ch.gold<q.cost?'还差 '+(q.cost-ch.gold)+' 金':'修复后恢复该件绿字';
+popup(title,'<div style="text-align:left;font-size:13px;line-height:1.45">'+
+'<div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:5px"><span>'+
+(mode==='entry'?'入口价已含 20% 加价':'主城基础价')+'</span><span class="gold">持有 '+ch.gold+' 金</span></div>'+
+'<div style="padding:5px 0;color:#e9d4ac">待修 '+q.count+' 件 · 合计 '+q.cost+' 金　'+note+'</div>'+rows+'</div>',btns);
+return true
+}
 let CITY_LAY = 'a';      /* 玩家挑定 A（右边一列）；B 的代码留着 */
 const CITY_L = { z: 1, w: 866, h: 400, hero: null, folk: null, block: [], blockT: -9 };
 /* 主城这一页的换算：z = 主城相对全局界面的缩放（手机 1），w × h = 主城的设计尺寸 */
@@ -79499,6 +80056,8 @@ function cityCss() {
 #s-city.vista.lay:not(.tour) :is(#sp-gate,#sp-dg) canvas{display:none}
 #s-city.vista.lay:not(.tour) #khItinerary{right:var(--way);top:44px!important;background:#241911cc;border:1px solid #d3ac6999;border-radius:3px;width:62px;height:29px}
 #s-city.vista:not(.tour) #khItinerary::before{content:'☰';font:13px var(--serif)}
+#s-city #khSmith{position:absolute;z-index:3;right:calc(var(--sr,0px) + 84px);top:44px;height:29px;width:90px;padding:0 5px;font-size:12px;color:#ffe4a3}
+#s-city.vista:not(.expanded) #khSmith,#s-city.tour #khSmith{display:none}
 #s-city.vista.lay:not(.tour) #khApproach{bottom:calc(61px + var(--safeCity,0px));font-size:13px;min-height:34px;border-radius:4px;box-shadow:inset 0 0 0 2px #322012}
 #s-city.vista:not(.tour) #cbar{max-width:640px;width:100%;align-self:center;align-items:flex-end;justify-content:center;gap:clamp(1px, .55%, 5px);padding:4px 5px calc(5px + var(--safeCity,0px));background:linear-gradient(0deg,#17110df0 30%,#241b12ca 95%,#cfad6a90 96%,#352517 99%);border-radius:5px 5px 1px 1px;position:relative}
 #s-city.vista:not(.tour) #cbar .btn{flex:1 1 46px;max-width:53px;min-width:0;height:46px;gap:1px;padding:0;color:#f0dfba;letter-spacing:.1px;font-size:11px}
@@ -79590,6 +80149,7 @@ function cityLay() {
   sc.style.width = W + 'px'; sc.style.height = H + 'px'; sc.style.transform = z < 1 ? 'scale(' + z + ')' : '';
   sc.style.setProperty('--sl', SAFE.l / z + 'px'); sc.style.setProperty('--sr', SAFE.r / z + 'px');
   khCityArt.bind(sc,W,H);
+  khRepairCity(sc);
   sc.classList.toggle('vista',KH_DETAIL);
   sc.classList.toggle('sun',fac==='star');
   const sl = 14 + SAFE.l / z, sr = 14 + SAFE.r / z, top = 46, P = cityHero(W, H), place = (id, x, y) => { const e = $('#' + id); if (e) { e.style.left = x + 'px'; e.style.top = y + 'px' } };
@@ -82453,6 +83013,8 @@ need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业�
 need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
 need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
 need(khEco.valid(ch.khEco),'市集或生活记录异常');
+need(khGearTrade.validChar(ch),'单件装备记录异常');
+need(khEco.get('market').validGear(ch),'装备拍卖记录异常');
 if(ch.khCorpses!==undefined)need(khEco.get('loot')?.valid?.(ch.khCorpses),'战利品记录异常');
 if(ch.khRestFence!==undefined)need(time(ch.khRestFence),'休息时间异常');
 if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestCap(ch)),'休息经验异常');
@@ -82599,6 +83161,7 @@ if(ch.guild!=null)guild(ch.guild,ch.fac);
 need(khPalsValid(ch,W),'好友名单异常');
 if(ch.khRel!==undefined)need(khRelValid(ch,W),'故交记录异常');
 }
+need(khEco.get('market').validGearSave?.(save)!==false,'装备交易归属异常');
 return save;
 }
 function khPlain(s){return String(s).replace(/</g,'＜').replace(/>/g,'＞')}
@@ -82612,6 +83175,7 @@ return {...data,log,...(older.length?{past:older}:{})};
 };
 const copy={...save,chars:save.chars.map(c=>{
 const x={...c};
+if(x.khGear&&!khGearMatches(x,x.khGear))khGearEnsure(x);
 if(c.khFinds)x.khFinds=Object.fromEntries(Object.entries(c.khFinds).map(([id,r])=>
 [id,r&&{at:r.at,boss:r.boss,kills:r.kills,source:r.source}]));
 if(c.khCrewGear)x.khCrewGear=Object.fromEntries(Object.entries(c.khCrewGear).map(([k,v])=>[k,light(v)]));
@@ -85789,16 +86353,20 @@ function khClaimRoll(ch,r,how,confirmed=false) {
   } else if (how==='wear') {
     if (old===r.id || khGearLocked(ch)) return false;
     if (khOrangeClash(ch,it,slot)) {
-      if(!khOrangeWear(ch,r.id,slot,-1))return false;
+      if(!khOrangeWear(ch,r.id,slot,-1,{gearSource:'dungeon'}))return false;
     } else {
       if(!khCanSlot(ch,it,slot) || old&&!space)return false;
-      if(old)ch.bag.push(old);
+      const gear=khGearEnsure(ch);
+      if(gear.eq[slot]?.pending)return false;
+      if(old){ch.bag.push(old);gear.bag.push(gear.eq[slot])}
       ch.eq[slot]=r.id;
+      gear.eq[slot]=khGearCreate(ch,r.id,{gearSource:'dungeon'});
     }
     r.worn=true;
   } else {
     if(!space)return false;
-    ch.bag.push(r.id);
+    const gear=khGearEnsure(ch);
+    ch.bag.push(r.id);gear.bag.push(khGearCreate(ch,r.id,{gearSource:'dungeon'}));
   }
   r.claim=how;
   if(how!=='hold'){
@@ -86628,7 +87196,7 @@ function khPartyEquip(ch,ti,kit,lv){
     for(const [id,tier] of [[khOrangeId(ch.cls,ti),core],[khOrangeComId(ch.cls),common]]){
       if(!tier||!ITEM[id])continue;
       const slot=khEquipSlot(ch,ITEM[id]);
-      if(ch.eq[slot]===id||khOrangeWear(ch,id,slot,-1))ch.khOrT[id]=tier;
+      if(ch.eq[slot]===id||khOrangeWear(ch,id,slot,-1,{gearSource:'legacy'}))ch.khOrT[id]=tier;
     }
   }
   return ch;
@@ -88540,9 +89108,16 @@ return '<button class="khSuitRow" data-goset="'+it.setTier+'" data-setcls="'+it.
 (done.length?'<div class="ok">'+done.map(x=>'<nobr>✓ '+(same?x.n+' 件':x.name)+'</nobr>').join('　')+'</div>':'')+
 next.map(x=>'<div class="'+(x.to?'gold':'dim')+'"><b>'+name(x)+'</b>　'+x.text+'</div>').join('');
 }
+function khPieceNote(ch,p){
+if(!p)return '';
+const usable=khGearCanRoll(ch,p),tone=p.dur===0?'bad':p.dur<=20?'gold':'ok';
+const btn=usable?'<button class="btn sm" style="margin-left:auto;min-width:54px;padding:4px 8px" data-khf="piece" data-piece="'+esc(p.uid)+'">'+(p.pending?'选结果':'洗练')+'</button>':'';
+return '<div class="khFSource" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0">'+
+'<span>'+(p.bound?'已绑定':'装备后绑定')+'</span><span class="'+tone+'">耐久 '+p.dur+'/100</span>'+btn+'</div>';
+}
 function khGearInfo(ch,it,opt={}) {
 if(!it)return '';
-it=khGearView(it,ch,opt.formTi);
+it=opt.piece?khGearPieceView(ch,opt.piece,opt.formTi):khGearView(it,ch,opt.formTi);
 const set=khSetInfo(ch,it), tone=it.q>=4?'#ffac54':it.q===3?'#cc94fc':it.q===2?'#78b4ff':QCOL[it.q];
 const typ=it.shape||(it.wt?WT_N[it.wt]:it.at?AT_N[it.at]:'');
 const role=it.khOrange?khOrangeUser(it):it.setCls?clsN(it.setCls,ch.fac)+'专用':'';
@@ -88553,7 +89128,7 @@ const extra=it.khOrange?opt.ranks===false?'':khOrangeSteps(ch,it):
 [...new Set([it.effect,it.legendText])].filter(v=>typeof v==='string'&&v.trim()).map(v=>'<div class="khFEff">'+esc(v)+'</div>').join('');
 const sub=[khOrangeKind(it)||QN[it.q],slot,typ,role,req?req+' 级':''].filter(Boolean).join(' · ');
 let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+(it.khOrange?' · '+KH_ORANGE_STEP[khOrTier(ch,it.id)-1]:'')+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
-h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
+h+=khPieceNote(ch,opt.piece)+'<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
 if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · '+(khSealed(it)?'外观随主修切换':'随主修切换，三系共用升阶进度')+'</div>';
 if(set){
 if(opt.short)h+='<div class="khFSet">'+khSuitStrip(ch,it,set)+'</div>';
@@ -88621,7 +89196,7 @@ const actions='<button class="btn sm" data-khf="off"'+(lock||full?' disabled':''
 (it.legend?'<button class="btn sm" data-khf="legend">'+(khSealed(it)?'封存中':KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
 (it.setTier?'<button class="btn sm" data-goset="'+it.setTier+'" data-slotname="'+slot+'">套装</button>':'')+
 '<button class="btn sm" data-khf="reset">属性</button>';
-page+='<section class="khFSide"><div class="scroll">'+khGearInfo(CH,it,{short:true})+
+page+='<section class="khFSide"><div class="scroll">'+khGearInfo(CH,it,{short:true,piece:khGearTrade.equipped(CH,slot)})+
 (khFitProtected(CH,it.id)?'<span class="khFSeal">换装方案已收录</span>':'')+
 '</div><div class="khFActions">'+actions+'</div></section>';
 }else{
@@ -89158,17 +89733,18 @@ h+='<div class="scroll khFEmptyBag"><div class="kaJourney">'+khBagVignette()+
 '<p>点选装备，查看属性和试穿效果。</p><p class="kaLegend"><span class="ok">↑</span> 可提升　<span class="gold">藏</span> 换装保护</p>'+
 '<p>换装方案会保留最后一件同款装备。卖掉杂物会保留史诗装备和橙装。</p></div>'+khFitActions();
 }else{
+const piece=khGearTrade.bagAt(CH,i),worn=khGearTrade.equipped(CH,slot);
 const from=khOrangeClash(CH,it,slot),plan=from?khOrangePlan(CH,id,slot,i):null;
-const use=mayEquip(CH,it),dupe=old?.id===id,can=from?!!plan:khCanSlot(CH,it,slot),spare=khFitSpares(CH,id),protect=khFitProtected(CH,id)&&!spare;
+const use=mayEquip(CH,it),dupe=old?.id===id&&(!piece||piece.uid===worn?.uid),can=from?!!plan:khCanSlot(CH,it,slot),spare=khFitSpares(CH,id),protect=khFitProtected(CH,id)&&!spare;
 const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?from?'背包已满':'同款限一件':lock?'战斗中':from?'替换':'装备';
-const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,it,old);
+const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,khBagItem(CH,i),khWornItem(CH,slot));
 const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
 const together=khSetUp(CH,id)?'<div class="ok">T'+it.setTier+' 已凑齐，点「换上更好的」可一次穿齐六件。</div>':'';
 const sealed=khSealed(it);
 const compare=use?'<div class="khFCompare">'+
 (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
 (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+(cmp?khFitDamage(CH,plan?.eq||{...CH.eq,[slot]:id}):'')+cmp+together+(loss?'<div class="bad">'+(together?'单件装备时，':'')+loss+'</div>':'')+'</div>':'';
-h+='<div class="scroll kaEquip" style="--tone:'+QCOL[it.q]+'"><div class="kaItemIcon">'+cvs('data-it="'+id+'"',42)+'</div>'+khGearInfo(CH,it,{short:true,brief:true,compare})+
+h+='<div class="scroll kaEquip" style="--tone:'+QCOL[it.q]+'"><div class="kaItemIcon">'+cvs('data-it="'+id+'"',42)+'</div>'+khGearInfo(CH,it,{short:true,brief:true,compare,piece})+
 (sealed?'':it.khOrange?'<div class="khFSeal">每件橙装只给一次，不能卖也不能分解</div>':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
 '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
 '<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed||it.khOrange?' disabled':'')+'>'+(sealed?'封存中':it.khOrange?'橙装不能卖':'卖 '+it.price)+'</button></div>'
@@ -89321,6 +89897,12 @@ if(CH.bag[i]===id&&equip(CH,i,slot)){uiShow('menu');update()}
 else khFitNotice('当前无法换上这件装备。')
 };
 switch(command){
+case 'piece':{
+if(!active(b))return;
+const p=bag?khGearTrade.bagAt(CH,i):khGearTrade.equipped(CH,(ITEM_SEL||'').slice(2));
+if(!p||p.uid!==b.dataset.piece)return redraw();
+khGearTrade.open(CH,p.uid,khFitBack);break
+}
 case 'tidy':khWorkshop();break;
 case 'expand':khWorkshop('buy');break;
 case 'fits':khFitChooser();break;
@@ -89369,7 +89951,7 @@ sellJunk(CH);uiShow('menu');update('coin')
 ]);
 break
 }
-case 'try':khFitTry(it,slot);break;
+case 'try':khFitTry(khBagItem(CH,i),slot);break;
 case 'sell':{
 let pending=true;
 const sell=()=>{
@@ -106428,6 +107010,8 @@ return api[key]?.nodes?.(g)||[];
 };
 return {catalog,add,get,valid,read,change,tx,now,clockHint,nodes}
 })();
+khEco.add('gearTrade',khGearTrade);
+khEco.add('repair',khGearRepair);
 khEco.add('market',(()=>{
 const goods=Object.create(null);
 const gathering={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
@@ -106684,7 +107268,7 @@ if(again){
 m.orders.splice(m.orders.indexOf(old),1);
 record(m,old,'relist',now);
 }else{
-if(m.orders.filter(o=>!o.seller).length>=SLOTS)return m.orders.some(o=>canRelist(o,now))?
+if(m.orders.filter(o=>!o.seller).length+(CH.khGearMarket?.orders?.length||0)>=SLOTS)return m.orders.some(o=>canRelist(o,now))?
 '卖单已满，可在我的挂单中重新上架流拍商品':'卖单已满，请先等挂单结清';
 if(!change(d,mat,-qty))return '持有数量不足';
 }
@@ -106861,6 +107445,231 @@ return {ok:true,events};
     #khMarket .mkActions{flex-wrap:wrap}
   }
   `;
+const gearService=()=>khEco.get('gearTrade')||(typeof khGearTrade!=='undefined'?khGearTrade:null);
+const gearCopy=v=>JSON.parse(JSON.stringify(v));
+const gearFields=['piece','price','at','who','deal'];
+const gearKinds={buy:'购入',sold:'售出',cancel:'已撤回',expire:'流拍退回'};
+function validGear(ch,seen=new Set()){
+const m=ch?.khGearMarket;
+for(const p of [...Object.values(ch?.khGear?.eq||{}),...(ch?.khGear?.bag||[])]){
+if(!p)continue;
+if(seen.has(p.uid))return false;
+seen.add(p.uid)
+}
+if(m===undefined)return true;
+const api=gearService();
+if(!api||!keys(m,['v','at','seq','offers','orders','log'])||m.v!==1||!int(m.at,0,MAX_TIME-LIFE)||
+!int(m.seq,0,Number.MAX_SAFE_INTEGER)||!list(m.offers,SLOTS)||!list(m.orders,SLOTS)||!list(m.log,HISTORY)||
+m.orders.length+(ch.khEco?.market?.orders||[]).filter(o=>!o.seller).length>SLOTS)return false;
+for(const group of [m.offers,m.orders])for(const o of group){
+if(!keys(o,gearFields)||!int(o.at,0,m.at)||!int(o.price,1,MAX_PRICE)||!api.valid(o.piece)||seen.has(o.piece.uid))return false;
+seen.add(o.piece.uid);
+if(group===m.offers){
+if(!name(o.who)||o.deal!==0||o.at!==Math.floor(m.at/LIFE)*LIFE||o.piece.source!=='wild')return false
+}else if(o.deal===0?o.who!=='':!name(o.who)||!int(o.deal,m.at+1,o.at+LIFE-1))return false
+}
+let last=m.at;
+for(const r of m.log){
+if(!keys(r,['id','kind','at','who','price'])||typeof r.id!=='string'||!Object.hasOwn(ITEM,r.id)||
+!Object.hasOwn(gearKinds,r.kind)||!int(r.at,0,last)||
+(r.kind==='buy'||r.kind==='sold'?!name(r.who)||!int(r.price,1,MAX_PRICE):r.price!==0||r.who!==''))return false;
+last=r.at
+}
+return true
+}
+function validGearSave(save){
+const uids=new Set();
+try{return Array.isArray(save?.chars)&&save.chars.every(c=>validGear(c,uids))}catch{return false}
+}
+function gearLog(m,o,kind,at){
+const paid=kind==='sold'||kind==='buy';
+m.log.unshift({id:o.piece.id,kind,at,who:paid?o.who:'',price:paid?o.price:0});
+m.log.sort((a,b)=>b.at-a.at);
+if(m.log.length>HISTORY)m.log.length=HISTORY
+}
+function gearOffers(c,m,w,at,api){
+const pool=w.P.filter(p=>socOnline(w,p,at));
+if(!pool.length)return;
+const R=socR(w.seed,at/LIFE,739),tier=tierOf(c.lv);
+const slots=['weapon','head','chest','legs','feet','hands','neck','back','ring','trinket'].map(slot=>[slot,R()]).sort((a,b)=>a[1]-b[1]);
+const ids=new Set();
+for(const [slot] of slots){
+const id=greenFor(c.cls,slot,tier);
+if(!Object.hasOwn(ITEM,id)||ids.has(id))continue;
+const piece=api.create(c,id,{gearSource:'wild'});
+if(!piece||!api.valid(piece))continue;
+ids.add(id);
+const price=Math.max(2,Math.ceil(api.info(piece).price*(1.35+.4*R())));
+const who=pool[Math.floor(R()*pool.length)].n;
+m.offers.push({piece,price,at,who,deal:0});
+if(m.offers.length>=6)break
+}
+}
+function gearBuyer(w,o,api){
+const code=Array.from(o.piece.id).reduce((v,c)=>Math.imul(v,31)+c.charCodeAt(0),0);
+const R=socR(w.seed,Math.floor(o.at/LIFE),code,740);
+const time=o.at+(4+Math.floor(R()*23))*60000;
+const buyers=w.P.filter(p=>socOnline(w,p,time)&&canUse(p.c,ITEM[o.piece.id]));
+if(!buyers.length||o.price>Math.ceil(api.info(o.piece).price*(.8+.5*R())))return;
+o.who=buyers[Math.floor(R()*buyers.length)].n;
+o.deal=time
+}
+function gearAction(c,a,w,api,now){
+const m=c.khGearMarket??={v:1,at:-1,seq:0,offers:[],orders:[],log:[]};
+if(a.kind!=='refresh'&&a.seq!==m.seq)return '订单已更新，请刷新';
+const slot=Math.floor(now/LIFE);
+if(Math.floor(m.at/LIFE)!==slot){
+m.offers=[];gearOffers(c,m,w,slot*LIFE,api)
+}
+m.at=now;
+m.orders=m.orders.filter(o=>{
+if(o.deal&&o.deal<=now){
+c.gold+=o.price-fee(o.price);
+gearLog(m,o,'sold',o.deal);
+return false
+}
+if(now>=o.at+LIFE&&api.put(c,o.piece)){
+gearLog(m,o,'expire',o.at+LIFE);
+return false
+}
+return true
+});
+if(a.kind==='refresh')return '';
+if(typeof a.uid!=='string'||!a.uid)return '请选择一件装备';
+if(a.kind==='sell'){
+if(m.orders.length+(c.khEco?.market?.orders||[]).filter(o=>!o.seller).length>=SLOTS)return '寄售栏已满';
+if(!int(a.price,1,MAX_PRICE))return '请填写 1 至 999999 的整数售价';
+const piece=api.take(c,a.uid);
+if(!piece||piece.uid!==a.uid||!api.valid(piece))return '此装备已绑定、受保护或不可交易';
+const o={piece,price:a.price,at:now,who:'',deal:0};
+gearBuyer(w,o,api);m.orders.push(o)
+}else{
+const buy=a.kind==='buy',arr=buy?m.offers:m.orders;
+if(!buy&&a.kind!=='cancel')return '无效交易';
+const i=arr.findIndex(o=>o.piece.uid===a.uid),o=arr[i];
+if(!o||now>=o.at+LIFE)return '订单已结束，请刷新';
+if(buy&&c.gold<o.price)return '金币不足';
+if(!api.put(c,o.piece))return '背包已满或无法接收，装备仍保留';
+if(buy)c.gold-=o.price;
+arr.splice(i,1);
+gearLog(m,o,a.kind,now)
+}
+m.seq++;
+return ''
+}
+let gearBusy=false;
+function gearTrade(ch,a={kind:'refresh'}){
+const api=gearService(),w=SAVE.soc;
+if(!ch||ch!==CH||!SAVE.chars.includes(ch)||gearBusy||!api||!w?.P?.length||khGearLocked(ch))return {ok:false,error:'请脱战后再进入装备交易'};
+const fields=['gold','bag','khGear','khGearMarket'],original=fields.map(k=>ch[k]);
+gearBusy=true;
+let written=false,ok=false;
+try{
+if(!validGearSave(SAVE)||!api.validChar(ch))return {ok:false,error:'装备记录异常，未扣款'};
+const c={...ch,eq:{...ch.eq},bag:ch.bag.slice()};
+if(ch.khGear)c.khGear=gearCopy(ch.khGear);
+if(ch.khGearMarket)c.khGearMarket=gearCopy(ch.khGearMarket);
+api.ensure(c);
+const now=Math.max(khEco.now(),ch.khGearMarket?.at||0,ch.khEco?.market?.at||0);
+if(!int(now,0,MAX_TIME-LIFE))return {ok:false,error:'交易时间异常'};
+const error=gearAction(c,a,w,api,now);
+if(error)return {ok:false,error};
+if(ch!==CH||!int(c.gold,0,Number.MAX_SAFE_INTEGER)||!api.validChar(c)||
+!validGearSave({chars:SAVE.chars.map(r=>r===ch?c:r)}))return {ok:false,error:'装备或金币超出上限，原单保留'};
+written=true;
+for(const k of fields)ch[k]=c[k];
+ok=!!saveGame();
+return ok?{ok:true}:{ok:false,error:'保存失败，钱物已还原'}
+}catch{return {ok:false,error:'装备交易未完成，钱物已还原'}}
+finally{
+if(written&&!ok)fields.forEach((k,i)=>{if(original[i]===undefined)delete ch[k];else ch[k]=original[i]});
+gearBusy=false
+}
+}
+function openGear(back){
+const ch=CH,scene=G,api=gearService();
+if(!api||!ch||typeof back!=='function')return;
+popup('','<style>'+style+'</style><section id="khMarket"></section>',[]);
+const root=$('#khMarket'),tabs={buy:'逛装备',sell:'寄售',cancel:'我的装备',log:'记录'};
+let mode='buy',uid='',note='',ready=false;
+const active=()=>CH===ch&&G===scene&&SCREEN==='pop'&&root.isConnected&&$('#khMarket')===root;
+const button=(act,title,primary=false)=>'<button type="button" class="'+(primary?'big':'btn')+'" data-gear-act="'+act+'">'+title+'</button>';
+const money=n=>'<span class="gold">'+num(n)+' 金</span>';
+function refresh(){
+const result=gearTrade(ch);
+ready=result.ok;note=result.error||'';
+draw()
+}
+function draw(){
+const m=ch.khGearMarket,t=ready?m.at:0,seq=m?.seq;
+const lots=!ready||mode==='log'?[]:mode==='sell'?api.list(ch).map(info=>({info,price:info.price})):
+(mode==='buy'?m.offers:m.orders).map(o=>({...o,info:api.info(o.piece)}));
+const row=lots.find(o=>o.info.uid===uid)||lots[0];
+uid=row?.info.uid||'';
+let html='<header><h3>'+khMenuArt.icon('auction')+'装备行</h3><span class="mkRight">可用 '+money(ch.gold)+'</span>'+
+button('back','返回拍卖行')+'</header><nav>'+
+Object.entries(tabs).map(([key,label])=>'<button type="button" class="tab'+(key===mode?' on':'')+'" data-gear-tab="'+key+'">'+label+'</button>').join('')+
+'<span class="mkRight"></span>'+button('refresh','刷新')+'</nav>';
+const due=o=>o.at+LIFE<=t?'满仓待退':stamp(o.at+LIFE)+' 截止';
+if(!ready)html+='<p class="mkEmpty">请刷新重试</p>';
+else if(mode==='log')html+='<div class="scroll mkLedger">'+(m.log.map(r=>
+'<div class="mkLine"><span class="mkWide"><b>'+esc(ITEM[r.id].n)+'</b>　'+gearKinds[r.kind]+
+'<small>'+stamp(r.at,true)+' '+esc(r.who)+'</small></span><span class="mkEnd">'+
+(r.kind==='sold'?'实收 '+money(r.price-fee(r.price)):r.kind==='buy'?'支出 '+money(r.price):'已退回背包')+'</span></div>').join('')||
+'<p class="mkEmpty">暂无装备交易记录</p>')+'</div>';
+else{
+const list=lots.map((o,i)=>'<button class="mkLine mkLot" data-gear-row="'+i+'" aria-pressed="'+(o===row)+'">'+
+'<span class="mkWide" data-grade="'+o.info.tier+'"><b>'+esc(o.info.name)+'</b><small>'+
+(mode==='sell'?'背包 · 未绑定':(mode==='buy'?esc(o.who)+' · ':'')+due(o))+'</small></span>'+
+'<span class="mkEnd">'+(mode==='sell'?'参考 ':'')+money(o.price)+'</span></button>').join('');
+const empty=mode==='buy'?'本批已售罄，请稍后再来':mode==='sell'?'没有可寄售的未绑定装备':'暂无寄售中的装备';
+let detail='';
+if(row){
+const g=row.info;
+detail='<div class="mkLine"><span class="mkWide" data-grade="'+g.tier+'"><b>'+esc(g.name)+'</b>'+
+'<small>'+esc(api.detail?.(ch,row.piece||g.uid)||g.detail||'')+'</small></span></div>';
+if(mode==='sell')detail+='<label>一口价（金币）<input id="khGearAsk" data-field="price" value="'+boundedAsk(g.price)+'" inputmode="numeric" maxlength="6"></label><p id="khGearNet"></p>';
+else detail+='<p>一口价 '+money(row.price)+'</p>';
+if(mode==='cancel'&&t>=row.at+LIFE)detail+='<p>装备已保留。腾出一个背包格后刷新领取。</p>';
+else detail+='<div class="mkActions">'+button('submit',mode==='buy'?'购买此件':mode==='sell'?'上架 30 分钟':'撤回此件',true)+'</div>'
+}
+html+='<section class="mkBody"><div class="mkList"><div class="scroll" id="mkRows">'+
+(list||'<p class="mkEmpty">'+empty+'</p>')+'</div></div><aside class="scroll">'+detail+'</aside></section>'
+}
+root.innerHTML=html+'<footer role="status">'+esc(note||khEco.clockHint(t)||'本档模拟交易 · 每件寄售 30 分钟 · 售出收 5% · 到期未售原物退回')+'</footer>';
+const ask=root.querySelector('#khGearAsk'),go=root.querySelector('[data-gear-act=submit]');
+const read=()=>ask&&/^[0-9]{1,6}$/.test(ask.value)?Number(ask.value):0;
+if(ask){
+ask.oninput=()=>{
+const n=read();go.disabled=!n;
+root.querySelector('#khGearNet').textContent=n?'手续费 '+fee(n)+' 金，实收 '+num(n-fee(n))+' 金':'请输入有效售价'
+};
+ask.oninput()
+}
+for(const b of root.querySelectorAll('button'))b.onclick=()=>{
+if(!active()||!b.isConnected)return;
+const {gearAct:act,gearTab:tab,gearRow:i}=b.dataset;
+if(act==='back')return back();
+if(act==='refresh')return refresh();
+if(tab){mode=tab;note='';uid='';return draw()}
+if(i!==undefined){
+const top=root.querySelector('#mkRows').scrollTop;
+uid=lots[+i].info.uid;note='';draw();root.querySelector('#mkRows').scrollTop=top;return
+}
+if(act!=='submit'||!row)return;
+if(mode==='buy'&&!b.dataset.confirm){b.dataset.confirm='1';b.textContent='确认付 '+num(row.price)+' 金';return}
+const result=gearTrade(ch,{kind:mode,uid,seq,price:read()});
+if(result.ok){
+note=mode==='sell'?'已上架，装备由拍卖行暂存':mode==='buy'?'已买入背包':'装备已退回';
+if(mode==='sell')mode='cancel';
+else uid=''
+}else note=result.error;
+draw()
+}
+}
+function boundedAsk(n){return Math.min(MAX_PRICE,Math.max(1,n))}
+refresh()
+}
 const skills={mine:'矿石',herb:'草药',skin:'皮料',wood:'木材',fish:'鱼获'};
 const category=item=>isPlan(item)?(skills[item.job]||item.job)+' · 图纸':
 item.job?item.job+' · '+(item.part?'半成品':'成品'):skills[item.skill];
@@ -107030,7 +107839,7 @@ const list=root.querySelector('#mkRows'),aside=root.querySelector('aside'),foote
 list.innerHTML=lots;aside.innerHTML=side;list.scrollTop=aside.scrollTop=0;
 footer.textContent=hint;footer.classList.toggle('mkNotice',!!clock)
 }else{
-let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3><small class="mkTag">本档模拟玩家</small><span class="mkRight">可用 '+money(ch.gold)+
+let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3>'+(gearService()?button('equipment','装备'):'<small class="mkTag">本档模拟玩家</small>')+'<span class="mkRight">可用 '+money(ch.gold)+
 (held?'　冻结 '+money(held):'')+'</span>'+button('back','返回')+'</header><nav>'+
 Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+khMenuArt.icon(k==='log'?'book':k)+v+'</button>').join('')+
 '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
@@ -107091,6 +107900,7 @@ for(const b of root.querySelectorAll('button'))b.onclick=()=>{
 if(!active()||!b.isConnected)return;
 const {act,lot,tab:next}=b.dataset;
 if(act==='back')return back();
+if(act==='equipment')return openGear(()=>open(back));
 if(act==='refresh')return update();
 if(act==='erase'){word=query.text=search.value='';composing=false;narrow(true);search.focus();return}
 if(act==='clear'||next){
@@ -107119,7 +107929,7 @@ update({kind:act,id:o.id,limit:act==='bid'?read('limit'):0});
 }
 update();
 }
-return {valid,open,trade,addCraft,addPlans,get items(){return items}};
+return {valid,open,trade,openGear,gearTrade,validGear,validGearSave,addCraft,addPlans,get items(){return items}};
 })());
 function khCraftBonus(g,u,k){
 return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0
@@ -108810,7 +109620,7 @@ khEco.add('loot',(()=>{
   }
   // 掉落表只读一次。即使满包，也不把普通装备静默折价。
   function deliver(ch,row){
-    const info={boss:row.mob,kills:row.kills,hold:true};
+    const info={boss:row.mob,kills:row.kills,hold:true,gearSource:'wild'};
     ch.gold+=row.gold;
     for(const id of row.items){
       if(addItem2(ch,id,info)!=='bag')khStashPut(ch,{...info,id});
@@ -108862,7 +109672,7 @@ khEco.add('loot',(()=>{
     }
   }
   // 领取只移动已有凭据。保持原角色引用，写盘失败时连首获、首件紫装和坐骑选择一起还原。
-  const fields=['gold','bag','khStash','khCorpses','khFinds','khEpic','mounts','khSaddle'];
+  const fields=['gold','bag','khGear','khStash','khCorpses','khFinds','khEpic','mounts','khSaddle'];
   function collect(ch,rows){
     const data=ch?.khCorpses;
     if(!current(ch)||!rows.length||!data?.rows||!valid(data))return false;
@@ -108875,6 +109685,7 @@ khEco.add('loot',(()=>{
       ch.khCorpses={...data,rows:data.rows.filter(r=>!picked.has(r))};
       if(rows.some(r=>r.items.length||r.ride)){
         ch.bag=ch.bag.slice();
+        if(ch.khGear)ch.khGear=JSON.parse(JSON.stringify(ch.khGear));
         if(ch.khStash)ch.khStash=ch.khStash.slice();
         if(ch.mounts)ch.mounts={...ch.mounts};
         if(ch.khFinds){

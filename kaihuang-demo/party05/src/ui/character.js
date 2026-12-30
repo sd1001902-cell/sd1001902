@@ -387,7 +387,7 @@ function buildNpc(msg) {
   const n = NPC_ON, vend = n.id === 'vendor', qs = vend ? [] : qAt(CH, n.id), seal = CH.fac === 'seal', D = NPC[CH.fac].find(x => x.id === (vend ? 'shop' : n.id));
   let h = '<div class="nport">' + cvs('data-look="' + D.look + '|' + D.race + '|' + CH.fac + '|n:' + D.id + '" data-bust="1" data-glow="1"', 118, 150) + '<b>' + n.n + '</b></div><div class="nqs">';
   if (msg) h += '<div class="nq ok">' + msg + '</div>';
-  if(vend)h+='<div class="khLifeShop">'+[['market','拍卖行'],['gather','采集副职业']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
+  if(vend)h+='<div class="khLifeShop" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+[['market','拍卖行'],['gather','采集副职业'],['repair','铁匠维修']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
   for (const { Q, st } of qs) {
     const s = CH.q[Q.id], nd = qNeed(Q);
     h += '<div class="nq">' + qPic(Q, 66, 66) + '<div><h4>' + Q.n + '<em' + (st === 'on' ? '' : ' class="y"') + '>' + (st === 'ready' ? '可以交了' : st === 'avail' ? '新任务' : nd > 1 ? s.n + ' / ' + nd : '进行中') + '</em><span>' + qObj(Q) + '</span></h4><p>' + (st === 'ready' ? '办妥了？好。' : seal ? Q.s : Q.t) + '</p><div class="act">' + rewardHtml(Q) +
@@ -518,7 +518,8 @@ function dgWhy(id,heroic=false) {      // 能进返回空串，不能进返回�
 function openDgPick(heroic=false) {
   const nD = DG_LIST.length, W = nD > 4 ? 136 : nD > 3 ? 140 : nD > 2 ? 186 : 216, H = Math.round(W * 118 / 216), fw = W < 180 ? 38 : 50, fh = W < 180 ? 32 : 42;      /* 三张牌以上缩小一点；四张再小；五张以上排两行（.dgs.two），一屏放得下 */
   const h = '<div class="dg-mode" role="group" aria-label="十人团本难度"><b>十人团本</b>'+
-    '<button data-raid-mode="normal">普通</button><button data-raid-mode="heroic">英雄</button><span></span></div>'+
+    '<button data-raid-mode="normal">普通</button><button data-raid-mode="heroic">英雄</button><span></span>'+
+    (khEco.get('repair')?.open?'<button class="gold" data-entry-repair style="white-space:nowrap;padding:0 7px">维修 +20%</button>':'')+'</div>'+
     '<div class="dgs' + (nD > 3 ? ' sm' : '') + (nD > 4 ? ' two' : '') + (nD > 6 ? ' many' : '') + '">' + DG_LIST.map(id => {
     const D = DUNGEON[id], f = dgFaces(id), last = f[f.length - 1], why = D.raid?'':dgWhy(id), n = CH.dg[last] || 0, low = CH.lv < D.lv;
     return '<button class="dgc' + (why ? ' lock' : '') + '" data-id="' + id + '" style="width:' + (W + 16) + 'px"><div class="dgp" style="width:' + W + 'px;height:' + H + 'px">' + cvs('data-mob="' + last + '"', W, H) + '<div class="dgf">' + f.slice(0, -1).map(m => cvs('data-mob="' + m + '"', fw, fh)).join('') + '</div><i class="dgl' + (low && !why ? ' low' : '') + '">' + D.min + '<small>级</small></i></div>' +
@@ -542,6 +543,11 @@ function openDgPick(heroic=false) {
     }
   }
   for(const b of modes)b.onclick=()=>{sfx('click');heroic=b.dataset.raidMode==='heroic';refresh()};
+  const repair=$('#pbody [data-entry-repair]'),owner=CH;
+  if(repair)repair.onclick=()=>{
+    if(CH!==owner||!repair.isConnected||SCREEN!=='pop')return;
+    sfx('click');khEco.get('repair').open('entry',()=>{if(CH===owner)back()})
+  };
   for(const b of cards)b.onclick=()=>{
     const id=b.dataset.id, mode=heroic&&!!DUNGEON[id].raid;
     if(dgWhy(id,mode)){sfx('fail');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}

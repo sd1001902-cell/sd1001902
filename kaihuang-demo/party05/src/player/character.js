@@ -32,7 +32,7 @@ const ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
 function charStats(ch,pvp=false) {
   const rating = {}; let armor=0;
   const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0, sets = null;
-  for (const s of SLOTS) { const it = khGearView(ITEM[ch.eq[s]],ch);
+  for (const s of SLOTS) { const it = khWornItem(ch,s);
     if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&khSameGear(ch.eq[it.slot],it))) continue;
     if (it.setTier) {
       if (it.slot !== s || it.setCls !== ch.cls || ch.lv < it.lv) continue;
@@ -120,6 +120,9 @@ function khBossXp(g, ch, boss, last) {
   if (v) feed((last ? '通关' : '击败首领') + '　经验 +' + v + (bonus?'（含休息 +'+bonus+'）':''), bonus?'#75d8ff':'#ffd766');
   return v;
 }
+/* @include gear/instances.js */
+/* @include gear/reforge.js */
+/* @include gear/trade.js */
 /* —— 背包、装备 —— */
 /* 换装只动背包与装备栏。替换时把旧装备放回同一个背包格。 */
 function khSlotBase(s){return s==='ring2'?'ring':s==='trinket2'?'trinket':s}
@@ -152,7 +155,7 @@ const KH_STAT_W={
   mage2:[.5,1.15,1.16,1.01,0]
 };
 function itemScore(it,ch){
- if(!it)return -1; it=khGearView(ITEM[it.id]||it,ch);
+ if(!it)return -1; if(!it.khRolledGreen)it=khGearView(ITEM[it.id]||it,ch);
  const own=ch?.tal&&KH_STAT_W[ch.cls+khSpec(ch)?.ti];
  if(own){
   const a=it.green||{},[crit,haste,mastery,vers,pen]=own;
@@ -177,27 +180,29 @@ function khEquipSlot(ch,it){
  // 同类橙装已经穿在其中一格，就直接换那一格
  if(it.khOrange){const at=khOrangeClash(ch,it,'');if(at===s||at===alt)return at}
  if(!a)return s;if(!b)return alt;
- return itemScore(ITEM[a],ch)<=itemScore(ITEM[b],ch)?s:alt
+ return itemScore(khWornItem(ch,s),ch)<=itemScore(khWornItem(ch,alt),ch)?s:alt
 }
 const khProtectedPiece=(ch,it)=>!!it&&(it.q===4||it.setTier||it.khRare||it.effect||it.legend||typeof khFitProtected==='function'&&khFitProtected(ch,it.id));
 // 收进换装方案只保护实物不被卖掉。换上新装备时原件退回背包，方案仍可还原。
-const khSingleUp=(ch,id)=>{
- const it=ITEM[id];if(!mayEquip(ch,it))return false;
- const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]],same=it.khOrange&&khOrangeWorn(ch,it.khOrange.common);
+const khSingleUp=(ch,id,bi)=>{
+ const it=bi==null?ITEM[id]:khBagItem(ch,bi);if(!mayEquip(ch,it))return false;
+ const slot=khEquipSlot(ch,it),old=khWornItem(ch,slot),same=it.khOrange&&khOrangeWorn(ch,it.khOrange.common);
  // 已经穿着同类橙装：只有身上那件对不上主修、这件对得上，才算提升
  if(same)return same.id!==id&&khOrangeFits(ch,it)&&!khOrangeFits(ch,same)&&!!khOrangePlan(ch,id,slot);
- if(old?.id===id||!khCanSlot(ch,it,slot))return false;
+ if(!khCanSlot(ch,it,slot)||ch.khGear?.eq?.[slot]?.pending)return false;
+ if(old?.id===id)return bi!=null&&itemScore(it,ch)>itemScore(old,ch)+.001;
  if(!old)return true;
  if(old.setTier&&khSetLoss(ch,it))return false;
  if(old.q===4||old.khRare||old.effect&&!khSealed(old))return false;
  if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
  return itemScore(it,ch)>itemScore(old,ch)+.001
 };
-const isUp=(ch,id)=>khSingleUp(ch,id)||khSetUp(ch,id);
-const isJunk=(ch,id)=>{
- const it=ITEM[id];if(!it||it.q>=3||khProtectedPiece(ch,it))return false;
+const isUp=(ch,id,bi)=>khSingleUp(ch,id,bi)||khSetUp(ch,id);
+const isJunk=(ch,id,bi)=>{
+ if(bi!=null&&ch.khGear?.bag?.[bi]?.pending)return false;
+ const it=bi==null?ITEM[id]:khBagItem(ch,bi);if(!it||it.q>=3||khProtectedPiece(ch,it))return false;
  if(!mayEquip(ch,it))return !canUse(ch.cls,it);
- const old=ITEM[ch.eq[khEquipSlot(ch,it)]];
+ const old=khWornItem(ch,khEquipSlot(ch,it));
  if(!old||old.id===id&&it.q>=2)return false;
  return itemScore(it,ch)<=itemScore(old,ch)+.001&&it.il<=old.il
 };
@@ -208,7 +213,9 @@ function addItem2(ch,id,info){
   if(info?.hold||ITEM[id].q>=3)return 'full';
   ch.gold+=ITEM[id].price;return 'sold'
  }
- ch.bag.push(id);
+ const d=khGearEnsure(ch),piece=khGearCreate(ch,id,info);
+ if(!piece)return false;
+ ch.bag.push(id);d.bag.push(piece);
  if(typeof khRemember==='function')khRemember(ch,id,info);
  return 'bag'
 }
@@ -218,13 +225,12 @@ function equip(ch,bi,slot){
  if(!mayEquip(ch,it))return false;
  slot=slot||khEquipSlot(ch,it);
  if(khOrangeClash(ch,it,slot))return !!khOrangeWear(ch,id,slot,bi);
- if(!khCanSlot(ch,it,slot))return false;
- const old=ch.eq[slot];if(old===id)return false;
- ch.eq[slot]=id;if(old)ch.bag[bi]=old;else ch.bag.splice(bi,1);
- return true
+ return khGearSwap(ch,bi,slot)
 }
 function khUnequip(ch,slot){
  if(khGearLocked(ch)||!SLOTS.includes(slot)||!ITEM[ch.eq[slot]]||ch.bag.length>=khBagCap(ch))return false;
+ const d=khGearEnsure(ch);if(d.eq[slot].pending)return false;
+ d.bag.push(d.eq[slot]);delete d.eq[slot];
  ch.bag.push(ch.eq[slot]);delete ch.eq[slot];return true
 }
 function equipBest(ch){
@@ -233,15 +239,15 @@ function equipBest(ch){
  // 整套先试换，六个部位全部可用才落回原角色。未凑齐时仍按单件规则防止拆套。
  const set=khFullSetUpgrade(ch,3)||khFullSetUpgrade(ch,2);
  if(set){
-  const next={...ch,eq:{...ch.eq},bag:ch.bag.slice()};
+  const next=khGearDraft(ch);
   for(const id of set)if(!equip(next,next.bag.indexOf(id)))return 0;
-  ch.eq=next.eq;ch.bag=next.bag;count=set.length;
+  khGearAdopt(ch,next);count=set.length;
  }
  for(let pass=0;pass<SLOTS.length;pass++){
   let best=-1,score=-1;
   for(let j=0;j<ch.bag.length;j++){
-   const id=ch.bag[j];if(!khSingleUp(ch,id))continue;
-   const s=itemScore(ITEM[id],ch);if(s>score){score=s;best=j}
+   const id=ch.bag[j];if(ch.khGear?.bag?.[j]?.pending||!khSingleUp(ch,id,j))continue;
+   const s=itemScore(khBagItem(ch,j),ch);if(s>score){score=s;best=j}
   }
   if(best<0||!equip(ch,best))break;
   count++
@@ -250,16 +256,17 @@ function equipBest(ch){
 }
 function sellAt(ch,bi,confirmed=false){
  const it=ITEM[ch.bag[bi]];
- if(!it||bi<0||!Number.isInteger(bi)||khSealed(it)||it.khOrange||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
- ch.bag.splice(bi,1);ch.gold+=it.price;return it.price
+ if(!it||bi<0||!Number.isInteger(bi)||khSealed(it)||it.khOrange||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id,bi))return 0;
+ if(!khGearRemoveAt(ch,bi))return 0;
+ ch.gold+=it.price;return it.price
 }
 // 腾一格：只卖最便宜的那件杂物，返回卖了多少。没有可卖的返回 0，背包不动
 function sellOneJunk(ch){
  let at=-1;
- ch.bag.forEach((id,i)=>{if(isJunk(ch,id)&&(at<0||ITEM[id].price<ITEM[ch.bag[at]].price))at=i});
+ ch.bag.forEach((id,i)=>{if(isJunk(ch,id,i)&&(at<0||ITEM[id].price<ITEM[ch.bag[at]].price))at=i});
  return at<0?0:sellAt(ch,at)
 }
-function sellJunk(ch){let g=0,n=0;for(let i=ch.bag.length-1;i>=0;i--)if(isJunk(ch,ch.bag[i])){const price=sellAt(ch,i);if(price){g+=price;n++}}return {g,n}}
+function sellJunk(ch){let g=0,n=0;for(let i=ch.bag.length-1;i>=0;i--)if(isJunk(ch,ch.bag[i],i)){const price=sellAt(ch,i);if(price){g+=price;n++}}return {g,n}}
 function buyPot(ch, n) { n = Math.min(n, POT_MAX - ch.pot, Math.floor(ch.gold / POT_PRICE)); if (n <= 0) return 0; ch.pot += n; ch.gold -= n * POT_PRICE; return n }
 /* —— 天赋 —— */
 const talLeft = ch => talPoints(ch.lv) - talSpent(ch);
@@ -548,7 +555,7 @@ function qTurnIn(ch, id) {
     if(ch.bag.length>=khBagCap(ch))out.sold=sellOneJunk(ch);
     const got=addItem2(ch,it,{source,hold:true});
     // 交任务没有主动点换装，沿用原来的方案保护，也不单穿需要成套替换的部件。
-    if(got==='bag'&&khSingleUp(ch,it)&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,it)])&&equip(ch,ch.bag.lastIndexOf(it)))out.worn=1;
+    if(got==='bag'&&khSingleUp(ch,it,ch.bag.lastIndexOf(it))&&!khFitProtected(ch,ch.eq[khEquipSlot(ch,it)])&&equip(ch,ch.bag.lastIndexOf(it)))out.worn=1;
     else if(got==='full'){khStashPut(ch,{id:it});khRemember(ch,it,{source});out.held=1}
   }
   const g = gainXp(ch, xp); out.xp = g.v; out.up = g.up; return out;
@@ -603,7 +610,7 @@ function onKill(ch, e, inDg, scene) {
     const kills=e.elite?khRecordElite(ch,e.mob):undefined;
     if(drop){drop.items=out.items;drop.kills=kills||0;out.items=[]}
     else out.items=out.items.filter(id=>{
-      const got=addItem2(ch,id,{boss:e.mob,kills});
+      const got=addItem2(ch,id,{boss:e.mob,kills,gearSource:'wild'});
       if(got==='sold')out.sold=(out.sold||0)+ITEM[id].price;
       return got==='bag'
     });
@@ -613,7 +620,7 @@ function onKill(ch, e, inDg, scene) {
       if(extra&&ITEM[extra]&&!owned(extra)&&!ch.khStash?.some(x=>x.id===extra)&&MRND()<.15){
         if(drop)drop.items.push(extra);
         else{
-          const r=addItem2(ch,extra,{boss:e.mob,kills,hold:true});
+          const r=addItem2(ch,extra,{boss:e.mob,kills,gearSource:'wild',hold:true});
           if(r==='bag')out.items.push(extra);
           if(r==='full'){khStashPut(ch,{id:extra,boss:e.mob,kills});khRemember(ch,extra,{boss:e.mob,kills})}
         }

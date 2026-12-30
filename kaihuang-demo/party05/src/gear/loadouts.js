@@ -76,12 +76,18 @@ if(DUNGEON.night){
   }
 }
 
-/* 方案存穿着的物品 ID、主修、天赋和两套技能栏，不额外储物。切换先用临时清单核对数量、等级和剩余背包格，全部通过再换。 */
+/* 方案存穿着的模板、单件编号、主修、天赋和两套技能栏，不额外储物。旧方案、兑换角色原始预设按模板匹配。 */
 const KH_FIT_NAMES=['日常','副本','对战'];
 function khFitProtected(ch,id){return !!id && !!ch?.khFits?.some(p=>p && SLOTS.some(s=>p.eq?.[s]===id))}
-// 配装按物品编号引用，保留最后一件即可。同款多余副本仍允许手动出售。
-function khFitSpares(ch,id){
-  return khFitProtected(ch,id)&&(SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id))
+function khFitUid(p,slot){return !khFitBranch(p)&&p?.uids?.[slot]||''}
+// 手动出售时只放行方案没有引用的副本，旧方案按模板至少留一件。
+function khFitSpares(ch,id,bi){
+  if(!khFitProtected(ch,id))return false;
+  if(bi!==undefined){
+    const piece=khGearEnsure(ch).bag[bi];
+    if(piece?.id!==id||piece.pending||ch.khFits.some(p=>p&&SLOTS.some(s=>khFitUid(p,s)===piece.uid)))return false;
+  }
+  return SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id)
 }
 function khFitBranch(p){return p?.khWarrior||p?.khHunter||p?.khPaladin||p?.khRogue||p?.khPriest}
 // 联动主修的预设只换核心橙装：预设里没写通用橙装，身上又穿着一件，那一格就保持不动。返回那一格，没有就是空
@@ -125,7 +131,8 @@ function khFitBars(ch,p){
 }
 function khFitMatch(ch,p){
   const linked=khFitBranch(p),keep=khFitKeep(ch,p),ti=linked?linked-1:khFitBuild(ch,p)?.ti;
-  return !!p && (ti===undefined||khSpec(ch)?.ti===ti) && SLOTS.every(s=>s===keep||(p.eq?.[s]||'')===(ch.eq[s]||''));
+  return !!p && (ti===undefined||khSpec(ch)?.ti===ti) && SLOTS.every(s=>s===keep||
+    (p.eq?.[s]||'')===(ch.eq[s]||'')&&(!khFitUid(p,s)||ch.khGear?.eq?.[s]?.uid===khFitUid(p,s)));
 }
 function khFitSave(ch,index,name){
   if(!Number.isInteger(index)||index<0||index>2)return false;
@@ -134,8 +141,9 @@ function khFitSave(ch,index,name){
   for(const s of SLOTS)if(ch.eq[s]&&ITEM[ch.eq[s]])eq[s]=ch.eq[s];
   if(!Object.keys(eq).length)return false;
   const clean=Array.from(khPlain(name||ch.khFits[index]?.name||'').trim()).slice(0,8).join('');
-  const main=khSpec(ch);
-  ch.khFits[index]={name:clean||KH_FIT_NAMES[index],eq,...(main?{build:{tv:TAL_VER,ti:main.ti,...khTalCopy(ch)}}:{})};
+  const main=khSpec(ch),gear=khGearEnsure(ch);
+  const uids=Object.fromEntries(Object.keys(eq).map(s=>[s,gear.eq[s].uid]));
+  ch.khFits[index]={name:clean||KH_FIT_NAMES[index],eq,uids,...(main?{build:{tv:TAL_VER,ti:main.ti,...khTalCopy(ch)}}:{})};
   return true;
 }
 function khFitApply(ch,index) {
@@ -143,21 +151,23 @@ function khFitApply(ch,index) {
   const p=Number.isInteger(index)&&index>=0&&index<3&&ch.khFits?.[index];
   if(!p?.eq||!Object.keys(p.eq).length)return fail('这套方案还没有保存');
   if(khGearLocked(ch))return fail('脱战后再换装');
-  // 按原背包顺序保留没有换上的装备。先消耗已穿的同款，不挪动多余的副本。
-  const bag=ch.bag.slice(), worn=SLOTS.map(s=>ch.eq[s]).filter(Boolean), eq={}, keep=khFitKeep(ch,p);
+  // 全部检查在副本里完成。已存单件即使缺失也不能偷偷换成另一件同款。
+  const draft=khGearDraft(ch),gear=draft.khGear,bag=gear.bag,worn=SLOTS.map(s=>gear.eq[s]).filter(Boolean);
+  const eq={},pieces={},keep=khFitKeep(ch,p);
   for(const slot of SLOTS){
     const id=slot===keep?ch.eq[slot]:p.eq[slot];if(!id)continue;
     const it=ITEM[id];
     if(!it || !khCanSlot({...ch,eq},it,slot))return fail((it?.n||SLOT_N[slot])+' 现在无法装备');
-    const i=worn.indexOf(id);
-    if(i!==-1)worn.splice(i,1);
-    else {
-      const j=bag.indexOf(id);
-      if(j===-1)return fail('缺少「'+it.n+'」');
-      bag.splice(j,1)
-    }
+    const uid=khFitUid(p,slot),match=x=>x.id===id&&(!uid||x.uid===uid);
+    const i=worn.findIndex(match),pool=i>=0?worn:bag,j=i>=0?i:bag.findIndex(match);
+    if(j===-1)return fail('缺少「'+it.n+'」'+(uid?'，请重新保存方案':''));
+    const piece=pool.splice(j,1)[0];
+    if(piece.pending&&piece!==gear.eq[slot])return fail('请先确认洗练结果');
+    piece.bound=true;
+    pieces[slot]=piece;
     eq[slot]=id
   }
+  if(worn.some(x=>x.pending))return fail('请先确认洗练结果');
   if(worn.length+bag.length>khBagCap(ch))return fail('需再腾出 '+(worn.length+bag.length-khBagCap(ch))+' 个背包格');
   // 仅兑换角色的原始预设联动主修，所有穿戴和背包检查通过后才写入。
   if(p.khWarrior){
@@ -202,9 +212,10 @@ function khFitApply(ch,index) {
     }
   }
   // 方案里没存通用橙装，原来穿着的那件会回背包，off 交给界面提醒
-  const off=worn.find(id=>ITEM[id]?.khOrange?.common&&!khOrangeWorn({eq},true))||'';
-  ch.bag=bag.concat(worn);
-  ch.eq=eq;
+  const off=worn.find(x=>ITEM[x.id]?.khOrange?.common&&!khOrangeWorn({eq},true))?.id||'';
+  gear.eq=pieces;gear.bag=bag.concat(worn);
+  draft.eq=eq;draft.bag=gear.bag.map(x=>x.id);
+  khGearAdopt(ch,draft);
   return {ok:true,reason:'',off};
 }
 
