@@ -33,7 +33,7 @@ run(async(chap,cls,verbose,halve)=>{
   /* —— 一、整章跑通 —— */
   await enter(make(from));fit();
   const v=()=>KhPosts.view(chap,CH),sec=()=>Math.round(frames*TICK);
-  const where=()=>JSON.stringify({sec:sec(),lv:CH.lv,xp:Math.round(CH.xp/xpNeed(CH.lv)*100)/100,post:v().post?.id,phase:v().phase,at:v().at?.id,have:v().at?.have,site:G.ridge.id,xy:[~~G.player.x,~~G.player.y],hp:~~G.player.hp,near:Ridge.Posts.targets(v().at||{k:'kill',mobs:[]}).length,road:G.ridge.road?.length,run:Ridge.Posts.run,kills,downs});
+  const where=()=>JSON.stringify({sec:sec(),lv:CH.lv,xp:Math.round(CH.xp/xpNeed(CH.lv)*100)/100,post:v().post?.id,phase:v().phase,at:v().at?.id,have:v().at?.have,site:G.ridge.id,xy:[~~G.player.x,~~G.player.y],hp:~~G.player.hp,near:['kill','boss'].includes(v().at?.k)?Ridge.Posts.targets(v().at).length:0,road:G.ridge.road?.length,run:Ridge.Posts.run,kills,downs});
   khSetMode(2);KhPosts.here().go();
   let mark='',since=0,post='',t0=0,k0=0,lv=CH.lv;const rows=[],trips={};
   while(true){

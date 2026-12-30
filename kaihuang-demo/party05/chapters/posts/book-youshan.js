@@ -3,7 +3,7 @@
 KhPosts.define('youshan',(()=>{
   // 一窝怪都在同一个地点号里，写短一点
   const at=(id,...list)=>list.map(p=>[id,...p]);
-  return {n:'幽都山',from:20,to:30,k:1,end:{t:'出东天口，去涿鹿之野',s:'30 级开放'},posts:[
+  return {n:'幽都山',from:20,to:30,k:1.06,end:{t:'出东天口，去涿鹿之野',s:'30 级开放'},posts:[
     {id:'songxue',name:'松雪驿',zone:'youshan',lv:[20,22.5],npc:{name:'陆伯',title:'驿丞',cls:'warrior',race:'zhong',at:['s01',330,214]},bg:'camp',
      next:'山脚太平了。往西一直走就是风炉镇，找铁匠石锐，他那边闹得更凶。',
      waves:[
@@ -51,13 +51,13 @@ KhPosts.define('youshan',(()=>{
     {id:'yunti',name:'云梯村',zone:'youshan',lv:[24.5,26.5],npc:{name:'岑远',title:'猎户',cls:'hunter',race:'zhong',at:['s13',330,206]},bg:'camp',
      next:'村里能睡安稳觉了。顺着石阶往上，山顶雪驿的桑榆在等人帮忙。',
      waves:[
-      {say:'骄虫把岩蜜栈占了，采蜜人扔下蜜罐就跑。打掉十二只，把蜜罐捡回来。',done:'蜜还是甜的！这条腰带拿去。',
+      {say:'骄虫把岩蜜栈占了，采蜜人扔下蜜罐就跑。打掉十二只，把蜜罐捡回来。',done:'蜜还是甜的！这副护腕拿去。',
        jobs:[
         {id:'yunti1',k:'kill',mobs:['jiaochong'],n:12,t:'猎杀骄虫',at:['s11',430,200],lv:25,x:12,
          packs:at('s11',[260,170],[380,150],[500,150],[620,160],[180,230],[300,230],[420,230],[540,230],[680,230])},
         {id:'yunti2',k:'pick',icon:'crate',thing:'蜜罐',n:5,t:'捡回蜜罐',at:['s11',430,200],lv:25,x:8,
          spots:at('s11',[120,220],[330,130],[560,130],[740,200],[250,280],[460,290],[600,290],[760,240])}],
-       gift:{gold:80,gear:'belt'}},
+       gift:{gold:80,gear:'wrist'}},
       {say:'讙在玄豹岭学人哭，把两个孩子骗走了。孩子找回来了，它们不能留。',done:'山里总算清静了。这顶皮帽你戴着。',
        jobs:[
         {id:'yunti3',k:'kill',mobs:['huan'],n:14,t:'猎杀讙',at:['s14',430,200],lv:25,x:12,
