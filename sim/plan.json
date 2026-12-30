@@ -1,5 +1,5 @@
 {
-"title": "全面测试 hero-7,level2-ev2,level1-n1",
+"title": "全面测试 field2-7d,ui2-t1,perf-w1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,206 +8,184 @@
 },
 "tasks": [
 {
-"name": "hero-7__roll",
+"name": "field2-7d__t4",
 "kind": "py",
-"file": "hero-7/j_dash.py",
-"args": [
-"hunter",
-"h_roll",
-"170"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-7"
-}
-},
-{
-"name": "hero-7__blink",
-"kind": "py",
-"file": "hero-7/j_dash.py",
-"args": [
-"mage",
-"m_blink",
-"400"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-7"
-}
-},
-{
-"name": "hero-7__charge",
-"kind": "py",
-"file": "hero-7/j_dash.py",
-"args": [
-"warrior",
-"w_charge",
-"260"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-7"
-}
-},
-{
-"name": "hero-7__step",
-"kind": "py",
-"file": "hero-7/j_dash.py",
-"args": [
-"rogue",
-"r_step",
-"240"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-7"
-}
-},
-{
-"name": "level2-ev2__beast",
-"kind": "py",
-"file": "level2-ev2/ev2.py",
-"args": [
-"beast"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-ev2"
-}
-},
-{
-"name": "level2-ev2__pages",
-"kind": "py",
-"file": "level2-ev2/ev2.py",
-"args": [
-"pages"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-ev2"
-}
-},
-{
-"name": "level2-ev2__fly",
-"kind": "py",
-"file": "level2-ev2/ev2.py",
-"args": [
-"fly"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-ev2"
-}
-},
-{
-"name": "level2-ev2__lvup",
-"kind": "py",
-"file": "level2-ev2/ev2.py",
-"args": [
-"lvup"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-ev2"
-}
-},
-{
-"name": "level2-ev2__names",
-"kind": "py",
-"file": "level2-ev2/ev2.py",
-"args": [
-"names"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-ev2"
-}
-},
-{
-"name": "level1-n1__name",
-"kind": "py",
-"file": "level1-n1/n1.py",
-"args": [
-"name"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-n1"
-}
-},
-{
-"name": "level1-n1__seam",
-"kind": "py",
-"file": "level1-n1/n1.py",
-"args": [
-"seam"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-n1"
-}
-},
-{
-"name": "level1-n1__seam3",
-"kind": "py",
-"file": "level1-n1/n1.py",
-"args": [
-"seam3"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-n1"
-}
-},
-{
-"name": "level1-n1__npc",
-"kind": "py",
-"file": "level1-n1/n1.py",
-"args": [
-"npc"
-],
+"file": "field2-7d/t4.py",
+"args": [],
 "sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-n1"
+"KH_JOB": "field2-7d"
 }
 },
 {
-"name": "level1-n1__lvl",
+"name": "ui2-t1__s667",
 "kind": "py",
-"file": "level1-n1/n1.py",
+"file": "ui2-t1/tour.py",
 "args": [
-"lvl"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-n1"
-}
-},
-{
-"name": "level1-n1__qing",
-"kind": "py",
-"file": "level1-n1/n1.py",
-"args": [
-"qing"
+"rich",
+"667",
+"375"
 ],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-n1"
+"KH_JOB": "ui2-t1"
+}
+},
+{
+"name": "ui2-t1__s932",
+"kind": "py",
+"file": "ui2-t1/tour.py",
+"args": [
+"rich",
+"932",
+"430"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-t1"
+}
+},
+{
+"name": "ui2-t1__s1180",
+"kind": "py",
+"file": "ui2-t1/tour.py",
+"args": [
+"rich",
+"1180",
+"820"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-t1"
+}
+},
+{
+"name": "ui2-t1__s844",
+"kind": "py",
+"file": "ui2-t1/tour.py",
+"args": [
+"rich",
+"844",
+"390"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-t1"
+}
+},
+{
+"name": "ui2-t1__wk844",
+"kind": "py",
+"file": "ui2-t1/tour.py",
+"args": [
+"rich",
+"844",
+"390",
+"webkit"
+],
+"sec": 130,
+"webkit": true,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-t1"
+}
+},
+{
+"name": "ui2-t1__n1",
+"kind": "py",
+"file": "ui2-t1/tour.py",
+"args": [
+"n1",
+"844",
+"390"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-t1"
+}
+},
+{
+"name": "ui2-t1__n12",
+"kind": "py",
+"file": "ui2-t1/tour.py",
+"args": [
+"n12",
+"667",
+"375"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-t1"
+}
+},
+{
+"name": "ui2-t1__n40",
+"kind": "py",
+"file": "ui2-t1/tour.py",
+"args": [
+"n40",
+"844",
+"390"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-t1"
+}
+},
+{
+"name": "perf-w1__beatw",
+"kind": "py",
+"file": "perf-w1/beat.py",
+"args": [
+"webkit"
+],
+"sec": 45,
+"webkit": true,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-w1"
+}
+},
+{
+"name": "perf-w1__w_00",
+"kind": "py",
+"file": "perf-w1/draw.py",
+"args": [
+"bell,waste1",
+"s",
+"webkit",
+"1"
+],
+"sec": 90,
+"webkit": true,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-w1"
+}
+},
+{
+"name": "perf-w1__w_01",
+"kind": "py",
+"file": "perf-w1/draw.py",
+"args": [
+"m_bridge,sub0",
+"s",
+"webkit",
+"1"
+],
+"sec": 90,
+"webkit": true,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-w1"
 }
 }
 ]
