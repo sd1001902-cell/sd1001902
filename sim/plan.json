@@ -1,5 +1,5 @@
 {
-"title": "全面测试 mobs-rta,level1-m1,ks-u3",
+"title": "全面测试 asset-iq,mobs-rtb,gear-ui1a",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,230 +8,225 @@
 },
 "tasks": [
 {
-"name": "mobs-rta__tq_xiqu",
+"name": "asset-iq__q0",
 "kind": "py",
-"file": "mobs-rta/boss.py",
+"file": "asset-iq/imgq.py",
+"args": [
+"0",
+"8"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-iq"
+}
+},
+{
+"name": "asset-iq__q1",
+"kind": "py",
+"file": "asset-iq/imgq.py",
+"args": [
+"1",
+"8"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-iq"
+}
+},
+{
+"name": "asset-iq__q2",
+"kind": "py",
+"file": "asset-iq/imgq.py",
+"args": [
+"2",
+"8"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-iq"
+}
+},
+{
+"name": "asset-iq__q3",
+"kind": "py",
+"file": "asset-iq/imgq.py",
+"args": [
+"3",
+"8"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-iq"
+}
+},
+{
+"name": "asset-iq__q4",
+"kind": "py",
+"file": "asset-iq/imgq.py",
+"args": [
+"4",
+"8"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-iq"
+}
+},
+{
+"name": "asset-iq__q5",
+"kind": "py",
+"file": "asset-iq/imgq.py",
+"args": [
+"5",
+"8"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-iq"
+}
+},
+{
+"name": "asset-iq__q6",
+"kind": "py",
+"file": "asset-iq/imgq.py",
+"args": [
+"6",
+"8"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-iq"
+}
+},
+{
+"name": "asset-iq__q7",
+"kind": "py",
+"file": "asset-iq/imgq.py",
+"args": [
+"7",
+"8"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-iq"
+}
+},
+{
+"name": "mobs-rtb__tq_zhurong",
+"kind": "py",
+"file": "mobs-rtb/boss.py",
 "args": [
 "tianqing",
-"tq_xiqu",
+"tq_zhurong",
 "1",
 "150"
 ],
 "sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rta"
+"KH_JOB": "mobs-rtb"
 }
 },
 {
-"name": "mobs-rta__tq_kunpeng",
+"name": "mobs-rtb__tq_ge",
 "kind": "py",
-"file": "mobs-rta/boss.py",
+"file": "mobs-rtb/boss.py",
 "args": [
 "tianqing",
-"tq_kunpeng",
+"tq_ge",
 "1",
 "150"
 ],
 "sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rta"
+"KH_JOB": "mobs-rtb"
 }
 },
 {
-"name": "mobs-rta__tq_xiangliu",
+"name": "mobs-rtb__tq_chiyou",
 "kind": "py",
-"file": "mobs-rta/boss.py",
+"file": "mobs-rtb/boss.py",
 "args": [
 "tianqing",
-"tq_xiangliu",
+"tq_chiyou",
 "1",
 "150"
 ],
 "sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rta"
+"KH_JOB": "mobs-rtb"
 }
 },
 {
-"name": "mobs-rta__tq_chen",
+"name": "mobs-rtb__tq_gonggong",
 "kind": "py",
-"file": "mobs-rta/boss.py",
+"file": "mobs-rtb/boss.py",
 "args": [
 "tianqing",
-"tq_chen",
+"tq_gonggong",
 "1",
 "150"
 ],
 "sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rta"
+"KH_JOB": "mobs-rtb"
 }
 },
 {
+"name": "gear-ui1a__a844",
 "kind": "py",
-"file": "level1-m1/p6.py",
-"name": "level1-m1__worldseal",
+"file": "gear-ui1a/ui_a.py",
 "args": [
-"world",
-"seal"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-m1"
-}
-},
-{
-"kind": "py",
-"file": "level1-m1/p6.py",
-"name": "level1-m1__regionseal",
-"args": [
-"region",
-"seal"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-m1"
-}
-},
-{
-"kind": "py",
-"file": "level1-m1/p6.py",
-"name": "level1-m1__gatesstar",
-"args": [
-"gates",
-"star"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-m1"
-}
-},
-{
-"kind": "py",
-"file": "level1-m1/p6.py",
-"name": "level1-m1__pathsseal",
-"args": [
-"paths",
-"seal"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-m1"
-}
-},
-{
-"name": "ks-u3__find844",
-"kind": "py",
-"file": "ks-u3/u2.py",
-"args": [
-"find",
 "844",
 "390"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u3"
-}
-},
-{
-"name": "ks-u3__find667",
-"kind": "py",
-"file": "ks-u3/u2.py",
-"args": [
-"find",
-"667",
-"375"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u3"
-}
-},
-{
-"name": "ks-u3__find932",
-"kind": "py",
-"file": "ks-u3/u2.py",
-"args": [
-"find",
-"932",
-"430"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u3"
-}
-},
-{
-"name": "ks-u3__find1180",
-"kind": "py",
-"file": "ks-u3/u2.py",
-"args": [
-"find",
-"1180",
-"820"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u3"
-}
-},
-{
-"name": "ks-u3__findtank",
-"kind": "py",
-"file": "ks-u3/u2.py",
-"args": [
-"find",
-"844",
-"390",
-"warrior",
-"0"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u3"
-}
-},
-{
-"name": "ks-u3__affa",
-"kind": "py",
-"file": "ks-u3/u2.py",
-"args": [
-"aff",
-"xiong",
-"taotie,xiangliu,jiuying"
 ],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u3"
+"KH_JOB": "gear-ui1a"
 }
 },
 {
-"name": "ks-u3__affb",
+"name": "gear-ui1a__a667",
 "kind": "py",
-"file": "ks-u3/u2.py",
+"file": "gear-ui1a/ui_a.py",
 "args": [
-"aff",
-"ruins",
-"bifang,xingtian,kunhua"
+"667",
+"375",
+"chrome",
+"warrior"
 ],
-"sec": 120,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u3"
+"KH_JOB": "gear-ui1a"
+}
+},
+{
+"name": "gear-ui1a__a1180",
+"kind": "py",
+"file": "gear-ui1a/ui_a.py",
+"args": [
+"1180",
+"820",
+"chrome",
+"priest"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "gear-ui1a"
 }
 }
 ]
