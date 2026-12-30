@@ -47,6 +47,11 @@ module.exports=function(src,boot){
  once("} else if (MENU_TAB === 'quest' && G?.ql)", "} else if (MENU_TAB === 'quest' && G?.ridge){h=Ridge.QL.questHTML();} else if (MENU_TAB === 'quest' && G?.ql)");
  hook("if(G?.ql&&MENU_TAB==='quest')QL.bindQuest(B);","if(G?.ridge&&MENU_TAB==='quest')Ridge.QL.bindQuest(B);");
  // 仅试段的敌对锁定技在起手和读条结束时检查同一条视线。
+ // 从山门、海崖门口进的五人本，回来时先走完原有的战利品、跨日、换天赋流程，再回门口。
+ once('sndInit(); resetPlay(); G = newDungeon(charStats(CH), id,','const ridgeGate=Ridge.QFerry.from(id);\nsndInit(); resetPlay(); G = newDungeon(charStats(CH), id,');
+ hook('G.khPartyAt=socNow();','if(ridgeGate)G.ridgeGate=ridgeGate;');
+ hook('function enterCity(after) {',"if(!after&&G?.ridgeGate&&!G.ks)after=Ridge.QFerry.home(G.ridgeGate);");
+ hook('function popup(title, html, btns, cls) {',"if(G?.ridgeGate&&!G.ks&&Array.isArray(btns)){html=String(html).replace('回城后再进副本','离开后再进副本');btns=btns.map(b=>['回主城','放弃回城'].includes(b.t)?{...b,t:(b.t==='回主城'?'回':'放弃，回')+Ridge.QFerry.name(G.ridgeGate)}:b)}");
  hook("function ydPullBlocked(G,u,tg){","if(G.ridge&&Ridge.Zhuolu?.zones.has(G.ridge.id)&&tg&&tg.team!==u.team)return !Ridge.QGeo.clear(u.x,u.y,tg.x,tg.y);");
  const manifest=JSON.parse(read('assets.json'));
  for(const f of Object.values(manifest))if(!fs.existsSync(path.join(__dirname,'../..',f)))throw Error('缺少原图 '+f);

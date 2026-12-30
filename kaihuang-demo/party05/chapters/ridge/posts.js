@@ -20,6 +20,21 @@ const Posts=(()=>{
   }
   const todo=v=>v.phase==='work'?v.jobs.filter(j=>!j.ok):[];
   const list=k=>KhPosts.chain(CHAP[k],CH);
+  // 区域地图上写的等级：据点写它那一段，别处按那里的怪窝。名册没用到的地方照地图数据。
+  let ranks={};
+  function rank(id){
+    const key=id[0]+CH.fac;
+    if(ranks.key!==key){
+      const seen={},post={};
+      for(const p of list(id[0])){
+        post[p.npc.at[0]]=p.lv;
+        for(const j of p.waves.flatMap(w=>w.jobs))for(const a of j.packs||[j.at]){const q=at(a);(seen[QNear(q.x,q.y).id]??=[]).push(j.lv)}
+      }
+      ranks={key,seen,post}
+    }
+    const lv=ranks.post[id]||ranks.seen[id]||[QPts[id].lv],a=Math.floor(Math.min(...lv)),b=Math.floor(Math.max(...lv));
+    return a===b?a:a+'–'+b
+  }
   /* —— 摆人 —— */
   const people=()=>list(land()).map(p=>({...p.npc,post:p.id}));
   const guide=()=>{const v=view();return v.post&&G.npcs.find(n=>n.post===v.post.id)};
@@ -259,6 +274,6 @@ const Posts=(()=>{
   for(const k in CHAP)KhPosts.attach(CHAP[k],HOST[k]={
     on:()=>on()&&land()===k,go,near,talk,stop:halt,save:()=>QL.save(),after(){falls=0;QL.status()}
   });
-  return {view,people,keep,packs,elite,crowded,kill,hunt,aim,go,halt,near,talk,guide,tick,down,haven,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
+  return {view,people,keep,packs,elite,crowded,kill,hunt,aim,go,halt,near,talk,guide,tick,down,haven,rank,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
     get run(){return run},leave(){run=false;mine=0;seen={}}}
 })();

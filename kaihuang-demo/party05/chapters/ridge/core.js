@@ -1,13 +1,21 @@
 // 幽都山、涿鹿之野的进出、移动和界面。据点任务在 posts.js，角色和装备始终由原版存档管理。
 const QFerry=(()=>{
  const gates={s09:'xuangong',g12:'liubo',g16:'tiangui'};
+ let door=null;
  function enter(){
    const id=gates[G?.ridge?.id];if(!id||QL.locked())return;
    const reason=dgWhy(id,false);if(reason)return toast(reason);
    if(!QL.save())return;
-   QL.leave();enterDungeon(id,false);
+   door={ch:CH,zone:G.zone.id};
+   QL.leave();enterDungeon(id,false);door=null
  }
- return {gates,enter}
+ // 从门口进的，打完、撤退、放弃都回门口，「再打一趟」也算。从主城集合石进的没有这个记号，仍回主城。
+ const from=id=>Object.values(gates).includes(id)?door?.ch===CH?door.zone:G?.dgId===id&&G.ridgeGate||'':'';
+ const home=zone=>async()=>{
+   if(!CH||G)return;
+   if(!await QL.enter(zone,true)&&!G)uiShow('city')
+ };
+ return {gates,enter,from,home,name:zone=>zone==='youshan'?'幽都山':'涿鹿'}
 })();
 const QL=(()=>{
  const heroNames={hunter:'青禾',warrior:'岩松',priest:'琉璃',rogue:'川影',paladin:'昭宁',mage:'流萤',warlock:'晚烛'};
@@ -531,7 +539,7 @@ const QL=(()=>{
    // 飞着的时候点地图是改航向。
    const fly=(pt,name)=>{const a=Flight.data;if(!a)return;a.aim={...pt,label:name,r:55};a.auto=true;a.steer=false};
    const sites=QAll.map(p=>{
-     const spot=spawn(p.id),point={...p,current:q.id===p.id,seen:state.visits[p.id]};
+     const spot=spawn(p.id),point={...p,lv:Posts.rank(p.id),current:q.id===p.id,seen:state.visits[p.id]};
      point.go=()=>Flight.active?fly({...spot,id:p.id},p.n):nav(spot,p.n);
      if(!Flight.active&&point.seen&&!point.current){point.fastName='传送';point.fast=()=>travel(p.id)}
      if(!Flight.active&&point.current&&QFerry.gates[p.id]){
