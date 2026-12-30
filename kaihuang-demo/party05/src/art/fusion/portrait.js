@@ -10,11 +10,11 @@ function features(A,role,T,t,a){
  const m=role==='mage'||role==='priest',z=role==='rogue'||look.cls==='robber',w=!m&&!z;
  const elf=race==='elf',fox=race==='qingqiu',brute=race==='brute'||race==='kuafu',cult=race==='cultist';
  const heavy=race==='dwarf'||brute,priest=role==='priest',hunt=role==='hunter',pal=role==='paladin';
- const fullHat=role==='mage'&&!east&&!A.silkDress;
+ const wl=A.wl,fullHat=role==='mage'&&!east&&!A.silkDress&&!wl;
  const local=look.local,stern=local?.job==='cap'||cult||brute;
  const hero=id?.hero,female=id?.female;
  const openness=id?.open||1;
- const custom=hero?female&&role==='warrior'&&!east&&!T:id&&!z&&!fullHat&&!cult&&(local||role==='npc'||!A.item('head')||A.stage('head')<3);
+ const custom=wl?false:hero?female&&role==='warrior'&&!east&&!T:id&&!z&&!fullHat&&!cult&&(local||role==='npc'||!A.item('head')||A.stage('head')<3);
  const ink='#211927',wine='#522638',shade='#3b2834';
  const gold=G(-16,-41,6,22,'#f9dca0','#daa65b','#99502a','#ebbb6e','#603134');
 
@@ -132,6 +132,7 @@ function features(A,role,T,t,a){
      gem(24,-42,9,'#de5030');
    }
  }
+ if(wl&&!A.form.head)wlHood(A,id,t,T,gem);
  if(fullHat){
    const hair=id?G(-40,-37,1,48,...id.colors):G(-40,-37,1,48,'#fbffff','#effaff','#d0cce8','#9c88b8','#786599');
    P('M-40 28Q-58 7 -48 -30L-30 -53L39 -47Q56 -27 45 9L36 -19L37 -9L21 -28Q17 -15 0 -8L4 -20Q-5 -5 -19 0L-17 -11Q-32 3 -22 24L-27 21L-22 34L-31 30L-33 35Z',hair,ink,2.65);
@@ -188,7 +189,7 @@ function features(A,role,T,t,a){
    }else{ P('M-43 -11L-33 -17L-27 -12L-37 -2Z','#ab8855',ink,1.8);E(-36,-10,1.8,1.8,'#efe2b1') }
  }
  if(z&&A.form.head===2)coiffure(A,T,gem,gold);
- if(!custom&&!z&&!fullHat&&(role!=='warrior'||east||elf)){
+ if(!custom&&!z&&!fullHat&&!wl&&(role!=='warrior'||east||elf)){
    const hair=id||heroFaces[role]?.male[+east];
    if(A.silkDress&&hair)identityHair(A,hair);
    else coiffure(A,T,gem,gold)
@@ -199,11 +200,11 @@ function features(A,role,T,t,a){
    no('M-58 -2L-32 12L-39 16L-42 12L-40 11Z','#b3605c');L('M-63 -6L-43 5','#fff1b9',1.5);
    X(-37,18,.08*Math.sin(t*2.6),()=>{E(0,1,3,3,gold,ink,1.2);L('M0 3L0 11','#a96c30',1.9);gem(0,13,6,T?'#ff7443':'#48d8f1')});
  }
- if(female&&!fullHat)heroFringe(A,id,t);
+ if(female&&!fullHat&&!wl)heroFringe(A,id,t);
  if(hero)heroFinish(A,id,t);
  if(A.form.head)suitCrown(A,gem);
  heritage(A,T,t,gem);
  if(id)identityMark(A,id);
  if(look.local)insignia(A,gem);
- if(!A.form.head)headPiece(A,gem)
+ if(!A.form.head&&!wl)headPiece(A,gem)
 }

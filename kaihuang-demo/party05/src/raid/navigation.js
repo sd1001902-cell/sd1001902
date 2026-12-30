@@ -21,7 +21,7 @@ function raidMapInit(G, DG, opts) {
   for (const a of M.arenas) { pid++; if (done.indexOf(a.boss) >= 0) continue; const e = mkMob(G, a.boss, DG.lv, a.x, a.y, { pack: pid }); e.arena = a; e.aggro = a.pull || 230; G.bossU.push(e); G.objs.push({ o: a.o, reg: a.reg, boss: e }) }
   G.objs.sort((p, q) => p.o - q.o);
   G.region = M.regions[0]; G.stage = { n: G.region.n, room: 'big', boss: '' }; G.stageI = 0; G.stageT = 0; G.pull = true; G.calm = 9; G.boss = null;
-  const [ex, ey] = M.entry; G.party.forEach((u, i) => { u.x = u.px = ex + ((i % 5) - 2) * 60; u.y = u.py = ey - 40 + Math.floor(i / 5) * 60; u.face = -PI / 2; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax });
+  const [ex, ey] = M.entry; G.party.forEach((u, i) => { u.x = u.px = ex + ((i % 5) - 2) * 60; u.y = u.py = ey - 40 + Math.floor(i / 5) * 60; u.face = -PI / 2; u.hp = u.hpMax; u.res = CLS[u.cls].res.start === 0 ? 0 : u.resMax });
   mech2Stage(G); mech3Stage(G); G.r3.head = -PI / 2; G.door = { x: ex, y: ey - 40 };
   if(G.dgId==='night'){ntResume(G,done);ntLifeInit(G,done);ntDistrictInit(G,opts?.ntVisit)}
   else if(G.dgId==='youdu')ydInit(G,done,opts?.khLandVisit);
@@ -315,7 +315,7 @@ function raidRespawn(G) {
   }
   G.zones.length = G.proj.length = G.fz.length = G.traps.length = 0; G.seal = null; G.boss = null; G.intr = null;
   if (!G.khRegrouping) for (const u of G.party) for (const id in u.cds) u.cds[id] = 0;      // 真团灭才清冷却，主动放弃不清
-  G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = cx + ((i % 5) - 2) * 55; u.y = u.py = cy + (Math.floor(i / 5) - .5) * 55; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.swal = 0; u.habs = 0; u.sealIn = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
+  G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.start === 0 ? 0 : u.resMax; u.x = u.px = cx + ((i % 5) - 2) * 55; u.y = u.py = cy + (Math.floor(i / 5) - .5) * 55; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.swal = 0; u.habs = 0; u.sealIn = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   mech3Stage(G); G.state = 'play'; G.calm = 9;
   if(G.ydRaid){
     ydElitesInit(G);

@@ -5,7 +5,7 @@
 // 三档套装各一个颜色，和触发时的光圈一致（ui/suits.js）
 const KH_SU_HUE=['','#8fe3b4','#8cc4ff','#ffcf70'];
 // 存着备用的：满了不等于该出手，不亮边
-const KH_SU_STORE=new Set(['猎雷','火印','灯盏','甘霖','鸦印','钟阵','修补','割伤','裂伤','毒泉','圣火','刀影','石甲','护符','月华']);
+const KH_SU_STORE=new Set(['猎雷','火印','灯盏','甘霖','鸦印','钟阵','修补','割伤','裂伤','毒泉','圣火','刀影','石甲','护符','月华','灯火','蚀月','唤潮','兽焰']);
 // 只有四件时，多半是「接下来几下更疼」，攒满了也不用特意去按。只有这几样攒满了该放对应的技能
 const KH_SU_GO=new Set(['光锤','赤月','剑气','毒牙','寒弹','愈合']);
 // 不是数几下的几套，换个说法。返回 [数字, 进度, 名字]
@@ -15,7 +15,8 @@ const KH_SU_SAY={
   割伤:(v,m)=>[v?v+'秒':'没挂',v/m],
   裂伤:(v,m)=>[v?v+'秒':'没挂',v/m],
   圣火:(v,m)=>[v?v+'秒':'没点',v/m],
-  光锤:v=>[v?'已亮':'未亮',v]
+  光锤:v=>[v?'已亮':'未亮',v],
+  役兽:(v,m)=>[v?v+'秒':'未下令',v/m]
 };
 // 四件资源和六件进度分别读取。穿满六件时四件仍然生效。
 const KH_SU_FOUR={
@@ -35,7 +36,9 @@ const KH_SU_FOUR={
   paladin1:{2:s=>[s.lamps,3,'灯盏']},
   paladin2:{1:s=>[s.charged?1:0,1,'光锤'],2:(s,g,u)=>[s.flame?.[u.target]?.n,4,'圣火'],3:(s,g)=>[Math.ceil(s.sun-g.t),6,'烈日']},
   priest0:{2:s=>[s.drops,3,'甘霖'],3:s=>[s.instant?3:s.growth,3,'愈合']},
-  priest2:{2:s=>[s.burns,2,'余咒']}
+  priest2:{2:s=>[s.burns,2,'余咒']},
+  warlock0:{1:s=>[s.lit,3,'灯火'],3:(s,g,u)=>[khWlHusks(g,g.byId[u.target]||{buffs:[]},u.id),3,'蚀月']},
+  warlock1:{1:(s,g)=>[Math.ceil(s.rage-g.t),5,'役兽'],2:(s,g,u)=>[(u.wl?.beasts.length||1)-1,2,'唤潮'],3:s=>[s.flame,4,'兽焰']}
 };
 // 默认取当前最高件数，指定 readFour 时仅取四件，绝不套用六件触发动画的计时。
 function khSuStates(g,u,readFour=false){
@@ -124,6 +127,17 @@ function khMainStatus(g,p){
       if(b===2&&f.t_glow&&has('pl_light')&&has('pl_dawn'))return row('光蕴',stk('glow'),5,stTI('t_glow','dawn'),'#ffdf91','读完一次圣疗攒一层，普照一次花光，每层让普照多加 '+8*f.t_glow+'%。',{T:30});
       if(b===2&&rank>=3&&has('pl_light')&&has('pl_dawn'))return row('光明降临',{n:s.dawn},3,stSI('pl_dawn','dawn'),'#ffdf91','放完 3 次强化圣疗，下一次普照治疗提高 40%，法力减半。');
       break;
+    case 'warlock':{
+      const w=p.wl;if(!w)break;
+      if(w.ti===0){
+        const h=foe&&hasBuff(foe,'wl_husk',p.id),live=(h?.ends||[]).filter(e=>e>g.t+1e-6);
+        return row('生魂',{n:live.length,t:live.length?Math.min(...live)-g.t:0},KH_WL.husk.max,'wl_husk','#c9a6ff',
+          '抽魂时满 7 魄剥下一道，待 8 秒，最多三道。每道把目标受到的诅咒伤害再反馈 '+stPct(khWlBack(g,p))+'。圈里走的是最先散的那一道。',{T:KH_WL.husk.dur})
+      }
+      const pair=w.beasts.filter(e=>e.left>0);
+      return row('异兽',{n:w.beasts.length,t:pair.length?Math.min(...pair.map(e=>e.left)):0},3,'wl_beast','#ffc46b',
+        '穷奇一直在。狰和毕方召来待 20 秒，三只都在的时候下令，会三兽合击。',{T:KH_WL.life})
+    }
     case 'priest':
       if(b===1&&f.t_spring&&has('p_prayer'))return row('春意',stk('spring'),10,stTI('t_spring','hot'),'#9fe08a','抚慰、回春每跳一次攒一层，群愈一次花光，每层让群愈多加 '+4*f.t_spring+'%。',{T:30});
       if(b===2&&rank>=3&&has('p_bell')&&has('p_ward'))return row('神圣屏障',{n:s.bell},3,stSI('p_bell','bell'),'#ffeb9d','放完 3 次双重庇护，下一次金钟多撑 2 秒。');

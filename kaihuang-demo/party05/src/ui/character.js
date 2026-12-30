@@ -121,7 +121,7 @@ const KH_TITLE_RIDERS=[
  ['priest','male','star','fox','#643349','#ffc7c0'],
  ['paladin','female','seal','baize','#77572c','#ffe09a'],
  ['rogue','male','star','nightwolf','#453360','#c9acff'],
- ['mage','male','seal','starstag','#244f55','#a0fff3'],
+ ['warlock','male','seal','starstag','#33264f','#c8a2ff'],
  ['warrior','female','star','emberwing','#6c332b','#ffa886']
 ];
 function khTitlePortrait(cv,i) {
@@ -149,8 +149,9 @@ function khTitlePortrait(cv,i) {
   }
   c.fillStyle='#362924';c.beginPath();c.ellipse(168,311,190,38,0,0,TAU);c.fill();
   c.fillStyle=light+'24';c.beginPath();c.ellipse(168,305,158,24,0,0,TAU);c.fill();
-  const gear={weapon:KH_LEGEND[cls]};
-  for(const s of KH_WEAVE_PARTS)if(s)gear[s]='set'+(i%2+1)+'_'+cls+'_'+s;
+  // 没有套装的职业穿普通装备，不借别人的专属外观
+  const gear=KH_PATTERN[cls]?{weapon:KH_LEGEND[cls]||'set3_'+cls+'_weapon'}:WEAR.setEq(cls,2,24);
+  if(KH_PATTERN[cls])for(const s of KH_WEAVE_PARTS)if(s)gear[s]='set'+(i%2+1)+'_'+cls+'_'+s;
   const L=WEAR.look(cls,khBodyRace(fac),fac,gear,{sex});
   khDrawRider(c,164,301,L,{dir:1,t:1.2,s:2.28,walk:1.2},ride);
   const fog=c.createLinearGradient(0,311,0,374);fog.addColorStop(0,'#18141000');fog.addColorStop(1,'#181410');
@@ -232,11 +233,11 @@ function buildCreate() {
   if(!khHasSex(NEW)) NEW.sex='male';
   $('#cfac').innerHTML = Object.keys(FAC).map(k => '<button class="opt fc' + (k === NEW.fac ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-city="' + k + '"', 150, 54) + '<b style="color:' + FAC[k].col2 + '">' + FAC[k].n + '<small>' + FAC[k].city + '</small></b><span>' + FAC[k].d + '</span></button>').join('');
   $('#csex').innerHTML = ['male','female'].map(sex => '<button class="opt' + (sex===NEW.sex?' on':'') + '" data-k="' + sex + '" aria-pressed="' + (sex===NEW.sex) + '">' + cvs('data-sexpic="'+sex+'"',70,66) + '<b>'+khSexLabel({sex})+'</b></button>').join('');
-  $('#ccls').innerHTML = CLS_LIST.map(k => '<button class="opt pc' + (k === NEW.cls ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-classpic="' + k + '"', 50, 62) + '<b>' + clsN(k, NEW.fac) + '</b><i class="role r-' + CLS[k].role + '">' + CLS[k].roleN + '</i></button>').join('');
+  $('#ccls').innerHTML = CLS_ALL.map(k => '<button class="opt pc' + (k === NEW.cls ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-classpic="' + k + '"', 50, 62) + '<b>' + clsN(k, NEW.fac) + '</b><i class="role r-' + CLS[k].role + '">' + CLS[k].roleN + '</i></button>').join('');
   for (const [id, key] of [['#cfac', 'fac'], ['#csex', 'sex'], ['#ccls', 'cls']]) for (const b of $$(id + ' .opt')) b.onclick = () => { sfx('click'); NEW[key] = b.dataset.k; buildCreate() };
 
   const C = CLS[NEW.cls]; paintCreate($('#cport'));
-  $('#cinfo').innerHTML = '<div class="cnm"><b>' + khSexLabel(NEW) + ' · ' + clsN(NEW.cls, NEW.fac) + '</b><span>' + AT_N[C.at] + ' · ' + C.roleN + '</span></div><div class="csk">' + C.sk.map(id => '<span>' + cvs('data-sk="' + id + '"', 26) + '<i>' + SK[id].n + '</i></span>').join('') + '</div><p>' + C.intro + '</p>';
+  $('#cinfo').innerHTML = '<div class="cnm"><b>' + khSexLabel(NEW) + ' · ' + clsN(NEW.cls, NEW.fac) + '</b><span>' + AT_N[C.at] + ' · ' + C.roleN + '</span></div><div class="csk">' + C.sk.map(id => '<span>' + cvs('data-sk="' + id + '"', 26) + '<i' + (SK[id].n.length > 3 ? ' class="two"' : '') + '>' + SK[id].n + '</i></span>').join('') + '</div><p>' + C.intro + '</p>';
   paintIcons($('#s-create'));
   const base=khBodyRace(NEW.fac);
   for(const cv of $$('#csex canvas[data-sexpic]')){
@@ -286,7 +287,7 @@ function buildCity() {
 }
 /* —— 面板：角色、背包、技能、天赋、任务、设置 —— */
 function khBasicHint() {
-  const s=charStats(CH), id=CLS[s.cls].sk[0];
+  const s=charStats(CH), id=khBasicId(CH);
   const when=s.cls==='rogue'?'满星时':s.cls==='paladin'?'三印时':s.cls==='warrior'?'怒气达到 80 点时':'';
   const note=khBasicBonus(s)?'野外和副本连续攻击同一目标，第 4 次起'+when+'提高主目标直伤。手动出招、换目标或停手超过 3 秒后重计。':'';
   return '基础自动在交战后只施放「'+khBarName(id,SK[id],s.flags)+'」。'+note+'其他技能、强化和走位由你控制。';
@@ -309,7 +310,7 @@ function buildMenu() {
   } else if (MENU_TAB === 'skill') {
     h = skPageHtml(st);      /* 技能页：左边跟战斗里一样的轮盘，右边会的技能，点选、拖拽放进格子（61_skpage.js） */
   } else if (MENU_TAB === 'tal') {
-    h = talPageHtml();      /* 天赋页：三系的牌 + 摊开一系的六层（42_tal2fx.js） */
+    h = talPageHtml();      /* 天赋页：每一系一张牌 + 摊开一系的六层（42_tal2fx.js） */
   } else if (MENU_TAB === 'quest') {
     const act = Object.keys(CH.q).map(id => QBY[id]), av = QUEST.filter(Q => qState(CH, Q) === 'avail'), dn = Object.keys(CH.qd).length, all = act.concat(av), S = QBY[Q_SEL] && all.indexOf(QBY[Q_SEL]) >= 0 ? QBY[Q_SEL] : all[0];
     h = '<div class="qcs scroll">' + (all.length ? all.map(Q => { const s = CH.q[Q.id], nd = qNeed(Q), done = s && s.n >= nd; return '<button class="qc' + (Q === S ? ' on' : '') + (s ? '' : ' av') + '" data-id="' + Q.id + '">' + qPic(Q, 132, 78) + '<b>' + Q.n + '</b><span>' + qObj(Q) + '</span>' + (s ? '<div class="pb' + (done ? ' ok' : '') + '"><i style="width:' + (s.n / nd * 100) + '%"></i><u>' + (done ? '回去交' : nd > 1 ? s.n + ' / ' + nd : '进行中') + '</u></div>' : '<div class="pb new"><u>去营地接</u></div>') + '</button>' }).join('') : '<div class="dim" style="margin:auto">手上没有任务' + (dn >= QUEST.length ? '，这一版的任务做完了' : '。出城就是营地，头上有「！」的人有任务') + '</div>') + '</div>' +

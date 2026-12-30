@@ -21,7 +21,7 @@ function khBodyRace(fac){return fac==='star'?'zhong':'human'}
 function khSexLabel(ch){return khHasSex(ch)?(ch.sex==='female'?'女':'男'):(RACE[ch?.race]?.n||'')}
 function newChar(fac, race, cls, name) {
   const C = CLS[cls];
-  return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: C.sk.concat(''), barSet: 0, tv: TAL_VER,
+  return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: khFreshBar(cls), barSet: 0, tv: TAL_VER,
     q: {}, qd: {}, khXpV: 1, day: { k: 0, xp: 0 }, last: Date.now(), dg: {}, pity: 0, kills: 0, seen: {} };
 }
 /* —— 面板：把等级、装备、天赋算成内核要的一张表 —— */
@@ -55,6 +55,7 @@ function charStats(ch,pvp=false) {
     if (t.flag) o.flags[t.flag] = (o.flags[t.flag] || 0) + n;      // 多点的 flag：值就是点了几点（0.6 的都是 1 点，照旧是 1）
     if (t.sk) { const m = o.mods[t.sk] || (o.mods[t.sk] = {}); for (const k of ['dmg', 'cd', 'cost', 'cast', 'dur']) if (t[k]) m[k] = (m[k] || 0) + t[k] * n; if (t.cdSet !== undefined) m.cdSet = t.cdSet }
   }
+  if (ch.cls === 'warlock') { o.flags.wl_ti = khWlTi(ch) + 1; if (o.flags.wl_tough) sta *= 1 + .03 * o.flags.wl_tough }
   const sp=typeof khSpec==="function"&&khSpec(ch); if(sp){o.flags.khBranch=sp.ti+1;o.flags.khInvest=sp.pts}
   o.role = roleOfChar(ch); o.dmgP = (1 + o.dmgK) * (o.role === 'dps' && C.role !== 'dps' ? OFF_DPS[ch.cls] || 1 : 1); o.healP = o.role === 'heal' && C.role !== 'heal' ? OFF_HEAL[ch.cls] || 1 : 1;
   if (o.role === 'dps' && C.role !== 'dps') o.dmgP *= offLvK(ch.cls, ch.lv);      /* 输出战士的补偿按等级打折（13_talents.js） */
@@ -67,10 +68,12 @@ function charStats(ch,pvp=false) {
   if (sets && pvp!==true) khApplySets(o,ch,sets);
   khApplyStats(ch,o,arm/100,rating,armor);
   o.sk = Array(SK_SLOTS + 1).fill('');
+  const wlKnown = ch.cls === 'warlock' ? khWlKnown(ch) : null;
   for (let i = 0; i < SK_SLOTS; i++) {
     const id = ch.bar[i];
     if (id === 'w_execute' || (id === 'w_tear' && (ch.cls !== 'warrior' || sp?.ti !== 1))) continue;
     if (KH_RET_SKILLS.includes(id) && (ch.cls !== 'paladin' || sp?.ti !== 2)) continue;
+    if (ch.cls === 'warlock' && !wlKnown.includes(id)) continue;
     if (SK[id] && SK[id].lv <= ch.lv) o.sk[i] = id;
   }
   const burst=khBurstId(ch);
@@ -152,7 +155,8 @@ const KH_STAT_W={
   hunter0:[.25,.91,1.1,1.07,.94],  hunter1:[.4,.28,.85,1.07,.9],  hunter2:[.52,.18,.96,.93,.69],
   rogue0:[.37,.6,1.17,1.03,.85],  rogue1:[.48,.32,.96,1.01,.26],  rogue2:[.38,.8,1.12,1.07,.87],
   priest2:[.49,.2,1.09,.95,0],  mage0:[1.04,.55,1.15,1,0],  mage1:[.31,.85,1.04,1.02,0],
-  mage2:[.5,1.15,1.16,1.01,0]
+  mage2:[.5,1.15,1.16,1.01,0],
+  warlock0:[.62,.52,1.2,1.02,0],  warlock1:[.64,1.15,1.2,1.02,0]
 };
 function itemScore(it,ch){
  if(!it)return -1; if(!it.khRolledGreen)it=khGearView(ITEM[it.id]||it,ch);
@@ -271,15 +275,17 @@ function buyPot(ch, n) { n = Math.min(n, POT_MAX - ch.pot, Math.floor(ch.gold / 
 /* —— 天赋 —— */
 const talLeft = ch => talPoints(ch.lv) - talSpent(ch);
 const talNeed = t => TAL_NEED[t.row || 0];      // 这一系要先投几点才能点它（3 / 5 / 10 / 15 / 20，表在 13_talents.js）
-function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLeft(ch) <= 0 || (ch.tal[id] || 0) >= t.max) return false; if (talRuleLock(ch, t)) return false; return talSpent(ch, t.tree) >= talNeed(t) }
+function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLeft(ch) <= 0 || (ch.tal[id] || 0) >= t.max) return false; if (talRuleLock(ch, t)) return false; if (t.enh && khEnhSpent(ch, t.tree) >= KH_ENH_MAX) return false; return talSpent(ch, t.tree) >= talNeed(t) }
+/* 术士第六层的三项强化共用 8 点上限 */
+function khEnhSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (TAL[id]?.enh && TAL[id].cls === ch.cls && TAL[id].tree === tree) n += ch.tal[id]; return n }
 /* 一系点满、另外两系最多两层：第三层（row 2）起只能点一系 */
 const TAL_DEEP = 2;
-function talDeepTree(ch) { const sum = [0, 0, 0]; for (const id in ch.tal) { const t = TAL[id]; if (t && t.cls === ch.cls && ch.tal[id] > 0 && (t.row || 0) >= TAL_DEEP) sum[t.tree] += ch.tal[id] } const best = sum.indexOf(Math.max(...sum)); return sum[best] > 0 ? best : -1 }
+function talDeepTree(ch) { const sum = TREE[ch.cls].map(() => 0); for (const id in ch.tal) { const t = TAL[id]; if (t && t.cls === ch.cls && ch.tal[id] > 0 && (t.row || 0) >= TAL_DEEP) sum[t.tree] += ch.tal[id] } const best = sum.indexOf(Math.max(...sum)); return sum[best] > 0 ? best : -1 }
 function talRuleLock(ch, t) { if ((t.row || 0) < TAL_DEEP) return false; const d = talDeepTree(ch); return d >= 0 && d !== t.tree }
 /* 老存档：点了两系深层的，留主系（手选过就留手选的，否则留投得最多的），其余系第三层以上退点 */
 function talRuleFix(ch) {
-  const sum = [0, 0, 0]; for (const id in ch.tal) { const t = TAL[id]; if (t && t.cls === ch.cls && (t.row || 0) >= TAL_DEEP) sum[t.tree] += ch.tal[id] }
-  const deep = [0, 1, 2].filter(j => sum[j] > 0); if (deep.length < 2) return 0;
+  const sum = TREE[ch.cls].map(() => 0); for (const id in ch.tal) { const t = TAL[id]; if (t && t.cls === ch.cls && (t.row || 0) >= TAL_DEEP) sum[t.tree] += ch.tal[id] }
+  const deep = sum.map((_, j) => j).filter(j => sum[j] > 0); if (deep.length < 2) return 0;
   const keep = deep.includes(ch.khMain) ? ch.khMain : deep.sort((a, b) => talSpent(ch, b) - talSpent(ch, a))[0];
   let back = 0; for (const id of Object.keys(ch.tal)) { const t = TAL[id]; if (t && t.cls === ch.cls && t.tree !== keep && (t.row || 0) >= TAL_DEEP) { back += ch.tal[id]; delete ch.tal[id] } }
   if (ch.khMain !== undefined && talSpent(ch, ch.khMain) < 5) delete ch.khMain;
@@ -365,7 +371,7 @@ function khMainSkills(ch, main) {
 }
 // 在副本和日常两套方案中独立计算。只拟定缺招的补位，不重排其他格子。
 function khMainBarPlan(ch, main = khSpec(ch), auto = false) {
-  if (!main || !ch.bar) return [];
+  if (!main || !ch.bar || ch.cls === 'warlock') return [];
   const {cls} = ch, ids = khMainSkills(ch, main), known = knownSkills(ch);
   const role = roleOfChar(ch);
   if (auto && role === 'heal' && cls === 'priest') ids.push('p_purify');
@@ -396,6 +402,7 @@ function khMainBarPlan(ch, main = khSpec(ch), auto = false) {
 // 首次手调或切换方案都会生成 otherBar。已经分栏时保留两套配置，玩家可以主动补回。
 function khMainBarRefresh(ch) {
   if (!ch.bar) return;
+  if (ch.cls === 'warlock') return eachSkillBar(ch, khWlBar);
   if (ch.cls === 'warrior' && ch.barSet !== undefined) {
     const arms = khSpec(ch)?.ti === 1;
     eachSkillBar(ch,c=>{
@@ -415,6 +422,7 @@ function khMainBarRefresh(ch) {
 }
 function talAdd(ch, id) {
   if (!talCan(ch, id)) return false;
+  if (ch.cls === 'warlock') { ch.tal[id] = (ch.tal[id] || 0) + 1; eachSkillBar(ch, khWlBar); return true }      // 两系各一套技能，原位对换
   const before = khSpec(ch)?.ti, t = TAL[id];
   ch.tal[id] = (ch.tal[id] || 0) + 1;
   const main = khSpec(ch), keep = t.learn && khMainSkills(ch, main);
@@ -439,6 +447,7 @@ function talAdd(ch, id) {
 }
 /* 职业基础技能 + 等级技能 + 天赋技能（不含固定增益） */
 function knownSkills(ch) {
+  if (ch.cls === 'warlock') return khWlKnown(ch);
   const a = CLS[ch.cls].sk.concat(lvSkills(ch));
   if (ch.cls === 'warrior' && khSpec(ch)?.ti === 1) a.push('w_tear');
   if (ch.cls === 'paladin' && khSpec(ch)?.ti === 2) a.push(...KH_RET_SKILLS);
@@ -462,6 +471,7 @@ function barSwap(ch, slot, id) {
   return true;
 }
 function repairSkillBar(c) {
+  if (c.cls === 'warlock') return void khWlBar(c);
   // 老存档原六格顺序不变，第七格留给玩家自己配。洗点后只补回空缺的基础技能。
   const before = Array.isArray(c.bar) ? c.bar : [], k = knownSkills(c), bar = Array(SK_SLOTS).fill('');
   for (let i = 0; i < bar.length; i++) if (k.includes(before[i]) && !bar.includes(before[i])) bar[i] = before[i];
@@ -497,7 +507,7 @@ const respecCost = ch => 10 * ch.lv;
 function talReset(ch) {
   if (!talSpent(ch) || ch.gold < respecCost(ch)) return false;
   ch.gold -= respecCost(ch); delete ch.khMain; ch.tal = {};
-  eachSkillBar(ch, c => { delete c.tkOff; delete c.retSlots; delete c.tearSlot; c.bar = c.bar.map(id => CLS[c.cls].sk.includes(id) ? id : ''); repairSkillBar(c) });
+  eachSkillBar(ch, c => { delete c.tkOff; delete c.retSlots; delete c.tearSlot; if (c.cls !== 'warlock') c.bar = c.bar.map(id => CLS[c.cls].sk.includes(id) ? id : ''); repairSkillBar(c) });
   return true;
 }
 /* 天赋和两套技能栏合在一起拷一份、放回去。一键点满、撤回、换装方案都用这一份。 */

@@ -46,6 +46,7 @@ function run(){
     for(const a of g.party){a.hp=a.hpMax*.37;a.autoT=90;a.x=u.x;a.y=u.y}
     for(const e of enemies){e.hp=e.hpMax=1e7;e.combat=true;e.stun=90}
     if(id==='w_execute')enemy.hp=enemy.hpMax*.29;
+    if(id==='wl_plague')addBuff(enemy,'wl_rot',18,{by:u.id,dur:18,acc:0,g:0,cnt:0});
     if(id==='p_purify')addBuff(ally,'dot',12,{pct:.01,acc:0});
     if(id===INTR_SK[cls]){
       enemy.bc={intr:true,n:'敌读条',t:0,dur:99};
@@ -138,7 +139,7 @@ function run(){
     eq(u.res,before,'目标失效仍消耗资源');ok(!u.cds[id]&&!u.act&&!g.proj.length,'目标失效后遗留冷却、动作或弹道');
     counts.invalid++
   }
-  for(const cls of CLS_LIST)for(const tree of [-1,0,1,2]){
+  for(const cls of CLS_ALL)for(const tree of [-1,...TREE[cls].keys()]){
     const ch=build(cls,tree);
     const passive=CLS[cls].buff;
     test(cls+'/'+tree+' 被动续期',()=>{
@@ -152,6 +153,7 @@ function run(){
     if(cls==='warrior'&&tree>0)skills.add('w_execute');
     for(const id of skills){
       const label=cls+'/'+tree+'/'+id;seen.add(id);
+      if(SK[id].chan)continue;      // 抽魂是持续引导，没有读完的一刻，在 warlock-test 里单独测
       let cast=false;
       for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2])test(label+' @'+a,()=>{
         if(direction(cls,tree,id,a))cast=true
@@ -164,7 +166,7 @@ function run(){
       counts.builds++
     }
     // 每个主修预置一次可消费机会，检查实际按键只触发一次。允许技能命中另行生成新机会。
-    if(tree>=0)test(cls+'/'+tree+' 主修强化',()=>{
+    if(tree>=0&&cls!=='warlock')test(cls+'/'+tree+' 主修强化',()=>{
       const id=KH_PATHS[cls][tree].id,s=scene(cls,tree,id);
       const offer=khOffer(s.g,s.u,{id,reset:true});ok(offer);
       s.begin();s.finish();eq(s.events('sk').length,1);eq(s.g.ev.filter(e=>e.k==='khProcUse').length,1);
@@ -202,7 +204,7 @@ function run(){
     ok(!Object.values(SK).some(s=>s.n==='点燃'));
   });
   counts.skills=seen.size;
-  for(const id in SK)ok(seen.has(id),'未覆盖 '+id);
+  for(const id in SK)ok(SK[id].hidden||seen.has(id),'未覆盖 '+id);
   return {counts,errors}
 }
 vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.runSkills='+run.toString()+';'),env,{filename:file,timeout:30000});

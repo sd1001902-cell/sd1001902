@@ -33,7 +33,8 @@
   const wait=(k,what,at)=>k?.[what]>at?'冷却还剩 '+Math.ceil((k[what]-at)/1000)+' 秒':'';
   const beatReady=ch=>!!G?.player?.alive&&!khTownField(G)&&usable(ch)&&
     !(G.kind==='dungeon'&&G.units.some(u=>u.team===1&&u.alive&&u.combat&&!u.reset&&u.kind==='boss'));
-  const energy=u=>u&&u.cls!=='warrior'&&u.resMax>0&&u.res<u.resMax;
+  // 怒气和七魄都是打出来的，不喝药补
+  const energy=u=>u&&u.cls!=='warrior'&&u.cls!=='warlock'&&u.resMax>0&&u.res<u.resMax;
   function useReason(ch,w,r,at){
     if(r.part)return '生产材料，可加工或上架';
     if(!stock(w,r.id))return '没有库存';

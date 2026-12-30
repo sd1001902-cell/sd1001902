@@ -22,9 +22,9 @@ function mage(A,T,t,a,head){
  const staffForm=A.item('weapon')?.khForm,restingForm=!key&&staffForm;
  const frost=restingForm==='mage1'||key==='m_ice'||key==='m_frostbolt'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
  const storm=restingForm==='mage2'||key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
- const sky=key==='m_meteor'||key==='m_phoenix'||key==='m_abyss'||key==='m_storm';
+ const sky=key==='wl_order'||key==='m_meteor'||key==='m_phoenix'||key==='m_abyss'||key==='m_storm';
  const flare=key==='m_pyro'||key==='m_firering'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';
- const shadeCast=key==='p_drain'||key==='p_soulburn',strike=key==='p_smite'||shadeCast;
+ const shadeCast=key==='p_drain'||key==='p_soulburn',strike=key==='p_smite'||shadeCast||key==='wl_drain'||key==='wl_bolt';
  const prayer=key==='p_pray'||key==='p_prayer'||key==='p_bloom',guard=key==='p_bell'||key==='p_ward';
  const mend=prayer||key==='p_hot'||key==='p_purify'||key==='p_mend';
  // 读条时收手，命中瞬间放出，再缓缓收势。只影响手势，不参与命中判定。
@@ -272,11 +272,12 @@ function mage(A,T,t,a,head){
  function staff(){
    A.part('weapon');
    if(!A.unarmed&&!A.specialWeapon(0,0,0,1)){
-    if(priest||east)votive();
+    if(A.wl){const n=wlSetStaffOf(A.item('weapon'));if(n)wlSetStaff(A,n,cast);else wlStaff(A,wand,flow,cast)}
+    else if(priest||east)votive();
     else starStaff();
     // 有自带画稿的专属杖走独立外观，这里的饰带只给普通杖。
-    if(staffRank===1)L('M-4 -41 3 -36 M-4 -36 3 -31 M-4 -31 3 -26',light,2);
-    else if(staffRank>=2&&staffRank<=4){
+    if(!A.wl&&staffRank===1)L('M-4 -41 3 -36 M-4 -36 3 -31 M-4 -31 3 -26',light,2);
+    else if(!A.wl&&staffRank>=2&&staffRank<=4){
       draw(staffRank===2?'M-11 -61 -3 -52 10 -62 6 -46 0 -40 -7 -48Z':'M-17 -66 -4 -53 2 -61 16 -68 7 -46 0 -38 -12 -50Z',cloth,1.9);
       stitch(staffRank,0,-49,.72)
     }
@@ -462,7 +463,8 @@ function mage(A,T,t,a,head){
 
        X(-65,-18+1.7*wind-7*cast,.025*flow,()=>{
          const ember=flare||restingForm==='mage0'||(!key&&T&&!restingForm);
-         const fire=ember?'#fc681a':arcane||storm?'#bc90ff':'#4aabfa';
+         const soul=A.wl&&[,['#17805f','#5cf5b8','#effff4'],['#2f86c8','#9fecff','#ffffff'],['#f0641e','#ffcb4e','#fffbe2']][A.form.chest]||['#1f7a5a','#4fe79a','#eaffd8'];
+         const fire=A.wl?soul[1]:ember?'#fc681a':arcane||storm?'#bc90ff':'#4aabfa';
          if(!A.low)E(0,0,25,25,R(0,1,25,fire+'9a',fire+'42',fire+'00'));
          if(frost){
            P('M0 -19 9 -3 0 11 -8 -3Z','#80cde9','#dbf8ff',1.5);
@@ -476,14 +478,14 @@ function mage(A,T,t,a,head){
            return
          }
          flat('M0 10 C-13 10 -8 0 -10 -9 Q-5 -7 -5 -3 C-2 -11 -4 -10 0 -19 Q1 -14 5 -10 L8 -12 Q7 -7 10 0 Q11 8 0 10Z',
-           ember?G(0,-14,0,10,'#ec4250','#ff6a16','#ffe26a'):G(0,-14,0,10,'#6c72e5','#449cf4','#83fff6'));
+           A.wl?G(0,-14,0,10,...soul):ember?G(0,-14,0,10,'#ec4250','#ff6a16','#ffe26a'):G(0,-14,0,10,'#6c72e5','#449cf4','#83fff6'));
          if(key==='m_meteor')E(0,0,7.5,7.5,'#9f372f','#ffb643',1.5);
          flat('M0 7 Q-4 7 -6 0 L-2 2 0 -8 2 -1 5 -3 Q7 5 0 7Z','#fff7d9');
          if(cast>.001&&!A.low){
            c.save();c.globalAlpha*=cast;
            for(let i=0;i<3;i++){
              const q=(t*.8+i*.35)%1;
-             E((i%2?1:-1)*(10+q*5),-17*q-3,1.4,2.6,ember?'#ffc856':'#abf7ff')
+             E((i%2?1:-1)*(10+q*5),-17*q-3,1.4,2.6,ember&&!A.wl?'#ffc856':'#abf7ff')
            }
            c.restore()
          }

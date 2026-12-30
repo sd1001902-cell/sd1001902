@@ -41,7 +41,8 @@ const heroFaces=(()=>{
     hunter:[[3,1,0,0,1,2],[3,2,6,2,2,4]],
     rogue:[[4,4,0,3,1,0],[4,3,6,2,3,0]],
     priest:[[1,4,0,1,1,4],[1,2,3,2,1,4]],
-    mage:[[2,1,0,3,0,3],[2,5,3,2,3,2]]
+    mage:[[2,1,0,3,0,3],[2,5,3,2,3,2]],
+    warlock:[[4,1,0,3,1,3],[6,5,3,2,1,2]]
   };
   const faces=Object.create(null);
   for(const [role,pair] of Object.entries(plans)){
@@ -116,7 +117,7 @@ function heroFinish(A,id,t){
     }
     if(female&&(mage||priest))P('M14 -6L17 -2L14 2L11 -2Z',priest?'#bc4a39':'#6a5697',null)
   }
-  if(!rogue&&!A.form.head&&(!war||east)&&(!mage||east)){
+  if(!rogue&&!A.wl&&!A.form.head&&(!war||east)&&(!mage||east)){
     // 额前两侧保留视线和额带，三种弧线分别强调直发、卷发及额前短发。
     const color=low?mid:G(-24,-22,-14,8,mid,light,mid,shade);
     const line=hunt||war?'M-28 -13Q-19 -25 -9 -24Q-13 -12 -26 4L-23 -7L-35 9Z':

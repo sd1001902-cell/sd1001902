@@ -6,6 +6,7 @@ const KH_PROCS = Object.freeze({
   paladin: {id:'pl_light', name:'圣辉', color:'#ffe484', reset:false, desc:'裁决暴击后，下一次圣疗瞬发，治疗量提高 30%。'},
   priest:  {id:'p_prayer', name:'回响', color:'#adf2d3', reset:false, desc:'愈合为生命不足一半的队友恢复生命后，下一次群愈瞬发，效果提高 25%。'},
   hunter:  {id:'h_quick',  name:'连射', color:'#beef80', reset:true,  desc:'瞄射暴击后，速射立即就绪。下一次速射对主目标追加一箭。'},
+  warlock: {id:'wl_drain', name:'生魂', color:'#c9a6ff', reset:false, desc:'抽魂时满 7 魄自动剥下一道生魂，把目标受到的诅咒伤害反馈回去。'},
   rogue:   {id:'r_exec',   name:'绝影', color:'#dca6ff', reset:false, desc:'在背后打出撕裂暴击后，下一次处决的直接伤害提高 50%。'}
 });
 for (const x of Object.values(KH_PROCS)) { x.dur=8; x.instant=true; Object.freeze(x) }
@@ -19,7 +20,7 @@ function khProcArena(g) {
   return g.seal?.b || (g.big && g.bossU?.find(b=>b.alive && b.combat && !b.reset)?.id) || 0;
 }
 // 树序与TREE完全相同。存档只记录玩家选定的主修，其余均由投入计算。
-const KH_DAMAGE={warrior:[1,.60,.817],paladin:[1.8,1.5,1.13],hunter:[1.28,.98,1.36],rogue:[1.23,1.23,1.5],priest:[1,1,1.38],mage:[.93,.76,1.32]};
+const KH_DAMAGE={warrior:[1,.60,.817],paladin:[1.8,1.5,1.13],hunter:[1.28,.98,1.36],rogue:[1.23,1.23,1.5],priest:[1,1,1.38],mage:[.93,.76,1.32],warlock:[1.09,1.17]};
 function khPathPower(u,ti){
   const k=Math.min(1,Math.max(0,((u.lv||1)-15)/25));
   const cls=u.cls;
@@ -35,12 +36,12 @@ function khPathDef(cls,ti){return KH_PATHS[cls]?.[ti]||null}
 function khSpec(ch){
   if(!ch?.tal||!KH_PATHS[ch.cls])return null;
   const deep=talDeepTree(ch);
-  let ti=deep>=0?deep:ch.khMain,pts=Number.isInteger(ti)&&ti>=0&&ti<3?talSpent(ch,ti):0;
+  let ti=deep>=0?deep:ch.khMain,pts=Number.isInteger(ti)&&ti>=0&&ti<TREE[ch.cls].length?talSpent(ch,ti):0;
   const manual=deep<0&&pts>=5;
   if(deep>=0&&pts>=5)return {ti,pts,rank:Math.min(4,Math.floor(pts/5)),d:khPathDef(ch.cls,ti),manual:false};
   if(!manual){
     ti=-1;pts=4;
-    for(let i=0;i<3;i++){const n=talSpent(ch,i);if(n>pts){ti=i;pts=n}}
+    for(let i=0;i<TREE[ch.cls].length;i++){const n=talSpent(ch,i);if(n>pts){ti=i;pts=n}}
   }
   const d=khPathDef(ch.cls,ti);
   return d?{ti,pts,rank:Math.min(4,Math.floor(pts/5)),d,manual}:null;
@@ -73,7 +74,7 @@ function khResetPaths(g,u=g?.player){
   if(owner)owner.khProc=owner.khPathState=owner.khGlint=null;
 }
 // 野外保留既有自动倍率。五人本、秘境和团本同一次出招只看主修与投入。
-const KH_AUTO_DMG={warrior:[.99,.89,.905],paladin:[.99,.97,.9],hunter:[.92,.9,1],rogue:[.89,.97,.99],priest:[1,.9,.915],mage:[.925,.9,.955]};
+const KH_AUTO_DMG={warrior:[.99,.89,.905],paladin:[.99,.97,.9],hunter:[.92,.9,1],rogue:[.89,.97,.99],priest:[1,.9,.915],mage:[.925,.9,.955],warlock:[1,1]};
 function khSpecScale(g,u,key){
   const p=khPath(g,u);
   if(!p)return 1;

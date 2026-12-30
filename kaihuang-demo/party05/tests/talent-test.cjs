@@ -20,6 +20,8 @@ function exercise() {
         assert.ok(t.stat || t.sk || t.flag || t.learn,t.id);
       }
       for (let rank=1;rank<=t.max;rank++) {
+        // 术士的三项强化共用 8 点，点满以后再点不动
+        if (t.enh && khEnhSpent(ch,tree)>=KH_ENH_MAX) { assert.ok(!talAdd(ch,t.id),t.id); break }
         const prev = check && charStats(ch);
         assert.ok(talAdd(ch,t.id),t.id);
         if (!check) continue;
@@ -63,6 +65,7 @@ function exercise() {
     for (const t of TREE[cls][i].t) if (t.learn) {
       const {g,u} = make(cls,i,false,t.learn);
       u.cp=5;
+      if (t.learn==='wl_plague') { assert.equal(castSk(g,u,'wl_rot',true),'ok'); u.gcd=0 }      // 传染要先有咒
       assert.equal(castSk(g,u,t.learn,true),'ok',t.id);
       for (let n=0;n<120 && u.cast;n++) unitUpdate(g,u,TICK);
       assert.ok(g.ev.some(e=>e.k==='sk' && e.id===t.learn && e.u===u.id),t.id);
@@ -70,9 +73,9 @@ function exercise() {
       learned.add(t.learn);
     }
   }
-  assert.equal(seen.size,198);
+  assert.equal(seen.size,226);      // 老六职业 198，术士两系 28
   assert.equal(seen.size,Object.keys(TAL).length);
-  assert.equal(learned.size,29);
+  assert.equal(learned.size,31);
 
   // 虚脱按毒的主人计算。不同来源、不同顺序均只取最高一级。
   {

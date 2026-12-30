@@ -5,7 +5,8 @@ const KH_SUIT_PREF={
   hunter:['crit pen mastery haste','mastery crit haste pen','haste vers crit pen'],
   rogue:['crit pen haste vers','mastery haste crit vers','haste crit pen mastery'],
   priest:['mastery mana haste crit','haste mastery vers mana','mastery haste crit vers'],
-  mage:['crit mastery haste vers','mastery haste crit vers','haste crit mastery vers']
+  mage:['crit mastery haste vers','mastery haste crit vers','haste crit mastery vers'],
+  warlock:['mastery vers crit haste','mastery haste vers crit']
 };
 const KH_SUIT_PAIR={head:[1,0],shoulder:[1,2],chest:[0,2],hands:[1,3],legs:[0,3],feet:[2,0]};
 const KH_SUIT_VIEWS=new WeakMap();

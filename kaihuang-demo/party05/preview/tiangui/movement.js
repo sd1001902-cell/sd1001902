@@ -157,7 +157,7 @@ twGuide=function(g,u){
      if(!g.pull&&u.pet&&!u.cast&&u.act==='shoot'&&u.actT>=.5)u.act='';
      twMove(g,u,...to,10);return
    }
-   if(!u.cast&&u.gcd<=0)castSk(g,u,CLS[u.cls].sk[0],false);
+   if(!u.cast&&u.gcd<=0)castSk(g,u,khOpenId(u),false);
    if(u.cast)q.aim=null;
    return
  }

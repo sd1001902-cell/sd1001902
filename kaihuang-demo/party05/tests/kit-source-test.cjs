@@ -12,14 +12,14 @@ function audit(){
   assert.equal(SLOTS.length,14);
   const fields='pow hpMax armor crit dmgP healP thrK spdK regenK rageK sec'.split(' ');
   let kits=0,slots=0,special=0;
-  for(const cls of CLS_LIST)for(const tier of [1,2,3])for(const heroic of [false,true]){
+  for(const cls of CLS_ALL)for(const tier of [1,2,3])for(const heroic of [false,true]){
     const dg=KH_WARDROBE[tier].dg,available=new Set();
     for(const boss of raidBosses(dg)){
       const info=khLootInfo(boss,[{cls}],cls,heroic);
       if(!KH_LEGEND_ON)assert.equal(info.legends.length,0,boss+' 传说武器本赛季封存');
       for(const row of [...info.sets,...info.base,...info.rares])if(row.p>0)available.add(row.id);
     }
-    for(const ti of [0,1,2])for(const [core,common] of [[0,0],[1,0],[3,3]]){
+    for(const ti of TREE[cls].keys())for(const [core,common] of [[0,0],[1,0],[3,3]]){
       const ch=outfit('T'+tier,cls,ti);
       if(heroic)for(const s of SLOTS){
         const id=ch.eq[s],next=khHeroItemId(id);
@@ -58,7 +58,7 @@ function audit(){
       kits++;
     }
   }
-  assert.equal(kits,324);assert.equal(slots,4536);assert.equal(special,324);
+  assert.equal(kits,360);assert.equal(slots,5040);assert.equal(special,360);
   console.log('通过 · '+kits+' 组同装属性，'+slots+' 栏，含 '+special+' 个橙装栏。各档常规装备均有当季掉落来源。');
 }
 const node={querySelectorAll(){return []},classList:{add(){},remove(){}}};

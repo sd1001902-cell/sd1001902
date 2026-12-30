@@ -4,7 +4,7 @@ const khPoseQuick=new Set(['h_quick','h_conc','r_cut','r_kick','w_bash','m_count
 const khPoseHeavy=new Set(['w_quake','w_cleave','w_execute','w_army','w_wall','pl_ground','pl_storm','pl_ward','pl_hammer','r_exec','h_rain','h_locust','m_meteor','m_pyro','p_prayer','p_bloom']);
 const khPoseMagic=new Set(['pl_light','pl_dawn','pl_corona','pl_ray','pl_bless','pl_ward','w_wall','w_reflect','w_mount','pl_shield','w_shout','w_taunt','pl_taunt','w_rage']);
 function khGestureKind(cls,id){
-  return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||khPoseMagic.has(id)?'cast':'slash';
+  return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||cls==='warlock'||khPoseMagic.has(id)?'cast':'slash';
 }
 // 学了寒魄，寒弹的手势和手里的光用冰的。学了炎环，用火的
 const khPoseId=(u,id)=>id==='m_bolt'&&u.flags?.t_frostbolt?'m_frostbolt':id==='m_ring'&&u.flags?.t_firering?'m_firering':id;

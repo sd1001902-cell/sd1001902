@@ -13,8 +13,10 @@ const env={Path2D,document:{head:{insertAdjacentHTML(){}},querySelectorAll(){ret
 new Script(raw.replace(boundary,'globalThis.art={ICO,SK,TAL,talIc,talCol,khBarName,khBarArt};'),{filename:file})
   .runInNewContext(env,{timeout:30000});
 const {ICO,SK,TAL,talIc,talCol,khBarName,khBarArt}=env.art;
-const skills=Object.entries(SK).map(([id,{ic,n,col}])=>({id,ic,n,col}));
-check.equal(skills.length,94);check.equal(Object.values(SK).filter(s=>s.burst).length,18);
+const all=Object.entries(SK).map(([id,{ic,n,col}])=>({id,ic,n,col}));
+// 战报归类用的「异兽」不上技能栏，图标借凶兽突袭的
+const skills=all.filter(e=>e.id!=='wl_beast');
+check.equal(all.length,111);check.equal(skills.length,110);check.equal(Object.values(SK).filter(s=>s.burst).length,20);
 const target={alive:true,hp:29,hpMax:100};
 const execute=khBarArt('pl_blade',SK.pl_blade,{},target);
 check.equal(khBarName('pl_blade',SK.pl_blade,{},target),'天罚之锤');
@@ -34,7 +36,7 @@ for(const [id,t,name] of [
   skills.push({id:t,n:name,ic:art.ic,col:art.col})
 }
 const talents=Object.values(TAL).map(t=>({id:t.id,n:t.n,ic:talIc(t),col:t.col||talCol(t)}));
-check.equal(skills.length,106);check.equal(talents.length,198);
+check.equal(skills.length,122);check.equal(talents.length,226);
 for(const list of [skills,talents]){
   check.equal(new Set(list.map(e=>e.ic)).size,list.length,'同页出现重复图标编号');
   for(const e of list){
@@ -76,4 +78,4 @@ for(const size of [24,40])for(const dim of [false,true]){
   }
   check.equal(variants.size,11);
 }
-console.log('通过 · 技能 94 项（含 18 项爆发）、12 个变招、198 个天赋节点，24/40 px 正色与灰阶共 '+count+' 次绘图验重');
+console.log('通过 · 技能 110 项（含 20 项爆发）、12 个变招、226 个天赋节点，24/40 px 正色与灰阶共 '+count+' 次绘图验重');

@@ -173,6 +173,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   if(G.khOrder?.guard?.id===u.id)khOrderDefend(G,u);
   if(G.khOrder?.rescue&&khRescueAct(G,u,still))return;
   if(!pullTank&&(u.kind==='bot'||khPartyAuto(G,u)))khBotBurst(G,u,tg,still);
+  if(u.wl){khWlAI(G,u,tg,foes,still);return}      /* 术士自己的打法（combat/rotation-warlock.js） */
   if(khOrHas(u)&&khOrWant(G,u,tg,foes,still))return;      /* 橙装改了打法的那几招先问（combat/orange.js） */
   // 冰系套装的冰刺在站定和走位时都优先，再用寒弹填空。只走正常施法、法力与冷却。
   if((u.kind==='bot'||G.auto)&&u.cls==='mage'&&u.flags.khSu4&&khSuKey(u)==='mage1'&&
@@ -443,6 +444,8 @@ function soloAI(G, u, dt) {
   if (dz) { escapeZone(G, u, dz); if (u.cast) cancelCast(G, u); if (foes.length) botAct(G, u, foes[0], foes, false, true); return }
   let tg = null; const pk = u.pick ? G.byId[u.pick] : null; if (pk && pk.alive && pk.team === 1 && !pk.reset) tg = pk; else u.pick = 0;
   if (!tg && foes.length) { const cur = G.byId[u.target]; if (cur && cur.alive && cur.combat) tg = cur; else { let bd = 1e9; for (const e of foes) { const d = dist(u, e); if (d < bd) { bd = d; tg = e } } } }
+  // 折磨术士：身上的咒够它倒下了，就先去挂下一只
+  if (tg && !u.pick && u.wl?.ti === 0 && G.kind === 'field' && khWlDoomed(u, tg)) { const rest = foes.filter(e => !khWlDoomed(u, e)); tg = rest.length ? rest.reduce((a, b) => dist(u, a) <= dist(u, b) ? a : b) : null }
   if (!tg) {
     if (u.hp < u.hpMax * .85 || (u.resRegen && C.res.max > 100 && u.res < u.resMax * .4)) return;
     if (O && O.hold) return; let bs = 1e9;

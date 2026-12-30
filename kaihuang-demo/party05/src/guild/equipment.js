@@ -319,7 +319,7 @@ function khGuildCard(el,p,lv){
     const log=kit.log.concat((p.train?.gear||[]).map(a=>({...a,by:'solo'}))).sort((a,b)=>b.t-a.t).map(v=>'<div style="font-size:12px;line-height:1.8">'+esc((MOB[v.boss]?.n||(v.by==='solo'?'野外':'副本')).split('·').pop())+(v.kills?' · 第 '+v.kills+' 次':'')+'　'+(v.by==='pity'?'本周套装补缺':v.by==='gift'?'队长赠予':v.by==='solo'?'自行刷取':v.by==='auto'?'公会出团':v.by==='ks'?'秘境 '+v.layer+' 层':'掷点获得')+'　'+itName(v.id)+(v.stored?' · 存为备用':'')+'</div>').join('');
     const effect=khGuildEffect(p,lv,kit.eq,role,ti),suit=khSuitActive(effect.counts);
     const {core,common,runs,best,hero,clears}=khCrewProgress(kit,lv);
-    const kitLine=(id,rank)=>rank?'<div style="font-size:12px;color:'+QCOL[4]+'">'+esc(ITEM[id].n)+' · '+rank+' 阶</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_UP[id][rank-1].d)+'</div>':'';
+    const kitLine=(id,rank)=>rank&&ITEM[id]?'<div style="font-size:12px;color:'+QCOL[4]+'">'+esc(ITEM[id].n)+' · '+rank+' 阶</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_UP[id][rank-1].d)+'</div>':'';
     const journey=lv<LV_CAP?'':'<div class="dim">满级五人及秘境 '+runs+' 次 · 最高限时 '+best+' 层<br>团本击杀 '+clears.join(' / ')+' · 英雄 '+hero+' 位</div>'+
       kitLine(khOrangeId(p.c,ti),core)+kitLine(khOrangeComId(p.c),common)+
       '<details><summary>橙装成长与备用装备 · '+(kit.reserve?.length||0)+' 件</summary><div class="dim">核心随主修生效。累计通关 5 次满级五人本或秘境解锁核心橙。击败天倾墟八王升二阶，另需击败 4 位不同的英雄首领升三阶。<br>已有核心橙且击败永夜王庭八王解锁通用橙。限时 12 层或击败 8 位不同的英雄首领升二阶，限时 15 层且击败 8 位不同的英雄首领升三阶。<br>每周每团本击败至少 4 位不同首领，可从已击败首领处补 1 件普通套装。</div>'+

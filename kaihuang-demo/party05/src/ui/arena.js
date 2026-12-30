@@ -219,7 +219,7 @@ function drawArenaHud(c, G, t) {
   if (O.alive) {
     if (O.resMax) { c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(x, 26.5, w, 4); c.fillStyle = CLS[O.cls].res.col; c.fillRect(x, 27, w * O.res / O.resMax, 3) }
     if (O.shield > 0) { c.fillStyle = 'rgba(255,240,190,.9)'; c.fillRect(x, 8, w * Math.min(1, O.shield / O.hpMax), 2.5) }
-    if (O.cast) { const p = O.cast.t / O.cast.dur, yy = 34, can = !!INTR_SK[P.cls] && P.sk.indexOf(INTR_SK[P.cls]) >= 0; rr(c, x + 14, yy, w - 28, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = can ? '#ffd766' : '#5a5650'; c.lineWidth = can ? 1.6 : 1; c.stroke(); c.fillStyle = '#7a56c8'; c.fillRect(x + 15, yy + 1, (w - 30) * p, 12); txt(c, O.cast.sk.n + (can ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
+    if (O.cast) { const p = khCastFrac(O.cast), yy = 34, can = !!INTR_SK[P.cls] && P.sk.indexOf(INTR_SK[P.cls]) >= 0; rr(c, x + 14, yy, w - 28, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = can ? '#ffd766' : '#5a5650'; c.lineWidth = can ? 1.6 : 1; c.stroke(); c.fillStyle = '#7a56c8'; c.fillRect(x + 15, yy + 1, (w - 30) * p, 12); txt(c, O.cast.sk.n + (can ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
     else if (O.stun > 0) txt(c, '晕住了 ' + O.stun.toFixed(1), LW / 2, 45, '600 11px ' + FONT, '#ffd766', 'center', 2.5);
   }
   if (P.alive) { const rb = hasBuff(P, 'root'), s = P.stun > 0 ? '被晕住 ' + P.stun.toFixed(1) : rb ? '被定住 ' + rb.t.toFixed(1) : hasBuff(P, 'slow') ? '被减速' : '', cx = HUD.vitals.x + HUD.vitals.w/2; if (s) txt(c, s, cx, HUD.vitals.y - (P.cast ? 28 : 9), '700 13px ' + FONT, '#ff8a70', 'center', 3) }      // 自己被控住：写在自己的血条上面

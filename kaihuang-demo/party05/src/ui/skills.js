@@ -42,10 +42,23 @@ const KH_SKILL_USE = {
   hunter: ['h_quick h_pierce h_rain h_roll h_conc h_trap', 'h_quick h_bite h_roll h_rain h_conc h_trap', 'h_quick h_bomb h_roll h_locust h_conc h_trap'],
   rogue: ['r_exec r_step r_poison r_phantom r_kick r_stab', 'r_exec r_poison r_step r_cloud r_kick r_evade', 'r_step r_exec r_poison r_flurry r_kick r_evade'],
   priest: ['p_ward p_mend p_prayer p_bloom p_purify p_hot', 'p_ward p_prayer p_mend p_purify p_hot p_bell', 'p_drain p_soulburn p_prayer p_mend p_purify p_hot'],
-  mage: ['m_pyro m_ring m_blink m_phoenix m_counter m_ice', 'm_ice m_freeze m_blink m_abyss m_counter m_ring', 'm_chain m_storm m_blink m_counter m_ice m_ring']
+  mage: ['m_pyro m_ring m_blink m_phoenix m_counter m_ice', 'm_ice m_freeze m_blink m_abyss m_counter m_ring', 'm_chain m_storm m_blink m_counter m_ice m_ring'],
+  warlock: ['wl_rot wl_pain wl_soul wl_drain wl_plague wl_hush wl_shell', 'wl_bolt wl_zheng wl_bifang wl_order wl_pounce wl_hush wl_shell']      // 两套栏的推荐位置，一键一格
 };
+// 出招顺序的一句话。按键写的是推荐位置（1–4 主键，5 天赋键，8 爆发）
+const KH_SKILL_HOW = {
+  warlock: ['小怪一咒就抽魂。首领挂齐 1、2、3 再按 4。群怪先养苦痛，再按 5、8，接着抽魂。',
+    '先按 2、3 召副兽，5 突袭，1 攒魄，满了按 4 下令。按 8 之后直接接 4。']
+};
+const khSkillHow = (ch, ti = khSpec(ch)?.ti ?? (ch.cls === 'warlock' ? khWlTi(ch) : -1)) => KH_SKILL_HOW[ch.cls]?.[ti] || '';
+// 除了这一系还有几系，说明里都用这个叫法
+const khSideN = cls => TREE[cls].length > 2 ? '其他两系' : '另一系';
 // 当前这套栏按常用排好的样子，只算不改。表里没有的招跟在后面，空位放最后
 function khBarOrder(ch) {
+  if (ch.cls === 'warlock') {      // 推荐位置是固定的，没学会的那格留空
+    const want = KH_SKILL_USE.warlock[khWlTi(ch)].split(' ').map(id => ch.bar.includes(id) ? id : '');
+    return ch.bar.every(id => !id || want.includes(id)) ? want : ch.bar.slice();
+  }
   const use = (KH_SKILL_USE[ch.cls]?.[khSpec(ch)?.ti] || '').split(' '), base = CLS[ch.cls].sk[0];
   if (use.length < 2) return ch.bar.slice();
   const rank = id => !id ? 99 : id === base ? -1 : use.includes(id) ? use.indexOf(id) : 50;
@@ -70,6 +83,7 @@ function skpMini(i) {
 /* 还没学会的写什么：基础技能、等级技能写几级；天赋技能写哪一系第几层（主修规矩锁着的加一把锁） */
 function skpNotYet(id) {
   if (id==='w_tear') return { s:'主修破阵', l:'破阵投入至少 5 点并设为主修后学会', lock:true };
+  if (CH.cls === 'warlock' && SK[id].wl !== undefined && SK[id].wl !== khWlTi(CH)) { const n = TREE.warlock[SK[id].wl].n; return { s:'主修'+n, l:'主修'+n+'后换成这一套，格子位置不变' } }
   if (KH_RET_SKILLS.includes(id)) return { s:'主修惩戒', l:'惩戒投入至少 5 点并设为主修后学会', lock:true };
   const t = TAL_LEARN[CH.cls + ':' + id];
   if (t) { const ly = '第' + TAL_LAYER_N[t.row || 0] + '层'; return { s: TREE[CH.cls][t.tree].n + ' ' + ly.replace('第', ''), l: '天赋：' + TREE[CH.cls][t.tree].n + ' ' + ly, lock: (typeof talRuleLock === 'function' ? talRuleLock : () => false)(CH, t) } }
@@ -81,6 +95,10 @@ function skpLists() {
   const all = C.sk.concat(LV_SK[CH.cls] || []); for (const id in TAL) { const t = TAL[id]; if (t.cls === CH.cls && t.learn && all.indexOf(t.learn) < 0) all.push(t.learn) }
   if (CH.cls === 'paladin') all.push(...KH_RET_SKILLS);
   if (CH.cls === 'warrior') all.push('w_tear');
+  if (CH.cls === 'warlock') {      // 两系各一套：先列这一系还差的，再列另一系那五招
+    const ti = khWlTi(CH);
+    return { onBar, spare, no: KH_WL_KIT[ti].concat(KH_WL_BASE).filter(id => known.indexOf(id) < 0).concat(KH_WL_KIT[1 - ti]), known };
+  }
   const no = all.filter(id => known.indexOf(id) < 0);
   return { onBar, spare, no, known };
 }
@@ -158,7 +176,7 @@ function skpDesc(id, st, note, hint) {
   const cd=skv(st,id,'cd')-(id==='pl_strike'&&st.flags.khBranch===1?KH_QUICK.cut:0), co=khV2MenuCost(st,id,Math.round(khFireCost(st,id,skv(st,id,'cost'))*(id==='pl_light'?khLightCostK(st):1)));
   return '<div class="skd skpd">' + cvs(khSkAttr(id,st.flags) + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + khBarName(id,sk,st.flags) + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
     '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(2) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
-    (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 16) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 16) + '能打断</span>' : '') +
+    (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 16) + co + ' ' + (CH.cls === 'warlock' ? '魄' : C.res.n) + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 16) + '能打断</span>' : '') +
     (hint ? '<span class="skph">' + hint + '</span>' : '') + '</div><p>' + skpSkillText(id,st) + khPathSkillDesc(id) + '</p></div></div>';
 }
 function skPageHtml(st) {
@@ -283,7 +301,7 @@ function khPathOwner() {
   KH_PATH_UI.ch=CH; KH_PATH_UI.read=false; TAL_TREE=-1; TAL_SEL='';
 }
 function khPathName(main) {
-  return main ? TREE[CH.cls][main.ti].n+' · '+main.d.name : '职业 · '+khProcInfo(CH.cls).name;
+  return main ? TREE[CH.cls][main.ti].n+' · '+main.d.name : CH.cls==='warlock' ? TREE.warlock[khWlTi(CH)].n+' · 未定主修' : '职业 · '+khProcInfo(CH.cls).name;
 }
 /* 五人本和团本都在入场时分配职责。用同一套自动选系规则预判，绝不先改真档再撤销。 */
 function khPathRoleOK(action,value) {
@@ -358,9 +376,9 @@ function khPathHint(ti,main) {
   if (back && main) return '<span class="ok">已点满'+TREE[CH.cls][main.ti].n+'系'+(back.cost?'，花了 '+back.cost+' 金':'')+'，技能栏一起换好了。</span><br>想调整就点选天赋减一点再加。离开这页前可以撤回'+(back.cost?'，钱全退':'')+'。';
   const d=khPathDef(CH.cls,ti), n=talSpent(CH,ti), name=TREE[CH.cls][ti].n;
   const intro=CH.lv<2?'2 级起每升一级得 1 点。':'点选天赋，再点「加一点」。';
-  const source=main?.ti===ti?'当前主修':'触发预览';
-  const hint=!talLeft(CH) && main?.ti===ti ? '' : talDeepTree(CH)>=0 && main?.ti!==ti ? '副修最多点到第二层，洗点后可换主修。' : intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已点满 '+Math.min(4,Math.floor(n/5))*5+' 点。')+
-    '先点到第三层的成为主修，其他两系最多点到第二层。';
+  const source=main?.ti===ti?'当前主修':CH.cls==='warlock'?'这一系的打法':'触发预览';
+  const hint=!talLeft(CH) && main?.ti===ti ? '' : talDeepTree(CH)>=0 && main?.ti!==ti ? '副修最多点到第二层，洗点后可换主修。' : intro+name+'系'+(n<5?(CH.cls==='warlock'?'投满 5 点就能设为主修，还差 '+(5-n)+' 点。':'还差 '+(5-n)+' 点解锁触发。'):'已点满 '+Math.min(4,Math.floor(n/5))*5+' 点。')+
+    '先点到第三层的成为主修，'+khSideN(CH.cls)+'最多点到第二层。';
   const top=khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH) && intro+khPyroTip(CH))||hint;
   return (top?top+'<br>':'')+'<span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
 }
@@ -380,14 +398,15 @@ function khPathTalentNote(t,main) {
 }
 /* 关键招式只由注册表指定。已学未带和等级未到必须分别提示。 */
 function khPathNeed(main) {
-  const d=main ? main.d : khProcInfo(CH.cls);
-  const ids=main ? khMainSkills(CH,main) : [CH.cls==='priest'?'p_mend':CLS[CH.cls].sk[0], d.id];
+  const wl=CH.cls==='warlock',d=main ? main.d : wl ? khPathDef(CH.cls,khWlTi(CH)) : khProcInfo(CH.cls);
+  const ids=main ? khMainSkills(CH,main) : wl ? d.skills : [CH.cls==='priest'?'p_mend':CLS[CH.cls].sk[0], d.id];
   const known=knownSkills(CH);
   const flags=charStats(CH).flags;
   const list=ids.map(id=>{
     const sk=SK[id], t=TAL_LEARN[CH.cls+':'+id], learnt=sk.lv<=CH.lv && known.includes(id);
+    const off=wl && SK[id].wl!==khWlTi(CH);
     const on=learnt && CH.bar.includes(id);
-    const action=on?'已带':learnt?'去装备':t?'看天赋':id==='w_tear'?'主修破阵':KH_RET_SKILLS.includes(id)?'主修惩戒':sk.lv+' 级';
+    const action=on?'已带':learnt?'去装备':off?'主修后换上':t?'看天赋':id==='w_tear'?'主修破阵':KH_RET_SKILLS.includes(id)?'主修惩戒':sk.lv+' 级';
     return {id, t:!learnt && t, on, action, name:khBarName(id,sk,flags)};
   });
   // 跳过第二层核心被动时，单独指出联动依赖，避免装备齐全却仍触发不了。
@@ -416,14 +435,15 @@ function khPathSheet(ti,main,editable) {
     '<button class="btn sm'+(on?'':' khSetMain')+'" data-khmain="'+choice+'"'+(editable && sameRole?'':' disabled')+'>'+
       (!sameRole?'回城切换':pinned?'恢复自动':on?'固定主修':'设为主修')+'</button>';
   const state=locked&&!on?'副修 · 最多两层':n<5?'还差 '+(5-n)+' 点':(on?'主修':'可选')+' · 点满 '+rank*5+' 点';
-  const rows=d.steps.map((s,j)=>{
+  const how=khSkillHow(CH,ti);
+  const rows=(how?'<div class="khPathRow'+(on?' on':'')+'"><b>打法</b><span>'+how+'</span></div>':'')+d.steps.map((s,j)=>{
     const status=(!locked || on) && j<rank ? on?' on':' open' : '';
     return '<div class="khPathRow'+status+'"><b>'+(j+1)*5+' 点</b><span>'+s+'</span></div>';
   }).join('');
   const capLink=cap && !CH.tal[cap.id] && n>=20 && !d.skills.includes(cap.learn)
     ? '<button class="khPathLink miss" data-khtal="'+cap.id+'">'+cap.n+' <span>第六层未点</span></button>' : '';
-  const note=need.note?'<span class="khPathWarn">'+need.note+'</span>':'满 5 点后只触发主修，保留副修天赋。野外和副本可开基础自动，强化技能自己按。';
-  const tips=khPathPartyTip() || (editable ? '第三层起锁定主修，其他两系最多点到第二层。洗点后可换。' : '战斗中仅可查看，脱战后再调整主修、天赋和轮盘。');
+  const note=need.note?'<span class="khPathWarn">'+need.note+'</span>':CH.cls==='warlock'?'主修一换，技能栏每一格原地换成对应的招。第六层三项强化共用 '+KH_ENH_MAX+' 点。':'满 5 点后只触发主修，保留副修天赋。野外和副本可开基础自动，强化技能自己按。';
+  const tips=khPathPartyTip() || (editable ? '第三层起锁定主修，'+khSideN(CH.cls)+'最多点到第二层。洗点后可换。' : '战斗中仅可查看，脱战后再调整主修、天赋和轮盘。');
   return '<div class="khPathSheet" style="--ink:'+d.color+'"><div class="khPathTitle">'+cvs('data-sk="'+d.id+'"',34)+
     '<b>'+tr.n+' · '+d.name+'</b><span>'+state+'</span>'+cta+'</div><div class="khPathRows scroll">'+khBurstPreview(ti)+rows+'</div>'+
     '<div class="khPathLinks"><small>关键技能</small>'+need.list.map(k=>khPathLink(k)).join('')+capLink+'</div></div></div>'+
@@ -449,7 +469,7 @@ function khPathSkillDesc(id) {
   const need=khPathNeed(main);
   if (!need.ids.includes(id)) return warn;
   return warn+'<br><button class="khSkillRead" data-khfocus="1" style="color:'+d.color+'">'+d.name+' · 点满 '+main.rank*5+' 点 〉</button>'+
-    (need.note?'<span class="khPathWarn">'+need.note+'</span>':'')+d.steps.slice(0,main.rank).join(' ');
+    (need.note?'<span class="khPathWarn">'+need.note+'</span>':'')+(CH.cls==='warlock'?khSkillHow(CH):d.steps.slice(0,main.rank).join(' '));
 }
 // 主修变了，核心橙装跟着换，通用橙装不动。背包放不下就保留原样，写明原因
 function khFollowOrange() {

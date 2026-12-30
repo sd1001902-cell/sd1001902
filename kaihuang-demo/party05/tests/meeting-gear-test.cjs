@@ -14,7 +14,7 @@ function check(){
   const band=m=>gear(m).il>=50?2:gear(m).il>=44?1:0;
   function inspect(q){
     const list=q.pool,counts=[0,0,0];
-    assert.equal(list.length,36);
+    assert.equal(list.length,CLS_ALL.length*6);
     assert.equal(new Set(list.map(m=>m.n)).size,list.length);
     for(const m of list){
       const {il,eq}=gear(m);
@@ -30,11 +30,11 @@ function check(){
         assert(effect.pow>0&&effect.hp>0);
       }
     }
-    assert.equal(list.filter(m=>m.raidTier===2).length,6,'每个职业应有一位 50+ 旅人');
+    assert.equal(list.filter(m=>m.raidTier===2).length,CLS_ALL.length,'每个职业应有一位 50+ 旅人');
     assert(counts[2]>=6&&counts[1]>=6&&counts[0]>=6);
-    for(const cls of CLS_LIST)assert.deepEqual(new Set(list.filter(m=>m.c===cls).map(band)),new Set([0,1,2]));
-    for(const key of ['', 'tank','heal','dps',...CLS_LIST]){
-      q.cls=CLS_LIST.includes(key)?key:'';q.filter=q.cls?'':key;
+    for(const cls of CLS_ALL)assert.deepEqual(new Set(list.filter(m=>m.c===cls).map(band)),new Set([0,1,2]));
+    for(const key of ['', 'tank','heal','dps',...CLS_ALL]){
+      q.cls=CLS_ALL.includes(key)?key:'';q.filter=q.cls?'':key;
       MEET.page(q,0,true);
       const sorted=MEET.candidates(q);
       assert.equal(new Set(sorted.map(m=>m.n)).size,sorted.length);
@@ -115,7 +115,7 @@ function check(){
   const result=khInviteCommit({...guest,...look,lv:40},'invite',fresh);
   assert(result.ok,result.note);assert.deepEqual(result.p.kit.eq,look.eq);
   assert(saveGame());reload();
-  console.log('通过 ·',runs,'组团本及换批，三职责、六职业、固定队重登和独立换装、入会。');
+  console.log('通过 ·',runs,'组团本及换批，三职责、七职业、固定队重登和独立换装、入会。');
 }
 const src=fs.readFileSync(__dirname+'/heroic-gear-sim.cjs','utf8');
 const suit=src.slice(src.indexOf('  function outfit('),src.indexOf('  function fight('));

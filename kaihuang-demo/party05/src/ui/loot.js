@@ -21,7 +21,7 @@ function khStageEvents(g){
     if(e.k==='khShockWarning'&&audible)khChime('miss');
     if(!audible)continue;
     if(e.k==='khProc'&&!e.refresh&&g.t>=(g.khChimeAt||0)){
-      const hz=({mage:660,hunter:494,warrior:220,priest:784,paladin:587,rogue:370})[P.cls];
+      const hz=({mage:660,hunter:494,warrior:220,priest:784,paladin:587,rogue:370,warlock:311})[P.cls];
       const f=hz*[1,1.125,1.25][g.khPathState?.ti||0];
       tone(f*.75,f,.13,'triangle',.045);tone(f*1.5,f*1.5,.19,'sine',.032,.05);
       g.khChimeAt=g.t+1.1;

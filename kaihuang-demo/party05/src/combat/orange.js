@@ -221,3 +221,4 @@ if (typeof dealDmg === 'function') { const f = dealDmg; dealDmg = function (G) {
 /* @include combat/orange-rogue.js */
 /* @include combat/orange-priest.js */
 /* @include combat/orange-mage.js */
+/* @include combat/orange-warlock.js */

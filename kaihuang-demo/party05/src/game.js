@@ -3,6 +3,7 @@
 const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(location.search).get('art') !== 'original';
 /* @include core/random.js */
 /* @include data/classes.js */
+/* @include data/warlock.js */
 /* @include data/world.js */
 /* @include data/talents.js */
 /* @include data/lowlands.js */
@@ -26,6 +27,8 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/burst.js */
 /* @include combat/warrior-rogue.js */
 /* @include combat/paladin-priest.js */
+/* @include combat/warlock.js */
+/* @include combat/rotation-warlock.js */
 /* @include combat/mage-hunter.js */
 /* @include raid/raid-lands.js */
 /* @include raid/land-forces.js */
@@ -66,6 +69,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/suit-ranks.js */
 /* @include combat/suit-melee.js */
 /* @include combat/suit-ranged.js */
+/* @include combat/suit-warlock.js */
 /* @include combat/suit-holy.js */
 /* @include player/character.js */
 /* @include save/local.js */
@@ -78,6 +82,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include player/hunter-voucher.js */
 /* @include gear/suits.js */
 /* @include gear/sets.js */
+/* @include gear/warlock.js */
 /* @include player/mounts.js */
 /* @include gear/drops.js */
 /* @include gear/legend-forms.js */
@@ -128,6 +133,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include render/crown-transit.js */
 /* @include render/raid-cover.js */
 /* @include render/foe-bars.js */
+/* @include render/warlock.js */
 /* @include render/battle.js */
 /* @include render/telegraphs.js */
 /* @include art/mounts.js */

@@ -1,14 +1,15 @@
+/* @include render/suit-warlock.js */
 /* @include render/suit-sprites.js */
 /* 套装特效和战斗分开计时。跨帧只存施法者、目标和触发时刻，换关、团灭或换装即清除。
    人物背饰、地面和召唤物在危险区下层。空中的箭和龙在读条前画，预警中也退到底层。 */
 const khSuCanvas=(()=>{
-  const span={pillar:1,halo:.34,sun:.54,herd:.53,kill:.34,debt:.57,soul:.58,spark:.36,embers:.48,dragons:.69,drum:.51,ray:.52};
-  const signs={gate:'gate',pillar:'pillar',demon:'arm',lamp:'lamp',dawn:'dawn',sunwheel:'wheel',sun:'arrow',herd:'steed',miasma:'mist',kill:'kill',hydra:'snake',debt:'shade',baize:'baize',veil:'veil',banner:'banner',wings:'wing',dragons:'dragon',drum:'drum'};
-  const shots=[],friends=new Map();
+  const span={pillar:1,halo:.34,sun:.54,herd:.53,kill:.34,debt:.57,soul:.58,spark:.36,embers:.48,dragons:.69,drum:.51,ray:.52,lampghost:.62,eclipse:.95,panther:.56,undertow:.86};
+  const signs={gate:'gate',pillar:'pillar',demon:'arm',lamp:'lamp',dawn:'dawn',sunwheel:'wheel',sun:'arrow',herd:'steed',miasma:'mist',kill:'kill',hydra:'snake',debt:'shade',baize:'baize',veil:'veil',banner:'banner',wings:'wing',dragons:'dragon',drum:'drum',lampghost:'lampghost',vortex:'vortex',eclipse:'eclipse',panther:'panther',undertow:'undertow',nightbeast:'nightbeast'};
+  const shots=[],friends=new Map(),pools=[];
   let scene,stage,owner,remaining=0,steps=0,last=-9,under=false,budget=0;
   const full=()=>!FX.low&&KH_DETAIL&&khFxEnabled()&&!(typeof navigator!=='undefined'&&navigator.connection?.saveData);
   function clear(){
-    scene=owner=null;shots.length=remaining=steps=budget=0;under=false;friends.clear();last=-9
+    scene=owner=null;pools.length=0;shots.length=remaining=steps=budget=0;under=false;friends.clear();last=-9
   }
   function sync(g){
     if(scene!==g||stage!==g.stage||owner!==g.player.khSu){
@@ -22,7 +23,8 @@ const khSuCanvas=(()=>{
     c.globalAlpha*=Math.min(1,a);c.drawImage(khSuSprite(id),-64,-64,128,128);c.restore()
   }
   function pulse(g,e){
-    const P=g.player;
+    const P=g.player,own=KH_WL_SUIT_ART[e.kind];
+    if(own)e={...e,kind:own[(e.tier||1)-1]};      // 术士一系一个主题，三档各有各的图形
     if(e.u!==P.id){
       // 队友只短暂显示一次无声小像，最多同时三位，避免十人重叠遮住机制。
       if(!signs[e.kind]||!full())return true;
@@ -39,6 +41,7 @@ const khSuCanvas=(()=>{
       if(shots.length>=10)shots.shift();
       shots.push({e:{...e,kind:'embers'},start:g.t,index:0})
     }
+    if(e.kind==='vortex'){pools.length=0;pools.push({e,start:g.t,until:g.t+(e.dur||6)})}
     if(span[e.kind]){
       if(shots.length>=10)shots.shift();
       if(e.kind==='herd'&&g.t-last>.75)steps=0;
@@ -123,6 +126,13 @@ const khSuCanvas=(()=>{
       }
       case 'priest2':
         paint(c,'banner',x-d*34*z,y-52*z,d*z*(105+10*a),110*z,.95*fade,.08*a);break;
+      case 'warlock1':
+        // 夜兽伏在主人身后，跟着呼吸起伏
+        if(u.flags.khSu6===3){
+          paint(c,'nightbeast',x-10*d*z,y-(98+3*a)*z,(208+5*a)*z,(184+4*a)*z,.7*fade);
+          for(let i=0;i<3;i++)paint(c,'soul',x+Math.cos(t*1.1+i*TAU/3)*72*z,y-(20+Math.sin(t*1.1+i*TAU/3)*16)*z,34*z,24*z,.5*fade,-PI/2)
+        }
+        break;
       case 'mage0':
         for(const j of [-1,1])paint(c,'wing',x+j*35*z,y-47*z,j*82*z,(74+7*a)*z,.93*fade,j*.11*a);break
     }
@@ -146,6 +156,35 @@ const khSuCanvas=(()=>{
       case 'herd':{
         const dx=dir*130*z;
         paint(c,['boar','hound','steed'][q.index],lerp(x-dx,tx+dx,p),lerp(y,ground,p)-z*(25+Math.abs(Math.sin(PI*p*2.6))*21),dir*89*z,80*z,.88*a,.1*Math.cos(PI*p*5));break
+      }
+      case 'lampghost':{
+        // 灯鬼从袖口窜出去，越近越大，扑上去就散
+        const k=clamp(p/.66,0,1)**1.4,s=(56+46*k)*z;
+        if(p>.66&&!q.beat){q.beat=1;if(!under){burst(e.x,e.y,o?utop(o)*.5:32,12,'green',130,5,.45,50);ring(e.x,e.y,10,54,.36,'92,245,184',4)}}
+        for(let i=2;i>=0;i--)paint(c,'lampghost',lerp(x+d*20*z,tx,Math.max(0,k-i*.09))-dir*14*z,lerp(sy-22*z,ty,Math.max(0,k-i*.09))-24*z*Math.sin(PI*k),dir*s*(1-i*.14),s*(1-i*.14),(p>.66?1-(p-.66)/.34:1)*(i?.3:.96),dir*(.24-.5*k));
+        break
+      }
+      case 'eclipse':{
+        // 月蚀从头顶压下来，落地摊成一圈暗月
+        const k=clamp(p/.52,0,1)**2,R=o?clamp((o.r||20)*2.6,84,150):96;
+        if(p>=.52&&!q.beat){q.beat=1;if(!under){burst(e.x,e.y,20,20,'violet',190,7,.55,90);ring(e.x,e.y,20,R*1.15,.45,'217,166,80',7);FX.shake=Math.max(FX.shake,4)}}
+        if(p<.52)paint(c,'eclipse',tx,lerp(ty-230*z,ty-8*z,k),(.8+.6*k)*R*z,(.8+.6*k)*R*z,Math.min(1,p*9),p*1.2);
+        else{const v=(p-.52)/.48;paint(c,'eclipse',tx,lerp(ty-8*z,ground,clamp(v*3,0,1)),R*(1.4+1.1*v)*z,R*(1.4-.75*clamp(v*3,0,1)+.35*v)*z,(1-v)*.9)}
+        break
+      }
+      case 'panther':{
+        const k=clamp(p/.7,0,1),e2=k*k*(3-2*k);
+        if(p>.62&&!q.beat){q.beat=1;if(!under){khWlCanvas.claw(g,e.t,.5);burst(e.x,e.y,o?utop(o)*.5:32,8,'violet',130,5,.4,30)}}
+        for(let i=3;i>=0;i--){const v=Math.max(0,e2-i*.08);paint(c,'panther',lerp(x-dir*40*z,tx+dir*22*z,v),lerp(y-26*z,ty+6*z,v)-30*z*Math.sin(PI*v),dir*104*z,80*z,(p>.7?1-(p-.7)/.3:1)*(i?.26-.05*i:.95),dir*(.3-.6*v))}
+        break
+      }
+      case 'undertow':{
+        // 两道浪头从两边卷回来，在目标身上合拢
+        const k=clamp(p/.62,0,1),v=k*k,off=(150-132*v)*z,h=(74+44*Math.sin(PI*k*.8))*z;
+        if(p>.62&&!q.beat){q.beat=1;if(!under){burst(e.x,e.y,20,16,'ice',160,6,.5,130);ring(e.x,e.y,16,86,.4,'159,236,255',5)}}
+        const f=p>.62?1-(p-.62)/.38:Math.min(1,p*8);
+        for(const j of [-1,1])paint(c,'undertow',tx+j*off,ground-h*.42-(p>.62?26*(p-.62)/.38*z:0),-j*138*z,h,.92*f);
+        break
       }
       case 'kill':paint(c,'kill',(x+tx)/2,(sy+ty)/2,Math.hypot(ty-sy,tx-x)+102*z,64*z,a,theta);break;
       case 'debt':
@@ -184,11 +223,19 @@ const khSuCanvas=(()=>{
     if(!full()||g.state!=='play'||(g.kind!=='dungeon'&&g.kind!=='field')){if(scene)clear();return}
     sync(g);
     const u=g.player,s=u.khSu,t=g.t;
-    if(!s&&!shots.length&&!friends.size&&!(typeof khSuVeilNow==='function'&&g.party?.some(v=>khSuVeilNow(g,v)>0)))return;
+    if(!s&&!shots.length&&!friends.size&&!pools.length&&!(typeof khSuVeilNow==='function'&&g.party?.some(v=>khSuVeilNow(g,v)>0)))return;
     remaining=20;
     if(s&&u.flags.khSu6&&u.alive&&!u.swal){
       const [wx,wy,h]=khFxAnchor(u,al,0),[x,y]=W2S(wx,wy),d=rs(u).dir||(Math.cos(u.face)<0?-1:1);
       follow(c,g,u,x,y-h*z,z*khFxBodyScale(rs(u),heroLook(u)),d,s)
+    }
+    // 沉渊漩涡铺在地上，跟着目标走
+    for(let i=pools.length-1;i>=0;i--){
+      const q=pools[i],b=g.byId[q.e.t],left=q.until-t;
+      if(left<=0||!u.alive||!s){pools.splice(i,1);continue}
+      if(b?.alive){q.x=lerp(b.px??b.x,b.x,al);q.y=lerp(b.py??b.y,b.y,al)}
+      const [px,py]=W2S(q.x??q.e.x,q.y??q.e.y),R=(b?clamp((b.r||20)*3.6,120,210):130)*z*clamp((t-q.start)*4,.2,1),f=clamp(left*2,0,1)*.8;
+      if(remaining>2){remaining-=2;c.save();c.translate(px,py);c.scale(1,KY);c.globalAlpha*=f;for(const [k,r,w] of [[1,1.6,1],[.56,-2.7,.75]]){c.save();c.rotate(t*r);c.globalAlpha*=w;c.drawImage(khSuSprite('vortex'),-R*k/2,-R*k/2,R*k,R*k);c.restore()}c.restore()}
     }
     under=khOrWarning(g);budget=remaining;
     for(let i=shots.length-1;i>=0;i--){

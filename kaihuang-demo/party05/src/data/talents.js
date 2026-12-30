@@ -245,6 +245,7 @@ const TREE_MORE = {
   ],
 };
 for (const c in TREE_MORE) TREE_MORE[c].forEach((a, ti) => { for (const t of a) TREE[c][ti].t.push(t) });
+TREE.warlock = KH_WL_TREE;      // 术士只有两系（data/warlock.js）
 /* 招牌和天赋学到的新主动技能（t2: 1 的效果在 21_tal2.js 的 tal2Do） */
 Object.assign(SK, {
   w_mount:    TS('镇岳', 'wall', '#ffd766', { cd: 60, gcd: 0, tg: 'self', t2: 1 }, '立地 10 秒：身边 160 码的队友挨的伤害三成转到你身上，你自己只挨六成；身边的怪都转过来打你。'),
@@ -295,7 +296,7 @@ const talPoints = lv => Math.max(0, lv - 1);
 /* 新学的技能写的 rep 不在技能栏上（已经被别的天赋技能顶掉了）时，顶哪一格：从后往前找一个职业自带的技能，
    不顶主技能（第一个）、不顶打断技能、不顶天赋学来的、不顶打法离不开的（TAL_CORE）、不顶点了的天赋正在加强或改用法的（天赋上写的 sk / on）。
    一个都找不到就返回 -1：不上技能栏，放在技能页「没带上」那一排，自己换 */
-const TAL_CORE = { warrior: ['w_slash'], paladin: ['pl_strike', 'pl_light'], hunter: ['h_aim', 'h_quick'], rogue: ['r_cut', 'r_exec'], priest: ['p_smite', 'p_mend', 'p_hot'], mage: ['m_bolt', 'm_ice'] };      // 打法离不开的，新技能不顶它们
+const TAL_CORE = { warrior: ['w_slash'], paladin: ['pl_strike', 'pl_light'], hunter: ['h_aim', 'h_quick'], rogue: ['r_cut', 'r_exec'], priest: ['p_smite', 'p_mend', 'p_hot'], mage: ['m_bolt', 'm_ice'], warlock: ['wl_rot', 'wl_drain', 'wl_bolt', 'wl_order'] };      // 打法离不开的，新技能不顶它们
 function talRepSlot(ch, t) {
   if (LV_DROP[ch.cls] && roleOfChar(ch) === 'dps') for (const x of LV_DROP[ch.cls]) { if (x === 'w_charge' && ch.tal?.w28) continue; const j = ch.bar.indexOf(x); if (j >= 0) return j }      // 输出位置的战士：先顶坦克技能，再顶冲锋
   if (TANK_TAUNT[ch.cls] && roleOfChar(ch) === 'tank') return tankSlot(ch);      /* 坦克位置：只顶这个位置用不上的格子（乙，见下面） */

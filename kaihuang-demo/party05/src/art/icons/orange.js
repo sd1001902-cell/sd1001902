@@ -170,6 +170,55 @@
         E(0,-17,15,15,'#ef8f19',2.5);E(0,-17,10,10,lit?white:trim,0);
         both(()=>wing(0,1,.12,.84,white));
         gem(0,9,8);if(awake)star4(0,-17,15,white);break;
+      // 忘川骨笛：斜放的白骨短笛，紫魂从孔里钻出来绕着它走
+      case 'khor_warlock_0':{
+        const ribbon='M-34 30C-46 2 -14 6 -8 -12C-2 -30 -36 -34 -22 -44';
+        L(ribbon,ink,13);L(ribbon,mix(fire,.62),8.6);L(ribbon,mix(fire,1.5),3);
+        T(2,2,.72,1,()=>{
+          S('M-8 -44Q-14 -50 -8 -54Q-1 -56 0 -49Q1 -56 8 -54Q14 -50 8 -44L7 40Q13 44 8 50Q2 53 0 47Q-2 53 -8 50Q-13 44 -7 40Z',grad(-9,0,10,0,'#fffdf0','#f1e4cb','#a58d7d'),4.2,ink);
+          L('M-4 -40V36',white,2.6);
+          for(const y of [-26,-10,6,22]){E(1,y,3.9,4.6,dark,1.6);if(lit)E(1,y,2.2,2.8,fire,0)}
+          for(const y of [-36,32]){S('M-9 '+(y-4)+'H9V'+(y+4)+'H-9Z',gold,2.2);L('M-7 '+y+'H7',white,1.4)}
+          L('M8 -36Q22 -32 18 -16',base,3);S('M14 -18L22 -18L24 0L18 6L13 0Z',light,2.4)
+        });
+        T(-17,-34,-.2,1,()=>{
+          S('M0 -15Q12 -15 12 -3Q12 6 8 10L10 17L3 13L0 19L-4 13L-10 16L-8 9Q-12 5 -12 -3Q-12 -15 0 -15Z',grad(0,-15,0,18,white,mix(fire,1.5),fire),3.2);
+          F('M-8 -4Q-4 -9 -1 -3Q-4 1 -8 -4ZM8 -4Q4 -9 1 -3Q4 1 8 -4Z',dark);E(0,5,2.4,3.4,dark,0)
+        });
+        L('M-30 36C6 44 34 34 36 8',mix(fire,.7),6);L('M-30 36C6 44 34 34 36 8',mix(fire,1.5),2.4);
+        if(awake){star4(30,-30,11,white);star4(36,20,7,fire)}
+        break
+      }
+      // 禹鼎残耳：青铜环上一张兽面，缺了一角，裂口里透着火
+      case 'khor_warlock_1':
+        E(0,10,33,33,ink,0);E(0,10,30,30,grad(-30,-20,30,40,mix(base,1.6),base,dark,base),0);E(0,12,18,18,ink,0);
+        c.strokeStyle=trim;c.lineWidth=2.4;c.beginPath();c.arc(0,10,27,.5,2.64);c.stroke();
+        for(const a of [.7,1.2,1.94,2.44]){const x=Math.cos(a)*24,y=10+Math.sin(a)*24;L('M'+(x-4)+' '+(y-3)+'H'+(x+3)+'V'+(y+3)+'H'+(x-1),trim,1.9)}
+        both(()=>{plate('M9 -22L11 -44L21 -47L27 -36L25 -16Z',grad(9,-46,26,-16,mix(base,1.7),base,dark),trim,2);L('M13 -39H22M13 -32H23',dark,2.2)});
+        T(0,-9,0,.74,()=>{
+        plate('M-30 -20Q-26 -34 0 -34Q26 -34 30 -20L26 2L12 16L0 12L-12 16L-26 2Z',grad(0,-34,0,16,mix(base,1.6),base,mix(dark,1.3)),trim,2.6);
+        both(()=>{
+          F('M4 -14Q12 -24 25 -18Q20 -6 8 -7Z',dark);F('M9 -13Q14 -19 21 -15Q17 -9 10 -10Z',lit?white:fire);E(15,-13,1.9,2.6,ink,0);
+          L('M4 -24Q14 -31 24 -25L22 -20',trim,2.4);S('M7 2L12 3L10 13Z',white,1.6)
+        });
+        S('M-5 -20H5L7 -4L0 1L-7 -4Z',gold,2);L('M-12 2Q0 7 12 2',ink,2.4);
+        });
+        S('M24 6L38 -2L36 12L26 20Z',ink,0);L('M22 4L27 12L22 18L28 26',fire,3.2);
+        if(awake)both(()=>flame(20,-44,1.5,fire,trim,white));
+        break;
+      // 鬼市腰牌：黑木牌穿着绳，牌面一盏绿灯火
+      case 'khor_common_warlock':
+        L('M-15 -36Q0 -56 15 -36',ink,7);L('M-15 -36Q0 -56 15 -36',trim,3.4);
+        both(()=>{L('M22 26Q34 32 32 46',ink,6.4);L('M22 26Q34 32 32 46',mix(fire,.6),3.4)});
+        plate('M-20 -38H20L28 -28V28L16 42H-16L-28 28V-28Z',grad(-28,-38,28,42,mix(base,1.5),base,dark),gold,3.2);
+        E(0,-31,4.4,4.4,ink,0);E(0,-31,4.4,4.4,null,1.6);
+        S('M-19 -23H19L21 24L11 33H-11L-21 24Z',dark,2,trim);
+        both(()=>{L('M23 -20V22',trim,2.2);L('M13 -20L18 -16V-8M13 28L17 22V14',mix(base,2.2),2)});
+        halo(0,4,25,fire,.85);
+        S('M0 26Q-15 23 -12 7Q-9 -3 -1 -9Q0 -20 6 -26Q7 -14 12 -6Q17 5 12 17Q8 26 0 26Z',mix(fire,.5),2.6);
+        F('M0 23Q-9 20 -7 8Q-4 0 2 -6Q5 2 9 6Q10 20 0 23Z',fire);F('M0 20Q-5 15 -1 8L2 3Q7 14 0 20Z',white);
+        if(lit)both(()=>star4(14,-14,6,fire));if(awake)star4(0,-31,9,white);
+        break;
       case 'khor_hunter_0':
         T(-7,6,.55,.86,cuff);
         for(let i=-1;i<=1;i++)feather(2+i*17,-10+Math.abs(i)*5,.42+i*.65,i?1.14:1.32,light);

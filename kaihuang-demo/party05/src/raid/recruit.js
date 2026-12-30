@@ -4,7 +4,7 @@
 const MEET = (() => {
   const roles = ['tank','heal','dps'], gearSlots = ['weapon','head','shoulder','chest','hands','legs','feet','back'];
   const clr = {tank:'#94bbea',heal:'#93d6ab',dps:'#efa189'};
-  const jobs = {tank:['warrior','paladin'], heal:['priest','paladin'], dps:['mage','hunter','rogue','warrior','priest','paladin']};
+  const jobs = {tank:['warrior','paladin'], heal:['priest','paladin'], dps:['mage','hunter','rogue','warrior','priest','paladin','warlock']};
   let session=null, launch=null;
   const specRole = (c,i) => TREE[c][i].role || 'dps', role = m => m.self?roleOfChar(CH):specRole(m.c,m.sp);
   const specName = m => m.sp<0 ? '未定主修' : TREE[m.c][m.sp].n;
@@ -23,7 +23,7 @@ const MEET = (() => {
   const readPlans = () => CH.meetStone || {};
   const manual = m => ({n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,o:m.o,src:m.src,id:m.id,rep:m.rep,guild:m.guild,raidTier:m.raidTier});
   function clean(m) {
-    if(!m || m.self || !CLS_LIST.includes(m.c) || typeof m.n!=='string' || !m.n || m.n===CH.name || !FAC[CH.fac].races.includes(m.r))return null;
+    if(!m || m.self || !CLS_ALL.includes(m.c) || typeof m.n!=='string' || !m.n || m.n===CH.name || !FAC[CH.fac].races.includes(m.r))return null;
     const t=manual(m);
     t.x=Number.isFinite(t.x)?clamp(t.x,0,1):.58;
     t.sp=Number.isInteger(t.sp)&&TREE[t.c][t.sp]?t.sp:defaultSpec(t.c,t.n);
@@ -35,7 +35,7 @@ const MEET = (() => {
   }
   function me() {
     let sp=-1,best=0;
-    for(let t=0;t<3;t++){const n=talSpent(CH,t);if(n>best){sp=t;best=n}}
+    for(let t=0;t<TREE[CH.cls].length;t++){const n=talSpent(CH,t);if(n>best){sp=t;best=n}}
     sp=khSpec(CH)?.ti??sp;
     return {self:true,n:CH.name,c:CH.cls,r:CH.race,sp,eq:CH.eq,il:charStats(CH).il};
   }
@@ -159,7 +159,8 @@ const MEET = (() => {
       for(const n of Object.keys(CH.crewMem||{}))taken.add(n);
       for(const key of Object.keys(CH.khCrewGear||{}))taken.add(key.split('|').slice(2).join('|'));
     }
-    for(const c of CLS_LIST){
+    // 术士排在最后，老六个职业的取名和抽取顺序不变。世界居民里没有术士，来的都是旅人。
+    for(const c of CLS_ALL){
       let added=0;
       if(typeof socialRecruit==='function')for(const r of socialRecruit(c,L,raid?2:4,[...ids])||[]){
         if(r.lv<(q.D.min||L)||r.fac!==CH.fac)continue;
@@ -463,7 +464,7 @@ const MEET = (() => {
     const list=dg?DG_LIST.filter(id=>!!DUNGEON[id].raid===(q.kind==='raid')).map(id=>{
       const d=DUNGEON[id],why=locked(id,q.heroic);
       return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small>',id===q.id?'ms-on':'');
-    }):['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
+    }):['',...CLS_ALL].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
     return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?(q.kind==='raid'?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>五人副本</span>'):'<span>可在角色详情里调整主修</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
   }
   function render(q) {

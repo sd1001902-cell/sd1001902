@@ -6,7 +6,7 @@ const TICK = 1 / 30;
 /* @include gear/repair.js */
 /* 各挂各的减益：同一个怪身上，玩家和电脑队友（1.0.2 起也点天赋）的毒、流血、灼痕、灼魂、炎爆灼烧、破甲……各算各的，不互相顶掉（以前后挂的把先挂的整个顶掉，层数、主人都换了）。
    带 by 加上去的这几种按「种类 + 谁挂的」找；hasBuff 不写 by 还是找第一个（谁的都算），写了 by 只找那个人的 */
-const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, seal: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
+const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, seal: 1, t_burn: 1, t_sprout: 1, khIgnite: 1, wl_rot: 1, wl_pain: 1, wl_soul: 1, wl_husk: 1 };
 function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
 function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
     if (b.t>0 && o?.hps<b.hps) return b;
@@ -57,6 +57,7 @@ function heroExtra(G, u, ps) {
   }
   const C = CLS[u.cls]; u.role = ps.role || C.role; u.thr = (u.role === 'tank' ? C.thr : 1) * (1 + (ps.thrK || 0)); u.dmgP = ps.dmgP || 1; u.healP = ps.healP || 1;
   if (ps.pet) { if (!u.pet) u.pet = { x: u.x - 30, y: u.y + 20, px: u.x - 30, py: u.y + 20, t: 1, tid: 0, face: 0, act: '', actT: 9, walk: 0, mv: 0 }; u.pet.k = ps.pet } else u.pet = null;
+  if (u.cls === 'warlock') khWlInit(G, u);      /* 术士的七魄、生魂和异兽（combat/warlock.js） */
   tal2Init(G, u, ps);      /* 天赋第二层以后的（21_tal2.js）：有没有点、状态 */
 }
 const roleOf = u => u.role || CLS[u.cls].role;
@@ -132,8 +133,8 @@ function mkHero(G, ps, x, y, me) {
     ai: { dz: 0, react: 0, goal: null, slot: 0, addDelay: .6 + G.rnd() * 1, dsp: 0 } });
   heroExtra(G, u, ps); G.party.push(u); if (me) G.player = u; return u;
 }
-const BOT_ARM = { warrior: .35, paladin: .35, priest: .03, mage: .03, hunter: .12, rogue: .12 };
-const BOT_RACE = { seal: { warrior: 'dwarf', priest: 'human', mage: 'elf', hunter: 'elf', rogue: 'human' }, star: { warrior: 'kuafu', priest: 'zhong', mage: 'zhong', hunter: 'qingqiu', rogue: 'qingqiu' } };
+const BOT_ARM = { warrior: .35, paladin: .35, priest: .03, mage: .03, hunter: .12, rogue: .12, warlock: .03 };
+const BOT_RACE = { seal: { warrior: 'dwarf', priest: 'human', mage: 'elf', hunter: 'elf', rogue: 'human', warlock: 'human' }, star: { warrior: 'kuafu', priest: 'zhong', mage: 'zhong', hunter: 'qingqiu', rogue: 'qingqiu', warlock: 'zhong' } };
 function botSheet(cls, lv, fac, name) { const C = CLS[cls], L = lv || 10; return botTalSheet({ cls, name: name || BOT_NAME[cls], lv: L, fac: fac || 'seal', race: (BOT_RACE[fac] || BOT_RACE.seal)[cls], pow: lvK(L), hpMax: Math.round(C.hp * lvK(L)), armor: BOT_ARM[cls], crit: .15, sk: C.sk.filter(id => SK[id].lv <= L).concat(C.buff && SK[C.buff].lv <= L ? [C.buff] : []) }) }      /* 电脑队友也点天赋（24_bottal.js）：按名字挑主修 */
 /* 升级、换装备、点天赋以后，把场上那个人的数值换成新的（血量按比例留着） */
 function refreshHero(G, ps) {
@@ -251,6 +252,7 @@ function dealDmg(G, src, tg, amt, o) {
     if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
     if (khOrHas(tg) && !o.khEcho) amt = khOrFold(G, tg, 'taken', amt, src, o);      /* 橙装减伤（combat/orange.js） */
     if(G.player?.khSoul?.until>G.t)amt*=khLegendTaken(G,tg);
+    if (tg.wl) amt *= khWlTaken(tg);
     if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
     if (o.melee && src?.alive && hasBuff(tg, 'reflect')) o.khReflected=1;
   }      // 帮手活着减伤；露出破绽多挨
@@ -332,7 +334,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   // 渗透和套装追加只给跳字标色。不能补写 o.khPoison，否则会重复触发天赋和增伤。
   const khPoisonText=src?.cls==='rogue'&&(khRogVenom(o)||!!o.khPoisonText);
-  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khPoisonText, khTint:o.khBoost?.info?.color||(o.khExtra&&path?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '' });
+  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khPoisonText, khTint:o.khBoost?.info?.color||(o.khExtra&&path?.d.color), av: o.av ? 1 : 0, n: tg.team === 0 ? o.khN || (o.melee ? '普攻' : '') : '', wl: src?.wl ? khWlMark(o) : undefined });
   if(G.bp){
     const s=G.bp;
     if(src===G.player&&tg.team===1&&tg.id===src.target&&!o.khEcho&&!o.periodic)bpSelect(G,tg);
@@ -370,6 +372,7 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
   if (G.kind === 'bg') amt *= bgHealK(G, src);                      /* 战场：治疗打折（23_bg.js） */
   const bk=khBurstKey(G,src);
   if(bk==='p_tide' && (!raw||periodic))amt*=1.35;
+  if(G.pb?.wl_lamp>0&&G.party.includes(tg))amt*=1.03;      /* 引魂灯：全队受到的治疗提高 3% */
   if (src && src.healP > 1 && !raw) amt *= src.healP;
   if(!raw&&src&&typeof khCraftBonus==='function'){
     amt*=1+khCraftBonus(G,src,'power');
@@ -422,6 +425,8 @@ function kill(G, u, src) {
   if (u.team === 1 && G.t2on && u.buffs.length) t2Spread(G,u);
   if(u.team===1 && (G.player?.cls==='priest'||khPveParty(G)))khHolyShatter(G,u);
   if(u.team===0){if(u.khSu)khSuReset(G,u);u.khSuVeils=null}
+  if(u.wl)khWlDown(u);
+  if(src?.wl&&src.team!==u.team)khWlKill(G,src);
   u.khWardSource=null;u.khPathWall=null;
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
   if(wearDeath)khGearRepair.death(G);
@@ -471,6 +476,7 @@ function khProjectileDamage(G,src,tg,p){
   const o=G.kind==='arena'||G.kind==='bg'?{phys:p.phys,raw:1}:
     {phys:p.phys,raw:1,khFrom:p.khFrom,khSkill:p.khSkill,khBoost:p.khBoost,khExtra:p.khExtra,khV2Shot:p.khV2Shot,khAuto:p.khAuto};
   const r=dealDmg(G,src,tg,p.dmg,o);
+  if(p.wlGain&&src.dmg>before)khWlGain(src,p.wlGain);
   if(p.khDot||p.slow||p.t2hs){
     p.khLanded=khEffectLanded(src,tg,before,shell);
     if(p.khLanded&&p.khDot)addBuff(tg,p.khDot,p.khDot==='sear'?8:6,{by:p.s,dps:p.khDps,acc:0});

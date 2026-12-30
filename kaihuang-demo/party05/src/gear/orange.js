@@ -4,7 +4,7 @@
    核心靠掉落：满级角色击杀同级首领（北极天柜、山海秘境任意层、三个团本）时额外判定：1%，连续 150 次没出第 151 次必出，掉主修那一系的。
    已有主修那件就给另外两系里没有的，三件都有了给 3 枚晨星碎片。只归玩家（个人掉落，不进需求贪婪），电脑队友和公会伙伴不参与掉落。
    通用不掉落：满级、拥有过任意一件本职业核心，就自动得到一件（khOrangeGrant），每个角色只给一次。
-   24 件都能升到三阶，阶位、试炼按物品编号记在角色身上，两件各记各的。效果写在 combat/orange.js。
+   27 件都能升到三阶（术士两系，两件核心加一件通用），阶位、试炼按物品编号记在角色身上，两件各记各的。效果写在 combat/orange.js。
    电脑队友按通关与英雄经历解锁核心与通用。五人本、秘境和团本均占用真实部位。 */
 const KH_ORANGE_RATE=.01, KH_ORANGE_PITY=150, KH_ORANGE_IL=60, KH_ORANGE_SHARDS=3;
 const KH_ORANGE_PLACES=['tiangui','youdu','tianqing','night'];
@@ -76,6 +76,14 @@ const KH_ORANGE_DEF={
   ['九霄雷环','ring','haste mastery','雷龙睡在环里，一敲就醒。','4a3a8a 1a1438 e0d0ff d0b0ff',
    '每放电 6 次攒满一颗雷球，连环电变成雷球：不看冷却，不耗法力，伤害是满层放电的 4.8 倍，穿透一条直线，其他敌人各受四成。',
    ['引雷','雷球伤害改为 5.4 倍。甩出后，接下来 2 发炎弹瞬发。'],['龙醒','改为每 5 次放电攒满，雷球伤害改为 6 倍。']]
+ ],
+ warlock:[
+  ['忘川骨笛','trinket','mastery vers','吹给过河的人听，听完了，就不肯走。','d8cfc0 3a2c4a f4ecdc c9a6ff',
+   '每剥下一道生魂，万咒噬身的冷却缩短 1 秒。',
+   ['听潮','万咒噬身期间，每道生魂的反馈多 5 个百分点。'],['不归','改为缩短 1.5 秒。']],
+  ['禹鼎残耳','ring','mastery haste','鼎上铸过百兽。断下来的这一只耳，贴近了还能听见它们喘气。','5c7a5a 24321f d8b26a ffc46b',
+   '穷奇、狰、毕方都在场时下兽王号令，返还 2 魄。',
+   ['铸形','返魄之后 5 秒内，异兽攻速提高 10%。'],['镇鼎','三兽合击的最后一砸再落一次，伤害为两成。']]
  ]
 };
 // 职业通用橙，每个职业一件，三系都能带，和核心橙各占一个名额。部位和本职业三件核心都不撞。
@@ -97,7 +105,10 @@ const KH_ORANGE_COMMON={
   ['藏锋','能多存 2 个连击点，飞刃留 14 秒。'],['狐影','主目标伤害改为提高 10%，射程 320 码。']],
  priest:['白泽祷腕','wrist','haste vers','白泽听过一万种祷词，只记得最慢的那一句。','b8c8c0 4a5a54 fffff0 c0f0e0',
   '每完整读完 5 次条，得到 1 次静心：15 秒内，下一个读条技能瞬发。',
-  ['安神','静心留 20 秒，用掉时回 10 点法力。'],['通明','用掉静心后，下一次读条多算 1 次。']]
+  ['安神','静心留 20 秒，用掉时回 10 点法力。'],['通明','用掉静心后，下一次读条多算 1 次。']],
+ warlock:['鬼市腰牌','wrist','haste vers','鬼市只认牌，不认人。','3a3230 151110 c8a868 9fe0b0',
+  '放出魂魄护体后 8 秒内，可以边走边抽魂、边走边放摄魂弹。',
+  ['夜行','魂魄护体的冷却缩短 8 秒。'],['无阻','改为 11 秒。']]
 };
 const KH_ORANGE=Object.create(null);      // 'warrior:0' → 物品 id
 const KH_ORANGE_UP=Object.create(null);      // 每件三阶：[一阶, 二阶, 三阶] 的 {n 名字, d 效果, cost 碎片, lv 秘境层数, boss 要不要英雄尾王}
@@ -107,23 +118,26 @@ function khOrangeAdd(id,row,extra,where,from){
     effect:text+where,source:from,look:{pal:pal.split(' ').map(x=>'#'+x)},...extra});
   KH_ORANGE_UP[id]=[{n,d:text,cost:0,lv:0},{n:two[0],d:two[1],cost:10,lv:8},{n:three[0],d:three[1],cost:24,lv:10,boss:1}];
 }
-for(const cls of CLS_LIST){
+const khTreesN=cls=>['','一','两','三'][TREE[cls].length];
+function khOrangeMake(cls){
   KH_ORANGE_DEF[cls].forEach((row,ti)=>{
     const id='khor_'+cls+'_'+ti, spec=TREE[cls][ti].n;
     khOrangeAdd(id,row,{setCls:cls,khOrange:{cls,ti}},'（主修'+spec+'、40 级时生效，仅野外及副本）','满级同级首领 · 核心橙装（主修'+spec+'）');
     KH_ORANGE[cls+':'+ti]=id;
   });
   const id='khor_common_'+cls;
-  khOrangeAdd(id,KH_ORANGE_COMMON[cls],{setCls:cls,khOrange:{cls,common:1}},'（'+CLS[cls].n+'三系通用、40 级时生效，仅野外及副本）','拥有本职业任意一件核心橙装后自动获得');
+  khOrangeAdd(id,KH_ORANGE_COMMON[cls],{setCls:cls,khOrange:{cls,common:1}},'（'+CLS[cls].n+khTreesN(cls)+'系通用、40 级时生效，仅野外及副本）','拥有本职业任意一件核心橙装后自动获得');
   KH_ORANGE[cls+':C']=id;
 }
+for(const cls of CLS_LIST)khOrangeMake(cls);
+khOrangeMake('warlock');      // 术士两系，两件核心加一件通用。排在最后，老职业的物品顺序不变
 const khOrangeComId=cls=>KH_ORANGE[cls+':C']||'';
 const khOrangeId=(cls,ti)=>KH_ORANGE[cls+':'+ti]||'';
 const khIsOrange=it=>!!(it&&(typeof it==='string'?ITEM[it]:it)?.khOrange);
 // 界面上的叫法：哪一类、给谁用、第几阶
 const KH_ORANGE_STEP=['一阶','二阶','三阶'];
 const khOrangeKind=it=>it?.khOrange?it.khOrange.common?'通用橙装':'核心橙装':'';
-const khOrangeUser=it=>it.khOrange.common?clsN(it.khOrange.cls)+'三系通用':'主修'+TREE[it.khOrange.cls][it.khOrange.ti].n;
+const khOrangeUser=it=>it.khOrange.common?clsN(it.khOrange.cls)+khTreesN(it.khOrange.cls)+'系通用':'主修'+TREE[it.khOrange.cls][it.khOrange.ti].n;
 // 身上穿着的橙装：核心、通用各最多一件。common 为真时找通用那件
 function khOrangeWorn(ch,common=false){
   for(const s of SLOTS){const it=ITEM[ch?.eq?.[s]];if(it?.khOrange&&!!it.khOrange.common===!!common)return it}
@@ -221,7 +235,7 @@ const khOrangeHold=(ch,id)=>hasItem(ch,id)||!!ch.khStash?.some(r=>r.id===id);
 // 掉哪一件核心：主修那件；已有就挑另外两系里没有的；都有了返回空（换碎片）。通用橙装不在里面
 function khOrangePick(ch){
   const sp=typeof khSpec==='function'?khSpec(ch):null;
-  const main=sp&&sp.ti>=0?sp.ti:0, order=[main,0,1,2].filter((t,i,a)=>a.indexOf(t)===i);
+  const main=sp&&sp.ti>=0?sp.ti:0, order=[main,...TREE[ch.cls].keys()].filter((t,i,a)=>a.indexOf(t)===i);
   for(const ti of order){const id=khOrangeId(ch.cls,ti);if(id&&!khOrangeHold(ch,id))return id}
   return '';
 }
@@ -232,7 +246,7 @@ const khOrangeGot=(ch,id)=>khOrangeKind(ITEM[id])+' · '+ITEM[id].n+(ch.bag.incl
 function khOrangeGrant(ch){
   const id=khOrangeComId(ch?.cls);
   if(!id||!(ch.lv>=LV_CAP)||!ch.eq||!Array.isArray(ch.bag)||khOrangeHold(ch,id)||
-    ![0,1,2].some(ti=>khOrangeHave(ch,khOrangeId(ch.cls,ti))))return '';
+    !TREE[ch.cls].some((_,ti)=>khOrangeHave(ch,khOrangeId(ch.cls,ti))))return '';
   const source='拥有核心橙装后自动获得';
   if(addItem2(ch,id,{source,hold:true})!=='bag'){khStashPut(ch,{id});khRemember(ch,id,{source})}
   return id;
@@ -270,13 +284,13 @@ function khOrangeKsClear(ch,g,boss,random=MRND){
     if(addItem2(ch,got.id,{boss,kills,source:'山海秘境 · 核心橙装'})!=='bag')khStashPut(ch,{id:got.id,boss,kills});
     const extra=khOrangeGrant(ch);
     if(typeof feed==='function')for(const id of [got.id,extra])if(id)feed(khOrangeGot(ch,id),'#ffae4a');
-  }else if(typeof feed==='function')feed('核心橙装三件都有了 · 晨星碎片 +'+got.shards,'#ffae4a');
+  }else if(typeof feed==='function')feed('核心橙装'+khTreesN(ch.cls)+'件都有了 · 晨星碎片 +'+got.shards,'#ffae4a');
   if(typeof khChime==='function')khChime('relic',4);
   if(typeof saveGame==='function')saveGame();
   return got;
 }
 
-// 升阶记在藏品编号上，不克隆新物品。24 件都能升到三阶，没升过的从一阶开始。
+// 升阶记在藏品编号上，不克隆新物品。27 件都能升到三阶，没升过的从一阶开始。
 const khOrTier=(ch,id)=>KH_ORANGE_UP[id]?.[ch.khOrT?.[id]-1]?ch.khOrT[id]:1;
 // 身上正在生效的那件：核心要主修对得上，通用只看职业。common 为真时找通用那件，没有返回空
 function khOrActive(ch,common=false){

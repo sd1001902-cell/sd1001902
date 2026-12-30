@@ -431,9 +431,9 @@ function khRoar(key,opening){
  let h=13;for(let i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))>>>0;
  khOne(key==='golem'?0:14+h%8,opening?.49:.23,.81+(h%11)*.038)
 }
-const KH_FX={w_charge:13,w_bash:3,w_quake:10,w_wall:22,m_bolt:4,m_pyro:4,m_ice:5,m_ring:5,m_freeze:5,m_blink:7,m_meteor:6,m_counter:3,m_chain:7,r_kick:3,r_step:2,r_evade:2,r_exec:8,h_trap:5,h_roll:23,h_rain:12,h_bomb:6,p_bell:7,pl_light:7,pl_ward:22};
+const KH_FX={w_charge:13,w_bash:3,w_quake:10,w_wall:22,m_bolt:4,m_pyro:4,m_ice:5,m_ring:5,m_freeze:5,m_blink:7,m_meteor:6,m_counter:3,m_chain:7,r_kick:3,r_step:2,r_evade:2,r_exec:8,h_trap:5,h_roll:23,h_rain:12,h_bomb:6,p_bell:7,pl_light:7,pl_ward:22,wl_rot:9,wl_pain:4,wl_soul:7,wl_drain:7,wl_plague:9,wl_hush:3,wl_shell:22,wl_lamp:7,wl_bolt:7,wl_zheng:13,wl_bifang:4,wl_order:10,wl_pounce:13};
 function khFoleySkill(id,cls){
- const i=KH_FX[id]??({warrior:8,priest:7,paladin:1,hunter:2,mage:4,rogue:9})[cls];
+ const i=KH_FX[id]??({warrior:8,priest:7,paladin:1,hunter:2,mage:4,rogue:9,warlock:7})[cls];
  if(i!=null)khOne(i,.205,.94+(id.length%5)*.042)
 }
 const KH_SIG={first:[0,7,12,16,19,24],clear:[0,7,12,16],miss:[7,6,0],wipe:[7,3,0,-5],duty:[12,19],held:[7,14],gear:[7,12],talent:[0,4,12,19],relic:[0,7,14,19,23,26,31]};

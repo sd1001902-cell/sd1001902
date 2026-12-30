@@ -102,6 +102,11 @@ const crownTransitArt=(()=>{
       disc(c,x,y,10,'#140e17a8',3.8);
       drawDy(c,x,y,'tiangou',{s:.47*(u.pet.sz||1),dir,t:t+p*.8});p++
     }
+    // 术士只带主兽上船
+    for(const u of heroes)for(const b of u.wl?.beasts||[])if(b.k==='qi'){
+      const x=dir*[-105,53,-70,91,-34,15,-87,-53,70,114][p%10],y=31+Math.floor(p/6)*4;
+      disc(c,x,y,11,'#140e17a8',3.8);khWlCanvas.still(c,x,y,u,b,.56,{dir,t:t+p*.8});p++
+    }
   }
   function wake(c,t,speed){
     disc(c,-4,54,175,'#090f1db5',18);

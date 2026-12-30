@@ -41,7 +41,7 @@ function style(look){
     const s=item(slot);
     return !!s&&(!!s.weave||s.q>=2||s.e>=5);
   };
-  const dyes=Object.create(null);
+  const own=look.wl?'warlock':role,dyes=Object.create(null);
   if(role!=='npc'){
     for(const slot of dressSlots){
       if(silkDress&&slot!=='weapon'){
@@ -51,18 +51,21 @@ function style(look){
       const spec=item(slot);
       if(spec){
         const n=ITEM[spec.id]?.setTier;
-        dyes[slot]=dye(n&&suitCloth[role]&&!spec.vanityDye&&slot!=='head'?suitTone(role,n,spec):spec)
+        dyes[slot]=dye(n&&suitCloth[own]&&!spec.vanityDye&&slot!=='head'?suitTone(own,n,spec):spec)
       }
       else if(!gear&&(look.O.hi||look.O!==FIG.OUTFIT[look.cls]?.[0])&&slot!=='weapon')dyes[slot]=dye(look.O);
     }
   }
+  // 术士借法师的裁片，换自己的颜色和脸
+  const wl=!!look.wl&&!silkDress;
+  if(look.wl)for(const slot of dressSlots)if(!(silkDress&&slot!=='weapon')&&!item(slot)?.vanityDye&&!(ITEM[item(slot)?.id]?.setTier&&slot!=='head'))dyes[slot]=wlDye(dyes[slot],item(slot));
   const [width,sy]=builds[race]||builds.human;
-  const heroFace=heroFaces[role]?.[look.sex]?.[+east];
+  const heroFace=heroFaces[look.wl?'warlock':role]?.[look.sex]?.[+east];
   // 只收放横向轮廓，不改角色高度、脚底、鞍点、挂件坐标和碰撞半径。
   const plate=role==='warrior'||role==='paladin';
   const sx=width*(!heroFace?1:heroFace.female?(plate?.97:.956):plate?1.04:1.015);
   const paint=role==='npc'?npc:role==='warrior'||role==='paladin'?warrior:role==='priest'||role==='mage'?mage:rogue;
-  obj={...atelier(role,item,worn),role,race,look,gear,rich,item,east,sx,sy,paint,heroFace,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes,silkDress};
+  obj={...atelier(own,item,worn),role,race,look,gear,rich,item,east,sx,sy,paint,heroFace,skin:look.B.skin,unarmed:!!gear&&!gear.wp,wl,dyes,silkDress};
   styles05.set(look,obj);
   return obj
 }

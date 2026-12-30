@@ -82,7 +82,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       body='<div class="jAnimal">'+cvs('data-jride="'+id+'"',116,88)+'<div>'+tag(id)+'<p>'+esc(m.d)+(m.team?' 全团掉落一只，需掷点。':'')+'</p></div></div>';
     }else{
       const can=usable(id);
-      const view=can?ch:{...ch,cls:it.setCls||CLS_LIST.find(c=>canUse(c,it))||ch.cls,tal:{}};
+      const view=can?ch:{...ch,cls:it.setCls||CLS_ALL.find(c=>canUse(c,it))||ch.cls,tal:{}};
       const forms=it.setTier||it.legend&&KH_LEGEND_FORMS[it.setCls];
       const ti=forms?(state.formCls===it.setCls?state.formTi:it.setTier?khSuitTree(ch,it.setCls):ch.cls===it.setCls?(khSpec(ch)?.ti??0):0):null;
       const tabs=forms?'<div class="jForms"><small>'+(it.setTier?'绿字预览':'形态预览')+'</small>'+TREE[it.setCls].map((t,i)=>
@@ -133,7 +133,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if(it.khOrange.common)return heading('怎么拿')+'<div class="jNote">满级后，拿到'+clsN(it.setCls)+'任意一件核心橙装，它就自动进背包，背包满了进待领取。每个角色一件，不能卖也不能分解。<br>'+both+'</div>';
     const left=KH_ORANGE_PITY+1-(ch.khOrPity||0);
     return heading('怎么拿')+'<div class="jNote">满级打北极天柜、山海秘境和三个团本的首领，每次有 '+Math.round(KH_ORANGE_RATE*100)+'% 几率掉当前主修那件，只归你，不用掷点。'+
-      '连续 '+KH_ORANGE_PITY+' 次没出，下一次必出'+(ch.lv>=40?'（还差 '+left+' 次必出）':'')+'。主修那件有了就掉另外两系，三件都有了给 '+KH_ORANGE_SHARDS+' 枚晨星碎片。<br>'+both+'</div>';
+      '连续 '+KH_ORANGE_PITY+' 次没出，下一次必出'+(ch.lv>=40?'（还差 '+left+' 次必出）':'')+'。主修那件有了就掉'+(TREE[it.setCls].length>2?'另外两系':'另一系')+'，'+khTreesN(it.setCls)+'件都有了给 '+KH_ORANGE_SHARDS+' 枚晨星碎片。<br>'+both+'</div>';
   }
   function bossDetail(foe) {
     const {boss,n,place,rows,info}=foe, mob=MOB[boss];
@@ -194,10 +194,10 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if(tab==='mount')return KH_MOUNT_IDS;
     if(tab==='legend'){
       // 未获得的两阶也要能从图鉴、首获和心愿列表直接定位到详情。
-      return [ch.cls,...CLS_LIST.filter(c=>c!==ch.cls)].flatMap(c=>{
-        const ids=[0,1,2,'C'].map(k=>khOrangeId(c,k));      // 三件核心加一件通用（gear/orange.js）没有英雄版，两种难度都列
+      return [ch.cls,...CLS_ALL.filter(c=>c!==ch.cls)].flatMap(c=>{
+        const ids=[...TREE[c].keys(),'C'].map(k=>khOrangeId(c,k));      // 三件核心加一件通用（gear/orange.js）没有英雄版，两种难度都列
         for(let id=state.heroic?khHeroItemId(KH_LEGEND[c]):KH_LEGEND[c];id;id=KH_ASCEND[id]?.next)ids.push(id);
-        return ids.sort((a,b)=>khSealed(a)-khSealed(b));      // 封存的武器排到本职业最后
+        return ids.filter(Boolean).sort((a,b)=>khSealed(a)-khSealed(b));      // 封存的武器排到本职业最后
       });
     }
     const ids=all.filter(it=>!it.ks&&!!it.heroic===state.heroic&&tabOf(it.id)===tab&&(!slot||it.slot===slot)&&(!mine||usable(it.id))).map(it=>it.id);

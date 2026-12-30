@@ -616,7 +616,7 @@ const DawnFight = d => {
     select(player,q,!held);
     if(!held)P.face=player.face;
     player.picked=d.t+3;
-    player.pending=CLS[player.cls].sk[0];
+    player.pending=khBasicId(player.u);
     return true
   }
   function skill(id){
@@ -748,7 +748,7 @@ const DawnFight = d => {
     return u.spd/158*(h.lv>=3&&h.cls==='hunter'?1.08:1)*(hasBuff(u,'slow')?.6:1)
   }
   function rotate(h,target,dt){
-    const {u,g}=h,basic=CLS[h.cls].sk[0],main=h.pending||basic;
+    const {u,g}=h,basic=khBasicId(u),main=h.pending||basic;
     const me=h===player,auto=!me||d.mode===2,rest=me&&(d.trip||steering()||h.rest>d.t);
     // 使用原来的友方目标选择、法力和技能冷却。只有全自动模式才会代替玩家作决定。
     if(auto&&g.party.length>1&&!u.cast&&!(u.gcd>0)&&!rest&&!h.pending&&d.t>=(h.careAt||0)){

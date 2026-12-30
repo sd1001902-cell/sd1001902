@@ -14,11 +14,11 @@ function limb(c, x1, y1, x2, y2, w1, w2, col, hi) {
 }
 function seg(c, p, q, w, col) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke() }
 /* —— 人：画法在 29_fig.js（FIG，三头身、侧身、勾线平涂）。这里只是接口，别处照旧调 mkLook / drawHuman / LOOK —— */
-const CYE = '#8fe2ff', FIG_K = 1.14, LOOKC = {}, CLS_OUT = { warrior: 'war', paladin: 'pal', hunter: 'hun', rogue: 'rog', priest: 'pri', mage: 'mag' };
+const CYE = '#8fe2ff', FIG_K = 1.14, LOOKC = {}, CLS_OUT = { warrior: 'war', paladin: 'pal', hunter: 'hun', rogue: 'rog', priest: 'pri', mage: 'mag', warlock: 'mag' };
 /* mkLook(职业, 种族, 阵营, 档次)：阵营 seal = 西方行头，star = 东方行头；档次 0 普通 / 1 精良 / 2 高阶，跟着装备走 */
 function mkLook(cls, race, fac, tier, localId) {
   const key = cls + '|' + race + '|' + fac + '|' + (tier || 0) + (localId ? '|' + localId : ''); if (LOOKC[key]) return LOOKC[key];
-  const L = FIG.look(race, CLS_OUT[cls] ? (fac === 'star' ? 'e_' : 'w_') + CLS_OUT[cls] : cls, tier || 0); L.seed = (key.length * 7 + key.charCodeAt(0)) % 9; return LOOKC[key] = localId ? KH_FUSION.local(L,fac,localId) : L;
+  const L = FIG.look(race, CLS_OUT[cls] ? (fac === 'star' ? 'e_' : 'w_') + CLS_OUT[cls] : cls, tier || 0); L.seed = (key.length * 7 + key.charCodeAt(0)) % 9; if (cls === 'warlock') L.wl = 1; return LOOKC[key] = localId ? KH_FUSION.local(L,fac,localId) : L;
 }
 /* 敌人里的人形 */
 const LOOK = { robber: FIG.look('bandit', 'robber'), xbow: FIG.look('bandit', 'xbow'), zealot: FIG.look('cultist', 'zealot'), acolyte: FIG.look('cultist', 'acolyte'), hpriest: FIG.look('cultist', 'hpriest'), hook: FIG.look('brute', 'hook'), badger: FIG.look('brute', 'badger'), plain: FIG.look('human', 'plain') };

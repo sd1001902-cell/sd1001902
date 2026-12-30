@@ -97,6 +97,7 @@ function run(){
       v.face=v===g.tank?PI/2:-PI/2;
       if(v===u){
         if(v.pet){v.pet.x=v.pet.px=v.x-30;v.pet.y=v.pet.py=v.y+20}
+        if(v.wl)khWlRecall(v);      // 术士的异兽同样归位
         continue;
       }
       v.stun=seconds+2;v.hp=v.hpMax=20000;v.sk=[];v.flags={};v.pet=null;v.t2=false;
@@ -147,7 +148,7 @@ function run(){
     assert(events.length>0,m.n+' 无技能事件');
     return {role,dmg:u.dmg,heal:u.heal,taken:u.taken,threat,casts,burst,events};
   }
-  for(const cls in TREE)for(const ti of [0,1,2]){
+  for(const cls in TREE)for(const ti of TREE[cls].keys()){
     if(out.only&&out.only!==cls+ti)continue;
     for(const n of [1,3]){
       const player=[],bot=[];
@@ -176,6 +177,6 @@ function run(){
       rows.push(row);
     }
   }
-  assert.equal(rows.length,out.only?2:36);
+  assert.equal(rows.length,out.only?2:Object.values(TREE).reduce((n,t)=>n+t.length,0)*2);
   out.different=rows.filter(r=>!r.exact).length;
 }

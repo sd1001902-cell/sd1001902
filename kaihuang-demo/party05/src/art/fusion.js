@@ -13,6 +13,8 @@ const KH_FUSION=(()=>{
 /* @include art/fusion/locals.js */
 /* @include art/fusion/portrait.js */
 /* @include art/fusion/plate.js */
+/* @include art/fusion/warlock-suits.js */
+/* @include art/fusion/warlock.js */
 /* @include art/fusion/cloth.js */
 /* @include art/fusion/leather.js */
 /* @include art/fusion/npc.js */
@@ -74,6 +76,7 @@ const KH_FUSION=(()=>{
         else if(A.form.shoulder)suitPauldrons(A,hx,hy);
         else if(A.rank)regalia(A,hx,hy);
         if(A.work)rot+=A.work.nod;
+        if(A.wl){wlSuitRobe(A);wlMarks(A,hx,hy)}
         A.X(hx,hy,rot,()=>portrait(A,M.rich('head'),t,p));
         A.part('')
       });
@@ -95,5 +98,5 @@ const KH_FUSION=(()=>{
     const s=Math.min(h*.87/Math.max(61,sy*(form.head||mantle||silkDress?334:298)),w/Math.max(53,sx*(silkDress?354:role==='mage'||role==='priest'?309:298)));
     return {x:w/2,y:h*.94,s}
   }
-  return {draw,frame,mountLeg,local,companion,progress,dressGlow}
+  return {draw,frame,mountLeg,local,companion,progress,dressGlow,wlStaffIcon,wlSuit}
 })();

@@ -73,12 +73,16 @@ function khSaveFor(G,u,ids,id){
     return u.res<cost+khSkillCost(G,u,id)&&u.res+u.resRegen*1.1*Math.max(0,left)>=cost
   })
 }
+// 基础技是职业的第一招。术士两系不同：折磨接着抽魂，召唤读摄魂弹
+const khBasicId=u=>u.cls==='warlock'?(u.wl?u.wl.ti:khWlTi(u))?'wl_bolt':'wl_drain':CLS[u.cls].sk[0];
+// 自动寻路开怪的起手：职业第一招。召唤术士不会蚀骨咒，用摄魂弹
+const khOpenId=u=>u.wl?.ti===1?'wl_bolt':CLS[u.cls].sk[0];
 // 只补职业基础技。换槽不改变选择，卸下后停用，满印和连击点留给玩家。
 function khBasicReady(G, u, id, tid) {
   // 点「坦克开怪」后的短途跟随不能因自动读条而掉队。手动输入已在 khFiveInput 交还控制权。
   if(G.tw?.chain?.follow&&ksPullGathering(G))return false;
   if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || ((u.mx || u.my)&&!khOrSkate(G,u))) return false;
-  if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
+  if (G.yd?.gaze || G.yd?.scream || id !== khBasicId(u) || !u.sk.includes(id) || tid !== u.target) return false;
   if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
   // 咒系亮着的强化、刺客攒满的处决：资源不够时先攒着，别让基础技抢走
   if(u.role==='dps' && u.cls==='priest' && khSaveFor(G,u,['p_drain','p_prayer','p_soulburn'].filter(k=>khReady(G,k)),id))return false;
@@ -141,6 +145,7 @@ function khSkillCost(G,u,id) {
 function khSkillCostBare(G,u,id) {
   if(id==='w_execute'||(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target])))
     return khWarSudden(G,u)?0:Math.max(20,Math.min(50,Math.floor(u.res)));
+  if(u.wl)return khWlCost(G,u,id);
   const a=khReady(G,id,u);
   if(a?.free||hasBuff(u, 'flurry'))return 0;
   if(a && id==='m_pyro' && u.cls==='mage')return Math.round(khSkillCost0(G,u,id,a)*KH_PYRO_PROC_COST);
@@ -240,7 +245,7 @@ function castSk(G, u, id, loud, basic = false) {
   // 强化技可以接管自动读条，但仍需遵守公共冷却、目标、距离和资源检查。
   const takeBasic=use && u.cast?.khBasic && !(u.gcd>0) && u.cast.dur-u.cast.t>KH_LET_FINISH;
   // 自动基础技占用的整段读条和公共冷却都接受手动预按。瞬发打断等不占公共冷却的技能仍立即执行。
-  if (!takeBasic && loud && u === G.player && ((sk.gcd && u.khBasicGcd && u.gcd > 0) || (u.cast?.khBasic && (sk.gcd || sk.cast > 0)))) {
+  if (!takeBasic && loud && u === G.player && ((sk.gcd && u.khBasicGcd && u.gcd > 0) || (u.cast?.khBasic && !u.cast.chan && (sk.gcd || sk.cast > 0)))) {
     const wait = Math.max(u.gcd, u.cast ? u.cast.dur - u.cast.t : 0);
     const q = { id, t: wait + .7, khPre: true }; if(use)q.khProc=use;
     if(execute)q.sudden=khWarSudden(G,u);
@@ -253,7 +258,9 @@ function castSk(G, u, id, loud, basic = false) {
     return 'queued';
   }
   if (sk.gcd && u.gcd > 0) { if (loud && u.gcd <= .45) khProcQueue(G,u,id,use); return fail('gcd') }
-  if (!takeBasic && u.cast && (sk.gcd || sk.cast > 0)) { if (loud && u.cast.dur - u.cast.t <= .45) khProcQueue(G,u,id,use); return fail('busy') }
+  const chan=u.cast?.chan?u.cast:null;      // 抽魂可以被别的咒插进来，放完自己接回去（combat/warlock.js）
+  if (chan && chan.id===id && chan.tid===u.target) return 'busy';
+  if (!takeBasic && u.cast && !chan && (sk.gcd || sk.cast > 0)) { if (loud && u.cast.dur - u.cast.t <= .45) khProcQueue(G,u,id,use); return fail('busy') }
   const cost = basic && !hasBuff(u,'flurry') ? khSkillCost0(G,u,id,null) : khSkillCost(G,u,id); if (u.res < cost) return fail('res');
   let tg = null;
   if(use?.self && !hex && !fireLock)tg=u;
@@ -265,6 +272,7 @@ function castSk(G, u, id, loud, basic = false) {
     const d = dist(u, tg) - tg.r, rg = khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id);
     if (d > rg) return !G.raid && !khPlayerControl(G) && sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
+  if(sk.wl!==undefined){const why=khWlBlock(G,u,id,tg);if(why)return fail(why)}
   if(id==='pl_storm'&&!khStormTargets(G,u).length)return fail('notarget');
   if(id==='pl_blade'&&!khBladeTarget(u,tg))return fail('notarget');
   const streak=u.hot && (id==='m_pyro' || (id==='m_bolt' && khBotStreak(G,u)));
@@ -283,11 +291,13 @@ function castSk(G, u, id, loud, basic = false) {
   if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));      /* 橙装（combat/orange.js） */
   const ice=(khOrHas(u)||G.night?.chase||G.rideQuest?.phase==='run')&&khOrSkate(G,u,id);
   if (ct > 0 && !ice && (u.mx !== 0 || u.my !== 0)) return fail('moving');
+  if(chan&&(sk.gcd||ct>0))khWlPause(G,u,id);
   if(!basic&&u.khFocus)u.khFocus=null;
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
   if (ct > 0) {
     u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
+    if (sk.chan) u.cast.chan = true;
     if (basic) u.cast.khBasic = true;
     else if(G.auto && u===G.player && !loud)u.cast.khAuto=true;
     u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id });
@@ -312,6 +322,7 @@ function finishCast(G, u) {
     tg.team === u.team || tg.reset || tg.fly || tg.down > 0 || tg.m7down || tg.def?.sunk ||
     ydPullBlocked(G,u,tg) || (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))
   )))) return cancelCast(G, u);
+  if (c.chan) return khWlDrain(G, u, c, tg);
   u.cast = null;
   if (u.res < c.cost) {      // 读条途中又花掉了，读满才发现不够：自己按的那一下要说一声，不然像按键失灵
     u.act = '';
@@ -335,6 +346,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
   u.act = 'skill'; u.actT = 0; u.actId = id; const m = talentK * burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' ? khSpecScale(G,u,'ward') : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
   const focus=u.khBasicAct?khBasicFocus(G,u,id,tg):1;
   if(empowered?.legacy && id==='h_quick')addProj(G,u,tg,'arrow',735,{dmg:170*m*u.pow,phys:1});
+  if (u.wl && khWlDo(G, u, id, tg, m)) { ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 术士（combat/warlock.js） */
   if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered,focus)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
   switch (id) {
     case 'w_slash': dealDmg(G, u, tg, 180 * m * focus * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1)); if ((u.flags.sunder || bk==='w_break') && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;

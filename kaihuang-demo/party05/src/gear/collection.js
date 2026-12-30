@@ -159,7 +159,7 @@ function khJournalRate(row) {
 /* 只在点开没有首领来源的普通、优秀装备和任务奖励时才反查对应等级与任务。 */
 function khJournalOrigin(ch,id) {
   const it=ITEM[id]; if(!it)return '';
-  const cls=canUse(ch.cls,it)?ch.cls:CLS_LIST.find(c=>canUse(c,it));
+  const cls=canUse(ch.cls,it)?ch.cls:CLS_ALL.find(c=>canUse(c,it));
   if(!cls)return '';
   const quests=QUEST.filter(q=>qRewardItem({cls},q)===id).map(q=>'任务「'+q.n+'」');
   if(it.q===0)quests.push('初始装备');

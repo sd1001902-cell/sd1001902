@@ -29,6 +29,7 @@
       })
     }
     if(it.q>=2)glow(0,.1,13.7,it.q>3?'255,145,38':it.q>2?'167,105,216':'98,158,208',it.q>2?.4:.28);
+    if(it.setCls==='warlock'&&showWlGear(it,pairs,mix))return true;
     if(it.setTier&&it.at&&!wp&&showSuit4(it,pairs,jewel,mix))return true;
     // 肩甲护腕沿用布、皮、板的剪影。散件和纸娃娃共享襟色与包边色。
     if(k==='shoulder'||k==='wrist'||k==='back'||k==='neck'||code.startsWith('g_trinket2_')){

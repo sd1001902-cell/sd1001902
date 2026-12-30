@@ -20,7 +20,10 @@
     p3:['#6e3386','#edabff','sun/bolt moon/spark flame/eye - skull/fire ghost/clock flame/double cup/ghost - heart/moon -'],
     m1:['#ad3216',gold,'flame/spark heart/fire beads - log/fire flame/crown arrow/fire shoe/comet - sun/crack -'],
     m2:['#1b6194',metal,'crystal/edge snow/ground crystal/crack - icefan flake/clock snow/crack plate/ice - heart/ice -'],
-    m3:['#4b3593','#cfa6ff','bolt/speed orb/curl orb/bolt - bolt/stack zigzag thunder shoe/bolt - heart/bolt -']
+    m3:['#4b3593','#cfa6ff','bolt/speed orb/curl orb/bolt - bolt/stack zigzag thunder shoe/bolt - heart/bolt -'],
+    // 术士两系。折磨紫底绿纹，召唤赭底金纹
+    k1:['#4b2f8a','#b8f27c','heart/poison shield/ghost ghost/plus shoe/speed - fury/stack hour/chain hand/ghost vial/chain ghost/double ghost/crack fury/skull cloud/skull bone/ghost'],
+    k2:['#a4531b','#ffd27c','fang/star heart/shield banner/spark plate/paw - paw/edge hour/paw paw/double jaw/eye seal/crown wing/crown jaw/flare heart/paw horn/sound']
   };
   // 独立的轮廓。强化符画在左右留白处，避免与天赋层数、点数覆盖。
   const motifs={

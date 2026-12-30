@@ -174,7 +174,7 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=khSuitT
   const attrs=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,n])=>KH_GREEN_N[k]+' +'+n).join('　');
   const w=Math.max(410,Math.min(640,LW-SAFE.l-SAFE.r-82));
   const tabs=(KH_TIERS.map(t=>'<button class="'+(tier===t?'sel':'')+'" data-khtier="'+t+'">T'+t+'</button>').join('')+
-    CLS_LIST.map(k=>'<button class="'+(k===cls?'sel':'')+'" data-khclass="'+k+'">'+clsN(k,CH.fac)+'</button>').join('')+
+    CLS_ALL.map(k=>'<button class="'+(k===cls?'sel':'')+'" data-khclass="'+k+'">'+clsN(k,CH.fac)+'</button>').join('')+
     '<button data-khsetmode aria-label="切换团本难度" aria-pressed="'+heroic+'" class="'+(heroic?'sel':'')+'">'+(heroic?'英雄':'普通')+' ⇄</button>');
   const counts=khSuitCounts(CH), specs='<div class="khSSpec">'+TREE[cls].map((t,i)=>'<button class="'+(i===ti?'sel':'')+'" data-khti="'+i+'">'+t.n+'</button>').join('')+'</div>';
   const bonus=specs+khSuitLines(cls,ti,tier).map(b=>'<div class="khSB'+(mine&&ti===khSuitTree(CH,cls)&&counts[tier]>=b.n?' active':'')+'"><b>'+b.n+' 件</b><span><i>'+b.name+'</i>'+b.text+'</span></div>').join('');
@@ -203,7 +203,8 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=khSuitT
 const khExamples={
   warrior:['w_slash','w_bash','w_quake'], paladin:['pl_strike','pl_light','pl_ward'],
   rogue:['r_cut','r_poison','r_exec'], hunter:['h_aim','h_quick','h_rain'],
-  mage:['m_bolt','m_ice','m_meteor'], priest:['p_smite','p_mend','p_prayer']
+  mage:['m_bolt','m_ice','m_meteor'], priest:['p_smite','p_mend','p_prayer'],
+  warlock:['wl_rot','wl_drain','wl_bolt']
 };
 function khDemoFrame(c,look,cls,skill,p){
   const {x,y,s}=KH_FUSION.frame(look,288,280,false);
@@ -235,7 +236,7 @@ function khSetPreview(back,tier,cls,count=6,heroic=false) {
   popup('', '<div class="khSets khPreview" style="width:'+w+'px">'+
     '<div class="khPStage">'+cvs('id="khPModel"',288,280)+'<span>'+notes[count/2]+'</span></div>'+
     '<div class="khPControls"><div class="khPTitle"><b>'+KH_PATTERN[cls][tier-1][0]+'</b><span>'+khSexLabel(CH)+' · 外观预览</span></div>'+
-      group('class',CLS_LIST,cls,c=>clsN(c,fac))+group('tier',KH_TIERS,tier,t=>'T'+t)+group('count',[0,2,4,6],count,n=>stage[n/2])+
+      group('class',CLS_ALL,cls,c=>clsN(c,fac))+group('tier',KH_TIERS,tier,t=>'T'+t)+group('count',[0,2,4,6],count,n=>stage[n/2])+
       '<div class="khPNote">'+ITEM[eq.weapon].n+' · 武器不计套装件数</div>'+
       '<div class="khPShow"><span>演示招式</span>'+examples.map(id=>'<button class="khPDemo" data-khplay="'+id+'">'+SK[id].n+'</button>').join('')+'</div></div></div>',
       [{t:'返回图鉴',fn:()=>{stop();back()}}]);
@@ -274,7 +275,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPTitle{display:flex;align-items:center;justify-content:space-between;color:#c5b697;font-size:12px}
 .khPTitle b{font:700 20px var(--serif);color:#f2dcad;letter-spacing:2px}
 .khPicks{display:grid;gap:5px;grid-template-columns:repeat(3,1fr)}
-.khPicks:nth-child(4){grid-template-columns:repeat(4,1fr)}
+.khPicks:nth-child(2),.khPicks:nth-child(4){grid-template-columns:repeat(4,1fr)}
 .khPicks button,.khPDemo{color:#d4c6ac;background:linear-gradient(#2b251f,#191613);border:1px solid #564938;border-radius:3px;font:600 14px var(--serif);height:36px;touch-action:manipulation}
 .khPNote{font-size:12px;text-align:center;color:#b4a68e}
 .khPShow{display:grid;align-items:center;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;font-size:13px;color:#d8bf92}

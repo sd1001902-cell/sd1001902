@@ -6,7 +6,8 @@ const KH_OR_FX={
   howl:['255,190,92','gold','兽鸣','taunt',12,1.5],gale:['182,236,124','green','游击延长','blink',12,1.5],return:['168,226,204','cyan','折返箭','bow',14,.2],
   shadow:['200,150,255','violet','三影','smash',14,.2],venom:['168,224,92','green','蛊毒','poison',12,4],night:['177,149,255','violet','疾风延长','blink',12,1.5],knife:['240,167,187','red','飞刃','swing',14,.2],
   spirit:['143,240,204','green','化作灵体','holy',14,.2],rise:['190,250,220','green','青莲再生','levelup',14,.2],atone:['255,226,150','gold','钟鸣','heal',12,6],lamp:['200,140,255','violet','魂灯','boom',14,.2],calm:['216,247,234','white','静心','holy',13,1],
-  phoenix:['255,140,60','fire','焚天炎爆','boom',14,.2],spike:['150,215,255','ice','巨型冰刺','ice',14,.2],echo:['135,211,245','ice','小鲲','ice',12,3],orb:['200,160,255','violet','雷球','shock',14,.2],haste:['159,180,255','cyan','读条未断','blink',12,1]
+  phoenix:['255,140,60','fire','焚天炎爆','boom',14,.2],spike:['150,215,255','ice','巨型冰刺','ice',14,.2],echo:['135,211,245','ice','小鲲','ice',12,3],orb:['200,160,255','violet','雷球','shock',14,.2],haste:['159,180,255','cyan','读条未断','blink',12,1],
+  flute:['200,160,255','violet','骨笛','holy',11,8],cauldron:['255,196,120','gold','鼎鸣','clang',12,3],nightpass:['120,245,190','green','引路','shield',12,3]
 };
 // 强调色和音量沿用原来较大的招式，字号单独封顶。
 const KH_OR_EMPHASIS=new Set(['wave','dawn','spirit','rise','phoenix','spike']);

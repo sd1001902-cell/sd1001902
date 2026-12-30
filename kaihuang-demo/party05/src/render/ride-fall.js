@@ -156,6 +156,7 @@ const RQ_SHAFT=(()=>{
       if(u.alive&&u.pet){
         rows.push([i,u,u.pet.x,u.pet.y,true])
       }
+      if(u.alive)for(const b of u.wl?.beasts||[])rows.push([i,u,b.x,b.y,b]);
     }
     rows.sort((a,b)=>a[3]-b[3]);
     for(const [i,u,x,y,pet] of rows){
@@ -170,7 +171,8 @@ const RQ_SHAFT=(()=>{
       const r=rs(u);
       c.save();c.translate(X+(xx-X)*scale,Y+(yy-Y)*scale+dy);
       c.rotate(lean);c.scale(scale,scale);
-      if(pet){
+      if(pet?.k)khWlCanvas.still(c,0,0,u,pet,VIEW.z,{dir:Math.cos(pet.face)>=0?1:-1,t:g.t});
+      else if(pet){
         const p=u.pet;
         drawDy(c,0,0,'tiangou',{s:VIEW.z*.82*(p.sz||1),dir:Math.cos(p.face)>=0?1:-1,t:g.t,walk:p.walk,mv:0,act:'',at:9})
       }else{

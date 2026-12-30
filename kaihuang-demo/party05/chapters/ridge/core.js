@@ -10,7 +10,7 @@ const QFerry=(()=>{
  return {gates,enter}
 })();
 const QL=(()=>{
- const heroNames={hunter:'青禾',warrior:'岩松',priest:'琉璃',rogue:'川影',paladin:'昭宁',mage:'流萤'};
+ const heroNames={hunter:'青禾',warrior:'岩松',priest:'琉璃',rogue:'川影',paladin:'昭宁',mage:'流萤',warlock:'晚烛'};
  const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const current=()=>G?.ridge,zone=()=>current()?.id[0],active=()=>Journey.target();
  const locked=()=>!!current()&&(!G.player.alive||Flight.active||G.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset));

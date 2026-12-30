@@ -25,7 +25,7 @@ function applyInput(G, P, I) {
   if (controlled) {
     // 只补空档。绝不向输入队列塞按键，不抢手动预按，不走按住连放和近战追击。
     if (G.khBasic === true && !requested && !P.queue && !P.cast && !(P.gcd > 0)) {
-      const id = CLS[P.cls].sk[0];
+      const id = khBasicId(P);
       if (khBasicReady(G, P, id, P.target)) castSk(G, P, id, false, true);
     }
     return;
@@ -57,13 +57,15 @@ function unitUpdate(G, u, dt) {
       }
     }
   }
+  if (u.wl && u.alive) khWlUpdate(G, u, dt);      /* 术士的异兽、号令、接回抽魂（combat/warlock.js） */
   if (u.t2 && u.alive) tal2Tick(G, u, dt);      /* 天赋第二层以后每一拍的事（21_tal2.js） */
   for (let i = u.buffs.length - 1; i >= 0; i--) {
     const bf = u.buffs[i];
     if(bf.id==='drain' && bf.khDual!==undefined && !bf.khReady && (bf.by===G.player?.id||khPartyUnit(G,G.byId[bf.by])))khHolyDual(G,u,bf,dt);
     bf.t -= dt;
     if (G.led) G.led.at(bf.by, bf.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
-    if(bf.id==='w_tear'||bf.id==='w_deep'){khWarBleed(G,u,bf,dt);if(!u.alive)return}
+    if(WL_CURSE[bf.id]||bf.id==='wl_husk'){khWlTick(G,u,bf,dt);if(!u.alive)return}
+    else if(bf.id==='w_tear'||bf.id==='w_deep'){khWarBleed(G,u,bf,dt);if(!u.alive)return}
     else if (bf.id==='khIgnite') { khIgniteTick(G,u,bf,dt); if(!u.alive)return }
     else if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true,false,'hot') } }
     else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1, khN: bf.a?.n }); if (!u.alive) return } }
@@ -373,7 +375,7 @@ function setupStage(G, index, travel) {
   }
   if (!travel) {
     const sy = S.fork ? 480 : S.room === 'seal' ? 250 : 230, pos = G.party.length > 5 ? G.party.map((u, i) => [-240 + (i % 5) * 120, sy - 40 + Math.floor(i / 5) * 80]) : [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
-    G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
+    G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.start === 0 ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   }
   if (G.tw && !G.ks) twLevelSpawn(G,S,travel);
   else if (!G.cleared && G.five?.idle) {

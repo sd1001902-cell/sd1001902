@@ -237,7 +237,7 @@ function khFitPreview(wearer,it,slot){
 }
 function khFitTry(it,slot){
   // 试穿只在局部副本替换槽位，跨职业物品换用相符的纸娃娃。
-  const mine=canUse(CH.cls,it),cls=mine?CH.cls:CLS_LIST.find(c=>canUse(c,it))||CH.cls;
+  const mine=canUse(CH.cls,it),cls=mine?CH.cls:CLS_ALL.find(c=>canUse(c,it))||CH.cls;
   // 同类橙装穿在别的格子时，照真换上以后的样子算
   const from=mine&&khOrangeClash(CH,it,slot),plan=from&&khOrangePlan(CH,it.id,slot);
   const eq=mine?{...(plan||CH).eq}:{};

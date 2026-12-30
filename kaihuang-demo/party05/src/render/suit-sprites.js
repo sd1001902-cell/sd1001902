@@ -171,6 +171,7 @@ function khSuSprite(id){
       c.scale(1,.57);line('M-55 -4L-40 -32L-16 -33L-12 -44L26 -37L33 -28L49 -32L55 6L48 16L43 33L4 44L2 37L-22 44L-36 21L-50 24Z','#cab0fa',3.5);
       radial(6,()=>line('M1 -45L6 -54L3 -58',pink,3));break;
   }
+  khWlSuitArt(id,c,path,line,disk,shine);
   khSuArt.set(id,im);
   return im
 }

@@ -109,7 +109,7 @@ function run(){
   for(const mode of modes){
     const ks=mode[2];[raid,heroic]=mode;
     const host=outfitPair('mage',2,1,ks).ch,g=enter(host,ks);
-    for(const cls in TREE)for(const ti of [0,1,2]){
+    for(const cls in TREE)for(const ti of TREE[cls].keys()){
       sample=(raid?raid+(heroic?'英雄':'普通'):ks?'秘境':'五人本')+' '+cls+ti;cases.push(sample);
       let u;
       for(const tier of [1,0,3]){
@@ -149,7 +149,7 @@ function run(){
       }
     }
   }
-  assert.equal(cases.length,out.raid?108:36);
-  assert.equal(checks,out.raid?648:216);
+  assert.equal(cases.length,Object.values(TREE).reduce((n,t)=>n+t.length,0)*(out.raid?6:2));
+  assert.equal(checks,cases.length*6);
   Object.assign(out,{cases:cases.length,checks,failed:Object.keys(counts).length,issues,examples});
 }

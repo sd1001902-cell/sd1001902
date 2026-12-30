@@ -11,7 +11,7 @@ function relic(A,x,y,rotation,scale=1,off=false){
       for(let j=0;j<3;j++)A.X(17-j*16,-19-j*10+spin*7,0,()=>P('M0 -11L3 -2L8 0L2 3L0 10L-2 2L-7 0L-2 -2Z',j===1?'#fff1af':'#baffff',null,0));
     },scale,scale)
   }
-  if(!s||(!s.legend&&!s.u)||s.id.startsWith('set3_')||(off&&!s.off))return false;
+  if(!s||(!s.legend&&!s.u)||wlSetStaffOf(s)||s.id.startsWith('set3_')||(off&&!s.off))return false;
   const c=A.c,fac=s.E?'star':'seal',u=s.u;
   if(s.k==='bow'||s.k==='jiaogong'){
     // 原画握把偏右，羽翼弓另留出羽尖的空间。先按融合版姿势画弓，

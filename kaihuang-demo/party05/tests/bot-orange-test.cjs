@@ -22,11 +22,11 @@ function run(){
   // 一、资格：满级、打完五次满级五人本或秘境，按上场主修给那一系的橙装。不到线、不满级都没有。
   const path={runs:5};check.equal(khCrewProgress({path:{runs:4}}).core,0);check.equal(khCrewProgress({path}).core,1);
   let specs=0;
-  for(const c of CLS_LIST){
+  for(const c of CLS_ALL){
     const high=gear(c,2),low=gear(c,1),green=khGuildStarter({c,n:'样板'+c,r:'human',f:'seal'},40);
     check.ok(khGuildIl(high)>=50,c+' 整身 T2 应到 50，实际 '+khGuildIl(high));
     check.ok(khGuildIl(low)<50&&khGuildIl(green)<50,c+' T1、绿装应低于 50');
-    for(let ti=0;ti<3;ti++){
+    for(let ti=0;ti<TREE[c].length;ti++){
       const id=khBotOrange(c,40,high,ti,path);check.equal(khBotOrange(c,40,high,ti),'');check.equal(khBotOrange(c,40,low,ti,path),id);
       check.equal(id,khOrangeId(c,ti));check.deepEqual(ITEM[id].khOrange,{cls:c,ti});
       check.equal(khBotOrange(c,39,high,ti,path),'');
@@ -40,7 +40,7 @@ function run(){
     check.equal(khBotOrangeTag({n:'样板'+c,c,r:'human',eq:low,sp:1},40),'');
     check.equal(khBotOrangeTag({self:true,c,eq:high,path,sp:1},40),'');
   }
-  check.equal(specs,18);
+  check.equal(specs,20);
   {
     // 自己列出核心、通用两件，队友只有核心
     const me=newChar('seal','human','mage','双橙');me.lv=40;
@@ -158,7 +158,7 @@ function run(){
   khOrPulse(G,me,me,'charge',2);check.equal(G.ev.length,1);
   khOrPulse(G,h0,boss,'howl');check.equal(G.ev[1].u,h0.id);
 
-  console.log('通过 · 18 主修队友橙装资格与名单标记、绑定不改装备记录、换主修与掉档、七种效果由队友触发并各自记账、同主修互不相扰、敌方与竞技场不生效');
+  console.log('通过 · 20 主修队友橙装资格与名单标记、绑定不改装备记录、换主修与掉档、七种效果由队友触发并各自记账、同主修互不相扰、敌方与竞技场不生效');
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];

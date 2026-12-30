@@ -149,7 +149,7 @@
   };
 
   /* —— 一件装备 → 它穿在这个职业、这个阵营的人身上的样子 —— */
-  const WOUT = { warrior: 'war', paladin: 'pal', hunter: 'hun', rogue: 'rog', priest: 'pri', mage: 'mag' }, VIS = { weapon: 1, head: 1, chest: 1, hands: 1, legs: 1, feet: 1, shoulder: 1, back: 1 };
+  const WOUT = { warrior: 'war', paladin: 'pal', hunter: 'hun', rogue: 'rog', priest: 'pri', mage: 'mag', warlock: 'mag' }, VIS = { weapon: 1, head: 1, chest: 1, hands: 1, legs: 1, feet: 1, shoulder: 1, back: 1 };
   const CAPE_E = { w_war: 0, w_hun: 0, w_rog: 0, w_pri: 0, w_pal: 4, e_war: 4, e_pal: 4 };      // 胸甲到几档才带披风（没写的职业不披）
   const BODY = { cloth: ['robe', 'hanfu'], leather: ['leather', 'duanda'], plate: ['plate', 'lamellar'] }, MAT = { robe: 'cloth', hanfu: 'cloth', leather: 'leather', duanda: 'leather', plate: 'plate', lamellar: 'plate', tunic: 'cloth' };
   const WKIND = { staff: ['staff', 'fuchen'], bow: ['bow', 'jiaogong'], dagger: ['dagger', 'dagger'], sword: ['sword', 'dao'], mace: ['hammer', 'gua'] }, WOFF = { dagger: ['dagger', 'dagger'], sword: ['kite', 'round'], mace: ['sun', 'round'] };
@@ -262,6 +262,7 @@
     }
     const L = { B: L0.B, O: I.O, race, cls: I.key, tier: G.hi, G, seed: (key.length * 7 + key.charCodeAt(0)) % 9 };
     if(sex)L.sex=sex;
+    if(cls==='warlock')L.wl=1;
     return LC[key] = L;
   }
   /* 电脑队友的一身：按等级配，名字不同、等级不同，穿的就不同；八级以上带一两件蓝装 */

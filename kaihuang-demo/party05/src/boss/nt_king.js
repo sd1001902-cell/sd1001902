@@ -2,7 +2,7 @@
 (()=>{
   const key=id=>id==='w_execute'?'w_rend':id;
   function stealable(p,id){
-    return id!==CLS[p.cls].sk[0]&&ntCanCount(id)&&SK[id].cd>0&&p.sk.includes(id)
+    return id!==khBasicId(p)&&ntCanCount(id)&&SK[id].cd>0&&p.sk.includes(id)
   }
   function used(g,u,id,basic,n){
     if(u!==g.player||basic)return;
@@ -22,7 +22,7 @@
   function take(g,b,n){
     const p=g.player,gift=n.gift;
     const id=gift?.id||favourite(g,n)||n.recent||(p.sk.includes('r_exec')?'r_exec':p.sk.find(k=>stealable(p,k)))||
-      p.sk.find(k=>k!==CLS[p.cls].sk[0]&&ntCanCount(k));
+      p.sk.find(k=>k!==khBasicId(p)&&ntCanCount(k));
     if(!id){n.next=g.t+18;return}
     bpRound(g);
     n.gift=null;n.ready=false;n.next=g.t+(b.hp*2<=b.hpMax?18:24);

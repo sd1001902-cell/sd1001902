@@ -144,6 +144,7 @@ function khCheckImport(save,repair=false){
       spent[r.tree]+=r.points;
     }
     need(talSpent(ch)<=talPoints(ch.lv),'天赋点数超出角色等级');
+    if(ch.cls==='warlock')need(TREE.warlock.every((_,i)=>khEnhSpent(ch,i)<=KH_ENH_MAX)&&ranks.filter(r=>r.min>=TAL_NEED[TAL_DEEP]).every((r,i,a)=>r.tree===a[0].tree),'术士强化或深层天赋超出上限');
     if(ch.khMain!==undefined)need(int(ch.khMain,0,2)&&spent[ch.khMain]>=5,'主修记录异常');
     if(ch.barSet!==undefined)need(ch.barSet===0||ch.barSet===1&&obj(ch.otherBar),'技能方案异常');
     const known=knownSkills(ch);
@@ -439,13 +440,13 @@ function khCheckImport(save,repair=false){
     }
     const mate=m=>obj(m)&&name(m.n)&&!reserved(m.n)&&own(CLS,m.c)&&own(RACE,m.r);
     if(ch.crew!==undefined)need(list(ch.crew)&&ch.crew.every(mate),'固定队成员异常');
-    if(ch.meetStone)for(const [k,a] of Object.entries(ch.meetStone))if(/^\d+_\d+$/.test(k))need(list(a,10)&&a.every(m=>m===null||mate(m)&&int(m.sp,0,2)),'集合石队伍异常');
+    if(ch.meetStone)for(const [k,a] of Object.entries(ch.meetStone))if(/^\d+_\d+$/.test(k))need(list(a,10)&&a.every(m=>m===null||mate(m)&&int(m.sp,0,TREE[m.c].length-1)),'集合石队伍异常');
     if(ch.meetStone){
       const a=ch.meetStone;
       need(a.pickKS===undefined||int(a.pickKS,0,1),'秘境阵容选择异常');
       for(const key of ['ks_0','ks_1'])if(a[key]!==undefined){
         const b=a[key];
-        need(list(b,5)&&b.length===5&&b.every(m=>m===null||mate(m)&&int(m.sp,0,2)&&FAC[ch.fac].races.includes(m.r)
+        need(list(b,5)&&b.length===5&&b.every(m=>m===null||mate(m)&&int(m.sp,0,TREE[m.c].length-1)&&FAC[ch.fac].races.includes(m.r)
           &&(m.id===undefined||int(m.id,0,1000000))),'秘境固定队异常');
       }
     }
@@ -481,6 +482,31 @@ function khSerialize(save){
   })};
   if(Array.isArray(save.soc?.P))copy.soc={...save.soc,P:save.soc.P.map(p=>p?.kit?{...p,kit:light(p.kit)}:p)};
   return JSON.stringify(copy);
+}
+/* 术士的天赋读档时重新核对：每项不超上限，三项强化合计最多 8 点，第三层起只留一系，总点数不超等级。
+   多出来的点退回去，由天赋页提示重点。技能栏跟着当前那一系原位对换。六个老职业不走这里。 */
+function khWlRepair(c){
+  const own=Object.entries(c.tal).filter(([id])=>TAL[id]?.cls==='warlock');
+  if(Object.keys(c.tal).some(id=>TAL[id]&&TAL[id].cls!=='warlock'))c.tal=Object.fromEntries(Object.entries(c.tal).filter(([id])=>TAL[id]?.cls==='warlock'||!TAL[id]));
+  const rows=own.map(([id,n])=>({id,t:TAL[id],n:Number.isSafeInteger(n)&&n>0?Math.min(n,TAL[id].max):0})).sort((a,b)=>talNeed(a.t)-talNeed(b.t));
+  const deep=[0,0],spent=[0,0],enh=[0,0],tal={};
+  for(const {t,n} of rows)if((t.row||0)>=TAL_DEEP)deep[t.tree]+=n;
+  const keep=deep[0]&&deep[1]?([0,1].includes(c.khMain)?c.khMain:deep[1]>deep[0]?1:0):deep[1]?1:0;
+  let left=Number.isSafeInteger(c.lv)?talPoints(clamp(c.lv,1,LV_CAP)):0;
+  for(const {id,t,n} of rows){
+    if((t.row||0)>=TAL_DEEP&&t.tree!==keep||spent[t.tree]<talNeed(t))continue;
+    const k=Math.min(n,left,t.enh?KH_ENH_MAX-enh[t.tree]:n);
+    if(k<1)continue;
+    tal[id]=k;spent[t.tree]+=k;left-=k;if(t.enh)enh[t.tree]+=k;
+  }
+  if(own.length!==Object.keys(tal).length||own.some(([id,n])=>tal[id]!==n)){
+    for(const [id,n] of Object.entries(c.tal))if(!TAL[id])tal[id]=n;      // 认不出的编号留给后面的通用步骤记进遗失物
+    c.tal=tal;c.talBack=(Number(c.talBack)||0)+Math.max(0,own.reduce((s,[,n])=>s+(Number.isSafeInteger(n)&&n>0?n:0),0)-spent[0]-spent[1]);
+    if(!c.talBack)delete c.talBack;
+  }
+  if(c.khMain!==undefined&&!(spent[c.khMain]>=5))delete c.khMain;
+  if(c.otherBar!==undefined&&!Array.isArray(c.otherBar?.bar)){delete c.otherBar;c.barSet=0}
+  eachSkillBar(c,khWlBar);
 }
 // 仅迁移已知旧字段，绝不替换角色身份、财物或猜测同名物品。丢失的内容连同原路径、数量保留。
 function khRepair(save){
@@ -537,6 +563,7 @@ function khRepair(save){
     plain(c,'name');plain(c.guild,'n');chat(c.guild?.log);
     const valid=map(c.tal)&&Object.hasOwn(CLS,c.cls);
     let adjusted=false;
+    if(valid&&c.cls==='warlock')khWlRepair(c);
     if(valid)for(const [id,n] of Object.entries(c.tal)){
       if(!Number.isSafeInteger(n)||n<1)continue;
       if(!Object.hasOwn(TAL,id)){lost(path+'.tal',id,n);delete c.tal[id];adjusted=true}

@@ -18,7 +18,7 @@
 /* @include combat/fight-log.js */
 let LED_G = null;      /* 现在在跑的那一局（addBuff 没有 G，从这里拿） */
 /* 持续伤害的「本家」技能：会这一招的人挂上的这种减益，不管是哪一招、哪个天赋续上的，都算这一招（毒算淬毒……）；不会这一招的按挂它的那一招算 */
-const LED_HOME = { poison: 'r_poison', bleed: 'h_bite', sear: 'p_smite', pyro: 'm_pyro', drain: 'p_drain' };
+const LED_HOME = { poison: 'r_poison', bleed: 'h_bite', sear: 'p_smite', pyro: 'm_pyro', drain: 'p_drain', wl_rot: 'wl_rot', wl_pain: 'wl_pain', wl_soul: 'wl_soul', wl_husk: 'wl_husk' };
 function ledNew() { return { m: {}, cu: 0, ck: '', at(u, k) { this.cu = u || 0; this.ck = k || 'tal' } } }
 function ledOf(L, id) { return L.m[id] || (L.m[id] = { d: {}, h: {}, sd: 0, sh: 0, ab: 0 }) }
 const ledHero = u => !!(u && u.cls && CLS[u.cls]);

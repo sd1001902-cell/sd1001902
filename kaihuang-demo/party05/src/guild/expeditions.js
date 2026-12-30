@@ -57,7 +57,8 @@ function khAutoUnit(W,row,lead,dg){
   const power=T.pow*(.78+.31*rank)*(1+.6*crit)*(1+T.sec.haste);
   const dmg=role==='tank'?274:role==='heal'?79:({
     warrior:[0,663,672],paladin:[0,0,616],priest:[0,0,714],
-    rogue:[812,810,797],hunter:[795,789,810],mage:[806,824,799]
+    rogue:[812,810,797],hunter:[795,789,810],mage:[806,824,799],
+    warlock:[800,800]      // 首版初值，未调。目前只有玩家亲自请来的术士会用到
   })[c][tree];
   const healing=c==='paladin'?466:tree===1?709:723;
   return {i:p.i,max,hp:max,armor,role,avoid,dmg:0,heal:0,reserve:0,taken:T.sec.taken,phys:T.sec.phys,

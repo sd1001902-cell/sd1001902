@@ -9,6 +9,8 @@
    挂进旧流程（每处单独一行）：70_main.js enterDungeon → crewApply；onDown → missMeterTap、crewTap；40_render.js drainEvents → crewEvents、render → drawSays；
    50_hud.js drawMeter 开头 → drawMissMeter；60_ui.js showResult 开头 → crewAfterRun。 */
 const CREW_ROLE = { warrior: 'tank', paladin: 'tank', priest: 'heal', mage: 'dps', hunter: 'dps', rogue: 'dps' }, CREW_CLS = { tank: ['warrior', 'paladin'], heal: ['priest'], dps: ['mage', 'hunter', 'rogue'] };
+/* 术士能当队友，但不参与世界居民按职责抽职业（social/world.js 列的是可枚举的键），免得老玩家认识的人变职业。 */
+Object.defineProperty(CREW_ROLE,'warlock',{value:'dps'});
 const CREW_REP_COL = { '很稳': '#7fe08a', '靠谱': '#b8d890', '偶尔失误': '#c8bfa8', '经常犯错': '#e0806a' };
 /* 这一趟的评价：每 5 分钟的失误分（吃机制 1、漏打断 1.5、倒下 2.5、发呆 0.5、抢开怪 1） */
 const CREW_V = [{ k: 'good', n: '很稳', col: '#7fe08a', max: 1.5 }, { k: 'ok', n: '偶尔失误', col: '#d8cfbd', max: 5 }, { k: 'bad', n: '老犯错', col: '#ff8a70', max: 1e9 }];      /* 门槛跟 test/skill.js 的 V 对上 */
@@ -60,7 +62,7 @@ function recruitPool(role, lv, n, o) {
   }
   const R = o.rnd || Math.random;
   for(const p of SAVE.soc?.P||[])used.add(p.n);
-  for (let k = 0; out.length < n && k < 60; k++) { const cls = o.cls || CREW_CLS[role][Math.floor(R() * CREW_CLS[role].length)], m = crewPerson(crewName(R, used), cls); out.push({m,lv}) }
+  for (let k = 0; out.length < n && k < 60; k++) { const list = o.all && role === 'dps' ? [...CREW_CLS.dps, 'warlock'] : CREW_CLS[role], cls = o.cls || list[Math.floor(R() * list.length)], m = crewPerson(crewName(R, used), cls); out.push({m,lv}) }
   for (const c of out) { c.il=khGuildOutfit(c.m,lv).il; const M = (CH.crewMem || {})[c.m.n]; c.rep = crewRep(c.m); c.tag = M && M.k ? ['被你踢过' + (M.k > 1 ? ' ×' + M.k : ''), 'k'] : c.m.src === 'guild' ? ['公会' + (c.m.guild ? ' · ' + c.m.guild : ''), 'g'] : c.m.src === 'world' ? ['世界频道', ''] : M && M.n ? ['一起打过 ' + M.n + ' 次', ''] : ['路人', ''] }
   return out;
 }
@@ -352,7 +354,7 @@ function openCrewCard(u) {
 }
 /* 招人：三四张牌，点一个他就来；「换一批」再抽 */
 function openRecruit(u, role) {
-  const ex = G.party.map(q => q.name).concat(u.name), list = recruitPool(role, G.dg.lv, 4, { ex });
+  const ex = G.party.map(q => q.name).concat(u.name), list = recruitPool(role, G.dg.lv, 4, { ex, all: 1 });      // 自己挑的名单里才有术士，自动补位仍是老职业
   const h = '<div class="zrs' + (G.raid ? ' zraid' : '') + '">' + list.map((c, i) => { const m = c.m, q = { cls: m.c, race: m.r, fac: CH.fac, lv: c.lv, name: m.n }, col = CREW_REP_COL[c.rep] || '#c8bfa8';
     return '<button class="zr" data-i="' + i + '">' + cvs(crewLook(q) + ' data-bust="1"', 84, 84) + '<b>' + esc(m.n) + '</b><span><i class="role r-' + CREW_ROLE[m.c] + '">' + (typeof botSpecN === 'function' ? botSpecN(m.c, m.n) + '·' : '') + clsN(m.c, CH.fac) + '</i>' + c.lv + ' 级</span><span>' + cvs('data-ui="il"', 14) + '装等 ' + c.il + '</span><em class="zv" style="color:' + col + ';border-color:' + col + '66">' + c.rep + '</em><i class="ztag ' + c.tag[1] + '">' + esc(c.tag[0]) + '</i>' + (G.raid ? '<small>' + esc(crewRaidProfile(m, crewBossFocus(G))) + '</small>' : '') + '</button>' }).join('') + '</div>';
   const actions = [{ t: '换一批', fn: () => openRecruit(u, role) }];

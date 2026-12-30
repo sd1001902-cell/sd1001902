@@ -58,7 +58,8 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .opt.fc b{position:absolute;left:8px;top:25px;font:700 17px var(--serif);letter-spacing:3px;text-shadow:0 1px 4px #000,0 0 8px #000}
 .opt.fc b small{font:11px var(--serif);letter-spacing:1px;color:#d8cfbd;margin-left:8px}
 .opt.fc span{display:block;padding:3px 8px 0}
-#ccls{flex:1;max-height:139px}
+#ccls{flex:1;max-height:139px;gap:4px}
+#ccls canvas{max-width:100%;height:auto!important}
 .opt.pc{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0 4px}
 .opt.pc b{font:700 13.5px var(--serif);color:#e8dcc0;letter-spacing:1px;line-height:1.2}
 .opt.pc .role{font-style:normal;font-size:11px;padding:2px 5px;margin-top:2px}
@@ -79,7 +80,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .khSexPick i{position:absolute;top:5px;left:7px;color:#edd9a4;font:700 14px var(--serif)}
 .khSexPick canvas{border:1px solid #534839;border-radius:4px;background:#201c18}
 .cnm{display:flex;align-items:baseline;gap:8px}.cnm b{color:#e8d8ac;font:700 15px var(--serif);letter-spacing:2px}.cnm span{color:#8a8272}
-.csk{display:flex;gap:2px;margin-top:4px}.csk span{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.csk i{font-style:normal;font-size:11px;color:#a89f8c;white-space:nowrap}
+.csk{display:flex;gap:2px;margin-top:4px}.csk span{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.csk i{font-style:normal;font-size:11px;color:#a89f8c;white-space:nowrap}.csk i.two{width:2.1em;line-height:1.1;white-space:normal;text-align:center}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;align-items:center}
 /* —— 主城 —— */
 #ctop{display:flex;align-items:center;gap:12px;padding:9px 2px 0;font-size:12.5px;text-shadow:0 1px 3px #000}

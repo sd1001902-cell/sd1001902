@@ -39,7 +39,7 @@ function simulate(opt){
     }
     assert(khMainSet(ch,ti));
     const tier=+key[1],at=CLS[cls].at,armor={cloth:0,leather:1,plate:2}[at],suffix=['','2','3'][armor];
-    const weapon={warrior:'sword',paladin:'mace',hunter:'bow',rogue:'dagger',mage:'staff',priest:'staff'}[cls];
+    const weapon={warrior:'sword',paladin:'mace',hunter:'bow',rogue:'dagger',mage:'staff',priest:'staff',warlock:'staff'}[cls];
     const pieces=[
       {weapon:'tg3_'+weapon,head:'tg3_head'+suffix,shoulder:'k6_tg_jiufeng_shoulder_'+armor,chest:'tg1_chest'+suffix,
         hands:'tg2_hands'+suffix,legs:'tg2_legs'+suffix,feet:'tg1_feet'+suffix,neck:'k6_tg_dashe_neck_0',back:'k6_tg_longchi_back_0',

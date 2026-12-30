@@ -61,13 +61,14 @@ const DawnStory=d=>{
   }
   const skills={
     warrior:'拉开几步，用冲锋拦住它',paladin:'站稳，用圣疗恢复生命',priest:'用愈合照顾受伤的人',
-    mage:'边退边用冰刺减速',hunter:'移动时也能速射',rogue:'淬毒后接撕裂'
+    mage:'边退边用冰刺减速',hunter:'移动时也能速射',rogue:'淬毒后接撕裂',warlock:'先挂咒再抽魂，躲开时咒照样烧'
   };
   const clue=(k,str,t=4,force=false)=>{
     if(s.muted||(!force&&s.tips[k]))return;
     s.tips[k]=1;guideText=str;guideUntil=d.t+t;
   };
   const guided=()=>!s.muted;
+  if(ch.cls==='warlock')Object.defineProperty(skills,'warlock',{get:()=>khWlTi(ch)?'站远读摄魂弹，满七魄就下号令':'先挂咒再抽魂，躲开时咒照样烧'});
   function guide(on=true){s.muted=!on;s.tips={};guideText='';guideUntil=0;idle=0;travel=0;d.save()}
   function award(xp,gold=0,item='',pot=0,source='星落之晨'){
     const notes=[];
@@ -846,7 +847,7 @@ const DawnStory=d=>{
       return mainAction()!==false
     }
     if(id==='demo'){
-      const q=task(),tips={1:'点中附近的小兽，走到射程内。基础自动会反复使用第一招。',3:skills[ch.cls],8:'等灰鬃伏低，在它扑出前横移离开爪印。等嗥叫结束，点选小狼先打。',9:'靠近亮着的木头，等山膏低头时再横移。让它撞开木头；直接打倒它也可以。',12:'走到黄色机关前，等瞄准线指向机关再往旁边走。矿壳和铁锁都能这样打开。',14:'从营地侧面绕行，直接点拉断绳索。',16:'等蓝色水线退到桥下，出现可放绳梯的提示再点。'};
+      const q=task(),tips={1:'点中附近的小兽，走到射程内。基础自动会反复使用'+(ch.cls==='warlock'?'「'+SK[khBasicId(ch)].n+'」':'第一招')+'。',3:skills[ch.cls],8:'等灰鬃伏低，在它扑出前横移离开爪印。等嗥叫结束，点选小狼先打。',9:'靠近亮着的木头，等山膏低头时再横移。让它撞开木头；直接打倒它也可以。',12:'走到黄色机关前，等瞄准线指向机关再往旁边走。矿壳和铁锁都能这样打开。',14:'从营地侧面绕行，直接点拉断绳索。',16:'等蓝色水线退到桥下，出现可放绳梯的提示再点。'};
       d.dialog('旅伴的提示',tips[s.i]||q.desc,[['标出位置',()=>{(s.demo||(s.demo={}))[s.i]=1;d.walk(q.zone,q.at)}]]);
       return true
     }

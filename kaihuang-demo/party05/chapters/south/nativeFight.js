@@ -61,7 +61,7 @@ function PineFight(d,g,K) {
   function stats(){
     const lv=P.lv;
     refresh(player);g.bar=d.ch.bar;
-    if(P.lv>lv){P.hp=P.hpMax;if(CLS[P.cls].res.n!=='怒气')P.res=P.resMax}
+    if(P.lv>lv){P.hp=P.hpMax;if(CLS[P.cls].res.start!==0)P.res=P.resMax}
     d.p.hp=P.hp;d.p.max=P.hpMax
   }
   function untarget(h) {

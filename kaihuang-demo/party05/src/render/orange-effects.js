@@ -58,6 +58,7 @@ const khOrWarning=g=>!!(g.zones?.length||g.boss?.bc||g.bossU?.some(b=>b.alive&&b
 /* @include render/orange-guard.js */
 /* @include render/orange-hunt.js */
 /* @include render/orange-marks.js */
+/* @include render/orange-warlock.js */
 const khOrCanvas=(()=>{
   const shots=[],plumes=[],MAX=8;
   let scene,stage,core,com,layer,low,flown,soul=0,pace=900;

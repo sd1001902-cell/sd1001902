@@ -45,6 +45,12 @@ const ARENA = {
       vs: { warrior: { paladin: 1.03, hunter: .93, rogue: 1.31, priest: .98, mage: 1.02 }, paladin: { warrior: .96, hunter: .94, rogue: 1.05, priest: 1.27, mage: 1.13 }, hunter: { warrior: 1.19, paladin: 1.07, rogue: .96, priest: 1.09, mage: .89 }, rogue: { warrior: .74, paladin: .95, hunter: 1.01, priest: 1.12, mage: .99 }, priest: { warrior: .96, paladin: .8, hunter: .95, rogue: .88, mage: .98 }, mage: { warrior: 1.02, paladin: .9, hunter: 1.07, rogue: 1.02, priest: 1.04 } } },
   },
 };
+/* 术士：首版初值，未细调。只跑过每级几百场电脑对打，把两系的总胜率拉到一半上下，术士数值再改就要重跑。
+   克制只写了战士、圣骑士两行，其余不写就是 1。电脑对手暂时不出术士。 */
+for (const [lv, tree] of [[10, [.7, .72]], [20, [.74, .6]], [30, [.88, .75]], [40, [.94, .79]]]) {
+  const B = ARENA.band[lv]; B.hp.warlock = 1.36; B.tree.warlock = tree; B.vs.warlock = { warrior: 1.09, paladin: .94 }; B.vs.warrior.warlock = .92; B.vs.paladin.warlock = 1.06;
+}
+ARENA.heal.warlock = 1;
 /* 对手的四档：反应时间、会不会打断、会不会躲、出手的间隔、发呆的几率、数值。前几场容易，之后越来越强 */
 const ARENA_AI = [
   { n: '新手', lvl: 0, intrP: .3, intrT: [.8, 1.4], dodgeP: .4, dodgeT: [.8, 1.5], defT: [.7, 1.6], gap: [.3, .9], idleP: .12, idle: [.8, 1.8], kite: .3, trapSee: .15, statK: .82, talK: .45 },
@@ -67,7 +73,7 @@ const aFoe = (G, u) => u === G.arena.a ? G.arena.b : G.arena.a;
 function arenaSheet(ps) { const o = Object.assign({}, ps); o.sk = ps.sk.slice(0, SK_SLOTS); o.sk.push(''); o.pot = 0; o.hpMax = Math.round(ps.hpMax * ARENA.hpK * arenaHpK(ps)); return o }
 /* 按三系投的点数加权（ps.atw = [点数, 点数, 点数]），权数 =（比投得最少的那一系多出来的点数）的三次方——主修的那一系说了算：
    10、20 级一般只点一系（9 / 0 / 0、19 / 0 / 0），就是那一系的数；30 级 22 / 7 / 0 几乎全是主修的；40 级 22 / 9 / 8 几乎全是主修 */
-const arenaMix = (T, w) => { if (!w) return (T[0] + T[1] + T[2]) / 3; const m = Math.min(w[0], w[1], w[2]), cu = v => (v - m) * (v - m) * (v - m), a = cu(w[0]), b = cu(w[1]), c = cu(w[2]), n = a + b + c; return n > 0 ? (T[0] * a + T[1] * b + T[2] * c) / n : (T[0] + T[1] + T[2]) / 3 };
+const arenaMix = (T, w) => { if (T.length === 2) { const m = w ? Math.min(w[0], w[1]) : 0, a = w ? (w[0] - m) ** 3 : 0, b = w ? (w[1] - m) ** 3 : 0; return a + b > 0 ? (T[0] * a + T[1] * b) / (a + b) : (T[0] + T[1]) / 2 } if (!w) return (T[0] + T[1] + T[2]) / 3; const m = Math.min(w[0], w[1], w[2]), cu = v => (v - m) * (v - m) * (v - m), a = cu(w[0]), b = cu(w[1]), c = cu(w[2]), n = a + b + c; return n > 0 ? (T[0] * a + T[1] * b + T[2] * c) / n : (T[0] + T[1] + T[2]) / 3 };
 const arenaLvT = lv => { const L = Object.keys(ARENA.band).map(Number).sort((a, b) => a - b); if (lv <= L[0]) return [L[0], L[0], 0]; for (let i = 1; i < L.length; i++) if (lv <= L[i]) return [L[i - 1], L[i], (lv - L[i - 1]) / (L[i] - L[i - 1])]; return [L[L.length - 1], L[L.length - 1], 0] };      // 夹在哪两套之间、后一套占多少
 const arenaBandK = (lv, f) => { const [a, b, t] = arenaLvT(lv), B = ARENA.band; return lerp(f(B[a]), f(B[b]), t) };
 const arenaHpK = ps => arenaBandK(ps.lv, A => A.hp[ps.cls] || 1);
@@ -124,6 +130,7 @@ function arenaDmg(G, src, tg, amt, o) {
   if (src && src !== tg) amt *= heroMul(G, src, tg, o) * (src.aK || 1) * (src.aV || 1);      // 天赋的各种加成 × 竞技场的天赋系数 × 职业对职业的系数
   if (G.t2on) { amt = tal2Taken(G, src, tg, amt, o); if (!(amt > 0)) return 0 }      /* 天赋第二层以后的减伤（21_tal2.js） */
   if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                   // 圣盾
+  if (tg.wl) amt *= khWlTaken(tg);                                                                                                          // 术士护身
   if (hasBuff(tg, 'bell')) amt *= .4;                                                                                                       // 金钟
   if (o.melee && src && src !== tg && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; arenaDmg(G, tg, src, amt, { nocrit: 1 }) }          // 盾反：减半，弹回去
   if (o.melee && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                         // 闪避
@@ -139,7 +146,7 @@ function arenaDmg(G, src, tg, amt, o) {
   if(src?.sec?.leech&&d>0&&src!==tg)khLeech(G,src,Math.min(d,tg.hp+d));
   if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
-  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0 });
+  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0, wl: src?.wl ? khWlMark(o) : undefined });
   if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后（21_tal2.js） */
   if (tg.hp <= 0) arenaKill(G, tg);
   return crit ? -d - 1 : d;
@@ -218,6 +225,7 @@ function arenaDef(G, u, f, d) {
     case 'priest': if ((hp < .5 || big) && has('p_bell')) return 'p_bell'; if (hp < .7 && has('p_bloom') && u.gcd <= 0 && !u.cast) return 'p_bloom'; break;
     case 'mage': if (hit && u.gcd <= 0 && !u.cast) { if (has('m_freeze') && !(f.rtI > 0)) return 'm_freeze'; if (has('m_ring') && !(f.rtI > 0)) return 'm_ring' } if (hit && f.stun <= 0 && !hasBuff(f, 'root') && has('m_blink')) return 'm_blink'; break;
     case 'hunter': if (fm && d < 150 && u.gcd <= 0 && !u.cast && !(f.rtI > 0) && has('h_trap') && !G.traps.some(t => t.by === u.id)) return 'h_trap'; if (hit && f.stun <= 0 && !hasBuff(f, 'root') && has('h_roll')) return 'h_roll'; break;
+    case 'warlock': if ((hp < .7 || big) && u.shield <= 0 && has('wl_shell')) return 'wl_shell'; break;
     case 'rogue': if (hit && hp < .85 && has('r_evade')) return 'r_evade'; break;
   }
   return '';
@@ -334,7 +342,8 @@ const arenaGold = (ch, tier) => Math.round((8 + ch.lv) * (1 + .25 * tier)) + Mat
 function arenaBuild(ch, tree, pts) {
   const T = TREE[ch.cls]; pts = Math.min(pts, talPoints(ch.lv)); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); let n = 0;
   const add = id => { if (n >= pts || !talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; n++; return true };
-  for (let k = 0; k < 3; k++) for (const t of T[(tree + k) % 3].t) for (let i = 0; i < t.max; i++) add(t.id);
+  for (let k = 0; k < T.length; k++) for (const t of T[(tree + k) % T.length].t) for (let i = 0; i < t.max; i++) add(t.id);
+  if (ch.cls === 'warlock') return khWlBar(ch);      // 术士两系各一套技能，天赋技能有自己的格子
   lvLearn(ch);      /* 随等级学的输出技能（战士裂锋）先占挑衅的位置，天赋技能再按原来的顺序放：这样冲锋、盾击留着，副系的技能让出来（13_talents.js） */
   const D = ARENA_DROP[ch.cls];
   for (const id in ch.tal) { const t = TAL[id]; if (!t.learn || ch.bar.indexOf(t.learn) >= 0) continue; let j = -1; for (const x of D.first.concat([t.rep], D.then)) if (j < 0 && !(D.keep && D.keep(ch) === x)) j = ch.bar.indexOf(x); if (j >= 0) ch.bar[j] = t.learn }
@@ -345,7 +354,7 @@ function arenaBuild(ch, tree, pts) {
 function arenaFoe(ch, rnd, opt) {
   opt = opt || {}; const rec = arenaRec(ch), tier = opt.tier !== undefined ? opt.tier : arenaTier(ch), D = ARENA_AI[tier], me = charStats(ch,true);
   const fac = ch.fac === 'seal' ? 'star' : 'seal', races = FAC[fac].races, pick = a => a[Math.floor(rnd() * a.length)];
-  const cls = opt.cls || pick(CLS_LIST), race = opt.race || pick(races), tree = opt.tree !== undefined ? opt.tree : Math.floor(rnd() * 3), o = newChar(fac, race, cls, opt.name || pick(ARENA_NAME[fac])); o.lv = ch.lv;
+  const cls = opt.cls || pick(CLS_LIST), race = opt.race || pick(races), tree = opt.tree !== undefined ? opt.tree : Math.floor(rnd() * TREE[cls].length), o = newChar(fac, race, cls, opt.name || pick(ARENA_NAME[fac])); o.lv = ch.lv;
   for (const s of SLOTS) { const id = s === 'trinket' ? (ch.lv >= 9 ? 'g_trk_2' : ch.lv >= 4 ? 'g_trk_1' : '') : greenFor(cls, s, tierOf(ch.lv)); if (id && ITEM[id]) o.eq[s] = id }
   arenaBuild(o, tree, Math.floor(talPoints(o.lv) * D.talK + .5));
   const ps=arenaFoeStats(me,o,tier,rec.s);

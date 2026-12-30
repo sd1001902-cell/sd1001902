@@ -173,7 +173,7 @@ const W2S = (wx, wy) => [(wx - CAM.x) * VIEW.z + LW / 2 + CAM.sx, (wy - CAM.y) *
 /* @include render/suit-effects.js */
 /* @include render/skill-trails.js */
 /* @include render/orange-effects.js */
-function fxReset() { khReleaseMateTiles(); khPilotHeroDrop(); khOrCanvas.clear(); khSuCanvas.clear(); VIEW.z=.9; FX.parts.length = FX.texts.length = FX.decals.length = FX.rings.length = FX.beams.length = FX.feed.length = 0; FX.shake = FX.flash = 0; FX.banner = FX.toast = null; FX.hint = {}; RS.clear(); LIGHTS.length = 0; CAM.sx = CAM.sy = 0; FX.jolt = -1; FX.nextJolt = FX.wave = 0; ANQ.zk.clear(); ANQ.fx.length = ANQ.tall.length = 0 }
+function fxReset() { khReleaseMateTiles(); khPilotHeroDrop(); khOrCanvas.clear(); khSuCanvas.clear(); khWlCanvas.clear(); VIEW.z=.9; FX.parts.length = FX.texts.length = FX.decals.length = FX.rings.length = FX.beams.length = FX.feed.length = 0; FX.shake = FX.flash = 0; FX.banner = FX.toast = null; FX.hint = {}; RS.clear(); LIGHTS.length = 0; CAM.sx = CAM.sy = 0; FX.jolt = -1; FX.nextJolt = FX.wave = 0; ANQ.zk.clear(); ANQ.fx.length = ANQ.tall.length = 0 }
 function part(o) { if (FX.parts.length >= (FX.low ? 160 : 420)) return; const p = Object.assign({ z: 0, vx: 0, vy: 0, vz: 0, g: 0, life: .5, r: 3, c: 'white', drag: 0 }, o); p.max = p.life; p.add = !!GLOW[p.c]; FX.parts.push(p) }
 function burst(x, y, z, n, c, sp, r, life, up) { if (FX.low) n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (.35 + Math.random() * .65); part({ x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, vz: (up || 0) * (.4 + Math.random() * .8), g: up ? 260 : 0, life: life * (.6 + Math.random() * .6), r: r * (.6 + Math.random() * .7), c, drag: 2.2 }) } }
 function ftext(x, y, z, s, col, size, o) {
@@ -203,7 +203,7 @@ function khFxAnchor(u,al=1,height=34,emit=false){
   if(emit){
     // 施法者的亮点在左掌，弓、锤和近战动作伸向前手。
     const dir=r.dir||(Math.cos(u.face||0)>=0?1:-1);
-    dx=dir*(u.cls==='mage'?-21:u.cls==='priest'?-18:u.cls==='hunter'?21:16);
+    dx=dir*(u.cls==='mage'||u.cls==='warlock'?-21:u.cls==='priest'?-18:u.cls==='hunter'?21:16);
   }
   return [x+seat+dx*s,y,rise+height*s]
 }
@@ -259,7 +259,7 @@ function utop(u) {
   return (kind === 'human' ? 74 : 36) * (scale || 1) * khBossSize(u);
 }
 const khFxEnabled = () => typeof khImpactOn !== 'function' || khImpactOn();
-const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1] };
+const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1], wlTick:['','#dcc2ff',14,1], wlSide:['','#a893c8',11,1] };
 const KH_POISON_TEXT='#a4ff56';
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
   // 短时间同类数字合并，毒伤和物理伤害分开，暴击单列，保留第一次的起点和寿命。
@@ -271,7 +271,7 @@ function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, com
   const size=Math.min(36,sz+(lit?2:0)+Math.round(4.5*weight));
   // 多人战斗吃紧时只延长普通跳字的累加窗口，暴击、强化和定时命中保持原节奏。
   const group = compact && !lit && !showAt;
-  const until = allyHeal ? (group ? .50 : .38) : kind === 'heal' ? (group ? .34 : .20) : group && kind === 'hit' ? .30 : .14;
+  const until = kind === 'wlSide' ? .7 : kind === 'wlTick' ? .24 : allyHeal ? (group ? .50 : .38) : kind === 'heal' ? (group ? .34 : .20) : group && kind === 'hit' ? .30 : .14;
   for (let i = a.length-1; i >= 0; i--) {
     const f = a[i];
     if (f.uid !== u.id || f.type !== kind || f.poison!==poison || !!f.boost!==!!lit || f.showAt!==showAt) continue;
@@ -363,9 +363,15 @@ function drainEvents(G) {
     case 'dmg': {
       const t = G.byId[e.t]; if (!t) break;
       const mine = e.s === me, total = e.v + (e.abs || 0);
+      if (e.wl && total > 0) {
+        // 术士：诅咒的小跳另外合并，也不让怪跟着一直抖。异兽溅到旁边的也算小跳
+        if (e.wl.startsWith('order:')) khWlCanvas.strike(G,e,t);
+        if (mine && (e.wl.startsWith('wl_') || t.id !== P.target)) { khWlText(G,t,e,total,compact); if (t !== P) break }
+        else if (!mine && e.wl.startsWith('wl_') && t !== P) break;
+      }
       if (mine && total > 0) {
         khNumber(t,e.crit?'crit':'hit',total,false,e.khTint,P.pow,beats?.get(e),e.khPoisonText,compact);
-        if (FX.impact && e.v > 0) khContact(G,t,e);
+        if (FX.impact && e.v > 0 && (!e.wl || e.wl.startsWith('order:'))) khContact(G,t,e);
       }
       if (t === P) {
         if (e.v > 0) khNumber(t,e.av ? 'avoid' : 'loss',e.v);
@@ -399,6 +405,7 @@ function drainEvents(G) {
       const u = G.byId[e.u], t = G.byId[e.t], mine = e.u === me, v = mine ? 1 : .32; if (!u) break;
       khArmCue(G,u,e.id,t);
       if(mine)khBladeTrail(G,e.id,t);
+      if(khWlCanvas.cast(G,u,t,e.id,mine,v))break;
       if(mine&&u.khSu&&e.id==='pl_light')khSuCanvas.skill(G,u,t,e.id);
       // 天赋已在实际落点发出专属效果。别在施法者脚下再画原技能的范围。
       const f=u.flags||{};
@@ -435,6 +442,7 @@ function drainEvents(G) {
         case 'r_evade': sfx('blink', v * .7); ring(u.x, u.y, 30, 12, .3, '192,208,224', 3); break;
       }
     } break;
+    case 'wlPeel': case 'wlSpread': case 'wlSummon': case 'wlGone': case 'wlOrder': case 'wlSlam': khWlCanvas.event(G,e); break;
     case 'pierce': khPierceTrail(G,e); break;
     case 'chain': {
       // 九婴的九首连啼也叫 chain，只有玩家技能事件携带实际跳跃顺序。
@@ -542,7 +550,7 @@ function drainEvents(G) {
       sfx('roar', 1); break;
     case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
-    case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id==='w_execute'?'w_rend':e.id, t: NOW } } break;
+    case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', nocurse: '目标身上没有你的咒', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id==='w_execute'?'w_rend':e.id, t: NOW } } break;
   }
   for (const e of G.ev) mech4Events(G, e);      /* 第三个小副本的事件（45_mech4.js）：放在大 switch 后面，它的大字压过前面的 */
   for (const e of G.ev) mech5Events(G, e);      /* 第四个小副本的事件（45_mech5.js）：放在大 switch 后面，它的大字压过前面的 */
@@ -906,6 +914,7 @@ function render(G, al) {
       khTrailBolt(c,p,x,y-h*Z,ang,Z,true)
     }
   }
+  khWlCanvas.ground(c,G,al,Z,t);      // 术士的咒印、裂地（render/warlock.js）
   tal2Ground(c, G, t);      /* 天赋第二层以后铺在地上的：圣泉、灵木、北冥、火遁的火（42_tal2fx.js） */
   if (G.kind === 'dungeon') drawMech(c, G, t);
   if (G.kind === 'arena') drawArena(c, G, t);      // 竞技场：对手铺在地上的东西描红（65_arena.js）
@@ -943,6 +952,7 @@ function render(G, al) {
   if (P.alive&&!rqQuiet(G)) { const [X, Y] = W2S(pxw, pyw), rr = (P.r + 7) * Z, col = inDanger ? '255,70,50' : '255,214,120', pu = inDanger ? .5 + .5 * Math.sin(t * 18) : 0; c.fillStyle = 'rgba(' + col + ',' + (.14 + pu * .2) + ')'; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(' + col + ',.98)'; c.lineWidth = 2.2 + pu * 1.5; c.stroke(); for (const u of G.party) if (hasBuff(u, 'burn') && u.alive) { const [x2, y2] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al)); c.strokeStyle = 'rgba(255,150,60,.7)'; c.lineWidth = 1.4; c.setLineDash([3, 4]); c.beginPath(); c.ellipse(x2, y2, (u.r + 2) * Z, (u.r + 2) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) } }
   // 按远近排着画：景物、人、怪、飞行物
   for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.pillars) if (vis(p.x,p.y,200)) list.push([p.y, 5, p]); for (const u of G.party) if (u.pet && u.alive && vis(u.pet.x,u.pet.y,110)) list.push([u.pet.y, 6, u]); for (const p of G.proj) if (vis(p.x,p.y,p.k === 'meteor' ? 420 : 150)) list.push([p.y + 4, 2, p]);
+  khWlCanvas.list(G,list,al,vis);      // 术士的异兽和生魂。竞技场、战场的对手也在这里
   if(G.dgId==='night')ntDistrictCast(G,list,vis);
   else if(G.khLand)khLandProps(G,list,vis);
   anList(list);      /* 攻击动作里立着的特效（晶刺、水柱、落羽）和打在人身上的（咬、爪痕），跟人一起按远近排（41_anim.js） */
@@ -957,6 +967,7 @@ function render(G, al) {
       khArtRead.foot(c,o,k===6,al,Z);
       if(k===1)rs(o).khReadTime=t
     }
+    if(k===66){khWlCanvas.actor(c,G,o,al,Z,t);continue}
     if(k===41){rqProp(c,G,o,Z);continue}
     if(k===38){khLandProp(c,G,o,Z);continue}
     if(k===37){ntDrawCitizen(c,G,o,Z,t);continue}
@@ -1015,6 +1026,7 @@ function render(G, al) {
   if(G.crown&&crownSiege.active(G))crownSiege.paint(c,G,G.byId[G.crownClimb.id],true);
   khSuCanvas.front(c,G,Z);
   khOrCanvas.front(c,G,Z);
+  khWlCanvas.front(c,G,al,Z,t);
   if(!trailUnder)khSkillTrails(c,G,Z,al,false);
   if(P.cls==='warrior')khWarCutDraw(c,G,al);
   if (G.kind === 'dungeon') drawMechTop(c, G, t);

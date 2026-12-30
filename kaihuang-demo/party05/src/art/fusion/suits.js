@@ -38,6 +38,7 @@ function suitFeather(A,x,y,a,w,h,mid,shade,light){
   },w,h)
 }
 function suitBack(A){
+  if(A.wl)return wlSuitBack(A);
   const {role:r,mantle:n,P,G,X,E,L,time:t,look,riding,move,rank,low}=A;
   const key=r+n,full=rank===6,wear=A.specialCape&&!look.ksCape;
   const {mid,dark,trim,gem,metal,mix}=suitPaint(A,'back',n);
@@ -259,6 +260,7 @@ function suitBack(A){
   A.part('')
 }
 function suitPauldrons(A,x,y){
+  if(A.wl)return wlSuitPauldrons(A,x,y);
   const {role,form,P,E,L,X,rank,low}=A,n=form.shoulder,k=role+n;
   const {mid,dark,trim,metal,gem,mix}=suitPaint(A,'shoulder',n);
   const lit=rank===6,scale=A.race==='dwarf'?1.04:1;
@@ -322,6 +324,7 @@ function suitPauldrons(A,x,y){
 }
 // 在 features 的局部坐标下画头饰。中心眼线约 y=7，上部作轮廓，下部留出发梢与耳缘。
 function suitCrown(A,jewel){
+  if(A.wl)return wlSuitCrown(A,jewel);
   const {X,L,P,E,role:r,form,low,rank}=A,n=form.head,key=r+n;
   const {mid,dark,trim,gem,mix,metal}=suitPaint(A,'head',n);
   const band='M-50 -21Q-12 -52 18 -36L36 -43 51 -19 25 -26 15 -17 5 -28Q-17 -34 -50 -8Z';

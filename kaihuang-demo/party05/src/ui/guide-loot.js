@@ -18,7 +18,7 @@ function khMapLootHtml(g,id){
   const mine=r=>!!khCatalogMount(r.id)||canUse(ch.cls,ITEM[r.id]);
   function card(r){
     const it=khCatalogItem(r.id), m=khCatalogMount(r.id);
-    const view=mine(r)?ch:{...ch,cls:it.setCls||CLS_LIST.find(c=>canUse(c,it))||ch.cls,tal:{}};
+    const view=mine(r)?ch:{...ch,cls:it.setCls||CLS_ALL.find(c=>canUse(c,it))||ch.cls,tal:{}};
     const icon=cvs((m?'data-kml-ride':'data-it')+'="'+esc(r.id)+'"',32);
     const slot=({ring:'戒指',trinket:'饰品'})[it.slot]||SLOT_N[it.slot];
     const type=m?(m.team&&r.p!==1?'全团掷点':'个人')+'坐骑':

@@ -10,11 +10,13 @@ const flourishes={
   storm:['m_chain','m_storm','m_counter'],
   mend:['p_mend','p_ward','p_prayer','p_bloom','p_hot','p_pray','p_purify','p_bell','pl_light','pl_dawn','pl_corona'],
   cross:['r_exec','r_stab','r_flurry'],venom:['r_poison','r_kick'],
-  radiant:['p_smite','pl_strike','pl_hammer','pl_judge','pl_ray']
+  radiant:['p_smite','pl_strike','pl_hammer','pl_judge','pl_ray'],
+  curse:['wl_rot','wl_pain','wl_soul','wl_drain','wl_plague','wl_hush','wl_frenzy'],
+  beast:['wl_order','wl_zheng','wl_bifang','wl_pounce','wl_king']
 };
 const accents={
   guard:'#9cceec',ground:'#f1ab62',veil:'#aaa4ed',aim:'#ace4ca',rain:'#cce0a5',device:'#e3c289',
-  frost:'#8bdfff',ember:'#ff8c43',storm:'#b697ff',mend:'#9fefd5',cross:'#e7a6c2',venom:'#a6e576',radiant:'#ffe095'
+  frost:'#8bdfff',ember:'#ff8c43',storm:'#b697ff',mend:'#9fefd5',cross:'#e7a6c2',venom:'#a6e576',radiant:'#ffe095',curse:'#a4ee9c',beast:'#ffb867'
 };
 const gestureName=Object.create(null);
 for(const name of Object.keys(flourishes))for(const id of flourishes[name])gestureName[id]=name;
@@ -199,7 +201,7 @@ function followThrough(A){
   }
   if(full&&!low){
     X(mode==='mend'||mode==='guard'?-87:113,-91-20*v,0,()=>{
-      P(badges[role],pale,ink,1.6);
+      P(badges[A.wl?'warlock':role],pale,ink,1.6);
       L('M-17 0L-11 4M12 -4L18 0',ink,2.5)
     },.91*weight);
   }

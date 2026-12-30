@@ -48,7 +48,8 @@ const badges={
   hunter:'M5 -10Q-4 -2 1 4Q5 8 11 3Q4 14 -6 8Q-14 -3 -4 -9Z',
   rogue:'M9 -11L6 -1L2 0L3 2L-5 7L-9 11L-6 2L-9 3L-5 -6Z',
   priest:'M0 -11Q7 -6 3 0L11 -4Q10 6 0 10Q-9 6 -11 -4L-3 0Q-7 -6 0 -11Z',
-  mage:'M-10 -6L-2 -4L0 -12L3 -4L10 -6L5 1L9 7L2 5L0 12L-3 5L-10 7L-5 0Z'
+  mage:'M-10 -6L-2 -4L0 -12L3 -4L10 -6L5 1L9 7L2 5L0 12L-3 5L-10 7L-5 0Z',
+  warlock:'M0 -12Q9 -10 8 -1Q8 4 5 6L6 11L2 8L0 12L-2 8L-6 11L-5 6Q-8 4 -8 -1Q-9 -10 0 -12Z'
 };
 function regalia(A,hx,hy){
   const {P,L,E,G,X,role,thread:s,rank,tier,low}=A;
@@ -65,11 +66,11 @@ function regalia(A,hx,hy){
     if(rank===6){
       P('M-16 -5L-7 -13L9 -12L16 -3L11 9L0 16L-12 9Z',s.c2,ink,3.6);
       L('M-13 -5L-6 -11L8 -10L13 -3L9 7L0 13L-10 8Z',trim,2.1);
-      P(badges[role],s.c4,trim,1.1);
+      P(badges[A.wl?'warlock':role],s.c4,trim,1.1);
       if(A.flare>.01){
         A.c.save();A.c.globalAlpha*=A.flare;
         L(edges[tier],s.c4,3.2);
-        P(badges[role],'#fff6db',s.c4,1.2);A.c.restore()
+        P(badges[A.wl?'warlock':role],'#fff6db',s.c4,1.2);A.c.restore()
       }
     }else{
       P('M-11 -7L-3 -12L10 -6L9 5L-2 12L-11 5Z',s.c2,ink,2.3);

@@ -55,7 +55,7 @@ function check(){
   // 六职业十八主修，分别验证无橙、单核心和双满阶，以及从双橙换回无橙的重绑。
   const g=newDungeon(charStats(player),'night',45119,{heroic:true,from:0,done:[]});
   let bindings=0;
-  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
+  for(const cls of CLS_ALL)for(let ti=0;ti<TREE[cls].length;ti++){
     const who={...member,c:cls},eq=heroic(outfit('T3',cls,ti));
     const u=mkHero(g,{...botSheet(cls,40,'seal',who.n),race:'human'},g.player.x,g.player.y,false);
     for(const [core,common] of [[0,0],[1,0],[3,3],[0,0]]){
@@ -76,8 +76,8 @@ function check(){
       bindings++;
     }
   }
-  assert.equal(bindings,72);
-  console.log('通过 · 换装不赠橙、不升阶；旧进度、五人、秘境、三团及 72 组核心与通用橙装实穿对照');
+  assert.equal(bindings,80);
+  console.log('通过 · 换装不赠橙、不升阶；旧进度、五人、秘境、三团及 80 组核心与通用橙装实穿对照');
 }
 const disk=new Map(),node={querySelectorAll(){return []},classList:{add(){},remove(){}}};
 let seed=455;const math=Object.create(Math);math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);

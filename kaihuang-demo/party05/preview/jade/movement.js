@@ -90,7 +90,7 @@ function jadeAdvance(g,u,e){
  }
  // 起手只走真实技能。近战距离不够或没有资源时继续接近，交给接触判定。
  if(u.gcd>0)return;
- const result=castSk(g,u,CLS[u.cls].sk[0],false);
+ const result=castSk(g,u,khOpenId(u),false);
  if(result==='ok'||u.cast){
    q.aim=q.autoAim=null;
    q.retryAt=g.t+1.25;

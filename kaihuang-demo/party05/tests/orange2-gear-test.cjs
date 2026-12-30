@@ -1,6 +1,6 @@
 'use strict';
 // node tests/orange2-gear-test.cjs [index.html]。双橙的装备规则：核心、通用各穿一件，替换、双槽、换装方案、换主修，
-// 通用橙装自动发放，24 件升阶与回滚，两件同时推进试炼，非法存档拒收，旧存档照读，界面文字。只用内存存档和临时角色，不测战斗效果。
+// 通用橙装自动发放，27 件升阶与回滚，两件同时推进试炼，非法存档拒收，旧存档照读，界面文字。只用内存存档和临时角色，不测战斗效果。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
@@ -10,7 +10,7 @@ async function run(){
   loadGame();SND_ON=false;sfx=khChime=()=>{};
   const told=[];toast=s=>{told.push(s)};feed=s=>{told.push(s)};
   const copy=v=>JSON.parse(JSON.stringify(v)),clean=copy(SAVE);
-  const cores=cls=>[0,1,2].map(ti=>khOrangeId(cls,ti)),stat=ch=>charStats(ch).flags;
+  const cores=cls=>TREE[cls].map((_,ti)=>khOrangeId(cls,ti)),stat=ch=>charStats(ch).flags;
   // 三系各点五点，主修随时能换
   function hero(cls,ti=0,lv=40){
     const ch=newChar('seal','human',cls,'双橙'+cls);ch.lv=lv;ch.khFinds={};
@@ -25,9 +25,9 @@ async function run(){
   const reload=()=>{check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));loadGame();return CH};
   const good=()=>khCheckImport(JSON.parse(khSerialize(SAVE)));
 
-  // 一、24 件：每个职业三件核心加一件通用，部位互不相撞，都有三阶，条件一样
-  check.equal(Object.keys(KH_ORANGE_UP).length,24);
-  for(const cls of CLS_LIST){
+  // 一、27 件：每个职业三件核心加一件通用，部位互不相撞，都有三阶，条件一样
+  check.equal(Object.keys(KH_ORANGE_UP).length,27);
+  for(const cls of CLS_ALL){
     const com=ITEM[khOrangeComId(cls)];
     check.deepEqual(com.khOrange,{cls,common:1});check.equal(com.setCls,cls);
     check.ok(!cores(cls).some(id=>ITEM[id].slot===com.slot),cls+' 通用和核心的部位相撞');
@@ -38,7 +38,7 @@ async function run(){
   }
 
   // 二、两件同穿，都生效；通用不挑主修，竞技属性照旧走 charStats
-  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
+  for(const cls of CLS_ALL)for(let ti=0;ti<TREE[cls].length;ti++){
     const ch=hero(cls,ti),core=khOrangeId(cls,ti),com=khOrangeComId(cls);
     ch.bag=[com,core];
     check.ok(equip(ch,1)&&equip(ch,0),cls+ti+' 应能同时穿两件');
@@ -46,7 +46,7 @@ async function run(){
     const f=stat(ch);
     check.equal(f.khOrange,cls+ti);check.equal(f.khOrT,1);check.equal(f.khOrCom,cls);check.equal(f.khOrComT,1);
     check.equal(khOrActive(ch),core);check.equal(khOrActive(ch,true),com);
-    check.ok(khMainSet(ch,(ti+1)%3));
+    check.ok(khMainSet(ch,(ti+1)%TREE[cls].length));
     check.equal(stat(ch).khOrange,undefined);check.equal(stat(ch).khOrCom,cls,'换主修不影响通用');
     ch.lv=39;check.equal(stat(ch).khOrCom,undefined,'39 级都不生效');ch.lv=40;
     fresh(ch);good();
@@ -93,7 +93,7 @@ async function run(){
     check.equal(SLOTS.filter(s=>ITEM[ch.eq[s]]?.khOrange).length,1);check.deepEqual(ch.bag,[old]);
     fresh(ch);good();
     const bad=JSON.parse(khSerialize(SAVE));bad.chars[0].eq={trinket:old,trinket2:next};
-    check.throws(()=>khCheckImport(bad),/栏位/);
+    check.throws(()=>khCheckImport(bad),/栏位|单件/);
   }
   // 同一格直接替换
   {
@@ -114,19 +114,19 @@ async function run(){
   }
 
   // 六、换主修：核心跟着换，通用留着。没有对应的、没穿核心的、背包放不下的都不动
-  for(const cls of CLS_LIST){
+  for(const cls of CLS_ALL){
     const ch=hero(cls,0),com=khOrangeComId(cls);
     ch.eq={[ITEM[cores(cls)[0]].slot]:cores(cls)[0],[ITEM[com].slot]:com};ch.bag=cores(cls).slice(1);
-    for(const ti of [1,2,0,2]){
+    for(const ti of cores(cls).length>2?[1,2,0,2]:[1,0,1]){
       check.ok(khMainSet(ch,ti));
       check.deepEqual(khOrangeFollow(ch),{id:khOrangeId(cls,ti)});
       check.equal(khOrActive(ch),khOrangeId(cls,ti));check.equal(khOrActive(ch,true),com);
-      check.equal(ch.bag.length,2);check.equal(khOrangeFollow(ch),null,'已经对上就不再动');
+      check.equal(ch.bag.length,cores(cls).length-1);check.equal(khOrangeFollow(ch),null,'已经对上就不再动');
     }
     fresh(ch);good();
-    ch.bag=[];check.ok(khMainSet(ch,1));const was=JSON.stringify(ch);
+    ch.bag=[];check.ok(khMainSet(ch,cores(cls).length>2?1:0));const was=JSON.stringify(ch);
     check.equal(khOrangeFollow(ch),null);check.equal(JSON.stringify(ch),was,'背包里没有对应的那件');
-    ch.bag=[khOrangeWorn(ch).id,khOrangeId(cls,1)];delete ch.eq[khOrangeWorn(ch).slot];
+    ch.bag=[khOrangeWorn(ch).id,khOrangeId(cls,khSpec(ch).ti)];delete ch.eq[khOrangeWorn(ch).slot];
     check.equal(khOrangeFollow(ch),null,'没穿核心的不代穿');
   }
   {
@@ -164,7 +164,7 @@ async function run(){
     // 一套方案里不能有两件核心
     ch.khFits[2].eq={back:'khor_mage_0',neck:'khor_mage_1'};const was=JSON.stringify(ch);
     check.ok(!khFitApply(ch,2).ok);check.equal(JSON.stringify(ch),was);
-    check.throws(good,/栏位/);
+    check.throws(good,/栏位|单件/);
   }
   for(const make of [khMidWarriorPreset,khHunterPreset,khPaladinPreset,khLowPaladinPreset,khRoguePreset]){
     SAVE=copy(clean);CH=null;G=null;
@@ -181,17 +181,17 @@ async function run(){
   }
 
   // 八、通用橙装自动给：读档、刚拿到核心都检查，手上有就不再给
-  for(const cls of CLS_LIST){
+  for(const cls of CLS_ALL){
     const com=khOrangeComId(cls),ch=fresh(hero(cls,0));
     reload();check.ok(!hasItem(CH,com)&&!CH.khOrNew,'没有核心就没有');check.equal(khOrangeNews(CH),'');
-    CH.bag.push(cores(cls)[2]);
+    CH.bag.push(cores(cls).at(-1));
     for(let i=0;i<3;i++){reload();check.equal(CH.bag.filter(id=>id===com).length,1);check.equal(CH.khOrNew,1)}
     check.equal(CH.khFinds[com].source,'拥有核心橙装后自动获得');
     check.ok(khOrangeNews(CH).includes(ITEM[com].n));check.equal(khOrangeNews(CH),'','只提示一次');
     // 以前卖掉过的，首获记录还在，补发一件；卖掉的核心也能再掉
     CH.bag.splice(CH.bag.indexOf(com),1);
     for(let i=0;i<2;i++){reload();check.equal(CH.bag.filter(id=>id===com).length,1)}
-    khOrangeNews(CH);const sold=cores(cls)[2];CH.bag.splice(CH.bag.indexOf(sold),1);CH.khFinds[sold]={at:1};
+    khOrangeNews(CH);const sold=cores(cls).at(-1);CH.bag.splice(CH.bag.indexOf(sold),1);CH.khFinds[sold]={at:1};
     for(const id of cores(cls))if(id!==sold&&!hasItem(CH,id))CH.bag.push(id);
     check.equal(khOrangePick(CH),sold);CH.bag.push(sold);check.equal(khOrangePick(CH),'','三件都在手上才换碎片');
     // 核心早就不在手里，首获记录还在，也算拥有过
@@ -232,7 +232,7 @@ async function run(){
     check.equal(CH.bag.filter(id=>id==='khor_common_hunter').length,1);good();
   }
   // 橙装不能卖也不能分解：背包、满包时的战利品页、整理页都一样，按钮灰着并写明原因。卖了就再也不掉，所以一件都不放行
-  for(const cls of CLS_LIST)for(const id of [...cores(cls),khOrangeComId(cls)]){
+  for(const cls of CLS_ALL)for(const id of [...cores(cls),khOrangeComId(cls)]){
     const ch=fresh(hero(cls,0));ch.bag=[id,id];ch.gold=7;
     check.equal(sellAt(ch,0,true),0);check.equal(sellAt(ch,0),0);sellJunk(ch);
     check.ok(!isJunk(ch,id)&&!khSpareRows(ch).length);
@@ -279,8 +279,8 @@ async function run(){
     check.deepEqual(ch.eq,{neck:'khor_common_warrior',ring:'khor_warrior_2'});check.deepEqual(ch.bag,['khor_warrior_1']);good();
   }
 
-  // 九、24 件都能升到三阶。没穿、条件不够、碎片不够、写盘失败都不扣东西
-  for(const cls of CLS_LIST){
+  // 九、27 件都能升到三阶。没穿、条件不够、碎片不够、写盘失败都不扣东西
+  for(const cls of CLS_ALL){
     const com=khOrangeComId(cls);
     for(const id of [...cores(cls),com]){
       const it=ITEM[id],common=!!it.khOrange.common,ch=fresh(hero(cls,common?1:it.khOrange.ti));
@@ -293,7 +293,7 @@ async function run(){
       check.ok(!khOrAscend(ch,id,1,()=>false));check.ok(!khOrAscend(ch,id,1,()=>{throw Error('写入失败')}));
       check.equal(ch.khShards,34);check.ok(!ch.khOrT);
       const eq=ch.eq;ch.eq={};check.ok(!khOrAscend(ch,id,1,saveGame),'没穿着');ch.eq=eq;
-      if(!common){check.ok(khMainSet(ch,(it.khOrange.ti+1)%3));check.ok(!khOrAscend(ch,id,1,saveGame),'主修不对');check.ok(khMainSet(ch,it.khOrange.ti))}
+      if(!common){check.ok(khMainSet(ch,(it.khOrange.ti+1)%TREE[cls].length));check.ok(!khOrAscend(ch,id,1,saveGame),'主修不对');check.ok(khMainSet(ch,it.khOrange.ti))}
       check.ok(khOrAscend(ch,id,1,saveGame));check.equal(ch.khShards,24);check.equal(rank(),2);
       check.ok(!khOrAscend(ch,id,1,saveGame)&&!khOrAscend(ch,id,2,saveGame));
       khOrTrial(ch,10,false,flags());check.ok(!khOrAscend(ch,id,2,saveGame),'还差英雄尾王');
@@ -353,13 +353,13 @@ async function run(){
     ch.khFinds={khor_common_paladin:{at:0}};ch.khWish=['khor_common_paladin'];ch.khOrNew=1;
     const base=khSerialize(SAVE);khCheckImport(JSON.parse(base));
     const bad=(fn,why)=>{const s=JSON.parse(base);fn(s.chars[0]);check.throws(()=>khCheckImport(s),why)};
-    bad(c=>{c.eq.wrist='khor_paladin_0'},/栏位/);                      // 两件核心，不同部位
-    bad(c=>{c.eq.trinket2='khor_paladin_1'},/栏位/);                   // 两件核心，双槽
-    bad(c=>{c.eq.trinket2='khor_paladin_2'},/栏位/);                   // 同一件穿两格
-    bad(c=>{c.khFits[0].eq.wrist='khor_paladin_0'},/栏位/);            // 换装方案里两件核心
+    bad(c=>{c.eq.wrist='khor_paladin_0'},/栏位|单件/);                      // 两件核心，不同部位
+    bad(c=>{c.eq.trinket2='khor_paladin_1'},/栏位|单件/);                   // 两件核心，双槽
+    bad(c=>{c.eq.trinket2='khor_paladin_2'},/栏位|单件/);                   // 同一件穿两格
+    bad(c=>{c.khFits[0].eq.wrist='khor_paladin_0'},/栏位|单件/);            // 换装方案里两件核心
     bad(c=>{c.eq.back='khor_common_hunter'},/栏位|职业/);              // 别的职业的通用
     bad(c=>{c.eq.back='khor_warrior_0'},/栏位|职业/);                  // 别的职业的核心
-    bad(c=>{c.eq.neck='khor_common_paladin'},/栏位/);                  // 部位不对
+    bad(c=>{c.eq.neck='khor_common_paladin'},/栏位|单件/);                  // 部位不对
     bad(c=>{c.lv=39;c.tal={}},/./);                                    // 不满级不能穿
     bad(c=>{c.khOrT.khor_common_paladin=4},/阶位/);bad(c=>{c.khOrT.khor_paladin_0=0},/阶位/);bad(c=>{c.khOrT.khor_paladin_0=1.5},/阶位/);
     bad(c=>{c.khOrT.khor_common_mage=2},/阶位/);bad(c=>{c.khOrT.khor_mage_0=2},/阶位/);bad(c=>{c.khOrT.nt_dragon_neck=2},/阶位/);
@@ -407,7 +407,7 @@ async function run(){
     const list={querySelector:()=>null},root={isConnected:true,querySelectorAll:()=>[],querySelector:q=>q==='.jList'?list:null};
     const query=document.querySelector;document.querySelector=q=>q==='#pbody .khJ'?root:query.call(document,q);
     popup=(_,body)=>{html=body;seen.push(body)};
-    for(const cls of CLS_LIST){
+    for(const cls of CLS_ALL){
       const ch=fresh(hero(cls,1)),com=khOrangeComId(cls),core=khOrangeId(cls,1);
       ch.eq={[ITEM[core].slot]:core,[ITEM[com].slot]:com};khCollectSync(ch);ch.khOrT={[core]:2};ch.khShards=12;
       for(const id of [...cores(cls),com]){
@@ -424,7 +424,7 @@ async function run(){
       check.ok(info.includes('核心橙装')&&info.includes(' · 二阶')&&info.includes(KH_ORANGE_UP[core][2].d)&&info.includes('升三阶'));
       check.ok(khGearInfo(ch,ITEM[com]).includes('通用橙装'));
       check.ok(line.includes(ITEM[core].n)&&line.includes(ITEM[com].n)&&!line.includes('未生效'));
-      check.ok(khMainSet(ch,2));check.ok(khOrangeSummary(ch).includes('未生效'));check.ok(khMainSet(ch,1));
+      check.ok(khMainSet(ch,TREE[cls].length>2?2:0));check.ok(khOrangeSummary(ch).includes('未生效'));check.ok(khMainSet(ch,1));
       // 集合石里自己的一行
       const tag=khBotOrangeTag({self:true,c:cls},40);check.ok(tag.includes(ITEM[core].n)&&tag.includes(ITEM[com].n));
       // 替换说明和提醒
@@ -440,7 +440,7 @@ async function run(){
     document.querySelector=query;
   }
   // 六职业三阶都有小像，没穿的通用橙不显示
-  for(const cls of CLS_LIST){
+  for(const cls of CLS_ALL){
     const ch=hero(cls,1),id=khOrangeId(cls,1);ch.eq={[ITEM[id].slot]:id};ch.khOrT={[id]:3,[khOrangeComId(cls)]:3};
     let drawn=0;const real=khOrCompanion;khOrCompanion=()=>{drawn++};
     khOrCity(null,ch,0,0,1,0,1,false);khOrCompanion=real;
@@ -459,5 +459,5 @@ const context={check,console,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+run.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:120000});
-context.result.then(()=>console.log('通过 · 双橙装备：两件同穿、替换与补格、双槽、换装方案与主修预设、换主修、通用橙装自动发放、24 件升阶与回滚、两件同时推进试炼、非法存档拒收、旧存档照读、图鉴与衣橱文字'))
+context.result.then(()=>console.log('通过 · 双橙装备：两件同穿、替换与补格、双槽、换装方案与主修预设、换主修、通用橙装自动发放、27 件升阶与回滚、两件同时推进试炼、非法存档拒收、旧存档照读、图鉴与衣橱文字'))
   .catch(e=>{console.error(e);process.exitCode=1});

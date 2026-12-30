@@ -70,7 +70,8 @@ function khJourneyTip(ch,p,s) {
     priest:'先看首领读条，团伤到来前给全队留出抬血的时间。',
     mage:'先走出脚下的危险区，站稳再读条。',
     hunter:'提前找好退路，跑位时注意别引来另一群怪。',
-    rogue:'别只盯着伤害，看到关键读条记得留打断。'
+    rogue:'别只盯着伤害，看到关键读条记得留打断。',
+    warlock:'先把该挂的咒挂齐，要躲就放心走。看到关键读条，记得按禁咒。'
   };
   const advanced=['看预警先找安全落点，下一招来了再走就晚了。','分摊时朝队友靠，散开时给身旁的人留路。','进本前先定分工，出了岔子喊队友补位。'];
   return s.classes%2===1?tips[who]:advanced[(s.classes/2-1)%advanced.length];

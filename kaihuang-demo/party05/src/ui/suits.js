@@ -16,7 +16,8 @@ const KH_SU_FX={
   veil:['170,235,255','cyan','天幕','shield',190],
   banner:['200,140,255','violet','招魂幡','holy',100],soul:['200,140,255','violet','','',34],
   embers:['255,175,80','gold','余烬','fire',95],wings:['255,130,60','red','燎原','fire',110],spark:['255,140,70','red','','',26],
-  dragons:['150,225,255','cyan','冰夷','ice',150],drum:['205,170,255','violet','','shock',180]
+  dragons:['150,225,255','cyan','冰夷','ice',150],drum:['205,170,255','violet','','shock',180],
+  lampghost:['92,245,184','green','灯鬼','holy',60],abyss:['176,150,255','violet','深渊','growl',60]
 };
 function khSuFX(g,e){
   const row=KH_SU_FX[e.kind];if(!row||khSuCanvas.pulse(g,e))return;

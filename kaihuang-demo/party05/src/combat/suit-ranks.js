@@ -2,6 +2,7 @@
 const KH_V2_MOTIF={
   warrior:['gate','pillar','demon'],rogue:['kill','hydra','debt'],
   mage:['wings','dragons','drum'],hunter:['sun','herd','miasma'],
+  warlock:['lampghost','abyss'],
   priest:['baize','veil','banner'],paladin:['lamp','dawn','sunwheel']
 };
 function khSuPulse(g,u,t,kind,extra){

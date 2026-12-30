@@ -20,7 +20,7 @@ function khSuState(u){
 }
 function khV2Call(g,u,method,...args){
   if(g.khOrBusy||!khSuOn(g,u))return;
-  const impl=(u.cls==='warrior'||u.cls==='rogue')?KH_V2_MELEE:(u.cls==='mage'||u.cls==='hunter')?KH_V2_RANGED:KH_V2_HOLY;
+  const impl=(u.cls==='warrior'||u.cls==='rogue')?KH_V2_MELEE:(u.cls==='mage'||u.cls==='hunter')?KH_V2_RANGED:u.cls==='warlock'?KH_V2_WARLOCK:KH_V2_HOLY;
   return impl[method]?.(g,u,khSuState(u),...args)
 }
 function khV2Cost(g,u,id,c,a){

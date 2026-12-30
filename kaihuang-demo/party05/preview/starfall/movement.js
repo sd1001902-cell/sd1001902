@@ -222,7 +222,7 @@ twGuide=function(g,u){
    if(dist(u,e)>range+e.r||!twFree(g,...plane(u),...to)){
      twMove(g,u,...to,10);return
    }
-   if(!u.cast&&u.gcd<=0)castSk(g,u,CLS[u.cls].sk[0],false);
+   if(!u.cast&&u.gcd<=0)castSk(g,u,khOpenId(u),false);
    if(u.cast)q.aim=null;
    return
  }

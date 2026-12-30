@@ -1,5 +1,5 @@
 const QL=(()=>{
- const heroNames={hunter:'青禾',warrior:'岩松',priest:'琉璃',rogue:'川影',paladin:'昭宁',mage:'流萤'};
+ const heroNames={hunter:'青禾',warrior:'岩松',priest:'琉璃',rogue:'川影',paladin:'昭宁',mage:'流萤',warlock:'晚烛'};
  const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const fresh=(fac='seal',cls='hunter')=>({fac,cls,id:'bridge',done:{},visits:{},mates:false,mode:1,flags:{},main:0,part:0,wild:{},track:'',extras:{},depths:{},xpSlots:[],clock:0});
  let state=fresh(), owner=null;

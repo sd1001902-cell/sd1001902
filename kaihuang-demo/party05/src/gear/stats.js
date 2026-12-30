@@ -1,7 +1,7 @@
 // 装等仅作装备信息。实战只取真实属性，不按装等、跨代件数或橙装组合再乘倍率。
 /* 装备面板和战斗共用一份换算。只在角色变化时汇总，不在帧循环中查装备表。 */
 function khMainName(cls,role){
-  if(role==='heal'||cls==='priest'||cls==='mage')return '智力';
+  if(role==='heal'||cls==='priest'||cls==='mage'||cls==='warlock')return '智力';
   return cls==='rogue'||cls==='hunter'?'敏捷':'力量'
 }
 // 绿字品质跟随实物的两条属性顺序。换主修可改变属性名，不能重掷或交换两条品质。
@@ -161,7 +161,7 @@ function khStatSheet(ch){
     '<b>'+KH_GREEN_N[k]+'</b><span class="dim">+'+(s.rating[k]||0)+'</span><b class="ok">'+pct(khRatingGain(k,s.rating[k]))+'</b><span style="color:#bbb197">'+help[k]+'</span></div>');
   const w=s.weapon;
   let weapon='';
-  if(w)weapon=CLS[ch.cls].auto?'普攻间隔 '+(w.iv*s.speed).toFixed(2)+' 秒　基础伤害 '+w.min+'–'+w.max:'法师靠法术攻击，法杖提供属性，无普攻';
+  if(w)weapon=CLS[ch.cls].auto?'普攻间隔 '+(w.iv*s.speed).toFixed(2)+' 秒　基础伤害 '+w.min+'–'+w.max:clsN(ch.cls)+(ch.cls==='warlock'?'靠诅咒和异兽攻击':'靠法术攻击')+'，法杖提供属性，无普攻';
   return '<div style="width:520px;max-width:100%;font-size:12px;line-height:1.45;text-align:left">'+
     '<div class="gold" style="margin-bottom:4px">'+s.primaryName+' '+st.power+'　耐力 '+st.sta+'　护甲 '+s.armor+'　物理减伤 '+pct(st.armor)+'</div>'+
     '<div style="color:#cdbfa7">'+weapon+(weapon?'　':'')+'公共冷却 '+(GCD*s.speed).toFixed(2)+' 秒</div>'+

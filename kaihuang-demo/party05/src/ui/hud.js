@@ -108,7 +108,7 @@ function khBurstDial(c,g,t,ink=txt,side=0) {
 // 一次点击切换下一个模式。下沿标记可选数量，团本只绘制两段。
 function khBasicChip(c,g) {
   const b=HUD.basic,mode=khMode(g),count=g.raid?2:3;
-  const missing=mode===1 && !g.player.sk.includes(CLS[g.player.cls].sk[0]);
+  const missing=mode===1 && !g.player.sk.includes(khBasicId(g.player));
   const col=missing?'#ffb698':mode===2?'#ffda89':mode===1?'#a1e6c9':'#ebdcc0';
   const x=b.x+b.w/2, y=b.y+b.h/2-2.2, label=KH_MODES[mode];
   rr(c,b.x+.5,b.y+.5,b.w-1,b.h-1,6);
@@ -411,7 +411,7 @@ function drawHud(c, G) {
       c.font=(me?'600 ':'')+'10px '+FONT;c.textAlign='left';c.fillStyle=me?'#f0dca8':'#e2d9c6';
       c.fillText(c.measureText(full).width<=w+6?full:u.name,f.x+8,f.y+10.6,Math.max(8,w));
     }
-    if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 1.5, bw * u.cast.t / u.cast.dur, 1.5) }
+    if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 1.5, bw * khCastFrac(u.cast), 1.5) }
   }
   // —— 左边：刚捡到的、刚得的经验 ——
   { const bar=retreat?HUD.retreat:HUD.basic;
@@ -472,12 +472,14 @@ function drawHud(c, G) {
     hudMeterFill(c,x,y,w,12,fr,fr>.5?'#45994f':fr>.25?'#c89a30':'#c0402e');
     if (shield>0) { c.fillStyle='rgba(255,240,190,.9)'; c.fillRect(x,y,w*Math.min(1,shield/P.hpMax),2.5) }
     ink(c, Math.max(0, Math.ceil(P.hp)) + ' / ' + P.hpMax, cx, y + 9.7, '700 10px ' + FONTN, '#fff', 'center', 2.2);
-    if (P.resMax) {
+    if (P.wl) khWlMeter(c,G,P,x,y+13,w,7.5,t,ink);
+    else if (P.resMax) {
       hudMeterFill(c,x,y+13,w,7.5,P.res/P.resMax,C.res.col);
       ink(c,C.res.n+' '+Math.floor(P.res),cx,y+20,'700 8.5px '+FONTN,'#fff8e6','center',2)
     }
     stRowMe(c, G, P, x, y - 2, w);
-    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); const own=khOrCastName(P); c.fillStyle = own.alt?'#ff9c3e':khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; ink(c, own.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
+    if (P.cast?.chan) khChanBar(c,P,x+18,y+22.5,w-36,13,t,ink);
+    else if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); const own=khOrCastName(P); c.fillStyle = own.alt?'#ff9c3e':khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; ink(c, own.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
   if (HUD.xp) {
     const fr=HUD.xp.fr,rest=khRestLeft(CH);
@@ -529,7 +531,8 @@ function drawHud(c, G) {
     else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = side?'rgba(0,0,0,.09)':'rgba(0,0,0,.34)'; c.fill() }
     if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = side?'rgba(24,40,100,.12)':'rgba(24,40,100,.42)'; c.fill() }
     if(shown==='w_execute')khExecuteRing(c,x,y,r,ready,khWarSudden(G,P)?P.khSuddenUntil-G.t:0,t,khWarBossPhase(G,P,aim));
-    if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
+    if (P.cast?.chan && P.cast.id === id) khChanRing(c,x,y,r+1,t);
+    else if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
     const live=khKeyLive(G,P,shown,G.khProc&&khReady(G,id),swap||back);
     if(activeProc){
       if(live)khProcHalo(c,b,activeProc,t);else khKeyWait(c,b.x,b.y,b.r,activeProc.color,activeProc.left/activeProc.dur);
@@ -543,7 +546,8 @@ function drawHud(c, G) {
     if(id==='r_exec'&&P.cls==='rogue'&&!dead)khComboDial(c,b.x,b.y,b.r,P.cp||0);
     if(swap)khOrKeyMark(c,b.x,b.y,b.r);
     if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
-    if (G.khBasic && !G.auto && id===C.sk[0]) {
+    if(P.wl&&!dead)khWlKey(c,G,P,id,x,y,r,t,ready,ink);
+    if (G.khBasic && !G.auto && id===khBasicId(P)) {
       const ax=x-r*.67, ay=y-r*.67;
       c.beginPath(); c.arc(ax,ay,8,0,TAU); c.fillStyle='#102d24'; c.fill();
       c.lineWidth=1; c.strokeStyle='#82c8a6'; c.stroke(); drawUiIcon(c,'auto',ax,ay,.54,'#b7f1cf');
@@ -614,7 +618,7 @@ function drawRaidFrames(c, G, pilotDpr=0) {
     if (khShieldNow(u,G) > 0) { c.fillStyle = 'rgba(255,240,190,.9)'; c.fillRect(bx, by, bw * Math.min(1, khShieldNow(u,G) / u.hpMax), 2) }
     if (u.habs > 0) { c.fillStyle = 'rgba(176,96,224,.85)'; const w2 = bw * Math.min(1, u.habs / u.hpMax); c.fillRect(bx + bw - w2, by, w2, 8); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = .8; for (let x = bx + bw - w2; x < bx + bw; x += 4) { c.beginPath(); c.moveTo(x, by + 8); c.lineTo(x + 3, by); c.stroke() } }      // 噬心：紫色斜纹是被吃掉的治疗
     if (u.resMax) { c.fillStyle = '#0a0a0a'; c.fillRect(bx, by + 9, bw, 2.5); c.fillStyle = CLS[u.cls].res.col; c.fillRect(bx, by + 9, bw * u.res / u.resMax, 2.5) }
-    if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 3, bw * u.cast.t / u.cast.dur, 1.5) }
+    if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 3, bw * khCastFrac(u.cast), 1.5) }
     let ix = f.x + f.w - 4; const tag = (s, col, fg) => { c.font = '700 8.5px ' + FONTN; const w = Math.max(9, c.measureText(s).width + 4); c.fillStyle = col; rr(c, ix - w, f.y + f.h - 9.5, w, 9, 2); c.fill(); txt(c, s, ix - w / 2, f.y + f.h - 2.3, '700 8.5px ' + FONTN, fg || '#111', 'center'); ix -= w + 2 };
     const gb = hasBuff(u, 'gnaw'); if (gb) tag(String(gb.n), gb.n >= (gb.drake?2:3) ? '#e0503a' : '#e0a050');      // 碎骨层数
     if (B && B.alive && B.combat && B.target === u.id && !sw) { c.fillStyle = '#e0503a'; c.beginPath(); c.moveTo(ix - 4, f.y + f.h - 10); c.lineTo(ix, f.y + f.h - 5.5); c.lineTo(ix - 4, f.y + f.h - 1); c.lineTo(ix - 8, f.y + f.h - 5.5); c.closePath(); c.fill(); ix -= 11 }
@@ -791,6 +795,10 @@ const ST_BUFF = {
   hot: { n: (b, u, G) => { const s = G.byId[b.by]; return s && s.cls === 'priest' && b.hps < 100 * (s.pow || 1) ? stSN('p_bloom', '回春') : stSN('p_hot', '抚慰') }, ic: 'hot', good: 1, d: b => '每秒回约 ' + stR(b.hps) + ' 点血' },
   t_sprout: { n: () => stTN('t_sprout', '春芽'), ic: 'bloom', good: 1, d: b => '每秒回约 ' + stR(b.hps) + ' 点血，到时候再冒一口约 ' + stR(b.pop || 0) + ' 点' },
   evade: { n: () => stSN('r_evade', '闪避'), ic: 'evade', good: 1, d: '近身攻击打不中你' },
+  wl_rot: { n: (b, u, G) => stWlN(G, b), ic: 'wl_rot', d: '每秒掉血，命中那一下也疼。' },
+  wl_pain: { n: (b, u, G) => stWlN(G, b), ic: 'wl_pain', d: (b, u, G) => '每秒掉血，现在已经涨到 +' + 5 * (b.g || 0) + '%，最多 +50%。断之前续上就不会掉。' },
+  wl_soul: { n: (b, u, G) => stWlN(G, b), ic: 'wl_soul', d: (b, u, G) => '每秒掉血，蚀骨、苦痛合计跳 4 次就多跳 1 次。' },
+  wl_husk: { n: (b, u, G) => (b.by === G.player.id ? '' : stWho(G, b.by) + '的') + '生魂', ic: 'wl_husk', st: 1, d: (b, u, G) => '剥下 ' + khWlHusks(G, u, b.by) + ' 道，最多 3 道，各待 8 秒。每道把这里受到的诅咒伤害再反馈 ' + stPct(khWlBack(G, G.byId[b.by] || G.player)) + '。' },
   wall: { n: () => stSN('w_wall', '铁壁'), ic: () => stSI('w_wall', 'wall'), good: 1, d: '受到的伤害减半' },
   reflect: { n: () => stSN('w_reflect', '盾反'), ic: () => stSI('w_reflect', 'reflect'), good: 1, d: '近身挨的打减半，这一半弹回去' },
   khFrenzy: { n:'狂乱', ic:'flame', good:1, d:'连续两次直接暴击，普通攻击速度提高 25%。' },
@@ -817,6 +825,8 @@ const ST_BUFF = {
   gnaw: { n: b=>b.drake?'碎甲':'碎骨', ic: 'sx_gnaw', st: 1, d: b => b.drake?b.n+' 层。两层换坦，三层撕裂，四层仍在扛龙时受到的治疗降低 75%。':b.n + ' 层：首领每口越咬越疼——层数高了该换另一个坦克接' },
   scar: { n: '破绽', ic: 'sx_scar', st: 1, d: b => b.n + ' 层：一分钟里再吃该躲的，第三下起每多一层多挨一截（60 秒散）' },
 };
+// 同一个目标上可能有好几个术士的咒。别人的写明是谁的，图标也暗一截（stIcon）
+const stWlN = (G, b) => (b.by === G.player.id ? '' : (stWho(G, b.by) || '别的术士') + '的') + SK[b.id].n;
 const stV = (v, b, u, G) => typeof v === 'function' ? v(b, u, G) : v;
 /* 叠层的状态（u.stk，一个人同时只有一种） */
 const ST_STK = { fury: ['fury', 'flame'], charge: ['charge', 'quick'], glow: ['t_glow', 'dawn'], spring: ['t_spring', 'hot'], bond: ['t_bond', 'paw'] };
@@ -872,6 +882,7 @@ function stCollectMe(G, u, add) {
     const it=ITEM[KH_LEGEND[u.flags.khLegend]];
     add({k:'khRest',n:it.n+' · 冷却',ic:'sx_stun',good:true,t:soul.cd-G.t,T:12,d:it.legendText})
   }
+  if (u.wl?.preyT > G.t) add({ k: 'wlPrey', n: '凶威', ic: 'wl_pounce', good: true, t: u.wl.preyT - G.t, T: 6, d: '自己的异兽打突袭过的那个目标，伤害提高 15%。' });
   if (u.stk && u.stk.n > 0 && main?.n !== stkName(u.stk.id)) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
   if (u.shield > 0) add({ k: 'shield', n: '护盾', ic: 'ward', good: true, t: u.shieldT, T: stTot(u, u.shieldT, ST_SHT), d: '还能挡约 ' + stR(u.shield) + ' 点伤害' });
   if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstreak', '连珠'), ic: stSI('m_pyro', 'pyro'), good: true, d: '下一发炎爆无需读条。' });
@@ -963,7 +974,7 @@ function stRow(c, G, u, L, x, yc, w, mode) {
   const sz = ST_SZ[mode], slot = sz + ST_GAP, longs = L.filter(e => e.long), goods = L.filter(e => e.good && !e.long), bads = L.filter(e => !e.good);
   if (!L.length) return 0;
   if (mode === 'tg') {
-    const priority=e=>stMineStack(e)?2:e.own?1:0;
+    const priority=e=>stMineStack(e)?2:e.own?1:e.k.startsWith('wl_')?-1:0;      // 别的术士的咒排到最后，先折进 +n
     bads.sort((a,b)=>priority(b)-priority(a))
   }
   else {
@@ -1022,6 +1033,7 @@ function stRowMe(c, G, P, x, y, w) {
   }
   return up+stRow(c,G,P,icons,x,y-3-ST_SZ.me/2-up,w,'me');
 }
+/* @include ui/warlock-hud.js */
 // 只让亮面覆盖实际血量与资源，末端空槽保持暗色。
 function hudMeterFill(c,x,y,w,h,f,color){
   const filled=w*Math.max(0,Math.min(1,f));

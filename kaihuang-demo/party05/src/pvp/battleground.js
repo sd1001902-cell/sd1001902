@@ -17,7 +17,7 @@ const BG = {
   time: 480, cd: 4, respawn: 8,                                      // 时限 8 分钟（到点分高的赢）；开局倒计时 4 秒；死了 8 秒后在出生点出来
   hpK: 2, healK: .6, shieldK: .6, armK: .5,                          // 生命乘 2（再乘竞技场那张按职业的表）；治疗、护盾打六折；护甲只算一半
   stunK: .75, rootK: .7, slowK: .7, ccGap: 7, lock: 3,               // 控制打折、解开后 7 秒内不会再中同一种；读条被断锁 3 秒（跟竞技场一样）
-  heal: { warrior: 1, paladin: 1, hunter: 1, rogue: 1, priest: 1, mage: 1 },      // 各职业的治疗系数（留着调）
+  heal: { warrior: 1, paladin: 1, hunter: 1, rogue: 1, priest: 1, mage: 1, warlock: 1 },      // 各职业的治疗系数（留着调）
   regen: .08,                                                        // 站在自家出生点里每秒回 8% 生命
   lvl: 1, minLv: 10, team: 8,                                        // 电脑用竞技场「老手」那一档的脑子；10 级起能进；一边 8 个人
 };
@@ -90,6 +90,7 @@ function bgDmg(G, src, tg, amt, o) {
   if (src && src !== tg && !o.t2r) amt *= heroMul(G, src, tg, o) * (src.aK || 1);      // 镇岳转过来的三成已经乘过，不再乘一遍
   if (G.t2on) { amt = tal2Taken(G, src, tg, amt, o); if (!(amt > 0)) return 0 }      /* 天赋第二层以后的减伤、转伤（combat/talents.js） */
   if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
+  if (tg.wl) amt *= khWlTaken(tg);
   if (hasBuff(tg, 'bell')) amt *= .4;
   if (o.melee && src && src !== tg && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; bgDmg(G, tg, src, amt, { nocrit: 1 }) }
   if (o.melee && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
@@ -105,7 +106,7 @@ function bgDmg(G, src, tg, amt, o) {
   if(src?.sec?.leech&&d>0&&src!==tg)khLeech(G,src,Math.min(d,tg.hp+d));
   if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
-  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0 });
+  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0, wl: src?.wl ? khWlMark(o) : undefined });
   if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后（combat/talents.js） */
   if (tg.hp <= 0) bgKill(G, tg, src);
   return crit ? -d - 1 : d;
@@ -117,6 +118,8 @@ function bgKill(G, u, src) {
   u.resT = BG.respawn; u.dd++; if (u === G.player) G.st.deaths++;
   const S = G.bg, k = src && src.side !== u.side ? src : null, ids = [];
   if (k) k.kb++;
+  if (u.wl) khWlDown(u);
+  if (k?.wl) khWlKill(G, k);
   for (const id in u.hitBy) if (G.t - u.hitBy[id] <= 10) { const a = G.byId[id]; if (a && a.side !== u.side) { a.hk++; ids.push(a.id) } }
   if (k && ids.indexOf(k.id) < 0) { k.hk++; ids.push(k.id) }
   u.hitBy = {}; S.kills[1 - u.side]++;
@@ -125,9 +128,9 @@ function bgKill(G, u, src) {
 /* 在自家出生点出来：满血、冷却清零（打法简单点，玩家也好理解） */
 function bgSpawn(G, u) {
   const S = G.bg, sp = BG.spawn[S.fac[u.side]], a = G.rnd() * TAU, r = 18 + G.rnd() * 60;
-  u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = sp[0] + dcos(a) * r; u.y = u.py = sp[1] + dsin(a) * r * .7;
+  u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.start === 0 ? 0 : u.resMax; u.x = u.px = sp[0] + dcos(a) * r; u.y = u.py = sp[1] + dsin(a) * r * .7;
   u.buffs.length = 0; u.shield = 0; u.cast = null; u.bc = null; u.queue = null; u.dash = null; u.stun = 0; u.act = ''; u.actT = 9; u.target = 0; u.cds = {}; u.gcd = 0; u.cp = 0; u.stk = null; u.hot = 0; u.steady = 0;
-  u.ccI = 0; u.rtI = 0; u.deadT = 0; u.mx = u.my = 0; u.chase = null; u.pick = 0; u.face = sp[0] < 0 ? 0 : PI; u.hitBy = {}; u.autoT = 0;
+  u.ccI = 0; u.rtI = 0; u.deadT = 0; u.mx = u.my = 0; u.chase = null; u.pick = 0; u.face = sp[0] < 0 ? 0 : PI; u.hitBy = {}; u.autoT = 0; if (u.wl) khWlRecall(u);
   if (u.pet) { u.pet.x = u.pet.px = u.x - 30; u.pet.y = u.pet.py = u.y + 20; u.pet.tid = 0 }
   u.aa = arenaBrain(u.aa.d); const ai = u.bgai; ai.tid = 0; ai.tT = 0; ai.dz = 0; ai.hm = false;
   ev(G, { k: 'bgSpawn', u: u.id });

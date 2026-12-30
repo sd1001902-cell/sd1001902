@@ -32,11 +32,15 @@ const KH_BURST = {
     ['r_phases','千影连斩','blink','#dca6ff',12,'立即回满能量。撕裂和背刺多得 1 个连击点，处决后回复 30 能量，并至少保留 2 个连击点。']
   ]
 };
+KH_BURST.warlock=[
+  ['wl_frenzy','万咒噬身','wl_frenzy','#ff8ad0',10,'自己的诅咒以三倍的频率逐跳伤害敌人，剩余时间照常走，咒不会少。'],
+  ['wl_king','万兽之王','wl_king','#ffb347',15,'补齐狰和毕方并刷新时间，立刻回满七魄。穷奇显露真身，异兽攻速提高 50%，兽王号令只耗 4 魄。']
+];
 for(const rows of Object.values(KH_BURST))rows.forEach(([id,n,ic,col,dur,d],ti)=>{
   SK[id]={n,ic,col,dur,d,ti,lv:3,cast:0,cd:60,cost:0,gcd:0,tg:'self',burst:1,buff:1};
 });
 function khBurstId(ch,ti){
-  return KH_BURST[ch.cls]?.[ti??khSpec(ch)?.ti??0]?.[0]||'';
+  return KH_BURST[ch.cls]?.[ti??khSpec(ch)?.ti??(ch.cls==='warlock'&&ch.tal?khWlTi(ch):0)]?.[0]||'';
 }
 function khBurstState(g,u){
   return u===g.player?g.khBurst:u?.khBurst;
@@ -71,6 +75,8 @@ function khBurstOpen(g,u,id,fail){
   if(reset && u.sk.includes(reset))u.cds[reset]=0;
   if(id==='w_break')gainRes(u,60);
   if(id==='r_phases')gainRes(u,u.resMax);
+  if(id==='wl_king')khWlKing(g,u);
+  if(u.wl)khV2Call(g,u,'burst');
   if(id==='p_tide')khBurstWave(g,u,a);
   if(id==='m_winter'&&(u===g.player||khPartyUnit(g,u))){const p=khPath(g,u);if(p?.d.id==='m_ice')khArcIce(g,u,p,KH_ICE.burst)}
   if(u===g.player && g.khDuty)khRaidActive(g);

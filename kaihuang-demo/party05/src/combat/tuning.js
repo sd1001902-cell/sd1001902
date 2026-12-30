@@ -100,7 +100,7 @@ const KH_NIGHT_POW = { normal: 3.4, heroic: 2.0,
   boss: { nt_gargoyle: 1.3, nt_wolf: 1.4, nt_count: .8, nt_witch: .8, nt_rider: 1.4, nt_siren: .8, nt_king: 1.3, nt_dragon: 1.15 } };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.55], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
-const BOT_ROLE = { warrior: 'tank', paladin: 'tank', priest: 'heal', mage: 'dps', hunter: 'dps', rogue: 'dps' };
+const BOT_ROLE = { warrior: 'tank', paladin: 'tank', priest: 'heal', mage: 'dps', hunter: 'dps', rogue: 'dps', warlock: 'dps' };
 const BOT_TAL_SUB = { rogue: { 0: 2 }, mage: { 0: 2 } };      // 跟 builds.js 的 SUB 一样：奇袭的副系挑影遁、炎的副系挑雷
 function botHash(s) { let h = 0x811c9dc5; s = String(s || ''); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return h >>> 0 }
 /* 主修哪一系：本职业里跟它位置一样的几系，按名字挑 */
@@ -108,7 +108,7 @@ function botTree(cls, name) {
   const T = TREE[cls], role = BOT_ROLE[cls] || CLS[cls].role, c = []; T.forEach((t, i) => { if ((t.role || 'dps') === role) c.push(i) });
   return c.length ? c[botHash(name) % c.length] : 0;
 }
-function botSub(cls, ti) { if (BOT_TAL_SUB[cls] && BOT_TAL_SUB[cls][ti] !== undefined) return BOT_TAL_SUB[cls][ti]; const T = TREE[cls], r = T[ti].role || 'dps'; for (let k = 1; k < 3; k++) { const j = (ti + k) % 3; if ((T[j].role || 'dps') === r) return j } return (ti + 1) % 3 }
+function botSub(cls, ti) { if (BOT_TAL_SUB[cls] && BOT_TAL_SUB[cls][ti] !== undefined) return BOT_TAL_SUB[cls][ti]; const T = TREE[cls], r = T[ti].role || 'dps'; const L = T.length; for (let k = 1; k < L; k++) { const j = (ti + k) % L; if ((T[j].role || 'dps') === r) return j } return (ti + 1) % L }
 /* 这个人点的哪一系（界面上显示用）：「冰」「守誓」…… */
 const botSpecN = (cls, name) => TREE[cls] ? TREE[cls][botTree(cls, name)].n : '';
 /* 坦克队友的技能栏一定留着挑衅：没有挑衅它就拉不回乱跑的怪（castSk 要技能在栏上），小怪全去打输出。
@@ -122,9 +122,9 @@ function botKeep(ch) {
 /* 算一次（职业、等级、主修）的天赋结果，存起来 */
 const BOT_TAL_C = {};
 /* 主系、副系、第三系：第三层以上被规则锁住，后两系自然停在两层 */
-const botTrees = (cls, ti) => { const a = botSub(cls, ti); return [ti, a, 3 - ti - a] };
+const botTrees = (cls, ti) => { const a = botSub(cls, ti); return [ti, a, ...TREE[cls].map((_, i) => i).filter(i => i !== ti && i !== a)] };
 function botTalChar(cls, lv, ti, fac, race) {
-  const ch = { cls, lv, tal: {}, bar: CLS[cls].sk.slice(), eq: {}, race: race || 'human', fac: fac || 'seal', name: '', pot: 0 };
+  const ch = { cls, lv, tal: {}, bar: cls === 'warlock' ? KH_WL_BAR(ti || 0) : CLS[cls].sk.slice(), eq: {}, race: race || 'human', fac: fac || 'seal', name: '', pot: 0 };
   if(ti==null)return ch;
   // 和集合石使用同样的七格技能栏，防止天赋挤掉铁壁、圣佑与净化。
   while (ch.bar.length < SK_SLOTS) ch.bar.push('');

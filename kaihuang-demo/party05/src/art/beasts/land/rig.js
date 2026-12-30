@@ -111,7 +111,8 @@ const list=[
 ['nt_wolf','蚀月狼王','mist','steel','snow','charge','追迹','wolf','fox','moon'],
 ['nt_whelp','蚀月幼狼','dust','ash','pearl','pounce','追猎','wolf','sweep','lunar'],
 ['huier','灰耳','ash','red','snow','pounce','飞扑','wolf','sweep','grey'],
-['leisi','雷兕','scale','steel','gold','charge','奔雷冲','rhino','lash','volt']];
+['leisi','雷兕','scale','steel','gold','charge','奔雷冲','rhino','lash','volt'],
+['zheng','狰','red','dark','pearl','pounce','扑咬','cat','five','zheng']];      // 术士的副兽。状如赤豹，五尾一角
 const db={},meta={};
 for(const [i,[id,type,coat,ruff,patch,act,attack,kind,tail,mark]] of list.entries()){
  const boss=['nine','mirror','plague','drum','wing','dragon','fang','shield','moon'].includes(mark);
@@ -229,7 +230,7 @@ function leg(d,v,L){
    g.beginPath();g.moveTo(a*.63,-7);g.quadraticCurveTo(a*1.7,cx*.51,b*.74,cx);g.quadraticCurveTo(a*.2,cx-6,-6,cx+5);g.lineTo(2,cx*.35);g.quadraticCurveTo(-9,cx*.5,-16,cx*.46);g.quadraticCurveTo(-12,-28,a*.63,-7);paint(p[3]);
    f(p[4],'M-10 9 Q-12 -20 14 -13 Q10 -13 6 -8 L17 -10 Q-3 -4 -10 9');
    g.beginPath();g.moveTo(5,cx+6);g.quadraticCurveTo(-4,cx+17,-3,L);g.lineTo(l,L-3);g.quadraticCurveTo(l-3,L-12,5,cx+6);paint(p[3]);
-   if(['ink','wing','leopard','lunar','cry','grey'].includes(mark)){
+   if(['ink','wing','leopard','zheng','lunar','cry','grey'].includes(mark)){
     const j=mark==='grey'||mark==='ink'||mark==='lunar'||mark==='wing'?P[3]:B[0];
     f(j,'M-20 0 L-15 8 1 14 -18 12 -17 16 -24 11Z M-20 19 Q-11 25 -1 25 L-15 27 -19 23Z')
    }
@@ -261,7 +262,7 @@ function leg(d,v,L){
  g.beginPath();g.moveTo(mx-b-4,my+3);g.lineTo(mx+4,my);g.quadraticCurveTo(ex-h,ey,fx-3,F+2);g.lineTo(fx-l-3,F+2);paint(p[3]);
  if(near){
   at(X,Y,front?.12:-.13,()=>{
-   if(['tiger','cry','stripes','ink','lunar','moon','leopard','dragon'].includes(mark)){
+   if(['tiger','cry','stripes','ink','lunar','moon','leopard','zheng','dragon'].includes(mark)){
     const c=['moon','ink','lunar'].includes(mark)?P[3]:p[0];
     f(c,'M-28 -6 Q-12 -4 2 3 Q-15 1 -26 5ZM-25 6 Q-10 8 1 15 Q-14 10 -24 17Z')
    }else if(mark==='grey'||mark==='volt'||mark==='plague'){
@@ -369,7 +370,15 @@ function tail(d,v,top=false){
  const [tx,ty]=joint(v,-d.spread-10,-6);
  at(tx,ty,0,()=>{
   if(k==='both'||k==='feather')return;
-  if(k==='nine'||k==='three'){
+  if(k==='five'){
+   // 五条细尾各自摆动，扑出去时并拢
+   for(let j=4;j>=0;j--){
+    if(top)continue;
+    const u=j/4;
+    let angle=mix(-.36+1.72*u+.085*S(v.tailq+.8*j),-.1+.3*u,v.collapse)+.2*v.seq+v.rattle*.3-(v.leap?.5*v.strike*u:0);
+    part(-4-5*S(u*PI),-9*u,angle,.8+.12*S(u*PI),.4,()=>plume(B,P,u,m))
+   }
+  }else if(k==='nine'||k==='three'){
    const n=k==='nine'?9:3;
    // nine independently phased plumes, root order follows the arc through a sweep.
    for(let j=n-1;j>=0;j--){
@@ -411,7 +420,7 @@ function torso(d,v){
    const c=['ink','wing','moon','lunar'].includes(m)?P[3]:B[0];
    f(c,'M-57 -40 Q-29 -34 -41 -13 Q-42 -28 -62 -37 Z M-37 -40 L-21 -40 Q-3 -22 -24 5 Q-17 -14 -37 -40 M-11 -42 L6 -45 Q-6 -33 -1 -18 Q-13 -28 -11 -42 M15 -48 L37 -52 Q20 -41 10 -15 L13 -29 6 -21Z')
   }
-  if(['one','spot','leopard','trumpet','guard','horn'].includes(m)){
+  if(['one','spot','leopard','zheng','trumpet','guard','horn'].includes(m)){
    for(let [x,y,r] of [[-53,-26,7],[-36,-21,5],[-27,-34,6],[-11,-24,8],[-33,-6,4],[6,-36,8],[9,-14,5],[31,-27,10]]){
     oval(B[1],x,y,r,r*.73,-.3);oval(B[3],x+.3,y,r*.5,r*.35,-.3)
    }
@@ -663,6 +672,7 @@ function dog(d,v){
   if(mouse){o(iv[4],'M43 12 L52 12 50 22 43 21Z',2.8);f(ink,'M31 7 Q12 6 1 8 Q9 5 31 7 M33 11 Q17 10 3 16 Q17 8 33 11')}
  });
  if(m==='horn'||m==='guard'||m==='trumpet')horn(11,-25,m==='trumpet'?.53:.15,m==='trumpet'?.9:.65,-1,au);
+ if(m==='zheng')horn(15,-24,.42,.98,-1,iv);
  const round=mouse||puma&&m!=='wing'&&m!=='fang'&&!dragon;
  const earcol=m==='grey'?C.mist:J;
  let le=round?(mouse?(m==='ear'?1.12:1):kind==='cat'?.66:.58):bent;

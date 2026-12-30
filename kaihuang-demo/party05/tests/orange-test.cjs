@@ -1,5 +1,5 @@
 'use strict';
-// node tests/orange-test.cjs [index.html]。橙装：18 件核心加 6 件通用的数据、同类只穿一件、掉落和保底、个人掉落存档、输出主修带上核心橙装的提升、试炼与升阶、竞技场不生效。
+// node tests/orange-test.cjs [index.html]。橙装：20 件核心加 7 件通用的数据、同类只穿一件、掉落和保底、个人掉落存档、输出主修带上核心橙装的提升、试炼与升阶、竞技场不生效。
 // 只用内存里的临时角色，不写真实存档。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
@@ -9,10 +9,10 @@ function run(){
   loadGame();SND_ON=false;
   // —— 数据 ——
   const ids=Object.values(KH_ORANGE);
-  check.equal(ids.length,24,'每个主修一件核心，每个职业一件通用');
-  check.equal(ids.filter(id=>ITEM[id].khOrange.common).length,6);
+  check.equal(ids.length,27,'每个主修一件核心，每个职业一件通用');
+  check.equal(ids.filter(id=>ITEM[id].khOrange.common).length,7);
   const setSlots=new Set(['head','shoulder','chest','hands','legs','feet','weapon']);
-  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
+  for(const cls of CLS_ALL)for(let ti=0;ti<TREE[cls].length;ti++){
     const it=ITEM[khOrangeId(cls,ti)];
     check.ok(it&&it.q===4&&it.il===KH_ORANGE_IL&&it.lv===40&&it.setCls===cls,'物品 '+cls+ti);
     check.ok(!setSlots.has(it.slot)&&['neck','back','wrist','ring','trinket'].includes(it.slot),'部位不占套装和武器 '+it.n);
@@ -20,10 +20,10 @@ function run(){
     check.ok(it.effect.includes(TREE[cls][ti].n)&&it.effect.includes('仅野外及副本'),'说明写明主修和场合 '+it.n);
     check.ok(it.pow>0&&it.sta>0&&Object.keys(it.green).length===2,'有属性 '+it.n);
   }
-  for(const cls of CLS_LIST){
+  for(const cls of CLS_ALL){
     const it=ITEM[khOrangeComId(cls)];
-    check.ok(it&&it.q===4&&it.il===KH_ORANGE_IL&&it.lv===40&&it.setCls===cls&&it.effect.includes('三系通用')&&it.effect.includes('仅野外及副本'),'通用橙装 '+cls);
-    check.ok(![0,1,2].some(ti=>ITEM[khOrangeId(cls,ti)].slot===it.slot),'通用和本职业核心不同部位 '+it.n);
+    check.ok(it&&it.q===4&&it.il===KH_ORANGE_IL&&it.lv===40&&it.setCls===cls&&it.effect.includes(cls==='warlock'?'两系通用':'三系通用')&&it.effect.includes('仅野外及副本'),'通用橙装 '+cls);
+    check.ok(!TREE[cls].some((_,ti)=>ITEM[khOrangeId(cls,ti)].slot===it.slot),'通用和本职业核心不同部位 '+it.n);
   }
   // —— 角色：点天赋、定主修 ——
   function hero(cls,ti,lv=40){
@@ -149,7 +149,7 @@ function run(){
     return p.dmg;
   }
   const realMob=mobAI;mobAI=()=>{};
-  const dps={warrior:[1,2],paladin:[2],hunter:[0,1,2],rogue:[0,1,2],priest:[2],mage:[0,1,2]},gains=[];
+  const dps={warrior:[1,2],paladin:[2],hunter:[0,1,2],rogue:[0,1,2],priest:[2],mage:[0,1,2],warlock:[0,1]},gains=[];
   for(const cls in dps)for(const ti of dps[cls]){
     let on=0,off=0;
     for(const seed of [45119,47030]){on+=step(fight(cls,ti,{seed}).g,90);off+=step(fight(cls,ti,{seed,bare:true}).g,90)}
@@ -209,4 +209,4 @@ const context={check,console,Math:math,Date:class extends Date{static now(){retu
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
 new Script(js.replace('/* party05-end */',()=>'('+run.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:120000});
-console.log('通过 · 橙装：24 件数据、核心通用各穿一件、主修生效、掉落与 150 次保底、个人掉落存档、13 个输出主修的提升、试炼与升阶、竞技场不生效');
+console.log('通过 · 橙装：27 件数据、核心通用各穿一件、主修生效、掉落与 150 次保底、个人掉落存档、15 个输出主修的提升、试炼与升阶、竞技场不生效');

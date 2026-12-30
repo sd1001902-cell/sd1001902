@@ -74,7 +74,7 @@ twGuide=function(g,u){
    // 赶路时只记意图，过早写入战斗目标会让仍在射击动作中的猎人契兽独自扑向远处。
    if(u.target===e.id)u.target=0;
    // 战士、刺客与圣骑士的接敌距离取自起手技能，不能按坦克、治疗或输出职责推断。
-   const id=CLS[u.cls].sk[0],reach=SK[id].range;
+   const id=khOpenId(u),reach=SK[id].range;
    const range=reach==='melee'?u.r+MELEE_R:Math.min(310,reach-30);
    if(dist(u,e)>range+e.r||!twFree(g,...plane(u),...to)){
      twMove(g,u,...to,10);return

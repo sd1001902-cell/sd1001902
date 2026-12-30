@@ -109,6 +109,7 @@ function khHeroItemId(id) {
     for(const it of DROP[boss])ids.add(it.id);
     for(const id of Object.values(KH_SET_BOSS[boss]||{}))ids.add(id);
     if(KH_RARE_BY_BOSS[boss])ids.add(KH_RARE_BY_BOSS[boss]);
+    for(const id of KH_WL_DROP[boss]||[])ids.add(id);
   }
   for(const weapon of Object.values(KH_LEGEND)){
     for(let id=weapon;id;id=KH_ASCEND[id]?.next)ids.add(id);
@@ -163,14 +164,15 @@ function khRelicEffects(ch,o){
 function khLootInfo(boss,party,cls,heroic=false,ch=null){
   const rule=KH_LOOT_RULE[boss],wild=rule?.kind==='elite';
   const count=rule&&!wild?(DROP_N[boss]||2):0;
-  const classes=party?.length?[...new Set(party.map(p=>p.cls).filter(c=>CLS[c]))]:CLS_LIST;
+  const classes=party?.length?[...new Set(party.map(p=>p.cls).filter(c=>CLS[c]))]:cls==='warlock'?CLS_ALL:CLS_LIST;
   const split=(ids,p)=>ids.map(id=>({id,p:p/ids.length}));
   const mountId=rule?khMountDrop(boss):'',mount=mountId?khMountChance(boss,ch):0;
   const setIds=DROP_N[boss]?classes.map(c=>khSetDrop(boss,c)).filter(id=>ITEM[id]):[];
   // 橙武封存时这一池为空：不掷点，不动保底次数，也不拿别的装备顶替。
   const legIds=KH_LEGEND_ON&&rule?.legend&&typeof KH_LEGEND!=='undefined'?classes.map(c=>KH_LEGEND[c]).filter(id=>ITEM[id]):[];
   const rare=rule?.rare||0,legend=legIds.length?rule.legend:0;
-  const base=(count?DROP[boss]||[]:[]).map(o=>ITEM[o.id]).filter(it=>!it.setTier&&!it.legend&&!it.khRare);
+  const own=count&&classes.includes('warlock')&&KH_WL_DROP[boss]||[];      // 术士单独补的法杖，队里有术士才进池（gear/warlock.js）
+  const base=(count?DROP[boss]||[]:[]).map(o=>ITEM[o.id]).concat(own.map(id=>ITEM[id])).filter(it=>!it.setTier&&!it.legend&&!it.khRare);
   const mine=base.filter(it=>cls&&canUse(cls,it));
   const size=Math.min(base.length,count-(setIds.length?1:0)),first=mine.length&&size>0;
   // 一件从适用池，余下从未抽到的全池不放回。计算首抽和后续抽取的总概率。

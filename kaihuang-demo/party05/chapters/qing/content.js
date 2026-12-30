@@ -41,4 +41,4 @@ const QPacks={
  sub:[['zhubie',16,575,213],['heluo',16,126,206],['lingyu',16,803,224]]
 };
 const QSpawn={bridge:[432,201],seal:[432,203],star:[432,207],reed:[431,206],shoal:[368,214],deer:[426,195],bamboo:[413,164],fog:[427,209],bay:[354,193],gate:[430,206],pool:[343,207],sub:[321,219],east:[423,179],snake:[414,204],altar:[435,232],pass:[434,206],village:[433,216]};
-const QClasses={hunter:'猎人',warrior:'战士',paladin:'圣骑士',priest:'牧师',rogue:'盗贼',mage:'法师'};
+const QClasses={hunter:'猎人',warrior:'战士',paladin:'圣骑士',priest:'牧师',rogue:'盗贼',mage:'法师',warlock:'术士'};

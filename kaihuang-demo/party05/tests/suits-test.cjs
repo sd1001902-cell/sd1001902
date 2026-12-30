@@ -38,8 +38,8 @@ function run(){
     }
   }
   mixed.lv=39;check.equal(charStats(mixed).flags.khSu2,undefined);
-  // —— 文字：18 系三档都有，没有空值和坏小数 ——
-  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++)for(const t of [1,2,3]){
+  // —— 文字：20 系三档都有，没有空值和坏小数 ——
+  for(const cls of CLS_ALL)for(let ti=0;ti<TREE[cls].length;ti++)for(const t of [1,2,3]){
     const L=khSuitLines(cls,ti,t);check.deepEqual(L.map(x=>x.n),[2,4,6]);
     for(const x of L)check.ok(x.name&&x.text.length>8&&!/undefined|NaN|\d\.\d{2,}/.test(x.text),cls+ti+' '+x.text);
   }
@@ -109,4 +109,4 @@ const context={check,console,Math:math,Date:class extends Date{static now(){retu
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+run.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:180000});
-console.log('通过 · 团本套装：4096 种混穿计件、2/4/6 件、18 系文字、13 系输出手动与全自动、'+context.result+' 种画面事件、队友独立计算、竞技场不生效、换装清空');
+console.log('通过 · 团本套装：4096 种混穿计件、2/4/6 件、20 系文字、13 系输出手动与全自动、'+context.result+' 种画面事件、队友独立计算、竞技场不生效、换装清空');
