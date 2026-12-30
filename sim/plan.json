@@ -1,89 +1,20 @@
 {
-"title": "全面测试 post-rev1-6",
-"shards": 8,
+"title": "全面测试 post-rev1-7",
+"shards": 4,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-rev1-6_me": {
+"post-rev1-7_me": {
 "ref": "d38b830cd3e6de4ba887ae120b450836fb07164a"
 }
 },
 "tasks": [
 {
-"name": "post-rev1-6__w1",
+"name": "post-rev1-7__a1",
 "kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
-"args": [
-"w1",
-"south",
-"1",
-"3",
-"seal",
-"warrior",
-"1",
-"8",
-"844",
-"390",
-"one"
-],
-"sec": 520,
-"env": {
-"KH_JOB": "post-rev1-6"
-}
-},
-{
-"name": "post-rev1-6__w2",
-"kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
-"args": [
-"w2",
-"south",
-"2",
-"5",
-"seal",
-"warrior",
-"1",
-"10",
-"844",
-"390",
-"one"
-],
-"sec": 640,
-"env": {
-"KH_JOB": "post-rev1-6"
-}
-},
-{
-"name": "post-rev1-6__w3",
-"kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
-"args": [
-"w3",
-"south",
-"3",
-"7",
-"seal",
-"paladin",
-"1",
-"9",
-"844",
-"390",
-"one"
-],
-"sec": 580,
-"env": {
-"KH_JOB": "post-rev1-6"
-}
-},
-{
-"name": "post-rev1-6__a1",
-"kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
+"ver": "post-rev1-7_me",
+"file": "post-rev1-7/play.py",
 "args": [
 "a1",
 "south",
@@ -92,21 +23,21 @@
 "star",
 "mage",
 "2",
-"10",
+"9",
 "844",
 "390",
 "new"
 ],
-"sec": 640,
+"sec": 580,
 "env": {
-"KH_JOB": "post-rev1-6"
+"KH_JOB": "post-rev1-7"
 }
 },
 {
-"name": "post-rev1-6__a2",
+"name": "post-rev1-7__a2",
 "kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
+"ver": "post-rev1-7_me",
+"file": "post-rev1-7/play.py",
 "args": [
 "a2",
 "south",
@@ -122,37 +53,37 @@
 ],
 "sec": 640,
 "env": {
-"KH_JOB": "post-rev1-6"
+"KH_JOB": "post-rev1-7"
 }
 },
 {
-"name": "post-rev1-6__y0",
+"name": "post-rev1-7__a3",
 "kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
+"ver": "post-rev1-7_me",
+"file": "post-rev1-7/play.py",
 "args": [
-"y0",
-"youshan",
-"0",
-"20",
-"star",
-"mage",
-"1",
-"12",
+"a3",
+"south",
+"3",
+"7",
+"seal",
+"hunter",
+"2",
+"9",
 "844",
 "390",
 "one"
 ],
-"sec": 760,
+"sec": 580,
 "env": {
-"KH_JOB": "post-rev1-6"
+"KH_JOB": "post-rev1-7"
 }
 },
 {
-"name": "post-rev1-6__y0h",
+"name": "post-rev1-7__y0h",
 "kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
+"ver": "post-rev1-7_me",
+"file": "post-rev1-7/play.py",
 "args": [
 "y0h",
 "youshan",
@@ -168,14 +99,14 @@
 ],
 "sec": 640,
 "env": {
-"KH_JOB": "post-rev1-6"
+"KH_JOB": "post-rev1-7"
 }
 },
 {
-"name": "post-rev1-6__y4",
+"name": "post-rev1-7__y4",
 "kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
+"ver": "post-rev1-7_me",
+"file": "post-rev1-7/play.py",
 "args": [
 "y4",
 "youshan",
@@ -190,60 +121,14 @@
 ],
 "sec": 820,
 "env": {
-"KH_JOB": "post-rev1-6"
+"KH_JOB": "post-rev1-7"
 }
 },
 {
-"name": "post-rev1-6__z0",
+"name": "post-rev1-7__z4",
 "kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
-"args": [
-"z0",
-"zhuolu",
-"0",
-"30",
-"seal",
-"warlock",
-"1",
-"12",
-"844",
-"390",
-"one"
-],
-"sec": 760,
-"env": {
-"KH_JOB": "post-rev1-6"
-}
-},
-{
-"name": "post-rev1-6__z0w",
-"kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
-"args": [
-"z0w",
-"zhuolu",
-"0",
-"30",
-"seal",
-"warrior",
-"1",
-"12",
-"844",
-"390",
-"one"
-],
-"sec": 760,
-"env": {
-"KH_JOB": "post-rev1-6"
-}
-},
-{
-"name": "post-rev1-6__z4",
-"kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
+"ver": "post-rev1-7_me",
+"file": "post-rev1-7/play.py",
 "args": [
 "z4",
 "zhuolu",
@@ -258,30 +143,7 @@
 ],
 "sec": 880,
 "env": {
-"KH_JOB": "post-rev1-6"
-}
-},
-{
-"name": "post-rev1-6__q0m",
-"kind": "py",
-"ver": "post-rev1-6_me",
-"file": "post-rev1-6/play.py",
-"args": [
-"q0m",
-"qing",
-"0",
-"10",
-"seal",
-"mage",
-"1",
-"10",
-"844",
-"390",
-"one"
-],
-"sec": 640,
-"env": {
-"KH_JOB": "post-rev1-6"
+"KH_JOB": "post-rev1-7"
 }
 }
 ]

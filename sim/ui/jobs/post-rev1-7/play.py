@@ -115,7 +115,7 @@ async def main():
             if s['k']=='dungeon':
                 if s['ctx'].startswith('进入') :await p.ctx();taps['ctx']+=1;await asyncio.sleep(1.2);continue
                 wait_=1.5
-            if not trip and (now-idle>wait_ or info[0]) and now-lasttap>1.6:
+            if not trip and (now-idle>wait_ or info[0] and MODE<2) and now-lasttap>1.6:
                 if s['hp']<50 and MODE<2 and s['k'] in('kill','boss'):
                     if now-idle<8:continue
                 r=await p.row(s['at']);taps['row']+=1;lasttap=now
