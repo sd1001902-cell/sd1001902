@@ -1,6 +1,6 @@
 'use strict';
 // node tests/xp-half-test.cjs [index.html] [减半前的 index.html]
-// 升级经验按原来的 75%：旧存档换算、各个读档入口、新旧两版互读、副本经验、副本 8 级开放、据点进度随档走。
+// 升级经验按原来的 85%：旧存档换算、各个读档入口、新旧两版互读、副本经验、副本 8 级开放、据点进度随档走。
 // 只用临时角色和内存存档，不连网。给了第二个参数时，拿真的旧版网页来互读，不给就用抄下来的旧公式。
 const fs=require('node:fs'),path=require('node:path'),{webcrypto}=require('node:crypto');
 const [,,html=path.join(__dirname,'../index.html'),before]=process.argv;
@@ -32,8 +32,8 @@ async function main(old){
     await khInstallSave(await khUnpackSave(text));loadGame();return SAVE.chars.map(deep)
   };
 
-  // 一、门槛是原来的 75%，杀怪经验不动
-  for(let L=1;L<LV_CAP;L++){near(xpNeed(L),was(L)*.75,1,L+' 级门槛');assert.equal(khXpWas(L),was(L))}
+  // 一、门槛是原来的 85%，杀怪经验不动
+  for(let L=1;L<LV_CAP;L++){near(xpNeed(L),was(L)*.85,1,L+' 级门槛');assert.equal(khXpWas(L),was(L))}
   for(const [m,L,x] of [[1,1,57],[10,10,165],[20,20,285],[40,40,525],[10,13,83],[10,15,17],[13,10,241]])assert.equal(mobXp(m,L),x);
   assert.equal(newChar('seal','human','mage','新人').khXpV,2);
 
@@ -57,14 +57,14 @@ async function main(old){
   }
   assert.deepEqual((await local(file(hero(LV_CAP,0,1)))).map(c=>[c.lv,c.xp,c.khXpV]),[[LV_CAP,0,2]]);
 
-  // 三、最早的存档没有标记：先照当年的换法，再折到 75%。等级只升不降，和旧版读完再升级到新版一个样
+  // 三、最早的存档没有标记：先照当年的换法，再折到 85%。等级只升不降，和旧版读完再升级到新版一个样
   for(let L=1;L<LV_CAP;L++)for(const f of [.02,.4,.7,.98]){
     const xp=Math.round(first(L)*f),[b]=await local(file(hero(L,xp)));
     let lv=L,x=Math.max(xp,Math.min(was(L)-1,Math.ceil(xp*was(L)/first(L))));
     while(lv<LV_CAP&&x>=was(lv))x-=was(lv++);
     if(lv>=LV_CAP)x=0;
     assert(b.lv>=L);assert.equal(b.lv,lv);if(xp<was(L))assert.equal(b.lv,L,'等级变了');
-    near(b.xp,x*.75,1,'最早存档 '+L);assert.equal(b.khXpV,2)
+    near(b.xp,x*.85,1,'最早存档 '+L);assert.equal(b.khXpV,2)
   }
 
   // 四、没更新的另一台设备按旧门槛存回来：放行，照数升级，一点不丢
@@ -111,7 +111,7 @@ async function main(old){
   CH.lv=8;assert(dgOpen());assert.equal(dgWhy('ruins'),'');assert(!CH.qd.q11);assert.equal(dgWhy('xiong'),'18 级开放');
   CH.lv=LV_CAP;assert(dgOpen());assert.equal(dgWhy('youdu'),'');
 
-  // 八、副本经验：第一章一趟约 8%，别的本照旧，高等级回来打按怪的等级衰减
+  // 八、副本经验：第一章一趟约 7%，别的本照旧，高等级回来打按怪的等级衰减
   const run=(id,lv)=>{
     const c=hero(lv,0,2),D=DUNGEON[id];let n=0;
     for(const s of D.stages)if(s.boss)n+=khBossXp({kind:'dungeon',dg:D,stage:s,cleared:true},c,s.boss,s===D.stages.at(-1));
@@ -119,10 +119,10 @@ async function main(old){
   };
   const total=(a,b)=>{let n=0;for(let i=a;i<b;i++)n+=xpNeed(i);return n};
   onLevelUp=()=>{};feed=()=>{};
-  for(const lv of [8,9])near(run('ruins',lv)/total(1,10),.08,.01,'星陨遗迹 '+lv+' 级');
+  for(const lv of [8,9])near(run('ruins',lv)/total(1,10),.0706,.01,'星陨遗迹 '+lv+' 级');
   assert.equal(run('ruins',10),12*165);assert(run('ruins',10)<xpNeed(10)*.4);assert(run('ruins',13)<=12*83);assert(run('ruins',15)<=12*17);assert.equal(run('ruins',LV_CAP),0);
   for(const [id,lv,a] of [['xiong',18,10],['xiong',19,10],['xuangong',26,20],['xuangong',29,20],['liubo',34,30],['liubo',39,30],['tiangui',38,30]]){
-    const L=DUNGEON[id].lv;assert.equal(run(id,lv),50*mobXp(L,L));const k=run(id,lv)/total(a,a+10);assert(k>.047&&k<.114,id+' '+k)
+    const L=DUNGEON[id].lv;assert.equal(run(id,lv),50*mobXp(L,L));const k=run(id,lv)/total(a,a+10);assert(k>.041&&k<.1,id+' '+k)
   }
 
   assert(run('xiong',23)<=50*143);assert(run('xuangong',30)<=50*179);      // 出了本章就衰减，不能拿来刷
@@ -156,7 +156,7 @@ async function main(old){
     const total=sum(grown.chars[0]),[d]=await pack(grown);
     assert.equal(d.lv,15);assert.equal(sum(d),total,'旧版练的经验丢了');
     const v0=JSON.parse(await old(JSON.stringify(file(hero(9,Math.round(first(9)*.9)))),0)).chars[0],[n0]=await local(file(hero(9,Math.round(first(9)*.9))));
-    assert.equal(n0.lv,v0.lv);near(n0.xp,v0.xp*.75,1,'最早存档和旧版一致')
+    assert.equal(n0.lv,v0.lv);near(n0.xp,v0.xp*.85,1,'最早存档和旧版一致')
   }
 }
 (async()=>{
@@ -165,5 +165,5 @@ async function main(old){
     if(more)gainXp(CH,more);assert(saveGame());khCheckImport(JSON.parse(khReadDisk()));return khReadDisk()
   },raw,more));
   await inside(html,main,old);
-  console.log('通过 · 门槛是原来的 75%，旧档等级和经验条不变，四种读档入口，新旧版互读'+(before?'（真旧版）':'')+'，据点进度随档，副本 8 级开放，副本经验和据点计次')
+  console.log('通过 · 门槛是原来的 85%，旧档等级和经验条不变，四种读档入口，新旧版互读'+(before?'（真旧版）':'')+'，据点进度随档，副本 8 级开放，副本经验和据点计次')
 })().catch(e=>{console.error(e.stack);process.exitCode=1});
