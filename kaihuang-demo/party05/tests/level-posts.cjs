@@ -38,8 +38,12 @@ async function play(data,opt){
     }
   }
   assert(ch.cls===cls&&ch.fac===fac&&ch.lv===B.from,'要接着 '+B.from+' 级的同一个角色');
-  assert(addChar(ch));
+  // 上一章整份存档接着读，好友、公会和世界名单都是同一份
+  if(data.save){localStorage.setItem(SAVE_KEY,data.save);loadGame();ch=pickChar(0);assert(ch&&ch.lv===B.from)}
+  else assert(addChar(ch));
 
+  // 野外的玩家没有交战标记，看有没有怪正盯着打
+  const fighting=()=>!fake&&!!G?.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
   function fit(){
     if(CH.lv===lastFit[0]&&kills-lastFit[1]<6)return;
     let n=0;
@@ -92,7 +96,7 @@ async function play(data,opt){
   }
   const mark=()=>{
     const v=KhPosts.view(chap,CH),g=G,h=host();
-    return JSON.stringify({sec:sec(),lv:lvl(),kills,deaths,post:v.post?.id,phase:v.phase,job:v.at?.id,n:v.at&&v.at.have+'/'+v.at.need,near:h?.near(),screen:SCREEN,mode:g&&khMode(g),alive:g?.player.alive,combat:!!g?.player.combat,xy:g&&[~~g.player.x,~~g.player.y]})
+    return JSON.stringify({sec:sec(),lv:lvl(),kills,deaths,post:v.post?.id,phase:v.phase,job:v.at?.id,n:v.at&&v.at.have+'/'+v.at.need,near:h?.near(),screen:SCREEN,mode:g&&khMode(g),alive:g?.player.alive,combat:fighting(),xy:g&&[~~g.player.x,~~g.player.y]})
   };
   const say=(...a)=>{if(verbose)console.log(...a,mark())};
 
@@ -149,10 +153,11 @@ async function play(data,opt){
       const p=G?.player;
       if(fake||p.alive){
         // 跑起来半秒至少四五十个单位。原地来回抖几下不算在赶路
-        still=fake||Math.hypot(p.x-px,p.y-py)<12&&!p.combat?still+15*TICK:0;if(p){px=p.x;py=p.y}
-        if(v.phase!=='work'&&h.near()&&(fake||!p.combat)){h.talk();await settle();if(click)continue}
-        else if(still>=2.5){still=0;if(!fake&&khMode(G)!==2)khSetMode(2);h.go();await settle();if(click)continue}
-        if(fake||!p.combat)fit()
+        const war=fighting();
+        still=fake||Math.hypot(p.x-px,p.y-py)<12&&!war?still+15*TICK:0;if(p){px=p.x;py=p.y}
+        if(v.phase!=='work'&&h.near()&&!war){h.talk();await settle();if(click)continue}
+        else if(still>=(v.phase==='work'?2.5:.5)){still=0;if(!fake&&khMode(G)!==2)khSetMode(2);h.go();await settle();if(click)continue}
+        if(!war)fit()
       }
     }
     if(fake)dry();else tick();
@@ -161,7 +166,7 @@ async function play(data,opt){
   shut();
   assert(CH.lv===B.to&&kills>0&&!CH.khRestXp);assert(KhPosts.check(CH.posts));
   if(!fake)host()?.save?.();
-  assert(saveGame());khCheckImport(JSON.parse(khReadDisk()));
+  assert(saveGame());data.save=khReadDisk();khCheckImport(JSON.parse(data.save));
   const need=[];for(let l=B.from;l<B.to;l++)need.push(xpNeed(l));
   const all=need.reduce((a,b)=>a+b,0),pct=n=>Math.round(n/all*100),dgSec=runs.reduce((n,r)=>n+r.秒,0);
   const seg={chap,from:B.from,to:B.to,seconds:sec(),kills,deaths,posts:rows,dungeons:runs,dungeonSeconds:dgSec,early,beforeDungeon:before,asked,
