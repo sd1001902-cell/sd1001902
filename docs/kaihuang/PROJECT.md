@@ -5,20 +5,20 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`848ebd45`](https://github.com/sd1001902-cell/sd1001902/commit/848ebd45a555b4221c0fbd6f97955e3b3fadcd76)。05 入口最近改动 [`848ebd45`](https://github.com/sd1001902-cell/sd1001902/commit/848ebd45a555b4221c0fbd6f97955e3b3fadcd76)，文件哈希 `0c67187acfbf1414fb57d30d5823295d174b5988`。
+最近游戏提交 2026-12-30 · [`136e470b`](https://github.com/sd1001902-cell/sd1001902/commit/136e470b2c30c49019f1df2ec5b1b6ec3128311d)。05 入口最近改动 [`136e470b`](https://github.com/sd1001902-cell/sd1001902/commit/136e470b2c30c49019f1df2ec5b1b6ec3128311d)，文件哈希 `07b96ebbafe90f4ff42a84c2c2f7d91b77bba944`。
 
 05 源码共 682 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 44](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 39](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 初级亲授，进阶消耗图纸，余图可交易。野外和首领待领预留库存，满仓流拍允许原物重挂。
+本次设计记录 · 依据岸线和潮位校正水岸景物，保留碰撞、水深、骑乘、战斗和拾取规则。
 <!-- /kh:auto -->
 
 ## 市集与生产 · 后续决定
 
 在本地 `d669c1ded994`，凶水泽按树根和岸线选树或岩石，流波海墟按满潮下的底座检查点选择灯桩或低礁。场景和烘焙来源在 `preview/xiong` 和 `preview/liubo-full`，游戏由 `live/atlas.cjs` 读取 `art/atlas` 图块。更换景物保持原通行、战斗和结算。[复验记录](team/ECONOMY-RESULTS.md)。
 
-生产下一版的目标是每个品阶有新用途、不同生产职业互需部件、成品有持续消耗。用户要求先看[设计表和取舍](team/DECISIONS.md)，具体配方、数值与旧物品承接方案待定。目前 60 个配方和 45 张进阶图纸继续有效。
+用户决定下一版[山海百工](team/DECISIONS.md)按 50 种实施，包含半成品，均可交易。每个品阶有新用途，不同生产职业互需部件，成品有持续消耗。旧配方、已学图纸、成品与拍卖挂单原样保留。总控版 `136e470b` 仍是 60 个配方和 45 张进阶图纸，三组独立开发新目录。
 
 背包、设置与拍卖行由同一位界面负责人维护视觉一致性，拍卖组负责经济与交易。设置与角色菜单在 `src/ui/character.js` 和 `src/styles/character.css`，背包在 `src/ui/bag.js` 与同名目录，市场展示在 `src/economy/market/view.js` 和 `style.js`。[逐页验收](team/DECISIONS.md#界面逐页验收)由用户在专项对话中进行。
 
