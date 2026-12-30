@@ -430,7 +430,7 @@ const QL=(()=>{
    sfx('click');
    const v=Posts.view(),job=v.jobs.some(j=>j.id===row.id)?row.id:'';
    if(current().road&&current().then&&(!job||v.at?.id===job)){Posts.halt();status();return}
-   Posts.go(job)
+   (KhPosts.here()||Posts).go(job)
  }
  // 手指落在空处先记着，拖开一点还是摇杆，原地抬起才算点地、点人、点东西。草原上只认人和东西。
  function point(e,p){

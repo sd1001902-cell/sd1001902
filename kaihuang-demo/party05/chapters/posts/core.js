@@ -7,6 +7,15 @@ const KhPosts=(()=>{
   const BOOK={},DEFAULT_X={kill:1.5,boss:3,pick:2,look:1.5,dungeon:0};
   const define=(chap,def)=>{BOOK[chap]=def};
   const book=chap=>BOOK[chap];
+  // 按等级该在哪一章。满级停在最后一章。
+  const chapOf=ch=>Object.keys(BOOK).find(k=>ch.lv<BOOK[k].to)||Object.keys(BOOK).at(-1);
+  // 走完这章、等级也早过了下一章的，直接指去现在该去的那张图。
+  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:BOOK[chap].end};
+  function leap(ch){
+    const k=chapOf(ch),id={south:'waste',qing:'marsh',youshan:'youshan',zhuolu:'zhuolu'}[k];
+    if(view(k,ch).phase==='end')return WorldAtlas.open();
+    return Journey.warp(ch.khWayBack?.id===id&&Journey.previous()?'resume':id)
+  }
   const chain=(chap,ch)=>{const p=BOOK[chap].posts;return Array.isArray(p)?p:p[ch.fac==='star'?'star':'seal']};
   const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
   // 老角色按等级对号入座。已经过了本章的等级就算走完。
@@ -32,7 +41,7 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:B.end};
+    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
     const wave=post.waves[s.w];
     const jobs=wave.jobs.map(j=>{
       const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;
@@ -202,7 +211,10 @@ const KhPosts=(()=>{
   }
   /* —— 各章登记自己 —— attach(章,host)。here() 给出当前这张图归谁管，自动升级测试和副本回来都靠它。 */
   const HOSTS={};
-  const attach=(chap,host)=>{HOSTS[chap]=Object.assign(host,{chap})};
+  const attach=(chap,host)=>{
+    const go=host.go;
+    HOSTS[chap]=Object.assign(host,{chap,go(id){return onward(chap,CH)?.far&&view(chap,CH).phase==='end'?leap(CH):go.call(host,id)}})
+  };
   const here=()=>Object.values(HOSTS).find(h=>h.on())||null;
   // 小地图上目标是人的时候画 ！ 或 ？，是别的就返回空，照旧画圈。
   const badge=()=>{const h=CH&&here(),k=h?mark(view(h.chap,CH)):'';return k==='…'?'':k};
@@ -213,5 +225,5 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-  return {define,book,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
+  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
 })();

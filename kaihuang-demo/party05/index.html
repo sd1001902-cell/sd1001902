@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="6723f75c1dd0">
+<meta name="kh-ver" content="d40f0aa1bb4d">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -120034,6 +120034,15 @@ const KhPosts=(()=>{
   const BOOK={},DEFAULT_X={kill:1.5,boss:3,pick:2,look:1.5,dungeon:0};
   const define=(chap,def)=>{BOOK[chap]=def};
   const book=chap=>BOOK[chap];
+  // 按等级该在哪一章。满级停在最后一章。
+  const chapOf=ch=>Object.keys(BOOK).find(k=>ch.lv<BOOK[k].to)||Object.keys(BOOK).at(-1);
+  // 走完这章、等级也早过了下一章的，直接指去现在该去的那张图。
+  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:BOOK[chap].end};
+  function leap(ch){
+    const k=chapOf(ch),id={south:'waste',qing:'marsh',youshan:'youshan',zhuolu:'zhuolu'}[k];
+    if(view(k,ch).phase==='end')return WorldAtlas.open();
+    return Journey.warp(ch.khWayBack?.id===id&&Journey.previous()?'resume':id)
+  }
   const chain=(chap,ch)=>{const p=BOOK[chap].posts;return Array.isArray(p)?p:p[ch.fac==='star'?'star':'seal']};
   const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
   // 老角色按等级对号入座。已经过了本章的等级就算走完。
@@ -120059,7 +120068,7 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:B.end};
+    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
     const wave=post.waves[s.w];
     const jobs=wave.jobs.map(j=>{
       const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;
@@ -120229,7 +120238,10 @@ const KhPosts=(()=>{
   }
   /* —— 各章登记自己 —— attach(章,host)。here() 给出当前这张图归谁管，自动升级测试和副本回来都靠它。 */
   const HOSTS={};
-  const attach=(chap,host)=>{HOSTS[chap]=Object.assign(host,{chap})};
+  const attach=(chap,host)=>{
+    const go=host.go;
+    HOSTS[chap]=Object.assign(host,{chap,go(id){return onward(chap,CH)?.far&&view(chap,CH).phase==='end'?leap(CH):go.call(host,id)}})
+  };
   const here=()=>Object.values(HOSTS).find(h=>h.on())||null;
   // 小地图上目标是人的时候画 ！ 或 ？，是别的就返回空，照旧画圈。
   const badge=()=>{const h=CH&&here(),k=h?mark(view(h.chap,CH)):'';return k==='…'?'':k};
@@ -120240,7 +120252,7 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-  return {define,book,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
+  return {define,book,chapOf,leap,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
 })();
 
 ;
@@ -126549,7 +126561,7 @@ function pineUI(g){
     const goal=d.trip?.goal?.id;
     if(d.trip&&(row.id==='head'||!row.id||!goal||row.id===goal)){d.stop();d.toast('已停止寻路')}
     else if(returning())Journey.previous()?Journey.warp('resume'):WorldAtlas.open();
-    else d.quest.go(row.id);
+    else (d.zone==='hollow'?d.quest:KhPosts.here()||d.quest).go(row.id);
     d.fresh=0;return true
   }
   function act(a){
@@ -126635,7 +126647,7 @@ function pineUI(g){
   }
   function questHTML(){
     const below=d.zone==='hollow';
-    const goals=below?'<div class="pineGoals"><b>倒悬星河</b>'+d.quest.goals().map(q=>'<button class="btn" data-goal="'+q.id+'"'+(q.done?' disabled':'')+'>'+esc(q.title)+'<small>'+esc(q.desc)+'</small></button>').join('')+'</div>':KhPosts.pageHTML('south',d.ch);
+    const goals=below?'<div class="pineGoals"><b>倒悬星河</b>'+d.quest.goals().map(q=>'<button class="btn" data-goal="'+q.id+'"'+(q.done?' disabled':'')+'>'+esc(q.title)+'<small>'+esc(q.desc)+'</small></button>').join('')+'</div>':KhPosts.pageHTML(Capital.active()?KhPosts.chapOf(d.ch):'south',d.ch);
     return '<div class="pineQuest scroll">'+goals+'</div><div class="pineLinks"><button class="btn" data-pine="map">地图</button>'+
       (d.events?.places().length?'<button class="btn" data-pine="wander">路边小事</button>':'')+
       (!below&&!Capital.active()&&Hollow.unlocked(d.ch)?'<button class="btn" data-pine="well">下井 · 倒悬星河</button>':'')+
@@ -126655,7 +126667,7 @@ function pineUI(g){
       return
     }
     if(tab!=='quest')return;
-    KhPosts.bindPage(B,KhPosts.here()||{},closeMenu);
+    KhPosts.bindPage(B,KhPosts.here()||{go:()=>KhPosts.leap(d.ch)},closeMenu);
     for(const b of B.querySelectorAll('[data-goal]'))b.onclick=()=>{sfx('click');closeMenu();d.quest.go(b.dataset.goal);d.fresh=0};
     const open={map:()=>Journey.localMap(),wander,invite:()=>d.friends.menu(),well:()=>d.walk('waste',Hollow.rim())};
     for(const b of B.querySelectorAll('[data-pine]'))b.onclick=()=>{closeMenu();open[b.dataset.pine]()}
@@ -129455,7 +129467,7 @@ const QL=(()=>{
  }
  function hud(){if(current())QPosts.hud()}
  function status(){if(current())QPosts.status()}
- function guide(){if(current())QPosts.go()}
+ function guide(){if(current())(KhPosts.here()||QPosts).go()}
  function floor(c){
    if(sub())QTide.floor(c,G);
    QDive.floor(c,G);QPosts.floor(c,G)
@@ -135000,7 +135012,7 @@ const QL=(()=>{
    sfx('click');
    const v=Posts.view(),job=v.jobs.some(j=>j.id===row.id)?row.id:'';
    if(current().road&&current().then&&(!job||v.at?.id===job)){Posts.halt();status();return}
-   Posts.go(job)
+   (KhPosts.here()||Posts).go(job)
  }
  // 手指落在空处先记着，拖开一点还是摇杆，原地抬起才算点地、点人、点东西。草原上只认人和东西。
  function point(e,p){
