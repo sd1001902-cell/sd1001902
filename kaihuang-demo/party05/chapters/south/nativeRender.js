@@ -68,7 +68,7 @@ const PineRender=(()=>{
     const side=n.station||n.moving?n.face:d.p.x>n.x?1:-1;
     d.nativeArt.people.push({
       x:n.x*d.K,y:n.y*d.KY,face:side<0?PI:0,ph:n.x*.02,
-      station:n.station?n.name:'',n:show&&!n.station?n.name:'',mark:show&&lead?'!':'',
+      station:n.station?n.name:'',market:n.kind==='market',n:show&&!n.station?n.name:'',mark:show&&lead?'!':'',
       L:mkLook(n.cls,n.race,FAC.star.races.includes(n.race)?'star':'seal',0),pineWalk:!!n.moving
     })
   }
@@ -114,6 +114,8 @@ const PineRender=(()=>{
     if(!a.battle)for(const n of a.people){
       if(!n.station)continue;
       const [x,y]=W2S(n.x,n.y);
+      if(n.market&&khEco.get('market')?.open&&khEco.get('gather')?.open)
+        txt(c,'拍卖 · 采集',x,y-78*VIEW.z-15,'700 12px '+FONT,'#9bf3ce','center',3);
       txt(c,n.station,x,y-78*VIEW.z,'700 12px '+FONT,'#ffeaaf','center',3)
     }
     // 导向箭头只保留原生 HUD.mark，小路标仅在出口附近出现。
