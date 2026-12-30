@@ -1,6 +1,6 @@
 {
-"title": "全面测试 pvp-w2,raid-f7",
-"shards": 2,
+"title": "全面测试 ui1-k2,asset-w2,field3-b2",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,185 +8,202 @@
 },
 "tasks": [
 {
-"name": "pvp-w2__pages",
+"name": "ui1-k2__c_char",
 "kind": "py",
-"file": "pvp-w2/w2.py",
+"file": "ui1-k2/crawl.py",
 "args": [
-"pages"
+"char",
+"old",
+"844",
+"390",
+"2",
+"2"
 ],
-"sec": 70,
+"sec": 480,
+"env": {
+"KH_LIM": "620",
+"KH_JOB": "ui1-k2"
+},
+"ver": "n"
+},
+{
+"name": "ui1-k2__c_tal",
+"kind": "py",
+"file": "ui1-k2/crawl.py",
+"args": [
+"tal",
+"old",
+"844",
+"390",
+"1",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_LIM": "260",
+"KH_JOB": "ui1-k2"
+},
+"ver": "n"
+},
+{
+"name": "asset-w2__feeta",
+"kind": "py",
+"file": "asset-w2/snd3.py",
+"args": [
+"feet",
+"a"
+],
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w2"
+"KH_JOB": "asset-w2"
 }
 },
 {
-"name": "pvp-w2__hud",
+"name": "asset-w2__feetb",
 "kind": "py",
-"file": "pvp-w2/w2.py",
+"file": "asset-w2/snd3.py",
 "args": [
-"hud"
+"feet",
+"b"
 ],
-"sec": 50,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w2"
+"KH_JOB": "asset-w2"
 }
 },
 {
-"name": "pvp-w2__snd",
+"name": "asset-w2__glide",
 "kind": "py",
-"file": "pvp-w2/w2.py",
+"file": "asset-w2/fx2.py",
 "args": [
-"snd"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w2"
-}
-},
-{
-"name": "pvp-w2__gold",
-"kind": "py",
-"file": "pvp-w2/w2.py",
-"args": [
-"gold"
+"glide"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w2"
+"KH_JOB": "asset-w2"
 }
 },
 {
-"name": "pvp-w2__gear",
+"name": "asset-w2__alarm1",
 "kind": "py",
-"file": "pvp-w2/w2.py",
+"file": "asset-w2/fx2.py",
 "args": [
-"gear"
-],
-"sec": 30,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w2"
-}
-},
-{
-"name": "pvp-w2__bgquit",
-"kind": "py",
-"file": "pvp-w2/w2.py",
-"args": [
-"bgquit"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w2"
-}
-},
-{
-"name": "pvp-w2__lv10",
-"kind": "py",
-"file": "pvp-w2/w2.py",
-"args": [
-"lv10"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w2"
-}
-},
-{
-"name": "pvp-w2__slow",
-"kind": "py",
-"file": "pvp-w2/w2.py",
-"args": [
-"slow"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w2"
-}
-},
-{
-"name": "pvp-w2__soak1",
-"kind": "py",
-"file": "pvp-w2/w2.py",
-"args": [
-"soak",
-"warrior",
-"2"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w2"
-}
-},
-{
-"name": "pvp-w2__soak2",
-"kind": "py",
-"file": "pvp-w2/w2.py",
-"args": [
-"soak",
-"hunter",
-"1"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w2"
-}
-},
-{
-"name": "raid-f7__f7_youdu_1",
-"kind": "py",
-"file": "raid-f7/flow7.py",
-"args": [
+"alarm",
 "youdu",
-"1",
-"warrior",
-"0"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "raid-f7"
-}
-},
-{
-"name": "raid-f7__f7_tianqing_0",
-"kind": "py",
-"file": "raid-f7/flow7.py",
-"args": [
-"tianqing",
 "0",
-"priest",
-"0"
+"1",
+"60"
 ],
-"sec": 80,
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f7"
+"KH_JOB": "asset-w2"
 }
 },
 {
-"name": "raid-f7__f7_night_1",
+"name": "asset-w2__alarm2",
 "kind": "py",
-"file": "raid-f7/flow7.py",
+"file": "asset-w2/fx2.py",
+"args": [
+"alarm",
+"night",
+"0",
+"1",
+"60"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w2"
+}
+},
+{
+"name": "asset-w2__latwk-n",
+"kind": "py",
+"file": "asset-w2/lat.py",
 "args": [
 "night",
 "1",
-"hunter",
-"1"
+"0",
+"webkit"
 ],
-"sec": 80,
+"sec": 150,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "raid-f7"
+"KH_JOB": "asset-w2"
+}
+},
+{
+"name": "asset-w2__latwk-y",
+"kind": "py",
+"file": "asset-w2/lat.py",
+"args": [
+"youdu",
+"1",
+"0",
+"webkit"
+],
+"sec": 60,
+"webkit": true,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-w2"
+}
+},
+{
+"name": "field3-b2__c_youshan",
+"kind": "py",
+"file": "field3-b2/contrast.py",
+"args": [
+"youshan"
+],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-b2"
+}
+},
+{
+"name": "field3-b2__c_zhuolu",
+"kind": "py",
+"file": "field3-b2/contrast.py",
+"args": [
+"zhuolu"
+],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-b2"
+}
+},
+{
+"name": "field3-b2__c_marsh",
+"kind": "py",
+"file": "field3-b2/contrast.py",
+"args": [
+"marsh"
+],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-b2"
+}
+},
+{
+"name": "field3-b2__c_waste",
+"kind": "py",
+"file": "field3-b2/contrast.py",
+"args": [
+"waste"
+],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-b2"
 }
 }
 ]
