@@ -95,8 +95,10 @@ const liuboWaves=(()=>{
    }
  }
  return function liuboWaves(c,g,t,x0,y0,x1,y1){
-   const clock=g.t,low=FX.low||g.pull;
+   // 普通本在吃力的手机上（画质已自动降过两档）不裁水岸、不画碎光，只留岸边浪线。浪线的点本来就都在水里。
+   const clock=g.t,weak=g.tk?.lite&&(FX.low||typeof khSamplePerf!=='undefined'&&khSamplePerf.step>=2),low=FX.low||g.pull||weak;
    c.save();c.lineCap='round';
+   if(weak){surf(c,t,liuboTide(clock),x0-6,y0-6,x1+6,y1+6,low);c.restore();return}
    liuboWetClip(c,x0,y0,x1,y1,clock);
    glints(c,t,x0-8,y0-8,x1+8,y1+8,low);
    surf(c,t,liuboTide(clock),x0-6,y0-6,x1+6,y1+6,low);

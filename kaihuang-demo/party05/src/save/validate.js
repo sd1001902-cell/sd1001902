@@ -302,14 +302,16 @@ function khCheckImport(save,repair=false){
     need(obj(ch)&&str(ch.id)&&/^[a-zA-Z0-9_-]+$/.test(ch.id)&&!reserved(ch.id)&&!ids.has(ch.id),'角色编号异常');ids.add(ch.id);
     need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业异常');
     need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
-    need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
+    // 经验和休息额度按调整前的门槛放行：旧存档、没更新的另一台设备都可能超过现在的门槛，读档时由 khMigrateXp 结算。
+    need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<khXpWas(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
     need(khEco.valid(ch.khEco),'市集或生活记录异常');
     if(ch.khQuick!==undefined)need(khQuickUse.valid(ch.khQuick),'随身快捷栏记录异常');
     need(khGearTrade.validChar(ch),'单件装备记录异常');
     need(khEco.get('market').validGear(ch),'装备拍卖记录异常');
     if(ch.khCorpses!==undefined)need(khEco.get('loot')?.valid?.(ch.khCorpses),'战利品记录异常');
     if(ch.khRestFence!==undefined)need(time(ch.khRestFence),'休息时间异常');
-    if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestCap(ch)),'休息经验异常');
+    if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestWas(ch)),'休息经验异常');
+    need(KhPosts.check(ch.posts),'据点任务进度异常');
     if(ch.khSagaSeen!==undefined)need(int(ch.khSagaSeen,0,W?.life?.serial??0),'见闻阅读位置异常');
     equipment(ch.eq,ch.cls,ch.lv);
     if(ch.khBagCap!==undefined)need([72,96].includes(ch.khBagCap),'背包容量异常');

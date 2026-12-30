@@ -90,7 +90,7 @@ function factory(id,ids){
   if(!star)for(const key of ['Depth','PetDepth','ClipFoam','Draft'])extra.push(key.toLowerCase()+':'+prefix+key);
   const load=palace?'Promise.all([jadeLand.load(),palaceRelics.load()])':(north?'tgLand':sea?'jadeLand':'xiongLand')+'.load()';
   const publicFields=['key:atlasKey','tip:'+JSON.stringify(tips[id]),'sites:'+(water?'jade':prefix)+'Sites','canPull:'+prefix+'CanPull',
-    'get route(){return '+prefix+'Route}','xy:'+prefix+'XY','uv:'+prefix+'UV','solid:'+prefix+'Solid','ground:'+prefix+'GroundDown','target:'+prefix+'Target',...extra];
+    'get route(){return '+prefix+'Route}','xy:'+prefix+'XY','uv:'+prefix+'UV','solid:'+prefix+'Solid','ground:'+prefix+'GroundDown','target:'+prefix+'Target','plan:'+(north?'tgPlan':water?'jadeBestTarget':'xiongPlan'),...extra];
   let output='function(Math){\n'+body+'\n;const api={'+publicFields.join(',')+'};\n'+
     "if(typeof Path2D==='function'&&typeof HTMLCanvasElement==='function'){\n"+actual+'\n;api.load=()=>'+load+';api.front='+front+';'+
     (star?'api.rivets=tgRivets;':'')+'\n}\nreturn api\n}';
@@ -105,12 +105,14 @@ module.exports=function compose(html,ids){
   const swap=(a,b)=>{html=once(html,a,b)};
   require('./render.cjs')(swap);
   swap('function newDungeon(ps, id, seed, opts) {','function newDungeon(ps, id, seed, opts) {\nkhLeaveAtlas();');
-  swap('if(G.ks?DG.trail:twRealmDefs[id])twBind(G,opts?.ks?.trail);',
-    'if(G.ks&&DG.trail)khEnterAtlas(G);else if(!G.ks&&twRealmDefs[id])twBind(G);');
+  // 普通五人本和秘境都从这里展开同一张图
+  swap('if(G.tk)twBind(G,opts?.ks?.trail);','if(G.tk)khEnterAtlas(G);');
   swap('function resetPlay() {','function resetPlay() {\nkhLeaveAtlas();');
   swap('function toTitle() {\nJourney.leave();','function toTitle() {\nkhLeaveAtlas();Journey.leave();');
   swap('G.bar = CH.bar; khMountSync(G, CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls();',
     'G.bar = CH.bar; khMountSync(G, CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls();khAtlasWarm(G);');
+  swap('G.khPartyAt=socNow();','khAtlasWarm(G);G.khPartyAt=socNow();');
+  swap('khSetMode(2);LAST=performance.now();','khSetMode(2);khAtlasWarm(g);LAST=performance.now();');
   swap('const live = () => G && SCREEN', 'const live = () => G && !khAtlas(G)?.loading && SCREEN');
   swap('if(KH_FAULT.open)return;\nconst on = live()||!!roll;','if(KH_FAULT.open||khAtlasWait(G))return;\nconst on = live()||!!roll;');
   const factories=Object.keys(published).map(id=>id+':'+factory(id,ids));

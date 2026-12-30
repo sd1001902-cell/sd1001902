@@ -253,17 +253,8 @@ function buildCreate() {
 }
 /* —— 主城 —— */
 function hasDot() { return CH && (talLeft(CH) > 0 || CH.bag.some(id => isUp(CH, id))) }
-function dgOpen() {
-  if (!CH || !(CH.lv >= 8)) return false;
-  if (CH.qd?.q11) return true;
-  // 满级兑换角色没有新手任务记录。只认当前角色的标记，不补写任务或发奖励。
-  if (CH.lv !== LV_CAP) return false;
-  return (CH.cls === 'warrior' && CH.khWarriorTrial === 1) ||
-    (CH.cls === 'hunter' && CH.khHunterTrial === 1) ||
-    (CH.cls === 'paladin' && CH.khPaladinTrial === 1) ||
-    (CH.cls === 'rogue' && CH.khRogueTrial === 1) ||
-    (CH.cls === 'priest' && CH.khPriestTrial === 1);
-}
+// 副本只看等级，8 级开放。
+function dgOpen() { return !!CH && CH.lv >= 8 }
 /* @include ui/map-filters.js */
 /* @include ui/menu-art/icons.js */
 /* @include ui/menu-art/settings.js */
@@ -275,7 +266,7 @@ function buildCity() {
   const pos = (id, p) => { const e = $(id); e.style.left = (p[0] * 100) + '%'; e.style.top = (p[1] * 100) + '%' };
   pos('#sp-gate', S.gate); pos('#sp-dg', S.dg); pos('#sp-shop', S.shop);
   $('#sp-gate').innerHTML = cvs('data-ui="gate"', 26) + '<span>出城<small>' + gateLabel(CH) + '</small></span>'+(CH.lv===1&&!Object.values(CH.qd||{}).some(Boolean)?'<i class="kh-first-gate">先从这里出城<br>找头上有「！」的队长<b>↓</b></i>':'');
-  const open = dgOpen(), dgs = DG_LIST.filter(id => !dgWhy(id)); $('#sp-dg').className = 'spot' + (open ? '' : ' lock'); $('#sp-dg').innerHTML = cvs('data-ui="dg"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>副本<small>' + (open ? (dgs.length > 1 ? DUNGEON[dgs[dgs.length - 1]].n + ' 等 ' + dgs.length + ' 个' : '五人 · ' + dgs.map(id => DUNGEON[id].n).join('')) : CH.qd.q11 ? '8 级以后能进' : '还没找到入口') + '</small></span>';      /* 小字一行写得下：能进的多了只写最新那个和个数 */      // 点开是选副本的牌（openDgPick）
+  const open = dgOpen(), dgs = DG_LIST.filter(id => !dgWhy(id)); $('#sp-dg').className = 'spot' + (open ? '' : ' lock'); $('#sp-dg').innerHTML = cvs('data-ui="dg"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>副本<small>' + (open ? (dgs.length > 1 ? DUNGEON[dgs[dgs.length - 1]].n + ' 等 ' + dgs.length + ' 个' : '五人 · ' + dgs.map(id => DUNGEON[id].n).join('')) : '8 级开放') + '</small></span>';      /* 小字一行写得下：能进的多了只写最新那个和个数 */      // 点开是选副本的牌（openDgPick）
   $('#sp-shop').innerHTML = cvs('data-ui="shop"', 26) + '<span>商人<small>药水 · 卖东西</small></span>';
   $('#cbar').innerHTML = '<button class="btn cb meet-gate" data-k="stone">'+cvs('data-ui="dg"',22)+'集合石</button>'+TABS.map(([k, n]) => '<button class="btn cb' + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"', 22) + n + '</button>').join('');
   for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); if(b.dataset.k==='stone')openMeetStone(null,()=>{buildCity();uiShow('city')});else openMenu(b.dataset.k) };
@@ -366,11 +357,11 @@ function showTut(kind, done) {
     ['arm','职业套装','幽都 T1 · 天倾 T2 · 王庭 T3','头、肩、胸、手、腿、脚可跨阶混穿，2、4、6 件按各自门槛激活。队友也可触发。主城点副本里的职业套装查看每件来源。'],
     ['skull','开荒册','团灭复盘再试','复盘先看哪一招倒的人最多、没完成的职责和首领剩余血量。进度按周保存，团灭后可在复活点重整。']
   ] : kind === 'dg' ? [
-    ['five', '五人小队', '跟着金色箭头走', '一坦、一疗、三输出。清场后点「自动寻路」，小队会停在下一处入口。治疗和输出可点「坦克开怪」。点右上角小地图查看路线和进度。'],
+    ['five', '五人小队', '点哪走哪', '一坦、一疗、三输出。点地面或右上角小地图，小队就走过去，点怪就开打。点「自动寻路」去下一处，切到全自动会自己走、自己打。前两个首领先打哪个都行，都打掉了才能打最后一个。'],
     ['zone', '红圈', '圈满前走出去', '地上的红色范围到点就炸，圈满之前走出去。首领各有各的招：金圈要大家站进去，被盯上要跑，被瞄着躲柱子，水晶要踩——出招时屏幕中间有大字告诉你。'],
     C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面前是扇形横扫，把它的脸转开别对着队友；小怪出来用群体技能和嘲讽拉住。'] : C.role === 'heal' ? ['hp', '治疗', '盯左上血条', '盯着左上的血条。点一下血条能指定加给谁，再点一下取消；不点就自动加给血最少的。'] : ['cast', '打断', '亮了就按', '怪读条时技能键会亮「打断！」，按你的打断技能。首领的大招一半归你断，一半归队友断。'],
     ['dice', '掷点', '全自动可代掷', '手动和基础自动逐件选，职业不符的自动贪婪。全自动优先需求，不能需求就选贪婪。赢得的物品进背包，满包转待领取。通关可查掷点明细。'],
-    ['skull', '团灭', '从本区重整', '全队倒下后，可在当前区域入口重新集结。已经清过的区域依然畅通。'],
+    ['skull', '团灭', '从本区重整', '全队倒下后，在当前区域重新集结。已经打掉的小怪和首领不会再站起来。'],
     ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 G）')+'。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ] : [
     ['joy', '左手', '拖动走路', '按住左下角拖动，就是走路；松手就停。有坐骑时点坐骑键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'（或按 V）')+'上下马，脱战后跑得更快。'],
@@ -428,7 +419,7 @@ function afterTurnIn(Q, r) { sfx(r.up ? 'levelup' : 'loot'); if (r.up && G) { sy
 /* —— 副本：掷点、通关、团灭 —— */
 function statChips(it) { const a = []; for (const [k, ic, suf] of [['pow', 'pow', ''], ['sta', 'hp', ''], ['arm', 'arm', '%'], ['crit', 'crit', '%']]) if (it[k]) a.push('<span class="rw">' + cvs('data-ui="' + ic + '"', 16) + '+' + it[k] + suf + '</span>'); return a.join('') }
 // 保留原弹窗和装备画稿。每次只展示一件，所有人的点数在选择后公开。
-function rollHtml(q) { return khRollPanel(q) }
+function rollHtml(q,fresh) { return khRollPanel(q,undefined,fresh) }
 function showRoll(boss,done) {
   if (!CH.khLoot?.length && boss && !G?.khCredited?.[boss]) khQueueLoot(boss,false);
   return khRunLoot(done,boss);
@@ -479,7 +470,7 @@ function khRetreatPrompt(lost=false) {
     ? '撤回本区入口重整，计时不停，已经清掉的怪不会回来。<br>放弃回城，这把就不算。'+ksLeaveTip(g)+(g.tw&&g.auto?'<br>重整后切回基础自动，等你开怪。':'')
     : g.big
     ? '撤回本区复活点重整，已击败的敌人不会复活。<br>回城后，本周可在同一难度从未击败的首领继续。'
-    : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');
+    : '撤回本区重整，打掉的怪不会再站起来。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');
   const html='<div class="plLine"><b>'+esc(name)+'</b><em>存活 '+alive+' / '+g.party.length+'</em></div>'+
     '<div class="note">'+hint+'</div><div class="note ok">已获得的奖励保留，放弃不计团灭。'+
     (!g.big||!g.khCrew?.target?'':g.t-g.khCrew.start>=60?'已打满 60 秒，队友熟练照涨。':'打满 60 秒再撤，队友熟练才涨。')+'</div>';
@@ -515,7 +506,7 @@ function khRetreatPrompt(lost=false) {
   ]);
 }
 function showWipe() { if (G.big) return showRaidWipe(); if (G.ks) return ksWipe();      /* 团本大地图：在复活点站起来 */
-  PAUSED = true; sfx('lose'); KhPlate.page('团灭', { view: 1, cap: G.stage.n, seal: '败退' }, '<div class="note">倒在了「' + G.stage.n + '」。<br>可以在本区重新集结，已清区域保持畅通。</div>', [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose pbFall') }
+  PAUSED = true; sfx('lose'); KhPlate.page('团灭', { view: 1, cap: G.stage.n, seal: '败退' }, '<div class="note">倒在了「' + G.stage.n + '」。<br>可以在本区重新集结，打掉的怪不会再站起来。</div>', [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose pbFall') }
 function showIdle(r, done) {
   const minutes=Math.round(r.h*60), h=Math.floor(minutes/60),m=minutes%60;
   const time=(h?h+' 小时':'')+(m?' '+m+' 分钟':'');
@@ -530,7 +521,7 @@ function showIdle(r, done) {
 /* —— 选副本（主城的副本热点点开）：一个副本一张牌——最后那个首领的大画像、其余首领的小像、建议等级；没到等级的灰掉 —— */
 function dgWhy(id,heroic=false) {      // 能进返回空串，不能进返回一句原因
   const D = DUNGEON[id]; if (CH.lv < D.min) return D.min + ' 级开放';
-  if ((id==='ruins'||D.raid) && !dgOpen()) return '先完成「遗迹的门」';
+  if (!dgOpen()) return '8 级开放';
   { const w7 = raidNeedWhy(id); if (w7) return w7 }      /* 第二个团本：要打倒过幽都狱最后一个首领，或者平均装等够（45_mech7.js） */
   if (D.raid && raidFrom(CH,id,heroic) < 0) return '本周打完了 · 周一重置';      /* 团本：每周一次 */
   return '';

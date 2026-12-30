@@ -196,7 +196,7 @@ const SouthLayouts=(()=>{
     }
   }
   if(z==='waste'){
-    // 复航支线从北岸古道入渡，尽头的空地留给船工和灯。
+    // 北岸古道通到归舟渡。
     lane(18,862,137,898,162,915,198,923,227);
     MeteorSurface.arrange(P)
   }

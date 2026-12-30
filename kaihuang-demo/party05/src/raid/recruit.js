@@ -180,7 +180,7 @@ const MEET = (() => {
     q.pool=O;
   }
   const teamN = i=>i?'乙队':'甲队';
-  const locked = (id,heroic=false) => dgWhy(id,heroic&&!!DUNGEON[id].raid)||(!dgOpen()?'先完成寻找遗迹入口的任务':'');
+  const locked = (id,heroic=false) => dgWhy(id,heroic&&!!DUNGEON[id].raid)||(!dgOpen()?'8 级开放':'');
   const from = m => m.self?'队长':khInviteMine(m)?'本会':m.src==='world'?'世界':career(m).n?'旧识':'旅人';
   const vacancy = (q,r) => q.S.findIndex((s,i)=>!q.B[i]&&(!r||s.r===r));
   function roster(q,id,ix) {

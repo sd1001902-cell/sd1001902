@@ -161,7 +161,7 @@ function drawMap(c, G, m, big, t) {
   if (khMiniOn('place')) { const [x, y] = mp(G.camp[0], G.camp[1]); c.fillStyle = '#e8d8ac'; c.beginPath(); c.moveTo(x - 4 * k, y + 3 * k); c.lineTo(x, y - 4 * k); c.lineTo(x + 4 * k, y + 3 * k); c.closePath(); c.fill(); if (big) txt(c, '营地', x, y + 17, '600 10.5px ' + FONT, '#f0e4c4', 'center', 2.6) }
   if (Z.gate && khMiniOn('place')) { const [x, y] = mp(Z.gate[0], Z.gate[1]); c.fillStyle = '#8fe2ff'; c.fillRect(x - 2.5 * k, y - 2.5 * k, 5 * k, 5 * k); if (big) txt(c, Z.gateN || '副本', x, y + 17, '600 11px ' + FONT, '#bfeeff', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
   if (big && Z.spotN) for (const id in Z.spotN) { const [x, y] = mp(Z.spots[id][0], Z.spots[id][1]); c.fillStyle = '#9fe0c8'; c.fillRect(x - 3, y - 3, 6, 6); txt(c, Z.spotN[id], x, y + 17, '600 11px ' + FONT, '#c8f0e0', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
-  if (HUD.mark && khMiniOn('quest')) { const [x, y] = mp(HUD.mark[0], HUD.mark[1]), pu = .5 + .5 * Math.sin(t * 5); c.strokeStyle = 'rgba(255,215,102,' + (.5 + pu * .5) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, (4 + pu * 2.5) * k, 0, TAU); c.stroke(); c.fillStyle = '#ffd766'; c.beginPath(); c.arc(x, y, 2 * k, 0, TAU); c.fill(); if (big) txt(c, '任务', x, y - 10, '600 10.5px ' + FONT, '#ffd766', 'center', 2.6) }
+  if (HUD.mark && khMiniOn('quest')) { const [x, y] = mp(HUD.mark[0], HUD.mark[1]), pu = .5 + .5 * Math.sin(t * 5), tag = KhPosts.badge(); if (tag) KhPosts.pin(c, x, y - 5 * k, tag, 16 * k); else { c.strokeStyle = 'rgba(255,215,102,' + (.5 + pu * .5) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, (4 + pu * 2.5) * k, 0, TAU); c.stroke(); c.fillStyle = '#ffd766'; c.beginPath(); c.arc(x, y, 2 * k, 0, TAU); c.fill() } if (big) txt(c, '任务', x, y - 10, '600 10.5px ' + FONT, '#ffd766', 'center', 2.6) }
   if (khMiniOn('me')) { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
   if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
   else txt(c, Z.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
@@ -381,6 +381,36 @@ function khPilotButton(c,x,y,r,ready,art,label,lock,sk,side=0){
 }
 /* @include ui/quick-use.js */
 /* @include ui/battle-read.js */
+/* 小地图下面的任务栏。HUD.track 每行 {txt, id, head 据点名, done 做完, on 正在做, dim 淡一点, mark '!' 或 '?'}。
+   带编号的行（据点任务）由 KhPosts.track 画，别的提示照旧是两三行小字。
+   画的时候记下每行的位置，点按用 khTrackHit(p) 认出是哪一行，没点中返回 null。 */
+function khTrackDraw(c,R){
+  const top=HUD.map.y+HUD.map.h,posts=typeof KhPosts==='undefined'?null:KhPosts;
+  if(posts&&HUD.track[0]?.id){
+    // 字没变就贴上回画好的。刚变的一秒多里那一行在发亮，照旧现画；两秒重画一回，晚到的小图标能补上。
+    const draw=g=>{HUD.trackBox=posts.track(g,R,HUD.track,top)},d=khPilotHudScale(c,G),L=HUD.trackBox;
+    const key=[R,LW,LH,top,HUD.buff?.y,HUD.track.map(q=>[q.txt,q.id,q.head,q.on,q.done,q.dim,q.mark].join('/'))].join('|');
+    if(HUD.trackKey!==key){HUD.trackKey=key;HUD.trackAt=NOW}
+    const x=L?.length?Math.min(...L.map(q=>q.x))-8:0;
+    if(!d||!x||NOW-HUD.trackAt<1.3||NOW<HUD.trackAt)draw(c);
+    else khPilotHudStamp(c,'posts',d,x,top-5,LW-x,L.at(-1).y1-top+14,key,'',0,Math.floor(NOW/2),draw)
+  }
+  else{
+    let y=top+18;const box=HUD.trackBox=[];
+    for(const q of HUD.track){
+      txt(c,q.txt,R-8,y,'600 11px '+FONT,q.done?'#7fe08a':'#f6ecce','right',3);
+      box.push({y0:y-13,y1:y+7,x:R-184,row:q});y+=15
+    }
+  }
+  posts?.tickDraw(c)
+}
+function khTrackHit(p){
+  const r=LW-SAFE.r,box=HUD.trackBox,b=HUD.buff;
+  if(!box?.length||p.x>r||p.y<HUD.map.y+HUD.map.h||p.y<box[0].y0||p.y>box.at(-1).y1)return null;
+  if(b&&!khTownField(G)&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+6)return null;
+  const mid=q=>Math.abs(p.y-(q.y0+q.y1)/2),hit=box.reduce((a,q)=>mid(q)<mid(a)?q:a);
+  return p.x<hit.x?null:hit.row
+}
 function drawHud(c, G) {
   HUD.skyBottom=0;
   const pilotDpr=khPilotHudScale(c,G);
@@ -434,7 +464,7 @@ function drawHud(c, G) {
       const timer=left<60&&!B.enr?(khDragonDeadline(G,B)?'灭团 ':'狂暴 ')+Math.max(0,Math.ceil(left))+' 秒':Math.floor(ft/60)+':'+('0'+Math.floor(ft%60)).slice(-2);
       c.font='600 11px '+FONTN;
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);
-      txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15+(G.ks?60:0):55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
+      txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15+(G.ks?60:G.tk?46:0):55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
     }
     const kbc = B.bc || (B.stun > 0 && B.act === 'stag') ? 18 : 0, sh = stRowTarget(c, G, B, x, y + 20 + kbc, w);      /* 乙：血条下面一行状态栏（52_status.js），读条、已打断往下让 */
     if (B.bc) { const p = B.bc.t / B.bc.dur, yy = y + 23, ok = B.bc.intr; rr(c, x + 20, yy, w - 40, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.6 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 21, yy + 1, (w - 42) * p, 12); txt(c, B.bc.n + (ok ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
@@ -455,14 +485,14 @@ function drawHud(c, G) {
     drawMap(c, G, HUD.map, false, t);
     // 任务指向：目标不在画面里时，在屏幕边上给个箭头
     if (HUD.mark) { const [X, Y] = W2S(HUD.mark[0], HUD.mark[1]); if (X < 30 || X > LW - 30 || Y < 50 || Y > LH - 40) { const a = Math.atan2(Y - LH / 2, X - LW / 2), ex = LW / 2 + Math.cos(a) * Math.min(LW / 2 - 150, 230), ey = LH / 2 - 10 + Math.sin(a) * 105, d = Math.round(len2(HUD.mark[0] - P.x, HUD.mark[1] - P.y) / 30); c.save(); c.translate(ex, ey); c.rotate(a); c.fillStyle = 'rgba(255,215,102,.9)'; c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(11, 0); c.lineTo(-5, 7); c.lineTo(-1, 0); c.lineTo(-5, -7); c.closePath(); c.fill(); c.stroke(); c.restore(); txt(c, d + ' 米', ex - Math.cos(a) * 20, ey - Math.sin(a) * 20 + 4, '10px ' + FONTN, '#f4e6c0', 'center', 2.6) } }
-    let y = HUD.map.y + HUD.map.h + 18; for (const q of HUD.track) { txt(c, q.txt, R - 8, y, '600 11px ' + FONT, q.done ? '#7fe08a' : '#f0e2b8', 'right', 3); y += 15 }
+    khTrackDraw(c,R);
   } else if (G.big) drawRaidMap(c, G, HUD.map, false, t);      /* 团本大地图：右上角是小地图 */
   else if (G.five) drawFiveMap(c,G,false);
   else {
     txt(c, G.dg.n + ' · ' + G.stage.n, R - 46, 20, '600 11.5px ' + FONTS, '#e8d8ac', 'right', 3);
     for (let i = 0; i < G.dg.stages.length; i++) { const x = R - 46 - (G.dg.stages.length - 1 - i) * 14, on = i < G.stageI || (i === G.stageI && G.cleared); c.beginPath(); if (G.dg.stages[i].boss) { c.moveTo(x, 27); c.lineTo(x + 5, 32); c.lineTo(x, 37); c.lineTo(x - 5, 32); c.closePath() } else c.arc(x, 32, 3.5, 0, TAU); c.fillStyle = on ? '#ffd766' : i === G.stageI ? '#d86a58' : 'rgba(90,82,70,.9)'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1; c.stroke() }
   }
-  if (G.ks) ksHud(c, G, HUD.map);      /* 山海秘境：小地图下面的倒计时、镇压度、词缀（ui/keystone.js） */
+  if (G.tk) ksHud(c, G, HUD.map);      /* 山海秘境：小地图下面的倒计时、镇压度、词缀（ui/keystone.js） */
   const orKeys=inTown?null:khOrKeys(G,P), orBorn=inTown?null:khOrKeyBorn(orKeys,t);      /* 橙装让哪几个键发亮、换名字（ui/orange-states.js） */
   const cue=inTown?null:khBattleRead(G),ink=cue?.text||txt,bodies=inTown?null:khBattleBodies(G);
   if(!inTown){

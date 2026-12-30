@@ -62,7 +62,7 @@ const RegionAtlas=(()=>{
  }
  // 小地图的坐标只有三种来源。图例、画布、地名、缩放与手势始终在同一层处理。
  function south(g){
-   const d=g.pine,z=d.zone,M=DT.maps[z],t=d.story.info(),town=Capital.active();
+   const d=g.pine,z=d.zone,M=DT.maps[z],t=d.quest.info(),town=Capital.active();
    const goal=dGoal(d,t.zone,t.at),here=d.p;
    const sites=Object.entries(M.points).filter(([id])=>z!=='hollow'||id==='well'||d.state.pins['hollow.'+id]).map(([id,p])=>({...p,id,seen:d.state.pins[z+'.'+id],
      current:gap(here,p)<28,go:()=>walk(id,p.n)}));
@@ -70,7 +70,7 @@ const RegionAtlas=(()=>{
      if(d.walk(z,at))d.toast('前往'+n+' · 推摇杆取消')
    }
    const extra=[];
-   if(z==='waste'&&Hollow.unlocked(d.state)){
+   if(z==='waste'&&Hollow.unlocked(d.ch)){
      const at=Hollow.rim();
      extra.push({...at,id:'well-mouth',n:'枯河床 · 井沿',icon:'◇',go:()=>walk(at,'井沿')})
    }
@@ -88,14 +88,9 @@ const RegionAtlas=(()=>{
          }
        }})
    }
-   for(const a of dTrail8(d))extra.push({...a.at,id:a.id,n:a.title,icon:'✦',go:()=>dWalk8(d,a)});
-   for(const a of d.story.log()){
-     if(!a.done&&a.id!==t.id&&a.zone===z&&a.at&&(a.type==='side'||a.type==='secret')){
-       const pt=dFocus(z,a.at);
-       if(pt)extra.push({...pt,id:'side-'+a.id,n:a.title,icon:'!',go:()=>{d.story.track(a.id);walk(pt,a.title)}})
-     }
-   }
-   const people=d.story.residents().filter(a=>a.name);
+   // 各据点发任务的人。
+   for(const a of d.quest.sites())extra.push({x:a.x,y:a.y,id:a.id,n:a.n,icon:a.mark||'◆',go:()=>a.mark?d.quest.go():walk({x:a.x,y:a.y+15},a.n)});
+   const people=d.quest.residents().filter(a=>a.name);
    for(const a of sites){
      const p=people.find(o=>o.k===a.id);
      if(p&&p.name!==a.n)a.caption=p.name

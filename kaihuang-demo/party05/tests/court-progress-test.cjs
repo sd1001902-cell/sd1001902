@@ -4,7 +4,9 @@
 const {readFileSync}=require('node:fs'),{join}=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=name=>readFileSync(join(__dirname,'..','src',name),'utf8');
 const expand=name=>read(name).replace(/^\/\* @include ([a-z0-9._/-]+) \*\/$/gm,(_,sub)=>expand(sub));
-const raw=process.argv[2]?readFileSync(process.argv[2],'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1]:expand('game.js');
+// 只展开源码时没有章节模块，存档校验要用的据点进度单独接上。
+const posts=['core','book-south','book-qing','book-youshan','book-zhuolu'].map(n=>readFileSync(join(__dirname,'../chapters/posts/'+n+'.js'),'utf8')).join('\n;\n');
+const raw=process.argv[2]?readFileSync(process.argv[2],'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1]:expand('game.js').replace('/* party05-end */',()=>posts+'\n/* party05-end */');
 function trial(){
   sceneRaidMap=()=>{};
   popup=(title,html,buttons)=>buttons[0].fn();

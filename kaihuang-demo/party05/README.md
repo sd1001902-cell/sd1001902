@@ -42,7 +42,7 @@ node tests/live-youdu-browser.cjs index.html --trek --alt
 node tests/live-youdu-upgrade.cjs <旧版05目录>
 ```
 
-地形回归需要 `@napi-rs/canvas` 和 `pngjs`。浏览器专项需要 `playwright`，使用独立的本地临时角色。安装 Edge 时可设置 `KH_BROWSER_CHANNEL=msedge`。仍可单跑 `node tests/zhuolu-escort-test.cjs index.html` 和 `node tests/star-scenes-browser.cjs index.html` 复查护鹿任务和南境实际画面。
+地形回归需要 `@napi-rs/canvas` 和 `pngjs`。浏览器专项需要 `playwright`，使用独立的本地临时角色。安装 Edge 时可设置 `KH_BROWSER_CHANNEL=msedge`。仍可单跑 `node tests/star-scenes-browser.cjs index.html` 复查南境实际画面。
 
 ## 主城、区域地图与世界传送
 
@@ -56,15 +56,16 @@ node tests/live-youdu-upgrade.cjs <旧版05目录>
 
 ### 幽都山与涿鹿之野
 
-[第三、四章](chapters/ridge/)各有 18 个分区、20 条主线和 10 条支线。幽都山允许在当前场景起飞，摇杆可接管方向，在可通行地面降落。涿鹿之野随剧情解锁巨犀、猛虎和巨猿，按住化身按钮切换。战斗怪沿用原有游戏美术，按移动距离走步。分区坐标、地图原画和总览图由 [maps.json](chapters/ridge/maps.json) 和 [assets.json](chapters/ridge/assets.json) 对应。地形有变时要一起更新总览图及缓存指纹。
+[第三、四章](chapters/ridge/)各有 18 个分区，任务见 [据点任务](chapters/posts/README.md)。幽都山允许在当前场景起飞，摇杆可接管方向，在可通行地面降落。涿鹿之野随剧情解锁巨犀、猛虎和巨猿，按住化身按钮切换。战斗怪沿用原有游戏美术，按移动距离走步。分区坐标、地图原画和总览图由 [maps.json](chapters/ridge/maps.json) 和 [assets.json](chapters/ridge/assets.json) 对应。地形有变时要一起更新总览图及缓存指纹。
 
 每个角色的 ridgeV1 分别保存两章的步骤、支线追踪、奖励和落脚点。普通传送前往分区安全点，继续探索可恢复上次野外脚点。旧角色保留等级、装备、货币、已领取标记、原有角色与副本解锁。旧任务不再接受或追踪，已达标未交的旧记录单独保留，南境对应步骤会核对一次领取资格。旧存档的旧图返程点会映射到新版地图。
 
-在本目录运行以下回归。两条路线使用内存存档，逐段检查寻路，再直接定位到目标，加速战斗。第一条从 20 级开始，先主线再支线。第二条用已有 40 级角色从草原开始。它们检查任务、奖励和重新登录，不用于测量通关时长。
+在本目录运行以下回归。使用内存存档，从本章起始等级自动跑完各个据点，战斗、寻路和窗口都是正式的。
 
 ```sh
-node tests/ridge-quests.cjs index.html
-node tests/ridge-quests.cjs index.html --alt
+node tests/posts-ridge.cjs index.html youshan hunter
+node tests/posts-ridge.cjs index.html zhuolu warrior
+node tests/posts-ridge-ui.cjs index.html
 ```
 
 ## 装备平权与英雄全本测试
@@ -573,7 +574,7 @@ node tests/heroic-gear-sim.cjs index.html --night --full --gear=H3 --class=mage 
 
 ## 刺客战斗提示
 
-处决解锁后，连击点常驻核心第一格，零点也保留。淬毒六件 T1 显示毒刺进度，短时状态另用小图标。直接、持续、暴击和套装毒伤都使用独立绿字。显示标记不参与伤害计算。用 `node tests/core-states-test.cjs index.html` 和 `node tests/visual-skills-test.cjs index.html` 核对三格布局和跳字。
+处决解锁后，连击点常驻核心第一格，零点也保留。淬毒六件 T1 显示毒刺进度，短时状态另用小图标。直接、持续、暴击和套装毒伤都使用独立绿字。显示标记不参与伤害计算。其他伤害全职业一套：普通和持续白字 14 号起、暴击金字 19 号起，按单下强度放大，同一目标 0.14 秒内同类合并，召唤物和契兽也一样，术士不另设字样，用 `node tests/hit-number-test.cjs index.html` 检查。用 `node tests/core-states-test.cjs index.html` 和 `node tests/visual-skills-test.cjs index.html` 核对三格布局和跳字。
 
 ## 副本实时统计
 

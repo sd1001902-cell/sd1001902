@@ -25,7 +25,7 @@ function DawnFriends(d){
     // 荒原从旧地图放大后，固定目的地会落进枯树或溪水。只在安排每站时挑干地，
     // 实际行走保留涉水能力，沿用原版碰撞与速度。
     const field=zone==='waste'?SouthLayouts.get(zone,points):null;
-    const open=q=>inTown()?!Capital.lane(zone,q):!field||!field.wet(q.x,q.y,2)&&!d.story.residentsAt(zone).some(v=>dist(q,v)<19)
+    const open=q=>inTown()?!Capital.lane(zone,q):!field||!field.wet(q.x,q.y,2)&&!d.quest.residentsAt(zone).some(v=>dist(q,v)<19)
       &&!field.objects.some(o=>q.y<o.y&&q.y>o.y-o.h-2&&Math.abs(q.x-o.x)<o.w*.50+9);
     function spot(k,x=0,y=0,...rest){
       if(typeof k==='number'){
@@ -127,7 +127,7 @@ function DawnFriends(d){
       const at=Number.isFinite(prev.x)&&Number.isFinite(prev.y)&&(!inTown()||!Capital.lane(zone,prev))?[prev.x,prev.y]:def.at;
       const h=api.hero(ch,DT.snap(zone,...at),false,DT.maps[zone].start);
       h.villager=true;h.ally=state.partner===id&&ch.fac===d.ch.fac;
-      h.travel={def,step:(prev.step||0)%def.steps.length,done:prev.done??(!village?63:id==='priest'?3:0),wait:prev.wait||0,credit:prev.credit,fought:prev.fought,
+      h.travel={def,step:(prev.step||0)%def.steps.length,done:prev.done??(!village?63:id==='priest'?3:0),wait:prev.wait||0,
         trips:prev.trips||0,met:!!prev.met,guard:0,away:0,alpha:1,updated:d.t};
       h.born=DT.snap(zone,...def.at);
       h.u.hp=clamp(prev.hp||h.max,1,h.max);
@@ -142,7 +142,7 @@ function DawnFriends(d){
     const state={partner:mate?.cls||''};
     for(const h of crew){
       const {lv,xp,eq,bag,gold,kills}=h.ch,{step,done,wait,trips,met}=h.travel;
-      state[h.cls]={lv,xp,eq:{...eq},bag:bag.slice(),gold,kills,step,done,wait,trips,met,credit:h.travel.credit,fought:h.travel.fought,
+      state[h.cls]={lv,xp,eq:{...eq},bag:bag.slice(),gold,kills,step,done,wait,trips,met,
         x:h.x,y:h.y,hp:h.hp,res:h.u.res,respawn:Math.max(0,(h.resp||0)-d.t)}
     }
     d.state[key]=state
@@ -173,8 +173,8 @@ function DawnFriends(d){
       if(!h.villager||!api.live(h))continue;
       const ch=h.ch,old=ch.lv;
       if(a.story){
-        // 与玩家相同，主线怪本身不发野怪掉落。同行战友只记共同经历。
-        ch.kills++;h.travel.credit=d.state.story.i;
+        // 任务精英的经验随交任务一起给，见 shared。
+        ch.kills++
       }else{
         onKill(ch,{mob:a.mob,lv:a.lv,elite:a.elite,sum:a.sum},false);
         grow(h,old)
@@ -194,13 +194,10 @@ function DawnFriends(d){
     }
     grow(h,old)
   }
-  function completed(i,xp,item){
-    if(!active()||!mate||!api.live(mate)||i<0||i>20)return;
-    if([1,3,8,9,12,14,17].includes(i)){
-      // 破机关、打断引导也可以完成目标，同伴必须亲自参与该场战斗。
-      if(mate.travel.credit!==i&&mate.travel.fought!==i)return;
-    }else if(dist(mate,d.p)>95||!clear(mate,d.p))return;
-    earned(mate,i,xp,item?.[0],item?.[1])
+  // 玩家交任务时同伴在身边，也得同样的经验。
+  function shared(xp){
+    if(!active()||!mate||!api.live(mate)||dist(mate,d.p)>95)return;
+    const old=mate.ch.lv;gainXp(mate.ch,xp);grow(mate,old)
   }
   function finish(h){
     const r=h.travel,[,,,,xp,slot,task]=r.def.steps[r.step];
@@ -304,7 +301,7 @@ function DawnFriends(d){
   }
   function opponent(h){
     const p=api.player,old=api.index[h.focus];
-    const valid=a=>a?.mob&&api.live(a)&&!a.retiring&&!a.lurking&&!a.u.reset;
+    const valid=a=>a?.mob&&api.live(a)&&!a.u.reset;
     if(h.ally){
       if(!api.live(p)||dist(h,p)>106)return null;
       // 只协助玩家正在应对的敌人，不替玩家开怪、不越墙。
@@ -319,7 +316,7 @@ function DawnFriends(d){
     const target=api.mobs.find(a=>valid(a)&&!a.story&&dist(h,a)<69&&a.focus===h.id);
     if(target)return target;
     // 稀有争夺仅在玩家已经主动交战、白露的人物路线也到达岩坪时成立。
-    if((h.cls==='mage'||zone!=='pine'&&h.cls==='hunter')&&h.lv>=2&&h.hp>h.max*.7&&d.state.story.i>=6){
+    if((h.cls==='mage'||zone!=='pine'&&h.cls==='hunter')&&h.lv>=2&&h.hp>h.max*.7){
       const prey=api.index[p.focus];
       if(valid(prey)&&prey.rare&&!prey.story&&(zone!=='pine'||prey.mob==='xingxing')&&prey.u.combat&&dist(p,prey)<99&&
         dist(h,prey)<72&&clear(h,prey)){
@@ -337,7 +334,7 @@ function DawnFriends(d){
     if(!r.park&&d.t<(r.checkAt||0))return false;
     if(!r.park){
        r.checkAt=d.t+.25;
-       const people=d.story.residents().filter(a=>a.name&&dist(a,p)<60);
+       const people=d.quest.residents().filter(a=>a.name&&dist(a,p)<60);
        if(!people.some(a=>dist(h,a)<23||Math.abs(a.x-h.x)<18&&Math.abs(a.y-h.y)<32))return false;
        let best=Infinity;
        for(let i=0;i<16;i++){
@@ -364,12 +361,7 @@ function DawnFriends(d){
       if(q&&q.id!==h.focus){api.select(h,q,true);r.path=null}
       else if(!q&&h.focus)api.untarget(h)
     }
-    if(h.focus){
-      const prey=api.index[h.focus];
-      if(h.ally&&prey?.story&&prey.u.combat&&(prey.score?.[h.id]||prey.aids?.[h.id]))
-        r.fought=d.state.story.i;
-      return
-    }
+    if(h.focus)return;
     if(h.ally){
       if(!api.live(p))return;
       const gap=dist(h,p);
@@ -435,37 +427,12 @@ function DawnFriends(d){
     lines.push('',mate?'离开'+region+'时自动道别。':fac!==d.ch.fac?'这里的冒险者只接受同阵营邀请。':'点下方名字或路上的 AI，可邀请一人同行。');
     d.dialog(region+' · AI 冒险者',lines.join('\n'),list.map(h=>[h.name,()=>profile(h)]))
   }
-  function tap(x,y,prop){
+  function tap(x,y){
     if(!active()||api.player.until>d.t||!api.live(api.player))return false;
     const near=crew.filter(h=>api.live(h)&&h.travel.alpha>.38&&Math.abs(x-h.x)<=13&&y<=h.y+4&&y>=h.y-41)
       .sort((a,b)=>Math.hypot(x-a.x,y-a.y+14)-Math.hypot(x-b.x,y-b.y+14))[0];
-    if(!near||prop&&Math.hypot(x-prop.x,y-prop.y+6)<Math.hypot(x-near.x,y-near.y+14))return false;
+    if(!near)return false;
     sfx('click',.5);profile(near,false);return true
   }
-  function draw(c,h,human,outfit,bubble,bar){
-    const r=h.travel,step=Math.max(0,Math.min(.25,d.t-r.updated));r.updated=d.t;
-    // 过路人绕到屋后渐隐，视线不跟着过路人变。同行者和玩家一起显示在半透明掩体后。
-    const cover=!h.ally&&PineLayout.objects.some(o=>!o.foot&&o.h>=18&&PineView.covers(o,h,false));
-    r.alpha=h.ally?1:Math.min(1,Math.max(0,r.alpha+(cover?-1:1)*step/.14));
-    if(!r.alpha)return;
-    const cast=h.cast,atk=h.attacking,progress=h.moving?1:0;
-    const pose={dir:h.face<0?-1:1,t:d.t,mv:progress,walk:d.t*12,
-      act:cast?'cast':atk>0?'atk':'',at:atk>0?clamp(.37-atk,0,.36):9,cp:cast?1-cast.t/(cast.dur||1):0};
-    const x=h.x,y=h.y,gap=dist(h,d.p),combat=h.until>d.t;
-    c.save();c.globalAlpha*=r.alpha;
-    if(h.ally){
-      c.beginPath();c.ellipse(x,y+1,10.8,4.8,0,0,2*Math.PI);
-      c.fillStyle='#85dfff38';c.fill();c.strokeStyle='#193343';c.lineWidth=2;c.stroke();
-      c.strokeStyle='#acdafa';c.lineWidth=.95;c.stroke()
-    }
-    human(c,x,y,outfit(h.ch),pose,PineLayout.personScale);
-    if(h.ally||combat||h.hp<h.max*.98)bar(c,x-11,y+6,22,1.5,h.hp/h.max,'#91e8fc');
-    const text=h.ally?'◆ '+h.name+' · AI':h.name+' · AI';
-    if(gap>17||Math.abs(x-d.p.x)>11)bubble(c,text,x,y-35,7,h.ally?'#a8edff':'#daebf3');
-    if(!combat&&!h.ally&&gap<112&&r.wait>1.5&&Math.abs(x-d.p.x)>28&&!d.weak){
-      bubble(c,status(h),x,y-45+Math.sin(d.t*2)*.7,6.7,'#ffeaba')
-    }
-    c.restore()
-  }
-  return {enter,save,leave,visit,tick,choose,kill,completed,draw,tap,menu,status}
+  return {enter,save,leave,visit,tick,choose,kill,shared,tap,menu,status}
 }

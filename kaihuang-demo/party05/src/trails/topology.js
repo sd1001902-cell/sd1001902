@@ -81,7 +81,7 @@ function twChoose(g,a,b){
  const n=groups[q.next][0],old=rooms[0].at,refresh=(n===1&&a!==q.a)||(n===5&&b!==q.b);
  if(refresh){twUnload(g,n);if(n===5)q.wall=null}
  const saved=new Map(groups.map((s,i)=>[rooms[s[0]].zone+'/'+s.pack,[q.beaten[i],q.skipped[i]]]));
- twConfigure(a,b,g.ks?.lv);
+ twConfigure(a,b,g.tk?.lv);
  const dx=rooms[0].at[0]-old[0],dy=(rooms[0].at[1]-old[1])/KY;
  q.a=a;q.b=b;q.selectedRoom=null;
  const kept=groups.map(s=>saved.get(rooms[s[0]].zone+'/'+s.pack));

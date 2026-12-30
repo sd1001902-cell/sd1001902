@@ -126,7 +126,7 @@ const trails=(()=>{
     }else if(key==='forge'){
       trail('shale','forge_mine',[-291/zx,1043/zy]);
     }else if(key==='deep'){
-      // 绳子沿暗渠一侧穿过灯井。旧街到钟楼要绕开钟座，船坞侧渠在贯通前断开。
+      // 绳子沿暗渠一侧穿过灯井。旧街到钟楼要绕开钟座。
       function cable(short,...points){
         for(let j=1;j<points.length;j++){
           const a=points[j-1],b=points[j],u=(b[0]-a[0])*zx,v=(b[1]-a[1])*zy;
@@ -582,8 +582,7 @@ const trails=(()=>{
       if(Math.abs(d.x-CAM.x)>hw+180||Math.abs(d.y-CAM.y)>hh+280)continue;
       const {kind,n}=d;
       // 18 级起祭坛中央优先响应凶水泽组队，不能把副本门口画成可直接下潜。
-      if(kind==='well'&&(d.i===3&&QL.state.main<15||d.i===4&&!QL.state.extras.w_zhenyuan||d.i===5&&(QL.state.main<18||CH.lv>=18)))continue;
-      if(d.short&&!QL.state.depths[4])continue;
+      if(kind==='well'&&d.i===5&&CH.lv>=18)continue;
       const cold=n&&book.ready?.[n.id]>now;
       if(quiet&&(d.skip||kind==='wake')||cold&&d.skip)continue;
       const [x,y]=W2S(d.x,d.y);

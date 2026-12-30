@@ -19,7 +19,7 @@ twGround=function(c,g){
  c.restore()
 };
 twHint=function(c,g){
- if(g.pull||HUD.mapBig||FX.banner||g.state!=='play'||g.t>16||g.ks.go)return;
+ if(g.pull||HUD.mapBig||FX.banner||g.state!=='play'||g.t>16||g.tk.go)return;
  const msg='深水可游  ·  退到船舷后引怪  ·  M 看地图';
  const w=Math.min(286,LW-330),y=52;if(w<235)return;
  c.save();rr(c,(LW-w)/2,y-16,w,24,9);c.fillStyle='#102122cb';c.fill();
@@ -92,8 +92,8 @@ twMini=function(c,g,big){
  txt(c,'关闭  ×',rx+side-4,y-13,'bold 14px '+FONTS,'#f4e5c2','right',1);
  jadeAtlas(c,g,x,y,w,h,true);
  const line=(s,Y,col='#d0dbd3',size=12)=>txt(c,s,rx+4,y+Y,'600 '+size+'px '+FONTS,col,'left',1);
- line('镇压度   '+Math.floor(g.ks.sup/100)+'%',18,'#92ebca',15);
- c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*g.ks.sup/KS_NEED,4);
+ line('镇压度   '+Math.floor(g.tk.sup/100)+'%',18,'#92ebca',15);
+ c.fillStyle='#334342';c.fillRect(rx+4,y+27,side-10,4);c.fillStyle='#77c5a0';c.fillRect(rx+4,y+27,(side-10)*g.tk.sup/KS_NEED,4);
 
  line('清理怪群    '+q.beaten.filter(Boolean).length+' / '+groups.length,57,'#ffe1aa',14);
  line('●  你的位置',83,'#9bebe8');

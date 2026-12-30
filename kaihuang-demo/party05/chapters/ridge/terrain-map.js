@@ -22,7 +22,9 @@ const TerrainMap=(()=>{
   const mark=a?Flight.data.aim:HUD.mark&&{x:HUD.mark[0],y:HUD.mark[1]};
   if(mark&&khMiniOn('quest')){
    let [u,v]=project(mark.x,mark.y);const d=Math.max(1,Math.abs(u-cx)/(w*.5-5),Math.abs(v-cy)/(H*.5-5));
-   c.save();c.translate(cx+(u-cx)/d,cy+(v-cy)/d);c.rotate(PI/4);c.fillStyle='#ffdf5a';c.strokeStyle='#603809';c.lineWidth=1.4;c.fillRect(-3,-3,6,6);c.strokeRect(-3,-3,6,6);c.restore()
+   const tag=a?'':KhPosts.badge();
+   if(tag)KhPosts.pin(c,cx+(u-cx)/d,cy+(v-cy)/d-3,tag,16);
+   else{c.save();c.translate(cx+(u-cx)/d,cy+(v-cy)/d);c.rotate(PI/4);c.fillStyle='#ffdf5a';c.strokeStyle='#603809';c.lineWidth=1.4;c.fillRect(-3,-3,6,6);c.strokeRect(-3,-3,6,6);c.restore()}
   }
   if(khMiniOn('me')){c.beginPath();c.arc(cx,cy,4.2,0,TAU);c.fillStyle='#15ffdb';c.fill();c.lineWidth=1.6;c.strokeStyle='#032f39';c.stroke()}
   c.restore();

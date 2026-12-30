@@ -1,7 +1,7 @@
 // 表层与水下共用区域图操作，按本层地形生成地标、导航与传送选项。
 function qRegion(g){
- const q=g.ql,s=QL.state,sub=q.sub,room=sub?QStory.room():-1;
- const here=sub?room:q.id,mark=QStory.target(),goal=mark&&!(sub&&mark.transfer)?mark.pt:null;
+ const q=g.ql,s=QL.state,sub=q.sub,room=sub?QDive.room():-1;
+ const here=sub?room:q.id,mark=QPosts.aimAt(),goal=mark?.pt||null;
  const lim=sub?QDeep.lim:{x0:-QW/2,y0:-QH/2,x1:QW/2,y1:QH/2};
  const sites=sub?QDeep.names.map((n,i)=>({...QDeep.point(i),n,id:i,seen:s.depths[i]})):
    QAll.map(p=>({...p,seen:s.visits[p.id]}));
@@ -10,14 +10,13 @@ function qRegion(g){
    a.go=()=>QL.nav(sub?QDeep.point(a.id):QL.spawn(a.id),a.n,sub?30:34);
    if(a.seen&&!a.current){
      a.fastName=sub?'灯井':'传送';
-     a.fast=()=>sub?QStory.well(a.id):QL.jump(a.id)
+     a.fast=()=>sub?QDive.well(a.id):QL.jump(a.id)
    }
    if(!sub&&a.id==='altar'&&CH.lv>=18&&a.current){
-     a.fastName='副本';a.fast=()=>QStory.dungeon()
+     a.fastName='副本';a.fast=()=>QPosts.door()
    }
  }
- const extra=[];
- if(sub)extra.push({id:'rise',n:'浮出 · '+QStory.wells[room],icon:'↑',go:()=>QStory.rise()});
+ const extra=sub?[{id:'rise',n:'浮出 · '+QDive.wells[room],icon:'↑',go:()=>QDive.rise()}]:QPosts.pins();
  const terrain=sub?QDeep.atlas():QLand.miniature(false);
  return {
    title:sub?'青岚泽 · 水下':'青岚泽 · 水面',me:g.player,lim,sites,extra,

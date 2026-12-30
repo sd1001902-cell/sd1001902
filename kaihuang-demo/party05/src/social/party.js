@@ -413,7 +413,7 @@ function crewEvents(G) {
       const bad = G.party.filter(u => u.kind === 'bot' && crewVerdict(u, G).k === 'bad');
       let tip = false; try { tip = !localStorage.getItem('kh_party05_tip_crew') } catch (er) { }
       if (bad.length && !G.zTip) { G.zTip = 1; feed(bad[0].name + ' 这趟老犯错——点左边他的格子能踢掉换人', '#ff9a80') }
-      else if (tip) { try { localStorage.setItem('kh_party05_tip_crew', '1') } catch (er) { } feed('打完一关：点左边队友的格子，看他这趟表现、踢人换人', '#d8cfbd') }
+      else if (tip) { try { localStorage.setItem('kh_party05_tip_crew', '1') } catch (er) { } feed('打完首领：点左边队友的格子，看他这趟表现、踢人换人', '#d8cfbd') }
     }
   }
 }

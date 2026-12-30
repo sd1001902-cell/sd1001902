@@ -1,5 +1,13 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-31 · 据点任务、升级经验 75% 和五人本新地图
+
+新增 `chapters/posts/`，删除四章旧主线、支线与答题的数据和指引，以及只查这些内容的测试。`xpNeed` 改为原来的 75%，存档加 `khXpV`。五人本接入 `src/trails/`，删除旧图与两倍速赶路。`khNumber` 收回术士专用的两种跳字。`khMountAvailable` 放开青岚泽。野外小怪身体按动作帧缓存，改怪的画稿后要重跑 `tests/beast-frames-test.cjs --write`。
+
+掷点窗重做，样式从脚本搬到 `src/styles/loot.css`。
+
+新增测试：`posts-rules`、`posts-walk`、`posts-city`、`posts-gate`、`bite-back`、`run-speed`、`world-journey`。
+
 ## 2026-12-30 · 全游戏小窗换新样子
 
 新增 `src/ui/plate.js`、`src/styles/plate.css` 与 `src/art/plates/`。`khConfirmTransfer` 改为异步确认，取消与同意的结果不变。结算窗的装备图标取当局临时记录 `G.khGains`，不进存档。

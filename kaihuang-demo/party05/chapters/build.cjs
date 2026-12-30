@@ -8,10 +8,11 @@ module.exports=function chapters(html){
  function hook(k,v){once(k,k+'\n'+v+'\n')}
  const after=hook,before=(k,v)=>once(k,v+'\n'+k);
  const boot="if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);";
-const names=['pineLayout','meteorAtlas','riverStudy','sandStudy','meteorSurface','regionLayout','hollowLand','terrain','skirmish','basin8','guard8','wind8','riverRoad','story','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','interface','south','nativeField','nativeFight','hollowFight','hollow','hollowScene','city-art','nativeRender','nativeUI'];
+const names=['pineLayout','meteorAtlas','riverStudy','sandStudy','meteorSurface','regionLayout','hollowLand','terrain','folk','posts','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','south','nativeField','nativeFight','hollowFight','hollow','hollowScene','city-art','nativeRender','nativeUI'];
 const modules=names.map(n=>read('south/'+n+'.js')).join('\n');
 const preview=Object.fromEntries(['bell','sun','pine','peach','waste'].map(z=>[z,'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'preview',z+'.webp')).toString('base64')]));
-before(boot,read('tale.js')+'\n;'+read('mate.js')+'\n;'+read('recovery.js')+'\n;'+read('stream.js').replace('@@TOWN_PREVIEW@@',()=>JSON.stringify(preview))+'\n;'+modules);
+const posts=['core','art','book-south','book-qing','book-youshan','book-zhuolu'].map(n=>read('posts/'+n+'.js')).join('\n;\n');
+before(boot,read('tale.js')+'\n;'+posts+'\n;'+read('mate.js')+'\n;'+read('recovery.js')+'\n;'+read('stream.js').replace('@@TOWN_PREVIEW@@',()=>JSON.stringify(preview))+'\n;'+modules);
 once('for(const m of q.B)push(m);',`for(const m of q.B)push(m);
 const bond=South.friend();
 if(bond&&q.id==='ruins')push(bond);`);
@@ -36,7 +37,12 @@ hook('function slowTick() {','if(G.ql)return QL.status();');
 hook('function uiShow(id) {',"if(SCREEN==='region'&&id!=='region')RegionAtlas.leave();");
 hook('function hudMeta() {','if(G?.ql)return QL.hud();');
 hook('function drawMap(c, G, m, big, t) {','if(G.ql)return QL.mini(c,m);');
-hook("function khMountAvailable(g) {","if(g?.ql)return false;");
+// 青岚泽能骑：陆地、桥和浅滩照常，深水和水下自动收起，上岸接着骑。同伴跟着上马。qfloat 由 QL 每拍算好。
+hook('function khRider(g,u){',"if(g?.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)&&!g.khHideMates?'horse':'';if(u.qfloat)return ''}");
+hook('function khRideSpeed(g,u){',"if(g.ql&&u){if(u===g.ql.ally)return QL.mateRide(g,u)?khRideSpeed(g,g.player):1;if(u.qfloat)return 1}");
+hook('function khMountToggle(g) {',"if(g?.ql&&g.player?.qfloat){toast('水里骑不了，上岸就能骑','mount');return}");
+once("blocked=g.kind==='bg'&&khRideInFight(g);","blocked=g.kind==='bg'&&khRideInFight(g)||!!(g.ql&&g.player.qfloat);");
+once("(blocked?'交战':on?'下马'","(blocked?(g.ql?'水中':'交战'):on?'下马'");
 hook("function drawChatHud(c, G) {","if(G?.ql)QL.show(c);");
 hook('function startJoy(id, p) {','if(G?.ql)QL.cancel();');
 hook("function onDown(e) {","if(G?.ql&&live()&&QL.tap(e))return;");
@@ -46,10 +52,14 @@ hook("function botAI(G, u, dt) {","if(G.ql&&QL.follow(G,u))return;");
 
 hook("function mobAI(G, e, dt) {","if(G.ql&&QL.idle(G,e))return;");
 hook('function khCycleMode(){','if(G?.ql)QL.cancel();');
+// 青岚泽：全自动只碰任务要的怪，发任务的人头顶画记号。
+before('if (O) { if (e.fieldBlocked>G.t','if(G.ql&&QPosts.skip(e))continue;');
+before('if (u.mark) { const by','if(G.ql&&u.kpMark)KhPosts.sign(c,X,yy-10,u.kpMark,t,Math.max(.9,Z));');
 hook("function khFrame(now) {","if(G?.ql&&SCREEN==='ql'&&!khRollWindow()){LAST=now;return}");
 once('if (G.kind === \'field\' && u === G.player) G.pdead = 3.5;', "if(G.ql&&u===G.player)QL.down(G);if (G.kind === 'field' && u === G.player) G.pdead = 3.5;");
-once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ridge?86:G.ql?50:16);');
+once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ridge?86:16);');
 once('if (o && o.face !== undefined) e.face = o.face; return e;',`if (o && o.face !== undefined) e.face = o.face;
+if(G.ql&&!G.ql.sub&&!e.sumBy)QL.ease(e);
 if(G.ql&&e.abil[0]){
  if(id==='geyu')e.abil[0].t=.95;
  if(id==='shuima')e.abil[0].t=1.4;
@@ -58,11 +68,11 @@ return e;`);
 once("if (u.pet && u.alive) {\nif(!G.crown||!crownPetRoute(G,u,dt))petTick(G,u,dt);","if (u.pet && u.alive) {\nif(!G.crown||!crownPetRoute(G,u,dt))petTick(G,u,dt);if(G.ql){let p=u.pet;if(Math.hypot(p.x-u.x,p.y-u.y)>390){p.x=p.px=u.x;p.y=p.py=u.y}else QL.clip(G,p)}");
 const ferry=read('qing/ferry.js');
 if(ferry.includes('/*QL_FERRY_BEGIN'))Function('src','once','hook',ferry.split('/*QL_FERRY_BEGIN')[1].split('QL_FERRY_END*/')[0])(src,once,hook);
-const qnames=['points','geometry','land','swim','content','depths','layers','tide','wild','story','tour','atlas','panel','ferry'];
+const qnames=['points','geometry','land','swim','content','depths','layers','tide','dive','mates','posts','tour','atlas','panel','ferry'];
 const q=qnames.map(n=>read('qing/'+n+'.js')).join('\n;\n');
 require('./hooks.cjs')({once,after,before});
 before(boot,q+'\n;'+read('journey.js')+'\n;'+read('city-stations.js')+'\n;'+read('capital.js')+'\n;'+read('world.js')+'\n;'+read('region.js'));
-const css=['south/south.css','south/nativeUI.css','qing/panel.css','journey.css','capital.css','world.css','region.css'].map(name=>read(name)).join('\n');
+const css=['south/nativeUI.css','qing/panel.css','journey.css','capital.css','world.css','region.css'].map(name=>read(name)).join('\n');
 head=head.replace('</head>',()=>'<style>'+css+'</style></head>').replace('<div id="ui">','<div id="ui"><section class="scr" id="s-region"></section><section class="scr" id="s-world"></section><section class="scr" id="s-ql"></section><div id="qloading">正在渡泽…</div>');
 // 野外 AI 的头像框：每帧对一次位置，脚下一圈，头顶一句话。顶部正中的横幅和提示给它让位。
 hook('function khFrame(now) {','MateCard.frame(now);');
@@ -72,10 +82,10 @@ hook('function drawHud(c, G) {','MateCard.speak(c);');
 once('khBannerText(c,G,b,sc); c.globalAlpha = 1','c.save();c.translate(0,MateCard.below(66,6)-66);khBannerText(c,G,b,sc);c.restore();c.globalAlpha = 1');
 once('HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63,','MateCard.below(HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63,13),');
 // 青岚泽没有点地走路，点人和点空地都从这里走。左下角摇杆区里没推开的一下也算点人。
-hook("if(G.ql&&best)QL.cancel();","if(G.ql&&!best&&!left&&MateCard.tap(()=>QStory.meet(p)))return;");
+hook("if(G.ql&&best)QL.cancel();","if(G.ql&&!best&&!left&&(MateCard.tap(()=>QMates.meet(p))||QPosts.touch(p)))return;");
 hook('else startJoy(e.pointerId, p) }','if(G.ql&&!best&&JOY.on&&JOY.id===e.pointerId){const r=PT.get(e.pointerId);if(r)r.folkAt=p}');
 hook('function joyMove(p) {','if(G?.ql){const r=PT.get(JOY.id);if(r?.folkAt&&Math.hypot(p.x-r.folkAt.x,p.y-r.folkAt.y)>JDEAD)r.folkAt=null}');
-hook("if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }","if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live())QStory.meet(r.folkAt);");
+hook("if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }","if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live()){if(!QMates.meet(r.folkAt))QPosts.touch(r.folkAt)}");
 src=require('./ridge/build.cjs')(src,boot);
 src=require('./retire.cjs')(src);
 // 旧野外地图不可再被构造。保留角色属性、装备与镜头回归所需的无场景测试容器。
@@ -94,6 +104,6 @@ removeField(/^function zoneSpawns\(Z\) \{[\s\S]*?(?=^function newField\()/m,'');
 removeField(/^G\.spawns = zoneSpawns\(Z\);.*$/m,'G.spawns=[];');
 once('function enter(zone,arrival){','function enter(zone,arrival){\nif(G?.ridge)Ridge.QL.leave();');
 once('if(opening){\n       owner=ch;state=restore(ch);','if(opening){\n       if(G?.ridge)Ridge.QL.leave();\n       owner=ch;state=restore(ch);');
-head=head.replace('</head>',()=>'<style>'+read('ridge/panel.css')+read('tale.css')+read('mate.css')+'</style></head>');
+head=head.replace('</head>',()=>'<style>'+read('ridge/panel.css')+read('tale.css')+read('mate.css')+read('posts/posts.css')+'</style></head>');
 return head+'<script>'+src+'</script>'+tail;
 };

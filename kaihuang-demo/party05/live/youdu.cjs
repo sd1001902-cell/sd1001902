@@ -28,11 +28,11 @@ function cloud(art){
      'g.ridge={id,','scenes.set(g,field);g.ridge={cloud:true,id,'),
    clip:part(' function clip(g,u){',' function idle('),
    walk:part(' function walk(g){',' function tick(g){'),
-   buttons:part(' function logBtn(){',' function detourBtn('),
-   floor:part(' function floor(c){',' function mini('),
-   talk:part(' function say(n,text,fn){',' function guide(')
+   floor:replace(replace(part(' function floor(c){',' function mini('),
+     "const q=current(),v=Posts.view(),pt=q.dest||(v.phase==='work'&&v.at.k==='look'?active():null);",'const q=current(),pt=q.dest;'),'Posts.floor(c);','')
  };
- let run=mail('run').replace(/\/\* 05:(\w+) \*\//g,(_,k)=>{
+ // 对话框和两个按键在 letters.js 里另有一份，不跟雪山的据点任务混用。
+ let run=mail('run').replace(' /* 05:buttons */\n /* 05:talk */\n','').replace(/\/\* 05:(\w+) \*\//g,(_,k)=>{
    if(!parts[k])throw Error('未知云上片段 '+k);
    return parts[k]
  });
@@ -57,24 +57,14 @@ module.exports=function youdu(html){
  swap('const IMAGES={},FILES='+JSON.stringify(manifest),'const IMAGES={},FILES='+JSON.stringify(shared));
  swap("id==='grove'||id==='surveyS'", "id[0]==='q'||id==='grove'||id==='surveyS'");
  swap(ridge('ground'),require('../preview/youdu/mountain.cjs')(ridge('ground')));
- swap('for(const n of g.npcs)dot(n,2.15,','for(const n of g.npcs)if(MountainLife.visible(n,g))dot(n,2.15,');
- swap('state.id=q.id;state.mode=khMode(G);',
-   'state.id=q.id;state.mode=khMode(G);if(state.cloud&&typeof state.cloud==="object")state.cloud.active=false;');
- swap('return {enter,sync,leave,setup,travel,close,active,save,idle,clip,','return {releaseArt,enter,sync,leave,setup,travel,close,active,save,idle,clip,');
- const end='return {QL,Journey,QWild,Flight,Beast,QLand,QPts,QXY,QFerry,Zhuolu,get QGeo(){return QGeo}}})(Journey);';
+ const end='return {QL,Posts,QWild,Flight,Beast,QLand,QPts,QXY,QFerry,Zhuolu,get QGeo(){return QGeo}}})(Journey);';
  swap(end,[mail('mountain-life'),
    'const draw=QLand.draw; QLand.draw=(c,g,region)=>{draw(c,g,region);if(!region)MountainLife.draw(c,g)};',
-   end.replace('{QL,Journey','{life:MountainLife,QL,Journey'),
+   end.replace('{QL,Posts','{life:MountainLife,QL,Posts'),
    replace(ridge('cloud-bridge'),'/* mail:factory */',cloud(art))].join('\n'));
- // 雪山才使用点地寻路，拖动仍交还摇杆。保留涿鹿和副本原有操作。
- swap('if (best) { I.target','if(!best&&G.ridge&&G.zone.id==="youshan"){Ridge.QL.point(e,p);return}\n  if (best) { I.target');
  swap('count=g.raid?2:3;', 'count=g.raid||g.ridge?.cloud?2:3;');
- swap('let y = bar.y+bar.h+(G.ridge?86:G.ql?50:16);',
-   "let y = bar.y+bar.h+(G.ridge&&G.zone.id==='youshan'?100:G.ridge?86:G.ql?50:16);");
  swap('list.sort((a, b) => a[0] - b[0]);',
    'if(G.ridge?.cloud)Ridge.QLand.add(list);else if(G.ridge)Summit.life.add(list);\n  list.sort((a, b) => a[0] - b[0]);');
- swap('for (const n of G.npcs) if (vis(n.x, n.y, 120))',
-   'for (const n of G.npcs) if (vis(n.x, n.y, 120)&&(!G.ridge||Summit.life.visible(n,G)))');
  swap('if(k===42&&G.pine)','if(k===54&&G.ridge){(G.ridge.cloud?Ridge.QLand:Summit.life).prop(c,o);continue}\nif(k===42&&G.pine)');
  swap('khCamera(dt);','khCamera(dt);if(G.ridge?.cloud)Ridge.QLand.frame(G);');
  swap('function khBrush4(c,x,y,L,o){','function khBrush4(c,x,y,L,o){if(L.youduResident)return false;');

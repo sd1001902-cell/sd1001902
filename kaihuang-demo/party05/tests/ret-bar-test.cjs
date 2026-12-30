@@ -7,7 +7,7 @@ function exercise(){
   const ret=['pl_strike','pl_blade','pl_hammer','pl_ground','pl_judge','pl_storm','pl_ray'];
   const attacks=['pl_blade','pl_storm'];
   const fresh=()=>Object.assign(newChar('seal','human','paladin','惩戒测试'),{lv:40,gold:1000});
-  const save=c=>({v:1,cur:0,chars:[c],khWardrobe:1,khOldSupply:1,...(c.khPaladinTrial?{[c.khLowPaladinTrial?'khLowPaladinGift':'khPaladinGift']:1}:{})});
+  const save=c=>({v:1,cur:0,chars:JSON.parse(khSerialize({chars:[c]})).chars,khWardrobe:1,khOldSupply:1,...(c.khPaladinTrial?{[c.khLowPaladinTrial?'khLowPaladinGift':'khPaladinGift']:1}:{})});
   function reload(c){
     khCheckImport(save(c));
     localStorage.clear();

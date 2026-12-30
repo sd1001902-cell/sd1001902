@@ -1,3 +1,4 @@
+// 云上山街自己的存档、对话框和任务页，只在那张小地图里用。
 // 只有本角色进入山街才建立这份记录。脚点必须仍属于原分区，飞行或过场中保留最后的可站立位置。
  function position(ch){
    const a=ch.ridgeV1.cloud||{};
@@ -33,6 +34,14 @@
    Summit.QL.releaseArt(keep);
    $('#s-ql').classList.remove('ridgeUI');
  }
+ function say(n,text,fn){
+   const shot=Tale.view(G);
+   PAUSED=true;uiShow('ql');khKeepRolling(close);const el=$('#s-ql');el.classList.add('ridgeUI');
+   Tale.box(el,{title:n,seal:'家书',place:QPts[current().id].n,body:text,cls:'storyTalk',buttons:'<button id="answer">继续　›</button>'},shot);
+   $('#answer').onclick=()=>{close();fn?.();status();save()}
+ }
+ function logBtn(){const b=HUD.basic;return{x:b.x,y:b.y+b.h+8,w:b.w,h:34}}
+ function formBtn(){const b=logBtn();return{x:b.x,y:b.y+b.h+8,w:b.w,h:34}}
  function questHTML(){
    const [title,hint]=task();
    return '<div class="ridgeTasks scroll"><div><small>幽都山 · 云上回信</small><h3>'+

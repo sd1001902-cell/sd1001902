@@ -14,7 +14,7 @@ function tgCanPull(g,e){
 }
 
 ;(()=>{
-  const wild=g=>g?.dgId==='tiangui'&&g.ks&&g.tw;
+  const wild=g=>g?.dgId==='tiangui'&&g.tk&&g.tw;
   const spawnField=twRealmSpawn,relay=twRealmMob,inside=twIn,reset=mech6Reset,scorch=m6Scorch;
   const generate=twGenerate,mob=twMob,tick=twTick;
   const pull=engage,damage=dealDmg,blocked=ydPullBlocked,taunt=t2taunt;
@@ -81,7 +81,7 @@ function tgCanPull(g,e){
     q.loaded=new Set();q.bossGroups={};q.packs=groups.map(()=>[]);
     q.reached=q.where;q.front=rooms.length-1;q.selectedRoom=null;
     twDropChain(g);twRealmClear(g);leaveBoss(g);
-    g.stage.n=rooms[q.where].name;g.ks.wvT=g.stageT;
+    g.stage.n=rooms[q.where].name;g.tk.wvT=g.stageT;
     twPlaceParty(g,q.where);
     for(const [i,s] of groups.entries()){
       const zone=zoneOf(i);
@@ -146,7 +146,7 @@ function tgCanPull(g,e){
     }
   }
   function complete(g,i,regroup=false){
-    const q=g.tw,k=g.ks,slot=TW_BOSS_STAGE[zoneOf(i)];
+    const q=g.tw,k=g.tk,slot=TW_BOSS_STAGE[zoneOf(i)];
     q.beaten[i]=true;q.skipped[i]=false;q.loaded.delete(i);
     if(slot){
       const clear={k:'clear',i:slot,boss:DUNGEON.tiangui.stages[slot].boss,last:zoneOf(i)===15?1:0};
@@ -176,7 +176,7 @@ function tgCanPull(g,e){
   }
   twTick=function(g,dt){
     if(!wild(g))return tick(g,dt);
-    const q=g.tw,k=g.ks;
+    const q=g.tw,k=g.tk;
     if(g.state!=='play'||k.done)return;
     // 先把击杀交还原事件流程，再检查整趟结算，避免末王与团灭同拍时漏判橙装。
     if(q.pendingClears){
@@ -202,7 +202,7 @@ function tgCanPull(g,e){
     if(g.units.some(m=>m.team===1&&m.alive&&m.combat))return;
     rest(g);
     // 火茧仍是活的九凤。只有真击败、镇压满且已脱战才能停表，尾王后补怪也计时。
-    if(tgSummitOpen(q)&&q.beaten[q.bossGroups[15]]&&k.sup>=KS_NEED){
+    if(tgSummitOpen(q)&&q.beaten[q.bossGroups[15]]&&twCleared(g)){
       g.result='win';g.state='ending';g.endIn=2.5;g.cleared=true;ksFinish(g)
     }
   }

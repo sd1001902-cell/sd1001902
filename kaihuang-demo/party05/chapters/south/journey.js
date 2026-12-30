@@ -21,7 +21,9 @@ function dGoal(d,zone,at){
 }
 function dNew(ch,host){
  const v=ch.fac==='seal'?'pine':'peach',s=ch.southV1||(ch.southV1={story:{},mode:1,seconds:0,visits:{},pins:{},notes:[]});
- if(s.zone==='hollow'&&!Hollow.unlocked(s)){
+ if(!s.story||typeof s.story!=='object')s.story={};
+ southSettle(ch);
+ if(s.zone==='hollow'&&!Hollow.unlocked(ch)){
    s.zone='waste';Object.assign(s,Hollow.rim())
  }
  if(s.zone==='hollow')DT.hollowBridge(s.hollow?.bridge===1);
@@ -88,6 +90,7 @@ function dNew(ch,host){
  d.finishWalk=()=>{
    const target=d.trip;
    d.stop();
+   if(target?.goal)return d.quest.arrive(target.goal);
    if(!target?.desk||d.zone!==target.zone||d!==G?.pine||!Capital.active()||dDist(p,target.at)>=3)return;
    // 三个入口会退出主城。等 tickG、事件派发和本帧绘制都结束，避免中途释放 G。
    if(['arena','battle','dungeon'].includes(target.desk)){
@@ -108,28 +111,19 @@ function dNew(ch,host){
    if(!path?.length&&dDist(p,aim)>5)return d.toast('前方不通，换一处落脚点');
    d.trip={zone:z,at};d.road=path||[];d.roadIdx=0;d.fresh=0;d.arriveIn=0;return true
  };
- // 仅任务叙事使用气泡。已点击的单步动作立即结算，有分支的对话仍等玩家作答。
- d.narrate=(title,body,rows)=>{
-   if(rows.length!==1||d.headless||!d.nativeGame)return d.dialog(title,body,rows);
-   d.stop();d.fight?.cancel?.();d.bubble={body,until:d.t+5.4};rows[0][1]?.()
- };
  d.dialog=(...args)=>{d.stop();d.fight?.cancel?.();host.dialog(...args)};
- d.fight=d.native?null:DawnFight(d);d.story=DawnStory(d);
- if(typeof DawnFriends!=='undefined')d.friends=DawnFriends(d);
- if(typeof PineEvents!=='undefined')d.events=PineEvents(d);
- if(d.native&&typeof Gate8!=='undefined')d.gate8=Gate8(d);
- if(d.native&&typeof Wind8!=='undefined')d.wind=Wind8(d);
- if(!s.story.friend&&d.story.setCompanion){
-     d.story.setCompanion({cls:'hunter',race:ch.fac==='seal'?'elf':'qingqiu',name:ch.fac==='seal'?(ch.name==='麦穗'?'小麦':'麦穗'):(ch.name==='阿沅'?'小沅':'阿沅')});
- }
+ // 故友从一开始就在。集合石里会申请入队，下井时同行。
+ if(!s.story.friend)s.story.friend={cls:'hunter',race:ch.fac==='seal'?'elf':'qingqiu',name:ch.fac==='seal'?(ch.name==='麦穗'?'小麦':'麦穗'):(ch.name==='阿沅'?'小沅':'阿沅')};
+ d.quest=SouthPosts(d);
+ d.friends=DawnFriends(d);
+ d.events=PineEvents(d);
  d.enter=(initial=false)=>{
     Hollow.bind(d);
     d.stop();d.fxs=[];d.fresh=0;d.guideText='';d.bubble=null;d.since=d.t;
     s.visits[d.zone]=true;
     host.load(d.zone);
-    if(d.native)PineField.attach(d);
-    else if(!d.fight)d.fight=DawnFight(d);
-    d.fight.enter();d.story.enter();d.events?.enter();d.wind?.enter();d.fight.stats();
+    PineField.attach(d);
+    d.fight.enter();d.quest.enter();d.events?.enter();d.fight.stats();
     if(initial&&s.hp>0)p.hp=Math.min(p.max,s.hp);
     if(d.nativeGame)PineField.ready(d);
     d.save();
@@ -147,51 +141,14 @@ function dNew(ch,host){
    const trip=carry&&d.trip;
    const from=d.zone,arr=dPortal(z,from);
    if(!arr||!DT.maps[z].points[arr])return;
-   d.change(z,arr);if(trip)d.walk(trip.zone,trip.at)
+   d.change(z,arr);if(trip?.goal)d.quest.go();else if(trip)d.walk(trip.zone,trip.at)
  };
- d.track=()=>{let q=d.story.info();if(q?.at)d.walk(q.zone||d.zone,q.at);else d.toast('打开行记，选择一条线索')};
- d.tick=dt=>{
-    if(d.nativeGame)return PineField.step(d);
-    d.t+=dt;s.seconds+=dt;d.fresh-=dt;d.saveIn-=dt;
-    let f=d.fight.info();const ride=!f.battle&&!f.dead&&khRideOf(ch);d.ride=ride||'';
-    const speed=d.moveSpeed(f.battle)*(ride?1.67:1)*(f.speed||1);
-    let dx=0,dy=0; p.moving=false;
-    if(f.dead)d.stop();
-    else if(d.joy){dx=d.joy.x*dt*speed;dy=d.joy.y*dt*speed}
-    else if(d.trip){
-      while(d.roadIdx<d.road.length&&dDist(p,d.road[d.roadIdx])<.35)d.roadIdx++;
-      let aim=d.road[d.roadIdx];
-      if(aim){let k=Math.min(1,speed*dt/dDist(p,aim));dx=(aim.x-p.x)*k;dy=(aim.y-p.y)*k}
-      else{
-        const dest=d.trip.zone;
-        if(dest&&dest!==d.zone&&dPortal(d.zone,dest)&&dest!=='marsh'){
-          const neighbor=DORDER[DORDER.indexOf(d.zone)+Math.sign(DORDER.indexOf(dest)-DORDER.indexOf(d.zone))];
-          if(f.battle){d.guide("脱战后继续赶路");d.fight.cancel?.();d.fight.tick(dt);d.story.tick(dt);return}
-          const before=d.zone;d.gate(neighbor,true);if(before===d.zone)d.stop();return
-        }
-        d.finishWalk();d.fresh=0
-      }
-    }
-    if(dx||dy){
-      const q=DT.move(d.zone,p,dx,dy),dist=dDist(q,p);
-      p.moving=dist>.01;
-      if(p.moving){
-       p.dirX=(q.x-p.x)/dist;p.dirY=(q.y-p.y)/dist;
-       if(Math.abs(p.dirX)>.14)p.face=p.dirX>0?1:-1;
-       p.x=q.x;p.y=q.y;d.anim+=dist*.24;d.arriveIn=0
-      }else if(d.trip&&(d.arriveIn+=dt)>.35){d.stop();d.toast('路被挡住了，请重新选点')}
-    }
-    d.fight.tick(dt);if(!d.fight.info().dead){d.story.tick(dt);if(d.zone==='pine')d.events?.tick(dt)}
-    if(ch.lv!==d.prevLv){d.prevLv=ch.lv;d.fight.stats();d.fx(p.x,p.y-20,'升至 '+ch.lv+' 级','#ffd665');host.level?.(ch.lv);d.save();d.fresh=0}
-    if((d.statsDue-=dt)<=0){
-      d.statsDue=.35;
-      for(const [id,o] of Object.entries(DT.maps[d.zone].points))if(dDist(p,o)<32)s.pins[d.zone+'.'+id]=1;
-    }
-    if(d.saveIn<=0)d.save();
- };
+ d.tick=()=>PineField.step(d);
  d.controls=()=>{
    if(d.zone==='hollow')return Hollow.actions(d);
-   let st=d.story.info(),list=(st.actions||[]).map(a=>({...a,act:()=>{d.story.interact(a.id);d.fresh=0}}));
+   const list=d.quest.actions();
+   // 站在发任务的人面前，只留「说话」一个按键。
+   if(list[0]?.only)return list;
    const near=(id,r=19)=>{const x=dFocus(d.zone,id);return x&&dDist(p,x)<=r&&DT.clear(d.zone,p,x)};
    for (const zone of DORDER.concat('marsh')) {
      if(zone!=='marsh'&&Math.abs(DORDER.indexOf(d.zone)-DORDER.indexOf(zone))!==1)continue;
@@ -204,15 +161,14 @@ function dNew(ch,host){
     if(guide)add('guide-'+guide.kind,guide.name,()=>host.city(guide.kind));
     const tutor=Capital.tutors(d.zone).filter(n=>near(n,29)||near(Capital.approach(n.kind),9)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
     if(tutor)add(tutor.id,tutor.name,()=>host.city(tutor.kind));
-    const boat=d.story.residents().find(n=>n.k==='port');
+    const boat=d.quest.residents().find(n=>n.k==='port');
     if(near('port',25)||(boat&&near(boat,23)))add('port','渡船',()=>host.ship())
    }else if(near('herb')||near('camp',24))add('market','补给',()=>host.city('market'));
    if(d.zone==='waste'&&ch.lv>=10&&near(DT.snap('waste',615*1.5,159*1.5),23))add('ferry','乘船去青岚泽',()=>host.marsh());
-   if(near('ruins',23)&&ch.lv>=8&&ch.qd.q11)add('ruins','进入遗迹',()=>d.dungeon());
-   if(st.gate8&&d.gate8){const opt=d.gate8.action();if(opt)list.unshift(opt)}
-   const w=d.wind?.action();if(w)list.unshift(w);
-   if(d.events&&list.length<3){const action=d.events.action();if(action)list.push(action)}
+   if(near('ruins',23)&&dgOpen())add('ruins','进入遗迹',()=>d.dungeon());
    if(d.zone==='waste')Hollow.entry(d,list);
+   // 路边小事排最后，有别的事可做时不出。
+   if(!list.length&&!d.quest.busy()){const action=d.events?.action()||d.quest.feed();if(action)list.push(action)}
    return list;
  };
  return d

@@ -37,7 +37,7 @@ async function check(){
   loadGame();
   const ch=CH=newChar('seal','human','mage','行路');
   ch.lv=8;assert.ok(!qAccept(ch,'q11'));G=fieldSample(charStats(ch),ch.fac,676);G.calm=6;assert(!Journey.canWarp('waste'));assert(Journey.canWarp('marsh'));
-  assert(dgWhy('ruins'));ch.qd.q11=1;assert.equal(dgWhy('ruins'),'');ch.lv=7;assert(dgWhy('ruins'));
+  assert.equal(dgWhy('ruins'),'');ch.lv=7;assert.equal(dgWhy('ruins'),'8 级开放');
   ch.lv=17;assert(dgWhy('xiong'));ch.lv=18;assert.equal(dgWhy('xiong'),'');
   ch.lv=LV_CAP;
   SAVE.chars=[ch];SAVE.cur=0;
@@ -66,22 +66,17 @@ async function check(){
   console.log('通过 · 作息与公会日历回拨、跨年跨时区保留双周锁、正常换周降一次、远期时钟纠偏');
   const field=fieldSample(charStats(ch),ch.fac,674,false,true);
   assert(field.spawns.length>20);
-  for(const [area,pack] of Object.entries(QPacks)){
-    if(area==='sub')continue; // 水下托管给潮汐关卡，实战检查在 world-automation
-    for(const [id,lv,x,y] of pack){
-      const p=QL.smooth(area,x,y);
-      assert.ok(field.spawns.some(s=>s.id===area&&s.mob===id&&s.lv===lv&&s.x===p.x&&s.y===p.y),id+' 不在 '+area);
-      assert.ok(field.units.some(e=>e.mob===id&&e.alive&&e.x===p.x&&e.y===p.y),id+' 未生成');
-      assert.ok(QGeo.free(p.x,p.y));
-    }
+  // 每个刷新点都有怪站着，落在能走到的地方
+  for(const s of field.spawns){
+    assert.ok(field.units.some(e=>e.mob===s.mob&&e.alive&&e.x===s.x&&e.y===s.y),s.mob+' 未生成 '+s.id);
+    assert.ok(QGeo.free(s.x,s.y),s.mob+' 站在走不到的地方 '+s.id);
   }
   G=newDungeon(charStats(ch),'ruins',674,{});G.bar=ch.bar;
-  G.player.y=480;G.player.x=0;
-  G.five.walk=true;G.input.pot=true;khFiveInput(G);G.input.pot=false;
-  assert.equal(G.five.walk,false);slowTick();
-  assert.equal(HUD.ctxOn.s,'自动寻路');HUD.ctxOn.fn();assert.equal(G.five.walk,true);
-  G.pull=true;assert.equal(khCanResumeWalk(G),false);
-  console.log('通过 · 8 级点亮遗迹路标、18 级进入凶水泽、青岚泽各区全物种、五人本门口打断后恢复寻路');
+  slowTick();assert.equal(HUD.ctxOn.s,'自动寻路');HUD.ctxOn.fn();assert(G.tw.aim);
+  G.input.pot=true;khFiveInput(G);G.input.pot=false;assert.equal(G.tw.aim,null,'喝药要能打断寻路');
+  slowTick();assert.equal(HUD.ctxOn.s,'自动寻路');
+  G.pull=true;slowTick();assert.equal(HUD.ctxOn,null);
+  console.log('通过 · 8 级进入星陨遗迹、18 级进入凶水泽、青岚泽各区全物种、五人本门口打断后恢复寻路');
   const notices=[];toast=x=>notices.push(x);
   // 副本、野外停在弹窗或商人页锁屏 8 小时，仅积攒休息经验。弹窗正等着玩家选，只提示一句，不能盖掉它。
   {

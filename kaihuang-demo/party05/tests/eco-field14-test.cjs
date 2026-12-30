@@ -74,7 +74,7 @@ async function run(){
   for(const z of ['bell','sun','unknown'])exclude({kind:'field',pine:{zone:z,K:2.2,KY:2.2/KY}});
   exclude(null);
   for(const [zone,size] of Object.entries({pine:10,peach:10,waste:24,hollow:12})){
-    if(zone==='hollow')ch.southV1.story.i=12;
+    if(zone==='hollow')ch.southV1.hollow={seen:1};
     const m=DT.maps[zone];South.enter(zone,m.points[m.start]);
     const d=G.pine,origin={x:d.p.x,y:d.p.y};
     assert.equal(d.zone,zone);
@@ -88,7 +88,7 @@ async function run(){
         const p={x:n.x/d.K,y:n.y/d.KY};
         assert(DT.free(zone,p.x,p.y),n.id+' 脚点');
         if(mask)assert(!mask.nearRoad(p.x,p.y,1)&&!mask.wet(p.x,p.y,0),n.id);
-        for(const q of Object.values(m.points).concat(d.story.residents()))
+        for(const q of Object.values(m.points).concat(d.quest.residents()))
           assert(Math.hypot(p.x-q.x,p.y-q.y)>36,n.id+' 遮挡交互');
         if(n.skill==='fish'){
           const x=(n.x+n.dx)/d.K,y=(n.y+n.dy)/d.KY;

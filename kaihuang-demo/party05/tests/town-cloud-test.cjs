@@ -22,13 +22,17 @@ async function run(){
   assert.equal(server.rows.length,once);
   const base=phone.kcProgressText(phone.packed);
   for(const change of [
-    c=>c.southV1.story.i=105,c=>c.southV1.wind8.won.site=2,c=>c.southV1.pineDays.reward=1,
+    c=>c.southV1.story.i=105,c=>c.southV1.wind8={won:{site:2}},c=>c.southV1.pineDays.reward=1,
     c=>c.southV1.sunFriends.partner='mage',c=>c.southV1.pineFriends={mage:{lv:2}},
     c=>c.gold++,c=>c.khRestXp=100,c=>c.qlV1={stage:13},c=>c.ridgeV1={claimed:1}
   ]){
     const data=clone(phone.packed);change(data.chars[1]);assert.notEqual(phone.kcProgressText(data),base)
   }
   const rev=phone.packed.khRev;
+  // 据点进度、经验和换算标记也要跟着云走
+  for(const change of [c=>c.posts={v:1,south:{i:1,w:0,on:1,n:{camp1:3}}},c=>c.xp++,c=>c.khXpV=1]){
+    const data=clone(phone.packed);change(data.chars[1]);assert.notEqual(phone.kcProgressText(data),base)
+  }
   s.seconds+=45;phone.game.pine.saveIn=0;phone.game.pine.save();
   assert.equal(phone.game.pine.saveIn,45);assert.equal(phone.packed.khRev,rev,'站在原地不重复写盘');
   phone.beginRest();assert.equal(phone.khCityQuiet(2999),false);assert.equal(phone.khCityQuiet(3000),true);

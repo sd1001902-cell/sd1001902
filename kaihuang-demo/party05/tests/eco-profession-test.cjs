@@ -41,7 +41,7 @@ async function suite(){
     const people=Capital.tutors();
     assert.equal(people.length,10);
     assert.equal(new Set(people.map(n=>n.who)).size,10);
-    assert.equal(G.pine.story.residents().filter(a=>a.kind?.startsWith('tutor-')).length,10);
+    assert.equal(G.pine.quest.residents().filter(a=>a.kind?.startsWith('tutor-')).length,10);
     for(const n of people){
       RegionAtlas.open();
       const sites=$('#s-region').querySelector('.ra-sites').querySelectorAll('[data-site]');

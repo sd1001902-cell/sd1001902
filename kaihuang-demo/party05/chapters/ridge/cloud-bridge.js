@@ -1,10 +1,12 @@
-// 按当前场景选择雪山或山街。云上小地图只在登山后创建，换角色、换章或回城即可释放。
+// 按当前场景选择雪山或山街。云上山街可去可不去：从冰镜湖的信篮上去，任务页底部也有入口，不挡据点任务。
+// 云上小地图只在登山后创建，换角色、换章或回城即可释放。
 Ridge=((World)=>{
  const scenes=new WeakMap();
  const current=()=>scenes.get(G)||Summit;
  const snow=()=>G?.ridge&&G.zone?.id==='youshan';
- const unlocked=()=>snow()&&Summit.Journey.has('m11');
- const onIce=()=>G.ridge.id==='s10'&&unlocked();
+ const onIce=()=>snow()&&current()===Summit&&G.ridge.id==='s10';
+ // 小按键只在湖上和云上出现，别处从任务页进。
+ const shown=()=>snow()&&(current()!==Summit||onIce());
  const gate=()=>Summit.QL.smooth('s10',678,259);
  const button=()=>{const b=HUD.basic;return {x:b.x+b.w+7,y:b.y+b.h+8,w:76,h:34}};
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -20,7 +22,6 @@ Ridge=((World)=>{
  }
  async function cross(){
    if(busy||!snow()||!CH||current().QL.locked())return false;
-   if(!unlocked()){toast('在冰镜湖救下老五后，可捎信上山');return false}
    if(!saveGame())return false;
    const field=current(),old=G,ch=CH;
    field.QL.cancel();khReleaseControls();
@@ -56,24 +57,24 @@ Ridge=((World)=>{
  q.enter=async(z,again)=>{
    const restore=again&&z==='youshan'&&CH?.ridgeV1?.cloud?.active===true;
    if(!await enter(z,again))return false;
-   if(restore&&unlocked())await cross();
+   if(restore)await cross();
    return true
  };
  function controls(field){
    const a=field.QL,{show,tap,key}=a;
    a.show=c=>{
      show(c);
-     if(!unlocked()||field.Flight.active||G.ridge.passing)return;
+     if(!shown()||field.Flight.active||G.ridge.passing)return;
      const b=button();
      c.save();rr(c,b.x,b.y,b.w,b.h,5);
      c.fillStyle='#20374aeb';c.fill();c.strokeStyle='#dec488';c.lineWidth=1;c.stroke();
-     txt(c,field===Summit?'云上回信':'返回雪山',b.x+b.w/2,b.y+b.h/2,'600 13px '+FONTS,'#ffe7b8','center',1.5);
+     txt(c,field===Summit?'云上山街':'返回雪山',b.x+b.w/2,b.y+b.h/2,'600 13px '+FONTS,'#ffe7b8','center',1.5);
      c.restore()
    };
    a.tap=e=>{
      if(busy)return true;
      const p=toLog(e),b=button();
-     if(unlocked()&&!field.Flight.active&&Math.abs(p.x-b.x-b.w/2)<=b.w/2+1&&Math.abs(p.y-b.y-b.h/2)<=b.h/2+1){
+     if(shown()&&!field.Flight.active&&Math.abs(p.x-b.x-b.w/2)<=b.w/2+1&&Math.abs(p.y-b.y-b.h/2)<=b.h/2+1){
        e.preventDefault();cross();return true
      }
      return tap(e)
@@ -93,11 +94,6 @@ Ridge=((World)=>{
    if(onIce()&&(!HUD.ctxOn||HUD.ctxOn.keepGather)&&!q.locked()&&dist(G.player,gate())<80)
      HUD.ctxOn={s:'上行信篮',fn:cross}
  };
- q.point=(e,p)=>{
-   if(JOY.on)return;
-   PT.set(e.pointerId,{role:'tap',ground:true,x:p.x,y:p.y});
-   try{CV.setPointerCapture(e.pointerId)}catch{}
- };
  q.floor=c=>{
    floor(c);
    if(!onIce()||Summit.Flight.active)return;
@@ -107,20 +103,12 @@ Ridge=((World)=>{
    txt(c,'上行信篮',x,y-35,'bold 12px '+FONT,'#ffebbe','center',2);c.restore()
  };
  q.release=e=>{
-   release(e);
-   const r=PT.get(e.pointerId);
-   if(!r?.ground||r.role!=='tap'||e.type!=='pointerup'||q.locked()||busy||!snow())return;
-   const p=toLog(e);
-   if(dist(r,p)>14)return;
-   if(onIce()){
+   const r=PT.get(e.pointerId),p=toLog(e);
+   if(onIce()&&r?.ground&&!r.hit&&r.role==='tap'&&e.type==='pointerup'&&!q.locked()&&!busy&&dist(r,p)<=14){
      const pt=gate(),[x,y]=W2S(pt.x,pt.y);
-     if(Math.abs(x-p.x)<=39&&p.y>y-51&&p.y<y+7)
-       return dist(G.player,pt)<80?cross():q.nav(pt,'上行信篮',38)
+     if(Math.abs(x-p.x)<=39&&p.y>y-51&&p.y<y+7)return dist(G.player,pt)<80?cross():q.nav(pt,'上行信篮',38,cross)
    }
-   const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z,y=CAM.y+(p.y-LH/2-CAM.sy)/VIEW.z/KY;
-   const at=Summit.QGeo.snap(x,y);
-   if(dist(at,{x,y})>70)return toast('山石挡路，请选雪道或空地');
-   q.nav(at,'标记点',10)
+   release(e)
  };
  const api={cross};
  for(const key of Object.keys(Summit))Object.defineProperty(api,key,{enumerable:true,get:()=>current()[key]??Summit[key]});

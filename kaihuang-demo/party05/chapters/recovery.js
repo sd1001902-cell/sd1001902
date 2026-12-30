@@ -1,4 +1,4 @@
-// 只处理当前已校验角色，按原任务的完成标志幂等补发。第一章仍在对应剧情领取。
+// 只处理当前已校验角色，按原任务的完成标志幂等补发。第一章的在进南境时补发，见 south/posts.js 的 southSettle。
 function khMakeGood(ch){
   const note=[];
   let n=0,items=0;

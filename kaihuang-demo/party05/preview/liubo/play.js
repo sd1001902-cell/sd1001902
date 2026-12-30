@@ -10,11 +10,11 @@ function jadeSwap(){
 }
 function jadeComplete(g){
  PAUSED=true;HUD.mapBig=false;khReleaseControls();
- popup('潮滩已平定','<div class="note">清理 '+g.tw.beaten.filter(Boolean).length+' 组　镇压 100%<br>用时 '+ksMMSS(ksTime(g))+'　倒地 '+g.ks.deaths+' 次<br>可留在海湾继续探索，或结束本次试玩。</div>',
+ popup('潮滩已平定','<div class="note">清理 '+g.tw.beaten.filter(Boolean).length+' 组　镇压 100%<br>用时 '+ksMMSS(ksTime(g))+'　倒地 '+g.tk.deaths+' 次<br>可留在海湾继续探索，或结束本次试玩。</div>',
  [{t:'继续探索',big:1,fn:jadeResume},{t:'结算',fn:()=>{jadeResume();liuboFinish(g)}}],'win')
 }
 ksShowResult=function(){
- const g=G,k=g.ks;PAUSED=true;
+ const g=G,k=g.tk;PAUSED=true;
  popup('海湾重归宁静','<div class="note">清理 '+g.tw.beaten.filter(Boolean).length+' 组　镇压 100%<br>用时 '+ksMMSS(k.res.time)+'　倒地 '+k.deaths+' 次<br>这是独立试玩，离开后不保留战绩。</div>',
  [{t:'再探海墟',big:1,fn:jadeReset},{t:'切换职业',fn:jadeSwap}],'win')
 };

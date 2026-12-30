@@ -112,8 +112,8 @@ twHint=function(c,g){
   const q=g.tw;
   const done=tgBossCount(q);
   let msg='';
-  if(done===3&&g.ks.sup<KS_NEED){
-    msg='三王已败　·　还差 '+(100-tgPercent(g.ks))+'% 镇压'+(g.auto?'':'　·　打开地图补怪')
+  if(done===3&&g.tk.sup<KS_NEED){
+    msg='三王已败　·　还差 '+(100-tgPercent(g.tk))+'% 镇压'+(g.auto?'':'　·　打开地图补怪')
   }else if(rooms[q.where].zone===15&&!tgSummitOpen(q)){
     msg='九凤未解锁　·　请先击败巴蛇和龙螭'
   }else if(q.destination||q.aim||g.auto)return;
@@ -121,7 +121,7 @@ twHint=function(c,g){
     msg='两王已败　·　登顶挑战九凤'
   }else if(done===1){
     msg=q.beaten[q.bossGroups[7]]?'巴蛇已败　·　向东挑战龙螭':'龙螭已败　·　向西挑战巴蛇'
-  }else if(!g.ks.go&&g.t<22){
+  }else if(!g.tk.go&&g.t<22){
     msg=g.t<11?'西行战巴蛇　·　东行战龙螭':'点右上小地图选路　·　按 G 切换模式'
   }
   if(!msg)return;
@@ -223,7 +223,8 @@ twMini=function(c,g,big){
     c.strokeStyle=here?'#73cdc5':room&&!seen?'#435768':'#7b7968';c.lineWidth=1;c.stroke();
     txt(c,title,X+W/2,Y+H/2+4.5,'600 13px '+FONTS,here?'#94efe4':room&&!seen?'#ccdae6':'#f5e6c1','center',1)
   }
-  button('help',rx,y-38,side-64,31,'说明与重开');
+  const lite=g.tk.lite;
+  button('help',rx,y-38,side-64,31,lite?'怎么走':'说明与重开');
   button('close',rx+side-58,y-38,58,31,'关闭 ×');
   tgAtlas(c,g,x,y,w,h,true);
 
@@ -243,7 +244,7 @@ twMini=function(c,g,big){
 
   const line=(s,Y,col='#d0dce6',size=12)=>txt(c,s,rx+3,y+Y,'600 '+size+'px '+FONT,col,'left',1);
   const rightText=(s,Y,col)=>txt(c,s,rx+side-3,y+Y,'600 12px '+FONT,col,'right',1);
-  const ready=tgSummitOpen(q),count=tgBossCount(q),sup=tgPercent(g.ks);
+  const ready=tgSummitOpen(q),count=tgBossCount(q),sup=tgPercent(g.tk);
   line('首领  '+count+' / 3',17,'#ffe2a5',15);
   rightText(count===3?'三王已败':ready?'九凤可战':'两翼任选',17,'#c2d3dd');
   tgBosses.forEach((z,i)=>{
@@ -256,13 +257,17 @@ twMini=function(c,g,big){
     line('  '+['西','东','北'][i]+' · '+tgBossName(z),Y+22,col,14);
     rightText(done?'已击败  ':active?'交战中  ':locked?'未解锁  ':busy?'待脱战  ':'前往 ›  ',Y+21,col)
   });
-  line(!ready?'可先登顶，击败两王解锁':count<3?'打破火茧，阻止涅槃':sup<100?'下山清怪，补满镇压':'脱战后通关',155,'#e4d7b9');
+  line(!ready?'可先登顶，击败两王解锁':count<3?'打破火茧，阻止涅槃':lite?'打通了':sup<100?'下山清怪，补满镇压':'脱战后通关',155,'#e4d7b9');
+  if(lite){
+    line('路上的小怪可以绕开',182);line('倒地 '+g.tk.deaths+' 次',206,'#c3d5df')
+  }else{
   line('镇压  '+sup+'%',182,'#a4e7d9',14);
   rightText(sup===100?'已达成':'还差 '+(100-sup)+'% ',182,'#bdd0dc');
   rr(c,rx+3,y+191,side-6,5,2);c.fillStyle='#324654';c.fill();
   if(sup>0){c.fillStyle='#75cebb';c.fillRect(rx+3,y+191,(side-6)*sup/100,5)}
   button(sup<100?'near':null,rx,y+205,side,32,sup<100?'就近补怪  ›':'镇压已满');
-  line('用时 '+ksMMSS(ksTime(g)),259,'#c3d5df');rightText('倒地 '+g.ks.deaths+' 次',259,'#c3d5df');
+  line('用时 '+ksMMSS(ksTime(g)),259,'#c3d5df');rightText('倒地 '+g.tk.deaths+' 次',259,'#c3d5df');
+  }
   if(h>=310){
     line('●  你的位置',h-28,'#89eee9');
     line('●  驻守',h-6,'#ff908a');rightText('●  巡逻　',h-6,'#ffbb78')

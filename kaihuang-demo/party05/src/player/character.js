@@ -6,7 +6,9 @@ function khFreeCharSlots(chars){return Math.max(0,CHAR_MAX-chars.length)}
 const KH_REST_MAX_H=24, KH_REST_HOURS_PER_LEVEL=16; // 以角色离线时的升级所需经验计，休息只积攒额外经验。
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 // 按同级普通怪折算。前期较快，10、20 级各换一次斜率，后期逐级放缓。
-const xpNeed = L => Math.round((45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20)));
+// 2026-12-31 起全等级按原来的 75%（khXpV=2）。khXpWas 是调整前的门槛，只给旧存档换算和校验用。
+const khXpBase = L => (45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20));
+const xpNeed = L => Math.round(khXpBase(L) * .75), khXpWas = L => Math.round(khXpBase(L));
 const mobXp = (m, L) => { const d = m - L; return Math.round((45 + 12 * m) * (d <= -5 ? .1 : d <= -3 ? .5 : d >= 3 ? 1.2 : 1)) };
 const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, TIER_MAX);      // 绿装的档：每两级一档，0–9
 function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
@@ -22,7 +24,7 @@ function khSexLabel(ch){return khHasSex(ch)?(ch.sex==='female'?'女':'男'):(RAC
 function newChar(fac, race, cls, name) {
   const C = CLS[cls];
   return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: khFreshBar(cls), barSet: 0, tv: TAL_VER,
-    q: {}, qd: {}, khXpV: 1, day: { k: 0, xp: 0 }, last: Date.now(), dg: {}, pity: 0, kills: 0, seen: {} };
+    q: {}, qd: {}, khXpV: 2, day: { k: 0, xp: 0 }, last: Date.now(), dg: {}, pity: 0, kills: 0, seen: {} };
 }
 /* —— 面板：把等级、装备、天赋算成内核要的一张表 —— */
 function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (TAL[id] && TAL[id].cls === ch.cls && (tree === undefined || TAL[id].tree === tree)) n += ch.tal[id]; return n }
@@ -89,22 +91,39 @@ function gainXp(ch, v) {
   if (ch.lv >= LV_CAP) { ch.xp = 0; delete ch.khRestXp }
   return { v, up };
 }
-// 旧存档只迁一次。门槛降低时保留原值并正常结算升级，升高时按原进度补足。
+// 旧存档只迁一次，等级不倒退。khXpV：没有是最早的门槛，1 是调整前，2 是现在。
+// 1→2 按新旧门槛同比例折，经验条和休息额度的长短不变。没有标记的先照当年的规矩换到 1，再折一次。
+// 已经是 2 却超过门槛的，是另一台没更新的设备按旧门槛存回来的，照数升级，不扣经验。
 function khMigrateXp(ch) {
-  if (ch.khXpV) return;
-  ch.khXpV = 1;
-  for (const q of Object.values(ch.q || {})) q.oldReward = true;
+  const v = ch.khXpV || 0;
+  ch.khXpV = Math.max(2, v);
+  if (!v) {
+    for (const q of Object.values(ch.q || {})) q.oldReward = true;
+    khXpFirst(ch);
+  }
+  const L = ch.lv, now = n => Math.round(n * xpNeed(L) / khXpWas(L));
+  if (L >= LV_CAP) return;
+  if (v < 2) {
+    if (ch.xp > 0) ch.xp = Math.min(xpNeed(L) - 1, now(ch.xp));
+    if (ch.khRestXp > 0) ch.khRestXp = now(ch.khRestXp);
+  } else if (ch.xp >= xpNeed(L)) { const xp = ch.xp; ch.xp = 0; gainXp(ch, xp) }
+  if (ch.khRestXp > khRestCap(ch)) ch.khRestXp = khRestCap(ch);
+}
+// 最早的门槛换到调整前的门槛：降低时保留原值并正常结算升级，升高时按原进度补足。
+function khXpFirst(ch) {
   const L = ch.lv;
   if (L >= LV_CAP || !ch.xp) return;
   const old = Math.round((45 + 12 * L) * (L < 10 ? 3 + 2*L + .75*L*L : 80 + 2*(L - 10)));
-  const amount = Math.max(ch.xp, Math.min(xpNeed(L) - 1, Math.ceil(ch.xp * xpNeed(L) / old)));
-  ch.xp = 0;
-  gainXp(ch, amount);
+  ch.xp = Math.max(ch.xp, Math.min(khXpWas(L) - 1, Math.ceil(ch.xp * khXpWas(L) / old)));
+  while (ch.lv < LV_CAP && ch.xp >= khXpWas(ch.lv)) ch.xp -= khXpWas(ch.lv++);
+  if (ch.lv > L) eachSkillBar(ch, lvLearn);
+  if (ch.lv >= LV_CAP) { ch.xp = 0; delete ch.khRestXp }
 }
 // 休息额度按额外经验点数记账，普通升级不重新折算。只有原本有经验的击杀经过这里。
 function khRestCap(ch){
   return ch.lv>=LV_CAP?0:Math.round(xpNeed(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL)
 }
+const khRestWas=ch=>ch.lv>=LV_CAP?0:Math.round(khXpWas(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL); // 调整前的上限，只用于校验
 function khRestLeft(ch){
   return ch&&ch.lv<LV_CAP&&Number.isSafeInteger(ch.khRestXp)&&ch.khRestXp>0?Math.min(ch.khRestXp,khRestCap(ch)):0
 }
@@ -116,12 +135,21 @@ function gainKillXp(ch,base){
   return {...gainXp(ch,base+bonus),bonus}
 }
 // 五人本随首领掉落统一结算，重试、召唤物和开箱不额外给经验。
+// 每个首领折成 14 只同级怪，尾王 22 只，一趟约本章一成。第一章升级快，星陨遗迹按 3 只、6 只算，一趟约 1–10 级的 12%，几级来打都一样。
+// 本章等级段内（26 级的黑水玄宫算到 29 级）按足额给，出了这一段再照怪的等级衰减。
 function khBossXp(g, ch, boss, last) {
-  if (g.kind !== 'dungeon' || g.raid || g.dg.size > 5 || !g.cleared || g.stage?.boss !== boss) return 0;
-  const {v, up, bonus} = gainKillXp(ch, mobXp(g.dg.lv, ch.lv) * (last ? 22 : 14));
+  if (g.kind !== 'dungeon' || g.raid || g.dg.size > 5 || !(g.tk?.lite ? twLevelBeaten(g,boss) : g.cleared && g.stage?.boss === boss)) return 0;
+  const L = g.dg.lv, at = ch.lv < Math.ceil(L / 10) * 10 ? Math.min(ch.lv, L) : ch.lv;
+  const {v, up, bonus} = gainKillXp(ch, mobXp(L, at) * (L > 10 ? last ? 22 : 14 : last ? 6 : 3));
   if (up) onLevelUp();
   if (v) feed((last ? '通关' : '击败首领') + '　经验 +' + v + (bonus?'（含休息 +'+bonus+'）':''), bonus?'#75d8ff':'#ffd766');
   return v;
+}
+// 打通一趟五人本，据点任务加一次。普通和秘境都算，团本、竞技场不算，一趟只算一回。
+function khPostClear(g) {
+  if (!g || g.khPosted || g.kind !== 'dungeon' || g.raid || g.dg.size > 5) return;
+  g.khPosted = true;
+  KhPosts.clear(g.dgId);
 }
 /* @include gear/instances.js */
 /* @include gear/reforge.js */
@@ -610,7 +638,7 @@ function onKill(ch, e, inDg, scene) {
   if(drop===false)return null;
   if(!inDg&&e.elite&&!e.sum&&khFieldSource[e.mob])e={...e,mob:khFieldSource[e.mob]};
   const out = { xp: 0, up: 0, gold: 0, items: [], q: [] }; ch.kills++;
-  if (!inDg) { const g = (e.sum?gainXp:gainKillXp)(ch, fieldKillXp(e,ch.lv)); out.xp = g.v; out.up = g.up; if(g.bonus)out.bonus=g.bonus }
+  if (!inDg && !e.quest) { const g = (e.sum?gainXp:gainKillXp)(ch, fieldKillXp(e,ch.lv)); out.xp = g.v; out.up = g.up; if(g.bonus)out.bonus=g.bonus }
   out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6)));
   if(drop){drop.mob=e.mob;drop.gold=out.gold}else ch.gold+=out.gold;
   if (!inDg && !e.sum) {

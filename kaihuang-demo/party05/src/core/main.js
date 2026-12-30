@@ -212,7 +212,7 @@ function onDown(e) {
   if(!HUD.mapBig&&khHasAtlas(G)&&ntAtlasRepeat(G,p))return;
   if (HUD.mapBig) {
     if(khHasAtlas(G))return ntAtlasDown(G,p,e);
-    if(G.tw){if(twMapTap(p,e))return}else if(G.ks?.star) ksStarTap(G,p);
+    if(G.tw){if(twMapTap(p,e))return}
     HUD.mapBig = false; sfx('click', .6); return
   }
   if (G.kind==='dungeon') {
@@ -289,7 +289,6 @@ function onUp(e) {
   if(r?.role==='aim')return khAimUp(G,e);
   if(r?.role==='orders')return khOrderPointerUp(G,r,e);
   if(r?.role==='ntMap')return ntAtlasUp(r,e);
-  if(r?.role==='twGuide')return twGuideUp(r,e);
   if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
   if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
 }
@@ -382,7 +381,6 @@ function resetPlay() {
     for(const room of SCENE.tiles.vista.values())khPilotFree(room.cv);
     SCENE.tiles.vista.clear()
   }
-  if(twArtId||twRequest)twReleaseArt();
   if(ydPending.size||ydArt.abyss||SCENE.key==='big_youdu')ydReleaseArt();
   // 离开五人本即释放底图、石桥与场景物件的引用，避免回城后占用画布内存。
   if(SCENE.kind==='five'){SCENE.g=null;SCENE.props=[];SCENE.kind=SCENE.key=''}
@@ -472,6 +470,8 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
   const guide=id==='night'?'night':G.big?'raid':'dg';
+  // 五人本不弹说明页，只在顶上走一句话（live/engine.js 的 khLevelHint）
+  if(G.tk?.lite)return twLevelTeach(G);
   let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?(done===NT_HERO_GUIDE||(!G.heroic&&done===NT_GUIDE)):guide==='raid'?done==='3':!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
@@ -523,11 +523,13 @@ function metaEvents() {
     case 'clear':
       if(G.rideDemo && !G.crown && e.boss==='nt_rider')break;
       dirty = true;
+      if (e.last && !G.ks) khPostClear(G);
       // 秘境只保留逐王核心橙装和整趟结算，不能从尸体再开一箱。
       if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break }
       if (e.boss) khQueueLoot(e.boss, !!e.last);
       if (e.boss && !e.last) PEND = { boss:e.boss, t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) };
       break;
+    case 'ksDone': dirty = true; khPostClear(G); break;      // 秘境以整趟打通为准，进度没满时打倒尾王不算
     case 'wipe':
       if(dg&&!G.khRetreat&&!e.retreat){
         const w=G.big?G.khWipe:null;
@@ -783,7 +785,7 @@ function boot() {
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
-  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(SCREEN==='guide'){if(k==='escape')khMapGuideClose();return}if(k==='escape'&&SCREEN==='trail'){twClose();return}if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
+  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(SCREEN==='guide'){if(k==='escape')khMapGuideClose();return}if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&khHasAtlas(G)&&live()){
     if(k==='escape')ntAtlasClose();
     if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
       ntAtlasStop(G);ntAtlasClose();KEYS[k]=1;e.preventDefault();
@@ -803,7 +805,7 @@ function boot() {
   $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
   $('#cok').onclick = () => { sndInit(); const nm = khPlain($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, khBodyRace(NEW.fac), NEW.cls, nm); ch.sex=NEW.sex; if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
   $('#sp-gate').onclick = () => { sfx('click'); leaveCity() };      // 能去的图不止一张就先选（75_zone2.js）
-  $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '做任务做到「遗迹的门」就能进' } };
+  $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = '8 级开放，建议 10 级' } };
   $('#sp-shop').onclick = () => { NPC_ON = { id: 'vendor', n: CH.fac === 'seal' ? '城里的商人' : '营里的货郎' }; buildNpc(''); uiShow('npc'); sfx('open') };
   $('#mx').onclick = () => { sfx('click'); closeMenu() }; $('#nclose').onclick = () => { sfx('click'); closeNpc() };
   // 标题页没有正在游玩的角色，关闭它不应写档。跨页更新后由玩家选择在哪一页继续。

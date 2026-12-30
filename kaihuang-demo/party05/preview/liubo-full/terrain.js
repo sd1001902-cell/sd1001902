@@ -36,10 +36,10 @@ twBind=function(g){
    const room=rooms.findIndex(r=>r.zone===zone),pt=xiongXY(x,y);
    // 岸上可展成五人一队，巡游保持四列，原槽位和潮汐端点不变。
    // 海路与陆路都留有可绕的头领。重整按原始编号恢复，不能再补选。
-   const high=percent>0&&g.ks.lv>=10;
+   const high=percent>0&&g.tk.lv>=10;
    if(high){
      if(mobs.split(' ').length===3)mobs+=' '+watch[1];
-     if(!via&&g.ks.lv>=15)mobs+=' '+watch[2];
+     if(!via&&g.tk.lv>=15)mobs+=' '+watch[2];
      percent=watch[0]
    }
    const row=[room,...pt,percent*100,mobs];
@@ -61,15 +61,15 @@ twBind=function(g){
  pack(9,588,218,22,'lb_chi lb_luo lb_chi lb_ge',[17,null,null],[682,165]);
  pack(4,591,911,18,'lb_zhu lb_gui lb_zhu',[16,'lb_zhu','lb_chi',1]);
  // 珠贝滩的高层巡队用旋龟护住鲛人。仍是四个原槽、16% 镇压，不缩短清队要求。
- pack(4,747,827,20,g.ks.lv>=15?'lb_gui lb_jiao lb_gui':'lb_zhu lb_jiao lb_zhu',[16,'lb_gui',null],[839,911]);
- pack(8,g.ks.lv>=15?1039:1054,852,20,'lb_zhu lb_gui lb_zhu',[15,'lb_zhu','lb_chi']);
+ pack(4,747,827,20,g.tk.lv>=15?'lb_gui lb_jiao lb_gui':'lb_zhu lb_jiao lb_zhu',[16,'lb_gui',null],[839,911]);
+ pack(8,g.tk.lv>=15?1039:1054,852,20,'lb_zhu lb_gui lb_zhu',[15,'lb_zhu','lb_chi']);
  pack(11,1431,755,18,'lb_chi lb_luo lb_chi',[17,'lb_ge','lb_chi',3]);
  // 低层蓝渊外缘共 82%，珊瑚北缘可补一群 22%。
  pack(14,937,329,20,'lb_zhu lb_luo lb_zhu',[16,'lb_gui','lb_zhu',3]);
  pack(14,1030,155,22,'lb_chi lb_ge lb_ran lb_chi',[17,null,'lb_chi']);
  pack(11,1392,314,18,'lb_chi lb_luo lb_chi',[15,'lb_ge','lb_chi']);
  // 低潮巡线向东收，珊瑚北缘游往鲲时可从巡队西侧绕过。
- pack(11,g.ks.lv>=10?1265:1249,474,22,'lb_chi lb_ran lb_chi lb_ge',[19,null,null,3],[1339,523]);
+ pack(11,g.tk.lv>=10?1265:1249,474,22,'lb_chi lb_ran lb_chi lb_ge',[19,null,null,3],[1339,523]);
  pack(8,1206,661,22,'lb_zhu lb_gui lb_jiao lb_zhu',[17,null,'lb_zhu',1]);
  pack(7,...seaSites.kui,0,'kui');
  pack(12,...seaSites.daxie,0,'daxie');
@@ -85,14 +85,14 @@ twPlaceParty=function(g,i){
 
 const seaGuard=twGuardIndex,seaTune=twTuneMob;
 twGuardIndex=function(g,i){
- if(g.dgId!=='liubo'||!g.tw?.jade||!(g.ks?.lv>=10))return seaGuard(g,i);
+ if(g.dgId!=='liubo'||!g.tw?.jade||!(g.tk?.lv>=10))return seaGuard(g,i);
  return groups[i]?.guard??-1
 };
 twTuneMob=function(g,e){
  seaTune(g,e);
- if(g.dgId!=='liubo'||!g.tw?.jade||!g.ks||g.raid||e.kind==='boss'||!e.ksKey||e.sumBy||g.ks.lv<=10)return;
+ if(g.dgId!=='liubo'||!g.tw?.jade||!g.tk||g.raid||e.kind==='boss'||!e.ksKey||e.sumBy||g.tk.lv<=10)return;
  // 高层只加强本图驻军，流波三王、召唤物及普通难度沿用原曲线。
  // 金环巡队的镇压收益高，增援也更强。与地图标记共用同一个判定。
- const growth=(groups[e.twIdx]?.gold?1.40:1.12)*clamp((g.ks.lv-10)/10,0,1);
+ const growth=(groups[e.twIdx]?.gold?1.40:1.12)*clamp((g.tk.lv-10)/10,0,1);
  e.hp=e.hpMax=Math.round(e.hpMax*(1+growth))
 };

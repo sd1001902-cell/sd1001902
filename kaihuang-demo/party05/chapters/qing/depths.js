@@ -1,18 +1,17 @@
 // 湖底的真实位置以古城石盘为原点。场景、路网、人物和地图都用同一套坐标。
-// 六区相连，①到④的侧渠只有从泉窟一侧抵达后才接通。
+// 六区相连，①到④有一条侧渠直通。
 const QDeep=(()=>{
  const names=['芦根暗渠','沉船坞','水下旧街','倒悬钟楼','龙眠泉窟','北泽水闸'];
  const X=QPts.sub.x,Y=QPts.sub.y,D=1520,H=1440;
  const rooms=names.map((n,i)=>({i,n,x:X-D*(i<3?2-i:i-3),y:Y+(i<3?0:H)}));
  const lim={x0:X-2*D-876,y0:Y-684,x1:X+876,y1:Y+H+775};
- const open=()=>typeof QL==='undefined'||!QL.state?.depths||!!QL.state.depths[4];
  function at(x,y){
   const col=x<X-1.5*D?0:x<X-D*.5?1:2;
   return y<Y+H/2?col:5-col
  }
  // Wide central lanes for fights, narrower breaks between the ribs, banks and
  // foundations. Old Street can be circled on both sides of the flooded shops.
- function pass(x,y,r=0,shortcut=open()){
+ function pass(x,y,r=0){
   const i=at(x,y),p=rooms[i],u=x-p.x,v=y-p.y,a=Math.abs(u),b=Math.abs(v);
   if(a<=742-r&&b<=118-r)return true;
   if(b<=118-r&&((u<0&&p.x>X-2*D)||(u>0&&p.x<X)))return true;
@@ -26,7 +25,7 @@ const QDeep=(()=>{
   }
   if(i===3&&v<0&&a>=276+r&&a<=482-r)return true;
   if(i===3&&v< -460-r&&v>=-748+r&&a<423-r)return true;
-  if(shortcut&&((i===1&&v>0)||(i===4&&v<0))&&a<104-r)return true;
+  if(((i===1&&v>0)||(i===4&&v<0))&&a<104-r)return true;
   if(i===1&&v>0&&a<102-r&&v<600-r)return true;
   if(a>680-r)return false;
   const w=a+r;
@@ -75,42 +74,41 @@ const QDeep=(()=>{
   }
   return {x,y}
  }
- function visible(x,y,u,v,pad,shortcut){
+ function visible(x,y,u,v,pad){
   const dx=u-x,dy=v-y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));
-  for(let j=0;j<=n;j++)if(!pass(x+dx*j/n,y+dy*j/n,pad?Math.min(j,n-j,pad):0,shortcut))return false;
+  for(let j=0;j<=n;j++)if(!pass(x+dx*j/n,y+dy*j/n,pad?Math.min(j,n-j,pad):0))return false;
   return true
  }
- const clear=(x,y,u,v)=>Number.isFinite(x+y+u+v)&&visible(x,y,u,v,0,open());
+ const clear=(x,y,u,v)=>Number.isFinite(x+y+u+v)&&visible(x,y,u,v,0);
  // Reusable flood queue on a 32-unit grid. The final polyline is pulled tight
  // with a safety margin for the auto-walker's 6-unit handoff distance.
  const step=32,cols=145,rows=94,count=cols*rows,offsets=[1,-1,cols,-cols,cols+1,cols-1,1-cols,-cols-1];
  const tx=k=>X-2*D-768+k%cols*step,ty=k=>Y-768+Math.floor(k/cols)*step;
  const queue=new Int32Array(count),prev=new Int32Array(count),walk=new Uint8Array(count);
- let cached=null;
+ let mapped=false;
  function path(x,y,u,v){
   if(!free(x,y))return [];
   if(!free(u,v))({x:u,y:v}=snap(u,v));
-  const shortcut=open();
   if(x===u&&y===v)return [];
-  if(visible(x,y,u,v,9,shortcut))return [{x:u,y:v}];
-  if(cached!==shortcut){
-   for(let i=0;i<count;i++)walk[i]=+pass(tx(i),ty(i),11,shortcut);
-   cached=shortcut
+  if(visible(x,y,u,v,9))return [{x:u,y:v}];
+  if(!mapped){
+   for(let i=0;i<count;i++)walk[i]=+pass(tx(i),ty(i),11);
+   mapped=true
   }
   prev.fill(-2);
   let head=0,tail=0,last=-1;
   const sx=Math.round((x-tx(0))/step),sy=Math.round((y-ty(0))/step);
   for(let r=1;r<=4&&!tail;r++)for(let b=sy-r;b<=sy+r;b++)for(let a=sx-r;a<=sx+r;a++){
    const i=b*cols+a;
-   if(a>=0&&a<cols&&walk[i]&&visible(x,y,tx(i),ty(i),7,shortcut)){queue[tail++]=i;prev[i]=-1}
+   if(a>=0&&a<cols&&walk[i]&&visible(x,y,tx(i),ty(i),7)){queue[tail++]=i;prev[i]=-1}
   }
   while(head<tail){
    const k=queue[head++],ax=tx(k),ay=ty(k);
-   if(Math.abs(ax-u)<105&&Math.abs(ay-v)<105&&visible(ax,ay,u,v,7,shortcut)){last=k;break}
+   if(Math.abs(ax-u)<105&&Math.abs(ay-v)<105&&visible(ax,ay,u,v,7)){last=k;break}
    for(const d of offsets){
     const i=k+d;
     if(!walk[i]||prev[i]!==-2||Math.abs(i%cols-k%cols)>1)continue;
-    if(!pass((tx(i)+ax)*.5,(ty(i)+ay)*.5,9,shortcut))continue;
+    if(!pass((tx(i)+ax)*.5,(ty(i)+ay)*.5,9))continue;
     prev[i]=k;queue[tail++]=i
    }
   }
@@ -118,14 +116,14 @@ const QDeep=(()=>{
   const raw=[{x:u,y:v}],out=[];
   for(let j=last;j!==-1;j=prev[j])raw.push({x:tx(j),y:ty(j)});
   for(let i=raw.length-1;i>=0;i--){
-   while(i&&visible(x,y,raw[i-1].x,raw[i-1].y,8,shortcut))i--;
+   while(i&&visible(x,y,raw[i-1].x,raw[i-1].y,8))i--;
    const p=raw[i];if(p.x!==x||p.y!==y)out.push(p);x=p.x;y=p.y
   }
   return out
  }
  // Painted chambers overlap only in the short transit channels. Prepare the
  // two directional masks once at load, never on the animation thread per tick.
- const textures=[],small=[],masks=[],banks=[];
+ const textures=[],small=[],banks=[];
  let loading;
  // 贴近外沿时，镜头能比画幅多看到一段水域。沿旧街的光束和水闸的石床
  // 向外接到深水，前景藻叶穿过交界。只在载入贴图时画一次，避开可游的中线。
@@ -272,29 +270,10 @@ const QDeep=(()=>{
     const x=left?l-378*z:l+2*D*z+w-173*z,y=h+(k<3?0:H*zy);
     if(b&&x<LW&&x+551*z>0&&y<LH&&y+a>0)c.drawImage(b,x,y,551*z,a)
   }
-  const side=open();
-  // Debris at the blocked side canal is visibly gone after the first crossing.
-  if(!side){
-   const [x,y]=W2S(rooms[1].x,Y+616);
-   if(x> -180&&x<LW+180&&y> -44&&y<LH+70){
-    c.save();c.translate(x,y);c.scale(z,zy);
-    c.lineWidth=5;c.strokeStyle='#112f33';c.fillStyle='#523e27';
-    for(let j=0;j<3;j++){
-     c.save();c.rotate(j===1?.145:-.155);
-     c.fillRect(-119,j*22-27,238,19);c.strokeRect(-119,j*22-27,238,19);
-     c.fillStyle='#ac8d54';c.fillRect(-116,j*22-25,232,3);c.restore()
-    }
-    for(let j=-96;j<=96;j+=48){
-     c.strokeStyle='#a2966c';c.lineWidth=3;
-     c.beginPath();c.moveTo(j-12,-49);c.lineTo(j+2,47);c.lineTo(j+12,-48);c.stroke()
-    }
-    c.restore()
-   }
-  }
   const phase=t%5,signal=phase<1||(phase>1.36&&phase<1.74)||(phase>2.1&&phase<2.46);
   for(let j=0;j<lamps.length;j++){
    const [i,dx,dy]=lamps[j],p=rooms[i],[x,y]=W2S(p.x+dx,p.y+dy);
-   lamp(c,x,y,z,t+j,j>=16?side:j===5?signal:true)
+   lamp(c,x,y,z,t+j,j===5?signal:true)
   }
   // Veins of light foreshadow the current. Never cover combat indicators.
   c.strokeStyle='#bff9ed';c.lineWidth=.8;
@@ -312,32 +291,31 @@ const QDeep=(()=>{
   }
   c.restore()
  }
+ let mask;
  function mini(c,cx,cy,kx,ky,p){
   c.save();
   c.translate(cx-p.x*kx,cy-p.y*ky);c.scale(kx,ky);
   for(const i of [0,1,2,5,4,3]){
    const a=rooms[i];if(small[i])c.drawImage(small[i],a.x-878,a.y-692,1756,1590)
   }
-  const side=open();
-  if(!masks[+side]){
+  if(!mask){
    const map=document.createElement('canvas');
    map.width=290;map.height=188;
    const m=map.getContext('2d');
    m.fillStyle='#041621bc';
    for(let y=0;y<map.height;y++)for(let x=0;x<map.width;x++){
-    if(!pass(tx(0)+x*16,ty(0)+y*16,0,side))m.fillRect(x,y,1,1)
+    if(!pass(tx(0)+x*16,ty(0)+y*16))m.fillRect(x,y,1,1)
    }
-   masks[+side]=map
+   mask=map
   }
-  c.drawImage(masks[+side],tx(0),ty(0),4640,3008);
+  c.drawImage(mask,tx(0),ty(0),4640,3008);
   c.restore()
  }
  // Use the same images, channel widths and lock state as actual movement.
- // Only one chart is cached. Opening the shortcut invalidates its coastal mask.
- let chart,chartSide;
+ // Only one chart is cached.
+ let chart;
  function atlas(){
-   const side=open();
-   if(chart&&side===chartSide)return chart;
+   if(chart)return chart;
    const w=lim.x1-lim.x0,h=lim.y1-lim.y0;
    const map=document.createElement('canvas');
    map.width=Math.ceil(w/3);map.height=Math.ceil(h/3);
@@ -349,20 +327,20 @@ const QDeep=(()=>{
      if(textures[i])c.drawImage(textures[i],p.x-878,p.y-692,1756,1590)
    }
    c.restore();
-   const mask=document.createElement('canvas');
-   const mw=mask.width=Math.ceil(w/6),mh=mask.height=Math.ceil(h/6);
-   const m=mask.getContext('2d'),im=m.createImageData(mask.width,mask.height);
+   const shore=document.createElement('canvas');
+   const mw=shore.width=Math.ceil(w/6),mh=shore.height=Math.ceil(h/6);
+   const m=shore.getContext('2d'),im=m.createImageData(mw,mh);
    const water=new Uint8Array(mw*mh);
    for(let b=0;b<mh;b++)for(let a=0;a<mw;a++){
-     water[b*mw+a]=pass(lim.x0+(a+.5)*w/mw,lim.y0+(b+.5)*h/mh,0,side)
+     water[b*mw+a]=pass(lim.x0+(a+.5)*w/mw,lim.y0+(b+.5)*h/mh)
    }
    for(let i=0;i<water.length;i++){
      if(water[i])continue;
      const k=i*4,edge=water[i-1]||water[i+1]||water[i-mw]||water[i+mw];
      im.data[k]=edge?148:2;im.data[k+1]=edge?224:21;im.data[k+2]=edge?203:33;im.data[k+3]=edge?180:204
    }
-   m.putImageData(im,0,0);c.drawImage(mask,0,0,map.width,map.height);
-   chart=map;chartSide=side;
+   m.putImageData(im,0,0);c.drawImage(shore,0,0,map.width,map.height);
+   chart=map;
    return map
  }
  return {at,point,names,lim,load,draw,mini,free,snap,move,clear,path,atlas}

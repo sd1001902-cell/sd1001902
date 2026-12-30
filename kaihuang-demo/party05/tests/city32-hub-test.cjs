@@ -24,7 +24,7 @@ async function run(){
       assert(rows.every(k=>k===n||dDist(k,n)>90),z+n.name+' 岗位过近');
       assert(!layout.wet(n.x,n.y,8)&&!layout.wet(a.x,a.y,8),z+n.name+' 岸边脚点');
       assert(DT.clear(z,n,a)&&DT.free(z,a.x,a.y)&&dDist(a,n)>36&&dDist(a,n)<=45,z+n.name+' 来客位置');
-      for(const w of d.story.residents().filter(p=>p.path)){
+      for(const w of d.quest.residents().filter(p=>p.path)){
         for(let i=1;i<w.path.length;i++){
           const p=w.path[i-1],q=w.path[i],steps=Math.ceil(dDist(p,q)/3);
           for(let j=0;j<=steps;j++){

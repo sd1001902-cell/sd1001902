@@ -3,7 +3,7 @@ const khGearRepair=(()=>{
   const prices=[40,80,170,230,320];
   const current=ch=>!!ch&&ch===CH&&ch===SAVE.chars[SAVE.cur];
   const equipped=ch=>khEco.get('gearTrade')?.equipped(ch)??[];
-  /* @include gear/durability.js */
+/* @include gear/durability.js */
 
   // 按分累加，入口加成计入同一笔，最后且仅最后向上取整。
   function quote(mode='city',ch=CH){

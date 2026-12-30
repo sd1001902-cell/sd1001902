@@ -27,10 +27,12 @@ async function run(){
  assert.equal(earn.added,left);assert.equal(progress(ch),before);
  assert.equal(khRestLeft(other),0);assert.equal(khWakeRest(),null);
  assert(khCheckImport(pack()));
- for(const v of [-1,.5,'100',khRestCap(ch)+1]){
+ for(const v of [-1,.5,'100',khRestWas(ch)+1]){
   const bad=pack();bad.chars[bad.cur].khRestXp=v;
   assert.throws(()=>khCheckImport(bad),/休息经验/);
  }
+ // 减半前攒的额度最多是现在的两倍，读得进来，读完压到现在的上限
+ {const old=pack();old.chars[old.cur].khRestXp=khRestWas(ch);assert(khCheckImport(old));const c=old.chars[old.cur];khMigrateXp(c);assert.equal(c.khRestXp,khRestCap(c))}
  loadGame();pickChar(SAVE.cur);
  assert.equal(khRestLeft(CH),left);assert.equal(khWakeRest(),null);
  assert.equal(khRestLeft(CH),left,'重开时已结算的时间不能再计');

@@ -45,7 +45,7 @@ const PineField=(()=>{
    const g=d.nativeGame;
    if(!g)return;
    g.player.hp=clamp(d.p.hp||g.player.hpMax,1,g.player.hpMax);
-   sync(g);d.q=d.story.info();d.fresh=.11;
+   sync(g);d.q=d.quest.info();d.fresh=.11;
    if(!d.headless){hudMeta();d.ui.tracker();LAST=performance.now()}
  }
  function detach(d){
@@ -108,28 +108,28 @@ const PineField=(()=>{
  }
  function field(g,dt){
    const d=g.pine,p=g.player;
-   if(!p.alive&&!d.waitRevive){d.stop();d.waitRevive=true;d.story.event('death',{by:d.fight.killer?.()})}
+   if(!p.alive&&!d.waitRevive){d.stop();d.waitRevive=true}
    const ox=d.p.x,oy=d.p.y;
    sync(g);
    d.fight.field(dt);
    // 沿用原版野外死亡、重生时钟及恢复量。怪物复刷新点由本村维护。
    fieldTick(g,dt);
-   if(d.waitRevive&&p.alive){d.fight.revived?.();d.waitRevive=false;p.mx=p.my=0;sync(g)}
+   if(d.waitRevive&&p.alive){d.quest.revived();d.waitRevive=false;p.mx=p.my=0;sync(g)}
    if(p.alive){
      if(d.trip&&(!g.auto||!d.fight.battle())&&d.road[d.roadIdx]&&!p.stun&&!hasBuff(p,'root')){
        if(Math.hypot(d.p.x-ox,d.p.y-oy)>.0001)d.arriveIn=0;
        else if((d.arriveIn+=dt)>.5){d.stop();d.toast('路被挡住了，请重新选点')}
      }
-     d.story.tick(dt);d.events?.tick(dt);d.wind?.tick(dt);
+     d.quest.tick(dt);d.events?.tick(dt);
    }
    if(d.ch.lv!==d.prevLv){
-     d.prevLv=d.ch.lv;d.fight.stats();d.fx(d.p.x,d.p.y-20,'升至 '+d.ch.lv+' 级','#ffd665');d.level?.();d.save();d.fresh=0
+     d.prevLv=d.ch.lv;d.fight.stats();if(!d.headless)onLevelUp();d.quest.leveled();d.save();d.fresh=0
    }
    if((d.statsDue-=dt)<=0){
      d.statsDue=.35;
      for(const [id,a] of Object.entries(DT.maps[d.zone].points))if(dDist(d.p,a)<32)d.state.pins[d.zone+'.'+id]=1
    }
-   if(d.fresh<=0){d.fresh=.115;d.q=d.story.info();if(!d.headless)d.ui.tracker()}
+   if(d.fresh<=0){d.fresh=.115;d.q=d.quest.info();if(!d.headless)d.ui.tracker()}
    if(d.saveIn<=0)d.save();
  }
  function step(d){
@@ -151,16 +151,11 @@ const PineField=(()=>{
     if(d.fight.info().battle)return;
     if(Hollow.tap(d,x,y))return;
     if((d.zone==='bell'||d.zone==='sun')&&Capital.tap(x,y))return;
-    const pickup=d.story.propTarget?.(x,y);
-    // 冒险者常站在机关边上办事，点得离谁近就算谁。
-    if(d.friends?.tap(x,y,pickup&&dFocus(d.zone,pickup)))return;
-    if(pickup)return d.walk(d.zone,pickup);
-    if(d.events?.tap(x,y))return;
-    const npc=d.story.residents().filter(n=>n.name&&Math.abs(x-n.x)<=13&&y>=n.y-38&&y<=n.y+4)
+    if(d.quest.tap(x,y)||d.friends?.tap(x,y))return;
+    if(d.events?.tap(x,y))return d.quest.stroll({x,y});
+    const npc=d.quest.residents().filter(n=>n.name&&Math.abs(x-n.x)<=13&&y>=n.y-38&&y<=n.y+4)
       .sort((a,b)=>Math.hypot(x-a.x,y-a.y+12)-Math.hypot(x-b.x,y-b.y+12))[0];
     if(npc){
-      const task=d.story.info(),goal=dGoal(d,task.zone,task.at);
-      if(dDist(goal,npc)<=43)return d.walk(d.zone,goal);
       const k=Math.min(1,11/Math.max(.01,dDist(d.p,npc)));
       return d.walk(d.zone,DT.move(d.zone,npc,(d.p.x-npc.x)*k,(d.p.y-npc.y)*k))
     }

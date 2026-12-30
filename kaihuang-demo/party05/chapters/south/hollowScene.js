@@ -6,7 +6,7 @@ const HollowScene=(()=>{
  }
  let harbor;
  function well(c,d){
-   if(!Hollow.unlocked(d.state)||d.nativeArt.battle)return;
+   if(!Hollow.unlocked(d.ch)||d.nativeArt.battle)return;
    const {x,y}=Hollow.rim(),t=d.t;
    if(Math.abs(d.p.x-x)>380||Math.abs(d.p.y-y)>230)return;
    if(dDist(d.p,{x,y})>26)DArt.bubble(c,'沿井壁下去',x,y-55+Math.sin(t*2),8,'#ebdbb1')
@@ -29,8 +29,7 @@ const HollowScene=(()=>{
    if(d.voyage||d.nativeArt.battle)return;
    const around=a=>Math.abs(p.x-a.x)<310&&Math.abs(p.y-a.y)<175;
    if(follow&&dDist(p,follow)>5){
-     const f=d.story.companion();
-     if(f)PineRender.resident(d,{...follow,...f},true,false)
+     PineRender.resident(d,{...follow,...d.quest.companion()},true)
    }
    const mark=(a,name)=>{
      if(!around(a))return;
@@ -63,14 +62,14 @@ const HollowScene=(()=>{
    }
    if(around(P.port)){
      mark(P.port,h.boat?'去缺尾湾':h.basket?'守灯人':'升起灯篮');
-     PineRender.resident(d,{x:385,y:326,cls:'priest',race:'human',name:'守灯人'},true,false);
+     PineRender.resident(d,{x:385,y:326,cls:'priest',race:'human',name:'守灯人'},true);
      const y=h.basket?313:357+Math.sin(t)*1.4;
      c.save();c.strokeStyle='#8a7359';c.lineWidth=1.1;c.beginPath();c.moveTo(450,246);c.lineTo(450,y-33);c.stroke();
      if(!harbor)harbor=new Image();
      ChapterArt.background(harbor,'art/meteor/harbor.webp');
      if(harbor.naturalWidth)c.drawImage(harbor,...MeteorAtlas.harbor[4],437,y-44,32,44);
      lamp(c,450,y-10,14,'#ffda8769');c.restore();
-     if(h.basket)PineRender.resident(d,{x:428,y:307,cls:'hunter',race:'elf',name:'提灯的孩子'},true,false)
+     if(h.basket)PineRender.resident(d,{x:428,y:307,cls:'hunter',race:'elf',name:'提灯的孩子'},true)
    }
    if(around(P.salt)){
      mark(P.salt,h.mirror?'映星盐镜':'转动盐镜');
@@ -93,7 +92,7 @@ const HollowScene=(()=>{
      }
    }
    if(around(P.court)&&d.starLight>t){
-     c.save();c.translate(768,123);c.strokeStyle=d.state.story.i>=20?'#b4d3d4':'#f8dfba';c.lineWidth=2;
+     c.save();c.translate(768,123);c.strokeStyle='#b4d3d4';c.lineWidth=2;
      c.beginPath();c.moveTo(-75,0);c.bezierCurveTo(-28,20,28,-15,80,0);c.stroke();
      for(let i=0;i<3;i++)c.fillRect(i*45-45,-6,4,15);c.restore()
    }

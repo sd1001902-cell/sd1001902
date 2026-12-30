@@ -60,7 +60,7 @@ twBind=function(g){
   groups=[];
   // 高层让驻军补齐远近搭配。原有单位和重整索引不变，巡逻沿原线往返。
   function pack(zone,x,y,percent,mobs,extra,...via){
-    const lv=g.ks.lv;
+    const lv=g.tk.lv;
     if(extra&&lv>=5)for(const name of extra.split(' ').slice(0,lv>=15?3:lv>=10?2:1))mobs+=' tg_'+name;
     const room=rooms.findIndex(r=>r.zone===zone),pt=tgXY(x,y);
     const row=[room,...pt,percent*100,mobs];
@@ -69,7 +69,7 @@ twBind=function(g){
     groups.push(row)
   }
   // 入门层尚无增援，西侧小队前出守住沿崖的近路，避免少人队形在路边留下过宽缺口。
-  const advance=g.ks.lv<5;
+  const advance=g.tk.lv<5;
   // 海口三路。东岸和中央都有驻军，西岸绕行可避开谷口东坡头领。
   pack(2,768,1812,14,'tg_lingyu tg_luoyu tg_lingyu tg_luoyu','lingyu');
   pack(2,854,1730,12,'tg_lingyu tg_luoyu','lingyu gui lingyu');
@@ -114,7 +114,7 @@ twPlaceParty=function(g,i){
 const tgGuardIndex=twGuardIndex;
 twGuardIndex=function(g,i){
   const s=groups[i];
-  if(!g.tw||!g.ks||g.dgId!=='tiangui'||!s||g.ks.lv<5)return tgGuardIndex(g,i);
+  if(!g.tw||!g.tk||g.dgId!=='tiangui'||!s||g.tk.lv<5)return tgGuardIndex(g,i);
   const z=rooms[s[0]].zone;
   if(s.pack!==1||![2,8,10,13].includes(z))return tgGuardIndex(g,i);
   const ids=s[4].split(' ');
@@ -125,11 +125,11 @@ twGuardIndex=function(g,i){
 const tgTuneBase=twTuneMob;
 twTuneMob=function(g,e){
   tgTuneBase(g,e);
-  if(g.dgId!=='tiangui'||!g.tw||!g.ks||g.raid||!e.ksKey||e.kind==='boss'||e.sumBy)return;
+  if(g.dgId!=='tiangui'||!g.tw||!g.tk||g.raid||!e.ksKey||e.kind==='boss'||e.sumBy)return;
   // 谷口东坡、象骨脊是重装正面。沿两翼清岸边驻军的路线更长，选对支路能省下战斗时间。
   const row=groups[e.twIdx],zone=rooms[row[0]].zone;
   const ridge=(zone===2||zone===4)&&row.pack>0;
   const bank=(zone===3||zone===5)&&row.pack===0;
-  const extra=(ridge ? .90 : bank ? .44 : .66)*clamp((g.ks.lv-10)/10,0,1);
+  const extra=(ridge ? .90 : bank ? .44 : .66)*clamp((g.tk.lv-10)/10,0,1);
   e.hp=e.hpMax=Math.round(e.hpMax*(1+extra))
 };

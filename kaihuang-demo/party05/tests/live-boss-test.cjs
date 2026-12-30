@@ -33,8 +33,9 @@ function verify(){
       sessions.push(g)
     }
     const ordinary=G=newDungeon(ps,id,57,{});
-    assert(!khAtlas(ordinary)&&!ordinary.ks);assert.equal(rooms.length,11);assert.equal(groups.length,5);
+    assert(khAtlas(ordinary)&&ordinary.tk.lite&&!ordinary.ks);assert(ordinary.units.every(e=>e.team!==1||e.lv===DUNGEON[id].lv&&!e.twHigh&&!e.twGuard));
     assert(sessions.every(g=>!khAtlas(g)));
+    khLeaveAtlas();
     assert.deepEqual([twBind,twTick,twClamp,twStep,ksKill,dealDmg,khRideSpeed,setAuto,twGround,twMapTap,ksHud,khBestiary.unit],saved)
   }
   assert.equal(total,19*16);

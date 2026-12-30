@@ -33,20 +33,20 @@ twBind=function(g){
  function pack(zone,x,y,percent,mobs,...via){
    const room=rooms.findIndex(r=>r.zone===zone),pt=xiongXY(x,y);
    // 增援排在原编组末尾，重整时的原始槽位不变。巡逻队维持窄队形通过墙口。
-   if(percent&&g.ks.lv>=10){
+   if(percent&&g.tk.lv>=10){
      // 高层按驻守与巡逻的实际风险结算。特意绕行仍能在尾王后回来清组。
      // 南浅滩两队、东岸水榭外侧和井东岸口构成可从两面打的短线。
      // 短线四队值 82%，走北廊或穿宫心仍能另找驻军，自由补足。
      const bank=zone===9||zone===13&&groups.some(s=>s[0]===room)||zone===4&&groups.some(s=>s[0]===room);
      if(!bank)percent-=via.length?5:3;
      const west=[2,3,4,6].includes(zone);
-     const count=via.length?Math.min(4,mobs.split(' ').length+1):g.ks.lv>=15?5:4;
+     const count=via.length?Math.min(4,mobs.split(' ').length+1):g.tk.lv>=15?5:4;
      const reinforcement=zone===3||zone===4?'xg_tuo':zone===11&&!via.length?'xg_fei':west?'xg_she':'xg_hu';
      for(let n=mobs.split(' ').length;n<count;n++)mobs+=' '+(n===count-1?reinforcement:west?'xg_she':'xg_hu')
    }
    const row=[room,...pt,percent*100,mobs];
    row.pack=groups.filter(s=>s[0]===room).length;
-   if(zone===9&&row.pack===1&&g.ks.lv>=10)row.alert=205;
+   if(zone===9&&row.pack===1&&g.tk.lv>=10)row.alert=205;
    if(via.length)row.patrol=[pt,...via.map(p=>xiongXY(...p))];
    groups.push(row)
  }
@@ -62,13 +62,13 @@ twBind=function(g){
  pack(13,1576,556,18,'xg_hu xg_hu xg_hu');
  pack(13,1316,823,22,'xg_hu xg_yong xg_hu xg_hu');
  pack(9,701,1001,20,'xg_tuo xg_she',[597,1020],[496,1030]);
- pack(9,1141,g.ks.lv>=10?937:967,20,'xg_hu xg_huashe xg_hu');
+ pack(9,1141,g.tk.lv>=10?937:967,20,'xg_hu xg_huashe xg_hu');
  pack(11,698,551,20,'xg_hu xg_fei xg_hu');
  pack(11,1216,502,22,'xg_hu xg_yong xg_she xg_hu');
  pack(11,936,874,20,'xg_tuo xg_she xg_hu',[1050,876],[1156,810]);
  // 井东水源和药坛东南两处岸口能从两面拉，也能贴树背或走桥绕过。
  pack(4,562,368,20,'xg_she xg_huashe xg_she');
- pack(11,g.ks.lv>=15?1269:1248,730,20,'xg_hu xg_huashe xg_hu');
+ pack(11,g.tk.lv>=15?1269:1248,730,20,'xg_hu xg_huashe xg_hu');
  pack(7,...palaceSites.bird,0,'gudiao');
  pack(12,...palaceSites.fox,0,'jiuweihu');
  pack(15,...palaceSites.altar,0,'yayu');
@@ -85,7 +85,7 @@ twPlaceParty=function(g,i){
 const palaceBaseGuard=twGuardIndex;
 twGuardIndex=function(g,i){
  const s=groups[i];
- if(g.dgId!=='xuangong'||!g.tw?.jade||!g.ks||g.ks.lv<5||!s||!s[3])return palaceBaseGuard(g,i);
+ if(g.dgId!=='xuangong'||!g.tw?.jade||!g.tk||g.tk.lv<5||!s||!s[3])return palaceBaseGuard(g,i);
  const z=rooms[s[0]].zone;
  if(!((z===6||z===4||z===13)&&s.pack===0||z===9&&s.pack===1||z===11&&s.pack===3))
    return palaceBaseGuard(g,i);
@@ -94,8 +94,8 @@ twGuardIndex=function(g,i){
 const palaceTune=twTuneMob;
 twTuneMob=function(g,e){
  palaceTune(g,e);
- if(g.dgId!=='xuangong'||!g.tw?.jade||!g.ks||g.raid||e.kind==='boss'||!e.ksKey||e.sumBy)return;
+ if(g.dgId!=='xuangong'||!g.tw?.jade||!g.tk||g.raid||e.kind==='boss'||!e.ksKey||e.sumBy)return;
  // 增援按层数成长，近战和远程、手动和自动共用同一驻军。
- const extra=1.18*clamp((g.ks.lv-10)/10,0,1);
+ const extra=1.18*clamp((g.tk.lv-10)/10,0,1);
  e.hp=e.hpMax=Math.round(e.hpMax*(1+extra))
 };

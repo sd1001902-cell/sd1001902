@@ -5,8 +5,10 @@ function PineFight(d,g,K) {
   const index=Object.create(null),heroes=[],mobs=[],nests=[],pending=[];
   const player=hero(d.ch,d.p,true,DT.maps[zone].start),rivals=[];
   let roaming={},nextRare=0;
+  const quest=d.quest;
   const clock=()=>d.state.seconds??d.t;
-  const safe=h=>!waste||dDist(h,points.camp)<=87||dDist(h,points.ruins)<43||
+  // 据点、驿站、副本门口和路口都不打架。村里不用这条，怪窝本来就离得远。
+  const safe=h=>!waste||quest.refuge(h)||dDist(h,points.camp)<=87||dDist(h,points.ruins)<43||
     dDist(h,points.toPine)<43||dDist(h,points.toPeach)<43||dDist(h,points.toMarsh)<36;
   const war=h=>waste&&live(h)&&!h.mob&&h.lv>=5&&!safe(h)&&
     (h===player?(d.state.truce||0)<=clock():(h.protect||0)<=d.t);
@@ -120,19 +122,9 @@ function PineFight(d,g,K) {
   function spawn(spec){
     const {id,lv,area,at,rare,story,event,name}=spec;
     const u=mkMob(g,id,lv,at.x*K,at.y*Y,{dmgK:FIELD_DMG*(spec.dmgK||1),sumBy:spec.sumBy,hpK:spec.hpK||(rare&&id==='xingxing'?1.45:1)});
-    if(rare)u.elite=1;
-    if(story&&waste){
-      // 沿用原技能的冷却、预警区和攻击判定，替关卡中的三处可破坏物挂上瞄准线。
-      for(const ab of u.abil){
-        if(id==='greymane'&&ab.a.k==='circleT'){ab.a={...ab.a,n:'跃扑',delay:1.58,first:1.1};ab.t=1.1}
-        if(id==='boar'&&ab.a.k==='line'){ab.a={...ab.a,first:.95,wind:1.55};ab.t=.95}
-      }
-      if(id==='hook'||id==='shardmom')u.abil.unshift({t:1,a:{k:'line',n:id==='hook'?'飞钩':'裂地',
-        first:1,wind:id==='hook'?1.68:1.95,len:300,w:id==='hook'?34:44,dmg:id==='hook'?350:415,cd:8,anchor:true}});
-    }
+    if(rare||spec.job)u.elite=1;
     if(name)u.name=name;
-    const a=wrap(u,area,{home:at,story:!!story,rare:!!rare,event,nest:spec.nest,track:spec.track,way:0,score:{},aids:{},spec});
-    if(waste&&story)u.lock=.4;
+    const a=wrap(u,area,{home:at,story:!!story,rare:!!rare,event,job:spec.job,nest:spec.nest,track:spec.track,way:0,score:{},aids:{},spec});
     mobs.push(a);return a;
   }
   function retire(a) {
@@ -149,12 +141,8 @@ function PineFight(d,g,K) {
     const j=mobs.indexOf(a);if(j>=0)mobs.splice(j,1);
     delete index[a.id];
   }
-    const missions={
-    peach:{ferry:['juru',1,28,5],bridge:['wolf',2,28,0]},
-    // 机关引诱点在另一侧 11 单位。给回巢停止误差留余量，保证两路复活后都在 65 以内。
-    waste:{wolves:['greymane',3,-43,-10],boars:['boar',4,47,14],pit:['hook',6,-47,8],
-      crystal:['shardmom',7,47,8],cult:['acolyte',7,33,18],arch:['xingxing',8,28,9]}
-  };
+  // 三头精英。任务里打过以后，隔一阵会回到老地方，谁都能抢。
+  const LAIRS={wolves:['greymane',3,'camp4'],pit:['hook',6,'river5'],crystal:['shardmom',7,'arch5']};
   function pickSpawn(q,dx,dy,gap=13,patrol=false){
     let opt=q,best=Infinity;
     const aim={x:q.x+dx,y:q.y+dy},radius=Math.max(gap,Math.hypot(dx,dy));
@@ -213,50 +201,41 @@ function PineFight(d,g,K) {
   const lairs=[];
   function rares(){
     nextRare=d.t+1;
-    const s=d.state.story;
     for(const [area,at] of lairs){
-      if(!at||roaming[area]||!(area==='wolves'?s.i>8:s.props?.[area])||
-         (d.state.eliteNext?.[area]||0)>clock())continue;
-      const [id,lv]=missions.waste[area];
-      if(dDist(player,at)<36)continue;
-      const a=roaming[area]=spawn({id,lv,area,at,rare:true});
-      a.roamer=true
+      const [id,lv,job]=LAIRS[area];
+      if(!at||roaming[area]||!quest.passed(job)||(d.state.eliteNext?.[area]||0)>clock()||dDist(player,at)<36)continue;
+      roaming[area]=spawn({id,lv,area,at,rare:true})
     }
   }
-  function populateSouth(){
+  // 每项打怪任务一片怪窝，位置写在名册里。每只在窝边来回走几步，死了十几秒就补。
+  function packs(){
+    for(const {x,y,mob,lv,area} of quest.packs(zone)){
+      const at={x,y},nest={...at,name:MOB[mob].n},track=[at];nests.push(nest);
+      for(const [dx,dy] of [[-7,-9],[8,7],[13,-4],[-8,5]]){
+        const t={x:x+dx,y:y+dy};
+        if(DT.free(zone,t.x,t.y)&&visibleGround(t)&&clear(t,at)&&clear(track.at(-1),t))track.push(t)
+      }
+      spawn({id:mob,lv,area,at,nest,track})
+    }
+  }
+  // 路边零散的野兽和稀有猎物，和任务无关。
+  function populate(){
+    packs();
+    if(zone==='pine')return populatePine();
     if(zone==='peach'){
-      [
-        [284,214,'狐林山巢','bibi',2,'fox'],[307,295,'苔坡','bibi',2,'fox'],[208,244,'桃树窟','juru',2,'fox'],
-        [552,205,'堰西花甸','juru',1,'dam'],[727,272,'水蛇石窝','huashe',2,'dam'],
-        [881,278,'东堰龟滩','xuangui',2,'dam'],[231,416,'树石林','xingxing',2,'fox','赤尾狌狌'],
-        [1165,449,'东溪鸟巢','shengyu',3,'grove','花翎胜遇']
-      ].forEach(den);
+      [[552,205,'堰西花甸','juru',1,'dam'],[727,272,'水蛇石窝','huashe',2,'dam'],[881,278,'东堰龟滩','xuangui',2,'dam'],
+        [1165,449,'东溪鸟巢','shengyu',3,'grove','花翎胜遇']].forEach(den);
       return
     }
     if(!waste)return;
     lairs.push(['wolves',habitat(108,609)],['pit',habitat(268,434)],['crystal',habitat(1387,349)]);
-    const groups=[
-      ['wolves',3,['wolf',223,700],['juru',295,740],['wolf',370,747],['juru',409,733]],
-      ['boars',4,['boar',1026,700],['zhuru',1096,760],['boar',1193,746],['zhuru',954,677]],
-      ['river',5,['huashe',786,663],['wolf',748,537],['xingxing',679,720],['d_shuima',747,809]],
-      ['pit',6,['robber',354,546],['xbow',515,573],['zaochi',568,598],['robber',295,526]],
-      ['crystal',7,['shard',1043,608],['mingshe',1206,646],['cboar',1208,701],['shard',1179,613]],
-      ['cult',7,['zealot',705,483],['hpriest',843,493],['suanyu',870,467],['zealot',645,440]],
-      ['arch',8,['xingxing',1008,430],['yonghe',1070,431],['bibi',1130,406]],
-      ['north',9,['xuangui',1126,144],['shengyu',1172,148],['d_shuima',1028,91],['qitu',1264,208]]
-    ];
-    for(const [area,lv,...pack] of groups)for(const [id,x,y] of pack)
-      den([x,y,points[area].n+' · '+MOB[id].n,id,lv,area]);
-    // 离开主路才会遇见的三小群野兽。西坡觅食，晶壁下栖伏，北汊沿岸有水兽。
-    for(const row of [
-      [149,798,'西坡枯草','wolf',3,'wolves'],[200,818,'西坡岩缝','juru',3,'wolves'],
-      [1365,717,'东崖剥落层','shard',7,'crystal'],[1407,656,'东崖碎晶','cboar',7,'crystal'],
-      [440,134,'北汊石滩','xuangui',9,'north'],[494,120,'北汊浅湾','d_shuima',9,'north']
-    ])den(row);
+    [[149,798,'西坡枯草','wolf',3,'west'],[200,818,'西坡岩缝','juru',3,'west'],
+      [1365,717,'东崖剥落层','shard',7,'east'],[1407,656,'东崖碎晶','cboar',7,'east'],
+      [440,134,'北汊石滩','xuangui',9,'far'],[494,120,'北汊浅湾','d_shuima',9,'far']].forEach(den);
+    // 敌对阵营的冒险者各守一处偏僻地方，离据点和新手怪窝都远。
     const side=d.ch.fac==='seal'?'star':'seal';
-    for(const [area,name,cls,lv,dx,dy] of [
-      ['river','猎星客','rogue',5,-38,48],['pit','逐云','hunter',6,87,34],['crystal','问矿','mage',7,75,-34],
-      ['arch','横笛','warrior',8,90,5],['north','照海','paladin',9,79,19]
+    for(const [name,cls,lv,x,y] of [
+      ['猎星客','rogue',5,735,575],['逐云','hunter',6,330,725],['问矿','mage',7,1960,900],['横笛','warrior',8,1890,560],['照海','paladin',9,1330,150]
     ]){
       const ch=newChar(side,FAC[side].races[lv%3],cls,name===d.ch.name?name+'儿':name);
       ch.lv=lv;
@@ -265,9 +244,9 @@ function PineFight(d,g,K) {
         if(ITEM[item]&&mayEquip(ch,ITEM[item]))ch.eq[slot]=item
       }
       eachSkillBar(ch,lvLearn);
-      const pos=pickSpawn(points[area],dx,dy,16,true),h=hero(ch,pos,false,area);
+      const post=DT.snap(zone,x,y),pos=pickSpawn(post,0,0,16,true),h=hero(ch,pos,false,'rival');
       h.rival=h.enemy=true;h.protect=0;h.pause=d.t+2;h.u.def={art:['human','plain']};h.u.threat={};
-      h.next=d.t+3;h.patrol=[pos,...mobs.filter(m=>m.area===area&&dDist(m.home,pos)<174).map(m=>m.home)];
+      h.next=d.t+3;h.patrol=[pos,pickSpawn(post,60,18,16,true),pickSpawn(post,-52,30,16,true),...mobs.filter(m=>m.lv>=7&&m.lv<=lv+1&&dDist(m.home,pos)<174).map(m=>m.home)];
       h.patrolIndex=0;rivals.push(h);warStatus(h)
     }
     rares()
@@ -278,41 +257,13 @@ function PineFight(d,g,K) {
     for(let i=0;i<a.cnt;i++){
       const angle=e.face+Math.PI+(i-(a.cnt-1)/2)*1.15;
       const at=pickSpawn(parent,Math.cos(angle)*37,Math.sin(angle)*24);
-      const child=spawn({id:a.mob,area:parent.area,lv:e.lv,at,story:parent.story,sumBy:e.id,hpK:a.hpK});
+      const child=spawn({id:a.mob,area:parent.area,lv:e.lv,at,story:parent.story,sumBy:e.id,hpK:a.hpK,dmgK:parent.spec.dmgK});
       child.sum=true;child.tag=parent.tag;
       const u=child.u;u.sumBy=e.id;u.idx=i;u.stun=.9;u.prio=2;
       const tg=index[e.target]||player;
       if(live(tg)){u.combat=true;u.combatT=g.t;addThreat(u,tg.u,150)}
     }
     g.addsT=g.t;ev(g,{k:'adds',by:e.id});return true
-  }
-  function aim(z){
-    const a=index[z.s];
-    if(!a?.story||z.kind!=='line'||!['pit','boars','crystal'].includes(a.area))return;
-    const lock=points[a.area],x=lock.x*K-z.x,y=lock.y*Y-z.y;
-    const c=dcos(z.a),s=dsin(z.a),along=x*c+y*s;
-    // 预警线在碰撞墙截断，黄锁也会挡住后方的冲锋。
-    for(let r=4;r<=z.len;r+=4)if(!DT.free(zone,(z.x+c*r)/K,(z.y+s*r)/Y)){z.len=r-4;break}
-    if(along>=0&&along<=z.len+10&&Math.abs(y*c-x*s)<z.w*.5+12&&clear(a,lock)){
-      z.breaks=a.area;z.len=Math.min(z.len,along)
-    }
-    if(a.u.bc?.ab)a.u.bc.ab={...a.u.bc.ab,len:Math.max(a.u.r,z.len)}
-  }
-  function resolve(z){
-    const a=index[z.s];if(!live(a)||!a.story||!live(player))return;
-    if(z.breaks){
-      const lock=points[z.breaks];d.fx(lock.x,lock.y-10,'击破','#ffdc7f');
-      d.story.event('hitprop',a)
-    }else if(z.n==='飞钩'&&inZone(z,P.x,P.y,0)&&canHit(a.u,P)){
-      const q=DT.move(zone,player,(a.x-player.x)*.8,(a.y-player.y)*.8);
-      P.x=q.x*K;P.y=q.y*Y;P.stun=.55
-    }else if(z.n==='跃扑'){
-      const t={x:z.x/K,y:z.y/Y};
-      if(clear(a,t)){
-        const q=DT.move(zone,a,(t.x-a.x)*.82,(t.y-a.y)*.82);
-        a.u.x=q.x*K;a.u.y=q.y*Y
-      }
-    }
   }
   // 敌对角色仍是原版职业。仅在其决策与出招时切换观察方向，保存真实技能和资源。
   function asRival(h,t,fn){
@@ -379,8 +330,7 @@ function PineFight(d,g,K) {
       h.think=d.t+.27;
       if(!player.duel&&h.pause<=d.t&&!d.trip&&!P.moving&&h.hp>h.max*.62&&
           Math.abs(h.lv-player.lv)<=2&&dDist(player,h)<33&&duel(h,player)&&
-          !mobs.some(a=>a.story&&live(a)&&dDist(player,a)<105)&&
-          ![11,16,18].includes(d.state.story.i)&&!old&&d.t-(h.lastFight||0)>3){
+          !mobs.some(a=>a.story&&live(a)&&dDist(player,a)<105)&&!old&&d.t-(h.lastFight||0)>3){
         duelStart(h,player);return
       }
       if(!live(old)||old.story||dDist(h,old)>128||old.u.reset||!clear(h,old)){
@@ -406,30 +356,12 @@ function PineFight(d,g,K) {
       finally{g.units=units;g.party=party}
     })
   }
-  function start(area){
-    const found=mobs.find(a=>a.story&&!a.sum&&a.area===area&&live(a));if(found)return found;
-    if(zone!=='pine'){
-      const script=missions[zone]?.[area];
-      if(!script)return null;
-      const [id,lv,x,y]=script,o=points[area],at=pickSpawn(o,x,y);
-      const a=spawn({id,lv,area,at,story:true,dmgK:area==='crystal'?.78:1});a.face=a.x<o.x?1:-1;
-      return a
-    }
-    const mill=area==='mill';if(!mill&&area!=='barn')return null;
-    const o=points[area],spawnPt=mill?[-128,-42]:[69,-102],bait=mill?[-31,-8]:[33,-16];
-    const spot=DT.snap('pine',o.x+spawnPt[0],o.y+spawnPt[1]);
-    const a=spawn({id:mill?'wolf':'juru',lv:mill?1:2,area,at:spot,story:true});
-    a.bait=DT.snap('pine',o.x+bait[0],o.y+bait[1]);
-    a.face=mill?1:-1;a.lurking=true;
-    return a;
-  }
-  function finish(area){for(const a of [...mobs])if(a.story&&a.area===area)retire(a)}
-  // 任务小队与动态事件由各自的标签回收。只走剧情结算，不产生重复击杀经验、掉落或巢穴复活。
-  function spawnTrial({id,lv,at,tag,name,hpK,dmgK}){
+  // 任务精英和井下守兽由各自的标签回收，不走怪窝复活。带 job 的是据点任务的精英，照常掉落。
+  function spawnTrial({id,lv,at,tag,name,hpK,dmgK,job}){
     if(!MOB[id]||!tag||!at||!Number.isFinite(at.x+at.y))return null;
     const q=DT.snap(zone,at.x,at.y);
     if(waste&&safe(q))return null;
-    const a=spawn({id,lv,at:q,tag,name,hpK,dmgK,area:'trial:'+tag,story:true});
+    const a=spawn({id,lv,at:q,tag,name,hpK,dmgK,job,area:'trial:'+tag,story:true});
     a.tag=tag;a.face=a.x<player.x?1:-1;
     return a
   }
@@ -447,13 +379,9 @@ function PineFight(d,g,K) {
     if(!a?.event||!live(a)||a.u.combat||a.focus||a.cast)return false;
     retire(a);return true;
   }
-  function populate(){
-    if(zone!=='pine')return populateSouth();
+  function populatePine(){
     const dens=[
-      [1281,147,'松林狼窝','wolf',2,'tracks','',[[-20,10],[12,-12]]],
-      [1218,114,'碎石洞','juru',2,'tracks','',[[8,2]]],
       [1411,267,'狌狌的岩坪','xingxing',2,'tracks','赤眉狌狌',[[-4,0]]],
-      [159,335,'松果堆','juru',1,'grove'],
       [476,73,'林间兽径','bibi',2,'copse'],
       [872,893,'南坡鸟巢','shengyu',2,'orchard'],
       [1090,621,'浅滩龟巢','xuangui',3,'shore','青苔旋龟'],
@@ -485,8 +413,6 @@ function PineFight(d,g,K) {
   function enemy(u,dt){
     const a=u.pineActor;
     if(!a){if(u.combat)g.calm=0;return mobAI(g,u,dt)}
-    // 冲锋或手动技能可能在本拍巡逻逻辑之前已进入仇恨。同行者也应立即识别战斗。
-    if(u.combat)a.lurking=false;
     if(u.reset){
       if(a.score){a.score={};a.aids={};a.claim='';a.firstBy=a.credited=0}
       mobAI(g,u,dt);
@@ -496,18 +422,10 @@ function PineFight(d,g,K) {
     if(!u.combat){
       u.mx=u.my=0;
       if(!P.alive||dDist(a,player)>350)return;
-      if(a.story&&a.lurking){
-        if(dDist(player,points[a.area])>90&&P.target!==u.id)return;
-        if(dDist(a,a.bait)>2&&P.target!==u.id){navigate(a,a.bait);return}
-        a.lurking=false;
-        a.home=a.bait;u.hx=a.bait.x*K;u.hy=a.bait.y*Y;
-      }
-      // 新手村主路安全，只有进入巢穴或触发受困 NPC 才主动交战。
-      // 贴近任务机关时，未开战的普通怪不主动挤进机制场。已拉的怪不会凭空消失。
-      if(waste&&!a.story&&dDist(a,player)<20&&mobs.some(m=>m.story&&live(m)&&dDist(m,player)<102))return;
-      const radius=a.story?65:P.lv-u.lv>=4?13:18;
-      if(!a.event&&(a.story||!d.trip||zone==='pine')&&visible(player,a,radius)&&(!waste||canHit(u,P)&&
-        (d.state.grace<=clock()||!d.state.grace)&&(a.story||(!d.trip&&a.lv<=P.lv+2))))engage(g,u,P);
+      // 自动寻路时不惹路边的怪。停下来或自己走近了才开打。
+      const radius=a.job?40:P.lv-u.lv>=4?13:18;
+      if(!a.event&&!d.trip&&visible(player,a,radius)&&(!waste||canHit(u,P)&&
+        (d.state.grace<=clock()||!d.state.grace)&&(a.job||a.lv<=P.lv+2)))engage(g,u,P);
       if(!u.combat){
         if(a.track?.length>1){
           if(d.t>=(a.wait||0)&&dDist(a,a.track[a.way])<2){
@@ -538,18 +456,14 @@ function PineFight(d,g,K) {
     if(live(target)&&!u.reset&&!u.cast&&!u.dash&&!u.bc&&!(u.stun>0)&&!clear(a,target))navigate(a,target);
   }
   function solo(u,dt){
-    const units=g.units,s=d.state.story,o=g.autoOpt;
-    const patrol=waste&&d.story.quarry?.(),waiting=waste&&d.story.holding?.();
-    const hunt=waste&&s.track==='teeth'&&(!s.kills.wolf?'wolf':!s.kills.boar?'boar':'');
-    const field=waste||zone==='peach',nearStory=field&&mobs.some(m=>m.story&&live(m)&&dDist(m,player)<105);
+    const units=g.units,o=g.autoOpt,prey=quest.prey(),waiting=quest.holding(),chief=quest.quarry();
+    const boss=chief&&mobs.find(a=>a.job===chief&&live(a)&&!a.u.reset);
     let blocked=null,far=null,best=260;
-    // 主线怪只能在所属任务附近触发。路人自己拉的怪不能把自动中的玩家拖走。
+    // 只打正在找的怪。路人自己拉的怪不能把自动中的玩家拖走。
     g.units=units.filter(e=>{
       if(e.team!==1)return g.party.includes(e);
       const a=e.pineActor;
-      // 原生 inputPick 比敌人 AI 早一拍。已由玩家点选的伏击怪立即允许选中，
-      // 否则这一拍会清掉 pick，出现只有选中框、不会出招的假锁定。
-      if(!a||!live(a)||e.reset||a.sealed||(a.lurking&&e.id!==u.pick))return false;
+      if(!a||!live(a)||e.reset)return false;
       // 大地图上先排除不能选中的目标，最后才沿整条视线逐格验障。手动点选和已参战目标照常检查。
       if(a.rival)return (involved(e)||e.id===u.pick)&&duel(player,a);
       const picked=e.id===u.pick;
@@ -559,19 +473,17 @@ function PineFight(d,g,K) {
         if(!blocked||picked||blocked.id!==u.pick&&dDist(player,a)<dDist(player,blocked))blocked=a;
         return false
       }
-      if(a.event)return false;
+      // 等着说话、采东西、任务都做完了，都不另找野怪。
+      if(a.event||a.story||waiting||boss)return false;
       const n=dDist(player,a);
-      if(field&&!a.story){
-        // 手点和已经打起来的目标在上面照常处理。等交互时不另找野怪。
-        if(waiting)return false;
-        if(a.rare||a.sum||e.elite||a.lv>u.lv+1||hunt&&a.mob!==hunt||patrol&&!patrol.includes(a.mob)||!hunt&&nearStory||waste&&safe(a))return false;
-        if(n<=36&&!(waste&&safe(player))&&clear(player,a))return true;
-        // 仍以打开全自动的位置为中心，优先补齐「荒原巡猎」缺失的猎物。
-        if(n<best&&(hunt||a.lv>=u.lv-4)&&(!o||len2(e.x-o.ax,e.y-o.ay)<=o.r)){far=a;best=n}
-        return false
-      }
-      return !hunt&&n<(a.story?90:120)&&clear(player,a);
+      if(a.rare||a.sum||e.elite||a.lv>u.lv+2||prey&&!prey.includes(a.mob)||waste&&safe(a))return false;
+      if(n<=36&&!(waste&&safe(player))&&clear(player,a))return true;
+      // 以打开全自动的位置为中心找下一只。
+      if(n<best&&(prey||a.lv>=u.lv-4)&&(!o||prey||len2(e.x-o.ax,e.y-o.ay)<=o.r)){far=a;best=n}
+      return false
     });
+    // 精英不在原版自动选怪的名单里，走到跟前由这里替玩家点上。
+    if(boss&&!u.pick&&!u.combat&&u.hp>=u.hpMax*.85&&dDist(player,boss)<90&&clear(player,boss)){u.pick=boss.id;if(!g.units.includes(boss.u))g.units.push(boss.u)}
     try{
       const picked=blocked&&blocked.id===u.pick;
       if(u.pick&&!picked&&!g.units.includes(g.byId[u.pick]))u.pick=0;
@@ -581,7 +493,6 @@ function PineFight(d,g,K) {
         if(blocked&&(picked||!g.units.some(e=>e.team===1&&e.combat)))navigate(player,blocked);
         else if(far&&!o?.hold&&!d.trip&&!waiting&&!u.combat&&u.hp>=u.hpMax*.85&&!g.units.some(e=>e.team===1))navigate(player,far);
       }
-      d.wind?.regroup(u)
     }finally{g.units=units}
   }
   function bot(u,dt){
@@ -673,24 +584,24 @@ function PineFight(d,g,K) {
       else (d.state[zone+'Rare']||={})[a.mob]=clock()+150
     }
     if(waste&&credited&&!a.story&&a.claim&&a.claim!==player.fac){
-      d.toast('夺回 '+a.name+' 的战利品');d.story.event('steal',a)
+      d.toast('夺回 '+a.name+' 的战利品')
     }
     for(const h of list)if(h.rival){
       onKill(h.ch,{mob:a.mob,lv:a.lv,elite:a.elite,sum:false},false);refresh(h);
     }
-    if(a.nest)pending.push({at:d.t+(a.rare?150:45),spec:a.spec,delay:0});
+    if(a.nest)pending.push({at:d.t+(a.rare?150:16),spec:a.spec,delay:0});
     d.friends?.kill(a,a.hurtBy,list.filter(h=>h.villager));
     if(a.event)d.events?.kill(a,a.hurtBy,credited);
     if(credited){
-      if(a.story)d.ch.kills++;
+      if(a.story&&!a.job)d.ch.kills++;
       else{
-        const r=onKill(d.ch,{mob:a.mob,lv:a.lv,elite:a.elite,sum:false,x:a.u.x,y:a.u.y},false,g);
-        d.story.event("wildXP",{xp:r.xp});
-        if(r.up){stats();d.toast('升到 '+d.ch.lv+' 级')}
-        d.fx(a.x,a.y-21,'+'+r.xp+' 经验  '+(r.pending?'待拾取':'+'+r.gold+' 金币'),'#ffe893');
+        // 任务精英的经验算在交任务里，这里只给掉落。
+        const r=onKill(d.ch,{mob:a.mob,lv:a.lv,elite:a.elite,sum:false,quest:!!a.job,x:a.u.x,y:a.u.y},false,g);
+        if(r.up)stats();
+        d.fx(a.x,a.y-21,(r.xp?'+'+r.xp+' 经验  ':'')+(r.pending?'待拾取':'+'+r.gold+' 金币'),'#ffe893');
         if(r.items.length)d.toast('拾取 · '+r.items.map(id=>ITEM[id].n).join('、'));
       }
-      d.story.event('kill',a);
+      quest.kill(a);
     }
     retire(a);d.save()
   }
@@ -698,9 +609,7 @@ function PineFight(d,g,K) {
     for(const e of g.ev){
       const a=index[e.s||e.u||e.by],b=index[e.t];
       if(e.k==='pot'&&a){a.ch.pot=a.u.pot;if(a===player)d.save()}
-      if(e.k==='mcast'&&a?.story){a.ability=e.n;d.story.event('windup',a)}
-      if(e.k==='sk'&&a===player)d.story.event('skill',{id:e.id});
-      if(e.k==='intr'&&a===player&&b)d.story.event('interrupt',b);
+      if(e.k==='sk'&&a===player)quest.casted();
       if(e.k==='dmg'&&a&&b){
         if(a.mob&&!b.mob&&e.v>0)a.aids[b.id]=true;
         if(!a.mob&&b.mob&&e.v>0){
@@ -718,8 +627,7 @@ function PineFight(d,g,K) {
         if(a.mob)defeated(a);
         else if(a.villager||a.rival){
           if(a.rival&&member(a.hurtBy)){
-            d.state.pkWins=(d.state.pkWins||0)+1;d.toast('野外胜利 · 击败 '+a.name);
-            d.story.event('pk',a)
+            d.state.pkWins=(d.state.pkWins||0)+1;d.toast('野外胜利 · 击败 '+a.name)
           }
           a.resp=d.t+23;endDuel(a);a.u.team=0;untarget(a);
         }else if(a===player&&waste){
@@ -736,7 +644,7 @@ function PineFight(d,g,K) {
     }
     for(let i=pending.length-1;i>=0;i--){
       const r=pending[i];if(r.at>d.t)continue;
-      if(dDist(player,r.spec.at)<84&&r.delay++<3){r.at+=4;continue}
+      if(dDist(player,r.spec.at)<30&&r.delay++<3){r.at+=2;continue}
       spawn(r.spec);pending.splice(i,1)
     }
   }
@@ -754,8 +662,8 @@ function PineFight(d,g,K) {
     g.input.target=a.id;return true
   }
   function skill(id){const i=P.sk.indexOf(id);if(i<0)return false;g.input.press.push(i);return true}
-  return {enter,start,call:start,finish,info,battle,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
+  return {enter,info,battle,safe,stats,spawnTrial,endTrial,spawnEvent,endEvent,cancel,enemy,solo,bot,unit,field,canHit,involved,
     killer:()=>index[g.ev.filter(e=>e.k==='dmg'&&e.t===P.id).at(-1)?.s]||player.hurtBy,
-    resolve,aim,adds,duelHit,duelStart,
+    adds,duelHit,duelStart,
     habitats:()=>nests,pick,skill,potion:()=>{g.input.pot=1}};
 }

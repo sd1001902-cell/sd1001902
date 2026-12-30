@@ -52,7 +52,7 @@ khRetreatPrompt=function(){
     }},{t:'从头再来',fn:tgReset}])
 };
 ksShowResult=function(){
-  const g=G,k=g.ks;
+  const g=G,k=g.tk;
   ksPayNow(g);PAUSED=true;HUD.mapBig=false;khReleaseControls();
   const result=k.res.inTime?'限时通关':k.res.time-k.limit<1?'超时通关（不足 1 秒）':'超时通关';
   popup('北极天柜 · 天门破晓',

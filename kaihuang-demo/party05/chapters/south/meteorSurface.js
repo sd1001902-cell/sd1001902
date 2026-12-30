@@ -20,7 +20,11 @@ const MeteorSurface=(()=>{
     ['heights',4,509,693,147,128],['camp',4,363,856,99,69],
     ['camp',5,1522,178,78,72],['camp',4,1278,613,91,68],
     ['heights',1,1808,1322,88,77],['props',4,1504,894,88,82],
-    ['wild',2,1066,62,66,75],['cross',3,1387,531,87,44]
+    ['wild',2,1066,62,66,75],['cross',3,1387,531,87,44],
+    // 枯河床、断拱、遗迹门前三处据点：帐篷、货车、货箱和灯柱，围着发任务的人，不占路。
+    ['camp',4,1268,994,82,55],['harbor',5,1216,930,28,25],['props',3,1222,968,16,29],
+    ['camp',4,1506,640,70,47],['harbor',5,1398,630,34,31],['props',3,1462,628,17,31],
+    ['camp',4,1084,504,86,58],['camp',2,1274,506,58,43]
   ];
   // 相邻地块从同一个候选池选景。先用地貌分带，再优先选离同造型最远的原画。
   // 岩石按实心轮廓阻挡。枯树只拦树根，人物可绕到枝干后面。
@@ -135,18 +139,39 @@ const MeteorSurface=(()=>{
     c.drawImage(img,u,v,sw,sh,-w/2,-h,w,h);
     c.restore()
   }
-  function draw(c,d,x,y,w,h,pic){
-    const t=d.t,s=d.state.story,wet=s.i>=20;
-    if(wet&&x<1310&&x+w>730&&y+h>735){
-      const river=SouthLayouts.get('waste',DT.maps.waste.points).waters[1].pts;
-      c.save();c.beginPath();
-      for(const [v,u,r] of river)c.lineTo(u-r,v);
-      for(let i=river.length-1;i>=0;i--){const [v,u,r]=river[i];c.lineTo(u+r,v)}
-      c.closePath();c.clip();
-      c.fillStyle='#4e807c85';c.fillRect(x,y,w,h);
-      for(let j=0;j<30;j++)DArt.oval(c,1015+150*Math.sin(j),760+(21*j+t*12)%744,26,1.2,'#b5d4c34d');
-      c.restore()
+  // 枯河床里重新流动的溪水：湿沙、浅水、深水由宽到窄叠几层，两岸化开，水面顺流走几道细光。
+  const bed=[];
+  function stream(c,t,y,h){
+    const pts=SouthLayouts.get('waste',DT.maps.waste.points).waters[1].pts;
+    // 沿中线每十来个单位取一点，左右岸各自轻轻摆动。
+    if(!bed.length)for(let i=1;i<pts.length;i++){
+      const [v,u,r]=pts[i-1],[b,a,s]=pts[i],n=Math.max(2,Math.round((b-v)/11));
+      for(let j=i>1?1:0;j<=n;j++){const f=j/n,q=v+(b-v)*f;bed.push([q,u+(a-u)*f+Math.sin(q*.037)*4+Math.sin(q*.013)*3,(r+(s-r)*f)*(1+.13*Math.sin(q*.051+1))])}
     }
+    const trace=(k,extra)=>{
+      const l=bed.map(([v,u,r])=>[u-r*k-extra-Math.sin(v*.11)*1.6,v]),r=bed.map(([v,u,r])=>[u+r*k+extra+Math.sin(v*.09+2)*1.6,v]).reverse(),row=[...l,...r];
+      c.beginPath();c.moveTo(...row[0]);
+      for(let i=1;i<row.length;i++){const [a,b]=row[i-1],[e,f]=row[i];c.quadraticCurveTo(a,b,(a+e)/2,(b+f)/2)}
+      c.closePath();c.fill()
+    };
+    c.save();
+    c.fillStyle='#4a3b2c26';trace(1,9);c.fillStyle='#43372c38';trace(1,5);c.fillStyle='#3f3a3247';trace(1,2);
+    c.fillStyle='#5c827a66';trace(1,-1);c.fillStyle='#4c7b7a7a';trace(.82,-1);c.fillStyle='#3c6d74a6';trace(.5,0);
+    c.lineCap='round';
+    for(let i=1;i<bed.length;i++){
+      const [v,u,r]=bed[i-1],[b,a,s]=bed[i];
+      if(b<y-6||v>y+h+6)continue;
+      for(let j=0;j<2;j++){
+        const f=(j*.618+i*.37+t*.5)%1,yy=v+(b-v)*f,m=u+(a-u)*f+Math.sin(j*17+i)*(r+(s-r)*f)*.72,len=3+2*Math.sin(j*5);
+        c.globalAlpha=.2+.2*Math.sin(j+t*2.4);c.strokeStyle=j%3?'#cfe6df':'#fff7e2';c.lineWidth=.5+j%3*.2;
+        c.beginPath();c.moveTo(m-(a-u)/(b-v)*len*.5,yy-len*.5);c.lineTo(m+(a-u)/(b-v)*len*.5,yy+len*.5);c.stroke()
+      }
+    }
+    c.restore()
+  }
+  function draw(c,d,x,y,w,h,pic){
+    const t=d.t;
+    if(x<1310&&x+w>730&&y+h>735)stream(c,t,y,h);
     if(d.nativeArt?.battle)return;
     if(y<452&&x<1360&&x+w>1070){
       for(let i=0;i<15;i++){
@@ -158,7 +183,7 @@ const MeteorSurface=(()=>{
     const boat=pic('props');
     if(!boat.naturalWidth)return;
     const [u,v,sw,sh]=MeteorAtlas.props[5];
-    const unlocked=s.i>=12,age=(t-d.since+4)%13;
+    const age=(t-d.since+4)%13;
     // 沙上的投影与井下的船用同一个轮廓。不把倒影当作地形或召唤物。
     for(let n=0;n<(d.state.hollow?.boat?2:1);n++){
       const f=(age-n*.85)/11;if(f<0||f>1)continue;
@@ -169,7 +194,7 @@ const MeteorSurface=(()=>{
       c.restore()
     }
     const w0=at([1070,389]);
-    for(let i=0;i<(unlocked?25:6);i++){
+    for(let i=0;i<25;i++){
       const a=i*6.12+t*.78,r=3+(i*9.6)%23;
       DArt.oval(c,w0.x+Math.sin(i*38)*r,w0.y+Math.cos(i*29)*r*.48-.6*Math.sin(a),.45+.23*Math.sin(a),.49,i%4?'#c5dbeaab':'#ffd7a8d9')
     }
