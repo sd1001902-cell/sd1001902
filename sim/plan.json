@@ -1,6 +1,6 @@
 {
-"title": "全面测试 asset-iq,mobs-rtb,gear-ui1a",
-"shards": 2,
+"title": "全面测试 field3-grid,level1-q2,ks-u4,field3-road",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,225 +8,566 @@
 },
 "tasks": [
 {
-"name": "asset-iq__q0",
+"name": "field3-grid__s00",
 "kind": "py",
-"file": "asset-iq/imgq.py",
+"file": "field3-grid/grid.py",
 "args": [
+"youshan",
+0,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g00",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+0,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s01",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+1,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g01",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+1,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s02",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+2,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g02",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+2,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s03",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+3,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g03",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+3,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s04",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+4,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g04",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+4,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s05",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+5,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g05",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+5,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s06",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+6,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g06",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+6,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s07",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+7,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g07",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+7,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s08",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+8,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g08",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+8,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s09",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+9,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g09",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+9,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s10",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+10,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g10",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+10,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__s11",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"youshan",
+11,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"name": "field3-grid__g11",
+"kind": "py",
+"file": "field3-grid/grid.py",
+"args": [
+"zhuolu",
+11,
+1
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-grid"
+}
+},
+{
+"kind": "py",
+"file": "level1-q2/p4.py",
+"name": "level1-q2__wild_A",
+"args": [
+"seal",
+"hunter",
 "0",
-"8"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-iq"
-}
-},
-{
-"name": "asset-iq__q1",
-"kind": "py",
-"file": "asset-iq/imgq.py",
-"args": [
+"A",
+"20",
+"wild",
 "1",
-"8"
+"1"
 ],
-"sec": 100,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-iq"
+"KH_JOB": "level1-q2"
 }
 },
 {
-"name": "asset-iq__q2",
 "kind": "py",
-"file": "asset-iq/imgq.py",
+"file": "level1-q2/p4.py",
+"name": "level1-q2__wild_B",
 "args": [
-"2",
-"8"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-iq"
-}
-},
-{
-"name": "asset-iq__q3",
-"kind": "py",
-"file": "asset-iq/imgq.py",
-"args": [
-"3",
-"8"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-iq"
-}
-},
-{
-"name": "asset-iq__q4",
-"kind": "py",
-"file": "asset-iq/imgq.py",
-"args": [
-"4",
-"8"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-iq"
-}
-},
-{
-"name": "asset-iq__q5",
-"kind": "py",
-"file": "asset-iq/imgq.py",
-"args": [
-"5",
-"8"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-iq"
-}
-},
-{
-"name": "asset-iq__q6",
-"kind": "py",
-"file": "asset-iq/imgq.py",
-"args": [
-"6",
-"8"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-iq"
-}
-},
-{
-"name": "asset-iq__q7",
-"kind": "py",
-"file": "asset-iq/imgq.py",
-"args": [
-"7",
-"8"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-iq"
-}
-},
-{
-"name": "mobs-rtb__tq_zhurong",
-"kind": "py",
-"file": "mobs-rtb/boss.py",
-"args": [
-"tianqing",
-"tq_zhurong",
+"star",
+"warrior",
 "1",
-"150"
-],
-"sec": 140,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-rtb"
-}
-},
-{
-"name": "mobs-rtb__tq_ge",
-"kind": "py",
-"file": "mobs-rtb/boss.py",
-"args": [
-"tianqing",
-"tq_ge",
+"B",
+"20",
+"wild",
 "1",
-"150"
+"0"
 ],
-"sec": 140,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rtb"
+"KH_JOB": "level1-q2"
 }
 },
 {
-"name": "mobs-rtb__tq_chiyou",
 "kind": "py",
-"file": "mobs-rtb/boss.py",
+"file": "level1-q2/p4.py",
+"name": "level1-q2__elite_A",
 "args": [
-"tianqing",
-"tq_chiyou",
+"seal",
+"hunter",
+"0",
+"A",
+"18",
+"elite",
 "1",
-"150"
+"1"
 ],
-"sec": 140,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rtb"
+"KH_JOB": "level1-q2"
 }
 },
 {
-"name": "mobs-rtb__tq_gonggong",
+"name": "ks-u4__run-ruins",
 "kind": "py",
-"file": "mobs-rtb/boss.py",
+"file": "ks-u4/u2.py",
 "args": [
-"tianqing",
-"tq_gonggong",
-"1",
-"150"
+"run",
+"ruins",
+"8"
 ],
-"sec": 140,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rtb"
+"KH_JOB": "ks-u4"
 }
 },
 {
-"name": "gear-ui1a__a844",
+"name": "ks-u4__run-xiong",
 "kind": "py",
-"file": "gear-ui1a/ui_a.py",
+"file": "ks-u4/u2.py",
 "args": [
-"844",
-"390"
+"run",
+"xiong",
+"8"
 ],
-"sec": 90,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "gear-ui1a"
+"KH_JOB": "ks-u4"
 }
 },
 {
-"name": "gear-ui1a__a667",
+"name": "ks-u4__run-xuangong",
 "kind": "py",
-"file": "gear-ui1a/ui_a.py",
+"file": "ks-u4/u2.py",
 "args": [
-"667",
-"375",
-"chrome",
-"warrior"
+"run",
+"xuangong",
+"8"
 ],
-"sec": 90,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "gear-ui1a"
+"KH_JOB": "ks-u4"
 }
 },
 {
-"name": "gear-ui1a__a1180",
+"name": "ks-u4__run-liubo",
 "kind": "py",
-"file": "gear-ui1a/ui_a.py",
+"file": "ks-u4/u2.py",
 "args": [
-"1180",
-"820",
-"chrome",
-"priest"
+"run",
+"liubo",
+"8"
 ],
-"sec": 90,
+"sec": 170,
 "ver": "n",
 "env": {
-"KH_JOB": "gear-ui1a"
+"KH_JOB": "ks-u4"
+}
+},
+{
+"name": "ks-u4__run-tiangui",
+"kind": "py",
+"file": "ks-u4/u2.py",
+"args": [
+"run",
+"tiangui",
+"8"
+],
+"sec": 170,
+"ver": "n",
+"env": {
+"KH_JOB": "ks-u4"
+}
+},
+{
+"name": "field3-road__r0",
+"kind": "py",
+"file": "field3-road/roadshot.py",
+"args": [
+0,
+3
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-road"
+}
+},
+{
+"name": "field3-road__r1",
+"kind": "py",
+"file": "field3-road/roadshot.py",
+"args": [
+1,
+3
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-road"
+}
+},
+{
+"name": "field3-road__r2",
+"kind": "py",
+"file": "field3-road/roadshot.py",
+"args": [
+2,
+3
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-road"
+}
+},
+{
+"name": "field3-road__survey",
+"kind": "py",
+"file": "field3-road/chk.py",
+"args": [
+"survey"
+],
+"sec": 30,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-road"
+}
+},
+{
+"name": "field3-road__auto",
+"kind": "py",
+"file": "field3-road/chk.py",
+"args": [
+"auto"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-road"
 }
 }
 ]
