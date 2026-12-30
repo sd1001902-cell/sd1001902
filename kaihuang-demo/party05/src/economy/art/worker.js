@@ -106,8 +106,10 @@ function workHands(A){
   }
   workArm(A,-28,armY,x,y,true);
   c.save();setup(c);
-  if(k==='fish')rod(A,w);
-  else{
+  if(k==='fish'){
+    const [tx,ty]=target(A,w);
+    rod(c,w,tx-18,ty-30)
+  }else{
     c.save();c.translate(x,y);c.rotate(a);
     if(k==='herb'){
       c.scale(1.88,2.42);sickle(c)
@@ -139,8 +141,8 @@ function workHands(A){
 function target(A,w){
   return A.pose?A.pose.foot(w.dx/A.sx,w.dy/A.sy):[105,-62]
 }
-function rod(A,w){
-  const {c}=A,{gx,gy,angle:a,tug,cast}=w;
+function rod(c,w,tx,ty){
+  const {gx,gy,angle:a,tug,cast}=w;
   const bend=21+42*tug+12*cast;
   const vx=143*Math.sin(a)+bend*Math.cos(a),vy=-143*Math.cos(a)+bend*Math.sin(a);
   c.save();c.translate(gx,gy);c.rotate(a);
@@ -149,8 +151,8 @@ function rod(A,w){
   c.lineWidth=8;c.strokeStyle=ink;c.stroke();c.lineWidth=4;c.strokeStyle='#ffd281';c.stroke();
   oval(c,-11,3,11,11,ink);oval(c,-11,3,7,7,brass);oval(c,-11,3,3,3,'#534351');
   c.restore();
-  const [tx,ty]=target(A,w),x=gx+vx,y=gy+vy;
-  const dx=x+(tx-x-18)*cast,dy=y+49+(ty-y-79)*cast+tug*11+Math.sin(w.p*34)*3;
+  const x=gx+vx,y=gy+vy;
+  const dx=x+(tx-x)*cast,dy=y+49+(ty-y-49)*cast+tug*11+Math.sin(w.p*34)*3;
   c.beginPath();c.moveTo(x,y);
   c.quadraticCurveTo((dx+x)*.5-10,(dy+y)*.5+17*(1-tug),dx,dy);
   c.strokeStyle='#243646';c.lineWidth=6;c.stroke();c.strokeStyle='#fff1cd';c.lineWidth=3;c.stroke();
@@ -174,11 +176,46 @@ function activity(m,x,y,facing,scale){
   w.low=quiet()||typeof khSamplePerf!=='undefined'&&khSamplePerf.step>=2;
   return w
 }
+// 桃夭的整身图里连着月杖。取收臂帧，沿肩和袖口裁掉杖头，持竿的双手另画。
+function peachFish(c,x,y,s,o){
+  const w=o.work,unit=.2,k=FIG_K*unit,a=w.angle+w.lean*.6;
+  c.save();c.translate(x,y);c.scale(w.dir*s,s);setup(c);
+  c.save();c.rotate(w.lean*.42);
+  c.beginPath();c.moveTo(-34,-62);c.lineTo(4.6,-62);c.lineTo(4.6,-36);
+  c.lineTo(8,-30);c.lineTo(13,2);c.lineTo(-34,2);c.closePath();c.clip();
+  const drawn=khPeach.draw(c,0,0,1,{...o,dir:1,act:{k:'cast',p:.24},effects:false});
+  c.restore();
+  if(!drawn){c.restore();return false}
+  // 握点跟着后摆和提竿升降。袖口对准腕部，竿身、钓线和鱼漂共用普通钓竿画笔。
+  const gx=2+w.gx*.125+w.lean*13,gy=-36+(w.gy+118)*.144+w.dip*.12;
+  const gap=w.gap*k,u=gx+gap*Math.sin(a),v=gy-gap*Math.cos(a);
+  function sleeve(bx,by,hx,hy){
+    c.save();c.translate(bx,by);c.rotate(Math.atan2(hy-by,hx-bx));
+    c.scale(Math.hypot(hx-bx,hy-by)/12,1);
+    paint(c,'M-1 -1Q1 -3 5 -1.9Q9 -2 11 -1.4L11 1.3C8 3 8 7 1 9Q2 7 -3 10Q1 5 -1 -1Z','#f69aba','#a74464',.44);
+    flat(c,'M0 -1Q5 -2 10 -1L9 1Q5 0 1 5Q2 3 0 -1Z','#fff0df');
+    flat(c,'M1 6Q3 2 8 1Q6 5 1 6Z','#ffcccb');
+    stroke(c,'M8 -1.7Q11 1 6 5Q4 7 1 7M0 1Q3 -1 5 0','#ffdc95',.57);c.restore()
+  }
+  sleeve(2,-39,u,v);sleeve(-4+w.lean*15,-41,gx,gy);
+  c.scale(k,k);
+  rod(c,{...w,gx:gx/k,gy:gy/k,angle:a,lean:0},w.dx/unit,w.dy/unit-11);
+  function grip(hx,hy){
+    c.save();c.translate(hx/k,hy/k);c.rotate(a);
+    paint(c,'M-8 -5Q-5 -11 5 -8L8 -4L6 6Q0 9 -8 5Z','#ffe0c0','#802944',2);
+    stroke(c,'M1 -3L6 -2M1 1L6 2','#c57164',1.4);c.restore()
+  }
+  grip(gx,gy);grip(u,v);
+  c.restore();return true
+}
 function worker(c,x,y,look,scale,t,w,qsw){
   const opts={s:scale*FIG_K,dir:w.dir,battle:true,t,work:w,qsw,noShadow:true};
-  // 桃夭用单独的整身动作图集，保留限定形象，沿用自己的施法手势引导工具。
-  if(look.dress===4&&typeof khPeach!=='undefined'&&khPeach.draw(c,x,y,scale,{...opts,act:{k:'cast',p:w.p},effects:false})){
-    action(c,w.skill,x+w.dir*28*scale,y-14*scale,37*scale,w.p*1.72);return
+  if(look.dress===4&&typeof khPeach!=='undefined'){
+    if(w.skill==='fish'){
+      if(peachFish(c,x,y,scale,opts))return
+    }else if(khPeach.draw(c,x,y,scale,{...opts,act:{k:'cast',p:w.p},effects:false})){
+      action(c,w.skill,x+w.dir*28*scale,y-14*scale,37*scale,w.p*1.72);return
+    }
   }
   KH_FUSION.draw(c,x,y,look,opts)
 }

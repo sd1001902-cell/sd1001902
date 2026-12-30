@@ -1335,6 +1335,42 @@ function khSampleZoom(g,p,b,z,x,y,dt,mode=khRaidLens(g)) {
   v.mode=mode; v.last=g.t; v.choice=choice;
   return v.z;
 }
+// 北境两图：按原构图预估小怪的脚点。只移动取景中心，投影、点选、技能与原镜头共用坐标。
+// 与当前 CAM 无关，避免避让后判为无遮挡而反复回弹。
+function khNorthPackView(g,x,y,z,dx,dy){
+  const w=LW*.5,h=LH*.5,key=HUD.btn[4],pot=HUD.pot;
+  // 额外留出按键的触控扩边和怪物半身。左侧同时保留队长与手动键的间距。
+  const hero=HUD.basic.x+HUD.basic.w+37,bottom=pot.y-pot.r-6-12;
+  // 交战后还需框住小怪脚下的地面警示。
+  const right=key.x-key.r-5-(g.pull?Math.max(24,62*z):24);
+  let shift=0,lift=0,extra=0;
+  for(const e of g.units){
+    if(e.team!==1||!e.alive||e.reset||e.def.sunk||e.kind==='boss'||e.fly||e.swal>0||
+       (g.pull&&!e.combat))continue;
+    const u=e.x-x,v=e.y-y;
+    if(u<=0||u*u+v*v>=550*550)continue;
+    const sx=w+dx+u*z,sy=h+dy+v*KY*z;
+    if(sx<=right||sy<=HUD.buff.y-HUD.buff.r)continue;
+    // 随距离及画面边缘连续淡入，沿用 render 的平滑跟随。屏外远怪不牵动镜头。
+    const weight=clamp(Math.min((550-Math.hypot(u,v))/125,(sy-HUD.buff.y+HUD.buff.r)/75,
+      (LW+60-sx)/80,(LH+56-sy)/80),0,1);
+    // 极窄近景才动用左侧最后 20 的余量，优先保住整群可点。
+    extra=Math.max(extra,(hero+u*z-key.x+8)*weight);
+    shift=Math.max(shift,(sx-right)*weight);
+    lift=Math.max(lift,(sy-bottom)*weight*clamp((sx-right)/32,0,1));
+  }
+  if(!shift)return [dx,dy];
+  let left=Math.max(hero-Math.min(extra,20)-w,-LW*.26);
+  // 和下方的镜头限位一样给角色头顶保留 91，再留 5 的跟随余量。
+  let top=Math.max(96+75*z-h,-LH*.138);
+  // 另一侧若有已锁定的交战目标，不让新进入镜头的小怪把它挤出去。
+  const aim=g.byId[g.player.target];
+  if(aim?.alive&&aim.combat&&!aim.reset){
+    left=Math.max(left,SAFE.l+116-w-(aim.x-x)*z);
+    top=Math.max(top,95-h-(aim.y-y)*KY*z)
+  }
+  return [dx-clamp(dx-left,0,shift),dy-clamp(dy-top,0,lift)]
+}
 function khSampleFocus(g,x,y,fx,fy,z,mode=khRaidLens(g),focus) {
   if (!mode||khRaidCut(g)||mode==='dragon'&&khSampleChoice(g)==='wide')return [fx,fy];
   const v=khSampleRecord(g), w=LW*.5, h=LH*.5;
@@ -1390,6 +1426,9 @@ function khSampleFocus(g,x,y,fx,fy,z,mode=khRaidLens(g),focus) {
   const edge=mode==='bg'||mode==='world',side=edge?.26:.165;
   dx=clamp(dx,Math.max(SAFE.l+170-w,-LW*side),Math.min(w-SAFE.r-205,LW*(edge?.26:.155)));
   dy=clamp(dy,Math.max(104+86*z-h,-LH*.138),Math.min(floor-h,low));
+  if(mode==='ks'&&g.tw&&g.tw.activeBoss==null&&!focus&&!v.point&&
+     (g.dgId==='ruins'||g.dgId==='tiangui')&&typeof khAtlas==='function'&&khAtlas(g))
+    [dx,dy]=khNorthPackView(g,x,y,z,dx,dy);
   // 冲锋、击退、换边浪的瞬时位移会越过缓动跟随。仅在画面即将遮住
   // 玩家时纠正缓动起点，避免落点被读条或技能栏遮住。保留正常的追随惯性。
   const pad=Math.abs(g.bp?.tilt||0)*LW*.20;

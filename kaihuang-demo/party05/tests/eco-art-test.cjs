@@ -36,7 +36,7 @@ const doc={querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createEle
 const math=Object.create(Math);
 const env={Image:Picture,HTMLImageElement:Picture,document:doc,Path2D:C.Path2D,DOMMatrix:C.DOMMatrix,ImageData:C.ImageData,
   console,Math:math,performance:{now:()=>0},window:{document:doc,Image:Picture,addEventListener(){}},setInterval(){},URL,atob,btoa};
-new vm.Script(raw.replace(mark,()=>';globalThis.test={khEco,khEcoScene,FX,khBeastArt,MOB,khBeastMotion,VIEW,mkLook};'+mark),{filename:'party05.js'})
+new vm.Script(raw.replace(mark,()=>';globalThis.test={khEco,khEcoScene,FX,khBeastArt,MOB,khBeastMotion,VIEW,mkLook,khPeach};'+mark),{filename:'party05.js'})
   .runInNewContext(env,{timeout:35000});
 const {khEco,khEcoScene,FX,khBeastArt}=env.test;
 const art=khEco.get('art');
@@ -272,9 +272,38 @@ function checkWorkers(){
   }
   console.log('两阵营男女六职业，五门共 '+runs+' 帧，装备外观不回写')
 }
+async function checkPeachFishing(){
+  const {khPeach,mkLook}=env.test;
+  assert(await khPeach.load(),'桃夭图集未加载');
+  const L={...mkLook('mage','human','seal',0),sex:'female',dress:4};
+  const g=C.createCanvas(520,300).getContext('2d'),x=260,y=225,z=3;
+  for(const dir of [-1,1])for(const low of [false,true]){
+    const tx=x+dir*186,ty=low?244:210;
+    const draw=p=>{
+      g.clearRect(0,0,520,300);
+      const w=art.activity({skill:'fish',x:tx,y:ty,elapsed:p,total:1},x,y,-dir,z);
+      w.low=low;
+      art.worker(g,x,y,L,z,1,w);
+      // 水圈附近应有红漂，岸上不应残留月杖。取人物前方竿身最高点比较弯曲。
+      const red=g.getImageData(tx-18,ty-17,36,32).data;
+      let n=0;
+      for(let i=0;i<red.length;i+=4)if(red[i]>210&&red[i+1]<120&&red[i+2]<100&&red[i+3]>135)n++;
+      assert(n>=5,'桃夭浮漂未落在鱼点 '+[dir,low,p]);
+      const strip=g.getImageData(x+(dir>0?90:-117),y-180,27,180).data;
+      const top=strip.findIndex((v,i)=>i%4===3&&v>120);
+      assert(top>=0,'桃夭竿线中断');
+      return Math.floor(top/108)
+    };
+    const wait=draw(.48),bite=draw(.706);
+    assert(bite>wait+10,'咬钩后竿梢应明显下弯');
+    assert.equal(g.getImageData(x+dir*87-12,y-151-12,24,24).data.some((v,i)=>i%4===3&&v>90),false,'月杖仍在手中')
+  }
+  console.log('桃夭钓鱼双向、两种画质与不同水位的落漂、弯竿、收杖通过')
+}
 async function run(){
   await Promise.all(queue);assert(await khBeastArt.loaded);
   math.random=()=>{throw Error('画笔不得消耗战斗随机数')};
+  await checkPeachFishing();
   verifyState();verifyArt();checkSpecies();checkLanding();checkWorkers();checkScene();
   console.log('画布状态、非法输入、同图复用、随机数隔离与正式经济图层调用通过')
 }
