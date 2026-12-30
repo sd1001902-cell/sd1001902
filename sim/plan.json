@@ -1,20 +1,330 @@
 {
-"title": "全面测试 post-suite7",
-"shards": 7,
+"title": "全面测试 post-south-deep",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-suite7_me": {
-"ref": "6fd627f72e5b6e5074134f3a7997fb815660b097"
+"post-south-deep_me": {
+"ref": "59853055a9333e04b3a205b9de3b54cec914dee5"
 }
 },
 "tasks": [
 {
-"name": "post-suite7__all",
-"kind": "test",
-"ver": "post-suite7_me",
-"sec": 11000
+"name": "post-south-deep__run_warrior",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "level-south.cjs",
+"args": [
+"index.html",
+"warrior",
+"out.json",
+"5019",
+"seal"
+],
+"sec": 200
+},
+{
+"name": "post-south-deep__run_paladin",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "level-south.cjs",
+"args": [
+"index.html",
+"paladin",
+"out.json",
+"5032",
+"star"
+],
+"sec": 200
+},
+{
+"name": "post-south-deep__run_hunter",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "level-south.cjs",
+"args": [
+"index.html",
+"hunter",
+"out.json",
+"5045",
+"seal"
+],
+"sec": 200
+},
+{
+"name": "post-south-deep__run_rogue",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "level-south.cjs",
+"args": [
+"index.html",
+"rogue",
+"out.json",
+"5058",
+"star"
+],
+"sec": 200
+},
+{
+"name": "post-south-deep__run_priest",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "level-south.cjs",
+"args": [
+"index.html",
+"priest",
+"out.json",
+"5071",
+"seal"
+],
+"sec": 200
+},
+{
+"name": "post-south-deep__run_mage",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "level-south.cjs",
+"args": [
+"index.html",
+"mage",
+"out.json",
+"5084",
+"star"
+],
+"sec": 200
+},
+{
+"name": "post-south-deep__run_warlock",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "level-south.cjs",
+"args": [
+"index.html",
+"warlock",
+"out.json",
+"5097",
+"seal"
+],
+"sec": 200
+},
+{
+"name": "post-south-deep__deep_warrior",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"deep",
+"warrior",
+"21"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__deep_paladin",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"deep",
+"paladin",
+"21"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__deep_hunter",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"deep",
+"hunter",
+"21"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__deep_rogue",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"deep",
+"rogue",
+"21"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__deep_priest",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"deep",
+"priest",
+"21"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__deep_mage",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"deep",
+"mage",
+"21"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__deep_warlock",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"deep",
+"warlock",
+"21"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__map",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"map"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__old",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"old"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__well",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"well"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__revive",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"revive"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__quiet",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"quiet"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__walk",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"walk"
+],
+"sec": 60
+},
+{
+"name": "post-south-deep__hollow-journey",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "hollow-journey-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 120
+},
+{
+"name": "post-south-deep__hollow-fight",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "hollow-fight-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 120
+},
+{
+"name": "post-south-deep__mate-card",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "mate-card-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 120
+},
+{
+"name": "post-south-deep__flow",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "flow-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 120
+},
+{
+"name": "post-south-deep__city32-hub",
+"kind": "cmd",
+"ver": "post-south-deep_me",
+"file": "city32-hub-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 120
+},
+{
+"name": "post-south-deep__shot",
+"kind": "py",
+"ver": "post-south-deep_me",
+"file": "post-south-deep/deep.py",
+"args": [],
+"sec": 200,
+"env": {
+"KH_JOB": "post-south-deep"
+}
 }
 ]
 }
