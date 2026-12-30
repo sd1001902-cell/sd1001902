@@ -145,14 +145,14 @@ const QL=(()=>{
    }
  }
 
- // post：{lv 等级, boss 精英任务}。普通怪当精英用时，血厚三倍、手重两成。
+ // post：{lv 等级, boss 精英任务, hurt 名册里给这一窝的出手轻重，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
  function enemy(id,mtype,pt,post={}){
    if(!MOB[mtype]){console.warn('No wild entry',mtype);mtype='wolf'}
    const j=post.boss,up=j&&!MOB[mtype].elite;
    // 任务里的怪按名册。沿途的按地点等级，最多比玩家高一级，不低于本章起始等级。
    const lv=post.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1));
    // 野外独立刷新。死亡清理会改变单位数，按长度分组会误拉其他据点的精英。
-   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)});
+   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)*(post.hurt||1)});
    e.zoneId=id;e.mtype=mtype;if(j){e.elite=1;e.name=j.name||e.name}
    e.face=pt.x>QPts[id].x?PI:0;e.aggro=Math.min(e.aggro,88);return e
  }
@@ -160,7 +160,7 @@ const QL=(()=>{
   const pt=smooth(id,x,y);
   G.npcs.push({...pt,id:id+'_'+G.npcs.length,home:id,n,post,face:x<430?0:PI,ph:(x+y)%5,L:mkLook(job,race,FAC.star.races.includes(race)?'star':'seal',0),mark:''});
  }
- // 游荡的精英，倒下二十五分钟后再来。和任务里要打的同名时先让给任务。
+ // 游荡的精英，倒下二十五分钟后再来。眼下这一轮要打同名的、或者怪窝就在旁边时先让开，免得打小怪时一起围上来。
  const patrols=[
    ['s04','baishou',599,166],['s07','wulie',584,154],['s12','fengjun',220,180],
    ['g07','huier',624,245],['g11','e_heyu',1458,256],['g17','leisi',587,214]
@@ -169,7 +169,7 @@ const QL=(()=>{
    const now=Date.now(),p=g.player;
    for(const [id,type,x,y] of patrols){
      if(id[0]!==zone())continue;
-     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive&&!e.postJob),asked=Posts.view().jobs.some(j=>j.k==='boss'&&j.mob===type);
+     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive&&!e.postJob),asked=Posts.crowded(type,at);
      if(old){if(!old.combat&&(asked||near(at,p)>2100))QWild.drop(g,old)}
      else if(!asked&&!(state.eliteNext?.[type]>now)&&near(at,p)<1500)enemy(id,type,at)
    }
@@ -256,7 +256,7 @@ const QL=(()=>{
    }
    return true
  }
- function down(g){cancel();Posts.down();g.camp=[g.ridge.safe.x,g.ridge.safe.y-70]}
+ function down(g){cancel();Posts.down();const o=Posts.haven();g.camp=[o.x,o.y-70]}
  function begin(g){QWild.begin(g);
   if(g.ridge.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target||g.input.cycle))cancel();
   if(g.auto&&Beast.form&&(g.input.target||g.input.cycle))inputPick(g,g.player,g.input,true);

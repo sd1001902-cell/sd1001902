@@ -386,7 +386,15 @@ function khPilotButton(c,x,y,r,ready,art,label,lock,sk,side=0){
    画的时候记下每行的位置，点按用 khTrackHit(p) 认出是哪一行，没点中返回 null。 */
 function khTrackDraw(c,R){
   const top=HUD.map.y+HUD.map.h,posts=typeof KhPosts==='undefined'?null:KhPosts;
-  if(posts&&HUD.track[0]?.id)HUD.trackBox=posts.track(c,R,HUD.track,top);
+  if(posts&&HUD.track[0]?.id){
+    // 字没变就贴上回画好的。刚变的一秒多里那一行在发亮，照旧现画；两秒重画一回，晚到的小图标能补上。
+    const draw=g=>{HUD.trackBox=posts.track(g,R,HUD.track,top)},d=khPilotHudScale(c,G),L=HUD.trackBox;
+    const key=[R,LW,LH,top,HUD.buff?.y,HUD.track.map(q=>[q.txt,q.id,q.head,q.on,q.done,q.dim,q.mark].join('/'))].join('|');
+    if(HUD.trackKey!==key){HUD.trackKey=key;HUD.trackAt=NOW}
+    const x=L?.length?Math.min(...L.map(q=>q.x))-8:0;
+    if(!d||!x||NOW-HUD.trackAt<1.3||NOW<HUD.trackAt)draw(c);
+    else khPilotHudStamp(c,'posts',d,x,top-5,LW-x,L.at(-1).y1-top+14,key,'',0,Math.floor(NOW/2),draw)
+  }
   else{
     let y=top+18;const box=HUD.trackBox=[];
     for(const q of HUD.track){

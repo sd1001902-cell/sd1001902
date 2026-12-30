@@ -104,8 +104,12 @@ async function chapter({fac,cls,seed}){
   KhPosts.clear('ruins');KhPosts.clear('ruins');
   assert.equal(KhPosts.view('south',ch).phase,'turnin');
   const gold=ch.gold;H().go();
-  for(let i=0;i<60/TICK&&KhPosts.view('south',ch).phase!=='end';i++){const g=G;NOW+=TICK;tickG(g);metaEvents();g.ev.length=0;if(g.pine?.pendingExit)PineField.finishRoute(g.pine)}
-  assert.equal(KhPosts.view('south',ch).phase,'end');assert(ch.gold>=gold+300);
+  const over=()=>{const v=KhPosts.view('south',ch);return v.phase==='end'||v.again};
+  for(let i=0;i<60/TICK&&!over();i++){const g=G;NOW+=TICK;tickG(g);metaEvents();g.ev.length=0;if(g.pine?.pendingExit)PineField.finishRoute(g.pine)}
+  assert(over(),'副本打完回去交不掉');assert(ch.gold>=gold+300);
+  // 等级还差一点就指去再打一趟，升到 10 级才算走完。
+  if(ch.lv<10){const v=KhPosts.view('south',ch);assert(v.again&&v.at.dg==='ruins');ch.lv=10;ch.xp=0;G.pine.quest.refresh()}
+  assert.equal(KhPosts.view('south',ch).phase,'end');
   G.pine.fresh=0;G.pine.ui.tracker();assert.equal(HUD.track[0].txt,'过北桥，去青岚泽');
   H().go();assert.equal(G.pine.trip?.at,'toMarsh');G.pine.stop();
   assert(KhPosts.check(ch.posts));

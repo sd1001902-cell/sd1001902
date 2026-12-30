@@ -1,14 +1,14 @@
 'use strict';
-// node tests/posts-ridge.cjs [index.html] [youshan|zhuolu] [职业]
+// node tests/posts-ridge.cjs [index.html] [youshan|zhuolu] [职业] [种子]
 // 无画面自动把一章的据点从头跑到副本门口：真战斗时钟、真寻路，弹窗自动点大按钮。再查老角色按等级对号入座。
 const {run}=require('./posts-lib.cjs')(process.argv[2]);
 const arg=process.argv.slice(3),chap=arg.includes('zhuolu')?'zhuolu':'youshan',cls=arg.find(a=>['warrior','hunter','mage','priest','rogue','paladin','warlock'].includes(a))||'hunter';
-run(async(chap,cls,verbose,halve)=>{
+run(async(chap,cls,verbose,seed)=>{
   const settle=async()=>{for(let i=0;i<40;i++)await Promise.resolve()};
   const from=chap==='youshan'?20:30,z=chap==='youshan'?'s':'g',Q=Ridge.QL;
   let frames=0,kills=0,downs=0;
   Date.now=()=>1798500000000+Math.round(frames*TICK*1000);
-  Math.random=MRND=mkRng(50207);
+  Math.random=MRND=mkRng(seed);
   boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
   localStorage.setItem('kh_party05_tut_field','1');
   const make=(lv,extra={})=>{
@@ -26,7 +26,7 @@ run(async(chap,cls,verbose,halve)=>{
   };
   function tick(){
     const g=G,alive=g.player.alive;frames++;NOW+=TICK;tickG(g);
-    for(const e of g.ev){if(e.k==='kill')kills++;if(e.k==='die'&&e.u===g.player.id){downs++;if(verbose)console.log('倒下 '+where()+' '+g.units.filter(u=>u.team===1&&u.combat).map(u=>u.name+u.lv+(u.elite?'精':'')))}}
+    for(const e of g.ev){if(e.k==='kill')kills++;if(e.k==='die'&&e.u===g.player.id){downs++;if(verbose)console.log('倒下 '+v().at?.id+' '+CH.lv+'级 '+sec()+'秒 '+G.ridge.id+' '+g.units.filter(u=>u.team===1&&u.combat).map(u=>u.name+u.lv+(u.elite?'精':'')))}}
     metaEvents();drainEvents(g);g.ev.length=0;
     if(g.tick%6===0)slowTick()
   }
@@ -91,4 +91,4 @@ run(async(chap,cls,verbose,halve)=>{
     for(let i=0;i<60;i++)tick()
   }
   console.log('老角色对号入座通过')
-},chap,cls,!!process.env.VERBOSE).catch(e=>{console.error(e.stack||e);process.exitCode=1});
+},chap,cls,!!process.env.VERBOSE,Number(arg.find(a=>/^\d+$/.test(a)))||50207).catch(e=>{console.error(e.stack||e);process.exitCode=1});
