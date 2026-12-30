@@ -1,5 +1,0 @@
-// 试算：对战里焚魄从 2.5 倍改小，咒牧胜率变多少、还有没有秒人。ARG={sb:[2.5,1.2,1],tree:[1.72,2,2.3],rep}
-loadGame();const A=JSON.parse(ARG),POOL=CLS_LIST.flatMap(cls=>[0,1,2].map(tree=>({cls,tree}))),ch=outfit('T3','mage',0);
-for(const sb of A.sb)for(const tr of A.tree){T2K.soulburn=sb;ARENA.band[40].tree.priest[2]=tr;const rand=mkRng(4411);let w=0,n=0,fast=0,t=0,mx=0;const W={};
-  for(let j=0;j<18;j++){if(j===14)continue;let q=0;for(let k=0;k<A.rep;k++){const a=arenaFoe(ch,rand,{cls:'priest',tree:2,tier:2}),b=arenaFoe(ch,rand,{...POOL[j],tier:2}),g=G=newArena(a.ps,b.ps,Math.floor(rand()*1e9),{lvl:2,lvlP:2});g.auto=true;const O=g.arena.b;let h=O.hp;for(let x=0;x<4000&&g.state!=='over';x++){tickG(g);g.ev.length=0;mx=Math.max(mx,(h-O.hp)/O.hpMax);h=O.hp}const r=g.result==='win'?1:g.result==='draw'?.5:0;w+=r;q+=r;n++;t+=g.arena.t;if(r===1&&g.arena.t<5)fast++;G=null}W[POOL[j].cls+POOL[j].tree]=Math.round(q/A.rep*100)}
-  out('焚魄',sb,'咒系伤害系数',tr,'胜率',Math.round(w/n*100)+'%','5 秒内打死人',Math.round(fast/n*100)+'%','一拍最多打掉',Math.round(mx*100)+'%','平均',Math.round(t/n)+'秒',JSON.stringify(W))}

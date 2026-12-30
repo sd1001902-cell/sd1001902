@@ -1,5 +1,5 @@
 {
-"title": "全面测试 pvp-w1,pvp-qa,asset-w4",
+"title": "全面测试 hero-5a,mobs-fz3",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,356 +8,258 @@
 },
 "tasks": [
 {
-"name": "pvp-w1__aw",
+"name": "hero-5a__wet_war",
 "kind": "py",
-"file": "pvp-w1/w1.py",
+"file": "hero-5a/j_wet.py",
 "args": [
-"arena",
-"webkit",
-"3",
-"844",
-"390"
-],
-"sec": 60,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w1"
-}
-},
-{
-"name": "pvp-w1__bw",
-"kind": "py",
-"file": "pvp-w1/w1.py",
-"args": [
-"battle",
-"webkit",
-"3",
-"844",
-"390"
-],
-"sec": 60,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w1"
-}
-},
-{
-"name": "pvp-w1__ac",
-"kind": "py",
-"file": "pvp-w1/w1.py",
-"args": [
-"arena",
-"chrome",
-"3",
-"844",
-"390"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w1"
-}
-},
-{
-"name": "pvp-w1__bc",
-"kind": "py",
-"file": "pvp-w1/w1.py",
-"args": [
-"battle",
-"chrome",
-"3",
-"844",
-"390"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "pvp-w1"
-}
-},
-{
-"name": "pvp-w1__bwp",
-"kind": "py",
-"file": "pvp-w1/w1.py",
-"args": [
-"battle",
-"webkit",
+"warrior",
+"male",
+"T2",
 "2",
-"1180",
-"820"
+"seal"
 ],
-"sec": 70,
-"webkit": true,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "pvp-w1"
+"KH_JOB": "hero-5a"
 }
 },
 {
-"name": "pvp-qa__fast0_0",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_fast.js"
-],
-"arg": {
-"i": [
-0,
-9
-],
-"rep": 2,
-"tier": 0
-},
-"sec": 18,
-"ver": "n"
-},
-{
-"name": "pvp-qa__fast0_9",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_fast.js"
-],
-"arg": {
-"i": [
-9,
-18
-],
-"rep": 2,
-"tier": 0
-},
-"sec": 18,
-"ver": "n"
-},
-{
-"name": "pvp-qa__fast1_0",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_fast.js"
-],
-"arg": {
-"i": [
-0,
-9
-],
-"rep": 2,
-"tier": 1
-},
-"sec": 18,
-"ver": "n"
-},
-{
-"name": "pvp-qa__fast1_9",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_fast.js"
-],
-"arg": {
-"i": [
-9,
-18
-],
-"rep": 2,
-"tier": 1
-},
-"sec": 18,
-"ver": "n"
-},
-{
-"name": "pvp-qa__fast2_0",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_fast.js"
-],
-"arg": {
-"i": [
-0,
-9
-],
-"rep": 2,
-"tier": 2
-},
-"sec": 18,
-"ver": "n"
-},
-{
-"name": "pvp-qa__fast2_9",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_fast.js"
-],
-"arg": {
-"i": [
-9,
-18
-],
-"rep": 2,
-"tier": 2
-},
-"sec": 18,
-"ver": "n"
-},
-{
-"name": "pvp-qa__fast3_0",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_fast.js"
-],
-"arg": {
-"i": [
-0,
-9
-],
-"rep": 2,
-"tier": 3
-},
-"sec": 18,
-"ver": "n"
-},
-{
-"name": "pvp-qa__fast3_9",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_fast.js"
-],
-"arg": {
-"i": [
-9,
-18
-],
-"rep": 2,
-"tier": 3
-},
-"sec": 18,
-"ver": "n"
-},
-{
-"name": "pvp-qa__sb2_5",
-"kind": "raw",
-"js": [
-"q_pvp-qa_chk5.js"
-],
-"arg": {
-"sb": [
-2.5
-],
-"tree": [
-1.72,
-2.0,
-2.3
-],
-"rep": 24
-},
-"sec": 60,
-"ver": "n"
-},
-{
-"name": "pvp-qa__sb1_5",
-"kind": "raw",
-"js": [
-"q_pvp-qa_chk5.js"
-],
-"arg": {
-"sb": [
-1.5
-],
-"tree": [
-1.72,
-2.0,
-2.3
-],
-"rep": 24
-},
-"sec": 60,
-"ver": "n"
-},
-{
-"name": "pvp-qa__sb1_2",
-"kind": "raw",
-"js": [
-"q_pvp-qa_chk5.js"
-],
-"arg": {
-"sb": [
-1.2
-],
-"tree": [
-1.72,
-2.0,
-2.3
-],
-"rep": 24
-},
-"sec": 60,
-"ver": "n"
-},
-{
-"name": "pvp-qa__sb1_0",
-"kind": "raw",
-"js": [
-"q_pvp-qa_chk5.js"
-],
-"arg": {
-"sb": [
-1.0
-],
-"tree": [
-1.72,
-2.0,
-2.3
-],
-"rep": 24
-},
-"sec": 60,
-"ver": "n"
-},
-{
-"name": "pvp-qa__one",
-"kind": "raw",
-"js": [
-"q_pvp-qa_chk4.js"
-],
-"arg": {
-"rep": 2
-},
-"sec": 80,
-"ver": "n"
-},
-{
-"name": "pvp-qa__idle1",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_idle.js"
-],
-"arg": {
-"tier": 1,
-"rep": 18
-},
-"sec": 20,
-"ver": "n"
-},
-{
-"name": "pvp-qa__idle2",
-"kind": "raw",
-"js": [
-"q_pvp-qa_pv_idle.js"
-],
-"arg": {
-"tier": 2,
-"rep": 18
-},
-"sec": 20,
-"ver": "n"
-},
-{
-"name": "asset-w4__look",
+"name": "hero-5a__wet_pal",
 "kind": "py",
-"file": "asset-w4/look.py",
-"args": [],
-"sec": 90,
+"file": "hero-5a/j_wet.py",
+"args": [
+"paladin",
+"female",
+"T3",
+"0",
+"star"
+],
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w4"
+"KH_JOB": "hero-5a"
+}
+},
+{
+"name": "hero-5a__wet_hun",
+"kind": "py",
+"file": "hero-5a/j_wet.py",
+"args": [
+"hunter",
+"male",
+"T1",
+"0",
+"seal"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-5a"
+}
+},
+{
+"name": "hero-5a__wet_rog",
+"kind": "py",
+"file": "hero-5a/j_wet.py",
+"args": [
+"rogue",
+"female",
+"T3",
+"1",
+"seal"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-5a"
+}
+},
+{
+"name": "hero-5a__wet_pri",
+"kind": "py",
+"file": "hero-5a/j_wet.py",
+"args": [
+"priest",
+"male",
+"T3",
+"0",
+"star"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-5a"
+}
+},
+{
+"name": "hero-5a__wet_mag",
+"kind": "py",
+"file": "hero-5a/j_wet.py",
+"args": [
+"mage",
+"female",
+"T3",
+"4",
+"seal"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-5a"
+}
+},
+{
+"name": "mobs-fz3__gudiao",
+"kind": "py",
+"file": "mobs-fz3/fz.py",
+"args": [
+"xuangong",
+"gudiao",
+"0",
+"120",
+"1"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-fz3"
+}
+},
+{
+"name": "mobs-fz3__jiuweihu",
+"kind": "py",
+"file": "mobs-fz3/fz.py",
+"args": [
+"xuangong",
+"jiuweihu",
+"0",
+"120",
+"3"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-fz3"
+}
+},
+{
+"name": "mobs-fz3__yayu",
+"kind": "py",
+"file": "mobs-fz3/fz.py",
+"args": [
+"xuangong",
+"yayu",
+"0",
+"120",
+"4"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-fz3"
+}
+},
+{
+"name": "mobs-fz3__kui",
+"kind": "py",
+"file": "mobs-fz3/fz.py",
+"args": [
+"liubo",
+"kui",
+"0",
+"120",
+"1"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-fz3"
+}
+},
+{
+"name": "mobs-fz3__daxie",
+"kind": "py",
+"file": "mobs-fz3/fz.py",
+"args": [
+"liubo",
+"daxie",
+"0",
+"120",
+"3"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-fz3"
+}
+},
+{
+"name": "mobs-fz3__kun",
+"kind": "py",
+"file": "mobs-fz3/fz.py",
+"args": [
+"liubo",
+"kun",
+"0",
+"120",
+"4"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-fz3"
+}
+},
+{
+"name": "mobs-fz3__tg_dashe",
+"kind": "py",
+"file": "mobs-fz3/fz.py",
+"args": [
+"tiangui",
+"tg_dashe",
+"0",
+"120",
+"1"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-fz3"
+}
+},
+{
+"name": "mobs-fz3__tg_longchi",
+"kind": "py",
+"file": "mobs-fz3/fz.py",
+"args": [
+"tiangui",
+"tg_longchi",
+"0",
+"120",
+"3"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-fz3"
+}
+},
+{
+"name": "mobs-fz3__tg_jiufeng",
+"kind": "py",
+"file": "mobs-fz3/fz.py",
+"args": [
+"tiangui",
+"tg_jiufeng",
+"0",
+"120",
+"4"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-fz3"
 }
 }
 ]
