@@ -180,7 +180,7 @@ const KhPosts=(()=>{
   /* —— 任务页 —— 菜单里的「任务」。各章把它塞进自己的任务页：html=KhPosts.pageHTML(章,CH)，画好后 KhPosts.bindPage(el,host,关菜单的函数)。
      上半是行军图：本章据点按先后连成一条路，走过的盖勾，正在的亮着，没到的淡着。下半是这一轮的事和奖励。 */
   function roadMap(chap,v,s,list){
-    const n=list.length,end=v.phase==='end',B=BOOK[chap],at=end?n:s.i,X=i=>(i+.5)/n*100,Y=i=>i%2?40:63;
+    const n=list.length,end=v.phase==='end',B=BOOK[chap],at=end?n:s.i,X=i=>(i+.5)/n*100,Y=i=>i%2?37:58;
     // 路是一条弯弯的线，走过的那段描实
     const line=k=>{let d='M'+X(0)+' '+Y(0);for(let i=1;i<=k;i++){const m=(X(i-1)+X(i))/2;d+='C'+m+' '+Y(i-1)+' '+m+' '+Y(i)+' '+X(i)+' '+Y(i)}return d};
     const spots=list.map((p,i)=>'<li class="'+(i<at?'done':i===at?'on':'')+'" style="left:'+X(i)+'%;top:'+Y(i)+'%"><span'+KhPosts.backdrop(chap,p,'kpSpot')+'></span><b>'+esc(p.name)+'</b><i>'+Math.floor(p.lv[0])+'–'+Math.floor(p.lv[1])+' 级</i></li>').join('');
