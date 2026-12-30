@@ -1,5 +1,5 @@
 {
-"title": "全面测试 level3-mc,perf-a5",
+"title": "全面测试 feel-c2,asset-x1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,94 +8,149 @@
 },
 "tasks": [
 {
-"name": "level3-mc__m-star-priest0",
+"name": "feel-c2__c0",
 "kind": "py",
-"file": "level3-mc/n.py",
+"file": "feel-c2/core2.py",
 "args": [
-"{\"cls\": \"priest\", \"fac\": \"star\", \"tree\": 0, \"seed\": 6297, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level3-mc"
-}
-},
-{
-"name": "level3-mc__m-seal-paladin2",
-"kind": "py",
-"file": "level3-mc/n.py",
-"args": [
-"{\"cls\": \"paladin\", \"fac\": \"seal\", \"tree\": 2, \"seed\": 6038, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level3-mc"
-}
-},
-{
-"name": "level3-mc__m-star-hunter0",
-"kind": "py",
-"file": "level3-mc/n.py",
-"args": [
-"{\"cls\": \"hunter\", \"fac\": \"star\", \"tree\": 0, \"seed\": 6371, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level3-mc"
-}
-},
-{
-"name": "level3-mc__m-seal-rogue0",
-"kind": "py",
-"file": "level3-mc/n.py",
-"args": [
-"{\"cls\": \"rogue\", \"fac\": \"seal\", \"tree\": 0, \"seed\": 6186, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level3-mc"
-}
-},
-{
-"name": "perf-a5__r_a",
-"kind": "py",
-"file": "perf-a5/retry.py",
-"args": [
-"slow",
-"youshan"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "perf-a5"
-}
-},
-{
-"name": "perf-a5__r_c",
-"kind": "py",
-"file": "perf-a5/retry.py",
-"args": [
-"slow",
-"ks_xiong"
+"warrior:0",
+"rogue:0",
+"mage:0"
 ],
 "sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a5"
+"KH_JOB": "feel-c2"
 }
 },
 {
-"name": "perf-a5__kw",
+"name": "feel-c2__c1",
 "kind": "py",
-"file": "perf-a5/kswait.py",
-"args": [],
-"sec": 50,
+"file": "feel-c2/core2.py",
+"args": [
+"warrior:1",
+"rogue:1",
+"mage:1"
+],
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a5"
+"KH_JOB": "feel-c2"
+}
+},
+{
+"name": "feel-c2__c2",
+"kind": "py",
+"file": "feel-c2/core2.py",
+"args": [
+"warrior:2",
+"rogue:2",
+"mage:2"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-c2"
+}
+},
+{
+"name": "feel-c2__c3",
+"kind": "py",
+"file": "feel-c2/core2.py",
+"args": [
+"paladin:0",
+"hunter:0",
+"priest:0"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-c2"
+}
+},
+{
+"name": "feel-c2__c4",
+"kind": "py",
+"file": "feel-c2/core2.py",
+"args": [
+"paladin:1",
+"hunter:1",
+"priest:1"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-c2"
+}
+},
+{
+"name": "feel-c2__c5",
+"kind": "py",
+"file": "feel-c2/core2.py",
+"args": [
+"paladin:2",
+"hunter:2",
+"priest:2"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-c2"
+}
+},
+{
+"name": "asset-x1__cr1",
+"kind": "py",
+"file": "asset-x1/snd3.py",
+"args": [
+"crawl",
+"char,bag,skill,tal,quest,set,mix"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-x1"
+}
+},
+{
+"name": "asset-x1__cr2",
+"kind": "py",
+"file": "asset-x1/snd3.py",
+"args": [
+"crawl",
+"chatw,guild,pals,mount,coll,dress"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-x1"
+}
+},
+{
+"name": "asset-x1__cr3",
+"kind": "py",
+"file": "asset-x1/snd3.py",
+"args": [
+"crawl",
+"five,raid,kskey,dgpick,arena,bg"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-x1"
+}
+},
+{
+"name": "asset-x1__cr4",
+"kind": "py",
+"file": "asset-x1/snd3.py",
+"args": [
+"crawl",
+"stash,shop,kun,chest,diary,honor,sets,world,region"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-x1"
 }
 }
 ]
