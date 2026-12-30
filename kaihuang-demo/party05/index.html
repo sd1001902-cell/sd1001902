@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="a217ab48865e">
+<meta name="kh-ver" content="91ca7844e02b">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -118986,14 +118986,17 @@ const KhPosts=(()=>{
     return {job:j,have:s.n[id],need:j.need,full:s.n[id]>=j.need,all}
   }
   // 打死一只普通怪。精英（k:'boss'）不走这里，由各章认出是自己放的那只后调 hit(章,角色,任务编号)。
-  function kill(chap,ch,mob){
-    const j=view(chap,ch).jobs.find(j=>j.k==='kill'&&!j.ok&&j.mobs.includes(mob));
+  // 带 trip 的只在特色地方算数：水下、井下、云上打的，或者化身打的。各章传进来现在在哪。
+  function kill(chap,ch,mob,trip=''){
+    const j=view(chap,ch).jobs.find(j=>j.k==='kill'&&!j.ok&&j.mobs.includes(mob)&&(j.trip||'')===trip)||trip&&view(chap,ch).jobs.find(j=>j.k==='kill'&&!j.ok&&!j.trip&&j.mobs.includes(mob));
     return j?hit(chap,ch,j.id):null
   }
   // 正在找的怪，给自动战斗挑目标用。没有打怪的事要做时返回 null。
   function prey(chap,ch){
     const v=view(chap,ch);if(v.phase!=='work')return null;
-    const at=v.at?.k==='kill'?[v.at]:v.jobs.filter(j=>j.k==='kill'&&!j.ok);
+    // 特色地方的怪，人到了那里、变了身才算眼下要打的（host.trip(任务) 说了算）
+    const h=HOSTS[chap],can=j=>j.k==='kill'&&!j.ok&&(!j.trip||!!h?.trip?.(j));
+    const at=v.at&&can(v.at)?[v.at]:v.jobs.filter(can);
     return at.length?[...new Set(at.flatMap(j=>j.mobs))]:null
   }
   function gear(ch,gift,post){
