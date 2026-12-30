@@ -36,7 +36,8 @@ const QL=(()=>{
    if(Object.hasOwn(QPts,source.id))clean.id=source.id;
    if([0,1,2].includes(source.mode))clean.mode=source.mode;
    clean.mates=!!source.mates;
-   if(!source.kp)clean.due=unpaid(source);
+   // 没更新的旧页面会洗掉 kp。补没补过以据点进度里的 v 为准，那里旧页面不动。
+   if(!source.kp&&!(ch.posts?.v>1))clean.due=unpaid(source);
    if(Object.hasOwn(QClasses,source.mateClass))clean.mateClass=source.mateClass;
    return clean
  }
@@ -47,8 +48,8 @@ const QL=(()=>{
      Object.entries(own(old.wild)).filter(([k,w])=>w?.i>0&&!done[k]).length
  }
  function settle(){
-   const n=state.due;if(!n)return;
-   delete state.due;
+   const n=state.due;delete state.due;(CH.posts||(CH.posts={})).v=2;
+   if(!n)return;
    const a=gainXp(CH,mobXp(CH.lv,CH.lv)*5*n);
    CH.gold+=40*n;CH.pot=Math.min(POT_MAX,CH.pot+n);G.player.pot=CH.pot;
    if(a.up)onLevelUp();
