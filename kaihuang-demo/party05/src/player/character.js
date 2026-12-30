@@ -136,9 +136,11 @@ function gainKillXp(ch,base){
 }
 // 五人本随首领掉落统一结算，重试、召唤物和开箱不额外给经验。
 // 每个首领折成 14 只同级怪，尾王 22 只，一趟约本章一成。第一章升级快，星陨遗迹按 3 只、6 只算，一趟约 1–10 级的 12%，几级来打都一样。
+// 本章等级段内（26 级的黑水玄宫算到 29 级）按足额给，出了这一段再照怪的等级衰减。
 function khBossXp(g, ch, boss, last) {
   if (g.kind !== 'dungeon' || g.raid || g.dg.size > 5 || !g.cleared || g.stage?.boss !== boss) return 0;
-  const {v, up, bonus} = gainKillXp(ch, mobXp(g.dg.lv, ch.lv) * (g.dg.lv > 10 ? last ? 22 : 14 : last ? 6 : 3));
+  const L = g.dg.lv, at = ch.lv < Math.ceil(L / 10) * 10 ? Math.min(ch.lv, L) : ch.lv;
+  const {v, up, bonus} = gainKillXp(ch, mobXp(L, at) * (L > 10 ? last ? 22 : 14 : last ? 6 : 3));
   if (up) onLevelUp();
   if (v) feed((last ? '通关' : '击败首领') + '　经验 +' + v + (bonus?'（含休息 +'+bonus+'）':''), bonus?'#75d8ff':'#ffd766');
   return v;

@@ -14,7 +14,7 @@ function dom(tag='div'){
   querySelector(q){
    if(q.startsWith('#cbar '))return this.querySelector('#cbar').querySelector(q.slice(6));
    if(q.startsWith('[data-k="'))return this.querySelectorAll(q)[0]||null;
-   if(!sub.has(q))sub.set(q,dom(['#cv','#mport','#sworld','canvas','.pt','.khTitleArt'].includes(q)?'canvas':'div'));
+   if(!sub.has(q))sub.set(q,dom(['#cv','#mport','#rg-you','#sworld','canvas','.pt','.khTitleArt'].includes(q)?'canvas':'div'));
    return sub.get(q)
   },
   querySelectorAll(q){
