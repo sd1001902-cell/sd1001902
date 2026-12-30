@@ -66,7 +66,10 @@ run(async()=>{
       turn.find(b=>b.big).fn();btns=null;assert.equal(JSON.stringify([ch.gold,ch.xp,ch.lv,ch.khStash]),paid,post.id+' 重复发奖');
       waves++
     }
-    assert.equal(KhPosts.view(chap,ch).phase,'end')
+    // 据点全交完，等级没到就指去再打一趟副本，到了本章末级才算走完。
+    const v=KhPosts.view(chap,ch);
+    if(ch.lv<KhPosts.book(chap).to){assert(v.again&&v.at.k==='dungeon',chap+' 章末没有指路');assert.equal(KhPosts.view(chap,{...ch,lv:KhPosts.book(chap).to}).phase,'end')}
+    else assert.equal(v.phase,'end')
   }
   // 老角色按等级对号入座；坏掉的进度读得过来；过了本章等级就算走完
   for(const chap of CHAPS){
