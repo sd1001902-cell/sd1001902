@@ -1,9 +1,5 @@
-# 补测巡游：tour2.py 宽 高 段 [内核]
 from u import *
-W,H,SEG=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];ENG=sys.argv[4] if len(sys.argv)>4 else 'chrome'
-RES=[];T0=time.time()
-async def P(g,name,full=False):
-    await asyncio.sleep(.3);A=await aud(g,name);pa(A,full);RES.append(A);return A
+P=None
 async def pop(g):return await g.pg.evaluate("()=>{const e=document.querySelector('#s-pop.on');return e?[(document.querySelector('#ptitle')||{}).innerText,(document.querySelector('#pbody')||{}).innerText.slice(0,200),[...document.querySelectorAll('#pbtns button')].map(b=>b.innerText+(b.className=='big'?'★':''))]:null}")
 Q11="(()=>{CH.qd=CH.qd||{};CH.qd.q11=1;saveGame();return 1})()"
 async def seg_city(g):      # 老号带周进度、公会、三城两阵营
@@ -73,12 +69,3 @@ async def seg_legend(g):
     await raid(g,'youdu');await asyncio.sleep(1);await g.ev("(()=>{uiShow('');PAUSED=false;HUD.mapBig=true;return khMapGuideOpen(G,DUNGEON[G.dgId].stages.filter(s=>s.boss)[0].boss)})()");await asyncio.sleep(.6);print('团本攻略',await scr(g))
     for i in (0,1,2):
         await click(g,'.kmg-page [data-tab="%d"]'%i,wait=.4);await P(g,'guide_raid%d'%i)
-async def seg_missing(g):pass
-async def main():
-    kw={}
-    g=await boot('mage',0,'T3',40,w=W,h=H,engine=ENG,safe=W in (844,932),**kw);print('开好',round(time.time()-T0,1),'秒',W,H,ENG,SEG)
-    try:await globals()['seg_'+SEG](g)
-    except Exception:
-        import traceback;traceback.print_exc();await g.shot('zz_err')
-    await errs(g,SEG);json.dump(RES,open(os.path.join(OUT,'res_%s_%d_%s.json'%(SEG,W,ENG)),'w'),ensure_ascii=False);print('用时',round(time.time()-T0));await bye(g)
-asyncio.run(main())

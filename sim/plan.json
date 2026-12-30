@@ -1,6 +1,6 @@
 {
-"title": "全面测试 ui1-t2,dungeon-4a,field2-7a,gear-ui2a",
-"shards": 2,
+"title": "全面测试 pad-s0,level3-ma,ui1-ops3,level1-q3",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,269 +8,257 @@
 },
 "tasks": [
 {
-"name": "ui1-t2__city",
+"name": "pad-s0__five_1180x820",
 "kind": "py",
-"file": "ui1-t2/tour2.py",
+"file": "pad-s0/scene.py",
 "args": [
-"844",
-"390",
-"city"
+"1180",
+"820",
+"five",
+"2",
+"kc"
 ],
-"sec": 90,
+"sec": 272,
+"webkit": true,
+"limit": 1100,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t2"
+"KH_JOB": "pad-s0"
 }
 },
 {
-"name": "ui1-t2__five",
+"name": "pad-s0__yd_1180x820",
 "kind": "py",
-"file": "ui1-t2/tour2.py",
+"file": "pad-s0/scene.py",
 "args": [
-"844",
-"390",
-"five"
+"1180",
+"820",
+"yd",
+"2",
+"kc"
 ],
-"sec": 90,
+"sec": 272,
+"webkit": true,
+"limit": 1100,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t2"
+"KH_JOB": "pad-s0"
 }
 },
 {
-"name": "ui1-t2__world",
+"name": "pad-s0__f3_1180x820",
 "kind": "py",
-"file": "ui1-t2/tour2.py",
+"file": "pad-s0/scene.py",
 "args": [
-"844",
-"390",
-"world"
+"1180",
+"820",
+"f3",
+"2",
+"kc"
 ],
-"sec": 90,
+"sec": 176,
+"webkit": true,
+"limit": 1100,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t2"
+"KH_JOB": "pad-s0"
 }
 },
 {
-"name": "ui1-t2__npc",
+"name": "level3-ma__m-seal-warrior1",
 "kind": "py",
-"file": "ui1-t2/tour2.py",
+"file": "level3-ma/n.py",
 "args": [
-"844",
-"390",
-"npc"
+"{\"cls\": \"warrior\", \"fac\": \"seal\", \"tree\": 1, \"seed\": 6001, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 90,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t2"
+"KH_JOB": "level3-ma"
 }
 },
 {
-"name": "ui1-t2__sheets",
+"name": "level3-ma__m-star-mage2",
 "kind": "py",
-"file": "ui1-t2/tour2.py",
+"file": "level3-ma/n.py",
 "args": [
-"844",
-"390",
-"sheets"
+"{\"cls\": \"mage\", \"fac\": \"star\", \"tree\": 2, \"seed\": 6334, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 90,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t2"
+"KH_JOB": "level3-ma"
 }
 },
 {
-"name": "ui1-t2__legend",
+"name": "level3-ma__m-seal-priest2",
 "kind": "py",
-"file": "ui1-t2/tour2.py",
+"file": "level3-ma/n.py",
 "args": [
-"844",
-"390",
-"legend"
+"{\"cls\": \"priest\", \"fac\": \"seal\", \"tree\": 2, \"seed\": 6075, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 90,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-t2"
+"KH_JOB": "level3-ma"
 }
 },
 {
-"name": "dungeon-4a__units-ruins",
+"name": "level3-ma__m-star-paladin0",
 "kind": "py",
-"file": "dungeon-4a/scene.py",
+"file": "level3-ma/n.py",
 "args": [
-"units",
-"ruins"
+"{\"cls\": \"paladin\", \"fac\": \"star\", \"tree\": 0, \"seed\": 6260, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
 ],
-"sec": 60,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4a"
+"KH_JOB": "level3-ma"
 }
 },
 {
-"name": "dungeon-4a__units-xiong",
+"name": "ui1-ops3__slots",
 "kind": "py",
-"file": "dungeon-4a/scene.py",
+"file": "ui1-ops3/ops3.py",
 "args": [
-"units",
-"xiong"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-4a"
-}
-},
-{
-"name": "dungeon-4a__units-xuangong",
-"kind": "py",
-"file": "dungeon-4a/scene.py",
-"args": [
-"units",
-"xuangong"
+"slots"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4a"
+"KH_JOB": "ui1-ops3"
 }
 },
 {
-"name": "dungeon-4a__units-liubo",
+"name": "ui1-ops3__fits",
 "kind": "py",
-"file": "dungeon-4a/scene.py",
+"file": "ui1-ops3/ops3.py",
 "args": [
-"units",
-"liubo"
+"fits"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "ui1-ops3"
+}
+},
+{
+"name": "ui1-ops3__path",
+"kind": "py",
+"file": "ui1-ops3/ops3.py",
+"args": [
+"path"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4a"
+"KH_JOB": "ui1-ops3"
 }
 },
 {
-"name": "dungeon-4a__units-tiangui",
+"name": "ui1-ops3__vault",
 "kind": "py",
-"file": "dungeon-4a/scene.py",
+"file": "ui1-ops3/ops3.py",
 "args": [
-"units",
-"tiangui"
+"vault"
 ],
-"sec": 60,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4a"
+"KH_JOB": "ui1-ops3"
 }
 },
 {
-"name": "dungeon-4a__arena-seal",
+"name": "ui1-ops3__load",
 "kind": "py",
-"file": "dungeon-4a/scene.py",
+"file": "ui1-ops3/ops3.py",
 "args": [
-"pvp",
-"arena-seal"
+"load"
 ],
-"sec": 90,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4a"
+"KH_JOB": "ui1-ops3"
 }
 },
 {
-"name": "dungeon-4a__arena-star",
+"name": "ui1-ops3__questpic",
 "kind": "py",
-"file": "dungeon-4a/scene.py",
+"file": "ui1-ops3/ops3.py",
 "args": [
-"pvp",
-"arena-star"
+"questpic"
 ],
-"sec": 90,
+"sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4a"
+"KH_JOB": "ui1-ops3"
 }
 },
 {
-"name": "dungeon-4a__bg-seal",
+"name": "ui1-ops3__del2",
 "kind": "py",
-"file": "dungeon-4a/scene.py",
+"file": "ui1-ops3/del2.py",
 "args": [
-"pvp",
-"bg-seal"
+"chrome"
 ],
-"sec": 90,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4a"
+"KH_JOB": "ui1-ops3"
 }
 },
 {
-"name": "dungeon-4a__bg-star",
+"name": "ui1-ops3__del2wk",
 "kind": "py",
-"file": "dungeon-4a/scene.py",
+"file": "ui1-ops3/del2.py",
 "args": [
-"pvp",
-"bg-star"
+"webkit"
 ],
 "sec": 90,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4a"
+"KH_JOB": "ui1-ops3"
 }
 },
 {
-"name": "field2-7a__t1",
 "kind": "py",
-"file": "field2-7a/t1.py",
-"args": [],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "field2-7a"
-}
-},
-{
-"name": "gear-ui2a__south",
-"kind": "py",
-"file": "gear-ui2a/ui_d.py",
+"file": "level1-q3/p4.py",
+"name": "level1-q3__find_A",
 "args": [
-"south"
+"star",
+"mage",
+"0",
+"A",
+"20",
+"find",
+"1",
+"0"
 ],
-"sec": 90,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "gear-ui2a"
+"KH_JOB": "level1-q3"
 }
 },
 {
-"name": "gear-ui2a__marsh",
 "kind": "py",
-"file": "gear-ui2a/ui_d.py",
+"file": "level1-q3/p4.py",
+"name": "level1-q3__hunt_A",
 "args": [
-"marsh"
+"seal",
+"mage",
+"0",
+"A",
+"14",
+"hunt",
+"1",
+"0"
 ],
-"sec": 100,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "gear-ui2a"
-}
-},
-{
-"name": "gear-ui2a__youshan",
-"kind": "py",
-"file": "gear-ui2a/ui_d.py",
-"args": [
-"youshan"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "gear-ui2a"
+"KH_JOB": "level1-q3"
 }
 }
 ]
