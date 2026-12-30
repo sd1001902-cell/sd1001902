@@ -11,7 +11,10 @@ async function run(){
   const loot=khEco.get('loot'),drawing=[],sounds=[],skins=[];
   const copy=v=>JSON.parse(JSON.stringify(v)),rows=()=>CH.khCorpses?.rows||[];
   const saved=()=>{const d=JSON.parse(khReadDisk());khCheckImport(d);return d.chars[d.cur]};
-  const button=t=>{const el=$('#pbtns').children.find(b=>b.textContent===t);assert(el,'未找到按钮 '+t);return el.onclick};
+  const panel=()=>$('#ui').children.find(node=>node.className==='khPick'&&!node.hidden);
+  const detail=()=>panel().querySelector('.kpInfo');
+  const entry=k=>panel().querySelector('[data-k="'+k+'"]');
+  const button=t=>{const el=panel()?.querySelector('footer').children.find(b=>b.textContent===t);assert(el,'未找到按钮 '+t);return el.onclick};
   const click=t=>button(t)();
   // 只在独立 VM 中替换协作组入口，整合后也不依赖注册次序。
   const modules={},get=khEco.get;
@@ -27,6 +30,12 @@ async function run(){
   };
   const draw=()=>{drawing.length=0;loot.draw(document.createElement('canvas').getContext('2d'),G);return drawing};
   const tap=(x,y)=>khEcoScene.tap(G,...W2S(x,y));
+  const pickupToggle=()=>{
+    const b=HUD.basic,mode=khMode(G);
+    onDown({type:'pointerdown',pointerType:'touch',pointerId:93,preventDefault:noop,
+      clientX:(b.x+b.w+28)*CSSH/LH,clientY:(b.y+b.h/2)*CSSH/LH});
+    assert.equal(khMode(G),mode);assert(!JOY.on)
+  };
   const field=()=>{G=newField(charStats(CH),CH.fac,177,{zone:'wastes'});view()};
   const at=(mob,dx=50,lv=2,elite=0)=>({k:'kill',mob,x:G.player.x+dx,y:G.player.y,lv,elite});
   const settle=(...events)=>{G.ev.length=0;G.ev.push(...events);metaEvents();G.ev.length=0};
@@ -50,14 +59,17 @@ async function run(){
   assert(body.glow&&body.kind==='normal');assert.equal(body.x,sx);assert.equal(body.y,sy);
   const down=()=>onDown({type:'pointerdown',pointerType:'touch',pointerId:71,preventDefault:noop,
     clientX:sx*CSSH/LH,clientY:sy*CSSH/LH});
-  const other=pack[2];
-  {
-    const x=other.x,y=other.y;other.x=a.x;other.y=a.y;
-    down();assert.equal(G.input.target,other.id);assert.equal(SCREEN,'play');
-    other.x=x;other.y=y;G.input.target=0
-  }
-  down();assert.equal(SCREEN,'pop');assert.equal($('#ptitle').textContent,'战利品');
-  const first=button('拾取');click('稍后');first();assert.equal(rows().length,1);
+  const other=pack[2],pos=[other.x,other.y];
+  other.x=a.x;other.y=a.y;
+  down();assert.equal(G.input.target,other.id);assert.equal(SCREEN,'play');
+  [other.x,other.y]=pos;G.input.target=0;
+  down();assert.equal(SCREEN,'play');assert(live()&&panel());assert.match(panel().innerHTML,/战利品/);
+  const first=button('拾取');panel().querySelector('.kpClose').onclick();first();assert.equal(rows().length,1);
+  assert(!panel()&&live());
+  down();const outside=button('拾取');
+  other.x=a.x;other.y=a.y;
+  down();assert.equal(G.input.target,other.id);assert(!panel());outside();assert.equal(rows().length,1);
+  [other.x,other.y]=pos;G.input.target=0;
   down();click('拾取');first();assert.equal(rows().length,0);
   assert(!draw()[0].glow);assert(!G.pine.trip);
   // 手动击杀、当拍任务和经验、附近批量、远处不领、按钮过期及保存失败回滚。
@@ -73,9 +85,14 @@ async function run(){
   const snapshot=JSON.stringify([ch.gold,ch.bag,ch.khStash,ch.khFinds,ch.khCorpses]);
   assert(tap(far.x,far.y));assert.equal(SCREEN,'play');
   assert(tap(one.x,one.y));assert.equal(skins.length,0);
+  entry('item0').onclick();
+  assert(detail().innerHTML.includes(ITEM[rows()[0].items[0]].n));
+  G.player.x+=115;khEcoScene.tick(G,.3);const farther=button('拾取附近 · 3');
+  assert(!detail().hidden&&detail().innerHTML.includes(ITEM[rows()[0].items[0]].n));
+  G.player.x-=115;khEcoScene.tick(G,.3);farther();assert.equal(rows().length,3);
   const old=button('拾取附近 · 2'),write=localStorage.setItem;
   localStorage.setItem=()=>{throw Error('模拟磁盘已满')};
-  old();assert.match($('#pbody').innerHTML,/保存失败/);
+  old();assert.match(panel().innerHTML,/保存失败/);assert(live());
   assert.equal(snapshot,JSON.stringify([ch.gold,ch.bag,ch.khStash,ch.khFinds,ch.khCorpses]));
   localStorage.setItem=write;old();assert.equal(rows().length,3);
   const retry=button('拾取附近 · 2');retry();retry();
@@ -104,8 +121,21 @@ async function run(){
   }
   corrupt.rows.push(copy(receipt));assert(!loot.valid(corrupt));
   assert(tap(rare.x,rare.y));const pending=button('拾取');
+  // 点开只读说明，不提前获得装备、坐骑或金币。保留原按钮，收起与切换均不暂停。
+  const beforeView=JSON.stringify(ch),rolls=n,viewItem=entry('item0').onclick;
+  assert(detail().hidden);viewItem();
+  assert(!detail().hidden&&detail().innerHTML.includes(khGearInfo(ch,ITEM[receipt.items[0]])));
+  entry('item1').onclick();
+  assert.match(detail().innerHTML,/夜嚎骨哨/);assert.match(detail().innerHTML,/夜半吹响/);
+  assert.match(detail().innerHTML,/暴击/);assert.doesNotMatch(detail().innerHTML,/灰鬃的狼牙/);
+  entry('ride').onclick();assert(detail().innerHTML.includes(KH_MOUNTS.wolf.d));
+  entry('ride').onclick();assert(detail().hidden);
+  entry('gold').onclick();assert(detail().innerHTML.includes(receipt.gold+' 金币'));
+  panel().querySelector('.kpHide').onclick();assert(detail().hidden);
+  viewItem();assert.equal(JSON.stringify(ch),beforeView);assert.equal(n,rolls);assert(live());
   localStorage.setItem=()=>{throw Error('暂时不可写')};
   pending();assert(!ch.khStash&&!ch.khEpic&&!khMountOwned(ch,'wolf'));assert.equal(rows().length,1);
+  viewItem();assert(detail().hidden);assert.match(panel().innerHTML,/保存失败/);
   localStorage.setItem=write;
   G=null;loadGame();resetPlay();pending();
   assert.equal(CH.gold,state.gold+receipt.gold);assert(khMountOwned(CH,'wolf'));
@@ -118,6 +148,8 @@ async function run(){
   field();MRND=()=>.75;
   const oldHero=CH;
   const turn=at('wolf');settle(turn);
+  assert(tap(turn.x,turn.y));const outOfRange=button('拾取');
+  G.player.x-=240;khEcoScene.tick(G,.3);assert(!panel());outOfRange();assert.equal(rows().length,1);G.player.x+=240;
   const coins=CH.gold,orphan=rows()[0],seq=CH.khCorpses.seq;
   const npc=newChar('seal','human','warrior','路人');
   onKill(npc,at('wolf'),false,G);assert(npc.gold>0&&!npc.khCorpses);
@@ -125,7 +157,8 @@ async function run(){
   assert(!loot.tap(G,...W2S(turn.x,turn.y)));pickChar(0);field();
   khEcoScene.tick(G,.3);assert.equal(rows().length,0);assert.equal(CH.gold,coins+orphan.gold);
   assert(!loot.tap(G,...W2S(turn.x,turn.y)));
-  settle(at('wolf'));G.auto=true;khEcoScene.tick(G,.3);
+  settle(at('wolf'));assert(tap(G.player.x+50,G.player.y));assert(panel());G.auto=true;khEcoScene.tick(G,.3);
+  assert(!panel());
   assert.equal(rows().length,0);assert.equal(CH.khCorpses.seq,seq+1);
   const money=CH.gold;
   settle(at('wolf',-90));assert(CH.gold>money&&!rows().length);assert.equal(SCREEN,'play');
@@ -147,6 +180,33 @@ async function run(){
   const stash=CH.khStash?.length||0;
   CH.bag=Array(khBagCap(CH)).fill('w_staff');G.auto=true;settle(at('boar'));
   assert.equal(CH.khStash.length,stash+1);assert.equal(rows().length,0);
+  // 每个角色可单独开启或关闭。沿用旧档默认值时全自动仍会收取。
+  field();khSetMode(0);MRND=()=>0;
+  const unclaimed=at('wolf',52),cash=CH.gold,heldBefore=CH.khStash.length;
+  settle(unclaimed);assert(tap(unclaimed.x,unclaimed.y));const stale=button('拾取');
+  const balance=cash+rows()[0].gold,prior=CH.khCorpses;
+  localStorage.setItem=()=>{throw Error('开关保存失败')};
+  pickupToggle();localStorage.setItem=write;
+  assert.equal(CH.khCorpses,prior);assert.equal(rows().length,1);assert.equal(CH.gold,cash);
+  assert.equal(CH.khStash.length,heldBefore);
+  pickupToggle();stale();assert(!panel());assert(!rows().length);assert.equal(CH.gold,balance);
+  assert.equal(CH.khStash.length,heldBefore+1);assert.equal(saved().khCorpses.auto,true);
+  assert(!loot.valid({...CH.khCorpses,auto:'on'}));
+  settle(at('boar',-60));assert.equal(CH.khStash.length,heldBefore+2);assert(!rows().length);
+  khSetMode(1);settle(at('wolf',90));assert.equal(CH.khStash.length,heldBefore+3);assert(!rows().length);
+  khSetMode(2);pickupToggle();assert.equal(saved().khCorpses.auto,false);
+  const manual=at('wolf',135);settle(manual);khEcoScene.tick(G,.3);
+  assert.equal(rows().length,1);assert(tap(manual.x,manual.y));click('拾取');assert(!rows().length);
+  khSetMode(1);pickupToggle();assert.equal(saved().khCorpses.auto,true);
+  resetPlay();G=null;loadGame();assert.equal(CH.khCorpses.auto,true);assert.equal(SAVE.chars[0].khCorpses.auto,undefined);
+  field();khSetMode(0);settle(at('wolf'));assert(!rows().length);
+  localStorage.setItem=()=>{throw Error('空列表写入失败')};
+  pickupToggle();localStorage.setItem=write;assert.equal(CH.khCorpses.auto,true);
+  HUD.mapBig=true;assert(!loot.switchTap(G,{x:HUD.basic.x+HUD.basic.w+28,y:HUD.basic.y+14}));HUD.mapBig=false;
+  const prefs=CH.khCorpses;
+  delete CH.khCorpses;pickupToggle();assert.equal(saved().khCorpses.auto,true);
+  CH.khCorpses={};pickupToggle();assert.equal(saved().khCorpses.auto,true);
+  CH.khCorpses=prefs;assert(saveGame());
   // 普通本从首领尸体提前打开现有分装，清除旧定时回调；重放 clear 不得再开箱。
   resetPlay();G=newDungeon(charStats(CH),'ruins',184,{auto:false,done:[]});view();
   const boss='badger';
@@ -161,6 +221,6 @@ async function run(){
   assert(!draw().find(b=>b.kind==='boss').glow);assert.equal(CH.dg[boss],1);
   khQueueLoot(boss,false);assert.equal(CH.khLoot.length,1);assert.equal(CH.dg[boss],1);
   assert.equal(CH.khLoot[0],q);
-  console.log('通过 · 南境归属与点选、即时任务、批量、存储失败、读档、满包、剥皮、换图、自动、空对象精英与首领分装');
+  console.log('通过 · 南境归属与点选、即时任务、掉落详情、批量、存储失败、读档、满包、剥皮、换图、自动、独立拾取开关、空对象精英与首领分装');
 }
 sandbox(run).catch(e=>{console.error(e);process.exitCode=1});

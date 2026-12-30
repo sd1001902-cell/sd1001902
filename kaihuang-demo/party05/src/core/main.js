@@ -102,6 +102,7 @@ function khCityQuiet(now){
   return now-PERF.active>=3000;
 }
 function resize() {
+  khEco.get('loot')?.dismiss?.();
   khPaintMode='';
   const vw = window.innerWidth, vh = window.innerHeight;
   // 旋转后旧触点的坐标系已经失效。只松开指针，保留键盘、技能预按和读条。
@@ -161,6 +162,7 @@ function khPressBurst(){
   sfx('click',.6);
 }
 function onDown(e) {
+  khEco.get('loot')?.dismiss?.();
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if(G.raid&&!HUD.mapBig&&khOrderDown(G,p,e))return;
   if(G.raid&&!HUD.mapBig&&khTacticDown(G,p,e))return;
@@ -185,6 +187,7 @@ function onDown(e) {
       khCycleMode();
       return;
     }
+    if(khEco.get('loot')?.switchTap?.(G,p))return;
   }
   if (khMountTap(G,p)) return;
   if (G.kind === 'arena' && arenaDown(p)) return;      // 竞技场：菜单键是认输，药水键不能用（65_arena.js）
@@ -247,6 +250,7 @@ function onUp(e) {
 }
 // 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
 function khReleaseControls(keepMap=false){
+  khEco.get('loot')?.dismiss?.();
   if(G?.khWheel)G.khWheel=null;
   khAim=khAimLock=null;
   // 翻攻略时暂停寻路，返回后仍是刚才选中的地图和路线。blur 传入的是事件对象。
@@ -633,6 +637,7 @@ function khFrame(now) {
   if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } if(drawStart!==null)khSampleCost(performance.now()-drawStart); return }
   try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
   drawHud(CX, G);
+  khEco.get('loot')?.drawSwitch?.(CX,G);
   if(!(khHasAtlas(G)&&HUD.mapBig)){
     if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
     if(G.ydRaid)ydInfo(CX,G);
@@ -726,6 +731,7 @@ function boot() {
     return;
   }
   if(SCREEN==='region'){if(k==='escape'||k==='m')RegionAtlas.close();return}
+  if(k==='escape'&&khEco.get('loot')?.dismiss?.()){e.preventDefault();return}
   if(k==='m'&&live()&&G.kind==='field'){e.preventDefault();Journey.localMap();return}
   if(SCREEN==='world'){if(k==='escape'||k==='m')WorldAtlas.close();return}
   if(khTownField(G)&&live()&&(k in SKEY||k==='8'||k==='tab'))return;

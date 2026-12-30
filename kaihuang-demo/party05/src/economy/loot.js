@@ -17,7 +17,8 @@ khEco.add('loot',(()=>{
     if(data===undefined)return true;
     if(!plain(data))return false;
     if(!Object.keys(data).length)return true;
-    if(!keys(data,['v','seq','rows'])||data.v!==1||!int(data.seq,Number.MAX_SAFE_INTEGER)||
+    if(!keys(data,['v','seq','rows','auto'])||data.v!==1||!int(data.seq,Number.MAX_SAFE_INTEGER)||
+       (Object.hasOwn(data,'auto')&&typeof data.auto!=='boolean')||
        !Array.isArray(data.rows)||data.rows.length>LIMIT)return false;
     let prev=0,mount=false;
     for(const r of data.rows){
@@ -87,6 +88,8 @@ khEco.add('loot',(()=>{
     }
     if(row.ride)khMountGrant(ch,row.ride,info)
   }
+  // 未操作过开关的角色沿用原默认值。选过后只看本人偏好，首领分装仍由战斗模式决定。
+  const automatic=(ch,g)=>ch.khCorpses?.auto??!!g.auto;
   function leave(ch,g,e,row,out){
     if(!ch.khCorpses?.rows)ch.khCorpses={v:1,seq:0,rows:[]};
     const data=ch.khCorpses,s=scene(g),b=trace(g,e);
@@ -96,7 +99,7 @@ khEco.add('loot',(()=>{
     if(g.kind==='field'&&beasts.has(e.mob)){
       b.skin={id:'loot-'+ch.id.slice(0,24)+'-'+row.n,tier:g.ridge?(g.zone?.id==='youshan'?3:4):g.ql?2:1,x:b.x,y:b.y}
     }
-    if(g.auto){
+    if(automatic(ch,g)){
       deliver(ch,row);
       if(b.skin&&khEco.get('gather')?.skin)b.end=s.t+LIFE;
       report([row],true);
@@ -156,7 +159,56 @@ khEco.add('loot',(()=>{
     b.row=null;
     if(!b.skin||!khEco.get('gather')?.skin)b.end=Math.min(b.end,s.t+FADE)
   }
+  function switchReady(g){
+    return g===G&&live()&&CH&&g.state==='play'&&g.player.alive&&HUD.basic&&!HUD.mapBig&&
+      !g.ks&&!g.rideQuest&&!g.pine?.voyage&&!g.pine?.ui?.open()&&!khTownField(g)&&
+      !(g.ridge&&Ridge.Flight.active)&&
+      (g.kind==='field'||g.kind==='dungeon'&&!HUD.meterBox)
+  }
+  // 战斗模式右侧留出独立触区，避开下方的水路、任务和经验提示。
+  const gap=5,width=46;
+  function drawSwitch(c,g){
+    if(!switchReady(g))return;
+    const b=HUD.basic,x=b.x+b.w+gap,mid=x+width/2,y=b.y+b.h/2,on=automatic(CH,g);
+    c.save();
+    rr(c,x+.5,b.y+.5,width-1,b.h-1,6);
+    c.fillStyle=on?'#102d24f5':'#191612f5';c.fill();
+    c.strokeStyle=on?'#75bd99':'#9e845c';c.lineWidth=1;c.stroke();
+    txt(c,'自动拾取',mid,y-2,'600 10px '+FONT,on?'#aeefce':'#ead8b4','center',2);
+    rr(c,mid-15,y,30,11,5.5);
+    c.fillStyle=on?'#398066':'#534b40';c.fill();
+    c.beginPath();c.arc(mid+(on?9:-9),y+5.5,4,0,TAU);
+    c.fillStyle=on?'#ceffe1':'#dbcab0';c.fill();
+    txt(c,on?'开':'关',mid+(on?-5:5),y+9,'600 9px '+FONT,'#fff1d6','center');
+    c.restore()
+  }
+  function switchTap(g,p){
+    if(!switchReady(g))return false;
+    const b=HUD.basic,x=b.x+b.w+gap;
+    if(p.x<x-2||p.x>x+width+2||p.y<b.y-2||p.y>b.y+b.h+2)return false;
+    const ch=CH,prev=ch.khCorpses;
+    if(!current(ch)||!valid(prev))return true;
+    const auto=!automatic(ch,g),rows=auto&&prev?.rows?.length?prev.rows:null;
+    // 开启时连同地上未收的战利品一起保存，写盘失败完整还原。
+    ch.khCorpses=prev?.rows?{...prev,auto}:{v:1,seq:0,rows:[],auto};
+    let ok=false;
+    try{ok=rows?collect(ch,rows):saveGame()}catch{ok=false}
+    if(!ok){
+      if(prev===undefined)delete ch.khCorpses;else ch.khCorpses=prev;
+      toast('保存失败，自动拾取未更改');
+      return true
+    }
+    sfx('click',.65);
+    if(rows){
+      const s=scenes.get(g);
+      if(s)for(const v of s.bodies)if(v.row&&rows.includes(v.row))spent(s,v);
+      report(rows,true)
+    }
+    if(!rows?.some(r=>r.items.length||r.ride))toast(auto?'自动拾取已开启':'自动拾取已关闭 · 点尸体拾取');
+    return true
+  }
   function tick(g,dt){
+    if(panel&&(panel.g!==g||!accessible(g,panel.s,panel.b)))dismiss();
     if(g!==G||!CH)return;
     const s=scenes.get(g),rows=CH.khCorpses?.rows;
     if(!s&&!rows?.length)return;
@@ -166,9 +218,9 @@ khEco.add('loot',(()=>{
     state.next=state.t+.25;
     const bodies=state.bodies,area=zone(g);
     if(rows?.length&&(!state.retry||state.retry<=state.t)){
-      // 只要换图、下潜、超时或切入全自动就收回遗留奖励，不重建可剥标记。
+      // 换图、下潜、超时或开始自动拾取时收回遗留奖励，不重建可剥标记。
       const active=new Set();
-      if(!g.auto)for(const b of bodies)if(b.row&&b.zone===area&&b.end>state.t)active.add(b.row);
+      if(!automatic(CH,g))for(const b of bodies)if(b.row&&b.zone===area&&b.end>state.t)active.add(b.row);
       if(active.size!==rows.length||rows.some(r=>!active.has(r))){
         const due=rows.filter(r=>!active.has(r));
         if(due.length){
@@ -181,6 +233,11 @@ khEco.add('loot',(()=>{
       const b=bodies[i];
       if(b.row&&!CH.khCorpses?.rows?.includes(b.row))spent(state,b);
       if(b.zone!==area||b.end<=state.t&&!b.q)bodies.splice(i,1)
+    }
+    if(panel){
+      const {b,count,failed}=panel;
+      if(!accessible(g,state,b))dismiss();
+      else if(neighbors(g,state,b).length!==count)open(g,state,b,failed,panel.selected)
     }
   }
   // 整箱只在原队列里。触碰首领可以提前进入同一分装流程，保留原来不点也会继续的定时入口。
@@ -207,34 +264,143 @@ khEco.add('loot',(()=>{
   }
   const near=(g,b)=>Math.hypot(g.player.x-b.x,g.player.y-b.y)<=RANGE;
   const skinnable=b=>!b.row&&b.skin&&!!khEco.get('gather')?.skin;
-  let page=0;
-  function open(g,s,b,failed=false){
-    const ch=CH,row=b.row,stamp=++page;
-    const nearby=s.bodies.filter(v=>v.row&&v.zone===b.zone&&near(g,v)&&ch.khCorpses.rows.includes(v.row));
-    const active=()=>stamp===page&&ch===CH&&g===G&&s.owner===ch&&SCREEN==='pop';
-    const close=()=>{
-      page++;PAUSED=false;ACC=0;uiShow('')
-    };
-    const take=batch=>{
-      if(!active()||!batch.every(v=>near(g,v)&&v.row&&ch.khCorpses.rows.includes(v.row)))return;
-      const picks=batch.map(v=>v.row);
-      if(!collect(ch,picks))return open(g,s,b,true);
-      for(const v of batch)spent(s,v);
-      close();report(picks,false)
-    };
-    const lines=row.items.map(id=>'<div style="display:flex;align-items:center;gap:10px;margin:6px 0">'+
-      cvs('data-it="'+id+'"',36)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span></div>').join('');
+  // 小窗在 #ui 内随横竖屏缩放，不进入弹窗场景，也不暂停或接管画布输入。
+  let panel=null;
+  function dismiss(){
+    if(!panel)return false;
+    panel.node.hidden=true;
+    panel.node.remove();
+    panel=null;
+    return true
+  }
+  function accessible(g,s,b){
+    return g===G&&live()&&s.owner===CH&&g.player.alive&&!automatic(CH,g)&&!HUD.mapBig&&
+      b.zone===zone(g)&&b.row&&CH.khCorpses?.rows?.includes(b.row)&&near(g,b)
+  }
+  function neighbors(g,s,b){
+    return s.bodies.filter(v=>v.row&&v.zone===b.zone&&near(g,v)&&CH.khCorpses.rows.includes(v.row))
+  }
+  function position(node,g){
+    // 单人窄屏放在头像下，给中央的角色和任务提示留空。组队时沿队伍栏外沿排。
+    const narrow=LW/2-SAFE.l<394,below=narrow&&g.party.length===1;
+    const edge=g.kind==='dungeon'?128:150;
+    node.style.width=(narrow?174:194)+'px';
+    node.style.left=(SAFE.l+(below?48:edge))+'px';
+    const top=below?HUD.basic.y+HUD.basic.h+6:10;
+    node.style.top=top+'px';
+    node.style.setProperty('--kp-offset',(9-top)+'px');
+    return narrow
+  }
+  const panelStyle=`<style>
+    .khPick{position:absolute;pointer-events:auto;padding:4px 6px 6px;color:#f3ddaa;
+      background:linear-gradient(110deg,#29221afc,#141310f7 65%);border:1px solid #bd975b;
+      border-radius:5px;box-shadow:0 0 0 2px #211911,0 3px 10px #0e080798,inset 0 0 0 2px #100f0d;
+      font-size:13px;text-shadow:0 1px 2px #000}
+    .khPick header,.khPick .kpLine,.khPick footer{display:flex;align-items:center;gap:6px}
+    .khPick header{height:29px;margin:-2px -3px 4px;padding-left:3px;
+      background:linear-gradient(90deg,#54412a99,transparent);border-bottom:1px solid #725839}
+    .khPick header b{font:700 14px var(--serif);color:#ffdf93;white-space:nowrap;letter-spacing:1px}
+    .khPick header span{flex:1;color:#d3bf98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+    .khPick .kpCoin{display:flex;align-items:center;gap:2px;color:#ffd572;font-weight:700;min-height:28px;border-radius:3px}
+    .khPick .kpClose,.khPick .kpHide{flex:none;width:30px;height:30px;font:21px/1 serif;color:#f2dfb9}
+    .khPick .kpLine{width:100%;text-align:left;min-height:31px;margin-top:3px;padding-right:5px;background:linear-gradient(90deg,#060604b8,#09080473);border-radius:3px}
+    .khPick [aria-expanded]:hover,.khPick [aria-expanded="true"]{background-color:#674d2866;box-shadow:inset 0 0 0 1px #e8bd71}
+    .khPick .kpLine canvas{box-sizing:content-box;flex:none;border:1px solid currentColor;border-radius:3px;
+      background:radial-gradient(ellipse at bottom,#4b4233,#0f0e0d);box-shadow:0 0 0 1px #060504}
+    .khPick .kpLine span{font-weight:600;line-height:1.2}
+    .khPick small{margin-left:auto;color:#c2b397;white-space:nowrap;font-size:11px}
+    .khPick footer{margin-top:6px;gap:4px}
+    .khPick footer button{flex:1 0 auto;min-height:31px;font:600 13px var(--serif);color:#fce7b3;
+      border:1px solid #7a6546;border-radius:3px;background:linear-gradient(#403529,#211c15);box-shadow:inset 0 1px #ffffff15}
+    .khPick footer button:last-child{border-color:#c5995b;background:linear-gradient(#8c3727,#571e16)}
+    .khPick button:hover{filter:brightness(1.22)}
+    .khPick button:active{transform:translateY(1px)}
+    .khPick .kpNote{font-size:12px;margin-top:4px;color:#ffc483}
+    .khPick .kpInfo{position:absolute;left:calc(100% + 8px);top:var(--kp-offset);width:222px;max-height:150px;
+      overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:6px 10px;color:#eee6d6;
+      background:linear-gradient(135deg,#27221cfb,#100f0dfc 70%);border:1px solid #c39d61;border-radius:5px;
+      box-shadow:0 0 0 2px #211911,0 3px 10px #0e080798,inset 0 0 0 2px #100f0d}
+    .khPick .kpHide{position:absolute;top:1px;right:1px}
+    .khPick .khFHeading{padding:0 24px 3px 0;margin-bottom:2px}
+    .khPick .khFHeading b{font-size:15px;line-height:1.2}
+    .khPick .khFType,.khPick .khFSource,.khPick .khFLore{line-height:1.38}
+    .khPick .khFType{margin-bottom:1px}
+    .khPick .khFMain{line-height:1.4}
+    .khPick .khFSource{margin-top:2px}
+    .khPick .khFLore{color:#e6c585}
+  </style>`;
+  function rideInfo(id){
+    const m=KH_MOUNTS[id];
+    return '<div class="khFHeading"><b>'+esc(m.n)+'</b><small>坐骑</small></div>'+
+      '<div class="khFMain">在坐骑页选用，脱战后加速。<br><span class="ok">野外 +60%　副本 +35%</span></div>'+
+      '<div class="khFSource">掉落　'+esc(m.source)+'</div><div class="khFLore">'+esc(m.d)+'</div>'
+  }
+  function open(g,s,b,failed=false,selected=''){
+    dismiss();
+    if(!accessible(g,s,b))return;
+    const ch=CH,row=b.row,nearby=neighbors(g,s,b),node=document.createElement('section');
+    node.className='khPick';
+    node.setAttribute('aria-label','战利品');
+    const compact=position(node,g)&&(row.items.length||row.ride);
+    // 详情只在点选时读取，装备与背包共用说明，不触发入包、分配或掷点。
+    const choices=new Map();
+    function entry(key,cls,html,describe){
+      choices.set(key,describe);
+      return '<button type="button" data-k="'+key+'" class="'+cls+'" aria-controls="kpInfo" aria-expanded="false">'+html+'</button>'
+    }
+    const lines=row.items.map((id,i)=>{
+      const it=ITEM[id];
+      return entry('item'+i,'kpLine q'+it.q,cvs('data-it="'+id+'"',28)+itName(id)+'<small>装等 '+it.il+'</small>',()=>khGearInfo(ch,it))
+    }).join('');
+    const ride=row.ride?entry('ride','kpLine gold',cvs('data-kp-ride',28)+'<span>'+esc(KH_MOUNTS[row.ride].n)+'</span><small>坐骑</small>',()=>rideInfo(row.ride)):'';
     const hold=ch.bag.length+row.items.length>khBagCap(ch);
-    const label=b.kind==='elite'?'精英 · ':'';
-    const html='<div class="note"><b class="gold">'+label+esc(title(row.mob))+'</b>'+
-      '<span style="float:right;color:#ffe3a3">'+row.gold+' 金币</span>'+lines+
-      (row.ride?'<p class="gold">坐骑 · '+esc(KH_MOUNTS[row.ride].n)+'</p>':'')+'</div>'+
-      (failed?'<div class="bad">保存失败，战利品还在。请腾出空间后重试。</div>':
-        '<div class="dim">'+(hold?'背包已满，多出的装备转入待领取。':'离开地图时自动收取遗漏的战利品。')+
-        (b.skin&&khEco.get('gather')?.skin?' 拾取后再点野兽可尝试剥皮。':'')+'</div>');
-    const buttons=[{t:'稍后',fn:()=>{if(active())close()}},{t:'拾取',big:nearby.length===1,fn:()=>take([b])}];
-    if(nearby.length>1)buttons.push({t:'拾取附近 · '+nearby.length,big:true,fn:()=>take(nearby)});
-    PAUSED=true;popup('战利品',html,buttons)
+    const hint=failed?'保存失败，腾出空间后重试':hold?'满包物品将转入待领取':'';
+    const gold=entry('gold',compact?'kpCoin':'kpLine gold',compact?row.gold+cvs('data-ui="gold" aria-label="金币"',17):
+      cvs('data-ui="gold"',28)+'<span>'+row.gold+' 金币</span>',()=>
+      '<div class="khFHeading"><b>'+row.gold+' 金币</b><small>货币</small></div>'+
+      '<div>拾取后直接入账，不占背包格子。</div><div class="khFSource">已有　'+ch.gold+' 金币</div>');
+    node.innerHTML=panelStyle+'<header>'+(compact?'':cvs('data-ui="bag"',21))+'<b>战利品</b><span>'+esc(title(row.mob))+'</span>'+(compact?gold:'')+
+      '<button type="button" class="kpClose" aria-label="关闭战利品">×</button></header>'+
+      (compact?'':gold)+lines+ride+
+      (hint?'<div class="kpNote" role="status">'+hint+'</div>':'')+'<footer></footer>'+
+      '<aside class="kpInfo" id="kpInfo" aria-live="polite" hidden></aside>';
+    const active=()=>panel?.node===node&&b.row===row&&accessible(g,s,b);
+    node.querySelector('.kpClose').onclick=()=>{if(panel?.node===node)dismiss()};
+    const info=node.querySelector('.kpInfo'),choice=k=>node.querySelector('[data-k="'+k+'"]');
+    info.hidden=true;
+    function inspect(key){
+      if(!active())return;
+      if(panel.selected)choice(panel.selected).setAttribute('aria-expanded','false');
+      panel.selected=panel.selected===key?'':key;
+      info.hidden=!panel.selected;
+      if(info.hidden)return;
+      choice(key).setAttribute('aria-expanded','true');
+      info.innerHTML='<button type="button" class="kpHide" aria-label="关闭说明">×</button>'+choices.get(key)();
+      info.scrollTop=0;
+      node.querySelector('.kpHide').onclick=()=>inspect('')
+    }
+    for(const key of choices.keys())choice(key).onclick=()=>inspect(key);
+    const add=(text,all)=>{
+      const btn=document.createElement('button');
+      btn.textContent=text;
+      btn.onclick=()=>{
+        if(!active())return;
+        const batch=all?neighbors(g,s,b):[b],picks=batch.map(v=>v.row);
+        if(!collect(ch,picks))return open(g,s,b,true);
+        for(const v of batch)spent(s,v);
+        dismiss();report(picks,false)
+      };
+      node.querySelector('footer').appendChild(btn)
+    };
+    add('拾取',false);
+    if(nearby.length>1)add('拾取附近 · '+nearby.length,true);
+    paintIcons(node);
+    for(const cv of node.querySelectorAll('canvas[data-kp-ride]')){
+      khMountPortrait(cv.getContext('2d'),row.ride,cv.width/2,cv.height/2,cv.width*.95,0)
+    }
+    $('#ui').appendChild(node);
+    panel={node,g,s,b,failed,count:nearby.length,selected:''};
+    if(selected)inspect(selected)
   }
   function tap(g,x,y){
     const s=scenes.get(g);
@@ -295,5 +461,5 @@ khEco.add('loot',(()=>{
       c.restore()
     }
   }
-  return {valid,begin,leave,trace,link,unlink,recover,draw,tap,tick}
+  return {valid,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap}
 })());
