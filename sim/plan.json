@@ -1,5 +1,5 @@
 {
-"title": "全面测试 mobs-rnb,field2-7b",
+"title": "全面测试 social-u2a,social-u2b",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,149 +8,142 @@
 },
 "tasks": [
 {
-"name": "mobs-rnb__nt_rider",
+"name": "social-u2a__bonds",
 "kind": "py",
-"file": "mobs-rnb/boss.py",
+"file": "social-u2a/s.py",
 "args": [
-"night",
-"nt_rider",
-"1",
-"150"
+"bonds",
+844,
+390
 ],
-"sec": 140,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rnb"
+"KH_JOB": "social-u2a"
 }
 },
 {
-"name": "mobs-rnb__nt_siren",
+"name": "social-u2a__meet",
 "kind": "py",
-"file": "mobs-rnb/boss.py",
+"file": "social-u2a/s.py",
 "args": [
-"night",
-"nt_siren",
-"1",
-"150"
+"meet",
+844,
+390
 ],
-"sec": 140,
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rnb"
+"KH_JOB": "social-u2a"
 }
 },
 {
-"name": "mobs-rnb__nt_king",
+"name": "social-u2a__crew",
 "kind": "py",
-"file": "mobs-rnb/boss.py",
+"file": "social-u2a/s.py",
 "args": [
-"night",
-"nt_king",
-"1",
-"150"
+"crew",
+844,
+390
 ],
-"sec": 140,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rnb"
+"KH_JOB": "social-u2a"
 }
 },
 {
-"name": "mobs-rnb__nt_dragon",
+"name": "social-u2a__mailcity",
 "kind": "py",
-"file": "mobs-rnb/boss.py",
+"file": "social-u2a/s.py",
 "args": [
-"night",
-"nt_dragon",
-"1",
-"150"
+"mailcity",
+844,
+390
 ],
-"sec": 140,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-rnb"
+"KH_JOB": "social-u2a"
 }
 },
 {
-"name": "field2-7b__a",
+"name": "social-u2b__off30",
 "kind": "py",
-"file": "field2-7b/t2.py",
+"file": "social-u2b/s.py",
 "args": [
-"a",
-"mage"
-],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "field2-7b"
-}
-},
-{
-"name": "field2-7b__b1",
-"kind": "py",
-"file": "field2-7b/t2.py",
-"args": [
-"b1"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "field2-7b"
-}
-},
-{
-"name": "field2-7b__b2",
-"kind": "py",
-"file": "field2-7b/t2.py",
-"args": [
-"b2"
+"off",
+844,
+390,
+"seal",
+"off30"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-7b"
+"KH_JOB": "social-u2b"
 }
 },
 {
-"name": "field2-7b__c_mage",
+"name": "social-u2b__off1",
 "kind": "py",
-"file": "field2-7b/t2.py",
+"file": "social-u2b/s.py",
 "args": [
-"c",
-"mage"
+"off",
+844,
+390,
+"star",
+"off1"
 ],
-"sec": 50,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-7b"
+"KH_JOB": "social-u2b"
 }
 },
 {
-"name": "field2-7b__c_warrior",
+"name": "social-u2b__small667",
 "kind": "py",
-"file": "field2-7b/t2.py",
+"file": "social-u2b/s.py",
 "args": [
-"c",
-"warrior"
+"small",
+667,
+375
 ],
-"sec": 50,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-7b"
+"KH_JOB": "social-u2b"
 }
 },
 {
-"name": "field2-7b__d",
+"name": "social-u2b__small932",
 "kind": "py",
-"file": "field2-7b/t2.py",
+"file": "social-u2b/s.py",
 "args": [
-"d",
-"mage"
+"small",
+932,
+430
 ],
-"sec": 70,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-7b"
+"KH_JOB": "social-u2b"
+}
+},
+{
+"name": "social-u2b__small1180",
+"kind": "py",
+"file": "social-u2b/s.py",
+"args": [
+"small",
+1180,
+820
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "social-u2b"
 }
 }
 ]
