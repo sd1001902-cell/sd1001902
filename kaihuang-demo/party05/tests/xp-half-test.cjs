@@ -121,9 +121,11 @@ async function main(old){
   onLevelUp=()=>{};feed=()=>{};
   for(const lv of [8,9])near(run('ruins',lv)/total(1,10),.12,.01,'星陨遗迹 '+lv+' 级');
   assert.equal(run('ruins',10),12*165);assert(run('ruins',10)<xpNeed(10)*.4);assert(run('ruins',13)<=12*83);assert(run('ruins',15)<=12*17);assert.equal(run('ruins',LV_CAP),0);
-  for(const [id,lv,a] of [['xiong',18,10],['xuangong',26,20],['liubo',34,30],['tiangui',38,30]]){
-    assert.equal(run(id,lv),50*mobXp(DUNGEON[id].lv,lv));const k=run(id,lv)/total(a,a+10);assert(k>.07&&k<.17,id+' '+k)
+  for(const [id,lv,a] of [['xiong',18,10],['xiong',19,10],['xuangong',26,20],['xuangong',29,20],['liubo',34,30],['liubo',39,30],['tiangui',38,30]]){
+    const L=DUNGEON[id].lv;assert.equal(run(id,lv),50*mobXp(L,L));const k=run(id,lv)/total(a,a+10);assert(k>.07&&k<.17,id+' '+k)
   }
+
+  assert(run('xiong',23)<=50*143);assert(run('xuangong',30)<=50*179);      // 出了本章就衰减，不能拿来刷
 
   // 九、打通一趟记一次据点任务
   {
