@@ -1,5 +1,5 @@
 'use strict';
-// node tests/posts-south.cjs [index.html] [map|old|well|seal|star|all] [职业]
+// node tests/posts-south.cjs [index.html] [map|old|revive|walk|well|seal|star|all] [职业，walk 时是点数]
 // 第一章据点任务，不开画面跑完全程：建角色 → 接 → 打 → 采 → 交 → 换据点 → 到遗迹门前。再测旧档进图对号入座。
 // 真战斗时钟、真寻路、真掉落。窗口一律点大按钮，相当于玩家只点任务栏。
 const {run}=require('./posts-lib.cjs')(process.argv[2]);
@@ -174,9 +174,65 @@ function well(){
     return '井下两件小事通过'
   })
 }
+/* 倒下复活：全自动一秒后自己接着去当前目标，手动和基础自动原地不动。每一轮的每件事都试，做完该交的也试。 */
+function revive(){
+  boot();SND_ON=false;FDT=TICK;popup=()=>{};
+  const step=sec=>{for(let i=0;i<sec/TICK;i++){const g=G;NOW+=TICK;tickG(g);metaEvents();g.ev.length=0;if(!(g.tick%6))slowTick();if(g.pine?.pendingExit)PineField.finishRoute(g.pine)}};
+  let n=0;
+  for(const fac of ['seal','star'])KhPosts.chain('south',newChar(fac,FAC[fac].races[0],'warrior','甲')).forEach((P,i)=>P.waves.forEach((w,k)=>[...w.jobs,null].forEach(j=>{
+    if(j?.k==='dungeon'||fac==='star'&&P.zone==='waste')return;
+    for(const mode of j===w.jobs[0]?[2,1,0]:[2]){
+      Math.random=MRND=mkRng(31+n);SAVE.chars.length=0;
+      const ch=newChar(fac,FAC[fac].races[0],'warrior','复活');ch.lv=[2,4,6,8,9][i];equipBest(ch);eachSkillBar(ch,lvLearn);assert(addChar(ch));CH=ch;KhPosts.state('south',ch);
+      ch.posts.south={i,w:k,on:1,n:Object.fromEntries(w.jobs.filter(q=>q!==j).map(q=>[q.id,q.n||1]))};
+      South.enter(P.zone);khSetMode(mode);
+      const d=G.pine,p=G.player;p.hp=0;kill(G,p,null);
+      for(let q=0;!p.alive&&q<20;q++)step(.5);
+      assert(p.alive,'没复活');
+      const at={x:d.p.x,y:d.p.y},far=dDist(at,d.quest.target().at),tag=P.id+' '+(j?.id||'去交');
+      step(1.6);
+      if(mode!==2){assert(!d.trip&&dDist(d.p,at)<2,tag+' 不是全自动却自己走了');step(4);assert(dDist(d.p,at)<2,tag+' 自己走了')}
+      else if(far>60){assert(d.trip,tag+' 复活后没动身');step(3);assert(dDist(d.p,at)>60,tag+' 走不起来 '+dDist(d.p,at))}
+      n++;South.leave();G=null
+    }
+  })));
+  return '复活后接着走 '+n+' 种情形通过'
+}
+/* 带路：每张图随机抽可站的点，轮流去据点的人、怪窝、采集点、精英和探路点，真走一趟，要走到跟前。 */
+function walk(count){
+  boot();SND_ON=false;FDT=TICK;const out=[];
+  for(const [fac,z] of [['seal','pine'],['star','peach'],['seal','waste']]){
+    const rnd=mkRng(97);Math.random=MRND=mkRng(5);SAVE.chars.length=0;
+    let talked=0;popup=(t,b,btns)=>{talked++;(btns.find(q=>q.t==='稍后'||q.t==='关闭')||btns[0]).fn()};
+    const ch=newChar(fac,FAC[fac].races[0],'warrior','带路');ch.lv=8;assert(addChar(ch));CH=ch;KhPosts.state('south',ch);South.enter(z);khSetMode(1);
+    const d=G.pine,M=DT.maps[z],goals=[];
+    KhPosts.chain('south',ch).forEach((P,i)=>{if(P.zone===z)P.waves.forEach((w,k)=>{if(!k)goals.push({i,w:0,on:0,n:{},kind:'npc'});for(const j of w.jobs)if(j.k!=='dungeon')goals.push({i,w:k,on:1,n:{},at:j.id,kind:j.k})})});
+    let far=0,secs=0;
+    for(let q=0;q<count;q++){
+      let x,y;do{x=rnd()*M.w;y=rnd()*M.h}while(!DT.free(z,x,y));
+      const {kind,...want}=goals[q%goals.length];
+      G.player.alive=true;G.player.hp=G.player.hpMax;G.player.x=G.player.px=x*d.K;G.player.y=G.player.py=y*d.KY;PineField.sync(G);d.stop();
+      for(const u of G.units)if(u.team===1&&u.combat)mobReset(G,u);
+      ch.posts.south={...want,n:{}};talked=0;d.quest.refresh();
+      const t=d.quest.target(),tag=z+' '+[x|0,y|0]+' → '+(want.at||kind),from=dDist(d.p,t.at);far=Math.max(far,from);
+      KhPosts.here().go();
+      let k=0;for(;k<90/TICK&&d.trip;k++){const g=G;NOW+=TICK;tickG(g);g.ev.length=0}
+      secs+=k*TICK;
+      assert(!d.trip,tag+' 走了一分半还没到');
+      const seen=kind==='look'&&KhPosts.view('south',ch).jobs.find(j=>j.id===want.at)?.ok;      // 探路走到就算，目标已经换成下一项
+      const gap=kind==='npc'||seen?0:dDist(d.p,d.quest.target().at);
+      if(kind==='npc')assert(talked,tag+' 到了没开口');
+      else assert(gap<({kill:75,boss:75,pick:14,look:24}[kind]),tag+' 没走到 差 '+Math.round(gap));
+    }
+    out.push(M.n+' '+count+' 个点都走到了，最远 '+Math.round(far)+'，平均 '+Math.round(secs/count)+' 秒');South.leave();G=null
+  }
+  return out.join('\n')
+}
 (async()=>{
   if(what==='all'||what==='map')console.table(run(map));
   if(what==='all'||what==='old')console.log(run(old).join('\n'));
+  if(what==='all'||what==='revive')console.log(run(revive));
+  if(what==='all'||what==='walk')console.log(run(walk,what==='walk'?+(process.argv[4]||500):40));
   if(what==='all'||what==='well')console.log(await run(well));
   for(const fac of ['seal','star'])if(what==='all'||what===fac){
     const r=await run(chapter,{fac,cls,seed:+(process.argv[5]||5019)});

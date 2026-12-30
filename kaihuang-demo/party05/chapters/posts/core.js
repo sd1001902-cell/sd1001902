@@ -41,7 +41,9 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
+    // 等级已经到顶：没接的不再催；接了副本任务却一趟没打的，也直接指去下一章。
+    const gate=post&&post.waves[s.w].jobs.every(j=>j.k==='dungeon');
+    if(!post||past&&(s.on?gate&&!Object.values(s.n).some(n=>n>0):s.w===0||gate))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
     const wave=post.waves[s.w];
     const jobs=wave.jobs.map(j=>{
       const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;

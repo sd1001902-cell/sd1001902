@@ -114,7 +114,7 @@ const PineField=(()=>{
    d.fight.field(dt);
    // 沿用原版野外死亡、重生时钟及恢复量。怪物复刷新点由本村维护。
    fieldTick(g,dt);
-   if(d.waitRevive&&p.alive){d.fight.revived?.();d.waitRevive=false;p.mx=p.my=0;sync(g)}
+   if(d.waitRevive&&p.alive){d.quest.revived();d.waitRevive=false;p.mx=p.my=0;sync(g)}
    if(p.alive){
      if(d.trip&&(!g.auto||!d.fight.battle())&&d.road[d.roadIdx]&&!p.stun&&!hasBuff(p,'root')){
        if(Math.hypot(d.p.x-ox,d.p.y-oy)>.0001)d.arriveIn=0;

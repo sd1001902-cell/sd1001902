@@ -114,21 +114,16 @@ async function suite(){
   assert.equal(CH.khStash.length,eq+grants);loot.recover(CH);assert.equal(CH.khStash.length,eq+grants);
   assert(khEco.tx(CH,d=>p.change(d,result,4-count())));CH.khCorpses.auto=true;
   assert.throws(()=>khCheckImport(atLimit));delete copy.khCorpses.rows[1].plan;khCheckImport(atLimit);
-  // 真正的伏雷原支线。引开演员、伪造身份和重复派发均不能抽第二次。
+  // 涿鹿最后一个据点的雷兕。伪造身份和重复派发均不能抽第二次。
   MRND=mkRng(544);result=top;CH.bag=[];
   resetPlay();assert(await Ridge.QL.enter('zhuolu'));
-  const {Journey:J,QL:L}=Ridge;
-  const begin=(main,key)=>{
-    J.track('');L.state.main=main;L.state.journey.parts={};L.setup('g17');khSetMode(0);
-    if(key)assert(J.track(key));
-    const t=J.target();L.setup(t.id,t);L.status();assert(J.activate())
-  };
+  const list=KhPosts.chain('zhuolu',CH),step=list.findIndex(p=>p.waves.some(w=>w.jobs.some(j=>j.mob==='leisi')));
+  const w=list[step].waves.findIndex(w=>w.jobs.some(j=>j.mob==='leisi')),job=list[step].waves[w].jobs.find(j=>j.mob==='leisi');
+  const lv=CH.lv;CH.lv=39;CH.posts={v:1,zhuolu:{i:step,w,on:1,n:{}}};
+  Ridge.QL.setup('g17',Ridge.QL.smooth(...job.at));khSetMode(0);
+  for(let k=0;k<30&&!G.units.some(u=>u.postJob===job.id);k++){NOW+=TICK;tickG(G);G.ev.length=0}
+  const beast=G.units.find(u=>u.postJob===job.id);assert(beast?.alive&&beast.mob==='leisi','接了任务雷兕没出来');
   const offset=rolls.length;
-  begin(37);$('#answer').onclick();
-  const actor=G.units.find(u=>u.journeyActor);assert(actor?.mob==='leisi');
-  dealDmg(G,G.player,actor,1e7,{phys:1});metaEvents();G.ev.length=0;
-  assert(actor.alive);assert.equal(rolls.length,offset);
-  begin(39,'g09');const beast=G.byId[G.player.target];assert.equal(beast.mob,'leisi');
   const kills=CH.kills;settle({...at('leisi'),ridgeVictim:beast.id});
   assert.equal(rolls.length,offset);assert.equal(CH.kills,kills);
   dealDmg(G,G.player,beast,1e7,{phys:1,melee:1,khFrom:'auto'});assert(!beast.alive);
@@ -136,6 +131,7 @@ async function suite(){
   metaEvents();G.ev.length=0;settle({...dead});
   assert.equal(rolls.length,offset+1);assert.deepEqual(rolls.at(-1),[4,'world']);
   assert.equal(count(saved(),result),1);assert.equal(CH.kills,kills+1);
+  assert.equal(CH.posts.zhuolu.n[job.id],1,'打倒雷兕没记进据点任务');CH.lv=lv;
   // 分装沿用周锁和角色的原队列。旧箱不抽，失败重试只提交原结果。
   resetPlay();MRND=mkRng(177);
   let buttons=[],html='',done=0;

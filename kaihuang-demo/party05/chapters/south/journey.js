@@ -20,7 +20,7 @@ function dGoal(d,zone,at){
  return dFocus(d.zone,dPortal(d.zone,zone));
 }
 function dNew(ch,host){
- const v=ch.fac==='seal'?'pine':'peach',s=ch.southV1||(ch.southV1={story:{settled:1},mode:1,seconds:0,visits:{},pins:{},notes:[]});
+ const v=ch.fac==='seal'?'pine':'peach',s=ch.southV1||(ch.southV1={story:{},mode:1,seconds:0,visits:{},pins:{},notes:[]});
  if(!s.story||typeof s.story!=='object')s.story={};
  southSettle(ch);
  if(s.zone==='hollow'&&!Hollow.unlocked(ch)){

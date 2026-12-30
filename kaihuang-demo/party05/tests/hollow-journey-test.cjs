@@ -5,7 +5,7 @@ async function suite({fac}){
   boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
   localStorage.setItem('kh_party05_tut_field','1');
   const ch=newChar(fac,FAC[fac].races[0],'warrior','照井试行');assert(addChar(ch));
-  ch.lv=8;ch.xp=0;
+  ch.lv=6;ch.xp=0;
   const step=()=>{NOW+=TICK;tickG(G);metaEvents();drainEvents(G);G.ev.length=0};
   const locate=(zone,at)=>{South.enter(zone,at);assert.equal(G.pine.zone,zone);return G.pine};
   const actions=()=>G.pine.controls();
@@ -15,20 +15,20 @@ async function suite({fac}){
   };
   popup=(_title,_body,choices)=>choices[0].fn();
   let d=locate('waste',Hollow.rim());
-  const s=d.state.story;
-  s.i=11;assert(!actions().some(a=>a.id==='descend'));
-  s.i=12;s.part=0;const xp=ch.xp,before=ch.gold;
+  // 井口只看等级：6 级没有按键，7 级可以下。
+  assert(!actions().some(a=>a.id==='descend'));
+  ch.lv=8;const xp=ch.xp,before=ch.gold,posts=JSON.stringify(KhPosts.state('south',ch));
   assert.deepEqual([...DORDER],['bell','pine','waste','peach','sun']);
-  assert(actions().some(a=>a.id==='descend'),'双晶后井沿应可下去');
+  assert(actions().some(a=>a.id==='descend'),'7 级后井沿应可下去');
   const oldBattle=d.fight.battle,st=d.fight.info;
   d.fight.battle=()=>true;d.fight.info=()=>({...st(),battle:true});
   assert(!actions().some(a=>a.id==='descend'));d.fight.info=st;d.fight.battle=oldBattle;
-  await act('descend');assert.equal(d.zone,'hollow');assert.equal(s.i,12);
+  await act('descend');assert.equal(d.zone,'hollow');
   assert(!DT.free('hollow',775,550));assert(!d.trip);
   const h=d.state.hollow,pts=DT.maps.hollow.points;
   for(let i=0;i<12;i++)step();
   Journey.localMap();assert.equal(SCREEN,'region');RegionAtlas.close();
-  assert(d.story.log().length>0);assert(d.ui.questHTML().includes('照井台'));
+  assert.equal(d.quest.goals().length,2);assert(d.ui.questHTML().includes(d.quest.goals()[0].title));
   const visit=p=>{d=locate('hollow',p);assert(DT.free(d.zone,d.p.x,d.p.y))};
   const hike=at=>{
     const target=typeof at==='string'?pts[at]:at;
@@ -63,18 +63,25 @@ async function suite({fac}){
   assert(Journey.previous().includes('倒悬星河'));await Journey.warp('resume');d=G.pine;
   assert.equal(d.zone,'hollow');assert(dDist(d.p,last)<1);
   visit(pts.well);await act('ascend');assert.equal(d.zone,'waste');
-  assert(dDist(d.p,Hollow.rim())<15);assert.equal(s.i,12);assert.equal(ch.xp,xp);assert.equal(ch.gold,before);
+  assert(dDist(d.p,Hollow.rim())<15);assert.equal(ch.xp,xp);assert.equal(ch.gold,before);
   assert.equal(ch.southV1.hollow.boat,1);
-  s.i=21;await act('descend');assert.equal(d.zone,'hollow');
-  assert.equal(d.state.hollow.bridge,1);assert(d.story.info().title);await act('ascend');
-  assert.equal(s.i,21);assert.equal(d.zone,'waste');assert.equal(ch.xp,xp);
+  await act('descend');assert.equal(d.zone,'hollow');
+  assert.equal(d.state.hollow.bridge,1);assert(d.quest.info().title);await act('ascend');
+  // 下井一趟，地面上的据点任务原样不动。
+  assert.equal(JSON.stringify(KhPosts.state('south',ch)),posts);assert.equal(d.zone,'waste');assert.equal(ch.xp,xp);
+  // 井下的小事做完当场结算，只发一次，重进、重下都不再发。
+  await act('descend');visit(pts.port);const purse=ch.gold;await act('gift');
+  for(let i=0;i<6;i++)step();assert(ch.gold>purse&&d.quest.goals().find(q=>q.id==='fishLamp').done,'放回银鱼小船没有结算');
+  const paid=[ch.gold,ch.xp,ch.lv].join();visit(pts.bay);visit(pts.port);for(let i=0;i<30;i++)step();
+  assert(!actions().some(a=>a.id==='gift'));assert.equal([ch.gold,ch.xp,ch.lv].join(),paid);
+  visit(pts.well);await act('ascend');
   ch.mounts={horse:true};ch.khSaddle='horse';ch.khMounted=1;ch.lv=10;
   d=locate('waste',Hollow.rim());assert(G.khRide,'地面坐骑丢失');
   await act('descend');assert.equal(d.zone,'hollow');assert(!G.khRide,'井下应步行');
   await act('ascend');assert(G.khRide,'回地面应恢复坐骑');
   toTitle();
   const stranger=newChar(fac,FAC[fac].races[0],'hunter','第二个旅人');assert(addChar(stranger));
-  d=locate('waste',Hollow.rim());d.state.story.i=12;await act('descend');
+  d=locate('waste',Hollow.rim());stranger.lv=8;await act('descend');
   assert(!d.state.hollow.bridge&&!d.state.hollow.boat&&!DT.free('hollow',762,472),'另一名角色继承了旧桥');
   assert.equal(ch.southV1.hollow.bridge,1);
   assert(!KH_FAULT.open);console.log(fac,'井沿、双层、地图、骨桥、灯船、主城续行和旧进度正常');

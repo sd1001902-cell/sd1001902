@@ -42,7 +42,7 @@ node tests/live-youdu-browser.cjs index.html --trek --alt
 node tests/live-youdu-upgrade.cjs <旧版05目录>
 ```
 
-地形回归需要 `@napi-rs/canvas` 和 `pngjs`。浏览器专项需要 `playwright`，使用独立的本地临时角色。安装 Edge 时可设置 `KH_BROWSER_CHANNEL=msedge`。仍可单跑 `node tests/zhuolu-escort-test.cjs index.html` 和 `node tests/star-scenes-browser.cjs index.html` 复查护鹿任务和南境实际画面。
+地形回归需要 `@napi-rs/canvas` 和 `pngjs`。浏览器专项需要 `playwright`，使用独立的本地临时角色。安装 Edge 时可设置 `KH_BROWSER_CHANNEL=msedge`。仍可单跑 `node tests/star-scenes-browser.cjs index.html` 复查南境实际画面。
 
 ## 主城、区域地图与世界传送
 

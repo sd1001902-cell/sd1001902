@@ -57,9 +57,15 @@ async function run(){
    assert.equal(ok,succeed);assert.equal(i,2)
  }
  assert(await Ridge.QL.enter('youshan'));CH.bag=Array(khBagCap(CH)).fill(id);
- const prev=CH.gold;
- Ridge.QL.done({key:'m03',title:'测试'});Ridge.QL.done({key:'m03',title:'测试'});
- assert.equal(CH.gold,prev+52);assert.equal(CH.khStash.length,gear+1);
+ // 满包时交据点任务：窗口走正式入口，装备进待领取，金币只给一次。
+ const lv=CH.lv,road=KhPosts.chain('youshan',CH),i=road.findIndex(p=>p.waves[0].gift?.gear);assert(i>=0);
+ CH.lv=road[i].lv[0];CH.posts={v:1,youshan:{i,w:0,on:1,n:Object.fromEntries(road[i].waves[0].jobs.map(j=>[j.id,j.n||1]))}};
+ const prev=CH.gold,due=KhPosts.prize(KhPosts.view('youshan',CH),CH),page=KhPlate.page;let btns=[];
+ assert(ITEM[due.item]&&due.gold>0);assert.equal(KhPosts.view('youshan',CH).phase,'turnin');
+ KhPlate.page=(t,p,html,b)=>{btns=b};
+ KhPosts.talk(KhPosts.here());const hand=btns.find(b=>b.big);assert.equal(hand.t,'交任务');hand.fn();hand.fn();
+ KhPlate.page=page;PAUSED=false;CH.lv=lv;
+ assert.equal(CH.gold,prev+due.gold);assert.equal(CH.khStash.length,gear+1);
  assert.equal(khQuestStore(CH,id,'青岚泽'),'full');assert.equal(CH.khStash.length,gear+2);
  const j=khJournalPlaces().byBoss;
  for(const boss of ['panmu','baisuo','zhenyuan','baishou','wulie','fengjun','e_shukui','e_heyu','e_mafu']){
@@ -67,7 +73,9 @@ async function run(){
    assert(khJournalLoot(CH,j[boss]).rows.some(r=>r.id===khFieldPrize(boss,CH.cls)),boss)
  }
  assert.equal(j.e_shukui.n,'灰耳');assert.equal(j.e_mafu.n,'雷兕');
- assert(await Ridge.QL.enter('zhuolu'));assert(G.units.some(m=>m.mob==='e_heyu'&&m.lv===35));
+ // 游荡的精英要走近了才放出来。
+ assert(await Ridge.QL.enter('zhuolu'));Ridge.QL.setup('g11',Ridge.QL.smooth('g11',1300,256));
+ assert(G.units.some(m=>m.mob==='e_heyu'&&m.elite&&m.lv>=30&&m.lv<=CH.lv+1),'黑风河的精英没出来');
  console.log('通过 · 跨章历史已交、未达标、应补奖励、重复读档、实物恢复、旧号鹿、断网取消和重试、满包、旧装备与精英来源');
 }
 const marker='/* party05-end */';
