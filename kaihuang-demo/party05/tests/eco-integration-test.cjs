@@ -37,10 +37,10 @@ sandbox(async function check(){
    }
    assert(list.length>0,zone+' 缺少采集物');
    if(zone==='zhuolu'){
-     assert.equal(list.length,32);
+     assert.equal(list.length,44);
      for(const skill of ['mine','wood','herb','fish']){
        const levels=[1,2,3,4].map(t=>list.filter(p=>p.skill===skill&&p.tier===t).length);
-       assert.equal(levels.join(','),'1,2,2,3','涿鹿四档 '+skill)
+       assert.equal(levels.join(','),'1,2,4,4','涿鹿四档 '+skill)
      }
    }
    for(const p of list){
@@ -58,8 +58,8 @@ sandbox(async function check(){
    assert(saveGame());assert(khCheckImport(JSON.parse(khSerialize(SAVE)),true));
  }
  assert.equal(covered.size,4);
- // 基础层 56 + 25 + 27 + 32。另有水下 9 与云上 7，由 eco-field23-test 分层实测。
- assert.equal(nIds.size,140);
+ // 基础层 56 + 25 + 27 + 44。另有水下 9 与云上 7，由 eco-field23-test 分层实测。
+ assert.equal(nIds.size,152);
  // 正式采集点 → 材料包 → 订单冻结 → 撤回，验证写盘失败能重试且不能重复取回。
  await start('pine');
  const n=khEco.nodes(G).find(n=>n.skill==='herb'&&n.tier===1);

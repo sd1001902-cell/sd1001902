@@ -64,6 +64,23 @@ for(const [kind,x,y] of ruins.list){
   if(kind==='maple'||kind==='ginkgo')check.deepEqual([x,y],[210,1213],'野树不能带祭坛石座')
 }
 check.ok(!snow.list.some(([,x,y])=>x>=544&&x<=576&&y>=295&&y<=320),'云台火纹上不能叠放积雪石块');
+// 画稿自带飘带。以两张图的桥幡、落叶与横雪为准，避免同一场景背向吹风。
+for(const [k,x,y,,flip] of ruins.list){
+  if(k==='lamp'||k==='standard')check.ok(flip,'路边幡带逆风 '+[x,y]);
+  check.notEqual(k,'skip','矿道外的满载矿车');
+}
+for(const [k,x,y,,flip] of snow.list){
+  if(k===7||k===9||k===12)check.equal(!!flip,k!==7,'雪地幡带逆风 '+[x,y])
+}
+const broken=ruins.list.find(([k])=>k==='spill');
+check.ok(broken&&Math.hypot(broken[1]-1423,broken[2]-405)<52,'翻车与断轨脱节');
+check.equal(ruins.list.filter(([k])=>k==='wagon').length,1);
+check.equal(ruins.list.filter(([k])=>k==='wreck').length,1);
+check.deepEqual(snow.list.filter(([,x,y])=>x>1100&&x<1260&&y>743&&y<782).map(p=>p[0]),[4,16]);
+const field=vm.compileFunction(fs.readFileSync(path.join(root,'preview/starfall/habitat.js'),'utf8')+';return tgField')();
+for(let y=488;y<=506;y++)for(let x=674;x<=701;x++)check.ok(field(x,y,true)<0,'西矿接缝穿孔');
+for(let y=1425;y<=1557;y++)check.ok(field(605+(y-1400)*1.03,y,true)>9,'两条内路中途连通');
+check.ok(field(578,1390,true)<-4&&field(778,1585,true)<-4,'裂谷两端硬截断');
 const run=require('./live-atlas-test.cjs');
 run(process.argv[2]||path.join(root,'index.html'),function(){
   const ps=charStats(newChar('star','zhong','hunter','行山'));
@@ -73,16 +90,19 @@ run(process.argv[2]||path.join(root,'index.html'),function(){
     for(const pt of footChecks[id])assert.ok(solid(...pt),'立件缺落脚碰撞 '+pt);
     if(id==='ruins'){
       for(const pt of [[265,339],[399,359],[304,287],[798,1468],[1423,405],
-        [1118,1922],[916,1920],[611,884],[649,699],[500,1165]]){
+        [1118,1922],[916,1920],[611,884],[649,699],[500,1165],
+        [478,423],[755,423],[1552,384],[1708,1276],[833,1850],[1215,1850],[688,497]]){
         assert.ok(!solid(...pt),'原位残留或道路受阻 '+pt)
       }
       for(let x=899;x<=1134;x+=2)assert.ok(!solid(x,1920),'广场南侧有旧树根碰撞 '+x);
       for(let y=299;y<=369;y++)assert.ok(!solid(296,y),'幼枫和主树间堵路')
     }else{
       assert.ok(!solid(555,307),'云台西沿残留石堆碰撞');
+      assert.ok(!solid(967,465),'台阶灯具旁残留碰撞');
       for(let x=743;x<808;x++)assert.ok(!solid(x,1860),'海口两船间堵路')
     }
     khLeaveAtlas()
   }
   console.log('正式秘境落脚、旧位、通路及海口出生区通过')
-},env=>{env.footChecks={ruins:ruins.list.filter(([k])=>/maple|ginkgo/i.test(k)).map(([,x,y])=>[x,y]),tiangui:[[697,1851],[846,1853],[367,796]]}});
+},env=>{env.footChecks={ruins:ruins.list.filter(([k])=>k!=='arch'&&k!=='armillary').map(([,x,y])=>[x,y]),
+  tiangui:snow.list.map(([,x,y])=>[x,y])}});

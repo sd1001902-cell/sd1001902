@@ -32,7 +32,7 @@
   forge('edge1','开刃石','stone','mine1*2 wood1',2,'兵刃',15,'普通攻击伤害 +5%',{auto:5});
   forge('spike2','引敌盾刺','plate','mine2*3 wood2',1,'护具',20,'攻击产生的仇恨 +15%',{aggro:15});
   forge('pick3','凿岩钎','tool','mine3*2 wood3',1,'采矿',0,'采矿读条缩短 30%',{},5);
-  forge('hook3','三棱鱼钩','grip','mine3*2 fat1 cord1',3,'钓钩',0,'成功收竿时有 25% 机会多钓一条',{},1);
+  forge('hook3','三棱鱼钩','grip','mine3*2 fat1 cord1',3,'钓钩',0,'成功提竿有 25% 机会多钓一条，适合高级以上鱼群',{},8);
   forge('wax3','养刃蜡','stone','mine3*2 oil2 strap2',2,'养护',0,'当前兵刃效果延长 8 分钟，每次涂装限一次');
   forge('bolt4','引雷钉','fitting','mine4*3 wood3',2,'雷引',.25,'下次对怪物的暴击额外造成 20% 伤害');
   forge('guard4','镇岳护板','plate','mine4*3 strap2 oil2',1,'护具',20,'首次超过生命上限 25% 的普通伤害降低 30%');
@@ -49,9 +49,9 @@
   alchemy('pot4','百草药鼎','feast','herb4*3 hoop2 frame2',1,'药鼎',20,'本队前五人各有一次低血急救，离开场景失效');
 
   const leather=(...v)=>add('leather',...v);
-  leather('glove1','渔夫手套','patch','skin1*2 herb1',1,'钓具',0,'钓鱼读条缩短 20%',{},10);
+  leather('glove1','渔夫手套','patch','skin1*2 herb1',1,'钓具',0,'抛竿至咬钩时间缩短 20%',{},10);
   leather('pad2','疾行鞍垫','tack','skin2*3 herb2',1,'马具',30,'野外骑乘速度 +8%',{ride:8});
-  leather('pouch3','防水采药囊','pack','skin3*3 herb2',1,'采药',0,'每采两次额外获得一份止血草',{},6);
+  leather('pouch3','防水采药囊','pack','skin3*3 herb2',1,'采药',0,'每采两次额外获得一份止血草',{},44);
   leather('satchel3','远行背包','pack','skin3*4 rivet1 frame2',1,'背包',0,'行囊永久 +8 格，只保留最高扩容');
   leather('wrap3','护腕绑带','patch','skin3*2 rivet1',1,'护腕',0,'采药及伐木交互距离 +20%',{},8);
   leather('scale4','赤鳞护腿','patch','skin4*3 herb3',1,'护具',20,'普通持续伤害降低 8%，不减机制伤害',{dot:8});

@@ -63,7 +63,8 @@
       else if(y>x)note+='　'+names[skill]+'熟练度 '+y+'/'+maxXP;
       return true
     });
-    if(ok)khEco.get('sound')?.play?.(skill==='skin'||skill==='fish'?skill:'gather');
+    // 钓鱼的水声在咬钩时响，提竿入包不重复播放。
+    if(ok&&skill!=='fish')khEco.get('sound')?.play?.(skill==='skin'?skill:'gather');
     toast(ok?note:problem);
     return ok
   }

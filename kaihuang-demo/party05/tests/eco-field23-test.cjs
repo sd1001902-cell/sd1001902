@@ -150,6 +150,35 @@ async function run(){
      Object.assign(CAM,saved);VIEW.z=zoom;FX.low=low;Math.random=rng
    }
  }
+ // 沿边镜头会越过原画。截取实际绘制的画布，确保外沿位于视口内、复用缓存，
+ // 并且返回内场后不再绘制。普通与低画质都要保留这些地貌。
+ function edge(land,p,w,h,off){
+   const state={x:CAM.x,y:CAM.y,sx:CAM.sx,sy:CAM.sy},low=FX.low,z=VIEW.z;
+   const ch=JSON.stringify(CH),rng=Math.random,cache=new Set();
+   const c=document.createElement('canvas').getContext('2d');let hits=0;
+   c.getTransform=()=>({a:1,b:0,c:0,d:1,e:0,f:0});
+   c.drawImage=(a,...r)=>{
+     assert(r.every(Number.isFinite),'边缘坐标无效');
+     if(a.width!==w||a.height!==h)return;
+     cache.add(a);hits++;
+     if(land!==Summit.QLand){
+       const [x,y,u,v]=r.slice(-4);
+       assert(x<LW&&y<LH&&x+u>0&&y+v>0,'不应绘制出屏的地块')
+     }
+   };
+   try{
+     Math.random=()=>{throw Error('边角绘制消耗战斗随机数')};
+     for(const mode of [false,true]){
+       FX.low=mode;VIEW.z=.85;
+       for(const at of [p,off]){
+         hits=0;Object.assign(CAM,{x:at.x,y:at.y,sx:0,sy:0});
+         land.draw(c,G);assert.equal(hits>0,at===p,'沿边取景 '+[w,h,at.x,at.y])
+       }
+     }
+     assert.equal(cache.size,1,'同一幅地物跨画质重复构建');
+     assert.equal(JSON.stringify(CH),ch)
+   }finally{Object.assign(CAM,state);VIEW.z=z;FX.low=low;Math.random=rng}
+ }
  // 实际相机下校验局部绘制、退化和画布栈。单独检测地图层，避免其它系统耗用随机数。
  function picture(p){
    const before=JSON.stringify(CH),rng=Math.random,old=FX.low;
@@ -195,13 +224,25 @@ async function run(){
 
  for(const g of [null,{},...['arena','dungeon','bg'].map(kind=>({...G,kind})),{...G,ks:{}},{...G,pine:{zone:'bell'}},{...G,zone:{id:'zhuolu'},ridge:{id:'g01'}}])blocked(g);
  const surface=check('marsh',25);
+ const bridge=surface.find(n=>n.id==='field23_marsh_bridge_fish');
+ // 长桥北栏灯头在原画 (297,99) 附近，漂心和点按圈应落在水上。
+ const buoy=QXY('bridge',297,99);
+ assert(Math.hypot((bridge.x+bridge.dx-buoy.x)*.85,(bridge.y+bridge.dy-buoy.y)*.527)>32,'鱼漂擦灯');
  const ore=surface.find(n=>n.id==='field23_marsh_snake_mine');
  assert(QGeo.free(ore.x+ore.dx,ore.y+ore.dy),'矿像应离开蛇骨遮挡');
  roots(false);
+ for(const [id,p,w,h] of [['seal',QL.smooth('seal',432,400),1352,116],['seal',{x:-3825,y:4075},680,624],
+   ['village',QL.smooth('village',0,200),728,364],['altar',QL.smooth('altar',432,400),728,364],
+   ['gate',QL.smooth('gate',432,400),728,364]]){
+   assert(await QLand.load(id));edge(QLand,p,w,h,QPts.bridge)
+ }
  for(const p of QAll)picture(p);
  paint();
  assert(await QL.jump('sub',QDeep.point(2)));
  const deep=check('deep',9);
+ assert(await QDeep.load());
+ for(const i of [0,2,3,5])edge(QDeep,QDeep.point(i,i===0||i===5?-665:665),384,576,QDeep.point(1));
+ for(const i of [0,1,2])edge(QDeep,QDeep.point(i,0,-470),880,200,QDeep.point(4));
  for(let i=0;i<6;i++)picture(QDeep.point(i));
  paint();
  QL.state.depths[4]=true;
@@ -212,6 +253,8 @@ async function run(){
  Summit.QL.setup('s10',Summit.QPts.s10);
  const ground=check('snow',27);
  roots(true);
+ for(const id of ['s07','s08','s13'])edge(Summit.QLand,Summit.QL.smooth(id,432,0),640,100,Summit.QPts.s01);
+ edge(Summit.QLand,Summit.QL.smooth('s15',432,400),1032,196,Summit.QPts.s01);
  for(const p of Summit.QLand.getWorld('s').zones)picture(p);
  paint();
  assert(Summit.Flight.start());blocked(G);Summit.Flight.cancel();

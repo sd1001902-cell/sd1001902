@@ -117,7 +117,7 @@ function resize() {
   const ui = $('#ui'); ui.style.width = LW + 'px'; ui.style.height = LH + 'px'; ui.style.transform = 'scale(' + k + ')';
   const cs = getComputedStyle($('#probe')), sl = parseFloat(cs.paddingLeft) || 0, sr = parseFloat(cs.paddingRight) || 0, st = parseFloat(cs.paddingTop) || 0, sb = parseFloat(cs.paddingBottom) || 0;
   SAFE.b = Math.min(36,(ROT ? sr : sb) / k); SAFE.l = Math.min(54, (ROT ? st : sl) / k); SAFE.r = Math.min(54, (ROT ? sb : sr) / k); ui.style.setProperty('--sb', SAFE.b + 'px'); ui.style.setProperty('--sl', SAFE.l + 'px'); ui.style.setProperty('--sr', SAFE.r + 'px');
-  hudLayout();
+  khFieldHudDrop();hudLayout();
   if(khTownField(G))Capital.refresh();
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
@@ -636,14 +636,17 @@ function khFrame(now) {
   }
   if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } if(drawStart!==null)khSampleCost(performance.now()-drawStart); return }
   try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
-  drawHud(CX, G);
-  khEco.get('loot')?.drawSwitch?.(CX,G);
-  if(!(khHasAtlas(G)&&HUD.mapBig)){
-    if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
-    if(G.ydRaid)ydInfo(CX,G);
-    if(SCREEN==='play'&&G.raid)khDrawOrders(CX,G);
-    if(!khTownField(G))drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
-  }
+  const ui=khFieldHudBegin(CX,G);
+  try{
+    drawHud(ui, G);
+    khEco.get('loot')?.drawSwitch?.(ui,G);
+    if(!(khHasAtlas(G)&&HUD.mapBig)){
+      if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(ui,G);
+      if(G.ydRaid)ydInfo(ui,G);
+      if(SCREEN==='play'&&G.raid)khDrawOrders(ui,G);
+      if(!khTownField(G))drawChatHud(ui, G);      /* 左边一条很淡的最新消息（66_social.js） */
+    }
+  }finally{khFieldHudEnd(CX,ui)}
   if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);      /* 拖着选怪的线和小牌盖在最上面 */
   if(drawStart!==null)khPaintCost(performance.now()-drawStart);
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }

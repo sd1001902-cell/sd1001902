@@ -1,6 +1,6 @@
   const tips={
     mine:'留意山脚和崖边的矿脉。',herb:'草木茂盛的路边常有药草。',
-    skin:'先拾完野兽的战利品，再靠近剥皮。',wood:'在林间寻找可伐的树木。',fish:'在岸边停步，留意水面的鱼群。'
+    skin:'先拾完野兽的战利品，再靠近剥皮。',wood:'在林间寻找可伐的树木。',fish:'点鱼群抛竿，浮漂下沉后 3 秒内提竿。'
   };
   const style=`<style>
     #s-pop .pop:has(.khGather){width:100%;max-width:660px;padding:10px 14px 12px}

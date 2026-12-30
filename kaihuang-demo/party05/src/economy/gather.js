@@ -16,6 +16,7 @@ khEco.add('gather',(()=>{
   const xpOf=(book,key)=>book.xp?.[key]||0;
   const itemOf=n=>khEco.catalog[n.skill+n.tier];
 /* @include economy/gather/records.js */
+/* @include economy/gather/fishing.js */
 /* @include economy/gather/field.js */
 /* @include economy/gather/panel.js */
   function progress(ch,key){
@@ -24,5 +25,5 @@ khEco.add('gather',(()=>{
     return {name:names[key],learned:known(b,key),xp:xpOf(b,key),tier:t,grade:grades[t-1],
       next:t<4?{level:levels[t],xp:need[key][t]}:null}
   }
-  return {valid,open,draw,tap,tick,skin,progress,motion}
+  return {valid,open,draw,tap,tick,skin,progress,motion,fishing}
 })());

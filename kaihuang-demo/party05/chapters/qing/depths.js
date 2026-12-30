@@ -125,22 +125,89 @@ const QDeep=(()=>{
  }
  // Painted chambers overlap only in the short transit channels. Prepare the
  // two directional masks once at load, never on the animation thread per tick.
- const textures=[],small=[],masks=[];
+ const textures=[],small=[],masks=[],banks=[];
  let loading;
+ // 贴近外沿时，镜头能比画幅多看到一段水域。沿旧街的光束和水闸的石床
+ // 向外接到深水，前景藻叶穿过交界。只在载入贴图时画一次，避开可游的中线。
+ function bank(i,img){
+  const a=document.createElement('canvas'),c=a.getContext('2d');
+  a.width=384;a.height=576;
+  const west=i===0||i===5,green=i===0;
+  if(!west){c.translate(a.width,0);c.scale(-1,1)}
+  const water=c.createLinearGradient(0,0,a.width,0);
+  water.addColorStop(0,'#08293500');water.addColorStop(.55,green?'#135349':'#0c4151');
+  water.addColorStop(1,green?'#206359':'#155466');c.fillStyle=water;c.fillRect(0,0,384,576);
+  // 从同一幅水底的暗部取样，避开灯、索和建筑。只露出岩床的碎面。
+  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+  if(w&&h){
+   c.save();c.globalAlpha=.39;
+   c.drawImage(img,w*(west?.03:.75),h*.62,w*.22,h*.37,88,0,296,288);
+   c.translate(0,576);c.scale(1,-1);
+   c.drawImage(img,w*(west?.03:.75),h*.62,w*.22,h*.37,88,0,296,288);
+   c.restore()
+  }
+  for(let j=0;j<3;j++){
+   c.fillStyle=['#082b38a3','#082632cc','#061e29'][j];
+   c.beginPath();c.moveTo(0,0);
+   for(let y=0;y<=584;y+=8){
+    const x=246-j*49+27*Math.sin(.018*y+i*2+j)+12*Math.cos(y*.082+j)+5*Math.sin(.37*y);
+    c.lineTo(x,y)
+   }
+   c.lineTo(0,584);c.fill()
+  }
+  for(let n=0;n<9;n++){
+   const u=191+43*Math.sin(n*23+i),v=57+n*64+16*Math.cos(n*2+i);
+   for(let j=-3;j<=3;j++){
+    const x=u+j*13+17,y=v-46-24*Math.sin(j*9+n*3)-n%3*11;
+    c.fillStyle=j%2?'#10444a':'#072b35';
+    c.beginPath();c.moveTo(u-4,v);
+    c.bezierCurveTo(u+j*12,v-22,x-31,y+21,x,y);
+    c.bezierCurveTo(x-14,y+20,u+j*14+11,v-24,u+3,v);c.fill();
+    c.strokeStyle=green?'#90b85491':'#3a948a80';c.lineWidth=1;
+    c.beginPath();c.moveTo(u,v);c.bezierCurveTo(u+j*13,v-21,x-22,y+22,x,y);c.stroke()
+   }
+  }
+  c.globalCompositeOperation='destination-in';
+  for(const horizontal of [false,true]){
+   const g=c.createLinearGradient(0,0,horizontal?384:0,horizontal?0:576);
+   g.addColorStop(0,'#0000');g.addColorStop(horizontal?.31:.13,'#000');
+   g.addColorStop(horizontal?.59:.87,'#000');g.addColorStop(1,'#0000');
+   c.fillStyle=g;c.fillRect(0,0,384,576)
+  }
+  return a
+ }
+ function surfaceLight(i){
+  const a=document.createElement('canvas');a.width=880;a.height=200;
+  const c=a.getContext('2d');
+  for(let j=0;j<13;j++){
+   const x=i===2&&j<6?69+j*30:99+(j*149+i*77)%655;
+   c.save();c.translate(x,0);c.transform(1,0,.45,1,0,0);
+   const g=c.createLinearGradient(-30,0,30,0);
+   const col=i===0?'#76d6ac':'#43b6d4';
+   g.addColorStop(0,col+'00');g.addColorStop(.5,col+(j%4?'39':'7a'));g.addColorStop(1,col+'00');
+   c.fillStyle=g;c.fillRect(-30,0,60,200);c.restore()
+  }
+  c.globalCompositeOperation='destination-in';
+  const g=c.createLinearGradient(0,0,0,200);
+  g.addColorStop(0,'#0000');g.addColorStop(.52,'#000');g.addColorStop(1,'#0000');
+  c.fillStyle=g;c.fillRect(0,0,880,200);return a
+ }
  function bake(i,img){
   const tex=document.createElement('canvas'),w=tex.width=1704,h=tex.height=940;
   const c=tex.getContext('2d');
   c.drawImage(img,0,0,w,h);
   c.save();c.globalCompositeOperation='destination-in';
-  const left=i===0||i===5,top=i<3;
+  const left=i===0||i===5,right=i===2||i===3,top=i<3;
   function feather(horizontal,lead,tail){
    const grad=c.createLinearGradient(0,0,horizontal?w:0,horizontal?0:h);
    grad.addColorStop(0,'#0000');grad.addColorStop(lead*.5,'#0008');
    grad.addColorStop(lead,'#000');grad.addColorStop(1-tail,'#000');
    grad.addColorStop(1,'#0000');c.fillStyle=grad;c.fillRect(0,0,w,h)
   }
-  feather(true,left?.024:.122,i===2||i===3?.024:.018);
-  feather(false,top?.03:.098,.019);c.restore();
+  // 下一张须在上一张淡出前完全着色。横向叠 236/1756，纵向叠 150/1590。
+  feather(true,left?.093:.112,right?.093:.018);
+  feather(false,top?.106:.073,.019);c.restore();
+  banks[i]={side:left||right?bank(i,img):null,light:top?surfaceLight(i):null};
   const t=document.createElement('canvas');t.width=160;t.height=95;
   t.getContext('2d').drawImage(tex,0,0,160,95);small[i]=t;
   textures[i]=tex;chart=null
@@ -191,10 +258,19 @@ const QDeep=(()=>{
   c.fillStyle='#082935';c.fillRect(0,0,LW,LH);
   const [l,h]=W2S(X-2*D-878,Y-692);
   const w=1756*z,a=1590*zy;
+  if(h+174*zy>0&&h-380*zy<LH)for(let i=0;i<3;i++){
+    const x=l+i*D*z,b=banks[i]?.light;
+    if(b&&x<LW&&x+w>0)c.drawImage(b,x,h-380*zy,w,554*zy)
+  }
   for(let row=0;row<2;row++)for(let col=0;col<3;col++){
     const x=l+col*D*z,y=h+row*H*zy,k=row?5-col:col;
     if(x>LW||x+w<0||y>LH||y+a<0||!textures[k])continue;
     c.drawImage(textures[k],x,y,w,a)
+  }
+  for(const k of [0,2,5,3]){
+    const b=banks[k]?.side,left=k===0||k===5;
+    const x=left?l-378*z:l+2*D*z+w-173*z,y=h+(k<3?0:H*zy);
+    if(b&&x<LW&&x+551*z>0&&y<LH&&y+a>0)c.drawImage(b,x,y,551*z,a)
   }
   const side=open();
   // Debris at the blocked side canal is visibly gone after the first crossing.

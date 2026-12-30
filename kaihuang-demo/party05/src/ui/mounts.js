@@ -3,6 +3,7 @@ function khMountSync(g,ch) {
   if(!g)return;
   g.khRide=g.kind==='arena'?'':khRideOf(ch);
   g.khHideMates=!!SAVE.set.muteRiders;
+  if(g.kind==='field'&&ch?.khDress===4&&khDressId(ch)===4)khPeach.load();
   g.khRideReady=true
 }
 function khMountEvents(g,ch) {
@@ -72,6 +73,9 @@ function khMountToggle(g) {
     return
   }
   if(!khSaveRide(g,khSelectedRide(CH)))return;
+  if(g.kind==='field'&&khEco.get('gather')?.motion?.(g)){
+    sfx('click');toast(CH.khMounted?'采集后自动上马':'采集后保持步行','ride-plan');return
+  }
   if(CH.khMounted){
     sfx('open',.75);
     toast(KH_MOUNTS[khSelectedRide(CH)].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')

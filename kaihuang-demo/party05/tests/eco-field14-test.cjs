@@ -104,17 +104,17 @@ async function run(){
     South.enter(zone,m.points[m.start]);assert.equal(khEco.nodes(G),list);
   }
   assert(await Ridge.QL.enter('zhuolu',true));
-  const geo=Ridge.QGeo,north=listFor(G,32);
-  // 每门八处，检查各档数量和保留的永久编号。旧档中的冷却不能改指其他工种。
+  const geo=Ridge.QGeo,north=listFor(G,44);
+  // 每门十一处，检查各档数量和保留的永久编号。旧档中的冷却不能改指其他工种。
   const distribution={
-    mine:['g0301','g0401 g0801','g0103 g0901','g1203 g1301 g1602'],
-    wood:['g0101','g0403 g0602','g0702 g1703','g1102 g1601 g1801'],
-    herb:['g0202','g0302 g0803','g0503 g1503','g1001 g1402 g1701'],
-    fish:['g0501','g0601 g1303','g0203 g1101','g1003 g1401 g1501']
+    mine:['g0301','g0401 g0801','g0103 g0304 g0901 g1304','g1203 g1301 g1602 g1704'],
+    wood:['g0101','g0403 g0602','g0702 g1004 g1404 g1703','g0905 g1102 g1601 g1801'],
+    herb:['g0202','g0302 g0803','g0503 g0904 g1503 g1604','g0704 g1001 g1402 g1701'],
+    fish:['g0501','g0601 g1303','g0203 g1101 g1204 g1504','g0505 g1003 g1401 g1501']
   };
   for(const skill of skills)for(const tier of [1,2,3,4]){
     const found=north.filter(n=>n.skill===skill&&n.tier===tier);
-    assert.equal(found.length,[1,2,2,3][tier-1],skill+tier);
+    assert.equal(found.length,[1,2,4,4][tier-1],skill+tier);
     assert.equal(found.map(n=>n.id.slice(7)).sort().join(' '),distribution[skill][tier-1],skill+tier);
   }
   // 在原画上逐岸核对的水面。独木丘河道与金穗海共用连续地形索引。
@@ -127,15 +127,22 @@ async function run(){
     }
     return hit;
   }
-  for(const id of Object.keys(Ridge.QPts).filter(k=>k[0]==='g')){
+  const regions=Object.values(Ridge.QPts).filter(q=>q.id[0]==='g');
+  assert.equal(regions.length,18);
+  for(const {id} of regions){
     Ridge.QL.setup(id);assert.equal(G.ridge.id,id);
     assert.equal(khEco.nodes(G),north,'地名交界不可切表');
     const local=north.filter(n=>n.id.startsWith('field14'+id)),origin=Ridge.QL.spawn(id);
-    assert.equal(local.length,['g07','g09','g12','g18'].includes(id)?1:2,id);
+    assert.equal(local.length,[2,2,3,2,3,2,2,2,3,3,2,2,3,3,3,3,3,1][Number(id.slice(1))-1],id);
     for(const n of local){
       assert(geo.free(n.x,n.y)&&geo.landing(n.x,n.y),n.id);
+      // 角色站在采集处时，按涿鹿最近地标计算的小地图地名应与点位一致。
+      const distance=q=>Math.hypot(n.x-q.x,n.y-q.y);
+      assert.equal(regions.reduce((a,b)=>distance(a)<distance(b)?a:b).id,id,n.id+' 跨地名');
       assert(Math.hypot(n.x-origin.x,(n.y-origin.y)*KY)>70,n.id+' 遮挡出生点');
       if(n.skill==='fish'){
+        // 望海崖与饮马滩的新增鱼影需避开岸边坐骑身后的区域，让提竿目标可见。
+        if(n.id==='field14g1204'||n.id==='field14g0505')assert(n.dx*.85>55,n.id+' 鱼影被坐骑遮挡');
         const x=n.x+n.dx,y=n.y+n.dy,areas=Ridge.Zhuolu.zones.get(id==='g11'?'g10':id);
         assert(!geo.free(x,y)&&(id==='g15'?inside(areas[n.id.endsWith('01')?1:0],x,y):channels[id]?.some(i=>inside(areas[i],x,y))),n.id+' 鱼影未越岸');
       }
@@ -193,12 +200,12 @@ async function run(){
   }finally{
     Date.now=clock;FX.low=oldFx;ch.lv=oldLv;if(old)ch.khEco=old;else delete ch.khEco;
   }
-  assert.equal(hints,64);
+  assert.equal(hints,88);
 
   exclude({...G,ridge:{...G.ridge,sub:true}});
   exclude({...G,zone:{id:'youshan'}});
   exclude({...G,zone:{id:'marsh'},ridge:null,ql:{}});
-  assert.equal(banks,18);assert.equal(ids.size,88);assert.equal(legs,200);assert.equal(painted,ids.size);
+  assert.equal(banks,21);assert.equal(ids.size,100);assert.equal(legs,224);assert.equal(painted,ids.size);
   assert(!KH_FAULT.open);
   console.log('eco-field14 OK',JSON.stringify({sites:ids.size,legs,banks,painted,hints,count}));
 }

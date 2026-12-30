@@ -57,9 +57,13 @@ module.exports=async function south({c,load,plate,field,M,gradient,line,rect,dot
     c.drawImage(stone,52+24*i,112+46*i,930,45,1024-w,y,w*2,6);
     rect(1024-w,y,w*2,6,gradient(0,y,0,y+6,['#a7c4c8b0','#27516577','#182d465a','#11101ad6']));
     line([[1024-w,y+.34],[1024+w,y+.34]],'#aaa685ba',.33);
-    for(let j=0;j<4;j++){
-      const a=1024-w+7+((i*3+j*23)%77);
-      line([[a,y],[a-.5,y+2],[a+.4,y+2.4],[a-1.1,y+5.9]],'#16172790',.45)
+    // 旧石阶有完整石条，也有不同深浅的崩口，磨损集中在两侧。
+    for(let j=0;j<(i*7+1)%5;j++){
+      const a=1024-w+6+((i*37+j*53)%Math.floor(2*w-12));
+      const k=Math.sin(i*2.4+j*5.7),v=Math.cos(a*.88);
+      const crack=[[a,y+.3],[a+1.3*k,y+1.6],[a+v-.45,y+2.7],[a+2*k+v,y+4.4+1.5*v]];
+      line(crack,'#171620a1',.33+.13*v);
+      if(k>.35)line([crack[1],[a+2.6,y+2],[a+3.3,y+3.4]],'#201b2590',.29)
     }
     for(const sign of [-1,1]){
       const a=1024+sign*16,b=1024+sign*19;
@@ -86,12 +90,36 @@ module.exports=async function south({c,load,plate,field,M,gradient,line,rect,dot
     dot(0,137,3.8,3.8,'#3d3041');dot(0,137,2.8,2.8,'#cea560');dot(0,137,1.7,1.7,'#4791b2')
   }
   c.restore();
-  // 浑仪下的悬臂底座与星环相接，星台战斗圈的范围仍由导航与机制决定。
+  // 矮托沿浑仪的八角石座倒角。上沿压住星环，正面和两侧共用石阶的板岩纹理。
   for(const x of [902,1146]){
-    for(let h=0;h<15;h+=3){
-      dot(x,805-h,21,11,h%2?'#77654d':'#34374b');
-      dot(x,804-h,21,11,h%2?'#534a45':'#242638')
+    c.save();c.translate(x,795);
+    const lip=[[-20,1],[-12,6],[12,6],[20,1]];
+    function slab(points,dx,dy,shade){
+      c.save();c.beginPath();
+      for(const p of points)c.lineTo(...p);
+      c.closePath();c.clip();
+      c.drawImage(stone,dx,dy,410,180,-22,-9,44,23);
+      rect(-22,-9,44,23,shade);
+      c.restore()
     }
-    dot(x,790,20.5,10.6,'#c6a05d');dot(x,790,19.1,9.4,'#353048')
+    dot(1,6,21.4,7.3,'#14101d85');
+    const u=x===902?32:816;
+    for(let j=0;j<3;j++){
+      const [l,t]=lip[j],[r,b]=lip[j+1];
+      slab([[l,t],[r,b],[r,b+6],[l,t+6]],u,243+j*197,
+        ['#967a5759','#30222c56','#1612209b'][j]);
+    }
+    const rim=(dy,col,w)=>line(lip.map(([u,v])=>[u,v+dy]),col,w);
+    rim(6,'#16111eef',.65);rim(4.9,'#9d804f9c',.36);
+    rim(1.68,'#191222aa',.86);rim(1.06,'#c2a470ca',.33);
+    slab([...lip,[20,-3],[12,-8],[-12,-8],[-20,-3]],u,131,'#6c563c56');
+    rim(.1,'#d6b88585',.51);
+    for(const i of [-1,1]){
+      line([[12*i,7.8],[12*i,11.6]],'#271d2bb0',.48);
+      for(const j of [6,10]){
+        dot(i*j,9.33,.51,.51,'#191325');dot(i*j,9.19,.34,.33,'#c8a367')
+      }
+    }
+    c.restore()
   }
 };

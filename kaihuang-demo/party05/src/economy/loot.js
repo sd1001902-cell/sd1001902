@@ -379,20 +379,20 @@ khEco.add('loot',(()=>{
   }
   const panelStyle=`<style>
     .khPick{position:absolute;pointer-events:auto;padding:4px 6px 6px;color:#f3ddaa;
-      background:linear-gradient(110deg,#29221afc,#141310f7 65%);border:1px solid #bd975b;
+      background:#201d17fc;border:1px solid #bd975b;
       border-radius:5px;box-shadow:0 0 0 2px #211911,0 3px 10px #0e080798,inset 0 0 0 2px #100f0d;
       font-size:13px;text-shadow:0 1px 2px #000}
     .khPick header,.khPick .kpLine,.khPick footer{display:flex;align-items:center;gap:6px}
     .khPick header{height:29px;margin:-2px -3px 4px;padding-left:3px;
-      background:linear-gradient(90deg,#54412a99,transparent);border-bottom:1px solid #725839}
+      background:#392d21;border-bottom:1px solid #725839}
     .khPick header b{font:700 14px var(--serif);color:#ffdf93;white-space:nowrap;letter-spacing:1px}
     .khPick header span{flex:1;color:#d3bf98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
     .khPick .kpCoin{display:flex;align-items:center;gap:2px;color:#ffd572;font-weight:700;min-height:28px;border-radius:3px}
     .khPick .kpClose,.khPick .kpHide{flex:none;width:30px;height:30px;font:21px/1 serif;color:#f2dfb9}
-    .khPick .kpLine{width:100%;text-align:left;min-height:31px;margin-top:3px;padding-right:5px;background:linear-gradient(90deg,#060604b8,#09080473);border-radius:3px}
+    .khPick .kpLine{width:100%;text-align:left;min-height:31px;margin-top:3px;padding-right:5px;background:#08060399;border-radius:3px}
     .khPick [aria-expanded]:hover,.khPick [aria-expanded="true"]{background-color:#674d2866;box-shadow:inset 0 0 0 1px #e8bd71}
     .khPick .kpLine canvas{box-sizing:content-box;flex:none;border:1px solid currentColor;border-radius:3px;
-      background:radial-gradient(ellipse at bottom,#4b4233,#0f0e0d);box-shadow:0 0 0 1px #060504}
+      background:#302a21;box-shadow:0 0 0 1px #060504}
     .khPick .kpLine span{font-weight:600;line-height:1.2}
     .khPick .kpLine svg{flex:none;width:28px;height:28px}
     .khPick .kpRows{max-height:var(--kp-height);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
@@ -400,14 +400,14 @@ khEco.add('loot',(()=>{
     .khPick small{margin-left:auto;color:#c2b397;white-space:nowrap;font-size:11px}
     .khPick footer{margin-top:6px;gap:4px}
     .khPick footer button{flex:1 0 auto;min-height:31px;font:600 13px var(--serif);color:#fce7b3;
-      border:1px solid #7a6546;border-radius:3px;background:linear-gradient(#403529,#211c15);box-shadow:inset 0 1px #ffffff15}
-    .khPick footer button:last-child{border-color:#c5995b;background:linear-gradient(#8c3727,#571e16)}
+      border:1px solid #7a6546;border-radius:3px;background:#362d22;box-shadow:inset 0 1px #ffffff15}
+    .khPick footer button:last-child{border-color:#c5995b;background:#762c21}
     .khPick button:hover{filter:brightness(1.22)}
     .khPick button:active{transform:translateY(1px)}
     .khPick .kpNote{font-size:12px;margin-top:4px;color:#ffc483}
     .khPick .kpInfo{position:absolute;left:calc(100% + 8px);top:var(--kp-offset);width:222px;max-height:150px;
       overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:6px 10px;color:#eee6d6;
-      background:linear-gradient(135deg,#27221cfb,#100f0dfc 70%);border:1px solid #c39d61;border-radius:5px;
+      background:#1c1915fc;border:1px solid #c39d61;border-radius:5px;
       box-shadow:0 0 0 2px #211911,0 3px 10px #0e080798,inset 0 0 0 2px #100f0d}
     .khPick .kpHide{position:absolute;top:1px;right:1px}
     .khPick .khFHeading{padding:0 24px 3px 0;margin-bottom:2px}

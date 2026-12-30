@@ -1,5 +1,20 @@
 
 // 时装演出只读姿势、战斗时钟与预警。用角色脚点作局部原点，预警期间压低亮度并收起宽尾迹。
+// 大地图三套衣服共用六种柔光和四种绸带。按固定颜色缓存，不按坐标或动作时间追加。
+const fieldLights=new Map();
+function dressLight(col,strip){
+ const key=(strip?'s':'r')+col;
+ let tile=fieldLights.get(key);
+ if(!tile){
+   tile=strip?mkCv(128,4):mkCv(112,112);
+   const b=tile.getContext('2d',{willReadFrequently:true});
+   const shade=strip?b.createLinearGradient(0,0,128,0):b.createRadialGradient(56,56,0,56,56,56);
+   shade.addColorStop(0,col);shade.addColorStop(strip?.7:.4,col+(strip?'a1':'88'));shade.addColorStop(1,col+'00');
+   b.fillStyle=shade;b.fillRect(0,0,tile.width,tile.height);
+   fieldLights.set(key,tile)
+ }
+ return tile
+}
 function dressGlow(c,x,y,L,o,s,g){
  const n=silkDressId(L.dress);
  if(!n||o.riding||o.qsw?.swim||L.skyHarness||o.effects===false)return;
@@ -16,6 +31,7 @@ function dressGlow(c,x,y,L,o,s,g){
  c.save();c.translate(x,y);c.scale((o.dir||1)*s,s);
  c.lineCap='round';c.lineJoin='round';
  // 战场和团本留出队友轮廓，脚下有预警时进一步收窄并压低亮度。
+ const field=g?.kind==='field'&&typeof document!=='undefined';
  const group=hot||g?.raid||g?.kind==='bg'||g?.party?.length>5;
  const alpha=c.globalAlpha*(hot?.26:group?.66:1);
  function path(d,fill,line,width,k=1){
@@ -25,6 +41,10 @@ function dressGlow(c,x,y,L,o,s,g){
  }
  function round(X,Y,R,col,k){
    c.globalAlpha=k*alpha;
+   if(field){
+     if(R>0)c.drawImage(dressLight(col,false),X-R,Y-R,2*R,2*R);
+     return
+   }
    const g=c.createRadialGradient(X,Y,0,X,Y,R);
    g.addColorStop(0,col);g.addColorStop(.4,col+'88');g.addColorStop(1,col+'00');
    c.fillStyle=g;c.fillRect(X-R,Y-R,R*2,R*2)
@@ -42,12 +62,18 @@ function dressGlow(c,x,y,L,o,s,g){
    })
  }
  function ribbon(x,y,dx,dy,arch,w,k,col,lit){
-   const g=c.createLinearGradient(x,y,x+dx,y+dy);
-   g.addColorStop(0,col);g.addColorStop(.7,col+'a1');g.addColorStop(1,col+'00');
    c.beginPath();c.moveTo(x,y);
    c.bezierCurveTo(x+dx*.37,y+arch-w,x+dx*.59,y+dy-arch-w,x+dx,y+dy);
    c.bezierCurveTo(x+dx*.57,y+dy-arch+w,x+dx*.37,y+arch+w,x,y);
-   c.globalAlpha=alpha*k;c.fillStyle=g;c.fill();
+   c.globalAlpha=alpha*k;
+   if(field){
+     c.save();c.clip();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
+     c.drawImage(dressLight(col,true),0,-36,Math.hypot(dx,dy),72);c.restore()
+   }else{
+     const shade=c.createLinearGradient(x,y,x+dx,y+dy);
+     shade.addColorStop(0,col);shade.addColorStop(.7,col+'a1');shade.addColorStop(1,col+'00');
+     c.fillStyle=shade;c.fill()
+   }
    c.beginPath();c.moveTo(x,y);
    c.bezierCurveTo(x+dx*.37,y+arch,x+dx*.59,y+dy-arch,x+dx*.91,y+dy);
    c.globalAlpha=alpha*k*.88;c.lineWidth=.72;c.strokeStyle=lit;c.stroke()

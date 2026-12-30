@@ -2,6 +2,8 @@
 // 同一套锚点供实景排序、地面接触影与全图使用。不再使用与门楼原画风格不同的独立狮像。
 const fs=require('node:fs'),path=require('node:path');
 const crops={
+  wreck:[3,16,91,484,326,.5,.855],tools:[3,526,104,459,298,.48,.822],
+  ridge:[3,1029,92,487,305,.50,.846],
   youngMaple:[2,1024,0,378,446,.32,.919],highMaple:[2,512,0,505,463,.49,.884],
   leanMaple:[2,0,0,497,274,.76,.855],silkGinkgo:[2,0,560,495,547,.49,.918],
   geode:[2,512,560,505,213,.50,.839],spill:[2,1024,560,496,275,.50,.85],
@@ -57,7 +59,7 @@ function forestFloor({c,createCanvas,sat,seat},earth,x,y,w,dx,dy){
   c.drawImage(bed,x-a/6,y-b/6,a/3,b/3)
 }
 async function paint({c,load,shade,createCanvas,sat,dir,stands,feet,seat,sprite}){
-  const data=await Promise.all(['props','relics','groves'].map(load)),images={},meta={};
+  const data=await Promise.all(['props','relics','groves','weathered'].map(load)),images={},meta={};
   const variants=new Map();
   for(const [kind,x,,width] of stands){
     const key=sprite(kind,x,width);

@@ -148,10 +148,12 @@ async function suite(){
   assert(!skin({...corpse,id:3,x:G.player.x,y:G.player.y}));
   list=[node('fish',1,'field23-fish')];
   point(...screen(list[0]));
-  for(let i=0;i<90;i++){
+  for(let i=0;i<15/TICK&&mod.fishing(G)?.phase!=='bite';i++){
     NOW+=TICK;khEcoScene.tick(G,TICK);tickG(G);metaEvents();drainEvents(G);G.ev.length=0;
     if(!(G.tick%6))slowTick();draw()
   }
+  assert.equal(mod.fishing(G)?.phase,'bite');assert(!mats().fish1);
+  point(...screen(list[0]));
   assert.equal(mats().fish1,1);assert.equal(heard.at(-1),'fish');assert(!KH_FAULT.n);
   console.log('通过 · 剥皮归属、读档防重与青岚泽正式点按和战斗循环');
 

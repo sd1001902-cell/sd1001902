@@ -109,15 +109,16 @@ function khDropCard(rolls,before){
 function khMixPanel(){
  const fields=[['music','配乐',66],['wind','环境',48],['fx','战斗与操作',84],['cue','战斗预警',90]];
  const paint=()=>{
-  const key=KHS.key||khSceneKey(),title=KH_TRACKS[key]?.[0]||'余音';
+  const title=khMusicTitle();
   const rows=fields.map(([k,name,v])=>'<label class="khFader"><span>'+name+'</span><input id="mix-'+k+'" aria-label="'+name+'音量" type="range" min="0" max="100" step="1" value="'+khVol(k,v)+'"><output id="out-'+k+'">'+khVol(k,v)+'</output></label>').join('');
-  popup('配乐与音效','<div class="khDesk"><div class="khTrack"><span id="trackName">'+title+'</span><small id="khState">'+(!SND_ON?'声音已关':KHS.err?'配乐暂未载入':KHS.voice?'正在播放':'等待播放')+'</small></div>'+rows+'<div class="khTools"><button id="master5" class="btn sm">声音 '+(SND_ON?'开':'关')+'</button><button id="impact5" class="btn sm">打击反馈 '+(khImpactOn()?'开':'关')+'</button><button class="btn sm" id="试听">试听曲目</button></div><div class="dim">打击反馈控制动作顿挫、震屏和闪光。预警音量独立。</div></div>',[{t:'返回设置',big:1,fn:()=>{saveGame();openMenu('set')}}]);
+  popup('配乐与音效','<div class="khDesk"><div class="khTrack"><span id="trackName">'+title+'</span><small id="khState">'+khMusicStatus()+'</small></div>'+rows+'<div class="khTools"><button id="master5" class="btn sm">声音 '+(SND_ON?'开':'关')+'</button><button id="impact5" class="btn sm">打击反馈 '+(khImpactOn()?'开':'关')+'</button><button class="btn sm" id="试听">试听曲目</button><button class="btn sm" id="khEdit">编曲 · '+(KHS.original?'原版 A':'新编 B')+'</button></div><div class="dim">编曲仅影响《浮萍》《潮生》《断桥挽歌》，本次打开有效。<br>打击反馈控制动作顿挫、震屏和闪光。预警音量独立。</div></div>',[{t:'返回设置',big:1,fn:()=>{saveGame();openMenu('set')}}]);
   for(const [k] of fields){
-   const f=$('#mix-'+k);f.oninput=()=>{SAVE.set[k]=Number(f.value);$('#out-'+k).textContent=f.value;khUpdateGain()};
+   const f=$('#mix-'+k);f.oninput=()=>{SAVE.set[k]=Number(f.value);$('#out-'+k).textContent=f.value;khUpdateGain();khNowPlaying()};
    f.onchange=()=>{if(k==='fx')sfx('click');if(k==='cue')khChime('duty');saveGame()}
   }
   $('#master5').onclick=()=>{SND_ON=!SND_ON;SAVE.set.snd=+SND_ON;khSoundSwitch();paint()};
   $('#impact5').onclick=()=>{SAVE.set.impact=+!khImpactOn();sfx('click');paint()};
+  $('#khEdit').onclick=()=>{khSelectEdition(!KHS.original);paint()};
   $('#试听').onclick=()=>khLibrary(paint)
  };paint()
 }
@@ -129,7 +130,15 @@ function khLibrary(back){
    let ids=list.slice(k0,k1);if(k0===16)ids.push('golem');
    html+='<div class="khLibrary"><div>'+n+'</div>'+ids.map(id=>'<button class="btn sm" data-cue="'+id+'">'+esc(KH_TRACKS[id][0])+'</button>').join('')+'</div>'
   }
-  popup('山海乐谱','<div id="khListen" class="khTrack">点选曲目试听　·　共 '+list.length+' 首</div>'+html,[{t:'结束试听',big:1,fn:()=>{KHS.demo='';KHS.demoPhase=0;if(!oldSound){SND_ON=false;khSoundSwitch()}else khSoundTick(.2);back()}}]);
+  const editions='<div class="khLibrary"><div>编曲对照 · 浮萍 / 潮生 / 断桥挽歌</div><button class="btn sm" id="khOrig">原版 A</button><button class="btn sm" id="khNewMix">新编 B</button> <small id="khSampleState" aria-live="polite"></small></div>';
+  popup('山海乐谱','<div id="khListen" class="khTrack">点选曲目试听　·　共 '+list.length+' 首</div>'+editions+html,[{t:'结束试听',big:1,fn:()=>{KHS.demo='';KHS.demoPhase=0;KHS.t=0;if(!oldSound){SND_ON=false;khSoundSwitch()}else khSoundTick(.2);back()}}]);
+  function mark(){
+   for(const [id,on] of [['#khOrig',!!KHS.original],['#khNewMix',!KHS.original]]){
+    const b=$(id);b.classList.toggle('khOn',on);b.setAttribute('aria-pressed',String(on));
+    b.onclick=()=>{khSelectEdition(id==='#khOrig');mark()}
+   }
+  }
+  mark();
   const buttons=$$('#pbody [data-cue]');
   for(const el of buttons)el.onclick=()=>{
    const id=el.dataset.cue,final=/^(t_taotie|tq_gonggong)$/.test(id);
@@ -137,7 +146,7 @@ function khLibrary(back){
    KHS.demoPhase=id===KHS.demo&&final?(KHS.demoPhase+1)%4:0;KHS.demo=id;
    for(const p of buttons)p.classList.toggle('khOn',p===el);
    $('#khListen').textContent=(khVol('music',66)===0?'配乐音量为零　·　':'')+KH_TRACKS[id][0]+(final?'  ·  '+['起战','转阶段','决战','最后一成'][KHS.demoPhase]+'　再点切换':'');
-   khSoundTick(.2)
+   khSoundTick(.2);khNowPlaying()
   }
  };draw()
 }

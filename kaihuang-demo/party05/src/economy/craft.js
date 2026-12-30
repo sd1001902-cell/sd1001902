@@ -70,7 +70,7 @@ khEco.add('craft',(()=>{
   // 共享制品编号。拍卖行不另建一份物品库存。
   khEco.get('market')?.addCraft?.(all.map(r=>({
     id:r.id,name:label(r),tier:r.t,price:r.cost,skill:r.job,job:jobs[r.job].name,legacy:r.legacy,out:r.out,part:r.part||!!r.usedBy,
-    detail:describe(r)+(r.usedBy?' · 可制'+recipes[r.usedBy].name:''),icon:()=>icon(r)
+    detail:describe(r)+(r.charges?' · '+period(r):'')+(r.usedBy?' · 可制'+recipes[r.usedBy].name:''),icon:()=>icon(r)
   })));
   // 背包和工坊共用同一份资格、材料、库存和使用规则。查询不补档。
   function inspect(ch,id){

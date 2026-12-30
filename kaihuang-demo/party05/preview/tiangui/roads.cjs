@@ -46,9 +46,14 @@ module.exports=async function roads({c,createCanvas,load,field,water,sat,dot,lin
       const d=field(x,y);
       if(d>-2.8||d< -10&&random()<.75)continue;
       const a=random()*(d> -10?1.76:.81)+.1;
-      dot(x+.3,y+.24,a*1.1,a*.75,'#1a2e3e65');
-      dot(x,y,a,a*.67,'#546e80');
-      dot(x-a*.18,y-a*.25,a*.75,a*.35,d> -10?'#d1e1ec':'#9caebb')
+      // 崖边是嵌在雪里的细砾，用不规则侧面取代醒目的圆白帽。
+      const rise=.38+.19*Math.cos(x*1.4-y),lean=.32*Math.sin(x+y*2.1);
+      dot(x+.3,y+.24,a*1.1,a*.59,'#1a2e3e51');
+      c.beginPath();c.moveTo(x-a,y);c.lineTo(x-a*.31,y-a*rise);
+      c.lineTo(x+a*.58,y-a*.38);c.lineTo(x+a,y+a*lean);
+      c.lineTo(x+a*.33,y+a*.41);c.lineTo(x-a*.55,y+a*.3);
+      c.closePath();c.fillStyle='#4c667b9c';c.fill();
+      line([[x-a,y],[x-a*.31,y-a*rise],[x+a*.58,y-a*.38]],d> -10?'#a5bbc9b0':'#91a2b185',a*.29)
     }
   }
   const lamp=createCanvas(347,489),b=lamp.getContext('2d');

@@ -121,7 +121,7 @@ function tram(points,wood,broken=false){
   for(let i=0;i<points.length;i++){
     const [x,y]=points[i],p=points[Math.max(i-1,0)],q=points[Math.min(points.length-1,i+1)];
     const a=Math.atan2(q[1]-p[1],q[0]-p[0]);
-    const fade=Math.min(1,i/7,broken?1:(points.length-1-i)/7);
+    const fade=Math.min(1,broken?i/7:(points.length-1-i)/7);
     c.globalAlpha=.82*fade;
     if(i%13===1){
       c.save();c.translate(x,y);c.rotate(a+random()*.08-.04);
@@ -133,15 +133,38 @@ function tram(points,wood,broken=false){
       }
       c.restore()
     }
-    for(const s of [-1,1]){
-      const track=rails[s===-1?0:1],v=[x-Math.sin(a)*5.45*s,y+Math.cos(a)*5.45*s];
-      if(i){
-        const l=[track[i-1],v];
-        line(l,'#201928',3.59);line(l,'#594445',2.64);line(l,i%17<4?'#a07954':'#788287',1.74);
-        line(l.map(([x,y])=>[x,y-.59]),'#ddbb94',.41)
-      }
-      track.push(v)
-    }
+    for(const s of [-1,1])rails[s===-1?0:1].push([x-Math.sin(a)*5.45*s,y+Math.cos(a)*5.45*s])
+  }
+  // 枕木先铺，通长的铁轨再压上去，不让每一节木板切断反光。
+  c.globalAlpha=.93;
+  for(const track of rails){
+    line(track,'#201928',3.59);line(track,'#554547',2.64);line(track,'#788287',1.74);
+    for(let i=3;i<track.length-1;i+=17)line(track.slice(i,i+4),'#91664a99',1.66);
+    line(track.map(([x,y])=>[x,y-.59]),'#ddbb94',.41)
+  }
+  c.restore()
+}
+// 西矿口是装卸端。横枕搭在双轨上方，两个斜楔夹住端头。
+function railStop(wood){
+  c.save();c.translate(644,399);c.rotate(.083);
+  shade(2,1,13,16,'#191528c0');
+  for(let i=1;i<37;i++){
+    const x=8*Math.sin(i*2.69)+1,y=8*Math.cos(i*1.91)+(i%2?5:-5);
+    const a=.29+.43*(1+Math.cos(i*1.39));
+    dot(x,y+.3,a,a*.8,'#312331');dot(x,y,a,a*.62,i%3?'#7e6f65':'#655f66')
+  }
+  for(const y of [-5.45,5.45]){
+    line([[0,y+1],[8,y]],'#221c25',4.1);
+    line([[0,y-3],[8,y]],'#573e2a',3.2);
+    line([[0,y-4.1],[8,y-.77]],'#b3936d',.68)
+  }
+  rect(-3.3,-11.7,6.3,23.1,'#1b1219');
+  c.drawImage(wood,412,162,56,229,-2.94,-11.3,5.45,22);
+  line([[-2.95,10.6],[-2.95,-11.5],[2.4,-11.5]],'#d6b387',.41);
+  for(const y of [-8.1,7.6]){
+    rect(-3.25,y-1.9,6.1,3.4,'#343340');
+    rect(-3,y-1.7,5.56,.5,'#b4a893');
+    dot(-.7,y,.85,.84,'#191521');dot(-.8,y-.26,.52,.44,'#d3ab75')
   }
   c.restore()
 }
@@ -257,10 +280,11 @@ async function bake(){
   });
   // 两端按原画的轨距和切线进入矿区。断墙两边共用一段轨道，不在接缝处两次淡出。
   const wood=await load('deck');
-  tram(arc([644,399],[717,405],[736,492],[818,500],118),wood);
-  tram([...arc([1101,502],[1155,498],[1180,495],[1230,458],82).slice(0,-1),
+  tram([...arc([644,399],[716,405],[737,487],[792,495],104).slice(0,-1),
+    ...arc([792,495],[799,496],[811,498],[818,500],15)],wood);
+  tram([...arc([1101,500],[1155,502],[1180,494],[1230,458],82).slice(0,-1),
     ...arc([1230,458],[1284,418],[1340,404],[1423,405],118)],wood,true);
-  brokenRail(wood);
+  railStop(wood);brokenRail(wood);
   await plate('mine',960,514,346,232);
   await require('./south.cjs')({c,load,plate,field,M,gradient,line,rect,dot,sat,createCanvas});
   ropeBridge(await load('deck'));

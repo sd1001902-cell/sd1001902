@@ -283,6 +283,39 @@ function drawBossGroupHud(c, G, L) {
 
 // 团队框和技能底牌只复用连续帧中没有变化的内容，血量、读条、冷却遮罩均在原层逐帧绘制。
 // 缓存依附本次布局的格子。缩放和屏幕旋转后按设备像素重建，贴回时不做二次缩放。
+// 野外自动降档只缩小场景。界面仍按进图时的像素密度逐帧画，保留技能图块和字形。
+// 正常档直接用主画布。降档最多分配一层，尺寸过大、上下文丢失或分配失败时走原路径。
+let khFieldHud=null,khFieldHudRetry=0;
+function khFieldHudDrop(){
+  if(khFieldHud)khPilotFree(khFieldHud.canvas);
+  khFieldHud=null;khFieldHudRetry=0
+}
+function khFieldHudBegin(c,g){
+  if(g?.kind!=='field'||khTownField(g)||!khSamplePerf.mode||!khSamplePerf.step||
+      FX.low||khQuality()!==0||typeof document==='undefined'||NOW<khFieldHudRetry)return c;
+  const d=Math.min(window.devicePixelRatio||1,2),scale=CSSH/LH*d;
+  const w=Math.round(CSSW*d),h=Math.round(CSSH*d);
+  if(PXS>=scale||!w||!h||w*h>1600000)return c;
+  if(khFieldHud&&(khFieldHud.canvas.width!==w||khFieldHud.canvas.height!==h))khFieldHudDrop();
+  if(!khFieldHud){
+    try{khFieldHud=mkCv(w,h).getContext('2d')}catch{}
+  }
+  const q=khFieldHud;
+  if(!q||q.isContextLost?.()){
+    khFieldHudDrop();khFieldHudRetry=NOW+2;return c
+  }
+  q.save();q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);
+  q.setTransform(scale,0,0,scale,0,0);
+  q.lineJoin=c.lineJoin;q.lineCap=c.lineCap;q.textBaseline=c.textBaseline;
+  return q
+}
+function khFieldHudEnd(c,q){
+  if(q===c)return;
+  q.restore();
+  c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';
+  c.drawImage(q.canvas,0,0,c.canvas.width,c.canvas.height);c.restore()
+}
 const khPilotHudTiles=new Map();
 function khPilotHudDrop(){
   for(const tile of khPilotHudTiles.values())khPilotFree(tile.cv);
@@ -649,14 +682,15 @@ function drawRaidHud(c, G, t) {
 /* 马蹄印与摇杆保留 10 像素间隔。它在角色左手边，不占用技能、爆发或自动键。 */
 function khMountBadge(c,g){
   const b=HUD.mount,on=khRider(g,g.player),blocked=g.kind==='bg'&&khRideInFight(g);
-  const ink=blocked?'#8b8172':on?'#ffe3a2':'#d7c9aa';
+  const status=g.kind==='field'&&khSelectedRide(CH)&&RS.get(g.player.id)?.khBoard?.caption;
+  const ink=blocked?'#8b8172':on?'#ffe3a2':status?'#97ead7':'#d7c9aa';
   c.save();c.translate(b.x,b.y);c.globalAlpha=blocked?.58:JOY.on?.54:.9;
   c.fillStyle=on?'#392c1cdc':'#15120fd9';c.strokeStyle=on?'#b69968':'#726249';c.lineWidth=1.3;
   c.beginPath();c.arc(0,0,b.r,0,TAU);c.fill();c.stroke();
   c.beginPath();c.lineWidth=3.9;c.lineCap='square';c.strokeStyle=ink;
   c.moveTo(-6.6,2.1);c.bezierCurveTo(-11,-16,11,-16,6.6,2.1);c.stroke();
   c.fillStyle='#4c3822';for(let q=-1;q<=1;q+=2){c.fillRect(q*7-1,-3,1.7,1.7);c.fillRect(q*5-1,-9,1.7,1.7)}
-  c.textBaseline='alphabetic';txt(c,blocked?'交战':on?'下马':khSelectedRide(CH)?'上马':'坐骑',0,14,'600 10px '+FONT,ink,'center',2.4);
+  c.textBaseline='alphabetic';txt(c,status||(blocked?'交战':on?'下马':khSelectedRide(CH)?'上马':'坐骑'),0,status?12:14,'600 10px '+FONT,ink,'center',2.4);
   c.restore()
 }
 

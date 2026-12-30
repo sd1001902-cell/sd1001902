@@ -28,14 +28,22 @@ function tgDetails(c,g,inView,t){
       }
     }
   }
-  if(inView(267,957,1150)){
-    for(const [x,y] of [[132,352],[236,315],[91,481],[375,341]]){
-      const a=c.createRadialGradient(x,y,0,x,y,37);
-      a.addColorStop(0,'rgba(93,209,252,'+(.15+.065*Math.sin(t+x))+')');a.addColorStop(1,'#5dd5ff00');
-      c.fillStyle=a;c.fillRect(x-37,y-37,74,74)
-    }
+  // 南侧只有两盏桥头灯，坐标随桥面的 512 偏移。
+  for(const x of [574,962]){
+    if(!inView(x,1238,120))continue;
+    glow(x,725.7,17+1.5*Math.sin(t*3.5+x),'rgba(255,181,68,.34)');
+    glow(x,725.7,5,'#ffdf8b99')
   }
   c.restore();
+  // 冷光跟随冰晶根部，移走冰晶后不再在空雪地上闪烁。
+  for(const [kind,x,y,w] of tgStands){
+    if((kind!==2&&kind!==13&&kind!==14)||!inView(x,y,w*XSCALE*VIEW.z))continue;
+    const r=w*(kind===2?.84:.59),Y=y-w*(kind===2?.23:.11);
+    const a=c.createRadialGradient(x,Y,0,x,Y,r);
+    a.addColorStop(0,'rgba(93,209,252,'+(.13+.04*Math.sin(t+x))+')');
+    a.addColorStop(1,'rgba(93,209,252,0)');
+    c.fillStyle=a;c.fillRect(x-r,Y-r,r*2,r*2)
+  }
   // 门灯随风闪动。云台只在外圈飘火星，中央留给九凤火迹和茧的倒计时。
   for(const [x,y] of [[1043,436],[1223,436],[569,114],[768,34],[967,114]]){
     if(!inView(x,y,130))continue;

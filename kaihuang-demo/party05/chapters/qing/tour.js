@@ -162,7 +162,26 @@ const QL=(()=>{
    if(!Number.isFinite(u.px)||!Number.isFinite(u.py))return;
    if(!Number.isFinite(u.x)||!Number.isFinite(u.y)){u.x=u.px;u.y=u.py;return}
    let x=u.px,y=u.py,dx=u.x-x,dy=u.y-y;
-   if(!dx&&!dy)return;
+   if(!dx&&!dy){
+     // 分身首帧没有位移，随后会在出生点停顿。沿同一侧的水面找空隙，
+     // 防止鱼仔落进船肋或岸石。优先保持散开距离，不和母鱼或另一尾重叠。
+     if(!u.sumBy||u.combat||u.mob!=='heluo_s')return;
+     const a=g.byId[u.sumBy],sub=g.ql.sub;
+     if(!a||!QGeo.free(a.x,a.y,sub)||QGeo.clear(a.x,a.y,x,y,sub))return;
+     const angle=Math.atan2(y-a.y,x-a.x),radius=Math.hypot(x-a.x,y-a.y);
+     let at=a;
+     outer:for(let r=radius;r>u.r;r-=16){
+       for(const turn of [0,-1,1,-2,2,-3,3,-4,4,-5,5,6]){
+         const t=angle+turn*Math.PI/6,b={x:a.x+r*Math.cos(t),y:a.y+r*Math.sin(t)};
+         if(!QGeo.clear(a.x,a.y,b.x,b.y,sub))continue;
+         if(g.units.some(e=>e!==u&&e.sumBy===a.id&&e.alive&&near(b,e)<46))continue;
+         at=b;break outer
+       }
+     }
+     u.x=u.px=at.x;u.y=u.py=at.y;
+     if(u.wand){u.wand.x=u.x;u.wand.y=u.y}
+     return
+   }
    if(Math.abs(dx)+Math.abs(dy)>600){
      if(!QGeo.free(u.x,u.y,g.ql.sub))Object.assign(u,QGeo.snap(u.x,u.y,g.ql.sub));
      u.px=u.x;u.py=u.y;return

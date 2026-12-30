@@ -43,7 +43,8 @@ khEco.add('field23',(()=>{
 
     if(key==='marsh'){
       // 长桥和古城在栏内下竿，水寨与渡口留出人流。深水湾、龙眠潭只留游鱼。
-      spot('bridge','fish',1,352,146,-47,-59);
+      // 鱼漂与提竿触点一起移到灯柱右前方的水面，站位保留在栏内。
+      spot('bridge','fish',1,352,146,-23,-65);
       spot('seal','wood',1,217,318,-18,12);
       spot('star','fish',1,194,122,-41,-6);
       spot('reed','herb',1,264,302,40,12);
@@ -392,5 +393,32 @@ khEco.add('field23',(()=>{
       c.restore()
     }
   }
-  return {nodes,draw}
+  // 地物先画，单位后画。只取本屏的交战者、近身巡逻和刚倒下的目标，
+  // 以地面脚点判定树丛前后。两层雪松复用同一份列表，不为每棵树遍历全图。
+  function sight(g){
+    const list=[],p=g.player;
+    if(!p||!g.units)return list;
+    const hw=LW/(2*VIEW.z)+100,hh=LH/(2*VIEW.z*KY)+130;
+    for(const u of g.units){
+      if(u===p||Math.abs(u.x-CAM.x)>hw||Math.abs(u.y-CAM.y)>hh)continue;
+      if(!u.alive&&(u.team!==1||u.sumBy||u.deadT>8))continue;
+      if(u.alive&&u.team===1&&!u.combat&&p.target!==u.id&&g.input?.target!==u.id&&
+         Math.hypot(u.x-p.x,u.y-p.y)>235)continue;
+      list.push(u)
+    }
+    return list
+  }
+  function cover(list,prop){
+    let alpha=1;
+    for(const u of list){
+      const depth=(prop.y-u.y)*zy;
+      if(depth<=0||depth>=prop.h)continue;
+      const side=prop.w*.44+8-Math.abs(prop.x-u.x)*zx;
+      if(side<=0)continue;
+      const edge=Math.min(1,side/16,(prop.h-depth)/Math.max(12,prop.h*.26));
+      alpha=Math.min(alpha,1-edge*(u.alive?.66:.72))
+    }
+    return alpha
+  }
+  return {nodes,draw,sight,cover}
 })());

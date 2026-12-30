@@ -28,7 +28,7 @@ function sfx(n, v) {
     if(SND_LAST[n] && gap<.05)return;
     SND_LAST[n]=now
   }
-  if(n==='alarm'||n==='warn'||n==='intr'){KHS.route=KHS.cue;khDuck(.7)}
+  if(n==='alarm'||n==='warn'||n==='intr'){if(!khVol('cue',90))return;KHS.route=KHS.cue;khDuck(.7)}
   else if(!khFxAllowed()) return;
   if(field)SND_LAST[n]=now;
   try {switch (n) {
@@ -82,6 +82,8 @@ const KH_TRACKS={"title":["开荒·问天",74,4,38],"seal":["钟塔城·炉边",
 /* 乐谱的时间全部使用声音设备时钟。游戏帧率只影响转场决策。 */
 const KHS={key:'',desired:'',voice:null,err:0,demo:'',demoPhase:0,route:null,
  t:0,duck:0,next:0,lim:0,cost:0,foot:0,calls:0,token:0,seq:0,ambKey:'',fxTry:0,stage:0,requests:new Map()};
+/* @include audio/score.js */
+/* @include audio/dragon.js */
 function khVol(k,def){const n=SAVE?.set?.[k];return Number.isFinite(n)?Math.max(0,Math.min(100,n)):def}
 function khEase(param,v,t=.07){if(param)param.setTargetAtTime(v,AC.currentTime,t)}
 function khInitMix(){
@@ -103,7 +105,8 @@ function khUpdateGain(){
  if(!AC)return;
  const s=KHS,a=SND_ON?1:0,quiet=s.duck>AC.currentTime;
  s.quiet=quiet;
- const normal=s.demo||!G?.player?.combat?1:.74;
+ s.village=khVillage();
+ const normal=(s.demo||!G?.player?.combat?1:.74)*(s.village?.72:1);
  khEase(s.music.gain,a*khVol('music',66)*.0102*normal*(quiet?.44:1),quiet?.034:.19);
  khEase(s.wind.gain,a*khVol('wind',48)*.01*(s.demo?0:1));
  khEase(s.fx.gain,a*khVol('fx',84)*.0064);
@@ -141,7 +144,7 @@ function khSoundSwitch(){
 function khSceneKey(){
  if(KHS.demo)return KHS.demo;
  if(!G)return CH?.fac||'title';
- if(G.kind==='field')return G.zone?.id||ZONE.id||'wastes';
+ if(G.kind==='field')return khFieldMusic(G.zone?.id||ZONE.id||'wastes');
  if(G.kind==='bg'||G.kind==='arena')return G.kind;
  const b=G.boss;
  if(b?.alive&&b.combat&&G.state==='play'){
@@ -285,7 +288,8 @@ function khRead(id,valid,done){
   if(!valid())return finish(null);
   const attempt=(reader,arr)=>{
    const fail=()=>{if(reader!==AC&&valid())attempt(AC,bytes);else finish(null)};
-   try{reader.decodeAudioData(arr,b=>finish(b),fail)}catch(e){fail()}
+   // Web Audio 会同时调用失败回调并拒绝 Promise，回退只由回调触发。
+   try{reader.decodeAudioData(arr,b=>finish(b),fail)?.catch(()=>{})}catch(e){fail()}
   };
   attempt(s.reader,s.reader===AC?bytes:bytes.slice(0))
  }
@@ -296,7 +300,7 @@ function khRead(id,valid,done){
    decode(data.buffer);return
   }
   req=new XMLHttpRequest();s.requests.set(id,req);req.open('GET','./audio/'+id+'.mp3',true);
-  req.responseType='arraybuffer';req.timeout=22000;
+  req.responseType='arraybuffer';req.timeout=id==='liubo_b'||id==='marsh_b'?5000:22000;
   req.onerror=req.ontimeout=req.onabort=()=>finish(null);
   req.onload=()=>{if((req.status===200||req.status===206||req.status===0)&&req.response?.byteLength)decode(req.response);else finish(null)};
   req.send()
@@ -318,43 +322,55 @@ function khLoop(v,b,amp,layer){
  const data=KH_TRACKS[v.id],bar=60*data[2]/data[1],expected=Math.round(b.duration/bar)*bar;
  const dur=src.loopEnd=Math.abs(expected-b.duration)<.085?Math.min(expected,b.duration):b.duration;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+(layer?.78:.55));
- if(!layer)v.start=t;
- const off=layer?((t-v.start)*v.speed)%dur:0;
+ const off=layer?((t-v.start)*v.speed)%dur:khStartOffset(v,src,t);
  src.playbackRate.value=v.speed;
  src.start(t,off);src.onended=()=>{src.disconnect();g.disconnect()};
  const p={src,g,layer,amp};v.parts.push(p);return p
 }
 function khChange(id){
- const s=KHS;
- if(id===s.desired&&!s.err)return;
- s.desired=id;s.err=0;const token=++s.token;
+ const s=KHS,revised=khRevised(id),preview=!!s.demo;
+ if(id===s.desired&&s.revised===revised&&s.preview===preview&&!s.err)return;
+ s.desired=id;s.err=0;s.revised=revised;s.preview=preview;
+ const token=++s.token;
  for(const [k,x] of s.requests)if(k!=='foley')x.abort();
- if(!id){khFadeOut(s.voice,.32);s.key='';s.voice=null;return}
- khRead(id,()=>token===s.token,b=>{
+ const leave=d=>{
+  khRememberMusic(s.voice);khFadeOut(s.voice,d);s.key='';s.voice=null
+ };
+ if(!id){leave(.42);return}
+ // 新曲还没到就切回同一段现场音乐，保留正在走的拍点。
+ const old=s.voice;
+ if(old&&old.id===id&&old.preview===preview&&(old.revised===revised||old.fallback)){
+  if(!revised)old.fallback=false;
+  return
+ }
+ // 试听和首领战不能拖到下一场景。场景底曲可以继续等新曲交叉淡入。
+ if(old&&(old.preview||!Object.hasOwn(KH_BEDS,old.id)))leave(.45);
+ khReadEdition(id,revised,()=>token===s.token,(b,fallback=false)=>{
   if(!b){
    s.err=1;s.next=AC.currentTime+12;
-   if(s.key!==id){khFadeOut(s.voice,.6);s.voice=null;s.key=''}
+   leave(.6);
    khNowPlaying();return
   }
-  const v={id,parts:[],layers:{},speed:1,start:0,stage:0};
-  khLoop(v,b,1,'');khFadeOut(s.voice,.68);s.key=id;s.voice=v;
-  if(!s.demo&&G?.boss?.combat)khRoar(id,true);
+  const v={id,parts:[],layers:{},speed:1,start:0,stage:0,preview,revised:revised&&!fallback,fallback};
+  leave(.68);khLoop(v,b,1,'');s.key=id;s.voice=v;
+  if(!preview&&G?.boss?.combat&&!Object.hasOwn(KH_BEDS,id))khRoar(id,true);
   khNowPlaying();s.t=0
  })
 }
 function khNowPlaying(){
  if(typeof $!=='function')return;
- const st=$('#khState'),title=$('#trackName');
- if(st)st.textContent=!SND_ON?'声音已关':KHS.err?'配乐暂未载入':KHS.voice?'正在播放':'等待播放';
- if(title)title.textContent=KH_TRACKS[KHS.key||khSceneKey()]?.[0]||'余音'
+ const st=$('#khState'),title=$('#trackName'),sample=$('#khSampleState');
+ if(st)st.textContent=khMusicStatus();
+ if(title)title.textContent=khMusicTitle();
+ if(sample)sample.textContent=KHS.demo?khMusicStatus():''
 }
 function khLayer(v,k,on,amp){
  const s=KHS,name=v.id+'_'+k;
  let p=v.layers[k];
- if(!p&&on){
+ if(on&&(!p||p.retryAt<=AC.currentTime)){
   const token=s.token;v.layers[k]=true;
   khRead(name,()=>s.voice===v&&s.token===token,b=>{
-   if(!b){v.layers[k]=-1;return}
+   if(!b){v.layers[k]={retryAt:AC.currentTime+12};return}
    const q=khLoop(v,b,0,k);q.g.gain.cancelScheduledValues(AC.currentTime);q.g.gain.value=0;
    v.layers[k]=q;s.t=0
   })
@@ -362,7 +378,11 @@ function khLayer(v,k,on,amp){
 }
 function khFinale(v){
  const b=G?.boss,f=b?b.hp/b.hpMax:1;
- const stage=KHS.demo?KHS.demoPhase:f<=.10?3:f<=(v.id==='t_taotie'?.35:.40)?2:f<=.70?1:0;
+ // 共工冲撞等动作结束后才会真正转阶段。旧战斗没有阶段记录时沿用血量判断。
+ const bp=G?.bp,taotie=v.id==='t_taotie';
+ const phase=bp?.id===v.id?(taotie?bp.phase:bp.ph):null;
+ const battle=phase>=1&&phase<=3?phase-1:f<=(taotie?.35:.40)?2:f<=.70?1:0;
+ const stage=KHS.demo?KHS.demoPhase:battle===2&&f<=.10?3:battle;
  if(v.stage!==stage&&!KHS.demo)khRoar(v.id,true);
  v.stage=stage;khLayer(v,'chant',stage>=1,stage===3?.74:.6);khLayer(v,'surge',stage>=2,stage===3?.78:.56);
  if(v.layers.chant?.g&&v.layers.surge?.g){
@@ -372,6 +392,7 @@ function khFinale(v){
 }
 /* 共享一个短噪声缓冲区，地貌决定风声、远水和室内回声。 */
 const KH_BEDS={
+ pine:[1020,.55,.047],peach:[2150,.47,.061],hollow:[330,2.8,.06],
  title:[430,.34,.048],seal:[760,.8,.033],star:[1820,.95,.039],wastes:[575,.42,.088],
  marsh:[2850,.33,.082],youshan:[252,3.7,.071],zhuolu:[870,.8,.079],ruins:[390,1.2,.05],
  xiong:[1720,.5,.08],xuangong:[540,2,.067],liubo:[1110,.4,.11],tiangui:[2110,3.6,.058],
@@ -420,7 +441,7 @@ function khChime(id,q){
  if(!AC||!SND_ON||AC.state!=='running')return;
  const s=KHS,notes=KH_SIG[id];if(!notes)return;
  const cue=id==='miss'||id==='duty'||id==='held';
- if(!cue&&!khFxAllowed())return;
+ if(cue?!khVol('cue',90):!khFxAllowed())return;
  const base=440*2**(((KH_TRACKS[s.key]?.[3]||38)+12-69)/12),beat=id==='wipe'?.25:id==='gear'?.075:.115;
  if(cue||id==='relic'||id==='first')khDuck(cue?.75:1.35);
  if(cue)s.route=s.cue;
@@ -433,16 +454,42 @@ function khChime(id,q){
   if(id==='relic')khOne(7,.46,.8)
  }finally{s.route=null}
 }
+// 青岚泽地表长时间全自动时，原曲和风声逐渐退后。只动各自的声源，不动音量滑杆、战斗和预警。
+function khMarshIdle(t){
+ const s=KHS;
+ const music=s.key==='marsh'&&s.desired==='marsh'&&s.voice?.parts?.[0];
+ const wind=s.ambKey==='marsh'&&s.bed;
+ if(!music&&!wind)return;
+ const auto=!!(G?.kind==='field'&&G.ql&&!G.ql.sub&&G.auto&&!G.manual&&!s.demo);
+ function adjust(part,base,ratio){
+  if(!part)return;
+  if(auto)part.autoSince??=t;
+  else part.autoSince=null;
+  const soft=auto&&t-part.autoSince>=90;
+  if(soft===!!part.soft)return;
+  part.soft=soft;
+  // 约 24 秒完成大部分过渡，手动接管时平滑恢复，乐谱试听立即回到正常层次。
+  const fade=soft ? 8 : s.demo ? .2 : 1.2;
+  khEase(part.g.gain,soft?base*ratio:base,fade)
+ }
+ adjust(music,1,.63);
+ adjust(wind,KH_BEDS.marsh[2],.5)
+}
 function khSoundTick(dt){
  const s=KHS;
  if(!AC||!SND_ON||document.hidden||AC.state!=='running'||(s.t-=dt)>0)return;
  s.t=.1;
  const t=AC.currentTime,live=!!G?.player?.combat,key=khSceneKey(),want=khVol('music',66)>0&&KH_TRACKS[key]?key:'';
- if(s.quiet!==(t<s.duck)||s.live!==live||s.listen!==!!s.demo){s.live=live;s.listen=!!s.demo;khUpdateGain()}
- if(s.desired!==want||s.err&&t>s.next){khChange(want);khNowPlaying()}
+ if(s.quiet!==(t<s.duck)||s.live!==live||s.listen!==!!s.demo||s.village!==khVillage()){s.live=live;s.listen=!!s.demo;khUpdateGain()}
+ if(s.desired!==want||s.revised!==khRevised(want)||s.preview!==!!s.demo||s.err&&t>s.next){khChange(want);khNowPlaying()}
  if(s.voice&&s.key===want&&(want==='t_taotie'||want==='tq_gonggong'))khFinale(s.voice);
- const env=!G?CH?.fac||'title':G.kind==='field'?G.zone?.id||'wastes':G.dgId||G.kind;
- khAmbience(!s.demo&&khVol('wind',48)>0?env:'');
+ const zone=G?.zone?.id||'wastes';
+ const env=!G?CH?.fac||'title':G.kind==='field'?KH_SOUTH_AIR[zone]||zone:G.dgId||G.kind;
+ const air=!s.demo&&khVol('wind',48)>0?env:'';
+ if(air!==s.ambKey&&air==='hollow')s.dropAt=t+1.8;
+ khAmbience(air);
+ if(air==='hollow'&&!PAUSED)khWellDrops(s,t);
+ khMarshIdle(t);
  if(!s.sprite&&khVol('fx',84)>0&&t>=s.fxTry&&!s.requests.has('foley')){
   s.fxTry=t+25;khRead('foley',()=>SND_ON,b=>{if(b)s.sprite=b})
  }

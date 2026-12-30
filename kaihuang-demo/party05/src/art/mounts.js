@@ -580,7 +580,9 @@ const khSteeds=(()=>{
     const z=base*(kun?(o.plaza?.55:compact?.298:.394):(compact?.397:.524))*(giant?1.09:1);
     const v=o.mv||0,ph=(o.walk||0)*Math.PI*2/(.11*157*z/base),t=o.t||0;
     let rise=lift(m,t,ph,v);
-    at(c,x,y,0,z*dir,z);
+    const mix=o.board?.seated??1,arc=Math.sin(Math.PI*mix);
+    at(c,x-dir*(1-mix)*18*base,y,0,z*dir,z);
+    if(o.board)c.globalAlpha*=Math.min(1,Math.max(0,(mix-.05)/.82));
     oval(c,0,1,kun?104:72,10,dark);
     // 队友沿用步态图。放大时使用部件原画，避免小尺寸位图拉伸后比骑手模糊。
     const tile=!o.bpWear&&!kun&&typeof document!=='undefined'&&(hero?(o.world&&(z<=1.2||FX.low)&&closeSprite(c,m,t,ph,v,o.run)):sprite(c,m,ph,v));
@@ -592,10 +594,13 @@ const khSteeds=(()=>{
     const s=base*riderScale;
     const high=(m.h+25-rise)*z, leg=FIG.mountLeg(L)*FIG_K*s;
     const seat=m.x-5-4*m.clearance-(giant?1.5:0);
-    if(o.anchor){o.anchor.seatX=dir*seat*z;o.anchor.seatScale=riderScale}
-    const riding={id,x:-seat*z/(FIG_K*s),y:(high-leg)/(FIG_K*s),clearance:m.clearance,trim:m.g};
-    drawHuman(c,x+dir*seat*z,y-high+leg,L,{...o,dir,noShadow:true,riding,s,mv:v*.3});
-    return high-leg
+    const up=(high-leg)*mix+(o.board?arc*5*s:0),off=dir*(seat*z*mix+(o.board?arc*6*s:0));
+    if(o.anchor){o.anchor.seatX=off;o.anchor.seatScale=riderScale}
+    const riding={id,mix,x:-seat*z/(FIG_K*s),y:(high-leg)/(FIG_K*s),clearance:m.clearance,trim:m.g};
+    const vault=o.board&&L.dress!==4&&khEco.get('art')?.vault;
+    if(vault)vault(c,x+off,y-up,L,s,t,dir,mix);
+    else drawHuman(c,x+off,y-up,L,{...o,dir,noShadow:true,riding,s,mv:v*.3});
+    return up
   }
   return {portrait,rider}
 })();

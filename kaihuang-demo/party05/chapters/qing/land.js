@@ -112,13 +112,15 @@ const QLand=(()=>{
     });
     if(!seen.length)return;
     const s=VIEW.z/.85,P=g.player;
+    const field=typeof khEco==='undefined'?null:khEco.get('field23'),actors=field?.sight?.(g);
     seen.sort((a,b)=>a.y-b.y);
     for(const p of seen){
       const [x,line]=W2S(p.x,p.y);
       const w=p.w*s,h=p.h*s,y=line+h*(p.t<4?.045:.112);
       if(x+w*.64<0||x-w*.64>LW||y+w*.26<0||y-h>LH)continue;
       const dx=P?Math.abs((p.x-P.x)*.85):500,dy=P?(p.y-P.y)*.527:0;
-      const over=dy>0&&dy<p.h*.96&&dx<p.w*.44+7,goal=over?.33:1;
+      const over=dy>0&&dy<p.h*.96&&dx<p.w*.44+7;
+      const goal=over?.33:actors?.length?field.cover(actors,p):1;
       let a=opacity.get(p)??goal;
       if(Math.abs(a-goal)>.014)a+=(goal-a)*.31;else a=goal;
       opacity.set(p,a);
@@ -327,7 +329,155 @@ const QLand=(()=>{
     if(edges.size>=3)edges.delete(edges.keys().next().value);
     edges.set(id,a);return a
   }
+  // 西南岔路的尽头在 1-8 地块内。让干土逐渐散成两道踩痕，没入碎石和草丛。
+  // 土、草、砾石均取自同一地块，锚在世界坐标，骑行时不随镜头滑动。
+  let vergePath,stairs;
+  function dabs(c,img){
+    const patches=new Map();
+    return (x,y,w,h,u,v,r,d,alpha=1)=>{
+      const id=u+':'+v;let t=patches.get(id);
+      if(!t){
+        t=document.createElement('canvas');t.width=r;t.height=d;
+        const b=t.getContext('2d');b.drawImage(img,u,v,r,d,0,0,r,d);
+        b.globalCompositeOperation='destination-in';b.scale(r/2,d/2);
+        const mask=b.createRadialGradient(1,1,0,1,1,1);
+        mask.addColorStop(.34,'#000');mask.addColorStop(1,'#0000');
+        b.fillStyle=mask;b.fillRect(0,0,2,2);patches.set(id,t)
+      }
+      c.globalAlpha=alpha;c.drawImage(t,x-w/2,y-h/2,w,h)
+    }
+  }
+  function trailEnd(img){
+    if(vergePath)return vergePath;
+    const a=document.createElement('canvas');a.width=680;a.height=624;
+    const c=a.getContext('2d');c.scale(2,2);c.translate(246,56);
+    const patch=dabs(c,img);
+    // 西南边界外的烘焙峭壁曾伸到可走脚点上。沿路口留出一小片长草的平地。
+    patch(-176,164,163,170,930,672,288,294);
+    patch(-173,201,131,112,750,319,221,191);
+    patch(-189,211,96,72,169,274,92,72);
+    patch(-144,180,48,49,465,617,96,82);
+    patch(-209,191,46,38,348,172,116,84);
+    for(let j=0;j<13;j++){
+      const x=-j*11+Math.sin(j*.46)*8,y=13+j*10;
+      patch(x,y,100-4*j,71-j*3,614,216,111,83,.87-j*.064);
+      for(const d of [-1,1]){
+        patch(x+d*(42-j),y+7,49,37,169,274,92,72,.8);
+        patch(x+d*13,y+Math.cos(j)*3,21,14,784,62,67,51,.48-j*.033)
+      }
+    }
+    patch(17,29,53,35,465,617,96,82);
+    patch(-46,8,48,36,262,271,98,85);
+    patch(-99,52,58,45,438,203,111,93);
+    patch(-48,101,69,39,348,172,116,84);
+    patch(-154,126,57,37,465,617,96,82);
+    patch(-127,145,48,29,765,702,97,78);
+    return vergePath=a
+  }
+  // 水寨的南门木板高于泥路。台阶压进草皮，通行宽度留给原有的岔路。
+  function southSteps(){
+    if(stairs)return stairs;
+    const a=document.createElement('canvas');a.width=1352;a.height=116;
+    const c=a.getContext('2d');c.scale(2,2);
+    const g=c.createLinearGradient(0,8,0,28);
+    g.addColorStop(0,'#21150cc0');g.addColorStop(1,'#30330e00');
+    c.fillStyle=g;c.fillRect(8,10,656,18);
+    for(let i=0;i<3;i++){
+      const x=263-i*4,y=5+i*10,w=124+i*8;
+      c.fillStyle='#483125';c.fillRect(x-1,y-1,w+2,14);
+      c.fillStyle='#82604a';c.fillRect(x,y+7,w,5);
+      c.fillStyle=i===2?'#b68860':'#b88c65';c.fillRect(x,y,w,8);
+      c.fillStyle='#edc18a';c.fillRect(x,y+7,w,1);
+      for(let j=0;j<22;j++){
+        c.fillStyle=j%2?'#62352655':'#f3c891ab';
+        c.fillRect(x+3+j*47%98,y+1+(j*5+i)%6,3+j%12,.7)
+      }
+      for(const d of [x+6,x+w-7]){
+        c.fillStyle='#4b3627';c.fillRect(d,y+3,2,2)
+      }
+    }
+    for(const x of [38,114,203,248,405,462,551,643]){
+      c.drawImage(grassFoot(5,x%4),x-33,5+x%4,66,19)
+    }
+    return stairs=a
+  }
+  // 原画外延的三个临水断面各有不同的材质，石阶在水下结束，木栈由立柱承重。
+  const shores=new Map();
+  function waterfront(id,tile){
+    if(shores.has(id))return shores.get(id);
+    const a=document.createElement('canvas');a.width=728;a.height=364;
+    const c=a.getContext('2d');c.scale(2,2);c.translate(182,148);
+    const water=(x,y,w)=>{
+      for(let j=0;j<3;j++){
+        c.strokeStyle=['#07323292','#aae3c3ad','#93c5ab92'][j];c.lineWidth=j?1:2.6;
+        c.beginPath();c.ellipse(x,y+j*1.5,w+j*2,3+j,0,.3+j*.48,2.9+j*.53);c.stroke()
+      }
+    };
+    if(id==='village'){
+      // 原栈板、横梁直接延至西头，保留上岸缺口；水中的桩头另带湿痕。
+      c.fillStyle='#4c3021';c.fillRect(-46,-117,56,117);
+      c.drawImage(tile,1137,207,110,132,-45,-115,55,66);
+      c.drawImage(tile,1137,229,110,96,-45,-49,55,48);
+      c.drawImage(tile,963,344,109,64,-46,-34,55,32);
+      c.drawImage(tile,1133,152,78,54,-27,-134,39,27);
+      c.drawImage(tile,1133,152,37,54,-45,-134,18,27);
+      for(const y of [-114,-4]){
+        const x=-36;
+        c.fillStyle='#41231a';c.fillRect(x-5,y-16,11,33);
+        c.fillStyle='#905432';c.fillRect(x-4,y-17,7,31);
+        c.fillStyle='#dfad78';c.fillRect(x-4,y-17,1.6,27);
+        for(const [r,col] of [[5.8,'#d6a27a'],[4,'#6b3927']]){
+          c.fillStyle=col;c.beginPath();c.ellipse(x,y-16,r,r*.54,0,0,Math.PI*2);c.fill()
+        }
+        for(const v of [-6,-4,-2]){c.fillStyle='#d4ac75';c.fillRect(x-6,y+v,13,1.2)}
+        if(y===-4)water(x,13,12)
+      }
+    }else if(id==='altar'){
+      // 取同一块祭坛的苔石、芦苇与水草，顺着台阶向外散开。
+      const patch=dabs(c,tile);
+      for(const d of [-1,1]){
+        c.save();c.scale(d,1);
+        patch(128,-21,64,54,176,717,116,92);
+        patch(129,-6,53,36,694,924,93,64);
+        patch(104,-3,49,39,760,878,90,68);
+        patch(76,2,42,23,692,924,96,58,.76);
+        patch(30+11*d,2,88,19,575,924,154,40,.8);
+        c.restore()
+      }
+      patch(121,-22,45,54,773,839,83,109);
+      patch(-101,-18,38,29,657,894,78,59);
+      water(-123,0,24);water(103,3,18)
+    }else{
+      for(let j=0;j<4;j++){
+        const w=182-j*3,y=-11+j*8;c.globalAlpha=[1,.76,.48,.2][j];
+        c.fillStyle='#253f3b';c.fillRect(-w/2,y,w,10);
+        c.fillStyle=j?'#5b7870':'#77776e';c.fillRect(1-w/2,y+1,w-2,6);
+        c.fillStyle='#acb09a';c.fillRect(1-w/2,y+6,w-2,1);
+        for(let x=-74+j*11;x<w/2-6;x+=39+j){
+          c.fillStyle='#354944';c.fillRect(x,y,1.3,7);
+          c.fillStyle='#567145';c.fillRect(x-2,y+5,7,2)
+        }
+      }
+      c.globalAlpha=1;water(-74,1,24);water(58,3,32)
+    }
+    shores.set(id,a);return a
+  }
+  const piers=[['village',-432,-2],['altar',0,221],['gate',0,220]];
   function seams(c,s,hero){
+    for(const [id,u,v] of piers){
+      const [x,y]=W2S(QPts[id].x,QPts[id].y),l=x+(u-182)*s,t=y+(v-148)*s;
+      if(l+364*s<0||t+182*s<0||l>LW||t>LH)continue;
+      const tile=id==='altar'?get('6-1',true):id==='village'?get('7-5',true):null;
+      if(!tile||valid(tile))c.drawImage(waterfront(id,tile?.img),l,t,364*s,182*s)
+    }
+    const [endX,endY]=W2S(-3608,3690);
+    if(endX+94*s>0&&endX-246*s<LW&&endY+256*s>0&&endY-56*s<LH){
+      const tile=get('1-8',true);
+      if(valid(tile))c.drawImage(trailEnd(tile.img),endX-246*s,endY-56*s,340*s,312*s)
+    }
+    const [sx,sy]=W2S(QPts.seal.x,QPts.seal.y);
+    if(sx+289*s>0&&sx-387*s<LW&&sy+245*s>0&&sy+187*s<LH)
+      c.drawImage(southSteps(),sx-387*s,sy+187*s,676*s,58*s)
     const [x,y]=W2S(QPts.reed.x,QPts.reed.y);
     if(x+110*s>0&&x-110*s<LW&&y+250*s>0&&y+56*s<LH){
       c.save();c.translate(x,y);c.scale(s,s);c.translate(-432,-200);landing(c);c.restore()

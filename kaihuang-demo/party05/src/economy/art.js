@@ -60,6 +60,7 @@ khEco.add('art',(()=>{
 /* @include economy/art/worker.js */
 /* @include economy/art/rest-fit.js */
 /* @include economy/art/remains.js */
+/* @include economy/art/saddle.js */
 /* @include economy/art/landing.js */
   function icon(c,id,x,y,size){
     const m=typeof id==='string'&&khEco.catalog[id];
@@ -80,5 +81,5 @@ khEco.add('art',(()=>{
     if(kind!=='normal'&&kind!=='elite'&&kind!=='boss')return false;
     return place(c,x,y,size,source?.world?landed:remains,kind,time(t),glow,source,size)
   }
-  return {node,icon,action,corpse,activity,worker,fall,falling}
+  return {node,icon,action,corpse,activity,worker,transfer,vault,fall,falling}
 })());

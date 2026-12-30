@@ -10,8 +10,28 @@ async function trial(mode,run=route){
  const {src,env,vm}=new Function('require','__dirname','process',fixture+'\nreturn {src,env,vm}')(require,tests,{argv:[0,0,entry]});
  env.DOMMatrix=class{};
  const marker='/* party05-end */';
- vm.runInNewContext(src.replace(marker,()=>';globalThis.suite=('+run.toString()+');'+marker),env,{timeout:60000,filename:'party05'});
+ vm.runInNewContext(src.replace(marker,()=>';globalThis.suite=(reel=>('+run.toString()+'))('+reel.toString()+');'+marker),env,{timeout:60000,filename:'party05'});
  return await env.suite(mode,process.argv.includes('--patrol'))
+}
+// 两条实采路径使用相同的收竿条件。读条版由调用方保留原等待时间。
+function reel(n,step,tap){
+ const gather=khEco.get('gather');
+ if(n.skill!=='fish'||!gather.fishing)return false;
+ const x=n.x+n.dx,y=n.y+n.dy,qty=()=>CH.khEco.mats['fish'+n.tier]||0,before=qty();
+ for(let j=0;j<=Math.ceil(14/TICK)+2;j++){
+   const cast=gather.fishing(G);
+   assert(cast&&cast.id===n.id,'抛竿中断 '+n.id);
+   assert.equal(qty(),before,'收竿前不可入包');
+   if(cast.phase==='bite'){
+     tap(x,y);assert.equal(gather.fishing(G),null,'收竿后仍在作钓');
+     assert.equal(qty(),before+1,'收竿未入包');return true
+   }
+   assert(cast.phase==='cast'||cast.phase==='wait','未知作钓阶段 '+cast.phase);
+   step();
+   // 导师路线只推逻辑帧。抛竿后也要让实景镜头追上角色，否则断船的漂还留在摇杆区。
+   if(j<30&&j%3===2){FDT=TICK*3;render(G,1);FDT=TICK}
+ }
+ throw Error('未等到咬钩 '+n.id)
 }
 async function route(mode,patrol){
  const snow=mode.startsWith('walk-snow')||['snow','high','cloud','snowwood'].includes(mode),cloud=['high','cloud'].includes(mode);
@@ -93,7 +113,8 @@ async function route(mode,patrol){
      }
    }
    for(let i=0;i<320&&(api().locked()||P().combat||P().moving);i++)tick();
-   frame();touch(n.x+n.dx,n.y+n.dy);wait(n.skill==='fish'?2.77:2.05);
+   frame();touch(n.x+n.dx,n.y+n.dy);
+   if(!reel(n,tick,(x,y)=>{frame();touch(x,y)}))wait(n.skill==='fish'?2.77:2.05);
    if(ch.khEco.mats[k]!==before+1){miss++;throw Error('未入包 '+id+' '+JSON.stringify({before,after:ch.khEco.mats[k],time:clock(),locked:api().locked(),ride:CH.khMounted,target:P().target,dist:dist(P(),n),s:SCREEN,mode:khMode(G),cam:[LW,LH,CSSW,CSSH]}))}
    assert(ch.khEco.gather.ready[n.id]>Date.now());
    assert.equal(ch.khEco.gather.xp[n.skill],xp+1);
@@ -306,11 +327,15 @@ async function apprentice(mode){
    const before=gather.progress(ch,skill);assert(before.learned);
    assert.equal(before.tier,1);
    assert(HUD.ctxOn?.s.startsWith(before.name+' · '),[mode,skill,HUD.ctxOn?.s,G.player.x,G.player.y].join(' '));
-   const id=HUD.ctxOn.node.id;
+   const n=HUD.ctxOn.node,id=n.id;
    assert(!(ch.khEco.gather.ready?.[id]>Date.now()));
    const at=Date.now();
    const b=HUD.ctx,e=touch((b.x+b.w/2)*CSSW/LW,(b.y+b.h/2)*CSSH/LH);
-   onDown(e);onUp(e);advance(84);
+   onDown(e);onUp(e);
+   if(!reel(n,()=>advance(1),(x,y)=>{
+     renderHere();const [u,v]=W2S(x,y),t=touch(u*CSSW/LW,v*CSSH/LH);
+     onDown(t);onUp(t)
+   }))advance(84);
    assert(ch.khEco.gather.ready[id]>Date.now());
    if(mode==='shore-snow'&&skill==='fish')snowFish.push({id,at,ready:ch.khEco.gather.ready[id]});
    renderHere();assert.notEqual(HUD.ctxOn?.node?.id,id,'冷却后不保留旧动作');

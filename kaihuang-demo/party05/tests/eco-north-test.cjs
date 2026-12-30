@@ -130,8 +130,10 @@ run(process.argv[2]||require('node:path').join(__dirname,'../index.html'),functi
       }
     }
     assert.equal(areas.size,5);assert.equal(fish.size,sea?6:0);
-    assert.equal(seen.size,sea?82:123,'漏绘或重复落点');
-    assert.equal(slopes.size,sea?38:40,'林床或岩带未入镜');
+    assert.equal(seen.size,sea?79:114,'漏绘或重复落点');
+    assert.equal(slopes.size,38,'林床或岩带未入镜');
+    const forbidden=sea?['687,1872','795,1896','1204,326']:['284,1310','903,1871','1186,1862','940,1139','1260,928','1759,777','1708,923'];
+    for(const key of forbidden)assert.ok(!seen.has(key),'台座、石面或通路上残留贴花 '+key);
     if(!sea){
       for(const [key,kind] of slopes){
         if(kind>=2)continue;

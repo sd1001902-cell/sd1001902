@@ -125,8 +125,10 @@ async function suite(){
   const herbs=ch.khEco.mats.herb1,woods=ch.khEco.mats.wood1;
   assert(harvest('herb',6));assert.equal(ch.khEco.mats.herb1,herbs+3);
   assert(harvest('wood',6));assert.equal(ch.khEco.mats.wood1,woods+2);
+  assert.equal(info('pouch3').remaining,38);assert(harvest('herb',38));assert.equal(ch.khEco.mats.herb1,herbs+22);
   assert(use('basket2'));assert(harvest('mine',5));assert(!c.toolBonus('采矿'));
   assert(harvest('fish'));assert.equal(info('glove1').remaining,9);assert.equal(info('pole4').remaining,11);
+  assert.equal(info('hook3').remaining,7);assert(harvest('fish',7));
   assert(!c.toolBonus('钓钩'));assert(!c.toolBonus('护腕'));reimport();
   console.log('通过 · 50 种上架互斥、自动用药、食物、五批野外工台、鼓面与采集装备次数');
   const gather=khEco.get('gather'),ore=khEco.nodes(G).find(n=>n.skill==='mine'&&n.tier===1);

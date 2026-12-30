@@ -21,6 +21,13 @@ module.exports=function mountain(ground){
   const roof="if(k==='s01'&&ready(IMAGES.s17)){";
   swap(roof,"if(k==='s17')alpine.sky(c,px,py,u,v);\n    if(k==='s16')alpine.pennant(c,px,py,u,v);\n    "+roof);
   const prop='const q=prop(p.t,world.snow);';
+  const hero='const hero=region?null:g?.player;';
+  swap(hero,hero+`
+    const field=hero&&world.snow&&typeof khEco!=='undefined'?khEco.get('field23'):null;
+    const actors=field?.sight?.(g);`);
+  const canopy='if(ready(IMAGES.grove)){';
+  swap(canopy,`if(actors?.length)c.globalAlpha=Math.min(c.globalAlpha,field.cover(actors,p));
+      `+canopy);
   swap(prop,'if(world.snow&&alpine.grove(c,p)){c.restore();continue}\n        '+prop);
   const needle='b[i]=35+light*219;b[i+1]=43+light*218;b[i+2]=66+light*209;';
   swap(needle,`const evergreen=t<2?(1-highlight)*.46:0;
@@ -301,11 +308,61 @@ function mountainPaint(){
     }
     c.clip();c.drawImage(IMAGES.s16,0,0,1024,474);c.restore()
   }
+  // 后墙在原画上缘结束。沿建筑本身的宽度接瓦垄，石阶和门洞一律留空。
+  // 在缓存内完成剪裁，飞过屋脊时仍然沿用原图的纹理密度。
+  function roof(c,x,y,w){
+    const a=texture('alpine-eave',()=>{
+      const a=surface(640,100),b=a.getContext('2d');b.scale(2,2);
+      b.beginPath();b.moveTo(5,10);b.quadraticCurveTo(160,19,315,10);
+      b.lineTo(302,34);b.quadraticCurveTo(292,48,160,47);
+      b.quadraticCurveTo(28,48,18,34);b.closePath();b.clip();
+      b.fillStyle='#413132';b.fillRect(0,0,320,50);
+      crop(b,'s09',272,0,320,33,0,10,320,33);
+      return a
+    });
+    c.drawImage(foot(true),x-w*.07,y-8,w*1.14,28);
+    c.drawImage(a,x,y-14,w,27);
+    stamp(c,'drift',x+w*.44,y-10,w*1.13,23,0,false,.84);
+    snowCap(c,.17,x+w*.26,y-8,w*.44,14);
+    snowCap(c,.65,x+w*.78,y-8,w*.33,16)
+  }
+  // 断桥下的裂隙在南侧收进前岸。只取山口原画下方岩面，避开桥板与可走的雪岸。
+  function nearBank(c){
+    const a=texture('alpine-ravine',()=>{
+      const a=surface(1032,196),b=a.getContext('2d');b.scale(2,2);
+      b.beginPath();b.moveTo(0,57);
+      for(const [x,y]of [[49,48],[85,35],[119,39],[153,28],[169,7],[200,4],
+        [248,14],[283,9],[307,23],[327,21],[348,12],[377,18],[404,33],[463,28],[516,55],
+        [516,98],[0,98]])b.lineTo(x,y);
+      b.closePath();b.clip();crop(b,'qpass',195,307,516,93,0,0,516,98);
+      b.globalCompositeOperation='destination-in';
+      const g=b.createLinearGradient(0,0,0,98);
+      g.addColorStop(.38,'#000');g.addColorStop(1,'#0000');
+      b.fillStyle=g;b.fillRect(0,0,516,98);
+      const sides=b.createLinearGradient(0,0,516,0);
+      sides.addColorStop(0,'#0000');sides.addColorStop(.24,'#000');
+      sides.addColorStop(.68,'#000');sides.addColorStop(1,'#0000');
+      b.fillStyle=sides;b.fillRect(0,0,516,98);return a
+    });
+    stamp(c,'crack',368,399,125,60);
+    c.drawImage(a,68,366,516,98);
+    stamp(c,'drift',343,443,488,85,.03);
+    snowCap(c,.25,244,384,89,25);snowCap(c,.64,389,402,96,22);
+    stamp(c,'chip',540,416,89,41,.08)
+  }
   // 缺口与框内可走带对齐。栈前补木阶，台后压积雪，均先于前景树石和人物绘制。
   function threshold(c,id,u,v){
-    if(id!=='s11'&&id!=='s04'&&id!=='s07'&&id!=='s14')return;
+    if(id!=='s11'&&id!=='s04'&&id!=='s07'&&id!=='s14'&&id!=='s08'&&id!=='s13'&&id!=='s15')return;
     c.save();c.translate(u-432,v-200);
-    if(id==='s11'){
+    if(id==='s08'){
+      roof(c,12,2,213);roof(c,406,1,240);roof(c,162,-4,302);
+      stamp(c,'drift',663,-1,176,43,.11);snowCap(c,.1,699,0,89,22)
+    }else if(id==='s13'){
+      roof(c,171,1,133);roof(c,-24,9,251);
+      roof(c,580,8,190);roof(c,655,3,220)
+    }else if(id==='s15'){
+      nearBank(c)
+    }else if(id==='s11'){
       c.drawImage(foot(true),340,390,335,58);
       for(let i=0;i<5;i++){
         const x=378-i*2,y=350+i*13,w=247+i*4;
@@ -325,6 +382,12 @@ function mountainPaint(){
       stamp(c,'chip',633,5,85,29,-.17,true);
       stamp(c,'chip',839,86,69,32,-.18)
     }else if(id==='s07'){
+      // 炉管从雪下露出，管顶不盖住阀轮和灯笼。
+      roof(c,-5,-2,167);
+      for(const [x,y,w] of [[206,0,102],[291,-3,90],[384,-3,138],[467,-1,88],[623,-5,104],[726,-4,89]]){
+        stamp(c,'drift',x,y-5,w*1.46,32,Math.sin(x)*.13,true);
+        snowCap(c,.5+.48*Math.cos(x),x,y,w,21)
+      }
       // 左岸的炉石从熔沟的上游延到雪沿，收住原画西边的平直切口。
       for(const [x,y,w,r] of [[-4,106,75,-.42],[7,147,60,-.1],[13,207,83,.19],
         [-6,243,58,.37],[9,272,67,-.4],[4,303,68,.5],[-9,343,57,.12],[-3,382,73,-.34]]){

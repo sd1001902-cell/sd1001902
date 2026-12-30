@@ -1,5 +1,5 @@
 'use strict';
-// node tests/eco-groves-browser.cjs 证据目录 [旧版05目录] [--wide | --roots]
+// node tests/eco-groves-browser.cjs 证据目录 [旧版05目录] [--wide | --roots | --scenery | --edges]
 // 只读指定的本地 05 构建和各自的资源，两个版本各用全新浏览器上下文，不启动服务。
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
@@ -8,6 +8,45 @@ const dirs=process.argv[3]&&!process.argv[3].startsWith('--')?[here,path.resolve
 const out=fs.mkdtempSync(path.resolve(process.argv[2],'groves-'));
 const gear=fs.readFileSync(path.join(__dirname,'heroic-gear-sim.cjs'),'utf8');
 const suit=gear.slice(gear.indexOf('  function outfit('),gear.indexOf('  function fight('));
+const edges=process.argv.includes('--edges');
+const edgeViews={
+  ruins:[['pen-ground',1716,438],['bull-wall',1764,442],['upper-lip',538,1380],['split-end',699,1570],
+    ['old-tram',588,390],['stop',693,402],['tools',749,530],['torn',1509,416],
+    ['mining',941,476],['walk-lamp',448,1345],['steps',1069,967],['altar-corner',241,1310],
+    ['track-stone',340,869],['torn-cart',1790,1311],['market',1771,1380],['stars',966,807]],
+  tiangui:[['floes',757,1941],['western-sea',558,1934],['eastern-sea',925,1941],['shoals',674,1946],
+    ['beach',757,1860],['drift',375,1795],['by-sea',1298,1466],['cold-ribs',807,1544],['drift-stone',1195,1773],
+    ['north-columns',1205,780],['ring-edge',1142,877],['climb-east',1203,1240],
+    ['lanterns',988,453],['wings',753,462],['ice-gap',303,752],['glacier',865,761]]
+};
+const scenery=process.argv.includes('--scenery');
+const props={
+  ruins:[
+    ['plaza-west',886,1870],['plaza-east',1163,1872],['entry',1357,1742],
+    ['avenue-turn',500,1431],['lane',451,1339],['lip',552,1396],['gap',685,1533],
+    ['crag',721,1592],['rim-rock',637,1460],['altar-edge',226,1356],
+    ['standards',326,910],['gate-walk',389,835],['jewel',663,598],
+    ['mine-stop',608,424],['rail-start',685,426],['west-cart',512,448],['hole',674,479],
+    ['ore-mouth',777,468],['west-trolley',851,542],['ore-strip',893,463],
+    ['underpass',1043,518],['break',1410,431],['spill-edge',1497,408],
+    ['river-road',1519,345],['gate-flag',1665,342],['pen-left',1711,479],['pen-right',1805,468],
+    ['ascend',1681,821],['station',1774,1290],['road-cart',1808,1402],
+    ['lamp',1553,1710],['seal-west',921,839],['seat',870,827],['north-steps',992,1009],
+    ['orb',923,1116],['moon',1017,1219],['bronze',1749,462],['shelf',694,1608]
+  ],
+  tiangui:[
+    ['quay',770,1860],['strand',793,1891],['bay',402,1786],['searock',1142,1792],
+    ['south-post',1313,1430],['rib-shore',822,1577],['tusk',698,1631],['skull',302,1462],
+    ['gully',464,1111],['ribs',319,1217],['underice',353,1166],
+    ['ice-path',408,1291],['suspension',610,1191],['chain-east',919,1199],
+    ['ledge',1027,1101],['rim-post',1151,1096],['roadside',1220,1228],['foothill',1135,1298],
+    ['north-stone',1216,723],['jade',1144,806],['jade-north',1205,796],
+    ['ridge-mark',1046,861],['dais',1282,998],['crossing',748,761],['cave-east',367,790],
+    ['frost',339,831],['frost-wall',209,896],['hillside',846,713],
+    ['left-wing',736,530],['right-wing',775,481],['lantern',515,440],['east-lamp',1016,468],
+    ['phoenix',762,256],['gate-posts',748,503],['stranded',769,1876]
+  ]
+};
 const roots=process.argv.includes('--roots');
 const footViews={
   ruins:[
@@ -106,8 +145,8 @@ async function inspect(browser,root,tag){
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base);await page.waitForFunction(()=>window.startTest&&!document.getElementById('load'));
     await page.evaluate(()=>startTest());
-    for(const [id,points] of Object.entries(roots?footViews:sites)){
-      await page.setViewportSize({width:1180,height:590});
+    for(const [id,points] of Object.entries(edges?edgeViews:scenery?props:roots?footViews:sites)){
+      await page.setViewportSize(edges?{width:1520,height:670}:{width:1180,height:590});
       await page.evaluate(id=>inspectScene.enter(id),id);
       await page.waitForFunction(()=>{const s=inspectScene.status();return s.ready||s.err||s.city},null,{timeout:35000});
       const shot=async(label,big=false)=>{
@@ -122,7 +161,7 @@ async function inspect(browser,root,tag){
       await page.keyboard.press('Escape');
       const samples=wide?[...points,...extra[id]]:points;
       for(const [key,x,y] of samples){
-        if(key===extra[id][0][0]||roots&&key==='south'){
+        if(key===extra[id][0][0]||roots&&key==='south'||scenery&&['bronze','gate-posts'].includes(key)){
           await page.setViewportSize({width:1720,height:650});await page.waitForTimeout(400)
         }
         await page.evaluate(p=>inspectScene.move(p),[x,y]);

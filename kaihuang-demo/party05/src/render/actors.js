@@ -161,7 +161,7 @@ function drawHuman(c, x, y, L, o) {
     else act = { k: 'slash', p: .18 + at / .45 * .82 };
   }
   const pose = { riding:o.riding, passive:o.passive, t: o.t || 0, s: (o.s || 1) * FIG_K, dir: o.dir || (Math.cos(o.a === undefined ? 0 : o.a) >= 0 ? 1 : -1), mv: o.mv || 0, ph: o.walk || 0, stepCycle:o.stepCycle, pace:o.pace, act, hit, noShadow:o.noShadow, battle:true, effects:FX.impact!==false };
-  if(L.dress===4&&!pose.riding&&!pose.qsw&&khPeach.draw(c,x,y,o.s??1,pose))return;
+  if(L.dress===4&&!pose.qsw&&khPeach.draw(c,x,y,o.s??1,pose))return;
   if(o.bpWear)bpRegalia(c,x,y,L,pose,o.bpWear,false);
   if(o.raidPose&&khRaidBrush(c,x,y,L,pose,o.raidPose,o.raidId,o.raidLite))return;
   if(!khBrush4(c,x,y,L,pose)) FIG.draw(c,x,y,L,pose);

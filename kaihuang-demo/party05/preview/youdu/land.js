@@ -269,21 +269,24 @@ const QLand=(()=>{
    c.restore()
  }
  // 顺着台沿铺一段低护栏，避免把前方云海看成可走的石路。
+ // 南栏脚座沿石沿内收四像素，转角与石台共用斜率，给内侧脚点留空。
+ const southRail=[-3368,-3314,-3245,-3172,-3102,-3032,-2956,-2887,-2825,-2765,-2708,-2660]
+   .map(x=>[x,lip(x+3462)-661-4]);
  function rail(c){
-   const row=[[-3368,-302],[-3314,-296],[-3245,-300],[-3172,-301],[-3102,-298],[-3032,-298],[-2956,-300],[-2887,-301],[-2825,-301],[-2765,-301],[-2708,-309],[-2660,-328]];
+   const row=southRail;
    c.save();c.lineJoin='round';c.lineCap='round';
-   for(const off of [9,20]){
+   for(const off of [6,14]){
      for(const [color,w] of [['#312632',7],['#86593f',5],['#c99568',1.4]]){
        c.beginPath();for(const [x,y] of row)c.lineTo(x,y-off);
        c.lineWidth=w;c.strokeStyle=color;c.stroke()
      }
    }
    for(const [x,y] of row){
-     c.fillStyle='#352722';c.fillRect(x-5,y-29,10,31);
-     c.fillStyle='#986848';c.fillRect(x-4,y-28,5,28);
-     c.fillStyle='#543728';c.fillRect(x-7,y-28,14,5);
+     c.fillStyle='#352722';c.fillRect(x-5,y-20,10,22);
+     c.fillStyle='#986848';c.fillRect(x-4,y-19,5,19);
+     c.fillStyle='#543728';c.fillRect(x-7,y-19,14,5);
      postFoot(c,x,y,Math.abs(x)%3!==1);
-     c.fillStyle='#ebedff';c.beginPath();c.ellipse(x,y-28,6,2.5,0,0,Math.PI*2);c.fill()
+     c.fillStyle='#ebedff';c.beginPath();c.ellipse(x,y-19,6,2.5,0,0,Math.PI*2);c.fill()
    }
    c.restore()
  }

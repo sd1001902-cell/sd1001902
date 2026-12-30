@@ -675,7 +675,7 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   }
   if (u.swal > 0) return;      /* 团本：被饕餮吞进肚子了，不画 */
   const L = heroLook(u), o = { cue:khSkillPose(G,u,r,al), passive:u!==G.player && u.alive,s: Z, a: r.a, dir: r.dir, cp: u.cast ? u.cast.t / u.cast.dur : 0, walk: u.walk, mv: r.mv, t, act: u.act, at, hit: hit ? u.hitT / .2 * .6 : 0 };
-  if (!u.alive) { c.save(); c.translate(X, Y); c.rotate(r.dead * PI / 2 * (u.id % 2 ? 1 : -1)); c.globalAlpha = 1 - r.dead * .3; o.act = ''; o.mv = 0; drawHuman(c, 0, -2 * r.dead, L, o); c.restore(); c.globalAlpha = 1; return }
+  if (!u.alive) { r.khBoard=null;c.save(); c.translate(X, Y); c.rotate(r.dead * PI / 2 * (u.id % 2 ? 1 : -1)); c.globalAlpha = 1 - r.dead * .3; o.act = ''; o.mv = 0; drawHuman(c, 0, -2 * r.dead, L, o); c.restore(); c.globalAlpha = 1; return }
   if (hasBuff(u, 'evade')||khOrGhost(G,u)) c.globalAlpha = .55;      /* 闪避、牧师的灵体（render/orange-guard.js）：人变淡 */
   if(u===G.player&&CH?.khBossWear)o.bpWear=bpTrim(CH);
   const ride=khRider(G,u);
@@ -683,17 +683,33 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   if(L.dress===4)r.peachWater=!!o.qsw;
   const body=u.khSu?khSuCanvas.body(G,u):1;
   const job=u===G.player&&G.kind==='field'&&khEco.get('gather')?.motion?.(G);
-  const painter=job&&khEco.get('art'),zoom=body*Z*(selfMark?.scale||1);
-  const work=painter?.activity?.(job,X,Y,r.dir,zoom);
+  const focus=u===G.player&&G.kind==='field'&&!o.qsw;
+  const painter=(job||focus)&&khEco.get('art'),zoom=body*Z*(selfMark?.scale||1);
+  if(!focus&&r.khBoard)r.khBoard=null;
+  const phase=focus&&painter?.transfer?.(r,ride,job,dt);
+  const midway=phase?.seated>0&&phase.seated<1;
+  const steed=midway?phase.id:ride;
+  const delay=phase?.delay||0;
+  let motion=job;
+  if(job&&delay){
+    // 慢钓传的是动作进度，只有抛竿段借时离鞍。等漂、咬钩和提竿保持原相位。
+    if(!job.castTime)motion={...job,elapsed:Math.max(0,job.elapsed-delay),total:job.total-delay};
+    else if(job.elapsed<job.castEnd){
+      const f=delay/job.castTime;
+      motion={...job,elapsed:Math.max(0,job.elapsed-f*job.castEnd)/(1-f)}
+    }
+  }
+  const work=motion&&!midway&&painter?.activity?.(motion,X,Y,r.dir,zoom);
   if(work){
-    r.rise=0;
+    r.rise=0;r.seatX=0;
     painter.worker(c,X,Y,L,zoom,t,work,o.qsw)
-  }else if(ride){
+  }else if(steed){
+    if(midway)o.board=phase;
     if(selfMark)o.s*=selfMark.scale;
     o.world=true;o.riderScale=body;o.run=khRideSpeed(G,u)>1;o.anchor=r;
-    r.rise=khDrawRider(c,X,Y,L,o,ride);
+    r.rise=khDrawRider(c,X,Y,L,o,steed);
   }else{
-    r.rise=0;
+    r.rise=0;r.seatX=0;
     o.s*=body;
     if((G.kind==='dungeon'||G.kind==='bg'||G.kind==='arena')&&u!==G.player&&u.team===G.player.team&&u.kind==='bot'){
       o.raidPose=r;o.raidId=u.id;o.raidLite=true
@@ -705,7 +721,7 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   c.globalAlpha = 1;
   if(rqQuiet(G))return;
   // 贴身法术跟随骑手的鞍位、朝向和体型。地圈仍以角色碰撞点为中心。
-  const off=ride?r.seatX||0:0,baseX=X+off,baseY=Y-r.rise;
+  const off=steed?r.seatX||0:0,baseX=X+off,baseY=Y-r.rise;
   const bodyScale=khFxBodyScale(r,L)*(selfMark?.scale||1),bodyZ=bodyScale*Z;
   const fxX=wx+off/Z,lift=r.rise/Z;
   if(u.khSu)khSuCanvas.eyes(c,G,u,baseX,baseY,bodyZ,r.dir);
@@ -1093,7 +1109,8 @@ function render(G, al) {
   if(G.crown){crownOuterFront(c,G);crownPalaceFront(c,G)}
   if(G.crownTransfer)crownTransitDraw(c,G,al);
   if (VIG) {
-    if(pilot)khPilotShade(c);
+    // 野外保留原始暗角小图，避免每次调档重建整屏贴图，给界面留出一层的预算。
+    if(pilot&&!(G.kind==='field'&&!khTownField(G)&&khSamplePerf.mode))khPilotShade(c);
     else c.drawImage(VIG,0,0,LW,LH);
   }
   if (P.alive && P.hp < P.hpMax * .3) { const a = (.3 - P.hp / P.hpMax) / .3 * (.25 + .12 * Math.sin(t * 6)); const g = c.createRadialGradient(LW / 2, LH / 2, LH * .35, LW / 2, LH / 2, LW * .6); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, 'rgba(160,0,0,' + a + ')'); c.fillStyle = g; c.fillRect(0, 0, LW, LH) }
@@ -1157,7 +1174,7 @@ function khReleaseMateTiles(){
 function khPilotRelease(){
   khReleaseMateTiles();
   khPilotScene='';khPilotRetry=0;
-  khPilotHeroDrop();khPilotHudDrop();
+  khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();
   for(const item of khPilotNumbers.values())khPilotFree(item.im);
   for(const item of khPilotSpare)khPilotFree(item.im);
   khPilotNumbers.clear();khPilotSpare.length=0;
