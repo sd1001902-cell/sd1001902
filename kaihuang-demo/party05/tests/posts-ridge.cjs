@@ -12,7 +12,7 @@ run(async(chap,cls,verbose,halve)=>{
   boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
   localStorage.setItem('kh_party05_tut_field','1');
   const make=(lv,extra={})=>{
-    const ch=newChar('seal','human',cls,'甲');Object.assign(ch,{lv,gold:400,pot:24,...extra});
+    const ch=newChar('seal','human',cls,'甲');Object.assign(ch,{lv,gold:400,pot:20,...extra});
     for(const s of SLOTS){const id=greenFor(cls,s,tierOf(lv));if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id}
     eachSkillBar(ch,lvLearn);return ch
   };
@@ -26,7 +26,7 @@ run(async(chap,cls,verbose,halve)=>{
   };
   function tick(){
     const g=G,alive=g.player.alive;frames++;NOW+=TICK;tickG(g);
-    for(const e of g.ev){if(e.k==='kill')kills++;if(e.k==='die'&&e.u===g.player.id)downs++}
+    for(const e of g.ev){if(e.k==='kill')kills++;if(e.k==='die'&&e.u===g.player.id){downs++;if(verbose)console.log('倒下 '+where()+' '+g.units.filter(u=>u.team===1&&u.combat).map(u=>u.name+u.lv+(u.elite?'精':'')))}}
     metaEvents();drainEvents(g);g.ev.length=0;
     if(g.tick%6===0)slowTick()
   }
@@ -36,6 +36,13 @@ run(async(chap,cls,verbose,halve)=>{
   const where=()=>JSON.stringify({sec:sec(),lv:CH.lv,xp:Math.round(CH.xp/xpNeed(CH.lv)*100)/100,post:v().post?.id,phase:v().phase,at:v().at?.id,have:v().at?.have,site:G.ridge.id,xy:[~~G.player.x,~~G.player.y],hp:~~G.player.hp,near:['kill','boss'].includes(v().at?.k)?Ridge.Posts.targets(v().at).length:0,road:G.ridge.road?.length,run:Ridge.Posts.run,kills,downs});
   khSetMode(2);KhPosts.here().go();
   let mark='',since=0,post='',t0=0,k0=0,lv=CH.lv;const rows=[],trips={};
+  let gates=0;
+  const report=()=>{
+    console.log(chap+' '+cls+' 据点做完 '+where()+' 弹窗 '+asked);console.table(rows);
+    const total=[];for(let l=from;l<from+10;l++)total.push(xpNeed(l));
+    const got=total.slice(0,CH.lv-from).reduce((a,b)=>a+b,0)+(CH.lv<from+10?CH.xp:0);
+    console.log('占本章经验 '+Math.round(got/total.reduce((a,b)=>a+b,0)*1000)/10+'%　用时 '+Math.round(sec()/6)/10+' 分钟')
+  };
   while(true){
     if(CH.lv!==lv){lv=CH.lv;fit();if(khMode(G)!==2)khSetMode(2)}
     const x=v();
@@ -43,7 +50,15 @@ run(async(chap,cls,verbose,halve)=>{
       if(post)rows.push({据点:post,分钟:Math.round((sec()-t0)/6)/10,打怪:kills-k0,做完等级:CH.lv+Math.round(CH.xp/xpNeed(CH.lv)*100)/100});
       post=x.post.id;t0=sec();k0=kills
     }
-    if(x.phase==='end'||x.phase==='work'&&x.at.k==='dungeon'&&HUD.ctxOn?.s.startsWith('进入'))break;
+    if(x.phase==='end')break;
+    // 走到副本门口就算打通几趟；末尾有两座副本的，一座一座走过去。
+    if(x.phase==='work'&&x.at.k==='dungeon'&&HUD.ctxOn?.s==='进入'+DUNGEON[x.at.dg].n){
+      if(!gates){gates=1;report()}
+      console.log('走到了'+DUNGEON[x.at.dg].n+'门口');
+      for(let i=x.at.have;i<x.at.need;i++)KhPosts.clear(x.at.dg);
+      if(v().phase==='turnin')break;
+      KhPosts.here().go();continue
+    }
     const now=[x.post.id,x.phase,x.jobs.map(j=>j.have)].join();
     if(now!==mark){mark=now;since=frames;if(verbose)console.log(where())}
     if((frames-since)*TICK>240)throw Error('四分钟没有进展 '+where());
@@ -53,12 +68,6 @@ run(async(chap,cls,verbose,halve)=>{
     if(sec()>9000)throw Error('太久 '+where());
     if(frames%3000===0)await settle()
   }
-  console.log(chap+' '+cls+' 到了副本门口 '+where()+' 弹窗 '+asked);console.table(rows);
-  const total=[];for(let l=from;l<from+10;l++)total.push(xpNeed(l));
-  const got=total.slice(0,CH.lv-from).reduce((a,b)=>a+b,0)+(CH.lv<from+10?CH.xp:0);
-  console.log('占本章经验 '+Math.round(got/total.reduce((a,b)=>a+b,0)*1000)/10+'%　用时 '+Math.round(sec()/6)/10+' 分钟');
-  // 副本两趟，回来交差。
-  const dg=v().at.dg;for(let i=0;i<v().at.need;i++)KhPosts.clear(dg);
   assert.equal(v().phase,'turnin');
   /* —— 二、老角色 —— */
   for(const main of [0,9,19,25,40])for(const L of [20,25,30,34,40]){

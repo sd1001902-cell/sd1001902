@@ -159,6 +159,7 @@ const QWild=(()=>{
   }
   function drop(g,e){
     const i=g.units.indexOf(e);if(i>=0)g.units.splice(i,1);
+    if(e.wildPoint)e.wildPoint.uid=e.wildPoint.due=0;
     delete g.byId[e.id];
     for(const k of ['target','pick'])if(g.player[k]===e.id)g.player[k]=0;
   }
@@ -183,7 +184,7 @@ const QWild=(()=>{
     for(const list of [packs,w.posts])for(const post of list){
       const e=g.byId[post.uid],d=distance(p,post.home);
       if(e?.alive){
-        if(d>FAR&&!e.combat){drop(g,e);post.uid=0;post.due=0}
+        if(d>FAR&&!e.combat)drop(g,e);
         continue;
       }
       if(post.uid&&!post.due)post.due=g.t+15+post.seq%6;

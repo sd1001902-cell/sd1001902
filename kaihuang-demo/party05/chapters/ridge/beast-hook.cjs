@@ -1,6 +1,6 @@
 'use strict';
 // Applied to the original Qinglan bundle in memory. The builder includes
-// src/beast.js once in the same scope as QL and Journey.
+// src/beast.js once in the same scope as QL.
 module.exports = function beastHook(raw) {
   function once(needle, replacement) {
     const pos=raw.indexOf(needle);
