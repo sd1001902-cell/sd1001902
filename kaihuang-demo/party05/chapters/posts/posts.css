@@ -1,9 +1,90 @@
-/* 据点任务窗口 */
-.kpPage .kpSay{margin:0 0 8px;line-height:1.55}
-.kpJobs{list-style:none;margin:0;padding:0;display:grid;gap:5px}
-.kpJob{display:flex;align-items:center;gap:9px;padding:4px 9px;border-radius:7px;background:rgba(92,58,24,.1)}
-.kpJob b{flex:1;font-weight:700}
-.kpJob i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.85}
-.kpJob.ok i{color:#2f7a34;font-weight:800}
-.kpPrize{display:flex;align-items:center;gap:8px;margin:9px 0 0}
-.kpNext{margin:10px 0 0}
+/* 据点任务窗口。底子是 plate.css 的一页纸：左边人站在据点里，右边旧纸写事，这里只管纸上的几行字和那幅画。 */
+#s-pop .pop:has(.kpPage){--pic:192px;width:min(640px,calc(100% - 20px))}
+#s-pop:has(.kpPage) .ktPic{background-size:cover;background-position:50% 40%}
+#s-pop:has(.kpPage) .plHero{padding:0 0 15px;background:linear-gradient(transparent 58%,#140c0759 82%,#140c07b3)}
+#s-pop:has(.kpPage) .plHero canvas{width:118%;height:76%;margin:0 -9%;object-position:50% 100%;filter:drop-shadow(0 0 1px #120a05) drop-shadow(0 5px 7px #000b)}
+#s-pop:has(.kpPage) #pbody{display:flex;flex-direction:column}
+.kpSay{margin:0 0 9px;font:600 15px/1.6 var(--serif);color:var(--kt-ink)}
+/* 一行一件事：怪的画像或东西的小图，名目，数量 */
+.kpJobs{list-style:none;margin:0;padding:0;border-top:1px solid #a87c4877}
+.kpJob{display:flex;align-items:center;gap:10px;min-height:39px;padding:2px 4px 2px 2px;border-bottom:1px solid #a87c4877;color:var(--kt-ink)}
+.kpFace{flex:none;width:34px;height:34px;overflow:hidden;border-radius:4px;background:radial-gradient(circle at 50% 38%,#6b5236,#2c1f14);box-shadow:0 0 0 1px #6d4a26,0 0 0 2px #d9b06c,0 2px 4px #5a381266}
+.kpFace canvas{display:block;width:36px!important;height:36px!important;margin:-1px}
+.kpJob.elite .kpFace{box-shadow:0 0 0 1px #6d1d10,0 0 0 2.5px #c8432c,0 2px 4px #5a381266}
+.kpJob b{flex:1;min-width:0;font:700 16px/1.25 var(--serif);letter-spacing:.5px}
+.kpJob.elite b{color:#8c2415}
+.kpJob i{flex:none;font:700 15px/1 var(--num);font-style:normal;letter-spacing:.5px;color:var(--kt-soft)}
+.kpJob i em{font-style:normal;font-size:18px;color:var(--kt-title)}
+.kpJob.ok b{color:#2f6a33}
+.kpTick{width:24px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M2.5 11.5C5 12.6 7 15 8.6 18.6 11.6 11.6 16 6 22.4 2.4 16.6 8.6 12.6 14 9.8 21 9 21.6 7.8 21.4 7.4 20.6 6 17 4.4 14.2 1.6 12.6z' fill='%23c23a22' stroke='%237c1c10' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/contain no-repeat}
+/* 奖励 */
+.kpPrize{display:flex;align-items:center;gap:12px;margin-top:10px;font-family:var(--serif)}
+.kpItem{display:flex;align-items:center;gap:9px;min-width:0;--edge:#6d6252}
+.kpItem.q1{--edge:#2f8438}.kpItem.q2{--edge:#2d6fc4}.kpItem.q3{--edge:#8a3fc0}.kpItem.q4{--edge:#d0701c}.kpItem.q5{--edge:#17907f}
+.kpItem canvas{flex:none;border-radius:5px;background:radial-gradient(circle at 50% 42%,#5d4b38,#231810 76%);box-shadow:0 0 0 1px #2a1a0e,0 0 0 2.5px var(--edge),0 3px 6px #5a381277}
+.kpItem b{display:block;font:700 15px/1.25 var(--serif)}
+.kpItem small{display:block;margin-top:1px;font:600 12px/1.2 var(--serif);color:var(--kt-soft)}
+.kpGain{list-style:none;display:flex;flex-wrap:wrap;gap:4px 13px;margin:0 0 0 auto;padding:0}
+.kpGain li{display:flex;align-items:center;gap:4px;color:var(--kt-ink)}
+.kpGain small{font:600 12px/1 var(--serif);color:var(--kt-soft)}
+.kpGain b{font:700 17px/1 var(--num);color:#8a4a08}
+.kpItem+.kpGain{padding-left:12px;border-left:1px solid #a87c4877}
+/* 交任务：事情收成矮行，奖励撑开 */
+#s-pop:has(.kp-turnin) .kpJob{min-height:31px}
+#s-pop:has(.kp-turnin) .kpFace{width:26px;height:26px}
+#s-pop:has(.kp-turnin) .kpFace canvas{width:28px!important;height:28px!important}
+#s-pop:has(.kp-turnin) .kpPrize{margin-top:auto;padding:9px 12px;border:1px solid #b98a4a;border-radius:5px;background:radial-gradient(ellipse at 14% 50%,#fff3c8cc,transparent 58%),linear-gradient(90deg,#e6bd6a77,#e6bd6a2e);box-shadow:inset 0 0 12px #c98a3a55}
+#s-pop:has(.kp-turnin) .kpJobs{margin-bottom:9px}
+#s-pop:has(.kp-turnin) .kpItem canvas{width:50px!important;height:50px!important;box-shadow:0 0 0 1px #2a1a0e,0 0 0 2.5px var(--edge),0 0 14px 2px #ffd77acc}
+#s-pop:has(.kp-turnin) .kpItem b{font-size:17px}
+#s-pop:has(.kp-turnin) .kpGain{flex:none;display:grid;grid-auto-flow:column;grid-template-rows:auto auto;gap:6px 14px}
+#s-pop:has(.kp-turnin) .kpGain b{font-size:20px}
+#s-pop:has(.kp-turnin) .kpGain li:only-child{grid-row:span 2}
+/* 下一站：一张带实景的路牌 */
+.kpNext{position:relative;display:flex;align-items:flex-end;gap:10px;box-sizing:border-box;min-height:104px;margin-top:auto;padding:0 14px 0 8px;overflow:hidden;border:2px solid #b58c54;border-radius:4px;background-size:cover;background-position:50% 34%;box-shadow:0 0 0 1px #140c07,0 3px 7px #5a381288;color:#f6e6bf}
+.kpNext:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#140c0766,#140c07c9 34%,#140c078c 70%,#140c0726);box-shadow:inset 0 0 18px #140c07cc}
+.kpNext>*{position:relative}
+.kpNext canvas{flex:none;margin-bottom:-2px;filter:drop-shadow(0 3px 4px #000b)}
+.kpNext canvas[data-ui]{align-self:center;margin:0 4px 0 8px}
+.kpNext span{align-self:center;text-shadow:0 1px 3px #000}
+.kpNext small{display:block;font:600 12.5px/1.3 var(--serif);letter-spacing:2px;color:#e0b96c}
+.kpNext b{display:block;font:700 23px/1.35 var(--serif);letter-spacing:3px;color:#ffe3a2}
+.kpNext i{display:block;font:600 14px/1.35 var(--serif)}
+@media (max-width:700px),(max-height:340px){
+ #s-pop .pop:has(.kpPage){--pic:176px}
+ #s-pop:has(.kpPage) .plPic .plOn{zoom:1}
+}
+
+/* 任务页：上半行军图，下半旧纸写这一轮的事 */
+.kpBook{display:flex;flex-direction:column;flex:1;min-height:0;box-sizing:border-box;padding:6px;text-align:left}
+.kpMap{position:relative;flex:1 1 46%;min-height:126px;border-radius:3px 3px 0 0;background:#e3c993 50%/cover;box-shadow:inset 0 0 26px #5a3812aa;overflow:hidden}
+.kpMap h3{position:absolute;left:14px;top:9px;z-index:2;margin:0;padding:4px 14px 5px 12px;font:700 17px/1.2 var(--serif);letter-spacing:3px;color:#ffe3a2;background:linear-gradient(90deg,#7c2417 82%,transparent);text-shadow:0 1px 2px #2a0a04;border-left:3px solid #e0b061}
+.kpMap h3 small{margin-left:9px;font:600 12px var(--serif);letter-spacing:1px;color:#f0cda0}
+.kpMap svg{position:absolute;inset:0;width:100%;height:100%}
+.kpMap path{fill:none;stroke:#5e3a1a;stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.75}
+.kpMap path.went{stroke:#a82c18;stroke-width:3.5;stroke-dasharray:none;opacity:.9}
+.kpRoad{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+.kpRoad li{position:absolute;width:112px;margin:-25px 0 0 -56px;text-align:center;color:#4a2f17}
+.kpSpot{position:relative;display:block;box-sizing:border-box;width:46px;height:46px;margin:0 auto 1px;border-radius:50%;background-size:cover!important;background-position:50% 22%!important;border:2.5px solid #7b5a34;box-shadow:0 0 0 1.5px #f3e0b0,0 3px 6px #3a200c99;filter:grayscale(.72) sepia(.4) brightness(1.02) contrast(.86)}
+.kpRoad b{display:inline-block;padding:0 6px;font:700 13.5px/1.35 var(--serif);letter-spacing:.5px;border-radius:3px;background:radial-gradient(ellipse,#f5e6bfe6 40%,#f5e6bf00 76%)}
+.kpRoad i{display:block;margin-top:-1px;font:600 11px/1.15 var(--serif);font-style:normal;color:#6d4c2b;text-shadow:0 0 3px #f5e6bf,0 0 3px #f5e6bf}
+.kpRoad .done .kpSpot{filter:none;border-color:#9c7038}
+.kpRoad .done .kpSpot:after{content:"";position:absolute;right:-10px;bottom:-7px;width:22px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M2.5 11.5C5 12.6 7 15 8.6 18.6 11.6 11.6 16 6 22.4 2.4 16.6 8.6 12.6 14 9.8 21 9 21.6 7.8 21.4 7.4 20.6 6 17 4.4 14.2 1.6 12.6z' fill='%23d13c22' stroke='%23fff0cc' stroke-width='1.6' stroke-linejoin='round' paint-order='stroke'/%3E%3C/svg%3E") 50%/contain no-repeat}
+.kpRoad .on .kpSpot{width:56px;height:56px;margin:-10px auto 1px;filter:none;border:3px solid #ffd25e;box-shadow:0 0 0 2px #7c2417,0 0 16px 5px #ffcf5acc,0 4px 8px #3a200cbb}
+.kpRoad .on b{color:#fff0c4;background:linear-gradient(90deg,transparent,#7c2417 14% 86%,transparent);padding:0 14px}
+.kpRoad .on i{color:#7c2417;font-weight:700}
+.kpNow{flex:none;display:flex;gap:16px;min-height:0;padding:9px 16px 10px;border-radius:0 0 3px 3px;box-shadow:inset 0 11px 12px -11px #7a4e1f,inset 0 -10px 13px -10px #7a4e1f}
+.kpTodo{flex:1 1 56%;min-width:0}
+.kpTodo h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:700 16px/1.2 var(--serif);letter-spacing:1px;color:var(--kt-title)}
+.kpTodo h4 canvas{flex:none;margin:-6px 0 -1px}
+.kpTodo h4 small{margin-left:9px;font:600 12.5px var(--serif);letter-spacing:.5px;color:var(--kt-soft)}
+.kpNow .kpJob{min-height:33px}
+.kpNow .kpFace{width:28px;height:28px}.kpNow .kpFace canvas{width:30px!important;height:30px!important}
+.kpNow .kpJob b{font-size:15px}
+.kpPay{flex:1 1 40%;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding-left:16px;border-left:1px solid #a87c4877}
+.kpPay .kpPrize{flex-direction:column;align-items:flex-start;gap:8px;margin:2px 0 0}
+.kpPay .kpItem+.kpGain{padding:0;border:0}.kpPay .kpGain{margin:0;gap:4px 12px}
+#ui .kpGo{align-self:stretch;min-height:42px;font-size:17px;letter-spacing:4px}
+.kpOver{flex:1;display:flex;align-items:center;gap:12px;min-height:64px;color:var(--kt-title);font-family:var(--serif)}
+.kpOver b{display:block;font-size:20px;letter-spacing:2px}.kpOver small{font:600 14px var(--serif);color:var(--kt-soft)}
+.kpNow>.kpGo{align-self:center!important;min-width:170px}

@@ -69,3 +69,23 @@ KhPosts.define('south',{n:'陨星荒原',from:1,to:10,k:1,   // k 是本章任�
 - 本机只有 2 个核：开浏览器一律 `KH_LOCAL=1`（自动排队），测试只跑和自己有关的，不跑整套。
 - 生成文件 index.html、sw.js、ver.txt 不用提交，由主控合并后统一生成。提交前 `git checkout index.html sw.js ver.txt`。
 - 给玩家看的字一律中文、短、白话。
+
+## 画面（art.js、posts.css）
+各章调用的画法，都不用自己存图，每帧画就行：
+| 函数 | 画什么 |
+|---|---|
+| `KhPosts.sign(c,x,y,KhPosts.mark(v),t,s)` | 头顶记号。`(x,y)` 是头顶，头顶上有名字的 `y` 传名字的上沿。`s` 传镜头缩放 |
+| `KhPosts.pin(c,x,y,k,h=17)` | 小地图和文字里的小号记号，`(x,y)` 是正中，`h` 是高 |
+| `KhPosts.thing(c,x,y,icon,t,s)` | 地上可捡的东西，`(x,y)` 是贴地那一点 |
+| `KhPosts.ring(c,x,y,f,s)` | 采集进度，`(x,y)` 是圆心，建议放在东西正中偏上 14 单位 |
+| `KhPosts.tick(r,name?)` | 打怪计数飘字。`r` 直接传 `hit` / `kill` 的返回值，为空时不画；`name` 可写刚打死的怪名。整轮做完会自己多一行「回去找某某」。只画不出声 |
+
+任务窗口左边的画：名册里的 `bg` 可以不写，会按「章-据点编号」自己找到实景。要换就写下面的名字：
+- 第一章：`south-pine` 松风村、`south-peach` 桃溪村、`south-camp` 落星驿、`south-river` 枯河床水井、`south-arch` 断拱、`south-ruins` 陨坑裂口
+- 青岚泽：`qing-ferry` 长桥渡口、`qing-rain` 听雨村鱼市、`qing-grove` 竹棚、`qing-heishui` 黑水关、`qing-xiong` 古祭坛
+- 幽都山：`youshan-songxue` 雪驿信铺、`youshan-fenglu` 铁匠炉、`youshan-yunti` 雪阶、`youshan-xueyi` 雪驿仓房、`youshan-heishui` 黑水宫门
+- 涿鹿：`zhuolu-zhushui` 毡帐、`zhuolu-yinma` 饮马槽、`zhuolu-yuanqi` 掌印石和溪水、`zhuolu-guimu` 草棚、`zhuolu-duanji` 断戟门
+- 通用（`src/art/plates/`）：`camp` `boat` `gate` `forge` `arch` `stone` `hall` `shop` `war` `night` `dg-ruins` `dg-xiong` 等
+新加据点想要自己的实景，放一张 360×434 的 `art/posts/章-据点编号.webp` 就会用上，不用改代码。
+
+小图标名：`herb` 草药 `ore` 矿石 `crate` 货箱 `water` 水囊 `shell` 贝壳 `feather` 羽毛 `wood` 木料 `paper` 信件，另有 `map` 探路、`hunt` 打怪、`dg` 副本、`skull`。别的名字画不出来。
