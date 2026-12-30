@@ -11,6 +11,8 @@ const CHAPS=['south','qing','youshan','zhuolu'];
 async function play(data,opt){
   const {cls,tree,seed,fac}=data,{chap,solo,fake,verbose}=opt;
   const settle=async()=>{for(let j=0;j<40;j++)await Promise.resolve()};
+  // 主城和野外是异步搭起来的，都等完再往下走
+  const calm=async()=>{for(let n=0,g=G,all=0;n<5;n++){await settle();if(G!==g||KH_AUTO_BUSY){assert(all++<20000,'场景一直没搭好');g=G;n=-1}}};
   let frames=0,kills=0,deaths=0,asked=0,click=null,xpKill=0,xpDg=0,inDg=false,lastFit=[0,-99];
   const B=KhPosts.book(chap);if(opt.k)B.k=opt.k;
   const epoch=data.ch?.last||1798500000000,sec=()=>Math.round(frames*TICK);
@@ -84,7 +86,7 @@ async function play(data,opt){
       if(first){enterCity();await settle();await pop()}
       assert(await Journey.warp({south:'waste',qing:'marsh'}[chap]||chap),'去不了 '+B.n)
     }
-    await settle();await pop();
+    await calm();await pop();
     assert.equal(KhPosts.here()?.chap,chap,B.n+' 没有登记 KhPosts.attach，或 on() 不成立');
     fit();khSetMode(2)
   }
@@ -97,11 +99,14 @@ async function play(data,opt){
   // 真打一趟五人本，队友自动配，团灭点「本区重试」，打通点「回主城」
   const runs=[];
   async function dungeon(id,extra){
+    // 有的章接完任务会自己走到门口、弹出「进去」，点了就已经在里面，接着打就行
+    const inside=G?.kind==='dungeon';id=inside?G.dgId:id;
     const why=dgWhy(id);assert(!why,DUNGEON[id].n+' 还进不去：'+why+' '+mark());
-    if(G){host()?.stop?.();enterCity();await settle();await pop()}
+    if(G&&!inside){host()?.stop?.();enterCity();await calm();await pop();await calm()}
     lastFit[1]=-99;fit();inDg=true;
     const at=frames,x0=xpDg,d0=deaths,lv0=lvl();let wipes=0,wiped=false;
-    enterDungeon(id);await settle();assert.equal(G?.kind,'dungeon');await pop();khSetMode(2);
+    for(let n=0;n<3&&G?.kind!=='dungeon';n++){enterDungeon(id);await calm()}
+    assert.equal(G?.kind,'dungeon','进不去 '+DUNGEON[id].n+' '+mark());await pop();khSetMode(2);
     while(G?.kind==='dungeon'){
       if(click){await pop();if(G?.kind==='dungeon'&&khMode(G)!==2)khSetMode(2);continue}
       const g=G;tick();
@@ -111,7 +116,7 @@ async function play(data,opt){
       if(!(frames%300))await settle();
       if((frames-at)*TICK>3600||wipes>12)throw Error(DUNGEON[id].n+' 打不通：团灭 '+wipes+' 次 '+mark()+' '+JSON.stringify([g.state,g.stage?.n,g.tw?.where]))
     }
-    await settle();await pop();inDg=false;
+    await calm();await pop();inDg=false;
     const row={副本:DUNGEON[id].n,进:lv0,出:lvl(),分钟:Math.round((frames-at)*TICK/6)/10,秒:Math.round((frames-at)*TICK),团灭:wipes,倒下:deaths-d0,经验:xpDg-x0,补打:!!extra};
     runs.push(row);say('副本打通 '+JSON.stringify(row));return row
   }
@@ -126,6 +131,7 @@ async function play(data,opt){
     const v=KhPosts.view(chap,CH);
     if(CH.lv>=B.to&&!full){full=sec();if(v.phase!=='end'&&v.phase!=='turnin'&&!v.jobs.every(j=>j.k==='dungeon'))early=v.post.name+' 第 '+(KhPosts.state(chap,CH).w+1)+' 轮'}
     if(CH.lv>=B.to&&v.phase!=='turnin')break;
+    if(G?.kind==='dungeon'&&!inDg){before||=lvl();await dungeon(G.dgId);await arrive();since=frames;continue}
     if(v.phase==='end'){
       shut();open('extra','补打副本');before||=lvl();
       if(runs.filter(r=>r.补打).length>=6)throw Error('据点做完后打了六趟副本还没升满 '+mark());
