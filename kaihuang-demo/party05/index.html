@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="3297e42ac0db">
+<meta name="kh-ver" content="3011f54c988d">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -82605,6 +82605,8 @@ if(G?.ridge&&MENU_TAB==='quest')Ridge.QL.bindQuest(B);
  on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); if(saveGame())toTitle() });
 }
 function popup(title, html, btns, cls) {
+if(G?.ridgeGate&&!G.ks&&Array.isArray(btns)){html=String(html).replace('回城后再进副本','离开后再进副本');btns=btns.map(b=>['回主城','放弃回城'].includes(b.t)?{...b,t:(b.t==='回主城'?'回':'放弃，回')+Ridge.QFerry.name(G.ridgeGate)}:b)}
+
 if(QFerry.active())btns=btns.map(b=>b.t==='放弃回城'?{...b,t:'回青岚泽'}:b)
 
 if(G?.southRuins&&G.dgId==='ruins'&&!G.ks&&Array.isArray(btns))btns=btns.map(b=>b.t==='回主城'?{...b,t:'回南境'}:b);
@@ -85558,7 +85560,7 @@ else if (e.k === 'clear' && G.kind === 'dungeon' && !e.last && !G.ks) {
 const bad = G.party.filter(u => u.kind === 'bot' && crewVerdict(u, G).k === 'bad');
 let tip = false; try { tip = !localStorage.getItem('kh_party05_tip_crew') } catch (er) { }
 if (bad.length && !G.zTip) { G.zTip = 1; feed(bad[0].name + ' 这趟老犯错——点左边他的格子能踢掉换人', '#ff9a80') }
-else if (tip) { try { localStorage.setItem('kh_party05_tip_crew', '1') } catch (er) { } feed('打完一关：点左边队友的格子，看他这趟表现、踢人换人', '#d8cfbd') }
+else if (tip) { try { localStorage.setItem('kh_party05_tip_crew', '1') } catch (er) { } feed('打完首领：点左边队友的格子，看他这趟表现、踢人换人', '#d8cfbd') }
 }
 }
 }
@@ -101099,10 +101101,6 @@ q.beaten[b.i]=true;q.retryRoom=rooms.findIndex(r=>r.zone===b.zone)
 setupStage(g,0,false)
 }
 const twCleared=g=>!!g.tk.lite||g.tk.sup>=KS_NEED;
-const TW_LEVEL_PACE=1.35;
-function twLevelPace(g,u){
-return g.tk?.lite&&!g.pull&&u.team===0&&g.state==='play'?TW_LEVEL_PACE:1
-}
 function ksTankStyle(npc){
 const key=raidCrewStyle(npc.n??npc.name,npc.c??npc.cls,'tank')[1];
 return key==='tk'?'稳健':key==='me'?'激进':'均衡';
@@ -118342,6 +118340,8 @@ if(r)saveGame();
 return r&&r.h>=.15?r:null
 }
 function enterCity(after) {
+if(!after&&G?.ridgeGate&&!G.ks)after=Ridge.QFerry.home(G.ridgeGate);
+
 Journey.leave();
 
 if(QFerry.active())return QFerry.leave();
@@ -118413,11 +118413,14 @@ heroic=!!DUNGEON[id].raid && heroic===true;
 const why=dgWhy(id,heroic);
 if(why){toast(why);return}
 const southReturn=South.fromStone(id);
+const ridgeGate=Ridge.QFerry.from(id);
 sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { heroic, from: raidFrom(CH,id,heroic),
 ...(id==='night'?{courtOwner:CH,courtLive:true}:{}),
 ...((id==='youdu'||id==='tianqing')?{landOwner:CH,landLive:true}:{}),
 khLandVisit:id==='youdu'||id==='tianqing'?raidWeek(CH,heroic).khLandVisit?.[id]:null, ntVisit:id==='night'?raidWeek(CH,heroic).ntVisit:null, done: DUNGEON[id].raid ? raidWeek(CH,heroic).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
 khAtlasWarm(G);G.khPartyAt=socNow();
+if(ridgeGate)G.ridgeGate=ridgeGate;
+
 if(southReturn)G.southRuins=true;
 
 if (!meetApply(G)) { socialParty(G); crewApply(G) }
@@ -121647,7 +121650,7 @@ const SouthPosts=d=>{
   }
   const folk=SouthFolk(d,hosts);
   const battle=()=>d.fight.info().battle;
-  let cur=null,curAt=0,lock=0,song=null,chain='',rest=0,back=false,stand={x:p.x,y:p.y},idle=0,pulse=0,guideText='',guideUntil=0;
+  let cur=null,curAt=0,lock=0,song=null,chain='',rest=0,back=false,stand={x:p.x,y:p.y},stroll=null,idle=0,pulse=0,guideText='',guideUntil=0;
   const taken=new Map();
   const now=()=>{if(!cur||d.t>=curAt){cur=KhPosts.view(CHAP,ch);curAt=d.t+.12}return cur};
   const refresh=()=>{cur=null;d.fresh=0};
@@ -121684,7 +121687,7 @@ const SouthPosts=d=>{
   /* 走过去。打怪停在射程边上，不一头撞进怪堆。 */
   function go(id){
     if(d.voyage||d.loadingHollow||!d.nativeGame?.player.alive)return false;
-    refresh();
+    refresh();stroll=null;
     if(id)KhPosts.focus(CHAP,ch,id);
     const t=target();
     if(t.kind==='end'){d.walk(d.zone==='waste'&&ch.lv>=10?'marsh':'waste','toMarsh');return true}
@@ -121811,6 +121814,9 @@ const SouthPosts=d=>{
     folk.tick(dt);gather(dt,v);roam(dt,v);
     if((pulse-=dt)>0)return;
     pulse=.15;bosses(v);
+    // 第一次接了打怪的活，告诉一声可以不用自己动手。
+    if(d.nativeGame.auto)s.tips.auto=1;
+    else if(v.phase==='work'&&v.jobs.some(j=>j.k==='kill'&&!j.ok))clue('auto','嫌手动累，点左上角换成全自动',7);
     for(const j of v.phase==='work'?v.jobs:[])if(j.k==='look'&&!j.ok&&zoneOf(v,j)===d.zone&&dist(p,spot(d.zone,j.at))<=LOOK)count(KhPosts.hit(CHAP,ch,j.id));
     if(p.hp>0&&p.hp<p.max*.4&&ch.pot)clue('potion','生命低，点药水',4);
     else if(ch.lv>=5&&d.zone==='waste'&&!d.fight.info().safe)clue('war','敌对阵营可交战，据点里安全',5)
@@ -121819,10 +121825,16 @@ const SouthPosts=d=>{
     const v=now(),t=target(v);
     return {id:t.id,title:v.phase==='end'?v.end.t:t.kind==='npc'?'找'+v.post.npc.name:v.at.t,zone:t.zone,at:t.at,hint:hint(v)}
   }
+  // 路边小事这会儿该不该出声：打着、赶着路、采着东西、手上还有怪要打时都不出，免得抢眼误点。玩家自己点名要去玩的除外。
+  function busy(){
+    const v=now();
+    if(battle()||d.trip||song)return true;
+    if(v.phase!=='work'||stroll&&dist(p,stroll)<140)return false;
+    return v.jobs.some(j=>!j.ok&&zoneOf(v,j)===d.zone&&(j.k==='kill'||j.k==='boss'||j.k==='pick'&&j.spots.some((q,i)=>!(taken.get(j.id+i)>d.t)&&dist(p,spot(d.zone,q))<=PICK)))
+  }
   function actions(){
     const v=now(),out=[];
     if(v.phase!=='end'&&npcNear()&&!battle())out.push({id:'talk',label:'和'+v.post.npc.name+'说话',act:talk,only:v.phase!=='work'});
-    const f=!out.length&&!battle()&&folk.feed();if(f)out.push(f);
     return out
   }
   // 点人走过去开口，点地上的东西走过去捡。
@@ -121870,7 +121882,7 @@ const SouthPosts=d=>{
   const sites=()=>(refuges[d.zone]||[]).map(n=>({...n,id:'post-'+n.post,n:n.name,mark:now().post?.id===n.post?KhPosts.mark(now()):''}));
   const friend=()=>s.friend;
   return {enter,tick,draw:folk.draw,ground,marks,info,go,talk,arrive,near:npcNear,target,lines:walking=>KhPosts.lines(CHAP,ch,walking),actions,tap,kill,prey,holding,quarry,
-    packs,passed,refuge,refresh,award,leveled,sites,guide,guided:()=>!s.muted,casted:()=>{s.tips.cast=1},revived:()=>{back=true;rest=0},companion:friend,
+    packs,passed,refuge,refresh,award,leveled,sites,guide,guided:()=>!s.muted,casted:()=>{s.tips.cast=1},revived:()=>{back=true;rest=0},companion:friend,busy,feed:()=>busy()?null:folk.feed(),stroll:at=>{stroll=at},
     residents:folk.residents,residentsAt:folk.residentsAt,animals:folk.animals}
 };
 
@@ -122418,7 +122430,7 @@ function FolkEvents(d){
       if((idle-=dt)>0)return;
       idle=.3;
       const s=sites.find(a=>!days[a.key]&&!a.seen&&near(a.at,58));
-      if(s&&!d.trip&&!d.state.story.muted&&d.t>(d.noticeEnd||0)&&!d.fight.info().battle){
+      if(s&&!d.trip&&!d.state.story.muted&&d.t>(d.noticeEnd||0)&&!d.quest.busy()){
         s.seen=true;d.toast('路边见闻 · '+s.title);d.fresh=0
       }
       return
@@ -122670,7 +122682,7 @@ function PineLocalEvents(d){
    boar=cast=fruit=null;lamps=[];mem=null
  }
  function cue(msg){
-   if(!d.fight.info().battle&&(!d.noticeEnd||d.noticeEnd<=d.t))d.toast(msg)
+   if(!d.quest.busy()&&(!d.noticeEnd||d.noticeEnd<=d.t))d.toast(msg)
  }
  function keep(key,success,thanks){
    let first=!mem[key];mem[key]=true;
@@ -122725,7 +122737,7 @@ function PineLocalEvents(d){
      if(d.fight.endEvent(boar)){boar=null;lastFarm=t}
    }
    if(fruit&&(t-fruit.start>28||!near(square,165))){fruit=null;lastFruit=t}
-   if(f.battle)return;
+   if(d.quest.busy())return;
    if(!noticed&&near(bank,73)){cue('水边有鱼跃起，走近岸边试试');noticed=true}
    if(!fruit&&near(square,85)&&(lastFruit<0||t-lastFruit>120)&&(!mem.fruit||lastFruit>=0)){
      fruit={start:t};cue('果篮倒了，点地上的苹果帮一把');
@@ -123001,8 +123013,9 @@ function dNew(ch,host){
    }else if(near('herb')||near('camp',24))add('market','补给',()=>host.city('market'));
    if(d.zone==='waste'&&ch.lv>=10&&near(DT.snap('waste',615*1.5,159*1.5),23))add('ferry','乘船去青岚泽',()=>host.marsh());
    if(near('ruins',23)&&dgOpen())add('ruins','进入遗迹',()=>d.dungeon());
-   if(d.events&&list.length<3){const action=d.events.action();if(action)list.push(action)}
    if(d.zone==='waste')Hollow.entry(d,list);
+   // 路边小事排最后，有别的事可做时不出。
+   if(!list.length&&!d.quest.busy()){const action=d.events?.action()||d.quest.feed();if(action)list.push(action)}
    return list;
  };
  return d
@@ -123627,7 +123640,8 @@ const PineField=(()=>{
     if(d.fight.info().battle)return;
     if(Hollow.tap(d,x,y))return;
     if((d.zone==='bell'||d.zone==='sun')&&Capital.tap(x,y))return;
-    if(d.quest.tap(x,y)||d.friends?.tap(x,y)||d.events?.tap(x,y))return;
+    if(d.quest.tap(x,y)||d.friends?.tap(x,y))return;
+    if(d.events?.tap(x,y))return d.quest.stroll({x,y});
     const npc=d.quest.residents().filter(n=>n.name&&Math.abs(x-n.x)<=13&&y>=n.y-38&&y<=n.y+4)
       .sort((a,b)=>Math.hypot(x-a.x,y-a.y+12)-Math.hypot(x-b.x,y-b.y+12))[0];
     if(npc){
@@ -125458,7 +125472,7 @@ function pineUI(g){
   }
   /* 任务页：上面是据点路线和手头的事，下面一排是可去可不去的玩法。 */
   function wander(){
-    dialog(zone.n+' · 路边小事','点一处就带你过去，不去也不耽误升级。',d.events.places().map(a=>[a.title,()=>{if(d.walk(d.zone,a.at))d.toast('去'+a.title+'看看 · 摇杆可接手')}]))
+    dialog(zone.n+' · 路边小事','点一处就带你过去，不去也不耽误升级。',d.events.places().map(a=>[a.title,()=>{d.quest.stroll(a.at);if(d.walk(d.zone,a.at))d.toast('去'+a.title+'看看 · 摇杆可接手')}]))
   }
   function questHTML(){
     const below=d.zone==='hollow';
@@ -129604,7 +129618,7 @@ const PLANS=[
  {
   "k": "s04",
   "name": "寒松岭",
-  "level": 22,
+  "level": 21,
   "coord": [
    0.5764705882352941,
    0.6666666666666666
@@ -129641,7 +129655,7 @@ const PLANS=[
  {
   "k": "s06",
   "name": "鹿蹄溪",
-  "level": 23,
+  "level": 22,
   "coord": [
    0.38588235294117645,
    0.7072310405643739
@@ -129660,7 +129674,7 @@ const PLANS=[
  {
   "k": "s07",
   "name": "地火谷",
-  "level": 24,
+  "level": 22,
   "coord": [
    0.10588235294117647,
    0.8959435626102292
@@ -129671,7 +129685,7 @@ const PLANS=[
  {
   "k": "s08",
   "name": "风炉镇",
-  "level": 25,
+  "level": 22,
   "coord": [
    0.17529411764705882,
    0.7266313932980599
@@ -129697,7 +129711,7 @@ const PLANS=[
  {
   "k": "s09",
   "name": "黑水之门",
-  "level": 25,
+  "level": 28,
   "coord": [
    0.8811764705882353,
    0.43738977072310403
@@ -129743,7 +129757,7 @@ const PLANS=[
  {
   "k": "s11",
   "name": "岩蜜栈",
-  "level": 26,
+  "level": 25,
   "coord": [
    0.31058823529411766,
    0.5326278659611993
@@ -129754,7 +129768,7 @@ const PLANS=[
  {
   "k": "s12",
   "name": "蜂崖",
-  "level": 27,
+  "level": 26,
   "coord": [
    0.12352941176470589,
    0.400352733686067
@@ -129765,7 +129779,7 @@ const PLANS=[
  {
   "k": "s13",
   "name": "云梯村",
-  "level": 27,
+  "level": 24,
   "coord": [
    0.47294117647058825,
    0.42151675485008816
@@ -129784,7 +129798,7 @@ const PLANS=[
  {
   "k": "s14",
   "name": "玄豹岭",
-  "level": 28,
+  "level": 25,
   "coord": [
    0.6670588235294118,
    0.3492063492063492
@@ -129795,7 +129809,7 @@ const PLANS=[
  {
   "k": "s15",
   "name": "悬冰桥",
-  "level": 28,
+  "level": 25,
   "coord": [
    0.5647058823529412,
    0.2786596119929453
@@ -129814,7 +129828,7 @@ const PLANS=[
  {
   "k": "s16",
   "name": "飞雪台",
-  "level": 29,
+  "level": 28,
   "coord": [
    0.711764705882353,
    0.18871252204585537
@@ -129825,7 +129839,7 @@ const PLANS=[
  {
   "k": "s17",
   "name": "山顶雪驿",
-  "level": 29,
+  "level": 26,
   "coord": [
    0.4894117647058824,
    0.11992945326278659
@@ -129944,7 +129958,7 @@ const PLANS=[
  {
   "k": "g03",
   "name": "裂蹄谷",
-  "level": 31,
+  "level": 32,
   "coord": [
    0.37,
    0.8761726078799249
@@ -129970,7 +129984,7 @@ const PLANS=[
  {
   "k": "g04",
   "name": "长角原",
-  "level": 31,
+  "level": 32,
   "coord": [
    0.56875,
    0.9024390243902439
@@ -130076,7 +130090,7 @@ const PLANS=[
  {
   "k": "g07",
   "name": "风蚀林",
-  "level": 33,
+  "level": 32,
   "coord": [
    0.41,
    0.6641651031894934
@@ -130095,7 +130109,7 @@ const PLANS=[
  {
   "k": "g08",
   "name": "巨骨坡",
-  "level": 34,
+  "level": 31,
   "coord": [
    0.14875,
    0.4727954971857411
@@ -130154,7 +130168,7 @@ const PLANS=[
  {
   "k": "g10",
   "name": "金穗海",
-  "level": 35,
+  "level": 31,
   "coord": [
    0.35,
    0.5365853658536586
@@ -130227,7 +130241,7 @@ const PLANS=[
  {
   "k": "g12",
   "name": "望海崖",
-  "level": 36,
+  "level": 38,
   "coord": [
    0.8725,
    0.36397748592870544
@@ -130260,7 +130274,7 @@ const PLANS=[
  {
   "k": "g13",
   "name": "鸣石峡",
-  "level": 36,
+  "level": 35,
   "coord": [
    0.75,
    0.24390243902439024
@@ -130307,7 +130321,7 @@ const PLANS=[
  {
   "k": "g14",
   "name": "猿栖涧",
-  "level": 37,
+  "level": 34,
   "coord": [
    0.88625,
    0.08442776735459662
@@ -130413,7 +130427,7 @@ const PLANS=[
  {
   "k": "g17",
   "name": "伏雷原",
-  "level": 39,
+  "level": 37,
   "coord": [
    0.33,
    0.1125703564727955
@@ -130439,7 +130453,7 @@ const PLANS=[
  {
   "k": "g18",
   "name": "归牧谷",
-  "level": 40,
+  "level": 36,
   "coord": [
    0.52,
    0.0525328330206379
@@ -133243,6 +133257,21 @@ const Posts=(()=>{
   }
   const todo=v=>v.phase==='work'?v.jobs.filter(j=>!j.ok):[];
   const list=k=>KhPosts.chain(CHAP[k],CH);
+  // 区域地图上写的等级：据点写它那一段，别处按那里的怪窝。名册没用到的地方照地图数据。
+  let ranks={};
+  function rank(id){
+    const key=id[0]+CH.fac;
+    if(ranks.key!==key){
+      const seen={},post={};
+      for(const p of list(id[0])){
+        post[p.npc.at[0]]=p.lv;
+        for(const j of p.waves.flatMap(w=>w.jobs))for(const a of j.packs||[j.at]){const q=at(a);(seen[QNear(q.x,q.y).id]??=[]).push(j.lv)}
+      }
+      ranks={key,seen,post}
+    }
+    const lv=ranks.post[id]||ranks.seen[id]||[QPts[id].lv],a=Math.floor(Math.min(...lv)),b=Math.floor(Math.max(...lv));
+    return a===b?a:a+'–'+b
+  }
   /* —— 摆人 —— */
   const people=()=>list(land()).map(p=>({...p.npc,post:p.id}));
   const guide=()=>{const v=view();return v.post&&G.npcs.find(n=>n.post===v.post.id)};
@@ -133482,7 +133511,7 @@ const Posts=(()=>{
   for(const k in CHAP)KhPosts.attach(CHAP[k],HOST[k]={
     on:()=>on()&&land()===k,go,near,talk,stop:halt,save:()=>QL.save(),after(){falls=0;QL.status()}
   });
-  return {view,people,keep,packs,elite,crowded,kill,hunt,aim,go,halt,near,talk,guide,tick,down,haven,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
+  return {view,people,keep,packs,elite,crowded,kill,hunt,aim,go,halt,near,talk,guide,tick,down,haven,rank,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
     get run(){return run},leave(){run=false;mine=0;seen={}}}
 })();
 
@@ -133490,13 +133519,21 @@ const Posts=(()=>{
 // 幽都山、涿鹿之野的进出、移动和界面。据点任务在 posts.js，角色和装备始终由原版存档管理。
 const QFerry=(()=>{
  const gates={s09:'xuangong',g12:'liubo',g16:'tiangui'};
+ let door=null;
  function enter(){
    const id=gates[G?.ridge?.id];if(!id||QL.locked())return;
    const reason=dgWhy(id,false);if(reason)return toast(reason);
    if(!QL.save())return;
-   QL.leave();enterDungeon(id,false);
+   door={ch:CH,zone:G.zone.id};
+   QL.leave();enterDungeon(id,false);door=null
  }
- return {gates,enter}
+ // 从门口进的，打完、撤退、放弃都回门口，「再打一趟」也算。从主城集合石进的没有这个记号，仍回主城。
+ const from=id=>Object.values(gates).includes(id)?door?.ch===CH?door.zone:G?.dgId===id&&G.ridgeGate||'':'';
+ const home=zone=>async()=>{
+   if(!CH||G)return;
+   if(!await QL.enter(zone,true)&&!G)uiShow('city')
+ };
+ return {gates,enter,from,home,name:zone=>zone==='youshan'?'幽都山':'涿鹿'}
 })();
 const QL=(()=>{
  const heroNames={hunter:'青禾',warrior:'岩松',priest:'琉璃',rogue:'川影',paladin:'昭宁',mage:'流萤',warlock:'晚烛'};
@@ -134020,7 +134057,7 @@ const QL=(()=>{
    // 飞着的时候点地图是改航向。
    const fly=(pt,name)=>{const a=Flight.data;if(!a)return;a.aim={...pt,label:name,r:55};a.auto=true;a.steer=false};
    const sites=QAll.map(p=>{
-     const spot=spawn(p.id),point={...p,current:q.id===p.id,seen:state.visits[p.id]};
+     const spot=spawn(p.id),point={...p,lv:Posts.rank(p.id),current:q.id===p.id,seen:state.visits[p.id]};
      point.go=()=>Flight.active?fly({...spot,id:p.id},p.n):nav(spot,p.n);
      if(!Flight.active&&point.seen&&!point.current){point.fastName='传送';point.fast=()=>travel(p.id)}
      if(!Flight.active&&point.current&&QFerry.gates[p.id]){
@@ -137261,9 +137298,9 @@ function khAtlasTiles(sources){
 function khAtlasWarm(g){
   const a=khAtlas(g);
   if(!a?.load)return;
-  a.loading=true;
+  a.loading=true;a.since=NOW;
   let timeout;
-  const stop=new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('首屏加载超时')),30000)});
+  const stop=new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('首屏加载超时')),g.tk.lite?90000:30000)});
   Promise.race([a.load(),stop]).then(()=>{
     if(khAtlas(G)!==a)return;
     a.loading=false;ACC=0;LAST=performance.now()
@@ -137297,6 +137334,8 @@ function khAtlasWait(g){
   CX.save();
   CX.fillStyle='#13242b';CX.fillRect(0,0,LW,LH);
   txt(CX,ksDgN(g.dgId)+'  ·  正在展开地图',LW/2,LH/2,'bold 19px '+FONTS,'#efe2b8','center',2);
+  // 新手第一次进本要下几兆的图，网慢时说一声，别让人以为卡住了
+  if(g.tk.lite&&NOW-a.since>4)txt(CX,'第一次来要下载几兆的地图，存好以后再来就快了',LW/2,LH/2+26,'13px '+FONTS,'#a9c0bf','center',2);
   CX.restore();ACC=0;return true
 }
 
@@ -144831,8 +144870,10 @@ const liuboWaves=(()=>{
    }
  }
  return function liuboWaves(c,g,t,x0,y0,x1,y1){
-   const clock=g.t,low=FX.low||g.pull;
+   // 普通本在吃力的手机上（画质已自动降过两档）不裁水岸、不画碎光，只留岸边浪线。浪线的点本来就都在水里。
+   const clock=g.t,weak=g.tk?.lite&&(FX.low||typeof khSamplePerf!=='undefined'&&khSamplePerf.step>=2),low=FX.low||g.pull||weak;
    c.save();c.lineCap='round';
+   if(weak){surf(c,t,liuboTide(clock),x0-6,y0-6,x1+6,y1+6,low);c.restore();return}
    liuboWetClip(c,x0,y0,x1,y1,clock);
    glints(c,t,x0-8,y0-8,x1+8,y1+8,low);
    surf(c,t,liuboTide(clock),x0-6,y0-6,x1+6,y1+6,low);
@@ -144845,6 +144886,7 @@ const liuboWaves=(()=>{
 // 蓝渊里的回流围着海床石纹打转。战斗时让出整片水面给潮墙和潮印。
 function liuboUndertow(c,g,x0,y0,x1,y1){
  const [x,y]=seaSites.kun;
+ if(g.tk?.lite&&(FX.low||khSamplePerf.step>=2))return;
  if(g.pull||x+202<x0||x-202>x1||y+135<y0||y-135>y1)return;
  c.save();
  liuboWetClip(c,x0,y0,x1,y1,g.t,-XIONG_SWIM);
