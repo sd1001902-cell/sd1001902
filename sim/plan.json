@@ -1,6 +1,6 @@
 {
-"title": "全面测试 hero-5b,dungeon-4c,level3-me",
-"shards": 3,
+"title": "全面测试 level1-s2,gear-ui2b",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,184 +8,101 @@
 },
 "tasks": [
 {
-"name": "hero-5b__talk_seal",
 "kind": "py",
-"file": "hero-5b/j_talk.py",
+"file": "level1-s2/p2.py",
+"name": "level1-s2__waste2_star",
 "args": [
-"seal"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-5b"
-}
-},
-{
-"name": "hero-5b__talk_star",
-"kind": "py",
-"file": "hero-5b/j_talk.py",
-"args": [
-"star"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-5b"
-}
-},
-{
-"name": "hero-5b__team_raid",
-"kind": "py",
-"file": "hero-5b/j_team.py",
-"args": [
-"raid"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-5b"
-}
-},
-{
-"name": "hero-5b__team_five",
-"kind": "py",
-"file": "hero-5b/j_team.py",
-"args": [
-"five"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-5b"
-}
-},
-{
-"name": "hero-5b__ride",
-"kind": "py",
-"file": "hero-5b/j_ride.py",
-"args": [],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-5b"
-}
-},
-{
-"name": "hero-5b__ui",
-"kind": "py",
-"file": "hero-5b/i_ui.py",
-"args": [],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-5b"
-}
-},
-{
-"name": "hero-5b__mount",
-"kind": "py",
-"file": "hero-5b/i_mount.py",
-"args": [],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "hero-5b"
-}
-},
-{
-"name": "dungeon-4c__five-ruins",
-"kind": "py",
-"file": "dungeon-4c/scene.py",
-"args": [
-"five",
-"ruins"
-],
-"sec": 140,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-4c"
-}
-},
-{
-"name": "dungeon-4c__five-xiong",
-"kind": "py",
-"file": "dungeon-4c/scene.py",
-"args": [
-"five",
-"xiong"
-],
-"sec": 140,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-4c"
-}
-},
-{
-"name": "dungeon-4c__five-xuangong",
-"kind": "py",
-"file": "dungeon-4c/scene.py",
-"args": [
-"five",
-"xuangong"
-],
-"sec": 140,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-4c"
-}
-},
-{
-"name": "dungeon-4c__five-liubo",
-"kind": "py",
-"file": "dungeon-4c/scene.py",
-"args": [
-"five",
-"liubo"
-],
-"sec": 140,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-4c"
-}
-},
-{
-"name": "dungeon-4c__five-tiangui",
-"kind": "py",
-"file": "dungeon-4c/scene.py",
-"args": [
-"five",
-"tiangui"
-],
-"sec": 140,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-4c"
-}
-},
-{
-"name": "level3-me__m-star-hunter2",
-"kind": "py",
-"file": "level3-me/n.py",
-"args": [
-"{\"cls\": \"hunter\", \"fac\": \"star\", \"tree\": 2, \"seed\": 6593, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+"star",
+"mage",
+"0",
+"A",
+"waste2",
+"1"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "level3-me"
+"KH_JOB": "level1-s2"
 }
 },
 {
-"name": "level3-me__m-seal-rogue1",
 "kind": "py",
-"file": "level3-me/n.py",
+"file": "level1-s2/p2.py",
+"name": "level1-s2__river_seal",
 "args": [
-"{\"cls\": \"rogue\", \"fac\": \"seal\", \"tree\": 1, \"seed\": 6630, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+"seal",
+"hunter",
+"0",
+"B",
+"river",
+"1"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "level3-me"
+"KH_JOB": "level1-s2"
+}
+},
+{
+"kind": "py",
+"file": "level1-s2/p2.py",
+"name": "level1-s2__find_seal",
+"args": [
+"seal",
+"hunter",
+"0",
+"B",
+"find",
+"1"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-s2"
+}
+},
+{
+"kind": "py",
+"file": "level1-s2/p2.py",
+"name": "level1-s2__wind_seal",
+"args": [
+"seal",
+"hunter",
+"0",
+"A",
+"wind",
+"1"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-s2"
+}
+},
+{
+"name": "gear-ui2b__zhuolu",
+"kind": "py",
+"file": "gear-ui2b/ui_d.py",
+"args": [
+"zhuolu"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "gear-ui2b"
+}
+},
+{
+"name": "gear-ui2b__trail",
+"kind": "py",
+"file": "gear-ui2b/ui_d.py",
+"args": [
+"trail"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "gear-ui2b"
 }
 }
 ]
