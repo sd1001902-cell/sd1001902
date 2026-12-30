@@ -7,11 +7,6 @@ module.exports=({once,before,after})=>{
   before('function wade(c,d,a){','function paint(c,o,d,a){if(a===1)prop(c,o,d);else translucent(c,o,d,a)}');
   once('return {prime,percent,ready,land,runWater,objects,wade,covers,clear}',
        'return {prime,percent,ready,land,runWater,objects,paint,wade,covers,clear}');
-  before('d.person(c,a.x,a.y,a.cls,a.race,a.moving?a.face:p.x>a.x?1:-1,a.moving,z===\'pine\'?PineLayout.personScale:a.path ? .81 : .93);',
-    `if(d.nativeArt){
-        PineRender.resident(d,a,a.name&&!battle&&dist(p,a)<99&&(!fauna||i>0||a.name===leader||d.t>1.6),a.name===leader&&i===0&&z===home);
-        continue
-      }`);
   after('function drawGround(c, hw, hh) {','  if(G?.pine)return PineRender.terrain(c,G);');
   before('khCamera(dt);',`  // 地图边缘读档时第一帧也限制在延展地块内。相机跟随和震屏保持原版。
   if(G.pine){

@@ -93,10 +93,10 @@ const Capital=(()=>{
         return away(()=>South.meet(null),true);
       case 'dungeon': {
         if(dgOpen())return away(()=>openDgPick());
-        const choices=[['追踪主线',()=>{d.story.track('main');d.track()}]];
+        const choices=[['去做任务',()=>d.quest.go()]];
         // 保留未点亮遗迹但已满级的旧角色原有的秘境入口。
         if(ksOpen(CH))choices.push(['山海秘境',()=>away(()=>ksPanel())]);
-        return d.ui.dialog('副本 · 星陨遗迹','到达 8 级并点亮陨星荒原的遗迹路标后，可以在这里选择副本。',choices)
+        return d.ui.dialog('副本 · 星陨遗迹','8 级开放。先跟着任务升级。',choices)
       }
       case 'arena':
         if(!arenaOpen(CH))return d.toast('竞技场 '+ARENA.minLv+' 级开放');

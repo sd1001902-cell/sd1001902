@@ -36,12 +36,12 @@ const South=(()=>{
   function friend(){
     if(!CH||meetOwner!==CH)return null;
     const s=CH.southV1?.story,m=s?.friend;
-    if(!m||s.i<5||!CLS[m.cls]||!RACE[m.race])return null;
+    if(!m||!CLS[m.cls]||!RACE[m.race])return null;
     return {n:m.name,c:m.cls,r:m.race,x:.7,o:0,src:'gen'}
   }
   function meet(id){
     if(!unlocked())return;
-    if(!dgOpen())return d.ui.dialog('集合石 · 星陨遗迹','到达 8 级，点亮陨星荒原的遗迹路标，就能邀请伙伴组队。',[['继续主线',()=>{d.story.track('main');d.track()}]]);
+    if(!dgOpen())return d.ui.dialog('集合石 · 星陨遗迹','8 级开放。先跟着任务升级。',[['去做任务',()=>d.quest.go()]]);
     const ch=CH;
     // 集合石的正式入口要求 G 为空，先保存脚点并移除 HUD 与地图监听。
     d.ui.close();d.stop();d.save();leave();meetOwner=ch;
@@ -71,15 +71,14 @@ const South=(()=>{
     leave();
     setZone('wastes');CH.zone='wastes';
     d=dNew(CH,{
-      native:true,label:DArt.bubble,person:DArt.person,
+      native:true,label:DArt.bubble,
       load:z=>{if(z==='hollow')HollowLand.image();else {PineView.prime(d.p,z);DArt.preload(z)}},
       store:o=>{if(CH===o.ch&&saveGame()===false)o.toast('存档写入失败，请检查可用空间')},
       dialog:(...a)=>d.ui.dialog(...a),city,ship,
       marsh:()=>travel('marsh'),dungeon:()=>meet('ruins'),
-      level:()=>sfx('levelup'),
       travel:o=>{uiShow('');o.toast(DZONE[o.zone][0]+'　·　'+DZONE[o.zone][1]);sfx('open')}
     });
-    if(zone==='hollow'&&Hollow.unlocked(d.state)){
+    if(zone==='hollow'&&Hollow.unlocked(CH)){
       DT.hollowBridge(d.state.hollow?.bridge===1);
       const p=Number.isFinite(arrival?.x)&&Number.isFinite(arrival?.y)&&DT.free(zone,arrival.x,arrival.y)?arrival:DT.maps.hollow.points.well;
       d.zone=zone;Object.assign(d.p,{x:p.x,y:p.y})
@@ -91,5 +90,16 @@ const South=(()=>{
     d.enter(true);uiShow('');LAST=performance.now();
     return G
   }
-  return {enter,active,sync,leave,travel,meet,friend,fromStone,returnFromRuins}
+  return {enter,active,sync,leave,travel,meet,friend,fromStone,returnFromRuins,quest:()=>active()?d.quest:null,field:()=>d}
 })();
+// 第一章接进据点任务。回主城的低级角色也归这里，好一路带回野外。
+KhPosts.attach('south',{
+  on:()=>South.active()&&(!Capital.active()||CH.lv<10),
+  go:id=>South.quest()?.go(id),
+  near:()=>!!South.quest()?.near(),
+  talk(){return KhPosts.talk(this)},
+  stop(){const d=South.field();d?.stop();d?.fight?.cancel()},
+  save:()=>South.field()?.save(),
+  award:r=>South.quest().award(r),
+  after(){const d=South.field();if(!d)return;d.quest.refresh();d.ui?.tracker()}
+});

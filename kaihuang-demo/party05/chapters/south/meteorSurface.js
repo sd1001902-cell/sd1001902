@@ -20,7 +20,11 @@ const MeteorSurface=(()=>{
     ['heights',4,509,693,147,128],['camp',4,363,856,99,69],
     ['camp',5,1522,178,78,72],['camp',4,1278,613,91,68],
     ['heights',1,1808,1322,88,77],['props',4,1504,894,88,82],
-    ['wild',2,1066,62,66,75],['cross',3,1387,531,87,44]
+    ['wild',2,1066,62,66,75],['cross',3,1387,531,87,44],
+    // 枯河床、断拱、遗迹门前三处据点：帐篷、货车、货箱和灯柱，围着发任务的人，不占路。
+    ['camp',4,1268,994,82,55],['harbor',5,1158,914,32,29],['props',3,1216,962,16,29],
+    ['camp',4,1498,648,86,58],['harbor',5,1398,630,34,31],['props',3,1462,628,17,31],
+    ['camp',4,1084,504,86,58],['camp',2,1262,498,62,46],['props',3,1124,436,17,31]
   ];
   // 相邻地块从同一个候选池选景。先用地貌分带，再优先选离同造型最远的原画。
   // 岩石按实心轮廓阻挡。枯树只拦树根，人物可绕到枝干后面。
@@ -136,8 +140,8 @@ const MeteorSurface=(()=>{
     c.restore()
   }
   function draw(c,d,x,y,w,h,pic){
-    const t=d.t,s=d.state.story,wet=s.i>=20;
-    if(wet&&x<1310&&x+w>730&&y+h>735){
+    const t=d.t;
+    if(x<1310&&x+w>730&&y+h>735){
       const river=SouthLayouts.get('waste',DT.maps.waste.points).waters[1].pts;
       c.save();c.beginPath();
       for(const [v,u,r] of river)c.lineTo(u-r,v);
@@ -158,7 +162,7 @@ const MeteorSurface=(()=>{
     const boat=pic('props');
     if(!boat.naturalWidth)return;
     const [u,v,sw,sh]=MeteorAtlas.props[5];
-    const unlocked=s.i>=12,age=(t-d.since+4)%13;
+    const age=(t-d.since+4)%13;
     // 沙上的投影与井下的船用同一个轮廓。不把倒影当作地形或召唤物。
     for(let n=0;n<(d.state.hollow?.boat?2:1);n++){
       const f=(age-n*.85)/11;if(f<0||f>1)continue;
@@ -169,7 +173,7 @@ const MeteorSurface=(()=>{
       c.restore()
     }
     const w0=at([1070,389]);
-    for(let i=0;i<(unlocked?25:6);i++){
+    for(let i=0;i<25;i++){
       const a=i*6.12+t*.78,r=3+(i*9.6)%23;
       DArt.oval(c,w0.x+Math.sin(i*38)*r,w0.y+Math.cos(i*29)*r*.48-.6*Math.sin(a),.45+.23*Math.sin(a),.49,i%4?'#c5dbeaab':'#ffd7a8d9')
     }

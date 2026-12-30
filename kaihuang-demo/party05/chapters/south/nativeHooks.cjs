@@ -72,9 +72,6 @@ module.exports=({once,after,before})=>{
   once('if (e.team === 1 && e.alive && e.combat) mobReset(G, e); G.zones.length = 0;',
        'if (e.team === 1 && e.alive && e.combat&&!e.pineActor?.rival) mobReset(G, e); G.zones.length = 0;');
   after('function spawnAdds(G, e, a) {','if(G.pine&&G.pine.fight.adds(e,a))return;');
-  after('function mobCastDone(G, e, c) {',"if(G.pine&&c.ab?.anchor)return;");
-  after('z.dur = z.t; G.zones.push(z);','if(G.pine)G.pine.fight.aim(z);');
   once('if (u.team === z.team && u.alive && inZone(z, u.x, u.y, 0)) {',
        'if ((u.team===z.team||u.pineActor?.rival&&z.team===0) && u.alive && inZone(z, u.x, u.y, 0)) {');
-  before("if (G.state !== 'play') break;\n}\nfor (let i = G.fz.length - 1;", "if(G.pine)G.pine.fight.resolve(z);");
 };

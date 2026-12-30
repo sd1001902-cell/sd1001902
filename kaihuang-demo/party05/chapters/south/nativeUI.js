@@ -2,10 +2,6 @@
 // 松风村只提供目标和操作回调，不另建技能、移动、选怪、装备、战斗模式或设置。
 function pineUI(g){
   const d=g.pine,zone=g.zone; if(d.zone!=='hollow')DArt.preload(d.zone);
-  const modal=document.createElement('div');
-  modal.hidden=true;
-  modal.className='pineAtlas';
-  $('#ui').appendChild(modal);
   let nParty=g.party.length,tip='',busy=false,disposed=false;
   function lock(){
     khReleaseControls();
@@ -19,20 +15,11 @@ function pineUI(g){
     if(SCREEN==='pop')uiShow('');else if(Capital.active())Capital.refresh();
     d.fresh=0
   }
-  const sheets=DawnUI(d,{pineModal:modal,release:lock,resetTime:resume});
-  function close(){
-    sheets.close();
-    resume()
-  }
-  function dispose(){
-    disposed=true;
-    sheets.close();
-    modal.remove()
-  }
+  const close=resume;
+  const dispose=()=>{disposed=true};
   // 村民对话走原版 popup，支持读条暂停、菜单返回和直接打开下一段对话。
   function dialog(title,body,choices=[]){
     if(disposed||G!==g)return;
-    if(sheets.open())sheets.close();
     lock();
     const list=choices?.length?choices:[['知道了']];
     const actions=list.map(([t,fn],i)=>({t,big:list.length===1,fn:()=>{
@@ -40,9 +27,8 @@ function pineUI(g){
       close();fn?.()
     }}));
     if(choices?.length)actions.push({t:'稍后',fn:close});
-    const row=d.story?.log?.().find(q=>q.title===title),seal={main:'主线',route:'委托',secret:'拾遗',wind:'奇遇'}[row?.type]||(row?'支线':'见闻');
     const shot=d.headless?null:Tale.view(g);
-    popup(title,Tale.dress(seal,zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog ktPage');khKeepRolling(close);
+    popup(title,Tale.dress('见闻',zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog ktPage');khKeepRolling(close);
     Tale.hang($('#pbody'),shot)
   }
   function layout(){
@@ -56,17 +42,18 @@ function pineUI(g){
     if(mapImage.naturalWidth)c.drawImage(mapImage,m.x,m.y,m.w,m.h)
   }
   function returning(){
-    const s=d.state.story;
-    return Capital.active()&&d.ch.lv>=10&&!d.trip&&!s.track&&(!s.i||s.i>=21)
+    return Capital.active()&&d.ch.lv>=10&&!d.trip
   }
+  // 点任务栏带路，赶路时再点同一项停下。
   function taskTap(p){
-    const b=HUD.map,r=LW-SAFE.r,y=b.y+b.h;
-    if(p.x<r-174||p.x>r||p.y<y+4||p.y>y+Math.max(40,HUD.track.length*15+9))return false;
+    const row=khTrackHit(p);
+    if(!row)return false;
     if(!g.player.alive)return true;
     sfx('click',.6);
-    if(d.trip){d.stop();d.toast('已停止寻路')}
+    const goal=d.trip?.goal?.id;
+    if(d.trip&&(row.id==='head'||!row.id||!goal||row.id===goal)){d.stop();d.toast('已停止寻路')}
     else if(returning())Journey.previous()?Journey.warp('resume'):WorldAtlas.open();
-    else if(!d.story.info().practice||!d.story.choose?.())d.track();
+    else d.quest.go(row.id);
     d.fresh=0;return true
   }
   function act(a){
@@ -84,14 +71,13 @@ function pineUI(g){
       fn:()=>dialog(zone.n,'选择现在要做的事。',actions.map(item=>[item.label,()=>act(item)]))}
   }
   function tracker(){
-    if(disposed||G!==g||!d.fight||!d.story)return;
+    if(disposed||G!==g||!d.fight||!d.quest)return;
     layout();
-    const pl=g.player,ch=d.ch,q=d.q=d.story.info(),point=dGoal(d,q.zone,q.at);
+    const pl=g.player,ch=d.ch,q=d.q=d.quest.info(),point=dGoal(d,q.zone,q.at);
     const nearPlaza=Capital.active()&&dDist(d.p,dFocus(d.zone,'plaza'))<38;
     const plaza=nearPlaza&&!d.trip&&q.zone!==d.zone;
     HUD.mark=point&&!plaza?[point.x*d.K,point.y*d.KY]:null;
-    const label=(d.trip?'赶路 · ':'')+q.title, lines=[label,...Array.from(q.desc||'').join('').match(/.{1,15}/gu)||[]];
-    HUD.track=lines.slice(0,nearPlaza?2:3).map((txt,i)=>({txt,done:i===0&&d.trip}));
+    HUD.track=d.quest.lines(d.trip?'赶路':'');
     if(returning()){
       const last=Journey.previous();HUD.mark=null;
       HUD.track=[{txt:last?'继续探索 · '+last:'选择探索地点',done:false},{txt:last?'点此前往':'打开世界地图',done:false}]
@@ -100,13 +86,13 @@ function pineUI(g){
       HUD.mark=null;
       HUD.track=[{txt:'寻路中 · '+d.trip.cityService,done:true},{txt:'推摇杆取消',done:false}]
     }
-    // 章节追踪与画面不一定同帧刷新。章节优先，空位只保留仍有效的已显示采集键。
+    // 任务和场景的按键优先，空位只保留仍有效的已显示采集键。
     const actions=pl.alive?d.controls():[];
     if(Capital.active()&&actions.some(a=>/^(guide-|tutor-)/.test(a.id)))HUD.mark=null;
     HUD.ctxOn=context(actions)||HUD.ctxOn?.keepGather?.(g)||null;
     HUD.xp=ch.lv>=LV_CAP?null:{fr:ch.xp/xpNeed(ch.lv)};
     HUD.dotMenu=hasDot();
-    tip=pl.alive?(d.guideEnd>d.t?d.guideText:q.hint||'').replace('左上角任务','右上角任务').replace('左侧任务','右上角任务'):'';
+    tip=pl.alive?(d.guideEnd>d.t?d.guideText:q.hint||''):'';
   }
   function guidance(c){
     if(!busy&&g.player.alive&&d.bubble?.until>d.t&&!Capital.active()){
@@ -135,52 +121,29 @@ function pineUI(g){
       if(!atCamp)o.stay=false;
       o.hold=atCamp&&o.stay;
       autoWiden(g,p,o);
-      o.mobs=g.units.filter(u=>u.team===1&&u.alive&&u.pineActor?.story).map(u=>u.mob)
+      o.mobs=g.units.filter(u=>u.team===1&&u.alive&&u.pineActor?.job).map(u=>u.mob)
     }
   }
   function key(k){
     if(busy){if(k==='escape')close();return true}
     if(!live())return false;
-    if(k==='m')sheets.map();
+    if(k==='m')Journey.localMap();
     else if(k==='l')openMenu('quest');
-    else if(k==='t'){if(d.trip)d.stop();else if(g.player.alive)d.track()}
+    else if(k==='t'){if(d.trip)d.stop();else if(g.player.alive)d.quest.go()}
     else return false;
     return true
   }
-  let questRows=[];
-  function questHTML(){
-    const rows=d.story.log().slice(),active=d.story.info().id;
-    // 将现场事件排在当前主线或两条分岔之后，不改变玩家选中的线索。
-    const firstSide=rows.findIndex(q=>q.type!=='main'&&q.type!=='route'||q.done);
-    rows.splice(firstSide<0?rows.length:firstSide,0,...dTrail8(d));
-    questRows=rows;
-    const cards=rows.map(q=>{
-      const kind=q.type==='main'?'主线':q.type==='route'?'系列委托':q.type==='secret'?'拾遗':q.type==='wind'?'事件':'支线';
-      const stage=q.done?'已完成':active===q.id?'追踪中':'待完成';
-      const state=q.type==='wind'?'野外事件 · '+q.lv+' 级':kind+' · '+(dReward8(q)||stage);
-      return '<button class="qc'+(active===q.id?' on':q.done?' av':q.type==='wind'?' pineEvent8':'')+'" data-id="'+esc(q.id)+'">'+
-        '<canvas width="264" height="156" class="pinePlace"></canvas><b>'+esc(q.title)+'</b>'+
-        '<span>'+esc(q.done?DZONE[q.zone]?.[0]||'南境':q.desc)+'</span>'+
-        '<div class="pb'+(q.done?' ok':'')+'"><i style="width:'+(q.done?100:0)+'%"></i><u>'+state+'</u></div></button>'
-    }).join('');
-    return '<div class="qcs scroll pineQuests">'+cards+'</div>'+
-      '<div id="idet" class="pinePlan"><div class="tx"></div><button id="pineFollow" class="btn">追踪前往</button></div>'+
-      '<div class="pineLinks"><button class="btn" data-pine="log">行记</button><button class="btn" data-pine="map">地图</button>'+
-      '<button class="btn" data-pine="progress">旅程</button>'+
-      (d.events||d.zone==='hollow'?'<button class="btn" data-pine="wander">附近事件</button>':'')+
-      (d.friends||d.zone==='hollow'?'<button class="btn" data-pine="invite">同伴</button>':'')+'</div>'
+  /* 任务页：上面是据点路线和手头的事，下面一排是可去可不去的玩法。 */
+  function wander(){
+    dialog(zone.n+' · 路边小事','点一处就带你过去，不去也不耽误升级。',d.events.places().map(a=>[a.title,()=>{if(d.walk(d.zone,a.at))d.toast('去'+a.title+'看看 · 摇杆可接手')}]))
   }
-  function preview(cv,q){
-    const z=DT.maps[q.zone]?q.zone:'pine';
-    const {w,h}=DT.maps[z],im=z==='hollow'?HollowLand.image():DArt.preload(z),at=dFocus(z,q.at)||{x:w/2,y:h/2};
-    function paint(){
-      if(!cv.isConnected||!im.naturalWidth)return;
-      const c=cv.getContext('2d');
-      const kx=im.naturalWidth/w, ky=im.naturalHeight/h;
-      c.drawImage(im,clamp(at.x-132,0,w-264)*kx,clamp(at.y-78,0,h-156)*ky,264*kx,156*ky,0,0,264,156)
-    }
-    if(im.naturalWidth)paint();
-    else im.addEventListener('load',paint,{once:true})
+  function questHTML(){
+    const below=d.zone==='hollow';
+    const goals=below?'<div class="pineGoals"><b>倒悬星河</b>'+d.quest.goals().map(q=>'<button class="btn" data-goal="'+q.id+'"'+(q.done?' disabled':'')+'>'+esc(q.title)+'<small>'+esc(q.desc)+'</small></button>').join('')+'</div>':KhPosts.pageHTML('south',d.ch);
+    return '<div class="pineQuest scroll">'+goals+'</div><div class="pineLinks"><button class="btn" data-pine="map">地图</button>'+
+      (d.events?.places().length?'<button class="btn" data-pine="wander">路边小事</button>':'')+
+      (!below&&!Capital.active()&&Hollow.unlocked(d.ch)?'<button class="btn" data-pine="well">下井 · 倒悬星河</button>':'')+
+      (d.friends?'<button class="btn" data-pine="invite">邀请同伴</button>':'')+'</div>'
   }
   function bindMenu(B,tab){
     if(tab==='set'){
@@ -189,44 +152,18 @@ function pineUI(g){
       back.textContent='回城';
       back.onclick=()=>{sfx('click');South.travel('home')};
       const guide=document.createElement('button');guide.className='btn';
-      guide.textContent='新手指引 · '+(d.story.guided()?'开':'关');
-      guide.onclick=()=>{sfx('click');d.story.guide(!d.story.guided());buildMenu()};
+      guide.textContent='新手指引 · '+(d.quest.guided()?'开':'关');
+      guide.onclick=()=>{sfx('click');d.quest.guide(!d.quest.guided());buildMenu()};
       back.before(guide);
       if(Capital.active())Capital.settings(back);
       return
     }
     if(tab!=='quest')return;
-    const cards=[...B.querySelectorAll('.pineQuests .qc')],rows=questRows,go=B.querySelector('#pineFollow');
-    const select=i=>{
-      const q=rows[i];
-      if(!q)return;
-      cards.forEach((b,j)=>b.classList.toggle('on',j===i));
-      B.querySelector('.pinePlan .tx').textContent=q.title+(dReward8(q)?'　'+dReward8(q):'')+'　·　'+q.desc;
-      go.hidden=!!q.done;
-      go.textContent=q.type==='wind'?'前往现场':'追踪前往';
-      go.onclick=()=>{
-        if(q.done)return;
-        closeMenu();
-        if(!g.player.alive)return;
-        if(q.type==='wind')dWalk8(d,q);
-        else if(d.story.track(q.id))d.track();
-        d.fresh=0
-      }
-    };
-    for(const [i,b]of cards.entries()){
-      b.onclick=()=>{sfx('click');select(i)};
-      if(rows[i])preview(b.querySelector('.pinePlace'),rows[i])
-    }
-    const i=Math.max(0,cards.findIndex(b=>b.classList.contains('on')));
-    select(i);
-    if(i>0)cards[i].parentElement.scrollLeft=cards[i].offsetLeft-cards[0].offsetLeft;
-    for(const b of B.querySelectorAll('[data-pine]'))b.onclick=()=>{
-      closeMenu();
-      if(b.dataset.pine==='invite')d.zone==='hollow'?Hollow.partner(d):d.friends.menu();
-      else if(b.dataset.pine==='progress')sheets.log(3);
-      else sheets[b.dataset.pine]()
-    }
+    KhPosts.bindPage(B,KhPosts.here()||{},closeMenu);
+    for(const b of B.querySelectorAll('[data-goal]'))b.onclick=()=>{sfx('click');closeMenu();d.quest.go(b.dataset.goal);d.fresh=0};
+    const open={map:()=>Journey.localMap(),wander,invite:()=>d.friends.menu(),well:()=>d.walk('waste',Hollow.rim())};
+    for(const b of B.querySelectorAll('[data-pine]'))b.onclick=()=>{closeMenu();open[b.dataset.pine]()}
   }
   return {zone,tracker,slow,taskTap,dialog,close,dispose,open:()=>busy,layout,tint,key,guidance,
-    questHTML,bindMenu,map:sheets.map,log:sheets.log,wander:sheets.wander}
+    questHTML,bindMenu}
 }

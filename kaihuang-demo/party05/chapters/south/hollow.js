@@ -1,7 +1,8 @@
 // 荒原内层共用南境角色。水上航行只移动画面里的乘客，保存的位置始终在最近的码头。
 const Hollow=(()=>{
  const points=()=>DT.maps.hollow.points;
- const unlocked=s=>Number.isInteger(s?.story?.i)&&s.story.i>=12&&s.story.i<=21;
+ // 可去可不去，7 级开放。以前下过井的角色不受等级限制。
+ const unlocked=ch=>ch.lv>=7||ch.southV1?.hollow?.seen===1;
  const rim=()=>MeteorSurface.rim();
  const winch={x:1088,y:418};
  const near=(d,point,r=27)=>dDist(d.p,point)<=r&&DT.clear(d.zone,d.p,point);
@@ -34,39 +35,28 @@ const Hollow=(()=>{
    return ready()
  }
  function resume(ch,back){
-   if(!unlocked(ch.southV1))return South.enter('waste',rim());
+   if(!unlocked(ch))return South.enter('waste',rim());
    const d=G.pine;
    return arrive(d,()=>Capital.active()&&CH===ch&&South.enter('hollow',back))
  }
  function entry(d,list){
-   if(!unlocked(d.state)||!safe(d)||!near(d,rim(),27))return;
-   list.push({id:'descend',label:'沿井壁下去',act:()=>{
-     if(!safe(d)||d.zone!=='waste'||!near(d,rim()))return;
-     d.dialog('井下的灯火','一长一短。井下有桨声，有灯，还有另一片星空。',[
-       ['沿井壁下去',()=>arrive(d,()=>{
-         if(d.zone!=='waste'||!unlocked(d.state)||!near(d,rim()))return false;
-         d.change('hollow','well');return true
-       })]
-     ])
-   }})
+   if(!unlocked(d.ch)||!safe(d)||!near(d,rim(),27))return;
+   list.push({id:'descend',label:'沿井壁下去',act:()=>arrive(d,()=>{
+     if(d.zone!=='waste'||!unlocked(d.ch)||!near(d,rim()))return false;
+     d.change('hollow','well');return true
+   })})
  }
- function partner(d){
-   const f=d.story.companion();
-   d.dialog(f?.name||'同伴',d.state.hollow.boat?'小船回到了埠头。再上去看看，沙地上会有几条船影？':'沿岸两边都有路。想回荒原，就找井口落下的两束光。')
- }
+ /* 井下自己的两件小事。做完当场结算，不用回地面交，也不影响据点任务。 */
+ const GOALS=[
+   {id:'fishLamp',title:'放回银鱼小船',x:12,gold:42,proof:h=>h.basket&&h.boat&&h.gift},
+   {id:'starShell',title:'拓下龟背星图',x:14,gold:50,proof:h=>h.hunts===3&&h.mirror&&h.boss&&h.chart}
+ ];
+ const paid=(d,q)=>d.state.hollow[q.id]===1||(d.state.story.steps?.[q.id]||0)>=1;
  // 从角色已完成的实物推导下一站，提前解谜或先击败守兽都不用重做。
- function proof(d,id){
-   const h=d.state.hollow;
-   if(!h)return false;
-   if(id==='fishLamp')return !!(h.basket&&h.boat&&h.gift);
-   if(id==='starShell')return !!(h.hunts===3&&h.mirror&&h.boss&&h.chart);
-   return false
- }
  function errand(d,q){
    const h=d.state.hollow;
-   const go=(at,desc,action='')=>({...q,zone:'hollow',at,desc,action,label:''});
+   const go=(at,desc,action='')=>({id:q.id,title:q.title,zone:'hollow',at,desc,action});
    const foe=(id,desc)=>go(d.fight.riverTarget(id),desc);
-   if(q.done||proof(d,q.id))return go('well',q.done?q.desc:'沿井梯返回，交给井边的井婆','ascend');
    if(q.id==='fishLamp'){
      if(!h.basket)return go('port','在千灯埠升起灯篮，找缺尾银鱼','basket');
      if(!h.boat)return go('bay',d.rope===2?'银鱼已经合拢，在缺尾湾放船':'到缺尾湾收绳，让鱼尾与倒影合拢',d.rope===2?'launch':'rope');
@@ -79,35 +69,33 @@ const Hollow=(()=>{
    if(!h.boss)return foe('hollow_guard','星下庭 · 避开翻江，打断逆流星涌');
    return go('court','在星下庭拓下龟背的七颗星','chart')
  }
- function rows(d){
-   const h=d.state.hollow,returning=d.state.story.i>=20;
-   return [
-     ['well','照井台 · 井口','循着两束光，沿绳梯返回枯河床。'],
-     ['bones','倒骨林 · 骨桥',h.bridge?'绞盘锁住了，骨桥两端已经连通。':'沿西岸石阶找绞盘，东端也能把桥放平。',h.bridge],
-     ['port','千灯埠 · 屋后的灯',h.basket?'篮底一尾银鱼。孩子正等缺尾湾的小船。':'沿崖壁走到埠头，摇起船工的灯篮。',h.basket],
-     ['bay','缺尾湾 · 小船',h.boat?'船能往返两岸，回到地表还能看见它的影子。':'在东南泊位收缆，让银鱼和水里的尾巴对齐。',h.boat],
-     ['salt','镜盐滩 · 水中眼',h.mirror?'光带穿过了星下庭的缺口。':'转过一片盐镜，看清水底的倒影。',h.mirror],
-     ['court',h.mirror?'星下庭 · 负星龟':'星下庭 · 河的倒影',h.boss?'星光静了下来，水中能看见两叶小舟。':h.mirror?'沿北岸石道找守兽，走外圈可以绕开。':returning?'河又开始流动了，看看星光中的两座村庄。':'从北侧看悬星下的河道。',h.boss]
-   ].map(([k,title,desc,done])=>({id:'river-'+k,type:'secret',zone:'hollow',title,desc,at:k,done:!!done}))
- }
- function story(d,base){
+ function quest(d,base){
    const h=d.state.hollow;
-   const contracts=()=>base.riverRows().map(q=>errand(d,q));
-   const activeId=()=>d.state.story.track;
-   let track='',follow=null,prior='';
-   function select(id){
-     if(id==='main'){track='river-well';return true}
-     if(rows(d).some(q=>q.id===id)){track=id;return true}
-     if(contracts().some(q=>q.id===id&&!q.done)&&base.track(id)){track='';return true}
-     return false
-   }
+   let pick='',follow=null,prior='';
+   const open=()=>GOALS.filter(q=>!paid(d,q));
+   const active=()=>open().find(q=>q.id===pick)||open()[0];
+   // 井下只记井下的事。点哪一行就去做哪一件，都做完了就带路回井口。
    function info(){
-     const active=track?rows(d).find(a=>a.id===track):contracts().find(a=>a.id===activeId());
-     if(d.voyage)return {zone:'hollow',title:'灯船 · '+points()[d.voyage.end].n,desc:'沿星河航行，可直接靠岸。'};
-     if(active&&!active.done)return active;
-     const {x,y}=d.p,bridge=h.bridge&&x>510&&x<1026&&y>=350&&y<606;
-     const area=bridge?'骨桥':Object.values(points()).sort((a,b)=>dDist(d.p,a)-dDist(d.p,b))[0].n;
-     return {zone:'hollow',id:'river-well',title:'倒悬星河 · '+area,desc:'自由探索，点此寻路回井口',at:'well'}
+     const q=active();
+     if(d.voyage)return {zone:'hollow',title:'灯船 · '+points()[d.voyage.end].n,hint:'沿星河航行，可直接靠岸'};
+     return q?errand(d,q):{id:'well',zone:'hollow',title:'回荒原',desc:'沿井梯上去',at:'well'}
+   }
+   function lines(){
+     const q=active(),t=info();
+     if(d.voyage)return [{txt:t.title,id:'head',head:1}];
+     return [{txt:(d.trip?'赶路 · ':'')+'倒悬星河',id:'head',head:1},...(q?[{txt:q.title,id:q.id,on:true},{txt:t.desc,id:q.id,dim:1}]:[{txt:'沿井梯回荒原',id:'well'}])]
+   }
+   function go(id){
+     if(GOALS.some(q=>q.id===id))pick=id;
+     const t=info();if(t.at)d.walk('hollow',t.at);
+     return true
+   }
+   function settle(){
+     for(const q of GOALS)if(!paid(d,q)&&q.proof(h)){
+       h[q.id]=1;
+       base.award({xp:d.ch.lv>=LV_CAP?0:Math.round(mobXp(7,7)*q.x),gold:q.gold,source:'倒悬星河'});
+       d.toast('完成「'+q.title+'」');d.save()
+     }
    }
    function enter(){
      d.rope=0;d.hollowEcho=0;
@@ -115,7 +103,7 @@ const Hollow=(()=>{
      if(!h.seen){h.seen=1;bubble(d,'那颗星碎了……是一只从井口放下来的木桶！')}
    }
    function tick(dt){
-     if(track&&rows(d).some(q=>q.id===track&&q.done))track='';
+     if(!d.fight.info().battle)settle();
      for(const [k,a] of Object.entries(points())){
        if(!near(d,a,32))continue;
        if(prior!==k){
@@ -143,9 +131,10 @@ const Hollow=(()=>{
        if(k===1||!follow.moving)follow.trail.shift()
      }
    }
-   return {...base,enter,tick,info,log:()=>contracts().concat(rows(d)),track:select,
-     event:()=>{},holding:()=>false,residents:()=>[],animals:()=>[],hunting:()=>null,rumors:()=>[],propTarget:()=>null,
-     draw:c=>HollowScene.details(c,d,follow)}
+   return {...base,enter,tick,info,lines,go,active,
+     goals:()=>GOALS.map(q=>({id:q.id,title:q.title,done:paid(d,q),desc:paid(d,q)?'已完成':errand(d,q).desc})),
+     actions:()=>[],tap:()=>false,kill(){},prey:()=>null,holding:()=>false,quarry:()=>'',packs:()=>[],refuge:()=>false,sites:()=>[],
+     residents:()=>[],residentsAt:()=>[],animals:()=>[],draw:c=>HollowScene.details(c,d,follow)}
  }
  function bind(d){
    if(d.zone!=='hollow'){
@@ -154,15 +143,15 @@ const Hollow=(()=>{
    }
    const h=d.state.hollow;
    if(!h||typeof h!=='object'||Array.isArray(h))d.state.hollow={};
-   for(const k of ['mirror','bridge','basket','boat','boss','seen','arrived','gift','chart'])if(d.state.hollow[k]!==1)delete d.state.hollow[k];
+   for(const k of ['mirror','bridge','basket','boat','boss','seen','arrived','gift','chart','fishLamp','starShell'])if(d.state.hollow[k]!==1)delete d.state.hollow[k];
    if(!Number.isInteger(d.state.hollow.hunts)||d.state.hollow.hunts<0||d.state.hollow.hunts>3)delete d.state.hollow.hunts;
    DT.hollowBridge(d.state.hollow.bridge===1);
    if(!d.above){
-     const {story,friends,events,wind,gate8}=d;
-     d.above={story,friends,events,wind,gate8}
+     const {quest,friends,events}=d;
+     d.above={quest,friends,events}
    }
-   d.friends=d.events=d.wind=d.gate8=null;
-   d.story=story(d,d.above.story)
+   d.friends=d.events=null;
+   d.quest=quest(d,d.above.quest)
  }
  // 两座码头以岸上安全点衔接，甲板沿水槽运行，不把水面变成可走地形。
  const course=[[423,412],[533,456],[641,457],[729,488],[769,569],[870,626],[1001,742]];
@@ -178,7 +167,7 @@ const Hollow=(()=>{
    const g=d.nativeGame,u=g.player,pt=points()[end];
    u.x=u.px=pt.x*d.K;u.y=u.py=pt.y*d.KY;u.mx=u.my=0;
    u.moving=false;g.input.mx=g.input.my=0;g.input.press.length=0;g.input.target=null;
-   PineField.sync(g);d.stop();d.story.tick(0);d.save();d.fresh=0;d.toast('灯船靠岸 · '+pt.n);
+   PineField.sync(g);d.stop();d.quest.tick(0);d.save();d.fresh=0;d.toast('灯船靠岸 · '+pt.n);
    if(!d.headless)d.ui.tracker()
  }
  function sailTick(d,dt){
@@ -225,13 +214,13 @@ const Hollow=(()=>{
      if(!h.mirror)add('mirror','转动盐镜',()=>mark('mirror','镜中那双眼睛，在北边星下庭睁开了。'));
      else add('reflection','循光望去',()=>bubble(d,h.boss?'水面安静了，鱼群穿过星光。':'沿光带往南，那是缺尾湾的系船石。'))
    }
-   if(near(d,p.court,40)&&h.hunts===3&&h.boss&&h.mirror&&!h.chart)add('chart','拓下七星',()=>mark('chart','龟甲七星映在纸上，带回井口给井婆认一认。'));
-   if(near(d,p.court,40))add('shadow','踏入星光',()=>{d.starLight=d.t+6;bubble(d,d.state.story.i>=20?'倒影里，两条河都流回了村子。':'星光里映出三座桥，正是荒原的北河。')});
+   if(near(d,p.court,40)&&h.hunts===3&&h.boss&&h.mirror&&!h.chart)add('chart','拓下七星',()=>mark('chart','龟甲七星映在纸上，正好和北河的水系相合。'));
+   if(near(d,p.court,40))add('shadow','踏入星光',()=>{d.starLight=d.t+6;bubble(d,'倒影里，两条河都流回了村子。')});
    const port=near(d,p.port,32);
    const bay=near(d,p.bay,34);
    if(port){
      if(!h.basket)add('basket','升起灯篮',()=>mark('basket',h.boat?'孩子提起灯篮，里面躺着一尾银鱼。':'守灯人说，孩子给缺尾湾最小的船留了位置。'));
-     else if(h.boat&&!h.gift)add('gift','接过银鱼灯',()=>mark('gift','孩子说，给井上的婆婆带去吧。她等这条船很久了。'));
+     else if(h.boat&&!h.gift)add('gift','接过银鱼灯',()=>mark('gift','孩子把银鱼灯递给你。小船回来了，他笑了。'));
      else add('watch','和守灯人说话',()=>bubble(d,h.boat?'小船终于回来了。上面的沙地，也有两条船了吧？':'找一找缺尾湾的旧缆绳，让银鱼和尾巴相遇。'))
    }
    if(bay&&!h.boat){
@@ -242,13 +231,13 @@ const Hollow=(()=>{
      if(d.rope)add('slack','松绳',()=>{d.rope--;bubble(d,'船头往回退了一点。')})
    }
    if(h.boat&&(bay||port))add('sail',port?'乘船去缺尾湾':'乘船去千灯埠',()=>embark(d,port?'port':'bay'));
-   const wanted=d.story.info().action;
+   const wanted=d.quest.info().action;
    if(wanted)list.sort((a,b)=>Number(b.id===wanted)-Number(a.id===wanted));
    return list
  }
  function tap(d,x,y){
    const p={x,y};
-   if(d.zone==='waste'&&unlocked(d.state)&&dDist(p,rim())<16){
+   if(d.zone==='waste'&&unlocked(d.ch)&&dDist(p,rim())<16){
      d.walk('waste',rim());return true
    }
    if(d.zone!=='hollow')return false;
@@ -260,5 +249,5 @@ const Hollow=(()=>{
    }
    return false
  }
- return {unlocked,proof,rim,winch,entry,bind,resume,actions,boatAt,sailTick,partner,tap}
+ return {unlocked,rim,winch,entry,bind,resume,actions,boatAt,sailTick,tap}
 })();

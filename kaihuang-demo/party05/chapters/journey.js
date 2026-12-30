@@ -55,7 +55,7 @@ const Journey=(()=>{
    }
    if(!CH.khWayBack){
      if(CH.zone==='marsh'&&CH.qlV1?.id)CH.khWayBack={id:'marsh'};
-     else if(s?.zone==='hollow'&&Hollow.unlocked(s))CH.khWayBack={id:'waste',layer:'hollow',x:s.x,y:s.y};
+     else if(s?.zone==='hollow'&&Hollow.unlocked(CH))CH.khWayBack={id:'waste',layer:'hollow',x:s.x,y:s.y};
      else if(['pine','peach','waste'].includes(s?.zone))CH.khWayBack={id:s.zone,x:s.x,y:s.y}
    }
    sndInit();
@@ -65,7 +65,7 @@ const Journey=(()=>{
  function previous(){
    const id=CH?.khWayBack?.id;
    if(!Capital.active()||!['pine','waste','peach','marsh','youshan','zhuolu'].includes(id))return '';
-   if(id==='waste'&&CH.khWayBack.layer==='hollow'&&Hollow.unlocked(CH.southV1))return DZONE.hollow[0];
+   if(id==='waste'&&CH.khWayBack.layer==='hollow'&&Hollow.unlocked(CH))return DZONE.hollow[0];
    if(DORDER.includes(id))return DZONE[id][0];
    if(id==='marsh')return CH.qlV1?.id==='sub'?'青岚泽 · 水下':QPts[CH.qlV1?.id]?.n||'青岚泽';
    const k=id==='youshan'?'s':'g';
