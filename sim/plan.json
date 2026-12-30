@@ -1,776 +1,966 @@
 {
-"title": "全面测试 post-qing-7",
-"shards": 3,
+"title": "全面测试 post-rev1-8",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-qing-7_k8": {
-"ref": "3a3f227701366dd8d2c3e9358b5fb495a39dde54"
-},
-"post-qing-7_k7": {
-"ref": "a5f83ac6a3659c568795313c3c5399fc572c2901"
-},
-"post-qing-7_k6": {
-"ref": "5b87090dc4669feb416b0eeb49ad52ce1ae021d8"
+"post-rev1-8_me": {
+"ref": "d38b830cd3e6de4ba887ae120b450836fb07164a"
 }
 },
 "tasks": [
 {
-"name": "post-qing-7__k8_hunter_seal_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__songxue6-warrior-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"hunter",
-"5019",
-"seal"
+"youshan",
+"songxue6",
+"21",
+"warrior",
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k8_hunter_seal_7",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__zhushui6-warrior-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"hunter",
-"7",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_hunter_seal_31",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"hunter",
+"zhuolu",
+"zhushui6",
 "31",
-"seal"
+"warrior",
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k8_hunter_star_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-warrior-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
+"ferry7",
+"11",
+"warrior",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__arch5-warrior-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"south",
+"arch5",
+"8",
+"warrior",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__songxue6-warrior-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"youshan",
+"songxue6",
+"21",
+"warrior",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-warrior-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
+"31",
+"warrior",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__ferry7-warrior-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"qing",
+"ferry7",
+"11",
+"warrior",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__arch5-warrior-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"south",
+"arch5",
+"8",
+"warrior",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__songxue6-paladin-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"youshan",
+"songxue6",
+"21",
+"paladin",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-paladin-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
+"31",
+"paladin",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__ferry7-paladin-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"qing",
+"ferry7",
+"11",
+"paladin",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__arch5-paladin-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"south",
+"arch5",
+"8",
+"paladin",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__songxue6-paladin-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"youshan",
+"songxue6",
+"21",
+"paladin",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-paladin-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
+"31",
+"paladin",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__ferry7-paladin-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"qing",
+"ferry7",
+"11",
+"paladin",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__arch5-paladin-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"south",
+"arch5",
+"8",
+"paladin",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__songxue6-hunter-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"youshan",
+"songxue6",
+"21",
 "hunter",
-"5019",
-"star"
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k8_hunter_star_7",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__zhushui6-hunter-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
+"zhuolu",
+"zhushui6",
+"31",
 "hunter",
-"7",
-"star"
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k8_hunter_star_31",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-hunter-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
+"ferry7",
+"11",
 "hunter",
-"31",
-"star"
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k8_mage_seal_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__arch5-hunter-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"mage",
-"5019",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_mage_seal_7",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"mage",
-"7",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_mage_seal_31",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"mage",
-"31",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_mage_star_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"mage",
-"5019",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_mage_star_7",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"mage",
-"7",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_mage_star_31",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"mage",
-"31",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_warlock_seal_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"warlock",
-"5019",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_warlock_seal_7",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"warlock",
-"7",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_warlock_seal_31",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"warlock",
-"31",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_warlock_star_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"warlock",
-"5019",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_warlock_star_7",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"warlock",
-"7",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k8_warlock_star_31",
-"kind": "cmd",
-"ver": "post-qing-7_k8",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"warlock",
-"31",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k7_hunter_seal_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
+"south",
+"arch5",
+"8",
 "hunter",
-"5019",
-"seal"
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_hunter_seal_7",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__songxue6-hunter-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
+"youshan",
+"songxue6",
+"21",
 "hunter",
-"7",
-"seal"
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_hunter_seal_31",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__zhushui6-hunter-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
+"zhuolu",
+"zhushui6",
+"31",
 "hunter",
-"31",
-"seal"
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_hunter_star_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-hunter-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
+"ferry7",
+"11",
 "hunter",
-"5019",
-"star"
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_hunter_star_7",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__arch5-hunter-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
+"south",
+"arch5",
+"8",
 "hunter",
-"7",
-"star"
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_hunter_star_31",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__songxue6-rogue-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"hunter",
+"youshan",
+"songxue6",
+"21",
+"rogue",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-rogue-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
 "31",
-"star"
+"rogue",
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_mage_seal_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-rogue-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
-"mage",
-"5019",
-"seal"
+"ferry7",
+"11",
+"rogue",
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_mage_seal_7",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__arch5-rogue-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"mage",
-"7",
-"seal"
+"south",
+"arch5",
+"8",
+"rogue",
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_mage_seal_31",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__songxue6-rogue-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"mage",
+"youshan",
+"songxue6",
+"21",
+"rogue",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-rogue-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
 "31",
-"seal"
+"rogue",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_mage_star_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-rogue-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
-"mage",
-"5019",
-"star"
+"ferry7",
+"11",
+"rogue",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_mage_star_7",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__arch5-rogue-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"mage",
-"7",
-"star"
+"south",
+"arch5",
+"8",
+"rogue",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_mage_star_31",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__songxue6-priest-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"mage",
+"youshan",
+"songxue6",
+"21",
+"priest",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-priest-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
 "31",
-"star"
+"priest",
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_warlock_seal_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-priest-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
-"warlock",
-"5019",
-"seal"
+"ferry7",
+"11",
+"priest",
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_warlock_seal_7",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__arch5-priest-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"warlock",
-"7",
-"seal"
+"south",
+"arch5",
+"8",
+"priest",
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_warlock_seal_31",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__songxue6-priest-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"warlock",
+"youshan",
+"songxue6",
+"21",
+"priest",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-priest-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
 "31",
-"seal"
+"priest",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_warlock_star_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-priest-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
-"warlock",
-"5019",
-"star"
+"ferry7",
+"11",
+"priest",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_warlock_star_7",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__arch5-priest-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"warlock",
-"7",
-"star"
+"south",
+"arch5",
+"8",
+"priest",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k7_warlock_star_31",
-"kind": "cmd",
-"ver": "post-qing-7_k7",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__songxue6-mage-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"warlock",
-"31",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k6_hunter_seal_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"hunter",
-"5019",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k6_hunter_seal_7",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"hunter",
-"7",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k6_hunter_seal_31",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"hunter",
-"31",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k6_hunter_star_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"hunter",
-"5019",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k6_hunter_star_7",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"hunter",
-"7",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k6_hunter_star_31",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"hunter",
-"31",
-"star"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k6_mage_seal_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
+"youshan",
+"songxue6",
+"21",
 "mage",
-"5019",
-"seal"
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k6_mage_seal_7",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__zhushui6-mage-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"mage",
-"7",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k6_mage_seal_31",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
-"mage",
+"zhuolu",
+"zhushui6",
 "31",
-"seal"
-],
-"sec": 120
-},
-{
-"name": "post-qing-7__k6_mage_star_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
-"args": [
-"index.html",
-"qing",
 "mage",
-"5019",
-"star"
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k6_mage_star_7",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-mage-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
+"ferry7",
+"11",
 "mage",
-"7",
-"star"
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k6_mage_star_31",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__arch5-mage-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
+"south",
+"arch5",
+"8",
 "mage",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__songxue6-mage-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"youshan",
+"songxue6",
+"21",
+"mage",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-mage-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
 "31",
-"star"
+"mage",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k6_warlock_seal_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-mage-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
-"warlock",
-"5019",
-"seal"
+"ferry7",
+"11",
+"mage",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k6_warlock_seal_7",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__arch5-mage-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
-"warlock",
-"7",
-"seal"
+"south",
+"arch5",
+"8",
+"mage",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k6_warlock_seal_31",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__songxue6-warlock-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
+"youshan",
+"songxue6",
+"21",
 "warlock",
+"1"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-warlock-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
 "31",
-"seal"
+"warlock",
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k6_warlock_star_5019",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__ferry7-warlock-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
 "qing",
+"ferry7",
+"11",
 "warlock",
-"5019",
-"star"
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k6_warlock_star_7",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__arch5-warlock-1",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
+"south",
+"arch5",
+"8",
 "warlock",
-"7",
-"star"
+"1"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 },
 {
-"name": "post-qing-7__k6_warlock_star_31",
-"kind": "cmd",
-"ver": "post-qing-7_k6",
-"file": "zz-fell.cjs",
+"name": "post-rev1-8__songxue6-warlock-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
 "args": [
-"index.html",
-"qing",
+"youshan",
+"songxue6",
+"21",
 "warlock",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__zhushui6-warlock-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"zhuolu",
+"zhushui6",
 "31",
-"star"
+"warlock",
+"2"
 ],
-"sec": 120
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__ferry7-warlock-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"qing",
+"ferry7",
+"11",
+"warlock",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
+},
+{
+"name": "post-rev1-8__arch5-warlock-2",
+"kind": "py",
+"ver": "post-rev1-8_me",
+"file": "post-rev1-8/duel.py",
+"args": [
+"south",
+"arch5",
+"8",
+"warlock",
+"2"
+],
+"sec": 130,
+"env": {
+"KH_JOB": "post-rev1-8"
+}
 }
 ]
 }
