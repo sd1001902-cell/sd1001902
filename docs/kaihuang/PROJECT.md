@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`77cfb965`](https://github.com/sd1001902-cell/sd1001902/commit/77cfb9651a9f031c2ecbdb42cc856d74847c19bf)。05 入口最近改动 [`77cfb965`](https://github.com/sd1001902-cell/sd1001902/commit/77cfb9651a9f031c2ecbdb42cc856d74847c19bf)，文件哈希 `d7460a897bb707309c80b59b1d4063ad83b99333`。
+最近游戏提交 2026-12-30 · [`3e672c36`](https://github.com/sd1001902-cell/sd1001902/commit/3e672c36b1088326875d0a058d10c842606da71e)。05 入口最近改动 [`3e672c36`](https://github.com/sd1001902-cell/sd1001902/commit/3e672c36b1088326875d0a058d10c842606da71e)，文件哈希 `5d88dc69239909c30101bac84ddc9d077c2b0aaf`。
 
 05 源码共 731 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 334](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 58](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 53](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 地图、任务对话、行记和任务页打开时怪、队友、寻路和自动战斗照常，背包等页仍停；地图上的自己和敌人实时更新，挨打时四边闪红
+本次设计记录 · 头像框在顶部正中，有敌人血条时下移，主城让开顶栏；查看才展开详情，全程不暂停，邀请规则不变
 <!-- /kh:auto -->
 
 ## 2026-12-30 · 野外 AI 头像框
