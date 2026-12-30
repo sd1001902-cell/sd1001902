@@ -102,7 +102,7 @@ function drawMechTop4(c, G, t) {
     }
   }
   // 潜渊：被盯的人头上
-  const dv = M.dive; if (dv) { const v = G.byId[dv.v]; if (v && v.alive && len2(v.x - dv.x, v.y - dv.y) < dv.a.r + 20) mark(v, v === P ? '它要从你脚下冒出来 · 跑！' : '脚下要冒出来', '#8fd0ff', v === P) }
+  const dv = M.dive; if (dv && !(khSeaRead.active(G,'xuangong')&&FX.banner?.seaDive===dv)) { const v = G.byId[dv.v]; if (v && v.alive && len2(v.x - dv.x, v.y - dv.y) < dv.a.r + 20) mark(v, v === P ? '它要从你脚下冒出来 · 跑！' : '脚下要冒出来', '#8fd0ff', v === P) }
 }
 /* 事件 → 屏幕中间的大字、声音、特效 */
 function mech4Events(G, e) {
@@ -111,7 +111,7 @@ function mech4Events(G, e) {
     case 'm4snatch': { const v = G.byId[e.t], u = G.byId[e.u]; banner(me(e.t) ? '蛊雕把你叼走了——队友在打它让它松口' : '蛊雕叼走了' + nm(e.t) + '——狠狠打它，让它松口！', '#ffb040', 3.2); sfx('growl', 1); if (u) for (let i = 0; i < 16; i++) { const a = Math.random() * TAU; part({ x: u.x, y: u.y, z: 60, vx: Math.cos(a) * 160, vy: Math.sin(a) * 70, vz: 30 + Math.random() * 40, g: 120, life: .7, r: 4, c: 'rgba(60,48,36,.85)', drag: 2 }) } if (v) burst(v.x, v.y, 6, 10, 'rgba(130,120,104,.75)', 120, 4, .5, 60) } break;
     case 'm4free': banner('它松口了——晕住了，全力打！', '#ffd766', 2.8); sfx('levelup', .5); break;
     case 'm4drop': banner(me(e.t) ? '没打够，你被从高处摔下来了' : '没打够，' + nm(e.t) + '被摔下来了', '#ff5a48', 2.4); sfx('smash', 1); FX.shake = Math.max(FX.shake, 5); burst(e.x, e.y, 4, 18, 'rgba(130,120,104,.75)', 170, 5, .55, 90); break;
-    case 'm4quill': banner('角羽要落下来了——躲开红圈，别踩插在地上的羽刺', '#ffb040', 2.6); sfx('warn', .8); break;
+    case 'm4quill': banner(khSeaRead.active(G,'xuangong')?'角羽 · 躲红圈，避羽刺':'角羽要落下来了——躲开红圈，别踩插在地上的羽刺', '#ffb040', 2.6); sfx('warn', .8); break;
     case 'm4spike': if (me(e.t)) toast('踩到羽刺了，钉住 1 秒', 'spike'); sfx('hit', me(e.t) ? .7 : .2); burst(e.x, e.y, 10, 10, 'rgba(60,48,36,.85)', 110, 4, .5, 70); break;
     case 'm4mirror': {
       banner('九尾幻身——脚下有九点青火的才是真身，别碰幻象！', '#8fe8d0', 4.2); sfx('blink', 1); sfx('alarm', .6);
@@ -132,7 +132,7 @@ function mech4Events(G, e) {
     case 'm4shackle': { const [a, b] = e.ids, mine = me(a) || me(b); banner(mine ? '你被锁住了——跟' + nm(me(a) ? b : a) + '往两头跑开！' : nm(a) + '和' + nm(b) + '被锁在一起——拉开！', '#ffb040', 3); sfx('clang', 1) } break;
     case 'm4shackleOk': { const a = G.byId[e.ids[0]], b = G.byId[e.ids[1]]; sfx('clang', .6); if (a && b) burst((a.x + b.x) / 2, (a.y + b.y) / 2, 30, 12, 'rgba(160,150,130,.8)', 140, 4, .5, 60); if (e.ids.indexOf(P.id) >= 0) toast('锁链断了', 'chain4') } break;
     case 'm4shackleHit': banner('没拉开——锁链收紧，两个人都挨了一下', '#ff5a48', 2.6); sfx('smash', 1); FX.shake = Math.max(FX.shake, 4); break;
-    case 'm4dive': { const u = G.byId[e.u]; banner(me(e.t) ? '它钻进弱水了——要从你脚下冒出来，跑开！' : '它钻进弱水了——躲开那个圈，它从那儿冒出来', '#8fd0ff', 3); sfx('rush', 1); if (u) { burst(u.x, u.y, 6, 22, 'ice', 200, 6, .6, 140); ring(u.x, u.y, 20, 140, .5, '150,210,255', 6) } } break;
+    case 'm4dive': { const u = G.byId[e.u]; banner(khSeaRead.active(G,'xuangong')?(me(e.t)?'潜渊 · 快离开脚下红圈':'潜渊 · 避开红圈'):me(e.t) ? '它钻进弱水了——要从你脚下冒出来，跑开！' : '它钻进弱水了——躲开那个圈，它从那儿冒出来', '#8fd0ff', 3); if(khSeaRead.active(G,'xuangong'))FX.banner.seaDive=G.m4.dive; sfx('rush', 1); if (u) { burst(u.x, u.y, 6, 22, 'ice', 200, 6, .6, 140); ring(u.x, u.y, 20, 140, .5, '150,210,255', 6) } } break;
     case 'm4sunk': ring(e.x, e.y, 10, 90, .6, '150,210,255', 4); break;
     case 'm4rise': { sfx('boom', 1); FX.shake = Math.max(FX.shake, 6); burst(e.x, e.y, 6, 34, 'ice', 260, 8, .8, 200); ring(e.x, e.y, 20, e.r, .4, '170,220,255', 8); if (G.tank === P) banner('它冒出来了——快去拉住它', '#8fd0ff', 1.8) } break;
   }
@@ -259,7 +259,7 @@ function drawMechTop5(c, G, t) {
     const by = Y - (f.trap ? 72 : 52) * Z; c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(X - 18, by, 36, 5); c.fillStyle = '#8fd8ff'; c.fillRect(X - 17, by + 1, 34 * fr, 3);
   }
   // 潮印：头上一个金印或青印，脚下一圈同色；自己的写明白
-  const Mk = M.mark; if (Mk) for (const p of G.party) { const ci = Mk.col[p.id]; if (ci === undefined || !p.alive) continue; const [X, Y] = W2S(p.x, p.y), col = ci ? M5C.teal : M5C.gold, rr = (p.r + 9) * Z;
+  const Mk = M.mark; if (Mk&&!khSeaRead.tide(c,G,Mk)) for (const p of G.party) { const ci = Mk.col[p.id]; if (ci === undefined || !p.alive) continue; const [X, Y] = W2S(p.x, p.y), col = ci ? M5C.teal : M5C.gold, rr = (p.r + 9) * Z;
     c.strokeStyle = col; c.lineWidth = 2.6; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke();
     const y = Y - (uz(p) + 64) * Z; c.fillStyle = col; c.strokeStyle = M5C.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(X, y, 8, 0, TAU); c.fill(); c.stroke(); txt(c, ci ? '青' : '金', X, y + 4, '700 11px ' + FONT, M5C.ink, 'center');
     if (p === P) txt(c, (ci ? '青印 ' : '金印 ') + Math.ceil(Mk.t), X, y - 14, '700 14px ' + FONT, col, 'center', 3);
@@ -291,7 +291,7 @@ function mech5Events(G, e) {
     case 'm5tideRise': sfx('rush', .8); FX.shake = Math.max(FX.shake, 3); break;
     case 'm5tideHit': if (me(e.t)) toast('你泡在海水里——进圈！', 'tide5'); break;
     case 'm5tideEnd': toast('潮退了', 'tide5e'); break;
-    case 'm5mark': banner(e.me < 0 ? '潮印——金的跟金的、青的跟青的站一起' : '你是' + (e.me ? '青印' : '金印') + '——跟同色的站一起，别挨着异色的，也别落单', e.me < 0 ? '#ffe9a8' : e.me ? M5C.teal : M5C.gold, 3.6); sfx('warn', .9); break;
+    case 'm5mark': banner(khSeaRead.active(G,'liubo')?(e.me<0?'潮印 · 同色靠拢，异色分开':(e.me?'青印':'金印')+' · 同色靠拢，异色分开'):e.me < 0 ? '潮印——金的跟金的、青的跟青的站一起' : '你是' + (e.me ? '青印' : '金印') + '——跟同色的站一起，别挨着异色的，也别落单', e.me < 0 ? '#ffe9a8' : e.me ? M5C.teal : M5C.gold, 3.6); sfx('warn', .9); break;
     case 'm5markHit': { const u = G.byId[e.t]; if (u) burst(u.x, u.y, 30, 12, 'violet', 120, 5, .4, 40); if (me(e.t)) toast(e.lone && !e.opp ? '你落单了——找同色的队友' : '你挨着异色的人——分开站', 'mark5') } break;
     case 'm5markBoom': { sfx('shock', .7); ring(e.x, e.y, 30, 300, .5, '200,190,255', 5); if (!e.bad) toast('潮印都站对了', 'mark5e') } break;
     case 'm5deep': banner('归墟——海水再也不退了，只剩正中一圈', '#8fd0ff', 3.6); sfx('roar', 1); FX.shake = 8; break;

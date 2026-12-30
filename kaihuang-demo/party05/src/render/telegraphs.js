@@ -1,3 +1,4 @@
+/* @include render/sea-read.js */
 /* —— 首领机制的画面（0.5）：柱子、水晶、光束；头顶的记号（被追、被瞄、有帮手、破绽） —— */
 function drawPillar(c, p, t) {
   const [X, Y] = W2S(p.x, p.y), Z = VIEW.z, r = p.r * Z;
@@ -20,6 +21,7 @@ function drawMech(c, G, t) {
   drawMech5(c, G, t);      /* 第四个小副本（45_mech5.js） */
   drawMech6(c, G, t);      /* 第五个小副本（45_mech6.js） */
   drawMech7(c, G, t);
+  khSeaRead.ground(c,G);
   if(G.night)drawNightGround(c,G,t);      /* 第二个团本「天倾墟」（45_mech7.js） */
   const Z = VIEW.z;
   for (const p of G.pads) {
@@ -79,12 +81,17 @@ function drawSys(c, G, t) {
 
 /* —— 第二个副本「凶水泽」的机制画面：火引的火圈、焚天时石柱背后的安全区、同命鸟的护羽、水火分界、水幕和火婴 —— */
 function drawTwinHud(c, G) {      // 两只同命的鸟：顶上并排两条血条，哪只披着护羽、哪只该打一眼看得出
-  const tw = G.twins, w = Math.min(190, (LW - 470) / 2), y = 8, t = NOW;
+  khSeaRead.twins(c,G);
+  const tw = G.twins, local=khSeaRead.active(G,'xiong'), y=8, t=NOW;
+  const w=local?clamp(Math.min(HUD.map.x-LW/2-82,LW/2-HUD.frames[0].x-HUD.frames[0].w-16),96,190):Math.min(190,(LW-470)/2);
   tw.forEach((B, i) => {
     const x = LW / 2 + (i ? 6 : -w - 6), fr = B.alive ? Math.max(0, B.hp / B.hpMax) : 0, down = B.down > 0, shut = B.guardK > 0 && !down, open = B.alive && !down && !shut && B.combat;
     rr(c, x - 2, y - 2, w + 4, 22, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = open ? 'rgba(255,214,102,' + (.7 + .3 * Math.sin(t * 8)) + ')' : shut ? '#6aa0d8' : '#5a4f3c'; c.lineWidth = open ? 2 : 1.2; c.stroke();
     c.fillStyle = '#1a0c0a'; c.fillRect(x, y, w, 18); c.fillStyle = !B.alive || down ? '#4a4640' : shut ? '#4a6a94' : '#a8362a'; c.fillRect(x, y, w * fr, 18); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x, y, w * fr, 6);
-    txt(c, B.name.split(' · ').pop() + (down ? '  垂死 ' + Math.ceil(B.down) : shut ? '  护羽' : open ? '  打这只' : ''), x + 6, y + 13.5, '600 12px ' + FONTS, down ? '#ffd766' : shut ? '#bcd8ff' : '#f4ead4', 'left', 2.5); txt(c, Math.ceil(fr * 100) + '%', x + w - 5, y + 13.5, '700 12px ' + FONTN, '#f4ead4', 'right', 2.5);
+    const state=down?'垂死 '+Math.ceil(B.down):shut?'护羽':open?'打这只':'';
+    const need=local&&w<120;
+    const title=B.name.split(' · ').pop()+(state?(need?' ':'  ')+state:'');
+    txt(c, title, x + 6, y + 13.5, (need?'600 10px ':'600 12px ') + FONTS, down ? '#ffd766' : shut ? '#bcd8ff' : '#f4ead4', 'left', 2.5); txt(c, Math.ceil(fr * 100) + '%', x + w - 5, y + 13.5, '700 12px ' + FONTN, '#f4ead4', 'right', 2.5);
     const sh = stRowTarget(c, G, B, x, y + 20, w);      /* 乙：两只鸟各自血条下面一行状态栏（52_status.js），读条往下让 */
     if (B.alive && B.bc) { const p = B.bc.t / B.bc.dur, yy = y + 25 + sh; rr(c, x + 8, yy, w - 16, 12, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.fillStyle = '#8a4a3a'; c.fillRect(x + 9, yy + 1, (w - 18) * p, 10); txt(c, B.bc.n, x + w / 2, yy + 10, '600 10px ' + FONT, '#fff', 'center', 2.5) }
   });
@@ -128,6 +135,7 @@ function drawMech2(c, G, t) {
   const tw = G.twins; if (tw && tw[0].alive && tw[1].alive) { const a = W2S(tw[0].x, tw[0].y), b = W2S(tw[1].x, tw[1].y); c.setLineDash([3, 7]); c.strokeStyle = 'rgba(255,214,102,.45)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.setLineDash([]) }      // 同命：一条线牵着
 }
 function drawMechTop2(c, G, t) {
+  const paired=G.twins&&khSeaRead.active(G,'xiong');
   const Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 9), P = G.player;
   const mark = (u, s, col, big) => { const [X, Y] = W2S(u.x, u.y), y = Y - (uz(u) + 86) * Z - pu * 3; c.fillStyle = col; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(X, y + 13); c.lineTo(X - 9, y); c.lineTo(X + 9, y); c.closePath(); c.fill(); c.stroke(); txt(c, s, X, y - 5, '700 ' + (big ? 14 : 12) + 'px ' + FONT, col, 'center', 3) };
   for (const m of G.marks) { const u = G.byId[m.id]; if (u && u.alive) mark(u, u === P ? '你带着火 · 离开队友 ' + Math.ceil(m.t) : '带火 ' + Math.ceil(m.t), '#ff8a48', u === P) }
@@ -139,9 +147,9 @@ function drawMechTop2(c, G, t) {
     if (e.veil) { c.strokeStyle = 'rgba(120,200,255,' + (.6 + .3 * pu) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y - 34 * Z, (e.r + 50) * Z, (e.r + 62) * Z, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(90,180,255,.08)'; c.fill(); txt(c, '水幕 ×' + e.veil.n + ' · 打不动', X, Y - (e.r * 2 + 104) * Z, '700 13px ' + FONT, '#9fd8ff', 'center', 3) }
     if (e.def.twin && e.combat) {
       const top = Y - (e.r * 2 + 96) * Z;
-      if (e.down > 0) txt(c, '垂死 ' + Math.ceil(e.down) + ' · 快打另一只', X, top, '700 13px ' + FONT, '#ffd766', 'center', 3);
-      else if (e.guardK > 0) { c.strokeStyle = 'rgba(120,190,255,' + (.6 + .3 * pu) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y - 30 * Z, (e.r + 40) * Z, (e.r + 52) * Z, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(120,190,255,.07)'; c.fill(); txt(c, '护羽 · 打不动', X, top, '700 12px ' + FONT, '#9fd0ff', 'center', 3) }
-      else { c.strokeStyle = 'rgba(255,214,102,' + (.55 + .4 * pu) + ')'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.ellipse(X, Y, (e.r + 28) * Z, (e.r + 28) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); txt(c, '打这只', X, top, '700 14px ' + FONT, '#ffd766', 'center', 3) }
+      if (e.down > 0) {if(!paired)txt(c, '垂死 ' + Math.ceil(e.down) + ' · 快打另一只', X, top, '700 13px ' + FONT, '#ffd766', 'center', 3)}
+      else if (e.guardK > 0) { c.strokeStyle = 'rgba(120,190,255,' + (.6 + .3 * pu) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y - 30 * Z, (e.r + 40) * Z, (e.r + 52) * Z, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(120,190,255,.07)'; c.fill(); if(!paired)txt(c, '护羽 · 打不动', X, top, '700 12px ' + FONT, '#9fd0ff', 'center', 3) }
+      else { c.strokeStyle = 'rgba(255,214,102,' + (.55 + .4 * pu) + ')'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.ellipse(X, Y, (e.r + 28) * Z, (e.r + 28) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); if(!paired)txt(c, '打这只', X, top, '700 14px ' + FONT, '#ffd766', 'center', 3) }
     }
   }
 }
@@ -154,8 +162,8 @@ function mech2Events(G, e) {
     case 'los': banner('焚天——躲到石柱后面！', '#ff5a48', 3.8); sfx('alarm', 1); return true;
     case 'losDone': { const u = G.byId[e.u]; sfx('boom', 1); FX.flash = .5; FX.flashC = '255,150,70'; FX.shake = 7; if (u) ring(u.x, u.y, 40, 760, .7, '255,150,70', 10); if (e.me) banner('没躲到石柱后面，挨了一下狠的', '#ff5a48', 2.4) } return true;
     case 'losHit': return true;
-    case 'swap': banner(nm(e.g) + '披上护羽——转火打' + nm(e.o) + '！', '#ffd766', 2.8); sfx('warn', .7); return true;
-    case 'twinDown': banner(nm(e.u) + '垂死——' + e.t + ' 秒内打倒' + nm(e.o) + '！', '#ffd766', 3.6); sfx('roar', .8); FX.shake = 5; return true;
+    case 'swap': banner(khSeaRead.active(G,'xiong')?'转火目标 · '+nm(e.o):nm(e.g) + '披上护羽——转火打' + nm(e.o) + '！', '#ffd766', 2.8); sfx('warn', .7); return true;
+    case 'twinDown': banner(khSeaRead.active(G,'xiong')?e.t+' 秒内击倒'+nm(e.o):nm(e.u) + '垂死——' + e.t + ' 秒内打倒' + nm(e.o) + '！', '#ffd766', 3.6); sfx('roar', .8); FX.shake = 5; return true;
     case 'twinUp': banner(nm(e.u) + '又站起来了——两只都回了血', '#ff5a48', 3.2); sfx('growl', .9); return true;
     case 'half': banner('半边场地要起火——站到箭头指的那边！', '#ff5a48', 3.4); sfx('alarm', .9); return true;
     case 'halfOn': sfx('fire', 1); FX.shake = Math.max(FX.shake, 4); return true;

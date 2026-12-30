@@ -717,6 +717,7 @@ function drawUnit(c, G, u, al, t, dt, selfMark) {
   if (u.hot && Math.random() < dt * 20) part({ x: fxX + (Math.random() - .5) * 20, y: wy, z: lift+(40 + Math.random() * 20)*bodyScale, vz: 40, life: .4, r: 4, c: 'fire' });
 }
 /* @include render/five-map.js */
+/* @include render/art-read.js */
 // 野外只合成地砖和地表色。树木、任务对象、角色和战斗提示每帧独立投影。
 // 缓冲尺寸含少量行走余量。缩放、旋转、换区和内存不足时直接走原地砖绘制。
 function khFieldLayer(c,hw,hh,Z){
@@ -917,7 +918,7 @@ function render(G, al) {
   for (let i = FX.rings.length - 1; i >= 0; i--) { const r = FX.rings[i]; r.t += dt; if (r.t >= r.life) { FX.rings.splice(i, 1); continue } const k = r.t / r.life, rr = lerp(r.r0, r.r1, 1 - (1 - k) * (1 - k)) * Z, [X, Y] = W2S(r.x, r.y); if(samplePaint&&(X+rr+r.w<0||X-rr-r.w>LW||Y+rr+r.w<0||Y-rr-r.w>LH))continue; c.strokeStyle = 'rgba(' + r.col + ',' + (1 - k) * .85 + ')'; c.lineWidth = r.w * (1 - k * .6); c.beginPath(); if (r.half) c.ellipse(X, Y, rr, rr * KY, 0, r.a - r.half, r.a + r.half); else c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke() }
   // 影子、脚下的圈
   anGround(c, G, al);      /* 攻击动作落在地上的那部分：裂地、震波、尘土（41_anim.js） */
-  const list = [];
+  let list = [];
   for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:170)) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if ((!u.alive && u.mob !== 'golem') || (G.crown && u.team===1 && (crownCustom(G,u)||crownOuterShadow(G,u)))) continue; const [X, Y] = W2S(ux, uy), beast = u.kind==='boss' && khBeastMotion.pick(u), rr = beast ? clamp(beast.w*.35,u.r*.9,beast.h*.62)*Z : (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
   if (G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120)) { list.push([n.y, 3, n]); const [X, Y] = W2S(n.x, n.y); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, 16 * Z, 16 * Z * KY, 0, 0, TAU); c.fill() }
   if (G.relics) for (const q of G.relics) if (!q.got && vis(q.x, q.y, 60)) list.push([q.y, 4, q]);
@@ -932,7 +933,14 @@ function render(G, al) {
   let behindBoss=false, mask=null;
   const paintedMates=G.kind==='dungeon'&&G.party.length>=5?[]:null;
   list.sort((a, b) => a[0] - b[0]);
+  const readability=khArtRead.prepare(G,list,al,Z);
+  if(readability)list=readability.order;
   for (const [, k, o] of list) {
+    if(k===48&&readability?.rocks.has(o)){khArtRead.rock(c,G,o,Z,al,readability);continue}
+    if((k===1||k===6)&&readability?.front.has(k===6?o.pet:o)){
+      khArtRead.foot(c,o,k===6,al,Z);
+      if(k===1)rs(o).khReadTime=t
+    }
     if(k===41){rqProp(c,G,o,Z);continue}
     if(k===38){khLandProp(c,G,o,Z);continue}
     if(k===37){ntDrawCitizen(c,G,o,Z,t);continue}
@@ -1026,7 +1034,8 @@ function render(G, al) {
   c.globalAlpha = 1;
   // 头顶：怪的血条和读条、队友的名字、营地的人、自己的箭头
   const mateNames=[],occupied=[];
-  const foeBars = rqQuiet(G) ? null : khFoeBarLayout(G, list, al, Z);
+  const foeBars = rqQuiet(G) ? null : readability?.bars||khFoeBarLayout(G, list, al, Z);
+  const blocks=readability?[...readability.bars.values()]:null;
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   for (const [, k, u] of list) {
     if (k === 3) { const [X, Y] = W2S(u.x, u.y), yy = Y - (FIG.height(u.L.B) + FIG.top(u.L) * .3 - 1) * Z * FIG_K; /* 名字和任务记号放在头顶：0.4 换新画法后这里一直按旧的身高算，算出来是空的，名字和 ！？ 都没画出来 */ c.font = '600 10.5px ' + FONT; c.lineWidth = 2.8; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(u.n, X, yy); c.fillStyle = '#e8d8ac'; c.fillText(u.n, X, yy); if (u.mark) { const by = yy - 16 + Math.sin(t * 4) * 2; c.font = '900 27px ' + FONTS; c.lineWidth = 4.5; c.strokeText(u.mark, X, by); c.fillStyle = u.mark === '…' ? '#9a9488' : '#ffd766'; c.fillText(u.mark, X, by); if (u.mark !== '…') LIGHTS.push({ x: X, y: by - 7, r: 22, c: 'gold', a: .5 }) } continue }
@@ -1045,7 +1054,7 @@ function render(G, al) {
       const dy=mask?(mask.y-u.y)*KY+sy/Z:0;
       const hidden=mask && u.y<mask.y && dy>0 && dy<mask.h && Math.abs(mask.x-u.x-sx/Z)<mask.w*.44;
       const nearJaw=G.crownClimb&&crownSiege.active(G)&&G.crownClimb.phase!=='waiting'&&u.y<-985&&Math.abs(u.x-5850)<370;
-      if(!hidden&&!nearJaw&&!(crownAerie.active(G)&&Math.abs(u.x-5850)<485&&u.y<-615))mateNames.push({id:u.id,name:u.name,x:X+sx,y:Y-sy});
+      if((!hidden||readability?.marked.has(u.id))&&!nearJaw&&!(crownAerie.active(G)&&Math.abs(u.x-5850)<485&&u.y<-615))mateNames.push({id:u.id,name:u.name,x:X+sx,y:Y-sy});
       if(hasBuff(u,'dot')){
         c.font='10px '+FONT;c.fillStyle='#b58cf0';c.fillText('中毒',X+sx,Y-sy-12*Z);
         occupied.push({x:X+sx,y:Y-sy-12*Z,half:12})
@@ -1055,7 +1064,10 @@ function render(G, al) {
   // 按固定人物顺序避让，穿过彼此时不因前后排序变化而反复交换姓名。
   c.font='10px '+FONT;c.lineWidth=2.6;c.strokeStyle='rgba(0,0,0,.75)';c.fillStyle='rgba(226,218,200,.82)';
   for(const label of mateNames.sort((a,b)=>a.id-b.id)){
-    const {name,x,y}=label,half=c.measureText(name).width/2+2;
+    const {name,x}=label,half=c.measureText(name).width/2+2;
+    if(readability&&khArtRead.title(c,label,half,readability,occupied,blocks,selfMark,Z))continue;
+    const y=readability?khArtRead.name(x,label.y,half,readability.faces,occupied,blocks,selfMark):label.y;
+    if(y===null)continue;
     if(khSampleAvoid(selfMark,x,y,half))continue;
     if(occupied.some(q=>Math.abs(q.y-y)<14&&Math.abs(q.x-x)<q.half+half))continue;
     occupied.push({x,y,half});c.strokeText(name,x,y);c.fillText(name,x,y)

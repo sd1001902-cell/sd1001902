@@ -71,7 +71,7 @@ function khRetreatChip(c,box=HUD.retreat,label='放弃') {
 }
 // 金色双翼表示可用，流派色外弧与秒数表示生效，灰色遮罩表示冷却。
 // 和触控、技能页共用坐标。倒计时跟随战斗时钟，切后台与暂停不会偷走时长。
-function khBurstDial(c,g,t) {
+function khBurstDial(c,g,t,ink=txt,side=0) {
   const p=g.player, id=p.sk[SK_SLOTS], sk=SK[id];
   if(!sk?.burst)return;
   const left=khBurstLeft(g), cd=p.cds[id]||0, active=left>0;
@@ -79,16 +79,16 @@ function khBurstDial(c,g,t) {
   const b=HUD.buff, x=b.x, y=b.y, r=b.r*(HUD.down[SK_SLOTS] && t-HUD.down[SK_SLOTS]<.13 ? .9 : 1);
   const gold='#ffda85', col=active?sk.col:ready?gold:'#776955';
   c.save();
-  c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='rgba(13,10,8,.9)';c.fill();
+  c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle=side?'rgba(13,10,8,.12)':'rgba(13,10,8,.9)';c.fill();
   c.strokeStyle=col;c.lineWidth=1.25;c.stroke();
-  drawIcon(c,sk.ic,x,y,r/13.4,active||ready?sk.col:'#6a645a');
+  drawIcon(c,sk.ic,x+side*r*.52,y-(side?r*.42:0),r/(side?27:13.4),active||ready?sk.col:'#6a645a');
   if(active || cd>0){
     const frac=Math.min(1,active?left/khOrFold(g,p,'dur',sk.dur,id):cd/(khOrFold(g,p,'cd',sk.cd,id)||1));      // 橙装会改爆发的时长和冷却
     c.beginPath();c.moveTo(x,y);c.arc(x,y,r,-PI/2,-PI/2+TAU*(active?1:frac));c.closePath();
-    c.fillStyle=active?'rgba(19,10,6,.50)':'rgba(5,6,8,.68)';c.fill();
+    c.fillStyle=side?'rgba(5,6,8,.1)':active?'rgba(19,10,6,.50)':'rgba(5,6,8,.68)';c.fill();
     c.lineWidth=3;c.lineCap='round';c.strokeStyle=active?sk.col:'#b9ada0';
     c.beginPath();c.arc(x,y,r+.5,-PI/2,-PI/2+TAU*frac);c.stroke();
-    txt(c,Math.ceil(active?left:cd)+'',x,y+2,'700 16px '+FONTN,active?'#ffecb4':'#e5e2dd','center',3);
+    ink(c,Math.ceil(active?left:cd)+'',x+side*r*.62,y+(side?5:2),(side?'700 13px ':'700 16px ')+FONTN,active?'#ffecb4':'#e5e2dd','center',3);
   }
   if(ready||active){
     c.strokeStyle=col;c.fillStyle=gold;c.lineWidth=1.6;
@@ -102,7 +102,7 @@ function khBurstDial(c,g,t) {
     c.beginPath();c.moveTo(x,h-4);c.lineTo(x+4,h);c.lineTo(x,h+4);c.lineTo(x-4,h);c.fill();
     c.globalAlpha=1;
   }
-  txt(c,active?'生效中':cd>0?'冷却':sk.n,x,y+r*.72,'700 10px '+FONT,active?gold:ready?'#fff2ce':'#d3c9b9','center',3);
+  ink(c,active?'生效中':cd>0?'冷却':sk.n,x,y+r*.72,'700 10px '+FONT,active?gold:ready?'#fff2ce':'#d3c9b9','center',3);
   c.restore();
 }
 // 一次点击切换下一个模式。下沿标记可选数量，团本只绘制两段。
@@ -321,7 +321,15 @@ function khPilotPlate(c,f,role,me,sel,u,bust){
     c.save(); c.beginPath(); c.arc(f.x + 12, f.y + f.h / 2, 7.7, 0, TAU); c.fillStyle = '#1c1915'; c.fill(); c.clip(); c.globalAlpha = u.alive ? 1 : .35; c.drawImage(bust, f.x + 3.5, f.y + f.h / 2 - 8.5, 17, 17); c.restore(); c.globalAlpha = 1;
     c.strokeStyle = me ? '#ffd766' : 'rgba(90,79,60,.9)'; c.lineWidth = 1; c.beginPath(); c.arc(f.x + 12, f.y + f.h / 2, 7.7, 0, TAU); c.stroke();
 }
-function khPilotButton(c,x,y,r,ready,art,label,lock,sk){
+function khPilotButton(c,x,y,r,ready,art,label,lock,sk,side=0){
+    if(side&&!lock){
+      c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle='rgba(14,12,10,.12)';c.fill();
+      c.lineWidth=3.5;c.strokeStyle='rgba(9,7,6,.82)';c.stroke();
+      c.lineWidth=1.5;c.strokeStyle=ready?'#f8d690':'#928675';c.stroke();
+      drawIcon(c,art.ic,x+side*r*.52,y-r*.42,r/27,art.col);
+      txt(c,label,x,y+r*.8,'600 '+(r>30?11:9.5)+'px '+FONT,ready?'#fff3cf':'#d8cdb6','center',3);
+      return
+    }
     c.beginPath(); c.arc(x, y, r + 2.5, 0, TAU); c.fillStyle = 'rgba(6,6,6,.78)'; c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = ready ? '#24211d' : '#191715'; c.fill(); c.lineWidth = 2; c.strokeStyle = ready ? '#8f7d58' : '#4a443a'; c.stroke();
     if (lock) { c.globalAlpha = .3; drawIcon(c, art.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); return }
@@ -329,6 +337,7 @@ function khPilotButton(c,x,y,r,ready,art,label,lock,sk){
     c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
     txt(c, label, x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
 }
+/* @include ui/battle-read.js */
 function drawHud(c, G) {
   HUD.skyBottom=0;
   const pilotDpr=khPilotHudScale(c,G);
@@ -412,19 +421,20 @@ function drawHud(c, G) {
   }
   if (G.ks) ksHud(c, G, HUD.map);      /* 山海秘境：小地图下面的倒计时、镇压度、词缀（ui/keystone.js） */
   const orKeys=inTown?null:khOrKeys(G,P), orBorn=inTown?null:khOrKeyBorn(orKeys,t);      /* 橙装让哪几个键发亮、换名字（ui/orange-states.js） */
+  const cue=inTown?null:khBattleRead(G),ink=cue?.text||txt,bodies=inTown?null:khBattleBodies(G);
   if(!inTown){
   // —— 底下正中：自己的血、能量、读条 ——
   { const {x,y,w}=HUD.vitals, cx=x+w/2, fr=Math.max(0,Math.min(1,P.hp/P.hpMax)),shield=khShieldNow(P,G);
     rr(c,x-2,y-2,w+4,24,4);c.fillStyle='#101217';c.fill();c.strokeStyle='#9f8656';c.lineWidth=.9;c.stroke();
     hudMeterFill(c,x,y,w,12,fr,fr>.5?'#45994f':fr>.25?'#c89a30':'#c0402e');
     if (shield>0) { c.fillStyle='rgba(255,240,190,.9)'; c.fillRect(x,y,w*Math.min(1,shield/P.hpMax),2.5) }
-    txt(c, Math.max(0, Math.ceil(P.hp)) + ' / ' + P.hpMax, cx, y + 9.7, '700 10px ' + FONTN, '#fff', 'center', 2.2);
+    ink(c, Math.max(0, Math.ceil(P.hp)) + ' / ' + P.hpMax, cx, y + 9.7, '700 10px ' + FONTN, '#fff', 'center', 2.2);
     if (P.resMax) {
       hudMeterFill(c,x,y+13,w,7.5,P.res/P.resMax,C.res.col);
-      txt(c,C.res.n+' '+Math.floor(P.res),cx,y+20,'700 8.5px '+FONTN,'#fff8e6','center',2)
+      ink(c,C.res.n+' '+Math.floor(P.res),cx,y+20,'700 8.5px '+FONTN,'#fff8e6','center',2)
     }
     stRowMe(c, G, P, x, y - 2, w);
-    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); const own=khOrCastName(P); c.fillStyle = own.alt?'#ff9c3e':khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, own.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
+    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); const own=khOrCastName(P); c.fillStyle = own.alt?'#ff9c3e':khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; ink(c, own.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
   if (HUD.xp) {
     const fr=HUD.xp.fr,rest=khRestLeft(CH);
@@ -453,19 +463,28 @@ function drawHud(c, G) {
     const aim=G.byId[P.target],shown=!lock&&id==='w_rend'&&khWarExecute(G,P,aim)?'w_execute':id;
     const art=khBarArt(shown,SK[shown],P.flags,aim);
     const label=lock?'':back?'影返':swap?swap.n:khBarName(shown,SK[shown],P.flags,aim);
-    if(pilotDpr&&!lock&&!sh&&pr===1&&label&&label.length<=6){
+    const side=bodies?.get(b)||0;
+    if(!side&&pilotDpr&&!lock&&!sh&&pr===1&&label&&label.length<=6){
       const pad=Math.max(r+5,44);
       khPilotHudStamp(c,b,pilotDpr,x-pad,y-r-5,pad*2,r*2+13,art.ic,label,art.col,ready,
         q=>khPilotButton(q,x,y,r,ready,art,label,false,sk));
-    }else khPilotButton(c,x,y,r,ready,art,label,lock,sk);
+    }else khPilotButton(c,x,y,r,ready,art,label,lock,sk,side);
     if(lock)continue;
     if(ready&&art.ic==='sunhammer'){
       c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2;
       c.strokeStyle='rgba(255,174,66,'+(.7+.25*Math.sin(t*7))+')';c.stroke();
     }
-    if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
-    else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
-    if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }
+    if (cd > 0) {
+      const end=-PI/2+TAU*Math.min(1,cd/cdMax);
+      c.beginPath();c.moveTo(x,y);c.arc(x,y,r,-PI/2,end);c.closePath();
+      c.fillStyle=side?'rgba(0,0,0,.10)':'rgba(0,0,0,.6)';c.fill();
+      if(side){
+        c.beginPath();c.arc(x,y,r-1,-PI/2,end);c.strokeStyle='#e7d5ae';c.lineWidth=2;c.stroke()
+      }
+      if(cd>.9)ink(c,cd>=9.5?Math.ceil(cd):cd.toFixed(1),x+side*r*.62,y+(side?5:3),'700 '+(side?13:r>30?17:14)+'px '+FONTN,'#fff','center',3)
+    }
+    else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = side?'rgba(0,0,0,.09)':'rgba(0,0,0,.34)'; c.fill() }
+    if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = side?'rgba(24,40,100,.12)':'rgba(24,40,100,.42)'; c.fill() }
     if(shown==='w_execute')khExecuteRing(c,x,y,r,ready,khWarSudden(G,P)?P.khSuddenUntil-G.t:0,t,khWarBossPhase(G,P,aim));
     if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
     const live=khKeyLive(G,P,shown,G.khProc&&khReady(G,id),swap||back);
@@ -488,8 +507,8 @@ function drawHud(c, G) {
     }
     if (needIntr && sk.intr && cd <= 0) { const pu = .5 + .5 * Math.sin(t * 12); c.beginPath(); c.arc(x, y, r + 5 + pu * 4, 0, TAU); c.strokeStyle = 'rgba(255,215,102,' + (.6 + pu * .4) + ')'; c.lineWidth = 3; c.stroke(); rr(c,x-16,y+r-10,32,13,4); c.fillStyle='#55330c'; c.fill(); txt(c,'打断',x,y+r+.4,'700 11px '+FONT,'#ffe093','center',2) }
   }
-  { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); txt(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
-  { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = 'rgba(0,0,0,.55)'; c.fill() } txt(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
+  { const b = HUD.cyc; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'target', b.x, b.y - 2.5, .55, '#d0c6b0'); ink(c, '换目标', b.x, b.y + 12, '8px ' + FONT, '#a89f8c', 'center', 2) }
+  { const b = HUD.pot, ok = P.pot > 0 && P.potCd <= 0 && P.alive; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = bodies?.has(b)?'rgba(20,18,16,.13)':'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = ok && P.hp < P.hpMax * .4 ? '#e06a58' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); c.globalAlpha = ok ? 1 : .4; drawIcon(c, 'potion', b.x, b.y, b.r / 13.4, '#e06a58'); c.globalAlpha = 1; if (P.potCd > 0 && P.pot > 0) { c.beginPath(); c.moveTo(b.x, b.y); c.arc(b.x, b.y, b.r, -PI / 2, -PI / 2 + TAU * P.potCd / 45); c.closePath(); c.fillStyle = bodies?.has(b)?'rgba(0,0,0,.1)':'rgba(0,0,0,.55)'; c.fill() } ink(c, '×' + P.pot, b.x + 10, b.y + 14, '700 10.5px ' + FONTN, P.pot ? '#f4e6c0' : '#c86a5a', 'center', 3) }
   khBasicChip(c,G);
   }
   // —— 摇杆 ——
@@ -507,8 +526,10 @@ function drawHud(c, G) {
     c.textAlign = 'center'; c.lineWidth = 2.5; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(label, x, b.y + 20, b.w - 12);
     c.fillStyle = '#f4e6c0'; c.fillText(label, x, b.y + 20, b.w - 12);
   }
-  if(!inTown)khBurstDial(c,G,t);
+  if(cue||bodies)khBurstDial(c,G,t,ink,bodies?.get(HUD.buff));
+  else if(!inTown)khBurstDial(c,G,t);
   if(!inTown&&P.alive&&orKeys.hot.has(P.sk[SK_SLOTS]))khOrKeyGlow(c,HUD.buff.x,HUD.buff.y,HUD.buff.r+2,t,orBorn[P.sk[SK_SLOTS]],orKeys.hues[P.sk[SK_SLOTS]]);
+  cue?.paint(c);
   if (G.raid) drawRaidHud(c, G, t);
   if(G.night)drawNightHud(c,G,t);      /* 团本：该你嘲讽了的提示 */
   if (HUD.mapBig && !dg) drawMap(c, G, HUD.bigMap, true, t);

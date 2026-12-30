@@ -6,7 +6,7 @@ const khFoeSeen = new Map(); let khFoeGame = null, khFoeLast = new Map();
 function khFoeAway(g, u) {
   return !!g.crown && (u.mob === 'nt_witch' ? crownCustom(g, u) : !u.combat && (crownCustom(g, u) || crownOuterShadow(g, u)));
 }
-function khFoeBarLayout(g, list, al, z) {
+function khFoeBarLayout(g, list, al, z, faces=null) {
   if (khFoeGame !== g) { khFoeGame = g; khFoeSeen.clear() }
   const row = [], out = new Map(), put = [];
   for (const [, k, u] of list) {
@@ -24,7 +24,12 @@ function khFoeBarLayout(g, list, al, z) {
     let n = 0; while (n < s.row && !free(n, 5)) n++;
     if (n === s.row) while (n < KH_FOE_BAR.rows && !free(n, 0)) n++;
     s.row = n; const to = n * KH_FOE_BAR.gap; s.lift = s.first ? to : s.lift + (to - s.lift) * .22; s.first = 0;
-    khFoeSeen.set(q.u.id, s); q.s = s; q.at = q.y - to; put.push(q); q.top = q.y - s.lift; out.set(q.u.id, q);
+    khFoeSeen.set(q.u.id, s); q.s = s; q.at = q.y - to; q.top = q.y - s.lift;
+    if(faces){
+      const top=khArtRead.bar(q,put,faces);
+      if(top!==q.top)q.at=q.top=top
+    }
+    put.push(q); out.set(q.u.id, q);
   }
   return khFoeLast = out;
 }

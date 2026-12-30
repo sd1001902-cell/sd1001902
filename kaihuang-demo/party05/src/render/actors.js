@@ -126,6 +126,7 @@ function khRaidBrush(c,x,y,L,pose,record,id,lite){
     Object.assign(tile,{look:L,busy,slot,time:t,dir,moving,effects,hit:!!hit,kind:act?.k,skill:act?.skill,charging:act?.charging,phase});
   }
   tile.native=native;tile.poseScale=s;tile.paintT=t;tile.px=x;tile.py=y;
+  if(lite&&record.khReadTime===t&&khArtRead.active(G))khArtRead.outline(c,tile,x,y,s);
   khStampMate(c,tile,x,y,s);
   return true
 }
