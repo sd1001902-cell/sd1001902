@@ -5,16 +5,18 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`136e470b`](https://github.com/sd1001902-cell/sd1001902/commit/136e470b2c30c49019f1df2ec5b1b6ec3128311d)。05 入口最近改动 [`136e470b`](https://github.com/sd1001902-cell/sd1001902/commit/136e470b2c30c49019f1df2ec5b1b6ec3128311d)，文件哈希 `07b96ebbafe90f4ff42a84c2c2f7d91b77bba944`。
+最近游戏提交 2026-12-30 · [`4de87a72`](https://github.com/sd1001902-cell/sd1001902/commit/4de87a7291b624ae27cf3d284ddf16f0a215131f)。05 入口最近改动 [`4de87a72`](https://github.com/sd1001902-cell/sd1001902/commit/4de87a7291b624ae27cf3d284ddf16f0a215131f)，文件哈希 `cc78a6aab58522c9301bbf1e5e7aa065caf2517b`。
 
-05 源码共 682 个文件（含图片），按目录列出数量。
+05 源码共 688 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 44](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 39](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 44](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 45](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 依据岸线和潮位校正水岸景物，保留碰撞、水深、骑乘、战斗和拾取规则。
+本次设计记录 · 品质与选中区分，物品随右栏换选，设置常用项分组，拍卖显示与原交易统一。
 <!-- /kh:auto -->
 
 ## 市集与生产 · 后续决定
+
+用户要求拍卖行支持[商品搜索与筛选](team/DECISIONS.md#拍卖行搜索与筛选)。界面组负责逛市、出售的关键字和组合条件。拍卖组提供商品名称、类别、职业、品阶及旧物标记。保留当前订单、库存和担保，切换结果不能误扣。美术整合版 `4de87a72` 只有原有分类与排序，新增搜索单独开发。
 
 本地 `0e3a4df9e025` 在 `src/ui/menu-art` 共用图案和页签，装备品质框与选中标记分离，换选只重画右侧。设置区分常用开关、说明及离开警示。拍卖行保留原商品与编号、报价和重挂行为，切换商品须撤销上件的一口价确认。后续百工旧物显示从本版接续。
 
