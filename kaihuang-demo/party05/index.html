@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e49a4beb9b93">
+<meta name="kh-ver" content="bae38e7afe66">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -133417,10 +133417,12 @@ const QWild=(()=>{
 
   // 路线按地形预先计算一次，回到同一片地图时只重新分配战斗单位。
   const layouts=new Map();
-  function layout(k){
+  function layout(g){
+    const k=g.ridge.id[0];
     if(layouts.has(k))return layouts.get(k);
-    // 据点人物、怪窝、精英和采集点周围不放点缀。
+    // 据点人物、怪窝、精英和采集点周围不放点缀。矿点草药点也让开，免得巡逻的怪挡着采。
     const result=[],safe=Posts.keep(k);
+    for(const n of khEco.nodes(g))safe.push({x:n.x+n.dx,y:n.y+n.dy+20,r:136});
     for(const a of QAll){
       safe.push({...QXY(a.id,432,208),r:146});
       for(const [x,y,,job] of a.units)if(job)safe.push({...QXY(a.id,x,y),r:101});
@@ -133522,7 +133524,7 @@ const QWild=(()=>{
     for(const k of ['target','pick'])if(g.player[k]===e.id)g.player[k]=0;
   }
   function spawn(g){
-    g.ridge.wild={posts:layout(g.ridge.id[0]).map(p=>({...p})),check:0,quiet:g.t+2.4};
+    g.ridge.wild={posts:layout(g).map(p=>({...p})),check:0,quiet:g.t+2.4};
     stock(g,true);
   }
   // 怪窝换了一轮，旧的那窝等玩家看不见再收，正在打的不动。
@@ -134813,6 +134815,8 @@ const QL=(()=>{
    const d=near(e,g.player);
    if(!e.combat&&!e.reset){
      if(e.mob==='zhenyuan'){e.mx=e.my=0;return true}
+     // 和沿途的怪一个规矩：正在自动赶路的人从旁边过，游荡的精英不拦。
+     if(g.ridge.road){e.mx=e.my=0;return true}
      if(!e.qready){e.aggro=Math.min(e.aggro,e.elite?123:100);e.qready=1}
      if(d>850){e.mx=e.my=0;return true}
      if(d<e.aggro&&!QGeo.clear(e.x,e.y,g.player.x,g.player.y,g.ridge.sub)){e.mx=e.my=0;return true}
