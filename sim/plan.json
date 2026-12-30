@@ -1,301 +1,245 @@
 {
-"title": "全面测试 post-qing-10",
-"shards": 6,
+"title": "全面测试 post-youshan-3",
+"shards": 4,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-qing-10_me": {
-"ref": "46df4fb80d591d40d1a5b1ed97bf78f3f00110f3"
-},
-"post-qing-10_old": {
-"ref": "d9373500ef50a08074f156dd6d793b2d1ba54d41"
+"post-youshan-3_me": {
+"ref": "6c8c5819c74b1310b1a845e5a71cc071bfcbdbcc"
 }
 },
 "tasks": [
 {
-"name": "post-qing-10__shot",
-"kind": "py",
-"ver": "post-qing-10_me",
-"file": "post-qing-10/qdeep.py",
-"args": [],
-"sec": 260,
+"name": "post-youshan-3__l_warrior",
+"kind": "cmd",
+"ver": "post-youshan-3_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"youshan",
+"warrior",
+"31",
+"star"
+],
+"sec": 280,
 "env": {
-"KH_JOB": "post-qing-10"
+"VERBOSE": "1"
 }
 },
 {
-"name": "post-qing-10__n_warrior",
+"name": "post-youshan-3__p_warrior",
 "kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "level-posts.cjs",
+"ver": "post-youshan-3_me",
+"file": "posts-ridge.cjs",
 "args": [
 "index.html",
-"qing",
+"youshan",
 "warrior",
-"7",
-"seal"
+"31"
 ],
-"sec": 300
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
 },
 {
-"name": "post-qing-10__o_warrior",
+"name": "post-youshan-3__l_hunter",
 "kind": "cmd",
-"ver": "post-qing-10_old",
+"ver": "post-youshan-3_me",
 "file": "level-posts.cjs",
 "args": [
 "index.html",
-"qing",
-"warrior",
-"7",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__p_warrior",
-"kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"warrior"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__n_paladin",
-"kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "level-posts.cjs",
-"args": [
-"index.html",
-"qing",
-"paladin",
-"7",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__o_paladin",
-"kind": "cmd",
-"ver": "post-qing-10_old",
-"file": "level-posts.cjs",
-"args": [
-"index.html",
-"qing",
-"paladin",
-"7",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__p_paladin",
-"kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"paladin"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__n_hunter",
-"kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "level-posts.cjs",
-"args": [
-"index.html",
-"qing",
+"youshan",
 "hunter",
-"7",
+"32",
 "seal"
 ],
-"sec": 300
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
 },
 {
-"name": "post-qing-10__o_hunter",
+"name": "post-youshan-3__p_hunter",
 "kind": "cmd",
-"ver": "post-qing-10_old",
-"file": "level-posts.cjs",
+"ver": "post-youshan-3_me",
+"file": "posts-ridge.cjs",
 "args": [
 "index.html",
-"qing",
+"youshan",
 "hunter",
-"7",
-"seal"
+"32"
 ],
-"sec": 300
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
 },
 {
-"name": "post-qing-10__p_hunter",
+"name": "post-youshan-3__l_mage",
 "kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"hunter"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__n_rogue",
-"kind": "cmd",
-"ver": "post-qing-10_me",
+"ver": "post-youshan-3_me",
 "file": "level-posts.cjs",
 "args": [
 "index.html",
-"qing",
-"rogue",
-"7",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__o_rogue",
-"kind": "cmd",
-"ver": "post-qing-10_old",
-"file": "level-posts.cjs",
-"args": [
-"index.html",
-"qing",
-"rogue",
-"7",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__p_rogue",
-"kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"rogue"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__n_priest",
-"kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "level-posts.cjs",
-"args": [
-"index.html",
-"qing",
-"priest",
-"7",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__o_priest",
-"kind": "cmd",
-"ver": "post-qing-10_old",
-"file": "level-posts.cjs",
-"args": [
-"index.html",
-"qing",
-"priest",
-"7",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__p_priest",
-"kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"priest"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__n_mage",
-"kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "level-posts.cjs",
-"args": [
-"index.html",
-"qing",
+"youshan",
 "mage",
-"7",
-"seal"
+"33",
+"star"
 ],
-"sec": 300
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
 },
 {
-"name": "post-qing-10__o_mage",
+"name": "post-youshan-3__p_mage",
 "kind": "cmd",
-"ver": "post-qing-10_old",
-"file": "level-posts.cjs",
+"ver": "post-youshan-3_me",
+"file": "posts-ridge.cjs",
 "args": [
 "index.html",
-"qing",
+"youshan",
 "mage",
-"7",
-"seal"
+"33"
 ],
-"sec": 300
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
 },
 {
-"name": "post-qing-10__p_mage",
+"name": "post-youshan-3__l_priest",
 "kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "posts-qing.cjs",
-"args": [
-"index.html",
-"mage"
-],
-"sec": 300
-},
-{
-"name": "post-qing-10__n_warlock",
-"kind": "cmd",
-"ver": "post-qing-10_me",
+"ver": "post-youshan-3_me",
 "file": "level-posts.cjs",
 "args": [
 "index.html",
-"qing",
-"warlock",
-"7",
+"youshan",
+"priest",
+"34",
 "seal"
 ],
-"sec": 300
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
 },
 {
-"name": "post-qing-10__o_warlock",
+"name": "post-youshan-3__p_priest",
 "kind": "cmd",
-"ver": "post-qing-10_old",
+"ver": "post-youshan-3_me",
+"file": "posts-ridge.cjs",
+"args": [
+"index.html",
+"youshan",
+"priest",
+"34"
+],
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
+},
+{
+"name": "post-youshan-3__l_rogue",
+"kind": "cmd",
+"ver": "post-youshan-3_me",
 "file": "level-posts.cjs",
 "args": [
 "index.html",
-"qing",
-"warlock",
-"7",
-"seal"
+"youshan",
+"rogue",
+"35",
+"star"
 ],
-"sec": 300
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
 },
 {
-"name": "post-qing-10__p_warlock",
+"name": "post-youshan-3__p_rogue",
 "kind": "cmd",
-"ver": "post-qing-10_me",
-"file": "posts-qing.cjs",
+"ver": "post-youshan-3_me",
+"file": "posts-ridge.cjs",
 "args": [
 "index.html",
-"warlock"
+"youshan",
+"rogue",
+"35"
 ],
-"sec": 300
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
+},
+{
+"name": "post-youshan-3__l_paladin",
+"kind": "cmd",
+"ver": "post-youshan-3_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"youshan",
+"paladin",
+"36",
+"seal"
+],
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
+},
+{
+"name": "post-youshan-3__p_paladin",
+"kind": "cmd",
+"ver": "post-youshan-3_me",
+"file": "posts-ridge.cjs",
+"args": [
+"index.html",
+"youshan",
+"paladin",
+"36"
+],
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
+},
+{
+"name": "post-youshan-3__l_warlock",
+"kind": "cmd",
+"ver": "post-youshan-3_me",
+"file": "level-posts.cjs",
+"args": [
+"index.html",
+"youshan",
+"warlock",
+"37",
+"star"
+],
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
+},
+{
+"name": "post-youshan-3__p_warlock",
+"kind": "cmd",
+"ver": "post-youshan-3_me",
+"file": "posts-ridge.cjs",
+"args": [
+"index.html",
+"youshan",
+"warlock",
+"37"
+],
+"sec": 280,
+"env": {
+"VERBOSE": "1"
+}
 }
 ]
 }
