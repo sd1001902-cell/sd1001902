@@ -5,7 +5,9 @@ function fieldSample(stats,fac,seed,auto=false,all=false){
   const at=QL.spawn('snake');
   const g=newField(stats,fac,seed,{auto,zone:'marsh',at:[at.x,at.y]});
   g.ql={id:'snake',sub:false};
-  QL.testSpawn(g);
+  // 布怪要看当前角色的据点进度。没有角色的用例临时借一个。
+  const old=CH;if(!CH){CH=newChar(fac,FAC[fac].races[0],'warrior','布怪');CH.lv=stats.lv||18}
+  try{QL.testSpawn(g)}finally{CH=old}
   if(!all){
     const e=g.units.find(u=>u.team===1&&g.spawns[u.spawnI]?.id==='snake');
     if(!e)throw Error('蛇谷没有可交战的怪物');

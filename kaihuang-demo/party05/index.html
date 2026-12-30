@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="05f855a087a1">
+<meta name="kh-ver" content="24f86274f903">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -885,7 +885,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #ui .ktBox>.ktRow>.ktPlank:only-child{flex:1 1 auto}
 #ui .ktBox .kcUrl{font-family:ui-monospace,monospace;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .kcWait{padding:16px 30px;font:600 16px/1.5 var(--serif);letter-spacing:1px;color:#ffdf9c}
-#kh-fault-text textarea{display:block;box-sizing:border-box;width:100%;height:112px;margin-top:8px;padding:7px 9px;resize:none;border:1px solid #a87c4899;border-radius:3px;background:#fff6dc80;color:#3a2413;font:12px/1.5 ui-monospace,monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:pan-y;outline:0}
+#kh-fault-text textarea{display:block;box-sizing:border-box;width:100%;height:112px;margin-top:8px;padding:7px 9px;resize:none;border:1px solid #a87c4899;border-radius:3px;background:#fff6dc80;color:#3a2413;font:12px/1.5 ui-monospace,monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:pan-x pan-y;outline:0}
 #kcReview .kh-relic{min-height:42px;padding-inline:22px}
 #khArchivesList:not([hidden]){display:flex;flex-direction:column;gap:6px;margin:10px auto;max-width:450px}
 #khDiskIssue:not([hidden]){flex-wrap:wrap;justify-content:center;max-width:calc(100% - 32px)}
@@ -26667,8 +26667,8 @@ ids=[id];
 ids=KH_WEAVE_PARTS.filter(Boolean).map(k=>'set3_'+ch.cls+'_'+k);
 if(ids.length!==6||ids.some(id=>ITEM[id]?.setTier!==3||ITEM[id].heroic))return {error:'无此职业的套装，兑换码未使用。'};
 }
-const fields=['bag','khStash','khFinds'],old=fields.map(k=>ch[k]);
-const draft={...ch,bag:ch.bag.slice(),khFinds:{...ch.khFinds}};
+const fields=['bag','khStash','khFinds','khGear'],old=fields.map(k=>ch[k]);
+const draft=Object.assign(khGearDraft(ch),{khFinds:{...ch.khFinds}});
 if(ch.khStash)draft.khStash=ch.khStash.slice();
 let bag=0;
 for(const id of ids){
