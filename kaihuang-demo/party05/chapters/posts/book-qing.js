@@ -1,6 +1,7 @@
 /* 青岚泽：10–20 级。写法见 README.md 和 book-south.js。
    at 写 [地点号, x, y]，是那张底图上的像素，出了底图也认。打怪和采集另有几项可写可不写：
-   r:[横,竖] 怪窝或采集点散开多远（世界坐标），wet:1 只摆在水里、0 只摆在岸上，精英的 hp / pow 是血量和攻击的倍数。 */
+   r:[横,竖] 怪窝或采集点散开多远（世界坐标），wet:1 只摆在水里、0 只摆在岸上，精英的 hp / pow 是血量和攻击的倍数。
+   水下的活写 trip:'deep'、room 第几片水域（0–5）、key 哪只首领（tide.js 里的名字），每个据点最后一轮。 */
 KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡，去幽都山',s:'20 级开放'},posts:[
   {id:'ferry',name:'长桥渡口',zone:'bridge',lv:[10,12.5],npc:{name:'巡桥人',cls:'paladin',race:'human',at:['bridge',236,190]},bg:'boat',
    next:'渡口清静了。往东北走就是听雨村，村里的阿蘅正缺帮手。',
@@ -20,7 +21,12 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
      jobs:[
       {id:'ferry6',k:'kill',mobs:['geyu','ranyi'],n:10,t:'猎杀鮯鮯鱼、冉遗鱼',at:['shoal',470,215],r:[430,330],wet:1,lv:12},
       {id:'ferry7',k:'boss',mob:'panmu',name:'判木',t:'击败判木',at:['shoal',700,-10],hp:.7,pow:.85,lv:12}],
-     gift:{gold:120,gear:'weapon',pot:2}}]},
+     gift:{gold:120,gear:'weapon',pot:2}},
+    {say:'桥下水里也不太平。从北边芦荡西南角的潜口下去，进芦根暗渠，打倒赤鱬，把漂流瓶捞上来。',done:'水下你也敢去，好胆量！这条项链算渡口谢你的。',
+     jobs:[
+      {id:'ferry8',k:'boss',trip:'deep',room:0,key:'rescue',mob:'ql_rescue',name:'赤鱬',t:'下水击败赤鱬',lv:11,hp:2.2},
+      {id:'ferry9',k:'look',trip:'deep',room:0,t:'找到漂流瓶',lv:11}],
+     gift:{gold:140,gear:'neck',pot:2}}]},
   {id:'rain',name:'听雨村',zone:'village',lv:[12.5,14.5],npc:{name:'阿蘅',title:'渔娘',cls:'priest',race:'qingqiu',at:['village',290,258]},bg:'boat',
    next:'村里能睡安稳觉了。顺着东边的路往北，黑竹林的伐竹人等人搭手。',
    waves:[
@@ -38,7 +44,12 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
      jobs:[
       {id:'rain5',k:'kill',mobs:['lushu'],n:10,t:'猎杀鹿蜀',at:['village',1570,700],r:[430,330],wet:0,lv:14},
       {id:'rain6',k:'boss',mob:'fuzhu',name:'四角夫诸',t:'击败四角夫诸',at:['village',1800,990],hp:2.3,pow:.8,lv:14}],
-     gift:{gold:130,gear:'ring',pot:2}}]},
+     gift:{gold:130,gear:'ring',pot:2}},
+    {say:'镜湖浅滩底下沉着一片船坞，何罗鱼把船舱都凿穿了。从浅滩的潜口下去打倒它，带回船匠尺。',done:'船匠的尺子还在！这对护腕是照它量着做的。',
+     jobs:[
+      {id:'rain7',k:'boss',trip:'deep',room:1,key:'wreck',mob:'ql_wreck',name:'凿舱何罗鱼',t:'下水击败何罗鱼',lv:13,hp:1.6},
+      {id:'rain8',k:'look',trip:'deep',room:1,t:'找到船匠尺',lv:13}],
+     gift:{gold:150,gear:'wrist',pot:2}}]},
   {id:'grove',name:'黑竹林',zone:'bamboo',lv:[14.5,16.5],npc:{name:'伐竹人',cls:'rogue',race:'zhong',at:['bamboo',199,161]},bg:'camp',
    next:'竹林归我们了。往西过湖，黑水关的关尉正招人守关。',
    waves:[
@@ -56,7 +67,12 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
      jobs:[
       {id:'grove5',k:'kill',mobs:['changshe','feiyi'],n:10,t:'清剿万蛇谷',at:['snake',430,215],r:[400,250],wet:0,lv:16},
       {id:'grove6',k:'boss',mob:'baisuo',name:'白蓑',t:'击败白蓑',at:['bamboo',341,-110],hp:.62,pow:.75,lv:16}],
-     gift:{gold:160,gear:'weapon',pot:2}}]},
+     gift:{gold:160,gear:'weapon',pot:2}},
+    {say:'竹林西南的水塘通着一座倒悬钟楼，守钟人一敲钟，满林都睡不着。下去打倒它，取回铜舌。',done:'钟不响了，今晚能睡个好觉。这条项链你戴着。',
+     jobs:[
+      {id:'grove7',k:'boss',trip:'deep',room:3,key:'bell',mob:'ql_bell',name:'守钟人',t:'下水击败守钟人',lv:15,hp:1.4},
+      {id:'grove8',k:'look',trip:'deep',room:3,t:'找到铜舌',lv:15}],
+     gift:{gold:180,gear:'neck',pot:2}}]},
   {id:'heishui',name:'黑水关',zone:'pass',lv:[16.5,18.6],npc:{name:'关尉',cls:'paladin',race:'zhong',at:['pass',362,166]},bg:'stone',
    next:'关上守住了。东边古祭坛的门开了，祭司在凑人进凶水泽。',
    waves:[
@@ -74,10 +90,25 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
      jobs:[
       {id:'heishui5',k:'kill',mobs:['lingyu','heluo'],n:12,t:'猎杀陵鱼、何罗鱼',at:['pool',640,215],r:[330,300],wet:1,lv:18},
       {id:'heishui6',k:'boss',mob:'zhenyuan',name:'镇渊',t:'击败镇渊',at:['pool',215,300],hp:.66,pow:.8,lv:18}],
-     gift:{gold:220,gear:'chest',pot:3}}]},
+     gift:{gold:220,gear:'chest',pot:3}},
+    {say:'沉星古城的石盘底下，还有一条水下旧街。从石盘下去，打倒珠蟞鱼，把旧航牌带回来。',done:'这块航牌失踪好多年了。戒指给你，关上人人认得。',
+     jobs:[
+      {id:'heishui7',k:'boss',trip:'deep',room:2,key:'pearl',mob:'ql_pearl',name:'珠蟞鱼',t:'下水击败珠蟞鱼',lv:16,hp:1.8},
+      {id:'heishui8',k:'look',trip:'deep',room:2,t:'找到旧航牌',lv:16}],
+     gift:{gold:220,gear:'ring',pot:2}},
+    {say:'龙眠潭底下还有一处泉窟，伏泉鳞兽堵着泉眼。从潭边的潜口下去打倒它，捡回龟纹石。',done:'泉水又清了。这副护腕，关上只剩这一对。',
+     jobs:[
+      {id:'heishui9',k:'boss',trip:'deep',room:4,key:'escort',mob:'ql_escort',name:'伏泉鳞兽',t:'下水击败伏泉鳞兽',lv:17,hp:1.4},
+      {id:'heishui10',k:'look',trip:'deep',room:4,t:'找到龟纹石',lv:17}],
+     gift:{gold:240,gear:'wrist',pot:2}}]},
   {id:'xiong',name:'凶水泽门前',zone:'altar',lv:[18.6,20],npc:{name:'守坛祭司',cls:'priest',race:'zhong',at:['altar',330,151]},bg:'altar',
    next:'九婴倒了，水也清了。过沉龙渡就是幽都山，那边更冷，也更热闹。',
    waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，多打几趟就能升到二十级。',done:'门里终于安静了。这把家伙，是你该得的。',
      jobs:[{id:'xiong1',k:'dungeon',dg:'xiong',n:2,t:'打通凶水泽',at:['altar',432,150],lv:18}],
-     gift:{gold:500,gear:'weapon',pot:3}}]}
+     gift:{gold:500,gear:'weapon',pot:3}},
+    {say:'祭坛底下是北泽水闸，守闸鳗缠着闸轮不放。从祭坛中间下去打倒它，把灯芯带上来。',done:'水下六处你都走遍了！这条项链，配得上你。',
+     jobs:[
+      {id:'xiong2',k:'boss',trip:'deep',room:5,key:'eel',mob:'ql_eel',name:'守闸鳗',t:'下水击败守闸鳗',lv:19,hp:1.1},
+      {id:'xiong3',k:'look',trip:'deep',room:5,t:'找到灯芯',lv:19}],
+     gift:{gold:400,gear:'neck',pot:3}}]}
 ]});
