@@ -3,8 +3,8 @@
 #s-pop:has(.kpPage) .ktPic{background-size:cover;background-position:50% 40%}
 #s-pop:has(.kpPage) .plHero{padding:0 0 15px;background:linear-gradient(transparent 58%,#140c0759 82%,#140c07b3)}
 #s-pop:has(.kpPage) .plHero canvas{width:118%;height:76%;margin:0 -9%;object-position:50% 100%;filter:drop-shadow(0 0 1px #120a05) drop-shadow(0 5px 7px #000b)}
-#s-pop:has(.kpPage) #pbody{display:flex;flex-direction:column}
-.kpSay{margin:0 0 9px;font:600 15px/1.6 var(--serif);color:var(--kt-ink)}
+#s-pop:has(.kpPage) #pbody{display:flex;flex-direction:column;padding-top:8px;padding-bottom:10px}
+.kpSay{margin:0 0 9px;font:600 15px/1.54 var(--serif);color:var(--kt-ink)}
 /* 一行一件事：怪的画像或东西的小图，名目，数量 */
 .kpJobs{list-style:none;margin:0;padding:0;border-top:1px solid #a87c4877}
 .kpJob{display:flex;align-items:center;gap:10px;min-height:38px;padding:2px 4px 2px 2px;border-bottom:1px solid #a87c4877;color:var(--kt-ink)}
