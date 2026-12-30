@@ -574,7 +574,7 @@ node tests/heroic-gear-sim.cjs index.html --night --full --gear=H3 --class=mage 
 
 ## 刺客战斗提示
 
-处决解锁后，连击点常驻核心第一格，零点也保留。淬毒六件 T1 显示毒刺进度，短时状态另用小图标。直接、持续、暴击和套装毒伤都使用独立绿字。显示标记不参与伤害计算。用 `node tests/core-states-test.cjs index.html` 和 `node tests/visual-skills-test.cjs index.html` 核对三格布局和跳字。
+处决解锁后，连击点常驻核心第一格，零点也保留。淬毒六件 T1 显示毒刺进度，短时状态另用小图标。直接、持续、暴击和套装毒伤都使用独立绿字。显示标记不参与伤害计算。其他伤害全职业一套：普通和持续白字 14 号起、暴击金字 19 号起，按单下强度放大，同一目标 0.14 秒内同类合并，召唤物和契兽也一样，术士不另设字样，用 `node tests/hit-number-test.cjs index.html` 检查。用 `node tests/core-states-test.cjs index.html` 和 `node tests/visual-skills-test.cjs index.html` 核对三格布局和跳字。
 
 ## 副本实时统计
 

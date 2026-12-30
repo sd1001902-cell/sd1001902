@@ -386,7 +386,15 @@ function khPilotButton(c,x,y,r,ready,art,label,lock,sk,side=0){
    画的时候记下每行的位置，点按用 khTrackHit(p) 认出是哪一行，没点中返回 null。 */
 function khTrackDraw(c,R){
   const top=HUD.map.y+HUD.map.h,posts=typeof KhPosts==='undefined'?null:KhPosts;
-  if(posts&&HUD.track[0]?.id)HUD.trackBox=posts.track(c,R,HUD.track,top);
+  if(posts&&HUD.track[0]?.id){
+    // 字没变就贴上回画好的。刚变的一秒多里那一行在发亮，照旧现画；两秒重画一回，晚到的小图标能补上。
+    const draw=g=>{HUD.trackBox=posts.track(g,R,HUD.track,top)},d=khPilotHudScale(c,G),L=HUD.trackBox;
+    const key=[R,LW,LH,top,HUD.buff?.y,HUD.track.map(q=>[q.txt,q.id,q.head,q.on,q.done,q.dim,q.mark].join('/'))].join('|');
+    if(HUD.trackKey!==key){HUD.trackKey=key;HUD.trackAt=NOW}
+    const x=L?.length?Math.min(...L.map(q=>q.x))-8:0;
+    if(!d||!x||NOW-HUD.trackAt<1.3||NOW<HUD.trackAt)draw(c);
+    else khPilotHudStamp(c,'posts',d,x,top-5,LW-x,L.at(-1).y1-top+14,key,'',0,Math.floor(NOW/2),draw)
+  }
   else{
     let y=top+18;const box=HUD.trackBox=[];
     for(const q of HUD.track){
@@ -456,7 +464,7 @@ function drawHud(c, G) {
       const timer=left<60&&!B.enr?(khDragonDeadline(G,B)?'灭团 ':'狂暴 ')+Math.max(0,Math.ceil(left))+' 秒':Math.floor(ft/60)+':'+('0'+Math.floor(ft%60)).slice(-2);
       c.font='600 11px '+FONTN;
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);
-      txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15+(G.ks?60:0):55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
+      txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15+(G.ks?60:G.tk?46:0):55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
     }
     const kbc = B.bc || (B.stun > 0 && B.act === 'stag') ? 18 : 0, sh = stRowTarget(c, G, B, x, y + 20 + kbc, w);      /* 乙：血条下面一行状态栏（52_status.js），读条、已打断往下让 */
     if (B.bc) { const p = B.bc.t / B.bc.dur, yy = y + 23, ok = B.bc.intr; rr(c, x + 20, yy, w - 40, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.6 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 21, yy + 1, (w - 42) * p, 12); txt(c, B.bc.n + (ok ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
@@ -484,7 +492,7 @@ function drawHud(c, G) {
     txt(c, G.dg.n + ' · ' + G.stage.n, R - 46, 20, '600 11.5px ' + FONTS, '#e8d8ac', 'right', 3);
     for (let i = 0; i < G.dg.stages.length; i++) { const x = R - 46 - (G.dg.stages.length - 1 - i) * 14, on = i < G.stageI || (i === G.stageI && G.cleared); c.beginPath(); if (G.dg.stages[i].boss) { c.moveTo(x, 27); c.lineTo(x + 5, 32); c.lineTo(x, 37); c.lineTo(x - 5, 32); c.closePath() } else c.arc(x, 32, 3.5, 0, TAU); c.fillStyle = on ? '#ffd766' : i === G.stageI ? '#d86a58' : 'rgba(90,82,70,.9)'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1; c.stroke() }
   }
-  if (G.ks) ksHud(c, G, HUD.map);      /* 山海秘境：小地图下面的倒计时、镇压度、词缀（ui/keystone.js） */
+  if (G.tk) ksHud(c, G, HUD.map);      /* 山海秘境：小地图下面的倒计时、镇压度、词缀（ui/keystone.js） */
   const orKeys=inTown?null:khOrKeys(G,P), orBorn=inTown?null:khOrKeyBorn(orKeys,t);      /* 橙装让哪几个键发亮、换名字（ui/orange-states.js） */
   const cue=inTown?null:khBattleRead(G),ink=cue?.text||txt,bodies=inTown?null:khBattleBodies(G);
   if(!inTown){

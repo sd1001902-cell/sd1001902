@@ -18,14 +18,14 @@
  };
  twTick=function(g,dt){
    tick(g,dt);
-   if(g.state!=='play'||g.pull||g.tw.ready||g.ks.sup<KS_NEED)return;
+   if(g.state!=='play'||g.pull||g.tw.ready||g.tk.sup<KS_NEED)return;
    g.tw.ready=true;
    khSetMode(1);
    if(typeof jadeComplete==='function')jadeComplete(g);
  }
 })();
 function liuboFinish(g){
- if(g.state!=='play'||g.pull||!g.tw.ready||g.ks.sup<KS_NEED)return false;
+ if(g.state!=='play'||g.pull||!g.tw.ready||g.tk.sup<KS_NEED)return false;
  g.result='win';g.state='ending';g.endIn=1.5;g.cleared=true;
  ksFinish(g);
  return true

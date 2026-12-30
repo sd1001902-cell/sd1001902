@@ -17,6 +17,7 @@ function exercise(){
   CH=newChar('seal','human','mage','试演');CH.lv=LV_CAP;lvLearn(CH);
   SAVE.chars=[CH];SAVE.cur=0;SAVE.set.impact=1;
   G=newDungeon(charStats(CH),'ruins',991,{});
+    khLeaveAtlas();G.tw=G.tk=null;Object.assign(SCENE,{kind:'five',key:'',g:{},props:[],lim:{x0:-2000,x1:2000,y0:-2000,y1:2000}});      // 只看特效，不要地形
   const u=G.player;
   G.bar=CH.bar;G.units=[u];
   const b=G.boss=mkMob(G,'jiuying',LV_CAP,86,-48);
@@ -143,6 +144,7 @@ function exercise(){
     CH=newChar('seal','human',cls,'试演');CH.lv=LV_CAP;lvLearn(CH);
     for(const talent of TREE[cls][ti].t)while(talCan(CH,talent.id))talAdd(CH,talent.id);
     G=newDungeon(charStats(CH),'ruins',991,{});
+    khLeaveAtlas();G.tw=G.tk=null;Object.assign(SCENE,{kind:'five',key:'',g:{},props:[],lim:{x0:-2000,x1:2000,y0:-2000,y1:2000}});      // 只看特效，不要地形
     const p=G.player,id=p.sk[SK_SLOTS],sk=SK[id];
     check(sk?.burst && sk.ti===ti && id===khBurstId(CH,ti),cls+' 主修爆发不对应');
     check(ICO.has(sk.ic) && !plates.has(sk.ic),id+' 图标缺失或重复');plates.add(sk.ic);

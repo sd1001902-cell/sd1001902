@@ -22,7 +22,7 @@ function khQueueLoot(boss,last) {
       const p=khGuildPerson(v.guildId,v.n,v.cls);
       if(!v.khLocked&&khGuildOwn(CH,p))khAutoLock(p,boss,socNow(),heroic);
     }
-    const title = (G.stage?.boss===boss && G.stage.bn) || MOB[boss]?.n.split(' · ').pop() || boss;
+    const title = (G.stage?.boss===boss && G.stage.bn) || (G.tk?.lite && G.dg.stages.find(s=>s.boss===boss)?.bn) || MOB[boss]?.n.split(' · ').pop() || boss;
     const looks=G.party.map(u=>({cls:u.cls,race:u.race,fac:u.fac,eq:{...heroEq(u)}}));
     const q={boss,title,first,last,index:0,rolls,looks,xp};
     // 待分配箱独立保存难度，退回主城或换设备后也无需从当前副本推断。

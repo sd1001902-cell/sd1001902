@@ -8,6 +8,7 @@ function check(){
   for(const talent of TREE.warrior[1].t)while(talCan(CH,talent.id))talAdd(CH,talent.id);
   assert.ok(khMainSet(CH,1));SAVE.chars=[CH];SAVE.cur=0;
   G=newDungeon(charStats(CH),'ruins',991,{});
+    khLeaveAtlas();G.tw=G.tk=null;Object.assign(SCENE,{kind:'five',key:'',g:{},props:[],lim:{x0:-2000,x1:2000,y0:-2000,y1:2000}});      // 只看特效，不要地形
   const p=G.player;G.bar=CH.bar;G.units=[p];G.led=ledNew();G.auto=false;
   const t=G.boss=mkMob(G,'jiuying',40,35,20);
   t.combat=true;t.hp=t.hpMax=1e8;

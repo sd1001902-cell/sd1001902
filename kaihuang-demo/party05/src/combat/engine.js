@@ -204,7 +204,7 @@ function engage(G, e, p, landCall, directSkill=false) {
     if(e.starLane!==undefined)s.plan[G.stageI]=e.starLane;
   }
   if (!G.pull) { G.pull = true; G.pullT = G.t; ev(G, { k: 'pull' }) }
-  for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && ((G.kind === 'dungeon' && !G.big && !(G.ks && (m.ksOpt || e.ksOpt))) || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
+  for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && ((G.kind === 'dungeon' && !G.big && !(G.tk && (m.ksOpt || e.ksOpt))) || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
   if(G.big&&G.seal&&e.pk)raidAdmitPack(G,e.pk);
 }
 function dealDmg(G, src, tg, amt, o) {
@@ -431,7 +431,7 @@ function kill(G, u, src) {
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
   if(wearDeath)khGearRepair.death(G);
   ev(G, { k: 'die', u: u.id });
-  if (G.ks) ksKill(G, u);      /* 山海秘境：镇压度、倒人加时、毒池、饕餮 */
+  if (G.ks||G.tk) ksKill(G, u);      /* 山海秘境：镇压度、倒人加时、毒池、饕餮 */
   if(G.bp?.boss===u)bpEnd(G,true);
   if (G.raid) mech3Kill(G, u, src);      /* 团本 */
   if (u.team === 1) {

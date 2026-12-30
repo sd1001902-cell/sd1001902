@@ -75,7 +75,7 @@ twBind=function(g){
   function pack(zone,x,y,percent,mobs,...via){
     const room=tgRoomIds.get(zone),pt=tgXY(x,y);
     // 与正式星陨大道保持同一编制。组号和镇压不变，重整仍按出生键还原。
-    if(zone===4&&g.ks.lv===20)mobs=mobs.replace(/^zealot /,'');
+    if(zone===4&&g.tk.lv===20)mobs=mobs.replace(/^zealot /,'');
     const row=[room,...pt,percent*100,mobs];
     row.pack=groups.filter(s=>s[0]===room).length;
     if(via.length)row.patrol=[pt,...via.map(p=>tgXY(...p))];

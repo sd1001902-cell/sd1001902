@@ -247,17 +247,19 @@ function twGuide(g,u){
  if(!twFree(g,x,y,X,Y)&&(!u.cast||dist(u,t)>300))twMove(g,u,X,Y,15);
 }
 function twSpawn(g,i){
- const s=groups[i],k=g.ks,zone=rooms[s[0]].zone,slot=TW_BOSS_STAGE[zone],boss=!!slot;
+ const s=groups[i],k=g.tk,zone=rooms[s[0]].zone,slot=TW_BOSS_STAGE[zone],boss=!!slot;
  const id=g.dgId,stage=DUNGEON[id].stages[slot??(s[0]>=4?2:0)];
  const ids=zone===12?stage.mobs.map(m=>m[0]):s[4].split(' '),n=ids.length;
- const hp=(stage.hpK||1)*ksNorm(id)[boss?1:0]*(boss?ksBossHpK(id,k.lv):1.13*(id==='tiangui'?1.35:id==='ruins'?1:1.25));
+ // 普通本按本副本等级和原来的血量伤害刷，秘境按满级和层数刷。
+ const tune=k.lite&&twLevelSpec(id),lv=k.lite?g.dg.lv:LV_CAP;
+ const hp=tune?(stage.hpK||1)*(boss?tune.bossHp[zone]??1:tune.mobHp):(stage.hpK||1)*ksNorm(id)[boss?1:0]*(boss?ksBossHpK(id,k.lv):1.13*(id==='tiangui'?1.35:id==='ruins'?1:1.25));
  for(let j=0;j<n;j++){
  const m=ids[j],dx=(j-(n-1)/2)*62;
  const P=zone===12?unproj(s[1],s[2]):unproj(s[1]+dx,s[2]+(n===1?0:j%2?21:-16));
  if(zone===12){P.x+=stage.mobs[j][1];P.y+=stage.mobs[j][2]}
  const key='trail:'+zone+':'+s.pack+':'+j;
  if(!boss&&k.dead[key])continue;
- const e=mkMob(g,m,LV_CAP,P.x,P.y,{hpK:hp,dmgK:stage.dmgK||1,pack:4800+i});
+ const e=mkMob(g,m,lv,P.x,P.y,{hpK:hp,dmgK:(stage.dmgK||1)*(tune?boss?tune.bossDmg[zone]??1:tune.mobDmg:1),pack:4800+i});
  e.twIdx=i;e.ksKey=key;e.ksOpt=boss?0:1;ksMark(g,e,stage);if(MOB[m].elite)e.ksBig=1;
  if(boss&&m===stage.boss){g.boss=e;g.stage.boss=m}
  twClamp(g,e);e.hx=e.px=e.x;e.hy=e.py=e.y;if(id==='ruins'&&zone!==12)twEncounterSpawn(g,e,zone,s.pack);else if(boss)twRealmSpawn(g,e,zone,s.pack);else twRealmMob(g,e,zone,s.pack);
@@ -270,7 +272,7 @@ function twGenerate(g){
  if(q.retryRoom==null){q.skipped=groups.map(()=>false);q.reached=0}
  q.where=where;q.retryRoom=null;q.loaded=new Set();q.selectedRoom=null;
  twOpenRoad(g);
- g.stage.n=rooms[where].name;g.stage.boss='';g.ks.wvT=g.stageT;
+ g.stage.n=rooms[where].name;g.stage.boss='';g.tk.wvT=g.stageT;
  twPlaceParty(g,where);
  twRealmClear(g);
  twLoad(g)
@@ -293,7 +295,7 @@ function twClampUnits(g){
  }
 }
 function twTick(g,dt){
- const q=g.tw,k=g.ks;
+ const q=g.tw,k=g.tk;
  twGuardTick(g,dt);twHighTick(g,dt);
  if(g.state!=='play')return;
  ksTick(g,dt);

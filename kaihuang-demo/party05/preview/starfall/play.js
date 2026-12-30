@@ -51,7 +51,7 @@ khRetreatPrompt=function(){
     }},{t:'从头再来',fn:tgReset}])
 };
 ksShowResult=function(){
-  const g=G,k=g.ks;
+  const g=G,k=g.tk;
   ksPayNow(g);PAUSED=true;HUD.mapBig=false;khReleaseControls();
   const w=g.tw.wall,route=w.open?(w.by==='charge'?'并封撞开裂墙':'炸药打开捷径'):'矿洞裂墙未开';
   popup('星陨遗迹 · 三王已破',

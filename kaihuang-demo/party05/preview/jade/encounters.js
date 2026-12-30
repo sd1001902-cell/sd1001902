@@ -11,7 +11,7 @@ function xiongCanPull(g,e){
    q.where=q.retryRoom??q.where??0;q.retryRoom=null;
    q.loaded=new Set();q.packs=groups.map(()=>[]);q.anchors=[];q.reached=q.where;
    q.front=rooms.length-1;q.selectedRoom=null;twDropChain(g);twRealmClear(g);
-   g.stage.n=rooms[q.where].name;g.stage.boss='';g.ks.wvT=g.stageT;
+   g.stage.n=rooms[q.where].name;g.stage.boss='';g.tk.wvT=g.stageT;
    twPlaceParty(g,q.where);
    for(const [i,s] of groups.entries()){
      if(q.beaten[i])continue;
@@ -75,7 +75,7 @@ function xiongCanPull(g,e){
    }
  }
  function complete(g,i){
-   const q=g.tw,k=g.ks;
+   const q=g.tw,k=g.tk;
    q.beaten[i]=true;q.loaded.delete(i);
    const earned=Math.min(KS_NEED-k.sup,groups[i][3]);
    if(earned>0){
@@ -98,7 +98,7 @@ function xiongCanPull(g,e){
   }
 
  twTick=function(g,dt){
-   const q=g.tw,k=g.ks;
+   const q=g.tw,k=g.tk;
    if(g.state!=='play'||k.done)return;
    const where=twRoom(g.player);
    if(where!==q.where){

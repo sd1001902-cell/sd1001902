@@ -43,7 +43,7 @@
  }
  jadeBestTarget=function(g,limit=Infinity){
    if(Number.isFinite(limit))return manualTarget(g,limit);
-   const q=g.tw,p=g.player,from=plane(p),reach=jadePullRange(p),need=g.ks.sup<KS_NEED;
+   const q=g.tw,p=g.player,from=plane(p),reach=jadePullRange(p),need=g.tk.sup<KS_NEED;
    const bosses=[],mobs=[];
    for(const pack of q.packs)for(const e of pack){
      if(e.combat||!xiongCanPull(g,e)||q.defer?.group===e.twIdx&&q.defer.until>g.t)continue;
@@ -76,7 +76,7 @@
        const extra=Math.max(0,route.walk+onward.walk-goal.walk);
        if(extra>budget)continue;
        score+=extra*1.25
-     }else if(KS_NEED-g.ks.sup<=2200&&g.ks.sup+groups[e.twIdx][3]<KS_NEED)score+=reach;
+     }else if(KS_NEED-g.tk.sup<=2200&&g.tk.sup+groups[e.twIdx][3]<KS_NEED)score+=reach;
      if(score<cost){best=e;cost=score}
    }
    return best||goal?.e

@@ -7,7 +7,7 @@ khEco.add('sea',(()=>{
 /* @include economy/sea/places.js */
 
   function draw(c,g){
-    if(!g?.ks||!g.tw||g.state!=='play'||HUD.mapBig)return;
+    if(!g?.tk||!g.tw||g.state!=='play'||HUD.mapBig)return;
     const id=g.dgId;
     if(id!=='xiong'&&id!=='xuangong'&&id!=='liubo')return;
     const atlas=khAtlas(g);

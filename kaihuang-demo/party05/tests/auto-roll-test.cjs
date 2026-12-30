@@ -40,7 +40,9 @@ function run(mode){
     check.match(summary,/自动掷点/);
     const bosses=g.dg.stages.filter(s=>s.boss);
     check.equal(g.five.receipts.length,bosses.length);
-    check.equal(g.five.receipts.map(r=>r.title).join('/'),bosses.map(s=>s.bn||MOB[s.boss].n.split(' · ').pop()).join('/'));
+    // 前两个首领不限先后，尾王一定在最后
+    const names=bosses.map(s=>s.bn||MOB[s.boss].n.split(' · ').pop()),got=g.five.receipts.map(r=>r.title);
+    check.equal(got.at(-1),names.at(-1));check.equal(got.slice().sort().join('/'),names.sort().join('/'));
     const end=saved();
     check.ok(!end.khLoot);
     for(const s of bosses)check.equal(end.dg[s.boss],1);

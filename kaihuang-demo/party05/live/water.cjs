@@ -1,5 +1,5 @@
 'use strict';
-// 两张水域秘境共用视线、预警和重整逻辑。普通五人本也有同名首领，
+// 两张水域秘境共用视线、预警和重整逻辑。普通五人本和秘境走同一张图，
 // 接入处必须检查本局确已绑定新版地形，不能仅按副本名判断。
 const sightPatch=require('../preview/jade/sight-patch.cjs');
 const common=['jadeSight','jadeAllowed','jadeFlight','jadeDamage','jadeRead',
@@ -16,7 +16,7 @@ function patch(html){
   const hook='/* party05-end */';
   swap(hook,`
 function khWaterMap(g){
-  if(g?.ks&&g.tw?.jade&&(g.dgId==='xuangong'||g.dgId==='liubo'))return khAtlas(g)
+  if(g?.tk&&g.tw?.jade&&(g.dgId==='xuangong'||g.dgId==='liubo'))return khAtlas(g)
 }
 function khSeaMap(g){return g?.dgId==='liubo'&&khWaterMap(g)}
 function khPalaceMap(g){return g?.dgId==='xuangong'&&khWaterMap(g)}
@@ -27,7 +27,7 @@ function khAtlasWipe(g,e){
   // 其他三图的末击可能在本帧 twTick 之前触发团灭。先发出正常 clear，
   // 再打开重整或放弃面板。仅清整组，存活的火茧和同命鸟仍需击败。
   const q=g.tw;
-  if(g.ks&&q?.onWipePack&&khAtlas(g)){
+  if(g.tk&&q?.onWipePack&&khAtlas(g)){
     for(const i of q.loaded)if(!q.beaten[i]&&!q.packs[i].some(u=>u.alive))q.onWipePack(g,i)
   }
   return false

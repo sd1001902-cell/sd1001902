@@ -32,7 +32,7 @@ const at=(im,i,j)=>4*(fold(i,im.w)+fold(j,im.b)*im.w);
 let grove,sand,grain,ridge,blue,teal,light,gleam;
 async function sources(){
  grove=await loadImage(file('../../art/land/grove.webp'));
- const names=['src/art/lands/trails/liubo/2','src/art/lands/liubo/01','src/art/lands/liubo/04','art/pool','art/bay','art/shoal','art/deep/1'];
+ const names=['preview/liubo/art/trail-2','preview/liubo/art/land-01','preview/liubo/art/land-04','art/pool','art/bay','art/shoal','art/deep/1'];
  const imgs=await Promise.all(names.map(n=>loadImage(file('../../'+n+'.webp'))));
  // 只取场景中间的贝砂、潮纹、水光。原画四边的围栏和水体不能带进来。
  [sand,grain,ridge,blue,teal,light,gleam]=[[190,119,448,213],[199,188,811,270],[220,168,781,261],

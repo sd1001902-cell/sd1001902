@@ -9,7 +9,7 @@ function jadeSwap(){
 }
 function jadeResume(){uiShow('');PAUSED=false;ACC=0;LAST=performance.now()}
 ksShowResult=function(){
- const g=G,k=g.ks,q=g.tw;
+ const g=G,k=g.tk,q=g.tw;
  PAUSED=true;
  const record=q.runLog||[],order=record.filter(a=>a.boss).map(a=>a.boss).join('　→　');
  const last=record.find(a=>a.zone===15);

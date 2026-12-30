@@ -25,7 +25,7 @@ async function field(ctx){
  const [meadow,dirt,teal,deep,lava,rock]=await Promise.all([
    texture('deer',675,341,313,238),texture('bamboo',747,347,358,198),
    texture('bay',475,323,689,335),texture('pool',413,275,652,317),
-   texture('../src/art/lands/xiong/01',270,157,678,314),
+   texture('../preview/xiong/art/land-01',270,157,678,314),
    texture('fog',503,346,671,175)
  ]);
  const n=W+1,water=new Float32Array(n*(H+1)),tracks=new Float32Array(water.length);

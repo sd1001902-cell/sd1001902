@@ -342,7 +342,7 @@ khEco.add('north',(()=>{
     c.restore()
   }
   function draw(c,g){
-    if(!g?.ks||!g.tw||!g.player||(g.dgId!=='tiangui'&&g.dgId!=='ruins')||HUD.mapBig)return;
+    if(typeof Image!=='function'||!g?.tk||!g.tw||!g.player||(g.dgId!=='tiangui'&&g.dgId!=='ruins')||HUD.mapBig)return;
     const a=khAtlas(g);
     if(!a||a.loading)return;
     const [X,Y]=a.xy(0,0),[next]=a.xy(1,0),step=next-X;

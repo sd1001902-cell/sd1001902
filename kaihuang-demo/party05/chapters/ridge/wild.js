@@ -307,7 +307,7 @@ const QWild=(()=>{
   }
  function label(c,u,x,y){
    c.save();const prey=u.postJob||Posts.hunt()?.includes(u.mob);
-   txt(c,u.name+'  '+u.lv,x,y,(prey?'700 11.5px ':'600 10.7px ')+FONT,prey?'#ffd766':u.wildPoint.passive?'#ffefb2':'#ffb1a2','center',2.8);c.restore()
+   khFoeName(c,u.name+'  '+u.lv,x,y,(prey?'700 11.5px ':'600 10.7px ')+FONT,prey?'#ffd766':u.wildPoint.passive?'#ffefb2':'#ffb1a2',2.8,'rgba(0,0,0,.85)');c.restore()
  }
   function gait(e,al,t){
     const id=e.def.art[1];

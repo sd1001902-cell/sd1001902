@@ -1,12 +1,7 @@
-// 普通副本与团本的脚边小景。只用地表层，不改战斗、掉落、碰撞或采集。
+// 团本的脚边小景。只用地表层，不改战斗、掉落、碰撞或采集。
 khEco.add('raidmap',(()=>{
-  // 前五行按长图的 zone 2–15 编排，含实际选中的两个岔路。后三行按团本分区编号。
+  // 按团本分区编号。五人本的景物在各自的新图里（economy/sea.js、economy/north.js）。
   const themes={
-    ruins:    'dial fern dial dial dial den shard shard chain chain den shard dial dial',
-    xiong:    'cinder fern cinder den cinder cinder lotus fern lotus lotus den lotus fern lotus',
-    xuangong: 'jade jade mist lotus jade mist mist fern jade jade mist lotus mist jade',
-    liubo:    'reef reef spar reef spar spar coral reef coral coral coral spar reef coral',
-    tiangui:  'frost frost shard den frost den snow shard snow frost frost snow frost snow',
     youdu:    'chain spore chain cinder den spore chain quill quill quill mirror mirror den cinder chain den',
     tianqing: 'fern fern quill snow lotus spore jade lotus cinder cinder chain cinder quill dial jade shard',
     night:    'quill chain fern spar rose rose rose mirror mirror chain den quill spore glass chain glass shard'
@@ -25,8 +20,6 @@ khEco.add('raidmap',(()=>{
   function layout(g){
     const table=themes[g.dgId],pts=[];
     const put=(key,x,y,seed,size=1)=>{
-      // 星陨山门和崖岸是非矩形。支路切换时，仍只落在本次实际可走的平面上。
-      if(g.tw&&!footprints.some((_,i)=>twIn(i,x+SX,y*KY+SY)))return;
       pts.push({key,x,y,seed,size});
     };
     function edges(key,cx,cy,w,h,i){
@@ -43,59 +36,42 @@ khEco.add('raidmap',(()=>{
         put(smallKey,cx+w*.32,cy+h*.68/KY,a+6,.87);
       }
     }
-    if(g.tw){
-      // 星陨遗迹部分走廊由多幅地画拼成。只选开阔多边形，不占用栈道和首领入口。
-      const ruins=g.dgId==='ruins';
-      for(const [i,p] of (ruins?footprints:twPlates).entries()){
-        let {zone,x,y,w,h}=p;
-        if(ruins){
-          w=p.r-p.l;h=p.b-p.a;
-          if(w<395||h<210)continue;
-          x=(p.r+p.l)/2;y=(p.b+p.a)/2;
-          zone=rooms.find(r=>r.gate>=i)?.zone;
-        }
-        if(!zone)continue;
-        const center=unproj(x,y);
-        edges(table[zone-2],center.x,center.y,w/2,h/2,i+1);
-      }
-    }else{
-      const prison=g.dgId==='youdu',palace=g.dgId==='night';
-      const zones=prison?ydRooms:g.map.zones;
-      for(const [i,z] of zones.entries()){
-        const key=table[i];
-        if(palace){
-          // 王庭长桥与穹顶外是深渊，饰物只在桥面两侧和穹顶内圈。
-          if(z.id===2||z.id===17){
-            const d=g.map.decks[z.id===2?0:1];
-            for(let j=0;j<3;j++)put(key,d.x0+(d.x1-d.x0)*(.22+.28*j),d.y+d.half*(j%2?-.73:.73),i*5+j,.82);
-            if(d.dome)edges(key,d.dome.x,d.y,d.dome.w*.9,d.dome.h*KY*.88,i);
-          }else{
-            edges(key,z.x,z.y,z.w*.43,z.h*.27*KY,i);
-            for(const side of [-1,1])put(key,z.x+side*z.w*.18,z.y+side*718,i*13+(side>0?1:2),.83);
-          }
-          continue;
-        }
-        const [l,t,r,b]=z.box;
-        edges(key,z.x+(l+r)/2,z.y+(t+b)/2,(r-l)/2,(b-t)*KY/2,i);
-      }
-      // 幽都狱的入口和各条栈道在房间之外，暗桥不得以地表装饰剧透路线。
-      if(prison){
-        const [x,y]=g.map.entry;
-        put('chain',x-156,y-143,31,1.12);put('spore',x+160,y-55,16,.9);
-      }
+    const prison=g.dgId==='youdu',palace=g.dgId==='night';
+    const zones=prison?ydRooms:g.map.zones;
+    for(const [i,z] of zones.entries()){
+      const key=table[i];
       if(palace){
-        const [x,y]=g.map.entry;
-        put('banner',x+80,y-234,22,1.15);
-        put('rose',x+312,y+51,23,.87);
+        // 王庭长桥与穹顶外是深渊，饰物只在桥面两侧和穹顶内圈。
+        if(z.id===2||z.id===17){
+          const d=g.map.decks[z.id===2?0:1];
+          for(let j=0;j<3;j++)put(key,d.x0+(d.x1-d.x0)*(.22+.28*j),d.y+d.half*(j%2?-.73:.73),i*5+j,.82);
+          if(d.dome)edges(key,d.dome.x,d.y,d.dome.w*.9,d.dome.h*KY*.88,i);
+        }else{
+          edges(key,z.x,z.y,z.w*.43,z.h*.27*KY,i);
+          for(const side of [-1,1])put(key,z.x+side*z.w*.18,z.y+side*718,i*13+(side>0?1:2),.83);
+        }
+        continue;
       }
-      if(!palace)for(const [i,w] of (prison?ydWays:g.map.cragWays).entries()){
-        if(w.hide||w.gate||w.l<480)continue;
-        const x=(w.x+w.X)/2,y=(w.y+w.Y)/2,k=w.r*(i%2?.67:-.67)/w.l;
-        if(prison&&zones.some(z=>x>z.x+z.box[0]-60&&x<z.x+z.box[2]+60&&y>z.y+z.box[1]-60&&y<z.y+z.box[3]+60))continue;
-        put(prison?'quill':table[w.a-1],x+w.dy*k,y-w.dx*k,i,.72);
-      }
+      const [l,t,r,b]=z.box;
+      edges(key,z.x+(l+r)/2,z.y+(t+b)/2,(r-l)/2,(b-t)*KY/2,i);
     }
-    return {pts,route:g.tw?footprints:g.map}
+    // 幽都狱的入口和各条栈道在房间之外，暗桥不得以地表装饰剧透路线。
+    if(prison){
+      const [x,y]=g.map.entry;
+      put('chain',x-156,y-143,31,1.12);put('spore',x+160,y-55,16,.9);
+    }
+    if(palace){
+      const [x,y]=g.map.entry;
+      put('banner',x+80,y-234,22,1.15);
+      put('rose',x+312,y+51,23,.87);
+    }
+    if(!palace)for(const [i,w] of (prison?ydWays:g.map.cragWays).entries()){
+      if(w.hide||w.gate||w.l<480)continue;
+      const x=(w.x+w.X)/2,y=(w.y+w.Y)/2,k=w.r*(i%2?.67:-.67)/w.l;
+      if(prison&&zones.some(z=>x>z.x+z.box[0]-60&&x<z.x+z.box[2]+60&&y>z.y+z.box[1]-60&&y<z.y+z.box[3]+60))continue;
+      put(prison?'quill':table[w.a-1],x+w.dy*k,y-w.dx*k,i,.72);
+    }
+    return {pts,route:g.map}
   }
   // 光从左上来。碎石、贝壳和残器都贴地，轮廓压暗，短边挑一层高光。
   function oval(c,color,x,y,w,h,a=0){
@@ -337,9 +313,9 @@ khEco.add('raidmap',(()=>{
     }
   }
   function draw(c,g){
-    if(g?.kind!=='dungeon'||g.ks||!themes[g.dgId]||(!g.tw&&!g.big))return;
+    if(g?.kind!=='dungeon'||g.ks||!themes[g.dgId]||!g.big)return;
     let plan=cache.get(g);
-    if(!plan||plan.route!==(g.tw?footprints:g.map)){
+    if(!plan||plan.route!==g.map){
       plan=layout(g);cache.set(g,plan)
     }
     const z=VIEW.z,combat=g.player?.combat||g.boss?.combat,lite=FX.low||combat;

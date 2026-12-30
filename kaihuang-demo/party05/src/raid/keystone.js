@@ -224,7 +224,7 @@ function ksInit(G, id, o) {
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {},
     reviewCasts:{kick:0,miss:0}, affDamage:0, affBy:{}, feast:[], feastUntil:0 };
   if(G.dg.star)ksStarInit(G);
-  if(G.dg.trail)G.ks.req={};
+  if(G.dg.trail){G.ks.req={};G.tk=G.ks}      // 地图只认 G.tk，秘境里和 G.ks 是同一份
 }
 // 「打够多少血才松口」这类门槛：怪的血涨多少，门槛只按开根号涨，不然高层第一下就打不够、一叼一个死
 function ksNeedK(G) {
@@ -234,7 +234,7 @@ function ksNeedK(G) {
   return 1/Math.sqrt(k.sc||1)/(k.dg==='xuangong'?ksBossHpK(k.dg,k.lv):1);
 }
 // 计时从第一次开怪开始（go）：手动和基础自动要先点「坦克开怪」，进本后看提示、走到第一群怪的时间不算
-const ksTime = G => G.ks.res ? G.ks.res.time : (G.ks.go ? G.t - G.ks.t0 : 0) + KS_DEATH_S * G.ks.deaths;
+const ksTime = G => G.tk?.lite ? (G.tk.go ? G.t - G.tk.t0 : 0) : G.ks.res ? G.ks.res.time : (G.ks.go ? G.t - G.ks.t0 : 0) + KS_DEATH_S * G.ks.deaths;
 function ksMark(G, e, S) {
   const avg = S.mobs.reduce((a, [m]) => a + MOB[m].hp, 0) / S.mobs.length;
   e.ksBig = e.kind === 'boss' || MOB[e.mob].hp >= avg * 1.3 ? 1 : 0;
@@ -288,6 +288,7 @@ function ksOptAlive(G) {
 
 /* —— 每拍：计时、拉怪状态、词缀 —— */
 function ksTick(G, dt) {
+  if(G.tk?.lite)return twLevelTick(G);
   const K = G.ks; if (!K || K.done || G.state !== 'play') return;
   let fighting = false, boss = null, left = false;
   for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy && !(G.tw && (u.m4of || u.down > 0))) boss = u } else if (!u.ksOpt) left = true }
@@ -311,6 +312,7 @@ function ksTick(G, dt) {
   if (K.has.jiuying) ksJiuying(G, dt, fighting);
 }
 function ksKill(G, u) {
+  if(G.tk?.lite)return twLevelKill(G,u);
   const K = G.ks; if (!K || K.done) return;
   if (u.team === 0) { if (G.party.indexOf(u) >= 0) { K.deaths++; ev(G, { k: 'ksDeath', u: u.id }) } return }
   if (u.ksKey && !K.dead[u.ksKey]) {
@@ -843,6 +845,7 @@ function ksGate(G, step) {
 }
 // 打完最后一个首领：只算结果，不动存档（存档由界面 ksApply 写，模拟器直接读 G.ks.res）
 function ksFinish(G) {
+  if(G.tk?.lite)return twLevelWin(G);
   const K = G.ks; if (!K || K.done) return;
   K.done = true;
   const time = (K.go ? G.t - K.t0 : 0) + KS_DEATH_S * K.deaths, inTime = time <= K.limit;

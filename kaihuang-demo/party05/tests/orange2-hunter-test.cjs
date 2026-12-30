@@ -327,7 +327,7 @@ function exercise(){
     const name=BOT_NAME.hunter,me=newChar('seal','human','priest','领队');me.lv=40;lvLearn(me);
     const fight=(ti,orange)=>{
       let k=0;while(botTree('hunter','猎'+k)!==ti)k++;BOT_NAME.hunter='猎'+k;
-      const g=newDungeon(charStats(me),'tiangui',4111,{});setupStage(g,g.dg.stages.length-1,false);G=g;g.khBasic=false;
+      const g=G=newDungeon(charStats(me),'tiangui',4111,{});const at=(g,zone)=>{const b=twLevelBosses(g);for(const x of b)g.tw.beaten[x.i]=x.zone<zone;g.tw.retryRoom=rooms.findIndex(r=>r.zone===zone);setupStage(g,0,false);const e=g.tw.packs[b.find(x=>x.zone===zone).i][0];g.player.target=e.id;return e};const foe=at(g,15);engage(g,foe,g.player);g.khBasic=false;
       const u=g.party.find(v=>v.cls==='hunter'),b=g.boss;assert.equal(u.kind,'bot');
       u.flags={...u.flags};delete u.flags.khOrange;if(orange){u.flags.khOrange='hunter'+ti;u.flags.khOrT=1}
       b.hp=b.hpMax=1e9;b.combat=true;b.combatT=g.t;g.pull=true;g.pullT=g.t;

@@ -1,5 +1,6 @@
 /* 第三章：20–30 级。幽都山四处据点，从山脚松雪驿一路往上，最后到黑水之门打两趟黑水玄宫。
-   坐标写 [地点号, x, y]，底图像素。写法见 README.md 和 book-south.js。 */
+   坐标写 [地点号, x, y]，底图像素。写法见 README.md 和 book-south.js。
+   hurt 是这一窝出手的轻重，不写就是原样。脆皮职业容易一次引来两三只的地方调轻一点。 */
 KhPosts.define('youshan',(()=>{
   // 一窝怪都在同一个地点号里，写短一点
   const at=(id,...list)=>list.map(p=>[id,...p]);
@@ -41,14 +42,14 @@ KhPosts.define('youshan',(()=>{
        jobs:[
         {id:'fenglu3',k:'kill',mobs:['xixi'],n:12,t:'猎杀鳛鳛鱼',at:['s06',400,190],lv:22,x:12,
          packs:at('s06',[76,170],[190,170],[297,194],[390,170],[490,190],[590,170],[690,190],[430,240])},
-        {id:'fenglu4',k:'kill',mobs:['yiji'],n:14,t:'猎杀㺔即',at:['s05',430,220],lv:23,x:12,
+        {id:'fenglu4',k:'kill',mobs:['yiji'],n:14,t:'猎杀㺔即',at:['s05',430,220],lv:23,hurt:.85,x:12,
          packs:at('s05',[260,150],[380,140],[500,150],[620,140],[210,220],[330,230],[450,230],[570,230],[420,310])}],
        gift:{gold:70,gear:'feet'}},
       {say:'最凶的是地火谷的乌鬣，三个徒弟都让它咬伤了。连它手下那群蚩鼠一起打。',done:'好样的！这枚戒指我留了十年，给你正合适。',
        jobs:[
-        {id:'fenglu6',k:'kill',mobs:['chishu'],n:10,t:'赶走剩下的蚩鼠',at:['s07',420,220],lv:23,x:12,
+        {id:'fenglu6',k:'kill',mobs:['chishu'],n:10,t:'赶走剩下的蚩鼠',at:['s07',420,220],lv:23,hurt:.8,x:12,
          packs:at('s07',[230,160],[350,150],[590,150],[200,240],[320,250],[590,250],[300,340],[430,340],[540,330])},
-        {id:'fenglu5',k:'boss',mob:'wulie',name:'乌鬣',t:'击败乌鬣',at:['s07',470,220],lv:24,x:24}],
+        {id:'fenglu5',k:'boss',mob:'wulie',name:'乌鬣',t:'击败乌鬣',at:['s07',470,220],lv:24,hurt:.85,x:24}],
        gift:{gold:90,gear:'ring',pot:2}}]},
     {id:'yunti',name:'云梯村',zone:'youshan',lv:[24.5,26.5],npc:{name:'岑远',title:'猎户',cls:'hunter',race:'zhong',at:['s13',330,206]},bg:'camp',
      next:'村里能睡安稳觉了。顺着石阶往上，山顶雪驿的桑榆在等人帮忙。',
@@ -69,9 +70,9 @@ KhPosts.define('youshan',(()=>{
        gift:{gold:80,gear:'head'}},
       {say:'蜂崖是骄虫的老窝，蜂君就在崖下。小的打十四只，大的一定要打倒。',done:'蜂君倒了，崖上的梯子又能走人了。披上这件。',
        jobs:[
-        {id:'yunti4',k:'kill',mobs:['jiaochong'],n:14,t:'清理蜂崖骄虫',at:['s12',430,210],lv:26,x:12,
+        {id:'yunti4',k:'kill',mobs:['jiaochong'],n:14,t:'清理蜂崖骄虫',at:['s12',430,210],lv:26,hurt:.85,x:12,
          packs:at('s12',[350,130],[470,120],[590,130],[260,200],[380,200],[500,200],[620,200],[320,280],[450,280])},
-        {id:'yunti5',k:'boss',mob:'fengjun',name:'蜂君',t:'击败蜂君',at:['s12',220,200],lv:26,x:22}],
+        {id:'yunti5',k:'boss',mob:'fengjun',name:'蜂君',t:'击败蜂君',at:['s12',220,200],lv:26,hurt:.85,x:22}],
        gift:{gold:100,gear:'back',pot:2}}]},
     {id:'xueyi',name:'山顶雪驿',zone:'youshan',lv:[26.5,28.4],npc:{name:'桑榆',title:'驿医',cls:'priest',race:'elf',at:['s17',340,206]},bg:'camp',
      next:'山顶守住了。黑水之门就在东边山腰，守门的夸山正缺人手，你去找他。',
@@ -84,21 +85,21 @@ KhPosts.define('youshan',(()=>{
        gift:{gold:90,gear:'hands'}},
       {say:'玄豹下山叼走了三头驮牛。去玄豹岭打掉十六只，再捡些松枝回来烧。',done:'今晚屋里暖和了。这条护腿你穿。',
        jobs:[
-        {id:'xueyi3',k:'kill',mobs:['xuanbao'],n:16,t:'猎杀玄豹',at:['s14',430,200],lv:28,x:12,
+        {id:'xueyi3',k:'kill',mobs:['xuanbao'],n:16,t:'猎杀玄豹',at:['s14',430,200],lv:28,hurt:.85,x:12,
          packs:at('s14',[330,110],[450,110],[560,130],[344,180],[450,210],[570,200],[270,290],[390,290],[640,90])},
         {id:'xueyi4',k:'pick',icon:'wood',thing:'松枝',n:5,t:'捡松枝',at:['s14',430,200],lv:28,x:8,
          spots:at('s14',[290,60],[390,70],[700,60],[257,251],[170,320],[330,350],[510,270],[660,180])}],
        gift:{gold:90,gear:'legs'}},
       {say:'领头的玄豹叫雪里青，就趴在飞雪台上。它不倒，驿站的灯没人敢去点。',done:'从今往后，山顶的灯夜夜都亮。这把兵器你当得起。',
        jobs:[
-        {id:'xueyi5',k:'kill',mobs:['xuanhu'],n:14,t:'赶走台下玄狐',at:['s16',432,260],lv:28,x:12,
+        {id:'xueyi5',k:'kill',mobs:['xuanhu'],n:14,t:'赶走台下玄狐',at:['s16',432,260],lv:28,hurt:.9,x:12,
          packs:at('s16',[300,130],[430,110],[560,130],[300,220],[560,220],[330,300],[460,310],[586,316])},
-        {id:'xueyi6',k:'boss',mob:'xuanbao',name:'雪里青',t:'击败雪里青',at:['s16',432,200],lv:29,x:24}],
+        {id:'xueyi6',k:'boss',mob:'xuanbao',name:'雪里青',t:'击败雪里青',at:['s16',432,200],lv:29,hurt:.9,x:24}],
        gift:{gold:120,gear:'weapon',pot:2}}]},
     {id:'heishui',name:'黑水之门',zone:'youshan',lv:[28.4,30],npc:{name:'夸山',title:'守门人',cls:'paladin',race:'kuafu',at:['s09',330,250]},bg:'dg-xuangong',
      next:'你已经能独当一面了。东天口往外就是涿鹿之野，去吧。',
      waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通两趟，就够升到三十级。',done:'门里静下来了。这件胸甲，是你该得的。',
-       jobs:[{id:'heishui1',k:'dungeon',dg:'xuangong',n:2,t:'打通黑水玄宫',at:['s09',432,230],lv:28}],
+       jobs:[{id:'heishui1',k:'dungeon',dg:'xuangong',n:2,t:'打通黑水玄宫',at:['s09',432,230],lv:28,x:16}],
        gift:{gold:300,gear:'chest'}}]}
   ]}
 })());

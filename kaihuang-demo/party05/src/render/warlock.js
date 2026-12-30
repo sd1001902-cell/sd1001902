@@ -418,9 +418,3 @@ const khWlCanvas=(()=>{
   const claw=(G,id,r=0,a=1)=>{const t=G.byId[id];if(t){home=G;fx.push({k:'claw',t0:G.t,t:id,x:t.x,y:t.y,z:uz(t),r,life:.28,a,s:t.kind==='boss'?1.35:1.1})}};
   return {list,actor,ground,front,event,cast,strike,claw,keep,still,clear,tile,seal};
 })();
-/* 诅咒跳字。当前目标照常跳，生魂反馈并进同一个数。传到旁边的合成一个小号淡字，不满屏飞 */
-function khWlText(G,t,e,total,compact){
-  const main=t.id===G.player.target;
-  if(main)khNumber(t,e.crit?'crit':'wlTick',total,false,'',G.player.pow,0,false,compact);
-  else khNumber(t,'wlSide',total,false,'',0,0,false,compact);
-}

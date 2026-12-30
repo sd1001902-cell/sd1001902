@@ -259,7 +259,7 @@ function utop(u) {
   return (kind === 'human' ? 74 : 36) * (scale || 1) * khBossSize(u);
 }
 const khFxEnabled = () => typeof khImpactOn !== 'function' || khImpactOn();
-const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1], wlTick:['','#dcc2ff',14,1], wlSide:['','#a893c8',11,1] };
+const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1] };
 const KH_POISON_TEXT='#a4ff56';
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
   // 短时间同类数字合并，毒伤和物理伤害分开，暴击单列，保留第一次的起点和寿命。
@@ -271,7 +271,7 @@ function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, com
   const size=Math.min(36,sz+(lit?2:0)+Math.round(4.5*weight));
   // 多人战斗吃紧时只延长普通跳字的累加窗口，暴击、强化和定时命中保持原节奏。
   const group = compact && !lit && !showAt;
-  const until = kind === 'wlSide' ? .7 : kind === 'wlTick' ? .24 : allyHeal ? (group ? .50 : .38) : kind === 'heal' ? (group ? .34 : .20) : group && kind === 'hit' ? .30 : .14;
+  const until = allyHeal ? (group ? .50 : .38) : kind === 'heal' ? (group ? .34 : .20) : group && kind === 'hit' ? .30 : .14;
   for (let i = a.length-1; i >= 0; i--) {
     const f = a[i];
     if (f.uid !== u.id || f.type !== kind || f.poison!==poison || !!f.boost!==!!lit || f.showAt!==showAt) continue;
@@ -353,7 +353,6 @@ function drainEvents(G) {
   if (G.m7) for (const e of G.ev) mech7Events(G, e);
   if (G.ks) for (const e of G.ev) ksEvents(G, e);      /* 山海秘境的大字和播报（ui/keystone.js） */      /* 第二个团本「天倾墟」的大字和声音（45_mech7.js） */
   for (const e of G.ev) switch (e.k) {
-    case 'fiveShift': fiveShiftView(G, e); break;
     default: mech2Events(G, e); break;      // 第二个副本的事件（在文件末尾）
     case 'khCrossfire': {
       const t=G.byId[e.t];if(!t)break;
@@ -363,16 +362,15 @@ function drainEvents(G) {
     case 'dmg': {
       const t = G.byId[e.t]; if (!t) break;
       const mine = e.s === me, total = e.v + (e.abs || 0);
-      if (e.wl && total > 0) {
-        // 术士：诅咒的小跳另外合并，也不让怪跟着一直抖。异兽溅到旁边的也算小跳
-        if (e.wl.startsWith('order:')) khWlCanvas.strike(G,e,t);
-        if (mine && (e.wl.startsWith('wl_') || t.id !== P.target)) { khWlText(G,t,e,total,compact); if (t !== P) break }
-        else if (!mine && e.wl.startsWith('wl_') && t !== P) break;
-      }
+      if (e.wl?.startsWith('order:') && total > 0) khWlCanvas.strike(G,e,t);
+      // 诅咒的小跳、异兽溅到旁边的，不让怪跟着抖，也不溅火花。跳字和别的职业同一套
+      const soft = !!e.wl && t !== P && (e.wl.startsWith('wl_') || mine && t.id !== P.target);
       if (mine && total > 0) {
-        khNumber(t,e.crit?'crit':'hit',total,false,e.khTint,P.pow,beats?.get(e),e.khPoisonText,compact);
-        if (FX.impact && e.v > 0 && (!e.wl || e.wl.startsWith('order:'))) khContact(G,t,e);
+        // 生魂反馈跟着诅咒同一刻到，并进那一跳里
+        khNumber(t,e.crit?'crit':'hit',total,false,e.wl==='wl_husk'?'':e.khTint,P.pow,beats?.get(e),e.khPoisonText,compact);
+        if (FX.impact && e.v > 0 && !soft && (!e.wl || e.wl.startsWith('order:'))) khContact(G,t,e);
       }
+      if (soft) break;
       if (t === P) {
         if (e.v > 0) khNumber(t,e.av ? 'avoid' : 'loss',e.v);
         else if (e.abs > 0) khNumber(t,'block',e.abs);
@@ -1073,7 +1071,7 @@ function render(G, al) {
       const show = u.combat || u.id === P.target || u.hp < u.hpMax, top = bar.top;
       if (show) { if (u.stun > 0) { c.font = '600 10px ' + FONT; c.fillStyle = '#ffd766'; c.fillText('晕', X + bar.w / 2 + 9, top + 6) } else if (u.reset) { c.font = '10px ' + FONT; c.fillStyle = '#a89f8c'; c.fillText('脱战', X + bar.w / 2 + 14, top + 6) }
         if (u.bc && u.bc.id === 'cast') { const p = u.bc.t / u.bc.dur, ok = u.bc.intr; c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(X - 26, top + 7, 52, 7); c.fillStyle = ok ? '#8a62d8' : '#6a6258'; c.fillRect(X - 25, top + 8, 50 * p, 5); c.font = '600 9px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(u.bc.n, X, top + 23); c.fillStyle = ok ? '#e8dcff' : '#c8c0b0'; c.fillText(u.bc.n, X, top + 23) } }
-      else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; c.font = (u.elite ? '600 ' : '') + '9.5px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.75)'; const s = (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级'; c.strokeText(s, X, top - 5); c.fillStyle = u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd'; c.globalAlpha = .82; c.fillText(s, X, top - 5); c.globalAlpha = 1 }
+      else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; khFoeName(c, (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级', X, top - 5, (u.elite ? '600 ' : '') + '9.5px ' + FONT, u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd', 2.4, 'rgba(0,0,0,.75)', .82) }
     }
     else if (u === P) { if(selfMark)continue; const PL = heroLook(P), r=rs(P), yy = Y - (r.rise||0) - (r.rise?r.seatScale:1) * (FIG.height(PL.B) + FIG.top(PL) * .3 + 12) * Z * FIG_K + Math.sin(t * 4) * 2; /* 自己头顶的金箭头：0.4 换画法后按旧身高算成空的，一直没画出来 */ c.fillStyle = '#ffd766'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - 5.5, yy - 7); c.lineTo(X + 5.5, yy - 7); c.lineTo(X, yy); c.closePath(); c.fill(); c.stroke() }
     else {
@@ -1185,7 +1183,7 @@ function khReleaseMateTiles(){
   khMatePaint.time=-1;khMatePaint.used=khMatePaint.debt=0;
 }
 function khPilotRelease(){
-  khReleaseMateTiles();
+  khReleaseMateTiles();khBeastMotion.release();khFoeNameDrop();
   khPilotScene='';khPilotRetry=0;
   khPilotHeroDrop();khPilotHudDrop();khFieldHudDrop();
   for(const item of khPilotNumbers.values())khPilotFree(item.im);
@@ -1289,7 +1287,7 @@ function khRaidLens(g){
   if(g.kind==='field')return g.zone?'world':'';
   if(g.kind==='arena'||g.kind==='bg')return g.kind;
   if(g.kind!=='dungeon')return '';
-  if(g.five&&!g.raid)return g.ks?'ks':'five';
+  if(g.five&&!g.raid)return g.tk?'ks':'five';
   if(!g.raid||g.ks||g.dgId!=='youdu'&&g.dgId!=='tianqing'&&g.dgId!=='night')return '';
   return khSampleMode(g)||'raid';
 }
