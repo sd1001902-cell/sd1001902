@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="07729a312d72">
+<meta name="kh-ver" content="ddc502c59092">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -134486,18 +134486,21 @@ const Posts=(()=>{
     q.packKey=key;return q.packs=out
   }
   // 精英接了任务才来，做完就走。倒下或走远了，回来还在。
+  // 同一处的小怪没清完，任务精英先不主动扑人。
   function elite(g){
     const jobs=todo(view()).filter(j=>j.k==='boss'),p=g.player;
     for(const e of g.units.filter(e=>e.postJob&&e.alive&&!e.combat))
       if(!jobs.some(j=>j.id===e.postJob)||gap(e,p)>2100)QWild.drop(g,e);
     for(const j of jobs){
-      if(g.units.some(e=>e.postJob===j.id&&e.alive))continue;
-      const home=at(j.at);
+      const home=at(j.at),e0=g.units.find(e=>e.postJob===j.id&&e.alive);
+      const calm=todo(view()).some(o=>o.k==='kill'&&brood(o).some(b=>gap(b.home,home)<700));
+      if(e0){e0.wildPoint.passive=calm;continue}
       if(gap(home,p)>1500)continue;
-      const e=QWild.place(g,{id:home.id,type:j.mob,seq:1,home,end:home,route:[home],range:120,passive:false,lv:j.lv,boss:j});
+      const e=QWild.place(g,{id:home.id,type:j.mob,seq:1,home,end:home,route:[home],range:120,passive:calm,lv:j.lv,boss:j});
       e.postJob=j.id
     }
   }
+  const crowded=(type,p)=>view().jobs.some(j=>j.k==='boss'?j.mob===type:j.k==='kill'&&brood(j).some(b=>gap(b.home,p)<700));
   /* —— 计数 —— */
   function tell(r,name){
     if(!r)return;
@@ -134513,7 +134516,9 @@ const Posts=(()=>{
     if(v.phase!=='work')return null;
     if(!seen.prey)seen.prey=[KhPosts.prey(chap(),CH)||(v.jobs.some(j=>j.k==='dungeon')?null:[])];
     const want=seen.prey[0];
-    return want&&!want.length&&!run?null:want
+    if(!run)return want?.length?want:null;
+    // 照任务走的时候一次只办一件：眼下是采集、探路或找精英，就不去招惹旁边的怪。
+    return want&&v.at.k!=='kill'?[]:want
   }
   /* —— 采集和探路 —— */
   function nodes(j){
@@ -134532,7 +134537,8 @@ const Posts=(()=>{
     tell(KhPosts.hit(chap(),CH,n.job.id))
   }
   /* —— 带路 —— run 记着「正照任务走」：点任务栏、接下任务后开始，推摇杆就停。 */
-  let run=false,wait=0,falls=0;
+  // mine 是带路替玩家锁的那只，和玩家亲手点的分开。
+  let run=false,wait=0,falls=0,mine=0;
   const walk=(...a)=>{if(!QL.nav(...a))run=false};
   const nearest=(all,p)=>all.reduce((a,b)=>!a||gap(b,p)<gap(a,p)?b:a,null);
   const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&j.mobs.includes(e.mob)));
@@ -134583,10 +134589,23 @@ const Posts=(()=>{
     walk(to,j.t,j.k==='pick'?22:30,()=>{})
   }
   // 照任务走的时候接着办下一件。全自动连打怪、回去交差也接着走；别的模式只连着采集和探路。
+  // 数满了、换了下一项，替他锁的那只就松开。不松的话自动战斗要打它、带路要去下一处，人会两头来回跑。
+  function loosen(){
+    const p=G.player;
+    if(!mine)return;
+    if(p.pick!==mine||!G.byId[mine]?.alive){mine=0;return}
+    const v=view();
+    if(v.phase==='work'&&['kill','boss'].includes(v.at.k)&&targets(v.at).some(e=>e.id===mine))return;
+    if(p.target===mine&&!G.byId[mine].combat)p.target=0;
+    p.pick=mine=0
+  }
   function drive(g){
+    loosen();
     if(!run||g.t<wait||g.ridge.road||g.ridge.pick||QL.locked()||g.pdead>0)return;
     wait=g.t+.5;
-    const v=view(),p=g.player;
+    const v=view(),p=g.player,own=g.byId[p.pick];
+    // 玩家亲手点的怪先打完。
+    if(g.auto&&p.pick!==mine&&own?.alive&&own.team===1&&!own.reset&&gap(own,p)<900)return;
     if(v.phase==='turnin')return g.auto?(wait=g.t+1.2,go()):void(run=false);
     if(v.phase!=='work')return void(run=false);
     const j=v.at;
@@ -134596,7 +134615,7 @@ const Posts=(()=>{
       const e=nearest(targets(j),p);
       // 人卡在石角里就别等怪过来，走 go() 脱困。
       const caught=e&&!QGeo.landing(p.x,p.y)&&!QGeo.path(p.x,p.y,e.x,e.y).length;
-      if(e&&!caught&&gap(e,p)<(j.k==='boss'?430:560)){if(j.k==='boss'||e.lv>p.lv+2)p.pick=e.id;return}      // 自动战斗自己不碰精英和高出两级的
+      if(e&&!caught&&gap(e,p)<(j.k==='boss'?430:560)){if(j.k==='boss'||e.lv>p.lv+2)p.pick=mine=e.id;return}      // 自动战斗自己不碰精英和高出两级的
     }else if(j.k==='dungeon')return void(run=false);
     go()
   }
@@ -134610,8 +134629,21 @@ const Posts=(()=>{
     gather(g,dt);
     if(g.tick%6===0)drive(g)
   }
-  // 倒下后先别接着冲。连倒两次就停下，让玩家自己来。
-  function down(){if(++falls>=2){run=false;falls=0}wait=G.t+9}
+  // 倒下后回到当前据点的人身边，那里没有怪。本章做完了就近找一处三百步内没有怪的落脚点。
+  function haven(){
+    const v=view(),p=G.player;
+    if(v.post){const n=at(v.post.npc.at);return QGeo.snap(n.x+52,n.y+44)}
+    const w=G.ridge.wild,foes=[...G.units.filter(e=>e.team===1&&e.alive),...w.posts.map(o=>o.home),...(w.packs||[]).map(o=>o.home)];
+    const open=[...QAll.map(a=>QL.spawn(a.id)),...list(land()).map(o=>at(o.npc.at))].filter(o=>foes.every(e=>gap(e,o)>300));
+    return nearest(open,p)||at(list(land()).at(-1).npc.at)
+  }
+  // 全自动歇好了自己接着去。中间一点进展都没有又连倒三次，就停下让玩家自己来。
+  function down(){
+    mine=0;
+    if(G.auto&&view().phase==='work')run=true;
+    if(++falls>=3){if(run)toast('连倒了三次，换身装备或喊个同伴再来');run=false;falls=0}
+    wait=G.t+5
+  }
   /* —— 画 —— */
   const shown=(x,y)=>x>-60&&x<LW+60&&y>-40&&y<LH+90;
   function floor(c){
@@ -134642,8 +134674,8 @@ const Posts=(()=>{
   for(const k in CHAP)KhPosts.attach(CHAP[k],HOST[k]={
     on:()=>on()&&land()===k,go,near,talk,stop:halt,save:()=>QL.save(),after(){falls=0;QL.status()}
   });
-  return {view,people,keep,packs,elite,kill,hunt,aim,go,halt,near,talk,guide,tick,down,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
-    get run(){return run},leave(){run=false;seen={}}}
+  return {view,people,keep,packs,elite,crowded,kill,hunt,aim,go,halt,near,talk,guide,tick,down,haven,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
+    get run(){return run},leave(){run=false;mine=0;seen={}}}
 })();
 
 ;
@@ -134809,7 +134841,7 @@ const QL=(()=>{
   const pt=smooth(id,x,y);
   G.npcs.push({...pt,id:id+'_'+G.npcs.length,home:id,n,post,face:x<430?0:PI,ph:(x+y)%5,L:mkLook(job,race,FAC.star.races.includes(race)?'star':'seal',0),mark:''});
  }
- // 游荡的精英，倒下二十五分钟后再来。和任务里要打的同名时先让给任务。
+ // 游荡的精英，倒下二十五分钟后再来。眼下这一轮要打同名的、或者怪窝就在旁边时先让开，免得打小怪时一起围上来。
  const patrols=[
    ['s04','baishou',599,166],['s07','wulie',584,154],['s12','fengjun',220,180],
    ['g07','huier',624,245],['g11','e_heyu',1458,256],['g17','leisi',587,214]
@@ -134818,7 +134850,7 @@ const QL=(()=>{
    const now=Date.now(),p=g.player;
    for(const [id,type,x,y] of patrols){
      if(id[0]!==zone())continue;
-     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive&&!e.postJob),asked=Posts.view().jobs.some(j=>j.k==='boss'&&j.mob===type);
+     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive&&!e.postJob),asked=Posts.crowded(type,at);
      if(old){if(!old.combat&&(asked||near(at,p)>2100))QWild.drop(g,old)}
      else if(!asked&&!(state.eliteNext?.[type]>now)&&near(at,p)<1500)enemy(id,type,at)
    }
@@ -134905,7 +134937,7 @@ const QL=(()=>{
    }
    return true
  }
- function down(g){cancel();Posts.down();g.camp=[g.ridge.safe.x,g.ridge.safe.y-70]}
+ function down(g){cancel();Posts.down();const o=Posts.haven();g.camp=[o.x,o.y-70]}
  function begin(g){QWild.begin(g);
   if(g.ridge.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target||g.input.cycle))cancel();
   if(g.auto&&Beast.form&&(g.input.target||g.input.cycle))inputPick(g,g.player,g.input,true);

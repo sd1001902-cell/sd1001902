@@ -160,7 +160,7 @@ const QL=(()=>{
   const pt=smooth(id,x,y);
   G.npcs.push({...pt,id:id+'_'+G.npcs.length,home:id,n,post,face:x<430?0:PI,ph:(x+y)%5,L:mkLook(job,race,FAC.star.races.includes(race)?'star':'seal',0),mark:''});
  }
- // 游荡的精英，倒下二十五分钟后再来。和任务里要打的同名时先让给任务。
+ // 游荡的精英，倒下二十五分钟后再来。眼下这一轮要打同名的、或者怪窝就在旁边时先让开，免得打小怪时一起围上来。
  const patrols=[
    ['s04','baishou',599,166],['s07','wulie',584,154],['s12','fengjun',220,180],
    ['g07','huier',624,245],['g11','e_heyu',1458,256],['g17','leisi',587,214]
@@ -169,7 +169,7 @@ const QL=(()=>{
    const now=Date.now(),p=g.player;
    for(const [id,type,x,y] of patrols){
      if(id[0]!==zone())continue;
-     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive&&!e.postJob),asked=Posts.view().jobs.some(j=>j.k==='boss'&&j.mob===type);
+     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive&&!e.postJob),asked=Posts.crowded(type,at);
      if(old){if(!old.combat&&(asked||near(at,p)>2100))QWild.drop(g,old)}
      else if(!asked&&!(state.eliteNext?.[type]>now)&&near(at,p)<1500)enemy(id,type,at)
    }
@@ -256,7 +256,7 @@ const QL=(()=>{
    }
    return true
  }
- function down(g){cancel();Posts.down();g.camp=[g.ridge.safe.x,g.ridge.safe.y-70]}
+ function down(g){cancel();Posts.down();const o=Posts.haven();g.camp=[o.x,o.y-70]}
  function begin(g){QWild.begin(g);
   if(g.ridge.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target||g.input.cycle))cancel();
   if(g.auto&&Beast.form&&(g.input.target||g.input.cycle))inputPick(g,g.player,g.input,true);
