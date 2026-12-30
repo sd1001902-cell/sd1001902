@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`de5c1650`](https://github.com/sd1001902-cell/sd1001902/commit/de5c16504c2845508be837bf10ee854c8f93059b)。05 入口最近改动 [`de5c1650`](https://github.com/sd1001902-cell/sd1001902/commit/de5c16504c2845508be837bf10ee854c8f93059b)，文件哈希 `49c59674b791afe59f799311191e2b5568318312`。
+最近游戏提交 2026-12-30 · [`52f4bb19`](https://github.com/sd1001902-cell/sd1001902/commit/52f4bb196939307440061a0f7fb3223c77483359)。05 入口最近改动 [`52f4bb19`](https://github.com/sd1001902-cell/sd1001902/commit/52f4bb196939307440061a0f7fb3223c77483359)，文件哈希 `e870af88e4a8c4b7517971084c01f9874efff2b5`。
 
-05 源码共 731 个文件（含图片），按目录列出数量。
+05 源码共 776 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 334](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 58](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 53](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 377](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 58](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 9](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 54](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 与按角色签发的定向码并存，只存摘要，每份存档限领一次，领取和回滚共用一套
+本次设计记录 · 黑框纯文字的窗口全部换掉；确认和提示左边一幅画、右边旧纸写事，列表、结算、手记用乌木框并配首领、装备、人物和副本实景；规则、数值、存档和按钮作用不变
 <!-- /kh:auto -->
 
 ## 2026-12-30 · 全游戏小窗换新样子
