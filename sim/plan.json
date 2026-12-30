@@ -1,6 +1,6 @@
 {
-"title": "全面测试 code-rr,raidmap-z5,code-wr,field1-p1c,field3-e3",
-"shards": 3,
+"title": "全面测试 hero-7,level2-ev2,level1-n1",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,216 +8,206 @@
 },
 "tasks": [
 {
-"name": "code-rr__no",
+"name": "hero-7__roll",
 "kind": "py",
-"file": "code-rr/tour2.py",
+"file": "hero-7/j_dash.py",
 "args": [
-"rr",
-"{\"kill\":1}"
+"hunter",
+"h_roll",
+"170"
 ],
-"sec": 120,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "code-rr"
+"KH_JOB": "hero-7"
 }
 },
 {
-"name": "code-rr__yes",
+"name": "hero-7__blink",
 "kind": "py",
-"file": "code-rr/tour2.py",
+"file": "hero-7/j_dash.py",
 "args": [
-"rr",
-"{\"kill\":0}"
+"mage",
+"m_blink",
+"400"
 ],
-"sec": 120,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "code-rr"
+"KH_JOB": "hero-7"
 }
 },
 {
-"name": "raidmap-z5__ferry",
+"name": "hero-7__charge",
 "kind": "py",
-"file": "raidmap-z5/late3.py",
+"file": "hero-7/j_dash.py",
 "args": [
-"ferry"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z5"
-}
-},
-{
-"name": "raidmap-z5__tank_w",
-"kind": "py",
-"file": "raidmap-z5/late3.py",
-"args": [
-"tank",
 "warrior",
-"0"
+"w_charge",
+"260"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-7"
+}
+},
+{
+"name": "hero-7__step",
+"kind": "py",
+"file": "hero-7/j_dash.py",
+"args": [
+"rogue",
+"r_step",
+"240"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-7"
+}
+},
+{
+"name": "level2-ev2__beast",
+"kind": "py",
+"file": "level2-ev2/ev2.py",
+"args": [
+"beast"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev2"
+}
+},
+{
+"name": "level2-ev2__pages",
+"kind": "py",
+"file": "level2-ev2/ev2.py",
+"args": [
+"pages"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev2"
+}
+},
+{
+"name": "level2-ev2__fly",
+"kind": "py",
+"file": "level2-ev2/ev2.py",
+"args": [
+"fly"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev2"
+}
+},
+{
+"name": "level2-ev2__lvup",
+"kind": "py",
+"file": "level2-ev2/ev2.py",
+"args": [
+"lvup"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev2"
+}
+},
+{
+"name": "level2-ev2__names",
+"kind": "py",
+"file": "level2-ev2/ev2.py",
+"args": [
+"names"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev2"
+}
+},
+{
+"name": "level1-n1__name",
+"kind": "py",
+"file": "level1-n1/n1.py",
+"args": [
+"name"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-n1"
+}
+},
+{
+"name": "level1-n1__seam",
+"kind": "py",
+"file": "level1-n1/n1.py",
+"args": [
+"seam"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-n1"
+}
+},
+{
+"name": "level1-n1__seam3",
+"kind": "py",
+"file": "level1-n1/n1.py",
+"args": [
+"seam3"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-n1"
+}
+},
+{
+"name": "level1-n1__npc",
+"kind": "py",
+"file": "level1-n1/n1.py",
+"args": [
+"npc"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-n1"
+}
+},
+{
+"name": "level1-n1__lvl",
+"kind": "py",
+"file": "level1-n1/n1.py",
+"args": [
+"lvl"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-z5"
+"KH_JOB": "level1-n1"
 }
 },
 {
-"name": "raidmap-z5__tank_p",
+"name": "level1-n1__qing",
 "kind": "py",
-"file": "raidmap-z5/late3.py",
+"file": "level1-n1/n1.py",
 "args": [
-"tank",
-"paladin",
-"0"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z5"
-}
-},
-{
-"name": "code-wr__wr",
-"kind": "cmd",
-"file": "../../../../../js/q_code-wr_h.cjs",
-"args": [
-"writes.js",
-"--html=index.html"
-],
-"sec": 150,
-"ver": "n"
-},
-{
-"name": "field1-p1c__pine2",
-"kind": "py",
-"file": "field1-p1c/port.py",
-"args": [
-"pine",
-"2",
-"4"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-p1c"
-}
-},
-{
-"name": "field1-p1c__peach1",
-"kind": "py",
-"file": "field1-p1c/port.py",
-"args": [
-"peach",
-"1",
-"3"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-p1c"
-}
-},
-{
-"name": "field1-p1c__bell1",
-"kind": "py",
-"file": "field1-p1c/port.py",
-"args": [
-"bell",
-"1",
-"4"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-p1c"
-}
-},
-{
-"name": "field1-p1c__sun0",
-"kind": "py",
-"file": "field1-p1c/port.py",
-"args": [
-"sun",
-"0",
-"4"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-p1c"
-}
-},
-{
-"name": "field1-p1c__sun3",
-"kind": "py",
-"file": "field1-p1c/port.py",
-"args": [
-"sun",
-"3",
-"4"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-p1c"
-}
-},
-{
-"name": "field1-p1c__waste2",
-"kind": "py",
-"file": "field1-p1c/port.py",
-"args": [
-"waste",
-"2",
-"3"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-p1c"
-}
-},
-{
-"name": "field1-p1c__hollowo2",
-"kind": "py",
-"file": "field1-p1c/port.py",
-"args": [
-"hollow+",
-"2",
-"3"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-p1c"
-}
-},
-{
-"name": "field3-e3__slow",
-"kind": "py",
-"file": "field3-e3/env.py",
-"args": [
-"slow"
+"qing"
 ],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-e3"
-}
-},
-{
-"name": "field3-e3__miss",
-"kind": "py",
-"file": "field3-e3/env.py",
-"args": [
-"miss"
-],
-"sec": 140,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-e3"
+"KH_JOB": "level1-n1"
 }
 }
 ]
