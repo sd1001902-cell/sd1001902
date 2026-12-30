@@ -26,7 +26,7 @@ run(()=>{
         const lines=()=>{const L=KhPosts.lines(chap,ch);assert(L.length>=1&&L.length<=4,tag);for(const r of L)clean(r.txt,tag);return L};
         assert.equal(lines().length,2);
         // 没接的不算
-        for(const j of jobs)assert.equal(j.k==='kill'?KhPosts.kill(chap,ch,j.mobs[0]):KhPosts.hit(chap,ch,j.id),null,tag+' 没接也计数');
+        for(const j of jobs)assert.equal(j.k==='kill'?KhPosts.kill(chap,ch,j.mobs[0],j.trip):KhPosts.hit(chap,ch,j.id),null,tag+' 没接也计数');
         assert.equal(KhPosts.turnin(chap,ch),null);
         assert.equal(KhPosts.accept(chap,ch),true);assert.equal(KhPosts.accept(chap,ch),false);assert.equal(KhPosts.mark(view()),'…');
         assert.equal(KhPosts.kill(chap,ch,'没有的怪'),null);assert.equal(KhPosts.hit(chap,ch,'没有的任务'),null);
@@ -35,11 +35,14 @@ run(()=>{
           const need=j.k==='look'||j.k==='boss'?1:j.n;assert(need>0&&j.at||j.k==='pick'||j.k==='dungeon'||j.packs?.length,tag+' '+j.id);
           if(j.k==='kill'){
             assert(j.mobs.every(m=>MOB[m]&&!MOB[m].boss),j.id+' 怪名');
-            assert(KhPosts.focus(chap,ch,j.id));assert.deepEqual([...KhPosts.prey(chap,ch)].sort(),[...j.mobs].sort(),j.id+' 自动战斗挑的怪');
+            assert(KhPosts.focus(chap,ch,j.id));const pr=KhPosts.prey(chap,ch);
+            // 特色地方的怪：人没到那里、没变身，自动战斗不去找，打死也不算
+            if(j.trip){assert(!pr?.some(m=>j.mobs.includes(m))||jobs.some(o=>!o.trip&&o.k==='kill'),j.id+' 没到地方就去打');if(!jobs.some(o=>!o.trip&&o.k==='kill'&&j.mobs.some(m=>o.mobs.includes(m))))assert.equal(KhPosts.kill(chap,ch,j.mobs[0]),null,j.id+' 没到地方也算')}
+            else assert.deepEqual([...pr].sort(),[...j.mobs].sort(),j.id+' 自动战斗挑的怪');
           }
           if(j.k==='boss')assert(MOB[j.mob],j.id);
           for(let q=1;q<=need;q++){
-            const r=j.k==='kill'?KhPosts.kill(chap,ch,j.mobs[q%j.mobs.length]):KhPosts.hit(chap,ch,j.id);
+            const r=j.k==='kill'?KhPosts.kill(chap,ch,j.mobs[q%j.mobs.length],j.trip):KhPosts.hit(chap,ch,j.id);
             assert(r&&r.job.id===j.id,j.id+' 第 '+q+' 下没算');assert.equal(r.have,q);assert.equal(r.need,need);
             assert.equal(r.full,q===need);assert.equal(!!r.all,q===need&&k===jobs.length-1);
           }
@@ -51,7 +54,7 @@ run(()=>{
         }
         const v=view(),due=KhPosts.prize(v,ch);assert.equal(v.phase,'turnin');assert.equal(KhPosts.mark(v),'?');
         assert(Number.isInteger(due.xp)&&due.xp>=0&&Number.isInteger(due.gold)&&due.gold>=0,tag);
-        if(wave.gift?.gear){assert(ITEM[due.item]&&mayEquip(ch,ITEM[due.item]),tag+' '+cls+' 的奖励穿不上 '+due.item);gifts++}
+        if(wave.gift?.gear){const it=ITEM[due.item];assert(it&&(mayEquip(ch,it)||canUse(cls,it)&&it.lv<=v.post.lv[1]),tag+' '+cls+' 的奖励穿不上 '+due.item);gifts++}
         const r=KhPosts.turnin(chap,ch);
         assert.deepEqual([r.xp,r.gold,r.pot,r.item],[due.xp,due.gold,due.pot,due.item]);
         assert.equal(KhPosts.turnin(chap,ch),null,tag+' 交了两次');

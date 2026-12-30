@@ -77,7 +77,7 @@ async function play(data,opt){
     const v=KhPosts.view(chap,CH);if(v.phase!=='work'||spot!==v.at.id||(wait+=TICK)<{kill:6,boss:25,pick:4,look:1}[v.at.k])return;
     wait=0;const j=v.at,lv=j.lv||v.post.lv[0];
     if(j.k==='kill'||j.k==='boss'){kills++;if(gainKillXp(CH,fieldKillXp({lv,elite:j.k==='boss'},CH.lv)).up)eachSkillBar(CH,lvLearn)}
-    if(j.k==='kill')KhPosts.kill(chap,CH,j.mobs[0]);else KhPosts.hit(chap,CH,j.id)
+    if(j.k==='kill')KhPosts.kill(chap,CH,j.mobs[0],j.trip);else KhPosts.hit(chap,CH,j.id)
   }
   const host=()=>fake?stub:KhPosts.here();
 
