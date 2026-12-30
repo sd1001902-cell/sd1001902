@@ -115,12 +115,8 @@
   #khMarket .mkKinds{display:flex;align-items:stretch;gap:1px;border-bottom:1px solid #92734377;background:#251f19}
   #khMarket .mkKinds button{flex:auto;white-space:nowrap;color:#d3c4ab;min-height:32px;font-size:14px;padding:2px 3px}
   #khMarket .mkKinds button[aria-pressed=true]{box-shadow:inset 0 -2px #f4c677;background:linear-gradient(#a67c3108,#b98b4338);color:#ffe1a0;font-weight:bold}
-  #khMarket .mkJump{width:25px;position:relative;display:grid;place-items:center;font-size:13px;color:#d5b377;border-left:1px solid #b3936333}
-  #khMarket .mkJump select{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0}
-  #khMarket .mkJump:focus-within{outline:1px solid #d5b377}
   #khMarket.khGE aside:has(.geSheet) .gePiece{margin:0}
   #khMarket.khGE .mkFilters{padding:4px 7px}
-  #khMarket.khGE .mkTools+.mkTools{margin-top:3px}
   #khMarket.khGE .mkLot:not([data-piece]) .mkEnd .geMoney i{display:none}
   #khMarket.khGE .tab .kaGlyph{display:inline-block}
   #khMarket.khGE .tab{gap:5px}

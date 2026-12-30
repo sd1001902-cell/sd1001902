@@ -443,6 +443,11 @@ async function browserCheck(dir){
       await tap('[data-kheco="market"]');
       await page.locator('#khMarket .mkLot').first().waitFor();
       await page.waitForTimeout(200);
+      const pick=async(k,v)=>{
+        await act('filter');
+        await tap('[data-pick="'+k+'"][data-value="'+v+'"]');
+        await act('apply')
+      };
       const shot=k=>page.screenshot({path:path.join(dir,zone+'-'+k+'.png')});
       await shot('browse');
       const overflows=()=>page.locator('#khMarket').evaluate(root=>
@@ -451,17 +456,17 @@ async function browserCheck(dir){
       check.deepEqual(await overflows(),[]);
       const sheet=await page.evaluate(()=>testMarket.sheet());
       if(sheet){
-        await page.selectOption('[data-filter=skill]','made');
+        await tap('[data-kind=made]');
         check(!(await page.locator('#mkRows').textContent()).includes('图纸'));
-        await page.selectOption('[data-filter=skill]','plan');
+        await tap('[data-kind=plan]');
         check((await page.locator('.mkLot').allTextContents()).every(s=>s.includes('图纸')));
         await shot('plans');check.deepEqual(await overflows(),[]);
-        await page.selectOption('[data-filter=tier]','2');
+        await pick('tier','2');
         check((await page.locator('#mkRows').textContent()).includes(sheet.name));
         check((await page.locator('.mkLot').allTextContents()).every(s=>s.includes('中级')));
-        await page.selectOption('[data-filter=tier]','');
+        await pick('tier','2');
       }
-      await page.selectOption('[data-filter=skill]','mine');
+      await tap('[data-kind=raw]');await pick('job','mine');
       check((await page.locator('#mkRows').textContent()).includes('矿')||!(await page.locator('.mkLot').count()));
       await tap('[data-tab=sell]');await page.fill('[data-field=qty]','3');
       await page.fill('[data-field=start]','40');await page.fill('[data-field=buy]','90');
@@ -506,7 +511,7 @@ async function browserCheck(dir){
         await shot('plans-sell');check.deepEqual(await overflows(),[]);
         await act('sell');check.equal(await quantity(),0);
         await act('cancel');check.equal(await quantity(),1);
-        await tap('[data-tab=sell]');await page.selectOption('[data-filter=skill]','plan');
+        await tap('[data-tab=sell]');await tap('[data-kind=plan]');
         check.equal(await page.locator('.mkLot').count(),1);
         await tap('[data-tab=log]');check((await page.locator('.mkLedger').textContent()).includes(sheet.name));
         await act('back');await fromPanel('back');

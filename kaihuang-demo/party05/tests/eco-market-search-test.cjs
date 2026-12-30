@@ -17,30 +17,33 @@ async function suite(){
   const root=$('#khMarket'),all=root.querySelectorAll.bind(root),one=root.querySelector.bind(root);
   root.querySelector=k=>{
     const el=one(k);
+    if(k==='[data-act=filter]'){el.setAttribute=()=>{};el.focus=()=>{}}
+    if(k==='.mkShade')el.querySelector('[data-act=dismiss]').focus=()=>{};
     if(k==='#mkQuery')el.addEventListener=(type,fn)=>{el['on'+type]=fn};
     return el
   };
-  let buttons=[],filters=[];
+  let buttons=[];
   root.querySelectorAll=q=>{
-    if(q==='[data-filter]'){
-      filters=Array.from(root.innerHTML.matchAll(/data-filter="(\w+)"/g),([,filter])=>{
-        const e=document.createElement('select');e.dataset.filter=filter;return e
-      });
-      return filters
-    }
-    if(q==='button'){
-      buttons=Array.from(root.innerHTML.matchAll(/<button[^>]*?data-(tab|act)="(\w+)"/g),([,k,v])=>{
-        const b=document.createElement('button');b.dataset[k]=v;return b
-      });
-      return buttons
-    }
-    return all(q)
+    if(q!=='button')return all(q);
+    buttons=Array.from(root.innerHTML.matchAll(/<button\b([^>]*)>/g),([,attrs])=>{
+      const b=document.createElement('button');
+      for(const [,k,v] of attrs.matchAll(/data-(act|kind|tab|pick|value)="(\w*)"/g))b.dataset[k]=v;
+      b.closest=()=>b.dataset.pick||['dismiss','apply','resetPicker'].includes(b.dataset.act);
+      return b
+    });
+    return buttons
   };
   const tap=(k,v)=>buttons.find(b=>b.dataset[k]===v).onclick();
-  const choose=(k,v)=>{const f=filters.find(e=>e.dataset.filter===k);assert(f,k);f.value=v;f.onchange()};
+  const choose=(k,v)=>{
+    if(k==='skill')return tap('kind',v);
+    tap('act','filter');
+    const b=buttons.find(b=>b.dataset.pick===k&&b.dataset.value===v);
+    assert(b,k+' '+v);b.onclick();tap('act','apply')
+  };
   const input=()=>root.querySelector('#mkQuery');
   const type=v=>{const el=input();el.value=v;el.oninput({});return root.querySelector('#mkRows').innerHTML};
   m.open(()=>{});assert.match(root.innerHTML,/搜索商品名称/);
+  assert.doesNotMatch(root.innerHTML,/<select|<option/);
   const raw=khReadDisk();tap('tab','sell');
   const q=input();q.focus=()=>{};q.oncompositionstart();q.value='kuang';q.oninput({isComposing:true});
   assert.equal(root.querySelector('#mkRows').innerHTML,'');
@@ -60,7 +63,7 @@ async function suite(){
     choose('legacy','old');assert.doesNotMatch(root.innerHTML,/青铁箍图纸/);
   }
   tap('act','clear');assert.match(root.innerHTML,/铜矿石/);
-  tap('tab','browse');choose('sort','unit');choose('skill','mine');
+  tap('tab','browse');choose('sort','unit');choose('skill','raw');choose('job','mine');
   type('空货架');tap('tab','mine');assert.doesNotMatch(root.innerHTML,/mkQuery|没有匹配/);
   tap('tab','log');assert.doesNotMatch(root.innerHTML,/mkQuery/);
   assert.equal(khReadDisk(),raw);

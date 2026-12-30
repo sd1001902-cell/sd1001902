@@ -18,12 +18,7 @@
   #khMarket .mkBody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:0;flex:1}
   #khMarket .mkList{display:flex;min-width:0;min-height:0;flex-direction:column;background:#0c0d0d88}
   #khMarket .mkFilters{padding:6px 9px;border-bottom:1px solid #655137;background:#32271c7a}
-  #khMarket select{font:inherit;min-height:30px;background:var(--ka-wood);border:1px solid var(--ka-line);border-radius:4px;color:#efdcaf;padding:3px 6px;min-width:0;box-shadow:var(--ka-rim)}
-  #khMarket option{background:#261e17}
   #khMarket .mkTools{display:flex;align-items:center;gap:5px}
-  #khMarket .mkTools+.mkTools{margin-top:5px}
-  #khMarket .mkTools select{flex:1;width:0}
-  #khMarket .mkTools [data-filter=sort]{flex:0 0 111px}
   #khMarket .mkFilters [data-act=clear]{min-height:32px;color:#ffdb97}
   #khMarket .mkSearch{position:relative;flex:1;min-width:0}
   #khMarket .mkSearch:before,#khMarket .mkSearch:after{content:"";position:absolute;pointer-events:none}
@@ -33,11 +28,47 @@
   #khMarket #mkQuery::placeholder{color:#d4c09e}
   #khMarket [data-act=erase]{position:absolute;right:0;top:0;width:32px;height:32px;font:20px/1 var(--serif);color:#ffda93}
   #khMarket [data-act=erase][hidden]{display:none}
-  #khMarket select:has(option:checked:not([value=""])){border-color:#83b6a7;color:#bcf5df;background:var(--ka-mark)}
+  #khMarket{position:relative}
+  #khMarket .mkTools .mkFilterBtn{display:flex;align-items:center;gap:5px;padding-inline:12px;min-height:34px;color:#ffe2a1}
+  #khMarket .mkFilterBtn:has(b){background:var(--ka-mark);border-color:#7ab09d;color:#cdffe7}
+  #khMarket .mkFilterBtn b{min-width:18px;padding:0 3px;background:#d1e5c5;color:#1a392e;border-radius:10px;font-size:12px}
+  #khMarket .mkSummary{padding:4px 2px 0;text-align:left;color:#a4e9cd;font-size:13px;line-height:1.5}
+  #khMarket .mkShade{position:absolute;inset:0;display:grid;place-items:center;background:#070907bc;z-index:8}
+  #khMarket .mkShade[hidden]{display:none}
+  #khMarket .mkPicker{width:min(94%,574px);max-height:96%;display:flex;flex-direction:column;border:1px solid #b68b52;border-radius:7px;
+    background:radial-gradient(ellipse at top,#362d23,#191715 87%);box-shadow:0 10px 40px #000d,inset 0 0 0 3px #1a1511,inset 0 0 0 4px #84664078;overflow:hidden}
+  #khMarket .mkHeading{display:flex;align-items:center;gap:8px;color:#ffe1a0;padding:3px 6px 3px 17px;border-bottom:1px solid #7c603e;
+    font:bold 18px var(--serif);letter-spacing:2px;background:var(--ka-silk),linear-gradient(105deg,#65442c,#2c231b 64%)}
+  #khMarket .mkHeading span{font:14px var(--serif);color:#ddc9a3;letter-spacing:0;border-left:1px solid #c9a86d82;padding-left:10px}
+  #khMarket .mkHeading button{margin-left:auto;color:#e8cfaa;width:44px;height:36px;font:26px/1 var(--serif)}
+  #khMarket .mkFields{padding:7px 17px 8px;min-height:0}
+  #khMarket .mkGroup{display:flex;gap:10px;align-items:center;padding:5px 0}
+  #khMarket .mkGroup+.mkGroup{border-top:1px solid #b8915133}
+  #khMarket .mkGroup strong{font:600 15px var(--serif);color:#edcb8c;letter-spacing:2px;white-space:nowrap}
+  #khMarket .mkGroup>div{flex:1;display:grid;gap:5px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+  #khMarket .mkGroup button{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+    border-radius:4px;color:#f0dfc6;background:linear-gradient(#393128,#29241f);border:1px solid #6f5c45;min-height:36px;
+    font:15px/1.25 var(--serif);padding:2px}
+  #khMarket .mkGroup button i{width:9px;height:9px;border-radius:2px;box-shadow:0 0 0 1px #ffefc766;transform:rotate(45deg)}
+  #khMarket .mkGroup button[aria-pressed=true]{background:linear-gradient(#30564b,#1b3d35);border-color:#8ac3a7;color:#d2ffec;font-weight:bold}
+  #khMarket .mkGroup button[aria-pressed=true]:after{content:"";position:absolute;bottom:2px;right:2px;
+    border:4px solid transparent;border-bottom-color:#fedb95;border-right-color:#fedb95}
+  #khMarket .mkConfirm{border-top:1px solid #785d3a;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 16px 11px;background:#130e0b55}
+  #khMarket .mkConfirm button{min-height:38px;min-width:105px}
+  #khMarket .mkConfirm .big{min-width:150px}
+  #khMarket .mkFields button,#khMarket .mkLot,#khMarket .scroll{touch-action:pan-x pan-y;-webkit-touch-callout:none}
+  #khMarket .mkLot>*{pointer-events:none}
+  @container market (max-width:620px){
+    #khMarket .mkTools .mkFilterBtn{padding-inline:7px;gap:3px}
+    #khMarket .mkFields{padding-inline:12px}
+    #khMarket .mkGroup button{font-size:14px}
+    #khMarket .mkGroup>div{gap:4px}
+    #khMarket .mkGroup{gap:6px}
+  }
   #khMarket .mkFilters.mkLine b{flex:1;overflow-wrap:anywhere}
   #khMarket .mkFilters.mkLine button{flex:none}
-  #khMarket .scroll{overscroll-behavior:contain;scrollbar-color:#8c7048 #15130f;scrollbar-width:thin;touch-action:pan-y}
-  #khMarket .mkLot{width:100%;padding:7px 11px;border-bottom:1px solid #946e3e47;text-align:left;line-height:1.45;touch-action:pan-y}
+  #khMarket .scroll{overscroll-behavior:contain;scrollbar-color:#8c7048 #15130f;scrollbar-width:thin}
+  #khMarket .mkLot{width:100%;padding:7px 11px;border-bottom:1px solid #946e3e47;text-align:left;line-height:1.45}
   #khMarket :is(.mkLot,.mkLedger>div):nth-child(even){background-color:#ffda9c08}
   #khMarket .mkLot[aria-pressed=true]{background:linear-gradient(100deg,#28504a,#192e2a 83%);border-color:#769980;box-shadow:inset 3px 0 #ffd884,inset 0 1px #8acab060}
   #khMarket .mkLot:active{background:#47341f}
@@ -89,10 +120,7 @@
     #khMarket .tab .kaGlyph{width:17px}
     #khMarket .mkBody{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
     #khMarket .mkFilters{gap:4px;padding:5px}
-    #khMarket .mkFilters select{padding:3px}
     #khMarket .mkTools{gap:3px}
-    #khMarket .mkTools [data-filter=sort]{flex-basis:96px}
-    #khMarket .mkTools select{font-size:12px;padding-inline:2px}
     #khMarket #mkQuery{font-size:13px;padding-inline:28px}
     #khMarket .mkFilters [data-act=clear]{padding-inline:6px}
     #khMarket .btn,#khMarket .big{padding:4px 8px;letter-spacing:0}

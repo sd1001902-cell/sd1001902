@@ -1,3 +1,4 @@
+/* @include economy/market/controls.js */
   const skills={mine:'矿石',herb:'草药',skin:'皮料',wood:'木材',fish:'鱼获'};
   const category=item=>isPlan(item)?(skills[item.job]||item.job)+' · 图纸':
     item.job?item.job+' · '+(item.part?'半成品':'成品'):skills[item.skill];
@@ -62,28 +63,76 @@
     const field=(key,label,value)=>'<label>'+label+'<input data-field="'+key+'" inputmode="numeric" maxlength="6" value="'+value+'"></label>';
     const input=k=>root.querySelector('[data-field="'+k+'"]');
     const read=k=>/^[0-9]{1,6}$/.test(input(k).value)?Number(input(k).value):0;
-    function filter(key,label,opts,shortcuts=''){
-      return '<select aria-label="'+label+'" data-filter="'+key+'">'+Object.entries(opts).map(([k,title])=>
-        '<option value="'+k+'"'+(query[key]===k?' selected':'')+'>'+title+'</option>').join('')+shortcuts+'</select>';
-    }
+    const funnel='<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>';
+    const types={'':'全部',...(gearService()?{gear:'装备'}:{}),raw:'原料',part:'半成品',made:'成品',...(plans.length?{plan:'图纸'}:{})};
+    const tiers={1:'初级',2:'中级',3:'高级',4:'特级'};
+    const editions={old:'旧物',new:'现行'};
+    const sorts={'':'即将结束',unit:'一口价单价低',bid:'竞价总价低'};
+    let draft=null;
     function filters(){
       if(target)return '<div class="mkFilters mkLine"><b>'+titleOf(target)+'</b>'+button('clear','全部商品')+'</div>';
-      // 保留按矿石、鱼获等直接查原料的快捷项，选中后展开为两个可分别修改的条件。
-      const shortcuts='<optgroup label="原材料直达">'+Object.entries(raw).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</optgroup>';
-      const types={'':'全部',...(gearService()?{gear:'装备'}:{}),raw:'原料',part:'半成品',made:'成品',...(plans.length?{plan:'图纸'}:{})};
       const kinds='<div class="mkKinds">'+Object.entries(types).map(([k,v])=>
-        '<button type="button" data-kind="'+k+'" aria-pressed="'+(k===query.skill)+'">'+v+'</button>').join('')+
-        '<label class="mkJump">▾'+filter('skill','商品类型与原料直达',types,shortcuts)+'</label></div>';
-      const extra=query.skill==='gear'?filter('slot','装备部位',{'':'全部部位',...SLOT_N})+
-        filter('grade','装备品质',{'':'全部品质',...QN}):filter('job','职业或原料分类',{'':'全部分类',...jobs})+
-        filter('tier','品阶',{'':'全部品阶',1:'初级',2:'中级',3:'高级',4:'特级'})+
-        (hasOld?filter('legacy','新旧物品',{'':'新旧不限',old:'旧物',new:'非旧物'}):'');
+        '<button type="button" data-kind="'+k+'" aria-pressed="'+(k===query.skill)+'">'+v+'</button>').join('')+'</div>';
+      const parts=[raw[query.job]||jobs[query.job],tiers[query.tier],editions[query.legacy],SLOT_N[query.slot],QN[query.grade],
+        tab==='browse'&&query.sort&&sorts[query.sort]].filter(Boolean);
       return kinds+'<div class="mkFilters"><div class="mkTools"><div class="mkSearch">'+
         '<input id="mkQuery" type="text" aria-label="搜索商品名称" placeholder="搜索商品名称" autocomplete="off" enterkeyhint="search" maxlength="48">'+
         '<button type="button" data-act="erase" aria-label="清空关键词">×</button></div>'+
-        (tab==='browse'?filter('sort','排序',{'':'即将结束',unit:'一口单价低',...(query.skill==='gear'?{}:{bid:'竞价总价低'})}):'')+
-        button('clear','重置')+'</div><div class="mkTools">'+
-        extra+'</div></div>';
+        '<button type="button" class="btn mkFilterBtn" data-act="filter" aria-haspopup="dialog" aria-expanded="false">'+
+        funnel+'筛选'+(parts.length?'<b>'+parts.length+'</b>':'')+'</button>'+button('clear','重置')+'</div>'+
+        (parts.length?'<button type="button" class="mkSummary" data-act="summary">'+parts.join(' · ')+'</button>':'')+'</div>';
+    }
+    function picker(){
+      const gear=query.skill==='gear',material=query.skill==='raw';
+      const line=(key,title,options,cols=Object.keys(options).length)=>'<div class="mkGroup"><strong>'+title+
+        '</strong><div role="group" aria-label="'+title+'" style="--cols:'+cols+'">'+Object.entries(options).map(([v,label])=>
+        '<button type="button" data-pick="'+key+'" data-value="'+v+'" aria-pressed="'+(query[key]===v)+'">'+
+          (key==='grade'?'<i style="background:'+QCOL[v]+'"></i>':'')+label+'</button>').join('')+'</div></div>';
+      let fields='';
+      if(gear){
+        fields=line('slot','部位',SLOT_N,7)+line('grade','品质',QN)
+      }else{
+        if(!query.skill||material)fields+=line('job','原料',raw);
+        if(!material)fields+=line('job','生产',Object.fromEntries(Object.entries(jobs).filter(([k])=>!Object.hasOwn(raw,k))));
+        fields+=line('tier','品阶',tiers);
+        if(hasOld&&(!material||query.legacy))fields+=line('legacy','版本',{'':'不限',...editions});
+      }
+      if(tab==='browse')fields+=line('sort','排序',gear?{'':sorts[''],unit:sorts.unit}:sorts);
+      return '<div class="mkShade" hidden><div class="mkPicker" role="dialog" aria-modal="true" aria-label="筛选商品">'+
+        '<div class="mkHeading">'+funnel+'筛选商品<span>'+types[query.skill]+'</span>'+
+        '<button type="button" data-act="dismiss" aria-label="取消筛选">×</button></div>'+
+        '<div class="mkFields scroll">'+fields+'</div><div class="mkConfirm">'+button('resetPicker','重置条件')+
+        '<small>再点一次取消选择</small>'+button('apply','查看结果',true)+'</div></div></div>';
+    }
+    // 草稿只用于预览数量。取消不改变搜索、选择或滚动位置，应用后才换商品。
+    function editFilter(act,b,count){
+      const mask=root.querySelector('.mkShade'),trigger=root.querySelector('[data-act=filter]');
+      if(act==='filter'||act==='summary'){
+        draft={...query};mask.hidden=false;trigger.setAttribute('aria-expanded','true');
+        for(const el of root.children)if(el!==mask)el.inert=true;
+        mask.onclick=e=>{if(e.target===mask)editFilter('dismiss')};
+        mask.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();editFilter('dismiss')}};
+        mask.querySelector('[data-act=dismiss]').focus({preventScroll:true});
+        mask.querySelector('.mkFields').scrollTop=0
+      }
+      if(!draft)return;
+      if(act==='dismiss'||act==='apply'){
+        const next=draft;draft=null;mask.hidden=true;
+        for(const el of root.children)if(el!==mask)el.inert=false;
+        trigger.setAttribute('aria-expanded','false');
+        if(act==='apply'){
+          query=next;narrow()
+        }
+        root.querySelector('[data-act=filter]').focus({preventScroll:true});return
+      }
+      if(act==='resetPicker')draft={...blank(),skill:query.skill,text:query.text};
+      if(b?.dataset.pick){
+        const {pick,value}=b.dataset;
+        draft[pick]=draft[pick]===value?'':value
+      }
+      for(const opt of mask.querySelectorAll('[data-pick]'))
+        opt.setAttribute('aria-pressed',String(draft[opt.dataset.pick]===opt.dataset.value));
+      mask.querySelector('[data-act=apply]').textContent='查看结果 · '+count(draft)
     }
     const due=(o,t)=>canRelist(o,t)?'<span class="mkAgain">流拍 · 可重新上架</span>':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
     function lot(o,t){
@@ -156,31 +205,33 @@
     }
 
     function chooseKind(value){
-      const rawKey=Object.hasOwn(raw,value);
-      if(rawKey||query.skill==='gear'||value==='gear'||value===''){
+      if(query.skill==='gear'||value==='gear'||value===''){
         query={...blank(),sort:query.sort,text:query.text}
       }
-      query.skill=rawKey?'raw':value;
+      if(query.job&&Object.hasOwn(raw,query.job)!==(value==='raw'))query.job='';
+      query.skill=value;
       if(value==='gear'&&query.sort==='bid')query.sort='unit';
-      if(rawKey)query.job=value;
       narrow()
     }
     function narrow(typing=false){
       selected=null;notice='';draw(typing)
     }
-    function draw(typing=false){
+    function draw(typing=false,choice=null){
       const d=khEco.read(ch),m=d.market,t=m.at,clock=khEco.clockHint(t);
       const {sort}=query;
       const orders=ready?m.orders:[],mine=orders.filter(o=>!o.seller||o.hold);
       const held=mine.reduce((s,o)=>s+o.hold,0);
-      let rows=[];
-      if(tab==='sell')rows=items.filter(i=>quantity(d,i.id)).map(i=>({id:i.id,mat:i.id,qty:quantity(d,i.id)}));
-      if(tab==='mine')rows=mine;
-      if(tab==='browse')rows=orders.filter(o=>o.seller&&o.from+LIFE>t);
-      if(tab==='browse'||tab==='sell')rows=rows.filter(o=>target?o.mat===target.id:matches(goods[o.mat],query));
       const gm=gearReady?ch.khGearMarket:null,gearSeq=gm?.seq;
-      if(gm&&!target)rows=rows.concat(gearRows(ch,tab,query,gearService()));
-      if(tab==='browse'){
+      function collect(q){
+        let result=[];
+        if(tab==='sell')result=items.filter(i=>quantity(d,i.id)).map(i=>({id:i.id,mat:i.id,qty:quantity(d,i.id)}));
+        if(tab==='mine')result=mine;
+        if(tab==='browse')result=orders.filter(o=>o.seller&&o.from+LIFE>t);
+        if(tab==='browse'||tab==='sell')result=result.filter(o=>target?o.mat===target.id:matches(goods[o.mat],q));
+        return gm&&!target?result.concat(gearRows(ch,tab,q,gearService())):result
+      }
+      const rows=choice?.rows||collect(query);
+      if(!choice&&tab==='browse'){
         const bidPrice=o=>o.gear?o.price:price(quote(o,t));
         rows.sort((a,b)=>sort==='unit'?a.buy/a.qty-b.buy/b.qty:sort==='bid'?bidPrice(a)-bidPrice(b):a.from-b.from)
       }
@@ -191,7 +242,7 @@
       const filtered=tab!=='mine'&&(query.text||query.skill||query.job||query.tier||query.legacy);
       const message=query.skill==='gear'&&!query.text&&!query.slot&&!query.grade?
         gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':'本批装备已售罄，请稍后再来'):filtered?'没有匹配的商品，试试更换关键词或重置筛选。':empty;
-      const lots=rows.map((r,i)=>'<button class="mkLine mkLot" data-lot="'+i+'" '+(r.gear?'data-piece="1" ':'')+'aria-pressed="'+(o===r)+'">'+
+      const lots=choice?null:rows.map((r,i)=>'<button class="mkLine mkLot" data-lot="'+i+'" '+(r.gear?'data-piece="1" ':'')+'aria-pressed="'+(o===r)+'">'+
         (r.gear?gearLine(r,tab,gm.at):icon(r.mat)+lot(r,t))+'</button>').join('')||
         '<div class="mkEmpty">'+message+'</div>';
       const guidance=tab==='mine'?'出售后可在这里管理挂单<br>也可查看领先的竞拍':
@@ -201,9 +252,16 @@
         mine:'寄售、竞拍各限 8 单 · 结算后自动入账，明细见记录',log:'按时间查看装备与生活物品的成交、退回与撤单'};
       const hint=notice||clock||gearError||(o?.gear||query.skill==='gear'?'装备按件一口价 · 寄售 30 分钟 · 成交收 5% · 流拍原物退回':tips[tab]);
       // 输入时保留正在组词的节点、光标和软键盘。商品与操作区整体换新，旧确认不可复用。
-      if(typing){
+      if(typing||choice){
         const list=root.querySelector('#mkRows'),aside=root.querySelector('aside'),footer=root.querySelector('footer');
-        list.innerHTML=lots;aside.innerHTML=side;list.scrollTop=aside.scrollTop=0;
+        if(choice){
+          // 只替换详情，保留商品节点、原生惯性与滚动位置。旧确认按钮随详情一起失效。
+          list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+          choice.button.setAttribute('aria-pressed','true')
+        }else{
+          list.innerHTML=lots;list.scrollTop=0
+        }
+        aside.innerHTML=side;aside.scrollTop=0;
         footer.textContent=hint;footer.classList.toggle('mkNotice',!!clock)
       }else{
         let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3><span class="mkRight">可用 '+money(ch.gold)+
@@ -215,11 +273,14 @@
         else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows">'+
           lots+'</div></div><aside class="scroll">'+side+'</aside></section>';
         html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint+'</footer>';
+        if(ready&&!target&&(tab==='browse'||tab==='sell'))html+=picker();
         root.innerHTML=html;
+        const scroller=root.querySelector('#mkRows');
+        if(scroller)guardSwipe(scroller);
         composing=false;
       }
       const search=root.querySelector('#mkQuery');
-      if(search){
+      if(search&&!choice){
         if(!typing)search.value=word;
         root.querySelector('[data-act=erase]').hidden=!word;
         const submit=()=>{
@@ -233,11 +294,12 @@
         search.oninput=e=>{if(!composing&&!e.isComposing&&word!==search.value)submit()};
         search.onkeydown=e=>{if(e.key==='Enter'&&!composing&&!e.isComposing){e.preventDefault();search.blur()}};
       }
-      paintIcons(root);
+      const changed=choice?root.querySelector('aside'):root;
+      paintIcons(changed);
       const art=khEco.get('art');
-      for(const cv of root.querySelectorAll('canvas[data-mat]'))art?.icon?.(cv.getContext('2d'),cv.dataset.mat,34,34,60);
+      for(const cv of changed.querySelectorAll('canvas[data-mat]'))art?.icon?.(cv.getContext('2d'),cv.dataset.mat,34,34,60);
       const list=root.querySelector('#mkRows'),row=list?.querySelector('[aria-pressed=true]');
-      if(row&&row.offsetTop+row.offsetHeight>list.offsetTop+list.clientHeight)list.scrollTop=row.offsetTop-list.offsetTop;
+      if(!choice&&row&&row.offsetTop+row.offsetHeight>list.offsetTop+list.clientHeight)list.scrollTop=row.offsetTop-list.offsetTop;
       const again=canRelist(o,t);
       if(o?.gear&&tab==='sell'){
         const ask=input('price'),go=root.querySelector('[data-act=piece]');
@@ -264,16 +326,13 @@
         input('start').oninput=input('buy').oninput=estimate;
         estimate();
       }
-      for(const select of root.querySelectorAll('[data-filter]'))select.onchange=()=>{
-        if(!active()||!select.isConnected)return;
-        const k=select.dataset.filter;
-        if(k==='skill')return chooseKind(select.value);
-        query[k]=select.value;
-        narrow();
-      };
-      for(const b of root.querySelectorAll('button'))b.onclick=()=>{
+      for(const b of changed.querySelectorAll('button'))b.onclick=()=>{
         if(!active()||!b.isConnected)return;
         const {act,lot,tab:next}=b.dataset;
+        if(draft||act==='filter'||act==='summary'){
+          if(draft&&!b.closest('.mkShade'))return;
+          return editFilter(act,b,q=>collect(q).length)
+        }
         if(act==='back')return back();
         if(b.dataset.kind!==undefined)return chooseKind(b.dataset.kind);
         if(act==='refresh')return update();
@@ -289,8 +348,7 @@
         }
         if(composing)return;
         if(lot!==undefined){
-          const top=list.scrollTop;
-          selected=rows[+lot].id;notice='';draw();root.querySelector('#mkRows').scrollTop=top;
+          selected=rows[+lot].id;notice='';draw(false,{rows,button:b});
           return;
         }
         if(!ready||!o)return;

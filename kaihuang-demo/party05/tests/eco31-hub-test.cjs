@@ -21,7 +21,8 @@ async function run(){
   assert.match(root.innerHTML,/拍卖行/);
   assert.doesNotMatch(root.innerHTML,/返回拍卖行/);
   const before=khReadDisk(),lot=CH.khGearMarket.offers[0],wallet=CH.gold;
-  assert(lot);tap('kind','gear');assert.match(root.innerHTML,/全部部位/);
+  assert(lot);tap('kind','gear');assert.match(root.innerHTML,/data-pick="slot"/);
+  assert.match(root.innerHTML,/data-pick="grade"/);assert.doesNotMatch(root.innerHTML,/<select/);
   tap('act','piece');assert.match(button('act','piece').textContent,/确认付/);
   tap('kind','raw');assert(!button('act','piece'));tap('kind','gear');
   assert.equal(khReadDisk(),before);assert.equal(closed,0);
