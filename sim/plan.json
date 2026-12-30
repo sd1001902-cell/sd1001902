@@ -1,5 +1,5 @@
 {
-"title": "全面测试 raidmap-z4,ks-u7,field2-7c,perf-a7",
+"title": "全面测试 level2-cloud2,level2-gate,field3-c4",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,170 +8,120 @@
 },
 "tasks": [
 {
-"name": "raidmap-z4__heart",
+"name": "level2-cloud2__a",
 "kind": "py",
-"file": "raidmap-z4/late2.py",
+"file": "level2-cloud2/cloud.py",
 "args": [
-"heart"
+"a"
 ],
-"sec": 170,
+"sec": 260,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-z4"
+"KH_JOB": "level2-cloud2"
 }
 },
 {
-"name": "ks-u7__npc",
+"name": "level2-cloud2__b",
 "kind": "py",
-"file": "ks-u7/u4.py",
+"file": "level2-cloud2/cloud.py",
 "args": [
-"npc"
+"b"
 ],
-"sec": 35,
+"sec": 260,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u7"
+"KH_JOB": "level2-cloud2"
 }
 },
 {
-"name": "ks-u7__leave1",
+"name": "level2-gate__g-ruins",
 "kind": "py",
-"file": "ks-u7/u4.py",
+"file": "level2-gate/gate.py",
 "args": [
-"leave",
-"xiong"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u7"
-}
-},
-{
-"name": "ks-u7__leave2",
-"kind": "py",
-"file": "ks-u7/u4.py",
-"args": [
-"leave",
 "ruins"
 ],
-"sec": 35,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u7"
+"KH_JOB": "level2-gate"
 }
 },
 {
-"name": "ks-u7__early",
+"name": "level2-gate__g-xiong",
 "kind": "py",
-"file": "ks-u7/u4.py",
+"file": "level2-gate/gate.py",
 "args": [
-"early"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u7"
-}
-},
-{
-"name": "ks-u7__guide",
-"kind": "py",
-"file": "ks-u7/u4.py",
-"args": [
-"guide"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u7"
-}
-},
-{
-"name": "field2-7c__main0",
-"kind": "py",
-"file": "field2-7c/t3.py",
-"args": [
-"main",
-"0"
+"xiong"
 ],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-7c"
+"KH_JOB": "level2-gate"
 }
 },
 {
-"name": "field2-7c__main1",
+"name": "level2-gate__g-xuangong",
 "kind": "py",
-"file": "field2-7c/t3.py",
+"file": "level2-gate/gate.py",
 "args": [
-"main",
-"1"
+"xuangong"
 ],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-7c"
+"KH_JOB": "level2-gate"
 }
 },
 {
-"name": "field2-7c__misc",
+"name": "level2-gate__g-liubo",
 "kind": "py",
-"file": "field2-7c/t3.py",
+"file": "level2-gate/gate.py",
 "args": [
-"misc"
+"liubo"
 ],
-"sec": 200,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "field2-7c"
+"KH_JOB": "level2-gate"
 }
 },
 {
-"name": "perf-a7__d_h",
+"name": "level2-gate__g-tiangui",
 "kind": "py",
-"file": "perf-a7/draw.py",
+"file": "level2-gate/gate.py",
 "args": [
-"hollow1,hollow2",
-"s",
-"chrome",
-"1,4,6"
+"tiangui"
 ],
-"sec": 100,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a7"
+"KH_JOB": "level2-gate"
 }
 },
 {
-"name": "perf-a7__d_r",
+"name": "field3-c4__rock",
 "kind": "py",
-"file": "perf-a7/draw.py",
+"file": "field3-c4/chk3.py",
 "args": [
-"five_ruins,tianqing8",
-"s",
-"chrome",
-"1,4,6"
+"rock"
 ],
-"sec": 100,
+"sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a7"
+"KH_JOB": "field3-c4"
 }
 },
 {
-"name": "perf-a7__l4",
+"name": "field3-c4__fade",
 "kind": "py",
-"file": "perf-a7/load.py",
+"file": "field3-c4/chk3.py",
 "args": [
-"4g",
-"hollow,five_ruins"
+"fade"
 ],
-"sec": 60,
+"sec": 30,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a7"
+"KH_JOB": "field3-c4"
 }
 }
 ]
