@@ -131,6 +131,7 @@ const QStory=(()=>{
   const rows=choices.map((c,i)=>[c,i]),leave=rows.filter(([c])=>!c[1]);
   Tale.box(el,{title,seal:kind,place:G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n,body,decor,
    buttons:rows.filter(([c])=>c[1]).concat(leave).map(([c,i])=>button(c,i)).join('')+(leave.length?'':button(['稍后'],-1))},shot);
+  khKeepRolling(()=>{el.onclick=null;QL.close()});
   el.onclick=e=>{const k=e.target.closest('[data-choice]')?.dataset.choice;if(k===undefined)return;el.onclick=null;QL.close();choices[k]?.[1]?.()};
  }
  function lightCode(a=[]){

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="39602685aad4">
+<meta name="kh-ver" content="4ad52307f7a4">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1383,7 +1383,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
  --kt-corner:linear-gradient(#f0cc82,#a8763a);--kt-ink:#3a2413;--kt-title:#7c2417;--kt-soft:#7a5c39}
 
 /* —— 对话：第一章走通用弹窗，第二章起画在 #s-ql —— */
-#s-pop:has(.pineDialog),#ui #s-ql:has(.ktBox){background:radial-gradient(ellipse at 50% 55%,#0b0806a6,#070504e0)}
+#s-pop:has(.pineDialog),#ui #s-ql:has(.ktBox){background:radial-gradient(ellipse at 50% 55%,#0b080659,#07050466)}   /* 后面的游戏还在走，压暗但要看得见 */
 #ui #s-ql:has(.ktBox){justify-content:center;padding-top:8px;padding-bottom:8px}
 :is(#s-pop .pop:has(.pineDialog),.ktBox){--pic:178px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:min(690px,calc(100% - 20px));max-width:none;min-width:0;min-height:236px;max-height:calc(100% - 16px);margin:auto;padding:13px 13px 12px calc(var(--pic) + 26px);border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim)}
 /* 四角包铜 */
@@ -1494,6 +1494,8 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
  :is(#s-pop:has(.pineDialog) #pbody,.ktBody){padding:7px 15px 10px}#ui :is(#s-pop,#s-ql) .pineTalk{font-size:14.5px;line-height:1.62}
  :is(#s-pop:has(.pineDialog) #pbtns,.ktRow){margin-top:8px}#ui :is(#s-pop:has(.pineDialog) #pbtns,#s-ql .ktRow) button{min-height:38px}
 }
+/* 开着地图、任务窗口时挨打 */
+#ui.khHurt:after{content:"";position:absolute;inset:0;z-index:90;pointer-events:none;box-shadow:inset 0 0 46px 8px #d02a16b0}
 </style></head>
 <body>
 <div id="probe"></div>
@@ -82284,6 +82286,8 @@ if(id==='city'&&CH)return Journey.arrive();
 
 if(SCREEN==='region'&&id!=='region')RegionAtlas.leave();
 
+if(id)khRollYield();
+KH_FLOW=null;
 if(id&&SCREEN==='play'&&G){
 khReleaseControls(id==='guide');
 if(khTownField(G))$('#khToast')?.classList?.remove('visible')
@@ -118449,6 +118453,27 @@ if(khTownField(G))Capital.refresh();
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
 const live = () => G && !khAtlas(G)?.loading && SCREEN === 'play' && !PAUSED;
+let KH_FLOW=null,KH_FLOWING=false;
+function khKeepRolling(close){KH_FLOW=G?.kind==='field'?{screen:SCREEN,game:G,close}:null}
+function khRollWindow(){
+if(!G||G.kind!=='field'||KH_FAULT.open||khSuspended)return null;
+if(KH_FLOW)return KH_FLOW.game===G&&KH_FLOW.screen===SCREEN&&PAUSED?KH_FLOW:null;
+return SCREEN==='menu'&&MENU_TAB==='quest'&&PAUSED?{screen:'menu',game:G,close:closeMenu}:null
+}
+function khRollYield(fallen){
+const w=KH_FLOWING&&khRollWindow();
+if(!w)return;
+KH_FLOW=null;KH_FLOWING=false;w.close();
+if(!fallen)PAUSED=true
+}
+let khHurtHp=0,khHurtOff=0;
+function khRollHurt(roll,now){
+const el=$('#ui')?.classList,hp=roll&&G?.player.alive?G.player.hp:0;
+if(!el?.toggle)return;
+if(hp&&hp<khHurtHp-.5&&now>khHurtOff-120){khHurtOff=now+420;el.toggle('khHurt',true)}
+else if(khHurtOff&&now>khHurtOff){khHurtOff=0;el.toggle('khHurt',false)}
+khHurtHp=hp
+}
 function khDungeonFighting(g) {
 return g?.kind==='dungeon' && g.state==='play' && (g.big ? raidFighting(g) : g.pull && !g.cleared);
 }
@@ -118980,9 +119005,9 @@ requestAnimationFrame(frame);
 try{khFrame(now)}catch(e){khFault('frame',e)}
 }
 function khFrame(now) {
-if(G?.ridge&&SCREEN==='ql'){LAST=now;return}
+if(G?.ridge&&SCREEN==='ql'&&!khRollWindow()){LAST=now;return}
 
-if(G?.ql&&SCREEN==='ql'){LAST=now;return}
+if(G?.ql&&SCREEN==='ql'&&!khRollWindow()){LAST=now;return}
 
 if(G?.pine?.pendingExit&&live()&&PineField.finishRoute(G.pine)){LAST=now;return}
 
@@ -118990,14 +119015,16 @@ if(khSuspended||document.hidden){LAST=now;khPaintMode='';return}
 const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)try{khSoundTick(dt)}catch(e){khFault('声音',e,1)}
 if(khPilotScene&&(!G||SCREEN==='home'||SCREEN==='transfer'))khPilotRelease();
 if(SCREEN==='home'||SCREEN==='transfer')return;
-if(G&&(PAUSED||SCREEN==='guide')&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
+const roll=khRollWindow();khRollHurt(roll,now);
+if(G&&!roll&&(PAUSED||SCREEN==='guide')&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
 if(KH_FAULT.open||khAtlasWait(G))return;
-const on = live();
+const on = live()||!!roll;
 if (on) {
+KH_FLOWING=!!roll;
 khEcoScene.tick(G,dt);
 ACC += dt; let n = 0;
 while (ACC >= TICK && n++ < 6) { ACC -= TICK;
-keyInput();
+if(!roll)keyInput();
 const input=G.input, slope=bpAngle(G);
 const mx=input.mx,my=input.my;
 if(slope)[input.mx,input.my]=bpTurn(mx,my,-slope);
@@ -119006,13 +119033,15 @@ finally{if(slope){input.mx=mx;input.my=my}}
 try{metaEvents()}catch(e){khFault('meta',e)}
 try{if(G)drainEvents(G)}catch(e){khFault('fx',e)}finally{if(G)G.ev.length=0}
 if(!G||KH_FAULT.open)break;
-if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()) break }
+if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()&&!(roll&&khRollWindow())) break }
 if(KH_FAULT.open)return;
 if (n >= 6) ACC = 0;
 SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }
 SAVET -= dt; if (SAVET <= 0) { SAVET = 20; if(!khTownField(G))saveGame() }
 if (PEND && G) { PEND.t -= dt; if (PEND.t <= 0) { const f = PEND.fn; PEND = null; f() } }
 PERF.ema += (dt * 1000 - PERF.ema) * .03;
+if(roll&&khRollWindow()&&G&&!G.player.alive)khRollYield(true);
+KH_FLOWING=false;
 }
 const city=!G&&SCREEN==='city'&&!!CH;
 const resting=(city||on&&khTownField(G))&&khCityQuiet(now);
@@ -119026,6 +119055,10 @@ if(now-khPaintNext>=span)khPaintNext=now;
 FDT=clamp((now-khPaintAt)/1000,0,.1);
 }
 khPaintNext+=span;
+}else if(roll&&khPaintMode===SCREEN){
+if(!khRollSeen())return;
+if(now-khPaintAt<32)return;
+FDT=clamp((now-khPaintAt)/1000,0,.1)
 }else if(khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
 khPaintAt=now;khPaintMode=SCREEN;
 const scene=khViewScene(G);
@@ -119053,8 +119086,9 @@ if(!khTownField(G))drawChatHud(ui, G);
 }finally{khFieldHudEnd(CX,ui)}
 if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);
 if(drawStart!==null)khPaintCost(performance.now()-drawStart);
-if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
+if (SCREEN !== 'play') { CX.fillStyle = roll?'rgba(8,7,6,.3)':'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
+function khRollSeen(){return SCREEN==='pop'||SCREEN==='menu'||SCREEN==='ql'&&!!$('#s-ql').querySelector?.('.ktBox')}
 function khSuspendGame(){
 khReleaseControls();
 khPaintMode='';
@@ -128671,13 +128705,13 @@ function pineUI(g){
   let nParty=g.party.length,tip='',busy=false,disposed=false;
   function lock(){
     khReleaseControls();
-    PAUSED=true;ACC=0;busy=true;
+    PAUSED=true;ACC=0;busy=true;khKeepRolling(close);
     if(Capital.active())Capital.refresh()
   }
   function resume(){
     if(!busy||disposed||G!==g)return;
     busy=false;
-    PAUSED=false;ACC=0;LAST=performance.now();
+    PAUSED=false;KH_FLOW=null;ACC=0;LAST=performance.now();
     if(SCREEN==='pop')uiShow('');else if(Capital.active())Capital.refresh();
     d.fresh=0
   }
@@ -128704,7 +128738,7 @@ function pineUI(g){
     if(choices?.length)actions.push({t:'稍后',fn:close});
     const row=d.story?.log?.().find(q=>q.title===title),seal={main:'主线',route:'委托',secret:'拾遗',wind:'奇遇'}[row?.type]||(row?'支线':'见闻');
     const shot=d.headless?null:Tale.view(g);
-    popup(title,Tale.dress(seal,zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog');
+    popup(title,Tale.dress(seal,zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog');khKeepRolling(close);
     Tale.hang($('#pbody'),shot)
   }
   function layout(){
@@ -131530,6 +131564,7 @@ const QStory=(()=>{
   const rows=choices.map((c,i)=>[c,i]),leave=rows.filter(([c])=>!c[1]);
   Tale.box(el,{title,seal:kind,place:G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n,body,decor,
    buttons:rows.filter(([c])=>c[1]).concat(leave).map(([c,i])=>button(c,i)).join('')+(leave.length?'':button(['稍后'],-1))},shot);
+  khKeepRolling(()=>{el.onclick=null;QL.close()});
   el.onclick=e=>{const k=e.target.closest('[data-choice]')?.dataset.choice;if(k===undefined)return;el.onclick=null;QL.close();choices[k]?.[1]?.()};
  }
  function lightCode(a=[]){
@@ -132295,7 +132330,7 @@ const QL=(()=>{
  function panel(tab,id=current().id){
    if(busy)return;
    if(tab==='map')return Journey.localMap();
-   PAUSED=true;uiShow('ql');QPanel(tab,id,state,(action,v)=>{
+   PAUSED=true;uiShow('ql');khKeepRolling(close);QPanel(tab,id,state,(action,v)=>{
      if(busy)return;
      if(action==='tab'){panel(v);return}
      if(action==='filter'){panel('tasks',v);return}
@@ -132835,7 +132870,7 @@ const WorldAtlas=(()=>{
       (last?'<button class="btn wa-return" data-warp="resume">继续探索 · '+esc(last)+'</button>':'')+
       '<div class="wa-hint" role="status">'+hint+'</div>'+
       '</aside></div>';
-    PAUSED=true;HUD.mapBig=false;uiShow('world');paintIcons(root);
+    PAUSED=true;HUD.mapBig=false;uiShow('world');khKeepRolling(close);paintIcons(root);
     root.querySelector('.wa-close').onclick=close;
     root.querySelector('.wa-local').onclick=()=>{
       if(SCREEN!=='world')return;
@@ -133068,17 +133103,22 @@ const RegionAtlas=(()=>{
    if(G?.ridge)Ridge.QL.status();
    if(G?.pine)G.pine.fresh=0
  }
- function open(){
-   if(!CH||G?.kind!=='field'||G.qlFerry||!(G.pine||G.ql||G.ridge)||SCREEN==='region')return;
-   leave();
-   const g=G,el=$('#s-region'),m=g.pine?south(g):g.ql?qRegion(g):Ridge.QL.region(g);
-   const v=view(m.lim),me=m.me,all=[],foes=[];
-   m.sites.forEach((a,i)=>{a.num=i+1});
+ const read=g=>g.pine?south(g):g.ql?qRegion(g):Ridge.QL.region(g);
+ function enemies(g,m){
+   const foes=[];
    for(const e of g.units){
      if(e.team!==1||!e.alive||e.reset||!Number.isFinite(e.x+e.y)||g.pine&&!e.mob)continue;
      const pt=m.foePoint?m.foePoint(e):e;
      foes.push({x:pt.x,y:pt.y,n:e.name||e.def?.n||e.pineActor?.name||'敌方',lv:e.lv,elite:e.elite,stop:Math.min(72,(e.aggro||56)*.78)})
    }
+   return foes
+ }
+ function open(){
+   if(!CH||G?.kind!=='field'||G.qlFerry||!(G.pine||G.ql||G.ridge)||SCREEN==='region')return;
+   leave();
+   const g=G,el=$('#s-region'),m=read(g);
+   const v=view(m.lim),me={...m.me},all=[],foes=enemies(g,m);
+   m.sites.forEach((a,i)=>{a.num=i+1});
    foes.sort((a,b)=>(+!!b.elite- +!!a.elite)||gap(a,me)-gap(b,me));
    const hasGoal=m.goal&&Number.isFinite(m.goal.x+m.goal.y);
    if(hasGoal)all.push({...m.goal,id:'tracked',n:m.goalName||'任务目标',icon:'◆',task:true});
@@ -133115,7 +133155,7 @@ const RegionAtlas=(()=>{
        (m.town?'<div class="ra-key"></div><small>点图标或右栏寻路　·　推摇杆取消</small>':
          '<span class="ra-foe">敌方</span>'+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
      '</footer>'+filterMenu()+'</section>';
-   PAUSED=true;HUD.mapBig=false;uiShow('region');
+   PAUSED=true;HUD.mapBig=false;uiShow('region');khKeepRolling(close);
    const frame=el.querySelector('.ra-frame'),canvas=frame.querySelector('canvas'),c=canvas.getContext('2d');
    const hints=el.querySelector('.ra-hint'),list=el.querySelector('.ra-sites'),tools=el.querySelector('.ra-tools');
    let closed=false,timer=0,clean=false,pins=[],dots=[];
@@ -133338,7 +133378,18 @@ const RegionAtlas=(()=>{
      m.bg?.removeEventListener?.('load',draw);m.bg?.removeEventListener?.('error',draw);
      canvas.width=canvas.height=1;el.innerHTML=''
    };
-   resize()
+   resize();
+   // 游戏在后面照常进行，自己、敌人和路线每四分之一秒对一次。拖动缩放中的视野不变。
+   const pulse=setInterval(()=>{
+     if(!valid())return clearInterval(pulse);
+     const now=read(g);
+     Object.assign(me,{x:now.me.x,y:now.me.y});
+     m.route=now.route;m.dest=now.dest;
+     foes.splice(0,foes.length,...enemies(g,now));
+     foes.sort((a,b)=>(+!!b.elite- +!!a.elite)||gap(a,me)-gap(b,me));
+     draw()
+   },250);
+   pulse?.unref?.()
  }
  return {open,leave,close}
 })();
@@ -139496,7 +139547,7 @@ const QL=(()=>{
  }
  function say(n,text,fn){
   const shot=Tale.view(G),t=active();
-  PAUSED=true;uiShow('ql');const el=$('#s-ql');el.classList.add('ridgeUI');
+  PAUSED=true;uiShow('ql');khKeepRolling(close);const el=$('#s-ql');el.classList.add('ridgeUI');
   Tale.box(el,{title:n,seal:current().cloud?'家书':t?.side?'支线':t?'主线':'见闻',place:QPts[current().id].n,body:text,cls:'storyTalk',
    buttons:'<button id="answer">继续　›</button>'},shot);
   $('#answer').onclick=()=>{close();fn?.();status();save()}
@@ -139626,7 +139677,7 @@ const QL=(()=>{
  function panel(tab,arg){
    if(tab==='map')return World.localMap();
    if(Flight.active)return;
-   khReleaseControls();PAUSED=true;shapePress=null;uiShow('ql');
+   khReleaseControls();PAUSED=true;shapePress=null;uiShow('ql');khKeepRolling(close);
    trialPanel($('#s-ql'),tab,arg,state,slot,(action,v)=>{
      if(action==='tab')return panel(v);
      if(action==='close')return close();
@@ -142100,7 +142151,7 @@ async function passage(id,u,v){
 
   function say(n,text,fn){
   const shot=Tale.view(G),t=active();
-  PAUSED=true;uiShow('ql');const el=$('#s-ql');el.classList.add('ridgeUI');
+  PAUSED=true;uiShow('ql');khKeepRolling(close);const el=$('#s-ql');el.classList.add('ridgeUI');
   Tale.box(el,{title:n,seal:current().cloud?'家书':t?.side?'支线':t?'主线':'见闻',place:QPts[current().id].n,body:text,cls:'storyTalk',
    buttons:'<button id="answer">继续　›</button>'},shot);
   $('#answer').onclick=()=>{close();fn?.();status();save()}
@@ -142298,7 +142349,7 @@ async function passage(id,u,v){
     Tale.dress('家书',QPts[current().id].n)+'<div class="pineTalk"><b>冰镜湖　›　寒松岭　›　接篮台</b><br>循脚印西行，F 起飞或跟风，绿圈处按空格降落。落台后可到风轮院帮木匠，穿过接信街去晒衣坡，再从回信埠沿短栈回台。渔棚旁可去风炉镇。<br>点人、点地或按方向键移动。E 交谈或过路口，M 看地图，T 暂离回雪山。<br><b>手印信</b>　'+['还在老五手里','随身带着','已托分信人转交','娘缝的手套送到了风炉镇'][CloudRun.letter]+'<br><b>药花</b>　'+['许婶在坡上晒药','随身带着','已送到药橇旁'][CloudRun.herbs]+'</div>',
      [{t:'继续',big:1,fn:resume},{t:'看地图',fn:()=>{resume();panel('map')}},
       {t:'视野 · '+KH_SAMPLE_CHOICES[view],fn:()=>{khSampleSet(({standard:'close',close:'wide',wide:'standard'})[view]);resume();toast('已切换至'+KH_SAMPLE_CHOICES[khSampleChoice(G)]+'视野')}},
-      {t:'返回雪山',fn:()=>{resume();cross()}}],'pineDialog');
+      {t:'返回雪山',fn:()=>{resume();cross()}}],'pineDialog');khKeepRolling(resume);
    Tale.hang($('#pbody'),shot)
  }
  function show(c){

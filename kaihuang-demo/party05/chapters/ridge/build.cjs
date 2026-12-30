@@ -28,7 +28,7 @@ module.exports=function(src,boot){
  ['function botAI(G, u, dt) {','if(G.ridge&&Ridge.QL.follow(G,u))return;'],
  ['function mobAI(G, e, dt) {','if(G.ridge&&Ridge.QL.idle(G,e))return;'],
  ['function khCycleMode(){','if(G?.ridge)Ridge.QL.cancel();'],
- ['function khFrame(now) {',"if(G?.ridge&&SCREEN==='ql'){LAST=now;return}"],
+ ['function khFrame(now) {',"if(G?.ridge&&SCREEN==='ql'&&!khRollWindow()){LAST=now;return}"],
  ['function uiShow(id) {',"if(SCREEN==='ql'&&id!=='ql'&&G?.ridge)$('#s-ql').classList.remove('ridgeUI');"],
  ['function press(i) {','if(G?.ridge&&live()&&(Ridge.Flight.active||Ridge.Beast.form)){if(Ridge.Beast.form)Ridge.QL.beastAction(i);return}'],
  ['function khPressBurst(){','if(G?.ridge&&live()&&(Ridge.Flight.active||Ridge.Beast.form))return;'],

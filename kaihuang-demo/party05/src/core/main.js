@@ -123,6 +123,30 @@ function resize() {
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
 const live = () => G && SCREEN === 'play' && !PAUSED;
+/* 野外开着地图、任务窗口时游戏照常走。窗口打开后用 khKeepRolling 登记，换页或关掉就失效。
+   角色自己不动（没有摇杆），怪、队友和自动战斗照常。阵亡或别的界面要弹出来时，先把这个窗口收好。 */
+let KH_FLOW=null,KH_FLOWING=false;
+function khKeepRolling(close){KH_FLOW=G?.kind==='field'?{screen:SCREEN,game:G,close}:null}
+function khRollWindow(){
+  if(!G||G.kind!=='field'||KH_FAULT.open||khSuspended)return null;
+  if(KH_FLOW)return KH_FLOW.game===G&&KH_FLOW.screen===SCREEN&&PAUSED?KH_FLOW:null;
+  return SCREEN==='menu'&&MENU_TAB==='quest'&&PAUSED?{screen:'menu',game:G,close:closeMenu}:null
+}
+function khRollYield(fallen){
+  const w=KH_FLOWING&&khRollWindow();
+  if(!w)return;
+  KH_FLOW=null;KH_FLOWING=false;w.close();
+  if(!fallen)PAUSED=true      // 后面跟着要弹别的界面，由那个界面自己解开
+}
+// 地图和行记盖住了场景，挨打时屏幕四边闪一下红
+let khHurtHp=0,khHurtOff=0;
+function khRollHurt(roll,now){
+  const el=$('#ui')?.classList,hp=roll&&G?.player.alive?G.player.hp:0;
+  if(!el?.toggle)return;
+  if(hp&&hp<khHurtHp-.5&&now>khHurtOff-120){khHurtOff=now+420;el.toggle('khHurt',true)}
+  else if(khHurtOff&&now>khHurtOff){khHurtOff=0;el.toggle('khHurt',false)}
+  khHurtHp=hp
+}
 // 主角倒下后，队友仍在作战时也能撤回。等待分装或胜负结算时不能打断流程。
 function khDungeonFighting(g) {
   return g?.kind==='dungeon' && g.state==='play' && (g.big ? raidFighting(g) : g.pull && !g.cleared);
@@ -605,14 +629,16 @@ function khFrame(now) {
   if(khPilotScene&&(!G||SCREEN==='home'||SCREEN==='transfer'))khPilotRelease();
   if(SCREEN==='home'||SCREEN==='transfer')return;
   // 暂停时保留遮罩下的最后一帧。切页、旋转和回到前台会让底图失效。
-  if(G&&(PAUSED||SCREEN==='guide')&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
+  const roll=khRollWindow();khRollHurt(roll,now);
+  if(G&&!roll&&(PAUSED||SCREEN==='guide')&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
   if(KH_FAULT.open)return;
-  const on = live();
+  const on = live()||!!roll;
   if (on) {
+    KH_FLOWING=!!roll;
     khEcoScene.tick(G,dt);
     ACC += dt; let n = 0;
     while (ACC >= TICK && n++ < 6) { ACC -= TICK;      // 先扣时间：抛错以后不会原地重来
-      keyInput();
+      if(!roll)keyInput();
       const input=G.input, slope=bpAngle(G);
       const mx=input.mx,my=input.my;
       if(slope)[input.mx,input.my]=bpTurn(mx,my,-slope);
@@ -621,13 +647,15 @@ function khFrame(now) {
       try{metaEvents()}catch(e){khFault('meta',e)}
       try{if(G)drainEvents(G)}catch(e){khFault('fx',e)}finally{if(G)G.ev.length=0}      // 不管成不成，这一拍的事只结算一次
       if(!G||KH_FAULT.open)break;
-      if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()) break }
+      if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()&&!(roll&&khRollWindow())) break }
     if(KH_FAULT.open)return;
     if (n >= 6) ACC = 0;
     SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }
     SAVET -= dt; if (SAVET <= 0) { SAVET = 20; if(!khTownField(G))saveGame() }
     if (PEND && G) { PEND.t -= dt; if (PEND.t <= 0) { const f = PEND.fn; PEND = null; f() } }
     PERF.ema += (dt * 1000 - PERF.ema) * .03;
+    if(roll&&khRollWindow()&&G&&!G.player.alive)khRollYield(true);
+    KH_FLOWING=false;
   }
   // 跳过多余的绘制，不跳过战斗、输入、音效或存盘。主城与战斗共用正常和省电两档。
   const city=!G&&SCREEN==='city'&&!!CH;
@@ -644,6 +672,11 @@ function khFrame(now) {
       FDT=clamp((now-khPaintAt)/1000,0,.1);
     }
     khPaintNext+=span;
+  }else if(roll&&khPaintMode===SCREEN){
+    // 整屏地图和行记底下不用画，对话和任务页后面的场景每秒画三十次。
+    if(!khRollSeen())return;
+    if(now-khPaintAt<32)return;
+    FDT=clamp((now-khPaintAt)/1000,0,.1)
   }else if(khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
   khPaintAt=now;khPaintMode=SCREEN;
   const scene=khViewScene(G);
@@ -671,8 +704,9 @@ function khFrame(now) {
   }finally{khFieldHudEnd(CX,ui)}
   if((khAim||khAimLock)&&SCREEN==='play')khAimDraw(CX,G);      /* 拖着选怪的线和小牌盖在最上面 */
   if(drawStart!==null)khPaintCost(performance.now()-drawStart);
-  if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
+  if (SCREEN !== 'play') { CX.fillStyle = roll?'rgba(8,7,6,.3)':'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
+function khRollSeen(){return SCREEN==='pop'||SCREEN==='menu'||SCREEN==='ql'&&!!$('#s-ql').querySelector?.('.ktBox')}
 function khSuspendGame(){
   khReleaseControls();
   khPaintMode='';

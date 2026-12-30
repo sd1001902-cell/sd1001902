@@ -112,7 +112,7 @@ module.exports=function compose(html,ids){
   swap('G.bar = CH.bar; khMountSync(G, CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls();',
     'G.bar = CH.bar; khMountSync(G, CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls();khAtlasWarm(G);');
   swap('const live = () => G && SCREEN', 'const live = () => G && !khAtlas(G)?.loading && SCREEN');
-  swap('if(KH_FAULT.open)return;\nconst on = live();','if(KH_FAULT.open||khAtlasWait(G))return;\nconst on = live();');
+  swap('if(KH_FAULT.open)return;\nconst on = live()||!!roll;','if(KH_FAULT.open||khAtlasWait(G))return;\nconst on = live()||!!roll;');
   const factories=Object.keys(published).map(id=>id+':'+factory(id,ids));
   swap('/* party05-end */',[snapshot,read('engine.js'),'const khAtlasFactory={'+factories.join(',\n')+'}','/* party05-end */'].join('\n;\n'));
   return html

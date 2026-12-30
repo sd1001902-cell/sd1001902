@@ -9,13 +9,13 @@ function pineUI(g){
   let nParty=g.party.length,tip='',busy=false,disposed=false;
   function lock(){
     khReleaseControls();
-    PAUSED=true;ACC=0;busy=true;
+    PAUSED=true;ACC=0;busy=true;khKeepRolling(close);
     if(Capital.active())Capital.refresh()
   }
   function resume(){
     if(!busy||disposed||G!==g)return;
     busy=false;
-    PAUSED=false;ACC=0;LAST=performance.now();
+    PAUSED=false;KH_FLOW=null;ACC=0;LAST=performance.now();
     if(SCREEN==='pop')uiShow('');else if(Capital.active())Capital.refresh();
     d.fresh=0
   }
@@ -42,7 +42,7 @@ function pineUI(g){
     if(choices?.length)actions.push({t:'稍后',fn:close});
     const row=d.story?.log?.().find(q=>q.title===title),seal={main:'主线',route:'委托',secret:'拾遗',wind:'奇遇'}[row?.type]||(row?'支线':'见闻');
     const shot=d.headless?null:Tale.view(g);
-    popup(title,Tale.dress(seal,zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog');
+    popup(title,Tale.dress(seal,zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog');khKeepRolling(close);
     Tale.hang($('#pbody'),shot)
   }
   function layout(){

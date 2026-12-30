@@ -6,7 +6,7 @@
  --kt-corner:linear-gradient(#f0cc82,#a8763a);--kt-ink:#3a2413;--kt-title:#7c2417;--kt-soft:#7a5c39}
 
 /* —— 对话：第一章走通用弹窗，第二章起画在 #s-ql —— */
-#s-pop:has(.pineDialog),#ui #s-ql:has(.ktBox){background:radial-gradient(ellipse at 50% 55%,#0b0806a6,#070504e0)}
+#s-pop:has(.pineDialog),#ui #s-ql:has(.ktBox){background:radial-gradient(ellipse at 50% 55%,#0b080659,#07050466)}   /* 后面的游戏还在走，压暗但要看得见 */
 #ui #s-ql:has(.ktBox){justify-content:center;padding-top:8px;padding-bottom:8px}
 :is(#s-pop .pop:has(.pineDialog),.ktBox){--pic:178px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:min(690px,calc(100% - 20px));max-width:none;min-width:0;min-height:236px;max-height:calc(100% - 16px);margin:auto;padding:13px 13px 12px calc(var(--pic) + 26px);border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim)}
 /* 四角包铜 */
@@ -117,3 +117,5 @@
  :is(#s-pop:has(.pineDialog) #pbody,.ktBody){padding:7px 15px 10px}#ui :is(#s-pop,#s-ql) .pineTalk{font-size:14.5px;line-height:1.62}
  :is(#s-pop:has(.pineDialog) #pbtns,.ktRow){margin-top:8px}#ui :is(#s-pop:has(.pineDialog) #pbtns,#s-ql .ktRow) button{min-height:38px}
 }
+/* 开着地图、任务窗口时挨打 */
+#ui.khHurt:after{content:"";position:absolute;inset:0;z-index:90;pointer-events:none;box-shadow:inset 0 0 46px 8px #d02a16b0}

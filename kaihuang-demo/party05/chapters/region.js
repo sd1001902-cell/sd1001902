@@ -211,17 +211,22 @@ const RegionAtlas=(()=>{
    if(G?.ridge)Ridge.QL.status();
    if(G?.pine)G.pine.fresh=0
  }
- function open(){
-   if(!CH||G?.kind!=='field'||G.qlFerry||!(G.pine||G.ql||G.ridge)||SCREEN==='region')return;
-   leave();
-   const g=G,el=$('#s-region'),m=g.pine?south(g):g.ql?qRegion(g):Ridge.QL.region(g);
-   const v=view(m.lim),me=m.me,all=[],foes=[];
-   m.sites.forEach((a,i)=>{a.num=i+1});
+ const read=g=>g.pine?south(g):g.ql?qRegion(g):Ridge.QL.region(g);
+ function enemies(g,m){
+   const foes=[];
    for(const e of g.units){
      if(e.team!==1||!e.alive||e.reset||!Number.isFinite(e.x+e.y)||g.pine&&!e.mob)continue;
      const pt=m.foePoint?m.foePoint(e):e;
      foes.push({x:pt.x,y:pt.y,n:e.name||e.def?.n||e.pineActor?.name||'敌方',lv:e.lv,elite:e.elite,stop:Math.min(72,(e.aggro||56)*.78)})
    }
+   return foes
+ }
+ function open(){
+   if(!CH||G?.kind!=='field'||G.qlFerry||!(G.pine||G.ql||G.ridge)||SCREEN==='region')return;
+   leave();
+   const g=G,el=$('#s-region'),m=read(g);
+   const v=view(m.lim),me={...m.me},all=[],foes=enemies(g,m);
+   m.sites.forEach((a,i)=>{a.num=i+1});
    foes.sort((a,b)=>(+!!b.elite- +!!a.elite)||gap(a,me)-gap(b,me));
    const hasGoal=m.goal&&Number.isFinite(m.goal.x+m.goal.y);
    if(hasGoal)all.push({...m.goal,id:'tracked',n:m.goalName||'任务目标',icon:'◆',task:true});
@@ -258,7 +263,7 @@ const RegionAtlas=(()=>{
        (m.town?'<div class="ra-key"></div><small>点图标或右栏寻路　·　推摇杆取消</small>':
          '<span class="ra-foe">敌方</span>'+(legend?'<div class="ra-resources">'+legend+'</div>':'')+'<small>点地图自动寻路　·　双指缩放</small>')+
      '</footer>'+filterMenu()+'</section>';
-   PAUSED=true;HUD.mapBig=false;uiShow('region');
+   PAUSED=true;HUD.mapBig=false;uiShow('region');khKeepRolling(close);
    const frame=el.querySelector('.ra-frame'),canvas=frame.querySelector('canvas'),c=canvas.getContext('2d');
    const hints=el.querySelector('.ra-hint'),list=el.querySelector('.ra-sites'),tools=el.querySelector('.ra-tools');
    let closed=false,timer=0,clean=false,pins=[],dots=[];
@@ -481,7 +486,18 @@ const RegionAtlas=(()=>{
      m.bg?.removeEventListener?.('load',draw);m.bg?.removeEventListener?.('error',draw);
      canvas.width=canvas.height=1;el.innerHTML=''
    };
-   resize()
+   resize();
+   // 游戏在后面照常进行，自己、敌人和路线每四分之一秒对一次。拖动缩放中的视野不变。
+   const pulse=setInterval(()=>{
+     if(!valid())return clearInterval(pulse);
+     const now=read(g);
+     Object.assign(me,{x:now.me.x,y:now.me.y});
+     m.route=now.route;m.dest=now.dest;
+     foes.splice(0,foes.length,...enemies(g,now));
+     foes.sort((a,b)=>(+!!b.elite- +!!a.elite)||gap(a,me)-gap(b,me));
+     draw()
+   },250);
+   pulse?.unref?.()
  }
  return {open,leave,close}
 })();

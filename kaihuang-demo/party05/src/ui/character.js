@@ -5,6 +5,8 @@ const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s)
 let UI_T = 0, SCREEN = 'title', SEL = 0, MENU_TAB = 'char', ITEM_SEL = null, SK_SEL = 0, TAL_SEL = '', Q_SEL = '', NPC_ON = null, DEL_ARM = 0;
 const NEW = { fac: 'seal', sex: 'male', cls: 'warrior' };
 function uiShow(id) {
+  if(id)khRollYield();
+  KH_FLOW=null;
   if(id&&SCREEN==='play'&&G){
     khReleaseControls(id==='guide');
     if(khTownField(G))$('#khToast')?.classList?.remove('visible')

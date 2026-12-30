@@ -39,7 +39,7 @@ const WorldAtlas=(()=>{
       (last?'<button class="btn wa-return" data-warp="resume">继续探索 · '+esc(last)+'</button>':'')+
       '<div class="wa-hint" role="status">'+hint+'</div>'+
       '</aside></div>';
-    PAUSED=true;HUD.mapBig=false;uiShow('world');paintIcons(root);
+    PAUSED=true;HUD.mapBig=false;uiShow('world');khKeepRolling(close);paintIcons(root);
     root.querySelector('.wa-close').onclick=close;
     root.querySelector('.wa-local').onclick=()=>{
       if(SCREEN!=='world')return;

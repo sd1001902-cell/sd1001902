@@ -386,7 +386,7 @@ const QL=(()=>{
  function panel(tab,id=current().id){
    if(busy)return;
    if(tab==='map')return Journey.localMap();
-   PAUSED=true;uiShow('ql');QPanel(tab,id,state,(action,v)=>{
+   PAUSED=true;uiShow('ql');khKeepRolling(close);QPanel(tab,id,state,(action,v)=>{
      if(busy)return;
      if(action==='tab'){panel(v);return}
      if(action==='filter'){panel('tasks',v);return}

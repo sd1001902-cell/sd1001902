@@ -338,7 +338,7 @@ const QL=(()=>{
  }
  function say(n,text,fn){
   const shot=Tale.view(G),t=active();
-  PAUSED=true;uiShow('ql');const el=$('#s-ql');el.classList.add('ridgeUI');
+  PAUSED=true;uiShow('ql');khKeepRolling(close);const el=$('#s-ql');el.classList.add('ridgeUI');
   Tale.box(el,{title:n,seal:current().cloud?'家书':t?.side?'支线':t?'主线':'见闻',place:QPts[current().id].n,body:text,cls:'storyTalk',
    buttons:'<button id="answer">继续　›</button>'},shot);
   $('#answer').onclick=()=>{close();fn?.();status();save()}
@@ -468,7 +468,7 @@ const QL=(()=>{
  function panel(tab,arg){
    if(tab==='map')return World.localMap();
    if(Flight.active)return;
-   khReleaseControls();PAUSED=true;shapePress=null;uiShow('ql');
+   khReleaseControls();PAUSED=true;shapePress=null;uiShow('ql');khKeepRolling(close);
    trialPanel($('#s-ql'),tab,arg,state,slot,(action,v)=>{
      if(action==='tab')return panel(v);
      if(action==='close')return close();

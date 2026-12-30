@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-30 · 开地图和任务窗口时游戏照常走
+
+新增 `tests/flow-test.cjs`。
+
 ## 2026-12-30 · 任务窗口统一样式
 
 39602685aad4。新增 `chapters/tale.js` 与 `chapters/tale.css`，移除各章原有的对话样式。`world-south-test` 的对话长度检查只量正文。
