@@ -1,20 +1,241 @@
 {
-"title": "全面测试 post-tests-7",
+"title": "全面测试 post-wl-6",
 "shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-tests-7_me": {
-"ref": "2c47162c0754b01db84a24235f86728eeca7e59a"
+"post-wl-6_old": {
+"ref": "9e9f6442036d7254aadc110dd604ebfd9d8d0b42"
+},
+"post-wl-6_new": {
+"ref": "45688e3dd916be2b3c3fd659350d7be935fa4d84"
 }
 },
 "tasks": [
 {
-"name": "post-tests-7__all",
-"kind": "test",
-"ver": "post-tests-7_me",
-"sec": 11000
+"name": "post-wl-6__old_warlock0_844",
+"kind": "py",
+"ver": "post-wl-6_old",
+"file": "post-wl-6/num.py",
+"args": [
+"warlock",
+"0",
+"844",
+"390"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__old_warlock0_568",
+"kind": "py",
+"ver": "post-wl-6_old",
+"file": "post-wl-6/num.py",
+"args": [
+"warlock",
+"0",
+"568",
+"320"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__old_warlock1_844",
+"kind": "py",
+"ver": "post-wl-6_old",
+"file": "post-wl-6/num.py",
+"args": [
+"warlock",
+"1",
+"844",
+"390"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__old_warlock1_568",
+"kind": "py",
+"ver": "post-wl-6_old",
+"file": "post-wl-6/num.py",
+"args": [
+"warlock",
+"1",
+"568",
+"320"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_warlock0_844",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"warlock",
+"0",
+"844",
+"390"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_warlock0_568",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"warlock",
+"0",
+"568",
+"320"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_warlock1_844",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"warlock",
+"1",
+"844",
+"390"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_warlock1_568",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"warlock",
+"1",
+"568",
+"320"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_mage0_844",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"mage",
+"0",
+"844",
+"390"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_mage0_568",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"mage",
+"0",
+"568",
+"320"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_hunter0_844",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"hunter",
+"0",
+"844",
+"390"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_hunter0_568",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"hunter",
+"0",
+"568",
+"320"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_rogue0_844",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"rogue",
+"0",
+"844",
+"390"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
+},
+{
+"name": "post-wl-6__new_rogue0_568",
+"kind": "py",
+"ver": "post-wl-6_new",
+"file": "post-wl-6/num.py",
+"args": [
+"rogue",
+"0",
+"568",
+"320"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-wl-6"
+}
 }
 ]
 }
