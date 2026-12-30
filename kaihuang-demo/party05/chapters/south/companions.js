@@ -266,6 +266,7 @@ function DawnFriends(d){
     return false
   }
   function roam(h,dt){
+    if(h.travel.hush>d.t){h.travel.path=null;h.face=h.x<d.p.x?1:-1;return}
     if(giveWay(h,dt))return;
     const r=h.travel;
     if(r.trip){
@@ -400,20 +401,33 @@ function DawnFriends(d){
     api.untarget(h);d.save();
     d.toast(h.name+(dist(h,d.p)>75?' 接受邀请，正赶来会合':' 入队了 · 离开'+region+'时道别'))
   }
-  function profile(h){
-    const r=h.travel,ch=h.ch;
-    const gear=Object.values(ch.eq).filter(id=>ITEM[id]).map(id=>ITEM[id].n);
-    const title=h.name+' · AI '+CLS[h.cls].n+'　'+h.lv+' 级';
-    const lines=[r.def.line,'',status(h)+'　·　经验 '+ch.xp+' / '+xpNeed(h.lv),'击败敌人 '+ch.kills+' 次　·　已完成 '+(r.done.toString(2).split('1').length-1)+' 次委托','装备　'+gear.join('、')];
-    const choices=[];
-    if(h===mate)choices.push(['结束同行',()=>invite(h)]);
-    else if(d.ch.fac===h.fac&&api.live(h)&&api.live(api.player)&&api.player.until<=d.t&&!h.focus){
-      lines.push('','离开'+region+'时自动道别。'+(zone==='bell'||zone==='sun'?'你们可以结伴游城。':'共同作战各有收获。'));
-      choices.push([mate?'改与'+h.name+'同行':'邀请同行',()=>invite(h)])
-    }else lines.push('',d.ch.fac!==h.fac?'只能邀请同阵营的冒险者。':'等双方脱离战斗后再邀请。');
-    choices.push(['其他冒险者',menu],['返回']);
-    d.dialog(title,lines.join('\n'),choices)
+  // 头像框要的都从这名冒险者身上现取。不能邀请的判断和 invite 一致，点了由 invite 说原因。
+  function card(h){
+    const r=h.travel,done=()=>r.done.toString(2).split('1').length-1,town=inTown();
+    return {id:h,name:h.name,cls:CLS[h.cls].n,fac:FAC[h.fac].n.replace(' · ',''),line:r.def.line,lv:()=>h.lv,
+      look:()=>heroLook(h.u),pos:()=>[h.u.x,h.u.y],hp:()=>h.hp/h.max,alive:()=>api?.live(h)&&crew.includes(h),act:()=>status(h),
+      rows:()=>[['正在',status(h)],['经验',h.lv<LV_CAP?h.ch.xp+' / '+xpNeed(h.lv):'已满级'],['击败敌人',h.ch.kills],['完成委托',done()]],
+      gear:()=>Object.values(h.ch.eq).filter(id=>ITEM[id]),mate:()=>h===mate,
+      why:()=>d.ch.fac!==h.fac?'阵营不同':api.live(h)&&api.live(api.player)&&api.player.until<=d.t&&!h.focus?'':'战斗中',
+      label:()=>h===mate?'结束同行':mate?'改与'+h.name+'同行':'邀请同行',join:()=>invite(h),talk:()=>talk(h,done(),town)}
   }
+  // 搭话只说他自己的事：开场那句、眼下的行程、下一站、办完的差事。说话时停下脚步，几秒后照旧赶路。
+  function talk(h,done,town){
+    const r=h.travel,steps=r.def.steps,now=status(h),next=steps[(r.step+1)%steps.length][2];
+    const lines=[r.def.line];
+    if(h.focus)lines.unshift('先等等，我正'+now+'。');
+    else if(h.ally)lines.push('我跟着你走。出了'+region+'，我们再道别。',town?'难得一起逛城，你来带路。':'你先动手，我在旁边帮忙。');
+    else{
+      lines.push(r.trip?'正忙着「'+r.trip.state+'」的事，忙完再走。':r.wait?'我正在'+now+'，一会儿就好。':'我正要'+now+'。');
+      if(next!==steps[r.step][2])lines.push('忙完手头的，下一站去'+next+'。')
+    }
+    if(done>1)lines.push('这一路已经办完 '+done+' 件委托了。');
+    r.said=h.focus?0:((r.said??-1)+1)%lines.length;
+    if(!h.ally&&!h.focus)r.hush=d.t+4;
+    h.face=h.x<d.p.x?1:-1;
+    return lines[r.said]
+  }
+  function profile(h,info=true){MateCard.open(card(h),info)}
   function menu(){
     if(!active())return;
     const list=[...crew].sort((a,b)=>Number(b.ally)-Number(a.ally)||dist(a,d.p)-dist(b,d.p));
@@ -421,12 +435,12 @@ function DawnFriends(d){
     lines.push('',mate?'离开'+region+'时自动道别。':fac!==d.ch.fac?'这里的冒险者只接受同阵营邀请。':'点下方名字或路上的 AI，可邀请一人同行。');
     d.dialog(region+' · AI 冒险者',lines.join('\n'),list.map(h=>[h.name,()=>profile(h)]))
   }
-  function tap(x,y){
+  function tap(x,y,prop){
     if(!active()||api.player.until>d.t||!api.live(api.player))return false;
     const near=crew.filter(h=>api.live(h)&&h.travel.alpha>.38&&Math.abs(x-h.x)<=13&&y<=h.y+4&&y>=h.y-41)
       .sort((a,b)=>Math.hypot(x-a.x,y-a.y+14)-Math.hypot(x-b.x,y-b.y+14))[0];
-    if(!near)return false;
-    profile(near);return true
+    if(!near||prop&&Math.hypot(x-prop.x,y-prop.y+6)<Math.hypot(x-near.x,y-near.y+14))return false;
+    sfx('click',.5);profile(near,false);return true
   }
   function draw(c,h,human,outfit,bubble,bar){
     const r=h.travel,step=Math.max(0,Math.min(.25,d.t-r.updated));r.updated=d.t;

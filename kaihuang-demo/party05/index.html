@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="4ad52307f7a4">
+<meta name="kh-ver" content="ada557822188">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1496,6 +1496,51 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 }
 /* 开着地图、任务窗口时挨打 */
 #ui.khHurt:after{content:"";position:absolute;inset:0;z-index:90;pointer-events:none;box-shadow:inset 0 0 46px 8px #d02a16b0}
+/* 野外 AI 的头像框和详情。配色取 tale.css 里的乌木、旧铜、旧纸、朱漆。 */
+.km{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;font-family:var(--serif)}
+#ui .km[hidden],#ui .km [hidden]{display:none}
+.km *{box-sizing:border-box;letter-spacing:0}
+.kmFrame,.kmInfo{position:absolute;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.kmFrame{width:236px;height:80px;transition:top .14s}
+.km button{font-family:var(--serif);cursor:pointer;touch-action:none}
+.km button.down{filter:brightness(1.25)}
+/* 圆头像和等级牌 */
+.km .kmFace{position:absolute;left:0;top:3px;z-index:1;width:58px;height:58px;padding:0;border-radius:50%;border:2px solid #d9a45a;background:radial-gradient(circle at 50% 35%,#5b6d58,#1d211b 78%);box-shadow:0 0 0 2px #190e09,0 0 0 3px #97714c,0 3px 8px #000a;overflow:hidden}
+.kmFace canvas{position:absolute;inset:0;width:100%;height:100%}
+.kmLv{position:absolute;left:-5px;top:43px;z-index:2;min-width:21px;height:21px;padding:0 3px;border-radius:11px;display:grid;place-items:center;font:700 12px/1 var(--num);color:#ffe7af;background:#772919;border:1.5px solid #d9a45a;box-shadow:0 0 0 1px #190e09;pointer-events:none}
+/* 名牌 */
+.kmPlate{position:absolute;left:44px;top:0;right:0;height:46px;padding:3px 9px 0 21px;text-align:left;border:1px solid #b58c54;border-radius:0 6px 6px 0;background:linear-gradient(100deg,#33271df5,#1a1512f0);box-shadow:0 0 0 1px #190e09,0 2px 6px #0009}
+.kmPlate p{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0;white-space:nowrap}
+.kmPlate b{font:700 14px/17px var(--serif);color:#ffdf9c;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis}
+.kmPlate em{flex:none;font:600 11px/17px var(--serif);color:#9fd68a}
+.kmHp{height:6px;margin-top:2px;border-radius:2px;background:#120d0a;box-shadow:0 0 0 1px #5a4630;overflow:hidden}
+.kmHp i{display:block;height:100%;width:100%;background:linear-gradient(#7ccb62,#3f8a37)}
+.kmPlate small{display:block;margin-top:2px;font:600 11px/14px var(--serif);color:#dccaa4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 头像右下角三个小按钮。触控区比看到的上下各多 4 */
+.kmAct{position:absolute;left:56px;right:0;top:49px;display:flex;gap:5px}
+.kmAct button{position:relative;flex:1 1 0;min-width:0;height:31px;padding:0 6px 0 4px;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;border-radius:16px;border:1px solid #d9a45a;font-weight:600;font-size:12.5px;color:#ffe9b8;text-shadow:0 1px 2px #15100b;background:linear-gradient(#4a3a2b,#29211b 72%,#36281d);box-shadow:0 0 0 1px #190e09,0 2px 5px #000a,inset 0 1px #fff1be33}
+.kmAct button:before{content:"";position:absolute;inset:-4px -2px}
+.kmAct button[data-km=join]{background:linear-gradient(#a5532d,#772919 75%,#843a23)}
+.kmAct i{display:flex;font-style:normal}
+.km svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ui .km button.no{color:#a99c86;border-color:#6d6252;background:linear-gradient(#3a3530,#24211e)}
+/* 详情 */
+.kmInfo{width:352px;padding:8px;transform-origin:50% 0;border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim);display:grid;grid-template-columns:92px 1fr;gap:8px}
+.kmInfo:before{content:"";position:absolute;inset:-4px;pointer-events:none;border-radius:8px;--c:var(--kt-corner);background:var(--c) 0 0/20px 3px,var(--c) 0 0/3px 20px,var(--c) 100% 0/20px 3px,var(--c) 100% 0/3px 20px,var(--c) 0 100%/20px 3px,var(--c) 0 100%/3px 20px,var(--c) 100% 100%/20px 3px,var(--c) 100% 100%/3px 20px;background-repeat:no-repeat}
+.kmWho{position:relative;min-height:104px;border:2px solid #b58c54;border-radius:3px;background:radial-gradient(ellipse at 50% 42%,#5d6b52,#1c201a 85%);box-shadow:inset 0 0 18px #1a0e06b8}
+.kmWho canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.kmPage{min-width:0;padding:5px 11px 7px;border-radius:3px;text-align:left;font-size:12.5px;line-height:1.42;color:var(--kt-ink);background:var(--kt-paper);box-shadow:inset 0 9px 12px -9px #7a4e1f,inset 0 -10px 13px -10px #7a4e1f}
+.kmPage h3{margin:0;font:700 17px/1.3 var(--serif);color:var(--kt-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kmPage h3 span{letter-spacing:1px}.kmPage h3 small{margin-left:7px;font-size:12px;color:var(--kt-soft)}
+.kmSay{margin:1px 0 3px;color:#6d5335;font-weight:600}
+.kmRows{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;font-weight:600}
+.kmRows span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kmRows .wide{grid-column:1/-1}.kmRows i{font-style:normal;margin-right:5px}.kmRows b{color:var(--kt-title)}
+.kmGear{display:flex;gap:4px;margin-top:5px}.kmGear:empty,.tight .kmGear{display:none}
+.kmGear canvas{width:25px;height:25px;border-radius:3px;background:#2a1f16;border:1px solid #8a6236}
+.kmRow{grid-column:1/3;display:flex;gap:7px}
+.kmRow button{flex:1;min-width:0;height:32px;border-radius:4px;border:1px solid #796044;font-weight:600;font-size:14px;color:#d9c7a2;background:var(--kt-plank);box-shadow:0 2px 0 #0f0a07,inset 0 1px #fff1be29}
+.kmRow button[data-km=join]{color:#ffe9b8;border-color:#d9a45a;background:var(--kt-lacquer)}
+.kmRow button[data-km=fold]{flex:0 0 66px}
 </style></head>
 <body>
 <div id="probe"></div>
@@ -61841,6 +61886,7 @@ for (const u of G.units) { if(air&&u.team===0)continue;const ap = anPose(G, u, a
 if (!G.pine && G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120)&&(!G.ridge||Summit.life.visible(n,G))) { list.push([n.y, 3, n]); const [X, Y] = W2S(n.x, n.y); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, 16 * Z, 16 * Z * KY, 0, 0, TAU); c.fill() }
 if (G.relics) for (const q of G.relics) if (!q.got && vis(q.x, q.y, 60)) list.push([q.y, 4, q]);
 if (tg && tg.alive && P.alive&&!rqQuiet(G)&&!(G.crownClimb?.id===tg.id&&(crownSiege.active(G)||crownAerie.active(G)))) { const [X, Y] = W2S(lerp(tg.px, tg.x, al), lerp(tg.py, tg.y, al)), rr = (tg.r + 9) * Z; c.strokeStyle = 'rgba(255,86,62,.9)'; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }
+MateCard.ring(c,Z);
 const ft = G.byId[P.ftarget]; if (ft && ft.alive && ft !== P&&!rqQuiet(G)) { const [X, Y] = W2S(lerp(ft.px, ft.x, al), lerp(ft.py, ft.y, al)), rr = (ft.r + 8) * Z; c.strokeStyle = 'rgba(127,224,138,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke() }
 if (!air&&P.alive&&!rqQuiet(G)) { const [X, Y] = W2S(pxw, pyw), rr = (P.r + 7) * Z, col = inDanger ? '255,70,50' : '255,214,120', pu = inDanger ? .5 + .5 * Math.sin(t * 18) : 0; c.fillStyle = 'rgba(' + col + ',' + (.14 + pu * .2) + ')'; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(' + col + ',.98)'; c.lineWidth = 2.2 + pu * 1.5; c.stroke(); for (const u of G.party) if (hasBuff(u, 'burn') && u.alive) { const [x2, y2] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al)); c.strokeStyle = 'rgba(255,150,60,.7)'; c.lineWidth = 1.4; c.setLineDash([3, 4]); c.beginPath(); c.ellipse(x2, y2, (u.r + 2) * Z, (u.r + 2) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) } }
 for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.pillars) if (vis(p.x,p.y,200)) list.push([p.y, 5, p]); for (const u of G.party) if (!air&&u.pet && u.alive && vis(u.pet.x,u.pet.y,110)) list.push([u.pet.y, 6, u]); for (const p of G.proj) if (vis(p.x,p.y,p.k === 'meteor' ? 420 : 150)) list.push([p.y + 4, 2, p]);
@@ -79949,6 +79995,8 @@ edge(h.warm>0?'#ffc86e':'#ffecaa',h.warm>0?[12,8]:[]);
 c.restore()
 }
 function drawHud(c, G) {if(G.ridge&&Ridge.Flight.active){Ridge.Flight.overlay(c,G);return}
+MateCard.speak(c);
+
 if(G.pine)G.pine.ui?.layout();
 
 HUD.skyBottom=0;
@@ -80142,8 +80190,8 @@ if(G.night)drawNightHud(c,G,t);
 if (HUD.mapBig && !dg) drawMap(c, G, HUD.bigMap, true, t);
 if (G.five) fiveHint(c,G);
 else if (dg && !G.pull && G.state === 'play' && !G.cleared) { const s = C.role === 'tank' ? '你是坦克：走过去开怪' + (P.sk.indexOf('w_charge') >= 0 ? '，或者按「冲锋」' : '') : '等坦克开怪……先别动手'; txt(c, s, LW / 2, 74, '600 14px ' + FONT, '#e6dcc8', 'center', 3.5) }
-if (FX.banner) { const b = FX.banner; b.t += FDT; if (b.t >= b.life) FX.banner = null; else { const a = Math.min(1, b.t / .15, (b.life - b.t) / .3), sc = b.t < .12 ? 1.25 - b.t / .12 * .25 : 1; c.globalAlpha = a; khBannerText(c,G,b,sc); c.globalAlpha = 1 } }
-if (FX.toast) { const b = FX.toast; b.t += FDT; if (b.t >= b.life) FX.toast = null; else { c.globalAlpha = Math.min(1, b.t / .1, (b.life - b.t) / .3); if(!khSampleToast(c,G,b))txt(c, b.s, LW / 2, HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63, '600 13px ' + FONT, '#f4e6c0', 'center', 3.5); c.globalAlpha = 1 } }
+if (FX.banner) { const b = FX.banner; b.t += FDT; if (b.t >= b.life) FX.banner = null; else { const a = Math.min(1, b.t / .15, (b.life - b.t) / .3), sc = b.t < .12 ? 1.25 - b.t / .12 * .25 : 1; c.globalAlpha = a; c.save();c.translate(0,MateCard.below(66,6)-66);khBannerText(c,G,b,sc);c.restore();c.globalAlpha = 1 } }
+if (FX.toast) { const b = FX.toast; b.t += FDT; if (b.t >= b.life) FX.toast = null; else { c.globalAlpha = Math.min(1, b.t / .1, (b.life - b.t) / .3); if(!khSampleToast(c,G,b))txt(c, b.s, LW / 2, MateCard.below(HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63,13), '600 13px ' + FONT, '#f4e6c0', 'center', 3.5); c.globalAlpha = 1 } }
 if (!P.alive && G.state === 'play') txt(c, dg ? '你倒下了，看队友能不能打完' : '你倒下了，马上回营地……', LW / 2, LH - 120, '13px ' + FONT, '#d8a090', 'center', 3.5);
 if (dg) drawMeter(c,G,fighting);
 if (retreat) khRetreatChip(c,HUD.retreat,khRaidLost(G)?'撤退':'放弃');
@@ -113587,6 +113635,7 @@ khEco.add('loot',(()=>{
     return s.bodies.filter(v=>v.row&&v.zone===b.zone&&near(g,v)&&CH.khCorpses.rows.includes(v.row))
   }
   function position(node,g){
+    MateCard.close();      // 野外 AI 的头像框也在顶上，开了拾取小窗就收起
     // 单人窄屏放在头像下，给中央的角色和任务提示留空。组队时沿队伍栏外沿排。
     const narrow=LW/2-SAFE.l<394,below=narrow&&g.party.length===1;
     const edge=g.kind==='dungeon'?128:150;
@@ -118593,11 +118642,13 @@ best=khSmallPick(G,touchX,touchY)||best;
 if(G.ridge&&best)Ridge.QL.cancel();
 
 if(G.ql&&best)QL.cancel();
+if(G.ql&&!best&&!left&&MateCard.tap(()=>QStory.meet(p)))return;
+
 
 
     if(G.pine){
       if(best)G.pine.stop();
-      else if(!left)return PineField.tap(G,p,true);
+      else if(!left)return MateCard.tap(()=>PineField.tap(G,p,true));
     }
 
 if(!G.pine&&!best&&!left&&khEcoScene.tap(G,touchX,touchY))return;
@@ -118605,6 +118656,8 @@ if(!best&&G.ridge&&G.zone.id==="youshan"){Ridge.QL.point(e,p);return}
   if(!best&&khAtlas(G)?.ground(e,p,left))return;
 if (best) { khAtlas(G)?.target(best); I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
 if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
+if(G.ql&&!best&&JOY.on&&JOY.id===e.pointerId){const r=PT.get(e.pointerId);if(r)r.folkAt=p}
+
 if(G.pine&&!best&&JOY.on&&JOY.id===e.pointerId){const r=PT.get(e.pointerId);if(r)r.pineAt=p}
 
 }
@@ -118629,6 +118682,8 @@ if (r && r.role === 'tap' && !JOY.on) { const p = toLog(e); if (khJoyZone(r) && 
 if (!JOY.on || e.pointerId !== JOY.id) return; joyMove(toLog(e));
 }
 function joyMove(p) {
+if(G?.ql){const r=PT.get(JOY.id);if(r?.folkAt&&Math.hypot(p.x-r.folkAt.x,p.y-r.folkAt.y)>JDEAD)r.folkAt=null}
+
 if(G?.pine){const r=PT.get(JOY.id);if(r?.pineAt&&Math.hypot(p.x-r.pineAt.x,p.y-r.pineAt.y)>JDEAD)r.pineAt=null}
 
 let dx = p.x - JOY.ox, dy = p.y - JOY.oy; const l = Math.hypot(dx, dy);
@@ -118649,6 +118704,8 @@ if(r?.role==='ntMap')return ntAtlasUp(r,e);
 if(r?.role==='twGuide')return twGuideUp(r,e);
 if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
 if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
+if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live())QStory.meet(r.folkAt);
+
 if(r?.pineAt&&e.type==='pointerup'&&G?.pine&&live()){G.pine.handPressed=false;PineField.tap(G,r.pineAt,false)}
 
 }
@@ -118732,6 +118789,8 @@ if(G)khSetMode((khMode(G)+1)%(G.raid?2:3));
 }
 function resetPlay() {
 khLeaveAtlas();
+MateCard.leave();
+
 khEco.get('loot')?.recover(CH);
 if(khPilotScene)khPilotRelease();
 if(SCENE.tiles?.vista){
@@ -119007,6 +119066,8 @@ try{khFrame(now)}catch(e){khFault('frame',e)}
 function khFrame(now) {
 if(G?.ridge&&SCREEN==='ql'&&!khRollWindow()){LAST=now;return}
 
+MateCard.frame(now);
+
 if(G?.ql&&SCREEN==='ql'&&!khRollWindow()){LAST=now;return}
 
 if(G?.pine?.pendingExit&&live()&&PineField.finishRoute(G.pine)){LAST=now;return}
@@ -119227,6 +119288,187 @@ const Tale=(()=>{
     hang(el,shot)
   }
   return {view,dress,hang,box}
+})();
+
+;/* 野外 AI 的头像框。点一下人，屏幕顶部正中出他的头像和三个小按钮，点「查看」在下面摊开一小页，游戏照常进行。
+   人物数据由各章递一张 card 进来，这里只管画和点。整局只有一个节点，每帧跟着 khFrame 走，不开定时器。样式在 mate.css。
+   card：id 认人用；name cls lv fac 写在牌上，没有的留空；look() 装束；pos() 脚下的世界坐标；hp() 0–1，没有血量给 null；alive()；
+   act() 一行现在在干什么；line 他的话；rows() 详情里的 [名目,值,占一整行]；gear() 身上装备编号；mate() 是否同行；why() 不能邀请的原因；
+   label() 详情里邀请键的字；join() 邀请或离队；talk() 搭话，返回他说的那一句。 */
+const MateCard=(()=>{
+  const W=236,H=80,IW=352;
+  const icon=d=>'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="'+d+'"/></svg>';
+  const IC={join:icon('M3.3 5a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0M1.5 14q0-5 4.5-5t4.5 5M12.5 4v5M10 6.5h5'),
+    part:icon('M3.3 5a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0-5.4 0M1.5 14q0-5 4.5-5t4.5 5M10 6.5h5'),
+    see:icon('M2.5 6.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0-8.6 0M10 10l4.3 4.3'),
+    talk:icon('M2 3h12v7.5H8L4.5 13.5v-3H2zM5 6.7h.1M8 6.7h.1M11 6.7h.1')};
+  let who=null,game=null,node=null,at={},open=false,seen=false,born=true,due=0,low=0,picked=false,say=null,held=null,sig='',spot='';
+  const set=(k,s)=>{const e=at[k];s=String(s??'');if(e&&e.textContent!==s)e.textContent=s};
+  const show=(k,on)=>{const e=at[k];if(e&&e.hidden===!!on)e.hidden=!on};
+  const visible=()=>!!who&&G===game&&SCREEN==='play'&&!HUD.mapBig&&!G?.pine?.ui?.open?.();
+
+  // 画像会往全局的光效表里添东西，画完还回去，免得场景里多一团光。
+  function portrait(cv,bust){
+    if(!cv)return;
+    const n=LIGHTS.length;
+    try{paintLook(cv,who.look(),bust)}catch(e){}finally{LIGHTS.length=n}
+  }
+  function build(){
+    const ui=typeof document==='undefined'?null:$('#ui');
+    if(node||!ui?.appendChild)return;
+    const el=document.createElement('div');
+    const b=(k,name)=>'<button type="button" data-km="'+k+'"><i></i><span>'+name+'</span></button>';
+    el.className='km';
+    el.innerHTML='<div class="kmFrame"><button type="button" class="kmFace" data-km="see" aria-label="查看"><canvas width="174" height="174"></canvas></button><i class="kmLv"></i>'+
+      '<div class="kmPlate"><p><b></b><em></em></p><div class="kmHp"><i></i></div><small></small></div><div class="kmAct">'+b('join','邀请')+b('see','查看')+b('talk','搭话')+'</div></div>'+
+      '<section class="kmInfo" hidden><div class="kmWho"><canvas width="184" height="270"></canvas></div><div class="kmPage"><h3><span></span><small></small></h3><p class="kmSay"></p><div class="kmRows"></div><div class="kmGear"></div></div>'+
+      '<div class="kmRow"><button type="button" data-km="join"></button><button type="button" data-km="talk">搭话</button><button type="button" data-km="fold">关闭</button></div></section>';
+    const q=s=>el.querySelector?.(s)||null;
+    at={frame:q('.kmFrame'),face:q('.kmFace canvas'),lv:q('.kmLv'),name:q('.kmPlate b'),job:q('.kmPlate em'),bar:q('.kmHp'),hp:q('.kmHp i'),act:q('.kmPlate small'),
+      join:q('.kmAct [data-km=join]'),joinT:q('.kmAct [data-km=join] span'),joinI:q('.kmAct [data-km=join] i'),see:q('.kmAct [data-km=see] span'),seeI:q('.kmAct [data-km=see] i'),talkI:q('.kmAct [data-km=talk] i'),
+      info:q('.kmInfo'),body:q('.kmWho canvas'),title:q('.kmPage h3 span'),sub:q('.kmPage h3 small'),say:q('.kmSay'),rows:q('.kmRows'),gear:q('.kmGear'),big:q('.kmRow [data-km=join]')};
+    if(at.seeI)at.seeI.innerHTML=IC.see;
+    if(at.talkI)at.talkI.innerHTML=IC.talk;
+    // 一手推摇杆一手点按钮时手机不会补发 click，所以按下和抬起自己配对。都不传给画布和页面。
+    const hit=e=>e.target?.closest?.('[data-km]');
+    el.addEventListener?.('pointerdown',e=>{e.stopPropagation();const k=hit(e);held=k&&{k,id:e.pointerId};k?.classList.add('down')});
+    const up=e=>{
+      e.stopPropagation();
+      const h=held;if(!h||h.id!==e.pointerId)return;
+      held=null;h.k.classList.remove('down');
+      const r=h.k.getBoundingClientRect();
+      if(e.type==='pointerup'&&e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8)act(h.k.dataset.km)
+    };
+    el.addEventListener?.('pointerup',up);el.addEventListener?.('pointercancel',up);
+    el.addEventListener?.('click',e=>{e.stopPropagation();if(!e.detail){const k=hit(e);if(k)act(k.dataset.km)}});
+    node=el;ui.appendChild(el)
+  }
+  // 顶部正中，跟敌人小血条同一处。有敌人时让到血条和它的状态行下面，主城让开顶栏和周目标。
+  const foe=()=>{const t=G?.byId?.[G.player?.target];return !!(t&&t.alive&&t.team===1)&&!khTownField(G)};
+  function place(){
+    if(!node||!at.frame?.style)return;
+    const town=khTownField(G),mark=foe(),week=town&&$('#khWeek'),end=week?.offsetWidth>0?week.offsetLeft+week.offsetWidth:0;
+    const key=[LW,LH,SAFE.l,SAFE.r,SAFE.b,town,mark,end,open,HUD.vitals?.y,who.id].join();
+    if(key===spot)return;
+    spot=key;
+    const x=Math.round(LW/2-W/2),y=town?end>x-8?76:40:mark?55:7;
+    at.frame.style.left=x+'px';at.frame.style.top=y+'px';low=y+H;
+    if(!open||!at.info?.style)return;
+    // 左边让开战斗模式和自动拾取，右边让开任务文字和够得着的技能键。先往左挪，还放不下就整页缩小。
+    const top=low+7,floor=(town?LH-82-(SAFE.b||0):(HUD.vitals?.y||LH-46)-24)-top;
+    at.info.classList?.remove('tight');
+    const lo=SAFE.l+154,room=()=>{
+      const end=top+Math.min(at.info.offsetHeight||0,floor)+4,keys=town?[]:HUD.btn.filter(b=>b.y-b.r<end).map(b=>b.x-b.r-8);
+      const hi=Math.min(LW-SAFE.r-178,...keys);
+      return {hi,k:Math.min(1,(hi-lo)/IW)}
+    };
+    let {hi,k}=room();
+    if(at.info.offsetHeight*k>floor){at.info.classList?.add('tight');({hi,k}=room())}
+    const mid=clamp(LW/2,lo+IW*k/2,hi-IW*k/2);
+    at.info.style.left=Math.round(mid-IW/2)+'px';at.info.style.top=top+'px';at.info.style.transform=k<1?'scale('+k.toFixed(3)+')':'';
+    low=top+(at.info.offsetHeight||0)*k
+  }
+  // 半秒对一次，只改变了的字。换了装备才重画人像。
+  function fill(){
+    const no=who.mate()?'':who.why(),gear=who.gear?.()||[],look=[who.id,who.lv?.()||'',gear.join()].join();
+    set('name',who.name);set('job',who.cls+' · AI');set('act',who.act());
+    const lv=who.lv?.()||'';set('lv',lv);show('lv',!!lv);
+    set('joinT',who.mate()?'离队':'邀请');
+    if(at.joinI){const k=who.mate()?'part':'join';if(at.joinI.dataset.k!==k){at.joinI.dataset.k=k;at.joinI.innerHTML=IC[k]}}
+    for(const k of ['join','big'])at[k]?.classList?.toggle('no',!!no);
+    set('see',open?'收起':'查看');
+    if(open){
+      set('title',who.name);set('sub',(lv?lv+' 级 ':'')+[who.cls,who.fac,'AI'].filter(Boolean).join(' · '));
+      const text=say&&say.t>G.t?say.s:who.line;
+      set('say',text?'“'+text+'”':'');show('say',!!text);set('big',who.label());
+      const rows=who.rows();
+      if(at.rows){
+        if(at.rows.childElementCount!==rows.length)at.rows.innerHTML=rows.map(r=>'<span'+(r[2]?' class="wide"':'')+'><i></i><b></b></span>').join('');
+        rows.forEach(([k,v],i)=>{const e=at.rows.children?.[i];if(!e)return;for(const [q,s] of [[e.firstChild,k],[e.lastChild,v]])if(q.textContent!==String(s))q.textContent=s})
+      }
+    }
+    if(look+open!==sig){
+      if(!sig.startsWith(look))portrait(at.face,true);
+      if(open){
+        portrait(at.body,false);
+        if(at.gear){at.gear.innerHTML=gear.filter(id=>ITEM[id]).slice(0,8).map(id=>'<canvas data-it="'+esc(id)+'" width="58" height="58"></canvas>').join('');paintIcons(at.gear)}
+      }
+      sig=look+open
+    }
+  }
+  function pick(card,info=false){
+    picked=true;
+    if(who?.id!==card.id||game!==G){say=null;sig='';spot='';seen=false}
+    if(who?.id!==card.id)open=false;
+    who=card;game=G;open=open||info;born=card.alive();due=0;
+    build();
+    if(node){node.hidden=!visible();show('info',open);fill();place();life()}
+  }
+  function fold(){open=false;spot='';show('info',false);if(who){fill();place()}}
+  function close(){who=null;game=null;open=false;say=null;held=null;sig=spot='';low=0;if(node)node.hidden=true}
+  function leave(){close();node?.remove?.();node=null;at={}}
+  function act(k){
+    if(!visible())return;
+    sfx('click',.6);
+    if(k==='see'&&!open){open=true;spot='';show('info',true)}
+    else if(k==='see'||k==='fold')return fold();
+    else if(k==='join'){who.join();if(!who)return}
+    else if(k==='talk'){const s=who.talk();if(s)say={s,t:G.t+4}}
+    fill();place()
+  }
+  function life(){
+    const hp=who.hp?.(),on=hp!=null;
+    show('bar',on);
+    if(on&&at.hp?.style){const w=Math.round(clamp(hp,0,1)*200)/2+'%';if(at.hp.style.width!==w)at.hp.style.width=w}
+  }
+  // 头像框自己出错只收起自己，不能把整局游戏停下来。
+  function frame(now){try{follow(now)}catch(e){console.error(e);leave()}}
+  function follow(now){
+    if(!who)return node&&!G?leave():undefined;
+    if(!G||G!==game)return leave();
+    const on=visible();
+    if(node&&node.hidden===on)node.hidden=!on;
+    if(!on)return;
+    if(born&&!who.alive())return close();
+    // 从名单里点开的人可能还在远处，见过面以后走远才收。同行的人会自己赶来，不收。
+    const [x,y]=W2S(...who.pos()),far=x<-150||x>LW+150||y<-120||y>LH+170;
+    if(!far)seen=true;else if(seen&&!who.mate())return close();
+    const tale=G.pine?.bubble;if(open&&tale&&tale.until>G.pine.t)fold();      // 剧情气泡在玩家头顶，详情让开
+    life();place();
+    if(now>=due||due-now>1000){due=now+500;fill()}
+  }
+  // 点地面、点景物都算点了别处。这一下里另选了人就不收。
+  function tap(fn){picked=false;const r=fn();if(!picked&&who)close();return picked||r}
+  function ring(c,z){
+    if(!visible()||!who.alive())return;
+    const [X,Y]=W2S(...who.pos()),r=23*z,col=who.mate()?'172,218,250':'255,246,224';
+    c.save();c.beginPath();c.ellipse(X,Y,r,r*KY,0,0,TAU);
+    c.fillStyle='rgba('+col+',.16)';c.fill();c.lineWidth=3.6;c.strokeStyle='rgba(20,16,12,.55)';c.stroke();
+    c.lineWidth=1.8;c.strokeStyle='rgba('+col+',.96)';c.stroke();c.restore()
+  }
+  function speak(c){
+    if(!say||!who||G!==game)return;
+    if(say.t<=G.t){say=null;return}
+    if(!visible())return;
+    const [X,Y]=W2S(...who.pos()),z=VIEW.z,lines=say.s.match(/.{1,16}/gu)||[],h=lines.length*17+12;
+    c.save();c.font='600 13px '+FONT;
+    const w=Math.max(...lines.map(s=>c.measureText(s).width))+22;
+    if(X<-w/2||X>LW+w/2||Y<0||Y>LH+90){c.restore();return}
+    // 平时在头顶。头顶被头像框占着时挪到身侧，背向玩家的那一边。
+    const top=Y-92*z-h,over=top>=low+6,[px]=W2S(G.player.x,G.player.y),right=px<=X?X+24*z+w<LW-SAFE.r-8:X-24*z-w<SAFE.l+8;
+    if(open&&!over){c.restore();return}      // 详情里已经写着这一句
+    const l=over?clamp(X-w/2,SAFE.l+8,LW-SAFE.r-w-8):right?X+24*z:X-24*z-w,t=over?top:Math.max(low+6,Y-44*z-h/2),tip=clamp(X,l+14,l+w-14),my=clamp(Y-40*z,t+12,t+h-12);
+    rr(c,l,t,w,h,8);c.fillStyle='#102727ef';c.fill();c.lineWidth=1;c.strokeStyle='#ccb37a';c.stroke();
+    c.beginPath();
+    if(over){c.moveTo(tip-6,t+h-.5);c.lineTo(tip,t+h+7);c.lineTo(tip+6,t+h-.5)}
+    else{const e=right?l+.5:l+w-.5,q=right?-7:7;c.moveTo(e,my-6);c.lineTo(e+q,my);c.lineTo(e,my+6)}
+    c.fillStyle='#102727';c.fill();c.stroke();
+    lines.forEach((s,i)=>txt(c,s,l+w/2,t+18+i*17,'600 13px '+FONT,'#fff1d0','center'));
+    c.restore()
+  }
+  // 画布上居中的提示、横幅照旧画，被头像框挡住的往下让。
+  const below=(y,pad=0)=>visible()&&node&&low?Math.max(y,low+pad):y;
+  return {open:pick,close,leave,act,frame,tap,ring,speak,below,visible,get who(){return who},get info(){return !!who&&open},get node(){return node},get said(){return say?.s||''}}
 })();
 
 ;// 只处理当前已校验角色，按原任务的完成标志幂等补发。第一章仍在对应剧情领取。
@@ -125064,6 +125306,7 @@ function DawnFriends(d){
     return false
   }
   function roam(h,dt){
+    if(h.travel.hush>d.t){h.travel.path=null;h.face=h.x<d.p.x?1:-1;return}
     if(giveWay(h,dt))return;
     const r=h.travel;
     if(r.trip){
@@ -125198,20 +125441,33 @@ function DawnFriends(d){
     api.untarget(h);d.save();
     d.toast(h.name+(dist(h,d.p)>75?' 接受邀请，正赶来会合':' 入队了 · 离开'+region+'时道别'))
   }
-  function profile(h){
-    const r=h.travel,ch=h.ch;
-    const gear=Object.values(ch.eq).filter(id=>ITEM[id]).map(id=>ITEM[id].n);
-    const title=h.name+' · AI '+CLS[h.cls].n+'　'+h.lv+' 级';
-    const lines=[r.def.line,'',status(h)+'　·　经验 '+ch.xp+' / '+xpNeed(h.lv),'击败敌人 '+ch.kills+' 次　·　已完成 '+(r.done.toString(2).split('1').length-1)+' 次委托','装备　'+gear.join('、')];
-    const choices=[];
-    if(h===mate)choices.push(['结束同行',()=>invite(h)]);
-    else if(d.ch.fac===h.fac&&api.live(h)&&api.live(api.player)&&api.player.until<=d.t&&!h.focus){
-      lines.push('','离开'+region+'时自动道别。'+(zone==='bell'||zone==='sun'?'你们可以结伴游城。':'共同作战各有收获。'));
-      choices.push([mate?'改与'+h.name+'同行':'邀请同行',()=>invite(h)])
-    }else lines.push('',d.ch.fac!==h.fac?'只能邀请同阵营的冒险者。':'等双方脱离战斗后再邀请。');
-    choices.push(['其他冒险者',menu],['返回']);
-    d.dialog(title,lines.join('\n'),choices)
+  // 头像框要的都从这名冒险者身上现取。不能邀请的判断和 invite 一致，点了由 invite 说原因。
+  function card(h){
+    const r=h.travel,done=()=>r.done.toString(2).split('1').length-1,town=inTown();
+    return {id:h,name:h.name,cls:CLS[h.cls].n,fac:FAC[h.fac].n.replace(' · ',''),line:r.def.line,lv:()=>h.lv,
+      look:()=>heroLook(h.u),pos:()=>[h.u.x,h.u.y],hp:()=>h.hp/h.max,alive:()=>api?.live(h)&&crew.includes(h),act:()=>status(h),
+      rows:()=>[['正在',status(h)],['经验',h.lv<LV_CAP?h.ch.xp+' / '+xpNeed(h.lv):'已满级'],['击败敌人',h.ch.kills],['完成委托',done()]],
+      gear:()=>Object.values(h.ch.eq).filter(id=>ITEM[id]),mate:()=>h===mate,
+      why:()=>d.ch.fac!==h.fac?'阵营不同':api.live(h)&&api.live(api.player)&&api.player.until<=d.t&&!h.focus?'':'战斗中',
+      label:()=>h===mate?'结束同行':mate?'改与'+h.name+'同行':'邀请同行',join:()=>invite(h),talk:()=>talk(h,done(),town)}
   }
+  // 搭话只说他自己的事：开场那句、眼下的行程、下一站、办完的差事。说话时停下脚步，几秒后照旧赶路。
+  function talk(h,done,town){
+    const r=h.travel,steps=r.def.steps,now=status(h),next=steps[(r.step+1)%steps.length][2];
+    const lines=[r.def.line];
+    if(h.focus)lines.unshift('先等等，我正'+now+'。');
+    else if(h.ally)lines.push('我跟着你走。出了'+region+'，我们再道别。',town?'难得一起逛城，你来带路。':'你先动手，我在旁边帮忙。');
+    else{
+      lines.push(r.trip?'正忙着「'+r.trip.state+'」的事，忙完再走。':r.wait?'我正在'+now+'，一会儿就好。':'我正要'+now+'。');
+      if(next!==steps[r.step][2])lines.push('忙完手头的，下一站去'+next+'。')
+    }
+    if(done>1)lines.push('这一路已经办完 '+done+' 件委托了。');
+    r.said=h.focus?0:((r.said??-1)+1)%lines.length;
+    if(!h.ally&&!h.focus)r.hush=d.t+4;
+    h.face=h.x<d.p.x?1:-1;
+    return lines[r.said]
+  }
+  function profile(h,info=true){MateCard.open(card(h),info)}
   function menu(){
     if(!active())return;
     const list=[...crew].sort((a,b)=>Number(b.ally)-Number(a.ally)||dist(a,d.p)-dist(b,d.p));
@@ -125219,12 +125475,12 @@ function DawnFriends(d){
     lines.push('',mate?'离开'+region+'时自动道别。':fac!==d.ch.fac?'这里的冒险者只接受同阵营邀请。':'点下方名字或路上的 AI，可邀请一人同行。');
     d.dialog(region+' · AI 冒险者',lines.join('\n'),list.map(h=>[h.name,()=>profile(h)]))
   }
-  function tap(x,y){
+  function tap(x,y,prop){
     if(!active()||api.player.until>d.t||!api.live(api.player))return false;
     const near=crew.filter(h=>api.live(h)&&h.travel.alpha>.38&&Math.abs(x-h.x)<=13&&y<=h.y+4&&y>=h.y-41)
       .sort((a,b)=>Math.hypot(x-a.x,y-a.y+14)-Math.hypot(x-b.x,y-b.y+14))[0];
-    if(!near)return false;
-    profile(near);return true
+    if(!near||prop&&Math.hypot(x-prop.x,y-prop.y+6)<Math.hypot(x-near.x,y-near.y+14))return false;
+    sfx('click',.5);profile(near,false);return true
   }
   function draw(c,h,human,outfit,bubble,bar){
     const r=h.travel,step=Math.max(0,Math.min(.25,d.t-r.updated));r.updated=d.t;
@@ -126893,8 +127149,10 @@ const PineField=(()=>{
     if(Hollow.tap(d,x,y))return;
     if((d.zone==='bell'||d.zone==='sun')&&Capital.tap(x,y))return;
     const pickup=d.story.propTarget?.(x,y);
+    // 冒险者常站在机关边上办事，点得离谁近就算谁。
+    if(d.friends?.tap(x,y,pickup&&dFocus(d.zone,pickup)))return;
     if(pickup)return d.walk(d.zone,pickup);
-    if(d.friends?.tap(x,y)||d.events?.tap(x,y))return;
+    if(d.events?.tap(x,y))return;
     const npc=d.story.residents().filter(n=>n.name&&Math.abs(x-n.x)<=13&&y>=n.y-38&&y<=n.y+4)
       .sort((a,b)=>Math.hypot(x-a.x,y-a.y+12)-Math.hypot(x-b.x,y-b.y+12))[0];
     if(npc){
@@ -128808,17 +129066,17 @@ function pineUI(g){
     if(!busy&&g.player.alive&&d.bubble?.until>d.t&&!Capital.active()){
       const [x,y]=W2S(g.player.x,g.player.y),w=Math.min(266,LW-32);
       const lines=d.bubble.body.match(/.{1,18}/gu)||[],h=lines.length*17+12;
-      const l=clamp(x-w/2,8,LW-w-8),t=Math.max(45,y-80-h);
+      const l=clamp(x-w/2,8,LW-w-8),t=Math.max(MateCard.below(45,6),y-80-h);
       c.save();rr(c,l,t,w,h,8);c.fillStyle='#102727ef';c.fill();c.strokeStyle='#ccb37a';c.stroke();
       lines.forEach((line,i)=>txt(c,line,l+w/2,t+18+i*17,'600 13px '+FONT,'#fff1d0','center'));
       c.restore();return
     }
     if(d.zone==='waste'&&g.player.alive&&!busy){const f=d.fight.info(),m=HUD.map;const msg=f.safe?'安全区':f.protect>0?'保护 '+Math.ceil(f.protect)+' 秒':f.pk?'交战区':'新手保护';txt(c,msg,m.x+m.w/2,m.y+12,'600 10px '+FONT,f.pk?'#ffad88':'#afffc6','center',3)}
-    if(!tip||busy||Capital.active()||!g.player.alive||FX.banner)return;
+    if(!tip||busy||Capital.active()||!g.player.alive||FX.banner||MateCard.info)return;
     c.save();
     const w=Math.max(160,LW-2*(Math.max(SAFE.l,SAFE.r)+170));
     c.textAlign='center';c.font='600 12px '+FONT;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';
-    c.strokeText(tip,LW/2,67,w);c.fillStyle='#f4e6c0';c.fillText(tip,LW/2,67,w);
+    const y=MateCard.below(67,15);c.strokeText(tip,LW/2,y,w);c.fillStyle='#f4e6c0';c.fillText(tip,LW/2,y,w);
     c.restore()
   }
   function slow(){
@@ -131749,6 +132007,33 @@ const QStory=(()=>{
     const id=G.ql.sub?returnTo[room()]:'village';QL.jump(id)
   }],['继续战斗']])
  }
+ // 泽里的 AI 旅人只有名字、职业和一句去向，没有等级、经验和装备，头像框就不写那几行。邀请仍是换上同职业的同伴。
+ let guest='';
+ function folk(n){
+  const name=n.n.split(' · ')[0],job=QClasses[n.recruit],here=QPts[n.home].n;
+  const mate=()=>!!s().mates&&s().mateClass===n.recruit&&(!guest||guest===n.id);
+  const lines=[n.goal,'我是'+job+'，可以陪你探索和作战。','我就在'+here+'，想好了再来找我。'].filter(Boolean);
+  let said=-1;
+  return {id:n.id,name,cls:job,line:n.goal||'',look:()=>n.L,pos:()=>[n.x,n.y],alive:()=>!!G?.npcs?.includes(n),
+   act:()=>'在'+here,rows:()=>[['所在',here,1],['邀请后','可以陪你探索和作战',1]],mate,
+   why:()=>QL.locked()?'战斗中':'',label:()=>mate()?'结束同行':'邀请同行',
+   join(){
+    if(QL.locked())return toast('等待双方脱战再邀请');
+    const out=mate(),{x,y}=G.player,info=MateCard.info;
+    s().mates=!out;s().mateClass=out?'':n.recruit;guest=out?'':n.id;
+    QL.cancel();QL.setup(G.ql.id,{x,y});toast(name+(out?'已离队':'加入了队伍'));
+    // 换同伴会重铺一遍野外，人还站在原处，头像框接着用。
+    const again=G.npcs.find(a=>a.id===n.id);if(again)MateCard.open(folk(again),info)
+   },
+   talk(){n.face=G.player.x<n.x?PI:0;said=(said+1)%lines.length;return lines[said]}}
+ }
+ function meet(p){
+  if(G.ql.sub)return false;
+  const z=VIEW.z,n=G.npcs.filter(n=>n.recruit).map(n=>[n,...W2S(n.x,n.y)]).filter(([,x,y])=>Math.abs(p.x-x)<=28&&p.y<=y+10&&p.y>=y-88*z)
+    .sort((a,b)=>Math.hypot(p.x-a[1],p.y-a[2]+36)-Math.hypot(p.x-b[1],p.y-b[2]+36))[0]?.[0];
+  if(!n)return false;
+  sfx('click',.5);MateCard.open(folk(n));return true
+ }
  function spawn(g){
   if(!g.ql.sub){
    const goals={bridge:'我在等船，准备去芦荡救人。',village:'听说有人在水下旧街找到了灯笼铺。',altar:'我准备守住古祭坛，拦住逃出水闸的异兽。'};
@@ -131860,7 +132145,7 @@ const QStory=(()=>{
   if(local)return button(local.n,()=>optional(local));
   if(!q.sub){
    const friend=G.npcs.find(n=>n.recruit&&near(p,n)<93);
-   if(friend)return button('邀请 · '+friend.n.split(' · ')[0],()=>dialog(friend.n,friend.goal+'　'+QClasses[friend.recruit]+'，可以陪你探索和作战。',[['邀请同行',()=>{st.mates=true;st.mateClass=friend.recruit;QL.setup(q.id,{x:p.x,y:p.y});toast(friend.n.split(' · ')[0]+'加入了队伍')}],['稍后再说']]));
+   if(friend)return button('邀请 · '+friend.n.split(' · ')[0],()=>MateCard.open(folk(friend),true));
    if(st.main===20&&q.id==='village'&&near(p,QL.smooth('village',360,271))<108)return button('和小满说话',()=>dialog('夜船又开了','“以后每次夜渡，都要把第十三张票空出来。”小满在摊前挂起一盏灯，朝你眨了眨眼。',[['明天见']]))
   }
   if(canPractice())return button('就近历练',levelTarget(st.main===4?12:16,true).fn);
@@ -131937,7 +132222,7 @@ const QStory=(()=>{
       const f=(g.t*.55+i/7)%1;c.globalAlpha=1-f;c.beginPath();c.arc(x-20+Math.sin(i+g.t*3)*8,y-10-f*54,2+i%3,0,Math.PI*2);c.fill();c.stroke()}c.restore()}
    }
  }
- return {dungeon,ground,current,steps,names,chapters,xp,relics,wells,room,more,track,won,extra,dialog,tick,spawn,events,target,guide,hud,status,floor,show,rise,well,withdraw}
+ return {dungeon,ground,current,steps,names,chapters,xp,relics,wells,room,more,track,won,extra,dialog,tick,spawn,events,target,guide,hud,status,floor,show,rise,well,withdraw,meet}
 })();
 
 ;

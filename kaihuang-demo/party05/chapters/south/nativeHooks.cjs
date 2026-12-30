@@ -41,7 +41,7 @@ module.exports=({once,after,before})=>{
   after("best=khSmallPick(G,touchX,touchY)||best;",`
     if(G.pine){
       if(best)G.pine.stop();
-      else if(!left)return PineField.tap(G,p,true);
+      else if(!left)return MateCard.tap(()=>PineField.tap(G,p,true));
     }`);
   after('else startJoy(e.pointerId, p) }',`if(G.pine&&!best&&JOY.on&&JOY.id===e.pointerId){const r=PT.get(e.pointerId);if(r)r.pineAt=p}`);
   after('function joyMove(p) {',`if(G?.pine){const r=PT.get(JOY.id);if(r?.pineAt&&Math.hypot(p.x-r.pineAt.x,p.y-r.pineAt.y)>JDEAD)r.pineAt=null}`);

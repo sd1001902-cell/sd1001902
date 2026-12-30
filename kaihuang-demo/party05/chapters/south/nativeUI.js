@@ -112,17 +112,17 @@ function pineUI(g){
     if(!busy&&g.player.alive&&d.bubble?.until>d.t&&!Capital.active()){
       const [x,y]=W2S(g.player.x,g.player.y),w=Math.min(266,LW-32);
       const lines=d.bubble.body.match(/.{1,18}/gu)||[],h=lines.length*17+12;
-      const l=clamp(x-w/2,8,LW-w-8),t=Math.max(45,y-80-h);
+      const l=clamp(x-w/2,8,LW-w-8),t=Math.max(MateCard.below(45,6),y-80-h);
       c.save();rr(c,l,t,w,h,8);c.fillStyle='#102727ef';c.fill();c.strokeStyle='#ccb37a';c.stroke();
       lines.forEach((line,i)=>txt(c,line,l+w/2,t+18+i*17,'600 13px '+FONT,'#fff1d0','center'));
       c.restore();return
     }
     if(d.zone==='waste'&&g.player.alive&&!busy){const f=d.fight.info(),m=HUD.map;const msg=f.safe?'安全区':f.protect>0?'保护 '+Math.ceil(f.protect)+' 秒':f.pk?'交战区':'新手保护';txt(c,msg,m.x+m.w/2,m.y+12,'600 10px '+FONT,f.pk?'#ffad88':'#afffc6','center',3)}
-    if(!tip||busy||Capital.active()||!g.player.alive||FX.banner)return;
+    if(!tip||busy||Capital.active()||!g.player.alive||FX.banner||MateCard.info)return;
     c.save();
     const w=Math.max(160,LW-2*(Math.max(SAFE.l,SAFE.r)+170));
     c.textAlign='center';c.font='600 12px '+FONT;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.85)';
-    c.strokeText(tip,LW/2,67,w);c.fillStyle='#f4e6c0';c.fillText(tip,LW/2,67,w);
+    const y=MateCard.below(67,15);c.strokeText(tip,LW/2,y,w);c.fillStyle='#f4e6c0';c.fillText(tip,LW/2,y,w);
     c.restore()
   }
   function slow(){

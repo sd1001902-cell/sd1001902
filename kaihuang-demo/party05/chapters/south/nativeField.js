@@ -152,8 +152,10 @@ const PineField=(()=>{
     if(Hollow.tap(d,x,y))return;
     if((d.zone==='bell'||d.zone==='sun')&&Capital.tap(x,y))return;
     const pickup=d.story.propTarget?.(x,y);
+    // 冒险者常站在机关边上办事，点得离谁近就算谁。
+    if(d.friends?.tap(x,y,pickup&&dFocus(d.zone,pickup)))return;
     if(pickup)return d.walk(d.zone,pickup);
-    if(d.friends?.tap(x,y)||d.events?.tap(x,y))return;
+    if(d.events?.tap(x,y))return;
     const npc=d.story.residents().filter(n=>n.name&&Math.abs(x-n.x)<=13&&y>=n.y-38&&y<=n.y+4)
       .sort((a,b)=>Math.hypot(x-a.x,y-a.y+12)-Math.hypot(x-b.x,y-b.y+12))[0];
     if(npc){

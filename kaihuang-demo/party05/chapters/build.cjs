@@ -11,7 +11,7 @@ module.exports=function chapters(html){
 const names=['pineLayout','meteorAtlas','riverStudy','sandStudy','meteorSurface','regionLayout','hollowLand','terrain','skirmish','basin8','guard8','wind8','riverRoad','story','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','interface','south','nativeField','nativeFight','hollowFight','hollow','hollowScene','city-art','nativeRender','nativeUI'];
 const modules=names.map(n=>read('south/'+n+'.js')).join('\n');
 const preview=Object.fromEntries(['bell','sun','pine','peach','waste'].map(z=>[z,'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'preview',z+'.webp')).toString('base64')]));
-before(boot,read('tale.js')+'\n;'+read('recovery.js')+'\n;'+read('stream.js').replace('@@TOWN_PREVIEW@@',()=>JSON.stringify(preview))+'\n;'+modules);
+before(boot,read('tale.js')+'\n;'+read('mate.js')+'\n;'+read('recovery.js')+'\n;'+read('stream.js').replace('@@TOWN_PREVIEW@@',()=>JSON.stringify(preview))+'\n;'+modules);
 once('for(const m of q.B)push(m);',`for(const m of q.B)push(m);
 const bond=South.friend();
 if(bond&&q.id==='ruins')push(bond);`);
@@ -64,6 +64,18 @@ require('./hooks.cjs')({once,after,before});
 before(boot,q+'\n;'+read('journey.js')+'\n;'+read('city-stations.js')+'\n;'+read('capital.js')+'\n;'+read('world.js')+'\n;'+read('region.js'));
 const css=['south/south.css','south/nativeUI.css','qing/panel.css','journey.css','capital.css','world.css','region.css'].map(name=>read(name)).join('\n');
 head=head.replace('</head>',()=>'<style>'+css+'</style></head>').replace('<div id="ui">','<div id="ui"><section class="scr" id="s-region"></section><section class="scr" id="s-world"></section><section class="scr" id="s-ql"></section><div id="qloading">正在渡泽…</div>');
+// 野外 AI 的头像框：每帧对一次位置，脚下一圈，头顶一句话。顶部正中的横幅和提示给它让位。
+hook('function khFrame(now) {','MateCard.frame(now);');
+hook('function resetPlay() {','MateCard.leave();');
+before('const ft = G.byId[P.ftarget]; if (ft && ft.alive','MateCard.ring(c,Z);');
+hook('function drawHud(c, G) {','MateCard.speak(c);');
+once('khBannerText(c,G,b,sc); c.globalAlpha = 1','c.save();c.translate(0,MateCard.below(66,6)-66);khBannerText(c,G,b,sc);c.restore();c.globalAlpha = 1');
+once('HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63,','MateCard.below(HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63,13),');
+// 青岚泽没有点地走路，点人和点空地都从这里走。左下角摇杆区里没推开的一下也算点人。
+hook("if(G.ql&&best)QL.cancel();","if(G.ql&&!best&&!left&&MateCard.tap(()=>QStory.meet(p)))return;");
+hook('else startJoy(e.pointerId, p) }','if(G.ql&&!best&&JOY.on&&JOY.id===e.pointerId){const r=PT.get(e.pointerId);if(r)r.folkAt=p}');
+hook('function joyMove(p) {','if(G?.ql){const r=PT.get(JOY.id);if(r?.folkAt&&Math.hypot(p.x-r.folkAt.x,p.y-r.folkAt.y)>JDEAD)r.folkAt=null}');
+hook("if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }","if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live())QStory.meet(r.folkAt);");
 src=require('./ridge/build.cjs')(src,boot);
 src=require('./retire.cjs')(src);
 // 旧野外地图不可再被构造。保留角色属性、装备与镜头回归所需的无场景测试容器。
@@ -82,6 +94,6 @@ removeField(/^function zoneSpawns\(Z\) \{[\s\S]*?(?=^function newField\()/m,'');
 removeField(/^G\.spawns = zoneSpawns\(Z\);.*$/m,'G.spawns=[];');
 once('function enter(zone,arrival){','function enter(zone,arrival){\nif(G?.ridge)Ridge.QL.leave();');
 once('if(opening){\n       owner=ch;state=restore(ch);','if(opening){\n       if(G?.ridge)Ridge.QL.leave();\n       owner=ch;state=restore(ch);');
-head=head.replace('</head>',()=>'<style>'+read('ridge/panel.css')+read('tale.css')+'</style></head>');
+head=head.replace('</head>',()=>'<style>'+read('ridge/panel.css')+read('tale.css')+read('mate.css')+'</style></head>');
 return head+'<script>'+src+'</script>'+tail;
 };

@@ -376,6 +376,7 @@ khEco.add('loot',(()=>{
     return s.bodies.filter(v=>v.row&&v.zone===b.zone&&near(g,v)&&CH.khCorpses.rows.includes(v.row))
   }
   function position(node,g){
+    MateCard.close();      // 野外 AI 的头像框也在顶上，开了拾取小窗就收起
     // 单人窄屏放在头像下，给中央的角色和任务提示留空。组队时沿队伍栏外沿排。
     const narrow=LW/2-SAFE.l<394,below=narrow&&g.party.length===1;
     const edge=g.kind==='dungeon'?128:150;

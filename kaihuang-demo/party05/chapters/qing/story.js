@@ -316,6 +316,33 @@ const QStory=(()=>{
     const id=G.ql.sub?returnTo[room()]:'village';QL.jump(id)
   }],['继续战斗']])
  }
+ // 泽里的 AI 旅人只有名字、职业和一句去向，没有等级、经验和装备，头像框就不写那几行。邀请仍是换上同职业的同伴。
+ let guest='';
+ function folk(n){
+  const name=n.n.split(' · ')[0],job=QClasses[n.recruit],here=QPts[n.home].n;
+  const mate=()=>!!s().mates&&s().mateClass===n.recruit&&(!guest||guest===n.id);
+  const lines=[n.goal,'我是'+job+'，可以陪你探索和作战。','我就在'+here+'，想好了再来找我。'].filter(Boolean);
+  let said=-1;
+  return {id:n.id,name,cls:job,line:n.goal||'',look:()=>n.L,pos:()=>[n.x,n.y],alive:()=>!!G?.npcs?.includes(n),
+   act:()=>'在'+here,rows:()=>[['所在',here,1],['邀请后','可以陪你探索和作战',1]],mate,
+   why:()=>QL.locked()?'战斗中':'',label:()=>mate()?'结束同行':'邀请同行',
+   join(){
+    if(QL.locked())return toast('等待双方脱战再邀请');
+    const out=mate(),{x,y}=G.player,info=MateCard.info;
+    s().mates=!out;s().mateClass=out?'':n.recruit;guest=out?'':n.id;
+    QL.cancel();QL.setup(G.ql.id,{x,y});toast(name+(out?'已离队':'加入了队伍'));
+    // 换同伴会重铺一遍野外，人还站在原处，头像框接着用。
+    const again=G.npcs.find(a=>a.id===n.id);if(again)MateCard.open(folk(again),info)
+   },
+   talk(){n.face=G.player.x<n.x?PI:0;said=(said+1)%lines.length;return lines[said]}}
+ }
+ function meet(p){
+  if(G.ql.sub)return false;
+  const z=VIEW.z,n=G.npcs.filter(n=>n.recruit).map(n=>[n,...W2S(n.x,n.y)]).filter(([,x,y])=>Math.abs(p.x-x)<=28&&p.y<=y+10&&p.y>=y-88*z)
+    .sort((a,b)=>Math.hypot(p.x-a[1],p.y-a[2]+36)-Math.hypot(p.x-b[1],p.y-b[2]+36))[0]?.[0];
+  if(!n)return false;
+  sfx('click',.5);MateCard.open(folk(n));return true
+ }
  function spawn(g){
   if(!g.ql.sub){
    const goals={bridge:'我在等船，准备去芦荡救人。',village:'听说有人在水下旧街找到了灯笼铺。',altar:'我准备守住古祭坛，拦住逃出水闸的异兽。'};
@@ -427,7 +454,7 @@ const QStory=(()=>{
   if(local)return button(local.n,()=>optional(local));
   if(!q.sub){
    const friend=G.npcs.find(n=>n.recruit&&near(p,n)<93);
-   if(friend)return button('邀请 · '+friend.n.split(' · ')[0],()=>dialog(friend.n,friend.goal+'　'+QClasses[friend.recruit]+'，可以陪你探索和作战。',[['邀请同行',()=>{st.mates=true;st.mateClass=friend.recruit;QL.setup(q.id,{x:p.x,y:p.y});toast(friend.n.split(' · ')[0]+'加入了队伍')}],['稍后再说']]));
+   if(friend)return button('邀请 · '+friend.n.split(' · ')[0],()=>MateCard.open(folk(friend),true));
    if(st.main===20&&q.id==='village'&&near(p,QL.smooth('village',360,271))<108)return button('和小满说话',()=>dialog('夜船又开了','“以后每次夜渡，都要把第十三张票空出来。”小满在摊前挂起一盏灯，朝你眨了眨眼。',[['明天见']]))
   }
   if(canPractice())return button('就近历练',levelTarget(st.main===4?12:16,true).fn);
@@ -504,5 +531,5 @@ const QStory=(()=>{
       const f=(g.t*.55+i/7)%1;c.globalAlpha=1-f;c.beginPath();c.arc(x-20+Math.sin(i+g.t*3)*8,y-10-f*54,2+i%3,0,Math.PI*2);c.fill();c.stroke()}c.restore()}
    }
  }
- return {dungeon,ground,current,steps,names,chapters,xp,relics,wells,room,more,track,won,extra,dialog,tick,spawn,events,target,guide,hud,status,floor,show,rise,well,withdraw}
+ return {dungeon,ground,current,steps,names,chapters,xp,relics,wells,room,more,track,won,extra,dialog,tick,spawn,events,target,guide,hud,status,floor,show,rise,well,withdraw,meet}
 })();
