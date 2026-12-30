@@ -1,5 +1,5 @@
 {
-"title": "全面测试 level3-wa,social-d3",
+"title": "全面测试 feel-x2,dungeon-6",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,62 +8,211 @@
 },
 "tasks": [
 {
-"name": "level3-wa__w-warrior",
+"name": "feel-x2__t_tq0",
 "kind": "py",
-"file": "level3-wa/web.py",
+"file": "feel-x2/taunt2.py",
 "args": [
-"{\"cls\": \"warrior\", \"fac\": \"seal\", \"sex\": \"male\", \"tree\": 1, \"seed\": 8001, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]], \"raid\": 1, \"wall\": 1300}"
+"warrior",
+"1",
+"70",
+"tq_xiqu",
+"tq_xiangliu",
+"tq_zhurong",
+"tq_chiyou"
 ],
-"sec": 560,
-"limit": 1700,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "level3-wa"
+"KH_JOB": "feel-x2"
 }
 },
 {
-"name": "social-d3__s5a",
-"kind": "raw",
-"js": [
-"lib.js",
-"q_social-d3_skill.js"
+"name": "feel-x2__t_tq1",
+"kind": "py",
+"file": "feel-x2/taunt2.py",
+"args": [
+"warrior",
+"1",
+"70",
+"tq_kunpeng",
+"tq_chen",
+"tq_ge",
+"tq_gonggong"
 ],
-"arg": "{\"dg\":\"xiong\",\"lv\":6,\"gear\":\"T2\",\"xs\":[0.3,0.5,0.7,0.95],\"n\":3}",
-"sec": 90,
-"ver": "n"
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-x2"
+}
 },
 {
-"name": "social-d3__s5b",
-"kind": "raw",
-"js": [
-"lib.js",
-"q_social-d3_skill.js"
+"name": "feel-x2__t_nt0",
+"kind": "py",
+"file": "feel-x2/taunt2.py",
+"args": [
+"warrior",
+"1",
+"70",
+"nt_gargoyle",
+"nt_count",
+"nt_rider",
+"nt_king"
 ],
-"arg": "{\"dg\":\"liubo\",\"lv\":6,\"gear\":\"T2\",\"xs\":[0.3,0.5,0.7,0.95],\"n\":3}",
-"sec": 90,
-"ver": "n"
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-x2"
+}
 },
 {
-"name": "social-d3__s12a",
-"kind": "raw",
-"js": [
-"lib.js",
-"q_social-d3_skill.js"
+"name": "feel-x2__t_nt1",
+"kind": "py",
+"file": "feel-x2/taunt2.py",
+"args": [
+"warrior",
+"1",
+"70",
+"nt_wolf",
+"nt_witch",
+"nt_siren",
+"nt_dragon"
 ],
-"arg": "{\"dg\":\"tiangui\",\"lv\":12,\"gear\":\"T3\",\"xs\":[0.3,0.5,0.7,0.95],\"n\":3}",
-"sec": 110,
-"ver": "n"
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-x2"
+}
 },
 {
-"name": "social-d3__s12b",
-"kind": "raw",
-"js": [
-"lib.js",
-"q_social-d3_skill.js"
+"name": "feel-x2__t_yd",
+"kind": "py",
+"file": "feel-x2/taunt2.py",
+"args": [
+"warrior",
+"1",
+"60",
+"t_taowu",
+"t_qiongqi",
+"t_hundun",
+"t_taotie"
 ],
-"arg": "{\"dg\":\"ruins\",\"lv\":12,\"gear\":\"T3\",\"xs\":[0.3,0.5,0.7,0.95],\"n\":3}",
-"sec": 110,
-"ver": "n"
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-x2"
+}
+},
+{
+"name": "feel-x2__t_mage",
+"kind": "py",
+"file": "feel-x2/taunt2.py",
+"args": [
+"mage",
+"1",
+"60",
+"tq_xiqu",
+"tq_ge",
+"nt_count",
+"nt_king"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-x2"
+}
+},
+{
+"name": "dungeon-6__rim-arena",
+"kind": "py",
+"file": "dungeon-6/more.py",
+"args": [
+"rim",
+"arena"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-6"
+}
+},
+{
+"name": "dungeon-6__rim-bg",
+"kind": "py",
+"file": "dungeon-6/more.py",
+"args": [
+"rim",
+"bg"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-6"
+}
+},
+{
+"name": "dungeon-6__cor-liubo",
+"kind": "py",
+"file": "dungeon-6/more.py",
+"args": [
+"look",
+"five-liubo",
+"2655,-8530,左下角,1,1",
+"3920,-8530,右下角,1,1",
+"2655,-9290,左上角,1,1"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-6"
+}
+},
+{
+"name": "dungeon-6__cor-xiong",
+"kind": "py",
+"file": "dungeon-6/more.py",
+"args": [
+"look",
+"five-xiong",
+"2640,-8515,左下角,1,1",
+"3955,-9290,右上角,1,1"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-6"
+}
+},
+{
+"name": "dungeon-6__cor-xuangong",
+"kind": "py",
+"file": "dungeon-6/more.py",
+"args": [
+"look",
+"five-xuangong",
+"2650,-9290,左上角,1,1",
+"3945,-8515,右下角,1,1"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-6"
+}
+},
+{
+"name": "dungeon-6__cor-tiangui",
+"kind": "py",
+"file": "dungeon-6/more.py",
+"args": [
+"look",
+"five-tiangui",
+"2650,-8515,左下角,1,1",
+"3945,-9290,右上角,1,1"
+],
+"sec": 45,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-6"
+}
 }
 ]
 }
