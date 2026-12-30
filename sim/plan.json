@@ -1,5 +1,5 @@
 {
-"title": "全面测试 level1-x1,field1-m1,level2-edge2",
+"title": "全面测试 mobs-g2,mobs-g3",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,217 +8,248 @@
 },
 "tasks": [
 {
+"name": "mobs-g2__s01",
 "kind": "py",
-"file": "level1-x1/p5.py",
-"name": "level1-x1__home_seal",
+"file": "mobs-g2/gal.py",
 "args": [
-"home",
-"seal",
-"mage",
-"0"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-x1"
-}
-},
-{
-"kind": "py",
-"file": "level1-x1/p5.py",
-"name": "level1-x1__enemy_seal",
-"args": [
-"enemy",
-"seal",
-"mage",
-"0"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-x1"
-}
-},
-{
-"kind": "py",
-"file": "level1-x1/p5.py",
-"name": "level1-x1__offline_seal",
-"args": [
-"offline",
-"seal",
-"mage",
-"0"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-x1"
-}
-},
-{
-"kind": "py",
-"file": "level1-x1/p5.py",
-"name": "level1-x1__bg_seal",
-"args": [
-"bg",
-"seal",
-"hunter",
-"0"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-x1"
-}
-},
-{
-"name": "field1-m1__map_pine",
-"kind": "py",
-"file": "field1-m1/misc.py",
-"args": [
-"map",
-"pine"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-m1"
-}
-},
-{
-"name": "field1-m1__map_peach",
-"kind": "py",
-"file": "field1-m1/misc.py",
-"args": [
-"map",
-"peach"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-m1"
-}
-},
-{
-"name": "field1-m1__map_bell",
-"kind": "py",
-"file": "field1-m1/misc.py",
-"args": [
-"map",
-"bell"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-m1"
-}
-},
-{
-"name": "field1-m1__map_sun",
-"kind": "py",
-"file": "field1-m1/misc.py",
-"args": [
-"map",
-"sun"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-m1"
-}
-},
-{
-"name": "field1-m1__map_waste",
-"kind": "py",
-"file": "field1-m1/misc.py",
-"args": [
-"map",
-"waste"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-m1"
-}
-},
-{
-"name": "field1-m1__map_hollow",
-"kind": "py",
-"file": "field1-m1/misc.py",
-"args": [
-"map",
-"hollow"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-m1"
-}
-},
-{
-"name": "field1-m1__map_hollowo",
-"kind": "py",
-"file": "field1-m1/misc.py",
-"args": [
-"map",
-"hollow+"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-m1"
-}
-},
-{
-"name": "level2-edge2__people",
-"kind": "py",
-"file": "level2-edge2/edge2.py",
-"args": [
-"people"
+"s01",
+"juru,zhuru,huashe,zaochi,mingshe,xingxing,suanyu,bibi,yonghe,shengyu,qitu,d_shuima"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-edge2"
+"KH_JOB": "mobs-g2"
 }
 },
 {
-"name": "level2-edge2__deer",
+"name": "mobs-g2__s04",
 "kind": "py",
-"file": "level2-edge2/edge2.py",
+"file": "mobs-g2/gal.py",
 "args": [
-"deer"
+"s04",
+"xuanshe,yu,panmu,baisuo,zhenyuan,xg_she,xg_tuo,xg_huashe,xg_youyan,xg_hu,xg_fei,xg_yong"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-edge2"
+"KH_JOB": "mobs-g2"
 }
 },
 {
-"name": "level2-edge2__elite",
+"name": "mobs-g2__s07",
 "kind": "py",
-"file": "level2-edge2/edge2.py",
+"file": "mobs-g2/gal.py",
 "args": [
-"elite"
+"s07",
+"t_yihuai,lb_gui,lb_zhu,lb_jiao,lb_luo,lb_chi,lb_ge,lb_ran,lb_pao,tg_lingyu,tg_gui,tg_changshe"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-edge2"
+"KH_JOB": "mobs-g2"
 }
 },
 {
-"name": "level2-edge2__gate",
+"name": "mobs-g2__s10",
 "kind": "py",
-"file": "level2-edge2/edge2.py",
+"file": "mobs-g2/gal.py",
 "args": [
-"gate"
+"s10",
+"chimeng,jiajiao,kuhe,e_shukui,e_heyu,e_mafu,tq_bingfeng,tq_jufu,tq_min,tq_manman,tq_hui,tq_xixi"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-edge2"
+"KH_JOB": "mobs-g2"
+}
+},
+{
+"name": "mobs-g2__s13",
+"kind": "py",
+"file": "mobs-g2/gal.py",
+"args": [
+"s13",
+"nt_noble,nt_duelist,nt_mirrorer,nt_reflector,nt_copy,nt_drill,nt_cavalry,nt_fallen,nt_sister,nt_reviver,nt_sentinel,nt_shade"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g2"
+}
+},
+{
+"name": "mobs-g2__b01",
+"kind": "py",
+"file": "mobs-g2/gal.py",
+"args": [
+"b01",
+"qinpi,gu,jiuying,gudiao",
+"boss"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g2"
+}
+},
+{
+"name": "mobs-g2__b04",
+"kind": "py",
+"file": "mobs-g2/gal.py",
+"args": [
+"b04",
+"t_hundun,t_yong,t_taotie,kui",
+"boss"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g2"
+}
+},
+{
+"name": "mobs-g2__b07",
+"kind": "py",
+"file": "mobs-g2/gal.py",
+"args": [
+"b07",
+"tq_chen,tq_xing,tq_chao,tq_zhurong",
+"boss"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g2"
+}
+},
+{
+"name": "mobs-g2__b10",
+"kind": "py",
+"file": "mobs-g2/gal.py",
+"args": [
+"b10",
+"nt_siren,nt_king,nt_dragon,hollow_guard",
+"boss"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g2"
+}
+},
+{
+"name": "mobs-g3__s02",
+"kind": "py",
+"file": "mobs-g3/gal.py",
+"args": [
+"s02",
+"xuangui,d_heluo,d_ranyi,wisp,chiru,luoyu,guanguan,geyu,jiegou,ranyi,fuzhu,lushu"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g3"
+}
+},
+{
+"name": "mobs-g3__s05",
+"kind": "py",
+"file": "mobs-g3/gal.py",
+"args": [
+"s05",
+"xg_huan,ershu,xuanhu,min,xixi,huan,yiji,chishu,jiaochong,fengzi,qique,xuanbao"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g3"
+}
+},
+{
+"name": "mobs-g3__s08",
+"kind": "py",
+"file": "mobs-g3/gal.py",
+"args": [
+"s08",
+"tg_luoyu,tg_chiru,tg_mingshe,tg_feiyi,tg_suanyu,tg_shengyu,tg_qitu,kuju,zhuisuan,yejuru,shuzao,toujufu"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g3"
+}
+},
+{
+"name": "mobs-g3__s11",
+"kind": "py",
+"file": "mobs-g3/gal.py",
+"args": [
+"s11",
+"tq_cong,tq_shou,tq_yiji,tq_panzu,tq_panshe,tq_qinwei,tq_tongtou,tq_fuyue,tq_shuijing,nt_twin,nt_coffin,nt_head"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g3"
+}
+},
+{
+"name": "mobs-g3__s14",
+"kind": "py",
+"file": "mobs-g3/gal.py",
+"args": [
+"s14",
+"nt_chaplain,nt_vault,nt_wounded,ks_kunmiao,yd_link,yd_stomach,hollow_fox,hollow_shell,ql_rescue,ql_wreck,ql_pearl,ql_bell"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g3"
+}
+},
+{
+"name": "mobs-g3__b02",
+"kind": "py",
+"file": "mobs-g3/gal.py",
+"args": [
+"b02",
+"jiuweihu,yayu,xg_sunk,t_fei",
+"boss"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g3"
+}
+},
+{
+"name": "mobs-g3__b05",
+"kind": "py",
+"file": "mobs-g3/gal.py",
+"args": [
+"b05",
+"daxie,kun,tg_dashe,tg_longchi",
+"boss"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g3"
+}
+},
+{
+"name": "mobs-g3__b08",
+"kind": "py",
+"file": "mobs-g3/gal.py",
+"args": [
+"b08",
+"tq_ge,tq_chiyou,tq_gonggong,nt_gargoyle",
+"boss"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-g3"
 }
 }
 ]
