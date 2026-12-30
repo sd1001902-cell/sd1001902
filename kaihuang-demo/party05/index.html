@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="6d9543583f74">
+<meta name="kh-ver" content="a9fcb5f4794c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -6014,7 +6014,6 @@ else { const dx = tg.x - u.x, dy = tg.y - u.y, d = len2(dx, dy), stop = tg.r + u
 } else if (!rushing && (u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
 if (u.cast&&!khOrSkate(G,u,u.cast.id)) cancelCast(G, u);
 let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1);
-if(G.tw&&!G.ks&&G.cleared&&!G.pull&&u.team===0&&(G.five.walk||G.auto&&!G.manual))sp*=2;
 if(G.ydRaid&&G.landForces&&G.heroic&&G.landPace==='bold'&&u.team===0&&!G.seal&&G.calm>4&&!raidFighting(G))
 sp=Math.max(sp,u.spd*1.55);
 else if(G.ydRaid&&u.team===0&&u!==G.player&&!G.seal&&G.calm>2&&!raidFighting(G)){

@@ -85,8 +85,6 @@ function unitUpdate(G, u, dt) {
   } else if (!rushing && (u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
     if (u.cast&&!khOrSkate(G,u,u.cast.id)) cancelCast(G, u);
     let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1);
-    // 普通本的六段过渡区域没有守卫。清场后只加快队伍自动赶路，进场或摇杆接管即恢复。
-    if(G.tw&&!G.ks&&G.cleared&&!G.pull&&u.team===0&&(G.five.walk||G.auto&&!G.manual))sp*=2;
     // 幽都长廊脱战快行，坐骑、后排追赶按较快者计算。
     if(G.ydRaid&&G.landForces&&G.heroic&&G.landPace==='bold'&&u.team===0&&!G.seal&&G.calm>4&&!raidFighting(G))
       sp=Math.max(sp,u.spd*1.55);
