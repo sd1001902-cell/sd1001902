@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="d40f0aa1bb4d">
+<meta name="kh-ver" content="e49a4beb9b93">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -120068,7 +120068,9 @@ const KhPosts=(()=>{
      offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
   function view(chap,ch){
     const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
-    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
+    // 等级已经到顶：没接的不再催；接了副本任务却一趟没打的，也直接指去下一章。
+    const gate=post&&post.waves[s.w].jobs.every(j=>j.k==='dungeon');
+    if(!post||past&&(s.on?gate&&!Object.values(s.n).some(n=>n>0):s.w===0||gate))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:onward(chap,ch)};
     const wave=post.waves[s.w];
     const jobs=wave.jobs.map(j=>{
       const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;
@@ -124040,7 +124042,7 @@ function dGoal(d,zone,at){
  return dFocus(d.zone,dPortal(d.zone,zone));
 }
 function dNew(ch,host){
- const v=ch.fac==='seal'?'pine':'peach',s=ch.southV1||(ch.southV1={story:{settled:1},mode:1,seconds:0,visits:{},pins:{},notes:[]});
+ const v=ch.fac==='seal'?'pine':'peach',s=ch.southV1||(ch.southV1={story:{},mode:1,seconds:0,visits:{},pins:{},notes:[]});
  if(!s.story||typeof s.story!=='object')s.story={};
  southSettle(ch);
  if(s.zone==='hollow'&&!Hollow.unlocked(ch)){
@@ -129194,7 +129196,8 @@ const QL=(()=>{
    if(Object.hasOwn(QPts,source.id))clean.id=source.id;
    if([0,1,2].includes(source.mode))clean.mode=source.mode;
    clean.mates=!!source.mates;
-   if(!source.kp)clean.due=unpaid(source);
+   // 没更新的旧页面会洗掉 kp。补没补过以据点进度里的 v 为准，那里旧页面不动。
+   if(!source.kp&&!(ch.posts?.v>1))clean.due=unpaid(source);
    if(Object.hasOwn(QClasses,source.mateClass))clean.mateClass=source.mateClass;
    return clean
  }
@@ -129205,8 +129208,8 @@ const QL=(()=>{
      Object.entries(own(old.wild)).filter(([k,w])=>w?.i>0&&!done[k]).length
  }
  function settle(){
-   const n=state.due;if(!n)return;
-   delete state.due;
+   const n=state.due;delete state.due;(CH.posts||(CH.posts={})).v=2;
+   if(!n)return;
    const a=gainXp(CH,mobXp(CH.lv,CH.lv)*5*n);
    CH.gold+=40*n;CH.pot=Math.min(POT_MAX,CH.pot+n);G.player.pot=CH.pot;
    if(a.up)onLevelUp();
@@ -134529,7 +134532,9 @@ const Posts=(()=>{
       if(!g.auto)return void(run=false);
       if(p.hp<p.hpMax*.85)return;
       const e=nearest(targets(j),p);
-      if(e&&gap(e,p)<(j.k==='boss'?430:560)){if(j.k==='boss'||e.lv>p.lv+2)p.pick=e.id;return}      // 自动战斗自己不碰精英和高出两级的
+      // 人卡在石角里就别等怪过来，走 go() 脱困。
+      const caught=e&&!QGeo.landing(p.x,p.y)&&!QGeo.path(p.x,p.y,e.x,e.y).length;
+      if(e&&!caught&&gap(e,p)<(j.k==='boss'?430:560)){if(j.k==='boss'||e.lv>p.lv+2)p.pick=e.id;return}      // 自动战斗自己不碰精英和高出两级的
     }else if(j.k==='dungeon')return void(run=false);
     go()
   }
@@ -134850,8 +134855,10 @@ const QL=(()=>{
    if(!r.length)return arrive();
    if(g.t-q.lastCheck>.52){
     if(q.old&&near(p,q.old)<5){
-     if(++q.stuck>3){cancel();toast('此处受阻，可改用摇杆');return}
-     const end=r[r.length-1],np=QGeo.path(p.x,p.y,end.x,end.y,q.sub);if(np?.length)q.road=np
+     const end=r[r.length-1];
+     if(++q.stuck>6){cancel();toast('此处受阻，可改用摇杆');return}
+     // 原地蹭了两秒还没动，挪开一小步再走。
+     const np=q.stuck>3?escape(p,end,24):QGeo.path(p.x,p.y,end.x,end.y,q.sub);if(np?.length)q.road=np
     }else q.stuck=0;
     q.old={x:p.x,y:p.y};q.lastCheck=g.t
    }
@@ -134866,12 +134873,31 @@ const QL=(()=>{
    cancel();if(then)then();else toast('已到达');status()
  }
  function cancel(){if(G?.ridge){if(G.auto&&G.ridge.road)autoAnchor();G.ridge.road=null;G.ridge.old=null;G.ridge.stuck=0;G.ridge.dest=null;G.ridge.routeLabel=null;G.ridge.then=null}}
+ // 贴着岩壁的死角脚下接不上路网。从近到远找一处能走到目的地的落脚点，离得都不远（一两个身位）。
+ function wayOut(p,dest,from=4){
+   for(let r=from;r<170;r+=8)for(let i=0,n=8+(r>>3);i<n;i++){
+     const a=i*TAU/n,at={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r};
+     if(!QGeo.landing(at.x,at.y))continue;
+     const road=QGeo.path(at.x,at.y,dest.x,dest.y);
+     if(road.length)return {at,road}
+   }
+   return null
+ }
+ // 走得过去就先走这一小步，隔着石角过不去就直接挪到那边。
+ function escape(p,dest,from){
+   const out=wayOut(p,dest,from);
+   if(!out)return null;
+   if(from===undefined&&QGeo.clear(p.x,p.y,out.at.x,out.at.y))return [out.at,...out.road];
+   Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0});
+   return out.road
+ }
  // then：到了以后做什么。照任务走的都带着它，任务栏据此显示在赶路。
  function nav(to,label,stop=34,then=null){
    if(!G.player.alive)return false;
    const p=G.player,q=current(),dest=QGeo.snap(to.x,to.y,q.sub);
    cancel();if(near(p,dest)<20){if(then)then();else toast('已在附近');return true}
-   const r=QGeo.path(p.x,p.y,dest.x,dest.y,q.sub);
+   let r=QGeo.path(p.x,p.y,dest.x,dest.y,q.sub);
+   if(!r?.length)r=escape(p,dest);
    if(!r?.length){toast('前方受阻，请换个落点');return false}
    q.road=r;q.dest=dest;q.then=then;
    q.stepOff=stop;q.routeLabel=label||'标记点';q.lastCheck=G.t;hud();
@@ -137289,8 +137315,10 @@ async function passage(id,u,v){
    if(!r.length)return arrive();
    if(g.t-q.lastCheck>.52){
     if(q.old&&near(p,q.old)<5){
-     if(++q.stuck>3){cancel();toast('此处受阻，可改用摇杆');return}
-     const end=r[r.length-1],np=QGeo.path(p.x,p.y,end.x,end.y,q.sub);if(np?.length)q.road=np
+     const end=r[r.length-1];
+     if(++q.stuck>6){cancel();toast('此处受阻，可改用摇杆');return}
+     // 原地蹭了两秒还没动，挪开一小步再走。
+     const np=q.stuck>3?escape(p,end,24):QGeo.path(p.x,p.y,end.x,end.y,q.sub);if(np?.length)q.road=np
     }else q.stuck=0;
     q.old={x:p.x,y:p.y};q.lastCheck=g.t
    }
@@ -137305,12 +137333,31 @@ async function passage(id,u,v){
    cancel();if(then)then();else toast('已到达');status()
  }
  function cancel(){if(G?.ridge){if(G.auto&&G.ridge.road)autoAnchor();G.ridge.road=null;G.ridge.old=null;G.ridge.stuck=0;G.ridge.dest=null;G.ridge.routeLabel=null;G.ridge.then=null}}
+ // 贴着岩壁的死角脚下接不上路网。从近到远找一处能走到目的地的落脚点，离得都不远（一两个身位）。
+ function wayOut(p,dest,from=4){
+   for(let r=from;r<170;r+=8)for(let i=0,n=8+(r>>3);i<n;i++){
+     const a=i*TAU/n,at={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r};
+     if(!QGeo.landing(at.x,at.y))continue;
+     const road=QGeo.path(at.x,at.y,dest.x,dest.y);
+     if(road.length)return {at,road}
+   }
+   return null
+ }
+ // 走得过去就先走这一小步，隔着石角过不去就直接挪到那边。
+ function escape(p,dest,from){
+   const out=wayOut(p,dest,from);
+   if(!out)return null;
+   if(from===undefined&&QGeo.clear(p.x,p.y,out.at.x,out.at.y))return [out.at,...out.road];
+   Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0});
+   return out.road
+ }
  // then：到了以后做什么。照任务走的都带着它，任务栏据此显示在赶路。
  function nav(to,label,stop=34,then=null){
    if(!G.player.alive)return false;
    const p=G.player,q=current(),dest=QGeo.snap(to.x,to.y,q.sub);
    cancel();if(near(p,dest)<20){if(then)then();else toast('已在附近');return true}
-   const r=QGeo.path(p.x,p.y,dest.x,dest.y,q.sub);
+   let r=QGeo.path(p.x,p.y,dest.x,dest.y,q.sub);
+   if(!r?.length)r=escape(p,dest);
    if(!r?.length){toast('前方受阻，请换个落点');return false}
    q.road=r;q.dest=dest;q.then=then;
    q.stepOff=stop;q.routeLabel=label||'标记点';q.lastCheck=G.t;hud();
