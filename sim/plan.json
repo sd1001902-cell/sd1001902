@@ -1,108 +1,260 @@
 {
-"title": "全面测试 post-suite1,post-lvl1",
-"shards": 14,
+"title": "全面测试 post-zhuolu-1",
+"shards": 4,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
+},
+"post-zhuolu-1_me": {
+"ref": "47dd14a3463ab773d56731eea015c85e2b797990"
 }
 },
 "tasks": [
 {
-"name": "post-suite1__all",
-"kind": "test",
-"sec": 11000,
-"ver": "n"
-},
-{
-"name": "post-lvl1__warrior_seal",
+"name": "post-zhuolu-1__run_rogue",
 "kind": "cmd",
-"file": "leveling-sim.cjs",
+"ver": "post-zhuolu-1_me",
+"file": "posts-ridge.cjs",
 "args": [
 "index.html",
-"warrior",
-"5019",
-"seal"
+"zhuolu",
+"rogue"
 ],
-"sec": 1100,
-"ver": "n"
+"sec": 280
 },
 {
-"name": "post-lvl1__hunter_star",
+"name": "post-zhuolu-1__run_paladin",
 "kind": "cmd",
-"file": "leveling-sim.cjs",
+"ver": "post-zhuolu-1_me",
+"file": "posts-ridge.cjs",
 "args": [
 "index.html",
-"hunter",
-"5019",
-"star"
+"zhuolu",
+"paladin"
 ],
-"sec": 1100,
-"ver": "n"
+"sec": 280
 },
 {
-"name": "post-lvl1__mage_seal",
+"name": "post-zhuolu-1__run_warlock",
 "kind": "cmd",
-"file": "leveling-sim.cjs",
+"ver": "post-zhuolu-1_me",
+"file": "posts-ridge.cjs",
 "args": [
 "index.html",
-"mage",
-"5019",
-"seal"
+"zhuolu",
+"warlock"
 ],
-"sec": 1100,
-"ver": "n"
+"sec": 280
 },
 {
-"name": "post-lvl1__paladin_star",
-"kind": "cmd",
-"file": "leveling-sim.cjs",
+"name": "post-zhuolu-1__s844_0",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
 "args": [
-"index.html",
-"paladin",
-"5019",
-"star"
+"844",
+"0"
 ],
-"sec": 1100,
-"ver": "n"
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
 },
 {
-"name": "post-lvl1__rogue_seal",
-"kind": "cmd",
-"file": "leveling-sim.cjs",
+"name": "post-zhuolu-1__s844_1",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
 "args": [
-"index.html",
-"rogue",
-"5019",
-"seal"
+"844",
+"1"
 ],
-"sec": 1100,
-"ver": "n"
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
 },
 {
-"name": "post-lvl1__priest_star",
-"kind": "cmd",
-"file": "leveling-sim.cjs",
+"name": "post-zhuolu-1__s844_2",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
 "args": [
-"index.html",
-"priest",
-"5019",
-"star"
+"844",
+"2"
 ],
-"sec": 1100,
-"ver": "n"
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
 },
 {
-"name": "post-lvl1__warlock_seal",
-"kind": "cmd",
-"file": "leveling-sim.cjs",
+"name": "post-zhuolu-1__s844_3",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
 "args": [
-"index.html",
-"warlock",
-"5019",
-"seal"
+"844",
+"3"
 ],
-"sec": 1100,
-"ver": "n"
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s844_4",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"844",
+"4"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s568_0",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"568",
+"0"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s568_1",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"568",
+"1"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s568_2",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"568",
+"2"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s568_3",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"568",
+"3"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s568_4",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"568",
+"4"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s1180_0",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"1180",
+"0"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s1180_1",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"1180",
+"1"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s1180_2",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"1180",
+"2"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s1180_3",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"1180",
+"3"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
+},
+{
+"name": "post-zhuolu-1__s1180_4",
+"kind": "py",
+"ver": "post-zhuolu-1_me",
+"file": "post-zhuolu-1/shots.py",
+"args": [
+"1180",
+"4"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-zhuolu-1"
+}
 }
 ]
 }
