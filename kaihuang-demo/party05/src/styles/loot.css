@@ -102,9 +102,10 @@
 @media (prefers-reduced-motion:reduce){.lrBox *,.lrBox.go *{animation:none!important}.lrDie.go i{transform:translateY(calc(var(--s)*-7))}}
 /* 十人团：一席竖着排，一行站完 */
 .lrTeam.many{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
-.many .lrSeat{grid-template-columns:1fr;justify-items:center;padding:4px 2px 3px}
+.many .lrSeat{grid-template-columns:1fr;justify-items:center}
 .many .lrSeat>canvas{width:36px!important;height:32px!important}
 .lrDeck:has(+.many) .ktPic.lrPic{min-height:136px}
+.lrDeck:has(+.many) .lrLeaf{padding-top:6px;padding-bottom:5px}.lrDeck:has(+.many) .lrTry canvas{width:38px!important;height:43px!important}.many+.khl-foot{padding-top:5px}.many .lrSeat{padding:3px 2px 2px}
 .many .lrDie{--s:28px;border-radius:7px;margin-top:-7px}.many .lrDie :is(b,u){font-size:14.5px}
 .many .lrDie.wait:before{background-size:100% 100%,12px 12px;background-position:50% 50%,4px 4px}
 .many .lrSeat .lrWho{flex-direction:column;align-items:center;gap:0;width:100%;margin-top:1px;line-height:1.18}.many .lrWho b{max-width:100%;font-size:11.5px;line-height:1.2}.many .lrWho small{margin:0;font-size:10.5px}
