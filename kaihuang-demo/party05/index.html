@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="957e27b82d30">
+<meta name="kh-ver" content="add708f89c01">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1270,31 +1270,17 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #qloading{display:none;position:absolute;inset:0;z-index:80;pointer-events:auto;background:#071e25b5}
 #qloading.on{display:flex;align-items:center;justify-content:center}
 #s-ql{background:radial-gradient(ellipse at center,#231f19f9,#100f0efc 90%);gap:8px;color:#f7ebd4;padding-top:8px;padding-bottom:12px;justify-content:center;align-items:center;font:14px/1.5 var(--serif)}
-#s-ql header,#s-ql main,.qrow,.qribbon{display:flex;align-items:center;gap:8px}
+#s-ql header{display:flex;align-items:center;gap:8px}
 #s-ql header{width:100%;max-width:940px;height:41px;gap:4px;border-bottom:1px solid #5a4f3c}
 #s-ql header strong{font-size:19px;letter-spacing:2px;color:#ecd8ab;margin:0 6px 0 3px;white-space:nowrap}
 #s-ql header span{flex:1}
 #s-ql button{border:1px solid #5a4f3c;border-radius:3px;background:linear-gradient(#26231f,#181614);min-width:74px;min-height:36px;padding:4px 10px;font-size:15px;color:#f0e5c8;touch-action:manipulation}
 #s-ql button:active{filter:brightness(1.4)}
-#s-ql main{gap:15px;justify-content:center;flex:1}
-#s-ql aside{display:flex;flex-direction:column;width:190px;height:100%;max-height:380px;padding:6px 0}
 #s-ql small,#s-ql footer{color:#b9ae95;font-size:13px}
 #s-ql h2{color:#ffdc91;letter-spacing:2px;font-size:24px;margin:4px 0 6px}
 #s-ql p{font-size:14px;margin:0 0 9px;line-height:1.7}
 #s-ql p b{color:#e5c890}
-#s-ql .qroute{display:grid;gap:5px;margin-top:auto}
-.qribbon{width:100%;max-width:910px;flex:1;min-height:0;padding:6px 0;align-items:stretch}
-#s-ql .qcard{padding:0;position:relative;overflow:hidden;flex:1;min-width:0;text-align:left}
-.qcard img,.qcard div{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.qcard div{display:flex;flex-direction:column;justify-content:flex-end;padding:12px 9px;background:linear-gradient(transparent 20%,#031c20dd 76%,#041517)}
-.qcard strong{font-size:20px;color:#ffdc91;display:block;margin:3px 0}
-.qcard span{font-size:12px}
-.qrow{justify-content:center}
-#s-ql .qrow button{min-width:92px}
 
-
-.qcard canvas{position:absolute;left:50%;top:40%;width:74%;max-width:154px;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 7px #002e39)}
-.qcard div{background:linear-gradient(transparent 46%,#031c20cc 77%,#041517)}
 #s-ql button:disabled{opacity:.48;cursor:default}
 #s-ql header,#s-ql footer{flex:none}
 #s-ql button.chosen{background:linear-gradient(#79572c,#483015);border-color:#c8a86a;color:#ffedbf}
@@ -1313,31 +1299,8 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-ql .qmate.selected span{color:#f8e5b5}
 #s-ql header .danger{color:#ffc1a1;border-color:#bc8456}
 #s-ql footer{min-height:18px;text-align:center}
-#s-ql .qjournal,.qwater,.qitems,.qtabrow{width:100%;max-width:940px}
-#s-ql .qjournal,.qwater,.qitems{min-height:0;flex:1}
-#s-ql .qjournal{display:grid;grid-template-columns:40% 1fr;gap:20px}
-#s-ql .qstorycover{border:1px solid #af9659a8;background-size:cover;background-position:center;border-radius:4px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;text-shadow:1px 1px 3px #000}
-#s-ql .qstorycover h2{font:700 32px var(--serif);margin:5px 0}
-#s-ql .qstorycover p{margin:0;color:#f6e9c7}
-#s-ql .qstorycover small{color:#ccf9f4}
-.qjournalbody{display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:auto;touch-action:pan-x pan-y}
-.qjournalbody nav,.qtabrow{display:flex;gap:4px}
-#s-ql .qjournalbody nav button{min-width:0;flex:1;font-size:14px;padding:3px}
-#s-ql .qjournalbody h2{font-size:21px}
-#s-ql .qjournalbody ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:9px}
-#s-ql .qjournalbody li{font-size:15px;color:#c5baa8;border-top:1px solid #baa57e36;padding:7px 0}
-#s-ql .qjournalbody li.now{color:#ffe0a4}
-#s-ql .qjournalbody li.ok{color:#7edebe}
-.qjournalbody li span{display:inline-block;width:30px}
-#s-ql .qjournalbody .qroute{display:flex}
-#s-ql .qjournalbody .qroute button{flex:1}
-#s-ql .qtabrow button{flex:1}
-#s-ql .qitems{padding-right:5px}
-#s-ql .qitems section{border-bottom:1px solid #b8aa8444;padding:9px 10px;display:grid;grid-template-columns:1fr 90px;align-items:center;gap:16px}
-#s-ql .qitems p{margin:1px 0 0;color:#d8cfbd}
-#s-ql .qitems b{font-size:16px;color:#f7d699}
-#s-ql .qitems span{text-align:center;color:#a5dfcf}
-#s-ql .qitems .finished{opacity:.76}
+.qwater{width:100%;max-width:940px}
+.qwater{min-height:0;flex:1}
 .qwater{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:8px}
 #s-ql .qdeep{position:relative;overflow:hidden;text-align:left;min-height:0;border:1px solid #8d7953}
 #s-ql .qdeep.focus{border:2px solid #e6bb6c}
@@ -1345,11 +1308,6 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .qdeep span{background:linear-gradient(90deg,#001a21ed,#00202b80 70%,transparent);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 12px;font-size:13px;text-shadow:1px 1px 3px #000}
 .qdeep strong{font:700 20px var(--serif);letter-spacing:2px;color:#ffdb93;margin:4px 0}
 #s-ql .qdeep small{color:#9bf3e6}
-.qsignal{display:flex;align-items:center;gap:12px;margin:18px 0}
-.qsbar{height:8px;width:14px;background:#827356;border-radius:6px}
-.qsbar.long{width:49px}
-.qsbar.lit{background:#ffe289;box-shadow:0 0 12px #ffe38c}
-#s-ql aside{overflow:auto;touch-action:pan-x pan-y}
 
 #qloading.on{flex-direction:column;gap:14px;touch-action:manipulation;color:#fff}#qloading .btn{min-height:42px;min-width:120px}
 
@@ -1844,6 +1802,15 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .kmRow button{flex:1;min-width:0;height:32px;border-radius:4px;border:1px solid #796044;font-weight:600;font-size:14px;color:#d9c7a2;background:var(--kt-plank);box-shadow:0 2px 0 #0f0a07,inset 0 1px #fff1be29}
 .kmRow button[data-km=join]{color:#ffe9b8;border-color:#d9a45a;background:var(--kt-lacquer)}
 .kmRow button[data-km=fold]{flex:0 0 66px}
+/* 据点任务窗口 */
+.kpPage .kpSay{margin:0 0 8px;line-height:1.55}
+.kpJobs{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.kpJob{display:flex;align-items:center;gap:9px;padding:4px 9px;border-radius:7px;background:rgba(92,58,24,.1)}
+.kpJob b{flex:1;font-weight:700}
+.kpJob i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.85}
+.kpJob.ok i{color:#2f7a34;font-weight:800}
+.kpPrize{display:flex;align-items:center;gap:8px;margin:9px 0 0}
+.kpNext{margin:10px 0 0}
 </style></head>
 <body>
 <div id="probe"></div>
@@ -5919,6 +5886,7 @@ if (!tg) {
 if (u.hp < u.hpMax * .85 || (u.resRegen && C.res.max > 100 && u.res < u.resMax * .4)) return;
 if (O && O.hold) return; let bs = 1e9;
 for (const e of G.units) { if (e.team !== 1 || !e.alive || e.reset) continue;
+if(G.ql&&QPosts.skip(e))continue;
 if (O) { if (e.fieldBlocked>G.t || e.elite || e.lv > u.lv + 2 || len2(e.x - O.ax, e.y - O.ay) > O.r) continue } else if (G.autoMob && G.autoMob.indexOf(e.mob) < 0) continue;
 const penalty = !O ? 0 : e.lv <= u.lv - 5 ? 700 : e.lv <= u.lv - 3 ? 220 : 0;
 const sc = dist(u, e) + penalty - (O && O.mobs && O.mobs.indexOf(e.mob) >= 0 ? 2800 : 0); if (sc < bs) { bs = sc; tg = e } }
@@ -23966,7 +23934,8 @@ const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8
 function khFreeCharSlots(chars){return Math.max(0,CHAR_MAX-chars.length)}
 const KH_REST_MAX_H=24, KH_REST_HOURS_PER_LEVEL=16;
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
-const xpNeed = L => Math.round((45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20)));
+const khXpBase = L => (45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20));
+const xpNeed = L => Math.round(khXpBase(L) * .5), khXpWas = L => Math.round(khXpBase(L));
 const mobXp = (m, L) => { const d = m - L; return Math.round((45 + 12 * m) * (d <= -5 ? .1 : d <= -3 ? .5 : d >= 3 ? 1.2 : 1)) };
 const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, TIER_MAX);      // 绿装的档：每两级一档，0–9
 function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
@@ -23980,7 +23949,7 @@ function khSexLabel(ch){return khHasSex(ch)?(ch.sex==='female'?'女':'男'):(RAC
 function newChar(fac, race, cls, name) {
 const C = CLS[cls];
 return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: khFreshBar(cls), barSet: 0, tv: TAL_VER,
-q: {}, qd: {}, khXpV: 1, day: { k: 0, xp: 0 }, last: Date.now(), dg: {}, pity: 0, kills: 0, seen: {} };
+q: {}, qd: {}, khXpV: 2, day: { k: 0, xp: 0 }, last: Date.now(), dg: {}, pity: 0, kills: 0, seen: {} };
 }
 function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (TAL[id] && TAL[id].cls === ch.cls && (tree === undefined || TAL[id].tree === tree)) n += ch.tal[id]; return n }
 function roleOfChar(ch) { const C = CLS[ch.cls], trs = TREE[ch.cls]; const sp=typeof khSpec==="function"&&khSpec(ch); if(sp)return trs[sp.ti].role || C.role; let best = -1, bn = 0; trs.forEach((t, i) => { const n = talSpent(ch, i); if (n > bn) { bn = n; best = i } }); return best >= 0 && trs[best].role ? trs[best].role : C.role }
@@ -24042,19 +24011,33 @@ if (ch.lv >= LV_CAP) { ch.xp = 0; delete ch.khRestXp }
 return { v, up };
 }
 function khMigrateXp(ch) {
-if (ch.khXpV) return;
-ch.khXpV = 1;
+const v = ch.khXpV || 0;
+ch.khXpV = Math.max(2, v);
+if (!v) {
 
+khXpFirst(ch);
+}
+const L = ch.lv, now = n => Math.round(n * xpNeed(L) / khXpWas(L));
+if (L >= LV_CAP) return;
+if (v < 2) {
+if (ch.xp > 0) ch.xp = Math.min(xpNeed(L) - 1, now(ch.xp));
+if (ch.khRestXp > 0) ch.khRestXp = now(ch.khRestXp);
+} else if (ch.xp >= xpNeed(L)) { const xp = ch.xp; ch.xp = 0; gainXp(ch, xp) }
+if (ch.khRestXp > khRestCap(ch)) ch.khRestXp = khRestCap(ch);
+}
+function khXpFirst(ch) {
 const L = ch.lv;
 if (L >= LV_CAP || !ch.xp) return;
 const old = Math.round((45 + 12 * L) * (L < 10 ? 3 + 2*L + .75*L*L : 80 + 2*(L - 10)));
-const amount = Math.max(ch.xp, Math.min(xpNeed(L) - 1, Math.ceil(ch.xp * xpNeed(L) / old)));
-ch.xp = 0;
-gainXp(ch, amount);
+ch.xp = Math.max(ch.xp, Math.min(khXpWas(L) - 1, Math.ceil(ch.xp * khXpWas(L) / old)));
+while (ch.lv < LV_CAP && ch.xp >= khXpWas(ch.lv)) ch.xp -= khXpWas(ch.lv++);
+if (ch.lv > L) eachSkillBar(ch, lvLearn);
+if (ch.lv >= LV_CAP) { ch.xp = 0; delete ch.khRestXp }
 }
 function khRestCap(ch){
 return ch.lv>=LV_CAP?0:Math.round(xpNeed(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL)
 }
+const khRestWas=ch=>ch.lv>=LV_CAP?0:Math.round(khXpWas(ch.lv)*KH_REST_MAX_H/KH_REST_HOURS_PER_LEVEL); // 减半前的上限，只用于校验
 function khRestLeft(ch){
 return ch&&ch.lv<LV_CAP&&Number.isSafeInteger(ch.khRestXp)&&ch.khRestXp>0?Math.min(ch.khRestXp,khRestCap(ch)):0
 }
@@ -24067,10 +24050,15 @@ return {...gainXp(ch,base+bonus),bonus}
 }
 function khBossXp(g, ch, boss, last) {
 if (g.kind !== 'dungeon' || g.raid || g.dg.size > 5 || !g.cleared || g.stage?.boss !== boss) return 0;
-const {v, up, bonus} = gainKillXp(ch, mobXp(g.dg.lv, ch.lv) * (last ? 22 : 14));
+const {v, up, bonus} = gainKillXp(ch, mobXp(g.dg.lv, ch.lv) * (g.dg.lv > 10 ? last ? 22 : 14 : last ? 6 : 3));
 if (up) onLevelUp();
 if (v) feed((last ? '通关' : '击败首领') + '　经验 +' + v + (bonus?'（含休息 +'+bonus+'）':''), bonus?'#75d8ff':'#ffd766');
 return v;
+}
+function khPostClear(g) {
+if (!g || g.khPosted || g.kind !== 'dungeon' || g.raid || g.dg.size > 5) return;
+g.khPosted = true;
+KhPosts.clear(g.dgId);
 }
 let khPieceSeq=0;
 function khGearUid(ch){
@@ -62335,7 +62323,8 @@ const foeBars = rqQuiet(G) ? null : readability?.bars||khFoeBarLayout(G, list, a
 const blocks=readability?[...readability.bars.values()]:null;
 c.textAlign = 'center'; c.textBaseline = 'alphabetic';
 for (const [, k, u] of list) {
-if (k === 3) { const [X, Y] = W2S(u.x, u.y), yy = Y - (FIG.height(u.L.B) + FIG.top(u.L) * .3 - 1) * Z * FIG_K; /* 名字和任务记号放在头顶：0.4 换新画法后这里一直按旧的身高算，算出来是空的，名字和 ！？ 都没画出来 */ c.font = '600 10.5px ' + FONT; c.lineWidth = 2.8; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(u.n, X, yy); c.fillStyle = '#e8d8ac'; c.fillText(u.n, X, yy); if (u.mark) { const by = yy - 16 + Math.sin(t * 4) * 2; c.font = '900 27px ' + FONTS; c.lineWidth = 4.5; c.strokeText(u.mark, X, by); c.fillStyle = u.mark === '…' ? '#9a9488' : '#ffd766'; c.fillText(u.mark, X, by); if (u.mark !== '…') LIGHTS.push({ x: X, y: by - 7, r: 22, c: 'gold', a: .5 }) } continue }
+if (k === 3) { const [X, Y] = W2S(u.x, u.y), yy = Y - (FIG.height(u.L.B) + FIG.top(u.L) * .3 - 1) * Z * FIG_K; /* 名字和任务记号放在头顶：0.4 换新画法后这里一直按旧的身高算，算出来是空的，名字和 ！？ 都没画出来 */ c.font = '600 10.5px ' + FONT; c.lineWidth = 2.8; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(u.n, X, yy); c.fillStyle = '#e8d8ac'; c.fillText(u.n, X, yy); if(G.ql&&u.kpMark)KhPosts.sign(c,X,yy-10,u.kpMark,t,Math.max(.9,Z));
+if (u.mark) { const by = yy - 16 + Math.sin(t * 4) * 2; c.font = '900 27px ' + FONTS; c.lineWidth = 4.5; c.strokeText(u.mark, X, by); c.fillStyle = u.mark === '…' ? '#9a9488' : '#ffd766'; c.fillText(u.mark, X, by); if (u.mark !== '…') LIGHTS.push({ x: X, y: by - 7, r: 22, c: 'gold', a: .5 }) } continue }
 if (k !== 1 || !u.alive || u.swal > 0 || rqQuiet(G)) continue; const [X, Y] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al));
 if (u.team === 1) {
 const bar = foeBars.get(u.id); if (!bar) continue; khFoeBar(c, bar, P); if (bar.boss) continue;
@@ -80315,6 +80304,25 @@ c.fillStyle='rgba(238,58,21,.13)';c.fill();
 edge(h.warm>0?'#ffc86e':'#ffecaa',h.warm>0?[12,8]:[]);
 c.restore()
 }
+function khTrackDraw(c,R){
+const top=HUD.map.y+HUD.map.h,posts=typeof KhPosts==='undefined'?null:KhPosts;
+if(posts&&HUD.track[0]?.id)HUD.trackBox=posts.track(c,R,HUD.track,top);
+else{
+let y=top+18;const box=HUD.trackBox=[];
+for(const q of HUD.track){
+txt(c,q.txt,R-8,y,'600 11px '+FONT,q.done?'#7fe08a':'#f6ecce','right',3);
+box.push({y0:y-13,y1:y+7,x:R-184,row:q});y+=15
+}
+}
+posts?.tickDraw(c)
+}
+function khTrackHit(p){
+const r=LW-SAFE.r,box=HUD.trackBox,b=HUD.buff;
+if(!box?.length||p.x>r||p.y<HUD.map.y+HUD.map.h||p.y<box[0].y0||p.y>box.at(-1).y1)return null;
+if(b&&!khTownField(G)&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+6)return null;
+const mid=q=>Math.abs(p.y-(q.y0+q.y1)/2),hit=box.reduce((a,q)=>mid(q)<mid(a)?q:a);
+return p.x<hit.x?null:hit.row
+}
 function drawHud(c, G) {if(G.ridge&&Ridge.Flight.active){Ridge.Flight.overlay(c,G);return}
 MateCard.speak(c);
 
@@ -80350,7 +80358,7 @@ c.fillText(c.measureText(full).width<=w+6?full:u.name,f.x+8,f.y+10.6,Math.max(8,
 if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 1.5, bw * khCastFrac(u.cast), 1.5) }
 }
 { const bar=retreat?HUD.retreat:HUD.basic;
-let y = bar.y+bar.h+(G.ridge&&G.zone.id==='youshan'?100:G.ridge?86:G.ql?50:16); for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
+let y = bar.y+bar.h+(G.ridge&&G.zone.id==='youshan'?100:G.ridge?86:16); for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
 const tg = G.byId[P.target], top = B && B.alive ? B : null;
 const group = top && khBossGroup(G, B); if (!group) HUD.bossBars = null;
 if (G.twins && (G.twins[0].alive || G.twins[1].alive)) drawTwinHud(c, G);
@@ -80387,7 +80395,7 @@ else if (G.kind === 'bg') drawBgHud(c, G, t);
 else if (!dg) {
 drawMap(c, G, HUD.map, false, t);
 if (HUD.mark) { const [X, Y] = W2S(HUD.mark[0], HUD.mark[1]); if (X < 30 || X > LW - 30 || Y < 50 || Y > LH - 40) { const a = Math.atan2(Y - LH / 2, X - LW / 2), ex = LW / 2 + Math.cos(a) * Math.min(LW / 2 - 150, 230), ey = LH / 2 - 10 + Math.sin(a) * 105, d = Math.round(len2(HUD.mark[0] - P.x, HUD.mark[1] - P.y) / 30); c.save(); c.translate(ex, ey); c.rotate(a); c.fillStyle = 'rgba(255,215,102,.9)'; c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(11, 0); c.lineTo(-5, 7); c.lineTo(-1, 0); c.lineTo(-5, -7); c.closePath(); c.fill(); c.stroke(); c.restore(); txt(c, d + ' 米', ex - Math.cos(a) * 20, ey - Math.sin(a) * 20 + 4, '10px ' + FONTN, '#f4e6c0', 'center', 2.6) } }
-let y = HUD.map.y + HUD.map.h + 18; for (const q of HUD.track) { txt(c, q.txt, R - 8, y, '600 11px ' + FONT, q.done ? '#7fe08a' : '#f0e2b8', 'right', 3); y += 15 }
+khTrackDraw(c,R);
 if(G.pine)G.pine.ui?.guidance(c);
 
 } else if (G.big) drawRaidMap(c, G, HUD.map, false, t);
@@ -82904,16 +82912,7 @@ paintLook(cv,WEAR.look(cls,base,NEW.fac,WEAR.setEq(cls,0),NEW));
 }
 }
 function hasDot() { return CH && (talLeft(CH) > 0 || CH.bag.some(id => isUp(CH, id))) }
-function dgOpen() {
-if (!CH || !(CH.lv >= 8)) return false;
-if (CH.qd?.q11) return true;
-if (CH.lv !== LV_CAP) return false;
-return (CH.cls === 'warrior' && CH.khWarriorTrial === 1) ||
-(CH.cls === 'hunter' && CH.khHunterTrial === 1) ||
-(CH.cls === 'paladin' && CH.khPaladinTrial === 1) ||
-(CH.cls === 'rogue' && CH.khRogueTrial === 1) ||
-(CH.cls === 'priest' && CH.khPriestTrial === 1);
-}
+function dgOpen() { return !!CH && CH.lv >= 8 }
 const khMapFilters=(()=>{
 const key='kaihuang05.map.hidden.v1',keys=['me','quest','place','foe','resource'];
 const hidden=new Set();
@@ -82994,7 +82993,7 @@ $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级　' +
 const pos = (id, p) => { const e = $(id); e.style.left = (p[0] * 100) + '%'; e.style.top = (p[1] * 100) + '%' };
 pos('#sp-gate', S.gate); pos('#sp-dg', S.dg); pos('#sp-shop', S.shop);
 $('#sp-gate').innerHTML = cvs('data-ui="gate"', 26) + '<span>出城<small>' + gateLabel(CH) + '</small></span>'+(CH.lv===1&&!Object.values(CH.qd||{}).some(Boolean)?'<i class="kh-first-gate">出城前往南境<br>点任务文字寻路<b>↓</b></i>':'');
-const open = dgOpen(), dgs = DG_LIST.filter(id => !dgWhy(id)); $('#sp-dg').className = 'spot' + (open ? '' : ' lock'); $('#sp-dg').innerHTML = cvs('data-ui="dg"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>副本<small>' + (open ? (dgs.length > 1 ? DUNGEON[dgs[dgs.length - 1]].n + ' 等 ' + dgs.length + ' 个' : '五人 · ' + dgs.map(id => DUNGEON[id].n).join('')) : CH.qd.q11 ? '8 级以后能进' : '还没找到入口') + '</small></span>';      /* 小字一行写得下：能进的多了只写最新那个和个数 */      // 点开是选副本的牌（openDgPick）
+const open = dgOpen(), dgs = DG_LIST.filter(id => !dgWhy(id)); $('#sp-dg').className = 'spot' + (open ? '' : ' lock'); $('#sp-dg').innerHTML = cvs('data-ui="dg"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>副本<small>' + (open ? (dgs.length > 1 ? DUNGEON[dgs[dgs.length - 1]].n + ' 等 ' + dgs.length + ' 个' : '五人 · ' + dgs.map(id => DUNGEON[id].n).join('')) : '8 级开放') + '</small></span>';      /* 小字一行写得下：能进的多了只写最新那个和个数 */      // 点开是选副本的牌（openDgPick）
 $('#sp-shop').innerHTML = cvs('data-ui="shop"', 26) + '<span>商人<small>药水 · 卖东西</small></span>';
 $('#cbar').innerHTML = '<button class="btn cb meet-gate" data-k="stone">'+cvs('data-ui="dg"',22)+'集合石</button>'+TABS.map(([k, n]) => '<button class="btn cb' + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"', 22) + n + '</button>').join('');
 for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); if(b.dataset.k==='stone')openMeetStone(null,()=>{buildCity();uiShow('city')});else openMenu(b.dataset.k) };
@@ -83391,7 +83390,7 @@ KhPlate.page('休息经验', {bg:'hall',look:KhPlate.me(),cap:'歇脚',seal:'养
 }
 function dgWhy(id,heroic=false) {
 const D = DUNGEON[id]; if (CH.lv < D.min) return D.min + ' 级开放';
-if ((id==='ruins'||D.raid) && !dgOpen()) return '先点亮陨星荒原的遗迹路标';
+if (!dgOpen()) return '8 级开放';
 { const w7 = raidNeedWhy(id); if (w7) return w7 }
 if (D.raid && raidFrom(CH,id,heroic) < 0) return '本周打完了 · 周一重置';
 return '';
@@ -86747,14 +86746,15 @@ for(const ch of save.chars){
 need(obj(ch)&&str(ch.id)&&/^[a-zA-Z0-9_-]+$/.test(ch.id)&&!reserved(ch.id)&&!ids.has(ch.id),'角色编号异常');ids.add(ch.id);
 need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业异常');
 need(ch.sex===undefined||ch.sex==='male'||ch.sex==='female','角色性别异常');
-need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
+need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<khXpWas(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
 need(khEco.valid(ch.khEco),'市集或生活记录异常');
 if(ch.khQuick!==undefined)need(khQuickUse.valid(ch.khQuick),'随身快捷栏记录异常');
 need(khGearTrade.validChar(ch),'单件装备记录异常');
 need(khEco.get('market').validGear(ch),'装备拍卖记录异常');
 if(ch.khCorpses!==undefined)need(khEco.get('loot')?.valid?.(ch.khCorpses),'战利品记录异常');
 if(ch.khRestFence!==undefined)need(time(ch.khRestFence),'休息时间异常');
-if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestCap(ch)),'休息经验异常');
+if(ch.khRestXp!==undefined)need(int(ch.khRestXp,0,khRestWas(ch)),'休息经验异常');
+need(KhPosts.check(ch.posts),'据点任务进度异常');
 if(ch.khSagaSeen!==undefined)need(int(ch.khSagaSeen,0,W?.life?.serial??0),'见闻阅读位置异常');
 equipment(ch.eq,ch.cls,ch.lv);
 if(ch.khBagCap!==undefined)need([72,96].includes(ch.khBagCap),'背包容量异常');
@@ -89006,7 +89006,7 @@ if(bond&&q.id==='ruins')push(bond);
     q.pool=O;
   }
   const teamN = i=>i?'乙队':'甲队';
-  const locked = (id,heroic=false) => dgWhy(id,heroic&&!!DUNGEON[id].raid)||(!dgOpen()?'先点亮陨星荒原的遗迹路标':'');
+  const locked = (id,heroic=false) => dgWhy(id,heroic&&!!DUNGEON[id].raid)||(!dgOpen()?'8 级开放':'');
   const from = m => m.self?'队长':m.n===South.friend()?.n?'故友':khInviteMine(m)?'本会':m.src==='world'?'世界':career(m).n?'旧识':'旅人';
   const vacancy = (q,r) => q.S.findIndex((s,i)=>!q.B[i]&&(!r||s.r===r));
   function roster(q,id,ix) {
@@ -91704,7 +91704,7 @@ if(!dg){
 const valid=id=>DUNGEON[id]&&(!/团本|十人|10人/.test(s)||DUNGEON[id].raid)&&(!/五人|5人/.test(s)||!DUNGEON[id].raid)&&!dgWhy(id);
 dg=[old?.dg,G?.dgId,CH.meetStone?.last,...DG_LIST.slice().reverse()].find(valid);
 }
-if(!dg||!dgOpen())return note(!dgOpen()?'先点亮陨星荒原的遗迹路标，8 级开放副本。':'暂时没有能进入的对应副本。');
+if(!dg||!dgOpen())return note(!dgOpen()?'副本 8 级开放。':'暂时没有能进入的对应副本。');
 const D=DUNGEON[dg], why=dgWhy(dg);
 if(why)return note(D.n+' · '+why);
 const {ix,S,B}=MEET.chatSlots(dg), team=ix?'乙队':'甲队';
@@ -91781,7 +91781,7 @@ const m={i:L.ids[0],dg:L.dg,ks:L.ks,state:'go',until:L.until};
 return khPalKeyAction(m,'go',()=>openSoc(chn));
 }
 const why=dgWhy(L.dg);
-if(why||!dgOpen())return khChatNotice(chn,why||'先点亮陨星荒原的遗迹路标。');
+if(why||!dgOpen())return khChatNotice(chn,why||'副本 8 级开放。');
 if(L.invited){
 const plan=khLetterPlan(SAVE.soc.P[L.ids[0]],L.dg,true);
 if(!plan)return khChatNotice(chn,'阵容或进度变了，请重新约队。');
@@ -92514,7 +92514,7 @@ function khLifePairPlan(a,b,dg){
   const now=socNow(),W=SAVE.soc;
   if(!a||!b||a===b||!khGuildOwn(CH,a)||!khGuildOwn(CH,b))return {why:'成员有变'};
   if(G)return {why:'请先回主城'};
-  if(!dgOpen())return {why:'还没找到副本入口'};
+  if(!dgOpen())return {why:'副本 8 级开放'};
   const why=dgWhy(dg);if(why)return {why};
   const {ix,S,B}=MEET.chatSlots(dg),pending=[],ids=[],roles=[];
   for(const p of [a,b]){
@@ -98181,7 +98181,7 @@ let plan=null;
 if(!quick&&key!=='cancel'){
 if(G)return say('回到主城再约队。');
 if(khRel().mail.some(a=>a!==m&&khLetterPact(a)&&a.until>=now))return say('先赴之前的约，或在私信里取消约定。');
-if(!dgOpen())return say('先点亮陨星荒原的遗迹路标。');
+if(!dgOpen())return say('副本 8 级开放。');
 const target=m.dg||khLetterTarget(p,now);
 if(!target)return say('暂无双方都能进入且有空位的队伍。');
 if(!khLetterAllowed(target,now))return say('暂时进不了这个副本，请核对等级和本周进度。');
@@ -100414,7 +100414,7 @@ try{
 if(khOtherSave()||khDiskRaw!==raw||KC.leaving||!fits()||SAVE.chars.some(c=>c.id===ch.id))throw Error();
 const draft=JSON.parse(JSON.stringify(SAVE));draft.chars.push(ch);
 const repaired=khRepair(draft)||draft;khCheckImport(repaired);
-SEL=SAVE.chars.length;SAVE.chars.push(repaired.chars[SEL]);
+SEL=SAVE.chars.length;khMigrateXp(repaired.chars[SEL]);SAVE.chars.push(repaired.chars[SEL]);
 if(!saveGame()){SAVE.chars.pop();throw Error()}
 khBackToSlots();toast('角色已找回');await khArchiveRemove(row.k).catch(()=>{});
 }catch{khBackToSlots();toast('当前存档无法合并，角色备份已保留')}
@@ -116281,8 +116281,7 @@ const scale=VIEW.z/zx,combat=g.zones?.length||g.player?.combat;
 for(const d of sites){
 if(Math.abs(d.x-CAM.x)>hw+180||Math.abs(d.y-CAM.y)>hh+280)continue;
 const {kind,n}=d;
-if(kind==='well'&&(d.i===3&&QL.state.main<15||d.i===4&&!QL.state.extras.w_zhenyuan||d.i===5&&(QL.state.main<18||CH.lv>=18)))continue;
-if(d.short&&!QL.state.depths[4])continue;
+if(kind==='well'&&d.i===5&&CH.lv>=18)continue;
 const cold=n&&book.ready?.[n.id]>now;
 if(quiet&&(d.skip||kind==='wake')||cold&&d.skip)continue;
 const [x,y]=W2S(d.x,d.y);
@@ -119381,7 +119380,7 @@ best=khSmallPick(G,touchX,touchY)||best;
 if(G.ridge&&best)Ridge.QL.cancel();
 
 if(G.ql&&best)QL.cancel();
-if(G.ql&&!best&&!left&&MateCard.tap(()=>QStory.meet(p)))return;
+if(G.ql&&!best&&!left&&(MateCard.tap(()=>QMates.meet(p))||QPosts.touch(p)))return;
 
 
 
@@ -119443,7 +119442,7 @@ if(r?.role==='ntMap')return ntAtlasUp(r,e);
 if(r?.role==='twGuide')return twGuideUp(r,e);
 if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
 if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
-if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live())QStory.meet(r.folkAt);
+if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live()){if(!QMates.meet(r.folkAt))QPosts.touch(r.folkAt)}
 
 if(r?.pineAt&&e.type==='pointerup'&&G?.pine&&live()){G.pine.handPressed=false;PineField.tap(G,r.pineAt,false)}
 
@@ -119702,10 +119701,12 @@ break;
 case 'clear':
 if(G.rideDemo && !G.crown && e.boss==='nt_rider')break;
 dirty = true;
+if (e.last && !G.ks) khPostClear(G);
 if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break }
 if (e.boss) khQueueLoot(e.boss, !!e.last);
 if (e.boss && !e.last) PEND = { boss:e.boss, t: G.crown&&e.boss==='nt_rider'?4.3:1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) };
 break;
+case 'ksDone': dirty = true; khPostClear(G); break;
 case 'wipe':
 if(dg&&!G.khRetreat&&!e.retreat){
 const w=G.big?G.khWipe:null;
@@ -119982,7 +119983,7 @@ $('#tdel').onclick = khAskDelete;
 $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
 $('#cok').onclick = () => { sndInit(); const nm = khPlain($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, khBodyRace(NEW.fac), NEW.cls, nm); ch.sex=NEW.sex; if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; Journey.south() };
 $('#sp-gate').onclick = () => { sfx('click'); leaveCity() };
-$('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '到陨星荒原点亮遗迹路标' } };
+$('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = '8 级开放，建议 10 级' } };
 $('#sp-shop').onclick = () => { NPC_ON = { id: 'vendor', n: CH.fac === 'seal' ? '城里的商人' : '营里的货郎' }; buildNpc(''); uiShow('npc'); sfx('open') };
 $('#mx').onclick = () => { sfx('click'); closeMenu() }; $('#nclose').onclick = () => { sfx('click'); closeNpc() };
 window.addEventListener('storage', e=>{
@@ -120029,6 +120030,586 @@ const Tale=(()=>{
   }
   return {view,dress,hang,box}
 })();
+
+;/* 据点任务。四章共用一套，照着经典的走法：
+   到据点找头顶「！」的人，这一轮的事一次接完；打怪为主，偶尔采集、探路；头顶变「？」就回去一次交完，再领着去下一个据点。
+   据点做完约到本章八成等级，最后两成靠打一两趟副本。
+   这里管进度、奖励、任务栏和窗口。摆人、摆怪、带路由各章自己做，见 chapters/posts/README.md。
+   名册写在 chapters/posts/book-*.js，用 KhPosts.define 登记。存档只有 ch.posts[章]={i 第几个据点, w 第几轮, on 接了没, n 各项计数, at 正盯着哪项}。 */
+const KhPosts=(()=>{
+  const BOOK={},DEFAULT_X={kill:1.5,boss:3,pick:2,look:1.5,dungeon:0};
+  const define=(chap,def)=>{BOOK[chap]=def};
+  const book=chap=>BOOK[chap];
+  const chain=(chap,ch)=>{const p=BOOK[chap].posts;return Array.isArray(p)?p:p[ch.fac==='star'?'star':'seal']};
+  const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+  // 老角色按等级对号入座。已经过了本章的等级就算走完。
+  function seat(chap,ch){
+    const list=chain(chap,ch);
+    if(!list.length||ch.lv>=BOOK[chap].to)return list.length;
+    const k=list.findIndex(p=>ch.lv<p.lv[1]);
+    return k<0?list.length-1:k
+  }
+  function state(chap,ch){
+    const all=plain(ch.posts)?ch.posts:(ch.posts={v:1}),len=chain(chap,ch).length;
+    let s=all[chap];
+    if(!plain(s)||!Number.isInteger(s.i)||s.i<0||s.i>len)s=all[chap]={i:seat(chap,ch),w:0,on:0,n:{}};
+    const waves=chain(chap,ch)[s.i]?.waves.length||0;
+    if(!Number.isInteger(s.w)||s.w<0||s.w>=Math.max(1,waves)){s.w=0;s.on=0;s.n={}}
+    if(!plain(s.n))s.n={};
+    s.on=s.on?1:0;
+    return s
+  }
+  const need=j=>j.k==='look'||j.k==='boss'?1:j.n;
+  const worth=(chap,j,post)=>{const L=j.lv||post.lv[0];return Math.round(mobXp(L,L)*(j.x??DEFAULT_X[j.k])*(BOOK[chap].k||1))};
+  /* 现在走到哪。phase：
+     offer 有事可接（NPC 头顶！） work 正在做 turnin 做完了该交（头顶？） end 本章据点走完或等级已够 */
+  function view(chap,ch){
+    const s=state(chap,ch),B=BOOK[chap],list=chain(chap,ch),post=list[s.i]||null,past=ch.lv>=B.to;
+    if(!post||past&&!s.on&&s.i>=0&&(s.w===0||post.waves[s.w].jobs.every(j=>j.k==='dungeon')))return {chap,phase:'end',post:null,jobs:[],n:B.n,end:B.end};
+    const wave=post.waves[s.w];
+    const jobs=wave.jobs.map(j=>{
+      const all=need(j),have=s.on?Math.min(all,s.n[j.id]|0):0;
+      return {...j,have,need:all,ok:s.on===1&&(have>=all||j.k==='dungeon'&&have>0&&past),worth:worth(chap,j,post)}
+    });
+    const phase=!s.on?'offer':jobs.every(j=>j.ok)?'turnin':'work';
+    return {chap,phase,post,wave,jobs,n:B.n,at:jobs.find(j=>j.id===s.at&&!j.ok)||jobs.find(j=>!j.ok)||null}
+  }
+  // 该往哪走：{who:NPC} 或 {job}
+  function goal(v){return v.phase==='offer'||v.phase==='turnin'?{post:v.post,npc:v.post.npc,zone:v.post.zone,at:v.post.npc.at}:v.phase==='work'?{post:v.post,job:v.at,zone:v.at.zone||v.post.zone,at:v.at.at}:null}
+  const mark=v=>v.phase==='offer'?'!':v.phase==='turnin'?'?':v.phase==='work'?'…':'';
+  function accept(chap,ch){const s=state(chap,ch);if(s.on)return false;s.on=1;s.n={};delete s.at;return true}
+  // 加计数。返回这一下有没有算上，刚好做满时 full 为真，整轮做满时 all 为真。
+  function hit(chap,ch,id,n=1){
+    const v=view(chap,ch),j=v.jobs.find(j=>j.id===id);
+    if(!j||v.phase!=='work'||j.ok)return null;
+    const s=state(chap,ch);
+    s.n[id]=Math.min(j.need,(s.n[id]|0)+n);
+    const all=view(chap,ch).phase==='turnin';
+    return {job:j,have:s.n[id],need:j.need,full:s.n[id]>=j.need,all}
+  }
+  // 打死一只普通怪。精英（k:'boss'）不走这里，由各章认出是自己放的那只后调 hit(章,角色,任务编号)。
+  function kill(chap,ch,mob){
+    const j=view(chap,ch).jobs.find(j=>j.k==='kill'&&!j.ok&&j.mobs.includes(mob));
+    return j?hit(chap,ch,j.id):null
+  }
+  // 正在找的怪，给自动战斗挑目标用。没有打怪的事要做时返回 null。
+  function prey(chap,ch){
+    const v=view(chap,ch);if(v.phase!=='work')return null;
+    const at=v.at?.k==='kill'?[v.at]:v.jobs.filter(j=>j.k==='kill'&&!j.ok);
+    return at.length?[...new Set(at.flatMap(j=>j.mobs))]:null
+  }
+  function gear(ch,gift,post){
+    if(!gift?.gear)return '';
+    if(ITEM[gift.gear])return gift.gear;
+    if(gift.gear==='weapon'&&ch.lv<10&&ITEM['b_q5_'+CLS[ch.cls].wt])return 'b_q5_'+CLS[ch.cls].wt;
+    const id=greenFor(ch.cls,gift.gear,gift.t??tierOf(post.lv[1]));
+    return id&&ITEM[id]&&mayEquip(ch,ITEM[id])?id:''
+  }
+  function prize(v,ch){
+    const g=v.wave.gift||{};
+    return {xp:ch.lv>=LV_CAP?0:v.jobs.reduce((n,j)=>n+j.worth,0),gold:g.gold||0,pot:g.pot||0,item:gear(ch,g,v.post)}
+  }
+  function turnin(chap,ch){
+    const v=view(chap,ch);if(v.phase!=='turnin')return null;
+    const s=state(chap,ch),r=prize(v,ch);
+    s.on=0;s.n={};delete s.at;
+    if(s.w+1<v.post.waves.length)s.w++;else{s.w=0;s.i++;r.left=v.post}
+    r.next=view(chap,ch);return r
+  }
+  // 副本打通。五人本普通、秘境都算。没来得及接的也自动补上，不白打。
+  function clear(dg){
+    if(!CH)return;
+    for(const chap in BOOK){
+      let v=view(chap,CH);
+      const j=v.jobs.find(j=>j.k==='dungeon'&&j.dg===dg);
+      if(!j)continue;
+      if(v.phase==='offer')accept(chap,CH);
+      const r=hit(chap,CH,j.id);
+      if(r)feed(j.t+'　'+r.have+' / '+r.need+(r.all?'　回去找'+v.post.npc.name:''),'#ffd766')
+    }
+  }
+  /* —— 任务栏 —— 每项一行，一眼看清要干什么。row.id 供点按时认是哪一项 */
+  function lines(chap,ch,walking=''){
+    const v=view(chap,ch),P=v.post;
+    if(v.phase==='end')return [{txt:v.end?.t||'本章据点已走完',id:'end'},...(v.end?.s?[{txt:v.end.s,id:'end',dim:1}]:[])];
+    const head={txt:(walking?'赶路 · ':'')+P.name,id:'head',head:1};
+    if(v.phase==='offer')return [head,{txt:'！找'+P.npc.name+(state(chap,ch).w?'接任务':'，接任务'),id:'npc',mark:'!'}];
+    if(v.phase==='turnin')return [head,{txt:'？回去找'+P.npc.name+'交任务',id:'npc',mark:'?',done:true}];
+    return [head,...v.jobs.map(j=>({txt:j.t+(j.need>1?'　'+j.have+' / '+j.need:j.ok?'　已完成':''),id:j.id,done:j.ok,on:v.at?.id===j.id}))]
+  }
+  function focus(chap,ch,id){const v=view(chap,ch),j=v.jobs.find(j=>j.id===id&&!j.ok);if(!j)return false;state(chap,ch).at=id;return true}
+  /* —— 窗口 —— host 由各章给：
+     {chap, go() 带去当前目标, save(), stop() 停下寻路, award?({xp,gold,item,pot,source}) 自己结算就给这个, after?() 关窗后刷新界面} */
+  const JOB_ART={kill:j=>'data-mob="'+j.mobs[0]+'"',boss:j=>'data-mob="'+j.mob+'"',pick:j=>'data-ui="'+(j.icon||'leaf')+'"',look:()=>'data-ui="map"',dungeon:()=>'data-ui="dg"'};
+  const jobRow=j=>'<li class="kpJob'+(j.ok?' ok':'')+'">'+cvs(JOB_ART[j.k](j),34)+'<b>'+esc(j.t)+'</b><i>'+(j.ok?'✓':j.need>1?j.have+' / '+j.need:'')+'</i></li>';
+  function prizeHTML(r){
+    const a=[];
+    if(r.xp)a.push('经验 +'+num(r.xp));
+    if(r.gold)a.push('金币 +'+r.gold);
+    if(r.pot)a.push('药水 +'+r.pot);
+    return '<p class="kpPrize">'+(r.item?cvs('data-it="'+r.item+'"',30)+'<b>'+esc(ITEM[r.item].n)+'</b>':'')+'<span>'+a.join('　')+'</span></p>'
+  }
+  const npcLook=n=>n.cls+'|'+n.race+'|'+(FAC.star.races.includes(n.race)?'star':'seal');
+  function show(v,html,btns){
+    const n=v.post.npc;
+    PAUSED=true;
+    KhPlate.page(n.title?n.name+' · '+n.title:n.name,{bg:v.post.bg||'forge',look:npcLook(n),seal:v.phase==='turnin'?'交差':'任务',cap:v.post.name},html,btns,'kpPage');
+    khKeepRolling(btns.close)
+  }
+  function shut(host,then){uiShow('');PAUSED=false;ACC=0;LAST=performance.now();host.after?.();then?.()}
+  function pay(host,ch,r){
+    if(host.award)return host.award(r);
+    ch.gold+=r.gold;if(r.pot)ch.pot=Math.min(POT_MAX,ch.pot+r.pot);
+    const got=gainXp(ch,r.xp);
+    if(r.item)khQuestStore(ch,r.item,r.source);
+    if(got.up)onLevelUp();
+    feed('任务完成'+(got.v?'　经验 +'+num(got.v):'')+(r.gold?'　金币 +'+r.gold:''),'#ffd766')
+  }
+  // 站在 NPC 面前时调用。该接就接，该交就交，交完有下一轮的顺手接上。
+  function talk(host){
+    const ch=CH,chap=host.chap,v=view(chap,ch);
+    if(v.phase==='end')return false;
+    host.stop?.();
+    const close=()=>shut(host),btn=(t,fn,big)=>({t,big,fn});
+    if(v.phase==='offer'){
+      const b=[btn('接下',()=>{accept(chap,ch);host.save?.();sfx('quest');shut(host,()=>host.go?.())},true),btn('稍后',close)];b.close=close;
+      show(v,'<p class="kpSay">'+esc(v.wave.say)+'</p><ul class="kpJobs">'+v.jobs.map(jobRow).join('')+'</ul>'+prizeHTML(prize(v,ch)),b)
+    }else if(v.phase==='turnin'){
+      const b=[btn('交任务',()=>{
+        const r=turnin(chap,ch);if(!r)return close();
+        pay(host,ch,{...r,source:v.post.name});host.save?.();sfx('quest');
+        const x=r.next;
+        if(x.phase==='offer'&&!r.left)return talk(host);
+        if(r.left)return leave(host,v,x);
+        close()
+      },true)];b.close=close;
+      show(v,'<p class="kpSay">'+esc(v.wave.done)+'</p><ul class="kpJobs">'+v.jobs.map(jobRow).join('')+'</ul>'+prizeHTML(prize(v,ch)),b)
+    }else{
+      const b=[btn('继续',()=>shut(host,()=>host.go?.()),true),btn('关闭',close)];b.close=close;
+      show(v,'<p class="kpSay">'+esc(v.wave.wait||'还差一些，做完再来找我。')+'</p><ul class="kpJobs">'+v.jobs.map(jobRow).join('')+'</ul>',b)
+    }
+    return true
+  }
+  // 一个据点做完，指下一站。
+  function leave(host,v,x){
+    const close=()=>shut(host),end=x.phase==='end';
+    const b=[{t:end?'知道了':'出发',big:true,fn:()=>shut(host,()=>{if(!end)host.go?.()})}];b.close=close;
+    show({...v,phase:'offer'},'<p class="kpSay">'+esc(v.post.next||'这边没事了。')+'</p>'+(end?'':'<p class="kpNext">下一站　<b>'+esc(x.post.name)+'</b>　找 '+esc(x.post.npc.name)+'</p>'),b)
+  }
+  /* —— 任务页 —— 菜单里的「任务」。各章把它塞进自己的任务页：html=KhPosts.pageHTML(章,CH)，画好后 KhPosts.bindPage(el,host,关菜单的函数)。 */
+  function pageHTML(chap,ch){
+    const v=view(chap,ch),s=state(chap,ch),list=chain(chap,ch);
+    return '<div class="kpBook"><ol class="kpRoad">'+list.map((p,i)=>'<li class="'+(i<s.i||v.phase==='end'?'done':i===s.i?'on':'')+'"><b>'+esc(p.name)+'</b><i>'+p.lv.join('–')+' 级</i></li>').join('')+'</ol>'+
+      (v.phase==='end'?'<p class="kpSay">'+esc(v.end?.t||'')+'</p>':'<ul class="kpJobs">'+v.jobs.map(jobRow).join('')+'</ul>'+prizeHTML(prize(v,ch)))+
+      '<button class="btn" data-kp="go">'+(v.phase==='offer'||v.phase==='turnin'?'去找'+esc(v.post.npc.name):v.phase==='work'?'带我去':'世界地图')+'</button></div>'
+  }
+  function bindPage(el,host,shutMenu){
+    const b=el.querySelector('[data-kp="go"]');if(b)b.onclick=()=>{sfx('click');shutMenu?.();host.go?.()}
+  }
+  /* —— 各章登记自己 —— attach(章,host)。here() 给出当前这张图归谁管，自动升级测试和副本回来都靠它。 */
+  const HOSTS={};
+  const attach=(chap,host)=>{HOSTS[chap]=Object.assign(host,{chap})};
+  const here=()=>Object.values(HOSTS).find(h=>h.on())||null;
+  // 存档校验用
+  function check(p){
+    if(p===undefined)return true;
+    if(!plain(p))return false;
+    return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
+      plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
+  }
+  return {define,book,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,check,worth}
+})();
+
+;
+/* 据点任务的画：头顶「！」「？」、地上可捡的东西、采集时的圈、小地图下面的任务栏、打怪计数。坐标都是屏幕像素，s 是镜头缩放。
+   各章只调 sign pin thing ring tick 这五个函数，不自己画记号。画法都先烤成小图再贴，不逐帧重算渐变。 */
+Object.assign(KhPosts,(()=>{
+  // 按实际像素烤一张小图存着。w h 是没缩放时的大小，画的时候原点在图中间。
+  const baked=new Map();
+  function stamp(c,key,w,h,s,paint){
+    const m=c.getTransform?.(),q=clamp(Math.ceil((m?Math.hypot(m.a,m.b):PXS)*s*4)/4,.5,8),id=key+'@'+q;
+    let v=baked.get(id);
+    if(!v){
+      if(baked.size>120)baked.clear();
+      v=layer(w,h,q,paint);baked.set(id,v)
+    }
+    return v
+  }
+  function layer(w,h,q,paint){
+    const v=mkCv(w*q,h*q),g=v.getContext('2d');
+    g.setTransform(q,0,0,q,v.width/2,v.height/2);g.lineCap='round';g.lineJoin='round';
+    paint(g,q);return v
+  }
+  const put=(c,key,x,y,w,h,s,paint)=>c.drawImage(stamp(c,key,w,h,s,paint),x-w*s/2,y-h*s/2,w*s,h*s);
+
+  /* —— 头顶的记号 —— 字形自己描，不靠手机字体。先铺深色边，再在字形里填渐变，左上受光、右下背光。 */
+  const HOOK='M-7.6 -8.8C-7.6 -13.6 -4 -16.4 .4 -16.4C5 -16.4 8.2 -13.6 8.2 -9.6C8.2 -4 .7 -3.4 .7 4.2',BANG='M-6.6 -14.6C-6.6 -18.6 -3.6 -20 0 -20C3.6 -20 6.6 -18.6 6.6 -14.6L3.7 3.6C3.4 6 2 6.9 0 6.9C-2 6.9 -3.4 6 -3.7 3.6Z';
+  const METAL={gold:['#fffbd0','#ffe14a','#ffb912','#e57f08','#a94a06','#ffffe8','#7d3203','#2a1303'],dim:['#ffffff','#dcdcd6','#b3b2ab','#8a8882','#5f5c57','#ffffff','#3f3b36','#1b1815']};
+  function glyph(g,k,grow,tone){
+    const q=k==='?';
+    if(q){g.lineWidth=7.4+grow*2;g.strokeStyle=tone;g.stroke(new Path2D(HOOK))}
+    else{const p=new Path2D(BANG);g.fillStyle=tone;g.fill(p);if(grow){g.lineWidth=grow*2;g.strokeStyle=tone;g.stroke(p)}}
+    g.beginPath();g.arc(q?.7:0,14.2,4.5+grow,0,TAU);g.fillStyle=tone;g.fill()
+  }
+  function mint(g,k,metal,edge,q){
+    const M=METAL[metal],W=34,H=54;
+    glyph(g,k,edge+1.1,'rgba(12,6,2,.34)');
+    glyph(g,k,edge,M[7]);
+    const body=layer(W,H,q,b=>{
+      glyph(b,k,0,'#fff');b.globalCompositeOperation='source-in';
+      const l=b.createLinearGradient(0,-20,0,19);
+      [0,.24,.5,.78,1].forEach((p,i)=>l.addColorStop(p,M[i]));
+      b.fillStyle=l;b.fillRect(-W,-H,W*2,H*2);
+      b.globalCompositeOperation='source-atop';
+      // 受光边和背光边：字形减去错开一点的自己
+      const rim=(dx,dy,tone,al)=>{
+        const r=layer(W,H,q,z=>{glyph(z,k,0,tone);z.globalCompositeOperation='destination-out';z.translate(dx,dy);glyph(z,k,0,'#000')});
+        b.globalAlpha=al;b.drawImage(r,-W/2,-H/2,W,H);b.globalAlpha=1
+      };
+      rim(-1.5,-1.9,M[6],.62);rim(1.2,1.5,M[5],.95);
+      // 上半截一抹高光，圆点上一颗
+      b.fillStyle='#fff';b.globalAlpha=.5;b.beginPath();
+      if(k==='?')b.ellipse(-3.6,-15.4,3.6,1.5,-.5,0,TAU);else b.ellipse(-2.6,-11,1.3,5.4,.1,0,TAU);
+      b.fill();b.globalAlpha=.85;b.beginPath();b.ellipse(k==='?'?-.8:-1.5,12.6,1.5,1.1,-.5,0,TAU);b.fill()
+    });
+    g.drawImage(body,-W/2,-H/2,W,H)
+  }
+  const halo=g=>{const r=g.createRadialGradient(0,0,2,0,0,30);r.addColorStop(0,'rgba(255,226,120,.75)');r.addColorStop(.45,'rgba(255,190,60,.28)');r.addColorStop(1,'rgba(255,170,40,0)');g.fillStyle=r;g.fillRect(-30,-30,60,60)};
+  const drop=g=>{const r=g.createRadialGradient(0,0,1,0,0,12);r.addColorStop(0,'rgba(10,6,2,.55)');r.addColorStop(1,'rgba(10,6,2,0)');g.scale(1,.34);g.fillStyle=r;g.beginPath();g.arc(0,0,12,0,TAU);g.fill()};
+  // (x,y) 是头顶。头顶上有名字的，y 传名字的上沿。k：'!' 可接，'?' 可交，'…' 正在做，空的不画。
+  function sign(c,x,y,k,t,s=1){
+    if(!k)return;
+    const dim=k==='…',z=Math.max(.95,s)*(dim?.8:1),lift=dim?0:(1+Math.sin(t*2.7))*2.1*z,u=y-25*z-lift;
+    c.save();
+    c.globalAlpha=(dim?.5:.9)-lift*.05;put(c,'drop',x,y-1.5*z,26,10,z*(1-lift*.03),drop);
+    if(!dim){c.globalAlpha=.62+.26*Math.sin(t*2.7+1);put(c,'halo',x,u,60,60,z*1.08,halo)}
+    c.globalAlpha=dim?.94:1;
+    put(c,'sign'+k,x,u,34,54,z,(g,q)=>mint(g,dim?'?':k,dim?'dim':'gold',2.7,q));
+    c.restore()
+  }
+  // 小地图和文字行里用的小号，(x,y) 是正中。k 同上，h 是高度。
+  function pin(c,x,y,k,h=17){
+    if(!k)return;
+    const dim=k==='…';
+    put(c,'pin'+k,x,y,34,54,h/46,(g,q)=>mint(g,dim?'?':k,dim?'dim':'gold',4.2,q))
+  }
+
+  // 地上可捡的东西。icon：herb 草药 ore 矿石 crate 货箱 water 水囊 shell 贝壳 feather 羽毛 wood 木料 paper 信件
+  const TINT={herb:'#7ed957',ore:'#7fd6ff',crate:'#e0a458',water:'#6fc8f0',shell:'#ffd9ec',feather:'#fff4d6',wood:'#c98a4b',paper:'#fff0c9'};
+  function thing(c,x,y,icon,t,s=1){
+    const r=8*s,u=y-r*.6;
+    c.save();
+    c.globalAlpha=.55+.25*Math.sin(t*4+x);c.fillStyle='#ffe98a';c.beginPath();c.ellipse(x,y,r*1.9,r*.75,0,0,6.2832);c.fill();
+    c.globalAlpha=1;c.fillStyle=TINT[icon]||TINT.herb;c.strokeStyle='#2b1a0b';c.lineWidth=1.4*s;
+    c.beginPath();c.ellipse(x,u,r*.8,r*.7,0,0,6.2832);c.fill();c.stroke();c.restore()
+  }
+  // 采集进度，f 从 0 到 1。
+  function ring(c,x,y,f,s=1){
+    c.save();c.lineWidth=5*s;c.strokeStyle='#1d140bcc';c.beginPath();c.arc(x,y,15*s,0,6.2832);c.stroke();
+    c.lineWidth=3*s;c.strokeStyle='#ffd86b';c.beginPath();c.arc(x,y,15*s,-1.5708,-1.5708+6.2832*f);c.stroke();c.restore()
+  }
+
+  /* —— 每项事的小图标 —— 按任务编号查是打怪、采集还是探路。 */
+  let index=null;
+  function find(id){
+    if(!index){
+      index=new Map();
+      for(const chap of ['south','qing','youshan','zhuolu']){
+        const p=KhPosts.book(chap)?.posts;
+        for(const post of p?Array.isArray(p)?p:Object.values(p).flat():[])for(const w of post.waves)for(const job of w.jobs)index.set(job.id,{job,post})
+      }
+    }
+    return index.get(id)
+  }
+  const KIND={kill:'pow',boss:'skull',look:'map',dungeon:'dg'};
+  const icon=job=>job.k==='pick'?job.icon||'herb':KIND[job.k];
+  const badge=(c,job,x,y,h)=>drawUiTile(c,ICO.hasUi(icon(job))?icon(job):'mark',x,y,h/25,'');
+  const tickMark=(c,x,y,h)=>put(c,'done',x,y,30,30,h/26,g=>{
+    const p=new Path2D('M-9.5 .5L-3 7.6L10 -8.6');
+    g.lineWidth=9.4;g.strokeStyle='#10240f';g.stroke(p);g.lineWidth=5.4;g.strokeStyle='#5fcf62';g.stroke(p);
+    g.lineWidth=1.6;g.strokeStyle='#d9ffd0';g.stroke(new Path2D('M-9.2 -.4L-3 5.8L9.4 -9.2'))
+  });
+
+  /* —— 任务栏 —— khTrackDraw 每帧调。rows 带编号的行：据点名一行，下面最多三项事。
+     右边一列是数字，名目对齐在它左边。字下面垫一片往左化开的薄影，雪地和亮草地上也看得清。
+     记下每行能点的范围：高 26，挨得近的按离谁近算谁。 */
+  const shade=g=>{
+    const l=g.createLinearGradient(-50,0,50,0);
+    l.addColorStop(0,'rgba(12,9,6,0)');l.addColorStop(.3,'rgba(12,9,6,.34)');l.addColorStop(1,'rgba(12,9,6,.5)');
+    g.fillStyle=l;g.fillRect(-50,-50,100,100);
+    const v=g.createLinearGradient(0,-50,0,50);
+    v.addColorStop(0,'#0000');v.addColorStop(.12,'#000');v.addColorStop(.88,'#000');v.addColorStop(1,'#0000');
+    g.globalCompositeOperation='destination-in';g.fillStyle=v;g.fillRect(-50,-50,100,100)
+  };
+  const lit=g=>{const l=g.createLinearGradient(-50,0,50,0);l.addColorStop(0,'rgba(255,205,96,0)');l.addColorStop(.55,'rgba(255,205,96,.55)');l.addColorStop(1,'rgba(255,205,96,1)');g.fillStyle=l;g.fillRect(-50,-10,100,20);
+    const v=g.createLinearGradient(0,-10,0,10);v.addColorStop(0,'#0000');v.addColorStop(.5,'#000');v.addColorStop(1,'#0000');g.globalCompositeOperation='destination-in';g.fillStyle=v;g.fillRect(-50,-10,100,20)};
+  const sheet=(c,key,x,y,w,h,paint,pw,ph)=>c.drawImage(stamp(c,key,pw,ph,.5,paint),x,y,w,h);
+  const seen=new Map();
+  function split(q){
+    let s=q.txt,n='';
+    if(q.mark)s=s.replace(/^[！？]/,'');
+    const at=q.head?-1:s.lastIndexOf('　');
+    if(at>0){n=s.slice(at+1).replace(/\s+/g,'');s=s.slice(0,at)}
+    if(q.done&&!q.mark)n='✓';
+    return [s,n]
+  }
+  function track(c,R,rows,top){
+    const right=R-8,box=[],list=rows.slice(0,4),n=list.length;
+    const roof=khTownField(G)||!HUD.buff?LH:HUD.buff.y-HUD.buff.r-4;      // 右下最上面那颗爆发键的上沿，字不压到它
+    const y0=top+11,step=n<2?22:clamp((roof-7-y0)/(n-1),20,24);
+    c.save();c.textBaseline='middle';
+    const cells=list.map(split),F=q=>(q.head||q.on||q.mark?'700 ':'600 ')+(q.head?13:12.5)+'px '+FONT,NF='700 13px '+FONTN;
+    c.font=NF;const col=Math.max(0,...cells.map(([,k])=>k?k==='✓'?14:c.measureText(k).width:0));
+    const wide=list.map((q,i)=>{c.font=F(q);return Math.min(152,c.measureText(cells[i][0]).width)});
+    const reach=Math.max(...list.map((q,i)=>wide[i]+(q.head?0:cells[i][1]?col+28:20)));
+    sheet(c,'shade',right-reach-26,top+1,reach+26+(LW-right),step*(n-1)+21,shade,100,100);
+    list.forEach((q,i)=>{
+      const y=y0+i*step,[s,num]=cells[i],old=seen.get(q.id);
+      // 数字刚变的那一行亮一下
+      if(!old||old.txt!==q.txt){if(seen.size>40)seen.clear();seen.set(q.id,{txt:q.txt,at:old&&!q.head&&!q.mark?NOW:-9})}
+      const hot=clamp(1-(NOW-seen.get(q.id).at)/1.1,0,1),x=right-(num?col+8:0);
+      if(q.on||hot){c.globalAlpha=(q.on?.34:0)+hot*.6;sheet(c,'lit',right-reach-22,y-step/2,reach+22+(LW-right),step,lit,100,20);c.globalAlpha=1}
+      const tone=q.done&&!q.mark?'#93e58b':q.head||q.mark?'#ffda7c':q.dim?'#cfc6ae':q.on?'#fffaf0':'#ece2c6';
+      const say=(t,X,font,al)=>{c.font=font;c.textAlign=al;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.82)';c.strokeText(t,X,y+.5,152);c.fillStyle=tone;c.fillText(t,X,y+.5,152)};
+      say(s,x,F(q),'right');
+      const ix=x-wide[i]-11,job=!q.head&&!q.mark&&find(q.id)?.job;
+      if(q.mark)pin(c,ix+1,y,q.mark,19);
+      else if(job){c.globalAlpha=q.done?.55:1;badge(c,job,ix,y,q.on?17:15);c.globalAlpha=1}
+      if(num==='✓')tickMark(c,right-6,y,14);
+      else if(num){const k=1+hot*hot*.3;c.save();c.translate(right,y);c.scale(k,k);c.translate(-right,-y);say(num,right,NF,'right');c.restore()}
+      box.push({y0:y-13,y1:y+13,x:right-Math.max(reach+22,150),row:q})
+    });
+    c.restore();
+    return box
+  }
+
+  /* —— 打怪计数 —— 各章在 KhPosts.hit / kill 返回不为空时调 KhPosts.tick(r)，画在屏幕中间偏上，人物头顶以上、升级横幅以下。
+     r 原样传进来就行。name 可不写，写了就用它当名目（比如刚打死的那只叫什么）。只画不出声。 */
+  let now=null;
+  function tick(r,name){
+    if(!r?.job)return;
+    const j=r.job,mob=j.k==='kill'&&j.mobs?.length===1&&MOB[j.mobs[0]]?.n;
+    const same=now?.id===j.id&&now.g===G;
+    now={g:G,id:j.id,job:j,s:name||(j.k==='pick'?j.thing:j.k==='boss'?j.name:mob)||j.t,have:r.have,need:r.need,from:same?now.have:Math.max(0,r.have-1),full:r.full,
+      who:r.all?find(j.id)?.post.npc.name||'发任务的人':'',t:same?Math.min(now.t,.12):0,pop:0,life:r.all?3.4:r.full?2.2:1.7}
+  }
+  const band=g=>{
+    const l=g.createLinearGradient(-100,0,100,0);
+    for(const [p,a] of [[0,0],[.22,.62],[.78,.62],[1,0]])l.addColorStop(p,'rgba(14,10,6,'+a+')');
+    g.fillStyle=l;g.fillRect(-100,-15,200,30);
+    const e=g.createLinearGradient(-100,0,100,0);
+    for(const [p,a] of [[0,0],[.3,.75],[.5,1],[.7,.75],[1,0]])e.addColorStop(p,'rgba(226,178,92,'+a+')');
+    g.fillStyle=e;g.fillRect(-100,-15,200,1);g.fillRect(-100,14,200,1)
+  };
+  // khTrackDraw 每帧调
+  function tickDraw(c){
+    const T=now;if(!T)return;
+    T.t+=FDT;T.pop+=FDT;
+    if(T.g!==G||T.t>=T.life||HUD.mapBig){now=null;return}
+    const al=Math.min(1,T.t/.12,(T.life-T.t)/.35),x=LW/2,top=FX.banner?FX.banner.tall?118:100:88,y=(typeof MateCard==='undefined'?top:MateCard.below(top,6))+16+(1-Math.min(1,T.t/.12))*8;
+    const F='700 15px '+FONT,NF='700 19px '+FONTN,num=T.need>1?T.have+' / '+T.need:'';
+    c.save();c.globalAlpha=al;c.textBaseline='middle';
+    c.font=F;const a=c.measureText(T.s).width;c.font=NF;const b=num?c.measureText(num).width+10:0,e=T.full?22:0,w=26+a+b+e,l=x-w/2;
+    c.drawImage(stamp(c,'band',200,30,1,band),x-(w+110)/2,y-15,w+110,30);
+    badge(c,T.job,l+10,y,21);
+    const say=(s,X,Y,f,tone,al='left')=>{c.font=f;c.textAlign=al;c.lineWidth=3.4;c.strokeStyle='rgba(0,0,0,.85)';c.strokeText(s,X,Y+.5);c.fillStyle=tone;c.fillText(s,X,Y+.5)};
+    say(T.s,l+26,y,F,T.full?'#b8f0a8':'#fff4d8');
+    const k=1+.45*Math.max(0,1-T.pop/.22)**2;
+    if(num){c.save();c.translate(l+26+a+10+(b-10)/2,y);c.scale(k,k);say(num,0,0,NF,T.full?'#8fe887':'#ffd564','center');c.restore()}
+    if(T.full)tickMark(c,l+w-7,y,19*k);
+    // 细进度条，跟着数字往前走一格
+    if(T.need>1){
+      const f=lerp(T.from,T.have,Math.min(1,T.pop/.25))/T.need,W=Math.min(150,w+20);
+      c.fillStyle='rgba(10,7,4,.8)';c.fillRect(x-W/2-1,y+14,W+2,5);
+      c.fillStyle=T.full?'#6fd36a':'#f0b63c';c.fillRect(x-W/2,y+15,W*f,3);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(x-W/2,y+15,W*f,1)
+    }
+    if(T.who){
+      const s='回去找'+T.who,F2='700 17px '+FONTS,Y=y+37;
+      c.globalAlpha=al*Math.min(1,Math.max(0,T.t-.18)/.2);
+      c.font=F2;const m=c.measureText(s).width;
+      c.drawImage(stamp(c,'band',200,30,1,band),x-(m+140)/2,Y-15,m+140,30);
+      pin(c,x-m/2-9,Y-.5,'?',27);say(s,x+7,Y,F2,'#ffdf8a','center')
+    }
+    c.restore()
+  }
+  return {sign,pin,thing,ring,tick,tickDraw,track,find}
+})());
+
+;
+/* 第一章：1–10 级。村子一处，陨星荒原三处，最后去星陨遗迹。两个阵营只有出生的村子不同。
+   写法见 README.md。改字和数量就改这里，不用动别的。 */
+KhPosts.define('south',(()=>{
+  const waste=scout=>[
+    {id:'camp',name:'落星驿',zone:'waste',lv:[3,5],npc:{name:scout.name,title:'斥候',cls:'hunter',race:scout.race,at:'npcCamp'},bg:'crate',
+     next:'西边枯河床的人在喊，说盗墓贼把井口占了。你过去看看。',
+     waves:[
+      {say:'狼群把去西边的路堵了，山膏又拱翻了两辆车。先清一清，掉在路上的货箱顺手捡回来。',done:'路通了。这双护腿你穿着，好走远路。',
+       jobs:[
+        {id:'camp1',k:'kill',mobs:['wolf','juru'],n:8,t:'猎杀猲狙、狙如',at:'wolves',lv:3},
+        {id:'camp2',k:'kill',mobs:['boar','zhuru'],n:8,t:'猎杀山膏、朱獳',at:'boars',lv:4},
+        {id:'camp3',k:'pick',icon:'crate',thing:'货箱',n:4,t:'捡回货箱',at:'crates',lv:3}],
+       gift:{gold:12,gear:'legs'}},
+      {say:'那头灰鬃还在狼窝坡。它不倒，狼群明天又回来。',done:'灰鬃倒了！这把家伙是驿里最好的，归你。',
+       jobs:[{id:'camp4',k:'boss',mob:'greymane',name:'灰鬃',t:'击败灰鬃',at:'wolves',lv:5}],
+       gift:{gold:20,gear:'weapon',pot:2}}]},
+    {id:'river',name:'枯河床',zone:'waste',lv:[5,7.5],npc:{name:'长庚',title:'河工',cls:'warrior',race:'human',at:'npcRiver'},bg:'crate',
+     next:'信徒都退到断拱那头了。守桥的阿岳缺人手，你去帮他。',
+     waves:[
+      {say:'盗墓贼抢了我们的井，河床里也爬满了水怪。打退他们，再替我敲几块星铁回来。',done:'井回来了。这件胸甲是用你敲的星铁打的。',
+       jobs:[
+        {id:'river1',k:'kill',mobs:['robber','xbow'],n:10,t:'打退盗墓贼',at:'pit',lv:6},
+        {id:'river2',k:'kill',mobs:['huashe','d_shuima','xingxing'],n:8,t:'清理河床水怪',at:'river',lv:5},
+        {id:'river3',k:'pick',icon:'ore',thing:'星铁',n:5,t:'敲下星铁',at:'ores',lv:6}],
+       gift:{gold:30,gear:'chest'}},
+      {say:'晶簇地的碎晶怪越长越多，盗墓贼的头子铁钩也还在坑里。两个都别放过。',done:'干净利落。戴上这顶盔再往北走。',
+       jobs:[
+        {id:'river4',k:'kill',mobs:['shard','cboar','mingshe'],n:8,t:'击碎碎晶怪',at:'crystal',lv:7},
+        {id:'river5',k:'boss',mob:'hook',name:'铁钩',t:'击败铁钩',at:'pit',lv:7}],
+       gift:{gold:40,gear:'head',pot:2}}]},
+    {id:'arch',name:'断拱',zone:'waste',lv:[7.5,9.4],npc:{name:'阿岳',title:'守桥人',cls:'paladin',race:'kuafu',at:'npcArch'},bg:'crate',
+     next:'桥守住了。遗迹的门就在南边，石生在门口等人组队。',
+     waves:[
+      {say:'信徒在下面营地里点火，山精趁乱爬上了桥。两边都得打。',done:'火灭了，桥也稳了。这枚徽记拿好。',
+       jobs:[
+        {id:'arch1',k:'kill',mobs:['zealot','hpriest','suanyu'],n:10,t:'击退星骸信徒',at:'cult',lv:7},
+        {id:'arch2',k:'kill',mobs:['xingxing','yonghe','bibi'],n:10,t:'赶走桥上山精',at:'arch',lv:8}],
+       gift:{gold:60,gear:'g_trk_2'}},
+      {say:'北汊的水怪在啃桥墩。清完它们，再去北桥看一眼路通了没有。',done:'桥墩保住了。披上这件，进遗迹能挡风。',
+       jobs:[
+        {id:'arch3',k:'kill',mobs:['xuangui','shengyu','d_shuima','qitu'],n:10,t:'清理北汊水怪',at:'north',lv:9},
+        {id:'arch4',k:'look',t:'去北桥看看路',at:'north',lv:9}],
+       gift:{gold:60,gear:'back',pot:2}},
+      {say:'最后一个，信徒的头领晶母。它倒了，这边就太平了。',done:'好！这枚戒指是桥上几代人传下来的，你当得起。',
+       jobs:[{id:'arch5',k:'boss',mob:'shardmom',name:'晶母',t:'击败晶母',at:'cult',lv:9}],
+       gift:{gold:80,gear:'ring'}}]},
+    {id:'ruins',name:'遗迹门前',zone:'waste',lv:[9.4,10],npc:{name:'石生',title:'守门人',cls:'warrior',race:'dwarf',at:'npcRuins'},bg:'crate',
+     next:'你已经能独当一面了。过了北桥就是青岚泽，那边更热闹。',
+     waves:[{say:'里面的巨像醒了。点一下进去，凑五个人把它打倒，打一两趟就够你升到十级。',done:'门里终于安静了。这件胸甲，是你该得的。',
+       jobs:[{id:'ruins1',k:'dungeon',dg:'ruins',n:2,t:'打通星陨遗迹',at:'ruins',lv:9}],
+       gift:{gold:300,gear:'chest',t:4}}]}
+  ];
+  return {n:'陨星荒原',from:1,to:10,k:1,end:{t:'过北桥，去青岚泽',s:'10 级开放'},posts:{
+    seal:[{id:'pine',name:'松风村',zone:'pine',lv:[1,3],npc:{name:'海因',title:'守望',cls:'warrior',race:'human',at:'npcHome'},bg:'crate',
+      next:'村里太平了。往东出村就是落星驿，找老乔，他那边缺人。',
+      waves:[
+       {say:'猲狙钻进村子咬人了！去狼踪坡赶走几只，再替朵拉采点止血草。',done:'干得好！这副手套给你，打起来顺手。',
+        jobs:[
+         {id:'pine1',k:'kill',mobs:['wolf'],n:5,t:'猎杀猲狙',at:'wolves',lv:1},
+         {id:'pine2',k:'pick',icon:'herb',thing:'止血草',n:4,t:'采止血草',at:'herbs',lv:1}],
+        gift:{gold:5,gear:'hands',pot:3}},
+       {say:'东边林子里还有狙如，领头那只朱獳最凶。一起收拾了。',done:'这下能睡个安稳觉了。换双好鞋再上路。',
+        jobs:[
+         {id:'pine3',k:'kill',mobs:['juru'],n:5,t:'猎杀狙如',at:'juru',lv:2},
+         {id:'pine4',k:'boss',mob:'zhuru',name:'独眼朱獳',t:'击败独眼朱獳',at:'zhuru',lv:3}],
+        gift:{gold:8,gear:'feet',pot:2}}]},...waste({name:'老乔',race:'human'})],
+    star:[{id:'peach',name:'桃溪村',zone:'peach',lv:[1,3],npc:{name:'姜离',title:'听潮楼',cls:'warrior',race:'zhong',at:'npcHome'},bg:'crate',
+      next:'村里太平了。往西出村就是落星驿，找石肩，他那边缺人。',
+      waves:[
+       {say:'狙如跳上船咬断了缆绳！去桃花渡赶走几只，再替细枝采点桃花。',done:'干得好！这副手套给你，打起来顺手。',
+        jobs:[
+         {id:'peach1',k:'kill',mobs:['juru'],n:5,t:'猎杀狙如',at:'juru',lv:1},
+         {id:'peach2',k:'pick',icon:'herb',thing:'桃花',n:4,t:'采桃花',at:'herbs',lv:1}],
+        gift:{gold:5,gear:'hands',pot:3}},
+       {say:'狐鸣林的獙獙学人哭，把孩子骗走了两回。领头的赤尾狌狌最坏。',done:'这下能睡个安稳觉了。换双好鞋再上路。',
+        jobs:[
+         {id:'peach3',k:'kill',mobs:['bibi'],n:5,t:'赶走獙獙',at:'fox',lv:2},
+         {id:'peach4',k:'boss',mob:'xingxing',name:'赤尾狌狌',t:'击败赤尾狌狌',at:'chiwei',lv:3}],
+        gift:{gold:8,gear:'feet',pot:2}}]},...waste({name:'石肩',race:'kuafu'})]
+  }}
+})());
+
+;
+/* 青岚泽：10–20 级。写法见 README.md 和 book-south.js。
+   at 写 [地点号, x, y]，是那张底图上的像素，出了底图也认。打怪和采集另有几项可写可不写：
+   r:[横,竖] 怪窝或采集点散开多远（世界坐标），wet:1 只摆在水里、0 只摆在岸上，精英的 hp / pow 是血量和攻击的倍数。 */
+KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡，去幽都山',s:'20 级开放'},posts:[
+  {id:'ferry',name:'长桥渡口',zone:'bridge',lv:[10,12.5],npc:{name:'巡桥人',cls:'warrior',race:'human',at:['bridge',236,190]},bg:'boat',
+   next:'渡口清静了。往东北走就是听雨村，村里的阿蘅正缺帮手。',
+   waves:[
+    {say:'桥西的草坡让灌灌和羬羊占了，过路的车都翻了。打退它们，把掉在路边的货箱捡回来。',done:'车又能走了。这双靴子耐水，你穿着正好。',
+     jobs:[
+      {id:'ferry1',k:'kill',mobs:['guanguan','xianyang'],n:8,t:'猎杀灌灌、羬羊',at:['bridge',-477,441],r:[470,360],wet:0,lv:10},
+      {id:'ferry2',k:'pick',icon:'crate',thing:'货箱',n:4,t:'捡回货箱',at:['bridge',-180,335],r:[260,170],wet:0,lv:10}],
+     gift:{gold:80,gear:'feet',pot:2}},
+    {say:'北边芦荡里全是赤鱬和蠃鱼，见船就撞。清掉它们，割几把芦根，顺路看看那条空船。',done:'航道通了。戴上这顶盔，再往湖里走。',
+     jobs:[
+      {id:'ferry3',k:'kill',mobs:['chiru','luoyu'],n:10,t:'猎杀赤鱬、蠃鱼',at:['reed',400,190],r:[470,330],lv:11},
+      {id:'ferry4',k:'pick',icon:'herb',thing:'芦根',n:5,t:'割芦根',at:['reed',400,215],r:[400,270],wet:0,lv:11},
+      {id:'ferry5',k:'look',t:'查看搁浅的空船',at:['reed',571,135],lv:11}],
+     gift:{gold:90,gear:'head',pot:2}},
+    {say:'镜湖浅滩还有一群鮯鮯鱼，领头的是老龟判木。它一喊，满湖的鱼都来。去把它打倒。',done:'判木也倒了！这把家伙是渡口最好的，归你。',
+     jobs:[
+      {id:'ferry6',k:'kill',mobs:['geyu','ranyi'],n:10,t:'猎杀鮯鮯鱼、冉遗鱼',at:['shoal',470,215],r:[430,330],wet:1,lv:12},
+      {id:'ferry7',k:'boss',mob:'panmu',name:'判木',t:'击败判木',at:['shoal',700,-10],hp:.7,pow:.85,lv:12}],
+     gift:{gold:120,gear:'weapon',pot:2}}]},
+  {id:'rain',name:'听雨村',zone:'village',lv:[12.5,14.5],npc:{name:'阿蘅',title:'渔娘',cls:'priest',race:'qingqiu',at:['village',290,258]},bg:'boat',
+   next:'村里能睡安稳觉了。顺着东边的路往北，黑竹林的伐竹人等人搭手。',
+   waves:[
+    {say:'村东的草坡来了一群夫诸，把药田全踩了。赶走它们，再替我采几株灵芝回来。',done:'药田保住了。这副手套是村里自己缝的。',
+     jobs:[
+      {id:'rain1',k:'kill',mobs:['fuzhu','xianyang'],n:10,t:'赶走夫诸、羬羊',at:['village',1540,215],r:[430,360],wet:0,lv:12},
+      {id:'rain2',k:'pick',icon:'herb',thing:'灵芝',n:5,t:'采灵芝',at:['village',1080,470],r:[320,230],wet:0,lv:12}],
+     gift:{gold:100,gear:'hands',pot:2}},
+    {say:'南边水湾里，鱼群把渔网全咬破了。清一清，再去逐星渡口看看船到了没有。',done:'网能下水了。这件胸甲换你一身力气，值。',
+     jobs:[
+      {id:'rain3',k:'kill',mobs:['ranyi','geyu'],n:12,t:'清理水湾鱼群',at:['village',700,585],r:[470,190],wet:1,lv:13},
+      {id:'rain4',k:'look',t:'去逐星渡口看船',at:['star',432,120],lv:13}],
+     gift:{gold:110,gear:'chest',pot:2}},
+    {say:'村南山路上鹿蜀成群，领头那头四角夫诸最凶，已经顶伤三个人了。去把它们打退。',done:'路太平了。这枚戒指是我娘的，你戴着走远路。',
+     jobs:[
+      {id:'rain5',k:'kill',mobs:['lushu'],n:10,t:'猎杀鹿蜀',at:['village',1570,700],r:[430,330],wet:0,lv:14},
+      {id:'rain6',k:'boss',mob:'fuzhu',name:'四角夫诸',t:'击败四角夫诸',at:['village',1800,990],hp:2.3,pow:.8,lv:14}],
+     gift:{gold:130,gear:'ring',pot:2}}]},
+  {id:'grove',name:'黑竹林',zone:'bamboo',lv:[14.5,16.5],npc:{name:'伐竹人',cls:'warrior',race:'zhong',at:['bamboo',199,161]},bg:'camp',
+   next:'竹林归我们了。往西过湖，黑水关的关尉正招人守关。',
+   waves:[
+    {say:'竹林南口有类和举父，扔石头砸人。先打退它们，再帮我捡几根砍好的竹子。',done:'好身手。这条护腿厚实，进林子不怕扎。',
+     jobs:[
+      {id:'grove1',k:'kill',mobs:['lei','jufu'],n:10,t:'猎杀类、举父',at:['bamboo',560,545],r:[450,210],wet:0,lv:14},
+      {id:'grove2',k:'pick',icon:'wood',thing:'青竹',n:5,t:'捡回青竹',at:['bamboo',520,240],r:[330,190],wet:0,lv:14}],
+     gift:{gold:130,gear:'legs',pot:2}},
+    {say:'北坡的诸犍和幽鴳夜里下山偷粮。打掉它们，再往前走走，看看蛇谷口有没有动静。',done:'粮仓保住了。这件披风挡风又挡雨。',
+     jobs:[
+      {id:'grove3',k:'kill',mobs:['zhujian','youyan'],n:12,t:'猎杀诸犍、幽鴳',at:['bamboo',690,-185],r:[430,320],wet:0,lv:15},
+      {id:'grove4',k:'look',t:'去蛇谷口探路',at:['snake',400,392],lv:15}],
+     gift:{gold:140,gear:'back',pot:2}},
+    {say:'蛇谷里的长蛇和肥遗往外爬，白蓑又在竹林北口横冲直撞。两边都收拾了。',done:'白蓑都让你放倒了！这把家伙配得上你。',
+     jobs:[
+      {id:'grove5',k:'kill',mobs:['changshe','feiyi'],n:10,t:'清剿万蛇谷',at:['snake',430,215],r:[400,250],wet:0,lv:16},
+      {id:'grove6',k:'boss',mob:'baisuo',name:'白蓑',t:'击败白蓑',at:['bamboo',341,-110],hp:.62,pow:.75,lv:16}],
+     gift:{gold:160,gear:'weapon',pot:2}}]},
+  {id:'heishui',name:'黑水关',zone:'pass',lv:[16.5,18.6],npc:{name:'关尉',cls:'paladin',race:'zhong',at:['pass',362,166]},bg:'stone',
+   next:'关上守住了。东边古祭坛的门开了，祭司在凑人进凶水泽。',
+   waves:[
+    {say:'关西的坡上全是玄蛇和旋龟，送信的人都过不来。打退它们，把散在关东的军报捡回来。',done:'军报一封没少。这块护肩是关上的老物件。',
+     jobs:[
+      {id:'heishui1',k:'kill',mobs:['xuanshe','xuangui'],n:10,t:'猎杀玄蛇、旋龟',at:['pass',-420,130],r:[420,360],wet:0,lv:17},
+      {id:'heishui2',k:'pick',icon:'paper',thing:'军报',n:5,t:'捡回军报',at:['pass',1130,290],r:[270,300],wet:0,lv:17}],
+     gift:{gold:160,gear:'shoulder',pot:2}},
+    {say:'珠蟞湾的水马把渡船撞沉了两条。清掉它们，再去雾隐岛看看岛上的灯亮着没有。',done:'渡船又开了。这条项链，水里的东西见了都怕。',
+     jobs:[
+      {id:'heishui3',k:'kill',mobs:['shuima','heluo','zhubie'],n:12,t:'清理珠蟞湾',at:['bay',440,245],r:[430,300],wet:1,lv:17},
+      {id:'heishui4',k:'look',t:'去雾隐岛看灯',at:['fog',610,205],lv:17}],
+     gift:{gold:180,gear:'neck',pot:2}},
+    {say:'最后一处，龙眠潭。陵鱼守着潭口，镇渊就沉在里头。打倒它，黑水关就太平了。',done:'连镇渊都倒了！拿着，这是全关上下凑给你的。',
+     jobs:[
+      {id:'heishui5',k:'kill',mobs:['lingyu','heluo'],n:12,t:'猎杀陵鱼、何罗鱼',at:['pool',640,215],r:[330,300],wet:1,lv:18},
+      {id:'heishui6',k:'boss',mob:'zhenyuan',name:'镇渊',t:'击败镇渊',at:['pool',215,300],hp:.66,pow:.8,lv:18}],
+     gift:{gold:220,gear:'chest',pot:3}}]},
+  {id:'xiong',name:'凶水泽门前',zone:'altar',lv:[18.6,20],npc:{name:'守坛祭司',cls:'priest',race:'zhong',at:['altar',330,151]},bg:'altar',
+   next:'九婴倒了，水也清了。过沉龙渡就是幽都山，那边更冷，也更热闹。',
+   waves:[{say:'九婴就在这扇门后。点一下进去，凑五个人把它打倒，打一两趟就够你升到二十级。',done:'门里终于安静了。这把家伙，是你该得的。',
+     jobs:[{id:'xiong1',k:'dungeon',dg:'xiong',n:2,t:'打通凶水泽',at:['altar',432,150],lv:18}],
+     gift:{gold:500,gear:'weapon',pot:3}}]}
+]});
+
+;
+/* 幽都山：20–30 级。写法见 README.md 和 book-south.js。 */
+KhPosts.define('youshan',{n:'幽都山',from:20,to:30,k:1,end:{t:'出东天口，去涿鹿之野'},posts:[]});
+
+;
+/* 涿鹿之野：30–40 级。写法见 README.md 和 book-south.js。 */
+KhPosts.define('zhuolu',{n:'涿鹿之野',from:30,to:40,k:1,end:{t:'满级了，去打团本'},posts:[]});
 
 ;/* 野外 AI 的头像框。点一下人，屏幕顶部正中出他的头像和三个小按钮，点「查看」在下面摊开一小页，游戏照常进行。
    人物数据由各章递一张 card 进来，这里只管画和点。整局只有一个节点，每帧跟着 khFrame 走，不开定时器。样式在 mate.css。
@@ -131183,66 +131764,35 @@ const QSwim=(()=>{
 
 ;
 // 所有画面坐标是以原画中心为基准的脚点。地形、任务和战斗均使用世界坐标。
-const QBook={
- bridge:['黑芦的来处','夜里没刮风，十三盏船灯却一起往北漂。帮我把这枝发黑的芦苇送到鱼市。','问巡桥人昨夜的事',236,190,'talk','village'],
- seal:['换岗的哨声','别跟着第一声哨子走，那是水里的回声。带上干粮，沿木栈道离开西岸吧。','向贝恩领取干粮',363,142,'talk','reed'],
- star:['最后的船票','夜渡名单只有十二个人，船上却多了一把伞。留下这张船票，去问渔娘。','找屈衡核对船票',611,193,'talk','village'],
- reed:['空船','舱里很干，船底却卡着一块蚌壳。壳上有一道双环印记。','循足迹检查搁浅的船',571,135,'search','shoal'],
- village:['第十三艘船','那把伞是我女儿的。她把船靠在了芦滩，说水下的旧街又亮了灯。','向渔娘阿蘅打听夜渡',290,258,'talk','reed'],
- shoal:['沙洲的尾浪','鱼尾掀出的泥沙下露出一枚铜铃。雾隐岛的守灯人应该认得它。','避开甩尾，击退鮯鮯鱼',594,216,'kill','fog','geyu'],
- deer:['白鹿脚印','四只角的夫诸刚从北坡经过。它蹄下生出灵芝，行走的方向却与水流相反。','查看老树旁的蹄印',194,201,'search','fog'],
- bamboo:['竹林来信','我把这支竹哨交给你。有人困在东境的石坊下，他认得这个声音。','找到竹棚边的伐竹人',199,161,'talk','east'],
- fog:['雾中灯火','水里的灯每逢午夜都会亮。循着沉船的桅杆，能找到城门的另一半。','到孤亭边找守灯人',634,174,'talk','bay'],
- bay:['护渡','撞船的水马离开了。断桅上的纹路指向湖心，封城已久的石门有了动静。','躲开踏浪，驱逐水马',575,188,'kill','gate','shuima'],
- gate:['双环石门','云纹石盘上的刻度指向水下。门内有一条淹没的长街，气泡会带你回来。','调查石门前的云纹盘',432,200,'gate','sub'],
- sub:['沉没的旧街','珠光熄灭，水中浮出一片旧木牌。牌上的人名与第十三张船票相同。','打断吐珠，击退珠蟞鱼',575,213,'kill','pool','zhubie'],
- snake:['避毒香','谷风卷起一片枯蜕。取下蛇蜕就能调制避毒香，给北去的巡队带一份。','收起谷地西南的蛇蜕',212,331,'search','altar'],
- pool:['镇渊','守潭的龙龟潜回了深处。一口泉眼通向湖底，另一口通往北泽的古祭坛。','双人 · 躲开涌泉击败镇渊',570,201,'kill','pass','zhenyuan'],
- pass:['黑水夜哨','最后一队巡兵从东境回来，带着青色的碎星。星光越过了关楼，落进北泽。','向关尉递交通关信物',362,166,'talk','altar'],
- east:['石坊下的回音','竹哨响了三声。失踪的巡队从乱石后走出来，交给你一封送往黑水关的信。','找到路旁的信使',293,171,'talk','pass'],
- altar:['北泽封印','石门下有九个影子。留下灯，等五人齐聚，再去门后的凶水泽。','和守坛祭司交谈',330,151,'talk','gate']
-};
+// 街上的人。据点里发任务的那五位写在 chapters/posts/book-qing.js，不在这里重复。
 const QFolk={
- bridge:[[236,190,'巡桥人','warrior','human'],[556,221,'渡客','priest','zhong'],[632,197,'南来客 · AI','mage','elf']],
+ bridge:[[505,236,'渡客','priest','zhong'],[352,236,'南来客 · AI','mage','elf']],
  seal:[[363,142,'哨长 贝恩','paladin','human'],[254,267,'向导 铜须','hunter','dwarf'],[624,194,'药师 薇尔','priest','elf'],[517,292,'山岚 · AI','warrior','dwarf']],
  star:[[611,193,'泽尉 屈衡','warrior','zhong'],[249,255,'渡船人','hunter','kuafu'],[482,134,'渡口信使','rogue','qingqiu'],[536,301,'云笙 · AI','mage','zhong']],
- village:[[290,258,'渔娘 阿蘅','priest','qingqiu'],[633,201,'药师 薇尔','priest','elf'],[345,144,'渡口巡卫','warrior','zhong'],[518,281,'流萤 · AI','mage','elf']],
- bamboo:[[199,161,'伐竹人','warrior','zhong']],fog:[[634,174,'守灯人','priest','zhong']],
- pass:[[362,166,'关尉','paladin','zhong'],[505,166,'关卫','warrior','zhong'],[178,195,'军需官','rogue','human']],
+ village:[[505,330,'药师 薇尔','priest','elf'],[345,144,'渡口巡卫','warrior','zhong'],[518,281,'流萤 · AI','mage','elf']],
+ fog:[[634,174,'守灯人','priest','zhong']],
+ pass:[[505,166,'关卫','warrior','zhong'],[178,195,'军需官','rogue','human']],
  east:[[293,171,'信使','hunter','human'],[166,180,'驿卒','warrior','zhong']],
- altar:[[330,151,'守坛祭司','priest','zhong'],[562,210,'夜雨 · AI','mage','elf'],[495,262,'南星 · AI','warrior','human'],[284,267,'朝露 · AI','priest','elf'],[395,302,'小川 · AI','paladin','dwarf']]
-};
-const QPacks={
- reed:[['luoyu',11,79,127],['chiru',10,70,238],['guanguan',11,240,181],['guanguan',11,599,214]],
- shoal:[['geyu',12,594,216],['ranyi',11,230,140],['ranyi',11,305,341],['panmu',12,644,-68]],
- deer:[['fuzhu',13,286,225],['fuzhu',12,553,177],['lushu',14,596,249],['xianyang',13,119,247]],
- bamboo:[['lei',14,330,242],['zhujian',15,592,156],['jufu',15,617,271],['baisuo',15,341,-74]],
- fog:[['guanguan',15,229,193],['guanguan',15,298,261],['luoyu',14,76,205]],
- bay:[['shuima',16,575,188],['heluo',16,208,124],['zhubie',15,139,273]],
- pool:[['zhenyuan',18,570,201]],gate:[['xuangui',16,267,233],['d_shuima',16,622,222],['xuangui',15,120,202]],
- snake:[['changshe',18,245,181],['feiyi',17,344,291],['xuanshe',18,616,205]],
- east:[['lei',16,605,203],['youyan',16,530,295]],
- sub:[['zhubie',16,575,213],['heluo',16,126,206],['lingyu',16,803,224]]
+ altar:[[562,210,'夜雨 · AI','mage','elf'],[495,262,'南星 · AI','warrior','human'],[284,267,'朝露 · AI','priest','elf'],[395,302,'小川 · AI','paladin','dwarf']]
 };
 const QSpawn={bridge:[432,201],seal:[432,203],star:[432,207],reed:[431,206],shoal:[368,214],deer:[426,195],bamboo:[413,164],fog:[427,209],bay:[354,193],gate:[430,206],pool:[343,207],sub:[321,219],east:[423,179],snake:[414,204],altar:[435,232],pass:[434,206],village:[433,216]};
 const QClasses={hunter:'猎人',warrior:'战士',paladin:'圣骑士',priest:'牧师',rogue:'盗贼',mage:'法师',warlock:'术士'};
 
 ;
 // 湖底的真实位置以古城石盘为原点。场景、路网、人物和地图都用同一套坐标。
-// 六区相连，①到④的侧渠只有从泉窟一侧抵达后才接通。
+// 六区相连，①到④有一条侧渠直通。
 const QDeep=(()=>{
  const names=['芦根暗渠','沉船坞','水下旧街','倒悬钟楼','龙眠泉窟','北泽水闸'];
  const X=QPts.sub.x,Y=QPts.sub.y,D=1520,H=1440;
  const rooms=names.map((n,i)=>({i,n,x:X-D*(i<3?2-i:i-3),y:Y+(i<3?0:H)}));
  const lim={x0:X-2*D-876,y0:Y-684,x1:X+876,y1:Y+H+775};
- const open=()=>typeof QL==='undefined'||!QL.state?.depths||!!QL.state.depths[4];
  function at(x,y){
   const col=x<X-1.5*D?0:x<X-D*.5?1:2;
   return y<Y+H/2?col:5-col
  }
  // Wide central lanes for fights, narrower breaks between the ribs, banks and
  // foundations. Old Street can be circled on both sides of the flooded shops.
- function pass(x,y,r=0,shortcut=open()){
+ function pass(x,y,r=0){
   const i=at(x,y),p=rooms[i],u=x-p.x,v=y-p.y,a=Math.abs(u),b=Math.abs(v);
   if(a<=742-r&&b<=118-r)return true;
   if(b<=118-r&&((u<0&&p.x>X-2*D)||(u>0&&p.x<X)))return true;
@@ -131256,7 +131806,7 @@ const QDeep=(()=>{
   }
   if(i===3&&v<0&&a>=276+r&&a<=482-r)return true;
   if(i===3&&v< -460-r&&v>=-748+r&&a<423-r)return true;
-  if(shortcut&&((i===1&&v>0)||(i===4&&v<0))&&a<104-r)return true;
+  if(((i===1&&v>0)||(i===4&&v<0))&&a<104-r)return true;
   if(i===1&&v>0&&a<102-r&&v<600-r)return true;
   if(a>680-r)return false;
   const w=a+r;
@@ -131305,42 +131855,41 @@ const QDeep=(()=>{
   }
   return {x,y}
  }
- function visible(x,y,u,v,pad,shortcut){
+ function visible(x,y,u,v,pad){
   const dx=u-x,dy=v-y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));
-  for(let j=0;j<=n;j++)if(!pass(x+dx*j/n,y+dy*j/n,pad?Math.min(j,n-j,pad):0,shortcut))return false;
+  for(let j=0;j<=n;j++)if(!pass(x+dx*j/n,y+dy*j/n,pad?Math.min(j,n-j,pad):0))return false;
   return true
  }
- const clear=(x,y,u,v)=>Number.isFinite(x+y+u+v)&&visible(x,y,u,v,0,open());
+ const clear=(x,y,u,v)=>Number.isFinite(x+y+u+v)&&visible(x,y,u,v,0);
  // Reusable flood queue on a 32-unit grid. The final polyline is pulled tight
  // with a safety margin for the auto-walker's 6-unit handoff distance.
  const step=32,cols=145,rows=94,count=cols*rows,offsets=[1,-1,cols,-cols,cols+1,cols-1,1-cols,-cols-1];
  const tx=k=>X-2*D-768+k%cols*step,ty=k=>Y-768+Math.floor(k/cols)*step;
  const queue=new Int32Array(count),prev=new Int32Array(count),walk=new Uint8Array(count);
- let cached=null;
+ let mapped=false;
  function path(x,y,u,v){
   if(!free(x,y))return [];
   if(!free(u,v))({x:u,y:v}=snap(u,v));
-  const shortcut=open();
   if(x===u&&y===v)return [];
-  if(visible(x,y,u,v,9,shortcut))return [{x:u,y:v}];
-  if(cached!==shortcut){
-   for(let i=0;i<count;i++)walk[i]=+pass(tx(i),ty(i),11,shortcut);
-   cached=shortcut
+  if(visible(x,y,u,v,9))return [{x:u,y:v}];
+  if(!mapped){
+   for(let i=0;i<count;i++)walk[i]=+pass(tx(i),ty(i),11);
+   mapped=true
   }
   prev.fill(-2);
   let head=0,tail=0,last=-1;
   const sx=Math.round((x-tx(0))/step),sy=Math.round((y-ty(0))/step);
   for(let r=1;r<=4&&!tail;r++)for(let b=sy-r;b<=sy+r;b++)for(let a=sx-r;a<=sx+r;a++){
    const i=b*cols+a;
-   if(a>=0&&a<cols&&walk[i]&&visible(x,y,tx(i),ty(i),7,shortcut)){queue[tail++]=i;prev[i]=-1}
+   if(a>=0&&a<cols&&walk[i]&&visible(x,y,tx(i),ty(i),7)){queue[tail++]=i;prev[i]=-1}
   }
   while(head<tail){
    const k=queue[head++],ax=tx(k),ay=ty(k);
-   if(Math.abs(ax-u)<105&&Math.abs(ay-v)<105&&visible(ax,ay,u,v,7,shortcut)){last=k;break}
+   if(Math.abs(ax-u)<105&&Math.abs(ay-v)<105&&visible(ax,ay,u,v,7)){last=k;break}
    for(const d of offsets){
     const i=k+d;
     if(!walk[i]||prev[i]!==-2||Math.abs(i%cols-k%cols)>1)continue;
-    if(!pass((tx(i)+ax)*.5,(ty(i)+ay)*.5,9,shortcut))continue;
+    if(!pass((tx(i)+ax)*.5,(ty(i)+ay)*.5,9))continue;
     prev[i]=k;queue[tail++]=i
    }
   }
@@ -131348,14 +131897,14 @@ const QDeep=(()=>{
   const raw=[{x:u,y:v}],out=[];
   for(let j=last;j!==-1;j=prev[j])raw.push({x:tx(j),y:ty(j)});
   for(let i=raw.length-1;i>=0;i--){
-   while(i&&visible(x,y,raw[i-1].x,raw[i-1].y,8,shortcut))i--;
+   while(i&&visible(x,y,raw[i-1].x,raw[i-1].y,8))i--;
    const p=raw[i];if(p.x!==x||p.y!==y)out.push(p);x=p.x;y=p.y
   }
   return out
  }
  // Painted chambers overlap only in the short transit channels. Prepare the
  // two directional masks once at load, never on the animation thread per tick.
- const textures=[],small=[],masks=[],banks=[];
+ const textures=[],small=[],banks=[];
  let loading;
  // 贴近外沿时，镜头能比画幅多看到一段水域。沿旧街的光束和水闸的石床
  // 向外接到深水，前景藻叶穿过交界。只在载入贴图时画一次，避开可游的中线。
@@ -131502,29 +132051,10 @@ const QDeep=(()=>{
     const x=left?l-378*z:l+2*D*z+w-173*z,y=h+(k<3?0:H*zy);
     if(b&&x<LW&&x+551*z>0&&y<LH&&y+a>0)c.drawImage(b,x,y,551*z,a)
   }
-  const side=open();
-  // Debris at the blocked side canal is visibly gone after the first crossing.
-  if(!side){
-   const [x,y]=W2S(rooms[1].x,Y+616);
-   if(x> -180&&x<LW+180&&y> -44&&y<LH+70){
-    c.save();c.translate(x,y);c.scale(z,zy);
-    c.lineWidth=5;c.strokeStyle='#112f33';c.fillStyle='#523e27';
-    for(let j=0;j<3;j++){
-     c.save();c.rotate(j===1?.145:-.155);
-     c.fillRect(-119,j*22-27,238,19);c.strokeRect(-119,j*22-27,238,19);
-     c.fillStyle='#ac8d54';c.fillRect(-116,j*22-25,232,3);c.restore()
-    }
-    for(let j=-96;j<=96;j+=48){
-     c.strokeStyle='#a2966c';c.lineWidth=3;
-     c.beginPath();c.moveTo(j-12,-49);c.lineTo(j+2,47);c.lineTo(j+12,-48);c.stroke()
-    }
-    c.restore()
-   }
-  }
   const phase=t%5,signal=phase<1||(phase>1.36&&phase<1.74)||(phase>2.1&&phase<2.46);
   for(let j=0;j<lamps.length;j++){
    const [i,dx,dy]=lamps[j],p=rooms[i],[x,y]=W2S(p.x+dx,p.y+dy);
-   lamp(c,x,y,z,t+j,j>=16?side:j===5?signal:true)
+   lamp(c,x,y,z,t+j,j===5?signal:true)
   }
   // Veins of light foreshadow the current. Never cover combat indicators.
   c.strokeStyle='#bff9ed';c.lineWidth=.8;
@@ -131542,32 +132072,31 @@ const QDeep=(()=>{
   }
   c.restore()
  }
+ let mask;
  function mini(c,cx,cy,kx,ky,p){
   c.save();
   c.translate(cx-p.x*kx,cy-p.y*ky);c.scale(kx,ky);
   for(const i of [0,1,2,5,4,3]){
    const a=rooms[i];if(small[i])c.drawImage(small[i],a.x-878,a.y-692,1756,1590)
   }
-  const side=open();
-  if(!masks[+side]){
+  if(!mask){
    const map=document.createElement('canvas');
    map.width=290;map.height=188;
    const m=map.getContext('2d');
    m.fillStyle='#041621bc';
    for(let y=0;y<map.height;y++)for(let x=0;x<map.width;x++){
-    if(!pass(tx(0)+x*16,ty(0)+y*16,0,side))m.fillRect(x,y,1,1)
+    if(!pass(tx(0)+x*16,ty(0)+y*16))m.fillRect(x,y,1,1)
    }
-   masks[+side]=map
+   mask=map
   }
-  c.drawImage(masks[+side],tx(0),ty(0),4640,3008);
+  c.drawImage(mask,tx(0),ty(0),4640,3008);
   c.restore()
  }
  // Use the same images, channel widths and lock state as actual movement.
- // Only one chart is cached. Opening the shortcut invalidates its coastal mask.
- let chart,chartSide;
+ // Only one chart is cached.
+ let chart;
  function atlas(){
-   const side=open();
-   if(chart&&side===chartSide)return chart;
+   if(chart)return chart;
    const w=lim.x1-lim.x0,h=lim.y1-lim.y0;
    const map=document.createElement('canvas');
    map.width=Math.ceil(w/3);map.height=Math.ceil(h/3);
@@ -131579,20 +132108,20 @@ const QDeep=(()=>{
      if(textures[i])c.drawImage(textures[i],p.x-878,p.y-692,1756,1590)
    }
    c.restore();
-   const mask=document.createElement('canvas');
-   const mw=mask.width=Math.ceil(w/6),mh=mask.height=Math.ceil(h/6);
-   const m=mask.getContext('2d'),im=m.createImageData(mask.width,mask.height);
+   const shore=document.createElement('canvas');
+   const mw=shore.width=Math.ceil(w/6),mh=shore.height=Math.ceil(h/6);
+   const m=shore.getContext('2d'),im=m.createImageData(mw,mh);
    const water=new Uint8Array(mw*mh);
    for(let b=0;b<mh;b++)for(let a=0;a<mw;a++){
-     water[b*mw+a]=pass(lim.x0+(a+.5)*w/mw,lim.y0+(b+.5)*h/mh,0,side)
+     water[b*mw+a]=pass(lim.x0+(a+.5)*w/mw,lim.y0+(b+.5)*h/mh)
    }
    for(let i=0;i<water.length;i++){
      if(water[i])continue;
      const k=i*4,edge=water[i-1]||water[i+1]||water[i-mw]||water[i+mw];
      im.data[k]=edge?148:2;im.data[k+1]=edge?224:21;im.data[k+2]=edge?203:33;im.data[k+3]=edge?180:204
    }
-   m.putImageData(im,0,0);c.drawImage(mask,0,0,map.width,map.height);
-   chart=map;chartSide=side;
+   m.putImageData(im,0,0);c.drawImage(shore,0,0,map.width,map.height);
+   chart=map;
    return map
  }
  return {at,point,names,lim,load,draw,mini,free,snap,move,clear,path,atlas}
@@ -131606,7 +132135,7 @@ for (const [key,arity] of Object.entries({free:2,snap:2,move:4,clear:4,path:4}))
 }
 
 ;
-// 水下遭遇。普通鱼群走野外 AI；任务遭遇由交互开始，技能、抗性、打断、掉落走游戏本体。
+// 水下遭遇。普通鱼群走野外 AI；首领由玩家点「挑战」开始，技能、抗性、打断、掉落走游戏本体。
 const QTide=(()=>{
  const defs={
  // room, level, name, sprite, size, hp, radius, physical hit
@@ -131666,7 +132195,7 @@ const QTide=(()=>{
        s.arms.push(arm);
      }
    }
-   // Respawn on the safe approach of this room. Preserve story progress.
+   // Respawn on the safe approach of this room.
    const gate=point(s,-172,0);g.ql.safe=gate;g.camp=[gate.x,gate.y-70];
    engage(g,e,p);p.target=p.pick=g.input.target=e.id;g.calm=0;
    return e
@@ -131694,7 +132223,7 @@ const QTide=(()=>{
  }
  function unlock(g,s,manual){
    if(s.open)return;
-   s.open=true;(QL.state.flags??={})[s.key==='pearl'?'brokenLock':'brokenChain']=true;
+   s.open=true;
    ripple(s,g,s.lock,'#ffe395');
    vulnerable(g,s,s.key==='pearl'?.3:.18,s.key==='pearl'?'珠穿锈锁，铺门已开':manual?'闸轮松开，缠灯失衡':'闸链崩断，缠灯失衡')
  }
@@ -131756,7 +132285,7 @@ const QTide=(()=>{
      if(aimed&&(c.type!=='pearl'||!inZone(line,g.player.x,g.player.y,0)||dist(e,g.player)>dist(e,s.lock)))unlock(g,s,false);
      if(c.type==='hull'&&!s.used){
        s.leaks=(s.leaks||0)+1;
-       if(s.leaks===2)say(s,g,'船板破开，转到外舱继续救人')
+       if(s.leaks===2)say(s,g,'船板破开，转到外舱接着打')
      }
      if(c.type==='dash'||c.type==='charge'){
        e.qtRush={x:e.x,y:e.y,a:c.a,d:aimed?dist(e,s.lock):Math.min(245,dist(e,g.player)+36),t:0};
@@ -131858,7 +132387,7 @@ const QTide=(()=>{
    const s=of(g);
    if(s&&!s.e.alive&&g.player.alive){
      stop(g);
-     QStory.won(s.key)
+     QDive.won(s.key)
    }
  }
  // Dangers are drawn on the ground; the frame-top hint never covers the character.
@@ -131972,782 +132501,132 @@ const QTide=(()=>{
 })();
 
 ;
-// 青岚泽的野外见闻。只将步骤和分支写进角色存档，地图对象、战斗对手、
-// 竞渡计时均属于当前场景。跨层或重开不会留下一个永远等不到的敌人。
-const QWild=(()=>{
- const S=()=>QL.state, keyOf=id=>'w_'+id, distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
- const entries=[], index=new Map();
- const node=(area,x,y,verb,art='lamp')=>({area:typeof area==='number'?'sub':area,room:typeof area==='number'?area:null,x,y,verb,art});
- function add(id,chapter,kind,n,desc,...nodes){
-   const spec={id,key:keyOf(id),chapter,kind,n,desc,nodes};
-   entries.push(spec);index.set(spec.key,spec);return spec
- }
- const side=(id,h,n,d,...nodes)=>add(id,h,'支线',n,d,...nodes);
- const event=(id,h,n,d,...nodes)=>add(id,h,'事件',n,d,...nodes);
- side('echo',0,'回声误哨','在栈桥两头辨哨，找回失散的巡兵。',
-   node('seal',404,251,'听西岸的哨'),node('seal',724,179,'辨水底回声','wave'),node('reed',384,160,'接应巡兵','man'));
- side('ferry',0,'末班船','为夜渡清出航道，再举灯接船。两营旅客都可以帮忙。',
-   node('star',103,100,'搬开拦水木','wood'),node('star',163,255,'摇灯引渡','boat'),node('star',337,220,'接过缆绳','rope'));
- side('fawn',1,'一串浅蹄印','领小鹿绕过兽群，让它跟上母鹿。它会为你引出一条采药小径。',
-   node('deer',457,106,'靠近幼鹿','deer'),node('deer',419,298,'放下嫩叶','herb'),node('deer',704,221,'送鹿归群','deer'));
- side('letter',1,'没寄出的信','找回沉船里的一封家书，送到听雨村的旧鱼摊。',
-   node(1,244,105,'取回湿信','box'),node('village',483,244,'交给鱼摊后人','man'));
- side('eggs',2,'断桅之后','跟着鱼苗绕过何罗鱼，在沉桅后保护卵场。',
-   node('bay',368,282,'观察鱼群','fish'),node('bay',305,129,'沿桅杆游','wood'),node('bay',103,203,'清理渔线','fish'));
- side('ghost',2,'幽灵渡船','追赶雾里的船影，或抢先点起岛上的信号灯。',
-   node('fog',430,340,'查看雾灯','ghost'),node('fog',204,347,'追上船影','ghost'),node('fog',91,406,'听船夫的歌','ghost'));
- side('roots',3,'白蓑过桥','借白蓑的顶撞撞开桥藤，或用锯子清藤，再接好断桥。',
-   node('bamboo',427,121,'找木匠借锯','wood'),node('bamboo',510,-40,'锯断桥藤','rope'),node('bamboo',147,316,'钉牢桥板','wood'));
- side('whistle',3,'竹哨三声','一声停，两声绕，三声跑。指挥驮队穿过碎石坡。',
-   node('east',215,249,'吹第一哨','pack'),node('east',403,265,'指挥绕路','pack'),node('east',574,321,'冲过山口','pack'));
- side('incense',4,'第一炉避毒香','点燃香草驱开毒蛇，或沿石壁绕行，送蛇蜕给采珠人。',
-   node('snake',378,124,'查看风向','herb'),node('snake',212,331,'捡起蛇蜕','rope'),node('snake',509,269,'送到采珠人手里','man'));
- side('watch',4,'迟到的巡队','灯号有真有假，开偏门接人或去截住追兵。',
-   node('pass',433,102,'辨认灯号'),node('pass',182,209,'拉开西侧门','rope'),node('pass',451,329,'清点归队人数','man'));
- event('mist',2,'雾渡遇险','扳正雾灯，再潜到沉船坞下解缆。也可以请同伴守灯。',
-   node('fog',681,209,'转动雾灯','lamp'),node(1,-234,140,'解开船底绳','rope'),node('fog',273,352,'扶船客上岸','boat'));
- event('run',1,'鱼群逆游','跟随逆流而上的鱼群，护住鱼苗或驱赶捕食者。',
-   node('shoal',425,310,'看鱼游向','fish'),node('shoal',376,169,'张开护网','rope'),node('shoal',151,233,'放鱼入浅滩','fish'));
- event('cargo',2,'沉货浮标','湾南有普通打捞点。选择争夺才会与敌营的打捞船竞速。',
-   node('bay',492,333,'查看沉货航线','box'),node('bay',769,184,'挂上拖钩','box'),node('bay',547,109,'收起货物','box'));
- event('fire',4,'关楼失火','守住渡口或校准高台灯号。救援后可到北关领取补给。',
-   node('pass',715,212,'取救火水桶','fire'),node('pass',430,68,'举灯引补给船','lamp'),node('pass',260,231,'接过补给','box'));
- for(const [id,h,area,n,desc] of [
-  ['panmu',1,'shoal','判木','缩壳时游出震地圈。裂木啸可以打断，首胜有机会掉落背甲片。'],
-  ['baisuo',3,'bamboo','白蓑','看准直线顶撞横移，再绕到角背躲开横扫。可顺便撞开桥藤。'],
-  ['zhenyuan',4,'pool','镇渊','躲开同时涌出的两口泉，召鱼时先清掉小鱼。首胜打开泉窟近路。']
- ]){
-   const pack=QPacks[area].find(t=>t[0]===id);
-   add(id,h,'精英',n,desc,node(area,pack[2],pack[3],'迎战'+n,'elite'))
- }
- const progress=q=>S().wild?.[q.key]||{},done=q=>!!S().extras?.[q.key];
- const step=q=>progress(q).i||0,selected=()=>index.get(S().track);
- const alt={
-   salvage:node(1,-295,-112,'捞起漂箱','box'), lightning:node('fog',589,251,'点亮信号灯'),
-   shore:node('fog',522,372,'听船夫的歌','ghost'), stealth:node('snake',137,193,'取石缝蛇蜕','rope'),
-   calm:node('bay',283,377,'打捞小箱','box'), berth:node('bay',450,271,'交还给货主','boat'),
-   watchFight:node('pass',427,361,'截住追兵','wave'), fireFight:node('pass',658,229,'守住渡口','fire'),
-   runFight:node('shoal',284,244,'赶开捕食者','fish'), eggsFight:node('bay',198,136,'截住何罗鱼','fish'),
-   signal:node('fog',616,296,'拉动手绞盘','rope')
- };
- function here(q){
-   const {i=0,branch:b}=progress(q);
-   if(q.id==='letter'&&!i&&S().flags?.cargo==='drop')return alt.salvage;
-   if(i===1&&b&&alt[b])return alt[b];
-   if(i===2&&b==='lightning')return alt.shore;
-   if(i===2&&b==='calm')return alt.berth;
-   return q.nodes[i]||q.nodes[0]
- }
- function point(a){
-   if(a.room!==null)return QDeep.point(a.room,a.x,a.y);
-   if(!a.point){const p=QXY(a.area,a.x,a.y);a.point=QGeo.snap(p.x,p.y,false)}
-   return a.point
- }
- function enemy(q){
-   if(!q||!G?.ql||G.ql.sub)return null;
-   if(q.kind!=='精英'&&(!fightTypes[progress(q).branch]||step(q)!==1))return null;
-   if(q.kind==='精英')return G.units.find(e=>e.alive&&e.mob===q.id);
-   return G.units.find(e=>e.alive&&e.wildKey===q.key)
- }
- function focus(key){
-   const q=index.get(key);if(!q)return null;
-   const e=enemy(q);if(e)return e;
-   return point(here(q))
- }
- function item(q){
-   const a=here(q),n=step(q);
-   const detail=!done(q)&&n>0&&q.kind!=='精英'?('第 '+(n+1)+' 步 · '+a.verb+'。'):'';
-   return {key:q.key,n:q.n,desc:detail+q.desc,chapter:q.chapter,area:a.area,room:a.room,
-     pt:focus(q.key),done:done(q),kind:q.kind}
- }
- function list(){return entries.map(item)}
- function hint(key){
-   const q=index.get(key);if(!q)return '';
-   const e=enemy(q);
-   if(q.kind==='精英'&&!e)return '等候刷新';
-   if(e)return '锁定'+e.def.n;
-   return here(q).verb
- }
- function local(g,a){return g.ql.sub===(a.area==='sub')}
- function nearby(){
-   if(!G?.ql||!G.player?.alive)return null;
-   let pick=null,limit=96;
-   for(const q of entries){
-     if(q.kind==='精英'||done(q)||!local(G,here(q)))continue;
-     const d=distance(G.player,focus(q.key));if(d<limit){pick=q;limit=d}
-   }
-   return pick?item(pick):null
- }
- function spawn(g){g.ql.wild={rival:null,banner:null,pet:null,seen:{}}}
- function run(g=G){if(!g.ql.wild)spawn(g);return g.ql.wild}
- function ping(q,text){
-   const a=here(q),loc=a.area==='sub'?QDeep.names[a.room]:QPts[a.area].n;
-   if(text)toast(text);
-   run().banner={until:G.t+3.5,text:loc+' · '+a.verb}
- }
- function change(q,i,b,text){
-   if(done(q))return;
-   const s=S();s.wild[q.key]={...progress(q),i,branch:b??progress(q).branch};
-   s.track=q.key;QL.cancel();QL.status();QL.save();ping(q,text)
- }
- function finish(q,message){
-   if(done(q))return;
-   run().rival=null;run().pet=null;QL.cancel();
-   QStory.extra(q.key,q.chapter,q.n);
-   if(message)run().banner={until:G.t+4,text:message};
-   QL.status()
- }
- function choose(q,body,options){
-   const hero=CH,stage=step(q);
-   QStory.dialog(q.n,body,options.map(([title,fn])=>[title,()=>{
-     if(CH===hero&&!done(q)&&step(q)===stage)fn()
-   }]))
- }
- const fightTypes={watchFight:['lingyu',18],fireFight:['youyan',18],runFight:['ranyi',12],eggsFight:['heluo',15]};
- function target(e){
-   if(!e||!e.alive||!G.player.alive)return;
-   QL.cancel();G.player.pick=G.input.target=e.id;
-   if(!e.combat&&!e.reset)engage(G,e,G.player);
-   toast('已锁定'+e.def.n+'，点击技能攻击')
- }
- function challenge(q){
-   let e=enemy(q);
-   if(!e){
-     const [id,lv]=fightTypes[progress(q).branch],a=point(here(q));
-     const p=QGeo.snap(a.x+58,a.y-35,false);
-     e=mkMob(G,id,lv,p.x,p.y,{dmgK:FIELD_DMG});e.wildKey=q.key;
-     e.name=e.def.n+' · '+q.n
-   }
-   target(e)
- }
- function advanceFight(q,b){
-   change(q,1,b);
-   if(distance(G.player,point(here(q)))<195)challenge(q);
-   else ping(q,'追上去，靠近再交战')
- }
- function provision(q,msg){
-   CH.pot=Math.max(CH.pot,Math.min(POT_MAX,CH.pot+2));
-   G.player.pot=CH.pot;finish(q,msg)
- }
- function beacon(q){
-   const answer=step(q);
-   const scenes=['前车车轴松了，队尾还在往前挤。','正前方落石堵住了车辙，西边还有一条路。','山壁开始松动，最后一匹驮马离出口只有几步。'];
-   const right=['驮队停下，车夫换好了木销。','车队绕开了碎石，来到山口。','最后一匹马平安抵达。'];
-   const options=['一声 · 停','两声 · 绕','三声 · 跑'].map((n,i)=>[n,()=>{
-     if(i!==answer){toast('领队摇了摇头。'+['先让后车停下。','只有绕过落石了。','得趁现在冲出去！'][answer]);return}
-     if(answer===2)finish(q,right[2]);else change(q,answer+1,null,right[answer])
-   }]);
-   choose(q,scenes[answer],options)
- }
- function act(key){
-   const q=index.get(key);
-   if(!q||!G?.ql||done(q)||!G.player.alive)return;
-   if(!local(G,here(q))||distance(G.player,focus(key))>(enemy(q)?175:126)){toast('请先到达目标附近');return}
-   if(S().track!==key){S().track=key;QL.save()}
-   if(q.kind==='精英'){const e=enemy(q);if(e)target(e);else toast('此处的精英正在休息');return}
-   const s=progress(q),i=step(q),id=q.id;
-   if(i===1&&fightTypes[s.branch]){challenge(q);return}
-   const next=(t,b)=>change(q,i+1,b,t),end=t=>finish(q,t),ask=(t,...opts)=>choose(q,t,opts);
-   switch(id){
-     case 'echo':
-       if(!i)return next('听见一声长哨，过一会儿又响了一声。');
-       if(i===1)return ask('桥板下的水先起了圈。隔了半拍，远处的芦苇才跟着摇动。哪声哨子指向巡兵？',
-         ['先响的哨',()=>next('第二声是水底回音。去芦荡接人。')],['后响的哨',()=>toast('水下传来的回音慢了半拍，再听一次。')]);
-       return end('失散的巡兵循哨声回到了水寨');
-     case 'ferry':
-       if(!i)return next('拦水木漂开了，船灯还在等你。');
-       if(i===1)return ask('航道已通。船夫举起灯，等你回一个平安信号。',['两长一短',()=>next('船头转向码头，去系牢缆绳。')],['一长两短',()=>toast('那是求救信号，船夫停在了原地。')]);
-       return end('末班船靠岸了');
-     case 'fawn':
-       if(!i)return next('小鹿闻到草香，跟在你身后。');
-       if(i===1)return next('母鹿在东侧等它。');
-       return provision(q,'小鹿回头看了你一眼，身后的药草已装进药袋');
-     case 'letter':
-       if(!i)return ask(S().flags?.cargo==='drop'?'货箱漂到了出水口，信封里还夹着一朵干荷花。':'舱板上刻着一行小字。“女儿收。爹赶不上灯会了。年年替我留一盏吧。”',
-         ['收起家书',()=>next('把家书带到听雨村。')]);
-       return ask('“那是外公的字。我娘每年都给他挂灯，原来他真的写过回信。”她把旧航牌上的灯纹拓在你的手心。',['替她把信封好',()=>end('鱼摊多了一盏小灯')]);
-     case 'eggs':
-       if(!i)return ask('何罗鱼守在断桅下。小鱼正在寻找另一条路。',['跟鱼群绕行',()=>next('藏在断桅的背面。')],['引开何罗鱼',()=>advanceFight(q,'eggsFight')]);
-       if(i===1)return next('小鱼钻进桅杆后的石缝。');
-       return end('渔线解开，鱼卵在石缝里轻轻摆动');
-     case 'ghost':
-       if(!i)return ask('雾里有船，却听不到桨声。船尾的灯一明一灭。',['沿船影追去',()=>next('影子向西去了。')],['抢先点灯',()=>next('到东岸反照湖面。','lightning')]);
-       if(i===1)return next(s.branch==='lightning'?'渡船循灯而来。':'歌声越来越清楚了。');
-       return end('雾散了，歌声还留在水面上');
-     case 'roots':
-       if(!i)return next('站在藤根后引白蓑顶撞，或靠近用锯子清藤。');
-       if(i===1)return next('藤根已断，去水边钉牢木板。','saw');
-       return end('桥板接好了，巡兵重新过桥');
-     case 'whistle':return beacon(q);
-     case 'incense':
-       if(!i)return ask('草叶往西倒，此处正是上风口。',['点燃避毒香',()=>{next('烟气送到西谷，趁机拾取蛇蜕。','smoke');scatter(G)}],['沿石壁绕行',()=>next('从岩缝取一小片蛇蜕。','stealth')]);
-       if(i===1)return next('蛇蜕已经收好，回去配药。');
-       return provision(q,'采珠人给你留了两瓶药');
-     case 'watch':
-       if(!i)return ask('西墙下闪了两长一短。南岸的灯只会重复同一声长鸣，背后掠过一条鱼尾。',['开西侧小门',()=>next('去西侧拉动门索。')],['截住南岸水兽',()=>advanceFight(q,'watchFight')]);
-       if(i===1)return next('巡队已进城，别落下最后一人。');
-       return end('一队巡兵全数归来');
-     case 'mist':
-       if(!i)return ask('渡船的舵被缆绳咬住。把灯对准船头，赶在它撞礁之前解开绳结。',['转灯，潜水解缆',()=>next('白光照出沉船坞里的绳结。')],...(G.ql.ally?.alive?[['同伴守灯，我拉绞盘',()=>next('趁同伴稳住灯，去收紧手绞盘。','signal')]]:[]));
-       if(i===1)return next('船头摆正了，回雾隐岛接人。');
-       return end('最后一位乘客也上岸了');
-     case 'run':
-       if(!i)return ask('鱼苗挤在水草底下，冉遗鱼正逆流追来。',['张网分流',()=>next('在上游撑开一道护网。')],['驱赶冉遗鱼',()=>advanceFight(q,'runFight')]);
-       if(i===1)return next('鱼苗游进护网，带它们回浅水。');
-       return end('鱼群在浅滩散开');
-     case 'cargo':return salvage(q,i,s.branch);
-     case 'fire':
-       if(!i)return ask('火快烧到关楼了。渡口有异兽，补给船又找不到落脚处。',['去高台校灯',()=>next('把灯照向补给船。')],['守渡口',()=>advanceFight(q,'fireFight')]);
-       if(i===1)return ask('远处的补给船在求救。把关楼灯转向哪一边？',['朝水面',()=>next('船夫看清了进关的路。')],['朝山壁',()=>toast('山壁反光太强，船夫摇了摇手。')]);
-       return provision(q,'补给船已到黑水关，药水已补充')
-   }
- }
- // 对抗只发生在自愿加入的浮标航线，迟到依然可以回收散货。
- // 对手使用沿航路追逐的本地船队，不把敌方 NPC 带到复活点和救援点。
- function race(g,q){
-   const a=point(here(q)),from=point(q.nodes[step(q)-1]);
-   const fac=S().fac==='seal'?'star':'seal',leg=step(q);
-   const length=distance(a,from),speed=leg===1?50:43;
-   const r={fac,leg,start:g.t,limit:length/speed+2,from,to:a,arrived:false};
-   run(g).rival=r;return r
- }
- function rivalAt(r,t){
-   const k=Math.min(1,(t-r.start)/r.limit);
-   return {x:r.from.x+(r.to.x-r.from.x)*k,y:r.from.y+(r.to.y-r.from.y)*k+41*Math.sin(k*Math.PI)}
- }
- function salvage(q,i,b){
-   if(!i)return choose(q,'西边的平水可以慢慢打捞。东边是两营争夺的航道，和敌营船队竞速挂钩，抢先两次可多领运费。迟到也能捞到散货。',[
-     ['去平水打捞',()=>change(q,1,'calm','黄绳记号是散落的小箱。')],
-     ['进入争夺区 · AI',()=>{change(q,1,'race','争夺开始！先去东侧浮标。');race(G,q)}]
-   ]);
-   if(b==='calm'){
-     if(i===1)change(q,2,b,'将小箱交还给货主。');
-     else finish(q,'货主摇了两下桨，向你道谢');
-     return
-   }
-   const r=run().rival;
-   const won=!!r&&r.leg===i&&G.t-r.start<r.limit;
-   if(i===1){
-     change(q,2,won?'lead':'spill',won?'抢到拖钩！把货拖去北面的船。':'对手先挂了钩，去接应散落的货。');
-     race(G,q);return
-   }
-   if(won&&b==='lead'){CH.gold+=15;finish(q,'抢先靠岸，额外运费 +15 金')}
-   else finish(q,'捞回漂散的货物，货主照常付清了运费')
- }
- function scatter(g){
-   const origin=point(index.get('w_incense').nodes[0]);
-   for(const e of g.units){
-     if(!['changshe','xuanshe','feiyi'].includes(e.mob)||!e.alive||distance(e,origin)>480)continue;
-     if(e.combat)mobReset(g,e);
-     const p=QGeo.snap(origin.x+(e.x<origin.x?-1:1)*435,origin.y-200);
-     e.x=e.px=e.hx=e.wand.x=p.x;e.y=e.py=e.hy=e.wand.y=p.y;
-     e.reset=false;e.wand.t=25
-   }
- }
- function events(g){
-   if(g.ql.sub)return;
-   for(const e of g.ev){
-     if(e.k!=='kill')continue;
-     const q=index.get(keyOf(e.mob));
-     if(q?.kind==='精英'&&!done(q)){
-       QStory.extra(q.key,q.chapter,q.n);
-       if(e.mob==='zhenyuan')run(g).banner={until:g.t+4,text:'龙眠潭的泉眼通向了泉窟'};
-     }
-     // 普通野怪同样可能叫何罗鱼。只有事件召来的那一只算数。
-     const u=g.units.find(m=>!m.alive&&m.wildKey&&m.mob===e.mob&&m.x===e.x&&m.y===e.y);
-     if(!u)continue;
-     const job=index.get(u.wildKey);delete u.wildKey;
-     if(!job||done(job)||step(job)!==1)continue;
-     if(job===selected())change(job,2,null,'追兵已退，去接应幸存者。');
-     else{S().wild[job.key].i=2;QL.save()}
-   }
- }
- function tick(g){
-   if(!g.player.alive)return;
-   const w=run(g),q=selected();
-   if(w.rival&&(!q||q.id!=='cargo'||done(q)||g.ql.sub))w.rival=null;
-   if(q&&!done(q)&&local(g,here(q))){
-     const id=q.id,i=step(q);
-     if(id==='cargo'&&i&&progress(q).branch!=='calm'){
-       if(!w.rival)race(g,q);
-       const r=w.rival;
-       if(g.t-r.start>=r.limit&&!r.arrived){r.arrived=true;toast('对手抢先了，仍能打捞散货。')}
-     }
-     if(id==='fawn'&&i){
-       const p=g.player,f=w.pet||={x:p.x-53,y:p.y+38},d=distance(p,f);
-       if(d>370||!QGeo.free(f.x,f.y))Object.assign(f,QGeo.snap(p.x-47,p.y+31));
-       else if(d>60){const k=Math.min((d-60)/d,220*TICK/d);Object.assign(f,QGeo.move(f.x,f.y,(p.x-f.x)*k,(p.y-f.y)*k))}
-     }else w.pet=null;
-     if(id==='roots'&&i===1){
-       const p=point(here(q));
-       for(const z of g.zones){
-         if(z.kind==='line'&&g.byId[z.s]?.mob==='baisuo'&&z.t<=TICK*1.2&&inZone(z,p.x,p.y,35)){
-           change(q,2,'charge','白蓑撞断了桥藤，去桥边接好木板。');break
-         }
-       }
-     }
-   }
-   if(g.tick%20||g.ql.sub||g.units.some(e=>e.combat))return;
-   for(const e of entries){
-     if(e.kind!=='事件'||e===q||w.seen[e.key]||done(e)||step(e))continue;
-     if(distance(g.player,point(e.nodes[0]))<195){
-       w.seen[e.key]=1;
-       if(!w.banner||w.banner.until<g.t)w.banner={until:g.t+3.2,text:'附近事件 · '+e.n};
-       break
-     }
-   }
- }
- // 场景实物用原画视口的坐标与调色。避免额外拦截屏幕触控。
- function oval(c,x,y,rx,ry,col,stroke=false){
-   c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);
-   if(stroke){c.strokeStyle=col;c.stroke()}else{c.fillStyle=col;c.fill()}
- }
- function path(c,pts,fill,outline){
-   c.beginPath();c.moveTo(pts[0],pts[1]);
-   for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
-   if(fill){c.closePath();c.fillStyle=fill;c.fill()}
-   if(outline){c.strokeStyle=outline;c.stroke()}
- }
- function lantern(c,t){
-   c.save();c.translate(0,-18+Math.sin(t*3));
-   const glow=c.createRadialGradient(0,0,1,0,0,27);
-   glow.addColorStop(0,'#fff6bded');glow.addColorStop(.35,'#ffb42688');glow.addColorStop(1,'#ffe27a00');
-   oval(c,0,0,27,27,glow);path(c,[0,-8,0,-17,8,-17,8,16],null,'#3e2924');
-   oval(c,0,0,7,9,'#ff742e');oval(c,0,0,4,8,'#ffd45d');
-   oval(c,0,0,2,8,'#fffce1');path(c,[-5,-9,5,-9],null,'#6c3b32');path(c,[-5,9,5,9],null,'#6c3b32');
-   path(c,[0,10,0,16],null,'#ec5e2a');c.restore()
- }
- function boat(c,t,cloth,ghost){
-   c.save();c.translate(0,Math.sin(t*2)*1.7);
-   if(ghost)c.globalAlpha=.52+.17*Math.sin(t*2);
-   for(let i=0;i<2;i++)oval(c,0,0,27+i*8,5+i*2,'#bfffffcc',true);
-   path(c,[-33,-14,-18,-8,12,-8,32,-16,22,-1,14,1,-17,1],ghost?'#7bc9b8':'#83452e','#34221c');
-   path(c,[-31,-13,-10,-13,28,-15,11,-8,-18,-8],ghost?'#c1fbed':'#cf9161','#4e3025');
-   path(c,[0,-10,0,-53],null,'#503421');
-   path(c,[-2,-49,-16,-34,-20,-21,-2,-18],cloth,'#634532');
-   path(c,[2,-42,14,-23,3,-22],'#fbde91','#67422d');
-   c.save();c.translate(20,-10);c.scale(.54,.54);lantern(c,t);c.restore();c.restore()
- }
- function actor(c,x,y,t,fac='seal',mv=0){
-   drawHuman(c,x,y,mkLook('hunter',fac==='seal'?'human':'zhong',fac,0),
-     {passive:true,s:.81,a:fac==='seal'?0:Math.PI,t,walk:t*5,mv,act:''})
- }
- function prop(c,art,t){
-   c.lineWidth=1.35;c.lineCap='round';c.lineJoin='round';
-   if(art==='ghost'||art==='boat'){boat(c,t,art==='ghost'?'#bbfff4':'#edb152',art==='ghost');return}
-   if(art==='deer'||art==='pack'){
-     drawDy(c,0,0,art==='deer'?'fuzhu':'lushu',{s:art==='deer'?.68:.92,dir:1,t});return
-   }
-   if(art==='man'){actor(c,0,0,t,S().fac);return}
-   if(art==='fish'||art==='wave'){
-     for(let i=0;i<4;i++){
-       const x=(i-1.5)*14+Math.sin(i+t*2)*10,y=Math.cos(i*4+t*2)*5-6;
-       if(art==='wave'){oval(c,0,0,10+i*6+Math.sin(t*4)*3,4+i*2,'#c6ffedd4',true);continue}
-       path(c,[x-4,y,x-10,y-3,x-9,y+3],'#d9fada');oval(c,x,y,6,2.8,i%2?'#5aede1':'#ffd789');oval(c,x+3,y,1,1,'#1d5b5c')
-     }
-   }else if(art==='wood'){
-     for(let i=0;i<3;i++){
-       path(c,[-24,-13+i*5,21,-16+i*5,23,-12+i*5,-22,-8+i*5],'#b47844','#492c20');
-       oval(c,22,-14+i*5,2,2.8,'#e3b676')
-     }
-     path(c,[-10,-15,-9,-1],null,'#ecce87');path(c,[11,-17,13,-2],null,'#ecce87')
-   }else if(art==='box'){
-     c.translate(0,Math.sin(t*2)*1.6);
-     path(c,[-16,-17,12,-17,12,0,-16,0],'#916039','#422b1c');path(c,[-16,-17,-9,-22,18,-22,12,-17],'#dba460','#4a311d');
-     path(c,[12,-17,18,-22,18,-7,12,0],'#653c27','#3e2a1f');
-     for(const x of [-11,7])path(c,[x,-1,x,-17,x+6,-22],null,'#e8ca7a');
-     c.fillStyle='#ffce68';c.fillRect(-4,-13,6,7)
-   }else if(art==='rope'){
-     for(let i=0;i<4;i++)oval(c,2,-i*2,13-i,6,'#613e26',true);
-     for(let i=0;i<3;i++)oval(c,2,-2-i*2,12-i,6,'#e9bd73',true);
-     path(c,[12,-6,19,-9,26,-6,25,-1,21,1],null,'#e8bc70')
-   }else if(art==='herb'){
-     for(let i=-3;i<4;i++)path(c,[0,0,i*6-5,-12,i*6,-25+Math.abs(i)*4,i*6+3,-10],i%2?'#70bc60':'#c3de71','#396b49');
-     for(const x of [-6,4,11])oval(c,x,-17+Math.sin(t+x),3,3,'#ffecb2')
-   }else if(art==='fire'){
-     for(let i=-3;i<4;i++)path(c,[i*5-6,0,i*5+4*Math.cos(i+t*6),-20-19*Math.sin(t*5+i)**2,i*5+6,0],i%2?'#f76624':'#ffbf49');
-   }else lantern(c,t)
- }
- function visible(p){return Math.abs(p.x-CAM.x)*VIEW.z<LW/2+80&&Math.abs(p.y-CAM.y)*VIEW.z*KY<LH/2+95}
- function paintAt(c,p,fn){
-   if(!visible(p))return;
-   const [x,y]=W2S(p.x,p.y);
-   c.save();c.translate(x,y);c.scale(VIEW.z,VIEW.z);fn();c.restore()
- }
- function floor(c,g){
-   const q=selected(),w=run(g),t=g.t;
-   for(const job of entries){
-     if(done(job)||job.kind==='精英'||!local(g,here(job))||enemy(job))continue;
-     const active=job===q,a=here(job),p=point(a);
-     if(!active&&job.kind!=='事件'&&distance(p,g.player)>230)continue;
-     paintAt(c,p,()=>{
-       const hue=job.kind==='事件'?'#ffcc6e':'#8fffe1';
-       if(active||job.kind==='事件'){
-         oval(c,0,1,29+3*Math.sin(t*3),11,'#083e4c57');
-         oval(c,0,1,29+3*Math.sin(t*3),11,hue,true)
-       }
-       prop(c,a.art,t);
-       if(!active&&distance(p,g.player)<310){
-         const h=['man','boat','ghost','pack','deer'].includes(a.art)?64:48;
-         txt(c,job.n,0,-h,'600 13px '+FONT,hue,'center',2)
-       }
-     })
-   }
-   if(g.ql.sub)return;
-   if(q?.id==='fawn'&&w.pet&&!done(q)){
-     const p=w.pet;paintAt(c,p,()=>drawDy(c,0,0,'fuzhu',{s:.47,t,dir:g.player.x>p.x?1:-1,mv:g.player.moving,walk:t*4}))
-   }
-   if(q?.id==='cargo'&&w.rival&&!done(q)){
-     const r=w.rival,p=rivalAt(r,t);
-     paintAt(c,p,()=>{boat(c,t,r.fac==='star'?'#e25332':'#669fe8',false);txt(c,(r.fac==='star'?'逐星':'封星')+' · AI',0,-62,'600 13px '+FONT,'#ffe0b4','center',2)})
-   }
-   if(q?.id==='incense'&&progress(q).branch==='smoke'&&step(q)>0&&!done(q)){
-     paintAt(c,point(q.nodes[0]),()=>{
-       for(let j=0;j<14;j++){
-         const k=(t*.38+j/14)%1;oval(c,-160*k,-18-14*k+6*Math.sin(j+t),7+22*k,4+8*k,'#fcffb831')
-       }
-     })
-   }
-   if(done(index.get('w_roots'))){
-     const p=point(index.get('w_roots').nodes[2]);
-     paintAt(c,p,()=>{prop(c,'wood',t);actor(c,52*Math.sin(t*.86),-3,t,S().fac,.9)})
-   }
-   if(done(index.get('w_letter')))paintAt(c,point(index.get('w_letter').nodes[1]),()=>lantern(c,t));
-   if(done(index.get('w_fawn')))paintAt(c,point(index.get('w_fawn').nodes[1]),()=>prop(c,'herb',t))
- }
- function show(c,g){
-   const w=run(g),r=w.rival;
-   if(!r&&!(w.banner?.until>g.t))return;
-   const text=r&&!r.arrived?'敌营船队将在 '+Math.max(0,r.limit-g.t).toFixed(1)+' 秒后靠岸':r?'跟紧船队，捞起散货':w.banner.text;
-   const x=LW/2,y=HUD.vitals.y-24;
-   c.save();c.font='600 13px '+FONT;
-   const width=c.measureText(text).width+26;
-   rr(c,x-width/2,y-13,width,26,9);c.fillStyle='#062c32e6';c.fill();
-   txt(c,text,x,y,'600 13px '+FONT,r?'#ffdc96':'#beffed','center',1);c.restore()
- }
- return {list,spawn,tick,events,act,focus,hint,floor,show,nearby}
-})();
-
-;
-// 第十三盏灯。各任务由可保存的步骤组成，跨层只负责路由，不替玩家交任务。
-const QStory=(()=>{
- const s=()=>QL.state, near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
- const chapters=['黑芦又亮了','船腹里的钟声','灯下的旧街','倒悬的钟楼','留一盏给回头的人'];
- const names=['同一声哨','空船','绳子在动','伞是谁的','借鱼一尾','水往高处流','倒扣的船','舱外的敲击','哪一盏是真的','借浪开道','石门的背面','灯笼铺','会说话的窗','药铺里的旧账','借钟躲潮','一口会响的井','泉眼下面','换我来提灯','九孔闸下','两长一短'];
+// 潜水：六片水下，各有一只首领和一件旧物，旧街里还有一只精英。去不去都行，不进任务栏，也不挡升级。
+// 每样头一回给一份小礼。打没打过、捡没捡过记在 ch.qlV1.extras。
+const QDive=(()=>{
+ const s=()=>QL.state,near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const relics=['漂流瓶','船匠尺','旧航牌','铜舌','龟纹石','灯芯'];
- const places=['芦根旁有一串小气泡','倒扣的船舷后藏着一把尺','绕到灯井后，摸摸旧砖缝','追着钟摆的倒影游','在泉眼的背流处找找','闸轮西侧有一盏熄灭的灯'];
  const doors=[['reed',168,321],['shoal',477,293],['gate',432,202],['bamboo',108,333],['pool',450,255],['altar',437,225]];
- const returnTo=['reed','fog','gate','bamboo','pool','altar'];
- const wells=['千顷芦荡','雾隐岛','沉星古城','黑竹林','龙眠潭','北泽古祭坛'];
- // 每章对应正式服两级的总经验，保留四个主线和两个选做奖励份额。
- const xp=Array.from({length:5},(_,i)=>xpNeed(10+2*i)+xpNeed(11+2*i));
- // 同一轮巡视同时照顾岸边和水下。无需先接任务，切换追踪或离开地图不清空计数。
- const hunts=[
-  ['芦荡护渔','reed',12,['reed'],'清开芦根，给船工留条上岸的路。','reed'],
-  ['清理浅滩','shoal',12,['shoal','deer'],'赶走异兽，让修船匠平安回村。','deer'],
-  ['雾中护航','fog',14,['fog','bay','gate'],'扫清雾灯到石门之间的航路。','gate'],
-  ['守住竹桥','bamboo',14,['bamboo','east'],'为送信人开路。','east'],
-  ['清扫蛇谷','snake',16,['snake','pool','pass','altar'],'别让蛇群再靠近巡队。','snake']
- ];
- // 行记每区只占一行。两巡分别计数，任一巡结束即可回去推主线。
- const huntKey=i=>(s().extras['hunt'+i]?'huntB':'hunt')+i;
- const tally=i=>clamp(Math.floor(Number(s().flags[huntKey(i)])||0),0,hunts[i][2]);
- function ground(i,second){
-   const id=hunts[i][second?5:1];
-   const edge=second&&(id==='reed'||id==='snake');
-   const pt=edge?(i===0?QL.smooth(id,79,127):QL.smooth(id,616,205)):QL.spawn(id);
-   return {id,pt,label:QPts[id].n+(edge?(i===0?'西岸':'东口'):'')}
- }
- function hunt(i){
-  const [title,,total,areas,note]=hunts[i],key=huntKey(i),second=!!s().extras['hunt'+i];
-  const deep=G.ql.sub&&QDeep.at(G.player.x,G.player.y)===i;
-  const {id,pt}=ground(i,second),count=tally(i);
-  return {key,n:title+(second?' · 二巡':' · 初巡'),kind:'支线',area:deep?'sub':id,chapter:i,room:i,hunt:true,
-   pt:deep?QDeep.point(i):pt,done:!!s().extras[key],
-   label:'击退异兽 '+count+'/'+total,
-   desc:note+'击退 '+count+'/'+total+' 只。'+areas.map(k=>QPts[k].n).join('、')+'或'+QDeep.names[i]+(i===4?'及'+QDeep.names[5]:'')+'均可。'}
- }
- function huntKill(g,e){
-   if(e.sum)return;
-   const i=g.ql.sub?Math.min(4,QDeep.at(e.x,e.y)):hunts.findIndex(row=>row[3].includes(QNear(e.x,e.y).id));
-   if(i<0)return;
-   const key=huntKey(i),count=tally(i)+1;
-   if(s().extras[key]||count>hunts[i][2])return;
-   s().flags[key]=count;
-   if(count===hunts[i][2])extra(key,i,hunt(i).n);
-   else if(s().track===key)QL.status();
- }
- // 两处剧情节点做等级提示。旧角色已进入该环节的，仍可把手头的步骤做完。
- function gateLevel(){
-  const st=s();
-  return !st.part&&st.main===8?14:!st.part&&st.main===16?18:st.main===20?20:0
- }
- function levelTarget(lv,optional=false){
-  return {name:lv===20?'前往幽都山':names[s().main],label:lv+' 级继续 · 点此历练',pt:G.player,level:true,fn:()=>{
-   const i=clamp(Math.floor((CH.lv-10)/2),0,4),q=hunt(i);
-   const actions=[CH.lv%2===1,CH.lv%2===0].map(alt=>{
-    const {pt,label}=ground(i,alt);
-    return ['去'+label,async()=>{
-     const ch=CH;
-     if(G.ql.sub&&!await rise())return;
-     if(CH===ch&&G?.ql&&!G.ql.sub)camp(pt,label)
-    }]
-   });
-   actions.push(['选做支线',()=>QL.panel('tasks')]);
-   if(CH.lv>=18)actions.push(['凶水泽',dungeon]);
-   const tip=optional?'也可直接点右上角继续主线。':'';
-   dialog(optional?'就近历练 · 可选':lv+' 级继续前行','距 '+(CH.lv+1)+' 级还差 '+num(xpNeed(CH.lv)-CH.xp)+' 经验。'+(q.done?'两巡已完成，可换处自由打怪。':q.n+'，'+q.label+'。')+tip,actions)
-  }}
- }
- const canPractice=()=>!s().part&&!s().track&&(s().main===4&&CH.lv<12||s().main===12&&CH.lv<16);
- function camp(pt,label){
-  const foe=G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&!e.elite&&near(e,pt)<610)
-    .sort((a,b)=>near(a,G.player)-near(b,G.player))[0];
-  if(near(G.player,pt)>460||!foe&&near(G.player,pt)>100)return QL.nav(pt,label);
-  if(!foe)return toast('异兽正在回游，可在附近开启全自动');
-  if(near(G.player,foe)>115)return QL.nav(foe,label,70);
-  G.player.pick=G.input.target=foe.id;engage(G,foe,G.player);toast('已锁定'+foe.def.n)
- }
- const part=(area,x,y,label,body,opts={})=>({area,x,y,label,body,...opts});
- const deep=(room,x,y,label,body,opts)=>({...part('sub',x,y,label,body,opts),room});
- const fight=(i,k,l,b,x=-125,y=12)=>deep(i,x,y,l,b,{battle:k});
- const quiz=(a,b,c,correct,wrong)=>({choices:[a,b,c],correct,wrong});
- function steps(i=s().main){
-  const f=s().flags;
-  switch(i){
-   case 0:return [
-    part('bridge',236,190,'问巡桥人','昨夜没起风，归舟渡那枝黑芦却一直往北倒。还记得荒原的灯号吗？一长两短是求救，两长一短是平安。湖心那艘夜船，清早就该到了。'),
-    s().fac==='seal'?part('seal',363,142,'和贝恩辨哨','哨长把手搭在桥桩上。“一声哨，两道回音。十二个人都过了桥，怎么芦荡里还有人点灯？”'):part('star',611,193,'和屈衡查船票','屈衡翻开夜渡册。“十二个名字，全都画过押。船上却数出十三盏灯。多出来的那盏，是谁提的？”')];
-   case 1:return [part('reed',571,135,'查看船上的蚌壳','舱里一滴水也没有。掀开竹席，一枚双环蚌壳压着黑芦。船底一根绳索绷得笔直。'),part('reed',192,281,'辨认水下灯号','船影底下的灯光穿透了浑水。亮了好一会儿，灭了一下，再短促地闪了两次。',quiz('报平安','有人求救','召渡船',1,'波纹打散了灯影。贴近芦根再看，一长、两短。'))];
-   case 2:return [
-    deep(0,-340,42,'循绳找到船工','一个人被渔网缠在树根上。他指了指身后，赤鱬正沿着网绳游来。',{choice:'bait',options:[['割开渔网迎战','fight'],['抛鱼饵引开它','bait']]}),
-    f.bait==='bait'?deep(0,235,165,'把鱼饵放在下游','鱼群追着饵料钻进芦根。你趁机割断了套在船工脚上的绳。'):fight(0,'rescue','挡住赤鱬','赤鱬追着浮筒冲来。先让开它的冲刺，再割开渔网。'),
-    deep(0,302,-100,'松开浮筒','浮筒托住了船工。一柄折断的红伞从网里飘了出来。伞柄上打了个鱼尾结。')];
-   case 3:return [part('village',290,258,'把断伞交给阿蘅','“小满！”渔娘攥紧伞柄。船工在一旁喘着气说，“是她先把灯留给了我。她说船腹里还有人在敲钟，就又下去了。”')];
-   case 4:return [part('shoal',594,216,'借鮯鮯鱼翻沙','沙堆里有东西在响。让鱼尾扫过发光的沙窝，或击退鮯鮯鱼后回来挖。',{mob:'geyu'}),part('shoal',504,205,'捡起铜铃',f.sand?'鱼尾翻开了细沙。铜铃上的双环和船底的蚌壳一模一样。':'用船桨挖开松动的泥沙。里面是一枚双环铜铃，铃绳朝白鹿坡的方向飘去。')];
-   case 5:return [part('deer',314,228,'跟着夫诸的蹄印','几枚蹄印消失在岩缝里。把铜铃垂下去，铃绳偏向右侧，石槽却把水往左引。'),part('deer',550,258,'转开石槽','铃绳指向右岸的泄水口。该把水引向哪里？',quiz('堵住两侧','引向左侧','引向右侧',2,'水涌了回来。让石槽顺着铃绳的方向。'))];
-   case 6:return [deep(1,-272,-92,'游进破舷','倒扣的船里传来敲击声。一根绳子通向货舱，另一根连着舱门。货箱间夹着一封没有寄出的家书。',{choice:'cargo',options:[['抛货平息急流','drop'],['保货，绕行侧舷','keep']]}),deep(1,f.cargo==='drop'?146:311,f.cargo==='drop'?25:174,'扳开舱门',f.cargo==='drop'?'货箱随水漂了出去，舱里终于静了。隔板后有人气若游丝地说，快去船尾。':'船身倾斜，你贴着破舷护住了货箱。隔板后的人在拼命拍船尾。')];
-   case 7:return [fight(1,'wreck','救出修船匠','何罗鱼缠住了船板。游到泄水窗把它逼开，趁它松手时反击。'),deep(1,347,-67,'带船匠出舱','船匠把一枚船票递给你。“救我的姑娘去了雾隐岛。听雨村的船我来修，往后你们过湖就容易了。”')];
-   case 8:return [part('fog',410,174,'转动灯罩','守灯人把一盏灯举向雾中。两道光落在远处，一道纹丝不动，另一道随着波纹轻轻晃动。',quiz('跟静止的光','跟晃动的光','熄灭两盏灯',1,'雾会把光留在原地。水底的真灯会随波摇动。'))];
-   case 9:return [part('bay',575,188,'引水马撞断桅杆','引导水马向断桅冲撞，锁定方向后横游。若提前击败水马，用残锚绞盘开路。',{mob:'shuima'}),part('bay',432,198,f.mast?'穿过断桅':'绞起残锚','桅杆下露出了双环门。水路通向沉星古城的另一面，城中的云纹盘也能下潜。')];
-   case 10:return [deep(2,-303,63,'推开双环门','石门背后的内环刻着鱼，外环刻着浪。拨动外环，古城上方的石盘应声而开。以后可以从两边来往。')];
-   case 11:return [fight(2,'pearl','引珠破锁','灯笼铺的锁生了锈。可以打断吐珠，也可以游到锁前，待珠子锁定后横移，让它撞开门。'),deep(2,263,-126,f.brokenLock?'进入灯笼铺':'撬开店门',(f.brokenLock?'门锁已碎。':'你用船钩撬开了最后一枚锁扣。')+'灯下挂着一块旧木牌，正面是小满的名字，反面写着“第十三张船票，不卖”。')];
-   case 12:return [deep(2,-252,-173,'看窗灯辨方向','三扇窗依次亮了。左窗闪两长一短，中窗忽明忽暗，右窗一长两短。哪边的人还在等你？',quiz('左窗','中窗','右窗',2,'鱼群扑过来，整排窗都暗了一瞬。求救的灯只亮一长两短。'))];
-   case 13:return [
-    deep(2,-201,15,'找出一条通路','街心涌起浑水。沿暗渠能从药铺后窗进，去北面开泄水口则能走正街。',{choice:'street',options:[['绕暗渠','tunnel'],['排水走正街','road']]}),
-    f.street==='tunnel'?deep(2,-602,206,'沿墙找暗渠','几条银鱼正从石墙底下往南游。石砖上有三道深深的指痕。'):deep(2,-428,-390,'转动泄水轮','铁轮旁刻着两道水痕。闸板已经卡在最上方，泥沙继续朝主街涌去。',quiz('向下压闸板','继续提升','把铁轮卡住',0,'先截住上游浑水，再去开下游的泄水口。')),
-    f.street==='tunnel'?deep(2,402,391,'沿鱼群穿过后巷','一只小手从木窗缝中探出，指了指压在窗上的门栓。'):deep(2,425,-386,'提起下游木闸','积水卷着沙砾退去，正街重新露出了石阶。'),
-    deep(2,f.street==='tunnel'?615:182,f.street==='tunnel'?192:50,f.street==='tunnel'?'推开药铺后窗':'从正街进入药铺','徒弟递来一册水渍斑斑的名簿。“每趟船都空一张票，留给最后一个回头找人的掌灯人。这回轮到了小满。”'),deep(2,-306,156,'护送徒弟到灯井','徒弟指了指头顶的钟影。“穿过钟楼，从井里出去。有人在竹林等她的消息。”')];
-   case 14:return [fight(3,'bell','借钟躲潮','沉钟被倒吊在廊下。巨槌抬起时，游进亮起的青色安全圈。小鱼会扑向引路灯，记得回身照看。'),deep(3,308,81,'打开竹林侧井','头顶有阵竹哨。移开石盖，一段井绳垂了下来。')];
-   case 15:return [part('bamboo',285,206,'找到送信人','“小满还活着！她在龙眠泉窟守闸，得有人接她的灯。”你托他把口信捎回听雨村。'),part('bamboo',104,324,'沿井绳下潜','从钟楼西廊可以一直游到泉窟。也可以挑战龙眠潭的镇渊，打通一条直达的近路。')];
-   case 16:return [deep(4,-306,-133,'逆流找碎星','细小的星屑不停往回打转。沿着背流的石壁游过去，石壁后面有一个抱灯的身影。'),deep(4,212,-105,'接住小满的手','“船工回家了么？”她问。你点点头。她这才松开攥得发白的手。“那你替我提一会儿灯，好不好？”')];
-   case 17:return [fight(4,'escort','守住引路灯','鳞兽借泉流追来。拦住它，护送小满游进安全的灯井。'),deep(4,316,95,'把下一只浮标推入缓流','浮标卡住裂口，追兵被拦在另一侧。小满已经游进灯井，闸门里却传来九声婴啼。')];
-   case 18:return [fight(5,'eel','挑战守闸鳗','游进青圈能躲开冲流。鱼群涌来时，守住引路灯。巨鳗冲撞前把它引向闸链，锁定后再横游。'),deep(5,210,-114,'封住碎星裂口',(f.brokenChain?'闸链已经断开。':'你扳下残存的铁闸。')+'九道影子掠过水底，消失在古祭坛背后。远处有盏灯在等你的回音。')];
-   case 19:return [part('altar',432,200,'点灯报平安','十二艘小船在北岸等你。归舟渡学过的灯语，最后再用一次。确认所有人平安。',{signal:true})];
-   default:return [];
-  }
- }
- function current(){return steps()[s().part]}
- const at=(z)=>z.area==='sub'?QDeep.point(z.room,z.x,z.y):QL.smooth(z.area,z.x,z.y);
- const port=(i)=>{const [id,x,y]=doors[i];return QL.smooth(id,x,y)};
+ const returnTo=['reed','fog','gate','bamboo','pool','altar'],wells=returnTo.map(id=>QPts[id].n);
+ // 编号与 tide.js 的遭遇一致，后面是记号摆在哪、打的时候怎么赢。
+ const foes=[
+  ['rescue',0,110,0,'赤鱬','它会直冲过来，看准方向往旁边让。'],
+  ['wreck',1,110,0,'凿舱何罗鱼','游进青圈推开泄水窗，它就松口了。'],
+  ['pearl',2,263,-126,'珠蟞鱼','打断它吐珠，或者引它把珠子吐到锈锁上。'],
+  ['bell',3,110,0,'守钟人','钟响之前游进青圈，声浪打不到你。'],
+  ['escort',4,110,0,'伏泉鳞兽','躲开脚下的泉眼，把浮标推回水流里。'],
+  ['eel',5,60,-40,'守闸鳗','冲流来时躲进青圈，最后引它去撞闸链。'],
+  ['anchor',2,-158,-136,'断桅客','先打断两条锚腕，再躲到断腕后面避墨。']
+ ].map(([key,room,x,y,n,tip])=>({key,room,n,tip,x,y,lv:11+room*8/5|0,pt:()=>QDeep.point(room,x,y),book:key==='anchor'?key:'ql_'+key}));
+ const door=i=>{const [id,x,y]=doors[i];return QL.smooth(id,x,y)};
+ const relicAt=i=>QDeep.point(i,i%2?-393:371,i%3===0?-249:239);
  const room=()=>QDeep.at(G.player.x,G.player.y);
- const inBattle=()=>G.ql.sub&&QTide.active(G);
- const light=(a,t=0)=>a.map((n,i)=>'<i class="qsbar '+(n==='长'?'long':'')+(i<t?' lit':'')+'"></i>').join('');
- // 没带动作的选项就是先离开，压暗排在最后。都有动作时另补一个「稍后」。
- function dialog(title,body,choices,decor=''){
-  QL.cancel();
-  const shot=Tale.view(G);PAUSED=true;uiShow('ql');
-  const el=$('#s-ql'),kind=more().find(a=>a.n===title)?.kind||(current()?.label===title?'主线':'见闻');
-  const button=([label,fn],i)=>'<button class="'+(fn?'':'ktLater')+'" data-choice="'+i+'">'+esc(label)+'</button>';
-  const rows=choices.map((c,i)=>[c,i]),leave=rows.filter(([c])=>!c[1]);
-  Tale.box(el,{title,seal:kind,place:G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n,body,decor,
-   buttons:rows.filter(([c])=>c[1]).concat(leave).map(([c,i])=>button(c,i)).join('')+(leave.length?'':button(['稍后'],-1))},shot);
-  khKeepRolling(()=>{el.onclick=null;QL.close()});
-  el.onclick=e=>{const k=e.target.closest('[data-choice]')?.dataset.choice;if(k===undefined)return;el.onclick=null;QL.close();choices[k]?.[1]?.()};
+ const has=k=>!!s().extras[k];
+ const shut=()=>{uiShow('');PAUSED=false;ACC=0;LAST=performance.now();if(G?.ql)QL.status()};
+ // 一页纸的小问话。go 是大按钮，另一个是先不做。
+ function ask(title,pic,text,go,fn,later='稍后'){
+  QL.cancel();PAUSED=true;
+  KhPlate.page(title,pic,'<div class="note">'+esc(text)+'</div>',[{t:go,big:1,fn:()=>{shut();fn()}},{t:later,fn:shut}]);
+  khKeepRolling(shut)
  }
- function lightCode(a=[]){
-  const add=k=>{
-   a.push(k);
-   if(a.length<3)return lightCode(a);
-   if(a.join('')==='长长短'){complete();ending()}
-   else dialog('灯火还在等你','远处的船没有回应。先发两次长光，再发一次短光。',[['重新点灯',()=>lightCode()]])
-  };
-  dialog('两长一短',a.length?'已发出　'+a.join(' · '):current().body,[['长光',()=>add('长')],['短光',()=>add('短')],['重来',()=>lightCode()]],'<div class="qsignal">'+light(['长','长','短'],a.length)+'</div>')
- }
- function ending(){
-  dialog('第十三盏灯','十二艘船逐盏亮起，小满在母亲的摊前挂起了第十三盏。九婴退入凶水泽。北去的船，明早启程。'+(CH.lv<20?' 自由狩猎、探索或去凶水泽升到 20 级。':' 青岚泽的旅程告一段落。'),[['回听雨村',()=>QL.jump('village')],['翻阅行记',()=>QL.panel('journal')]],'<div class="qsignal">'+light(['长','长','短'],3)+'</div>')
- }
- function grant(v,n){
-  let left=-CH.xp;
-  for(let lv=CH.lv;lv<20;lv++)left+=xpNeed(lv);
-  const a=gainXp(CH,Math.max(0,Math.min(left,v)));CH.gold+=12;CH.pot=Math.min(POT_MAX,CH.pot+1);G.player.pot=CH.pot;
+ function treat(key,lv,n){
+  if(has(key))return;
+  s().extras[key]=true;
+  const a=gainXp(CH,mobXp(lv,lv)*3);
+  CH.gold+=40;CH.pot=Math.min(POT_MAX,CH.pot+1);G.player.pot=CH.pot;
   if(a.up)onLevelUp();
-  if(!a.up)toast(n+(a.v?'　经验 +'+num(a.v):'　金币 +12'));
+  feed(n+(a.v?'　经验 +'+num(a.v):'')+'　金币 +40　药水 +1','#ffd766');sfx('quest');
   QL.status();QL.save()
  }
- function complete(){
-  const st=s(),i=st.main;
-  if(i>=20)return;
-  st.part++;QL.cancel();
-  if(st.part<steps().length){QL.status();QL.save();toast('下一步 · '+current().label);return}
-  st.part=0;st.main++;st.track='';
-  if(i===0)st.done.bridge=true;
-  if(i===7)st.visits.fog=true;
-  if(i===10)st.visits.gate=true;
-  if(i===14)st.visits.bamboo=true;
-  if(i===19)st.visits.altar=true;
-  const j=Math.floor(i/4),main=Math.round(xp[j]*.4);
-  const gift=main%4>i%4?1:0;
-  grant(Math.floor(main/4)+gift,'完成 · '+names[i]);
-  if(i%4===3&&CH.lv<=20){
-   const gear=[];
-   for(const slot of ['weapon',['feet','hands','head','chest','legs'][j]]){
-    const id=greenFor(CH.cls,slot,tierOf(CH.lv));
-    if(ITEM[id]&&CH.eq[slot]!==id&&!CH.bag.includes(id)&&mayEquip(CH,ITEM[id])){
-      const n=CH.bag.length;
-      if(khQuestStore(CH,id,"青岚泽 · 任务奖励")==='bag'&&khSingleUp(CH,id)&&ITEM[CH.eq[slot]]?.q<=1&&!khFitProtected(CH,CH.eq[slot])&&equip(CH,n,slot))gear.push(ITEM[id].n);
-    }
-   }
-   if(gear.length){syncHero();st.flags.latestGear=gear.join('、');toast('已换上 · '+st.flags.latestGear)}
-   QL.save()
+ function won(key){
+  const f=foes.find(f=>f.key===key);if(!f)return;
+  if(has(f.book))feed(f.n+' 又被你打倒了','#ffd766');
+  else treat(f.book,f.lv,'击败'+f.n+(key==='anchor'?'　得到墨色气泡':''))
+ }
+ function challenge(f){
+  ask(f.n,{view:1,cap:QDeep.names[f.room],seal:'首领'},f.tip+(has(f.book)?'':'头一回打赢有金币、药水和经验。'),'开打',()=>QTide.start(G,f.key))
+ }
+ const lampReady=()=>!has('lamp')&&relics.every((_,i)=>has('find'+i)),lampAt=()=>QL.smooth('village',391,262);
+ // 站到跟前时给的按键。[字, 做什么]
+ function button(p){
+  if(G.ql.sub){
+   const i=room();
+   if(!has('find'+i)&&near(p,relicAt(i))<80)return ['捡起'+relics[i],()=>treat('find'+i,11+i*2,'找到'+relics[i])];
+   const f=foes.find(f=>f.room===i&&near(p,f.pt())<85);
+   if(f)return [(has(f.book)?'再战 ':'挑战 ')+f.n,()=>challenge(f)];
+   return ['浮出 · '+wells[i],rise]
   }
-  if(canPractice())toast('可就近历练，也可继续主线');
-  if(i===2||i===7||i===14||i===18)toast('灯井已亮 · 点右侧任务上浮')
- }
- function extra(key,chapter,n){
-  const st=s();
-  if(st.extras[key])return;
-  st.extras[key]=true;if(st.track===key){st.track='';QL.cancel()}
-  // 每章两份任选奖励，溢出的发现可补先前错过的份额。
-  let slot=chapter*2;
-  if(st.xpSlots[slot])slot++;
-  if(st.xpSlots[slot])slot=Array.from({length:10},(_,k)=>k).find(k=>!st.xpSlots[k]&&k<=2*Math.max(chapter,Math.floor(st.main/4))+1);
-  let v=0;
-  if(slot!==undefined){
-   st.xpSlots[slot]=key;
-   const a=xp[slot>>1],b=Math.round(a*.2);
-   v=slot%2?Math.ceil(b/2):Math.floor(b/2)
-  }
-  grant(v,n)
- }
- function won(k){
-  if(k==='anchor'){extra('anchor',2,'断桅客 · 墨色气泡');return}
-  if(current()?.battle===k)complete()
- }
- function events(g){
-  for(const e of g.ev){
-   if(e.k!=='kill')continue;
-   huntKill(g,e);
-   if(g.ql.sub)continue;
-   if(e.mob==='geyu'||e.mob==='shuima'){
-    s().flags[e.mob]=true;
-    if(current()?.mob===e.mob)complete()
-   }
-  }
- }
- function act(){
-  const st=s(),a=current();if(!a)return;
-  const id=st.main,partId=st.part;
-  const next=()=>{if(st.main===id&&st.part===partId)complete()};
-  if(a.signal)return lightCode();
-  if(a.mob){
-   if(st.flags[a.mob])return next();
-   const e=quarry(a);
-   if(!e)return toast('稍等片刻，异兽正在回游');
-   return dialog(a.label,a.body,[['迎战',()=>{G.player.pick=G.input.target=e.id;engage(G,e,G.player);toast('点技能攻击，也可切换全自动')}],['观察地形']])
-  }
-  if(a.battle)return dialog(a.label,a.body,[['开始战斗',()=>QTide.start(G,a.battle)],['准备一下']]);
-  if(a.choice)return dialog(a.label,a.body,a.options.map(([n,v])=>[n,()=>{st.flags[a.choice]=v;next()}]));
-  if(a.choices)return dialog(a.label,a.body,a.choices.map((k,i)=>[k,i===a.correct?next:()=>dialog('再试一次',a.wrong,[['重新观察',act]])]));
-  const after=st.part===steps().length-1;
-  const answer=['记住灯号','循绳而下','放开浮筒','去找铜铃','收好铜铃','转开水槽','推门入舱','扶他上岸','记下方位','穿过断桅','转开石锁','取下木牌','推开窗户','送他上浮','打开侧井','沿井绳下潜','接过灯','推开浮标','合闸'];
-  dialog(a.label,a.body,[[after?answer[id]||'继续':id===0?'去核实人数':'继续',next]])
- }
- function more(){
-  const o=s().extras,extraList=hunts.map((_,i)=>hunt(i)).concat(QWild.list());
-  relics.forEach((n,i)=>extraList.push({key:'find'+i,kind:'秘藏',chapter:[0,1,2,3,4,4][i],area:'sub',room:i,pt:QDeep.point(i,i%2?-393:371,i%3===0?-249:239),n,desc:places[i]+'。',done:!!o['find'+i]}));
-  extraList.push({key:'anchor',kind:'精英',n:'断桅客',area:'sub',room:2,pt:QDeep.point(2,-158,-136),chapter:2,desc:'拉动锚链，击破巨型何罗鱼的锚腕。首胜解锁墨色气泡。',done:!!o.anchor});
-  if(relics.every((_,i)=>o['find'+i]))extraList.push({key:'lamp',kind:'秘藏',n:'掌灯人的航图',area:'village',chapter:4,pt:QL.smooth('village',290,258),desc:'把六件旧物交给阿蘅，复原旧航图，领取随身船灯。',done:!!o.lamp});
-  return extraList
- }
- function optional(it){
-  if(it.done)return;
-  if(it.hunt)return camp(it.pt,it.n);
-  if(it.key==='anchor')return dialog(it.n,it.desc,[['拉动锚链',()=>{s().track=it.key;QTide.start(G,'anchor')}],['暂且离开']]);
-  if(it.kind==='秘藏')return dialog(it.n,it.key==='lamp'?'六件旧物拼出一幅从暗渠到水闸的航图。阿蘅把船灯递过来。以后它会陪你渡过每一条河。':it.desc+'你伸手拂去淤泥，拾起了'+it.n+'。集齐六件后，回听雨村找阿蘅。',[[it.key==='lamp'?'挂起船灯':'收好旧物',()=>extra(it.key,it.chapter,it.n)]]);
-  QWild.act(it.key)
- }
- function dungeon(){
-  if(CH.lv<18)return toast('凶水泽在 18 级开放');
-  if(QL.locked())return toast('先脱离战斗');
-  const pt=QL.smooth('altar',410,180);
-  if(G.ql.sub&&room()===5)return rise();
-  if(G.ql.sub||near(pt,G.player)>160){
-   if(s().visits.altar)return QL.jump('altar');
-   if(G.ql.sub)return rise();
-   return QL.nav(pt,'北泽古祭坛')
-  }
-  dialog('五人本 · 凶水泽','沿着九道水影穿过古祭坛，与四位本地同伴讨伐九婴。推荐 20 级。默认全自动，左上角切换，右上角退出。再进时接着上次打，野外主线可以独立完成。',[['进入凶水泽',()=>{QL.save();QFerry.enter()}],['稍后再去']])
- }
- function track(key){
-  if(inBattle())return toast('结束本场战斗后再换目标');
-  const follow=()=>{s().track=key||'';QL.cancel();QL.status();QL.save();guide()};
-  if(key==='w_zhenyuan'&&!s().mates&&!QL.locked()){
-   return dialog('龙眠潭 · 镇渊','这只龙龟会同时唤出两口涌泉。建议结伴挑战，获胜后可从潭底直达泉窟。独行也可以从钟楼西廊进入泉窟。',[['邀请同伴',()=>{s().mates=true;s().mateClass=CH.cls==='priest'?'warrior':'priest';QL.setup(G.ql.id,{x:G.player.x,y:G.player.y});follow()}],['独自挑战',follow]])
-  }
-  follow()
- }
- function quarry(a){return !G.ql.sub&&G.units.find(e=>e.alive&&e.mob===a.mob&&near(e,QPts[a.area])<810)}
- function entry(i){
-  if(i===3&&s().main<15)return doors[2];
-  if(i===5&&s().main<18)return doors[2];
-  if(i===2&&s().main===10)return ['bay',432,198];
-  if(i===4&&!s().extras.w_zhenyuan)return doors[s().main>=15?3:2];
-  return doors[i]
- }
- function target(){
-  const st=s(),side=st.track&&more().find(o=>o.key===st.track&&!o.done);
-  if(!side&&CH.lv<gateLevel())return levelTarget(gateLevel());
-  const a=side||current();
-  if(!a)return null;
-  const label=side?side.key.startsWith('w_')?QWild.hint(side.key):side.label||side.n:a.label;
-  const name=side?side.n:names[st.main],actor=side?()=>optional(side):act;
-  const deep=a.area==='sub';
-  if(deep!==G.ql.sub){
-   if(!deep)return {name,label:'浮出 · '+wells[room()],pt:G.player,fn:rise,transfer:true};
-   const [id,x,y]=entry(a.room),i=id==='gate'?2:a.room===4&&id==='bamboo'?(st.main<15?2:3):a.room;
-   const pt=QL.smooth(id,x,y);
-   return {name,label:'潜入'+QDeep.names[i],where:QPts[id].n,pt,fn:()=>dive(i),transfer:true}
-  }
-  const mob=a.mob&&quarry(a);
-  const pt=side?side.pt:mob||at(a),where=deep?QDeep.names[a.room]:QPts[a.area].n;
-  return {name,pt,label,where,fn:actor,active:!!(mob||pt?.team===1),side:!!side}
+  if(lampReady()&&near(p,lampAt())<90)return ['挂起掌灯人的船灯',()=>treat('lamp',18,'得到随身船灯')];
+  for(let i=0;i<6;i++)if(near(p,door(i))<90)return ['潜入'+QDeep.names[i],()=>dive(i)];
+  return null
  }
  function dive(i){
   if(QL.locked())return toast('脱离战斗后才能潜水');
-  QL.cancel();QL.save();QL.jump('sub',QDeep.point(i,-210,62))
+  QL.cancel();QL.save();return QL.jump('sub',QDeep.point(i,-210,62))
  }
  function well(i){
-  if(s().depths[i])return dive(i);
+  if(s().depths[i]&&(G.ql.sub||near(G.player,door(i))>105))return dive(i);
   if(G.ql.sub)return QL.nav(QDeep.point(i),QDeep.names[i]);
-  const [id,x,y]=entry(i),p=QL.smooth(id,x,y),r=id==='gate'?2:i===4&&id==='bamboo'?3:i;
-  if(near(G.player,p)<105)return dive(r);
-  QL.nav(p,QPts[id].n+'潜口')
+  if(near(G.player,door(i))<105)return dive(i);
+  QL.nav(door(i),QPts[doors[i][0]].n+'潜口')
  }
  function rise(){
   if(!G.ql.sub)return;
-  if(QL.locked())return toast('战斗中可从行记撤回');
+  if(QL.locked())return toast('先离开这场战斗');
   const id=returnTo[room()];
   QL.cancel();QL.save();return QL.jump(id)
  }
  function withdraw(){
   if(!G.player.alive)return;
-  dialog('放弃这场战斗？','保留已经完成的任务，当前战斗重置。',[['撤到安全处',()=>{
+  ask('离开这场战斗',{view:1,cap:G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n,seal:'撤回'},'已经做完的都算数，眼前这只要重新打。','撤到安全处',()=>{
     if(G.ql.sub)QTide.stop(G);
-    const id=G.ql.sub?returnTo[room()]:'village';QL.jump(id)
-  }],['继续战斗']])
+    QL.jump(G.ql.sub?returnTo[room()]:G.ql.id)
+  },'接着打')
  }
- // 泽里的 AI 旅人只有名字、职业和一句去向，没有等级、经验和装备，头像框就不写那几行。邀请仍是换上同职业的同伴。
+ function beacon(c,pt,r,color,n=''){
+  const [x,y]=W2S(pt.x,pt.y);if(x<-55||x>LW+55||y<-32||y>LH+78)return;
+  c.save();c.translate(x,y);const t=.5+.5*Math.sin(G.t*3);
+  c.strokeStyle=color;c.lineWidth=1.6;c.fillStyle=color+'33';c.beginPath();
+  c.ellipse(0,0,r+t*3,r*.46+t,0,0,Math.PI*2);c.fill();c.stroke();
+  if(n)txt(c,n,0,-24,'600 12px '+FONT,color,'center',3);
+  c.restore()
+ }
+ function drawLamp(c,x,y){
+   c.save();c.translate(x,y+2*Math.sin(G.t*2));const gl=c.createRadialGradient(0,0,1,0,0,26);gl.addColorStop(0,'#ffdc75b5');gl.addColorStop(1,'#ffaa2800');c.fillStyle=gl;c.fillRect(-26,-26,52,52);
+   c.fillStyle='#ffe8a1';c.beginPath();c.ellipse(0,0,5,8,0,0,Math.PI*2);c.fill();c.fillStyle='#a8733c';c.fillRect(-5,-8,10,2);c.fillRect(-5,6,10,2);c.restore()
+ }
+ function floor(c,g){
+  if(!g.ql.sub){
+   if(g.ql.id==='village')drawLamp(c,...W2S(lampAt().x,lampAt().y));
+   if(g.ql.id==='altar'){const a=QL.smooth('altar',432,197),[x,y]=W2S(a.x,a.y);drawLamp(c,x-24,y-9)}
+   return
+  }
+  if(QTide.active(g))return;
+  const i=room();
+  if(!has('find'+i))beacon(c,relicAt(i),9,'#9afaff',near(g.player,relicAt(i))<260?relics[i]:'');
+  for(const f of foes)if(f.room===i)beacon(c,f.pt(),13,has(f.book)?'#b9c7c2':'#ff956b',f.n);
+  if(i===2)for(const dx of [-392,-247,-102]){const a=QDeep.point(2,dx,-348);drawLamp(c,...W2S(a.x,a.y))}
+ }
+ function show(c,g){
+   const p=g.player,ink=has('anchor')&&g.ql.sub;
+   if(!has('lamp')&&!ink)return;
+   const [x,y]=W2S(p.x,p.y);if(has('lamp'))drawLamp(c,x+29,y-18);
+   if(ink){c.save();c.strokeStyle='#a598ff';c.fillStyle='#343359b5';for(let i=0;i<7;i++){
+     const f=(g.t*.55+i/7)%1;c.globalAlpha=1-f;c.beginPath();c.arc(x-20+Math.sin(i+g.t*3)*8,y-10-f*54,2+i%3,0,Math.PI*2);c.fill();c.stroke()}c.restore()}
+ }
+ // 潜水页每格的小字
+ const note=i=>{
+  const f=foes.filter(f=>f.room===i),beat=f.filter(f=>has(f.book)).length;
+  return '首领 '+beat+' / '+f.length+'　旧物 '+(has('find'+i)?'已找到':'未找到')
+ };
+ return {doors,wells,room,button,dive,well,rise,withdraw,won,floor,show,note,ask}
+})();
+
+;
+// 泽里的 AI 旅人。只有名字、职业和一句去向，没有等级、经验和装备，头像框就不写那几行。邀请是换上同职业的同伴。
+const QMates=(()=>{
+ const s=()=>QL.state;
+ const goals={bridge:'我在等船，准备去芦荡钓鱼。',village:'听说水下旧街里还藏着老物件，你去找过吗？',altar:'我想进凶水泽，正缺一位同伴。'};
  let guest='';
  function folk(n){
   const name=n.n.split(' · ')[0],job=QClasses[n.recruit],here=QPts[n.home].n;
@@ -132767,209 +132646,347 @@ const QStory=(()=>{
    },
    talk(){n.face=G.player.x<n.x?PI:0;said=(said+1)%lines.length;return lines[said]}}
  }
+ // 点人：旅人打开头像框，发任务的人走过去说话。
  function meet(p){
   if(G.ql.sub)return false;
-  const z=VIEW.z,n=G.npcs.filter(n=>n.recruit).map(n=>[n,...W2S(n.x,n.y)]).filter(([,x,y])=>Math.abs(p.x-x)<=28&&p.y<=y+10&&p.y>=y-88*z)
+  const z=VIEW.z,n=G.npcs.filter(n=>n.recruit||n.post).map(n=>[n,...W2S(n.x,n.y)]).filter(([,x,y])=>Math.abs(p.x-x)<=28&&p.y<=y+10&&p.y>=y-100*z)
     .sort((a,b)=>Math.hypot(p.x-a[1],p.y-a[2]+36)-Math.hypot(p.x-b[1],p.y-b[2]+36))[0]?.[0];
   if(!n)return false;
-  sfx('click',.5);MateCard.open(folk(n));return true
+  sfx('click',.5);
+  if(n.post)return QPosts.visit(n);
+  MateCard.open(folk(n));return true
  }
  function spawn(g){
-  if(!g.ql.sub){
-   const goals={bridge:'我在等船，准备去芦荡救人。',village:'听说有人在水下旧街找到了灯笼铺。',altar:'我准备守住古祭坛，拦住逃出水闸的异兽。'};
-   for(const n of g.npcs)if(n.n.endsWith(' · AI')){
-     n.recruit=QFolk[n.home][Number(n.id.split('_')[1])][3];n.goal=goals[n.home];n.mark='＋'
-   }
-  }
-  if(!g.ql.sub&&s().main>=19){
-    const p=QL.smooth('village',350,271);
-    g.npcs.push({...p,id:'xiaoman',home:'village',n:'小满',face:0,ph:2,L:mkLook('mage','human','seal',0),mark:'…'})
+  for(const n of g.npcs)if(n.n.endsWith(' · AI')){
+    n.recruit=QFolk[n.home][Number(n.id.split('_')[1])][3];n.goal=goals[n.home]
   }
  }
- // 石门等狭窄地形可能把全自动留在同一处。只在地表练级和巡猎中就近换位。
- // 不从地面下潜，不跨分区，不干预手动、对话、在途或已接战的角色。
- function resumeHunt(g){
-  const p=g.player,q=g.ql,st=s(),o=g.autoOpt;
-  const hunting=st.track?/^huntB?[0-4]$/.test(st.track):canPractice()||gateLevel()>CH.lv;
-  if(!g.auto||!o||o.hold||q.sub||q.road||g.manual||!p.alive||p.pick||p.cast||p.stun>0||
-     p.hp<p.hpMax*.85||!hunting||SCREEN!=='play'||QL.locked()){
-    q.huntWait=null;return
+ const button=p=>{
+  const n=G.npcs.find(n=>n.recruit&&Math.hypot(p.x-n.x,p.y-n.y)<93);
+  return n?['邀请 · '+n.n.split(' · ')[0],()=>MateCard.open(folk(n),true)]:null
+ };
+ return {meet,spawn,button}
+})();
+
+;
+// 青岚泽的据点：摆人、摆怪、放采集物、带路。要做什么写在 chapters/posts/book-qing.js，进度和窗口归 chapters/posts/core.js。
+const QPosts=(()=>{
+ const CHAP='qing',book=KhPosts.book(CHAP),posts=book.posts,DOOR=18;
+ const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),view=()=>KhPosts.view(CHAP,CH),at=a=>QL.smooth(...a);
+ const all=posts.flatMap((post,i)=>post.waves.flatMap(w=>w.jobs.map(job=>({job,post,i}))));
+ const lead0=p=>(p.npc.title?p.npc.title+' ':'')+p.npc.name;
+ const wild=all.filter(a=>a.job.k==='boss'&&MOB[a.job.mob].elite);
+
+ /* —— 摆位 —— 怪窝和采集点按名册里的中心和范围撒开，种子固定，每次进图都在老地方。 */
+ const laid=new Map();
+ function scatter(job,n,gap,seed){
+  const key=job.id;if(laid.has(key))return laid.get(key);
+  const o=at(job.at),[rx,ry]=job.r||[430,330],rand=mkRng(seed),out=[];
+  for(let j=0;j<1400&&out.length<n;j++){
+   const a=rand()*Math.PI*2,k=Math.sqrt(rand()),x=o.x+Math.cos(a)*rx*k,y=o.y+Math.sin(a)*ry*k,room=gap*(1-j/2300);
+   if(!QGeo.free(x,y)||job.wet!==undefined&&!!QGeo.water(x,y)!==!!job.wet)continue;
+   if([[22,0],[-22,0],[0,22],[0,-22]].some(([u,v])=>!QGeo.free(x+u,y+v)))continue;
+   if(out.some(p=>near(p,{x,y})<room)||posts.some(p=>near(at(p.npc.at),{x,y})<360&&job.k==='kill'))continue;
+   if(!QGeo.clear(o.x,o.y,x,y)&&!QGeo.path(o.x,o.y,x,y).length)continue;
+   out.push({x,y})
   }
-  const last=q.huntWait;
-  if(!last||last.id!==q.id||last.kills!==CH.kills||near(p,last)>65){
-    q.huntWait={x:p.x,y:p.y,id:q.id,kills:CH.kills,at:g.t};return
-  }
-  if(g.t-last.at<45)return;
-  last.at=g.t;
-  const targets=g.units.filter(e=>e.alive&&e.team===1&&!e.reset&&!e.elite&&!e.sumBy&&
-    e.lv<=p.lv+2&&e.lv>=p.lv-2&&near(p,e)>85&&Math.hypot(e.x-o.ax,e.y-o.ay)<=o.r&&
-    QNear(e.x,e.y).id===q.id).sort((a,b)=>near(p,a)-near(p,b));
-  const candidates=targets.slice(0,4);
-  for(const e of candidates){
-    if(!QGeo.clear(p.x,p.y,e.x,e.y)&&!QGeo.path(p.x,p.y,e.x,e.y).length)continue;
-    QL.nav(e,'附近的'+e.def.n,65);
-    if(q.road)return
-  }
-  // 贴墙时脚点可能接不上寻路网格。只沿直通的短路走出一格，交还全自动选怪。
-  if(!candidates.length)return;
+  laid.set(key,out);return out
+ }
+ const den=(job,i)=>scatter(job,job.n>=12?9:8,190,4177+i*131);
+ const spots=job=>scatter(job,job.n+3,120,9311+all.findIndex(a=>a.job===job)*77);
+ // 新铺一遍野外时由 QL 调。put(怪,等级,落点,地点,怪窝编号)
+ function camps(put){
+  all.forEach(({job,post},i)=>{if(job.k==='kill')den(job,i).forEach((p,j)=>put(job.mobs[j%job.mobs.length],job.lv,p,job.at[0],job.id))});
+  // 三只有名的精英，据点做过去以后留在老地方，隔几分钟出来一次。
+  const done=KhPosts.state(CHAP,CH).i;
+  for(const a of wild)if(done>a.i)put(a.job.mob,a.job.lv,at(a.job.at),a.job.at[0],a.job.id)
+ }
+ const crowded=(x,y)=>all.some(({job})=>job.k==='kill'&&near(at(job.at),{x,y})<Math.max(...job.r||[430])+190)||posts.some(p=>near(at(p.npc.at),{x,y})<560);
+ function people(g){
+  for(const p of posts)g.npcs.push({...at(p.npc.at),id:'post_'+p.id,post:p.id,home:p.zone,n:lead0(p),face:p.npc.at[1]<430?0:PI,ph:p.npc.at[2]%6,
+   L:mkLook(p.npc.cls,p.npc.race,FAC.star.races.includes(p.npc.race)?'star':'seal',0),mark:''})
+ }
+ const who=post=>G.npcs.find(n=>n.post===post.id)||{...at(post.npc.at)};
+
+ /* —— 目标 —— */
+ const live=(v,k)=>v.phase==='work'?v.jobs.filter(j=>!j.ok&&(!k||j.k===k)):[];
+ function quarry(j){
+  const p=G.player,out=G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.kpJob===j.id:!e.kpJob&&!e.sumBy&&j.mobs.includes(e.mob)&&e.lv<=p.lv+3&&!(e.fieldBlocked>G.t)));
+  const far=e=>near(e,p)+(j.k==='kill'&&G.spawns[e.spawnI]?.camp!==j.id?900:0);
+  return out.sort((a,b)=>far(a)-far(b))[0]||null
+ }
+ const gone=()=>G.ql.taken||(G.ql.taken={});
+ const patch=j=>spots(j).filter(p=>!(gone()[j.id+':'+p.x]>G.t));
+ const nextSpot=j=>patch(j).sort((a,b)=>near(a,G.player)-near(b,G.player))[0]||null;
+ const doorAt=()=>QL.smooth('altar',432,170);
+ function place(v=view()){
+  if(v.phase==='offer'||v.phase==='turnin')return who(v.post);
+  const j=v.at;if(!j)return null;
+  return j.k==='kill'||j.k==='boss'?quarry(j)||at(j.at):j.k==='pick'?nextSpot(j)||at(j.at):j.k==='dungeon'?CH.lv<DOOR?at(lastDen().at):doorAt():at(j.at)
+ }
+ const lastDen=()=>all.filter(a=>a.job.k==='kill').at(-1).job;
+ // 地图上要标的：正在做的几项各一处，加上发任务的人
+ function pins(){
+  const v=view();
+  if(v.phase==='end')return [];
+  const out=[{id:'post',n:lead0(v.post),icon:v.phase==='turnin'?'？':'！',...pos(who(v.post)),go:()=>go('npc')}];
+  for(const j of live(v))if(j.k!=='dungeon')out.push({id:'job-'+j.id,n:j.t,icon:'◇',...pos(at(j.at)),go:()=>go(j.id)});
+  return out
+ }
+ const pos=p=>({x:p.x,y:p.y});
+ function aimAt(){
+  if(G.ql.sub)return null;
+  const v=view(),p=v.phase==='end'?CH.lv<20?doorAt():null:place(v);
+  return p?{pt:pos(p),label:v.phase==='end'?'凶水泽':v.at?.t||'找'+v.post.npc.name}:null
+ }
+
+ /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，推摇杆只是暂停，走远了或再点一下任务就放手。 */
+ function walk(to,label,stop,then){
+  if(near(G.player,to)<=stop+4&&(stop<40||QGeo.clear(G.player.x,G.player.y,to.x,to.y))){then?.();return true}
+  const ok=QL.nav(to,label,stop,then);
+  G.ql.leadAt=G.t+(ok?.4:1.6);
+  if(!ok)shake();
+  return ok
+ }
+ // 贴着墙角时脚下可能接不上路网。挑一个走得通的方向挪一步。
+ function shake(){
+  const p=G.player,r=G.ql.shake=(G.ql.shake||0)+1;
   for(let i=0;i<8;i++){
-    const a=i*Math.PI/4,x=p.x+32*Math.cos(a),y=p.y+32*Math.sin(a);
-    if(Math.hypot(x-o.ax,y-o.ay)>o.r||QNear(x,y).id!==q.id||!QGeo.clear(p.x,p.y,x,y))continue;
-    if(!candidates.some(e=>QGeo.path(x,y,e.x,e.y).length))continue;
-    QL.nav({x,y},'绕开障碍',6);
-    if(q.road)return
+   const a=(i+r)*Math.PI/4,d=34+r%4*16,x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d;
+   if(QGeo.free(x,y)&&QGeo.clear(p.x,p.y,x,y))return QL.nav({x,y},'绕开障碍',4,null)
   }
  }
- function tick(g){
-  if(g.tick%30===0)resumeHunt(g);
-  if(!g.player.alive)return;
-  const st=s(),p=g.player;
-  if(!g.ql.sub&&(st.main===4||st.main===9)&&!st.part){
-    const a=current(),obj=QL.smooth(a.area,...(a.mob==='geyu'?[504,205]:[432,198]));
-    for(const z of g.zones){
-      if(g.byId[z.s]?.mob===a.mob&&z.t<=TICK*1.6&&inZone(z,obj.x,obj.y,12)){
-        st.flags[a.mob==='geyu'?'sand':'mast']=true;complete();break
-      }
-    }
-  }
-  if(g.ql.sub&&(st.main===13&&st.part===4||st.main===17)){
-    const a=g.ql.rescued;
-    if(!a){const k={x:p.x,y:p.y};
-      g.ql.rescued={...k,n:st.main===13?'船匠学徒':'小满',id:'rescue',face:0,ph:1,L:mkLook('mage','human','seal',0),mark:'…'};g.npcs.push(g.ql.rescued)
-    }else if(near(p,a)>84){
-      const n=near(p,a),d=Math.min(n-76,195*TICK);a.face=p.x<a.x?Math.PI:0;
-      let aim=p;
-      if(!QDeep.clear(a.x,a.y,p.x,p.y)){
-        if(!a.route||g.t>a.until){a.route=QDeep.path(a.x,a.y,p.x,p.y);a.until=g.t+.4}
-        while(a.route.length&&near(a,a.route[0])<8)a.route.shift();
-        if(a.route.length)aim=a.route[0]
-      }
-      const len=Math.max(1,near(aim,a));
-      Object.assign(a,QDeep.move(a.x,a.y,(aim.x-a.x)/len*d,(aim.y-a.y)/len*d))
-    }
-  }else if(g.ql.rescued){g.npcs=g.npcs.filter(n=>n!==g.ql.rescued);g.ql.rescued=null}
+ function lock(e){
+  if(!e)return;
+  const p=G.player;G.input.target=e.id;
+  if(G.auto)p.pick=e.id;
+  else if(!G.ql.told){G.ql.told=1;toast('点技能开打，切到全自动会自己打')}
  }
- function hud(t=target()){
-  const q=G.ql,st=s(),p=G.player;
-  HUD.xp=CH.lv>=LV_CAP?null:{fr:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=hasDot();
-  const a=q.dest||(t?.level?null:t?.pt);
-  HUD.mark=a?[a.x,a.y]:null;
-  HUD.track=q.road?[{txt:'前往 · '+q.routeLabel},{txt:'推摇杆停止寻路'}]:inBattle()?[{txt:'激战 · '+QTide.target(G,inBattle())?.def.n},{txt:'点此锁定首领'}]:t?[{txt:(t.side?'◆ ':'◇ ')+t.name},{txt:near(t.pt,p)<110||!t.where?t.label:t.where+' · 点此前往'}]:[{txt:'✓ 第十三盏灯',done:true},{txt:CH.lv>=20?'前往幽都山':'行记 · 继续探索'}]
+ function lead(v){
+  const q=G.ql;
+  if(v.phase!=='work')return walk(who(v.post),v.post.npc.name,58,talk);
+  const j=v.at;
+  if(j.k==='kill'||j.k==='boss'){
+   const e=quarry(j),stop=G.auto?210:150;
+   if(e)return walk(e,j.t,stop,()=>lock(quarry(j)));
+   return near(G.player,at(j.at))<150||walk(at(j.at),j.t,60)
+  }
+  if(j.k==='pick'){const p=nextSpot(j);return p?walk(p,j.t,9):near(G.player,at(j.at))<150||walk(at(j.at),j.t,60)}
+  if(j.k==='look')return walk(at(j.at),j.t,20);
+  return door()
  }
- function status(){
-  const p=G.player,st=s(),q=G.ql,t=target();
-  const prev=HUD.ctxOn;
-  hud(t);HUD.ctxOn=null;q.task=t;
-  if(!p.alive||inBattle())return;
-  const button=(label,fn)=>{HUD.ctxOn={s:label,fn:()=>{QL.cancel();fn()}}};
-  if(t&&!t.level&&near(p,t.pt)<=(t.active?113:106)&&(!t.transfer||!QL.locked())){
-   if(t.active&&t.pt.combat)return;
-   if(!t.active&&QL.locked())return;
-   return button(t.label,t.fn)
-  }
-  if(q.road||QL.locked())return;
-  if(!q.sub){
-   if(q.id==='altar'&&CH.lv>=18&&near(p,QPts.altar)<179)return button('五人本 · 凶水泽',dungeon);
-   for(let i=0;i<6;i++){
-    if(i===4&&!st.extras.w_zhenyuan||i===3&&st.main<15||i===5&&st.main<18)continue;
-    if(near(p,port(i))<90)return button('潜入'+QDeep.names[i],()=>dive(i))
-   }
-   if(st.main>=8&&(q.id==='village'||q.id==='fog')&&near(p,QL.spawn(q.id))<105){
-    const dest=q.id==='fog'?'village':'fog';return button('乘船去'+QPts[dest].n,()=>QL.jump(dest))
-   }
-  }else{
-   const found=more().find(a=>!a.done&&(a.kind==='秘藏'||a.key==='anchor')&&a.area==='sub'&&near(p,a.pt)<80);
-   if(found)return button(found.n,()=>optional(found))
-  }
-  const local=QWild.nearby();
-  if(local)return button(local.n,()=>optional(local));
-  if(!q.sub){
-   const friend=G.npcs.find(n=>n.recruit&&near(p,n)<93);
-   if(friend)return button('邀请 · '+friend.n.split(' · ')[0],()=>MateCard.open(folk(friend),true));
-   if(st.main===20&&q.id==='village'&&near(p,QL.smooth('village',360,271))<108)return button('和小满说话',()=>dialog('夜船又开了','“以后每次夜渡，都要把第十三张票空出来。”小满在摊前挂起一盏灯，朝你眨了眨眼。',[['明天见']]))
-  }
-  if(canPractice())return button('就近历练',levelTarget(st.main===4?12:16,true).fn);
-  if(q.sub&&t&&!t.level&&!t.transfer)return button('寻路 · '+t.label,guide);
-  if(q.sub)return button('浮出 · '+wells[room()],rise);
-  HUD.ctxOn=prev?.keepGather?.(G)||null
- }
- function guide(){
-  if(G.ql.road){QL.cancel();QL.status();return}
-  if(inBattle()){const e=QTide.target(G,inBattle());if(e)G.player.pick=G.input.target=e.id;return}
-  const t=target();if(!t)return CH.lv>=20?WorldAtlas.open():QL.panel('journal');
-  if(!G.player.alive)return;
-  if(QL.locked()&&!t.active){
+ async function go(id){
+  const q=G?.ql;if(!q||!G.player.alive)return;
+  if(QTide.active(G)){const e=QTide.target(G,QTide.active(G));if(e)G.player.pick=G.input.target=e.id;return}
+  if(id&&id!=='npc')KhPosts.focus(CHAP,CH,id);
+  const v=view();
+  if(v.phase==='end'&&CH.lv>=book.to)return WorldAtlas.open();
+  if(QL.locked()){
    const foe=G.units.find(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
    if(foe)G.player.pick=G.input.target=foe.id;
-   return toast('先解决身边的敌人')
+   q.chase=true;return toast('先解决身边的敌人')
   }
-  if(near(t.pt,G.player)<=(t.active?111:102))return t.fn();
-  QL.nav(t.pt,t.where||t.label,t.active?83:46)
+  if(q.sub){const ch=CH;if(!await QDive.rise()||CH!==ch||!G?.ql||G.ql.sub)return}
+  G.ql.chase=true;G.ql.hand=null;
+  if(v.phase==='end')door();
+  else if(id==='npc'&&v.phase==='work'){G.ql.chase=false;walk(who(v.post),v.post.npc.name,58,talk)}
+  else lead(v);
+  QL.status()
  }
- function beacon(c,pt,r,color,gem=true){
-  const [x,y]=W2S(pt.x,pt.y);if(x<-55||x>LW+55||y<-32||y>LH+78)return;
-  c.save();c.translate(x,y);const t=.5+.5*Math.sin(G.t*3);
-  c.strokeStyle=color;c.lineWidth=1.6;c.fillStyle=color+'33';c.beginPath();
-  c.ellipse(0,0,r+t*3,r*.46+t,0,0,Math.PI*2);c.fill();c.stroke();
-  if(gem){c.translate(0,-35-5*t);c.fillStyle=color;c.rotate(Math.PI/4);c.fillRect(-5,-5,10,10);c.fillStyle='#104448';c.fillRect(-2,-2,4,4)}
-  c.restore()
+ // 凶水泽的门。没到 18 级先去龙眠潭那边打怪。
+ function door(){
+  if(CH.lv<DOOR){toast('凶水泽 18 级开放，先打怪升一升');const d=lastDen();return walk(at(d.at),d.t,60)}
+  if(QL.locked())return toast('先脱离战斗');
+  if(!G.auto&&QL.state.visits.altar&&near(doorAt(),G.player)>3200)return QL.jump('altar');
+  if(near(doorAt(),G.player)>150)return walk(doorAt(),'凶水泽',90,door);
+  G.ql.chase=false;
+  QDive.ask('五人本 · 凶水泽',{bg:'dg-xiong',mob:raidBosses('xiong').pop(),cap:'九婴',seal:'副本'},'和四位同伴一起进去，打倒九婴。中途退出也行，再进来接着上次的打。','进去',()=>{QL.save();QFerry.enter()},'等等再说');
+  return true
+ }
+ const talk=()=>KhPosts.talk(host);
+ const host={on:()=>!!G?.ql,go,talk,near:()=>{const v=G?.ql&&!G.ql.sub&&view();return !!v&&v.phase!=='end'&&near(G.player,who(v.post))<78},
+  stop(){QL.cancel();if(G?.ql)G.ql.chase=false},after(){if(G?.ql)QL.status()},
+  // 奖励的药水只加在存档上，身上的数会把它盖回去，存之前先补到身上。
+  save(){if(G?.player&&CH.pot>G.player.pot)G.player.pot=CH.pot;QL.save()}};
+ KhPosts.attach(CHAP,host);
+ // 点了发任务的人。当前据点的走过去开口，别处的只是路过。
+ function visit(n){
+  const v=view();
+  if(v.phase==='end'||v.post.id!==n.post)return true;
+  walk(n,v.post.npc.name,58,talk);QL.status();return true
+ }
+
+ /* —— 计数 —— */
+ function count(r,g){
+  if(!r)return;
+  KhPosts.tick(r);
+  if(r.full){sfx('quest');if(g.ql.chase)g.ql.next=true}else KhPosts.focus(CHAP,CH,r.job.id);
+  if(r.all)g.ql.chase=false;
+  QL.status();if(r.full)QL.save()
+ }
+ function events(g){
+  for(const e of g.ev){
+   if(e.k!=='kill'||e.sum||g.ql.sub)continue;
+   const b=g.units.find(u=>u.kpJob&&!u.alive&&!u.kpPaid&&u.mob===e.mob&&Math.abs(u.x-e.x)+Math.abs(u.y-e.y)<2);
+   if(b){b.kpPaid=1;count(KhPosts.hit(CHAP,CH,b.kpJob),g)}
+   else count(KhPosts.kill(CHAP,CH,e.mob),g)
+  }
+ }
+ // 接了任务，精英才出来。离开再回来也还在。
+ function bosses(g,v){
+  for(const j of live(v,'boss')){
+   if(g.units.some(u=>u.kpJob===j.id&&u.alive))continue;
+   const i=g.units.findIndex(u=>u.alive&&u.mob===j.mob&&u.elite&&!u.kpJob);
+   if(i>=0){g.units[i].kpJob=j.id;continue}
+   const p=at(j.at),e=mkMob(g,j.mob,j.lv,p.x,p.y,{dmgK:FIELD_DMG*(j.pow||1),hpK:j.hp||1});
+   e.name=j.name;e.kpJob=j.id;e.aggro=Math.min(e.aggro,123)
+  }
+ }
+ // 正在打的怪窝补得快，十五到二十秒一只。
+ function refill(g,v){
+  const on=live(v,'kill').map(j=>j.id);
+  if(on.length)for(const r of g.respawn)if(r.t>20&&on.includes(g.spawns[r.i]?.camp)){r.t=15+r.i%6;r.hold=2}
+ }
+ // 采集：站稳就开始，转满一圈算一个，三十秒后再长出来。
+ function gather(g,v){
+  const q=g.ql,p=g.player,was=q.pick;q.pick=null;
+  if(p.combat||Math.hypot(p.x-p.px,p.y-p.py)>.6||QL.locked())return;
+  for(const j of live(v,'pick')){
+   const s=patch(j).find(s=>near(s,p)<26);if(!s)continue;
+   const t=(was&&was.s===s?was.t:0)+TICK;
+   if(t<1){q.pick={s,t};return}
+   gone()[j.id+':'+s.x]=g.t+30;sfx('loot');
+   if(q.chase)q.next=true;
+   count(KhPosts.hit(CHAP,CH,j.id),g);q.view=null;return
+  }
+ }
+ // 摇杆推开一小段还接着带路，走远了就算玩家自己要逛。
+ function follow(g,v){
+  const q=g.ql,p=g.player,I=g.input,stick=Math.hypot(I.mx,I.my)>.05;
+  if(g.auto&&!q.wasAuto&&v.phase==='work'&&v.at?.k!=='dungeon'){
+   q.chase=true;
+   const c=live(v,'kill').filter(j=>near(at(j.at),p)<900).sort((a,b)=>near(at(a.at),p)-near(at(b.at),p))[0];
+   if(c)KhPosts.focus(CHAP,CH,c.id)
+  }
+  if(!g.auto&&q.wasAuto&&!q.road)q.chase=false;
+  q.wasAuto=g.auto;
+  if(stick){if(!q.hand)q.hand=pos(p);if(near(p,q.hand)>700)q.chase=false;q.idle=g.t+1.2;return}
+  if(g.t<(q.idle||0))return;
+  q.hand=null;
+  if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0))return;
+  if(v.phase!=='work'){q.chase=false;return}
+  const j=v.at,on=g.auto||q.next;
+  if(!on||j.k==='dungeon')return;
+  if(p.hp<p.hpMax*.6&&(j.k==='kill'||j.k==='boss'))return;      // 先喘口气
+  if(g.auto&&j.k==='kill'){
+   const e=quarry(j);
+   if(e&&near(e,p)<520){const O=g.autoOpt;if(O&&Math.hypot(e.x-O.ax,e.y-O.ay)>O.r-120)autoAnchor();return}
+   q.leadAt=g.t+.8;if(e||near(p,at(j.at))>420)lead(v);return
+  }
+  if(g.auto&&j.k==='boss'){const e=quarry(j);if(e&&near(e,p)<420){p.pick=e.id;return}}
+  q.next=false;lead(v)
+ }
+ // 全自动只碰任务要的怪。做完了就停手，没接任务时照旧随便打。
+ function skip(e){
+  if(G.ql.sub)return false;
+  const q=G.ql,v=q.view;if(!v)return true;
+  if(q.pick||v.phase==='turnin')return true;
+  if(v.phase!=='work'||v.at?.k==='dungeon')return false;
+  if(e.kpJob)return e.kpJob!==v.at?.id;
+  if(q.chase&&v.at?.k!=='kill')return true;
+  const mobs=KhPosts.prey(CHAP,CH);
+  return !!mobs&&!mobs.includes(e.mob)
+ }
+ function tick(g){
+  const q=g.ql;if(q.sub)return;
+  if(!q.view||g.tick%6===0)q.view=view();
+  const v=q.view;
+  if(!g.player.alive)return;
+  if(v.phase==='work'){
+   if(live(v,'pick').length)gather(g,v);else q.pick=null;
+   if(g.tick%6===0){
+    for(const j of live(v,'look'))if(near(at(j.at),g.player)<48){if(q.chase)q.next=true;count(KhPosts.hit(CHAP,CH,j.id),g);q.view=null;return}
+    bosses(g,v);refill(g,v)
+   }
+  }
+  if(g.tick%6===0)follow(g,q.view||view())
+ }
+
+ /* —— 画面 —— */
+ function lines(){
+  const q=G.ql,foe=QTide.active(G);
+  if(foe)return [{txt:QTide.target(G,foe)?.name||'首领',id:'tide',head:1},{txt:'点这里锁定它',id:'tide'}];
+  if(q.road&&!q.chase&&!q.led)return [{txt:'前往 · '+q.routeLabel,id:'stop',head:1},{txt:'推摇杆停下',id:'stop',dim:1}];
+  if(view().phase==='end'&&CH.lv<book.to)return [{txt:'凶水泽 · 再打一趟',id:'end',head:1},{txt:'升到 20 级去幽都山',id:'end',dim:1}];
+  return KhPosts.lines(CHAP,CH,q.road?'1':'')
+ }
+ function hud(){
+  HUD.xp=CH.lv>=LV_CAP?null:{fr:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=hasDot();
+  const q=G.ql,a=q.dest&&!q.chase?q.dest:aimAt()?.pt;
+  HUD.mark=a?[a.x,a.y]:null;HUD.track=lines()
+ }
+ function status(){
+  const p=G.player,q=G.ql,prev=HUD.ctxOn,v=q.sub?null:view();
+  if(!q.sub){q.view=v;for(const n of G.npcs)if(n.post)n.kpMark=v.post?.id===n.post?KhPosts.mark(v):''}
+  hud();HUD.ctxOn=null;
+  if(!p.alive||QTide.active(G)||QL.locked())return;
+  const on=b=>{if(b)HUD.ctxOn={s:b[0],fn:()=>{QL.cancel();b[1]()}};return !!b};
+  if(q.sub)return void on(QDive.button(p));
+  if(host.near())return void on(['和'+v.post.npc.name+'说话',talk]);
+  if(q.road)return;
+  if(q.id==='altar'&&CH.lv>=DOOR&&near(p,doorAt())<150)return void on(['进入 凶水泽',door]);
+  if(on(QDive.button(p)))return;
+  if((q.id==='village'||q.id==='fog')&&near(p,QL.spawn(q.id))<105){
+   const to=q.id==='fog'?'village':'fog';return void on(['乘船去'+QPts[to].n,()=>QL.jump(to)])
+  }
+  if(on(QMates.button(p)))return;
+  HUD.ctxOn=prev?.keepGather?.(G)||null
+ }
+ function tap(p){
+  const row=khTrackHit(p);if(!row)return false;
+  sfx('click',.5);
+  if(G.ql.road){host.stop();QL.status()}
+  else go(['npc','head','end','tide','stop'].includes(row.id)?undefined:row.id);
+  return true
  }
  function floor(c,g){
-  const q=g.ql,st=s(),p=g.player;
-  if(!inBattle()){
-   const t=q.task;
-   if(t&&t.pt!==p)beacon(c,t.pt,20,t.side?'#86fff3':'#ffdd7b',!t.active);
-   if(q.sub){
-    const i=room();
-    if(!st.extras['find'+i])beacon(c,QDeep.point(i,i%2?-393:371,i%3===0?-249:239),8,'#9afaff');
-    if(i===2){
-     const ph=g.t%4,light=st.main>=19;
-     for(const [j,dx] of [-392,-247,-102].entries()){
-       const a=QDeep.point(2,dx,-348),[x,y]=W2S(a.x,a.y);
-       if(ph<.95||ph>1.28&&ph<(light||j===0?2.26:1.62)||ph>2.62&&ph<2.94||j===1&&!light&&Math.sin(g.t*4)>.22)drawLamp(c,x,y)
-     }
-     if(st.main===13&&!st.flags.street){
-      c.save();for(let j=0;j<18;j++){const a=QDeep.point(2,-243+(g.t*107+j*103)%533,Math.sin(g.t+j)*39);const [x,y]=W2S(a.x,a.y);c.fillStyle='#9f864235';c.beginPath();c.ellipse(x,y,34,19,0,0,Math.PI*2);c.fill()}c.restore()
-     }
-    }
-    if(i===0&&st.main===2){
-     const a=QDeep.point(0,-340,42),[x,y]=W2S(a.x,a.y);c.save();c.translate(x,y);
-     c.beginPath();c.moveTo(-95,-255);c.bezierCurveTo(65,-192,-70,-112,0,-12);c.strokeStyle='#482d1e';c.lineWidth=5;c.stroke();c.strokeStyle='#e8bf76';c.lineWidth=2;c.stroke();
-     if(st.part===0){drawHuman(c,0,0,mkLook('rogue','human','seal',0),{passive:true,s:.8,a:0,walk:0,mv:0,t:g.t,act:''});c.strokeStyle='#d7ce9b';c.lineWidth=1;for(let k=-3;k<=3;k++){c.beginPath();c.moveTo(k*6,-35);c.lineTo(-k*6+6,0);c.stroke()}}
-     c.restore()
-    }
-    if(i===2&&!st.extras.anchor)beacon(c,QDeep.point(2,-158,-136),11,'#ff956b');
-   }else{
-    if(st.part===0&&(st.main===4||st.main===9))beacon(c,st.main===4?QL.smooth('shoal',504,205):QL.smooth('bay',432,198),26,'#80ffe1',false);
-    if(q.id==='village'&&st.main>=19){const a=QL.smooth('village',391,262);drawLamp(c,...W2S(a.x,a.y))}
-    if(q.id==='reed'&&st.main<3||q.id==='altar'&&st.main>=19){
-      const a=st.main<3?port(0):QL.smooth('altar',432,197);
-      const [x,y]=W2S(a.x,a.y),f=g.t%4;
-      if(f<1||f>1.3&&f<(st.main<3?1.63:2.3)||f>2.6&&f<2.95)drawLamp(c,x-24,y-9)
-    }
+  if(g.ql.sub)return;
+  const z=VIEW.z*1.25,v=g.ql.view;
+  if(!v||v.phase!=='work')return;
+  for(const j of live(v)){
+   if(j.k==='pick')for(const s of patch(j)){
+    const [x,y]=W2S(s.x,s.y);if(x<-30||x>LW+30||y<-30||y>LH+40)continue;
+    KhPosts.thing(c,x,y,j.icon,g.t,z)
+   }
+   if(j.k==='look'){
+    const a=at(j.at),[x,y]=W2S(a.x,a.y);if(x<-60||x>LW+60||y<-60||y>LH+60)continue;
+    const k=(g.t*.8)%1;c.save();c.strokeStyle='#ffe27a';c.lineWidth=2;
+    for(const f of [k,(k+.5)%1]){c.globalAlpha=1-f;c.beginPath();c.ellipse(x,y,(12+34*f)*VIEW.z,(12+34*f)*VIEW.z*KY,0,0,TAU);c.stroke()}
+    c.restore()
    }
   }
  }
- function drawLamp(c,x,y){
-   c.save();c.translate(x,y+2*Math.sin(G.t*2));const gl=c.createRadialGradient(0,0,1,0,0,26);gl.addColorStop(0,'#ffdc75b5');gl.addColorStop(1,'#ffaa2800');c.fillStyle=gl;c.fillRect(-26,-26,52,52);
-   c.fillStyle='#ffe8a1';c.beginPath();c.ellipse(0,0,5,8,0,0,Math.PI*2);c.fill();c.fillStyle='#a8733c';c.fillRect(-5,-8,10,2);c.fillRect(-5,6,10,2);c.restore()
- }
  function show(c,g){
-   const st=s(),p=g.player;
-   if(st.extras.lamp||st.extras.anchor&&g.ql.sub){
-    const [x,y]=W2S(p.x,p.y);if(st.extras.lamp)drawLamp(c,x+29,y-18);
-    if(st.extras.anchor&&g.ql.sub){c.save();c.strokeStyle='#a598ff';c.fillStyle='#343359b5';for(let i=0;i<7;i++){
-      const f=(g.t*.55+i/7)%1;c.globalAlpha=1-f;c.beginPath();c.arc(x-20+Math.sin(i+g.t*3)*8,y-10-f*54,2+i%3,0,Math.PI*2);c.fill();c.stroke()}c.restore()}
-   }
+  const q=g.ql;if(q.sub||!q.pick)return;
+  const [x,y]=W2S(q.pick.s.x,q.pick.s.y);KhPosts.ring(c,x,y-26*VIEW.z,Math.min(1,q.pick.t),VIEW.z*1.2)
  }
- return {dungeon,ground,current,steps,names,chapters,xp,relics,wells,room,more,track,won,extra,dialog,tick,spawn,events,target,guide,hud,status,floor,show,rise,well,withdraw,meet}
+ // 点地上的东西，走过去捡。
+ function touch(p){
+  const v=G.ql.view;if(G.ql.sub||!v)return false;
+  for(const j of live(v,'pick')){
+   const s=patch(j).map(s=>[s,...W2S(s.x,s.y)]).filter(([,x,y])=>Math.hypot(p.x-x,p.y-y+6)<30).sort((a,b)=>Math.hypot(p.x-a[1],p.y-a[2])-Math.hypot(p.x-b[1],p.y-b[2]))[0]?.[0];
+   if(s){KhPosts.focus(CHAP,CH,j.id);G.ql.chase=false;walk(s,j.thing||j.t,9);QL.status();return true}
+  }
+  return false
+ }
+ return {camps,crowded,people,pins,aimAt,go,visit,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
 })();
 
 ;
 const QL=(()=>{
  const heroNames={hunter:'青禾',warrior:'岩松',priest:'琉璃',rogue:'川影',paladin:'昭宁',mage:'流萤',warlock:'晚烛'};
  const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
- const fresh=(fac='seal',cls='hunter')=>({fac,cls,id:'bridge',done:{},visits:{},mates:false,mode:1,flags:{},main:0,part:0,wild:{},track:'',extras:{},depths:{},xpSlots:[],clock:0});
+ const fresh=(fac='seal',cls='hunter')=>({fac,cls,id:'bridge',done:{},visits:{},mates:false,mode:1,main:0,extras:{},depths:{},xpSlots:[],clock:0,kp:1});
  let state=fresh(), owner=null;
  const current=()=>G?.ql, sub=()=>!!current()?.sub;
  const locked=()=>!!G?.ql&&(!G.player.alive||QTide.active(G)||G.units.some(u=>u.team===1&&u.alive&&u.combat&&!u.reset));
@@ -132991,7 +133008,7 @@ const QL=(()=>{
    clean.mode=SAVE.set?.khBasic===0?0:1;
    if(!source||typeof source!=='object'||Array.isArray(source))return clean;
    // Read only persistent chapter data, never a player or UI object.
-   for(const key of ['done','visits','flags','wild','extras','depths','eliteNext']){
+   for(const key of ['done','visits','extras','depths','eliteNext']){
      const v=source[key];
      if(v&&typeof v==='object'&&!Array.isArray(v))clean[key]=v
    }
@@ -132999,15 +133016,28 @@ const QL=(()=>{
      if(Number.isFinite(source[key]))clean[key]=source[key]
    }
    if(Number.isInteger(source.main))clean.main=clamp(source.main,0,20);
-   if(Number.isInteger(source.part))clean.part=clamp(source.part,0,6);
    if(Number.isInteger(source.ferry)&&source.ferry>0&&source.ferry<DUNGEON.xiong.stages.length)clean.ferry=source.ferry;
    if(Array.isArray(source.xpSlots))clean.xpSlots=source.xpSlots.slice(0,10);
-   if(typeof source.track==='string')clean.track=source.track;
    if(Object.hasOwn(QPts,source.id))clean.id=source.id;
    if([0,1,2].includes(source.mode))clean.mode=source.mode;
    clean.mates=!!source.mates;
+   if(!source.kp)clean.due=unpaid(source);
    if(Object.hasOwn(QClasses,source.mateClass))clean.mateClass=source.mateClass;
    return clean
+ }
+ // 旧剧情任务已经拿掉。做到一半、奖励还没到手的几项各补一份，进图时发一次。
+ function unpaid(old){
+   const own=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},done=own(old.extras);
+   return (old.part>0?1:0)+Object.entries(own(old.flags)).filter(([k,n])=>/^huntB?\d$/.test(k)&&n>0&&!done[k]).length+
+     Object.entries(own(old.wild)).filter(([k,w])=>w?.i>0&&!done[k]).length
+ }
+ function settle(){
+   const n=state.due;if(!n)return;
+   delete state.due;
+   const a=gainXp(CH,mobXp(CH.lv,CH.lv)*5*n);
+   CH.gold+=40*n;CH.pot=Math.min(POT_MAX,CH.pot+n);G.player.pot=CH.pot;
+   if(a.up)onLevelUp();
+   toast('旧任务补发 '+n+' 份奖励');feed('旧任务补给'+(a.v?'　经验 +'+num(a.v):'')+'　金币 +'+40*n,'#ffd766');save()
  }
  function promote(){
    const ally=G.ql.ally;
@@ -133036,19 +133066,15 @@ const QL=(()=>{
  }
  function spawnField(g){
    g.spawns=[];g.npcs=[];if(g.ql.sub){QTide.spawn(g);return}
-   function put(mob,lv,pt,id){
+   function put(mob,lv,pt,id,camp){
      const si=g.spawns.length,pack=si+1;
-     g.spawns.push({mob,lv,x:pt.x,y:pt.y,pack,id});
+     g.spawns.push({mob,lv,x:pt.x,y:pt.y,pack,id,camp});
      const left=Math.min(240,((state.eliteNext?.[mob]||0)-Date.now())/1000);
      if(left>0&&MOB[mob].elite){g.respawn.push({i:si,t:left});return}
      const m=mkMob(g,mob,lv,pt.x,pt.y,{spawnI:si,pack,dmgK:FIELD_DMG});m.face=pt.x>QPts[id].x?PI:0;
      m.aggro=Math.min(m.aggro,m.elite?123:100);
    }
-   for(const [id,ns]of Object.entries(QPacks)){
-     if((id==='sub')!==g.ql.sub)continue;
-     for(const [mob,lv,x,y] of ns)put(mob,lv,smooth(id,x,y),id)
-   }
-   if(g.ql.sub)return;
+   QPosts.camps(put);
    const rand=mkRng(62118);
    for(const [id,folk]of Object.entries(QFolk)){
      for(let j=0;j<folk.length;j++){
@@ -133057,11 +133083,12 @@ const QL=(()=>{
          L:mkLook(cl,r,FAC.star.races.includes(r)?'star':'seal',0),mark:''})
      }
    }
-   // 走廊只设稀疏的小群，避开村庄和交互点。
+   QPosts.people(g);
+   // 走廊只设稀疏的小群，避开村庄、怪窝和发任务的人。
    for(let j=0;j<45;j++){
      const x=(rand()-.5)*(QW-770),y=(rand()-.5)*(QH-820);
      const p=QNear(x,y); if(near({x,y},p)<678||!QGeo.free(x,y)||['bridge','seal','star','village'].includes(p.id))continue;
-     if(g.spawns.some(a=>near(a,{x,y})<340))continue;
+     if(QPosts.crowded(x,y)||g.spawns.some(a=>near(a,{x,y})<340))continue;
      const k=QGeo.water(x,y),ls=k?['ranyi','luoyu','heluo','lingyu']:y< -1400?['changshe','xuanshe','lei']:['guanguan','xianyang','lushu'];
      put(ls[Math.floor(rand()*ls.length)],p.lv,{x,y},p.id)
    }
@@ -133069,6 +133096,7 @@ const QL=(()=>{
  function setup(id,at){
    if(!CH||CH!==owner)return;
    if(!Object.hasOwn(QPts,id))id='bridge';
+   if(G?.ql&&!G.ridge)state.mode=khMode(G);      // 刚切过的战斗模式，换地方以后照旧
    const depth=id==='sub';const p=at&&QGeo.free(at.x,at.y,depth)?at:spawn(id);
    if(G?.pine)South.leave();
    resetPlay();CH.zone='marsh';
@@ -133078,9 +133106,8 @@ const QL=(()=>{
    g.pull=true;g.bar=CH.bar;
    g.camp=[g.ql.safe.x,g.ql.safe.y-70];
    mkHero(g,charStats(CH),p.x,p.y,true);g.player.face=0;
-   party(g);spawnField(g);QWild.spawn(g);QStory.spawn(g);khMountSync(g,CH);g.ev.length=0;
+   party(g);spawnField(g);if(!depth)QMates.spawn(g);khMountSync(g,CH);g.ev.length=0;
    SCENE.kind='room';SCENE.key='qinglan';SCENE.props=[];SCENE.g={};SCENE.tint=null;
-   const a=QPts.gate;
    SCENE.lim=depth?QDeep.lim:{x0:-QW/2,x1:QW/2,y0:-QH/2,y1:QH/2};
    CAM.x=p.x;CAM.y=p.y-16;VIEW.z=.85;HUD.joyTip=0;HUD.mapBig=false;
    khBeginControls();hudLayout();uiShow('');g.khBasic=state.mode!==0;
@@ -133104,9 +133131,9 @@ const QL=(()=>{
      if(opening){
        if(G?.ridge)Ridge.QL.leave();
        owner=ch;state=restore(ch);
-       if(state.part&&!QStory.current())state.part=0
      }
      setup(id,at);
+     if(opening)settle();
      if(dive)G.ql.dive=true;
      return true
    }catch(e){
@@ -133187,7 +133214,7 @@ const QL=(()=>{
    }
    return true
  }
- function down(g){cancel();g.ql.fighting='';g.camp=[g.ql.safe.x,g.ql.safe.y-70]}
+ function down(g){cancel();g.ql.pick=null;g.camp=[g.ql.safe.x,g.ql.safe.y-70]}
  function begin(g){
   if(g.auto&&Math.hypot(g.input.mx,g.input.my)>.05)autoAnchor();
   if(g.ql.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target||g.input.cycle))cancel()
@@ -133197,7 +133224,7 @@ const QL=(()=>{
    if(!r||!p.alive||p.dash||p.stun>0)return;
    if(g.units.some(e=>e.team===1&&e.combat&&e.alive&&!e.reset)){q.lastCheck=g.t;return}
    while(r.length&&near(p,r[0])<6)r.shift();
-   if(!r.length){cancel();toast('已到达');return}
+   if(!r.length)return arrive();
    if(g.t-q.lastCheck>.52){
     if(q.old&&near(p,q.old)<5){
      if(++q.stuck>3){cancel();toast('此处受阻，可改用摇杆');return}
@@ -133208,22 +133235,32 @@ const QL=(()=>{
    if(!q.road?.length){cancel();return}
    const aim=q.road[0],dd=near(p,aim);
    if(!dd){q.road.shift();return}
-   if(q.road.length===1&&q.stepOff&&dd<q.stepOff&&QGeo.clear(p.x,p.y,aim.x,aim.y,q.sub)){cancel();p.mx=p.my=0;status();return}p.mx=(aim.x-p.x)/dd;p.my=(aim.y-p.y)/dd;p.chase=null
+   if(q.road.length===1&&q.stepOff&&dd<q.stepOff&&QGeo.clear(p.x,p.y,aim.x,aim.y,q.sub)){p.mx=p.my=0;return arrive()}
+   p.mx=(aim.x-p.x)/dd;p.my=(aim.y-p.y)/dd;p.chase=null
  }
- function cancel(){if(G?.ql){if(G.auto&&G.ql.road)autoAnchor();G.ql.road=null;G.ql.old=null;G.ql.stuck=0;G.ql.dest=null;G.ql.routeLabel=null}}
- function nav(to,label,stop=34){
-   if(!G.player.alive)return;
+ // 走到了。带着后话的接着做，自己点的地方报一声。
+ function arrive(){
+   const q=G.ql,then=q.then,own=then===undefined;
+   cancel();status();
+   if(own)toast('已到达');else then?.()
+ }
+ function cancel(){if(G?.ql){if(G.auto&&G.ql.road)autoAnchor();G.ql.road=null;G.ql.then=undefined;G.ql.led=false;G.ql.old=null;G.ql.stuck=0;G.ql.dest=null;G.ql.routeLabel=null}}
+ // then 不写就是玩家自己点的地方。任务带路时传到了以后要做的事，没有就传 null。
+ function nav(to,label,stop=34,then){
+   if(!G.player.alive)return false;
    const p=G.player,q=current(),dest=QGeo.snap(to.x,to.y,q.sub);
-   cancel();if(near(p,dest)<20){toast('已在附近');return}
+   cancel();if(near(p,dest)<(then===undefined?20:5)){if(then===undefined)toast('已在附近');else then?.();return true}
    const r=QGeo.path(p.x,p.y,dest.x,dest.y,q.sub);
-   if(!r?.length){toast('前方受阻，请换个落点');return}
+   if(!r?.length){if(then===undefined)toast('前方受阻，请换个落点');return false}
    q.road=r;q.dest=dest;
-   q.stepOff=stop;q.routeLabel=label||'标记点';q.lastCheck=G.t;hud();toast('前往'+q.routeLabel+' · 推摇杆取消')
+   q.stepOff=stop;q.routeLabel=label||'标记点';q.lastCheck=G.t;q.then=then;q.led=then!==undefined;hud();
+   if(!q.led)toast('前往'+q.routeLabel+' · 推摇杆取消');
+   return true
  }
  function tick(g){
    state.clock+=TICK;
    if(g.ql.sub)QTide.tick(g);
-   QWild.tick(g);QStory.tick(g);
+   QPosts.tick(g);
    const p=g.player,q=g.ql;
    if(!p.alive)return;
    if(q.ally&&!q.ally.alive&&g.calm>4){let u=q.ally;u.x=u.px=p.x;u.y=u.py=p.y;u.hp=u.hpMax;u.alive=true;u.buffs=[];u.act=''}
@@ -133250,17 +133287,17 @@ const QL=(()=>{
      (state.eliteNext||(state.eliteNext={}))[e.mob]=Date.now()+240000;
      for(const r of g.respawn)if(g.spawns[r.i]?.mob===e.mob)r.t=240;
    }
-   QWild.events(g);QStory.events(g);
+   QPosts.events(g);
    if(g.ql.ally&&g.ev.some(e=>e.k==='respawn')){
      const u=g.ql.ally;u.x=u.px=g.player.x;u.y=u.py=g.player.y
    }
  }
- function hud(){if(current())QStory.hud()}
- function status(){if(current())QStory.status()}
- function guide(){if(current())QStory.guide()}
+ function hud(){if(current())QPosts.hud()}
+ function status(){if(current())QPosts.status()}
+ function guide(){if(current())QPosts.go()}
  function floor(c){
    if(sub())QTide.floor(c,G);
-   QWild.floor(c,G);QStory.floor(c,G)
+   QDive.floor(c,G);QPosts.floor(c,G)
  }
  function mini(c,m){
    const {x,y,w,h}=m, p=G.player,cx=x+w*.5,cy=y+h*.4;
@@ -133282,74 +133319,39 @@ const QL=(()=>{
    if(khMiniOn('me')){c.beginPath();c.arc(cx,cy,4,0,PI*2);c.fillStyle='#29fbea';c.fill();c.strokeStyle='#102324';c.stroke()}
    txt(c,sub()?QDeep.names[QDeep.at(p.x,p.y)]:QPts[current().id].n,cx,y+h-8,'600 12px '+FONT,'#fff0cd','center',1.5);c.restore()
  }
- function waterbtn(){const b=HUD.basic;return{x:b.x,y:b.y+b.h+8,w:b.w,h:34}}
  function show(c){
    if(current().dive&&G.t<.64){
      c.save();const r=G.t/.64;c.globalAlpha=(1-r)*.82;c.fillStyle='#064251';c.fillRect(0,0,LW,LH);c.lineWidth=1.5;c.strokeStyle='#89d9d8';
      for(let i=1;i<38;i++){c.beginPath();c.arc((i*179)%LW,(i*121)%LH-r*112,2+i%6,0,2*Math.PI);c.stroke()}c.restore()
    }
-   QWild.show(c,G);QStory.show(c,G);if(sub())QTide.show(c,G);
-   const b=waterbtn();c.save();
-   if(!state.main&&!state.part&&current().id==='bridge'&&!current().road&&G.t<12&&!HUD.ctxOn){
-    const x=LW-SAFE.r-8;
-    txt(c,'点任务可自动寻路',x,HUD.map.y+HUD.map.h+48,'600 11px '+FONT,'#9ff6e4','right',3)
-   }rr(c,b.x,b.y,b.w,b.h,5);c.fillStyle='#092527dc';c.fill();c.strokeStyle='#bcab7b';c.lineWidth=1;c.stroke();txt(c,'青岚行记',b.x+b.w/2,b.y+14.5,'600 13px '+FONTS,'#9fe9da','center',2);c.restore()
+   QDive.show(c,G);QPosts.show(c,G);if(sub())QTide.show(c,G);
+   // 头一回来：告诉他任务可以点。
+   if(CH.lv<11&&!KhPosts.state('qing',CH).i&&current().id==='bridge'&&!current().road&&G.t<12&&!HUD.ctxOn&&HUD.trackBox?.length)
+    txt(c,'点任务，自动走过去',LW-SAFE.r-8,HUD.trackBox.at(-1).y1+14,'600 11px '+FONT,'#9ff6e4','right',3)
  }
  function tap(e){
    if(busy)return true;
-   const p=toLog(e),m=HUD.map,inside=(b,r=0)=>p.x>=b.x-r&&p.x<=b.x+b.w+r&&p.y>=b.y-r&&p.y<=b.y+b.h+r;
-   let act=null;
-   // 右上角菜单交给原版 onDown 处理，沿用装备、背包和天赋提醒。
-   if(inside(m,6))return false;
-   if(inside(waterbtn(),2))act='journal';
-   else if(inside({x:LW-SAFE.r-167,y:m.y+m.h+5,w:166,h:(current().id==='bridge'?54:38)}))act='nav';
-   if(!act)return false;
-   e.preventDefault();if(act==='nav')guide();else panel(act);return true
+   const p=toLog(e),m=HUD.map;
+   // 小地图和右上角菜单交给原版 onDown 处理，沿用装备、背包和天赋提醒。
+   if(p.x>=m.x-6&&p.x<=m.x+m.w+6&&p.y>=m.y-6&&p.y<=m.y+m.h+6)return false;
+   if(!QPosts.tap(p))return false;
+   e.preventDefault();return true
  }
  function release(){}
  function close(){if(SCREEN==='region')return RegionAtlas.close();PAUSED=false;uiShow('');LAST=performance.now();ACC=0;status()}
- // 复用角色面板任务页的卷轴、卡片与追踪按钮。只显示本角色本章的可玩目标。
- function questList(){
-   const now=QStory.current(),stage=Math.min(4,Math.floor(state.main/4));
-   const more=QStory.more().filter(q=>!q.done).sort((a,b)=>
-     Number(b.key===state.track)-Number(a.key===state.track)||Math.abs(a.chapter-stage)-Math.abs(b.chapter-stage));
-   const prompt=!state.track&&QStory.target();
-   const main=now?{...now,key:'',kind:'主线',n:QStory.names[state.main],desc:prompt?.level?prompt.label:now.label}:null;
-   if(main)more.splice(state.track&&more[0]?.key===state.track?1:0,0,main);
-   return more
- }
+ // 任务页：据点进度，底下一排是可去可不去的。
  function questHTML(){
-   const cards=questList().map((q,i)=>{
-     const deep=q.area==='sub',where=deep?QDeep.names[q.room]:QPts[q.area].n;
-     const file=deep&&q.room!==2?'deep/'+q.room:q.area;
-     const label=q.key===state.track?'追踪中':q.key?(10+2*q.chapter)+' 级':(state.main+1)+' / 20';
-     return '<button class="qc'+(i===0?' on':'')+'" data-qing-key="'+esc(q.key)+'">'+
-       '<img class="pinePlace" loading="lazy" alt="" src="'+ChapterArt.url('art/'+file+'.webp')+'"><b>'+esc(q.n)+'</b>'+
-       '<span class="ktWhere">'+esc(where)+'</span><span class="ktWhat">'+esc(q.desc)+'</span><div class="pb"><u>'+q.kind+' · '+label+'</u></div></button>'
-   }).join('');
-   const links=[['journal','行记'],['tasks','支线'],['mates','同伴'],['water','潜水'],['map',sub()?'水下地图':'区域地图'],['world','世界地图']];
-   return '<div class="qcs scroll pineQuests">'+(cards||'<p class="gold">第十三盏灯 · 青岚泽的故事已全部完成</p>')+'</div>'+
-     '<div id="idet" class="pinePlan"><div class="tx"></div><button id="qingFollow" class="btn" '+(!cards||QTide.active(G)?'disabled':'')+'>追踪前往</button></div>'+
-     '<div class="pineLinks">'+links.map(([id,n])=>'<button class="btn" data-qing-tab="'+id+'">'+n+'</button>').join('')+'</div>'
+   const links=[['water','潜水'],['mates','同伴'],['map',sub()?'水下地图':'区域地图'],['world','世界地图']];
+   if(CH.lv>=18&&!sub())links.unshift(['xiong','凶水泽']);
+   return KhPosts.pageHTML('qing',CH)+'<div class="pineLinks">'+links.map(([id,n])=>'<button class="btn" data-qing-tab="'+id+'">'+n+'</button>').join('')+'</div>'
  }
  function bindQuest(B){
-   const rows=questList(),cards=[...B.querySelectorAll('[data-qing-key]')];
-   const go=B.querySelector('#qingFollow'),detail=B.querySelector('.pinePlan .tx');
-   let selected;
-   function select(b){
-     selected=rows.find(q=>q.key===b.dataset.qingKey);
-     if(!selected)return;
-     for(const item of cards)item.classList.toggle('on',item===b);
-     detail.textContent=selected.n+'　·　'+selected.desc
-   }
-   for(const b of cards)b.onclick=()=>{sfx('click');select(b)};
-   if(cards.length)select(cards[0]);
-   if(go)go.onclick=()=>{if(!selected||!current()||QTide.active(G))return;closeMenu();QStory.track(selected.key)};
+   KhPosts.bindPage(B,QPosts.host,closeMenu);
    for(const b of B.querySelectorAll('[data-qing-tab]'))b.onclick=()=>{
      if(!current())return;
      const tab=b.dataset.qingTab;
      closeMenu();
-     if(tab==='world')WorldAtlas.open();else panel(tab)
+     if(tab==='world')WorldAtlas.open();else if(tab==='xiong')QPosts.door();else panel(tab)
    }
  }
  function panel(tab,id=current().id){
@@ -133358,12 +133360,9 @@ const QL=(()=>{
    PAUSED=true;uiShow('ql');khKeepRolling(close);QPanel(tab,id,state,(action,v)=>{
      if(busy)return;
      if(action==='tab'){panel(v);return}
-     if(action==='filter'){panel('tasks',v);return}
-     if(action==='log'){panel('journal',v);return}
      if(action==='close'){close();return}
      if(action==='world'){close();WorldAtlas.open();return}
-     if(action==='track'){close();QStory.track(v);return}
-     if(action==='retreat'){close();QStory.withdraw();return}
+     if(action==='retreat'){close();QDive.withdraw();return}
      if(locked()){toast('战斗结束后可用');return}
      if(action==='mate'){
        if(v&&!['warrior','priest','hunter'].includes(v))return;
@@ -133371,9 +133370,8 @@ const QL=(()=>{
        setup(current().id,{x:G.player.x,y:G.player.y});panel('mates');return
      }
      close();
-     if(action==='xiong'){QStory.dungeon();return}
-     if(action==='well'){QStory.well(Number(v));return}
-     if(action==='rise'){QStory.rise();return}
+     if(action==='well'){QDive.well(Number(v));return}
+     if(action==='rise'){QDive.rise();return}
    })
  }
  return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateName:k=>heroNames[k]}
@@ -133382,8 +133380,8 @@ const QL=(()=>{
 ;
 // 表层与水下共用区域图操作，按本层地形生成地标、导航与传送选项。
 function qRegion(g){
- const q=g.ql,s=QL.state,sub=q.sub,room=sub?QStory.room():-1;
- const here=sub?room:q.id,mark=QStory.target(),goal=mark&&!(sub&&mark.transfer)?mark.pt:null;
+ const q=g.ql,s=QL.state,sub=q.sub,room=sub?QDive.room():-1;
+ const here=sub?room:q.id,mark=QPosts.aimAt(),goal=mark?.pt||null;
  const lim=sub?QDeep.lim:{x0:-QW/2,y0:-QH/2,x1:QW/2,y1:QH/2};
  const sites=sub?QDeep.names.map((n,i)=>({...QDeep.point(i),n,id:i,seen:s.depths[i]})):
    QAll.map(p=>({...p,seen:s.visits[p.id]}));
@@ -133392,14 +133390,13 @@ function qRegion(g){
    a.go=()=>QL.nav(sub?QDeep.point(a.id):QL.spawn(a.id),a.n,sub?30:34);
    if(a.seen&&!a.current){
      a.fastName=sub?'灯井':'传送';
-     a.fast=()=>sub?QStory.well(a.id):QL.jump(a.id)
+     a.fast=()=>sub?QDive.well(a.id):QL.jump(a.id)
    }
    if(!sub&&a.id==='altar'&&CH.lv>=18&&a.current){
-     a.fastName='副本';a.fast=()=>QStory.dungeon()
+     a.fastName='副本';a.fast=()=>QPosts.door()
    }
  }
- const extra=[];
- if(sub)extra.push({id:'rise',n:'浮出 · '+QStory.wells[room],icon:'↑',go:()=>QStory.rise()});
+ const extra=sub?[{id:'rise',n:'浮出 · '+QDive.wells[room],icon:'↑',go:()=>QDive.rise()}]:QPosts.pins();
  const terrain=sub?QDeep.atlas():QLand.miniature(false);
  return {
    title:sub?'青岚泽 · 水下':'青岚泽 · 水面',me:g.player,lim,sites,extra,
@@ -133417,19 +133414,13 @@ function qRegion(g){
 
 ;
 function QPanel(tab,id,s,go){
- const el=$('#s-ql'),book=QStory,sub=G.ql.sub,blocked=QL.locked();
+ const el=$('#s-ql'),sub=G.ql.sub,blocked=QL.locked();
  const btn=(op,v,txt,cl='',disabled=false)=>'<button class="'+cl+'" data-action="'+op+'" data-v="'+v+'" '+(disabled?'disabled':'')+'>'+txt+'</button>';
- const group=[['journal','行记'],['tasks','支线'],['mates','同伴'],['water','潜水'],['map','区域地图']];
+ const group=[['water','潜水'],['mates','同伴'],['map','区域地图']];
  const bar='<header><strong>青岚泽</strong>'+group.map(([k,n])=>btn('tab',k,n,k===tab?'chosen':'')).join('')+btn('world','','世界地图','qworld')+'<span></span>'+(blocked?btn('retreat','','撤回','danger'):'')+btn('close','','返回')+'</header>';
- const stage=Math.min(4,Math.floor(s.main/4)), lights=Object.keys(s.depths).length;
- const temp=['第一章','第二章','第三章','第四章','第五章'];
- const at=book.current(),here=sub?QDeep.names[book.room()]:QPts[G.ql.id].n;
- const deepArt=i=>ChapterArt.url('art/'+(i===2?'sub':'deep/'+i)+'.webp');
+ const here=sub?QDeep.names[QDive.room()]:QPts[G.ql.id].n;
  let page='';
- if(tab==='water'){
-   const desc=['沿绳索救人','沉船与家书','双环门与旧街','追逐钟影','护送掌灯人','闸下决战'];
-   page='<div class="qwater">'+QDeep.names.map((n,i)=>btn('well',i,'<img src="'+deepArt(i)+'"><span><small>'+(s.depths[i]?'◆ 灯井已亮':sub?'沿水路游去':'前往潜口')+'</small><strong>'+n+'</strong>'+desc[i]+'</span>','qdeep '+(sub&&book.room()===i?'focus':''),blocked)).join('')+'</div><footer>'+btn('rise','',sub?'浮出 · '+book.wells[book.room()]:'水面探索中','wet',!sub||blocked)+'　灯井 '+lights+' / 6　·　'+(blocked?'交战中可撤回，当前战斗会重置':'已点亮的灯井可以直达')+'</footer>'
- }else if(tab==='mates'){
+ if(tab==='mates'){
    const ally=s.mates?s.mateClass||(['warrior','paladin'].includes(CH.cls)?'hunter':'warrior'):'';
    const crew=[['','独行','独自探索'],['warrior','战士','近战牵制'],['hunter','猎人','远程射击'],['priest','牧师','治疗支援']];
    const hereWith=ally?QL.mateName(ally)+' · '+QClasses[ally]+' 同行中':'独行中';
@@ -133438,20 +133429,10 @@ function QPanel(tab,id,s,go){
      const body=k?k+'|'+(CH.fac==='seal'?'human':'zhong')+'|'+CH.fac+'|b'+CH.lv+':'+name:CH.cls+'|'+CH.race+'|'+CH.fac+'|me';
      return btn('mate',k,cvs('data-look="'+body+'"',98,114)+'<strong>'+esc(name)+'</strong><small>'+n+' · '+role+'</small><span>'+(selected?'已选择':k?'邀请同行':'独自出发')+'</span>','qmate'+(selected?' selected':''),blocked||selected)
    }).join('')+'</div><footer>'+esc(here)+'　·　'+hereWith+'　·　'+(blocked?'脱战后可更换同伴':'青岚泽可邀请一名同伴协助战斗')+'</footer>'
- }else if(tab==='tasks'){
-   const cats=['支线','事件','精英','秘藏'],all=book.more(),key=cats.includes(id)?id:all.find(a=>a.key===s.track)?.kind||'支线';
-   const items=all.filter(a=>a.kind===key).sort((a,b)=>Number(a.done)-Number(b.done)||Number(b.key===s.track)-Number(a.key===s.track)||Math.abs(stage-a.chapter)-Math.abs(stage-b.chapter));
-   page='<div class="qtabrow">'+cats.map(k=>btn('filter',k,k+'　'+all.filter(a=>a.kind===k&&a.done).length+'/'+all.filter(a=>a.kind===k).length,k===key?'wet':'')).join('')+'</div><div class="qitems scroll">'+items.map(it=>{
-    const where=it.area==='sub'?QDeep.names[it.room]:QPts[it.area].n;
-    return '<section class="'+(it.done?'finished':'')+'"><div><b>'+it.n+'</b>　<small>'+where+' · '+(10+2*it.chapter)+' 级起</small><p>'+esc(it.desc)+'</p></div>'+(it.done?'<span>已完成</span>':btn('track',it.key,s.track===it.key?'继续':'追踪',s.track===it.key?'chosen':'wet',!!QTide.active(G)))+'</section>'
-   }).join('')+'</div><footer>'+(s.track?btn('track','','回到主线','chosen',!!QTide.active(G)):'')+'　'+(key==='秘藏'?'集齐六件旧物后，回听雨村领取随身船灯。':'每章前两项见闻奖励经验，狩猎无需先接取。')+'</footer>'
  }else{
-   const i=/^[0-4]$/.test(id)?Number(id):stage,active=i===stage,thumb=['reed','shoal','sub','bamboo','altar'][i];
-   const subtask=book.more().find(a=>s.track===a.key),t=book.target();
-   const task=active?(t?(subtask?subtask.n+' · ':'')+t.label:'小满已平安回家'):i<stage?'这一章的灯已点亮':'随主线推进，寻找下一盏灯';
-   const line=book.names.slice(i*4,i*4+4).map((n,j)=>'<li class="'+(i*4+j<s.main?'ok':i*4+j===s.main?'now':'')+'"><span>'+((i*4+j)<s.main?'✓':('0'+(i*4+j+1)).slice(-2))+'</span>'+n+'</li>').join('');
-   const time=Math.floor(s.clock/60);
-   page='<div class="qjournal"><div class="qstorycover" style="background-image:linear-gradient(0deg,#041d24 0%,#07272ed9 34%,#06191830 78%),url('+ChapterArt.url('art/'+thumb+'.webp')+')"><small>青岚泽　 /　'+CH.lv+' 级　 ·　'+here+'</small><div><small>'+s.main+' / 20　主线　　'+lights+' / 6　灯井</small><h2>第十三盏灯</h2><p>'+ (s.main===20?'湖面上，每盏灯都有了回音。':'十二个人都上岸了，谁还在水下求救？')+'</p></div></div><div class="qjournalbody"><nav>'+temp.map((n,j)=>btn('log',j,n,i===j?'chosen':'')).join('')+'</nav><div><h2>'+book.chapters[i]+'</h2><ol>'+line+'</ol></div><div><p><b>'+esc(task)+'</b></p><div class="qroute">'+(active&&at?btn('track','','追踪主线','chosen',!!QTide.active(G)):btn('log',stage,'当前进度','chosen'))+btn('tab','tasks','探索见闻','wet')+(sub?btn('rise','','上浮','',blocked):CH.lv>=18?btn('xiong','','凶水泽','',blocked):'')+'</div></div></div></div><footer>'+ (CH.lv>=20?'打开世界地图可前往幽都山':num(CH.xp)+' / '+num(xpNeed(CH.lv))+' 经验')+'　 ·　野外 '+time+' 分钟　 ·　选做奖励 '+s.xpSlots.filter(Boolean).length+' / 10</footer>'
+   const art=i=>ChapterArt.url('art/'+(i===2?'sub':'deep/'+i)+'.webp'),room=sub?QDive.room():-1;
+   page='<div class="qwater">'+QDeep.names.map((n,i)=>btn('well',i,'<img src="'+art(i)+'"><span><small>'+(s.depths[i]?'◆ 去过，可直达':sub?'沿水路游去':'从'+QPts[QDive.doors[i][0]].n+'一带下水')+'</small><strong>'+n+'</strong>'+QDive.note(i)+'</span>','qdeep '+(room===i?'focus':''),blocked)).join('')+'</div><footer>'+
+     (sub?btn('rise','','浮出 · '+QDive.wells[room],'wet',blocked):'')+'　'+(blocked?'交战中可撤回，眼前这只要重新打':'想去就去，头一回有小礼。六件旧物集齐，去听雨村挂一盏船灯')+'</footer>'
  }
  el.innerHTML=bar+page;
  el.onclick=e=>{const d=e.target.closest('[data-action]')?.dataset;if(d)go(d.action,d.v)};
