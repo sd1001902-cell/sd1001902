@@ -1,5 +1,5 @@
 {
-"title": "全面测试 level2-cloud2,level2-gate,field3-c4",
+"title": "全面测试 text-e2,level2-ev1,perf-p1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,120 +8,172 @@
 },
 "tasks": [
 {
-"name": "level2-cloud2__a",
+"name": "text-e2__track",
 "kind": "py",
-"file": "level2-cloud2/cloud.py",
+"file": "text-e2/te.py",
 "args": [
-"a"
+"track"
 ],
-"sec": 260,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "level2-cloud2"
+"KH_JOB": "text-e2"
 }
 },
 {
-"name": "level2-cloud2__b",
+"name": "level2-ev1__rock",
 "kind": "py",
-"file": "level2-cloud2/cloud.py",
-"args": [
-"b"
-],
-"sec": 260,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-cloud2"
-}
-},
-{
-"name": "level2-gate__g-ruins",
-"kind": "py",
-"file": "level2-gate/gate.py",
-"args": [
-"ruins"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-gate"
-}
-},
-{
-"name": "level2-gate__g-xiong",
-"kind": "py",
-"file": "level2-gate/gate.py",
-"args": [
-"xiong"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-gate"
-}
-},
-{
-"name": "level2-gate__g-xuangong",
-"kind": "py",
-"file": "level2-gate/gate.py",
-"args": [
-"xuangong"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-gate"
-}
-},
-{
-"name": "level2-gate__g-liubo",
-"kind": "py",
-"file": "level2-gate/gate.py",
-"args": [
-"liubo"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-gate"
-}
-},
-{
-"name": "level2-gate__g-tiangui",
-"kind": "py",
-"file": "level2-gate/gate.py",
-"args": [
-"tiangui"
-],
-"sec": 90,
-"ver": "n",
-"env": {
-"KH_JOB": "level2-gate"
-}
-},
-{
-"name": "field3-c4__rock",
-"kind": "py",
-"file": "field3-c4/chk3.py",
+"file": "level2-ev1/ev1.py",
 "args": [
 "rock"
 ],
-"sec": 40,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-c4"
+"KH_JOB": "level2-ev1"
 }
 },
 {
-"name": "field3-c4__fade",
+"name": "level2-ev1__rescue",
 "kind": "py",
-"file": "field3-c4/chk3.py",
+"file": "level2-ev1/ev1.py",
 "args": [
-"fade"
+"rescue"
 ],
-"sec": 30,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-c4"
+"KH_JOB": "level2-ev1"
+}
+},
+{
+"name": "level2-ev1__herd",
+"kind": "py",
+"file": "level2-ev1/ev1.py",
+"args": [
+"herd"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev1"
+}
+},
+{
+"name": "level2-ev1__cloud",
+"kind": "py",
+"file": "level2-ev1/ev1.py",
+"args": [
+"cloud"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev1"
+}
+},
+{
+"name": "level2-ev1__misc",
+"kind": "py",
+"file": "level2-ev1/ev1.py",
+"args": [
+"misc"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev1"
+}
+},
+{
+"name": "level2-ev1__e-event",
+"kind": "py",
+"file": "level2-ev1/edge.py",
+"args": [
+"event"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev1"
+}
+},
+{
+"name": "level2-ev1__e-cap",
+"kind": "py",
+"file": "level2-ev1/edge.py",
+"args": [
+"cap"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev1"
+}
+},
+{
+"name": "level2-ev1__e-capw",
+"kind": "py",
+"file": "level2-ev1/edge.py",
+"args": [
+"capw"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev1"
+}
+},
+{
+"name": "level2-ev1__e-pages",
+"kind": "py",
+"file": "level2-ev1/edge.py",
+"args": [
+"pages"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-ev1"
+}
+},
+{
+"name": "perf-p1__p_0",
+"kind": "py",
+"file": "perf-p1/prof.py",
+"args": [
+"night4,night6"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-p1"
+}
+},
+{
+"name": "perf-p1__p_1",
+"kind": "py",
+"file": "perf-p1/prof.py",
+"args": [
+"tianqing7,youdu2"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-p1"
+}
+},
+{
+"name": "perf-p1__p_2",
+"kind": "py",
+"file": "perf-p1/prof.py",
+"args": [
+"ks_liubo,ks_xiong"
+],
+"sec": 75,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-p1"
 }
 }
 ]
