@@ -270,8 +270,10 @@ const QL=(()=>{
    if(!r.length)return arrive();
    if(g.t-q.lastCheck>.52){
     if(q.old&&near(p,q.old)<5){
-     if(++q.stuck>3){cancel();toast('此处受阻，可改用摇杆');return}
-     const end=r[r.length-1],np=QGeo.path(p.x,p.y,end.x,end.y,q.sub);if(np?.length)q.road=np
+     const end=r[r.length-1];
+     if(++q.stuck>6){cancel();toast('此处受阻，可改用摇杆');return}
+     // 原地蹭了两秒还没动，挪开一小步再走。
+     const np=q.stuck>3?escape(p,end,24):QGeo.path(p.x,p.y,end.x,end.y,q.sub);if(np?.length)q.road=np
     }else q.stuck=0;
     q.old={x:p.x,y:p.y};q.lastCheck=g.t
    }
@@ -286,12 +288,31 @@ const QL=(()=>{
    cancel();if(then)then();else toast('已到达');status()
  }
  function cancel(){if(G?.ridge){if(G.auto&&G.ridge.road)autoAnchor();G.ridge.road=null;G.ridge.old=null;G.ridge.stuck=0;G.ridge.dest=null;G.ridge.routeLabel=null;G.ridge.then=null}}
+ // 贴着岩壁的死角脚下接不上路网。从近到远找一处能走到目的地的落脚点，离得都不远（一两个身位）。
+ function wayOut(p,dest,from=4){
+   for(let r=from;r<170;r+=8)for(let i=0,n=8+(r>>3);i<n;i++){
+     const a=i*TAU/n,at={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r};
+     if(!QGeo.landing(at.x,at.y))continue;
+     const road=QGeo.path(at.x,at.y,dest.x,dest.y);
+     if(road.length)return {at,road}
+   }
+   return null
+ }
+ // 走得过去就先走这一小步，隔着石角过不去就直接挪到那边。
+ function escape(p,dest,from){
+   const out=wayOut(p,dest,from);
+   if(!out)return null;
+   if(from===undefined&&QGeo.clear(p.x,p.y,out.at.x,out.at.y))return [out.at,...out.road];
+   Object.assign(p,out.at,{px:out.at.x,py:out.at.y,mx:0,my:0});
+   return out.road
+ }
  // then：到了以后做什么。照任务走的都带着它，任务栏据此显示在赶路。
  function nav(to,label,stop=34,then=null){
    if(!G.player.alive)return false;
    const p=G.player,q=current(),dest=QGeo.snap(to.x,to.y,q.sub);
    cancel();if(near(p,dest)<20){if(then)then();else toast('已在附近');return true}
-   const r=QGeo.path(p.x,p.y,dest.x,dest.y,q.sub);
+   let r=QGeo.path(p.x,p.y,dest.x,dest.y,q.sub);
+   if(!r?.length)r=escape(p,dest);
    if(!r?.length){toast('前方受阻，请换个落点');return false}
    q.road=r;q.dest=dest;q.then=then;
    q.stepOff=stop;q.routeLabel=label||'标记点';q.lastCheck=G.t;hud();
