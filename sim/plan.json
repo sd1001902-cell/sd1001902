@@ -1,5 +1,5 @@
 {
-"title": "全面测试 field3-c3,raidmap-z2,field3-a1,field3-a2,field3-a3",
+"title": "全面测试 perf-lo,code-ios",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,253 +8,70 @@
 },
 "tasks": [
 {
-"name": "field3-c3__zm_youshan",
+"name": "perf-lo__lost0",
 "kind": "py",
-"file": "field3-c3/zmask.py",
+"file": "perf-lo/lost.py",
 "args": [
-"youshan"
+"bell,waste1"
 ],
-"sec": 35,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-c3"
+"KH_JOB": "perf-lo"
 }
 },
 {
-"name": "field3-c3__zm_zhuolu",
+"name": "perf-lo__lost1",
 "kind": "py",
-"file": "field3-c3/zmask.py",
+"file": "perf-lo/lost.py",
 "args": [
-"zhuolu"
+"m_bridge,ks_xiong"
 ],
-"sec": 35,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "field3-c3"
+"KH_JOB": "perf-lo"
 }
 },
 {
-"name": "raidmap-z2__near_youdu",
+"name": "perf-lo__lost2",
 "kind": "py",
-"file": "raidmap-z2/party.py",
+"file": "perf-lo/lost.py",
 "args": [
-"youdu",
-"near",
-"844",
-"390"
+"youdu1,night8"
 ],
-"sec": 60,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-z2"
+"KH_JOB": "perf-lo"
 }
 },
 {
-"name": "raidmap-z2__near_tianqing",
+"name": "code-ios__ios150",
 "kind": "py",
-"file": "raidmap-z2/party.py",
+"file": "code-ios/tour.py",
 "args": [
-"tianqing",
-"near",
-"844",
-"390"
+"compat",
+"{\"ios\": \"15.0\"}"
 ],
-"sec": 60,
+"sec": 300,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-z2"
+"KH_JOB": "code-ios"
 }
 },
 {
-"name": "raidmap-z2__near_night",
+"name": "code-ios__ios154",
 "kind": "py",
-"file": "raidmap-z2/party.py",
+"file": "code-ios/tour.py",
 "args": [
-"night",
-"near",
-"844",
-"390"
+"compat",
+"{\"ios\": \"15.4\"}"
 ],
-"sec": 60,
+"sec": 330,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-z2"
-}
-},
-{
-"name": "raidmap-z2__sm_tianqing",
-"kind": "py",
-"file": "raidmap-z2/party.py",
-"args": [
-"tianqing",
-"std",
-"667",
-"375"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z2"
-}
-},
-{
-"name": "raidmap-z2__heart",
-"kind": "py",
-"file": "raidmap-z2/late2.py",
-"args": [
-"heart"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z2"
-}
-},
-{
-"name": "raidmap-z2__coffin",
-"kind": "py",
-"file": "raidmap-z2/late2.py",
-"args": [
-"coffin"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "raidmap-z2"
-}
-},
-{
-"name": "field3-a1__grid",
-"kind": "py",
-"file": "field3-a1/cloudmap.py",
-"args": [
-"grid"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a1"
-}
-},
-{
-"name": "field3-a1__walk",
-"kind": "py",
-"file": "field3-a1/cloudmap.py",
-"args": [
-"walk"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a1"
-}
-},
-{
-"name": "field3-a1__yards",
-"kind": "py",
-"file": "field3-a1/cloudmap.py",
-"args": [
-"yards"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a1"
-}
-},
-{
-"name": "field3-a2__yards667",
-"kind": "py",
-"file": "field3-a2/cloudmap.py",
-"args": [
-"yards",
-667,
-375
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a2"
-}
-},
-{
-"name": "field3-a2__yards1180",
-"kind": "py",
-"file": "field3-a2/cloudmap.py",
-"args": [
-"yards",
-1180,
-820
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a2"
-}
-},
-{
-"name": "field3-a2__fly_pads",
-"kind": "py",
-"file": "field3-a2/fly.py",
-"args": [
-"pads"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a2"
-}
-},
-{
-"name": "field3-a3__fly_over",
-"kind": "py",
-"file": "field3-a3/fly.py",
-"args": [
-"over"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a3"
-}
-},
-{
-"name": "field3-a3__fly_edge",
-"kind": "py",
-"file": "field3-a3/fly.py",
-"args": [
-"edge"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a3"
-}
-},
-{
-"name": "field3-a3__fly_all",
-"kind": "py",
-"file": "field3-a3/fly.py",
-"args": [
-"all"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a3"
-}
-},
-{
-"name": "field3-a3__fly_move",
-"kind": "py",
-"file": "field3-a3/fly.py",
-"args": [
-"move"
-],
-"sec": 55,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-a3"
+"KH_JOB": "code-ios"
 }
 }
 ]
