@@ -1,6 +1,6 @@
 {
-"title": "全面测试 veteran-1b,perf-w4",
-"shards": 2,
+"title": "全面测试 level2-r1,ui1-k3,field1-w1",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,99 +8,165 @@
 },
 "tasks": [
 {
-"name": "veteran-1b__yd1",
+"name": "level2-r1__a",
 "kind": "py",
-"file": "veteran-1b/yd.py",
+"file": "level2-r1/cloud.py",
 "args": [
-"mage",
-"1",
-"T1",
-"youdu",
-"0",
-"frost",
+"a"
+],
+"sec": 230,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-r1"
+}
+},
+{
+"name": "level2-r1__b",
+"kind": "py",
+"file": "level2-r1/cloud.py",
+"args": [
+"b"
+],
+"sec": 230,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-r1"
+}
+},
+{
+"name": "level2-r1__herd",
+"kind": "py",
+"file": "level2-r1/ev1.py",
+"args": [
+"herd"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-r1"
+}
+},
+{
+"name": "level2-r1__event",
+"kind": "py",
+"file": "level2-r1/edge.py",
+"args": [
+"event"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-r1"
+}
+},
+{
+"name": "level2-r1__cap",
+"kind": "py",
+"file": "level2-r1/edge.py",
+"args": [
+"cap"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-r1"
+}
+},
+{
+"name": "level2-r1__capw",
+"kind": "py",
+"file": "level2-r1/edge.py",
+"args": [
+"capw"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "level2-r1"
+}
+},
+{
+"name": "ui1-k3__c_bag",
+"kind": "py",
+"file": "ui1-k3/crawl.py",
+"args": [
+"bag",
+"old",
+"844",
+"390",
 "2",
-"play",
-"hand"
+"2"
 ],
 "sec": 420,
 "env": {
-"LIM": "480",
-"KH_JOB": "veteran-1b"
+"KH_LIM": "560",
+"KH_JOB": "ui1-k3"
 },
 "ver": "n"
 },
 {
-"name": "veteran-1b__wipe1",
+"name": "ui1-k3__c_quest",
 "kind": "py",
-"file": "veteran-1b/yd.py",
+"file": "ui1-k3/crawl.py",
 "args": [
-"mage",
-"1",
-"T1",
-"youdu",
-"1",
-"frost",
-"1",
-"wipe",
-"hand"
+"quest",
+"old",
+"844",
+"390",
+"1"
 ],
-"sec": 300,
+"sec": 110,
 "env": {
-"LIM": "360",
-"KH_JOB": "veteran-1b"
+"KH_LIM": "220",
+"KH_JOB": "ui1-k3"
 },
 "ver": "n"
 },
 {
-"name": "veteran-1b__bg",
+"name": "ui1-k3__c_set",
 "kind": "py",
-"file": "veteran-1b/pvp.py",
+"file": "ui1-k3/crawl.py",
 "args": [
-"mage",
-"1",
-"T1",
-"frost",
-"bg",
+"set",
+"old",
+"844",
+"390",
 "1"
 ],
-"sec": 170,
-"ver": "n",
+"sec": 120,
 "env": {
-"KH_JOB": "veteran-1b"
-}
+"KH_LIM": "240",
+"KH_JOB": "ui1-k3"
+},
+"ver": "n"
 },
 {
-"name": "perf-w4__w_06",
+"name": "ui1-k3__c_setn",
 "kind": "py",
-"file": "perf-w4/draw.py",
+"file": "ui1-k3/crawl.py",
 "args": [
-"night4,night8",
-"s",
-"webkit",
+"set",
+"new",
+"844",
+"390",
 "1"
 ],
-"sec": 100,
-"webkit": true,
-"ver": "n",
+"sec": 110,
 "env": {
-"KH_JOB": "perf-w4"
-}
+"KH_LIM": "220",
+"KH_JOB": "ui1-k3"
+},
+"ver": "n"
 },
 {
-"name": "perf-w4__w_07",
+"name": "field1-w1__after",
 "kind": "py",
-"file": "perf-w4/draw.py",
-"args": [
-"arena,bg",
-"s",
-"webkit",
-"1"
-],
-"sec": 90,
-"webkit": true,
+"file": "field1-w1/after.py",
+"args": [],
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-w4"
+"KH_JOB": "field1-w1"
 }
 }
 ]
