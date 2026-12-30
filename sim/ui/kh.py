@@ -15,7 +15,7 @@ class Slot:
     async def get(self):
         if not os.environ.get('KH_LOCAL'):return
         while True:
-            for i in (0,1):
+            for i in ([int(os.environ['KH_SLOT'])] if os.environ.get('KH_SLOT') else (0,1)):
                 f=open('/tmp/kh_slot_%d'%i,'w')
                 try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);self.f=f;return
                 except OSError:f.close()
