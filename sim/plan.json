@@ -1,6 +1,6 @@
 {
-"title": "全面测试 save-u1,save-g,field3-chk",
-"shards": 2,
+"title": "全面测试 hero-4b,level1-h1",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,213 +8,153 @@
 },
 "tasks": [
 {
-"name": "save-u1__a844",
+"name": "hero-4b__water1",
 "kind": "py",
-"file": "save-u1/ui.py",
+"file": "hero-4b/i_wet.py",
 "args": [
-"844",
-"390",
-"a"
+"water",
+"warrior,mage",
+"T2"
 ],
-"sec": 70,
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "save-u1"
+"KH_JOB": "hero-4b"
 }
 },
 {
-"name": "save-u1__b844",
+"name": "hero-4b__water2",
 "kind": "py",
-"file": "save-u1/ui.py",
+"file": "hero-4b/i_wet.py",
 "args": [
-"844",
-"390",
-"b"
+"water",
+"rogue,mage+4",
+"T2"
 ],
-"sec": 50,
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "save-u1"
+"KH_JOB": "hero-4b"
 }
 },
 {
-"name": "save-u1__c844",
+"name": "hero-4b__dive1",
 "kind": "py",
-"file": "save-u1/ui.py",
+"file": "hero-4b/i_wet.py",
 "args": [
-"844",
-"390",
-"c"
+"dive",
+"warrior,hunter,priest",
+"T2"
 ],
-"sec": 80,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "save-u1"
+"KH_JOB": "hero-4b"
 }
 },
 {
-"name": "save-g__gall",
+"name": "hero-4b__dive2",
 "kind": "py",
-"file": "save-g/gift.py",
+"file": "hero-4b/i_wet.py",
 "args": [
-"all"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "save-g"
-}
-},
-{
-"name": "save-g__gedge",
-"kind": "py",
-"file": "save-g/gift.py",
-"args": [
-"edge"
+"dive",
+"mage+4,paladin+2",
+"T2"
 ],
 "sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "save-g"
+"KH_JOB": "hero-4b"
 }
 },
 {
-"name": "save-g__set",
+"name": "hero-4b__glide1",
 "kind": "py",
-"file": "save-g/setp.py",
-"args": [],
+"file": "hero-4b/i_wet.py",
+"args": [
+"glide",
+"mage,hunter,mage+4",
+"T2"
+],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-4b"
+}
+},
+{
+"name": "hero-4b__beast",
+"kind": "py",
+"file": "hero-4b/i_wet.py",
+"args": [
+"beast",
+"warrior",
+"T2"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "hero-4b"
+}
+},
+{
+"name": "hero-4b__npc1",
+"kind": "py",
+"file": "hero-4b/i_npc.py",
+"args": [
+"seal"
+],
 "sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "save-g"
+"KH_JOB": "hero-4b"
 }
 },
 {
-"name": "save-g__ibad",
+"name": "hero-4b__npc2",
 "kind": "py",
-"file": "save-g/imp.py",
+"file": "hero-4b/i_npc.py",
 "args": [
-"bad"
+"star"
 ],
-"sec": 80,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "save-g"
+"KH_JOB": "hero-4b"
 }
 },
 {
-"name": "save-g__iok",
+"name": "level1-h1__g0",
 "kind": "py",
-"file": "save-g/imp.py",
+"file": "level1-h1/rh.py",
 "args": [
-"ok"
+"list1.json",
+"0",
+"1",
+"2",
+"3"
 ],
-"sec": 70,
+"sec": 420,
 "ver": "n",
 "env": {
-"KH_JOB": "save-g"
+"KH_JOB": "level1-h1"
 }
 },
 {
-"name": "save-g__ixss",
+"name": "level1-h1__g1",
 "kind": "py",
-"file": "save-g/imp.py",
+"file": "level1-h1/rh.py",
 "args": [
-"xss"
+"list1.json",
+"4",
+"5",
+"6",
+"7"
 ],
-"sec": 90,
+"sec": 420,
 "ver": "n",
 "env": {
-"KH_JOB": "save-g"
-}
-},
-{
-"name": "save-g__xfer",
-"kind": "py",
-"file": "save-g/xfer.py",
-"args": [],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "save-g"
-}
-},
-{
-"name": "field3-chk__occl",
-"kind": "py",
-"file": "field3-chk/chk.py",
-"args": [
-"occl"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-chk"
-}
-},
-{
-"name": "field3-chk__animal",
-"kind": "py",
-"file": "field3-chk/chk.py",
-"args": [
-"animal"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-chk"
-}
-},
-{
-"name": "field3-chk__through",
-"kind": "py",
-"file": "field3-chk/chk.py",
-"args": [
-"through"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-chk"
-}
-},
-{
-"name": "field3-chk__survey",
-"kind": "py",
-"file": "field3-chk/chk.py",
-"args": [
-"survey"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-chk"
-}
-},
-{
-"name": "field3-chk__auto",
-"kind": "py",
-"file": "field3-chk/chk.py",
-"args": [
-"auto"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-chk"
-}
-},
-{
-"name": "field3-chk__padany",
-"kind": "py",
-"file": "field3-chk/chk.py",
-"args": [
-"padany"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-chk"
+"KH_JOB": "level1-h1"
 }
 }
 ]
