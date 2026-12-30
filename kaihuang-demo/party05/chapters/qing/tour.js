@@ -81,7 +81,7 @@ const QL=(()=>{
    }
  }
  // 竹林往北和黑水关一带的怪下手轻一点：远程职业一个人全自动也打得下来。按地点算，任务怪、路边怪、补出来的都一样，只动攻击，不动血量。精英照旧。
- const EASE={bamboo:.7,snake:.7,east:.7,pass:.65,bay:.65,pool:.65,altar:.65,fog:.65};
+ const EASE={bamboo:1};
  function ease(e){const k=EASE[QNear(e.hx,e.hy).id];if(k&&!e.elite)e.pow*=k}
  function spawnField(g){
    g.spawns=[];g.npcs=[];if(g.ql.sub){QTide.spawn(g);return}
