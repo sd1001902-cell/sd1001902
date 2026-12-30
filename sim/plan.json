@@ -1,6 +1,6 @@
 {
-"title": "全面测试 dungeon-4b,field1-p1b",
-"shards": 3,
+"title": "全面测试 field3-c3,raidmap-z2,field3-a1,field3-a2,field3-a3",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,178 +8,253 @@
 },
 "tasks": [
 {
-"name": "dungeon-4b__boss-ruins",
+"name": "field3-c3__zm_youshan",
 "kind": "py",
-"file": "dungeon-4b/scene.py",
+"file": "field3-c3/zmask.py",
 "args": [
-"boss",
-"ruins"
+"youshan"
 ],
-"sec": 140,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4b"
+"KH_JOB": "field3-c3"
 }
 },
 {
-"name": "dungeon-4b__boss-xiong",
+"name": "field3-c3__zm_zhuolu",
 "kind": "py",
-"file": "dungeon-4b/scene.py",
+"file": "field3-c3/zmask.py",
 "args": [
-"boss",
-"xiong"
+"zhuolu"
 ],
-"sec": 140,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4b"
+"KH_JOB": "field3-c3"
 }
 },
 {
-"name": "dungeon-4b__boss-xuangong",
+"name": "raidmap-z2__near_youdu",
 "kind": "py",
-"file": "dungeon-4b/scene.py",
+"file": "raidmap-z2/party.py",
 "args": [
-"boss",
-"xuangong"
+"youdu",
+"near",
+"844",
+"390"
 ],
-"sec": 140,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4b"
+"KH_JOB": "raidmap-z2"
 }
 },
 {
-"name": "dungeon-4b__boss-liubo",
+"name": "raidmap-z2__near_tianqing",
 "kind": "py",
-"file": "dungeon-4b/scene.py",
+"file": "raidmap-z2/party.py",
 "args": [
-"boss",
-"liubo"
+"tianqing",
+"near",
+"844",
+"390"
 ],
-"sec": 140,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4b"
+"KH_JOB": "raidmap-z2"
 }
 },
 {
-"name": "dungeon-4b__boss-tiangui",
+"name": "raidmap-z2__near_night",
 "kind": "py",
-"file": "dungeon-4b/scene.py",
+"file": "raidmap-z2/party.py",
 "args": [
-"boss",
-"tiangui"
+"night",
+"near",
+"844",
+"390"
 ],
-"sec": 140,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "dungeon-4b"
+"KH_JOB": "raidmap-z2"
 }
 },
 {
-"name": "field1-p1b__pine1",
+"name": "raidmap-z2__sm_tianqing",
 "kind": "py",
-"file": "field1-p1b/port.py",
+"file": "raidmap-z2/party.py",
 "args": [
-"pine",
-"1",
-"4"
+"tianqing",
+"std",
+"667",
+"375"
 ],
-"sec": 110,
+"sec": 55,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-p1b"
+"KH_JOB": "raidmap-z2"
 }
 },
 {
-"name": "field1-p1b__peach0",
+"name": "raidmap-z2__heart",
 "kind": "py",
-"file": "field1-p1b/port.py",
+"file": "raidmap-z2/late2.py",
 "args": [
-"peach",
-"0",
-"3"
+"heart"
 ],
-"sec": 110,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-p1b"
+"KH_JOB": "raidmap-z2"
 }
 },
 {
-"name": "field1-p1b__bell0",
+"name": "raidmap-z2__coffin",
 "kind": "py",
-"file": "field1-p1b/port.py",
+"file": "raidmap-z2/late2.py",
 "args": [
-"bell",
-"0",
-"4"
+"coffin"
 ],
-"sec": 110,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-p1b"
+"KH_JOB": "raidmap-z2"
 }
 },
 {
-"name": "field1-p1b__bell3",
+"name": "field3-a1__grid",
 "kind": "py",
-"file": "field1-p1b/port.py",
+"file": "field3-a1/cloudmap.py",
 "args": [
-"bell",
-"3",
-"4"
+"grid"
 ],
-"sec": 110,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-p1b"
+"KH_JOB": "field3-a1"
 }
 },
 {
-"name": "field1-p1b__sun2",
+"name": "field3-a1__walk",
 "kind": "py",
-"file": "field1-p1b/port.py",
+"file": "field3-a1/cloudmap.py",
 "args": [
-"sun",
-"2",
-"4"
+"walk"
 ],
-"sec": 110,
+"sec": 55,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-p1b"
+"KH_JOB": "field3-a1"
 }
 },
 {
-"name": "field1-p1b__waste1",
+"name": "field3-a1__yards",
 "kind": "py",
-"file": "field1-p1b/port.py",
+"file": "field3-a1/cloudmap.py",
 "args": [
-"waste",
-"1",
-"3"
+"yards"
 ],
-"sec": 110,
+"sec": 55,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-p1b"
+"KH_JOB": "field3-a1"
 }
 },
 {
-"name": "field1-p1b__hollowo1",
+"name": "field3-a2__yards667",
 "kind": "py",
-"file": "field1-p1b/port.py",
+"file": "field3-a2/cloudmap.py",
 "args": [
-"hollow+",
-"1",
-"3"
+"yards",
+667,
+375
 ],
-"sec": 110,
+"sec": 55,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-p1b"
+"KH_JOB": "field3-a2"
+}
+},
+{
+"name": "field3-a2__yards1180",
+"kind": "py",
+"file": "field3-a2/cloudmap.py",
+"args": [
+"yards",
+1180,
+820
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-a2"
+}
+},
+{
+"name": "field3-a2__fly_pads",
+"kind": "py",
+"file": "field3-a2/fly.py",
+"args": [
+"pads"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-a2"
+}
+},
+{
+"name": "field3-a3__fly_over",
+"kind": "py",
+"file": "field3-a3/fly.py",
+"args": [
+"over"
+],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-a3"
+}
+},
+{
+"name": "field3-a3__fly_edge",
+"kind": "py",
+"file": "field3-a3/fly.py",
+"args": [
+"edge"
+],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-a3"
+}
+},
+{
+"name": "field3-a3__fly_all",
+"kind": "py",
+"file": "field3-a3/fly.py",
+"args": [
+"all"
+],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-a3"
+}
+},
+{
+"name": "field3-a3__fly_move",
+"kind": "py",
+"file": "field3-a3/fly.py",
+"args": [
+"move"
+],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-a3"
 }
 }
 ]
