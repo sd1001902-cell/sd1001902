@@ -1,5 +1,5 @@
 {
-"title": "全面测试 ks-u6,pad-m2",
+"title": "全面测试 text-e1,level1-g1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,249 +8,212 @@
 },
 "tasks": [
 {
-"name": "ks-u6__map-ruins",
+"name": "text-e1__tal",
 "kind": "py",
-"file": "ks-u6/u3.py",
+"file": "text-e1/te.py",
 "args": [
-"map",
-"ruins"
+"tal"
 ],
-"sec": 45,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u6"
+"KH_JOB": "text-e1"
 }
 },
 {
-"name": "ks-u6__map-xiong",
+"name": "text-e1__skillkey",
 "kind": "py",
-"file": "ks-u6/u3.py",
+"file": "text-e1/te.py",
 "args": [
-"map",
-"xiong"
+"skillkey"
 ],
-"sec": 45,
+"sec": 25,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u6"
+"KH_JOB": "text-e1"
 }
 },
 {
-"name": "ks-u6__map-xuangong",
+"name": "text-e1__cloud",
 "kind": "py",
-"file": "ks-u6/u3.py",
+"file": "text-e1/te.py",
 "args": [
-"map",
-"xuangong"
+"cloud"
 ],
-"sec": 45,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u6"
+"KH_JOB": "text-e1"
 }
 },
 {
-"name": "ks-u6__map-liubo",
+"name": "text-e1__fly",
 "kind": "py",
-"file": "ks-u6/u3.py",
+"file": "text-e1/te.py",
 "args": [
-"map",
-"liubo"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u6"
-}
-},
-{
-"name": "ks-u6__map-tiangui",
-"kind": "py",
-"file": "ks-u6/u3.py",
-"args": [
-"map",
-"tiangui"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u6"
-}
-},
-{
-"name": "ks-u6__map667",
-"kind": "py",
-"file": "ks-u6/u3.py",
-"args": [
-"map",
-"tiangui",
-"667",
-"375"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u6"
-}
-},
-{
-"name": "ks-u6__ret1",
-"kind": "py",
-"file": "ks-u6/u3.py",
-"args": [
-"retreat",
-"xiong"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u6"
-}
-},
-{
-"name": "ks-u6__ret2",
-"kind": "py",
-"file": "ks-u6/u3.py",
-"args": [
-"retreat",
-"liubo"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u6"
-}
-},
-{
-"name": "ks-u6__meet844",
-"kind": "py",
-"file": "ks-u6/u3.py",
-"args": [
-"meet",
-"844",
-"390"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u6"
-}
-},
-{
-"name": "ks-u6__meet667",
-"kind": "py",
-"file": "ks-u6/u3.py",
-"args": [
-"meet",
-"667",
-"375"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u6"
-}
-},
-{
-"name": "ks-u6__entry",
-"kind": "py",
-"file": "ks-u6/u3.py",
-"args": [
-"entry"
+"fly"
 ],
 "sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u6"
+"KH_JOB": "text-e1"
 }
 },
 {
-"name": "ks-u6__empty",
+"name": "text-e1__book",
 "kind": "py",
-"file": "ks-u6/u3.py",
+"file": "text-e1/te.py",
 "args": [
-"empty"
+"book"
 ],
-"sec": 35,
+"sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u6"
+"KH_JOB": "text-e1"
 }
 },
 {
-"name": "pad-m2__rot",
+"name": "text-e1__night",
 "kind": "py",
-"file": "pad-m2/misc.py",
+"file": "text-e1/te.py",
 "args": [
-"1180",
-"820",
-"rot",
-"2",
-"k"
+"night"
 ],
-"sec": 90,
-"webkit": true,
-"limit": 1000,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-m2"
+"KH_JOB": "text-e1"
 }
 },
 {
-"name": "pad-m2__canv",
+"name": "text-e1__ks_ruins",
 "kind": "py",
-"file": "pad-m2/misc.py",
+"file": "text-e1/te.py",
 "args": [
-"1180",
-"820",
-"canv",
-"2",
-"c"
+"ks",
+"ruins",
+"5"
 ],
-"sec": 170,
-"webkit": true,
-"limit": 1000,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-m2"
+"KH_JOB": "text-e1"
 }
 },
 {
-"name": "pad-m2__blur",
+"name": "text-e1__ks_xiong",
 "kind": "py",
-"file": "pad-m2/misc.py",
+"file": "text-e1/te.py",
 "args": [
-"1180",
-"820",
-"blur",
-"2",
-"k"
+"ks",
+"xiong",
+"5"
 ],
-"sec": 90,
-"webkit": true,
-"limit": 1000,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-m2"
+"KH_JOB": "text-e1"
 }
 },
 {
-"name": "pad-m2__scale",
+"name": "text-e1__ks_xuangong",
 "kind": "py",
-"file": "pad-m2/misc.py",
+"file": "text-e1/te.py",
 "args": [
-"1180",
-"820",
-"scale",
-"2",
-"k"
+"ks",
+"xuangong",
+"5"
 ],
-"sec": 150,
-"webkit": true,
-"limit": 1000,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-m2"
+"KH_JOB": "text-e1"
+}
+},
+{
+"name": "text-e1__ks_liubo",
+"kind": "py",
+"file": "text-e1/te.py",
+"args": [
+"ks",
+"liubo",
+"5"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "text-e1"
+}
+},
+{
+"name": "text-e1__ks_tiangui",
+"kind": "py",
+"file": "text-e1/te.py",
+"args": [
+"ks",
+"tiangui",
+"5"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "text-e1"
+}
+},
+{
+"kind": "py",
+"file": "level1-g1/p7.py",
+"name": "level1-g1__main_seal",
+"args": [
+"main",
+"seal"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-g1"
+}
+},
+{
+"kind": "py",
+"file": "level1-g1/p7.py",
+"name": "level1-g1__main_star",
+"args": [
+"main",
+"star"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-g1"
+}
+},
+{
+"kind": "py",
+"file": "level1-g1/p7.py",
+"name": "level1-g1__side_seal",
+"args": [
+"side",
+"seal"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-g1"
+}
+},
+{
+"kind": "py",
+"file": "level1-g1/p7.py",
+"name": "level1-g1__qing_seal",
+"args": [
+"qing",
+"seal"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-g1"
 }
 }
 ]
