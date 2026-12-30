@@ -1,259 +1,468 @@
 {
-"title": "全面测试 post-zhuolu-1",
+"title": "全面测试 post-south-run1,post-south-shot1",
 "shards": 4,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-zhuolu-1_me": {
-"ref": "47dd14a3463ab773d56731eea015c85e2b797990"
+"post-south-run1_me": {
+"ref": "8f05216f5308bb63a3521e3b136add406df94911"
+},
+"post-south-shot1_me": {
+"ref": "8f05216f5308bb63a3521e3b136add406df94911"
 }
 },
 "tasks": [
 {
-"name": "post-zhuolu-1__run_rogue",
+"name": "post-south-run1__run_seal_warrior",
 "kind": "cmd",
-"ver": "post-zhuolu-1_me",
-"file": "posts-ridge.cjs",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
 "args": [
 "index.html",
-"zhuolu",
-"rogue"
+"seal",
+"warrior",
+"5000"
 ],
-"sec": 280
+"sec": 150
 },
 {
-"name": "post-zhuolu-1__run_paladin",
+"name": "post-south-run1__run_star_warrior",
 "kind": "cmd",
-"ver": "post-zhuolu-1_me",
-"file": "posts-ridge.cjs",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
 "args": [
 "index.html",
-"zhuolu",
-"paladin"
+"star",
+"warrior",
+"5007"
 ],
-"sec": 280
+"sec": 150
 },
 {
-"name": "post-zhuolu-1__run_warlock",
+"name": "post-south-run1__run_seal_paladin",
 "kind": "cmd",
-"ver": "post-zhuolu-1_me",
-"file": "posts-ridge.cjs",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
 "args": [
 "index.html",
-"zhuolu",
-"warlock"
+"seal",
+"paladin",
+"5014"
 ],
-"sec": 280
+"sec": 150
 },
 {
-"name": "post-zhuolu-1__s844_0",
+"name": "post-south-run1__run_star_paladin",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"star",
+"paladin",
+"5021"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_seal_hunter",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"seal",
+"hunter",
+"5028"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_star_hunter",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"star",
+"hunter",
+"5035"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_seal_rogue",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"seal",
+"rogue",
+"5042"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_star_rogue",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"star",
+"rogue",
+"5049"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_seal_priest",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"seal",
+"priest",
+"5056"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_star_priest",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"star",
+"priest",
+"5063"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_seal_mage",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"seal",
+"mage",
+"5070"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_star_mage",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"star",
+"mage",
+"5077"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_seal_warlock",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"seal",
+"warlock",
+"5084"
+],
+"sec": 150
+},
+{
+"name": "post-south-run1__run_star_warlock",
+"kind": "cmd",
+"ver": "post-south-run1_me",
+"file": "posts-south.cjs",
+"args": [
+"index.html",
+"star",
+"warlock",
+"5091"
+],
+"sec": 150
+},
+{
+"name": "post-south-shot1__s844_seal",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "844",
-"0"
+"390",
+"seal"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s844_1",
+"name": "post-south-shot1__s844_star",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "844",
-"1"
+"390",
+"star"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s844_2",
+"name": "post-south-shot1__s844_w1",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "844",
-"2"
+"390",
+"w1"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s844_3",
+"name": "post-south-shot1__s844_w2",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "844",
-"3"
+"390",
+"w2"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s844_4",
+"name": "post-south-shot1__s844_touch",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "844",
-"4"
+"390",
+"touch"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s568_0",
+"name": "post-south-shot1__s844_well",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
+"args": [
+"844",
+"390",
+"well"
+],
+"sec": 120,
+"env": {
+"KH_JOB": "post-south-shot1"
+}
+},
+{
+"name": "post-south-shot1__s568_seal",
+"kind": "py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "568",
-"0"
+"320",
+"seal"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s568_1",
+"name": "post-south-shot1__s568_star",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "568",
-"1"
+"320",
+"star"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s568_2",
+"name": "post-south-shot1__s568_w1",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "568",
-"2"
+"320",
+"w1"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s568_3",
+"name": "post-south-shot1__s568_w2",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "568",
-"3"
+"320",
+"w2"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s568_4",
+"name": "post-south-shot1__s568_touch",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "568",
-"4"
+"320",
+"touch"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s1180_0",
+"name": "post-south-shot1__s568_well",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
-"1180",
-"0"
+"568",
+"320",
+"well"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s1180_1",
+"name": "post-south-shot1__s1180_seal",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "1180",
-"1"
+"820",
+"seal"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s1180_2",
+"name": "post-south-shot1__s1180_star",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "1180",
-"2"
+"820",
+"star"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s1180_3",
+"name": "post-south-shot1__s1180_w1",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "1180",
-"3"
+"820",
+"w1"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
 }
 },
 {
-"name": "post-zhuolu-1__s1180_4",
+"name": "post-south-shot1__s1180_w2",
 "kind": "py",
-"ver": "post-zhuolu-1_me",
-"file": "post-zhuolu-1/shots.py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
 "args": [
 "1180",
-"4"
+"820",
+"w2"
 ],
-"sec": 200,
+"sec": 120,
 "env": {
-"KH_JOB": "post-zhuolu-1"
+"KH_JOB": "post-south-shot1"
+}
+},
+{
+"name": "post-south-shot1__s1180_touch",
+"kind": "py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
+"args": [
+"1180",
+"820",
+"touch"
+],
+"sec": 120,
+"env": {
+"KH_JOB": "post-south-shot1"
+}
+},
+{
+"name": "post-south-shot1__s1180_well",
+"kind": "py",
+"ver": "post-south-shot1_me",
+"file": "post-south-shot1/shots.py",
+"args": [
+"1180",
+"820",
+"well"
+],
+"sec": 120,
+"env": {
+"KH_JOB": "post-south-shot1"
 }
 }
 ]
