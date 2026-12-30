@@ -1,6 +1,6 @@
 {
-"title": "全面测试 field3-grid,level1-q2,ks-u4,field3-road",
-"shards": 3,
+"title": "全面测试 text-c2,asset-v1",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,566 +8,187 @@
 },
 "tasks": [
 {
-"name": "field3-grid__s00",
+"name": "text-c2__guild",
 "kind": "py",
-"file": "field3-grid/grid.py",
+"file": "text-c2/tx.py",
 "args": [
-"youshan",
-0,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g00",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-0,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s01",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-1,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g01",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-1,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s02",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-2,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g02",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-2,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s03",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-3,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g03",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-3,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s04",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-4,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g04",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-4,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s05",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-5,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g05",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-5,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s06",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-6,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g06",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-6,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s07",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-7,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g07",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-7,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s08",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-8,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g08",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-8,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s09",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-9,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g09",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-9,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s10",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-10,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g10",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-10,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__s11",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"youshan",
-11,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"name": "field3-grid__g11",
-"kind": "py",
-"file": "field3-grid/grid.py",
-"args": [
-"zhuolu",
-11,
-1
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-grid"
-}
-},
-{
-"kind": "py",
-"file": "level1-q2/p4.py",
-"name": "level1-q2__wild_A",
-"args": [
-"seal",
-"hunter",
-"0",
-"A",
-"20",
-"wild",
-"1",
-"1"
+"guild",
+"844",
+"390",
+"2"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-q2"
+"KH_JOB": "text-c2"
 }
 },
 {
+"name": "text-c2__friends",
 "kind": "py",
-"file": "level1-q2/p4.py",
-"name": "level1-q2__wild_B",
+"file": "text-c2/tx.py",
 "args": [
-"star",
-"warrior",
+"friends,saga,chat",
+"844",
+"390",
+"2"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "text-c2"
+}
+},
+{
+"name": "text-c2__book",
+"kind": "py",
+"file": "text-c2/tx.py",
+"args": [
+"book,honor",
+"844",
+"390",
+"2"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "text-c2"
+}
+},
+{
+"name": "text-c2__new1",
+"kind": "py",
+"file": "text-c2/tx.py",
+"args": [
+"city,char,bag,skill,tal,quest,set,mount,market",
+"844",
+"390",
 "1",
-"B",
-"20",
-"wild",
+"new",
+"1",
+"warrior",
+"star"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "text-c2"
+}
+},
+{
+"name": "asset-v1__sh0",
+"kind": "py",
+"file": "asset-v1/sharp.py",
+"args": [
+"0",
+"ph"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-v1"
+}
+},
+{
+"name": "asset-v1__sh1",
+"kind": "py",
+"file": "asset-v1/sharp.py",
+"args": [
+"1",
+"ph"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-v1"
+}
+},
+{
+"name": "asset-v1__sh2",
+"kind": "py",
+"file": "asset-v1/sharp.py",
+"args": [
+"2",
+"ph"
+],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-v1"
+}
+},
+{
+"name": "asset-v1__sh3pad",
+"kind": "py",
+"file": "asset-v1/sharp.py",
+"args": [
+"2",
+"pad"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-v1"
+}
+},
+{
+"name": "asset-v1__lat-night1",
+"kind": "py",
+"file": "asset-v1/lat.py",
+"args": [
+"night",
 "1",
 "0"
 ],
-"sec": 200,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-q2"
+"KH_JOB": "asset-v1"
 }
 },
 {
+"name": "asset-v1__lat-night4",
 "kind": "py",
-"file": "level1-q2/p4.py",
-"name": "level1-q2__elite_A",
+"file": "asset-v1/lat.py",
 "args": [
-"seal",
-"hunter",
-"0",
-"A",
-"18",
-"elite",
+"night",
+"4",
+"0"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "asset-v1"
+}
+},
+{
+"name": "asset-v1__lat-youdu1",
+"kind": "py",
+"file": "asset-v1/lat.py",
+"args": [
+"youdu",
 "1",
-"1"
+"0"
 ],
-"sec": 200,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-q2"
+"KH_JOB": "asset-v1"
 }
 },
 {
-"name": "ks-u4__run-ruins",
+"name": "asset-v1__lat-tianqing-slow",
 "kind": "py",
-"file": "ks-u4/u2.py",
+"file": "asset-v1/lat.py",
 "args": [
-"run",
-"ruins",
-"8"
+"tianqing",
+"1",
+"300"
 ],
-"sec": 170,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "ks-u4"
-}
-},
-{
-"name": "ks-u4__run-xiong",
-"kind": "py",
-"file": "ks-u4/u2.py",
-"args": [
-"run",
-"xiong",
-"8"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u4"
-}
-},
-{
-"name": "ks-u4__run-xuangong",
-"kind": "py",
-"file": "ks-u4/u2.py",
-"args": [
-"run",
-"xuangong",
-"8"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u4"
-}
-},
-{
-"name": "ks-u4__run-liubo",
-"kind": "py",
-"file": "ks-u4/u2.py",
-"args": [
-"run",
-"liubo",
-"8"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u4"
-}
-},
-{
-"name": "ks-u4__run-tiangui",
-"kind": "py",
-"file": "ks-u4/u2.py",
-"args": [
-"run",
-"tiangui",
-"8"
-],
-"sec": 170,
-"ver": "n",
-"env": {
-"KH_JOB": "ks-u4"
-}
-},
-{
-"name": "field3-road__r0",
-"kind": "py",
-"file": "field3-road/roadshot.py",
-"args": [
-0,
-3
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-road"
-}
-},
-{
-"name": "field3-road__r1",
-"kind": "py",
-"file": "field3-road/roadshot.py",
-"args": [
-1,
-3
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-road"
-}
-},
-{
-"name": "field3-road__r2",
-"kind": "py",
-"file": "field3-road/roadshot.py",
-"args": [
-2,
-3
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-road"
-}
-},
-{
-"name": "field3-road__survey",
-"kind": "py",
-"file": "field3-road/chk.py",
-"args": [
-"survey"
-],
-"sec": 30,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-road"
-}
-},
-{
-"name": "field3-road__auto",
-"kind": "py",
-"file": "field3-road/chk.py",
-"args": [
-"auto"
-],
-"sec": 35,
-"ver": "n",
-"env": {
-"KH_JOB": "field3-road"
+"KH_JOB": "asset-v1"
 }
 }
 ]
