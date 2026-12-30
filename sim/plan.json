@@ -1,118 +1,46 @@
 {
-"title": "全面测试 post-ui-4",
-"shards": 2,
+"title": "全面测试 post-qing-3",
+"shards": 1,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-ui-4_me": {
-"ref": "9766e71d4adee49b2d3b3a13bdc0f46a6e6148ba"
+"post-qing-3_me": {
+"ref": "16aa4c4f5a413e690c8b9851ec6fa0c0c1f5b651"
 }
 },
 "tasks": [
 {
-"name": "post-ui-4__win_0_seal",
+"name": "post-qing-3__tap0",
 "kind": "py",
-"ver": "post-ui-4_me",
-"file": "post-ui-4/shots.py",
-"args": [
-"0",
-"seal",
-"win"
-],
-"sec": 200,
+"ver": "post-qing-3_me",
+"file": "post-qing-3/qtap.py",
+"args": [],
+"sec": 120,
 "env": {
-"KH_JOB": "post-ui-4"
+"KH_JOB": "post-qing-3"
 }
 },
 {
-"name": "post-ui-4__win_0_star",
+"name": "post-qing-3__tap1",
 "kind": "py",
-"ver": "post-ui-4_me",
-"file": "post-ui-4/shots.py",
-"args": [
-"0",
-"star",
-"win"
-],
-"sec": 200,
+"ver": "post-qing-3_me",
+"file": "post-qing-3/qtap.py",
+"args": [],
+"sec": 120,
 "env": {
-"KH_JOB": "post-ui-4"
+"KH_JOB": "post-qing-3"
 }
 },
 {
-"name": "post-ui-4__win_1_seal",
+"name": "post-qing-3__tap2",
 "kind": "py",
-"ver": "post-ui-4_me",
-"file": "post-ui-4/shots.py",
-"args": [
-"1",
-"seal",
-"win"
-],
-"sec": 200,
+"ver": "post-qing-3_me",
+"file": "post-qing-3/qtap.py",
+"args": [],
+"sec": 120,
 "env": {
-"KH_JOB": "post-ui-4"
-}
-},
-{
-"name": "post-ui-4__win_1_star",
-"kind": "py",
-"ver": "post-ui-4_me",
-"file": "post-ui-4/shots.py",
-"args": [
-"1",
-"star",
-"win"
-],
-"sec": 200,
-"env": {
-"KH_JOB": "post-ui-4"
-}
-},
-{
-"name": "post-ui-4__win_2_seal",
-"kind": "py",
-"ver": "post-ui-4_me",
-"file": "post-ui-4/shots.py",
-"args": [
-"2",
-"seal",
-"win"
-],
-"sec": 200,
-"env": {
-"KH_JOB": "post-ui-4"
-}
-},
-{
-"name": "post-ui-4__win_2_star",
-"kind": "py",
-"ver": "post-ui-4_me",
-"file": "post-ui-4/shots.py",
-"args": [
-"2",
-"star",
-"win"
-],
-"sec": 200,
-"env": {
-"KH_JOB": "post-ui-4"
-}
-},
-{
-"name": "post-ui-4__hud_0_seal",
-"kind": "py",
-"ver": "post-ui-4_me",
-"file": "post-ui-4/shots.py",
-"args": [
-"0",
-"seal",
-"hud"
-],
-"sec": 200,
-"env": {
-"KH_JOB": "post-ui-4"
+"KH_JOB": "post-qing-3"
 }
 }
 ]
