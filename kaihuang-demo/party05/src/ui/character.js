@@ -4,7 +4,10 @@ const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s)
 let UI_T = 0, SCREEN = 'title', SEL = 0, MENU_TAB = 'char', ITEM_SEL = null, SK_SEL = 0, TAL_SEL = '', Q_SEL = '', NPC_ON = null, DEL_ARM = 0;
 const NEW = { fac: 'seal', sex: 'male', cls: 'warrior' };
 function uiShow(id) {
-  if(id&&SCREEN==='play'&&G)khReleaseControls(id==='guide');
+  if(id&&SCREEN==='play'&&G){
+    khReleaseControls(id==='guide');
+    if(khTownField(G))$('#khToast')?.classList?.remove('visible')
+  }
   if((id||'play')!==SCREEN)khPaintMode='';
   for(const e of $$('.scr'))e.classList.toggle('on',e.id==='s-'+id);
   if((id||'play')!==SCREEN)UI_T=performance.now();
@@ -257,6 +260,7 @@ function dgOpen() {
     (CH.cls === 'rogue' && CH.khRogueTrial === 1) ||
     (CH.cls === 'priest' && CH.khPriestTrial === 1);
 }
+/* @include ui/map-filters.js */
 /* @include ui/menu-art/icons.js */
 /* @include ui/menu-art/settings.js */
 const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal', '天赋'], ['quest', '任务'], ['set', '设置']];
@@ -341,7 +345,7 @@ function buildMenu() {
 function popup(title, html, btns, cls) {
   if(cls==='lose'&&G?.kind==='dungeon'&&G.state==='wipe')html=khMeterReport(G,true)+html;
   $('#ptitle').textContent = title; $('#ptitle').className = cls || ''; $('#ptitle').style.display = title ? '' : 'none'; $('#pbody').innerHTML = html; $('#pbody').scrollTop=0; paintIcons($('#pbody'));
-  const B = $('#pbtns'); B.innerHTML = ''; for (const b of btns) { const e = document.createElement('button'); e.className = b.big ? 'big' : 'btn'; e.textContent = b.t; e.onclick = () => { sfx('click'); b.fn() }; B.appendChild(e) }
+  const B = $('#pbtns'); B.innerHTML = ''; for (const b of btns) { const e = document.createElement('button'); e.className = b.big ? 'big' : 'btn'; e.textContent = b.t; e.onclick = () => { if(B.contains&&(SCREEN!=='pop'||!B.contains(e)))return; sfx('click'); b.fn() }; B.appendChild(e) }
   uiShow('pop');
 }
 function showTut(kind, done) {
@@ -383,11 +387,12 @@ function showTut(kind, done) {
 /* —— 营地里的人：任务、买卖 —— */
 function openNpc(n) { NPC_ON = n; PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0); buildNpc(''); uiShow('npc'); sfx('open') }
 function closeNpc() { NPC_ON = null; saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
+/* @include ui/city-services.js */
 function buildNpc(msg) {
+  if(NPC_ON?.station)return khCityDesk(NPC_ON.station,msg);
   const n = NPC_ON, vend = n.id === 'vendor', qs = vend ? [] : qAt(CH, n.id), seal = CH.fac === 'seal', D = NPC[CH.fac].find(x => x.id === (vend ? 'shop' : n.id));
   let h = '<div class="nport">' + cvs('data-look="' + D.look + '|' + D.race + '|' + CH.fac + '|n:' + D.id + '" data-bust="1" data-glow="1"', 118, 150) + '<b>' + n.n + '</b></div><div class="nqs">';
   if (msg) h += '<div class="nq ok">' + msg + '</div>';
-  if(vend)h+='<div class="khLifeShop" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+[['market','拍卖行'],['gather','采集副职业'],['repair','铁匠维修']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
   for (const { Q, st } of qs) {
     const s = CH.q[Q.id], nd = qNeed(Q);
     h += '<div class="nq">' + qPic(Q, 66, 66) + '<div><h4>' + Q.n + '<em' + (st === 'on' ? '' : ' class="y"') + '>' + (st === 'ready' ? '可以交了' : st === 'avail' ? '新任务' : nd > 1 ? s.n + ' / ' + nd : '进行中') + '</em><span>' + qObj(Q) + '</span></h4><p>' + (st === 'ready' ? '办妥了？好。' : seal ? Q.s : Q.t) + '</p><div class="act">' + rewardHtml(Q) +
@@ -399,7 +404,6 @@ function buildNpc(msg) {
   }
   if (!qs.length && n.id !== 'shop' && !D.shop && !vend) { const nx = QUEST.find(Q => Q.npc === n.id && !CH.qd[Q.id] && qState(CH, Q) === 'locked'); h += '<div class="nq dim">' + (nx && (!nx.pre || CH.qd[nx.pre]) ? '你还得再练练。' + nx.lv + ' 级再来找我。' : nx ? '先把手上的事办完。' : '这边没事了。往北看看吧。') + '</div>' }
   const B = $('#nbody'); B.innerHTML = h + '</div>'; paintIcons(B);
-  for(const b of B.querySelectorAll('[data-kheco]'))b.onclick=()=>khEco.get(b.dataset.kheco)?.open?.(()=>{buildNpc('');uiShow('npc')});
   for (const b of B.querySelectorAll('[data-acc]')) b.onclick = () => { const id = b.dataset.acc, Q = QBY[id]; qAccept(CH, id); sfx('quest'); if (Q.obj.k === 'talk') { const r = qTurnIn(CH, id); afterTurnIn(Q, r); buildNpc(turnMsg(Q, r)) } else buildNpc('接下了：' + Q.n) };
   for (const b of B.querySelectorAll('[data-turn]')) b.onclick = () => { const id = b.dataset.turn, Q = QBY[id], r = qTurnIn(CH, id); if (r) { afterTurnIn(Q, r); buildNpc(turnMsg(Q, r)) } };
   for (const b of B.querySelectorAll('[data-buy]')) b.onclick = () => { if (buyPot(CH, +b.dataset.buy)) sfx('coin'); buildNpc('') };

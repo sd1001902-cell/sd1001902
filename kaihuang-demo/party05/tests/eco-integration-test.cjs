@@ -26,13 +26,20 @@ sandbox(async function check(){
    const ids=[];
    if(zone==='bell'||zone==='sun'){
      const npc=Capital.locals().find(n=>n.kind==='market');
-     assert(Capital.tap(npc.x,npc.y-12));assert.equal(SCREEN,'npc');
+     assert(Capital.tap(npc.x,npc.y-12));assert.equal(SCREEN,'play');
+     for(let t=0;t<2000&&G.pine.trip;t++){NOW+=TICK;tickG(G);metaEvents();drainEvents(G);G.ev.length=0}
+     assert.equal(SCREEN,'npc');
      assert.equal(NPC_ON.id,'vendor');
-     for(const key of ['market','gather']){
-       assert($('#nbody').innerHTML.includes('data-kheco="'+key+'"'));
-       khEco.get(key).open(()=>{});assert.equal(SCREEN,'pop');
-       buildNpc('');uiShow('npc');
-     }
+     assert($('#nbody').innerHTML.includes('data-kheco="market"'));
+     assert(!$('#nbody').innerHTML.includes('data-kheco="gather"'));
+     khEco.get('market').open(()=>{});assert.equal(SCREEN,'pop');
+     buildNpc('');uiShow('npc');closeNpc();
+     assert.equal(Capital.tutors().length,10);
+     Capital.service('quarter');
+     assert($('#nbody').innerHTML.includes('data-kheco="quarter"'));
+     assert(!/data-kheco="(gather|market|pot1|repair)"/.test($('#nbody').innerHTML));
+     khEco.get('gather').open(()=>{});assert.equal(SCREEN,'pop');
+     buildNpc('');uiShow('npc');
      closeNpc();assert.equal(SCREEN,'play');assert.equal(list.length,0);continue;
    }
    assert(list.length>0,zone+' 缺少采集物');

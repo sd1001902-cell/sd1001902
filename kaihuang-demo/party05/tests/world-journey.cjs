@@ -132,7 +132,8 @@ async function run(){
   assert(Capital.active());
   assert($('#s-city').classList.contains('capital'),'实体主城的工具栏必须可见');
   assert(DT.free(G.pine.zone,G.pine.p.x,G.pine.p.y));
-  for(const k of ['mount','stone','char','bag','skill','tal','quest','set']){
+  assert.equal($('#cbar').querySelectorAll('.btn').length,6);
+  for(const k of ['chat','social','stone','char','bag','craft']){
    const items=$('#cbar').querySelectorAll('[data-k="'+k+'"]');
    assert.equal(items.length,1,'主城底栏应只有一个 '+k);
    assert.equal(typeof items[0].onclick,'function','底栏无法点击 '+k)
@@ -141,15 +142,14 @@ async function run(){
  const city=async()=>{
   await Journey.home();await flush();inCity()
  };
- const counter=()=>{
+ const counter=async()=>{
   const g=G,d=g.pine,center=DT.maps[d.zone].points.plaza;
   const staff=Capital.locals(),ids=staff.map(n=>n.kind).sort();
-  assert.equal(ids.join(','),'arena,battle,dungeon,market','广场不得重复底栏的坐骑与集合石');
-  assert.equal(staff.filter(n=>n.x<center.x).length,2,'出生点左侧两名服务人员');
-  assert.equal(staff.filter(n=>n.x>center.x).length,2,'出生点右侧两名服务人员');
+  assert.equal(ids.join(','),'arena,battle,dungeon,keystone,market,quarter,reforge,shop,smith,style','广场不得重复底栏的坐骑与集合石');
+  for(const n of staff)assert(dDist(n,center)>140,n.name+' 不应挤在出生广场');
   const names=staff.map(n=>n.name);
-  assert.equal(new Set(names).size,4,'服务人员名称必须唯一');
-  assert.equal(new Set(staff.map(n=>n.cls+'|'+n.race)).size,4,'同一广场的四个岗位应使用不同外观');
+  assert.equal(new Set(names).size,10,'服务人员名称必须唯一');
+  assert.equal(new Set(staff.map(n=>n.person)).size,10,'服务人员姓名不得重复');
   const locals=d.story.residents().filter(n=>n.name&&!n.station);
   assert(!locals.some(n=>names.includes(n.name)),'街区居民不应重复广场名牌');
   const points=DT.maps[d.zone].points,west=d.zone==='bell';
@@ -189,12 +189,12 @@ async function run(){
   for(let i=0;i<80;i++)frames();
   assert.equal(position(),layout,'服务 NPC 不应随时间走动');
   const shop=staff.find(n=>n.kind==='market');
-  const [x,y]=W2S(shop.x*d.K,(shop.y-12)*d.KY);
-  PineField.tap(g,{x,y},true);
-  assert.equal(SCREEN,'npc','点击广场商人应直接进入交易页');
+  assert(Capital.tap(shop.x,shop.y-12));
+  assert(d.trip&&SCREEN==='play');for(let t=0;t<2000&&d.trip;t++)frames();
+  assert.equal(SCREEN,'npc','抵达拍卖师后应进入交易页');
   assert.equal(NPC_ON.id,'vendor');closeNpc();inCity();
   assert.equal(position(),layout,'交易后服务 NPC 应原位待命');
-  $('#cbar [data-k="mount"]').onclick();
+  Capital.service('mount');
   assert.equal(SCREEN,'pop');assert.match($('#ptitle').textContent,/坐骑/);
   $('#pbtns').children.find(b=>b.textContent==='返回').onclick();inCity();
   assert(!dgOpen(),'此处应仍为未解锁副本的新角色');
@@ -202,7 +202,8 @@ async function run(){
    if(kind==='stone')$('#cbar [data-k="stone"]').onclick();
    else{
     const n=staff.find(a=>a.kind===kind);
-    assert(Capital.tap(n.x,n.y-12))
+    assert(Capital.tap(n.x,n.y-12));for(let t=0;t<2000&&d.trip;t++)frames();
+    assert(!d.trip);await Promise.resolve() // 副本预览在主城事件派发后开启
    }
    assert.equal(SCREEN,'pop');
    assert.equal($('#ptitle').textContent,(kind==='stone'?'集合石':'副本')+' · 星陨遗迹','未解锁时应说明各自的用途');
@@ -210,7 +211,7 @@ async function run(){
   }
   tap(HUD.map);
   const sites=region().querySelector('.ra-sites').querySelectorAll('[data-site]');
-  assert.equal(sites.filter(b=>b.dataset.site.startsWith('npc-')).length,4,'区域图只能有四个接待员入口');
+  assert.equal(sites.filter(b=>b.dataset.site.startsWith('npc-')).length,10,'区域图必须有十个服务岗位入口');
   for(const n of staff)assert(sites.some(b=>b.dataset.site==='npc-'+n.kind),'缺少接待员寻路入口 '+n.name);
   for(const id of ['arena','stone','battle','market','port'])assert(sites.some(b=>b.dataset.site===id),'旧地标必须保留 '+id);
   sites.find(b=>b.dataset.site==='npc-dungeon').onclick();
@@ -400,7 +401,7 @@ async function run(){
   assert.equal(G?.pine?.zone,village);assert.equal(G.pine.state.story.i,1);
   G.pine.change(capital,'plaza');assert.equal(G?.pine?.zone,capital);frames();inCity();menu();
   const scene=G;
-  cycle();counter();
+  cycle();await counter();
   Capital.service('market');assert.equal(SCREEN,'npc');assert.equal(NPC_ON.id,'vendor');
   closeNpc();assert(G===scene);inCity();
   ferryRoundTrip();
@@ -487,7 +488,7 @@ async function run(){
  assert.equal(snap(CH),ref,'返程不应重置角色');
  verify();
  assert.deepEqual([...seen].sort(),[...DORDER,'surface','depths','youshan','zhuolu'].sort());
- console.log('正式主档 3 角色、两城四岗、街区任务和渡船往返、老版菜单、9 张区域图与世界图切换、地图手势、传送限制、两层点怪寻路、摇杆接管、重复奖励检查通过');
+ console.log('正式主档 3 角色、两城各十岗、街区任务和渡船往返、老版菜单、9 张区域图与世界图切换、地图手势、传送限制、两层点怪寻路、摇杆接管、重复奖励检查通过');
 }
 const marker='/* party05-end */';
 const program=src.replace(marker,()=>';globalThis.done=('+run.toString()+')();'+marker);

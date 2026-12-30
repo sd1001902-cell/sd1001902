@@ -351,6 +351,14 @@ khEco.add('loot',(()=>{
   }
   const near=(g,b)=>Math.hypot(g.player.x-b.x,g.player.y-b.y)<=RANGE;
   const skinnable=b=>!b.row&&b.skin&&!!khEco.get('gather')?.skin;
+  // 地图只读当前场景已拾取的兽尸，不向外暴露掉落凭据或可变的尸体对象。
+  function skinSpots(g){
+    const s=scenes.get(g);
+    if(g!==G||g?.kind!=='field'||!s?.bodies.length||s.owner!==CH)return [];
+    const area=zone(g),spots=[];
+    for(const b of s.bodies)if(b.zone===area&&b.end>s.t&&skinnable(b))spots.push({...b.skin,skill:'skin'});
+    return spots
+  }
   // 小窗在 #ui 内随横竖屏缩放，不进入弹窗场景，也不暂停或接管画布输入。
   let panel=null;
   function dismiss(){
@@ -554,5 +562,5 @@ khEco.add('loot',(()=>{
       c.restore()
     }
   }
-  return {valid,validPlanTotals,validBossPlan,bossDrop,bossPlan,planLabel,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap}
+  return {valid,validPlanTotals,validBossPlan,bossDrop,bossPlan,planLabel,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap,skinSpots}
 })());

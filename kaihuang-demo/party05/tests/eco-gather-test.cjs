@@ -11,8 +11,10 @@ async function suite(){
   assert(addChar(ch));enterCity();await flush();
   const mod=khEco.get('gather'),book=()=>khEco.read(CH).gather,mats=()=>khEco.read(CH).mats;
   const shop=()=>{
-    openNpc({id:'vendor',n:'军需官'});
-    assert.match($('#nbody').innerHTML,/data-kheco="gather"/);
+    Capital.service('quarter');
+    assert.match($('#nbody').innerHTML,/data-kheco="quarter"/);
+    assert.doesNotMatch($('#nbody').innerHTML,/data-kheco="gather"/);
+    assert.equal(Capital.tutors().length,10);
     mod.open(()=>{buildNpc('');uiShow('npc')});
     assert.equal(SCREEN,'pop')
   };

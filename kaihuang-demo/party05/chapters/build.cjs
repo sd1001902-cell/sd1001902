@@ -8,7 +8,7 @@ module.exports=function chapters(html){
  function hook(k,v){once(k,k+'\n'+v+'\n')}
  const after=hook,before=(k,v)=>once(k,v+'\n'+k);
  const boot="if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);";
-const names=['pineLayout','meteorAtlas','riverStudy','sandStudy','meteorSurface','regionLayout','hollowLand','terrain','skirmish','basin8','guard8','wind8','riverRoad','story','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','interface','south','nativeField','nativeFight','hollowFight','hollow','hollowScene','nativeRender','nativeUI'];
+const names=['pineLayout','meteorAtlas','riverStudy','sandStudy','meteorSurface','regionLayout','hollowLand','terrain','skirmish','basin8','guard8','wind8','riverRoad','story','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','interface','south','nativeField','nativeFight','hollowFight','hollow','hollowScene','city-art','nativeRender','nativeUI'];
 const modules=names.map(n=>read('south/'+n+'.js')).join('\n');
 const preview=Object.fromEntries(['bell','sun','pine','peach','waste'].map(z=>[z,'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'preview',z+'.webp')).toString('base64')]));
 before(boot,read('recovery.js')+'\n;'+read('stream.js').replace('@@TOWN_PREVIEW@@',()=>JSON.stringify(preview))+'\n;'+modules);
@@ -61,7 +61,7 @@ if(ferry.includes('/*QL_FERRY_BEGIN'))Function('src','once','hook',ferry.split('
 const qnames=['points','geometry','land','swim','content','depths','layers','tide','wild','story','tour','atlas','panel','ferry'];
 const q=qnames.map(n=>read('qing/'+n+'.js')).join('\n;\n');
 require('./hooks.cjs')({once,after,before});
-before(boot,q+'\n;'+read('journey.js')+'\n;'+read('capital.js')+'\n;'+read('world.js')+'\n;'+read('region.js'));
+before(boot,q+'\n;'+read('journey.js')+'\n;'+read('city-stations.js')+'\n;'+read('capital.js')+'\n;'+read('world.js')+'\n;'+read('region.js'));
 const css=['south/south.css','south/nativeUI.css','qing/panel.css','journey.css','capital.css','world.css','region.css'].map(name=>read(name)).join('\n');
 head=head.replace('</head>',()=>'<style>'+css+'</style></head>').replace('<div id="ui">','<div id="ui"><section class="scr" id="s-region"></section><section class="scr" id="s-world"></section><section class="scr" id="s-ql"></section><div id="qloading">正在渡泽…</div>');
 src=require('./ridge/build.cjs')(src,boot);

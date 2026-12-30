@@ -25,7 +25,9 @@ function khRepairPanel(mode,back){
       if(!pending||ch!==CH||g!==G)return;
       pending=false;
       if(service.repair(mode,q,ch)){
-        leave();toast('已修复 '+q.count+' 件装备，花费 '+q.cost+' 金')
+        const msg='已修复 '+q.count+' 件装备，花费 '+q.cost+' 金';
+        if(mode==='city'&&NPC_ON?.station?.kind==='smith'&&back)back(msg);
+        else{leave();toast(msg)}
       }else{
         khRepairPanel(mode,back);toast('未扣费，请核对装备和金币后重试')
       }

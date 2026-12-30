@@ -137,6 +137,7 @@ function drawIcon(c, ic, x, y, s, col) {
   c.restore();
 }
 const ROLE_COL = { tank: '#6f8fb8', heal: '#d8c070', dps: '#b85a48' };
+/* @include economy/resource-map.js */
 /* 地图：小的常驻右上角，点一下放大（HUD.mapBig），大的上面写地名、标精英和任务 */
 function drawMap(c, G, m, big, t) {
   if (G.kind === 'bg') return drawBgMap(c, G, m, big, t);      /* 战场的地图（66_bg.js） */
@@ -144,16 +145,24 @@ function drawMap(c, G, m, big, t) {
   if (big) { c.fillStyle = 'rgba(6,5,4,.55)'; c.fillRect(0, 0, LW, LH) }
   rr(c, m.x - 2, m.y - 2, m.w + 4, m.h + 4, 4); c.fillStyle = 'rgba(14,13,12,.94)'; c.fill(); c.strokeStyle = big ? '#b89a5a' : '#5a4f3c'; c.lineWidth = big ? 1.6 : 1; c.stroke();
   c.fillStyle = '#25231f'; c.fillRect(m.x, m.y, m.w, m.h); c.globalAlpha = big ? 1 : .9; c.drawImage(SCENE.tint, m.x, m.y, m.w, m.h); c.globalAlpha = 1;
+  if (G.pine && !big) khResourceMap.mini(G,c,m,m.h,m.x,m.y,kx,ky);
+  if (khTownField(G) && !big && khMiniOn('place')) {
+    c.save();c.lineWidth=1.1;c.fillStyle='#ffce6a';c.strokeStyle='#422d1a';
+    for (const p of Capital.locals(G.pine.zone)) {
+      c.beginPath();c.arc(m.x+p.x*G.pine.K*kx,m.y+p.y*G.pine.KY*ky,2.3,0,TAU);c.fill();c.stroke()
+    }
+    c.restore()
+  }
   if (big) {
     for (const a of Z.areas) { const [x, y] = mp(a.x, a.y); c.strokeStyle = 'rgba(232,216,172,.22)'; c.lineWidth = 1; c.setLineDash([4, 5]); c.beginPath(); c.ellipse(x, y, a.r * kx, a.r * ky, 0, 0, TAU); c.stroke(); c.setLineDash([]); txt(c, a.n, x, y - 2, '600 11px ' + FONTS, 'rgba(240,228,196,.92)', 'center', 2.6); txt(c, a.lv[0] + '–' + a.lv[1] + ' 级', x, y + 11, '9.5px ' + FONTN, 'rgba(200,190,168,.85)', 'center', 2.4) }
     for (const e of Z.elites) { const [x, y] = mp(e.x, e.y); c.fillStyle = '#d86a58'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x + 5, y); c.lineTo(x, y + 6); c.lineTo(x - 5, y); c.closePath(); c.fill(); c.stroke(); txt(c, '精英 ' + MOB[e.mob].n.split(' · ').pop(), x, y + 17, '9.5px ' + FONT, '#f0b0a0', 'center', 2.4) }
     for (const f of ['seal', 'star']) if (f !== CH.fac) { const [x, y] = mp(Z.camp[f][0], Z.camp[f][1]); txt(c, '对面的营地', x, y + 4, '9.5px ' + FONT, 'rgba(200,190,168,.6)', 'center', 2.4) }
   }
-  { const [x, y] = mp(G.camp[0], G.camp[1]); c.fillStyle = '#e8d8ac'; c.beginPath(); c.moveTo(x - 4 * k, y + 3 * k); c.lineTo(x, y - 4 * k); c.lineTo(x + 4 * k, y + 3 * k); c.closePath(); c.fill(); if (big) txt(c, '营地', x, y + 17, '600 10.5px ' + FONT, '#f0e4c4', 'center', 2.6) }
-  if (Z.gate) { const [x, y] = mp(Z.gate[0], Z.gate[1]); c.fillStyle = '#8fe2ff'; c.fillRect(x - 2.5 * k, y - 2.5 * k, 5 * k, 5 * k); if (big) txt(c, Z.gateN || '副本', x, y + 17, '600 11px ' + FONT, '#bfeeff', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
+  if (khMiniOn('place')) { const [x, y] = mp(G.camp[0], G.camp[1]); c.fillStyle = '#e8d8ac'; c.beginPath(); c.moveTo(x - 4 * k, y + 3 * k); c.lineTo(x, y - 4 * k); c.lineTo(x + 4 * k, y + 3 * k); c.closePath(); c.fill(); if (big) txt(c, '营地', x, y + 17, '600 10.5px ' + FONT, '#f0e4c4', 'center', 2.6) }
+  if (Z.gate && khMiniOn('place')) { const [x, y] = mp(Z.gate[0], Z.gate[1]); c.fillStyle = '#8fe2ff'; c.fillRect(x - 2.5 * k, y - 2.5 * k, 5 * k, 5 * k); if (big) txt(c, Z.gateN || '副本', x, y + 17, '600 11px ' + FONT, '#bfeeff', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
   if (big && Z.spotN) for (const id in Z.spotN) { const [x, y] = mp(Z.spots[id][0], Z.spots[id][1]); c.fillStyle = '#9fe0c8'; c.fillRect(x - 3, y - 3, 6, 6); txt(c, Z.spotN[id], x, y + 17, '600 11px ' + FONT, '#c8f0e0', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
-  if (HUD.mark) { const [x, y] = mp(HUD.mark[0], HUD.mark[1]), pu = .5 + .5 * Math.sin(t * 5); c.strokeStyle = 'rgba(255,215,102,' + (.5 + pu * .5) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, (4 + pu * 2.5) * k, 0, TAU); c.stroke(); c.fillStyle = '#ffd766'; c.beginPath(); c.arc(x, y, 2 * k, 0, TAU); c.fill(); if (big) txt(c, '任务', x, y - 10, '600 10.5px ' + FONT, '#ffd766', 'center', 2.6) }
-  { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
+  if (HUD.mark && khMiniOn('quest')) { const [x, y] = mp(HUD.mark[0], HUD.mark[1]), pu = .5 + .5 * Math.sin(t * 5); c.strokeStyle = 'rgba(255,215,102,' + (.5 + pu * .5) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, (4 + pu * 2.5) * k, 0, TAU); c.stroke(); c.fillStyle = '#ffd766'; c.beginPath(); c.arc(x, y, 2 * k, 0, TAU); c.fill(); if (big) txt(c, '任务', x, y - 10, '600 10.5px ' + FONT, '#ffd766', 'center', 2.6) }
+  if (khMiniOn('me')) { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
   if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
   else txt(c, Z.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
 }

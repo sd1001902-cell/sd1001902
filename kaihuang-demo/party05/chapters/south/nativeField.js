@@ -93,7 +93,7 @@ const PineField=(()=>{
       if(to&&to!==d.zone&&dPortal(d.zone,to)){
         if(d.fight.info().battle){d.guide('脱战后继续赶路');d.fight.cancel?.();return}
         d.pendingExit=to==='marsh'?'marsh':DORDER[DORDER.indexOf(d.zone)+Math.sign(DORDER.indexOf(to)-DORDER.indexOf(d.zone))];
-      }else d.stop();
+      }else d.finishWalk();
       return
    }
    const dx=node.x*d.K-u.x,dy=node.y*d.KY-u.y,r=Math.hypot(dx,dy);
@@ -140,6 +140,7 @@ const PineField=(()=>{
     if(d.pendingExit)finishRoute(d)
  }
  function tap(g,pt,walk){
+    if(khTownField(g)&&SCREEN!=='play')return;
     const d=g.pine;
     if(d.voyage||d.loadingHollow)return;
     if(!g.player.alive||d.handPressed||JOY.on||d.ui?.open())return;

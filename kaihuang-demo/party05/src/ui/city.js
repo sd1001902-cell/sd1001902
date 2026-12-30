@@ -3,12 +3,13 @@
    - 大屏不放大：主城这一页单独换算（cityView）。手机照旧；iPad 横屏这种「界面整体放得很大」的屏，主城按宽 866 的设计来排，
      多出来的高度给场景（天和地面），人、热点牌、按钮都不跟着放大。主城的画（32_city.js）一笔没改，只是画布按这个大小画。
    - 顶栏一行：名字、等级职业、经验条（数字写在条里）、金币、阵营营地，挤不下时经验条先缩。
-   - 底栏等宽：左边聊天、公会，右边坐骑、收藏、集合石和角色等。
+   - 主城五键导航居中，实景地图保留原有坐骑和小地图快捷键。
    - 自己缩到跟场景相称的大小，站在广场中下、底栏上面，跟左下的消息条错开。
    - 走动的人只在自己右边那片空地走；头上的名字不叠：前面的人先占位，跟别人的名字、自己、热点牌、顶栏底栏撞了就只留名字（不写公会），还撞就不写。
    A：热点牌一样大，出城、副本、战场、竞技场排成右边一列；商人牌挂在左边摊子上方。
    B：热点牌做成朱漆小匾，挂在场景里对应的东西上方（城门、天边的遗迹、摊子、兵器架、战鼓……），下面一个小尖指着它。 */
 /* @include ui/repair.js */
+/* @include ui/city-bar.js */
 let CITY_LAY = 'a';      /* 玩家挑定 A（右边一列）；B 的代码留着 */
 const CITY_L = { z: 1, w: 866, h: 400, hero: null, folk: null, block: [], blockT: -9 };
 /* 主城这一页的换算：z = 主城相对全局界面的缩放（手机 1），w × h = 主城的设计尺寸 */
@@ -207,7 +208,9 @@ function cityRides(){
   }
 }
 function cityLay() {
-  const sc = $('#s-city'); if (!sc || !CH) return; cityCss(); cityRides();
+  const sc = $('#s-city'); if (!sc || !CH) return; cityCss();
+  // 实景城在 Capital.refresh 完成原按钮绑定后再挂载。无战局的旧城页共用五键。
+  if(!G)khCityBar.mount();else cityRides();
 
   const V = cityView(), W = V.w, H = V.h, z = V.z, fac = CH.fac, lay = CITY_LAY === 'b' ? 'b' : 'a';
   sc.classList.add('lay'); sc.classList.toggle('lay-a', lay === 'a'); sc.classList.toggle('lay-b', lay === 'b');
@@ -243,6 +246,7 @@ function cityLay() {
 /* 名字不能压的地方（画面坐标）：热点牌、顶栏、底栏的键、消息条、自己。半秒量一次 */
 function cityBlocks() {
   if (NOW - CITY_L.blockT < .5) return CITY_L.block; CITY_L.blockT = NOW; const z = CITY_L.z, B = [];
+  if(!G&&SCREEN==='city')khCityBar.tick();
   for (const e of $$('#s-city .spot, #s-city #ctop>*, #khWeek, #cbar .btn, #soc-strip')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); B.push([Math.min(a.x, c.x) / z, Math.min(a.y, c.y) / z, Math.max(a.x, c.x) / z, Math.max(a.y, c.y) / z]) }
   const P = CITY_L.hero, w=khRideOf(CH)?62:20;
   if (P) B.push([P.x-w*P.s,P.y-94*P.s,P.x+w*P.s,P.y]);

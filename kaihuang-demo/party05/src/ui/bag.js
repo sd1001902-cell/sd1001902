@@ -79,7 +79,7 @@ const khBag=(()=>{
     const hasJunk=ch.bag.some(x=>isJunk(ch,x));
     const btn=(k,s,disable)=>'<button class="btn sm" data-khf="'+k+'"'+(disable?' disabled':'')+'>'+s+'</button>';
     const tools='<div class="khFBTop kbTools"><button class="btn sm" data-sort-bag aria-pressed="'+sort+'">'+(sort?'原序':'按品质')+'</button>'+
-      btn('tidy','整理',lock)+btn('expand','扩容',lock)+
+      btn('tidy','批卖紫装',lock)+btn('expand','去扩容 ›',lock)+
       btn('best',lock?'脱战再换装':'换上更好的',!up||lock)+btn('junk','卖掉杂物',!hasJunk)+'</div>';
     const order=ch.bag.map((_,i)=>i);
     if(sort)order.sort((a,b)=>ITEM[ch.bag[b]].q-ITEM[ch.bag[a]].q||ITEM[ch.bag[b]].il-ITEM[ch.bag[a]].il||a-b);
@@ -164,7 +164,7 @@ const khBag=(()=>{
       tools='<div class="kbTools kbJobs">'+Object.entries(jobs).map(([k,title])=>'<button data-bjob="'+k+'" aria-pressed="'+(k===filter)+'">'+title+'</button>').join('')+'</div>';
     }else{
       rows=raw?v.raw.map(k=>khEco.catalog[k]):v.goods;
-      const old=!raw&&rows.some(r=>r.legacy),kit=!raw&&c.hasKit?.(v.ch);
+      const old=!raw&&rows.some(r=>r.legacy),kit=!raw&&(v.w||c.hasKit?.(v.ch));
       if(old&&filter==='old')rows=rows.filter(r=>r.legacy);
       const total=rows.reduce((n,r)=>n+count(r.id),0);
       tools='<div class="kbTools kbSummary">'+(raw?'原料':'制品')+' '+rows.length+' 种 · 共 '+total+' 件<i></i>'+
@@ -224,7 +224,7 @@ const khBag=(()=>{
       const snap=view(owner),seq=snap.w?.seq||0;
       wire(box,'[data-open-kit]',()=>{
         const c=khEco.get('craft');
-        if(!c.hasKit?.(owner))return redraw(ITEM_SEL,true);
+        if(!snap.w&&!c.hasKit?.(owner))return redraw(ITEM_SEL,true);
         const value=ITEM_SEL,top=root.querySelector('.kbGrid').scrollTop;
         c.open(()=>{
           if(!same()||MENU_TAB!=='bag')return;

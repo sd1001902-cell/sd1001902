@@ -96,6 +96,7 @@ const MailMap=(()=>{
     return chart
   }
   function mini(c,m){
+    const on=typeof khMiniOn==='function'?khMiniOn:()=>true;
     const [yard,left,top,width,height]=area();
     const p=G.player,q=G.ridge,air=Flight.active,f=Flight.data;
     // 靠近图边时停止平移底图，保留玩家、目标和索道的实际相对位置。
@@ -109,24 +110,25 @@ const MailMap=(()=>{
     c.save();c.beginPath();c.rect(m.x,m.y,m.w,h);c.clip();
     c.fillStyle='#304854';c.fillRect(m.x,m.y,m.w,h);
     c.drawImage(background(),ox,oy,width*scale,height*scale);
-    if(!air&&q.road?.length){
+    if(!air&&q.road?.length&&on('quest')){
       c.beginPath();c.moveTo(cx,cy);
       for(const a of q.road)c.lineTo(px(a.x),py(a.y));
       c.strokeStyle='#493718';c.lineWidth=2.6;c.stroke();
       c.strokeStyle='#ffdf94';c.lineWidth=1.3;c.stroke();
     }
+    if(!air&&typeof khResourceMap!=='undefined')khResourceMap.mini(G,c,m,h,px(0),py(0),X*scale,Y*scale);
     function dot(x,y,r,fill){
       c.beginPath();c.arc(x,y,r,0,Math.PI*2);
       c.fillStyle=fill;c.fill();c.lineWidth=1;c.strokeStyle='#0e202a';c.stroke();
     }
-    for(const id of yard?[]:ids){
+    if(on('place'))for(const id of yard?[]:ids){
       const a=QPts[id];
       if(id!=='s13'||CloudRun.visits>0)dot(px(a.x),py(a.y),2.3,'#f7e8c1');
     }
-    if(!air)for(const a of G.npcs||[])dot(px(a.x),py(a.y),1.9,'#b4ebae');
-    if(!air)for(const a of QL.gates())dot(px(a.x),py(a.y),2.8,'#ffce65');
+    if(!air&&on('place'))for(const a of G.npcs||[])dot(px(a.x),py(a.y),1.9,'#b4ebae');
+    if(!air&&on('place'))for(const a of QL.gates())dot(px(a.x),py(a.y),2.8,'#ffce65');
     const aim=air?f?.aim:q.dest||(HUD.mark&&{x:HUD.mark[0],y:HUD.mark[1]});
-    if(aim){
+    if(aim&&on('quest')){
       const dx=px(aim.x)-cx,dy=py(aim.y)-cy;
       const sx=dx<0?cx-m.x-5:m.x+m.w-5-cx,sy=dy<0?cy-m.y-5:m.y+h-5-cy;
       const s=Math.max(1,Math.abs(dx)/Math.max(1,sx),Math.abs(dy)/Math.max(1,sy));
@@ -134,7 +136,7 @@ const MailMap=(()=>{
       c.fillStyle='#ffd467';c.fillRect(-3,-3,6,6);
       c.strokeStyle='#462b0e';c.lineWidth=1;c.strokeRect(-3,-3,6,6);c.restore();
     }
-    dot(cx,cy,4.2,'#4aefdb');dot(cx,cy,1.5,'#fff');
+    if(on('me')){dot(cx,cy,4.2,'#4aefdb');dot(cx,cy,1.5,'#fff')}
     c.restore();
     txt(c,name(),m.x+m.w/2,m.y+m.h-8,'600 12px '+FONT,'#fff0cd','center',1.4);
     c.restore();c.save();rr(c,m.x,m.y,m.w,m.h,5);

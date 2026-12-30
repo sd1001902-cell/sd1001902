@@ -73,7 +73,7 @@ function task(){
     let seed=r.seed;
     math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains:()=>false},dataset:{},
-      insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
+      insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(q){return q.startsWith('[data-k=')?el():null},querySelectorAll(){return []},
       insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
     Object.assign(realm,{report:r,assert:check,console,Math:math,performance:{now:()=>0},setTimeout,clearTimeout,
       Date:class extends Date{constructor(...a){super(...(a.length?a:[now]))}static now(){return now}},

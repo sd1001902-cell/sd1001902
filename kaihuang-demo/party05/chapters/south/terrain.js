@@ -46,7 +46,7 @@ const DT = (() => {
   // 村内可从田地和林间近路穿过，细网格保留小石头和窄栅栏的轮廓。
   // 迭代搜索无嵌套，所有尺寸的粗细网格可复用同一份工作内存，按实际需要扩容。
   let work=null;
-  function grid(C,W,H,source){
+  function grid(C,W,H,source,stalls){
   const X=W/C,Y=H/C,N=X*Y;
   const masks=Object.create(null);
   function ribbon(a,d,val=1){
@@ -96,6 +96,15 @@ const DT = (() => {
         while(j<4&&fine[k]&&fine[k+1]&&fine[k+2]&&fine[k+3]){k+=W/2;j++}
         if(j===4)a[y*X+x]=1;
       }
+    }else if(stalls){
+      // 仅街上行人避开人像、柜台和落客点。复制底图，不动玩家的碰撞与角色寻路。
+      a.set(route(z).mask(z));
+      for(const n of stalls){
+        const back=n.key?0:23;
+        ribbon(a,[24,n.x-n.face*back,n.y,n.x,n.y],0);
+        ribbon(a,[18,n.x,n.y,n.x+n.dx,n.y+n.dy],0);
+      }
+      return masks[z]=a
     }else if(z==='hollow'){
       // 只有栈道、石台和已开启的桥能走，先并集再向内缩出脚半径，接缝不会成为墙。
       HollowLand.walkways(p=>polygon(a,p,1),p=>polygon(a,p,0));
@@ -327,7 +336,11 @@ const DT = (() => {
     routes.hollow=grid(2,m.w,m.h);
   }
   const route=z=>routes[z];
-  return {maps,hollowBridge,
+  const sidewalks={};
+  function sidewalk(z,stalls){
+    return sidewalks[z]??=grid(2,maps[z].w,maps[z].h,null,stalls)
+  }
+  return {maps,hollowBridge,sidewalk,
     free:(z,x,y)=>route(z).free(z,x,y),snap:(z,x,y)=>route(z).snap(z,x,y),
     clear:(z,p,q)=>route(z).clear(z,p,q),move:(z,p,dx,dy)=>route(z).move(z,p,dx,dy),
     path:(z,p,q)=>route(z).path(z,p,q)

@@ -39,3 +39,55 @@
 /* 伙伴资料卡和频道里使用同一个入口。 */
 #soc-card .pc #kh-friend{display:inline-block;border:1px solid #8a6e42;border-radius:3px;background:#30271b;padding:4px 8px;color:#f0d49c;font:12px var(--serif);margin-left:12px;white-space:nowrap}
 #s-soc #kh-knows{color:#f0d49c}
+
+/* 主城底栏。安全区内按六键的总宽居中，左右空地仍可点地行走。 */
+#ui #s-city:not(.tour) #cbar.khCityDock{
+  --dock-top:#273343;--dock-base:#101721;--dock-rim:#be9b62;
+  width: min(100%,432px);max-width:100%;height:calc(56px + var(--sb,0px));
+  display:flex;align-items:center;justify-content:center;align-self:center;
+  margin: auto auto 0;gap:2px;padding:3px 7px calc(4px + var(--sb,0px));
+  position:relative;z-index:4;pointer-events:auto;
+  border:1px solid var(--dock-rim);border-bottom:0;border-radius:12px 12px 0 0;
+  background:radial-gradient(ellipse at 50% 0,#c596501c,transparent 67%),linear-gradient(var(--dock-top),var(--dock-base) 88%);
+  box-shadow:0 -2px 6px #120a0452,inset 0 1px #ffe1a452,inset 0 0 0 3px #09070852
+}
+#ui #s-city.sun #cbar.khCityDock{--dock-top:#542b25;--dock-base:#221415;--dock-rim:#d7a15a}
+#ui #s-city.capital:not(.tour) #cbar.khCityDock{
+  position:absolute;bottom:0;width:auto;max-width:432px;
+  left:calc(var(--sl,0px) + 8px);right:calc(var(--sr,0px) + 8px)
+}
+#ui #s-city:not(.tour) #cbar.khCityDock>.btn{
+  flex:1 1 0;max-width:none;min-width:0;width:auto;height:46px;margin:0;padding:0;
+  background:none;box-shadow:none;border:1px solid transparent;border-radius:6px;
+  font:600 12px/1.1 var(--serif);letter-spacing:1px;color:#ffeac5;text-shadow:0 1px 2px #050403;
+  display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:auto;touch-action:manipulation
+}
+#ui #s-city #cbar.khCityDock .kaGlyph{width:25px;height:25px;filter:drop-shadow(0 1px 1px #080403)}
+#ui #s-city #cbar.khCityDock>.btn+.btn::before{
+  content:"";position:absolute;left:-2px;top:7px;width:1px;height:32px;pointer-events:none;
+  background:linear-gradient(transparent,#eaca855c,transparent)
+}
+#ui #s-city:not(.tour) #cbar.khCityDock>.meet-gate{
+  color:#ffe199;border-color:#bc8b48;border-radius:8px;
+  background:linear-gradient(#773c25,#40202a);box-shadow:inset 0 0 0 2px #2b15167d,inset 0 0 10px #ffbc4926
+}
+#ui #s-city #cbar.khCityDock .dot::after{
+  top:3px;right:calc(50% - 20px);width:8px;height:8px;
+  background:#ee4b34;box-shadow:0 0 0 1px #fbc379,0 1px 4px #210600
+}
+#ui #s-city #cbar.khCityDock .btn[aria-expanded=true],
+#ui #s-city #cbar.khCityDock button:active{background:#b7854359;border-color:#c49a5f}
+#khCitySocial{
+  position:absolute;bottom:calc(100% + 5px);left:5%;display:flex;align-items:center;
+  width:min(90%,240px);gap:3px;padding:5px;pointer-events:auto;
+  border:1px solid var(--dock-rim);border-radius:7px;
+  background:linear-gradient(var(--dock-top),var(--dock-base));box-shadow:0 3px 8px #140b0470,inset 0 0 0 2px #0907087a
+}
+#khCitySocial button{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:3px;
+  flex:1 1 0;height:40px;border-radius:4px;border:1px solid #d6ae6955;
+  font:600 13px var(--serif);white-space:nowrap;color:#ffe7b2;background:#ffe29e0b;touch-action:manipulation
+}
+#khCitySocial button:last-child{flex:.7;color:#d9d0c0}
+#ui #s-city #cbar.khCityDock #khCitySocial .kaGlyph{width:20px;height:20px}
+#ui #s-city #cbar.khCityDock #khCitySocial .dot::after{right:3px}

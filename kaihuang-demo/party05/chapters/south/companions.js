@@ -25,7 +25,7 @@ function DawnFriends(d){
     // 荒原从旧地图放大后，固定目的地会落进枯树或溪水。只在安排每站时挑干地，
     // 实际行走保留涉水能力，沿用原版碰撞与速度。
     const field=zone==='waste'?SouthLayouts.get(zone,points):null;
-    const open=q=>!field||!field.wet(q.x,q.y,2)&&!d.story.residentsAt(zone).some(v=>dist(q,v)<19)
+    const open=q=>inTown()?!Capital.lane(zone,q):!field||!field.wet(q.x,q.y,2)&&!d.story.residentsAt(zone).some(v=>dist(q,v)<19)
       &&!field.objects.some(o=>q.y<o.y&&q.y>o.y-o.h-2&&Math.abs(q.x-o.x)<o.w*.50+9);
     function spot(k,x=0,y=0,...rest){
       if(typeof k==='number'){

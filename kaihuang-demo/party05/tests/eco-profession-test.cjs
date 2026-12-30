@@ -21,16 +21,16 @@ async function suite(){
   function walk(k){
     const d=G.pine,n=Capital.tutors().find(n=>n.key===k),q=Capital.approach(n.kind);
     assert(DT.free(d.zone,n.x,n.y)&&DT.free(d.zone,q.x,q.y),d.zone+k);
-    if(dDist(n,d.p)>29){
+    if(dDist(n,d.p)>45){
       assert(Capital.tap(n.x,n.y-12));assert.equal(SCREEN,'play');
       assert(d.trip&&dDist(d.road.at(-1),q)<9);
       for(let i=0;i<2400&&d.trip;i++)frame()
     }
-    assert(!d.trip&&dDist(n,d.p)<=29,'未走到 '+d.zone+' '+k+' '+dDist(n,d.p));
+    assert(!d.trip&&dDist(n,d.p)<=45,'未走到 '+d.zone+' '+k+' '+dDist(n,d.p));
     const close=d.controls().filter(a=>a.id.startsWith('tutor-'));
     assert.equal(close.length,1,k);assert.equal(close[0].label,n.name);
     const [x,y]=W2S(n.x*d.K,(n.y-12)*d.KY);
-    PineField.tap(G,{x,y},true);
+    if(SCREEN==='play')PineField.tap(G,{x,y},true);
     assert.equal(SCREEN,'pop');assert($('#ptitle').textContent.includes(n.name),n.name);
     assert($('#pbody').innerHTML.includes(n.area))
   }

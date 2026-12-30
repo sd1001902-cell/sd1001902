@@ -359,6 +359,13 @@ function fixture(){
       const frozen=Math.floor(Date.now()/900000)*900000;
       khEco.now=()=>frozen;
     },
+    arrive(){
+      const d=G.pine;
+      if(!d.walk(d.zone,Capital.approach('market')))throw Error('无法前往拍卖师');
+      for(let i=0;i<2400&&d.trip;i++){NOW+=TICK;tickG(G);metaEvents();drainEvents(G);G.ev.length=0}
+      if(d.trip)throw Error('未到拍卖师面前');
+      CAM.x=G.player.x;CAM.y=G.player.y
+    },
     counter(){
       const n=Capital.locals().find(a=>a.kind==='market');
       const [x,y]=W2S(n.x*G.pine.K,(n.y-12)*G.pine.KY);
@@ -410,7 +417,7 @@ async function browserCheck(dir){
   const browser=await chromium.launch({channel:process.env.KH_BROWSER_CHANNEL||'msedge',headless:true,
     chromiumSandbox:true,args:['--mute-audio','--disable-background-networking','--disable-gpu']});
   try{
-    for(const [fac,width,height,zone,title] of [['seal',844,390,'bell','军需官'],['star',640,320,'sun','货郎']]){
+    for(const [fac,width,height,zone,title] of [['seal',844,390,'bell','拍卖师'],['star',640,320,'sun','拍卖师']]){
       const ctx=await browser.newContext({viewport:{width,height},hasTouch:true,serviceWorkers:'block'});
       await ctx.route('**/*',route=>{
         const url=route.request().url();
@@ -429,6 +436,7 @@ async function browserCheck(dir){
       await page.goto(base);
       await page.evaluate(f=>testMarket.create(f),fac);
       await page.waitForFunction(()=>testMarket.ready());
+      await page.evaluate(()=>testMarket.arrive());
       const pos=await page.evaluate(()=>testMarket.here());
       check.deepEqual(await page.evaluate(()=>testMarket.counter()),[zone,title,'npc']);
       await page.waitForTimeout(200);

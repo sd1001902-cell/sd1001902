@@ -3,9 +3,11 @@ const khGearTrade=(()=>{
   const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   const pair=a=>Array.isArray(a)&&a.length===2&&[0,1].every(i=>Number.isInteger(a[i])&&a[i]>=60&&a[i]<=100);
   const allowed=new Set(['id','uid','template','q','bound','source','dur','wearMs','roll','pending']);
+  // 跨封存开关只改变传说的展示品质。实物和已付洗练单分别保留各自签发时的档位。
+  const sealed=p=>p.bound===true&&!!ITEM[p.id].legend&&(p.q===3||p.q===4);
   function validPiece(p){
     if(!object(p)||typeof p.id!=='string'||!Object.hasOwn(ITEM,p.id)||typeof p.uid!=='string'||
-       !/^g-[a-z0-9_-]{4,96}$/i.test(p.uid)||p.q!==ITEM[p.id].q||typeof p.bound!=='boolean'||
+       !/^g-[a-z0-9_-]{4,96}$/i.test(p.uid)||(p.q!==ITEM[p.id].q&&!sealed(p))||typeof p.bound!=='boolean'||
        !['wild','craft','legacy','reward','dungeon'].includes(p.source)||
        !Number.isInteger(p.dur)||p.dur<0||p.dur>100||!Number.isInteger(p.wearMs)||p.wearMs<0||p.wearMs>=120000||
        !pair(p.roll)||Object.keys(p).some(k=>!allowed.has(k)))return false;
@@ -16,7 +18,7 @@ const khGearTrade=(()=>{
     if(p.pending===undefined)return true;
     const a=p.pending;
     return khGearCanRoll(null,p)&&object(a)&&Object.keys(a).length===3&&pair(a.next)&&[-1,0,1].includes(a.lock)&&
-      a.cost===khReforgeCost(p,a.lock)&&(a.lock<0||a.next[a.lock]===p.roll[a.lock])
+      (a.cost===khReforgeCost(p,a.lock)||sealed(p)&&[3,4].some(q=>a.cost===khReforgePrice(q,a.lock)))&&(a.lock<0||a.next[a.lock]===p.roll[a.lock])
   }
   function validChar(ch){
     if(!object(ch))return false;

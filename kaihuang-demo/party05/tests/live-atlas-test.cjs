@@ -18,7 +18,7 @@ function run(file,fn,configure){
   const js=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
   check.ok(js,'未找到 05 程序');
   const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains:()=>false},dataset:{},innerHTML:'',
-    insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(){return null},querySelectorAll(){return []},
+    insertBefore(){},appendChild(){},replaceChildren(){},remove(){},querySelector(q){return q.startsWith('[data-k=')?el():null},querySelectorAll(){return []},
     insertAdjacentHTML(){},getContext(){return null},addEventListener(){}});
   const meet=el();
   const env={assert:check,console,localStorage:storage,performance:{now:()=>0},setTimeout,clearTimeout,

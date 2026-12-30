@@ -6,29 +6,16 @@ const Capital=(()=>{
   const suspended=()=>!G&&seat?.owner===CH?seat:null;
   const summary=()=>[CH.lv,CH.xp,CH.gold,CH.bag.length,CH.ksChest?.wk,socDayN(socNow())].join('/');
 
-  // 两城都以广场落脚点为中心。左右各两名接待，面朝中间。坐骑可从正中穿过。
-  // 四个岗位只在广场办理。坐骑与集合石留在底栏，街区居民负责各自的剧情。
   const posts={};
   function locals(z=G?.pine?.zone){
     if(z!=='bell'&&z!=='sun')return [];
-    if(posts[z])return posts[z];
-    const p=dFocus(z,'plaza'),west=z==='bell';
-    const station=(kind,name,dx,dy,cls,race)=>Object.freeze({
-      id:kind,kind,name,x:p.x+dx,y:p.y+dy,cls,race,station:true,face:dx<0?1:-1
-    });
-    return posts[z]=Object.freeze([
-      station('arena','竞技场',-98,-6,'rogue',west?'elf':'qingqiu'),
-      station('market',west?'军需官':'货郎',-49,5,west?'warrior':'hunter',west?'dwarf':'zhong'),
-      station('dungeon','副本',49,5,'mage',west?'human':'qingqiu'),
-      station('battle','战场',98,-6,'paladin',west?'dwarf':'kuafu')
-    ])
+    return posts[z]??=khCityStations(z)
   }
-  // 街区导师与广场四岗分别列出，沿用主城居民的绘制和寻路。
   const tutors=(z=G?.pine?.zone)=>khEco.get('profession')?.tutors(z)||[];
   function approach(kind,z){
     const n=locals(z).find(a=>a.kind===kind)||tutors(z).find(a=>a.kind===kind);
     // 脚点在接待员身前，自动寻路到站后不和 NPC 重合。
-    if(n?.key)return {x:n.x+n.dx,y:n.y+n.dy};
+    if(n?.dx!=null)return {x:n.x+n.dx,y:n.y+n.dy};
     return n&&{x:n.x,y:n.y+23}
   }
   function tap(x,y){
@@ -36,44 +23,28 @@ const Capital=(()=>{
     const hit=a=>Math.abs(a.x-x)<=16&&y>=a.y-44&&y<=a.y+5;
     const n=locals().find(hit)||tutors().find(hit);
     if(!n)return false;
-    sfx('click');service(n.kind);return true
+    sfx('click');
+    const d=G.pine;
+    if(!n.key&&(dDist(d.p,n)>45||!DT.clear(d.zone,d.p,n))){
+      if(d.walk(d.zone,approach(n.kind)))Object.assign(d.trip,{cityService:n.name,desk:n.kind});
+    }else service(n.kind);
+    return true
   }
 
-  // 沿广场四边分流过路居民。玩家、玩家邀请的同伴和任务寻路仍走原路。
+  // 商贩和导师已经散到建筑门口。仅来往居民使用避让通道，临时队友照常跟随玩家。
+  const streetMaps={};
+  const streetMap=z=>streetMaps[z]??=DT.sidewalk(z,locals(z).concat(tutors(z)));
   function lane(z,p){
-    if(z!=='bell'&&z!=='sun')return false;
-    const c=dFocus(z,'plaza');
-    return !!c&&Math.abs(p.x-c.x)<136&&p.y>c.y-46&&p.y<c.y+50
+    return (z==='bell'||z==='sun')&&(!streetMap(z).free(z,p.x,p.y)||dDist(p,dFocus(z,'plaza'))<32)
   }
   function street(z,p,q){
-    const path=DT.path(z,p,q);
-    if((z!=='bell'&&z!=='sun')||!path.length||lane(z,p)||lane(z,q))return path;
-    function crosses(a,road){
-      for(const b of road){
-        const steps=Math.max(1,Math.ceil(dDist(a,b)/10));
-        for(let j=1;j<=steps;j++){
-          if(lane(z,{x:a.x+(b.x-a.x)*j/steps,y:a.y+(b.y-a.y)*j/steps}))return true
-        }
-        a=b
-      }
-      return false
-    }
-    if(!crosses(p,path))return path;
-    const c=dFocus(z,'plaza');
-    const corners=[[-140,-50],[140,-50],[140,54],[-140,54]].map(([x,y])=>({x:c.x+x,y:c.y+y}));
-    const via=point=>{
-      const sorted=corners.slice().sort((a,b)=>dDist(a,point)-dDist(b,point));
-      for(const v of sorted){
-        const route=DT.path(z,point,v);
-        if(route.length&&!crosses(point,route))return route
-      }
-      return null
-    };
-    const start=via(p),end=via(q);
-    if(!start||!end)return path;
-    const u=start[start.length-1],v=end[end.length-1];
-    if(u.x!==v.x&&u.y!==v.y)start.push({x:u.x,y:v.y});
-    return start.concat(end.reverse(),[q])
+    if(z!=='bell'&&z!=='sun')return DT.path(z,p,q);
+    const roads=streetMap(z),a=roads.snap(z,p.x,p.y),b=roads.snap(z,q.x,q.y);
+    const path=roads.path(z,a,b);
+    if(!path.length||!DT.clear(z,p,a)||!DT.clear(z,b,q))return DT.path(z,p,q);
+    if(dDist(p,a)>.01)path.unshift(a);
+    if(dDist(q,b)>.01)path.push(q);
+    return path
   }
 
   // 好友、私信组队、竞技预览和集合石要求没有运行中的战局。只暂离地图，
@@ -91,7 +62,11 @@ const Capital=(()=>{
   function vault(){
     if(visible()&&!khWorking&&!KH_AUTO_BUSY&&!khOtherSave())away(khPortalOpen)
   }
-  function service(kind){
+  function rift(){
+    if(SCREEN!=='npc'||NPC_ON?.station?.kind!=='keystone'||!active()||khTownBusy(G)||!ksOpen(CH))return;
+    closeNpc();away(()=>ksPanel())
+  }
+  function service(kind,uid){
     if(!visible())return;
     const g=G,d=g.pine;
     if(!g.player.alive||d.fight.info().battle)return d.toast('脱离战斗后再办理');
@@ -99,12 +74,18 @@ const Capital=(()=>{
     const tutor=tutors().find(n=>n.kind===kind);
     if(tutor)return khEco.get('profession').visit(tutor.key);
     switch(kind){
-      case 'market':
-        return openNpc({id:'vendor',n:locals(d.zone).find(n=>n.kind==='market').name});
+      case 'market':case 'shop':case 'smith':case 'reforge':case 'quarter':case 'style':case 'keystone':{
+        const station=locals().find(n=>n.kind===kind);
+        if(!station)return;
+        openNpc({id:'vendor',n:station.name,station,uid:typeof uid==='string'?uid:null});
+        return
+      }
       case 'mount':
+      case 'craft':
       case 'collection': {
         PAUSED=true;
         const resume=()=>{if(G===g){syncHero();PAUSED=false;ACC=0;uiShow('')}};
+        if(kind==='craft')return khEco.get('craft').open(resume);
         return kind==='mount'?khMountPage(resume):khCollectionPage(resume)
       }
       case 'stone':
@@ -157,7 +138,7 @@ const Capital=(()=>{
     $('#kh-friends')?.classList.toggle('dot',khRelUnread());
     $('#cbar .socb2')?.classList.toggle('dot',!!(khAutoUnread(guild)||
       guild?.app?.list.length&&guild.app.d===socDayN(socNow())));
-    for(const k of ['bag','tal'])$('#cbar [data-k="'+k+'"]')?.classList.toggle('dot',tabDot(k))
+    khCityBar.tick()
   }
   function refresh(){
     if(G||!CH||seat?.owner!==CH)seat=null;
@@ -187,8 +168,9 @@ const Capital=(()=>{
       const open=b.onclick;
       b.onclick=()=>{if(visible())away(open)}
     }
+    khCityBar.mount(service);
     stats=summary();
     if(timer==null)timer=setInterval(tick,1000)
   }
-  return {active,refresh,service,vault,suspended,settings,locals,tutors,approach,tap,street,lane}
+  return {active,refresh,service,rift,vault,suspended,settings,locals,tutors,approach,tap,street,lane}
 })();

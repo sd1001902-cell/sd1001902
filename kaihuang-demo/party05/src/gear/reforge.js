@@ -18,8 +18,11 @@ function khGearRoll(lock=-1,old=[90,90]){
   return [0,1].map(i=>i===lock?old[i]:khRollPercent())
 }
 function khReforgeCost(piece,lock=-1){
+  return khReforgePrice(ITEM[piece?.id]?.q,lock)
+}
+function khReforgePrice(q,lock){
   if(![-1,0,1].includes(lock))return 0;
-  const base=[0,0,200,500,800][ITEM[piece?.id]?.q]||0;
+  const base=[0,0,200,500,800][q]||0;
   return lock<0?base:base*3
 }
 // 付费与两条候选同一次落盘。选择时只换整组，写失败仍可继续处理原候选。
@@ -61,10 +64,8 @@ function khReforgeFinish(ch,uid,replace){
   return done
 }
 const KH_REFORGE_STYLE=`<style>
-#s-pop .pop:has(.khRf){padding:12px 16px}
-#s-pop .pop:has(.khRf) #pbtns{gap:8px;margin-top:9px}
-#s-pop .pop:has(.khRf) #pbtns button{min-height:36px}
-.khRf{width:492px;max-width:100%;font-variant-numeric:tabular-nums;text-align:left}
+.khRf .rfList{max-height:211px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#876840 #211b14}
+.khRf .rfItem>canvas,.khRf .rfTop>canvas{background:radial-gradient(#483526,#16110c);border-radius:3px;outline:1px solid #776447}
 .khRf .rfTop,.khRf .rfItem{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;text-align:left}
 .khRf .rfTop{background:#0d0b09;border-block:1px solid #53432f}
 .khRf .rfItem{border-bottom:1px solid #42372c;min-height:52px}
@@ -86,13 +87,13 @@ const KH_REFORGE_STYLE=`<style>
 function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
   if(!ch||ch!==CH)return false;
   if(khGearLocked(ch)){khFitNotice('脱战后才能洗练装备。',back);return false}
-  const gear=khGearEnsure(ch);
+  const gear=khGearEnsure(ch),scene=G,active=()=>ch===CH&&scene===G;
   const entries=SLOTS.map(s=>[gear.eq[s],khFitLabel(s)]).concat(gear.bag.map((p,i)=>[p,'背包 '+(i+1)]))
     .filter(([p])=>p&&khGearCanRoll(ch,p))
     .sort(([a],[b])=>Number(!!b.pending)-Number(!!a.pending));
-  const wrap=body=>KH_REFORGE_STYLE+'<div class="khRf">'+body+'</div>';
-  const list=()=>khReforgeOpen(ch,null,back);
-  const open=id=>khReforgeOpen(ch,id,back);
+  const wrap=body=>KH_WORK_STYLE+KH_REFORGE_STYLE+'<div class="kwRoom khRf" data-work="reforge">'+body+'</div>';
+  const list=()=>active()&&khReforgeOpen(ch,null,back);
+  const open=id=>active()&&khReforgeOpen(ch,id,back);
   const view=p=>khGearPieceView(ch,p);
   const name=(p,where,it)=>cvs('data-it="'+esc(p.id)+'"',32)+
     '<span class="rfName"><b class="q'+it.q+'">'+esc(it.n)+'</b><small>'+esc(where)+' · 装等 '+it.il+' · '+(p.bound?'已绑定':'未绑定')+'</small></span>';
@@ -102,11 +103,12 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
     const items=entries.map(([p,where],idx)=>{
       const it=view(p),stats=pair(p,it).map(([k,v,r])=>k+' +'+v+'　'+r+'%').join('<br>');
       return '<button class="rfItem" data-kh-rf-item="'+idx+'">'+name(p,where,it)+
-        '<span class="rfSide ok">'+stats+'</span><span class="gold">'+(p.pending?'待选择':'洗练')+' ›</span></button>'
+        '<span class="rfSide ok">'+stats+'</span><span class="gold">'+(p.pending?'待选择':num(khReforgeCost(p))+' 金')+' ›</span></button>'
     });
-    const head='<div class="rfTop"><span class="rfName">蓝色及以上装备 · 两条绿字</span><b class="gold">'+num(ch.gold)+' 金</b></div>';
-    popup('装备洗练',wrap(head+(items.join('')||'<div class="rfEmpty">暂无可洗练的装备</div>')),[{t:'返回',fn:back}]);
+    const head='<div class="rfTop"><span class="rfName">蓝色及以上 · 双绿字　<small>锁定一条需三倍费用</small></span><b class="gold">'+num(ch.gold)+' 金</b></div>';
+    popup('装备洗练',wrap(head+'<div class="rfList scroll">'+(items.join('')||'<div class="rfEmpty">暂无可洗练的装备</div>')+'</div>'),[{t:'返回',fn:back}]);
     for(const b of $$('#pbody [data-kh-rf-item]'))b.onclick=()=>{
+      if(!b.isConnected||!active())return;
       sfx('click');open(entries[+b.dataset.khRfItem][0].uid)
     };
     return true
@@ -120,15 +122,15 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
   const render=lock=>{
     let used=false;
     const commit=replace=>{
-      if(used||CH!==ch)return;
+      if(used||!active())return;
       used=true;
       if(khGearFind(ch,uid)?.pending!==pending)return open(uid);
       const ok=pending?khReforgeFinish(ch,uid,replace):khReforgeStart(ch,uid,lock);
       if(!ok)return khFitNotice('操作未保存。请检查金币、战斗状态和存储空间。',()=>open(uid));
-      if(pending)toast(replace?'已采用新绿字':'已保留原绿字');
-      open(uid)
+      open(uid);
+      if(pending)khWorkReceipt(replace?'已采用新绿字':'已保留原绿字')
     };
-    const actions=[{t:'装备列表',fn:list}];
+    const actions=[{t:'装备列表',fn:()=>{used=true;list()}}];
     let body;
     if(pending){
       const candidate={...piece,roll:pending.next};
@@ -139,7 +141,7 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
           const delta=pending.lock===i?'已锁定':diff>0?'+'+diff:diff<0?'−'+(-diff):'持平';
           return '<div class="rfRow"><b>'+line[0]+'</b><span>'+value(line)+'</span><span>'+value(next[i])+'</span><b class="'+(diff>0?'ok':diff<0?'bad':'dim')+'">'+delta+'</b></div>'
         }).join('')+
-        '<div class="rfNote">已扣 <b class="gold">'+num(pending.cost)+' 金</b>。两条绿字一起选择，保留原组不退费。离开后可继续选择。</div>';
+        '<div class="rfNote">已扣 <b class="gold">'+num(pending.cost)+' 金</b>。两条绿字一起选择，保留原组不退费。下次找铸造大师可继续选择。</div>';
       actions.push({t:'保留原组',fn:()=>commit(false)},{t:'采用新组',big:true,fn:()=>commit(true)});
     }else{
       const cost=khReforgeCost(piece,lock),short=cost-ch.gold;
@@ -153,7 +155,8 @@ function khReforgeOpen(ch=CH,uid=null,back=khFitBack){
     popup(pending?'选择洗练结果':'装备洗练',wrap(head+body+state),actions);
     if(!pending){
       for(const b of $$('#pbody [data-kh-rf-lock]'))b.onclick=()=>{
-        const i=+b.dataset.khRfLock;sfx('click');render(i===lock?-1:i)
+        if(used||!active()||!b.isConnected)return;
+        used=true;const i=+b.dataset.khRfLock;sfx('click');render(i===lock?-1:i)
       };
       const start=$('#pbtns .big');
       if(start)start.disabled=ch.gold<khReforgeCost(piece,lock);

@@ -54,7 +54,14 @@ function dNew(ch,host){
  const h=charStats(ch).hpMax;
  const p={x:start.x,y:start.y,hp:s.hp>0?Math.min(h,s.hp):h,max:h,face:ch.fac==='seal'?1:-1,moving:false,dirX:1,dirY:0};
  const d={...host,ch,state:s,zone,p,t:0,mode:s.mode,road:[],roadIdx:0,trip:null,joy:null,busy:false,fire:[],notice:'',guideText:'',fresh:0,fxs:[],anim:0,weak:false,statsDue:0,autoTime:0,saveIn:5,prevLv:ch.lv};
- d.stop=()=>{d.road=[];d.roadIdx=0;d.trip=null;d.joy=null;p.moving=false};
+ d.stop=()=>{
+   d.pendingDesk=null;
+   if(d.trip?.cityService&&d.notice?.includes(d.trip.cityService)){
+     if(FX.toast?.s===d.notice)FX.toast=null;
+     d.noticeEnd=d.t
+   }
+   d.road=[];d.roadIdx=0;d.trip=null;d.joy=null;p.moving=false
+ };
  // 松风村的步幅按原世界坐标计算，不跟随画质、帧率或镜头缩放改变。
  d.moveSpeed=battle=>d.nativeGame?d.nativeGame.player.spd/d.K:s.walk?32:55;
  d.save=()=>{
@@ -77,6 +84,22 @@ function dNew(ch,host){
  d.toast=str=>{if(!str)return;if(d.nativeGame&&!d.headless)toast(String(str));d.notice=String(str);d.noticeEnd=d.t+3.2;d.fresh=0};
  d.guide=str=>{d.guideText=str;d.guideEnd=d.t+5;d.fresh=0};
  d.fx=(x,y,text,color='#ffefc2')=>{if(d.fxs.length>22)d.fxs.shift();d.fxs.push({x,y,text,color,t:d.t})};
+ // 仅主动点击的服务捷径在正常到站后开面板，手动打断仍走 stop。
+ d.finishWalk=()=>{
+   const target=d.trip;
+   d.stop();
+   if(!target?.desk||d.zone!==target.zone||d!==G?.pine||!Capital.active()||dDist(p,target.at)>=3)return;
+   // 三个入口会退出主城。等 tickG、事件派发和本帧绘制都结束，避免中途释放 G。
+   if(['arena','battle','dungeon'].includes(target.desk)){
+     d.pendingDesk=target;
+     Promise.resolve().then(()=>{
+       if(d.pendingDesk!==target)return;
+       d.pendingDesk=null;
+       if(d===G?.pine&&d.zone===target.zone&&!d.trip&&!PAUSED&&!KH_FAULT.open&&dDist(p,target.at)<3)
+         Capital.service(target.desk)
+     });
+   }else Capital.service(target.desk,target.uid)
+ };
  d.walk=(z,at)=>{
    if(d.voyage||d.loadingHollow)return;
    d.stop();d.fight.cancel?.();
@@ -146,7 +169,7 @@ function dNew(ch,host){
           if(f.battle){d.guide("脱战后继续赶路");d.fight.cancel?.();d.fight.tick(dt);d.story.tick(dt);return}
           const before=d.zone;d.gate(neighbor,true);if(before===d.zone)d.stop();return
         }
-        d.stop();d.fresh=0
+        d.finishWalk();d.fresh=0
       }
     }
     if(dx||dy){
@@ -177,9 +200,9 @@ function dNew(ch,host){
    }
    const add=(id,label,act)=>{if(!list.find(a=>a.label===label))list.push({id,label,act})};
    if(d.zone==='bell'||d.zone==='sun'){
-    const guide=Capital.locals(d.zone).filter(n=>near(n,24)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
+    const guide=Capital.locals(d.zone).filter(n=>near(n,24)||near(Capital.approach(n.kind),9)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
     if(guide)add('guide-'+guide.kind,guide.name,()=>host.city(guide.kind));
-    const tutor=Capital.tutors(d.zone).filter(n=>near(n,29)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
+    const tutor=Capital.tutors(d.zone).filter(n=>near(n,29)||near(Capital.approach(n.kind),9)).sort((a,b)=>dDist(p,a)-dDist(p,b))[0];
     if(tutor)add(tutor.id,tutor.name,()=>host.city(tutor.kind));
     const boat=d.story.residents().find(n=>n.k==='port');
     if(near('port',25)||(boat&&near(boat,23)))add('port','渡船',()=>host.ship())

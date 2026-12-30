@@ -37,7 +37,7 @@ function khSuitStrip(ch,it,set){
 function khPieceNote(ch,p){
   if(!p)return '';
   const usable=khGearCanRoll(ch,p),tone=p.dur===0?'bad':p.dur<=20?'gold':'ok';
-  const btn=usable?'<button class="btn sm" style="margin-left:auto;min-width:54px;padding:4px 8px" data-khf="piece" data-piece="'+esc(p.uid)+'">'+(p.pending?'选结果':'洗练')+'</button>':'';
+  const btn=usable?'<button class="btn sm" style="margin-left:auto;min-width:54px;padding:4px 8px" data-khf="piece" data-piece="'+esc(p.uid)+'">'+(p.pending?'去选结果 ›':'去洗练 ›')+'</button>':'';
   return '<div class="khFSource" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0">'+
     '<span>'+(p.bound?'已绑定':'装备后绑定')+'</span><span class="'+tone+'">耐久 '+p.dur+'/100</span>'+btn+'</div>';
 }
@@ -368,10 +368,10 @@ function khFitBind(B,scope=B){
         if(!active(b))return;
         const p=bag?khGearTrade.bagAt(CH,i):khGearTrade.equipped(CH,(ITEM_SEL||'').slice(2));
         if(!p||p.uid!==b.dataset.piece)return redraw();
-        khGearTrade.open(CH,p.uid,khFitBack);break
+        khWorkshopGuide('reforge',p.uid);break
       }
       case 'tidy':khWorkshop();break;
-      case 'expand':khWorkshop('buy');break;
+      case 'expand':khWorkshopGuide('shop');break;
       case 'fits':khFitChooser();break;
       case 'vanity':khVanityPage(khFitBack);break;
       case 'dress':khDressScreen(khFitBack);break;

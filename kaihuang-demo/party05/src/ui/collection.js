@@ -106,7 +106,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
         const on=i<n, req=on||!i?'':'<div class="jOrReq">'+
           [(mine?'晨星碎片 '+have+'/':'晨星碎片 ')+r.cost,'限时 '+r.lv+' 层'+(tr?.lv>=r.lv?' ✓':''),...(r.boss?['英雄尾王'+(tr?.boss?' ✓':'')]:[])].join('　')+'</div>';
         return '<div class="jOrRow"><b class="'+(on?'ok':'gold')+'">'+KH_ORANGE_STEP[i]+(i?' · '+r.n:'')+(on?' ✓':'')+'</b><div>'+r.d+req+'</div></div>'
-      }).join('')+(mine?'<div class="jNote">'+(common?'全程穿着':'全程穿着、'+khOrangeUser(it))+'才算，坐别人的车也算。英雄尾王任选一个。<br>本周碎片　秘境 '+week+'/2　王庭普通、英雄各 4 枚。多的去「背包 → 整理」升英雄 T3</div>':'')+'</section>';
+      }).join('')+(mine?'<div class="jNote">'+(common?'全程穿着':'全程穿着、'+khOrangeUser(it))+'才算，坐别人的车也算。英雄尾王任选一个。<br>本周碎片　秘境 '+week+'/2　王庭普通、英雄各 4 枚。带碎片找主城军需官升英雄 T3</div>':'')+'</section>';
   }
   function upgradeOrange(){
     const id=state.id,it=ITEM[id],n=khOrTier(ch,id),next=KH_ORANGE_UP[id]?.[n];

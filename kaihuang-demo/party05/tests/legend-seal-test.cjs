@@ -222,6 +222,30 @@ async function main(){
     check.equal(pack(p.load()),first,'读档变了 '+on);p.save();check.equal(pack(p.data),first,'存档变了 '+on);
   }
 
+  // 已经付费的实物允许跨封存再次选择，费用不改，其他品质、锁行和绑定仍严格校验。
+  for(const wasOpen of [true,false])for(const lock of [-1,0]){
+    const copy=new Map(disk),old=open(wasOpen,copy);old.load();
+    const fee=old.run('()=>{pickChar(1);CH.gold=8000;const p=khGearEnsure(CH).eq.weapon;'+
+      'check.ok(khReforgeStart(CH,p.uid,'+lock+'));return p.pending.cost}');
+    old.save();
+    const next=open(!wasOpen,copy);next.load();next.save();
+    check.equal(next.run(()=>{
+      pickChar(1);
+      const p=khGearEnsure(CH).eq.weapon;
+      check.ok(khGearTrade.validChar(CH));
+      for(const change of [x=>x.q=2,x=>x.bound=false,x=>x.pending.cost--]){
+        const bad=JSON.parse(JSON.stringify(CH));change(bad.khGear.eq.weapon);
+        check.ok(!khGearTrade.validChar(bad))
+      }
+      if(p.pending.lock===0){
+        const bad=JSON.parse(JSON.stringify(CH));bad.khGear.eq.weapon.pending.next[0]=p.roll[0]===60?61:60;
+        check.ok(!khGearTrade.validChar(bad))
+      }
+      const cost=p.pending.cost,gold=CH.gold;check.ok(khReforgeFinish(CH,p.uid,false));
+      check.equal(CH.gold,gold);return cost
+    }),fee);
+    next.save()
+  }
   const p=open(false,disk);p.load();
   p.run(()=>{
     const base=KH_LEGEND.warrior,before=JSON.stringify(CH),same=why=>check.equal(JSON.stringify(CH),before,why);

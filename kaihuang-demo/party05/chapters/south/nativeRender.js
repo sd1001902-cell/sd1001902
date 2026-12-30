@@ -69,7 +69,7 @@ const PineRender=(()=>{
     const side=n.station||n.moving?n.face:d.p.x>n.x?1:-1;
     d.nativeArt.people.push({
       x:n.x*d.K,y:n.y*d.KY,face:side<0?PI:0,ph:n.x*.02,
-      station:n.station?n.name:'',market:n.kind==='market',n:show&&!n.station?n.name:'',mark:show&&lead?'!':'',
+      station:n.station?n.name:'',post:n.station?n:null,n:show&&!n.station?n.name:'',mark:show&&lead?'!':'',
       L:mkLook(n.cls,n.race,FAC.star.races.includes(n.race)?'star':'seal',0),pineWalk:!!n.moving
     })
   }
@@ -81,7 +81,9 @@ const PineRender=(()=>{
     for(const [o,opacity] of a.props)list.push([o.y*d.KY,42,{o,opacity}]);
     for(const n of a.people){
       if(!vis(n.x,n.y,110))continue;
-      list.push([n.y,3,n]);
+      // 新岗位与原场景物件共走脚点排序。其他居民及导师保留原人形画笔。
+      if(n.post&&CityArt.has(n.post))list.push([n.y,42,{staff:n}]);
+      else list.push([n.y,3,n]);
       const [x,y]=W2S(n.x,n.y),r=16*VIEW.z;
       DArt.oval(c,x,y+1,r,r*KY,'rgba(0,0,0,.34)');
       if(n.station)DArt.oval(c,x,y+1,r+2,(r+2)*KY,'rgba(191,142,67,.1)','rgba(255,222,139,.79)',1)
@@ -131,6 +133,11 @@ const PineRender=(()=>{
   }
   function prop(c,g,item){
     const d=g.pine;
+    if(item.staff){
+      const n=item.staff,[x,y]=W2S(n.x,n.y);
+      c.save();c.translate(x,y);CityArt.draw(c,d,n,VIEW.z);c.restore();
+      return
+    }
     transform(c,d.nativeArt);
     if(item.bridge)HollowLand.cover(c,d);
     else PineView.paint(c,item.o,d,ringOpacity(g,item.o,item.opacity));
@@ -162,9 +169,10 @@ const PineRender=(()=>{
     if(!a.battle)for(const n of a.people){
       if(!n.station)continue;
       const [x,y]=W2S(n.x,n.y);
-      if(n.market&&khEco.get('market')?.open&&khEco.get('gather')?.open)
-        txt(c,'拍卖 · 采集',x,y-78*VIEW.z-15,'700 12px '+FONT,'#9bf3ce','center',3);
-      txt(c,n.station,x,y-78*VIEW.z,'700 12px '+FONT,'#ffeaaf','center',3)
+      const top=y-78*VIEW.z,person=n.post.person||n.post.who;
+      if(x<-44||x>LW+44||top<-24||top>LH+35)continue;
+      txt(c,n.station,x,top-(person?14:0),'700 12.5px '+FONT,'#ffe59f','center',3);
+      if(person)txt(c,person,x,top,'700 11.5px '+FONT,d.zone==='sun'?'#ffe2df':'#c6f5fc','center',3)
     }
     // 导向箭头只保留原生 HUD.mark，小路标仅在出口附近出现。
     if(!a.battle&&g.player.alive)for(const key of Object.keys(DT.maps[d.zone].points).filter(k=>/^to[A-Z]/.test(k))){
