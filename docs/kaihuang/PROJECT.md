@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`3e672c36`](https://github.com/sd1001902-cell/sd1001902/commit/3e672c36b1088326875d0a058d10c842606da71e)。05 入口最近改动 [`3e672c36`](https://github.com/sd1001902-cell/sd1001902/commit/3e672c36b1088326875d0a058d10c842606da71e)，文件哈希 `5d88dc69239909c30101bac84ddc9d077c2b0aaf`。
+最近游戏提交 2026-12-30 · [`de5c1650`](https://github.com/sd1001902-cell/sd1001902/commit/de5c16504c2845508be837bf10ee854c8f93059b)。05 入口最近改动 [`de5c1650`](https://github.com/sd1001902-cell/sd1001902/commit/de5c16504c2845508be837bf10ee854c8f93059b)，文件哈希 `49c59674b791afe59f799311191e2b5568318312`。
 
 05 源码共 731 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 334](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 58](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 53](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 头像框在顶部正中，有敌人血条时下移，主城让开顶栏；查看才展开详情，全程不暂停，邀请规则不变
+本次设计记录 · 与按角色签发的定向码并存，只存摘要，每份存档限领一次，领取和回滚共用一套
 <!-- /kh:auto -->
 
 ## 2026-12-30 · 桃夭照月的普通礼码
