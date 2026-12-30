@@ -17,7 +17,7 @@ async function run(){
     for(const n of list){
       assert(/^field14(pine|peach|waste|hollow|g\d\d)\d\d$/.test(n.id)&&!ids.has(n.id),n.id);
       ids.add(n.id);
-      assert(skills.includes(n.skill)&&[1,4].includes(n.tier)&&khEco.catalog[n.skill+n.tier],n.id);
+      assert(skills.includes(n.skill)&&[1,2,3,4].includes(n.tier)&&khEco.catalog[n.skill+n.tier],n.id);
       count[n.skill+n.tier]=(count[n.skill+n.tier]||0)+1;
       assert([n.x,n.y,n.dx,n.dy].every(Number.isFinite),n.id);
       const offset=Math.hypot(n.dx,n.dy*KY);
@@ -104,9 +104,19 @@ async function run(){
     South.enter(zone,m.points[m.start]);assert.equal(khEco.nodes(G),list);
   }
   assert(await Ridge.QL.enter('zhuolu',true));
-  const geo=Ridge.QGeo,north=listFor(G,55);
-  for(const skill of skills)for(const tier of [1,4])
-    assert(north.some(n=>n.skill===skill&&n.tier===tier),'涿鹿缺 '+skill+tier);
+  const geo=Ridge.QGeo,north=listFor(G,32);
+  // 每门八处，检查各档数量和保留的永久编号。旧档中的冷却不能改指其他工种。
+  const distribution={
+    mine:['g0301','g0401 g0801','g0103 g0901','g1203 g1301 g1602'],
+    wood:['g0101','g0403 g0602','g0702 g1703','g1102 g1601 g1801'],
+    herb:['g0202','g0302 g0803','g0503 g1503','g1001 g1402 g1701'],
+    fish:['g0501','g0601 g1303','g0203 g1101','g1003 g1401 g1501']
+  };
+  for(const skill of skills)for(const tier of [1,2,3,4]){
+    const found=north.filter(n=>n.skill===skill&&n.tier===tier);
+    assert.equal(found.length,[1,2,2,3][tier-1],skill+tier);
+    assert.equal(found.map(n=>n.id.slice(7)).sort().join(' '),distribution[skill][tier-1],skill+tier);
+  }
   // 在原画上逐岸核对的水面。独木丘河道与金穗海共用连续地形索引。
   const channels={g02:[0],g05:[0,1],g06:[0],g10:[3],g11:[2],g12:[0],g13:[0],g14:[0],g15:[1,0]};
   function inside(poly,x,y){
@@ -121,7 +131,7 @@ async function run(){
     Ridge.QL.setup(id);assert.equal(G.ridge.id,id);
     assert.equal(khEco.nodes(G),north,'地名交界不可切表');
     const local=north.filter(n=>n.id.startsWith('field14'+id)),origin=Ridge.QL.spawn(id);
-    assert(local.length>=3,id);
+    assert.equal(local.length,['g07','g09','g12','g18'].includes(id)?1:2,id);
     for(const n of local){
       assert(geo.free(n.x,n.y)&&geo.landing(n.x,n.y),n.id);
       assert(Math.hypot(n.x-origin.x,(n.y-origin.y)*KY)>70,n.id+' 遮挡出生点');
@@ -133,11 +143,63 @@ async function run(){
     }
   }
   paint(north);
+  // 逐点只放开一个资源，比较整张地表实际绘制的笔触。地表装饰须始终存在。
+  // 不依赖某个颜色或坐标，不用独立的经验阈值替代正式 progress。
+  const gather=khEco.get('gather'),old=ch.khEco,oldLv=ch.lv,oldFx=FX.low,clock=Date.now;
+  let hints=0;
+  try{
+    const now=1798500000000;
+    Date.now=()=>now;
+    const view=()=>{
+      let strokes=0,sprites=0;
+      const c=new Proxy({globalAlpha:1,restore(){this.globalAlpha=1}},{
+        get(o,k){if(k in o)return o[k];return ()=>{strokes++}}
+      });
+      mod.ground(c,G,-3900,-2400,3900,2400,()=>sprites++);
+      assert(sprites>0&&strokes>0,'无引导时仍须保留实景');
+      return strokes;
+    };
+    for(const low of [false,true]){
+      FX.low=low;
+      const ready=Object.fromEntries(north.map(n=>[n.id,now+40000]));
+      const b={skills:[],xp:{},legacy:{},ready,at:now};
+      ch.khEco={v:1,gather:b,mats:{},market:{}};
+      const quiet=view();
+      for(const n of north){
+        ch.lv=35;const k=n.skill;
+        b.skills=[];b.xp={[k]:200};delete ready[n.id];
+        assert.equal(view(),quiet,n.id+' 未学职业不指路');
+        b.skills=[k];
+        if(n.tier>1){
+          ch.lv=[0,1,10,20,30][n.tier]-1;
+          assert.equal(gather.progress(ch,k).tier,n.tier-1);
+          assert.equal(view(),quiet,n.id+' 等级不足');
+          ch.lv=35;b.xp={};
+          assert.equal(view(),quiet,n.id+' 熟练度不足');
+          b.xp={[k]:200};
+        }
+        const visible=view();
+        assert.notEqual(visible,quiet,n.id+' 已就绪应有指引');
+        ready[n.id]=now+40000;
+        assert.equal(view(),quiet,n.id+' 冷却期间应收起');
+        hints++;
+      }
+      // 升级前已达特级的旧档应按保级结果显示，不用新角色的累计次数覆盖旧进度。
+      b.skills=['mine'];b.xp={mine:30};delete b.legacy;
+      delete ready.field14g1602;
+      assert.equal(gather.progress(ch,'mine').tier,4);
+      assert.notEqual(view(),quiet,'旧档特级指引');
+    }
+  }finally{
+    Date.now=clock;FX.low=oldFx;ch.lv=oldLv;if(old)ch.khEco=old;else delete ch.khEco;
+  }
+  assert.equal(hints,64);
+
   exclude({...G,ridge:{...G.ridge,sub:true}});
   exclude({...G,zone:{id:'youshan'}});
   exclude({...G,zone:{id:'marsh'},ridge:null,ql:{}});
-  assert.equal(banks,21);assert.equal(ids.size,111);assert.equal(legs,246);assert.equal(painted,ids.size);
+  assert.equal(banks,18);assert.equal(ids.size,88);assert.equal(legs,200);assert.equal(painted,ids.size);
   assert(!KH_FAULT.open);
-  console.log('eco-field14 OK',JSON.stringify({sites:ids.size,legs,banks,painted,count}));
+  console.log('eco-field14 OK',JSON.stringify({sites:ids.size,legs,banks,painted,hints,count}));
 }
 sandbox(run).catch(e=>{console.error(e.stack?.slice(-1500)||e);process.exitCode=1});

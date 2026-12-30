@@ -124,6 +124,39 @@ function run(){
   play('fish');assert.ok(failed.off);
   AC.createBufferSource=source;play('fish');assert.equal(plays.length,before+2);
   console.log('通过 · 临时角色事务、保存失败回滚、声卡异常不影响已完成交易、重建设备');
+
+  // report 的第二参数只影响自动拾取的普通物品。逐批计时，手动、稀有与其他交互保持响应。
+  function expectAt(t,key,auto,expected){
+    AC.currentTime=t;
+    const i=plays.length,budget=KHS.cost;
+    sound.play(key,auto);
+    assert.equal(plays.length-i,expected,key+' @ '+t);
+    if(!expected)assert.equal(KHS.cost,budget);
+  }
+  SAVE.set.low=0;
+  expectAt(10,'loot',true,1);
+  expectAt(10.4,'loot',true,0);
+  expectAt(10.4,'rare',true,1);
+  expectAt(10.4,'loot',false,1);
+  expectAt(10.8,'loot',undefined,1);
+  expectAt(11,'gather',true,1);
+  expectAt(11.1,'loot',true,0);
+  expectAt(12.9,'loot',true,0);
+  expectAt(15,'loot',true,1);
+  for(let i=1;i<20;i++)expectAt(15+i*.4,'loot',true,0);
+  expectAt(23,'loot',true,1);
+  expectAt(25.1,'loot',true,1);
+  AC=card();khInitMix();KHS.lim=0;
+  expectAt(.2,'loot',true,1);
+  // 32 秒高压用例。图纸或坐骑对应的 rare 独立发声，不延后下次普通提示。
+  before=plays.length;
+  for(let i=0;i<80;i++){
+    AC.currentTime=10+i*.4;
+    sound.play(i===30?'rare':'loot',true);
+  }
+  const wave=plays.slice(before).map(src=>src.buffer.duration>.3?'rare':'loot');
+  assert.deepEqual(wave,['loot','loot','rare','loot','loot']);
+  console.log('通过 · 连续普通自动拾取分批提示、长串提醒、间歇恢复，不挡手动、稀有及采集');
 }
 new vm.Script(js.replace('/* party05-end */',()=>';('+run.toString()+')();'),{filename:file})
   .runInNewContext(env,{timeout:30000});

@@ -1,16 +1,16 @@
 'use strict';
 // 正式入口，独立内存角色。时钟只随游戏帧累加，队伍、战斗、冷却和副职结算用发行包。
 const fs=require('node:fs'),path=require('node:path');
-// node tests/eco-trail23-test.cjs [index.html] [--patrol]
+// node tests/eco-trail23-test.cjs [index.html] [--patrol | --learn]
 const tests=__dirname;
 const entry=process.argv.slice(2).find(a=>!a.startsWith('--'))||path.join(tests,'../index.html');
 const fixture=fs.readFileSync(path.join(tests,'world-journey.cjs'),'utf8').split('async function run(){')[0]
  .replace('canvas:o,globalAlpha:1','canvas:o,getTransform:()=>({a:1,d:1}),globalAlpha:1');
-async function trial(mode){
+async function trial(mode,run=route){
  const {src,env,vm}=new Function('require','__dirname','process',fixture+'\nreturn {src,env,vm}')(require,tests,{argv:[0,0,entry]});
  env.DOMMatrix=class{};
  const marker='/* party05-end */';
- vm.runInNewContext(src.replace(marker,()=>';globalThis.suite=('+route.toString()+');'+marker),env,{timeout:60000,filename:'party05'});
+ vm.runInNewContext(src.replace(marker,()=>';globalThis.suite=('+run.toString()+');'+marker),env,{timeout:60000,filename:'party05'});
  return await env.suite(mode,process.argv.includes('--patrol'))
 }
 async function route(mode,patrol){
@@ -243,7 +243,131 @@ async function route(mode,patrol){
  make(({low:'ration1',ore:'stone1',snow:'tonic1',snowwood:'grip1',high:'ration3',cloud:'grip3'})[mode]);
  return bagged
 }
+// --learn 只在已经装配新版导师的入口上运行。摇杆轨迹取自横屏实走，职业和熟练度走拜师/采收流程。
+// 每段是摇杆指向和持有帧数。采收时只认当前出现的场景动作，不读采集表或用寻路跟踪节点。
+async function apprentice(mode){
+ const snow=mode.endsWith('-snow'),work=mode.startsWith('tools-');
+ let frames=0;
+ Date.now=()=>1798500000000+Math.round(frames*TICK*1000);
+ Math.random=MRND=mkRng(32854);boot();SND_ON=false;SAVE.set.snd=0;FDT=TICK;
+ localStorage.setItem('kh_party05_tut_field','1');
+ const ch=newChar('seal','human','hunter','初行');
+ ch.lv=snow?20:10;eachSkillBar(ch,lvLearn);
+ assert(addChar(ch));enterCity();
+ const gather=khEco.get('gather'),skills=work?['wood','mine']:['fish','herb'];
+ const job=work?(snow?'joinery':'forge'):(snow?'alchemy':'cook');
+ const advance=n=>{
+   for(let i=0;i<n;i++){
+     frames++;NOW+=TICK;FDT=TICK;khEcoScene.tick(G,TICK);tickG(G);metaEvents();drainEvents(G);G.ev.length=0;
+     if(!(G.tick%6))slowTick();
+     assert(live()&&G.player?.alive&&!KH_FAULT.open,mode+' 帧 '+frames)
+   }
+ };
+ function renderHere(){
+   for(let i=0;i<32;i++){FDT=.08;khCamera(FDT)}
+   FDT=TICK;render(G,1);drawHud(CX,G);drawChatHud(CX,G)
+ }
+ function button(title){
+   const b=$('#pbtns').children.find(a=>a.textContent===title);
+   assert(b?.onclick,title);b.onclick()
+ }
+ assert(gather.progress,'请传入已合并新版副职和导师的入口');
+ advance(18);
+ for(const k of skills)assert(!gather.progress(ch,k).learned&&!gather.progress(ch,k).xp);
+ for(const key of [...skills,job]){
+   const d=G.pine,n=Capital.tutors().find(t=>t.key===key);
+   RegionAtlas.open();
+   const items=$('#s-region').querySelector('.ra-sites').querySelectorAll('[data-site]');
+   items.find(t=>t.dataset.site===n.id).onclick();
+   for(let i=0;i<2400&&d.trip;i++)advance(1);
+   assert(dDist(n,d.p)<=29,'到达导师 '+key);renderHere();
+   const [x,y]=W2S(n.x*d.K,(n.y-12)*d.KY);
+   PineField.tap(G,{x,y},true);assert.equal(SCREEN,'pop');
+   button('学习'+n.name.slice(0,2));button('告辞')
+ }
+ assert.equal(ch.khEco.gather.skills.join(','),skills.join(','));
+ assert.equal(ch.khEco.gather.trades.join(','),job);
+ assert.equal(Object.keys(ch.khEco.mats).length,0);
+ assert(await Journey.warp(snow?'youshan':'marsh'));khSetMode(0);advance(36);
+ const start={x:G.player.x,y:G.player.y};
+ if(snow&&work){
+   khMountToggle(G);button('领取并骑乘');button('返回');
+   assert(ch.khMounted);advance(10)
+ }
+ const touch=(x,y)=>({pointerId:77,pointerType:'touch',clientX:x,clientY:y,preventDefault(){}});
+ function walk(dx,dy,ticks){
+   const x=CSSW*.127,y=CSSH*.77;
+   const p=touch(x+dx*65,y+dy*65);
+   onDown(touch(x,y));onMove(p);assert(JOY.on);advance(ticks);onUp(p);advance(6)
+ }
+ const snowFish=[];
+ function collect(skill){
+   renderHere();
+   const before=gather.progress(ch,skill);assert(before.learned);
+   assert.equal(before.tier,1);
+   assert(HUD.ctxOn?.s.startsWith(before.name+' · '),[mode,skill,HUD.ctxOn?.s,G.player.x,G.player.y].join(' '));
+   const id=HUD.ctxOn.node.id;
+   assert(!(ch.khEco.gather.ready?.[id]>Date.now()));
+   const at=Date.now();
+   const b=HUD.ctx,e=touch((b.x+b.w/2)*CSSW/LW,(b.y+b.h/2)*CSSH/LH);
+   onDown(e);onUp(e);advance(84);
+   assert(ch.khEco.gather.ready[id]>Date.now());
+   if(mode==='shore-snow'&&skill==='fish')snowFish.push({id,at,ready:ch.khEco.gather.ready[id]});
+   renderHere();assert.notEqual(HUD.ctxOn?.node?.id,id,'冷却后不保留旧动作');
+   assert.equal(gather.progress(ch,skill).xp,before.xp+1);
+   assert.equal(ch.khEco.mats[skill+'1'],before.xp+1)
+ }
+ const circuits={
+   'shore-marsh':[
+      [[-1,-.8,20],'fish',[-1,0,57],[-1,0,40],[0,-1,62],[0,-1,62],[1,-.8,30],'herb',[-1,.705,26],
+       [0,1,132],[1,.096,110]],
+      [[1,0,109],[1,-.08,99],[1,-.66,90],[.73,-1,88],[-.15,-1,59],[-1,-.7,10],
+       'fish',[0,1,85],[-.8,1,96],[-1,.36,93],[-1,-.02,183]]
+   ],
+   'shore-snow':[
+      [[-.28,1,65],[-.15,1,72],[-.3,1,50],[-1,.1,64],[-1,-.48,45],[-.66,-1,15],
+       'fish',[-1,.25,95],[-1,-.26,80],[-1,-1.2,53],'herb',[1,1.2,53],[1,.25,82],
+       [1,-.065,103],[1,.26,32],[0,1,14],[1,0,43],[.18,-1,118],[.22,-1,78]],
+      [[-.28,1,65],[-.15,1,72],[-.3,1,50],[-1,.1,64],[-1,-.3,69],[-1,.23,75],
+       [-1,-.25,82],[-1,-1.2,52],[-1,.26,21],[-.5,-1,69],[-1,-1,79],[-1,-.73,43],
+       [0,-1,53],[-1,0,48],[-.51,-1,85],[0,-1,51],'herb',[0,1,51],[.51,1,85],[1,0,48],
+       [0,1,53],[1,.73,43],[1,1,79],[.5,1,69],[1,-.26,21],[1,1.2,52],[1,.25,82],
+       // 第二圈绕到寒松岭再走到断船时，原来那处银鳞鱼已自然恢复，贴岸再下竿。
+       [1,-.26,71],'fish',[1,.49,66],[1,0,42],[.18,-1,118],[.22,-1,78]]
+   ],
+   'tools-marsh':[
+      [[-1,-.12,117],[-.64,-1,28],'wood',[.64,1,28],[1,.12,117]],
+      [[1,0,109],[1,-.03,104],'mine',[-1,.03,104],[-1,0,109]]
+   ],
+   'tools-snow':[
+      [[.3,-1,26],'wood',[1,0,28],[0,-1,46],[-1,-.11,43],[-1,.54,19],'mine',[1,-.54,19],
+       [1,.11,43],[0,1,46],[-1,0,28],[-.26,1,16]],
+      [[-.2,1,52],[-.17,1,50],[-.25,1,18],[-1,.17,39],'mine',[1,-.17,39],[.25,-1,18],
+       [.17,-1,50],[.2,-1,52]]
+   ]
+ };
+ for(const [index,steps] of circuits[mode].entries()){
+   const then=frames;
+   for(const step of steps)typeof step==='string'?collect(step):walk(...step);
+   const left=Math.hypot(G.player.x-start.x,G.player.y-start.y);
+   assert(left<60,mode+' 返程偏离 '+Math.round(left));
+   console.log(mode,index+1,'圈',((frames-then)*TICK).toFixed(1),'秒',ch.khEco.mats)
+ }
+ if(mode==='shore-snow'){
+   assert.equal(snowFish.length,2);
+   const [first,next]=snowFish;
+   assert.equal(next.id,first.id,'第二圈必须返回原钓点');
+   assert(next.at>=first.ready,'不能在原钓点刷新前下竿');
+   console.log('断船同一钓点',first.id,'冷却结束后',next.at-first.ready,'毫秒再次下竿')
+ }
+ for(const key of skills)assert.equal(gather.progress(ch,key).tier,1)
+}
 (async()=>{
+ if(process.argv.includes('--learn')){
+   for(const mode of ['shore-marsh','shore-snow','tools-marsh','tools-snow'])await trial(mode,apprentice);
+   console.log('通过 · 新版主城导师、两章零熟练、摇杆往返八圈与双选职业实采');
+   return
+ }
  const fields=['marsh','deep','snow'].flatMap(k=>['ore','herb'].map(p=>'walk-'+k+'-'+p));
  const all=new Set();
  for(const mode of [...fields,'high','cloud','low','ore','snow','snowwood','deep','skin']){

@@ -64,14 +64,20 @@ khEco.add('sound',(()=>{
     }
     return buffer
   }
-  function play(key){
+  function play(key,auto=false){
     // 乐谱试听可临时开启 SND_ON，不得绕过玩家保存的静音选择。
     if(typeof key!=='string'||!Object.hasOwn(lengths,key)||!SND_ON||SAVE?.set?.snd===0||
        !AC||AC.state!=='running'||document.hidden||!KHS.fx||!khVol('fx',84))return;
     if(device!==AC){device=AC;bank=Object.create(null)}
     const now=AC.currentTime;
     let clip=bank[key],src;
-    // 附近收取、全自动与多笔离线结算只响一次，不排队补播。其他类别仍能及时提示。
+    // 只合并自动收取的普通物品。两秒内连来的视为同批，持续收取时每八秒最多再提醒一次。
+    // 不补播、不占用别的提示音名额。手动点击、图纸和稀有收获走原来的间隔。
+    const batch=key==='loot' && auto===true;
+    if(batch && clip && now<clip.until){
+      clip.until=Math.min(now+2,clip.limit);
+      return
+    }
     if((clip&&now<clip.next)||!khFxAllowed())return;
     try{
       if(!clip)bank[key]=clip={buffer:make(key),next:0};
@@ -79,7 +85,8 @@ khEco.add('sound',(()=>{
       src.connect(KHS.fx);
       src.onended=()=>src.disconnect();
       src.start();
-      clip.next=now+Math.max(.22,clip.buffer.duration)
+      clip.next=now+Math.max(.22,clip.buffer.duration);
+      if(batch){clip.until=now+2;clip.limit=now+8}
     }catch(_){
       // 声卡切换、分配失败都不能打断领取或交易。
       src?.disconnect?.()

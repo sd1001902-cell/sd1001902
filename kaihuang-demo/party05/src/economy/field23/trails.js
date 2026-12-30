@@ -1,6 +1,5 @@
 // 手工路线取自实走的路口、岸脚和冰道坐标。每段顺着脚点铺开，细节不承担碰撞或交互。
 const trails=(()=>{
-  const step=(x,y,wx,wy)=>({x:x+wx/zx,y:y+wy/zy});
   function survey(key,nodes){
     const sites=[];
     const add=(kind,p,data={})=>sites.push({kind,x:p.x,y:p.y,...data});
@@ -8,20 +7,23 @@ const trails=(()=>{
     // 不用画面坐标猜方向，端点沿实际投影取切线。每条岔路只在转弯和路肩留痕。
     function trail(style,goal,...points){
       const n=at(goal),posts=points.map(v=>typeof v==='string'?at(v):{x:v[0],y:v[1]});
+      const approach=style==='ford'||style==='bank'||style==='roots'||style==='copper'||style==='chips';
       if(n)posts.push(n);
       let len=0,next=53,i=0;
       for(let j=1;j<posts.length;j++){
         const a=posts[j-1],b=posts[j],u=(b.x-a.x)*zx,v=(b.y-a.y)*zy;
         const d=Math.hypot(u,v),angle=Math.atan2(v,u);
         if(d<1)continue;
-        for(;next<len+d;next+=style==='sled'?91:135){
+        for(;next<len+d;next+=style==='sled'?91:approach?108+(i*31)%47:135){
           const f=(next-len)/d;
           const p={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
           if(nodes.some(k=>Math.hypot((p.x-k.x)*zx,(p.y-k.y)*zy)<51))continue;
           if(key==='marsh'&&!QGeo.free(p.x,p.y)||key==='snow'&&!Summit.QGeo.free(p.x,p.y))continue;
           const water=key==='marsh'&&QGeo.water(p.x,p.y);
           const phase=Math.abs(p.x*.024+p.y*.035)%6.28;
-          add(water?'wake':style,p,{n,phase,angle,skip:i%3===1});
+          // 草药浅滩在水面延续同色花，不能一入水就切成鱼群。普通路肩仍按地形切换。
+          const kind=approach?style:water?'wake':style;
+          add(kind,p,{n,phase,angle,water,approach,variant:i%5,skip:!approach&&i%3===1});
           i++
         }
         len+=d
@@ -30,11 +32,13 @@ const trails=(()=>{
 
     if(key==='marsh'){
       // 长桥西头向上是潜口，向西通水寨。东头沿滩石取矿、沿渔船绳结到渡口。
-      trail('bark','bridge_wood',[240,2741],[-432,2736]);
-      trail('petals','reed_herb','bridge_wood',[-572,2250]);
+      trail('chips','bridge_wood',[-40,2848],[-436,2828],[-555,2746],[-574,2672]);
+      // 船右侧和栏杆之间上不了桥。借西桥头花瓣、浅水浮叶和芦苇缺口往返。
+      trail('ford','reed_herb',[-62,2745],[-555,2746],[-553,2492],[-553,2110]);
       trail('bark','seal_wood','bridge_wood',[-1520,2480],[-1872,2320],[-2352,2160]);
-      trail('shale','star_mine',[310,2832],[674,2774]);
-      trail('net','star_fish','star_mine',[1392,2544],[1808,2064],[1872,1936],[1872,1840]);
+      trail('copper','star_mine',[239,2850],[611,2852],[1002,2825]);
+      trail('bank','star_fish',[131,2740],[639,2760],[1264,2768],[1520,2576],
+        [1610,2420],[1820,2150],[1887,2044],[1872,1808],[1840,1776]);
       trail('petals','village_herb','star_fish',[1584,1520],[1712,1072],[1872,784],[1872,624]);
       trail('net','shoal_fish','reed_herb',[-1440,1240]);
       trail('shale','deer_mine','seal_wood',[-2704,1520],[-2704,1008],[-2768,944]);
@@ -72,11 +76,13 @@ const trails=(()=>{
       }
     }else if(key==='snow'){
       // 旧雪橇辙从驿站南口绕过右岸石脊，沿黑水滩分成渔路、药坡和北上冰镜湖的长路。
-      trail('sled','s02_fish',[3550,2700],[3472,3024],[3408,3504],[3344,3664],[3152,3664]);
+      trail('sled','s02_fish',[3550,2700],[3509,3068],[3430,3369],[3410,3540],[3365,3668],[3108,3667],[2850,3548]);
       trail('shale','s02_mine',[3344,3664]);
-      trail('shale','s01_mine','s01_wood',[3760,2480],[3856,2448],[3856,2256],[3792,2160]);
-      trail('petals','s02_herb','s02_fish',[2576,3568],[2320,3600],[2128,3440]);
-      trail('petals','s04_herb','s02_herb',[1744,3248],[816,2320],[720,2256],[496,1744]);
+      trail('copper','s01_mine','s01_wood',[3856,2472],[3856,2053],[3467,2010],[3376,2096]);
+      trail('roots','s02_herb','s02_fish',[2559,3574],[2350,3618],[1930,3495],[1764,3334]);
+      // 沿松树南侧绕到林隙，再从两处石脊的东侧上山。保持转弯处在窄屏可见。
+      trail('roots','s04_herb',[1832,3413],[1764,3334],[1610,3310],[1430,2950],
+        [1120,2620],[926,2470],[935,2192],[819,2192],[660,2105],[431,1670]);
       trail('sled','s02_fish','s10_fish',[2384,656],[2384,1264],[2448,2544],[2256,2736],[2256,3536],[2320,3600],[2576,3568]);
       // 冰孔向西沿松皮去寒松岭，跨到溪边取冰鳟，再循灌丛去翻车坳。
       trail('bark','s04_wood','s10_fish',[2128,624],[1168,1008],[816,1232]);
@@ -377,6 +383,112 @@ const trails=(()=>{
     bend(c,'#def5d580',1,-45,5,-18,2,4,6);
     bend(c,'#cff7eb8c',1,8,7,29,4,48,5)
   }
+  // 西桥头是捆药时落下的花，东桥头是收网用的软木浮子。水里的花叶与岸边呼应。
+  function approach(c,d,snow){
+    const {phase:a,angle,kind,water,variant}=d;
+    const left=Math.sin(a*3)>0?-1:1;
+    // 湿靴印在桥面渐干，积雪里只留凹痕。拐角处才放成套渔具和冬果。
+    if(!water&&(kind==='bank'&&(variant===1||variant===3)||kind==='roots'&&variant===2)){
+      const shade=snow?'#50688b66':'#36473962';
+      c.rotate(angle);
+      for(let i=-1;i<=1;i++){
+        const x=i*16,y=(i?1:-1)*left*3.4+Math.cos(a+i)*1.5;
+        oval(c,x,y+1,5.8,2.85,snow?'#fffefdcc':'#b7b28450');
+        oval(c,x+1,y,4.1,2.55,shade);oval(c,x-4.5,y,1.65,2,shade);
+        line(c,snow?'#718db058':'#263a355c',1,x+1,y-1.8,x+4,y-1)
+      }
+      return
+    }
+    if(kind==='ford'&&water){
+      const x=left*9;
+      wash(c,0,1,24,7,'#c9f6d899',.55,2.41);
+      wash(c,x,0,15,6,'#90d5c299',3.58,5.75);
+      for(let i=-1;i<=1;i++){
+        const u=x+i*9,v=4*Math.sin(a+i*2),r=i?6:9;
+        oval(c,u,v+1,r,3.7,'#173e36');oval(c,u,v,r,3.2,i?'#628544':'#96aa56');
+        line(c,'#b4cf80',1,u-r*.8,v-.8,u-1,v-2,u+3,v-1.6)
+      }
+      for(let j=-2;j<=2;j++)oval(c,x+j*2,-5+Math.abs(j),1.9,4,j%2?'#ffba88':'#fff1c5',j*.6);
+      oval(c,x,-4,2.5,1.5,'#db822b');
+      return
+    }
+    if(kind==='roots'||kind==='ford'){
+      const frost=kind==='roots';
+      c.rotate(angle);
+      for(let i=variant===3?0:-2;i<=2;i++){
+        const x=i*9+Math.sin(a*i)*4,y=Math.sin(a+i*2)*4;
+        oval(c,x,y+1.2,5,2,'#493c2f40');
+        leaf(c,x,y,4.7,1.9,.54*Math.sin(a*2+i),frost?'#616630':'#557035','#c4c581');
+        if(i%2===0){
+          oval(c,x-3,y-1,2.6,2,'#78411f');
+          oval(c,x-3,y-2,2.1,1.8,frost?'#c94824':'#ffaf54');
+          oval(c,x-3.4,y-2.8,.96,.72,'#fff1c4')
+        }
+      }
+      c.rotate(-angle);
+      // 桥面不长草，雪上草丛贴着背风的小石生长。
+      if(frost||d.x< -496){
+        const x=left*13,y=5*Math.cos(a);
+        if(frost)rock(c,x+left*6,y+2,.87,true,'#a2b8cf');
+        if(a<4.6&&variant!==1)sprig(c,x,y,frost?'#b94828':'#ffcf70',false);
+        else leaf(c,x,y,8,2.8,-.7,'#506241','#bbca85')
+      }
+      return
+    }
+    if(kind==='bank'&&!water&&variant===4){
+      oval(c,4,4,14,4,'#4337224b');
+      for(let r=4;r<12;r+=3){
+        wash(c,0,1,r,r*.53,'#52361e',.2,6.25);
+        wash(c,0,0,r,r*.53,'#d7ae6d',.2,6.25)
+      }
+      bend(c,'#8e5930',1.8,10,2,19,-4,24,1);
+      oval(c,17,-.8,4.2,3,'#813415');oval(c,17,-2,3.8,2.2,'#d95431');
+      line(c,'#ffeca9',1.6,16,-4,17,-.6);
+      return
+    }
+    if(kind==='chips'){
+      c.rotate(angle+Math.sin(a)*.26);
+      for(let i=-2;i<=2;i++){
+        const x=i*8,y=6*Math.cos(a+i*2.1),k=3+Math.sin(a*2+i)*2;
+        line(c,'#54311c88',3.7,x-k,y+2,x+k,y);
+        line(c,'#995732',2.8,x-k,y+1,x+k,y-1);
+        line(c,'#f2bf75',1.3,x-k,y,x+k-1,y-1.5)
+      }
+      if(variant%2===0)bend(c,'#c0864a',2,-7,-1,-3,-10,7,-7);
+      return
+    }
+    if(kind==='copper'){
+      c.scale(.85+.2*Math.cos(a),.85+.2*Math.cos(a));
+      c.translate(0,Math.sin(a)*3);
+      rock(c,-15,3,.76,snow,'#b4784b');
+      if(variant%2===1)rock(c,10,4,.87,snow,'#cf793c');
+      rock(c,0,-1,variant===2?1.5:1.18,snow,'#f6a858');
+      line(c,'#734222',2.6,-5,-1,-1,-4,5,-4,8,-6);
+      line(c,'#ffd290',1.15,-5,-2,-1,-5,4,-5);
+      return
+    }
+    c.rotate(angle);
+    const y=left*(variant===0?6:3);
+    if(variant===2&&!water){
+      line(c,'#5e4130b8',2,-17,0,0,7,18,-2);
+      for(let j=-2;j<=2;j++){
+        const x=j*6,v=6-Math.abs(j)*2;
+        line(c,'#735035b3',1,x,v,x+4,v+4,x+8,v-1);
+        line(c,'#dbc98db0',1,x,v+1,x-2,v+4,x+5,v+8);
+      }
+    }
+    if(water)wash(c,0,2,24,6,'#d6f2d982',.2,2.71);
+    bend(c,'#22393360',3,-21,2,-6,y*1.8+3,22,-1);
+    bend(c,'#73502f',1.8,-21,0,-6,y*1.8,22,-3);
+    bend(c,'#edcb90',.85,-21,-.7,-6,y*1.8-.7,22,-3.7);
+    for(let i=-1;i<=(variant===2?0:1);i++){
+      const x=i*11,v=(i?y*.66:y*.9)-1-i;
+      oval(c,x,v+.8,4.8,3.6,'#4f3923');
+      oval(c,x,v,4.2,2.9,i?'#e5bb76':'#b74029');
+      line(c,'#ffebbe',1.4,x-1,v-2.4,x,v+2);
+      oval(c,x+1.5,v-1,1,.75,'#fff1ce')
+    }
+  }
   function marks(c,d,t,snow,rest){
     const {kind,phase:a,angle}=d;
     c.rotate(angle);
@@ -429,6 +541,8 @@ const trails=(()=>{
     const sites=layer.sites??(layer.sites=survey(key,layer.nodes));
     const snow=key==='snow'||key==='lake',deep=key==='deep';
     const book=khEco.read(CH).gather,now=Math.max(khEco.now(),book.at||0);
+    const progress=khEco.get('gather')?.progress;
+    let seen;
     const scale=VIEW.z/zx,combat=g.zones?.length||g.player?.combat;
     for(const d of sites){
       if(Math.abs(d.x-CAM.x)>hw+180||Math.abs(d.y-CAM.y)>hh+280)continue;
@@ -441,15 +555,26 @@ const trails=(()=>{
       const [x,y]=W2S(d.x,d.y);
       const margin=scale*(kind==='cable'||kind==='well'?163:kind==='resource'?127:57);
       if(x< -margin||y< -margin||x>LW+margin||y>LH+margin)continue;
+      // 每帧每种可见资源只读一次导师进度，尊重旧档保级。未装配导师的分支仅按已学技能显示。
+      let other=false,locked=false;
+      if(n){
+        seen??={};
+        const level=progress&&(seen[n.skill]??=progress(CH,n.skill));
+        other=level?!level.learned:!book.skills?.includes(n.skill);
+        locked=level&&n.tier>level.tier
+      }
       const t=quiet?0:g.t;
       c.save();c.translate(x,y);c.scale(scale,scale);c.lineJoin='round';c.lineCap='round';
       c.globalAlpha*=combat ? .33 : cold ? .44 : .94;
       // 只调整路肩痕迹的强弱，学习门槛与可采判定仍完全由采集模块处理。
-      if(n&&kind!=='resource'&&book.skills?.length&&!book.skills.includes(n.skill))c.globalAlpha*=.58;
+      if(other)c.globalAlpha*=d.approach ? .26 : .58;
+      else if(locked)c.globalAlpha*=.32;
       if(kind==='resource'){
-        if(n.skill==='fish')fishing(c,d,t,cold);
-        else flank(c,d,snow,deep,cold)
-      }else if(kind==='well')well(c,d,t,quiet);
+        const rest=cold||locked||other;
+        if(n.skill==='fish')fishing(c,d,t,rest);
+        else flank(c,d,snow,deep,rest)
+      }else if(d.approach)approach(c,d,snow);
+      else if(kind==='well')well(c,d,t,quiet);
       else if(kind==='cable')cable(c,d);
       else if(kind==='moor')moor(c,d.i,t,quiet);
       else if(kind==='timber')timber(c);

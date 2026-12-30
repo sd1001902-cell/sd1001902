@@ -2,8 +2,6 @@
 const ground=(()=>{
 /* @include economy/field14/legs.js */
   const scenes=new Map(),span=384;
-  // 只筛选沿途线索的显眼程度。正式可采、物料、时钟与结算全部由 gather 判定。
-  const master={herb:24,fish:21,mine:30,wood:28};
   // 各处路肩原画。第一列为脚点，第二列为空间走向，最后两列为主体与衬景。
   // 两村取林下和田埂，废土取风蚀岩与干草，井下重点是码头系缆及回程灯。
   const stops={
@@ -277,8 +275,17 @@ const ground=(()=>{
     const f=d?d.K*.85:1,lo=FX.low||d?.weak||khSamplePerf.step>=2;
     const battle=!!(g.player?.combat||d?.nativeArt?.battle||(!d&&g===G&&Ridge.QL.locked()));
     const book=khEco.read(CH).gather,now=Math.max(book.at||0,khEco.now());
-    const knows=n=>!book.skills?.length||book.skills.includes(n.skill);
-    const open=n=>n&&knows(n)&&(n.tier===1||(book.xp?.[n.skill]||0)>=master[n.skill])&&!(book.ready?.[n.id]>now);
+    // 仅在本次绘制内按工种查一次。等级、拜师、旧档保级都由采集模块判定。
+    // 资源本身和沿路环境仍会绘制，只有指向可采点的痕迹随资格和冷却变化。
+    const gather=khEco.get('gather'),ranks=Object.create(null);
+    function open(n){
+      if(!n||book.ready?.[n.id]>now)return false;
+      if(ranks[n.skill]===undefined){
+        const state=gather?.progress?.(CH,n.skill);
+        ranks[n.skill]=state?.learned?state.tier:0;
+      }
+      return ranks[n.skill]>=n.tier;
+    }
     l=l*f-200;r=r*f+200;t=t*f-124;b=b*f+124;
     const px=g.player.x*.85,py=g.player.y*.527;
     c.save();c.scale(1/f,1/f);c.lineCap='round';

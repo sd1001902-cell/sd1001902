@@ -499,7 +499,10 @@ function drainEvents(G) {
     case 'die': {
       const u = G.byId[e.u]; if (!u) break;
       if (u.kind === 'boss') { if (FX.impact && u.mob !== 'golem' && !u.def.sunk) rs(u).fall = true; sfx('boom', 1); FX.flash = .6; FX.flashC = u.mob === 'golem' ? '170,220,255' : '255,230,200'; FX.shake = 8; banner(u.name.split(' · ').pop() + '倒下了', '#ffd766', G.rideQuest&&u.mob==='nt_rider'?1.65:3) }
-      else if (u.team === 1) { if (u.def.art[0] === 'shard') { burst(u.x, u.y, 14, 16, 'cyan', 160, 6, .5, 90); sfx('ice', .7) } else sfx('die', .45) }
+      else if (u.team === 1) {
+        if (u.def.art[0] === 'shard') { burst(u.x, u.y, 14, 16, 'cyan', 160, 6, .5, 90); sfx('ice', .7) }
+        else sfx(G.kind==='field' && u.kind==='mob' && !u.elite && !u.sumBy ? 'fieldDie' : 'die', .45)
+      }
       else { sfx('die', 1); if (u === P) banner('你倒下了', '#ff5a48', 3); else toast(u.name + '（' + clsN(u.cls, u.fac) + '）倒下了') }
     } break;
     case 'khBurst': {

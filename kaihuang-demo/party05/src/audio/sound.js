@@ -18,9 +18,19 @@ function noise(dur, vol, fq, q, delay, type, f1) {
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(KHS.route||MASTER); s.start(t, Math.random() * .5); s.stop(t + dur + .03);
 }
 function sfx(n, v) {
-  if (!AC || !SND_ON || AC.state !== 'running') return; const now = AC.currentTime; if (SND_LAST[n] && now - SND_LAST[n] < .05) return; SND_LAST[n] = now; const k = v === undefined ? 1 : v;
+  if (!AC || !SND_ON || AC.state !== 'running') return;
+  const now=AC.currentTime, k=v===undefined?1:v;
+  // 野外小怪单独计时，成群倒下不叠音，也不占用队友倒地或预警的间隔。
+  const field=n==='fieldDie', gap=now-(SND_LAST[n]??-Infinity);
+  if(field){
+    if(gap>=0 && gap<.55)return
+  }else{
+    if(SND_LAST[n] && gap<.05)return;
+    SND_LAST[n]=now
+  }
   if(n==='alarm'||n==='warn'||n==='intr'){KHS.route=KHS.cue;khDuck(.7)}
   else if(!khFxAllowed()) return;
+  if(field)SND_LAST[n]=now;
   try {switch (n) {
     case 'swing': noise(.13, .16 * k, 2400, .8, 0, 'bandpass', 900); break;
     case 'hit': noise(.09, .22 * k, 900, 1.2); tone(160, 70, .09, 'triangle', .16 * k); break;
@@ -43,6 +53,9 @@ function sfx(n, v) {
     case 'smash': noise(.22, .3 * k, 260, .8, 0, 'lowpass', 90); tone(100, 45, .2, 'sine', .28 * k); break;
     case 'intr': tone(1200, 400, .14, 'square', .09 * k); noise(.16, .2 * k, 2200, 1.5); break;
     case 'shock': noise(.9, .4 * k, 900, .5, 0, 'lowpass', 80); tone(70, 30, .9, 'sawtooth', .22 * k); tone(420, 90, .7, 'sine', .12 * k); break;
+    case 'fieldDie':
+      if(gap>=0 && gap<3.2){tone(245, 95, .22, 'triangle', .065 * k); break}
+      // 间隔足够长的单次击杀保留原声。
     case 'die': tone(300, 90, .5, 'sawtooth', .1 * k); break;
     case 'fail': tone(180, 150, .1, 'square', .05 * k); break;
     case 'click': tone(700, 500, .06, 'triangle', .09 * k); break;
