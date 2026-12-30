@@ -1,16 +1,10 @@
-// 原十八幅地标的近景。坐标沿用 QXY 的 864 × 400 构图，山路、任务与碰撞仍由原章管理。
+// 十八幅地标的近景。坐标沿用 QXY 的 864 × 400 构图，山路与碰撞由原章管理。
+// 送药的事已经了结：绳梯放下、铁炉烧着、雪驿亮灯，画面停在这时候。
 const MountainLife=(()=>{
  const X=.85,Y=X*.62,ink='#382c30',gold='#d9ac66',snow='#efefff',rope='#a97a51';
  const {sin,cos,PI}=Math,clamp01=x=>Math.max(0,Math.min(1,x));
- const has=k=>Journey.has(k),passed=(k,n=1)=>has(k)||(QL.state.journey?.parts?.[k]||0)>=n;
- const front=[],looks=new Map(),starts=new Map();
- let scene,owner;
- // 出发只演一次。晚到、存档重进和沿途折返都能直接看见已经改变的地标。
- function elapsed(key,active){
-   if(!active){starts.delete(key);return -1}
-   if(!starts.has(key))starts.set(key,NOW);
-   return NOW-starts.get(key)
- }
+ const front=[],looks=new Map();
+ let scene;
  function stand(x,y,w,h,paint,id=scene){
    const p=QXY(id,x,y);
    front.push({x:p.x,y:p.y,w,h,paint})
@@ -25,28 +19,8 @@ const MountainLife=(()=>{
      c.globalAlpha*=1-.7*clamp01(Math.min((o.h-dy)/12,(o.w/2-dx)/14));
    o.paint(c);c.restore()
  }
- // 只选择实际出现在镜头中的人，不增删游戏单位。交互仍在原任务点触发。
- function visible(n,g){
-   if(!g?.ridge||!n?.home||n.home[0]!=='s')return true;
-   if(n.home==='s10'&&n.n==='驿卒')return false; // 冰缝中只露出一只手
-   if(n.home==='s06'&&n.n==='落水的驿卒')return !has('m06');
-   if(n.home==='s13'&&n.n==='领队 岑远')return has('m14');
-   if(n.n!=='驿卒 阿青')return true;
-   switch(n.home){
-     case 's03':return has('m02')&&!has('m03');
-     case 's04':return has('m03')&&!has('m04');
-     case 's06':return has('m04')&&!has('m07');
-     case 's13':return has('m13')&&!has('m15');
-     case 's14':return has('m15')&&!has('m16');
-     case 's15':return has('m16')&&!has('m17');
-     case 's16':return has('m17')&&!has('m18');
-     case 's17':return has('m18');
-     default:return true
-   }
- }
  function draw(c,g){
    front.length=0;
-   if(g!==owner){owner=g;starts.clear()}
    if(!/^s\d\d$/.test(g?.ridge?.id))return;
    const z=VIEW.z/X;
    for(const p of QAll){
@@ -148,11 +122,6 @@ const MountainLife=(()=>{
    path(c,[-7,-12,7,-13,7,-4,-7,-3],ink,.8,'#eddaab');
    dot(c,0,-8,2.7,1.7,'#a33c2b');c.restore()
  }
- function envelope(c,x,y,tilt){
-   c.save();c.translate(x,y);c.rotate(tilt);
-   path(c,[-14,-6,14,-6,13,6,-13,6],'#704f40',1,'#f9e2b7');
-   path(c,[-14,-5,0,1,14,-5],'#ad7356');dot(c,0,1,2.5,2,'#b0382a');c.restore()
- }
  function person(c,name,t,dir,moving,feature){
    if(!looks.has(name)){
      const base=FIG.look('zhong','plain');
@@ -160,7 +129,7 @@ const MountainLife=(()=>{
      looks.set(name,KH_FUSION.companion(base,name))
    }
    const L=looks.get(name);
-   L.chilled=feature==='chilled';L.mittens=feature==='mittens';
+   L.mittens=feature==='mittens';
    drawHuman(c,0,0,L,{passive:true,s:X,t,dir,mv:moving?1:0,walk:t*8,act:''})
  }
  // 镇上、溪口和驿站用同一辆药橇与坐犬。按原图边缘裁切，图外没有底板。
@@ -204,16 +173,6 @@ const MountainLife=(()=>{
    path(c,[-9,-19,1,-23],'#752d21',2.2);
    if(bell)dot(c,-8+sin(5*t)*.9,-17,2.4,2.8,'#ffdb76',ink,.9)
  }
- function sled(c){
-   for(const y of [-12,-3]){
-     path(c,[-46,y-9,-41,y-1,-35,y,42,y],ink,5);
-     path(c,[-46,y-9,-41,y-1,-35,y,42,y],'#c68d52',2.8)
-   }
-   for(const x of [-28,25])path(c,[x,-4,x,-19],ink,5);
-   path(c,[-40,-13,-31,-23,35,-23,40,-13,36,-10,-40,-10],ink,1.5,'#996238');
-   for(let x=-30;x<35;x+=10)path(c,[x,-21,x-4,-13],gold,2);
-   path(c,[-39,-13,39,-13],'#dfad75',1.8)
- }
  function rig(c,x,y){
    for(const d of [-1,1]){
      dot(c,x+d*28,y,14,4,'#43384f49');post(c,x+d*28,y,84);
@@ -250,7 +209,7 @@ const MountainLife=(()=>{
    shade.addColorStop(0,'#433330');shade.addColorStop(.64,'#514544bb');shade.addColorStop(1,'#655c5800');
    for(const d of [0,-9])path(c,[0,-78+d,-279,-388+d],shade,2.5);
    stand(432+(1328-QPts.s04.x)*X,200+(565-QPts.s04.y)*Y,80,90,g=>rig(g,0,0),'s04');
-   if(has('m11')){
+   {
      const k=(t%8)/8;
      c.save();c.globalAlpha=clamp01(Math.min(k*12,(1-k)*5));basket(c,-279*k,-78-310*k,t);c.restore();
      for(let i=0;i<5;i++){
@@ -263,36 +222,15 @@ const MountainLife=(()=>{
  const places={
    s01(c,t){
      glow(c,108,109,37+2*sin(3*t),'#ff884c6e');
-     const sent=passed('m19'),bell=passed('s09'),a=elapsed('松雪驿发车',sent);
-     const x=sent?217-Math.min(1,a/6)*405:217,y=246-x*.02-23*clamp01((67-x)/97);
-     if(x> -90&&!bell&&QL.state.track!=='s09'){
-       const alpha=clamp01((x+90)/58);
-       stand(x,y,100,54,g=>{
-         g.globalAlpha*=alpha;
-         dot(g,0,-5,49,10,'#30283745');
-         if(sent)freight(g);else{
-           sled(g);cord(g,39,-14,62,-2,5,2);
-           for(const d of [-3,0,3])path(g,[62,-2,68,d],gold,1)
-         }
-       });
-       for(const side of [-1,1]){
-         const u=x-96+side*9,v=y+side*16;
-         c.save();c.globalAlpha*=alpha;cord(c,u+9,v-13,x-38,y-14,6,1.8);c.restore();
-         stand(u,v,42,42,g=>{g.globalAlpha*=alpha;dog(g,t+side,false,sent)})
-       }
-     }else{
-       // 还铃是独立支线，不随送药完成。橇犬停下回头等人。
-       const k=clamp01(elapsed('还铃',bell)/3.8),u=236+k*280,v=280-16*sin(k*PI);
-       stand(u,v,44,42,g=>{if(k>0&&k<1)g.scale(-1,1);dog(g,t,bell,k>0&&k<1)});
-       tracks(c,637,241,807,216,12,.68)
-     }
-     if(has('s00'))ribbon(c,251,118,22,t,2.7)
+     stand(516,280,44,42,g=>dog(g,t,true));
+     tracks(c,637,241,807,216,12,.68);
+     ribbon(c,251,118,22,t,2.7)
    },
    s02(c,t){
      for(const [x,y,w] of [[188,43,24],[366,69,18],[510,50,28],[680,79,20],[802,34,17]])
        ripple(c,x,y,w,t*.37+x*.013);
      // 铜铃原本绘在岸石上。取走后以相邻的细砾和雪泥覆盖，不改变船舷。
-     if(passed('m01')){
+     {
        const im=IMAGES.s02;
        const edge=[155,175,177,154,196,144,209,131,221,134,222,151,244,166,283,165,286,181,
          253,187,256,194,270,207,256,214,218,193,200,202,170,196];
@@ -302,45 +240,24 @@ const MountainLife=(()=>{
          c.drawImage(im,515,191,200,122,132,120,174,104);c.restore()
        }
        tracks(c,203,188,282,190,18,.85)
-     }else{
-       ribbon(c,232,185,47,t*.68,3);
-       glow(c,183,172,20+sin(4*t)*4,'#e8bf5b45')
      }
-     if(!passed('s00'))envelope(c,218,144,-.21+.03*sin(t*2))
    },
    s03(c,t){
      glow(c,229,48,24+2*sin(t*3),'#ffc36566');
-     if(has('m03')){
-       ladder(c,585,234,117,t*.65);
-       stand(467,276,40,41,g=>dog(g,t,false));
-       tracks(c,738,221,700,146,14,.8)
-     }else{
-       const beat=t%3.8;
-       for(const d of [0,.46])if(beat>d&&beat<d+.65)ripple(c,756,226,15,(beat-d)/.65);
-       dot(c,755,224,24,7,'#a4b1cc80');dot(c,754,221,21,5,snow)
-     }
-     if(has('s01'))stand(128,179,36,23,g=>packageBox(g,0,0,32))
+     ladder(c,585,234,117,t*.65);
+     stand(467,276,40,41,g=>dog(g,t,false));
+     tracks(c,738,221,700,146,14,.8);
+     stand(128,179,36,23,g=>packageBox(g,0,0,32))
    },
    s04(c,t){
-     const rescued=has('m05')&&has('m06');
-     envelope(c,143,90,-.05+.09*sin(t*3));
-     if(has('m03')){
-       tracks(c,364,299,113,234,19);tracks(c,344,245,268,142,19);
-       if(rescued)tracks(c,278,165,85,232,17,.85)
-     }
-     if(!has('s02'))ribbon(c,290,324,-55,t*.85,3.6)
+     tracks(c,364,299,113,234,19);tracks(c,344,245,268,142,19);
+     tracks(c,278,165,85,232,17,.85)
    },
    s05(c,t){
-     const done=has('m05');
-     if(done){
-       path(c,[471,130,518,91],ink,7);path(c,[471,129,518,90],'#976539',4);
-       tracks(c,513,142,706,227);
-       stand(407,143,39,25,g=>packageBox(g,0,0))
-     }else{
-       envelope(c,446,120+sin(t*2),.14+.1*sin(t*3));
-       path(c,[491,108,563,134],ink,7);path(c,[491,107,563,133],'#a76740',4)
-     }
-     for(let i=0;i<(has('s03')?1:2);i++){
+     path(c,[471,130,518,91],ink,7);path(c,[471,129,518,90],'#976539',4);
+     tracks(c,513,142,706,227);
+     stand(407,143,39,25,g=>packageBox(g,0,0));
+     for(let i=0;i<1;i++){
        const u=249+18*i+sin(t*2+i),v=141-8*i;
        dot(c,u,151-8*i,13,3,'#47506055');
        for(const d of [-1,1])dot(c,u+5*d,149-8*i,3.1,8,'#5e8174','#405c57',1,.94*d);
@@ -352,31 +269,14 @@ const MountainLife=(()=>{
    s06(c,t){
      for(const [x,y] of [[195,183],[275,209],[356,202],[477,189],[555,209],[641,192]])
        ripple(c,x,y,14,t*.67+x);
-     if(!has('m06')){
-       if(!passed('m06',2))packageBox(c,414,218+sin(t*2.8)*2,34);
-       else packageBox(c,355,177,31);
-       ripple(c,411,216,16,t*.92)
-     }
-     const out=has('m07');
      for(let j=0;j<3;j++){
-       const x=50+j*(out?17:33),y=out?289-j*14:240;
-       if(j)cord(c,x-(out?17:33),y-18+(out?14:0),x,y-18,2,2.2);
+       const x=50+j*17,y=289-j*14;
+       if(j)cord(c,x-17,y-4,x,y-18,2,2.2);
        post(c,x,y,23)
      }
-     if(!out)return;
-     tracks(c,131,185,10,203,14);
-     const a=elapsed('鹿蹄溪送橇',out),x=127-a*27;
-     if(x< -106)return;
-     const y=183+(127-x)*.13,alpha=clamp01((x+106)/39);
-     for(const [i,dx,dy] of [[0,-49,-1],[1,8,-25],[2,44,11]]){
-       stand(x+dx,y+dy-dx*.13,36,56,g=>{
-         g.globalAlpha*=alpha;person(g,['溪边驿卒','救援驿卒','运药驿卒'][i],t+i,-1,true)
-       })
-     }
-     stand(x,y+4,95,55,g=>{g.globalAlpha*=alpha;g.translate(0,-13+sin(t*8)*.9);freight(g)})
+     tracks(c,131,185,10,203,14)
    },
    s07(c,t){
-     const fixed=has('m08');
      glow(c,61,204,82+6*sin(4*t),'#ff5e1768');
      for(let i=0;i<7;i++){
        const k=(t*.22+i*.17)%1;
@@ -384,15 +284,11 @@ const MountainLife=(()=>{
        path(c,[x,y,x-3,y+7,x+1,y+12],'#ffdb7777',1.6)
      }
      wisps(c,784,180,89,t,20,30);
-     if(!fixed)wisps(c,500,61,83,t*1.4,17,-24);
-     else{
-       path(c,[503,62,511,90],ink,6);path(c,[503,62,511,90],'#889aa8',3);
-       dot(c,511,90,4,5,'#566476','#c2ccd0',2);
-       if(has('s04'))stand(650,105,37,60,g=>person(g,'管道工',t,-1,false))
-     }
+     path(c,[503,62,511,90],ink,6);path(c,[503,62,511,90],'#889aa8',3);
+     dot(c,511,90,4,5,'#566476','#c2ccd0',2);
+     stand(650,105,37,60,g=>person(g,'管道工',t,-1,false))
    },
    s08(c,t){
-     if(has('m08')){
        flame(c,328,80,21,t);glow(c,324,102,75+sin(t*5)*4,'#ff8a3555');
        const hit=(t*1.6)%1;
        stand(341,183,51,53,g=>{
@@ -408,20 +304,11 @@ const MountainLife=(()=>{
            path(g,[x,y,x+2,y-2],'#ffca59',1.6)
          }
        })
-     }else{
-       path(c,[278,78,282,56,292,37,310,27,334,27,352,39,366,57,368,78],'#4b3940',1,'#3a2222ef');
-       glow(c,323,80,22,'#df57236b')
-     }
-     if(has('m07')&&!has('m09'))stand(531,247,96,52,freight);
-     if(has('m11')){
-       const mittens=typeof Letters!=='undefined'&&Letters.CloudRun.letter===3;
-       if(mittens)stand(555,246,96,52,freight);
-       stand(mittens?497:406,mittens?247:132,42,59,g=>{
-         person(g,'驿卒 老五',t,mittens?1:-1,false,mittens?'mittens':'chilled');
-         if(!mittens)wisps(g,-5,-28,24,t,6,-5);
-         txt(g,'驿卒 老五',0,-57,'600 10.5px '+FONT,'#e8d8ac','center',2.8)
-       })
-     }
+     stand(555,246,96,52,freight);
+     stand(497,247,42,59,g=>{
+       person(g,'驿卒 老五',t,1,false,'mittens');
+       txt(g,'驿卒 老五',0,-57,'600 10.5px '+FONT,'#e8d8ac','center',2.8)
+     })
    },
    s09(c,t){
      for(const x of [143,709]){
@@ -434,11 +321,10 @@ const MountainLife=(()=>{
      // 绳从洞门下方绕行，留出正中的石阶和副本门。
      const line=[[550,249],[451,271],[340,267],[222,236],[148,205],[120,166]];
      for(let i=1;i<line.length;i++)cord(c,...line[i-1],...line[i],i===1?4:1.4,2.4);
-     if(!passed('m10'))for(let j=0;j<3;j++)dot(c,564,245+j*3,17,5,'#00000000',rope,2.5);
-     if(has('s05'))ladder(c,670,140,131,t)
+     ladder(c,670,140,131,t)
    },
    s10(c,t){
-     const saved=has('m11'),wheel=IMAGES.qwheel;
+     const wheel=IMAGES.qwheel;
      if(wheel){
        // 红补丁是远在云上的倒影，镜面始终留着冰纹。
        c.save();c.translate(415,139);c.scale(1,-.72);c.rotate(.215*t+.08*sin(t*.7)-.16);
@@ -460,17 +346,7 @@ const MountainLife=(()=>{
        path(c,[x-r,y,x-r*.5,y-r*.5,x+r*.4,y-2,x+r,y,x,y+2],'#90afb9',.7,'#dde8f5')
      }
      for(let i=0;i<4;i++)ripple(c,u+i*4-6,v,6,t*.69+i*.25);
-     if(!saved){
-       stand(u,v+3,32,42,g=>{
-         const a=sin(t*2.8)*3;
-         path(g,[-8,0,-6,-17+a,6,-21+a,7,0],ink,1.6,'#4a637e');
-         g.save();g.translate(-1,-20+a);g.rotate(.18*sin(t*3));g.scale(.78,.82);
-         path(g,[-5,3,-8,-2,-10,-7,-8,-8,-5,-6,-5,-13,-3,-14,-1,-9,0,-16,2,-16,3,-9,5,-14,7,-13,6,-7,9,-9,10,-7,6,1,4,3],ink,1.1,'#ecc095');
-         path(g,[-6,2,6,1],'#b14332',3.1);g.restore();
-         dot(g,0,1,11,1.6,'#d5f1ff')
-       });
-       if(passed('m11'))cord(c,245,107,u-8,v-12,23,2.2)
-     }else{
+     {
        const ring=[[506,236],[525,223],[583,219],[612,243],[572,269],[517,266],[506,236]];
        for(let i=1;i<ring.length;i++){
          const [x,y]=ring[i],[a,b]=ring[i-1];
@@ -480,9 +356,8 @@ const MountainLife=(()=>{
      }
    },
    s11(c,t){
-     const after=has('m13');
      // 轮毂、绕索和弧形的飞轮把手共用原画绞盘的中心。
-     const a=after?t*.92:.14*sin(t*1.2),x=116+29*cos(a),y=124+33*sin(a);
+     const a=t*.92,x=116+29*cos(a),y=124+33*sin(a);
      path(c,[116,124,x,y],ink,6);path(c,[116,124,x,y],'#b17c41',3);
      dot(c,x,y,5.4,5.4,gold,ink,1.4);
      const drop=(t*.65)%1;
@@ -491,11 +366,10 @@ const MountainLife=(()=>{
        dot(c,u,79+k*k*31,2,3.2,'#efa41b','#99511c',1);
        dot(c,u,111,4,1.6,'#eba438')
      }
-     if(after)stand(451,231,96,52,freight)
+     stand(451,231,96,52,freight)
    },
    s12(c,t){
-     const calm=has('s06'),down=has('m13');
-     for(let i=0;i<(calm?3:13);i++){
+     for(let i=0;i<3;i++){
        const a=t*(.9+i%4*.15)+i*1.8,x=103+i%3*94+50*sin(a)+18*cos(3*a);
        const y=85+22*sin(a*2)+38*(1+cos(a))*.5;
        c.save();c.translate(x,y);if(cos(a)<0)c.scale(-1,1);
@@ -503,7 +377,7 @@ const MountainLife=(()=>{
        dot(c,0,0,4,2.1,'#ecad2d',ink,1);
        path(c,[0,-1,0,1],ink,1.7);dot(c,3.3,0,1.5,1.5,ink);c.restore()
      }
-     if(down){
+     {
        ladder(c,687,42,117,t);
        const k=(t%12)/12;
        if(k<.8){
@@ -513,8 +387,6 @@ const MountainLife=(()=>{
            person(g,'背篓药农',t,-1,true);packageBox(g,11,-11,22)
          })
        }
-     }else{
-       for(let i=0;i<4;i++)dot(c,687,42+i*2,15,5,'#00000000',rope,2.4)
      }
    },
    s13(c,t){
@@ -523,7 +395,7 @@ const MountainLife=(()=>{
        const a=126+j*10+sin(t*2+j)*2;
        path(c,[124+j*10,110,a,141+j%3*5],'#899344',1.7)
      }
-     if(has('s07')){
+     {
        for(let i=0;i<3;i++){
          const x=65+i*52;
          dot(c,x,233,25,9,'#39233269');
@@ -536,23 +408,8 @@ const MountainLife=(()=>{
          }
        }
      }
-     // 搀扶前先在坡脚等候，起身后慢慢走到原来的村口。只借现有人物的衣着，任务点不动。
-     if(has('m13')&&!has('m14')){
-       const n=G.npcs.find(o=>o.home==='s13'&&o.n==='领队 岑远');
-       const k=clamp01(elapsed('岑远上坡',passed('m14'))/2.3);
-       if(n)stand(269+38*k,265-83*k,51,61,g=>{
-         const sit=1-clamp01(k*8);
-         g.save();g.translate(0,-1);g.scale(1,1-.19*sit);
-         drawHuman(g,0,0,n.L,{passive:true,s:X,a:n.face,t:t+n.ph,mv:k>0&&k<1?1:0,walk:t*6,act:''});
-         g.restore();
-         path(g,[18,-33+6*sit,20,0],ink,4);path(g,[18,-33+6*sit,20,0],'#b28854',2.4);
-         txt(g,n.n,0,-57+9*sit,'600 10.5px '+FONT,'#e8d8ac','center',2.8)
-       })
-     }
-     if(has('m14')){
-       stand(250,216,45,33,g=>{packageBox(g,0,0);if(!has('m15'))envelope(g,0,-20,-.09)});
-       wisps(c,716,159,47,t,9,14)
-     }
+     stand(250,216,45,33,g=>packageBox(g,0,0));
+     wisps(c,716,159,47,t,9,14)
    },
    s14(c,t){
      // 风压弯枝头、松雪先散后落，奔袭后在岩石对面留下退回林间的一行脚印。
@@ -565,34 +422,19 @@ const MountainLife=(()=>{
        }
        c.restore()
      }
-     if(has('m16'))tracks(c,587,160,698,211,13,.66);
-     else glow(c,459,201,40+6*sin(t*1.3),'#dfebffc1')
+     tracks(c,587,160,698,211,13,.66)
    },
    s15(c,t){
      tracks(c,132,186,186,61,17,.77);tracks(c,207,61,496,57,22,.67);
-     const done=has('m17');
-     if(done){
-       cord(c,168,254,281,257,4,3);
-       ribbon(c,240,257,31,t,4);
-       const k=clamp01(elapsed('阿青过沟',done)/7);
-       if(k<1){
-         const x=179+424*k,y=58+4*cos(k*2*PI);
-         stand(x,y,43,55,g=>{
-           g.globalAlpha*=clamp01(Math.min(k,1-k)*14);
-           person(g,'驿卒 阿青',t,1,true);packageBox(g,-12,-8,24)
-         })
-       }
-     }else{
-       cord(c,276,255,265+sin(t*2)*7,322,1,3);
-       for(let j=0;j<4;j++)dot(c,584,241+j*2,15,5,'#00000000',rope,2)
-     }
+     cord(c,168,254,281,257,4,3);
+     ribbon(c,240,257,31,t,4)
    },
    s16(c,t){
      for(const [i,[x,y]] of [[273,304],[638,311],[663,119],[211,87]].entries()){
-       const r=(has('m17')?40:21)+7*sin(t*3-i*1.4);
+       const r=40+7*sin(t*3-i*1.4);
        glow(c,x,y,r,'#ffd4658e')
      }
-     if(has('m17')){
+     {
        for(const x of [251,652])ribbon(c,x,29,81,t*.85+x,5);
        const k=(t*.45)%1;
        c.save();c.globalAlpha=sin(k*PI)*.46;
@@ -605,11 +447,11 @@ const MountainLife=(()=>{
    },
    s17(c,t){
      flame(c,725,137,20,t);glow(c,425,150,65+3*sin(t*3),'#ffbc554b');
-     const ringing=passed('m19'),a=ringing?.25*sin(t*5.3):.035*sin(t*2);
+     const a=.035*sin(t*2);
      c.save();c.translate(585,61);c.rotate(a);cord(c,0,0,0,17,0,2);
      path(c,[-11,36,-7,23,-3,18,4,18,8,23,12,36],ink,1.8,'#bf873e');
      dot(c,0,36,12,3,'#56351e',gold,2);dot(c,1,39,3,3,gold,ink);ribbon(c,0,17,24,t,3);c.restore();
-     if(has('m18'))stand(393,202,50,54,g=>{
+     stand(393,202,50,54,g=>{
        dot(g,0,-1,26,5,'#3928374c');
        for(const x of [-16,16])path(g,[x,0,x,-15],ink,5);
        path(g,[-23,-17,23,-17],'#613524',8);path(g,[-23,-19,23,-19],'#c88c58',4);
@@ -625,7 +467,7 @@ const MountainLife=(()=>{
        const x=71+i*6,y=231+4*cos(i);
        path(c,[x,y,x-6+4*sin(3*t+i),y-9],'#dec480',1.3)
      }
-     if(passed('m19',2)){
+     {
        for(let i=0;i<6;i++){
          const k=(t*.16+i/6)%1,x=143+k*226,y=242+24*sin(i+k*3.1);
          c.save();c.globalAlpha=sin(PI*k);path(c,[x,y,x+8,y+3*sin(k*20)],'#c7ab6a',1.6);c.restore()
@@ -633,5 +475,5 @@ const MountainLife=(()=>{
      }
    }
  };
- return {draw,add,prop,visible}
+ return {draw,add,prop}
 })();

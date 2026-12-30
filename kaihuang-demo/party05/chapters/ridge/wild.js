@@ -1,5 +1,13 @@
-// 常驻敌怪走原有战斗、点击选敌和受击流程。鹿群、家畜等仍由 Beast 驱动。
-// 每个据点给出初始脚点，第四列为近身警戒半径，缺省时只在受到攻击后还击。
+// 野怪走原有战斗、点击选敌和受击流程。鹿群、家畜等仍由 Beast 驱动。
+// 两种来源：posts 是沿途的点缀，第四列为近身警戒半径，缺省时只在受到攻击后还击；
+// 据点任务的怪窝和精英由 Posts（posts.js）按名册给出。都只在玩家附近一两个地点里生成，走远就收掉。
+// 灰耳、雷兕是涿鹿自己的精英，脚本载入时就登记，名册随时能点名。沿用野外单位的属性和技能处理。
+MOB.huier={...MOB.wolf,n:'灰耳',elite:1,art:['dy','heju',1.55],hp:12100,dmg:176,iv:1.65,r:20,spd:150,
+  abil:[{k:'line',n:'飞扑',wind:1.2,len:295,w:62,dmg:370,first:1.2,cd:9},
+        {k:'line',n:'回扑',wind:1.05,len:298,w:65,dmg:415,first:3.8,cd:9}]};
+MOB.leisi={n:'雷兕',elite:1,art:['dyb','xiqu',.84],hp:14600,dmg:190,iv:1.9,r:32,spd:121,aggro:155,
+  abil:[{k:'line',n:'奔雷冲',wind:1.45,len:356,w:72,dmg:475,first:1.6,cd:10},
+        {k:'circleT',n:'落雷',cnt:2,self:1,r:73,delay:1.42,dmg:404,first:4.4,cd:10}]};
 const QWild=(()=>{
   const posts={
     s01:[['xuanhu',661,209],['ershu',355,303],['ershu',542,301]],
@@ -39,7 +47,6 @@ const QWild=(()=>{
     g17:[['wolf',589,294],['haozhu',355,130],['silou',158,247,72],['chebing',537,128]],
     g18:[['cihao',401,297],['chimeng',661,248]]
   };
-  const names={wolf:'草狼',min:'雪山火雀',yiji:'岩角兽',chebing:'双首并封',haozhu:'长尾诸犍'};
   const camps=new Set(['s01','s03','s08','s09','s13','s16','s17','s18','g01','g02','g11','g12','g16','g18']);
   const snowTrail=['ershu','xuanhu','qique','min','xuanhu','xuanbao'];
   const plainTrail=['wolf','cihao','chimeng','haozhu','jiajiao','chebing','silou'];
@@ -52,15 +59,13 @@ const QWild=(()=>{
 
   // 路线按地形预先计算一次，回到同一片地图时只重新分配战斗单位。
   const layouts=new Map();
-  function layout(g,slot){
-    const k=g.ridge.id[0],demo=false,bank=k==='s'&&!!QL.state.bank;
-    const key=k+(demo?'demo':bank?'bank':'');
-    if(layouts.has(key))return layouts.get(key);
-    const result=[],safe=[];
+  function layout(k){
+    if(layouts.has(k))return layouts.get(k);
+    // 据点人物、怪窝、精英和采集点周围不放点缀。
+    const result=[],safe=Posts.keep(k);
     for(const a of QAll){
       safe.push({...QXY(a.id,432,208),r:146});
       for(const [x,y,,job] of a.units)if(job)safe.push({...QXY(a.id,x,y),r:101});
-      if(a.id==='s03')safe.push({...QXY('s03',761,218),r:88});
       if(Flight.pads[a.id]){
         safe.push({...QXY(a.id,...Flight.pads[a.id]),r:105});
         // 飞行任务可在整片落地区降落，中央瞄准点预留给刚着地的队伍。
@@ -119,9 +124,7 @@ const QWild=(()=>{
       result.push({id,type,seq,home,end,route,range:range||0,passive:!range,road});
     }
     for(const a of QAll){
-      let rows=posts[a.id];
-      if(demo&&a.id==='g04')rows=[['wolf',619,223],['wolf',595,282],['cihao',198,254]];
-      for(const [type,x,y,range] of rows)add(a.id,type,QXY(a.id,x,y),range);
+      for(const [type,x,y,range] of posts[a.id])add(a.id,type,QXY(a.id,x,y),range);
     }
     // 两片地图的驿道通常超过一屏。只在路肩布点，接近村口时自然收疏。
     const seen=new Set(),list=k==='s'?snowTrail:plainTrail;
@@ -136,14 +139,14 @@ const QWild=(()=>{
       if(result.some(s=>distance(s.home,p)<(s.road?556:318)))continue;
       add(n.id,list[result.length%list.length],p,result.length%3?0:64,true);
     }
-    layouts.set(key,result);
+    layouts.set(k,result);
     return result;
   }
 
+  const NEAR=1500,FAR=2100;
   function place(g,post,from=post.home){
-    const [x,y]=pixel(post.id,from);
-    const e=QL.enemy(post.id,post.type,x,y,names[post.type]);
-    e.pack=-1;e.spawnI=-1;e.aggro=post.range;e.wildPoint=post;
+    const e=QL.enemy(post.id,post.type,from,post);
+    e.aggro=post.range;e.wildPoint=post;
     e.hx=post.home.x;e.hy=post.home.y;
     e.patrol=from===post.end?0:1%post.route.length;e.laps=0;
     e.restUntil=g.t+(post.seq%4)*.11;
@@ -154,9 +157,47 @@ const QWild=(()=>{
     post.uid=e.id;post.due=0;post.grace=g.t+2.4;
     return e;
   }
-  function spawn(g,slot){
-    const w=g.ridge.wild={posts:layout(g,slot).map(p=>({...p})),demo:false,check:0,quiet:g.t+2.4};
-    for(const p of w.posts)place(g,p);
+  function drop(g,e){
+    const i=g.units.indexOf(e);if(i>=0)g.units.splice(i,1);
+    delete g.byId[e.id];
+    for(const k of ['target','pick'])if(g.player[k]===e.id)g.player[k]=0;
+  }
+  function spawn(g){
+    g.ridge.wild={posts:layout(g.ridge.id[0]).map(p=>({...p})),check:0,quiet:g.t+2.4};
+    stock(g,true);
+  }
+  // 怪窝换了一轮，旧的那窝等玩家看不见再收，正在打的不动。
+  function stock(g,first=false){
+    const w=g.ridge.wild,p=g.player,packs=Posts.packs();
+    if(w.packs!==packs){
+      const keep=new Set(packs);
+      w.old=(w.old||[]).concat(w.packs||[]).filter(q=>!keep.has(q)&&g.byId[q.uid]?.alive);
+      w.packs=packs;
+    }
+    if(w.old?.length)w.old=w.old.filter(q=>{
+      const e=g.byId[q.uid];
+      if(!e?.alive)return false;
+      if(e.combat||distance(e,p)<760)return true;
+      drop(g,e);return false
+    });
+    for(const list of [packs,w.posts])for(const post of list){
+      const e=g.byId[post.uid],d=distance(p,post.home);
+      if(e?.alive){
+        if(d>FAR&&!e.combat){drop(g,e);post.uid=0;post.due=0}
+        continue;
+      }
+      if(post.uid&&!post.due)post.due=g.t+15+post.seq%6;
+      if(d>NEAR)continue;
+      if(post.due&&g.t<post.due)continue;
+      let from=post.home;
+      if(!first){
+        if(d<116&&distance(p,post.end)>d)from=post.end;
+        const clearance=!post.due||g.t-post.due<5?64:32;
+        if(distance(p,from)<clearance||g.units.some(u=>u.alive&&u.combat&&distance(u,from)<90))continue;
+      }
+      place(g,post,from);
+    }
+    Posts.elite(g);
   }
 
   function begin(g){
@@ -171,11 +212,13 @@ const QWild=(()=>{
     if(!busy&&g.khBasic&&!g.auto&&p.alive&&chosen?.wildPoint&&chosen.alive&&
        distance(p,chosen)<460&&visible(p,chosen))engage(g,chosen,p);
     if(g.auto&&o){
-      if(Math.hypot(g.input.mx,g.input.my)>.05){o.ax=p.x;o.ay=p.y}
+      const want=Posts.hunt();      // 该打的怪；做满了是空表；没有打怪的事时为 null
+      if(want||Math.hypot(g.input.mx,g.input.my)>.05){o.ax=p.x;o.ay=p.y}
       const anchor={x:o.ax,y:o.ay},home=QNear(anchor.x,anchor.y);
       const safe=camps.has(home.id)&&distance(anchor,home)<175||g.npcs.some(n=>distance(n,anchor)<122);
-      const onTask=home.id===g.ridge.hunt&&distance(anchor,home)<440;
-      o.r=g.ridge.road?0:onTask?640:safe?0:330;
+      o.r=g.ridge.road?0:want?want.length?600:0:safe?0:330;o.mobs=want;
+      // 自动只挑任务里的怪。别的怪不去惹，打过来的照样还手。
+      if(want)for(const e of g.units)if(e.team===1&&!e.combat&&!want.includes(e.mob))e.fieldBlocked=g.t+.2;
     }
     if(!p.alive||g.ridge.road||busy||chosen?.combat){
       w.quiet=g.t+1.5;
@@ -257,27 +300,11 @@ const QWild=(()=>{
     }
     if(!w||g.t<w.check)return;
     w.check=g.t+.25;
-    for(const post of w.posts){
-      if(g.byId[post.uid]?.alive)continue;
-      if(!post.due)post.due=g.t+(w.demo?5.5:13+post.seq%6);
-      if(g.t<post.due)continue;
-      let from=post.home;
-      if(distance(g.player,from)<116&&distance(g.player,post.end)>distance(g.player,from))from=post.end;
-      const clearance=g.t-post.due<5?64:32;
-      if(distance(g.player,from)<clearance||g.units.some(u=>u.alive&&u.combat&&distance(u,from)<128))continue;
-      place(g,post,from);
-    }
-  }
-  // 若玩家先清了任务点附近的怪，再开始任务，沿用原刷新点补位。
-  function summon(g,id,type,target){
-    const w=g.ridge.wild;
-    if(!w)return null;
-    const post=w.posts.find(s=>!s.road&&s.id===id&&s.type===type&&distance(target,s.home)<165&&!g.byId[s.uid]?.alive);
-    return post?place(g,post):null;
+    stock(g);
   }
  function label(c,u,x,y){
-   c.save();const passive=u.wildPoint.passive;
-   txt(c,u.name+'  '+u.lv,x,y,'600 10.7px '+FONT,passive?'#ffefb2':'#ffb1a2','center',2.8);c.restore()
+   c.save();const prey=u.postJob||Posts.hunt()?.includes(u.mob);
+   txt(c,u.name+'  '+u.lv,x,y,(prey?'700 11.5px ':'600 10.7px ')+FONT,prey?'#ffd766':u.wildPoint.passive?'#ffefb2':'#ffb1a2','center',2.8);c.restore()
  }
   function gait(e,al,t){
     const id=e.def.art[1];
@@ -287,5 +314,5 @@ const QWild=(()=>{
     if(!e.stepDelta)return 0;
     return Math.floor(Math.max(0,e.stepDistance-(1-al)*e.stepDelta)*.11*1.6)&3;
   }
-  return {spawn,begin,idle,tick,summon,steer,label,gait};
+  return {spawn,begin,idle,tick,place,drop,steer,label,gait};
 })();

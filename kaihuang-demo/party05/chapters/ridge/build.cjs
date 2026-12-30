@@ -37,6 +37,10 @@ module.exports=function(src,boot){
  ];
  for(const [a,b] of hooks)hook(a,b);
  once('fieldTick(G,dt);if(G.ql)QL.tick(G)','fieldTick(G,dt);if(G.ridge)Ridge.QL.tick(G);else if(G.ql)QL.tick(G)');
+ // 点到人和采集物就走过去。雪山上点空地也走，拖动仍交还摇杆。
+ once('if (best) { I.target','if(!best&&G.ridge&&Ridge.QL.point(e,p))return;\n  if (best) { I.target');
+ // 左边只剩一个小按键，刚捡到的那几行跟着上移。
+ const shift='(G.ridge?86:';if(!src.includes(shift))throw Error('雪山草原挂接点 '+shift);src=src.replace(shift,'(G.ridge?50:');
  once('if(G.ql&&u===G.player)QL.down(G);','if(G.ridge&&u===G.player)Ridge.QL.down(G);else if(G.ql&&u===G.player)QL.down(G);');
  once('else QL.clip(G,p)}','else QL.clip(G,p)}else if(G.ridge){const pet=u.pet;if(Math.hypot(pet.x-u.x,pet.y-u.y)>390){pet.x=pet.px=u.x;pet.y=pet.py=u.y}else Ridge.QL.clip(G,pet)}');
  once("const slain={ k: 'kill', mob: u.mob,", "const slain={ k: 'kill', ridgeVictim:G.ridge?u.id:0,mob: u.mob,");
@@ -46,7 +50,7 @@ module.exports=function(src,boot){
  hook("function ydPullBlocked(G,u,tg){","if(G.ridge&&Ridge.Zhuolu?.zones.has(G.ridge.id)&&tg&&tg.team!==u.team)return !Ridge.QGeo.clear(u.x,u.y,tg.x,tg.y);");
  const manifest=JSON.parse(read('assets.json'));
  for(const f of Object.values(manifest))if(!fs.existsSync(path.join(__dirname,'../..',f)))throw Error('缺少原图 '+f);
- const files=['ground','zhuolu','terrain-map','wild','journey','beast','airfx','flight','panel','core'];
+ const files=['ground','zhuolu','terrain-map','wild','beast','airfx','flight','panel','posts','core'];
  const field=JSON.parse(read('zhuolu.json'));
  for(const key of [...field.art,...field.tiles.map(([i,j])=>'plain-'+i+'-'+j)]){
    if(!fs.existsSync(path.join(__dirname,'../../art/zhuolu',key+'.webp')))throw Error('缺少涿鹿地块 '+key);
@@ -54,7 +58,7 @@ module.exports=function(src,boot){
  const body=files.map(k=>read(k+'.js')).join('\n;\n').replace('@@ZHUOLU@@',()=>JSON.stringify(field));
  once('list.sort((a, b) => a[0] - b[0]);','if(G.ridge)Ridge.Zhuolu?.list(G,list,vis);\n  list.sort((a, b) => a[0] - b[0]);');
  hook('for (const [, k, o] of list) {','if(k===55&&G.ridge){Ridge.Zhuolu.prop(c,G,o);continue} if(k===56&&G.ridge){Ridge.Beast.animal(c,o);continue}');
- const area='const Ridge=((World)=>{\nconst {PLANS,BOOK}='+read('maps.json')+';const IMAGES={},FILES='+JSON.stringify(manifest)+';\n'+body+
- '\n;return {QL,Journey,QWild,Flight,Beast,QLand,QPts,QXY,QFerry,Zhuolu,get QGeo(){return QGeo}}})(Journey);\n';
+ const area='const Ridge=((World)=>{\nconst PLANS='+read('maps.json').trim()+';const IMAGES={},FILES='+JSON.stringify(manifest)+';\n'+body+
+ '\n;return {QL,Posts,QWild,Flight,Beast,QLand,QPts,QXY,QFerry,Zhuolu,get QGeo(){return QGeo}}})(Journey);\n';
  once(boot,area+boot);return src;
 };

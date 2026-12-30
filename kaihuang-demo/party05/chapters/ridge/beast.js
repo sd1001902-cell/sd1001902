@@ -1,5 +1,5 @@
 // 涿鹿之野。化身使用独立九帧图集，沿用原版移动边界、受击与死亡判定。
-// 任务系统管理形态解锁，形态不复制到存档，跨图时由 QL 调用 leave。
+// 进了涿鹿就能变，形态不复制到存档，跨图时由 QL 调用 leave。
 const Beast = (() => {
   const forms = {
     rhino:{name:'巨犀',move:'冲撞',sheet:'heroXiqu',height:[72,69,70,68,70,81,69,70,66],stride:[0,4,1,3,2,0],r:39,icon:'w_charge',length:190,sec:.36,leap:0, radius:54, dmg:315,stun:.60,cd:2.4},
@@ -65,15 +65,8 @@ const Beast = (() => {
       if(!valid(e)||!e.combat)e=null;
       if(!e)for(const u of g.units)if(valid(u)&&u.combat&&(!e||gap(u,p)<gap(e,p)))e=u;
     }
-    if(!e&&g.ridge.road){
-      const task=QL.active();
-      if(!task?.form||task.form!==form)leave();
-      return false
-    }
+    if(!e&&g.ridge.road){leave();return false}
     if(!e&&o&&!o.hold&&o.r>0&&p.hp>=p.hpMax*.85){
-      // 解谜点不让附近的闲怪把玩家带走。
-      const task=QL.active();
-      if(task?.kind==='power'&&gap(task,p)<=task.r)return true;
       for(const u of g.units)if(valid(u)&&!u.elite&&u.lv<=p.lv+2&&!(u.fieldBlocked>g.t)&&
         Math.hypot(u.x-o.ax,u.y-o.ay)<=o.r&&(!e||gap(u,p)<gap(e,p)))e=u;
     }
@@ -119,7 +112,7 @@ const Beast = (() => {
     }
     p.face=a;p.chase=null;
     nextSkill=g.t+f.cd;nextBasic=Math.max(nextBasic,g.t+f.sec+.06);
-    action={f,t:0,ux:Math.cos(a),uy:Math.sin(a),a,length,hits:new Set(),startX:p.x,startY:p.y};
+    action={f,t:0,ux:Math.cos(a),uy:Math.sin(a),a,length,hits:new Set()};
     sfx('rush',.72);
     burst(p.x,p.y,3,9,'gold',86,4,.29,42);
     return true;
@@ -154,8 +147,6 @@ const Beast = (() => {
     }
     sfx(kind==='ape'?'quake':'hit',.77);
     burst(p.x,p.y,4,kind==='ape'?23:11,'gold',132,4,.44,94);
-    // One task event per completed skill. A cancelled leap never awards progress.
-    Journey.power(kind,{x:a.startX,y:a.startY},a.hits);
   }
   // 每格 384 × 224。脚点统一为 (192,216)，倒数第二格为腾空姿势。
   // 形态切换页与场景共用原图；不改模型的横纵比例。
@@ -258,10 +249,9 @@ const Beast = (() => {
   function habitatFor(g){
     const id=g.ridge?.id;
     if(!id||!QPts[id])return null;
-    const main=QL.state?.main||0;
-    const open=id==='g01'&&main>=40||id==='g04'&&main>=24||id==='g11'&&main>=32||
-      id==='g15'&&main>=36||id==='g17'&&main>=39;
-    if(habitat?.game===g&&habitat.id===id&&habitat.open===open)return habitat;
+    // 兽群已经回来了，这几处一直有鹿来往。
+    const open=['g01','g04','g11','g15','g17'].includes(id);
+    if(habitat?.game===g&&habitat.id===id)return habitat;
     const rows=(QPts[id].wild||[]).slice();
     if(open&&(id==='g01'||id==='g04')){
       rows.push([262,165,'fuzhu',1,1],[212,179,'fuzhu',.68,1],[155,204,'lushu',.86,1]);
@@ -272,7 +262,7 @@ const Beast = (() => {
         boss:art==='xiqu'||art==='zhuyan',bird:art==='guanguan',phase:i*2.41};
     });
     const migrating=id==='g18'||id==='g16'||open&&['g01','g15','g17'].includes(id);
-    habitat={game:g,id,open,animals,migrating,time:0,left:QXY(id,35,202),right:QXY(id,829,202)};
+    habitat={game:g,id,animals,migrating,time:0,left:QXY(id,35,202),right:QXY(id,829,202)};
     return habitat;
   }
   function closest(a,group,accept){
@@ -312,27 +302,8 @@ const Beast = (() => {
       }
     }
     const threats=wolves.concat(animals.filter(a=>a.art==='mafu'));
-    const state=QL.state,parts=state.journey?.parts;
     for(const a of animals){
       const phase=a.phase,home=a.home,young=small(a);
-      // 剧情只接管指定的一只动物，不挪动玩家、任务点或别的兽群。
-      // 从存档恢复时直接读步骤，交付后下一帧恢复日常活动。
-      let guide=null,pace=106;
-      if(id==='s01'&&a.art==='heju'){
-        if(parts?.s09===1){guide=QXY(id,526,282);pace=172}
-        else if(state.track==='s09'&&!state.sides?.s09)guide=home;
-      }else if(id==='g02'&&a.art==='xianyang'&&young){
-        if(parts?.g01===1)guide=QXY(id,265,207);
-        else if(state.track==='g01'&&!state.sides?.g01)guide=home;
-      }else if(id==='g02'&&deer(a)&&young&&state.main===21&&parts?.m21===1){
-        guide=QXY(id,354,211);pace=81;
-      }
-      if(guide){
-        a.scare=0;
-        go(a,guide.x,guide.y,pace,dt);
-        if(gap(a,guide)<5)a.dir=p.x<a.x?-1:1;
-        continue;
-      }
       let tx=home.x+54*Math.sin(t*.65+phase),ty=home.y+39*Math.cos(t*.48+phase),speed=31;
       let lift=0;
       if(a.art==='mafu'){
@@ -418,7 +389,7 @@ const Beast = (() => {
     c.restore();
   }
   return {
-    enter,leave,press,tick,floor,body,button,lift,preview,drive,
+    forms,enter,leave,press,tick,floor,body,button,lift,preview,drive,
     // 动物和巨树按各自脚点排序，树下的母鹿和羊圈外的鹿群不会被树根切断。
     animals(g,out,vis){
       const h=habitatFor(g);

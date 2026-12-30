@@ -85,17 +85,14 @@ const Zhuolu=(()=>{
     for(const k of visibleSheets(x-905,y-525,x+905,y+525))jobs.push(get(k,op,true).task);
     if(!(await Promise.all(jobs)).every(Boolean))throw Error('涿鹿地块未载入')
   }
-  // 裂石落在原有石脊或深水占地上。大块被推走后，地表只留不挡路的碎石。
+  // 裂石早已推开，石脊边只留不挡路的碎石。
   function scree(c,l,t,r,b){
-    for(const [id,key,X,Y] of [['g04','m23',421,72],['g15','m35',406,77]]){
-      const p=QXY(id,X,Y),x=p.x*Z,y=p.y*T;
+    const [cx,cy,sw,sh,ax,ay,k]=sprites[9],w=69,h=w*sh/sw;
+    for(const a of [['g04',421,72],['g15',406,77]]){
+      const p=QXY(...a),x=p.x*Z,y=p.y*T;
       if(x<l-115||x>r+115||y<t-38||y>b+153)continue;
-      const cleared=Journey.has(key);
-      const [cx,cy,sw,sh,ax,ay,k]=sprites[cleared?9:3];
       const sheet=get(art[k],null,true);
-      if(!sheet.ok)continue;
-      const w=cleared?69:143,h=w*sh/sw;
-      c.drawImage(sheet.img,cx,cy,sw,sh,x-ax*w,y-ay*h,w,h);
+      if(sheet.ok)c.drawImage(sheet.img,cx,cy,sw,sh,x-ax*w,y-ay*h,w,h)
     }
   }
   // 湿滩留下两瓣蹄印，按原画的脚点缩放，和人物、寻路点共用同一个投影。
