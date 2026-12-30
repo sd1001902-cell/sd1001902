@@ -29,6 +29,10 @@ async function run(){
     const data=clone(phone.packed);change(data.chars[1]);assert.notEqual(phone.kcProgressText(data),base)
   }
   const rev=phone.packed.khRev;
+  // 据点进度、经验和换算标记也要跟着云走
+  for(const change of [c=>c.posts={v:1,south:{i:1,w:0,on:1,n:{camp1:3}}},c=>c.xp++,c=>c.khXpV=1]){
+    const data=clone(phone.packed);change(data.chars[1]);assert.notEqual(phone.kcProgressText(data),base)
+  }
   s.seconds+=45;phone.game.pine.saveIn=0;phone.game.pine.save();
   assert.equal(phone.game.pine.saveIn,45);assert.equal(phone.packed.khRev,rev,'站在原地不重复写盘');
   phone.beginRest();assert.equal(phone.khCityQuiet(2999),false);assert.equal(phone.khCityQuiet(3000),true);
