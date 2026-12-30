@@ -1,416 +1,97 @@
 {
-"title": "全面测试 post-lvl6,post-main-4",
-"shards": 13,
+"title": "全面测试 post-suite8",
+"shards": 5,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-lvl6_me": {
-"ref": "6485ad952b96fac96c3b07e5e7b9e3cbce58db75"
-},
-"post-main-4_me": {
+"post-suite8_me": {
 "ref": "6485ad952b96fac96c3b07e5e7b9e3cbce58db75"
 }
 },
 "tasks": [
 {
-"name": "post-lvl6__warrior_seal",
+"name": "post-suite8__all",
+"kind": "test",
+"ver": "post-suite8_me",
+"sec": 11000
+},
+{
+"name": "post-suite8__posts-ridge-trips_",
 "kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
+"ver": "post-suite8_me",
+"file": "posts-ridge-trips.cjs",
+"args": [
+"index.html"
+],
+"sec": 1500
+},
+{
+"name": "post-suite8__posts-beast_",
+"kind": "cmd",
+"ver": "post-suite8_me",
+"file": "posts-beast.cjs",
+"args": [
+"index.html"
+],
+"sec": 1500
+},
+{
+"name": "post-suite8__posts-ridge-ui_",
+"kind": "cmd",
+"ver": "post-suite8_me",
+"file": "posts-ridge-ui.cjs",
+"args": [
+"index.html"
+],
+"sec": 1500
+},
+{
+"name": "post-suite8__posts-qing_hunter-mage",
+"kind": "cmd",
+"ver": "post-suite8_me",
+"file": "posts-qing.cjs",
 "args": [
 "index.html",
-"warrior",
-"5019",
-"seal"
+"hunter,mage"
 ],
-"sec": 900
+"sec": 1500
 },
 {
-"name": "post-lvl6__warrior_star",
+"name": "post-suite8__posts-south_deep_mage",
 "kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
+"ver": "post-suite8_me",
+"file": "posts-south.cjs",
 "args": [
 "index.html",
-"warrior",
-"5019",
-"star"
+"deep",
+"mage"
 ],
-"sec": 900
+"sec": 1500
 },
 {
-"name": "post-lvl6__hunter_seal",
+"name": "post-suite8__posts-south_deep_priest",
 "kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
+"ver": "post-suite8_me",
+"file": "posts-south.cjs",
 "args": [
 "index.html",
-"hunter",
-"5019",
-"seal"
+"deep",
+"priest"
 ],
-"sec": 900
+"sec": 1500
 },
 {
-"name": "post-lvl6__hunter_star",
+"name": "post-suite8__posts-south_deep_warrior",
 "kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
+"ver": "post-suite8_me",
+"file": "posts-south.cjs",
 "args": [
 "index.html",
-"hunter",
-"5019",
-"star"
+"deep",
+"warrior"
 ],
-"sec": 900
-},
-{
-"name": "post-lvl6__mage_seal",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"mage",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl6__mage_star",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"mage",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl6__paladin_seal",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"paladin",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl6__paladin_star",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"paladin",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl6__rogue_seal",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"rogue",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl6__rogue_star",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"rogue",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl6__priest_seal",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"priest",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl6__priest_star",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"priest",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-lvl6__warlock_seal",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"warlock",
-"5019",
-"seal"
-],
-"sec": 900
-},
-{
-"name": "post-lvl6__warlock_star",
-"kind": "cmd",
-"ver": "post-lvl6_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"warlock",
-"5019",
-"star"
-],
-"sec": 900
-},
-{
-"name": "post-main-4__s844_seal",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/south_s.py",
-"args": [
-"844",
-"390",
-"seal"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__s844_star",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/south_s.py",
-"args": [
-"844",
-"390",
-"star"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__s844_w1",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/south_s.py",
-"args": [
-"844",
-"390",
-"w1"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__s844_w2",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/south_s.py",
-"args": [
-"844",
-"390",
-"w2"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__s568_seal",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/south_s.py",
-"args": [
-"568",
-"320",
-"seal"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__s568_w1",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/south_s.py",
-"args": [
-"568",
-"320",
-"w1"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__s1180_seal",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/south_s.py",
-"args": [
-"1180",
-"820",
-"seal"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__q844",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/qing_s.py",
-"args": [
-"844",
-"390"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__z844_0",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/zhuolu_s.py",
-"args": [
-"844",
-"0"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__z844_1",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/zhuolu_s.py",
-"args": [
-"844",
-"1"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__z844_2",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/zhuolu_s.py",
-"args": [
-"844",
-"2"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__z844_3",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/zhuolu_s.py",
-"args": [
-"844",
-"3"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__z844_4",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/zhuolu_s.py",
-"args": [
-"844",
-"4"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__y844",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/youshan_s.py",
-"args": [
-"p",
-"npc,job"
-],
-"sec": 300,
-"env": {
-"KH_JOB": "post-main-4"
-}
-},
-{
-"name": "post-main-4__y844p",
-"kind": "py",
-"ver": "post-main-4_me",
-"file": "post-main-4/youshan_s.py",
-"args": [
-"p",
-"walk,page"
-],
-"sec": 150,
-"env": {
-"KH_JOB": "post-main-4"
-}
+"sec": 1500
 }
 ]
 }
