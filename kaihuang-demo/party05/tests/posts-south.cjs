@@ -7,6 +7,10 @@ const what=process.argv[3]||'all',cls=process.argv[4]||'warrior';
 /* 坐标核对：人、怪窝、采集点、精英都要走得到、看得见、不挤在一起。 */
 function map(){
   const seen=new Set(),rows=[];
+  boot();SND_ON=false;popup=()=>{};
+  const cache={},nodes=z=>cache[z]??=(()=>{
+    const c=newChar(z==='peach'?'star':'seal',z==='peach'?FAC.star.races[0]:FAC.seal.races[0],'warrior','采');c.lv=10;assert(addChar(c));CH=c;South.enter(z);
+    const d=G.pine,out=khEco.nodes(G).filter(n=>n.skill!=='skin').map(n=>({x:n.x/d.K,y:n.y/d.KY}));South.leave();G=null;return out})();
   for(const fac of ['seal','star']){
     const ch=newChar(fac,FAC[fac].races[0],'warrior','甲');
     for(const P of KhPosts.chain('south',ch)){
@@ -27,6 +31,8 @@ function map(){
           for(const q of j.packs)ok(at(q),j.id,4);
           const gap=Math.min(...j.packs.flatMap((a,i)=>j.packs.slice(i+1).map(b=>Math.hypot(a[0]-b[0],a[1]-b[1]))));
           const near=Math.min(...j.packs.map(q=>dDist(at(q),npc)));
+          const calm=Math.min(...nodes(z).flatMap(n=>j.packs.map(q=>dDist(at(q),n))));
+          assert(calm>=36,j.id+' 怪窝压着钓鱼采矿的地方 '+calm);
           assert(gap>=25&&near>=95,j.id+' 太挤或离人太近 '+gap+' '+near);
           rows.push([P.name,j.t,j.packs.length+' 只','间距 '+Math.round(gap),'离人 '+Math.round(near)])
         }

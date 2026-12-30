@@ -88,7 +88,7 @@ async function suite(){
   assert(await Journey.warp('pine'));khSetMode(0);
   const pine=G,p=G.player,oldBag=JSON.stringify(ch.bag),oldGold=ch.gold;
   const ore=node();list=[ore,{...ore,x:ore.x+90000},node('skin'),node('mine',9)];
-  const initial=HUD.ctxOn;
+  const initial=HUD.ctxOn??={s:'和海因说话',fn(){}};
   draw();assert.equal(drawn.length,1);assert.equal(HUD.ctxOn,initial);
   assert.equal(drawn[0][2],screen(ore)[0]);assert.equal(drawn[0][3],screen(ore)[1]);
   const originalRng=G.rnd;

@@ -14,7 +14,7 @@ sandbox(function check({canvas,brush,digest}){
   for(const zone of ['bell','sun']){
     const roster=Capital.locals(zone),teachers=Capital.tutors(zone);
     assert.equal(roster.length,10);assert.equal(teachers.length,10);
-    const d={zone,K:2.2,KY:2.2/KY,p:{x:0,y:0},nativeArt:{ready:true,people:[],props:[]},t:1};
+    const d={zone,K:2.2,KY:2.2/KY,p:{x:0,y:0},nativeArt:{ready:true,people:[],props:[]},t:1,quest:{marks:noop}};
     const g={kind:'field',pine:d,units:[],player:{alive:false},rnd:random};
     for(const n of [...roster,...teachers]){
       const a=d.nativeArt,source=JSON.stringify(n);
