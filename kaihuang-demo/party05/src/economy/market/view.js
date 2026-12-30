@@ -25,9 +25,11 @@
     const d=new Date(t),pad=x=>String(x).padStart(2,'0');
     return (date?(d.getMonth()+1)+'月'+d.getDate()+'日 ':'')+pad(d.getHours())+':'+pad(d.getMinutes());
   }
-  function ledger(log){
+  function ledger(log,gear){
+    const records=[...log,...gear.map(r=>({...r,gear:true}))].sort((a,b)=>b.at-a.at);
     const kinds={out:'被超价',sold:'售出',buy:'一口价购入',won:'拍得',cancel:'已撤回',expire:'流拍退回',relist:'流拍后重新上架'};
-    return '<div class="scroll mkLedger">'+(log.map(r=>{
+    return '<div class="scroll mkLedger">'+(records.map(r=>{
+      if(r.gear)return gearRecord(r);
       let money='商品已退回';
       if(r.kind==='relist')money='原物转新单';
       else if(r.kind==='sold')money='实收 '+num(r.amount-fee(r.amount))+' 金 · 手续费 '+num(fee(r.amount))+' 金';
@@ -41,7 +43,7 @@
   function open(back,opts={}){
     const ch=CH,scene=G;
     if(!ch||typeof back!=='function')return;
-    popup('','<style>'+style+'</style><section id="khMarket"></section>',[]);
+    popup('','<style>'+style+khMarketArtCSS+khGearDisplayCSS+'</style><section id="khMarket" class="khGE"></section>',[]);
     const root=$('#khMarket');
     let target=good(opts.mat)?goods[opts.mat]:null;
     let tab=opts.sell?'sell':'browse',selected=opts.sell?target?.id:null,notice='',ready=false;
@@ -51,11 +53,12 @@
       jobs[key]=i.jobName||skills[key]||i.job;
       if(kindOf(i)==='raw')raw[key]=skills[key]
     }
-    const blank=()=>({skill:'',job:'',tier:'',legacy:'',sort:'',text:''});
-    let query=blank(),word='',composing=false;
+    const blank=()=>({skill:'',job:'',tier:'',legacy:'',sort:'',text:'',slot:'',grade:''});
+    let query=blank(),word='',composing=false,gearReady=false,gearError='';
+    if(opts.gear&&gearService())query.skill='gear';
     const active=()=>CH===ch&&G===scene&&SCREEN==='pop'&&root.isConnected&&$('#khMarket')===root;
     const button=(key,title,main=false,disabled=false)=>'<button type="button" class="'+(main?'big':'btn')+'" data-act="'+key+'"'+(disabled?' disabled':'')+'>'+title+'</button>';
-    const money=x=>'<span class="gold">'+num(x)+' 金</span>';
+    const money=gearGold;
     const field=(key,label,value)=>'<label>'+label+'<input data-field="'+key+'" inputmode="numeric" maxlength="6" value="'+value+'"></label>';
     const input=k=>root.querySelector('[data-field="'+k+'"]');
     const read=k=>/^[0-9]{1,6}$/.test(input(k).value)?Number(input(k).value):0;
@@ -67,14 +70,20 @@
       if(target)return '<div class="mkFilters mkLine"><b>'+titleOf(target)+'</b>'+button('clear','全部商品')+'</div>';
       // 保留按矿石、鱼获等直接查原料的快捷项，选中后展开为两个可分别修改的条件。
       const shortcuts='<optgroup label="原材料直达">'+Object.entries(raw).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</optgroup>';
-      return '<div class="mkFilters"><div class="mkTools"><div class="mkSearch">'+
+      const types={'':'全部',...(gearService()?{gear:'装备'}:{}),raw:'原料',part:'半成品',made:'成品',...(plans.length?{plan:'图纸'}:{})};
+      const kinds='<div class="mkKinds">'+Object.entries(types).map(([k,v])=>
+        '<button type="button" data-kind="'+k+'" aria-pressed="'+(k===query.skill)+'">'+v+'</button>').join('')+
+        '<label class="mkJump">▾'+filter('skill','商品类型与原料直达',types,shortcuts)+'</label></div>';
+      const extra=query.skill==='gear'?filter('slot','装备部位',{'':'全部部位',...SLOT_N})+
+        filter('grade','装备品质',{'':'全部品质',...QN}):filter('job','职业或原料分类',{'':'全部分类',...jobs})+
+        filter('tier','品阶',{'':'全部品阶',1:'初级',2:'中级',3:'高级',4:'特级'})+
+        (hasOld?filter('legacy','新旧物品',{'':'新旧不限',old:'旧物',new:'非旧物'}):'');
+      return kinds+'<div class="mkFilters"><div class="mkTools"><div class="mkSearch">'+
         '<input id="mkQuery" type="text" aria-label="搜索商品名称" placeholder="搜索商品名称" autocomplete="off" enterkeyhint="search" maxlength="48">'+
         '<button type="button" data-act="erase" aria-label="清空关键词">×</button></div>'+
-        (tab==='browse'?filter('sort','排序',{'':'即将结束',unit:'一口单价低',bid:'竞价总价低'}):'')+
+        (tab==='browse'?filter('sort','排序',{'':'即将结束',unit:'一口单价低',...(query.skill==='gear'?{}:{bid:'竞价总价低'})}):'')+
         button('clear','重置')+'</div><div class="mkTools">'+
-        filter('skill','商品类型',{'':'全部类型',raw:'原材料',part:'半成品',made:'成品',...(plans.length?{plan:'图纸'}:{})},shortcuts)+
-        filter('job','职业或原料分类',{'':'全部分类',...jobs})+filter('tier','品阶',{'':'全部品阶',1:'初级',2:'中级',3:'高级',4:'特级'})+
-        (hasOld?filter('legacy','新旧物品',{'':'新旧不限',old:'旧物',new:'非旧物'}):'')+'</div></div>';
+        extra+'</div></div>';
     }
     const due=(o,t)=>canRelist(o,t)?'<span class="mkAgain">流拍 · 可重新上架</span>':o.from+LIFE<=t?'待入包':'余 '+Math.ceil((o.from+LIFE-t)/60000)+' 分';
     function lot(o,t){
@@ -124,6 +133,11 @@
     function update(a){
       if(!active())return;
       const result=trade(ch,a);
+      // 同一入口只在初开和手动刷新时结算两类行情。切分类和搜索只读。
+      if(!a&&result.ok&&gearService()){
+        const status=gearTrade(ch);
+        gearReady=status.ok;gearError=status.error||'';
+      }
       ready=result.ok;
       if(!result.ok){
         notice=result.error;
@@ -141,6 +155,16 @@
       draw();
     }
 
+    function chooseKind(value){
+      const rawKey=Object.hasOwn(raw,value);
+      if(rawKey||query.skill==='gear'||value==='gear'||value===''){
+        query={...blank(),sort:query.sort,text:query.text}
+      }
+      query.skill=rawKey?'raw':value;
+      if(value==='gear'&&query.sort==='bid')query.sort='unit';
+      if(rawKey)query.job=value;
+      narrow()
+    }
     function narrow(typing=false){
       selected=null;notice='';draw(typing)
     }
@@ -152,33 +176,42 @@
       let rows=[];
       if(tab==='sell')rows=items.filter(i=>quantity(d,i.id)).map(i=>({id:i.id,mat:i.id,qty:quantity(d,i.id)}));
       if(tab==='mine')rows=mine;
-      if(tab==='browse')rows=orders.filter(o=>o.seller&&o.from+LIFE>t).sort((a,b)=>
-        sort==='unit'?a.buy/a.qty-b.buy/b.qty:sort==='bid'?price(quote(a,t))-price(quote(b,t)):a.from-b.from);
+      if(tab==='browse')rows=orders.filter(o=>o.seller&&o.from+LIFE>t);
       if(tab==='browse'||tab==='sell')rows=rows.filter(o=>target?o.mat===target.id:matches(goods[o.mat],query));
+      const gm=gearReady?ch.khGearMarket:null,gearSeq=gm?.seq;
+      if(gm&&!target)rows=rows.concat(gearRows(ch,tab,query,gearService()));
+      if(tab==='browse'){
+        const bidPrice=o=>o.gear?o.price:price(quote(o,t));
+        rows.sort((a,b)=>sort==='unit'?a.buy/a.qty-b.buy/b.qty:sort==='bid'?bidPrice(a)-bidPrice(b):a.from-b.from)
+      }
       const o=rows.find(x=>x.id===selected)||rows[0];
       selected=o?.id;
-      const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+mine.length,log:'记录'};
+      const tabs={browse:'逛市',sell:'出售',mine:'我的挂单 '+(mine.length+(gm?.orders.length||0)),log:'记录'};
       const empty=tab==='mine'?'暂无寄售或领先的竞拍':tab==='sell'?'暂时没有可出售的商品。':'暂无在售商品，稍后再来看看。';
       const filtered=tab!=='mine'&&(query.text||query.skill||query.job||query.tier||query.legacy);
-      const message=filtered?'没有匹配的商品，试试更换关键词或重置筛选。':empty;
-      const lots=rows.map((r,i)=>'<button class="mkLine mkLot" data-lot="'+i+'" aria-pressed="'+(o===r)+'">'+icon(r.mat)+lot(r,t)+'</button>').join('')||
+      const message=query.skill==='gear'&&!query.text&&!query.slot&&!query.grade?
+        gearError||(tab==='sell'?'背包里没有可寄售的未绑定装备':'本批装备已售罄，请稍后再来'):filtered?'没有匹配的商品，试试更换关键词或重置筛选。':empty;
+      const lots=rows.map((r,i)=>'<button class="mkLine mkLot" data-lot="'+i+'" '+(r.gear?'data-piece="1" ':'')+'aria-pressed="'+(o===r)+'">'+
+        (r.gear?gearLine(r,tab,gm.at):icon(r.mat)+lot(r,t))+'</button>').join('')||
         '<div class="mkEmpty">'+message+'</div>';
-      const side=o?detail(o,t):'<p class="mkEmpty">'+(filtered?'更改条件后再选择商品':'每 15 分钟到货一批<br>离线期间也会成交')+'</p>';
-      const tips={browse:'整组计价 · 每 15 分钟补货 · 刷新查看最新报价，离线也可成交',sell:'每组 1–99 件 · 成交收 5% 手续费，向上取整，卖家至少得 1 金',
-        mine:'寄售、竞拍各限 8 单 · 结算后自动入账，明细见记录',log:'保留最近 48 笔成交、退回与撤单记录'};
-      const hint=notice||clock||tips[tab];
+      const guidance=tab==='mine'?'出售后可在这里管理挂单<br>也可查看领先的竞拍':
+        filtered?'更改条件后再选择商品':tab==='sell'?'绑定装备不可寄售':'生活物品每 15 分钟补货<br>装备每 30 分钟补货';
+      const side=o?.gear?gearDetail(ch,o,tab,gm.at):o?detail(o,t):'<p class="mkEmpty">'+guidance+'</p>';
+      const tips={browse:'生活物品整组竞拍 · 装备一口价 · 刷新查看最新行情',sell:'每组 1–99 件 · 成交收 5% 手续费，向上取整，卖家至少得 1 金',
+        mine:'寄售、竞拍各限 8 单 · 结算后自动入账，明细见记录',log:'按时间查看装备与生活物品的成交、退回与撤单'};
+      const hint=notice||clock||gearError||(o?.gear||query.skill==='gear'?'装备按件一口价 · 寄售 30 分钟 · 成交收 5% · 流拍原物退回':tips[tab]);
       // 输入时保留正在组词的节点、光标和软键盘。商品与操作区整体换新，旧确认不可复用。
       if(typing){
         const list=root.querySelector('#mkRows'),aside=root.querySelector('aside'),footer=root.querySelector('footer');
         list.innerHTML=lots;aside.innerHTML=side;list.scrollTop=aside.scrollTop=0;
         footer.textContent=hint;footer.classList.toggle('mkNotice',!!clock)
       }else{
-        let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3>'+(gearService()?button('equipment','装备'):'<small class="mkTag">本档模拟玩家</small>')+'<span class="mkRight">可用 '+money(ch.gold)+
-          (held?'　冻结 '+money(held):'')+'</span>'+button('back','返回')+'</header><nav>'+
+        let html='<header><h3>'+khMenuArt.icon('auction')+'拍卖行</h3><span class="mkRight">可用 '+money(ch.gold)+
+          (held?'　冻结 '+money(held):'')+'</span>'+button('back','关闭')+'</header><nav>'+
           Object.entries(tabs).map(([k,v])=>'<button class="tab'+(k===tab?' on':'')+'" data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+khMenuArt.icon(k==='log'?'book':k)+v+'</button>').join('')+
           '<small class="mkRight">'+(clock?'计时暂停':ready?stamp(t)+' 行情':'')+'</small>'+button('refresh','刷新')+'</nav>';
         if(!ready)html+='<div class="mkEmpty">暂时无法读取行情，请刷新重试。</div>';
-        else if(tab==='log')html+=ledger(m.log);
+        else if(tab==='log')html+=ledger(m.log,gm?.log||[]);
         else html+='<section class="mkBody"><div class="mkList">'+(tab==='mine'?'':filters())+'<div class="scroll" id="mkRows">'+
           lots+'</div></div><aside class="scroll">'+side+'</aside></section>';
         html+='<footer role="status" class="'+(notice||clock?'mkNotice':'')+'">'+hint+'</footer>';
@@ -200,12 +233,20 @@
         search.oninput=e=>{if(!composing&&!e.isComposing&&word!==search.value)submit()};
         search.onkeydown=e=>{if(e.key==='Enter'&&!composing&&!e.isComposing){e.preventDefault();search.blur()}};
       }
+      paintIcons(root);
       const art=khEco.get('art');
       for(const cv of root.querySelectorAll('canvas[data-mat]'))art?.icon?.(cv.getContext('2d'),cv.dataset.mat,34,34,60);
       const list=root.querySelector('#mkRows'),row=list?.querySelector('[aria-pressed=true]');
       if(row&&row.offsetTop+row.offsetHeight>list.offsetTop+list.clientHeight)list.scrollTop=row.offsetTop-list.offsetTop;
       const again=canRelist(o,t);
-      if(ready&&o&&(tab==='sell'||again)){
+      if(o?.gear&&tab==='sell'){
+        const ask=input('price'),go=root.querySelector('[data-act=piece]');
+        ask.oninput=()=>{
+          const n=read('price');go.disabled=!n;
+          root.querySelector('#khGearNet').textContent=n?'手续费 '+num(fee(n))+' 金，实收 '+num(n-fee(n))+' 金':'请输入有效售价'
+        };
+        ask.oninput()
+      }else if(ready&&o&&!o.gear&&(tab==='sell'||again)){
         const estimate=()=>{
           const lo=read('start'),hi=read('buy'),n=again?o.qty:read('qty'),ok=int(n,1,Math.min(o.qty,MAX_QTY))&&int(lo,1,hi-1)&&hi<=MAX_PRICE;
           root.querySelector('#mkEstimate').textContent=ok?'成交实收 '+num(lo-fee(lo))+' – '+num(hi-fee(hi))+' 金':'请核对数量，一口价须高于起拍价';
@@ -226,22 +267,24 @@
       for(const select of root.querySelectorAll('[data-filter]'))select.onchange=()=>{
         if(!active()||!select.isConnected)return;
         const k=select.dataset.filter;
-        if(k==='skill'&&Object.hasOwn(raw,select.value)){query.skill='raw';query.job=select.value}
-        else query[k]=select.value;
+        if(k==='skill')return chooseKind(select.value);
+        query[k]=select.value;
         narrow();
       };
       for(const b of root.querySelectorAll('button'))b.onclick=()=>{
         if(!active()||!b.isConnected)return;
         const {act,lot,tab:next}=b.dataset;
         if(act==='back')return back();
-        if(act==='equipment')return openGear(()=>open(back));
+        if(b.dataset.kind!==undefined)return chooseKind(b.dataset.kind);
         if(act==='refresh')return update();
         if(act==='erase'){word=query.text=search.value='';composing=false;narrow(true);search.focus();return}
         if(act==='clear'||next){
+          const keepGear=next&&query.skill==='gear'&&(next==='sell'||next==='browse');
           if(next)tab=next;
           const order=query.sort;
           target=null;word='';query=blank();
           if(next)query.sort=order;
+          if(keepGear)query.skill='gear';
           return narrow()
         }
         if(composing)return;
@@ -251,6 +294,18 @@
           return;
         }
         if(!ready||!o)return;
+        if(o.gear){
+          if(act!=='piece'||!gm)return;
+          const kind=tab==='sell'?'sell':tab==='mine'?'cancel':'buy';
+          if(kind==='buy'&&!b.dataset.confirm){
+            b.dataset.confirm='1';b.textContent='确认付 '+num(o.price)+' 金';return
+          }
+          const result=gearTrade(ch,{kind,uid:o.id,seq:gearSeq,price:kind==='sell'?read('price'):0});
+          notice=result.ok?{sell:'已上架，装备由拍卖行暂存',buy:'已买入背包',cancel:'装备已退回'}[kind]:result.error;
+          if(result.ok&&kind==='sell'){tab='mine';query=blank();word='';selected=o.id}
+          else if(result.ok)selected=null;
+          return draw()
+        }
         if(act==='relist'&&again)return update({kind:act,seq:m.seq,id:o.id,mat:o.mat,qty:o.qty,start:read('start'),buy:read('buy')});
         if(act==='sell')return update({kind:act,seq:m.seq,mat:o.mat,qty:read('qty'),start:read('start'),buy:read('buy')});
         // 确认只跟随本行。成交后即使连点，下一件也必须重新核价。
