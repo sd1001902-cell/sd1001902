@@ -1,6 +1,6 @@
 {
-"title": "全面测试 mobs-b5a,level3-md",
-"shards": 3,
+"title": "全面测试 text-e3,code-flt,pvp-w3,field3-d1,feel-h1",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,183 +8,184 @@
 },
 "tasks": [
 {
-"name": "mobs-b5a__badger",
+"name": "text-e3__trackshot",
 "kind": "py",
-"file": "mobs-b5a/boss.py",
+"file": "text-e3/te.py",
 "args": [
-"ruins",
-"badger",
-"0",
-"105"
+"trackshot"
 ],
-"sec": 100,
+"sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-b5a"
+"KH_JOB": "text-e3"
 }
 },
 {
-"name": "mobs-b5a__tusk",
+"name": "text-e3__bubble",
 "kind": "py",
-"file": "mobs-b5a/boss.py",
+"file": "text-e3/te.py",
 "args": [
-"ruins",
-"tusk",
-"0",
-"105"
+"bubble"
 ],
-"sec": 100,
+"sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-b5a"
+"KH_JOB": "text-e3"
 }
 },
 {
-"name": "mobs-b5a__golem",
+"name": "code-flt__fault",
 "kind": "py",
-"file": "mobs-b5a/boss.py",
+"file": "code-flt/tour3.py",
 "args": [
-"ruins",
-"golem",
-"0",
-"105"
+"fault"
 ],
-"sec": 100,
+"sec": 160,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-b5a"
+"KH_JOB": "code-flt"
 }
 },
 {
-"name": "mobs-b5a__bifang",
+"name": "pvp-w3__scene",
 "kind": "py",
-"file": "mobs-b5a/boss.py",
+"file": "pvp-w3/w3.py",
 "args": [
-"xiong",
-"bifang",
-"0",
-"105"
+"scene"
 ],
-"sec": 100,
+"sec": 110,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-b5a"
+"KH_JOB": "pvp-w3"
 }
 },
 {
-"name": "mobs-b5a__qinpi",
+"name": "pvp-w3__starcity",
 "kind": "py",
-"file": "mobs-b5a/boss.py",
+"file": "pvp-w3/w3.py",
 "args": [
-"xiong",
-"qinpi",
-"0",
-"105"
+"starcity"
 ],
-"sec": 100,
+"sec": 45,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-b5a"
+"KH_JOB": "pvp-w3"
 }
 },
 {
-"name": "mobs-b5a__jiuying",
+"name": "pvp-w3__rotate",
 "kind": "py",
-"file": "mobs-b5a/boss.py",
+"file": "pvp-w3/w3.py",
 "args": [
-"xiong",
-"jiuying",
-"0",
-"105"
+"rotate"
 ],
-"sec": 100,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-b5a"
+"KH_JOB": "pvp-w3"
 }
 },
 {
-"name": "mobs-b5a__gudiao",
+"name": "pvp-w3__water",
 "kind": "py",
-"file": "mobs-b5a/boss.py",
+"file": "pvp-w3/w3.py",
 "args": [
-"xuangong",
-"gudiao",
-"0",
-"105"
+"water"
 ],
-"sec": 100,
+"sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-b5a"
+"KH_JOB": "pvp-w3"
 }
 },
 {
-"name": "mobs-b5a__jiuweihu",
+"name": "pvp-w3__perf",
 "kind": "py",
-"file": "mobs-b5a/boss.py",
+"file": "pvp-w3/w3.py",
 "args": [
-"xuangong",
-"jiuweihu",
-"0",
-"105"
+"perf"
 ],
-"sec": 100,
+"sec": 150,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-b5a"
+"KH_JOB": "pvp-w3"
 }
 },
 {
-"name": "level3-md__m-seal-warrior0",
+"name": "pvp-w3__afk",
 "kind": "py",
-"file": "level3-md/n.py",
+"file": "pvp-w3/w3.py",
 "args": [
-"{\"cls\": \"warrior\", \"fac\": \"seal\", \"tree\": 0, \"seed\": 6445, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+"afk"
 ],
-"sec": 200,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "level3-md"
+"KH_JOB": "pvp-w3"
 }
 },
 {
-"name": "level3-md__m-star-paladin1",
+"name": "field3-d1__solid",
 "kind": "py",
-"file": "level3-md/n.py",
+"file": "field3-d1/chk4.py",
 "args": [
-"{\"cls\": \"paladin\", \"fac\": \"star\", \"tree\": 1, \"seed\": 6482, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+"solid"
 ],
-"sec": 200,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "level3-md"
+"KH_JOB": "field3-d1"
 }
 },
 {
-"name": "level3-md__m-star-priest1",
+"name": "field3-d1__yards",
 "kind": "py",
-"file": "level3-md/n.py",
+"file": "field3-d1/chk4.py",
 "args": [
-"{\"cls\": \"priest\", \"fac\": \"star\", \"tree\": 1, \"seed\": 6519, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+"yards"
 ],
-"sec": 200,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "level3-md"
+"KH_JOB": "field3-d1"
 }
 },
 {
-"name": "level3-md__m-seal-mage1",
+"name": "field3-d1__wkenter",
 "kind": "py",
-"file": "level3-md/n.py",
+"file": "field3-d1/chk4.py",
 "args": [
-"{\"cls\": \"mage\", \"fac\": \"seal\", \"tree\": 1, \"seed\": 6556, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
+"wkenter"
 ],
-"sec": 200,
+"sec": 50,
+"webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "level3-md"
+"KH_JOB": "field3-d1"
+}
+},
+{
+"name": "field3-d1__upslow",
+"kind": "py",
+"file": "field3-d1/chk4.py",
+"args": [
+"upslow"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-d1"
+}
+},
+{
+"name": "feel-h1__hit",
+"kind": "py",
+"file": "feel-h1/hit.py",
+"args": [],
+"sec": 110,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-h1"
 }
 }
 ]
