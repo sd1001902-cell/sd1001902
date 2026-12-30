@@ -1,11 +1,11 @@
 'use strict';
-// node tests/hit-number-test.cjs [index.html]。伤害跳字全职业一套规矩：术士的咒、生魂、异兽、号令和别人的普通一击比，字体、字号、颜色、合并都一样。
+// node tests/hit-number-test.cjs [index.html]。伤害跳字全职业一套规矩：术士的咒、生魂、异兽、号令和别人的普通一击比，字体、字号、合并都一样，只有颜色不同：咒和生魂紫，异兽绿，亲手打的白。
 const {readFileSync}=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const file=process.argv[2]||'index.html';
 const raw=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(raw,'找不到 05 版程序');
 function run(){
-  const {ok,equal:eq,deepEqual:same}=assert,WHITE='#f4efe4',GOLD='#ffd766',GREEN='#a4ff56';
+  const {ok,equal:eq,deepEqual:same}=assert,WHITE='#f4efe4',GOLD='#ffd766',GREEN='#a4ff56',PURPLE='#cda2ff',BEAST='#8fe581';
   LW=844;LH=390;PXS=1;CSSW=LW;CSSH=LH;SCREEN='play';SND_ON=false;
   function stage(cls,ti){
     CH=newChar('seal','human',cls,'木桩');CH.lv=40;khTalTop(CH,ti);SAVE.chars=[CH];SAVE.cur=0;
@@ -39,8 +39,9 @@ function run(){
     for(const e of all){
       const {wl,...plain}=e;if(wl==='wl_husk')delete plain.khTint;
       const a=show(g,e),b=show(g,plain);
-      same(a,b,(wl||'直接伤害')+' 的跳字和别的职业不一样');
-      eq(a.length,1);eq(a[0].type,e.crit?'crit':'hit');eq(a[0].col,e.crit?GOLD:WHITE);ok(a[0].size>=(e.crit?19:14));
+      eq(a.length,1);eq(a[0].type,e.crit?'crit':'hit');ok(a[0].size>=(e.crit?19:14));
+      eq(a[0].col,wl?wl.startsWith('wl_')?PURPLE:BEAST:e.crit?GOLD:WHITE,(wl||'直接伤害')+' 的颜色');
+      const bare=v=>v.map(({col,poison,...x})=>x);same(bare(a),bare(b),(wl||'直接伤害')+' 的跳字和别的职业不一样');
       seen[(wl||'direct')+(e.t===p.target?'':'旁边')+(e.crit?'暴击':'')]=1;
     }
     // 三咒、生魂同一刻跳的并成一个数；过了 0.14 秒就另起一个。旁边的怪也一样
@@ -48,7 +49,9 @@ function run(){
       fxReset();const hit=(v,wl,crit)=>({k:'dmg',s:p.id,t:t.id,v,abs:0,crit:!!crit,wl});
       g.ev=[hit(100,'wl_rot'),hit(45,'wl_husk'),hit(80,'wl_soul')];drainEvents(g);same(FX.texts.map(f=>f.s),['225']);
       FX.texts[0].t=.13;g.ev=[hit(10,'wl_pain')];drainEvents(g);same(FX.texts.map(f=>f.s),['235']);
-      FX.texts[0].t=.15;g.ev=[hit(10,'wl_pain'),hit(300,'wl_pain',1)];drainEvents(g);same(FX.texts.map(f=>f.s),['235','10','300']);g.ev=[];
+      FX.texts[0].t=.15;g.ev=[hit(10,'wl_pain'),hit(300,'wl_pain',1)];drainEvents(g);same(FX.texts.map(f=>f.s),['235','10','300']);
+      // 亲手打的和咒同一刻到，各写各的，不并成一个
+      fxReset();g.ev=[hit(100,'wl_rot'),hit(50,'')];drainEvents(g);same(FX.texts.map(f=>[f.s,f.col]),[['100',PURPLE],['50',WHITE]]);g.ev=[];
     }
   }
   for(const k of ['wl_rot','wl_pain','wl_soul','wl_husk','wl_rot旁边','wl_soul旁边','wl_pain暴击','wl_pain旁边暴击','qi','zheng','bi','bi旁边','order:qi','order:zheng','order:bi','order:bi旁边'])ok(seen[k],'没打出 '+k+'：'+Object.keys(seen).join(' '));
@@ -57,7 +60,7 @@ function run(){
   // 别的职业还是原来的规矩：猎人契兽是白字，流血白字，刺客的毒是绿字
   {const {g,p,foes}=stage('hunter',0),t=foes[0];g.ev.length=0;g.rnd=()=>.99;dealDmg(g,p,t,60,{raw:1,khFrom:'pet'});const e=g.ev.find(e=>e.k==='dmg');ok(!e.wl);eq(show(g,e)[0].col,WHITE)}
   {const {g,p,foes}=stage('rogue',1),t=foes[0];g.ev.length=0;g.rnd=()=>.99;dealDmg(g,p,t,60,{raw:1,khPoison:1,khPeriodic:'poison'});const e=g.ev.find(e=>e.k==='dmg');eq(show(g,e)[0].col,GREEN)}
-  console.log('跳字专项通过：术士两系 '+Object.keys(seen).length+' 种伤害和别的职业同字号、同颜色、同合并。');
+  console.log('跳字专项通过：术士两系 '+Object.keys(seen).length+' 种伤害和别的职业同字号、同合并，咒紫、兽绿、亲手打的白。');
 }
 vm.runInNewContext(require('./field-fixture.cjs')(raw).replace('/* party05-end */',()=>';('+run.toString()+')();'),{
   assert,console,document:{head:{insertAdjacentHTML(){}},querySelectorAll(){return []},querySelector(){return null}},

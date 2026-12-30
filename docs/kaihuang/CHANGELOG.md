@@ -4,6 +4,8 @@
 
 新增 `chapters/posts/`，删除四章旧主线、支线与答题的数据和指引，以及只查这些内容的测试。`xpNeed` 减半，存档加 `khXpV`。五人本接入 `src/trails/`，删除旧图与两倍速赶路。`khNumber` 收回术士专用的两种跳字。`khMountAvailable` 放开青岚泽。野外小怪身体按动作帧缓存，改怪的画稿后要重跑 `tests/beast-frames-test.cjs --write`。
 
+掷点窗重做，样式从脚本搬到 `src/styles/loot.css`。
+
 新增测试：`posts-rules`、`posts-walk`、`posts-city`、`posts-gate`、`bite-back`、`run-speed`、`world-journey`。
 
 ## 2026-12-30 · 全游戏小窗换新样子

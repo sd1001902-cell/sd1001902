@@ -285,7 +285,7 @@ function khGuildGivePanel(q,r,panel,back,next){
   const choices=khGuildChoices(CH,r), it=ITEM[r.id];
   if(!choices.length){toast('已没有能提升的在场会员');back();return}
   const rows=choices.map(({v},i)=>'<div class="khl-sell">'+cvs('data-it="'+(v.old||it.id)+'"',33)+'<div><b>'+esc(v.p.n)+'</b>　'+ROLE_N[v.role]+'　'+SLOT_N[v.slot]+' · '+(v.old?itName(v.old):'空位')+'<br>'+khGuildChanges(v.b,v.a)+'</div><button class="btn sm" data-give="'+i+'">选择</button></div>').join('');
-  const intro=khLootStyle()+'<div class="khl"><div class="khl-itemhead">'+cvs('data-it="'+it.id+'"',40)+'<div>'+itName(it.id)+'　装等 '+it.il+'<br>只列出本次参战且换上后能提升的公会成员。</div></div>';
+  const intro='<div class="khl"><div class="khl-itemhead">'+cvs('data-it="'+it.id+'"',40)+'<div>'+itName(it.id)+'　装等 '+it.il+'<br>只列出本次参战且换上后能提升的公会成员。</div></div>';
   const guard=panel(intro+rows+'</div>',[{t:'返回战利品',fn:back}]);
   for(const el of $('#pbody').querySelectorAll('[data-give]'))el.onclick=guard(()=>{
     const {v,x}=choices[+el.dataset.give], renew=()=>khGuildGivePanel(q,r,panel,back,next);

@@ -21,6 +21,7 @@
 /* @include styles/bonds.css */
 /* @include styles/guide.css */
 /* @include styles/plate.css */
+/* @include styles/loot.css */
 </style>
 </head>
 <body>

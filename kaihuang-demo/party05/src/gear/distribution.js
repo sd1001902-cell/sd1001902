@@ -120,103 +120,52 @@ function khStashOpen(back) {
   }
   draw();
 }
-function khLootStyle() {
-  return `<style>
-  #s-pop .pop.khLootBox{width:100%;max-width:698px;padding:11px 15px 12px}
-  #s-pop .khLootBox #pbtns{margin-top:9px;gap:9px;flex:none}
-  #s-pop .khLootBox #pbtns button{min-height:38px;min-width:100px;font-size:15px}
-  .khl{color:#d8cfbd;font-size:12px;line-height:1.4}
-  .khl .q3{color:#d195ef}
-  .khl .q4{color:#ffac54}
-  .khl .khl-itemhead em{color:#eac770;font:600 11px var(--serif)}
-  .khl .khl-gold{background:linear-gradient(90deg,#bd652c4a,transparent)}
-  .khl .khl-gold>canvas:first-child{border-color:#fcb45f;box-shadow:0 0 12px #ff99454a}
-  .khl .khl-rare{background:linear-gradient(90deg,#955abb40,transparent)}
-  .khl .khl-rare>canvas:first-child{border-color:#bf89dd}
-  .khl-green{display:flex;gap:1px 12px;flex-wrap:wrap;margin-top:5px;font-size:11.5px}
-  .khl-green>span{white-space:nowrap}
-  .khl .dim{color:#b4a895}
-  .khl-top,.khl-item,.khl-foot,.khl-itemhead,.khl-log,.khl-member,.khl-sell{display:flex;align-items:center}
-  .khl-top{gap:10px;padding:0 1px 6px;border-bottom:1px solid #5a4f3c}
-  .khl-top strong{font:700 17px var(--serif);letter-spacing:2px;color:#ead9ae}
-  .khl-top>.note{font-size:11px;margin:0!important;line-height:1.25}
-  .khl-top>.gold:last-child{margin-left:auto;white-space:nowrap}
-  .khl-deck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:13px;margin:10px 0 8px}
-  .khl-itemhead{gap:8px;margin-bottom:5px}
-  .khl-itemhead>canvas:first-child,.khl-log canvas{border:1px solid #69573d;background:#120f0d;border-radius:3px}
-  .khl-itemhead>canvas:last-child{margin-left:auto}
-  .khl-itemhead strong{font:700 17px var(--serif);display:block;letter-spacing:1px}
-  .khl-itemhead small{display:block;font-size:11.5px;color:#b9b0a0;margin-top:3px}
-  .khl table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;line-height:1.4;text-align:right}
-  .khl th,.khl td{padding:1px 4px}
-  .khl th{font-size:11px;color:#c5b493;font-weight:400}
-  .khl tbody{border-top:1px solid #473d31;border-bottom:1px solid #473d31}
-  .khl th:first-child,.khl td:first-child{text-align:left}
-  .khl .khl-change{background:#12100e}
-  .khl-loss{color:#ef9783}
-  .khl-hint{margin-top:6px;font-size:11.5px;color:#d9c598}
-  .khl-plan{font-size:12px;background:#201a15;border-bottom:1px solid #5e4b32;padding:1px 6px;color:#ddc89e}
-  .khl-plan summary{display:flex;align-items:center;cursor:pointer;gap:5px;min-height:32px;font-weight:600}
-  .khl-plan summary small{font-size:12px;color:#e6c589}
-  .khl-plan svg{width:25px;height:25px}
-  .khl-line{display:flex;align-items:center;gap:6px;color:#bdb29f;margin:5px 0}
-  .khl-roster{padding-left:11px;border-left:1px solid #493f33}
-  .khl-roster h3{font:600 14px var(--serif);color:#d6c69e;margin:0 0 7px}
-  .khl-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
-  .khl-list.five{grid-template-columns:1fr}
-  .khl-member{gap:4px;min-width:0;min-height:31px;padding:1px 3px;border-bottom:1px solid #393127;font-size:11.5px}
-  .khl-member span{overflow-wrap:anywhere;line-height:1.27}
-  .khl-member small{display:block;font-size:10.5px;white-space:nowrap;color:#b6c4cd}
-  .khl-member .need{color:#dace9b}
-  .khl-member b{font-size:14px;margin-left:auto;min-width:23px;text-align:right;font-variant-numeric:tabular-nums}
-  .khl-member.won{background:#45351f;box-shadow:inset 0 0 0 1px #967340;color:#ffe4a1;border-radius:3px}
-  .khl-member.pass{opacity:.68}
-  .khl-member canvas{flex-shrink:0}
-  .khl-foot{border-top:1px solid #504534;gap:8px;padding-top:8px;justify-content:space-between;font-size:12px}
-  .khl-foot b{font:600 14px var(--serif)}
-  .khl-log{width:100%;gap:11px;text-align:left;min-height:40px;border-bottom:1px solid #41382c;padding:3px 2px}
-  .khl-log span:last-child{margin-left:auto}
-  .khl-sell{border-bottom:1px solid #40382f;padding:4px 0;gap:10px}
-  .khl-sell button{margin-left:auto}
-  </style>`;
-}
+// 一格一项：写掉落这件的数，后面跟着比身上的涨了多少、跌了多少。两件都没有的不列。
 function khLootCompare(it,old) {
   it=khGearView(it,CH);old=khGearView(old,CH);
   const main=canUse(CH.cls,it)?khMainName(CH.cls,roleOfChar(CH)):'主属性';
-  const attrs=[['il','装等'],['pow',main],['sta','耐力'],['arm','护甲']];
-  const show=v=>v||'—';
-  const values=gear=>attrs.map(([k])=>'<td>'+show(gear?.[k])+'</td>').join('');
-  const diff=attrs.map(([k])=>{
-    const d=(it[k]||0)-(old?.[k]||0);
-    return '<td class="'+(d>0?'ok':d<0?'khl-loss':'dim')+'">'+(d>0?'+':'')+show(d)+'</td>';
-  }).join('');
-  const greens=[...new Set([...Object.keys(it.green||{}),...Object.keys(old?.green||{})])].map(k=>{
-    const v=it.green?.[k]||0,d=v-(old?.green?.[k]||0);
-    return '<span class="'+(v?'ok':'dim')+'">'+KH_GREEN_N[k]+' '+v+
-      (d?' <span class="'+(d<0?'khl-loss':'ok')+'">('+(d>0?'+':'')+d+')</span>':'')+'</span>';
-  }).join('');
-  const weapon=it.wspd?'<div class="khl-hint">'+it.wmin+'–'+it.wmax+' 伤害　速度 '+it.wspd+'　秒伤 '+((it.wmin+it.wmax)/2/it.wspd).toFixed(1)+'</div>':'';
-  return '<table><thead><tr><th>属性</th>'+attrs.map(([,name])=>'<th>'+name+'</th>').join('')+'</tr></thead><tbody>'+
-    '<tr class="dim"><td>身上</td>'+values(old)+'</tr><tr><td>掉落</td>'+values(it)+'</tr><tr class="khl-change"><td>变化</td>'+diff+'</tr></tbody></table>'+
-    '<div class="khl-green">'+greens+'</div>'+weapon+
+  const chip=(name,v,was,cls='')=>{
+    const d=Math.round((v-was)*10)/10;
+    return v||was?'<span class="lrChip '+(d>0?'up':d<0?'down':'same')+cls+'"><b>'+name+' '+v+'</b><i>'+(d>0?'▲ '+d:d<0?'▼ '+-d:'持平')+'</i></span>':'';
+  };
+  const dps=gear=>gear?.wspd?Math.round((gear.wmin+gear.wmax)/2/gear.wspd*10)/10:0;
+  const heads=[['il','装等'],['pow',main],['sta','耐力'],['arm','护甲']].map(([k,name])=>chip(name,it[k]||0,old?.[k]||0,' lrMain')).join('')+
+    chip('秒伤',dps(it),dps(old),' lrMain');
+  const greens=[...new Set([...Object.keys(it.green||{}),...Object.keys(old?.green||{})])].map(k=>
+    chip(KH_GREEN_N[k],it.green?.[k]||0,old?.green?.[k]||0)).join('');
+  const weapon=it.wspd?'<div class="khl-hint">'+it.wmin+'–'+it.wmax+' 伤害　速度 '+it.wspd+'</div>':'';
+  return '<div class="lrChips">'+heads+'</div>'+(greens?'<div class="lrChips">'+greens+'</div>':'')+weapon+
     (it.effect?'<div class="khl-hint">'+esc(it.effect)+'</div>':'');
 }
-function khLootRoster(r) {
-  if(r.personal)return '<div class="khl-roster"><h3>个人掉落</h3>'+(ITEM[r.id]?.khOrange?khOrangeKind(ITEM[r.id])+'只为你掉落，直接归你所有，无需掷点。':'精英战利品直接归你所有，无需掷点。')+'</div>';
-  const decided=r.decided, win=r.rolls[r.win];
-  const title=!decided ? '队伍　·　'+r.rolls.length+' 人' : win ? (win.me?'你':esc(win.n))+' 获得　·　'+KH_CHOICE[win.choice]+' '+win.v+' 点' : '全部放弃　·　无人获得';
+// 骰子。没掷是五点朝上；掷过写点数。刚掷出的那一回，点数从上往下滚到位，靠样式动，不占定时器。
+function khLootDie(p,i,decided,fresh) {
+  if(!decided)return '<span class="lrDie wait"></span>';
+  if(!p.v)return '<span class="lrDie none"><b>—</b></span>';
+  const spin=fresh?[...Array(7)].map((_,k)=>'<u>'+((i*37+k*29+p.v*13)%100+1)+'</u>').join(''):'';
+  return '<span class="lrDie '+p.choice+(fresh?' go" style="--d:'+i*70+'ms':'')+'"><i>'+spin+'<b>'+p.v+'</b></i></span>';
+}
+function khLootRoster(r,fresh) {
+  if(r.personal)return '<div class="khl-roster lrOwn">'+cvs('data-ui="gold" data-col="#ffd98a"',26)+'<span><b>个人掉落</b>'+(ITEM[r.id]?.khOrange?khOrangeKind(ITEM[r.id])+'只为你掉落，直接归你所有，无需掷点。':'精英战利品直接归你所有，无需掷点。')+'</span></div>';
+  const decided=r.decided;
   const seats=r.rolls.map((p,i)=>{
     const who=p.me?'你':esc(p.n);
-    const portrait=cvs('data-khl="'+i+'"'+(p.me?' data-khl-me="1"':''),25,26);
-    const cls=decided ? i===r.win?'won':p.choice==='pass'?'pass':'' : '';
+    const portrait=cvs('data-khl="'+i+'"'+(p.me?' data-khl-me="1"':''),44,40);
+    const won=decided&&i===r.win;
+    const cls=(p.me?' me':'')+(won?' won':decided&&p.choice==='pass'?' pass':'');
     const skip=p.khSkip==='owned'?'已有同款':p.khSkip==='lower'?'无提升':'';
     const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':skip&&p.choice==='pass'?'<small>'+skip+'</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
-    const pts=decided?'<b>'+(p.v||'—')+'</b>':'';
-    return '<div class="khl-member '+cls+'">'+portrait+'<span class="'+(p.me?'gold':'')+'">'+who+role+'</span>'+pts+'</div>';
+    return '<div class="khl-member lrSeat'+cls+'">'+portrait+khLootDie(p,i,decided,fresh)+'<span class="lrWho"><b>'+who+'</b>'+role+'</span>'+(won?'<em>得</em>':'')+'</div>';
   }).join('');
   const rerolls=decided ? r.rolls.filter(p=>p.dice.length>1).map(p=>(p.me?'你':esc(p.n))+' '+p.dice.join(' → ')).join('　') : '';
-  return '<div class="khl-roster"><h3>'+title+'</h3><div class="khl-list'+(r.rolls.length<=5?' five':'')+'">'+seats+'</div>'+
-    (rerolls?'<div class="khl-hint">同点加掷　'+rerolls+'</div>':'')+'</div>';
+  return '<div class="khl-roster lrTeam'+(fresh?' go':'')+(r.rolls.length>5?' many':'')+'">'+seats+'</div>'+
+    (rerolls?'<div class="khl-hint">同点加掷　'+rerolls+'</div>':'');
+}
+// 左边那幅画：刚打倒的首领站在副本实景里，身前摆着这一件。
+const khLootPlace=boss=>Object.keys(DUNGEON).find(k=>DUNGEON[k].stages?.some(s=>s.boss===boss));
+function khLootPic(q,front,glow,cap) {
+  const dg=khLootPlace(q.boss);
+  return '<figure class="ktPic plPic lrPic pl-'+(dg?'dg-'+dg:KhPlate.side('stage'))+'" style="--glow:'+glow+'">'+
+    (MOB[q.boss]?.art?'<span class="lrFoe">'+cvs('data-mob="'+q.boss+'"',150,132)+'</span>':'')+front+'<figcaption>'+esc(cap||(dg?DUNGEON[dg].n:q.title))+'</figcaption></figure>';
 }
 function khLootHeader(q) {
   const line=G?.big ? khClearLine(G,q.boss) : '';
@@ -231,22 +180,29 @@ function khLootHeader(q) {
     (q.orTrial?'<div class="khl-hint ok">'+esc(q.orTrial)+'</div>':'')+
     (q.plan?khEco.get('loot').bossPlan(q):'');
 }
-function khRollPanel(q,view) {
+function khRollPanel(q,view,fresh) {
   const index=view ?? q.index, r=q.rolls[index], it=khGearView(ITEM[r.id],CH), baseline=r.gear ? {...CH,eq:r.gear} : CH;
   const slot=r.slot||khEquipSlot(baseline,it), old=khGearView(ITEM[r.before??baseline.eq[slot]],baseline);
   const use=khCanNeed(CH,it), type=it.setCls?clsN(it.setCls,CH.fac):it.at?AT_N[it.at]:it.wt?WT_N[it.wt]:'';
-  const tryOn=use && ['weapon','head','shoulder','hands','legs','feet','chest','back'].includes(it.slot)?cvs('data-wear="'+it.id+'"',48,54):'';
-  const slotLabel=view!==undefined?'原装备':'身上';
-  const prev=(old?cvs('data-it="'+old.id+'"',19):'')+'<span>'+slotLabel+'　'+(old?itName(old.id):'空位')+'</span>';
+  const tryOn=use && ['weapon','head','shoulder','hands','legs','feet','chest','back'].includes(it.slot)?'<span class="lrTry">'+cvs('data-wear="'+it.id+'"',46,52)+'<small>穿上</small></span>':'';
+  const prev='<span class="lrOld">'+(view!==undefined?'原来穿':'比身上的')+(old?cvs('data-it="'+old.id+'"',18)+itName(old.id):'　空着')+'</span>';
   const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'',swap=view===undefined&&r.won&&!r.claim?khOrangeSwapLine(CH,it,slot,-1):'';
-  const label=view!==undefined?'掷点时对比':!use?(canUse(CH.cls,it)?'等级不足':'职业不符'):!mayEquip(CH,it)?it.lv+' 级可穿戴':hasItem(CH,it.id)?'已拥有同款':khSetUp(CH,it.id)?'可凑齐 T'+it.setTier+' 六件':isUp(CH,it.id)?'属性提升':'';
+  const plain=!it.legend&&!it.khOrange&&!it.setCls;
+  const [label,mood]=view!==undefined?['掷点时对比','']:!use?[canUse(CH.cls,it)?'等级不足':'职业不符','bad']:!mayEquip(CH,it)?[it.lv+' 级可穿戴','']:hasItem(CH,it.id)?['已拥有同款','bad']:
+    khSetUp(CH,it.id)?['可凑齐 T'+it.setTier+' 六件','good']:isUp(CH,it.id)?['属性提升','good']:plain&&old?['不如身上的','bad']:['',''];
   const shade=it.legend&&!khSealed(it)?' khl-gold':it.khRare?' khl-rare':'';
   const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
-  const info='<div><div class="khl-itemhead'+shade+'">'+cvs('data-it="'+it.id+'"',48)+'<div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,label].filter(Boolean).join(' · ')+'</small></div>'+tryOn+'</div>'+
-    '<div class="khl-line">'+prev+'</div>'+(swap?'<div class="khl-line"><span>'+swap+'</span></div>':'')+khLootCompare(it,old)+(tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
-  const msg=view!==undefined?'第 '+(index+1)+' 件　·　'+khLootOutcome(r):!r.decided?it.legend&&use&&!mayEquip(CH,it)?'本职业可以需求。达到 '+it.lv+' 级后即可装备。':'需求优先，贪婪次之。同档掷 1–100 点，最高同点加掷。':
-    r.won?(CH.bag.length>=khBagCap(CH)?'背包已满，选择「稍后领取」可在背包中取回。':!mayEquip(CH,it)?'暂时无法穿戴，收下后放入背包。':old?.id===r.id?'身上已有同款，收下后放入背包。':'你赢得了这件装备，可自行决定是否换上。'):khLootOutcome(r);
-  return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+khBagCap(CH)+'</span></div></div>';
+  const glow=['#d8d0c0','#8fe08a','#7fb4ff','#d79cff','#ffb45c','#8ff5e6'][it.q]||'#ffe2a0';
+  const leaf='<div class="ktLeaf lrLeaf"><div class="lrName"><div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type].filter(Boolean).join(' · ')+prev+'</small></div>'+
+    (label?'<i class="lrTag '+mood+'">'+label+'</i>':'')+'</div>'+
+    '<div class="lrSide"><div>'+(swap?'<div class="khl-hint">'+swap+'</div>':'')+khLootCompare(it,old)+'</div>'+tryOn+'</div>'+
+    (tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
+  const gem='<span class="lrGem'+shade+'">'+cvs('data-it="'+it.id+'"',66)+'</span>';
+  const note=view!==undefined?'':!r.decided?it.legend&&use&&!mayEquip(CH,it)?'本职业可以需求。达到 '+it.lv+' 级后即可装备。':'需求优先，贪婪次之。同档掷 1–100 点，最高同点加掷。':
+    r.won?(CH.bag.length>=khBagCap(CH)?'背包已满，选择「稍后领取」可在背包中取回。':!mayEquip(CH,it)?'暂时无法穿戴，收下后放入背包。':old?.id===r.id?'身上已有同款，收下后放入背包。':'这件归你了，换不换上自己定。'):'';
+  const say=(r.decided&&!r.personal?'<b class="'+(r.won?'won':'')+'">'+khLootOutcome(r)+'</b>':'')+(note?'<span>'+note+'</span>':'');
+  return '<div class="khl lrBox'+(fresh?' go':'')+(q.plan||q.kunGain||q.orTrial?' tight':'')+'">'+khLootHeader(q)+'<div class="lrDeck">'+khLootPic(q,gem,glow)+leaf+'</div>'+khLootRoster(r,fresh)+
+    '<div class="khl-foot">'+(say||'<span></span>')+'<span class="dim">背包 '+CH.bag.length+' / '+khBagCap(CH)+'</span></div></div>';
 }
 function khLootOutcome(r) {
   if(r.khStored)return esc(r.rolls[r.win].n)+' 存入备用';
@@ -257,17 +213,22 @@ function khLootOutcome(r) {
   if (r.worn) return '已换上';
   if (r.claim==='bag') return '已放入背包';
   const w=r.rolls[r.win];
-  return w ? (w.me?'你':esc(w.n))+' 以'+KH_CHOICE[w.choice]+' '+w.v+' 点获得' : '全队放弃';
+  return w ? (w.me?'你':esc(w.n)+' ')+'以'+KH_CHOICE[w.choice]+' '+w.v+' 点获得' : '全队放弃';
 }
 function khLootRecap(q) {
-  const rows=q.rolls.map((r,i)=>'<button class="khl-log" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',31)+itName(r.id)+'<span class="'+(r.won?'ok':'dim')+'">'+khLootOutcome(r)+'</span>'+(r.personal?'':'<span class="dim">查看点数 ›</span>')+'</button>'+
-    (ITEM[r.orGift]?'<div class="khl-log">'+cvs('data-it="'+r.orGift+'"',31)+itName(r.orGift)+'<span class="ok">'+khOrangeKind(ITEM[r.orGift])+'，一起到手</span></div>':'')).join('');
+  const rows=q.rolls.map((r,i)=>{
+    const w=!r.personal&&r.rolls[r.win];
+    return '<button class="khl-log'+(r.won?' mine':'')+'" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',34)+'<span class="lrGot">'+itName(r.id)+'<small>'+[SLOT_N[ITEM[r.id].slot],'装等 '+ITEM[r.id].il].filter(Boolean).join(' · ')+'</small></span>'+
+      '<span class="lrTo '+(r.won?'ok':'dim')+'">'+khLootOutcome(r)+'</span>'+
+      (w?cvs('data-khl="'+r.win+'"'+(w.me?' data-khl-me="1"':''),32,30)+khLootDie(w,0,true):'')+(r.personal?'':'<span class="lrMore">点数 ›</span>')+'</button>'+
+      (ITEM[r.orGift]?'<div class="khl-log mine">'+cvs('data-it="'+r.orGift+'"',34)+'<span class="lrGot">'+itName(r.orGift)+'</span><span class="lrTo ok">'+khOrangeKind(ITEM[r.orGift])+'，一起到手</span></div>':'');
+  }).join('');
   const kept=q.rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold'&&r.claim!=='guild');
   const ride=q.rolls[0]?.mount,m=KH_MOUNTS[ride];
   const steed=m?'<div class="khPrize">'+cvs('data-khlride="'+ride+'"',72,49)+'<div><strong class="q'+m.q+'">'+esc(m.n)+'</strong>　<span class="gold">个人坐骑</span><br>已收入坐骑图鉴，无需掷点。</div></div>':'';
   const wing=q.rolls[0]?.teamMount;
   const team=wing?'<button class="khl-log" data-wing>'+cvs('data-khlride="emberwing"',52,34)+'<strong class="q4">烬翼幼龙</strong><span>'+khLootOutcome(wing)+'</span><span class="dim">查看点数 ›</span></button>':'';
-  return khLootStyle()+'<div class="khl">'+khLootHeader(q)+team+steed+khDropCard(kept,q.before||{})+rows+
+  return '<div class="khl lrBox">'+khLootHeader(q)+team+steed+khDropCard(kept,q.before||{})+'<div class="ktLeaf lrList">'+rows+'</div>'+
     (q.rolls.some(r=>!r.personal&&!canUse(CH.cls,ITEM[r.id])&&r.rolls.find(x=>x.me)?.choice==='greed')?'<div class="khl-hint">职业不符的已自动贪婪。</div>':'')+
     (q.last?'<div class="khl-hint">通关奖励　+40 金币</div>':'')+'</div>';
 }
@@ -313,7 +274,7 @@ function khRunLoot(done,boss) {
   PAUSED=true;
   let auto=!!(boss && q.boss===boss && G?.kind==='dungeon' && G.five?.loot===q &&
     G.auto && !G.raid && !q.rolls.some(r=>r.teamMount));
-  let box, page=0,skipWeak=false,halt=null;
+  let box, page=0,skipWeak=false,halt=null,thrown=null;
   // 每次重画使旧回调失效，连点或已移除的按钮不能再次结算。
   function panel(html,buttons) {
     if(!box){box=$('#s-pop .pop');box.classList.add('khLootBox')}
@@ -378,9 +339,9 @@ function khRunLoot(done,boss) {
     if (G) syncHero(); else PAUSED=false;
     done();
   }
-  function wingPanel(r){
+  function wingPanel(r,fresh){
     const owned=khMountOwned(CH,r.id),m=KH_MOUNTS[r.id];
-    const info='<div class="khl-itemhead khl-gold">'+cvs('data-khlride="'+r.id+'"',134,90)+'<div><strong class="q4">'+m.n+'</strong><small>全团坐骑 · 仅一只</small></div></div>';
+    const pic=khLootPic(q,'<span class="lrGem ride khl-gold">'+cvs('data-khlride="'+r.id+'"',128,88)+'</span>','#ffb45c');
     const action=r.decided?[{t:'返回分配结果',fn:recap}]:['need','pass'].map(choice=>({
       t:KH_CHOICE[choice],big:choice==='need'&&!owned,disabled:choice==='need'&&owned,
       fn:()=>{
@@ -389,7 +350,7 @@ function khRunLoot(done,boss) {
       }
     }));
     const tip=r.decided?khLootOutcome(r):owned?'你已经拥有这只坐骑，请将机会留给队友。':'全团掷点，最高者获得烬翼幼龙。坐骑不占背包格。';
-    panel(khLootStyle()+'<div class="khl"><div class="khl-deck"><div>'+info+'<p>'+m.d+'</p><p class="gold">'+tip+'</p></div>'+khLootRoster(r)+'</div></div>',action);
+    panel('<div class="khl lrBox'+(fresh?' go':'')+'"><div class="lrDeck">'+pic+'<div class="ktLeaf lrLeaf"><div class="lrName"><div><strong class="q4">'+m.n+'</strong><small>全团坐骑 · 仅一只</small></div></div><p>'+m.d+'</p><p class="gold">'+tip+'</p></div></div>'+khLootRoster(r,fresh)+'</div>',action);
   }
   function recap() {
     const guard=panel(khLootRecap(q),[{t:'继续',big:1,fn:finish}]);
@@ -441,7 +402,7 @@ function khRunLoot(done,boss) {
         q.before ||= {...CH.eq}; r.gear={...CH.eq}; r.before=old||''; r.slot=slot;
         settle(r,()=>{
           if(G)socialLoot([r],q.boss);
-          if(!auto&&!quiet)sfx('dice');
+          if(!auto&&!quiet){sfx('dice');thrown=r}
           draw();
         });
       };
@@ -476,7 +437,8 @@ function khRunLoot(done,boss) {
     const n=skipWeak?0:q.rolls.slice(q.index).filter(x=>khMayPass(CH,x)&&!khMayGreed(CH,x)).length;
     // 剩下用不上的一下放弃，别的职业的套装也算。自己职业的套装、心愿、稀有装备和橙装还是逐件问
     if(n>1)btn.push({t:'放弃用不上的 ×'+n,fn:()=>{skipWeak=true;draw()}});
-    panel(rollHtml(q),btn);
+    const fresh=thrown===r;thrown=null;
+    panel(rollHtml(q,fresh),btn);
   }
   if(khLootUnsaved.has(q))commit(draw);else draw();
   return q.rolls;

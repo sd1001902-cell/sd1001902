@@ -261,11 +261,14 @@ function utop(u) {
 const khFxEnabled = () => typeof khImpactOn !== 'function' || khImpactOn();
 const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1] };
 const KH_POISON_TEXT='#a4ff56';
+// 不是自己亲手打出来的伤害换个颜色：术士的咒和生魂是紫字，异兽和猎人强化契兽一样是绿字。字体、字号、合并照旧，暴击只是字更大。
+const KH_NUM_DYE={curse:'#cda2ff',beast:'#8fe581'};
+const khNumDye=e=>e.khPoisonText||(e.wl?e.wl.startsWith('wl_')?'curse':'beast':false);
 function khNumber(u, kind, n, allyHeal, tint, power, showAt=0, poison=false, compact=false) {
-  // 短时间同类数字合并，毒伤和物理伤害分开，暴击单列，保留第一次的起点和寿命。
+  // 短时间同类数字合并，毒伤、诅咒、异兽和亲手打的分开，暴击单列，保留第一次的起点和寿命。
   const [base,color,sz,side] = KH_NUM[kind], a = FX.texts, Z = VIEW.z;
   const lit=tint && !allyHeal && khFxEnabled(),prefix=lit?'✦'+base:base;
-  const col=poison?KH_POISON_TEXT:lit?tint:color;
+  const col=KH_NUM_DYE[poison]||(poison?KH_POISON_TEXT:lit?tint:color);
   // 单次出手按自身强度折算分量。普攻和小跳维持原字号，每翻倍大约增四号。
   const weight=power>0?Math.max(0,Math.log2(n/(235*power))):0;
   const size=Math.min(36,sz+(lit?2:0)+Math.round(4.5*weight));
@@ -367,7 +370,7 @@ function drainEvents(G) {
       const soft = !!e.wl && t !== P && (e.wl.startsWith('wl_') || mine && t.id !== P.target);
       if (mine && total > 0) {
         // 生魂反馈跟着诅咒同一刻到，并进那一跳里
-        khNumber(t,e.crit?'crit':'hit',total,false,e.wl==='wl_husk'?'':e.khTint,P.pow,beats?.get(e),e.khPoisonText,compact);
+        khNumber(t,e.crit?'crit':'hit',total,false,e.wl==='wl_husk'?'':e.khTint,P.pow,beats?.get(e),khNumDye(e),compact);
         if (FX.impact && e.v > 0 && !soft && (!e.wl || e.wl.startsWith('order:'))) khContact(G,t,e);
       }
       if (soft) break;

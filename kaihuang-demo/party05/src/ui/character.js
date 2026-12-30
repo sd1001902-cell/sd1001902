@@ -419,7 +419,7 @@ function afterTurnIn(Q, r) { sfx(r.up ? 'levelup' : 'loot'); if (r.up && G) { sy
 /* —— 副本：掷点、通关、团灭 —— */
 function statChips(it) { const a = []; for (const [k, ic, suf] of [['pow', 'pow', ''], ['sta', 'hp', ''], ['arm', 'arm', '%'], ['crit', 'crit', '%']]) if (it[k]) a.push('<span class="rw">' + cvs('data-ui="' + ic + '"', 16) + '+' + it[k] + suf + '</span>'); return a.join('') }
 // 保留原弹窗和装备画稿。每次只展示一件，所有人的点数在选择后公开。
-function rollHtml(q) { return khRollPanel(q) }
+function rollHtml(q,fresh) { return khRollPanel(q,undefined,fresh) }
 function showRoll(boss,done) {
   if (!CH.khLoot?.length && boss && !G?.khCredited?.[boss]) khQueueLoot(boss,false);
   return khRunLoot(done,boss);
