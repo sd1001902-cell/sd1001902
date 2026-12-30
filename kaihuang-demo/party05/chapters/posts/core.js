@@ -129,9 +129,11 @@ const KhPosts=(()=>{
     khKeepRolling(btns.close)
   }
   function shut(host,then){uiShow('');PAUSED=false;ACC=0;LAST=performance.now();host.after?.();then?.()}
+  // 场上的主角自己带着药水数，不同步的话下一拍会把刚发的盖回去。
+  const sip=ch=>{if(ch===CH&&G?.player&&ch.pot>G.player.pot)G.player.pot=ch.pot};
   function pay(host,ch,r){
-    if(host.award)return host.award(r);
-    ch.gold+=r.gold;if(r.pot)ch.pot=Math.min(POT_MAX,ch.pot+r.pot);
+    if(host.award){host.award(r);sip(ch);return}
+    ch.gold+=r.gold;if(r.pot){ch.pot=Math.min(POT_MAX,ch.pot+r.pot);sip(ch)}
     const got=gainXp(ch,r.xp);
     if(r.item)khQuestStore(ch,r.item,r.source);
     if(got.up)onLevelUp();
@@ -202,6 +204,8 @@ const KhPosts=(()=>{
   const HOSTS={};
   const attach=(chap,host)=>{HOSTS[chap]=Object.assign(host,{chap})};
   const here=()=>Object.values(HOSTS).find(h=>h.on())||null;
+  // 小地图上目标是人的时候画 ！ 或 ？，是别的就返回空，照旧画圈。
+  const badge=()=>{const h=CH&&here(),k=h?mark(view(h.chap,CH)):'';return k==='…'?'':k};
   // 存档校验用
   function check(p){
     if(p===undefined)return true;
@@ -209,5 +213,5 @@ const KhPosts=(()=>{
     return Object.entries(p).every(([k,s])=>k==='v'||plain(s)&&Number.isInteger(s.i)&&s.i>=0&&s.i<99&&Number.isInteger(s.w)&&s.w>=0&&s.w<99&&(s.on===0||s.on===1)&&
       plain(s.n)&&Object.values(s.n).every(n=>Number.isInteger(n)&&n>=0&&n<1000)&&(s.at===undefined||typeof s.at==='string'))
   }
-  return {define,book,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,check,worth}
+  return {define,book,chain,seat,state,view,goal,mark,accept,hit,kill,prey,prize,turnin,clear,lines,focus,talk,pageHTML,bindPage,attach,here,badge,check,worth}
 })();
