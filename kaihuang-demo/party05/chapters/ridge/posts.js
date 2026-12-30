@@ -27,7 +27,7 @@ const Posts=(()=>{
   function keep(k){
     const out=[];
     for(const p of list(k)){
-      out.push({...at(p.npc.at),r:300});
+      out.push({...at(p.npc.at),r:520});
       for(const j of p.waves.flatMap(w=>w.jobs)){
         if(j.k==='kill')for(const q of nest(j))out.push({...q,r:135});
         else if(j.k==='boss')out.push({...at(j.at),r:230});
@@ -120,7 +120,7 @@ const Posts=(()=>{
   let run=false,wait=0,falls=0;
   const walk=(...a)=>{if(!QL.nav(...a))run=false};
   const nearest=(all,p)=>all.reduce((a,b)=>!a||gap(b,p)<gap(a,p)?b:a,null);
-  const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&e.lv<=CH.lv+2&&j.mobs.includes(e.mob)));
+  const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&j.mobs.includes(e.mob)));
   const gate=j=>{const id=Object.keys(QFerry.gates).find(id=>QFerry.gates[id]===j.dg);return {id,...QL.spawn(id)}};
   // 当前目标的位置，给指向、地图和滑翔用。
   function aim(){
@@ -179,12 +179,11 @@ const Posts=(()=>{
       if(!g.auto)return void(run=false);
       if(p.hp<p.hpMax*.85)return;
       const e=nearest(targets(j),p);
-      if(j.k==='boss'&&e&&gap(e,p)<430){p.pick=e.id;return}
-      if(e&&gap(e,p)<560)return;
+      if(e&&gap(e,p)<(j.k==='boss'?430:560)){if(j.k==='boss'||e.lv>p.lv+2)p.pick=e.id;return}      // 自动战斗自己不碰精英和高出两级的
     }else if(j.k==='dungeon')return void(run=false);
     go()
   }
-  function near(){const n=on()&&guide();return !!n&&gap(n,G.player)<84}
+  function near(){const n=on()&&guide();return !!n&&gap(n,G.player)<96}
   const on=()=>!!CH&&!!G?.ridge;
   const talk=()=>{const h=host();return h?KhPosts.talk(h):false};
   function halt(){run=false;QL.cancel()}

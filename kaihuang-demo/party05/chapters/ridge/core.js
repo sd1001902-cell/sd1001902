@@ -1,4 +1,4 @@
-// 本章只持有当前角色的行记，角色和装备始终由原版存档管理。
+// 幽都山、涿鹿之野的进出、移动和界面。据点任务在 posts.js，角色和装备始终由原版存档管理。
 const QFerry=(()=>{
  const gates={s09:'xuangong',g12:'liubo',g16:'tiangui'};
  function enter(){
@@ -100,14 +100,15 @@ const QL=(()=>{
    if(G&&!saveGame())return false;
    busy=true;khReleaseControls();PAUSED=true;const op=ChapterArt.begin('正前往'+titleMap(k));
    try{
-     const last=ch.ridgeV1?.last?.[k],entry=last?.id?.[0]===k&&QPts[last.id]||QPts[k+'01'];
+     // 头一回来，直接落在当前据点。
+     const first=KhPosts.view(z,ch).post?.npc.at[0]||k+'01',last=ch.ridgeV1?.last?.[k],entry=last?.id?.[0]===k&&QPts[last.id]||QPts[first];
      const pos=resume&&Number.isFinite(last?.x)&&Number.isFinite(last?.y)?last:entry;
      const jobs=[load(k,op)];
      if(k==='g')jobs.push(Zhuolu.load(pos,op));
      await Promise.race([Promise.all(jobs),op.cancelled]);
      if(ch!==CH||G!==from)return false;
      World.leave(k);owner=ch;state=restore(ch);
-     const p=state.last[k],id=p&&Object.hasOwn(QPts,p.id)&&p.id[0]===k?p.id:k+'01';
+     const p=state.last[k],id=p&&Object.hasOwn(QPts,p.id)&&p.id[0]===k?p.id:first;
      state.id=id;
      setup(id,resume?p:null);makeGood(ch);save();return true
    }catch(e){
@@ -162,10 +163,10 @@ const QL=(()=>{
  function refreshElites(g){
    const now=Date.now(),p=g.player;
    for(const [id,type,x,y] of patrols){
-     if(id[0]!==zone()||state.eliteNext?.[type]>now)continue;
-     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive);
-     if(old){if(!old.postJob&&!old.combat&&near(at,p)>2100)QWild.drop(g,old);continue}
-     if(near(at,p)<1500&&!Posts.view().jobs.some(j=>j.k==='boss'&&j.mob===type))enemy(id,type,at)
+     if(id[0]!==zone())continue;
+     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive&&!e.postJob),asked=Posts.view().jobs.some(j=>j.k==='boss'&&j.mob===type);
+     if(old){if(!old.combat&&(asked||near(at,p)>2100))QWild.drop(g,old)}
+     else if(!asked&&!(state.eliteNext?.[type]>now)&&near(at,p)<1500)enemy(id,type,at)
    }
  }
  // 名册里的人先站好，同名的和挤在一处的旧居民就不摆了。
@@ -322,7 +323,7 @@ const QL=(()=>{
  function events(g){
   for(const e of g.ev.slice())if(e.k==='kill'&&e.ridgeVictim){
    const u=g.byId[e.ridgeVictim];
-   if(u&&!u.postJob&&patrols.some(p=>p[1]===u.mob)){
+   if(u?.elite&&patrols.some(p=>p[1]===u.mob)){
      (state.eliteNext||(state.eliteNext={}))[u.mob]=Date.now()+1500000;
    }
    if(u)Posts.kill(u);
