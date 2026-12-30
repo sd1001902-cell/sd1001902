@@ -1,6 +1,7 @@
 // 每 160 单位一片，低潮与满潮用同一海床。只在可见潮间带做水深过渡，不淡入整块海滩。
 const jadeLand=(()=>{
- const low=xiongTiles(@@TILES@@),high=xiongTiles(@@HIGH@@),rim=xiongTiles(@@RIM@@);
+ const highSources=@@HIGH@@;
+ const low=xiongTiles(@@TILES@@),high=xiongTiles(highSources),rim=xiongTiles(@@RIM@@);
  function image(data){
    const im=new Image();im.decoding='async';im.src='data:image/'+(data.startsWith('iVBOR')?'png':'webp')+';base64,'+data;return im
  }
@@ -70,7 +71,8 @@ const jadeLand=(()=>{
    function tiles(level){
      if(atlas){c.drawImage(level?flood:plan,0,0,LIUBO_W,LIUBO_H);return}
      each(x0,y0,x1,y1,(i,j,n,out)=>{
-       if(out&&level)return;
+       // 满潮只存有变化的图块。共用海床已由低潮层画好，不能再用缩略图覆盖。
+       if(level&&(out||!highSources[n]))return;
        const im=(out?rim:level?high:low).tiles[n];
        if(!im)return;
        const round=(n,off)=>(Math.round((off+n*f)*d/f)*f/d-off)/f;

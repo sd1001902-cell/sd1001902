@@ -5,9 +5,9 @@ const jadeBoxes=[
 ];
 const jadeDecor=(()=>{
  const items=[];
- function place(t,x,y,w,h,flip=false,z=y){
+ function place(t,x,y,w,h,flip=false,z=y,lightX=x){
    const a=jadeBoxes[t];
-   const warm=x>1090&&y<400||y>900&&x<500||x>1280&&y>660;
+   const warm=lightX>1090&&y<400||y>900&&lightX<500||lightX>1280&&y>660;
    items.push({t,x,y,w,h:h||w*a[3]/a[2],flip,z,warm})
  }
  // 殿门在外缘，穿过檐下即可看清边界，正殿外的游廊不封闭。
@@ -20,7 +20,8 @@ const jadeDecor=(()=>{
      const n=Math.ceil(w/110);
      // 横墙取实色石面宽度，分段交界留出亚像素重叠，避免看见障碍后的地面。
      for(let i=0;i<n;i++)place(1,x+w*(i+.5)/n,foot,w/n+.3,h+14,false,foot-2);
-     for(const side of [1,-1])place(4,cx+side*(w*.5-9),foot+1,22,45)
+     // 同一段墙的灯色按墙心选，避免一对檐灯分属两个庭院。
+     for(const side of [1,-1])place(4,cx+side*(w*.5-9),foot+1,22,45,false,foot+1,cx)
    }else if(h>w*1.7){
      const n=Math.ceil(h/161);
      for(let i=0;i<n;i++)place(2,cx,y+h*(i+1)/n,w*1.11,h/n+11,false,y+h*(i+1)/n-2);
@@ -31,11 +32,14 @@ const jadeDecor=(()=>{
  for(const [x,y,a,b,t] of jadeProps){
    if(t>=3)continue;
    // 宫门石础低于初始队形，不让右侧同伴看起来站在柱顶。
-   if(t===2)place(3,x,y+b*.56,a*1.97,a*(y>1100?2.54:4.36));
+   // 西渠这处树穴原本嵌在墙中。沿用同一脚印，在墙根前铺一簇低矮的苔石。
+   if(x===499&&y===929)place(7,x-2,y+b,24,12);
+   else if(t===2)place(3,x,y+b*.56,a*1.97,a*(y>1100?2.54:4.36));
    else {
      // 树根偏向图集左侧，翻转和缩放后仍应落在各自的圆形树穴中。
-     const flip=x<400||x>1340;
-     place(t+5,x+(flip?-1:1)*a*(t?.19:.31),y+b*.58,a*(t?2.78:2.98),a*3.23,flip)
+     const lowMaple=x===735&&y===1122;
+     const flip=x<400||x>1340||lowMaple;
+     place(t+5,x+(flip?-1:1)*a*(t?.19:.31),y+b*.58,a*(t?2.78:2.98),a*(lowMaple?2.66:3.23),flip)
    }
  }
  return items.sort((a,b)=>a.z-b.z)

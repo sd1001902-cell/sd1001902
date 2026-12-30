@@ -254,6 +254,20 @@ const QLand=(()=>{
    }
    c.restore()
  }
+ // 石台开孔、夹铁和风积雪。柱底不超出原台沿，指路牌的交互圈单独保留。
+ function postFoot(c,x,y,snow){
+   c.save();c.translate(x,y);
+   softShadow(c,2,0,11,2.5);
+   c.fillStyle='#3a3030';c.beginPath();c.moveTo(-7,1);c.lineTo(-6,-6);
+   c.lineTo(6,-6);c.lineTo(7,1);c.lineTo(4,2.5);c.lineTo(-4,2.5);c.fill();
+   c.fillStyle='#675650';c.fillRect(-5,-4,9,4);
+   c.fillStyle='#b19978';c.fillRect(-6,-5.5,11,1.2);c.fillRect(-4,-3,1.6,1.7);
+   if(snow){
+     c.fillStyle='#acb5c7';c.beginPath();c.ellipse(-5,1,6,2.2,-.1,0,2*Math.PI);c.fill();
+     c.fillStyle='#edf1f7';c.beginPath();c.ellipse(-6,.1,4.7,1.55,-.2,0,2*Math.PI);c.fill()
+   }
+   c.restore()
+ }
  // 顺着台沿铺一段低护栏，避免把前方云海看成可走的石路。
  function rail(c){
    const row=[[-3368,-302],[-3314,-296],[-3245,-300],[-3172,-301],[-3102,-298],[-3032,-298],[-2956,-300],[-2887,-301],[-2825,-301],[-2765,-301],[-2708,-309],[-2660,-328]];
@@ -268,6 +282,7 @@ const QLand=(()=>{
      c.fillStyle='#352722';c.fillRect(x-5,y-29,10,31);
      c.fillStyle='#986848';c.fillRect(x-4,y-28,5,28);
      c.fillStyle='#543728';c.fillRect(x-7,y-28,14,5);
+     postFoot(c,x,y,Math.abs(x)%3!==1);
      c.fillStyle='#ebedff';c.beginPath();c.ellipse(x,y-28,6,2.5,0,0,Math.PI*2);c.fill()
    }
    c.restore()
@@ -342,6 +357,7 @@ const QLand=(()=>{
      c.beginPath();c.ellipse(0,0,22,8,0,0,Math.PI*2);
      c.strokeStyle='#fce89ec9';c.lineWidth=1.35;c.stroke();
      c.fillStyle='#3e291e';c.fillRect(-4,-29,8,29);c.fillStyle='#ad754c';c.fillRect(-2.5,-29,2.5,27);
+     postFoot(c,0,0,g.ridge.id!=='forge');
      c.translate(0,-35);
      const d=a.id==='gateDeck'||a.id==='backStreet'?-1:1;
      c.scale(d,1);

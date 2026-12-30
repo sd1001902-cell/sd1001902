@@ -116,12 +116,12 @@ async function terrain(){
 const renderPlate=require('./plates.cjs');
 const plate=(...args)=>renderPlate({c,load,createCanvas,field,sat},...args);
 // 矿车轨枕沿路线方向铺设。碎石与铁轨只作地面细节，给晶母和并封留够走位面。
-function tram(points,wood){
+function tram(points,wood,broken=false){
   const rails=[[],[]];c.save();c.lineJoin='round';
   for(let i=0;i<points.length;i++){
     const [x,y]=points[i],p=points[Math.max(i-1,0)],q=points[Math.min(points.length-1,i+1)];
     const a=Math.atan2(q[1]-p[1],q[0]-p[0]);
-    const fade=Math.min(1,i/7,(points.length-1-i)/7);
+    const fade=Math.min(1,i/7,broken?1:(points.length-1-i)/7);
     c.globalAlpha=.82*fade;
     if(i%13===1){
       c.save();c.translate(x,y);c.rotate(a+random()*.08-.04);
@@ -142,6 +142,32 @@ function tram(points,wood){
       }
       track.push(v)
     }
+  }
+  c.restore()
+}
+// 东矿道轨尾一条枕木已经松脱，碎道砟从接缝向暗河一侧散开。
+function brokenRail(wood){
+  c.save();c.translate(1421,405);
+  shade(2,1,16,11,'#201524b5');
+  // 固定石屑分布，不影响其他地块的烘焙顺序。
+  for(let i=0;i<83;i++){
+    const x=4+Math.cos(i*2.4)*(2+i*.17)+i*.073,y=Math.sin(i*2.4)*(.45+i*.14);
+    const r=.37+.75*(1+Math.cos(i*1.29))*(1-i*.009);
+    dot(x+.22,y+.2,r*1.2,r*.75,'#190e2287');
+    dot(x,y,r,r*.68,['#574f51','#6a5e5a','#73665f','#4c474b'][i%4]);
+    line([[x-r*.62,y],[x-r*.24,y-r*.42],[x+r*.29,y-r*.41]],'#aea29491',.19)
+  }
+  for(const [x,y,h,a] of [[7,-2,16,-.24],[15,5,8,.56]]){
+    c.save();c.translate(x,y);c.rotate(a);
+    rect(-1.95,-h/2,4.2,h+.58,'#241720');c.drawImage(wood,358,68,49,168,-1.8,-h/2,3.6,h);
+    line([[-1.71,h/2],[-1.71,-h/2],[1.7,-h/2]],'#c29b718e',.31);c.restore()
+  }
+  for(const s of [-1,1]){
+    const y=s*5.45,p=s<0?12:7,q=y+s*(s<0?1.8:1);
+    for(const [w,color] of [[3.59,'#201928'],[2.64,'#594445'],[1.74,'#96785c']])
+      line([[1.3,y],[3,y],[p,q]],color,w);
+    line([[1.3,y-.56],[3,y-.56],[p-.31,q-.6]],'#d6b28e',.36);
+    dot(1,y,.69,.52,'#372121');dot(.9,y-.19,.4,.25,'#e0bf88')
   }
   c.restore()
 }
@@ -233,7 +259,8 @@ async function bake(){
   const wood=await load('deck');
   tram(arc([644,399],[717,405],[736,492],[818,500],118),wood);
   tram([...arc([1101,502],[1155,498],[1180,495],[1230,458],82).slice(0,-1),
-    ...arc([1230,458],[1284,418],[1340,404],[1423,405],118)],wood);
+    ...arc([1230,458],[1284,418],[1340,404],[1423,405],118)],wood,true);
+  brokenRail(wood);
   await plate('mine',960,514,346,232);
   await require('./south.cjs')({c,load,plate,field,M,gradient,line,rect,dot,sat,createCanvas});
   ropeBridge(await load('deck'));

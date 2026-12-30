@@ -8,19 +8,15 @@
   const day=t=>Math.floor((t+8*3600000)/dayMs);
   const clock=(ch,w)=>Math.max(khEco.now(),w?.at||0,ch?.khEco?.gather?.at||0,ch?.khEco?.market?.at||0);
   function valid(w){
-    return map(w)&&Object.keys(w).length===7&&int(w.at,maxTime)&&int(w.seq,Number.MAX_SAFE_INTEGER)&&
+    return map(w)&&Object.keys(w).length===('kit' in w?8:7)&&(!('kit' in w)||validKit(w.kit,w.at))&&int(w.at,maxTime)&&int(w.seq,Number.MAX_SAFE_INTEGER)&&
       int(w.bag,4)&&table(w.xp,(k,v)=>jobsList.includes(k)&&int(v,limit,1))&&
       table(w.stock,(k,v)=>recipes[k]&&int(v,stockLimit,1))&&
       table(w.orders,(k,v)=>jobsList.includes(k)&&int(v,day(w.at)))&&
-      table(w.buffs,(k,v)=>{
-        if(!map(v)||Object.keys(v).length!==2||typeof v.id!=='string'||!int(v.start,w.at))return false;
-        const r=recipes[v.id];
-        return r&&r.slot===k&&r.minutes>0&&v.start+r.minutes*60000>w.at&&v.start+r.minutes*60000<=maxTime
-      })
+      table(w.buffs,(slot,f)=>validBuff(f,slot,w.at))
   }
   function order(job,t,at){
-    const i=jobsList.indexOf(job),keys=jobs[job].items;
-    const r=recipes[keys[(day(at)+i)%keys.length]+t];
+    const i=jobsList.indexOf(job),rows=atTier(job,t);
+    const r=rows[(day(at)+i)%rows.length];
     return {id:r.id,pay:Math.ceil(r.cost*1.15),day:day(at)}
   }
   const trained=(d,job)=>!!d.gather.trades?.includes(job);
@@ -34,11 +30,11 @@
     return true
   }
   const qualified=(d,r)=>trained(d,r.job)&&xp(d.gather.work,r.job)>=r.need&&
-    (r.t===1||!!d.gather.plans?.known['plan-'+r.id]);
+    (r.legacy?inherited(d.gather,r):r.t===1||!!d.gather.plans?.known['plan-'+r.id]);
   function available(d,r){
     const w=d.gather.work;
     if(!qualified(d,r))return 0;
-    let n=stockLimit-stock(w,r.id);
+    let n=Math.floor((stockLimit-stock(w,r.id))/r.out);
     for(const [k,c] of r.input)n=Math.min(n,Math.floor((recipes[k]?stock(w,k):d.mats[k]||0)/c));
     return n
   }
@@ -54,21 +50,26 @@
     return (G.kind==='field'||G.kind==='dungeon')&&G.player?.alive&&G.state==='play'&&!G.pine?.voyage&&
       !G.pine?.loadingHollow&&!G.player.combat&&!(G.pine?G.pine.fight?.battle?.():khGearLocked(ch))
   }
+  function clean(w,at){
+    for(const [slot,f] of Object.entries(w.buffs))if(!left(f,at))delete w.buffs[slot];
+    w.at=at
+  }
   function act(ch,a){
     const r=typeof a?.id==='string'&&recipes[a.id];
     if(!r||!ch||ch!==CH||!int(a.seq,Number.MAX_SAFE_INTEGER))return false;
-    if(a.kind==='use'?!usable(ch):khTownBusy(G))return false;
-    return khEco.tx(ch,(d,wallet)=>{
+    if(a.kind==='use'?!usable(ch):a.kind==='make'?!canMakeHere(ch,r):khTownBusy(G))return false;
+    const after=[],ok=khEco.tx(ch,(d,wallet)=>{
       const w=d.gather.work??=empty(),at=clock(ch,w);
       if(a.seq!==w.seq||!int(at,maxTime))return false;
-      for(const [slot,f] of Object.entries(w.buffs))if(f.start+recipes[f.id].minutes*60000<=at)delete w.buffs[slot];
+      clean(w,at);
       if(a.kind==='make'){
         const n=a.count;
-        if(!int(n,99,1)||n>available(d,r))return false;
+        if(!int(n,batchLimit(ch),1)||n>available(d,r))return false;
         for(const [k,c] of r.input){
           if(recipes[k]?!spend(w,k,n*c):!khEco.change(d,k,-n*c))return false
         }
-        w.stock[r.id]=stock(w,r.id)+n;
+        w.stock[r.id]=stock(w,r.id)+n*r.out;
+        if(khTownBusy(G))after.push(()=>{tableSite.count-=n});
         w.xp[r.job]=Math.min(limit,xp(w,r.job)+n*r.xp)
       }else if(a.kind==='deliver'){
         const quote=order(r.job,r.t,at);
@@ -76,16 +77,11 @@
         w.orders[r.job]=quote.day;
         wallet.gold+=quote.pay
       }else if(a.kind==='use'){
-        if(!spend(w,r.id,1))return false;
-        if(r.key==='pack'){
-          if(w.bag>=r.t)return false;
-          w.bag=r.t
-        }else{
-          if(at>khEco.now()+60000||w.buffs[r.slot]&&a.replace!==w.buffs[r.slot].id)return false;
-          w.buffs[r.slot]={id:r.id,start:at}
-        }
+        if(!use(ch,w,r,a,at,after))return false
       }else return false;
-      w.at=at;w.seq++;
+      w.seq++;
       return true
-    })
+    });
+    if(ok)for(const apply of after)apply();
+    return ok
   }

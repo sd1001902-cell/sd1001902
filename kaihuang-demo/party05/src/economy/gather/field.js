@@ -1,4 +1,7 @@
   const reach=88,seconds={mine:1.8,herb:1.3,wood:1.8,fish:2.6};
+  const radius=k=>reach*(k==='fish'&&craft.toolBonus('鱼竿')?1.25:
+    (k==='wood'||k==='herb')&&craft.toolBonus('护腕')?1.2:1);
+  const speed=k=>k==='mine'&&craft.toolBonus('采矿') ? 0.7:k==='fish'&&craft.toolBonus('钓具') ? 0.8:1;
   const ink={mine:'#e2b284',herb:'#9ed48d',skin:'#e0b684',wood:'#d7c18a',fish:'#99dbe7'};
   const wild=g=>!!g&&g===G&&!!CH&&g.kind==='field'&&!g.ks&&!g.raid&&!g.qlFerry&&!khTownField(g)&&!!g.player;
   const spot=n=>!!n&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&whole(n.tier,1,4);
@@ -47,13 +50,13 @@
   function begin(g,n){
     if(job?.g===g&&job.ch===CH&&job.id===n.id){stop('已取消'+names[n.skill]);return}
     const b=khEco.read(CH).gather,p=g.player;
-    const why=blocked(g)||reason(b,n,now(b))||(range(p,n)>reach?'靠近'+itemOf(n).name+'再试':'')||
+    const why=blocked(g)||reason(b,n,now(b))||(range(p,n)>radius(n.skill)?'靠近'+itemOf(n).name+'再试':'')||
       (moving(g)?'停下脚步再采集':'');
     if(why){toast(why);return}
     clearContext();
     skinFX=null;
     job={g,ch:CH,id:n.id,x:n.x,y:n.y,tier:n.tier,skill:n.skill,px:p.x,py:p.y,dx:n.dx??0,dy:n.dy??0,
-      ui:UI_T,suspend:khSuspendedAt,elapsed:0,total:seconds[n.skill]*(1-craft.bonus(g,p,'speed'))}
+      ui:UI_T,suspend:khSuspendedAt,elapsed:0,total:seconds[n.skill]*speed(n.skill)*(1-craft.bonus(g,p,'speed'))}
   }
   function skin(ch,corpse){
     if(!ch||ch!==CH||!wild(G)||!spot(corpse))return false;
@@ -90,7 +93,7 @@
     if(!ongoing(g,a))return stop();
     const p=g.player,i=g.input;
     if(blocked(g)||moving(g)||i?.press?.length||i?.target||i?.cycle||i?.pot||
-      Math.hypot(p.x-a.px,p.y-a.py)>.5||range(p,a)>reach)return stop(names[a.skill]+'中断');
+      Math.hypot(p.x-a.px,p.y-a.py)>.5||range(p,a)>radius(a.skill))return stop(names[a.skill]+'中断');
     const n=khEco.nodes(g).find(n=>n?.id===a.id);
     if(!point(n)||n.x!==a.x||n.y!==a.y||n.skill!==a.skill||n.tier!==a.tier)return stop();
     if(!Number.isFinite(dt)||dt<=0)return;
@@ -111,7 +114,8 @@
     if(!list.length&&!skinFX){if(context)clearContext();return}
     const b=khEco.read(CH).gather,t=now(b),p=g.player,z=VIEW.z,s=size(),art=khEco.get('art');
     const low=FX.low||khSamplePerf.step>=2,phase=low?0:g.t;
-    let nearest=null,best=reach;
+    let nearest=null,best=Infinity,tree=null,closest=Infinity;
+    const trees=craft.toolBonus('探林'),herbs=craft.toolBonus('寻草'),ores=craft.toolBonus('探矿');
     c.save();
     c.textBaseline='middle';
     if(skinFX&&art?.action&&(!low||art.activity)){
@@ -121,8 +125,12 @@
     for(const n of list){
       if(!n)continue;
       const wx=n.x+(n.dx??0),wy=n.y+(n.dy??0);
+      if(trees&&n.skill==='wood'&&point(n)&&!(b.ready?.[n.id]>t)&&known(b,'wood')&&rank(b,'wood')>=n.tier){
+        const d=range(p,n);
+        if(d<closest){tree=n;closest=d}
+      }
       if(Math.abs((wx-CAM.x)*z)>LW/2+64||Math.abs((wy-CAM.y)*z*KY)>LH/2+64||!point(n))continue;
-      const [x,y]=W2S(wx,wy),d=range(p,n),have=known(b,n.skill),near=d<=reach;
+      const [x,y]=W2S(wx,wy),d=range(p,n),have=known(b,n.skill),near=d<=radius(n.skill);
       if(b.ready?.[n.id]>t){
         if(have&&near&&!job&&!low)txt(c,khEco.clockHint(b.at)?'时间回拨 · 暂停':Math.ceil((b.ready[n.id]-t)/1000)+' 秒',x,y,'12px '+FONT,'#c9bea5','center',3);
         continue
@@ -130,6 +138,9 @@
       const ready=have&&rank(b,n.skill)>=n.tier;
       if(near&&ready&&d<=best){nearest=n;best=d}
       c.globalAlpha=have?1:.72;
+      if((herbs&&n.skill==='herb')||(ores&&n.skill==='mine')){
+        c.beginPath();c.arc(x,y,s*.63,0,Math.PI*2);c.strokeStyle=ink[n.skill];c.lineWidth=2;c.stroke()
+      }
       if(art?.node)art.node(c,n.skill,n.tier,x,y,s,phase);
       else seal(c,n.skill,x,y,s*.73);
       c.globalAlpha=1;
@@ -137,6 +148,11 @@
         const label=ready?itemOf(n).name:have?'需'+grades[n.tier-1]+names[n.skill]:'未学'+names[n.skill];
         txt(c,label,x,y-s*.57-6,'600 12px '+FONT,ready?ink[n.skill]:'#c8bca9','center',3)
       }
+    }
+    if(tree&&!job){
+      const [x,y]=W2S(p.x,p.y),[a,b]=center(tree),dir=Math.atan2(b-y,a-x);
+      c.save();c.translate(x,y);c.rotate(dir);c.fillStyle=ink.wood;c.beginPath();
+      c.moveTo(54,0);c.lineTo(40,7);c.lineTo(40,-7);c.closePath();c.fill();c.restore()
     }
     suggest(g,nearest&&!job&&usable(g)&&!moving(g)&&!blocked(g)?nearest:null);
     if(job){

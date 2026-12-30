@@ -52,15 +52,15 @@
       // 正号对应固定批次/摊位，负号为角色独立流水。售罄的摊位在下一批前不会补货。
       m.orders.push(listing(world,pool,slot*BATCH+i+1,from,item.id,qty,start,buy,p.n,0));
     }
-    // 每轮补一半制品，单件上架，便于只缺一件半成品的买家。两轮交替覆盖四档。
-    for(let i=0;i<CRAFT_BATCH&&products.length;i++){
-      const ix=slot*CRAFT_BATCH+i,item=products[(ix+world.seed%products.length)%products.length];
+    // 保留摊位号。每批最多 30 件，百工 50 种在相邻两批轮完，旧库存不会重新生成。
+    for(let i=0;i<Math.min(CRAFT_BATCH,supplyGoods.length);i++){
+      const ix=slot*CRAFT_BATCH+i,item=supplyGoods[(ix+world.seed%supplyGoods.length)%supplyGoods.length];
       const seller=people[(slot+i*7)%people.length];
       const start=Math.max(1,Math.floor(item.price*(.84+R()*.16)));
       const buy=Math.ceil(item.price*(1.17+R()*.29));
       m.orders.push(listing(world,pool,OFFSET+ix+1,from,item.id,1,start,buy,seller.n,0))
     }
-    if(plans.length)supplyPlans(m,world,pool,slot,people);
+    if(supplySheets.length)supplyPlans(m,world,pool,slot,people);
   }
   function supplyPlans(m,world,pool,slot,people){
     // 两个中级摊位，高级和特级分别有机会出现。只按时段抽一次，不因刷新、售罄或读档补货。
@@ -69,7 +69,7 @@
     for(let i=0;i<Math.min(people.length,PLAN_BATCH);i++){
       const tier=tiers[i];
       if(!tier)continue;
-      const poolItems=plans.filter(it=>it.tier===tier&&!picked.has(it.id));
+      const poolItems=supplySheets.filter(it=>it.tier===tier&&!picked.has(it.id));
       if(!poolItems.length)continue;
       const item=poolItems[Math.floor(R()*poolItems.length)];
       picked.add(item.id);

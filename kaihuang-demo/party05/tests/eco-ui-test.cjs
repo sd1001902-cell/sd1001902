@@ -39,7 +39,13 @@ async function suite(){
   const held=page('life:book:stone3:plans');
   assert.equal((held.match(/class="kaScroll"/g)||[]).length,2);
   assert.match(held,/图纸 2 张/);assert.match(held,/data-learn-plan="plan-stone3" disabled/);
-  assert.equal((page('life:book::all').match(/data-bitem=/g)||[]).length,Object.keys(craft.recipes).length);
+  const all=page('life:book::all');
+  assert.equal((all.match(/data-bitem=/g)||[]).length,craft.list?.(ch).length??Object.keys(craft.recipes).length);
+  if(craft.list){
+    const old=page('life:book::old');
+    assert.equal((old.match(/data-bitem=/g)||[]).length,1);
+    assert.match(old,/data-bitem="stone3"/);assert.doesNotMatch(all,/data-bitem="tool4"/)
+  }
   assert.equal(snap(),full);
   openMenu('char');assert.match($('#mbody').innerHTML,/khFPortrait/);
   openMenu('set');

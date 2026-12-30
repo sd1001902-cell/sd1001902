@@ -7,9 +7,11 @@
   const delay=tier=>(60+30*tier)*1000;
   const now=book=>Math.max(khEco.now(),book.at||0);
   function valid(b){
-    if(!record(b)||!Object.keys(b).every(k=>['skills','xp','at','ready','skins','work','legacy','trades','changed','plans'].includes(k)))return false;
+    if(!record(b)||!Object.keys(b).every(k=>['skills','xp','at','ready','skins','work','legacy','trades','changed','plans','oldTrades'].includes(k)))return false;
     if('trades' in b&&(!Array.isArray(b.trades)||b.trades.length>2||new Set(b.trades).size!==b.trades.length||
       ![...b.trades].every(k=>typeof k==='string'&&Object.hasOwn(craft.jobs,k))))return false;
+    if('oldTrades' in b&&(!Array.isArray(b.oldTrades)||b.oldTrades.length>5||
+      new Set(b.oldTrades).size!==b.oldTrades.length||!b.oldTrades.every(k=>typeof k==='string'&&Object.hasOwn(craft.jobs,k))))return false;
     if('changed' in b&&!whole(b.changed,0,timeMax-86400000))return false;
     if('legacy' in b&&(!record(b.legacy)||!Object.entries(b.legacy).every(([k,v])=>
       skills.includes(k)&&whole(v,2,4)&&xpOf(b,k)>=prior[k][v-1])))return false;
@@ -41,6 +43,8 @@
       const b=d.gather,t=now(b),why=reason(b,n,t);
       if(why){problem=why;return false}
       if(!khEco.change(d,m.id,1)){problem=m.name+'已达存放上限';return false}
+      const extra=craft.harvestExtra(d,n,t);
+      if(!extra){problem='额外收获没有空间，请先整理库存';return false}
       b.at=t;
       if(b.ready)for(const key of Object.keys(b.ready))if(b.ready[key]<=t)delete b.ready[key];
       if(skill==='skin'){
@@ -54,7 +58,7 @@
       b.legacy??=Object.fromEntries(skills.map(k=>[k,floor(b,k)]).filter(([,v])=>v>1));
       const before=rank(b,skill),x=xpOf(b,skill),y=Math.min(maxXP,x+1);
       (b.xp??={})[skill]=y;
-      note=m.name+' +1';
+      note=[m.name+' +1',...extra].join(' · ');
       if(rank(b,skill)>before)note+='　晋升'+grades[rank(b,skill)-1]+names[skill];
       else if(y>x)note+='　'+names[skill]+'熟练度 '+y+'/'+maxXP;
       return true

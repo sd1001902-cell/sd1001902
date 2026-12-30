@@ -29,12 +29,12 @@
       const d=khEco.read(ch),item=catalog[id],r=craft.recipes[item.recipe],job=craft.jobs[r.job];
       const q=inspect(ch,id),jobXP=d.gather.work?.xp?.[r.job]||0,tutor=mentor.find(r.job);
       const near=mentor.nearby(tutor,g),taught=d.gather.trades?.includes(item.job);
-      const list=job.items.map(k=>{
-        const key='plan-'+k+r.t,a=catalog[key],s=inspect(ch,key);
+      const list=craft.atTier(r.job,r.t,r.legacy).map(row=>{
+        const key='plan-'+row.id,a=catalog[key],s=inspect(ch,key);
         const title=craft.recipes[a.recipe].name;
         return btn(key,a.icon()+'<span>'+title+'<small>'+(s.learnedPlan?'已学':'未学')+' · '+s.planCount+' 张</small></span>',false,key===id?'on':'')
       }).join('');
-      const task=item.quest;
+      const task=!r.legacy||craft.priorTrades(d.gather).includes(r.job)?item.quest:null;
       const offer=(kind,desc,button,disabled)=>'<div class="kpTask"><div>'+desc+'</div>'+btn(kind,button,disabled)+'</div>';
       const place=tutor?tutor.area+' · '+tutor.who:'本职业导师';
       let body='';
@@ -43,7 +43,7 @@
         body=offer('buy','导师售图 · '+item.price+' 金<small>'+place+'　每张限购一次</small>',q.bought?'已购买':'购买一张',!near||!taught||q.bought||ch.gold<item.price)+
           offer('quest','职业任务 · '+task.name+'<small>交付初级'+basic.name+' '+have+' / '+task.qty+'，奖励本图纸 1 张</small>',q.done?'已完成':'交付成品',!near||!taught||q.done||have<task.qty)
       }else{
-        body='<div>掉落来源<small>'+item.source+'</small></div><div>使用后学会制作'+craft.grades[r.t-1]+r.name+'<small>'+craft.inspect(ch,r.id).description+'</small></div>'
+        body='<div>图纸来源<small>'+(r.legacy?'旧版留存 · 也可向其他玩家购买':item.source)+'</small></div><div>使用后学会制作'+craft.grades[r.t-1]+r.name+'<small>'+craft.inspect(ch,r.id).description+'</small></div>'
       }
       const canTrade=!!m?.open&&!!m?.addPlans;
       const hint=note||(task&&!near?'前往'+place+'处购买或交任务。':q.learnedPlan?'配方已掌握，多余的图纸可出售。':q.canLearn?'学习将消耗 1 张图纸，永久掌握。':q.learnReason);

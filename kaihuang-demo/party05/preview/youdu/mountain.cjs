@@ -372,9 +372,68 @@ function mountainPaint(){
     ridge:[800,603,350,202,[[804,754],[818,724],[846,709],[850,677],[859,655],[891,637],[937,625],[978,616],[1012,615],[1057,607],[1091,613],[1121,612],[1138,621],[1145,672],[1134,685],[1081,694],[1069,734],[1014,756],[961,782],[916,804],[903,783],[882,774],[862,755],[842,773]]],
     slab:[494,352,177,119,[[496,462],[503,443],[541,409],[572,384],[618,363],[645,356],[659,364],[666,380],[670,427],[638,443],[603,456],[578,457],[543,471],[527,465]]]
   };
+  // 林中松露出树根，崖边的矮松原画自带积雪，只续雪窝。和树同层绘制，
+  // 让前方的屋墙、石壁仍能盖住树脚，人物经过时整个树根与树干一起淡出。
+  function rootBank(variant){
+    return texture('pine-bank-'+variant,()=>{
+      const a=surface(204,60),c=a.getContext('2d'),rng=random(932+variant*1331);
+      c.scale(2,2);c.translate(51,17);
+      const side=variant%2?1:-1;
+      const root=(x,y,dir,len,drop,r)=>{
+        c.save();c.translate(x,y);c.scale(dir,1);
+        // 根须向两侧渐细，在凸起的覆雪下消失。
+        c.beginPath();c.moveTo(-2,-r);
+        c.bezierCurveTo(len*.21,-r*.64,len*.21,drop*.57,len*.52,drop*.54);
+        c.quadraticCurveTo(len*.75,drop*.51,len,drop);
+        c.quadraticCurveTo(len*.85,drop-.4,len*.6,drop*.89);
+        c.quadraticCurveTo(len*.24,drop*.95,-2,r*.54);
+        c.fillStyle='#343746';c.fill();
+        c.beginPath();c.moveTo(-1,-r*.65);c.quadraticCurveTo(len*.3,drop*.67,len*.63,drop*.64);
+        c.lineWidth=.98;c.strokeStyle='#928e82';c.stroke();
+        c.restore()
+      };
+      const drift=(x,y,w,t)=>{
+        c.drawImage(foot(true),x-w*.62,y-w*.06,w*1.24,w*.32);
+        snowCap(c,t,x,y,w,w*(.22+rng()*.11))
+      };
+      for(const d of [-1,1]){
+        const len=7+rng()*12;
+        root(d*8,-1.7,d,len,1+rng()*4,3.4);
+        if(d===side)root(d*3,-.7,d,6+rng()*8,4+rng()*3,2.8);
+        drift(d*(8+len*.79),2+rng()*4,17+rng()*16,rng())
+      }
+      if(variant%3!==0)root(-side*1.3,-.3,-side,4+rng()*3,3+rng()*3,2.6);
+      drift(-side*(3+rng()*8),3,14+rng()*11,rng());
+      drift(side*14,0,11+rng()*10,rng());
+      if(variant<4)drift(side*4,5,13+rng()*10,rng());
+      for(let j=0;j<11;j++){
+        const x=(rng()-.5)*65,y=rng()*9+3;
+        c.fillStyle=j%4?'#42455b80':'#f7faffce';
+        c.beginPath();c.ellipse(x,y,.55+rng()*1.65,.32+rng()*.38,rng()-.5,0,Math.PI*2);c.fill()
+      }
+      return a
+    })
+  }
+  function pineFoot(c,w,y,flip){
+    // 雪上树冠投下的柔影比树干接触处浅且长，光向不随树的镜像改变。
+    c.save();c.translate(0,y);if(flip)c.scale(-1,1);
+    c.globalAlpha*=.62;
+    c.drawImage(foot(true),-w*.47,-w*.22,w*1.32,w*.44);
+    c.drawImage(foot(true),-w*.37,-w*.125,w*.78,w*.25);
+    c.drawImage(foot(true),-w*.23,-w*.06,w*.46,w*.14);
+    c.restore()
+  }
   function grove(c,p){
     if(!ready(IMAGES.qprops))return false;
     const key=species.get(p);
+    if(!key&&p.t<2){
+      const {w,h,u,v}=p,q=prop(p.t,true),y=h*.039;
+      pineFoot(c,w,y,p.flip);
+      c.drawImage(q.a,q.sx,q.sy,q.w,q.h,-w*.5,-h*.95,w,h);
+      const variant=Math.abs(Math.round(u+v*3))%8;
+      c.drawImage(rootBank(variant),-w*.51,y-w*.17,w*1.02,w*.30);
+      return true
+    }
     if(!key)return false;
     const {u,v,w,h}=p,cliff=!!contour[key],tree=key==='pine';
     if(cliff&&!ready(IMAGES.qsnow))return false;
@@ -402,8 +461,13 @@ function mountainPaint(){
       c.drawImage(brush('slope'),-width*.7,-height*.52,width*1.52,height*.97);
       c.drawImage(foot(true),-width*.57,-height*.41,width*1.2,height*.6)
     }
+    if(tree)pineFoot(c,width,height*.017,p.flip);
     c.drawImage(a,-width*.5,-height*(tree?.94:.91),width,height);
     const t=.5+.5*Math.sin(u*.19+v*.3);
+    if(tree){
+      snowCap(c,t,width*(t-.5)*.26,height*.024,width*.38,width*.088);
+      snowCap(c,1-t,width*(t<.5?.23:-.23),height*.004,width*.23,width*.059)
+    }
     if(cliff){
       if(t<.5)c.drawImage(brush('rubble'),-width*.13,-height*.71,width*.84,height*.97);
       else c.drawImage(brush('low'),-width*.22,-height*.53,width*.92,height*.68);

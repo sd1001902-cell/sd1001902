@@ -308,6 +308,27 @@ function bridge(){
  }
  c.restore()
 }
+// 整块宫砖直接截在水面会像悬浮的圆片。沿两座独立汀洲的等高线收边，
+// 先铺湿石和压缝，再由岸草、碎石及落叶盖住部分接头。
+function islets(){
+ for(const [x,y,r,squash] of [[721,1029,23,1.6],[1434,595,44,1.32]]){
+   c.save();c.translate(x,y);c.scale(1,1/squash);
+   const count=round(TAU*r/10);
+   for(let i=0;i<count;i++){
+     const a=i*TAU/count,b=(i+1)*TAU/count;
+     const arc=(radius,width,color)=>{
+       c.strokeStyle=color;c.lineWidth=width;
+       c.beginPath();c.arc(0,0,radius,a,b);c.stroke()
+     };
+     arc(r-2.8,5.6,'#182b2e');
+     arc(r-2.25,3.9,['#475355','#5c6158','#585a50','#414f4e','#636559'][i%5]);
+     arc(r-3.9,.47,'#b1a783');arc(r-.84,.77,'#1b3739');
+     line([[(r-5)*cos(a),(r-5)*sin(a)],[r*cos(a),r*sin(a)]],'#15252a',.57)
+   }
+   c.restore();
+   if(x===721)stamp(x,y,21,.78)
+ }
+}
 function micro(){
  c.save();c.scale(S,S);
  for(let i=0;i<1450;i++){
@@ -322,6 +343,7 @@ function micro(){
      line([[X-r*.65,Y-r*.21],[X+r*.42,Y-r*.32]],'#cccab38f',.28)
    }
  }
+ islets();
  // 岸边石屑、青苔、浮沫与睡莲。所有地面和碎浪严格按同一条水线区分。
  for(let i=0;i<565000;i++){
    const X=rand()*W,Y=rand()*H,d=h.wet(X,Y);

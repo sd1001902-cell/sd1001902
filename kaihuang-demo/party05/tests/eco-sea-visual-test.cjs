@@ -32,7 +32,9 @@ const sea=vm.runInNewContext([source('liubo-full','habitat'),
   source('liubo-full','relief'),
   '({draw:liuboDecor,list:visible,props:jadeProps,water:xiongWater})'
 ].join('\n'));
-const ctx={save(){},restore(){},translate(){},scale(){},drawImage(){},fillRect(){},createRadialGradient(){return {addColorStop(){}}}};
+const ctx={globalAlpha:1,save(){},restore(){},translate(){},scale(){},drawImage(){},fillRect(){},
+  beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},quadraticCurveTo(){},stroke(){},
+  createRadialGradient(){return {addColorStop(){}}}};
 let layout;
 for(const t of [0,6,12,18,24,36,48]){
   sea.draw(ctx,{t},null,0,0,1600,1120,false);

@@ -301,9 +301,13 @@ const trails=(()=>{
     bend(c,'#9c9062',2.1,0,-.4,m+sx,n+sy-.4,u,v-.4);
     bend(c,'#dbca89a8',.75,0,-1,m+sx,n+sy-1,u,v-1);
     if(d.weight){
-      oval(c,0,2,9,3.9,'#093944a6');
+      oval(c,1,3,12,3.9,'#09394488');
+      oval(c,-6,3,7,1.7,'#527f78');
       shape(c,'#507774','#253e43',-7,1,-6,-5,2,-7,8,-3,6,2,-3,3);
-      line(c,'#8fa897',1.4,-5,-4,1,-6,6,-4)
+      line(c,'#8fa897',1.4,-5,-4,1,-6,6,-4);
+      bend(c,'#16373c',3.3,-1,1,2,-8,6,-4);
+      bend(c,'#cfbb83',1.6,-1,1,2,-8,6,-4);
+      line(c,'#6cb1a7',1.3,-7,2,-2,3,5,2,10,3);
       leaf(c,-8,-5,7.3,1.7,-1.1,'#225f5a','#8bc4a1');
       leaf(c,-12,-3,6,1.8,.65,'#1a5650','#609879')
     }
@@ -312,9 +316,17 @@ const trails=(()=>{
   }
   function moor(c,i,t,low){
     oval(c,0,3,19,6,'#082d3e70');
+    for(const d of [-1,1]){
+      const x=d*(12+(i%3)*1.7);
+      oval(c,x,4,6.5,2.5,'#164952');
+      oval(c,x,3,5.8,2.1,'#588482');
+      oval(c,x-1,2,3.1,.9,'#8abbab')
+    }
     shape(c,'#375f5b','#113840',-12,1,-11,-5,-6,-9,6,-9,12,-5,12,2,5,4,-6,4);
     line(c,'#af9a68',1.8,-11,-3,0,0,11,-3);
     line(c,'#62918a',1.4,-12,0,0,3,10,0);
+    bend(c,'#578f87',2.4,-14,4,2,6,12,3);
+    bend(c,'#8cc4ae',1,-10,3,0,5,7,3);
     oval(c,0,-9,9,4,'#18383c');oval(c,0,-10,8,3.6,'#b4a371');oval(c,0,-10,6,2.3,'#124342');
     for(let k=-1;k<=1;k+=2){
       bend(c,'#2a4646',3,k*6,-10,k*11,-25,k*2,-28);
@@ -414,23 +426,45 @@ const trails=(()=>{
     }
     if(kind==='roots'||kind==='ford'){
       const frost=kind==='roots';
+      if(frost){
+        // 红果落枝从雪石背风面探出。枝影伏地，果柄与小枝相接，避免树下浮着一串红点。
+        const dir=Math.sin(a*3)<0?-1:1,dy=Math.sin(angle)*5+Math.sin(a*2)*4;
+        c.scale(dir,1);
+        c.scale(.84+.18*Math.cos(a),.96+.23*Math.sin(a));
+        oval(c,1,3,18,4,'#47558038');
+        bend(c,'#53576959',3,-13,3,-4,2,17,dy+4);
+        bend(c,'#594839',1.6,-13,2,-3,-1,17,dy);
+        for(let j=variant===3?1:0;j<3;j++){
+          const x=j*8-4,y=dy*(x+13)/30,h=6+4*Math.sin(j+a);
+          const k=j===1?-1:1;
+          line(c,'#524934',1.1,x-3,y,x,y-h,x+3*k,y-h-1.5);
+          leaf(c,x-2,y-h*.66,4.5,1.84,.44,'#485338','#aab376');
+          leaf(c,x+3,y-1,4.1,1.65,-.4,'#475433','#b7bd88');
+          if(j===1&&variant===3)continue;
+          oval(c,x+3*k,y-h-1,2.45,2.25,'#783c29');
+          oval(c,x+3*k,y-h-1.5,1.84,1.76,'#cd4826');
+          oval(c,x+3*k-.6,y-h-2.3,.82,.71,'#ffedcd')
+        }
+        rock(c,-12,1,.79+Math.cos(a)*.18,true,'#a2b8cf');
+        line(c,'#f3f6ffb8',1.6,-10,3,-4,2,1,2.6);
+        return
+      }
       c.rotate(angle);
       for(let i=variant===3?0:-2;i<=2;i++){
         const x=i*9+Math.sin(a*i)*4,y=Math.sin(a+i*2)*4;
         oval(c,x,y+1.2,5,2,'#493c2f40');
-        leaf(c,x,y,4.7,1.9,.54*Math.sin(a*2+i),frost?'#616630':'#557035','#c4c581');
+        leaf(c,x,y,4.7,1.9,.54*Math.sin(a*2+i),'#557035','#c4c581');
         if(i%2===0){
           oval(c,x-3,y-1,2.6,2,'#78411f');
-          oval(c,x-3,y-2,2.1,1.8,frost?'#c94824':'#ffaf54');
+          oval(c,x-3,y-2,2.1,1.8,'#ffaf54');
           oval(c,x-3.4,y-2.8,.96,.72,'#fff1c4')
         }
       }
       c.rotate(-angle);
-      // 桥面不长草，雪上草丛贴着背风的小石生长。
-      if(frost||d.x< -496){
+      // 桥面不长草。
+      if(d.x< -496){
         const x=left*13,y=5*Math.cos(a);
-        if(frost)rock(c,x+left*6,y+2,.87,true,'#a2b8cf');
-        if(a<4.6&&variant!==1)sprig(c,x,y,frost?'#b94828':'#ffcf70',false);
+        if(a<4.6&&variant!==1)sprig(c,x,y,'#ffcf70',false);
         else leaf(c,x,y,8,2.8,-.7,'#506241','#bbca85')
       }
       return

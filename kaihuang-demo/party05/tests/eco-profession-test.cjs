@@ -81,12 +81,21 @@ async function suite(){
   assert(khEco.tx(ch,d=>Object.keys(khEco.catalog).every(k=>khEco.change(d,k,100))));
   const info=id=>craft.inspect(ch,id);
   assert(!info('bogus')&&!info('grip1').canMake&&!info('grip1').learned);
+  assert(info('edge1').canMake&&!info('stone1').canMake);
+  // 在同一临时角色模拟旧拜师记录，继续验证旧制品的加工、使用与冻结。
+  assert(khEco.tx(ch,d=>{d.gather.oldTrades=['forge','cook','joinery'];return true}));
   assert(info('stone1').canMake&&info('stone1').unlocked&&!info('stone2').unlocked);
   assert.equal(info('fitting1').input[2].missing,1);
   assert.equal(khEco.get('gather').progress(ch,'mine').next.level,10);
   reject(()=>make('grip1'));reject(()=>make('fitting1'));
   assert(trade());
-  const grip=book().orders.find(o=>o.mat==='grip1');assert(grip);
+  let grip=book().orders.find(o=>o.mat==='grip1');
+  if(!grip){
+    // 供货换代后，模拟曾经上架且尚未成交的原商品。
+    grip=book().orders.find(o=>o.seller&&craft.recipes[o.mat]);assert(grip);
+    grip.mat='grip1';grip.qty=1;grip.bids=[]
+  }
+  assert(grip);
   const pay={kind:'buy',id:grip.id},balance=ch.gold;
   failure(()=>trade(pay));assert(trade(pay));reject(()=>trade(pay));
   assert.equal(qty('grip1'),1);assert.equal(ch.gold,balance-grip.buy);assert(!work().xp.joinery);
@@ -144,7 +153,7 @@ async function suite(){
   reject(()=>make('stone1'));assert(make('grip1'));assert.equal(work().xp.forge,old);
   time+=86400000;walk('joinery');press('放弃木工');press('确认放弃');press('告辞');
   walk('forge');press('学习锻造');press('告辞');assert.equal(work().xp.forge,old);assert(make('stone1'));
-  console.log('通过 · 60 个商品号可上架与撤单，三门坏档拦截，转行保留熟练度、重学和限时检查');
+  console.log('通过 · 110 个商品号可上架与撤单，三门坏档拦截，转行保留熟练度、重学和限时检查');
 
   // 中、高、特各档都同时核对角色等级和实采次数，旧版已解锁品阶保留。
   const thresholds={mine:[20,60,120],herb:[24,72,144],skin:[16,48,96],wood:[22,66,132],fish:[14,42,84]};

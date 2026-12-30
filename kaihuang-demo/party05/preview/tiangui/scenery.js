@@ -22,13 +22,14 @@ const tgScenery=(()=>{
     const [X,Y]=W2S(p.x,p.y),{w,h,a,b,flip,kind}=p;
     // 石灯、断柱和凤柱的飘带不遮住角色。
     const slim=kind===3||kind===4||kind===7;
-    const reach=w*(slim?.24:.405)+17;
+    const pivot=flip?1-a:a;
     let alpha=1;
     for(const unit of g.units){
       if(!unit.alive||unit.y>=p.y)continue;
-      const dx=Math.abs(unit.x-p.x),dy=(p.y-unit.y)*KY;
+      const delta=unit.x-p.x,dx=Math.abs(delta),dy=(p.y-unit.y)*KY;
+      const reach=w*(slim?.24:Math.max(.19,(delta<0?pivot:1-pivot)-.06))+17;
       if(dx>reach||dy>h*b)continue;
-      const cover=clamp((reach-dx)/29,0,1)*clamp((h*b-dy)/48,0,1);
+      const cover=clamp((reach-dx)/29,0,1)*clamp((h*b-dy)/Math.min(48,h*.4),0,1);
       const amount=unit===g.player?(slim?.52:.73):unit.team===g.player.team?.36:.43;
       alpha=Math.min(alpha,1-cover*amount)
     }

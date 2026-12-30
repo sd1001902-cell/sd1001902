@@ -20,6 +20,22 @@
   #khMarket .mkFilters{padding:6px 9px;border-bottom:1px solid #655137;background:#32271c7a}
   #khMarket select{font:inherit;min-height:30px;background:var(--ka-wood);border:1px solid var(--ka-line);border-radius:4px;color:#efdcaf;padding:3px 6px;min-width:0;box-shadow:var(--ka-rim)}
   #khMarket option{background:#261e17}
+  #khMarket .mkTools{display:flex;align-items:center;gap:5px}
+  #khMarket .mkTools+.mkTools{margin-top:5px}
+  #khMarket .mkTools select{flex:1;width:0}
+  #khMarket .mkTools [data-filter=sort]{flex:0 0 111px}
+  #khMarket .mkFilters [data-act=clear]{min-height:32px;color:#ffdb97}
+  #khMarket .mkSearch{position:relative;flex:1;min-width:0}
+  #khMarket .mkSearch:before,#khMarket .mkSearch:after{content:"";position:absolute;pointer-events:none}
+  #khMarket .mkSearch:before{width:10px;height:10px;border:2px solid #d4af73;border-radius:50%;left:9px;top:7px}
+  #khMarket .mkSearch:after{width:8px;height:2px;background:#d4af73;left:19px;top:22px;transform:rotate(45deg)}
+  #khMarket #mkQuery{display:block;width:100%;padding:3px 31px 3px 31px;text-align:left;font:14px var(--serif);letter-spacing:0;background:linear-gradient(#100f0d,#1e1e19);border-radius:4px;color:#ffedcc}
+  #khMarket #mkQuery::placeholder{color:#d4c09e}
+  #khMarket [data-act=erase]{position:absolute;right:0;top:0;width:32px;height:32px;font:20px/1 var(--serif);color:#ffda93}
+  #khMarket [data-act=erase][hidden]{display:none}
+  #khMarket select:has(option:checked:not([value=""])){border-color:#83b6a7;color:#bcf5df;background:var(--ka-mark)}
+  #khMarket .mkFilters.mkLine b{flex:1;overflow-wrap:anywhere}
+  #khMarket .mkFilters.mkLine button{flex:none}
   #khMarket .scroll{overscroll-behavior:contain;scrollbar-color:#8c7048 #15130f;scrollbar-width:thin;touch-action:pan-y}
   #khMarket .mkLot{width:100%;padding:7px 11px;border-bottom:1px solid #946e3e47;text-align:left;line-height:1.45;touch-action:pan-y}
   #khMarket :is(.mkLot,.mkLedger>div):nth-child(even){background-color:#ffda9c08}
@@ -74,6 +90,11 @@
     #khMarket .mkBody{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
     #khMarket .mkFilters{gap:4px;padding:5px}
     #khMarket .mkFilters select{padding:3px}
+    #khMarket .mkTools{gap:3px}
+    #khMarket .mkTools [data-filter=sort]{flex-basis:96px}
+    #khMarket .mkTools select{font-size:12px;padding-inline:2px}
+    #khMarket #mkQuery{font-size:13px;padding-inline:28px}
+    #khMarket .mkFilters [data-act=clear]{padding-inline:6px}
     #khMarket .btn,#khMarket .big{padding:4px 8px;letter-spacing:0}
     #khMarket .mkLot{gap:6px;padding-inline:7px}
     #khMarket aside{padding:6px 8px;line-height:1.45}

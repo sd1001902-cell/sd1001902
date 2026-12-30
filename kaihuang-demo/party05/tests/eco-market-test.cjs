@@ -219,8 +219,10 @@ function trial(){
   const ids=Object.keys(catalog),sheets=()=>m().orders.filter(o=>o.seller&&catalog[o.mat]);
   const count=id=>p.count(khEco.read(CH),id),add=(id,n)=>check(khEco.tx(CH,d=>p.change(d,id,n)));
   const listPlan=(mat,qty=1,start=99,buy=140)=>({...sell(qty,start,buy),mat});
-  check.equal(ids.length,45);
-  check.equal(new Set(ids).size,45);
+  const hasLegacy=ids.some(id=>catalog[id].legacy);
+  check.equal(ids.filter(id=>catalog[id].legacy).length,hasLegacy?45:0);
+  check.equal(ids.filter(id=>!catalog[id].legacy).length,hasLegacy?40:45);
+  check.equal(new Set(ids).size,ids.length);
   restart();run();check.equal(snapshot(),legacy); // 不补写已经开过的旧批次
   reject(listPlan('plan-grip1'));reject(listPlan('plan-mine2'));
   const priorMats=clone(CH.khEco.mats),priorWork=JSON.stringify(CH.khEco.gather.work);
@@ -237,7 +239,7 @@ function trial(){
   }
   check.deepEqual(CH.khEco.mats,priorMats);check.equal(JSON.stringify(CH.khEco.gather.work),priorWork);
 
-  // 每一批只抽有限的图纸，不能把图纸混进每两批轮完的 60 种制品。
+  // 每一批只抽有限的在产图纸，不能混进制品摊位。
   let special=0,batches=0;
   for(let i=0;i<96;i++){
     now+=15*min;run();
@@ -249,6 +251,7 @@ function trial(){
     check(madeOffers(m().orders).length<=60&&rawOffers(m().orders).length<=24);
     for(const o of lots){
       const item=catalog[o.mat];check.equal(o.qty,1);
+      check(!item.legacy);
       if(item.tier===2)check(o.buy<=item.price);
       if(item.tier===4)special++;
     }
@@ -335,7 +338,7 @@ function trial(){
   check.equal(ownLots().length,6);check.equal(CH.gold,money+38);
   check.equal(m().log.filter(x=>x.id===freed&&x.kind==='expire').length,1);
   console.log('通过 · 满仓 8 单跨日重挂，防换货、重复、重读、写盘失败、成交收费和腾位回退');
-  console.log('通过 · '+source+' 45 种上架和退回，96 批售卖、买断、竞得、手续费、离线等价、满包、回滚和存档校验');
+  console.log('通过 · '+source+' '+ids.length+' 种上架和退回，96 批售卖、买断、竞得、手续费、离线等价、满包、回滚和存档校验');
 }
 const disk=new Map();
 const context={check,console,TextEncoder,btoa,atob,setInterval(){},window:{addEventListener(){}},

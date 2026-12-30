@@ -33,7 +33,7 @@ async function suite(){
   const footer=t=>{const b=$('#pbtns').children.find(b=>b.textContent===t);assert(b?.onclick,t);b.onclick()};
   const normal={forge:'mine,wood',alchemy:'herb,fish',leather:'skin,herb',joinery:'wood,mine',cook:'fish,herb'};
   const cross={fitting:'grip',draught:'ration',pack:'tool',tack:'plate',camp:'patch',feast:'tonic'};
-  const oldPot=ch.pot,oldGold=ch.gold,all=Object.values(recipes);
+  const oldPot=ch.pot,oldGold=ch.gold,all=Object.values(recipes).filter(r=>r.legacy);
   assert.equal(all.length,60);
   for(const [j,raws] of Object.entries(normal)){
     assert.equal(jobs[j].raw.join(','),raws);
@@ -53,7 +53,7 @@ async function suite(){
   failure(()=>make('grip1'));assert(!w());
   let back=0;
   craft.open(()=>back++,{raw:'mine'});
-  tap('item-fitting');assert.match($('#pbody').innerHTML,/data-k="make" disabled/);
+  tap('legacy');tap('item-fitting');assert.match($('#pbody').innerHTML,/data-k="make" disabled/);
   tap('part-grip1');const first=button('make').onclick;
   first();first();assert.equal(stock('grip1'),1);assert.equal(raw('wood1'),1998);assert.equal(raw('mine1'),1999);
   tap('previous');failure(()=>make('fitting1'));tap('make');
@@ -127,7 +127,8 @@ async function suite(){
   let total=0;
   for(const job of Object.keys(jobs)){
     specialize(job);
-    const q=order(job,2,time),n=stock(q.id),alt=order(job,3,time);
+    const q=order(job,2,time),alt=order(job,3,time);
+    assert(khEco.tx(ch,d=>craft.changeStock(d,q.id,1)));const n=stock(q.id);
     reject(()=>deliver({...q,day:q.day-1}));failure(()=>deliver(q));assert(deliver(q));
     assert.equal(stock(q.id),n-1);total+=q.pay;assert.equal(ch.gold,total);
     reject(()=>deliver(alt));reload();reject(()=>deliver(q))
@@ -187,7 +188,7 @@ async function suite(){
   assert.equal(stock('ration1'),food+1);assert(use('ration1'));assert.equal(stock('ration1'),food);
   assert.equal(w().buffs['餐食'].id,'ration1');assert.equal(ch.pot,oldPot);
   time+=600000;
-  reject(()=>deliver(quote));assert(deliver(order('forge',1,time)));
+  reject(()=>deliver(quote));const fresh=order('forge',1,time);assert(make(fresh.id));assert(deliver(fresh));
   assert.equal(Object.keys(w().buffs).length,0);reload();
   console.log('通过 · 五门委托、跨档防重和跨日、野外工具实采、马具、回血、伤害和减伤、宴席和随身制品、对战隔离、到期清除')
 

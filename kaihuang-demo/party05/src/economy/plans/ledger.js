@@ -67,6 +67,7 @@
     if(!mentors.nearby(n,G))return false;
     return khEco.tx(ch,(d,wallet)=>{
       const b=d.gather,field=kind==='buy'?'bought':'done',q=item.quest;
+      if(item.legacy&&!craft.priorTrades(b).includes(item.job))return false;
       if(!b.trades?.includes(item.job)||b.plans?.[field][id])return false;
       if(kind==='buy'){
         if(wallet.gold<item.price)return false;

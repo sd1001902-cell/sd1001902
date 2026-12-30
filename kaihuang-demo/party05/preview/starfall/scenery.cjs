@@ -2,6 +2,9 @@
 // 同一套锚点供实景排序、地面接触影与全图使用。不再使用与门楼原画风格不同的独立狮像。
 const fs=require('node:fs'),path=require('node:path');
 const crops={
+  youngMaple:[2,1024,0,378,446,.32,.919],highMaple:[2,512,0,505,463,.49,.884],
+  leanMaple:[2,0,0,497,274,.76,.855],silkGinkgo:[2,0,560,495,547,.49,.918],
+  geode:[2,512,560,505,213,.50,.839],spill:[2,1024,560,496,275,.50,.85],
   maple:[0,5,0,500,490,.44,.868],ore:[0,531,1,456,470,.5,.866],
   scree:[0,1025,47,511,385,.5,.845],lamp:[0,74,494,417,530,.39,.918],
   standard:[0,556,471,425,553,.36,.905],skip:[0,1015,531,506,473,.51,.825],
@@ -32,8 +35,29 @@ function verify({stands,feet,seat}){
   }
   return Math.min(...gaps)
 }
+// 路肩与荒坡上的树才有土层。只取驿站原画中没有车辙的土壤，
+// 裁去崖外部分，沿地势破开边缘，投影和树根最后落在土层上。
+function forestFloor({c,createCanvas,sat,seat},earth,x,y,w,dx,dy){
+  const a=Math.round(w*(dx+.29)*6),b=Math.round(w*(dy+.22)*6);
+  const bed=createCanvas(2*a,2*b),ctx=bed.getContext('2d');
+  const phase=(x+3*y)*.13,slope=.23*Math.cos(phase);
+  ctx.drawImage(earth,333+x%42,148+y%418,269,191,0,0,2*a,2*b);
+  const frame=ctx.getImageData(0,0,2*a,2*b),d=frame.data;
+  for(let j=0;j<2*b;j++)for(let i=0;i<2*a;i++){
+    const u=i/a-1,v=j/b-1+u*slope,k=(j*2*a+i)*4;
+    const edge=.88-u*u-v*v+.11*Math.sin(phase+u*8+v*3)+.09*Math.sin(v*13-u*9)+.08*Math.sin(i*.27+j*.13);
+    if(edge<=0){d[k+3]=0;continue}
+    const land=sat((-seat(x+(i-a)/6,y+(j-b)/6)-1)/4);
+    // 保留草籽、土砾原有的明暗，湿土偏深，边缘逐渐露出原地表。
+    const light=.85+.12*Math.cos(u*4+phase)*Math.sin(v*5);
+    d[k]*=light;d[k+1]*=light*.95;d[k+2]*=light*.91;
+    d[k+3]=232*land*sat(edge*1.63)
+  }
+  ctx.putImageData(frame,0,0);
+  c.drawImage(bed,x-a/6,y-b/6,a/3,b/3)
+}
 async function paint({c,load,shade,createCanvas,sat,dir,stands,feet,seat,sprite}){
-  const data=await Promise.all(['props','relics'].map(load)),images={},meta={};
+  const data=await Promise.all(['props','relics','groves'].map(load)),images={},meta={};
   const variants=new Map();
   for(const [kind,x,,width] of stands){
     const key=sprite(kind,x,width);
@@ -62,6 +86,10 @@ async function paint({c,load,shade,createCanvas,sat,dir,stands,feet,seat,sprite}
   }
   fs.writeFileSync(path.join(dir,'stands.json'),JSON.stringify(meta));
   // 延续门楼的光向，落影偏右后侧。阴影只留在地表层，角色遮挡时仍保留接地点。
+  const earth=await load('waystation');
+  for(const [kind,x,y,w] of stands){
+    if(/Maple$|^silkGinkgo$/.test(kind))forestFloor({c,createCanvas,sat,seat},earth,x,y,w,...feet[kind])
+  }
   const shadow={};
   for(const [kind,img] of Object.entries(images)){
     const tile=createCanvas(img.width,img.height),p=tile.getContext('2d');

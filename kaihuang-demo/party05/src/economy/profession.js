@@ -6,11 +6,11 @@ khEco.add('profession',(()=>{
     skin:['剥皮','gate','gate','hunter','human','zhong','白刃','桑九',1184,526,287,617,'先拾完野兽身上的战利品，再取皮。制皮师需要好皮子。'],
     wood:['伐木','arena','arena','warrior','human','kuafu','山榆','老樟',310,354,404,397,'留意林缘的树木，锻造和木工都要木料。'],
     fish:['钓鱼','port','port','hunter','elf','zhong','灰帆','江叟',771,822,1196,794,'看水面起的鱼花。钓上来的鱼可以做菜，也可以炼药。'],
-    forge:['锻造','battle','battle','warrior','dwarf','zhong','铸铁匠','炉生',1034,631,831,835,'带矿石和木材来。要做武器配件，先向木工买一根武器柄。'],
-    alchemy:['炼金','tower','tree','mage','elf','qingqiu','月桂','丹砂',688,387,806,323,'草药配鱼可以制成合剂。战斗药水还得用厨师的恢复食物。'],
-    leather:['制皮','arena','arena','rogue','human','qingqiu','红线','绣娘',442,414,536,453,'兽皮配草药做补片。背包要木工的工具，马具要锻造的护甲片。'],
-    joinery:['木工','market','market','hunter','dwarf','kuafu','橡果','鲁青',329,561,335,642,'木材配矿石，做武器柄和工具。做营地用品还要制皮师的补片。'],
-    cook:['烹饪','market','market','priest','human','zhong','麦叔','禾娘',469,541,483,618,'带鱼和草药来烧菜。要摆一桌团队宴席，先买炼金师的药剂。']
+    forge:['锻造','battle','battle','warrior','dwarf','zhong','铸铁匠','炉生',1034,631,831,835,'带矿石和木材来。铜铆钉能做背包，开刃石能强化普攻。'],
+    alchemy:['炼金','tower','tree','mage','elf','qingqiu','月桂','丹砂',688,387,806,323,'草药配鱼能制成凝露。做药匣还需要柳木架和韧皮带。'],
+    leather:['制皮','arena','arena','rogue','human','qingqiu','红线','绣娘',442,414,536,453,'兽皮配草药做皮绳。做战鼓还要青铁箍和柳木架。'],
+    joinery:['木工','market','market','hunter','dwarf','kuafu','橡果','鲁青',329,561,335,642,'木材配矿石做松木柄。给随行工台备榫钉别忘了铜铆钉。'],
+    cook:['烹饪','market','market','priest','human','zhong','麦叔','禾娘',469,541,483,618,'带鱼和草药来烧菜。要摆一桌团队宴席，先买炼金师的草本凝露。']
   };
   const cache={},day=86400000;
   function tutors(z){
@@ -35,6 +35,7 @@ khEco.add('profession',(()=>{
     if(!ch||ch!==CH||!n||find(n.key)!==n||!nearby(n,G))return false;
     return khEco.tx(ch,d=>{
       const b=d.gather,k=field(n.key),list=b[k]??=[];
+      if(k==='trades')b.oldTrades??=khEco.get('craft').priorTrades(b);
       if(leave){
         if(!list.includes(n.key))return false;
         if(k==='trades'){
@@ -72,7 +73,7 @@ khEco.add('profession',(()=>{
       const choice=(name,fn,big=false)=>({t:name,big,fn:()=>{if(active()&&revision===version)fn()}});
       const buttons=[choice('告辞',()=>{revision++;resume()})];
       const submit=leave=>show(study(ch,n,leave)?(leave?'已放弃':'已学会')+title+
-        (production&&!leave?'，导师已传授三种初级配方。':''):'未能保存，请检查后重试');
+        (production&&!leave?'，导师已传授两种初级配方。':''):'未能保存，请检查后重试');
       const remark=production?'转行后 24 小时内不能再次放弃生产职业。':'重新学习时保留采集进度。';
       const giveUp=()=>{
         popup('放弃'+title+'？','<div class="note">放弃后腾出一门名额，熟练度和物品保留。<br>'+remark+'</div>',[
@@ -86,7 +87,7 @@ khEco.add('profession',(()=>{
       if(production&&have)buttons.push(choice('图纸与任务',()=>{
         revision++;
         const craft=khEco.get('craft');
-        khEco.get('plans').open(ch,'plan-'+craft.jobs[key].items[0]+'2',()=>show())
+        khEco.get('plans').open(ch,'plan-'+craft.atTier(key,2)[0].id,()=>show())
       }));
       buttons.push(choice(production?'查看配方':'材料包',()=>{
         if(production)khEco.get('craft').open(()=>show(),{job:key});

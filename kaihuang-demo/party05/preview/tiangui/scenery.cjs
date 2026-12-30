@@ -4,9 +4,12 @@ const fs=require('node:fs'),path=require('node:path');
 const crops=[
  [16,25,485,450,.39,.903,.42,.115],[529,141,470,323,.50,.86,.49,.115],
  [1059,22,459,454,.50,.89,.49,.115],[84,515,347,489,.50,.91,.32,.15],
- [568,511,379,494,.50,.90,.415,.15],[1029,611,504,352,.50,.83,.49,.15],
+ [568,511,379,494,.50,.90,.415,.15],[0,560,506,284,.49,.839,.49,.117],
  [23,120,788,378,.39,.78,.61,.14],[840,2,529,522,.72,.917,.24,.09],
- [9,639,748,335,.50,.52,.48,.17],[791,525,737,486,.49,.84,.50,.116]
+ [9,639,748,335,.50,.52,.48,.17],[791,525,737,486,.49,.84,.50,.116],
+ [0,0,378,546,.49,.921,.36,.117],[512,0,493,349,.30,.866,.304,.081],
+ [1024,0,504,292,.49,.838,.48,.119],
+ [512,560,497,287,.49,.853,.48,.125],[1024,560,502,197,.5,.817,.48,.10]
 ];
 function inspect({stands,field,water}){
   let min=Infinity;
@@ -31,12 +34,12 @@ function inspect({stands,field,water}){
 }
 async function paint(env){
   const {c,stands,field,water,createCanvas,load,sat,dir,shadow,random}=env;
-  const sources=await Promise.all(['props','relics'].map(load));
+  const sources=await Promise.all(['props','relics','groves'].map(load));
   const images=[],atlas=[];
   for(const [k,[x,y,w,h,u,v]] of crops.entries()){
     const W=Math.min(w,Math.ceil(k===8?128:Math.max(...stands.filter(s=>s[0]===k).map(s=>s[3]))*4.55));
     const H=Math.round(W*h/w),a=createCanvas(W,H),b=a.getContext('2d');
-    b.imageSmoothingQuality='high';b.drawImage(sources[k<6?0:1],x,y,w,h,0,0,W,H);
+    b.imageSmoothingQuality='high';b.drawImage(sources[k<5?0:k>=6&&k<10?1:2],x,y,w,h,0,0,W,H);
     const pixels=b.getImageData(0,0,W,H),d=pixels.data;
     for(let i=0;i<d.length;i+=4){
       const base=sat((i/(4*W*H)-.64)*3.1);

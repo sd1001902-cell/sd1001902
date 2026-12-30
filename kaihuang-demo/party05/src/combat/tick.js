@@ -40,6 +40,7 @@ function applyInput(G, P, I) {
 }
 function meleeCast(G, P, id, loud) { const r = castSk(G, P, id, loud); if (!G.raid && !khPlayerControl(G) && r === 'range' && SK[id].range === 'melee') P.chase = { id, t: 1.5 }; return r }
 function unitUpdate(G, u, dt) {
+  if(u===G.player&&typeof khCraftTick==='function')khCraftTick(G,u,dt);
   if (u.gcd > 0) u.gcd -= dt; for (const k in u.cds) if (u.cds[k] > 0) u.cds[k] -= dt; if (u.potCd > 0) u.potCd -= dt;
   if (u.hitT > 0) u.hitT -= dt; u.actT += dt; if (u.stun > 0) u.stun -= dt;
   if (u.stk && (u.stk.t -= dt) <= 0) {

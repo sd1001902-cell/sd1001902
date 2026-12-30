@@ -1,17 +1,30 @@
 // 拍卖行只在打开、查价或交易时结算，不占用战斗帧。
 khEco.add('market',(()=>{
-  const goods=Object.assign(Object.create(null),khEco.catalog),materials=Object.values(goods);
+  const goods=Object.create(null);
+  const gathering={mine:'采矿',herb:'采药',skin:'剥皮',wood:'伐木',fish:'钓鱼'};
+  // 三个原目录中 skill 和 job 的含义不同。统一只读筛选字段，保留原字段和库存接口。
+  function marketRow(row,kind,jobKey,jobName){
+    return Object.freeze({...row,kind,jobKey,jobName,legacy:row.legacy===true,part:kind==='part'});
+  }
+  const materials=Object.values(khEco.catalog).map(row=>
+    goods[row.id]=marketRow(row,'raw',row.skill,gathering[row.skill]));
   const products=[],plans=[],isPlan=item=>item.skill==='plan';
-  let items=materials.slice();
-  // 三类摊位独立编号，旧原料、制品的库存轮换与报价种子不变。角色卖单仍用负号。
+  // 完整目录负责旧库存、玩家寄售和历史订单。只有模拟摊位使用在产子集。
+  let items=Object.freeze(materials.slice()),supplyGoods=[],supplySheets=[];
+  function indexGoods(){
+    items=Object.freeze(materials.concat(products,plans));
+    supplyGoods=products.filter(row=>!row.legacy);
+    supplySheets=plans.filter(row=>!row.legacy);
+  }
+  // 旧挂单和成交记录按每批 30 / 4 个编号反推开单时间，不能随目录大小变化。
   const OFFSET=200000000000,CRAFT_BATCH=30,PLAN_OFFSET=500000000000,PLAN_BATCH=4;
   function addCraft(rows){
     for(const row of rows){
       if(good(row.id))throw Error('重复商品 '+row.id);
-      products.push(goods[row.id]=Object.freeze(row));
+      products.push(goods[row.id]=marketRow(row,row.part?'part':'made',row.skill,row.job));
       skills[row.skill]=row.job
     }
-    items=materials.concat(products,plans);
+    indexGoods();
   }
   function addPlans(rows){
     const p=khEco.get('plans');
@@ -23,8 +36,8 @@ khEco.add('market',(()=>{
          !int(r.tier,2,4)||!int(r.price,2,MAX_PRICE)||typeof r.icon!=='function')return false;
       seen.add(r.id);
     }
-    for(const row of rows)plans.push(goods[row.id]=Object.freeze({...row}));
-    items=materials.concat(products,plans);
+    for(const row of rows)plans.push(goods[row.id]=marketRow(row,'plan',row.job,goods[row.recipe]?.jobName||skills[row.job]||row.job));
+    indexGoods();
     return true;
   }
   function quantity(d,id){
@@ -46,5 +59,5 @@ khEco.add('market',(()=>{
 /* @include economy/market/trade.js */
 /* @include economy/market/style.js */
 /* @include economy/market/view.js */
-  return {valid,open,trade,addCraft,addPlans};
+  return {valid,open,trade,addCraft,addPlans,get items(){return items}};
 })());

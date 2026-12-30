@@ -114,6 +114,42 @@ async function run(){
    }
    points.set(layer,list);return list
  }
+ // 沿同一条投影线分别看树前和树后。只给画笔传入临时观察点，保留角色、碰撞和存档。
+ function roots(snow){
+   const land=snow?Summit.QLand:QLand,geo=snow?Summit.QGeo:QGeo;
+   const props=snow?land.getWorld('s').plants:QProps;
+   const p=props.find(o=>snow?Math.round(o.x)===1472&&Math.round(o.y)===3223:o.t===2&&o.x===1551);
+   assert(p);assert(!geo.free(p.x,p.y),'树干无碰撞');
+   const saved={x:CAM.x,y:CAM.y,sx:CAM.sx,sy:CAM.sy},zoom=VIEW.z,low=FX.low,rng=Math.random;
+   const info=JSON.stringify(props),ch=JSON.stringify(CH);
+   const c=document.createElement('canvas').getContext('2d'),stack=[];
+   const cache=new Set();let opacity;
+   c.getTransform=()=>({a:1,b:0,c:0,d:1,e:0,f:0});
+   c.save=()=>stack.push(c.globalAlpha);
+   c.restore=()=>{assert(stack.length);c.globalAlpha=stack.pop()};
+   c.drawImage=(sheet,...rect)=>{
+     assert(rect.every(Number.isFinite),'贴图越界');
+     if(sheet.width!==(snow?204:256)||sheet.height!==(snow?60:72))return;
+     if(Math.abs(rect[2]-p.w*(snow?1.02:1.28))>1e-5)return;
+     assert(rect[1]<0&&rect[1]+rect[3]>0,'根脚应跨过图像底边');
+     cache.add(sheet);opacity=c.globalAlpha
+   };
+   try{
+     Math.random=()=>{throw Error('地物消耗战斗随机数')};
+     VIEW.z=.85;Object.assign(CAM,{x:p.x,y:p.y,sx:0,sy:0});
+     for(const behind of [false,true,false]){
+       FX.low=behind;opacity=null;
+       const player={...G.player,x:p.x,y:p.y+(behind?-82:82)};
+       for(let i=0;i<14;i++)land.draw(c,{...G,player});
+       assert.equal(stack.length,0);
+       assert(opacity!==null&&(behind?opacity<.49:opacity>.9),[snow,behind,opacity].join(' '));
+     }
+     assert.equal(cache.size,1,'同一棵树重复生成接地画布');
+     assert.equal(JSON.stringify(props),info);assert.equal(JSON.stringify(CH),ch)
+   }finally{
+     Object.assign(CAM,saved);VIEW.z=zoom;FX.low=low;Math.random=rng
+   }
+ }
  // 实际相机下校验局部绘制、退化和画布栈。单独检测地图层，避免其它系统耗用随机数。
  function picture(p){
    const before=JSON.stringify(CH),rng=Math.random,old=FX.low;
@@ -159,6 +195,9 @@ async function run(){
 
  for(const g of [null,{},...['arena','dungeon','bg'].map(kind=>({...G,kind})),{...G,ks:{}},{...G,pine:{zone:'bell'}},{...G,zone:{id:'zhuolu'},ridge:{id:'g01'}}])blocked(g);
  const surface=check('marsh',25);
+ const ore=surface.find(n=>n.id==='field23_marsh_snake_mine');
+ assert(QGeo.free(ore.x+ore.dx,ore.y+ore.dy),'矿像应离开蛇骨遮挡');
+ roots(false);
  for(const p of QAll)picture(p);
  paint();
  assert(await QL.jump('sub',QDeep.point(2)));
@@ -172,6 +211,7 @@ async function run(){
  assert(await Ridge.QL.enter('youshan'));
  Summit.QL.setup('s10',Summit.QPts.s10);
  const ground=check('snow',27);
+ roots(true);
  for(const p of Summit.QLand.getWorld('s').zones)picture(p);
  paint();
  assert(Summit.Flight.start());blocked(G);Summit.Flight.cancel();

@@ -4,10 +4,11 @@
     speed:v=>'采集读条缩短 '+v+'%',space:v=>'永久增加 '+v+' 格行囊容量',
     ride:v=>'野外骑乘速度 +'+v+'%',party:v=>'全队伤害和治疗 +'+v+'%'
   };
-  const describe=r=>Object.entries(r.effect).map(([k,v])=>descriptions[k](v)).join('，');
+  const describe=r=>r.description||Object.entries(r.effect).map(([k,v])=>descriptions[k](v)).join('，');
+  const end=f=>f.start+(recipes[f.id].minutes+(f.wax?8:0))*60000;
   function left(f,t){
     if(!f||t<f.start)return 0;
-    return Math.max(0,f.start+recipes[f.id].minutes*60000-t)
+    return f.n?Infinity:Math.max(0,end(f)-t)
   }
   // 一帧内队员共用相同结果。现场之外的模拟、竞技场、战场均不使用生活增益。
   let lastWork,lastTime,bars;
@@ -29,6 +30,7 @@
       }
       lastWork=w;lastTime=t
     }
-    const shared=key==='power'?bars.party:key==='regen'?bars.rest:0;
+    if(key==='welcome')return (bars.welcome||0)/100;
+    const shared=key==='power'?bars.party:key==='regen'?bars.rest:key==='haste'&&drums&&t<drums.until&&present(drums)?6:0;
     return ((me?bars[key]||0:0)+(shared||0))/100
   }

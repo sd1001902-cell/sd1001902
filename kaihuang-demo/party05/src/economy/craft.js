@@ -2,6 +2,14 @@
 function khCraftBonus(g,u,k){
   return typeof CH!=='undefined'&&CH?.khEco?.gather?.work&&g===G?khEco.get('craft').bonus(g,u,k):0
 }
+function khCraftTrigger(g,u,id){
+  return typeof CH!=='undefined'&&g===G&&CH?.khEco?.gather?.work&&khEco.get('craft').consume(g,u,id)
+}
+function khCraftTick(g,u,dt){
+  if(typeof CH==='undefined'||g!==G||!CH?.khEco?.gather?.work)return;
+  u.khCraftStill=u.moving?0:Math.min(3,(u.khCraftStill||0)+dt);
+  khEco.get('craft').tick(g,u,dt)
+}
 khEco.add('craft',(()=>{
   const grades=['初级','中级','高级','特级'],limit=200;
   const jobs={
@@ -38,20 +46,30 @@ khEco.add('craft',(()=>{
   product('leather','tack','马具',4,1,'plate','马具',30,t=>({ride:2*t+2}));
   product('joinery','camp','营地用品',4,2,'patch','营地',20,t=>({rest:t+1}));
   product('cook','feast','团队宴席',4,3,'tonic','餐食',20,t=>({party:t}));
+/* @include economy/craft50/catalog.js */
   const all=Object.values(recipes);
-  for(const job of jobsList)jobs[job].items=all.filter(r=>r.job===job&&r.t===1).map(r=>r.key);
+  for(const job of jobsList)jobs[job].items=atTier(job,1,true).map(r=>r.key);
+  // 旧配方按原职业传承，不因新拜师赠送旧配方。图纸、成品和挂单始终可按原编号查询。
+  const priorTrades=b=>b.oldTrades??jobsList.filter(j=>b.trades?.includes(j)||b.work?.xp?.[j]);
+  const inherited=(b,r)=>r.t===1?priorTrades(b).includes(r.job):!!b.plans?.known['plan-'+r.id];
+  function list(ch){
+    const b=khEco.read(ch).gather;
+    return modern.concat(legacy.filter(r=>inherited(b,r)||b.work?.stock[r.id]||b.plans?.stock['plan-'+r.id]))
+  }
   const tier=(job,xp)=>jobs[job].need.filter(v=>xp>=v).length;
   const label=r=>grades[r.t-1]+r.name;
   const read=ch=>ch?.khEco?.gather?.work;
   const xp=(w,k)=>w?.xp[k]||0;
   const stock=(w,k)=>w?.stock[k]||0;
 /* @include economy/craft/ledger.js */
+/* @include economy/craft50/kit.js */
+/* @include economy/craft50/runtime.js */
 /* @include economy/craft/effects.js */
 /* @include economy/craft/icons.js */
 /* @include economy/craft/panel.js */
   // 共享制品编号。拍卖行不另建一份物品库存。
   khEco.get('market')?.addCraft?.(all.map(r=>({
-    id:r.id,name:label(r),tier:r.t,price:r.cost,skill:r.job,job:jobs[r.job].name,part:!!r.usedBy,
+    id:r.id,name:label(r),tier:r.t,price:r.cost,skill:r.job,job:jobs[r.job].name,legacy:r.legacy,out:r.out,part:r.part||!!r.usedBy,
     detail:describe(r)+(r.usedBy?' · 可制'+recipes[r.usedBy].name:''),icon:()=>icon(r)
   })));
   // 背包和工坊共用同一份资格、材料、库存和使用规则。查询不补档。
@@ -63,14 +81,15 @@ khEco.add('craft',(()=>{
       const have=recipes[k]?stock(w,k):d.mats[k]||0;
       return {id:k,need,have,missing:Math.max(0,need-have)}
     });
-    const count=stock(w,id),at=clock(ch,w),current=w?.buffs[r.slot],max=Math.min(99,available(d,r));
-    const canUse=count>0&&usable(ch)&&(r.key==='pack'?w.bag<r.t:at<=khEco.now()+60000);
-    const plan=r.t===1?{planId:null,planCount:0,learnedPlan:learned,canLearn:false,
-      learnReason:learned?'已由导师传授':'拜师后由导师传授',source:'导师亲授'}:khEco.get('plans').inspect(ch,'plan-'+id);
+    const count=stock(w,id),at=clock(ch,w),current=w?.buffs[r.slot],max=Math.min(canMakeHere(ch,r)?batchLimit(ch):0,available(d,r));
+    const why=useReason(ch,w,r,at),canUse=!why;
+    const plan=r.t===1?{planId:null,planCount:0,learnedPlan:learned&&(!r.legacy||inherited(d.gather,r)),canLearn:false,
+      learnReason:r.legacy&&!inherited(d.gather,r)?'此旧配方仅原学徒保留':learned?'已由导师传授':'拜师后由导师传授',source:'导师亲授'}:khEco.get('plans').inspect(ch,'plan-'+id);
     return {id,name:label(r),job:r.job,learned,xp:skill,need:r.need,unlocked:qualified(d,r),...plan,
-      input,count,max,canMake:!!(max&&ch===CH&&!khTownBusy(G)),canUse,seq:w?.seq||0,
+      input,count,max,canMake:!!(max&&canMakeHere(ch,r)),canUse,seq:w?.seq||0,
+      ...kitInfo(ch,r,w,at),period:period(r),part:r.part,out:r.out,legacy:r.legacy,useReason:why,
       replace:left(current,at)?current.id:null,description:describe(r),minutes:r.minutes,slot:r.slot}
   }
-  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,inspect,limit}
+  return {valid,open,act,bonus,recipes,jobs,order,grades,changeStock,inspect,limit,atTier,list,modern,priorTrades,icon,hasKit,configure,consume,tick,toolBonus,harvestExtra}
 })());
 /* @include economy/plans.js */

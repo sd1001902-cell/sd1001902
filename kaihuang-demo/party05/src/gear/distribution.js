@@ -274,7 +274,7 @@ function khFiveReceipts(five,q){
     return {id:r.id,choice:me.choice,points:me.v,who:winner.n,winChoice:winner.choice,winPoints:winner.v,claim:r.claim};
   });
   const mount=q.rolls[0]?.mount;
-  const plan=q.plan&&khEco.get('plans').catalog[q.plan].name;
+  const plan=q.plan&&khEco.get('loot').planLabel(khEco.get('plans').catalog[q.plan]);
   log.push({title:q.title,rows,mount,plan});
   if(!q.last){
     const held=rows.filter(r=>r.claim==='hold').length;

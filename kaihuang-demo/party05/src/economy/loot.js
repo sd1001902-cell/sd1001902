@@ -19,6 +19,8 @@ khEco.add('loot',(()=>{
     const catalog=khEco.get('plans')?.catalog;
     return typeof id==='string'&&catalog&&Object.hasOwn(catalog,id)?catalog[id]:null
   }
+  // 旧凭据按原图号兑现。新掉落不再签发旧图，即使目录仍含该编号。
+  const planLabel=item=>(item.legacy?'旧 · ':'')+item.name;
   function planTotal(ch,id){
     const p=khEco.get('plans');
     return p.count(khEco.read(ch),id)+p.pending(ch,id)
@@ -35,7 +37,7 @@ khEco.add('loot',(()=>{
     if(!p?.roll)return '';
     const tier=source==='normal'||source==='elite'?3:4;
     const id=p.roll(tier,randomPlan(),source),item=planItem(id);
-    if(item?.tier!==tier)return '';
+    if(item?.tier!==tier||item.legacy)return '';
     if(planTotal(ch,id)>=p.stockMax){
       toast(item.name+'已达持有上限');
       return ''
@@ -61,7 +63,7 @@ khEco.add('loot',(()=>{
   }
   function planInfo(ch,item){
     const q=khEco.get('craft').inspect(ch,item.recipe);
-    return '<div class="khFHeading"><b class="q'+(item.tier-1)+'">'+esc(item.name)+'</b></div>'+
+    return '<div class="khFHeading"><b class="q'+(item.tier-1)+'">'+esc(planLabel(item))+'</b></div>'+
       '<div class="khFMain">'+esc(item.detail)+'</div><div class="khFSource">图纸持有 '+q.planCount+
       ' 张 · '+(q.learnedPlan?'已学会':'未学习')+'</div><div class="khFLore">背包 → 图纸·配方，学习或在拍卖行交易。</div>'
   }
@@ -69,7 +71,7 @@ khEco.add('loot',(()=>{
     if(!validBossPlan(q))return '';
     const item=planItem(q.plan);
     return '<details class="khl-plan"><summary class="q'+(item.tier-1)+'">'+item.icon()+
-      esc(item.name)+' ×1　<small>个人掉落 · '+(q.index===q.rolls.length?'点「继续」领取':'随分配领取')+' ›</small></summary>'+planInfo(CH,item)+'</details>'
+      esc(planLabel(item))+' ×1　<small>个人掉落 · '+(q.index===q.rolls.length?'点「继续」领取':'随分配领取')+' ›</small></summary>'+planInfo(CH,item)+'</details>'
   }
   function valid(data){
     if(data===undefined)return true;
@@ -197,7 +199,7 @@ khEco.add('loot',(()=>{
     if(!auto||ids.length||rare){
       khEco.get('sound')?.play?.(rare?'rare':'loot',auto);
       const held=ids.filter(id=>CH.khStash?.some(x=>x.id===id)).length;
-      const names=rows.filter(r=>r.plan).map(r=>planItem(r.plan).name).concat(ids.map(id=>ITEM[id].n));
+      const names=rows.filter(r=>r.plan).map(r=>planLabel(planItem(r.plan))).concat(ids.map(id=>ITEM[id].n));
       for(const r of rows)if(r.ride)names.push(KH_MOUNTS[r.ride].n);
       toast((auto?'自动拾取':'拾取')+' · '+rows.reduce((n,r)=>n+r.gold,0)+' 金币'+
         (names.length?' · '+names.slice(0,2).join('、')+(names.length>2?'等 '+names.length+' 件':''):'')+
@@ -442,7 +444,7 @@ khEco.add('loot',(()=>{
     const ride=row.ride?entry('ride','kpLine gold',cvs('data-kp-ride',28)+'<span>'+esc(KH_MOUNTS[row.ride].n)+'</span><small>坐骑</small>',()=>rideInfo(row.ride)):'';
     const hold=ch.bag.length+row.items.length>khBagCap(ch);
     const item=planItem(row.plan);
-    const plan=item?entry('plan','kpLine q'+(item.tier-1),item.icon()+'<span>'+esc(item.name)+'</span><small>×1</small>',()=>planInfo(ch,item)):'';
+    const plan=item?entry('plan','kpLine q'+(item.tier-1),item.icon()+'<span>'+esc(planLabel(item))+'</span><small>×1</small>',()=>planInfo(ch,item)):'';
     const hint=failed?'保存失败，请检查库存和存储空间':hold?'满包物品将转入待领取':'';
     node.style.setProperty('--kp-height',Math.max(78,LH-parseFloat(node.style.top)-SAFE.b-(hint?132:96))+'px');
     const gold=entry('gold',compact?'kpCoin':'kpLine gold',compact?row.gold+cvs('data-ui="gold" aria-label="金币"',17):
@@ -551,5 +553,5 @@ khEco.add('loot',(()=>{
       c.restore()
     }
   }
-  return {valid,validPlanTotals,validBossPlan,bossDrop,bossPlan,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap}
+  return {valid,validPlanTotals,validBossPlan,bossDrop,bossPlan,planLabel,begin,leave,trace,link,unlink,recover,draw,tap,tick,dismiss,drawSwitch,switchTap}
 })());

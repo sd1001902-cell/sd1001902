@@ -49,6 +49,56 @@ const QLand=(()=>{
   // 树冠和独石保留自己的贴图，人物从后方经过时整件淡出，树底的碰撞不随淡出改变。
   const plants=[[55,5,260,350],[406,5,280,347],[723,8,358,344],[1096,10,342,344],[5,371,353,347],[371,431,343,240],[727,409,353,280]],buckets=[];
   const opacity=new WeakMap();
+  // 图集下缘不是触地线。阔叶树的板根最宽，花树较窄，独石和旧木桩则需要压进草皮。
+  // 同一组小画布复用，翻转、淡出、遮挡顺序均由 grove 控制。
+  const verge=new Map();
+  function grassFoot(type,variant){
+    const id=type*4+variant;
+    if(verge.has(id))return verge.get(id);
+    const a=document.createElement('canvas');a.width=256;a.height=72;
+    const c=a.getContext('2d');c.scale(2,2);c.translate(64,20);
+    const rock=type===4||type===5,stump=type===6;
+    const radius=[14,13,28,15,41,36,31][type];
+    let state=id*3923+83;
+    const rnd=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
+    const shade=(x,y,w,h,color)=>{
+      c.save();c.translate(x,y);c.scale(w,h);
+      const g=c.createRadialGradient(0,0,0,0,0,1);
+      g.addColorStop(0,color);g.addColorStop(.54,color.slice(0,7)+'57');g.addColorStop(1,'#21281300');
+      c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+    };
+    c.globalAlpha=.64;
+    shade(0,0,rock?60:49,rock?14:19,'#27301785');
+    shade(0,0,radius*1.28,6,'#281a10e8');
+    if(!rock&&!stump)for(const dir of [-1,1]){
+      c.save();c.scale(dir,1);
+      const x=radius*.62,y=rnd()*3+1,r=radius+rnd()*6+3;
+      c.beginPath();c.moveTo(x,-4);c.quadraticCurveTo(x+5,1,r-5,y-1);
+      c.lineTo(r,y+1);c.lineTo(r-5,y+1);c.quadraticCurveTo(x+3,3,x,1);
+      c.fillStyle='#382515';c.fill();
+      c.strokeStyle='#88704b';c.lineWidth=1.15;c.beginPath();
+      c.moveTo(x,-2.7);c.quadraticCurveTo(x+4,1,r-5,y);c.stroke();c.restore()
+    }
+    c.globalAlpha=.87;
+    for(let j=0;j<11;j++){
+      const x=(j%2?-1:1)*(radius*(.29+rnd()*.86)+rnd()*6);
+      const y=rnd()*7-(rock?4:1);
+      shade(x,y,7,2,'#202510a0');
+      for(let i=-2;i<=2;i++){
+        const h=rnd()*5+2,lean=i*(1+rnd());
+        c.fillStyle=['#444d21','#65722e','#9daa54','#768735','#4d5922'][i+2];
+        c.beginPath();c.moveTo(x+i*.9-1,y);
+        c.quadraticCurveTo(x+lean*.78,y-h*.84,x+lean*1.8,y-h);
+        c.lineTo(x+i*.9+.56,y);c.fill()
+      }
+    }
+    for(let j=0;j<14;j++){
+      const x=(rnd()-.5)*(radius*2+24),y=1+rnd()*7;
+      c.fillStyle=j%3?'#424722ac':type===3?'#f9d9b9cc':'#b69f5ab3';
+      c.beginPath();c.ellipse(x,y,.75+rnd()*1.51,.7,rnd()-.5,0,Math.PI*2);c.fill()
+    }
+    verge.set(id,a);return a
+  }
   function grove(c,g,hw,hh){
     const sheet=get('grove',true);
     if(!valid(sheet))return;
@@ -66,7 +116,7 @@ const QLand=(()=>{
     for(const p of seen){
       const [x,line]=W2S(p.x,p.y);
       const w=p.w*s,h=p.h*s,y=line+h*(p.t<4?.045:.112);
-      if(x+w/2<0||x-w/2>LW||y<0||y-h>LH)continue;
+      if(x+w*.64<0||x-w*.64>LW||y+w*.26<0||y-h>LH)continue;
       const dx=P?Math.abs((p.x-P.x)*.85):500,dy=P?(p.y-P.y)*.527:0;
       const over=dy>0&&dy<p.h*.96&&dx<p.w*.44+7,goal=over?.33:1;
       let a=opacity.get(p)??goal;
@@ -75,6 +125,243 @@ const QLand=(()=>{
       c.save();c.translate(x,y);if(p.flip)c.scale(-1,1);
       c.globalAlpha=a;
       c.drawImage(sheet.img,...plants[p.t],-w*.5,-h,w,h);
+      const base=p.t===6?.048:p.t===5?.036:p.t===2?.022:.014;
+      c.drawImage(grassFoot(p.t,Math.abs(p.x+3*p.y)%4),-w*.64,-h*base-w*.2,w*1.28,w*.36);
+      c.restore()
+    }
+  }
+  // 烘焙地块已带木板、柱头与水草。把板底入水的桩、湿木和系绳接到原柱上。
+  function landing(c){
+    const stroke=(color,width,x,y,u,v)=>{
+      c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()
+    };
+    const g=c.createLinearGradient(0,413,0,435);
+    g.addColorStop(0,'#071e25be');g.addColorStop(1,'#103b4000');
+    c.fillStyle=g;c.fillRect(358,416,148,19);
+    for(const x of [362,502]){
+      const y=x===362?431:429;
+      c.fillStyle='#173c38a6';c.beginPath();c.ellipse(x,y,17,4.3,0,0,Math.PI*2);c.fill();
+      stroke('#392a23',11,x,415,x,y);stroke('#735841',7,x-1,415,x-1,y-2);
+      stroke('#ae8962',1.4,x-3,416,x-3,y-4);
+      stroke('#36554a',8,x,y-4,x,y);
+      for(const d of [-1,1]){
+        c.strokeStyle=d<0?'#b3d6b8aa':'#86c7b6b8';c.lineWidth=1.1;
+        c.beginPath();c.ellipse(x,y+1,12+d*3,3.5+d,0,d<0?.1:1.3,d<0?2.5:3.6);c.stroke()
+      }
+    }
+    // 前端的木梁挡住水面，在板缝与两边留不规则的暗线。
+    c.fillStyle='#4c3127';c.fillRect(357,392,150,25);
+    for(const [y,col] of [[393,'#946449'],[405,'#774e39']]){
+      c.fillStyle=col;c.fillRect(358,y,148,10);
+      stroke('#c59469',1.3,359,y+.7,505,y+.7);
+      for(let j=0;j<16;j++){
+        const x=359+(j*67+y)%127;
+        stroke(j%3?'#321c166b':'#daaf8360',.8,x,y+2+j%8,x+5+j%14,y+2.6+j%8)
+      }
+      for(const x of [363,500]){
+        stroke('#382a24',3,x,y+4,x,y+7);stroke('#d2aa78',1.4,x,y+4,x,y+5)
+      }
+    }
+    for(const x of [357,507]){
+      const d=x<432?1:-1;
+      // 水面浮叶在栈桥外，靠水的柱脚用防撞木压住板边。
+      stroke('#3d3025',8,x,369,x,391);
+      stroke('#916a4a',5,x,370,x,391);
+      stroke('#d9ac79',1.2,x-1,370,x-1,390);
+      if(d===1){
+        c.fillStyle='#af907e';c.fillRect(361,373,9,14);
+        stroke('#705745',1,361,381,374,381)
+      }
+      for(const y of [268,307,347]){
+        stroke('#432d22',4,x-1,y+4,x-1,y+23);
+        stroke('#b78254',2,x+1,y+4,x+1,y+22);
+        for(let j=0;j<3;j++){
+          const v=y+9+j*2.4;
+          stroke('#483324',3.1,x-5,v,x+5,v+1);stroke('#c99f6b',1.5,x-5,v-.4,x+5,v+.6)
+        }
+      }
+      for(let j=0;j<9;j++){
+        const v=297+j*11.9;
+        stroke('#653e28b0',1.7,x+d*5,v,x+d*17,v+.1);
+        stroke('#8861448c',1,x+d*9,v+4,x+d*(22+(j*43)%33),v+3)
+      }
+    }
+  }
+  // 黑竹林北口。顺原来竹丛的深浅补梢，留出右侧上山的空隙。
+  let canopy;
+  function tops(){
+    if(canopy)return canopy;
+    const a=document.createElement('canvas');a.width=1560;a.height=384;
+    const c=a.getContext('2d');c.scale(2,2);c.translate(-120,100);
+    let state=187;
+    const rng=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
+    for(const [start,end,low] of [[183,470,52],[462,565,39],[754,862,46]]){
+      for(let i=0;i<2;i++)for(let x=start;x<end;x+=11+14*rng()){
+        const y=low+Math.cos(x*.032)*11+rng()*12,dx=(rng()-.5)*30;
+        const h=44+rng()*56;
+        c.save();c.translate(x,y);c.globalAlpha=.81;
+        c.strokeStyle=i?'#353d23':'#545827';c.lineWidth=2+rng()*2;
+        c.beginPath();c.moveTo(0,26);c.quadraticCurveTo(1,-h*.7,dx,-h);c.stroke();
+        c.strokeStyle='#b0bb6a85';c.lineWidth=.9;
+        c.beginPath();c.moveTo(-1,24);c.quadraticCurveTo(0,-h*.7,dx-1,-h);c.stroke();
+        for(let j=1;j<=5;j++){
+          const sign=j%2?-1:1,k=j/5,u=dx*k*k,v=-h*(k*1.4-.4*k*k),r=sign*(14+rng()*21);
+          c.strokeStyle='#434a22';c.lineWidth=1;c.beginPath();c.moveTo(u,v);
+          c.quadraticCurveTo(u+r*.45,v-10,u+r,v-6);c.stroke();
+          for(let l=1;l<=7;l++){
+            const b=l/7,s=u+r*b,t=v-16*b+10*b*b,len=sign*(8+12*rng()),drop=rng()*21-7;
+            c.fillStyle=['#25331e','#434d23','#616c2c','#788735','#9aa050'][(rng()*3|0)+(j>=4?2:0)];
+            c.beginPath();c.moveTo(s,t);c.quadraticCurveTo(s+len*.74,t-5,s+len,t+drop+3);
+            c.quadraticCurveTo(s+len*.43,t+1.8,s,t);c.fill();
+            c.beginPath();c.moveTo(s,t);c.lineTo(s+len*.8,t+drop*.55);c.lineWidth=.64;c.strokeStyle='#c6cc7c88';c.stroke()
+          }
+        }
+        c.restore()
+      }
+    }
+    const fade=c.createLinearGradient(0,24,0,77);
+    fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000');
+    c.globalCompositeOperation='destination-in';c.fillStyle=fade;c.fillRect(120,-100,780,192);
+    canopy=a;return a
+  }
+  // 北侧画幅交界。只在相应区域第一次进视野时生成窄条，不再加载整幅大图。
+  const edges=new Map();
+  function lip(id){
+    if(edges.has(id))return edges.get(id);
+    const a=document.createElement('canvas');a.width=1728;a.height=196;
+    const c=a.getContext('2d');c.scale(2,2);c.translate(0,50);c.lineCap='round';c.lineJoin='round';
+    const line=(color,w,...pts)=>{
+      c.strokeStyle=color;c.lineWidth=w;c.beginPath();
+      for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.stroke()
+    };
+    const wash=(x,y,w,h,color)=>{
+      c.save();c.translate(x,y);c.scale(w,h);
+      const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,color);g.addColorStop(1,'#0000');
+      c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+    };
+    if(id==='bay'){
+      // 缺失的上舷从断桅后收进水里，断帆按水面留下破口。
+      wash(278,9,305,29,'#251b12d9');
+      const bow=[26,17,16,-5,58,-3,107,3,171,7,235,6,284,-1,323,1,360,12,293,17,149,24,63,19];
+      c.fillStyle='#3e2c22';c.beginPath();for(let i=0;i<bow.length;i+=2)c.lineTo(bow[i],bow[i+1]);c.fill();
+      for(let j=0;j<5;j++){
+        const y=3+j*3;
+        line(j%2?'#70503b':'#503526',2,23+j,y-6,87,y,163,y+6,231,y+6,285,y-2,317,y,353,y+9)
+      }
+      for(const x of [38,112,196,262,308,351]){
+        const y=x>210?5:Math.min(7,(x-69)*.09),h=7+Math.sin(x)*6;
+        line('#30231d',8,x+2,y+13,x,y-h);
+        line('#79543b',5,x+2,y+13,x,y-h);line('#b48863',1,x-1,y-h,x,y+11);
+        line('#cb9976',1.3,x-2,y-h,x+2,y-h+.5)
+      }
+      for(const [color,w,q] of [['#30221b',6,0],['#946849',3,0],['#debb8b',1,-1.6]]){
+        line(color,w,17,-5+q,48,-3+q,108,4+q,161,7+q,231,7+q,274,1+q,302,2+q);
+        line(color,w,18,-5+q,26,16+q,30,21+q);
+        line(color,w,316,3+q,356,13+q,391,2+q,407,4+q)
+      }
+      line('#2b201b',9,401,5,422,29);line('#705038',6,401,5,422,29);line('#aa7955',1.5,403,4,424,28);
+      line('#362c21',4,369,10,373,27);line('#8e6a47',2,369,10,373,27);
+      for(const [x,y,len] of [[110,3,84],[201,7,67],[315,4,47]]){
+        c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+len*.42,y+26,x+len,y);
+        c.lineWidth=3.1;c.strokeStyle='#33261d';c.stroke();c.lineWidth=1.35;c.strokeStyle='#c29969';c.stroke()
+      }
+      c.fillStyle='#ab8964';c.beginPath();
+      for(const [x,y] of [[478,18],[500,-4],[529,-6],[552,-3],[563,6],[586,4],[604,12],[638,7],[664,10],[677,18],[647,17],[634,14],[622,19],[603,18],[590,14],[572,17],[566,22],[539,17],[532,21],[523,16],[501,20]])c.lineTo(x,y);
+      c.fill();
+      for(let j=0;j<36;j++){
+        const x=497+j*4.6,y=x<558?-3+Math.sin(j)*2:8+Math.cos(j)*2;
+        line(j%4?'#d4b48666':'#63442c77',1+j%3,x,y,x+8,10+y*.66,x+17,16+Math.cos(j*9)*5)
+      }
+      line('#563f2dbd',2.3,514,-7,545,-4,570,8,590,6,607,13,631,8,653,9,671,14);
+      line('#564334',1.5,624,8,634,15,646,17,657,23);
+      line('#402b20',14,431,24,455,9,504,-14,521,-23);
+      line('#8c6446',11,431,24,454,9,506,-14,519,-23);
+      line('#bf986e',2,432,20,453,6,500,-15,518,-24);
+      for(const x of [449,452,485,490,494,510]){
+        const y=(480-x)*.52-4;
+        line('#392318',3.6,x-3,y-6,x+4,y+6);line('#bb9866',1.8,x-3,y-6,x+4,y+6)
+      }
+    }else if(id==='pool'){
+      // 瀑口顶上仍是玩家能渡过的浅水，水流从石缝落下。
+      for(let j=0;j<40;j++){
+        const x=318+j*6,v=4*Math.sin(j*3.61);
+        wash(x,7+v,13,15,'#88e2e85a');
+        if(j%2)line('#dcffff62',1.1,x,6+v,x+4,6+v,x+6,12+v)
+      }
+    }else if(id==='fog'){
+      for(let j=0;j<12;j++)wash(60+j*67,4+Math.cos(j*4)*11,134,26+9*Math.cos(j),'#bfdae94f')
+    }else{
+      const pass=id==='pass';
+      const l=pass?262:274,r=pass?602:590;
+      wash(432,8,200,32,'#0f191bba');
+      if(pass){
+        for(let j=0;j<8;j++)for(const x of [0,603]){
+          const u=x+j*33,y=1+Math.sin(u)*2;
+          wash(u+12,3,30,12,'#222415aa');
+          line('#362e27',6,u,y+3,u+31,y+3);line('#655f4b',4,u,y,u+31,y);
+          line('#938d71',1.1,u+2,y-1,u+27,y-1);
+          wash(u+7,y,15,7,'#5a622cef')
+        }
+      }
+      const cap=x=>(pass?1:14)-Math.pow((x-432)/((r-l)*.5),6)*10;
+      for(let x=l;x<r;x+=5){
+        const y=cap(x);
+        line('#25252a',6,x,y,x+(432-x)*.09,y-11);
+        line(pass?'#514d49':'#4e6458',4,x,y,x+(432-x)*.09,y-11);
+        line(pass?'#8d8378':'#86957c',1.2,x-1,y-1,x-1+(432-x)*.09,y-10)
+      }
+      for(const [col,w,dy] of [['#192121',7,-10],['#737266',4,-11],['#b1ac91',1,-12],['#221f1c',3,2],['#a48b6e',1,0]]){
+        const points=[];
+        for(let i=0;i<=32;i++){
+          const x=l+(r-l)*i/32;
+          points.push(x+(432-x)*(dy<0?.09:0),cap(x)+dy)
+        }
+        line(col,w,...points)
+      }
+      if(!pass)for(let j=0;j<27;j++){
+        const x=274+Math.abs((j*97)%312),y=cap(x)-8;
+        wash(x,y,16+j%9,8,'#526d32de');
+        if(j%3)line('#8fa450a3',1.65,x,y,x-2,y+4,x-1,y+9+j%9)
+      }
+    }
+    if(edges.size>=3)edges.delete(edges.keys().next().value);
+    edges.set(id,a);return a
+  }
+  function seams(c,s,hero){
+    const [x,y]=W2S(QPts.reed.x,QPts.reed.y);
+    if(x+110*s>0&&x-110*s<LW&&y+250*s>0&&y+56*s<LH){
+      c.save();c.translate(x,y);c.scale(s,s);c.translate(-432,-200);landing(c);c.restore()
+    }
+    const [u,v]=W2S(QPts.bamboo.x,QPts.bamboo.y);
+    if(u+468*s>0&&u-312*s<LW&&v-108*s>0&&v-300*s<LH)
+      c.drawImage(tops(),u-312*s,v-300*s,780*s,192*s)
+    for(const id of ['bay','pool','gate','pass','fog']){
+      const p=QPts[id],[x,y]=W2S(p.x,p.y);
+      if(x+432*s<0||x-432*s>LW||y-98*s<0||y-250*s>LH)continue;
+      c.save();c.translate(x,y);c.scale(s,s);c.translate(-432,-200);
+      c.drawImage(lip(id),0,-50,864,98);
+      if(id==='pass'&&hero){
+        // 经过门洞时露出砖面与门内阴影，不让骑手踩上门楣。
+        const f=Math.min(1,(92-Math.abs(hero.x-p.x)*.85)/42,(104-Math.abs((hero.y-p.y)*.527+157))/39);
+        if(f>0){
+          c.globalAlpha*=f;
+          c.translate(431,36);c.scale(1,1.38);
+          const g=c.createRadialGradient(0,0,8,0,0,61);
+          g.addColorStop(0,'#2d2a2b');g.addColorStop(.48,'#312e2fed');
+          g.addColorStop(.69,'#302e31b0');g.addColorStop(1,'#21232b00');
+          c.fillStyle=g;c.fillRect(-62,-62,124,124);
+          // 两条车辙接回门洞，沿中心向南渐暗，屋瓦仍可见于两侧。
+          const r=c.createLinearGradient(0,-47,0,40);
+          r.addColorStop(0,'#91856800');r.addColorStop(.26,'#8e816c9a');
+          r.addColorStop(.68,'#62564a75');r.addColorStop(1,'#433c3800');
+          c.fillStyle=r;
+          for(const d of [-1,1]){
+            c.save();c.scale(d,1);
+            c.beginPath();c.moveTo(14,-47);c.lineTo(21,-47);
+            c.lineTo(24,40);c.lineTo(14,40);c.fill();c.restore()
+          }
+        }
+      }
       c.restore()
     }
   }
@@ -107,6 +394,7 @@ const QLand=(()=>{
       lastPrefetch=tick;
       span(CAM.x,CAM.y,hw+355,hh+355,(i,j)=>get(key(i,j)))
     }
+    seams(c,z/.85,g.player);
     grove(c,g,hw,hh);
     c.restore();
     cleanup()

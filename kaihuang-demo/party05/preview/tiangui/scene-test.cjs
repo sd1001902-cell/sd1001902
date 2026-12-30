@@ -37,7 +37,7 @@ async function views(){
   // 用游戏中的同一条绘制队列检查前景遮挡。主角在树后、树前、树侧时应有不同的可见度。
   let trees=0;
   for(const [kind,x,y] of stands){
-    if(kind!==0)continue;
+    if(kind!==0&&kind!==10&&kind!==11)continue;
     ox=320+(768-x)*XSCALE*viewport.z;oy=200+(220-y)*XSCALE*viewport.z;
     const list=[];tgScenery.queue(list);
     const [depth,,p]=list.find(([,,p])=>Math.abs(W2S(p.x,p.y)[0]-320)<.01&&Math.abs(W2S(p.x,p.y)[1]-200)<.01);

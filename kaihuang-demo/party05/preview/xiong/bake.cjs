@@ -104,7 +104,9 @@ async function place(ctx,file,x,y,w,h){
    const a=i/v.width,b=j/v.height,p=j*stride+i,q=p*4;
    if(dry&&wet(x+w*a,y+h*b)<0)throw Error('干地地标不能覆盖溪水 '+file);
    // 两侧和下沿沿天然岩脉断续过渡，让石台的接缝从外圈延伸进来。
-   const border=Math.min(a*6,(1-a)*6,b*(pool?17:10),(1-b)*(dry?3.35:4.4));
+   // 瀑壁两侧的龙首要保持实色；仅在外沿接山，水下潭纹仍渐隐到原河床。
+   const side=pool?6+15*bounds((.53-b)/.16):6;
+   const border=Math.min(a*side,(1-a)*side,b*(pool?17:10),(1-b)*(dry?3.35:4.4));
    const warp=.058*Math.sin(i*.025+j*.044)+.047*Math.sin(j*.012-i*.032)+
      (dry?.12*Math.sin(i*.012+j*.017)+.064*Math.sin(i*.04-j*.029):0);
    const k=bounds(border+Math.min(1,border)*warp);
@@ -225,8 +227,20 @@ function weather(ctx){
  }
  ctx.restore()
 }
+// 边界林带和瀑布背后的第二排也在战斗镜头内。谷底缺土时只留岩脊，
+// 不能靠前一棵树或瀑布半透明的边缘去遮树根。只替换原位置，不重抽随机数。
+function bankType(t,x,y,w){
+ if(t>2||y>H+w*.15||x< -w*.3||x>W+w*.3)return t;
+ const r=w*[.166,.13,.29][t];
+ for(const dx of [-r,0,r])for(const dy of [-w*.08,0,w*.08]){
+   if(wet(x+dx,y+dy)<0)return t===2||w>48?4:5
+ }
+ return t
+}
 function scatter(ctx,sheet){
  function plant(t,x,y,w,flip=false,alpha=1){
+   // 山口斜边的法线会把外侧的陪景推回瀑口。这里把出水口留给石雕原画。
+   if(w>=26&&x>601&&x<935&&y<157)return;
    // 草丛的随机偏移也可能跨过岸线。按最终落点过滤，保留浅滩香蒲和水生植被。
    if(t>=7&&t<=10&&wet(x,y)<0)return;
    // 火烧过的坡地让出焦土，崖石上只在风化缝中留些耐旱植物。
@@ -240,6 +254,14 @@ function scatter(ctx,sheet){
    const a=rect[t],h=w*a[3]/a[2];
    ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
    if(w<16)oval(.12*w,.016*w,w*.44,w*.11,'#211b183d');
+   if(w>=26&&wet(x,y)<-2){
+     // 和前景礁石一样保留半透明水下石脚，打破岸边石阵笔直的底边。
+     ctx.globalAlpha=.32;ctx.drawImage(sheet,...a,-w/2,-h*.9,w,h);
+     const wave=u=>.54*Math.sin(x+u*1.3)+.29*Math.cos(u*.82)-4*(u/w)**2;
+     ctx.beginPath();ctx.moveTo(-w/2,-h);
+     for(let j=-24;j<=24;j++)ctx.lineTo(w*j/48,wave(w*j/48));
+     ctx.lineTo(w/2,-h);ctx.closePath();ctx.clip()
+   }
    ctx.globalAlpha=alpha;ctx.drawImage(sheet,...a,-w/2,-h*.9,w,h);ctx.restore()
  }
  function oval(x,y,a,b,fill){
@@ -253,8 +275,10 @@ function scatter(ctx,sheet){
      if(rnd()<.085){
        const z=.9+rnd()*2.7;
        // 荷叶有缺口、叶脉与浮在水线上的反光。莲花中心留出花蕊。
-       ctx.save();ctx.translate(x,y);ctx.scale(z*1.25,z*.77);
        const angle=x*.37+y*.51,flower=rnd()<.21;
+       // 石雕背后的深潭属于烘焙远景，浮叶不能盖在崖壁上。
+       if(y<148&&x>545&&x<977)continue;
+       ctx.save();ctx.translate(x,y);ctx.scale(z*1.25,z*.77);
        oval(.06,.14,1.08,1.07,'#083e49b3');
        ctx.beginPath();ctx.arc(0,0,1.25,.22,2.6);
        ctx.strokeStyle='#b6eee199';ctx.lineWidth=.066;ctx.stroke();
@@ -320,7 +344,7 @@ function scatter(ctx,sheet){
      for(let k=0;k<2;k++){
        const t=k?(i%3):(rnd()<.62?4:5),w=26+rnd()*42,h=w*rect[t][3]/rect[t][2];
        const [px,py]=require('../palace/fringe.cjs').bank(dx,dy,a-x,b-y,w,h,.9,k*19);
-       flora.push([t,px,py,w,rnd()<.5])
+       flora.push([bankType(t,px,py,w),px,py,w,rnd()<.5])
      }
    }
  }
@@ -349,11 +373,11 @@ async function bake(){
  const canvas=buf(W*m,H*m),c=canvas.getContext('2d'),sheet=await art('../../art/land/grove');
  await field(c); c.scale(m,m);
 
- // 北境山林压在瀑布石雕后方，树根不可浮在石雕和水上。
+ // 瀑布背后的岩层先画，让石雕和出水口压住山脚。
  for(let i=0;i<24;i++){
-   const [x,y,w,h]=rect[[2,0,1,2,0][i%5]];
-   const size=52+Math.sin(3.4*i)*11;
-   c.drawImage(sheet,x,y,w,h,565+i*15,33+Math.cos(i)*10,size,92);
+   const size=52+Math.sin(3.4*i)*11,left=565+i*15,foot=125+Math.cos(i)*10;
+   const height=size*rect[4][3]/rect[4][2];
+   c.drawImage(sheet,...rect[4],left,foot-height,size,height);
  }
  for(const [name,...a] of paint)await place(c,'art/'+name,...a);
  weather(c);scatter(c,sheet);
@@ -370,4 +394,5 @@ async function bake(){
  fs.writeFileSync(path.join(dest,'flat.webp'),mini.toBuffer('image/webp',92));
  console.log('凶水泽地形烘焙完成',W*m,H*m,'54 块',bytes,'字节')
 }
-bake().catch(e=>{console.error(e);process.exitCode=1})
+if(require.main===module)bake().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={bankType};

@@ -35,7 +35,8 @@ const liuboDecor=(()=>{
    add(i,x,y,w,0,x%2===0,x,w,far)
  }
  pieces.sort((a,b)=>a.y-b.y);
- for(const item of pieces)item.shore=item.i===3||item.i===4;
+ // 远礁也会露在边界镜头里。船身可以半截搁浅，帆和干岸上的灯桩不受水线影响。
+ for(const item of [...pieces,...far])item.shore=item.i!==1&&item.i!==5;
  function sprite(c,item,g,atlas){
    const {w,h,i,x}=item;
    c.save();
@@ -46,24 +47,28 @@ const liuboDecor=(()=>{
      c.lineTo(w*.305,-h*.085);c.lineTo(w*.14,0);c.lineTo(-w/2,0);c.closePath();c.clip()
    }
    const tide=!atlas&&item.shore;
-   // 水下部分透出海床。用左右两端及中央的实际水深处理斜着入水的礁脚。
+   // 短礁取三点，长船沿整个龙骨采样，避免把船尾的浪线一直拉到干沙上。
    if(tide){
      const dir=item.flip?-1:1;
      const depth=u=>Math.min(1,Math.max(0,-xiongWater(x+dir*u*w,item.y-1,g.t)/10));
+     const hull=i===0||i===2;
      const l=depth(-.36),r=depth(.36),mid=depth(0);
-     if(l||r||mid){
+     const water=k=>hull?depth(k):mid+((k<0?l:r)-mid)*Math.min(1,Math.abs(k)*2.8);
+     if(l||r||mid||hull){
        c.save();c.globalAlpha*=.36;c.drawImage(sprites,...box[i],-w*.5,-h,w,h);c.restore();
        c.beginPath();c.moveTo(-w*.5,-h);c.lineTo(-w*.5,0);
-       for(let j=-12;j<=12;j++){
-         const k=j/24,d=mid+((j<0?l:r)-mid)*Math.min(1,Math.abs(k)*2.8);
+       const steps=hull?24:12;
+       for(let j=-steps;j<=steps;j++){
+         const k=j/(2*steps),d=water(k);
          const v=-d*(Math.min(h*.135,4.6)+k*k*9+.31*Math.sin(j*1.4+x));
          c.lineTo(k*w,v)
        }
        c.lineTo(w*.5,-h);c.closePath();c.save();c.clip();
        c.drawImage(sprites,...box[i],-w*.5,-h,w,h);c.restore();
        c.lineCap='round';
-       for(let j=-4;j<=4;j++){
-         const k=j*.093,d=mid+((j<0?l:r)-mid)*Math.min(1,Math.abs(k)*2.8);
+       const ripples=hull?12:4;
+       for(let j=-ripples;j<=ripples;j++){
+         const k=j*.372/ripples,d=water(k);
          if(d<.26)continue;
          const v=-d*(Math.min(h*.135,4.6)+k*k*9)+.6+.58*Math.sin(x+j*11+g.t*1.4);
          c.beginPath();c.moveTo(k*w-1,v);c.quadraticCurveTo(k*w,v+.27,k*w+.7+.42*Math.cos(j+x),v-k);

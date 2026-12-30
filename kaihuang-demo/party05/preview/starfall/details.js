@@ -15,6 +15,7 @@ function tgDetails(c,g,inView,t){
     glow(x,y,16+1.1*Math.sin(t*2.3+x),'255,136,48',.21+.03*Math.sin(t*7+y))
   }
   for(const [kind,x,y,w] of tgStands){
+    if(kind==='geode')glow(x,y-w*.18,w*.53,'137,89,216',.11);
     if(kind==='ore')glow(x,y-w*.31,w*.86,'113,56,251',.18);
     if(kind==='armillary')glow(x,y-w*.55,w*.51,'62,211,231',.17)
   }

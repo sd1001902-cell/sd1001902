@@ -45,14 +45,15 @@ async function suite(){
     return {catalog,count,pending,change,learn,stockMax:9999}
   }
   const p=actual||fixture(),get=khEco.get,rolls=[];
-  let result='plan-stone3',refuse=false;
+  const high=actual?.roll(3,0,'elite')||'plan-stone3',top=actual?.roll(4,0,'world')||'plan-stone4';
+  let result=high,refuse=false;
   const wired={...p,roll(tier,value,source){
     assert(value>=0&&value<1);rolls.push([tier,source]);
-    if(actual&&result==='plan-stone'+tier)return actual.roll(tier,0,source);
+    if(actual&&result===(tier===3?high:top))return actual.roll(tier,0,source);
     return result
   },change(...args){const ok=p.change(...args);return !refuse&&ok}};
   khEco.get=k=>k==='plans'?wired:get(k);
-  const count=(who=CH,id='plan-stone3')=>p.count(khEco.read(who),id);
+  const count=(who=CH,id=high)=>p.count(khEco.read(who),id);
   const saved=()=>{const d=JSON.parse(khReadDisk());khCheckImport(d);return d.chars[d.cur]};
   const write=localStorage.setItem;
   function fail(fn){
@@ -98,7 +99,7 @@ async function suite(){
   result='plan-stone2';settle(at('greymane'));assert.equal(count(CH,result),0);
   result='';settle(at('greymane'));assert.equal(count(),4);assert.equal(rolls.length,n+2);
   // 9998 张与待领 1 张，市场等外部正向入库不能占位。批领移除凭据后才能提交。
-  result='plan-stone3';CH.khCorpses.auto=false;
+  result=high;CH.khCorpses.auto=false;
   assert(khEco.tx(CH,d=>p.change(d,result,p.stockMax-1-count())));
   settle(at('greymane'),at('greymane',90));assert.equal(rows().length,2);
   assert.equal(rows().filter(r=>r.plan).length,1);
@@ -114,7 +115,7 @@ async function suite(){
   assert(khEco.tx(CH,d=>p.change(d,result,4-count())));CH.khCorpses.auto=true;
   assert.throws(()=>khCheckImport(atLimit));delete copy.khCorpses.rows[1].plan;khCheckImport(atLimit);
   // 真正的伏雷原支线。引开演员、伪造身份和重复派发均不能抽第二次。
-  MRND=mkRng(544);result='plan-stone4';CH.bag=[];
+  MRND=mkRng(544);result=top;CH.bag=[];
   resetPlay();assert(await Ridge.QL.enter('zhuolu'));
   const {Journey:J,QL:L}=Ridge;
   const begin=(main,key)=>{
@@ -149,7 +150,7 @@ async function suite(){
   const open=()=>{buttons=[];khRunLoot(()=>{done++})};
   const press=t=>{const b=buttons.find(v=>v.t===t);assert(b,'缺少 '+t+' '+buttons.map(v=>v.t));b.fn();return b.fn};
   const pass=()=>{open();for(let i=0;i<10&&buttons.some(v=>v.t==='放弃');i++)press('放弃')};
-  result='plan-stone3';const initial=rolls.length,first=count();
+  result=high;const initial=rolls.length,first=count();
   const q=queue('ruins','badger');assert.equal(q.plan,result);assert.deepEqual(rolls.at(-1),[3,'normal']);
   assert.equal(rolls.length,initial+1);assert.equal(saved().khLoot[0].plan,result);
   const damaged=JSON.parse(khReadDisk());
@@ -175,7 +176,7 @@ async function suite(){
   fail(()=>press('继续'));assert.equal(p.pending(CH,result),1);assert.equal(count(),p.stockMax-1);
   press('重试保存');assert.equal(p.pending(CH,result),0);assert.equal(count(saved()),p.stockMax);
   assert(khEco.tx(CH,d=>p.change(d,result,first+2-count())));
-  result='plan-stone4';
+  result=top;
   for(const heroic of [false,true]){
     const start=rolls.length,n=count(CH,result);
     const box=queue('youdu','t_fei',heroic);assert.equal(box.plan,result);
@@ -187,9 +188,9 @@ async function suite(){
   }
   // 正式背包的图纸筛选、学习确认和配方切换，读写同一份库存。
   G=null;openMenu('bag');
-  const recipe=craft.recipes.stone3,id='plan-stone3';
+  const recipe=craft.recipes[p.catalog[high].recipe],id=high;
   const page=(filter='plans')=>{
-    ITEM_SEL='life:book:stone3:'+filter;buildMenu();return $('#mbody').innerHTML
+    ITEM_SEL='life:book:'+recipe.id+':'+filter;buildMenu();return $('#mbody').innerHTML
   };
   const learn=()=>{
     const btn=document.createElement('button'),root=document.createElement('div');
@@ -198,22 +199,24 @@ async function suite(){
   };
   const total=count();
   assert.match(page(),/data-bjob="plans"/);assert.match(page(),/未学锻造|拜师学习锻造/);
-  assert.equal((page().match(/data-bitem=/g)||[]).length,2);assert.equal((page('all').match(/data-bitem=/g)||[]).length,60);
+  assert.equal((page().match(/data-bitem=/g)||[]).length,2);
+  assert.equal((page('all').match(/data-bitem=/g)||[]).length,craft.list?.(CH).length??Object.keys(craft.recipes).length);
   assert(khEco.tx(CH,d=>{
     d.gather.trades=['forge'];d.gather.work={xp:{forge:recipe.need},seq:0,at:0,buffs:{},orders:{},stock:{},bag:0};
     d.mats={mine3:15,wood3:15};return true
   }));
-  assert.match(page(),/学习图纸/);assert(!page('ready').includes('data-bitem="stone3"'));
+  const tile='data-bitem="'+recipe.id+'"';
+  assert.match(page(),/学习图纸/);assert(!page('ready').includes(tile));
   field();G.player.combat=true;openMenu('bag');
-  assert.match(page(),/data-learn-plan="plan-stone3" disabled/);assert.equal(count(),total);
+  assert(page().includes('data-learn-plan="'+id+'" disabled'));assert.equal(count(),total);
   G=null;openMenu('bag');
   page();learn();press('取消');assert.equal(count(),total);
   page();learn();fail(()=>press('确认学习'));assert.equal(count(),total);assert(!craft.inspect(CH,recipe.id).learnedPlan);
   page();learn();const second=press('确认学习');second();assert.equal(count(saved()),total-1);
-  assert(craft.inspect(CH,recipe.id).learnedPlan);assert(page('ready').includes('data-bitem="stone3"'));
+  assert(craft.inspect(CH,recipe.id).learnedPlan);assert(page('ready').includes(tile));
   assert(!page().includes('data-learn-plan="'+id+'"'));assert.match(page(),/已学会/);
-  assert(khEco.tx(CH,d=>p.change(d,id,1-total)));assert(!page().includes('data-bitem="stone3"'));
-  assert(page('all').includes('data-bitem="stone3"'));assert.equal(count(saved()),0);
+  assert(khEco.tx(CH,d=>p.change(d,id,1-total)));assert(!page().includes(tile));
+  assert(page('all').includes(tile));assert.equal(count(saved()),0);
   // 三组联测。用真实摊位选一个高级图纸编号，高价卖单到期无人购买，不能覆盖待领位置。
   const market=khEco.get('market');
   if(actual&&market.addPlans){

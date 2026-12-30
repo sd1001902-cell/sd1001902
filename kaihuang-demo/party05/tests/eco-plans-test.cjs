@@ -32,7 +32,7 @@ async function suite(){
     G.player.x=d.p.x*d.K;G.player.y=d.p.y*d.KY;
     assert(Capital.tap(n.x,n.y-12));assert.equal(SCREEN,'pop')
   }
-  assert.equal(all.length,45);assert.equal(p.stockMax,9999);assert.equal(c.limit,200);
+  assert.equal(all.filter(r=>r.legacy).length,45);assert.equal(all.filter(r=>!r.legacy).length,40);assert.equal(p.stockMax,9999);assert.equal(c.limit,200);
   for(const [source,chance] of Object.entries(p.chances)){
     const t=['elite','normal'].includes(source)?3:4,items=new Set();
     for(let i=0;i<15;i++)items.add(p.roll(t,(i+.5)*chance/15,source));
@@ -70,10 +70,10 @@ async function suite(){
   assert.equal(ch.khEco,undefined);assert(!info('stone1').learnedPlan);
   assert(tx(d=>Object.keys(khEco.catalog).every(k=>khEco.change(d,k,2000))));
   visit('forge');footer('学习锻造');
-  assert(info('stone1').learnedPlan&&info('plate1').learnedPlan&&info('fitting1').learnedPlan);
-  assert(!info('stone2').unlocked);assert(!info('tonic1').unlocked);
+  assert(info('rivet1').learnedPlan&&info('edge1').learnedPlan&&!info('fitting1').learnedPlan);
+  assert(!info('hoop2').unlocked);assert(!info('tonic1').unlocked);
   footer('图纸与任务');assert.match($('#pbody').innerHTML,/军营备战/);
-  const stone='plan-stone2',plate='plan-plate2';
+  const stone='plan-hoop2',plate='plan-spike2';
   tap('buy');footer('取消');assert.equal(qty(stone),0);
   assert(grant(stone,p.stockMax));reject(()=>p.obtain(ch,stone,'buy'));reject(()=>grant(stone));
   assert(grant(stone,-p.stockMax));
@@ -82,36 +82,36 @@ async function suite(){
   reject(()=>p.obtain(ch,stone,'buy'));reject(()=>p.obtain(ch,'plan-stone3','buy'));
   reject(()=>p.obtain(ch,'plan-tonic2','buy'));reject(()=>learn(stone));
   tap('back');footer('告辞');
-  assert(act('stone1',24));assert.equal(info('stone2').xp,24);reject(()=>learn(stone));
-  assert(act('stone1'));assert(info('stone2').canLearn);reject(()=>act('stone2'));
+  assert(act('rivet1',24));assert.equal(info('hoop2').xp,24);reject(()=>learn(stone));
+  assert(act('rivet1'));assert(info('hoop2').canLearn);reject(()=>act('hoop2'));
   visit('forge');footer('图纸与任务');
   // 中级没有野外待领来源。满仓交付也必须保留原料和任务资格，腾位后还能重试。
   assert(grant(stone,p.stockMax-1));reject(()=>p.obtain(ch,stone,'quest'));
   assert(grant(stone,1-p.stockMax));diskFail(()=>p.obtain(ch,stone,'quest'));
-  tap('quest');footer('确认交付');assert.equal(qty(stone),2);assert.equal(info('stone1').count,21);
+  tap('quest');footer('确认交付');assert.equal(qty(stone),2);assert.equal(info('rivet1').count,69);
   reject(()=>p.obtain(ch,stone,'quest'));diskFail(()=>learn(stone));
   tap('learn');footer('取消');assert.equal(qty(stone),2);
   tap('learn');footer('确认学习');assert.equal(qty(stone),1);reject(()=>learn(stone));
-  assert(info('stone2').canMake&&!info('plate2').canMake);assert(act('stone2'));reject(()=>act('plate2'));
-  assert(grant(stone,-1));assert(info('stone2').unlocked);assert.equal(qty(stone),0);reload();
+  assert(info('hoop2').canMake&&!info('spike2').canMake);assert(act('hoop2'));reject(()=>act('spike2'));
+  assert(grant(stone,-1));assert(info('hoop2').unlocked);assert.equal(qty(stone),0);reload();
   tap('back');footer('告辞');
   assert(grant(plate));assert(grant(plate,-1));reject(()=>learn(plate));assert(grant(plate));
-  c.open(()=>uiShow(''),{job:'forge'});tap('tier-2');tap('item-plate');assert(!button('make'));assert.match($('#pbody').innerHTML,/data-k="plan"\s*>学习图纸</);
+  c.open(()=>uiShow(''),{job:'forge'});tap('tier-2');tap('item-spike');assert(!button('make'));assert.match($('#pbody').innerHTML,/data-k="plan"\s*>学习图纸</);
   tap('plan');tap('learn');footer('确认学习');tap('back');assert(button('make'));tap('make');tap('back');
-  assert.equal(info('plate2').count,1);assert.equal(qty(plate),0);
+  assert.equal(info('spike2').count,1);assert.equal(qty(plate),0);
   console.log('通过 · 初级亲授、导师售图、职业任务、工坊学习、少一点拦截、学一张只扣一张、重复与失败保护');
 
   const saved=JSON.parse(khReadDisk());
-  for(const bad of [{other:1},{stock:{'plan-stone1':2}},{stock:{'plan-stone2':10000}},
-    {known:{'plan-stone4':1}},{known:{'plan-stone2':false}},{done:{'plan-stone3':1}},{bought:[]}]){
+  for(const bad of [{other:1},{stock:{'plan-rivet1':2}},{stock:{'plan-hoop2':10000}},
+    {known:{'plan-stone4':1}},{known:{'plan-hoop2':false}},{done:{'plan-stone3':1}},{bought:[]}]){
     const data=JSON.parse(JSON.stringify(saved));Object.assign(data.chars[data.cur].khEco.gather.plans,bad);
     assert.throws(()=>khCheckImport(data))
   }
   // 旧版曾做到封顶的角色保留进度，不能将旧成品反推成已学图纸。
-  const old=ch.khEco.gather;delete old.plans;old.work.xp.forge=50;
+  const old=ch.khEco.gather;delete old.plans;delete old.oldTrades;old.work.stock.stone2=1;old.work.xp.forge=50;
   assert(saveGame());reload();assert(info('stone1').unlocked&&!info('stone2').unlocked);reject(()=>act('stone2'));
   assert.equal(info('stone2').count,1);
-  assert(grant(stone));assert(learn(stone));reload();
+  assert(grant('plan-stone2'));assert(learn('plan-stone2'));reload();
   visit('forge');footer('放弃锻造');footer('确认放弃');footer('告辞');
   assert(!info('stone2').canMake&&info('stone2').learnedPlan);
   visit('forge');footer('学习锻造');footer('告辞');assert(info('stone2').canMake);
@@ -120,7 +120,7 @@ async function suite(){
   console.log('通过 · 异常库存、旧生产上限、重学、保留原成品、未学职业可持有且不可研读');
   // 每档逐张核对门槛和交易草稿。每个临时设置只保留一个执业工种。
   for(const [job,s] of Object.entries(c.jobs)){
-    assert(tx(d=>{d.gather.trades=[job];return true}));
+    assert(tx(d=>{d.gather.oldTrades=Object.keys(c.jobs);d.gather.trades=[job];return true}));
     visit(job);
     for(const page of all.filter(row=>row.job===job)){
       const id=page.id,r=c.recipes[page.recipe];

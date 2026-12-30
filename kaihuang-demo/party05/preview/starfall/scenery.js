@@ -22,14 +22,16 @@ const tgScenery=(()=>{
     const [X,Y]=W2S(p.x,p.y),{w,h,a,b,flip,kind}=p;
     // 灯笼两边的飘带和牌楼中间的门洞并不挡人，不能按整张矩形预先淡出。
     const slim=kind==='lamp'||kind==='moon'||kind==='standard';
-    const reach=w*(slim?.24:.405)+17;
+    // 按根部偏移分别算左右冠幅。风折枫长枝一侧约占画幅四分之三。
+    const pivot=flip?1-a:a;
     let alpha=1;
     for(const unit of g.units){
       if(!unit.alive||unit.y>=p.y)continue;
-      const dx=Math.abs(unit.x-p.x),dy=(p.y-unit.y)*KY;
+      const delta=unit.x-p.x,dx=Math.abs(delta),dy=(p.y-unit.y)*KY;
+      const reach=w*(slim?.24:Math.max(.19,(delta<0?pivot:1-pivot)-.06))+17;
       if(dx>reach||dy>h*b)continue;
       if(kind==='arch'&&dx<w*.16&&dy<h*.46-65)continue;
-      const cover=clamp((reach-dx)/29,0,1)*clamp((h*b-dy)/48,0,1);
+      const cover=clamp((reach-dx)/29,0,1)*clamp((h*b-dy)/Math.min(48,h*.4),0,1);
       const amount=unit===g.player?(slim?.52:.73):unit.team===g.player.team?.36:.43;
       alpha=Math.min(alpha,1-cover*amount)
     }

@@ -6,20 +6,33 @@ const xiongLand=(()=>{
  const fringe=new Image();
  fringe.src='data:image/webp;base64,@@FRINGE@@';
  // 树干和石根的脚点是原图底部向上 10% 的位置，与栅格、阴影和小地图共用。
- const pieces=xiongProps.map(p=>({...p,z:p.y,y:p.y+.1*p.h}));
+ // 固定水位只需在载入时采样一次，岩脚沿岸坡和碎浪起伏。
+ const pieces=xiongProps.map(p=>{
+   const item={...p,z:p.y,y:p.y+.1*p.h};
+   if(p.wet){
+     const line=u=>{
+       const wet=Math.min(1,Math.max(0,-xiongWater(p.x+(p.flip?-u:u),p.y)/6));
+       return -wet*(p.h*.1+5*(u/p.w)**2+.46*Math.sin(p.x+u*.93)+.26*Math.cos(u*2.1))
+     };
+     item.shore=Array.from({length:33},(_,i)=>line((i-16)*p.w/32));
+     item.foam=Array.from({length:7},(_,i)=>line((i-3)*p.rx*.253)+.24)
+   }
+   return item
+ });
  const cover=jadeCover((c,p)=>{
    c.save();if(p.flip)c.scale(-1,1);
    if(p.wet){
      // 苔岩的下缘浸在水里。只显示一段断续的高光，水下的石脚与河床叠色。
      c.save();c.globalAlpha*=.36;
      c.drawImage(grove,...xiongGroveRects[p.t],-p.w/2,-p.h,p.w,p.h);c.restore();
-     const y=-p.h*.113;
-     c.save();c.beginPath();c.moveTo(-p.w/2,-p.h);c.lineTo(-p.w/2,y-1.8);
-     c.quadraticCurveTo(0,y+1.08,p.w/2,y-1.5);c.lineTo(p.w/2,-p.h);
+     c.save();c.beginPath();c.moveTo(-p.w/2,-p.h);
+     for(let j=-16;j<=16;j++)c.lineTo(j*p.w/32,p.shore[j+16]);
+     c.lineTo(p.w/2,-p.h);
      c.clip();c.drawImage(grove,...xiongGroveRects[p.t],-p.w/2,-p.h,p.w,p.h);c.restore();
      c.lineCap='round';
      for(let i=-3;i<=3;i++){
-       const u=i*p.rx*.253,v=y+.43*Math.sin(p.x+i*2.7)-i*i*.087;
+       const u=i*p.rx*.253,v=p.foam[i+3];
+       if(v>=0)continue;
        c.beginPath();c.moveTo(u-.8,v);c.lineTo(u+.6+.36*Math.sin(i),v-i*.035);
        c.lineWidth=.26;c.strokeStyle='#bbe5d9a0';c.stroke()
      }

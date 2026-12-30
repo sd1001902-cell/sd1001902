@@ -23,19 +23,20 @@ async function suite(){
   const disk=()=>{const s=JSON.parse(khReadDisk());khCheckImport(s);return s.chars[s.cur]};
   const snapshot=()=>JSON.stringify([CH.khEco,CH.gold,CH.pot,CH.bag,CH.eq,CH.khStash]);
   const craft=khEco.get('craft'),market=khEco.get('market'),recipes=Object.values(craft.recipes);
-  assert.equal(recipes.length,60);
+  const modern=!!craft.list;
+  assert.equal(recipes.length,modern?110:60);
   const before=snapshot();
   assert.match(html(),/0\/48/);assert.match(page('raw'),/暂无原材料/);assert.match(page('goods'),/暂无生活制品/);
-  assert.equal((page('book').match(/data-bitem=/g)||[]).length,recipes.length);
-  assert.match(page('book','stone4'),/需熟练度|未学锻造/);
-  assert.match(page('book','stone1'),craft.inspect?/未学锻造/:/缺料/);
+  assert.equal((page('book').match(/data-bitem=/g)||[]).length,modern?50:recipes.length);
+  assert.match(page('book',modern?'bolt4':'stone4'),/需熟练度|未学锻造/);
+  assert.match(page('book',modern?'edge1':'stone1'),craft.inspect?/未学锻造/:/缺料/);
   assert.equal(snapshot(),before);assert(!CH.khEco);
   // 真实生产与买卖后重新打开，无跨页副本。二次提交和写盘失败均不得扣料。
   assert(khEco.tx(ch,d=>{d.mats={mine1:8,wood1:9,skin1:8,herb1:8};return true}));
   if(craft.inspect){
-    assert.match(page('book','stone1'),/disabled>未学锻造/);
+    assert.match(page('book',modern?'edge1':'stone1'),/disabled>未学锻造/);
     assert(khEco.tx(ch,d=>{d.gather.trades=['forge','cook'];return true}));
-    assert.match(page('book','patch1'),/disabled>未学制皮/);
+    assert.match(page('book',modern?'cord1':'patch1'),/disabled>未学制皮/);
   }
   assert.match(page('book','fitting1'),/disabled>缺料/);
   assert.match(page('raw','mine1'),/持有 8/);
@@ -59,7 +60,7 @@ async function suite(){
   page('goods','pack1');act('use','pack1')();assert.equal(khBagCap(ch),50);
   assert.match(page('goods','pack1'),/已有同档或更大背包/);
   G=newField(charStats(ch),ch.fac,205,{zone:'wastes'});G.bar=ch.bar;G.player.combat=true;
-  assert.match(page('goods','ration1'),/disabled>脱战后使用/);
+  assert.match(page('goods','ration1'),/disabled>脱战后(?:才能)?使用/);
   const fighting=snapshot();act('use','ration1')();assert.equal(snapshot(),fighting);
   assert.match(page('book','stone1'),/disabled>回主城制作/);
   act('make','stone1')();assert.equal(snapshot(),fighting);
@@ -90,6 +91,37 @@ async function suite(){
   openMenu('bag');page('goods','ration1');const stale=act('use','ration1');
   assert(addChar(newChar('seal','human','mage','晨星')));const other=snapshot();stale();
   assert.equal(snapshot(),other);assert.match(page('goods'),/暂无生活制品/);assert.equal(one.khEco.gather.work.stock.ration1,1);
+  if(modern){
+    const hero=CH;
+    openMenu('bag');
+    assert(khEco.tx(hero,d=>{
+      d.gather.oldTrades=[];d.gather.trades=['forge'];
+      d.mats={mine1:6,wood1:3};
+      return craft.changeStock(d,'case3',2)&&craft.changeStock(d,'pick3',2)
+    }));
+    assert.equal((page('book').match(/data-bitem=/g)||[]).length,50);
+    assert.doesNotMatch(html(),/data-bjob="old"|data-bitem="stone1"/);
+    assert.match(page('book','rivet1'),/制作 1 批 · 3 件/);
+    const makeBatch=act('make','rivet1');makeBatch();makeBatch();
+    assert.equal(craft.inspect(hero,'rivet1').count,3);
+    assert.match(page('goods','rivet1'),/data-recipe="peg3"/);
+    assert.doesNotMatch(html(),/data-supply="use"/);
+    const current=snapshot();act('use','rivet1')();assert.equal(snapshot(),current);
+    page('goods','case3');act('use','case3')();
+    assert(craft.hasKit(hero));assert.match(page('goods','case3'),/随身工坊/);
+    assert.match(html(),/已安装/);assert.match(html(),/管理常备品/);assert.doesNotMatch(html(),/data-supply="use"/);
+    assert.equal(craft.inspect(hero,'case3').count,1);
+    page('goods','pick3');act('use','pick3')();
+    assert.equal(craft.inspect(hero,'pick3').remaining,5);assert.match(page('goods','pick3'),/剩 5 次/);
+    assert(khEco.tx(hero,d=>craft.changeStock(d,'grip1',1)));
+    assert.match(page('goods','grip1','old'),/data-bitem="grip1"/);
+    assert.doesNotMatch(html(),/data-bitem="rivet1"/);
+    assert.match(html(),/data-supply="use" data-stock-id="grip1">使用/);
+    act('use','grip1')();assert.equal(craft.inspect(hero,'grip1').count,0);
+    const readBack=disk();
+    assert(craft.hasKit(readBack));assert.equal(craft.inspect(readBack,'rivet1').count,3);
+    console.log('通过 · 新手纯新目录、半成品批产与禁用、随身工坊、剩余次数、旧物单独筛选与使用')
+  }
   console.log('通过 · 空旧档、四分类、真实库存、配方、制作使用、写盘回滚、交易同步、战斗限制、排序防误卖、保护、满包暂存、扩容、读档和换角');
 }
 sandbox(suite).catch(e=>{console.error(e);process.exitCode=1});

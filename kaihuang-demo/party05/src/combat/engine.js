@@ -64,11 +64,19 @@ function behind(src, tg) {
   // 黑龙与固定部件无法绕背，正被它盯住的人仍按正面判定。
   if(tg.mob==='nt_dragon'||tg.ntDragonPart)return tg.target!==src.id;
   return dcos(tg.face) * (src.x - tg.x) + dsin(tg.face) * (src.y - tg.y) < 0 }
-const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1);      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
+const hasteK = u => (u.bpHaste>0?1/u.bpHaste:1) * (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * Math.min(5, u.stk.n) : 1) / (1+(typeof khCraftBonus==='function'?khCraftBonus(G,u,'haste'):0));      /* 血怒加攻速只算前 5 层（饕血叠上去的只加伤害） */
 /* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
-  if(tg.mob&&typeof khCraftBonus==='function')k*=1+khCraftBonus(G,src,'power');
+  if(tg.mob&&typeof khCraftBonus==='function'){
+    k*=1+khCraftBonus(G,src,'power');
+    if(src===G.player&&!o.khEcho){
+      if(o.khAuto)k*=1+khCraftBonus(G,src,'auto');
+      if(tg.hp<tg.hpMax*.2)k*=1+khCraftBonus(G,src,'execute');
+      if(o.melee&&behind(src,tg))k*=1+khCraftBonus(G,src,'back');
+      if(!o.melee&&!src.moving&&src.khCraftStill>=3)k*=1+khCraftBonus(G,src,'still')
+    }
+  }
   if(src.cls==='warrior')k*=khWarBossMul(G,src,tg,o);
   if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
   if(src.flags?.khBranch && (src===G.player||khPartyUnit(G,src)))k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o,tg); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
@@ -91,7 +99,7 @@ function critChance(G, src, tg, o) {
   if ((bk==='m_winter' && o.khFrom==='m_ice') || o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src))) return 2; const f = src.flags || {};
   const c2 = src.t2 ? tal2Crit(G, src, tg, o) : 0; if (c2 >= 2) return 2;      /* 天赋第二层以后的暴击（21_tal2.js） */
   const cor=khOrHas(src)?khOrFold(G,src,'crit',0,tg,o,khOrSkill(G,src,o)):0;      /* 橙装给的暴击率 */
-  return cor + c2 + src.crit + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? (f.khBranch===2||o.khFrom==='m_ice'||o.khFrom==='m_shatter'||o.khFrom==='m_frostbolt'||khPvpG(G)?.4:KH_SHATTER) : 0);
+  return cor + c2 + src.crit + (typeof khCraftBonus==='function'?khCraftBonus(G,src,'crit'):0) + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? (f.khBranch===2||o.khFrom==='m_ice'||o.khFrom==='m_shatter'||o.khFrom==='m_frostbolt'||khPvpG(G)?.4:KH_SHATTER) : 0);
 }
 // 满级装备、冷血和残影可能让影步期间的暴击率超过 100%。只转化面板和影步的溢出，不计必暴标记。
 function khShadowOverflow(G,u) {
@@ -235,6 +243,10 @@ function dealDmg(G, src, tg, amt, o) {
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
     if(!o.raw&&!o.khEcho&&src?.mob&&typeof khCraftBonus==='function')amt*=1-khCraftBonus(G,tg,'guard');
+    if(src?.mob&&tg===G.player&&typeof khCraftBonus==='function'){
+      if(o.khPeriodic)amt*=1-khCraftBonus(G,tg,'dot');
+      if(!o.raw&&!o.khEcho&&amt>tg.hpMax*.25&&typeof khCraftTrigger==='function'&&khCraftTrigger(G,tg,'guard4'))amt*=.7
+    }
     if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
     if (khOrHas(tg) && !o.khEcho) amt = khOrFold(G, tg, 'taken', amt, src, o);      /* 橙装减伤（combat/orange.js） */
     if(G.player?.khSoul?.until>G.t)amt*=khLegendTaken(G,tg);
@@ -260,6 +272,7 @@ function dealDmg(G, src, tg, amt, o) {
     if ((tg===G.player||khPartyUnit(G,tg)||tg.flags?.khSu2||tg.flags?.khSu6) && tg.cls==='warrior' && bounced>0) khFrontBlock(G,tg,src);
   }
   let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0) + khShadowOverflow(G,src); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
+  if(crit&&tg.mob&&src===G.player&&typeof khCraftTrigger==='function'&&khCraftTrigger(G,src,'bolt4'))d*=1.2;
   d = Math.floor(d + .5); let abs = 0;
   if(G.courtMarch&&tg.team===1&&src?.team===0&&!o.khEcho){
     const scale=tg.courtKey?ntPostDefense(G,tg):1;
@@ -303,7 +316,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
     G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
   }
-  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1)); if (!tg.combat) engage(G, tg, src) }      /* 山海秘境：坦克对小怪仇恨加成（raid/keystone.js） */
+  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (1+(typeof khCraftBonus==='function'?khCraftBonus(G,src,'aggro'):0)) * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1)); if (!tg.combat) engage(G, tg, src) }      /* 山海秘境：坦克对小怪仇恨加成（raid/keystone.js） */
   if(tg.team===0&&G.player?.flags?.khForm&&src?.team!==0)khLegendField(G,tg,d,abs-pathAbs);
   if(src===G.player&&src?.flags?.khForm)khLegendHit(G,src,tg,d+abs,crit,o);
   if ((tg === G.player || khPartyUnit(G,tg)) && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
@@ -357,10 +370,14 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
   const bk=khBurstKey(G,src);
   if(bk==='p_tide' && (!raw||periodic))amt*=1.35;
   if (src && src.healP > 1 && !raw) amt *= src.healP;
-  if(!raw&&src&&typeof khCraftBonus==='function')amt*=1+khCraftBonus(G,src,'power');
+  if(!raw&&src&&typeof khCraftBonus==='function'){
+    amt*=1+khCraftBonus(G,src,'power');
+    amt*=1+khCraftBonus(G,tg,'welcome');
+    if(tg.hp<tg.hpMax*.5)amt*=1+khCraftBonus(G,src,'rescue')
+  }
   if(periodic&&src?.sec)amt*=src.sec.heal;
   if(src?.flags?.khBranch&&(!raw||periodic))amt*=khSpecScale(G,src,'heal');
-  const crit=!!(!raw&&src?.sec&&tg.alive&&tg.hp<tg.hpMax&&G.rnd()<src.crit);
+  const crit=!!(!raw&&src?.sec&&tg.alive&&tg.hp<tg.hpMax&&G.rnd()<src.crit+(typeof khCraftBonus==='function'?khCraftBonus(G,src,'crit'):0));
   if(crit)amt*=1.6;
   if (!legend && src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);      /* 天赋第二层以后的治疗加成（21_tal2.js） */
   if (tg.habs > 0) { amt = habsEat(G, src, tg, amt, raw); if (amt <= 0) return 0 }      /* 团本：噬心先吃掉治疗 */
@@ -369,7 +386,13 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
     const r=ksReview(G),full=Math.max(0,Math.round(raw?amt:amt*src.pow));
     r.heals+=full;r.over+=Math.max(0,full-v);
   }
-  if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
+  if (src) { src.heal += v; if (v > 0 && src.team === 0) {
+    const threat=v*(1-(typeof khCraftBonus==='function'?khCraftBonus(G,src,'peace'):0));
+    for (const e of G.units) {
+      const v=threat;
+      if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25)
+    }
+  } }
   if(!legend && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
   if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;
   if (!legend && src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);      /* 天赋第二层以后：加血攒层、给自己回一点（21_tal2.js） */

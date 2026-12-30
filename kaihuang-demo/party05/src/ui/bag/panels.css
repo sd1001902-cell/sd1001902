@@ -47,6 +47,11 @@
  #s-menu .kbTabs .kaGlyph{display:none}
 }
 #s-menu .kbSummary{background:linear-gradient(90deg,#46382182,#3d342000);border-block:1px solid #80613975;color:#e7ce9b;padding-inline:8px}
+#s-menu .kbSummary .btn{flex:none;padding:3px 10px}
+#s-menu .kbSummary [data-open-kit]{background:var(--ka-mark);border-color:#93b99a;color:#c3f9da}
+#s-menu .kbSummary [aria-pressed=true]{background:var(--ka-mark);color:#ffdf9c;border-color:#d6ba77}
+#s-menu .kbJobs [data-bjob=old]{color:#f1c983}
+#s-menu .kbBody .khFActions [data-supply]{white-space:normal;overflow-wrap:anywhere}
 #s-menu .kbGrid:not(.gear){grid-auto-rows:77px;gap:5px}
 #s-menu .kbGrid.raw{grid-auto-rows:70px}
 #s-menu .kbGrid .kbTile{border-color:color-mix(in srgb,var(--tone) 62%,#27211a);background:linear-gradient(#0007 16px,transparent 16px),radial-gradient(ellipse at 50% 45%,var(--glint),#121313 85%);overflow:hidden}
