@@ -230,8 +230,10 @@ const QL=(()=>{
  }
  function down(g){cancel();g.ql.pick=null;g.camp=[g.ql.safe.x,g.ql.safe.y-70]}
  function begin(g){
-  if(g.auto&&Math.hypot(g.input.mx,g.input.my)>.05)autoAnchor();
-  if(g.ql.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target||g.input.cycle))cancel()
+  const stick=Math.hypot(g.input.mx,g.input.my)>.05;
+  // 全自动推摇杆是暂时接手，松开还接着带路。另外两档就是自己走了。
+  if(stick){if(g.auto)autoAnchor();else g.ql.chase=g.ql.next=false}
+  if(g.ql.road&&(stick||g.input.press.length||g.input.target||g.input.cycle))cancel()
  }
  function walk(g){
    const p=g.player,q=g.ql,r=q.road;
@@ -241,7 +243,7 @@ const QL=(()=>{
    if(!r.length)return arrive();
    if(g.t-q.lastCheck>.52){
     if(q.old&&near(p,q.old)<5){
-     if(++q.stuck>3){cancel();toast('此处受阻，可改用摇杆');return}
+     if(++q.stuck>3){const led=q.led;cancel();if(led)QPosts.shake();else toast('此处受阻，可改用摇杆');return}
      const end=r[r.length-1],np=QGeo.path(p.x,p.y,end.x,end.y,q.sub);if(np?.length)q.road=np
     }else q.stuck=0;
     q.old={x:p.x,y:p.y};q.lastCheck=g.t

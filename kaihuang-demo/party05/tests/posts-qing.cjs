@@ -1,6 +1,7 @@
 'use strict';
 // node tests/posts-qing.cjs [index.html] [职业,职业]
 // 青岚泽据点任务整章走查，不开画面：10 级角色从长桥进来，用真的战斗、寻路和窗口把五个据点做到凶水泽门口，不给经验、不跳战斗。
+// 第二个参数写 routes 只抽查带路：node tests/posts-qing.cjs index.html routes 500
 // 模拟的操作只有三样：窗口点大按钮、停下来时点一下任务栏、每隔几秒换上更好的装备。
 // 另外核对旧档：几种旧剧情进度对到该去的据点，金币装备和水下收藏一样不少，做到一半的补发一次。
 const assert=require('node:assert/strict'),lib=()=>require('./posts-lib.cjs')(process.argv[2]);      // 每次开一份干净的
@@ -113,7 +114,9 @@ async function rules(setupSrc){
  set(0,2,1,{ferry6:10});run(12);assert.equal(boss(),1,'接了任务精英没出来');
  await QL.jump('village');await flush();await QL.jump('shoal');await flush();run(12);assert.equal(boss(),1,'离开再回来精英不见了');
  const e=G.units.find(u=>u.kpJob);G.player.x=G.player.px=e.x+60;G.player.y=G.player.py=e.y;kill(G,e,G.player);run(12);
- assert.equal(KhPosts.view('qing',ch).phase,'turnin');assert.equal(boss(),0);out.push('精英');
+ assert.equal(KhPosts.view('qing',ch).phase,'turnin');assert.equal(boss(),0);
+ for(let k=0;k<6;k++){set(0,2,1,{ferry6:10});run(12);assert.equal(boss(),1);while(G.tick%6!==k)run(1);const e=G.units.find(u=>u.kpJob&&u.alive);kill(G,e,G.player);run(12);assert.equal(boss(),0,'精英刚倒又冒一只 '+k)}
+ out.push('精英');
  khSetMode(2);assert(G.units.filter(u=>u.team===1&&u.alive).every(u=>QPosts.skip(u)),'做完了还在挑怪');out.push('做完停手');
  for(let i=0;i<6;i++){QL.setup(['reed','shoal','gate','bamboo','pool','altar'][i],QDive.doors[i]&&QL.smooth(...QDive.doors[i]));QL.status();assert(/^潜入/.test(HUD.ctxOn?.s),'潜口没开 '+i+HUD.ctxOn?.s)}
  out.push('六个潜口');
@@ -127,8 +130,66 @@ async function rules(setupSrc){
  ch.lv=20;QL.status();assert.match(HUD.track[0].txt,/幽都山/);out.push('走完去哪');
  return out
 }
+// 带路抽查：随机站在泽里任意能站的地方，用真的 go() 逐拍走到随机一处目标（发任务的人、怪窝里随机一只、采集、探路、精英、副本门），要真的开口、捡到、探到才算。
+// 战斗中再点一次任务，打完也要接着走到。
+async function routes(setupSrc,total){
+ const env=await eval('('+setupSrc+')()'),{flush}=env,bad=[],kinds={};
+ let pop='';popup=t=>{pop=t;SCREEN='pop'};
+ const ch=newChar('seal','human','rogue','带路员');ch.lv=18;assert(addChar(ch));enterCity();await flush();assert(await Journey.warp('marsh'));await flush();
+ const book=KhPosts.book('qing').posts,host=KhPosts.here(),rnd=mkRng(90210),goals=[];
+ book.forEach((p,i)=>p.waves.forEach((w,k)=>{if(!k)goals.push([i,0,null]);for(const j of w.jobs)goals.push([i,k,j])}));
+ const step=()=>{env.step();NOW+=TICK;tickG(G);metaEvents();G.ev.length=0;if(!(G.tick%6))slowTick()};
+ let longest=0;
+ for(let n=0;n<total;n++){
+  const [i,k,j]=goals[n%goals.length];let x,y;
+  do{x=(rnd()-.5)*(QW-80);y=(rnd()-.5)*(QH-80)}while(!QGeo.free(x,y));
+  const P=G.player;G.units=G.units.filter(u=>u.team!==1);G.respawn.length=0;G.zones.length=0;G.ql.taken={};pop='';SCREEN='play';PAUSED=false;
+  host.stop();P.x=P.px=x;P.y=P.py=y;P.hp=P.hpMax;P.combat=false;
+  const others=j?Object.fromEntries(book[i].waves[k].jobs.filter(o=>o!==j).map(o=>[o.id,o.n||1])):{};
+  ch.posts.qing={i,w:k,on:j?1:0,n:others};G.ql.view=null;
+  const mode=n%2?2:1;if(khMode(G)!==mode)khSetMode(mode);G.ql.wasAuto=G.auto;
+  let foe=null;
+  if(j?.k==='kill'){const den=G.spawns.filter(s=>s.camp===j.id),s=den[Math.floor(rnd()*den.length)];foe=mkMob(G,s.mob,s.lv,s.x,s.y,{});foe.aggro=0;foe.spd=0}
+  host.go(j?.id);
+  const v=KhPosts.view('qing',ch);let t=0,ok=false;const kind=j?j.k:'npc';
+  for(;t<9000&&!ok;t++){
+   if(kind==='dungeon'&&t%30===0)await flush();      // 太远时直接传送到祭坛，要等场景铺好
+   step();const now=ch.posts.qing;
+   if(j?.k==='boss'&&!foe){foe=G.units.find(u=>u.kpJob===j.id);if(foe){foe.aggro=0;foe.spd=0}}
+   ok=kind==='npc'?pop.includes(book[i].npc.name):kind==='dungeon'?pop.includes('凶水泽'):kind==='kill'||kind==='boss'?!!foe&&Math.hypot(foe.x-G.player.x,foe.y-G.player.y)<225:(now.n[j.id]|0)>0;
+   if(t%30===0&&t>60&&!G.ql.road&&!G.ql.chase&&!QL.locked()&&!ok)break      // 放手了却没走到
+  }
+  kinds[kind]=(kinds[kind]||0)+1;longest=Math.max(longest,Math.round(t*TICK));
+  if(!ok)bad.push([kind,j?.id||book[i].id,Math.round(x),Math.round(y),'停在',Math.round(G.player.x),Math.round(G.player.y),Math.round(t*TICK)+'秒',v.phase].join(' '))
+ }
+ assert(!bad.length,bad.length+' 处走不到：\n'+bad.slice(0,30).join('\n'));
+ // 站在采集物旁边：够得着就该原地转满，不能一直挪步。每个采集点四周各站一圈，三档模式都试，四秒内要捡到。
+ let beside=0;const slow=[];
+ const lots=goals.filter(g=>g[2]?.k==='pick').flatMap(([i,k,j])=>QPosts.spots(j).flatMap(s=>[6,14,18,22,25.5].flatMap(r=>[0,1,2,3,4,5,6,7].map(a=>[i,k,j,s.x+Math.cos(a*Math.PI/4+r)*r,s.y+Math.sin(a*Math.PI/4+r)*r]))));
+ lots.push([3,0,book[3].waves[0].jobs[1],-972,-3132],[1,0,book[1].waves[0].jobs[1],2857,892]);
+ if(!G.ql||G.ql.sub)await QL.jump('village');
+ for(const [i,k,j,x,y] of lots)for(const mode of [2,1]){
+  if(!QGeo.free(x,y))continue;
+  const P=G.player;G.units=G.units.filter(u=>u.team!==1);G.respawn.length=0;G.zones.length=0;G.ql.taken={};pop='';SCREEN='play';PAUSED=false;
+  host.stop();G.ql.pick=null;G.ql.leadAt=0;P.x=P.px=x;P.y=P.py=y;P.hp=P.hpMax;
+  ch.posts.qing={i,w:k,on:1,n:Object.fromEntries(book[i].waves[k].jobs.filter(o=>o!==j).map(o=>[o.id,o.n||1]))};G.ql.view=null;
+  if(khMode(G)!==mode)khSetMode(mode);G.ql.wasAuto=G.auto;host.go(j.id);
+  let t=0;while(t<120&&!(ch.posts.qing.n[j.id]>0)){step();t++;if(t%9===0)host.go(j.id)}      // 中途不停地再点任务，圈也要转得满
+  beside++;if(!(ch.posts.qing.n[j.id]>0))slow.push([j.id,Math.round(x),Math.round(y),mode,'停在',Math.round(P.x),Math.round(P.y),'离最近',Math.round(Math.min(...QPosts.spots(j).map(s=>Math.hypot(s.x-P.x,s.y-P.y))))].join(' '))
+ }
+ assert(!slow.length,slow.length+' / '+beside+' 次站在旁边捡不到：\n'+slow.slice(0,20).join('\n'));
+ // 刺客 5019 那次：在水湾里挨打时又点了任务，路线断了就再也没走
+ ch.lv=13;for(const s of SLOTS){const id=greenFor('rogue',s,5);if(ITEM[id]&&mayEquip(ch,ITEM[id]))ch.eq[s]=id}
+ for(const mode of [2,1]){
+  ch.posts.qing={i:1,w:0,on:0,n:{}};pop='';SCREEN='play';PAUSED=false;QL.setup('village',{x:2415,y:1197});khSetMode(mode);host.go();
+  let t=0,taps=0;for(;t<3600&&!pop;t++){step();if(QL.locked()){if(t%90===45){host.go();taps++}if(mode===1&&t%30===0)G.units.filter(e=>e.combat&&e.alive&&e.team===1).forEach(e=>dealDmg(G,G.player,e,e.hpMax*.4,{raw:1}))}}
+  assert(taps&&pop.includes('阿蘅'),'战斗中点了任务，打完没有接着走 '+mode+' '+t)
+ }
+ return total+' 次全到，贴身采集 '+beside+' 次全成，最远一程 '+longest+' 秒，'+JSON.stringify(kinds)
+}
 (async()=>{
  const src=setup.toString();
+ if(process.argv[3]==='routes'){console.log('带路 '+await lib().run(routes,src,+(process.argv[4]||500)));return}
  const E={hunt0:true,find0:true,find2:true,anchor:true};
  for(const s of await lib().run(old,src,[
   {main:0,part:0,lv:10,want:'ferry',flags:{},wild:{},extras:{},due:0},
