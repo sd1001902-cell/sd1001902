@@ -113,7 +113,7 @@ run(async()=>{
     }
     // 替玩家锁的那只，任务换了就松开；玩家亲手点的先打完
     { const i=list.findIndex(p=>p.waves.some(w=>w.jobs.some(j=>j.k==='boss')&&w.jobs.length>1)),w=list[i].waves.findIndex(w=>w.jobs.some(j=>j.k==='boss')),b=list[i].waves[w].jobs.find(j=>j.k==='boss'),o=list[i].waves[w].jobs.find(j=>j!==b);
-      CH.lv=list[i].lv[1]|0;syncHero();CH.posts[zone]={i,w,on:1,n:{},at:b.id};khSetMode(2);const at=P.at(b.at);stand(Ridge.QGeo.snap(at.x+300,at.y));
+      CH.lv=list[i].lv[1]|0;CH.xp=0;syncHero();CH.posts[zone]={i,w,on:1,n:{},at:b.id};khSetMode(2);const at=P.at(b.at);stand(Ridge.QGeo.snap(at.x+300,at.y));
       P.go();for(let t=0;t<200&&!G.player.pick;t++){G.player.hp=G.player.hpMax;tick()}
       assert.equal(G.byId[G.player.pick]?.postJob,b.id,'没锁上精英');
       assert.equal(P.hunt().length,0,'找精英的时候还在招惹旁边的怪');

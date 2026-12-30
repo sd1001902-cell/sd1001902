@@ -6,9 +6,9 @@ function khFreeCharSlots(chars){return Math.max(0,CHAR_MAX-chars.length)}
 const KH_REST_MAX_H=24, KH_REST_HOURS_PER_LEVEL=16; // 以角色离线时的升级所需经验计，休息只积攒额外经验。
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 // 按同级普通怪折算。前期较快，10、20 级各换一次斜率，后期逐级放缓。
-// 2026-12-31 起全等级按原来的 75%（khXpV=2）。khXpWas 是调整前的门槛，只给旧存档换算和校验用。
+// 2026-12-31 起全等级按原来的 85%（khXpV=2，当天先后用过 50%、75%，已经换算过的角色经验数不变）。khXpWas 是调整前的门槛，只给旧存档换算和校验用。
 const khXpBase = L => (45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20));
-const xpNeed = L => Math.round(khXpBase(L) * .75), khXpWas = L => Math.round(khXpBase(L));
+const xpNeed = L => Math.round(khXpBase(L) * .85), khXpWas = L => Math.round(khXpBase(L));
 const mobXp = (m, L) => { const d = m - L; return Math.round((45 + 12 * m) * (d <= -5 ? .1 : d <= -3 ? .5 : d >= 3 ? 1.2 : 1)) };
 const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, TIER_MAX);      // 绿装的档：每两级一档，0–9
 function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
