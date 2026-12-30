@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`e538e32d`](https://github.com/sd1001902-cell/sd1001902/commit/e538e32d4fc2edefa5cc5fa4daebf0c9f4c77429)。05 入口最近改动 [`e538e32d`](https://github.com/sd1001902-cell/sd1001902/commit/e538e32d4fc2edefa5cc5fa4daebf0c9f4c77429)，文件哈希 `3c9b00639d9f14aa3a066cdd3983a5c92ebca941`。
+最近游戏提交 2026-12-30 · [`8724f6da`](https://github.com/sd1001902-cell/sd1001902/commit/8724f6dae0f3bfcacd69d2dac3e19901946f4553)。05 入口最近改动 [`8724f6da`](https://github.com/sd1001902-cell/sd1001902/commit/8724f6dae0f3bfcacd69d2dac3e19901946f4553)，文件哈希 `5e293c88e65ba78dbe7d3f9789e6b848771aeb42`。
 
 05 源码共 700 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 51](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 46](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 只改星陨、天柜镇石小怪的圆外扩边，保留圆内按键、空白容错、普通本和首领行为。
+本次设计记录 · 仅松风村圆形预警与前景树相交时暂淡，重采撤回同源旧提示，流波潮印移到姓名与头标后单次绘制。无存档或数值变化。
 <!-- /kh:auto -->
 
 ## 联合验收与发布边界
