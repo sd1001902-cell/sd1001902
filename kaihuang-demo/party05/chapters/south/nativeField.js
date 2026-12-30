@@ -151,7 +151,8 @@ const PineField=(()=>{
     if(d.fight.info().battle)return;
     if(Hollow.tap(d,x,y))return;
     if((d.zone==='bell'||d.zone==='sun')&&Capital.tap(x,y))return;
-    if(d.quest.tap(x,y)||d.friends?.tap(x,y)||d.events?.tap(x,y))return;
+    if(d.quest.tap(x,y)||d.friends?.tap(x,y))return;
+    if(d.events?.tap(x,y))return d.quest.stroll({x,y});
     const npc=d.quest.residents().filter(n=>n.name&&Math.abs(x-n.x)<=13&&y>=n.y-38&&y<=n.y+4)
       .sort((a,b)=>Math.hypot(x-a.x,y-a.y+12)-Math.hypot(x-b.x,y-b.y+12))[0];
     if(npc){

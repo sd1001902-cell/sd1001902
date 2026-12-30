@@ -135,7 +135,7 @@ function pineUI(g){
   }
   /* 任务页：上面是据点路线和手头的事，下面一排是可去可不去的玩法。 */
   function wander(){
-    dialog(zone.n+' · 路边小事','点一处就带你过去，不去也不耽误升级。',d.events.places().map(a=>[a.title,()=>{if(d.walk(d.zone,a.at))d.toast('去'+a.title+'看看 · 摇杆可接手')}]))
+    dialog(zone.n+' · 路边小事','点一处就带你过去，不去也不耽误升级。',d.events.places().map(a=>[a.title,()=>{d.quest.stroll(a.at);if(d.walk(d.zone,a.at))d.toast('去'+a.title+'看看 · 摇杆可接手')}]))
   }
   function questHTML(){
     const below=d.zone==='hollow';

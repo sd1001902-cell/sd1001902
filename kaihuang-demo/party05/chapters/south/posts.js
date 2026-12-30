@@ -58,7 +58,7 @@ const SouthPosts=d=>{
   }
   const folk=SouthFolk(d,hosts);
   const battle=()=>d.fight.info().battle;
-  let cur=null,curAt=0,lock=0,song=null,chain='',rest=0,back=false,stand={x:p.x,y:p.y},idle=0,pulse=0,guideText='',guideUntil=0;
+  let cur=null,curAt=0,lock=0,song=null,chain='',rest=0,back=false,stand={x:p.x,y:p.y},stroll=null,idle=0,pulse=0,guideText='',guideUntil=0;
   const taken=new Map();
   const now=()=>{if(!cur||d.t>=curAt){cur=KhPosts.view(CHAP,ch);curAt=d.t+.12}return cur};
   const refresh=()=>{cur=null;d.fresh=0};
@@ -95,7 +95,7 @@ const SouthPosts=d=>{
   /* 走过去。打怪停在射程边上，不一头撞进怪堆。 */
   function go(id){
     if(d.voyage||d.loadingHollow||!d.nativeGame?.player.alive)return false;
-    refresh();
+    refresh();stroll=null;
     if(id)KhPosts.focus(CHAP,ch,id);
     const t=target();
     if(t.kind==='end'){d.walk(d.zone==='waste'&&ch.lv>=10?'marsh':'waste','toMarsh');return true}
@@ -222,6 +222,9 @@ const SouthPosts=d=>{
     folk.tick(dt);gather(dt,v);roam(dt,v);
     if((pulse-=dt)>0)return;
     pulse=.15;bosses(v);
+    // 第一次接了打怪的活，告诉一声可以不用自己动手。
+    if(d.nativeGame.auto)s.tips.auto=1;
+    else if(v.phase==='work'&&v.jobs.some(j=>j.k==='kill'&&!j.ok))clue('auto','嫌手动累，点左上角换成全自动',7);
     for(const j of v.phase==='work'?v.jobs:[])if(j.k==='look'&&!j.ok&&zoneOf(v,j)===d.zone&&dist(p,spot(d.zone,j.at))<=LOOK)count(KhPosts.hit(CHAP,ch,j.id));
     if(p.hp>0&&p.hp<p.max*.4&&ch.pot)clue('potion','生命低，点药水',4);
     else if(ch.lv>=5&&d.zone==='waste'&&!d.fight.info().safe)clue('war','敌对阵营可交战，据点里安全',5)
@@ -230,10 +233,16 @@ const SouthPosts=d=>{
     const v=now(),t=target(v);
     return {id:t.id,title:v.phase==='end'?v.end.t:t.kind==='npc'?'找'+v.post.npc.name:v.at.t,zone:t.zone,at:t.at,hint:hint(v)}
   }
+  // 路边小事这会儿该不该出声：打着、赶着路、采着东西、手上还有怪要打时都不出，免得抢眼误点。玩家自己点名要去玩的除外。
+  function busy(){
+    const v=now();
+    if(battle()||d.trip||song)return true;
+    if(v.phase!=='work'||stroll&&dist(p,stroll)<140)return false;
+    return v.jobs.some(j=>!j.ok&&zoneOf(v,j)===d.zone&&(j.k==='kill'||j.k==='boss'||j.k==='pick'&&j.spots.some((q,i)=>!(taken.get(j.id+i)>d.t)&&dist(p,spot(d.zone,q))<=PICK)))
+  }
   function actions(){
     const v=now(),out=[];
     if(v.phase!=='end'&&npcNear()&&!battle())out.push({id:'talk',label:'和'+v.post.npc.name+'说话',act:talk,only:v.phase!=='work'});
-    const f=!out.length&&!battle()&&folk.feed();if(f)out.push(f);
     return out
   }
   // 点人走过去开口，点地上的东西走过去捡。
@@ -281,6 +290,6 @@ const SouthPosts=d=>{
   const sites=()=>(refuges[d.zone]||[]).map(n=>({...n,id:'post-'+n.post,n:n.name,mark:now().post?.id===n.post?KhPosts.mark(now()):''}));
   const friend=()=>s.friend;
   return {enter,tick,draw:folk.draw,ground,marks,info,go,talk,arrive,near:npcNear,target,lines:walking=>KhPosts.lines(CHAP,ch,walking),actions,tap,kill,prey,holding,quarry,
-    packs,passed,refuge,refresh,award,leveled,sites,guide,guided:()=>!s.muted,casted:()=>{s.tips.cast=1},revived:()=>{back=true;rest=0},companion:friend,
+    packs,passed,refuge,refresh,award,leveled,sites,guide,guided:()=>!s.muted,casted:()=>{s.tips.cast=1},revived:()=>{back=true;rest=0},companion:friend,busy,feed:()=>busy()?null:folk.feed(),stroll:at=>{stroll=at},
     residents:folk.residents,residentsAt:folk.residentsAt,animals:folk.animals}
 };
