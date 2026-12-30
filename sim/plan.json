@@ -1,5 +1,5 @@
 {
-"title": "全面测试 feel-c2,asset-x1",
+"title": "全面测试 dungeon-5a,field3-b3,field3-b4",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,149 +8,239 @@
 },
 "tasks": [
 {
-"name": "feel-c2__c0",
+"name": "dungeon-5a__z-xiong",
 "kind": "py",
-"file": "feel-c2/core2.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"warrior:0",
-"rogue:0",
-"mage:0"
+"zones",
+"xiong"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-c2"
+"KH_JOB": "dungeon-5a"
 }
 },
 {
-"name": "feel-c2__c1",
+"name": "dungeon-5a__z-tiangui",
 "kind": "py",
-"file": "feel-c2/core2.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"warrior:1",
-"rogue:1",
-"mage:1"
+"zones",
+"tiangui"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-c2"
+"KH_JOB": "dungeon-5a"
 }
 },
 {
-"name": "feel-c2__c2",
+"name": "dungeon-5a__z-ruins",
 "kind": "py",
-"file": "feel-c2/core2.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"warrior:2",
-"rogue:2",
-"mage:2"
+"zones",
+"ruins"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-c2"
+"KH_JOB": "dungeon-5a"
 }
 },
 {
-"name": "feel-c2__c3",
+"name": "dungeon-5a__z-xuangong",
 "kind": "py",
-"file": "feel-c2/core2.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"paladin:0",
-"hunter:0",
-"priest:0"
+"zones",
+"xuangong"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-c2"
+"KH_JOB": "dungeon-5a"
 }
 },
 {
-"name": "feel-c2__c4",
+"name": "dungeon-5a__z-five-xiong",
 "kind": "py",
-"file": "feel-c2/core2.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"paladin:1",
-"hunter:1",
-"priest:1"
+"zones",
+"five-xiong"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-c2"
+"KH_JOB": "dungeon-5a"
 }
 },
 {
-"name": "feel-c2__c5",
+"name": "dungeon-5a__z-five-tiangui",
 "kind": "py",
-"file": "feel-c2/core2.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"paladin:2",
-"hunter:2",
-"priest:2"
+"zones",
+"five-tiangui"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-c2"
+"KH_JOB": "dungeon-5a"
 }
 },
 {
-"name": "asset-x1__cr1",
+"name": "dungeon-5a__z-five-ruins",
 "kind": "py",
-"file": "asset-x1/snd3.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"crawl",
-"char,bag,skill,tal,quest,set,mix"
+"zones",
+"five-ruins"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-x1"
+"KH_JOB": "dungeon-5a"
 }
 },
 {
-"name": "asset-x1__cr2",
+"name": "dungeon-5a__z-five-xuangong",
 "kind": "py",
-"file": "asset-x1/snd3.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"crawl",
-"chatw,guild,pals,mount,coll,dress"
+"zones",
+"five-xuangong"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-x1"
+"KH_JOB": "dungeon-5a"
 }
 },
 {
-"name": "asset-x1__cr3",
+"name": "dungeon-5a__z-five-liubo",
 "kind": "py",
-"file": "asset-x1/snd3.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"crawl",
-"five,raid,kskey,dgpick,arena,bg"
+"zones",
+"five-liubo"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-x1"
+"KH_JOB": "dungeon-5a"
 }
 },
 {
-"name": "asset-x1__cr4",
+"name": "dungeon-5a__z-liubo-lo",
 "kind": "py",
-"file": "asset-x1/snd3.py",
+"file": "dungeon-5a/more.py",
 "args": [
-"crawl",
-"stash,shop,kun,chest,diary,honor,sets,world,region"
+"zones",
+"liubo",
+"0.02"
 ],
-"sec": 100,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-x1"
+"KH_JOB": "dungeon-5a"
+}
+},
+{
+"name": "dungeon-5a__z-liubo-hi",
+"kind": "py",
+"file": "dungeon-5a/more.py",
+"args": [
+"zones",
+"liubo",
+"24"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-5a"
+}
+},
+{
+"name": "dungeon-5a__z-xiong-low",
+"kind": "py",
+"file": "dungeon-5a/more.py",
+"args": [
+"zones",
+"xiong",
+"low"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "dungeon-5a"
+}
+},
+{
+"name": "field3-b3__maps",
+"kind": "py",
+"file": "field3-b3/maps.py",
+"args": [],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-b3"
+}
+},
+{
+"name": "field3-b3__maps667",
+"kind": "py",
+"file": "field3-b3/maps.py",
+"args": [
+667,
+375
+],
+"sec": 55,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-b3"
+}
+},
+{
+"name": "field3-b3__maps1180",
+"kind": "py",
+"file": "field3-b3/maps.py",
+"args": [
+1180,
+820
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-b3"
+}
+},
+{
+"name": "field3-b4__ride_youshan",
+"kind": "py",
+"file": "field3-b4/ride.py",
+"args": [
+"youshan"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-b4"
+}
+},
+{
+"name": "field3-b4__ride_zhuolu",
+"kind": "py",
+"file": "field3-b4/ride.py",
+"args": [
+"zhuolu"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-b4"
 }
 }
 ]
