@@ -1,6 +1,6 @@
 {
-"title": "全面测试 asset-n1,asset-n2,field1-s4",
-"shards": 3,
+"title": "全面测试 mobs-rya,mobs-ryb",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,219 +8,131 @@
 },
 "tasks": [
 {
-"name": "asset-n1__solo",
+"name": "mobs-rya__t_fei",
 "kind": "py",
-"file": "asset-n1/fx.py",
+"file": "mobs-rya/boss.py",
 "args": [
-"solo"
-],
-"sec": 150,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n1"
-}
-},
-{
-"name": "asset-n1__stress",
-"kind": "py",
-"file": "asset-n1/fx.py",
-"args": [
-"stress"
-],
-"sec": 70,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n1"
-}
-},
-{
-"name": "asset-n1__mix-youdu0",
-"kind": "py",
-"file": "asset-n1/fx.py",
-"args": [
-"mix",
 "youdu",
-"0",
-"1"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n1"
-}
-},
-{
-"name": "asset-n1__mix-tianqing0",
-"kind": "py",
-"file": "asset-n1/fx.py",
-"args": [
-"mix",
-"tianqing",
-"0",
-"1"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n1"
-}
-},
-{
-"name": "asset-n1__mix-night0",
-"kind": "py",
-"file": "asset-n1/fx.py",
-"args": [
-"mix",
-"night",
-"0",
-"1"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n1"
-}
-},
-{
-"name": "asset-n1__live-lib",
-"kind": "py",
-"file": "asset-n1/live.py",
-"args": [
-"lib"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n1"
-}
-},
-{
-"name": "asset-n1__live-missing",
-"kind": "py",
-"file": "asset-n1/live.py",
-"args": [
-"missing"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n1"
-}
-},
-{
-"name": "asset-n1__wk-unlock",
-"kind": "py",
-"file": "asset-n1/live.py",
-"args": [
-"unlock",
-"webkit"
-],
-"sec": 60,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n1"
-}
-},
-{
-"name": "asset-n2__wk-panel",
-"kind": "py",
-"file": "asset-n2/live.py",
-"args": [
-"panel",
-"webkit"
-],
-"sec": 90,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n2"
-}
-},
-{
-"name": "asset-n2__wk-lib",
-"kind": "py",
-"file": "asset-n2/live.py",
-"args": [
-"lib",
-"webkit"
-],
-"sec": 150,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n2"
-}
-},
-{
-"name": "asset-n2__mo-crawl",
-"kind": "py",
-"file": "asset-n2/moments.py",
-"args": [
-"crawl"
-],
-"sec": 300,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n2"
-}
-},
-{
-"name": "asset-n2__mo-fight",
-"kind": "py",
-"file": "asset-n2/moments.py",
-"args": [
-"fight"
-],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "asset-n2"
-}
-},
-{
-"name": "field1-s4__hollowo0",
-"kind": "py",
-"file": "field1-s4/scan.py",
-"args": [
-"hollow+",
-"0",
-"3"
-],
-"sec": 95,
-"ver": "n",
-"env": {
-"KH_JOB": "field1-s4"
-}
-},
-{
-"name": "field1-s4__hollowo1",
-"kind": "py",
-"file": "field1-s4/scan.py",
-"args": [
-"hollow+",
+"t_fei",
 "1",
-"3"
+"150"
 ],
-"sec": 95,
+"sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-s4"
+"KH_JOB": "mobs-rya"
 }
 },
 {
-"name": "field1-s4__hollowo2",
+"name": "mobs-rya__t_taowu",
 "kind": "py",
-"file": "field1-s4/scan.py",
+"file": "mobs-rya/boss.py",
 "args": [
-"hollow+",
-"2",
-"3"
+"youdu",
+"t_taowu",
+"1",
+"150"
 ],
-"sec": 95,
+"sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "field1-s4"
+"KH_JOB": "mobs-rya"
+}
+},
+{
+"name": "mobs-rya__t_tuo",
+"kind": "py",
+"file": "mobs-rya/boss.py",
+"args": [
+"youdu",
+"t_tuo",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rya"
+}
+},
+{
+"name": "mobs-rya__t_qiongqi",
+"kind": "py",
+"file": "mobs-rya/boss.py",
+"args": [
+"youdu",
+"t_qiongqi",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rya"
+}
+},
+{
+"name": "mobs-ryb__t_lei",
+"kind": "py",
+"file": "mobs-ryb/boss.py",
+"args": [
+"youdu",
+"t_lei",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-ryb"
+}
+},
+{
+"name": "mobs-ryb__t_hundun",
+"kind": "py",
+"file": "mobs-ryb/boss.py",
+"args": [
+"youdu",
+"t_hundun",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-ryb"
+}
+},
+{
+"name": "mobs-ryb__t_yong",
+"kind": "py",
+"file": "mobs-ryb/boss.py",
+"args": [
+"youdu",
+"t_yong",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-ryb"
+}
+},
+{
+"name": "mobs-ryb__t_taotie",
+"kind": "py",
+"file": "mobs-ryb/boss.py",
+"args": [
+"youdu",
+"t_taotie",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-ryb"
 }
 }
 ]
