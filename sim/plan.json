@@ -1,6 +1,6 @@
 {
-"title": "全面测试 pad-s0,level3-ma,ui1-ops3,level1-q3",
-"shards": 3,
+"title": "全面测试 ui1-x1,mobs-rna",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,257 +8,230 @@
 },
 "tasks": [
 {
-"name": "pad-s0__five_1180x820",
+"name": "ui1-x1__title844",
 "kind": "py",
-"file": "pad-s0/scene.py",
+"file": "ui1-x1/x1.py",
 "args": [
+"title",
+"844",
+"390"
+],
+"sec": 25,
+"ver": "n",
+"env": {
+"KH_JOB": "ui1-x1"
+}
+},
+{
+"name": "ui1-x1__titlewk",
+"kind": "py",
+"file": "ui1-x1/x1.py",
+"args": [
+"title",
+"844",
+"390",
+"webkit"
+],
+"sec": 35,
+"webkit": true,
+"ver": "n",
+"env": {
+"KH_JOB": "ui1-x1"
+}
+},
+{
+"name": "ui1-x1__titlewkpad",
+"kind": "py",
+"file": "ui1-x1/x1.py",
+"args": [
+"title",
 "1180",
 "820",
-"five",
-"2",
-"kc"
+"webkit"
 ],
-"sec": 272,
+"sec": 35,
 "webkit": true,
-"limit": 1100,
 "ver": "n",
 "env": {
-"KH_JOB": "pad-s0"
+"KH_JOB": "ui1-x1"
 }
 },
 {
-"name": "pad-s0__yd_1180x820",
+"name": "ui1-x1__field",
 "kind": "py",
-"file": "pad-s0/scene.py",
+"file": "ui1-x1/x1.py",
 "args": [
-"1180",
-"820",
-"yd",
-"2",
-"kc"
-],
-"sec": 272,
-"webkit": true,
-"limit": 1100,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-s0"
-}
-},
-{
-"name": "pad-s0__f3_1180x820",
-"kind": "py",
-"file": "pad-s0/scene.py",
-"args": [
-"1180",
-"820",
-"f3",
-"2",
-"kc"
-],
-"sec": 176,
-"webkit": true,
-"limit": 1100,
-"ver": "n",
-"env": {
-"KH_JOB": "pad-s0"
-}
-},
-{
-"name": "level3-ma__m-seal-warrior1",
-"kind": "py",
-"file": "level3-ma/n.py",
-"args": [
-"{\"cls\": \"warrior\", \"fac\": \"seal\", \"tree\": 1, \"seed\": 6001, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level3-ma"
-}
-},
-{
-"name": "level3-ma__m-star-mage2",
-"kind": "py",
-"file": "level3-ma/n.py",
-"args": [
-"{\"cls\": \"mage\", \"fac\": \"star\", \"tree\": 2, \"seed\": 6334, \"sex\": \"male\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level3-ma"
-}
-},
-{
-"name": "level3-ma__m-seal-priest2",
-"kind": "py",
-"file": "level3-ma/n.py",
-"args": [
-"{\"cls\": \"priest\", \"fac\": \"seal\", \"tree\": 2, \"seed\": 6075, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level3-ma"
-}
-},
-{
-"name": "level3-ma__m-star-paladin0",
-"kind": "py",
-"file": "level3-ma/n.py",
-"args": [
-"{\"cls\": \"paladin\", \"fac\": \"star\", \"tree\": 0, \"seed\": 6260, \"sex\": \"female\", \"log\": 1, \"dgs\": [[10, \"ruins\"], [20, \"xiong\"], [26, \"xuangong\"], [34, \"liubo\"], [40, \"tiangui\"]]}"
-],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "level3-ma"
-}
-},
-{
-"name": "ui1-ops3__slots",
-"kind": "py",
-"file": "ui1-ops3/ops3.py",
-"args": [
-"slots"
+"field"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-ops3"
+"KH_JOB": "ui1-x1"
 }
 },
 {
-"name": "ui1-ops3__fits",
+"name": "ui1-x1__gal",
 "kind": "py",
-"file": "ui1-ops3/ops3.py",
+"file": "ui1-x1/x1.py",
 "args": [
-"fits"
+"gal"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "ui1-x1"
+}
+},
+{
+"name": "ui1-x1__num844",
+"kind": "py",
+"file": "ui1-x1/x1.py",
+"args": [
+"num",
+"844",
+"390"
 ],
 "sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-ops3"
+"KH_JOB": "ui1-x1"
 }
 },
 {
-"name": "ui1-ops3__path",
+"name": "ui1-x1__num667",
 "kind": "py",
-"file": "ui1-ops3/ops3.py",
+"file": "ui1-x1/x1.py",
 "args": [
-"path"
+"num",
+"667",
+"375"
 ],
-"sec": 60,
+"sec": 35,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-ops3"
+"KH_JOB": "ui1-x1"
 }
 },
 {
-"name": "ui1-ops3__vault",
+"name": "ui1-x1__num1180",
 "kind": "py",
-"file": "ui1-ops3/ops3.py",
+"file": "ui1-x1/x1.py",
 "args": [
-"vault"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-ops3"
-}
-},
-{
-"name": "ui1-ops3__load",
-"kind": "py",
-"file": "ui1-ops3/ops3.py",
-"args": [
-"load"
-],
-"sec": 80,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-ops3"
-}
-},
-{
-"name": "ui1-ops3__questpic",
-"kind": "py",
-"file": "ui1-ops3/ops3.py",
-"args": [
-"questpic"
+"num",
+"1180",
+"820"
 ],
 "sec": 40,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-ops3"
+"KH_JOB": "ui1-x1"
 }
 },
 {
-"name": "ui1-ops3__del2",
+"name": "ui1-x1__perf",
 "kind": "py",
-"file": "ui1-ops3/del2.py",
+"file": "ui1-x1/x1.py",
 "args": [
-"chrome"
+"perf"
+],
+"sec": 40,
+"ver": "n",
+"env": {
+"KH_JOB": "ui1-x1"
+}
+},
+{
+"name": "ui1-x1__flow",
+"kind": "py",
+"file": "ui1-x1/x1.py",
+"args": [
+"flow"
+],
+"sec": 60,
+"ver": "n",
+"env": {
+"KH_JOB": "ui1-x1"
+}
+},
+{
+"name": "ui1-x1__npctest",
+"kind": "py",
+"file": "ui1-x1/crawl.py",
+"args": [
+"npc",
+"old",
+"844",
+"390",
+"1"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui1-ops3"
+"KH_JOB": "ui1-x1"
 }
 },
 {
-"name": "ui1-ops3__del2wk",
+"name": "mobs-rna__nt_gargoyle",
 "kind": "py",
-"file": "ui1-ops3/del2.py",
+"file": "mobs-rna/boss.py",
 "args": [
-"webkit"
-],
-"sec": 90,
-"webkit": true,
-"ver": "n",
-"env": {
-"KH_JOB": "ui1-ops3"
-}
-},
-{
-"kind": "py",
-"file": "level1-q3/p4.py",
-"name": "level1-q3__find_A",
-"args": [
-"star",
-"mage",
-"0",
-"A",
-"20",
-"find",
+"night",
+"nt_gargoyle",
 "1",
-"0"
+"150"
 ],
-"sec": 200,
+"sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-q3"
+"KH_JOB": "mobs-rna"
 }
 },
 {
+"name": "mobs-rna__nt_wolf",
 "kind": "py",
-"file": "level1-q3/p4.py",
-"name": "level1-q3__hunt_A",
+"file": "mobs-rna/boss.py",
 "args": [
-"seal",
-"mage",
-"0",
-"A",
-"14",
-"hunt",
+"night",
+"nt_wolf",
 "1",
-"0"
+"150"
 ],
-"sec": 200,
+"sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-q3"
+"KH_JOB": "mobs-rna"
+}
+},
+{
+"name": "mobs-rna__nt_count",
+"kind": "py",
+"file": "mobs-rna/boss.py",
+"args": [
+"night",
+"nt_count",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rna"
+}
+},
+{
+"name": "mobs-rna__nt_witch",
+"kind": "py",
+"file": "mobs-rna/boss.py",
+"args": [
+"night",
+"nt_witch",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rna"
 }
 }
 ]
