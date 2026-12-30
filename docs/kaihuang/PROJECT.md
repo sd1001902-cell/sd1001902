@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`53204fd0`](https://github.com/sd1001902-cell/sd1001902/commit/53204fd076d5c3cee3841baff9f9240b5719174d)。05 入口最近改动 [`53204fd0`](https://github.com/sd1001902-cell/sd1001902/commit/53204fd076d5c3cee3841baff9f9240b5719174d)，文件哈希 `ff629ed977b20d587a2fdca39ac581f7325d2742`。
+最近游戏提交 2026-12-30 · [`7f208f68`](https://github.com/sd1001902-cell/sd1001902/commit/7f208f68baf922354d69c759ce6bd7514c73280f)。05 入口最近改动 [`7f208f68`](https://github.com/sd1001902-cell/sd1001902/commit/7f208f68baf922354d69c759ce6bd7514c73280f)，文件哈希 `ba480607480d66d270e02d16acdb9110b158dbb3`。
 
-05 源码共 716 个文件（含图片），按目录列出数量。
+05 源码共 731 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 18](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 52](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 334](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 58](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 53](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 双城生活工坊并列生产与采集，冷盘按原料改名，物品编号、配方、价格与效果不变。
+本次设计记录 · 左侧取玩家眼前实景，右侧旧纸写故事并盖朱印，多个选项同色不暗示答案，样式集中在 tale.css
 <!-- /kh:auto -->
 
 ## 2026-12-30 · 任务窗口统一样式
