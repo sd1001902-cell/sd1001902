@@ -1,819 +1,405 @@
 {
-"title": "全面测试 post-num-fails3,post-num-3",
-"shards": 7,
+"title": "全面测试 post-rev1-1,post-rev1-2",
+"shards": 12,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-num-fails3_me": {
-"ref": "ce94fd5d1a21a84c7d925fc36b5878e425303321"
+"post-rev1-1_me": {
+"ref": "d38b830cd3e6de4ba887ae120b450836fb07164a"
 },
-"post-num-3_me": {
-"ref": "ce94fd5d1a21a84c7d925fc36b5878e425303321"
+"post-rev1-2_me": {
+"ref": "d38b830cd3e6de4ba887ae120b450836fb07164a"
 }
 },
 "tasks": [
 {
-"name": "post-num-fails3__arrival-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "arrival-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__burst-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "burst-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__city-view-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "city-view-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__city32-art-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "city32-art-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__city32-bar-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "city32-bar-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__city32-hub-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "city32-hub-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__city32-resources-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "city32-resources-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__court-elite-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "court-elite-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__court-pressure-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "court-pressure-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__court-progress-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "court-progress-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__court-separation-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "court-separation-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__crown-breach-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "crown-breach-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__crown-runs-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "crown-runs-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__crown-siege-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "crown-siege-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__crown-throne-ground-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "crown-throne-ground-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-combat23-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-combat23-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-field14-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-field14-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-field23-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-field23-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-gather-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-gather-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-loot-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-loot-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-plandrop-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-plandrop-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-profession-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-profession-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-song-touch-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-song-touch-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-trail14-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-trail14-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__eco-trail23-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "eco-trail23-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__field-view-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "field-view-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__flow-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "flow-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__hollow-fight-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "hollow-fight-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__hollow-journey-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "hollow-journey-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__keystone-social-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "keystone-social-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__land-counter-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "land-counter-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__land-fair-mechanics-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "land-fair-mechanics-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__land-forces-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "land-forces-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__land-progress-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "land-progress-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__landscape-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "landscape-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__live-youdu-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "live-youdu-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__market33-touch-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "market33-touch-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__mate-card-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "mate-card-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__night-atlas-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "night-atlas-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__quick-night-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "quick-night-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__raid-order-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "raid-order-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__raid-patrol-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "raid-patrol-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__raid-pull-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "raid-pull-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__ret-bar-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "ret-bar-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__river-ambush-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "river-ambush-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__river-guide-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "river-guide-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__river-road-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "river-road-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__sky-relay-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "sky-relay-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__suit-gift-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "suit-gift-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__tactic-touch-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "tactic-touch-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__town-cloud-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "town-cloud-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__trial-meeting-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "trial-meeting-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__ui34-touch-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "ui34-touch-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__world-automation-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "world-automation-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__world-controls-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "world-controls-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__world-south-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "world-south-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__wyrm-relay-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "wyrm-relay-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__youdu-front-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "youdu-front-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__youdu-learning-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "youdu-learning-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__youdu-led-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "youdu-led-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__youdu-relay-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "youdu-relay-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-fails3__zhuolu-escort-test",
-"kind": "cmd",
-"ver": "post-num-fails3_me",
-"file": "zhuolu-escort-test.cjs",
-"args": [
-"index.html"
-],
-"sec": 60
-},
-{
-"name": "post-num-3__hunter_seal_5019",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"hunter",
-"5019",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-num-3__mage_star_5019",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"mage",
-"5019",
-"star"
-],
-"sec": 300
-},
-{
-"name": "post-num-3__warrior_seal_5019",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
+"name": "post-rev1-1__c1",
+"kind": "py",
+"ver": "post-rev1-1_me",
+"file": "post-rev1-1/play.py",
+"args": [
+"c1",
+"south",
+"0",
+"1",
+"seal",
 "warrior",
-"5019",
-"seal"
+"1",
+"18",
+"844",
+"390",
+"new"
 ],
-"sec": 300
+"sec": 1120,
+"env": {
+"KH_JOB": "post-rev1-1"
+}
 },
 {
-"name": "post-num-3__rogue_star_5019",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
+"name": "post-rev1-1__c2",
+"kind": "py",
+"ver": "post-rev1-1_me",
+"file": "post-rev1-1/play.py",
 "args": [
-"index.html",
-"rogue",
-"5019",
-"star"
-],
-"sec": 300
-},
-{
-"name": "post-num-3__priest_seal_5019",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"priest",
-"5019",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-num-3__paladin_star_5019",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"paladin",
-"5019",
-"star"
-],
-"sec": 300
-},
-{
-"name": "post-num-3__warlock_seal_5019",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"warlock",
-"5019",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-num-3__hunter_star_8123",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"hunter",
-"8123",
-"star"
-],
-"sec": 300
-},
-{
-"name": "post-num-3__mage_seal_8123",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
+"c2",
+"south",
+"0",
+"1",
+"star",
 "mage",
-"8123",
-"seal"
+"2",
+"18",
+"844",
+"390",
+"new"
 ],
-"sec": 300
+"sec": 1120,
+"env": {
+"KH_JOB": "post-rev1-1"
+}
 },
 {
-"name": "post-num-3__warrior_star_8123",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
+"name": "post-rev1-1__c3",
+"kind": "py",
+"ver": "post-rev1-1_me",
+"file": "post-rev1-1/play.py",
 "args": [
-"index.html",
-"warrior",
-"8123",
-"star"
-],
-"sec": 300
-},
-{
-"name": "post-num-3__rogue_seal_8123",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
-"rogue",
-"8123",
-"seal"
-],
-"sec": 300
-},
-{
-"name": "post-num-3__priest_star_8123",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
-"args": [
-"index.html",
+"c3",
+"south",
+"0",
+"1",
+"star",
 "priest",
-"8123",
-"star"
+"0",
+"12",
+"844",
+"390",
+"new"
 ],
-"sec": 300
+"sec": 760,
+"env": {
+"KH_JOB": "post-rev1-1"
+}
 },
 {
-"name": "post-num-3__paladin_seal_8123",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
+"name": "post-rev1-1__c6",
+"kind": "py",
+"ver": "post-rev1-1_me",
+"file": "post-rev1-1/play.py",
 "args": [
-"index.html",
+"c6",
+"south",
+"0",
+"1",
+"seal",
+"hunter",
+"1",
+"8",
+"844",
+"390",
+"new",
+"webkit"
+],
+"sec": 520,
+"webkit": true,
+"env": {
+"KH_JOB": "post-rev1-1"
+}
+},
+{
+"name": "post-rev1-1__c4",
+"kind": "py",
+"ver": "post-rev1-1_me",
+"file": "post-rev1-1/play.py",
+"args": [
+"c4",
+"south",
+"0",
+"1",
+"seal",
 "paladin",
-"8123",
-"seal"
+"1",
+"8",
+"1180",
+"820",
+"new"
 ],
-"sec": 300
+"sec": 520,
+"env": {
+"KH_JOB": "post-rev1-1"
+}
 },
 {
-"name": "post-num-3__warlock_star_8123",
-"kind": "cmd",
-"ver": "post-num-3_me",
-"file": "leveling-sim.cjs",
+"name": "post-rev1-1__c5",
+"kind": "py",
+"ver": "post-rev1-1_me",
+"file": "post-rev1-1/play.py",
 "args": [
-"index.html",
-"warlock",
-"8123",
-"star"
+"c5",
+"south",
+"0",
+"1",
+"star",
+"rogue",
+"1",
+"8",
+"568",
+"320",
+"new"
 ],
-"sec": 300
+"sec": 520,
+"env": {
+"KH_JOB": "post-rev1-1"
+}
+},
+{
+"name": "post-rev1-1__s3",
+"kind": "py",
+"ver": "post-rev1-1_me",
+"file": "post-rev1-1/play.py",
+"args": [
+"s3",
+"south",
+"3",
+"7",
+"star",
+"hunter",
+"1",
+"11",
+"844",
+"390"
+],
+"sec": 700,
+"env": {
+"KH_JOB": "post-rev1-1"
+}
+},
+{
+"name": "post-rev1-1__s4",
+"kind": "py",
+"ver": "post-rev1-1_me",
+"file": "post-rev1-1/play.py",
+"args": [
+"s4",
+"south",
+"4",
+"9",
+"seal",
+"warrior",
+"1",
+"14",
+"844",
+"390"
+],
+"sec": 880,
+"env": {
+"KH_JOB": "post-rev1-1"
+}
+},
+{
+"name": "post-rev1-2__q0",
+"kind": "py",
+"ver": "post-rev1-2_me",
+"file": "post-rev1-2/play.py",
+"args": [
+"q0",
+"qing",
+"0",
+"10",
+"seal",
+"warrior",
+"2",
+"10",
+"844",
+"390",
+"one"
+],
+"sec": 640,
+"env": {
+"KH_JOB": "post-rev1-2"
+}
+},
+{
+"name": "post-rev1-2__q1",
+"kind": "py",
+"ver": "post-rev1-2_me",
+"file": "post-rev1-2/play.py",
+"args": [
+"q1",
+"qing",
+"1",
+"12",
+"star",
+"hunter",
+"1",
+"11",
+"844",
+"390",
+"one"
+],
+"sec": 700,
+"env": {
+"KH_JOB": "post-rev1-2"
+}
+},
+{
+"name": "post-rev1-2__q4",
+"kind": "py",
+"ver": "post-rev1-2_me",
+"file": "post-rev1-2/play.py",
+"args": [
+"q4",
+"qing",
+"4",
+"18",
+"seal",
+"mage",
+"2",
+"13",
+"844",
+"390"
+],
+"sec": 820,
+"env": {
+"KH_JOB": "post-rev1-2"
+}
+},
+{
+"name": "post-rev1-2__y0",
+"kind": "py",
+"ver": "post-rev1-2_me",
+"file": "post-rev1-2/play.py",
+"args": [
+"y0",
+"youshan",
+"0",
+"20",
+"star",
+"mage",
+"1",
+"12",
+"844",
+"390",
+"one"
+],
+"sec": 760,
+"env": {
+"KH_JOB": "post-rev1-2"
+}
+},
+{
+"name": "post-rev1-2__y2",
+"kind": "py",
+"ver": "post-rev1-2_me",
+"file": "post-rev1-2/play.py",
+"args": [
+"y2",
+"youshan",
+"2",
+"24",
+"seal",
+"paladin",
+"2",
+"12",
+"844",
+"390",
+"one"
+],
+"sec": 760,
+"env": {
+"KH_JOB": "post-rev1-2"
+}
+},
+{
+"name": "post-rev1-2__y4",
+"kind": "py",
+"ver": "post-rev1-2_me",
+"file": "post-rev1-2/play.py",
+"args": [
+"y4",
+"youshan",
+"4",
+"28",
+"seal",
+"rogue",
+"2",
+"13",
+"844",
+"390"
+],
+"sec": 820,
+"env": {
+"KH_JOB": "post-rev1-2"
+}
+},
+{
+"name": "post-rev1-2__z0",
+"kind": "py",
+"ver": "post-rev1-2_me",
+"file": "post-rev1-2/play.py",
+"args": [
+"z0",
+"zhuolu",
+"0",
+"30",
+"seal",
+"warlock",
+"1",
+"12",
+"844",
+"390",
+"one"
+],
+"sec": 760,
+"env": {
+"KH_JOB": "post-rev1-2"
+}
+},
+{
+"name": "post-rev1-2__z3",
+"kind": "py",
+"ver": "post-rev1-2_me",
+"file": "post-rev1-2/play.py",
+"args": [
+"z3",
+"zhuolu",
+"3",
+"36",
+"star",
+"warrior",
+"2",
+"13",
+"844",
+"390",
+"one"
+],
+"sec": 820,
+"env": {
+"KH_JOB": "post-rev1-2"
+}
+},
+{
+"name": "post-rev1-2__z4",
+"kind": "py",
+"ver": "post-rev1-2_me",
+"file": "post-rev1-2/play.py",
+"args": [
+"z4",
+"zhuolu",
+"4",
+"38",
+"seal",
+"priest",
+"2",
+"15",
+"844",
+"390"
+],
+"sec": 940,
+"env": {
+"KH_JOB": "post-rev1-2"
+}
 }
 ]
 }
