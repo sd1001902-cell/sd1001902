@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="1b99790aff99">
+<meta name="kh-ver" content="a157ee609101">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -128900,7 +128900,7 @@ const QPosts=(()=>{
  /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，推摇杆只是暂停，走远了或再点一下任务就放手。 */
  function walk(to,label,stop,then){
   if(near(G.player,to)<=stop+4&&(stop<40||QGeo.clear(G.player.x,G.player.y,to.x,to.y))){then?.();return true}
-  const ok=QL.nav(to,label,stop,then);
+  const ok=QL.nav(to,label,stop,then||null);
   G.ql.leadAt=G.t+(ok?.4:1.6);
   if(!ok)shake();
   return ok
