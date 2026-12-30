@@ -53,7 +53,7 @@ function pineUI(g){
     const goal=d.trip?.goal?.id;
     if(d.trip&&(row.id==='head'||!row.id||!goal||row.id===goal)){d.stop();d.toast('已停止寻路')}
     else if(returning())Journey.previous()?Journey.warp('resume'):WorldAtlas.open();
-    else d.quest.go(row.id);
+    else (d.zone==='hollow'?d.quest:KhPosts.here()||d.quest).go(row.id);
     d.fresh=0;return true
   }
   function act(a){
@@ -139,7 +139,7 @@ function pineUI(g){
   }
   function questHTML(){
     const below=d.zone==='hollow';
-    const goals=below?'<div class="pineGoals"><b>倒悬星河</b>'+d.quest.goals().map(q=>'<button class="btn" data-goal="'+q.id+'"'+(q.done?' disabled':'')+'>'+esc(q.title)+'<small>'+esc(q.desc)+'</small></button>').join('')+'</div>':KhPosts.pageHTML('south',d.ch);
+    const goals=below?'<div class="pineGoals"><b>倒悬星河</b>'+d.quest.goals().map(q=>'<button class="btn" data-goal="'+q.id+'"'+(q.done?' disabled':'')+'>'+esc(q.title)+'<small>'+esc(q.desc)+'</small></button>').join('')+'</div>':KhPosts.pageHTML(Capital.active()?KhPosts.chapOf(d.ch):'south',d.ch);
     return '<div class="pineQuest scroll">'+goals+'</div><div class="pineLinks"><button class="btn" data-pine="map">地图</button>'+
       (d.events?.places().length?'<button class="btn" data-pine="wander">路边小事</button>':'')+
       (!below&&!Capital.active()&&Hollow.unlocked(d.ch)?'<button class="btn" data-pine="well">下井 · 倒悬星河</button>':'')+
@@ -159,7 +159,7 @@ function pineUI(g){
       return
     }
     if(tab!=='quest')return;
-    KhPosts.bindPage(B,KhPosts.here()||{},closeMenu);
+    KhPosts.bindPage(B,KhPosts.here()||{go:()=>KhPosts.leap(d.ch)},closeMenu);
     for(const b of B.querySelectorAll('[data-goal]'))b.onclick=()=>{sfx('click');closeMenu();d.quest.go(b.dataset.goal);d.fresh=0};
     const open={map:()=>Journey.localMap(),wander,invite:()=>d.friends.menu(),well:()=>d.walk('waste',Hollow.rim())};
     for(const b of B.querySelectorAll('[data-pine]'))b.onclick=()=>{closeMenu();open[b.dataset.pine]()}
