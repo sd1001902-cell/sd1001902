@@ -1,120 +1,91 @@
 {
-"title": "全面测试 post-rev1-4",
-"shards": 1,
+"title": "全面测试 post-rev2-2",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-rev1-4_me": {
+"post-rev2-2_new": {
 "ref": "d38b830cd3e6de4ba887ae120b450836fb07164a"
 }
 },
 "tasks": [
 {
-"name": "post-rev1-4__mreload",
+"name": "post-rev2-2__walk_a5",
 "kind": "py",
-"ver": "post-rev1-4_me",
-"file": "post-rev1-4/mess.py",
+"ver": "post-rev2-2_new",
+"file": "post-rev2-2/walk.py",
 "args": [
-"reload",
-"844",
-"390"
+"a5"
 ],
-"sec": 60,
+"sec": 300,
 "env": {
-"KH_JOB": "post-rev1-4"
+"KH_JOB": "post-rev2-2"
 }
 },
 {
-"name": "post-rev1-4__mswap2",
+"name": "post-rev2-2__walk_b9",
 "kind": "py",
-"ver": "post-rev1-4_me",
-"file": "post-rev1-4/mess.py",
+"ver": "post-rev2-2_new",
+"file": "post-rev2-2/walk.py",
 "args": [
-"swap2",
-"844",
-"390"
+"b9"
 ],
-"sec": 240,
+"sec": 300,
 "env": {
-"KH_JOB": "post-rev1-4"
+"KH_JOB": "post-rev2-2"
 }
 },
 {
-"name": "post-rev1-4__mui2",
+"name": "post-rev2-2__walk_c18",
 "kind": "py",
-"ver": "post-rev1-4_me",
-"file": "post-rev1-4/mess.py",
+"ver": "post-rev2-2_new",
+"file": "post-rev2-2/walk.py",
 "args": [
-"ui2",
-"844",
-"390"
+"c18"
 ],
-"sec": 110,
+"sec": 300,
 "env": {
-"KH_JOB": "post-rev1-4"
+"KH_JOB": "post-rev2-2"
 }
 },
 {
-"name": "post-rev1-4__mui2568",
+"name": "post-rev2-2__walk_d21",
 "kind": "py",
-"ver": "post-rev1-4_me",
-"file": "post-rev1-4/mess.py",
+"ver": "post-rev2-2_new",
+"file": "post-rev2-2/walk.py",
 "args": [
-"ui2",
-"568",
-"320"
+"d21"
 ],
-"sec": 110,
+"sec": 300,
 "env": {
-"KH_JOB": "post-rev1-4"
+"KH_JOB": "post-rev2-2"
 }
 },
 {
-"name": "post-rev1-4__mui21180",
+"name": "post-rev2-2__walk_e31",
 "kind": "py",
-"ver": "post-rev1-4_me",
-"file": "post-rev1-4/mess.py",
+"ver": "post-rev2-2_new",
+"file": "post-rev2-2/walk.py",
 "args": [
-"ui2",
-"1180",
-"820"
+"e31"
 ],
-"sec": 110,
+"sec": 300,
 "env": {
-"KH_JOB": "post-rev1-4"
+"KH_JOB": "post-rev2-2"
 }
 },
 {
-"name": "post-rev1-4__mui2webkit",
+"name": "post-rev2-2__walk_f40",
 "kind": "py",
-"ver": "post-rev1-4_me",
-"file": "post-rev1-4/mess.py",
+"ver": "post-rev2-2_new",
+"file": "post-rev2-2/walk.py",
 "args": [
-"ui2",
-"844",
-"390",
-"webkit"
+"f40"
 ],
-"sec": 110,
-"webkit": true,
+"sec": 300,
 "env": {
-"KH_JOB": "post-rev1-4"
-}
-},
-{
-"name": "post-rev1-4__mcitylv",
-"kind": "py",
-"ver": "post-rev1-4_me",
-"file": "post-rev1-4/mess.py",
-"args": [
-"citylv",
-"844",
-"390"
-],
-"sec": 160,
-"env": {
-"KH_JOB": "post-rev1-4"
+"KH_JOB": "post-rev2-2"
 }
 }
 ]
