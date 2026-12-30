@@ -74,7 +74,7 @@
   cook('roast3','猎户烤鱼','ration','fish3*3 wood2',1,'餐食',20,'从背后近战攻击时伤害提高 5%',{back:5});
   cook('steam3','清蒸泽鲈','dish','fish3*3 frame2',1,'餐食',20,'治疗半血以下队友时治疗量 +6%',{rescue:6});
   cook('box3','双层食盒','pack','fish3*3 frame2 strap2',1,'常备',0,'可指定两种个人餐食，副本脱战后缺餐时依序补吃');
-  cook('cold4','冰鳟冷盘','dish','fish4*3 herb3',2,'餐食',20,'站定 3 秒后远程伤害提高 4%',{still:4});
+  cook('cold4','赤尾鲤冷盘','dish','fish4*3 herb3',2,'餐食',20,'站定 3 秒后远程伤害提高 4%',{still:4});
   cook('soup4','百味暖锅','feast','fish4*3 strap2 hoop2',1,'餐食',30,'全队受到的治疗提高 5%',{welcome:5});
   cook('banquet4','山海大宴','feast','fish4*3 haft1 dew1 glue2',1,'餐食',30,'全队伤害和治疗 +3%',{party:3});
   for(const r of modern)if(r.part)r.description='可制'+r.uses.map(k=>recipes[k].name).join('、');
