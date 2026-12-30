@@ -58,7 +58,7 @@ const SouthPosts=d=>{
   }
   const folk=SouthFolk(d,hosts);
   const battle=()=>d.fight.info().battle;
-  let cur=null,curAt=0,lock=0,song=null,chain='',rest=0,idle=0,pulse=0,guideText='',guideUntil=0;
+  let cur=null,curAt=0,lock=0,song=null,chain='',rest=0,back=false,stand={x:p.x,y:p.y},idle=0,pulse=0,guideText='',guideUntil=0;
   const taken=new Map();
   const now=()=>{if(!cur||d.t>=curAt){cur=KhPosts.view(CHAP,ch);curAt=d.t+.12}return cur};
   const refresh=()=>{cur=null;d.fresh=0};
@@ -129,6 +129,8 @@ const SouthPosts=d=>{
     if(goal.zone!==d.zone)return;
     if(goal.kind==='npc')talk();
     if(goal.kind==='pick')chain=goal.id
+    // 路上那只被别人先打走了，就换下一只接着走。
+    if(goal.foe){const t=target();if(t.id===goal.id&&dist(p,t.at)>70)go()}
   }
   /* 计数。飘字用四章共用的 KhPosts.tick，整轮做完它会自己提示回去找谁。 */
   function count(r,name){
@@ -164,15 +166,20 @@ const SouthPosts=d=>{
     count(r);
     if(chain===j.id&&r&&!r.full)go();else chain=''
   }
-  // 全自动里一项做完、眼前没得打，就自己走去下一处。这一轮都做完便停下，等玩家回去交。
+  // 全自动里一项做完、眼前没得打，就自己走去下一处，多远都去。这一轮都做完便停下，等玩家回去交。
+  // 只看有没有离开原地，不看脚下动没动，免得来回蹭两步就一直不走。
   function roam(dt,v){
     const g=d.nativeGame,u=g.player;
-    if(!g.auto||v.phase!=='work'||v.at.k==='dungeon'||zoneOf(v,v.at)!==d.zone||d.trip||d.handPressed||battle()||p.moving||u.cast||song||g.autoOpt?.hold||u.hp<u.hpMax*.85){rest=0;return}
+    if(dist(p,stand)>6){stand={x:p.x,y:p.y};rest=0}
+    if(!g.auto||d.trip||d.handPressed||v.phase==='end'){rest=0;back=false;return}
+    if(battle()||u.cast||song||khEco.get('gather')?.motion?.(g)){rest=0;return}
+    // 倒下复活后接着去做手头的事，不等回满血。都做完了就去找人交。
+    if(back){if((rest+=dt)>=1){back=false;rest=0;go()}return}
+    if(v.phase!=='work'||v.at.k==='dungeon'||zoneOf(v,v.at)!==d.zone||g.autoOpt?.hold||u.hp<u.hpMax*.85){rest=0;return}
     if((rest+=dt)<1.4)return;
     rest=0;
     const t=target(v);
-    if(t.foe&&dist(p,t.at)<30&&DT.clear(d.zone,p,t.at)||dist(p,t.at)>760)return;
-    go()
+    if(!t.foe||dist(p,t.at)>=30||!DT.clear(d.zone,p,t.at))go()
   }
   /* 指引：只留开头几句。 */
   const clue=(k,str,t=4)=>{if(s.muted||s.tips[k])return;s.tips[k]=1;guideText=str;guideUntil=d.t+t};
@@ -206,7 +213,7 @@ const SouthPosts=d=>{
     feed('任务完成　'+notes.join('　'),'#ffd766')
   }
   function enter(){
-    s.visits[d.zone]=1;cur=null;song=null;chain='';lock=0;idle=0;taken.clear();folk.enter();bosses(now())
+    s.visits[d.zone]=1;cur=null;song=null;chain='';lock=0;idle=0;back=false;taken.clear();folk.enter();bosses(now())
   }
   function tick(dt){
     const v=now();
@@ -274,6 +281,6 @@ const SouthPosts=d=>{
   const sites=()=>(refuges[d.zone]||[]).map(n=>({...n,id:'post-'+n.post,n:n.name,mark:now().post?.id===n.post?KhPosts.mark(now()):''}));
   const friend=()=>s.friend;
   return {enter,tick,draw:folk.draw,ground,marks,info,go,talk,arrive,near:npcNear,target,lines:walking=>KhPosts.lines(CHAP,ch,walking),actions,tap,kill,prey,holding,quarry,
-    packs,passed,refuge,refresh,award,leveled,sites,guide,guided:()=>!s.muted,casted:()=>{s.tips.cast=1},companion:friend,
+    packs,passed,refuge,refresh,award,leveled,sites,guide,guided:()=>!s.muted,casted:()=>{s.tips.cast=1},revived:()=>{back=true;rest=0},companion:friend,
     residents:folk.residents,residentsAt:folk.residentsAt,animals:folk.animals}
 };
