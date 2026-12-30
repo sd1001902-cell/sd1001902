@@ -85,6 +85,34 @@ run(async()=>{
       L.launch('s01');assert(F.active,'不能起飞');tick(40);assert(F.data.z>.5);
       stand(L.spawn('s08'));F.touchDown();for(let i=0;i<60&&F.active;i++)tick();assert(!F.active,'没落地');assert.equal(G.ridge.id,'s08')
     }else for(const f of ['rhino','tiger','ape']){assert(B.enter(f),'变不了 '+f);tick(3);assert.equal(B.form,f);B.leave()}
+    // 每个精英面前倒下一次：回到据点的人身边，三百步内没有怪，全自动歇好了自己再去
+    const list=KhPosts.chain(zone,CH),near=()=>Math.min(9999,...G.units.filter(e=>e.team===1&&e.alive).map(e=>gap(e,G.player)));
+    for(let i=0;i<list.length;i++)for(let w=0;w<list[i].waves.length;w++){
+      const n=P.at(list[i].npc.at);
+      for(const j of list[i].waves[w].jobs)if(j.k==='kill')for(const o of P.brood(j))assert(gap(o.home,n)>300,list[i].id+' 的人离怪窝太近 '+j.id);
+      const boss=list[i].waves[w].jobs.find(j=>j.k==='boss');if(!boss)continue;
+      CH.lv=list[i].lv[0]|0;syncHero();CH.posts[zone]={i,w,on:1,n:Object.fromEntries(list[i].waves[w].jobs.filter(j=>j!==boss).map(j=>[j.id,j.n||1]))};
+      P.host().after();khSetMode(2);const at=P.at(boss.at);stand(Ridge.QGeo.snap(at.x+20,at.y));tick(20);assert(G.units.some(e=>e.postJob===boss.id));
+      dealDmg(G,G.units.find(e=>e.postJob===boss.id),G.player,1e9,{raw:1});tick(1);assert(!G.player.alive);
+      for(let t=0;t<200&&!G.player.alive;t++)tick();
+      assert(G.player.alive&&gap(G.player,n)<110,boss.id+' 复活在 '+(gap(G.player,n)|0));assert(near()>300,'复活处有怪 '+near());
+      for(let t=0;t<30*40&&!G.ridge.road;t++)tick();assert(P.run&&G.ridge.road,boss.id+' 复活后没接着去');P.halt()
+    }
+    // 本章做完了：就近找没有怪的地方
+    CH.posts[zone]={i:list.length,w:0,on:0,n:{}};for(const id of zone==='youshan'?['s07','s12','s14']:['g05','g10','g17']){
+      L.setup(id);tick(8);dealDmg(G,G.units.find(e=>e.team===1),G.player,1e9,{raw:1});for(let t=0;t<200&&(t<3||!G.player.alive);t++)tick();
+      assert(G.player.alive&&near()>250,id+' 复活处有怪 '+near())
+    }
+    // 替玩家锁的那只，任务换了就松开；玩家亲手点的先打完
+    { const i=list.findIndex(p=>p.waves.some(w=>w.jobs.some(j=>j.k==='boss')&&w.jobs.length>1)),w=list[i].waves.findIndex(w=>w.jobs.some(j=>j.k==='boss')),b=list[i].waves[w].jobs.find(j=>j.k==='boss'),o=list[i].waves[w].jobs.find(j=>j!==b);
+      CH.lv=list[i].lv[1]|0;syncHero();CH.posts[zone]={i,w,on:1,n:{},at:b.id};khSetMode(2);const at=P.at(b.at);stand(Ridge.QGeo.snap(at.x+300,at.y));
+      P.go();for(let t=0;t<200&&!G.player.pick;t++){G.player.hp=G.player.hpMax;tick()}
+      assert.equal(G.byId[G.player.pick]?.postJob,b.id,'没锁上精英');
+      assert.equal(P.hunt().length,0,'找精英的时候还在招惹旁边的怪');
+      KhPosts.hit(zone,CH,b.id);tick(12);assert(!G.player.pick,'任务换了没松开');
+      const e=G.units.find(e=>e.team===1&&e.alive&&!e.postJob&&gap(e,G.player)<800);
+      if(e){P.halt();L.cancel();G.input.target=e.id;tick(1);assert.equal(G.player.pick,e.id);P.go();L.cancel();tick(12);assert(G.player.pick===e.id&&!G.ridge.road||!e.alive,'亲手点的怪被带路拽走')}
+      P.halt();khSetMode(1) }
     assert(saveGame()&&khCheckImport(JSON.parse(localStorage.getItem('kh_party05_save_v2'))));
     khTrackHit=old;console.log(zone+' 操作通过')
   }

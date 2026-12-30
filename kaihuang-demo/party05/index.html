@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="07729a312d72">
+<meta name="kh-ver" content="ea1ed5987892">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -120769,7 +120769,8 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
 
 ;
 /* 第三章：20–30 级。幽都山四处据点，从山脚松雪驿一路往上，最后到黑水之门打两趟黑水玄宫。
-   坐标写 [地点号, x, y]，底图像素。写法见 README.md 和 book-south.js。 */
+   坐标写 [地点号, x, y]，底图像素。写法见 README.md 和 book-south.js。
+   hurt 是这一窝出手的轻重，不写就是原样。脆皮职业容易一次引来两三只的地方调轻一点。 */
 KhPosts.define('youshan',(()=>{
   // 一窝怪都在同一个地点号里，写短一点
   const at=(id,...list)=>list.map(p=>[id,...p]);
@@ -120811,14 +120812,14 @@ KhPosts.define('youshan',(()=>{
        jobs:[
         {id:'fenglu3',k:'kill',mobs:['xixi'],n:12,t:'猎杀鳛鳛鱼',at:['s06',400,190],lv:22,x:12,
          packs:at('s06',[76,170],[190,170],[297,194],[390,170],[490,190],[590,170],[690,190],[430,240])},
-        {id:'fenglu4',k:'kill',mobs:['yiji'],n:14,t:'猎杀㺔即',at:['s05',430,220],lv:23,x:12,
+        {id:'fenglu4',k:'kill',mobs:['yiji'],n:14,t:'猎杀㺔即',at:['s05',430,220],lv:23,hurt:.85,x:12,
          packs:at('s05',[260,150],[380,140],[500,150],[620,140],[210,220],[330,230],[450,230],[570,230],[420,310])}],
        gift:{gold:70,gear:'feet'}},
       {say:'最凶的是地火谷的乌鬣，三个徒弟都让它咬伤了。连它手下那群蚩鼠一起打。',done:'好样的！这枚戒指我留了十年，给你正合适。',
        jobs:[
-        {id:'fenglu6',k:'kill',mobs:['chishu'],n:10,t:'赶走剩下的蚩鼠',at:['s07',420,220],lv:23,x:12,
+        {id:'fenglu6',k:'kill',mobs:['chishu'],n:10,t:'赶走剩下的蚩鼠',at:['s07',420,220],lv:23,hurt:.8,x:12,
          packs:at('s07',[230,160],[350,150],[590,150],[200,240],[320,250],[590,250],[300,340],[430,340],[540,330])},
-        {id:'fenglu5',k:'boss',mob:'wulie',name:'乌鬣',t:'击败乌鬣',at:['s07',470,220],lv:24,x:24}],
+        {id:'fenglu5',k:'boss',mob:'wulie',name:'乌鬣',t:'击败乌鬣',at:['s07',470,220],lv:24,hurt:.85,x:24}],
        gift:{gold:90,gear:'ring',pot:2}}]},
     {id:'yunti',name:'云梯村',zone:'youshan',lv:[24.5,26.5],npc:{name:'岑远',title:'猎户',cls:'hunter',race:'zhong',at:['s13',330,206]},bg:'camp',
      next:'村里能睡安稳觉了。顺着石阶往上，山顶雪驿的桑榆在等人帮忙。',
@@ -120839,9 +120840,9 @@ KhPosts.define('youshan',(()=>{
        gift:{gold:80,gear:'head'}},
       {say:'蜂崖是骄虫的老窝，蜂君就在崖下。小的打十四只，大的一定要打倒。',done:'蜂君倒了，崖上的梯子又能走人了。披上这件。',
        jobs:[
-        {id:'yunti4',k:'kill',mobs:['jiaochong'],n:14,t:'清理蜂崖骄虫',at:['s12',430,210],lv:26,x:12,
+        {id:'yunti4',k:'kill',mobs:['jiaochong'],n:14,t:'清理蜂崖骄虫',at:['s12',430,210],lv:26,hurt:.85,x:12,
          packs:at('s12',[350,130],[470,120],[590,130],[260,200],[380,200],[500,200],[620,200],[320,280],[450,280])},
-        {id:'yunti5',k:'boss',mob:'fengjun',name:'蜂君',t:'击败蜂君',at:['s12',220,200],lv:26,x:22}],
+        {id:'yunti5',k:'boss',mob:'fengjun',name:'蜂君',t:'击败蜂君',at:['s12',220,200],lv:26,hurt:.85,x:22}],
        gift:{gold:100,gear:'back',pot:2}}]},
     {id:'xueyi',name:'山顶雪驿',zone:'youshan',lv:[26.5,28.4],npc:{name:'桑榆',title:'驿医',cls:'priest',race:'elf',at:['s17',340,206]},bg:'camp',
      next:'山顶守住了。黑水之门就在东边山腰，守门的夸山正缺人手，你去找他。',
@@ -120854,21 +120855,21 @@ KhPosts.define('youshan',(()=>{
        gift:{gold:90,gear:'hands'}},
       {say:'玄豹下山叼走了三头驮牛。去玄豹岭打掉十六只，再捡些松枝回来烧。',done:'今晚屋里暖和了。这条护腿你穿。',
        jobs:[
-        {id:'xueyi3',k:'kill',mobs:['xuanbao'],n:16,t:'猎杀玄豹',at:['s14',430,200],lv:28,x:12,
+        {id:'xueyi3',k:'kill',mobs:['xuanbao'],n:16,t:'猎杀玄豹',at:['s14',430,200],lv:28,hurt:.85,x:12,
          packs:at('s14',[330,110],[450,110],[560,130],[344,180],[450,210],[570,200],[270,290],[390,290],[640,90])},
         {id:'xueyi4',k:'pick',icon:'wood',thing:'松枝',n:5,t:'捡松枝',at:['s14',430,200],lv:28,x:8,
          spots:at('s14',[290,60],[390,70],[700,60],[257,251],[170,320],[330,350],[510,270],[660,180])}],
        gift:{gold:90,gear:'legs'}},
       {say:'领头的玄豹叫雪里青，就趴在飞雪台上。它不倒，驿站的灯没人敢去点。',done:'从今往后，山顶的灯夜夜都亮。这把兵器你当得起。',
        jobs:[
-        {id:'xueyi5',k:'kill',mobs:['xuanhu'],n:14,t:'赶走台下玄狐',at:['s16',432,260],lv:28,x:12,
+        {id:'xueyi5',k:'kill',mobs:['xuanhu'],n:14,t:'赶走台下玄狐',at:['s16',432,260],lv:28,hurt:.9,x:12,
          packs:at('s16',[300,130],[430,110],[560,130],[300,220],[560,220],[330,300],[460,310],[586,316])},
-        {id:'xueyi6',k:'boss',mob:'xuanbao',name:'雪里青',t:'击败雪里青',at:['s16',432,200],lv:29,x:24}],
+        {id:'xueyi6',k:'boss',mob:'xuanbao',name:'雪里青',t:'击败雪里青',at:['s16',432,200],lv:29,hurt:.9,x:24}],
        gift:{gold:120,gear:'weapon',pot:2}}]},
     {id:'heishui',name:'黑水之门',zone:'youshan',lv:[28.4,30],npc:{name:'夸山',title:'守门人',cls:'paladin',race:'kuafu',at:['s09',330,250]},bg:'dg-xuangong',
      next:'你已经能独当一面了。东天口往外就是涿鹿之野，去吧。',
      waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通两趟，就够升到三十级。',done:'门里静下来了。这件胸甲，是你该得的。',
-       jobs:[{id:'heishui1',k:'dungeon',dg:'xuangong',n:2,t:'打通黑水玄宫',at:['s09',432,230],lv:28}],
+       jobs:[{id:'heishui1',k:'dungeon',dg:'xuangong',n:2,t:'打通黑水玄宫',at:['s09',432,230],lv:28,x:16}],
        gift:{gold:300,gear:'chest'}}]}
   ]}
 })());
@@ -134470,7 +134471,7 @@ const Posts=(()=>{
         const a=(i*5+t)*2.399963,q={x:home.x+Math.cos(a)*62,y:home.y+Math.sin(a)*62};
         if(QGeo.free(q.x,q.y,false,8)&&QGeo.clear(route.at(-1).x,route.at(-1).y,q.x,q.y)&&route.every(o=>gap(o,q)>40))route.push(q)
       }
-      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,job:j.id}
+      return {id:home.id,type:j.mobs[i%j.mobs.length],seq:i,home,end:route[1]||home,route,range:78,passive:false,lv:j.lv,hurt:j.hurt,job:j.id}
     }))
   }
   // 眼前这一轮的怪窝全在。别处据点各留一窝，路过也不空。
@@ -134486,18 +134487,21 @@ const Posts=(()=>{
     q.packKey=key;return q.packs=out
   }
   // 精英接了任务才来，做完就走。倒下或走远了，回来还在。
+  // 同一处的小怪没清完，任务精英先不主动扑人。
   function elite(g){
     const jobs=todo(view()).filter(j=>j.k==='boss'),p=g.player;
     for(const e of g.units.filter(e=>e.postJob&&e.alive&&!e.combat))
       if(!jobs.some(j=>j.id===e.postJob)||gap(e,p)>2100)QWild.drop(g,e);
     for(const j of jobs){
-      if(g.units.some(e=>e.postJob===j.id&&e.alive))continue;
-      const home=at(j.at);
+      const home=at(j.at),e0=g.units.find(e=>e.postJob===j.id&&e.alive);
+      const calm=todo(view()).some(o=>o.k==='kill'&&brood(o).some(b=>gap(b.home,home)<700));
+      if(e0){e0.wildPoint.passive=calm;continue}
       if(gap(home,p)>1500)continue;
-      const e=QWild.place(g,{id:home.id,type:j.mob,seq:1,home,end:home,route:[home],range:120,passive:false,lv:j.lv,boss:j});
+      const e=QWild.place(g,{id:home.id,type:j.mob,seq:1,home,end:home,route:[home],range:120,passive:calm,lv:j.lv,hurt:j.hurt,boss:j});
       e.postJob=j.id
     }
   }
+  const crowded=(type,p)=>view().jobs.some(j=>j.k==='boss'?j.mob===type:j.k==='kill'&&brood(j).some(b=>gap(b.home,p)<700));
   /* —— 计数 —— */
   function tell(r,name){
     if(!r)return;
@@ -134513,7 +134517,9 @@ const Posts=(()=>{
     if(v.phase!=='work')return null;
     if(!seen.prey)seen.prey=[KhPosts.prey(chap(),CH)||(v.jobs.some(j=>j.k==='dungeon')?null:[])];
     const want=seen.prey[0];
-    return want&&!want.length&&!run?null:want
+    if(!run)return want?.length?want:null;
+    // 照任务走的时候一次只办一件：眼下是采集、探路或找精英，就不去招惹旁边的怪。
+    return want&&v.at.k!=='kill'?[]:want
   }
   /* —— 采集和探路 —— */
   function nodes(j){
@@ -134532,7 +134538,8 @@ const Posts=(()=>{
     tell(KhPosts.hit(chap(),CH,n.job.id))
   }
   /* —— 带路 —— run 记着「正照任务走」：点任务栏、接下任务后开始，推摇杆就停。 */
-  let run=false,wait=0,falls=0;
+  // mine 是带路替玩家锁的那只，和玩家亲手点的分开。
+  let run=false,wait=0,falls=0,mine=0;
   const walk=(...a)=>{if(!QL.nav(...a))run=false};
   const nearest=(all,p)=>all.reduce((a,b)=>!a||gap(b,p)<gap(a,p)?b:a,null);
   const targets=j=>G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.postJob===j.id:e.wildPoint&&!e.elite&&j.mobs.includes(e.mob)));
@@ -134583,10 +134590,23 @@ const Posts=(()=>{
     walk(to,j.t,j.k==='pick'?22:30,()=>{})
   }
   // 照任务走的时候接着办下一件。全自动连打怪、回去交差也接着走；别的模式只连着采集和探路。
+  // 数满了、换了下一项，替他锁的那只就松开。不松的话自动战斗要打它、带路要去下一处，人会两头来回跑。
+  function loosen(){
+    const p=G.player;
+    if(!mine)return;
+    if(p.pick!==mine||!G.byId[mine]?.alive){mine=0;return}
+    const v=view();
+    if(v.phase==='work'&&['kill','boss'].includes(v.at.k)&&targets(v.at).some(e=>e.id===mine))return;
+    if(p.target===mine&&!G.byId[mine].combat)p.target=0;
+    p.pick=mine=0
+  }
   function drive(g){
+    loosen();
     if(!run||g.t<wait||g.ridge.road||g.ridge.pick||QL.locked()||g.pdead>0)return;
     wait=g.t+.5;
-    const v=view(),p=g.player;
+    const v=view(),p=g.player,own=g.byId[p.pick];
+    // 玩家亲手点的怪先打完。
+    if(g.auto&&p.pick!==mine&&own?.alive&&own.team===1&&!own.reset&&gap(own,p)<900)return;
     if(v.phase==='turnin')return g.auto?(wait=g.t+1.2,go()):void(run=false);
     if(v.phase!=='work')return void(run=false);
     const j=v.at;
@@ -134596,7 +134616,7 @@ const Posts=(()=>{
       const e=nearest(targets(j),p);
       // 人卡在石角里就别等怪过来，走 go() 脱困。
       const caught=e&&!QGeo.landing(p.x,p.y)&&!QGeo.path(p.x,p.y,e.x,e.y).length;
-      if(e&&!caught&&gap(e,p)<(j.k==='boss'?430:560)){if(j.k==='boss'||e.lv>p.lv+2)p.pick=e.id;return}      // 自动战斗自己不碰精英和高出两级的
+      if(e&&!caught&&gap(e,p)<(j.k==='boss'?430:560)){if(j.k==='boss'||e.lv>p.lv+2)p.pick=mine=e.id;return}      // 自动战斗自己不碰精英和高出两级的
     }else if(j.k==='dungeon')return void(run=false);
     go()
   }
@@ -134610,8 +134630,21 @@ const Posts=(()=>{
     gather(g,dt);
     if(g.tick%6===0)drive(g)
   }
-  // 倒下后先别接着冲。连倒两次就停下，让玩家自己来。
-  function down(){if(++falls>=2){run=false;falls=0}wait=G.t+9}
+  // 倒下后回到当前据点的人身边，那里没有怪。本章做完了就近找一处三百步内没有怪的落脚点。
+  function haven(){
+    const v=view(),p=G.player;
+    if(v.post){const n=at(v.post.npc.at);return QGeo.snap(n.x+52,n.y+44)}
+    const w=G.ridge.wild,foes=[...G.units.filter(e=>e.team===1&&e.alive),...w.posts.map(o=>o.home),...(w.packs||[]).map(o=>o.home)];
+    const open=[...QAll.map(a=>QL.spawn(a.id)),...list(land()).map(o=>at(o.npc.at))].filter(o=>foes.every(e=>gap(e,o)>300));
+    return nearest(open,p)||at(list(land()).at(-1).npc.at)
+  }
+  // 全自动歇好了自己接着去。中间一点进展都没有又连倒三次，就停下让玩家自己来。
+  function down(){
+    mine=0;
+    if(G.auto&&view().phase==='work')run=true;
+    if(++falls>=3){if(run)toast('连倒了三次，换身装备或喊个同伴再来');run=false;falls=0}
+    wait=G.t+5
+  }
   /* —— 画 —— */
   const shown=(x,y)=>x>-60&&x<LW+60&&y>-40&&y<LH+90;
   function floor(c){
@@ -134642,8 +134675,8 @@ const Posts=(()=>{
   for(const k in CHAP)KhPosts.attach(CHAP[k],HOST[k]={
     on:()=>on()&&land()===k,go,near,talk,stop:halt,save:()=>QL.save(),after(){falls=0;QL.status()}
   });
-  return {view,people,keep,packs,elite,kill,hunt,aim,go,halt,near,talk,guide,tick,down,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
-    get run(){return run},leave(){run=false;seen={}}}
+  return {view,people,keep,packs,elite,crowded,kill,hunt,aim,go,halt,near,talk,guide,tick,down,haven,floor,over,touch,reach,targets,chap,host,at,brood,nodes,
+    get run(){return run},leave(){run=false;mine=0;seen={}}}
 })();
 
 ;
@@ -134794,14 +134827,14 @@ const QL=(()=>{
    }
  }
 
- // post：{lv 等级, boss 精英任务}。普通怪当精英用时，血厚三倍、手重两成。
+ // post：{lv 等级, boss 精英任务, hurt 名册里给这一窝的出手轻重，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
  function enemy(id,mtype,pt,post={}){
    if(!MOB[mtype]){console.warn('No wild entry',mtype);mtype='wolf'}
    const j=post.boss,up=j&&!MOB[mtype].elite;
    // 任务里的怪按名册。沿途的按地点等级，最多比玩家高一级，不低于本章起始等级。
    const lv=post.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1));
    // 野外独立刷新。死亡清理会改变单位数，按长度分组会误拉其他据点的精英。
-   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)});
+   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)*(post.hurt||1)});
    e.zoneId=id;e.mtype=mtype;if(j){e.elite=1;e.name=j.name||e.name}
    e.face=pt.x>QPts[id].x?PI:0;e.aggro=Math.min(e.aggro,88);return e
  }
@@ -134809,7 +134842,7 @@ const QL=(()=>{
   const pt=smooth(id,x,y);
   G.npcs.push({...pt,id:id+'_'+G.npcs.length,home:id,n,post,face:x<430?0:PI,ph:(x+y)%5,L:mkLook(job,race,FAC.star.races.includes(race)?'star':'seal',0),mark:''});
  }
- // 游荡的精英，倒下二十五分钟后再来。和任务里要打的同名时先让给任务。
+ // 游荡的精英，倒下二十五分钟后再来。眼下这一轮要打同名的、或者怪窝就在旁边时先让开，免得打小怪时一起围上来。
  const patrols=[
    ['s04','baishou',599,166],['s07','wulie',584,154],['s12','fengjun',220,180],
    ['g07','huier',624,245],['g11','e_heyu',1458,256],['g17','leisi',587,214]
@@ -134818,7 +134851,7 @@ const QL=(()=>{
    const now=Date.now(),p=g.player;
    for(const [id,type,x,y] of patrols){
      if(id[0]!==zone())continue;
-     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive&&!e.postJob),asked=Posts.view().jobs.some(j=>j.k==='boss'&&j.mob===type);
+     const at=smooth(id,x,y),old=g.units.find(e=>e.mob===type&&e.alive&&!e.postJob),asked=Posts.crowded(type,at);
      if(old){if(!old.combat&&(asked||near(at,p)>2100))QWild.drop(g,old)}
      else if(!asked&&!(state.eliteNext?.[type]>now)&&near(at,p)<1500)enemy(id,type,at)
    }
@@ -134905,7 +134938,7 @@ const QL=(()=>{
    }
    return true
  }
- function down(g){cancel();Posts.down();g.camp=[g.ridge.safe.x,g.ridge.safe.y-70]}
+ function down(g){cancel();Posts.down();const o=Posts.haven();g.camp=[o.x,o.y-70]}
  function begin(g){QWild.begin(g);
   if(g.ridge.road&&(Math.hypot(g.input.mx,g.input.my)>.05||g.input.press.length||g.input.target||g.input.cycle))cancel();
   if(g.auto&&Beast.form&&(g.input.target||g.input.cycle))inputPick(g,g.player,g.input,true);
@@ -137223,7 +137256,7 @@ const QL=(()=>{
    }
  }
 
- // post：{lv 等级, boss 精英任务}。普通怪当精英用时，血厚三倍、手重两成。
+ // post：{lv 等级, boss 精英任务, hurt 名册里给这一窝的出手轻重，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
 
  function follow(g,u){
    const p=g.player,d=near(p,u);
