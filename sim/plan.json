@@ -1,5 +1,5 @@
 {
-"title": "全面测试 ui2-q1,save-x1",
+"title": "全面测试 mobs-rnb,field2-7b",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,157 +8,149 @@
 },
 "tasks": [
 {
-"name": "ui2-q1__ks",
+"name": "mobs-rnb__nt_rider",
 "kind": "py",
-"file": "ui2-q1/flow2.py",
+"file": "mobs-rnb/boss.py",
 "args": [
-"ks"
+"night",
+"nt_rider",
+"1",
+"150"
 ],
-"sec": 170,
+"sec": 140,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q1"
+"KH_JOB": "mobs-rnb"
 }
 },
 {
-"name": "ui2-q1__ksjoin",
+"name": "mobs-rnb__nt_siren",
 "kind": "py",
-"file": "ui2-q1/flow2.py",
+"file": "mobs-rnb/boss.py",
 "args": [
-"ksjoin"
+"night",
+"nt_siren",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rnb"
+}
+},
+{
+"name": "mobs-rnb__nt_king",
+"kind": "py",
+"file": "mobs-rnb/boss.py",
+"args": [
+"night",
+"nt_king",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rnb"
+}
+},
+{
+"name": "mobs-rnb__nt_dragon",
+"kind": "py",
+"file": "mobs-rnb/boss.py",
+"args": [
+"night",
+"nt_dragon",
+"1",
+"150"
+],
+"sec": 140,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-rnb"
+}
+},
+{
+"name": "field2-7b__a",
+"kind": "py",
+"file": "field2-7b/t2.py",
+"args": [
+"a",
+"mage"
 ],
 "sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q1"
+"KH_JOB": "field2-7b"
 }
 },
 {
-"name": "ui2-q1__arena",
+"name": "field2-7b__b1",
 "kind": "py",
-"file": "ui2-q1/flow2.py",
+"file": "field2-7b/t2.py",
 "args": [
-"arena"
+"b1"
 ],
 "sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q1"
+"KH_JOB": "field2-7b"
 }
 },
 {
-"name": "ui2-q1__bg",
+"name": "field2-7b__b2",
 "kind": "py",
-"file": "ui2-q1/flow2.py",
+"file": "field2-7b/t2.py",
 "args": [
-"bg"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q1"
-}
-},
-{
-"name": "ui2-q1__guild0",
-"kind": "py",
-"file": "ui2-q1/extra.py",
-"args": [
-"guild0"
-],
-"sec": 40,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q1"
-}
-},
-{
-"name": "ui2-q1__pals",
-"kind": "py",
-"file": "ui2-q1/extra.py",
-"args": [
-"pals"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q1"
-}
-},
-{
-"name": "ui2-q1__hit",
-"kind": "py",
-"file": "ui2-q1/extra.py",
-"args": [
-"hit"
-],
-"sec": 60,
-"ver": "n",
-"env": {
-"KH_JOB": "ui2-q1"
-}
-},
-{
-"name": "ui2-q1__maps3",
-"kind": "py",
-"file": "ui2-q1/extra.py",
-"args": [
-"maps3"
+"b2"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q1"
+"KH_JOB": "field2-7b"
 }
 },
 {
-"name": "ui2-q1__low",
+"name": "field2-7b__c_mage",
 "kind": "py",
-"file": "ui2-q1/extra.py",
+"file": "field2-7b/t2.py",
 "args": [
-"low"
+"c",
+"mage"
 ],
-"sec": 60,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q1"
+"KH_JOB": "field2-7b"
 }
 },
 {
-"name": "ui2-q1__long",
+"name": "field2-7b__c_warrior",
 "kind": "py",
-"file": "ui2-q1/extra.py",
+"file": "field2-7b/t2.py",
 "args": [
-"long"
+"c",
+"warrior"
 ],
-"sec": 40,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q1"
+"KH_JOB": "field2-7b"
 }
 },
 {
-"name": "ui2-q1__coll",
+"name": "field2-7b__d",
 "kind": "py",
-"file": "ui2-q1/extra.py",
+"file": "field2-7b/t2.py",
 "args": [
-"coll"
+"d",
+"mage"
 ],
-"sec": 60,
+"sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "ui2-q1"
-}
-},
-{
-"name": "save-x1__taint",
-"kind": "py",
-"file": "save-x1/taint.py",
-"args": [],
-"sec": 200,
-"ver": "n",
-"env": {
-"KH_JOB": "save-x1"
+"KH_JOB": "field2-7b"
 }
 }
 ]
