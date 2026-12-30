@@ -1,5 +1,5 @@
 'use strict';
-// node tests/posts-south.cjs [index.html] [map|old|revive|walk|well|seal|star|all] [职业，walk 时是点数]
+// node tests/posts-south.cjs [index.html] [map|old|revive|quiet|walk|well|seal|star|all] [职业，walk 时是点数]
 // 第一章据点任务，不开画面跑完全程：建角色 → 接 → 打 → 采 → 交 → 换据点 → 到遗迹门前。再测旧档进图对号入座。
 // 真战斗时钟、真寻路、真掉落。窗口一律点大按钮，相当于玩家只点任务栏。
 const {run}=require('./posts-lib.cjs')(process.argv[2]);
@@ -202,6 +202,25 @@ function revive(){
   })));
   return '复活后接着走 '+n+' 种情形通过'
 }
+/* 路边小事不抢眼：手上有怪要打、在赶路、在打架时不出按键；没怪要打、或自己点名去玩时才出，且排在说话后面。换全自动的提示只出一次。 */
+function quiet(){
+  boot();SND_ON=false;FDT=TICK;Math.random=MRND=mkRng(3);popup=()=>{};
+  const ch=newChar('seal','human','warrior','清静');assert(addChar(ch));CH=ch;KhPosts.state('south',ch);South.enter('pine');khSetMode(1);
+  const d=G.pine,ids=()=>d.controls().map(a=>a.id),put=(x,y)=>{G.player.x=G.player.px=x*d.K;G.player.y=G.player.py=y*d.KY;PineField.sync(G);d.stop();d.quest.refresh()};
+  const bank=[920,508],set=(on,n={})=>{ch.posts.south={i:0,w:0,on,n};d.quest.refresh()};
+  const step=sec=>{for(let i=0;i<sec/TICK;i++){NOW+=TICK;tickG(G);G.ev.length=0}};
+  put(...bank);set(0);assert(ids().includes('fish'),'没接任务时应能钓鱼 '+ids());
+  set(1);assert(!ids().includes('fish'),'手上有怪要打还弹路边按键');
+  set(1,{pine1:8});assert(ids().includes('fish'),'只剩采药时离得远可以钓鱼');
+  d.walk('pine',{x:455,y:723});assert(!ids().includes('fish'),'赶路时弹路边按键');d.stop();
+  set(1);d.quest.stroll({x:920,y:508});assert(ids().includes('fish'),'自己点名去玩应该有按键');
+  d.quest.go();d.stop();put(...bank);assert(!ids().includes('fish'),'去做任务后又弹出来');
+  const n=d.quest.sites()[0];put(n.x,n.y+15);set(0);assert.deepEqual(ids(),['talk']);
+  put(300,480);set(1);ch.southV1.story.tips={walk:1,cast:1};
+  let seen=0,was=false;for(let i=0;i<80;i++){step(.25);const h=d.quest.info().hint==='嫌手动累，点左上角换成全自动';if(h&&!was)seen++;was=h;assert(!ids().includes('apple'),'弹了接住苹果')}
+  assert.equal(seen,1,'换全自动的提示应只出一次，出了 '+seen);
+  return '路边小事不抢眼、换全自动提示一次通过'
+}
 /* 带路：每张图随机抽可站的点，轮流去据点的人、怪窝、采集点、精英和探路点，真走一趟，要走到跟前。 */
 function walk(count){
   boot();SND_ON=false;FDT=TICK;const out=[];
@@ -236,6 +255,7 @@ function walk(count){
   if(what==='all'||what==='map')console.table(run(map));
   if(what==='all'||what==='old')console.log(run(old).join('\n'));
   if(what==='all'||what==='revive')console.log(run(revive));
+  if(what==='all'||what==='quiet')console.log(run(quiet));
   if(what==='all'||what==='walk')console.log(run(walk,what==='walk'?+(process.argv[4]||500):40));
   if(what==='all'||what==='well')console.log(await run(well));
   for(const fac of ['seal','star'])if(what==='all'||what===fac){

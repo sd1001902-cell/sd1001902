@@ -24,7 +24,7 @@ function PineLocalEvents(d){
    boar=cast=fruit=null;lamps=[];mem=null
  }
  function cue(msg){
-   if(!d.fight.info().battle&&(!d.noticeEnd||d.noticeEnd<=d.t))d.toast(msg)
+   if(!d.quest.busy()&&(!d.noticeEnd||d.noticeEnd<=d.t))d.toast(msg)
  }
  function keep(key,success,thanks){
    let first=!mem[key];mem[key]=true;
@@ -79,7 +79,7 @@ function PineLocalEvents(d){
      if(d.fight.endEvent(boar)){boar=null;lastFarm=t}
    }
    if(fruit&&(t-fruit.start>28||!near(square,165))){fruit=null;lastFruit=t}
-   if(f.battle)return;
+   if(d.quest.busy())return;
    if(!noticed&&near(bank,73)){cue('水边有鱼跃起，走近岸边试试');noticed=true}
    if(!fruit&&near(square,85)&&(lastFruit<0||t-lastFruit>120)&&(!mem.fruit||lastFruit>=0)){
      fruit={start:t};cue('果篮倒了，点地上的苹果帮一把');

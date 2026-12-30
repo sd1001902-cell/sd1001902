@@ -10,7 +10,7 @@ const KhPosts=(()=>{
   // 按等级该在哪一章。满级停在最后一章。
   const chapOf=ch=>Object.keys(BOOK).find(k=>ch.lv<BOOK[k].to)||Object.keys(BOOK).at(-1);
   // 走完这章、等级也早过了下一章的，直接指去现在该去的那张图。
-  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:BOOK[chap].end};
+  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:ch.lv>=BOOK[chap].to&&/级开放/.test(BOOK[chap].end.s||'')?{...BOOK[chap].end,s:'点一下带你过去'}:BOOK[chap].end};
   function leap(ch){
     const k=chapOf(ch),id={south:'waste',qing:'marsh',youshan:'youshan',zhuolu:'zhuolu'}[k];
     if(view(k,ch).phase==='end')return WorldAtlas.open();

@@ -166,8 +166,9 @@ function dNew(ch,host){
    }else if(near('herb')||near('camp',24))add('market','补给',()=>host.city('market'));
    if(d.zone==='waste'&&ch.lv>=10&&near(DT.snap('waste',615*1.5,159*1.5),23))add('ferry','乘船去青岚泽',()=>host.marsh());
    if(near('ruins',23)&&dgOpen())add('ruins','进入遗迹',()=>d.dungeon());
-   if(d.events&&list.length<3){const action=d.events.action();if(action)list.push(action)}
    if(d.zone==='waste')Hollow.entry(d,list);
+   // 路边小事排最后，有别的事可做时不出。
+   if(!list.length&&!d.quest.busy()){const action=d.events?.action()||d.quest.feed();if(action)list.push(action)}
    return list;
  };
  return d

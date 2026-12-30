@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="9c6287acd621">
+<meta name="kh-ver" content="3297e42ac0db">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3921,6 +3921,7 @@ if (heroic) e.pow *= heroic.pow; else e.pow *= sky;
 if (D.boss && G.dgId === 'night' && (!o?.sumBy || o.council)) e.pow *= (G.heroic ? KH_NIGHT_POW.heroic : KH_NIGHT_POW.normal) * (KH_NIGHT_POW.boss[id] || 1);
 if (G.raid && D.boss && (!o?.sumBy || o.council)) e.khRaidTune=khRaidBalance(id,G.heroic);
 if (o && o.face !== undefined) e.face = o.face;
+if(G.ql&&!G.ql.sub&&!e.sumBy)QL.ease(e);
 if(G.ql&&e.abil[0]){
  if(id==='geyu')e.abil[0].t=.95;
  if(id==='shuima')e.abil[0].t=1.4;
@@ -118833,7 +118834,7 @@ const KhPosts=(()=>{
   // 按等级该在哪一章。满级停在最后一章。
   const chapOf=ch=>Object.keys(BOOK).find(k=>ch.lv<BOOK[k].to)||Object.keys(BOOK).at(-1);
   // 走完这章、等级也早过了下一章的，直接指去现在该去的那张图。
-  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:BOOK[chap].end};
+  const onward=(chap,ch)=>{const k=chapOf(ch);return k!==chap&&ch.lv>=BOOK[chap].to+10?{t:'去'+BOOK[k].n+'做任务',s:'点一下传过去',far:1}:ch.lv>=BOOK[chap].to&&/级开放/.test(BOOK[chap].end.s||'')?{...BOOK[chap].end,s:'点一下带你过去'}:BOOK[chap].end};
   function leap(ch){
     const k=chapOf(ch),id={south:'waste',qing:'marsh',youshan:'youshan',zhuolu:'zhuolu'}[k];
     if(view(k,ch).phase==='end')return WorldAtlas.open();
@@ -119394,7 +119395,7 @@ KhPosts.define('south',(()=>{
       {say:'那头灰鬃还在狼窝坡。它不倒，狼群明天又回来。',done:'灰鬃倒了！这把家伙是驿里最好的，归你。',
        jobs:[{id:'camp4',k:'boss',mob:'greymane',name:'灰鬃',t:'击败灰鬃',at:'wolves',lv:5,x:1.7}],
        gift:{gold:20,gear:'weapon',pot:2}}]},
-    {id:'river',name:'枯河床',zone:'waste',lv:[5,7.5],npc:{name:'长庚',title:'河工',cls:'warrior',race:'human',at:'npcRiver'},bg:'stone',
+    {id:'river',name:'枯河床',zone:'waste',lv:[5,7.5],npc:{name:'长庚',title:'河工',cls:'rogue',race:'dwarf',at:'npcRiver'},bg:'stone',
      next:'信徒都退到北边断拱那头了。守桥的阿岳缺人手，你去帮他。',
      waves:[
       {say:'西边坑里的盗墓贼总来抢井，河床里也爬满了水怪。打退他们，再替我敲几块星铁。',done:'井回来了。这件胸甲是用你敲的星铁打的。',
@@ -119478,7 +119479,7 @@ KhPosts.define('south',(()=>{
    at 写 [地点号, x, y]，是那张底图上的像素，出了底图也认。打怪和采集另有几项可写可不写：
    r:[横,竖] 怪窝或采集点散开多远（世界坐标），wet:1 只摆在水里、0 只摆在岸上，精英的 hp / pow 是血量和攻击的倍数。 */
 KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡，去幽都山',s:'20 级开放'},posts:[
-  {id:'ferry',name:'长桥渡口',zone:'bridge',lv:[10,12.5],npc:{name:'巡桥人',cls:'warrior',race:'human',at:['bridge',236,190]},bg:'boat',
+  {id:'ferry',name:'长桥渡口',zone:'bridge',lv:[10,12.5],npc:{name:'巡桥人',cls:'paladin',race:'human',at:['bridge',236,190]},bg:'boat',
    next:'渡口清静了。往东北走就是听雨村，村里的阿蘅正缺帮手。',
    waves:[
     {say:'桥西的草坡让灌灌和羬羊占了，过路的车都翻了。打退它们，把掉在路边的货箱捡回来。',done:'车又能走了。这双靴子耐水，你穿着正好。',
@@ -119515,7 +119516,7 @@ KhPosts.define('qing',{n:'青岚泽',from:10,to:20,k:4.45,end:{t:'过沉龙渡�
       {id:'rain5',k:'kill',mobs:['lushu'],n:10,t:'猎杀鹿蜀',at:['village',1570,700],r:[430,330],wet:0,lv:14},
       {id:'rain6',k:'boss',mob:'fuzhu',name:'四角夫诸',t:'击败四角夫诸',at:['village',1800,990],hp:2.3,pow:.8,lv:14}],
      gift:{gold:130,gear:'ring',pot:2}}]},
-  {id:'grove',name:'黑竹林',zone:'bamboo',lv:[14.5,16.5],npc:{name:'伐竹人',cls:'warrior',race:'zhong',at:['bamboo',199,161]},bg:'camp',
+  {id:'grove',name:'黑竹林',zone:'bamboo',lv:[14.5,16.5],npc:{name:'伐竹人',cls:'rogue',race:'zhong',at:['bamboo',199,161]},bg:'camp',
    next:'竹林归我们了。往西过湖，黑水关的关尉正招人守关。',
    waves:[
     {say:'竹林南口有类和举父，扔石头砸人。先打退它们，再帮我捡几根砍好的竹子。',done:'好身手。这条护腿厚实，进林子不怕扎。',
@@ -119695,7 +119696,7 @@ KhPosts.define('zhuolu',(()=>{
          packs:at('g02',[1176,474],[1288,414],[1032,462],[1288,534],[1112,558],[1208,330],[1016,366],[1432,438],[1112,654])},
         {id:'zhushui6',k:'boss',mob:'huier',name:'灰耳',t:'击败灰耳',at:['g02',1450,342],lv:32,x:22}],
        gift:{gold:100,gear:'weapon',pot:2}}]},
-    {id:'yinma',name:'饮马滩',zone:'zhuolu',lv:[32.5,34.5],npc:{name:'阿骆',title:'马倌',cls:'warrior',race:'human',at:['g05',560,190]},bg:'camp',
+    {id:'yinma',name:'饮马滩',zone:'zhuolu',lv:[32.5,34.5],npc:{name:'阿骆',title:'马倌',cls:'hunter',race:'human',at:['g05',560,190]},bg:'camp',
      next:'滩上稳了。顺着东边大路一直往北，到猿栖涧找青藤。',
      waves:[
       {say:'商队在河滩上掉了盐袋，赤鬣孟槐守着南边草地。先打退它们，再把盐袋捡回来。',done:'盐一袋没少。这条护腿给你。',
@@ -125364,7 +125365,7 @@ function pineUI(g){
     if(mapImage.naturalWidth)c.drawImage(mapImage,m.x,m.y,m.w,m.h)
   }
   function returning(){
-    return Capital.active()&&d.ch.lv>=10&&!d.trip
+    return Capital.active()&&!d.trip&&(d.ch.lv>=10||!!Journey.previous())
   }
   // 点任务栏带路，赶路时再点同一项停下。
   function taskTap(p){
@@ -127695,6 +127696,11 @@ const QPosts=(()=>{
   for(const p of posts)g.npcs.push({...at(p.npc.at),id:'post_'+p.id,post:p.id,home:p.zone,n:lead0(p),face:p.npc.at[1]<430?0:PI,ph:p.npc.at[2]%6,
    L:mkLook(p.npc.cls,p.npc.race,FAC.star.races.includes(p.npc.race)?'star':'seal',0),mark:''})
  }
+ // 倒下后送回哪：当前据点的人身边，说话够得着的地方。本章走完了就近找一处。
+ const refuge=()=>{
+  const p=G.player,home=view().post||posts.slice().sort((a,b)=>near(at(a.npc.at),p)-near(at(b.npc.at),p))[0],[id,x,y]=home.npc.at;
+  return QL.smooth(id,x+36,y+22)
+ };
  const who=post=>G.npcs.find(n=>n.post===post.id)||{...at(post.npc.at)};
 
  /* —— 目标 —— */
@@ -127991,7 +127997,7 @@ const QPosts=(()=>{
   }
   return false
  }
- return {camps,crowded,people,pins,aimAt,go,visit,shake,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
+ return {camps,crowded,people,pins,aimAt,go,refuge,visit,shake,skip,events,tick,hud,status,tap,touch,floor,show,door,host,den,spots,all,place}
 })();
 
 ;
@@ -128078,6 +128084,9 @@ const QL=(()=>{
      g.tank=c==='warrior'?m:t;g.ql.ally=m;
    }
  }
+ // 竹林往北和黑水关一带的怪下手轻一点：远程职业一个人全自动也打得下来。按地点算，任务怪、路边怪、补出来的都一样，只动攻击，不动血量。精英照旧。
+ const EASE={bamboo:.7,snake:.7,east:.7,pass:.65,bay:.65,pool:.65,altar:.65,fog:.65};
+ function ease(e){const k=EASE[QNear(e.hx,e.hy).id];if(k&&!e.elite)e.pow*=k}
  function spawnField(g){
    g.spawns=[];g.npcs=[];if(g.ql.sub){QTide.spawn(g);return}
    function put(mob,lv,pt,id,camp){
@@ -128239,7 +128248,13 @@ const QL=(()=>{
    }
    return true
  }
- function down(g){cancel();g.ql.pick=null;g.camp=[g.ql.safe.x,g.ql.safe.y-70]}
+ // 倒下后回到当前据点的人身边，那一圈没有怪。水下还是回本区的灯井。全自动回来以后自己接着做任务。
+ function down(g){
+   const q=g.ql;
+   cancel();q.pick=null;
+   if(!q.sub){q.safe=QPosts.refuge();if(g.auto&&q.view?.phase==='work')q.chase=q.next=true}
+   g.camp=[q.safe.x,q.safe.y-70]
+ }
  function begin(g){
   const stick=Math.hypot(g.input.mx,g.input.my)>.05;
   // 全自动推摇杆是暂时接手，松开还接着带路。另外两档就是自己走了。
@@ -128405,7 +128420,7 @@ const QL=(()=>{
      if(action==='rise'){QDive.rise();return}
    })
  }
- return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,mateRide,mateName:k=>heroNames[k]}
+ return {save,sync,setup,jump,enter,clip,idle,follow,down,begin,walk,cancel,nav,tick,events,hud,status,show,tap,release,mini,panel,floor,get state(){return state},guide,close,locked,spawn,smooth,promote,questHTML,bindQuest,ease,mateRide,mateName:k=>heroNames[k]}
 })();
 
 ;

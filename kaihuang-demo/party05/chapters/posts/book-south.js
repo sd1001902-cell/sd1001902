@@ -19,7 +19,7 @@ KhPosts.define('south',(()=>{
       {say:'那头灰鬃还在狼窝坡。它不倒，狼群明天又回来。',done:'灰鬃倒了！这把家伙是驿里最好的，归你。',
        jobs:[{id:'camp4',k:'boss',mob:'greymane',name:'灰鬃',t:'击败灰鬃',at:'wolves',lv:5,x:1.7}],
        gift:{gold:20,gear:'weapon',pot:2}}]},
-    {id:'river',name:'枯河床',zone:'waste',lv:[5,7.5],npc:{name:'长庚',title:'河工',cls:'warrior',race:'human',at:'npcRiver'},bg:'stone',
+    {id:'river',name:'枯河床',zone:'waste',lv:[5,7.5],npc:{name:'长庚',title:'河工',cls:'rogue',race:'dwarf',at:'npcRiver'},bg:'stone',
      next:'信徒都退到北边断拱那头了。守桥的阿岳缺人手，你去帮他。',
      waves:[
       {say:'西边坑里的盗墓贼总来抢井，河床里也爬满了水怪。打退他们，再替我敲几块星铁。',done:'井回来了。这件胸甲是用你敲的星铁打的。',
