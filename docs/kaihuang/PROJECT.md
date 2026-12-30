@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`70f8a238`](https://github.com/sd1001902-cell/sd1001902/commit/70f8a238ac09d5da3aabf56185da0c9da88d4d03)。05 入口最近改动 [`70f8a238`](https://github.com/sd1001902-cell/sd1001902/commit/70f8a238ac09d5da3aabf56185da0c9da88d4d03)，文件哈希 `037d801f51d0aace05ed6288c51349009aeb901d`。
+最近游戏提交 2026-12-30 · [`1d2d6164`](https://github.com/sd1001902-cell/sd1001902/commit/1d2d6164915cd6b8d77a6bba0d249a0d2b2a823f)。05 入口最近改动 [`1d2d6164`](https://github.com/sd1001902-cell/sd1001902/commit/1d2d6164915cd6b8d77a6bba0d249a0d2b2a823f)，文件哈希 `87f90ea5325e4d33f6fcdc5a71b61e6e9f564f39`。
 
-05 源码共 707 个文件（含图片），按目录列出数量。
+05 源码共 709 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 52](../../kaihuang-demo/party05/src/economy/) · [gear · 17](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 47](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 54](../../kaihuang-demo/party05/src/economy/) · [gear · 17](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 47](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 单件记录贯穿背包、穿戴、市场和存档，主城与副本可修理，保留原收益及 5% 费率。兼容封版旧档。
+本次设计记录 · 装备在同一拍卖行按部位和品质筛选，实物展示属性与耐久。两类交易与存档规则不变。
 <!-- /kh:auto -->
 
 ## 2026-12-30 · 拍卖行统一界面
