@@ -205,11 +205,13 @@ const QSwim=(()=>{
   function unit(c,g,u,al,t,dt,selfMark){
     const sub=!!g.ql?.sub,wx=lerp(u.px,u.x,al),wy=lerp(u.py,u.y,al);
     const dep=sub?3:g.ql?QGeo.water(wx,wy):0;
-    if(!dep||!u.alive)return drawUnit(c,g,u,al,t,dt,selfMark);
+    // 骑着蹚浅水：只湿马蹄，人和坐骑照常画。刚踩进深水、还没收起坐骑的那一瞬也按浅水画。
+    const ride=!!g.ql&&!sub&&u.team===0&&u.alive&&!!khRider(g,u),wet=ride?min(1,dep):dep;
+    if(!wet||!u.alive)return drawUnit(c,g,u,al,t,dt,selfMark);
     const [x,y]=W2S(wx,wy),z=VIEW.z,r=rs(u),mob=u.team===1;
-    const s=state(u,t,dt,dep,u.moving);
+    const s=state(u,t,dt,wet,u.moving);
     const previous=r.qsw;
-    if(!mob)r.qsw=s;
+    if(!mob&&!ride)r.qsw=s;
     try{
       if(sub){
         c.save();
@@ -219,12 +221,12 @@ const QSwim=(()=>{
         c.restore();
         if(selfMark)selfMark.top+=z*(.5+7*s.move-7*(s.guard||0));
       }else{
-        const h=mob?(u.mob==='zhenyuan'||u.mob==='shuima'?10:u.mob==='heluo_s'?1:3):dep===2?20:8;
-        const w=mob?max(10,u.r*1.23):dep===2?18:16;
+        const h=mob?(u.mob==='zhenyuan'||u.mob==='shuima'?10:u.mob==='heluo_s'?1:3):wet===2?20:8;
+        const w=mob?max(10,u.r*1.23):ride?33:wet===2?18:16;
         surface(c,x,y,z,s,w,h,mob,()=>drawUnit(c,g,u,al,t,dt,selfMark));
-        if(selfMark){selfMark.tile=null;selfMark.top=y-z*(dep===2?57:70)}
+        if(selfMark&&!ride){selfMark.tile=null;selfMark.top=y-z*(wet===2?57:70)}
       }
-    }finally{if(!mob)r.qsw=previous}
+    }finally{if(!mob&&!ride)r.qsw=previous}
   }
   function pet(c,g,u,x,y,o){
     const dep=g?.ql?.sub?3:g?.ql?QGeo.water(u.x,u.y):0;

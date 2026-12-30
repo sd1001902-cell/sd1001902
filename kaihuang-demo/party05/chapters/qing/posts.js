@@ -91,10 +91,22 @@ const QPosts=(()=>{
    if(QGeo.free(x,y)&&QGeo.clear(p.x,p.y,x,y))return QL.nav({x,y},'绕开障碍',4,null)
   }
  }
+ // 带路替他锁的目标记在 q.mine，和玩家亲手点的分开。
+ const pin=e=>{G.player.pick=G.ql.mine=e.id};
+ // 数满了、换了下一项，替他锁的那只就松开。不松的话自动战斗要去打它、带路要去采集，会两头来回跑。
+ function unpin(g){
+  const q=g.ql,p=g.player;
+  if(!q.mine)return;
+  const e=g.byId[q.mine];
+  if(!e?.alive||p.pick!==q.mine){q.mine=0;return}
+  if(!e.combat&&skip(e)){p.pick=q.mine=0;p.target=0}
+ }
+ // 玩家亲手点了一只还没打完，先让他打，不带路。
+ const busy=g=>{const p=g.player,e=g.auto&&p.pick&&p.pick!==g.ql.mine&&g.byId[p.pick];return !!e&&e.alive&&!e.reset&&!(e.fieldBlocked>g.t)};
  function lock(e){
   if(!e)return;
-  const p=G.player;G.input.target=e.id;
-  if(G.auto)p.pick=e.id;
+  G.input.target=e.id;
+  if(G.auto)pin(e);
   else if(!G.ql.told){G.ql.told=1;toast('点技能开打，切到全自动会自己打')}
  }
  function lead(v){
@@ -124,7 +136,7 @@ const QPosts=(()=>{
   if(QL.locked()){
    // 只换目标，不碰 input.target：那算玩家自己动手，会把正在走的路线停掉。打完由 follow 接着带。
    const foe=G.units.find(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
-   if(foe){G.player.target=foe.id;if(G.auto)G.player.pick=foe.id}
+   if(foe){G.player.target=foe.id;if(G.auto)pin(foe)}
    if(q.sub)return toast('先解决身边的敌人');
    q.chase=q.next=true;q.hand=null;q.ask=id==='npc';QL.status();return toast('打完就带你过去')
   }
@@ -215,7 +227,7 @@ const QPosts=(()=>{
   if(!g.auto&&QL.locked())q.idle=g.t+1.5;
   if(g.t<(q.idle||0))return;
   q.hand=null;
-  if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0))return;
+  if(!q.chase||q.road||q.pick||SCREEN!=='play'||QL.locked()||g.t<(q.leadAt||0)||busy(g))return;
   if(v.phase!=='work'||q.ask){if(q.next)lead(v);else q.chase=false;return}
   const j=v.at,on=g.auto||q.next;
   if(!on||j.k==='dungeon'&&!q.next)return;
@@ -225,7 +237,7 @@ const QPosts=(()=>{
    if(e&&near(e,p)<520){const O=g.autoOpt;if(O&&Math.hypot(e.x-O.ax,e.y-O.ay)>O.r-120)autoAnchor();q.next=false;return}
    q.leadAt=g.t+.8;if(e||near(p,at(j.at))>420)lead(v);return
   }
-  if(g.auto&&j.k==='boss'){const e=quarry(j);if(e&&near(e,p)<420){p.pick=e.id;q.next=false;return}}
+  if(g.auto&&j.k==='boss'){const e=quarry(j);if(e&&near(e,p)<420){pin(e);q.next=false;return}}
   lead(v)
  }
  // 全自动只碰任务要的怪。做完了就停手，没接任务时照旧随便打。
@@ -244,6 +256,7 @@ const QPosts=(()=>{
   if(!q.view||g.tick%6===0)q.view=view();
   const v=q.view;
   if(!g.player.alive)return;
+  unpin(g);
   if(v.phase==='work'){
    if(live(v,'pick').length)gather(g,v);else q.pick=null;
    if(g.tick%6===0){
