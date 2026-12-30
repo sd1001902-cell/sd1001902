@@ -5,14 +5,32 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-31 · [`ebcd25d6`](https://github.com/sd1001902-cell/sd1001902/commit/ebcd25d64c5383d249aef79994073670ed62513c)。05 入口最近改动 [`ebcd25d6`](https://github.com/sd1001902-cell/sd1001902/commit/ebcd25d64c5383d249aef79994073670ed62513c)，文件哈希 `633491b4406a1f882cfa3edce20cb603e23d64dd`。
+最近游戏提交 2026-12-31 · [`26c5fe75`](https://github.com/sd1001902-cell/sd1001902/commit/26c5fe75e9bb9361cfb19fe087845b0e57a437cd)。05 入口最近改动 [`26c5fe75`](https://github.com/sd1001902-cell/sd1001902/commit/26c5fe75e9bb9361cfb19fe087845b0e57a437cd)，文件哈希 `33d59e0d7046c6b0e541b322834be09720afcf4b`。
 
 05 源码共 666 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 54](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 旧主线、支线、答题换成据点任务，叹号的人一次交齐一轮事，打怪为主；全等级升级经验是原来的 75%，任务不另加，不够的靠打怪和副本；五人本用秘境同一套地图首领，去掉清场后两倍速赶路；术士诅咒紫字、召唤兽红橙字，字体大小和别的职业统一；青岚泽可骑坐骑；掷点窗改成一幅画、一页纸、一排骰子
+本次设计记录 · 野外骑着坐骑，怪在旁边或追上来都不减速，被打中或自己出手才回原速，三秒没交手又跑起来；别的冒险者打怪不再算玩家在战斗；全自动对任务点名的怪不再因高两级以上而站着不动；副本门没到级时写明几级开放，青岚泽带去刷怪，到级带回门口
 <!-- /kh:auto -->
+
+## 2026-12-31 · 水下、云上、井下、滑翔和化身进主线
+
+用任务推着玩家去看做得好的地方。每个据点最后多一轮特色任务，用现成的地图、首领和人物，没有新画面。
+
+| 章 | 据点 | 去哪 |
+|---|---|---|
+| 一 | 断拱（两轮） | 沿井壁下倒悬星河，打退拾光玄狐、盐镜珠蟞，再打倒负星龟 |
+| 二 | 长桥渡口、听雨村、黑竹林、黑水关（两轮）、凶水泽门前 | 水下六片各去一次，打一只水下首领，找一件旧物 |
+| 三 | 风炉镇 | 滑翔到蜂崖采耐火草，再飞回来 |
+| 三 | 云梯村、山顶雪驿 | 上云上山街：给风轮上油、交家书、见老五的娘；赶走抢信的鴖和领头的剪云 |
+| 四 | 逐水营、饮马滩、猿栖涧 | 化身巨犀撞、猛虎扑、巨猿砸，化身打倒的才算 |
+
+- 写法是在任务上加 `trip`，约定见 [据点任务说明](../../kaihuang-demo/party05/chapters/posts/README.md)。新的一轮只加在据点最后，玩到一半的存档不会错位。
+- 全自动会自己下水、下井、上云、起飞、变身，做完回来交差。手动和基础自动有指引和大按键。
+- 以前去过、打过的角色照样能再做一遍。
+- 这些任务经验给得多，补上升级经验 75% 之后的缺口：据点全部做完约到本章八成，黑水关做完约 18.4 级，刚好够进凶水泽。
+- 化身的伤害改成只看等级和装备，七个职业变身后基本齐平。
 
 ## 2026-12-31 · 野外骑马真交手才减速，任务怪等级高也照打
 
