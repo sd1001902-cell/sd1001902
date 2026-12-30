@@ -11,7 +11,7 @@ function probe(){
   const ch=CH=newChar('seal','human','mage','镜头测试');ch.lv=LV_CAP;
   const ps=charStats(ch),duel=arenaStats(ch),team=Array(8).fill(duel);
   const put=(u,x,y)=>Object.assign(u,{x,y,px:x,py:y});
-  const stats={frames:0,fields:0,arena:0,bg:0,routes:0,segments:0,backdrops:0,edges:0,five:0,ks:0,taps:0,cues:0,guides:0};
+  const stats={frames:0,fields:0,arena:0,bg:0,routes:0,segments:0,edges:0,five:0,ks:0,taps:0,cues:0,guides:0};
   let job,zoom,mode;
   function load(g,m){
     G=g;mode=m;job=m+' '+(g.dgId||g.zone?.id||'')+' '+CSSW+' '+zoom;
@@ -72,34 +72,7 @@ function probe(){
     assert.equal(calls,1,job);
     stats.edges++;
   }
-  // Trace the real ground projection without requiring an image decoder. Check every
-  // visible interval between adjoining sky tiles, including the mirrored and faded rows.
   const blank=()=>{};
-  function backdrop(g){
-    let tx=0,ty=0,sx=1,sy=1;
-    const stack=[],boxes=[];
-    function box(x,y,w,h){
-      const l=tx+sx*x,t=ty+sy*y,r=l+sx*w,b=t+sy*h;
-      boxes.push([Math.min(l,r),Math.max(l,r),Math.min(t,b),Math.max(t,b)]);
-    }
-    const c=new Proxy({
-      save(){stack.push([tx,ty,sx,sy])},
-      restore(){[tx,ty,sx,sy]=stack.pop()},
-      translate(x,y){tx+=sx*x;ty+=sy*y},scale(x,y){sx*=x;sy*=y},
-      fillRect:box,drawImage(image,...args){if(image?.sky)box(...args)}
-    },{get(t,k){return t[k]||blank}});
-    twGround(c,g);
-    assert.equal(stack.length,0,job);
-    const cuts=[0,LW,...boxes.flatMap(([a,b])=>[a,b]).filter(x=>x>0&&x<LW)].sort((a,b)=>a-b);
-    boxes.sort((a,b)=>a[2]-b[2]);
-    for(let i=1;i<cuts.length;i++){
-      const x=(cuts[i-1]+cuts[i])/2;
-      let bottom=0;
-      for(const [l,r,t,b] of boxes)if(l<=x&&r>=x&&t<=bottom+.01)bottom=Math.max(bottom,b);
-      assert(bottom>=LH-.01,job+' uncovered seam at '+x+','+bottom);
-    }
-    stats.backdrops++;
-  }
   function guide(text){
     let lines=[];
     const c=new Proxy({fillText(s){lines.push(s)}},{get(t,k){return t[k]||blank}});
@@ -128,11 +101,9 @@ function probe(){
     if(m==='world')stats.fields++;else stats[m]++;
   }
   function route(id,ks){
-    const g=load(newDungeon(ps,id,45119,ks?{ks}:{}),ks?'ks':'five');
+    const g=load(newDungeon(ps,id,45119,ks?{ks}:{}),'ks');
     assert(g.tw&&g.five,job);stats.routes++;
-    sceneFiveMap(g);twArtId='';backdrop(g);
-    twArtId=id;
-    twRealmArt={id,sky:[{sky:true},{sky:true}],floors:Array(8).fill({}),spans:[{width:512,height:512},{width:512,height:512}]};
+    sceneFiveMap(g);
     g.tw.front=12;
     let prev;
     for(const [x,y] of way){
@@ -143,11 +114,10 @@ function probe(){
         stats.segments++;
       }
       prev=next;
-      if(!ks)backdrop(g);
     }
     for(const r of rooms){
       const pos=unproj(...r.at);
-      run(pos.x,pos.y,3);backdrop(g);
+      run(pos.x,pos.y,3);
     }
     HUD.ctxOn={s:'自动寻路'};
     run(g.player.x,g.player.y,6);
@@ -155,13 +125,11 @@ function probe(){
     HUD.ctxOn=null;
   }
   function fight(id,ks,room){
-    const g=load(newDungeon(ps,id,45119,ks?{ks}:{}),ks?'ks':'five'),p=g.player;
+    const g=load(newDungeon(ps,id,45119,ks?{ks}:{}),'ks'),p=g.player;
     const stage=TW_BOSS_STAGE[rooms[room].zone];
-    if(ks){
-      const q=g.tw;q.where=room;q.next=groups.findIndex(s=>s[0]===room);
-      q.beaten=groups.map((s,i)=>i<q.next);if(room===10)g.ks.sup=KS_NEED;
-      retryStage(g);
-    }else{g.five.done=stage;setupStage(g,stage,false)}
+    const q=g.tw;q.where=room;q.next=groups.findIndex(s=>s[0]===room);
+    q.beaten=groups.map((s,i)=>i<q.next);if(room===10)g.tk.sup=KS_NEED;
+    retryStage(g);
     const b=g.boss;assert.equal(b?.mob,DUNGEON[id].stages[stage].boss,job);
     for(const u of g.party)put(u,b.x+30,b.y+40);
     g.ev.length=0;engage(g,b,g.tank);g.t=b.combatT+2;

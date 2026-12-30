@@ -13,6 +13,7 @@ function checkOrangeStates(){
     for(const id of [khOrangeId(cls,ti),khOrangeComId(cls)]){CH.eq[ITEM[id].slot]=id;CH.khOrT[id]=tier}
     SAVE.chars=[CH];SAVE.cur=0;
     G=newDungeon(charStats(CH),'ruins',991,{});
+    khLeaveAtlas();G.tw=G.tk=null;Object.assign(SCENE,{kind:'five',key:'',g:{},props:[],lim:{x0:-2000,x1:2000,y0:-2000,y1:2000}});      // 只看特效，不要地形
     const p=G.player;G.bar=CH.bar;G.units=[p];G.party=[p];G.led=ledNew();
     const b=G.boss=mkMob(G,'jiuying',LV_CAP,145,18);b.combat=true;b.hp=b.hpMax=1e8;p.target=b.id;
     p.x=p.px=-148;p.y=p.py=40;p.face=0;G.byId={[p.id]:p,[b.id]:b};

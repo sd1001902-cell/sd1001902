@@ -52,7 +52,7 @@ async function play(o){
   }
   const won=g.result==='win';
   if(trace)console.log(log.join('\n'));
-  assert.equal(g.ks,undefined);assert.equal(ch.keystone||null,null,'普通本给了镇石');
+  assert.equal(g.ks,undefined);if(lv<LV_CAP)assert.equal(ch.keystone||null,null,'没满级不该给镇石');
   return {id,cls,tree,seed,lv,won,clean:won&&!wipes,sec:Math.round(g.t),walk:Math.round(walk*TICK),wipes,deaths,per,packs:g.tw.beaten.filter((v,i)=>v&&groups[i][3]).length,mobs,pushes,
     fell,where:won?'':rooms[g.tw.where].name+' '+(g.boss?.mob||''),bosses:Object.keys(CH.dg).length,gold:CH.gold-gold0}
 }

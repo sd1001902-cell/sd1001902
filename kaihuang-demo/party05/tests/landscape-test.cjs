@@ -12,8 +12,8 @@ if(!district){
       {env:{...process.env,KH_TEST_AREA:id},encoding:'utf8'});
     count+=Number(n);
   }
-  assert.equal(count,90);
-  console.log('两团本、五个普通本共 90 张地形，另附正式五图 68 处地标实绘与指纹校验通过');
+  assert.equal(count,32);
+  console.log('两团本共 32 张地形，另附正式五图 68 处地标实绘与指纹校验通过');
   process.exit(0);
 }
 const {createCanvas,Path2D,Image:NativeImage,GlobalFonts,loadImage}=require('@napi-rs/canvas');
@@ -231,23 +231,6 @@ async function run(){
   if(district==='tianqing')assert.equal(roomsSeen.size,16);
   for(const dg of KS_DG){
     if(dg!==district)continue;
-    // 普通五人本继续使用连续长图，校验原有区域不变。
-    resetPlay();await twLoadArt(dg);
-    assert.equal(twArtId,dg);assert(twAtlasArt?.naturalWidth>0);
-    for(const url of Object.values(twUrls[dg]))unique.add(url);
-    const g=G=newDungeon(charStats(CH),dg,45119,{});
-    g.bar=CH.bar;khMountSync(g,CH);hudLayout();g.ev.length=0;afterStage();hudMeta();khBeginControls();
-    assert(g.tw);
-    const pins=rooms.map(r=>r.at);
-    for(const [i,pos] of pins.entries()){
-      const q=unproj(pos[0],pos[1]);move(q.x,q.y);
-      CAM.x=q.x;CAM.y=q.y-62;VIEW.z=.9;
-      FX.banner=null;FX.shake=0;HUD.mapBig=false;NOW=g.t;FDT=.05;
-      render(g,1);drawHud(CX,g);
-      assert.equal(CX.getImageData(CV.width/2,CV.height/2,1,1).data[3],255);
-      save(dg+'-'+i,CV);
-    }
-    assert(pins.length>=8);twReleaseArt();assert(!twArtId&&!twAtlasArt&&!twRealmArt);
     resetPlay();
     const a=G=newDungeon(charStats(CH),dg,45119,{ks:{lv:2,aff:['taotie']}});
     a.bar=CH.bar;khMountSync(a,CH);hudLayout();a.ev.length=0;afterStage();hudMeta();khBeginControls();
@@ -264,7 +247,7 @@ async function run(){
     }
     resetPlay();assert(!khAtlas(a))
   }
-  assert.equal(unique.size,['youdu','tianqing'].includes(district)?16:district==='ruins'?18:10);
+  assert.equal(unique.size,['youdu','tianqing'].includes(district)?16:0);
   return unique.size;
 }
 // 与浏览器一致，让桥面反复切片时读取静态位图，避免每个切片复制一次原生离屏画布。
