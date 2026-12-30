@@ -1,20 +1,374 @@
 {
-"title": "全面测试 post-tests-1",
-"shards": 10,
+"title": "全面测试 post-ui-2",
+"shards": 2,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-tests-1_me": {
-"ref": "f9913c2bcb23c0ed46fcc263ce7ca82af1a2067b"
+"post-ui-2_me": {
+"ref": "bcad38583f6031416a8d8e080178c33ed1809774"
 }
 },
 "tasks": [
 {
-"name": "post-tests-1__all",
-"kind": "test",
-"ver": "post-tests-1_me",
-"sec": 11000
+"name": "post-ui-2__win_0_seal",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"0",
+"seal",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__win_0_star",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"0",
+"star",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__win_1_seal",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"1",
+"seal",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__win_1_star",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"1",
+"star",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__win_2_seal",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"2",
+"seal",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__win_2_star",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"2",
+"star",
+"win"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__hud_0_seal",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"0",
+"seal",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__hud_0_star",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"0",
+"star",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__hud_1_seal",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"1",
+"seal",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__hud_1_star",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"1",
+"star",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__hud_2_seal",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"2",
+"seal",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__hud_2_star",
+"kind": "py",
+"ver": "post-ui-2_me",
+"file": "post-ui-2/shots.py",
+"args": [
+"2",
+"star",
+"hud"
+],
+"sec": 200,
+"env": {
+"KH_JOB": "post-ui-2"
+}
+},
+{
+"name": "post-ui-2__t_build-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "build-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_boss-group-hud-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "boss-group-hud-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_boss-ui-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "boss-ui-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_controls-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "controls-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_core-states-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "core-states-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_eco-gather-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "eco-gather-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_keystone-ui-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "keystone-ui-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_life37-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "life37-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_flow-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "flow-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_city32-resources-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "city32-resources-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_landscape-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "landscape-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_eco-ui-read-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "eco-ui-read-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_eco-loot-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "eco-loot-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_legend-ui-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "legend-ui-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_dress-ui-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "dress-ui-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_battle-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "battle-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_land-atlas-test",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "land-atlas-test.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
+},
+{
+"name": "post-ui-2__t_live-maps-browser",
+"kind": "cmd",
+"ver": "post-ui-2_me",
+"file": "live-maps-browser.cjs",
+"args": [
+"index.html"
+],
+"sec": 300
 }
 ]
 }
