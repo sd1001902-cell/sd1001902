@@ -21,6 +21,7 @@ async function play(data,opt){
   const press=btns=>{asked++;click=(btns.find(b=>b.big)||btns[0]).fn};
   KhPlate.page=(t,o,h,btns)=>press(btns);popup=(t,h,btns)=>press(btns);
   const pop=async()=>{for(let n=0;click;n++){assert(n<40,'弹窗没完没了');const f=click;click=null;f();await settle()}};
+  const hints=[],shout=toast;toast=(...a)=>{const t=sec()+'s '+a[0];if(hints.at(-1)?.split('s ')[1]!==String(a[0]))hints.push(t);if(hints.length>6)hints.shift();return shout(...a)};
   const paid=gainKillXp;gainKillXp=(ch,n)=>{const r=paid(ch,n);if(ch===CH)if(inDg)xpDg+=r.v;else xpKill+=r.v;return r};
   const total=()=>{let n=CH.xp;for(let i=B.from;i<CH.lv;i++)n+=xpNeed(i);return n};
   const lvl=()=>Math.round((CH.lv+(CH.lv<LV_CAP?CH.xp/xpNeed(CH.lv):0))*100)/100;
@@ -134,14 +135,15 @@ async function play(data,opt){
     if(v.phase==='work'&&v.at.k==='dungeon'){before||=lvl();await dungeon(v.at.dg);await arrive();since=frames;continue}
     const now=[v.post.id,v.phase,KhPosts.state(chap,CH).w,...v.jobs.map(j=>j.have)].join();
     if(now!==seen){seen=now;since=frames;say('进度 '+now)}
-    if((frames-since)*TICK>300)throw Error('五分钟没有进展 '+mark());
+    if((frames-since)*TICK>300)throw Error('五分钟没有进展 '+mark()+'\n最近的提示：'+hints.join(' ｜ '));
     if(sec()>5*3600)throw Error('五小时还没做完 '+mark());
     if(click){await pop();continue}
     const h=host();if(!h||h.chap!==chap){await arrive();continue}
     if(frames%15===0){
       const p=G?.player;
       if(fake||p.alive){
-        still=fake||Math.hypot(p.x-px,p.y-py)<2&&!p.combat?still+15*TICK:0;if(p){px=p.x;py=p.y}
+        // 跑起来半秒至少四五十个单位。原地来回抖几下不算在赶路
+        still=fake||Math.hypot(p.x-px,p.y-py)<12&&!p.combat?still+15*TICK:0;if(p){px=p.x;py=p.y}
         if(v.phase!=='work'&&h.near()&&(fake||!p.combat)){h.talk();await settle();if(click)continue}
         else if(still>=2.5){still=0;if(!fake&&khMode(G)!==2)khSetMode(2);h.go();await settle();if(click)continue}
         if(fake||!p.combat)fit()
