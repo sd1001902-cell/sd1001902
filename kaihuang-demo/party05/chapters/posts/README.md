@@ -29,7 +29,7 @@ KhPosts.define('south',{n:'陨星荒原',from:1,to:10,k:1,   // k 是本章任�
 任务 {id 全局唯一, k, t 任务名 ≤12 字, lv 怪的等级, x 任务经验折合几只同级怪(可不写), at 地点}
   k:'kill'    mobs:['wolf','juru'], n:8          普通怪，另写 packs:[…] 出生点
   k:'boss'    mob:'greymane', name:'灰鬃'        接了任务才出现的精英，只出一只
-  k:'pick'    icon:'herb|ore|crate|water|shell|feather|wood|paper', thing:'止血草', n:4, spots:[…]
+  k:'pick'    icon:'herb|ore|crate|water|shell|feather|wood|paper|reed|sack|peach|bamboo', thing:'止血草', n:4, spots:[…]
   k:'look'                                       走到就算
   k:'dungeon' dg:'ruins', n:2                    打通一次加一。计数由数值组在副本结算处调 KhPosts.clear(dg)
 ```
@@ -88,4 +88,4 @@ KhPosts.define('south',{n:'陨星荒原',from:1,to:10,k:1,   // k 是本章任�
 - 通用（`src/art/plates/`）：`camp` `boat` `gate` `forge` `arch` `stone` `hall` `shop` `war` `night` `dg-ruins` `dg-xiong` 等
 新加据点想要自己的实景，放一张 360×434 的 `art/posts/章-据点编号.webp` 就会用上，不用改代码。
 
-小图标名：`herb` 草药 `ore` 矿石 `crate` 货箱 `water` 水囊 `shell` 贝壳 `feather` 羽毛 `wood` 木料 `paper` 信件，另有 `map` 探路、`hunt` 打怪、`dg` 副本、`skull`。别的名字画不出来。
+小图标名：`herb` 草药 `ore` 矿石 `crate` 货箱 `water` 水囊 `shell` 贝壳 `feather` 羽毛 `wood` 木料 `paper` 信件 `reed` 芦根、甘草、谷穗 `sack` 盐袋、粮袋 `peach` 桃花 `bamboo` 青竹，另有 `map` 探路、`hunt` 打怪、`dg` 副本、`skull`。别的名字画不出来。
