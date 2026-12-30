@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`f24f7957`](https://github.com/sd1001902-cell/sd1001902/commit/f24f79578250b9382214b1223c285a3ebfecb92c)。05 入口最近改动 [`f24f7957`](https://github.com/sd1001902-cell/sd1001902/commit/f24f79578250b9382214b1223c285a3ebfecb92c)，文件哈希 `79477efe762a097860a2ef46eb285aa93a281bf7`。
+最近游戏提交 2026-12-30 · [`13c9241c`](https://github.com/sd1001902-cell/sd1001902/commit/13c9241c89175ae7e3be446a3ff90fcff0a6d142)。05 入口最近改动 [`13c9241c`](https://github.com/sd1001902-cell/sd1001902/commit/13c9241c89175ae7e3be446a3ff90fcff0a6d142)，文件哈希 `69c5e64f0b65c48a87d1738c0747e227c7f17d66`。
 
 05 源码共 665 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 2](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 30](../../kaihuang-demo/party05/src/economy/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 53](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 36](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 双城接入模拟拍卖、五选二副职和材料包。新增尸体领取与补领，复用首领分装和限时结算。场景装饰与 179 处采集点兼容旧档。
+本次设计记录 · 战斗中可查看掉落，按角色保存自动拾取偏好，保留旧档默认行为和首领分装。分类背包独立开发，专项组主动反馈。
 <!-- /kh:auto -->
 
 ## 市集与生产 · 后续决定
