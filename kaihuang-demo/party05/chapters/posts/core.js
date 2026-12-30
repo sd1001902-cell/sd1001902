@@ -107,20 +107,25 @@ const KhPosts=(()=>{
   function focus(chap,ch,id){const v=view(chap,ch),j=v.jobs.find(j=>j.id===id&&!j.ok);if(!j)return false;state(chap,ch).at=id;return true}
   /* —— 窗口 —— host 由各章给：
      {chap, go() 带去当前目标, save(), stop() 停下寻路, award?({xp,gold,item,pot,source}) 自己结算就给这个, after?() 关窗后刷新界面} */
-  const JOB_ART={kill:j=>'data-mob="'+j.mobs[0]+'"',boss:j=>'data-mob="'+j.mob+'"',pick:j=>'data-ui="'+(j.icon||'leaf')+'"',look:()=>'data-ui="map"',dungeon:()=>'data-ui="dg"'};
-  const jobRow=j=>'<li class="kpJob'+(j.ok?' ok':'')+'">'+cvs(JOB_ART[j.k](j),34)+'<b>'+esc(j.t)+'</b><i>'+(j.ok?'✓':j.need>1?j.have+' / '+j.need:'')+'</i></li>';
+  const face=id=>MOB[id]?'data-mob="'+id+'"':'data-ui="skull"';
+  const JOB_ART={kill:j=>face(j.mobs[0]),boss:j=>face(j.mob),pick:j=>'data-ui="'+(j.icon||'herb')+'"',look:()=>'data-ui="map"',dungeon:()=>'data-ui="dg"'};
+  const jobRow=j=>'<li class="kpJob'+(j.ok?' ok':'')+(j.k==='boss'?' elite':'')+'"><span class="kpFace">'+cvs(JOB_ART[j.k](j),36)+'</span><b>'+esc(j.t)+'</b>'+
+    (j.ok?'<i class="kpTick" aria-label="做完了"></i>':'<i>'+(j.need>1?'<em>'+j.have+'</em> / '+j.need:'')+'</i>')+'</li>';
   function prizeHTML(r){
-    const a=[];
-    if(r.xp)a.push('经验 +'+num(r.xp));
-    if(r.gold)a.push('金币 +'+r.gold);
-    if(r.pot)a.push('药水 +'+r.pot);
-    return '<p class="kpPrize">'+(r.item?cvs('data-it="'+r.item+'"',30)+'<b>'+esc(ITEM[r.item].n)+'</b>':'')+'<span>'+a.join('　')+'</span></p>'
+    const it=r.item&&ITEM[r.item],a=[];
+    if(r.xp)a.push('<li>'+cvs('data-ui="xp"',22)+'<small>经验</small><b>'+num(r.xp)+'</b></li>');
+    if(r.gold)a.push('<li>'+cvs('data-ui="gold"',22)+'<small>金币</small><b>'+r.gold+'</b></li>');
+    if(r.pot)a.push('<li>'+cvs('data-ui="pot"',22)+'<small>药水</small><b>'+r.pot+'</b></li>');
+    return '<div class="kpPrize">'+(it?'<div class="kpItem q'+it.q+'">'+cvs('data-it="'+r.item+'"',40)+'<span><b class="q'+it.q+'">'+esc(khLegendView(it,CH).n)+'</b><small>'+SLOT_N[it.slot]+'</small></span></div>':'')+
+      (a.length?'<ul class="kpGain">'+a.join('')+'</ul>':'')+'</div>'
   }
   const npcLook=n=>n.cls+'|'+n.race+'|'+(FAC.star.races.includes(n.race)?'star':'seal');
+  const SEAL={turnin:'交差',leave:'启程'};
   function show(v,html,btns){
     const n=v.post.npc;
     PAUSED=true;
-    KhPlate.page(n.title?n.name+' · '+n.title:n.name,{bg:v.post.bg||'forge',look:npcLook(n),seal:v.phase==='turnin'?'交差':'任务',cap:v.post.name},html,btns,'kpPage');
+    KhPlate.page(n.title?n.name+' · '+n.title:n.name,{bg:v.post.bg||'camp',look:npcLook(n),seal:SEAL[v.phase]||'任务',cap:v.post.name},html,btns,'kpPage kp-'+v.phase);
+    KhPosts.dress($('#pbody'),v.chap,v.post);
     khKeepRolling(btns.close)
   }
   function shut(host,then){uiShow('');PAUSED=false;ACC=0;LAST=performance.now();host.after?.();then?.()}
@@ -157,18 +162,38 @@ const KhPosts=(()=>{
     }
     return true
   }
+  // 一张带实景的路牌：下一站是哪、找谁。本章走完就指下一章。
+  function roadSign(chap,x){
+    if(x.phase!=='end'){
+      const p=x.post,n=p.npc;
+      return '<div'+KhPosts.backdrop(chap,p,'kpNext')+'>'+cvs('data-look="'+npcLook(n)+'" data-bust="1"',74)+'<span><small>下一站</small><b>'+esc(p.name)+'</b><i>找'+esc(n.name)+(n.title?' · '+esc(n.title):'')+'</i></span></div>'
+    }
+    const to=KhPosts.CHAPS[KhPosts.CHAPS.indexOf(chap)+1],q=to&&BOOK[to]?.posts,p=(Array.isArray(q)?q:q?.seal)?.[0];
+    return '<div'+KhPosts.backdrop(p?to:chap,p||{id:'end',bg:'gate'},'kpNext')+'>'+cvs('data-ui="map"',54)+'<span><small>'+esc(x.n)+'走完了</small><b>'+esc(x.end?.t||'去更远的地方')+'</b>'+(x.end?.s?'<i>'+esc(x.end.s)+'</i>':'')+'</span></div>'
+  }
   // 一个据点做完，指下一站。
   function leave(host,v,x){
     const close=()=>shut(host),end=x.phase==='end';
     const b=[{t:end?'知道了':'出发',big:true,fn:()=>shut(host,()=>{if(!end)host.go?.()})}];b.close=close;
-    show({...v,phase:'offer'},'<p class="kpSay">'+esc(v.post.next||'这边没事了。')+'</p>'+(end?'':'<p class="kpNext">下一站　<b>'+esc(x.post.name)+'</b>　找 '+esc(x.post.npc.name)+'</p>'),b)
+    show({...v,phase:'leave'},'<p class="kpSay">'+esc(v.post.next||'这边没事了。')+'</p>'+roadSign(host.chap,x),b)
   }
-  /* —— 任务页 —— 菜单里的「任务」。各章把它塞进自己的任务页：html=KhPosts.pageHTML(章,CH)，画好后 KhPosts.bindPage(el,host,关菜单的函数)。 */
+  /* —— 任务页 —— 菜单里的「任务」。各章把它塞进自己的任务页：html=KhPosts.pageHTML(章,CH)，画好后 KhPosts.bindPage(el,host,关菜单的函数)。
+     上半是行军图：本章据点按先后连成一条路，走过的盖勾，正在的亮着，没到的淡着。下半是这一轮的事和奖励。 */
+  function roadMap(chap,v,s,list){
+    const n=list.length,end=v.phase==='end',B=BOOK[chap],at=end?n:s.i,X=i=>(i+.5)/n*100,Y=i=>i%2?40:63;
+    // 路是一条弯弯的线，走过的那段描实
+    const line=k=>{let d='M'+X(0)+' '+Y(0);for(let i=1;i<=k;i++){const m=(X(i-1)+X(i))/2;d+='C'+m+' '+Y(i-1)+' '+m+' '+Y(i)+' '+X(i)+' '+Y(i)}return d};
+    const spots=list.map((p,i)=>'<li class="'+(i<at?'done':i===at?'on':'')+'" style="left:'+X(i)+'%;top:'+Y(i)+'%"><span'+KhPosts.backdrop(chap,p,'kpSpot')+'></span><b>'+esc(p.name)+'</b><i>'+Math.floor(p.lv[0])+'–'+Math.floor(p.lv[1])+' 级</i></li>').join('');
+    return '<header class="kpMap" style="background-image:url('+KhPosts.chart(chap)+')"><h3>'+esc(B.n)+'<small>'+B.from+'–'+B.to+' 级</small></h3>'+
+      (n?'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="'+line(n-1)+'"/>'+(at>0?'<path class="went" d="'+line(Math.min(at,n-1))+'"/>':'')+'</svg><ol class="kpRoad">'+spots+'</ol>':'')+'</header>'
+  }
   function pageHTML(chap,ch){
-    const v=view(chap,ch),s=state(chap,ch),list=chain(chap,ch);
-    return '<div class="kpBook"><ol class="kpRoad">'+list.map((p,i)=>'<li class="'+(i<s.i||v.phase==='end'?'done':i===s.i?'on':'')+'"><b>'+esc(p.name)+'</b><i>'+p.lv.join('–')+' 级</i></li>').join('')+'</ol>'+
-      (v.phase==='end'?'<p class="kpSay">'+esc(v.end?.t||'')+'</p>':'<ul class="kpJobs">'+v.jobs.map(jobRow).join('')+'</ul>'+prizeHTML(prize(v,ch)))+
-      '<button class="btn" data-kp="go">'+(v.phase==='offer'||v.phase==='turnin'?'去找'+esc(v.post.npc.name):v.phase==='work'?'带我去':'世界地图')+'</button></div>'
+    const v=view(chap,ch),s=state(chap,ch),list=chain(chap,ch),n=v.post?.npc,meet=v.phase==='offer'||v.phase==='turnin';
+    const btn='<button class="ktRed kpGo" data-kp="go">'+(meet?'去找'+esc(n.name):v.phase==='work'?'带我去':'世界地图')+'</button>';
+    return '<div class="kpBook ktFrame">'+roadMap(chap,v,s,list)+'<section class="kpNow ktLeaf">'+
+      (v.phase==='end'?'<div class="kpOver">'+cvs('data-ui="map"',44)+'<span><b>'+esc(v.end?.t||v.n+'的据点走完了')+'</b>'+(v.end?.s?'<small>'+esc(v.end.s)+'</small>':'')+'</span></div>'+btn:
+        '<div class="kpTodo"><h4>'+cvs('data-look="'+npcLook(n)+'" data-bust="1"',34)+'<span>'+esc(v.post.name)+'<small>'+esc(n.name)+(v.phase==='turnin'?' · 做完了，回去交':v.phase==='offer'?' · 有事找你':'')+'</small></span></h4><ul class="kpJobs">'+v.jobs.map(jobRow).join('')+'</ul></div>'+
+        '<div class="kpPay">'+prizeHTML(prize(v,ch))+btn+'</div>')+'</section></div>'
   }
   function bindPage(el,host,shutMenu){
     const b=el.querySelector('[data-kp="go"]');if(b)b.onclick=()=>{sfx('click');shutMenu?.();host.go?.()}

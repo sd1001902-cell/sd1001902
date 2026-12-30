@@ -9,4 +9,5 @@ src/art/beasts/*.webp binary -eol
 src/art/lands/**/*.webp binary -eol
 *.cjs text eol=lf
 maps/*.webp binary -eol
+art/posts/*.webp binary -eol
 ver.txt text eol=lf
