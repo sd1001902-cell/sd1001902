@@ -3,7 +3,7 @@
 KhPosts.define('zhuolu',(()=>{
   // 一窝怪都在同一个地点号里，写短一点
   const at=(id,...list)=>list.map(p=>[id,...p]);
-  return {n:'涿鹿之野',from:30,to:40,k:1.14,end:{t:'满级了，去打团本',s:'回主城找集合石组队'},posts:[
+  return {n:'涿鹿之野',from:30,to:40,k:1.16,end:{t:'满级了，去打团本',s:'回主城找集合石组队'},posts:[
     {id:'zhushui',name:'逐水营',zone:'zhuolu',lv:[30,32.5],npc:{name:'阿岚',title:'牧人',cls:'hunter',race:'elf',at:['g02',262,171]},bg:'camp',
      next:'营里没事了。顺着大路往东南走，到饮马滩找阿骆。',
      waves:[
@@ -104,8 +104,8 @@ KhPosts.define('zhuolu',(()=>{
      waves:[
       {say:'北极天柜就在这道门里，流波海墟在东边望海崖。进门就能凑齐五人，各打通一趟就满级。',done:'两座都打穿了！这枚虎符，是整片草原送你的。',
        jobs:[
-        {id:'duanji1',k:'dungeon',dg:'tiangui',n:1,t:'打通北极天柜',at:['g16',432,208],lv:38,x:36},
-        {id:'duanji2',k:'dungeon',dg:'liubo',n:1,t:'打通流波海墟',at:['g12',432,208],lv:38,x:36}],
+        {id:'duanji1',k:'dungeon',dg:'tiangui',n:1,t:'打通北极天柜',at:['g16',432,208],lv:38,x:20},
+        {id:'duanji2',k:'dungeon',dg:'liubo',n:1,t:'打通流波海墟',at:['g12',432,208],lv:38,x:20}],
        gift:{gold:400,gear:'trinket',t:19}}]}
   ]}
 })());
