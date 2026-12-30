@@ -1,5 +1,5 @@
 {
-"title": "全面测试 raidmap-q5,level1-s1",
+"title": "全面测试 field2-6a,text-c1",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,96 +8,117 @@
 },
 "tasks": [
 {
-"name": "raidmap-q5__df_youdu",
+"name": "field2-6a__still",
 "kind": "py",
-"file": "raidmap-q5/diff.py",
-"args": [
-"youdu"
-],
-"sec": 130,
+"file": "field2-6a/still.py",
+"args": [],
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-q5"
+"KH_JOB": "field2-6a"
 }
 },
 {
-"name": "raidmap-q5__df_tianqing",
+"name": "field2-6a__fw_mage",
 "kind": "py",
-"file": "raidmap-q5/diff.py",
+"file": "field2-6a/fw.py",
 "args": [
-"tianqing"
+"mage"
 ],
-"sec": 130,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-q5"
+"KH_JOB": "field2-6a"
 }
 },
 {
-"name": "raidmap-q5__df_night",
+"name": "field2-6a__fw_warrior",
 "kind": "py",
-"file": "raidmap-q5/diff.py",
+"file": "field2-6a/fw.py",
 "args": [
-"night"
+"warrior"
 ],
-"sec": 130,
+"sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "raidmap-q5"
+"KH_JOB": "field2-6a"
 }
 },
 {
+"name": "field2-6a__fw_hunter",
 "kind": "py",
-"file": "level1-s1/p2.py",
-"name": "level1-s1__town_seal",
+"file": "field2-6a/fw.py",
 "args": [
-"seal",
-"hunter",
-"0",
-"B",
-"town",
-"1"
+"hunter"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "field2-6a"
+}
+},
+{
+"name": "text-c1__coll",
+"kind": "py",
+"file": "text-c1/tx.py",
+"args": [
+"coll",
+"844",
+"390",
+"2"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-s1"
+"KH_JOB": "text-c1"
 }
 },
 {
+"name": "text-c1__mount",
 "kind": "py",
-"file": "level1-s1/p2.py",
-"name": "level1-s1__waste1_seal",
+"file": "text-c1/tx.py",
 "args": [
-"seal",
-"hunter",
-"0",
-"B",
-"waste1",
-"1"
+"mount,market,gift,dress,vanity",
+"844",
+"390",
+"2"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-s1"
+"KH_JOB": "text-c1"
 }
 },
 {
+"name": "text-c1__stone",
 "kind": "py",
-"file": "level1-s1/p2.py",
-"name": "level1-s1__folk_star",
+"file": "text-c1/tx.py",
 "args": [
-"star",
-"mage",
-"0",
-"A",
-"folk",
-"1"
+"stone",
+"844",
+"390",
+"2"
 ],
 "sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "level1-s1"
+"KH_JOB": "text-c1"
+}
+},
+{
+"name": "text-c1__dg",
+"kind": "py",
+"file": "text-c1/tx.py",
+"args": [
+"dungeon,arena,battle,world,region",
+"844",
+"390",
+"2"
+],
+"sec": 200,
+"ver": "n",
+"env": {
+"KH_JOB": "text-c1"
 }
 }
 ]
