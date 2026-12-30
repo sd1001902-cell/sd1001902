@@ -179,7 +179,9 @@ const Posts=(()=>{
       if(!g.auto)return void(run=false);
       if(p.hp<p.hpMax*.85)return;
       const e=nearest(targets(j),p);
-      if(e&&gap(e,p)<(j.k==='boss'?430:560)){if(j.k==='boss'||e.lv>p.lv+2)p.pick=e.id;return}      // 自动战斗自己不碰精英和高出两级的
+      // 人卡在石角里就别等怪过来，走 go() 脱困。
+      const caught=e&&!QGeo.landing(p.x,p.y)&&!QGeo.path(p.x,p.y,e.x,e.y).length;
+      if(e&&!caught&&gap(e,p)<(j.k==='boss'?430:560)){if(j.k==='boss'||e.lv>p.lv+2)p.pick=e.id;return}      // 自动战斗自己不碰精英和高出两级的
     }else if(j.k==='dungeon')return void(run=false);
     go()
   }
