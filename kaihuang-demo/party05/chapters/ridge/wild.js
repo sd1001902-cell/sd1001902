@@ -306,6 +306,8 @@ const QWild=(()=>{
     stock(g);
   }
  function label(c,u,x,y){
+   // 化身任务的怪成片站着，名字会叠成一团，只写选中的那只和精英
+   if(u.wildPoint?.mood&&!u.elite&&u.id!==G.player.target)return;
    c.save();const prey=u.postJob||Posts.hunt()?.includes(u.mob);
    khFoeName(c,u.name+'  '+u.lv,x,y,(prey?'700 11.5px ':'600 10.7px ')+FONT,prey?'#ffd766':u.wildPoint.passive?'#ffefb2':'#ffb1a2',2.8,'rgba(0,0,0,.85)');c.restore()
  }

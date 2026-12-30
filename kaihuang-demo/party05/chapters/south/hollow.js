@@ -28,7 +28,7 @@ const Hollow=(()=>{
        })])
      }catch{}finally{op.close();d.loadingHollow=false}
      if(!valid())return false;
-     if(!ok){d.toast('井下行程已取消，稍后可重试');return false}
+     if(!ok){d.wellWait=d.t+20;d.toast('井下行程已取消，稍后可重试');return false}
    }
    if(!valid()||!safe(d))return false;
    if(!d.headless&&!saveGame()){d.toast('无法保存当前位置，稍后重试');return false}
@@ -41,10 +41,25 @@ const Hollow=(()=>{
  }
  function entry(d,list){
    if(!unlocked(d.ch)||!safe(d)||!near(d,rim(),27))return;
-   list.push({id:'descend',label:'沿井壁下去',act:()=>arrive(d,()=>{
+   list.push({id:'descend',label:'沿井壁下去',act:()=>descend(d)})
+ }
+ // carry：跟着任务走的，换图后接着去下一处。
+ function descend(d,carry){
+   return arrive(d,()=>{
      if(d.zone!=='waste'||!unlocked(d.ch)||!near(d,rim()))return false;
-     d.change('hollow','well');return true
-   })})
+     d.change('hollow','well');if(carry)d.quest.go();return true
+   })
+ }
+ function ascend(d,carry){
+   if(d.zone!=='hollow'||!safe(d)||!near(d,points().well,34))return false;
+   if(!d.headless&&!saveGame()){d.toast('无法保存进度，请稍后再试');return false}
+   d.stop();d.change('waste',rim());if(carry)d.quest.go();return true
+ }
+ // 井下倒了，在离得最近的一处地标起来，不落在怪身边。
+ function shelter(d){
+   const g=d.nativeGame,foes=g.units.filter(u=>u.team===1&&u.alive).map(u=>u.pineActor);
+   const at=Object.values(points()).filter(a=>foes.every(f=>dDist(a,f)>45)).sort((a,b)=>dDist(a,d.p)-dDist(b,d.p))[0]||points().well;
+   g.camp=[at.x*d.K,at.y*d.KY-70]
  }
  /* 井下自己的两件小事。做完当场结算，不用回地面交，也不影响据点任务。 */
  const GOALS=[
@@ -74,20 +89,27 @@ const Hollow=(()=>{
    let pick='',follow=null,prior='';
    const open=()=>GOALS.filter(q=>!paid(d,q));
    const active=()=>open().find(q=>q.id===pick)||open()[0];
+   // 据点任务要在井下做时，任务栏、箭头和带路都归它。两件小事从任务页点名才去。
+   const main=()=>base.below(),aside=()=>d.aside&&open().some(q=>q.id===pick);
    // 井下只记井下的事。点哪一行就去做哪一件，都做完了就带路回井口。
    function info(){
      const q=active();
      if(d.voyage)return {zone:'hollow',title:'灯船 · '+points()[d.voyage.end].n,hint:'沿星河航行，可直接靠岸'};
+     if(main()&&!aside())return base.info();
      return q?errand(d,q):{id:'well',zone:'hollow',title:'回荒原',desc:'沿井梯上去',at:'well'}
    }
-   function lines(){
+   function lines(walking){
      const q=active(),t=info();
      if(d.voyage)return [{txt:t.title,id:'head',head:1}];
+     if(main())return base.lines(walking);
      return [{txt:(d.trip?'赶路 · ':'')+'倒悬星河',id:'head',head:1},...(q?[{txt:q.title,id:q.id,on:true},{txt:t.desc,id:q.id,dim:1}]:[{txt:'沿井梯回荒原',id:'well'}])]
    }
    function go(id){
-     if(GOALS.some(q=>q.id===id))pick=id;
-     const t=info();if(t.at)d.walk('hollow',t.at);
+     const small=GOALS.some(q=>q.id===id);
+     if(small)pick=id;
+     if(main()&&!small)return base.go(id);
+     d.aside=small;
+     const t=info();if(t.at&&d.walk('hollow',t.at)&&d.trip&&small)d.trip.goal={id};
      return true
    }
    function settle(){
@@ -98,11 +120,12 @@ const Hollow=(()=>{
      }
    }
    function enter(){
-     d.rope=0;d.hollowEcho=0;
-     follow=null;
-     if(!h.seen){h.seen=1;bubble(d,'那颗星碎了……是一只从井口放下来的木桶！')}
+     d.rope=0;d.hollowEcho=0;d.aside=false;
+     follow=null;base.enter();
+     if(!h.seen){h.seen=1;if(!main())bubble(d,'那颗星碎了……是一只从井口放下来的木桶！')}
    }
    function tick(dt){
+     base.tick(dt);
      if(!d.fight.info().battle)settle();
      for(const [k,a] of Object.entries(points())){
        if(!near(d,a,32))continue;
@@ -131,9 +154,16 @@ const Hollow=(()=>{
        if(k===1||!follow.moving)follow.trail.shift()
      }
    }
+   // 任务里打倒的也算进井下见闻，两件小事接得上。
+   function kill(a){
+     if(!a.job)return;
+     const bit={hollow_fox:1,hollow_shell:2}[a.mob];
+     if(bit)h.hunts=(h.hunts|0)|bit;else if(a.mob==='hollow_guard')h.boss=1;
+     base.kill(a)
+   }
    return {...base,enter,tick,info,lines,go,active,
      goals:()=>GOALS.map(q=>({id:q.id,title:q.title,done:paid(d,q),desc:paid(d,q)?'已完成':errand(d,q).desc})),
-     actions:()=>[],tap:()=>false,kill(){},revived(){},prey:()=>null,holding:()=>false,quarry:()=>'',packs:()=>[],refuge:()=>false,sites:()=>[],
+     actions:()=>[],tap:()=>false,kill,revived(){if(main())base.revived()},holding:()=>main()&&base.holding(),packs:()=>[],refuge:()=>false,sites:()=>[],
      residents:()=>[],residentsAt:()=>[],animals:()=>[],draw:c=>HollowScene.details(c,d,follow)}
  }
  function bind(d){
@@ -198,12 +228,13 @@ const Hollow=(()=>{
      }})
    }
    const mark=(key,body)=>{h[key]=1;bubble(d,body);d.save()};
-   if(near(d,p.well,34)){
-     add('ascend','沿井梯返回荒原',()=>{
-       if(!d.headless&&!saveGame())return d.toast('无法保存进度，请稍后再试');
-       d.change('waste',rim())
-     });
-     add('echo','轻碰石碗',()=>{d.hollowEcho=d.t+3;bubble(d,'一长一短。石碗边的灯獭也举起了灯。')})
+   // 主线在井下时，大按键先给主线：开打、上去。赶路和全自动时，路过的小事不弹键。
+   const hit=d.quest.strike?.(),main=d.quest.below?.(),home=main&&d.quest.target().kind==='ascend';
+   if(hit)return [hit];
+   if(main&&(d.trip||d.nativeGame.auto))return [];
+   if(near(d,p.well,34)&&(!main||home||d.t-d.since>6)){
+     add('ascend',main?'沿井梯上去':'沿井梯返回荒原',()=>ascend(d));
+     if(!main)add('echo','轻碰石碗',()=>{d.hollowEcho=d.t+3;bubble(d,'一长一短。石碗边的灯獭也举起了灯。')})
    }
    if(near(d,p.bones,35)||near(d,winch,30)){
      if(!h.bridge)add('bridge','放平骨桥',()=>{
@@ -249,5 +280,5 @@ const Hollow=(()=>{
    }
    return false
  }
- return {unlocked,rim,winch,entry,bind,resume,actions,boatAt,sailTick,tap}
+ return {unlocked,rim,winch,entry,descend,ascend,shelter,bind,resume,actions,boatAt,sailTick,tap}
 })();

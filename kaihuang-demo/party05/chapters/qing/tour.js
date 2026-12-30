@@ -248,7 +248,8 @@ const QL=(()=>{
  function down(g){
    const q=g.ql;
    cancel();q.pick=null;
-   if(!q.sub){q.safe=QPosts.refuge();if(g.auto&&q.view?.phase==='work')q.chase=q.next=true}
+   if(!q.sub)q.safe=QPosts.refuge();
+   if(g.auto&&q.view?.phase==='work')q.chase=q.next=true;
    g.camp=[q.safe.x,q.safe.y-70]
  }
  function begin(g){

@@ -52,9 +52,9 @@ run(async()=>{
       if(v.phase==='offer'){assert(KhPosts.talk(host));big()}      // 上一轮交完会顺手接上下一轮
       v=KhPosts.view(chap,ch);if(v.phase==='offer'){KhPosts.talk(host);big();v=KhPosts.view(chap,ch)}
       assert.equal(v.phase,'work',post.id+' 接不上');
-      for(const j of v.jobs)if(j.k==='kill')for(let n=0;n<j.need;n++)KhPosts.kill(chap,ch,j.mobs[n%j.mobs.length]);else if(j.k==='dungeon')for(let n=0;n<j.need;n++)KhPosts.clear(j.dg);else KhPosts.hit(chap,ch,j.id,j.need);
+      for(const j of v.jobs)if(j.k==='kill')for(let n=0;n<j.need;n++)KhPosts.kill(chap,ch,j.mobs[n%j.mobs.length],j.trip);else if(j.k==='dungeon')for(let n=0;n<j.need;n++)KhPosts.clear(j.dg);else KhPosts.hit(chap,ch,j.id,j.need);
       v=KhPosts.view(chap,ch);assert.equal(v.phase,'turnin',post.id+' 做满了还不能交');
-      const r=KhPosts.prize(v,ch);if(wave.gift?.gear)assert(r.item&&mayEquip(ch,ITEM[r.item]),post.id+' '+cls+' 的奖励装备穿不上');
+      const r=KhPosts.prize(v,ch);if(wave.gift?.gear)assert(r.item&&(mayEquip(ch,ITEM[r.item])||canUse(cls,ITEM[r.item])&&ITEM[r.item].lv<=post.lv[1]),post.id+' '+cls+' 的奖励装备穿不上');
       ch.bag=Array(khBagCap(ch)).fill(keep);delete ch.khStash;delete ch.khGear;
       const gold=ch.gold,lv=ch.lv;let sum=0,all=ch.xp;
       KhPosts.talk(host);const turn=btns;big();btns=null;

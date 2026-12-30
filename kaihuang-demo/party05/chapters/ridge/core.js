@@ -153,14 +153,14 @@ const QL=(()=>{
    }
  }
 
- // post：{lv 等级, boss 精英任务, hurt 名册里给这一窝的出手轻重，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
+ // post：{lv 等级, boss 精英任务, hurt、hp 名册里给这一窝的出手轻重和血的厚薄，1 是原样}。普通怪当精英用时，血厚三倍、手重两成。
  function enemy(id,mtype,pt,post={}){
    if(!MOB[mtype]){console.warn('No wild entry',mtype);mtype='wolf'}
    const j=post.boss,up=j&&!MOB[mtype].elite;
    // 任务里的怪按名册。沿途的按地点等级，最多比玩家高一级，不低于本章起始等级。
    const lv=post.lv||Math.max(id[0]==='s'?20:30,Math.min(QPts[id].lv,CH.lv+1));
    // 野外独立刷新。死亡清理会改变单位数，按长度分组会误拉其他据点的精英。
-   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:up?3:1,dmgK:FIELD_DMG*(up?1.2:1)*(post.hurt||1)});
+   const e=mkMob(G,mtype,lv,pt.x,pt.y,{spawnI:-1,pack:-1,hpK:(up?3:1)*(post.hp||1),dmgK:FIELD_DMG*(up?1.2:1)*(post.hurt||1)});
    e.zoneId=id;e.mtype=mtype;if(j){e.elite=1;e.name=j.name||e.name}
    e.face=pt.x>QPts[id].x?PI:0;e.aggro=Math.min(e.aggro,88);return e
  }
@@ -229,7 +229,7 @@ const QL=(()=>{
    if(u.dash&&(Math.hypot(u.x-p.x,u.y-p.y)>3||sweep&&!QGeo.clear(x,y,u.x,u.y)))u.dash=null;
    u.x=p.x;u.y=p.y
  }
- function idle(g,e){if(QWild.idle(g,e))return true;
+ function idle(g,e){if(Beast.mind(g,e)||QWild.idle(g,e))return true;
    
    const d=near(e,g.player);
    if(!e.combat&&!e.reset){
@@ -378,6 +378,7 @@ const QL=(()=>{
   HUD.xp={fr:CH.lv>=40?1:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=hasDot();
   HUD.mark=a?[a.x,a.y]:null;
   HUD.track=KhPosts.lines(Posts.chap(),CH,q.road&&q.then?'赶路':'');
+  const f=Beast.asks();if(f)HUD.track.push({txt:'化身'+Beast.forms[f].name+'打倒的才算',id:'shape',dim:1});
  }
  function status(){
    if(!current())return;
@@ -385,6 +386,7 @@ const QL=(()=>{
    hud();HUD.ctxOn=null;if(Flight.active||!G.player.alive)return;
    const p=G.player,q=current(),v=Posts.view();
    const ctx=(s,fn)=>{HUD.ctxOn={s,fn:()=>{Posts.halt();fn()}}};
+   const f=Beast.asks();if(f)return ctx('化身'+Beast.forms[f].name,Beast.answer);
    const talk=Posts.near(),gate=QFerry.gates[q.id]&&near(p,QPts[q.id])<162&&!locked();
    if(talk&&!locked()&&!(gate&&v.phase==='work'))return ctx('和'+v.post.npc.name+'说话',Posts.talk);
    if(gate)return ctx('进入'+DUNGEON[QFerry.gates[q.id]].n,QFerry.enter);

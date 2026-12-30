@@ -1,4 +1,4 @@
-// 潜水：六片水下，各有一只首领和一件旧物，旧街里还有一只精英。去不去都行，不进任务栏，也不挡升级。
+// 潜水：六片水下，各有一只首领和一件旧物，旧街里还有一只精英。据点最后一轮会带人下来，平时也随时能自己下来玩。
 // 每样头一回给一份小礼。打没打过、捡没捡过记在 ch.qlV1.extras。
 const QDive=(()=>{
  const s=()=>QL.state,near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -43,12 +43,15 @@ const QDive=(()=>{
  function challenge(f){
   ask(f.n,{view:1,cap:QDeep.names[f.room],seal:'首领'},f.tip+(has(f.book)?'':'头一回打赢有金币、药水和经验。'),'开打',()=>QTide.start(G,f.key))
  }
+ const find=i=>treat('find'+i,11+i*2,'找到'+relics[i]);
+ const foe=key=>foes.find(f=>f.key===key);
  const lampReady=()=>!has('lamp')&&relics.every((_,i)=>has('find'+i)),lampAt=()=>QL.smooth('village',391,262);
  // 站到跟前时给的按键。[字, 做什么]
  function button(p){
   if(G.ql.sub){
+   const own=QPosts.deepKey(p);if(own)return own;
    const i=room();
-   if(!has('find'+i)&&near(p,relicAt(i))<80)return ['捡起'+relics[i],()=>treat('find'+i,11+i*2,'找到'+relics[i])];
+   if(!has('find'+i)&&near(p,relicAt(i))<80)return ['捡起'+relics[i],()=>find(i)];
    const f=foes.find(f=>f.room===i&&near(p,f.pt())<85);
    if(f)return [(has(f.book)?'再战 ':'挑战 ')+f.n,()=>challenge(f)];
    return ['浮出 · '+wells[i],rise]
@@ -59,7 +62,9 @@ const QDive=(()=>{
  }
  function dive(i){
   if(QL.locked())return toast('脱离战斗后才能潜水');
-  QL.cancel();QL.save();return QL.jump('sub',QDeep.point(i,-210,62))
+  const first=!Object.keys(s().depths).length;
+  QL.cancel();QL.save();
+  return QL.jump('sub',QDeep.point(i,-210,62)).then(ok=>{if(ok&&first)toast('水里照样走、照样打，不用换气');return ok})
  }
  function well(i){
   if(s().depths[i]&&(G.ql.sub||near(G.player,door(i))>105))return dive(i);
@@ -116,5 +121,5 @@ const QDive=(()=>{
   const f=foes.filter(f=>f.room===i),beat=f.filter(f=>has(f.book)).length;
   return '首领 '+beat+' / '+f.length+'　旧物 '+(has('find'+i)?'已找到':'未找到')
  };
- return {doors,wells,room,button,dive,well,rise,withdraw,won,floor,show,note,ask}
+ return {relics,doors,door,relicAt,has,find,foe,wells,room,button,dive,well,rise,withdraw,won,floor,show,note,ask}
 })();

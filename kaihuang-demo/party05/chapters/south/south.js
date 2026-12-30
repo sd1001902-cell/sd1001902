@@ -97,6 +97,7 @@ KhPosts.attach('south',{
   on:()=>South.active()&&(!Capital.active()||CH.lv<10),
   go:id=>South.quest()?.go(id),
   near:()=>!!South.quest()?.near(),
+  trip:j=>j.trip==='well'&&South.field()?.zone==='hollow',
   talk(){return KhPosts.talk(this)},
   stop(){const d=South.field();d?.stop();d?.fight?.cancel()},
   save:()=>South.field()?.save(),

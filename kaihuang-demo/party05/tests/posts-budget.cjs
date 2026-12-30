@@ -25,7 +25,7 @@ const bad=run((only)=>{
             const key=fac+j.id;if(ids.has(key))errs.push('编号重复 '+j.id);ids.add(key);
             if(!j.t||j.t.length>12)errs.push(j.id+' 任务名要在 12 字以内：'+j.t);
             for(const m of j.k==='kill'?j.mobs:j.k==='boss'?[j.mob]:[])if(!MOB[m])errs.push(j.id+' 没有这种怪 '+m);
-            const n=j.k==='kill'?j.n:j.k==='boss'?1:0;kills+=n;
+            const n=j.trip&&j.k!=='kill'?0:j.k==='kill'?j.n:j.k==='boss'?1:0;kills+=n;      // 水下、井下的首领不给击杀经验，只有任务经验
             // 一只一只加，边打边升级
             for(let i=0;i<n;i++)kx+=fieldKillXp({lv:j.lv||p.lv[0],elite:j.k==='boss'},lvOf(sum+kx+qx)|0);
           }

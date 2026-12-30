@@ -21,7 +21,8 @@ function HollowFight(d,g){
   };
   // 只在转镜后显示守兽。以事件怪身份入场，点选或驻足才触发，寻路和自动选敌不抢先开怪。
   function spawn(id,lv,bit){
-    if(actors.has(id))return;
+    // 任务要打的那只由任务自己放，这里不再摆一只一样的。
+    if(actors.has(id)||d.quest.hunting?.(id))return;
     const a=f.spawnTrial({id,lv,at:sites[id],tag:id});
     if(!a)return;
     a.event=id;

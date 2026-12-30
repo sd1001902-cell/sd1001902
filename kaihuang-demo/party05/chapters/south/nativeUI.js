@@ -116,7 +116,7 @@ function pineUI(g){
     if(g.auto&&g.autoOpt&&g.player.alive){
       const o=g.autoOpt,p=g.player;
       if(g.manual)autoAnchor();
-      const atCamp=len2(p.x-g.camp[0],p.y-g.camp[1])<340;
+      const atCamp=d.zone!=='hollow'&&len2(p.x-g.camp[0],p.y-g.camp[1])<340;
       if(g.manual&&atCamp)o.stay=true;
       if(!atCamp)o.stay=false;
       o.hold=atCamp&&o.stay;
@@ -139,8 +139,12 @@ function pineUI(g){
   }
   function questHTML(){
     const below=d.zone==='hollow';
-    const goals=below?'<div class="pineGoals"><b>倒悬星河</b>'+d.quest.goals().map(q=>'<button class="btn" data-goal="'+q.id+'"'+(q.done?' disabled':'')+'>'+esc(q.title)+'<small>'+esc(q.desc)+'</small></button>').join('')+'</div>':KhPosts.pageHTML(Capital.active()?KhPosts.chapOf(d.ch):'south',d.ch);
+    const main=!below||d.quest.below(),small=below?d.quest.goals():[];
+    // 主线派下井时，任务页归主线，井下两件小事收成底下的小按键。
+    const goals=main?KhPosts.pageHTML(Capital.active()?KhPosts.chapOf(d.ch):'south',d.ch):
+      '<div class="pineGoals"><b>倒悬星河</b>'+small.map(q=>'<button class="btn" data-goal="'+q.id+'"'+(q.done?' disabled':'')+'>'+esc(q.title)+'<small>'+esc(q.desc)+'</small></button>').join('')+'</div>';
     return '<div class="pineQuest scroll">'+goals+'</div><div class="pineLinks"><button class="btn" data-pine="map">地图</button>'+
+      (main?small.filter(q=>!q.done).map(q=>'<button class="btn" data-goal="'+q.id+'">'+esc(q.title)+'</button>').join(''):'')+
       (d.events?.places().length?'<button class="btn" data-pine="wander">路边小事</button>':'')+
       (!below&&!Capital.active()&&Hollow.unlocked(d.ch)?'<button class="btn" data-pine="well">下井 · 倒悬星河</button>':'')+
       (d.friends?'<button class="btn" data-pine="invite">邀请同伴</button>':'')+'</div>'

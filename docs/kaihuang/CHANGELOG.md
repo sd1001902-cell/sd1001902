@@ -1,5 +1,9 @@
 # 开荒 · 山海行｜变更记录
 
+## 2026-12-31 · 水下、云上、井下、滑翔和化身进主线
+
+名册支持 `trip`，`KhPosts.kill` 多一个去处参数，host 多 `trip(任务)`。云上山街接入据点任务，可以开全自动。新增 `tests/posts-ridge-trips.cjs`、`tests/posts-beast.cjs`，`tests/posts-south.cjs` 加 `deep`。
+
 ## 2026-12-31 · 野外骑马真交手才减速，任务怪等级高也照打
 
 新增 `khRideBump`、`KhPosts.hunt`。`soloAI` 与第一章 `solo` 的等级限制放过任务怪，青岚泽 `quarry` 去掉高三级的限制。`tests/level-posts.cjs` 认得副本门没到级的情况。

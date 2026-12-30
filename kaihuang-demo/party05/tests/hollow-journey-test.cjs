@@ -74,6 +74,19 @@ async function suite({fac}){
   for(let i=0;i<6;i++)step();assert(ch.gold>purse&&d.quest.goals().find(q=>q.id==='fishLamp').done,'放回银鱼小船没有结算');
   const paid=[ch.gold,ch.xp,ch.lv].join();visit(pts.bay);visit(pts.port);for(let i=0;i<30;i++)step();
   assert(!actions().some(a=>a.id==='gift'));assert.equal([ch.gold,ch.xp,ch.lv].join(),paid);
+  // 据点主线派下井时：任务栏和箭头归主线，怪重新出现，两件小事仍能从任务页点名去做。
+  const held=JSON.stringify(ch.posts.south),chain=KhPosts.chain('south',ch),I=chain.findIndex(p=>p.id==='arch'),K=chain[I].waves.findIndex(w=>w.jobs.some(j=>j.trip==='well'));
+  Object.assign(h,{hunts:3,boss:1});delete h.starShell;delete h.chart;ch.posts.south={i:I,w:K,on:1,n:{}};
+  visit(pts.well);assert(d.quest.below());assert.deepEqual(d.quest.lines('').map(r=>r.id),['head',...chain[I].waves[K].jobs.map(j=>j.id)]);
+  assert(G.units.some(u=>u.alive&&u.mob==='hollow_fox')&&G.units.some(u=>u.alive&&u.mob==='hollow_shell'),'打过的怪没有重新出现');
+  assert.equal(G.units.filter(u=>u.alive&&u.mob==='hollow_fox').length,1);
+  assert(d.ui.questHTML().includes('data-goal="starShell"')&&d.ui.questHTML().includes('打退拾光玄狐'));
+  d.quest.go('starShell');assert.equal(d.quest.info().id,'starShell');assert.equal(d.quest.lines('')[1].id,'arch6');
+  d.quest.go('arch8');assert.equal(d.quest.info().id,'arch8');d.stop();
+  visit({x:240,y:600});assert(!d.fight.battle());await act('strike');assert(G.units.find(u=>u.mob==='hollow_fox').combat,'点了开打没打起来');
+  ch.posts.south={i:I,w:K,on:1,n:{arch6:1,arch7:1,arch8:1}};visit(pts.well);
+  assert.equal(actions()[0].label,'沿井梯上去');assert.equal(d.quest.info().at,pts.well);
+  ch.posts.south=JSON.parse(held);h.starShell=1;
   visit(pts.well);await act('ascend');
   ch.mounts={horse:true};ch.khSaddle='horse';ch.khMounted=1;ch.lv=10;
   d=locate('waste',Hollow.rim());assert(G.khRide,'地面坐骑丢失');

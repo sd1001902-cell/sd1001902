@@ -108,7 +108,7 @@ const PineField=(()=>{
  }
  function field(g,dt){
    const d=g.pine,p=g.player;
-   if(!p.alive&&!d.waitRevive){d.stop();d.waitRevive=true}
+   if(!p.alive&&!d.waitRevive){d.stop();d.waitRevive=true;if(d.zone==='hollow')Hollow.shelter(d)}
    const ox=d.p.x,oy=d.p.y;
    sync(g);
    d.fight.field(dt);
