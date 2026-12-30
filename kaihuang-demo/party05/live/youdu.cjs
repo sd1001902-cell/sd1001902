@@ -69,8 +69,8 @@ module.exports=function youdu(html){
  // 雪山才使用点地寻路，拖动仍交还摇杆。保留涿鹿和副本原有操作。
  swap('if (best) { I.target','if(!best&&G.ridge&&G.zone.id==="youshan"){Ridge.QL.point(e,p);return}\n  if (best) { I.target');
  swap('count=g.raid?2:3;', 'count=g.raid||g.ridge?.cloud?2:3;');
- swap('let y = bar.y+bar.h+(G.ridge?86:G.ql?50:16);',
-   "let y = bar.y+bar.h+(G.ridge&&G.zone.id==='youshan'?100:G.ridge?86:G.ql?50:16);");
+ swap('let y = bar.y+bar.h+(G.ridge?86:16);',
+   "let y = bar.y+bar.h+(G.ridge&&G.zone.id==='youshan'?100:G.ridge?86:16);");
  swap('list.sort((a, b) => a[0] - b[0]);',
    'if(G.ridge?.cloud)Ridge.QLand.add(list);else if(G.ridge)Summit.life.add(list);\n  list.sort((a, b) => a[0] - b[0]);');
  swap('for (const n of G.npcs) if (vis(n.x, n.y, 120))',

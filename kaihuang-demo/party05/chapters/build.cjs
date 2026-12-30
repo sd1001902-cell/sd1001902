@@ -47,9 +47,12 @@ hook("function botAI(G, u, dt) {","if(G.ql&&QL.follow(G,u))return;");
 
 hook("function mobAI(G, e, dt) {","if(G.ql&&QL.idle(G,e))return;");
 hook('function khCycleMode(){','if(G?.ql)QL.cancel();');
+// 青岚泽：全自动只碰任务要的怪，发任务的人头顶画记号。
+before('if (O) { if (e.fieldBlocked>G.t','if(G.ql&&QPosts.skip(e))continue;');
+before('if (u.mark) { const by','if(G.ql&&u.kpMark)KhPosts.sign(c,X,yy-13,u.kpMark,t,Math.max(.9,Z));');
 hook("function khFrame(now) {","if(G?.ql&&SCREEN==='ql'&&!khRollWindow()){LAST=now;return}");
 once('if (G.kind === \'field\' && u === G.player) G.pdead = 3.5;', "if(G.ql&&u===G.player)QL.down(G);if (G.kind === 'field' && u === G.player) G.pdead = 3.5;");
-once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ridge?86:G.ql?50:16);');
+once('let y = bar.y+bar.h+16;','let y = bar.y+bar.h+(G.ridge?86:16);');
 once('if (o && o.face !== undefined) e.face = o.face; return e;',`if (o && o.face !== undefined) e.face = o.face;
 if(G.ql&&e.abil[0]){
  if(id==='geyu')e.abil[0].t=.95;
@@ -59,7 +62,7 @@ return e;`);
 once("if (u.pet && u.alive) {\nif(!G.crown||!crownPetRoute(G,u,dt))petTick(G,u,dt);","if (u.pet && u.alive) {\nif(!G.crown||!crownPetRoute(G,u,dt))petTick(G,u,dt);if(G.ql){let p=u.pet;if(Math.hypot(p.x-u.x,p.y-u.y)>390){p.x=p.px=u.x;p.y=p.py=u.y}else QL.clip(G,p)}");
 const ferry=read('qing/ferry.js');
 if(ferry.includes('/*QL_FERRY_BEGIN'))Function('src','once','hook',ferry.split('/*QL_FERRY_BEGIN')[1].split('QL_FERRY_END*/')[0])(src,once,hook);
-const qnames=['points','geometry','land','swim','content','depths','layers','tide','wild','story','tour','atlas','panel','ferry'];
+const qnames=['points','geometry','land','swim','content','depths','layers','tide','dive','mates','posts','tour','atlas','panel','ferry'];
 const q=qnames.map(n=>read('qing/'+n+'.js')).join('\n;\n');
 require('./hooks.cjs')({once,after,before});
 before(boot,q+'\n;'+read('journey.js')+'\n;'+read('city-stations.js')+'\n;'+read('capital.js')+'\n;'+read('world.js')+'\n;'+read('region.js'));
@@ -73,10 +76,10 @@ hook('function drawHud(c, G) {','MateCard.speak(c);');
 once('khBannerText(c,G,b,sc); c.globalAlpha = 1','c.save();c.translate(0,MateCard.below(66,6)-66);khBannerText(c,G,b,sc);c.restore();c.globalAlpha = 1');
 once('HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63,','MateCard.below(HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63,13),');
 // 青岚泽没有点地走路，点人和点空地都从这里走。左下角摇杆区里没推开的一下也算点人。
-hook("if(G.ql&&best)QL.cancel();","if(G.ql&&!best&&!left&&MateCard.tap(()=>QStory.meet(p)))return;");
+hook("if(G.ql&&best)QL.cancel();","if(G.ql&&!best&&!left&&(MateCard.tap(()=>QMates.meet(p))||QPosts.touch(p)))return;");
 hook('else startJoy(e.pointerId, p) }','if(G.ql&&!best&&JOY.on&&JOY.id===e.pointerId){const r=PT.get(e.pointerId);if(r)r.folkAt=p}');
 hook('function joyMove(p) {','if(G?.ql){const r=PT.get(JOY.id);if(r?.folkAt&&Math.hypot(p.x-r.folkAt.x,p.y-r.folkAt.y)>JDEAD)r.folkAt=null}');
-hook("if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }","if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live())QStory.meet(r.folkAt);");
+hook("if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }","if(r?.folkAt&&e.type==='pointerup'&&G?.ql&&live()){if(!QMates.meet(r.folkAt))QPosts.touch(r.folkAt)}");
 src=require('./ridge/build.cjs')(src,boot);
 src=require('./retire.cjs')(src);
 // 旧野外地图不可再被构造。保留角色属性、装备与镜头回归所需的无场景测试容器。
