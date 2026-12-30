@@ -391,7 +391,7 @@ function buildNpc(msg) {
   const n = NPC_ON, vend = n.id === 'vendor', qs = vend ? [] : qAt(CH, n.id), seal = CH.fac === 'seal', D = NPC[CH.fac].find(x => x.id === (vend ? 'shop' : n.id));
   let h = '<div class="nport">' + cvs('data-look="' + D.look + '|' + D.race + '|' + CH.fac + '|n:' + D.id + '" data-bust="1" data-glow="1"', 118, 150) + '<b>' + n.n + '</b></div><div class="nqs">';
   if (msg) h += '<div class="nq ok">' + msg + '</div>';
-  if(vend)h+='<div class="khLifeShop">'+[['market','拍卖行'],['gather','生活副职']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
+  if(vend)h+='<div class="khLifeShop">'+[['market','拍卖行'],['gather','采集副职业']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
   for (const { Q, st } of qs) {
     const s = CH.q[Q.id], nd = qNeed(Q);
     h += '<div class="nq">' + qPic(Q, 66, 66) + '<div><h4>' + Q.n + '<em' + (st === 'on' ? '' : ' class="y"') + '>' + (st === 'ready' ? '可以交了' : st === 'avail' ? '新任务' : nd > 1 ? s.n + ' / ' + nd : '进行中') + '</em><span>' + qObj(Q) + '</span></h4><p>' + (st === 'ready' ? '办妥了？好。' : seal ? Q.s : Q.t) + '</p><div class="act">' + rewardHtml(Q) +

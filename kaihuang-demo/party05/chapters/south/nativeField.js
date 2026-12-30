@@ -143,6 +143,8 @@ const PineField=(()=>{
     const d=g.pine;
     if(d.voyage||d.loadingHollow)return;
     if(!g.player.alive||d.handPressed||JOY.on||d.ui?.open())return;
+    // 南境和井下有独立的点地入口，优先拾取与采集。摇杆只在无位移抬手时进入这里。
+    if(khEcoScene.tap(g,pt.x,pt.y))return;
     const x=(CAM.x+(pt.x-LW/2-CAM.sx)/VIEW.z)/d.K;
     const y=(CAM.y+(pt.y-LH/2-CAM.sy)/(VIEW.z*KY))/d.KY;
     if(d.fight.info().battle)return;

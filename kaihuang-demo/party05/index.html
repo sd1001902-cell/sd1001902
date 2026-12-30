@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="da3c1458b93c">
+<meta name="kh-ver" content="09416844ec40">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -206,6 +206,11 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .nport{flex:0 0 118px;display:flex;flex-direction:column;align-items:center;border:1px solid #3a342c;border-radius:3px;background:radial-gradient(ellipse at 50% 60%,#4a4236 0,#1c1a17 75%);overflow:hidden;align-self:flex-start}
 .nport b{align-self:stretch;text-align:center;font:700 13px var(--serif);letter-spacing:1px;color:#f0e4c4;background:rgba(10,9,8,.75);padding:3px 0}
 .nqs{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.khLifeShop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.khLifeShop:empty{display:none}
+.khLifeShop button.btn{height:clamp(36px,10vh,44px);border-color:#a98149;color:#ffe2a2;letter-spacing:2px;font:700 16px var(--serif);background:linear-gradient(110deg,#513922,#2c2018);box-shadow:inset 0 1px #ffe8b224}
+.khLifeShop button[data-kheco="gather"]{color:#bfe8bc;border-color:#709972;background:linear-gradient(110deg,#2f483a,#172a24)}
+.khLifeShop button.btn:active{filter:brightness(1.35)}
 .nq{display:flex;gap:10px;align-items:flex-start;padding:7px 9px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.45);font-size:12px;line-height:1.5}
 .nq>div{flex:1;min-width:0}
 .nq>canvas{flex:0 0 auto;border-radius:2px}
@@ -77924,7 +77929,7 @@ function buildNpc(msg) {
 const n = NPC_ON, vend = n.id === 'vendor', D = NPC[CH.fac].find(x => x.id === (vend ? 'shop' : n.id));
 let h = '<div class="nport">' + cvs('data-look="' + D.look + '|' + D.race + '|' + CH.fac + '|n:' + D.id + '" data-bust="1" data-glow="1"', 118, 150) + '<b>' + n.n + '</b></div><div class="nqs">';
 if (msg) h += '<div class="nq ok">' + msg + '</div>';
-if(vend)h+='<div class="khLifeShop">'+[['market','拍卖行'],['gather','生活副职']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
+if(vend)h+='<div class="khLifeShop">'+[['market','拍卖行'],['gather','采集副职业']].map(([key,title])=>khEco.get(key)?.open?'<button class="btn" data-kheco="'+key+'">'+title+'</button>':'').join('')+'</div>';
 
 if (n.id === 'shop' || D.shop || vend) {
 const junk = CH.bag.filter(x => isJunk(CH,x)), jg = junk.reduce((a, x) => a + ITEM[x].price, 0), room = POT_MAX - CH.pot;
@@ -113050,6 +113055,8 @@ const PineField=(()=>{
     const d=g.pine;
     if(d.voyage||d.loadingHollow)return;
     if(!g.player.alive||d.handPressed||JOY.on||d.ui?.open())return;
+    // 南境和井下有独立的点地入口，优先拾取与采集。摇杆只在无位移抬手时进入这里。
+    if(khEcoScene.tap(g,pt.x,pt.y))return;
     const x=(CAM.x+(pt.x-LW/2-CAM.sx)/VIEW.z)/d.K;
     const y=(CAM.y+(pt.y-LH/2-CAM.sy)/(VIEW.z*KY))/d.KY;
     if(d.fight.info().battle)return;
