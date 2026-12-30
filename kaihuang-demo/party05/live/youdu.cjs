@@ -18,8 +18,10 @@ function cloud(art){
  }
  // 两个场景采用相同坐标系与真实队伍。云上脚点单独落盘，不把分区名写到主线。
  const parts={
+   quest:ridge('sky'),
    storage:[ridge('letters'),part(' const heroNames=', ' const near='),part(' function person(', ' function smooth('),
-     part(' function party(', ' function enemy('),part(' function follow(', ' function down(')].join('\n'),
+     part(' function party(', ' function enemy('),part(' function follow(', ' function down('),
+     part(' function idle(g,e){',' function follow(').replace('function idle(','function roam(')].join('\n'),
    arrival:'owner=CH; const g=setup(at.id,at,field);g.player.face=PI;QLand.frame(g);status();return g',
    transfer:'sync,follow,leave,questHTML,bindQuest,position,',
    exit:"{t:'返回雪山',fn:()=>{resume();cross()}}",
@@ -36,11 +38,16 @@ function cloud(art){
    if(!parts[k])throw Error('未知云上片段 '+k);
    return parts[k]
  });
+ // 主线派来的飞禽和雪山的野怪同一套巡逻、追击和脱战走法，只换成云上的地形。
+ const wild=ridge('wild'),from=wild.indexOf(' // 追击、脱战回窝'),to=wild.indexOf('  return {spawn,begin');
+ if(from<0||to<from)throw Error('复核云上飞禽共用片段');
+ const birds='const QWild=(()=>{const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),visible=(a,b)=>QGeo.clear(a.x,a.y,b.x,b.y),stock=g=>QL.quest.stock(g);\n'+wild.slice(from,to)+'return {idle,tick,steer,label,gait}})();';
+ run=replace(run,'return {QL,QLand,Flight,Beast,QGeo,QPts,CloudRun};','return {QL,QWild,QLand,Flight,Beast,QGeo,QPts,CloudRun};');
  // 背包、装备和城镇仍从正式菜单进入。
  run=replace(run,'inside(logBtn())||near(p,HUD.menu)<HUD.menu.r+8','inside(logBtn())');
  run=replace(run,"else if(k==='escape'||k==='b')panel();",'');
- return ['const IMAGES={},SOURCES='+JSON.stringify(art)+',Zhuolu=Summit.Zhuolu;',
-   mail('geo'),ridge('airfx'),require('../preview/youdu/flight.js')(ridge('flight')),mail('land'),mail('map'),run].join('\n;\n')
+ return ['const IMAGES={},SOURCES='+JSON.stringify(art)+',Zhuolu=Summit.Zhuolu,Posts=Summit.Posts;',
+   mail('geo'),birds,ridge('airfx'),require('../preview/youdu/flight.js')(ridge('flight')),mail('land'),mail('map'),run].join('\n;\n')
 }
 module.exports=function youdu(html){
  const swap=(a,b)=>{html=replace(html,a,b)};
@@ -62,7 +69,6 @@ module.exports=function youdu(html){
    'const draw=QLand.draw; QLand.draw=(c,g,region)=>{draw(c,g,region);if(!region)MountainLife.draw(c,g)};',
    end.replace('{QL,Posts','{life:MountainLife,QL,Posts'),
    replace(ridge('cloud-bridge'),'/* mail:factory */',cloud(art))].join('\n'));
- swap('count=g.raid?2:3;', 'count=g.raid||g.ridge?.cloud?2:3;');
  swap('list.sort((a, b) => a[0] - b[0]);',
    'if(G.ridge?.cloud)Ridge.QLand.add(list);else if(G.ridge)Summit.life.add(list);\n  list.sort((a, b) => a[0] - b[0]);');
  swap('if(k===42&&G.pine)','if(k===54&&G.ridge){(G.ridge.cloud?Ridge.QLand:Summit.life).prop(c,o);continue}\nif(k===42&&G.pine)');

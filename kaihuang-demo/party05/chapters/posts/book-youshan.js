@@ -1,6 +1,9 @@
 /* 第三章：20–30 级。幽都山四处据点，从山脚松雪驿一路往上，最后到黑水之门打两趟黑水玄宫。
    坐标写 [地点号, x, y]，底图像素。写法见 README.md 和 book-south.js。
-   hurt 是这一窝出手的轻重，不写就是原样。脆皮职业容易一次引来两三只的地方调轻一点。 */
+   hurt 是这一窝出手的轻重，不写就是原样。脆皮职业容易一次引来两三只的地方调轻一点。
+   trip:'fly' 是滑翔过去才算，from 写从哪个起飞台走（地点号），不写就在脚下起飞。
+   trip:'cloud' 是云上山街的事，坐标第一格写云上的地方：s13 接篮台、street 接信街、wharf 晒衣坡和回信埠，像素按那张底图。
+   who 写云上哪位乡亲，和他说完话就算。 */
 KhPosts.define('youshan',(()=>{
   // 一窝怪都在同一个地点号里，写短一点
   const at=(id,...list)=>list.map(p=>[id,...p]);
@@ -50,7 +53,14 @@ KhPosts.define('youshan',(()=>{
         {id:'fenglu6',k:'kill',mobs:['chishu'],n:10,t:'赶走剩下的蚩鼠',at:['s07',420,220],lv:23,hurt:.8,x:12,
          packs:at('s07',[230,160],[350,150],[590,150],[200,240],[320,250],[590,250],[300,340],[430,340],[540,330])},
         {id:'fenglu5',k:'boss',mob:'wulie',name:'乌鬣',t:'击败乌鬣',at:['s07',470,220],lv:24,hurt:.85,x:24}],
-       gift:{gold:90,gear:'ring',pot:2}}]},
+       gift:{gold:90,gear:'ring',pot:2}},
+      {say:'炉膛要抹耐火草，这草只长在蜂崖上。去岩蜜栈的起飞台，挂上滑翔翼飞过去采。',done:'抹上这草，炉子三年不裂。这副护肩给你，飞的时候挡风。',
+       jobs:[
+        {id:'fenglu7',k:'look',trip:'fly',from:'s11',t:'滑翔到蜂崖',at:['s12',440,226],lv:24,x:8},
+        {id:'fenglu8',k:'pick',icon:'herb',thing:'耐火草',n:4,t:'采耐火草',at:['s12',480,220],lv:24,x:8,
+         spots:at('s12',[400,170],[500,170],[570,220],[520,270],[430,280],[640,200])},
+        {id:'fenglu9',k:'look',trip:'fly',t:'滑翔回风炉镇',at:['s08',470,250],lv:24,x:8}],
+       gift:{gold:120,gear:'shoulder',pot:2}}]},
     {id:'yunti',name:'云梯村',zone:'youshan',lv:[24.5,26.5],npc:{name:'岑远',title:'猎户',cls:'hunter',race:'zhong',at:['s13',330,206]},bg:'camp',
      next:'村里能睡安稳觉了。顺着石阶往上，山顶雪驿的桑榆在等人帮忙。',
      waves:[
@@ -73,7 +83,13 @@ KhPosts.define('youshan',(()=>{
         {id:'yunti4',k:'kill',mobs:['jiaochong'],n:14,t:'清理蜂崖骄虫',at:['s12',430,210],lv:26,hurt:.85,x:12,
          packs:at('s12',[350,130],[470,120],[590,130],[260,200],[380,200],[500,200],[620,200],[320,280],[450,280])},
         {id:'yunti5',k:'boss',mob:'fengjun',name:'蜂君',t:'击败蜂君',at:['s12',220,200],lv:26,hurt:.85,x:22}],
-       gift:{gold:100,gear:'back',pot:2}}]},
+       gift:{gold:100,gear:'back',pot:2}},
+      {say:'驿卒老五托我捎封家书，他娘住在云上山街。我送你上信篮，顺手给上头的风轮抹点油。',done:'信送到就好，老五总算能睡踏实了。他娘给你编了条项链。',
+       jobs:[
+        {id:'yunti7',k:'look',trip:'cloud',who:'wright',t:'给云上风轮上油',at:['s13',502,190],lv:26,x:8},
+        {id:'yunti8',k:'look',trip:'cloud',who:'sort',t:'把家书交给分信人',at:['s13',662,185],lv:26,x:8},
+        {id:'yunti9',k:'look',trip:'cloud',who:'mother',t:'去接信街见老五的娘',at:['street',272,173],lv:26,x:8}],
+       gift:{gold:120,gear:'neck',pot:2}}]},
     {id:'xueyi',name:'山顶雪驿',zone:'youshan',lv:[26.5,28.4],npc:{name:'桑榆',title:'驿医',cls:'priest',race:'elf',at:['s17',340,206]},bg:'camp',
      next:'山顶守住了。黑水之门就在东边山腰，守门的夸山正缺人手，你去找他。',
      waves:[
@@ -95,7 +111,14 @@ KhPosts.define('youshan',(()=>{
         {id:'xueyi5',k:'kill',mobs:['xuanhu'],n:14,t:'赶走台下玄狐',at:['s16',432,260],lv:28,hurt:.9,x:12,
          packs:at('s16',[300,130],[430,110],[560,130],[300,220],[560,220],[330,300],[460,310],[586,316])},
         {id:'xueyi6',k:'boss',mob:'xuanbao',name:'雪里青',t:'击败雪里青',at:['s16',432,200],lv:29,hurt:.9,x:24}],
-       gift:{gold:120,gear:'weapon',pot:2}}]},
+       gift:{gold:120,gear:'weapon',pot:2}},
+      {say:'云上晒衣坡来了一群鴖，抢信又啄晒着的药花。上去打掉十只，再收拾领头那只鬿雀。',done:'药花随篮下来了，伤员有救了。这个香囊你带着，山里人都认它。',
+       jobs:[
+        {id:'xueyi7',k:'kill',trip:'cloud',mobs:['min'],n:10,t:'赶走抢信的鴖',at:['wharf',430,280],lv:28,hurt:.8,x:12,
+         packs:at('wharf',[330,225],[415,215],[500,230],[355,290],[445,290],[530,285],[400,340])},
+        {id:'xueyi8',k:'boss',trip:'cloud',mob:'qique',name:'剪云',t:'击败领头的剪云',at:['wharf',440,250],lv:29,hurt:.8,x:20},
+        {id:'xueyi9',k:'look',trip:'cloud',who:'post',t:'把药花送上回篮',at:['wharf',592,194],lv:28,x:8}],
+       gift:{gold:150,gear:'g_trk_6',pot:3}}]},
     {id:'heishui',name:'黑水之门',zone:'youshan',lv:[28.4,30],npc:{name:'夸山',title:'守门人',cls:'paladin',race:'kuafu',at:['s09',330,250]},bg:'dg-xuangong',
      next:'你已经能独当一面了。东天口往外就是涿鹿之野，去吧。',
      waves:[{say:'门里就是黑水玄宫。站到门前点「进入」，凑五个人打通它，多打几趟就能升到三十级。',done:'门里静下来了。这件胸甲，是你该得的。',

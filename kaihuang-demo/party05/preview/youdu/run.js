@@ -13,7 +13,7 @@ const CloudRun={visits:0,letter:0,reported:false,inTown:false,metMother:false,se
    if(id==='s13'){
      const first=!this.visits++;
      banner(first?'云上 · 接篮台':'接篮台','#ffe2a9',2);
-     toast(this.letter===1?'可交给分信人，也可进街亲手送到缝衣铺':'风轮右侧有条路通往接信街');
+     if(!QL.quest?.busy)toast(this.letter===1?'可交给分信人，也可进街亲手送到缝衣铺':'风轮右侧有条路通往接信街');
    }else if(id==='s10'&&this.visits){
      banner('重返冰镜湖','#e0f4ff',2);
      if(this.letter===3)toast('回篮到了 · 从渔棚旁回风炉镇看老五');
@@ -25,7 +25,7 @@ const QL=(()=>{
  const current=()=>G?.ridge,zone=()=>'s',chapter=()=>'youshan',active=()=>null;
  const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const state={clock:0,visits:{},mode:0},spawn=id=>({...QPts[id]});
- const locked=()=>!G?.player?.alive||Flight.active||!!current()?.passing;
+ const locked=()=>!G?.player?.alive||Flight.active||!!current()?.passing||G.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset);
  const onFoot=id=>!!QLand.yards[id];
  // 路牌使用本区的世界脚点，过门落脚另取一处空地，避免一到站就触发返回。
  const gate=(id,n,x,y,to,u,v)=>({id,n,...project(x,y),to,u,v});
@@ -46,6 +46,8 @@ const QL=(()=>{
    return [exits[id],upperPath[id]].filter(Boolean)
  }
  let owner=null,offer=null;
+ // 主线派到云上来的事，见 chapters/ridge/sky.js。试玩页没有这一份。
+ const Sky=/* 05:quest */null;
  /* 05:storage */
  const colors=[['#536287','#27304d','#ceb287'],['#804b37','#432a2d','#e0be8f'],['#567370','#213e44','#dec693'],['#7a6148','#4e3540','#d8bd83']];
  const faces=new Map();
@@ -113,10 +115,12 @@ const QL=(()=>{
  }
  function begin(g){
    const i=g.input;
-   if(g.ridge.road&&(Math.hypot(i.mx,i.my)>.05||i.press?.length||i.cycle))cancel()
+   Sky?.begin(g);
+   if(g.ridge.road&&(Math.hypot(i.mx,i.my)>.05||i.press?.length||i.target||i.cycle))cancel()
  }
  function tick(g){
    state.clock+=TICK;
+   Sky?.tick(g,TICK);if(g!==G)return;
    if(g.tick%3===0){
      g.ridge.id=QGeo.zone(g.player.x,g.player.y);
      state.visits[g.ridge.id]=true;
@@ -131,7 +135,7 @@ const QL=(()=>{
  function speak(id){
    const a=npc(id),letter=CloudRun.letter,town=current().id==='forge';
    if(!a||locked())return;
-   cancel();khReleaseControls();
+   cancel();khReleaseControls();Sky?.hear(id);
    switch(id){
     case 'five':
      if(!letter){
@@ -229,22 +233,23 @@ const QL=(()=>{
  function hud(){
    if(!current())return;
    if(Flight.active)return Flight.announce();
-   const q=current(),[a,b]=task();
+   const q=current(),[a,b]=task(),to=q.dest||Sky?.aim();
    HUD.xp={fr:CH.lv>=40?1:CH.xp/xpNeed(CH.lv)};HUD.dotMenu=hasDot();
-   HUD.mark=q.dest?[q.dest.x,q.dest.y]:null;
-   HUD.track=[{txt:'◇ '+(q.road?q.routeLabel:a)},{txt:q.road?'推摇杆停止寻路':b}]
+   HUD.mark=to?[to.x,to.y]:null;
+   // 任务栏只写主线。山街自己的事在任务页和山街行记里。
+   HUD.track=Sky?Sky.lines():[{txt:'◇ '+(q.road?q.routeLabel:a)},{txt:q.road?'推摇杆停止寻路':b}]
  }
  function reachable(a){
    return near(a,G.player)<(a.to?76:99)&&QGeo.clear(a.x,a.y,G.player.x,G.player.y)
  }
- function walkTo(a){
+ function walkTo(a,then){
    if(!a||locked())return;
    if(!a.to&&onFoot(current().id)){
      // 留出人物动作与对话的空位。成对站立的两人各从外侧靠近，铁匠左边是熔槽。
      const side=['runner','guest','smith'].includes(a.id)?1:-1;
-     return nav({x:a.x+side*58/.85,y:a.y+20/(.85*KY)},a.n,8)
+     return nav({x:a.x+side*58/.85,y:a.y+20/(.85*KY)},a.n,8,then)
    }
-   return nav(a,a.n,a.to?34:54)
+   return nav(a,a.n,a.to?34:54,then)
  }
  function approach(a){
    if(!a||locked())return;
@@ -269,14 +274,15 @@ const QL=(()=>{
    const prev=HUD.ctxOn;
    hud();HUD.ctxOn=null;offer=null;
    if(locked())return;
-   for(const a of G.npcs)a.mark=action(a.id)==='交谈'?'':'！';
+   for(const a of G.npcs)a.mark=(Sky?.busy?Sky.who()===a.id:action(a.id)!=='交谈')?'！':'';
    for(const a of [...G.npcs,...gates()]){
      if(reachable(a)&&(!offer||near(a,G.player)<near(offer,G.player)))offer=a
    }
-   if(offer){
+   const back=Sky?.done();
+   if(offer&&(offer.to||!back)){
      const a=offer;
      HUD.ctxOn={s:a.to?a.n:action(a.id),fn:()=>approach(a)}
-   }else HUD.ctxOn=prev?.keepGather?.(G)||null
+   }else HUD.ctxOn=back||prev?.keepGather?.(G)||null
  }
  function launch(){
    if(locked())return;
@@ -316,12 +322,12 @@ const QL=(()=>{
  function tap(e){
    if(current()?.passing)return true;
    const p=toLog(e),m=HUD.map,inside=b=>p.x>=b.x-2&&p.x<=b.x+b.w+2&&p.y>=b.y-2&&p.y<=b.y+b.h+2;
+   const row=!Flight.active&&Sky&&khTrackHit(p);
    if(Flight.active){Flight.press(p,e)}
    else if(inside(m))panel('map');
    else if(inside(logBtn())||near(p,HUD.menu)<HUD.menu.r+8)panel();
    else if(inside(formBtn()))launch();
-   else if(inside({x:LW-SAFE.r-190,y:m.y+m.h+4,w:185,h:39}))guide();
-   else if(inside(HUD.basic)){cancel();khSetMode(G.khBasic?0:1)}
+   else if(row)Sky.track(row);
    else return false;
    e.preventDefault();return true
  }
@@ -356,7 +362,6 @@ const QL=(()=>{
    else if(k===' '||k==='e'){if(Flight.active)Flight.land();else if(HUD.ctxOn)HUD.ctxOn.fn();else guide()}
    else if(Flight.active)return !['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k);
    else if(k==='escape'||k==='b')panel();
-   else if(k==='g'||k==='r'){cancel();khSetMode(G.khBasic?0:1)}
    else return false;
    e.preventDefault();return true
  }
@@ -377,6 +382,6 @@ const QL=(()=>{
      faded:QLand.faded(),free:QGeo.free(p.x,p.y),ride:!!G.khRide,reported:CloudRun.reported}
  }
  return {enter,gates,walkTo,clip,begin,tick,walk,cancel,hud,status,locked,nav,panel,show,point,release,tap,key,inspect,floor,state,
-   mini:MailMap.mini,region:MailMap.region,save,/* 05:transfer */events(){},down:cancel,idle:()=>true,promote(){}}
+   mini:MailMap.mini,region:MailMap.region,save,/* 05:transfer */quest:Sky,guide,events(g){Sky?.events(g)},down(g){cancel();Sky?.down(g)},idle:(g,e)=>Sky?Sky.idle(g,e):true,promote(){}}
 })();
 return {QL,QLand,Flight,Beast,QGeo,QPts,CloudRun};

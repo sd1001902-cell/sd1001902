@@ -19,12 +19,14 @@ const Flight=(()=>{
   const g=G,p=g?.player;
   if(f||!g?.ridge||g.ridge.id[0]!=='s'||!p?.alive||QL.locked())return false;
   QL.cancel();QL.save();khReleaseControls();
-  const t=QL.active(),source=id&&pads[id]&&dist(p,QXY(id,...pads[id]))<90?id:'';
-  const aims=targets(source);
+  const t=QL.active(),goal=Posts.wing(),source=id&&pads[id]&&dist(p,QXY(id,...pads[id]))<90?id:'';
+  // 有要飞的任务就先指它的落点。
+  const aims=targets(source).filter(a=>!goal||dist(a,goal)>260);
+  if(goal)aims.unshift(goal);
   if(!aims.length&&t)aims.push({...t,r:55,label:t.title});
   const a=aims[0];
   f={id:source,t:0,x:p.x,y:p.y,vx:0,vy:0,b:0,z:0,oldZ:0,dir:a&&a.x<p.x?-1:1,
-     steer:false,brake:null,aims,aim:a,auto:!!(a&&dist(a,p)>40),trail:[],warn:0};
+     steer:false,brake:null,aims,aim:a,auto:!!(a&&(goal||dist(a,p)>40)),trail:[],warn:0,rest:0};
   p.px=p.x;p.py=p.y;p.target=p.pick=0;p.mx=p.my=0;p.dash=p.chase=null;
   HUD.mark=HUD.ctxOn=null;HUD.track=[];
   f.audio=airSound(4.5);
@@ -50,7 +52,7 @@ const Flight=(()=>{
   if(q.wild)q.wild.quiet=g.t+2;
   QL.discover(q.id);
   if(g.auto)autoAnchor();
-  QL.status();QL.save();toast('落在'+QPts[q.id].n)
+  QL.status();QL.save();if(!Posts.landed(a))toast('落在'+QPts[q.id].n)
  }
  function tick(g,dt){
   const a=f,p=g.player,q=g.ridge;
@@ -81,7 +83,8 @@ const Flight=(()=>{
   else if(a.auto&&aim){
     const dx=aim.x-p.x,dy=aim.y-p.y,D=Math.hypot(dx,dy*KY);
     const speed=Math.min(1,D/((a.id==='s03'||a.id==='s07')&&a.aims.includes(aim)?158:120));
-    if(D<4)a.auto=false;
+    // 任务的落点飞到了就自己收翼，别处照旧悬着等玩家按降落。
+    if(D<4){a.auto=false;if(aim.quest)touchDown()}
     else {x=dx/D*speed;y=dy/D*speed}
   }
   const speed=(held?385:(a.id==='s03'||a.id==='s07')&&a.aims.includes(aim)?166:315)*(.18+.82*soft(a.t/.72));
@@ -93,6 +96,10 @@ const Flight=(()=>{
   p.x=clamp(p.x+a.vx*dt,-QW/2+30,QW/2-30);
   p.y=clamp(p.y+a.vy*dt,-QH/2+30,QH/2-30);
   if(a.z>.5&&dist(a,p)>12)a.flown=true;
+  // 全自动时松开摇杆两秒，接着往任务的落点飞。
+  const goal=a.aims.includes(aim)&&a.aims.find(o=>o.quest);
+  a.rest=held||a.auto||!g.auto||!goal?0:a.rest+dt;
+  if(a.rest>2){a.aim=goal;a.auto=true;a.steer=false;a.rest=0}
   if(a.aims.length>1&&a.steer)a.aim=a.aims.reduce((v,w)=>dist(p,v)<dist(p,w)?v:w);
   if(g.tick%2===0){q.id=QNear(p.x,p.y).id;a.trail.unshift({x:p.x,y:p.y,z:a.z});a.trail.length=Math.min(10,a.trail.length)}
  }
@@ -187,10 +194,11 @@ const Flight=(()=>{
    const disc=(b,s,fill,stroke)=>{c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);c.fillStyle=fill;c.fill();c.lineWidth=2.2;c.strokeStyle=stroke;c.stroke();txt(c,s,b.x,b.y,'bold 15px '+FONT,'#fff9df','center',2)};
    if(a.aim)disc(q,a.auto?'停住':'跟风','#0c3446e8','#bbdbdf');
    disc(b,a.brake?'收翼':free?'降落':'受阻',free?'#17675eef':'#703b33e6',free?'#ffdd90':'#e1a18d');
-   const info=a.brake?'收翼着陆':!free?'下方有障碍，移到空地再降落':a.t<5?'摇杆转向，松手悬停，点降落收翼':a.t<11?'点右上地图，可飞往雪山任意位置':a.aim&&dist(p,a.aim)<a.aim.r?'已到'+a.aim.label+'，可以降落':'自由飞行  ·  绿色落点可降落';
+   const info=a.brake?'收翼着陆':a.aim?.quest?task(a,p,free):!free?'下方有障碍，移到空地再降落':a.t<5?'摇杆转向，松手悬停，点降落收翼':a.t<11?'点右上地图，可飞往雪山任意位置':a.aim&&dist(p,a.aim)<a.aim.r?'已到'+a.aim.label+'，可以降落':'自由飞行  ·  绿色落点可降落';
    label(info,LW/2,LH-36-Math.max(0,SAFE.b-8),Math.max(165,info.length*13+26),free?'#f8f7dd':'#ffccb1');
    c.restore()
  }
+ const task=(a,p,free)=>a.auto?'正飞往'+a.aim.label+'，推摇杆可以自己飞':dist(p,a.aim)>=a.aim.r?'飞到'+a.aim.label+'的金圈旁降落就算':free?'到'+a.aim.label+'了，点降落':'下方有障碍，挪一挪再降落';
  function cancel(){if(!f)return;try{f.audio?.stop()}catch{}f=null}
  return {cancel,get active(){return !!f},get data(){return f},pads,start,tick,draw,overlay,press,touchDown,zoom,focus,floor,snow,announce,targets}
 })();

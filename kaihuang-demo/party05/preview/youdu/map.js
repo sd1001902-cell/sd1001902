@@ -127,6 +127,7 @@ const MailMap=(()=>{
     }
     if(!air&&on('place'))for(const a of G.npcs||[])dot(px(a.x),py(a.y),1.9,'#b4ebae');
     if(!air&&on('place'))for(const a of QL.gates())dot(px(a.x),py(a.y),2.8,'#ffce65');
+    if(!air)for(const e of G.units)if(e.team===1&&e.alive)dot(px(e.x),py(e.y),e.elite?3:2.1,'#ff7f62');
     const aim=air?f?.aim:q.dest||(HUD.mark&&{x:HUD.mark[0],y:HUD.mark[1]});
     if(aim&&on('quest')){
       const dx=px(aim.x)-cx,dy=py(aim.y)-cy;
@@ -163,7 +164,9 @@ const MailMap=(()=>{
     }
     if(!air)for(const a of stops())sites.push({...a,current:false,seen:true,caption:a.to?'路口':'',
       go:()=>QL.walkTo(a)});
+    const to=air?null:QL.quest?.aim(),goal=to&&QGeo.district(to.x,to.y)===yard?to:null;
     return {
+      goal,goalName:goal?.title,
       title:'幽都山 · '+name(),me:p,sites,bg:background(),ratio:width/height,
       lim:{x0:left/X,y0:top/Y,x1:(left+width)/X,y1:(top+height)/Y},
       route:q.road,dest:q.dest,locked:()=>!Flight.active&&QL.locked(),
