@@ -1,5 +1,5 @@
 {
-"title": "全面测试 feel-x2,dungeon-6",
+"title": "全面测试 mobs-b5b,level1-g3",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,210 +8,157 @@
 },
 "tasks": [
 {
-"name": "feel-x2__t_tq0",
+"name": "mobs-b5b__yayu",
 "kind": "py",
-"file": "feel-x2/taunt2.py",
+"file": "mobs-b5b/boss.py",
 "args": [
-"warrior",
-"1",
-"70",
-"tq_xiqu",
-"tq_xiangliu",
-"tq_zhurong",
-"tq_chiyou"
+"xuangong",
+"yayu",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5b"
+}
+},
+{
+"name": "mobs-b5b__kui",
+"kind": "py",
+"file": "mobs-b5b/boss.py",
+"args": [
+"liubo",
+"kui",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5b"
+}
+},
+{
+"name": "mobs-b5b__daxie",
+"kind": "py",
+"file": "mobs-b5b/boss.py",
+"args": [
+"liubo",
+"daxie",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5b"
+}
+},
+{
+"name": "mobs-b5b__kun",
+"kind": "py",
+"file": "mobs-b5b/boss.py",
+"args": [
+"liubo",
+"kun",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5b"
+}
+},
+{
+"name": "mobs-b5b__tg_dashe",
+"kind": "py",
+"file": "mobs-b5b/boss.py",
+"args": [
+"tiangui",
+"tg_dashe",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5b"
+}
+},
+{
+"name": "mobs-b5b__tg_longchi",
+"kind": "py",
+"file": "mobs-b5b/boss.py",
+"args": [
+"tiangui",
+"tg_longchi",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5b"
+}
+},
+{
+"name": "mobs-b5b__tg_jiufeng",
+"kind": "py",
+"file": "mobs-b5b/boss.py",
+"args": [
+"tiangui",
+"tg_jiufeng",
+"0",
+"105"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "mobs-b5b"
+}
+},
+{
+"name": "level1-g3__main_seal",
+"kind": "py",
+"file": "level1-g3/p7.py",
+"args": [
+"main",
+"seal"
 ],
 "sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-x2"
+"KH_JOB": "level1-g3"
 }
 },
 {
-"name": "feel-x2__t_tq1",
+"name": "level1-g3__main_star",
 "kind": "py",
-"file": "feel-x2/taunt2.py",
+"file": "level1-g3/p7.py",
 "args": [
-"warrior",
-"1",
-"70",
-"tq_kunpeng",
-"tq_chen",
-"tq_ge",
-"tq_gonggong"
+"main",
+"star"
 ],
 "sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-x2"
+"KH_JOB": "level1-g3"
 }
 },
 {
-"name": "feel-x2__t_nt0",
+"name": "level1-g3__qing_seal",
 "kind": "py",
-"file": "feel-x2/taunt2.py",
+"file": "level1-g3/p7.py",
 "args": [
-"warrior",
-"1",
-"70",
-"nt_gargoyle",
-"nt_count",
-"nt_rider",
-"nt_king"
+"qing",
+"seal"
 ],
-"sec": 130,
+"sec": 120,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-x2"
-}
-},
-{
-"name": "feel-x2__t_nt1",
-"kind": "py",
-"file": "feel-x2/taunt2.py",
-"args": [
-"warrior",
-"1",
-"70",
-"nt_wolf",
-"nt_witch",
-"nt_siren",
-"nt_dragon"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-x2"
-}
-},
-{
-"name": "feel-x2__t_yd",
-"kind": "py",
-"file": "feel-x2/taunt2.py",
-"args": [
-"warrior",
-"1",
-"60",
-"t_taowu",
-"t_qiongqi",
-"t_hundun",
-"t_taotie"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-x2"
-}
-},
-{
-"name": "feel-x2__t_mage",
-"kind": "py",
-"file": "feel-x2/taunt2.py",
-"args": [
-"mage",
-"1",
-"60",
-"tq_xiqu",
-"tq_ge",
-"nt_count",
-"nt_king"
-],
-"sec": 130,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-x2"
-}
-},
-{
-"name": "dungeon-6__rim-arena",
-"kind": "py",
-"file": "dungeon-6/more.py",
-"args": [
-"rim",
-"arena"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-6"
-}
-},
-{
-"name": "dungeon-6__rim-bg",
-"kind": "py",
-"file": "dungeon-6/more.py",
-"args": [
-"rim",
-"bg"
-],
-"sec": 50,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-6"
-}
-},
-{
-"name": "dungeon-6__cor-liubo",
-"kind": "py",
-"file": "dungeon-6/more.py",
-"args": [
-"look",
-"five-liubo",
-"2655,-8530,左下角,1,1",
-"3920,-8530,右下角,1,1",
-"2655,-9290,左上角,1,1"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-6"
-}
-},
-{
-"name": "dungeon-6__cor-xiong",
-"kind": "py",
-"file": "dungeon-6/more.py",
-"args": [
-"look",
-"five-xiong",
-"2640,-8515,左下角,1,1",
-"3955,-9290,右上角,1,1"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-6"
-}
-},
-{
-"name": "dungeon-6__cor-xuangong",
-"kind": "py",
-"file": "dungeon-6/more.py",
-"args": [
-"look",
-"five-xuangong",
-"2650,-9290,左上角,1,1",
-"3945,-8515,右下角,1,1"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-6"
-}
-},
-{
-"name": "dungeon-6__cor-tiangui",
-"kind": "py",
-"file": "dungeon-6/more.py",
-"args": [
-"look",
-"five-tiangui",
-"2650,-8515,左下角,1,1",
-"3945,-9290,右上角,1,1"
-],
-"sec": 45,
-"ver": "n",
-"env": {
-"KH_JOB": "dungeon-6"
+"KH_JOB": "level1-g3"
 }
 }
 ]
