@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-31 · [`26c5fe75`](https://github.com/sd1001902-cell/sd1001902/commit/26c5fe75e9bb9361cfb19fe087845b0e57a437cd)。05 入口最近改动 [`26c5fe75`](https://github.com/sd1001902-cell/sd1001902/commit/26c5fe75e9bb9361cfb19fe087845b0e57a437cd)，文件哈希 `33d59e0d7046c6b0e541b322834be09720afcf4b`。
+最近游戏提交 2026-12-31 · [`eb10bdfa`](https://github.com/sd1001902-cell/sd1001902/commit/eb10bdfa0c0edffb41c59f332a35ee1c5d38af4d)。05 入口最近改动 [`eb10bdfa`](https://github.com/sd1001902-cell/sd1001902/commit/eb10bdfa0c0edffb41c59f332a35ee1c5d38af4d)，文件哈希 `428a221c0043183fbdd83532ff5a8b16a2632b87`。
 
 05 源码共 666 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 270](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 42](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 8](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 19](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 57](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 10](../../kaihuang-demo/party05/src/styles/) · [trails · 21](../../kaihuang-demo/party05/src/trails/) · [ui · 54](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 野外骑着坐骑，怪在旁边或追上来都不减速，被打中或自己出手才回原速，三秒没交手又跑起来；别的冒险者打怪不再算玩家在战斗；全自动对任务点名的怪不再因高两级以上而站着不动；副本门没到级时写明几级开放，青岚泽带去刷怪，到级带回门口
+本次设计记录 · 每个据点最后多一轮特色任务：第一章下倒悬星河，第二章水下六片，第三章滑翔和云上山街，第四章三种化身；全用现成地图和首领；经验给得多，据点做完约到本章八成；新轮次只加在据点最后，存档不错位
 <!-- /kh:auto -->
 
 ## 2026-12-31 · 水下、云上、井下、滑翔和化身进主线
