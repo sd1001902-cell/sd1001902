@@ -1,5 +1,5 @@
 {
-"title": "全面测试 asset-w1,mobs-cenb",
+"title": "全面测试 raid-p2q1,perf-q3,raid-eq6",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,141 +8,761 @@
 },
 "tasks": [
 {
-"name": "asset-w1__cr1",
+"name": "raid-p2q1__t_fei_mag21_844",
 "kind": "py",
-"file": "asset-w1/snd3.py",
+"file": "raid-p2q1/mech.py",
 "args": [
-"crawl",
-"char,bag,skill,tal,quest,set,mix"
+"t_fei",
+"1",
+"mage",
+"2",
+"844",
+"390",
+"1"
 ],
-"sec": 110,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w1"
+"KH_JOB": "raid-p2q1"
 }
 },
 {
-"name": "asset-w1__cr2",
+"name": "raid-p2q1__t_taowu_rog11_844",
 "kind": "py",
-"file": "asset-w1/snd3.py",
+"file": "raid-p2q1/mech.py",
 "args": [
-"crawl",
-"chatw,guild,pals,mount,coll,dress"
+"t_taowu",
+"1",
+"rogue",
+"1",
+"844",
+"390",
+"1"
 ],
-"sec": 110,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w1"
+"KH_JOB": "raid-p2q1"
 }
 },
 {
-"name": "asset-w1__cr3",
+"name": "raid-p2q1__t_tuo_hun11_844",
 "kind": "py",
-"file": "asset-w1/snd3.py",
+"file": "raid-p2q1/mech.py",
 "args": [
-"crawl",
-"five,raid,kskey,dgpick,arena,bg"
+"t_tuo",
+"1",
+"hunter",
+"1",
+"844",
+"390",
+"1"
 ],
-"sec": 110,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w1"
+"KH_JOB": "raid-p2q1"
 }
 },
 {
-"name": "asset-w1__cr4",
+"name": "raid-p2q1__t_qiongqi_war21_844",
 "kind": "py",
-"file": "asset-w1/snd3.py",
+"file": "raid-p2q1/mech.py",
 "args": [
-"crawl",
-"stash,shop,kun,chest,diary,honor,sets,world,region"
+"t_qiongqi",
+"1",
+"warrior",
+"2",
+"844",
+"390",
+"1"
 ],
-"sec": 110,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w1"
+"KH_JOB": "raid-p2q1"
 }
 },
 {
-"name": "asset-w1__taps",
+"name": "raid-p2q1__t_lei_pri21_844",
 "kind": "py",
-"file": "asset-w1/snd3.py",
+"file": "raid-p2q1/mech.py",
 "args": [
-"taps"
+"t_lei",
+"1",
+"priest",
+"2",
+"844",
+"390",
+"1"
 ],
-"sec": 100,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w1"
+"KH_JOB": "raid-p2q1"
 }
 },
 {
-"name": "asset-w1__fix",
+"name": "raid-p2q1__t_hundun_pal21_844",
 "kind": "py",
-"file": "asset-w1/snd3.py",
+"file": "raid-p2q1/mech.py",
 "args": [
-"fix"
+"t_hundun",
+"1",
+"paladin",
+"2",
+"844",
+"390",
+"1"
 ],
-"sec": 100,
+"sec": 130,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-w1"
+"KH_JOB": "raid-p2q1"
 }
 },
 {
-"name": "mobs-cenb__raid",
+"name": "perf-q3__sharp",
 "kind": "py",
-"file": "mobs-cenb/census.py",
-"args": [
-"raid"
-],
-"sec": 100,
+"file": "perf-q3/sharp.py",
+"args": [],
+"sec": 200,
 "ver": "n",
 "env": {
-"KH_JOB": "mobs-cenb"
+"KH_JOB": "perf-q3"
 }
 },
 {
-"name": "mobs-cenb__ws",
-"kind": "py",
-"file": "mobs-cenb/wild.py",
-"args": [
-"youshan",
-"s01,s02,s04,s06,s09,s15,s18,s11,s14"
+"name": "raid-eq6__t_30",
+"kind": "raw",
+"js": [
+"raid.js",
+"q_raid-eq6_rd1.js"
 ],
-"sec": 100,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-cenb"
-}
+"arg": {
+"com": {},
+"cells": [
+{
+"dg": "tianqing",
+"boss": "tq_ge",
+"cls": "priest",
+"ti": 0,
+"n": [
+26,
+27
+],
+"gear": "T1",
+"core": 1,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
 },
 {
-"name": "mobs-cenb__wg1",
-"kind": "py",
-"file": "mobs-cenb/wild.py",
-"args": [
-"zhuolu",
-"g01,g02,g03,g04,g05,g06,g07,g08,g09"
+"dg": "night",
+"boss": "nt_count",
+"cls": "paladin",
+"ti": 2,
+"n": [
+4,
+5
 ],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-cenb"
-}
+"gear": "T2",
+"core": 1,
+"comt": 1,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
 },
 {
-"name": "mobs-cenb__wg2",
-"kind": "py",
-"file": "mobs-cenb/wild.py",
-"args": [
-"zhuolu",
-"g10,g11,g12,g13,g14,g15,g16,g17,g18"
+"dg": "tianqing",
+"boss": "tq_chen",
+"cls": "priest",
+"ti": 1,
+"n": [
+29,
+30
 ],
-"sec": 120,
-"ver": "n",
-"env": {
-"KH_JOB": "mobs-cenb"
+"gear": "T1",
+"core": 1,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "warrior",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T2",
+"core": 1,
+"comt": 1,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "night",
+"boss": "nt_wolf",
+"cls": "paladin",
+"ti": 0,
+"n": [
+25,
+26
+],
+"gear": "T2",
+"core": 1,
+"comt": 1,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"cls": "paladin",
+"ti": 0,
+"n": [
+28,
+29
+],
+"gear": "T1",
+"core": 1,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "youdu",
+"boss": "t_tuo",
+"cls": "rogue",
+"ti": 2,
+"n": [
+12,
+13
+],
+"gear": "T0",
+"core": 0,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"ord": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiangliu",
+"cls": "warrior",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T1",
+"core": 1,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "youdu",
+"boss": "t_lei",
+"cls": "hunter",
+"ti": 2,
+"n": [
+8,
+9
+],
+"gear": "T0",
+"core": 0,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"ord": 1
+},
+{
+"dg": "night",
+"boss": "nt_count",
+"cls": "priest",
+"ti": 1,
+"n": [
+15,
+16
+],
+"gear": "T2",
+"core": 1,
+"comt": 1,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_chiyou",
+"cls": "rogue",
+"ti": 2,
+"n": [
+12,
+13
+],
+"gear": "T1",
+"core": 1,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"cls": "mage",
+"ti": 1,
+"n": [
+10,
+11
+],
+"gear": "T0",
+"core": 0,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"ord": 1
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"cls": "mage",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T2",
+"core": 1,
+"comt": 1,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"cls": "mage",
+"ti": 0,
+"n": [
+5,
+6
+],
+"gear": "T2",
+"core": 1,
+"comt": 1,
+"up": 0,
+"heroic": false,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·本档套",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"cls": "priest",
+"ti": 1,
+"n": [
+29,
+30
+],
+"gear": "T2",
+"core": 1,
+"comt": 1,
+"up": 0,
+"heroic": false,
+"master": 6,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·本档套",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_xiqu",
+"cls": "rogue",
+"ti": 0,
+"n": [
+9,
+10
+],
+"gear": "T1",
+"core": 1,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "night",
+"boss": "nt_witch",
+"cls": "warrior",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T2",
+"core": 1,
+"comt": 1,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "youdu",
+"boss": "t_fei",
+"cls": "hunter",
+"ti": 0,
+"n": [
+11,
+12
+],
+"gear": "T0",
+"core": 0,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"ord": 1
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"cls": "warrior",
+"ti": 2,
+"n": [
+1,
+2
+],
+"gear": "T0",
+"core": 0,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"ord": 1
+},
+{
+"dg": "youdu",
+"boss": "t_hundun",
+"cls": "warrior",
+"ti": 0,
+"n": [
+27,
+28
+],
+"gear": "T0",
+"core": 0,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"ord": 1
+},
+{
+"dg": "night",
+"boss": "nt_gargoyle",
+"cls": "warrior",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T2",
+"core": 1,
+"comt": 1,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"cls": "paladin",
+"ti": 1,
+"n": [
+14,
+15
+],
+"gear": "T1",
+"core": 1,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
+},
+{
+"dg": "youdu",
+"boss": "t_taotie",
+"cls": "priest",
+"ti": 2,
+"n": [
+7,
+8
+],
+"gear": "T0",
+"core": 0,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"ord": 1
+},
+{
+"dg": "tianqing",
+"boss": "tq_gonggong",
+"cls": "warrior",
+"ti": 1,
+"n": [
+6,
+7
+],
+"gear": "T1",
+"core": 1,
+"comt": 0,
+"up": 0,
+"heroic": false,
+"master": 3,
+"err": 0,
+"k": [
+1,
+1,
+1
+],
+"rage": 0,
+"tag": "普·低一档",
+"cup": 1,
+"ord": 1
 }
+]
+},
+"sec": 125,
+"ver": "n"
 }
 ]
 }
