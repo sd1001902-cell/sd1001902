@@ -1,20 +1,231 @@
 {
-"title": "全面测试 post-suite5",
+"title": "全面测试 post-main-3",
 "shards": 3,
 "versions": {
 "n": {
 "ref": "8d52878d8a6c4fd1b5ade9053c210d3362eec37b"
 },
-"post-suite5_me": {
+"post-main-3_me": {
 "ref": "cb28e51a73272cc75f14978cb638a932cf67537d"
 }
 },
 "tasks": [
 {
-"name": "post-suite5__all",
-"kind": "test",
-"ver": "post-suite5_me",
-"sec": 11000
+"name": "post-main-3__s844_seal",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/south_s.py",
+"args": [
+"844",
+"390",
+"seal"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__s844_star",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/south_s.py",
+"args": [
+"844",
+"390",
+"star"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__s844_w1",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/south_s.py",
+"args": [
+"844",
+"390",
+"w1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__s844_w2",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/south_s.py",
+"args": [
+"844",
+"390",
+"w2"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__s568_seal",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/south_s.py",
+"args": [
+"568",
+"320",
+"seal"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__s568_w1",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/south_s.py",
+"args": [
+"568",
+"320",
+"w1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__s1180_seal",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/south_s.py",
+"args": [
+"1180",
+"820",
+"seal"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__q844",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/qing_s.py",
+"args": [
+"844",
+"390"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__z844_0",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/zhuolu_s.py",
+"args": [
+"844",
+"0"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__z844_1",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/zhuolu_s.py",
+"args": [
+"844",
+"1"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__z844_2",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/zhuolu_s.py",
+"args": [
+"844",
+"2"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__z844_3",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/zhuolu_s.py",
+"args": [
+"844",
+"3"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__z844_4",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/zhuolu_s.py",
+"args": [
+"844",
+"4"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__y844",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/youshan_s.py",
+"args": [
+"p",
+"npc,job"
+],
+"sec": 300,
+"env": {
+"KH_JOB": "post-main-3"
+}
+},
+{
+"name": "post-main-3__y844p",
+"kind": "py",
+"ver": "post-main-3_me",
+"file": "post-main-3/youshan_s.py",
+"args": [
+"p",
+"walk,page"
+],
+"sec": 150,
+"env": {
+"KH_JOB": "post-main-3"
+}
 }
 ]
 }
