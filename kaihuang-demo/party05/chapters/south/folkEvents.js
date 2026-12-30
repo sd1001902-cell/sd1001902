@@ -103,7 +103,7 @@ function FolkEvents(d){
       if((idle-=dt)>0)return;
       idle=.3;
       const s=sites.find(a=>!days[a.key]&&!a.seen&&near(a.at,58));
-      if(s&&!d.trip&&!d.state.story.muted&&d.t>(d.noticeEnd||0)&&!d.fight.info().battle){
+      if(s&&!d.trip&&!d.state.story.muted&&d.t>(d.noticeEnd||0)&&!d.quest.busy()){
         s.seen=true;d.toast('路边见闻 · '+s.title);d.fresh=0
       }
       return
