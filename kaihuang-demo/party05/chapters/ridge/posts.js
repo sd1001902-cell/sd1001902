@@ -123,7 +123,7 @@ const Posts=(()=>{
     if(v.phase!=='work')return null;
     if(!seen.prey)seen.prey=[KhPosts.prey(chap(),CH)||(v.jobs.some(j=>j.k==='dungeon')?null:[])];
     const want=seen.prey[0];
-    if(!run)return want?.length?want:null;
+    if(!run&&!Beast.asks())return want?.length?want:null;      // 该变身还没变的，先不碰
     // 照任务走的时候一次只办一件：眼下是采集、探路或找精英，就不去招惹旁边的怪。
     return want&&v.at.k!=='kill'?[]:want
   }

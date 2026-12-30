@@ -303,8 +303,8 @@ const Beast = (() => {
     if(action||g.tick%5)return;
     const j=Posts.view().at,e=Posts.targets(j).find(e=>gap(e,p)<430&&QGeo.clear(p.x,p.y,e.x,e.y));
     if(!e)return;
-    if(!g.auto){if(hinted!==j.id){hinted=j.id;scold=-99;remind(f)}return}
-    if(Posts.run&&enter(f)){hired=f;QL.cancel();QL.status()}
+    if(!g.auto||!Posts.run){if(hinted!==j.id){hinted=j.id;scold=-99;remind(f)}return}
+    if(enter(f)){hired=f;QL.cancel();QL.status()}
   }
   // 怪的样子：row 排开站着等撞，flee 见人就跑，swarm 见了化身一拥而上。别的照旧巡游。
   function mind(g,e){
