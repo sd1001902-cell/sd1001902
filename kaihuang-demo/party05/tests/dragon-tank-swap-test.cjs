@@ -58,7 +58,7 @@ console.log('通过 · 旧版战士、圣骑士当坦克打普通和英雄黑龙
 // 正式入口固定阵容，从桥头走进开场，比较正常换坦和故意延误一次接怪。
 const probe=(fault)=>JSON.parse(require('node:child_process').execFileSync(process.execPath,
   [require('node:path').join(__dirname,'crown-balance.cjs'),process.argv[2]||'index.html'],
-  {encoding:'utf8',env:{...process.env,Q:'1',SEED:'45119',ROLE:'hunter',SPEC:'0',PLAN:'auto',OMIT:fault}}));
+  {encoding:'utf8',env:{...process.env,Q:'1',SEED:'58',ROLE:'hunter',SPEC:'0',PLAN:'auto',OMIT:fault}}));
 const normal=probe(''),late=probe('late'),d=late.probe;
 assert(normal.win&&normal.stats.swaps>=2&&normal.maxStacks===2,'正常换坦应能在两层交接并通关');
 assert(d.occurred&&d.needAt<=d.blockedAt&&d.blockedAt<d.biteAt&&d.retakeAt>=d.biteAt);

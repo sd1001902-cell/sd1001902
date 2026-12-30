@@ -40,7 +40,10 @@ function pineUI(g){
       close();fn?.()
     }}));
     if(choices?.length)actions.push({t:'稍后',fn:close});
-    popup(title,'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog')
+    const row=d.story?.log?.().find(q=>q.title===title),seal={main:'主线',route:'委托',secret:'拾遗',wind:'奇遇'}[row?.type]||(row?'支线':'见闻');
+    const shot=d.headless?null:Tale.view(g);
+    popup(title,Tale.dress(seal,zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog');
+    Tale.hang($('#pbody'),shot)
   }
   function layout(){
     if(nParty!==g.party.length){nParty=g.party.length;hudLayout()}

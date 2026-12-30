@@ -19,7 +19,7 @@ async function suite({fac,cls,seed}){
     (hit||buttons[0]).fn();pop++;return names
   };
   popup=(title,body,buttons)=>{
-    assert(body.replace(/<[^>]*>/g,'').length<=40,title+' 对话过长');
+    assert(body.slice(body.indexOf('<div class="pineTalk">')).replace(/<[^>]*>/g,'').length<=40,title+' 对话过长');
     return choose(title,buttons)
   };
   // 逐步走完村中所有叙事任务。这里只加速村内战斗，荒原下两段按正式速度实战。

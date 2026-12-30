@@ -122,11 +122,16 @@ const QStory=(()=>{
  const room=()=>QDeep.at(G.player.x,G.player.y);
  const inBattle=()=>G.ql.sub&&QTide.active(G);
  const light=(a,t=0)=>a.map((n,i)=>'<i class="qsbar '+(n==='长'?'long':'')+(i<t?' lit':'')+'"></i>').join('');
+ // 没带动作的选项就是先离开，压暗排在最后。都有动作时另补一个「稍后」。
  function dialog(title,body,choices,decor=''){
-  QL.cancel();PAUSED=true;uiShow('ql');
-  const el=$('#s-ql');
-  el.innerHTML='<article><small>第十三盏灯　/　'+esc(G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n)+'</small><h2>'+esc(title)+'</h2>'+decor+'<p>'+esc(body)+'</p><div class="qrow">'+choices.map(([label],i)=>'<button class="'+(choices.length===1?'chosen':'')+'" data-choice="'+i+'">'+esc(label)+'</button>').join('')+'</div><button class="qback" data-choice="-1" aria-label="关闭">×</button></article>';
-  el.onclick=e=>{const k=e.target.closest('[data-choice]')?.dataset.choice;if(k===undefined)return;el.onclick=null;QL.close();if(choices[k])choices[k][1]()};
+  QL.cancel();
+  const shot=Tale.view(G);PAUSED=true;uiShow('ql');
+  const el=$('#s-ql'),kind=more().find(a=>a.n===title)?.kind||(current()?.label===title?'主线':'见闻');
+  const button=([label,fn],i)=>'<button class="'+(fn?'':'ktLater')+'" data-choice="'+i+'">'+esc(label)+'</button>';
+  const rows=choices.map((c,i)=>[c,i]),leave=rows.filter(([c])=>!c[1]);
+  Tale.box(el,{title,seal:kind,place:G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n,body,decor,
+   buttons:rows.filter(([c])=>c[1]).concat(leave).map(([c,i])=>button(c,i)).join('')+(leave.length?'':button(['稍后'],-1))},shot);
+  el.onclick=e=>{const k=e.target.closest('[data-choice]')?.dataset.choice;if(k===undefined)return;el.onclick=null;QL.close();choices[k]?.[1]?.()};
  }
  function lightCode(a=[]){
   const add=k=>{
@@ -217,9 +222,9 @@ const QStory=(()=>{
    if(st.flags[a.mob])return next();
    const e=quarry(a);
    if(!e)return toast('稍等片刻，异兽正在回游');
-   return dialog(a.label,a.body,[['迎战',()=>{G.player.pick=G.input.target=e.id;engage(G,e,G.player);toast('点技能攻击，也可切换全自动')}],['观察地形',()=>{}]])
+   return dialog(a.label,a.body,[['迎战',()=>{G.player.pick=G.input.target=e.id;engage(G,e,G.player);toast('点技能攻击，也可切换全自动')}],['观察地形']])
   }
-  if(a.battle)return dialog(a.label,a.body,[['开始战斗',()=>QTide.start(G,a.battle)],['准备一下',()=>{}]]);
+  if(a.battle)return dialog(a.label,a.body,[['开始战斗',()=>QTide.start(G,a.battle)],['准备一下']]);
   if(a.choice)return dialog(a.label,a.body,a.options.map(([n,v])=>[n,()=>{st.flags[a.choice]=v;next()}]));
   if(a.choices)return dialog(a.label,a.body,a.choices.map((k,i)=>[k,i===a.correct?next:()=>dialog('再试一次',a.wrong,[['重新观察',act]])]));
   const after=st.part===steps().length-1;
@@ -236,7 +241,7 @@ const QStory=(()=>{
  function optional(it){
   if(it.done)return;
   if(it.hunt)return camp(it.pt,it.n);
-  if(it.key==='anchor')return dialog(it.n,it.desc,[['拉动锚链',()=>{s().track=it.key;QTide.start(G,'anchor')}],['暂且离开',()=>{}]]);
+  if(it.key==='anchor')return dialog(it.n,it.desc,[['拉动锚链',()=>{s().track=it.key;QTide.start(G,'anchor')}],['暂且离开']]);
   if(it.kind==='秘藏')return dialog(it.n,it.key==='lamp'?'六件旧物拼出一幅从暗渠到水闸的航图。阿蘅把船灯递过来。以后它会陪你渡过每一条河。':it.desc+'你伸手拂去淤泥，拾起了'+it.n+'。集齐六件后，回听雨村找阿蘅。',[[it.key==='lamp'?'挂起船灯':'收好旧物',()=>extra(it.key,it.chapter,it.n)]]);
   QWild.act(it.key)
  }
@@ -250,7 +255,7 @@ const QStory=(()=>{
    if(G.ql.sub)return rise();
    return QL.nav(pt,'北泽古祭坛')
   }
-  dialog('五人本 · 凶水泽','沿着九道水影穿过古祭坛，与四位本地同伴讨伐九婴。推荐 20 级。默认全自动，左上角切换，右上角退出。再进时接着上次打，野外主线可以独立完成。',[['进入凶水泽',()=>{QL.save();QFerry.enter()}],['稍后再去',()=>{}]])
+  dialog('五人本 · 凶水泽','沿着九道水影穿过古祭坛，与四位本地同伴讨伐九婴。推荐 20 级。默认全自动，左上角切换，右上角退出。再进时接着上次打，野外主线可以独立完成。',[['进入凶水泽',()=>{QL.save();QFerry.enter()}],['稍后再去']])
  }
  function track(key){
   if(inBattle())return toast('结束本场战斗后再换目标');
@@ -308,7 +313,7 @@ const QStory=(()=>{
   dialog('放弃这场战斗？','保留已经完成的任务，当前战斗重置。',[['撤到安全处',()=>{
     if(G.ql.sub)QTide.stop(G);
     const id=G.ql.sub?returnTo[room()]:'village';QL.jump(id)
-  }],['继续战斗',()=>{}]])
+  }],['继续战斗']])
  }
  function spawn(g){
   if(!g.ql.sub){
@@ -421,8 +426,8 @@ const QStory=(()=>{
   if(local)return button(local.n,()=>optional(local));
   if(!q.sub){
    const friend=G.npcs.find(n=>n.recruit&&near(p,n)<93);
-   if(friend)return button('邀请 · '+friend.n.split(' · ')[0],()=>dialog(friend.n,friend.goal+'　'+QClasses[friend.recruit]+'，可以陪你探索和作战。',[['邀请同行',()=>{st.mates=true;st.mateClass=friend.recruit;QL.setup(q.id,{x:p.x,y:p.y});toast(friend.n.split(' · ')[0]+'加入了队伍')}],['稍后再说',()=>{}]]));
-   if(st.main===20&&q.id==='village'&&near(p,QL.smooth('village',360,271))<108)return button('和小满说话',()=>dialog('夜船又开了','“以后每次夜渡，都要把第十三张票空出来。”小满在摊前挂起一盏灯，朝你眨了眨眼。',[['明天见',()=>{}]]))
+   if(friend)return button('邀请 · '+friend.n.split(' · ')[0],()=>dialog(friend.n,friend.goal+'　'+QClasses[friend.recruit]+'，可以陪你探索和作战。',[['邀请同行',()=>{st.mates=true;st.mateClass=friend.recruit;QL.setup(q.id,{x:p.x,y:p.y});toast(friend.n.split(' · ')[0]+'加入了队伍')}],['稍后再说']]));
+   if(st.main===20&&q.id==='village'&&near(p,QL.smooth('village',360,271))<108)return button('和小满说话',()=>dialog('夜船又开了','“以后每次夜渡，都要把第十三张票空出来。”小满在摊前挂起一盏灯，朝你眨了眨眼。',[['明天见']]))
   }
   if(canPractice())return button('就近历练',levelTarget(st.main===4?12:16,true).fn);
   if(q.sub&&t&&!t.level&&!t.transfer)return button('寻路 · '+t.label,guide);

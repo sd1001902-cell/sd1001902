@@ -7,7 +7,7 @@ function run(){
   const eq=check.equal,ok=check.ok,R=x=>x<10?+x.toFixed(1):Math.round(x);
   const near=(a,b,d,m)=>ok(Math.abs(a-b)<=d,m+'：'+a+' 和 '+b);
   const parts=KH_WEAVE_PARTS.filter(Boolean),six=t=>Array(6).fill(t);
-  const keys=CLS_LIST.flatMap(c=>[0,1,2].map(i=>c+i)),clsOf=k=>k.slice(0,-1),tiOf=k=>+k.slice(-1);
+  const keys=CLS_ALL.flatMap(c=>TREE[c].map((_,i)=>c+i)),clsOf=k=>k.slice(0,-1),tiOf=k=>+k.slice(-1);
   const roleOfKey=k=>TREE[clsOf(k)][tiOf(k)].role||'dps';
 
   // —— 力度表 ——
@@ -36,7 +36,7 @@ function run(){
     if(!src.length)plain.push(key+'T'+t+'-'+n);
     src.forEach((v,i)=>eq(out[i],v*k<1?+(v*k).toFixed(1):R(v*k),key+' T'+t+' '+n+' 件'))
   }
-  eq(lines,162);
+  eq(lines,keys.length*9);
   check.deepEqual(plain.sort(),['mage0T3-4','paladin0T1-2','paladin1T1-6','warrior0T1-2','warrior1T1-4'],'只有这几条不带力度');
 
   function hero(key,tiers){

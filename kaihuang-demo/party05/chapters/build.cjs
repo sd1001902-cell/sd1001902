@@ -11,7 +11,7 @@ module.exports=function chapters(html){
 const names=['pineLayout','meteorAtlas','riverStudy','sandStudy','meteorSurface','regionLayout','hollowLand','terrain','skirmish','basin8','guard8','wind8','riverRoad','story','companions','folkEvents','pineEvents','journey','pineAtlas','pineMasks','pineView','scenery','interface','south','nativeField','nativeFight','hollowFight','hollow','hollowScene','city-art','nativeRender','nativeUI'];
 const modules=names.map(n=>read('south/'+n+'.js')).join('\n');
 const preview=Object.fromEntries(['bell','sun','pine','peach','waste'].map(z=>[z,'data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'preview',z+'.webp')).toString('base64')]));
-before(boot,read('recovery.js')+'\n;'+read('stream.js').replace('@@TOWN_PREVIEW@@',()=>JSON.stringify(preview))+'\n;'+modules);
+before(boot,read('tale.js')+'\n;'+read('recovery.js')+'\n;'+read('stream.js').replace('@@TOWN_PREVIEW@@',()=>JSON.stringify(preview))+'\n;'+modules);
 once('for(const m of q.B)push(m);',`for(const m of q.B)push(m);
 const bond=South.friend();
 if(bond&&q.id==='ruins')push(bond);`);
@@ -82,6 +82,6 @@ removeField(/^function zoneSpawns\(Z\) \{[\s\S]*?(?=^function newField\()/m,'');
 removeField(/^G\.spawns = zoneSpawns\(Z\);.*$/m,'G.spawns=[];');
 once('function enter(zone,arrival){','function enter(zone,arrival){\nif(G?.ridge)Ridge.QL.leave();');
 once('if(opening){\n       owner=ch;state=restore(ch);','if(opening){\n       if(G?.ridge)Ridge.QL.leave();\n       owner=ch;state=restore(ch);');
-head=head.replace('</head>',()=>'<style>'+read('ridge/panel.css')+'</style></head>');
+head=head.replace('</head>',()=>'<style>'+read('ridge/panel.css')+read('tale.css')+'</style></head>');
 return head+'<script>'+src+'</script>'+tail;
 };

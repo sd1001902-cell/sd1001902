@@ -640,5 +640,5 @@ const Journey=(()=>{
     g.ridge.hunt=(c?.step.kind==='hunt'||c?.step.kind==='train')?c.step.id:null;
     if(c?.step.kind==='go'&&inReach(target(),g))stepOn(c);
   }
-  return {install,forms,unlocked,has,target,inReach,activate,track,fly,power,kill,tick,selectMap,map,items,summary,practice,blocked,hunts};
+  return {install,forms,unlocked,has,mainKey,target,inReach,activate,track,fly,power,kill,tick,selectMap,map,items,summary,practice,blocked,hunts};
 })();

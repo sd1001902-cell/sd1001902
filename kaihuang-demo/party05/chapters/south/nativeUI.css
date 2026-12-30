@@ -7,13 +7,6 @@
 .pineLinks{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:6px;flex:none}
 .pineLinks .btn,.pinePlan .btn{min-height:35px;padding:5px 13px}
 .pinePlan .btn{background:linear-gradient(#8a3024,#5c1d16);color:#f4e6c0;border-color:#c8a86a}
-.pineTalk{white-space:pre-wrap;line-height:1.7;font-size:15px;min-width:min(404px,65vw);padding:6px 0 3px}
-#s-pop .pineDialog{letter-spacing:1.5px}
-#s-pop:has(.pineDialog) .pop{max-width:min(100%,650px)}
-#s-pop:has(.pineDialog) .btn{min-height:38px}
-#s-pop:has(.pineDialog) #pbtns :is(.big,.btn){white-space:normal}
-#s-pop:has(.pineDialog) #pbtns{gap:8px}
-#s-pop:has(.pineDialog) #pbody{touch-action:pan-x pan-y}
 
 /* 只有全屏地图和村内探索列表使用这里的弹层。战斗与常驻界面仍由原版画布绘制。 */
 .pineAtlas:not([hidden]){

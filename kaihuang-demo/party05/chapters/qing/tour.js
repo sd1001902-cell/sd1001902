@@ -356,7 +356,7 @@ const QL=(()=>{
      const label=q.key===state.track?'追踪中':q.key?(10+2*q.chapter)+' 级':(state.main+1)+' / 20';
      return '<button class="qc'+(i===0?' on':'')+'" data-qing-key="'+esc(q.key)+'">'+
        '<img class="pinePlace" loading="lazy" alt="" src="'+ChapterArt.url('art/'+file+'.webp')+'"><b>'+esc(q.n)+'</b>'+
-       '<span>'+esc(where)+'</span><div class="pb"><u>'+q.kind+' · '+label+'</u></div></button>'
+       '<span class="ktWhere">'+esc(where)+'</span><span class="ktWhat">'+esc(q.desc)+'</span><div class="pb"><u>'+q.kind+' · '+label+'</u></div></button>'
    }).join('');
    const links=[['journal','行记'],['tasks','支线'],['mates','同伴'],['water','潜水'],['map',sub()?'水下地图':'区域地图'],['world','世界地图']];
    return '<div class="qcs scroll pineQuests">'+(cards||'<p class="gold">第十三盏灯 · 青岚泽的故事已全部完成</p>')+'</div>'+

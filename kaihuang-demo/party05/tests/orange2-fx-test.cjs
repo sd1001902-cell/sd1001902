@@ -4,12 +4,13 @@
 const {createCanvas,Path2D}=require('@napi-rs/canvas'),fs=require('node:fs'),{Script}=require('node:vm'),assert=require('node:assert/strict');
 function checkOrange2(){
   initGlow();SAVE.set.impact=1;SCREEN='play';SND_ON=false;
+  const WL=['flute','cauldron','nightpass'];
   const KINDS={warrior:['guardcd','wave','bulwark'],paladin:['bounce','grace','duet','dawn'],hunter:['howl','gale','return'],
     rogue:['shadow','venom','night','knife'],priest:['spirit','rise','atone','lamp','calm'],mage:['phoenix','spike','echo','orb','haste']};
   const SELF=['guardcd','bulwark','grace','duet','dawn','howl','gale','night','spirit','rise','calm','haste'];
-  const all=Object.values(KINDS).flat();
-  assert.deepEqual(Object.keys(KH_OR_FX).sort(),[...all].sort(),'KH_OR_FX 要和 ORANGE2.md 的 kind 表一致');
-  assert.deepEqual(Object.keys(KH_OR_DRAW).sort(),[...all].sort(),'每种 kind 都要有画法');
+  const all=Object.values(KINDS).flat();   // 术士三种触发由 warlock-gear、warlock-suit 两项测
+  assert.deepEqual(Object.keys(KH_OR_FX).filter(k=>!WL.includes(k)).sort(),[...all].sort(),'KH_OR_FX 要和 ORANGE2.md 的 kind 表一致');
+  assert.deepEqual(Object.keys(KH_OR_DRAW).filter(k=>!WL.includes(k)).sort(),[...all].sort(),'每种 kind 都要有画法');
   for(const k of all){
     const [rgb,col,label,sound,size,gap]=KH_OR_FX[k];
     assert.match(rgb,/^\d+,\d+,\d+$/);assert.ok(GLOW[col],k+' 粒子颜色');assert.ok(label&&label.length<=5,k+' 短标签');

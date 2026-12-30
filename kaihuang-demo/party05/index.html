@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="77145acd4409">
+<meta name="kh-ver" content="39602685aad4">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -937,13 +937,6 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .pineLinks{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:6px;flex:none}
 .pineLinks .btn,.pinePlan .btn{min-height:35px;padding:5px 13px}
 .pinePlan .btn{background:linear-gradient(#8a3024,#5c1d16);color:#f4e6c0;border-color:#c8a86a}
-.pineTalk{white-space:pre-wrap;line-height:1.7;font-size:15px;min-width:min(404px,65vw);padding:6px 0 3px}
-#s-pop .pineDialog{letter-spacing:1.5px}
-#s-pop:has(.pineDialog) .pop{max-width:min(100%,650px)}
-#s-pop:has(.pineDialog) .btn{min-height:38px}
-#s-pop:has(.pineDialog) #pbtns :is(.big,.btn){white-space:normal}
-#s-pop:has(.pineDialog) #pbtns{gap:8px}
-#s-pop:has(.pineDialog) #pbody{touch-action:pan-x pan-y}
 
 /* 只有全屏地图和村内探索列表使用这里的弹层。战斗与常驻界面仍由原版画布绘制。 */
 .pineAtlas:not([hidden]){
@@ -983,7 +976,6 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #qloading{display:none;position:absolute;inset:0;z-index:80;pointer-events:auto;background:#071e25b5}
 #qloading.on{display:flex;align-items:center;justify-content:center}
 #s-ql{background:radial-gradient(ellipse at center,#231f19f9,#100f0efc 90%);gap:8px;color:#f7ebd4;padding-top:8px;padding-bottom:12px;justify-content:center;align-items:center;font:14px/1.5 var(--serif)}
-#s-ql:has(article){background:#0b0a0988}
 #s-ql header,#s-ql main,.qrow,.qribbon{display:flex;align-items:center;gap:8px}
 #s-ql header{width:100%;max-width:940px;height:41px;gap:4px;border-bottom:1px solid #5a4f3c}
 #s-ql header strong{font-size:19px;letter-spacing:2px;color:#ecd8ab;margin:0 6px 0 3px;white-space:nowrap}
@@ -1004,17 +996,12 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .qcard strong{font-size:20px;color:#ffdc91;display:block;margin:3px 0}
 .qcard span{font-size:12px}
 .qrow{justify-content:center}
-#s-ql article{max-width:435px;border:1px solid #bf9c63;outline:1px solid #8b7341;outline-offset:3px;background:linear-gradient(130deg,#25211d,#13110f);padding:19px 27px;box-shadow:0 6px 34px #0009}
-#s-ql article p{font-size:16px;margin:10px 0 18px}
 #s-ql .qrow button{min-width:92px}
 
 
 .qcard canvas{position:absolute;left:50%;top:40%;width:74%;max-width:154px;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 7px #002e39)}
 .qcard div{background:linear-gradient(transparent 46%,#031c20cc 77%,#041517)}
 #s-ql button:disabled{opacity:.48;cursor:default}
-#s-ql article{position:relative;max-width:min(490px,92%);max-height:95%;overflow:auto;padding:18px 28px 22px;border-radius:4px}
-#s-ql article .qback{position:absolute;top:6px;right:7px;min-width:36px;background:none;border:0;font-size:23px}
-#s-ql article .qrow{flex-wrap:wrap}
 #s-ql header,#s-ql footer{flex:none}
 #s-ql button.chosen{background:linear-gradient(#79572c,#483015);border-color:#c8a86a;color:#ffedbf}
 #s-ql button.wet{color:#eed49f;background:linear-gradient(#3b3023,#281e16);border-color:#8b7147}
@@ -1340,7 +1327,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-ql.ridgeUI p{margin:0;line-height:1.5;font-size:14px}
 #s-ql.ridgeUI small{font-size:12.5px;color:#beaf91}
 #s-ql.ridgeUI .rg-journal,#s-ql.ridgeUI .rg-tasks,#s-ql.ridgeUI .rg-shapes,#s-ql.ridgeUI .rg-party{width:100%;max-width:946px;flex:1;min-height:0;max-height:430px;display:flex;gap:14px}
-#s-ql.ridgeUI .rg-scroll,#s-ql.ridgeUI .storyTalk{overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#806844 #19150f;-webkit-overflow-scrolling:touch}
+#s-ql.ridgeUI .rg-scroll{overflow-y:auto;overflow-x:hidden;min-height:0;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#806844 #19150f;-webkit-overflow-scrolling:touch}
 #s-ql.ridgeUI .rg-scroll button{touch-action:pan-x pan-y}
 #s-ql.ridgeUI .rg-cover{flex:0 0 35%;position:relative;isolation:isolate;overflow:hidden;border-radius:4px;border:1px solid #a58954;display:flex;flex-direction:column;justify-content:space-between;padding:13px 15px;text-shadow:1px 1px 4px #000}
 #s-ql.ridgeUI .rg-cover img,#s-ql.ridgeUI .rg-cover:after{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
@@ -1381,20 +1368,132 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #s-ql.ridgeUI .rg-tools .rg-actions{margin-top:10px}
 #s-ql.ridgeUI .rg-lesson{margin:16px 0;padding:13px 0;border-block:1px solid #a78a5e4d}
 #s-ql.ridgeUI .rg-lesson p{margin-top:5px}
-#s-ql.ridgeUI:has(.storyTalk){background:transparent;justify-content:flex-end}
-#s-ql.ridgeUI .storyTalk{width:min(92%,640px);max-height:90%;margin-bottom:7px;padding:14px 20px;background:linear-gradient(120deg,#29231cf7,#13100efc);border:1px solid #bf9c63;outline:1px solid #8b7341;outline-offset:3px;box-shadow:0 6px 28px #000a;border-radius:4px}
-#s-ql.ridgeUI .storyTalk>div{display:flex;justify-content:space-between;align-items:center}
-#s-ql.ridgeUI .storyTalk b{font-size:17px;color:#ffdd91}
-#s-ql.ridgeUI .storyTalk p{margin:8px 0 11px;font-size:16px;color:#fff4df}
-#s-ql.ridgeUI .storyTalk button{float:right;min-width:94px}
 
 .ridgeTasks{display:grid;align-content:start;gap:12px;height:100%;padding:12px;box-sizing:border-box}
-.ridgeTasks>div{padding:14px 16px;border:1px solid #9c7956;border-radius:10px;background:linear-gradient(110deg,#103736,#18262b);color:#f3ead4}
-.ridgeTasks small{color:#9dddcf;font-weight:600;font-size:13px}
-.ridgeTasks h3{color:#ffdb8c;margin:7px 0 5px;font-size:18px}
+.ridgeTasks small{font-weight:600;font-size:13px}
+.ridgeTasks h3{margin:7px 0 5px;font-size:18px}
 .ridgeTasks p{margin:0;font-size:15px;line-height:1.6}
 .ridgeTasks>section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ridgeTasks .btn{min-height:40px;margin:0}
+/* 任务窗口与行记。乌木旧铜的外框，旧纸写故事，朱漆按钮是要做的事。配色只在这里定一次。 */
+#ui{--kt-wood:repeating-linear-gradient(118deg,#f4d48806 0 1px,transparent 1px 4px),radial-gradient(ellipse at 80% 0,#5a432d88,transparent 70%),linear-gradient(120deg,#33271d,#1a1512 72%);
+ --kt-rim:0 0 0 2px #190e09,0 0 0 3px #97714c88,0 10px 30px #050302d9,inset 0 0 0 2px #1c140f,inset 0 0 0 3px #8967417a;
+ --kt-paper:repeating-linear-gradient(94deg,#8a5a2408 0 2px,transparent 2px 7px),linear-gradient(90deg,#c9a96e,#ecd9ae 7%,#f3e5c2 40%,#efdcb4 92%,#c8a86c);
+ --kt-lacquer:linear-gradient(#a5532d,#772919 75%,#843a23);--kt-plank:linear-gradient(#4a3a2b,#29211b 72%,#36281d);
+ --kt-corner:linear-gradient(#f0cc82,#a8763a);--kt-ink:#3a2413;--kt-title:#7c2417;--kt-soft:#7a5c39}
+
+/* —— 对话：第一章走通用弹窗，第二章起画在 #s-ql —— */
+#s-pop:has(.pineDialog),#ui #s-ql:has(.ktBox){background:radial-gradient(ellipse at 50% 55%,#0b0806a6,#070504e0)}
+#ui #s-ql:has(.ktBox){justify-content:center;padding-top:8px;padding-bottom:8px}
+:is(#s-pop .pop:has(.pineDialog),.ktBox){--pic:178px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:min(690px,calc(100% - 20px));max-width:none;min-width:0;min-height:236px;max-height:calc(100% - 16px);margin:auto;padding:13px 13px 12px calc(var(--pic) + 26px);border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim)}
+/* 四角包铜 */
+:is(#s-pop .pop:has(.pineDialog),.ktBox,.ssBox:has(.ssRow,.txt,.ssStats8)):before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:2;border:0;border-radius:8px;
+ --c:var(--kt-corner);background:var(--c) 0 0/24px 3px,var(--c) 0 0/3px 24px,var(--c) 100% 0/24px 3px,var(--c) 100% 0/3px 24px,var(--c) 0 100%/24px 3px,var(--c) 0 100%/3px 24px,var(--c) 100% 100%/24px 3px,var(--c) 100% 100%/3px 24px;background-repeat:no-repeat}
+/* 标题和正文接成一页 */
+:is(#s-pop:has(.pineDialog) :is(#ptitle,#pbody),.ktTitle,.ktBody){margin:0;color:var(--kt-ink);text-shadow:none;background:var(--kt-paper)}
+#ui :is(#s-pop .pineDialog,.ktTitle){position:relative;flex:none;margin:0;padding:13px 74px 9px 20px;font:700 20px/1.3 var(--serif);letter-spacing:2px;text-align:left;color:var(--kt-title);border-radius:3px 3px 0 0;box-shadow:inset 0 9px 12px -9px #7a4e1f}
+:is(#s-pop .pineDialog,.ktTitle):after{content:"";position:absolute;left:20px;right:76px;bottom:3px;height:1px;background:linear-gradient(90deg,#9a5f2c,#9a5f2c77 60%,transparent)}
+:is(#s-pop:has(.pineDialog) #pbody,.ktBody){flex:1;min-height:0;margin-top:-1px;padding:10px 20px 13px;border-radius:0 0 3px 3px;box-shadow:inset 0 -10px 13px -10px #7a4e1f;overflow-y:auto;touch-action:pan-x pan-y;scrollbar-width:thin;scrollbar-color:#a37a44 transparent;overscroll-behavior:contain}
+#ui :is(#s-pop,#s-ql) .pineTalk{white-space:pre-wrap;margin:0;font:600 15.5px/1.72 var(--serif);letter-spacing:.3px;min-width:0;padding:0;color:var(--kt-ink);text-align:left}
+#ui .pineTalk b{color:var(--kt-title)}
+/* 朱印 */
+.ktSeal{position:absolute;right:26px;top:19px;z-index:1;box-sizing:border-box;width:38px;height:38px;padding:2px 0 0 1px;display:grid;place-items:center;transform:rotate(-5deg);font:700 15px/1.02 var(--serif);letter-spacing:0;white-space:pre;text-align:center;color:#fbe6c4;background:#b0301e;border-radius:4px;box-shadow:inset 0 0 0 1.5px #b0301e,inset 0 0 0 2.5px #f3d2a6cc,0 0 0 1px #8c2415;opacity:.93}
+/* 实景 */
+.ktPic{position:absolute;left:13px;top:13px;bottom:12px;width:var(--pic);margin:0;overflow:hidden;border-radius:3px;background:#1a1410;border:2px solid #b58c54;box-sizing:border-box;box-shadow:0 0 0 1px #140c07,0 2px 6px #000a}
+.ktPic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.ktPic:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 20px #1a0e06b8,inset 0 0 0 1px #2a1a0e}
+.ktPic figcaption{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:14px 6px 5px;text-align:center;font:600 13px var(--serif);letter-spacing:3px;color:#ffe2a4;text-shadow:0 1px 2px #000;background:linear-gradient(transparent,#140c07e6 62%)}
+/* 要做的事 */
+:is(#s-pop:has(.pineDialog) #pbtns,.ktRow){display:flex;flex:none;gap:9px;margin-top:11px;justify-content:stretch;flex-wrap:wrap}
+#ui :is(#s-pop:has(.pineDialog) #pbtns,#s-ql .ktRow) button{position:relative;flex:1 1 auto;box-sizing:border-box;min-width:82px;min-height:42px;padding:6px 14px;white-space:normal;font:600 15px/1.25 var(--serif);letter-spacing:1px;color:#ffe9b8;text-shadow:0 1px 2px #2a0a04;border:1px solid #d9a45a;border-radius:4px;background:var(--kt-lacquer);box-shadow:0 2px 0 #1a0a08,inset 0 1px #ffe0a04d,inset 0 0 0 2px #5b1d1166}
+#ui :is(#s-pop:has(.pineDialog) #pbtns .btn:last-child:not(:first-child),#s-ql .ktRow .ktLater){flex:0 0 auto;min-width:74px;margin-left:auto;padding:6px 10px;color:#d9c7a2;border-color:#796044;background:var(--kt-plank);text-shadow:0 1px 2px #15100b;box-shadow:0 2px 0 #0f0a07,inset 0 1px #fff1be29}
+#ui :is(#s-pop:has(.pineDialog) #pbtns,.ktRow) button:active{transform:translateY(1px);filter:brightness(1.18)}
+/* 灯语 */
+.ktBody .qsignal{margin:6px 0 12px;padding:9px 14px;width:max-content;background:#2a1c12;border-radius:20px;box-shadow:inset 0 0 0 1px #a07440}
+
+/* —— 行记和任务列表 —— */
+/* 第一章：南境行记、附近事件 */
+#ui .ssBox:has(.ssRow,.txt,.ssStats8){border:1px solid #b58c54;border-radius:7px;background:var(--kt-wood);box-shadow:var(--kt-rim)}
+#ui .ssBox:has(.ssRow,.txt,.ssStats8) header{border-bottom-color:#947349;color:#ffdf9c}
+#ui .ssBox:has(.ssRow,.txt,.ssStats8) main{flex:1;margin-top:9px;padding:4px 16px 8px;border-radius:3px;color:var(--kt-ink);background:var(--kt-paper);box-shadow:inset 0 9px 12px -9px #7a4e1f,inset 0 -10px 13px -10px #7a4e1f;scrollbar-color:#a37a44 transparent}
+#ui .ssBox main:has(.ssRow,.txt,.ssStats8) :is(.txt,.ssAside){font:600 15px/1.7 var(--serif);color:var(--kt-ink);padding:10px 2px}
+#ui .ssBox main .ssRow{background:none;border:0;border-bottom:1px solid #a87c4866;color:var(--kt-ink);padding:9px 4px}
+#ui .ssBox main .ssRow:last-child{border-bottom:0}
+#ui .ssBox main .ssRow b{color:var(--kt-title);font-weight:700}
+#ui .ssBox main .ssRow small{color:var(--kt-soft)}
+#ui .ssBox main .ssRow span{color:#fbe6c4;background:#8a5a30;border-radius:3px;padding:1px 8px;font-size:13px}
+#ui .ssBox main .ssRow.ssEvent8 span{background:#a83a24}
+#ui .ssBox main .ssRow div{color:var(--kt-ink)}
+#ui .ssBox:has(.ssRow,.txt,.ssStats8) .ssB,#ui .ssBox:has(.ssRow,.txt,.ssStats8) .ssTabs button{border:1px solid #796044;border-radius:4px;color:#ebdab9;background:var(--kt-plank);box-shadow:inset 0 1px #fff1be29}
+#ui .ssBox:has(.ssRow,.txt,.ssStats8) .ssTabs .on{color:#ffdf9c;border-color:#a4824d;background:linear-gradient(#27524c,#133632)}
+#ui .ssBox:has(.ssRow,.txt,.ssStats8) .ssB.prime{border-color:#dea85b;color:#ffe7af;background:var(--kt-lacquer)}
+
+#ui .ssBox main .ssStats8,#ui .ssBox main .ssStats8 :is(div,p,span,b,small){color:var(--kt-ink)}
+#ui .ssBox main .ssStats8 b{color:var(--kt-title)}
+#ui .ssBox main .ssStats8 small{color:var(--kt-soft)}
+#ui .ssBox main .ssValues8{border-color:#a87c4866;background:#c98a3a26}
+#ui .ssBox main .ssValues8>div{border-color:#a87c4866}
+#ui .ssBox main .ssMeter8{background:#a87c4855}
+#ui .ssBox main .ssMeter8 i{background:#b0301e}
+/* 第二章起：整屏行记。顶栏跟角色菜单一致 */
+#ui #s-ql:has(>header){background:var(--kt-wood)}
+#ui #s-ql>header{box-sizing:border-box;padding:0 6px 0 8px;border:1px solid #947349;border-radius:5px;background:repeating-linear-gradient(118deg,#f4d48805 0 1px,transparent 1px 4px),linear-gradient(#453327,#261e1a 64%,#211b18);box-shadow:inset 0 2px #efd09c22,0 2px 3px #0005}
+#ui #s-ql>header :is([data-action=tab],[data-op=tab]).chosen{color:#ffdf9c;background:linear-gradient(#27524c,#133632);border-bottom:2px solid #f4c977;box-shadow:inset 0 2px #4d8c79}
+#ui #s-ql :is(.qstorycover,.rg-cover){border:2px solid #b58c54;border-radius:3px;box-shadow:0 0 0 1px #140c07,0 2px 6px #000a,inset 0 0 20px #1a0e06b8}
+#ui #s-ql :is(.qjournalbody,.qitems,.rg-pages,.rg-tasks>.rg-scroll){box-sizing:border-box;border-radius:3px;color:var(--kt-ink);background:var(--kt-paper);box-shadow:inset 0 9px 12px -9px #7a4e1f,inset 0 -10px 13px -10px #7a4e1f;scrollbar-color:#a37a44 transparent}
+#ui #s-ql :is(.qjournalbody,.rg-pages){padding:10px 16px 11px}
+#ui #s-ql .qitems{padding:3px 12px}
+#ui #s-ql .rg-tasks>.rg-scroll{padding:3px 8px}
+#ui #s-ql :is(.qjournalbody,.rg-pages) h2{color:var(--kt-title)}
+#ui #s-ql :is(.qitems,.rg-tasks) section{border-top:0;border-bottom:1px solid #a87c4866;background:none}
+#ui #s-ql :is(.qitems,.rg-tasks) section:last-child{border-bottom:0}
+#ui #s-ql :is(.qitems,.rg-tasks) section b{font-size:16px;color:var(--kt-title)}
+#ui #s-ql :is(.qitems,.rg-tasks) section small{color:var(--kt-soft)}
+#ui #s-ql :is(.qitems,.rg-tasks) section p{color:var(--kt-ink)}
+#ui #s-ql .rg-tasks section.rg-active{background:#c98a3a3d}
+#ui #s-ql .rg-tasks section .rg-why{color:#a5341f}
+#ui #s-ql .qitems section>span,#ui #s-ql .qjournalbody li.ok,#ui #s-ql :is(.rg-pages,.rg-tasks) .rg-paid,#ui #s-ql .rg-pages .rg-paid i{color:#41703a}
+#ui #s-ql :is(.qjournalbody,.rg-pages) li{color:#6d5335;border-color:#a87c4855}
+#ui #s-ql .rg-pages li i{color:#9a7647}
+#ui #s-ql .rg-pages li small{color:var(--kt-soft)}
+#ui #s-ql .qjournalbody li.now,#ui #s-ql .rg-pages :is(.rg-active,.rg-active i,.rg-goal){color:#a5341f;font-weight:700}
+#ui #s-ql :is(.qjournalbody,.rg-info) p,#ui #s-ql .rg-items{color:var(--kt-ink)}
+#ui #s-ql .qjournalbody p b{color:var(--kt-title)}
+#ui #s-ql .rg-info p{color:#6d5335}
+#ui #s-ql .rg-items span{color:#fbe6c4;background:#8a5a30;border-color:#6b431f}
+#ui #s-ql .rg-items small{color:var(--kt-soft)}
+/* 纸上的章节签和按钮 */
+#ui #s-ql :is(.qjournalbody,.rg-pages) nav button{border:1px solid #a87c4880;color:#6d4a26;background:#fff3d655;box-shadow:none;text-shadow:none}
+#ui #s-ql :is(.qjournalbody,.rg-pages) nav button.wet{border-color:#a5341f;color:#a5341f}
+#ui #s-ql :is(.qjournalbody,.rg-pages) nav button.chosen{border-color:#8c2415;color:#fbe6c4;background:#b0301e}
+#ui #s-ql:has(.qjournal,.qitems,.rg-journal,.rg-tasks) :is(.qroute,.rg-actions,.qtabrow,.qitems,.rg-scroll,footer) button{border:1px solid #796044;border-radius:4px;color:#ebdab9;background:var(--kt-plank);box-shadow:0 1px 2px #0007,inset 0 1px #fff1be29}
+#ui #s-ql .qtabrow button.wet{color:#ffdf9c;border-color:#a4824d;background:linear-gradient(#27524c,#133632)}
+#ui #s-ql:has(.qjournal,.qitems,.rg-journal,.rg-tasks) :is(.qroute,.rg-actions,footer) button.chosen,#ui #s-ql :is(.qitems,.rg-tasks) section button:enabled{border-color:#dea85b;color:#ffe7af;background:var(--kt-lacquer)}
+#ui #s-ql button:disabled{opacity:.5}
+
+/* 角色菜单的任务页：一张张任务纸 */
+#ui .pineQuests .qc{border:1px solid #a87c48;border-radius:4px;color:var(--kt-ink);background:var(--kt-paper);box-shadow:0 0 0 1px #140c07,0 2px 6px #0008,inset 0 -10px 13px -10px #7a4e1f}
+#ui .pineQuests .qc .pinePlace{border:1px solid #8a6236;border-radius:2px;box-sizing:border-box}
+#ui .pineQuests .qc b{color:var(--kt-title);text-shadow:none}
+#ui .pineQuests .qc span{color:var(--kt-ink);text-shadow:none}
+#ui .pineQuests .qc span.ktWhere{min-height:0;color:var(--kt-soft);font-weight:600}
+#ui .pineQuests .qc span.ktWhat{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#ui .pineQuests .qc .pb{border:0;border-radius:3px;background:#8a5a30}
+#ui .pineQuests .qc .pb i{background:#41703a}
+#ui .pineQuests .qc .pb u{color:#fbe6c4;text-shadow:none}
+#ui .pineQuests .qc.on{border-color:#ffd27c;box-shadow:0 0 0 2px #d99a3f,0 0 14px #e0a04a88,inset 0 -10px 13px -10px #7a4e1f}
+#ui .pineQuests .qc.on .pb{background:#b0301e}
+#ui .pineQuests .qc.av{filter:saturate(.72)}
+.ridgeTasks>div{padding:15px 20px;border:1px solid #a87c48;border-radius:4px;color:var(--kt-ink);background:var(--kt-paper);box-shadow:0 0 0 1px #140c07,inset 0 -10px 13px -10px #7a4e1f}
+.ridgeTasks small{color:var(--kt-soft)}.ridgeTasks h3{color:var(--kt-title);font-family:var(--serif)}.ridgeTasks p{font-family:var(--serif);font-weight:600}
+
+@media (max-width:700px),(max-height:340px){
+ :is(#s-pop .pop:has(.pineDialog),.ktBox){--pic:136px;min-height:206px;padding-top:10px;padding-bottom:9px}
+ .ktPic{top:10px;bottom:9px}
+ #ui :is(#s-pop .pineDialog,.ktTitle){font-size:18px;padding:10px 64px 8px 15px}.ktSeal{top:14px;right:22px;width:35px;height:35px;font-size:14px}
+ :is(#s-pop:has(.pineDialog) #pbody,.ktBody){padding:7px 15px 10px}#ui :is(#s-pop,#s-ql) .pineTalk{font-size:14.5px;line-height:1.62}
+ :is(#s-pop:has(.pineDialog) #pbtns,.ktRow){margin-top:8px}#ui :is(#s-pop:has(.pineDialog) #pbtns,#s-ql .ktRow) button{min-height:38px}
+}
 </style></head>
 <body>
 <div id="probe"></div>
@@ -119070,7 +119169,33 @@ csInit();
 try{kcInit()}catch(e){KC.active=false;kcMessage('仅本机 · 请检查浏览器存储','warn');kcRender()}
 $('#load').remove(); LAST = performance.now(); requestAnimationFrame(frame);
 }
-// 只处理当前已校验角色，按原任务的完成标志幂等补发。第一章仍在对应剧情领取。
+/* 任务窗口。四章的对话共用一个样子：左边是眼前的实景，右边一页旧纸，下面是要做的事。样式在 tale.css。 */
+const Tale=(()=>{
+  // 不带按键重画一帧，再裁玩家四周，人和景都是现场的。画不出来时只留边框和地名。
+  function view(g){
+    const from=$('#cv'),keep=FDT;
+    if(!g?.player||!from?.width)return null;
+    try{
+      FDT=0;render(g,1);
+      const w=204,h=246,k=from.width/LW,[px,py]=W2S(g.player.x,g.player.y),cv=document.createElement('canvas');
+      cv.width=w*2;cv.height=h*2;
+      const c=cv.getContext('2d');c.imageSmoothingQuality='high';
+      c.drawImage(from,clamp(px-w/2,0,LW-w)*k,clamp(py-h*.6,0,LH-h)*k,w*k,h*k,0,0,cv.width,cv.height);
+      return cv
+    }catch(e){return null}finally{FDT=keep}
+  }
+  const dress=(seal,place)=>'<figure class="ktPic"><figcaption>'+esc(place)+'</figcaption></figure><i class="ktSeal">'+[...seal].join('\n')+'</i>';
+  const hang=(el,shot)=>{if(shot)el?.querySelector?.('.ktPic')?.prepend?.(shot)};
+  // 第二章起的对话画在 #s-ql 里。buttons 是拼好的按钮。
+  function box(el,{title,seal,place,body,decor='',buttons,cls=''},shot){
+    el.innerHTML='<div class="ktBox '+cls+'">'+dress(seal,place)+'<h2 class="ktTitle">'+esc(title)+'</h2><div class="ktBody scroll">'+decor+
+      '<p class="pineTalk">'+esc(body)+'</p></div><div class="ktRow">'+buttons+'</div></div>';
+    hang(el,shot)
+  }
+  return {view,dress,hang,box}
+})();
+
+;// 只处理当前已校验角色，按原任务的完成标志幂等补发。第一章仍在对应剧情领取。
 function khMakeGood(ch){
   const note=[];
   let n=0,items=0;
@@ -128577,7 +128702,10 @@ function pineUI(g){
       close();fn?.()
     }}));
     if(choices?.length)actions.push({t:'稍后',fn:close});
-    popup(title,'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog')
+    const row=d.story?.log?.().find(q=>q.title===title),seal={main:'主线',route:'委托',secret:'拾遗',wind:'奇遇'}[row?.type]||(row?'支线':'见闻');
+    const shot=d.headless?null:Tale.view(g);
+    popup(title,Tale.dress(seal,zone.n)+'<div class="pineTalk">'+esc(body)+'</div>',actions,'pineDialog');
+    Tale.hang($('#pbody'),shot)
   }
   function layout(){
     if(nParty!==g.party.length){nParty=g.party.length;hudLayout()}
@@ -131393,11 +131521,16 @@ const QStory=(()=>{
  const room=()=>QDeep.at(G.player.x,G.player.y);
  const inBattle=()=>G.ql.sub&&QTide.active(G);
  const light=(a,t=0)=>a.map((n,i)=>'<i class="qsbar '+(n==='长'?'long':'')+(i<t?' lit':'')+'"></i>').join('');
+ // 没带动作的选项就是先离开，压暗排在最后。都有动作时另补一个「稍后」。
  function dialog(title,body,choices,decor=''){
-  QL.cancel();PAUSED=true;uiShow('ql');
-  const el=$('#s-ql');
-  el.innerHTML='<article><small>第十三盏灯　/　'+esc(G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n)+'</small><h2>'+esc(title)+'</h2>'+decor+'<p>'+esc(body)+'</p><div class="qrow">'+choices.map(([label],i)=>'<button class="'+(choices.length===1?'chosen':'')+'" data-choice="'+i+'">'+esc(label)+'</button>').join('')+'</div><button class="qback" data-choice="-1" aria-label="关闭">×</button></article>';
-  el.onclick=e=>{const k=e.target.closest('[data-choice]')?.dataset.choice;if(k===undefined)return;el.onclick=null;QL.close();if(choices[k])choices[k][1]()};
+  QL.cancel();
+  const shot=Tale.view(G);PAUSED=true;uiShow('ql');
+  const el=$('#s-ql'),kind=more().find(a=>a.n===title)?.kind||(current()?.label===title?'主线':'见闻');
+  const button=([label,fn],i)=>'<button class="'+(fn?'':'ktLater')+'" data-choice="'+i+'">'+esc(label)+'</button>';
+  const rows=choices.map((c,i)=>[c,i]),leave=rows.filter(([c])=>!c[1]);
+  Tale.box(el,{title,seal:kind,place:G.ql.sub?QDeep.names[room()]:QPts[G.ql.id].n,body,decor,
+   buttons:rows.filter(([c])=>c[1]).concat(leave).map(([c,i])=>button(c,i)).join('')+(leave.length?'':button(['稍后'],-1))},shot);
+  el.onclick=e=>{const k=e.target.closest('[data-choice]')?.dataset.choice;if(k===undefined)return;el.onclick=null;QL.close();choices[k]?.[1]?.()};
  }
  function lightCode(a=[]){
   const add=k=>{
@@ -131488,9 +131621,9 @@ const QStory=(()=>{
    if(st.flags[a.mob])return next();
    const e=quarry(a);
    if(!e)return toast('稍等片刻，异兽正在回游');
-   return dialog(a.label,a.body,[['迎战',()=>{G.player.pick=G.input.target=e.id;engage(G,e,G.player);toast('点技能攻击，也可切换全自动')}],['观察地形',()=>{}]])
+   return dialog(a.label,a.body,[['迎战',()=>{G.player.pick=G.input.target=e.id;engage(G,e,G.player);toast('点技能攻击，也可切换全自动')}],['观察地形']])
   }
-  if(a.battle)return dialog(a.label,a.body,[['开始战斗',()=>QTide.start(G,a.battle)],['准备一下',()=>{}]]);
+  if(a.battle)return dialog(a.label,a.body,[['开始战斗',()=>QTide.start(G,a.battle)],['准备一下']]);
   if(a.choice)return dialog(a.label,a.body,a.options.map(([n,v])=>[n,()=>{st.flags[a.choice]=v;next()}]));
   if(a.choices)return dialog(a.label,a.body,a.choices.map((k,i)=>[k,i===a.correct?next:()=>dialog('再试一次',a.wrong,[['重新观察',act]])]));
   const after=st.part===steps().length-1;
@@ -131507,7 +131640,7 @@ const QStory=(()=>{
  function optional(it){
   if(it.done)return;
   if(it.hunt)return camp(it.pt,it.n);
-  if(it.key==='anchor')return dialog(it.n,it.desc,[['拉动锚链',()=>{s().track=it.key;QTide.start(G,'anchor')}],['暂且离开',()=>{}]]);
+  if(it.key==='anchor')return dialog(it.n,it.desc,[['拉动锚链',()=>{s().track=it.key;QTide.start(G,'anchor')}],['暂且离开']]);
   if(it.kind==='秘藏')return dialog(it.n,it.key==='lamp'?'六件旧物拼出一幅从暗渠到水闸的航图。阿蘅把船灯递过来。以后它会陪你渡过每一条河。':it.desc+'你伸手拂去淤泥，拾起了'+it.n+'。集齐六件后，回听雨村找阿蘅。',[[it.key==='lamp'?'挂起船灯':'收好旧物',()=>extra(it.key,it.chapter,it.n)]]);
   QWild.act(it.key)
  }
@@ -131521,7 +131654,7 @@ const QStory=(()=>{
    if(G.ql.sub)return rise();
    return QL.nav(pt,'北泽古祭坛')
   }
-  dialog('五人本 · 凶水泽','沿着九道水影穿过古祭坛，与四位本地同伴讨伐九婴。推荐 20 级。默认全自动，左上角切换，右上角退出。再进时接着上次打，野外主线可以独立完成。',[['进入凶水泽',()=>{QL.save();QFerry.enter()}],['稍后再去',()=>{}]])
+  dialog('五人本 · 凶水泽','沿着九道水影穿过古祭坛，与四位本地同伴讨伐九婴。推荐 20 级。默认全自动，左上角切换，右上角退出。再进时接着上次打，野外主线可以独立完成。',[['进入凶水泽',()=>{QL.save();QFerry.enter()}],['稍后再去']])
  }
  function track(key){
   if(inBattle())return toast('结束本场战斗后再换目标');
@@ -131579,7 +131712,7 @@ const QStory=(()=>{
   dialog('放弃这场战斗？','保留已经完成的任务，当前战斗重置。',[['撤到安全处',()=>{
     if(G.ql.sub)QTide.stop(G);
     const id=G.ql.sub?returnTo[room()]:'village';QL.jump(id)
-  }],['继续战斗',()=>{}]])
+  }],['继续战斗']])
  }
  function spawn(g){
   if(!g.ql.sub){
@@ -131692,8 +131825,8 @@ const QStory=(()=>{
   if(local)return button(local.n,()=>optional(local));
   if(!q.sub){
    const friend=G.npcs.find(n=>n.recruit&&near(p,n)<93);
-   if(friend)return button('邀请 · '+friend.n.split(' · ')[0],()=>dialog(friend.n,friend.goal+'　'+QClasses[friend.recruit]+'，可以陪你探索和作战。',[['邀请同行',()=>{st.mates=true;st.mateClass=friend.recruit;QL.setup(q.id,{x:p.x,y:p.y});toast(friend.n.split(' · ')[0]+'加入了队伍')}],['稍后再说',()=>{}]]));
-   if(st.main===20&&q.id==='village'&&near(p,QL.smooth('village',360,271))<108)return button('和小满说话',()=>dialog('夜船又开了','“以后每次夜渡，都要把第十三张票空出来。”小满在摊前挂起一盏灯，朝你眨了眨眼。',[['明天见',()=>{}]]))
+   if(friend)return button('邀请 · '+friend.n.split(' · ')[0],()=>dialog(friend.n,friend.goal+'　'+QClasses[friend.recruit]+'，可以陪你探索和作战。',[['邀请同行',()=>{st.mates=true;st.mateClass=friend.recruit;QL.setup(q.id,{x:p.x,y:p.y});toast(friend.n.split(' · ')[0]+'加入了队伍')}],['稍后再说']]));
+   if(st.main===20&&q.id==='village'&&near(p,QL.smooth('village',360,271))<108)return button('和小满说话',()=>dialog('夜船又开了','“以后每次夜渡，都要把第十三张票空出来。”小满在摊前挂起一盏灯，朝你眨了眨眼。',[['明天见']]))
   }
   if(canPractice())return button('就近历练',levelTarget(st.main===4?12:16,true).fn);
   if(q.sub&&t&&!t.level&&!t.transfer)return button('寻路 · '+t.label,guide);
@@ -132132,7 +132265,7 @@ const QL=(()=>{
      const label=q.key===state.track?'追踪中':q.key?(10+2*q.chapter)+' 级':(state.main+1)+' / 20';
      return '<button class="qc'+(i===0?' on':'')+'" data-qing-key="'+esc(q.key)+'">'+
        '<img class="pinePlace" loading="lazy" alt="" src="'+ChapterArt.url('art/'+file+'.webp')+'"><b>'+esc(q.n)+'</b>'+
-       '<span>'+esc(where)+'</span><div class="pb"><u>'+q.kind+' · '+label+'</u></div></button>'
+       '<span class="ktWhere">'+esc(where)+'</span><span class="ktWhat">'+esc(q.desc)+'</span><div class="pb"><u>'+q.kind+' · '+label+'</u></div></button>'
    }).join('');
    const links=[['journal','行记'],['tasks','支线'],['mates','同伴'],['water','潜水'],['map',sub()?'水下地图':'区域地图'],['world','世界地图']];
    return '<div class="qcs scroll pineQuests">'+(cards||'<p class="gold">第十三盏灯 · 青岚泽的故事已全部完成</p>')+'</div>'+
@@ -138253,7 +138386,7 @@ const Journey=(()=>{
     g.ridge.hunt=(c?.step.kind==='hunt'||c?.step.kind==='train')?c.step.id:null;
     if(c?.step.kind==='go'&&inReach(target(),g))stepOn(c);
   }
-  return {install,forms,unlocked,has,target,inReach,activate,track,fly,power,kill,tick,selectMap,map,items,summary,practice,blocked,hunts};
+  return {install,forms,unlocked,has,mainKey,target,inReach,activate,track,fly,power,kill,tick,selectMap,map,items,summary,practice,blocked,hunts};
 })();
 
 ;
@@ -139362,8 +139495,10 @@ const QL=(()=>{
    Flight.start(id)
  }
  function say(n,text,fn){
+  const shot=Tale.view(G),t=active();
   PAUSED=true;uiShow('ql');const el=$('#s-ql');el.classList.add('ridgeUI');
-  el.innerHTML='<div class="storyTalk"><div><b>'+esc(n)+'</b><small>'+QPts[current().id].n+'</small></div><p>'+esc(text)+'</p><button class="chosen" id="answer">继续　›</button></div>';
+  Tale.box(el,{title:n,seal:current().cloud?'家书':t?.side?'支线':t?'主线':'见闻',place:QPts[current().id].n,body:text,cls:'storyTalk',
+   buttons:'<button id="answer">继续　›</button>'},shot);
   $('#answer').onclick=()=>{close();fn?.();status();save()}
  }
  function guide(){
@@ -139525,13 +139660,41 @@ const QL=(()=>{
      if(action==='gate'){close();return QFerry.enter()}
    })
  }
+ // 跟前两章的任务页同一套画片：正在追踪的排第一，能接的支线跟在后面。
+ function questRows(){
+   const z=zone(),t=active(),rows=[],n=Number(String(Journey.mainKey()||'').slice(1)),book=BOOK[z].chapters;
+   const main=t&&!t.side?t:null,line=Journey.mainKey()&&(n<20?'s':'g')===z?book[n%20>>2].main[n%4]:null;
+   if(line)rows.push({key:'',name:line[0],desc:main?main.desc:line[1],id:main?main.id:z+String(line[2]).split('·')[0].trim(),kind:'主线',on:!!main});
+   book.flatMap(c=>c.side).forEach(([name,desc,id],i)=>{
+     const key=z+String(i).padStart(2,'0');
+     if(Journey.has(key)||Journey.blocked(key))return;
+     const on=state.track===key;rows.push({key,name,desc:on&&t?t.desc:desc,id:z+id,kind:'支线',on})
+   });
+   return rows.sort((a,b)=>Number(b.on)-Number(a.on))
+ }
  function questHTML(){
-   const t=active();
-   return '<div class="ridgeTasks scroll"><div><small>'+titleMap(zone())+' · '+esc(QPts[current().id].n)+'</small><h3>'+
-      esc(t?(t.side?'支线 · ':'主线 · ')+t.title:'行记')+'</h3><p>'+esc(t?t.desc:Journey.summary())+'</p></div><section>'+
-      [['journal','主线行记'],['tasks','支线任务'],['hero','同伴'],['map','区域地图']].map(([k,n])=>'<button class="btn" data-ridge-tab="'+k+'">'+n+'</button>').join('')+'</section></div>'
+   const rows=questRows(),cards=rows.map((q,i)=>'<button class="qc'+(i?'':' on')+'" data-ridge-key="'+esc(q.key)+'">'+
+     '<canvas width="264" height="156" class="pinePlace"></canvas><b>'+esc(q.name)+'</b><span class="ktWhere">'+esc(QPts[q.id]?.n||'')+'</span><span class="ktWhat">'+esc(q.desc)+'</span>'+
+     '<div class="pb"><u>'+q.kind+(q.on?' · 追踪中':' · 可接')+'</u></div></button>').join('');
+   return '<div class="qcs scroll pineQuests">'+(cards||'<p class="gold">'+esc(Journey.summary()||titleMap(zone())+'的任务已全部完成')+'</p>')+'</div>'+
+     '<div id="idet" class="pinePlan"><div class="tx"></div><button id="ridgeFollow" class="btn"'+(cards?'':' disabled')+'>追踪前往</button></div>'+
+     '<div class="pineLinks">'+[['journal','行记'],['tasks','支线'],['hero','同伴'],['map','区域地图']].map(([k,n])=>'<button class="btn" data-ridge-tab="'+k+'">'+n+'</button>').join('')+'</div>'
+ }
+ // 画片取自全图上那一处的山川。
+ function place(cv,id){
+   const im=TerrainMap.overview(zone()),p=QPts[id];
+   if(!cv?.getContext||!im?.naturalWidth||!p)return;
+   const w=1500,h=w*156/264,kx=im.naturalWidth/QW,ky=im.naturalHeight/QH;
+   cv.getContext('2d').drawImage(im,clamp(p.x+QW/2-w/2,0,QW-w)*kx,clamp(p.y+QH/2-h/2,0,QH-h)*ky,w*kx,h*ky,0,0,264,156)
  }
  function bindQuest(el){
+   const rows=questRows(),cards=[...el.querySelectorAll('[data-ridge-key]')],go=el.querySelector?.('#ridgeFollow'),tx=el.querySelector?.('.pinePlan .tx');
+   let pick=rows[0];
+   const select=q=>{pick=q;cards.forEach(b=>b.classList.toggle('on',b.dataset.ridgeKey===q.key));if(tx)tx.textContent=q.name+'　·　'+q.desc};
+   cards.forEach((b,i)=>place(b.querySelector?.('.pinePlace'),rows[i]?.id));
+   for(const b of cards)b.onclick=()=>{sfx('click');const q=rows.find(r=>r.key===b.dataset.ridgeKey);if(q)select(q)};
+   if(pick)select(pick);
+   if(go)go.onclick=()=>{if(!pick)return;closeMenu();Journey.track(pick.key);guide()};
    for(const b of el.querySelectorAll('[data-ridge-tab]'))b.onclick=()=>{closeMenu();panel(b.dataset.ridgeTab)}
  }
  function region(g){
@@ -141936,8 +142099,10 @@ async function passage(id,u,v){
  function formBtn(){const b=logBtn();return{x:b.x,y:b.y+b.h+8,w:b.w,h:34}}
 
   function say(n,text,fn){
+  const shot=Tale.view(G),t=active();
   PAUSED=true;uiShow('ql');const el=$('#s-ql');el.classList.add('ridgeUI');
-  el.innerHTML='<div class="storyTalk"><div><b>'+esc(n)+'</b><small>'+QPts[current().id].n+'</small></div><p>'+esc(text)+'</p><button class="chosen" id="answer">继续　›</button></div>';
+  Tale.box(el,{title:n,seal:current().cloud?'家书':t?.side?'支线':t?'主线':'见闻',place:QPts[current().id].n,body:text,cls:'storyTalk',
+   buttons:'<button id="answer">继续　›</button>'},shot);
   $('#answer').onclick=()=>{close();fn?.();status();save()}
  }
 
@@ -142128,12 +142293,13 @@ async function passage(id,u,v){
    if(tab==='map'){khReleaseControls();return RegionAtlas.open()}
    if(Flight.active)return;
    khReleaseControls();PAUSED=true;
-   const view=khSampleChoice(G);
+   const view=khSampleChoice(G),shot=Tale.view(G);
    popup('云上回信 · 山街行记',
-    '<div class="note" style="text-align:left;line-height:1.7"><b>冰镜湖　›　寒松岭　›　接篮台</b><br>循脚印西行，F 起飞或跟风，绿圈处按空格降落。落台后可到风轮院帮木匠，穿过接信街去晒衣坡，再从回信埠沿短栈回台。渔棚旁可去风炉镇。<br>点人、点地或按方向键移动。E 交谈或过路口，M 看地图，T 暂离回雪山。<br><b>手印信</b>　'+['还在老五手里','随身带着','已托分信人转交','娘缝的手套送到了风炉镇'][CloudRun.letter]+'<br><b>药花</b>　'+['许婶在坡上晒药','随身带着','已送到药橇旁'][CloudRun.herbs]+'</div>',
+    Tale.dress('家书',QPts[current().id].n)+'<div class="pineTalk"><b>冰镜湖　›　寒松岭　›　接篮台</b><br>循脚印西行，F 起飞或跟风，绿圈处按空格降落。落台后可到风轮院帮木匠，穿过接信街去晒衣坡，再从回信埠沿短栈回台。渔棚旁可去风炉镇。<br>点人、点地或按方向键移动。E 交谈或过路口，M 看地图，T 暂离回雪山。<br><b>手印信</b>　'+['还在老五手里','随身带着','已托分信人转交','娘缝的手套送到了风炉镇'][CloudRun.letter]+'<br><b>药花</b>　'+['许婶在坡上晒药','随身带着','已送到药橇旁'][CloudRun.herbs]+'</div>',
      [{t:'继续',big:1,fn:resume},{t:'看地图',fn:()=>{resume();panel('map')}},
       {t:'视野 · '+KH_SAMPLE_CHOICES[view],fn:()=>{khSampleSet(({standard:'close',close:'wide',wide:'standard'})[view]);resume();toast('已切换至'+KH_SAMPLE_CHOICES[khSampleChoice(G)]+'视野')}},
-      {t:'返回雪山',fn:()=>{resume();cross()}}])
+      {t:'返回雪山',fn:()=>{resume();cross()}}],'pineDialog');
+   Tale.hang($('#pbody'),shot)
  }
  function show(c){
    if(Flight.active)return;

@@ -337,8 +337,10 @@ const QL=(()=>{
    Flight.start(id)
  }
  function say(n,text,fn){
+  const shot=Tale.view(G),t=active();
   PAUSED=true;uiShow('ql');const el=$('#s-ql');el.classList.add('ridgeUI');
-  el.innerHTML='<div class="storyTalk"><div><b>'+esc(n)+'</b><small>'+QPts[current().id].n+'</small></div><p>'+esc(text)+'</p><button class="chosen" id="answer">继续　›</button></div>';
+  Tale.box(el,{title:n,seal:current().cloud?'家书':t?.side?'支线':t?'主线':'见闻',place:QPts[current().id].n,body:text,cls:'storyTalk',
+   buttons:'<button id="answer">继续　›</button>'},shot);
   $('#answer').onclick=()=>{close();fn?.();status();save()}
  }
  function guide(){
@@ -500,13 +502,41 @@ const QL=(()=>{
      if(action==='gate'){close();return QFerry.enter()}
    })
  }
+ // 跟前两章的任务页同一套画片：正在追踪的排第一，能接的支线跟在后面。
+ function questRows(){
+   const z=zone(),t=active(),rows=[],n=Number(String(Journey.mainKey()||'').slice(1)),book=BOOK[z].chapters;
+   const main=t&&!t.side?t:null,line=Journey.mainKey()&&(n<20?'s':'g')===z?book[n%20>>2].main[n%4]:null;
+   if(line)rows.push({key:'',name:line[0],desc:main?main.desc:line[1],id:main?main.id:z+String(line[2]).split('·')[0].trim(),kind:'主线',on:!!main});
+   book.flatMap(c=>c.side).forEach(([name,desc,id],i)=>{
+     const key=z+String(i).padStart(2,'0');
+     if(Journey.has(key)||Journey.blocked(key))return;
+     const on=state.track===key;rows.push({key,name,desc:on&&t?t.desc:desc,id:z+id,kind:'支线',on})
+   });
+   return rows.sort((a,b)=>Number(b.on)-Number(a.on))
+ }
  function questHTML(){
-   const t=active();
-   return '<div class="ridgeTasks scroll"><div><small>'+titleMap(zone())+' · '+esc(QPts[current().id].n)+'</small><h3>'+
-      esc(t?(t.side?'支线 · ':'主线 · ')+t.title:'行记')+'</h3><p>'+esc(t?t.desc:Journey.summary())+'</p></div><section>'+
-      [['journal','主线行记'],['tasks','支线任务'],['hero','同伴'],['map','区域地图']].map(([k,n])=>'<button class="btn" data-ridge-tab="'+k+'">'+n+'</button>').join('')+'</section></div>'
+   const rows=questRows(),cards=rows.map((q,i)=>'<button class="qc'+(i?'':' on')+'" data-ridge-key="'+esc(q.key)+'">'+
+     '<canvas width="264" height="156" class="pinePlace"></canvas><b>'+esc(q.name)+'</b><span class="ktWhere">'+esc(QPts[q.id]?.n||'')+'</span><span class="ktWhat">'+esc(q.desc)+'</span>'+
+     '<div class="pb"><u>'+q.kind+(q.on?' · 追踪中':' · 可接')+'</u></div></button>').join('');
+   return '<div class="qcs scroll pineQuests">'+(cards||'<p class="gold">'+esc(Journey.summary()||titleMap(zone())+'的任务已全部完成')+'</p>')+'</div>'+
+     '<div id="idet" class="pinePlan"><div class="tx"></div><button id="ridgeFollow" class="btn"'+(cards?'':' disabled')+'>追踪前往</button></div>'+
+     '<div class="pineLinks">'+[['journal','行记'],['tasks','支线'],['hero','同伴'],['map','区域地图']].map(([k,n])=>'<button class="btn" data-ridge-tab="'+k+'">'+n+'</button>').join('')+'</div>'
+ }
+ // 画片取自全图上那一处的山川。
+ function place(cv,id){
+   const im=TerrainMap.overview(zone()),p=QPts[id];
+   if(!cv?.getContext||!im?.naturalWidth||!p)return;
+   const w=1500,h=w*156/264,kx=im.naturalWidth/QW,ky=im.naturalHeight/QH;
+   cv.getContext('2d').drawImage(im,clamp(p.x+QW/2-w/2,0,QW-w)*kx,clamp(p.y+QH/2-h/2,0,QH-h)*ky,w*kx,h*ky,0,0,264,156)
  }
  function bindQuest(el){
+   const rows=questRows(),cards=[...el.querySelectorAll('[data-ridge-key]')],go=el.querySelector?.('#ridgeFollow'),tx=el.querySelector?.('.pinePlan .tx');
+   let pick=rows[0];
+   const select=q=>{pick=q;cards.forEach(b=>b.classList.toggle('on',b.dataset.ridgeKey===q.key));if(tx)tx.textContent=q.name+'　·　'+q.desc};
+   cards.forEach((b,i)=>place(b.querySelector?.('.pinePlace'),rows[i]?.id));
+   for(const b of cards)b.onclick=()=>{sfx('click');const q=rows.find(r=>r.key===b.dataset.ridgeKey);if(q)select(q)};
+   if(pick)select(pick);
+   if(go)go.onclick=()=>{if(!pick)return;closeMenu();Journey.track(pick.key);guide()};
    for(const b of el.querySelectorAll('[data-ridge-tab]'))b.onclick=()=>{closeMenu();panel(b.dataset.ridgeTab)}
  }
  function region(g){

@@ -295,12 +295,13 @@ const QL=(()=>{
    if(tab==='map'){khReleaseControls();return RegionAtlas.open()}
    if(Flight.active)return;
    khReleaseControls();PAUSED=true;
-   const view=khSampleChoice(G);
+   const view=khSampleChoice(G),shot=Tale.view(G);
    popup('云上回信 · 山街行记',
-    '<div class="note" style="text-align:left;line-height:1.7"><b>冰镜湖　›　寒松岭　›　接篮台</b><br>循脚印西行，F 起飞或跟风，绿圈处按空格降落。落台后可到风轮院帮木匠，穿过接信街去晒衣坡，再从回信埠沿短栈回台。渔棚旁可去风炉镇。<br>点人、点地或按方向键移动。E 交谈或过路口，M 看地图，T 暂离回雪山。<br><b>手印信</b>　'+['还在老五手里','随身带着','已托分信人转交','娘缝的手套送到了风炉镇'][CloudRun.letter]+'<br><b>药花</b>　'+['许婶在坡上晒药','随身带着','已送到药橇旁'][CloudRun.herbs]+'</div>',
+    Tale.dress('家书',QPts[current().id].n)+'<div class="pineTalk"><b>冰镜湖　›　寒松岭　›　接篮台</b><br>循脚印西行，F 起飞或跟风，绿圈处按空格降落。落台后可到风轮院帮木匠，穿过接信街去晒衣坡，再从回信埠沿短栈回台。渔棚旁可去风炉镇。<br>点人、点地或按方向键移动。E 交谈或过路口，M 看地图，T 暂离回雪山。<br><b>手印信</b>　'+['还在老五手里','随身带着','已托分信人转交','娘缝的手套送到了风炉镇'][CloudRun.letter]+'<br><b>药花</b>　'+['许婶在坡上晒药','随身带着','已送到药橇旁'][CloudRun.herbs]+'</div>',
      [{t:'继续',big:1,fn:resume},{t:'看地图',fn:()=>{resume();panel('map')}},
       {t:'视野 · '+KH_SAMPLE_CHOICES[view],fn:()=>{khSampleSet(({standard:'close',close:'wide',wide:'standard'})[view]);resume();toast('已切换至'+KH_SAMPLE_CHOICES[khSampleChoice(G)]+'视野')}},
-      /* 05:exit */])
+      /* 05:exit */],'pineDialog');
+   Tale.hang($('#pbody'),shot)
  }
  function show(c){
    if(Flight.active)return;
