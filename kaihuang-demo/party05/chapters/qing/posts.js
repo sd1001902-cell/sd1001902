@@ -75,7 +75,7 @@ const QPosts=(()=>{
  /* —— 带路 —— q.chase 为真表示正跟着任务走：做完一处自己去下一处，推摇杆只是暂停，走远了或再点一下任务就放手。 */
  function walk(to,label,stop,then){
   if(near(G.player,to)<=stop+4&&(stop<40||QGeo.clear(G.player.x,G.player.y,to.x,to.y))){then?.();return true}
-  const ok=QL.nav(to,label,stop,then);
+  const ok=QL.nav(to,label,stop,then||null);
   G.ql.leadAt=G.t+(ok?.4:1.6);
   if(!ok)shake();
   return ok
