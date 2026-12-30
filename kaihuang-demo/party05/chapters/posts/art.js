@@ -71,19 +71,109 @@ Object.assign(KhPosts,(()=>{
     put(c,'pin'+k,x,y,34,54,h/46,(g,q)=>mint(g,dim?'?':k,dim?'dim':'gold',4.2,q))
   }
 
-  // 地上可捡的东西。icon：herb 草药 ore 矿石 crate 货箱 water 水囊 shell 贝壳 feather 羽毛 wood 木料 paper 信件
-  const TINT={herb:'#7ed957',ore:'#7fd6ff',crate:'#e0a458',water:'#6fc8f0',shell:'#ffd9ec',feather:'#fff4d6',wood:'#c98a4b',paper:'#fff0c9'};
-  function thing(c,x,y,icon,t,s=1){
-    const r=8*s,u=y-r*.6;
-    c.save();
-    c.globalAlpha=.55+.25*Math.sin(t*4+x);c.fillStyle='#ffe98a';c.beginPath();c.ellipse(x,y,r*1.9,r*.75,0,0,6.2832);c.fill();
-    c.globalAlpha=1;c.fillStyle=TINT[icon]||TINT.herb;c.strokeStyle='#2b1a0b';c.lineWidth=1.4*s;
-    c.beginPath();c.ellipse(x,u,r*.8,r*.7,0,0,6.2832);c.fill();c.stroke();c.restore()
+  /* —— 地上可捡的东西 —— 十二样画在 art/posts/goods.webp 里，四列三行，一格 160。用到才下载，断网下次再试。
+     窗口和任务栏里的小图也从这里取，所以给图标库补上这几个名字。 */
+  const GOODS=['herb','ore','crate','water','shell','feather','wood','paper','reed','sack','peach','bamboo'],CELL=160,late=new Set();
+  let goods=null;
+  const good=k=>GOODS.indexOf(k==='leaf'?'herb':k);
+  function ready(){
+    if(!goods){
+      goods=new Image();
+      goods.addEventListener?.('load',()=>{
+        for(const v of late)if(v.isConnected){const g=v.getContext('2d');g.clearRect(0,0,v.width,v.height);drawUiIcon(g,v.dataset.ui,v.width/2,v.height/2,v.width/30,v.dataset.col)}
+        late.clear()
+      })
+    }
+    return !!ChapterArt.background(goods,'art/posts/goods.webp').naturalWidth
   }
-  // 采集进度，f 从 0 到 1。
+  const cut=(g,i,x,y,w)=>{g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(goods,i%4*CELL,(i>>2)*CELL,CELL,CELL,x,y,w,w)};
+  // 自己补的两个记号，每笔 [路径, 填色, 线宽, 线色]。map 一张摊开的旧图，红线走到叉上；hunt 两把交叉的剑，小到十几像素也认得出
+  const BLADE='M-10.6 -11.4L-7 -10.6L4.6 2.2L2.2 4.6L-10 -7.4Z',HILT='M-.8 6.6L6.6 -.8L8.4 1L4.9 4.6L10.8 9.4L9.4 10.8L4.6 4.9L1 8.4Z',INK='#17110d';
+  const MARKS={
+    map:[['M-12 -7.4L-4.4 -10.4L4.4 -7.4L12 -10.4V7.4L4.4 10.4L-4.4 7.4L-12 10.4Z','#ecd9a8'],['M-4.4 -10.4L4.4 -7.4V10.4L-4.4 7.4Z','#d2b77d'],['M-10 3.4Q-7 -1 -5.4 -3.6L-2 -5.4L1 -2L.4 3L4.4 4.6','',2,'#b5341f'],['M6.2 -.4L10 3.8M10 -.6L6 3.6','',2.4,'#b5341f'],['M-12 -7.4L-4.4 -10.4L4.4 -7.4L12 -10.4V7.4L4.4 10.4L-4.4 7.4L-12 10.4ZM-4.4 -10.4V7.4M4.4 -7.4V10.4','',1.4,INK]],
+    hunt:[-1,1].flatMap(q=>[[BLADE,'#eef2f6',3.4,INK,q],[BLADE,'#eef2f6',0,'',q],['M-10.6 -11.4L4.6 2.2L3.4 3.4L-10 -8.4Z','#9fb0c2',0,'',q],[HILT,'#f2bd45',3,INK,q],[HILT,'#f2bd45',0,'',q]])
+  };
+  const {ui,hasUi}=ICO;
+  ICO.hasUi=k=>good(k)>=0||k in MARKS||hasUi(k);
+  ICO.ui=(g,k,col,dim)=>{
+    const i=good(k);
+    if(i>=0){if(ready())cut(g,i,-14.4,-14.4,28.8);else if(g.canvas?.dataset?.ui)late.add(g.canvas);return true}
+    if(!MARKS[k])return ui(g,k,col,dim);
+    g.save();g.lineJoin=g.lineCap='round';
+    for(const [d,fill,w,line,side] of MARKS[k]){
+      const q=new Path2D(d);g.save();if(side===1)g.scale(-1,1);
+      if(w){g.lineWidth=w;g.strokeStyle=line;g.stroke(q)}
+      if(fill&&!w||fill&&side===undefined){g.fillStyle=fill;g.fill(q)}
+      g.restore()
+    }
+    g.restore();return true
+  };
+  const pool=g=>{const r=g.createRadialGradient(0,0,2,0,0,30);r.addColorStop(0,'rgba(255,240,176,.95)');r.addColorStop(.5,'rgba(255,208,96,.5)');r.addColorStop(1,'rgba(255,190,70,0)');g.scale(1,.46);g.fillStyle=r;g.beginPath();g.arc(0,0,30,0,TAU);g.fill()};
+  const spark=g=>{
+    const r=g.createRadialGradient(0,0,0,0,0,8);r.addColorStop(0,'rgba(255,240,190,.8)');r.addColorStop(1,'rgba(255,220,130,0)');g.fillStyle=r;g.beginPath();g.arc(0,0,8,0,TAU);g.fill();
+    g.fillStyle='#fffdf0';g.fill(new Path2D('M0 -8Q.9 -.9 8 0Q.9 .9 0 8Q-.9 .9 -8 0Q-.9 -.9 0 -8Z'))
+  };
+  /* (x,y) 是它贴地的那一点。icon：herb 草药 ore 矿石 crate 货箱 water 水囊 shell 贝壳 feather 羽毛 wood 木料 paper 信件 reed 禾草芦根 sack 布袋 peach 桃花 bamboo 青竹。
+     脚下和周身一圈暖光慢慢呼吸，隔一会儿亮一颗星，说明能捡。 */
+  const floor=g=>{const r=g.createRadialGradient(0,0,2,0,0,20);r.addColorStop(0,'rgba(12,8,4,.62)');r.addColorStop(1,'rgba(12,8,4,0)');g.scale(1,.38);g.fillStyle=r;g.beginPath();g.arc(0,0,20,0,TAU);g.fill()};
+  function thing(c,x,y,icon,t,s=1){
+    const i=Math.max(0,good(icon)),H=37,beat=t*.55+i*.37,turn=beat|0,u=beat-turn;
+    c.save();
+    c.globalAlpha=.74+.26*Math.sin(t*2.6+i);put(c,'pool',x,y,64,32,s*1.18,pool);
+    c.globalAlpha=.8;put(c,'floor',x,y+s,44,18,s,floor);
+    c.globalAlpha=1;
+    if(ready()){
+      c.globalAlpha=.6+.4*Math.sin(t*2.6+i);put(c,'aura'+i,x,y-H*.4*s,56,56,s,(g,q)=>{g.shadowColor='#ffc93c';g.shadowBlur=7*q;cut(g,i,-H/2,-H/2,H);cut(g,i,-H/2,-H/2,H)});
+      c.globalAlpha=1;put(c,'good'+i,x,y-H*.4*s,H,H,s,g=>cut(g,i,-H/2,-H/2,H))
+    }
+    if(u<.42){
+      const k=Math.sin(u/.42*Math.PI);
+      c.globalAlpha=k;put(c,'spark',x+H*s*(turn%2?.2:-.24),y-H*s*(turn%3?.62:.4),20,20,(.55+.55*k)*s,spark)
+    }
+    c.restore()
+  }
+  /* 采集进度，f 从 0 到 1。(x,y) 是圆心：深铜盘，外圈十二道刻，金弧往前推，头上一粒亮点。 */
+  const dial=g=>{
+    g.lineWidth=7;g.strokeStyle='rgba(20,12,6,.82)';g.beginPath();g.arc(0,0,19,0,TAU);g.stroke();
+    g.lineWidth=1.3;g.strokeStyle='#a87a3c';g.beginPath();g.arc(0,0,22.8,0,TAU);g.stroke();
+    g.lineWidth=1;g.strokeStyle='#6d4d28';g.beginPath();g.arc(0,0,15.4,0,TAU);g.stroke();
+    for(let i=0;i<12;i++){const a=i*TAU/12,big=i%3===0;g.lineWidth=big?1.8:1;g.strokeStyle=big?'#e4bd73':'#8b6635';g.beginPath();g.moveTo(Math.cos(a)*(big?16.4:17.6),Math.sin(a)*(big?16.4:17.6));g.lineTo(Math.cos(a)*21,Math.sin(a)*21);g.stroke()}
+  };
   function ring(c,x,y,f,s=1){
-    c.save();c.lineWidth=5*s;c.strokeStyle='#1d140bcc';c.beginPath();c.arc(x,y,15*s,0,6.2832);c.stroke();
-    c.lineWidth=3*s;c.strokeStyle='#ffd86b';c.beginPath();c.arc(x,y,15*s,-1.5708,-1.5708+6.2832*f);c.stroke();c.restore()
+    const a=-Math.PI/2,b=a+TAU*clamp(f,0,1),r=19*s;
+    c.save();c.lineCap='round';
+    put(c,'dial',x,y,54,54,s,dial);
+    if(f>0){
+      c.lineWidth=6*s;c.strokeStyle='rgba(255,170,40,.35)';c.beginPath();c.arc(x,y,r,a,b);c.stroke();
+      c.lineWidth=3.4*s;c.strokeStyle='#ffc94a';c.beginPath();c.arc(x,y,r,a,b);c.stroke();
+      c.lineWidth=1.2*s;c.strokeStyle='#fff6cf';c.beginPath();c.arc(x,y,r-.6*s,a,b);c.stroke();
+      put(c,'spark',x+Math.cos(b)*r,y+Math.sin(b)*r,20,20,s*.9,spark)
+    }
+    c.restore()
+  }
+
+  /* —— 场景 —— 每个据点一张竖幅，从游戏里那块地实拍裁的，在 art/posts/。
+     先认名册 bg 写的名字，没有这张图就按「章-据点编号」找，再没有才用 plate.css 里的通用底图。 */
+  const CHAPS=['south','qing','youshan','zhuolu'],shots=new Map();
+  function scene(chap,post){
+    for(const n of [post.bg,chap+'-'+post.id]){const f='art/posts/'+n+'.webp',u=ChapterArt.url(f);if(n&&u!==f)return u}
+    return ''
+  }
+  const chart=chap=>ChapterArt.url('art/posts/map-'+chap+'.webp');      // 任务页上半那张行军图
+  function warm(chap,post){
+    const u=post&&scene(chap,post);
+    if(u&&!shots.has(u)){const m=new Image();m.src=u;shots.set(u,m)}
+  }
+  // 元素上铺场景：返回能直接写进标签里的 class 和 style
+  function backdrop(chap,post,cls=''){
+    const u=scene(chap,post);
+    return ' class="'+(cls+(u?'':' plPic pl-'+KhPlate.side(!post.bg||post.bg==='crate'?'camp':post.bg))).trim()+'"'+(u?' style="background-image:url('+u+')"':'')
+  }
+  // 窗口左边那幅画：换上据点实景，人画大一点站在前面
+  function dress(el,chap,post){
+    const f=el?.querySelector?.('.ktPic'),u=scene(chap,post),v=f?.querySelector('canvas[data-look]');
+    if(f&&u)f.style.backgroundImage='url('+u+')';
+    if(v?.getContext){v.width=420;v.height=520;v.style.width=v.style.height='';const [k,r,q]=v.dataset.look.split('|');paintLook(v,mkLook(k,r,q),false)}
   }
 
   /* —— 每项事的小图标 —— 按任务编号查是打怪、采集还是探路。 */
@@ -91,16 +181,20 @@ Object.assign(KhPosts,(()=>{
   function find(id){
     if(!index){
       index=new Map();
-      for(const chap of ['south','qing','youshan','zhuolu']){
+      for(const chap of CHAPS){
         const p=KhPosts.book(chap)?.posts;
-        for(const post of p?Array.isArray(p)?p:Object.values(p).flat():[])for(const w of post.waves)for(const job of w.jobs)index.set(job.id,{job,post})
+        for(const post of p?Array.isArray(p)?p:Object.values(p).flat():[])for(const w of post.waves)for(const job of w.jobs)index.set(job.id,{chap,job,post})
       }
     }
     return index.get(id)
   }
-  const KIND={kill:'pow',boss:'skull',look:'map',dungeon:'dg'};
+  const KIND={kill:'hunt',boss:'skull',look:'map',dungeon:'dg'};
   const icon=job=>job.k==='pick'?job.icon||'herb':KIND[job.k];
-  const badge=(c,job,x,y,h)=>drawUiTile(c,ICO.hasUi(icon(job))?icon(job):'mark',x,y,h/25,'');
+  function badge(c,job,x,y,h){
+    const i=job.k==='pick'?good(icon(job)):-1;
+    if(i<0)drawUiTile(c,icon(job)||'mark',x,y,h/25,'');
+    else if(ready())put(c,'icon'+i,x,y,28,28,h/26,g=>cut(g,i,-14,-14,28))
+  }
   const tickMark=(c,x,y,h)=>put(c,'done',x,y,30,30,h/26,g=>{
     const p=new Path2D('M-9.5 .5L-3 7.6L10 -8.6');
     g.lineWidth=9.4;g.strokeStyle='#10240f';g.stroke(p);g.lineWidth=5.4;g.strokeStyle='#5fcf62';g.stroke(p);
@@ -112,7 +206,7 @@ Object.assign(KhPosts,(()=>{
      记下每行能点的范围：高 26，挨得近的按离谁近算谁。 */
   const shade=g=>{
     const l=g.createLinearGradient(-50,0,50,0);
-    l.addColorStop(0,'rgba(12,9,6,0)');l.addColorStop(.3,'rgba(12,9,6,.34)');l.addColorStop(1,'rgba(12,9,6,.5)');
+    l.addColorStop(0,'rgba(12,9,6,0)');l.addColorStop(.3,'rgba(12,9,6,.4)');l.addColorStop(1,'rgba(12,9,6,.56)');
     g.fillStyle=l;g.fillRect(-50,-50,100,100);
     const v=g.createLinearGradient(0,-50,0,50);
     v.addColorStop(0,'#0000');v.addColorStop(.12,'#000');v.addColorStop(.88,'#000');v.addColorStop(1,'#0000');
@@ -130,16 +224,18 @@ Object.assign(KhPosts,(()=>{
     if(q.done&&!q.mark)n='✓';
     return [s,n]
   }
+  let near='';
   function track(c,R,rows,top){
+    if(rows[0].txt!==near){near=rows[0].txt;const h=KhPosts.here?.()?.chap,v=h&&CH&&KhPosts.view(h,CH);if(v?.post)warm(h,v.post)}
     const right=R-8,box=[],list=rows.slice(0,4),n=list.length;
-    const roof=khTownField(G)||!HUD.buff?LH:HUD.buff.y-HUD.buff.r-4;      // 右下最上面那颗爆发键的上沿，字不压到它
-    const y0=top+11,step=n<2?22:clamp((roof-7-y0)/(n-1),20,24);
+    const roof=khTownField(G)||!HUD.buff?LH:HUD.buff.y-HUD.buff.r-8;      // 右下最上面那颗爆发键的上沿，字不压到它
+    const y0=top+10,step=n<2?22:clamp((roof-6-y0)/(n-1),19,24);
     c.save();c.textBaseline='middle';
     const cells=list.map(split),F=q=>(q.head||q.on||q.mark?'700 ':'600 ')+(q.head?13:12.5)+'px '+FONT,NF='700 13px '+FONTN;
     c.font=NF;const col=Math.max(0,...cells.map(([,k])=>k?k==='✓'?14:c.measureText(k).width:0));
     const wide=list.map((q,i)=>{c.font=F(q);return Math.min(152,c.measureText(cells[i][0]).width)});
     const reach=Math.max(...list.map((q,i)=>wide[i]+(q.head?0:cells[i][1]?col+28:20)));
-    sheet(c,'shade',right-reach-26,top+1,reach+26+(LW-right),step*(n-1)+21,shade,100,100);
+    sheet(c,'shade',right-reach-26,top,reach+26+(LW-right),step*(n-1)+21,shade,100,100);
     list.forEach((q,i)=>{
       const y=y0+i*step,[s,num]=cells[i],old=seen.get(q.id);
       // 数字刚变的那一行亮一下
@@ -151,7 +247,7 @@ Object.assign(KhPosts,(()=>{
       say(s,x,F(q),'right');
       const ix=x-wide[i]-11,job=!q.head&&!q.mark&&find(q.id)?.job;
       if(q.mark)pin(c,ix+1,y,q.mark,19);
-      else if(job){c.globalAlpha=q.done?.55:1;badge(c,job,ix,y,q.on?17:15);c.globalAlpha=1}
+      else if(job){c.globalAlpha=q.done?.55:1;badge(c,job,ix,y,q.on?18:16);c.globalAlpha=1}
       if(num==='✓')tickMark(c,right-6,y,14);
       else if(num){const k=1+hot*hot*.3;c.save();c.translate(right,y);c.scale(k,k);c.translate(-right,-y);say(num,right,NF,'right');c.restore()}
       box.push({y0:y-13,y1:y+13,x:right-Math.max(reach+22,150),row:q})
@@ -209,5 +305,5 @@ Object.assign(KhPosts,(()=>{
     }
     c.restore()
   }
-  return {sign,pin,thing,ring,tick,tickDraw,track,find}
+  return {sign,pin,thing,ring,tick,tickDraw,track,find,backdrop,dress,chart,CHAPS}
 })());
