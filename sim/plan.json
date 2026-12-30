@@ -1,6 +1,6 @@
 {
-"title": "全面测试 code-leak,perf-a4",
-"shards": 2,
+"title": "全面测试 feel-s1,ui2-q2,field3-b1,field3-e2",
+"shards": 3,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,111 +8,227 @@
 },
 "tasks": [
 {
-"name": "code-leak__leak",
+"name": "feel-s1__s0",
 "kind": "py",
-"file": "code-leak/tour.py",
+"file": "feel-s1/snd.py",
 "args": [
-"leak",
-"{\"rounds\": 5}"
+"warrior:0",
+"warrior:1",
+"warrior:2"
 ],
-"sec": 330,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "code-leak"
+"KH_JOB": "feel-s1"
 }
 },
 {
-"name": "code-leak__race1",
+"name": "feel-s1__s1",
 "kind": "py",
-"file": "code-leak/tour.py",
+"file": "feel-s1/snd.py",
 "args": [
-"race",
-"{\"seed\": 1, \"rounds\": 10}"
+"paladin:0",
+"paladin:1",
+"paladin:2"
 ],
-"sec": 240,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "code-leak"
+"KH_JOB": "feel-s1"
 }
 },
 {
-"name": "code-leak__race2",
+"name": "feel-s1__s2",
 "kind": "py",
-"file": "code-leak/tour.py",
+"file": "feel-s1/snd.py",
 "args": [
-"race",
-"{\"seed\": 2, \"rounds\": 10, \"net\": [2500, 40]}"
+"rogue:0",
+"rogue:1",
+"rogue:2"
 ],
-"sec": 240,
+"sec": 100,
 "ver": "n",
 "env": {
-"KH_JOB": "code-leak"
+"KH_JOB": "feel-s1"
 }
 },
 {
-"name": "perf-a4__gs_0",
+"name": "feel-s1__s3",
 "kind": "py",
-"file": "perf-a4/gfix.py",
+"file": "feel-s1/snd.py",
 "args": [
-"slow",
-"chrome",
-"0",
-"pine"
+"hunter:0",
+"hunter:1",
+"hunter:2"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-s1"
+}
+},
+{
+"name": "feel-s1__s4",
+"kind": "py",
+"file": "feel-s1/snd.py",
+"args": [
+"mage:0",
+"mage:1",
+"mage:2"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-s1"
+}
+},
+{
+"name": "feel-s1__s5",
+"kind": "py",
+"file": "feel-s1/snd.py",
+"args": [
+"priest:0",
+"priest:1",
+"priest:2"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "feel-s1"
+}
+},
+{
+"name": "ui2-q2__youdu",
+"kind": "py",
+"file": "ui2-q2/flow2.py",
+"args": [
+"youdu"
+],
+"sec": 170,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q2"
+}
+},
+{
+"name": "ui2-q2__tianqing",
+"kind": "py",
+"file": "ui2-q2/flow2.py",
+"args": [
+"tianqing"
+],
+"sec": 170,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q2"
+}
+},
+{
+"name": "ui2-q2__night",
+"kind": "py",
+"file": "ui2-q2/flow2.py",
+"args": [
+"night"
+],
+"sec": 170,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q2"
+}
+},
+{
+"name": "ui2-q2__g5",
+"kind": "py",
+"file": "ui2-q2/flow2.py",
+"args": [
+"guide:ruins.xiong.xuangong.liubo.tiangui"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q2"
+}
+},
+{
+"name": "ui2-q2__g10",
+"kind": "py",
+"file": "ui2-q2/flow2.py",
+"args": [
+"guide:youdu.tianqing.night"
+],
+"sec": 120,
+"ver": "n",
+"env": {
+"KH_JOB": "ui2-q2"
+}
+},
+{
+"name": "field3-b1__b_look",
+"kind": "py",
+"file": "field3-b1/beast.py",
+"args": [
+"look"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a4"
+"KH_JOB": "field3-b1"
 }
 },
 {
-"name": "perf-a4__gs_1",
+"name": "field3-b1__b_wall",
 "kind": "py",
-"file": "perf-a4/gfix.py",
+"file": "field3-b1/beast.py",
 "args": [
-"slow",
-"chrome",
-"1",
-"pine"
+"wall"
 ],
 "sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a4"
+"KH_JOB": "field3-b1"
 }
 },
 {
-"name": "perf-a4__gw_0",
+"name": "field3-b1__b_places",
 "kind": "py",
-"file": "perf-a4/gfix.py",
+"file": "field3-b1/beast.py",
 "args": [
-"4g",
-"webkit",
-"0",
-"pine"
+"places"
 ],
-"sec": 45,
-"webkit": true,
+"sec": 60,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a4"
+"KH_JOB": "field3-b1"
 }
 },
 {
-"name": "perf-a4__gw_1",
+"name": "field3-e2__ewk",
 "kind": "py",
-"file": "perf-a4/gfix.py",
+"file": "field3-e2/env.py",
 "args": [
-"4g",
-"webkit",
-"1",
-"pine"
+"size",
+844,
+390,
+"webkit"
 ],
-"sec": 45,
+"sec": 70,
 "webkit": true,
 "ver": "n",
 "env": {
-"KH_JOB": "perf-a4"
+"KH_JOB": "field3-e2"
+}
+},
+{
+"name": "field3-e2__x3",
+"kind": "py",
+"file": "field3-e2/env.py",
+"args": [
+"x3"
+],
+"sec": 50,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-e2"
 }
 }
 ]
