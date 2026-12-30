@@ -1,5 +1,5 @@
 {
-"title": "全面测试 level1-q1,feel-n1",
+"title": "全面测试 save-u1,save-g,field3-chk",
 "shards": 2,
 "versions": {
 "n": {
@@ -8,148 +8,213 @@
 },
 "tasks": [
 {
+"name": "save-u1__a844",
 "kind": "py",
-"file": "level1-q1/p3.py",
-"name": "level1-q1__seal",
+"file": "save-u1/ui.py",
 "args": [
-"seal",
-"hunter",
-"0",
-"A",
-"20",
-"1"
-],
-"sec": 300,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-q1"
-}
-},
-{
-"kind": "py",
-"file": "level1-q1/p3.py",
-"name": "level1-q1__star",
-"args": [
-"star",
-"mage",
-"0",
-"B",
-"20",
-"1"
-],
-"sec": 300,
-"ver": "n",
-"env": {
-"KH_JOB": "level1-q1"
-}
-},
-{
-"name": "feel-n1__gr1",
-"kind": "py",
-"file": "feel-n1/ground.py",
-"args": [
-"pine",
-"waste",
-"reed",
-"youshan",
-"zhuolu"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-n1"
-}
-},
-{
-"name": "feel-n1__gr2",
-"kind": "py",
-"file": "feel-n1/ground.py",
-"args": [
-"city",
-"five",
-"ks",
-"raid",
-"night"
-],
-"sec": 110,
-"ver": "n",
-"env": {
-"KH_JOB": "feel-n1"
-}
-},
-{
-"name": "feel-n1__n1",
-"kind": "py",
-"file": "feel-n1/num.py",
-"args": [
-"mage",
-"0",
-"ks"
+"844",
+"390",
+"a"
 ],
 "sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-n1"
+"KH_JOB": "save-u1"
 }
 },
 {
-"name": "feel-n1__n2",
+"name": "save-u1__b844",
 "kind": "py",
-"file": "feel-n1/num.py",
+"file": "save-u1/ui.py",
 "args": [
-"rogue",
-"2",
-"five"
+"844",
+"390",
+"b"
 ],
-"sec": 70,
+"sec": 50,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-n1"
+"KH_JOB": "save-u1"
 }
 },
 {
-"name": "feel-n1__n3",
+"name": "save-u1__c844",
 "kind": "py",
-"file": "feel-n1/num.py",
+"file": "save-u1/ui.py",
 "args": [
-"hunter",
-"0",
-"raid"
+"844",
+"390",
+"c"
 ],
 "sec": 80,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-n1"
+"KH_JOB": "save-u1"
 }
 },
 {
-"name": "feel-n1__n4",
+"name": "save-g__gall",
 "kind": "py",
-"file": "feel-n1/num.py",
+"file": "save-g/gift.py",
 "args": [
-"paladin",
-"1",
-"ks:ruins"
+"all"
+],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "save-g"
+}
+},
+{
+"name": "save-g__gedge",
+"kind": "py",
+"file": "save-g/gift.py",
+"args": [
+"edge"
+],
+"sec": 90,
+"ver": "n",
+"env": {
+"KH_JOB": "save-g"
+}
+},
+{
+"name": "save-g__set",
+"kind": "py",
+"file": "save-g/setp.py",
+"args": [],
+"sec": 150,
+"ver": "n",
+"env": {
+"KH_JOB": "save-g"
+}
+},
+{
+"name": "save-g__ibad",
+"kind": "py",
+"file": "save-g/imp.py",
+"args": [
+"bad"
+],
+"sec": 80,
+"ver": "n",
+"env": {
+"KH_JOB": "save-g"
+}
+},
+{
+"name": "save-g__iok",
+"kind": "py",
+"file": "save-g/imp.py",
+"args": [
+"ok"
 ],
 "sec": 70,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-n1"
+"KH_JOB": "save-g"
 }
 },
 {
-"name": "feel-n1__n5",
+"name": "save-g__ixss",
 "kind": "py",
-"file": "feel-n1/num.py",
+"file": "save-g/imp.py",
 "args": [
-"mage",
-"2",
-"waste"
+"xss"
 ],
-"sec": 60,
+"sec": 90,
 "ver": "n",
 "env": {
-"KH_JOB": "feel-n1"
+"KH_JOB": "save-g"
+}
+},
+{
+"name": "save-g__xfer",
+"kind": "py",
+"file": "save-g/xfer.py",
+"args": [],
+"sec": 70,
+"ver": "n",
+"env": {
+"KH_JOB": "save-g"
+}
+},
+{
+"name": "field3-chk__occl",
+"kind": "py",
+"file": "field3-chk/chk.py",
+"args": [
+"occl"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-chk"
+}
+},
+{
+"name": "field3-chk__animal",
+"kind": "py",
+"file": "field3-chk/chk.py",
+"args": [
+"animal"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-chk"
+}
+},
+{
+"name": "field3-chk__through",
+"kind": "py",
+"file": "field3-chk/chk.py",
+"args": [
+"through"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-chk"
+}
+},
+{
+"name": "field3-chk__survey",
+"kind": "py",
+"file": "field3-chk/chk.py",
+"args": [
+"survey"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-chk"
+}
+},
+{
+"name": "field3-chk__auto",
+"kind": "py",
+"file": "field3-chk/chk.py",
+"args": [
+"auto"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-chk"
+}
+},
+{
+"name": "field3-chk__padany",
+"kind": "py",
+"file": "field3-chk/chk.py",
+"args": [
+"padany"
+],
+"sec": 35,
+"ver": "n",
+"env": {
+"KH_JOB": "field3-chk"
 }
 }
 ]
