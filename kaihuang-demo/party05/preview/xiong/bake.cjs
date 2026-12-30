@@ -227,6 +227,8 @@ function weather(ctx){
 }
 function scatter(ctx,sheet){
  function plant(t,x,y,w,flip=false,alpha=1){
+   // 草丛的随机偏移也可能跨过岸线。按最终落点过滤，保留浅滩香蒲和水生植被。
+   if(t>=7&&t<=10&&wet(x,y)<0)return;
    // 火烧过的坡地让出焦土，崖石上只在风化缝中留些耐旱植物。
    if((t>=7||t===5&&w<8)&&wet(x,y)>12){
      const rim=Math.sin(x*.14+y*.09)*.092+Math.sin(y*.21-x*.055)*.076;
@@ -290,8 +292,22 @@ function scatter(ctx,sheet){
    }
  }
  for(const p of props){
-   oval(p.x,p.y,p.w*.36,p.w*.083,'#161d184a');
-   for(let k=0;k<5;k++)flora.push([k%2?8:10,p.x+(rnd()-.5)*p.w*.96,p.y+3*rnd(),5+rnd()*7,rnd()<.5])
+   if(p.wet){
+     // 岩脚的投影没在水下，退到石后的短波纹和前沿反光不能漂成一圈光标。
+     ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.rx,p.ry);
+     const shadow=ctx.createRadialGradient(0,.1,.2,0,.1,1.53);
+     shadow.addColorStop(0,'#092d34c2');shadow.addColorStop(.68,'#10454b72');shadow.addColorStop(1,'#10454b00');
+     oval(0,.1,1.55,1.55,shadow);ctx.restore();
+     for(let k=0;k<5;k++){
+       const a=k*1.31+p.y*.7,X=p.x+Math.cos(a)*p.rx*1.1,Y=p.y+Math.sin(a)*p.ry*.89;
+       oval(X,Y,1.4,.9,'#123d4283');oval(X-.15,Y-.36,1.17,.63,'#58938a8c')
+     }
+   }else oval(p.x,p.y,p.w*.36,p.w*.083,'#161d184a');
+   // 保留原来的随机序列，避免调整一处让全图的地被换位。
+   for(let k=0;k<5;k++){
+     const plant=[k%2?8:10,p.x+(rnd()-.5)*p.w*.96,p.y+3*rnd(),5+rnd()*7,rnd()<.5];
+     if(!p.wet&&wet(plant[1],plant[2])>=0)flora.push(plant)
+   }
  }
  for(let i=0;i<edge.length;i++){
    const [x,y]=edge[i],[a,b]=edge[(i+1)%edge.length],len=Math.hypot(a-x,b-y);

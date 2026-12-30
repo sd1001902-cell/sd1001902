@@ -14,7 +14,14 @@ const liuboDecor=(()=>{
  }
  for(const [x,y,w,h,type] of jadeProps){
    if(x===104||x===145){add(1,x+32,y+h*.7,100,71,false,x,w*2);continue}
-   if([235,344,548,747,1078,447].includes(x)){add(5,x,y+h*.72,w*2.06,h*3.06,x!==235);continue}
+   // 盘绳和木桩要能完整落在满潮的干岸。只在建图时判断，潮汐不会让地标突变。
+   if([235,344,548,747,1078,447].includes(x)){
+     const dry=[-.86,-.43,0,.43,.86].every(dx=>
+       [0,.34,.72].every(dy=>xiongWater(x+dx*w,y+dy*h,24)>0));
+     if(dry)add(5,x,y+h*.6,w*1.87,h*2.61,x!==235);
+     else add(3,x,y+h*.53,w*1.96,h*1.83,x%2===0);
+     continue
+   }
    const coral=(type===1&&y>440&&x>600)||[1364,1392,1449,1028,239,638,847,1239].includes(x);
    add(coral?4:3,x,y+h*(coral?.8:.7),w*(coral?2.26:1.97),h*(coral?3.85:2.25),x%3===0)
  }
@@ -28,6 +35,7 @@ const liuboDecor=(()=>{
    add(i,x,y,w,0,x%2===0,x,w,far)
  }
  pieces.sort((a,b)=>a.y-b.y);
+ for(const item of pieces)item.shore=item.i===3||item.i===4;
  function sprite(c,item,g,atlas){
    const {w,h,i,x}=item;
    c.save();
@@ -36,6 +44,33 @@ const liuboDecor=(()=>{
      // 帆尖和下一行的红珊瑚在图集中错开，裁掉帆布右下空角。
      c.beginPath();c.moveTo(-w/2,-h);c.lineTo(w/2,-h);c.lineTo(w/2,-h*.16);
      c.lineTo(w*.305,-h*.085);c.lineTo(w*.14,0);c.lineTo(-w/2,0);c.closePath();c.clip()
+   }
+   const tide=!atlas&&item.shore;
+   // 水下部分透出海床。用左右两端及中央的实际水深处理斜着入水的礁脚。
+   if(tide){
+     const dir=item.flip?-1:1;
+     const depth=u=>Math.min(1,Math.max(0,-xiongWater(x+dir*u*w,item.y-1,g.t)/10));
+     const l=depth(-.36),r=depth(.36),mid=depth(0);
+     if(l||r||mid){
+       c.save();c.globalAlpha*=.36;c.drawImage(sprites,...box[i],-w*.5,-h,w,h);c.restore();
+       c.beginPath();c.moveTo(-w*.5,-h);c.lineTo(-w*.5,0);
+       for(let j=-12;j<=12;j++){
+         const k=j/24,d=mid+((j<0?l:r)-mid)*Math.min(1,Math.abs(k)*2.8);
+         const v=-d*(Math.min(h*.135,4.6)+k*k*9+.31*Math.sin(j*1.4+x));
+         c.lineTo(k*w,v)
+       }
+       c.lineTo(w*.5,-h);c.closePath();c.save();c.clip();
+       c.drawImage(sprites,...box[i],-w*.5,-h,w,h);c.restore();
+       c.lineCap='round';
+       for(let j=-4;j<=4;j++){
+         const k=j*.093,d=mid+((j<0?l:r)-mid)*Math.min(1,Math.abs(k)*2.8);
+         if(d<.26)continue;
+         const v=-d*(Math.min(h*.135,4.6)+k*k*9)+.6+.58*Math.sin(x+j*11+g.t*1.4);
+         c.beginPath();c.moveTo(k*w-1,v);c.quadraticCurveTo(k*w,v+.27,k*w+.7+.42*Math.cos(j+x),v-k);
+         c.lineWidth=.22+.12*Math.cos(x+j);c.strokeStyle=j%3?'#cbffefac':'#6ed3b7a8';c.stroke()
+       }
+       c.restore();return
+     }
    }
    c.drawImage(sprites,...box[i],-w*.5,-h,w,h);
    if(i===5&&!atlas){
@@ -56,7 +91,8 @@ const liuboDecor=(()=>{
      if(span){
        c.save();c.translate(foot,y);c.scale(1,Math.max(3,i===0||i===2?h*.36:span*.19)/(span*.58));
        const shade=c.createRadialGradient(0,-1,0,0,-1,span*.58);
-       shade.addColorStop(0,'#170d0c9b');shade.addColorStop(.67,'#170d0c6c');shade.addColorStop(1,'#170d0c00');
+       const water=item.shore&&xiongWet(foot,y,g.t);
+       shade.addColorStop(0,water?'#033d4661':'#170d0c9b');shade.addColorStop(.67,water?'#0644513d':'#170d0c6c');shade.addColorStop(1,'#170d0c00');
        c.fillStyle=shade;c.fillRect(-span*.6,-span*.61,span*1.2,span*1.2);c.restore()
      }
      if(atlas||set===far){

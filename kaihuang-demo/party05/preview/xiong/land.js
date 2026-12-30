@@ -9,7 +9,22 @@ const xiongLand=(()=>{
  const pieces=xiongProps.map(p=>({...p,z:p.y,y:p.y+.1*p.h}));
  const cover=jadeCover((c,p)=>{
    c.save();if(p.flip)c.scale(-1,1);
-   c.drawImage(grove,...xiongGroveRects[p.t],-p.w/2,-p.h,p.w,p.h);c.restore()
+   if(p.wet){
+     // 苔岩的下缘浸在水里。只显示一段断续的高光，水下的石脚与河床叠色。
+     c.save();c.globalAlpha*=.36;
+     c.drawImage(grove,...xiongGroveRects[p.t],-p.w/2,-p.h,p.w,p.h);c.restore();
+     const y=-p.h*.113;
+     c.save();c.beginPath();c.moveTo(-p.w/2,-p.h);c.lineTo(-p.w/2,y-1.8);
+     c.quadraticCurveTo(0,y+1.08,p.w/2,y-1.5);c.lineTo(p.w/2,-p.h);
+     c.clip();c.drawImage(grove,...xiongGroveRects[p.t],-p.w/2,-p.h,p.w,p.h);c.restore();
+     c.lineCap='round';
+     for(let i=-3;i<=3;i++){
+       const u=i*p.rx*.253,v=y+.43*Math.sin(p.x+i*2.7)-i*i*.087;
+       c.beginPath();c.moveTo(u-.8,v);c.lineTo(u+.6+.36*Math.sin(i),v-i*.035);
+       c.lineWidth=.26;c.strokeStyle='#bbe5d9a0';c.stroke()
+     }
+   }else c.drawImage(grove,...xiongGroveRects[p.t],-p.w/2,-p.h,p.w,p.h);
+   c.restore()
  });
  const grid=XW/9;
  function each(x,y,w,h,fn){

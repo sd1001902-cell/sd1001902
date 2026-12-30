@@ -16,6 +16,8 @@
 
 ## 市集与生产 · 后续决定
 
+在本地 `d669c1ded994`，凶水泽按树根和岸线选树或岩石，流波海墟按满潮下的底座检查点选择灯桩或低礁。场景和烘焙来源在 `preview/xiong` 和 `preview/liubo-full`，游戏由 `live/atlas.cjs` 读取 `art/atlas` 图块。更换景物保持原通行、战斗和结算。[复验记录](team/ECONOMY-RESULTS.md)。
+
 生产下一版的目标是每个品阶有新用途、不同生产职业互需部件、成品有持续消耗。用户要求先看[设计表和取舍](team/DECISIONS.md)，具体配方、数值与旧物品承接方案待定。目前 60 个配方和 45 张进阶图纸继续有效。
 
 背包、设置与拍卖行由同一位界面负责人维护视觉一致性，拍卖组负责经济与交易。设置与角色菜单在 `src/ui/character.js` 和 `src/styles/character.css`，背包在 `src/ui/bag.js` 与同名目录，市场展示在 `src/economy/market/view.js` 和 `style.js`。[逐页验收](team/DECISIONS.md#界面逐页验收)由用户在专项对话中进行。

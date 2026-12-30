@@ -47,8 +47,22 @@ const xiongProps=(()=>{
  // 按图集中每种树根和岩脚的实色宽度标定。冠叶可以越过通道，树干、石根不可穿行。
  const bases=[[.166,.14],[.13,.11],[.29,.129],[.148,.116],[.49,.16],[.427,.155],[.41,.155]];
  function add(t,x,y,w,flip=false){
-   const box=xiongGroveRects[t],h=w*box[3]/box[2],[rx,ry]=bases[t];
-   a.push({x,y,w,h,t,flip,rx:w*rx,ry:w*ry})
+   const rx=w*bases[t][0],ry=w*bases[t][1];
+   // 先保留原来的岩脚和绕行半径。树根中心和内圈都须落在岸上，树冠可以探出水面。
+   const bed=xiongWater(x,y),wet=bed<0;
+   if(t<4){
+     let dry=!wet;
+     for(let j=0;dry&&j<24;j++){
+       const a=j*Math.PI/12;
+       dry=xiongWater(x+Math.cos(a)*.9*rx,y+Math.sin(a)*.9*ry)>=0
+     }
+     if(!dry){
+       t=bed>3?6:5;
+       w=rx/bases[t][0]
+     }
+   }
+   const box=xiongGroveRects[t],h=w*box[3]/box[2];
+   a.push({x,y,w,h,t,flip,rx,ry,wet})
  }
  // 树影覆盖行人时以足点为准，林下始终能通过。
  for(const [x,y,t,w] of [
