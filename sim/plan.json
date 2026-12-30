@@ -1,6 +1,6 @@
 {
-"title": "全面测试 social-d2,asset-x3",
-"shards": 2,
+"title": "全面测试 pad-a1,level1-h2,pvp-w4,perf-h1",
+"shards": 4,
 "versions": {
 "n": {
 "ref": "cdc49ef9"
@@ -8,110 +8,237 @@
 },
 "tasks": [
 {
-"name": "social-d2__m40",
-"kind": "raw",
-"js": [
-"q_social-d2_base.js",
-"q_social-d2_mail.js"
-],
-"arg": "{\"lv\": 40, \"pals\": 8, \"guild\": 20, \"ks\": 6, \"reply\": 1, \"days\": 30, \"seed\": 500, \"dump\": 90}",
-"sec": 110,
-"ver": "n"
-},
-{
-"name": "social-d2__m40q",
-"kind": "raw",
-"js": [
-"q_social-d2_base.js",
-"q_social-d2_mail.js"
-],
-"arg": "{\"lv\": 40, \"pals\": 20, \"guild\": 24, \"ks\": 12, \"gear\": \"T3\", \"reply\": 0, \"fac\": \"star\", \"cls\": \"priest\", \"days\": 30, \"seed\": 503, \"dump\": 90}",
-"sec": 110,
-"ver": "n"
-},
-{
-"name": "social-d2__m10",
-"kind": "raw",
-"js": [
-"q_social-d2_base.js",
-"q_social-d2_mail.js"
-],
-"arg": "{\"lv\": 10, \"pals\": 3, \"fresh\": 1, \"reply\": 1, \"days\": 30, \"seed\": 504, \"dump\": 90}",
-"sec": 110,
-"ver": "n"
-},
-{
-"name": "social-d2__m5",
-"kind": "raw",
-"js": [
-"q_social-d2_base.js",
-"q_social-d2_mail.js"
-],
-"arg": "{\"lv\": 5, \"pals\": 2, \"fresh\": 1, \"reply\": 1, \"fac\": \"star\", \"days\": 21, \"seed\": 505, \"dump\": 60}",
-"sec": 80,
-"ver": "n"
-},
-{
-"name": "social-d2__m26",
-"kind": "raw",
-"js": [
-"q_social-d2_base.js",
-"q_social-d2_mail.js"
-],
-"arg": "{\"lv\": 26, \"pals\": 6, \"guild\": 10, \"fresh\": 1, \"reply\": 1, \"days\": 30, \"seed\": 506, \"dump\": 90}",
-"sec": 110,
-"ver": "n"
-},
-{
-"name": "asset-x3__q-seal",
+"name": "pad-a1__s_city_1180x820",
 "kind": "py",
-"file": "asset-x3/quest.py",
+"file": "pad-a1/scene.py",
 "args": [
-"one",
-"seal"
+"1180",
+"820",
+"city",
+"2",
+"kc"
 ],
-"sec": 200,
+"sec": 75,
+"webkit": true,
+"limit": 1000,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-x3"
+"KH_JOB": "pad-a1"
 }
 },
 {
-"name": "asset-x3__q-star",
+"name": "pad-a1__s_f1_1180x820",
 "kind": "py",
-"file": "asset-x3/quest.py",
+"file": "pad-a1/scene.py",
 "args": [
-"one",
-"star"
+"1180",
+"820",
+"f1",
+"2",
+"kc"
 ],
-"sec": 200,
+"sec": 120,
+"webkit": true,
+"limit": 1000,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-x3"
+"KH_JOB": "pad-a1"
 }
 },
 {
-"name": "asset-x3__q-two",
+"name": "pad-a1__s_f2_1180x820",
 "kind": "py",
-"file": "asset-x3/quest.py",
+"file": "pad-a1/scene.py",
 "args": [
-"two"
+"1180",
+"820",
+"f2",
+"2",
+"kc"
 ],
-"sec": 80,
+"sec": 120,
+"webkit": true,
+"limit": 1000,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-x3"
+"KH_JOB": "pad-a1"
 }
 },
 {
-"name": "asset-x3__ico2",
+"name": "pad-a1__s_f4_1180x820",
 "kind": "py",
-"file": "asset-x3/icons2.py",
-"args": [],
-"sec": 60,
+"file": "pad-a1/scene.py",
+"args": [
+"1180",
+"820",
+"f4",
+"2",
+"kc"
+],
+"sec": 90,
+"webkit": true,
+"limit": 1000,
 "ver": "n",
 "env": {
-"KH_JOB": "asset-x3"
+"KH_JOB": "pad-a1"
+}
+},
+{
+"name": "pad-a1__s_pvp_1180x820",
+"kind": "py",
+"file": "pad-a1/scene.py",
+"args": [
+"1180",
+"820",
+"pvp",
+"2",
+"kc"
+],
+"sec": 110,
+"webkit": true,
+"limit": 1000,
+"ver": "n",
+"env": {
+"KH_JOB": "pad-a1"
+}
+},
+{
+"name": "pad-a1__s_nt_1180x820",
+"kind": "py",
+"file": "pad-a1/scene.py",
+"args": [
+"1180",
+"820",
+"nt",
+"2",
+"kc"
+],
+"sec": 130,
+"webkit": true,
+"limit": 1000,
+"ver": "n",
+"env": {
+"KH_JOB": "pad-a1"
+}
+},
+{
+"name": "level1-h2__g0",
+"kind": "py",
+"file": "level1-h2/rh2.py",
+"args": [
+"list2.json",
+"0",
+"1",
+"2",
+"3"
+],
+"sec": 420,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-h2"
+}
+},
+{
+"name": "level1-h2__g1",
+"kind": "py",
+"file": "level1-h2/rh2.py",
+"args": [
+"list2.json",
+"4",
+"5",
+"6",
+"7"
+],
+"sec": 420,
+"ver": "n",
+"env": {
+"KH_JOB": "level1-h2"
+}
+},
+{
+"name": "pvp-w4__c844",
+"kind": "py",
+"file": "pvp-w4/w4.py",
+"args": [
+"844",
+"390"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w4"
+}
+},
+{
+"name": "pvp-w4__c667",
+"kind": "py",
+"file": "pvp-w4/w4.py",
+"args": [
+"667",
+"375"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w4"
+}
+},
+{
+"name": "pvp-w4__c932",
+"kind": "py",
+"file": "pvp-w4/w4.py",
+"args": [
+"932",
+"430"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w4"
+}
+},
+{
+"name": "pvp-w4__c1180",
+"kind": "py",
+"file": "pvp-w4/w4.py",
+"args": [
+"1180",
+"820"
+],
+"sec": 130,
+"ver": "n",
+"env": {
+"KH_JOB": "pvp-w4"
+}
+},
+{
+"name": "perf-h1__h_waste1",
+"kind": "py",
+"file": "perf-h1/hitch.py",
+"args": [
+"waste1",
+"chrome",
+"30"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-h1"
+}
+},
+{
+"name": "perf-h1__h_g08",
+"kind": "py",
+"file": "perf-h1/hitch.py",
+"args": [
+"g08",
+"chrome",
+"30"
+],
+"sec": 100,
+"ver": "n",
+"env": {
+"KH_JOB": "perf-h1"
 }
 }
 ]
