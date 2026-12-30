@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-30 · [`78559515`](https://github.com/sd1001902-cell/sd1001902/commit/7855951587f2f59959dc5dfb85e4824a24322a26)。05 入口最近改动 [`78559515`](https://github.com/sd1001902-cell/sd1001902/commit/7855951587f2f59959dc5dfb85e4824a24322a26)，文件哈希 `0d88bbe55f835a11a0ef52778c2bf9ab078a7610`。
+最近游戏提交 2026-12-30 · [`306056d2`](https://github.com/sd1001902-cell/sd1001902/commit/306056d2012797b99048ffb7df54300ca22faabc)。05 入口最近改动 [`306056d2`](https://github.com/sd1001902-cell/sd1001902/commit/306056d2012797b99048ffb7df54300ca22faabc)，文件哈希 `535d02a5ec730fbac0f5c8d9ec0c8e607eabee72`。
 
-05 源码共 714 个文件（含图片），按目录列出数量。
+05 源码共 715 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 55](../../kaihuang-demo/party05/src/economy/) · [gear · 18](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 50](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 329](../../kaihuang-demo/party05/src/art/) · [audio · 4](../../kaihuang-demo/party05/src/audio/) · [boss · 26](../../kaihuang-demo/party05/src/boss/) · [combat · 38](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [economy · 56](../../kaihuang-demo/party05/src/economy/) · [gear · 18](../../kaihuang-demo/party05/src/gear/) · [guild · 12](../../kaihuang-demo/party05/src/guild/) · [player · 6](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 50](../../kaihuang-demo/party05/src/raid/) · [render · 55](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 8](../../kaihuang-demo/party05/src/styles/) · [trails · 24](../../kaihuang-demo/party05/src/trails/) · [ui · 50](../../kaihuang-demo/party05/src/ui/) · [youdu · 7](../../kaihuang-demo/party05/src/youdu/)
 
-本次设计记录 · 两城各十岗十导师，调整陈设、路人及停靠，保留副本维修和旧档，切场延至完成当前帧。
+本次设计记录 · 原生双轴滚动，触摸拖动不选货，轻点只更新详情。筛选预览后生效，交易不变。
 <!-- /kh:auto -->
 
 ## 2026-12-30 · 拍卖行触屏操作
