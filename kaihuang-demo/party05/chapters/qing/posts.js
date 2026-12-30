@@ -48,7 +48,11 @@ const QPosts=(()=>{
  /* —— 目标 —— */
  const live=(v,k)=>v.phase==='work'?v.jobs.filter(j=>!j.ok&&(!k||j.k===k)):[];
  function quarry(j){
+<<<<<<< HEAD
   const p=G.player,out=G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.kpJob===j.id:!e.kpJob&&!e.sumBy&&j.mobs.includes(e.mob)&&!(e.fieldBlocked>G.t)));
+=======
+  const p=G.player,out=G.units.filter(e=>e.team===1&&e.alive&&!e.reset&&(j.k==='boss'?e.kpJob===j.id:!e.kpJob&&!e.sumBy&&j.mobs.includes(e.mob)&&e.lv<=p.lv+3&&!(e.fieldBlocked>G.t)));
+>>>>>>> origin/main
   const far=e=>near(e,p)+(j.k==='kill'&&G.spawns[e.spawnI]?.camp!==j.id?900:0);
   return out.sort((a,b)=>far(a)-far(b))[0]||null
  }
@@ -152,7 +156,11 @@ const QPosts=(()=>{
  }
  // 凶水泽的门。没到 18 级先去龙眠潭那边打怪。
  function door(){
+<<<<<<< HEAD
   if(CH.lv<DOOR){G.ql.doorWait=true;toast('凶水泽 18 级开放，先打怪升一升');const d=lastDen();return walk(at(d.at),d.t,60)}
+=======
+  if(CH.lv<DOOR){toast('凶水泽 18 级开放，先打怪升一升');const d=lastDen();return walk(at(d.at),d.t,60)}
+>>>>>>> origin/main
   if(QL.locked())return toast('先脱离战斗');
   if(!G.auto&&QL.state.visits.altar&&near(doorAt(),G.player)>3200)return QL.jump('altar').then(ok=>{if(ok)go()});
   if(near(doorAt(),G.player)>150)return walk(doorAt(),'凶水泽',90,door);
@@ -269,8 +277,11 @@ const QPosts=(()=>{
     bosses(g,v);refill(g,v)
    }
   }
+<<<<<<< HEAD
   // 在门外刷怪刷到级了，接着带他回门口
   if(q.doorWait&&CH.lv>=DOOR){q.doorWait=false;if(v.phase==='work'&&v.at?.k==='dungeon'){if(g.auto)q.chase=q.next=true;toast(DOOR+' 级了，凶水泽可以进了')}}
+=======
+>>>>>>> origin/main
   if(g.tick%6===0)follow(g,q.view||view())
  }
 
